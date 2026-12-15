@@ -1,51 +1,19 @@
-import { neighborIndex } from '../map/hexGrid.js';
-import { distanceKm, holderOf, nearestBy } from './generalGeometry.js';
+import { distanceKm, nearestBy } from './generalGeometry.js';
+import { assignUnitsToDistricts } from './generalPeaceDistrictAssign.js';
+import { firstPost, resolvePeaceDistricts } from './generalPeaceDistricts.js';
 import { buildCityPosts } from './generalPeacePosts.js';
 
 export { borderCellsByNeighbor, friendlyStates } from './generalPeacePosts.js';
 
-// Gradovi na odvojenim podrucjima imaju svoj raspored. Koristi isti pristup celijama kao naredjenja.
-function reachableComponents(world, posts) {
-  const isAllowed = world.isAllowed ?? ((cell) => world.ownStates.has(holderOf(world, cell)));
-  const componentByCell = new Map();
-  for (const { center } of posts) {
-    if (componentByCell.has(center) || !isAllowed(center)) continue;
-    const queue = [center];
-    componentByCell.set(center, center);
-    for (let index = 0; index < queue.length; index += 1) {
-      for (let direction = 0; direction < 6; direction += 1) {
-        const cell = neighborIndex(world.grid, queue[index], direction);
-        if (cell < 0 || componentByCell.has(cell) || !world.holderByCell.has(cell) || !isAllowed(cell)) continue;
-        componentByCell.set(cell, center);
-        queue.push(cell);
-      }
-    }
-  }
-  return componentByCell;
-}
-
-function centralPost(world, posts) {
-  const ranked = posts.map((post) => ({
-    post,
-    distance: posts.reduce((sum, other) => sum + distanceKm(world, post.center, other.center), 0)
-  }));
-  return ranked.sort((left, right) => left.distance - right.distance || left.post.cityId - right.post.cityId)[0].post;
-}
-
-// Prvi garnizon podrucja je bazni grad vojske (prijestonica), gdje jedinice i nastaju (Issue #232);
-// geometrijski centar samo za podrucje bez baznog grada. Inace bi jedina brigada isla u mali centralni grad.
-function firstPost(world, posts) {
-  return posts.find((post) => post.center === world.baseCell) ?? centralPost(world, posts);
-}
-
-function allocateQuotas(world, posts, total) {
+// first: sjediste okruga (REQ-SW-812); bez okruga bazni grad ili centar podrucja.
+function allocateQuotas(world, posts, total, first = firstPost(world, posts)) {
   const covered = [];
   const nearest = new Map(posts.map((post) => [post, Infinity]));
   while (covered.length < total && covered.length < posts.length) {
     const post = covered.length ? posts.filter((candidate) => !candidate.quota)
       .sort((left, right) => nearest.get(right) * (right.weight > 1 ? 1.2 : 1)
         - nearest.get(left) * (left.weight > 1 ? 1.2 : 1) || left.cityId - right.cityId)[0]
-      : firstPost(world, posts);
+      : first;
     post.quota = 1;
     covered.push(post);
     for (const candidate of posts) {
@@ -111,21 +79,28 @@ function planPeaceDeployment(world, pool, goals = []) {
   const sectors = buildCityPosts(world, goals);
   const ground = pool.filter((block) => block.kind === 'ground');
   if (!sectors.length || !ground.length) return { assignments: [], sectors, unassigned: ground.length };
-  const components = reachableComponents(world, sectors);
+  const model = resolvePeaceDistricts(world, goals, sectors);
+  const { components } = model;
   const units = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
   const assignments = [];
+  const districts = [];
   const occupants = fixedOccupants(world, pool, sectors);
-  for (const component of new Set(sectors.map(({ center }) => components.get(center)))) {
-    if (component === undefined) continue;
+  for (const [component, componentDistricts] of model.byComponent) {
     const posts = sectors.filter(({ center }) => components.get(center) === component);
-    const blocks = ground.filter(({ cell }) => components.get(cell) === component);
+    const blocks = ground.filter(({ cell }) => components.get(Number(cell)) === component);
     if (!blocks.length) continue;
     const seated = occupants.filter(({ post }) => posts.includes(post));
-    allocateQuotas(world, posts, blocks.length + seated.length);
-    seatOccupants(seated, posts);
-    assignments.push(...assignGarrisons(world, posts, blocks, units));
+    const split = assignUnitsToDistricts(world, model, component, blocks, seated);
+    componentDistricts.forEach((district, index) => {
+      const own = seated.filter(({ post }) => district.posts.includes(post));
+      districts.push({ ...district, units: split[index].length + own.length });
+      if (!split[index].length) return;
+      allocateQuotas(world, district.posts, split[index].length + own.length, district.hq);
+      seatOccupants(own, district.posts);
+      assignments.push(...assignGarrisons(world, district.posts, split[index], units));
+    });
   }
-  return { assignments, sectors, unassigned: ground.length - assignments.length };
+  return { assignments, sectors, districts, unassigned: ground.length - assignments.length };
 }
 
 export { planPeaceDeployment };

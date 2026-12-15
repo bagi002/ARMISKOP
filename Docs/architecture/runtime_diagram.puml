@@ -5394,4 +5394,18 @@ Peace811 -> Peace811 : fixedOccupants + seatOccupants: posada u ulasku/rucnom na
 Peace811 -> Peace811 : firstPost = bazni grad, pa najudaljeniji grad, pa visak po opterecenju
 Peace811 --> Move811 : garrison nalog po jedinici (zadrzani nalozi se ne ponavljaju)
 
+
+' REQ-SW-812: Vojni okruzi AI generala u miru (Issue #236, #242)
+participant "planHierarchy" as Hier812
+participant "planPeaceDeployment" as Peace812
+participant "resolvePeaceDistricts\n(generalPeaceDistricts)" as Dist812
+participant "assignUnitsToDistricts\n(generalPeaceDistrictAssign)" as Assign812
+Hier812 -> Dist812 : okruzi (broj jedinica / 3, sjediste 1 = prijestonica)
+Dist812 --> Hier812 : districtKey(celija)
+Hier812 -> Hier812 : brigada samo od jedinica istog okruga
+Peace812 -> Dist812 : isti okruzi
+Peace812 -> Assign812 : udio po okrugu; brigada u okrugu vecine; par manevarskih
+Assign812 --> Peace812 : jedinice po okrugu
+Peace812 -> Peace812 : allocateQuotas(okrug, sjediste) + assignGarrisons
+
 @enduml

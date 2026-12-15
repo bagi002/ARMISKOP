@@ -77,4 +77,4 @@ function nodeDistance(world, left, right) {
   return best;
 }
 
-export { BASE_BOUND_TYPES, MANEUVER_TYPES, buildArmyTree, canJoin, descendantsOf, isManeuver, nodeDistance };
+export { BASE_BOUND_TYPES, MANEUVER_TYPES, buildArmyTree, canJoin, descendantsOf, isManeuver, nodeDistance, peaceAnchor };
