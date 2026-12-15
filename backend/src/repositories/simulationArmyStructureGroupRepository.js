@@ -97,7 +97,8 @@ async function ensureGroupCanBeDeleted(simulationId, armyId, groupRow) {
   }
 }
 
-async function createSimulationArmyGroup(simulationId, armyId, payload) {
+// transactional: false kada pozivalac vec drzi transakciju (izvrsilac odluke, REQ-SW-831).
+async function createSimulationArmyGroup(simulationId, armyId, payload, { transactional = true } = {}) {
   await ensureSimulationExists(simulationId);
   await ensureArmyInSimulation(simulationId, armyId);
   await ensureValidParentGroup(simulationId, armyId, null, payload.parentGroupId);
@@ -110,7 +111,8 @@ async function createSimulationArmyGroup(simulationId, armyId, payload) {
   const nameIsAuto = !branchKind && (payload.nameIsAuto === true || !payload.name);
   const name = branchKind ? resolveBranchName(branchKind, payload.name) : payload.name ?? '';
 
-  await inTransaction(async () => {
+  const write = transactional ? inTransaction : (work) => work();
+  await write(async () => {
     const staffing = payload.type === 'unit'
       ? await recruitForNewUnit(simulationId, armyId, payload, zone)
       : { unitType: null, personnel: 0, autoRefill: 0 };

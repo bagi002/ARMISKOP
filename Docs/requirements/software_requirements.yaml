@@ -15276,3 +15276,26 @@
     vodi ustanak. AI drzava (form_state, REQ-SW-705) i dalje vodi jednu vladu
     u egzilu. UI: drzava dijaspore koja vec ima vladu je oznacena ("vlada:
     naziv") i ne bira se, a pregled pokazuje broj vlada u egzilu.
+
+- id: REQ-SW-830
+  name: Razlicita oznaka gerilskih jedinica na mapi
+  status: In Review
+  refines: REQ-041
+  description: >
+    Gerilska jedinica vlade u egzilu (REQ-SW-698) se na mapi razlikuje od
+    redovne: oko oznake je isprekidan narandzasti okvir i znacka "G". Grupisana
+    oznaka dobija istu oznaku kada je bar jedna njena jedinica gerilska.
+    Legenda mape objasnjava oznaku kada su gerilske jedinice prikazane.
+
+- id: REQ-SW-831
+  name: Vlada u egzilu formira jedinice uz odobrenje maticne drzave
+  status: In Review
+  refines: REQ-035
+  description: >
+    Vlada u egzilu i dalje sama proizvodi i kupuje naoruzanje (REQ-SW-764),
+    ali novu jedinicu ne formira direktno. Formiranje (rucno ili AI general)
+    salje maticnoj drzavi (sponzor, inace aktivna drzava iste titularne
+    nacije, kao kod ustanka REQ-SW-702) odluku "exile_unit_formation".
+    Potvrdom se jedinica formira u vojsci vlade u egzilu i puni iz Rezerve;
+    odbijanje ili istek je ne formira. Bez maticne drzave zahtjev se odbija.
+    AI maticna drzava zahtjev prihvata.

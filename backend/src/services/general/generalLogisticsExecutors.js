@@ -11,6 +11,7 @@ import { createTender } from '../companies/tenderService.js';
 import { buyBestAvailable } from './generalMarketService.js';
 import { attempt } from './generalReport.js';
 import { newestGroupId } from './generalUnitExecutors.js';
+import { requestUnitFormation, resolveExileFormation } from '../exile/unitFormationApprovalService.js';
 
 function branchParentId(army, unitType) {
   const kind = resolveUnitBranch(unitType);
@@ -37,6 +38,7 @@ async function executeRefill({ simulationId, armyId, plan, report }) {
 }
 
 async function executeRecruit({ simulationId, armyId, context, plan, report }) {
+  const exile = plan.actions.some((action) => action.kind === 'newUnit') ? await resolveExileFormation(simulationId, armyId) : null;
   const groupById = new Map(context.army.groups.map((group) => [group.id, group]));
   for (const action of plan.actions) {
     if (action.kind === 'staff') {
@@ -51,6 +53,11 @@ async function executeRecruit({ simulationId, armyId, context, plan, report }) {
         }
       });
       if (done && group) report.spent += Math.max(0, action.personnel - group.personnel) * SOLDIER_SALARY.active;
+    } else if (action.kind === 'newUnit' && exile) {
+      // Vlada u egzilu trazi od maticne drzave odobrenje za formiranje (REQ-SW-831).
+      await attempt(report, `Zahtjev maticnoj drzavi: ${action.reason}`, () => requestUnitFormation(simulationId, armyId, exile, {
+        type: 'unit', parentGroupId: branchParentId(context.army, action.unitType), unitType: action.unitType, personnel: action.personnel, nameIsAuto: true
+      }));
     } else if (action.kind === 'newUnit') {
       const parentGroupId = branchParentId(context.army, action.unitType);
       const done = await attempt(report, action.reason, async () => {

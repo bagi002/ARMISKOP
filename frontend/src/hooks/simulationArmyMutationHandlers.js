@@ -44,7 +44,9 @@ function resolveArmyMutationHandlers(context) {
     }
 
     await runArmyMutation(() => createSimulationArmyGroup(simulationId, armyId, draft), {
-      successMessage: 'Novi cvor je dodat u vojsku.'
+      successMessage: (_previous, updated) => (updated?.formationRequest
+        ? `Vlada u egzilu: zahtjev za formiranje jedinice poslat maticnoj drzavi ${updated.formationRequest.patron?.name ?? ''}.`
+        : 'Novi cvor je dodat u vojsku.')
     });
   };
 

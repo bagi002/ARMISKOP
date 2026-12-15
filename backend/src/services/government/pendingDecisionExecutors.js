@@ -88,8 +88,14 @@ async function executeExileUprisingApproval(simulationId, decision) {
   return `Ustanak je odobren i pokrenut (rat #${result.warId}).`;
 }
 
+async function executeExileUnitFormation(simulationId, decision) {
+  const { executeUnitFormationApproval } = await import('../exile/unitFormationApprovalService.js');
+  return executeUnitFormationApproval(simulationId, decision);
+}
+
 const PENDING_DECISION_EXECUTORS = Object.freeze({
   exile_uprising_approval: executeExileUprisingApproval,
+  exile_unit_formation: executeExileUnitFormation,
   declare_war: executeDeclareWar,
   join_war: executeJoinWar,
   peace_offer: executePeaceOffer,
