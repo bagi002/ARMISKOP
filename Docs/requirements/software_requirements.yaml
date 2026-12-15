@@ -9899,7 +9899,8 @@
   description: >
     Issue #206. U miru slobodne aktivne i stabilne rezervne kopnene jedinice
     dobijaju naredjenje Garnizon u dostupnom gradu na teritoriji koju drzi
-    svoja drzava ili konfederacija. Brigada ostaje zajedno. Plan prvo siri
+    svoja drzava ili konfederacija. Svaka jedinica (bataljon) dobija svoj
+    garnizon, a formacije su teritorijalne (REQ-SW-811). Plan prvo siri
     garnizone po praznim gradovima dostupnog kopnenog podrucja, a dodatni
     blokovi se rasporedjuju po opterecenju grada. Prednost imaju samo gradovi
     do 80 km od granice sa susjedom s odnosom najvise -60 ili granice prema
@@ -9911,11 +9912,9 @@
     blokova i jedinica, zadrzane i nove naloge, blokove bez dostupnog
     grada i susjede zbog kojih je granica pojacana.
     Issue #232: prvi garnizon dostupnog podrucja je bazni grad vojske
-    (bazni grad, inace prijestonica), gdje jedinice nastaju; tek ostali
-    blokovi idu u gradove najudaljenije od vec pokrivenih. Geometrijski
+    (bazni grad, inace prijestonica), gdje jedinice nastaju; ostale
+    jedinice idu u gradove najudaljenije od vec pokrivenih. Geometrijski
     centar podrucja se koristi samo kada bazni grad nije na tom podrucju.
-    Vojska sa jednom brigadom zato ne seli cijelu vojsku u mali centralni
-    grad (npr. JNA u Gorazde), a stari takav nalog se vraca u bazni grad.
 
 
 - id: REQ-SW-531
@@ -9926,9 +9925,9 @@
     Nove jedinice AI regrutacije nastaju odmah pod odgovarajucim vidom (KoV ili RV i PVO po tipu
     jedinice), a ne na vrhu vojske. Izvrsavanje reorganizacije primjenjuje i branch_create /
     branch_assign iz planBranches, pa orfan jedinice sa vrha (npr. helikopter, oklop) ulaze u vid
-    u istom potezu. Mirnodopski raspored (REQ-SW-530) drzi formaciju (brigada/holding) kao jedan
-    blok: sva djeca idu u isti grad (teritorijalna odrednica), ne rastavljaju se po drzavi; prazni
-    gradovi i granicni ponderi i dalje vaze za raspodjelu blokova.
+    u istom potezu. Issue #232: mirnodopski raspored (REQ-SW-530) vise ne drzi formaciju kao jedan
+    blok u jednom gradu; jedinice se rasporedjuju pojedinacno, a formacija je teritorijalna
+    (REQ-SW-811).
 
 - id: REQ-SW-532
   name: Uredi drzavu bez Dodaj/Ukloni clanicu
@@ -13490,10 +13489,10 @@
   status: In Review
   refines: REQ-046
   description: >
-    Analiza na partiji BALKANIKA (253). (1) General: u miru je radijus brigade
-    x3 (PEACE_RADIUS_FACTOR), jer mirnodopski raspored seli cijelu formaciju u
-    jedan grad; brigada nastaje vec od 2 manevarske jedinice (podrska ako je
-    blizu). Raspored praznih gradova i zadrzavanje garnizona slijede
+    Analiza na partiji BALKANIKA (253). (1) General: brigada nastaje vec od 2
+    manevarske jedinice (podrska ako je blizu). Issue #232: radijus brigade u
+    miru vise nije x3, nego isti kao u ratu, jer je formacija teritorijalna
+    (REQ-SW-811). Raspored praznih gradova i zadrzavanje garnizona slijede
     REQ-SW-530 (Issue #206). (2) Ministar
     spoljnih poslova: glas o rezoluciji vidi MMF kredite vezane preko
     resolution_id (ranije uzdrzan "nizak interes"); kredit nama je za, drzavi
@@ -15023,3 +15022,27 @@
     među državama prema završenim četvrtinama. Povezuje broj obračunskog
     poteza sa kalendarom zatvorenog poteza. Nepotpuni godišnji iznosi
     označeni su vrijednošću null.
+
+- id: REQ-SW-811
+  name: Teritorijalna organizacija jedinica generala u miru
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #232. U miru (vojska bez neprijatelja) general ne seli formaciju u
+    jedan grad. (1) Raspored: mirnodopski raspored (REQ-SW-530) daje garnizon
+    svakoj jedinici pojedinacno; prvo bazni grad, pa gradovi najudaljeniji od
+    pokrivenih, pa visak po opterecenju i granicnom prioritetu. Postojeci
+    garnizon se zadrzava kada odgovara planu. (2) Polozaj za organizaciju:
+    hijerarhija (REQ-SW-517) u miru mjeri udaljenost po cilju generalovog
+    garnizona jedinice, a ne po trenutnom polozaju na putu. Kada je ukljucen
+    mirnodopski raspored, nova jedinica bez naredjenja se ne grupise dok ne
+    dobije garnizon; pregled reorganizacije navodi koliko jedinica ceka
+    garnizon. (3) Radijusi: brigada 150 km (parametar), divizija 2x, armija
+    4x, isto u miru i u ratu. Formacija nastaje kada u radijusu ima dovoljno
+    jedinica, pa se sa rastom vojske jedinice grupisu po krajevima drzave.
+    (4) Formacija u miru (brigada, divizija ili armija) ciji su garnizoni
+    razmaknuti vise od dvostrukog radijusa svog nivoa rasformira se, a
+    clanovi se ponovo grupisu sa susjedima. U ratu ovo pravilo ne vazi i
+    formacije se ne rastavljaju zbog razmaka. Rezervni sastav, avijacija
+    vezana za baze, rucna naredjenja i angazovane jedinice prate postojeca
+    pravila.

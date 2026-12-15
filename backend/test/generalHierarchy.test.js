@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHexGrid } from '../../shared/map/hexGrid.js';
+import { distanceKm } from '../../shared/military/generalGeometry.js';
 import { fitsBrigade, planHierarchy } from '../../shared/military/generalHierarchyPlanner.js';
 
 const COLS = 120;
@@ -155,9 +156,11 @@ test('radijus brigade je parametar (u ratu)', () => {
   assert.equal(ofKind(planHierarchy(army, world, { brigadeKm: 250 }), 'group').length, 1);
 });
 
-test('REQ-SW-718: u miru se rasporedjeni bataljoni grupisu (radijus x3), dva bataljona su brigada', () => {
+test('Issue #232: u miru je radijus brigade isti kao u ratu (teritorijalna brigada), dva bataljona su brigada', () => {
   const { army, world } = setup([unit(10, 'infantry', cellOf(5, 5)), unit(11, 'infantry', cellOf(15, 5)), unit(12, 'infantry', cellOf(25, 5))]);
-  assert.equal(ofKind(planHierarchy(army, world, { brigadeKm: 50 }), 'group').length, 1);
+  const near = distanceKm(world, cellOf(5, 5), cellOf(15, 5));
+  assert.equal(ofKind(planHierarchy(army, world, { brigadeKm: near / 2 }), 'group').length, 0, 'garnizoni predaleko: nema brigade');
+  assert.equal(ofKind(planHierarchy(army, world, { brigadeKm: near + 1 }), 'group').length, 1);
   const pair = setup([unit(10, 'infantry', cellOf(5, 5)), unit(11, 'mechanized', cellOf(6, 5))]);
   pair.world.enemyStates = new Set([99]);
   const groups = ofKind(planHierarchy(pair.army, pair.world), 'group');

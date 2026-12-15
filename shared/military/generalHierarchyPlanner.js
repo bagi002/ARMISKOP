@@ -1,4 +1,5 @@
 import { resolveLevelNoun } from '../weapons/unitNamingPolicy.js';
+import { distanceKm } from './generalGeometry.js';
 import { buildArmyTree, canJoin, descendantsOf, isManeuver, nodeDistance } from './generalHierarchyTree.js';
 
 // Rast hijerarhije vojske (REQ-SW-517). U svakom vidu general, nivo po nivo: rasformira formacije sa
@@ -12,9 +13,12 @@ const OVERFLOW_CHILDREN = 5;
 const MAX_ACTIONS = 6;
 const MAX_LEVEL = 3;
 const DEFAULT_BRIGADE_KM = 150;
-// U miru mirnodopski raspored seli cijelu formaciju u jedan grad (REQ-SW-531), pa brigada ne mora nastati
-// samo od jedinica koje su vec blizu; bez toga rasporedjeni bataljoni nikad ne postanu brigada (REQ-SW-718).
-const PEACE_RADIUS_FACTOR = 3;
+// Issue #232: u miru se bataljoni rasporedjuju po gradovima pojedinacno, a brigada je teritorijalna: nastaje
+// od jedinica ciji su garnizoni u radijusu brigade (ranije x3, pa je cijela vojska bila jedna brigada u jednom gradu).
+const PEACE_RADIUS_FACTOR = 1;
+// Formacija u miru (brigada, divizija, armija) ciji su garnizoni razmaknuti vise od dva radijusa svog nivoa
+// nije teritorijalna i rasformira se; njeni clanovi se ponovo grupisu sa susjedima.
+const PEACE_SPREAD_FACTOR = 2;
 const MIN_BRIGADE_MANEUVER = 2;
 // RV i PVO: vojske obicno imaju 1-2 eskadrile po tipu, pa je i puk vec od 2 jedinice istog tipa (REQ-SW-730).
 const MIN_BRIGADE_AIR = 2;
@@ -30,14 +34,24 @@ function levelNoun(level, members) {
   return resolveLevelNoun(level, members[0]?.units[0]?.unitType ?? null);
 }
 
-function planDissolves(tree, touched) {
+function maxSpreadKm(world, cells) {
+  let best = 0;
+  cells.forEach((from, index) => cells.slice(index + 1).forEach((to) => { best = Math.max(best, distanceKm(world, from, to)); }));
+  return best;
+}
+
+// spreadKm[nivo - 1]: u miru i formacija ciji su garnizoni razbacani po drzavi (Issue #232); u ratu nema granice.
+function planDissolves(tree, touched, world, spreadKm = []) {
+  const limit = (node) => spreadKm[node.level - 1] ?? Infinity;
+  const isSpread = (node) => !node.baseBound && maxSpreadKm(world, node.cells) > limit(node);
   const holdings = tree.branches.flatMap(descendantsOf)
-    .filter((node) => node.type === 'holding' && node.children.length <= 1 && !node.formationStatus)
+    .filter((node) => node.type === 'holding' && !node.formationStatus && (node.children.length <= 1 || isSpread(node)))
     .filter((node) => node.children.every((child) => child.movable));
   holdings.forEach((node) => descendantsOf(node).concat(node).forEach((entry) => touched.add(entry.id)));
+  const why = (node) => (node.children.length > 1 ? 'garnizoni su predaleko jedan od drugog'
+    : node.children.length ? 'ostala je jedna podjedinica' : 'nema podjedinica');
   return holdings.sort((left, right) => left.level - right.level).map((node) => ({
-    kind: 'dissolve', groupId: node.id,
-    reason: `Rasformiranje: ${node.name} (${node.children.length ? 'ostala je jedna podjedinica' : 'nema podjedinica'})`
+    kind: 'dissolve', groupId: node.id, reason: `Rasformiranje: ${node.name} (${why(node)})`
   }));
 }
 
@@ -116,7 +130,7 @@ function planBranch(ctx, branch, minUnits) {
   const unitCount = descendantsOf(branch).filter((node) => node.type === 'unit').length;
   for (let level = 0; level < MAX_LEVEL; level += 1) {
     const loose = () => branch.children.filter((node) => node.level === level && node.movable
-      && !ctx.touched.has(node.id) && node.zoneClass !== 'empty');
+      && !ctx.touched.has(node.id) && node.zoneClass !== 'empty' && !node.unplaced);
     planAttaches(ctx, branch, level, loose());
     if (unitCount < minUnits[level]) break;
     if (level === 0) {
@@ -128,12 +142,13 @@ function planBranch(ctx, branch, minUnits) {
 
 // excluded: jedinice koje ovaj potez vec spajaju ili razbijaju.
 function planHierarchy(army, world, params = {}, excluded = new Set()) {
-  const tree = buildArmyTree(army, world);
-  const touched = new Set(excluded);
-  const dissolves = planDissolves(tree, touched);
   const atPeace = !(world.enemyStates?.size > 0);
+  const tree = buildArmyTree(army, world, { atPeace });
+  const touched = new Set(excluded);
   const brigadeKm = (params.brigadeKm ?? DEFAULT_BRIGADE_KM) * (atPeace ? PEACE_RADIUS_FACTOR : 1);
-  const ctx = { world, touched, actions: [], radiusKm: [brigadeKm, brigadeKm * 2, brigadeKm * 4] };
+  const radiusKm = [brigadeKm, brigadeKm * 2, brigadeKm * 4];
+  const dissolves = planDissolves(tree, touched, world, atPeace ? radiusKm.map((km) => km * PEACE_SPREAD_FACTOR) : []);
+  const ctx = { world, touched, actions: [], radiusKm };
   const minUnits = [MIN_BRIGADE_MANEUVER, params.divisionMinUnits ?? 12, params.armyMinUnits ?? 36];
   tree.branches.forEach((branch) => planBranch(ctx, branch, minUnits));
   return [...dissolves, ...ctx.actions];
@@ -141,5 +156,5 @@ function planHierarchy(army, world, params = {}, excluded = new Set()) {
 
 export {
   DEFAULT_BRIGADE_KM, GROUP_SIZE, MAX_CHILDREN, MIN_BRIGADE_AIR, MIN_BRIGADE_MANEUVER, OVERFLOW_CHILDREN,
-  PEACE_RADIUS_FACTOR, fitsBrigade, planHierarchy
+  PEACE_RADIUS_FACTOR, PEACE_SPREAD_FACTOR, fitsBrigade, planHierarchy
 };

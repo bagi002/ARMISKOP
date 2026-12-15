@@ -80,8 +80,15 @@ function wrap(actions, skipped = []) {
   return { actions, skipped, notes: [] };
 }
 
+// Mirnodopski raspored generala je ukljucen (REQ-SW-469); reorganizacija tada grupise po garnizonima (Issue #232).
+function isPeaceGarrisonEnabled(options) {
+  const moveFight = options['general.moveFight'];
+  return Boolean(moveFight?.enabled) && moveFight.params?.peaceBorderWatch !== false;
+}
+
 function planOption(key, context, params) {
   const { world, army } = context;
+  if (world && context.peaceGarrisons !== undefined) world.peaceGarrisons = context.peaceGarrisons;
   if (NEEDS_WORLD.has(key) && !world) return { actions: [], skipped: ['Simulacija nema mapu.'], notes: [] };
   switch (key) {
     case 'general.retire': {
@@ -120,10 +127,14 @@ async function buildGeneralPreview(simulationId, armyId, stateId) {
   const context = await loadGeneralContext(simulationId, armyId, stateId, { offers: true, growth: resolveGrowth(options) });
   context.defenseFactor = options['general.moveFight'].params.defenseFactor;
   context.army.buyEnabled = options['general.buy'].enabled;
+  context.peaceGarrisons = isPeaceGarrisonEnabled(options);
   const plans = {};
   for (const key of GENERAL_RUN_ORDER) plans[key] = planOption(key, context, options[key].params);
   const budgetRequest = context.world ? buildBudgetRequest(context.army, context.world, context.budget?.obligations) : null;
   return { options, plans, budgetRequest, budget: context.budget, world: context.world };
 }
 
-export { NEEDS_OFFERS, NEEDS_WORLD, USES_WORLD, buildGeneralPreview, loadGeneralContext, loadGeneralOptions, planOption, resolveGrowth };
+export {
+  NEEDS_OFFERS, NEEDS_WORLD, USES_WORLD, buildGeneralPreview, isPeaceGarrisonEnabled, loadGeneralContext, loadGeneralOptions, planOption,
+  resolveGrowth
+};

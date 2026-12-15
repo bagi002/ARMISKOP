@@ -70,13 +70,15 @@ function explainHierarchy(army, world, params, actions) {
   const planned = plannedIds(actions);
   const notes = [];
   let anyLoose = false;
-  buildArmyTree(army, world).branches.forEach((branch) => {
-    const loose = branch.children.filter((node) => node.level === 0 && node.movable && node.zoneClass !== 'empty' && !planned.has(node.id));
+  buildArmyTree(army, world, { atPeace: !(world.enemyStates?.size > 0) }).branches.forEach((branch) => {
+    const all = branch.children.filter((node) => node.level === 0 && node.movable && node.zoneClass !== 'empty' && !planned.has(node.id));
+    const loose = all.filter((node) => !node.unplaced);
+    if (all.length > loose.length) notes.push(`Mir: ${all.length - loose.length} jedinica čeka garnizon prije grupisanja (teritorijalna formacija).`);
     if (!loose.length) return;
     anyLoose = true;
     notes.push(...(branch.branchKind === 'air' ? airNotes(loose) : branch.branchKind === 'ground' ? groundNotes(branch, loose, world, params) : []));
   });
-  if (!anyLoose && !actions.length) return ['Struktura je vec sredjena: nema slobodnih jedinica za grupisanje.'];
+  if (!anyLoose && !actions.length && !notes.length) return ['Struktura je vec sredjena: nema slobodnih jedinica za grupisanje.'];
   return notes;
 }
 
