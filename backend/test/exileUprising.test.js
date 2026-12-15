@@ -59,34 +59,25 @@ test('okupator bez kazne kada je vecina stanovnika grada njegove nacionalnosti',
   assert.equal(presented.occupationPenalty, 0);
 });
 
-test('ustanak vraca gradove sa vise od 80% nacionalnosti i pokrece rat; posle gubitka teritorije rat se zavrsava', async () => {
+test('osvojena drzava u egzilu sama pokrece ustanak bez odobrenja; posle gubitka teritorije rat se zavrsava', async () => {
   const { simulationId, severId, jugId } = await setup();
   const jugCities = await listCities(jugId);
   await occupyAll(simulationId, jugId, severId);
 
-  assert.equal((await getUprisingOptionsRecord(simulationId, jugId)).canLaunch, false);
-  await assert.rejects(launchUprisingRecord(simulationId, jugId, { targetStateId: severId }), { code: 'uprising_patron_missing' });
-  const patronId = await createUprisingPatron(simulationId, jugId, severId);
   const options = await getUprisingOptionsRecord(simulationId, jugId);
   assert.equal(options.isExile, true);
+  assert.equal(options.patron, null);
   assert.equal(options.canLaunch, true);
   assert.equal(options.targets[0].stateId, severId);
   assert.equal((await getUprisingOptionsRecord(simulationId, severId)).canLaunch, false);
 
-  const { decisionId } = await launchUprisingRecord(simulationId, jugId, { targetStateId: severId });
-  const duplicate = await launchUprisingRecord(simulationId, jugId, { targetStateId: severId });
-  assert.equal(duplicate.decisionId, decisionId);
-  assert.equal((await getUprisingOptionsRecord(simulationId, jugId)).approvalPending, true);
-  assert.deepEqual(await all('SELECT id FROM simulation_wars WHERE simulation_id = ?;', [simulationId]), []);
-  await assert.rejects(answerPendingDecision(simulationId, severId, decisionId, 'confirm'), { code: 'pending_decision_not_found' });
-  await answerPendingDecision(simulationId, patronId, decisionId, 'reject');
-  assert.deepEqual(await all('SELECT id FROM simulation_wars WHERE simulation_id = ?;', [simulationId]), []);
-  const second = await launchUprisingRecord(simulationId, jugId, { targetStateId: severId });
-  await answerPendingDecision(simulationId, patronId, second.decisionId, 'confirm');
+  const launched = await launchUprisingRecord(simulationId, jugId, { targetStateId: severId });
+  assert.ok(launched.warId > 0);
   const [{ war_id: warId, city_ids: cityIds, cell_count: cellCount }] = await all(
     'SELECT war_id, city_ids, cell_count FROM simulation_uprisings WHERE simulation_id = ?;', [simulationId]
   );
-  assert.ok(warId > 0 && cellCount >= JSON.parse(cityIds).length);
+  assert.equal(warId, launched.warId);
+  assert.ok(cellCount >= JSON.parse(cityIds).length);
   const freed = await listCities(jugId);
   assert.equal(freed.length, JSON.parse(cityIds).length);
   assert.ok(freed.length > 0 && freed.length <= jugCities.length);
@@ -103,4 +94,23 @@ test('ustanak vraca gradove sa vise od 80% nacionalnosti i pokrece rat; posle gu
   const map = await findSimulationMap(simulationId);
   assert.equal(map.officials.includes(jugId), false);
   assert.equal((await getUprisingOptionsRecord(simulationId, jugId)).canLaunch, true);
+});
+
+test('sponzorisana vlada u egzilu trazi odobrenje maticne drzave za ustanak', async () => {
+  const { simulationId, severId, jugId } = await setup();
+  await occupyAll(simulationId, jugId, severId);
+  const patronId = await createUprisingPatron(simulationId, jugId, severId);
+
+  const { decisionId } = await launchUprisingRecord(simulationId, jugId, { targetStateId: severId });
+  const duplicate = await launchUprisingRecord(simulationId, jugId, { targetStateId: severId });
+  assert.equal(duplicate.decisionId, decisionId);
+  assert.equal((await getUprisingOptionsRecord(simulationId, jugId)).approvalPending, true);
+  assert.deepEqual(await all('SELECT id FROM simulation_wars WHERE simulation_id = ?;', [simulationId]), []);
+  await assert.rejects(answerPendingDecision(simulationId, severId, decisionId, 'confirm'), { code: 'pending_decision_not_found' });
+  await answerPendingDecision(simulationId, patronId, decisionId, 'reject');
+  assert.deepEqual(await all('SELECT id FROM simulation_wars WHERE simulation_id = ?;', [simulationId]), []);
+  const second = await launchUprisingRecord(simulationId, jugId, { targetStateId: severId });
+  await answerPendingDecision(simulationId, patronId, second.decisionId, 'confirm');
+  const [{ war_id: warId }] = await all('SELECT war_id FROM simulation_uprisings WHERE simulation_id = ?;', [simulationId]);
+  assert.ok(warId > 0);
 });

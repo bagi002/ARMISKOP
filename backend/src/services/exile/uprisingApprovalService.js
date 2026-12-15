@@ -5,20 +5,28 @@ import { conflictError } from '../warErrors.js';
 
 const UPRISING_APPROVAL_KIND = 'exile_uprising_approval';
 
-async function findUprisingPatron(simulationId, stateId, map, targetId) {
-  const holders = new Set((map?.holders ?? []).map(Number));
+async function findMovementSponsorId(simulationId, stateId) {
   const [movement] = await all(
     'SELECT sponsor_state_id FROM simulation_kin_movements WHERE simulation_id = ? AND movement_state_id = ?;',
     [simulationId, stateId]
   );
+  return movement ? Number(movement.sponsor_state_id) : null;
+}
+
+async function isSponsoredExile(simulationId, stateId) {
+  return (await findMovementSponsorId(simulationId, stateId)) !== null;
+}
+
+async function findUprisingPatron(simulationId, stateId, map, targetId) {
+  const sponsorStateId = await findMovementSponsorId(simulationId, stateId);
+  if (sponsorStateId === null) return null;
+  const holders = new Set((map?.holders ?? []).map(Number));
   const candidates = await all(
     `SELECT patron.id, patron.name, patron.is_confederation
-     FROM simulation_states patron JOIN simulation_states movement ON movement.id = ?
-     WHERE patron.simulation_id = ? AND patron.id <> movement.id AND patron.id <> ?
-       AND patron.absorbed_into_state_id IS NULL AND patron.is_un_entity = 0
-       AND (patron.id = ? OR (patron.nationality_id = movement.nationality_id AND ? IS NULL))
-     ORDER BY patron.territories DESC, patron.id;`,
-    [stateId, simulationId, targetId ?? -1, movement?.sponsor_state_id ?? null, movement?.sponsor_state_id ?? null]
+     FROM simulation_states patron
+     WHERE patron.simulation_id = ? AND patron.id = ? AND patron.id <> ? AND patron.id <> ?
+       AND patron.absorbed_into_state_id IS NULL AND patron.is_un_entity = 0;`,
+    [simulationId, sponsorStateId, stateId, targetId ?? -1]
   );
   const patron = candidates.find((candidate) => holders.has(Number(candidate.id)) || candidate.is_confederation);
   return patron ? { stateId: Number(patron.id), name: patron.name } : null;
@@ -48,4 +56,4 @@ async function requestUprisingApproval(simulationId, context, target, turnNumber
   return { pending: true, decisionId, patron };
 }
 
-export { UPRISING_APPROVAL_KIND, findPendingUprisingApproval, findUprisingPatron, requestUprisingApproval };
+export { UPRISING_APPROVAL_KIND, findPendingUprisingApproval, findUprisingPatron, isSponsoredExile, requestUprisingApproval };

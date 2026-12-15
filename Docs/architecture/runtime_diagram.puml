@@ -5506,12 +5506,16 @@ KinGov821 -> Kin821 : movementByHost.get(targetStateId) -> vlada koja vodi ustan
 
 actor "Vlada u egzilu" as Exile831
 participant "Odluke maticne drzave" as Patron831
-Exile831 -> Exile831 : proizvodi/kupuje naoruzanje (puske) u Rezervu
-Exile831 -> Patron831 : nova jedinica -> zahtjev exile_unit_formation (API ili AI general)
-alt potvrda
-  Patron831 -> Exile831 : createSimulationArmyGroup + popuna iz Rezerve
-else odbijeno ili isteklo
-  Patron831 --> Exile831 : jedinica se ne formira
+Exile831 -> Exile831 : kupuje naoruzanje (puske) u Rezervu bez odobrenja
+alt sponzorisana vlada (simulation_kin_movements)
+  Exile831 -> Patron831 : nova jedinica -> zahtjev exile_unit_formation (API ili AI general)
+  alt potvrda
+    Patron831 -> Exile831 : createSimulationArmyGroup + popuna iz Rezerve
+  else odbijeno ili isteklo
+    Patron831 --> Exile831 : jedinica se ne formira
+  end
+else osvojena drzava bez teritorije
+  Exile831 -> Exile831 : direktno formira jedinicu i pokrece ustanak bez odobrenja
 end
 
 @enduml
