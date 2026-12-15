@@ -2092,6 +2092,21 @@ cd backend && node scripts/seedBalkan1960.js
 
 Skripta ispisuje `simulationId` i putanju mape `/simulations/<id>/map`.
 
+### Pregled privrede i migracija (REQ-SW-810)
+
+Skripta čita SQLite bazu i ispisuje JSON izvještaj za do deset godina partije
+Balkan 1960. Putanja u primjeru može biti kopija baze, a 253 je ID partije.
+
+```bash
+python3 backend/scripts/auditBalkan1960.py backend/data/armiskop.sqlite 253 --years 10
+```
+
+Godišnji iznos je `null` kada nedostaje četvrtina ili podatak iz tog perioda.
+Pri računanju svjetskog zbira bruto prihoda izostavi federacije jer se njihov
+prihod od doprinosa već nalazi u bruto prihodu njihovih članica. Svjetski
+broj selidbi obuhvata sve evidentirane kanale, uključujući selidbe među
+državama. Mjeri selidbe, pa se ista osoba može pojaviti više puta.
+
 ### Istorijski gradovi i teritorijalne pretenzije (REQ-SW-710..712)
 - Mapa sa spiskom imena gradova stvara **svaki** imenovani grad (do 40 po teritoriji); broj po povrsini
   vazi samo bez imena. `population` u `scenario.cities` je istorijska velicina grada i odredjuje koliki

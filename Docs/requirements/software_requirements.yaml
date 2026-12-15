@@ -14994,3 +14994,17 @@
     1995. Koristi postojeće uslove i kriterij ispunjenja iz REQ-SW-705.
     U BALKANICI se cilj dodaje postojećem snimku i rasporedu Hrvatske
     uz očuvanje drugih ciljeva i njihovih statusa.
+
+- id: REQ-SW-810
+  name: Pregled prvih godina partije Balkan 1960 iz sačuvane statistike
+  status: In Review
+  refines: REQ-003
+  description: >
+    Skripta auditBalkan1960.py čita postojeću SQLite bazu u režimu samo za
+    čitanje. Za prvih 1 do 10 godina partije Balkan 1960 prikazuje godišnje
+    bruto prihode i knjigovodstvene kategorije redovnih prihoda po državama,
+    posebno označava prihod federacije i prikazuje stanovništvo sa prvog
+    snimka godine. Po svijetu prikazuje rođenja, smrti, sve selidbe i selidbe
+    među državama prema završenim četvrtinama. Povezuje broj obračunskog
+    poteza sa kalendarom zatvorenog poteza. Nepotpuni godišnji iznosi
+    označeni su vrijednošću null.
