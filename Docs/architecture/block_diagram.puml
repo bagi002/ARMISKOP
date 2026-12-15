@@ -2957,7 +2957,7 @@ component "addPresetCities + presetCityProjection\n(scripts/maps: gradovi u goto
 component "claimGoalPlanner\n(shared/military: capture_cities, povod)" as Claim711
 component "addSimulationCities + planLiveCities\nsetSimulationGoals (scripts: partija u toku)" as LiveTools712
 database "scripts/maps/cities/*.json\nscripts/maps/goals/*.json" as CityData710
-PresetCities710 --> CityData710
+PresetCities710 --> CityData710 : Balkan 1960 – popisne težine 1961, Nevesinje i Konjic
 LiveTools712 --> CityData710
 LiveTools712 --> PresetCities710
 component "defenseGoalPlanner / warTensionService" as ClaimUsers711
