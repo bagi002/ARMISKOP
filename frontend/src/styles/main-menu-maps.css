@@ -3,7 +3,7 @@
 .mm-map-tile:disabled, .mm-map-tile[aria-disabled="true"] {
   cursor: default;
   border-color: var(--ui-line);
-  background: color-mix(in srgb, var(--ui-bg-raised) 85%, #7a8084);
+  background: color-mix(in srgb, var(--ui-bg-raised) 82%, var(--ui-muted));
 }
 .mm-scenario-preview {
   position: relative;
@@ -19,8 +19,8 @@
   padding: 0.35rem 0;
   transform: translate(-50%, -50%) rotate(-26deg);
   background: var(--ui-gold);
-  color: #17150f;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 45%);
+  color: var(--ui-bg);
+  box-shadow: 0 2px 8px var(--ui-shadow);
   text-align: center;
   text-transform: uppercase;
   letter-spacing: 0.14em;
