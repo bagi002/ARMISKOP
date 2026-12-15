@@ -135,7 +135,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Single player (REQ-SW-580, Beta): partija iz "Nova igra" sa jednom drzavom igraca; sjediste se bira samo, traka
   pise "Igras kao <drzava>", a HUD ima veliko "Zavrsi potez" (Enter ili razmak) i "Moja drzava". Potez se izvrsava
   odmah (bitke po podrazumijevanom predlogu), AI drzave vode svoje vlade, a tudje drzave i vojske su samo za citanje
-- Katalog mapa (REQ-SW-578, REQ-SW-605): za novu igru Balkan 1960 je trenutno jedini dostupan ugrađeni scenario. Ostali ugrađeni scenariji označeni su kao **Uskoro**.
+- Katalog mapa (REQ-SW-578, REQ-SW-605): za novu igru Balkan 1960 je trenutno jedini dostupan ugrađeni scenario. Ostali ugrađeni scenariji imaju zasivljene kartice s kosom trakom **Uskoro** u katalogu i pri izboru nove igre.
   Glavni meni -> "Mape" prikazuje ugradjene mape (Balkan 1960, Balkan 1997,
   Westeros, Srebrno more i tri evropske regije) sa mini-pregledom; na plocici je primarno **"Nova igra"**
   (`/simulations/new?map=<id>`), a Uredi je sekundarno (Enter takodje pokrece Novu igru). Wizard cita `?map=` i

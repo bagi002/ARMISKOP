@@ -11360,8 +11360,10 @@
     Drzave). resolveMapActions izlaze newGamePath/newGameLabel;
     resolveWizardStepIndex i resolveInitialWizardStep u newGameWizardUi
     upravljaju preskokom. Issue #212: ostali ugradjeni scenariji su vidljivi
-    s oznakom "Uskoro", a plocice nemaju akciju pokretanja i preskacu se
-    strelicama. Direktan ?map= na takav scenario vraca na izbor s porukom.
+    sa zasivljenim karticama i kosom kontrastnom trakom „Uskoro“ preko
+    mini-pregleda u katalogu i pri izboru nove igre (#223). Pločice nemaju
+    akciju pokretanja i preskaču se strelicama. Direktan ?map= na takav
+    scenario vraća na izbor s porukom.
     Korisnicke mape, postojeci snimci i programski pristup sablonima
     mogu se koristiti kao i prije.
 
