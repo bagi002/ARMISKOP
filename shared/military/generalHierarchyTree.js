@@ -28,12 +28,27 @@ function annotate(node, heldAbove) {
   node.baseBound = node.units.length > 0 && node.units.every((unit) => BASE_BOUND_TYPES.has(unit.unitType));
 }
 
-function buildArmyTree(army, world) {
+// U miru (Issue #232) jedinica se grupise po svom garnizonu: polozaj je cilj generalovog garnizona,
+// a jedinica bez ikakvog naredjenja (tek regrutovana, jos nerasporedjena) ceka raspored prije grupisanja
+// kada general u miru rasporedjuje garnizone (world.peaceGarrisons); inace bi brigada nastala u prijestonici
+// i odmah se rasformirala kada bataljoni odu u razlicite gradove.
+function peaceAnchor(unit) {
+  const order = unit?.order;
+  if (order?.issuedBy === 'general' && order.type === 'garrison' && Number.isFinite(Number(order.target?.cell))) {
+    return Number(order.target.cell);
+  }
+  return unit?.cell ?? null;
+}
+
+function buildArmyTree(army, world, { atPeace = false } = {}) {
   const mapUnitById = new Map((world.armyUnits ?? []).map((unit) => [unit.id, unit]));
   const nodes = new Map();
   (army.groups ?? []).filter((group) => !group.isDefault).forEach((group) => {
+    const mapUnit = mapUnitById.get(group.id);
+    const cell = atPeace && mapUnit ? peaceAnchor(mapUnit) : mapUnit?.cell ?? group.cell ?? null;
     nodes.set(group.id, {
-      ...group, children: [], cell: mapUnitById.get(group.id)?.cell ?? group.cell ?? null,
+      ...group, children: [], cell: cell ?? group.cell ?? null,
+      unplaced: atPeace && world.peaceGarrisons === true && group.type === 'unit' && Boolean(mapUnit) && !mapUnit.order && !mapUnit.baseBound,
       free: group.type === 'unit' && group.zone !== 'reserve' && !group.phase && !group.engagedBattleId
     });
   });

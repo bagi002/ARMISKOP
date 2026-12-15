@@ -4721,6 +4721,7 @@ participant "generalPeacePlanner" as Peace530
 Peace530 -> Peace530 : buildCityPosts + reachableComponents
 Peace530 -> Peace530 : pokrij prazne gradove, pojačaj opravdane granice
 Peace530 -> Peace530 : zadrži iste naloge, aktivni + rezervni dobijaju garrison
+Peace530 -> Peace530 : Issue #232: prvi garnizon podrucja = bazni grad (world.baseCell), centar samo bez njega
 
 ' REQ-SW-535: Avijacija mir/rat
 participant "generalAirPlanner" as Air535
@@ -4733,7 +4734,7 @@ participant "executeReorganize / applyBranchActions" as Reorg531
 participant "generalPeacePlanner" as Peace531rt
 Rec531 -> Rec531 : nova jedinica pod KoV ili RV i PVO
 Reorg531 -> Reorg531 : branch_assign orfan sa vrha
-Peace531rt -> Peace531rt : holding blok = jedan grad
+Peace531rt -> Peace531rt : Issue #232: jedinica = garnizon (holding nije blok u miru, REQ-SW-811)
 
 ' REQ-SW-506: limity se skidaju u fazi viska
 participant "runSurplusStage" as Surplus506
@@ -5371,5 +5372,24 @@ Audit810 -> Db810 : otvori bazu samo za čitanje i provjeri scenario
 Audit810 -> Db810 : prihodi po državi i statistika završenih četvrtina
 Audit810 -> Db810 : poveži migracije i demografiju sa završenim četvrtinama
 Audit810 --> Analyst810 : JSON izvještaj, null za nepotpune iznose
+
+
+' REQ-SW-811: Teritorijalna organizacija jedinica generala u miru (Issue #232)
+participant "generalTurnService" as Turn811
+participant "planHierarchy\n(generalHierarchyPlanner)" as Hier811
+participant "buildArmyTree\n(generalHierarchyTree)" as Tree811
+participant "planMoveFight / peaceOrders" as Move811
+participant "planPeaceDeployment" as Peace811
+Turn811 -> Turn811 : peaceGarrisons = moveFight ukljucen i peaceBorderWatch
+Turn811 -> Hier811 : general.reorganize (world.peaceGarrisons)
+Hier811 -> Tree811 : buildArmyTree(army, world, { atPeace })
+Tree811 --> Hier811 : polozaj = cilj garnizona; jedinica bez naredjenja = unplaced
+Hier811 -> Hier811 : planDissolves: formacija razmaknuta > 2 x radijus nivoa (150/300/600 km)
+Hier811 -> Hier811 : attach / formBrigades / formTriples bez unplaced jedinica
+Turn811 -> Move811 : general.moveFight (u miru)
+Move811 -> Move811 : toUnitBlocks: holding se rastavlja na jedinice
+Move811 -> Peace811 : planPeaceDeployment(jedinice)
+Peace811 -> Peace811 : firstPost = bazni grad, pa najudaljeniji grad, pa visak po opterecenju
+Peace811 --> Move811 : garrison nalog po jedinici (zadrzani nalozi se ne ponavljaju)
 
 @enduml

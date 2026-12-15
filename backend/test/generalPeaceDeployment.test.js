@@ -115,19 +115,43 @@ test('garnizonski nalozi ostaju stabilni i dok su jedinice na putu', () => {
   assert.ok(repeated.notes.some((note) => note.includes('zadržano 4, novih naloga 0')));
 });
 
-test('brigada u miru ide cijela u isti grad (teritorijalna odrednica)', () => {
+function singleBrigadeWorld() {
   const world = buildWorld();
-  const holdingId = 90;
   world.armyGroups = [
-    { id: holdingId, parentId: null, type: 'holding', isDefault: false, isBranch: false },
-    ...world.armyUnits.map((entry) => ({ id: entry.id, parentId: holdingId, type: 'unit', isDefault: false }))
+    { id: 90, parentId: null, type: 'holding', isDefault: false, isBranch: false },
+    ...world.armyUnits.map((entry) => ({ id: entry.id, parentId: 90, type: 'unit', isDefault: false }))
   ];
-  world.armyUnits.forEach((entry) => { entry.parentId = holdingId; });
-  const plan = planMoveFight(world, params);
-  const moves = garrisons(plan);
-  assert.equal(moves.length, 1, 'cijela brigada je jedan potez');
-  assert.equal(moves[0].groupId, holdingId);
-  assert.equal(moves[0].unitIds.length, 4);
+  world.armyUnits.forEach((entry) => { entry.parentId = 90; });
+  return world;
+}
+
+test('Issue #232: brigada u miru nije blok, svaki bataljon dobija svoj grad', () => {
+  const moves = garrisons(planMoveFight(singleBrigadeWorld(), params));
+  assert.equal(moves.length, 4);
+  assert.ok(moves.every(({ groupId, unitIds }) => unitIds.length === 1 && unitIds[0] === groupId));
+  assert.deepEqual(moves.map(({ payload }) => payload.targetCityId).sort(), [1, 2, 3, 4], 'pokrivena je cijela teritorija');
+});
+
+test('Issue #232: brigada skupljena u centralnom gradu se rasporedjuje po teritoriji', () => {
+  const world = singleBrigadeWorld();
+  const central = world.cities.find(({ id }) => id === 4);
+  world.armyUnits.forEach((entry) => {
+    entry.cell = central.cell;
+    entry.order = { type: 'garrison', issuedBy: 'general', target: { cityId: central.id, cell: central.cell } };
+  });
+  const moves = garrisons(planMoveFight(world, params));
+  assert.equal(moves.length, 3, 'jedan bataljon ostaje u centralnom gradu');
+  assert.deepEqual(moves.map(({ payload }) => payload.targetCityId).sort(), [1, 2, 3]);
+});
+
+test('Issue #232: jedina jedinica ostaje u baznom gradu; bez baznog grada ide u centralni', () => {
+  const world = buildWorld();
+  world.armyUnits = world.armyUnits.slice(0, 1);
+  world.units = world.armyUnits;
+  world.armyGroups = world.armyGroups.slice(0, 1);
+  assert.equal(garrisons(planMoveFight(world, params))[0].payload.targetCityId, 1);
+  world.baseCell = null;
+  assert.equal(garrisons(planMoveFight(world, params))[0].payload.targetCityId, 4);
 });
 
 test('u miru general rasporedjuje i rezervni sastav po gradovima (garrison)', () => {

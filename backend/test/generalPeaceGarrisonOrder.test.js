@@ -14,7 +14,7 @@ const { createGeneralReport } = await import('../src/services/general/generalRep
 
 test.after(removeTemporaryDatabase);
 
-test('general ucitava odnos i upisuje garnizon za sve jedinice brigade u isti grad', async () => {
+test('general ucitava odnos i upisuje garnizon svakoj jedinici brigade pojedinacno (Issue #232)', async () => {
   const simulationId = await createSimulation('Mirodopski garnizon');
   const stateId = await createState(simulationId, 'Domaca drzava', 300);
   const neighbor = await createState(simulationId, 'Susjedna drzava', 100);
@@ -42,7 +42,9 @@ test('general ucitava odnos i upisuje garnizon za sve jedinice brigade u isti gr
   assert.equal(world.relationOf(stateId, neighbor), -65);
   const options = { peaceBorderWatch: true, reserveSharePercent: 0 };
   const plan = planMoveFight(world, options);
-  assert.deepEqual(plan.actions.map(({ payload }) => payload), [{ type: 'garrison', targetCityId: cityId }]);
+  // Jedan grad na teritoriji: oba bataljona idu u njega, ali svaki svojim nalogom (brigada nije blok u miru).
+  assert.deepEqual(plan.actions.map(({ payload }) => payload), [{ type: 'garrison', targetCityId: cityId }, { type: 'garrison', targetCityId: cityId }]);
+  assert.ok(plan.actions.every(({ groupId, unitIds }) => unitIds.length === 1 && unitIds[0] === groupId));
   assert.ok(plan.notes.some((note) => note.includes('Susjedna drzava (odnos -65)')));
   const report = createGeneralReport(0);
   await executeMoveFight({ simulationId, armyId, context: { world }, plan, report });
@@ -57,5 +59,5 @@ test('general ucitava odnos i upisuje garnizon za sve jedinice brigade u isti gr
   }
   const repeated = planMoveFight(await loadGeneralWorld(simulationId, armyId), options);
   assert.deepEqual(repeated.actions, []);
-  assert.ok(repeated.notes.some((note) => note.includes('zadržano 1, novih naloga 0')));
+  assert.ok(repeated.notes.some((note) => note.includes('zadržano 2, novih naloga 0')));
 });

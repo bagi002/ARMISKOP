@@ -32,11 +32,21 @@ function reserveOrders(world, reserve) {
     .map((block) => moveAction(block, world.baseCell, 'Rezerva: povratak u bazni grad'));
 }
 
+// Issue #232: u miru svaka jedinica (bataljon) dobija svoj garnizon; formacija (brigada, divizija, armija)
+// je teritorijalna (generalHierarchyPlanner), pa se ne seli cijela u jedan grad.
+function toUnitBlocks(world, blocks) {
+  const units = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
+  return blocks.flatMap((block) => (block.unitIds.length === 1 ? [block] : block.unitIds.map((id) => {
+    const unit = units.get(id);
+    return { id, unitIds: [id], cell: unit.cell, strength: unit.strength, kind: block.kind, zone: unit.zone };
+  })));
+}
+
 function peaceOrders(world, pool, goals, notes) {
   const activeIds = new Set(pool.flatMap((block) => block.unitIds));
   const formationExtra = resolveFreeBlocks(world, { includeFormation: true })
     .filter((block) => block.zone === 'formation' && !block.unitIds.some((id) => activeIds.has(id)));
-  const combined = pool.concat(formationExtra);
+  const combined = toUnitBlocks(world, pool.concat(formationExtra));
   const { assignments, sectors, unassigned } = planPeaceDeployment(world, combined, goals);
   const units = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
   const actions = assignments.flatMap(({ block, sector }) => {
@@ -51,7 +61,7 @@ function peaceOrders(world, pool, goals, notes) {
   const reserveCount = assignments.filter(({ block }) => block.zone === 'formation').length;
   const priorities = new Set(covered.flatMap(({ reasons }) => reasons));
   notes.push(
-    `Mir: raspored po gradovima ${covered.length}/${sectors.length}; ${assignments.length} blokova, ${unitCount} jedinica`
+    `Mir: raspored po gradovima ${covered.length}/${sectors.length}; ${unitCount} jedinica pojedinačno`
     + ` (rezervni sastav: ${reserveCount} blokova); zadržano ${assignments.length - actions.length}, novih naloga ${actions.length}`
     + `; bez dostupnog grada ${unassigned}.`
   );

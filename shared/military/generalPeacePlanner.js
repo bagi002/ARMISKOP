@@ -32,6 +32,12 @@ function centralPost(world, posts) {
   return ranked.sort((left, right) => left.distance - right.distance || left.post.cityId - right.post.cityId)[0].post;
 }
 
+// Prvi garnizon podrucja je bazni grad vojske (prijestonica), gdje jedinice i nastaju (Issue #232);
+// geometrijski centar samo za podrucje bez baznog grada. Inace bi jedina brigada isla u mali centralni grad.
+function firstPost(world, posts) {
+  return posts.find((post) => post.center === world.baseCell) ?? centralPost(world, posts);
+}
+
 function allocateQuotas(world, posts, total) {
   const covered = [];
   const nearest = new Map(posts.map((post) => [post, Infinity]));
@@ -39,7 +45,7 @@ function allocateQuotas(world, posts, total) {
     const post = covered.length ? posts.filter((candidate) => !candidate.quota)
       .sort((left, right) => nearest.get(right) * (right.weight > 1 ? 1.2 : 1)
         - nearest.get(left) * (left.weight > 1 ? 1.2 : 1) || left.cityId - right.cityId)[0]
-      : centralPost(world, posts);
+      : firstPost(world, posts);
     post.quota = 1;
     covered.push(post);
     for (const candidate of posts) {
