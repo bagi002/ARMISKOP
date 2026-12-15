@@ -11,6 +11,7 @@ import {
 } from '../../repositories/confederation/independenceCrisisRepository.js';
 import { applySecessionUnitSplits } from '../../repositories/confederation/secessionUnitSplitRepository.js';
 import { insertTreaty } from '../../repositories/diplomacy/treatyRepository.js';
+import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { insertSimulationWar } from '../../repositories/simulationWarRepository.js';
@@ -19,6 +20,18 @@ import { scheduleConfederationCollapseIfSingleton } from './confederationCollaps
 import { syncConfederationMemberWars } from './confederationMemberWarSyncService.js';
 import { listRemainingFederalStateIds, loadNamedState } from './independenceServiceShared.js';
 import { clearCollapseSchedule } from '../../repositories/confederation/confederationCollapseScheduleRepository.js';
+
+const WAR_SPLIT_REDUCTION = 5;
+
+async function splitUnitsOnRepublic(simulationId, confederation, republic, { splitPercent, targetArmyId = null }) {
+  return applySecessionUnitSplits(simulationId, {
+    federalStateIds: await listRemainingFederalStateIds(simulationId, confederation.id),
+    republicStateId: republic.id,
+    republicName: republic.name,
+    splitPercent,
+    targetArmyId
+  });
+}
 
 async function loadOpenCrisis(simulationId, crisisId) {
   const crisis = await findIndependenceCrisis(simulationId, crisisId);
@@ -41,12 +54,24 @@ async function respondIndependenceWithWar(simulationId, crisisId) {
     sideAParticipantIds: [confederation.id],
     sideBParticipantIds: [republic.id]
   });
-  await markCrisisWar(crisis.id, { warId, responseTurn: turnNumber });
+  const { params } = await loadMandateOptionState(confederation.id, 'foreign.consent');
+  const splitPercent = params.independenceSplitPercent - WAR_SPLIT_REDUCTION;
+  const { splitCount, targetArmyId = null } = await splitUnitsOnRepublic(simulationId, confederation, republic, { splitPercent });
+  await markCrisisWar(crisis.id, { warId, responseTurn: turnNumber, splitPercent, targetArmyId });
   // U ratu nema raspada; raspored se brise dok traje rat (REQ-SW-667).
   await clearCollapseSchedule(simulationId, confederation.id);
   // REQ-SW-694: lojalne clanice ulaze u gradjanski rat (AI / pending igrac).
   await syncConfederationMemberWars(simulationId, { warId, allowDeclare: false });
-  return { crisisId: crisis.id, response: 'war', warId, confederationName: confederation.name, republicName: republic.name };
+  return {
+    crisisId: crisis.id,
+    response: 'war',
+    warId,
+    splitPercent,
+    splitCount,
+    targetArmyId,
+    confederationName: confederation.name,
+    republicName: republic.name
+  };
 }
 
 async function respondIndependencePeacefully(simulationId, crisisId, {
@@ -62,15 +87,7 @@ async function respondIndependencePeacefully(simulationId, crisisId, {
   if (percentResult.error) throw conflictError(percentResult.error, 'split_percent_required');
   const turns = turnsResult.value;
   const percent = percentResult.value;
-  const federalStateIds = await listRemainingFederalStateIds(simulationId, confederation.id);
-
-  const split = await applySecessionUnitSplits(simulationId, {
-    federalStateIds,
-    republicStateId: republic.id,
-    republicName: republic.name,
-    splitPercent: percent,
-    targetArmyId
-  });
+  const split = await splitUnitsOnRepublic(simulationId, confederation, republic, { splitPercent: percent, targetArmyId });
 
   await insertTreaty(simulationId, {
     kind: 'passage',

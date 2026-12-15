@@ -9789,7 +9789,8 @@
   description: >
     Konfederacija odgovara na krizu nezavisnosti na jedan od dva nacina.
     Rat: objavljuje se rat konfederacija vs republika (gradjanski rat po
-    pravilima ucesnika konfederacije). Mirno rjesenje: konfederacija daje
+    pravilima ucesnika konfederacije) i odmah se dijele zatecene jedinice
+    po REQ-SW-526. Mirno rjesenje: konfederacija daje
     republici N poteza prava prolaza (podrazumijevano 4, opseg 4-12) kako bi
     federalne i preostale trupe sa teritorije republike mogle da se povuku,
     uz klauzulu raspada jedinica (REQ-SW-526). Odgovor je odluka
@@ -9823,7 +9824,12 @@
     se jedna podrazumijevana). Izvorna jedinica zadrzava ostatak. Ako bi
     odvojeni dio pao ispod minimalnog ljudstva formacije, jedinica se ne
     dijeli. Split se izvrsava odmah pri mirnom odgovoru, prije ili uz upis
-    prava prolaza.
+    prava prolaza. Issue #200: pri otvaranju rata ista pravila primjenjuju
+    se odmah, bez prava prolaza. Ratni procenat je pet procentnih poena
+    nizi od mirnog procenta u mandatu foreign.consent (podrazumijevano
+    25% umjesto 30%, opseg 5-45%). Primjenjuje se i kad glasanje odredi
+    rat. Rat, podjela i upis procenta i ciljne vojske u krizu izvrsavaju
+    se u istoj transakciji.
 
 - id: REQ-SW-527
   name: Privremena direktna kontrola osvojene teritorije od strane konfederacije

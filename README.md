@@ -1765,6 +1765,8 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 ### Otcjepljenje republike: rat i mir (REQ-SW-760, REQ-SW-763)
 - AI konfederacija na proglasenje nezavisnosti odgovara ratom kada je bar 1.2x jaca. Miran razlaz je moguc bez te
   nadmoci, uz odnos bar 30, ili kada vec ratuje a u republici nema vece manjine naroda koji ostaju u KF.
+- Pri otvaranju rata dio federalnih jedinica na teritoriji republike odmah prelazi u njenu vojsku (REQ-SW-526).
+  Ratni procenat je 5 procentnih poena nizi od mirnog procenta u mandatu (podrazumijevano 25% umjesto 30%).
 - U tom ratu o miru pregovaraju samo konfederacija i republika; kada KF potpise izlaz, izlaze i njene clanice.
 - Nema perioda cekanja (REQ-SW-786): i vracena republika moze odmah ponovo proglasiti nezavisnost. Sprecava je samo
   bitka u ratu u kojem ucestvuje i konfederacija.

@@ -96,7 +96,7 @@ async function runIndependenceAnswer(simulationId, decision, answer, extras) {
     const result = await respondIndependenceByDecision(simulationId, decision, answer, extras);
     await run('RELEASE pending_decision_execute;');
     const note = result.response === 'war'
-      ? `Objavljen rat #${result.warId} protiv ${result.republicName}.`
+      ? `Objavljen rat #${result.warId} protiv ${result.republicName}. Podjela ${result.splitPercent}% (${result.splitCount} jedinica).`
       : `Mirno rjesenje: prolaz ${result.passageTurns} poteza, raspad ${result.splitPercent}% (${result.splitCount} jedinica).`;
     return { status: PENDING_DECISION_STATUS.CONFIRMED, note: [result.voteNote, note].filter(Boolean).join(' ') };
   } catch (error) {

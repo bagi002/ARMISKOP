@@ -1124,9 +1124,14 @@ StateManageTab -> Indep523: declareIndependence | createConfederationRepublic
 Indep523 -> DB: DELETE clanstvo + INSERT kriza + pending independence_response
 alt ostala 1 clanica (REQ-SW-648 / REQ-SW-667)
   Indep523 -> Indep523: ceka odgovor; mir → +5 poteza;\nrat → tek posle mira; pa mergeStates
-else bar 2 clanice
-  Pending378 -> Indep523: war | peaceful (passage N + split %)
-  Indep523 -> Split526: applySecessionUnitSplits na teritoriji republike
+end
+Pending378 -> Indep523: war | peaceful (passage N + split %)
+alt odgovor ratom u istoj transakciji
+  Indep523 -> DB: otvori rat i ucitaj foreign.consent
+  Indep523 -> Split526: podijeli zatecene jedinice (mirni procenat iz mandata - 5 p.p.)
+  Indep523 -> DB: upisi krizu, rat, procenat i ciljnu vojsku
+else mirni odgovor u istoj transakciji
+  Indep523 -> Split526: podijeli zatecene jedinice (uneseni procenat)
   Indep523 -> Diplomacy361: insertTreaty(passage, N poteza)
 end
 Movement349 -> MovementRelations348: createCaptureResolver -> holder = konfederacija (REQ-SW-527)
