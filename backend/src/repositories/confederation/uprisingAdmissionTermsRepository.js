@@ -9,7 +9,7 @@ import { countStateWeapons } from './memberWeaponLimitRepository.js';
 // pa ne vaze pravila za stranu drzavu. Doprinos bar prosjek clanica, bez UN, vojska i tesko naoruzanje
 // zamrznuti na zateceno stanje (rast samo uz odobrenje KF), federalni univerziteti i lojalan stav.
 const HEAVY_CATEGORIES = Object.freeze(['armored_vehicles', 'artillery', 'pvo', 'tanks', 'helicopters', 'aircraft']);
-const ADMISSION_POWER_BIAS = -30;
+const ADMISSION_POWER_BIAS = 30;
 const ADMISSION_INDEPENDENCE_DESIRE = 10;
 const MIN_CONTRIBUTION = 30;
 

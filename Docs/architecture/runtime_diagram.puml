@@ -5552,7 +5552,7 @@ Reint836 -> Reint836 : disarmReintegratedRepublic: pjesadija do limita ostaje, o
 participant "executeConfederationJoin" as Join837
 Join837 -> Join837 : insertConfederationMember
 alt kandidat nastao ustankom (tally.uprising)
-  Join837 -> Join837 : applyUprisingAdmissionTerms: doprinos >= prosjek clanica (min 30%), bez UN,\nvojska i tesko oruzje zamrznuti, federalni univerziteti, moc -30, teznja 10%
+  Join837 -> Join837 : applyUprisingAdmissionTerms: doprinos >= prosjek clanica (min 30%), bez UN,\nvojska i tesko oruzje zamrznuti, federalni univerziteti, moc +30 (ka federaciji), teznja 10%
 end
 
 @enduml
