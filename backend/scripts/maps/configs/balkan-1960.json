@@ -1833,12 +1833,20 @@
                 "params": {}
               },
               {
-                "kind": "status_quo",
+                "kind": "form_state",
                 "priority": 4,
-                "params": {}
+                "params": {
+                  "formedStateName": "Herceg Bosna",
+                  "hostStateName": "NR Bosna i Hercegovina",
+                  "cityNames": [
+                    "Mostar",
+                    "Siroki Brijeg",
+                    "Livno"
+                  ]
+                }
               }
             ],
-            "note": "Cijela teritorija pod kontrolom"
+            "note": "Oporavak i povrat gradova; cilj Herceg-Bosna ostaje"
           }
         ]
       },

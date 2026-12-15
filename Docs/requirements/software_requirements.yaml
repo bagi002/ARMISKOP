@@ -14937,3 +14937,14 @@
     kontingent u ustanku ne prenosi teritoriju napadača. Raniji ofanzivni
     mandat u ustanku primjenjuje se kao odbrambeni. Rezolucija ne može
     narediti drugim državama da uđu u ustanak.
+
+- id: REQ-SW-809
+  name: Cilj Hrvatske za Herceg Bosnu u scenariju Balkan 1960
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #192. Cilj form_state Herceg Bosna u BiH sa fokusom na Mostar,
+    Široki Brijeg i Livno ostaje u rasporedu AI Hrvatske od 1990. i poslije
+    1995. Koristi postojeće uslove i kriterij ispunjenja iz REQ-SW-705.
+    U BALKANICI se cilj dodaje postojećem snimku i rasporedu Hrvatske
+    uz očuvanje drugih ciljeva i njihovih statusa.
