@@ -2807,6 +2807,8 @@ component "Contribute battalion\n(transfer + contingent loan)" as Contribute554
 component "Return expired/revoked\ncontingents" as Return554
 component "UN freeMap access\n(any held cell; REQ-SW-555)" as FreeMap555
 Peace554 --> Contribute554
+component "Izbor aktivne misije UN\n(rat, rezolucija, trajanje)" as PeaceChoice203
+PeaceChoice203 --> Contribute554 : resolutionId
 Contribute554 --> Return554
 FreeMap555 -[hidden]-> Peace554
 

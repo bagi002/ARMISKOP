@@ -19,30 +19,34 @@ function mapContingent(row) {
   };
 }
 
-async function findActivePeacekeepingAuthorization(simulationId) {
-  const [row] = await all(
+async function listActivePeacekeepingAuthorizations(simulationId, resolutionId = null) {
+  const rows = await all(
     `
-      SELECT id, resolution_number, peacekeeping_duration_turns, peacekeeping_war_id
+      SELECT r.id, r.resolution_number, r.peacekeeping_duration_turns, r.peacekeeping_war_id, w.name AS war_name
       FROM simulation_un_resolutions r
-      WHERE simulation_id = ?
-        AND status = 'adopted'
-        AND COALESCE(is_revoked, 0) = 0
-        AND peacekeeping_duration_turns IS NOT NULL
-        AND (peacekeeping_war_id IS NULL OR EXISTS (
-          SELECT 1 FROM simulation_wars w WHERE w.id = r.peacekeeping_war_id AND w.status = 'active'
-        ))
-      ORDER BY decided_year DESC, decided_month DESC, id DESC
-      LIMIT 1;
+      LEFT JOIN simulation_wars w ON w.id = r.peacekeeping_war_id AND w.simulation_id = r.simulation_id
+      WHERE r.simulation_id = ?
+        AND (? IS NULL OR r.id = ?)
+        AND r.status = 'adopted'
+        AND COALESCE(r.is_revoked, 0) = 0
+        AND r.peacekeeping_duration_turns IS NOT NULL
+        AND (r.peacekeeping_war_id IS NULL OR w.status = 'active')
+      ORDER BY r.decided_year DESC, r.decided_month DESC, r.id DESC;
     `,
-    [simulationId]
+    [simulationId, resolutionId, resolutionId]
   );
-  if (!row) return null;
-  return {
+  return rows.map((row) => ({
     resolutionId: Number(row.id),
     resolutionNumber: Number(row.resolution_number),
     durationTurns: Number(row.peacekeeping_duration_turns),
-    warId: row.peacekeeping_war_id ?? null
-  };
+    warId: row.peacekeeping_war_id ?? null,
+    warName: row.war_name ?? null
+  }));
+}
+
+async function findActivePeacekeepingAuthorization(simulationId, resolutionId = null) {
+  const [authorization] = await listActivePeacekeepingAuthorizations(simulationId, resolutionId);
+  return authorization ?? null;
 }
 
 async function ensurePeacekeepingWarAvailable(simulationId, warId) {
@@ -169,6 +173,12 @@ async function findActiveContingentByGroup(simulationId, groupId) {
   return row ? Number(row.id) : null;
 }
 
+async function readPeacekeepingSnapshot(simulationId) {
+  const authorizations = await listActivePeacekeepingAuthorizations(simulationId);
+  const contingents = await listActivePeacekeepingContingents(simulationId);
+  return { authorization: authorizations[0] ?? null, authorizations, contingents };
+}
+
 export {
   ensurePeacekeepingWarAvailable,
   findActiveContingentByGroup,
@@ -177,5 +187,6 @@ export {
   listActiveContingentsForResolution,
   listActivePeacekeepingContingents,
   listExpiredActiveContingents,
-  markContingentStatus
+  markContingentStatus,
+  readPeacekeepingSnapshot
 };
