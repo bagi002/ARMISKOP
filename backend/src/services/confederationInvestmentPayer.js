@@ -2,6 +2,7 @@ import { resolveGovernmentCostFactors } from '../../../shared/government/index.j
 import { resolveUniversityControl } from '../../../shared/confederation/universityControlPolicy.js';
 import { findConfederationOfState } from '../repositories/confederationMembershipRepository.js';
 import { findMemberRules } from '../repositories/confederation/confederationRulesRepository.js';
+import { loadUniversityGuidance } from './education/educationTargetService.js';
 import { findStateBudget } from '../repositories/simulationCityRepository.js';
 import { loadStateGovernmentBonuses } from '../repositories/simulationGovernmentBonusRepository.js';
 import { loadPotBalances } from '../repositories/simulationStateBudgetPotRepository.js';
@@ -29,7 +30,9 @@ async function loadConfederationPayer(simulationId, stateId) {
     budgetPots: await loadPotBalances(confederation.id),
     governmentCostFactors: resolveGovernmentCostFactors(await loadStateGovernmentBonuses(confederation.id)),
     // Ko usmjerava univerzitete grada clanice (REQ-SW-813).
-    universityControl: resolveUniversityControl(await findMemberRules(simulationId, stateId))
+    universityControl: resolveUniversityControl(await findMemberRules(simulationId, stateId)),
+    // Smjernice KF za editor usmjerenja pod "guided" (REQ-SW-814).
+    universityGuidance: await loadUniversityGuidance(simulationId, stateId)
   };
 }
 

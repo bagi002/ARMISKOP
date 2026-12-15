@@ -2470,6 +2470,10 @@ else dozvoljeno
   NamingRepo329 -> NamingPolicy326 : planArmyGroupNames(cela vojska)
   NamingRepo329 -> NamingRepo329 : UPDATE name_ordinal; name samo za automatske nazive
 end
+' REQ-SW-815 (#254): redni brojevi brace po nivou; jednokratno zbijanje pri pokretanju
+participant "formationOrdinalRepair\n(armySchema)" as OrdinalRepair815
+OrdinalRepair815 -> NamingPolicy326 : planArmyGroupNames(vojska, compactNode = automatske formacije)
+OrdinalRepair815 -> OrdinalRepair815 : UPDATE name, name_ordinal + oznaka formation-ordinals-per-level-254
 note right of NamingRepo329 : pretvaranje u holding imenuje nove jedinice prije snimka angazmana u bitci;\nprebacivanje u drugu vojsku preimenuje obje vojske
 ' REQ-SW-331..334: NATO oznake jedinica (paket L)
 participant "ArmyOrgChartNode / ArmyTreeNavItem /\nArmyNodeHeader / BattleForceSelectionTree / BattleSidePanel" as SymbolUi334
@@ -5101,6 +5105,17 @@ Focus813 -> Planner813 : planUniversityWeights(univerziteti, cilj, controlOf)
 Planner813 -> Policy813 : resolveConfederationUniversityWeights (cilj | clampToGuidance | null)
 Planner813 --> Focus813 : planirane tezine + broj autonomnih
 Balance755 -> Policy813 : grantUniversityControl (najvise jedan stepen)
+
+' REQ-SW-814: editor usmjerenja pod smjernicama KF (Issue #252)
+participant "SimulationCityPage" as CityPage814
+participant "educationTargetService" as Target814
+participant "UniversityFocusEditor" as Editor814
+CityPage814 -> Target814 : confederationPayer.universityGuidance (loadUniversityGuidance)
+Target814 -> Target814 : resolveEducationTarget(KF, parametri education.focus KF)
+Target814 --> CityPage814 : { target, tolerance: 3 } | null
+CityPage814 -> Editor814 : guidance
+Editor814 -> Editor814 : resolveGuidanceBounds + fitToGuidance (klizaci, brza usmjerenja)
+Focus813 -> Target814 : resolveEducationTarget (isti proracun pri obradi poteza)
 
 ' REQ-SW-760 / 763: otcjepljenje, rat i mir
 participant "Republika" as Republic760

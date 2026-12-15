@@ -7828,8 +7828,14 @@ class ArmyHierarchyPolicy326 <<shared>> {
 class UnitNamingPolicy326 <<shared>> {
   +LEVEL_NOUNS
   +formatTemplateName(number, level, unitType)
-  +planArmyGroupNames(nodes)
+  +planArmyGroupNames(nodes, { compactNode })
+  ' REQ-SW-815: redni brojevi brace po nivou
 }
+class FormationOrdinalRepair815 <<schema>> {
+  +repairFormationOrdinals(run, all)
+  MIGRATION_ID = formation-ordinals-per-level-254
+}
+FormationOrdinalRepair815 --> UnitNamingPolicy326
 class SimulationArmyGroupNamingRepository329 {
   +applyArmyGroupNaming(simulationId, armyId)
   +ensureArmyDepthAllowed(beforeRows, afterRows)
@@ -11876,6 +11882,18 @@ class UniversityControlUi813 <<module>> {
 UniversityControlPlanner813 --> UniversityControlPolicy813
 UniversityControlUi813 --> UniversityControlPolicy813
 WeaponLimitPolicy754 ..> UniversityControlPolicy813 : concessionPolicy
+
+' REQ-SW-814
+class EducationTargetService814 <<module>> {
+  +resolveEducationTarget(simulationId, stateId, params)
+  +loadUniversityGuidance(simulationId, memberStateId) : { target, tolerance } | null
+}
+class UniversityControlUi814 <<module>> {
+  +resolveGuidanceBounds(guidance, maxWeight)
+  +fitToGuidance(weights, guidance)
+}
+EducationTargetService814 --> UniversityControlPolicy813
+UniversityControlUi814 --> UniversityControlPolicy813 : clampToGuidance
 
 ' REQ-SW-757
 class MemberWeaponLimitsUi757 <<module>> {

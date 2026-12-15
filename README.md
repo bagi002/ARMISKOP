@@ -1355,7 +1355,9 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   peti nivo vraca HTTP 409 sa kodom `army_depth_exceeded`. Grupa "Rezerva" je izuzeta.
 - Broj podjedinice je broj nadredjene sa dopisanim rednim brojem (1. brigada -> 11., 12. bataljon;
   1. divizija -> 11. brigada -> 111. bataljon). Formacije na vrhu vojske imaju poseban brojac po nivou. Zauzet broj
-  na istom nivou ili zauzet redni broj brata daje sledeci slobodan.
+  na istom nivou ili zauzet redni broj brata istog nivoa daje sledeci slobodan: nova divizija je "1. divizija" i kad
+  ispod iste nadredjene vec postoje brigade 1-6 (REQ-SW-815, #254). Postojece partije jednom dobijaju zbijene brojeve
+  formacija sa automatskim nazivom (redoslijed ostaje).
 - Tip ulazi u naziv ("11. oklopni bataljon", "1. oklopna brigada", "12. bataljon PVO", "1. mjesovita divizija").
   Tip holdinga je tip sa vise od 50% ljudi podstabla.
 - Posle svake promjene strukture (pravljenje, izmjena, premjestanje, brisanje, pretvaranje, prebacivanje u drugu
@@ -1821,6 +1823,8 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   poteza vraca svaku tezinu u granicu +-3 od svojih smjernica) i **Autonomija univerziteta** (KF ih ne dira).
 - Premijer KF ga mijenja na kartici **Pravila republika**; republika ga trazi u depesi za predlog uslova, a AI KF
   ustupa najvise jedan stepen po pregovoru. Kartica **Univerziteti** grada republike prikazuje vazeci nivo.
+- Pod **Smjernicama KF** editor usmjerenja sam ogranicava svaki klizac na cilj KF +-3 i uz vjestinu pokazuje
+  "KF cilj · min-max"; brza usmjerenja se svode u taj opseg (REQ-SW-814, #252).
 
 ### Promjena boje drzave na mapi (REQ-SW-743)
 - Scenario mape (`colorSchedule`) moze mijenjati boju drzave od neke godine i/ili posle dogadjaja (isti uslovi kao
@@ -2078,7 +2082,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.10.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.10.2** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

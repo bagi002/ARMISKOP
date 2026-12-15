@@ -93,6 +93,7 @@ function CityUniversitiesTab({ simulationId, universities, costs, suggestedName,
               onUpdate={onUpdate}
               stateId={stateId ?? selection.item.stateId}
               focusLocked={Boolean(focusLock?.locked)}
+              guidance={focusLock?.guidance ?? null}
             />
           )}
         </div>

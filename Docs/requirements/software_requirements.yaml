@@ -6910,9 +6910,25 @@
     podjedinica 1. brigade je 110.). Redni broj se cuva u koloni
     name_ordinal. Nova formacija dobija prvi slobodan redni broj; ako bi
     puni broj bio zauzet u istoj vojsci na istom nivou ili redni broj vec
-    ima druga podjedinica iste nadredjene, uzima se sledeci slobodan.
-    Plici cvorovi imaju prednost pri razrjesavanju sudara.
+    ima druga podjedinica iste nadredjene i istog nivoa, uzima se sledeci
+    slobodan. Plici cvorovi imaju prednost pri razrjesavanju sudara.
 
+- id: REQ-SW-815
+  name: Redni brojevi formacija po nivou bez preskakanja
+  status: In Review
+  refines: REQ-038
+  description: >
+    Issue #254. Redni brojevi brace iste nadredjene broje se odvojeno po
+    nivou (REQ-SW-327): nova divizija ispod KoV dobija najmanji slobodan
+    broj medju divizijama, a ne broj iza brigada iste nadredjene, pa
+    formiranje i rasformiranje formacija ne podize brojeve bez potrebe.
+    Postojece formacije zadrzavaju svoj broj dok je slobodan. Jednokratna
+    popravka baze (armiskop_data_migrations id
+    formation-ordinals-per-level-254) zbija redne brojeve formacija sa
+    automatskim nazivom u postojecim partijama, cuvajuci njihov redoslijed
+    (npr. "7. mjesovita divizija" postaje "1. mjesovita divizija", a vec
+    uredni brojevi 1, 2, 3 ostaju); podjedinice dobijaju nove brojeve po
+    novom broju nadredjene, a rucni nazivi se ne mijenjaju.
 - id: REQ-SW-328
   name: Najvise 4 nivoa ispod vojske
   status: In Review
@@ -11570,6 +11586,21 @@
     prikazuje napomenu o nivou; pod "federal" republika ne moze mijenjati
     usmjerenje (a KF pod "autonomous"). Prava clanice u listama
     konfederacije prikazuju red "Univerziteti".
+- id: REQ-SW-814
+  name: Ogranicenje editora usmjerenja smjernicama KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #252. Pod nivoom "guided" (REQ-SW-813) zapis grada republike
+    (confederationPayer.universityGuidance) nosi trenutni cilj tezina
+    ministra obrazovanja KF (parametri mandata education.focus KF, isti
+    proracun kao pri obradi poteza) i dozvoljeno odstupanje 3; za druge
+    nivoe i drzave van KF je null. Editor usmjerenja na kartici
+    "Univerziteti" republike ogranicava svaki klizac na opseg cilj +-3
+    (unutar 0-10), uz svaku vjestinu prikazuje "KF cilj · min-max", brza
+    usmjerenja i ponistavanje svodi u taj opseg, a zateceno usmjerenje van
+    opsega odmah svodi u opseg i nudi cuvanje uz napomenu. Cilj KF se
+    mijenja sa potrebama fabrika, pa granica pri obradi poteza i dalje vazi.
 - id: REQ-SW-612
   name: Igram konfederaciju ili jednu republiku
   status: In Review

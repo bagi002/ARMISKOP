@@ -129,7 +129,7 @@ function SimulationCityPage() {
             onInvest={actions.investInUniversity}
             onUpdate={actions.updateUniversity}
             stateId={city.stateId}
-            focusLock={resolveUniversityFocusLock(loadedRecord?.confederationPayer?.universityControl ?? null, asConfederation)}
+            focusLock={resolveUniversityFocusLock(loadedRecord?.confederationPayer?.universityControl ?? null, asConfederation, loadedRecord?.confederationPayer?.universityGuidance ?? null)}
           />
         ) : null}
         {selection.tab === 'infrastructure' ? (

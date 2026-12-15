@@ -61,8 +61,9 @@ function sortByOrdinal(nodes) {
 }
 
 // Plan naziva za celu vojsku: Map id -> { ordinal, number, level, depth, unitType, templateName }.
-// Plici cvorovi imaju prednost; zauzet broj na istom nivou ili redni broj brata trazi sledeci slobodan.
-function planArmyGroupNames(nodes) {
+// Plici cvorovi imaju prednost; zauzet broj na istom nivou ili redni broj brata istog nivoa trazi sledeci slobodan.
+// compactNode(node) = true: cvor zadrzava redoslijed po starom rednom broju, ali dobija najmanji slobodan (#254).
+function planArmyGroupNames(nodes, { compactNode = () => false } = {}) {
   const hierarchy = buildHierarchy(nodes);
   const heights = resolveHeights(hierarchy);
   const depths = resolveDepths(hierarchy);
@@ -70,11 +71,14 @@ function planArmyGroupNames(nodes) {
   const plan = new Map();
   const isTaken = (level, number) => takenByLevel.get(level)?.has(number) ?? false;
 
-  const assign = (node, parentNumber, usedOrdinals) => {
+  // Brace se broje odvojeno po nivou (#254): divizija ne preskace redne brojeve brigada iste nadredjene.
+  const assign = (node, parentNumber, usedByLevel) => {
     const key = String(node.id);
     const level = heights.get(key);
+    if (!usedByLevel.has(level)) usedByLevel.set(level, new Set());
+    const usedOrdinals = usedByLevel.get(level);
     const fits = (ordinal) => !usedOrdinals.has(ordinal) && !isTaken(level, `${parentNumber}${ordinal}`);
-    let ordinal = isValidOrdinal(node.ordinal) && fits(Number(node.ordinal)) ? Number(node.ordinal) : 1;
+    let ordinal = !compactNode(node) && isValidOrdinal(node.ordinal) && fits(Number(node.ordinal)) ? Number(node.ordinal) : 1;
     while (!fits(ordinal)) ordinal += 1;
     const number = `${parentNumber}${ordinal}`;
     usedOrdinals.add(ordinal);
@@ -85,14 +89,14 @@ function planArmyGroupNames(nodes) {
   };
 
   // Na vrhu se redni brojevi ponavljaju po nivou, pa vrh nema zajednicki skup brace.
-  for (const root of sortByOrdinal(hierarchy.roots)) assign(root, '', new Set());
+  for (const root of sortByOrdinal(hierarchy.roots)) assign(root, '', new Map());
   let layer = sortByOrdinal(hierarchy.roots);
   while (layer.length > 0) {
     const next = [];
     for (const parent of layer) {
       const kids = sortByOrdinal(hierarchy.childrenOf(parent));
-      const usedOrdinals = new Set();
-      for (const kid of kids) assign(kid, plan.get(String(parent.id)).number, usedOrdinals);
+      const usedByLevel = new Map();
+      for (const kid of kids) assign(kid, plan.get(String(parent.id)).number, usedByLevel);
       next.push(...kids);
     }
     layer = next;
