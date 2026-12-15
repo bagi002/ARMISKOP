@@ -2390,7 +2390,7 @@ TemplateCreate579 --> AiStates574 : bootstrapAiState
 ' REQ-SW-606 / REQ-SW-608: scenario mape (vojske, imena, infrastruktura, odnosi, sporazumi)
 component "shared/game/mapScenario + mapScenarioNames\n(normalizeMapScenario, armyNames, startingInfrastructure)" as MapScenario606
 component "scenarioApplyService\n(vojske scenarija + udjeli + opciono personnel/unitType;\narmyNames ne prave vojske; jednaka infrastruktura;\nAI bez dogenerisane vojske; pocetni odnosi i sporazumi)" as ScenarioApply606
-component "Ugradjene mape (Balkan 1960/Srednja/Zapadna/Skandinavija)\narmies:[], armyNames, startingInfrastructure=50\n(REQ-SW-608); Balkan 1997: specijalne policije RS/FBiH\ndo 500 (REQ-SW-640)" as BuiltinScenarios608
+component "Ugradjene mape (Balkan 1960/Srednja/Zapadna/Skandinavija)\narmies:[], armyNames, startingInfrastructure=50\nBalkan 1960: doprinos 63% i odnosi FNRJ sa pet susjeda\n(REQ-SW-608); Balkan 1997: specijalne policije RS/FBiH\ndo 500 (REQ-SW-640)" as BuiltinScenarios608
 TemplateCreate579 --> ScenarioApply606
 ScenarioApply606 --> MapScenario606
 ScenarioApply606 --> AiStates574 : bootstrapAiState(createArmy)

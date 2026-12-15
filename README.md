@@ -289,7 +289,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     pomjera pragove KF: jaka separatisticka clanica dobija ustupke i mir, slaba separatisticka cvrst stav i
     rat na nezavisnost, slaba lojalna stroza prava; zelja do 50% je teznja ka autonomiji i ne ucjenjuje KF (REQ-SW-741); KF bez igraca jednom godisnje mijenja odnos prema clanici.
     Balkan 1960 (SFRJ) ima istorijske rasporede stava i nacionalnih ciljeva (REQ-SW-688 / REQ-SW-704 / REQ-SW-705):
-    clanice daju 95% doprinosa, bez UN/vojske; startni budzet svih drzava/clanica je 0;
+    članice počinju s doprinosom od 63% bruto prihoda poteza, bez UN-a i vojske. To je početna
+    vrijednost za igru, prema udjelu saveznog budžeta u ukupnim javnim prihodima 1960.
+    Startni budžet svih država i članica je 0. Odnosi FNRJ sa pet susjeda razlikuju se na početku partije.
     mapa ukljucuje Madjarsku; od 1980 HR/MK (i SI) teze nezavisnosti, BiH od 1985
     (teznja = AI bias, ne instant izlazak); Srbija od 1990 protect_kin + form_state RSK pa RS
     (AI osniva vladu u egzilu i sponzorise ustanak tek kad se domacin odvaja, teznja >= 70:

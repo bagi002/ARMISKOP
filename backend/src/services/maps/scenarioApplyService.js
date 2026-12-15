@@ -165,4 +165,4 @@ async function applyTemplateScenario(simulation, template, control, mode, scenar
   await applyScenarioColorSchedules(simulation, scenario);
 }
 
-export { applyScenarioConfederationRules, applyTemplateScenario, prepareStates };
+export { applyScenarioConfederationRules, applyScenarioDiplomacy, applyTemplateScenario, prepareStates };

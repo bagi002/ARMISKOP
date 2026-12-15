@@ -10156,6 +10156,7 @@ class ScenarioApplyService606 <<service>> {
   +applyTemplateScenario(simulation, template, control, mode, scenario)
   +prepareStates(...)
   .. applyStartingEconomy: UPDATE cities.infrastructure ..
+  .. applyScenarioDiplomacy: odnosi FNRJ iz Balkan 1960 ..
 }
 TemplateCreationService579 --> ScenarioApplyService606
 ScenarioApplyService606 --> MapScenario606
