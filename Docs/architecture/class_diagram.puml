@@ -11480,6 +11480,9 @@ class FormStateKinPolicy705 <<module>> {
   +planFormStateKinAction()
   +FORM_STATE_UPRISING_SHARE
 }
+note right of StateGoalScheduleService704
+  REQ-SW-809: cilj Herceg Bosna ostaje u rasponima Hrvatske od 1990.
+end note
 class FormStateGoalService705 {
   +applyFormStateGoalTurn()
 }

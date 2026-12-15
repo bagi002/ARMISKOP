@@ -2872,6 +2872,9 @@ component "GM government panel\n(nationalGoals)" as StateGoalsGm686
 StateGoalsScenario686 --> StateGoalsDb686
 StateGoalsScenario686 --> StateGoalsSched704
 StateGoalsSched704 --> StateGoalsSchedSvc704
+component "Popravka rasporeda postojeće BALKANIKE (REQ-SW-809)" as BalkanGoals809
+BalkanGoals809 --> StateGoalsSched704
+BalkanGoals809 --> StateGoalsDb686
 StateGoalsSchedSvc704 --> StateGoalsDb686
 StateGoalsDb686 --> FormStateKin705
 FormStateKin705 --> KinGov649
