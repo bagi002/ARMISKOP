@@ -5441,4 +5441,16 @@ Peace812 -> Assign812 : udio po okrugu; brigada u okrugu vecine; par manevarskih
 Assign812 --> Peace812 : jedinice po okrugu
 Peace812 -> Peace812 : allocateQuotas(okrug, sjediste) + assignGarrisons
 
+' REQ-SW-816: organizovanija vojska (Issue #258)
+participant "generalHierarchyHigher" as Higher816
+participant "updateSimulationArmyGroup" as Move816
+Hier812 -> Higher816 : spreadLimitKm (4 clana: radijus nivoa) -> rasformiranje razbacanih
+Hier812 -> Higher816 : meetsLevelThreshold (divizije 12 jed., RV 6; armije 4 divizije)
+Hier812 -> Hier812 : parovi najblizih formacija, pa pripajanje ostatka (do 4)
+Hier812 -> Higher816 : sameAirFamily (avioni + helikopteri u puku)
+Hier812 -> Move816 : attach / group (nova nadredjena -> name_ordinal = NULL)
+Move816 -> Move816 : applyArmyGroupNaming (brojevi po vidu i nivou)
+participant "formationOrdinalRepair" as Repair816
+Repair816 -> Repair816 : jednokratno zbijanje svih automatskih naziva (group-ordinals-per-branch-258)
+
 @enduml

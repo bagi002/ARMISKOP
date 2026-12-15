@@ -3327,4 +3327,9 @@ component "generalHierarchyDistricts\n(manja brigada okruga, rezervno pripajanje
 Hier811 --> HierDist812
 HierDist812 --> Dist812
 
+' REQ-SW-816, Issue #258
+component "generalHierarchyHigher\n(parovi divizija i armija, kompaktnost 4 clana,\narmije od 4 divizije, avioni + helikopteri u puku)" as Higher816
+Hier811 --> Higher816
+HierDist812 --> Higher816
+
 @enduml

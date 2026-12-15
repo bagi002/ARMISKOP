@@ -66,7 +66,7 @@ test('slobodna jedinica se pripaja najblizoj nepopunjenoj brigadi, a holding sa 
   assert.deepEqual(ofKind(actions, 'dissolve').map((action) => action.groupId), [30]);
 });
 
-test('divizija nastaje tek kada vid ima dovoljno jedinica', () => {
+test('divizija nastaje tek kada vid ima dovoljno jedinica, od para najblizih brigada (#258)', () => {
   const brigades = [40, 50, 60].flatMap((id, index) => [
     holding(id, GROUND), ...[1, 2, 3].map((offset) => unit(id + offset, 'infantry', cellOf(5 + index, 5 + offset), id))
   ]);
@@ -75,10 +75,10 @@ test('divizija nastaje tek kada vid ima dovoljno jedinica', () => {
   const groups = ofKind(planHierarchy(army, world, { divisionMinUnits: 9 }), 'group');
   assert.equal(groups.length, 1);
   assert.equal(groups[0].level, 2);
-  assert.deepEqual([...groups[0].memberIds].sort(), [40, 50, 60]);
+  assert.deepEqual([...groups[0].memberIds].sort(), [40, 50]);
 });
 
-test('armija nastaje od tri divizije kada vid ima dovoljno jedinica, a vise od armije nema', () => {
+test('armija nastaje od para divizija tek kada vid ima dovoljno divizija, a vise od armije nema (#258)', () => {
   const groups = [];
   [100, 200, 300].forEach((divisionId, divisionIndex) => {
     groups.push(holding(divisionId, GROUND));
@@ -89,8 +89,10 @@ test('armija nastaje od tri divizije kada vid ima dovoljno jedinica, a vise od a
     });
   });
   const { army, world } = setup(groups);
-  assert.equal(ofKind(planHierarchy(army, world, { armyMinUnits: 36 }), 'group').length, 0);
-  const [armyGroup] = ofKind(planHierarchy(army, world, { armyMinUnits: 27 }), 'group');
+  assert.equal(ofKind(planHierarchy(army, world), 'group').length, 0);
+  const [armyGroup, ...rest] = ofKind(planHierarchy(army, world, { armyMinDivisions: 3 }), 'group');
+  assert.equal(rest.length, 0);
+  assert.equal(armyGroup.memberIds.length, 2);
   assert.equal(armyGroup.level, 3);
   assert.match(armyGroup.reason, /^Nova armija/);
 });
@@ -107,14 +109,14 @@ test('RV i PVO: puk od jedinica istog tipa, avijacija bez ogranicenja udaljenost
   assert.match(groups[0].reason, /eskadrila|puk/);
 });
 
-test('REQ-SW-730: dvije eskadrile istog tipa cine puk, treca se kasnije pripaja, tipovi se ne mijesaju', () => {
+test('REQ-SW-730 / #258: avioni i helikopteri cine mjesoviti puk, PVO posebno, ostali se kasnije pripajaju', () => {
   const air = (id, type, parentId = AIR) => unit(id, type, cellOf(id % 50, 5), parentId);
   // Sastav JNA iz tiketa: 2 aviation + 1 helicopter + 1 PVO.
   const { army, world } = setup([air(70, 'aviation'), air(71, 'aviation'), air(72, 'helicopter'), air(73, 'air_defense')]);
   const groups = ofKind(planHierarchy(army, world), 'group');
-  assert.deepEqual(groups.map((action) => [...action.memberIds].sort()), [[70, 71]]);
-  const next = setup([holding(80, AIR), air(81, 'aviation', 80), air(82, 'aviation', 80), air(83, 'aviation'), air(84, 'helicopter')]);
-  assert.deepEqual(planHierarchy(next.army, next.world).map((action) => [action.kind, action.groupId, action.parentGroupId]), [['attach', 83, 80]]);
+  assert.deepEqual(groups.map((action) => [...action.memberIds].sort()), [[70, 71, 72]]);
+  const next = setup([holding(80, AIR), air(81, 'aviation', 80), air(82, 'aviation', 80), air(83, 'aviation'), air(84, 'helicopter'), air(85, 'air_defense')]);
+  assert.deepEqual(planHierarchy(next.army, next.world).map((action) => [action.kind, action.groupId, action.parentGroupId]), [['attach', 83, 80], ['attach', 84, 80]]);
 });
 
 const fullBrigade = (id, types = ['infantry', 'infantry', 'infantry', 'artillery']) => [
@@ -172,6 +174,25 @@ test('sastav brigade', () => {
   assert.equal(fitsBrigade(['infantry', 'mechanized', 'artillery'], 'ground'), true);
   assert.equal(fitsBrigade(['infantry', 'artillery', 'artillery'], 'ground'), false);
   assert.equal(fitsBrigade(['artillery', 'artillery', 'artillery'], 'ground'), true);
-  assert.equal(fitsBrigade(['aviation', 'helicopter'], 'air'), false);
+  assert.equal(fitsBrigade(['aviation', 'helicopter'], 'air'), true);
+  assert.equal(fitsBrigade(['aviation', 'air_defense'], 'air'), false);
   assert.equal(fitsBrigade(['infantry', 'infantry', 'infantry', 'infantry', 'armored'], 'ground'), false);
+});
+
+test('#258: u miru divizija od 4 razbacane brigade se rasformira, a od 3 sa istim razmakom ostaje', () => {
+  const { world: probe } = setup([]);
+  const km = (cols) => distanceKm(probe, cellOf(5, 5), cellOf(5 + cols, 5));
+  // Razmak izmedju 300 km (radijus divizije) i 600 km (dvostruki radijus).
+  let span = 1;
+  while (km(span) <= 330) span += 1;
+  assert.ok(km(span) < 600);
+  const division = (count) => [holding(500, GROUND), ...Array.from({ length: count }, (_, index) => {
+    const id = 510 + index * 10;
+    const col = 5 + Math.round((span * index) / (count - 1));
+    return [holding(id, 500), unit(id + 1, 'infantry', cellOf(col, 5), id), unit(id + 2, 'infantry', cellOf(col, 6), id)];
+  }).flat()];
+  const four = setup(division(4));
+  assert.deepEqual(ofKind(planHierarchy(four.army, four.world), 'dissolve').map((action) => action.groupId), [500]);
+  const three = setup(division(3));
+  assert.deepEqual(ofKind(planHierarchy(three.army, three.world), 'dissolve'), []);
 });

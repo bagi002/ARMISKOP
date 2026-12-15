@@ -1,3 +1,4 @@
+import { airFamily } from './generalHierarchyHigher.js';
 import { WEAPON_CATEGORY_ORDER, resolveUnitTypeLabel } from '../weapons/unitFormationPolicy.js';
 import { refillUnits } from './generalLogisticsPlanner.js';
 import {
@@ -31,11 +32,16 @@ function plannedIds(actions) {
   return ids;
 }
 
+// Avioni i helikopteri su ista porodica za puk (REQ-SW-816), PVO posebna.
 function airNotes(loose) {
-  const byType = new Map();
-  loose.forEach((node) => byType.set(node.unitType, (byType.get(node.unitType) ?? 0) + 1));
-  return [...byType].filter(([, count]) => count < MIN_BRIGADE_AIR).map(([unitType, count]) =>
-    `RV i PVO: ${resolveUnitTypeLabel(unitType)} ${count}/${MIN_BRIGADE_AIR} jedinice istog tipa za puk.`);
+  const byFamily = new Map();
+  loose.forEach((node) => {
+    const family = airFamily(node.unitType);
+    const entry = byFamily.get(family) ?? { count: 0, label: family === 'air' ? 'avioni i helikopteri' : resolveUnitTypeLabel(node.unitType) };
+    byFamily.set(family, { ...entry, count: entry.count + 1 });
+  });
+  return [...byFamily.values()].filter(({ count }) => count < MIN_BRIGADE_AIR).map(({ label, count }) =>
+    `RV i PVO: ${label} ${count}/${MIN_BRIGADE_AIR} jedinice za puk.`);
 }
 
 function maxPairKm(world, nodes) {

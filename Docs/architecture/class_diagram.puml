@@ -12362,4 +12362,18 @@ class GeneralHierarchyDistricts812 <<module>> {
 GeneralHierarchyPlanner811 --> GeneralHierarchyDistricts812
 GeneralHierarchyDistricts812 --> GeneralPeaceDistricts812
 
+' REQ-SW-816, Issue #258: organizovanija vojska
+class GeneralHierarchyHigher816 <<module>> {
+  HIGHER_GROUP_SIZE = 2
+  COMPACT_CHILDREN = 4
+  DEFAULT_ARMY_MIN_DIVISIONS = 4
+  AIR_DIVISION_MIN_UNITS = 6
+  +airFamily(unitType) / sameAirFamily(left, right)
+  +spreadLimitKm(ctx, formationLevel, childCount)
+  +meetsLevelThreshold(branch, level, counts)
+}
+GeneralHierarchyPlanner811 --> GeneralHierarchyHigher816 : parovi, prag armije, porodice RV
+GeneralHierarchyDistricts812 --> GeneralHierarchyHigher816 : withinSpread(childCount)
+UnitNamingPolicy326 ..> GeneralHierarchyHigher816 : air_mixed naziv, brojevi po vidu
+
 @enduml

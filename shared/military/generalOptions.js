@@ -44,14 +44,14 @@ const GENERAL_OPTION_SPECS = Object.freeze([
   {
     key: 'general.reorganize',
     label: 'Reorganizacija',
-    summary: 'Spaja oslabljene jedinice, razbija prevelike i kako vojska raste gradi hijerarhiju po blizini: mjesovite brigade (manevarske jedinice uz podrsku), pa divizije i armije; dopunjava nepopunjene formacije i rasformira one sa jednom podjedinicom.',
+    summary: 'Spaja oslabljene jedinice, razbija prevelike i kako vojska raste gradi hijerarhiju po blizini: mjesovite brigade (manevarske jedinice uz podrsku), pa divizije (od dvije susjedne brigade) i armije (kada vid ima 4 divizije); kompaktne formacije imaju prednost nad velikim; dopunjava nepopunjene formacije i rasformira one sa jednom podjedinicom.',
     paramSpecs: [
       flagSpec('merge', 'Spaja oslabljene jedinice', true),
       flagSpec('group', 'Gradi hijerarhiju (brigade, divizije, armije)', true),
       flagSpec('split', 'Razbija prevelike jedinice', true),
       numberSpec('brigadeKm', 'Radijus brigade (divizija x2, armija x4)', 30, 400, 10, 150, 'km'),
       numberSpec('divisionMinUnits', 'Divizije kada vid ima bar', 6, 200, 1, 12, 'jedinica'),
-      numberSpec('armyMinUnits', 'Armije kada vid ima bar', 18, 500, 1, 36, 'jedinica')
+      numberSpec('armyMinDivisions', 'Armije kada vid ima bar', 2, 40, 1, 4, 'divizija')
     ]
   },
   {
