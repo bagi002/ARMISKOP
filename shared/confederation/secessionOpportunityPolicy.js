@@ -5,6 +5,9 @@ import { SEPARATIST_DESIRE_MIN } from './memberStancePolicy.js';
 // proglasiti nezavisnost, a AI republika bira trenutak kada je KF zauzeta ili slaba.
 const SECESSION_OPPORTUNITY = Object.freeze({
   desireMin: SEPARATIST_DESIRE_MIN,
+  // Talas nezavisnosti (REQ-SW-839): dok druga clanica ratuje za nezavisnost ili je KF u ratu, priliku koristi
+  // i republika koja je tek otvorena ka nezavisnosti.
+  cascadeDesireMin: 55,
   // Republika koja je u prijateljskom odnosu sa KF ne koristi tudju krizu.
   relationBelow: FRIENDLY_SPLIT_RELATION,
   // Odlazak druge clanice je prilika jos toliko poteza; rat za nezavisnost dok traje.
@@ -20,7 +23,7 @@ const SECESSION_OPPORTUNITY = Object.freeze({
  */
 function findSecessionOpportunity({ secessions = [], wars = [], forceRatio = null, turnNumber, returnedTurn = null }) {
   const weak = forceRatio !== null && forceRatio < SECESSION_OPPORTUNITY.weakForceRatio;
-  if (returnedTurn !== null && !weak) return null;
+  // Prisilno vracena republika koristi samo dogadjaj noviji od povratka (REQ-SW-839), ne ceka slabost KF.
   const fresh = (turn) => returnedTurn === null || turn > returnedTurn;
   const other = secessions.find((entry) => fresh(entry.declaredTurn)
     && (entry.atWar || turnNumber - entry.declaredTurn <= SECESSION_OPPORTUNITY.recentSecessionTurns));
@@ -34,9 +37,10 @@ function findSecessionOpportunity({ secessions = [], wars = [], forceRatio = nul
 }
 
 // Da li clanica po stavu zeli da iskoristi priliku, bez obzira na prag odnosa za redovno proglasenje.
-function wantsOpportuneSecession({ independenceDesire, relation }) {
-  return Number(independenceDesire) >= SECESSION_OPPORTUNITY.desireMin
-    && Number(relation) < SECESSION_OPPORTUNITY.relationBelow;
+// cascade: prilika je tudji rat (druga clanica ratuje za nezavisnost ili KF ratuje), pa je prag zelje nizi.
+function wantsOpportuneSecession({ independenceDesire, relation, cascade = false }) {
+  const desireMin = cascade ? SECESSION_OPPORTUNITY.cascadeDesireMin : SECESSION_OPPORTUNITY.desireMin;
+  return Number(independenceDesire) >= desireMin && Number(relation) < SECESSION_OPPORTUNITY.relationBelow;
 }
 
 export { SECESSION_OPPORTUNITY, findSecessionOpportunity, wantsOpportuneSecession };

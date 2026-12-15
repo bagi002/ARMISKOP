@@ -15385,5 +15385,29 @@
     (zahtjevi za UN se odbijaju, clanstvo prestaje), vojska do zatecenog broja
     vojnika (najmanje 100) i tesko naoruzanje po tipu zamrznuto na zateceno
     stanje (rast samo uz odobrenje KF), federalna kontrola univerziteta,
-    fokus moci na konfederaciji, moc republike -30 i teznja ka nezavisnosti
-    10%.
+    fokus moci na konfederaciji, naklonost federaciji +30 i teznja ka
+    nezavisnosti 10%, uz trajni raspored stava od godine prijema ("Pod
+    zastitom federacije") da stav ne odluta.
+
+- id: REQ-SW-838
+  name: Neutralne clanice podrzavaju odbrambeni mandat UN
+  status: In Review
+  refines: REQ-021
+  description: >
+    Odbrambeni mandat UN vojske (defend_only, bez drugih mjera) ne napada drugu
+    stranu, pa dobar odnos neutralne drzave sa tom stranom ne obara glas (npr.
+    susjedi SFRJ vise ne odbijaju zastitu Slovenije). Neutralna AI clanica
+    glasa za odbrambeni mandat; protiv glasa samo kada mandat ide protiv nje ili
+    njenog saveznika, kada krsi pravila UN (REQ-SW-782) ili kada je los odnos
+    sa predlagacem presudan po sadrzaju.
+
+- id: REQ-SW-839
+  name: Talas nezavisnosti republika
+  status: In Review
+  refines: REQ-011
+  description: >
+    Dok druga clanica ratuje za nezavisnost ili je konfederacija u ratu, AI
+    republika koristi priliku vec sa zeljom za nezavisnoscu od 55% (inace 70%),
+    uz odnos sa KF ispod 30 (npr. Makedonija sa 64%). Prisilno vracena
+    republika (npr. Hrvatska) ne ceka slabost KF: koristi svaku priliku noviju
+    od svog povratka.

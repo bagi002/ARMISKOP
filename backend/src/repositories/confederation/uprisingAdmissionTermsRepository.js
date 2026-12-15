@@ -4,12 +4,13 @@ import { removeUnMembership } from '../simulationUnMembershipExitRepository.js';
 import { findSimulationTimeline } from '../simulationUnSharedRepository.js';
 import { findMemberRules, saveMemberRules } from './confederationRulesRepository.js';
 import { countStateWeapons } from './memberWeaponLimitRepository.js';
+import { saveMemberStanceSchedule } from './memberStanceScheduleRepository.js';
 
 // Uslovi prijema ustanicke drzave (REQ-SW-837): konfederacija je prima da zadrzi kontrolu nad teritorijom,
 // pa ne vaze pravila za stranu drzavu. Doprinos bar prosjek clanica, bez UN, vojska i tesko naoruzanje
 // zamrznuti na zateceno stanje (rast samo uz odobrenje KF), federalni univerziteti i lojalan stav.
 const HEAVY_CATEGORIES = Object.freeze(['armored_vehicles', 'artillery', 'pvo', 'tanks', 'helicopters', 'aircraft']);
-const ADMISSION_POWER_BIAS = -30;
+const ADMISSION_POWER_BIAS = 30;
 const ADMISSION_INDEPENDENCE_DESIRE = 10;
 const MIN_CONTRIBUTION = 30;
 
@@ -62,6 +63,12 @@ async function applyUprisingAdmissionTerms(simulationId, confederationStateId, m
     independenceDesire: ADMISSION_INDEPENDENCE_DESIRE
   };
   await saveMemberRules(simulationId, confederationStateId, memberStateId, rules);
+  // Trajni stav: ustanicka drzava je pod zastitom federacije, naklonjena njoj i protiv nezavisnosti (REQ-SW-837).
+  const [calendar] = await all('SELECT current_year FROM simulations WHERE id = ?;', [simulationId]);
+  await saveMemberStanceSchedule(simulationId, memberStateId, [{
+    fromYear: Number(calendar?.current_year) || 0, toYear: null, powerBias: ADMISSION_POWER_BIAS,
+    independenceDesire: ADMISSION_INDEPENDENCE_DESIRE, note: 'Pod zastitom federacije'
+  }]);
   await leaveUn(simulationId, memberStateId);
   return { contribution, rules };
 }

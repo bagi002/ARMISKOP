@@ -3390,4 +3390,8 @@ Disarm836 --> DB : limiti clanice + prenos viska u vojsku KF
 component "Posebni uslovi prijema ustanicke drzave (REQ-SW-837)" as UprisingTerms837
 UprisingTerms837 --> DB : doprinos, limiti vojske i oruzja, bez UN
 
+component "Glas o odbrambenom mandatu UN (REQ-SW-838)" as DefMandate838
+component "Talas nezavisnosti (REQ-SW-839)" as Cascade839
+Cascade839 --> DB : prag zelje 55% dok druga clanica ratuje
+
 @enduml
