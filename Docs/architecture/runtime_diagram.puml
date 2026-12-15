@@ -2470,6 +2470,10 @@ else dozvoljeno
   NamingRepo329 -> NamingPolicy326 : planArmyGroupNames(cela vojska)
   NamingRepo329 -> NamingRepo329 : UPDATE name_ordinal; name samo za automatske nazive
 end
+' REQ-SW-815 (#254): redni brojevi brace po nivou; jednokratno zbijanje pri pokretanju
+participant "formationOrdinalRepair\n(armySchema)" as OrdinalRepair815
+OrdinalRepair815 -> NamingPolicy326 : planArmyGroupNames(vojska, compactNode = automatske formacije)
+OrdinalRepair815 -> OrdinalRepair815 : UPDATE name, name_ordinal + oznaka formation-ordinals-per-level-254
 note right of NamingRepo329 : pretvaranje u holding imenuje nove jedinice prije snimka angazmana u bitci;\nprebacivanje u drugu vojsku preimenuje obje vojske
 ' REQ-SW-331..334: NATO oznake jedinica (paket L)
 participant "ArmyOrgChartNode / ArmyTreeNavItem /\nArmyNodeHeader / BattleForceSelectionTree / BattleSidePanel" as SymbolUi334

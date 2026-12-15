@@ -1450,6 +1450,10 @@ component "Tokovi strukture\n(pravljenje, izmjena, brisanje, pretvaranje, prebac
 component "Frontend: naziv po sablonu\n(ArmyGroupNameField, armyGroupNamingUi, ArmyGroupConvertUnitsEditor, Dodaj podgrupu)" as NamingUi330
 Naming326 --> NamingShared326
 Naming326 --> NamingDb326 : redni brojevi i automatski nazivi
+' REQ-SW-815 (#254): jednokratno zbijanje rednih brojeva formacija
+component "formationOrdinalRepair\n(config/schemas, pri pokretanju)" as OrdinalRepair815
+OrdinalRepair815 --> NamingShared326 : planArmyGroupNames(compactNode)
+OrdinalRepair815 --> NamingDb326
 NamingFlows329 --> Naming326 : provjera dubine + preimenovanje u transakciji
 NamingUi330 --> NamingShared326 : predlog naziva uzivo
 NamingUi330 --> NamingFlows329 : name + nameIsAuto

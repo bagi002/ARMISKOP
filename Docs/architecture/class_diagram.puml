@@ -7828,8 +7828,14 @@ class ArmyHierarchyPolicy326 <<shared>> {
 class UnitNamingPolicy326 <<shared>> {
   +LEVEL_NOUNS
   +formatTemplateName(number, level, unitType)
-  +planArmyGroupNames(nodes)
+  +planArmyGroupNames(nodes, { compactNode })
+  ' REQ-SW-815: redni brojevi brace po nivou
 }
+class FormationOrdinalRepair815 <<schema>> {
+  +repairFormationOrdinals(run, all)
+  MIGRATION_ID = formation-ordinals-per-level-254
+}
+FormationOrdinalRepair815 --> UnitNamingPolicy326
 class SimulationArmyGroupNamingRepository329 {
   +applyArmyGroupNaming(simulationId, armyId)
   +ensureArmyDepthAllowed(beforeRows, afterRows)

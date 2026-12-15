@@ -1355,7 +1355,9 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   peti nivo vraca HTTP 409 sa kodom `army_depth_exceeded`. Grupa "Rezerva" je izuzeta.
 - Broj podjedinice je broj nadredjene sa dopisanim rednim brojem (1. brigada -> 11., 12. bataljon;
   1. divizija -> 11. brigada -> 111. bataljon). Formacije na vrhu vojske imaju poseban brojac po nivou. Zauzet broj
-  na istom nivou ili zauzet redni broj brata daje sledeci slobodan.
+  na istom nivou ili zauzet redni broj brata istog nivoa daje sledeci slobodan: nova divizija je "1. divizija" i kad
+  ispod iste nadredjene vec postoje brigade 1-6 (REQ-SW-815, #254). Postojece partije jednom dobijaju zbijene brojeve
+  formacija sa automatskim nazivom (redoslijed ostaje).
 - Tip ulazi u naziv ("11. oklopni bataljon", "1. oklopna brigada", "12. bataljon PVO", "1. mjesovita divizija").
   Tip holdinga je tip sa vise od 50% ljudi podstabla.
 - Posle svake promjene strukture (pravljenje, izmjena, premjestanje, brisanje, pretvaranje, prebacivanje u drugu

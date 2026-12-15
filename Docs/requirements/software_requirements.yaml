@@ -6910,9 +6910,25 @@
     podjedinica 1. brigade je 110.). Redni broj se cuva u koloni
     name_ordinal. Nova formacija dobija prvi slobodan redni broj; ako bi
     puni broj bio zauzet u istoj vojsci na istom nivou ili redni broj vec
-    ima druga podjedinica iste nadredjene, uzima se sledeci slobodan.
-    Plici cvorovi imaju prednost pri razrjesavanju sudara.
+    ima druga podjedinica iste nadredjene i istog nivoa, uzima se sledeci
+    slobodan. Plici cvorovi imaju prednost pri razrjesavanju sudara.
 
+- id: REQ-SW-815
+  name: Redni brojevi formacija po nivou bez preskakanja
+  status: In Review
+  refines: REQ-038
+  description: >
+    Issue #254. Redni brojevi brace iste nadredjene broje se odvojeno po
+    nivou (REQ-SW-327): nova divizija ispod KoV dobija najmanji slobodan
+    broj medju divizijama, a ne broj iza brigada iste nadredjene, pa
+    formiranje i rasformiranje formacija ne podize brojeve bez potrebe.
+    Postojece formacije zadrzavaju svoj broj dok je slobodan. Jednokratna
+    popravka baze (armiskop_data_migrations id
+    formation-ordinals-per-level-254) zbija redne brojeve formacija sa
+    automatskim nazivom u postojecim partijama, cuvajuci njihov redoslijed
+    (npr. "7. mjesovita divizija" postaje "1. mjesovita divizija", a vec
+    uredni brojevi 1, 2, 3 ostaju); podjedinice dobijaju nove brojeve po
+    novom broju nadredjene, a rucni nazivi se ne mijenjaju.
 - id: REQ-SW-328
   name: Najvise 4 nivoa ispod vojske
   status: In Review
