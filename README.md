@@ -1821,6 +1821,8 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   poteza vraca svaku tezinu u granicu +-3 od svojih smjernica) i **Autonomija univerziteta** (KF ih ne dira).
 - Premijer KF ga mijenja na kartici **Pravila republika**; republika ga trazi u depesi za predlog uslova, a AI KF
   ustupa najvise jedan stepen po pregovoru. Kartica **Univerziteti** grada republike prikazuje vazeci nivo.
+- Pod **Smjernicama KF** editor usmjerenja sam ogranicava svaki klizac na cilj KF +-3 i uz vjestinu pokazuje
+  "KF cilj · min-max"; brza usmjerenja se svode u taj opseg (REQ-SW-814, #252).
 
 ### Promjena boje drzave na mapi (REQ-SW-743)
 - Scenario mape (`colorSchedule`) moze mijenjati boju drzave od neke godine i/ili posle dogadjaja (isti uslovi kao

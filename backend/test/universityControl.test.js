@@ -63,3 +63,21 @@ test('Ministri obrazovanja KF i republike postuju pravilo univerziteta (#248)', 
   await run('DELETE FROM simulation_confederation_members WHERE member_state_id = ?;', [id.M]);
   assert.deepEqual(ids(await plan(member, params)), [universityId]);
 });
+
+test('Stranica grada republike dobija smjernice KF samo pod "guided" (#252)', async () => {
+  const { loadUniversityGuidance } = await import('../src/services/education/educationTargetService.js');
+  const { resolveGuidanceBounds, fitToGuidance } = await import('../../frontend/src/utils/universityControlUi.js');
+  const { simulationId, id } = await createWorld();
+  const guidance = await loadUniversityGuidance(simulationId, id.M);
+  assert.equal(guidance.tolerance, 3);
+  const bounds = resolveGuidanceBounds(guidance, 10);
+  Object.entries(guidance.target).forEach(([key, goal]) => {
+    assert.equal(bounds[key].min, Math.max(0, goal - 3));
+    assert.equal(bounds[key].max, Math.min(10, goal + 3));
+  });
+  const fitted = fitToGuidance({ rationalization: 10 }, guidance);
+  Object.entries(bounds).forEach(([key, range]) => assert.ok(fitted[key] >= range.min && fitted[key] <= range.max));
+  assert.equal(await loadUniversityGuidance(simulationId, id.K), null);
+  await updateConfederationRulesRecord(simulationId, id.K, { members: [{ stateId: id.M, universityControl: 'autonomous' }] });
+  assert.equal(await loadUniversityGuidance(simulationId, id.M), null);
+});

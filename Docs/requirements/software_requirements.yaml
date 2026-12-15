@@ -11570,6 +11570,21 @@
     prikazuje napomenu o nivou; pod "federal" republika ne moze mijenjati
     usmjerenje (a KF pod "autonomous"). Prava clanice u listama
     konfederacije prikazuju red "Univerziteti".
+- id: REQ-SW-814
+  name: Ogranicenje editora usmjerenja smjernicama KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #252. Pod nivoom "guided" (REQ-SW-813) zapis grada republike
+    (confederationPayer.universityGuidance) nosi trenutni cilj tezina
+    ministra obrazovanja KF (parametri mandata education.focus KF, isti
+    proracun kao pri obradi poteza) i dozvoljeno odstupanje 3; za druge
+    nivoe i drzave van KF je null. Editor usmjerenja na kartici
+    "Univerziteti" republike ogranicava svaki klizac na opseg cilj +-3
+    (unutar 0-10), uz svaku vjestinu prikazuje "KF cilj · min-max", brza
+    usmjerenja i ponistavanje svodi u taj opseg, a zateceno usmjerenje van
+    opsega odmah svodi u opseg i nudi cuvanje uz napomenu. Cilj KF se
+    mijenja sa potrebama fabrika, pa granica pri obradi poteza i dalje vazi.
 - id: REQ-SW-612
   name: Igram konfederaciju ili jednu republiku
   status: In Review

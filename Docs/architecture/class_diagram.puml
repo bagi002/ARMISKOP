@@ -11877,6 +11877,18 @@ UniversityControlPlanner813 --> UniversityControlPolicy813
 UniversityControlUi813 --> UniversityControlPolicy813
 WeaponLimitPolicy754 ..> UniversityControlPolicy813 : concessionPolicy
 
+' REQ-SW-814
+class EducationTargetService814 <<module>> {
+  +resolveEducationTarget(simulationId, stateId, params)
+  +loadUniversityGuidance(simulationId, memberStateId) : { target, tolerance } | null
+}
+class UniversityControlUi814 <<module>> {
+  +resolveGuidanceBounds(guidance, maxWeight)
+  +fitToGuidance(weights, guidance)
+}
+EducationTargetService814 --> UniversityControlPolicy813
+UniversityControlUi814 --> UniversityControlPolicy813 : clampToGuidance
+
 ' REQ-SW-757
 class MemberWeaponLimitsUi757 <<module>> {
   +buildWeaponLimitOverview(members, currentStateId)
