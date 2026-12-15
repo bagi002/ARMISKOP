@@ -45,7 +45,7 @@ test('reorganizacija: RV i PVO jedinica sama u svom tipu', () => {
   const { army, world } = setup([unit(10, 'aviation', cellOf(5, 5), AIR)]);
   const notes = explainHierarchy(army, world, { group: true }, planHierarchy(army, world));
   assert.deepEqual(notes.length, 1);
-  assert.match(notes[0], /^RV i PVO: .* 1\/2 jedinice istog tipa za puk\.$/);
+  assert.match(notes[0], /^RV i PVO: avioni i helikopteri 1\/2 jedinice za puk\.$/);
 });
 
 test('reorganizacija: kopnena vojska bez brigada ima 1/2 manevarskih', () => {

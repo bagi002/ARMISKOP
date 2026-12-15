@@ -1,6 +1,7 @@
 import { distanceKm } from './generalGeometry.js';
 import { descendantsOf } from './generalHierarchyTree.js';
 import { resolvePeaceDistricts } from './generalPeaceDistricts.js';
+import { spreadLimitKm } from './generalHierarchyHigher.js';
 
 // Vojni okruzi za grupisanje u miru (REQ-SW-812): okrug cvora je okrug garnizona jedinice, a formacija
 // pripada okrugu vecine svojih jedinica.
@@ -50,8 +51,9 @@ function maxSpreadKm(world, cells) {
 // Issue #246: formacija ne nastaje i ne prima clana ako bi prekoracila razmak zbog kojeg bi se u miru
 // rasformirala (inace divizija nastaje, pa se rasformira, iz poteza u potez).
 // Avijacija vezana za baze nema ogranicenje udaljenosti (REQ-SW-517).
-function withinSpread(ctx, nodes, formationLevel) {
-  const limit = ctx.spreadKm?.[formationLevel - 1] ?? Infinity;
+// childCount: broj clanova formacije posle promjene (kompaktnost 4 clana, REQ-SW-816).
+function withinSpread(ctx, nodes, formationLevel, childCount = nodes.length) {
+  const limit = spreadLimitKm(ctx, formationLevel, childCount);
   if (limit === Infinity || nodes.every((node) => node.baseBound)) return true;
   return maxSpreadKm(ctx.world, nodes.flatMap((node) => node.cells)) <= limit;
 }
