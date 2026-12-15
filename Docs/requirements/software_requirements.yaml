@@ -14230,7 +14230,9 @@
     je moguc samo kada KF nema tu nadmoc, kada je odnos bar 30, ili kada KF vec
     ratuje, u republici zivi manje od 10% naroda koji ostaju u KF i odnos nije
     ispod -10. I tada moraju biti uneseni uslovi prolaza i podjele u mandatu.
-    Razlog odluke navodi odnos snaga, odnos i udio manjine.
+    Razlog odluke navodi odnos snaga, odnos i udio manjine. Issue #197:
+    snaga se racuna iz trenutnih poena direktnih vojski, uz lojalne clanice
+    samo jednom i bez vojske republike koja izlazi na strani KF.
 
 - id: REQ-SW-761
   name: Vlada u egzilu trosi budzet na gerilu
@@ -14655,8 +14657,12 @@
     nije bar 1.2x jaca od republike. Uz priliku AI republika sa zeljom od
     najmanje 70% i odnosom ispod 30 odmah proglasava nezavisnost, bez obzira na
     prag odnosa, prije novog zahtjeva za prava. Republika koja je prisilno
-    vracena ne proglasava ponovo bez prilike; drugi odlazak ili rat koji je
-    poceo prije njenog povratka vec je iskoristen i ne racuna se. Republika
+    vracena ne proglasava ponovo bez prilike. Issue #197: za ponovni izlazak
+    trazi se i poznat odnos snaga ispod 1.2, cak i ako druga clanica odlazi ili
+    je konfederacija u novom ratu. Dogadjaj u potezu povratka ili ranije ne daje
+    priliku. Odnos snaga koristi trenutne poene direktno posjedovanih vojski:
+    poeni republike se racunaju samo na njenoj strani, a svaka lojalna clanica
+    jednom na strani konfederacije. Isto brojanje vazi u REQ-SW-760. Republika
     koja nije vracana moze otici i bez prilike, po pragu odnosa (REQ-SW-671).
     Vrijednosti su u shared/confederation/secessionOpportunityPolicy. Odgovor
     konfederacije ostaje po REQ-SW-760.

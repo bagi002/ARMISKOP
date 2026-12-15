@@ -12132,6 +12132,12 @@ class ConcessionPressurePolicy788 <<shared>> {
 }
 SecessionOpportunityService787 --> SecessionOpportunityPolicy787
 SecessionOpportunityService787 --> SecessionOpportunityRepository787
+class SecessionForceService197 <<service>> {
+  +loadSecessionStrength(simulationId, confederationId, republicId)
+  +loadSecessionForce(simulationId, confederationId, republicId)
+}
+SecessionOpportunityService787 --> SecessionForceService197
+note right of SecessionForceService197 : Branioci se racunaju samo jednom, iz direktnih vojski.
 ConfederationMemberWarSyncService694 ..> SecessionOpportunityService787
 ConcessionPressurePolicy788 ..> MemberStanceSchedulePolicy670
 MemberStanceScheduleService670 ..> ConcessionPressurePolicy788

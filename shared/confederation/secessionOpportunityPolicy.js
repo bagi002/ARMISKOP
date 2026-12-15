@@ -19,13 +19,15 @@ const SECESSION_OPPORTUNITY = Object.freeze({
  * Vraca razlog ili null.
  */
 function findSecessionOpportunity({ secessions = [], wars = [], forceRatio = null, turnNumber, returnedTurn = null }) {
-  const fresh = (turn) => returnedTurn === null || turn >= returnedTurn;
+  const weak = forceRatio !== null && forceRatio < SECESSION_OPPORTUNITY.weakForceRatio;
+  if (returnedTurn !== null && !weak) return null;
+  const fresh = (turn) => returnedTurn === null || turn > returnedTurn;
   const other = secessions.find((entry) => fresh(entry.declaredTurn)
     && (entry.atWar || turnNumber - entry.declaredTurn <= SECESSION_OPPORTUNITY.recentSecessionTurns));
   if (other) return `${other.name} ${other.atWar ? 'ratuje za nezavisnost' : 'je upravo otisla'}`;
   const war = wars.find((entry) => fresh(entry.sinceTurn));
   if (war) return `konfederacija je u ratu (${war.name})`;
-  if (forceRatio !== null && forceRatio < SECESSION_OPPORTUNITY.weakForceRatio) {
+  if (weak) {
     return `konfederacija je slaba (${forceRatio.toFixed(1)}x nase snage)`;
   }
   return null;
