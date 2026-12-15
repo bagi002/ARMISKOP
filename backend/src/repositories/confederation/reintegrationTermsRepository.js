@@ -5,6 +5,7 @@ import { finalizeUnMembershipRequest } from '../simulationUnMembershipDecisionRe
 import { removeUnMembership } from '../simulationUnMembershipExitRepository.js';
 import { findSimulationTimeline } from '../simulationUnSharedRepository.js';
 import { findMemberRules, saveMemberRules } from './confederationRulesRepository.js';
+import { HEAVY_CATEGORIES, disarmReintegratedRepublic } from './reintegrationDisarmRepository.js';
 
 const REINTEGRATION_ARMY_LIMIT = 500;
 const REINTEGRATION_INDEPENDENCE_MIN = 90;
@@ -16,13 +17,20 @@ async function applyReintegrationTerms({ id, simulationId, confederationStateId,
   if (membership?.confederationStateId !== confederationStateId) {
     throw new Error('Uslovi mira zahtijevaju obnovljeno članstvo republike.');
   }
+  // Uslovi mira definisu ogranicenja (REQ-SW-836): mala vojska bez teskog naoruzanja, federalni univerziteti.
+  const armyLimit = Math.min(membership.armyLimit ?? Infinity, REINTEGRATION_ARMY_LIMIT);
   await saveMemberRules(simulationId, confederationStateId, republicStateId, {
     unAllowed: false,
-    armyAllowed: membership.armyAllowed,
-    armyLimit: Math.min(membership.armyLimit ?? Infinity, REINTEGRATION_ARMY_LIMIT),
+    armyAllowed: true,
+    armyLimit,
+    weaponLimits: Object.fromEntries(HEAVY_CATEGORIES.map((category) => [category, 0])),
+    universityControl: 'federal',
+    powerFocus: membership.powerFocus,
+    independence: membership.independence,
     powerBias: Math.min(membership.powerBias, REINTEGRATION_POWER_BIAS_MAX),
     independenceDesire: Math.max(membership.independenceDesire, REINTEGRATION_INDEPENDENCE_MIN)
   });
+  await disarmReintegratedRepublic(simulationId, republicStateId, confederationStateId, armyLimit);
 
   const timeline = await findSimulationTimeline(simulationId);
   const requests = await all(

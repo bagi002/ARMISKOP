@@ -3382,4 +3382,9 @@ TokenConcession833 --> DB : status rejected umjesto confirmed
 component "Periodicna teritorijalna reorganizacija vojske (REQ-SW-834)" as DepthReorg834
 DepthReorg834 --> DB : odvajanje viska iz formacija sa 4+ clana (attach na vid)
 
+component "UN reaguje na svaki rat (REQ-SW-835)" as UnEveryWar835
+UnEveryWar835 --> DB : sankcije/embargo svakom neprijatelju, neutralni odbrambeni mandat
+component "Razoruzanje republike vracene mirom (REQ-SW-836)" as Disarm836
+Disarm836 --> DB : limiti clanice + prenos viska u vojsku KF
+
 @enduml
