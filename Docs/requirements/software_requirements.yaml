@@ -15166,3 +15166,6 @@
     Nazivi: brojevi su jedinstveni po vidu i nivou (KoV i RV i PVO broje
     divizije i brigade odvojeno), a formacija premjestena pod novu
     nadredjenu dobija najmanji slobodan redni broj (bez "210. brigada").
+    Jednokratna popravka baze (armiskop_data_migrations id
+    group-ordinals-per-branch-258) zbija redne brojeve svih grupa sa
+    automatskim nazivom, i bataljona, po vidu, cuvajuci redoslijed.
