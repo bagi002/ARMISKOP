@@ -48,17 +48,18 @@ function StateUprisingPanel({ simulationId, state }) {
   const launch = async () => {
     if (!target) return;
     const approved = await confirm({
-      title: 'Pokrenuti ustanak?', message: `Pokrenuti ustanak u drzavi ${target.name}? Automatski pocinje rat.`, confirmLabel: 'Pokreni ustanak', tone: 'red'
+      title: 'Zatražiti odobrenje ustanka?', message: `Zahtjev se šalje državi ${record.patron?.name}. Rat počinje tek nakon odobrenja.`, confirmLabel: 'Traži odobrenje', tone: 'red'
     });
     if (!approved) return;
     setIsBusy(true);
     try {
       const result = await launchStateUprising(simulationId, state.id, target.stateId);
-      navigate(`/simulations/${simulationId}/wars/${result.warId}`);
+      if (result.warId) navigate(`/simulations/${simulationId}/wars/${result.warId}`);
+      else await load();
     } catch (launchError) {
       setError(launchError.message);
+    } finally {
       setIsBusy(false);
-      load();
     }
   };
 
@@ -116,7 +117,7 @@ function StateUprisingPanel({ simulationId, state }) {
 
       <div className="uprising-actions">
         <GameButton variant="danger" onClick={launch} disabled={!record.canLaunch || !target || isBusy}>
-          {isBusy ? 'Pokretanje...' : 'Pokreni ustanak'}
+          {isBusy ? 'Slanje…' : record.approvalPending ? 'Čeka odobrenje' : 'Traži odobrenje'}
         </GameButton>
       </div>
 

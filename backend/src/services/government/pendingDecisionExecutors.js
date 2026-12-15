@@ -81,7 +81,15 @@ async function executePeaceOffer(simulationId, decision) {
   return `Potpisano: ${describePeaceTerms(terms)}.`;
 }
 
+async function executeExileUprisingApproval(simulationId, decision) {
+  const { executeUprising } = await import('../simulationUprisingService.js');
+  const { movementStateId, targetStateId } = decision.payload;
+  const result = await executeUprising(simulationId, movementStateId, targetStateId, { approvedByStateId: decision.stateId });
+  return `Ustanak je odobren i pokrenut (rat #${result.warId}).`;
+}
+
 const PENDING_DECISION_EXECUTORS = Object.freeze({
+  exile_uprising_approval: executeExileUprisingApproval,
   declare_war: executeDeclareWar,
   join_war: executeJoinWar,
   peace_offer: executePeaceOffer,

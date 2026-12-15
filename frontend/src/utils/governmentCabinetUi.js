@@ -8,6 +8,7 @@ import { OFFER_ANSWER_KIND, describeOfferAnswer } from '../../../shared/diplomac
 // vremenska linija resora i poredjenje kandidata. Sve funkcije su ciste (bez Reacta).
 
 const KIND_CONSEQUENCE = Object.freeze({
+  exile_uprising_approval: 'Odobrenje pokreće ustanak vlade u egzilu i otvara rat protiv države jurisdikcije.',
   independence_response: 'Rat ili mir odlucuje glasanje clanica (prosta vecina, kod izjednacenja jace clanice); tvoj izbor vazi samo bez datih glasova. Mirno rjesenje trazi prolaz jedinica i procenat raspada.',
   independence_vote: 'Odlucuje prosta vecina datih glasova clanica; kod izjednacenja prevladava strana jacih clanica (vojna snaga). Glas bez odgovora do sledeceg poteza se ne racuna.',
   confederation_join: 'Prijem trazi 2/3 glasova clanica; drzava druge nacije u miru ulazi samo kad su sve clanice sa njom u dobrim odnosima.',

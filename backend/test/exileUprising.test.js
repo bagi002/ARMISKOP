@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resolveCityIncome } from '../../shared/economy/index.js';
-import { all, createEconomySimulation, run, stateIdByName } from './economyTestHarness.js';
+import { all, createEconomySimulation, createUprisingPatron, run, stateIdByName } from './economyTestHarness.js';
 
 const { findSimulationMap, saveMapOwnership } = await import('../src/repositories/simulationMapRepository.js');
 const { loadStateTurnIncomes } = await import('../src/repositories/simulationStateIncomeRepository.js');
 const { syncSimulationCitiesInTransaction } = await import('../src/repositories/simulationCitySeedRepository.js');
 const { getSimulationStateRecord } = await import('../src/services/simulationStateEconomyService.js');
 const { nationalityOf } = await import('./nationalityTestFactory.js');
+const { answerPendingDecision } = await import('../src/services/government/pendingDecisionService.js');
 const { getUprisingOptionsRecord, launchUprisingRecord } = await import('../src/services/simulationUprisingService.js');
 const { resolveTerritorialDefeats } = await import('../src/repositories/simulationWarTerritorialDefeatRepository.js');
 
@@ -63,16 +64,31 @@ test('ustanak vraca gradove sa vise od 80% nacionalnosti i pokrece rat; posle gu
   const jugCities = await listCities(jugId);
   await occupyAll(simulationId, jugId, severId);
 
+  assert.equal((await getUprisingOptionsRecord(simulationId, jugId)).canLaunch, false);
+  await assert.rejects(launchUprisingRecord(simulationId, jugId, { targetStateId: severId }), { code: 'uprising_patron_missing' });
+  const patronId = await createUprisingPatron(simulationId, jugId, severId);
   const options = await getUprisingOptionsRecord(simulationId, jugId);
   assert.equal(options.isExile, true);
   assert.equal(options.canLaunch, true);
   assert.equal(options.targets[0].stateId, severId);
   assert.equal((await getUprisingOptionsRecord(simulationId, severId)).canLaunch, false);
 
-  const result = await launchUprisingRecord(simulationId, jugId, { targetStateId: severId });
-  assert.ok(result.warId > 0 && result.cellCount >= result.cityIds.length);
+  const { decisionId } = await launchUprisingRecord(simulationId, jugId, { targetStateId: severId });
+  const duplicate = await launchUprisingRecord(simulationId, jugId, { targetStateId: severId });
+  assert.equal(duplicate.decisionId, decisionId);
+  assert.equal((await getUprisingOptionsRecord(simulationId, jugId)).approvalPending, true);
+  assert.deepEqual(await all('SELECT id FROM simulation_wars WHERE simulation_id = ?;', [simulationId]), []);
+  await assert.rejects(answerPendingDecision(simulationId, severId, decisionId, 'confirm'), { code: 'pending_decision_not_found' });
+  await answerPendingDecision(simulationId, patronId, decisionId, 'reject');
+  assert.deepEqual(await all('SELECT id FROM simulation_wars WHERE simulation_id = ?;', [simulationId]), []);
+  const second = await launchUprisingRecord(simulationId, jugId, { targetStateId: severId });
+  await answerPendingDecision(simulationId, patronId, second.decisionId, 'confirm');
+  const [{ war_id: warId, city_ids: cityIds, cell_count: cellCount }] = await all(
+    'SELECT war_id, city_ids, cell_count FROM simulation_uprisings WHERE simulation_id = ?;', [simulationId]
+  );
+  assert.ok(warId > 0 && cellCount >= JSON.parse(cityIds).length);
   const freed = await listCities(jugId);
-  assert.equal(freed.length, result.cityIds.length);
+  assert.equal(freed.length, JSON.parse(cityIds).length);
   assert.ok(freed.length > 0 && freed.length <= jugCities.length);
   const largest = [...freed].sort((left, right) => right.population - left.population)[0];
   assert.equal(freed.find((city) => city.isCapital)?.id, largest.id);
@@ -81,8 +97,8 @@ test('ustanak vraca gradove sa vise od 80% nacionalnosti i pokrece rat; posle gu
   await occupyAll(simulationId, jugId, severId);
   const simulation = { turnNumber: 1, currentYear: 2030, currentMonth: 4 };
   const ended = await resolveTerritorialDefeats(simulationId, simulation);
-  assert.deepEqual(ended.map((entry) => [entry.warId, entry.victoriousSide]), [[result.warId, 'B']]);
-  const [war] = await all('SELECT status, completion_reason FROM simulation_wars WHERE id = ?;', [result.warId]);
+  assert.deepEqual(ended.map((entry) => [entry.warId, entry.victoriousSide]), [[warId, 'B']]);
+  const [war] = await all('SELECT status, completion_reason FROM simulation_wars WHERE id = ?;', [warId]);
   assert.deepEqual({ ...war }, { status: 'completed', completion_reason: 'territory_lost' });
   const map = await findSimulationMap(simulationId);
   assert.equal(map.officials.includes(jugId), false);

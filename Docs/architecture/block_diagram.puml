@@ -989,6 +989,8 @@ component "Zajednicki prikaz poena: model i trazena kolicina" as ArmyPurchasePoi
 ArmyPurchaseCards174 --> ArmyPurchasePoints174
 ArmyPurchasePoints174 --> WeaponPoints : zajednicka formula vojske
 ' REQ-035 / REQ-SW-215..221: drzava bez teritorije, ustanak i obnova drzave
+component "Saglasnost matične države za ustanak (REQ-SW-702)" as UprisingApproval702
+UprisingApproval702 --> DB : zahtjev i potvrda matične države
 package "Egzil, ustanak i obnova drzave" {
   component "occupationPolicy + exilePolicy (shared/economy)" as ExilePolicy035
   component "uprisingArea (shared/map)" as UprisingArea035
