@@ -4847,6 +4847,7 @@ note right of Names709: renameScheduledArmy: scheduleOwnedArmyNames ukljucuje i 
 participant "stateColorScheduleService" as Colors743
 participant "stateColorScheduleRepository" as ColorRepo743
 Cab709 -> Colors743 : applyStateColorScheduleTurn (poslije promjene imena)
+note over Colors743 : Osvjezen raspored Balkan 1960 daje Sloveniji\nsvijetloplavu boju nakon izlaska (#196).
 Colors743 -> ColorRepo743 : listStateColorScheduleRows (boja, clanstvo u KF, color_manual)
 Colors743 -> Colors743 : resolveScheduledStateColor (godina, independence, federation_rump)
 alt !color_manual i trenutna boja == applied_color (igrac je nije mijenjao)

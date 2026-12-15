@@ -11624,6 +11624,7 @@ class StateColorScheduleRepository743 {
   +setStateColor()
   +markStateColorManual() : iz izmjene drzave
 }
+note right of StateColorScheduleService743 : Balkan 1960: svijetloplava Slovenija
 StateColorScheduleService743 --> MapScenarioColorSchedule743
 StateColorScheduleService743 --> StateColorScheduleRepository743
 MapScenarioColorSchedule743 ..> MapScenarioNameSchedule709 : isti uslovi (isEntryActive)

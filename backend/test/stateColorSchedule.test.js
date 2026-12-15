@@ -68,7 +68,7 @@ test('Balkan 1960: republika ostaje u boji federacije do izlaska, pa dobija svoj
   );
   const result = await applyStateColorScheduleTurn(id);
   assert.equal(await colorOf(ids['NR Hrvatska']), '#4b44a8');
-  assert.equal(await colorOf(ids['NR Slovenija']), '#2aa198');
+  assert.equal(await colorOf(ids['NR Slovenija']), '#70c8ef');
   assert.equal(await colorOf(ids['NR Srbija']), '#010203');
   assert.deepEqual(result.changes.map((change) => change.stateId).sort(), [ids['NR Hrvatska'], ids['NR Slovenija']].sort());
 
@@ -77,7 +77,7 @@ test('Balkan 1960: republika ostaje u boji federacije do izlaska, pa dobija svoj
   const record = await getSimulationMapRecord(id);
   const onMap = (stateId) => record.states.find((state) => Number(state.id) === stateId)?.color;
   assert.equal(onMap(ids['NR Hrvatska']), '#4b44a8');
-  assert.equal(onMap(ids['NR Slovenija']), '#2aa198');
+  assert.equal(onMap(ids['NR Slovenija']), '#70c8ef');
   assert.notEqual(onMap(ids['NR Makedonija']), '#e07bb0');
 });
 
@@ -132,12 +132,22 @@ test('skripta za partiju u toku: boja scenarija je pocetna, rucno obojena republ
   await run('UPDATE simulation_states SET color = ? WHERE id = ?;', ['#010203', ids['NR Srbija']]);
   await run('DELETE FROM simulation_confederation_members WHERE simulation_id = ? AND member_state_id IN (?, ?);',
     [id, ids['NR Hrvatska'], ids['NR Slovenija']]);
+  // Slovenija vec ima raniji raspored i boju koju je raspored upisao.
+  const oldSloveniaColor = '#2aa198';
+  await run('UPDATE simulation_states SET color = ? WHERE id = ?;', [oldSloveniaColor, ids['NR Slovenija']]);
+  await run(
+    `INSERT INTO simulation_state_color_schedules
+       (state_id, simulation_id, base_color, applied_color, start_confederation_id, schedule_json)
+     VALUES (?, ?, ?, ?, ?, ?);`,
+    [ids['NR Slovenija'], id, '#96402e', oldSloveniaColor, ids['FNR Jugoslavija'],
+      JSON.stringify([{ event: 'independence', color: oldSloveniaColor }])]
+  );
   const script = path.join(import.meta.dirname, '../scripts/addSimulationColorSchedule.js');
   const dry = execFileSync('node', [script, String(id)], { encoding: 'utf8' });
   assert.match(dry, /Samo plan/);
-  assert.equal(await colorOf(ids['NR Slovenija']) === '#2aa198', false);
+  assert.equal(await colorOf(ids['NR Slovenija']), oldSloveniaColor);
   execFileSync('node', [script, String(id), '--apply'], { encoding: 'utf8' });
-  assert.equal(await colorOf(ids['NR Slovenija']), '#2aa198');
+  assert.equal(await colorOf(ids['NR Slovenija']), '#70c8ef');
   assert.equal(await colorOf(ids['NR Hrvatska']), '#4b44a8');
   assert.equal(await colorOf(ids['NR Srbija']), '#010203');
   // Srbija je rucno obojena, pa ni pri kasnijem izlasku ne dobija boju rasporeda.
