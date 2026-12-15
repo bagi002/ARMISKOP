@@ -5555,4 +5555,19 @@ alt kandidat nastao ustankom (tally.uprising)
   Join837 -> Join837 : applyUprisingAdmissionTerms: doprinos >= prosjek clanica (min 30%), bez UN,\nvojska i tesko oruzje zamrznuti, federalni univerziteti, moc +30 (ka federaciji), teznja 10%
 end
 
+participant "Neutralna clanica UN" as Voter838
+Voter838 -> Voter838 : odbrambeni mandat (defend_only) -> odnos sa napadnutom stranom ne odlucuje
+alt mandat ide protiv nas ili saveznika
+  Voter838 --> Voter838 : protiv
+else
+  Voter838 --> Voter838 : za (zastita civila)
+end
+participant "AI republika" as Rep839
+Rep839 -> Rep839 : loadSecessionMoment -> opportunity + cascade
+alt cascade (druga clanica ratuje / KF u ratu)
+  Rep839 -> Rep839 : zelja >= 55% i odnos < 30 -> proglasenje
+else
+  Rep839 -> Rep839 : zelja >= 70%
+end
+
 @enduml

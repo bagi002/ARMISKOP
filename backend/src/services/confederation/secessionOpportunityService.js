@@ -25,14 +25,16 @@ async function loadSecessionMoment(simulationId, confederationId, republicId) {
   // Za prvi izlazak dovoljan je dogadjaj. Vracena republika uvijek procjenjuje snagu.
   const opportunity = findSecessionOpportunity(context)
     ?? findSecessionOpportunity({ ...context, forceRatio: await loadForceRatio(simulationId, confederationId, republicId) });
-  return { opportunity, waiting: returnedTurn !== null && !opportunity };
+  const fresh = (turn) => returnedTurn === null || turn > returnedTurn;
+  const cascade = context.secessions.some((entry) => entry.atWar && fresh(entry.declaredTurn)) || context.wars.some((entry) => fresh(entry.sinceTurn));
+  return { opportunity, cascade: Boolean(opportunity) && cascade, waiting: returnedTurn !== null && !opportunity };
 }
 
 // membership: clanstvo sa stavom i odnosom, ili null. action je gotova odluka kada republika koristi priliku.
 async function planOpportuneSecession(simulationId, republicId, membership) {
   if (!membership) return { action: null, waiting: false };
   const moment = await loadSecessionMoment(simulationId, membership.confederationId, republicId);
-  const seize = moment.opportunity && wantsOpportuneSecession(membership) && !await hasActiveBattle(simulationId, republicId);
+  const seize = moment.opportunity && wantsOpportuneSecession({ ...membership, cascade: moment.cascade }) && !await hasActiveBattle(simulationId, republicId);
   return {
     waiting: moment.waiting,
     action: seize
