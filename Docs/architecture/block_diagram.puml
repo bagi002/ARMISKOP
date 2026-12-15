@@ -3374,4 +3374,6 @@ GuerrillaMark830 --> Renderer335 : isprekidan narandzast okvir + znacka G
 component "Formiranje jedinica vlade u egzilu uz odobrenje (REQ-SW-831)" as UnitFormation831
 UnitFormation831 --> DB : odluka exile_unit_formation samo za sponzorisanu vladu (simulation_kin_movements)
 
+UnitFormation831 --> DB : pauza 2 poteza poslije odbijanja (REQ-SW-832)
+
 @enduml

@@ -4,6 +4,7 @@ import { refillGroupFromReserve } from '../../repositories/simulationArmyRefillR
 import { createSimulationArmyGroup } from '../../repositories/simulationArmyStructureGroupRepository.js';
 import { findSimulationTimeline } from '../../repositories/simulationWarSharedRepository.js';
 import { loadExileJurisdictions } from '../../repositories/exile/exileJurisdictionRepository.js';
+import { listDecisionsByKindSince } from '../../repositories/government/pendingDecisionRepository.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { conflictError } from '../warErrors.js';
 import { findUprisingPatron, isSponsoredExile } from './uprisingApprovalService.js';
@@ -11,6 +12,15 @@ import { findUprisingPatron, isSponsoredExile } from './uprisingApprovalService.
 // Vlada u egzilu sama kupuje naoruzanje (REQ-SW-764); nove jedinice formira uz odobrenje
 // maticne drzave samo ako ju je osnovala druga drzava (REQ-SW-831).
 const UNIT_FORMATION_KIND = 'exile_unit_formation';
+// Poslije odbijanja vlada u egzilu ne trazi ponovo jos ovoliko poteza (REQ-SW-832).
+const REJECTION_PAUSE_TURNS = 2;
+
+async function findRecentRejection(simulationId, movementStateId, patronStateId, turnNumber) {
+  const recent = await listDecisionsByKindSince(simulationId, UNIT_FORMATION_KIND, turnNumber - 50);
+  return recent.filter((decision) => decision.status === 'rejected' && decision.stateId === patronStateId
+    && Number(decision.payload.movementStateId) === movementStateId
+    && decision.resolvedTurn !== null && turnNumber <= decision.resolvedTurn + REJECTION_PAUSE_TURNS).pop() ?? null;
+}
 
 async function loadArmyState(simulationId, armyId) {
   const [row] = await all(
@@ -35,6 +45,13 @@ async function resolveExileFormation(simulationId, armyId) {
 async function requestUnitFormation(simulationId, armyId, exile, payload) {
   if (!exile.patron) throw conflictError('Vlada u egzilu nema maticnu drzavu koja moze odobriti formiranje jedinice.', 'formation_patron_missing');
   const { turnNumber } = await findSimulationTimeline(simulationId);
+  const rejection = await findRecentRejection(simulationId, exile.state.id, exile.patron.stateId, turnNumber);
+  if (rejection) {
+    throw conflictError(
+      `${exile.patron.name} je odbila formiranje jedinice u potezu ${rejection.resolvedTurn}; novi zahtjev je moguc od poteza ${rejection.resolvedTurn + REJECTION_PAUSE_TURNS + 1}.`,
+      'formation_recently_rejected'
+    );
+  }
   const decisionId = await createPendingDecision({
     simulationId,
     stateId: exile.patron.stateId,
