@@ -1,6 +1,31 @@
 /* Ekran "Mape" glavnog menija i mini-pregled mape (REQ-SW-578). */
 .mm-map-tile { gap: 8px; outline: none; }
-.mm-map-tile:disabled, .mm-map-tile[aria-disabled="true"] { cursor: default; }
+.mm-map-tile:disabled, .mm-map-tile[aria-disabled="true"] {
+  cursor: default;
+  border-color: var(--ui-line);
+  background: color-mix(in srgb, var(--ui-bg-raised) 82%, var(--ui-muted));
+}
+.mm-scenario-preview {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.mm-scenario-preview .map-preview { filter: grayscale(0.78) brightness(0.82); }
+.mm-scenario-ribbon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140%;
+  padding: 0.35rem 0;
+  transform: translate(-50%, -50%) rotate(-26deg);
+  background: var(--ui-gold);
+  color: var(--ui-bg);
+  box-shadow: 0 2px 8px var(--ui-shadow);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font: 800 0.875rem/1.2 var(--ui-font-mono);
+}
 .map-preview {
   width: 100%; aspect-ratio: 16 / 10; display: block; background: color-mix(in srgb, var(--ui-bg) 60%, transparent);
   border: 1px solid var(--ui-line);

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchMapCatalog } from '../../api/mapsApi';
 import useMenuKeyboard from '../../hooks/useMenuKeyboard';
 import { formatMapSize, formatPlayers, formatStateCount } from '../../utils/mapCatalogUi';
-import MapPreview from '../maps/MapPreview';
+import ScenarioTilePreview from '../maps/ScenarioTilePreview';
 import { Chip, LoadingState } from '../ui';
 
 const NO_MAPS = Object.freeze([]);
@@ -41,12 +41,11 @@ function WizardMapStep({ selectedId, onChoose, onBack }) {
             disabled={map.disabled} onMouseEnter={map.disabled ? undefined : () => setSelectedIndex(index)}
             title={!map.comingSoon ? map.startProblem || undefined : undefined}
             onClick={() => (map.startProblem ? setError(map.startProblem) : onChoose(map.id))}>
-            <MapPreview mapId={map.id} />
+            <ScenarioTilePreview mapId={map.id} comingSoon={map.comingSoon} />
             <span className="mm-tile-title">{map.name}</span>
             <span className="mm-tile-players">{formatStateCount(map)} · {formatPlayers(map.recommendedPlayers)}</span>
             <span className="mm-map-meta">
               <span>{formatMapSize(map.totalKm2)}</span>
-              {map.comingSoon ? <Chip tone="gold">Uskoro</Chip> : null}
               {!map.comingSoon && map.startProblem ? <Chip tone="red">Bez nacionalnosti</Chip> : null}
               {map.outdated ? <Chip tone="red">Zastarjela</Chip> : null}
               {map.fixedGeography ? <Chip tone="gold" title="Granice, gradovi i rijeke su sa stvarne karte; u editoru se uredjuju cetkom">Stvarna geografija</Chip> : null}

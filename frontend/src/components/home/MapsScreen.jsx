@@ -4,7 +4,7 @@ import { deleteMap, duplicateMap, fetchMapCatalog } from '../../api/mapsApi';
 import useMenuKeyboard from '../../hooks/useMenuKeyboard';
 import { formatMapSize, formatPlayers, formatStateCount, resolveMapActions, sortMapLibrary } from '../../utils/mapCatalogUi';
 import { isDeleteKey } from '../../utils/loadGameUi';
-import MapPreview from '../maps/MapPreview';
+import ScenarioTilePreview from '../maps/ScenarioTilePreview';
 import { Chip, ConfirmDialog, GameButton, LoadingState } from '../ui';
 import MapTileActions from './MapTileActions';
 
@@ -89,13 +89,12 @@ function MapsScreen({ onBack }) {
               className={`mm-tile mm-map-tile${index === selectedIndex ? ' is-selected' : ''}`}
               aria-disabled={map.disabled || undefined}
               onMouseEnter={map.disabled ? undefined : () => setSelectedIndex(index)} style={{ '--mm-delay': `${index * 70}ms` }}>
-              <MapPreview mapId={map.id} version={map.updatedAt} />
+              <ScenarioTilePreview mapId={map.id} version={map.updatedAt} comingSoon={map.comingSoon} />
               <span className="mm-tile-title">{map.name}</span>
               <span className="mm-tile-players">{formatStateCount(map)} · {formatPlayers(map.recommendedPlayers)}</span>
               <span className="mm-map-meta">
                 <Chip tone={map.source === 'builtin' ? 'gold' : 'green'}>{map.source === 'builtin' ? 'Ugradjena' : 'Moja'}</Chip>
                 <span>{formatMapSize(map.totalKm2)}</span>
-                {map.comingSoon ? <Chip tone="gold">Uskoro</Chip> : null}
                 {!map.comingSoon && map.startProblem ? <Chip tone="red" title={map.startProblem}>Ne moze u partiju</Chip> : null}
                 {map.outdated ? <Chip tone="red" title="Mapa je napravljena starijim generatorom; oblik se moze razlikovati">Zastarjela</Chip> : null}
                 {map.fixedGeography ? <Chip tone="gold" title="Granice, gradovi i rijeke su sa stvarne karte; u editoru se uredjuju cetkom">Stvarna geografija</Chip> : null}

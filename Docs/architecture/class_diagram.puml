@@ -10085,7 +10085,13 @@ MapController578 --> MapCatalogService578
 MapCatalogService578 --> MapTemplateFormat578
 MapTemplateFormat578 ..> SimulationMapPayloadNaming : normalizeMapLayoutPayload
 HomePage --> MapsScreen578 : ekran "Mape"
-MapsScreen578 --> MapPreview578
+class ScenarioTilePreview605 <<component>> {
+  +mapId, version, comingSoon
+}
+class WizardMapStep605 <<component>>
+MapsScreen578 --> ScenarioTilePreview605
+WizardMapStep605 --> ScenarioTilePreview605
+ScenarioTilePreview605 --> MapPreview578
 MapsScreen578 --> UseMenuKeyboard569
 MapPreview578 --> MapCatalogUi578
 class UseMapLayoutWorker <<hook>>

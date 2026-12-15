@@ -2377,6 +2377,9 @@ HomePage569 --> NewGame579 : Nova igra / ?mode=
 MapsUi578 --> NewGame579 : Nova igra ?map=<id> za dostupne mape (REQ-SW-605)
 MapCatalog578 --> NewGame579 : comingSoon u detalju štiti direktan izbor (#212)
 NewGame579 --> MapsUi578 : katalog i pregled
+component "ScenarioTilePreview\nzasivljen mini-pregled i kosa traka Uskoro (REQ-SW-605)" as ScenarioTilePreview605
+MapsUi578 --> ScenarioTilePreview605
+NewGame579 --> ScenarioTilePreview605
 NewGame579 --> StateControl579
 NewGame579 --> TemplateCreate579 : HTTP
 TemplateCreate579 --> StateControl579
