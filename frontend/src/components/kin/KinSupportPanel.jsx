@@ -27,6 +27,7 @@ function KinSupportPanel({ simulationId, stateId }) {
   const name = typedName ?? `${record.nationality?.name ?? 'Sunarodnici'} - vlada u egzilu`;
   const form = { name, setName: setTypedName, control, setControl };
   const movement = record.movements.find((entry) => entry.isExile) ?? record.movements[0] ?? null;
+  const exileCount = record.movements.filter((entry) => entry.isExile).length;
 
   const confirmSwitch = async () => (control !== 'player' ? true : confirm({
     title: 'Preci na novu vladu?',
@@ -50,7 +51,7 @@ function KinSupportPanel({ simulationId, stateId }) {
       confirmLabel: 'Finansiraj ustanak',
       tone: 'red'
     });
-    if (!approved || !(record.activeMovement || (await confirmSwitch()))) return;
+    if (!approved || !(target.movementName || (await confirmSwitch()))) return;
     const result = await act('uprising', { targetStateId: target.stateId, name, control }, 'Ustanak je poceo.');
     if (result?.warId) navigate(`/simulations/${simulationId}/wars/${result.warId}`);
   };
@@ -59,7 +60,7 @@ function KinSupportPanel({ simulationId, stateId }) {
     <div className="kin-support">
       <div className="kin-overview">
         <StatTile label="Nacija" value={record.nationality?.name ?? '-'} hint={`${formatPopulation(sumKinAbroad(record.hosts))} van tvoje drzave`} />
-        <StatTile label="Vlada u egzilu" value={movement?.name ?? 'Nema'}
+        <StatTile label={exileCount > 1 ? `Vlade u egzilu (${exileCount})` : 'Vlada u egzilu'} value={movement?.name ?? 'Nema'}
           hint={movement ? `${movement.hostName || 'bez jurisdikcije'} · ${describeController(movement.controlledBy)}` : 'Osnuj je u prvom tabu'}
           tone={movement ? 'gold' : 'neutral'} />
         <StatTile label="Spoljne obaveze" value={formatEur(record.budgets.foreign)} hint="egzil, ustanak i rast nacije" />

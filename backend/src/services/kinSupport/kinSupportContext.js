@@ -51,14 +51,19 @@ async function loadKinSituation(simulationId, sponsor) {
     canDirect: movement.playerId === null || movement.playerId === sponsor.playerId
   }));
   const titular = await loadStateNationalityMap(simulationId);
-  const activeMovement = movements.find((movement) => movement.isExile && movement.canDirect) ?? null;
+  // Sponzor moze osnovati vise vlada u egzilu, i za istu drzavu (Issue #272); prva vlada jurisdikcije vodi ustanak tamo.
+  const directed = movements.filter((movement) => movement.isExile && movement.canDirect);
+  const activeMovement = directed[0] ?? null;
+  const movementByHost = new Map();
+  directed.filter((movement) => movement.hostStateId).forEach((movement) => {
+    if (!movementByHost.has(Number(movement.hostStateId))) movementByHost.set(Number(movement.hostStateId), movement);
+  });
   let foundBlocker = null;
   if (exiles.has(sponsor.id)) foundBlocker = 'Vlada u egzilu ne osniva drugu vladu u egzilu.';
-  else if (activeMovement) foundBlocker = `Vec finansiras vladu u egzilu ${activeMovement.name}.`;
   else if (!foreignCities.some((city) => city.share > 0 && titular.get(Number(city.stateId)) !== sponsor.nationalityId)) {
     foundBlocker = 'Nema tvoje nacionalnosti u drzavi druge titularne nacionalnosti.';
   }
-  return { foreignCities, movements, activeMovement, foundBlocker };
+  return { foreignCities, movements, activeMovement, movementByHost, foundBlocker };
 }
 
 export { isForeignCity, loadKinSituation, loadSponsor };

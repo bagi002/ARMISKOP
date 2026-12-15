@@ -3360,4 +3360,9 @@ component "foreignBirthShareService\n(rast nacije van drzave: kasa Spoljne obave
 component "stateBudgetPolicy\n(kin_birth_investment -> foreign)" as Budget820
 Birth820 --> Budget820
 
+' REQ-SW-821, Issue #272
+component "kinSupportContext\n(vise vlada u egzilu; movementByHost)" as Kin821
+component "kinGovernmentService\n(osnivanje bez limita, ustanak preko vlade jurisdikcije)" as KinGov821
+KinGov821 --> Kin821
+
 @enduml

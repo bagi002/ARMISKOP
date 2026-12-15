@@ -18,6 +18,7 @@ function buildCityColumns(thresholdPercent) {
 // Vlada u egzilu (REQ-SW-649, REQ-SW-657, REQ-SW-706, REQ-SW-708): postojeci pokreti, pa osnivanje u tri koraka.
 function KinMovementSection({ simulationId, record, form, busy, onFound, onFund }) {
   const hosts = record.hosts ?? [];
+  // Vise vlada u egzilu je dozvoljeno, i za istu drzavu (Issue #272).
   const [amount, setAmount] = useState(String(record.minFund));
   const [hostId, setHostId] = useState(null);
   useEffect(() => {
@@ -36,6 +37,7 @@ function KinMovementSection({ simulationId, record, form, busy, onFound, onFund 
           <h4>1. Drzava dijaspore</h4>
           <p className="ui-muted">
             Nova vlada ima jurisdikciju samo nad ovom drzavom: porez dijaspore, regrutacija, gerila i ustanak vaze samo tu.
+            Mozes osnovati vise vlada u egzilu, i za drzavu koja vec ima tvoju vladu.
           </p>
           {hosts.length === 0 ? <p className="ui-muted">Tvoja nacija ne zivi u drzavi druge titularne nacije.</p> : (
             <div className="uprising-targets" role="radiogroup" aria-label="Drzava dijaspore">
@@ -45,6 +47,7 @@ function KinMovementSection({ simulationId, record, form, busy, onFound, onFund 
                   style={{ '--target-color': entry.color ?? 'var(--ui-dim)' }} onClick={() => setHostId(entry.stateId)}>
                   <strong>{entry.name}</strong>
                   <span>{formatPopulation(entry.kinPopulation)} sunarodnika · {entry.cities.length} grad(ova)</span>
+                  {entry.movementName ? <span>vec ima: {entry.movementName}</span> : null}
                 </button>
               ))}
             </div>
