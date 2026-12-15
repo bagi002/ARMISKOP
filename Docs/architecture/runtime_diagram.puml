@@ -3751,6 +3751,12 @@ Service579 -> Record579 : toCreationPayload(sablon, overrides)
 Service579 -> Service579 : resolveTemplateScenario (REQ-SW-606 / REQ-SW-608)
 Service579 -> Prepare579 : vojske (scenario: tacan spisak + udjeli; [] = bez vojske; armyNames se ne kreiraju);\nAI drzave -> mandati (createArmy=false ako scenario definise vojske)
 Service579 -> Prepare579 : ensureDiplomacySeeded, setRelationValue (scenario), insertTreaty (scenario)
+opt novi Balkan 1960
+  note over Record579, Prepare579
+    Šablon upisuje doprinos 63% za šest republika.
+    Pet odnosa FNRJ postavlja se preko osnovnih vrijednosti.
+  end note
+end
 Service579 -> Prepare579 : startingInfrastructure -> UPDATE simulation_cities (jednaka infrastruktura;\nfabrike/univerziteti se ne sjemeju)
 alt priprema padne
   Service579 -> Record579 : deleteSimulation (nista ne ostaje)

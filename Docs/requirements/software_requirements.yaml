@@ -11438,6 +11438,12 @@
     Jugoslovenska narodna armija; republike Teritorijalna odbrana <republike>
     (kada KF dozvoli vojsku); Bugarska narodna armija; Helenska vojska; Narodna
     armija Albanije; Rumunska narodna armija.
+    U novoj partiji Balkan 1960 svaka republika počinje s doprinosom od 63%
+    na postojeću osnovicu bruto prihoda poteza (REQ-SW-739). Vrijednost
+    približno predstavlja konsolidovani udio saveznog budžeta 1960. Početni
+    odnosi FNRJ s Grčkom, Albanijom, Bugarskom, Rumunijom i Mađarskom
+    postavljaju se iz scenario.relations preko osnovnih odnosa; scenario ne
+    dodaje sporazume. Ranije kreirane partije ne mijenjaju se.
 
 - id: REQ-SW-609
   name: Pregovor o miru sa kontra-ponudama (SP/MP)

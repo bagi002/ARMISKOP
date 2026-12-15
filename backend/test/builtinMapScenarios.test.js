@@ -93,3 +93,32 @@ test('nova igra iz ugradjene mape: 0 vojski (osim BiH entiteta 1997), 0 fabrika,
     assert.ok(cities.every((city) => Number(city.infrastructure) === DEFAULT_EQUAL_STARTING_INFRASTRUCTURE), id);
   }
 });
+
+test('Balkan 1960 upisuje savezni doprinos i početne odnose bez novih sporazuma', async () => {
+  const { id, states } = await createSimulationFromTemplate({
+    mapTemplateId: 'balkan-1960',
+    mode: 'single_player',
+    players: [{ name: 'Igrac' }],
+    stateControl: { s0: 0 }
+  });
+  const byName = new Map(states.map((state) => [state.name, state.id]));
+  const federation = byName.get('FNR Jugoslavija');
+  const members = await all(
+    'SELECT contribution_percent FROM simulation_confederation_members WHERE simulation_id = ? AND confederation_state_id = ?;',
+    [id, federation]
+  );
+  assert.deepEqual(members.map((member) => member.contribution_percent), Array(6).fill(63));
+  const relations = await all(
+    'SELECT state_a_id, state_b_id, value FROM simulation_relations WHERE simulation_id = ? AND (state_a_id = ? OR state_b_id = ?);',
+    [id, federation, federation]
+  );
+  const byPartner = new Map(relations.map((row) => [
+    row.state_a_id === federation ? row.state_b_id : row.state_a_id, row.value
+  ]));
+  assert.deepEqual(
+    ['Kraljevina Grcka', 'NR Albanija', 'NR Bugarska', 'NR Rumunija', 'Madjarska'].map((name) => byPartner.get(byName.get(name))),
+    [20, -45, -25, -15, -20]
+  );
+  const treaties = await all('SELECT id FROM simulation_treaties WHERE simulation_id = ?;', [id]);
+  assert.deepEqual(treaties, []);
+});
