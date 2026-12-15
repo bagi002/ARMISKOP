@@ -5549,4 +5549,10 @@ participant "Mir: reintegracija" as Reint836
 Reint836 -> Reint836 : saveMemberRules (vojska do 500, tesko oruzje 0, federalni univerziteti)
 Reint836 -> Reint836 : disarmReintegratedRepublic: pjesadija do limita ostaje, ostalo u vojsku KF
 
+participant "executeConfederationJoin" as Join837
+Join837 -> Join837 : insertConfederationMember
+alt kandidat nastao ustankom (tally.uprising)
+  Join837 -> Join837 : applyUprisingAdmissionTerms: doprinos >= prosjek clanica (min 30%), bez UN,\nvojska i tesko oruzje zamrznuti, federalni univerziteti, moc -30, teznja 10%
+end
+
 @enduml

@@ -15372,3 +15372,18 @@
     pjesadijske jedinice do 500 vojnika, a ostale jedinice prelaze u vojsku
     konfederacije (bez nadredjene formacije), a sve tesko naoruzanje republike
     u Rezervu vojske konfederacije. Prazne formacije republike se brisu.
+
+- id: REQ-SW-837
+  name: Posebni uslovi prijema ustanicke drzave u konfederaciju
+  status: In Review
+  refines: REQ-011
+  description: >
+    Ustanicka drzava primljena u konfederaciju (REQ-SW-806, Issue #158) ne
+    ulazi po svojoj ponudi ni po podrazumijevanim pravilima strane drzave,
+    nego po uslovima konfederacije koja zeli kontrolu nad teritorijom:
+    doprinos najmanje prosjek ostalih clanica (najmanje 30%), bez UN clanstva
+    (zahtjevi za UN se odbijaju, clanstvo prestaje), vojska do zatecenog broja
+    vojnika (najmanje 100) i tesko naoruzanje po tipu zamrznuto na zateceno
+    stanje (rast samo uz odobrenje KF), federalna kontrola univerziteta,
+    fokus moci na konfederaciji, moc republike -30 i teznja ka nezavisnosti
+    10%.
