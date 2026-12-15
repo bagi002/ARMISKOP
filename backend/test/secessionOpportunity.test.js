@@ -81,6 +81,8 @@ test('odlazak jedne clanice pokrece drugu koja zeli van, i prije praga odnosa', 
 
 test('vracena republika bez dovoljno snage ceka i kad odlazi druga clanica', async () => {
   const { simulationId, serbia, croatia, macedonia, federation, plan } = await seedFederation('Ponovni izlazak');
+  // Pregovori o ustupcima su zaseban tok; ovdje su prava vec na trazenom nivou.
+  await run('UPDATE simulation_confederation_members SET contribution_percent = 10 WHERE member_state_id = ?;', [croatia]);
   const { insertSimulationWar } = await import('../src/repositories/simulationWarRepository.js');
   await run('UPDATE simulations SET turn_number = 8 WHERE id = ?;', [simulationId]);
   const warId = await insertSimulationWar(simulationId, {
