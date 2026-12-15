@@ -1,13 +1,14 @@
 // Predlozi UN rezolucija AI ministra spoljnih poslova (REQ-SW-565) — planovi.
 import {
+  enemiesByStrength,
   hasActiveMeasure,
+  involvesUs,
   hitsUs,
   nameOf,
   opposingSide,
   ourWarSide,
   pickMissionMode,
-  sideForceRatio,
-  strongestEnemy
+  sideForceRatio
 } from './foreignUnProposalHelpers.js';
 import { canGrantOffensiveMandate, canSupportSide, isDefensiveMission } from '../un/warMandateRules.js';
 import { buildUnTaxPayload } from './foreignUnTaxPlan.js';
@@ -54,10 +55,10 @@ function planWarMandate(world, snapshot, wars, points) {
   };
 }
 
+// Svaki neprijatelj iz svakog rata, od najjaceg (REQ-SW-835): ne samo najjaci.
 function planSanctions(world, snapshot, points) {
-  const target = strongestEnemy(world, points);
+  const target = enemiesByStrength(world, points).find((id) => !hasActiveMeasure(snapshot, 'financial_sanctions', id));
   if (target == null) return null;
-  if (hasActiveMeasure(snapshot, 'financial_sanctions', target)) return null;
   const name = nameOf(world.stateNames, target);
   return {
     type: 'sanctions',
@@ -67,10 +68,10 @@ function planSanctions(world, snapshot, points) {
   };
 }
 
+// Svaki neprijatelj iz svakog rata, od najjaceg (REQ-SW-835): ne samo najjaci.
 function planEmbargo(world, snapshot, points) {
-  const target = strongestEnemy(world, points);
+  const target = enemiesByStrength(world, points).find((id) => !hasActiveMeasure(snapshot, 'arms_trade_embargo', id));
   if (target == null) return null;
-  if (hasActiveMeasure(snapshot, 'arms_trade_embargo', target)) return null;
   const name = nameOf(world.stateNames, target);
   return {
     type: 'embargo',
@@ -98,6 +99,26 @@ function planPeacekeeping(world, snapshot, wars, params) {
     warName: war.name,
     durationTurns,
     reason: `Predlog mirovne misije UN (${durationTurns} poteza) zbog rata "${war.name}"`
+  };
+}
+
+// Neutralna clanica UN trazi odbrambeni mandat za rat bez mandata (REQ-SW-835): UN brani stranu koja se
+// otcijepila ili digla ustanak (nikad maticnu drzavu); odbijen predlog se ponavlja tek posle 12 mjeseci.
+function planNeutralWarMandate(world, snapshot, wars) {
+  const covered = new Set(snapshot.resolutions.filter(({ warMandate, status, isRevoked, decidedYear, decidedMonth }) => {
+    if (!warMandate?.warId) return false;
+    if (status === 'pending' || (status === 'adopted' && !isRevoked)) return true;
+    if (status !== 'rejected' || snapshot.nowMonthIndex == null || decidedYear == null || decidedMonth == null) return false;
+    return snapshot.nowMonthIndex - monthIndex(decidedYear, decidedMonth) < PEACEKEEPING_RETRY_MONTHS;
+  }).map(({ warMandate }) => Number(warMandate.warId)));
+  const war = [...wars].sort((left, right) => left.warId - right.warId)
+    .find((entry) => entry.parentSide && !covered.has(entry.warId) && !involvesUs(entry, world));
+  if (!war) return null;
+  const side = opposingSide(war.parentSide);
+  const aggressor = (war.sides[war.parentSide] ?? []).map((id) => nameOf(world.stateNames, id)).join(', ');
+  return {
+    type: 'mandate', warId: war.warId, warName: war.name, side, missionMode: 'defend_only', aggressor,
+    reason: `Predlog odbrambenog mandata UN vojske u ratu "${war.name}" (zastita od: ${aggressor})`
   };
 }
 
@@ -154,6 +175,7 @@ function buildUnResolutionPayload(world, action) {
 export {
   buildUnResolutionPayload,
   planEmbargo,
+  planNeutralWarMandate,
   planPeacekeeping,
   planRepeal,
   planSanctions,

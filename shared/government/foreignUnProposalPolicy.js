@@ -2,6 +2,7 @@
 import { involvesUs, wantsProposal } from './foreignUnProposalHelpers.js';
 import {
   planEmbargo,
+  planNeutralWarMandate,
   planPeacekeeping,
   planRepeal,
   planSanctions,
@@ -34,6 +35,11 @@ function pickUnProposal(world, params, snapshot, wars, points = new Map()) {
   if (wantsProposal(params, 'proposePeacekeeping', atWar)) {
     const peacekeeping = planPeacekeeping(world, snapshot, wars, params);
     if (peacekeeping) return peacekeeping;
+  }
+  // UN reaguje na svaki rat (REQ-SW-835): neutralna clanica trazi odbrambeni mandat za rat bez mandata.
+  if (wars.length && (params.proposeWarMandate || params.autoProposeInConflict !== false)) {
+    const neutral = planNeutralWarMandate(world, snapshot, wars);
+    if (neutral) return neutral;
   }
   // Paket MMF kredita na cekanju (REQ-SW-719), pa UN taksa kada UN nema prihod (REQ-SW-717).
   const imfBundle = planImfBundle(snapshot, snapshot.nowMonthIndex ?? null);
