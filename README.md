@@ -1891,7 +1891,7 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
 - **Sunarodnici (REQ-SW-649..650, REQ-SW-657, REQ-SW-708):** Drzava -> Odnosi -> tab **Sunarodnici** (odmah otvoren:
   pregled nacije, vlade i kasa, pa tabovi Vlada u egzilu / Ustanak / Rast nacije). Pri osnivanju
   vlade u egzilu biras drzavu dijaspore (vidis broj tvoje nacije po gradu; ne smije biti tvoja titularna),
-  uplatas najmanje 10.000 EUR (vise vlada u egzilu, i za istu drzavu; AI drzava vodi jednu, REQ-SW-821), mozes platiti ustanak gdje tvoja nacija
+  uplatas najmanje 10.000 EUR (jedna vlada u egzilu po drzavi dijaspore, a vise za razlicite drzave; AI drzava vodi jednu, REQ-SW-821), mozes platiti ustanak gdje tvoja nacija
   prelazi 35% (0,5 EUR po stanovniku, najmanje 20.000) i podizati udio u rodjenima tudjih gradova po 3x cijeni.
   Rast nacije u gradovima van tvoje drzave placa kasa Spoljne obaveze (i AI vladi u egzilu), a u svojoj drzavi
   kasa Infrastruktura (REQ-SW-820, #269); rashod se vodi kao "Rast nacije u tudjim gradovima".

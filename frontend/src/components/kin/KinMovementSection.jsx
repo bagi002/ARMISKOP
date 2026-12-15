@@ -17,8 +17,9 @@ function buildCityColumns(thresholdPercent) {
 
 // Vlada u egzilu (REQ-SW-649, REQ-SW-657, REQ-SW-706, REQ-SW-708): postojeci pokreti, pa osnivanje u tri koraka.
 function KinMovementSection({ simulationId, record, form, busy, onFound, onFund }) {
-  const hosts = record.hosts ?? [];
-  // Vise vlada u egzilu je dozvoljeno, i za istu drzavu (Issue #272).
+  const allHosts = record.hosts ?? [];
+  // Jedna vlada u egzilu po drzavi dijaspore (Issue #272): drzava koja vec ima tvoju vladu se ne bira.
+  const hosts = allHosts.filter((entry) => !entry.movementName);
   const [amount, setAmount] = useState(String(record.minFund));
   const [hostId, setHostId] = useState(null);
   useEffect(() => {
@@ -37,17 +38,19 @@ function KinMovementSection({ simulationId, record, form, busy, onFound, onFund 
           <h4>1. Drzava dijaspore</h4>
           <p className="ui-muted">
             Nova vlada ima jurisdikciju samo nad ovom drzavom: porez dijaspore, regrutacija, gerila i ustanak vaze samo tu.
-            Mozes osnovati vise vlada u egzilu, i za drzavu koja vec ima tvoju vladu.
+            Za svaku drzavu dijaspore mozes osnovati po jednu vladu u egzilu.
           </p>
-          {hosts.length === 0 ? <p className="ui-muted">Tvoja nacija ne zivi u drzavi druge titularne nacije.</p> : (
+          {allHosts.length > 0 && hosts.length === 0 ? <p className="ui-muted">Svaka drzava dijaspore vec ima tvoju vladu u egzilu.</p> : null}
+          {allHosts.length === 0 ? <p className="ui-muted">Tvoja nacija ne zivi u drzavi druge titularne nacije.</p> : (
             <div className="uprising-targets" role="radiogroup" aria-label="Drzava dijaspore">
-              {hosts.map((entry) => (
-                <button key={entry.stateId} type="button" role="radio" aria-checked={entry.stateId === hostId} disabled={busy}
+              {allHosts.map((entry) => (
+                <button key={entry.stateId} type="button" role="radio" aria-checked={entry.stateId === hostId} disabled={busy || Boolean(entry.movementName)}
+                  title={entry.movementName ? `Vec ima vladu u egzilu ${entry.movementName}` : undefined}
                   className={`uprising-target ${entry.stateId === hostId ? 'selected' : ''}`}
                   style={{ '--target-color': entry.color ?? 'var(--ui-dim)' }} onClick={() => setHostId(entry.stateId)}>
                   <strong>{entry.name}</strong>
                   <span>{formatPopulation(entry.kinPopulation)} sunarodnika · {entry.cities.length} grad(ova)</span>
-                  {entry.movementName ? <span>vec ima: {entry.movementName}</span> : null}
+                  {entry.movementName ? <span>vlada: {entry.movementName}</span> : null}
                 </button>
               ))}
             </div>

@@ -15256,13 +15256,14 @@
   status: In Review
   refines: REQ-033
   description: >
-    Issue #272. Drzava igraca moze osnovati vise vlada u egzilu, za razlicite
-    drzave dijaspore i za istu drzavu; ranije je postojanje jedne vlade
-    zabranjivalo osnivanje druge. Osnivanje i dalje zabranjuje: vlada u
+    Issue #272. Drzava igraca moze osnovati vise vlada u egzilu, po jednu za
+    svaku drzavu dijaspore (jurisdikciju); ranije je postojanje jedne vlade
+    zabranjivalo osnivanje druge. Druga vlada za istu drzavu se odbija
+    ("Vec finansiras vladu u egzilu ... za ovu drzavu"). Osnivanje zabranjuje i: vlada u
     egzilu ne osniva svoju vladu u egzilu, i drzava bez svoje nacije u drzavi
     druge titularne nacije. Ustanak u drzavi vodi prva sponzorova vlada sa
     jurisdikcijom nad njom (moze odbiti, REQ-SW-702); bez nje nastaje nova.
     Mete ustanka su sve drzave sa dovoljno sunarodnika, uz oznaku koja vlada
     vodi ustanak. AI drzava (form_state, REQ-SW-705) i dalje vodi jednu vladu
-    u egzilu. UI: drzava dijaspore koja vec ima vladu pokazuje "vec ima:
-    naziv", a pregled broj vlada u egzilu.
+    u egzilu. UI: drzava dijaspore koja vec ima vladu je oznacena ("vlada:
+    naziv") i ne bira se, a pregled pokazuje broj vlada u egzilu.

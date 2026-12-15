@@ -17,7 +17,7 @@ import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { executeUprising, loadUprisingContext } from '../simulationUprisingService.js';
 import { conflictError, validationError } from '../warErrors.js';
-import { loadKinSituation, loadSponsor } from './kinSupportContext.js';
+import { loadKinSituation, loadSponsor, resolveHostBlocker } from './kinSupportContext.js';
 import { assertHostCandidate, listHostCandidates } from './kinHostCandidates.js';
 
 const MAX_NAME_LENGTH = 80;
@@ -69,7 +69,7 @@ async function foundExileGovernment(simulationIdValue, stateIdValue, payload) {
         'host_state_invalid'
       );
     }
-    const movement = await createMovement(simulationId, sponsor, payload?.name, situation.foundBlocker, host.stateId, payload?.control);
+    const movement = await createMovement(simulationId, sponsor, payload?.name, resolveHostBlocker(situation, host.stateId), host.stateId, payload?.control);
     await payMovement(simulationId, sponsor, movement, amount);
     return { movementStateId: movement.id, hostStateId: host.stateId, control: movement.control };
   });
@@ -114,7 +114,7 @@ async function launchSponsoredUprising(simulationIdValue, stateIdValue, payload,
     const existing = situation.movementByHost.get(targetStateId) ?? null;
     if (existing) await assertMovementAccepts(simulationId, sponsor, existing, targetStateId);
     const movement = existing
-      ?? await createMovement(simulationId, sponsor, payload?.name, situation.foundBlocker, targetStateId, payload?.control);
+      ?? await createMovement(simulationId, sponsor, payload?.name, resolveHostBlocker(situation, targetStateId), targetStateId, payload?.control);
     const target = (await loadUprisingContext(simulationId, movement.id, options))
       .targets.find((entry) => entry.stateId === targetStateId);
     if (!target) throw validationError('Izabrana drzava nema grad u kojem je tvoja nacionalnost vecina.', 'uprising_target_invalid');

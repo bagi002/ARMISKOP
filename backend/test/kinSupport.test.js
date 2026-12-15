@@ -67,7 +67,8 @@ test('vlada u egzilu: ista nacija, vodi je AI, uplate iz spoljne kase i porez di
 
   await fundExileGovernment(id, jugId, { movementStateId, amount: 7000 });
   assert.equal((await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [movementStateId]))[0].starting_budget, 57000);
-  assert.ok((await foundExileGovernment(id, jugId, { name: 'Druga', amount: 50000, hostStateId: world.severId })).movementStateId); // #272: vise vlada
+  // #272: jedna vlada u egzilu po drzavi dijaspore.
+  await assert.rejects(foundExileGovernment(id, jugId, { name: 'Druga', amount: 50000, hostStateId: world.severId }), { code: 'movement_not_allowed' });
   await assert.rejects(fundExileGovernment(id, world.severId, { movementStateId, amount: 5 }), { code: 'movement_not_sponsored' });
 });
 

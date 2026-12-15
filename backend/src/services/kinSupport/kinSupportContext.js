@@ -51,7 +51,7 @@ async function loadKinSituation(simulationId, sponsor) {
     canDirect: movement.playerId === null || movement.playerId === sponsor.playerId
   }));
   const titular = await loadStateNationalityMap(simulationId);
-  // Sponzor moze osnovati vise vlada u egzilu, i za istu drzavu (Issue #272); prva vlada jurisdikcije vodi ustanak tamo.
+  // Jedna vlada u egzilu po drzavi dijaspore; sponzor moze imati vlade za vise drzava (Issue #272).
   const directed = movements.filter((movement) => movement.isExile && movement.canDirect);
   const activeMovement = directed[0] ?? null;
   const movementByHost = new Map();
@@ -66,4 +66,11 @@ async function loadKinSituation(simulationId, sponsor) {
   return { foreignCities, movements, activeMovement, movementByHost, foundBlocker };
 }
 
-export { isForeignCity, loadKinSituation, loadSponsor };
+// Zabrana osnivanja za izabranu drzavu: opsta zabrana ili vec postojeca vlada sa tom jurisdikcijom.
+function resolveHostBlocker(situation, hostStateId) {
+  if (situation.foundBlocker) return situation.foundBlocker;
+  const taken = situation.movementByHost.get(Number(hostStateId));
+  return taken ? `Vec finansiras vladu u egzilu ${taken.name} za ovu drzavu.` : null;
+}
+
+export { isForeignCity, loadKinSituation, loadSponsor, resolveHostBlocker };
