@@ -49,6 +49,11 @@ function maxPairKm(world, nodes) {
 function groundNotes(branch, loose, world, params) {
   const brigades = descendantsOf(branch).filter((node) => node.type === 'holding' && node.level === 1);
   const maneuver = loose.filter((node) => isManeuver(node.unitType));
+  // Mir sa vojnim okruzima (REQ-SW-812): brigadu odredjuje okrug, a ne radijus.
+  if (!(world.enemyStates?.size > 0) && world.cities?.length && world.holderByCell && world.ownStates) {
+    return [`Mir (vojni okruzi): ${loose.length} jedinica bez brigade; brigada nastaje od najmanje ${MIN_BRIGADE_MANEUVER}`
+      + ` manevarske jedinice istog okruga (${maneuver.length} slobodnih manevarskih).`];
+  }
   if (brigades.length) {
     const full = brigades.every((node) => node.children.length >= MAX_CHILDREN);
     return [full

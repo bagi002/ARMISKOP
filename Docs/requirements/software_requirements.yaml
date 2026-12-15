@@ -15051,3 +15051,34 @@
     general ne pomjera (ulazak ili izlazak iz rezervnog sastava, rucno
     naredjenje, bitka), a drzi grad ili ima garnizon u njemu, zauzima mjesto
     u kvoti tog grada; general tamo ne salje jos jednu jedinicu.
+    (7) Issue #236/#242: kada vojska ima gradove na mapi, raspored i
+    grupisanje brigada u miru idu po vojnim okruzima (REQ-SW-812) umjesto
+    "najudaljeniji grad" i radijusa brigade; brigada se u miru ne
+    rasformira zbog razmaka (drzi je okrug), divizije i armije i dalje da.
+
+- id: REQ-SW-812
+  name: Vojni okruzi AI generala u miru
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #236 i #242. Raspored "svaki bataljon u najudaljeniji grad" je
+    razmicao jedinice tako da nijedna dva nisu bila u radijusu brigade, pa
+    general nije pravio brigade, a nove jedinice su stajale u prijestonici.
+    U miru general zato dijeli svako dostupno podrucje drzave na vojne
+    okruge: broj okruga je broj kopnenih jedinica na mapi (aktivne i
+    rezervni sastav) podijeljen sa 3, najmanje 1 i najvise broj gradova.
+    Sjediste prvog okruga je bazni grad (prijestonica); ostala sjedista se
+    biraju najdalje od vec izabranih i zatim pomjeraju u sredinu svog okruga
+    (do 4 Lloydova koraka); grad pripada okrugu najblizeg sjedista.
+    (1) Udio: svaki okrug dobija jednak dio jedinica (visak prvim okruzima).
+    Posada koju general ne pomjera broji se u okrugu svog grada. (2) Brigada
+    ostaje u okrugu gdje je vecina njenih jedinica (po cilju garnizona), pa
+    se ne raspada. (3) Slobodne jedinice: prvo manevarske; prednost ima okrug
+    sa manjkom, zatim okrug u kojem manevarska jedinica zatvara par (jezgro
+    nove brigade), zatim dosadasnji okrug, pa najveci manjak i blizina.
+    (4) U okrugu se garnizoni rasporedjuju kao u REQ-SW-530, sa prvim
+    garnizonom u sjedistu okruga. (5) Grupisanje: brigada nastaje samo od
+    jedinica istog okruga (bez radijusa); divizija i armija koriste radijus.
+    Nova jedinica se grupise tek kad dobije garnizon (REQ-SW-811).
+    (6) Pregled poteza navodi broj okruga, sjedista i broj jedinica po
+    okrugu, a reorganizacija koliko jedinica je bez brigade u okrugu.
