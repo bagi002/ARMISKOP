@@ -67,6 +67,14 @@ async function planConfederationOption(world, params) {
       strength: (await loadMemberStrengths(world.simulationId, found.confederationId)).get(world.stateId)
     }
     : null;
+  const demand = membership ? await planRightsDemand(world, membership, params) : null;
+  // Vanredna ponuda ima priliku za odgovor prije odluke o otcjepljenju.
+  if (demand?.action && demand.window === 'extraordinary') {
+    return { actions: [{ ...demand, membership }], skipped: [], notes: [] };
+  }
+  if (demand?.pendingWindow === 'extraordinary') {
+    return { actions: [], skipped: [], notes: [demand.reason] };
+  }
   const moment = await planOpportuneSecession(world.simulationId, world.stateId, membership);
   if (moment.action) return { actions: [{ ...moment.action, membership }], skipped: [], notes: [] };
   const candidates = [];
@@ -89,14 +97,6 @@ async function planConfederationOption(world, params) {
     leaveRelation: Number(params.leaveRelation ?? -20) + goalBias.leaveFloorAdjust()
   };
   const decision = planConfederation({ membership, candidates, pendingJoin, kinStates, atWar: world.enemies.size > 0 }, tunedParams);
-  const demand = membership ? await planRightsDemand(world, membership, params) : null;
-  // Vanredna ponuda ima priliku za odgovor prije odluke o otcjepljenju.
-  if (demand?.action && demand.window === 'extraordinary') {
-    return { actions: [{ ...demand, membership }], skipped: [], notes: [] };
-  }
-  if (demand?.pendingWindow === 'extraordinary') {
-    return { actions: [], skipped: [], notes: [demand.reason] };
-  }
   if (decision.action === 'declare_independence' && await hasActiveBattle(world.simulationId, world.stateId)) {
     return { actions: [], skipped: [`${decision.reason}: odlozeno, drzava je u aktivnoj bitci.`], notes: [] };
   }

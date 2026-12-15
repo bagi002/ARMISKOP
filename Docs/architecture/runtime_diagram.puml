@@ -3990,6 +3990,9 @@ participant "relationRepository" as Rel614
 AiRep614 -> Foreign614 : redovni ili vanredni termin
 participant "Dostupnost zahtjeva (REQ-SW-776)" as Window776
 Foreign614 -> Window776 : provjeri termin, stav i razmak
+participant "confederationMemberWarSyncService" as SyncRights199
+SyncRights199 -> Window776 : prije otcjepljenja provjeri vanredni zahtjev i mandat
+note over Foreign614, SyncRights199 : Vanredni zahtjev i cekanje odgovora imaju prednost nad otcjepljenjem.
 Mem662 -> Pulse662 : Odnosi / Konfederacija / Predloži uslove
 Pulse662 -> Window776 : koristi otvoreni predlog ili provjeri termin
 Foreign614 -> Pend614 : confederation_rights_demand (AI)

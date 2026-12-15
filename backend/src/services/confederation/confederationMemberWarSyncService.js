@@ -1,5 +1,5 @@
 import { resolveMemberWarJoin } from '../../../../shared/confederation/index.js';
-import { resolvePendingExpiry } from '../../../../shared/government/index.js';
+import { normalizeMandateParams, resolvePendingExpiry } from '../../../../shared/government/index.js';
 import { listConfederations } from '../../repositories/cabinet/cabinetLookupRepository.js';
 import { listConfederationRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { findCrisisByWarId } from '../../repositories/confederation/independenceCrisisRepository.js';
@@ -8,9 +8,11 @@ import {
   listOpenDecisionsByKind
 } from '../../repositories/government/pendingDecisionRepository.js';
 import { listActiveWarSides } from '../../repositories/premier/premierWarRepository.js';
+import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { joinWarParticipants } from '../../repositories/simulationWarParticipantRepository.js';
 import { isAiControlledState } from '../multiplayer/aiStateControl.js';
+import { planRightsDemand } from './aiRightsDemandService.js';
 import { declareIndependence } from './independenceDeclareService.js';
 import { loadSecessionMoment } from './secessionOpportunityService.js';
 
@@ -77,6 +79,13 @@ async function applyMemberDecision({
     }
     if (!ai) {
       return { stateId: member.stateId, action: 'skip', reason: 'Igrac bira nezavisnost rucno.' };
+    }
+    const optionKey = 'foreign.confederation';
+    const mandate = await loadMandateOptionState(member.stateId, optionKey);
+    const params = mandate.enabled ? normalizeMandateParams(optionKey, mandate.params) : null;
+    const demand = await planRightsDemand({ simulationId, stateId: member.stateId }, member, params);
+    if (demand.pendingWindow === 'extraordinary' || (demand.window === 'extraordinary' && demand.action)) {
+      return { stateId: member.stateId, action: 'deferred', reason: 'Republika ceka ishod vanrednog zahtjeva.' };
     }
     if ((await loadSecessionMoment(simulationId, confederationStateId, member.stateId)).waiting) {
       return { stateId: member.stateId, action: 'skip', reason: 'Vracena republika ceka pogodan trenutak.' };
