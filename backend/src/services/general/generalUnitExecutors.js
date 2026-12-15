@@ -29,7 +29,7 @@ async function executeReserveMoves({ simulationId, armyId, plan, report }) {
 const REORGANIZE_HANDLERS = Object.freeze({
   merge: (simulationId, armyId, action) => mergeArmyUnits(simulationId, armyId, action.keepId, action.mergeId),
   split: (simulationId, armyId, action) => splitArmyUnit(simulationId, armyId, action.groupId),
-  dissolve: (simulationId, armyId, action) => dissolveHolding(simulationId, armyId, action.groupId),
+  dissolve: (simulationId, armyId, action) => dissolveHolding(simulationId, armyId, action.groupId, { allowMany: action.spread === true }),
   attach: (simulationId, armyId, action) => attachToHolding(simulationId, armyId, action.groupId, action.parentGroupId),
   group: (simulationId, armyId, action) => groupIntoHolding(simulationId, armyId, action.memberIds, action.parentGroupId ?? null)
 });

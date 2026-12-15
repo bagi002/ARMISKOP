@@ -3291,5 +3291,7 @@ component "generalMoveFightPlanner + generalPeacePlanner\n(garnizon po jedinici,
 Plan811 --> Hier811 : general.reorganize
 Plan811 --> Peace811 : general.moveFight
 Peace811 ..> Hier811 : garnizoni su polozaj za sljedecu reorganizaciju
+component "generalHierarchyExecutors\n(dissolveHolding: allowMany za razbacanu formaciju, #237)" as Exec811
+Hier811 --> Exec811 : dissolve { spread }
 
 @enduml

@@ -15045,4 +15045,9 @@
     clanovi se ponovo grupisu sa susjedima. U ratu ovo pravilo ne vazi i
     formacije se ne rastavljaju zbog razmaka. Rezervni sastav, avijacija
     vezana za baze, rucna naredjenja i angazovane jedinice prate postojeca
-    pravila.
+    pravila. (5) Issue #237: izvrsilac rasformiranja (REQ-SW-517) prihvata
+    teritorijalno rasformiranje formacije sa vise podjedinica (oznaka spread),
+    a podjedinice prelaze nivo vise. (6) Issue #237: kopnena jedinica koju
+    general ne pomjera (ulazak ili izlazak iz rezervnog sastava, rucno
+    naredjenje, bitka), a drzi grad ili ima garnizon u njemu, zauzima mjesto
+    u kvoti tog grada; general tamo ne salje jos jednu jedinicu.

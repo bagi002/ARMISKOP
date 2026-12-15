@@ -50,8 +50,9 @@ function planDissolves(tree, touched, world, spreadKm = []) {
   holdings.forEach((node) => descendantsOf(node).concat(node).forEach((entry) => touched.add(entry.id)));
   const why = (node) => (node.children.length > 1 ? 'garnizoni su predaleko jedan od drugog'
     : node.children.length ? 'ostala je jedna podjedinica' : 'nema podjedinica');
+  // spread: izvrsilac smije rasformirati formaciju sa vise podjedinica (one prelaze nivo vise).
   return holdings.sort((left, right) => left.level - right.level).map((node) => ({
-    kind: 'dissolve', groupId: node.id, reason: `Rasformiranje: ${node.name} (${why(node)})`
+    kind: 'dissolve', groupId: node.id, spread: node.children.length > 1, reason: `Rasformiranje: ${node.name} (${why(node)})`
   }));
 }
 
