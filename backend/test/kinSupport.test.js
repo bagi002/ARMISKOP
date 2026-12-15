@@ -146,10 +146,10 @@ test('ustanak koji padne poslije uplate vraca i novac i novu drzavu', async () =
   assert.equal(await countStates(world.id), states);
 });
 
-test('tudji grad kosta tacno 3x i dize naciju platioca, svoj grad se odbija', async () => {
+test('tudji grad kosta tacno 3x i dize naciju platioca, svoj grad se odbija; placa kasa Spoljne obaveze (#269)', async () => {
   const { id, severId, jugId, cities, nation } = await setup();
   const [city] = cities;
-  const pot = async () => (await loadPotBalances(jugId))[STATE_BUDGET.INFRASTRUCTURE];
+  const pot = async () => (await loadPotBalances(jugId))[STATE_BUDGET.FOREIGN];
   const before = await pot();
   const expected = 3 * resolveBirthShareInvestmentCost(0, city.population, 4);
   assert.equal(resolveForeignBirthShareCost(0, city.population, 4), expected);

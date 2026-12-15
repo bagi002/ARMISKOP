@@ -1893,6 +1893,8 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
   vlade u egzilu biras drzavu dijaspore (vidis broj tvoje nacije po gradu; ne smije biti tvoja titularna),
   uplatas najmanje 10.000 EUR (najvise jedna u egzilu), mozes platiti ustanak gdje tvoja nacija
   prelazi 35% (0,5 EUR po stanovniku, najmanje 20.000) i podizati udio u rodjenima tudjih gradova po 3x cijeni.
+  Rast nacije u gradovima van tvoje drzave placa kasa Spoljne obaveze (i AI vladi u egzilu), a u svojoj drzavi
+  kasa Infrastruktura (REQ-SW-820, #269); rashod se vodi kao "Rast nacije u tudjim gradovima".
   Vlada u egzilu dobija porez dijaspore samo iz drzave dijaspore (jurisdikcija, REQ-SW-697), a ustanak je moguc
   samo u njoj.
 - **Kartica Odnosi (REQ-SW-658, REQ-SW-680):** na vrhu su „Gdje stojimo“ (rat, sporazumi, konfederacija,

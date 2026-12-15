@@ -12416,4 +12416,13 @@ class ConfederationEngineerRepatriation819 <<service>> {
 }
 ConfederationEngineerRepatriation819 --> EngineerRepatriationPolicy819
 
+' REQ-SW-820, Issue #269
+class StateExpensePolicy820 <<module>> {
+  +STATE_EXPENSE.KIN_BIRTH_INVESTMENT = 'kin_birth_investment'
+}
+class ForeignBirthShareService820 <<service>> {
+  +investForeignBirthShare(simulationId, stateId, { cityId, points })
+}
+ForeignBirthShareService820 --> StateExpensePolicy820 : kasa Spoljne obaveze
+
 @enduml

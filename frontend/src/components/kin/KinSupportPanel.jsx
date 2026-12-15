@@ -62,8 +62,8 @@ function KinSupportPanel({ simulationId, stateId }) {
         <StatTile label="Vlada u egzilu" value={movement?.name ?? 'Nema'}
           hint={movement ? `${movement.hostName || 'bez jurisdikcije'} · ${describeController(movement.controlledBy)}` : 'Osnuj je u prvom tabu'}
           tone={movement ? 'gold' : 'neutral'} />
-        <StatTile label="Spoljne obaveze" value={formatEur(record.budgets.foreign)} hint="vlada u egzilu i ustanak" />
-        <StatTile label="Infrastruktura" value={formatEur(record.budgets.infrastructure)} hint="rast nacije" />
+        <StatTile label="Spoljne obaveze" value={formatEur(record.budgets.foreign)} hint="egzil, ustanak i rast nacije" />
+        <StatTile label="Infrastruktura" value={formatEur(record.budgets.infrastructure)} hint="rast nacije u svojoj drzavi" />
       </div>
       <GameTabs tabs={TABS} activeKey={tab} onChange={setTab} label="Sunarodnici" />
       {tab === 'movement' ? <KinMovementSection simulationId={simulationId} record={record} form={form} busy={busy} onFound={found} onFund={fund} /> : null}

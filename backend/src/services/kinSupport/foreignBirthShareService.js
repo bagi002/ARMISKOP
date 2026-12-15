@@ -17,7 +17,7 @@ import { isForeignCity, loadSponsor } from './kinSupportContext.js';
 
 const FULL_SHARE = 99.9999;
 
-// Svoja nacionalnost u tudjem gradu: ista formula x 3, iz kase infrastrukture platioca (REQ-SW-650).
+// Svoja nacionalnost u tudjem gradu: ista formula x 3, iz kase Spoljne obaveze platioca (REQ-SW-650, Issue #269).
 async function investForeignBirthShare(simulationIdValue, stateIdValue, payload) {
   const points = payload?.points;
   if (!Number.isInteger(points) || points < 1 || points > MAX_BIRTH_SHARE_POINTS_PER_ACTION) {
@@ -35,7 +35,7 @@ async function investForeignBirthShare(simulationIdValue, stateIdValue, payload)
     if (current >= FULL_SHARE) throw conflictError('Udio ove nacionalnosti u rodjenima je vec 100%.', 'birth_share_full');
     const factor = resolveGovernmentCostFactors(await loadStateGovernmentBonuses(payer.id)).infrastructure;
     const cost = resolveForeignBirthShareCost(current, city.population, points) * factor;
-    const category = STATE_EXPENSE.INFRASTRUCTURE_INVESTMENT;
+    const category = STATE_EXPENSE.KIN_BIRTH_INVESTMENT;
     if (!(await debitStateBudget(payer.id, cost, category))) {
       throw conflictError(`Nema dovoljno sredstava za ulaganje u tudji grad. ${budgetShortageMessage(category)}`, 'insufficient_budget');
     }
