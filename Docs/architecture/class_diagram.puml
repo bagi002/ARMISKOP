@@ -9106,6 +9106,7 @@ ChronicleMilitaryPowers468 ..> StateSnapshot468
 class GeneralPeacePlanner469 <<module>> {
   +planPeaceDeployment(world, pool, goals) : { assignments, sectors, unassigned }
   -reachableComponents(world, posts)
+  -firstPost(world, posts) : bazni grad, inace centralPost (Issue #232)
 }
 class GeneralPeacePosts206 <<module>> {
   +buildCityPosts(world, goals)
@@ -11208,7 +11209,7 @@ class GeneralLogisticsExecutors531 <<module>> {
   +executeRecruit(...)
 }
 class GeneralPeacePlanner531 <<module>> {
-  +planPeaceDeployment : holding ostaje jedan blok
+  +planPeaceDeployment : jedinice pojedinacno (REQ-SW-811)
 }
 GeneralLogisticsExecutors531 --> GeneralBranchExecutor531
 
@@ -12253,5 +12254,36 @@ class BalkanAudit810 <<script>> {
   +read_world_years(db, simulation_id, first_year, end_year, current_turn)
   +total_for_complete_year(rows, field)
 }
+
+
+' REQ-SW-811: Teritorijalna organizacija jedinica generala u miru (Issue #232)
+class GeneralHierarchyTree811 <<module>> {
+  +buildArmyTree(army, world, { atPeace })
+  -peaceAnchor(unit) : cilj garnizona ili polozaj
+  node.unplaced : bez naredjenja uz world.peaceGarrisons
+}
+class GeneralHierarchyPlanner811 <<module>> {
+  +planHierarchy(army, world, params, excluded)
+  -planDissolves(tree, touched, world, spreadKm[])
+  -maxSpreadKm(world, cells)
+  PEACE_RADIUS_FACTOR = 1
+  PEACE_SPREAD_FACTOR = 2
+}
+class GeneralMoveFightPlanner811 <<module>> {
+  -peaceOrders(world, pool, goals, notes)
+  -toUnitBlocks(world, blocks)
+}
+class GeneralPeacePlanner811 <<module>> {
+  +planPeaceDeployment(world, pool, goals)
+  -firstPost(world, posts)
+  -centralPost(world, posts)
+}
+class GeneralPlanService811 <<service>> {
+  +isPeaceGarrisonEnabled(options)
+  +planOption(key, context, params)
+}
+GeneralPlanService811 --> GeneralHierarchyPlanner811 : world.peaceGarrisons
+GeneralHierarchyPlanner811 --> GeneralHierarchyTree811
+GeneralMoveFightPlanner811 --> GeneralPeacePlanner811
 
 @enduml
