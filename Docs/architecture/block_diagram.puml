@@ -1952,7 +1952,7 @@ Powers468 --> Detectors468 : states + vojna moc sveta
 ' REQ-SW-469: Mirnodopski raspored jedinica generala
 component "generalWorldRepository\n(mapa, jedinice, stateNames)" as World469
 component "generalMoveFightPlanner\n(bez sektora -> mir)" as MoveFight469
-component "generalPeacePlanner\n(dostupni gradovi, plan garnizona, REQ-SW-530)" as Peace469
+component "generalPeacePlanner\n(dostupni gradovi, plan garnizona, REQ-SW-530;\nprvi garnizon u baznom gradu, Issue #232)" as Peace469
 component "generalPeacePosts\n(granicni prioritet: odnos <= -60 ili priprema)" as Posts206
 Peace469 --> Posts206
 component "generalAirPlanner\n(rebase mir/rat; REQ-SW-535)" as Air535

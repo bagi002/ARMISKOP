@@ -9106,6 +9106,7 @@ ChronicleMilitaryPowers468 ..> StateSnapshot468
 class GeneralPeacePlanner469 <<module>> {
   +planPeaceDeployment(world, pool, goals) : { assignments, sectors, unassigned }
   -reachableComponents(world, posts)
+  -firstPost(world, posts) : bazni grad, inace centralPost (Issue #232)
 }
 class GeneralPeacePosts206 <<module>> {
   +buildCityPosts(world, goals)

@@ -9910,6 +9910,12 @@
     Pregled i izvjestaj poteza navode pokrivene i ukupne gradove, broj
     blokova i jedinica, zadrzane i nove naloge, blokove bez dostupnog
     grada i susjede zbog kojih je granica pojacana.
+    Issue #232: prvi garnizon dostupnog podrucja je bazni grad vojske
+    (bazni grad, inace prijestonica), gdje jedinice nastaju; tek ostali
+    blokovi idu u gradove najudaljenije od vec pokrivenih. Geometrijski
+    centar podrucja se koristi samo kada bazni grad nije na tom podrucju.
+    Vojska sa jednom brigadom zato ne seli cijelu vojsku u mali centralni
+    grad (npr. JNA u Gorazde), a stari takav nalog se vraca u bazni grad.
 
 
 - id: REQ-SW-531

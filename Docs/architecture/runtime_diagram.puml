@@ -4721,6 +4721,7 @@ participant "generalPeacePlanner" as Peace530
 Peace530 -> Peace530 : buildCityPosts + reachableComponents
 Peace530 -> Peace530 : pokrij prazne gradove, pojačaj opravdane granice
 Peace530 -> Peace530 : zadrži iste naloge, aktivni + rezervni dobijaju garrison
+Peace530 -> Peace530 : Issue #232: prvi garnizon podrucja = bazni grad (world.baseCell), centar samo bez njega
 
 ' REQ-SW-535: Avijacija mir/rat
 participant "generalAirPlanner" as Air535

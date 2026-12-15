@@ -128,6 +128,36 @@ test('brigada u miru ide cijela u isti grad (teritorijalna odrednica)', () => {
   assert.equal(moves.length, 1, 'cijela brigada je jedan potez');
   assert.equal(moves[0].groupId, holdingId);
   assert.equal(moves[0].unitIds.length, 4);
+  assert.equal(moves[0].payload.targetCityId, 1, 'jedina brigada ostaje u baznom gradu, ne ide u centralni grad');
+});
+
+function singleBrigadeWorld() {
+  const world = buildWorld();
+  world.armyGroups = [
+    { id: 90, parentId: null, type: 'holding', isDefault: false, isBranch: false },
+    ...world.armyUnits.map((entry) => ({ id: entry.id, parentId: 90, type: 'unit', isDefault: false }))
+  ];
+  world.armyUnits.forEach((entry) => { entry.parentId = 90; });
+  return world;
+}
+
+test('Issue #232: stari nalog jedine brigade za centralni grad se vraca u bazni grad', () => {
+  const world = singleBrigadeWorld();
+  const central = world.cities.find(({ id }) => id === 4);
+  world.armyUnits.forEach((entry) => {
+    entry.cell = central.cell;
+    entry.order = { type: 'garrison', issuedBy: 'general', target: { cityId: central.id, cell: central.cell } };
+  });
+  const moves = garrisons(planMoveFight(world, params));
+  assert.equal(moves.length, 1);
+  assert.equal(moves[0].payload.targetCityId, 1);
+});
+
+test('Issue #232: bez baznog grada na podrucju prvi garnizon je centralni grad', () => {
+  const world = singleBrigadeWorld();
+  world.baseCell = null;
+  const moves = garrisons(planMoveFight(world, params));
+  assert.equal(moves[0].payload.targetCityId, 4);
 });
 
 test('u miru general rasporedjuje i rezervni sastav po gradovima (garrison)', () => {
