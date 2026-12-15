@@ -5482,4 +5482,11 @@ Exit819 -> RepatSvc819 : repatriateEngineersOnConfederationExit
 RepatSvc819 -> Repat819 : planConfederationExitRepatriation (tudji odlaze, njeni se vracaju)
 RepatSvc819 -> RepatSvc819 : updateEngineerState (bez fabrike, nezaposlen, zapis u karijeri)
 
+' REQ-SW-820: rast nacije van svoje drzave iz kase Spoljne obaveze (Issue #269)
+participant "foreignBirthShareService" as Birth820
+participant "debitStateBudget" as Debit820
+Birth820 -> Debit820 : KIN_BIRTH_INVESTMENT (kasa Spoljne obaveze)
+participant "exileKinGrowthService" as Exile820
+Exile820 -> Exile820 : planExileKinGrowth(balance = kasa Spoljne obaveze)
+
 @enduml

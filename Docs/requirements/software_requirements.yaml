@@ -12460,7 +12460,7 @@
     Drzava ili konfederacija (ne UN) moze podici udio svoje titularne
     nacionalnosti u shemi rodjenih grada koji drzi druga drzava. Cijena je
     tacno 3 x cijena domaceg ulaganja (REQ-SW-642) za isti grad, udio i broj
-    poena, iz kase Infrastruktura i uz isti popust vlade platioca. Tudji grad
+    poena, iz kase Spoljne obaveze (REQ-SW-820) i uz isti popust vlade platioca. Tudji grad
     je svaki koji platilac ne drzi; konfederaciji grad njene clanice nije
     tudji. Okupiran grad je domaci za okupatora, a tudji za zvanicnog
     vlasnika. Sastav zivih se ne mijenja; udio moze do 100%. API: POST
@@ -15235,3 +15235,18 @@
     inzenjeri koji rade van konfederacije se ne diraju. (4) Ministar koji
     vise ne radi u drzavi vlade gubi funkciju na sledecem potezu
     (deleteMismatchedGovernmentPosts).
+
+- id: REQ-SW-820
+  name: Rast nacije van svoje drzave iz kase Spoljne obaveze
+  status: In Review
+  refines: REQ-033
+  description: >
+    Issue #269 (pravilo potvrdio vlasnik). Ulaganje u udio svoje nacije u
+    rodjenima grada van svoje drzave (REQ-SW-650) placa se iz kase Spoljne
+    obaveze, kao vlada u egzilu i ustanak; ulaganje u svom gradu (REQ-SW-642)
+    i dalje ide iz kase Infrastruktura. Rashod ima svoju kategoriju
+    kin_birth_investment ("Rast nacije u tudjim gradovima", grupa Spoljne
+    obaveze). AI vlada u egzilu i ustanicka drzava (REQ-SW-707, REQ-SW-805)
+    planiraju rast nacije prema stanju kase Spoljne obaveze. UI kartice
+    Sunarodnici -> Rast nacije pokazuje kasu Spoljne obaveze, a opis ima
+    razmak izmedju recenica ("(35,0%). 3x skuplje").

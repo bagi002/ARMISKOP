@@ -23,14 +23,15 @@ function KinBirthSection({ record, busy, onInvest }) {
   const valid = Number.isInteger(value) && value >= 1 && value <= record.maxPointsPerAction;
   const isFull = Boolean(city) && city.birthPercent >= 99.9999;
   const cost = city && valid ? record.infrastructureFactor * resolveForeignBirthShareCost(city.birthPercent, city.population, value) : 0;
-  const canAfford = cost <= record.budgets.infrastructure;
+  const canAfford = cost <= record.budgets.foreign;
 
   return (
     <div className="kin-section">
       <p className="ui-muted">
         Vise tvoje nacije medju rodjenima postepeno podize njen udio u gradu, pa grad moze preci prag ustanka
-        ({formatPercent(record.majorityPercent)}). 
-        {record.birthMultiplier}x skuplje nego u svojoj drzavi, iz kase Infrastruktura ({formatEur(record.budgets.infrastructure)}).
+        ({formatPercent(record.majorityPercent)}).{' '}
+        {record.birthMultiplier}x skuplje nego u svojoj drzavi, iz kase Spoljne obaveze ({formatEur(record.budgets.foreign)}).
+        U svojoj drzavi rast nacije ide iz kase Infrastruktura.
         Mijenja nacionalnost buducih rodjenih, ne ljudi koji vec zive u gradu.
       </p>
       <label className="kin-field kin-filter">
@@ -56,7 +57,7 @@ function KinBirthSection({ record, busy, onInvest }) {
           {valid ? (
             <span className={canAfford ? 'ui-muted' : 'kin-shortage'}>
               {formatPercent(city.birthPercent)} → {formatPercent(city.birthPercent + resolveBirthShareDelta(city.birthPercent, value))}
-              {' · '}{formatEur(cost)}{canAfford ? '' : ' · nedovoljno u kasi'}
+              {' · '}{formatEur(cost)}{canAfford ? '' : ' · nedovoljno u kasi Spoljne obaveze'}
             </span>
           ) : null}
           <GameButton type="submit" variant="primary" disabled={busy || !valid || !canAfford}>Ulozi</GameButton>

@@ -26,7 +26,7 @@ function affordablePoints(city, budget, costFactor) {
   return low;
 }
 
-// cities: [{ id, name, population, liveShare (0..1), birthPercent (0..100) }]; balance: kasa Infrastruktura.
+// cities: [{ id, name, population, liveShare (0..1), birthPercent (0..100) }]; balance: kasa Spoljne obaveze (Issue #269).
 // budgetShare: dio kase; ustanicka drzava sa teritorijom ulaze manji dio (REQ-SW-805).
 function planExileKinGrowth({
   cities = [], balance = 0, costFactor = 1, threshold = UPRISING_NATIONAL_SHARE, budgetShare = KIN_GROWTH_BUDGET_SHARE

@@ -3355,4 +3355,9 @@ component "simulationWarPeaceClauseRepository" as PeaceClause819
 Declare819 --> RepatSvc819
 PeaceClause819 --> RepatSvc819
 
+' REQ-SW-820, Issue #269
+component "foreignBirthShareService\n(rast nacije van drzave: kasa Spoljne obaveze)" as Birth820
+component "stateBudgetPolicy\n(kin_birth_investment -> foreign)" as Budget820
+Birth820 --> Budget820
+
 @enduml

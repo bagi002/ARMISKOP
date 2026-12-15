@@ -20,6 +20,7 @@ const STATE_EXPENSE_CATEGORIES = Object.freeze([
   { key: 'state_credit_repayment', label: 'Otplata kredita drzavama', group: 'debt' },
   { key: 'budget_transfer', label: 'Transferi i krediti drugim drzavama', group: 'foreign' },
   { key: 'embassy_investment', label: 'Ambasade (gradnja i ulaganja)', group: 'foreign' },
+  { key: 'kin_birth_investment', label: 'Rast nacije u tudjim gradovima', group: 'foreign' },
   { key: 'confederation_contribution', label: 'Doprinos konfederaciji', group: 'foreign' },
   { key: 'war_reparations', label: 'Ratne reparacije', group: 'foreign' },
   { key: 'peace_tribute', label: 'Danak iz mirovnog sporazuma', group: 'foreign' },
