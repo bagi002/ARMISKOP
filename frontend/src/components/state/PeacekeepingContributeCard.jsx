@@ -7,7 +7,8 @@ import { GameButton } from '../ui';
 
 // Slanje bataljona pod UN komandu dok vazi rezolucija o mirovnoj misiji (REQ-SW-554).
 function PeacekeepingContributeCard({ simulationId, stateId, armies = [], canManage, onDone }) {
-  const [auth, setAuth] = useState(null);
+  const [missions, setMissions] = useState([]);
+  const [resolutionId, setResolutionId] = useState('');
   const [armyId, setArmyId] = useState(armies[0] ? String(armies[0].id) : '');
   const [groupId, setGroupId] = useState('');
   const [units, setUnits] = useState([]);
@@ -22,9 +23,9 @@ function PeacekeepingContributeCard({ simulationId, stateId, armies = [], canMan
       try {
         const simulation = await fetchSimulationById(simulationId);
         if (cancelled) return;
-        setAuth(simulation?.unOrganization?.peacekeeping?.authorization ?? null);
+        setMissions(simulation?.unOrganization?.peacekeeping?.authorizations ?? []);
       } catch {
-        if (!cancelled) setAuth(null);
+        if (!cancelled) setMissions([]);
       }
     })();
     return () => { cancelled = true; };
@@ -57,7 +58,8 @@ function PeacekeepingContributeCard({ simulationId, stateId, armies = [], canMan
     return () => { cancelled = true; };
   }, [armyId, simulationId]);
 
-  if (!canManage || !auth) return null;
+  const selectedMission = missions.find((mission) => String(mission.resolutionId) === resolutionId) ?? missions[0];
+  if (!canManage || !selectedMission) return null;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -67,6 +69,7 @@ function PeacekeepingContributeCard({ simulationId, stateId, armies = [], canMan
     try {
       const result = await contributePeacekeepingBattalion(simulationId, {
         contributorStateId: stateId,
+        resolutionId: selectedMission.resolutionId,
         armyId,
         groupId
       });
@@ -81,11 +84,21 @@ function PeacekeepingContributeCard({ simulationId, stateId, armies = [], canMan
   }
 
   return (
-    <DashCard title="Mirovna misija UN" meta={`rezolucija #${auth.resolutionNumber} · ${auth.durationTurns} poteza`}>
+    <DashCard title="Mirovna misija UN">
       <p className="ui-muted">
         Posalji bataljon pod komandu UN. UN ga moze drzati bilo gdje na mapi; u borbu ulazi samo uz mandat.
       </p>
       <form className="state-form-stack" onSubmit={handleSubmit}>
+        <label>
+          Misija
+          <select value={selectedMission.resolutionId} onChange={(event) => setResolutionId(event.target.value)} disabled={busy} required>
+            {missions.map((mission) => (
+              <option key={mission.resolutionId} value={mission.resolutionId}>
+                {mission.warName ?? 'Opšta misija'} · #{mission.resolutionNumber} · {mission.durationTurns} poteza
+              </option>
+            ))}
+          </select>
+        </label>
         <label>
           Vojska
           <select value={armyId} onChange={(event) => setArmyId(event.target.value)} required>

@@ -6,9 +6,9 @@ import {
   findActivePeacekeepingAuthorization,
   insertPeacekeepingContingent,
   listActiveContingentsForResolution,
-  listActivePeacekeepingContingents,
   listExpiredActiveContingents,
-  markContingentStatus
+  markContingentStatus,
+  readPeacekeepingSnapshot
 } from '../../repositories/un/unPeacekeepingRepository.js';
 import { ensureActiveUnMember } from '../../repositories/simulationUnSharedRepository.js';
 import { ensureUnArmyExists, listUnArmies } from './unArmyGeneralService.js';
@@ -77,8 +77,12 @@ async function contributePeacekeepingBattalion(simulationId, payload = {}) {
   }
 
   await ensureActiveUnMember(simulationId, contributorStateId, 'Samo aktivna clanica UN moze slati snage u mirovnu misiju.');
-  const auth = await findActivePeacekeepingAuthorization(simulationId);
-  if (!auth) throw conflict('Nema usvojene rezolucije o mirovnoj misiji.', 'peacekeeping_unauthorized');
+  const resolutionId = payload.resolutionId == null ? null : Number(payload.resolutionId);
+  if (resolutionId !== null && !(Number.isInteger(resolutionId) && resolutionId > 0)) {
+    throw conflict('Izaberi važeću rezoluciju o mirovnoj misiji.', 'invalid_payload');
+  }
+  const auth = await findActivePeacekeepingAuthorization(simulationId, resolutionId);
+  if (!auth) throw conflict('Izabrana mirovna misija nema važeće ovlašćenje.', 'peacekeeping_unauthorized');
 
   await ensureContributorBattalion(simulationId, contributorStateId, armyId, groupId);
   const unArmy = await ensureUnTargetArmy(simulationId, payload.unArmyId);
@@ -157,12 +161,6 @@ async function returnContingentsForRevokedResolution(simulationId, resolutionId)
   const results = [];
   for (const contingent of active) results.push(await returnContingent(simulationId, contingent));
   return results;
-}
-
-async function readPeacekeepingSnapshot(simulationId) {
-  const authorization = await findActivePeacekeepingAuthorization(simulationId);
-  const contingents = await listActivePeacekeepingContingents(simulationId);
-  return { authorization, contingents };
 }
 
 export {

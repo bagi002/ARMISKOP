@@ -10231,7 +10231,11 @@
     default Rezerve) pod komandu UN vojske na period durationTurns (1-60,
     podrazumijevano 12). Usvojena, neukinuta rezolucija sa tom odredbom drzi
     ovlascenje na snazi; clanica bira svoju vojsku/bataljon i ciljnu UN
-    vojsku (API contribute). Prebacaj koristi postojeći transfer grupe
+    vojsku (API contribute). Issue #203: kada važi više misija, članica bira
+    rezoluciju (resolutionId) po nazivu rata, broju i trajanju. API prihvata
+    samo važeću rezoluciju iz iste partije; izbor ukinute misije ili završenog
+    rata odbija bez slanja bataljona. Stariji zahtjev bez resolutionId koristi
+    najnovije važeće ovlašćenje. Prebacaj koristi postojeći transfer grupe
     (REQ-SW-317) i cuva zapis kontingenta (contributor, source army, group,
     un army, start/return turn, resolution). Po isteku perioda ili ukidanju
     rezolucije bataljon se vraca donoru; ako je unisten u bitci, kontingent
@@ -14940,7 +14944,9 @@
     strane ne pokrivaju drugi rat. Otvoren ili važeći predlog sprečava
     duplikat, a od odbijanja do novog AI predloga prolazi godina igre.
     Čista mirovna misija ni jednu stranu ne uvodi u rat. Po završetku
-    rata ne prima nove kontingente. U ustanku UN može samo braniti bilo
+    rata ne prima nove kontingente. Uz više aktivnih ratova država bira
+    misiju pri slanju bataljona prema REQ-SW-554 (Issue #203).
+    U ustanku UN može samo braniti bilo
     koju stranu, uključujući ustanike u gradovima iz prvobitnog ustanka.
     Zaštita obuhvata zvaničnu teritoriju branjene države i prvobitne gradove
     ustanika, bez drugih okupiranih gradova. Pobjeda odbrane uz UN

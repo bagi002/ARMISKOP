@@ -11143,13 +11143,19 @@ class PeacekeepingPolicy554 <<module>> {
   +PEACEKEEPING_LIMITS
 }
 class UnPeacekeepingService554 <<service>> {
-  +contributePeacekeepingBattalion(...)
+  +contributePeacekeepingBattalion(simulationId, { contributorStateId, armyId, groupId, resolutionId })
   +returnExpiredPeacekeepingContingents(...)
   +returnContingentsForRevokedResolution(...)
 }
 class TerritoryAccess555 <<module>> {
   +createCellAccess(..., freeMapStates)
 }
+class UnPeacekeepingRepository203 <<repository>> {
+  +listActivePeacekeepingAuthorizations(simulationId)
+  +findActivePeacekeepingAuthorization(simulationId, resolutionId)
+  +readPeacekeepingSnapshot(simulationId)
+}
+UnPeacekeepingService554 --> UnPeacekeepingRepository203
 UnPeacekeepingService554 --> PeacekeepingPolicy554
 UnPeacekeepingService554 ..> TerritoryAccess555
 

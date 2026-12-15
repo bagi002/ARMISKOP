@@ -4480,7 +4480,9 @@ group REQ-SW-554/555 mirovna misija i UN kretanje
   User -> Backend : predlog rezolucije sa peacekeepingMission(durationTurns)
   Backend -> Backend : usvajanje: ovlascenje aktivno
   Backend -> Backend : ensureUnArmyExists (REQ-SW-558)
-  User -> Backend : POST /un/peacekeeping/contribute (bataljon)
+  Backend --> User : važeće misije sa nazivom rata, brojem rezolucije i trajanjem
+  User -> Backend : POST /un/peacekeeping/contribute (bataljon, resolutionId)
+  Backend -> Backend : provjeri da izabrana rezolucija i dalje važi
   Backend -> Backend : ensureUnArmyExists pa transferSimulationArmyGroupToArmy → UN
   Backend -> Backend : potez: returnExpired; ukidanje rezolucije → povratak
   Backend -> Backend : createCellAccess: freeMapStates (UN) → bilo koja drzana celija

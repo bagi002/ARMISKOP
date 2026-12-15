@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildUnResolutionPayload, pickUnProposal } from '../../shared/government/foreignUnProposalPolicy.js';
-import { all, createStandardBattle, removeTemporaryDatabase, run } from './warBattleTestHarness.js';
+import { all, createArmyWithUnit, createStandardBattle, removeTemporaryDatabase, run, strongTank } from './warBattleTestHarness.js';
 import { buildUnScenario, grantUnMandate, proposeUnResolution, recordPactBreach, lastBattleId } from './unContingentTestHarness.js';
 
 const { insertUprising } = await import('../src/repositories/simulationUprisingRepository.js');
@@ -10,6 +10,9 @@ const { insertSimulationMap } = await import('../src/repositories/simulationMapR
 const { isProtectedUprisingBattle } = await import('../src/repositories/un/unUprisingRepository.js');
 const { findActiveUnWarMandate } = await import('../src/repositories/simulationUnWarMandateRepository.js');
 const { findActivePeacekeepingAuthorization } = await import('../src/repositories/un/unPeacekeepingRepository.js');
+const { getSimulationUnSnapshot } = await import('../src/repositories/simulationUnReadRepository.js');
+const { insertSimulationWar } = await import('../src/repositories/simulationWarRepository.js');
+const { contributePeacekeepingRecord } = await import('../src/services/simulationUnService.js');
 const { settleBattle } = await import('../src/repositories/simulationBattleSettlementRepository.js');
 
 test.after(removeTemporaryDatabase);
@@ -39,6 +42,43 @@ test('mirovna misija se upisuje uz rat, sprečava duplikat i prestaje s njegovim
   await assert.rejects(proposeUnResolution(scenario, payload), /već postoji.*mirovna misija/);
   await run("UPDATE simulation_wars SET status = 'completed' WHERE id = ?;", [scenario.warId]);
   assert.equal(await findActivePeacekeepingAuthorization(scenario.simulationId), null);
+});
+
+test('članica bira stariju važeću misiju; završena misija ne preusmjerava bataljon', async () => {
+  const scenario = await buildUnScenario();
+  const { simulationId, warId, attackerStateId, defenderStateId, attackerForce } = scenario;
+  const first = await proposeUnResolution(scenario, { peacekeepingMission: { warId, durationTurns: 8 } });
+  const secondWarId = await insertSimulationWar(simulationId, {
+    name: 'Drugi rat', sideAName: 'A', sideBName: 'B',
+    sideAParticipantIds: [attackerStateId], sideBParticipantIds: [defenderStateId]
+  });
+  const second = await proposeUnResolution(scenario, {
+    peacekeepingMission: { warId: secondWarId, durationTurns: 14 }
+  });
+  const snapshot = async () => (await getSimulationUnSnapshot(simulationId)).peacekeeping;
+  const initial = await snapshot();
+  assert.deepEqual(initial.authorizations.map(({ resolutionId }) => resolutionId), [second.id, first.id]);
+  assert.equal(initial.authorizations[0].warName, 'Drugi rat');
+  assert.equal(initial.authorization.resolutionId, second.id);
+
+  const send = ({ armyId, groupId }, resolutionId) => contributePeacekeepingRecord(simulationId, {
+    contributorStateId: attackerStateId, armyId, groupId, resolutionId
+  });
+  const sent = await send(attackerForce, first.id);
+  assert.equal(sent.peacekeepingContribution.resolutionId, first.id);
+  assert.equal(sent.peacekeepingContribution.durationTurns, 8);
+  assert.equal((await snapshot()).contingents[0].resolutionId, first.id);
+
+  const extra = await createArmyWithUnit(simulationId, attackerStateId, 'Druga vojska', 'Drugi bataljon', [strongTank]);
+  await run("UPDATE simulation_wars SET status = 'completed' WHERE id = ?;", [warId]);
+  await assert.rejects(send(extra, first.id), { code: 'peacekeeping_unauthorized' });
+  const [group] = await all('SELECT army_id FROM simulation_army_groups WHERE id = ?;', [extra.groupId]);
+  assert.equal(group.army_id, extra.armyId);
+  assert.deepEqual((await snapshot()).authorizations.map(({ resolutionId }) => resolutionId), [second.id]);
+
+  const fallback = await send(extra);
+  assert.equal(fallback.peacekeepingContribution.resolutionId, second.id);
+  assert.equal(fallback.peacekeepingContribution.durationTurns, 14);
 });
 
 test('ustanak ograničava i ranije vojne mandate, a odbrana uz UN ne osvaja teritoriju', async () => {
