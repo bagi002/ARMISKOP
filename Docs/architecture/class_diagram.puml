@@ -12475,4 +12475,9 @@ class ReintegrationDisarm836 <<repository>> {
 }
 ReintegrationDisarm836 <.. ReintegrationTerms : applyReintegrationTerms
 
+class UprisingAdmissionTerms837 <<repository>> {
+  +applyUprisingAdmissionTerms(simulationId, confederationStateId, memberStateId, offeredContribution)
+}
+UprisingAdmissionTerms837 <.. CabinetDecisionExecutors : executeConfederationJoin (tally.uprising)
+
 @enduml

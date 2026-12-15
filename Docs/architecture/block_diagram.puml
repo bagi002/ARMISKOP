@@ -3387,4 +3387,7 @@ UnEveryWar835 --> DB : sankcije/embargo svakom neprijatelju, neutralni odbramben
 component "Razoruzanje republike vracene mirom (REQ-SW-836)" as Disarm836
 Disarm836 --> DB : limiti clanice + prenos viska u vojsku KF
 
+component "Posebni uslovi prijema ustanicke drzave (REQ-SW-837)" as UprisingTerms837
+UprisingTerms837 --> DB : doprinos, limiti vojske i oruzja, bez UN
+
 @enduml

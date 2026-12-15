@@ -1,3 +1,4 @@
+import { applyUprisingAdmissionTerms } from '../../repositories/confederation/uprisingAdmissionTermsRepository.js';
 import { applyStateNameScheduleTurn } from '../stateNames/stateNameScheduleService.js';
 import { describeJoinVotes, describeRightsDemand, effectiveWeaponLimits, normalizeMemberRules } from '../../../../shared/confederation/index.js';
 import {
@@ -59,8 +60,12 @@ async function executeConfederationJoin(simulationId, decision) {
   }
   if (!tally.passed) throw conflictError(`Prijem odbijen: ${describeJoinVotes(tally)}.`, 'confederation_vote_failed');
   await insertConfederationMember(simulationId, confederation.id, member.id, Number(contributionPercent));
+  // Ustanicka drzava ulazi po posebnim uslovima konfederacije, ne po svojoj ponudi (REQ-SW-837).
+  const terms = tally.uprising ? await applyUprisingAdmissionTerms(simulationId, confederation.id, member.id, contributionPercent) : null;
   await applyStateNameScheduleTurn(simulationId, member.id);
-  return `${memberName} je primljen u konfederaciju ${confederation.name} (doprinos ${contributionPercent}%; ${describeJoinVotes(tally)}).`;
+  const contribution = terms?.contribution ?? contributionPercent;
+  const special = terms ? `; posebni uslovi: bez UN, vojska do ${terms.rules.armyLimit} vojnika, tesko naoruzanje zamrznuto, federalni univerziteti` : '';
+  return `${memberName} je primljen u konfederaciju ${confederation.name} (doprinos ${contribution}%${special}; ${describeJoinVotes(tally)}).`;
 }
 
 // Zahtjev AI republike: doprinos i/ili prava (REQ-SW-614). decision.stateId = konfederacija.
