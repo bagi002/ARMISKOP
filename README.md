@@ -1612,7 +1612,7 @@ Holding grupa na vrhu vojske moze biti vid vojske (polje "Vid vojske" u modalu g
 
 ## Mirnodopski raspored jedinica generala (REQ-046, REQ-SW-469, REQ-SW-530, REQ-SW-531)
 
-Kada nema rata, AI general (Kretanje i borba) siri slobodne kopnene blokove po svojim gradovima — prvo prazni gradovi, zatim oni uz jace granice — umjesto gomilanja u prijestolnici. Pored aktivnih, rasporedjuje i rezervni sastav (garnizon u dodijeljeni grad). Avijacija i helikopteri u miru idu rebase-om po gradovima i vazduhoplovnim bazama; u ratu van dometa sektora premjestaju se ka frontu sa najmanje vazduhoplovnog pokrica (REQ-SW-535). Brigada/holding ide cijela u isti grad (teritorijalna odrednica). Nove jedinice regrutacije odmah ulaze u KoV ili RV i PVO; orfan jedinice sa vrha se u reorganizaciji premjestaju u vid. U miru nema udjela snage zarobljenog u baznom gradu. Ponasanje se iskljucuje parametrom "U miru rasporedi jedinice po gradovima".
+Kada nema rata, AI general (Kretanje i borba) daje slobodnim aktivnim i rezervnim kopnenim blokovima naredjenje Garnizon. Prvo pokriva dostupne gradove sirom teritorije, a granicu pojacava uz odnos od -60 ili losiji, ili prema meti pripreme napada. Pregled i izvjestaj poteza pokazuju pokrivene gradove, zadrzane i nove garnizone i razlog pojacanja. Avijacija i helikopteri u miru idu rebase-om po gradovima i vazduhoplovnim bazama; u ratu van dometa sektora premjestaju se ka frontu sa najmanje vazduhoplovnog pokrica (REQ-SW-535). Brigada/holding ide cijela u isti grad (teritorijalna odrednica). Nove jedinice regrutacije odmah ulaze u KoV ili RV i PVO; orfan jedinice sa vrha se u reorganizaciji premjestaju u vid. U miru nema udjela snage zarobljenog u baznom gradu. Ponasanje se iskljucuje parametrom "U miru rasporedi jedinice po gradovima".
 
 ## Konfederacija u vojnim vijestima hronike (REQ-007, REQ-SW-468)
 
@@ -1765,11 +1765,15 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 ### Otcjepljenje republike: rat i mir (REQ-SW-760, REQ-SW-763)
 - AI konfederacija na proglasenje nezavisnosti odgovara ratom kada je bar 1.2x jaca. Miran razlaz je moguc bez te
   nadmoci, uz odnos bar 30, ili kada vec ratuje a u republici nema vece manjine naroda koji ostaju u KF.
+- Pri otvaranju rata dio federalnih jedinica na teritoriji republike odmah prelazi u njenu vojsku (REQ-SW-526).
+  Ratni procenat je 5 procentnih poena nizi od mirnog procenta u mandatu (podrazumijevano 25% umjesto 30%).
 - U tom ratu o miru pregovaraju samo konfederacija i republika; kada KF potpise izlaz, izlaze i njene clanice.
 - Nema perioda cekanja (REQ-SW-786): i vracena republika moze odmah ponovo proglasiti nezavisnost. Sprecava je samo
   bitka u ratu u kojem ucestvuje i konfederacija.
 - AI republika bira pogodan trenutak (REQ-SW-787): druga clanica je otisla u zadnja 4 poteza ili ratuje za nezavisnost,
-  KF je u ratu ili nema nadmoc 1.2x. Uz zelju od 70% tada proglasava odmah. Vracena republika ceka novu priliku.
+  KF je u ratu ili nema nadmoc 1.2x. Uz zelju od bar 70% i odnos ispod 30 tada proglasava odmah. Poslije
+  prisilnog povratka AI koristi priliku tek kad je poznat odnos snaga ispod 1.2; dogadjaji do poteza povratka
+  ne daju novu priliku. Procjena koristi trenutne poene direktnih vojski KF i lojalnih clanica.
 - Sto KF manje popusta (visok doprinos, bez vojske i UN), zelja za nezavisnoscu iznad 50% brze raste i ide do 20
   bodova iznad istorijskog cilja (REQ-SW-788).
 - Popravka zatecene partije BALKANIKA (253): `node backend/scripts/repairCroatiaWar253.js` (plan), sa `--apply` upis
@@ -1812,7 +1816,8 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   kod imena: `independence`, `federation_rump`). Boja se upisuje u partiju, pa ostaje u snimku; rucno odabrana boja
   se ne dira. Balkan 1960: svaka republika SFRJ pri izlasku iz federacije dobija svoju boju.
 - Editor mapa: korak Scenario, sekcija **Promjena boje**.
-- Partija u toku nastala prije ove izmjene (zaustavi igru; bez `--apply` samo plan):
+- Balkan 1960 koristi svijetloplavu za nezavisnu Sloveniju da se razlikuje od tirkizne RSK (#196).
+- Postojeća partija ili stariji raspored boja (zaustavi igru; bez `--apply` samo plan):
 
 ```bash
 node backend/scripts/addSimulationColorSchedule.js 253 --apply
@@ -2062,7 +2067,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.6.4** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.7.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

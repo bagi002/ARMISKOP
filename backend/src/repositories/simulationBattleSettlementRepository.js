@@ -78,7 +78,13 @@ async function settleBattle(battleRow, { completionReason, simulation, allowTerr
         : null;
   const gainingStateId = await resolveFederalBeneficiary(battleRow, carrierGainingId, settlement.gainingRole);
 
-  const transferredTerritory = await applyTerritoryTransfer(gainingStateId, losingStateId, settlement.amount);
+  const [supported] = settlement.amount > 0 ? await all(
+    `SELECT 1 FROM simulation_uprisings u
+     JOIN simulation_battle_engagements e ON e.battle_id = ? AND e.is_un_contingent = 1 AND e.side = ?
+     WHERE u.simulation_id = ? AND u.war_id = ? LIMIT 1;`,
+    [battleRow.id, settlement.gainingRole, battleRow.simulation_id, battleRow.war_id]
+  ) : [];
+  const transferredTerritory = supported ? 0 : await applyTerritoryTransfer(gainingStateId, losingStateId, settlement.amount);
   let alliedReturns = [];
   if (transferredTerritory > 0) {
     const cells = await transferMapTerritory({

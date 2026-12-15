@@ -42,7 +42,12 @@ function mapWarMandate(row) {
 
 function mapPeacekeepingMission(row) {
   if (row.peacekeeping_duration_turns == null) return null;
-  return { durationTurns: Number(row.peacekeeping_duration_turns) };
+  return {
+    durationTurns: Number(row.peacekeeping_duration_turns),
+    ...(row.peacekeeping_war_id == null ? {} : {
+      warId: Number(row.peacekeeping_war_id), warName: row.peacekeeping_war_name, warStatus: row.peacekeeping_war_status
+    })
+  };
 }
 
 const RESOLUTION_SELECT = `
@@ -56,11 +61,14 @@ const RESOLUTION_SELECT = `
     mandate_war.name AS mandate_war_name,
     mandate_war.status AS mandate_war_status,
     mandate_war.side_a_name AS mandate_war_side_a_name,
-    mandate_war.side_b_name AS mandate_war_side_b_name
+    mandate_war.side_b_name AS mandate_war_side_b_name,
+    peacekeeping_war.name AS peacekeeping_war_name,
+    peacekeeping_war.status AS peacekeeping_war_status
   FROM simulation_un_resolutions res
   INNER JOIN simulation_states proposer_state ON proposer_state.id = res.proposer_state_id
   LEFT JOIN simulation_un_resolutions revoking_resolution ON revoking_resolution.id = res.revoked_by_resolution_id
   LEFT JOIN simulation_wars mandate_war ON mandate_war.id = res.war_mandate_war_id
+  LEFT JOIN simulation_wars peacekeeping_war ON peacekeeping_war.id = res.peacekeeping_war_id
   WHERE res.simulation_id = ?
   ORDER BY res.resolution_number DESC, res.id DESC;
 `;

@@ -1,3 +1,4 @@
+import { ensurePeacekeepingWarAvailable } from './un/unPeacekeepingRepository.js';
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
 import { attachImfLoansToResolution } from './simulationUnImfLoanApprovalRepository.js';
@@ -40,9 +41,10 @@ async function insertResolutionRecord(simulationId, payload, resolutionNumber, t
         war_mandate_war_id,
         war_mandate_side,
         war_mandate_mission_mode,
-        peacekeeping_duration_turns
+        peacekeeping_duration_turns,
+        peacekeeping_war_id
       )
-      VALUES (?, ?, ?, ?, ?, 'pending', ?, NULL, NULL, 'global', NULL, ?, ?, 1, ?, ?, ?, ?);
+      VALUES (?, ?, ?, ?, ?, 'pending', ?, NULL, NULL, 'global', NULL, ?, ?, 1, ?, ?, ?, ?, ?);
     `,
     [
       simulationId,
@@ -56,7 +58,8 @@ async function insertResolutionRecord(simulationId, payload, resolutionNumber, t
       payload.warMandate?.warId ?? null,
       payload.warMandate?.side ?? null,
       payload.warMandate?.missionMode ?? null,
-      payload.peacekeepingMission?.durationTurns ?? null
+      payload.peacekeepingMission?.durationTurns ?? null,
+      payload.peacekeepingMission?.warId ?? null
     ]
   );
 
@@ -96,6 +99,9 @@ async function createUnResolution(simulationId, payload) {
       await ensureWarMandateCanBeProposed(simulationId, payload.warMandate.warId, payload.warMandate);
     }
 
+    if (payload.peacekeepingMission?.warId) {
+      await ensurePeacekeepingWarAvailable(simulationId, payload.peacekeepingMission.warId);
+    }
     const measureStateNames = [];
     for (const measure of payload.measures) {
       measureStateNames.push(await ensureUnMeasureCanBeProposed(simulationId, measure));

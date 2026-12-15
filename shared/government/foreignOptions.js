@@ -78,7 +78,7 @@ const FOREIGN_OPTION_SPECS = Object.freeze([
       numberSpec('maxCreditInterestPercent', 'Prihvata kredit sa kamatom do', 0, 100, 1, 20, '%'),
       numberSpec('confederationRelation', 'Prima u konfederaciju sa odnosom bar', -100, 100, 5, 50),
       numberSpec('independencePassageTurns', 'Mirna nezavisnost: prolaz', 4, 12, 1, 4, 'poteza'),
-      numberSpec('independenceSplitPercent', 'Mirna nezavisnost: raspad jedinica', 10, 50, 1, 30, '%')
+      numberSpec('independenceSplitPercent', 'Podjela jedinica pri nezavisnosti u miru (u ratu 5 p.p. manje)', 10, 50, 1, 30, '%')
     ]
   },
   {

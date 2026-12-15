@@ -3,6 +3,9 @@ import test from 'node:test';
 import { createConfederation, createSimulation, createState, removeTemporaryDatabase, run } from './warBattleTestHarness.js';
 
 const { setRelationValue } = await import('../src/repositories/diplomacy/relationRepository.js');
+const { saveMandateOptionRow } = await import('../src/repositories/government/mandateRepository.js');
+const { insertSimulationWar } = await import('../src/repositories/simulationWarRepository.js');
+const { syncConfederationMemberWars } = await import('../src/services/confederation/confederationMemberWarSyncService.js');
 const { saveMemberRules } = await import('../src/repositories/confederation/confederationRulesRepository.js');
 const { loadRightsDemandAvailability } = await import('../src/services/confederation/rightsDemandAvailability.js');
 const { openPlayerRightsProposal } = await import('../src/services/confederation/rightsProposePulse.js');
@@ -42,8 +45,9 @@ test('vanredni predlog igra훾a koristi isti zahtjev, blokira duplikate i 훾eka �
 test('AI prvo tra탑i ustupke i 훾eka odgovor prije otcjepljenja', async () => {
   const simulationId = await createSimulation('Vanredni zahtjev AI');
   const stateId = await createState(simulationId, 'Republika', 100);
+  const opponent = await createState(simulationId, 'Protivnik', 100);
   const confederationId = await createConfederation(simulationId, 'Federacija', [stateId]);
-  await run('UPDATE simulations SET turn_number = 7, current_month = 4 WHERE id = ?;', [simulationId]);
+  await run("UPDATE simulations SET turn_number = 7, current_month = 4, mode = 'single_player' WHERE id = ?;", [simulationId]);
   await saveMemberRules(simulationId, confederationId, stateId, {
     independenceDesire: 90, powerBias: -40, unAllowed: false, armyAllowed: false
   });
@@ -51,12 +55,22 @@ test('AI prvo tra탑i ustupke i 훾eka odgovor prije otcjepljenja', async () => {
   const world = { simulationId, stateId, enemies: new Map(), holderByCell: new Map(), relationOf: () => -70 };
   const handler = FOREIGN_SUPPORT_HANDLERS['foreign.confederation'];
   const params = { leaveRelation: -20, leaveForKinState: false, contributionPercent: 10 };
+  await saveMandateOptionRow({
+    simulationId, stateId, post: 'foreign', optionKey: 'foreign.confederation', enabled: true, params, turnNumber: 7
+  });
+  const warId = await insertSimulationWar(simulationId, {
+    name: 'Vanjski rat', sideAName: 'Federacija', sideBName: 'Protivnik',
+    sideAParticipantIds: [confederationId], sideBParticipantIds: [opponent]
+  });
+  const sync = async () => (await syncConfederationMemberWars(simulationId, { warId })).synced[0]?.results[0];
+  assert.equal((await sync())?.action, 'deferred');
   const { actions: [action] } = await handler.plan(world, params);
   assert.equal(action.action, 'rights_demand');
   const id = await sendAiRightsDemand(simulationId, stateId, action);
   assert.ok(id);
   assert.equal(await sendAiRightsDemand(simulationId, stateId, action), null);
   assert.equal((await handler.plan(world, params)).actions.length, 0);
+  assert.equal((await sync())?.action, 'deferred');
   await answerPendingDecision(simulationId, confederationId, id, 'reject');
   await run('UPDATE simulations SET turn_number = 8 WHERE id = ?;', [simulationId]);
   assert.equal((await handler.plan(world, params)).actions[0].action, 'declare_independence');

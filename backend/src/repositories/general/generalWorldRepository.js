@@ -6,6 +6,7 @@ import { resolveGroupZone, resolveGroupZones } from '../../../../shared/weapons/
 import { resolveCityOfficialStateId } from '../../models/simulationCityOccupationModel.js';
 import { parseOrder, resolveArmyBaseCell } from '../movement/unitPositionRepository.js';
 import { resolveSideStrengths } from '../contactBattles/contactBattleEndRepository.js';
+import { loadRelationLookup } from '../diplomacy/relationRepository.js';
 import { listArmyGoals } from './generalGoalRepository.js';
 import { resolveUnMandateAccess } from '../un/unMandateEnemyRepository.js';
 import {
@@ -116,6 +117,7 @@ async function loadGeneralWorld(simulationId, armyId) {
   return {
     simulationId, armyId: Number(armyId), stateId, armyName: army.name, grid: context.grid, holderByCell: context.holderByCell,
     relations, ownStates, enemyStates,
+    relationOf: enemyStates.size === 0 ? await loadRelationLookup(simulationId) : null,
     confederationOf: new Map([...movement.membersOf].flatMap(([confederationId, members]) => (
       [...members].map((memberId) => [Number(memberId), Number(confederationId)])
     ))),

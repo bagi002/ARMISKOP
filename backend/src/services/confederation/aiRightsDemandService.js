@@ -7,6 +7,7 @@ import { loadRightsDemandAvailability } from './rightsDemandAvailability.js';
 async function planRightsDemand(world, membership, params) {
   const availability = await loadRightsDemandAvailability(world.simulationId, world.stateId);
   if (!availability.window) return { action: null, reason: availability.reason, pendingWindow: availability.pendingWindow };
+  if (!params) return { action: null };
   if (availability.member.playerId !== null) return { action: null, reason: 'Igrač bira uslove predloga.' };
   const rules = await findMemberRules(world.simulationId, world.stateId);
   const plan = planMemberRightsDemand({

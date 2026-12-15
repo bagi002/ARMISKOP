@@ -105,10 +105,11 @@ function UnResolutionProvisions({ draft, memberStates, mandateWarOptions, imfLoa
             badge="Misija"
             title="Mirovna misija"
             hint="Clanice salju bataljon pod UN komandu na ogranicen period."
-            onRemove={() => onDraftChange(setPeacekeepingDraft(draft, { enabled: false, durationTurns: 12 }))}
+            onRemove={() => onDraftChange(setPeacekeepingDraft(draft, { enabled: false, durationTurns: 12, warId: '' }))}
           >
             <UnPeacekeepingFields
               mission={draft.peacekeepingMission}
+              warOptions={mandateWarOptions}
               onChange={(patch) => onDraftChange(setPeacekeepingDraft(draft, patch))}
             />
           </UnProvisionCard>
