@@ -12458,4 +12458,11 @@ class ConcessionPolicy833 <<shared>> {
   +resolveGrantedShare(request, counter, context)
 }
 
+class GeneralHierarchyDepth834 <<shared>> {
+  +TARGET_CHILDREN = 3
+  +REORG_PERIOD_MONTHS = 24
+  +planDepthTrims(tree, descendantsOf, {atPeace, monthIndex, touched})
+}
+GeneralHierarchyDepth834 <.. GeneralHierarchyPlanner : planHierarchy
+
 @enduml

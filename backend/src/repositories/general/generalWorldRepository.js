@@ -35,6 +35,12 @@ function toUnit(row, zones, strengths, engagedByGroup, categories) {
   };
 }
 
+// Kalendarski mjesec simulacije (godina * 12 + mjesec) za povremenu reorganizaciju (REQ-SW-834).
+async function loadMonthIndex(simulationId) {
+  const [row] = await all('SELECT current_year, current_month FROM simulations WHERE id = ?;', [simulationId]);
+  return row?.current_year ? Number(row.current_year) * 12 + Number(row.current_month ?? 1) - 1 : null;
+}
+
 async function loadArmyBattles(armyId, engagements, rules) {
   const ownByBattle = new Map();
   engagements.filter((entry) => entry.armyId === armyId).forEach((entry) => {
@@ -117,7 +123,7 @@ async function loadGeneralWorld(simulationId, armyId) {
   const pressure = await loadSecessionMilitaryPressure(simulationId, stateId);
   const forceTargetFactor = pressure?.forceTargetFactor ?? 1;
   return {
-    simulationId, armyId: Number(armyId), stateId, armyName: army.name, grid: context.grid, holderByCell: context.holderByCell,
+    simulationId, armyId: Number(armyId), stateId, armyName: army.name, monthIndex: await loadMonthIndex(simulationId), grid: context.grid, holderByCell: context.holderByCell,
     relations, ownStates, enemyStates,
     relationOf: enemyStates.size === 0 || isUn ? await loadRelationLookup(simulationId) : null,
     isUn,

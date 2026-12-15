@@ -15330,3 +15330,18 @@
     0 ako nije). Obrazlozenje iskreno kaze "KF nudi samo X% trazenog (manje od
     pola), sto je odbijanje", a primjenjuju se posljedice odbijanja.
     Kada je UN dat, pravilo se ne primjenjuje.
+
+- id: REQ-SW-834
+  name: Periodicna teritorijalna reorganizacija vojske radi vece dubine
+  status: In Review
+  refines: REQ-046
+  description: >
+    Limiti formacija ostaju isti (brigada, divizija i armija 2-4 clana; usamljen
+    bataljon izuzetno kao peti, REQ-SW-731). Svake dvije godine, u prvih 6
+    mjeseci svake parne godine i samo u miru, AI general reorganizuje vojsku na
+    teritorijalnoj osnovi: iz formacija sa vise od 3 clana odvaja visak u
+    parovima (iz iste formacije ili iz dvije brigade istog vojnog okruga),
+    najvise 4 clana po potezu. Odvojeni se u tom potezu ne pripajaju postojecim
+    formacijama, nego od njih nastaju nove brigade, divizije i armije. Tako
+    vojska dobija vise manjih formacija i vecu dubinu (npr. JNA sa 26 bataljona
+    umjesto 6 brigada u 2 divizije ide ka 8-9 brigada u 3-4 divizije).

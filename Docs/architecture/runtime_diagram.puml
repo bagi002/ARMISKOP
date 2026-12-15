@@ -5531,4 +5531,11 @@ else
   KF833 --> KF833 : accept=true, postepen ustupak
 end
 
+participant "General (planHierarchy)" as Gen834
+Gen834 -> Gen834 : world.monthIndex = godina*12 + mjesec
+alt mir i monthIndex % 24 < 6
+  Gen834 -> Gen834 : planDepthTrims: visak iz formacija sa 4+ clana (parovi, isti okrug), najvise 4 po potezu
+  Gen834 -> Gen834 : odvojeni (reorganized) ne idu u postojece formacije, nego grade nove (brigade, divizije u parovima)
+end
+
 @enduml

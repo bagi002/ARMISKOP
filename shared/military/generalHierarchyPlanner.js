@@ -3,6 +3,7 @@ import { buildArmyTree, canJoin, descendantsOf, isManeuver, nodeDistance } from 
 import {
   annotateDistricts, formDistrictGroups, maxSpreadKm, resolveHierarchyDistricts, withinSpread
 } from './generalHierarchyDistricts.js';
+import { planDepthTrims } from './generalHierarchyDepth.js';
 import { HIGHER_GROUP_SIZE, airFamily, markAirBranch, meetsLevelThreshold, sameAirFamily, spreadLimitKm } from './generalHierarchyHigher.js';
 
 // Rast hijerarhije vojske (REQ-SW-517). U svakom vidu general, nivo po nivo: rasformira formacije sa
@@ -16,11 +17,9 @@ const OVERFLOW_CHILDREN = 5;
 const MAX_ACTIONS = 6;
 const MAX_LEVEL = 3;
 const DEFAULT_BRIGADE_KM = 150;
-// Issue #232: u miru se bataljoni rasporedjuju po gradovima pojedinacno, a brigada je teritorijalna: nastaje
-// od jedinica ciji su garnizoni u radijusu brigade (ranije x3, pa je cijela vojska bila jedna brigada u jednom gradu).
+// Issue #232: u miru je brigada teritorijalna (jedinice ciji su garnizoni u radijusu brigade).
 const PEACE_RADIUS_FACTOR = 1;
-// Formacija u miru (brigada, divizija, armija) ciji su garnizoni razmaknuti vise od dva radijusa svog nivoa
-// nije teritorijalna i rasformira se; njeni clanovi se ponovo grupisu sa susjedima.
+// Formacija u miru razmaknuta vise od dva radijusa svog nivoa se rasformira i clanovi se ponovo grupisu.
 const PEACE_SPREAD_FACTOR = 2;
 const MIN_BRIGADE_MANEUVER = 2;
 // RV i PVO: vojske obicno imaju 1-2 eskadrile po tipu, pa je i puk vec od 2 jedinice (REQ-SW-730);
@@ -153,26 +152,26 @@ function planBranch(ctx, branch, params) {
   for (let level = 0; level < MAX_LEVEL; level += 1) {
     const loose = () => branch.children.filter((node) => node.level === level && node.movable
       && !ctx.touched.has(node.id) && node.zoneClass !== 'empty' && !node.unplaced);
+    const settled = () => loose().filter((node) => !node.reorganized); // odvojeni reorganizacijom grade novu formaciju
     const allowed = meetsLevelThreshold(branch, level, counts);
-    // Divizija i armija: prvo parovi najblizih slobodnih formacija, pa pripajanje ostatka (REQ-SW-816).
     if (level > 0 && allowed) formTriples(ctx, branch, level, loose(), () => true, HIGHER_GROUP_SIZE, HIGHER_GROUP_SIZE);
-    planAttaches(ctx, branch, level, loose());
+    planAttaches(ctx, branch, level, settled());
     if (!allowed) break;
     if (level === 0) {
       formBrigades(ctx, branch, loose());
-      planOverflow(ctx, branch, loose());
+      planOverflow(ctx, branch, settled());
       if (branch.branchKind !== 'air') {
         formDistrictGroups(ctx, loose(), {
           fits: (types) => fitsBrigade(types, branch.branchKind), isManeuver, maxChildren: MAX_CHILDREN,
           emit: (members) => emitGroup(ctx, branch, 0, members)
         });
       }
-      planFallbackAttaches(ctx, branch, loose);
+      planFallbackAttaches(ctx, branch, settled);
     }
   }
 }
 
-// excluded: jedinice koje ovaj potez vec spajaju ili razbijaju.
+// excluded: jedinice koje ovaj potez vec spajaju ili razbijaju. Povremeno u miru visak iz prevelikih formacija (REQ-SW-834).
 function planHierarchy(army, world, params = {}, excluded = new Set()) {
   const atPeace = !(world.enemyStates?.size > 0);
   const tree = buildArmyTree(army, world, { atPeace });
@@ -187,11 +186,12 @@ function planHierarchy(army, world, params = {}, excluded = new Set()) {
   // Divizija/armija sa 4 clana u miru mora stati u radijus svog nivoa (REQ-SW-816).
   const ctx = { world, touched, actions: [], radiusKm, districts, spreadKm, compactKm: atPeace ? radiusKm : undefined };
   const dissolves = planDissolves(tree, touched, world, ctx);
+  const trims = planDepthTrims(tree, descendantsOf, { atPeace, monthIndex: world.monthIndex, touched });
   const levelParams = {
     brigadeMinUnits: MIN_BRIGADE_MANEUVER, divisionMinUnits: params.divisionMinUnits ?? 12, armyMinDivisions: params.armyMinDivisions
   };
   tree.branches.forEach((branch) => planBranch(ctx, branch, levelParams));
-  return [...dissolves, ...ctx.actions];
+  return [...dissolves, ...trims, ...ctx.actions];
 }
 
 export {
