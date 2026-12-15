@@ -47,7 +47,7 @@ function peaceOrders(world, pool, goals, notes) {
   const formationExtra = resolveFreeBlocks(world, { includeFormation: true })
     .filter((block) => block.zone === 'formation' && !block.unitIds.some((id) => activeIds.has(id)));
   const combined = toUnitBlocks(world, pool.concat(formationExtra));
-  const { assignments, sectors, unassigned } = planPeaceDeployment(world, combined, goals);
+  const { assignments, sectors, districts = [], unassigned } = planPeaceDeployment(world, combined, goals);
   const units = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
   const actions = assignments.flatMap(({ block, sector }) => {
     const payload = { type: 'garrison', targetCityId: sector.cityId };
@@ -65,6 +65,10 @@ function peaceOrders(world, pool, goals, notes) {
     + ` (rezervni sastav: ${reserveCount} blokova); zadržano ${assignments.length - actions.length}, novih naloga ${actions.length}`
     + `; bez dostupnog grada ${unassigned}.`
   );
+  if (districts.length) {
+    const hqs = districts.map(({ hq, units: count }) => `${hq.label} (${count})`).join(', ');
+    notes.push(`Vojni okruzi: ${districts.length}; sjedišta i broj jedinica: ${hqs}.`);
+  }
   if (covered.length) {
     const names = covered.slice(0, 8).map(({ label }) => label).join(', ');
     notes.push(`Gradovi sa planiranim garnizonom: ${names}${covered.length > 8 ? '…' : ''}.`);

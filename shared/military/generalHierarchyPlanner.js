@@ -1,6 +1,7 @@
 import { resolveLevelNoun } from '../weapons/unitNamingPolicy.js';
 import { distanceKm } from './generalGeometry.js';
 import { buildArmyTree, canJoin, descendantsOf, isManeuver, nodeDistance } from './generalHierarchyTree.js';
+import { resolvePeaceDistricts } from './generalPeaceDistricts.js';
 
 // Rast hijerarhije vojske (REQ-SW-517). U svakom vidu general, nivo po nivo: rasformira formacije sa
 // najvise jednom podjedinicom, slobodne cvorove pripaja najblizoj nepopunjenoj formaciji viseg nivoa i od
@@ -56,9 +57,31 @@ function planDissolves(tree, touched, world, spreadKm = []) {
   }));
 }
 
+// U miru sa vojnim okruzima (REQ-SW-812) brigada nastaje samo od jedinica istog okruga, bez radijusa:
+// raspored drzi jedinice brigade u njenom okrugu. Visi nivoi i rat koriste radijus.
 function nearest(ctx, origin, candidates, level) {
-  return candidates.map((node) => ({ node, km: nodeDistance(ctx.world, origin, node) }))
-    .filter((entry) => entry.km <= ctx.radiusKm[level]).sort((left, right) => left.km - right.km).map((entry) => entry.node);
+  const byDistrict = ctx.districts && level === 0 && !origin.baseBound;
+  return candidates.filter((node) => !byDistrict || node.district === origin.district)
+    .map((node) => ({ node, km: nodeDistance(ctx.world, origin, node) }))
+    .filter((entry) => byDistrict || entry.km <= ctx.radiusKm[level]).sort((left, right) => left.km - right.km).map((entry) => entry.node);
+}
+
+function majorityKey(keys) {
+  const counts = new Map();
+  keys.filter((key) => key !== null).forEach((key) => counts.set(key, (counts.get(key) ?? 0) + 1));
+  return [...counts].sort((left, right) => right[1] - left[1] || String(left[0]).localeCompare(String(right[0])))[0]?.[0] ?? null;
+}
+
+// Okrug cvora: okrug garnizona jedinice; formacija pripada okrugu vecine svojih jedinica.
+function annotateDistricts(tree, model) {
+  tree.branches.flatMap(descendantsOf).forEach((node) => {
+    node.district = majorityKey(node.cells.map((cell) => model.districtKey(cell)));
+  });
+}
+
+function resolveHierarchyDistricts(world, atPeace) {
+  if (!atPeace || !world.cities?.length || !world.holderByCell || !world.ownStates) return null;
+  return resolvePeaceDistricts(world);
 }
 
 // fits(parent, tipovi sa novom jedinicom): da li formacija prima cvor; podrazumijevano do 4 clana i sastav brigade.
@@ -148,8 +171,12 @@ function planHierarchy(army, world, params = {}, excluded = new Set()) {
   const touched = new Set(excluded);
   const brigadeKm = (params.brigadeKm ?? DEFAULT_BRIGADE_KM) * (atPeace ? PEACE_RADIUS_FACTOR : 1);
   const radiusKm = [brigadeKm, brigadeKm * 2, brigadeKm * 4];
-  const dissolves = planDissolves(tree, touched, world, atPeace ? radiusKm.map((km) => km * PEACE_SPREAD_FACTOR) : []);
-  const ctx = { world, touched, actions: [], radiusKm };
+  const districts = resolveHierarchyDistricts(world, atPeace);
+  if (districts) annotateDistricts(tree, districts);
+  // Sa okruzima brigadu na okupu drzi raspored, pa se rasformiraju samo razbacane divizije i armije.
+  const spreadKm = atPeace ? radiusKm.map((km, index) => (districts && index === 0 ? Infinity : km * PEACE_SPREAD_FACTOR)) : [];
+  const dissolves = planDissolves(tree, touched, world, spreadKm);
+  const ctx = { world, touched, actions: [], radiusKm, districts };
   const minUnits = [MIN_BRIGADE_MANEUVER, params.divisionMinUnits ?? 12, params.armyMinUnits ?? 36];
   tree.branches.forEach((branch) => planBranch(ctx, branch, minUnits));
   return [...dissolves, ...ctx.actions];

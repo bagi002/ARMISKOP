@@ -12292,4 +12292,23 @@ GeneralPlanService811 --> GeneralHierarchyPlanner811 : world.peaceGarrisons
 GeneralHierarchyPlanner811 --> GeneralHierarchyTree811
 GeneralMoveFightPlanner811 --> GeneralPeacePlanner811
 
+
+' REQ-SW-812: Vojni okruzi AI generala u miru (Issue #236, #242)
+class GeneralPeaceDistricts812 <<module>> {
+  +resolvePeaceDistricts(world, goals, posts) : { byComponent, unitCount, districtOf, districtKey }
+  +buildDistricts(world, posts, count)
+  +districtCount(unitCount, postCount)
+  +reachableComponents(world, posts)
+  +firstPost(world, posts)
+  UNITS_PER_DISTRICT = 3
+  LLOYD_ROUNDS = 4
+}
+class GeneralPeaceDistrictAssign812 <<module>> {
+  +assignUnitsToDistricts(world, model, component, blocks, seated)
+  +brigadeIdOf(world, unit)
+}
+GeneralPeacePlanner811 --> GeneralPeaceDistricts812
+GeneralPeacePlanner811 --> GeneralPeaceDistrictAssign812
+GeneralHierarchyPlanner811 --> GeneralPeaceDistricts812 : districtKey (brigada u okrugu)
+
 @enduml

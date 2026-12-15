@@ -3294,4 +3294,12 @@ Peace811 ..> Hier811 : garnizoni su polozaj za sljedecu reorganizaciju
 component "generalHierarchyExecutors\n(dissolveHolding: allowMany za razbacanu formaciju, #237)" as Exec811
 Hier811 --> Exec811 : dissolve { spread }
 
+
+' REQ-SW-812: Vojni okruzi AI generala u miru (Issue #236, #242)
+component "generalPeaceDistricts\n(okruzi: broj jedinica / 3, sjedista)" as Dist812
+component "generalPeaceDistrictAssign\n(udio, brigada u okrugu, par manevarskih)" as Assign812
+Peace811 --> Dist812
+Peace811 --> Assign812
+Hier811 --> Dist812 : brigada od jedinica istog okruga
+
 @enduml
