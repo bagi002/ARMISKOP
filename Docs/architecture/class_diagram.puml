@@ -5689,6 +5689,7 @@ ArmyContractAllocation --> ArmyPurchaseDistribution
 ArmyContractAllocation --> UseHoldingDistributionDraftHook
 ' REQ-035 / REQ-SW-215..221
 class UprisingApproval702 <<service>> {
+  +isSponsoredExile(simulationId, stateId)
   +findUprisingPatron(simulationId, stateId, map, targetId)
   +requestUprisingApproval(simulationId, context, target, turnNumber)
 }
@@ -12449,6 +12450,6 @@ class UnitFormationApproval831 <<service>> {
   +requestUnitFormation(simulationId, armyId, exile, payload)
   +executeUnitFormationApproval(simulationId, decision)
 }
-UnitFormationApproval831 --> UprisingApproval702 : findUprisingPatron
+UnitFormationApproval831 --> UprisingApproval702 : isSponsoredExile / findUprisingPatron
 
 @enduml

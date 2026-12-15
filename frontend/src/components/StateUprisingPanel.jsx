@@ -45,11 +45,12 @@ function StateUprisingPanel({ simulationId, state }) {
   }
 
   const target = record.targets.find((entry) => String(entry.stateId) === String(targetId)) ?? null;
+  const needsApproval = Boolean(record.patron);
   const launch = async () => {
     if (!target) return;
-    const approved = await confirm({
-      title: 'Zatražiti odobrenje ustanka?', message: `Zahtjev se šalje državi ${record.patron?.name}. Rat počinje tek nakon odobrenja.`, confirmLabel: 'Traži odobrenje', tone: 'red'
-    });
+    const approved = await confirm(needsApproval
+      ? { title: 'Zatražiti odobrenje ustanka?', message: `Zahtjev se šalje državi ${record.patron.name}. Rat počinje tek nakon odobrenja.`, confirmLabel: 'Traži odobrenje', tone: 'red' }
+      : { title: 'Pokrenuti ustanak?', message: `Pokreće se ustanak u državi ${target.name} (${summarizeTarget(target).cityCount} grad(ova)) i automatski počinje rat.`, confirmLabel: 'Pokreni ustanak', tone: 'red' });
     if (!approved) return;
     setIsBusy(true);
     try {
@@ -117,7 +118,7 @@ function StateUprisingPanel({ simulationId, state }) {
 
       <div className="uprising-actions">
         <GameButton variant="danger" onClick={launch} disabled={!record.canLaunch || !target || isBusy}>
-          {isBusy ? 'Slanje…' : record.approvalPending ? 'Čeka odobrenje' : 'Traži odobrenje'}
+          {isBusy ? 'Slanje…' : record.approvalPending ? 'Čeka odobrenje' : needsApproval ? 'Traži odobrenje' : 'Pokreni ustanak'}
         </GameButton>
       </div>
 
