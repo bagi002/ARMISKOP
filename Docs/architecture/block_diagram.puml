@@ -3346,4 +3346,13 @@ UnPeace818 --> UnHot818
 UnForce818 --> UnHot818
 UnRisk818 --> UnHot818 : world.unRiskCities
 
+' REQ-SW-819, Issue #266
+component "engineerRepatriationPolicy\n(povratak inzenjera pri izlasku iz KF)" as Repat819
+component "confederationEngineerRepatriation" as RepatSvc819
+RepatSvc819 --> Repat819
+component "independenceDeclareService" as Declare819
+component "simulationWarPeaceClauseRepository" as PeaceClause819
+Declare819 --> RepatSvc819
+PeaceClause819 --> RepatSvc819
+
 @enduml

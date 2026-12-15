@@ -15216,3 +15216,22 @@
     vaze ciljevi mandata (REQ-SW-552, REQ-SW-782); bez mandata UN ne ulazi u
     borbu. (7) Pregled poteza navodi zarista, raspodjelu tampona i broj
     zadrzanih, novih i odlozenih naloga.
+
+- id: REQ-SW-819
+  name: Povratak inzenjera kada drzava napusti konfederaciju
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #266. U konfederaciji je trziste rada zajednicko (REQ-SW-512),
+    pa inzenjeri rade i u drugim clanicama. Kada drzava napusti
+    konfederaciju (proglasenje nezavisnosti, REQ-SW-523, ili oslobadjanje
+    clanice mirovnim ugovorom), odmah posle brisanja clanstva: (1)
+    inzenjeri cija matica (home_state_id) je preostala clanica ili sama
+    konfederacija, a rade u drzavi koja izlazi, vracaju se u maticu; (2)
+    inzenjeri drzave koja izlazi koji rade u preostaloj clanici ili
+    konfederaciji vracaju se u nju. Vraceni inzenjer gubi fabriku, postaje
+    nezaposlen od tog poteza, dolazak u drzavu je taj potez, a u karijeru se
+    upisuje zapis "repatriated". (3) Inzenjeri iz trecih drzava i
+    inzenjeri koji rade van konfederacije se ne diraju. (4) Ministar koji
+    vise ne radi u drzavi vlade gubi funkciju na sledecem potezu
+    (deleteMismatchedGovernmentPosts).
