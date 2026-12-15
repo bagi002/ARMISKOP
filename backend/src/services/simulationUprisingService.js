@@ -24,7 +24,7 @@ import { withTransaction } from '../repositories/simulationWarWriteHelpers.js';
 import { conflictError, notFoundError, validationError } from './warErrors.js';
 import { parsePositiveInteger } from './simulationEconomyValidation.js';
 
-import { findPendingUprisingApproval, findUprisingPatron, requestUprisingApproval } from './exile/uprisingApprovalService.js';
+import { findPendingUprisingApproval, findUprisingPatron, isSponsoredExile, requestUprisingApproval } from './exile/uprisingApprovalService.js';
 
 const RADIUS_RULE = { steps: UPRISING_RADIUS_STEPS, maxRadius: UPRISING_MAX_RADIUS };
 
@@ -63,7 +63,8 @@ async function loadUprisingContext(simulationId, stateId, { baseShare = UPRISING
     })
     .filter((target) => target.cities.length > 0);
   const jurisdiction = jurisdictionId === null ? null : { stateId: jurisdictionId, name: states.find((entry) => entry.id === jurisdictionId)?.name ?? '' };
-  return { state, nationalityId, map, isExile, blocker, cities, targets, jurisdiction };
+  const sponsoredExile = isExile && await isSponsoredExile(simulationId, stateId);
+  return { state, nationalityId, map, isExile, isSponsoredExile: sponsoredExile, blocker, cities, targets, jurisdiction };
 }
 
 function presentTargets(targets) {
@@ -78,10 +79,10 @@ async function getUprisingOptionsRecord(simulationIdValue, stateIdValue) {
     ? 'Vlada u egzilu nema jurisdikciju: nijedna drzava nema stanovnike ove nacionalnosti.'
     : `Drzava jurisdikcije nema grad sa vise od ${UPRISING_NATIONAL_SHARE * 100}% stanovnika ove nacionalnosti.`;
   const targetStateId = context.jurisdiction?.stateId;
-  const patron = context.isExile ? await findUprisingPatron(simulationId, stateId, context.map, targetStateId) : null;
+  const patron = context.isSponsoredExile ? await findUprisingPatron(simulationId, stateId, context.map, targetStateId) : null;
   const approval = patron ? await findPendingUprisingApproval(simulationId, stateId, patron.stateId, targetStateId) : null;
   const reason = context.blocker ?? (context.targets.length === 0 ? noTargets : null)
-    ?? (!patron ? 'Vlada u egzilu nema matičnu državu koja može odobriti ustanak.' : null)
+    ?? (context.isSponsoredExile && !patron ? 'Vlada u egzilu nema matičnu državu koja može odobriti ustanak.' : null)
     ?? (approval ? `Čeka se odobrenje države ${patron.name}.` : null);
   return {
     isExile: context.isExile,
@@ -113,9 +114,11 @@ function requireUprisingTarget(context, targetStateId, baseShare = UPRISING_NATI
 async function executeUprising(simulationId, stateId, targetStateId, { baseShare = UPRISING_NATIONAL_SHARE, approvedByStateId = null } = {}) {
   const context = await loadUprisingContext(simulationId, stateId, { baseShare });
   const target = requireUprisingTarget(context, targetStateId, baseShare);
-  const patron = await findUprisingPatron(simulationId, stateId, context.map, targetStateId);
-  if (!patron || patron.stateId !== approvedByStateId) {
-    throw conflictError('Za ustanak je potrebna saglasnost trenutne matične države.', 'uprising_approval_required');
+  if (context.isSponsoredExile) {
+    const patron = await findUprisingPatron(simulationId, stateId, context.map, targetStateId);
+    if (!patron || patron.stateId !== approvedByStateId) {
+      throw conflictError('Za ustanak je potrebna saglasnost trenutne matične države.', 'uprising_approval_required');
+    }
   }
   const domain = createMapDomain(context.map);
   const plan = planUprisingTerritory({
@@ -155,6 +158,7 @@ async function launchUprisingRecord(simulationIdValue, stateIdValue, payload = {
   return withTransaction(async () => {
     const context = await loadUprisingContext(simulationId, stateId);
     const target = requireUprisingTarget(context, targetStateId);
+    if (!context.isSponsoredExile) return executeUprising(simulationId, stateId, targetStateId);
     const { turnNumber } = await findSimulationTimeline(simulationId);
     return requestUprisingApproval(simulationId, context, target, turnNumber);
   });

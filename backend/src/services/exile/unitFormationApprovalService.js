@@ -6,10 +6,10 @@ import { findSimulationTimeline } from '../../repositories/simulationWarSharedRe
 import { loadExileJurisdictions } from '../../repositories/exile/exileJurisdictionRepository.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { conflictError } from '../warErrors.js';
-import { findUprisingPatron } from './uprisingApprovalService.js';
+import { findUprisingPatron, isSponsoredExile } from './uprisingApprovalService.js';
 
-// Vlada u egzilu sama proizvodi naoruzanje (REQ-SW-764), ali nove jedinice formira tek uz
-// odobrenje maticne drzave (REQ-SW-831): zahtjev ide maticnoj drzavi kao odluka na cekanju.
+// Vlada u egzilu sama kupuje naoruzanje (REQ-SW-764); nove jedinice formira uz odobrenje
+// maticne drzave samo ako ju je osnovala druga drzava (REQ-SW-831).
 const UNIT_FORMATION_KIND = 'exile_unit_formation';
 
 async function loadArmyState(simulationId, armyId) {
@@ -28,6 +28,7 @@ async function resolveExileFormation(simulationId, armyId) {
   if (!map || map.holders.map(Number).includes(state.id)) return null;
   const { exileStateIds } = await loadExileJurisdictions(simulationId, map);
   if (!exileStateIds.has(state.id)) return null;
+  if (!(await isSponsoredExile(simulationId, state.id))) return null;
   return { state, patron: await findUprisingPatron(simulationId, state.id, map, null) };
 }
 
