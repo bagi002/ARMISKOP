@@ -120,7 +120,7 @@ async function launchSponsoredUprising(simulationIdValue, stateIdValue, payload,
     if (!target) throw validationError('Izabrana drzava nema grad u kojem je tvoja nacionalnost vecina.', 'uprising_target_invalid');
     const cost = resolveSponsoredUprisingCost(target.cities);
     await payMovement(simulationId, sponsor, movement, cost);
-    return { movementStateId: movement.id, cost, ...(await executeUprising(simulationId, movement.id, targetStateId, options)) };
+    return { movementStateId: movement.id, cost, ...(await executeUprising(simulationId, movement.id, targetStateId, { ...options, approvedByStateId: sponsor.id })) };
   });
 }
 

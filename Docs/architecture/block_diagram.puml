@@ -389,6 +389,8 @@ Routes --> ArmyCrossTransferService : Transfer naoruzanja i grupa izmedju vojski
 Routes --> ModernizationPresetService : Citanje zapamcenih predloga modernizacije
 Routes --> MarketService : Procena cene iz parametara (price-preview)
 Routes --> UnService : UN clanstvo + rezolucije + transferi + MMF krediti + UN vojske
+component "UN: mir ustanka i priznata teritorija (REQ-SW-026)" as UnTerritorialStanding026
+UnService --> UnTerritorialStanding026
 Routes --> WarService : Lista + detalj + kreiranje/izmena rata + ucesnici + mir
 Routes --> BattleService : Bitke + angazovanja + pojacanja + povlacenja + zavrsetak
 WarService --> WarRepository : Atomsko kreiranje rata i pocetnih ucesnika
@@ -989,6 +991,8 @@ component "Zajednicki prikaz poena: model i trazena kolicina" as ArmyPurchasePoi
 ArmyPurchaseCards174 --> ArmyPurchasePoints174
 ArmyPurchasePoints174 --> WeaponPoints : zajednicka formula vojske
 ' REQ-035 / REQ-SW-215..221: drzava bez teritorije, ustanak i obnova drzave
+component "Saglasnost matične države za ustanak (REQ-SW-702)" as UprisingApproval702
+UprisingApproval702 --> DB : zahtjev i potvrda matične države
 package "Egzil, ustanak i obnova drzave" {
   component "occupationPolicy + exilePolicy (shared/economy)" as ExilePolicy035
   component "uprisingArea (shared/map)" as UprisingArea035

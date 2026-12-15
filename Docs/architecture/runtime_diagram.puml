@@ -752,6 +752,7 @@ User -> UnPage: U tabu "Skupstina" podnosi zahtev za prijem drzave ili konfedera
 UnPage -> ApiClient: createSimulationUnMembershipRequest(simulationId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/un/membership-requests
 Backend -> UnService: createUnMembershipRequestRecord(simulationId, payload)
+UnService -> DB: provjeri teritoriju i mir ustanka pri zahtjevu i prijemu
 UnService -> DB: INSERT zahteva (auto-prijem dok UN ima <= 2 clanice) + INSERT dogadjaja clanstva
 DB --> UnService: Potvrda upisa
 UnService --> Backend: Azurirana simulacija
@@ -1644,6 +1645,14 @@ Agent176 -> Signals176 : jedinstveni signali prethodna 4 poteza
 Signals176 --> Agent176 : ogranicen pritisak traznje, bez prihoda; poslije potpisa samo ostatak
 Agent176 -> Agent176 : dopuna i prosirenje uz budzet i limite
 == REQ-035: egzil, dijaspora, teritorijalni poraz, ustanak i obnova drzave ==
+actor "Vlada u egzilu" as Exile702
+participant "Odluke matične države" as Patron702
+Exile702 -> Patron702 : pošalji zahtjev za ustanak u državi jurisdikcije
+alt potvrda
+  Patron702 -> Patron702 : provjeri sponzora i metu, pokreni ustanak
+else odbijeno ili isteklo
+  Patron702 --> Exile702 : ustanak se ne pokreće
+end
 participant "Next turn" as Turn035
 participant "WarTerritorialDefeatRepository" as Defeat035
 participant "CityEconomyModel" as CityEco035

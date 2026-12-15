@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { all, createEconomySimulation, run, stateIdByName } from './economyTestHarness.js';
+import { all, createEconomySimulation, createUprisingPatron, run, stateIdByName } from './economyTestHarness.js';
 
 const { findSimulationMap, saveMapOwnership } = await import('../src/repositories/simulationMapRepository.js');
 const { syncSimulationCitiesInTransaction } = await import('../src/repositories/simulationCitySeedRepository.js');
+const { answerPendingDecision } = await import('../src/services/government/pendingDecisionService.js');
 const { launchUprisingRecord } = await import('../src/services/simulationUprisingService.js');
 const { createSimulationWar } = await import('../src/repositories/simulationWarRepository.js');
 
@@ -41,7 +42,10 @@ test('ustanak protiv clanice ne uvodi konfederaciju u rat (REQ-SW-801)', async (
   await occupyAll(simulationId, jugId, severId);
   const confederationId = await createConfederation(simulationId, [severId]);
 
-  const { warId } = await launchUprisingRecord(simulationId, jugId, { targetStateId: severId });
+  const patronId = await createUprisingPatron(simulationId, jugId, severId);
+  const { decisionId } = await launchUprisingRecord(simulationId, jugId, { targetStateId: severId });
+  await answerPendingDecision(simulationId, patronId, decisionId, 'confirm');
+  const [{ war_id: warId }] = await all('SELECT war_id FROM simulation_uprisings WHERE simulation_id = ?;', [simulationId]);
   const ids = await participantIds(warId);
   assert.deepEqual(ids, [severId, jugId].sort((left, right) => left - right));
   assert.equal(ids.includes(confederationId), false);
