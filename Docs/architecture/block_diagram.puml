@@ -1872,7 +1872,7 @@ component "bargainingPolicy\n(moc clanice: snaga x odlucnost x ogorcenje;\ndobra
 Balance668 --> Bargaining745 : spremnost KF (REQ-SW-745)
 Bargaining745 --> Stance669
 component "rightsDemandOutcome\n(odnos +3 prihvat / -6 odbijanje,\ndrift stava clanice)" as Outcome745
-RightsDemandConsent614 --> Outcome745 : posljedice odgovora
+RightsDemandConsent614 --> Outcome745 : uporedi upisana prava i doprinos prije i poslije
 RightsDemandConsent614 --> Leverage671 : warThresholdShift (nezavisnost)
 RightsDemandFlow614 --> Leverage671 : resolveMemberLeaveFloor (planConfederation)
 Repair672 --> DB : Balkan 1960 rasporedi; BiH 1997 trajan stav (stance_locked, REQ-SW-675)
