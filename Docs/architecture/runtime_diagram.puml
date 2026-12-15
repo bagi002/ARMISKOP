@@ -5518,4 +5518,9 @@ else osvojena drzava bez teritorije
   Exile831 -> Exile831 : direktno formira jedinicu i pokrece ustanak bez odobrenja
 end
 
+Exile831 -> Patron831 : novi zahtjev exile_unit_formation (REQ-SW-832)
+alt odbijeno u potezu R i trenutni potez <= R + 2
+  Patron831 --> Exile831 : formation_recently_rejected, zahtjev se ne salje
+end
+
 @enduml

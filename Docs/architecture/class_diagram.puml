@@ -12448,6 +12448,7 @@ class GuerrillaMarkPainter830 <<frontend>> {
 class UnitFormationApproval831 <<service>> {
   +resolveExileFormation(simulationId, armyId)
   +requestUnitFormation(simulationId, armyId, exile, payload)
+  -findRecentRejection(simulationId, movementStateId, patronStateId, turnNumber)
   +executeUnitFormationApproval(simulationId, decision)
 }
 UnitFormationApproval831 --> UprisingApproval702 : isSponsoredExile / findUprisingPatron

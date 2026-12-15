@@ -15306,3 +15306,14 @@
     maticne drzave zahtjev se odbija). Drzava koja je postojala, pa je osvojena
     i postala vlada u egzilu (bez zapisa u simulation_kin_movements) ne trazi
     odobrenje i sama formira jedinice direktno.
+
+- id: REQ-SW-832
+  name: Pauza zahtjeva za formiranje jedinice poslije odbijanja
+  status: In Review
+  refines: REQ-035
+  description: >
+    Kada maticna drzava odbije zahtjev vlade u egzilu za formiranje jedinice
+    (exile_unit_formation, REQ-SW-831) u potezu R, ista vlada u egzilu toj
+    drzavi ne salje novi zahtjev do kraja poteza R + 2. Rucni pokusaj vraca
+    poruku od kog poteza je zahtjev moguc, a AI general preskace formiranje.
+    Istek bez odgovora ne pokrece pauzu.
