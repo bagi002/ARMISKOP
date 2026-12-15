@@ -3302,4 +3302,10 @@ Peace811 --> Dist812
 Peace811 --> Assign812
 Hier811 --> Dist812 : brigada od jedinica istog okruga
 
+
+' REQ-SW-812 (7)(8), Issue #246
+component "generalHierarchyDistricts\n(manja brigada okruga, rezervno pripajanje, granica razmaka)" as HierDist812
+Hier811 --> HierDist812
+HierDist812 --> Dist812
+
 @enduml

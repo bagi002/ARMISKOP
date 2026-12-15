@@ -5403,6 +5403,9 @@ participant "assignUnitsToDistricts\n(generalPeaceDistrictAssign)" as Assign812
 Hier812 -> Dist812 : okruzi (broj jedinica / 3, sjediste 1 = prijestonica)
 Dist812 --> Hier812 : districtKey(celija)
 Hier812 -> Hier812 : brigada samo od jedinica istog okruga
+Hier812 -> Hier812 : formDistrictGroups: ostatak okruga = manja brigada (#246)
+Hier812 -> Hier812 : planFallbackAttaches: sama jedinica -> najbliza brigada bilo kog okruga (#246)
+Hier812 -> Hier812 : withinSpread: divizija/armija ne prelazi 2 x radijus (#246)
 Peace812 -> Dist812 : isti okruzi
 Peace812 -> Assign812 : udio po okrugu; brigada u okrugu vecine; par manevarskih
 Assign812 --> Peace812 : jedinice po okrugu
