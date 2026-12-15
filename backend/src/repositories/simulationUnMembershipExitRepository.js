@@ -9,6 +9,9 @@ import {
   logUnMembershipEvent
 } from './simulationUnSharedRepository.js';
 
+import { finalizeUnMembershipRequest } from './simulationUnMembershipDecisionRepository.js';
+import { listStatesBlockedFromUn } from './un/unTerritorialStandingRepository.js';
+
 const MEMBERSHIP_EXIT_MODES = ['withdrawal', 'expulsion'];
 
 function normalizeMembershipExitMode(mode) {
@@ -90,6 +93,21 @@ async function removeUnMembership(simulationId, stateId, exitMode, timelineRow) 
   await refreshPendingUnVotes(simulationId, timelineRow);
 }
 
+async function reconcileUnTerritorialStanding(simulationId, timelineRow) {
+  const blocked = await listStatesBlockedFromUn(simulationId);
+  const requests = await all(
+    "SELECT id, state_id FROM simulation_un_membership_requests WHERE simulation_id = ? AND status = 'pending';",
+    [simulationId]
+  );
+  for (const request of requests) {
+    if (blocked.has(Number(request.state_id))) await finalizeUnMembershipRequest(simulationId, request, 'rejected', timelineRow);
+  }
+  const members = await all('SELECT state_id FROM simulation_un_memberships WHERE simulation_id = ?;', [simulationId]);
+  for (const member of members) {
+    if (blocked.has(Number(member.state_id))) await removeUnMembership(simulationId, Number(member.state_id), 'expulsion', timelineRow);
+  }
+}
+
 async function endUnMembership(simulationId, stateId, payload) {
   await ensureSimulationExists(simulationId);
   const exitMode = normalizeMembershipExitMode(payload?.mode);
@@ -120,4 +138,4 @@ async function endUnMembership(simulationId, stateId, payload) {
   return findSimulationById(simulationId);
 }
 
-export { MEMBERSHIP_EXIT_MODES, endUnMembership, removeUnMembership };
+export { MEMBERSHIP_EXIT_MODES, endUnMembership, reconcileUnTerritorialStanding, removeUnMembership };

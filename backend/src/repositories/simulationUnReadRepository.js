@@ -1,3 +1,4 @@
+import { listStatesBlockedFromUn } from './un/unTerritorialStandingRepository.js';
 import { buildUnComplianceBoard } from './simulationUnComplianceRepository.js';
 import { readUnMembershipEvents, readUnMembershipRequests } from './simulationUnMembershipReadRepository.js';
 import { readUnResolutions } from './simulationUnResolutionReadRepository.js';
@@ -29,6 +30,7 @@ async function getSimulationUnSnapshot(simulationId) {
   const unStateId = Number(organizationRow.un_state_id);
   const standardStateRows = await listStandardStateRows(simulationId);
   const memberRows = await listActiveUnMembershipRows(simulationId);
+  const blocked = await listStatesBlockedFromUn(simulationId);
   const memberStateIds = new Set(memberRows.map((row) => Number(row.state_id)));
   const complianceBoard = await buildUnComplianceBoard(simulationId, memberRows);
   const totalViolationCount = complianceBoard.reduce((total, row) => total + row.violationCount, 0);
@@ -41,7 +43,7 @@ async function getSimulationUnSnapshot(simulationId) {
     totalViolationCount,
     memberStates: memberRows.map(mapMemberState),
     nonMemberStates: standardStateRows
-      .filter((row) => !memberStateIds.has(Number(row.id)))
+      .filter((row) => !memberStateIds.has(Number(row.id)) && !blocked.has(Number(row.id)))
       .map((row) => ({
         stateId: Number(row.id),
         stateName: row.name,

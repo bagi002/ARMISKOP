@@ -11,6 +11,8 @@ import {
   listActiveUnMembershipRows
 } from './simulationUnSharedRepository.js';
 
+import { ensureUnTerritorialStanding } from './un/unTerritorialStandingRepository.js';
+
 const AUTOMATIC_ADMISSION_MEMBER_LIMIT = 2;
 
 async function createUnMembershipRequest(simulationId, payload) {
@@ -50,6 +52,7 @@ async function createUnMembershipRequest(simulationId, payload) {
   await run('BEGIN TRANSACTION;');
 
   try {
+    await ensureUnTerritorialStanding(simulationId, payload.stateId);
     await run(
       `
         INSERT INTO simulation_un_membership_requests (

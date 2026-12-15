@@ -1,6 +1,8 @@
 import { all, run } from '../config/database.js';
 import { logUnMembershipEvent } from './simulationUnSharedRepository.js';
 
+import { ensureUnTerritorialStanding, listStatesBlockedFromUn } from './un/unTerritorialStandingRepository.js';
+
 async function findUnMembershipRequest(simulationId, requestId) {
   const [requestRow] = await all(
     `
@@ -42,6 +44,7 @@ async function markUnMembershipRequestResolved(simulationId, requestId, status, 
 }
 
 async function admitUnMember(simulationId, stateId, timelineRow) {
+  await ensureUnTerritorialStanding(simulationId, stateId);
   await run(
     `
       INSERT OR IGNORE INTO simulation_un_memberships (
@@ -64,7 +67,7 @@ async function admitUnMember(simulationId, stateId, timelineRow) {
 }
 
 async function finalizeUnMembershipRequest(simulationId, requestRow, outcome, timelineRow) {
-  if (outcome === 'accepted') {
+  if (outcome === 'accepted' && !(await listStatesBlockedFromUn(simulationId)).has(Number(requestRow.state_id))) {
     await markUnMembershipRequestResolved(simulationId, Number(requestRow.id), 'approved', timelineRow);
     await admitUnMember(simulationId, Number(requestRow.state_id), timelineRow);
     return;

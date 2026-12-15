@@ -1537,6 +1537,11 @@ class SimulationUnMembershipRepository {
   +endUnMembership(simulationId, stateId, payload)
 }
 
+class UnTerritorialStanding026 <<repository>> {
+  +listStatesBlockedFromUn(simulationId)
+  +ensureUnTerritorialStanding(simulationId, stateId)
+}
+SimulationUnMembershipDecisionRepository --> UnTerritorialStanding026
 class SimulationUnMembershipDecisionRepository {
   +findUnMembershipRequest(simulationId, requestId)
   +ensurePendingUnMembershipRequest(requestRow)

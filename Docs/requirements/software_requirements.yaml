@@ -401,6 +401,10 @@
     1) Prijem: podnosenje zahteva za ulazak otvara glasanje; dok UN ima manje
        od tri aktivne clanice zahtev se usvaja automatski, a nakon toga je
        potrebno 50% + 1 glas aktivnih clanica.
+       Vlada u egzilu nema pravo na prijem ni članstvo. Ustanici mogu tražiti
+       prijem poslije potpisanog mira u ratu ustanka, dok drže priznatu
+       teritoriju. Oba uslova se ponovo provjeravaju pri prijemu. Zahtjevi i
+       članstva bez uslova uklanjaju se u obračunu poteza.
     2) Istupanje i iskljucenje: aktivna clanica mora moci da istupi iz UN
        (dobrovoljno) ili da bude iskljucena, kroz endpoint
        DELETE /api/simulations/:simulationId/un/members/:stateId sa poljem
