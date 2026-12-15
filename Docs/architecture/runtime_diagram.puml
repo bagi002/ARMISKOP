@@ -5342,4 +5342,15 @@ RevanchePolicy804 --> Tension711 : razlog -> +20 napetosti ili null
 Defense711 -> Claim711 : clanica KF: priorityCaptureGoal kada bi inace napala
 KinGrowth805 -> KinGrowth805 : listRevanchePairs -> AI ustanici ulazu 20% kase Infrastruktura u rodjene u gradu mete
 
+
+== REQ-SW-810: Pregled prvih godina partije Balkan 1960 ==
+actor "Analitičar" as Analyst810
+participant "auditBalkan1960.py" as Audit810
+database "SQLite" as Db810
+Analyst810 -> Audit810 : putanja baze, ID partije i broj godina
+Audit810 -> Db810 : otvori bazu samo za čitanje i provjeri scenario
+Audit810 -> Db810 : prihodi po državi i statistika završenih četvrtina
+Audit810 -> Db810 : poveži migracije i demografiju sa završenim četvrtinama
+Audit810 --> Analyst810 : JSON izvještaj, null za nepotpune iznose
+
 @enduml

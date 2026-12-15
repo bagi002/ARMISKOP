@@ -12232,4 +12232,13 @@ class ExileKinGrowthService805 <<module>> {
 }
 ExileKinGrowthService805 --> RevancheRepository804
 
+
+' REQ-SW-810: izvještaj iz sačuvane partije
+class BalkanAudit810 <<script>> {
+  +build_report(db, simulation_id, years)
+  +read_state_years(db, simulation_id, first_year, end_year, current_turn)
+  +read_world_years(db, simulation_id, first_year, end_year, current_turn)
+  +total_for_complete_year(rows, field)
+}
+
 @enduml

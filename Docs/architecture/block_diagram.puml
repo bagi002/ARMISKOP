@@ -3274,4 +3274,9 @@ ClaimUsers711 --> RevanchePolicy804 : pogodna prilika
 KinGrowth805 --> RevancheRepo804 : listRevanchePairs
 KinGrowth805 --> RevanchePolicy804 : kinGrowthBudgetShare
 
+
+' REQ-SW-810: analiza partije Balkan 1960
+component "auditBalkan1960.py\n(izvještaj iz sačuvane partije)" as BalkanAudit810
+BalkanAudit810 --> DB : SQLite samo za čitanje\nstatistika, knjiga prihoda i obračun migracija
+
 @enduml
