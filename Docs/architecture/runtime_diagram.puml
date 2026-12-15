@@ -2933,10 +2933,10 @@ participant "generalPeacePlanner" as Peace469
 participant "unitOrderRepository" as Orders469
 Turn469 -> MoveFight469 : planMoveFight(svijet, parametri)
 MoveFight469 -> MoveFight469 : u miru bez rezerve u bazi; nema neprijatelja ni sektora
-MoveFight469 -> Peace469 : planPeaceDeployment(svijet, slobodne jedinice)
-Peace469 --> MoveFight469 : jedinice po gradovima (prazni pa granicni)
-MoveFight469 --> Turn469 : move naredjenja + napomena "Mir: raspored po gradovima ..."
-Turn469 -> Orders469 : issueGroupOrder(move, issuedBy general) osim istog naredjenja
+MoveFight469 -> Peace469 : planPeaceDeployment(svijet, slobodni blokovi, priprema)
+Peace469 --> MoveFight469 : dostupni gradovi, pokrice i razlozi pojacanja
+MoveFight469 --> Turn469 : novi garnizoni + broj zadrzanih i novih
+Turn469 -> Orders469 : issueGroupOrder(garrison, issuedBy general) osim istog naredjenja
 
 ' REQ-SW-470/471: Vidovi vojske (KoV, RV i PVO, RM)
 participant "generalTurnService" as Turn471
@@ -2978,7 +2978,7 @@ Turn472 -> Defense475 : applyDefenseTurns (potez T+1, kes faze)
 Defense475 -> Plan474 : world.warPlan
 Defense475 -> Defense475 : prepare_attack najblizoj vojsci; kontranapad kada poeni >= prag
 Turn472 -> General474 : applyGeneralTurns
-General474 -> General474 : prepare_attack -> okupljanje na granici (move), bez napada
+General474 -> General474 : prepare_attack -> granični garnizoni uz pokriće gradova (REQ-SW-530)
 PremierTurn472 -> Peace472 : premier.peace
 alt rat izgubljen
   Peace472 -> Pending472 : peace_offer(loss) onome ko drzi najvise nase teritorije
@@ -4699,8 +4699,9 @@ end
 
 ' REQ-SW-530: Mirnodopski raspored po gradovima
 participant "generalPeacePlanner" as Peace530
-Peace530 -> Peace530 : buildCityPosts; sticky; aktivni + formation
-Peace530 -> Peace530 : formation -> garrison u grad (REQ-SW-501)
+Peace530 -> Peace530 : buildCityPosts + reachableComponents
+Peace530 -> Peace530 : pokrij prazne gradove, pojačaj opravdane granice
+Peace530 -> Peace530 : zadrži iste naloge, aktivni + rezervni dobijaju garrison
 
 ' REQ-SW-535: Avijacija mir/rat
 participant "generalAirPlanner" as Air535
@@ -4947,7 +4948,7 @@ UnService717 -> UnService717 : usvojena -> applyUnMemberTaxContributions puni UN
 participant "planReorganize" as Reorg718
 participant "planPeaceDeployment" as Peace718
 Reorg718 -> Reorg718 : planHierarchy(radijus brigade x3 u miru, bar 2 manevarske)
-Peace718 -> Peace718 : ljepljivi gradovi (ne preblizu zauzetom) -> pickSpreadPost(tezina x razmak^2)
+Peace718 -> Peace718 : raspored dostupnih gradova i zadržavanje garnizona prema REQ-SW-530
 
 ' REQ-SW-719: MMF paket
 participant "financeCreditHandlers" as Fin719

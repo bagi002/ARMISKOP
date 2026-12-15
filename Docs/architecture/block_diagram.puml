@@ -1952,14 +1952,16 @@ Powers468 --> Detectors468 : states + vojna moc sveta
 ' REQ-SW-469: Mirnodopski raspored jedinica generala
 component "generalWorldRepository\n(mapa, jedinice, stateNames)" as World469
 component "generalMoveFightPlanner\n(bez sektora -> mir)" as MoveFight469
-component "generalPeacePlanner\n(gradovi + rezervni sastav garrison; REQ-SW-530)" as Peace469
+component "generalPeacePlanner\n(dostupni gradovi, plan garnizona, REQ-SW-530)" as Peace469
+component "generalPeacePosts\n(granicni prioritet: odnos <= -60 ili priprema)" as Posts206
+Peace469 --> Posts206
 component "generalAirPlanner\n(rebase mir/rat; REQ-SW-535)" as Air535
 Peace469 --> Air535
 component "unitOrderRepository\n(naredjenje move, issuedBy general)" as Orders469
 World469 --> MoveFight469 : svijet generala
-MoveFight469 --> Peace469 : slobodne jedinice (brigade rastavljene)
+MoveFight469 --> Peace469 : slobodni blokovi, priprema napada
 Peace469 --> MoveFight469 : jedinica -> grad
-MoveFight469 --> Orders469 : move na grad
+MoveFight469 --> Orders469 : garnizon u gradu
 
 ' REQ-SW-470/471: Vidovi vojske (KoV, RV i PVO, RM)
 component "ArmyGroupEditorModal\n(ArmyBranchField: Vid vojske)" as BranchUi470
@@ -1995,7 +1997,8 @@ TurnReadCacheSchema791 --> DB : sema
 NextTurnService --> ArmyViewScope793 : faza generala
 WarPrep474 --> WarPlanDb474 : save | clear
 DefenseGoals475 --> WarPlanDb474 : world.warPlan
-DefenseGoals475 --> Sectors474 : cilj prepare_attack
+DefenseGoals475 --> Sectors474 : prepare_attack kad mirnodopski raspored ne važi
+DefenseGoals475 --> Posts206 : prepare_attack u mirnodopskom rasporedu
 PremierTurn410 --> PhaseCache476 : withPhaseCache
 CabinetRunner424 --> PhaseCache476 : withPhaseCache (ustanak, prihvacena ponuda brisu)
 
@@ -2097,7 +2100,7 @@ component "General Planners\n(planReserveMoves: svoja teritorija umjesto radijus
 GeneralPlanners496 --> FormationMarch494
 
 ' REQ-SW-497: stabilan mirnodopski raspored i kupovina uz alternative
-component "General Peace Planner\n(sektor po najduzoj granici, ljepljivi blokovi 40 km; REQ-SW-497)" as PeacePlanner497
+note right of Peace469 : REQ-SW-497 čuva postojeća naredjenja za isti garnizon.
 component "General Market Service\n(buyBestAvailable: najbolja ponuda + do 3 alternative; REQ-SW-497)" as GeneralMarket497
 component "Procurement Compose Service\n(marza po cijeni prije vladinog popusta; REQ-SW-497)" as ProcCompose497
 GeneralMarket497 --> ProcCompose497

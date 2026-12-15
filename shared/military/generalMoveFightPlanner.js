@@ -1,6 +1,6 @@
 import { planPeaceAirDeployment, planWarAirRebase } from './generalAirPlanner.js';
 import { resolveEffectiveGoals } from './generalGoals.js';
-import { resolveFreeBlocks } from './generalBlocks.js';
+import { isSameGeneralOrder, resolveFreeBlocks } from './generalBlocks.js';
 import { distanceKm, sumStrengthNear, THREAT_RADIUS_KM } from './generalGeometry.js';
 import { buildGoalSectors } from './generalSectorPlanner.js';
 import { planBattles } from './generalBattlePlanner.js';
@@ -9,18 +9,6 @@ import { planGuerrillaMoves } from './generalGuerrillaPlanner.js';
 import { ARRIVED_KM, assignSectors, moveAction } from './generalSectorAssign.js';
 
 // general.moveFight (REQ-SW-392..394, REQ-SW-559): bitke, rezerva, dodjela sektorima i avijacija.
-
-function peaceDeployAction(block, sector, reason) {
-  if (block.zone === 'formation') {
-    return {
-      groupId: block.id,
-      unitIds: block.unitIds,
-      payload: { type: 'garrison', targetCityId: sector.cityId },
-      reason: `${reason} (rezervni sastav)`
-    };
-  }
-  return moveAction(block, sector.center, reason);
-}
 
 function splitReserve(world, pool, share) {
   const ground = pool.filter((block) => block.kind === 'ground');
@@ -44,30 +32,39 @@ function reserveOrders(world, reserve) {
     .map((block) => moveAction(block, world.baseCell, 'Rezerva: povratak u bazni grad'));
 }
 
-function peaceOrders(world, pool, params, notes) {
-  if (world.enemyStates.size > 0 || params.peaceBorderWatch === false) return [];
+function peaceOrders(world, pool, goals, notes) {
   const activeIds = new Set(pool.flatMap((block) => block.unitIds));
   const formationExtra = resolveFreeBlocks(world, { includeFormation: true })
     .filter((block) => block.zone === 'formation' && !block.unitIds.some((id) => activeIds.has(id)));
   const combined = pool.concat(formationExtra);
-  const { assignments, sectors } = planPeaceDeployment(world, combined);
-  const actions = [];
-  if (!sectors.length) notes.push('Mir: nema svojih gradova za raspored.');
-  else if (!assignments.length) notes.push('Mir: nema slobodnih kopnenih jedinica za raspored po gradovima.');
-  else {
-    const covered = sectors.filter((sector) => sector.count > 0).map((sector) => sector.label);
-    const reserveCount = assignments.filter(({ block }) => block.zone === 'formation').length;
-    notes.push(
-      `Mir: raspored po gradovima (${covered.length}/${sectors.length}): ${covered.slice(0, 8).join(', ')}${covered.length > 8 ? '…' : ''};`
-      + ` jedinica: ${assignments.length}${reserveCount ? ` (rezervni sastav: ${reserveCount})` : ''}.`
-    );
-    actions.push(...assignments.filter(({ block, sector }) => distanceKm(world, block.cell, sector.center) > ARRIVED_KM)
-      .map(({ block, sector }) => peaceDeployAction(block, sector, `${sector.label}: mirnodopski raspored`)));
+  const { assignments, sectors, unassigned } = planPeaceDeployment(world, combined, goals);
+  const units = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
+  const actions = assignments.flatMap(({ block, sector }) => {
+    const payload = { type: 'garrison', targetCityId: sector.cityId };
+    if (isSameGeneralOrder(block.unitIds.map((id) => units.get(id)), payload)) return [];
+    const formation = block.zone === 'formation' ? ' (rezervni sastav)' : '';
+    return [{ groupId: block.id, unitIds: block.unitIds, payload, reason: `${sector.label}: mirnodopski raspored${formation}` }];
+  });
+  if (!sectors.length) notes.push('Mir: nema svojih gradova za garnizon.');
+  const covered = sectors.filter(({ count }) => count > 0);
+  const unitCount = covered.reduce((sum, { count }) => sum + count, 0);
+  const reserveCount = assignments.filter(({ block }) => block.zone === 'formation').length;
+  const priorities = new Set(covered.flatMap(({ reasons }) => reasons));
+  notes.push(
+    `Mir: raspored po gradovima ${covered.length}/${sectors.length}; ${assignments.length} blokova, ${unitCount} jedinica`
+    + ` (rezervni sastav: ${reserveCount} blokova); zadržano ${assignments.length - actions.length}, novih naloga ${actions.length}`
+    + `; bez dostupnog grada ${unassigned}.`
+  );
+  if (covered.length) {
+    const names = covered.slice(0, 8).map(({ label }) => label).join(', ');
+    notes.push(`Gradovi sa planiranim garnizonom: ${names}${covered.length > 8 ? '…' : ''}.`);
   }
+  notes.push(priorities.size
+    ? `Granična prednost: ${[...priorities].join(', ')}.`
+    : 'Granična prednost: nijedna.');
   const airPlan = planPeaceAirDeployment(world, combined);
   notes.push(...airPlan.notes);
-  actions.push(...airPlan.actions);
-  return actions;
+  return actions.concat(airPlan.actions);
 }
 
 function planMoveFight(world, params) {
@@ -82,7 +79,8 @@ function planMoveFight(world, params) {
   const atPeace = world.enemyStates.size === 0 && params.peaceBorderWatch !== false;
   const share = atPeace ? 0 : (defendGoal?.params?.reserveSharePercent ?? params.reserveSharePercent) / 100;
   const reserve = splitReserve(world, pool, share);
-  const { sectors, notes } = buildGoalSectors(world, goals);
+  const sectorGoals = atPeace ? goals.filter((goal) => goal.kind !== 'prepare_attack') : goals;
+  const { sectors, notes } = buildGoalSectors(world, sectorGoals);
   const strategic = sectors.filter((sector) => sector.strategic);
   const regular = sectors.filter((sector) => !sector.strategic);
   const total = pool.concat(reserve).filter((block) => block.kind === 'ground').reduce((sum, block) => sum + block.strength, 0);
@@ -95,8 +93,8 @@ function planMoveFight(world, params) {
     ...assignSectors(world, regular, pool, params, { helpCap, fixedUnits, shortages }),
     ...reserveOrders(world, reserve)
   ];
-  if (!sectors.length) actions.push(...peaceOrders(world, pool, params, notes));
-  else {
+  if (!sectors.length && atPeace) actions.push(...peaceOrders(world, pool, goals, notes));
+  if (sectors.length) {
     const airPlan = planWarAirRebase(world, pool, regular);
     actions.push(...airPlan.actions);
     notes.push(...airPlan.notes);

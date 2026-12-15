@@ -3,8 +3,10 @@ import {
   RELATION_DECAY_SHARE,
   RELATION_MAX,
   RELATION_MIN,
+  relationKey,
   relationPair
 } from '../../../../shared/diplomacy/index.js';
+import { cachedInPhase } from '../cache/phaseCache.js';
 import { adjustReputation } from './reputationRepository.js';
 
 // Odnosi parova drzava i istorija dogadjaja (REQ-SW-361). U dogadjaju je state_a_id akter
@@ -78,6 +80,13 @@ async function listRelationRows(simulationId) {
   return rows.map((row) => ({ stateAId: Number(row.state_a_id), stateBId: Number(row.state_b_id), value: Number(row.value) }));
 }
 
+function loadRelationLookup(simulationId) {
+  return cachedInPhase(`relationOf:${simulationId}`, async () => {
+    const values = new Map((await listRelationRows(simulationId)).map((row) => [relationKey(row.stateAId, row.stateBId), row.value]));
+    return (left, right) => values.get(relationKey(left, right)) ?? 0;
+  });
+}
+
 function mapEventRow(row) {
   return {
     id: Number(row.id),
@@ -113,4 +122,4 @@ async function listRelationEvents(simulationId, { stateId = null, limit = 40, fr
   return rows.map(mapEventRow);
 }
 
-export { adjustRelation, applyDiplomacyEvent, decayRelations, findTurnNumber, listRelationEvents, listRelationRows, mapEventRow, setRelationValue };
+export { adjustRelation, applyDiplomacyEvent, decayRelations, findTurnNumber, listRelationEvents, listRelationRows, loadRelationLookup, mapEventRow, setRelationValue };
