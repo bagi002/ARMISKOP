@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Dodaje pravila promjene boje (REQ-SW-743) partiji u toku koja je nastala iz Balkan 1960 prije te izmjene
 // (npr. simulacija 253) i odmah primjenjuje boju na republike koje su vec izasle iz federacije.
-// Pravila se citaju iz scenarija mape (scenario.colorSchedule u presets/maps/balkan-1960.json); drzave se
+// Pravila se citaju iz scenarija mape (scenario.colorSchedule u presets/maps/balkan-1950.json, ranije balkan-1960); drzave se
 // prepoznaju po imenu sa starta (simulation_state_name_schedules.base_name) ili po trenutnom imenu.
 // Pocetna boja je boja scenarija iz presets (ne trenutna boja u partiji): drzava ciju je boju igrac rucno promijenio
 // ima drugu boju od scenarija pa se preskace. Pravila i neposredne promjene boja upisuju se u JEDNOJ transakciji.
@@ -18,7 +18,7 @@ import { saveStateColorSchedule } from '../src/repositories/stateNames/stateColo
 import { applyStateColorScheduleTurn } from '../src/services/stateNames/stateColorScheduleService.js';
 import { backupDatabase } from './liveCities/backupDatabase.js';
 
-const PRESET = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/presets/maps/balkan-1960.json');
+const PRESET = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/presets/maps/balkan-1950.json');
 
 // Boja scenarija po imenu drzave/clanice (iz mape, ne iz partije).
 function scenarioColors(preset) {

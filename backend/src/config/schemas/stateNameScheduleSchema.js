@@ -30,7 +30,7 @@ async function ensureStateNameScheduleSchema(run, all) {
     );
   `);
   await run('CREATE INDEX IF NOT EXISTS idx_state_name_changes_sim ON simulation_state_name_changes(simulation_id, turn_number);');
-  // REQ-SW-750: istorijski nazivi snaga republika u postojecim Balkan 1960 partijama (jednokratno).
+  // REQ-SW-750: istorijski nazivi snaga republika u postojecim Balkan 1960 / 1950 partijama (jednokratno).
   if (all) await repairBalkanArmyNameEras(run, all);
 }
 

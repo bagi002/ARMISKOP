@@ -20,7 +20,7 @@ test.after(() => server.close());
 
 test('protivponuda mijenja limit samo odobrene kategorije i nagradjuje stvarni ustupak', async () => {
   const simulation = await createSimulationFromTemplate({
-    mapTemplateId: 'balkan-1960',
+    mapTemplateId: 'balkan-1950',
     mode: 'single_player',
     players: [{ name: 'Ana' }],
     stateControl: { s0: 0 }

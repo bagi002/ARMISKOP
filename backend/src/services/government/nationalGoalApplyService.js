@@ -85,7 +85,7 @@ async function applyScenarioStateGoals(simulation, scenario) {
   const idsByName = new Map(simulation.states.map((state) => [state.name, Number(state.id)]));
   const cityIdsByName = await loadCityNameIds(simulation.id);
   const memberHost = await loadMemberHostMap(simulation.id);
-  const startYear = Number(simulation.startYear ?? simulation.currentYear ?? 1960);
+  const startYear = Number(simulation.startYear ?? simulation.currentYear ?? 1950);
 
   for (const [name, entry] of Object.entries(stateGoals)) {
     const stateId = idsByName.get(name);

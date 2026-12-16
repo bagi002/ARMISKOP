@@ -86,7 +86,7 @@ test('zelja ministra je ono sto fali i kad kasa predje priliv ciklusa', async ()
 });
 
 test('prikaz budzeta: rezervisano, fali i razlog; nestaje sa prvim univerzitetom', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const id = Number(game.id);
   const stateId = Number(game.states.find((state) => state.name === 'NR Slovenija').id);
   await run('DELETE FROM simulation_universities WHERE simulation_id = ?;', [id]);

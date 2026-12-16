@@ -3,8 +3,9 @@ import { WEAPON_LIMIT_CATEGORIES } from '../../../../shared/confederation/weapon
 // Limiti po tipu naoruzanja (REQ-SW-754): JSON { kategorija: broj | null }, NULL = KF nije zadala limite.
 // Zateceno stanje: clanice Balkan 1960 partija sa limitom vojnika dobijaju limit jednak naoruzanju koje vec imaju,
 // pa svaki dalji tip moraju ispregovarati. Ostale partije ostaju bez limita po tipu.
+// Issue #327: scenario je preimenovan u Balkan 1950; popravka prepoznaje i staro i novo ime, a id markera ostaje isti.
 const REPAIR_ID = 'confederation-weapon-limits-balkan-1960-v1';
-const MAP_NAMES = ['balkan 1960', 'balkan-1960'];
+const MAP_NAMES = ['balkan 1960', 'balkan-1960', 'balkan 1950', 'balkan-1950'];
 
 async function ensureMemberWeaponLimitSchema(run, all) {
   const columns = await all('PRAGMA table_info(simulation_confederation_members);');
@@ -16,7 +17,7 @@ async function ensureMemberWeaponLimitSchema(run, all) {
   const members = await all(
     `SELECT m.simulation_id, m.member_state_id FROM simulation_confederation_members m
        INNER JOIN simulations s ON s.id = m.simulation_id
-      WHERE LOWER(s.map_name) IN (?, ?) AND m.army_allowed = 1 AND m.army_limit IS NOT NULL AND m.weapon_limits IS NULL;`,
+      WHERE LOWER(s.map_name) IN (${MAP_NAMES.map(() => '?').join(', ')}) AND m.army_allowed = 1 AND m.army_limit IS NOT NULL AND m.weapon_limits IS NULL;`,
     MAP_NAMES
   );
   const repaired = [];

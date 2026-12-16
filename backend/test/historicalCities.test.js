@@ -65,8 +65,8 @@ test('ministar odbrane dodaje zauzimanje trazenih gradova u rat protiv njihovog 
   assert.match(actions[0].reason, /Knin/);
 });
 
-test('Balkan 1960: svaki grad sa spiska nastaje, ima sastav i velicinu; ciljevi koriste postojece gradove', () => {
-  const { template } = getMapTemplate('balkan-1960');
+test('Balkan 1950: svaki grad sa spiska nastaje, ima sastav i velicinu; ciljevi koriste postojece gradove', () => {
+  const { template } = getMapTemplate('balkan-1950');
   const territories = template.states.flatMap((state) => state.memberStates ?? [state]);
   const names = new Set(territories.flatMap((territory) => territory.cities));
   assert.ok(names.size >= 180);
@@ -89,8 +89,8 @@ test('Balkan 1960: svaki grad sa spiska nastaje, ima sastav i velicinu; ciljevi 
     .forEach((goal) => (goal.params.cityNames ?? []).forEach((name) => assert.ok(names.has(name), name)))));
 });
 
-test('Balkan 1960 partija: Knin i Vukovar postoje, Zagreb je veci od Knina, sastav prati scenario', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+test('Balkan 1950 partija: Knin i Vukovar postoje, Zagreb je veci od Knina, sastav prati scenario', async () => {
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const cities = await all('SELECT id, name, population FROM simulation_cities WHERE simulation_id = ?;', [Number(game.id)]);
   const byName = new Map(cities.map((city) => [city.name, city]));
   assert.ok(cities.length >= 180);

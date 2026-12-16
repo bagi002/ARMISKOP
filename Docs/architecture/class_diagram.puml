@@ -10064,7 +10064,8 @@ class MapTemplateFormat578 <<module>> {
 class MapCatalogService578 <<service>> {
   +listMapCatalog(): sazeci
   +getMapTemplate(mapId): sazetak + sablon
-  -summarizeBuiltin(template): comingSoon (osim Balkan 1960)
+  -summarizeBuiltin(template): comingSoon (osim Balkan 1950)
+  +resolveTemplateId(mapId): stari id balkan-1960 -> balkan-1950 (REQ-SW-848)
   .. presets/maps/*.json (uklj. balkan-1997) ..
 }
 ' REQ-SW-640: Balkan 1997 builder ulazi
@@ -12541,4 +12542,12 @@ class ChronicleFrontTemplates840 {
 class BattleStrengthComparisonPolicy840 {
   +buildStrengthComparison() ' push bez estimatedFrontShift
 }
+
+' REQ-SW-848: scenario Balkan 1950 i stari id
+note right of MapCatalogService578
+  REQ-SW-848: LEGACY_TEMPLATE_IDS vodi "balkan-1960" i "Balkan 1960"
+  (simulations.map_name starih partija) na balkan-1950; findMapTemplateByName
+  i getMapTemplate koriste isti alias. Preset: start 1950, doprinos 100%,
+  confederationRules.universityControl = federal za sest republika.
+end note
 @enduml

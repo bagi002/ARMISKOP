@@ -35,7 +35,14 @@ function createTemplateLoader(directory) {
 
 const loadBuiltinTemplates = createTemplateLoader(PRESET_DIR);
 
-const PLAYABLE_BUILTIN_SCENARIOS = new Set(['balkan-1960']);
+const PLAYABLE_BUILTIN_SCENARIOS = new Set(['balkan-1950']);
+// Stari id / prikazno ime preimenovanih mapa (Issue #327): partije i skripte sa "Balkan 1960" nalaze Balkan 1950.
+const LEGACY_TEMPLATE_IDS = new Map([['balkan-1960', 'balkan-1950'], ['balkan 1960', 'balkan-1950']]);
+
+function resolveTemplateId(mapId) {
+  const id = String(mapId ?? '').trim();
+  return LEGACY_TEMPLATE_IDS.get(id.toLowerCase()) ?? id;
+}
 
 function summarizeBuiltin(template) {
   return { ...summarizeMapTemplate(template, 'builtin'), comingSoon: !PLAYABLE_BUILTIN_SCENARIOS.has(template.id) };
@@ -46,15 +53,17 @@ function listMapCatalog() {
 }
 
 function getMapTemplate(mapId) {
-  const template = loadBuiltinTemplates().get(String(mapId));
+  const template = loadBuiltinTemplates().get(resolveTemplateId(mapId));
   if (!template) throw Object.assign(new Error('Mapa nije pronadjena.'), { statusCode: 404 });
   return { ...summarizeBuiltin(template), template };
 }
 
-// Lookup po id ili prikaznom imenu (simulations.map_name cuva template.name).
+// Lookup po id ili prikaznom imenu (simulations.map_name cuva template.name); staro ime vodi na novu mapu.
 function findMapTemplateByName(mapName) {
   const needle = String(mapName ?? '').trim().toLowerCase();
   if (!needle) return null;
+  const legacy = LEGACY_TEMPLATE_IDS.get(needle);
+  if (legacy) return loadBuiltinTemplates().get(legacy) ?? null;
   for (const template of loadBuiltinTemplates().values()) {
     if (template.id === needle || String(template.name).trim().toLowerCase() === needle) {
       return template;
@@ -63,4 +72,4 @@ function findMapTemplateByName(mapName) {
   return null;
 }
 
-export { PRESET_DIR, createTemplateLoader, findMapTemplateByName, getMapTemplate, listMapCatalog };
+export { PRESET_DIR, createTemplateLoader, findMapTemplateByName, getMapTemplate, listMapCatalog, resolveTemplateId };

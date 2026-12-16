@@ -37,7 +37,7 @@ async function addUnit(simulationId, armyId, name) {
 }
 
 test('clanica formira formacije po limitu KF, a poslije izlaska ih spaja u glavnu vojsku', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const id = Number(game.id);
   const hr = Number(game.states.find((state) => state.name === 'NR Hrvatska').id);
   await run('UPDATE simulations SET current_year = 1984 WHERE id = ?;', [id]);
@@ -76,7 +76,7 @@ test('clanica formira formacije po limitu KF, a poslije izlaska ih spaja u glavn
 });
 
 test('clanica bez osnovne formacije prvo dobija TO, ne MUP', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const id = Number(game.id);
   const sr = Number(game.states.find((state) => state.name === 'NR Srbija').id);
   await run('UPDATE simulations SET current_year = 1975 WHERE id = ?;', [id]);

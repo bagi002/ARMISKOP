@@ -12,7 +12,7 @@ import { saveMandateOptionRow, savePremierMayTune } from '../../repositories/gov
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 
 // Sirocad: vec ima neki AI mandat, vojsku, a nema defense.generals (REQ-SW-559).
-// Drzava bez ikakvih mandata (igrac) se ne dira — inace seed "Balkan 1960" / rucna igra
+// Drzava bez ikakvih mandata (igrac) se ne dira — inace seed "Balkan 1950" / rucna igra
 // dobije Full AI cim se kreira vojska i prodje potez.
 
 async function listOrphanMilitaryStates(simulationId) {

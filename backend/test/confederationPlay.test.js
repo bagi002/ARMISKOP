@@ -43,7 +43,7 @@ test('slotovi: KF + republike + ostale drzave', () => {
 
 test('SP: vodjenje KF daje samo KF; republike su AI', async () => {
   const result = await create({
-    mapTemplateId: 'balkan-1960', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 }
+    mapTemplateId: 'balkan-1950', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 }
   });
   assert.equal(result.status, 201, JSON.stringify(result.json));
   const byName = Object.fromEntries(result.json.data.states.map((state) => [state.name, state]));
@@ -61,13 +61,13 @@ test('SP: vodjenje KF daje samo KF; republike su AI', async () => {
 
 test('SP: vodjenje republike daje samo tu clanicu; KF je AI', async () => {
   const ownership = chooseSingleOwnership(
-    (await import('../src/services/maps/mapCatalogService.js')).getMapTemplate('balkan-1960').template,
+    (await import('../src/services/maps/mapCatalogService.js')).getMapTemplate('balkan-1950').template,
     's0m3'
   );
   assert.equal(ownership.s0m3, 0);
   assert.equal(ownership.s0, 'ai');
   const result = await create({
-    mapTemplateId: 'balkan-1960', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: ownership
+    mapTemplateId: 'balkan-1950', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: ownership
   });
   assert.equal(result.status, 201, JSON.stringify(result.json));
   const byName = Object.fromEntries(result.json.data.states.map((state) => [state.name, state]));
@@ -79,7 +79,7 @@ test('SP: vodjenje republike daje samo tu clanicu; KF je AI', async () => {
 
 test('jednokratni prelaz KF -> republika u SP', async () => {
   const created = await create({
-    mapTemplateId: 'balkan-1960', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 }
+    mapTemplateId: 'balkan-1950', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 }
   });
   const simulationId = Number(created.json.data.id);
   const playerId = created.json.data.players[0].id;

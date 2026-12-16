@@ -118,7 +118,7 @@ test('REQ-SW-729: alliance_with forsira savez i spusta prag za 5 uz jak favor', 
 });
 
 test('Balkan 1997/1960 template stateGoals se normalizuju', () => {
-  for (const id of ['balkan-1997', 'balkan-1960']) {
+  for (const id of ['balkan-1997', 'balkan-1950']) {
     const { template } = getMapTemplate(id);
     assert.ok(template.scenario.stateGoals, id);
     assert.ok(Object.keys(template.scenario.stateGoals).length >= 5, id);
@@ -199,10 +199,10 @@ test('goalSchedule policy: resolveGoalsAtSchedule mijenja samo kad se raspon pro
   assert.equal(after.goals[0].kind, 'independence');
 });
 
-test('Balkan 1960: KF doprinos 63, bez UN/vojske, teznje 1980/1985', () => {
-  const { template } = getMapTemplate('balkan-1960');
+test('Balkan 1950: KF doprinos 100, univerziteti pod KF, bez UN/vojske, rasporedi od 1950, teznje 1980/1985', () => {
+  const { template } = getMapTemplate('balkan-1950');
   const yu = template.states.find((state) => state.name === 'FNR Jugoslavija');
-  assert.ok(yu?.memberStates?.every((member) => Number(member.contributionPercent) === 63));
+  assert.ok(yu?.memberStates?.every((member) => Number(member.contributionPercent) === 100));
   const budgets = template.states.flatMap((state) => [
     Number(state.startingBudgetEur),
     ...(state.memberStates ?? []).map((member) => Number(member.startingBudgetEur))
@@ -227,7 +227,16 @@ test('Balkan 1960: KF doprinos 63, bez UN/vojske, teznje 1980/1985', () => {
   for (const name of ['NR Slovenija', 'NR Hrvatska', 'NR Bosna i Hercegovina', 'NR Srbija', 'NR Crna Gora', 'NR Makedonija']) {
     assert.equal(rules[name].unAllowed, false, name);
     assert.equal(rules[name].armyAllowed, false, name);
+    assert.equal(rules[name].universityControl, 'federal', name);
+    assert.equal(rules[name].stanceSchedule[0].fromYear, 1950, name);
   }
+  // Issue #327: prvi raspon ciljeva svake drzave pocinje 1950; Rumunija u doba Informbiroa nema savez sa FNRJ.
+  for (const [name, entry] of Object.entries(template.scenario.stateGoals)) {
+    if (entry.goalSchedule) assert.equal(entry.goalSchedule[0].fromYear, 1950, name);
+  }
+  const romania = template.scenario.stateGoals['NR Rumunija'].goalSchedule;
+  assert.equal(romania[0].goals.some((goal) => goal.kind === 'alliance_with'), false);
+  assert.equal(romania[1].fromYear, 1960);
   const hr = template.scenario.stateGoals['NR Hrvatska'];
   assert.ok(hr.goalSchedule.some((band) => band.fromYear === 1980 && band.goals[0].kind === 'independence'));
   const hercegBosna = (goal) => goal.kind === 'form_state' && goal.params.formedStateName === 'Herceg Bosna';
@@ -251,7 +260,7 @@ test('Balkan 1960: KF doprinos 63, bez UN/vojske, teznje 1980/1985', () => {
   assert.deepEqual(rs.params.cityNames, ['Banja Luka', 'Bijeljina', 'Prijedor', 'Foca']);
   assert.ok(rsk);
   assert.deepEqual(rsk.params.cityNames, ['Knin', 'Glina', 'Benkovac', 'Vukovar']);
-  // Na startu 1960 jos nije independence — teznja krece kasnije.
+  // Na startu 1950 jos nije independence — teznja krece kasnije.
   assert.equal(hr.goals[0].kind, 'status_quo');
 });
 

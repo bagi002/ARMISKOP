@@ -22,7 +22,7 @@ await initializeDatabase();
 const server = app.listen(0);
 test.after(() => server.close());
 
-const BUILTIN_EMPTY_START = ['balkan-1960', 'srednja-evropa', 'zapadna-evropa', 'skandinavija'];
+const BUILTIN_EMPTY_START = ['balkan-1950', 'srednja-evropa', 'zapadna-evropa', 'skandinavija'];
 const BUILTIN_WITH_SCENARIO = [...BUILTIN_EMPTY_START, 'balkan-1997'];
 
 test('ugradjene evropske mape imaju scenario: sve drzave bez vojske, planirana imena, jednaka infrastruktura', () => {
@@ -94,9 +94,9 @@ test('nova igra iz ugradjene mape: 0 vojski (osim BiH entiteta 1997), 0 fabrika,
   }
 });
 
-test('Balkan 1960 upisuje savezni doprinos i početne odnose bez novih sporazuma', async () => {
+test('Balkan 1950 upisuje savezni doprinos 100%, univerzitete pod KF, UN 1950 i početne odnose bez novih sporazuma', async () => {
   const { id, states } = await createSimulationFromTemplate({
-    mapTemplateId: 'balkan-1960',
+    mapTemplateId: 'balkan-1950',
     mode: 'single_player',
     players: [{ name: 'Igrac' }],
     stateControl: { s0: 0 }
@@ -104,10 +104,19 @@ test('Balkan 1960 upisuje savezni doprinos i početne odnose bez novih sporazuma
   const byName = new Map(states.map((state) => [state.name, state.id]));
   const federation = byName.get('FNR Jugoslavija');
   const members = await all(
-    'SELECT contribution_percent FROM simulation_confederation_members WHERE simulation_id = ? AND confederation_state_id = ?;',
+    'SELECT contribution_percent, university_control FROM simulation_confederation_members WHERE simulation_id = ? AND confederation_state_id = ?;',
     [id, federation]
   );
-  assert.deepEqual(members.map((member) => member.contribution_percent), Array(6).fill(63));
+  // Issue #327: start 1950 - republike daju sav budzet KF, a KF upravlja njihovim univerzitetima.
+  assert.deepEqual(members.map((member) => member.contribution_percent), Array(6).fill(100));
+  assert.deepEqual(members.map((member) => member.university_control), Array(6).fill('federal'));
+  const [simulation] = await all('SELECT start_year, map_name FROM simulations WHERE id = ?;', [id]);
+  assert.deepEqual({ ...simulation }, { start_year: 1950, map_name: 'Balkan 1950' });
+  // U UN su 1950. samo FNRJ i Grcka; Albanija, Bugarska, Madjarska i Rumunija ulaze tek 1955.
+  const unRows = await all('SELECT state_id FROM simulation_un_memberships WHERE simulation_id = ?;', [id]);
+  const unNames = new Set(unRows.map((row) => states.find((state) => state.id === row.state_id)?.name));
+  assert.ok(unNames.has('FNR Jugoslavija') && unNames.has('Kraljevina Grcka'));
+  for (const name of ['NR Albanija', 'NR Bugarska', 'NR Rumunija', 'Madjarska']) assert.equal(unNames.has(name), false, name);
   const relations = await all(
     'SELECT state_a_id, state_b_id, value FROM simulation_relations WHERE simulation_id = ? AND (state_a_id = ? OR state_b_id = ?);',
     [id, federation, federation]
@@ -123,15 +132,15 @@ test('Balkan 1960 upisuje savezni doprinos i početne odnose bez novih sporazuma
   assert.deepEqual(treaties, []);
 });
 
-test('Balkan 1960: popisne težine raspoređuju istu populaciju i dodaju Nevesinje i Konjic u NR BiH', async () => {
-  const { template } = getMapTemplate('balkan-1960');
+test('Balkan 1950: popisne težine raspoređuju istu populaciju i dodaju Nevesinje i Konjic u NR BiH', async () => {
+  const { template } = getMapTemplate('balkan-1950');
   const federation = template.states.find(({ type }) => type === 'confederation');
   const bosnia = federation.memberStates.find(({ name }) => name === 'NR Bosna i Hercegovina');
   const owners = new Map(template.geography.landCells.map((cell, index) => [cell, template.geography.holders[index]]));
   const bosniaHolder = `s0m${federation.memberStates.indexOf(bosnia)}`;
 
   const simulation = await createSimulationFromTemplate({
-    mapTemplateId: 'balkan-1960',
+    mapTemplateId: 'balkan-1950',
     mode: 'single_player',
     players: [{ name: 'Igrac' }],
     stateControl: { s0: 0 }

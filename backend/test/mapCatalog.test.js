@@ -11,7 +11,7 @@ process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), '
 const { initializeDatabase } = await import('../src/config/database.js');
 const { createSimulationRecord } = await import('./nationalityTestFactory.js');
 const { findSimulationMap } = await import('../src/repositories/simulationMapRepository.js');
-const { listMapCatalog, getMapTemplate } = await import('../src/services/maps/mapCatalogService.js');
+const { listMapCatalog, getMapTemplate, findMapTemplateByName } = await import('../src/services/maps/mapCatalogService.js');
 const { toCreationPayload, validateMapTemplate, summarizeMapTemplate } = await import('../src/services/maps/mapTemplateFormat.js');
 const { default: app } = await import('../src/app.js');
 
@@ -21,15 +21,15 @@ const server = app.listen(0);
 const baseUrl = `http://127.0.0.1:${server.address().port}/api/maps`;
 test.after(() => server.close());
 
-const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/seedBalkan1960.js');
+const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/seedBalkan1950.js');
 
 test('GET /api/maps vraca bar 3 ugradjene mape sa stabilnim ID-jem, imenom i opisom', async () => {
   const response = await fetch(baseUrl);
   assert.equal(response.status, 200);
   const { data } = await response.json();
   assert.ok(data.length >= 3);
-  assert.deepEqual(data.filter((entry) => entry.source === 'builtin' && !entry.comingSoon).map(({ id }) => id), ['balkan-1960']);
-  for (const id of ['balkan-1960', 'westeros', 'srednja-evropa']) {
+  assert.deepEqual(data.filter((entry) => entry.source === 'builtin' && !entry.comingSoon).map(({ id }) => id), ['balkan-1950']);
+  for (const id of ['balkan-1950', 'westeros', 'srednja-evropa']) {
     const map = data.find((entry) => entry.id === id);
     assert.ok(map, id);
     assert.ok(map.name && map.description, id);
@@ -37,7 +37,7 @@ test('GET /api/maps vraca bar 3 ugradjene mape sa stabilnim ID-jem, imenom i opi
     assert.equal(map.outdated, false);
     assert.ok(map.totalKm2 > 0 && map.stateCount >= 2);
   }
-  const detail = await fetch(`${baseUrl}/balkan-1960`);
+  const detail = await fetch(`${baseUrl}/balkan-1950`);
   assert.equal(detail.status, 200);
   const balkan = (await detail.json()).data;
   // FNR Jugoslavija, Bugarska, Grcka, Albanija, Rumunija i Madjarska (7226fce).
@@ -71,6 +71,16 @@ test('svaka mapa prolazi validaciju i kreira simulaciju; isti sablon daje identi
   }
 });
 
+test('Balkan 1950 pocinje 1950; stari id i ime Balkan 1960 vode na isti scenario (Issue #327)', async () => {
+  const { template } = getMapTemplate('balkan-1950');
+  assert.equal(template.name, 'Balkan 1950');
+  assert.equal(template.suggestedStartYear, 1950);
+  assert.equal(getMapTemplate('balkan-1960').template, template);
+  assert.equal(findMapTemplateByName('Balkan 1960'), template);
+  assert.equal(findMapTemplateByName('Balkan 1950'), template);
+  assert.equal((await fetch(`${baseUrl}/balkan-1960`)).status, 200);
+});
+
 test('neispravan sablon se odbija postojecim pravilima; stara verzija generatora je outdated', () => {
   const { template } = getMapTemplate('westeros');
   assert.throws(() => validateMapTemplate({ ...template, id: 'Los ID' }), /ID mape/);
@@ -80,10 +90,10 @@ test('neispravan sablon se odbija postojecim pravilima; stara verzija generatora
   assert.equal(summarizeMapTemplate({ ...template, generatorVersion: 'hex-v0' }, 'builtin').outdated, true);
 });
 
-test('seedBalkan1960.js cita preset i nema duple podatke mape', () => {
+test('seedBalkan1950.js cita preset i nema duple podatke mape', () => {
   const source = fs.readFileSync(SCRIPT, 'utf8');
-  assert.match(source, /getMapTemplate\('balkan-1960'\)/);
-  for (const duplicate of ['balkan-1960.json', 'Beograd', 'territoryKm2: 128', '#003893']) assert.ok(!source.includes(duplicate), duplicate);
+  assert.match(source, /getMapTemplate\('balkan-1950'\)/);
+  for (const duplicate of ['balkan-1950.json', 'Beograd', 'territoryKm2: 128', '#003893']) assert.ok(!source.includes(duplicate), duplicate);
 });
 
 test('katalog ucitava izmijenjen preset bez restarta (REQ-SW-578, REQ-SW-640)', async () => {

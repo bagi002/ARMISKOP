@@ -2368,7 +2368,7 @@ TurnRefresh577 --> UiKit571
 
 
 ' REQ-SW-578: katalog mapa
-component "Ugradjene mape (presets/maps/*.json: Balkan 1960, Srednja Evropa, Zapadna Evropa, Skandinavija, Westeros)" as MapPresets578
+component "Ugradjene mape (presets/maps/*.json: Balkan 1950, Srednja Evropa, Zapadna Evropa, Skandinavija, Westeros)" as MapPresets578
 component "Katalog mapa (mapTemplateFormat, mapCatalogService, GET /api/maps; REQ-SW-578)" as MapCatalog578
 component "Ekran Mape + MapPreview (mini-pregled iz seed-a preko workera rasporeda)\nMapTileActions: Nova igra (primary) + Uredi; REQ-SW-605" as MapsUi578
 MapCatalog578 --> MapPresets578
@@ -2402,7 +2402,7 @@ TemplateCreate579 --> AiStates574 : bootstrapAiState
 ' REQ-SW-606 / REQ-SW-608: scenario mape (vojske, imena, infrastruktura, odnosi, sporazumi)
 component "shared/game/mapScenario + mapScenarioNames\n(normalizeMapScenario, armyNames, startingInfrastructure)" as MapScenario606
 component "scenarioApplyService\n(vojske scenarija + udjeli + opciono personnel/unitType;\narmyNames ne prave vojske; jednaka infrastruktura;\nAI bez dogenerisane vojske; pocetni odnosi i sporazumi)" as ScenarioApply606
-component "Ugradjene mape (Balkan 1960/Srednja/Zapadna/Skandinavija)\narmies:[], armyNames, startingInfrastructure=50\nBalkan 1960: doprinos 63% i odnosi FNRJ sa pet susjeda\n(REQ-SW-608); Balkan 1997: specijalne policije RS/FBiH\ndo 500 (REQ-SW-640)" as BuiltinScenarios608
+component "Ugradjene mape (Balkan 1950/Srednja/Zapadna/Skandinavija)\narmies:[], armyNames, startingInfrastructure=50\nBalkan 1950: doprinos 100%, univerziteti federal i odnosi FNRJ sa pet susjeda\n(REQ-SW-608); Balkan 1997: specijalne policije RS/FBiH\ndo 500 (REQ-SW-640)" as BuiltinScenarios608
 TemplateCreate579 --> ScenarioApply606
 ScenarioApply606 --> MapScenario606
 ScenarioApply606 --> AiStates574 : bootstrapAiState(createArmy)
@@ -2931,7 +2931,7 @@ note right of NamePolicy709: Balkan 1960 od 1973. bira naziv Grčka Republika. S
 ' REQ-SW-750 / REQ-SW-751: istorijski nazivi snaga republika i jedna formacija clanice
 component "plannedArmyNames\n(loadPlannedArmyNames: naziv perioda iz rasporeda)" as Planned750
 component "defensePlanService\n(createArmy / armyBalance / generals za clanicu KF)" as DefensePlan751
-component "stateNameScheduleRepair\n(jednokratno: Balkan 1960 partije)" as Repair750
+component "stateNameScheduleRepair\n(jednokratno: Balkan 1960/1950 partije)" as Repair750
 component "memberFormationService\n(formacije clanice + gasenje poslije izlaska)" as FormService751
 component "memberFormationPlanner\n(shared/military: planMemberFormations,\nplanFormationConsolidation)" as FormPlanner751
 component "mapScenarioMemberFormations\n(scenario.memberFormations)" as FormScenario751
@@ -3409,4 +3409,11 @@ Lobby847 --> DB : secession_lobby (+3 odnos), simulation_un_resolutions
 
 component "Bitka bez pomeraja (REQ-SW-840)" as NoShift840
 NoShift840 --> DB : front_shift ostaje u bazi, ali se ne prikazuje ni tumaci
+
+' REQ-SW-848: scenario Balkan 1950 (Issue #327)
+component "presets/maps/balkan-1950.json\n(start 1950, rasporedi od 1950, UN: FNRJ + Grcka,\ndoprinos 100%, universityControl federal)" as Balkan1950Preset848
+component "mapCatalogService\n(LEGACY_TEMPLATE_IDS: balkan-1960 / Balkan 1960 -> balkan-1950)" as LegacyAlias848
+LegacyAlias848 --> Balkan1950Preset848 : getMapTemplate / findMapTemplateByName (stare partije)
+Balkan1950Preset848 --> DB : contribution_percent 100, university_control federal (nova partija)
+Repair750 --> DB : map_name IN (Balkan 1960, Balkan 1950), isti marker
 @enduml

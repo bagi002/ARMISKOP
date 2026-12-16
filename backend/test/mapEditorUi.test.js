@@ -99,14 +99,14 @@ test('prepreke za raspored i cuvanje, i nesacuvane izmjene', () => {
 
 test('biblioteka: svaka mapa se uredjuje, ugradjena kao osnova nove; brise se samo moja; moje mape prve', () => {
   // Ugradjena dostupna mapa se otvara kao osnova nove mape, a ugradjena u pripremi nema akcije.
-  assert.deepEqual(resolveMapActions({ id: 'balkan-1960', source: 'builtin', comingSoon: false }), {
+  assert.deepEqual(resolveMapActions({ id: 'balkan-1950', source: 'builtin', comingSoon: false }), {
     canEdit: true,
     editLabel: 'Uredi kao novu',
     canDelete: false,
     canDuplicate: true,
-    editPath: '/maps/balkan-1960/edit',
+    editPath: '/maps/balkan-1950/edit',
     newGameLabel: 'Nova igra',
-    newGamePath: '/simulations/new?map=balkan-1960'
+    newGamePath: '/simulations/new?map=balkan-1950'
   });
   const upcoming = { id: 'balkan-1997', source: 'builtin', comingSoon: true };
   const upcomingActions = resolveMapActions(upcoming);

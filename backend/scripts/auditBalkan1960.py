@@ -1,4 +1,4 @@
-"""Izvještaj iz završene istorije partije Balkan 1960, bez izmjene baze."""
+"""Izvještaj iz završene istorije partije Balkan 1960 ili Balkan 1950, bez izmjene baze."""
 
 import argparse
 import json
@@ -7,6 +7,7 @@ from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
 
+SCENARIO_STARTS = {("Balkan 1960", 1960), ("Balkan 1950", 1950)}
 QUARTERS = {1, 4, 7, 10}
 REGULAR_INCOME = (
     "territory_income", "city_tax", "factory_profit", "diaspora_tax", "confederation_contribution"
@@ -113,8 +114,9 @@ def build_report(db, simulation_id, years):
         "SELECT name, map_name, start_year, turn_number FROM simulations WHERE id = ?",
         (simulation_id,),
     ).fetchone()
-    if simulation is None or simulation["map_name"] != "Balkan 1960" or simulation["start_year"] != 1960:
-        raise ValueError("Izaberite partiju Balkan 1960 koja počinje 1960. godine.")
+    # Issue #327: scenario je preimenovan u Balkan 1950 (start 1950); stare partije Balkan 1960 i dalje važe.
+    if simulation is None or (simulation["map_name"], simulation["start_year"]) not in SCENARIO_STARTS:
+        raise ValueError("Izaberite partiju Balkan 1960 (start 1960) ili Balkan 1950 (start 1950).")
     first_year = simulation["start_year"]
     end_year = first_year + years - 1
     window = (simulation_id, first_year, end_year, simulation["turn_number"])
@@ -131,7 +133,7 @@ def build_report(db, simulation_id, years):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("database", type=Path, help="putanja do SQLite baze ili kopije")
-    parser.add_argument("simulation_id", type=int, help="ID partije Balkan 1960")
+    parser.add_argument("simulation_id", type=int, help="ID partije Balkan 1960 / 1950")
     parser.add_argument("--years", type=int, choices=range(1, 11), default=10)
     args = parser.parse_args()
     database_uri = args.database.resolve().as_uri() + "?mode=ro"

@@ -49,8 +49,8 @@ test('validacija rasporeda boja i scenarija', () => {
   assert.deepEqual(Object.keys(pruneMapScenario({ colorSchedule: { A: SCHEDULE, Z: SCHEDULE } }, ['A']).colorSchedule), ['A']);
 });
 
-test('Balkan 1960: republika ostaje u boji federacije do izlaska, pa dobija svoju boju koja se cuva i vidi na mapi', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+test('Balkan 1950: republika ostaje u boji federacije do izlaska, pa dobija svoju boju koja se cuva i vidi na mapi', async () => {
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const id = Number(game.id);
   const ids = Object.fromEntries(game.states.map((state) => [state.name, Number(state.id)]));
   const colorOf = async (stateId) => (await all('SELECT color FROM simulation_states WHERE id = ?;', [stateId]))[0].color;
@@ -82,7 +82,7 @@ test('Balkan 1960: republika ostaje u boji federacije do izlaska, pa dobija svoj
 });
 
 test('rucni izbor boje: kroz izmjenu drzave, i povratak na zadnju automatsku boju, raspored ne pregazi', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const id = Number(game.id);
   const bih = game.states.find((state) => state.name === 'NR Bosna i Hercegovina');
   const stateId = Number(bih.id);
@@ -111,7 +111,7 @@ test('rucni izbor boje: kroz izmjenu drzave, i povratak na zadnju automatsku boj
 });
 
 test('izmjena drzave bez promjene boje ne gasi automatsku promjenu', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const id = Number(game.id);
   const hr = game.states.find((state) => state.name === 'NR Hrvatska');
   const [{ color }] = await all('SELECT color FROM simulation_states WHERE id = ?;', [hr.id]);
@@ -122,7 +122,7 @@ test('izmjena drzave bez promjene boje ne gasi automatsku promjenu', async () =>
 });
 
 test('skripta za partiju u toku: boja scenarija je pocetna, rucno obojena republika se ne dira, sve u jednoj transakciji', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const id = Number(game.id);
   const ids = Object.fromEntries(game.states.map((state) => [state.name, Number(state.id)]));
   const colorOf = async (stateId) => (await all('SELECT color FROM simulation_states WHERE id = ?;', [stateId]))[0].color;

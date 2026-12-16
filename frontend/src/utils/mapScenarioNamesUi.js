@@ -16,7 +16,7 @@ function withNameChanges(scenario, stateName, list) {
 function addNameChange(scenario, stateName, startYear) {
   const list = listNameChanges(scenario, stateName);
   const lastYear = [...list].reverse().find((entry) => entry.fromYear != null)?.fromYear;
-  const fromYear = lastYear != null ? lastYear + 1 : (Number(startYear) || 1960) + 1;
+  const fromYear = lastYear != null ? lastYear + 1 : (Number(startYear) || 1950) + 1;
   return withNameChanges(scenario, stateName, [...list, { fromYear, name: '' }]);
 }
 

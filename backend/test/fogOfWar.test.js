@@ -89,7 +89,7 @@ test('UI magle: celije pod maglom, putanja i oznaka; bez magle nista', () => {
 });
 
 test('API /map: SP igrac dobija maglu i samo vidljive tudje jedinice; GM sve', async () => {
-  const sp = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 } });
+  const sp = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 } });
   const record = await getMap(sp.id, sp.players[0].id);
   assert.ok(record.fog && Array.isArray(record.fog.visibleCells) && record.fog.visibleCells.length > 0);
   assert.ok(record.fog.visibleCells.length < record.map.landCells.length, 'dio kopna je pod maglom');
@@ -101,7 +101,7 @@ test('API /map: SP igrac dobija maglu i samo vidljive tudje jedinice; GM sve', a
   const spectator = await getMap(sp.id);
   assert.ok(spectator.fog, 'posmatrac bez sjedista takodje dobija maglu');
 
-  const gm = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const gm = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const gmRecord = await getMap(gm.id);
   assert.equal(gmRecord.fog, null);
   assert.ok(gmRecord.units.length >= record.units.length);
