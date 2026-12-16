@@ -9851,7 +9851,9 @@
     nizi od mirnog procenta u mandatu foreign.consent (podrazumijevano
     25% umjesto 30%, opseg 5-45%). Primjenjuje se i kad glasanje odredi
     rat. Rat, podjela i upis procenta i ciljne vojske u krizu izvrsavaju
-    se u istoj transakciji.
+    se u istoj transakciji. Issue #322 (REQ-SW-844): na uneseni ili ratni
+    procenat dodaje se jos 10 procentnih poena (mir podrazumijevano 40%,
+    rat 35%); u krizu se upisuje stvarni procenat.
 
 - id: REQ-SW-527
   name: Privremena direktna kontrola osvojene teritorije od strane konfederacije
@@ -9895,8 +9897,9 @@
   description: >
     Kada istekne sporazum prava prolaza nastao mirnim odgovorom na
     nezavisnost, federalne jedinice koje su jos na teritoriji republike
-    trpe: 50% snage (ljudstvo i naoruzanje) svake takve jedinice odvaja se
-    u novu jedinicu vojske republike, a preostalih 50% se prinudno povlaci
+    trpe: 60% snage (ljudstvo i naoruzanje; 50% + 10 p.p. po REQ-SW-844)
+    svake takve jedinice odvaja se u novu jedinicu vojske republike, a
+    preostalih 40% se prinudno povlaci
     na svoju ili federalnu teritoriju (bazna / glavna celija). Ako jedinica
     ne moze da se podijeli zbog minimalnog ljudstva, cijela se povlaci.
     Kriza nezavisnosti tada prelazi u status resolved.
@@ -14383,7 +14386,9 @@
     zavrsava rat za sve ucesnike. AI ocjenjuje okupirane celije i snagu obje
     strane sa aktivnim saveznicima. Strana koja ima jasnu prednost na terenu
     ili je najmanje tri puta jaca odbija ustupak statusa. Pri pat poziciji
-    AI moze nuditi privremeni prekid vatre.
+    AI moze nuditi privremeni prekid vatre. Issue #322: republika duze
+    odbija povratak (REQ-SW-845), a KF posle predugog rata priznaje
+    nezavisnost (REQ-SW-846).
 
 - id: REQ-SW-764
   name: Gerila kupuje puske i brzo pravi prvu jedinicu
@@ -15411,3 +15416,62 @@
     uz odnos sa KF ispod 30 (npr. Makedonija sa 64%). Prisilno vracena
     republika (npr. Hrvatska) ne ceka slabost KF: koristi svaku priliku noviju
     od svog povratka.
+
+- id: REQ-SW-844
+  name: Veci udio federalnih jedinica prelazi republici pri raspadu
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #322 (potvrda vlasnika). Dopuna REQ-SW-526 i REQ-SW-530. Pri
+    svakom raspadu jedinica na teritoriji republike koja se otcjepljuje
+    republici prelazi 10 procentnih poena vise ljudstva i naoruzanja nego
+    ranije (apsolutno, najvise 100%). Mirno rjesenje: uneseni procenat
+    (10-50) + 10, podrazumijevano 40%. Rat: procenat mandata - 5 + 10,
+    podrazumijevano 35%. Istek prava prolaza: 60% umjesto 50%. Bonus je
+    konstanta SECESSION_SPLIT_BONUS_PERCENT; u krizu i izvjestaj se upisuje
+    stvarni procenat.
+
+- id: REQ-SW-845
+  name: Republika u ratu za nezavisnost duze odbija povratak u konfederaciju
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #322. Dopuna REQ-SW-763. AI republika u ratu za nezavisnost ne
+    nudi i ne prihvata povratak u konfederaciju prije 8 poteza rata (2
+    godine). Posle toga odustaje tek kada KF drzi bar prag premijera + 30
+    procentnih poena njene zvanicne teritorije (podrazumijevano 50%, najvise
+    90%), uz ostale uslove gubitka fronta (protivnik drzi vise celija, bez
+    visestruke nadmoci republike). Ako KF drzi bar 90% teritorije republike
+    (slom), republika odustaje odmah. Ponudu priznanja nezavisnosti
+    republika uvijek prihvata. KF i dalje koristi prag premijera za svoj
+    gubitak.
+
+- id: REQ-SW-846
+  name: Konfederacija priznaje nezavisnost posle predugog rata
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #322. Dopuna REQ-SW-763. Kada rat za nezavisnost traje bar 12
+    poteza (3 godine, kao predug rat ustanka od 36 mjeseci), a republika jos
+    ne gubi rat po pravilu REQ-SW-845, AI konfederacija prihvata ponudu
+    priznanja nezavisnosti i sama je nudi republici (ponuda "rat predugo
+    traje": status quo, bez reparacija). AI republika tada nudi isto
+    konfederaciji, pa i KF igraca dobija ponudu. Svaki izvor podrske
+    republici (REQ-SW-847) skracuje prag za 1 potez, najvise 4 (najmanje 8
+    poteza). Ako republika gubi rat, KF ceka njenu predaju. Izuzeci rata
+    ustanka (REQ-SW-796, Issue #158/#308) ostaju nepromijenjeni.
+
+- id: REQ-SW-847
+  name: Lobiranje republike u ratu za nezavisnost u UN i kod drugih republika
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #322. Dok AI republika ratuje za nezavisnost, njena UN politika
+    (foreign.un) lobira: trazi clanstvo u UN, mandat UN vojske za svoju
+    stranu, mirovnu misiju i sankcije protivniku bez obzira na zastavice
+    mandata. Svaki potez popravlja odnos za +3 (dogadjaj "Lobiranje za
+    nezavisnost", jednom po potezu za par) sa svakom drugom republikom iste
+    konfederacije (clanice i ranije otcijepljene republike) koja nije na
+    strani KF u tom ratu. Izvori podrske za REQ-SW-846: usvojen mandat UN
+    vojske za stranu republike, usvojena mirovna misija UN u tom ratu i
+    svaka druga republika sa odnosom prema republici bar 25.

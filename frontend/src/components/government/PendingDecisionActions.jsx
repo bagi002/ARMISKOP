@@ -1,6 +1,6 @@
 import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useState } from 'react';
-import { INDEPENDENCE_VOTE_KIND, JOIN_VOTE_KIND, PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
+import { INDEPENDENCE_VOTE_KIND, JOIN_VOTE_KIND, PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SECESSION_SPLIT_BONUS_PERCENT, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
 import { OFFER_ANSWER_KIND } from '../../../../shared/diplomacy/index.js';
 import { GameButton } from '../ui';
 import RightsProposeActions from './RightsProposeActions';
@@ -31,7 +31,7 @@ function IndependenceActions({ busy, onAnswer, deferButton }) {
     <div className="gov-decision-actions has-fields">
       <NumberField label={`Prolaz (poteza, ${PASSAGE_TURNS.min}-${PASSAGE_TURNS.max})`} min={PASSAGE_TURNS.min} max={PASSAGE_TURNS.max}
         value={draft.passageTurns} busy={busy} onChange={(passageTurns) => setDraft((prev) => ({ ...prev, passageTurns }))} />
-      <NumberField label={`Raspad jedinica (%, ${SPLIT_PERCENT.min}-${SPLIT_PERCENT.max})`} min={SPLIT_PERCENT.min} max={SPLIT_PERCENT.max}
+      <NumberField label={`Raspad jedinica (%, ${SPLIT_PERCENT.min}-${SPLIT_PERCENT.max}; republici ide +${SECESSION_SPLIT_BONUS_PERCENT} p.p.)`} min={SPLIT_PERCENT.min} max={SPLIT_PERCENT.max}
         value={draft.splitPercent} busy={busy} onChange={(splitPercent) => setDraft((prev) => ({ ...prev, splitPercent }))} />
       <div className="gov-decision-buttons">
         <GameButton variant="primary" disabled={busy || !canPeaceful} title={!canPeaceful ? 'Unesi broj poteza prolaza i procenat raspada' : undefined}

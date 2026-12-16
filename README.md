@@ -307,8 +307,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - pravilom da jedna drzava ne moze biti clanica dve konfederacije
   - proglasenjem nezavisnosti clanice (Upravljanje): clanstvo se odmah prekida, preostale clanice glasaju
     o ratu ili mirnom razlazu (REQ-SW-802), a konfederacija izvrsava ishod ili bira sama kada nema glasova; mirno
-    rjesenje (obavezan unos N poteza prolaza i % raspada jedinica); po isteku prolaza 50% snage
-    preostalih federalnih jedinica ide republici, 50% se prinudno povlaci
+    rjesenje (obavezan unos N poteza prolaza i % raspada jedinica; republici ide +10 p.p., REQ-SW-844); po isteku
+    prolaza 60% snage preostalih federalnih jedinica ide republici, 40% se prinudno povlaci
   - formiranjem nove republike-clanice: na Upravljanju konfederacije dugme
     "Formiraj republiku..." (modal sa mapom; obavezan izbor celija konfederacije ili clanica;
     podrazumevano se odmah priznaje zvanicna granica da gradovi ne budu okupirani)
@@ -1780,7 +1780,15 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - AI konfederacija na proglasenje nezavisnosti odgovara ratom kada je bar 1.2x jaca. Miran razlaz je moguc bez te
   nadmoci, uz odnos bar 30, ili kada vec ratuje a u republici nema vece manjine naroda koji ostaju u KF.
 - Pri otvaranju rata dio federalnih jedinica na teritoriji republike odmah prelazi u njenu vojsku (REQ-SW-526).
-  Ratni procenat je 5 procentnih poena nizi od mirnog procenta u mandatu (podrazumijevano 25% umjesto 30%).
+  Ratni procenat je 5 procentnih poena nizi od mirnog procenta u mandatu. Issue #322 (REQ-SW-844): na svaki procenat
+  raspada dodaje se 10 procentnih poena (podrazumijevano mir 40%, rat 35%, istek prolaza 60%).
+- Republika duze odbija povratak (REQ-SW-845): ne prije 8 poteza rata, pa tek kada KF drzi prag premijera + 30 p.p.
+  (podrazumijevano 50%) njene teritorije; kod 90% okupacije odustaje odmah.
+- KF priznaje nezavisnost posle predugog rata (REQ-SW-846): od 12 poteza rata, ako republika ne gubi, KF nudi i prihvata
+  priznanje. Svaki izvor podrske republici skracuje prag za 1 potez (najvise 4).
+- Lobiranje (REQ-SW-847): AI republika u ratu kroz UN politiku trazi clanstvo, mandat, misiju i sankcije, i svaki potez
+  popravlja odnos (+3) sa drugim republikama KF van rata. Podrska: mandat UN za republiku, misija UN u ratu i republike
+  sa odnosom bar 25.
 - U tom ratu o miru pregovaraju samo konfederacija i republika; kada KF potpise izlaz, izlaze i njene clanice.
 - Nema perioda cekanja (REQ-SW-786): i vracena republika moze odmah ponovo proglasiti nezavisnost. Sprecava je samo
   bitka u ratu u kojem ucestvuje i konfederacija.

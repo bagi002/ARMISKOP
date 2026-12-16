@@ -5570,4 +5570,22 @@ else
   Rep839 -> Rep839 : zelja >= 70%
 end
 
+participant "AI republika u ratu za nezavisnost" as Rep847
+participant "AI konfederacija" as Kf846
+Rep847 -> Rep847 : foreign.un: planSecessionLobby -> +3 odnos sa drugim republikama (jednom po potezu)
+Rep847 -> Rep847 : UN: clanstvo, mandat za svoju stranu, misija, sankcije (SECESSION_UN_LOBBY_PARAMS)
+Rep847 -> Rep847 : premier.peace: loadSecessionWarContext -> {trajanje, podrska}
+alt trajanje < 8 i KF drzi < 90% republike
+  Rep847 -> Rep847 : ne nudi i ne prihvata povratak (REQ-SW-845)
+else KF drzi >= prag + 30 p.p. (50%) ili >= 90%
+  Rep847 -> Kf846 : ponuda loss: povratak u KF
+end
+Kf846 -> Kf846 : assessConfederationFatigue: prag 12 - min(4, podrska) poteza
+alt rat dovoljno dug i republika ne gubi
+  Kf846 -> Rep847 : ponuda fatigue: priznanje nezavisnosti (status quo)
+  Rep847 -> Kf846 : i republika nudi priznanje (KF igraca dobija pregovor)
+  Kf846 -> Kf846 : decideSecessionOutcome: prihvata nezavisnost (REQ-SW-846)
+end
+Kf846 -> Rep847 : raspad jedinica pri otcjepljenju: mir 40%, rat 35%, istek prolaza 60% (REQ-SW-844)
+
 @enduml

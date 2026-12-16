@@ -1,5 +1,6 @@
-import { outcomeForWinner } from '../../../../shared/confederation/index.js';
-import { hasDecisiveLead } from '../../../../shared/government/index.js';
+import {
+  assessSecessionLoss, assessSecessionWarFatigue, isLosingFrontAt, outcomeForWinner
+} from '../../../../shared/confederation/index.js';
 
 function assessSecessionFront(war, stateId, map, points, memberIds = []) {
   const side = war.sides.A.includes(stateId) ? 'A' : 'B';
@@ -28,15 +29,31 @@ function assessSecessionFront(war, stateId, map, points, memberIds = []) {
 }
 
 function losingSecessionFront(front, params) {
-  return front.theyHold > front.weHold
-    && !hasDecisiveLead(front.ourPoints, front.theirPoints)
-    && front.ourTerritory > 0
-    && front.theyHold * 100 >= front.ourTerritory * params.lostTerritoryPercent;
+  return isLosingFrontAt(front, params.lostTerritoryPercent);
 }
 
-function describeSecessionLoss(front, params) {
+function secessionRole(crisis, stateId) {
+  return Number(stateId) === Number(crisis.republicStateId) ? 'republic' : 'confederation';
+}
+
+// Issue #322: republika duze odbija povratak (REQ-SW-845); KF koristi prag premijera.
+function assessSecessionLossFor(crisis, stateId, front, params, duration = 0) {
+  return assessSecessionLoss({ role: secessionRole(crisis, stateId), front, duration }, params);
+}
+
+function losingSecessionFrontFor(crisis, stateId, front, params, duration = 0) {
+  return assessSecessionLossFor(crisis, stateId, front, params, duration).losing;
+}
+
+// KF posle predugog rata priznaje nezavisnost dok republika ne gubi (REQ-SW-846); front je iz ugla KF.
+function assessConfederationFatigue(front, params, { duration = 0, lobbySupport = 0 } = {}) {
+  const republicLoss = assessSecessionLoss({ role: 'republic', front: opposingSecessionFront(front), duration }, params);
+  return assessSecessionWarFatigue({ duration, lobbySupport, republicLosing: republicLoss.losing });
+}
+
+function describeSecessionLoss(front, params, threshold = params.lostTerritoryPercent) {
   const percent = (100 * front.theyHold / front.ourTerritory).toFixed(1);
-  return `okupirano ${front.theyHold} od ${front.ourTerritory} zvaničnih ćelija (${percent}%, prag ${params.lostTerritoryPercent}%)`;
+  return `okupirano ${front.theyHold} od ${front.ourTerritory} zvaničnih ćelija (${percent}%, prag ${threshold}%)`;
 }
 
 function opposingSecessionFront(front) {
@@ -47,13 +64,21 @@ function opposingSecessionFront(front) {
   };
 }
 
-function decideSecessionOutcome(crisis, stateId, outcome, front, params) {
+// context = { duration, lobbySupport }: potezi rata i podrska republici (Issue #322).
+function decideSecessionOutcome(crisis, stateId, outcome, front, params, context = {}) {
   if (outcome === outcomeForWinner(crisis, stateId)) {
     return { accept: true, reason: 'ponuda priznaje nas cilj rata' };
   }
-  const accept = losingSecessionFront(front, params);
-  return { accept, reason: accept ? 'gubimo dovoljno teritorije da prihvatimo ishod'
-    : 'na terenu jos nema uslova da odustanemo od cilja rata' };
+  if (secessionRole(crisis, stateId) === 'confederation') {
+    const fatigue = assessConfederationFatigue(front, params, context);
+    if (fatigue.tooLong) return { accept: true, reason: fatigue.reason };
+  }
+  const loss = assessSecessionLossFor(crisis, stateId, front, params, context.duration ?? 0);
+  if (loss.losing) return { accept: true, reason: 'gubimo dovoljno teritorije da prihvatimo ishod' };
+  return { accept: false, reason: loss.reason ?? 'na terenu jos nema uslova da odustanemo od cilja rata' };
 }
 
-export { assessSecessionFront, decideSecessionOutcome, describeSecessionLoss, losingSecessionFront, opposingSecessionFront };
+export {
+  assessConfederationFatigue, assessSecessionFront, assessSecessionLossFor, decideSecessionOutcome, describeSecessionLoss,
+  losingSecessionFront, losingSecessionFrontFor, opposingSecessionFront, secessionRole
+};
