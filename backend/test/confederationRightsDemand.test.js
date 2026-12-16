@@ -94,7 +94,7 @@ test('plan: agresivnost zavisi od odnosa i postojecih prava', () => {
 
 test('SP: AI republika na pulsu salje zahtjev; premijer prihvati (i kontra doprinos)', async () => {
   const simulation = await createSimulationFromTemplate({
-    mapTemplateId: 'balkan-1960',
+    mapTemplateId: 'balkan-1950',
     mode: 'single_player',
     players: [{ name: 'Ana' }],
     stateControl: { s0: 0 }
@@ -132,7 +132,7 @@ test('SP: AI republika na pulsu salje zahtjev; premijer prihvati (i kontra dopri
 
 test('odbijanje zahtjeva ne mijenja doprinos, ali pogorsava odnos', async () => {
   const simulation = await createSimulationFromTemplate({
-    mapTemplateId: 'balkan-1960',
+    mapTemplateId: 'balkan-1950',
     mode: 'single_player',
     players: [{ name: 'Ana' }],
     stateControl: { s0: 0 }

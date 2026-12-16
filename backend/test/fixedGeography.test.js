@@ -11,7 +11,7 @@ import { buildMapSavePayload, templateToDraft } from '../../frontend/src/utils/m
 import { buildTemplateFromEditor } from '../src/services/maps/mapTemplateDraft.js';
 
 // Gotova geografija predefinisane mape (REQ-SW-594): provjera, povrsine, polozaji, pregled i zakljucan editor.
-const balkan = JSON.parse(readFileSync(new URL('../src/presets/maps/balkan-1960.json', import.meta.url), 'utf8'));
+const balkan = JSON.parse(readFileSync(new URL('../src/presets/maps/balkan-1950.json', import.meta.url), 'utf8'));
 const tiny = { cols: 4, rows: 3, landCells: [0, 1, 4, 5, 6], holders: ['s0', 's0', 's1', 's1', 's1'] };
 
 test('geografija se provjerava: celije u mrezi, bez ponavljanja, svaka sa poznatom drzavom', () => {
@@ -25,7 +25,7 @@ test('geografija se provjerava: celije u mrezi, bez ponavljanja, svaka sa poznat
   assert.ok(anchors.get('s0').x < anchors.get('s1').x || anchors.get('s0').y < anchors.get('s1').y);
 });
 
-test('Balkan 1960 ima stvarnu geografiju: povrsine odgovaraju celijama, gradovi su na celijama svoje drzave', () => {
+test('Balkan 1950 ima stvarnu geografiju: povrsine odgovaraju celijama, gradovi su na celijama svoje drzave', () => {
   const km2 = geographyKm2(normalizeFixedGeography(balkan.geography));
   const territories = balkan.states.flatMap((state, index) => (state.memberStates
     ? state.memberStates.map((member, memberIndex) => [`s${index}m${memberIndex}`, member])
@@ -44,7 +44,7 @@ test('pregled crta gotovu geografiju, a mapa se otvara u editoru', () => {
   const result = computeLayoutResult(preview.request);
   assert.equal(result.cells.length, balkan.geography.landCells.length);
   assert.deepEqual(result.keys, balkan.geography.holders);
-  assert.equal(resolveMapActions({ id: 'balkan-1960', source: 'builtin', fixedGeography: true }).canEdit, true);
+  assert.equal(resolveMapActions({ id: 'balkan-1950', source: 'builtin', fixedGeography: true }).canEdit, true);
 });
 
 test('cetka: dodijeli drzavi samo kopno, dodaj kopno iz mora, napravi more', () => {

@@ -28,7 +28,7 @@ async function call(method, url, { playerId, body } = {}) {
 
 async function createBalkanMp() {
   const created = await call('POST', '', {
-    body: { mapTemplateId: 'balkan-1960', mode: 'multiplayer', players: [{ name: 'Ana' }, { name: 'Boris' }], stateControl: { s0: 0, s1: 1 } }
+    body: { mapTemplateId: 'balkan-1950', mode: 'multiplayer', players: [{ name: 'Ana' }, { name: 'Boris' }], stateControl: { s0: 0, s1: 1 } }
   });
   assert.equal(created.status, 201, JSON.stringify(created.json));
   const simulation = created.json.data;

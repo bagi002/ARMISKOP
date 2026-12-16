@@ -22,7 +22,7 @@ const load = (relative) => loadFrontendModule(fileURLToPath(new URL(`../../front
 
 async function createGame() {
   const simulation = await createSimulationFromTemplate({
-    mapTemplateId: 'balkan-1960', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 }
+    mapTemplateId: 'balkan-1950', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 }
   });
   const id = Number(simulation.id);
   const stateId = (name) => Number(simulation.states.find((state) => state.name === name).id);

@@ -65,9 +65,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari
   tokeni nisu dozvoljeni van fajlova tokena (`stylesConsolidation.test.js`). Igra je namijenjena iskljucivo za PC.
-- Stvarna geografija (REQ-SW-594): "Balkan 1960" i "Balkan 1997" imaju stvarne granice, gradove i rijeke (Natural Earth);
+- Stvarna geografija (REQ-SW-594): "Balkan 1950" i "Balkan 1997" imaju stvarne granice, gradove i rijeke (Natural Earth);
   u editoru mapa korak Raspored ima cetku (dodijeli drzavi, dodaj kopno, napravi more), a svaka generisana mapa se moze zamrznuti
-- Ugradjene mape (REQ-SW-595, REQ-SW-640): Balkan 1960, Balkan 1997 (bez Jugoslavije; BiH = RS+FBiH; +Madjarska),
+- Ugradjene mape (REQ-SW-595, REQ-SW-640): Balkan 1950 (ranije Balkan 1960), Balkan 1997 (bez Jugoslavije; BiH = RS+FBiH; +Madjarska),
   Srednja Evropa 2000, Zapadna Evropa 2000 i Skandinavija 2000 sa stvarnom geografijom, plus Westeros i Srebrno more.
   Nova stvarna mapa se pravi iz Natural Earth GeoJSON-a (github.com/nvkelso/natural-earth-vector, folder geojson):
   `node backend/scripts/maps/buildRealMapPreset.js backend/scripts/maps/configs/<mapa>.json <folder-sa-geojson>`
@@ -136,12 +136,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Single player (REQ-SW-580, Beta): partija iz "Nova igra" sa jednom drzavom igraca; sjediste se bira samo, traka
   pise "Igras kao <drzava>", a HUD ima veliko "Zavrsi potez" (Enter ili razmak) i "Moja drzava". Potez se izvrsava
   odmah (bitke po podrazumijevanom predlogu), AI drzave vode svoje vlade, a tudje drzave i vojske su samo za citanje
-- Katalog mapa (REQ-SW-578, REQ-SW-605): za novu igru Balkan 1960 je trenutno jedini dostupan ugrađeni scenario. Ostali ugrađeni scenariji imaju zasivljene kartice s kosom trakom **Uskoro** u katalogu i pri izboru nove igre.
-  Glavni meni -> "Mape" prikazuje ugradjene mape (Balkan 1960, Balkan 1997,
+- Katalog mapa (REQ-SW-578, REQ-SW-605): za novu igru Balkan 1950 je trenutno jedini dostupan ugrađeni scenario. Ostali ugrađeni scenariji imaju zasivljene kartice s kosom trakom **Uskoro** u katalogu i pri izboru nove igre.
+  Glavni meni -> "Mape" prikazuje ugradjene mape (Balkan 1950, Balkan 1997,
   Westeros, Srebrno more i tri evropske regije) sa mini-pregledom; na plocici je primarno **"Nova igra"**
   (`/simulations/new?map=<id>`), a Uredi je sekundarno (Enter takodje pokrece Novu igru). Wizard cita `?map=` i
   preskace korak izbora mape. Mape su JSON u `backend/src/presets/maps/` (API `GET /api/maps`, `GET /api/maps/:mapId`);
-  `node backend/scripts/seedBalkan1960.js` / `seedBalkan1997.js` prave partije iz ugradjenih balkanskih mapa
+  `node backend/scripts/seedBalkan1950.js` / `seedBalkan1997.js` prave partije iz ugradjenih balkanskih mapa
 - Izmisljeni kontinent Srebrno more (REQ-SW-628): ugradjena mapa "Srebrno more: Carstvo i kraljevine" - rucno nacrtan svijet sa
   Zlatnim Carstvom (konfederacija cetiri kraljevine oko Srebrnog mora) i sest nezavisnih drzava, rijekama, jezerima i
   scenarijem (vojske, savezi, neprijateljstva). Mapa se ponovo pravi sa `node backend/scripts/maps/buildFantasyMapPreset.js`
@@ -150,7 +150,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   drzave: `armies` (tacan spisak vojski `{ name, budgetSharePercent }`, `[]` = drzava bez vojske), `armyNames`
   (samo imena koja ce drzava kasnije davati, bez kreiranja vojski), `startingInfrastructure` (isti nivo za sve
   gradove), `relations` (`{ a, b, value }`, -100..100) i `treaties` (`{ kind, a, b, terms }`). Nova igra ih
-  primjenjuje u svakom modu; drzava van scenarija dobija vojsku kao ranije. Ugradjene mape Balkan 1960, Balkan 1997,
+  primjenjuje u svakom modu; drzava van scenarija dobija vojsku kao ranije. Ugradjene mape Balkan 1950, Balkan 1997,
   Srednja / Zapadna Evropa i Skandinavija pocinju bez vojski, fabrika i univerziteta, sa jednakom infrastrukturom (50)
 - Pocetna stranica simulacije sa:
   - nazivom simulacije
@@ -290,9 +290,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     zajedno sa biasom i zeljom
     pomjera pragove KF: jaka separatisticka clanica dobija ustupke i mir, slaba separatisticka cvrst stav i
     rat na nezavisnost, slaba lojalna stroza prava; zelja do 50% je teznja ka autonomiji i ne ucjenjuje KF (REQ-SW-741); KF bez igraca jednom godisnje mijenja odnos prema clanici.
-    Balkan 1960 (SFRJ) ima istorijske rasporede stava i nacionalnih ciljeva (REQ-SW-688 / REQ-SW-704 / REQ-SW-705):
-    članice počinju s doprinosom od 63% bruto prihoda poteza, bez UN-a i vojske. To je početna
-    vrijednost za igru, prema udjelu saveznog budžeta u ukupnim javnim prihodima 1960.
+    Balkan 1950 (FNRJ/SFRJ) ima istorijske rasporede stava i nacionalnih ciljeva (REQ-SW-688 / REQ-SW-704 / REQ-SW-705):
+    članice počinju 1950. s doprinosom od 100% bruto prihoda poteza, univerzitetima pod KF, bez UN-a
+    i vojske (centralizovana FNRJ, REQ-SW-848; ranije 63% za start 1960).
     Startni budžet svih država i članica je 0. Odnosi FNRJ sa pet susjeda razlikuju se na početku partije.
     mapa ukljucuje Madjarsku; od 1980 HR/MK (i SI) teze nezavisnosti, BiH od 1985
     (teznja = AI bias, ne instant izlazak); Srbija od 1990 protect_kin + form_state RSK pa RS
@@ -2107,8 +2107,17 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    **GitHub Issues** (tiketi; REQ-SW-636/639/724). Tok rada: `CONTRIBUTING.md`.
 4. Za kreiranje Issue-a iz igre podesi `ARMISKOP_GITHUB_TOKEN` / `GITHUB_TOKEN` ili `gh auth login`.
 
-## Scenarij Balkan 1960 (REQ-SW-564)
-Jednokratna seed skripta pravi novu simulaciju "Balkan 1960" sa ugradjenom
+## Scenarij Balkan 1950 (REQ-SW-564, REQ-SW-848)
+Scenario (ranije "Balkan 1960", Issue #327) pocinje **1950.** godine (id `balkan-1950`):
+
+- republike FNRJ na startu daju **100%** bruto prihoda federaciji i univerziteti su im pod KF
+  (`universityControl: federal`);
+- rasporedi stava republika i ciljeva drzava pocinju 1950, kasnije istorijske godine su iste;
+- u UN su na startu samo FNRJ i Grcka (Albanija, Bugarska, Madjarska i Rumunija clanstvo traze u igri);
+- partije kreirane kao "Balkan 1960" rade dalje: stari id `balkan-1960` i ime "Balkan 1960"
+  vode na isti scenario, a postojece partije se ne mijenjaju.
+
+Jednokratna seed skripta pravi novu simulaciju "Balkan 1950" sa ugradjenom
 mapom FNR Jugoslavije i susjeda:
 
 - FNR Jugoslavija — igrac (mandati iskljuceni)
@@ -2117,7 +2126,7 @@ mapom FNR Jugoslavije i susjeda:
 Pokretanje (backend mora biti zaustavljen ili baza dostupna za pisanje):
 
 ```bash
-cd backend && node scripts/seedBalkan1960.js
+cd backend && node scripts/seedBalkan1950.js
 ```
 
 Skripta ispisuje `simulationId` i putanju mape `/simulations/<id>/map`.
@@ -2125,7 +2134,7 @@ Skripta ispisuje `simulationId` i putanju mape `/simulations/<id>/map`.
 ### Pregled privrede i migracija (REQ-SW-810)
 
 Skripta čita SQLite bazu i ispisuje JSON izvještaj za do deset godina partije
-Balkan 1960. Putanja u primjeru može biti kopija baze, a 253 je ID partije.
+Balkan 1960 (start 1960) ili Balkan 1950 (start 1950). Putanja u primjeru može biti kopija baze, a 253 je ID partije.
 
 ```bash
 python3 backend/scripts/auditBalkan1960.py backend/data/armiskop.sqlite 253 --years 10
@@ -2141,7 +2150,7 @@ državama. Mjeri selidbe, pa se ista osoba može pojaviti više puta.
 - Mapa sa spiskom imena gradova stvara **svaki** imenovani grad (do 40 po teritoriji); broj po povrsini
   vazi samo bez imena. `population` u `scenario.cities` je istorijska velicina grada i odredjuje koliki
   dio stanovnistva drzave dobija grad.
-- Balkan 1960 ima 211 gradova, uključujući Nevesinje i Konjic. U šest jugoslovenskih republika
+- Balkan 1950 ima 211 gradova, uključujući Nevesinje i Konjic. U šest jugoslovenskih republika
   model raspoređuje isti ukupni broj stanovnika prema veličini opština i gradskih područja iz popisa 1961.
   Pojedina mjesta predstavljaju okolnu opštinu. Izmjene se primjenjuju pri kreiranju nove partije.
 - Geografski obuhvat uključuje Krajinu, Slavoniju, Bosnu, Vojvodinu, Sandžak, Kosovo i zapadnu Makedoniju,
@@ -2153,7 +2162,7 @@ državama. Mjeri selidbe, pa se ista osoba može pojaviti više puta.
 - Novi gradovi u gotovu mapu (pa osvjezavanje scenarija):
 
 ```bash
-node backend/scripts/maps/addPresetCities.js balkan-1960
+node backend/scripts/maps/addPresetCities.js balkan-1950
 node backend/scripts/maps/applyPresetNationalities.js
 ```
 

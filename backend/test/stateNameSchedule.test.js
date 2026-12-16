@@ -37,8 +37,8 @@ test('validacija rasporeda imena', () => {
   assert.deepEqual(normalizeScenarioNameSchedules({ A: [{ fromYear: '1963', name: ' B ' }] }, known).nameSchedule, { A: [{ fromYear: 1963, name: 'B' }] });
 });
 
-test('Balkan 1960: SFRJ i SR republike 1963, izlazak, rucno ime i krnja federacija', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+test('Balkan 1950: SFRJ i SR republike 1963, izlazak, rucno ime i krnja federacija', async () => {
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const id = Number(game.id);
   const ids = Object.fromEntries(game.states.map((state) => [state.name, Number(state.id)]));
   const nameOf = async (stateId) => (await all('SELECT name FROM simulation_states WHERE id = ?;', [stateId]))[0].name;
@@ -78,7 +78,7 @@ test('Balkan 1960: SFRJ i SR republike 1963, izlazak, rucno ime i krnja federaci
 test('prijem odmah primjenjuje scenario i na državu bez početnog članstva', async () => {
   const { admitConfederationMemberRecord } = await import('../src/services/confederation/confederationMembershipAdminService.js');
   const { saveStateNameSchedule } = await import('../src/repositories/stateNames/stateNameScheduleRepository.js');
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const federation = game.states.find(({ name }) => name === 'FNR Jugoslavija');
   const candidate = game.states.find(({ name }) => name === 'NR Rumunija');
   const schedule = [{ event: 'confederation_membership', name: 'Rumunija u federaciji' }];

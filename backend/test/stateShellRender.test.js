@@ -32,7 +32,7 @@ async function get(url) {
 }
 
 async function loadState() {
-  const response = await fetch(`${apiUrl}/simulations`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mapTemplateId: 'balkan-1960', mode: 'gm' }) });
+  const response = await fetch(`${apiUrl}/simulations`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mapTemplateId: 'balkan-1950', mode: 'gm' }) });
   const simulation = (await response.json()).data;
   const serbia = simulation.states.find((state) => state.name === 'NR Srbija');
   const record = await get(`/simulations/${simulation.id}/states/${serbia.id}/economy`);

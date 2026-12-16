@@ -41,7 +41,7 @@ test('koraci: mod -> mapa -> drzave -> brifing, bez generatora i dekora', () => 
 test('?map= preskace korak izbora mape naprijed i nazad', () => {
   assert.equal(resolveInitialWizardStep({}), 0);
   assert.equal(resolveInitialWizardStep({ mode: 'gm' }), 1);
-  assert.equal(resolveInitialWizardStep({ mode: 'gm', mapId: 'balkan-1960' }), 2);
+  assert.equal(resolveInitialWizardStep({ mode: 'gm', mapId: 'balkan-1950' }), 2);
   assert.equal(resolveWizardStepIndex(0, 1, { skipMap: true }), 2);
   assert.equal(resolveWizardStepIndex(2, -1, { skipMap: true }), 0);
   assert.equal(resolveWizardStepIndex(0, 1, { skipMap: false }), 1);

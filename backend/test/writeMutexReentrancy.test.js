@@ -66,7 +66,7 @@ test('paralelni runExclusive ceka dok traje request lock (nema false-reentry)', 
 
 test('PUT confederation-contributions u single_player zavrsava (gate + runExclusive)', async () => {
   const simulation = await createSimulationFromTemplate({
-    mapTemplateId: 'balkan-1960',
+    mapTemplateId: 'balkan-1950',
     mode: 'single_player',
     players: [{ name: 'Ana' }],
     stateControl: { s0: 0 }

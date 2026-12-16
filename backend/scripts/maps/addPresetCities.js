@@ -5,7 +5,7 @@
 // Celija = najbliza slobodna celija te teritorije stvarnoj lokaciji. Sastav i broj stanovnika idu u
 // nationalities/<id>.json, pa applyPresetNationalities.js prepisuje scenario mape. Ponovno pokretanje preskace
 // gradove koji vec postoje.
-// Pokretanje: node backend/scripts/maps/addPresetCities.js balkan-1960 && node backend/scripts/maps/applyPresetNationalities.js
+// Pokretanje: node backend/scripts/maps/addPresetCities.js balkan-1950 && node backend/scripts/maps/applyPresetNationalities.js
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,7 +34,7 @@ function assertShares(name, shares) {
 
 function main() {
   const mapId = process.argv[2];
-  if (!mapId) throw new Error('Navedi id mape, npr. balkan-1960.');
+  if (!mapId) throw new Error('Navedi id mape, npr. balkan-1950.');
   const presetFile = path.join(PRESET_DIR, `${mapId}.json`);
   const nationalFile = path.join(SCRIPT_DIR, 'nationalities', `${mapId}.json`);
   const preset = readJson(presetFile);

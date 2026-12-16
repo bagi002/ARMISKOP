@@ -75,10 +75,10 @@ test('Single player: tacno jedna igracka drzava; AI drzave imaju vojsku i mandat
 });
 
 test('Multiplayer: 2-8 igraca, svaki sa drzavom; AI drzave dobijaju vojske i mandate', async () => {
-  const idle = await create({ mapTemplateId: 'balkan-1960', mode: 'multiplayer', players: players(2), stateControl: { s0: 0, s1: 0 } });
+  const idle = await create({ mapTemplateId: 'balkan-1950', mode: 'multiplayer', players: players(2), stateControl: { s0: 0, s1: 0 } });
   assert.match(idle.json.message, /Igrac 2 nema nijednu drzavu/);
-  assert.equal((await create({ mapTemplateId: 'balkan-1960', mode: 'multiplayer', players: players(1), stateControl: { s0: 0 } })).status, 400);
-  const result = await create({ mapTemplateId: 'balkan-1960', mode: 'multiplayer', players: players(2), stateControl: { s0: 0, s1: 1 } });
+  assert.equal((await create({ mapTemplateId: 'balkan-1950', mode: 'multiplayer', players: players(1), stateControl: { s0: 0 } })).status, 400);
+  const result = await create({ mapTemplateId: 'balkan-1950', mode: 'multiplayer', players: players(2), stateControl: { s0: 0, s1: 1 } });
   assert.equal(result.status, 201, JSON.stringify(result.json));
   const setup = await stateSetup(Number(result.json.data.id));
   assert.equal(setup['FNR Jugoslavija'].mandates, 0);
