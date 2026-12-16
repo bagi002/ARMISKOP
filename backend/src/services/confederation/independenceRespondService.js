@@ -1,7 +1,8 @@
 import {
   INDEPENDENCE_STATUS,
   requirePassageTurns,
-  requireSplitPercent
+  requireSplitPercent,
+  withSecessionSplitBonus
 } from '../../../../shared/confederation/index.js';
 import { resolveTreatyEndTurn } from '../../../../shared/diplomacy/index.js';
 import {
@@ -22,6 +23,7 @@ import { listRemainingFederalStateIds, loadNamedState } from './independenceServ
 import { clearCollapseSchedule } from '../../repositories/confederation/confederationCollapseScheduleRepository.js';
 
 const WAR_SPLIT_REDUCTION = 5;
+// Issue #322: u ratu i u miru republici prelazi +10 p.p. (mandat 30% -> mir 40%, rat 35%).
 
 async function splitUnitsOnRepublic(simulationId, confederation, republic, { splitPercent, targetArmyId = null }) {
   return applySecessionUnitSplits(simulationId, {
@@ -55,7 +57,7 @@ async function respondIndependenceWithWar(simulationId, crisisId) {
     sideBParticipantIds: [republic.id]
   });
   const { params } = await loadMandateOptionState(confederation.id, 'foreign.consent');
-  const splitPercent = params.independenceSplitPercent - WAR_SPLIT_REDUCTION;
+  const splitPercent = withSecessionSplitBonus(params.independenceSplitPercent - WAR_SPLIT_REDUCTION);
   const { splitCount, targetArmyId = null } = await splitUnitsOnRepublic(simulationId, confederation, republic, { splitPercent });
   await markCrisisWar(crisis.id, { warId, responseTurn: turnNumber, splitPercent, targetArmyId });
   // U ratu nema raspada; raspored se brise dok traje rat (REQ-SW-667).
@@ -86,7 +88,7 @@ async function respondIndependencePeacefully(simulationId, crisisId, {
   if (turnsResult.error) throw conflictError(turnsResult.error, 'passage_turns_required');
   if (percentResult.error) throw conflictError(percentResult.error, 'split_percent_required');
   const turns = turnsResult.value;
-  const percent = percentResult.value;
+  const percent = withSecessionSplitBonus(percentResult.value);
   const split = await splitUnitsOnRepublic(simulationId, confederation, republic, { splitPercent: percent, targetArmyId });
 
   await insertTreaty(simulationId, {

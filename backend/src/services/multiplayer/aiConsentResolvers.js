@@ -10,7 +10,9 @@ import { findSimulationMap } from '../../repositories/simulationMapRepository.js
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { listMemberStateIds } from '../../repositories/confederation/confederationRepublicRepository.js';
 import { loadSecessionSettlement } from '../../repositories/confederation/secessionSettlementRepository.js';
-import { assessSecessionFront, decideSecessionOutcome, losingSecessionFront } from '../confederation/secessionPeaceAssessment.js';
+import { assessSecessionFront, decideSecessionOutcome, losingSecessionFrontFor } from '../confederation/secessionPeaceAssessment.js';
+import { loadSecessionWarContext } from '../confederation/secessionLobbyService.js';
+import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { loadFinanceState } from '../finance/financeContext.js';
 import { assessStateWar, countOccupation } from '../premier/premierPeaceShared.js';
 import { normalizePeacePayload } from '../simulationWarService.js';
@@ -67,10 +69,11 @@ async function decidePeace(simulationId, stateId, payload) {
   if (crisis) {
     const members = await listMemberStateIds(simulationId, crisis.confederationStateId);
     const front = assessSecessionFront({ ...war, crisis }, stateId, map, await loadOwnArmyPoints(simulationId), members);
+    const context = await loadSecessionWarContext(simulationId, crisis, war, await findSimulationTurnNumber(simulationId));
     const base = body.secessionOutcome
-      ? decideSecessionOutcome(crisis, stateId, body.secessionOutcome, front, params)
+      ? decideSecessionOutcome(crisis, stateId, body.secessionOutcome, front, params, context)
       : decideCeasefireOffer({ history, assessment, ...front }, params);
-    return decideAiPeace({ base, lost: losingSecessionFront(front, params), burdens });
+    return decideAiPeace({ base, lost: losingSecessionFrontFor(crisis, stateId, front, params, context.duration), burdens });
   }
   const points = await loadLatestArmyPoints(simulationId);
   const own = war.participants.find((entry) => entry.stateId === stateId);

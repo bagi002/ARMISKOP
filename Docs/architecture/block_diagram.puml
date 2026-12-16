@@ -3394,6 +3394,19 @@ component "Glas o odbrambenom mandatu UN (REQ-SW-838)" as DefMandate838
 component "Talas nezavisnosti (REQ-SW-839)" as Cascade839
 Cascade839 --> DB : prag zelje 55% dok druga clanica ratuje
 
+component "Veci raspad jedinica pri otcjepljenju (+10 p.p.; REQ-SW-844)" as SplitBonus844
+Independence523 --> SplitBonus844 : withSecessionSplitBonus (mir 40%, rat 35%)
+SplitBonus844 --> SecessionSplit526
+component "secessionWarEndPolicy (shared)\n(otpor republike, zamor KF, podrska; REQ-SW-845/846)" as WarEnd845
+component "secessionPeaceAssessment\n(uloga republika/KF, decideSecessionOutcome)" as WarEndAssess845
+component "secessionLobbyService + secessionLobbyRepository\n(lobiranje, podrska UN i republika; REQ-SW-847)" as Lobby847
+WarEndAssess845 --> WarEnd845
+PremierPeace763 --> WarEndAssess845 : ponuda loss / victory / fatigue
+PremierPeace763 --> Lobby847 : loadSecessionWarContext (trajanje, podrska)
+ForeignTurn434 --> Lobby847 : foreign.un republike u ratu: lobby akcije + UN zastavice
+Lobby847 --> DB : secession_lobby (+3 odnos), simulation_un_resolutions
+
+
 component "Bitka bez pomeraja (REQ-SW-840)" as NoShift840
 NoShift840 --> DB : front_shift ostaje u bazi, ali se ne prikazuje ni tumaci
 @enduml
