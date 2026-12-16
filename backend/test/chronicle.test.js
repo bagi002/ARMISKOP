@@ -120,6 +120,12 @@ test('hronika: izvestaj sa bojista i stanje u ratu', () => {
   assert.ok(renderChronicleStory(war, 1, 4).details.some((detail) => detail.includes('Teritorijalni bilans')));
 });
 
+test('hronika: teritorijalni bilans se izostavlja kad su obe vrijednosti 0', () => {
+  const [, war] = buildFrontEvents(FRONT_DATA, 4);
+  const zero = { ...war, payload: { ...war.payload, territory: { A: 0, B: 0 } } };
+  assert.ok(!renderChronicleStory(zero, 1, 4).details.some((detail) => detail.includes('Teritorijalni bilans')));
+});
+
 test('hronika: izvestaj se pripaja vesti o zavrsetku, tekst je deterministicki', () => {
   const [battleReport, warReport] = buildFrontEvents(FRONT_DATA, 4);
   const events = [
