@@ -6,13 +6,15 @@ import { fileURLToPath } from 'node:url';
 // (istorijski nazivi snaga republika SFRJ po periodu) i imena vojske iz scenarija. Ranija imena vojske ostaju u
 // base_army_names da bi se vojska sa starim imenom iz scenarija i dalje automatski preimenovala.
 // Jednokratno (marker u armiskop_data_migrations). Partija se prepoznaje po mapi i imenu drzave sa starta.
+// Issue #327: preset je preimenovan u Balkan 1950; prepoznaju se partije sa starim i novim imenom mape.
 const REPAIR_ID = 'state-name-schedule-army-eras-balkan-1960-v1';
-const PRESET = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../presets/maps/balkan-1960.json');
+const PRESET = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../presets/maps/balkan-1950.json');
+const LEGACY_MAP_NAMES = ['Balkan 1960'];
 
 function readPreset() {
   try {
     const template = JSON.parse(fs.readFileSync(PRESET, 'utf8'));
-    return { mapName: template.name, scenario: template.scenario ?? {} };
+    return { mapNames: [...new Set([...LEGACY_MAP_NAMES, template.name])], scenario: template.scenario ?? {} };
   } catch {
     return null;
   }
@@ -38,8 +40,8 @@ async function repairBalkanArmyNameEras(run, all) {
   const rows = await all(
     `SELECT n.state_id, n.simulation_id, n.base_name, n.base_army_names
        FROM simulation_state_name_schedules n INNER JOIN simulations s ON s.id = n.simulation_id
-      WHERE s.map_name = ?;`,
-    [preset.mapName]
+      WHERE s.map_name IN (${preset.mapNames.map(() => '?').join(', ')});`,
+    preset.mapNames
   );
   const repaired = [];
   for (const row of rows) {

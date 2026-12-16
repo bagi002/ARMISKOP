@@ -4,14 +4,15 @@ import { fileURLToPath } from 'node:url';
 import { normalizeMemberStance } from '../../../../shared/confederation/memberStancePolicy.js';
 import { normalizeStanceSchedule, scheduleStanceAt } from '../../../../shared/confederation/memberStanceSchedulePolicy.js';
 
-// Popravka aktivnih partija (REQ-SW-672): clanice KF iz Balkan mapa (SFRJ 1960, BiH 1997) dobijaju
+// Popravka aktivnih partija (REQ-SW-672): clanice KF iz Balkan mapa (SFRJ 1950/1960, BiH 1997) dobijaju
 // raspored stava i istorijski pocetni stav za tekucu godinu partije. Jednokratno (marker u armiskop_data_migrations).
 // Partija se prepoznaje po imenu KF entiteta + imenu clanice iz preseta; ostale partije se ne diraju.
 const REPAIR_ID = 'confederation-stance-schedule-balkan-v1';
 // REQ-SW-675: trajan stav (FBiH / RS) — samo clanice ciji preset ima stanceLocked.
 const LOCK_REPAIR_ID = 'confederation-stance-locked-balkan-v1';
 const PRESET_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../presets/maps');
-const PRESET_FILES = ['balkan-1960.json', 'balkan-1997.json'];
+// Issue #327: Balkan 1960 je preimenovan u balkan-1950.json; partija se i dalje prepoznaje po imenima KF i clanice.
+const PRESET_FILES = ['balkan-1950.json', 'balkan-1997.json'];
 
 function readPresetStances(file) {
   try {

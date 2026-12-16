@@ -15,7 +15,7 @@ const { findMapTemplateByName } = await import('../src/services/maps/mapCatalogS
 await initializeDatabase();
 
 // REQ-SW-750: istorijski nazivi snaga republika SFRJ po periodu.
-const croatia = findMapTemplateByName('Balkan 1960').scenario.nameSchedule['NR Hrvatska'];
+const croatia = findMapTemplateByName('Balkan 1950').scenario.nameSchedule['NR Hrvatska'];
 const facts = (year, leftConfederation = false) => ({ year, leftConfederation, federationMembers: null });
 const armyAt = (year, left) => resolveScheduledStateName({ baseName: 'NR Hrvatska', schedule: croatia, facts: facts(year, left) }).armyName;
 
@@ -36,7 +36,7 @@ test('genericko ime vojske po trenutnom imenu drzave je ime iz scenarija', () =>
 });
 
 test('AI ime nove formacije prati period i poslije promjene imena; postojeca se preimenuje', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const id = Number(game.id);
   const hr = Number(game.states.find((state) => state.name === 'NR Hrvatska').id);
   assert.equal((await loadPlannedArmyNames(id, 'NR Hrvatska', hr))[0], 'Narodna milicija Hrvatske');
@@ -53,7 +53,7 @@ test('AI ime nove formacije prati period i poslije promjene imena; postojeca se 
 });
 
 test('popravka postojece partije upisuje novi raspored i zadrzava stara imena vojske', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const hr = Number(game.states.find((state) => state.name === 'NR Hrvatska').id);
   await run(`UPDATE simulation_state_name_schedules SET schedule_json = '[]', base_army_names = '["Teritorijalna odbrana Hrvatske"]'
     WHERE state_id = ?;`, [hr]);

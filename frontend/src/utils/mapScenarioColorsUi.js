@@ -18,7 +18,7 @@ function withColorChanges(scenario, stateName, list) {
 function addColorChange(scenario, stateName, startYear) {
   const list = listColorChanges(scenario, stateName);
   const lastYear = [...list].reverse().find((entry) => entry.fromYear != null)?.fromYear;
-  const fromYear = lastYear != null ? lastYear + 1 : (Number(startYear) || 1960) + 1;
+  const fromYear = lastYear != null ? lastYear + 1 : (Number(startYear) || 1950) + 1;
   return withColorChanges(scenario, stateName, [...list, { fromYear, color: DEFAULT_NEW_COLOR }]);
 }
 

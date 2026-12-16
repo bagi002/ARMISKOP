@@ -68,8 +68,8 @@ test('Balkan 1997: FBiH trajno +50 / 0%, RS trajno -40 / 75% (preset prolazi val
   }
 });
 
-test('Balkan 1960: SFRJ republike imaju raspored; Slovenija i Hrvatska separatisticke 1991', () => {
-  const { template } = getMapTemplate('balkan-1960');
+test('Balkan 1950: SFRJ republike imaju raspored; Slovenija i Hrvatska separatisticke 1991', () => {
+  const { template } = getMapTemplate('balkan-1950');
   const memberNames = template.states.flatMap((state) => (state.memberStates ?? []).map((member) => member.name));
   const { scenario, error } = normalizeMapScenario(template.scenario, listTemplateStateNames(template), { memberNames });
   assert.equal(error, undefined);
@@ -84,7 +84,7 @@ test('Balkan 1960: SFRJ republike imaju raspored; Slovenija i Hrvatska separatis
 
 test('potez: AI clanica prati raspored, igraceva clanica ne', async () => {
   const simulation = await createSimulationFromTemplate({
-    mapTemplateId: 'balkan-1960',
+    mapTemplateId: 'balkan-1950',
     mode: 'single_player',
     players: [{ name: 'Ana' }],
     stateControl: { s0: 0 }

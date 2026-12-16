@@ -38,7 +38,7 @@ async function planRepair() {
   if (croatia?.base_name !== 'NR Hrvatska' || croatia.player_id !== null || bosnia?.base_name !== 'NR Bosna i Hercegovina') {
     throw new Error('Očekivane su AI Hrvatska i aktivna BiH u BALKANICI.');
   }
-  const scenario = getMapTemplate('balkan-1960').template.scenario;
+  const scenario = getMapTemplate('balkan-1950').template.scenario;
   const source = scenario.stateGoals[croatia.base_name].goalSchedule.find(({ fromYear }) => fromYear === 1990)
     .goals.find(isHercegBosna);
   const cities = await all('SELECT id, name FROM simulation_cities WHERE simulation_id = ?;', [SIMULATION_ID]);

@@ -18,7 +18,7 @@ const NOW = Date.parse('2026-11-21T12:00:00Z');
 
 const SIMULATIONS = [
   { id: 1, name: 'Stara GM', mode: 'gm', turnNumber: 4, currentMonth: 1, currentYear: 1966, startYear: 1965, stateCount: 3, lastPlayedAt: '2026-11-20 12:00:00', players: [] },
-  { id: 2, name: 'SP Balkan', mode: 'single_player', turnNumber: 0, currentMonth: 1, startYear: 1960, stateCount: 8, mapName: 'Balkan 1960', lastPlayedAt: '2026-11-21 11:30:00', players: [{ id: 9, name: 'Ana', stateCount: 1 }] },
+  { id: 2, name: 'SP Balkan', mode: 'single_player', turnNumber: 0, currentMonth: 1, startYear: 1960, stateCount: 8, mapName: 'Balkan 1950', lastPlayedAt: '2026-11-21 11:30:00', players: [{ id: 9, name: 'Ana', stateCount: 1 }] },
   { id: 3, name: 'LAN', mode: 'gm_multiplayer', turnNumber: 2, currentMonth: 7, startYear: 298, stateCount: 6, mapName: 'Westeros', lastPlayedAt: '2026-11-21 08:00:00', players: [{ id: 11, name: 'Boris', stateCount: 2 }, { id: 12, name: 'Ceca', stateCount: 1 }] },
   { id: 4, name: 'MP', mode: 'multiplayer', turnNumber: 1, currentMonth: 4, startYear: 1970, stateCount: 4, lastPlayedAt: '2026-11-01 08:00:00', players: [] }
 ];
@@ -31,7 +31,7 @@ test('lista partija: najskorije igrana prva, sva cetiri moda i "Nastavi kao" za 
   assert.equal(new Set(entries.map((entry) => entry.mode.tone)).size, 4, 'svaki mod ima svoju boju');
   assert.equal(entries[0].actionLabel, 'Nastavi kao Ana');
   assert.equal(entries[0].to, '/simulations/2');
-  assert.equal(entries[0].mapLabel, 'Balkan 1960');
+  assert.equal(entries[0].mapLabel, 'Balkan 1950');
   assert.equal(entries[1].continueAs.name, 'Ceca');
   // GM nema sjedista, pa zapamceni broj ne pravi "Nastavi kao".
   assert.equal(entries[2].actionLabel, 'Ucitaj');

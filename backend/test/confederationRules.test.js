@@ -26,7 +26,7 @@ async function call(method, url, body) {
   return { status: response.status, json: await response.json() };
 }
 
-async function createBalkan(mapTemplateId = 'balkan-1960') {
+async function createBalkan(mapTemplateId = 'balkan-1950') {
   const created = await call('POST', '/simulations', { mapTemplateId, mode: 'gm' });
   assert.equal(created.status, 201, JSON.stringify(created.json));
   const ids = Object.fromEntries(created.json.data.states.map((state) => [state.name, Number(state.id)]));
@@ -61,7 +61,7 @@ test('konfederacija mijenja pravila; nova vojska i zahtjev za UN postuju pravila
   const record = await call('GET', `/simulations/${game.id}/states/${confederationId}/confederation-rules`);
   assert.equal(record.status, 200, JSON.stringify(record.json));
   assert.equal(record.json.data.members.length, 6);
-  // Balkan 1960 (REQ-SW-688): istorijski republike nemaju UN ni sopstvenu vojsku dok ih KF ne pusti.
+  // Balkan 1950 (REQ-SW-688): istorijski republike nemaju UN ni sopstvenu vojsku dok ih KF ne pusti.
   assert.ok(record.json.data.members.every((member) => !member.unAllowed && !member.armyAllowed));
   assert.equal((await call('GET', `/simulations/${game.id}/states/${game.ids['NR Bugarska']}/confederation-rules`)).status, 400, 'samo konfederacija');
 
@@ -95,7 +95,7 @@ test('scenario mape nosi pravila konfederacije; nova igra ih upisuje', async () 
   assert.deepEqual(normalizeMapScenario({ confederationRules: { 'NR Slovenija': { unAllowed: false } } }, names, members).scenario.confederationRules,
     { 'NR Slovenija': { unAllowed: false, armyAllowed: true, armyLimit: null, powerBias: 0, independenceDesire: 40, powerFocus: 'republic', independence: 'open' } });
 
-  const template = getMapTemplate('balkan-1960').template;
+  const template = getMapTemplate('balkan-1950').template;
   const { states, map } = toCreationPayload(template);
   const scenario = { ...template.scenario, confederationRules: { 'NR Hrvatska': { unAllowed: false, armyAllowed: true, armyLimit: 10000 } } };
   const created = await call('POST', '/maps', { name: 'Balkan pravila', description: '', suggestedStartYear: 1960, states, map, scenario });

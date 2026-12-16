@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Kreira simulaciju "Balkan 1960" sa FNR Jugoslavijom kao igrackom drzavom (REQ-SW-564, stvarna geografija REQ-SW-594).
-// Pokretanje: node backend/scripts/seedBalkan1960.js
+// Kreira simulaciju "Balkan 1950" (start 1950, Issue #327) sa FNR Jugoslavijom kao igrackom drzavom (REQ-SW-564, stvarna geografija REQ-SW-594).
+// Pokretanje: node backend/scripts/seedBalkan1950.js
 import { initializeDatabase } from '../src/config/database.js';
 import { createSimulationRecord, getSimulationRecordById } from '../src/services/simulationService.js';
 import { saveSimulationMapName } from '../src/repositories/simulationListRepository.js';
@@ -11,7 +11,7 @@ import { resolveTemplateScenario, toCreationPayload } from '../src/services/maps
 import { normalizeScenarioConfederationRules } from '../../shared/game/mapScenarioConfederation.js';
 import { applyScenarioConfederationRules, applyScenarioDiplomacy } from '../src/services/maps/scenarioApplyService.js';
 
-// Geografija, drzave, gradovi i budzeti dolaze iz ugradjene mape "balkan-1960" (REQ-SW-578).
+// Geografija, drzave, gradovi i budzeti dolaze iz ugradjene mape "balkan-1950" (REQ-SW-578).
 // Skripta odlucuje samo ko je igrac: FNR Jugoslavija; ostale drzave dobijaju Full AI.
 const PLAYER_STATES = new Set(['FNR Jugoslavija']);
 
@@ -25,7 +25,7 @@ async function seedScenarioConfederation(simulation, template) {
 
 async function main() {
   await initializeDatabase();
-  const { template } = getMapTemplate('balkan-1960');
+  const { template } = getMapTemplate('balkan-1950');
   const STATES = template.states.map((state) => ({ ...state, fullAi: !PLAYER_STATES.has(state.name) }));
   const created = await createSimulationRecord(toCreationPayload(template));
 

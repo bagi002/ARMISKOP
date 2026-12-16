@@ -10412,17 +10412,18 @@
     (npr. rani gubitak pa kontranapad). Dopuna REQ-SW-420/421/547/548.
 
 - id: REQ-SW-564
-  name: Scenarij Balkan 1960
-  status: Finished
+  name: Scenarij Balkan 1950 (ranije Balkan 1960)
+  status: In Review
   refines: REQ-031
   description: >
-    Skripta backend/scripts/seedBalkan1960.js kreira simulaciju "Balkan 1960"
-    (startYear 1960) sa ugradjenom mapom FNRJ i susjeda. Drzave: FNR Jugoslavija
+    Skripta backend/scripts/seedBalkan1950.js kreira simulaciju "Balkan 1950"
+    (startYear 1950, Issue #327 / REQ-SW-848; ranije seedBalkan1960.js i
+    startYear 1960) sa ugradjenom mapom FNRJ i susjeda. Drzave: FNR Jugoslavija
     (igrac — mandati iskljuceni), Madjarska, Rumunija, Bugarska, Grcka i Albanija
     (Full AI). Startni budzeti svih drzava/clanica su 0. Za AI drzave se kreira
     vojska i poziva bootstrapStateMilitaryAi (premijer, ministri, generali).
     Dopuna REQ-SW-001/559. Dopuna REQ-SW-578: drzave, gradovi, budzeti, boje,
-    polozaji i seed citaju se iz ugradjene mape "balkan-1960"; skripta
+    polozaji i seed citaju se iz ugradjene mape "balkan-1950"; skripta
     odredjuje samo ko je igrac (FNRJ).
 
 - id: REQ-SW-565
@@ -10783,7 +10784,7 @@
     cityCells?, memberStates? (clanice konfederacije sa istim poljima i
     contributionPercent) }], decor. Kljucevi rasporeda su kao pri kreiranju
     partije (s0, s1, s4m0). Ugradjene mape su fajlovi
-    backend/src/presets/maps/*.json: Balkan 1960 (FNRJ + susjedi), Balkan
+    backend/src/presets/maps/*.json: Balkan 1950 (FNRJ + susjedi; ranije Balkan 1960), Balkan
     1997 (bez Jugoslavije, BiH konfederacija RS+FBiH, Madjarska; REQ-SW-640),
     Westeros (6 kraljevstava glavnog kopna, bez ostrva i Essosa); mapa
     Sjeverna kraljevstva je uklonjena iz kataloga (REQ-SW-595).
@@ -10797,7 +10798,7 @@
     igraca, izvor builtin|custom, outdated = generatorVersion razlicit od
     trenutnog generatora, startProblem = zasto mapa ne moze pokrenuti partiju, REQ-SW-641); GET /api/maps/:mapId vraca sazetak i pun sablon
     (404 za nepostojecu mapu). Issue #212: ugradjeni kataloski sazetak i detalj
-    imaju comingSoon za sve osim Balkan 1960. Mape i dalje ostaju citljive
+    imaju comingSoon za sve osim Balkan 1950. Mape i dalje ostaju citljive
     radi pregleda i postojeceg rada sa sablonima.
     Ista mapa uvijek daje isti raspored celija.
     Glavni meni dobija stavku "Mape": plocice kao na ekranu "Nova igra" sa
@@ -11472,9 +11473,10 @@
     Jugoslovenska narodna armija; republike Teritorijalna odbrana <republike>
     (kada KF dozvoli vojsku); Bugarska narodna armija; Helenska vojska; Narodna
     armija Albanije; Rumunska narodna armija.
-    U novoj partiji Balkan 1960 svaka republika počinje s doprinosom od 63%
-    na postojeću osnovicu bruto prihoda poteza (REQ-SW-739). Vrijednost
-    približno predstavlja konsolidovani udio saveznog budžeta 1960. Početni
+    U novoj partiji Balkan 1950 (ranije Balkan 1960, REQ-SW-848) svaka
+    republika počinje s doprinosom od 100% na postojeću osnovicu bruto
+    prihoda poteza (REQ-SW-739): centralizovana FNRJ 1950. (ranije 63% za
+    start 1960). Početni
     odnosi FNRJ s Grčkom, Albanijom, Bugarskom, Rumunijom i Mađarskom
     postavljaju se iz scenario.relations preko osnovnih odnosa; scenario ne
     dodaje sporazume. Ranije kreirane partije ne mijenjaju se.
@@ -11591,7 +11593,9 @@
     manje autonomije daje odmah. (5) Kartica "Univerziteti" grada republike
     prikazuje napomenu o nivou; pod "federal" republika ne moze mijenjati
     usmjerenje (a KF pod "autonomous"). Prava clanice u listama
-    konfederacije prikazuju red "Univerziteti".
+    konfederacije prikazuju red "Univerziteti". (6) Scenario mape zadaje
+    pocetni nivo kroz scenario.confederationRules.<republika>.universityControl
+    (Balkan 1950: "federal" za svih sest republika, REQ-SW-848).
 - id: REQ-SW-814
   name: Ogranicenje editora usmjerenja smjernicama KF
   status: In Review
@@ -15488,3 +15492,29 @@
     predloga kruga i odobravanje ne prikazuju pomeraj ni procjenu pomeraja
     (linija runda govori o gubicima). AI i sistem igre ne izvode zakljucke
     iz pomeraja bitke. Kolona front_shift u bazi ostaje radi istorije.
+
+- id: REQ-SW-848
+  name: Scenario Balkan 1950 - start 1950, puni doprinos i univerziteti pod KF
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #327. Ugradjeni scenario Balkan 1960 je preimenovan u "Balkan 1950"
+    (id balkan-1950, fajl presets/maps/balkan-1950.json, suggestedStartYear
+    1950). (1) Rasporedi koji su pocinjali 1960 (stanceSchedule clanica KF i
+    goalSchedule drzava) produzeni su unazad i pocinju 1950; kasnije
+    istorijske godine (1963, 1967, 1969, 1974, 1990 ...) se ne pomjeraju.
+    NR Rumunija dobija raspon 1950-1959 (Informbiro: bez saveza sa FNRJ), a
+    raspon od 1960 ostaje kakav je bio. (2) Pocetne clanice UN su FNR
+    Jugoslavija i Kraljevina Grcka; Albanija, Bugarska, Madjarska i Rumunija
+    nisu u UN na startu (istorijski ulaze 1955) i clanstvo traze kroz UN u
+    igri. (3) Svih sest republika FNRJ pocinje s doprinosom 100% bruto
+    prihoda (REQ-SW-739, minus u kasi Spoljne obaveze je namjeran) i (4) s
+    universityControl "federal" (REQ-SW-813) iz scenario.confederationRules;
+    raspored stava ne nosi universityControl pa ga ne vraca na "guided".
+    (5) Stari id "balkan-1960" i ime "Balkan 1960" (simulations.map_name
+    postojecih partija) i dalje vode na isti scenario (getMapTemplate i
+    findMapTemplateByName u mapCatalogService). Jednokratne popravke
+    (REQ-SW-672, REQ-SW-750, REQ-SW-754) zadrzavaju svoje id markere i
+    prepoznaju i staro i novo ime, pa se ne primjenjuju ponovo. Postojece
+    partije se ne mijenjaju. Imena drzava (npr. Madjarska) ostaju ista da se
+    ne promijeni planiranje vojski AI u postojecim partijama.

@@ -3732,7 +3732,7 @@ loop svaka plocica
 end
 Player578 -> Screen578 : strelice biraju, Esc nazad
 Player578 -> Screen578 : Nova igra / Enter -> /simulations/new?map=<id> (REQ-SW-605)
-note over Catalog578 : seedBalkan1960.js i US-10: toCreationPayload(sablon) -> createSimulationRecord
+note over Catalog578 : seedBalkan1950.js i US-10: toCreationPayload(sablon) -> createSimulationRecord
 
 
 == REQ-SW-579: nova igra iz mape ==
@@ -3765,9 +3765,9 @@ Service579 -> Record579 : toCreationPayload(sablon, overrides)
 Service579 -> Service579 : resolveTemplateScenario (REQ-SW-606 / REQ-SW-608)
 Service579 -> Prepare579 : vojske (scenario: tacan spisak + udjeli; [] = bez vojske; armyNames se ne kreiraju);\nAI drzave -> mandati (createArmy=false ako scenario definise vojske)
 Service579 -> Prepare579 : ensureDiplomacySeeded, setRelationValue (scenario), insertTreaty (scenario)
-opt novi Balkan 1960
+opt novi Balkan 1950
   note over Record579, Prepare579
-    Šablon upisuje doprinos 63% za šest republika.
+    Šablon upisuje doprinos 100% za šest republika (REQ-SW-848).
     Pet odnosa FNRJ postavlja se preko osnovnih vrijednosti.
   end note
 end
@@ -3813,7 +3813,7 @@ actor "Ana" as Ana582
 actor "Boris" as Boris582
 participant "Backend" as Api582
 participant "Faza AI drzave" as Ai582
-Ana582 -> Api582 : nova igra: balkan-1960, 2 igraca, ostale drzave AI
+Ana582 -> Api582 : nova igra: balkan-1950, 2 igraca, ostale drzave AI
 Ana582 -> Api582 : kredit Borisu -> 202 ceka Borisa
 Ana582 -> Api582 : kredit AI drzavi -> 202 ceka AI
 Ana582 -> Api582 : ready
@@ -4711,10 +4711,10 @@ group REQ-SW-563 peace lead
   Backend -> Backend : shouldOfferDefeatPeace: ne dok osvaja
 end
 
-' REQ-SW-564: scenarij Balkan 1960
-group REQ-SW-564 Balkan 1960 seed
-  User -> Backend : node backend/scripts/seedBalkan1960.js
-  Backend -> SimulationService : createSimulationRecord(Balkan 1960, 1960, 8 drzava, seed balkan-1960)
+' REQ-SW-564: scenarij Balkan 1950 (ranije Balkan 1960)
+group REQ-SW-564 Balkan 1950 seed
+  User -> Backend : node backend/scripts/seedBalkan1950.js
+  Backend -> SimulationService : createSimulationRecord(Balkan 1950, 1950, 8 drzava, mapa balkan-1950)
   Backend -> Backend : createSimulationArmyRecord po drzavi
   Backend -> Backend : bootstrapStateMilitaryAi (Italija, Austrija, Madjarska, Rumunija, Bugarska, Grcka, Albanija)
   note right : SFRJ ostaje igrac (bez AI mandata)
@@ -5593,5 +5593,13 @@ Kf846 -> Rep847 : raspad jedinica pri otcjepljenju: mir 40%, rat 35%, istek prol
 note over BattleTurnRepository
   REQ-SW-840: bitka (dodir jedinica) ima pomeraj 0; hronika, ratni hub, ratna soba
   i kartica predloga ne prikazuju pomeraj, a AI/sistem ga ne tumace kao uspjeh.
+end note
+
+' REQ-SW-848: nova partija Balkan 1950
+note over Service579, Prepare579
+  REQ-SW-848: nova partija Balkan 1950 pocinje 1950: applyScenarioConfederationRules
+  upisuje doprinos 100% i university_control = federal (saveMemberRules), raspored
+  stava i ciljeva bira raspon od 1950, a UN na startu cine samo FNRJ i Grcka.
+  Stara partija sa map_name "Balkan 1960" nalazi isti sablon preko aliasa.
 end note
 @enduml

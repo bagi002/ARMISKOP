@@ -14,7 +14,7 @@ test('katalog ima 7 mapa; 6 sa gotovom geografijom (5 stvarnih i izmisljeno Sreb
   const catalog = listMapCatalog();
   assert.equal(catalog.length, 7);
   assert.deepEqual(catalog.filter((map) => map.fixedGeography).map((map) => map.id).sort(),
-    ['balkan-1960', 'balkan-1997', 'skandinavija', 'srebrno-more', 'srednja-evropa', 'zapadna-evropa']);
+    ['balkan-1950', 'balkan-1997', 'skandinavija', 'srebrno-more', 'srednja-evropa', 'zapadna-evropa']);
   assert.equal(START_YEAR_MIN, 1);
   assert.ok(isValidStartYear(298) && isValidStartYear(1272) && !isValidStartYear(0) && !isValidStartYear(2501));
 });

@@ -31,7 +31,7 @@ async function call(method, url, { playerId, body } = {}) {
 const YUGOSLAV_MEMBERS = new Set(['NR Slovenija', 'NR Hrvatska', 'NR Bosna i Hercegovina', 'NR Srbija', 'NR Crna Gora', 'NR Makedonija']);
 
 async function createBalkan() {
-  const simulation = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 } });
+  const simulation = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 } });
   const ids = Object.fromEntries(simulation.states.map((state) => [state.name, Number(state.id)]));
   return { id: Number(simulation.id), ids, simulation, player: simulation.players[0] };
 }
@@ -77,7 +77,7 @@ test('jedan "Zavrsi potez" izvrsava potez; GM radnje i tudje drzave, vojske i gr
   assert.equal((await call('POST', `/${sp.id}/armies`, { playerId: sp.player.id, body: { stateId: sp.ids['NR Srbija'], name: 'X' } })).status, 403);
 });
 
-test('Balkan 1960, 10 poteza: AI drzave rade same, odluke AI drzava ne cekaju igraca, ponuda AI drzavi dobija odgovor', async () => {
+test('Balkan 1950, 10 poteza: AI drzave rade same, odluke AI drzava ne cekaju igraca, ponuda AI drzavi dobija odgovor', async () => {
   const sp = await createBalkan();
   const sfrj = sp.ids['FNR Jugoslavija'];
   const offer = await call('POST', `/${sp.id}/diplomacy/offers`, {

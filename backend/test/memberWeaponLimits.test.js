@@ -110,7 +110,7 @@ async function addStack(simulationId, armyId, category, quantity) {
 }
 
 test('baza: nabavka i prenos iz KF postuju limit, izlazak ga ukida, popravka cuva zateceno', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const id = Number(game.id);
   const idOf = (name) => Number(game.states.find((state) => state.name === name).id);
   const [hr, kf] = [idOf('NR Hrvatska'), idOf('FNR Jugoslavija')];

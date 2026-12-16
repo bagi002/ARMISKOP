@@ -71,14 +71,14 @@ function listGoalBands(scenario, stateName) {
 }
 
 // Novi raspon pocinje godinu posle prethodnog (ili startYear) i kopira njegove ciljeve kao polaziste.
-function addGoalBand(scenario, stateName, startYear = 1960) {
+function addGoalBand(scenario, stateName, startYear = 1950) {
   const entry = readGoalEntry(scenario, stateName);
   const last = entry.goalSchedule[entry.goalSchedule.length - 1] ?? null;
   const goalSchedule = entry.goalSchedule.map((item, index) => (
     index === entry.goalSchedule.length - 1 && item.toYear == null ? { ...item, toYear: item.fromYear + 9 } : item
   ));
   const previousEnd = goalSchedule[goalSchedule.length - 1]?.toYear ?? null;
-  const fromYear = previousEnd !== null ? previousEnd + 1 : Number(startYear) || 1960;
+  const fromYear = previousEnd !== null ? previousEnd + 1 : Number(startYear) || 1950;
   const goals = (last?.goals ?? entry.goals).map((goal) => ({ ...goal, params: { ...(goal.params ?? {}) } }));
   return writeGoalEntry(scenario, stateName, {
     ...entry,

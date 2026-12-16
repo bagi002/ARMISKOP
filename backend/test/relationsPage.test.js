@@ -20,7 +20,7 @@ await initializeDatabase();
 
 async function setup() {
   const simulation = await createSimulationFromTemplate({
-    mapTemplateId: 'balkan-1960', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 }
+    mapTemplateId: 'balkan-1950', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 }
   });
   const id = Number(simulation.id);
   const byName = (name) => Number(simulation.states.find((state) => state.name === name).id);

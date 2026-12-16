@@ -35,7 +35,7 @@ test('podaci o clanicama nose limite i trenutno naoruzanje', async () => {
   const { findMemberRules, saveMemberRules } = await import('../src/repositories/confederation/confederationRulesRepository.js');
   const { loadConfederationMembersStance } = await import('../src/services/diplomacy/confederationStanceRead.js');
   await initializeDatabase();
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const id = Number(game.id);
   const idOf = (name) => Number(game.states.find((state) => state.name === name).id);
   const [hr, kf] = [idOf('NR Hrvatska'), idOf('FNR Jugoslavija')];

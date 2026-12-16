@@ -46,7 +46,7 @@ async function runOption(simulationId, stateId, key) {
 const armyRows = (stateId) => all('SELECT id, name FROM simulation_armies WHERE state_id = ? ORDER BY id;', [stateId]);
 
 test('SFRJ ima samo JNA: visak predaje generala, novac, nabavku, jedinice i oruzje', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const id = Number(game.id);
   const yu = Number(game.states.find((state) => state.name === 'FNR Jugoslavija').id);
   await run('UPDATE simulations SET current_year = 1987 WHERE id = ?;', [id]);

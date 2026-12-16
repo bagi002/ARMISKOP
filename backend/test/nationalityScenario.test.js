@@ -64,15 +64,15 @@ test('svaka ugradjena mapa moze startovati i jednaka je svom izvoru podataka', (
   });
 });
 
-test('Balkan 1960: FNRJ su Jugosloveni bez vecine, a zivi i rodjeni se razlikuju', async () => {
-  const { template } = getMapTemplate('balkan-1960');
+test('Balkan 1950: FNRJ su Jugosloveni bez vecine, a zivi i rodjeni se razlikuju', async () => {
+  const { template } = getMapTemplate('balkan-1950');
   const { stateNationalities, cities } = template.scenario;
   assert.equal(stateNationalities['FNR Jugoslavija'], 'yu');
   assert.equal(template.states.flatMap((state) => state.memberStates ?? [state]).flatMap((state) => state.cities).length, Object.keys(cities).length);
   Object.values(cities).forEach((city) => assert.ok((city.nationalities.yu ?? 0) < 50));
   assert.ok(cities.Pristina.birthNationalities.alb > cities.Pristina.nationalities.alb);
 
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const nation = new Map(game.nationalities.map((entry) => [entry.id, entry.name]));
   assert.equal(nation.get(game.states.find((state) => state.name === 'FNR Jugoslavija').nationalityId), 'Jugosloveni');
   const living = await all(
@@ -85,7 +85,7 @@ test('Balkan 1960: FNRJ su Jugosloveni bez vecine, a zivi i rodjeni se razlikuju
 });
 
 test('nova drzava i republika biraju samo postojecu nacionalnost, katalog se ne siri', async () => {
-  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1950', mode: 'gm' });
   const count = game.nationalities.length;
   await assert.rejects(createSimulationStateRecord(game.id, { name: 'Nova' }), /izaberi postojecu/);
   await assert.rejects(createSimulationStateRecord(game.id, { name: 'Nova', nationalityId: 999999 }), /ne postoji/);
