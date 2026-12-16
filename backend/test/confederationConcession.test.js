@@ -35,7 +35,8 @@ test('opstanak KF: Hrvatska (zelja 60%) dobija mali korak, ne 53% i 5.000 vojnik
 
 test('jaka clanica (Srbija, snaga 94) dobija bar mali budzetski ustupak bez vojske', () => {
   const verdict = decide({
-    relation: -8, request: { contributionPercent: 75, rules: { unAllowed: false, armyAllowed: true, armyLimit: 500 } },
+    // Ostvariv zahtjev (REQ-SW-851): KF daje cijeli budzet, vojsku ne, pa je udio tacno pola (REQ-SW-833).
+    relation: -8, request: { contributionPercent: 84, rules: { unAllowed: false, armyAllowed: true, armyLimit: 500 } },
     currentContribution: 88, memberPowerBias: 5, memberIndependenceDesire: 50, memberStrength: 94
   });
   assert.equal(verdict.accept, true, verdict.reason);

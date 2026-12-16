@@ -2,6 +2,7 @@ import { describeRightsDemand, planMemberRightsDemand } from '../../../../shared
 import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
+import { loadConfederationPolicy } from './confederationPolicyService.js';
 import { loadRightsDemandAvailability } from './rightsDemandAvailability.js';
 
 async function planRightsDemand(world, membership, params) {
@@ -10,11 +11,15 @@ async function planRightsDemand(world, membership, params) {
   if (!params) return { action: null };
   if (availability.member.playerId !== null) return { action: null, reason: 'Igrač bira uslove predloga.' };
   const rules = await findMemberRules(world.simulationId, world.stateId);
+  // Republika ne trazi univerzitete preko granice politike KF (REQ-SW-849 / REQ-SW-851).
+  const policy = await loadConfederationPolicy(world.simulationId, availability.member.confederationId);
   const plan = planMemberRightsDemand({
     membership: { ...membership, ...rules },
     rules,
     desiredContributionPercent: params.contributionPercent,
-    relation: availability.member.relation
+    relation: availability.member.relation,
+    previousRejected: availability.previousStatus === 'rejected',
+    universityMax: policy.universityMax
   });
   return { ...plan, window: availability.window };
 }

@@ -23,7 +23,7 @@ async function createProposal(simulationId, memberId, { member, window }) {
       currentContributionPercent: contributionPercent,
       currentRules: rules
     },
-    summary: `Predloži uslove ka ${confederationName} (${window === 'regular' ? 'dvogodišnji' : 'vanredni'} pregovor).`,
+    summary: `Predloži uslove ka ${confederationName} (${window === 'regular' ? 'godišnji' : 'vanredni'} pregovor).`,
     visibleTurn: turnNumber
   });
   return findPendingDecision(simulationId, id);

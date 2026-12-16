@@ -293,6 +293,15 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     Balkan 1950 (FNRJ/SFRJ) ima istorijske rasporede stava i nacionalnih ciljeva (REQ-SW-688 / REQ-SW-704 / REQ-SW-705):
     članice počinju 1950. s doprinosom od 100% bruto prihoda poteza, univerzitetima pod KF, bez UN-a
     i vojske (centralizovana FNRJ, REQ-SW-848; ranije 63% za start 1960).
+    **Politika ustupaka KF** (REQ-SW-849..851, Issue #332): scenario moze dati `confederationPolicy`
+    (`{ "FNR Jugoslavija": [{ "fromYear": 1974, "toYear": 1989, "policy": "broad" }] }`; politike `central`,
+    `selective`, `broad`, bez rasporeda `balanced`). Politika mijenja otpor AI KF na zahtjeve, a `selective` (jake
+    clanice) i `broad` (sve clanice) svake druge godine sami daju manji doprinos (do 85% / 70%) i stepen autonomije
+    univerziteta. Balkan 1950: 1950-1962 centralizam, 1963-1973 selektivna, 1974-1989 siroka decentralizacija, od
+    1990 centralizam; politika se cita iz preseta, pa vazi i za postojece partije. Republike traze svakog januara
+    male korake (3-5 p.p., poslije odbijanja 3 p.p. bez nove vojske; lojalne 3 p.p. do 90% i univerzitete do
+    smjernica KF); mali zahtjev (do 3 p.p.) AI KF prihvata minimalnim korakom i u centralizmu, uz toleranciju
+    politike; kartica clanice prikazuje politiku KF.
     Startni budžet svih država i članica je 0. Odnosi FNRJ sa pet susjeda razlikuju se na početku partije.
     mapa ukljucuje Madjarsku; od 1980 HR/MK (i SI) teze nezavisnosti, BiH od 1985
     (teznja = AI bias, ne instant izlazak); Srbija od 1990 protect_kin + form_state RSK pa RS
@@ -2100,7 +2109,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.11.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.11.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

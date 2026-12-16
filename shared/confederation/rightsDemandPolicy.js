@@ -1,102 +1,20 @@
-import { DEFAULT_MEMBER_RULES, MAX_MEMBER_ARMY_LIMIT, describeMemberRules } from './memberRulesPolicy.js';
+import { DEFAULT_MEMBER_RULES, describeMemberRules } from './memberRulesPolicy.js';
 import { normalizeMemberStance, prefersStrongConfederation } from './memberStancePolicy.js';
-import { buildWeaponLimitRequest, effectiveWeaponLimits } from './weaponLimitPolicy.js';
+import {
+  UN_MEMBERSHIP_RELATION_FLOOR,
+  buildLoyalRightsRequest,
+  buildRightsRequest,
+  countMissingRights,
+  resolveDemandAggressiveness,
+  resolveDemandContribution
+} from './rightsDemandRequest.js';
 
 // Dvogodisnji zahtjev AI republike premijeru KF za budzet (doprinos) ili prava (REQ-SW-614).
-// Agresivnost zavisi od odnosa clanice ka KF i koliko prava vec ima.
-// AI KF maksimalno opire davanju UN clanstva republikama (prag bar 95).
-const UN_MEMBERSHIP_RELATION_FLOOR = 95;
+// Agresivnost zavisi od odnosa clanice ka KF i koliko prava vec ima; paket je ostvariv (REQ-SW-851).
 
 function clampPercent(value) {
   const percent = Math.round(Number(value) || 0);
   return Math.max(0, Math.min(100, percent));
-}
-
-function countMissingRights(rules) {
-  let missing = 0;
-  if (!rules.unAllowed) missing += 1;
-  if (!rules.armyAllowed) missing += 1;
-  else if (rules.armyLimit !== null && rules.armyLimit !== undefined
-    && Number(rules.armyLimit) < MAX_MEMBER_ARMY_LIMIT) missing += 1;
-  return missing;
-}
-
-function resolveDemandAggressiveness(relation, missingRights) {
-  const value = Number(relation) || 0;
-  if (value >= 40 && missingRights <= 1) return 'soft';
-  if (value >= 0) return 'moderate';
-  return 'hard';
-}
-
-function legalRulesOnly(rules) {
-  return {
-    unAllowed: Boolean(rules?.unAllowed),
-    armyAllowed: rules?.armyAllowed === undefined ? true : Boolean(rules.armyAllowed),
-    armyLimit: rules?.armyLimit === null || rules?.armyLimit === undefined ? null : Number(rules.armyLimit),
-    weaponLimits: effectiveWeaponLimits(rules)
-  };
-}
-
-// Ne trazi UN dok odnos ne dosegne prag prihvatanja — inace spiralno kaznjavanje (REQ-SW-667).
-function buildRightsRequest(currentRules, aggressiveness, relationValue = 0) {
-  const nextRules = legalRulesOnly(currentRules);
-  const parts = [];
-  let changed = false;
-
-  const askUn = !nextRules.unAllowed && Number(relationValue) >= UN_MEMBERSHIP_RELATION_FLOOR;
-  const askArmy = !nextRules.armyAllowed;
-  const askLimit = nextRules.armyAllowed
-    && nextRules.armyLimit !== null && nextRules.armyLimit !== undefined
-    && Number(nextRules.armyLimit) < MAX_MEMBER_ARMY_LIMIT;
-
-  if (aggressiveness === 'soft') {
-    if (askLimit) {
-      nextRules.armyLimit = null;
-      changed = true;
-    } else if (askArmy) {
-      nextRules.armyAllowed = true;
-      nextRules.armyLimit = null;
-      changed = true;
-    } else if (askUn) {
-      nextRules.unAllowed = true;
-      changed = true;
-    }
-  } else if (aggressiveness === 'moderate') {
-    if (askArmy) {
-      nextRules.armyAllowed = true;
-      nextRules.armyLimit = null;
-      changed = true;
-    } else if (askLimit) {
-      nextRules.armyLimit = null;
-      changed = true;
-    } else if (askUn) {
-      nextRules.unAllowed = true;
-      changed = true;
-    }
-  } else {
-    if (askUn) {
-      nextRules.unAllowed = true;
-      changed = true;
-    }
-    if (askArmy) {
-      nextRules.armyAllowed = true;
-      nextRules.armyLimit = null;
-      changed = true;
-    } else if (askLimit) {
-      nextRules.armyLimit = null;
-      changed = true;
-    }
-  }
-
-  // Limiti po tipu naoruzanja idu uz vojsku, od najlakseg tipa (REQ-SW-755).
-  const weaponLimits = buildWeaponLimitRequest(legalRulesOnly(currentRules), aggressiveness);
-  if (weaponLimits && nextRules.armyAllowed) {
-    nextRules.weaponLimits = weaponLimits;
-    changed = true;
-  }
-
-  if (changed) parts.push(`prava: ${describeMemberRules(nextRules)}`);
-  return { rules: changed ? nextRules : null, parts };
 }
 
 // Trazi nizi doprinos i/ili prava; odnos i postojeca prava blaze ili zaostravaju paket.
@@ -105,7 +23,9 @@ function planMemberRightsDemand({
   rules,
   desiredContributionPercent,
   pendingDemand = false,
-  relation = null
+  relation = null,
+  previousRejected = false,
+  universityMax
 }) {
   if (!membership) return { action: null, reason: 'Drzava nije clanica konfederacije.' };
   if (pendingDemand) return { action: null, reason: 'Zahtjev republike vec ceka odgovor premijera.' };
@@ -120,18 +40,15 @@ function planMemberRightsDemand({
     ? Number(membership.relation) || 0
     : Number(relation) || 0;
   let aggressiveness = resolveDemandAggressiveness(relationValue, countMissingRights(currentRules));
-  // Teznja ka jacoj KF: blazi zahtjevi; jaka teznja bez rezanja doprinosa (REQ-SW-668/669).
+  // Teznja ka jacoj KF: blazi zahtjevi; jaka teznja samo blag korak doprinosa do 90% (REQ-SW-668/669/851).
   if (mildKf) aggressiveness = 'soft';
   const request = { contributionPercent: null, rules: null };
   const parts = [];
 
-  if (desired !== current && !(strongKf && desired < current)) {
-    const step = aggressiveness === 'soft'
-      ? Math.round((desired + current) / 2)
-      : aggressiveness === 'moderate'
-        ? Math.round(current + (desired - current) * 0.75)
-        : desired;
-    request.contributionPercent = clampPercent(step);
+  if (desired !== current) {
+    request.contributionPercent = clampPercent(resolveDemandContribution(current, desired, aggressiveness, {
+      previousRejected, loyal: strongKf
+    }));
     if (request.contributionPercent !== current) {
       parts.push(desired < current
         ? `doprinos ${current}% -> ${request.contributionPercent}% (vise budzeta republici)`
@@ -141,13 +58,18 @@ function planMemberRightsDemand({
     }
   }
 
-  // Jaka teznja ka KF: ne trazi sira prava republike (UN/vojska).
-  if (!strongKf) {
-    const rights = buildRightsRequest(currentRules, aggressiveness, relationValue);
-    if (rights.rules) {
-      request.rules = rights.rules;
-      parts.push(...rights.parts);
-    }
+  // Jaka teznja ka KF: ne trazi UN ni vojsku, samo blazi stepen univerziteta (REQ-SW-851).
+  const rights = strongKf
+    ? buildLoyalRightsRequest(currentRules, universityMax)
+    : buildRightsRequest(currentRules, aggressiveness, relationValue, {
+      asksBudget: request.contributionPercent !== null,
+      independenceDesire: stance.independenceDesire,
+      previousRejected,
+      universityMax
+    });
+  if (rights.rules) {
+    request.rules = rights.rules;
+    parts.push(...rights.parts);
   }
 
   if (request.contributionPercent === null && !request.rules) {
@@ -156,11 +78,11 @@ function planMemberRightsDemand({
   return {
     action: 'rights_demand',
     request,
-    reason: `${membership.name} trazi (${aggressiveness}): ${parts.join('; ')}`
+    reason: `${membership.name} trazi (${previousRejected ? `${aggressiveness}, ublazeno poslije odbijanja` : aggressiveness}): ${parts.join('; ')}`
   };
 }
 
-export { isRightsDemandPulse, nextRightsDemandPulse } from './rightsDemandPulse.js';
+export { isConfederationPolicyPulse, isRightsDemandPulse, nextRightsDemandPulse } from './rightsDemandPulse.js';
 
 // Odluka premijera KF: vidi confederationBalancePolicy (opstanak KF, sto manje prava).
 export { decideRightsDemand } from './confederationBalancePolicy.js';

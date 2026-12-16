@@ -50,7 +50,7 @@
 .conf-hero-title p { margin: 0; font-size: 0.85rem; }
 .conf-eyebrow { color: var(--ui-dim); font: 11px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.12em; }
 .conf-hero-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-size: 0.82rem; }
-.conf-hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+.conf-hero-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.6rem; }
 .conf-hero-stats .ui-stat { height: 100%; box-sizing: border-box; }
 
 .conf-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 1rem; align-items: stretch; }

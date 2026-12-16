@@ -11654,12 +11654,12 @@
     frontend/src/utils/playerStateUi.js, traka u PlayerStateBar.
 
 - id: REQ-SW-614
-  name: AI republika trazi budzet/prava svake 2 godine
+  name: AI republika trazi budzet/prava svake godine
   status: In Review
   refines: REQ-011
   description: >
-    AI clanica konfederacije (foreign.confederation) u januaru svake druge
-    godine od startne godine salje premijeru KF pending odluku
+    AI clanica konfederacije (foreign.confederation) u januaru svake godine
+    poslije startne (Issue #332; ranije svake druge godine) salje premijeru KF pending odluku
     confederation_rights_demand: nizi ili drugi doprinos (vise budzeta
     republici) i/ili prava (UN, vojska, uklanjanje limolta vojski) koje sada
     nema. Igrac-clanica ne salje automatski; dobija confederation_rights_propose
@@ -11671,7 +11671,7 @@
     (RELATION_DELTAS.rightsDemandRejected). Pravilo:
     shared/confederation/rightsDemandPolicy.js; izvrsilac u
     cabinetDecisionExecutors; AI settle u INCOMING_KINDS. Vanredni termin uređuje
-    REQ-SW-776.
+    REQ-SW-776. Velicinu i sadrzaj paketa uredjuje REQ-SW-851.
 
 - id: REQ-SW-615
   name: Tudje drzave za igraca kao diplomatski pregled
@@ -15518,3 +15518,86 @@
     prepoznaju i staro i novo ime, pa se ne primjenjuju ponovo. Postojece
     partije se ne mijenjaju. Imena drzava (npr. Madjarska) ostaju ista da se
     ne promijeni planiranje vojski AI u postojecim partijama.
+
+- id: REQ-SW-849
+  name: Politika ustupaka konfederacije kroz vrijeme iz scenarija
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #332 (iz tiketa #331). Scenario moze zadati raspored politike
+    ustupaka KF: scenario.confederationPolicy["<ime KF sa starta>"] =
+    [{ fromYear, toYear?, policy, note? }]. Vrste politike: central
+    (centralizam), selective (selektivna decentralizacija) i broad (siroka
+    decentralizacija). Bez rasporeda vazi balanced. Politika se cita u kodu
+    iz preseta po imenu mape partije (findMapTemplateByName, pa i za staro
+    ime "Balkan 1960") i po base_name KF. Zato vazi i za postojece partije,
+    bez izmjene baze i bez jednokratne popravke. Kad AI KF odlucuje o
+    zahtjevu republike, politika odredjuje cetiri stvari:
+    (1) otpor KF: central +5 p.p., balanced 0, selective -5 p.p., broad
+    -15 p.p.;
+    (2) najmanji korak smanjenja doprinosa po pregovoru: 2 p.p. za central i
+    balanced, 3 za selective, 4 za broad. Najveci korak ostaje 8 p.p.;
+    (3) toleranciju za mali zahtjev (REQ-SW-851): 25 p.p. za central i
+    balanced, 30 za selective, 35 za broad;
+    (4) najveci stepen autonomije univerziteta koji KF daje: federal za
+    central, guided za selective, autonomous za broad i balanced. Vec data
+    autonomija se ne oduzima.
+    AI republika ne trazi univerzitete preko te granice. Obrazlozenje
+    odluke navodi politiku KF. Balkan 1950 (SFRJ): 1950-1962 central,
+    1963-1973 selective (Ustav 1963, reforma 1965), 1974-1989 broad
+    (Ustav 1974), od 1990 central (kriza federacije). Kartica clanice
+    (Odnosi -> Konfederacija) prikazuje trenutnu politiku KF.
+
+- id: REQ-SW-850
+  name: Samoinicijativni ustupci KF po politici
+  status: In Review
+  refines: REQ-011
+  description: >
+    U januaru svake druge godine od starta (isConfederationPolicyPulse) AI
+    KF, tj. KF bez igraca, sama daje ustupke po politici (REQ-SW-849). To
+    radi na pocetku spoljne faze poteza, prije zahtjeva republika.
+    Politika selective daje jakim clanicama (snaga, REQ-SW-671, bar
+    prosjek clanica te KF): doprinos -4 p.p., ali ne ispod 85%, i jedan
+    stepen autonomije univerziteta, najvise do guided. Politika broad
+    daje svim clanicama, i igracevoj: doprinos -5 p.p., ali ne ispod 70%,
+    i jedan stepen univerziteta, najvise do autonomous. Central i balanced
+    ne daju nista. Clanica kojoj se nista ne bi promijenilo preskace se.
+    Svaki ustupak se upisuje kao dogadjaj odnosa confederation_policy_grant
+    (odnos KF-clanica +3, kao prihvacen zahtjev) sa ref_key
+    kf-policy-grant:<KF>:<clanica>:<godina>. Zato se ustupak daje najvise
+    jednom po clanici i pulsu. Stav clanice se pomjera kao kod snizenog
+    doprinosa (REQ-SW-669). Doprinos se mijenja samo kroz ovaj ustupak,
+    bez novih ekonomskih formula.
+
+- id: REQ-SW-851
+  name: Mali, raniji i ostvarivi zahtjevi republika
+  status: In Review
+  refines: REQ-011
+  description: >
+    Mijenja paket iz REQ-SW-614. Vlasnik je uz Issue #332 trazio manje,
+    realnije i ranije zahtjeve, i da traze i lojalne republike.
+    (1) Puls zahtjeva je januar svake godine poslije startne (prvi u
+    startnoj + 1). Vazi za AI i za predlog igraca-clanice (REQ-SW-662).
+    (2) AI republika po pregovoru trazi najvise 3 / 4 / 5 p.p. nizi
+    doprinos (blag / umjeren / ostar zahtjev), prema zeljenom procentu,
+    umjesto 50% / 75% / 100% razlike.
+    (3) Poslije odbijenog zahtjeva sljedeci trazi najvise 3 p.p. i ne
+    trazi novu vojsku.
+    (4) Novu vojsku (iz stanja bez vojske) trazi samo uz zelju za
+    nezavisnoscu bar 50% ili kad ne trazi budzet. Povecanje limita
+    postojece vojske, UN (prag odnosa 95) i limiti po tipu naoruzanja
+    ostaju kao ranije.
+    (5) Republika koja ne tezi jakoj KF (powerBias < 15) trazi i jedan
+    stepen vise autonomije univerziteta, do granice politike KF
+    (REQ-SW-849).
+    (6) Lojalna republika (powerBias >= 15, npr. BiH, Crna Gora,
+    Makedonija) trazi doprinos 3 p.p. nizi dok je iznad 90% i jedan
+    stepen univerziteta, najvise do guided i ne preko granice politike.
+    Ne trazi UN ni vojsku.
+    (7) Mali zahtjev je zahtjev do 3 p.p. nizeg doprinosa, bez UN, bez
+    nove vojske i bez veceg limita vojske. KF ga prihvata minimalnim
+    korakom i kad spremnost nije pozitivna, sve dok je spremnost iznad
+    minus tolerancije politike. Obrazlozenje kaze "mali korak".
+    (8) Kad je KF spremna i zahtjev trazi najvise 8 p.p. nizi doprinos, KF
+    daje bar pola trazenog smanjenja (zaokruzeno navise). Zato ostvariv
+    zahtjev ne pada na pravilu REQ-SW-833, ciji prag od 50% ostaje.
