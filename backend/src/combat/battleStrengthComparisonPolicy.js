@@ -122,7 +122,7 @@ function buildStrengthComparison({ source, points, carriedDamage = null, battle 
     rulesetVersion: source === 'live' ? COMBAT_RULESET_VERSION : (modern ? historicalVersion : 'legacy'),
     ground: buildDomainComparison('ground', strength, points, carry),
     air: buildDomainComparison('air', strength, points, carry),
-    push: { ...push, estimatedFrontShift: computed?.frontShift ?? null }
+    push
   };
 }
 

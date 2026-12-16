@@ -102,17 +102,18 @@ const FRONT_DATA = {
 
 test('hronika: izvestaj sa bojista i stanje u ratu', () => {
   const [battle, war] = buildFrontEvents(FRONT_DATA, 4);
-  assert.equal(battle.payload.shift, 300);
-  assert.equal(battle.payload.targetPercent, 40);
+  assert.equal(battle.payload.shift, undefined, 'bitka ne pomera front');
+  assert.equal(battle.payload.position, undefined);
   assert.deepEqual(battle.payload.losses.defender.top[0], { name: 'Top', units: 10 });
   assert.equal(war.payload.duration, 3);
   assert.deepEqual(war.payload.territory, { A: 400, B: 150 });
-  assert.deepEqual(war.payload.momentum, { side: 'A', km2: 300 });
+  assert.equal(war.payload.momentum, undefined);
   assert.equal(war.payload.lossesTurn.B.units, 12);
   assert.equal(war.payload.leader, 'A');
 
   const story = renderChronicleStory(battle, 1, 4);
-  assert.match(story.body, /napredovao je 300 km2/);
+  assert.doesNotMatch(`${story.title} ${story.body}`, /pomer|front|km2 u zaledje|napredovao/i);
+  assert.match(story.title, /gubitke/);
   assert.match(story.body, /prevlast u vazduhu/);
   assert.ok(story.details.some((detail) => detail.includes('Top x10')));
   assert.equal(story.links[0].kind, 'battle');

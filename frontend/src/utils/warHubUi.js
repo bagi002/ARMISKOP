@@ -60,13 +60,11 @@ function describeWarPeace(war, playerId = null) {
   return { label: count > 1 ? `Pregovori o miru (${count})` : 'Pregovor o miru u toku', awaitingMe };
 }
 
-// Status posljednje runde bitke: ko je napredovao i koliko.
+// Status posljednje runde bitke; pomeraj fronta se ne prikazuje jer bitka (dodir jedinica) front ne pomera.
 function describeLastRound(battle, formatTerritory = (value) => `${value} km2`) {
   const round = battle?.lastRound;
   if (!round) return battle?.status === 'active' ? 'Prva runda jos nije odigrana' : null;
-  if (!round.frontShift) return `Runda ${round.roundNumber}: front miruje`;
-  const side = round.frontShift > 0 ? 'napad napreduje' : 'odbrana potiskuje';
-  return `Runda ${round.roundNumber}: ${side} ${formatTerritory(Math.abs(round.frontShift))}`;
+  return `Runda ${round.roundNumber} odigrana`;
 }
 
 // Bitke rata u jednom tabu: aktivne prve; u SP/MP bitke mojih drzava na vrhu svake grupe.

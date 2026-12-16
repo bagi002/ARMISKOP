@@ -31,7 +31,7 @@ test('boje strana: drzava koja se bori, inace boja strane rata', () => {
 
 test('plocice: runde opisane kao u ratnom hubu, teritorija u igri; bitka susreta bez teritorije', () => {
   const tiles = Object.fromEntries(ui.buildBattleTiles(BATTLE, ROUNDS).map((tile) => [tile.key, tile]));
-  assert.match(tiles.rounds.hint, /^Runda 2: odbrana potiskuje/);
+  assert.match(tiles.rounds.hint, /^Runda 2 odigrana/);
   assert.equal(tiles.territory.value, '100 km²');
   const contact = Object.fromEntries(ui.buildBattleTiles({ ...BATTLE, isContact: true }, []).map((tile) => [tile.key, tile]));
   assert.equal(contact.territory.value, 'Nema');
@@ -51,11 +51,11 @@ test('runde: najnovija prva, pomak fronta i gubici strana iz te runde', () => {
   const timeline = ui.buildRoundTimeline(ROUNDS, CASUALTIES);
   assert.deepEqual(timeline.map((entry) => entry.title), ['Runda 2', 'Runda 1']);
   assert.equal(timeline[0].tone, 'defender');
-  assert.match(timeline[0].shift, /^odbrana potiskuje/);
+  assert.equal(timeline[0].shift, undefined);
+  assert.match(timeline[0].headline, /odbrana nanosi vece gubitke/);
   assert.deepEqual(timeline[0].losses, { attacker: 5, defender: 0 });
   assert.equal(timeline[0].adjusted, true);
   assert.deepEqual(timeline[1].losses, { attacker: 3, defender: 7 });
-  assert.equal(ui.buildRoundTimeline(ROUNDS, CASUALTIES, { isContact: true })[0].shift, 'front miruje');
 });
 
 test('odluke: samo za uloge kojima igrac smije da djeluje; mir vodi na rat sa ?peace=1; zavrsena bitka nema odluka', () => {

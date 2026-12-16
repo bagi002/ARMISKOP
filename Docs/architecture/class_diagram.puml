@@ -12488,4 +12488,14 @@ class ForeignResolutionVotePolicy838 <<shared>> {
   +summarizeResolution(): defensiveMandate
 }
 
+' REQ-SW-840: bez pomeraja fronta u prikazu bitke
+class ChronicleFrontTemplates840 {
+  +battleTitle(gubici obe strane)
+  +warReportBody(bez zamaha fronta)
+  --
+  payload izvestaja bez shift/position/momentum
+}
+class BattleStrengthComparisonPolicy840 {
+  +buildStrengthComparison() ' push bez estimatedFrontShift
+}
 @enduml

@@ -5570,4 +5570,9 @@ else
   Rep839 -> Rep839 : zelja >= 70%
 end
 
+' REQ-SW-840: bitka ne pomera front
+note over BattleTurnRepository
+  REQ-SW-840: bitka (dodir jedinica) ima pomeraj 0; hronika, ratni hub, ratna soba
+  i kartica predloga ne prikazuju pomeraj, a AI/sistem ga ne tumace kao uspjeh.
+end note
 @enduml

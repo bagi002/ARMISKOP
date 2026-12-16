@@ -38,8 +38,8 @@ test('oznaka pregovora na kartici i status posljednje runde bitke', () => {
   assert.equal(describeWarPeace(WARS[0], 8).awaitingMe, false);
   assert.equal(describeWarPeace(WARS[1], 7), null);
   assert.equal(describeLastRound({ status: 'active', lastRound: null }), 'Prva runda jos nije odigrana');
-  assert.equal(describeLastRound({ lastRound: { roundNumber: 3, frontShift: -20 } }), 'Runda 3: odbrana potiskuje 20 km2');
-  assert.equal(describeLastRound({ lastRound: { roundNumber: 2, frontShift: 0 } }), 'Runda 2: front miruje');
+  assert.equal(describeLastRound({ lastRound: { roundNumber: 3, frontShift: -20 } }), 'Runda 3 odigrana');
+  assert.equal(describeLastRound({ lastRound: { roundNumber: 2, frontShift: 0 } }), 'Runda 2 odigrana');
   const ordered = orderWarBattles(
     [{ id: 1, attackerStateId: 30, defenderStateId: 40 }, { id: 2, attackerStateId: 10, defenderStateId: 40 }],
     [{ id: 3, attackerStateId: 30, defenderStateId: 40 }],
