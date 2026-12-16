@@ -40,6 +40,23 @@ function grantUniversityControl(requested, current) {
   return step > 1 ? UNIVERSITY_CONTROL_ORDER[UNIVERSITY_CONTROL_ORDER.indexOf(from) + 1] : requested;
 }
 
+function universityIndex(value) {
+  return UNIVERSITY_CONTROL_ORDER.indexOf(resolveUniversityControl({ universityControl: value }));
+}
+
+// Politika KF (REQ-SW-849): ne daje vise autonomije od granice, ali ne oduzima vec datu.
+function capUniversityControl(granted, current, max) {
+  if (!isUniversityControl(max)) return granted;
+  const limit = Math.max(universityIndex(current), universityIndex(max));
+  return universityIndex(granted) > limit ? UNIVERSITY_CONTROL_ORDER[limit] : granted;
+}
+
+// Sljedeci stepen autonomije do granice; null kada je granica dostignuta.
+function nextUniversityControl(current, max) {
+  const from = universityIndex(current);
+  return from < universityIndex(max) ? UNIVERSITY_CONTROL_ORDER[from + 1] : null;
+}
+
 // Tezine univerziteta u granici smjernica KF: svaka vjestina najvise +-tolerancija od cilja KF.
 function clampToGuidance(current, target, tolerance = GUIDED_WEIGHT_TOLERANCE) {
   return Object.fromEntries(Object.entries(target).map(([key, goal]) => {
@@ -66,11 +83,13 @@ export {
   UNIVERSITY_CONTROL,
   UNIVERSITY_CONTROL_LABELS,
   UNIVERSITY_CONTROL_ORDER,
+  capUniversityControl,
   clampToGuidance,
   describeUniversityControl,
   grantUniversityControl,
   isUniversityControl,
   memberSteersUniversities,
+  nextUniversityControl,
   normalizeUniversityControl,
   resolveConfederationUniversityWeights,
   resolveUniversityControl

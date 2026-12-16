@@ -1,20 +1,17 @@
 import { STATE_BUDGET } from '../../../../shared/economy/index.js';
-import { decideRightsDemand } from '../../../../shared/confederation/index.js';
 import {
   decideAllianceCall, decideConfederationJoin, decideCreditOffer, decideCreditRequest,
   normalizeMandateParams, resolveShortfall
 } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
-import { countStateSoldiers, listConfederationRules } from '../../repositories/confederation/confederationRulesRepository.js';
-import { countStateWeapons } from '../../repositories/confederation/memberWeaponLimitRepository.js';
 import { isWaitingForVotes, loadJoinTally } from '../confederation/joinVoteService.js';
 import { isAtWar, sharesConfederationNation } from './foreignConfederationKinship.js';
-import { loadMemberStrengths } from '../../repositories/confederation/memberStanceScheduleRepository.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
 import { listPendingOffers } from '../../repositories/diplomacy/treatyOfferRepository.js';
 import { insertMandateReport } from '../../repositories/government/mandateReportRepository.js';
 import { listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
 import { answerIndependenceCrises } from './foreignIndependenceConsent.js';
+import { decideRightsDemandConsent } from './foreignRightsDemandConsent.js';
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { answerDiplomacyOffer } from '../diplomacy/diplomacyOfferService.js';
@@ -44,22 +41,6 @@ function relationLookup(rows) {
   return (left, right) => values.get(`${left}:${right}`) ?? 0;
 }
 
-async function loadLeaveRelation(simulationId, stateId) {
-  const rows = await all(
-    `SELECT params_json FROM simulation_mandates
-     WHERE simulation_id = ? AND state_id = ? AND post = 'foreign' AND option_key = 'foreign.confederation' AND enabled = 1
-     LIMIT 1;`,
-    [simulationId, stateId]
-  );
-  if (!rows.length) return undefined;
-  try {
-    const parsed = JSON.parse(rows[0].params_json || '{}');
-    return parsed.leaveRelation != null ? Number(parsed.leaveRelation) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 async function decideDecision(simulationId, decision, params, relationOf) {
   const payload = decision.payload;
   if (decision.kind === 'exile_uprising_approval') return { accept: true, reason: 'saglasnost matične države' };
@@ -75,27 +56,7 @@ async function decideDecision(simulationId, decision, params, relationOf) {
     const finance = await loadFinanceState(simulationId, decision.stateId);
     return decideCreditOffer({ interestPercent: Number(payload.interestPercent), needsMoney: finance ? resolveShortfall(finance, CREDIT_NEED_TURNS) > 0 : false }, params);
   }
-  if (decision.kind === 'confederation_rights_demand') {
-    const members = await listConfederationRules(simulationId, decision.stateId);
-    const demander = members.find((entry) => entry.stateId === Number(payload.memberId));
-    const leaveRelation = await loadLeaveRelation(simulationId, decision.stateId);
-    const strengths = await loadMemberStrengths(simulationId, decision.stateId);
-    return decideRightsDemand({
-      relation: relationOf(decision.stateId, Number(payload.memberId)),
-      request: payload,
-      currentContribution: demander?.contributionPercent ?? payload.currentContributionPercent,
-      memberIndependence: demander?.independence,
-      memberIndependenceDesire: demander?.independenceDesire,
-      memberPowerBias: demander?.powerBias,
-      memberStrength: strengths.get(Number(payload.memberId)),
-      // Velicina ustupka: trenutna prava clanice i vojska KF (REQ-SW-744).
-      currentRules: demander ? { unAllowed: demander.unAllowed, armyAllowed: demander.armyAllowed, armyLimit: demander.armyLimit, weaponLimits: demander.weaponLimits, universityControl: demander.universityControl } : null,
-      confederationSoldiers: await countStateSoldiers(simulationId, decision.stateId),
-      confederationWeapons: await countStateWeapons(simulationId, decision.stateId),
-      memberStances: members,
-      leaveRelation
-    }, params);
-  }
+  if (decision.kind === 'confederation_rights_demand') return decideRightsDemandConsent(simulationId, decision, params, relationOf);
   return decideConfederationJoin({
     relation: relationOf(decision.stateId, Number(payload.memberId)),
     sameNation: await sharesConfederationNation(simulationId, Number(payload.memberId), decision.stateId),

@@ -5602,4 +5602,21 @@ note over Service579, Prepare579
   stava i ciljeva bira raspon od 1950, a UN na startu cine samo FNRJ i Grcka.
   Stara partija sa map_name "Balkan 1960" nalazi isti sablon preko aliasa.
 end note
+
+participant "applyCabinetTurns(foreign)" as Cabinet850
+participant "confederationPolicyGrantService" as Grant850
+participant "confederationPolicyService" as Policy849
+participant "AI republika (planRightsDemand)" as Member851
+participant "KF (decideRightsDemandConsent)" as KF849
+Cabinet850 -> Grant850 : applyConfederationPolicyGrants (prije zahtjeva republika)
+Grant850 -> Policy849 : loadConfederationPolicy (preset po map_name, base_name KF, godina)
+alt januar svake druge godine i politika selective/broad, KF bez igraca
+  Grant850 -> Grant850 : planConfederationPolicyGrants (doprinos -4/-5 p.p. do 85/70%, univerziteti +1)
+  Grant850 --> Cabinet850 : dogadjaj confederation_policy_grant (+3), jednom po clanici i pulsu
+end
+Cabinet850 -> Member851 : januar svake godine: zahtjev 3-5 p.p. (3 poslije odbijanja; lojalna 3 do 90%), univerziteti do granice politike
+Cabinet850 -> KF849 : applyForeignConsent
+KF849 -> Policy849 : politika za godinu
+KF849 -> KF849 : decideRightsDemand (otpor politike, najmanji korak, mali korak uz toleranciju, bar pola ostvarivog zahtjeva)
+
 @enduml

@@ -3,6 +3,7 @@ import { CONCESSION_TIER, assessBargaining } from './bargainingPolicy.js';
 import { TOKEN_CONCESSION_SHARE, buildConcessionCounter, counterChangesAnything, resolveArmyCap, resolveGrantedShare } from './concessionPolicy.js';
 import { assessMemberLeverage, resolveMemberLeaveFloor, secessionIntent } from './memberLeveragePolicy.js';
 import { INDEPENDENCE_STANCE, normalizeMemberStance } from './memberStancePolicy.js';
+import { acceptsSmallAsk, isSmallRightsAsk } from './confederationPolicy.js';
 
 // Isti prag kao u rightsDemandPolicy (izbjegnut kruzni import).
 const UN_MEMBERSHIP_RELATION_FLOOR = 95;
@@ -44,8 +45,9 @@ function resolveUnFloor(climate, threshold) {
     : Math.max(threshold, UN_MEMBERSHIP_RELATION_FLOOR);
 }
 
-function describeBargaining(bargaining, mode) {
-  return `moc clanice ${bargaining.power}%, spremnost KF ${bargaining.willingness}%, ${mode}`;
+function describeBargaining(bargaining, mode, policy) {
+  const politics = policy?.label ? `, politika KF: ${policy.label}` : '';
+  return `moc clanice ${bargaining.power}%, spremnost KF ${bargaining.willingness}%, ${mode}${politics}`;
 }
 
 /**
@@ -64,6 +66,8 @@ function decideRightsDemand(input, params = {}) {
     powerBias: input?.memberPowerBias
   }).stance;
   const strength = input?.memberStrength;
+  // Politika ustupaka KF za tekucu godinu (REQ-SW-849); bez nje vazi dosadasnje ponasanje.
+  const policy = input?.policy ?? null;
   const context = {
     currentContribution: input?.currentContribution,
     currentRules: input?.currentRules,
@@ -80,23 +84,30 @@ function decideRightsDemand(input, params = {}) {
     secessionIntent: secessionIntent(stance),
     currentContribution: context.currentContribution,
     currentRules: context.currentRules,
-    armyCap: resolveArmyCap(context.confederationSoldiers)
+    armyCap: resolveArmyCap(context.confederationSoldiers),
+    policyResistance: policy?.resistance
   });
-  const why = describeBargaining(bargaining, secession.leverage.mode);
+  const why = describeBargaining(bargaining, secession.leverage.mode, policy);
   const survival = secession.risk
     ? `opstanak KF: odnos bi pao na ${Math.round(secession.afterReject)} (prag nezavisnosti ${secession.leaveFloor}); `
     : '';
   const asksRights = Boolean(request?.rules?.unAllowed) || Boolean(request?.rules?.armyAllowed);
+  // Mali zahtjev (REQ-SW-851): KF daje minimalan korak i bez pozitivne spremnosti, do tolerancije politike.
+  const smallStep = bargaining.tier === CONCESSION_TIER.NONE && isSmallRightsAsk(request, context)
+    && acceptsSmallAsk(policy, bargaining.willingness);
+  const tier = smallStep ? CONCESSION_TIER.BUDGET : bargaining.tier;
 
-  if (bargaining.tier === CONCESSION_TIER.NONE) {
+  if (tier === CONCESSION_TIER.NONE) {
     return { accept: false, reason: `${asksRights ? 'prava republike: ' : ''}${survival}KF ne popusta (${why})`, bargaining };
   }
   const unGranted = Boolean(request?.rules?.unAllowed) && relation >= resolveUnFloor(climate, threshold);
   const counter = buildConcessionCounter(request, {
     ...context,
     scale: bargaining.scale,
-    willingness: bargaining.willingness,
-    allowArmy: bargaining.tier === CONCESSION_TIER.ARMY
+    willingness: Math.max(0, bargaining.willingness),
+    allowArmy: tier === CONCESSION_TIER.ARMY,
+    contributionStepMin: policy?.contributionStepMin,
+    universityMax: policy?.universityMax
   });
   if (unGranted && counter.rules) counter.rules.unAllowed = true;
   if (!unGranted && !counterChangesAnything(counter, context)) {
@@ -111,10 +122,10 @@ function decideRightsDemand(input, params = {}) {
       bargaining
     };
   }
-  const partial = bargaining.tier === CONCESSION_TIER.BUDGET && asksRights && !unGranted ? 'djelimicno, samo budzet; ' : '';
+  const partial = tier === CONCESSION_TIER.BUDGET && asksRights && !unGranted ? 'djelimicno, samo budzet; ' : '';
   return {
     accept: true,
-    reason: `${survival}${partial}postepen ustupak (${why})`,
+    reason: `${survival}${partial}${smallStep ? 'mali korak' : 'postepen ustupak'} (${why})`,
     counter,
     bargaining
   };

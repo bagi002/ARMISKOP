@@ -46,6 +46,8 @@ function MemberHero({ simulationId, membership, own }) {
         <StatTile label="Snaga" value={own ? own.strength : '—'} hint={own ? `${describeStrength(own.strength).label} clanica` : 'nema podataka'} />
         <StatTile label="Sljedeci pregovor" value={membership.nextRightsDemand ? String(membership.nextRightsDemand.year) : '—'}
           hint={membership.nextRightsDemand?.label ?? 'nema kalendara'} />
+        <StatTile label="Politika KF" value={membership.confederationPolicy?.label ?? '—'}
+          hint={membership.confederationPolicy?.description ?? 'nema podataka'} />
       </div>
     </header>
   );
@@ -85,7 +87,7 @@ function RightsCard({ membership, children }) {
     <DashCard title="Prava u konfederaciji" meta="pregovori" className="conf-card">
       <MemberRightsList membership={membership} />
       <RightsNegotiationStatus negotiation={membership.negotiation} />
-      <p className="conf-hint">Redovni pregovor je u januaru svake druge godine.</p>
+      <p className="conf-hint">Redovni pregovor je u januaru svake godine.</p>
       {children}
     </DashCard>
   );

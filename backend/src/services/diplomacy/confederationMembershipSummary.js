@@ -1,4 +1,6 @@
 import { describeMemberRules, nextRightsDemandPulse } from '../../../../shared/confederation/index.js';
+import { describeConfederationPolicy } from '../../../../shared/confederation/confederationPolicy.js';
+import { loadConfederationPolicy } from '../confederation/confederationPolicyService.js';
 import { loadRightsNegotiation } from './rightsNegotiationRead.js';
 import { all } from '../../config/database.js';
 import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
@@ -25,6 +27,8 @@ async function loadConfederationMembershipSummary(simulationId, stateId, { playe
     currentMonth: timeline?.current_month
   });
 
+  const policy = await loadConfederationPolicy(simulationId, confederationId);
+
   return {
     confederationId,
     confederationName: membership.confederationName,
@@ -42,11 +46,13 @@ async function loadConfederationMembershipSummary(simulationId, stateId, { playe
     relationToConfederation: relationRow ? Number(relationRow.value) : 0,
     negotiation: await loadRightsNegotiation(simulationId, confederationId, stateId, player),
     rulesLabel: describeMemberRules(membership),
+    // Politika ustupaka KF iz scenarija (REQ-SW-849).
+    confederationPolicy: { key: policy.key, label: policy.label, description: describeConfederationPolicy(policy) },
     nextRightsDemand: nextPulse
       ? {
         year: nextPulse.year,
         month: nextPulse.month,
-        label: `Januar ${nextPulse.year} (svake 2 godine od starta)`
+        label: `Januar ${nextPulse.year} (svake godine)`
       }
       : null
   };

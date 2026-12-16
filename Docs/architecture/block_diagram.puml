@@ -3416,4 +3416,14 @@ component "mapCatalogService\n(LEGACY_TEMPLATE_IDS: balkan-1960 / Balkan 1960 ->
 LegacyAlias848 --> Balkan1950Preset848 : getMapTemplate / findMapTemplateByName (stare partije)
 Balkan1950Preset848 --> DB : contribution_percent 100, university_control federal (nova partija)
 Repair750 --> DB : map_name IN (Balkan 1960, Balkan 1950), isti marker
+
+component "Politika ustupaka KF iz scenarija (REQ-SW-849)" as KfPolicy849
+component "Samoinicijativni ustupci KF (REQ-SW-850)" as KfPolicyGrant850
+component "Mali, godisnji, ostvarivi zahtjevi republika (REQ-SW-851)" as RightsDemand851
+KfPolicy849 --> Balkan1950Preset848 : scenario.confederationPolicy po imenu mape i base_name KF
+KfPolicy849 --> TokenConcession833 : otpor, najmanji korak, granica univerziteta
+KfPolicyGrant850 --> KfPolicy849 : selective (jake clanice) / broad (sve)
+KfPolicyGrant850 --> DB : contribution_percent, university_control, dogadjaj confederation_policy_grant
+RightsDemand851 --> DB : confederation_rights_demand svakog januara (3-5 p.p., 3 poslije odbijanja; mali zahtjev uz toleranciju politike)
+
 @enduml

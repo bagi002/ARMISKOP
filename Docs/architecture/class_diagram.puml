@@ -12550,4 +12550,39 @@ note right of MapCatalogService578
   i getMapTemplate koriste isti alias. Preset: start 1950, doprinos 100%,
   confederationRules.universityControl = federal za sest republika.
 end note
+
+class ConfederationPolicy849 <<shared>> {
+  +CONFEDERATION_POLICY {balanced, central, selective, broad}
+  +normalizeConfederationPolicySchedule(raw)
+  +resolveConfederationPolicy(schedule, year)
+  +planConfederationPolicyGrants(policy, members)
+  +isSmallRightsAsk(request, context)
+  +acceptsSmallAsk(policy, willingness)
+  +describeConfederationPolicy(policy)
+}
+class ConfederationPolicyService849 <<service>> {
+  +loadConfederationPolicy(simulationId, confederationId)
+}
+class ConfederationPolicyGrantService850 <<service>> {
+  +applyConfederationPolicyGrants(simulationId)
+}
+class RightsDemandRequest851 <<shared>> {
+  +DEMAND_CONTRIBUTION_STEP {soft 3, moderate 4, hard 5, afterRejection 3, loyal 3}
+  +LOYAL_CONTRIBUTION_FLOOR = 90
+  +buildRightsRequest(rules, aggressiveness, relation, options)
+  +buildLoyalRightsRequest(rules)
+  +resolveDemandContribution(current, desired, aggressiveness, options)
+}
+class ForeignRightsDemandConsent849 <<service>> {
+  +decideRightsDemandConsent(simulationId, decision, params, relationOf)
+}
+ConfederationPolicyService849 --> ConfederationPolicy849
+ConfederationPolicyGrantService850 --> ConfederationPolicyService849
+ForeignRightsDemandConsent849 --> ConfederationPolicyService849 : policy -> decideRightsDemand
+ConcessionPolicy833 ..> ConfederationPolicy849 : contributionStepMin, universityMax, bar pola ostvarivog zahtjeva
+note bottom of ConfederationPolicy849
+  Issue #332. Rights puls je godisnji (isRightsDemandPulse), a ustupci po
+  politici idu svake druge godine (isConfederationPolicyPulse).
+end note
+
 @enduml
