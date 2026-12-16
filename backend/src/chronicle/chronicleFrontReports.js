@@ -33,16 +33,7 @@ function lossesByBattle(casualties) {
   return byBattle;
 }
 
-function percentOf(part, whole) {
-  return whole > 0 ? Math.min(100, Math.round((part / whole) * 100)) : 0;
-}
-
 function buildBattleReport(row, losses, turnNumber) {
-  const before = Number(row.front_position_before);
-  const after = Number(row.front_position_after);
-  const shift = after - before;
-  const target = Number(row.target_territory);
-  const backline = Number(row.backline_territory);
   const attackerLosses = presentLosses(losses?.attacker ?? emptyLosses());
   const defenderLosses = presentLosses(losses?.defender ?? emptyLosses());
   const totalUnits = attackerLosses.units + defenderLosses.units;
@@ -50,7 +41,7 @@ function buildBattleReport(row, losses, turnNumber) {
     key: `battle_report:${row.battle_id}:${turnNumber}`,
     type: 'battle_report',
     category: 'war',
-    importance: 30 + Math.min(15, percentOf(Math.abs(shift), target)) + Math.min(10, Math.floor(totalUnits / 20)),
+    importance: 30 + Math.min(10, Math.floor(totalUnits / 20)),
     payload: {
       battleId: Number(row.battle_id),
       warId: Number(row.war_id),
@@ -59,12 +50,6 @@ function buildBattleReport(row, losses, turnNumber) {
       roundNumber: Number(row.round_number),
       attacker: { id: row.attacker_state_id, name: row.attacker_state_name },
       defender: { id: row.defender_state_id, name: row.defender_state_name },
-      shift,
-      position: after,
-      target,
-      backline,
-      targetPercent: after > 0 ? percentOf(after, target) : 0,
-      backlinePercent: after < 0 ? percentOf(-after, backline) : 0,
       air: { attacker: Math.round(Number(row.attacker_air_points)), defender: Math.round(Number(row.defender_air_points)) },
       ground: { attacker: Math.round(Number(row.attacker_ground_points)), defender: Math.round(Number(row.defender_ground_points)) },
       losses: { attacker: attackerLosses, defender: defenderLosses }
@@ -109,10 +94,6 @@ function buildWarReport(war, data, turnNumber) {
   const warId = Number(war.id);
   const rounds = data.rounds.filter((row) => Number(row.war_id) === warId);
   const battles = data.battles.filter((row) => Number(row.war_id) === warId);
-  const momentumA = rounds.reduce((sum, row) => {
-    const shift = Number(row.front_position_after) - Number(row.front_position_before);
-    return sum + (row.attacker_side === 'A' ? shift : -shift);
-  }, 0);
   const territory = territoryBalance(battles);
   const lossesTotal = sideTotals(data.warCasualties, warId);
   return {
@@ -129,7 +110,6 @@ function buildWarReport(war, data, turnNumber) {
       activeBattles: battles.filter((battle) => battle.status === 'active').length,
       completedBattles: battles.filter((battle) => battle.status !== 'active').length,
       battlesThisTurn: rounds.length,
-      momentum: { side: momentumA === 0 ? null : momentumA > 0 ? 'A' : 'B', km2: Math.abs(momentumA) },
       territory,
       lossesTurn: sideTotals(data.turnWarCasualties, warId),
       lossesTotal,

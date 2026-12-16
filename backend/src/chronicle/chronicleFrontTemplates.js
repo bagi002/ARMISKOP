@@ -1,4 +1,4 @@
-import { countNoun, formatNumber, formatPercent } from './chronicleFormat.js';
+import { countNoun, formatNumber } from './chronicleFormat.js';
 
 // Tekst izvestaja sa bojista i pregleda stanja u ratu (REQ-SW-243).
 function lossText(name, losses) {
@@ -8,22 +8,6 @@ function lossText(name, losses) {
 function topWeapons(name, losses) {
   if (!losses.top.length) return null;
   return `Najvise izgubljeno (${name}): ${losses.top.map((weapon) => `${weapon.name} x${formatNumber(weapon.units)}`).join(', ')}`;
-}
-
-function frontSentence(p) {
-  if (p.shift > 0) return `Napadac ${p.attacker.name} napredovao je ${formatNumber(p.shift)} km2.`;
-  if (p.shift < 0) return `Branilac ${p.defender.name} potisnuo je napadaca za ${formatNumber(-p.shift)} km2.`;
-  return 'Front se nije pomerio.';
-}
-
-function positionSentence(p) {
-  if (p.position > 0) {
-    return `Napadac drzi ${formatNumber(p.position)} km2, ${formatPercent(p.targetPercent)} ciljane teritorije (${formatNumber(p.target)} km2).`;
-  }
-  if (p.position < 0) {
-    return `Branilac je prodro ${formatNumber(-p.position)} km2 u zaledje napadaca (${formatPercent(p.backlinePercent)} od ${formatNumber(p.backline)} km2).`;
-  }
-  return 'Front stoji na pocetnoj liniji.';
 }
 
 function airSentence(p) {
@@ -45,17 +29,22 @@ const BATTLE_INTROS = [
   (p) => `Borbe kod "${p.battleName}" nastavljene su ${p.roundNumber}. krugom.`
 ];
 
+// Bitka je dodir jedinica: front se ne pomera u bitci, pa naslov govori o gubicima i odnosu snaga.
 function battleTitle(p, variant) {
-  const name = variant % 2 === 0 ? p.battleName : `Front kod "${p.battleName}"`;
-  if (p.shift > 0) return `${name}: napadac napreduje ${formatNumber(p.shift)} km2`;
-  if (p.shift < 0) return `${name}: branilac vraca ${formatNumber(-p.shift)} km2`;
-  return `${name}: front miruje`;
+  const name = variant % 2 === 0 ? p.battleName : `Borba kod "${p.battleName}"`;
+  const a = p.losses.attacker.points;
+  const d = p.losses.defender.points;
+  if (!p.losses.attacker.units && !p.losses.defender.units) return `${name}: bez gubitaka`;
+  if (a === d) return `${name}: izjednaceni gubici`;
+  return a < d
+    ? `${name}: napadac ${p.attacker.name} nanosi vece gubitke`
+    : `${name}: branilac ${p.defender.name} nanosi vece gubitke`;
 }
 
 function battleReportBody(p, variant = 0) {
   const { attacker, defender } = p.losses;
   return {
-    body: `${BATTLE_INTROS[variant % BATTLE_INTROS.length](p)} ${frontSentence(p)} ${positionSentence(p)}${airSentence(p)} `
+    body: `${BATTLE_INTROS[variant % BATTLE_INTROS.length](p)} ${airSentence(p)}`.trim() + ' '
       + lossesSentence(p.attacker.name, p.defender.name, attacker, defender),
     details: [
       `Kopnena snaga: ${p.attacker.name} ${formatNumber(p.ground.attacker)} : ${p.defender.name} ${formatNumber(p.ground.defender)} poena`,
@@ -70,22 +59,21 @@ function sideName(p, side) {
 }
 
 function warReportBody(p) {
-  const momentum = p.momentum.side
-    ? `Front se ukupno pomerio ${formatNumber(p.momentum.km2)} km2 u korist strane ${sideName(p, p.momentum.side)}.`
-    : 'Ukupan pomeraj fronta u ovom potezu je nula.';
   const assessment = p.leader
     ? `Ocena: u prednosti je ${sideName(p, p.leader)} (teritorija, pa gubici).`
     : 'Ocena: nijedna strana nema jasnu prednost.';
   return {
     body: `Rat traje ${countNoun(p.duration, 'potez', 'poteza', 'poteza')}. `
       + `Ovog poteza borbe su vodjene u ${countNoun(p.battlesThisTurn, 'bitci', 'bitke', 'bitaka')} `
-      + `(aktivnih ${p.activeBattles}, zavrsenih ${p.completedBattles}). ${momentum} `
+      + `(aktivnih ${p.activeBattles}, zavrsenih ${p.completedBattles}). `
       + `Gubici u potezu: ${lossText(p.sideA, p.lossesTurn.A)}, ${lossText(p.sideB, p.lossesTurn.B)}.`,
     details: [
-      `Teritorijalni bilans: ${p.sideA} +${formatNumber(p.territory.A)} km2, ${p.sideB} +${formatNumber(p.territory.B)} km2`,
+      p.territory.A || p.territory.B
+        ? `Teritorijalni bilans: ${p.sideA} +${formatNumber(p.territory.A)} km2, ${p.sideB} +${formatNumber(p.territory.B)} km2`
+        : null,
       `Gubici od pocetka rata: ${lossText(p.sideA, p.lossesTotal.A)}, ${lossText(p.sideB, p.lossesTotal.B)}`,
       assessment
-    ]
+    ].filter(Boolean)
   };
 }
 

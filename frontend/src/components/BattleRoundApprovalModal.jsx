@@ -15,7 +15,7 @@ function BattleRoundApprovalModal({ preview, draft, onDraftChange, approvalError
       className="battle-round-approval-modal"
     >
       <p className="so-note">
-        Gubici po kategorijama i pomeraj fronta predlozeni su po borbenom algoritmu. Svaku vrednost mozes smanjiti ili
+        Gubici po kategorijama predlozeni su po borbenom algoritmu. Svaku vrednost mozes smanjiti ili
         povecati u koracima od 10% u odnosu na predlog. Potez se izvrsava tek kada odobris obracun svih bitaka.
       </p>
 

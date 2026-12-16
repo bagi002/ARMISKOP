@@ -3394,4 +3394,6 @@ component "Glas o odbrambenom mandatu UN (REQ-SW-838)" as DefMandate838
 component "Talas nezavisnosti (REQ-SW-839)" as Cascade839
 Cascade839 --> DB : prag zelje 55% dok druga clanica ratuje
 
+component "Bitka bez pomeraja (REQ-SW-840)" as NoShift840
+NoShift840 --> DB : front_shift ostaje u bazi, ali se ne prikazuje ni tumaci
 @enduml

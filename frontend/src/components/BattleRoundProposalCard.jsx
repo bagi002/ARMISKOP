@@ -9,13 +9,7 @@ import { GameButton } from './ui';
 
 function FrontAdjustment({ proposal, summary, onStep, isBusy }) {
   if (summary.proposedFrontShift === 0) {
-    return (
-      <div className="round-front-adjust">
-        <span>Teritorija</span>
-        <strong>Front ostaje na {formatTerritory(proposal.frontPositionBefore)}</strong>
-        <span className="ui-muted">Nema predlozenog pomeraja za korekciju.</span>
-      </div>
-    );
+    return null;
   }
 
   return (
@@ -85,7 +79,6 @@ function BattleRoundProposalCard({ proposal, battleDraft, defaultOpen, onLossSte
           <FortuneChip fortune={proposal.fortune} />
           <span className="round-chip attacker">Napad -{summary.attacker.lostQuantity}</span>
           <span className="round-chip defender">Odbrana -{summary.defender.lostQuantity}</span>
-          <span className="round-chip">Front {formatTerritory(summary.frontShift)}</span>
           {summary.isAdjusted ? <span className="round-chip adjusted">Korigovano</span> : null}
           {summary.completionLabel ? <span className="round-chip ends">Zavrsava se</span> : null}
         </span>

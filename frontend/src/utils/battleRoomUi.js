@@ -1,4 +1,4 @@
-import { resolveAirVerdict, resolveDomainVerdict, resolveFrontEstimate, isRebalancedRuleset } from './battleStrengthUi.js';
+import { resolveAirVerdict, resolveDomainVerdict, isRebalancedRuleset } from './battleStrengthUi.js';
 import { resolveContactSideStatus } from './battleContactUi.js';
 import { buildFrontMarkers, resolveConclusionHint, resolveFrontNarrative, resolveFrontScalePercent } from './simulationBattleUi.js';
 import { formatPoints, formatTerritory, formatWarDate } from './simulationWarsUi.js';
@@ -71,7 +71,6 @@ function buildStrengthDuel(comparison) {
   const { ground, air, push } = comparison;
   return {
     source: comparison.source === 'live' ? 'Procjena iz trenutnog sastava' : 'Iz posljednjeg odigranog kruga',
-    estimate: resolveFrontEstimate(push?.estimatedFrontShift),
     rows: [
       duelRow('ground', rebalanced ? 'Napad na kopnene ciljeve' : 'Kopno', ground.attacker.fund, ground.defender.fund, ground.attackerShare, ground.leader,
         resolveDomainVerdict(ground.attacker.fund, ground.defender.fund, ground.leader, 'na kopnu')),
@@ -98,18 +97,16 @@ function sumRoundLosses(casualties, roundId) {
   }), { attacker: 0, defender: 0 });
 }
 
-// Runde kao vremenska linija: runda → pomak fronta → gubici, najnovija prva.
+// Runde kao vremenska linija: runda → gubici, najnovija prva (bitka ne pomera front).
 function buildRoundTimeline(rounds, casualties, { isContact = false } = {}) {
   return [...(rounds ?? [])].reverse().map((round) => {
-    const shift = Number(round.frontShift) || 0;
     const losses = sumRoundLosses(casualties, round.id);
     return {
       key: round.id,
       title: `Runda ${round.roundNumber}`,
       date: formatWarDate(round.resolvedYear, round.resolvedMonth),
-      tone: isContact || !shift ? 'neutral' : shift > 0 ? 'attacker' : 'defender',
-      front: isContact ? 'bitka susreta: bez pomaka fronta' : `${formatTerritory(round.frontPositionBefore)} → ${formatTerritory(round.frontPositionAfter)}`,
-      shift: isContact || !shift ? 'front miruje' : `${shift > 0 ? 'napad napreduje' : 'odbrana potiskuje'} ${formatTerritory(Math.abs(shift))}`,
+      tone: losses.attacker === losses.defender ? 'neutral' : losses.attacker < losses.defender ? 'attacker' : 'defender',
+      headline: losses.attacker === losses.defender ? 'izjednaceni gubici' : losses.attacker < losses.defender ? 'napad nanosi vece gubitke' : 'odbrana nanosi vece gubitke',
       losses,
       lossText: `gubici: napad ${losses.attacker} kom. · odbrana ${losses.defender} kom.`,
       adjusted: Boolean(round.balance?.manuallyAdjusted)
