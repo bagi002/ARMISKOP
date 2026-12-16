@@ -56,19 +56,6 @@ function resolveAirVerdict(air) {
     : describeOneSidedAir('defender', 'attacker', air.attacker.fund > 0);
 }
 
-function resolveFrontEstimate(estimatedFrontShift) {
-  if (estimatedFrontShift === null || estimatedFrontShift === undefined) {
-    return null;
-  }
-
-  if (estimatedFrontShift === 0) {
-    return 'Procena sledeceg kruga: front ostaje na mestu.';
-  }
-
-  const direction = estimatedFrontShift > 0 ? 'napad napreduje' : 'odbrana potiskuje napad';
-  return `Procena sledeceg kruga: ${direction} za oko ${Math.abs(estimatedFrontShift).toLocaleString('sr-RS')} km2.`;
-}
-
 // Odnos dve vrednosti u celim procentima koji uvek daju zbir 100; null kada nijedna strana nema vrednost.
 function resolveSharePercents(attackerValue, defenderValue) {
   const attacker = Math.max(0, Number(attackerValue) || 0);
@@ -139,6 +126,5 @@ export {
   formatShareRatio,
   resolveAirVerdict,
   resolveDomainVerdict,
-  resolveFrontEstimate,
   resolveSharePercents
 };

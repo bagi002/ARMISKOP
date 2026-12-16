@@ -10,7 +10,14 @@ const INDEPENDENCE_STATUS = Object.freeze({
 
 const PASSAGE_TURNS = Object.freeze({ min: 4, max: 12 });
 const SPLIT_PERCENT = Object.freeze({ min: 10, max: 50 });
-const EXPIRY_SPLIT_PERCENT = 50;
+// Issue #322 (potvrda vlasnika): republici prelazi 10 procentnih poena vise jedinica, i u miru i u ratu.
+const SECESSION_SPLIT_BONUS_PERCENT = 10;
+// Udio koji stvarno prelazi republici: procenat iz mandata/odgovora + bonus, najvise 100%.
+function withSecessionSplitBonus(percent) {
+  return Math.min(100, Math.max(0, Number(percent) || 0) + SECESSION_SPLIT_BONUS_PERCENT);
+}
+// Istek prolaza nezavisnosti (REQ-SW-530): bilo 50%, sa bonusom 60%.
+const EXPIRY_SPLIT_PERCENT = withSecessionSplitBonus(50);
 // KF se otcjepljenju opire jace nego ustupcima (REQ-SW-745): rat vec ispod -10, osim kada je
 // clanica dovoljno jaka da je rat preskup (warThresholdShift iz memberLeveragePolicy spusta prag).
 const WAR_RELATION_THRESHOLD = -10;
@@ -82,11 +89,13 @@ export {
   EXPIRY_SPLIT_PERCENT,
   INDEPENDENCE_STATUS,
   PASSAGE_TURNS,
+  SECESSION_SPLIT_BONUS_PERCENT,
   SPLIT_PERCENT,
   WAR_RELATION_THRESHOLD,
   decideIndependenceResponse,
   requirePassageTurns,
   requireSplitPercent,
   splitPersonnel,
-  splitQuantity
+  splitQuantity,
+  withSecessionSplitBonus
 };

@@ -2,6 +2,8 @@ import { SECESSION_OUTCOMES } from '../../../../shared/confederation/index.js';
 import { findCrisisByWarId } from '../../repositories/confederation/independenceCrisisRepository.js';
 import { listMemberStateIds } from '../../repositories/confederation/confederationRepublicRepository.js';
 import { assessSecessionFront, decideSecessionOutcome } from '../confederation/secessionPeaceAssessment.js';
+import { loadSecessionWarContext } from '../confederation/secessionLobbyService.js';
+import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import {
   decideCeasefireOffer, evaluatePeaceTerms, normalizeMandateParams, normalizePremierParams
 } from '../../../../shared/government/index.js';
@@ -56,7 +58,8 @@ async function decideOffer(simulationId, decision, war, params, { offers, settle
     const front = assessSecessionFront({ ...war, crisis }, decision.stateId, map, await loadOwnArmyPoints(simulationId), members);
     const terms = decision.payload.terms;
     if (Object.hasOwn(SECESSION_OUTCOMES, terms?.secessionOutcome)) {
-      return decideSecessionOutcome(crisis, decision.stateId, terms.secessionOutcome, front, params);
+      const context = await loadSecessionWarContext(simulationId, crisis, war, await findSimulationTurnNumber(simulationId));
+      return decideSecessionOutcome(crisis, decision.stateId, terms.secessionOutcome, front, params, context);
     }
     if (terms && terms.template !== 'ceasefire') return { accept: false, reason: 'ponuda nema ishod nezavisnosti' };
     return decideCeasefireOffer({ history, assessment, ...front }, params);

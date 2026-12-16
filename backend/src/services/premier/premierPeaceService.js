@@ -1,7 +1,10 @@
 import { outcomeForWinner } from '../../../../shared/confederation/index.js';
 import { findCrisisByWarId } from '../../repositories/confederation/independenceCrisisRepository.js';
 import { listMemberStateIds } from '../../repositories/confederation/confederationRepublicRepository.js';
-import { assessSecessionFront, describeSecessionLoss, losingSecessionFront, opposingSecessionFront } from '../confederation/secessionPeaceAssessment.js';
+import {
+  assessConfederationFatigue, assessSecessionFront, assessSecessionLossFor, describeSecessionLoss, opposingSecessionFront
+} from '../confederation/secessionPeaceAssessment.js';
+import { loadSecessionWarContext } from '../confederation/secessionLobbyService.js';
 import {
   OFFER_COOLDOWN_TURNS, assessStalemate, assessVictory, buildStalemateTerms, buildVictoryTerms, describePeaceTerms, hasDecisiveLead,
   isOfferCoolingDown, pickPeaceTarget, shouldOfferDefeatPeace
@@ -17,7 +20,7 @@ import { offerToPlayer } from './premierPeaceNegotiation.js';
 
 // Trazenje mira (REQ-SW-420): gubitnik nudi prekid vatre onome ko drzi najvise nase teritorije; pobjednik nudi mir
 // "zadrzi okupirano" (REQ-SW-473); pat pozicija ili iscrpljenost nude prekid vatre (REQ-SW-472).
-const KIND_LABELS = Object.freeze({ loss: 'rat je izgubljen', victory: 'pobjeda', stalemate: 'pat pozicija' });
+const KIND_LABELS = Object.freeze({ loss: 'rat je izgubljen', victory: 'pobjeda', stalemate: 'pat pozicija', fatigue: 'rat predugo traje' });
 
 function opponentsOf(ctx, war) {
   const ids = war.sides[sideOf(war, ctx.world.stateId) === 'A' ? 'B' : 'A']
@@ -37,6 +40,7 @@ async function findVictory(ctx, war, opponents) {
   return target ? { kind: 'victory', target, reasons: [target.reason], terms: buildVictoryTerms(ctx.params) } : null;
 }
 
+// Issue #322: republika duze odbija povratak, a posle predugog rata obje strane nude priznanje nezavisnosti.
 async function resolveSecessionOffer(ctx, war, history) {
   const { stateId, simulationId } = ctx.world;
   const { confederationStateId, republicStateId } = war.crisis;
@@ -45,16 +49,25 @@ async function resolveSecessionOffer(ctx, war, history) {
   const members = await listMemberStateIds(simulationId, confederationStateId);
   const points = await cachedInPhase(`ownArmyPoints:${simulationId}`, () => loadOwnArmyPoints(simulationId));
   const front = assessSecessionFront(war, stateId, ctx.map, points, members);
+  const context = await loadSecessionWarContext(simulationId, war.crisis, war, ctx.turnNumber);
   const target = { stateId: targetId };
-  if (losingSecessionFront(front, ctx.params)) {
+  const ourLoss = assessSecessionLossFor(war.crisis, stateId, front, ctx.params, context.duration);
+  if (ourLoss.losing) {
     const terms = await loadOfferTerms(stateId, ctx.params.ceasefireTurns);
-    return { kind: 'loss', target, reasons: [`naša teritorija: ${describeSecessionLoss(front, ctx.params)}`],
+    return { kind: 'loss', target, reasons: [`naša teritorija: ${describeSecessionLoss(front, ctx.params, ourLoss.threshold)}`],
       terms: { ...terms, template: 'status_quo', secessionOutcome: outcomeForWinner(war.crisis, targetId) } };
   }
   const opponentFront = opposingSecessionFront(front);
-  if (ctx.params.offerVictoryPeace && losingSecessionFront(opponentFront, ctx.params)) {
-    return { kind: 'victory', target, reasons: [`teritorija protivnika: ${describeSecessionLoss(opponentFront, ctx.params)}`],
+  const theirLoss = assessSecessionLossFor(war.crisis, targetId, opponentFront, ctx.params, context.duration);
+  if (ctx.params.offerVictoryPeace && theirLoss.losing) {
+    return { kind: 'victory', target, reasons: [`teritorija protivnika: ${describeSecessionLoss(opponentFront, ctx.params, theirLoss.threshold)}`],
       terms: { ...buildVictoryTerms(ctx.params), template: 'status_quo', secessionOutcome: outcomeForWinner(war.crisis, stateId) } };
+  }
+  const kfFront = stateId === confederationStateId ? front : opponentFront;
+  const fatigue = assessConfederationFatigue(kfFront, ctx.params, context);
+  if (fatigue.tooLong) {
+    const terms = { template: 'status_quo', ceasefireTurns: ctx.params.ceasefireTurns, reparationsPercent: 0, reparationsTurns: 0 };
+    return { kind: 'fatigue', target, reasons: [fatigue.reason], terms: { ...terms, reparationsPayer: 'sender', secessionOutcome: 'independence' } };
   }
   const stalemate = assessStalemate({ history, warStartTurn: war.startTurn, turnNumber: ctx.turnNumber }, ctx.params);
   if (!stalemate.stalled) return { note: stalemate.reason };

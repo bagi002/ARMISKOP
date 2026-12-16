@@ -1,4 +1,6 @@
 import { resolveStateUnDenial } from '../../repositories/confederation/confederationRulesGuard.js';
+import { SECESSION_UN_LOBBY_PARAMS } from '../../../../shared/confederation/index.js';
+import { executeSecessionLobby, planSecessionLobby } from '../confederation/secessionLobbyService.js';
 import { decideMembershipVote, decideResolutionVote, resolveSurplus, roundDown, summarizeResolution } from '../../../../shared/government/index.js';
 import { getSimulationUnSnapshot } from '../../repositories/simulationUnReadRepository.js';
 import { listActiveWarSides } from '../../repositories/premier/premierWarRepository.js';
@@ -70,7 +72,7 @@ async function listWarsWithUnContext(world, snapshot) {
   });
 }
 
-async function planUn(world, params) {
+async function planUnPolicy(world, params) {
   const snapshot = await getSimulationUnSnapshot(world.simulationId);
   const member = snapshot.memberStates.some((entry) => entry.stateId === world.stateId);
   if (!member) {
@@ -100,9 +102,19 @@ async function planUn(world, params) {
   return { actions, skipped: [], notes: actions.length || notes.length ? notes : ['Nema glasanja ni uplata.'] };
 }
 
-async function executeUn({ simulationId, world, plan, report }) {
+// Republika u ratu za nezavisnost lobira (Issue #322, REQ-SW-847): u UN trazi clanstvo, mandat, misiju i sankcije
+// bez obzira na zastavice mandata, a kod drugih republika svaki potez popravlja odnos.
+async function planUn(world, params) {
+  const lobby = await planSecessionLobby(world);
+  const plan = await planUnPolicy(world, lobby ? { ...params, ...SECESSION_UN_LOBBY_PARAMS } : params);
+  if (!lobby) return plan;
+  return { ...plan, actions: [...lobby.actions, ...plan.actions], notes: [...(plan.notes ?? []), 'Rat za nezavisnost: lobiranje u UN i kod drugih republika.'] };
+}
+
+async function executeUn({ simulationId, world, plan, report, turnNumber }) {
   for (const action of plan.actions) {
     await attempt(report, action.reason, () => {
+      if (action.type === 'lobby') return executeSecessionLobby(simulationId, world, action, turnNumber);
       if (action.type === 'join') return createUnMembershipRequestRecord(simulationId, { stateId: world.stateId });
       if (action.type === 'membershipVote') return voteUnMembershipRequestRecord(simulationId, action.id, { voterStateId: world.stateId, vote: action.vote });
       if (action.type === 'resolutionVote') return voteUnResolutionRecord(simulationId, action.id, { voterStateId: world.stateId, vote: action.vote });

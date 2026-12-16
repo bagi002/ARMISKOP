@@ -12488,4 +12488,57 @@ class ForeignResolutionVotePolicy838 <<shared>> {
   +summarizeResolution(): defensiveMandate
 }
 
+class IndependencePolicy844 <<shared>> {
+  +SECESSION_SPLIT_BONUS_PERCENT = 10
+  +EXPIRY_SPLIT_PERCENT = 60
+  +withSecessionSplitBonus(percent)
+}
+IndependencePolicy844 <.. IndependenceService523 : war / peaceful split
+class SecessionWarEndPolicy845 <<shared>> {
+  +REPUBLIC_MIN_RESIST_TURNS = 8
+  +REPUBLIC_LOSS_THRESHOLD_BONUS = 30
+  +REPUBLIC_COLLAPSE_PERCENT = 90
+  +CONFEDERATION_WAR_FATIGUE_TURNS = 12
+  +LOBBY_MAX_TURN_REDUCTION = 4
+  +LOBBY_SUPPORT_RELATION = 25
+  +LOBBY_RELATION_DELTA = 3
+  +SECESSION_UN_LOBBY_PARAMS
+  +assessSecessionLoss({role, front, duration}, params)
+  +assessSecessionWarFatigue({duration, lobbySupport, republicLosing})
+  +countLobbySupport({unMandate, unPeacekeeping, republicRelations})
+}
+class SecessionPeaceAssessment845 <<service>> {
+  +assessSecessionLossFor(crisis, stateId, front, params, duration)
+  +assessConfederationFatigue(front, params, context)
+  +decideSecessionOutcome(crisis, stateId, outcome, front, params, context)
+}
+SecessionPeaceAssessment845 ..> SecessionWarEndPolicy845
+class SecessionLobbyService847 <<service>> {
+  +planSecessionLobby(world)
+  +executeSecessionLobby(simulationId, world, action, turnNumber)
+  +loadSecessionLobbySupport(simulationId, crisis, war)
+  +loadSecessionWarContext(simulationId, crisis, war, turnNumber)
+}
+class SecessionLobbyRepository847 <<repository>> {
+  +listLobbyRepublicIds(simulationId, confederationStateId, republicStateId)
+  +loadUnWarSupport(simulationId, warId, republicSide)
+  +findRepublicSecessionWar(simulationId, republicStateId)
+}
+SecessionLobbyService847 ..> SecessionLobbyRepository847
+SecessionLobbyService847 <.. ForeignUnHandler437 : planUn / executeUn (lobby)
+SecessionLobbyService847 <.. PremierPeaceService420 : resolveSecessionOffer
+SecessionLobbyService847 <.. PremierPeaceAnswerService421 : decideOffer
+SecessionLobbyService847 <.. AiConsentResolvers574 : decidePeace
+
+
+' REQ-SW-840: bez pomeraja fronta u prikazu bitke
+class ChronicleFrontTemplates840 {
+  +battleTitle(gubici obe strane)
+  +warReportBody(bez zamaha fronta)
+  --
+  payload izvestaja bez shift/position/momentum
+}
+class BattleStrengthComparisonPolicy840 {
+  +buildStrengthComparison() ' push bez estimatedFrontShift
+}
 @enduml
