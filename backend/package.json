@@ -1,6 +1,6 @@
 {
   "name": "armiskop-backend",
-  "version": "1.10.15",
+  "version": "1.11.0",
   "private": true,
   "type": "module",
   "scripts": {
