@@ -23,9 +23,9 @@ await initializeDatabase();
 const server = app.listen(0);
 test.after(() => server.close());
 
-test('puls: januar svake druge godine od starta', () => {
+test('puls: januar svake godine poslije starta (REQ-SW-851)', () => {
   assert.equal(isRightsDemandPulse({ startYear: 1960, currentYear: 1960, currentMonth: 1 }), false);
-  assert.equal(isRightsDemandPulse({ startYear: 1960, currentYear: 1961, currentMonth: 1 }), false);
+  assert.equal(isRightsDemandPulse({ startYear: 1960, currentYear: 1961, currentMonth: 1 }), true);
   assert.equal(isRightsDemandPulse({ startYear: 1960, currentYear: 1962, currentMonth: 1 }), true);
   assert.equal(isRightsDemandPulse({ startYear: 1960, currentYear: 1962, currentMonth: 4 }), false);
   assert.equal(isRightsDemandPulse({ startYear: 1960, currentYear: 1964, currentMonth: 1 }), true);
@@ -38,10 +38,20 @@ test('plan: agresivnost zavisi od odnosa i postojecih prava', () => {
     desiredContributionPercent: 10
   });
   assert.equal(hard.action, 'rights_demand');
-  assert.equal(hard.request.contributionPercent, 10);
-  // Odnos -25 < 95: ne trazi UN (REQ-SW-667), ali trazi vojsku.
+  // REQ-SW-851: ostar zahtjev trazi najvise 5 p.p. nizi doprinos po pregovoru.
+  assert.equal(hard.request.contributionPercent, 65);
+  // Odnos -25 < 95: ne trazi UN (REQ-SW-667); uz budzet i zelju 40% ne trazi novu vojsku, ali trazi univerzitete.
   assert.equal(hard.request.rules.unAllowed, false);
-  assert.equal(hard.request.rules.armyAllowed, true);
+  assert.equal(hard.request.rules.armyAllowed, false);
+  assert.equal(hard.request.rules.universityControl, 'autonomous');
+
+  const hardSeparatist = planMemberRightsDemand({
+    membership: { name: 'Srbija', contributionPercent: 70, relation: -25 },
+    rules: { unAllowed: false, armyAllowed: false, armyLimit: null, independenceDesire: 60, universityControl: 'federal' },
+    desiredContributionPercent: 10
+  });
+  assert.equal(hardSeparatist.request.rules.armyAllowed, true);
+  assert.equal(hardSeparatist.request.rules.universityControl, 'guided');
 
   const hardNearUn = planMemberRightsDemand({
     membership: { name: 'Srbija', contributionPercent: 10, relation: 96 },
@@ -56,13 +66,14 @@ test('plan: agresivnost zavisi od odnosa i postojecih prava', () => {
     desiredContributionPercent: 10
   });
   assert.equal(soft.action, 'rights_demand');
-  assert.ok(soft.request.contributionPercent > 10 && soft.request.contributionPercent < 70);
+  assert.equal(soft.request.contributionPercent, 66);
   assert.equal(soft.request.rules.armyLimit, null);
   assert.equal(soft.request.rules.unAllowed, false);
   assert.equal(soft.request.rules.armyAllowed, true);
 
   // REQ-SW-745: prosjecna clanica dobija budzet tek uz dobar odnos (dobra volja KF).
-  const budget = { request: { contributionPercent: 80 }, currentContribution: 95 };
+  // Ostvariv zahtjev (REQ-SW-851): 4 p.p., da ustupak KF ne bude manji od pola trazenog (REQ-SW-833).
+  const budget = { request: { contributionPercent: 91 }, currentContribution: 95 };
   assert.equal(decideRightsDemand({ relation: 60, ...budget }, { confederationRelation: 50 }).accept, true);
   assert.equal(decideRightsDemand({ relation: 10, ...budget }, { confederationRelation: 50 }).accept, false);
   assert.equal(
@@ -82,7 +93,8 @@ test('plan: agresivnost zavisi od odnosa i postojecih prava', () => {
   // Opstanak: ne odbij ako bi odnos pao ispod leaveRelation.
   const survival = decideRightsDemand({
     relation: -16,
-    request: { contributionPercent: 60, rules: { unAllowed: true, armyAllowed: true, armyLimit: null } },
+    // Ostvariv zahtjev (REQ-SW-851 / REQ-SW-833): 4 p.p. i UN; KF daje budzet, UN ne.
+    request: { contributionPercent: 91, rules: { unAllowed: true, armyAllowed: false } },
     memberIndependenceDesire: 40,
     leaveRelation: -20,
     currentContribution: 95
@@ -114,8 +126,10 @@ test('SP: AI republika na pulsu salje zahtjev; premijer prihvati (i kontra dopri
     && Number(entry.payload.memberId) === serbiaId);
   assert.ok(demand, JSON.stringify(open.pending.map((entry) => entry.kind)));
   assert.equal(Number(demand.stateId), fnrId);
-  assert.ok(Number(demand.payload.contributionPercent) >= 10);
-  assert.ok(Number(demand.payload.contributionPercent) <= 70);
+  // REQ-SW-851: najvise 5 p.p. nize od trenutnog doprinosa.
+  const current = Number(demand.payload.currentContributionPercent);
+  assert.ok(Number(demand.payload.contributionPercent) >= current - 5);
+  assert.ok(Number(demand.payload.contributionPercent) < current);
 
   await answerPendingDecision(simulationId, fnrId, demand.id, 'confirm', 'Premijer prihvata uz kontra.', {
     contributionPercent: 25

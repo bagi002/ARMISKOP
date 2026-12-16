@@ -3,7 +3,7 @@
 // koracima srazmjerno vojsci KF i nikad ne prelazi mali dio vojske KF; UN i vojska bez ogranicenja
 // se nikad ne daju kao kontra. scale 0..1 je spremnost KF iz bargainingPolicy (REQ-SW-745).
 import { effectiveWeaponLimits, grantWeaponLimits, sameWeaponLimits } from './weaponLimitPolicy.js';
-import { grantUniversityControl, resolveUniversityControl } from './universityControlPolicy.js';
+import { capUniversityControl, grantUniversityControl, resolveUniversityControl } from './universityControlPolicy.js';
 
 const CONCESSION_LIMITS = Object.freeze({
   contributionStepMin: 2,
@@ -46,8 +46,10 @@ function resolveArmyStep(confederationSoldiers, scale) {
   return Math.max(CONCESSION_LIMITS.armyRound, roundDown(resolveArmyBase(confederationSoldiers) * share));
 }
 
-function resolveContributionStep(scale) {
-  return Math.round(lerp(CONCESSION_LIMITS.contributionStepMin, CONCESSION_LIMITS.contributionStepMax, scale));
+// Politika KF (REQ-SW-849) moze podici najmanji korak; najveci korak ostaje isti.
+function resolveContributionStep(scale, stepMin = CONCESSION_LIMITS.contributionStepMin) {
+  const step = Math.round(lerp(CONCESSION_LIMITS.contributionStepMin, CONCESSION_LIMITS.contributionStepMax, scale));
+  return clamp(Math.max(step, Number(stepMin) || 0), CONCESSION_LIMITS.contributionStepMin, CONCESSION_LIMITS.contributionStepMax);
 }
 
 function normalizeCurrentRules(rules) {
@@ -92,15 +94,19 @@ function buildConcessionCounter(request, {
   confederationWeapons,
   willingness = 0,
   scale = 0,
-  allowArmy = true
+  allowArmy = true,
+  contributionStepMin,
+  universityMax
 } = {}) {
   const extras = {};
   if (request?.contributionPercent !== null && request?.contributionPercent !== undefined) {
     const asked = clampPercent(request.contributionPercent);
     const current = currentContribution === null || currentContribution === undefined ? null : clampPercent(currentContribution);
-    extras.contributionPercent = current === null || asked >= current
-      ? asked
-      : Math.max(asked, current - resolveContributionStep(scale));
+    // Ostvariv zahtjev (najvise 8 p.p.): spremna KF daje bar pola trazenog smanjenja (REQ-SW-851).
+    const cut = current === null ? 0 : current - asked;
+    const halfAsked = cut > 0 && cut <= CONCESSION_LIMITS.contributionStepMax ? Math.ceil(cut / 2) : 0;
+    const step = Math.max(resolveContributionStep(scale, contributionStepMin), halfAsked);
+    extras.contributionPercent = current === null || asked >= current ? asked : Math.max(asked, current - step);
   }
   if (request?.rules) {
     const current = normalizeCurrentRules(currentRules);
@@ -112,8 +118,12 @@ function buildConcessionCounter(request, {
     const weaponLimits = allowArmy && army.armyAllowed
       ? grantWeaponLimits(request.rules.weaponLimits, current, { willingness, confederationWeapons })
       : current.weaponLimits;
-    // Autonomija univerziteta (REQ-SW-813): najvise jedan stepen po pregovoru.
-    const universityControl = grantUniversityControl(request.rules.universityControl, current.universityControl);
+    // Autonomija univerziteta (REQ-SW-813): najvise jedan stepen po pregovoru i do granice politike KF (REQ-SW-849).
+    const universityControl = capUniversityControl(
+      grantUniversityControl(request.rules.universityControl, current.universityControl),
+      current.universityControl,
+      universityMax
+    );
     extras.rules = { ...request.rules, unAllowed: current.unAllowed, ...army, weaponLimits, universityControl };
   }
   return extras;

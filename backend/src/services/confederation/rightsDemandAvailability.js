@@ -31,7 +31,8 @@ async function loadRightsDemandAvailability(simulationId, memberId) {
     [simulationId, memberId, member.confederationId]
   );
   const previous = await findLatestRightsDemand(simulationId, member.confederationId, memberId);
-  const result = { member, draftId: draft?.id ?? null };
+  // Ishod prethodnog zahtjeva: poslije odbijanja AI republika ublazava paket (REQ-SW-851).
+  const result = { member, draftId: draft?.id ?? null, previousStatus: previous?.status ?? null };
   if (previous?.status === 'pending') {
     return { ...result, pendingWindow: previous.payload.rightsWindow, reason: 'Konfederacija još odlučuje o prethodnom zahtjevu.' };
   }

@@ -19,10 +19,10 @@ test('normalizeMapScenario odbija nepoznatu UN clanicu', () => {
   assert.match(result.error, /ne postoji/);
 });
 
-test('nextRightsDemandPulse: januar svake 2. godine', () => {
+test('nextRightsDemandPulse: januar svake godine poslije starta (REQ-SW-851)', () => {
   assert.deepEqual(
     nextRightsDemandPulse({ startYear: 1997, currentYear: 1997, currentMonth: 6 }),
-    { year: 1999, month: 1 }
+    { year: 1998, month: 1 }
   );
   assert.deepEqual(
     nextRightsDemandPulse({ startYear: 1997, currentYear: 1999, currentMonth: 1 }),

@@ -78,7 +78,8 @@ function assessBargaining({
   secessionIntent = 0,
   currentContribution = null,
   currentRules = null,
-  armyCap = null
+  armyCap = null,
+  policyResistance = 0
 } = {}) {
   const value = Number(relation) || 0;
   const capacity = ratio(strength);
@@ -91,8 +92,9 @@ function assessBargaining({
     ? Math.min(BARGAINING.threatMax,
       capacity * (BARGAINING.threatBase + BARGAINING.threatIntent * clamp(Number(secessionIntent) || 0, 0, 1)))
     : 0;
+  // Politika ustupaka KF iz scenarija (REQ-SW-849) dize ili spusta otpor.
   const resistance = Math.max(0, BARGAINING.resistanceBase + climateResistance(climate)
-    + concededResistance({ currentContribution, currentRules, armyCap }));
+    + concededResistance({ currentContribution, currentRules, armyCap }) + (Number(policyResistance) || 0));
   const willingness = pressure + goodwill + threat - resistance;
   const tier = willingness <= 0
     ? CONCESSION_TIER.NONE

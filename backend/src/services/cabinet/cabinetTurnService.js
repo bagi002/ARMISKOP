@@ -11,6 +11,7 @@ import { UN_HANDLER } from '../foreign/foreignUnHandler.js';
 import { INTERIOR_HANDLERS } from '../interior/interiorHandlers.js';
 import { createPlayerRightsProposals } from '../confederation/rightsProposePulse.js';
 import { applyMemberStanceTurn } from '../confederation/memberStanceScheduleService.js';
+import { applyConfederationPolicyGrants } from '../confederation/confederationPolicyGrantService.js';
 import { applyFormStateGoalTurn } from '../government/formStateGoalService.js';
 import { applyStateGoalScheduleTurn } from '../government/stateGoalScheduleService.js';
 import { applyExileKinGrowthTurn } from '../exile/exileKinGrowthService.js';
@@ -41,6 +42,14 @@ const PHASES = Object.freeze({
 
 // phase: 'succession' (prije premijera) | 'finance' (posle budzeta premijera) | 'foreign' (posle rata i mira, pa saglasnost).
 async function applyCabinetTurns(simulationId, phase) {
+  if (phase === 'foreign') {
+    try {
+      // Samoinicijativni ustupci AI KF po politici, prije zahtjeva republika (REQ-SW-850).
+      await applyConfederationPolicyGrants(simulationId);
+    } catch (error) {
+      console.error('Ustupci po politici KF nisu odradjeni:', error);
+    }
+  }
   for (const config of PHASES[phase]) {
     try {
       await runCabinetPhase(simulationId, config);

@@ -28,7 +28,8 @@ test('KF odbija sira prava pri jacoj KF klimi', () => {
 
 // REQ-SW-745: klima clanica mijenja otpor KF (masa republika = manje otpora).
 test('masovna teznja republikama olaksava ustupak', () => {
-  const input = { relation: 40, request: { contributionPercent: 70 }, currentContribution: 95 };
+  // Ostvariv zahtjev (REQ-SW-851): 4 p.p., da ustupak ne bude manji od pola trazenog (REQ-SW-833).
+  const input = { relation: 40, request: { contributionPercent: 91 }, currentContribution: 95 };
   const republics = decideRightsDemand({ ...input, memberStances: [{ powerBias: -30 }, { powerBias: -25 }, { powerBias: -20 }] }, { confederationRelation: 50 });
   const kf = decideRightsDemand({ ...input, memberStances: [{ powerBias: 30 }, { powerBias: 25 }, { powerBias: 20 }] }, { confederationRelation: 50 });
   assert.equal(republics.accept, true, republics.reason);

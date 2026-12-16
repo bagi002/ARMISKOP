@@ -5,7 +5,10 @@ import { assessMemberLeverage, resolveMemberLeaveFloor } from '../../shared/conf
 import { planConfederation } from '../../shared/government/index.js';
 
 // Autonomija nije izlazak (REQ-SW-741, Issue #61): brojevi su iz partije 253, potezi 40 i 48.
-const DEMAND = { contributionPercent: 10, rules: { unAllowed: false, armyAllowed: true, armyLimit: null } };
+// Ostvariv zahtjev republike bez separatizma (REQ-SW-851): 4 p.p. nizi doprinos, bez nove vojske.
+function demandFrom(currentContribution) {
+  return { contributionPercent: currentContribution - 4, rules: { unAllowed: false, armyAllowed: false, armyLimit: null } };
+}
 const CLIMATE = [
   { powerBias: -10, independenceDesire: 25 },
   { powerBias: -30, independenceDesire: 50 },
@@ -18,7 +21,7 @@ const CLIMATE = [
 function decide({ relation, powerBias, independenceDesire, strength, currentContribution = 95 }) {
   return decideRightsDemand({
     relation,
-    request: DEMAND,
+    request: demandFrom(currentContribution),
     currentContribution,
     memberPowerBias: powerBias,
     memberIndependenceDesire: independenceDesire,
@@ -40,7 +43,7 @@ function plan(stance, relation, strength = 63) {
 test('Hrvatska 1970 i 1972 (zelja 50% / 47%): KF ne daje ustupke radi opstanka', () => {
   const in1970 = decide({ relation: -3, powerBias: -30, independenceDesire: 50, strength: 63 });
   assert.doesNotMatch(in1970.reason, /opstanak KF/);
-  assert.match(in1970.reason, /djelimicno/);
+  assert.equal(in1970.accept, true, in1970.reason);
   assert.ok(in1970.counter.contributionPercent >= 90, String(in1970.counter.contributionPercent));
   assert.equal(in1970.counter.rules.armyAllowed, false);
   // Doprinos je vec 53%: vec dati ustupci dizu otpor KF (REQ-SW-745).
