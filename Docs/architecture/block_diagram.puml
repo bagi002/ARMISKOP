@@ -3406,4 +3406,7 @@ PremierPeace763 --> Lobby847 : loadSecessionWarContext (trajanje, podrska)
 ForeignTurn434 --> Lobby847 : foreign.un republike u ratu: lobby akcije + UN zastavice
 Lobby847 --> DB : secession_lobby (+3 odnos), simulation_un_resolutions
 
+
+component "Bitka bez pomeraja (REQ-SW-840)" as NoShift840
+NoShift840 --> DB : front_shift ostaje u bazi, ali se ne prikazuje ni tumaci
 @enduml

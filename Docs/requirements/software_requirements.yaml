@@ -5068,13 +5068,11 @@
   description: >
     Umesto zbirne vesti o krugovima po ratu, hronika za svaku bitku sa
     odigranim krugom u potezu objavljuje izvestaj sa bojista: napadac i
-    branilac, pomeraj fronta u km2 i u ciju korist, polozaj fronta u odnosu
-    na ciljanu teritoriju (procenat zauzetog cilja) ili zaledje branioca,
+    branilac (bez pomeraja fronta, vidi REQ-SW-840),
     vazdusna i kopnena snaga strana i prevlast u vazduhu, gubici obe strane u
     ovom krugu (broj jedinica i poeni) i najvise izgubljena oruzja. Za svaki
     aktivni rat sa borbama u potezu objavljuje se pregled stanja u ratu:
-    trajanje u potezima, broj aktivnih i zavrsenih bitaka, pomeraj fronta u
-    potezu u korist strane, teritorijalni bilans strana (zavrsene bitke i
+    trajanje u potezima, broj aktivnih i zavrsenih bitaka, teritorijalni bilans strana (zavrsene bitke i
     trenutni polozaj fronta aktivnih bitaka), gubici strana u potezu i od
     pocetka rata, i ocena ko je u prednosti. Kada se bitka zavrsi ili rat
     okonca u istom potezu, izvestaj se pripaja vesti o zavrsetku (bez
@@ -15475,3 +15473,18 @@
     strani KF u tom ratu. Izvori podrske za REQ-SW-846: usvojen mandat UN
     vojske za stranu republike, usvojena mirovna misija UN u tom ratu i
     svaka druga republika sa odnosom prema republici bar 25.
+
+- id: REQ-SW-840
+  name: Bitka ne pomera front - bez pomeraja u vijestima, prikazu i tumacenju
+  status: In Review
+  refines: REQ-007
+  description: >
+    Bitka je dodir jedinica i uvijek ima pomeraj fronta 0; front se pomjera
+    van bitke. Zato hronika (izvestaj sa bojista i pregled stanja u ratu) ne
+    pise pomeraj, polozaj ni zamah fronta: naslov i tekst govore o gubicima,
+    vazdusnoj i kopnenoj snazi. Procjena pomeraja se ne racuna u poredjenju
+    snaga (push.estimatedFrontShift ukinut), a zadnja runda bitke u ratnom
+    hubu izlaze samo broj runde. Ratna soba, vremenska linija runda, kartica
+    predloga kruga i odobravanje ne prikazuju pomeraj ni procjenu pomeraja
+    (linija runda govori o gubicima). AI i sistem igre ne izvode zakljucke
+    iz pomeraja bitke. Kolona front_shift u bazi ostaje radi istorije.

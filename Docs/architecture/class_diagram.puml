@@ -12530,4 +12530,15 @@ SecessionLobbyService847 <.. PremierPeaceService420 : resolveSecessionOffer
 SecessionLobbyService847 <.. PremierPeaceAnswerService421 : decideOffer
 SecessionLobbyService847 <.. AiConsentResolvers574 : decidePeace
 
+
+' REQ-SW-840: bez pomeraja fronta u prikazu bitke
+class ChronicleFrontTemplates840 {
+  +battleTitle(gubici obe strane)
+  +warReportBody(bez zamaha fronta)
+  --
+  payload izvestaja bez shift/position/momentum
+}
+class BattleStrengthComparisonPolicy840 {
+  +buildStrengthComparison() ' push bez estimatedFrontShift
+}
 @enduml

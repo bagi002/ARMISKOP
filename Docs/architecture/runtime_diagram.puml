@@ -5588,4 +5588,10 @@ alt rat dovoljno dug i republika ne gubi
 end
 Kf846 -> Rep847 : raspad jedinica pri otcjepljenju: mir 40%, rat 35%, istek prolaza 60% (REQ-SW-844)
 
+
+' REQ-SW-840: bitka ne pomera front
+note over BattleTurnRepository
+  REQ-SW-840: bitka (dodir jedinica) ima pomeraj 0; hronika, ratni hub, ratna soba
+  i kartica predloga ne prikazuju pomeraj, a AI/sistem ga ne tumace kao uspjeh.
+end note
 @enduml

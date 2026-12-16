@@ -7,7 +7,6 @@ import {
   formatShareRatio,
   resolveAirVerdict,
   resolveDomainVerdict,
-  resolveFrontEstimate,
   resolveSharePercents
 } from '../../frontend/src/utils/battleStrengthUi.js';
 
@@ -40,7 +39,7 @@ test('poredjenje koristi iste fondove kao borbeni obracun i sirove ATK/DEF po do
   assert.equal(comparison.air.attacker.defense, 120);
   assert.equal(comparison.air.leader, 'defender');
   assert.ok(comparison.push.attacker <= comparison.ground.attacker.fund, 'prodor ogranicava manevarska snaga');
-  assert.equal(comparison.push.estimatedFrontShift, 25, 'cetvrtina dubine operacije ogranicava jak prodor');
+  assert.equal(comparison.push.estimatedFrontShift, undefined, 'procjena pomeraja se ne izlaze');
 });
 
 test('bez vazdusnih snaga i sa jednakim fondovima presuda je jasna', () => {
@@ -53,16 +52,14 @@ test('bez vazdusnih snaga i sa jednakim fondovima presuda je jasna', () => {
   assert.equal(comparison.air.leader, 'none');
   assert.equal(comparison.air.attackerShare, 0.5);
   assert.equal(comparison.ground.leader, 'even');
-  assert.equal(comparison.push.estimatedFrontShift, null);
+  assert.equal(comparison.push.estimatedFrontShift, undefined);
 });
 
-test('UI presuda i procena fronta su citljive', () => {
+test('UI presuda je citljive', () => {
   assert.equal(resolveDomainVerdict(300, 100, 'attacker', 'na kopnu'), 'Napad nadjacava na kopnu 3,0x.');
   assert.equal(resolveDomainVerdict(0, 50, 'defender', 'u vazduhu'), 'Samo odbrana ima snage u vazduhu.');
   assert.equal(resolveDomainVerdict(0, 0, 'none', 'u vazduhu'), 'Nijedna strana nema snage u vazduhu.');
   assert.equal(resolveDomainVerdict(100, 98, 'even', 'na kopnu'), 'Snage su priblizno izjednacene na kopnu.');
-  assert.match(resolveFrontEstimate(-7250), /odbrana potiskuje napad za oko 7.250 km2/);
-  assert.equal(resolveFrontEstimate(null), null);
 });
 
 test('odnos snaga u procentima uvek daje zbir 100 i redove ATK/DEF/HELTH/fond', () => {
