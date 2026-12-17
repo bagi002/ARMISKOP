@@ -3453,4 +3453,18 @@ Moment787 --> CoalitionPolicy860 : findBlocWave (6 poteza, zelja 50%)
 Moment787 --> CoalitionData860 : dogovori republike
 Coalition860 --> DB : secession_coordination (+2), secession_pact (+5, hronika), secession_foreign_lobby (+3), zelja saveznika +1
 
+' REQ-SW-855..858: budzet KF prema doprinosu (Issue #337)
+component "confederationFundingPolicy\n(shared: udio finansiranja, rez civilnih zelja, tezina vojske)" as Funding855
+component "budgetRequestPolicy\n(shared: zahtjev, faktori republike, odluka, posljedice)" as RequestPolicy856
+component "confederationBudgetAdjust\n(backend premier: KF / republika sa zahtjevom)" as Adjust855
+component "confederationBudgetRequestService\n(slanje, AI odluka, izvrsilac potvrde, posljedice)" as RequestService856
+component "budgetRequestRepository\n(simulation_pending_decisions kind confederation_budget_request)" as RequestRepo856
+Proposal715 --> Adjust855 : loadBudgetInput -> adjustConfederationBudgetInput
+Adjust855 --> Funding855
+Adjust855 --> RequestPolicy856 : applyMemberBudgetRequest
+Adjust855 --> RequestRepo856 : findActiveBudgetRequest
+RequestService856 --> RequestPolicy856
+RequestService856 --> RequestRepo856
+RequestService856 --> DB : odluke + dogadjaji confederation_budget_request_accepted/_ignored (hronika)
+
 @enduml

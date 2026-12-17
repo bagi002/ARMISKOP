@@ -206,6 +206,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - uvecava budzet svake drzave za 2 * broj teritorija
     - racuna bruto prihod poteza svake drzave (`2 * broj teritorija` + porez gradova + profit fabrika, REQ-SW-124)
     - primenjuje doprinos clanica ka konfederaciji prema procentu njihovog bruto prihoda poteza (u interfejsu „% bruto prihoda poteza“)
+    - premijer KF trosi prema stvarnom doprinosu (Issue #337, REQ-SW-855..858): sto clanice daju manje od 100%,
+      KF vise cuva vojsku, a najvise smanjuje infrastrukturu i fabrike (pri 50%: zelja infrastrukture/fabrika x0.25,
+      tezina vojske x2). Uz primijenjen budzet KF salje republikama koje zadrzavaju bar 15% zahtjev da preuzmu
+      infrastrukturu i fabrike; AI republika odlucuje po odnosu i zelji za nezavisnoscu, igrac kroz "Ceka me".
+      Prihvatanje: odnos +2, oglusivanje: -3, uz vijest u hronici
     - kad konfederacija ostane sa jednom clanicom, automatski se raspada: novac, vojske, teritorija i UN
       stolica prelaze na tu clanicu, a KF prestaje da postoji (REQ-SW-648)
     - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit

@@ -12641,6 +12641,42 @@ note bottom of SecessionCoalitionService860
   foreign.confederation: proglasenje po pragu odnosa ide samo uz sansu >= 40%;
   inace republika lobira (secession_coordination +2, secession_pact +5 jednom,
   secession_foreign_lobby +3) i ceka saveznike.
+
+' REQ-SW-855..858 (Issue #337)
+class ConfederationFundingPolicy855 <<shared>> {
+  +CONFEDERATION_FUNDING {minDelegated 0.05, desireCut infra/industry 1.5 edu 0.8, desireFloor 0.1, weightShift mil +2 infra/industry -0.8 edu -0.3}
+  +resolveConfederationFunding(members)
+  +resolveFundingScales(delegated)
+  +applyConfederationFunding(input, funding)
+}
+class BudgetRequestPolicy856 <<shared>> {
+  +BUDGET_REQUEST_KIND = confederation_budget_request
+  +BUDGET_REQUEST {minMemberDelegated 0.15, validCycles 2, memberBoost 0.8, memberMilitaryEase 0.3, accept, relation +2/-3}
+  +buildBudgetRequest(params)
+  +describeBudgetRequest(payload)
+  +decideBudgetRequest(stance)
+  +applyMemberBudgetRequest(situation, payload, turnNumber)
+}
+class ConfederationBudgetAdjust855 <<service>> {
+  +adjustConfederationBudgetInput(world, input, context, turnIncomes)
+}
+class ConfederationBudgetRequestService856 <<service>> {
+  +sendConfederationBudgetRequests(params)
+  +settleBudgetRequests(simulationId, requests, turnNumber)
+  +executeConfederationBudgetRequest(simulationId, decision, turnNumber)
+  +recordBudgetRequestOutcome(simulationId, request, accepted, turn)
+}
+class BudgetRequestRepository856 <<repository>> {
+  +findActiveBudgetRequest(simulationId, memberId, turnNumber)
+  +listConfederationBudgetRequests(simulationId, confederationId)
+}
+ConfederationBudgetAdjust855 --> ConfederationFundingPolicy855
+ConfederationBudgetAdjust855 --> BudgetRequestPolicy856
+ConfederationBudgetAdjust855 --> BudgetRequestRepository856
+ConfederationBudgetRequestService856 --> BudgetRequestPolicy856
+ConfederationBudgetRequestService856 --> BudgetRequestRepository856
+note bottom of ConfederationFundingPolicy855
+  Doprinos (REQ-SW-739) se ne mijenja; KF samo trosi drugacije.
 end note
 
 @enduml

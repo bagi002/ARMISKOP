@@ -30,3 +30,5 @@ export * from './uprisingSettlementPolicy.js';
 export * from './uprisingAdmissionPolicy.js';
 export * from './secessionWarEndPolicy.js';
 export * from './rightsAnswerDetail.js';
+export * from './confederationFundingPolicy.js';
+export * from './budgetRequestPolicy.js';

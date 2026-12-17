@@ -11,6 +11,9 @@ const CHRONICLE_KINDS = Object.freeze({
   ultimatum_rejected: 70,
   alliance_joined: 65,
   alliance_refused: 60,
+  // Budzetski zahtjevi KF republikama (REQ-SW-858).
+  confederation_budget_request_accepted: 30,
+  confederation_budget_request_ignored: 45,
   // Dogovor republika o zajednickom izlasku iz KF (Issue #338, REQ-SW-862).
   secession_pact: 50
 });

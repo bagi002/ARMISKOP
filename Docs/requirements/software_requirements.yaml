@@ -15725,3 +15725,70 @@
     nenegativnim odnosom: odnos +3 (dogadjaj "Lobiranje za podrsku
     nezavisnosti", jednom po potezu za par). Strane drzave sa odnosom bar 25
     povecavaju sansu iz REQ-SW-860.
+
+- id: REQ-SW-855
+  name: KF prilagodjava raspodjelu budzeta stvarnom doprinosu clanica
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #337. Pravilo placanja doprinosa (REQ-SW-739) se ne mijenja; mijenja
+    se samo kako premijer KF (premier.budget, REQ-SW-715) trosi ono sto dobije.
+    (1) Udio finansiranja KF je prosjek contribution_percent clanica ponderisan
+    njihovim bruto prihodom poteza (bez prihoda: obican prosjek), podijeljen sa
+    100. Prenos upravljanja = 1 - udio. Ispod 5% prenosa raspodjela ostaje kao
+    ranije. (2) Zelja kase se mnozi sa max(0.1, 1 - nagib x prenos): nagib 1.5
+    za Infrastrukturu i Industriju, 0.8 za Obrazovanje; Vojska i Spoljne
+    obaveze se ne smanjuju. Zelja nikad ne pada ispod tekucih obaveza ciklusa,
+    a namjenska rezerva (prvi univerzitet, REQ-SW-736) se ne dira.
+    (3) Situacioni faktor tezine se mnozi sa (1 + pomak x prenos): Vojska +2,
+    Infrastruktura i Industrija -0.8, Obrazovanje -0.3 (najmanje 0.1).
+    Primjer pri doprinosu 50%: zelja infrastrukture i fabrika x0.25,
+    obrazovanja x0.6, tezina vojske x2, infrastrukture i industrije x0.6;
+    vojska zadrzava oko 85% iznosa koji bi imala pri punom doprinosu.
+    (4) Napomena odluke premijera navodi doprinos i primijenjene mnozioce.
+    Implementacija: shared/confederation/confederationFundingPolicy.js,
+    backend/src/services/premier/confederationBudgetAdjust.js.
+
+- id: REQ-SW-856
+  name: Budzetski zahtjevi KF republikama
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #337. Kada premijer KF primijeni budzet (ciklus premier.budget sa
+    primjenom), salje svakoj clanici koja zadrzava bar 15% prihoda
+    (contribution_percent <= 85) zahtjev da preuzme infrastrukturu i fabrike.
+    Zahtjev je odluka clanice vrste confederation_budget_request (post
+    premier, opcija premier.budget) sa payload-om: KF, clanica, doprinos,
+    zadrzani udio d = 1 - doprinos/100, faktori i validUntilTurn = potez +
+    2 x duzina ciklusa KF. Faktori: Infrastruktura i Industrija x(1 + 0.8 d),
+    Vojska x(1 - 0.3 d) (pri doprinosu 50%: x1.4, x1.4 i x0.85). Clanica koja
+    ima otvoren zahtjev ne dobija novi. Prihvacen zahtjev koji jos vazi mnozi
+    situacione faktore budzeta republike (REQ-SW-715), pa AI premijer
+    republike vise ulaze u infrastrukturu i fabrike i tako zajedno sa KF daje
+    efekat kao da KF upravlja cijelim budzetom. Vlada u egzilu se ne mijenja.
+
+- id: REQ-SW-857
+  name: Republika odlucuje o budzetskom zahtjevu KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #337. Republika koju vodi AI (AI drzava ili ukljucen premier.budget
+    republike) odmah odlucuje: spremnost = 0.75 + odnos/250 - 0.005 x zelja za
+    nezavisnoscu + 0.004 x powerBias; prihvata od 0.5. Podrazumijevana
+    republika (odnos 0, zelja 40%, powerBias 0) prihvata; separatisticka ili
+    republika koja tezi jakoj republici uz vecu zelju za nezavisnoscu se
+    oglusuje. Igrac ili GM odgovara kroz odluke na cekanju (potvrdi/odbij) do
+    isteka; nedostatak odgovora znaci da se republika oglusila.
+
+- id: REQ-SW-858
+  name: Trag i blage posljedice budzetskih zahtjeva KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #337. Ishod zahtjeva se upisuje kao dogadjaj odnosa (akter je
+    republika, druga strana KF) sa ref_key kf_budget_request:<odluka>, pa se
+    primjenjuje jednom: confederation_budget_request_accepted (odnos +2) ili
+    confederation_budget_request_ignored (odnos -3). Odbijen ili istekao
+    zahtjev igraca dobija posljedicu pri sljedecem slanju zahtjeva KF.
+    Dogadjaji se vide u istoriji odnosa, u hronici (vijesti o preuzimanju
+    infrastrukture i o oglusivanju) i u izvjestaju premijera KF.

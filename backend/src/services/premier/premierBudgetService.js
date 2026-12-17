@@ -7,6 +7,8 @@ import { loadStateStrategy, saveBudgetOverride } from '../../repositories/premie
 import { saveBudgetShares } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { eur } from '../defense/defensePlanService.js';
+import { findStateFlags } from '../../repositories/cabinet/cabinetLookupRepository.js';
+import { sendConfederationBudgetRequests } from '../confederation/confederationBudgetRequestService.js';
 import { loadBudgetInput } from './budgetProposalService.js';
 import { buildBudgetSignature } from './premierWorldService.js';
 
@@ -70,6 +72,16 @@ async function executePremierBudget({ simulationId, stateId, plan, report, turnN
   });
   report.actions.push({ text: plan.trigger.apply ? `Budzet primijenjen (${plan.trigger.trigger}).` : `Predlog budzeta bez primjene (${plan.trigger.trigger}).` });
   plan.actions.forEach((action) => report.actions.push({ text: action.reason }));
+  if (plan.trigger.apply && plan.input.isConfederation) await sendBudgetRequests({ simulationId, stateId, plan, report, turnNumber });
+}
+
+// Premijer KF uz primijenjen budzet trazi od republika da preuzmu infrastrukturu i fabrike (REQ-SW-856..858).
+async function sendBudgetRequests({ simulationId, stateId, plan, report, turnNumber }) {
+  const confederationName = (await findStateFlags(simulationId, stateId))?.name ?? `KF ${stateId}`;
+  const texts = await withTransaction(() => sendConfederationBudgetRequests({
+    simulationId, confederationId: stateId, confederationName, turnNumber, cycleTurns: plan.input.cycleTurns
+  }));
+  texts.forEach((text) => report.actions.push({ text }));
 }
 
 export { executePremierBudget, planPremierBudget };

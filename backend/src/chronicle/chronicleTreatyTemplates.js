@@ -34,6 +34,13 @@ const treatyTemplates = {
   diplo_alliance_refused: [
     (p) => ({ title: `${p.first.name} ostavila saveznika na cjedilu`, body: `${p.note}. ${p.second.name} je napadnuta, a pomoc nije stigla.` })
   ],
+  // Budzetski zahtjevi KF republikama (REQ-SW-858); first je republika, second konfederacija.
+  diplo_confederation_budget_request_accepted: [
+    (p) => ({ title: `${p.first.name} preuzima infrastrukturu i fabrike`, body: `${p.note}. ${p.second.name} sada vise ulaze u vojsku.` })
+  ],
+  diplo_confederation_budget_request_ignored: [
+    (p) => ({ title: `${p.first.name} se oglusila o zahtjev konfederacije`, body: `${p.note}. Odnosi sa konfederacijom ${p.second.name} su zahladili.` })
+  ],
   diplo_secession_pact: [
     (p) => ({ title: `${p.first.name} i ${p.second.name} uskladjuju korake ka nezavisnosti`, body: `${p.note}. Republike cekaju pravi trenutak da zajedno krenu.` }),
     (p) => ({ title: `Savez republika: ${p.first.name} - ${p.second.name}`, body: `${p.note}. Prva koja proglasi nezavisnost racuna na podrsku druge.` })

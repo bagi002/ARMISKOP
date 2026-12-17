@@ -5656,6 +5656,32 @@ else nema prilike
     Coalition860 -> Coalition860 : secession_coordination +2, zelja saveznika +1 (do 70%)
     Coalition860 -> Coalition860 : secession_pact +5 jednom po paru (hronika)
     Coalition860 -> Coalition860 : secession_foreign_lobby +3 kod 3 strane drzave
+
+' REQ-SW-855..858: budzet KF prema doprinosu i budzetski zahtjevi republikama (Issue #337)
+participant "premierBudgetService (KF)" as Budget855
+participant "budgetProposalService" as Proposal855
+participant "confederationBudgetAdjust" as Adjust855
+participant "confederationFundingPolicy" as Funding855
+participant "confederationBudgetRequestService" as Request856
+participant "AI premijer republike" as Member857
+Budget855 -> Proposal855 : loadBudgetInput (zelje kasa, situacija)
+Proposal855 -> Adjust855 : adjustConfederationBudgetInput(world, input, context, turnIncomes)
+alt drzava je KF
+  Adjust855 -> Funding855 : resolveConfederationFunding (doprinos ponderisan bruto prihodom)
+  Adjust855 -> Funding855 : applyConfederationFunding (infra/industrija zelja x(1-1.5p), obrazovanje x(1-0.8p), vojska tezina x(1+2p))
+else republika sa prihvacenim zahtjevom
+  Adjust855 -> Adjust855 : findActiveBudgetRequest -> applyMemberBudgetRequest (infra/industrija x(1+0.8d), vojska x(1-0.3d))
+end
+Budget855 -> Budget855 : planStateBudget + saveBudgetShares
+alt budzet KF primijenjen
+  Budget855 -> Request856 : sendConfederationBudgetRequests
+  Request856 -> Request856 : settleBudgetRequests (odbijeni/istekli: -3, ref_key)
+  Request856 -> Member857 : confederation_budget_request (doprinos <= 85%)
+  alt AI republika ili ukljucen premier.budget
+    Member857 --> Request856 : decideBudgetRequest (odnos, zelja za nezavisnoscu, powerBias)
+    Request856 -> Request856 : confederation_budget_request_accepted (+2) / _ignored (-3)
+  else igrac / GM
+    Member857 --> Request856 : odluka na cekanju (potvrda -> executeConfederationBudgetRequest)
   end
 end
 
