@@ -15602,6 +15602,130 @@
     daje bar pola trazenog smanjenja (zaokruzeno navise). Zato ostvariv
     zahtjev ne pada na pravilu REQ-SW-833, ciji prag od 50% ostaje.
 
+- id: REQ-SW-865
+  name: Raspored vojske KF u miru prema stanju u republikama
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #339. Vojska konfederacije u miru rasporedjuje kopnene jedinice i
+    prema stanju u republikama, kao preventivu. (1) Svijet generala KF dobija
+    za svaku republiku zelju za nezavisnoscu, sklonost jakoj KF (powerBias) i
+    odnos KF-republika; vojska koja nije KF nema te podatke i raspored joj se
+    ne mijenja. (2) Napetost republike (0..1) = 0.65 x dio zelje + 0.35 x dio
+    odnosa. Dio zelje raste od 30% (0) do 80% (1); dio odnosa raste od odnosa
+    +10 (0) do -60 (1). (3) Faktor garnizona republike je 1 + 0.9 x napetost
+    (najvise 1.9). Lojalna republika (napetost 0 i powerBias bar 15) ima
+    faktor 0.7. (4) Tezina svakog grada republike mnozi se faktorom; grad uz
+    neprijateljsku granicu ne pada ispod tezine 1, pa spoljna granica ne
+    ostaje bez prednosti. (5) Vojni okrug (REQ-SW-812) dobija udio jedinica
+    srazmjeran prosjecnom faktoru svojih gradova, uz najmanje 2 jedinice po
+    okrugu (jezgro brigade) kada vojska ima bar 2 jedinice po okrugu. Bez
+    razlike u faktorima udio ostaje jednak kao ranije. Unutar okruga visak
+    ide u gradove sa vecom tezinom (REQ-SW-530). Brigade se ne razbijaju:
+    pomjeraju se samo slobodne jedinice i nove jedinice. (6) Izvjestaj
+    generala ima belesku "Unutrasnja sigurnost KF" sa faktorom, zeljom i
+    odnosom pojacanih i lojalnih republika.
+
+- id: REQ-SW-866
+  name: Unutrasnja sigurnost KF u ratu iz rezerve
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #339. Kada je vojska KF u ratu i drzi rezervu (udio rezerve veci
+    od 0), za svaku republiku sa napetoscu bar 0.5 (REQ-SW-865) koja nije
+    strana u ratu izdvaja po jednu kopnenu jedinicu u sredisnji grad te
+    republike. Najvise 3 republike (najveca napetost prva) i ukupno najvise
+    pola planirane rezerve; front ne gubi snage preko udjela rezerve.
+    Jedinica koja je vec tamo (15 km) ili tamo ide ostaje na zadatku.
+    Izdvojena snaga se racuna u rezervu, pa ostatak rezerve ide u bazni grad
+    kao ranije. Izvjestaj generala navodi republike i gradove unutrasnje
+    sigurnosti.
+
+- id: REQ-SW-852
+  name: Pregledan odgovor KF na predlog clanice
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #336: poruka o odgovoru KF na predlog republike bila je nejasna.
+    (1) Odgovor (depesa confederation_rights_answer) nosi strukturirani
+    detail: odluka (prihvacen u cjelini / djelimicno / odbijen / istekao /
+    nije sproveden), lista datog po polju (doprinos, UN, vojska, limiti po
+    tipu naoruzanja, univerziteti) u obliku prije -> poslije, uz "trazio
+    si" kad je dato manje od trazenog, i lista odbijenog (ostaje X, trazio
+    si Y). (2) Slika "prije" se uzima pri odgovoru (pendingDecisionService),
+    a "poslije" iz stvarno primijenjenih pravila, pa kontra-ponuda KF
+    pokazuje tacne vrijednosti. (3) Dosije depese i kartica odluke
+    prikazuju detail kao naslove i liste, a ispod Posljedice (promjena
+    odnosa KF-clanica). Bez slike "prije" (npr. istek roka) prikazuju se
+    samo ishod i trazeno. Ekonomska i pregovaracka pravila se ne mijenjaju.
+
+- id: REQ-SW-860
+  name: Procjena sanse otcjepljenja sa saveznicima i stranom podrskom
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338. AI republika prije redovnog proglasenja nezavisnosti (prag
+    odnosa ili ujedinjenje sa maticom, planConfederation) procjenjuje sansu.
+    Saveznici su druge clanice iste KF sa zeljom za nezavisnoscu od bar 55%.
+    Saveznik sa zeljom od bar 70% ili sa dogovorom (REQ-SW-862) donosi punu
+    snagu direktnih vojski, ostali pola. Protivnik je KF sa lojalnim
+    clanicama (REQ-SW-760), bez saveznika. Sansa = 100 * snaga koalicije /
+    (snaga koalicije + snaga KF), plus 5 p.p. po savezniku (najvise 3) i
+    5 p.p. po stranoj drzavi van KF sa odnosom bar 25 prema republici
+    (najvise 3), najvise 95%. Republika bez vojske nema sansu (0%) bez
+    saveznika.
+
+- id: REQ-SW-861
+  name: Usamljena slaba republika odlaze proglasenje
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338. Ako je sansa iz REQ-SW-860 manja od 40%, AI republika ne
+    proglasava nezavisnost po pragu odnosa ni radi ujedinjenja, vec ceka
+    saveznike (izvjestaj ministra: "Otcjepljenje odlozeno: sansa X% (sama
+    Y%, saveznici ...)"). Primjer: republika 100 poena protiv KF 400 ima 20%
+    i ceka; sa saveznikom od 70% (60 poena) i saveznikom od 60% (80 poena)
+    ima 43% i proglasava. Nema fiksnog perioda cekanja (REQ-SW-786): prilike
+    iz REQ-SW-787 / REQ-SW-839 (KF u ratu, slaba KF, druga clanica ratuje)
+    ostaju i ne traze ovu procjenu. Razlog proglasenja sadrzi sansu i
+    saveznike.
+
+- id: REQ-SW-862
+  name: Dogovor i lobiranje republika koje teze nezavisnosti
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338. AI republika sa zeljom od bar 70% i odnosom sa KF ispod 30
+    koja ovog poteza ne proglasava nezavisnost lobira kroz
+    foreign.confederation: sa svakim saveznikom (REQ-SW-860) odnos +2
+    (dogadjaj "Uskladjivanje republika za nezavisnost", jednom po potezu za
+    par), a savezniku ispod 70% zelja raste za 1. Sa saveznikom bez dogovora
+    sklapa dogovor o zajednickom izlasku iz KF (dogadjaj secession_pact,
+    odnos +5, jednom po paru i KF); dogovor se objavljuje u hronici.
+
+- id: REQ-SW-863
+  name: Talas proglasenja unutar dogovora republika
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338, nadogradjuje REQ-SW-839. Kada republika sa kojom AI republika
+    ima dogovor (REQ-SW-862) proglasi nezavisnost, to je prilika narednih 6
+    poteza (ili dok ratuje za nezavisnost). AI republika je tada koristi vec
+    sa zeljom od 50% i odnosom sa KF ispod 30, bez procjene sanse; razlog
+    navodi "iz dogovora republika ..., talas". Prisilno vracena republika
+    (Issue #197) i dalje trazi odnos snaga ispod 1.2.
+
+- id: REQ-SW-864
+  name: Lobiranje stranih drzava za podrsku nezavisnosti
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338. Uz REQ-SW-862 republika svakog poteza lobira kod najvise 3
+    strane drzave van KF (ne clanice ni ranije republike KF) sa najboljim
+    nenegativnim odnosom: odnos +3 (dogadjaj "Lobiranje za podrsku
+    nezavisnosti", jednom po potezu za par). Strane drzave sa odnosom bar 25
+    povecavaju sansu iz REQ-SW-860.
+
 - id: REQ-SW-855
   name: KF prilagodjava raspodjelu budzeta stvarnom doprinosu clanica
   status: In Review

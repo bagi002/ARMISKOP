@@ -11090,9 +11090,17 @@ class RightsAnswerPolicy664 <<module>> {
   +describeRightsAnswer(payload)
 }
 class RightsAnswerRepository664 <<module>> {
-  +insertRightsAnswers(simulationId, turnNumber)
+  +insertRightsAnswers(simulationId, turnNumber, baselines)  ' REQ-SW-852
   +findLatestRightsDemand(simulationId, confederationId, memberId)
 }
+class RightsAnswerDetail852 <<module>> {
+  +buildRightsAnswerDetail(outcome, request, before, after)
+  +describeAnswerChange(row)
+  +describeAnswerDecline(row)
+}
+class RightsAnswerDetailView852 <<frontend>>
+RightsAnswerRepository664 ..> RightsAnswerDetail852
+RightsAnswerDetailView852 ..> RightsAnswerDetail852 : detail iz depese
 class RightsNegotiationRead664 <<module>> {
   +loadRightsNegotiation(simulationId, confederationId, memberId, player)
 }
@@ -12585,6 +12593,54 @@ note bottom of ConfederationPolicy849
   politici idu svake druge godine (isConfederationPolicyPulse).
 end note
 
+' REQ-SW-865/866: raspored vojske KF prema stanju u republikama (Issue #339)
+class GeneralMemberUnrest865 <<module>> {
+  +memberTension(member) : { tension, factor, loyal }
+  +resolveMemberUnrest(world) : Map
+  +applyMemberUnrest(world, posts) : member[]
+  +districtWeight(district) : number
+  +weightedShares(total, weights) : number[]
+  +unrestNote(touched) : string
+}
+class GeneralInternalSecurity866 <<module>> {
+  +splitInternalSecurity(world, pool, share) : { actions, notes, strength }
+}
+class ConfederationSecessionMilitaryService865 <<service>> {
+  +loadMemberGarrisonStance(simulationId, confederationStateId) : member[]
+}
+GeneralPeacePlanner811 --> GeneralMemberUnrest865 : applyMemberUnrest
+GeneralPeaceDistrictAssign812 --> GeneralMemberUnrest865 : weightedShares, districtWeight
+GeneralMoveFightPlanner393 --> GeneralInternalSecurity866 : rat, rezerva
+GeneralMoveFightPlanner393 --> GeneralMemberUnrest865 : unrestNote
+GeneralInternalSecurity866 --> GeneralMemberUnrest865
+GeneralWorldRepository392 --> ConfederationSecessionMilitaryService865 : world.memberUnrest
+
+' REQ-SW-860..864: uskladjeno otcjepljenje republika (Issue #338)
+class SecessionCoalitionPolicy860 <<shared>> {
+  +SECESSION_COALITION {partnerDesireMin 55, openPartnerWeight 0.5, partnerBonus 5 (max 3), foreignBonus 5 (max 3), chanceMin 40, waveTurns 6, waveDesireMin 50}
+  +assessSecessionChance({ republicPoints, federalPoints, partners, foreignSupport })
+  +isSecessionCoordinator({ independenceDesire, relation })
+  +planSecessionCoordination({ partners, foreign })
+  +findBlocWave({ secessions, turnNumber, returnedTurn })
+}
+class SecessionCoalitionRepository860 <<repository>> {
+  +listSecessionPactPartnerIds(simulationId, confederationId, stateId)
+  +listOutsideStates(simulationId, excludeIds)
+}
+class SecessionCoalitionService860 <<service>> {
+  +loadSecessionCoalition(world, membership)
+  +planSecessionTiming(world, membership, declaring)
+  +executeSecessionCoordination(simulationId, world, action, turnNumber)
+}
+SecessionCoalitionService860 --> SecessionCoalitionPolicy860
+SecessionCoalitionService860 --> SecessionCoalitionRepository860
+SecessionOpportunityService787 --> SecessionCoalitionPolicy860 : findBlocWave (talas bloka)
+SecessionOpportunityService787 --> SecessionCoalitionRepository860 : dogovori republike
+SecessionOpportunityPolicy787 ..> SecessionCoalitionPolicy860 : waveDesireMin (bloc)
+note bottom of SecessionCoalitionService860
+  foreign.confederation: proglasenje po pragu odnosa ide samo uz sansu >= 40%;
+  inace republika lobira (secession_coordination +2, secession_pact +5 jednom,
+  secession_foreign_lobby +3) i ceka saveznike.
 
 ' REQ-SW-855..858 (Issue #337)
 class ConfederationFundingPolicy855 <<shared>> {

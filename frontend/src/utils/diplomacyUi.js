@@ -40,7 +40,10 @@ const EVENT_KIND_LABELS = Object.freeze({
   confederation_admission_pressure: 'Pritisak KF za prijem ustanika',
   confederation_budget_request_accepted: 'Republika prihvatila budzetski zahtjev KF',
   confederation_budget_request_ignored: 'Republika se oglusila o budzetski zahtjev KF',
-  secession_lobby: 'Lobiranje za nezavisnost'
+  secession_lobby: 'Lobiranje za nezavisnost',
+  secession_coordination: 'Uskladjivanje republika za nezavisnost',
+  secession_pact: 'Dogovor republika o izlasku iz KF',
+  secession_foreign_lobby: 'Lobiranje za podrsku nezavisnosti'
 });
 
 const OFFER_STATUS_LABELS = Object.freeze({

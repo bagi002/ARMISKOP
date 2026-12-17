@@ -15,6 +15,7 @@ import { loadFinanceState } from '../finance/financeContext.js';
 import { createSimulationStateBudgetTransferRecord } from '../simulationStateBudgetTransferService.js';
 import { declareIndependence } from '../confederation/independenceService.js';
 import { planOpportuneSecession } from '../confederation/secessionOpportunityService.js';
+import { executeSecessionCoordination, planSecessionTiming } from '../confederation/secessionCoalitionService.js';
 import { loadJoinTally, requestPlayerVotes } from '../confederation/joinVoteService.js';
 import { listKinStandaloneStates } from './foreignKinStates.js';
 import { sharesConfederationNation } from './foreignConfederationKinship.js';
@@ -101,14 +102,25 @@ async function planConfederationOption(world, params) {
     return { actions: [], skipped: [`${decision.reason}: odlozeno, drzava je u aktivnoj bitci.`], notes: [] };
   }
   // Vracena republika bez nove prilike ne proglasava ponovo (REQ-SW-787), ali i dalje moze traziti prava.
-  const secessionBlocked = decision.action === 'declare_independence' && moment.waiting;
-  if (decision.action && !secessionBlocked) return { actions: [{ ...decision, membership }], skipped: [], notes: [] };
+  const declaring = decision.action === 'declare_independence';
+  // Usamljena slaba republika ceka saveznike i lobira (REQ-SW-860..862).
+  const timing = await planSecessionTiming(world, membership, declaring && !moment.waiting);
+  const lonely = declaring && timing.chance && !timing.chance.ready;
+  const secessionBlocked = declaring && (moment.waiting || lonely);
+  if (decision.action && !secessionBlocked) {
+    const reason = declaring && timing.chance ? `${decision.reason}, ${timing.chance.reason}` : decision.reason;
+    return { actions: [{ ...decision, reason, membership }], skipped: [], notes: [] };
+  }
 
   if (membership) {
+    const coordination = timing.coordination ? [{ ...timing.coordination, membership }] : [];
+    const notes = lonely ? [`Otcjepljenje odlozeno: ${timing.chance.reason}; republika ceka saveznike i lobira.`] : [];
     if (demand.action === 'rights_demand') {
-      return { actions: [{ ...demand, membership }], skipped: [], notes: [] };
+      return { actions: [{ ...demand, membership }, ...coordination], skipped: [], notes };
     }
-    return { actions: [], skipped: [], notes: [secessionBlocked ? 'Otcjepljenje odlozeno: vracena republika ceka pogodan trenutak.' : demand.reason || decision.reason] };
+    if (moment.waiting && declaring) notes.push('Otcjepljenje odlozeno: vracena republika ceka pogodan trenutak.');
+    if (!notes.length) notes.push(demand.reason || decision.reason);
+    return { actions: coordination, skipped: [], notes };
   }
   return { actions: [], skipped: [], notes: [decision.reason] };
 }
@@ -122,6 +134,10 @@ async function executeConfederation({ simulationId, world, plan, params, report,
       }
       if (action.action === 'rights_demand') {
         await sendAiRightsDemand(simulationId, world.stateId, action);
+        return;
+      }
+      if (action.action === 'secession_coordination') {
+        await executeSecessionCoordination(simulationId, world, action, turnNumber);
         return;
       }
       const payload = { memberId: world.stateId, memberName: world.stateName, confederationName: action.target.name, contributionPercent: params.contributionPercent };

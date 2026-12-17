@@ -97,6 +97,8 @@ function describePendingDecision(decision, record) {
     option: findMandateOption(decision.optionKey)?.label ?? '',
     color: postColor(decision.post),
     consequence: describeConsequence(decision),
+    answerDetail: decision.kind === RIGHTS_ANSWER_KIND ? decision.payload?.detail ?? null : null,
+    answerNote: decision.kind === RIGHTS_ANSWER_KIND ? decision.payload?.note ?? null : null,
     deadline: describeDeadline(decision.expiresTurn, record?.turnNumber)
   };
 }

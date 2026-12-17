@@ -40,6 +40,10 @@ const treatyTemplates = {
   ],
   diplo_confederation_budget_request_ignored: [
     (p) => ({ title: `${p.first.name} se oglusila o zahtjev konfederacije`, body: `${p.note}. Odnosi sa konfederacijom ${p.second.name} su zahladili.` })
+  ],
+  diplo_secession_pact: [
+    (p) => ({ title: `${p.first.name} i ${p.second.name} uskladjuju korake ka nezavisnosti`, body: `${p.note}. Republike cekaju pravi trenutak da zajedno krenu.` }),
+    (p) => ({ title: `Savez republika: ${p.first.name} - ${p.second.name}`, body: `${p.note}. Prva koja proglasi nezavisnost racuna na podrsku druge.` })
   ]
 };
 

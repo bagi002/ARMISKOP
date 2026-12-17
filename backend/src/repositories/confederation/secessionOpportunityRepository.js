@@ -4,7 +4,7 @@ import { all } from '../../config/database.js';
 
 async function listOtherSecessions(simulationId, confederationId, republicId) {
   const rows = await all(
-    `SELECT s.name, c.declared_turn, w.id AS active_war_id
+    `SELECT s.name, c.republic_state_id, c.declared_turn, w.id AS active_war_id
        FROM simulation_independence_crises c
        JOIN simulation_states s ON s.id = c.republic_state_id
        LEFT JOIN simulation_wars w ON w.id = c.war_id AND w.status = 'active'
@@ -13,7 +13,7 @@ async function listOtherSecessions(simulationId, confederationId, republicId) {
       ORDER BY c.declared_turn DESC, c.id DESC;`,
     [simulationId, confederationId, republicId]
   );
-  return rows.map((row) => ({ name: row.name, declaredTurn: Number(row.declared_turn), atWar: row.active_war_id !== null }));
+  return rows.map((row) => ({ name: row.name, stateId: Number(row.republic_state_id), declaredTurn: Number(row.declared_turn), atWar: row.active_war_id !== null }));
 }
 
 // Rat u kojem je i sama republika nije tudja zauzetost KF, pa se ne racuna.
