@@ -2774,7 +2774,12 @@ component "pendingDecisionService +\nistek u obracunu poteza" as RightsClose664
 component "rightsAnswerRepository\n(depesa odgovora; REQ-SW-664)" as RightsAnswer664
 component "rightsNegotiationRead\n(samo vlasnik / GM)" as RightsRead664
 component "Obaveze ka KF + ladica depesa" as RightsUi664
-RightsClose664 --> RightsAnswer664
+RightsClose664 --> RightsAnswer664 : slika pravila prije odgovora (REQ-SW-852)
+component "rightsAnswerDetail (shared)\nodluka, dato prije->poslije, odbijeno" as RightsDetail852
+component "RightsAnswerDetail (UI)\nnaslovi i liste u dosijeu i kartici" as RightsDetailUi852
+RightsAnswer664 --> RightsDetail852
+RightsDetailUi852 --> RightsDetail852
+RightsUi664 --> RightsDetailUi852
 RightsRead664 --> RightsAnswer664
 RightsUi664 --> RightsRead664
 RightsUi664 --> RightsClose664 : Procitano
