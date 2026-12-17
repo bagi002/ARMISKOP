@@ -124,14 +124,15 @@ async function answerPendingDecision(simulationIdValue, stateIdValue, decisionId
     }, turnNumber)) {
       throw conflictError('Clanice konfederacije jos glasaju o nezavisnosti; odgovor je moguc od sledeceg poteza.', 'independence_vote_open');
     }
+    const rulesBefore = decision.kind === 'confederation_rights_demand'
+      ? await findMemberRules(simulation.id, Number(decision.payload.memberId))
+      : null;
     let outcome;
     if (decision.kind === 'independence_response' && ['war', 'peaceful', 'confirm', 'reject'].includes(answer)) {
       outcome = await runIndependenceAnswer(simulation.id, decision, answer, extras);
     } else if (answer === 'confirm') {
       const isRightsDemand = decision.kind === 'confederation_rights_demand';
-      const previousRules = isRightsDemand
-        ? await findMemberRules(simulation.id, Number(decision.payload.memberId))
-        : null;
+      const previousRules = rulesBefore;
       let toExecute = decision;
       if (isRightsDemand || decision.kind === 'confederation_rights_propose') {
         toExecute = { ...decision, payload: applyRightsDemandCounter(decision.payload, extras, isRightsDemand ? {} : undefined) };
@@ -150,7 +151,7 @@ async function answerPendingDecision(simulationIdValue, stateIdValue, decisionId
     const note = [reason, outcome.note].filter(Boolean).join(' ') || null;
     await resolvePendingDecision(decision.id, { status: outcome.status, turnNumber, note });
     if (isJoin) await closeOpenVotes(simulation.id, decision, turnNumber, 'Glasanje je zavrseno.');
-    if (decision.kind === 'confederation_rights_demand') await insertRightsAnswers(simulation.id, turnNumber);
+    if (decision.kind === 'confederation_rights_demand') await insertRightsAnswers(simulation.id, turnNumber, { [decision.id]: rulesBefore });
   });
   return getPendingDecisionsRecord(simulation.id, state.id);
 }

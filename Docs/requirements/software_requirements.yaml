@@ -15601,3 +15601,21 @@
     (8) Kad je KF spremna i zahtjev trazi najvise 8 p.p. nizi doprinos, KF
     daje bar pola trazenog smanjenja (zaokruzeno navise). Zato ostvariv
     zahtjev ne pada na pravilu REQ-SW-833, ciji prag od 50% ostaje.
+
+- id: REQ-SW-852
+  name: Pregledan odgovor KF na predlog clanice
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #336: poruka o odgovoru KF na predlog republike bila je nejasna.
+    (1) Odgovor (depesa confederation_rights_answer) nosi strukturirani
+    detail: odluka (prihvacen u cjelini / djelimicno / odbijen / istekao /
+    nije sproveden), lista datog po polju (doprinos, UN, vojska, limiti po
+    tipu naoruzanja, univerziteti) u obliku prije -> poslije, uz "trazio
+    si" kad je dato manje od trazenog, i lista odbijenog (ostaje X, trazio
+    si Y). (2) Slika "prije" se uzima pri odgovoru (pendingDecisionService),
+    a "poslije" iz stvarno primijenjenih pravila, pa kontra-ponuda KF
+    pokazuje tacne vrijednosti. (3) Dosije depese i kartica odluke
+    prikazuju detail kao naslove i liste, a ispod Posljedice (promjena
+    odnosa KF-clanica). Bez slike "prije" (npr. istek roka) prikazuju se
+    samo ishod i trazeno. Ekonomska i pregovaracka pravila se ne mijenjaju.
