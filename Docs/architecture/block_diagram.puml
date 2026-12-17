@@ -3467,4 +3467,24 @@ RequestService856 --> RequestPolicy856
 RequestService856 --> RequestRepo856
 RequestService856 --> DB : odluke + dogadjaji confederation_budget_request_accepted/_ignored (hronika)
 
+' REQ-SW-873..878: rucni zahtjevi KF, preporuka obrazovanja, provjera ispunjenja (Issue #345)
+component "budgetRequestPots\n(shared: kase, preporuka obrazovanja i univerziteta)" as Pots873
+component "budgetRequestCompliance\n(shared: ispunjenje, niz oglusivanja, kazne)" as Compliance876
+component "budgetRequestPayloadService\n(kase, baselineShares, checkTurn, univerziteti)" as Payload873
+component "budgetRequestOutcomeService\n(prihvatanje +2, oglusivanje -3 -2/niz, izvrsilac)" as Outcome877
+component "budgetRequestComplianceService\n(provjera po potezu, settle igraca)" as ComplianceService876
+component "budgetRequestRecordService / budgetRequestManualService\n(GET/POST confederation-budget-requests)" as Manual874
+component "ConfederationBudgetRequestsCard\n(frontend: Ekonomija KF)" as Card878
+Card878 --> Manual874 : GET / POST /states/:kfId/confederation-budget-requests
+Manual874 --> Payload873
+Manual874 --> RequestService856 : dispatchBudgetRequest (AI odluka / odluka na cekanju)
+RequestService856 --> Payload873
+RequestService856 --> Outcome877
+Payload873 --> Pots873
+RequestPolicy856 --> Pots873
+ComplianceService876 --> Compliance876
+ComplianceService876 --> Outcome877 : settleBudgetRequests
+ComplianceService876 --> RequestRepo856 : listSimulationBudgetRequests / saveBudgetRequestCompliance
+ComplianceService876 --> DB : confederation_budget_request_fulfilled/_partial/_unfulfilled (hronika)
+
 @enduml

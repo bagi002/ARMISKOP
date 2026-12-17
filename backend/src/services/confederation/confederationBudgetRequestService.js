@@ -1,57 +1,21 @@
 import {
-  BUDGET_REQUEST, BUDGET_REQUEST_KIND, buildBudgetRequest, decideBudgetRequest, describeBudgetRequest
-} from '../../../../shared/confederation/budgetRequestPolicy.js';
+  BUDGET_REQUEST_KIND, decideBudgetRequest, describeBudgetRequest
+} from '../../../../shared/confederation/index.js';
 import { PENDING_DECISION_STATUS, resolvePendingExpiry } from '../../../../shared/government/index.js';
 import { listConfederationBudgetRequests } from '../../repositories/confederation/budgetRequestRepository.js';
 import { listConfederationRules } from '../../repositories/confederation/confederationRulesRepository.js';
-import { applyDiplomacyEvent, loadRelationLookup } from '../../repositories/diplomacy/relationRepository.js';
+import { loadRelationLookup } from '../../repositories/diplomacy/relationRepository.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { insertPendingDecision, resolvePendingDecision } from '../../repositories/government/pendingDecisionRepository.js';
 import { listAiControlledStateIds } from '../multiplayer/aiStateControl.js';
+import {
+  ACCEPTED_KIND, IGNORED_KIND, executeConfederationBudgetRequest, recordBudgetRequestOutcome, settleBudgetRequests
+} from './budgetRequestOutcomeService.js';
+import { buildMemberBudgetRequest, loadUniversityStats } from './budgetRequestPayloadService.js';
 
 // Zahtjevi KF republikama za njihove budzete (REQ-SW-856..858, Issue #337). Salju se kada premijer KF
-// primijeni budzet; AI premijer republike odmah odlucuje, igrac/GM odgovara kroz odluke na cekanju.
-const ACCEPTED_KIND = 'confederation_budget_request_accepted';
-const IGNORED_KIND = 'confederation_budget_request_ignored';
-
-// Trag u istoriji odnosa i hronici; ref_key cuva da se posljedica primijeni samo jednom po zahtjevu.
-async function recordBudgetRequestOutcome(simulationId, request, accepted, turn) {
-  const { confederationId, confederationName, memberName } = request.payload;
-  const applied = await applyDiplomacyEvent(simulationId, {
-    turn,
-    stateAId: request.stateId,
-    stateBId: Number(confederationId),
-    kind: accepted ? ACCEPTED_KIND : IGNORED_KIND,
-    relationDelta: accepted ? BUDGET_REQUEST.relation.accepted : BUDGET_REQUEST.relation.ignored,
-    note: accepted
-      ? `${memberName} preuzima infrastrukturu i fabrike na zahtjev KF ${confederationName}`
-      : `${memberName} se oglusila o budzetski zahtjev KF ${confederationName}`,
-    refKey: `kf_budget_request:${request.id}`
-  });
-  if (!applied) return null;
-  return accepted
-    ? `${memberName} prihvata budzetski zahtjev (odnos +${BUDGET_REQUEST.relation.accepted}).`
-    : `${memberName} se oglusila o budzetski zahtjev (odnos ${BUDGET_REQUEST.relation.ignored}).`;
-}
-
-// Izvrsilac potvrde igraca/GM-a (odluka na cekanju).
-async function executeConfederationBudgetRequest(simulationId, decision, turnNumber) {
-  return (await recordBudgetRequestOutcome(simulationId, decision, true, turnNumber))
-    ?? 'Republika preuzima infrastrukturu i fabrike.';
-}
-
-// Odbijeni ili istekli zahtjevi igraca dobijaju posljedicu u sljedecem ciklusu KF.
-async function settleBudgetRequests(simulationId, requests, turnNumber) {
-  const texts = [];
-  for (const request of requests) {
-    if (request.status === PENDING_DECISION_STATUS.PENDING || request.status === PENDING_DECISION_STATUS.FAILED) continue;
-    const accepted = request.status === PENDING_DECISION_STATUS.CONFIRMED;
-    const text = await recordBudgetRequestOutcome(simulationId, request, accepted, request.resolvedTurn ?? turnNumber);
-    if (text) texts.push(text);
-  }
-  return texts;
-}
-
+// primijeni budzet ili rucno iz panela KF (REQ-SW-874, Issue #345); AI premijer republike odmah odlucuje,
+// igrac/GM odgovara kroz odluke na cekanju.
 async function answersByAi(simulationId, memberId, aiStates) {
   if (aiStates.has(memberId)) return true;
   return Boolean((await loadMandateOptionState(memberId, 'premier.budget', 'premier')).enabled);
@@ -62,7 +26,30 @@ async function sendRequest(simulationId, payload, turnNumber) {
     simulationId, stateId: payload.memberId, post: 'premier', optionKey: 'premier.budget', kind: BUDGET_REQUEST_KIND,
     payload, summary: describeBudgetRequest(payload), createdTurn: turnNumber, expiresTurn: resolvePendingExpiry(turnNumber)
   });
-  return { id, stateId: payload.memberId, payload };
+  return { id, stateId: payload.memberId, status: PENDING_DECISION_STATUS.PENDING, createdTurn: turnNumber, payload };
+}
+
+// Upis zahtjeva i odmah odgovor AI republike; vraca tekst za izvjestaj premijera KF.
+async function dispatchBudgetRequest(simulationId, { payload, member, turnNumber, aiStates, relationOf }) {
+  const request = await sendRequest(simulationId, payload, turnNumber);
+  if (!(await answersByAi(simulationId, member.stateId, aiStates))) {
+    return `Budzetski zahtjev poslat republici ${member.name}; ceka odgovor do poteza ${resolvePendingExpiry(turnNumber)}.`;
+  }
+  const answer = decideBudgetRequest({
+    relation: relationOf(member.stateId, payload.confederationId), independenceDesire: member.independenceDesire, powerBias: member.powerBias
+  });
+  const status = answer.accept ? PENDING_DECISION_STATUS.CONFIRMED : PENDING_DECISION_STATUS.REJECTED;
+  await resolvePendingDecision(request.id, { status, turnNumber, note: `Premijer republike: ${answer.reason}.` });
+  const outcome = await recordBudgetRequestOutcome(simulationId, { ...request, status }, answer.accept, turnNumber);
+  return `${describeBudgetRequest(payload)} Odgovor: ${answer.reason}.${outcome ? ` ${outcome}` : ''}`;
+}
+
+async function loadDispatchContext(simulationId) {
+  return {
+    aiStates: await listAiControlledStateIds(simulationId),
+    relationOf: await loadRelationLookup(simulationId),
+    universityStats: await loadUniversityStats(simulationId)
+  };
 }
 
 // Vraca tekstove za izvjestaj premijera KF.
@@ -70,34 +57,19 @@ async function sendConfederationBudgetRequests({ simulationId, confederationId, 
   const previous = await listConfederationBudgetRequests(simulationId, confederationId);
   const texts = await settleBudgetRequests(simulationId, previous, turnNumber);
   const open = new Set(previous.filter((entry) => entry.status === PENDING_DECISION_STATUS.PENDING).map((entry) => entry.stateId));
-  const aiStates = await listAiControlledStateIds(simulationId);
-  const relationOf = await loadRelationLookup(simulationId);
+  const context = await loadDispatchContext(simulationId);
   for (const member of await listConfederationRules(simulationId, confederationId)) {
     if (open.has(member.stateId)) continue;
-    const payload = buildBudgetRequest({
-      confederationId, confederationName, memberId: member.stateId, memberName: member.name,
-      contributionPercent: member.contributionPercent, turnNumber, cycleTurns
+    const payload = await buildMemberBudgetRequest(simulationId, {
+      confederationId, confederationName, member, turnNumber, cycleTurns, universityStats: context.universityStats
     });
     if (!payload) continue;
-    const request = await sendRequest(simulationId, payload, turnNumber);
-    if (!(await answersByAi(simulationId, member.stateId, aiStates))) {
-      texts.push(`Budzetski zahtjev poslat republici ${member.name}; ceka odgovor do poteza ${resolvePendingExpiry(turnNumber)}.`);
-      continue;
-    }
-    const answer = decideBudgetRequest({
-      relation: relationOf(member.stateId, confederationId), independenceDesire: member.independenceDesire, powerBias: member.powerBias
-    });
-    await resolvePendingDecision(request.id, {
-      status: answer.accept ? PENDING_DECISION_STATUS.CONFIRMED : PENDING_DECISION_STATUS.REJECTED,
-      turnNumber, note: `Premijer republike: ${answer.reason}.`
-    });
-    const outcome = await recordBudgetRequestOutcome(simulationId, request, answer.accept, turnNumber);
-    texts.push(`${describeBudgetRequest(payload)} Odgovor: ${answer.reason}.${outcome ? ` ${outcome}` : ''}`);
+    texts.push(await dispatchBudgetRequest(simulationId, { payload, member, turnNumber, ...context }));
   }
   return texts;
 }
 
 export {
-  ACCEPTED_KIND, IGNORED_KIND, executeConfederationBudgetRequest, recordBudgetRequestOutcome,
-  sendConfederationBudgetRequests, settleBudgetRequests
+  ACCEPTED_KIND, IGNORED_KIND, dispatchBudgetRequest, executeConfederationBudgetRequest, loadDispatchContext,
+  recordBudgetRequestOutcome, sendConfederationBudgetRequests, settleBudgetRequests
 };

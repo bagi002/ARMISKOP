@@ -15794,3 +15794,98 @@
     zahtjev igraca dobija posljedicu pri sljedecem slanju zahtjeva KF.
     Dogadjaji se vide u istoriji odnosa, u hronici (vijesti o preuzimanju
     infrastrukture i o oglusivanju) i u izvjestaju premijera KF.
+
+- id: REQ-SW-873
+  name: Kase u budzetskom zahtjevu KF republici
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #345, dopuna REQ-SW-856. Budzetski zahtjev KF nosi listu kasa (pots)
+    koje republika preuzima: infrastructure, industry i education (obrazovanje
+    i univerziteti). Automatski zahtjev trazi infrastrukturu i fabrike, a
+    obrazovanje kada ga preporuka (REQ-SW-875) trazi. Faktor kase je
+    1 + pojacanje x d (d = zadrzani udio): infrastruktura i industrija 0.8,
+    obrazovanje po preporuci; vojska uvijek x(1 - 0.3 d). Prihvacen zahtjev
+    mnozi sve te faktore u situaciji budzeta republike dok vazi. Payload pamti
+    i raspodjelu republike pri slanju (baselineShares) i potez provjere
+    (checkTurn = potez slanja + ciklus budzeta republike, podrazumijevano 4).
+    Pravilo placanja doprinosa (REQ-SW-739) se ne mijenja.
+
+- id: REQ-SW-874
+  name: Rucni budzetski zahtjev igraca koji vodi KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #345. Vlasnik KF (igrac ili GM) salje zahtjev jednoj republici:
+    POST /api/simulations/:id/states/:kfId/confederation-budget-requests sa
+    { memberStateId, pots }. Server provjerava da je drzava KF, da je
+    republika clanica, da je izabrana bar jedna od kasa infrastructure,
+    industry, education i da republika zadrzava bar 15% prihoda. Nov zahtjev
+    se ne salje dok republika ima zahtjev na cekanju, ako je vec dobila
+    zahtjev u ovom potezu ili dok se prihvacen zahtjev jos provjerava
+    (sprjecava gomilanje +2 odnosa). Tok je isti kao kod automatskog zahtjeva:
+    AI republika odmah odlucuje (REQ-SW-857), igrac/GM odgovara kroz odluke na
+    cekanju. U partiji sa sjedistima zahtjev salje samo vlasnik KF.
+
+- id: REQ-SW-875
+  name: Preporuka za obrazovanje i univerzitete u zahtjevu KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #345. Za svaku republiku KF racuna preporuku za kasu Obrazovanje po
+    upravljanju univerzitetima (REQ-SW-813): autonomni univerziteti
+    pojacanje 0.6, smjernice KF 0.4, univerzitete usmjerava KF 0.2 (tada se
+    obrazovanje ne preporucuje, ali se moze rucno traziti). Republika bez
+    univerziteta dobija jos +0.2 i preporuku da stedi za prvi univerzitet
+    (REQ-SW-736), pa se obrazovanje preporucuje i pod upravom KF. Pri doprinosu
+    50% faktor obrazovanja je x1.3 (autonomija), x1.2 (smjernice), x1.1 (KF),
+    uz +0.1 bez univerziteta. Napomena preporuke (broj univerziteta i koliko
+    ih odrzava KF) ide u opis zahtjeva i u panel KF.
+
+- id: REQ-SW-876
+  name: Provjera ispunjenja prihvacenog budzetskog zahtjeva KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #345. U svakom potezu, poslije budzeta premijera (faza before),
+    provjeravaju se prihvaceni zahtjevi ciji je potez provjere dosao (i bar
+    potez poslije prihvatanja). Poredi se zbir procenata trazenih kasa u
+    raspodjeli republike sa zbirom pri slanju. Ispunjen: rast bar 1 poen po
+    trazenoj kasi ili zbir vec na ciljnom nivou (podrazumijevani procenat
+    kase x faktor zahtjeva; infrastruktura i fabrike pri 50%: 15 x 1.4 +
+    20 x 1.4 = 49%) - odnos +1. Djelimicno (rast manji od trazenog) - odnos
+    -1. Neispunjen (bez rasta) - odnos -4 (REQ-SW-877). Ishod se cuva u
+    payload-u zahtjeva (provjera jednom) i upisuje kao dogadjaj
+    confederation_budget_request_fulfilled / _partial / _unfulfilled sa
+    ref_key kf_budget_compliance:<zahtjev>; vidi se u istoriji odnosa, hronici
+    i izvjestaju budzeta premijera KF. Republika koja je izasla iz KF se ne
+    provjerava. Ista faza obracunava odbijene/istekle zahtjeve igraca.
+
+- id: REQ-SW-877
+  name: Jace posljedice stalnog oglusivanja o zahtjeve KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #345, dopuna REQ-SW-858. Oglusivanje je odbijen ili istekao zahtjev
+    ili neispunjen prihvacen zahtjev; ispunjen zahtjev prekida niz, a
+    djelimican ili neprovjeren ga ne mijenja. Svako prethodno oglusivanje
+    zaredom iste republike istoj KF dodaje -2 na osnovnu kaznu, najvise 3
+    puta: oglusivanje -3, -5, -7, -9; neispunjen zahtjev -4, -6, -8, -10.
+    Od drugog puta zaredom biljeska navodi redni broj, a od treceg ga naziva
+    stalnim oglusivanjem (hronika, istorija odnosa, izvjestaj premijera KF).
+
+- id: REQ-SW-878
+  name: Panel budzetskih zahtjeva na Ekonomiji KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #345. Na Ekonomiji konfederacije (tema Konfederacija), ispod pravila
+    republika, kartica "Budzetski zahtjevi republikama" (GET
+    .../confederation-budget-requests) prikazuje za svaku republiku doprinos,
+    raspodjelu (infrastruktura, fabrike, obrazovanje), posljednji zahtjev
+    (odgovor i ispunjenje sa procentima i promjenom odnosa), broj oglusivanja
+    zaredom, preporuku za obrazovanje i univerzitete i izbor kasa (preporucene
+    oznacene sa *) sa dugmetom "Posalji zahtjev"; razlog blokade se prikazuje
+    umjesto dugmeta. Ispod je istorija posljednjih 12 zahtjeva. Clanica i
+    posmatrac vide karticu samo za citanje. Stil prati full-screen meni
+    (DashCard, DataTable, Chip), samo za PC.

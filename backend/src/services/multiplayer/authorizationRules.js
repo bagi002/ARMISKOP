@@ -43,6 +43,8 @@ const RULE_DEFINITIONS = [
   ['PUT', '/states/:stateId/confederation-contributions', paramState()],
   // Pravila republika mijenja samo vlasnik konfederacije (REQ-SW-611).
   ['PUT', '/states/:stateId/confederation-rules', paramState()],
+  // Budzetske zahtjeve republikama salje samo vlasnik konfederacije (REQ-SW-874).
+  ['POST', '/states/:stateId/confederation-budget-requests', paramState()],
   // Ciljeve clanice (kontinuum stava) postavlja vlasnik republike (REQ-SW-669).
   ['POST', '/states/:stateId/confederation-members', paramState()],
   ['GET', '/pending-decisions/open', seatedPlayer],
