@@ -1,10 +1,12 @@
 import { all } from '../../config/database.js';
-import { RIGHTS_ANSWER_KIND, describeRightsOutcome } from '../../../../shared/confederation/index.js';
+import { RIGHTS_ANSWER_KIND, buildRightsAnswerDetail, describeRightsOutcome } from '../../../../shared/confederation/index.js';
 import { resolvePendingExpiry } from '../../../../shared/government/index.js';
 import { insertPendingDecision } from '../government/pendingDecisionRepository.js';
+import { findMemberRules } from './confederationRulesRepository.js';
 
 // Depesa igracu-clanici za svaki zahtjev zatvoren u ovom potezu (REQ-SW-664); ponovni poziv ne pravi duplikat.
-async function insertRightsAnswers(simulationId, turnNumber) {
+// baselines: { [demandId]: pravila clanice prije odgovora } za prikaz "prije -> poslije" (REQ-SW-852).
+async function insertRightsAnswers(simulationId, turnNumber, baselines = {}) {
   const rows = await all(
     `SELECT d.id, d.status, d.result_note, d.payload_json, d.state_id, member.id AS member_id, kf.name AS kf_name
        FROM simulation_pending_decisions d
@@ -22,6 +24,9 @@ async function insertRightsAnswers(simulationId, turnNumber) {
   );
   for (const row of rows) {
     const { contributionPercent, rules } = JSON.parse(row.payload_json);
+    const before = baselines[row.id] ?? null;
+    const after = before ? await findMemberRules(simulationId, Number(row.member_id)) : null;
+    const detail = buildRightsAnswerDetail({ outcome: row.status, request: { contributionPercent, rules }, before, after });
     await insertPendingDecision({
       simulationId,
       stateId: Number(row.member_id),
@@ -33,9 +38,10 @@ async function insertRightsAnswers(simulationId, turnNumber) {
         confederationId: Number(row.state_id),
         outcome: row.status,
         note: row.result_note,
-        request: { contributionPercent, rules }
+        request: { contributionPercent, rules },
+        detail
       },
-      summary: `Odgovor ${row.kf_name} na tvoj predlog: ${describeRightsOutcome(row.status).label.toLowerCase()}.`,
+      summary: `Odgovor ${row.kf_name} na tvoj predlog: ${detail.headline.replace(/^Predlog /, '').toLowerCase()}.`,
       createdTurn: turnNumber,
       expiresTurn: resolvePendingExpiry(turnNumber)
     });

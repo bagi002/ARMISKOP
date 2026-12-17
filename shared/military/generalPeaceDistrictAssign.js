@@ -1,5 +1,6 @@
 import { distanceKm } from './generalGeometry.js';
 import { isManeuver, peaceAnchor } from './generalHierarchyTree.js';
+import { districtWeight, weightedShares } from './generalMemberUnrest.js';
 
 // Dodjela kopnenih jedinica vojnim okruzima (REQ-SW-812). Svaki okrug ima udio jedinica (ravnomjerno, visak
 // prvim okruzima). Brigada ostaje u okrugu gdje je vecina njenih jedinica, pa se ne raspada; slobodne
@@ -21,7 +22,8 @@ function majorityIndex(indexes, fallback) {
 function assignUnitsToDistricts(world, model, component, blocks, seated) {
   const districts = model.byComponent.get(component);
   const total = model.unitCount.get(component) ?? blocks.length + seated.length;
-  const shares = districts.map((_, index) => Math.floor(total / districts.length) + (index < total % districts.length ? 1 : 0));
+  // Okrug u nemirnoj republici KF dobija veci udio (Issue #339, REQ-SW-865); bez KF udio je jednak.
+  const shares = weightedShares(total, districts.map(districtWeight));
   const counts = districts.map(() => 0);
   const result = districts.map(() => []);
   const units = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
