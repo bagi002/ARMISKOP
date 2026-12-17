@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BUDGET_COMPLIANCE_RESULT, buildBudgetRequest, countBudgetRequestMisses, describeBudgetRequest, evaluateBudgetCompliance,
-  normalizeRequestPots, recommendEducation, resolveBudgetMissPenalty
+  BUDGET_COMPLIANCE_RESULT, buildBudgetRequest, buildRecommendationRows, describeBudgetRequest, evaluateBudgetCompliance,
+  normalizeRequestPots, recommendEducation, resolveKfCuts, resolveRecommendedShares
 } from '../../shared/confederation/index.js';
 
-// Issue #345: rucni zahtjevi, preporuka za obrazovanje, provjera ispunjenja i niz oglusivanja (REQ-SW-873..877).
+// Issue #345/#351: rucne preporuke, preporuka za obrazovanje i provjera da li republika slijedi preporuku (REQ-SW-873..879).
 const shares = (overrides = {}) => ({ military: 35, education: 15, industry: 20, infrastructure: 15, foreign: 15, ...overrides });
 const pots = ['infrastructure', 'industry'];
 const factors = { infrastructure: 1.4, industry: 1.4, military: 0.85 };
@@ -22,17 +22,37 @@ test('ispunjenje: rast bar 1 poen po kasi ili ciljni nivo; manji rast je djelimi
   assert.equal(evaluateBudgetCompliance({ pots, factors, baselineShares: high, currentShares: high }).result, BUDGET_COMPLIANCE_RESULT.FULFILLED);
 });
 
-test('niz oglusivanja: odbijen/istekao ili neispunjen zahtjev se broji, ispunjen prekida niz', () => {
-  const miss = { status: 'rejected', payload: {} };
-  const expired = { status: 'expired', payload: {} };
-  const unfulfilled = { status: 'confirmed', payload: { compliance: { result: 'unfulfilled' } } };
-  const fulfilled = { status: 'confirmed', payload: { compliance: { result: 'fulfilled' } } };
-  const unchecked = { status: 'confirmed', payload: {} };
-  assert.equal(countBudgetRequestMisses([]), 0);
-  assert.equal(countBudgetRequestMisses([miss, expired, unchecked, unfulfilled]), 3);
-  assert.equal(countBudgetRequestMisses([miss, fulfilled, unfulfilled]), 1);
-  assert.deepEqual([0, 1, 2, 3, 5].map((misses) => resolveBudgetMissPenalty(-3, misses)), [-3, -5, -7, -9, -9]);
-  assert.deepEqual([0, 1, 3].map((misses) => resolveBudgetMissPenalty(-4, misses)), [-4, -6, -10]);
+test('preporuka: KF javlja svoja smanjenja i preporucuje raspodjelu sa zbirom 100% (#351)', () => {
+  const cuts = resolveKfCuts({ contributionPercent: 50, delegated: 0.5 });
+  assert.deepEqual(cuts.cuts, [
+    { pot: 'infrastructure', percent: 75 }, { pot: 'industry', percent: 75 }, { pot: 'education', percent: 40 }
+  ]);
+  assert.deepEqual(resolveKfCuts({ contributionPercent: 98, delegated: 0.02 }).cuts, [], 'pri skoro punom doprinosu KF ne smanjuje');
+  const recommended = resolveRecommendedShares(shares(), factors, pots);
+  assert.equal(Object.values(recommended).reduce((sum, value) => sum + value, 0), 100);
+  assert.ok(recommended.infrastructure > 15 && recommended.industry > 20 && recommended.military < 35);
+  // Kasa sa 0% ipak dobija preporuku (polazi od podrazumijevanog procenta).
+  assert.ok(resolveRecommendedShares(shares({ infrastructure: 0, foreign: 30 }), factors, pots).infrastructure > 0);
+  const rows = buildRecommendationRows(shares(), recommended);
+  assert.equal(rows.length, 5);
+  assert.equal(rows.find((row) => row.key === 'infrastructure').delta, recommended.infrastructure - 15);
+});
+
+test('citljiv opis preporuke: bez faktora i bez prihvatanja', () => {
+  const payload = buildBudgetRequest({
+    confederationId: 1, confederationName: 'KF', memberId: 2, memberName: 'Republika', contributionPercent: 50, turnNumber: 8,
+    cycleTurns: 4, funding: { contributionPercent: 60, delegated: 0.4 }, currentShares: shares()
+  });
+  const text = describeBudgetRequest({ ...payload, baselineShares: shares() });
+  assert.match(text, /KF smanjuje svoja ulaganja: infrastruktura -60%, fabrike -60%, obrazovanje -32%; vojsku zadrzava/);
+  assert.match(text, /infrastruktura 15% -> \d+%/);
+  assert.match(text, /samo preporuka/);
+  assert.doesNotMatch(text, /x1\.|trazi|preuzme/);
+  // Cilj provjere je preporucena raspodjela kasa.
+  const evaluation = evaluateBudgetCompliance({
+    pots: payload.pots, factors: payload.factors, baselineShares: shares(), currentShares: payload.recommendedShares, recommendedShares: payload.recommendedShares
+  });
+  assert.equal(evaluation.result, BUDGET_COMPLIANCE_RESULT.FULFILLED);
 });
 
 test('preporuka za obrazovanje zavisi od upravljanja univerzitetima i od toga ima li republika univerzitet', () => {
@@ -52,7 +72,7 @@ test('zahtjev sa preporukom ukljucuje obrazovanje; rucni izbor kasa se provjerav
   const recommended = buildBudgetRequest({ ...base, education: recommendEducation({ universityControl: 'autonomous', universityCount: 1 }) });
   assert.deepEqual(recommended.pots, ['infrastructure', 'industry', 'education']);
   assert.deepEqual(recommended.factors, { infrastructure: 1.4, industry: 1.4, education: 1.3, military: 0.85 });
-  assert.match(describeBudgetRequest(recommended), /obrazovanje i univerzitete/);
+  assert.match(describeBudgetRequest(recommended), /Obrazovanje: univerziteti/);
   const federal = buildBudgetRequest({ ...base, education: recommendEducation({ universityControl: 'federal', universityCount: 1 }) });
   assert.deepEqual(federal.pots, ['infrastructure', 'industry']);
   const manual = buildBudgetRequest({ ...base, pots: ['education'], education: recommendEducation({ universityControl: 'federal', universityCount: 1 }) });

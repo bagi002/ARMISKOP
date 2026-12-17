@@ -132,3 +132,10 @@
 .confederation-budget-requests-card .budget-request-pots label { display: inline-flex; align-items: center; gap: 6px; }
 .budget-request-compliance { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .budget-request-history { margin-top: var(--ui-space-3, 12px); }
+/* Preporuka KF za budzet republike (REQ-SW-880, Issue #351) */
+.confederation-budget-recommendation-card .budget-recommendation-cuts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+.confederation-budget-recommendation-card .budget-recommendation-label { font-weight: 600; }
+.confederation-budget-recommendation-card .budget-recommendation-pot { text-transform: capitalize; }
+.budget-recommendation-table .is-up { color: var(--ui-green); font-weight: 600; }
+.budget-recommendation-table .is-down { color: var(--ui-red); font-weight: 600; }
+.budget-recommendation-check { display: flex; align-items: center; gap: 6px; margin-top: 8px; }

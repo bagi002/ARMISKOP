@@ -3,7 +3,7 @@ import test from 'node:test';
 import { BUDGET_KEYS } from '../../shared/economy/index.js';
 import { planStateBudget } from '../../shared/government/index.js';
 import {
-  BUDGET_REQUEST, applyConfederationFunding, applyMemberBudgetRequest, buildBudgetRequest, decideBudgetRequest,
+  BUDGET_REQUEST, applyConfederationFunding, applyMemberBudgetRequest, buildBudgetRequest,
   resolveConfederationFunding
 } from '../../shared/confederation/index.js';
 
@@ -79,15 +79,12 @@ test('zahtjev ide samo republici koja zadrzava bar 15% i vazi dva ciklusa', () =
   assert.equal(request.validUntilTurn, 18);
 });
 
-test('republika odlucuje po odnosu, zelji za nezavisnoscu i teznji ka KF', () => {
-  assert.equal(decideBudgetRequest({ relation: 0, independenceDesire: 40, powerBias: 0 }).accept, true);
-  assert.equal(decideBudgetRequest({ relation: 30, independenceDesire: 10, powerBias: 25 }).accept, true);
-  assert.equal(decideBudgetRequest({ relation: -20, independenceDesire: 80, powerBias: 0 }).accept, false);
-  assert.equal(decideBudgetRequest({ relation: 0, independenceDesire: 50, powerBias: -25 }).accept, false);
-  assert.ok(BUDGET_REQUEST.relation.ignored < 0 && BUDGET_REQUEST.relation.accepted > 0);
+test('preporuka nema odluke republike ni posljedica na odnos (#351)', () => {
+  assert.equal(BUDGET_REQUEST.accept, undefined);
+  assert.equal(BUDGET_REQUEST.relation, undefined);
 });
 
-test('prihvacen zahtjev pomjera tezine republike dok vazi', () => {
+test('vazeca preporuka pomjera tezine republike dok vazi', () => {
   const payload = buildBudgetRequest({
     confederationId: 1, confederationName: 'KF', memberId: 2, memberName: 'R', contributionPercent: 50, turnNumber: 10, cycleTurns: 4
   });

@@ -208,16 +208,17 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - primenjuje doprinos clanica ka konfederaciji prema procentu njihovog bruto prihoda poteza (u interfejsu „% bruto prihoda poteza“)
     - premijer KF trosi prema stvarnom doprinosu (Issue #337, REQ-SW-855..858): sto clanice daju manje od 100%,
       KF vise cuva vojsku, a najvise smanjuje infrastrukturu i fabrike (pri 50%: zelja infrastrukture/fabrika x0.25,
-      tezina vojske x2). Uz primijenjen budzet KF salje republikama koje zadrzavaju bar 15% zahtjev da preuzmu
-      infrastrukturu i fabrike; AI republika odlucuje po odnosu i zelji za nezavisnoscu, igrac kroz "Ceka me".
-      Prihvatanje: odnos +2, oglusivanje: -3, uz vijest u hronici
-    - igrac koji vodi KF salje zahtjev i rucno (Issue #345, REQ-SW-873..878): Ekonomija KF -> Konfederacija ->
-      kartica "Budzetski zahtjevi republikama" (izbor kasa: infrastruktura, fabrike, obrazovanje i univerziteti;
+      tezina vojske x2). Uz primijenjen budzet KF salje republikama koje zadrzavaju bar 15% budzetsku preporuku
+      (Issue #351, REQ-SW-879/880): koliko KF smanjuje svoja ulaganja po kasi (npr. infrastruktura -75%) i koliko
+      budzeta preporucuje republici po kasama (sada -> preporuka, zbir 100%). Preporuka se ne prihvata niti odbija i
+      nema posljedica na odnos; AI premijer republike je uvazava dok vazi, a igrac je vidi na Ekonomiji republike ->
+      Budzeti (kartica "Preporuka KF")
+    - igrac koji vodi KF salje preporuku i rucno (Issue #345, REQ-SW-873..878): Ekonomija KF -> Konfederacija ->
+      kartica "Budzetske preporuke republikama" (izbor kasa: infrastruktura, fabrike, obrazovanje i univerziteti;
       preporucene su oznacene sa *). Obrazovanje se preporucuje po upravljanju univerzitetima (autonomija x1.3,
       smjernice KF x1.2 pri doprinosu 50%; bez univerziteta jos vise i savjet za prvi univerzitet). Poslije jednog
-      budzetskog ciklusa republike KF provjerava da li je udio trazenih kasa porastao bar 1 poen po kasi
-      (ili dostigao cilj): ispunjeno +1, djelimicno -1, neispunjeno -4; svako oglusivanje zaredom dodaje -2
-      (najvise 3 puta). Ishod se vidi u hronici, istoriji odnosa i izvjestaju budzeta premijera KF
+      budzetskog ciklusa republike KF samo biljezi da li republika slijedi preporuku (rast bar 1 poen po kasi ili
+      preporuceni nivo) - u panelu KF i izvjestaju budzeta premijera KF, bez kazni
     - kad konfederacija ostane sa jednom clanicom, automatski se raspada: novac, vojske, teritorija i UN
       stolica prelaze na tu clanicu, a KF prestaje da postoji (REQ-SW-648)
     - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit
@@ -1217,7 +1218,8 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   proseka ili indeksom znanja ispod 50% svetskog proseka inzenjeri mogu otici u bogatiju ili obrazovaniju
   drzavu (odliv mozgova).
 - Indeks znanja (REQ-SW-261) je faktor rangiranja drzava: svaki univerzitet koji radi donosi 10 + 5 x nivo
-  (okupirani gradovi se ne racunaju), a svaki inzenjer koji radi u drzavi 2 + nivo; konfederacija ima zbir
+  (okupirani gradovi se ne racunaju), a svaki inzenjer koji radi u drzavi 1,25 x nivo (srazmjerno nivou: inzenjer
+  nivoa 10 vrijedi 5 puta vise od inzenjera nivoa 2, Issue #350); konfederacija ima zbir
   clanica. Pri seljenju se najbolja ponuda u ciljnoj drzavi mnozi sa 0,75 + 0,25 x min(3, indeks / svetski
   prosek), pa obrazovane drzave privlace inzenjere. Indeks se vidi u vitalnim znacima drzave i na kartici
   "Obrazovanje" (rang, skala prema svetskom proseku sa zonom odliva, udeo univerziteta i inzenjera, mnozilac
@@ -2128,7 +2130,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.12.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.12.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

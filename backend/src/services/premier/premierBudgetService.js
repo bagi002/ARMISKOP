@@ -75,11 +75,12 @@ async function executePremierBudget({ simulationId, stateId, plan, report, turnN
   if (plan.trigger.apply && plan.input.isConfederation) await sendBudgetRequests({ simulationId, stateId, plan, report, turnNumber });
 }
 
-// Premijer KF uz primijenjen budzet trazi od republika da preuzmu infrastrukturu i fabrike (REQ-SW-856..858).
+// Premijer KF uz primijenjen budzet obavjestava republike o svojim smanjenjima i preporucuje im raspodjelu (REQ-SW-856, REQ-SW-879).
 async function sendBudgetRequests({ simulationId, stateId, plan, report, turnNumber }) {
   const confederationName = (await findStateFlags(simulationId, stateId))?.name ?? `KF ${stateId}`;
   const texts = await withTransaction(() => sendConfederationBudgetRequests({
-    simulationId, confederationId: stateId, confederationName, turnNumber, cycleTurns: plan.input.cycleTurns
+    simulationId, confederationId: stateId, confederationName, turnNumber, cycleTurns: plan.input.cycleTurns,
+    funding: plan.input.confederationFunding ?? null
   }));
   texts.forEach((text) => report.actions.push({ text }));
 }

@@ -5460,8 +5460,11 @@
     Indeks znanja je novi faktor rangiranja drzava. Racuna se kao zbir
     doprinosa univerziteta koji rade (10 + 5 x nivo; univerziteti u
     okupiranim gradovima se ne racunaju, a univerzitet pripada drzavi koja
-    drzi grad) i inzenjera koji rade u drzavi (2 + nivo inzenjera, po
-    drzavi rada, bez obzira na drzavljanstvo). Konfederacija ima zbir svojih
+    drzi grad) i inzenjera koji rade u drzavi (1,25 x nivo inzenjera, bez
+    fiksne osnove, pa inzenjer vrijedi srazmjerno nivou: nivo 2 = 2,5,
+    nivo 10 = 12,5 bodova; Issue #350; po drzavi rada, bez obzira na
+    drzavljanstvo). Kartica indeksa znanja ispisuje pravilo bodova.
+    Konfederacija ima zbir svojih
     clanica. Svetski prosek je prosecan indeks naseljenih drzava bez
     konfederacija (i onih sa indeksom 0); kada nijedna drzava nema znanja,
     prosek ne postoji. Indeks utice na seljenje inzenjera (REQ-SW-247):
@@ -15752,80 +15755,84 @@
     backend/src/services/premier/confederationBudgetAdjust.js.
 
 - id: REQ-SW-856
-  name: Budzetski zahtjevi KF republikama
+  name: Budzetske preporuke KF republikama
   status: In Review
   refines: REQ-011
   description: >
-    Issue #337. Kada premijer KF primijeni budzet (ciklus premier.budget sa
-    primjenom), salje svakoj clanici koja zadrzava bar 15% prihoda
-    (contribution_percent <= 85) zahtjev da preuzme infrastrukturu i fabrike.
-    Zahtjev je odluka clanice vrste confederation_budget_request (post
-    premier, opcija premier.budget) sa payload-om: KF, clanica, doprinos,
-    zadrzani udio d = 1 - doprinos/100, faktori i validUntilTurn = potez +
-    2 x duzina ciklusa KF. Faktori: Infrastruktura i Industrija x(1 + 0.8 d),
-    Vojska x(1 - 0.3 d) (pri doprinosu 50%: x1.4, x1.4 i x0.85). Clanica koja
-    ima otvoren zahtjev ne dobija novi. Prihvacen zahtjev koji jos vazi mnozi
-    situacione faktore budzeta republike (REQ-SW-715), pa AI premijer
-    republike vise ulaze u infrastrukturu i fabrike i tako zajedno sa KF daje
-    efekat kao da KF upravlja cijelim budzetom. Vlada u egzilu se ne mijenja.
+    Issue #337, izmijenjeno Issue #351. Kada premijer KF primijeni budzet
+    (ciklus premier.budget sa primjenom), salje svakoj clanici koja zadrzava
+    bar 15% prihoda (contribution_percent <= 85) budzetsku preporuku (ne
+    zahtjev). Preporuka se cuva kao odluka clanice vrste
+    confederation_budget_request (post premier, opcija premier.budget), ali se
+    odmah upisuje sa statusom confirmed: nema odluke na cekanju. Payload: KF,
+    clanica, doprinos, zadrzani udio d = 1 - doprinos/100, kase, faktori,
+    smanjenje ulaganja KF i preporucena raspodjela (REQ-SW-879) i
+    validUntilTurn = potez + 2 x duzina ciklusa KF. Faktori: Infrastruktura i
+    Industrija x(1 + 0.8 d), Vojska x(1 - 0.3 d) (pri doprinosu 50%: x1.4, x1.4
+    i x0.85). Republika dobija najvise jednu preporuku po potezu; nova
+    preporuka zamjenjuje raniju neprovjerenu (njena provjera otpada, ishod
+    void). Preporuka koja jos vazi mnozi situacione faktore budzeta republike
+    (REQ-SW-715), pa AI premijer republike vise ulaze u preporucene kase i
+    tako zajedno sa KF daje efekat kao da KF upravlja cijelim budzetom. Vlada u
+    egzilu se ne mijenja.
 
 - id: REQ-SW-857
-  name: Republika odlucuje o budzetskom zahtjevu KF
+  name: Republika ne odgovara na budzetsku preporuku KF
   status: In Review
   refines: REQ-011
   description: >
-    Issue #337. Republika koju vodi AI (AI drzava ili ukljucen premier.budget
-    republike) odmah odlucuje: spremnost = 0.75 + odnos/250 - 0.005 x zelja za
-    nezavisnoscu + 0.004 x powerBias; prihvata od 0.5. Podrazumijevana
-    republika (odnos 0, zelja 40%, powerBias 0) prihvata; separatisticka ili
-    republika koja tezi jakoj republici uz vecu zelju za nezavisnoscu se
-    oglusuje. Igrac ili GM odgovara kroz odluke na cekanju (potvrdi/odbij) do
-    isteka; nedostatak odgovora znaci da se republika oglusila.
+    Issue #337, izmijenjeno Issue #351. Budzetska preporuka KF je samo
+    obavjestenje: republika je ne prihvata niti odbija. AI premijer republike
+    (AI drzava ili ukljucen premier.budget) uvazava svaku vazecu preporuku
+    (REQ-SW-856); igrac je vidi na Ekonomiji republike (REQ-SW-880) i sam
+    odlucuje o raspodjeli. Stare odluke na cekanju (prije #351) se mogu
+    potvrditi ili odbiti bez ikakve posljedice.
 
 - id: REQ-SW-858
-  name: Trag i blage posljedice budzetskih zahtjeva KF
+  name: Budzetske preporuke KF bez posljedica na odnos
   status: In Review
   refines: REQ-011
   description: >
-    Issue #337. Ishod zahtjeva se upisuje kao dogadjaj odnosa (akter je
-    republika, druga strana KF) sa ref_key kf_budget_request:<odluka>, pa se
-    primjenjuje jednom: confederation_budget_request_accepted (odnos +2) ili
-    confederation_budget_request_ignored (odnos -3). Odbijen ili istekao
-    zahtjev igraca dobija posljedicu pri sljedecem slanju zahtjeva KF.
-    Dogadjaji se vide u istoriji odnosa, u hronici (vijesti o preuzimanju
-    infrastrukture i o oglusivanju) i u izvjestaju premijera KF.
+    Issue #337, izmijenjeno Issue #351. Slanje preporuke, njeno
+    (ne)slijedjenje i istek ne upisuju dogadjaje odnosa niti mijenjaju odnos
+    republike i KF. Tekst preporuke ide u izvjestaj premijera KF. Raniji
+    dogadjaji confederation_budget_request_accepted / _ignored /
+    _fulfilled / _partial / _unfulfilled ostaju u istoriji odnosa i hronici
+    starih partija, ali se vise ne prave.
 
 - id: REQ-SW-873
-  name: Kase u budzetskom zahtjevu KF republici
+  name: Kase u budzetskoj preporuci KF republici
   status: In Review
   refines: REQ-011
   description: >
-    Issue #345, dopuna REQ-SW-856. Budzetski zahtjev KF nosi listu kasa (pots)
-    koje republika preuzima: infrastructure, industry i education (obrazovanje
-    i univerziteti). Automatski zahtjev trazi infrastrukturu i fabrike, a
-    obrazovanje kada ga preporuka (REQ-SW-875) trazi. Faktor kase je
+    Issue #345, izmijenjeno Issue #351; dopuna REQ-SW-856. Budzetska
+    preporuka KF nosi listu kasa (pots) kojima KF preporucuje vise budzeta:
+    infrastructure, industry i education (obrazovanje i univerziteti).
+    Automatska preporuka obuhvata infrastrukturu i fabrike, a obrazovanje kada
+    ga preporuka za obrazovanje (REQ-SW-875) trazi. Faktor kase je
     1 + pojacanje x d (d = zadrzani udio): infrastruktura i industrija 0.8,
-    obrazovanje po preporuci; vojska uvijek x(1 - 0.3 d). Prihvacen zahtjev
-    mnozi sve te faktore u situaciji budzeta republike dok vazi. Payload pamti
-    i raspodjelu republike pri slanju (baselineShares) i potez provjere
+    obrazovanje po preporuci; vojska uvijek x(1 - 0.3 d). Vazeca preporuka
+    mnozi sve te faktore u situaciji budzeta AI premijera republike. Payload
+    pamti raspodjelu republike pri slanju (baselineShares) i potez provjere
     (checkTurn = potez slanja + ciklus budzeta republike, podrazumijevano 4).
     Pravilo placanja doprinosa (REQ-SW-739) se ne mijenja.
 
 - id: REQ-SW-874
-  name: Rucni budzetski zahtjev igraca koji vodi KF
+  name: Rucna budzetska preporuka igraca koji vodi KF
   status: In Review
   refines: REQ-011
   description: >
-    Issue #345. Vlasnik KF (igrac ili GM) salje zahtjev jednoj republici:
-    POST /api/simulations/:id/states/:kfId/confederation-budget-requests sa
+    Issue #345, izmijenjeno Issue #351. Vlasnik KF (igrac ili GM) salje
+    preporuku jednoj republici: POST
+    /api/simulations/:id/states/:kfId/confederation-budget-requests sa
     { memberStateId, pots }. Server provjerava da je drzava KF, da je
     republika clanica, da je izabrana bar jedna od kasa infrastructure,
-    industry, education i da republika zadrzava bar 15% prihoda. Nov zahtjev
-    se ne salje dok republika ima zahtjev na cekanju, ako je vec dobila
-    zahtjev u ovom potezu ili dok se prihvacen zahtjev jos provjerava
-    (sprjecava gomilanje +2 odnosa). Tok je isti kao kod automatskog zahtjeva:
-    AI republika odmah odlucuje (REQ-SW-857), igrac/GM odgovara kroz odluke na
-    cekanju. U partiji sa sjedistima zahtjev salje samo vlasnik KF.
+    industry, education i da republika zadrzava bar 15% prihoda. Najvise
+    jedna preporuka po republici u potezu; nova zamjenjuje raniju. Smanjenje
+    ulaganja KF u rucnoj preporuci uzima posljednji poznat doprinos clanica iz
+    automatske preporuke, a bez nje prosjek doprinosa clanica. Tok je isti kao
+    kod automatske preporuke: odmah primljena, bez odgovora republike. U
+    partiji sa sjedistima preporuku salje samo vlasnik KF.
 
 - id: REQ-SW-875
   name: Preporuka za obrazovanje i univerzitete u zahtjevu KF
@@ -15843,49 +15850,82 @@
     ih odrzava KF) ide u opis zahtjeva i u panel KF.
 
 - id: REQ-SW-876
-  name: Provjera ispunjenja prihvacenog budzetskog zahtjeva KF
+  name: Provjera da li republika slijedi budzetsku preporuku KF
   status: In Review
   refines: REQ-011
   description: >
-    Issue #345. U svakom potezu, poslije budzeta premijera (faza before),
-    provjeravaju se prihvaceni zahtjevi ciji je potez provjere dosao (i bar
-    potez poslije prihvatanja). Poredi se zbir procenata trazenih kasa u
-    raspodjeli republike sa zbirom pri slanju. Ispunjen: rast bar 1 poen po
-    trazenoj kasi ili zbir vec na ciljnom nivou (podrazumijevani procenat
-    kase x faktor zahtjeva; infrastruktura i fabrike pri 50%: 15 x 1.4 +
-    20 x 1.4 = 49%) - odnos +1. Djelimicno (rast manji od trazenog) - odnos
-    -1. Neispunjen (bez rasta) - odnos -4 (REQ-SW-877). Ishod se cuva u
-    payload-u zahtjeva (provjera jednom) i upisuje kao dogadjaj
-    confederation_budget_request_fulfilled / _partial / _unfulfilled sa
-    ref_key kf_budget_compliance:<zahtjev>; vidi se u istoriji odnosa, hronici
-    i izvjestaju budzeta premijera KF. Republika koja je izasla iz KF se ne
-    provjerava. Ista faza obracunava odbijene/istekle zahtjeve igraca.
+    Issue #345, izmijenjeno Issue #351. U svakom potezu, poslije budzeta
+    premijera (faza before), provjeravaju se primljene preporuke ciji je
+    potez provjere dosao (i bar potez poslije slanja). Poredi se zbir
+    procenata preporucenih kasa u raspodjeli republike sa zbirom pri slanju.
+    Slijedi: rast bar 1 poen po kasi ili zbir vec na preporucenom nivou (zbir
+    preporucenih procenata tih kasa; za starije zahtjeve podrazumijevani
+    procenat x faktor). Djelimicno: rast manji od toga. Ne slijedi: bez rasta.
+    Ishod se cuva u payload-u preporuke (provjera jednom) i vidi u panelu KF,
+    na kartici republike i u izvjestaju budzeta premijera KF; nema dogadjaja
+    odnosa ni posljedica (REQ-SW-858). Republika koja je izasla iz KF se ne
+    provjerava.
 
 - id: REQ-SW-877
-  name: Jace posljedice stalnog oglusivanja o zahtjeve KF
+  name: Bez kazni za neslijedjenje budzetske preporuke KF
   status: In Review
   refines: REQ-011
   description: >
-    Issue #345, dopuna REQ-SW-858. Oglusivanje je odbijen ili istekao zahtjev
-    ili neispunjen prihvacen zahtjev; ispunjen zahtjev prekida niz, a
-    djelimican ili neprovjeren ga ne mijenja. Svako prethodno oglusivanje
-    zaredom iste republike istoj KF dodaje -2 na osnovnu kaznu, najvise 3
-    puta: oglusivanje -3, -5, -7, -9; neispunjen zahtjev -4, -6, -8, -10.
-    Od drugog puta zaredom biljeska navodi redni broj, a od treceg ga naziva
-    stalnim oglusivanjem (hronika, istorija odnosa, izvjestaj premijera KF).
+    Issue #345, izmijenjeno Issue #351 (odluka vlasnika: bez posljedica).
+    Ranije kazne za oglusivanje i neispunjen zahtjev (-3/-4 i -2 po
+    oglusivanju zaredom) su ukinute, kao i brojanje oglusivanja zaredom.
+    Neslijedjenje preporuke se samo biljezi kao informacija (REQ-SW-876).
 
 - id: REQ-SW-878
-  name: Panel budzetskih zahtjeva na Ekonomiji KF
+  name: Panel budzetskih preporuka na Ekonomiji KF
   status: In Review
   refines: REQ-011
   description: >
-    Issue #345. Na Ekonomiji konfederacije (tema Konfederacija), ispod pravila
-    republika, kartica "Budzetski zahtjevi republikama" (GET
-    .../confederation-budget-requests) prikazuje za svaku republiku doprinos,
-    raspodjelu (infrastruktura, fabrike, obrazovanje), posljednji zahtjev
-    (odgovor i ispunjenje sa procentima i promjenom odnosa), broj oglusivanja
-    zaredom, preporuku za obrazovanje i univerzitete i izbor kasa (preporucene
-    oznacene sa *) sa dugmetom "Posalji zahtjev"; razlog blokade se prikazuje
-    umjesto dugmeta. Ispod je istorija posljednjih 12 zahtjeva. Clanica i
-    posmatrac vide karticu samo za citanje. Stil prati full-screen meni
-    (DashCard, DataTable, Chip), samo za PC.
+    Issue #345, izmijenjeno Issue #351. Na Ekonomiji konfederacije (tema
+    Konfederacija), ispod pravila republika, kartica "Budzetske preporuke
+    republikama" (GET .../confederation-budget-requests) prikazuje za svaku
+    republiku doprinos, raspodjelu (infrastruktura, fabrike, obrazovanje),
+    posljednju preporuku (potez, da li je republika slijedi i kratak opis
+    promjena raspodjele, npr. "infrastruktura 15->21%"), preporuku za
+    obrazovanje i univerzitete i izbor kasa (preporucene oznacene sa *) sa
+    dugmetom "Posalji preporuku"; razlog blokade se prikazuje umjesto dugmeta.
+    Ispod je istorija posljednjih 12 preporuka (kase, preporucena raspodjela,
+    slijedi li je republika). Napomena pravila kaze da se preporuka ne
+    prihvata niti odbija i da nema posljedica na odnos. Clanica i posmatrac
+    vide karticu samo za citanje. Stil prati full-screen meni (DashCard,
+    DataTable, Chip), samo za PC.
+
+- id: REQ-SW-879
+  name: Sadrzaj budzetske preporuke KF - smanjenja KF i preporucena raspodjela
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #351. Preporuka KF republici kaze: (1) koliko KF smanjuje svoja
+    ulaganja po kasi, iz umanjenja zelje kase po doprinosu clanica
+    (REQ-SW-855): infrastruktura i fabrike -150 x p %, obrazovanje -80 x p %
+    (p = prenos upravljanja na republike; pri doprinosu 50%: -75%, -75%,
+    -40%), vojsku KF zadrzava; ispod prenosa 5% KF ne smanjuje nista;
+    (2) preporucenu raspodjelu budzeta republike po svih 5 kasa: tekuca
+    raspodjela x faktori preporuke (preporucena kasa polazi bar od
+    podrazumijevanog procenta), svedena na cijele procente sa zbirom 100.
+    Tekst preporuke je citljiv, bez faktora (x1.4): "Preporuka KF X republici
+    Y (republika daje N% doprinosa). Clanice daju KF M% punog doprinosa. KF
+    smanjuje svoja ulaganja: infrastruktura -75%, ...; vojsku zadrzava. KF
+    preporucuje raspodjelu budzeta republike: infrastruktura 15% -> 21%, ...
+    Vazi do poteza T; samo preporuka, bez obaveze."
+
+- id: REQ-SW-880
+  name: Preporuka KF na Ekonomiji republike
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #351. Republika (ne KF) na Ekonomiji -> Budzeti iznad raspodjele
+    budzeta vidi karticu "Preporuka KF <ime>" sa posljednjom preporukom
+    (GET /api/simulations/:id/states/:stateId/confederation-budget-recommendation,
+    dozvoljeno vlasniku drzave i clanicama iste KF): potez i do kada vazi (ili
+    da je istekla), napomenu da je to samo preporuka bez prihvatanja,
+    odbijanja i posljedica, oznake smanjenja ulaganja KF (npr.
+    "Infrastruktura -75%") i tabelu Kasa / Sada / Preporuka KF / Razlika za
+    svih 5 kasa (rast zeleno, pad crveno), napomenu za obrazovanje i ishod
+    provjere (REQ-SW-876) kad postoji. Bez preporuke kartica se ne prikazuje.
+    Stil prati full-screen meni (DashCard, DataTable, Chip), samo za PC.

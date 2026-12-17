@@ -6,21 +6,23 @@ import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js
 import { conflictError, validationError } from '../warErrors.js';
 import { buildMemberBudgetRequest, loadBudgetCycleTurns } from './budgetRequestPayloadService.js';
 import { getConfederationBudgetRequestsRecord, loadConfederation, resolveBlockedReason } from './budgetRequestRecordService.js';
-import { dispatchBudgetRequest, loadDispatchContext } from './confederationBudgetRequestService.js';
+import { dispatchBudgetRequest, loadDispatchContext, resolveManualFunding } from './confederationBudgetRequestService.js';
 
-// Rucni budzetski zahtjev KF republici (REQ-SW-874, Issue #345): igrac koji vodi KF bira republiku i kase
-// (infrastruktura, fabrike, obrazovanje i univerziteti). Isti tok kao automatski zahtjev: AI republika odmah
-// odlucuje, igrac/GM odgovara kroz odluke na cekanju. Jedan zahtjev po republici dok se prethodni ne razrijesi.
+// Rucna budzetska preporuka KF republici (REQ-SW-874, Issue #345/#351): igrac koji vodi KF bira republiku i kase
+// (infrastruktura, fabrike, obrazovanje i univerziteti). Isti tok kao automatska preporuka: samo obavjestenje,
+// bez odgovora republike. Najvise jedna preporuka po republici u potezu; nova zamjenjuje raniju.
 // body: { memberStateId, pots: ['infrastructure' | 'industry' | 'education'] }
 async function sendManualBudgetRequestRecord(simulationIdValue, stateIdValue, body) {
   const { simulationId, confederation } = await loadConfederation(simulationIdValue, stateIdValue);
   const memberId = Number(body?.memberStateId);
-  const member = (await listConfederationRules(simulationId, confederation.id)).find((entry) => entry.stateId === memberId);
+  const members = await listConfederationRules(simulationId, confederation.id);
+  const member = members.find((entry) => entry.stateId === memberId);
   if (!member) throw validationError('Drzava nije clanica ove konfederacije.', 'not_member');
   const normalized = normalizeRequestPots(body?.pots);
   if (normalized.error) throw validationError(normalized.error, 'invalid_pots');
   const turnNumber = await findSimulationTurnNumber(simulationId);
-  const own = (await listConfederationBudgetRequests(simulationId, confederation.id)).filter((entry) => entry.stateId === memberId);
+  const requests = await listConfederationBudgetRequests(simulationId, confederation.id);
+  const own = requests.filter((entry) => entry.stateId === memberId);
   const blocked = resolveBlockedReason(own, resolveMemberDelegated(member.contributionPercent), turnNumber);
   if (blocked) throw conflictError(blocked, 'budget_request_blocked');
   const cycleTurns = await loadBudgetCycleTurns(confederation.id);
@@ -28,9 +30,9 @@ async function sendManualBudgetRequestRecord(simulationIdValue, stateIdValue, bo
     const context = await loadDispatchContext(simulationId);
     const payload = await buildMemberBudgetRequest(simulationId, {
       confederationId: confederation.id, confederationName: confederation.name, member, turnNumber, cycleTurns,
-      pots: normalized.pots, manual: true, universityStats: context.universityStats
+      pots: normalized.pots, manual: true, universityStats: context.universityStats, funding: resolveManualFunding(requests, members)
     });
-    return dispatchBudgetRequest(simulationId, { payload, member, turnNumber, ...context });
+    return dispatchBudgetRequest(simulationId, { payload, turnNumber, known: requests });
   });
   return { ...(await getConfederationBudgetRequestsRecord(simulationId, confederation.id)), message };
 }

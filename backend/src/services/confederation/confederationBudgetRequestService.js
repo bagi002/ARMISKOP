@@ -1,75 +1,73 @@
 import {
-  BUDGET_REQUEST_KIND, decideBudgetRequest, describeBudgetRequest
+  BUDGET_COMPLIANCE_RESULT, BUDGET_REQUEST_KIND, describeBudgetRequest, resolveConfederationFunding
 } from '../../../../shared/confederation/index.js';
 import { PENDING_DECISION_STATUS, resolvePendingExpiry } from '../../../../shared/government/index.js';
-import { listConfederationBudgetRequests } from '../../repositories/confederation/budgetRequestRepository.js';
+import { listConfederationBudgetRequests, saveBudgetRequestCompliance } from '../../repositories/confederation/budgetRequestRepository.js';
 import { listConfederationRules } from '../../repositories/confederation/confederationRulesRepository.js';
-import { loadRelationLookup } from '../../repositories/diplomacy/relationRepository.js';
-import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { insertPendingDecision, resolvePendingDecision } from '../../repositories/government/pendingDecisionRepository.js';
-import { listAiControlledStateIds } from '../multiplayer/aiStateControl.js';
-import {
-  ACCEPTED_KIND, IGNORED_KIND, executeConfederationBudgetRequest, recordBudgetRequestOutcome, settleBudgetRequests
-} from './budgetRequestOutcomeService.js';
 import { buildMemberBudgetRequest, loadUniversityStats } from './budgetRequestPayloadService.js';
 
-// Zahtjevi KF republikama za njihove budzete (REQ-SW-856..858, Issue #337). Salju se kada premijer KF
-// primijeni budzet ili rucno iz panela KF (REQ-SW-874, Issue #345); AI premijer republike odmah odlucuje,
-// igrac/GM odgovara kroz odluke na cekanju.
-async function answersByAi(simulationId, memberId, aiStates) {
-  if (aiStates.has(memberId)) return true;
-  return Boolean((await loadMandateOptionState(memberId, 'premier.budget', 'premier')).enabled);
+// Budzetske preporuke KF republikama (REQ-SW-856, REQ-SW-857, REQ-SW-879, Issue #337/#351). Salju se kada premijer
+// KF primijeni budzet ili rucno iz panela KF (REQ-SW-874). Preporuka je samo obavjestenje: upisuje se odmah kao
+// primljena (bez odluke na cekanju, bez prihvatanja/odbijanja i bez posljedica na odnos). AI premijer republike je
+// uvazava dok vazi (REQ-SW-856), a igrac je vidi na Ekonomiji republike (REQ-SW-880).
+const RECEIVED_NOTE = 'Preporuka KF primljena (obavjestenje, bez odgovora).';
+
+// Nova preporuka zamjenjuje raniju neprovjerenu preporuku iste KF istoj republici (provjera otpada).
+async function supersedeEarlier(simulationId, payload, turnNumber, known = null) {
+  const requests = known ?? await listConfederationBudgetRequests(simulationId, payload.confederationId);
+  for (const entry of requests) {
+    if (entry.stateId !== Number(payload.memberId) || entry.payload.compliance) continue;
+    await saveBudgetRequestCompliance(entry.id, { result: BUDGET_COMPLIANCE_RESULT.VOID, turn: turnNumber, superseded: true });
+  }
 }
 
-async function sendRequest(simulationId, payload, turnNumber) {
+// Upis preporuke kao primljene odluke republike; vraca tekst za izvjestaj premijera KF.
+async function dispatchBudgetRequest(simulationId, { payload, turnNumber, known = null }) {
+  await supersedeEarlier(simulationId, payload, turnNumber, known);
+  const summary = describeBudgetRequest(payload);
   const id = await insertPendingDecision({
     simulationId, stateId: payload.memberId, post: 'premier', optionKey: 'premier.budget', kind: BUDGET_REQUEST_KIND,
-    payload, summary: describeBudgetRequest(payload), createdTurn: turnNumber, expiresTurn: resolvePendingExpiry(turnNumber)
+    payload, summary, createdTurn: turnNumber, expiresTurn: resolvePendingExpiry(turnNumber)
   });
-  return { id, stateId: payload.memberId, status: PENDING_DECISION_STATUS.PENDING, createdTurn: turnNumber, payload };
-}
-
-// Upis zahtjeva i odmah odgovor AI republike; vraca tekst za izvjestaj premijera KF.
-async function dispatchBudgetRequest(simulationId, { payload, member, turnNumber, aiStates, relationOf }) {
-  const request = await sendRequest(simulationId, payload, turnNumber);
-  if (!(await answersByAi(simulationId, member.stateId, aiStates))) {
-    return `Budzetski zahtjev poslat republici ${member.name}; ceka odgovor do poteza ${resolvePendingExpiry(turnNumber)}.`;
-  }
-  const answer = decideBudgetRequest({
-    relation: relationOf(member.stateId, payload.confederationId), independenceDesire: member.independenceDesire, powerBias: member.powerBias
-  });
-  const status = answer.accept ? PENDING_DECISION_STATUS.CONFIRMED : PENDING_DECISION_STATUS.REJECTED;
-  await resolvePendingDecision(request.id, { status, turnNumber, note: `Premijer republike: ${answer.reason}.` });
-  const outcome = await recordBudgetRequestOutcome(simulationId, { ...request, status }, answer.accept, turnNumber);
-  return `${describeBudgetRequest(payload)} Odgovor: ${answer.reason}.${outcome ? ` ${outcome}` : ''}`;
+  await resolvePendingDecision(id, { status: PENDING_DECISION_STATUS.CONFIRMED, turnNumber, note: RECEIVED_NOTE });
+  return summary;
 }
 
 async function loadDispatchContext(simulationId) {
-  return {
-    aiStates: await listAiControlledStateIds(simulationId),
-    relationOf: await loadRelationLookup(simulationId),
-    universityStats: await loadUniversityStats(simulationId)
-  };
+  return { universityStats: await loadUniversityStats(simulationId) };
 }
 
-// Vraca tekstove za izvjestaj premijera KF.
-async function sendConfederationBudgetRequests({ simulationId, confederationId, confederationName, turnNumber, cycleTurns }) {
+// Doprinos clanica za rucnu preporuku: posljednji poznat iz ciklusa budzeta KF, inace prosjek doprinosa clanica.
+function resolveManualFunding(requests, members) {
+  const known = [...requests].reverse().find((entry) => entry.payload?.kfCuts?.delegated !== undefined && !entry.payload.manual);
+  if (known) return known.payload.kfCuts;
+  return resolveConfederationFunding(members.map((member) => ({ grossIncome: 0, contributionPercent: member.contributionPercent })));
+}
+
+// Stare odluke na cekanju (prije #351) vise ne traze odgovor: potvrda ih samo zatvara, bez posljedica.
+async function executeConfederationBudgetRequest() {
+  return 'Preporuka KF primljena k znanju.';
+}
+
+// Vraca tekstove za izvjestaj premijera KF. funding = doprinos clanica iz budzeta KF (REQ-SW-855).
+async function sendConfederationBudgetRequests({ simulationId, confederationId, confederationName, turnNumber, cycleTurns, funding = null }) {
   const previous = await listConfederationBudgetRequests(simulationId, confederationId);
-  const texts = await settleBudgetRequests(simulationId, previous, turnNumber);
-  const open = new Set(previous.filter((entry) => entry.status === PENDING_DECISION_STATUS.PENDING).map((entry) => entry.stateId));
   const context = await loadDispatchContext(simulationId);
-  for (const member of await listConfederationRules(simulationId, confederationId)) {
-    if (open.has(member.stateId)) continue;
+  const members = await listConfederationRules(simulationId, confederationId);
+  const kfFunding = funding ?? resolveManualFunding([], members);
+  const texts = [];
+  for (const member of members) {
+    if (previous.some((entry) => entry.stateId === member.stateId && entry.createdTurn === Number(turnNumber))) continue;
     const payload = await buildMemberBudgetRequest(simulationId, {
-      confederationId, confederationName, member, turnNumber, cycleTurns, universityStats: context.universityStats
+      confederationId, confederationName, member, turnNumber, cycleTurns, universityStats: context.universityStats, funding: kfFunding
     });
     if (!payload) continue;
-    texts.push(await dispatchBudgetRequest(simulationId, { payload, member, turnNumber, ...context }));
+    texts.push(await dispatchBudgetRequest(simulationId, { payload, turnNumber, known: previous }));
   }
   return texts;
 }
 
 export {
-  ACCEPTED_KIND, IGNORED_KIND, dispatchBudgetRequest, executeConfederationBudgetRequest, loadDispatchContext,
-  recordBudgetRequestOutcome, sendConfederationBudgetRequests, settleBudgetRequests
+  dispatchBudgetRequest, executeConfederationBudgetRequest, loadDispatchContext, resolveManualFunding, sendConfederationBudgetRequests
 };
