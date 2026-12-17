@@ -16,6 +16,7 @@ import { loadExpectedIncome } from '../finance/financeForecastService.js';
 import { loadExileJurisdictions } from '../../repositories/exile/exileJurisdictionRepository.js';
 import { loadBudgetSituation } from './budgetSituationService.js';
 import { militaryDesire } from './militaryBudgetDesire.js';
+import { adjustConfederationBudgetInput } from './confederationBudgetAdjust.js';
 import { foreignDesire } from './foreignBudgetDesire.js';
 
 // Predlozi budzeta ministara (REQ-SW-413): obavezno iz obaveza, zeljeno iz planera mandata ili zahtjeva vojski.
@@ -108,7 +109,8 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   const balances = await loadPotBalances(world.stateId);
   if (!balances) return null;
   const simulation = await loadEconomySimulation(world.simulationId);
-  const forecast = await loadStateBudgetForecast(simulation, world.stateId, await loadStateTurnIncomes(simulation.id));
+  const turnIncomes = await loadStateTurnIncomes(simulation.id);
+  const forecast = await loadStateBudgetForecast(simulation, world.stateId, turnIncomes);
   const expectedIncome = await loadExpectedIncome(simulation, world.stateId, forecast);
   const shares = await loadBudgetShares(world.stateId);
   const mandatoryNext = sumMandatoryByBudget(forecast.obligationItems);
@@ -157,7 +159,9 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   }
   const deficitPots = BUDGET_KEYS.filter((key) => balances[key] + Math.max(0, incoming[key]) < mandatoryNext[key]);
   const situation = isExile ? null : await loadBudgetSituation(world, ministryInputs);
-  return { cycleTurns, expectedIncome, shares, balances, mandatoryNext, profile, proposals, deficitPots, situation };
+  const input = { cycleTurns, expectedIncome, shares, balances, mandatoryNext, profile, proposals, deficitPots, situation };
+  // KF trosi prema doprinosu clanica; republika slijedi prihvacen budzetski zahtjev KF (Issue #337).
+  return adjustConfederationBudgetInput(world, input, context, turnIncomes);
 }
 
 export { loadBudgetInput, ministryDesire };

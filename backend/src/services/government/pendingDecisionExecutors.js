@@ -8,6 +8,7 @@ import { syncConfederationMemberWars } from '../confederation/confederationMembe
 import { listExitingMembers } from '../confederation/secessionPeaceService.js';
 import { CABINET_DECISION_EXECUTORS } from './cabinetDecisionExecutors.js';
 import { executeFederalTerritoryOffer } from '../../repositories/confederation/federalTerritoryOfferRepository.js';
+import { executeConfederationBudgetRequest } from '../confederation/confederationBudgetRequestService.js';
 
 // Izvrsioci odluka premijera (REQ-SW-419, REQ-SW-421); rade unutar transakcije odgovora na odluku.
 // Objava rata: drzava odluke je strana A, meta strana B; pozivi saveznicima idu postojecim tokom rata.
@@ -100,6 +101,8 @@ const PENDING_DECISION_EXECUTORS = Object.freeze({
   join_war: executeJoinWar,
   peace_offer: executePeaceOffer,
   federal_territory_offer: executeFederalTerritoryOffer,
+  // Budzetski zahtjev KF republici (REQ-SW-857): potvrda igraca/GM-a.
+  confederation_budget_request: executeConfederationBudgetRequest,
   ...CABINET_DECISION_EXECUTORS
 });
 

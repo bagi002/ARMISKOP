@@ -10,7 +10,10 @@ const CHRONICLE_KINDS = Object.freeze({
   ultimatum_accepted: 65,
   ultimatum_rejected: 70,
   alliance_joined: 65,
-  alliance_refused: 60
+  alliance_refused: 60,
+  // Budzetski zahtjevi KF republikama (REQ-SW-858).
+  confederation_budget_request_accepted: 30,
+  confederation_budget_request_ignored: 45
 });
 
 async function listTreatyChronicleEvents(simulationId, turnNumber) {

@@ -38,6 +38,8 @@ const EVENT_KIND_LABELS = Object.freeze({
   confederation_policy_grant: 'Ustupak po politici KF',
   confederation_member_attitude: 'Stav KF prema clanici',
   confederation_admission_pressure: 'Pritisak KF za prijem ustanika',
+  confederation_budget_request_accepted: 'Republika prihvatila budzetski zahtjev KF',
+  confederation_budget_request_ignored: 'Republika se oglusila o budzetski zahtjev KF',
   secession_lobby: 'Lobiranje za nezavisnost'
 });
 
