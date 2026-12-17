@@ -1,17 +1,17 @@
 import {
-  BUDGET_REQUEST, countBudgetRequestMisses, recommendRequestPots, resolveMemberDelegated
+  BUDGET_REQUEST, buildRecommendationRows, recommendRequestPots, resolveMemberDelegated
 } from '../../../../shared/confederation/index.js';
-import { PENDING_DECISION_STATUS } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
-import { listConfederationBudgetRequests } from '../../repositories/confederation/budgetRequestRepository.js';
+import { findLatestMemberBudgetRequest, listConfederationBudgetRequests } from '../../repositories/confederation/budgetRequestRepository.js';
 import { listConfederationRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { loadBudgetShares } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { notFoundError, validationError } from '../warErrors.js';
 import { loadUniversityStats, resolveMemberEducation } from './budgetRequestPayloadService.js';
 
-// Pregled budzetskih zahtjeva KF za panel konfederacije (REQ-SW-874, REQ-SW-878, Issue #345): po republici
-// preporucene kase, preporuka za obrazovanje, raspodjela, posljednji zahtjev, ispunjenje i niz oglusivanja.
+// Pregled budzetskih preporuka KF (REQ-SW-874, REQ-SW-878, REQ-SW-880, Issue #345/#351): za panel KF po republici
+// preporucene kase, preporuka za obrazovanje, raspodjela, posljednja preporuka i da li je republika slijedi;
+// za republiku posljednja preporuka njene KF.
 const HISTORY_LIMIT = 12;
 
 async function loadConfederation(simulationIdValue, stateIdValue) {
@@ -34,6 +34,11 @@ function summarizeRequest(request) {
     resolvedTurn: request.resolvedTurn,
     pots: payload.pots ?? ['infrastructure', 'industry'],
     factors: payload.factors ?? {},
+    kfCuts: payload.kfCuts ?? null,
+    rows: payload.recommendedShares ? buildRecommendationRows(payload.baselineShares, payload.recommendedShares) : [],
+    summary: request.summary ?? null,
+    confederationName: payload.confederationName ?? null,
+    contributionPercent: payload.contributionPercent ?? null,
     educationNote: payload.educationNote ?? null,
     validUntilTurn: payload.validUntilTurn ?? null,
     checkTurn: payload.checkTurn ?? null,
@@ -42,16 +47,13 @@ function summarizeRequest(request) {
   };
 }
 
-// Razlog zbog kojeg KF sada ne moze poslati nov zahtjev republici (ili null).
+// Razlog zbog kojeg KF sada ne moze poslati novu preporuku republici (ili null). Nova preporuka zamjenjuje raniju.
 function resolveBlockedReason(own, memberDelegated, turnNumber) {
   if (memberDelegated < BUDGET_REQUEST.minMemberDelegated) {
     return 'Republika daje KF bar 85% prihoda, pa nema sta da preuzme.';
   }
-  if (own.some((entry) => entry.status === PENDING_DECISION_STATUS.PENDING)) return 'Republika jos nije odgovorila na prethodni zahtjev.';
-  if (own.some((entry) => entry.createdTurn === Number(turnNumber))) return 'Republika je vec dobila zahtjev u ovom potezu.';
-  const checking = own.find((entry) => entry.status === PENDING_DECISION_STATUS.CONFIRMED
-    && entry.payload.baselineShares && !entry.payload.compliance);
-  return checking ? `Prihvacen zahtjev se provjerava u potezu ${checking.payload.checkTurn}; nov zahtjev tek poslije provjere.` : null;
+  if (own.some((entry) => entry.createdTurn === Number(turnNumber))) return 'Republika je vec dobila preporuku u ovom potezu.';
+  return null;
 }
 
 async function describeMember(member, { confederationId, requests, universityStats, turnNumber }) {
@@ -67,7 +69,6 @@ async function describeMember(member, { confederationId, requests, universitySta
     education,
     recommendedPots: recommendRequestPots(education),
     shares: await loadBudgetShares(member.stateId),
-    missStreak: countBudgetRequestMisses(own),
     blockedReason: resolveBlockedReason(own, memberDelegated, turnNumber),
     latest: own.length ? summarizeRequest(own[own.length - 1]) : null
   };
@@ -88,4 +89,14 @@ async function getConfederationBudgetRequestsRecord(simulationIdValue, stateIdVa
   };
 }
 
-export { getConfederationBudgetRequestsRecord, loadConfederation, resolveBlockedReason };
+// Posljednja preporuka KF republici (Ekonomija republike, REQ-SW-880); recommendation = null kad je nema.
+async function getMemberBudgetRecommendationRecord(simulationIdValue, stateIdValue) {
+  const simulationId = Number(simulationIdValue);
+  const turnNumber = await findSimulationTurnNumber(simulationId);
+  const latest = await findLatestMemberBudgetRequest(simulationId, Number(stateIdValue));
+  if (!latest) return { turnNumber, recommendation: null };
+  const request = summarizeRequest(latest);
+  return { turnNumber, recommendation: { ...request, active: request.validUntilTurn !== null && request.validUntilTurn >= turnNumber } };
+}
+
+export { getConfederationBudgetRequestsRecord, getMemberBudgetRecommendationRecord, loadConfederation, resolveBlockedReason };

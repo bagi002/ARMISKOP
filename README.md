@@ -208,16 +208,17 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - primenjuje doprinos clanica ka konfederaciji prema procentu njihovog bruto prihoda poteza (u interfejsu „% bruto prihoda poteza“)
     - premijer KF trosi prema stvarnom doprinosu (Issue #337, REQ-SW-855..858): sto clanice daju manje od 100%,
       KF vise cuva vojsku, a najvise smanjuje infrastrukturu i fabrike (pri 50%: zelja infrastrukture/fabrika x0.25,
-      tezina vojske x2). Uz primijenjen budzet KF salje republikama koje zadrzavaju bar 15% zahtjev da preuzmu
-      infrastrukturu i fabrike; AI republika odlucuje po odnosu i zelji za nezavisnoscu, igrac kroz "Ceka me".
-      Prihvatanje: odnos +2, oglusivanje: -3, uz vijest u hronici
-    - igrac koji vodi KF salje zahtjev i rucno (Issue #345, REQ-SW-873..878): Ekonomija KF -> Konfederacija ->
-      kartica "Budzetski zahtjevi republikama" (izbor kasa: infrastruktura, fabrike, obrazovanje i univerziteti;
+      tezina vojske x2). Uz primijenjen budzet KF salje republikama koje zadrzavaju bar 15% budzetsku preporuku
+      (Issue #351, REQ-SW-879/880): koliko KF smanjuje svoja ulaganja po kasi (npr. infrastruktura -75%) i koliko
+      budzeta preporucuje republici po kasama (sada -> preporuka, zbir 100%). Preporuka se ne prihvata niti odbija i
+      nema posljedica na odnos; AI premijer republike je uvazava dok vazi, a igrac je vidi na Ekonomiji republike ->
+      Budzeti (kartica "Preporuka KF")
+    - igrac koji vodi KF salje preporuku i rucno (Issue #345, REQ-SW-873..878): Ekonomija KF -> Konfederacija ->
+      kartica "Budzetske preporuke republikama" (izbor kasa: infrastruktura, fabrike, obrazovanje i univerziteti;
       preporucene su oznacene sa *). Obrazovanje se preporucuje po upravljanju univerzitetima (autonomija x1.3,
       smjernice KF x1.2 pri doprinosu 50%; bez univerziteta jos vise i savjet za prvi univerzitet). Poslije jednog
-      budzetskog ciklusa republike KF provjerava da li je udio trazenih kasa porastao bar 1 poen po kasi
-      (ili dostigao cilj): ispunjeno +1, djelimicno -1, neispunjeno -4; svako oglusivanje zaredom dodaje -2
-      (najvise 3 puta). Ishod se vidi u hronici, istoriji odnosa i izvjestaju budzeta premijera KF
+      budzetskog ciklusa republike KF samo biljezi da li republika slijedi preporuku (rast bar 1 poen po kasi ili
+      preporuceni nivo) - u panelu KF i izvjestaju budzeta premijera KF, bez kazni
     - kad konfederacija ostane sa jednom clanicom, automatski se raspada: novac, vojske, teritorija i UN
       stolica prelaze na tu clanicu, a KF prestaje da postoji (REQ-SW-648)
     - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit

@@ -4,8 +4,8 @@ import { loadMandateOptionState } from '../../repositories/government/mandateRep
 import { loadBudgetShares } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
 
-// Sadrzaj budzetskog zahtjeva KF republici (REQ-SW-856, REQ-SW-873..876, Issue #345): kase, preporuka
-// za obrazovanje i univerzitete, raspodjela republike pri slanju i potez provjere ispunjenja.
+// Sadrzaj budzetske preporuke KF republici (REQ-SW-856, REQ-SW-873..876, REQ-SW-879, Issue #345/#351): kase,
+// smanjenje ulaganja KF, preporucena raspodjela, preporuka za obrazovanje, raspodjela pri slanju i potez provjere.
 
 async function loadBudgetCycleTurns(stateId) {
   const option = await loadMandateOptionState(stateId, 'premier.budget', PREMIER_POST);
@@ -28,21 +28,22 @@ function resolveMemberEducation(member, confederationId, universityStats) {
   return recommendEducation({ universityControl: member.universityControl, ...universityStats(member.stateId, confederationId) });
 }
 
-// Payload ili null (republika daje skoro sve). pots = null znaci preporucene kase.
+// Payload ili null (republika daje skoro sve). pots = null znaci preporucene kase; funding = doprinos clanica KF.
 async function buildMemberBudgetRequest(simulationId, {
-  confederationId, confederationName, member, turnNumber, cycleTurns, pots = null, manual = false, universityStats
+  confederationId, confederationName, member, turnNumber, cycleTurns, pots = null, manual = false, universityStats, funding = null
 }) {
+  const baselineShares = await loadBudgetShares(member.stateId);
   const payload = buildBudgetRequest({
     confederationId, confederationName, memberId: member.stateId, memberName: member.name,
     contributionPercent: member.contributionPercent, turnNumber, cycleTurns, pots,
-    education: resolveMemberEducation(member, confederationId, universityStats)
+    education: resolveMemberEducation(member, confederationId, universityStats), funding, currentShares: baselineShares
   });
   if (!payload) return null;
   return {
     ...payload,
     manual: Boolean(manual),
-    // Provjera ispunjenja poslije jednog budzetskog ciklusa republike (REQ-SW-876).
-    baselineShares: await loadBudgetShares(member.stateId),
+    // Provjera da li republika slijedi preporuku poslije jednog budzetskog ciklusa republike (REQ-SW-876).
+    baselineShares,
     checkTurn: Number(turnNumber) + await loadBudgetCycleTurns(member.stateId)
   };
 }

@@ -12651,23 +12651,23 @@ class ConfederationFundingPolicy855 <<shared>> {
 }
 class BudgetRequestPolicy856 <<shared>> {
   +BUDGET_REQUEST_KIND = confederation_budget_request
-  +BUDGET_REQUEST {minMemberDelegated 0.15, validCycles 2, memberBoost 0.8, memberMilitaryEase 0.3, accept, relation +2/-3}
-  +buildBudgetRequest(params)
+  +BUDGET_REQUEST {minMemberDelegated 0.15, validCycles 2, memberBoost 0.8, memberMilitaryEase 0.3}
+  +buildBudgetRequest(params + funding, currentShares) : payload sa kfCuts i recommendedShares
   +describeBudgetRequest(payload)
-  +decideBudgetRequest(stance)
   +applyMemberBudgetRequest(situation, payload, turnNumber)
 }
 class ConfederationBudgetAdjust855 <<service>> {
   +adjustConfederationBudgetInput(world, input, context, turnIncomes)
 }
 class ConfederationBudgetRequestService856 <<service>> {
-  +sendConfederationBudgetRequests(params)
-  +settleBudgetRequests(simulationId, requests, turnNumber)
-  +executeConfederationBudgetRequest(simulationId, decision, turnNumber)
-  +recordBudgetRequestOutcome(simulationId, request, accepted, turn)
+  +sendConfederationBudgetRequests(params + funding)
+  +dispatchBudgetRequest(simulationId, {payload, turnNumber, known})
+  +resolveManualFunding(requests, members)
+  +executeConfederationBudgetRequest() : stare odluke na cekanju, bez posljedica
 }
 class BudgetRequestRepository856 <<repository>> {
   +findActiveBudgetRequest(simulationId, memberId, turnNumber)
+  +findLatestMemberBudgetRequest(simulationId, memberId)
   +listConfederationBudgetRequests(simulationId, confederationId)
 }
 ConfederationBudgetAdjust855 --> ConfederationFundingPolicy855
@@ -12691,21 +12691,14 @@ class BudgetRequestPots873 <<shared>> {
   +describeRequestPots(pots)
 }
 class BudgetRequestCompliance876 <<shared>> {
-  +BUDGET_COMPLIANCE {raisePerPot 1, relation +1/-1/-4, streakStep -2, streakMaxSteps 3, persistentStreak 3}
-  +evaluateBudgetCompliance({pots, factors, baselineShares, currentShares})
-  +classifyBudgetRequest(request)
-  +countBudgetRequestMisses(previous)
-  +resolveBudgetMissPenalty(base, previousMisses)
+  +BUDGET_COMPLIANCE {raisePerPot 1}
+  +evaluateBudgetCompliance({pots, factors, baselineShares, currentShares, recommendedShares})
+  +describeBudgetCompliance(memberName, pots, evaluation)
 }
 class BudgetRequestPayloadService873 <<service>> {
   +buildMemberBudgetRequest(simulationId, params)
   +loadUniversityStats(simulationId)
   +loadBudgetCycleTurns(stateId)
-}
-class BudgetRequestOutcomeService877 <<service>> {
-  +recordBudgetRequestOutcome(simulationId, request, accepted, turn, known)
-  +settleBudgetRequests(simulationId, requests, turnNumber)
-  +executeConfederationBudgetRequest(simulationId, decision, turnNumber)
 }
 class BudgetRequestComplianceService876 <<service>> {
   +checkBudgetRequestCompliance(simulationId, turnNumber) : Map<kfId, texts>
@@ -12715,28 +12708,40 @@ class BudgetRequestManualService874 <<service>> {
 }
 class BudgetRequestRecordService878 <<service>> {
   +getConfederationBudgetRequestsRecord(simulationId, kfId)
+  +getMemberBudgetRecommendationRecord(simulationId, stateId)
   +resolveBlockedReason(own, memberDelegated, turnNumber)
 }
+' REQ-SW-879/880 (Issue #351)
+class BudgetRecommendation879 <<shared>> {
+  +resolveKfCuts(funding) : {contributionPercent, delegated, cuts[{pot, percent}]}
+  +resolveRecommendedShares(currentShares, factors, pots) : zbir 100
+  +buildRecommendationRows(currentShares, recommendedShares)
+  +describeBudgetRecommendation(payload)
+}
+class ConfederationBudgetRecommendationCard880 <<component>> {
+  +ConfederationBudgetRecommendationCard({simulationId, stateId})
+}
+BudgetRequestPolicy856 --> BudgetRecommendation879
+BudgetRecommendation879 --> ConfederationFundingPolicy855 : resolveFundingScales
+BudgetRequestRecordService878 --> BudgetRecommendation879 : buildRecommendationRows
+ConfederationBudgetRecommendationCard880 ..> BudgetRequestRecordService878 : GET confederation-budget-recommendation
 class ConfederationBudgetRequestsCard878 <<component>> {
   +ConfederationBudgetRequestsCard({simulationId, stateId})
   +ConfederationBudgetRequestHistory({history})
 }
 BudgetRequestPolicy856 --> BudgetRequestPots873
 BudgetRequestPayloadService873 --> BudgetRequestPolicy856
-BudgetRequestOutcomeService877 --> BudgetRequestCompliance876
 BudgetRequestComplianceService876 --> BudgetRequestCompliance876
-BudgetRequestComplianceService876 --> BudgetRequestOutcomeService877
 BudgetRequestComplianceService876 --> BudgetRequestRepository856
 BudgetRequestManualService874 --> BudgetRequestRecordService878
 BudgetRequestManualService874 --> BudgetRequestPayloadService873
 BudgetRequestManualService874 --> ConfederationBudgetRequestService856 : dispatchBudgetRequest
-ConfederationBudgetRequestService856 --> BudgetRequestOutcomeService877
 ConfederationBudgetRequestService856 --> BudgetRequestPayloadService873
 ConfederationBudgetRequestsCard878 ..> BudgetRequestRecordService878 : GET
 ConfederationBudgetRequestsCard878 ..> BudgetRequestManualService874 : POST
 note bottom of BudgetRequestCompliance876
-  Ispunjen: rast >= 1 poen po kasi ili zbir >= cilj (podrazumijevano x faktor).
-  Oglusivanje -3/-5/-7/-9, neispunjen -4/-6/-8/-10. Doprinos (REQ-SW-739) se ne mijenja.
+  Slijedi: rast >= 1 poen po kasi ili zbir >= preporucena raspodjela.
+  Samo informacija (#351): bez posljedica na odnos. Doprinos (REQ-SW-739) se ne mijenja.
 end note
 
 @enduml

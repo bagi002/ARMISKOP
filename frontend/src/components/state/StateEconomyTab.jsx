@@ -5,6 +5,7 @@ import { resolveEconomyView, resolveEconomyViews, resolveLedgerKind } from '../.
 import { buildEconomyKpis, resolveShortage } from '../../utils/stateMoneyFlowUi';
 import { ErrorState, GameButton, GameTabs, LoadingState, StatTile } from '../ui';
 import ConfederationContributionsCard from './ConfederationContributionsCard';
+import ConfederationBudgetRecommendationCard from './ConfederationBudgetRecommendationCard';
 import ConfederationBudgetRequestsCard from './ConfederationBudgetRequestsCard';
 import ConfederationRulesCard from './ConfederationRulesCard';
 import StateBudgetPotsCard from './StateBudgetPotsCard';
@@ -15,7 +16,14 @@ import StateObligationsView from './economy/StateObligationsView';
 
 function renderView(view, record, props) {
   const { simulationId, stateId, onChanged, ledgerKind, hideLastTurn } = props;
-  if (view === 'budgets') return <StateBudgetPotsCard simulationId={simulationId} stateId={stateId} budgets={record.budgets} onChanged={onChanged} />;
+  if (view === 'budgets') {
+    return (
+      <>
+        {record.state?.isConfederation ? null : <ConfederationBudgetRecommendationCard simulationId={simulationId} stateId={stateId} />}
+        <StateBudgetPotsCard simulationId={simulationId} stateId={stateId} budgets={record.budgets} onChanged={onChanged} />
+      </>
+    );
+  }
   if (view === 'debts') return <StateLoansCard simulationId={simulationId} stateId={stateId} debts={record.debts} onChanged={onChanged} />;
   if (view === 'obligations') return <StateObligationsView record={record} />;
   if (view === 'confederation') {
@@ -35,7 +43,7 @@ function renderView(view, record, props) {
 
 // Sekcija "Ekonomija" (REQ-SW-623; ranije REQ-SW-263..265, 269, 533): pokazatelji obracuna, upozorenje o manjku
 // sa akcijama i cetiri teme (Tok novca, Budzeti, Dugovi i krediti, Obaveze; za konfederaciju i Konfederacija).
-// Clanica KF (REQ-SW-651): samo Tok novca i Budzeti, sve read-only.
+// Clanica KF (REQ-SW-651): samo Tok novca i Budzeti, sve read-only. Republika u Budzetima vidi preporuku KF (REQ-SW-880).
 // Finansije ucitava stranica drzave (REQ-SW-621, useStateFinances).
 function StateEconomyTab({ simulationId, stateId, finances }) {
   const { record, error, reload } = finances;

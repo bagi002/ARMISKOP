@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { fetchConfederationBudgetRequests, sendConfederationBudgetRequest } from '../../api/confederationBudgetRequestApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import {
-  BUDGET_REQUEST_RULES_NOTE, POT_OPTIONS, buildPotDrafts, describeCompliance, describeShares, describeStatus, togglePot
+  BUDGET_REQUEST_RULES_NOTE, POT_OPTIONS, buildPotDrafts, describeCompliance, describeRecommendationChanges, describeShares, describeStatus, togglePot
 } from '../../utils/confederationBudgetRequestUi';
 import { Chip, DataTable, GameButton, useToast } from '../ui';
 import ConfederationBudgetRequestHistory from './ConfederationBudgetRequestHistory';
@@ -14,22 +14,22 @@ function buildColumns({ canEdit, busy, drafts, change, send }) {
     { key: 'shares', label: 'Raspodjela republike', cellClassName: () => 'ui-muted', render: (member) => describeShares(member.shares) },
     {
       key: 'latest',
-      label: 'Posljednji zahtjev',
+      label: 'Posljednja preporuka',
       render: (member) => {
         const status = describeStatus(member.latest);
         const compliance = describeCompliance(member.latest);
         return (
           <span className="budget-request-compliance">
-            <Chip tone={status.tone}>{status.label}</Chip>
+            <Chip tone={status.tone}>{member.latest ? `Potez ${member.latest.createdTurn}` : status.label}</Chip>
             {member.latest ? <Chip tone={compliance.tone} title={compliance.hint}>{compliance.label}</Chip> : null}
-            {member.missStreak > 0 ? <small className="is-error">Oglusivanja zaredom: {member.missStreak}</small> : null}
+            {member.latest?.rows?.length ? <small className="ui-muted">{describeRecommendationChanges(member.latest.rows)}</small> : null}
           </span>
         );
       }
     },
     {
       key: 'pots',
-      label: 'Trazi da preuzme',
+      label: 'Preporucene kase',
       render: (member) => (
         <span className="budget-request-pots">
           {POT_OPTIONS.map((option) => (
@@ -51,14 +51,14 @@ function buildColumns({ canEdit, busy, drafts, change, send }) {
         ? <small className="ui-muted">{member.blockedReason}</small>
         : canEdit ? (
           <GameButton size="small" variant="primary" disabled={busy || !(drafts[member.stateId] ?? []).length}
-            onClick={() => send(member)}>Posalji zahtjev</GameButton>
+            onClick={() => send(member)}>Posalji preporuku</GameButton>
         ) : null)
     }
   ];
 }
 
-// Budzetski zahtjevi KF republikama (REQ-SW-874, REQ-SW-878, Issue #345): igrac koji vodi KF bira kase koje
-// republika preuzima (* = preporuka, ukljucujuci obrazovanje i univerzitete) i prati ispunjenje i oglusivanja.
+// Budzetske preporuke KF republikama (REQ-SW-874, REQ-SW-878, Issue #345/#351): igrac koji vodi KF bira kase kojima
+// republika treba da da vise budzeta (* = preporuka, ukljucujuci obrazovanje) i prati da li republika slijedi preporuku.
 function ConfederationBudgetRequestsCard({ simulationId, stateId }) {
   const { ownsState } = useMultiplayer();
   const { notify } = useToast();
@@ -91,7 +91,7 @@ function ConfederationBudgetRequestsCard({ simulationId, stateId }) {
     try {
       const next = await sendConfederationBudgetRequest(simulationId, stateId, member.stateId, drafts[member.stateId] ?? []);
       apply(next);
-      notify({ tone: 'green', title: `Zahtjev za ${member.name}`, message: next.message });
+      notify({ tone: 'green', title: `Preporuka za ${member.name}`, message: next.message });
     } catch (sendError) {
       setError(sendError.message);
     } finally {
@@ -101,17 +101,17 @@ function ConfederationBudgetRequestsCard({ simulationId, stateId }) {
 
   if (!record && !error) return null;
   return (
-    <DashCard title="Budzetski zahtjevi republikama" meta="kase · ispunjenje · oglusivanja" className="confederation-budget-requests-card">
-      <p className="ui-muted">{BUDGET_REQUEST_RULES_NOTE} Premijer KF salje zahtjeve i sam uz svaki primijenjen budzet.</p>
+    <DashCard title="Budzetske preporuke republikama" meta="smanjenja KF · preporucena raspodjela" className="confederation-budget-requests-card">
+      <p className="ui-muted">{BUDGET_REQUEST_RULES_NOTE} Premijer KF salje preporuke i sam uz svaki primijenjen budzet.</p>
       {record ? (
         <DataTable
           className="state-econ-table confederation-budget-requests-table"
-          label="Budzetski zahtjevi republikama"
+          label="Budzetske preporuke republikama"
           columns={buildColumns({ canEdit, busy, drafts, change, send })}
           rows={record.members}
           rowKey="stateId"
           emptyTitle="Nema republika"
-          emptyMessage="Konfederacija nema republika kojima salje zahtjeve."
+          emptyMessage="Konfederacija nema republika kojima salje preporuke."
         />
       ) : null}
       {record ? <ConfederationBudgetRequestHistory history={record.history} /> : null}

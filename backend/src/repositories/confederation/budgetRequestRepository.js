@@ -18,11 +18,12 @@ function mapRow(row) {
     status: row.status,
     createdTurn: Number(row.created_turn),
     resolvedTurn: row.resolved_turn === null ? null : Number(row.resolved_turn),
+    summary: row.summary ?? null,
     payload: parsePayload(row.payload_json)
   };
 }
 
-// Posljednji prihvacen zahtjev republike koji jos vazi (ili null).
+// Posljednja primljena preporuka republike koja jos vazi (ili null).
 async function findActiveBudgetRequest(simulationId, memberId, turnNumber) {
   const rows = await all(
     `SELECT * FROM simulation_pending_decisions
@@ -32,6 +33,15 @@ async function findActiveBudgetRequest(simulationId, memberId, turnNumber) {
   );
   const request = rows[0] ? mapRow(rows[0]) : null;
   return request && Number(request.payload.validUntilTurn) >= Number(turnNumber) ? request : null;
+}
+
+// Posljednja preporuka republici, bez obzira na vaznost (Ekonomija republike, REQ-SW-880), ili null.
+async function findLatestMemberBudgetRequest(simulationId, memberId) {
+  const rows = await all(
+    'SELECT * FROM simulation_pending_decisions WHERE simulation_id = ? AND state_id = ? AND kind = ? ORDER BY id DESC LIMIT 1;',
+    [simulationId, memberId, BUDGET_REQUEST_KIND]
+  );
+  return rows[0] ? mapRow(rows[0]) : null;
 }
 
 // Svi zahtjevi jedne KF (za posljedice i preskakanje otvorenih).
@@ -59,4 +69,6 @@ async function saveBudgetRequestCompliance(requestId, compliance) {
   );
 }
 
-export { findActiveBudgetRequest, listConfederationBudgetRequests, listSimulationBudgetRequests, saveBudgetRequestCompliance };
+export {
+  findActiveBudgetRequest, findLatestMemberBudgetRequest, listConfederationBudgetRequests, listSimulationBudgetRequests, saveBudgetRequestCompliance
+};
