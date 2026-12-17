@@ -5669,20 +5669,20 @@ Proposal855 -> Adjust855 : adjustConfederationBudgetInput(world, input, context,
 alt drzava je KF
   Adjust855 -> Funding855 : resolveConfederationFunding (doprinos ponderisan bruto prihodom)
   Adjust855 -> Funding855 : applyConfederationFunding (infra/industrija zelja x(1-1.5p), obrazovanje x(1-0.8p), vojska tezina x(1+2p))
-else republika sa prihvacenim zahtjevom
+else republika sa vazecom preporukom KF
   Adjust855 -> Adjust855 : findActiveBudgetRequest -> applyMemberBudgetRequest (infra/industrija x(1+0.8d), vojska x(1-0.3d))
 end
 Budget855 -> Budget855 : planStateBudget + saveBudgetShares
 alt budzet KF primijenjen
-  Budget855 -> Request856 : sendConfederationBudgetRequests
-  Request856 -> Request856 : settleBudgetRequests (odbijeni/istekli: -3, ref_key)
-  Request856 -> Member857 : confederation_budget_request (doprinos <= 85%)
-  alt AI republika ili ukljucen premier.budget
-    Member857 --> Request856 : decideBudgetRequest (odnos, zelja za nezavisnoscu, powerBias)
-    Request856 -> Request856 : confederation_budget_request_accepted (+2) / _ignored (-3)
-  else igrac / GM
-    Member857 --> Request856 : odluka na cekanju (potvrda -> executeConfederationBudgetRequest)
-  end
+  Budget855 -> Request856 : sendConfederationBudgetRequests(funding = plan.input.confederationFunding)
+  Request856 -> Member857 : preporuka confederation_budget_request (doprinos <= 85%), odmah status confirmed
+  note right of Request856
+    REQ-SW-879 (#351): payload kfCuts (smanjenje ulaganja KF po kasi)
+    i recommendedShares (preporucena raspodjela republike, zbir 100%).
+    Bez odluke na cekanju, bez prihvatanja/odbijanja i bez dogadjaja odnosa.
+    Nova preporuka zamjenjuje raniju neprovjerenu (compliance void).
+  end note
+  Member857 -> Member857 : AI premijer republike uvazava preporuku dok vazi (findActiveBudgetRequest)
 end
 
 
@@ -5692,32 +5692,27 @@ participant "budgetRequestManualService" as Manual874
 participant "budgetRequestPayloadService" as Payload873
 participant "budgetRequestComplianceService" as Compliance876
 participant "premierTurnService (faza before)" as Turn876
-User -> Card878 : izbor kasa (infrastruktura, fabrike, obrazovanje*) + Posalji zahtjev
+User -> Card878 : izbor kasa (infrastruktura, fabrike, obrazovanje*) + Posalji preporuku
 Card878 -> Manual874 : POST /states/:kfId/confederation-budget-requests {memberStateId, pots}
-Manual874 -> Manual874 : resolveBlockedReason (na cekanju / isti potez / provjera u toku / doprinos > 85%)
-Manual874 -> Payload873 : buildMemberBudgetRequest (recommendEducation, baselineShares, checkTurn)
-Manual874 -> Request856 : dispatchBudgetRequest
-alt AI republika
-  Request856 -> Request856 : decideBudgetRequest -> accepted (+2) / ignored (-3, -2 po prethodnom oglusivanju zaredom)
-else igrac / GM
-  Request856 -> Request856 : odluka na cekanju
-end
+Manual874 -> Manual874 : resolveBlockedReason (isti potez / doprinos > 85%)
+Manual874 -> Payload873 : buildMemberBudgetRequest (recommendEducation, kfCuts, recommendedShares, baselineShares, checkTurn)
+Manual874 -> Request856 : dispatchBudgetRequest (resolveManualFunding, preporuka odmah confirmed)
 Manual874 --> Card878 : pregled clanica + istorija + poruka
 
-' REQ-SW-876/877: provjera ispunjenja u svakom potezu
+' REQ-SW-880: republika vidi preporuku KF (Issue #351)
+participant "ConfederationBudgetRecommendationCard" as RecCard880
+participant "budgetRequestRecordService" as Record880
+User -> RecCard880 : Ekonomija republike -> Budzeti
+RecCard880 -> Record880 : GET /states/:stateId/confederation-budget-recommendation
+Record880 --> RecCard880 : posljednja preporuka (kfCuts, rows: kasa/sada/preporuka/razlika, active, compliance)
+
+' REQ-SW-876/877: provjera da li republika slijedi preporuku (samo informacija, #351)
 Turn876 -> Turn876 : premijeri (budzet vlada) faza before
 Turn876 -> Compliance876 : checkBudgetRequestCompliance(simulationId, turnNumber)
-Compliance876 -> Compliance876 : settleBudgetRequests (odbijeni/istekli zahtjevi igraca)
-loop prihvacen zahtjev, potez >= checkTurn, bez ishoda
-  Compliance876 -> Compliance876 : evaluateBudgetCompliance (raspodjela sada vs pri slanju)
-  alt ispunjen
-    Compliance876 -> DB : confederation_budget_request_fulfilled (+1)
-  else djelimicno
-    Compliance876 -> DB : confederation_budget_request_partial (-1)
-  else neispunjen
-    Compliance876 -> DB : confederation_budget_request_unfulfilled (-4, -2 po oglusivanju zaredom, najvise -10)
-  end
+loop primljena preporuka, potez >= checkTurn, bez ishoda
+  Compliance876 -> Compliance876 : evaluateBudgetCompliance (raspodjela sada vs pri slanju, cilj = recommendedShares)
+  Compliance876 -> DB : saveBudgetRequestCompliance (slijedi / djelimicno / ne slijedi) - bez dogadjaja odnosa (#351)
 end
-Compliance876 --> Turn876 : tekstovi -> izvjestaj premier.budget KF; hronika iz dogadjaja odnosa
+Compliance876 --> Turn876 : tekstovi -> izvjestaj premier.budget KF
 
 @enduml

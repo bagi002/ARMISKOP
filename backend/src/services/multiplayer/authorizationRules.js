@@ -39,6 +39,7 @@ const USE_READY = 'U ovoj partiji potez se pokrece kada svi igraci oznace da su 
 const RULE_DEFINITIONS = [
   ['GET', '/states/:stateId/economy', paramStateOrConfederationMember()],
   ['GET', '/states/:stateId/finances', paramStateOrConfederationMember()],
+  ['GET', '/states/:stateId/confederation-budget-recommendation', paramStateOrConfederationMember()],
   ['GET', '/states/:stateId/confederation-members', paramStateOrConfederationMember()],
   ['PUT', '/states/:stateId/confederation-contributions', paramState()],
   // Pravila republika mijenja samo vlasnik konfederacije (REQ-SW-611).

@@ -6,8 +6,8 @@ import { listConfederationRules } from '../../repositories/confederation/confede
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 
 // Prilagodjavanje ulaza budzeta premijera konfederaciji (Issue #337):
-// KF trosi prema stvarnom doprinosu clanica (REQ-SW-855), a republika koja je prihvatila
-// budzetski zahtjev KF pomjera svoje tezine ka infrastrukturi i fabrikama (REQ-SW-856, REQ-SW-857).
+// KF trosi prema stvarnom doprinosu clanica (REQ-SW-855), a AI premijer republike koja ima vazecu
+// budzetsku preporuku KF pomjera svoje tezine ka preporucenim kasama (REQ-SW-856, REQ-SW-857, REQ-SW-879).
 async function adjustConfederationBudgetInput(world, input, context, turnIncomes) {
   const stateId = Number(world.stateId);
   if ((context.confederationMembers.get(stateId) ?? []).length) {
