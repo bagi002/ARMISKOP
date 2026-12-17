@@ -1,5 +1,6 @@
 import { FRIENDLY_SPLIT_RELATION, WAR_SUPERIORITY_MIN } from './independenceWarPolicy.js';
 import { SEPARATIST_DESIRE_MIN } from './memberStancePolicy.js';
+import { SECESSION_COALITION } from './secessionCoalitionPolicy.js';
 
 // Pogodan trenutak za nezavisnost (REQ-SW-787, Issue #156). Nema perioda cekanja: republika moze uvijek
 // proglasiti nezavisnost, a AI republika bira trenutak kada je KF zauzeta ili slaba.
@@ -38,8 +39,10 @@ function findSecessionOpportunity({ secessions = [], wars = [], forceRatio = nul
 
 // Da li clanica po stavu zeli da iskoristi priliku, bez obzira na prag odnosa za redovno proglasenje.
 // cascade: prilika je tudji rat (druga clanica ratuje za nezavisnost ili KF ratuje), pa je prag zelje nizi.
-function wantsOpportuneSecession({ independenceDesire, relation, cascade = false }) {
-  const desireMin = cascade ? SECESSION_OPPORTUNITY.cascadeDesireMin : SECESSION_OPPORTUNITY.desireMin;
+// bloc: saveznik iz dogovora je upravo proglasio nezavisnost (REQ-SW-863), prag je jos nizi.
+function wantsOpportuneSecession({ independenceDesire, relation, cascade = false, bloc = false }) {
+  const desireMin = bloc ? SECESSION_COALITION.waveDesireMin
+    : cascade ? SECESSION_OPPORTUNITY.cascadeDesireMin : SECESSION_OPPORTUNITY.desireMin;
   return Number(independenceDesire) >= desireMin && Number(relation) < SECESSION_OPPORTUNITY.relationBelow;
 }
 

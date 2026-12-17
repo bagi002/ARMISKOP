@@ -5619,4 +5619,28 @@ Cabinet850 -> KF849 : applyForeignConsent
 KF849 -> Policy849 : politika za godinu
 KF849 -> KF849 : decideRightsDemand (otpor politike, najmanji korak, mali korak uz toleranciju, bar pola ostvarivog zahtjeva)
 
+
+' REQ-SW-860..864: uskladjeno otcjepljenje republika (Issue #338)
+participant "foreign.confederation" as Foreign860
+participant "secessionOpportunityService" as Moment860
+participant "secessionCoalitionService" as Coalition860
+participant "secessionCoalitionPolicy" as CoalitionPolicy860
+participant "independenceDeclareService" as Declare860
+Foreign860 -> Moment860 : planOpportuneSecession
+alt saveznik iz dogovora proglasio u zadnjih 6 poteza ili ratuje (zelja >= 50%, odnos < 30)
+  Moment860 --> Foreign860 : talas bloka -> proglasenje
+  Foreign860 -> Declare860 : declareIndependence
+else nema prilike
+  Foreign860 -> Coalition860 : planSecessionTiming(republika, clanstvo, proglasava po pragu)
+  Coalition860 -> CoalitionPolicy860 : assessSecessionChance (saveznici, KF + lojalne, strana podrska)
+  alt sansa >= 40%
+    Foreign860 -> Declare860 : proglasenje (razlog sa sansom i saveznicima)
+  else sansa < 40% ili republika jos ne proglasava (zelja >= 70%, odnos < 30)
+    Foreign860 -> Coalition860 : executeSecessionCoordination
+    Coalition860 -> Coalition860 : secession_coordination +2, zelja saveznika +1 (do 70%)
+    Coalition860 -> Coalition860 : secession_pact +5 jednom po paru (hronika)
+    Coalition860 -> Coalition860 : secession_foreign_lobby +3 kod 3 strane drzave
+  end
+end
+
 @enduml

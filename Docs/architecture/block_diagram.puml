@@ -3426,4 +3426,16 @@ KfPolicyGrant850 --> KfPolicy849 : selective (jake clanice) / broad (sve)
 KfPolicyGrant850 --> DB : contribution_percent, university_control, dogadjaj confederation_policy_grant
 RightsDemand851 --> DB : confederation_rights_demand svakog januara (3-5 p.p., 3 poslije odbijanja; mali zahtjev uz toleranciju politike)
 
+
+' REQ-SW-860..864: uskladjeno otcjepljenje republika (Issue #338)
+component "secessionCoalitionPolicy (shared)\n(sansa sa saveznicima i stranom podrskom, talas bloka)" as CoalitionPolicy860
+component "secessionCoalitionService\n(odlaganje usamljenog proglasenja, lobiranje)" as Coalition860
+component "secessionCoalitionRepository\n(dogovori republika, strane drzave)" as CoalitionData860
+ForeignTurn434 --> Coalition860 : planSecessionTiming / secession_coordination
+Coalition860 --> CoalitionPolicy860
+Coalition860 --> CoalitionData860
+Moment787 --> CoalitionPolicy860 : findBlocWave (6 poteza, zelja 50%)
+Moment787 --> CoalitionData860 : dogovori republike
+Coalition860 --> DB : secession_coordination (+2), secession_pact (+5, hronika), secession_foreign_lobby (+3), zelja saveznika +1
+
 @enduml

@@ -10,7 +10,9 @@ const CHRONICLE_KINDS = Object.freeze({
   ultimatum_accepted: 65,
   ultimatum_rejected: 70,
   alliance_joined: 65,
-  alliance_refused: 60
+  alliance_refused: 60,
+  // Dogovor republika o zajednickom izlasku iz KF (Issue #338, REQ-SW-862).
+  secession_pact: 50
 });
 
 async function listTreatyChronicleEvents(simulationId, turnNumber) {

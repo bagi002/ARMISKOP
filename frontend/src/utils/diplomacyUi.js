@@ -38,7 +38,10 @@ const EVENT_KIND_LABELS = Object.freeze({
   confederation_policy_grant: 'Ustupak po politici KF',
   confederation_member_attitude: 'Stav KF prema clanici',
   confederation_admission_pressure: 'Pritisak KF za prijem ustanika',
-  secession_lobby: 'Lobiranje za nezavisnost'
+  secession_lobby: 'Lobiranje za nezavisnost',
+  secession_coordination: 'Uskladjivanje republika za nezavisnost',
+  secession_pact: 'Dogovor republika o izlasku iz KF',
+  secession_foreign_lobby: 'Lobiranje za podrsku nezavisnosti'
 });
 
 const OFFER_STATUS_LABELS = Object.freeze({
