@@ -11090,9 +11090,17 @@ class RightsAnswerPolicy664 <<module>> {
   +describeRightsAnswer(payload)
 }
 class RightsAnswerRepository664 <<module>> {
-  +insertRightsAnswers(simulationId, turnNumber)
+  +insertRightsAnswers(simulationId, turnNumber, baselines)  ' REQ-SW-852
   +findLatestRightsDemand(simulationId, confederationId, memberId)
 }
+class RightsAnswerDetail852 <<module>> {
+  +buildRightsAnswerDetail(outcome, request, before, after)
+  +describeAnswerChange(row)
+  +describeAnswerDecline(row)
+}
+class RightsAnswerDetailView852 <<frontend>>
+RightsAnswerRepository664 ..> RightsAnswerDetail852
+RightsAnswerDetailView852 ..> RightsAnswerDetail852 : detail iz depese
 class RightsNegotiationRead664 <<module>> {
   +loadRightsNegotiation(simulationId, confederationId, memberId, player)
 }

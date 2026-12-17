@@ -144,3 +144,12 @@
 .gov-national-goals { margin: 0.75rem 0 1rem; }
 .gov-national-goals ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
 .gov-national-goals li { margin: 0.2rem 0; }
+
+.rights-answer { display: grid; gap: 6px; padding: 6px 8px; border-left: 2px solid var(--ui-line-strong); font-size: 0.86rem; color: var(--ui-ink-soft); }
+.rights-answer-headline { font-size: 0.95rem; color: var(--ui-ink); }
+.rights-answer-headline.is-green { color: var(--ui-green, #4caf50); }
+.rights-answer-headline.is-gold { color: var(--ui-gold, #d4a640); }
+.rights-answer-headline.is-red { color: var(--ui-red, #d9534f); }
+.rights-answer-section h4 { margin: 0 0 2px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.rights-answer-section ul { margin: 0; padding-left: 18px; }
+.rights-answer-asked, .rights-answer-note { margin: 0; }

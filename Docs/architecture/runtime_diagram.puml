@@ -4043,7 +4043,7 @@ participant "loadRightsNegotiation" as Read664
 Mem662 -> Read664 : Odnosi (samo vlasnik / GM)
 Read664 --> Mem662 : ceka + rok, ili ishod + obrazlozenje
 Pend614 -> Answer664 : demand potvrdjen / odbijen / neizvrsen / istekao
-Answer664 -> Pend614 : confederation_rights_answer (jednom)
+Answer664 -> Pend614 : confederation_rights_answer (jednom) sa detail: odluka, dato prije -> poslije, odbijeno (REQ-SW-852)
 Pend614 --> Mem662 : depesa sa odgovorom -> Procitano
 alt igrac vodi KF
   Prem614 -> Pend614 : Prihvati (opciono kontra %) / Odbij
