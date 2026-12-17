@@ -82,6 +82,7 @@
 .knowledge-source-points { min-width: 5.5rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
 
 .state-knowledge-empty { margin: 0; font-size: 0.8rem; }
+.state-knowledge-rule { margin: 0; font-size: 0.74rem; }
 
 .state-knowledge-effect {
   margin: 0;

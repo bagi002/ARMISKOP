@@ -1218,7 +1218,8 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   proseka ili indeksom znanja ispod 50% svetskog proseka inzenjeri mogu otici u bogatiju ili obrazovaniju
   drzavu (odliv mozgova).
 - Indeks znanja (REQ-SW-261) je faktor rangiranja drzava: svaki univerzitet koji radi donosi 10 + 5 x nivo
-  (okupirani gradovi se ne racunaju), a svaki inzenjer koji radi u drzavi 2 + nivo; konfederacija ima zbir
+  (okupirani gradovi se ne racunaju), a svaki inzenjer koji radi u drzavi 1,25 x nivo (srazmjerno nivou: inzenjer
+  nivoa 10 vrijedi 5 puta vise od inzenjera nivoa 2, Issue #350); konfederacija ima zbir
   clanica. Pri seljenju se najbolja ponuda u ciljnoj drzavi mnozi sa 0,75 + 0,25 x min(3, indeks / svetski
   prosek), pa obrazovane drzave privlace inzenjere. Indeks se vidi u vitalnim znacima drzave i na kartici
   "Obrazovanje" (rang, skala prema svetskom proseku sa zonom odliva, udeo univerziteta i inzenjera, mnozilac

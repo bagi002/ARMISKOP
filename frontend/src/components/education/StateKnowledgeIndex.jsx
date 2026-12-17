@@ -11,6 +11,11 @@ import SidebarIcon from '../SidebarIcon';
 import { SegmentFillBar, StatTile } from '../ui';
 
 const SCALE_MAX = KNOWLEDGE_PULL_MAX_RATIO * 100;
+const formatRule = (value) => value.toLocaleString('sr-RS', { maximumFractionDigits: 2 });
+// Pravilo bodova (Issue #350): inzenjer vrijedi srazmjerno nivou.
+const KNOWLEDGE_RULE = `Bodovi: univerzitet ${KNOWLEDGE_UNIVERSITY_BASE} + ${KNOWLEDGE_UNIVERSITY_PER_LEVEL} x nivo; `
+  + `inzenjer ${KNOWLEDGE_ENGINEER_BASE ? `${formatRule(KNOWLEDGE_ENGINEER_BASE)} + ` : ''}${formatRule(KNOWLEDGE_ENGINEER_PER_LEVEL)} x nivo `
+  + '(visi nivo vrijedi vise: inzenjer nivoa 10 donosi 5 puta vise od inzenjera nivoa 2).';
 const SCALE_TICKS = [
   { percent: 0, label: '0' },
   { percent: 50, label: 'prag 50%' },
@@ -62,7 +67,7 @@ function KnowledgeSource({ kind, label, count, levels, points, share }) {
   );
 }
 
-// Indeks znanja (REQ-SW-261, REQ-SW-630): StatTile + SVG skala, izvori i efekat na seljenje.
+// Indeks znanja (REQ-SW-261, REQ-SW-630): StatTile + SVG skala, izvori, pravilo bodova (#350) i efekat na seljenje.
 function StateKnowledgeIndex({ knowledge }) {
   if (!knowledge) return null;
   const percent = knowledge.ratio === null ? null : knowledge.ratio * 100;
@@ -107,6 +112,7 @@ function StateKnowledgeIndex({ knowledge }) {
             <KnowledgeSource kind="university" label="Univerziteti" count={knowledge.universityCount} levels={knowledge.universityLevels} points={universityPoints} share={universityShare} />
             <KnowledgeSource kind="engineer" label="Inzenjeri" count={knowledge.engineerCount} levels={knowledge.engineerLevels} points={engineerPoints} share={100 - universityShare} />
           </ul>
+          <p className="ui-muted state-knowledge-rule">{KNOWLEDGE_RULE}</p>
         </>
       ) : <p className="ui-muted state-knowledge-empty">Drzava nema univerzitete koji rade ni inzenjere.</p>}
       <p className={`state-knowledge-effect ${tone}`}>

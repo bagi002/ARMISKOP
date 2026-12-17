@@ -5460,8 +5460,11 @@
     Indeks znanja je novi faktor rangiranja drzava. Racuna se kao zbir
     doprinosa univerziteta koji rade (10 + 5 x nivo; univerziteti u
     okupiranim gradovima se ne racunaju, a univerzitet pripada drzavi koja
-    drzi grad) i inzenjera koji rade u drzavi (2 + nivo inzenjera, po
-    drzavi rada, bez obzira na drzavljanstvo). Konfederacija ima zbir svojih
+    drzi grad) i inzenjera koji rade u drzavi (1,25 x nivo inzenjera, bez
+    fiksne osnove, pa inzenjer vrijedi srazmjerno nivou: nivo 2 = 2,5,
+    nivo 10 = 12,5 bodova; Issue #350; po drzavi rada, bez obzira na
+    drzavljanstvo). Kartica indeksa znanja ispisuje pravilo bodova.
+    Konfederacija ima zbir svojih
     clanica. Svetski prosek je prosecan indeks naseljenih drzava bez
     konfederacija (i onih sa indeksom 0); kada nijedna drzava nema znanja,
     prosek ne postoji. Indeks utice na seljenje inzenjera (REQ-SW-247):
