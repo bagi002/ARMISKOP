@@ -14779,9 +14779,11 @@
     nije bar 1.2x jaca od republike. Uz priliku AI republika sa zeljom od
     najmanje 70% i odnosom ispod 30 odmah proglasava nezavisnost, bez obzira na
     prag odnosa, prije novog zahtjeva za prava. Republika koja je prisilno
-    vracena ne proglasava ponovo bez prilike. Issue #197: za ponovni izlazak
-    trazi se i poznat odnos snaga ispod 1.2, cak i ako druga clanica odlazi ili
-    je konfederacija u novom ratu. Dogadjaj u potezu povratka ili ranije ne daje
+    vracena ne proglasava ponovo bez prilike. Issue #197 je trazio i odnos
+    snaga ispod 1.2 za ponovni izlazak; Issue #314 (REQ-SW-839) to mijenja:
+    vracena republika ne ceka slabost KF i koristi svaki dogadjaj (odlazak ili
+    rat druge clanice, novi rat KF) noviji od povratka. Bez takvog dogadjaja
+    trazi odnos snaga ispod 1.2. Dogadjaj u potezu povratka ili ranije ne daje
     priliku. Odnos snaga koristi trenutne poene direktno posjedovanih vojski:
     poeni republike se racunaju samo na njenoj strani, a svaka lojalna clanica
     jednom na strani konfederacije. Isto brojanje vazi u REQ-SW-760. Republika

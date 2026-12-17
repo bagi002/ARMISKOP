@@ -18,6 +18,7 @@ const NO_RIGHTS = { contributionPercent: 93, armyAllowed: false, armyLimit: null
 const FULL_RIGHTS = { contributionPercent: 20, armyAllowed: true, armyLimit: null, unAllowed: true };
 
 // REQ-SW-787: prilika je dogadjaj; vracena republika istu priliku ne koristi dvaput.
+// REQ-SW-839 (Issue #314): vracena republika ne ceka slabost KF, koristi svaki dogadjaj noviji od povratka.
 test('prilika: druga clanica, rat KF ili slaba KF, a dogadjaj prije povratka se ne racuna', () => {
   const left = { secessions: [{ name: 'Makedonija', declaredTurn: 10, atWar: false }], turnNumber: 14 };
   assert.match(findSecessionOpportunity(left), /Makedonija/);
@@ -25,11 +26,13 @@ test('prilika: druga clanica, rat KF ili slaba KF, a dogadjaj prije povratka se 
   const fighting = { secessions: [{ name: 'Makedonija', declaredTurn: 10, atWar: true }], turnNumber: 40 };
   assert.match(findSecessionOpportunity(fighting), /ratuje/);
   assert.equal(findSecessionOpportunity({ ...fighting, returnedTurn: 11 }), null);
-  assert.equal(findSecessionOpportunity({ ...fighting, returnedTurn: 9, forceRatio: 1.2 }), null);
-  assert.equal(findSecessionOpportunity({ ...fighting, returnedTurn: 9 }), null);
+  assert.match(findSecessionOpportunity({ ...fighting, returnedTurn: 9, forceRatio: 1.2 }), /ratuje/);
+  assert.match(findSecessionOpportunity({ ...fighting, returnedTurn: 9 }), /ratuje/);
   assert.match(findSecessionOpportunity({ ...fighting, returnedTurn: 9, forceRatio: 1.1 }), /ratuje/);
+  assert.equal(findSecessionOpportunity({ ...fighting, returnedTurn: 10, forceRatio: 1.2 }), null);
   assert.match(findSecessionOpportunity({ ...fighting, returnedTurn: 10, forceRatio: 1.1 }), /slaba/);
-  assert.match(findSecessionOpportunity({ wars: [{ name: 'Rat', sinceTurn: 5 }], turnNumber: 8, returnedTurn: 4, forceRatio: 1.1 }), /u ratu/);
+  assert.match(findSecessionOpportunity({ wars: [{ name: 'Rat', sinceTurn: 5 }], turnNumber: 8, returnedTurn: 4 }), /u ratu/);
+  assert.equal(findSecessionOpportunity({ wars: [{ name: 'Rat', sinceTurn: 4 }], turnNumber: 8, returnedTurn: 4 }), null);
   assert.match(findSecessionOpportunity({ forceRatio: 1.1, turnNumber: 8, returnedTurn: 4 }), /slaba/);
   assert.equal(findSecessionOpportunity({ forceRatio: 1.2, turnNumber: 8 }), null);
   assert.equal(wantsOpportuneSecession({ independenceDesire: 69, relation: -50 }), false);
@@ -79,10 +82,14 @@ test('odlazak jedne clanice pokrece drugu koja zeli van, i prije praga odnosa', 
   assert.equal((await plan()).actions.some((entry) => entry.action === 'declare_independence'), false);
 });
 
-test('vracena republika bez dovoljno snage ceka i kad odlazi druga clanica', async () => {
+// REQ-SW-839 (Issue #314): vracena republika bez prilike ceka, a noviju priliku koristi i kad je KF jaca.
+test('vracena republika ceka priliku, a kad odlazi druga clanica ne ceka slabost KF', async () => {
   const { simulationId, serbia, croatia, macedonia, federation, plan } = await seedFederation('Ponovni izlazak');
-  // Pregovori o ustupcima su zaseban tok; ovdje su prava vec na trazenom nivou.
-  await run('UPDATE simulation_confederation_members SET contribution_percent = 10 WHERE member_state_id = ?;', [croatia]);
+  // Pregovori o ustupcima su zaseban tok; ovdje su doprinos i prava (i autonomija univerziteta, #332) vec na trazenom nivou.
+  await run(
+    "UPDATE simulation_confederation_members SET contribution_percent = 10, university_control = 'autonomous' WHERE member_state_id = ?;",
+    [croatia]
+  );
   const { insertSimulationWar } = await import('../src/repositories/simulationWarRepository.js');
   await run('UPDATE simulations SET turn_number = 8 WHERE id = ?;', [simulationId]);
   const warId = await insertSimulationWar(simulationId, {
@@ -109,10 +116,13 @@ test('vracena republika bez dovoljno snage ceka i kad odlazi druga clanica', asy
   assert.deepEqual(before.loyalIds, [federation, serbia]);
   assert.ok(Math.abs(before.federalPoints / before.republicPoints - 2.5) < 0.001);
 
-  await declareIndependence(simulationId, macedonia);
+  const { loadSecessionMoment } = await import('../src/services/confederation/secessionOpportunityService.js');
+  assert.equal((await loadSecessionMoment(simulationId, federation, croatia)).waiting, true);
   assert.equal((await plan()).actions.some(({ action }) => action === 'declare_independence'), false);
-  await createArmyWithUnit(simulationId, croatia, 'Druga vojska Hrvatske', 'Pojacanje', [{ ...strongTank, quantity: 20 }]);
-  assert.match((await plan()).actions[0]?.reason, /pogodan trenutak, Makedonija/);
+  await declareIndependence(simulationId, macedonia);
+  const [action] = (await plan()).actions;
+  assert.equal(action?.action, 'declare_independence');
+  assert.match(action.reason, /pogodan trenutak, Makedonija/);
 });
 
 // REQ-SW-786: samo bitka u ratu u kojem je i KF sprecava proglasenje.
