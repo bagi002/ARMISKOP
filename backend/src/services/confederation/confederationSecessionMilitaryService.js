@@ -3,6 +3,7 @@ import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
 import { listConfederationRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { all } from '../../config/database.js';
+import { loadRelationLookup } from '../../repositories/diplomacy/relationRepository.js';
 
 // Vojna utrka KF vs separatisti (REQ-SW-693).
 
@@ -38,4 +39,21 @@ async function loadSecessionMilitaryPressure(simulationId, confederationStateId)
   });
 }
 
-export { isConfederationState, loadSecessionMilitaryPressure };
+// Stav republika za raspored vojske KF (Issue #339, REQ-SW-865): zelja za nezavisnoscu, sklonost jakoj KF
+// i odnos KF-republika. Prazna lista za vojsku koja nije KF.
+async function loadMemberGarrisonStance(simulationId, confederationStateId) {
+  return cachedInPhase(`kfMemberGarrison:${simulationId}:${confederationStateId}`, async () => {
+    if (!(await isConfederationState(simulationId, confederationStateId))) return [];
+    const members = await listConfederationRules(simulationId, confederationStateId);
+    const relationOf = await loadRelationLookup(simulationId);
+    return members.map((member) => ({
+      stateId: member.stateId,
+      name: member.name,
+      independenceDesire: member.independenceDesire,
+      powerBias: member.powerBias,
+      relation: relationOf(confederationStateId, member.stateId)
+    }));
+  });
+}
+
+export { isConfederationState, loadMemberGarrisonStance, loadSecessionMilitaryPressure };

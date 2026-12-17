@@ -12585,4 +12585,26 @@ note bottom of ConfederationPolicy849
   politici idu svake druge godine (isConfederationPolicyPulse).
 end note
 
+' REQ-SW-865/866: raspored vojske KF prema stanju u republikama (Issue #339)
+class GeneralMemberUnrest865 <<module>> {
+  +memberTension(member) : { tension, factor, loyal }
+  +resolveMemberUnrest(world) : Map
+  +applyMemberUnrest(world, posts) : member[]
+  +districtWeight(district) : number
+  +weightedShares(total, weights) : number[]
+  +unrestNote(touched) : string
+}
+class GeneralInternalSecurity866 <<module>> {
+  +splitInternalSecurity(world, pool, share) : { actions, notes, strength }
+}
+class ConfederationSecessionMilitaryService865 <<service>> {
+  +loadMemberGarrisonStance(simulationId, confederationStateId) : member[]
+}
+GeneralPeacePlanner811 --> GeneralMemberUnrest865 : applyMemberUnrest
+GeneralPeaceDistrictAssign812 --> GeneralMemberUnrest865 : weightedShares, districtWeight
+GeneralMoveFightPlanner393 --> GeneralInternalSecurity866 : rat, rezerva
+GeneralMoveFightPlanner393 --> GeneralMemberUnrest865 : unrestNote
+GeneralInternalSecurity866 --> GeneralMemberUnrest865
+GeneralWorldRepository392 --> ConfederationSecessionMilitaryService865 : world.memberUnrest
+
 @enduml
