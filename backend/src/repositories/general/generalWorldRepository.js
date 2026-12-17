@@ -16,7 +16,7 @@ import {
   loadSharedGroupRows,
   loadSharedMovement
 } from './generalWorldShared.js';
-import { loadSecessionMilitaryPressure } from '../../services/confederation/confederationSecessionMilitaryService.js';
+import { loadMemberGarrisonStance, loadSecessionMilitaryPressure } from '../../services/confederation/confederationSecessionMilitaryService.js';
 import { loadGuerrillaWorld } from './generalGuerrillaWorld.js';
 import { loadUnRiskCities } from '../un/unRiskCityRepository.js';
 
@@ -151,6 +151,7 @@ async function loadGeneralWorld(simulationId, armyId) {
     stateNames,
     sectorDeficit: false,
     forceTargetFactor,
+    memberUnrest: await loadMemberGarrisonStance(simulationId, stateId),
     guerrilla: await loadGuerrillaWorld(simulationId, stateId, relations, cityRows)
   };
 }

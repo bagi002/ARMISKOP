@@ -15602,6 +15602,45 @@
     daje bar pola trazenog smanjenja (zaokruzeno navise). Zato ostvariv
     zahtjev ne pada na pravilu REQ-SW-833, ciji prag od 50% ostaje.
 
+- id: REQ-SW-865
+  name: Raspored vojske KF u miru prema stanju u republikama
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #339. Vojska konfederacije u miru rasporedjuje kopnene jedinice i
+    prema stanju u republikama, kao preventivu. (1) Svijet generala KF dobija
+    za svaku republiku zelju za nezavisnoscu, sklonost jakoj KF (powerBias) i
+    odnos KF-republika; vojska koja nije KF nema te podatke i raspored joj se
+    ne mijenja. (2) Napetost republike (0..1) = 0.65 x dio zelje + 0.35 x dio
+    odnosa. Dio zelje raste od 30% (0) do 80% (1); dio odnosa raste od odnosa
+    +10 (0) do -60 (1). (3) Faktor garnizona republike je 1 + 0.9 x napetost
+    (najvise 1.9). Lojalna republika (napetost 0 i powerBias bar 15) ima
+    faktor 0.7. (4) Tezina svakog grada republike mnozi se faktorom; grad uz
+    neprijateljsku granicu ne pada ispod tezine 1, pa spoljna granica ne
+    ostaje bez prednosti. (5) Vojni okrug (REQ-SW-812) dobija udio jedinica
+    srazmjeran prosjecnom faktoru svojih gradova, uz najmanje 2 jedinice po
+    okrugu (jezgro brigade) kada vojska ima bar 2 jedinice po okrugu. Bez
+    razlike u faktorima udio ostaje jednak kao ranije. Unutar okruga visak
+    ide u gradove sa vecom tezinom (REQ-SW-530). Brigade se ne razbijaju:
+    pomjeraju se samo slobodne jedinice i nove jedinice. (6) Izvjestaj
+    generala ima belesku "Unutrasnja sigurnost KF" sa faktorom, zeljom i
+    odnosom pojacanih i lojalnih republika.
+
+- id: REQ-SW-866
+  name: Unutrasnja sigurnost KF u ratu iz rezerve
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #339. Kada je vojska KF u ratu i drzi rezervu (udio rezerve veci
+    od 0), za svaku republiku sa napetoscu bar 0.5 (REQ-SW-865) koja nije
+    strana u ratu izdvaja po jednu kopnenu jedinicu u sredisnji grad te
+    republike. Najvise 3 republike (najveca napetost prva) i ukupno najvise
+    pola planirane rezerve; front ne gubi snage preko udjela rezerve.
+    Jedinica koja je vec tamo (15 km) ili tamo ide ostaje na zadatku.
+    Izdvojena snaga se racuna u rezervu, pa ostatak rezerve ide u bazni grad
+    kao ranije. Izvjestaj generala navodi republike i gradove unutrasnje
+    sigurnosti.
+
 - id: REQ-SW-852
   name: Pregledan odgovor KF na predlog clanice
   status: In Review

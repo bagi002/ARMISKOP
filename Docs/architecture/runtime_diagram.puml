@@ -5619,4 +5619,22 @@ Cabinet850 -> KF849 : applyForeignConsent
 KF849 -> Policy849 : politika za godinu
 KF849 -> KF849 : decideRightsDemand (otpor politike, najmanji korak, mali korak uz toleranciju, bar pola ostvarivog zahtjeva)
 
+' REQ-SW-865/866: raspored vojske KF prema stanju u republikama (Issue #339)
+participant "loadGeneralWorld" as World865
+participant "loadMemberGarrisonStance" as Stance865
+participant "planMoveFight" as MoveFight865
+participant "generalMemberUnrest" as Unrest865
+participant "splitInternalSecurity" as Security866
+World865 -> Stance865 : vojska KF (is_confederation)
+Stance865 --> World865 : memberUnrest [zelja, powerBias, odnos KF-republika]
+alt mir
+  MoveFight865 -> Unrest865 : applyMemberUnrest(gradovi): tezina x faktor (0.7-1.9, granica >= 1)
+  MoveFight865 -> Unrest865 : weightedShares po okrugu (srazmjerno, najmanje 2)
+  MoveFight865 --> MoveFight865 : beleska "Unutrasnja sigurnost KF"
+else rat i rezerva > 0
+  MoveFight865 -> Security866 : republike sa napetoscu >= 0.5, nisu neprijatelj (najvise 3)
+  Security866 --> MoveFight865 : po 1 jedinica u sredisnji grad, najvise pola rezerve
+  MoveFight865 -> MoveFight865 : splitReserve(ostatak rezerve -> bazni grad)
+end
+
 @enduml

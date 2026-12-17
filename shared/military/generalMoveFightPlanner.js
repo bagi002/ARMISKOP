@@ -6,15 +6,18 @@ import { buildGoalSectors } from './generalSectorPlanner.js';
 import { planBattles } from './generalBattlePlanner.js';
 import { planPeaceDeployment } from './generalPeacePlanner.js';
 import { planGuerrillaMoves } from './generalGuerrillaPlanner.js';
+import { splitInternalSecurity } from './generalInternalSecurity.js';
+import { unrestNote } from './generalMemberUnrest.js';
 import { ARRIVED_KM, assignSectors, moveAction } from './generalSectorAssign.js';
 import { unPeaceOrders } from './unPeacePlanner.js';
 
 // general.moveFight (REQ-SW-392..394, REQ-SW-559): bitke, rezerva, dodjela sektorima i avijacija.
 
-function splitReserve(world, pool, share) {
+// already: snaga vec izdvojena iz rezerve (unutrasnja sigurnost KF, REQ-SW-866).
+function splitReserve(world, pool, share, already = 0) {
   const ground = pool.filter((block) => block.kind === 'ground');
-  const total = ground.reduce((sum, block) => sum + block.strength, 0);
-  const goal = total * share;
+  const total = ground.reduce((sum, block) => sum + block.strength, 0) + already;
+  const goal = total * share - already;
   const reserve = [];
   let kept = 0;
   const byBase = world.baseCell === null ? [] : [...ground].sort((left, right) => distanceKm(world, left.cell, world.baseCell) - distanceKm(world, right.cell, world.baseCell));
@@ -48,7 +51,7 @@ function peaceOrders(world, pool, goals, notes) {
   const formationExtra = resolveFreeBlocks(world, { includeFormation: true })
     .filter((block) => block.zone === 'formation' && !block.unitIds.some((id) => activeIds.has(id)));
   const combined = toUnitBlocks(world, pool.concat(formationExtra));
-  const { assignments, sectors, districts = [], airDefense, unassigned } = planPeaceDeployment(world, combined, goals);
+  const { assignments, sectors, districts = [], airDefense, unrest = [], unassigned } = planPeaceDeployment(world, combined, goals);
   const units = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
   const actions = assignments.flatMap(({ block, sector }) => {
     const payload = { type: 'garrison', targetCityId: sector.cityId };
@@ -73,6 +76,8 @@ function peaceOrders(world, pool, goals, notes) {
     const hqs = districts.map(({ hq, units: count }) => `${hq.label} (${count})`).join(', ');
     notes.push(`Vojni okruzi: ${districts.length}; sjedišta i broj jedinica: ${hqs}.`);
   }
+  const unrestLine = unrestNote(unrest);
+  if (unrestLine) notes.push(unrestLine);
   if (covered.length) {
     const names = covered.slice(0, 8).map(({ label }) => label).join(', ');
     notes.push(`Gradovi sa planiranim garnizonom: ${names}${covered.length > 8 ? '…' : ''}.`);
@@ -96,17 +101,20 @@ function planMoveFight(world, params) {
   const defendGoal = goals.find((goal) => goal.kind === 'defend_state');
   const atPeace = world.enemyStates.size === 0 && params.peaceBorderWatch !== false;
   const share = atPeace ? 0 : (defendGoal?.params?.reserveSharePercent ?? params.reserveSharePercent) / 100;
-  const reserve = splitReserve(world, pool, share);
+  const security = splitInternalSecurity(world, pool, share);
+  const reserve = splitReserve(world, pool, share, security.strength);
   const sectorGoals = atPeace ? goals.filter((goal) => goal.kind !== 'prepare_attack') : goals;
   const { sectors, notes } = buildGoalSectors(world, sectorGoals);
   const strategic = sectors.filter((sector) => sector.strategic);
   const regular = sectors.filter((sector) => !sector.strategic);
+  notes.push(...security.notes);
   const total = pool.concat(reserve).filter((block) => block.kind === 'ground').reduce((sum, block) => sum + block.strength, 0);
   const helpGoal = goals.find((goal) => goal.kind === 'help_ally');
   const helpCap = helpGoal ? total * (Number(helpGoal.params.sharePercent) || 0) / 100 : 0;
   const shortages = [];
   const actions = [
     ...battlePlan.actions,
+    ...security.actions,
     ...assignSectors(world, strategic, reserve, params, { helpCap: 0, fixedUnits, shortages }),
     ...assignSectors(world, regular, pool, params, { helpCap, fixedUnits, shortages }),
     ...reserveOrders(world, reserve)
