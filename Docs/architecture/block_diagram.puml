@@ -3442,4 +3442,15 @@ Assign812 --> Unrest865 : weightedShares (udio okruga, najmanje 2)
 GeneralPlanners392 --> Security866 : splitInternalSecurity prije splitReserve
 Security866 --> Unrest865 : napetost >= 0.5, republika nije neprijatelj
 
+' REQ-SW-860..864: uskladjeno otcjepljenje republika (Issue #338)
+component "secessionCoalitionPolicy (shared)\n(sansa sa saveznicima i stranom podrskom, talas bloka)" as CoalitionPolicy860
+component "secessionCoalitionService\n(odlaganje usamljenog proglasenja, lobiranje)" as Coalition860
+component "secessionCoalitionRepository\n(dogovori republika, strane drzave)" as CoalitionData860
+ForeignTurn434 --> Coalition860 : planSecessionTiming / secession_coordination
+Coalition860 --> CoalitionPolicy860
+Coalition860 --> CoalitionData860
+Moment787 --> CoalitionPolicy860 : findBlocWave (6 poteza, zelja 50%)
+Moment787 --> CoalitionData860 : dogovori republike
+Coalition860 --> DB : secession_coordination (+2), secession_pact (+5, hronika), secession_foreign_lobby (+3), zelja saveznika +1
+
 @enduml

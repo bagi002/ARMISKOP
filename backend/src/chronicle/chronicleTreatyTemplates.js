@@ -33,6 +33,10 @@ const treatyTemplates = {
   ],
   diplo_alliance_refused: [
     (p) => ({ title: `${p.first.name} ostavila saveznika na cjedilu`, body: `${p.note}. ${p.second.name} je napadnuta, a pomoc nije stigla.` })
+  ],
+  diplo_secession_pact: [
+    (p) => ({ title: `${p.first.name} i ${p.second.name} uskladjuju korake ka nezavisnosti`, body: `${p.note}. Republike cekaju pravi trenutak da zajedno krenu.` }),
+    (p) => ({ title: `Savez republika: ${p.first.name} - ${p.second.name}`, body: `${p.note}. Prva koja proglasi nezavisnost racuna na podrsku druge.` })
   ]
 };
 

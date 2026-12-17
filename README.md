@@ -1809,6 +1809,11 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   ne daju novu priliku. Procjena koristi trenutne poene direktnih vojski KF i lojalnih clanica.
 - Sto KF manje popusta (visok doprinos, bez vojske i UN), zelja za nezavisnoscu iznad 50% brze raste i ide do 20
   bodova iznad istorijskog cilja (REQ-SW-788).
+- Uskladjeno otcjepljenje (Issue #338, REQ-SW-860..864): AI republika ne proglasava nezavisnost sama i slaba. Sansa =
+  udio snage republike i saveznika (clanice sa zeljom >= 55%; puna snaga od 70% ili uz dogovor, inace pola) prema KF
+  sa lojalnim clanicama, +5 p.p. po savezniku i po stranoj drzavi sa odnosom >= 25 (najvise po 3). Ispod 40% ceka.
+  Dok ceka (zelja >= 70%, odnos < 30) lobira: saveznici +2 odnosa i +1 zelje (do 70%), dogovor o zajednickom izlasku
+  (+5, u hronici), tri strane drzave +3. Kad saveznik iz dogovora proglasi, ostali ga slijede 6 poteza vec od 50%.
 - Popravka zatecene partije BALKANIKA (253): `node backend/scripts/repairCroatiaWar253.js` (plan), sa `--apply` upis
   uz kopiju baze. Igra mora biti ugasena.
 

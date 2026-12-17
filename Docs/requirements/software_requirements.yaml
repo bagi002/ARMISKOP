@@ -15658,3 +15658,70 @@
     prikazuju detail kao naslove i liste, a ispod Posljedice (promjena
     odnosa KF-clanica). Bez slike "prije" (npr. istek roka) prikazuju se
     samo ishod i trazeno. Ekonomska i pregovaracka pravila se ne mijenjaju.
+
+- id: REQ-SW-860
+  name: Procjena sanse otcjepljenja sa saveznicima i stranom podrskom
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338. AI republika prije redovnog proglasenja nezavisnosti (prag
+    odnosa ili ujedinjenje sa maticom, planConfederation) procjenjuje sansu.
+    Saveznici su druge clanice iste KF sa zeljom za nezavisnoscu od bar 55%.
+    Saveznik sa zeljom od bar 70% ili sa dogovorom (REQ-SW-862) donosi punu
+    snagu direktnih vojski, ostali pola. Protivnik je KF sa lojalnim
+    clanicama (REQ-SW-760), bez saveznika. Sansa = 100 * snaga koalicije /
+    (snaga koalicije + snaga KF), plus 5 p.p. po savezniku (najvise 3) i
+    5 p.p. po stranoj drzavi van KF sa odnosom bar 25 prema republici
+    (najvise 3), najvise 95%. Republika bez vojske nema sansu (0%) bez
+    saveznika.
+
+- id: REQ-SW-861
+  name: Usamljena slaba republika odlaze proglasenje
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338. Ako je sansa iz REQ-SW-860 manja od 40%, AI republika ne
+    proglasava nezavisnost po pragu odnosa ni radi ujedinjenja, vec ceka
+    saveznike (izvjestaj ministra: "Otcjepljenje odlozeno: sansa X% (sama
+    Y%, saveznici ...)"). Primjer: republika 100 poena protiv KF 400 ima 20%
+    i ceka; sa saveznikom od 70% (60 poena) i saveznikom od 60% (80 poena)
+    ima 43% i proglasava. Nema fiksnog perioda cekanja (REQ-SW-786): prilike
+    iz REQ-SW-787 / REQ-SW-839 (KF u ratu, slaba KF, druga clanica ratuje)
+    ostaju i ne traze ovu procjenu. Razlog proglasenja sadrzi sansu i
+    saveznike.
+
+- id: REQ-SW-862
+  name: Dogovor i lobiranje republika koje teze nezavisnosti
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338. AI republika sa zeljom od bar 70% i odnosom sa KF ispod 30
+    koja ovog poteza ne proglasava nezavisnost lobira kroz
+    foreign.confederation: sa svakim saveznikom (REQ-SW-860) odnos +2
+    (dogadjaj "Uskladjivanje republika za nezavisnost", jednom po potezu za
+    par), a savezniku ispod 70% zelja raste za 1. Sa saveznikom bez dogovora
+    sklapa dogovor o zajednickom izlasku iz KF (dogadjaj secession_pact,
+    odnos +5, jednom po paru i KF); dogovor se objavljuje u hronici.
+
+- id: REQ-SW-863
+  name: Talas proglasenja unutar dogovora republika
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338, nadogradjuje REQ-SW-839. Kada republika sa kojom AI republika
+    ima dogovor (REQ-SW-862) proglasi nezavisnost, to je prilika narednih 6
+    poteza (ili dok ratuje za nezavisnost). AI republika je tada koristi vec
+    sa zeljom od 50% i odnosom sa KF ispod 30, bez procjene sanse; razlog
+    navodi "iz dogovora republika ..., talas". Prisilno vracena republika
+    (Issue #197) i dalje trazi odnos snaga ispod 1.2.
+
+- id: REQ-SW-864
+  name: Lobiranje stranih drzava za podrsku nezavisnosti
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338. Uz REQ-SW-862 republika svakog poteza lobira kod najvise 3
+    strane drzave van KF (ne clanice ni ranije republike KF) sa najboljim
+    nenegativnim odnosom: odnos +3 (dogadjaj "Lobiranje za podrsku
+    nezavisnosti", jednom po potezu za par). Strane drzave sa odnosom bar 25
+    povecavaju sansu iz REQ-SW-860.
