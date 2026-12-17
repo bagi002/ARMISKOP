@@ -4,14 +4,25 @@ import test from 'node:test';
 const education = await import('../../shared/education/index.js');
 const { computeKnowledgeByState } = await import('../src/services/education/knowledgeIndexService.js');
 
-test('indeks znanja: univerziteti 10 + 5 po nivou, inzenjeri 2 + nivo, po drzavi rada', () => {
+test('indeks znanja: univerziteti 10 + 5 po nivou, inzenjeri 1.25 x nivo, po drzavi rada', () => {
   const byState = education.buildKnowledgeByState(
     [{ stateId: 1, level: 2 }],
     [{ workStateId: 1, level: 1 }, { workStateId: 1, level: 3 }, { workStateId: 2, level: 1 }]
   );
-  assert.deepEqual(byState.get(1), { index: 28, universityCount: 1, universityLevels: 2, engineerCount: 2, engineerLevels: 4 });
-  assert.equal(byState.get(2).index, 3);
-  assert.equal(education.sumKnowledge([byState.get(1), byState.get(2)]).index, 31);
+  assert.deepEqual(byState.get(1), { index: 25, universityCount: 1, universityLevels: 2, engineerCount: 2, engineerLevels: 4 });
+  assert.equal(byState.get(2).index, 1.25);
+  assert.equal(education.sumKnowledge([byState.get(1), byState.get(2)]).index, 26.25);
+});
+
+test('indeks znanja: inzenjer vrijedi srazmjerno nivou (#350)', () => {
+  const points = [2, 10, 12].map(education.resolveEngineerKnowledgePoints);
+  assert.deepEqual(points, [2.5, 12.5, 15]);
+  assert.equal(points[1] / points[0], 5, 'nivo 10 vrijedi 5 puta vise od nivoa 2');
+  // Pri prosjecnom nivou oko 8 ukupan doprinos ostaje kao ranije (2 + nivo = 10).
+  assert.equal(education.resolveEngineerKnowledgePoints(8), 10);
+  const low = education.buildKnowledgeByState([], Array.from({ length: 4 }, () => ({ workStateId: 1, level: 2 })));
+  const high = education.buildKnowledgeByState([], [{ workStateId: 1, level: 10 }]);
+  assert.ok(high.get(1).index > low.get(1).index, 'jedan inzenjer nivoa 10 vrijedi vise od cetiri inzenjera nivoa 2');
 });
 
 test('indeks znanja: svetski prosek, prag odliva i mnozilac ponude', () => {

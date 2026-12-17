@@ -1,8 +1,10 @@
 // Indeks znanja drzave (REQ-SW-261): univerziteti koji rade (broj i nivo) i inzenjeri koji rade u drzavi (broj i nivo).
 const KNOWLEDGE_UNIVERSITY_BASE = 10;
 const KNOWLEDGE_UNIVERSITY_PER_LEVEL = 5;
-const KNOWLEDGE_ENGINEER_BASE = 2;
-const KNOWLEDGE_ENGINEER_PER_LEVEL = 1;
+// Inzenjer vrijedi srazmjerno nivou, bez fiksne osnove (Issue #350): nivo 2 = 2.5, nivo 12 = 15 bodova.
+// 1.25 po nivou cuva ukupan doprinos inzenjera kao ranije (2 + nivo) pri prosjecnom nivou oko 8.
+const KNOWLEDGE_ENGINEER_BASE = 0;
+const KNOWLEDGE_ENGINEER_PER_LEVEL = 1.25;
 // Seljenje: ispod 50% svetskog proseka indeksa inzenjeri traze bolju sredinu; ponuda u drzavi se mnozi sa 0,75-1,5.
 const KNOWLEDGE_DRAIN_THRESHOLD = 0.5;
 const KNOWLEDGE_PULL_BASE = 0.75;
@@ -11,6 +13,13 @@ const KNOWLEDGE_PULL_MAX_RATIO = 3;
 
 function level(value) {
   return Math.max(1, Math.floor(Number(value) || 1));
+}
+
+const round2 = (value) => Math.round(value * 100) / 100;
+
+// Bodovi jednog inzenjera u indeksu znanja.
+function resolveEngineerKnowledgePoints(engineerLevel) {
+  return round2(KNOWLEDGE_ENGINEER_BASE + KNOWLEDGE_ENGINEER_PER_LEVEL * level(engineerLevel));
 }
 
 function emptyEntry() {
@@ -34,14 +43,14 @@ function buildKnowledgeByState(universities, engineers) {
     const target = entry(engineer.workStateId);
     target.engineerCount += 1;
     target.engineerLevels += level(engineer.level);
-    target.index += KNOWLEDGE_ENGINEER_BASE + KNOWLEDGE_ENGINEER_PER_LEVEL * level(engineer.level);
+    target.index = round2(target.index + resolveEngineerKnowledgePoints(engineer.level));
   });
   return byState;
 }
 
 function sumKnowledge(entries) {
   return entries.reduce((sum, item) => ({
-    index: sum.index + item.index,
+    index: round2(sum.index + item.index),
     universityCount: sum.universityCount + item.universityCount,
     universityLevels: sum.universityLevels + item.universityLevels,
     engineerCount: sum.engineerCount + item.engineerCount,
@@ -82,6 +91,7 @@ export {
   KNOWLEDGE_UNIVERSITY_PER_LEVEL,
   buildKnowledgeByState,
   isKnowledgeDrainRisk,
+  resolveEngineerKnowledgePoints,
   resolveKnowledgePull,
   resolveKnowledgeRatio,
   resolveWorldKnowledgeAverage,

@@ -2109,6 +2109,7 @@ EduTurn248 -> EduShared244 : rollGraduateSkillByWeights(tezine univerziteta)
 participant "knowledgeIndexService" as Knowledge261
 EduTurn248 -> Knowledge261 : computeKnowledgeByState (posle diplomaca, pre trzista rada)
 Knowledge261 --> EduTurn248 : indeks po drzavi; svetski prosek naseljenih drzava
+note right of Knowledge261 : inzenjer 1,25 x nivo (srazmjerno nivou, #350); univerzitet 10 + 5 x nivo
 EduTurn248 -> EduShared244 : planEngineerMigration({..., worldKnowledge})
 Turn248 -> Knowledge261 : recordTurnSnapshot -> loadStateKnowledge
 Knowledge261 -> Db244 : simulation_state_turn_stats.knowledge_index (konfederacija = zbir clanica)

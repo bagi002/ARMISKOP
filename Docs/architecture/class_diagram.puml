@@ -6794,7 +6794,8 @@ UniversityReadService244 --> UniversitySkillWeights260 : skillShares
 UniversityCard249 --> UniversityFocusEditor260 : onUpdate(id, {skillWeights})
 ' REQ-SW-261: indeks znanja drzave
 class KnowledgeIndexPolicy261 <<shared/education>> {
-  +buildKnowledgeByState(universities, engineers): univerzitet 10 + 5 x nivo, inzenjer 2 + nivo
+  +buildKnowledgeByState(universities, engineers): univerzitet 10 + 5 x nivo, inzenjer 1,25 x nivo (#350)
+  +resolveEngineerKnowledgePoints(level): 1,25 x nivo
   +sumKnowledge(entries)
   +resolveWorldKnowledgeAverage(indexes)
   +resolveKnowledgeRatio(index, average)

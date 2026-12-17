@@ -91,6 +91,7 @@ export {
   KNOWLEDGE_UNIVERSITY_PER_LEVEL,
   buildKnowledgeByState,
   isKnowledgeDrainRisk,
+  resolveEngineerKnowledgePoints,
   resolveKnowledgePull,
   resolveKnowledgeRatio,
   resolveWorldKnowledgeAverage,

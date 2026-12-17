@@ -1245,7 +1245,7 @@ EduShared244 --> Weights260
 FocusEditor260 ..> EduApi244 : PATCH {skillWeights}
 EduTurn248 --> Weights260 : vestina diplomca
 ' REQ-SW-261: indeks znanja drzave
-component "knowledgeIndexPolicy (shared/education)\n(univerzitet 10 + 5 x nivo, inzenjer 2 + nivo,\nprosek, prag 50%, mnozilac 0,75-1,5)" as Knowledge261
+component "knowledgeIndexPolicy (shared/education)\n(univerzitet 10 + 5 x nivo, inzenjer 1,25 x nivo (#350),\nprosek, prag 50%, mnozilac 0,75-1,5)" as Knowledge261
 component "StateVitals + StateKnowledgeIndex\n(plocica indeksa -> kartica Obrazovanje, skala prema proseku, izvori)" as KnowledgeUi261
 KnowledgeUi261 ..> StateEdu250
 component "knowledgeIndexService\n(bez okupiranih gradova, konfederacija = zbir, rang)" as KnowledgeSvc261
