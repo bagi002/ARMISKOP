@@ -1,0 +1,50 @@
+import { buildBudgetRequest, recommendEducation } from '../../../../shared/confederation/index.js';
+import { PREMIER_POST, normalizePremierParams } from '../../../../shared/government/index.js';
+import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
+import { loadBudgetShares } from '../../repositories/simulationStateBudgetPotRepository.js';
+import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
+
+// Sadrzaj budzetskog zahtjeva KF republici (REQ-SW-856, REQ-SW-873..876, Issue #345): kase, preporuka
+// za obrazovanje i univerzitete, raspodjela republike pri slanju i potez provjere ispunjenja.
+
+async function loadBudgetCycleTurns(stateId) {
+  const option = await loadMandateOptionState(stateId, 'premier.budget', PREMIER_POST);
+  return normalizePremierParams('premier.budget', option.params).cycleTurns;
+}
+
+// (memberId, confederationId) -> { universityCount, kfPaidUniversities }
+async function loadUniversityStats(simulationId) {
+  const universities = await listSimulationUniversities(simulationId);
+  return (memberId, confederationId) => {
+    const own = universities.filter((university) => Number(university.stateId) === Number(memberId));
+    return {
+      universityCount: own.length,
+      kfPaidUniversities: own.filter((university) => Number(university.upkeepStateId) === Number(confederationId)).length
+    };
+  };
+}
+
+function resolveMemberEducation(member, confederationId, universityStats) {
+  return recommendEducation({ universityControl: member.universityControl, ...universityStats(member.stateId, confederationId) });
+}
+
+// Payload ili null (republika daje skoro sve). pots = null znaci preporucene kase.
+async function buildMemberBudgetRequest(simulationId, {
+  confederationId, confederationName, member, turnNumber, cycleTurns, pots = null, manual = false, universityStats
+}) {
+  const payload = buildBudgetRequest({
+    confederationId, confederationName, memberId: member.stateId, memberName: member.name,
+    contributionPercent: member.contributionPercent, turnNumber, cycleTurns, pots,
+    education: resolveMemberEducation(member, confederationId, universityStats)
+  });
+  if (!payload) return null;
+  return {
+    ...payload,
+    manual: Boolean(manual),
+    // Provjera ispunjenja poslije jednog budzetskog ciklusa republike (REQ-SW-876).
+    baselineShares: await loadBudgetShares(member.stateId),
+    checkTurn: Number(turnNumber) + await loadBudgetCycleTurns(member.stateId)
+  };
+}
+
+export { buildMemberBudgetRequest, loadBudgetCycleTurns, loadUniversityStats, resolveMemberEducation };

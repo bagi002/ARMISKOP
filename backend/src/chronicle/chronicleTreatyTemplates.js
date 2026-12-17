@@ -36,10 +36,20 @@ const treatyTemplates = {
   ],
   // Budzetski zahtjevi KF republikama (REQ-SW-858); first je republika, second konfederacija.
   diplo_confederation_budget_request_accepted: [
-    (p) => ({ title: `${p.first.name} preuzima infrastrukturu i fabrike`, body: `${p.note}. ${p.second.name} sada vise ulaze u vojsku.` })
+    (p) => ({ title: `${p.first.name} preuzima dio budzeta konfederacije`, body: `${p.note}. ${p.second.name} sada vise ulaze u vojsku.` })
   ],
   diplo_confederation_budget_request_ignored: [
     (p) => ({ title: `${p.first.name} se oglusila o zahtjev konfederacije`, body: `${p.note}. Odnosi sa konfederacijom ${p.second.name} su zahladili.` })
+  ],
+  // Provjera ispunjenja budzetskih zahtjeva KF (REQ-SW-876, REQ-SW-877).
+  diplo_confederation_budget_request_fulfilled: [
+    (p) => ({ title: `${p.first.name} drzi rijec konfederaciji`, body: `${p.note}. Konfederacija ${p.second.name} je zadovoljna.` })
+  ],
+  diplo_confederation_budget_request_partial: [
+    (p) => ({ title: `${p.first.name} tek djelimicno slijedi zahtjev konfederacije`, body: `${p.note}. U konfederaciji ${p.second.name} traze vise.` })
+  ],
+  diplo_confederation_budget_request_unfulfilled: [
+    (p) => ({ title: `${p.first.name} ne ulaze kako je obecala konfederaciji`, body: `${p.note}. Odnosi sa konfederacijom ${p.second.name} su zahladili.` })
   ],
   diplo_secession_pact: [
     (p) => ({ title: `${p.first.name} i ${p.second.name} uskladjuju korake ka nezavisnosti`, body: `${p.note}. Republike cekaju pravi trenutak da zajedno krenu.` }),

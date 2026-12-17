@@ -126,3 +126,9 @@
 
 /* Pravila republika na Ekonomiji KF: stav samo za citanje. */
 .confederation-rules-card .stance-gauges { min-width: 18rem; }
+
+/* Budzetski zahtjevi KF republikama (REQ-SW-878): izbor kasa, odgovor i ispunjenje. */
+.confederation-budget-requests-card .budget-request-pots { display: flex; flex-direction: column; gap: 2px; }
+.confederation-budget-requests-card .budget-request-pots label { display: inline-flex; align-items: center; gap: 6px; }
+.budget-request-compliance { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.budget-request-history { margin-top: var(--ui-space-3, 12px); }

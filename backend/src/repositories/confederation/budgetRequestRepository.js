@@ -1,4 +1,4 @@
-import { all } from '../../config/database.js';
+import { all, run } from '../../config/database.js';
 import { BUDGET_REQUEST_KIND } from '../../../../shared/confederation/budgetRequestPolicy.js';
 import { PENDING_DECISION_STATUS } from '../../../../shared/government/index.js';
 
@@ -45,4 +45,18 @@ async function listConfederationBudgetRequests(simulationId, confederationId) {
   return rows.map(mapRow);
 }
 
-export { findActiveBudgetRequest, listConfederationBudgetRequests };
+// Svi zahtjevi u partiji (provjera ispunjenja po potezu, REQ-SW-876).
+async function listSimulationBudgetRequests(simulationId) {
+  const rows = await all('SELECT * FROM simulation_pending_decisions WHERE simulation_id = ? AND kind = ? ORDER BY id;', [simulationId, BUDGET_REQUEST_KIND]);
+  return rows.map(mapRow);
+}
+
+// Ishod provjere ispunjenja se cuva u payload-u zahtjeva (provjera se radi jednom, a niz oglusivanja ga cita).
+async function saveBudgetRequestCompliance(requestId, compliance) {
+  await run(
+    "UPDATE simulation_pending_decisions SET payload_json = json_set(COALESCE(payload_json, '{}'), '$.compliance', json(?)) WHERE id = ?;",
+    [JSON.stringify(compliance), Number(requestId)]
+  );
+}
+
+export { findActiveBudgetRequest, listConfederationBudgetRequests, listSimulationBudgetRequests, saveBudgetRequestCompliance };

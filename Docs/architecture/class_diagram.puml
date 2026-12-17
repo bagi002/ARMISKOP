@@ -12679,4 +12679,64 @@ note bottom of ConfederationFundingPolicy855
   Doprinos (REQ-SW-739) se ne mijenja; KF samo trosi drugacije.
 end note
 
+
+' REQ-SW-873..878 (Issue #345)
+class BudgetRequestPots873 <<shared>> {
+  +REQUEST_POTS = infrastructure, industry, education
+  +EDUCATION_BOOST {autonomous 0.6, guided 0.4, federal 0.2}
+  +NO_UNIVERSITY_BONUS = 0.2
+  +recommendEducation({universityControl, universityCount, kfPaidUniversities})
+  +recommendRequestPots(education)
+  +normalizeRequestPots(pots)
+  +describeRequestPots(pots)
+}
+class BudgetRequestCompliance876 <<shared>> {
+  +BUDGET_COMPLIANCE {raisePerPot 1, relation +1/-1/-4, streakStep -2, streakMaxSteps 3, persistentStreak 3}
+  +evaluateBudgetCompliance({pots, factors, baselineShares, currentShares})
+  +classifyBudgetRequest(request)
+  +countBudgetRequestMisses(previous)
+  +resolveBudgetMissPenalty(base, previousMisses)
+}
+class BudgetRequestPayloadService873 <<service>> {
+  +buildMemberBudgetRequest(simulationId, params)
+  +loadUniversityStats(simulationId)
+  +loadBudgetCycleTurns(stateId)
+}
+class BudgetRequestOutcomeService877 <<service>> {
+  +recordBudgetRequestOutcome(simulationId, request, accepted, turn, known)
+  +settleBudgetRequests(simulationId, requests, turnNumber)
+  +executeConfederationBudgetRequest(simulationId, decision, turnNumber)
+}
+class BudgetRequestComplianceService876 <<service>> {
+  +checkBudgetRequestCompliance(simulationId, turnNumber) : Map<kfId, texts>
+}
+class BudgetRequestManualService874 <<service>> {
+  +sendManualBudgetRequestRecord(simulationId, kfId, body)
+}
+class BudgetRequestRecordService878 <<service>> {
+  +getConfederationBudgetRequestsRecord(simulationId, kfId)
+  +resolveBlockedReason(own, memberDelegated, turnNumber)
+}
+class ConfederationBudgetRequestsCard878 <<component>> {
+  +ConfederationBudgetRequestsCard({simulationId, stateId})
+  +ConfederationBudgetRequestHistory({history})
+}
+BudgetRequestPolicy856 --> BudgetRequestPots873
+BudgetRequestPayloadService873 --> BudgetRequestPolicy856
+BudgetRequestOutcomeService877 --> BudgetRequestCompliance876
+BudgetRequestComplianceService876 --> BudgetRequestCompliance876
+BudgetRequestComplianceService876 --> BudgetRequestOutcomeService877
+BudgetRequestComplianceService876 --> BudgetRequestRepository856
+BudgetRequestManualService874 --> BudgetRequestRecordService878
+BudgetRequestManualService874 --> BudgetRequestPayloadService873
+BudgetRequestManualService874 --> ConfederationBudgetRequestService856 : dispatchBudgetRequest
+ConfederationBudgetRequestService856 --> BudgetRequestOutcomeService877
+ConfederationBudgetRequestService856 --> BudgetRequestPayloadService873
+ConfederationBudgetRequestsCard878 ..> BudgetRequestRecordService878 : GET
+ConfederationBudgetRequestsCard878 ..> BudgetRequestManualService874 : POST
+note bottom of BudgetRequestCompliance876
+  Ispunjen: rast >= 1 poen po kasi ili zbir >= cilj (podrazumijevano x faktor).
+  Oglusivanje -3/-5/-7/-9, neispunjen -4/-6/-8/-10. Doprinos (REQ-SW-739) se ne mijenja.
+end note
+
 @enduml

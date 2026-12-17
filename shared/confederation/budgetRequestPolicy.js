@@ -1,4 +1,6 @@
-// Zahtjevi KF republikama za njihove budzete (REQ-SW-856..858, Issue #337).
+import { DEFAULT_REQUEST_POTS, describeRequestPots, recommendRequestPots } from './budgetRequestPots.js';
+
+// Zahtjevi KF republikama za njihove budzete (REQ-SW-856..858, Issue #337; kase i obrazovanje REQ-SW-873/875, #345).
 // Kad republika zadrzava dio prihoda, premijer KF trazi da ona preuzme infrastrukturu i fabrike,
 // da zbirni efekat bude kao da KF upravlja cijelim budzetom. Republika moze da se oglusi.
 const BUDGET_REQUEST_KIND = 'confederation_budget_request';
@@ -24,31 +26,41 @@ function resolveMemberDelegated(contributionPercent) {
   return round2(Math.max(0, Math.min(1, 1 - (Number(contributionPercent) || 0) / 100)));
 }
 
-function resolveMemberFactors(memberDelegated) {
-  return {
-    infrastructure: round2(1 + BUDGET_REQUEST.memberBoost.infrastructure * memberDelegated),
-    industry: round2(1 + BUDGET_REQUEST.memberBoost.industry * memberDelegated),
-    military: round2(1 - BUDGET_REQUEST.memberMilitaryEase * memberDelegated)
-  };
+const FACTOR_LABELS = Object.freeze({ infrastructure: 'infrastruktura', industry: 'industrija', education: 'obrazovanje', military: 'vojska' });
+
+// pots = trazene kase; obrazovanje nosi svoje pojacanje iz preporuke (educationBoost, REQ-SW-875).
+function resolveMemberFactors(memberDelegated, pots = DEFAULT_REQUEST_POTS, educationBoost = 0) {
+  const boostOf = (pot) => (pot === 'education' ? educationBoost : BUDGET_REQUEST.memberBoost[pot] ?? 0);
+  const factors = Object.fromEntries(pots.map((pot) => [pot, round2(1 + boostOf(pot) * memberDelegated)]));
+  return { ...factors, military: round2(1 - BUDGET_REQUEST.memberMilitaryEase * memberDelegated) };
+}
+
+function describeFactors(factors) {
+  return Object.entries(factors ?? {}).map(([key, value]) => `${FACTOR_LABELS[key] ?? key} x${value}`).join(', ');
 }
 
 // Payload zahtjeva ili null kada republika daje skoro sve (nema sta da preuzme).
-function buildBudgetRequest({ confederationId, confederationName, memberId, memberName, contributionPercent, turnNumber, cycleTurns }) {
+// pots: rucni izbor KF; bez njega infrastruktura i fabrike, plus obrazovanje kada ga preporuka trazi.
+function buildBudgetRequest({
+  confederationId, confederationName, memberId, memberName, contributionPercent, turnNumber, cycleTurns, pots = null, education = null
+}) {
   const memberDelegated = resolveMemberDelegated(contributionPercent);
   if (memberDelegated < BUDGET_REQUEST.minMemberDelegated) return null;
+  const chosen = pots ?? recommendRequestPots(education);
   return {
     confederationId: Number(confederationId), confederationName, memberId: Number(memberId), memberName,
-    contributionPercent: Number(contributionPercent), memberDelegated,
-    factors: resolveMemberFactors(memberDelegated),
+    contributionPercent: Number(contributionPercent), memberDelegated, pots: chosen,
+    factors: resolveMemberFactors(memberDelegated, chosen, education?.boost ?? 0),
+    ...(education?.note && chosen.includes('education') ? { educationNote: education.note } : {}),
     validUntilTurn: Number(turnNumber) + Math.max(1, Number(cycleTurns) || 1) * BUDGET_REQUEST.validCycles
   };
 }
 
 function describeBudgetRequest(payload) {
-  const { factors } = payload;
+  const education = payload.educationNote ? ` Preporuka: ${payload.educationNote}.` : '';
   return `${payload.confederationName} trazi od republike ${payload.memberName} (doprinos ${payload.contributionPercent}%) `
-    + `da preuzme infrastrukturu i fabrike: infrastruktura x${factors.infrastructure}, industrija x${factors.industry}, `
-    + `vojska x${factors.military} u republickom budzetu do poteza ${payload.validUntilTurn}.`;
+    + `da preuzme ${describeRequestPots(payload.pots)}: ${describeFactors(payload.factors)} u republickom budzetu `
+    + `do poteza ${payload.validUntilTurn}.${education}`;
 }
 
 // AI odluka republike: odnos prema KF, zelja za nezavisnoscu i teznja ka jakoj KF (powerBias).
@@ -69,12 +81,11 @@ function applyMemberBudgetRequest(situation, payload, turnNumber) {
   const base = situation ?? { factors: { military: 1, education: 1, industry: 1, infrastructure: 1, foreign: 1 }, reasons: [] };
   const factors = { ...base.factors };
   Object.entries(payload.factors).forEach(([key, value]) => { factors[key] = round2((factors[key] ?? 1) * value); });
-  const reason = `zahtjev KF ${payload.confederationName}: infrastruktura x${payload.factors.infrastructure}, `
-    + `industrija x${payload.factors.industry}, vojska x${payload.factors.military} (do poteza ${payload.validUntilTurn})`;
+  const reason = `zahtjev KF ${payload.confederationName}: ${describeFactors(payload.factors)} (do poteza ${payload.validUntilTurn})`;
   return { factors, reasons: [...(base.reasons ?? []), reason] };
 }
 
 export {
   BUDGET_REQUEST, BUDGET_REQUEST_KIND, applyMemberBudgetRequest, buildBudgetRequest, decideBudgetRequest,
-  describeBudgetRequest, resolveMemberDelegated, resolveMemberFactors
+  describeBudgetRequest, describeFactors, resolveMemberDelegated, resolveMemberFactors
 };

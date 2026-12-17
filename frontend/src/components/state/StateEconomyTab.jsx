@@ -5,6 +5,7 @@ import { resolveEconomyView, resolveEconomyViews, resolveLedgerKind } from '../.
 import { buildEconomyKpis, resolveShortage } from '../../utils/stateMoneyFlowUi';
 import { ErrorState, GameButton, GameTabs, LoadingState, StatTile } from '../ui';
 import ConfederationContributionsCard from './ConfederationContributionsCard';
+import ConfederationBudgetRequestsCard from './ConfederationBudgetRequestsCard';
 import ConfederationRulesCard from './ConfederationRulesCard';
 import StateBudgetPotsCard from './StateBudgetPotsCard';
 import StateLoansCard from './StateLoansCard';
@@ -21,7 +22,12 @@ function renderView(view, record, props) {
     return (
       <ConfederationContributionsCard simulationId={simulationId} stateId={stateId} members={record.confederationMembers ?? []}
         contributionsTotal={record.confederationContributionsTotal ?? 0} onChanged={onChanged}
-        rulesCard={<ConfederationRulesCard simulationId={simulationId} stateId={stateId} />} />
+        rulesCard={(
+          <>
+            <ConfederationRulesCard simulationId={simulationId} stateId={stateId} />
+            <ConfederationBudgetRequestsCard simulationId={simulationId} stateId={stateId} />
+          </>
+        )} />
     );
   }
   return <StateMoneyFlowView key={ledgerKind} record={record} initialLedgerKind={ledgerKind} hideLastTurn={hideLastTurn} />;

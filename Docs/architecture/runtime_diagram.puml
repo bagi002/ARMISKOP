@@ -5685,4 +5685,39 @@ alt budzet KF primijenjen
   end
 end
 
+
+' REQ-SW-874: rucni budzetski zahtjev igraca koji vodi KF (Issue #345)
+participant "ConfederationBudgetRequestsCard" as Card878
+participant "budgetRequestManualService" as Manual874
+participant "budgetRequestPayloadService" as Payload873
+participant "budgetRequestComplianceService" as Compliance876
+participant "premierTurnService (faza before)" as Turn876
+User -> Card878 : izbor kasa (infrastruktura, fabrike, obrazovanje*) + Posalji zahtjev
+Card878 -> Manual874 : POST /states/:kfId/confederation-budget-requests {memberStateId, pots}
+Manual874 -> Manual874 : resolveBlockedReason (na cekanju / isti potez / provjera u toku / doprinos > 85%)
+Manual874 -> Payload873 : buildMemberBudgetRequest (recommendEducation, baselineShares, checkTurn)
+Manual874 -> Request856 : dispatchBudgetRequest
+alt AI republika
+  Request856 -> Request856 : decideBudgetRequest -> accepted (+2) / ignored (-3, -2 po prethodnom oglusivanju zaredom)
+else igrac / GM
+  Request856 -> Request856 : odluka na cekanju
+end
+Manual874 --> Card878 : pregled clanica + istorija + poruka
+
+' REQ-SW-876/877: provjera ispunjenja u svakom potezu
+Turn876 -> Turn876 : premijeri (budzet vlada) faza before
+Turn876 -> Compliance876 : checkBudgetRequestCompliance(simulationId, turnNumber)
+Compliance876 -> Compliance876 : settleBudgetRequests (odbijeni/istekli zahtjevi igraca)
+loop prihvacen zahtjev, potez >= checkTurn, bez ishoda
+  Compliance876 -> Compliance876 : evaluateBudgetCompliance (raspodjela sada vs pri slanju)
+  alt ispunjen
+    Compliance876 -> DB : confederation_budget_request_fulfilled (+1)
+  else djelimicno
+    Compliance876 -> DB : confederation_budget_request_partial (-1)
+  else neispunjen
+    Compliance876 -> DB : confederation_budget_request_unfulfilled (-4, -2 po oglusivanju zaredom, najvise -10)
+  end
+end
+Compliance876 --> Turn876 : tekstovi -> izvjestaj premier.budget KF; hronika iz dogadjaja odnosa
+
 @enduml

@@ -5,6 +5,8 @@ import { insertMandateReport } from '../../repositories/government/mandateReport
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { addSkipped, createGeneralReport, finalizeReport } from '../general/generalReport.js';
 import { findPostHolder } from '../government/governmentHolder.js';
+import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
+import { checkBudgetRequestCompliance } from '../confederation/budgetRequestComplianceService.js';
 import { answerPeaceOffers } from './premierPeaceAnswerService.js';
 import { PREMIER_HANDLERS, loadPremierOptions, planPremierOption } from './premierPlanService.js';
 import { loadPremierWorld } from './premierWorldService.js';
@@ -67,10 +69,24 @@ async function writeReports(simulationId, reports, turnNumber) {
   }
 }
 
+// Poslije budzeta vlada: provjera ispunjenja budzetskih zahtjeva KF ide u izvjestaj budzeta premijera KF (REQ-SW-876).
+async function appendBudgetCompliance(simulationId, reports, turnNumber) {
+  try {
+    const texts = await withTransaction(() => checkBudgetRequestCompliance(simulationId, turnNumber));
+    for (const [stateId, lines] of texts) {
+      const report = reports.get(stateId)?.get('premier.budget');
+      if (report) lines.forEach((text) => report.actions.push({ text }));
+    }
+  } catch (error) {
+    console.error('Provjera budzetskih zahtjeva KF nije uradjena:', error);
+  }
+}
+
 // phase: 'before' | 'after'. U fazi "after" mir ide u dvije faze: prvo sve ponude, pa odgovori premijera.
 async function applyPremierTurns(simulationId, phase) {
   const turnNumber = await findSimulationTurnNumber(simulationId);
   const reports = await runPhase(simulationId, phase === 'before' ? PREMIER_BEFORE_ORDER : PREMIER_AFTER_ORDER, turnNumber);
+  if (phase === 'before') await appendBudgetCompliance(simulationId, reports, turnNumber);
   if (phase === 'after') {
     try {
       for (const [stateId, texts] of await answerPeaceOffers(simulationId)) {
