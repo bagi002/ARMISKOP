@@ -11090,9 +11090,17 @@ class RightsAnswerPolicy664 <<module>> {
   +describeRightsAnswer(payload)
 }
 class RightsAnswerRepository664 <<module>> {
-  +insertRightsAnswers(simulationId, turnNumber)
+  +insertRightsAnswers(simulationId, turnNumber, baselines)  ' REQ-SW-852
   +findLatestRightsDemand(simulationId, confederationId, memberId)
 }
+class RightsAnswerDetail852 <<module>> {
+  +buildRightsAnswerDetail(outcome, request, before, after)
+  +describeAnswerChange(row)
+  +describeAnswerDecline(row)
+}
+class RightsAnswerDetailView852 <<frontend>>
+RightsAnswerRepository664 ..> RightsAnswerDetail852
+RightsAnswerDetailView852 ..> RightsAnswerDetail852 : detail iz depese
 class RightsNegotiationRead664 <<module>> {
   +loadRightsNegotiation(simulationId, confederationId, memberId, player)
 }
@@ -12583,6 +12591,152 @@ ConcessionPolicy833 ..> ConfederationPolicy849 : contributionStepMin, university
 note bottom of ConfederationPolicy849
   Issue #332. Rights puls je godisnji (isRightsDemandPulse), a ustupci po
   politici idu svake druge godine (isConfederationPolicyPulse).
+end note
+
+' REQ-SW-865/866: raspored vojske KF prema stanju u republikama (Issue #339)
+class GeneralMemberUnrest865 <<module>> {
+  +memberTension(member) : { tension, factor, loyal }
+  +resolveMemberUnrest(world) : Map
+  +applyMemberUnrest(world, posts) : member[]
+  +districtWeight(district) : number
+  +weightedShares(total, weights) : number[]
+  +unrestNote(touched) : string
+}
+class GeneralInternalSecurity866 <<module>> {
+  +splitInternalSecurity(world, pool, share) : { actions, notes, strength }
+}
+class ConfederationSecessionMilitaryService865 <<service>> {
+  +loadMemberGarrisonStance(simulationId, confederationStateId) : member[]
+}
+GeneralPeacePlanner811 --> GeneralMemberUnrest865 : applyMemberUnrest
+GeneralPeaceDistrictAssign812 --> GeneralMemberUnrest865 : weightedShares, districtWeight
+GeneralMoveFightPlanner393 --> GeneralInternalSecurity866 : rat, rezerva
+GeneralMoveFightPlanner393 --> GeneralMemberUnrest865 : unrestNote
+GeneralInternalSecurity866 --> GeneralMemberUnrest865
+GeneralWorldRepository392 --> ConfederationSecessionMilitaryService865 : world.memberUnrest
+
+' REQ-SW-860..864: uskladjeno otcjepljenje republika (Issue #338)
+class SecessionCoalitionPolicy860 <<shared>> {
+  +SECESSION_COALITION {partnerDesireMin 55, openPartnerWeight 0.5, partnerBonus 5 (max 3), foreignBonus 5 (max 3), chanceMin 40, waveTurns 6, waveDesireMin 50}
+  +assessSecessionChance({ republicPoints, federalPoints, partners, foreignSupport })
+  +isSecessionCoordinator({ independenceDesire, relation })
+  +planSecessionCoordination({ partners, foreign })
+  +findBlocWave({ secessions, turnNumber, returnedTurn })
+}
+class SecessionCoalitionRepository860 <<repository>> {
+  +listSecessionPactPartnerIds(simulationId, confederationId, stateId)
+  +listOutsideStates(simulationId, excludeIds)
+}
+class SecessionCoalitionService860 <<service>> {
+  +loadSecessionCoalition(world, membership)
+  +planSecessionTiming(world, membership, declaring)
+  +executeSecessionCoordination(simulationId, world, action, turnNumber)
+}
+SecessionCoalitionService860 --> SecessionCoalitionPolicy860
+SecessionCoalitionService860 --> SecessionCoalitionRepository860
+SecessionOpportunityService787 --> SecessionCoalitionPolicy860 : findBlocWave (talas bloka)
+SecessionOpportunityService787 --> SecessionCoalitionRepository860 : dogovori republike
+SecessionOpportunityPolicy787 ..> SecessionCoalitionPolicy860 : waveDesireMin (bloc)
+note bottom of SecessionCoalitionService860
+  foreign.confederation: proglasenje po pragu odnosa ide samo uz sansu >= 40%;
+  inace republika lobira (secession_coordination +2, secession_pact +5 jednom,
+  secession_foreign_lobby +3) i ceka saveznike.
+
+' REQ-SW-855..858 (Issue #337)
+class ConfederationFundingPolicy855 <<shared>> {
+  +CONFEDERATION_FUNDING {minDelegated 0.05, desireCut infra/industry 1.5 edu 0.8, desireFloor 0.1, weightShift mil +2 infra/industry -0.8 edu -0.3}
+  +resolveConfederationFunding(members)
+  +resolveFundingScales(delegated)
+  +applyConfederationFunding(input, funding)
+}
+class BudgetRequestPolicy856 <<shared>> {
+  +BUDGET_REQUEST_KIND = confederation_budget_request
+  +BUDGET_REQUEST {minMemberDelegated 0.15, validCycles 2, memberBoost 0.8, memberMilitaryEase 0.3, accept, relation +2/-3}
+  +buildBudgetRequest(params)
+  +describeBudgetRequest(payload)
+  +decideBudgetRequest(stance)
+  +applyMemberBudgetRequest(situation, payload, turnNumber)
+}
+class ConfederationBudgetAdjust855 <<service>> {
+  +adjustConfederationBudgetInput(world, input, context, turnIncomes)
+}
+class ConfederationBudgetRequestService856 <<service>> {
+  +sendConfederationBudgetRequests(params)
+  +settleBudgetRequests(simulationId, requests, turnNumber)
+  +executeConfederationBudgetRequest(simulationId, decision, turnNumber)
+  +recordBudgetRequestOutcome(simulationId, request, accepted, turn)
+}
+class BudgetRequestRepository856 <<repository>> {
+  +findActiveBudgetRequest(simulationId, memberId, turnNumber)
+  +listConfederationBudgetRequests(simulationId, confederationId)
+}
+ConfederationBudgetAdjust855 --> ConfederationFundingPolicy855
+ConfederationBudgetAdjust855 --> BudgetRequestPolicy856
+ConfederationBudgetAdjust855 --> BudgetRequestRepository856
+ConfederationBudgetRequestService856 --> BudgetRequestPolicy856
+ConfederationBudgetRequestService856 --> BudgetRequestRepository856
+note bottom of ConfederationFundingPolicy855
+  Doprinos (REQ-SW-739) se ne mijenja; KF samo trosi drugacije.
+end note
+
+
+' REQ-SW-873..878 (Issue #345)
+class BudgetRequestPots873 <<shared>> {
+  +REQUEST_POTS = infrastructure, industry, education
+  +EDUCATION_BOOST {autonomous 0.6, guided 0.4, federal 0.2}
+  +NO_UNIVERSITY_BONUS = 0.2
+  +recommendEducation({universityControl, universityCount, kfPaidUniversities})
+  +recommendRequestPots(education)
+  +normalizeRequestPots(pots)
+  +describeRequestPots(pots)
+}
+class BudgetRequestCompliance876 <<shared>> {
+  +BUDGET_COMPLIANCE {raisePerPot 1, relation +1/-1/-4, streakStep -2, streakMaxSteps 3, persistentStreak 3}
+  +evaluateBudgetCompliance({pots, factors, baselineShares, currentShares})
+  +classifyBudgetRequest(request)
+  +countBudgetRequestMisses(previous)
+  +resolveBudgetMissPenalty(base, previousMisses)
+}
+class BudgetRequestPayloadService873 <<service>> {
+  +buildMemberBudgetRequest(simulationId, params)
+  +loadUniversityStats(simulationId)
+  +loadBudgetCycleTurns(stateId)
+}
+class BudgetRequestOutcomeService877 <<service>> {
+  +recordBudgetRequestOutcome(simulationId, request, accepted, turn, known)
+  +settleBudgetRequests(simulationId, requests, turnNumber)
+  +executeConfederationBudgetRequest(simulationId, decision, turnNumber)
+}
+class BudgetRequestComplianceService876 <<service>> {
+  +checkBudgetRequestCompliance(simulationId, turnNumber) : Map<kfId, texts>
+}
+class BudgetRequestManualService874 <<service>> {
+  +sendManualBudgetRequestRecord(simulationId, kfId, body)
+}
+class BudgetRequestRecordService878 <<service>> {
+  +getConfederationBudgetRequestsRecord(simulationId, kfId)
+  +resolveBlockedReason(own, memberDelegated, turnNumber)
+}
+class ConfederationBudgetRequestsCard878 <<component>> {
+  +ConfederationBudgetRequestsCard({simulationId, stateId})
+  +ConfederationBudgetRequestHistory({history})
+}
+BudgetRequestPolicy856 --> BudgetRequestPots873
+BudgetRequestPayloadService873 --> BudgetRequestPolicy856
+BudgetRequestOutcomeService877 --> BudgetRequestCompliance876
+BudgetRequestComplianceService876 --> BudgetRequestCompliance876
+BudgetRequestComplianceService876 --> BudgetRequestOutcomeService877
+BudgetRequestComplianceService876 --> BudgetRequestRepository856
+BudgetRequestManualService874 --> BudgetRequestRecordService878
+BudgetRequestManualService874 --> BudgetRequestPayloadService873
+BudgetRequestManualService874 --> ConfederationBudgetRequestService856 : dispatchBudgetRequest
+ConfederationBudgetRequestService856 --> BudgetRequestOutcomeService877
+ConfederationBudgetRequestService856 --> BudgetRequestPayloadService873
+ConfederationBudgetRequestsCard878 ..> BudgetRequestRecordService878 : GET
+ConfederationBudgetRequestsCard878 ..> BudgetRequestManualService874 : POST
+note bottom of BudgetRequestCompliance876
+  Ispunjen: rast >= 1 poen po kasi ili zbir >= cilj (podrazumijevano x faktor).
+  Oglusivanje -3/-5/-7/-9, neispunjen -4/-6/-8/-10. Doprinos (REQ-SW-739) se ne mijenja.
 end note
 
 @enduml

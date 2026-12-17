@@ -4,6 +4,7 @@ import { announceOpenItemsChanged } from '../../utils/dispatchUi';
 import { describePendingDecision } from '../../utils/governmentCabinetUi';
 import { GamePanel } from '../ui';
 import PendingDecisionActions from './PendingDecisionActions';
+import RightsAnswerDetail from './RightsAnswerDetail';
 
 function DecisionCard({ decision, record, busy, canEdit, onAnswer }) {
   const card = describePendingDecision(decision, record);
@@ -15,7 +16,7 @@ function DecisionCard({ decision, record, busy, canEdit, onAnswer }) {
       </div>
       <strong className="gov-decision-title">{card.title}</strong>
       {card.option ? <span className="gov-decision-option">Opcija mandata: {card.option}</span> : null}
-      <p className="gov-decision-consequence">{card.consequence}</p>
+      {card.answerDetail?.granted ? <RightsAnswerDetail detail={card.answerDetail} note={card.answerNote} /> : <p className="gov-decision-consequence">{card.consequence}</p>}
       {canEdit
         ? <PendingDecisionActions decision={decision} busy={busy} canEdit onAnswer={onAnswer} />
         : <span className="so-note">Odgovara vlasnik drzave.</span>}

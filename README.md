@@ -206,6 +206,18 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - uvecava budzet svake drzave za 2 * broj teritorija
     - racuna bruto prihod poteza svake drzave (`2 * broj teritorija` + porez gradova + profit fabrika, REQ-SW-124)
     - primenjuje doprinos clanica ka konfederaciji prema procentu njihovog bruto prihoda poteza (u interfejsu „% bruto prihoda poteza“)
+    - premijer KF trosi prema stvarnom doprinosu (Issue #337, REQ-SW-855..858): sto clanice daju manje od 100%,
+      KF vise cuva vojsku, a najvise smanjuje infrastrukturu i fabrike (pri 50%: zelja infrastrukture/fabrika x0.25,
+      tezina vojske x2). Uz primijenjen budzet KF salje republikama koje zadrzavaju bar 15% zahtjev da preuzmu
+      infrastrukturu i fabrike; AI republika odlucuje po odnosu i zelji za nezavisnoscu, igrac kroz "Ceka me".
+      Prihvatanje: odnos +2, oglusivanje: -3, uz vijest u hronici
+    - igrac koji vodi KF salje zahtjev i rucno (Issue #345, REQ-SW-873..878): Ekonomija KF -> Konfederacija ->
+      kartica "Budzetski zahtjevi republikama" (izbor kasa: infrastruktura, fabrike, obrazovanje i univerziteti;
+      preporucene su oznacene sa *). Obrazovanje se preporucuje po upravljanju univerzitetima (autonomija x1.3,
+      smjernice KF x1.2 pri doprinosu 50%; bez univerziteta jos vise i savjet za prvi univerzitet). Poslije jednog
+      budzetskog ciklusa republike KF provjerava da li je udio trazenih kasa porastao bar 1 poen po kasi
+      (ili dostigao cilj): ispunjeno +1, djelimicno -1, neispunjeno -4; svako oglusivanje zaredom dodaje -2
+      (najvise 3 puta). Ishod se vidi u hronici, istoriji odnosa i izvjestaju budzeta premijera KF
     - kad konfederacija ostane sa jednom clanicom, automatski se raspada: novac, vojske, teritorija i UN
       stolica prelaze na tu clanicu, a KF prestaje da postoji (REQ-SW-648)
     - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit
@@ -1633,9 +1645,11 @@ Izabrani holding bilo kog nivoa (i vid vojske) na stranici vojske prikazuje po t
 
 Holding grupa na vrhu vojske moze biti vid vojske (polje "Vid vojske" u modalu grupe). Vid se ne prikazuje na mapi, ne ulazi u nazive ni nivoe formacija (brigada u KoV ostaje "1. pjesadijska brigada") i ne trosi jedan od 4 nivoa. Postojece grupe na vrhu nazvane KOV, RV i PVO ili RM automatski postaju vidovi. AI general svaki potez pravi KoV i RV i PVO ako ih vojska nema i premjesta grupe sa vrha vojske u njihov vid (avijacija, helikopteri i PVO u RV i PVO, ostalo u KoV).
 
-## Mirnodopski raspored jedinica generala (REQ-046, REQ-SW-469, REQ-SW-530, REQ-SW-531, REQ-SW-811, REQ-SW-812)
+## Mirnodopski raspored jedinica generala (REQ-046, REQ-SW-469, REQ-SW-530, REQ-SW-531, REQ-SW-811, REQ-SW-812, REQ-SW-865, REQ-SW-866)
 
 Kada nema rata, AI general (Kretanje i borba) daje svakoj slobodnoj aktivnoj i rezervnoj kopnenoj jedinici (bataljonu) njen garnizon. Prvi garnizon je bazni grad vojske (prijestonica), zatim gradovi najudaljeniji od vec pokrivenih, pa visak po opterecenju, a granicu pojacava uz odnos od -60 ili losiji, ili prema meti pripreme napada. Pregled i izvjestaj poteza pokazuju pokrivene gradove, zadrzane i nove garnizone i razlog pojacanja. Avijacija i helikopteri u miru idu rebase-om po gradovima i vazduhoplovnim bazama; u ratu van dometa sektora premjestaju se ka frontu sa najmanje vazduhoplovnog pokrica (REQ-SW-535). Formacije su teritorijalne. Drzava je u miru podijeljena na **vojne okruge** (otprilike jedan na 3 kopnene jedinice; sjediste prvog je prijestonica). Svaki okrug dobija jednak dio jedinica rasporedjenih po svojim gradovima, a brigada nastaje od jedinica istog okruga i ostaje u njemu (REQ-SW-812, Issue #236/#242). RV i PVO se rasporedjuje nezavisno od KoV i pokriva cijelu zemlju: bataljoni PVO ne ulaze u okruge, prvi je u prijestonici, a svaki sledeci u gradu najdaljem od vec pokrivenih; formacije RV i PVO nisu vezane za okrug ni razmak (REQ-SW-817, #260). Drzava nastoji da su joj jedinice uvijek grupisane: ostatak okruga cini manju brigadu (npr. pjesadija i artiljerija), a jedinica bez ikakvog partnera ide u najblizu brigadu (Issue #246). Divizija ili armija ne nastaje ako bi bila razbacana preko dvostrukog radijusa. Divizija (300 km) i armija (600 km) nastaju od susjednih formacija. Nova jedinica se grupise tek kad dobije garnizon, a divizija ili armija ciji su garnizoni razmaknuti vise od dvostrukog radijusa se rasformira. Pregled poteza navodi okruge, sjedista i broj jedinica po okrugu. Nove jedinice regrutacije odmah ulaze u KoV ili RV i PVO; orfan jedinice sa vrha se u reorganizaciji premjestaju u vid. U miru nema udjela snage zarobljenog u baznom gradu. Ponasanje se iskljucuje parametrom "U miru rasporedi jedinice po gradovima".
+
+**Vojska konfederacije i stanje u republikama (REQ-SW-865, REQ-SW-866, Issue #339).** KF u miru drzi vise jedinica u republikama sa visokom zeljom za nezavisnoscu i losim odnosom prema KF, a manje u lojalnim. Napetost republike je 0.65 x zelja (30% -> 0, 80% -> 1) + 0.35 x odnos (+10 -> 0, -60 -> 1); faktor gradova je 1 + 0.9 x napetost (najvise 1.9), a lojalna republika (bez napetosti, powerBias bar 15) ima 0.7. Okrug dobija udio jedinica srazmjeran faktoru, ali najmanje 2 jedinice, a grad uz neprijateljsku granicu ne pada ispod tezine 1. Izvjestaj generala ima belesku "Unutrasnja sigurnost KF". U ratu KF iz rezerve drzi po jednu jedinicu u sredisnjem gradu do 3 republike sa napetoscu bar 0.5 koje nisu strana u ratu (najvise pola rezerve).
 
 ## Konfederacija u vojnim vijestima hronike (REQ-007, REQ-SW-468)
 
@@ -1807,6 +1821,11 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   ne daju novu priliku. Procjena koristi trenutne poene direktnih vojski KF i lojalnih clanica.
 - Sto KF manje popusta (visok doprinos, bez vojske i UN), zelja za nezavisnoscu iznad 50% brze raste i ide do 20
   bodova iznad istorijskog cilja (REQ-SW-788).
+- Uskladjeno otcjepljenje (Issue #338, REQ-SW-860..864): AI republika ne proglasava nezavisnost sama i slaba. Sansa =
+  udio snage republike i saveznika (clanice sa zeljom >= 55%; puna snaga od 70% ili uz dogovor, inace pola) prema KF
+  sa lojalnim clanicama, +5 p.p. po savezniku i po stranoj drzavi sa odnosom >= 25 (najvise po 3). Ispod 40% ceka.
+  Dok ceka (zelja >= 70%, odnos < 30) lobira: saveznici +2 odnosa i +1 zelje (do 70%), dogovor o zajednickom izlasku
+  (+5, u hronici), tri strane drzave +3. Kad saveznik iz dogovora proglasi, ostali ga slijede 6 poteza vec od 50%.
 - Popravka zatecene partije BALKANIKA (253): `node backend/scripts/repairCroatiaWar253.js` (plan), sa `--apply` upis
   uz kopiju baze. Igra mora biti ugasena.
 
@@ -2109,7 +2128,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.11.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.12.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

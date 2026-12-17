@@ -4043,7 +4043,7 @@ participant "loadRightsNegotiation" as Read664
 Mem662 -> Read664 : Odnosi (samo vlasnik / GM)
 Read664 --> Mem662 : ceka + rok, ili ishod + obrazlozenje
 Pend614 -> Answer664 : demand potvrdjen / odbijen / neizvrsen / istekao
-Answer664 -> Pend614 : confederation_rights_answer (jednom)
+Answer664 -> Pend614 : confederation_rights_answer (jednom) sa detail: odluka, dato prije -> poslije, odbijeno (REQ-SW-852)
 Pend614 --> Mem662 : depesa sa odgovorom -> Procitano
 alt igrac vodi KF
   Prem614 -> Pend614 : Prihvati (opciono kontra %) / Odbij
@@ -5618,5 +5618,106 @@ Cabinet850 -> Member851 : januar svake godine: zahtjev 3-5 p.p. (3 poslije odbij
 Cabinet850 -> KF849 : applyForeignConsent
 KF849 -> Policy849 : politika za godinu
 KF849 -> KF849 : decideRightsDemand (otpor politike, najmanji korak, mali korak uz toleranciju, bar pola ostvarivog zahtjeva)
+
+' REQ-SW-865/866: raspored vojske KF prema stanju u republikama (Issue #339)
+participant "loadGeneralWorld" as World865
+participant "loadMemberGarrisonStance" as Stance865
+participant "planMoveFight" as MoveFight865
+participant "generalMemberUnrest" as Unrest865
+participant "splitInternalSecurity" as Security866
+World865 -> Stance865 : vojska KF (is_confederation)
+Stance865 --> World865 : memberUnrest [zelja, powerBias, odnos KF-republika]
+alt mir
+  MoveFight865 -> Unrest865 : applyMemberUnrest(gradovi): tezina x faktor (0.7-1.9, granica >= 1)
+  MoveFight865 -> Unrest865 : weightedShares po okrugu (srazmjerno, najmanje 2)
+  MoveFight865 --> MoveFight865 : beleska "Unutrasnja sigurnost KF"
+else rat i rezerva > 0
+  MoveFight865 -> Security866 : republike sa napetoscu >= 0.5, nisu neprijatelj (najvise 3)
+  Security866 --> MoveFight865 : po 1 jedinica u sredisnji grad, najvise pola rezerve
+  MoveFight865 -> MoveFight865 : splitReserve(ostatak rezerve -> bazni grad)
+
+' REQ-SW-860..864: uskladjeno otcjepljenje republika (Issue #338)
+participant "foreign.confederation" as Foreign860
+participant "secessionOpportunityService" as Moment860
+participant "secessionCoalitionService" as Coalition860
+participant "secessionCoalitionPolicy" as CoalitionPolicy860
+participant "independenceDeclareService" as Declare860
+Foreign860 -> Moment860 : planOpportuneSecession
+alt saveznik iz dogovora proglasio u zadnjih 6 poteza ili ratuje (zelja >= 50%, odnos < 30)
+  Moment860 --> Foreign860 : talas bloka -> proglasenje
+  Foreign860 -> Declare860 : declareIndependence
+else nema prilike
+  Foreign860 -> Coalition860 : planSecessionTiming(republika, clanstvo, proglasava po pragu)
+  Coalition860 -> CoalitionPolicy860 : assessSecessionChance (saveznici, KF + lojalne, strana podrska)
+  alt sansa >= 40%
+    Foreign860 -> Declare860 : proglasenje (razlog sa sansom i saveznicima)
+  else sansa < 40% ili republika jos ne proglasava (zelja >= 70%, odnos < 30)
+    Foreign860 -> Coalition860 : executeSecessionCoordination
+    Coalition860 -> Coalition860 : secession_coordination +2, zelja saveznika +1 (do 70%)
+    Coalition860 -> Coalition860 : secession_pact +5 jednom po paru (hronika)
+    Coalition860 -> Coalition860 : secession_foreign_lobby +3 kod 3 strane drzave
+
+' REQ-SW-855..858: budzet KF prema doprinosu i budzetski zahtjevi republikama (Issue #337)
+participant "premierBudgetService (KF)" as Budget855
+participant "budgetProposalService" as Proposal855
+participant "confederationBudgetAdjust" as Adjust855
+participant "confederationFundingPolicy" as Funding855
+participant "confederationBudgetRequestService" as Request856
+participant "AI premijer republike" as Member857
+Budget855 -> Proposal855 : loadBudgetInput (zelje kasa, situacija)
+Proposal855 -> Adjust855 : adjustConfederationBudgetInput(world, input, context, turnIncomes)
+alt drzava je KF
+  Adjust855 -> Funding855 : resolveConfederationFunding (doprinos ponderisan bruto prihodom)
+  Adjust855 -> Funding855 : applyConfederationFunding (infra/industrija zelja x(1-1.5p), obrazovanje x(1-0.8p), vojska tezina x(1+2p))
+else republika sa prihvacenim zahtjevom
+  Adjust855 -> Adjust855 : findActiveBudgetRequest -> applyMemberBudgetRequest (infra/industrija x(1+0.8d), vojska x(1-0.3d))
+end
+Budget855 -> Budget855 : planStateBudget + saveBudgetShares
+alt budzet KF primijenjen
+  Budget855 -> Request856 : sendConfederationBudgetRequests
+  Request856 -> Request856 : settleBudgetRequests (odbijeni/istekli: -3, ref_key)
+  Request856 -> Member857 : confederation_budget_request (doprinos <= 85%)
+  alt AI republika ili ukljucen premier.budget
+    Member857 --> Request856 : decideBudgetRequest (odnos, zelja za nezavisnoscu, powerBias)
+    Request856 -> Request856 : confederation_budget_request_accepted (+2) / _ignored (-3)
+  else igrac / GM
+    Member857 --> Request856 : odluka na cekanju (potvrda -> executeConfederationBudgetRequest)
+  end
+end
+
+
+' REQ-SW-874: rucni budzetski zahtjev igraca koji vodi KF (Issue #345)
+participant "ConfederationBudgetRequestsCard" as Card878
+participant "budgetRequestManualService" as Manual874
+participant "budgetRequestPayloadService" as Payload873
+participant "budgetRequestComplianceService" as Compliance876
+participant "premierTurnService (faza before)" as Turn876
+User -> Card878 : izbor kasa (infrastruktura, fabrike, obrazovanje*) + Posalji zahtjev
+Card878 -> Manual874 : POST /states/:kfId/confederation-budget-requests {memberStateId, pots}
+Manual874 -> Manual874 : resolveBlockedReason (na cekanju / isti potez / provjera u toku / doprinos > 85%)
+Manual874 -> Payload873 : buildMemberBudgetRequest (recommendEducation, baselineShares, checkTurn)
+Manual874 -> Request856 : dispatchBudgetRequest
+alt AI republika
+  Request856 -> Request856 : decideBudgetRequest -> accepted (+2) / ignored (-3, -2 po prethodnom oglusivanju zaredom)
+else igrac / GM
+  Request856 -> Request856 : odluka na cekanju
+end
+Manual874 --> Card878 : pregled clanica + istorija + poruka
+
+' REQ-SW-876/877: provjera ispunjenja u svakom potezu
+Turn876 -> Turn876 : premijeri (budzet vlada) faza before
+Turn876 -> Compliance876 : checkBudgetRequestCompliance(simulationId, turnNumber)
+Compliance876 -> Compliance876 : settleBudgetRequests (odbijeni/istekli zahtjevi igraca)
+loop prihvacen zahtjev, potez >= checkTurn, bez ishoda
+  Compliance876 -> Compliance876 : evaluateBudgetCompliance (raspodjela sada vs pri slanju)
+  alt ispunjen
+    Compliance876 -> DB : confederation_budget_request_fulfilled (+1)
+  else djelimicno
+    Compliance876 -> DB : confederation_budget_request_partial (-1)
+  else neispunjen
+    Compliance876 -> DB : confederation_budget_request_unfulfilled (-4, -2 po oglusivanju zaredom, najvise -10)
+  end
+end
+Compliance876 --> Turn876 : tekstovi -> izvjestaj premier.budget KF; hronika iz dogadjaja odnosa
 
 @enduml

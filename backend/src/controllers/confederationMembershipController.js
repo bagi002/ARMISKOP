@@ -6,6 +6,8 @@ import {
 } from '../services/confederation/confederationMembershipAdminService.js';
 import { WarError } from '../services/warErrors.js';
 import { getConfederationRulesRecord, updateConfederationRulesRecord } from '../services/confederation/confederationRulesService.js';
+import { getConfederationBudgetRequestsRecord } from '../services/confederation/budgetRequestRecordService.js';
+import { sendManualBudgetRequestRecord } from '../services/confederation/budgetRequestManualService.js';
 
 function respond(handler) {
   return async (request, response) => {
@@ -38,10 +40,18 @@ const getConfederationRules = respond((request) => getConfederationRulesRecord(r
 const putConfederationRules = respond((request) =>
   updateConfederationRulesRecord(request.params.simulationId, request.params.stateId, request.body));
 
+// Budzetski zahtjevi KF republikama: pregled i rucno slanje (REQ-SW-874, REQ-SW-878).
+const getConfederationBudgetRequests = respond((request) =>
+  getConfederationBudgetRequestsRecord(request.params.simulationId, request.params.stateId));
+const postConfederationBudgetRequest = respond((request) =>
+  sendManualBudgetRequestRecord(request.params.simulationId, request.params.stateId, request.body));
+
 export {
+  getConfederationBudgetRequests,
   getConfederationMembership,
   getConfederationRules,
   postAdmitConfederationMember,
+  postConfederationBudgetRequest,
   postConfederationRightsProposal,
   putConfederationContributions,
   putConfederationRules

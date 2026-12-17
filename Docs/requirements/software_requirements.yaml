@@ -14779,9 +14779,11 @@
     nije bar 1.2x jaca od republike. Uz priliku AI republika sa zeljom od
     najmanje 70% i odnosom ispod 30 odmah proglasava nezavisnost, bez obzira na
     prag odnosa, prije novog zahtjeva za prava. Republika koja je prisilno
-    vracena ne proglasava ponovo bez prilike. Issue #197: za ponovni izlazak
-    trazi se i poznat odnos snaga ispod 1.2, cak i ako druga clanica odlazi ili
-    je konfederacija u novom ratu. Dogadjaj u potezu povratka ili ranije ne daje
+    vracena ne proglasava ponovo bez prilike. Issue #197 je trazio i odnos
+    snaga ispod 1.2 za ponovni izlazak; Issue #314 (REQ-SW-839) to mijenja:
+    vracena republika ne ceka slabost KF i koristi svaki dogadjaj (odlazak ili
+    rat druge clanice, novi rat KF) noviji od povratka. Bez takvog dogadjaja
+    trazi odnos snaga ispod 1.2. Dogadjaj u potezu povratka ili ranije ne daje
     priliku. Odnos snaga koristi trenutne poene direktno posjedovanih vojski:
     poeni republike se racunaju samo na njenoj strani, a svaka lojalna clanica
     jednom na strani konfederacije. Isto brojanje vazi u REQ-SW-760. Republika
@@ -15601,3 +15603,289 @@
     (8) Kad je KF spremna i zahtjev trazi najvise 8 p.p. nizi doprinos, KF
     daje bar pola trazenog smanjenja (zaokruzeno navise). Zato ostvariv
     zahtjev ne pada na pravilu REQ-SW-833, ciji prag od 50% ostaje.
+
+- id: REQ-SW-865
+  name: Raspored vojske KF u miru prema stanju u republikama
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #339. Vojska konfederacije u miru rasporedjuje kopnene jedinice i
+    prema stanju u republikama, kao preventivu. (1) Svijet generala KF dobija
+    za svaku republiku zelju za nezavisnoscu, sklonost jakoj KF (powerBias) i
+    odnos KF-republika; vojska koja nije KF nema te podatke i raspored joj se
+    ne mijenja. (2) Napetost republike (0..1) = 0.65 x dio zelje + 0.35 x dio
+    odnosa. Dio zelje raste od 30% (0) do 80% (1); dio odnosa raste od odnosa
+    +10 (0) do -60 (1). (3) Faktor garnizona republike je 1 + 0.9 x napetost
+    (najvise 1.9). Lojalna republika (napetost 0 i powerBias bar 15) ima
+    faktor 0.7. (4) Tezina svakog grada republike mnozi se faktorom; grad uz
+    neprijateljsku granicu ne pada ispod tezine 1, pa spoljna granica ne
+    ostaje bez prednosti. (5) Vojni okrug (REQ-SW-812) dobija udio jedinica
+    srazmjeran prosjecnom faktoru svojih gradova, uz najmanje 2 jedinice po
+    okrugu (jezgro brigade) kada vojska ima bar 2 jedinice po okrugu. Bez
+    razlike u faktorima udio ostaje jednak kao ranije. Unutar okruga visak
+    ide u gradove sa vecom tezinom (REQ-SW-530). Brigade se ne razbijaju:
+    pomjeraju se samo slobodne jedinice i nove jedinice. (6) Izvjestaj
+    generala ima belesku "Unutrasnja sigurnost KF" sa faktorom, zeljom i
+    odnosom pojacanih i lojalnih republika.
+
+- id: REQ-SW-866
+  name: Unutrasnja sigurnost KF u ratu iz rezerve
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #339. Kada je vojska KF u ratu i drzi rezervu (udio rezerve veci
+    od 0), za svaku republiku sa napetoscu bar 0.5 (REQ-SW-865) koja nije
+    strana u ratu izdvaja po jednu kopnenu jedinicu u sredisnji grad te
+    republike. Najvise 3 republike (najveca napetost prva) i ukupno najvise
+    pola planirane rezerve; front ne gubi snage preko udjela rezerve.
+    Jedinica koja je vec tamo (15 km) ili tamo ide ostaje na zadatku.
+    Izdvojena snaga se racuna u rezervu, pa ostatak rezerve ide u bazni grad
+    kao ranije. Izvjestaj generala navodi republike i gradove unutrasnje
+    sigurnosti.
+
+- id: REQ-SW-852
+  name: Pregledan odgovor KF na predlog clanice
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #336: poruka o odgovoru KF na predlog republike bila je nejasna.
+    (1) Odgovor (depesa confederation_rights_answer) nosi strukturirani
+    detail: odluka (prihvacen u cjelini / djelimicno / odbijen / istekao /
+    nije sproveden), lista datog po polju (doprinos, UN, vojska, limiti po
+    tipu naoruzanja, univerziteti) u obliku prije -> poslije, uz "trazio
+    si" kad je dato manje od trazenog, i lista odbijenog (ostaje X, trazio
+    si Y). (2) Slika "prije" se uzima pri odgovoru (pendingDecisionService),
+    a "poslije" iz stvarno primijenjenih pravila, pa kontra-ponuda KF
+    pokazuje tacne vrijednosti. (3) Dosije depese i kartica odluke
+    prikazuju detail kao naslove i liste, a ispod Posljedice (promjena
+    odnosa KF-clanica). Bez slike "prije" (npr. istek roka) prikazuju se
+    samo ishod i trazeno. Ekonomska i pregovaracka pravila se ne mijenjaju.
+
+- id: REQ-SW-860
+  name: Procjena sanse otcjepljenja sa saveznicima i stranom podrskom
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338. AI republika prije redovnog proglasenja nezavisnosti (prag
+    odnosa ili ujedinjenje sa maticom, planConfederation) procjenjuje sansu.
+    Saveznici su druge clanice iste KF sa zeljom za nezavisnoscu od bar 55%.
+    Saveznik sa zeljom od bar 70% ili sa dogovorom (REQ-SW-862) donosi punu
+    snagu direktnih vojski, ostali pola. Protivnik je KF sa lojalnim
+    clanicama (REQ-SW-760), bez saveznika. Sansa = 100 * snaga koalicije /
+    (snaga koalicije + snaga KF), plus 5 p.p. po savezniku (najvise 3) i
+    5 p.p. po stranoj drzavi van KF sa odnosom bar 25 prema republici
+    (najvise 3), najvise 95%. Republika bez vojske nema sansu (0%) bez
+    saveznika.
+
+- id: REQ-SW-861
+  name: Usamljena slaba republika odlaze proglasenje
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338. Ako je sansa iz REQ-SW-860 manja od 40%, AI republika ne
+    proglasava nezavisnost po pragu odnosa ni radi ujedinjenja, vec ceka
+    saveznike (izvjestaj ministra: "Otcjepljenje odlozeno: sansa X% (sama
+    Y%, saveznici ...)"). Primjer: republika 100 poena protiv KF 400 ima 20%
+    i ceka; sa saveznikom od 70% (60 poena) i saveznikom od 60% (80 poena)
+    ima 43% i proglasava. Nema fiksnog perioda cekanja (REQ-SW-786): prilike
+    iz REQ-SW-787 / REQ-SW-839 (KF u ratu, slaba KF, druga clanica ratuje)
+    ostaju i ne traze ovu procjenu. Razlog proglasenja sadrzi sansu i
+    saveznike.
+
+- id: REQ-SW-862
+  name: Dogovor i lobiranje republika koje teze nezavisnosti
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338. AI republika sa zeljom od bar 70% i odnosom sa KF ispod 30
+    koja ovog poteza ne proglasava nezavisnost lobira kroz
+    foreign.confederation: sa svakim saveznikom (REQ-SW-860) odnos +2
+    (dogadjaj "Uskladjivanje republika za nezavisnost", jednom po potezu za
+    par), a savezniku ispod 70% zelja raste za 1. Sa saveznikom bez dogovora
+    sklapa dogovor o zajednickom izlasku iz KF (dogadjaj secession_pact,
+    odnos +5, jednom po paru i KF); dogovor se objavljuje u hronici.
+
+- id: REQ-SW-863
+  name: Talas proglasenja unutar dogovora republika
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338, nadogradjuje REQ-SW-839. Kada republika sa kojom AI republika
+    ima dogovor (REQ-SW-862) proglasi nezavisnost, to je prilika narednih 6
+    poteza (ili dok ratuje za nezavisnost). AI republika je tada koristi vec
+    sa zeljom od 50% i odnosom sa KF ispod 30, bez procjene sanse; razlog
+    navodi "iz dogovora republika ..., talas". Prisilno vracena republika
+    (Issue #197) i dalje trazi odnos snaga ispod 1.2.
+
+- id: REQ-SW-864
+  name: Lobiranje stranih drzava za podrsku nezavisnosti
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #338. Uz REQ-SW-862 republika svakog poteza lobira kod najvise 3
+    strane drzave van KF (ne clanice ni ranije republike KF) sa najboljim
+    nenegativnim odnosom: odnos +3 (dogadjaj "Lobiranje za podrsku
+    nezavisnosti", jednom po potezu za par). Strane drzave sa odnosom bar 25
+    povecavaju sansu iz REQ-SW-860.
+
+- id: REQ-SW-855
+  name: KF prilagodjava raspodjelu budzeta stvarnom doprinosu clanica
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #337. Pravilo placanja doprinosa (REQ-SW-739) se ne mijenja; mijenja
+    se samo kako premijer KF (premier.budget, REQ-SW-715) trosi ono sto dobije.
+    (1) Udio finansiranja KF je prosjek contribution_percent clanica ponderisan
+    njihovim bruto prihodom poteza (bez prihoda: obican prosjek), podijeljen sa
+    100. Prenos upravljanja = 1 - udio. Ispod 5% prenosa raspodjela ostaje kao
+    ranije. (2) Zelja kase se mnozi sa max(0.1, 1 - nagib x prenos): nagib 1.5
+    za Infrastrukturu i Industriju, 0.8 za Obrazovanje; Vojska i Spoljne
+    obaveze se ne smanjuju. Zelja nikad ne pada ispod tekucih obaveza ciklusa,
+    a namjenska rezerva (prvi univerzitet, REQ-SW-736) se ne dira.
+    (3) Situacioni faktor tezine se mnozi sa (1 + pomak x prenos): Vojska +2,
+    Infrastruktura i Industrija -0.8, Obrazovanje -0.3 (najmanje 0.1).
+    Primjer pri doprinosu 50%: zelja infrastrukture i fabrika x0.25,
+    obrazovanja x0.6, tezina vojske x2, infrastrukture i industrije x0.6;
+    vojska zadrzava oko 85% iznosa koji bi imala pri punom doprinosu.
+    (4) Napomena odluke premijera navodi doprinos i primijenjene mnozioce.
+    Implementacija: shared/confederation/confederationFundingPolicy.js,
+    backend/src/services/premier/confederationBudgetAdjust.js.
+
+- id: REQ-SW-856
+  name: Budzetski zahtjevi KF republikama
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #337. Kada premijer KF primijeni budzet (ciklus premier.budget sa
+    primjenom), salje svakoj clanici koja zadrzava bar 15% prihoda
+    (contribution_percent <= 85) zahtjev da preuzme infrastrukturu i fabrike.
+    Zahtjev je odluka clanice vrste confederation_budget_request (post
+    premier, opcija premier.budget) sa payload-om: KF, clanica, doprinos,
+    zadrzani udio d = 1 - doprinos/100, faktori i validUntilTurn = potez +
+    2 x duzina ciklusa KF. Faktori: Infrastruktura i Industrija x(1 + 0.8 d),
+    Vojska x(1 - 0.3 d) (pri doprinosu 50%: x1.4, x1.4 i x0.85). Clanica koja
+    ima otvoren zahtjev ne dobija novi. Prihvacen zahtjev koji jos vazi mnozi
+    situacione faktore budzeta republike (REQ-SW-715), pa AI premijer
+    republike vise ulaze u infrastrukturu i fabrike i tako zajedno sa KF daje
+    efekat kao da KF upravlja cijelim budzetom. Vlada u egzilu se ne mijenja.
+
+- id: REQ-SW-857
+  name: Republika odlucuje o budzetskom zahtjevu KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #337. Republika koju vodi AI (AI drzava ili ukljucen premier.budget
+    republike) odmah odlucuje: spremnost = 0.75 + odnos/250 - 0.005 x zelja za
+    nezavisnoscu + 0.004 x powerBias; prihvata od 0.5. Podrazumijevana
+    republika (odnos 0, zelja 40%, powerBias 0) prihvata; separatisticka ili
+    republika koja tezi jakoj republici uz vecu zelju za nezavisnoscu se
+    oglusuje. Igrac ili GM odgovara kroz odluke na cekanju (potvrdi/odbij) do
+    isteka; nedostatak odgovora znaci da se republika oglusila.
+
+- id: REQ-SW-858
+  name: Trag i blage posljedice budzetskih zahtjeva KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #337. Ishod zahtjeva se upisuje kao dogadjaj odnosa (akter je
+    republika, druga strana KF) sa ref_key kf_budget_request:<odluka>, pa se
+    primjenjuje jednom: confederation_budget_request_accepted (odnos +2) ili
+    confederation_budget_request_ignored (odnos -3). Odbijen ili istekao
+    zahtjev igraca dobija posljedicu pri sljedecem slanju zahtjeva KF.
+    Dogadjaji se vide u istoriji odnosa, u hronici (vijesti o preuzimanju
+    infrastrukture i o oglusivanju) i u izvjestaju premijera KF.
+
+- id: REQ-SW-873
+  name: Kase u budzetskom zahtjevu KF republici
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #345, dopuna REQ-SW-856. Budzetski zahtjev KF nosi listu kasa (pots)
+    koje republika preuzima: infrastructure, industry i education (obrazovanje
+    i univerziteti). Automatski zahtjev trazi infrastrukturu i fabrike, a
+    obrazovanje kada ga preporuka (REQ-SW-875) trazi. Faktor kase je
+    1 + pojacanje x d (d = zadrzani udio): infrastruktura i industrija 0.8,
+    obrazovanje po preporuci; vojska uvijek x(1 - 0.3 d). Prihvacen zahtjev
+    mnozi sve te faktore u situaciji budzeta republike dok vazi. Payload pamti
+    i raspodjelu republike pri slanju (baselineShares) i potez provjere
+    (checkTurn = potez slanja + ciklus budzeta republike, podrazumijevano 4).
+    Pravilo placanja doprinosa (REQ-SW-739) se ne mijenja.
+
+- id: REQ-SW-874
+  name: Rucni budzetski zahtjev igraca koji vodi KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #345. Vlasnik KF (igrac ili GM) salje zahtjev jednoj republici:
+    POST /api/simulations/:id/states/:kfId/confederation-budget-requests sa
+    { memberStateId, pots }. Server provjerava da je drzava KF, da je
+    republika clanica, da je izabrana bar jedna od kasa infrastructure,
+    industry, education i da republika zadrzava bar 15% prihoda. Nov zahtjev
+    se ne salje dok republika ima zahtjev na cekanju, ako je vec dobila
+    zahtjev u ovom potezu ili dok se prihvacen zahtjev jos provjerava
+    (sprjecava gomilanje +2 odnosa). Tok je isti kao kod automatskog zahtjeva:
+    AI republika odmah odlucuje (REQ-SW-857), igrac/GM odgovara kroz odluke na
+    cekanju. U partiji sa sjedistima zahtjev salje samo vlasnik KF.
+
+- id: REQ-SW-875
+  name: Preporuka za obrazovanje i univerzitete u zahtjevu KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #345. Za svaku republiku KF racuna preporuku za kasu Obrazovanje po
+    upravljanju univerzitetima (REQ-SW-813): autonomni univerziteti
+    pojacanje 0.6, smjernice KF 0.4, univerzitete usmjerava KF 0.2 (tada se
+    obrazovanje ne preporucuje, ali se moze rucno traziti). Republika bez
+    univerziteta dobija jos +0.2 i preporuku da stedi za prvi univerzitet
+    (REQ-SW-736), pa se obrazovanje preporucuje i pod upravom KF. Pri doprinosu
+    50% faktor obrazovanja je x1.3 (autonomija), x1.2 (smjernice), x1.1 (KF),
+    uz +0.1 bez univerziteta. Napomena preporuke (broj univerziteta i koliko
+    ih odrzava KF) ide u opis zahtjeva i u panel KF.
+
+- id: REQ-SW-876
+  name: Provjera ispunjenja prihvacenog budzetskog zahtjeva KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #345. U svakom potezu, poslije budzeta premijera (faza before),
+    provjeravaju se prihvaceni zahtjevi ciji je potez provjere dosao (i bar
+    potez poslije prihvatanja). Poredi se zbir procenata trazenih kasa u
+    raspodjeli republike sa zbirom pri slanju. Ispunjen: rast bar 1 poen po
+    trazenoj kasi ili zbir vec na ciljnom nivou (podrazumijevani procenat
+    kase x faktor zahtjeva; infrastruktura i fabrike pri 50%: 15 x 1.4 +
+    20 x 1.4 = 49%) - odnos +1. Djelimicno (rast manji od trazenog) - odnos
+    -1. Neispunjen (bez rasta) - odnos -4 (REQ-SW-877). Ishod se cuva u
+    payload-u zahtjeva (provjera jednom) i upisuje kao dogadjaj
+    confederation_budget_request_fulfilled / _partial / _unfulfilled sa
+    ref_key kf_budget_compliance:<zahtjev>; vidi se u istoriji odnosa, hronici
+    i izvjestaju budzeta premijera KF. Republika koja je izasla iz KF se ne
+    provjerava. Ista faza obracunava odbijene/istekle zahtjeve igraca.
+
+- id: REQ-SW-877
+  name: Jace posljedice stalnog oglusivanja o zahtjeve KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #345, dopuna REQ-SW-858. Oglusivanje je odbijen ili istekao zahtjev
+    ili neispunjen prihvacen zahtjev; ispunjen zahtjev prekida niz, a
+    djelimican ili neprovjeren ga ne mijenja. Svako prethodno oglusivanje
+    zaredom iste republike istoj KF dodaje -2 na osnovnu kaznu, najvise 3
+    puta: oglusivanje -3, -5, -7, -9; neispunjen zahtjev -4, -6, -8, -10.
+    Od drugog puta zaredom biljeska navodi redni broj, a od treceg ga naziva
+    stalnim oglusivanjem (hronika, istorija odnosa, izvjestaj premijera KF).
+
+- id: REQ-SW-878
+  name: Panel budzetskih zahtjeva na Ekonomiji KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #345. Na Ekonomiji konfederacije (tema Konfederacija), ispod pravila
+    republika, kartica "Budzetski zahtjevi republikama" (GET
+    .../confederation-budget-requests) prikazuje za svaku republiku doprinos,
+    raspodjelu (infrastruktura, fabrike, obrazovanje), posljednji zahtjev
+    (odgovor i ispunjenje sa procentima i promjenom odnosa), broj oglusivanja
+    zaredom, preporuku za obrazovanje i univerzitete i izbor kasa (preporucene
+    oznacene sa *) sa dugmetom "Posalji zahtjev"; razlog blokade se prikazuje
+    umjesto dugmeta. Ispod je istorija posljednjih 12 zahtjeva. Clanica i
+    posmatrac vide karticu samo za citanje. Stil prati full-screen meni
+    (DashCard, DataTable, Chip), samo za PC.

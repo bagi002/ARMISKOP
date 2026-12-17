@@ -73,13 +73,15 @@ test('REQ-SW-806: poslije mira konfederacija nudi prijem, AI ustanici prihvataju
   const [join] = await listDecisionsByKindSince(simulationId, 'confederation_join', 0);
   assert.equal(join.payload.initiative, true);
   assert.equal(join.stateId, federation);
+  assert.equal(Number(join.payload.contributionPercent), 10, 'ustanici nude doprinos iz svog mandata');
   assert.deepEqual(await applyUprisingAdmissionTurn(simulationId), [], 'nema nove ponude dok zahtjev ceka');
 
   await advance(simulationId, 13);
   await applyAiStateTurn(simulationId);
   const membership = await findConfederationMembership(simulationId, rebel);
   assert.equal(membership?.confederationId, federation);
-  assert.equal(Number(membership.contributionPercent), 10);
+  // Posebni uslovi prijema ustanicke drzave (REQ-SW-837): doprinos bar 30% i bar prosjek clanica, ne ponuda ustanika.
+  assert.equal(Number(membership.contributionPercent), 30);
 });
 
 test('REQ-SW-806: odbijena ponuda vodi do pritiska, pa do ultimatuma i povoda za rat', async () => {

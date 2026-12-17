@@ -3,6 +3,7 @@ import { assignUnitsToDistricts } from './generalPeaceDistrictAssign.js';
 import { firstPost, resolvePeaceDistricts } from './generalPeaceDistricts.js';
 import { buildCityPosts } from './generalPeacePosts.js';
 import { isAirDefenseUnit, planAirDefenseDeployment, splitAirDefenseBlocks } from './generalPeaceAirDefense.js';
+import { applyMemberUnrest } from './generalMemberUnrest.js';
 
 export { borderCellsByNeighbor, friendlyStates } from './generalPeacePosts.js';
 
@@ -80,10 +81,12 @@ function seatOccupants(occupants, posts) {
 // KoV po vojnim okruzima; PVO (vid RV i PVO) nezavisno po cijeloj zemlji (REQ-SW-817).
 function planPeaceDeployment(world, pool, goals = []) {
   const sectors = buildCityPosts(world, goals);
+  // KF: gradovi nemirnih republika teze vise, lojalnih manje (Issue #339, REQ-SW-865).
+  const unrest = applyMemberUnrest(world, sectors);
   const { ground, airDefense: pvoBlocks } = splitAirDefenseBlocks(world, pool.filter((block) => block.kind === 'ground'));
   const airDefense = planAirDefenseDeployment(world, buildCityPosts(world, goals), pvoBlocks);
   if (!sectors.length || !ground.length) {
-    return { assignments: airDefense.assignments, sectors, airDefense, unassigned: ground.length + airDefense.unassigned };
+    return { assignments: airDefense.assignments, sectors, airDefense, unrest, unassigned: ground.length + airDefense.unassigned };
   }
   const model = resolvePeaceDistricts(world, goals, sectors);
   const { components } = model;
@@ -107,7 +110,7 @@ function planPeaceDeployment(world, pool, goals = []) {
     });
   }
   const unassigned = ground.length - assignments.length + airDefense.unassigned;
-  return { assignments: [...assignments, ...airDefense.assignments], sectors, districts, airDefense, unassigned };
+  return { assignments: [...assignments, ...airDefense.assignments], sectors, districts, airDefense, unrest, unassigned };
 }
 
 export { planPeaceDeployment };

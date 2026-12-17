@@ -15,6 +15,8 @@ function describeRightsOutcome(status) {
 }
 
 function describeRightsAnswer(payload) {
+  const detail = payload?.detail;
+  if (detail?.asked?.length) return [`${detail.headline}. Trazio si: ${detail.asked.join(', ')}.`, payload?.note].filter(Boolean).join(' ');
   return [`Trazio si: ${describeRightsDemand(payload?.request)}.`, payload?.note].filter(Boolean).join(' ');
 }
 

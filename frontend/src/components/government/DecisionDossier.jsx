@@ -5,6 +5,7 @@ import { describePendingDecision } from '../../utils/governmentCabinetUi';
 import { resolveDossierKey } from '../../utils/dispatchUi';
 import { GameModal } from '../ui';
 import PendingDecisionActions from './PendingDecisionActions';
+import RightsAnswerDetail from './RightsAnswerDetail';
 
 // Jedna odluka na cekanju kao dosije (REQ-SW-575): Enter potvrdjuje, Esc zatvara, isti odgovori kao na traci vlade.
 function DecisionDossier({ simulationId, decision, position, total, onResolved, onClose }) {
@@ -53,7 +54,7 @@ function DecisionDossier({ simulationId, decision, position, total, onResolved, 
         <div><dt>Rok</dt><dd>{card.deadline.text}</dd></div>
       </dl>
       {card.option ? <p className="dispatch-dossier-option">Opcija mandata: {card.option}</p> : null}
-      <p className="dispatch-dossier-consequence">{card.consequence}</p>
+      {card.answerDetail?.granted ? <RightsAnswerDetail detail={card.answerDetail} note={card.answerNote} /> : <p className="dispatch-dossier-consequence">{card.consequence}</p>}
       <PendingDecisionActions decision={decision} busy={busy} canEdit showDefer onAnswer={answer} onDefer={defer} />
       {error ? <p className="so-note is-error" role="alert">{error}</p> : null}
     </GameModal>

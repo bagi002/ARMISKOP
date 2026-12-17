@@ -16,6 +16,7 @@ const KIND_CONSEQUENCE = Object.freeze({
   confederation_join_vote: 'Za prijem trebaju 2/3 svih clanica. Glas bez odgovora do sledeceg poteza racuna se kao da nema podrske.',
   confederation_admission_offer: 'Prihvatanjem trazis pristup konfederaciji sa teritorijom koju drzis; o prijemu glasa polovina clanica bez napadnute. Odbijanje vodi do pritiska, a odbijen ultimatum daje konfederaciji povod za rat.',
   confederation_rights_demand: 'Prihvatanjem republika dobija trazena prava; kontrom mijenjas doprinos koji placa.',
+  confederation_budget_request: 'Prihvatanjem republika preuzima trazene kase (infrastruktura, fabrike, po preporuci i obrazovanje): AI premijer republike do isteka zahtjeva daje vecu tezinu tim kasama, a odnos sa KF raste (+2). Poslije jednog budzetskog ciklusa KF provjerava da li je udio tih kasa porastao (bar 1 poen po kasi): ispunjeno +1, djelimicno -1, neispunjeno -4. Odbijanje ili istek spusta odnos (-3); svako oglusivanje zaredom dodaje jos -2 (najvise -6).',
   confederation_rights_propose: 'Posalji premijeru KF trazeni doprinos i prava; odbijanjem preskaces ovaj godisnji ciklus. Odgovor stize kao depesa: AI premijer odgovara u sljedecem potezu, igrac ili GM do isteka roka. Stanje pratis na kartici Odnosi.'
 });
 const DEFAULT_CONSEQUENCE = 'Prihvacena se izvrsava pri obracunu poteza; odbijena ili istekla se ne izvrsava.';
@@ -96,6 +97,8 @@ function describePendingDecision(decision, record) {
     option: findMandateOption(decision.optionKey)?.label ?? '',
     color: postColor(decision.post),
     consequence: describeConsequence(decision),
+    answerDetail: decision.kind === RIGHTS_ANSWER_KIND ? decision.payload?.detail ?? null : null,
+    answerNote: decision.kind === RIGHTS_ANSWER_KIND ? decision.payload?.note ?? null : null,
     deadline: describeDeadline(decision.expiresTurn, record?.turnNumber)
   };
 }
