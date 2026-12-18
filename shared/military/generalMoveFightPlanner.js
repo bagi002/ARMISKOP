@@ -9,6 +9,7 @@ import { planGuerrillaMoves } from './generalGuerrillaPlanner.js';
 import { planInsurgentMoves } from './generalInsurgentPlanner.js';
 import { splitInternalSecurity } from './generalInternalSecurity.js';
 import { unrestNote } from './generalMemberUnrest.js';
+import { rebalanceNote } from './generalDistrictRebalance.js';
 import { ARRIVED_KM, assignSectors, moveAction } from './generalSectorAssign.js';
 import { unPeaceOrders } from './unPeacePlanner.js';
 
@@ -42,7 +43,7 @@ function peaceOrders(world, pool, goals, notes) {
   const formationExtra = resolveFreeBlocks(world, { includeFormation: true })
     .filter((block) => block.zone === 'formation' && !block.unitIds.some((id) => activeIds.has(id)));
   const combined = toUnitBlocks(world, pool.concat(formationExtra));
-  const { assignments, sectors, districts = [], airDefense, unrest = [], unassigned } = planPeaceDeployment(world, combined, goals);
+  const { assignments, sectors, districts = [], airDefense, unrest = [], unassigned, rebalance = [] } = planPeaceDeployment(world, combined, goals);
   const units = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
   const actions = assignments.flatMap(({ block, sector }) => {
     const payload = { type: 'garrison', targetCityId: sector.cityId };
@@ -69,6 +70,8 @@ function peaceOrders(world, pool, goals, notes) {
   }
   const unrestLine = unrestNote(unrest);
   if (unrestLine) notes.push(unrestLine);
+  const rebalanceLine = rebalanceNote(rebalance);
+  if (rebalanceLine) notes.push(rebalanceLine);
   if (covered.length) {
     const names = covered.slice(0, 8).map(({ label }) => label).join(', ');
     notes.push(`Gradovi sa planiranim garnizonom: ${names}${covered.length > 8 ? '…' : ''}.`);

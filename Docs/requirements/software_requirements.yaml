@@ -15638,7 +15638,8 @@
     okrugu (jezgro brigade) kada vojska ima bar 2 jedinice po okrugu. Bez
     razlike u faktorima udio ostaje jednak kao ranije. Unutar okruga visak
     ide u gradove sa vecom tezinom (REQ-SW-530). Brigade se ne razbijaju:
-    pomjeraju se samo slobodne jedinice i nove jedinice. (6) Izvjestaj
+    pomjeraju se slobodne i nove jedinice, a u reorganizaciji ili pri teskom
+    disbalansu i cijele brigade iz punog okruga (REQ-SW-898). (6) Izvjestaj
     generala ima belesku "Unutrasnja sigurnost KF" sa faktorom, zeljom i
     odnosom pojacanih i lojalnih republika.
 
@@ -16212,3 +16213,26 @@
     KF, a procjene (pregled opcije, plan pristupa) ga samo racunaju. Budzetske preporuke KF (REQ-SW-873..878)
     nisu glasanje i ne mijenjaju se; ekonomska pravila doprinosa se ne diraju. Tabela
     simulation_confederation_vetoes cuva iskoristena prava.
+
+- id: REQ-SW-898
+  name: Teritorijalni rebalans vojnih okruga u miru kroz reorganizaciju
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #388. Dopuna REQ-SW-812, REQ-SW-834 i REQ-SW-865. Brigada je ostajala u okrugu vecine svojih
+    jedinica bez obzira na udio okruga, pa je JNA u Balkanu 1950 drzala 13 jedinica u okrugu Kicevo (udio 3),
+    a okruzi u BiH i Crnoj Gori su bili prazni. (1) Rebalans rasporeda: brigada se i dalje ne razbija, ali
+    u periodu reorganizacije (REQ-SW-834) ili pri teskom disbalansu cijela prelazi iz punog okruga u okrug
+    sa najvecim manjkom (pa najblizi). Tezak disbalans: nekom okrugu fale bar 2 jedinice, a drugi ima bar
+    dvostruki udio i bar 2 jedinice viska (po cilju garnizona). Brigada ostaje kod kuce ako sa njom okrug
+    ne prelazi udio za vise od 1, ili ako njen odlazak ne bi smanjio odstupanje okruga od udjela. Starija
+    brigada (manji id) ima prednost da ostane; vece brigade se premjestaju prve; najvise 2 brigade po
+    potezu. Van tih uslova vazi dosadasnje pravilo (bez seljakanja). (2) Reorganizacija po okruzima: kada
+    postoji okrug kojem pripadaju bar 2 jedinice a nema nijednu, ili u periodu reorganizacije, general iz
+    brigada sa 3+ clana u okruzima iznad udjela (bar 2 manevarske) odvaja po jedan manevarski bataljon, u
+    parovima (najvise 2 para, ne vise od broja okruga sa manjkom 2+); brigada zadrzava bar 2 clana. Odvojeni
+    se u tom potezu ne grupisu, pa ih raspored kao slobodne (prvo okrug sa manjkom, par u isti okrug) salje
+    u okrug sa manjkom, gdje sljedeca reorganizacija od njih gradi novu brigadu. (3) Izvjestaj generala:
+    raspored ima belesku "Teritorijalni rebalans (tezak disbalans okruga | periodicna reorganizacija)" sa
+    brigadama i okruzima (odakle -> kuda); reorganizacija navodi odvojene bataljone ("Teritorijalna
+    reorganizacija"). Udio okruga se racuna kao u REQ-SW-865 (faktori republika KF).

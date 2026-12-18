@@ -1,9 +1,11 @@
 import { distanceKm } from './generalGeometry.js';
 import { isManeuver, peaceAnchor } from './generalHierarchyTree.js';
 import { districtWeight, weightedShares } from './generalMemberUnrest.js';
+import { placeBrigades } from './generalDistrictRebalance.js';
 
 // Dodjela kopnenih jedinica vojnim okruzima (REQ-SW-812). Svaki okrug ima udio jedinica (ravnomjerno, visak
-// prvim okruzima). Brigada ostaje u okrugu gdje je vecina njenih jedinica, pa se ne raspada; slobodne
+// prvim okruzima). Brigada ostaje u okrugu gdje je vecina njenih jedinica, pa se ne raspada; u reorganizaciji
+// ili pri teskom disbalansu brigada iz punog okruga prelazi cijela u okrug sa manjkom (REQ-SW-898); slobodne
 // manevarske jedinice se uparuju u istom okrugu (jezgro nove brigade), a ostale zadrzavaju svoj okrug dok
 // nije pun ili idu u okrug sa najvecim manjkom.
 
@@ -19,7 +21,7 @@ function majorityIndex(indexes, fallback) {
   return [...counts].sort((left, right) => right[1] - left[1] || left[0] - right[0])[0]?.[0] ?? fallback;
 }
 
-function assignUnitsToDistricts(world, model, component, blocks, seated) {
+function assignUnitsToDistricts(world, model, component, blocks, seated, report = null) {
   const districts = model.byComponent.get(component);
   const total = model.unitCount.get(component) ?? blocks.length + seated.length;
   // Okrug u nemirnoj republici KF dobija veci udio (Issue #339, REQ-SW-865); bez KF udio je jednak.
@@ -41,12 +43,20 @@ function assignUnitsToDistricts(world, model, component, blocks, seated) {
     if (brigadeId === null) loose.push(block);
     else brigades.set(brigadeId, [...(brigades.get(brigadeId) ?? []), block]);
   });
-  for (const [brigadeId, members] of brigades) {
+  // Trenutni raspored (po cilju garnizona) za procjenu disbalansa, prije nove dodjele.
+  const current = [...counts];
+  blocks.forEach((block) => {
+    const unit = units.get(block.unitIds[0]);
+    current[indexOf(unit ? peaceAnchor(unit) : block.cell)] += 1;
+  });
+  const groupName = (id) => (world.armyGroups ?? []).find((group) => group.id === id)?.name ?? null;
+  const brigadeList = [...brigades].sort((left, right) => left[0] - right[0]).map(([brigadeId, members]) => {
     const anchors = world.armyUnits.filter((unit) => unit.parentId === brigadeId && unit.cell !== null)
       .map((unit) => indexOf(peaceAnchor(unit)));
-    const index = majorityIndex(anchors, indexOf(members[0].cell));
-    members.forEach((block) => give(index, block));
-  }
+    return { brigadeId, name: groupName(brigadeId), members, home: majorityIndex(anchors, indexOf(members[0].cell)) };
+  });
+  const rebalance = placeBrigades(world, districts, brigadeList, { shares, counts, current, give });
+  if (report) report.push(rebalance);
 
   // Slobodne jedinice: prvo manevarske. Okrug sa manjkom ima prednost; manevarska jedinica dopunjuje par
   // (okrug sa jednom slobodnom manevarskom), da nastane brigada; zatim ostaje u svom okrugu, pa najveci manjak.

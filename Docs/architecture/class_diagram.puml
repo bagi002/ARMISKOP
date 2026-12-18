@@ -12923,4 +12923,25 @@ ArmyWeaponConsolidationRepository895 --> ArmyWeaponConsolidationPolicy895
 ArmyWeaponConsolidationRepository895 ..> ArmyEliteSwapRepository489 : nezavisno od ranga
 ArmyConsolidateWeaponsButton895 ..> ArmyConsolidateController895 : POST consolidate-weapons
 
+
+' REQ-SW-898: teritorijalni rebalans vojnih okruga kroz reorganizaciju (Issue #388)
+class GeneralDistrictRebalance898 <<shared>> {
+  +placeBrigades(world, districts, brigades, {shares, counts, current, give}) : { mode, moves }
+  +isSevereImbalance(shares, current)
+  +rebalanceNote(rebalance)
+  MAX_BRIGADE_MOVES_PER_TURN = 2
+  SLACK = 1
+}
+class GeneralDistrictBalance898 <<shared>> {
+  +districtBalance(world, model) : [{ key, label, share, current }]
+  +planDistrictReleases(tree, descendantsOf, {world, districts, atPeace, touched, detach})
+  MAX_RELEASE_PAIRS = 2
+  MIN_KEPT = 2
+}
+GeneralPeaceDistrictAssign812 --> GeneralDistrictRebalance898 : placeBrigades (report)
+GeneralDistrictRebalance898 ..> GeneralHierarchyDepth834 : isReorganizationTime
+GeneralHierarchyPlanner --> GeneralDistrictBalance898 : planDistrictReleases
+GeneralDistrictBalance898 ..> GeneralHierarchyDepth834 : detach, isReorganizationTime
+GeneralDistrictBalance898 ..> GeneralMemberUnrest865 : weightedShares, districtWeight
+
 @enduml

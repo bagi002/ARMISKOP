@@ -3556,4 +3556,13 @@ UnitElite489 ..> WeaponConsolidation895 : nezavisne akcije nad naoruzanjem jedin
 component "POST /armies/:armyId/groups/bulk\n(createSimulationArmyGroupsBulk, jedna transakcija)" as BulkApi890
 component "Polje Broj jedinica\n(ArmyGroupEditorModal)" as BulkUi890
 BulkUi890 --> BulkApi890
+
+' REQ-SW-898: teritorijalni rebalans vojnih okruga kroz reorganizaciju (Issue #388)
+component "generalDistrictRebalance\n(cijela brigada iz punog okruga u okrug sa manjkom)" as Rebalance898
+component "generalDistrictBalance\n(udio/trenutno po okrugu; par bataljona iz prepunih brigada)" as Balance898
+Assign812 --> Rebalance898 : placeBrigades (reorganizacija ili tezak disbalans)
+Rebalance898 --> DepthReorg834 : period reorganizacije
+Hier811 --> Balance898 : planDistrictReleases (attach na vid)
+Balance898 --> Dist812 : isti okruzi i udjeli (REQ-SW-865)
+
 @enduml
