@@ -10,6 +10,7 @@ import { applyUprisingPriorities, loadUprisingLosses, withReclaimGoal } from './
 import { applyRevanchePriorities, loadRevancheClaims, withRevancheGoals } from './revancheGoalService.js';
 import { loadReclaimArmament, withArmamentGoal } from './reclaimArmamentService.js';
 import { applyDisputePriorities, loadStateDisputes, withDisputeGoals } from './territorialDisputeService.js';
+import { loadNationGrowth, withNationGoal } from '../nationality/nationGrowthService.js';
 import { loadExileJurisdictions } from '../../repositories/exile/exileJurisdictionRepository.js';
 
 // Ucitavanje bias-a i oznacavanje ispunjenih ciljeva (REQ-SW-686 / REQ-SW-705).
@@ -118,7 +119,8 @@ async function presentStateGoalsForViewer(simulationId, stateId, { canView } = {
   const armament = await loadReclaimArmament(simulationId, stateId, { lost, revanche });
   const stored = withArmamentGoal(await listStateGoals(stateId), stateId, armament);
   const derived = withDisputeGoals(stored, stateId, await loadStateDisputes(simulationId, stateId));
-  return withReclaimGoal(withRevancheGoals(derived, stateId, revanche), stateId, lostCityIds);
+  const goals = withReclaimGoal(withRevancheGoals(derived, stateId, revanche), stateId, lostCityIds);
+  return withNationGoal(goals, stateId, await loadNationGrowth(simulationId, stateId));
 }
 
 export {

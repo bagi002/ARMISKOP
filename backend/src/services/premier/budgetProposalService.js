@@ -3,9 +3,10 @@ import {
 } from '../../../../shared/economy/index.js';
 import {
   DEFAULT_LABOR_TIGHT_PERCENT, EXILE_INFRASTRUCTURE_SHARE, findDirectiveOption, isLaborTight, planMinistry,
-  resolveCycleMandatory, resolveDesiredCap, resolveFirstUniversityPriority, summarizeLaborMarket
+  removeNationShift, resolveCycleMandatory, resolveDesiredCap, resolveFirstUniversityPriority, summarizeLaborMarket
 } from '../../../../shared/government/index.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
+import { loadLastAppliedBudgetCycle } from '../../repositories/premier/budgetCycleRepository.js';
 import { loadBudgetShares, loadPotBalances, syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
 import { eur } from '../defense/defensePlanService.js';
@@ -77,7 +78,8 @@ function savingDesire(ministry, input, directive, incomeCycle) {
 
 async function ministryDesire(ministry, context, stateId, cap, currentIncome, balance, mandatoryNext, cycleTurns, incomeCycle = 0) {
   const option = await loadMandateOptionState(stateId, findDirectiveOption(ministry).key, ministry);
-  const input = await buildMinistryInput(ministry, context, stateId);
+  // Ulaganje u svoju naciju ne ulazi u zelju: priliv mu dodaje applyNationBudget bez diranja Vojske (REQ-SW-935).
+  const input = { ...(await buildMinistryInput(ministry, context, stateId)), nation: null };
   if (!option.enabled) return { desired: currentIncome, reasons: ['bez mandata ministra: zadrzava sadasnji priliv'], input };
   const directive = { ...option.params, enabled: true, budgetSharePercent: 100, reserve: 0, investSurplus: false };
   const plan = planMinistry(ministry, { ...input, pot: cap + (input.upkeep ?? 0) }, directive);
@@ -117,6 +119,9 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   const shares = await loadBudgetShares(world.stateId);
   const mandatoryNext = sumMandatoryByBudget(forecast.obligationItems);
   const incoming = splitIncomeByShares(expectedIncome, shares);
+  // Predlozi polaze od procenata bez pomaka za svoju naciju (REQ-SW-935).
+  const baseShares = removeNationShift(shares, await loadLastAppliedBudgetCycle(world.stateId));
+  const baseIncoming = splitIncomeByShares(expectedIncome, baseShares);
   const context = await loadMinistryContext(world.simulationId, 'education');
   // Vlada u egzilu ulaze skoro samo u vojsku: ostale kase samo obaveze (REQ-SW-703).
   const isExile = (await loadExileJurisdictions(world.simulationId)).exileStateIds.has(Number(world.stateId));
@@ -127,7 +132,7 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   let armament = null;
   const ministryInputs = {};
   for (const key of BUDGET_KEYS) {
-    const currentIncome = Math.max(0, incoming[key]) * cycleTurns;
+    const currentIncome = Math.max(0, baseIncoming[key]) * cycleTurns;
     const cap = resolveDesiredCap(
       resolveCycleMandatory(mandatoryNext[key], balances[key], cycleTurns), currentIncome, Math.max(0, expectedIncome) * cycleTurns
     );
@@ -166,7 +171,7 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   }
   const deficitPots = BUDGET_KEYS.filter((key) => balances[key] + Math.max(0, incoming[key]) < mandatoryNext[key]);
   const situation = isExile || isInsurgent ? null : await loadBudgetSituation(world, ministryInputs);
-  const input = { cycleTurns, expectedIncome, shares, balances, mandatoryNext, profile, proposals, deficitPots, situation };
+  const input = { cycleTurns, expectedIncome, shares, baseShares, balances, mandatoryNext, profile, proposals, deficitPots, situation };
   // KF trosi prema doprinosu clanica; republika slijedi prihvacen budzetski zahtjev KF (Issue #337).
   return adjustConfederationBudgetInput(world, applyReclaimBudget(world, input, armament), context, turnIncomes);
 }

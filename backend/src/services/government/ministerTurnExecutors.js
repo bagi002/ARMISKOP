@@ -1,5 +1,5 @@
 import { UNIVERSITY_GENERAL_PROFILE, defaultSkillWeights, pickDefaultUniversityName } from '../../../../shared/education/index.js';
-import { STATE_EXPENSE, pickDefaultFactoryName } from '../../../../shared/economy/index.js';
+import { STATE_EXPENSE, pickDefaultFactoryName, raiseBirthShare } from '../../../../shared/economy/index.js';
 import {
   debitStateBudget,
   insertFactory,
@@ -8,6 +8,8 @@ import {
   updateFactoryXp
 } from '../../repositories/simulationCityRepository.js';
 import { recordFactoryInvestment } from '../../repositories/simulationFactoryInvestmentRepository.js';
+import { loadCityBirthShares, saveBirthShares } from '../../repositories/nationality/cityBirthShareRepository.js';
+import { findTitularNationalityId } from '../../repositories/nationality/nationalityCatalogRepository.js';
 import { insertUniversity, updateUniversityXp } from '../../repositories/simulationUniversityRepository.js';
 
 // Izvrsenje akcija iz plana ministra istim putem placanja kao rucno ulaganje (REQ-SW-312..314).
@@ -34,14 +36,21 @@ function industryExecutor(simulationId, stateId, input, turnNumber) {
   };
 }
 
-function infrastructureExecutor(_simulationId, _stateId, input) {
+// Ulaganje u udio rodjenih svoje nacije (REQ-SW-934), isti upis kao rucno ulaganje (REQ-SW-642).
+async function raiseCityBirthShare(simulationId, stateId, action) {
+  const nationalityId = await findTitularNationalityId(simulationId, stateId);
+  await saveBirthShares(simulationId, action.cityId, raiseBirthShare(await loadCityBirthShares(action.cityId), nationalityId, action.points));
+}
+
+function infrastructureExecutor(simulationId, stateId, input) {
   const levelById = new Map(input.cities.map((city) => [city.id, city.infrastructure]));
   return {
     expense: STATE_EXPENSE.INFRASTRUCTURE_INVESTMENT,
     async run(action) {
+      if (action.type === 'birth_share') return raiseCityBirthShare(simulationId, stateId, action);
       const after = (levelById.get(action.cityId) ?? 0) + action.points;
       levelById.set(action.cityId, after);
-      await updateCityInfrastructure(action.cityId, after);
+      return updateCityInfrastructure(action.cityId, after);
     }
   };
 }

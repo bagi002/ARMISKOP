@@ -5,6 +5,7 @@ import { INFRASTRUCTURE_DIRECTIVE_POLICY } from './infrastructureDirectivePolicy
 import {
   SURPLUS_GOAL, isCityEligible, labelPlanEntries, priorityFirst, resolveMinisterBudget, runSurplusStage
 } from './ministryDirectiveCore.js';
+import { createNationStages } from './nationGrowthPolicy.js';
 
 // Planer ministra infrastrukture (REQ-SW-313). cities: [{ id, name, population, infrastructure, isOccupied,
 // ownSharePercent, costFactor }]. Cena poena kao rucno ulaganje: 0.1 * max(P, 1000) * (1 + L/100) * popust vlade.
@@ -120,15 +121,19 @@ function runBirths(plan, goal) {
 
 const GOAL_RUNNERS = Object.freeze({ keep_level: runKeepLevel, raise_low: runRaiseLow, births: runBirths });
 
-function planInfrastructureMinister({ cities = [], pot = 0, directive }) {
+// nation (REQ-SW-934): dok svoja nacija nema vecinu, dio budzeta ide prvo u udio rodjenih.
+function planInfrastructureMinister({ cities = [], pot = 0, nation = null, directive }) {
   const available = resolveMinisterBudget(directive, pot);
   const plan = createPlan(cities, directive, available);
   const ceiling = resolveInfrastructureCeiling(directive);
   // Svi gradovi na granici: ministar samo cuva nivo i ne trazi priliv preko zelje.
   const saturated = plan.cities.length > 0 && plan.cities.every((city) => isAtInfrastructureCeiling(city.infrastructure, ceiling));
+  const nationStages = createNationStages(plan, nation, cities, directive, available);
+  nationStages.first();
   directive.goals.filter((goal) => goal.enabled && GOAL_RUNNERS[goal.key]).forEach((goal) => {
     if (plan.remaining > 0) GOAL_RUNNERS[goal.key](plan, goal, directive);
   });
+  nationStages.rest();
   // Ulaganje viska (REQ-SW-506): infrastruktura po najvise rodjenih po evru, najvise do granice mandata (REQ-SW-759).
   runSurplusStage(plan, pot, directive, (stage) => runBirths(stage, { key: SURPLUS_GOAL, threshold: ceiling }));
   const spent = available - plan.remaining;

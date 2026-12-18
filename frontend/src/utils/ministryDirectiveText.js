@@ -41,7 +41,8 @@ const PLAN_TEXT = Object.freeze({
   infrastructure: {
     keep_level: (g) => `Cuva infrastrukturu u ${g.cities} gradova`,
     raise_low: (g) => `Dize zaostalu infrastrukturu u ${g.cities} gradova (+${g.points.toFixed(1)})`,
-    births: (g) => `Gradi za vise rodjenih u ${g.cities} gradova (+${g.points.toFixed(1)})`
+    births: (g) => `Gradi za vise rodjenih u ${g.cities} gradova (+${g.points.toFixed(1)})`,
+    own_nation: (g) => `Ulaze u rodjene svoje nacije u ${g.cities} gradova (+${g.points.toFixed(1)} p.p.)`
   },
   education: {
     keep_level: (g) => `Cuva nivo ${g.count} univerziteta`,

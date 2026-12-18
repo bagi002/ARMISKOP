@@ -3660,6 +3660,23 @@ Dispute928 --> DB : simulation_uprisings, simulation_city_population_nationaliti
 ClaimUsers711 --> Armament926 : reclaimArmament
 ClaimUsers711 --> Dispute928 : disputeStateIds, priorityCityIds
 
+' REQ-SW-934, REQ-SW-935: ulaganje u svoju naciju dok nema vecinu (Issue #423)
+component "nationGrowthService\n(cilj vecine svoje nacije; REQ-SW-934)" as Nation934
+component "nationGrowthRepository\n(sastav i udio rodjenih drzanih gradova, oduzeti gradovi)" as NationRepo934
+component "nationGrowthPolicy (shared)\n(prag, jacina, izbor grada, prolazi; REQ-SW-934)" as NationPolicy934
+component "nationBudgetPolicy (shared)\n(pomak priliva iz civilnih kasa; REQ-SW-935)" as NationBudget935
+component "infrastructureMinisterPlanner (shared)" as InfraPlan934
+component "premierBudgetService" as PremierBudget935
+Nation934 --> NationRepo934
+Nation934 --> NationPolicy934
+NationRepo934 --> DB : simulation_city_birth_shares, simulation_city_population_nationalities, simulation_uprisings
+InfraPlan934 --> NationPolicy934 : createNationStages
+PremierBudget935 --> Nation934
+PremierBudget935 --> NationBudget935
+component "budgetCycleRepository" as BudgetCycle935
+PremierBudget935 --> BudgetCycle935 : posljednji primijenjeni ciklus
+ClaimUsers711 --> Nation934 : izveden cilj u Vladi
+
 ' REQ-SW-921..923: vijesti o miru i ratu
 component "chroniclePeaceFormat (odredbe mira u tekst)" as PeaceFmt921
 component "simulationChroniclePeaceDetailsRepository (zone, pomjeranja, obaveze)" as PeaceDet921
