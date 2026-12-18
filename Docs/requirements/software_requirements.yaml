@@ -16681,3 +16681,15 @@
     Issue #414. Ako su SVE podredjene jedinice formacije stvarno na tudjoj teritoriji (napredovanje, saveznicki
     prolaz, egzil, trupe u inostranstvu), ili drzava nema kontrolisanu celiju u dometu pretrage, simbol se crta
     na polozaju stvarne podredjene jedinice najblize tezistu, pa formacija ne skace daleko od svojih jedinica.
+
+- id: REQ-SW-944
+  name: Teritorija trece drzave se ne priznaje drzaocu bez rata sa njom
+  status: In Review
+  refines: REQ-032
+  description: >
+    Issue #428. Dopunjava REQ-SW-130. Po sklapanju bilo kog mira ili zavrsetku rata polje ciji drzalac i zvanicni
+    vlasnik nisu aktivni protivnici postaje svojina drzaoca samo ako su te dvije drzave (ili njihove konfederacije)
+    nekada bile na suprotnim stranama istog rata. Ako nikad nisu ratovale (drzalac je polje oteo drugoj drzavi koja
+    ga je drzala okupiranim), polje i grad ostaju okupirani dok drzalac ucestvuje u bilo kom ratu ili je polje u
+    aktivnoj bici, a pri prvom sljedecem miru bez toga vracaju se zvanicnom vlasniku zajedno sa km2. Federalni
+    plijen (REQ-SW-527) i polja UN ostaju po postojecim pravilima.

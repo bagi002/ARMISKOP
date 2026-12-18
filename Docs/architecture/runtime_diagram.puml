@@ -6010,4 +6010,9 @@ Group924 -> Anchor924 : teziste, clanovi, stateId
 Anchor924 -> Anchor924 : teziste svoje -> isto; inace najblize kontrolisana celija (prstenovi); sve tudje -> najblize jedinica
 Anchor924 --> Group924 : {x, y}
 
+' Issue #428: polje trece drzave poslije mira (REQ-SW-944)
+participant "Mir / kraj rata" as Peace944
+participant "finalizeMapWarChanges" as Finalize944
+Peace944 -> Finalize944 : poslije izlazaka, razgranicenja i odredbi
+Finalize944 -> Finalize944 : drzalac i vlasnik ikad u ratu -> priznaj; nikad -> okupacija dok drzalac ratuje, zatim povratak vlasniku
 @enduml

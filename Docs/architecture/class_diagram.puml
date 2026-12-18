@@ -13189,4 +13189,11 @@ class FormationAnchor924 {
 FormationAnchor924 ..> HexGrid924 : cellAtPoint, neighborIndex
 class HexGrid924
 
+class SimulationMapFinalizeRepository944 {
+  +finalizeMapWarChanges(simulationId)
+}
+class WarChangeSettlement944 {
+  +resolveWarChange(polje) : recognize | return | keep
+}
+SimulationMapFinalizeRepository944 ..> WarChangeSettlement944 : REQ-SW-944
 @enduml
