@@ -62,7 +62,7 @@ async function executeRecruit({ simulationId, armyId, context, plan, report }) {
       const parentGroupId = branchParentId(context.army, action.unitType);
       const done = await attempt(report, action.reason, async () => {
         await createSimulationArmyGroup(simulationId, armyId, {
-          type: 'unit', parentGroupId, unitType: action.unitType, personnel: action.personnel, nameIsAuto: true
+          type: 'unit', parentGroupId, unitType: action.unitType, personnel: action.personnel, nameIsAuto: true, eliteLevel: action.eliteLevel
         });
         const unitId = await newestGroupId(armyId, 'unit');
         await withTransaction(() => refillGroupFromReserve(simulationId, armyId, unitId));

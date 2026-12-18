@@ -9318,6 +9318,11 @@
     elitnosti, iste zone spremnosti i bez prelaza zone, van aktivne bitke; slabije ide donorskoj
     jedinici, komad za komad, pa se broj komada nigdje ne mijenja. Naoruzanje u prebacivanju se
     ne dira. Obavjestenje prikazuje dobitak poena.
+    (4) Rang pri kreiranju (Issue #364): forma kreiranja jedinice ima vidljivo i obavezno polje
+    "Rang jedinice" (unaprijed popunjeno podrazumijevanim nivoom 1); POST .../groups prima
+    eliteLevel (izostavljen = 1, neispravan se odbija). General pri formiranju novih jedinica
+    dodjeljuje rang po rodu (specijalna/oklopna/mehanizovana/zrakoplovna visi, pjesadija i PVO
+    redovni) uz ogranicen udio elitnih nivoa (shared/military/generalRankPolicy.js).
 
 - id: REQ-SW-490
   name: Izbor nivoa jedinica na mapi sa strane umjesto po zumu

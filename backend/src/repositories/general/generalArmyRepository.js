@@ -54,7 +54,7 @@ async function loadEngagedByGroup(armyId) {
 async function loadGeneralArmy(simulationId, armyId, knownEngaged = null) {
   const engagedByGroup = knownEngaged ?? await loadEngagedByGroup(armyId);
   const groupRows = await all(
-    `SELECT id, parent_group_id, group_type, is_default, unit_type, personnel, name, formation_status, formation_ready_turn, map_cell, branch_kind
+    `SELECT id, parent_group_id, group_type, is_default, unit_type, personnel, name, formation_status, formation_ready_turn, map_cell, branch_kind, elite_level
      FROM simulation_army_groups WHERE simulation_id = ? AND army_id = ?;`,
     [simulationId, armyId]
   );
@@ -75,7 +75,7 @@ async function loadGeneralArmy(simulationId, armyId, knownEngaged = null) {
     const isUnit = row.group_type === 'unit' && Number(row.is_default) !== 1;
     return {
       id: Number(row.id), parentId: row.parent_group_id === null ? null : Number(row.parent_group_id), type: row.group_type,
-      isDefault: Number(row.is_default) === 1, branchKind: row.branch_kind ?? null, unitType: row.unit_type, personnel: Number(row.personnel) || 0, name: row.name,
+      isDefault: Number(row.is_default) === 1, branchKind: row.branch_kind ?? null, unitType: row.unit_type, eliteLevel: Number(row.elite_level) || 1, personnel: Number(row.personnel) || 0, name: row.name,
       zone: zone.zone, phase: zone.phase, formationStatus: row.formation_status ?? null, cell: row.map_cell === null ? null : Number(row.map_cell),
       engagedBattleId: engagedByGroup.get(Number(row.id)) ?? null, counts,
       capacity: isUnit && zone.zone !== ARMY_ZONE.RESERVE ? resolveUnitCapacity(row.unit_type, row.personnel, counts.small_arms ?? 0) : null

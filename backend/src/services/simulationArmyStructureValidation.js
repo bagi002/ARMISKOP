@@ -1,5 +1,6 @@
 import { normalizeUnitStaffingPayload } from './simulationArmyStaffingValidation.js';
 import { parseBranchKindPayload } from '../models/armyBranchRules.js';
+import { DEFAULT_ELITE_LEVEL, MAX_ELITE_LEVEL, isEliteLevel } from '../../../shared/weapons/unitElitePolicy.js';
 const supportedArmyGroupTypes = new Set(['holding', 'unit']);
 
 function parsePositiveInteger(value, fieldLabel) {
@@ -53,6 +54,14 @@ function normalizeGroupNamePayload(payload) {
   return nameIsAuto === undefined ? { name } : { name, nameIsAuto };
 }
 
+// Rang jedinice (Issue #364): izostavljen rang znaci podrazumijevani nivo; zadat mora biti ceo broj 1-MAX.
+function normalizeCreateEliteLevel(payload) {
+  if (payload.type !== 'unit') return {};
+  if (payload.eliteLevel === undefined || payload.eliteLevel === null || payload.eliteLevel === '') return { eliteLevel: DEFAULT_ELITE_LEVEL };
+  if (!isEliteLevel(payload.eliteLevel)) throw new Error(`Rang jedinice mora biti ceo broj od ${DEFAULT_ELITE_LEVEL} do ${MAX_ELITE_LEVEL}.`);
+  return { eliteLevel: Number(payload.eliteLevel) };
+}
+
 function normalizeCreateArmyGroupPayload(payload) {
   if (!payload || typeof payload !== 'object') {
     throw new Error('Podaci grupe su neispravni.');
@@ -70,6 +79,7 @@ function normalizeCreateArmyGroupPayload(payload) {
     type,
     parentGroupId: parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadredjene grupe'),
     branchKind: parseBranchKindPayload(payload.branchKind) ?? null,
+    ...normalizeCreateEliteLevel(payload),
     ...normalizeUnitStaffingPayload(payload)
   };
 }
