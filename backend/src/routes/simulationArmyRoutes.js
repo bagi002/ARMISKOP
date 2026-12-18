@@ -11,6 +11,7 @@ import {
 import {
   convertArmyGroupType,
   createArmyGroup,
+  createArmyGroupsBulk,
   deleteArmyGroup,
   disbandArmyUnit,
   refillArmyGroup,
@@ -34,6 +35,7 @@ function registerSimulationArmyRoutes(router) {
   router.get('/:simulationId/armies/:armyId', getArmy);
   router.delete('/:simulationId/armies/:armyId', deleteArmy);
   router.post('/:simulationId/armies/:armyId/groups', createArmyGroup);
+  router.post('/:simulationId/armies/:armyId/groups/bulk', createArmyGroupsBulk);
   router.patch('/:simulationId/armies/:armyId/groups/:groupId', updateArmyGroup);
   router.post('/:simulationId/armies/:armyId/groups/:groupId/convert', convertArmyGroupType);
   router.post('/:simulationId/armies/:armyId/groups/:groupId/formation', setArmyGroupFormation);

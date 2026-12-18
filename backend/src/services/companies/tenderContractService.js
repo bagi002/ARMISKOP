@@ -81,13 +81,10 @@ async function persistTenderContract({ context, company, tender, bid, productId,
     status: 'offered', variants: [variant], message: `Ugovor iz tendera #${tender.id}`, origin: 'tender', createdTurn: turn, expiresTurn: turn
   });
   // Bez izabrane jedinice oprema ide u Rezervu (REQ-SW-205) — ne ceka rucni raspored.
-  let groupId = tender.groupId ?? null;
-  let holdingDistribution = tender.holdingDistribution ?? null;
-  if (!groupId) {
-    groupId = await findArmyDefaultGroupId(context.simulationId, tender.armyId);
-    if (!groupId) throw conflictError('Vojska nema grupu Rezerva za prijem opreme.', 'reserve_missing');
-    holdingDistribution = null;
-  }
+  // Naruceno naoruzanje ide iskljucivo u Rezervu (#366), bez obzira na ranije sacuvan raspored.
+  const groupId = await findArmyDefaultGroupId(context.simulationId, tender.armyId);
+  if (!groupId) throw conflictError('Vojska nema grupu Rezerva za prijem opreme.', 'reserve_missing');
+  const holdingDistribution = null;
   const { contractId, batchIds } = await insertContract({
     simulationId: context.simulationId, companyId: company.id, productId, negotiationId, stateId: tender.stateId, armyId: tender.armyId,
     groupId, holdingDistribution, quantity: bid.quantity, totalValue: bid.totalValue,

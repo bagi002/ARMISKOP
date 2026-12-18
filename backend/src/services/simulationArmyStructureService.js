@@ -4,6 +4,7 @@ import { refillSimulationArmyGroup } from '../repositories/simulationArmyRefillR
 import { upgradeSimulationArmyGroupFromReserve } from '../repositories/simulationArmyReserveUpgradeRepository.js';
 import {
   createSimulationArmyGroup,
+  createSimulationArmyGroupsBulk,
   deleteSimulationArmyGroup,
   updateSimulationArmyGroup
 } from '../repositories/simulationArmyStructureGroupRepository.js';
@@ -39,6 +40,32 @@ async function createSimulationArmyGroupRecord(simulationIdValue, armyIdValue, p
   }
 
   return createSimulationArmyGroup(simulationId, armyId, normalizedPayload);
+}
+
+const MAX_BULK_GROUPS = 20;
+
+// Sablon jedinice (isti oblik kao pojedinacno kreiranje) + broj komada; naziv po sablonu daje redne brojeve (REQ-SW-890).
+function normalizeBulkCreatePayload(payload) {
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('Podaci grupe su neispravni.');
+  }
+  const count = Number(payload.count);
+  if (!Number.isInteger(count) || count < 1 || count > MAX_BULK_GROUPS) {
+    throw new Error(`Broj jedinica mora biti ceo broj od 1 do ${MAX_BULK_GROUPS}.`);
+  }
+  const template = normalizeCreateArmyGroupPayload({ ...payload, type: 'unit', branchKind: undefined, name: '', nameIsAuto: true });
+  return { count, template };
+}
+
+async function createSimulationArmyGroupsBulkRecord(simulationIdValue, armyIdValue, payload) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
+  const { count, template } = normalizeBulkCreatePayload(payload);
+  if (await resolveExileFormation(simulationId, armyId)) {
+    throw new Error('Vlada u egzilu formira jedinice pojedinacno, uz odobrenje maticne drzave.');
+  }
+
+  return createSimulationArmyGroupsBulk(simulationId, armyId, Array.from({ length: count }, () => ({ ...template })));
 }
 
 async function updateSimulationArmyGroupRecord(simulationIdValue, armyIdValue, groupIdValue, payload) {
@@ -149,6 +176,7 @@ export {
   refillSimulationArmyGroupRecord,
   setSimulationArmyGroupFormationRecord,
   createSimulationArmyGroupRecord,
+  createSimulationArmyGroupsBulkRecord,
   deleteSimulationArmyGroupRecord,
   modernizeSimulationArmyWeaponStackRecord,
   retireSimulationArmyWeaponStackRecord,

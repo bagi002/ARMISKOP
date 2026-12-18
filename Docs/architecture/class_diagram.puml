@@ -1092,6 +1092,7 @@ class SimulationArmyCrossTransferController {
 
 class SimulationArmyGroupController {
   +createArmyGroup(req, res)
+  +createArmyGroupsBulk(req, res): POST /armies/:armyId/groups/bulk (REQ-SW-890)
   +updateArmyGroup(req, res)
   +deleteArmyGroup(req, res)
   +convertArmyGroupType(req, res)
@@ -9313,7 +9314,7 @@ class ArmyVitals482 <<React>> {
   pet pokazatelja na Pregledu: poeni, naoruzanje, popunjenost (ArmyFillRing), ljudstvo, odrzavanje
 }
 class ArmyNodeActions483 <<React>> {
-  Izmeni, + Podgrupa, rezervni sastav, Jos (ArmyActionMenu), Na mapi, Naruci za ovaj cvor
+  Izmeni, + Podgrupa, rezervni sastav, Jos (ArmyActionMenu), Na mapi, Prebaci iz Rezerve (ArmyNodeReserveTransfer, samo jedinica; bez narucivanja za cvor, REQ-SW-887)
   cela vojska: Nova grupa/jedinica
 }
 class ArmyNodeFormationStrip483 <<React>> {

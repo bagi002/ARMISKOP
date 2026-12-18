@@ -490,6 +490,7 @@ User -> ArmyGroupModal: Unos naziva, tipa i roditelja (unit/holding naziv se tok
 ArmyGroupModal -> ArmyDetailsPage: Potvrda unosa
 ArmyDetailsPage -> ApiClient: createSimulationArmyGroup(simulationId, armyId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups
+ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups/bulk (REQ-SW-890: count + sablon, jedna transakcija, nazivi po sablonu)
 Backend -> ArmyStructureService: createSimulationArmyGroupRecord(...)
 ArmyStructureService -> DB: INSERT simulation_army_groups
 ArmyStructureService -> DB: SELECT army + groups + weapon stacks
@@ -523,7 +524,7 @@ ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Azuriran prikaz
 
-User -> ArmyDetailsPage: Klik na "Naruci naoruzanje" (komandna traka) ili "Naruci za: {cvor}" (panel naoruzanja)
+User -> ArmyDetailsPage: Klik na "Naruci naoruzanje" (komandna traka); naruceno uvijek ide u Rezervu (REQ-SW-887), a iz Rezerve u jedinicu dugme "Prebaci iz Rezerve"
 ArmyDetailsPage -> ArmyWeaponModal: Otvaranje modala sa ciljnom grupom = izabrani cvor dijagrama (koren = default grupa "Rezerva")
 ArmyWeaponModal -> ProcApi: fetchMarketOffers(simulationId, army.stateId)
 ProcApi -> Backend: GET /api/simulations/{id}/market/offers?stateId=

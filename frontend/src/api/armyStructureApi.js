@@ -37,6 +37,20 @@ export async function createSimulationArmyGroup(simulationId, armyId, payload) {
   return parseApiResponse(response, 'Doslo je do greske prilikom kreiranja grupe.');
 }
 
+// Vise jedinica po istom sablonu odjednom (REQ-SW-890).
+export async function createSimulationArmyGroupsBulk(simulationId, armyId, payload) {
+  const { name: _name, nameIsAuto: _nameIsAuto, ...template } = normalizeCreateGroupPayload({ ...payload, type: 'unit' });
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups/bulk`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ ...template, count: Number(payload.count) })
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom kreiranja jedinica.');
+}
+
 export async function updateSimulationArmyGroup(simulationId, armyId, groupId, payload) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups/${groupId}`, {
     method: 'PATCH',
