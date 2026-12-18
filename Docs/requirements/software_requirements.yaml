@@ -9323,6 +9323,12 @@
     eliteLevel (izostavljen = 1, neispravan se odbija). General pri formiranju novih jedinica
     dodjeljuje rang po rodu (specijalna/oklopna/mehanizovana/zrakoplovna visi, pjesadija i PVO
     redovni) uz ogranicen udio elitnih nivoa (shared/military/generalRankPolicy.js).
+    (5) Isto dugme "Uzmi jace iz manje elitnih" postoji i na traci formacije holdinga (obradjuje
+    sve njegove jedinice od najelitnije). Na cvoru "Cijela vojska" dugme "Presortiraj vojsku po
+    elitnosti" poziva POST .../armies/:armyId/resort-by-elite: sve jedinice vojske van Rezerve se
+    obradjuju jednim globalnim redom od najelitnije (ne grupa po grupa), pa je poredak potpun —
+    elitnija jedinica nikad nema slabiju kategoriju od manje elitne iste zone. Jedinice istog nivoa
+    se medjusobno ne mijenjaju, a broj komada po jedinici ostaje isti.
 
 - id: REQ-SW-490
   name: Izbor nivoa jedinica na mapi sa strane umjesto po zumu
@@ -16013,6 +16019,22 @@
     ulazi u broj iseljenih i useljenih grada (uprisingNet po gradu). Poslije
     mira kanal prestaje.
 
+- id: REQ-SW-890
+  name: Grupno kreiranje jedinica u strukturi vojske
+  status: In Review
+  refines: REQ-034
+  description: >
+    Issue #361. Dopuna kreiranja grupe/jedinice. Forma "Kreiraj novu
+    grupu/jedinicu" za tip jedinica ima polje "Broj jedinica" (1-20);
+    za vise od jedne frontend salje POST
+    /api/simulations/:id/armies/:armyId/groups/bulk sa sablonom (isti
+    oblik kao pojedinacno kreiranje: nadredjena grupa, tip, ljudstvo,
+    automatska popuna, i polja ranga kada ih forma ima) i brojem komada.
+    Backend u jednoj transakciji pravi sve jedinice (greska ponistava
+    sve), a nazivi se daju po sablonu sa rednim brojem (npr. "1. ...",
+    "2. ..."). Vlada u egzilu formira jedinice pojedinacno uz odobrenje
+    maticne drzave, pa je grupno kreiranje za nju odbijeno.
+
 - id: REQ-SW-885
   name: KF cuva vojni budzet kada prihod padne
   status: In Review
@@ -16045,6 +16067,21 @@
     snage (postepeno sustizanje). Mala drzava ne juri mnogo vecu (npr.
     Makedonija Grcku), a postojeca ogranicenja (najvise 3 nove jedinice po
     potezu, granica zelje budzeta) ostaju.
+- id: REQ-SW-887
+  name: Narucivanje samo u Rezervu, prebacivanje u jedinicu iz Rezerve
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #366. Dopuna REQ-SW-205 i REQ-SW-483. Na stranici strukture vojske
+    ukinuta je opcija "Naruci za ovaj cvor". Naruceno naoruzanje (ugovor,
+    tender, general AI) uvijek stize u default grupu Rezerva vojske:
+    potpis ugovora i tender ignorisu izabranu jedinicu i raspodjelu, a API
+    alokacije (POST .../contracts/:id/allocation, .../tenders/:id/allocation)
+    odbija svaki cilj koji nije Rezerva (reserve_only). Jedinica u zaglavlju
+    cvora umjesto toga ima dugme "Prebaci iz Rezerve": bira se vrsta
+    naoruzanja iz Rezerve, a kolicina u postojecem modalu prebacivanja sa
+    unaprijed izabranom jedinicom. Pored toga ostaju samo "Popuni iz Rezerve"
+    i "Modernizuj iz Rezerve".
 
 - id: REQ-SW-895
   name: Grupisanje naoruzanja po tipu na nivou jedinice, holdinga i vojske

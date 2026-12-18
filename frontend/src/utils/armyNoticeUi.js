@@ -46,6 +46,16 @@ function describeElitePull(node, nodeName) {
   };
 }
 
+// Presortiranje cijele vojske po elitnosti: zbir poena se ne mijenja, pa se porede poeni po jedinici.
+function describeEliteResort(before, after) {
+  const changed = (after?.groups ?? []).filter((group) => (
+    group.type === 'unit' && !group.isDefault && Math.abs(Number(group.points ?? 0) - Number(findGroup(before, group.id)?.points ?? 0)) >= 0.5
+  )).length;
+  return changed > 0
+    ? `Vojska presortirana po elitnosti: naoruzanje je promijenjeno u ${formatRoundedNumber(changed)} jedinica (elitnije su dobile jace).`
+    : 'Vojska je vec sortirana po elitnosti; nema sta da se prebaci.';
+}
+
 function describeEliteLevel(nodeName, label) {
   return `"${nodeName}" je sada ${label.toLowerCase()} jedinica.`;
 }
@@ -90,4 +100,4 @@ function describeConsolidation(node, nodeName) {
   };
 }
 
-export { describeConsolidation, describeEliteLevel, describeElitePull, describeGroupMove, describeRefill, describeReserveSend, describeUpgrade };
+export { describeConsolidation, describeEliteLevel, describeElitePull, describeEliteResort, describeGroupMove, describeRefill, describeReserveSend, describeUpgrade };

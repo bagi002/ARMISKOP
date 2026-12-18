@@ -2080,7 +2080,7 @@ component "Army Turn Costs\n(army.turnCosts iz loadArmyObligation; pokazatelj Tr
 component "Army Zone SQL\n(podstabla Rezerve i rezervnog sastava; poeni rezervnog sastava 60%,\nvojnici aktivni / rezervni sastav u tabelama; REQ-SW-487)" as ArmyZoneSql487
 
 ' REQ-SW-488, REQ-SW-489: elitnost jedinica
-component "Unit Elite\n(elitnost 1-4 na traci formacije; isporuka prvo elitnijim jedinicama;\nUzmi jace iz manje elitnih - zamjena komad za komad; rezervni sastav i uz prebacivanje; REQ-SW-488, REQ-SW-489)\nRang pri kreiranju: obavezno polje u formi, general dodjeljuje rang po rodu - Issue #364" as UnitElite489
+component "Unit Elite\n(elitnost 1-4 na traci formacije; isporuka prvo elitnijim jedinicama;\nUzmi jace iz manje elitnih - zamjena komad za komad (jedinica, holding) i presortiranje cijele vojske (resort-by-elite); rezervni sastav i uz prebacivanje; REQ-SW-488, REQ-SW-489)\nRang pri kreiranju: obavezno polje u formi, general dodjeljuje rang po rodu - Issue #364" as UnitElite489
 
 ' REQ-SW-490: nivo jedinica na mapi
 component "Map Unit Depth Control\n(izbor Bataljoni / Brigade / Divizije / Armije / Po zumu sa strane mape;\nnezavisno od zuma, pamti se u pregledacu; REQ-SW-490)" as MapUnitDepth490
@@ -3521,4 +3521,8 @@ component "guerrillaWeaponRoom\n(loadPlanningWeaponRoom)" as GuerrillaWeaponRoom
 component "Weapon Type Consolidation\n(Grupisi naoruzanje po tipu: sto manje razlicitih tipova po jedinici,\nkomad za komad medju jedinicama iste zone; jedinica, holding, vojska; Issue #363; REQ-SW-895)" as WeaponConsolidation895
 UnitElite489 ..> WeaponConsolidation895 : nezavisne akcije nad naoruzanjem jedinica
 
+' REQ-SW-890: grupno kreiranje jedinica
+component "POST /armies/:armyId/groups/bulk\n(createSimulationArmyGroupsBulk, jedna transakcija)" as BulkApi890
+component "Polje Broj jedinica\n(ArmyGroupEditorModal)" as BulkUi890
+BulkUi890 --> BulkApi890
 @enduml
