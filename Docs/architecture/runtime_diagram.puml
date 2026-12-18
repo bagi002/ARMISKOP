@@ -5661,7 +5661,7 @@ else nema prilike
     Foreign860 -> Coalition860 : executeSecessionCoordination
     Coalition860 -> Coalition860 : secession_coordination +2, zelja saveznika +1 (do 70%)
     alt saveznik je AI republika
-      Coalition860 -> Coalition860 : secession_pact +5 jednom po paru (hronika)
+      Coalition860 -> Coalition860 : secession_pact +5 jednom po paru (bez direktne vijesti; hronika: neutralna vijest o razgovorima, REQ-SW-892)
     else saveznik je republika koju vodi igrac (REQ-SW-899, #371)
       Coalition860 -> Coalition860 : samo ponuda secession_pact_offer (bez dogovora, lobiranja i promjene stava)
       Coalition860 -> Coalition860 : igrac prihvata -> secession_pact +5; odbija -> bez posljedica, nema nove ponude 12 poteza
@@ -5756,5 +5756,18 @@ else ustanicka drzava u ratu (world.insurgency)
 end
 EconomyTurn884 -> Insurgency881 : listActiveInsurgencies
 EconomyTurn884 -> EconomyTurn884 : resolveCityPopulationTurn(insurgencies) - kanal 5, bez egzodusa iz gradova ustanika
+
+' REQ-SW-895: grupisanje naoruzanja po tipu (Issue #363)
+group REQ-SW-895 grupisanje naoruzanja po tipu
+  Frontend -> Backend : POST .../armies/:armyId/consolidate-weapons (vojska) ili .../groups/:groupId/consolidate-weapons (jedinica, holding)
+  Backend -> Backend : eligibilne jedinice: unit, ne Rezerva, bez prelaza zone i aktivne bitke; matrica po (zona, kategorija)
+  alt holding / vojska
+    Backend -> Backend : planConsolidationForScope - tipovi poredani po modelu, jedinice dobijaju uzastopne isjecke
+  else jedinica
+    Backend -> Backend : planConsolidationForUnit - najzastupljeniji tipovi zone, zamjena komad za komad sa donorima
+  end
+  Backend -> Backend : razlika -> reduceSourceWeaponStack + upsertWeaponStackInGroup(capacity skip), jedna transakcija
+  Backend --> Frontend : vojska + summary; obavjestenje "stavki prije -> poslije"
+end
 
 @enduml

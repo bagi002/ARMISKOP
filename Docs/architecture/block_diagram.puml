@@ -3454,10 +3454,12 @@ Coalition860 --> CoalitionPolicy860
 Coalition860 --> CoalitionData860
 Moment787 --> CoalitionPolicy860 : findBlocWave (6 poteza, zelja 50%)
 Moment787 --> CoalitionData860 : dogovori republike
+component "secessionTalksChronicle\n(neutralna vijest o razgovorima, bez ishoda; REQ-SW-892)" as Talks892
+Talks892 --> DB : prvi kontakt para (secession_coordination / secession_foreign_lobby)
 component "secessionPactOffer\n(ponuda dogovora republici igraca, izvrsilac prihvatanja; #371)" as PactOffer899
 Coalition860 --> PactOffer899 : saveznik je republika igraca -> samo ponuda
 PactOffer899 --> DB : secession_pact_offer (odluka), secession_pact tek po prihvatanju
-Coalition860 --> DB : secession_coordination (+2), secession_pact (+5, hronika), secession_foreign_lobby (+3), zelja saveznika +1
+Coalition860 --> DB : secession_coordination (+2), secession_pact (+5, privatno), secession_foreign_lobby (+3), zelja saveznika +1
 
 ' REQ-SW-855..858: budzet KF prema doprinosu (Issue #337)
 component "confederationFundingPolicy\n(shared: udio finansiranja, rez civilnih zelja, tezina vojske)" as Funding855
@@ -3519,6 +3521,10 @@ GuerrillaSpread882 --> GuerrillaAi701
 InsurgentBudget883 --> InsurgencyRepo881
 UprisingMigration884 --> InsurgencyRepo881 : economy turn (insurgencies)
 component "guerrillaWeaponRoom\n(loadPlanningWeaponRoom)" as GuerrillaWeaponRoom881
+
+' REQ-SW-895: grupisanje naoruzanja po tipu
+component "Weapon Type Consolidation\n(Grupisi naoruzanje po tipu: sto manje razlicitih tipova po jedinici,\nkomad za komad medju jedinicama iste zone; jedinica, holding, vojska; Issue #363; REQ-SW-895)" as WeaponConsolidation895
+UnitElite489 ..> WeaponConsolidation895 : nezavisne akcije nad naoruzanjem jedinica
 
 ' REQ-SW-890: grupno kreiranje jedinica
 component "POST /armies/:armyId/groups/bulk\n(createSimulationArmyGroupsBulk, jedna transakcija)" as BulkApi890

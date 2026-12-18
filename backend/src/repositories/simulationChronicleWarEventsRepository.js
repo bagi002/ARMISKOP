@@ -8,6 +8,7 @@ import {
   listWarRows
 } from './simulationChronicleFrontRepository.js';
 import { listWarDiplomacyEvents } from './simulationChronicleWarDiplomacyRepository.js';
+import { listSecessionTalksChronicleEvents } from './simulationChronicleSecessionTalksRepository.js';
 import { listTreatyChronicleEvents } from './simulationChronicleTreatyRepository.js';
 
 // Dogadjaji ratova i bitaka za hroniku (REQ-SW-238). fromTurn ukljucuje i dogadjaje izmedju poteza
@@ -98,7 +99,8 @@ async function listWarChronicleEvents(simulationId, turnNumber) {
     ...(await listWarStartEvents(simulationId, fromTurn)),
     ...(await listWarEndEvents(simulationId, fromTurn)),
     ...(await listWarDiplomacyEvents(simulationId, turnNumber)),
-    ...(await listTreatyChronicleEvents(simulationId, turnNumber))
+    ...(await listTreatyChronicleEvents(simulationId, turnNumber)),
+    ...(await listSecessionTalksChronicleEvents(simulationId, turnNumber))
   ];
 }
 

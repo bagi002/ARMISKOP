@@ -19,6 +19,7 @@ import {
   updateArmyGroup,
   upgradeArmyGroup
 } from '../controllers/simulationArmyGroupController.js';
+import { consolidateArmyWeapons } from '../controllers/simulationArmyConsolidateController.js';
 import { pullArmyGroupFromLessElite, resortArmyByElite, setArmyGroupEliteLevel } from '../controllers/simulationArmyEliteController.js';
 import {
   transferArmyGroupToArmy,
@@ -44,6 +45,8 @@ function registerSimulationArmyRoutes(router) {
   router.post('/:simulationId/armies/:armyId/groups/:groupId/upgrade-from-reserve', upgradeArmyGroup);
   router.put('/:simulationId/armies/:armyId/groups/:groupId/elite', setArmyGroupEliteLevel);
   router.post('/:simulationId/armies/:armyId/groups/:groupId/pull-from-less-elite', pullArmyGroupFromLessElite);
+  router.post('/:simulationId/armies/:armyId/consolidate-weapons', consolidateArmyWeapons);
+  router.post('/:simulationId/armies/:armyId/groups/:groupId/consolidate-weapons', consolidateArmyWeapons);
   router.post('/:simulationId/armies/:armyId/resort-by-elite', resortArmyByElite);
   router.post('/:simulationId/armies/:armyId/groups/:groupId/order', postGroupOrder);
   router.delete('/:simulationId/armies/:armyId/groups/:groupId/order', deleteGroupOrder);

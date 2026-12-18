@@ -79,6 +79,7 @@ function resolveArmyPageHandlers(details, { confirm = async (options) => globalT
     onSetGroupPersonnel: details.setGroupPersonnel,
     onSetGroupElite: details.setGroupEliteLevel,
     onPullFromLessElite: details.pullNodeFromLessElite,
+    onConsolidateWeapons: details.consolidateNode,
     onMoveGroup: details.moveGroup,
     onDismissNotice: details.clearNotice,
     onCloseModals: details.closeAllModals,

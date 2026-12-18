@@ -1,4 +1,5 @@
 import {
+  consolidateSimulationArmyWeapons,
   pullSimulationArmyGroupFromLessElite,
   refillSimulationArmyGroup,
   resortSimulationArmyByElite,
@@ -8,7 +9,7 @@ import {
 } from '../api/armyStructureApi';
 import { resolveEliteLabel } from '../../../shared/weapons/unitElitePolicy.js';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
-import { describeEliteLevel, describeElitePull, describeEliteResort, describeRefill, describeReserveSend, describeUpgrade } from '../utils/armyNoticeUi';
+import { describeConsolidation, describeEliteLevel, describeElitePull, describeEliteResort, describeRefill, describeReserveSend, describeUpgrade } from '../utils/armyNoticeUi';
 import { resolveReserveTransferPlan } from '../utils/armyQuickTransferUi';
 
 const QUICK_ACTION_OPTIONS = Object.freeze({ closeModals: false, useModalError: false });
@@ -50,6 +51,13 @@ function resolveArmyQuickActionHandlers({ simulationId, armyId, army, runArmyMut
     )
     : runForNode(node, pullSimulationArmyGroupFromLessElite, describeElitePull(node, resolveArmyGroupDisplayName(node))));
 
+  // Cijela vojska se grupise jednim pozivom (jedinice se mijenjaju komade medju svim korijenskim grupama).
+  const consolidateNode = (node) =>
+    runArmyMutation(
+      () => consolidateSimulationArmyWeapons(simulationId, armyId, node.isArmyRoot ? null : node.id),
+      { ...QUICK_ACTION_OPTIONS, successMessage: describeConsolidation(node, resolveArmyGroupDisplayName(node)) }
+    );
+
   const setGroupEliteLevel = (group, eliteLevel) =>
     runArmyMutation(
       () => setSimulationArmyGroupEliteLevel(simulationId, armyId, group.id, eliteLevel),
@@ -77,7 +85,7 @@ function resolveArmyQuickActionHandlers({ simulationId, armyId, army, runArmyMut
     );
   };
 
-  return { pullNodeFromLessElite, refillNode, sendStackToReserve, setGroupEliteLevel, upgradeNode };
+  return { consolidateNode, pullNodeFromLessElite, refillNode, sendStackToReserve, setGroupEliteLevel, upgradeNode };
 }
 
 export { resolveArmyQuickActionHandlers };
