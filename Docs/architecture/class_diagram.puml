@@ -13252,4 +13252,25 @@ class WarChangeSettlement944 {
   +resolveWarChange(polje) : recognize | return | keep
 }
 SimulationMapFinalizeRepository944 ..> WarChangeSettlement944 : REQ-SW-944
+
+' Issue #426: jedinica kod saveznika (REQ-SW-936..940)
+class AlliedDeploymentService936 <<module>> {
+  +getAlliedDeployments(simulationId, senderId)
+  +sendUnitToAlly(simulationId, senderId, payload)
+  +returnUnitFromAlly(simulationId, senderId, deploymentId)
+}
+class DeploymentReturnService939 <<module>> {
+  +endDeployment(simulationId, deployment, reason)
+  +returnInvalidDeployments(simulationId)
+}
+class AlliedDeployment936 {
+  +senderStateId
+  +recipientStateId
+  +sourceArmyId
+  +groupId
+  +status
+  +endReason
+}
+AlliedDeploymentService936 ..> DeploymentReturnService939
+DeploymentReturnService939 ..> AlliedDeployment936
 @enduml

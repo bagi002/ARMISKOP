@@ -48,7 +48,7 @@ async function findRecipientArmy(simulationId, stateId) {
   const [row] = await all(
     `SELECT a.id AS army_id, g.id AS reserve_group_id FROM simulation_armies a
      INNER JOIN simulation_army_groups g ON g.army_id = a.id AND g.is_default = 1
-     WHERE a.simulation_id = ? AND a.state_id = ? ORDER BY a.id, g.id LIMIT 1;`,
+     WHERE a.simulation_id = ? AND a.state_id = ? AND a.is_allied_deployment = 0 ORDER BY a.id, g.id LIMIT 1;`,
     [simulationId, stateId]
   );
   return row ? { armyId: Number(row.army_id), reserveGroupId: Number(row.reserve_group_id) } : null;
@@ -60,7 +60,7 @@ async function listVolunteerCandidates(simulationId, stateId) {
   const rows = await all(
     `SELECT g.id, g.army_id, g.name, g.personnel, g.unit_type FROM simulation_army_groups g
      INNER JOIN simulation_armies a ON a.id = g.army_id
-     WHERE g.simulation_id = ? AND a.state_id = ? AND g.group_type = 'unit' AND g.is_default = 0
+     WHERE g.simulation_id = ? AND a.state_id = ? AND a.is_allied_deployment = 0 AND g.group_type = 'unit' AND g.is_default = 0
        AND g.personnel > 0 AND COALESCE(g.is_guerrilla, 0) = 0
        AND g.formation_status IS NULL
        AND NOT EXISTS (SELECT 1 FROM simulation_battle_engagements e WHERE e.group_id = g.id AND e.status = 'active')

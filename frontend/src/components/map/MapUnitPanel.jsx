@@ -4,7 +4,7 @@ import { resolveUnitTypeLabel } from '../../../../shared/weapons/unitFormationPo
 import { describeSymbol } from '../../utils/unitSymbolUi';
 import UnitSymbol from '../units/UnitSymbol';
 import { GameButton } from '../ui';
-
+import MapUnitDeployment from './MapUnitDeployment';
 
 // Panel izabrane jedinice ili formacije na mapi (REQ-SW-351): oznaka, naziv, tip, ljudi, popunjenost,
 // naredjenje sa brojem poteza do cilja i dugmad naredjenja.
@@ -43,9 +43,9 @@ function describeOrder(node) {
   return `${label} · cilj za ~${Math.ceil((steps - (node.progress ?? 0)) / node.speed)} pot.`;
 }
 
-// Raspored vojske sa izabranim cvorom (REQ-SW-493); tudja vojska se ne otvara.
+// Raspored vojske sa izabranim cvorom (REQ-SW-493); tudja vojska se ne otvara, ni za jedinicu kod saveznika (REQ-SW-937).
 function resolveStructurePath(simulationId, node, commandable) {
-  if (!simulationId || !node.armyId || !commandable.some((entry) => entry.id === node.id)) return null;
+  if (!simulationId || !node.armyId || node.deployment || !commandable.some((entry) => entry.id === node.id)) return null;
   return `/simulations/${simulationId}/armies/${node.armyId}?view=structure&node=${node.id}`;
 }
 
@@ -111,7 +111,11 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
           )}
           {pending ? <button type="button" onClick={units.cancelPending} title="Prekini izbor cilja; naredjenje se ne daje.">Odustani od cilja</button> : null}
         </div>
-      ) : commandable.length === 0 ? <p className="muted-text">Tudja jedinica: naredjenja daje njen vlasnik.</p> : null}
+      ) : commandable.length === 0 && !node.deployment ? <p className="muted-text">Tudja jedinica: naredjenja daje njen vlasnik.</p> : null}
+      {isGroup || !simulationId ? null : (
+        <MapUnitDeployment key={`${node.id}-${node.deployment?.id ?? 0}`} simulationId={simulationId} node={node} canCommand={canCommand}
+          isBusy={units.isBusy} onRun={units.runTask} />
+      )}
       {units.message ? <p className="form-message error">{units.message}</p> : null}
       <p className="muted-text map-unit-help">
         {airborneOnly

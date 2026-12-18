@@ -7,7 +7,8 @@ import { resolveStackMergeSignature, upsertWeaponStackInGroup } from '../simulat
 import { applyArmyGroupNaming } from '../simulationArmyGroupNamingRepository.js';
 import { findSimulationMap } from '../simulationMapRepository.js';
 
-// Jedinice federalnih vojski (konfederacija + preostale clanice) na teritoriji republike (REQ-SW-526).
+// Jedinice federalnih vojski (konfederacija + preostale clanice) na teritoriji republike (REQ-SW-526);
+// jedinice koje je poslao saveznik (REQ-SW-938) se ne dijele.
 async function listFederalUnitsOnRepublic(simulationId, { federalStateIds, republicStateId }) {
   const map = await findSimulationMap(simulationId);
   if (!map) return [];
@@ -24,7 +25,7 @@ async function listFederalUnitsOnRepublic(simulationId, { federalStateIds, repub
      FROM simulation_army_groups g
      INNER JOIN simulation_armies a ON a.id = g.army_id
      WHERE g.simulation_id = ? AND g.group_type = 'unit' AND COALESCE(g.is_default, 0) = 0
-       AND a.state_id IN (${placeholders}) AND g.map_cell IS NOT NULL;`,
+       AND a.state_id IN (${placeholders}) AND a.is_allied_deployment = 0 AND g.map_cell IS NOT NULL;`,
     [simulationId, ...federalStateIds]
   );
   return rows
@@ -52,7 +53,7 @@ async function ensureRepublicArmy(simulationId, republicStateId, republicName, p
     if (row) return Number(row.id);
   }
   const [existing] = await all(
-    'SELECT id FROM simulation_armies WHERE simulation_id = ? AND state_id = ? ORDER BY id LIMIT 1;',
+    'SELECT id FROM simulation_armies WHERE simulation_id = ? AND state_id = ? AND is_allied_deployment = 0 ORDER BY id LIMIT 1;',
     [simulationId, republicStateId]
   );
   if (existing) return Number(existing.id);

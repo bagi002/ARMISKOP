@@ -16,6 +16,7 @@ import { repairAiGovernance } from './government/aiGovernanceRepairService.js';
 import { syncConfederationMemberWars } from './confederation/confederationMemberWarSyncService.js';
 import { insertCurrentOfferAnswers } from '../repositories/diplomacy/offerAnswerRepository.js';
 import { withdrawForeignParticipants } from './independenceWar/independenceForeignWithdrawalService.js';
+import { returnInvalidDeployments } from './alliedDeployment/deploymentReturnService.js';
 import { applyIndependenceAidTurn } from './independenceWar/independenceAidService.js';
 
 // AI faze poteza posle commit-a osnovnog obracuna (REQ-SW-455, REQ-SW-723). Kada se proces prekine usred faza
@@ -54,6 +55,8 @@ async function runAiTurnPhases(simulationId) {
   await runPhase('AI vlada nije oporavljena', () => repairAiGovernance(simulationId));
   // Trece drzave izlaze iz ratova za nezavisnost i ustanaka, uz povratak zauzetog (REQ-SW-905, REQ-SW-906).
   await runPhase('Trece drzave nisu povucene iz ratova za nezavisnost', () => withdrawForeignParticipants(simulationId));
+  // Jedinice poslate savezniku: unistene se zatvaraju, a bez saveza se vracaju (REQ-SW-940).
+  await runPhase('Poslate jedinice nisu provjerene', () => returnInvalidDeployments(simulationId));
   // Clanice KF: ulazak u rat / proglasavanje nezavisnosti po stavu (REQ-SW-694).
   await runPhase('Clanice KF nisu uskladjene sa ratovima', () => syncConfederationMemberWars(simulationId, { allowDeclare: true }));
   // Ministar unutrasnjih poslova bira premijera kada je funkcija prazna (REQ-SW-430).
@@ -83,6 +86,8 @@ async function runAiTurnPhases(simulationId) {
   await runPhase('Pregovori o miru nisu obradjeni', () => applyPeaceNegotiationTurn(simulationId));
   // Ujedinjenja posle svih petlji po drzavama, prije hronike (REQ-SW-643).
   await runPhase('Ujedinjenja nisu obradjena', () => applyUnificationTurn(simulationId));
+  // Rat, ultimatum ili ujedinjenje iz ovih faza mogu prekinuti savez (REQ-SW-940).
+  await runPhase('Poslate jedinice nisu vracene', () => returnInvalidDeployments(simulationId));
   // Odgovor ili istek roka svake ponude drzave igraca stize kao depesa (REQ-SW-681).
   await runPhase('Depese o odgovorima na ponude nisu poslate', () => insertCurrentOfferAnswers(simulationId));
   // Izdanje hronike; greska ne obara vec upisan potez, izdanje se dopuni pri prvom citanju (REQ-SW-240).

@@ -103,6 +103,8 @@ async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { is
   const context = await loadMovementMap(simulationId);
   if (!context) throw orderError('Simulacija nema mapu.');
   const { rows, group, units, reserveOnly } = await loadOrderGroup(simulationId, armyId, groupId);
+  // General primaoca ne komanduje jedinicom koju je poslao saveznik (REQ-SW-938).
+  if (issuedBy === 'general' && Number(group.is_allied_deployment) === 1) throw orderError('Jedinicom koju je poslao saveznik komanduje posiljalac.');
   if (group.branch_kind) throw orderError('Vid vojske nije formacija na mapi; naredjenje se daje njegovim jedinicama.');
   if (reserveOnly) assertReserveOrderType(type);
   const airborne = type === 'join_battle' ? units.filter((row) => isBaseBound(row.unit_type)) : [];

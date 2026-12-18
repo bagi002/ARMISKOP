@@ -63,7 +63,7 @@ async function enableStateFullAi(simulationId, stateId, turnNumber) {
     }
   }
   const armies = await all(
-    'SELECT id FROM simulation_armies WHERE simulation_id = ? AND state_id = ?;',
+    'SELECT id FROM simulation_armies WHERE simulation_id = ? AND state_id = ? AND is_allied_deployment = 0;',
     [simulationId, stateId]
   );
   for (const army of armies) {

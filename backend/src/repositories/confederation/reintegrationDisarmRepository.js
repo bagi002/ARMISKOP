@@ -10,7 +10,7 @@ async function findConfederationArmy(simulationId, confederationStateId) {
   const [army] = await all(
     `SELECT a.id, g.id AS reserve_id FROM simulation_armies a
      LEFT JOIN simulation_army_groups g ON g.army_id = a.id AND COALESCE(g.is_default, 0) = 1
-     WHERE a.simulation_id = ? AND a.state_id = ? ORDER BY a.id LIMIT 1;`,
+     WHERE a.simulation_id = ? AND a.state_id = ? AND a.is_allied_deployment = 0 ORDER BY a.id LIMIT 1;`,
     [simulationId, confederationStateId]
   );
   return army ? { id: Number(army.id), reserveId: army.reserve_id === null ? null : Number(army.reserve_id) } : null;
@@ -43,7 +43,7 @@ async function removeEmptyHoldings(simulationId, armyId) {
 async function disarmReintegratedRepublic(simulationId, republicStateId, confederationStateId, soldierLimit) {
   const target = await findConfederationArmy(simulationId, confederationStateId);
   if (!target) return { movedUnits: 0, movedHeavy: 0 };
-  const armies = await all('SELECT id FROM simulation_armies WHERE simulation_id = ? AND state_id = ?;', [simulationId, republicStateId]);
+  const armies = await all('SELECT id FROM simulation_armies WHERE simulation_id = ? AND state_id = ? AND is_allied_deployment = 0;', [simulationId, republicStateId]);
   let movedUnits = 0;
   let movedHeavy = 0;
   for (const { id } of armies) {

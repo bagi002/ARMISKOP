@@ -1,5 +1,6 @@
 import { createDomainContext } from './domainContext.js';
 import { createHexGrid } from './hexGrid.js';
+import { resolveCommandStateId } from '../diplomacy/alliedDeploymentPolicy.js';
 
 // Magla rata (REQ-SW-616): igrac u SP/MP (bez GM alata) vidi svoju teritoriju i pojas oko nje, okolinu svojih
 // jedinica i vazduhoplovnih baza i zone bitaka u kojima ucestvuje. Granice drzava i gradovi su poznati;
@@ -20,6 +21,11 @@ function resolveAlliedStateIds(states, ownIds) {
     if (confederations.has(Number(state.id)) || confederations.has(Number(state.confederationId))) allied.add(Number(state.id));
   }
   return allied;
+}
+
+// Jedinica koju moja strana posjeduje ili je poslala savezniku (REQ-SW-937).
+function isAlliedUnit(unit, allied) {
+  return allied.has(Number(unit.stateId)) || allied.has(resolveCommandStateId(unit));
 }
 
 function isAlliedBattle(battle, allied) {
@@ -57,7 +63,7 @@ function computeVisibleCells({ map, holders, alliedIds, units = [], airBases = [
   const localOf = (cell) => (cell === null || cell === undefined ? undefined : domain.localByCell.get(Number(cell)));
   const sources = [];
   holders.forEach((holder, local) => alliedIds.has(Number(holder)) && sources.push([local, FOG_VISION.territory]));
-  units.filter((unit) => alliedIds.has(Number(unit.stateId))).forEach((unit) => sources.push([localOf(unit.cell), FOG_VISION.unit]));
+  units.filter((unit) => isAlliedUnit(unit, alliedIds)).forEach((unit) => sources.push([localOf(unit.cell), FOG_VISION.unit]));
   airBases.filter((base) => alliedIds.has(Number(base.stateId))).forEach((base) => sources.push([localOf(base.cell), FOG_VISION.airBase]));
   for (const battle of battles.filter((entry) => isAlliedBattle(entry, alliedIds))) {
     for (const cell of [...(battle.targetCells ?? []), ...(battle.backlineCells ?? [])]) sources.push([localOf(cell), FOG_VISION.battle]);
@@ -72,13 +78,15 @@ function battleCells(battle) {
 
 // Tudja jedinica ostaje kada joj je celija vidljiva; formacija (bez celije) kada joj ostane bar jedna jedinica.
 function filterUnitsByVision(units, alliedIds, visible) {
-  const kept = new Set(units.filter((unit) => alliedIds.has(Number(unit.stateId))
+  const kept = new Set(units.filter((unit) => isAlliedUnit(unit, alliedIds)
     || (unit.cell !== null && unit.cell !== undefined && visible.has(Number(unit.cell)))).map((unit) => unit.id));
   const byId = new Map(units.map((unit) => [unit.id, unit]));
   for (const id of [...kept]) {
     for (let parent = byId.get(byId.get(id)?.parentId); parent && !kept.has(parent.id); parent = byId.get(parent.parentId)) kept.add(parent.id);
   }
-  return units.filter((unit) => kept.has(unit.id));
+  // Protivnik vidi samo oznaku primaoca, ne i ko je jedinicu poslao.
+  return units.filter((unit) => kept.has(unit.id))
+    .map((unit) => (unit.deployment && !isAlliedUnit(unit, alliedIds) ? { ...unit, deployment: null } : unit));
 }
 
 // Zapis mape za igraca: jedinice, baze i bitke kroz maglu i lista vidljivih celija za crtanje magle.

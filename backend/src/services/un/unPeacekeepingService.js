@@ -23,7 +23,7 @@ function conflict(message, code) {
 async function ensureContributorBattalion(simulationId, contributorStateId, armyId, groupId) {
   const [army] = await all(
     `
-      SELECT a.id, a.state_id, COALESCE(s.is_un_entity, 0) AS is_un
+      SELECT a.id, a.state_id, a.is_allied_deployment, COALESCE(s.is_un_entity, 0) AS is_un
       FROM simulation_armies a
       JOIN simulation_states s ON s.id = a.state_id
       WHERE a.simulation_id = ? AND a.id = ?;
@@ -34,6 +34,7 @@ async function ensureContributorBattalion(simulationId, contributorStateId, army
   if (Number(army.state_id) !== Number(contributorStateId)) {
     throw conflict('Vojska ne pripada izabranoj drzavi.', 'army_wrong_state');
   }
+  if (Number(army.is_allied_deployment) === 1) throw conflict('Jedinica koju je poslao saveznik ne ide u mirovnu misiju.', 'allied_deployment_locked');
   if (Number(army.is_un) === 1) throw conflict('UN vojska ne salje kontingent samoj sebi.', 'un_self');
 
   const [group] = await all(

@@ -9,6 +9,7 @@ import { executeNextTurn, getNextTurnBattlePreview } from '../controllers/simula
 import companyRoutes from './companyRoutes.js';
 import multiplayerRoutes from './multiplayerRoutes.js';
 import { absorbedStateGuard } from '../middleware/absorbedStateGuard.js';
+import { alliedDeploymentGuard } from '../middleware/alliedDeploymentGuard.js';
 import { multiplayerGate } from '../middleware/multiplayerGate.js';
 import diplomacyRoutes from './diplomacyRoutes.js';
 import governmentRoutes from './governmentRoutes.js';
@@ -57,6 +58,7 @@ import { getChronicleByTurn, getLatestChronicle, listChronicle } from '../contro
 import { registerSimulationArmyRoutes } from './simulationArmyRoutes.js';
 import { registerSimulationWarUnRoutes } from './simulationWarUnRoutes.js';
 import { registerEmbassyRoutes } from './simulationEmbassyRoutes.js';
+import { registerAlliedDeploymentRoutes } from './simulationAlliedDeploymentRoutes.js';
 import { registerKinSupportRoutes } from './simulationKinSupportRoutes.js';
 import { getStateGuerrilla, postStateGuerrilla } from '../controllers/simulationGuerrillaController.js';
 
@@ -66,6 +68,7 @@ simulationRoutes.get('/', listSimulations);
 simulationRoutes.post('/', createSimulation);
 simulationRoutes.use('/:simulationId', multiplayerGate);
 simulationRoutes.use('/:simulationId', absorbedStateGuard);
+simulationRoutes.use('/:simulationId', alliedDeploymentGuard);
 simulationRoutes.use('/:simulationId/multiplayer', multiplayerRoutes);
 simulationRoutes.delete('/:simulationId', deleteSimulation);
 simulationRoutes.get('/:simulationId/next-turn/battle-preview', getNextTurnBattlePreview);
@@ -113,6 +116,7 @@ simulationRoutes.get('/:simulationId/states/:stateId/guerrilla', getStateGuerril
 simulationRoutes.post('/:simulationId/states/:stateId/guerrilla', postStateGuerrilla);
 registerKinSupportRoutes(simulationRoutes);
 registerEmbassyRoutes(simulationRoutes);
+registerAlliedDeploymentRoutes(simulationRoutes);
 simulationRoutes.post('/:simulationId/states/:stateId/declare-independence', postDeclareIndependence);
 simulationRoutes.get('/:simulationId/states/:stateId/independence-crises', getIndependenceCrises);
 simulationRoutes.post('/:simulationId/independence-crises/:crisisId/respond', postIndependenceResponse);

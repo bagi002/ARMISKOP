@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { cancelUnitOrder, issueUnitOrder } from '../api/simulationMovementApi';
+import { resolveCommandStateId } from '../utils/alliedDeploymentUi';
 import { buildMapUnitNodes, expandSelection, resolvePendingPatrolPoint, resolveUnitRoute } from '../utils/mapUnitsUi';
 import { createUnitRouteOverlay } from '../utils/mapRenderer/unitRouteOverlay.js';
 
@@ -45,7 +46,8 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     ...[...highlightIds].map((id) => resolveUnitRoute(record.map, nodeById.get(id))),
     pending?.type === 'patrol' ? resolvePendingPatrolPoint(record.map, pending.firstCell) : null
   ].filter(Boolean)), [highlightIds, nodeById, record.map, pending]);
-  const commandable = selectedNodes.filter((node) => canCommand(node.stateId));
+  // Jedinicom poslatom savezniku komanduje posiljalac, ne drzava cija je oznaka (REQ-SW-937).
+  const commandable = selectedNodes.filter((node) => canCommand(resolveCommandStateId(node)));
   const airRangePoints = useMemo(() => [...highlightIds].map((id) => nodeById.get(id))
     .filter((node) => node?.isBaseBound && node.x !== undefined).map((node) => ({ x: node.x, y: node.y })), [highlightIds, nodeById]);
   const isAirOnly = commandable.length > 0 && commandable.every((node) => node.isBaseBound);
@@ -59,12 +61,11 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     return true;
   });
 
-  const run = async (work) => {
+  const runTask = async (task) => {
     setIsBusy(true);
     setMessage('');
     try {
-      let units = null;
-      for (const node of orderRoots()) units = (await work(node))?.units ?? units;
+      const units = (await task())?.units;
       if (units) onUnitsChange(units);
     } catch (error) {
       setMessage(error.message);
@@ -73,6 +74,12 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
       setPending(null);
     }
   };
+
+  const run = (work) => runTask(async () => {
+    let units = null;
+    for (const node of orderRoots()) units = (await work(node))?.units ?? units;
+    return { units };
+  });
 
   const issue = (payload) => run((node) => issueUnitOrder(simulationId, node.armyId, node.id, payload));
   const startOrder = (type) => {
@@ -141,6 +148,7 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     startOrder,
     cancelPending: () => setPending(null),
     issue,
+    runTask,
     cancelOrders: () => run((node) => cancelUnitOrder(simulationId, node.armyId, node.id)),
     handleMapClick,
     selectInBox

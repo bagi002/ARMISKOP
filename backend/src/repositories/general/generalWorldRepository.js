@@ -81,7 +81,7 @@ function countCells(holderByCell) {
 }
 
 async function countStateArmies(simulationId, stateId) {
-  const [row] = await all('SELECT COUNT(*) AS total FROM simulation_armies WHERE simulation_id = ? AND state_id = ?;', [simulationId, stateId]);
+  const [row] = await all('SELECT COUNT(*) AS total FROM simulation_armies WHERE simulation_id = ? AND state_id = ? AND is_allied_deployment = 0;', [simulationId, stateId]);
   return Number(row?.total) || 1;
 }
 

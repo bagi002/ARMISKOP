@@ -8,6 +8,7 @@ import {
 } from '../../../../shared/weapons/unitFormationPolicy.js';
 import { resolveGroupSymbolFields } from '../../models/armyGroupSymbolModel.js';
 import { loadMovementRelations } from '../../repositories/movement/movementRelationsRepository.js';
+import { listActiveDeployments } from '../../repositories/alliedDeployment/alliedDeploymentRepository.js';
 import { ensureUnitPositions, listMovementGroupRows, parseOrder } from '../../repositories/movement/unitPositionRepository.js';
 
 // Jedinice za mapu (REQ-SW-351): sve grupe van zone Rezerve sa poljima NATO oznake, ljudima, vojnicima,
@@ -38,6 +39,13 @@ async function listEngagedBattles(simulationId) {
   return new Map(rows.map((row) => [Number(row.group_id), Number(row.battle_id)]));
 }
 
+// Poslate jedinice (REQ-SW-937): ko komanduje i za koga ratuju; magla rata to krije od ostalih igraca.
+async function mapDeploymentsByGroup(simulationId) {
+  return new Map((await listActiveDeployments(simulationId)).map(({ id, groupId, senderStateId, senderName, recipientStateId, recipientName }) => (
+    [groupId, { id, senderStateId, senderName, recipientStateId, recipientName }]
+  )));
+}
+
 function resolveSpeeds(unitRows) {
   const typesByFormation = new Map();
   unitRows.forEach((row) => {
@@ -60,6 +68,7 @@ async function buildVisibleMapUnits(simulationId, _viewer = null) {
   const symbolById = resolveGroupSymbolFields(rows);
   const countsByGroup = await listGroupCategoryCounts(simulationId);
   const engagedByGroup = await listEngagedBattles(simulationId);
+  const deploymentByGroup = await mapDeploymentsByGroup(simulationId);
   // Vid vojske (KoV, RV i PVO) nije formacija na mapi (REQ-SW-470); njegova djeca su na vrhu.
   // Rezervni sastav na putu ostaje vidljiv u celiji/gradu polaska do dolaska (REQ-SW-501).
   const visible = rows.filter((row) => Number(row.is_default) !== 1 && !row.branch_kind
@@ -102,7 +111,8 @@ async function buildVisibleMapUnits(simulationId, _viewer = null) {
       isBaseBound: row.group_type === 'unit' && isBaseBound(row.unit_type),
       // Gerila vlade u egzilu (REQ-SW-698): susret samo na istoj celiji.
       isGuerrilla: row.group_type === 'unit' && Number(row.is_guerrilla) === 1,
-      engagedBattleId: engagedByGroup.get(id) ?? null
+      engagedBattleId: engagedByGroup.get(id) ?? null,
+      deployment: deploymentByGroup.get(id) ?? null
     };
   });
 }

@@ -5,6 +5,7 @@ import StateGovernmentTab from '../government/StateGovernmentTab';
 import StateRelationsTab from '../diplomacy/StateRelationsTab';
 import { findSectionGroup } from '../../utils/stateSectionsUi';
 import { SectionHeader } from '../ui';
+import AlliedDeploymentsCard from './AlliedDeploymentsCard';
 import StateCitiesTab from './StateCitiesTab';
 import StateFactoriesTab from './StateFactoriesTab';
 import PeacekeepingContributeCard from './PeacekeepingContributeCard';
@@ -50,6 +51,7 @@ function renderContent(sectionKey, props) {
           armySoldiers={armySoldiers} armyFormationSoldiers={armyFormationSoldiers} showState={showMembers} showBudgets={!state.isUnEntity}>
           {!state.isUnEntity && state.canManage ? <PeacekeepingContributeCard simulationId={simulationId} stateId={state.id}
             armies={armies} canManage={state.canManage} onDone={manage.onRefresh} /> : null}
+          {!state.isUnEntity && state.canManage ? <AlliedDeploymentsCard simulationId={simulationId} stateId={state.id} onDone={manage.onRefresh} /> : null}
         </StateArmyPanel>
       );
     case 'relations': return <StateRelationsTab simulationId={simulationId} stateId={stateId} />;

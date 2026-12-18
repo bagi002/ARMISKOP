@@ -81,7 +81,7 @@ async function applyDisarmamentClause(context, clause, sequenceNumber) {
   const stacks = await all(
     `SELECT aws.id, aws.quantity FROM simulation_army_weapon_stacks aws
      INNER JOIN simulation_armies sa ON sa.id = aws.army_id
-     WHERE aws.simulation_id = ? AND sa.state_id = ? AND aws.category = ? ORDER BY aws.id ASC;`,
+     WHERE aws.simulation_id = ? AND sa.state_id = ? AND sa.is_allied_deployment = 0 AND aws.category = ? ORDER BY aws.id ASC;`,
     [context.simulationId, target.state_id, clause.category]
   );
   const plan = resolveDisarmamentRemoval(stacks, clause.percent);
