@@ -1,8 +1,9 @@
 import { priorityCaptureGoal, withClaimCaptures } from './claimGoalPlanner.js';
+import { resolveAttackReach } from './generalAttackReach.js';
 import { distanceKm } from './generalGeometry.js';
+import { borderGoal, capOffensives, enemyBlocIds } from './defenseOffensivePolicy.js';
 
-// Ciljevi koje ministar odbrane postavlja generalima (REQ-SW-407, REQ-SW-474, REQ-SW-475).
-const DEFAULT_BORDER_RADIUS_KM = 80;
+// Ciljevi koje ministar odbrane postavlja generalima (REQ-SW-407, REQ-SW-474, REQ-SW-475, REQ-SW-901).
 const GOAL_KEY_PARAMS = ['targetStateId', 'maxTerritoryPercent', 'reserveSharePercent', 'first'];
 const COUNTER_KEEP_RATIO = 1;
 
@@ -15,11 +16,12 @@ function isManaged(army) {
 
 function forceRatioVersus(world, enemyId) {
   const own = [...world.ownStates].reduce((total, id) => total + (world.armyPoints?.get(Number(id)) ?? 0), 0);
-  const enemyPoints = world.armyPoints?.get(Number(enemyId)) ?? 0;
+  const bloc = enemyBlocIds(world, enemyId);
+  const enemyPoints = bloc.reduce((total, id) => total + (world.armyPoints?.get(id) ?? 0), 0);
   const points = enemyPoints > 0 ? own / enemyPoints : (own > 0 ? Infinity : 1);
   if (!world.armyPersonnel) return points;
   const ownMen = [...world.ownStates].reduce((total, id) => total + (world.armyPersonnel.get(Number(id)) ?? 0), 0);
-  const enemyMen = world.armyPersonnel.get(Number(enemyId)) ?? 0;
+  const enemyMen = bloc.reduce((total, id) => total + (world.armyPersonnel.get(id) ?? 0), 0);
   const personnel = enemyMen > 0 ? ownMen / enemyMen : (ownMen > 0 ? Infinity : 1);
   return Math.min(points, personnel);
 }
@@ -77,13 +79,13 @@ function shouldAttack(world, army, enemyId, params, ratioVsEnemy) {
   return hasAttackGoal(army, enemyId) && ratioVsEnemy >= COUNTER_KEEP_RATIO;
 }
 
-// defensiveOnly: formacija clanice KF samo brani granicu (REQ-SW-753).
+// defensiveOnly: clanica KF samo brani granicu (REQ-SW-753); napad samo na dosezan neprijatelj (REQ-SW-901).
 function warGoal(world, army, enemyId, params) {
   const ratioVsEnemy = forceRatioVersus(world, enemyId);
-  if (!params.defensiveOnly && shouldAttack(world, army, enemyId, params, ratioVsEnemy)) {
+  if (!params.defensiveOnly && shouldAttack(world, army, enemyId, params, ratioVsEnemy) && resolveAttackReach(world, enemyId).reachable) {
     return { kind: 'attack_state', params: { targetStateId: enemyId, maxTerritoryPercent: params.maxTerritoryPercent } };
   }
-  return { kind: 'defend_border', params: { targetStateId: enemyId, cityId: null, radiusKm: DEFAULT_BORDER_RADIUS_KM } };
+  return borderGoal(enemyId);
 }
 
 // Raspodjela neprijatelja: najblizi frontovi prvi, zatim vojska sa manje zadataka u blizini (REQ-SW-559).
@@ -117,9 +119,7 @@ function resolvePreparedTarget(world, params, goalBias = null) {
   return targetId;
 }
 
-function cityIdsKey(goal) {
-  return [...(goal.params?.cityIds ?? [])].map(Number).sort((left, right) => left - right).join(',');
-}
+const cityIdsKey = (goal) => [...(goal.params?.cityIds ?? [])].map(Number).sort((left, right) => left - right).join(',');
 
 function sameGoals(current, desired) {
   if (current.length !== desired.length) return false;
@@ -165,7 +165,10 @@ function planArmyGoals(world, params, goalBias = null) {
   const prepareArmyId = preparedId ? [...managed].sort((left, right) => enemyDistance(world, left, preparedId) - enemyDistance(world, right, preparedId))[0].armyId : null;
   const actions = [];
   managed.forEach((army) => {
-    const war = assigned.get(army.armyId).sort((left, right) => left.km - right.km).map(({ enemyId }) => warGoal(world, army, enemyId, params));
+    const war = capOffensives(
+      assigned.get(army.armyId).sort((left, right) => left.km - right.km).map(({ enemyId }) => warGoal(world, army, enemyId, params)),
+      { isOngoing: (goal) => hasAttackGoal(army, goal.params.targetStateId), ratioOf: (goal) => forceRatioVersus(world, goal.params.targetStateId) }
+    );
     // Oslobadjanje zvanicne teritorije ima prioritet nad osvajanje nove (REQ-SW-550).
     // Teritorijalne pretenzije (REQ-SW-711): trazeni gradovi neprijatelja idu ispred napada na njega.
     const attackGoals = war.filter((goal) => goal.kind === 'attack_state');

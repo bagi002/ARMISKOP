@@ -12944,4 +12944,27 @@ GeneralHierarchyPlanner --> GeneralDistrictBalance898 : planDistrictReleases
 GeneralDistrictBalance898 ..> GeneralHierarchyDepth834 : detach, isReorganizationTime
 GeneralDistrictBalance898 ..> GeneralMemberUnrest865 : weightedShares, districtWeight
 
+
+' REQ-SW-900..904: kretanje AI generala bez dezorijentacije (Issue #396)
+class GeneralAttackReach900 <<shared>> {
+  +resolveAttackReach(world, targetId) : { front, city, reachable }
+  +nearestTargetCity(world, targetId, ownCells) : { item, km }
+  ATTACK_REACH_KM = 120
+}
+class DefenseOffensivePolicy901 <<shared>> {
+  +capOffensives(war, { isOngoing, ratioOf }, max) : goals
+  +borderGoal(enemyId)
+  +enemyBlocIds(world, enemyId) : clanica + KF u ratu
+  MAX_OFFENSIVES_PER_ARMY = 2
+}
+class GeneralWarIdle903 <<shared>> {
+  +idleWarOrders(world, pool, actions) : hold | move u svoj grad
+}
+GeneralSectorPlanner392 --> GeneralAttackReach900 : attack_state bez granice (detachedAttackSectors)
+DefenseGoalPlanner407 --> GeneralAttackReach900 : warGoal (napad samo dosezno)
+DefenseGoalPlanner407 --> DefenseOffensivePolicy901 : capOffensives, forceRatioVersus (blok KF)
+GeneralMoveFightPlanner393 --> GeneralWarIdle903 : visak sa zastarjelim nalogom
+GeneralMoveFightPlanner393 ..> GeneralMoveFightPlanner469 : rat bez fronta -> peaceOrders (bez rezerve)
+GeneralInsurgentPlanner882 : maxAttackKm = 150 (REQ-SW-904)
+
 @enduml

@@ -5830,4 +5830,32 @@ end
 Assign898 -> Assign898 : slobodni (i odvojeni) prvo u okrug sa manjkom, par u isti okrug
 Assign898 --> Hier898 : sljedeci potez: formDistrictGroups gradi novu brigadu u okrugu sa manjkom
 
+
+' REQ-SW-900..904: kretanje AI generala bez dezorijentacije (Issue #396)
+participant "Ministar odbrane\n(defenseGoalPlanner)" as Minister900
+participant "General\n(planMoveFight)" as General900
+participant "generalAttackReach" as Reach900
+participant "generalSectorAssign" as Assign900
+participant "generalWarIdle" as Idle900
+Minister900 -> Reach900 : resolveAttackReach(neprijatelj)
+alt zajednicka granica ili grad mete <= 120 km od nase teritorije
+  Minister900 -> Minister900 : attack_state (ako kontranapad / agresor); odnos snaga racuna i vojsku KF clanice
+else daleko (npr. Slovenija -> Crna Gora)
+  Minister900 -> Minister900 : defend_border
+end
+Minister900 -> Minister900 : capOffensives: najvise 2 napada (zapoceti, pa jaci odnos); ostali defend_border
+General900 -> Reach900 : attack_state bez granice
+alt dosezan grad
+  Reach900 --> General900 : sektor napada na grad najblizi nasoj teritoriji
+else
+  Reach900 --> General900 : bez sektora + beleska "bez dubokog prodora"
+end
+General900 -> Assign900 : sektori
+Assign900 -> Assign900 : odlozen napad na grad van nase teritorije -> preskoci (bez "drzi" kod mete)
+alt rat bez ijednog sektora
+  General900 -> General900 : rezerva 0, peaceOrders (garnizoni teritorije, REQ-SW-811/812)
+end
+General900 -> Idle900 : preostali slobodni blokovi
+Idle900 --> General900 : stari move/attack generala -> hold (na svojoj) / move u najblizi svoj grad
+
 @enduml
