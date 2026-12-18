@@ -1,3 +1,4 @@
+import { peaceDetailLines, peaceSummary, turnsText } from './chroniclePeaceFormat.js';
 import { battleLink, cityLink, formatNumber, listNames, stateLink, warLink } from './chronicleFormat.js';
 
 // Sabloni vesti o ratovima, bitkama, miru i ustancima (REQ-SW-241). Svaki tip ima vise varijanti.
@@ -9,22 +10,54 @@ const WAR_END_REASONS = {
 
 const BATTLE_OUTCOMES = { attacker_gain: 'napadac', defender_gain: 'branilac', attacker_won: 'napadac', defender_won: 'branilac' };
 
-// Uslovi mira (reparacije, teritorija, izlazak iz konfederacije) idu u detalje vesti.
+// Odredbe mira (nacelo, teritorija, reparacije, obaveze, trajanje i gubici) idu u detalje vesti (REQ-SW-921).
 function withTerms(p, story) {
-  const terms = p.terms ?? [];
-  if (!terms.length) return story;
-  return { ...story, body: `${story.body} Sporazum ima ${terms.length === 1 ? 'jedan uslov' : `${terms.length} uslova`}.`, details: terms };
+  const details = peaceDetailLines(p);
+  if (!details.length) return story;
+  return { ...story, body: `${story.body}${peaceSummary(p)}`, details };
+}
+
+// Sastav strana, trajanje i gubici (REQ-SW-922); prikazuje se samo ono sto je poznato.
+function warSideLines(p) {
+  return ['A', 'B'].map((side) => {
+    const names = p.participants?.[side] ?? [];
+    const sideName = side === 'A' ? p.sideA : p.sideB;
+    // Strana sa samo jednim, istoimenim ucesnikom ne nosi novu informaciju.
+    if (!names.length || (names.length === 1 && names[0] === sideName)) return null;
+    return `Na strani ${sideName}: ${names.join(', ')}`;
+  }).filter(Boolean);
+}
+
+function warEndDetails(p) {
+  return [
+    ...(p.warTurns > 0 ? [`Rat je trajao ${turnsText(p.warTurns)}`] : []),
+    ...(p.losses && (p.losses.A || p.losses.B) ? [`Gubici u ratu: ${p.sideA} ${formatNumber(p.losses.A)}, ${p.sideB} ${formatNumber(p.losses.B)} jedinica`] : []),
+    ...warSideLines(p)
+  ];
+}
+
+function withDetails(story, details) {
+  return details.length ? { ...story, details } : story;
+}
+
+function uprisingDetails(p) {
+  const cities = (p.cities ?? []).filter((city) => city?.name);
+  return [
+    ...(cities.length ? [`Oslobodjeni gradovi: ${listNames(cities)}`] : []),
+    ...(p.cells ? [`Obuhvaceno polja: ${formatNumber(p.cells)}`] : []),
+    ...(p.warName ? [`Rat: ${p.warName}`] : [])
+  ];
 }
 
 const warTemplates = {
   war_start: [
-    (p) => ({ title: `Izbio rat: ${p.warName}`, body: `${p.sideA} i ${p.sideB} su od ovog poteza u ratu.` }),
-    (p) => ({ title: `${p.sideA} protiv ${p.sideB}`, body: `Objavljen je rat "${p.warName}". Diplomatija je zakazala.` }),
-    (p) => ({ title: `Novi sukob: ${p.warName}`, body: `Zavrseno je primirje izmedju strana ${p.sideA} i ${p.sideB}; pocinju borbe.` })
+    (p) => withDetails({ title: `Izbio rat: ${p.warName}`, body: `${p.sideA} i ${p.sideB} su od ovog poteza u ratu.` }, warSideLines(p)),
+    (p) => withDetails({ title: `${p.sideA} protiv ${p.sideB}`, body: `Objavljen je rat "${p.warName}". Diplomatija je zakazala.` }, warSideLines(p)),
+    (p) => withDetails({ title: `Novi sukob: ${p.warName}`, body: `Zavrseno je primirje izmedju strana ${p.sideA} i ${p.sideB}; pocinju borbe.` }, warSideLines(p))
   ],
   war_end: [
-    (p) => ({ title: `Kraj rata: ${p.warName}`, body: `Rat izmedju strana ${p.sideA} i ${p.sideB} je zavrsen: ${WAR_END_REASONS[p.reason] ?? 'sukob je okoncan'}.` }),
-    (p) => ({ title: `${p.warName} je zavrsen`, body: `Oruzje je utihnulo; ${WAR_END_REASONS[p.reason] ?? 'sukob je okoncan'}.` })
+    (p) => withDetails({ title: `Kraj rata: ${p.warName}`, body: `Rat izmedju strana ${p.sideA} i ${p.sideB} je zavrsen: ${WAR_END_REASONS[p.reason] ?? 'sukob je okoncan'}.` }, warEndDetails(p)),
+    (p) => withDetails({ title: `${p.warName} je zavrsen`, body: `Oruzje je utihnulo; ${WAR_END_REASONS[p.reason] ?? 'sukob je okoncan'}.${p.warTurns > 0 ? ` Rat je trajao ${turnsText(p.warTurns)}.` : ''}` }, warEndDetails(p))
   ],
   peace: [
     (p) => withTerms(p, p.endedWar
@@ -50,8 +83,8 @@ const warTemplates = {
     })
   ],
   uprising: [
-    (p) => ({ title: `Ustanak protiv okupatora`, body: `Vlada ${p.state.name} podigla je ustanak protiv drzave ${p.target.name} (${p.cells} polja).` }),
-    (p) => ({ title: `${p.state.name} se vraca u borbu`, body: `Ustanak na ${p.cells} polja pod okupacijom drzave ${p.target.name} pokrenuo je novi rat.` })
+    (p) => withDetails({ title: `Ustanak protiv okupatora`, body: `Vlada ${p.state.name} podigla je ustanak protiv drzave ${p.target.name} (${p.cells} polja).` }, uprisingDetails(p)),
+    (p) => withDetails({ title: `${p.state.name} se vraca u borbu`, body: `Ustanak na ${p.cells} polja pod okupacijom drzave ${p.target.name} pokrenuo je novi rat.` }, uprisingDetails(p))
   ],
   city_occupied: [
     (p) => ({ title: `${p.state.name} zauzela ${listNames(p.cities)}`, body: `Gradovi drzave ${p.other.name} su pod okupacijom: ${listNames(p.cities)}.` }),

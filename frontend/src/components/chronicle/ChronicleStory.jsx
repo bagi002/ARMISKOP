@@ -37,6 +37,9 @@ function Kicker({ category }) {
   return <p className={`paper-kicker ${category}`}>{CATEGORY_LABELS[category] ?? category}</p>;
 }
 
+// Naslov kutije sa detaljima zavisi od vrste vesti (REQ-SW-923).
+const FACTS_TITLES = { peace: 'Odredbe sporazuma', ceasefire: 'Odredbe primirja', war_end: 'Ishod rata', war_start: 'Strane u ratu', uprising: 'Ustanak' };
+
 function ChronicleFacts({ details, title }) {
   if (!details?.length) return null;
   return (
@@ -66,7 +69,7 @@ function ChronicleStory({ story, simulationId, variant = 'story', onNavigate }) 
         <h2 className="paper-lead-title">{story.title}</h2>
         <div className="paper-lead-grid">
           <p className="paper-lead-body">{story.body}</p>
-          <ChronicleFacts details={story.details} title="U brojkama" />
+          <ChronicleFacts details={story.details} title={FACTS_TITLES[story.type] ?? 'U brojkama'} />
         </div>
         <ChronicleResolutionDocument document={story.document} />
         <ChronicleCabinet cabinet={story.cabinet} />
@@ -79,7 +82,7 @@ function ChronicleStory({ story, simulationId, variant = 'story', onNavigate }) 
       <Kicker category={story.category} />
       <h3 className="paper-story-title">{story.title}</h3>
       <p className="paper-story-body">{story.body}</p>
-      <ChronicleFacts details={story.details} />
+      <ChronicleFacts details={story.details} title={FACTS_TITLES[story.type]} />
       <ChronicleResolutionDocument document={story.document} />
       <ChronicleCabinet cabinet={story.cabinet} />
       <ChronicleLinks links={story.links} simulationId={simulationId} onNavigate={onNavigate} />

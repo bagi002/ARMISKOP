@@ -7,6 +7,7 @@ import {
   listWarCasualtyTotals,
   listWarRows
 } from './simulationChronicleFrontRepository.js';
+import { listWarLossTotals, listWarSides } from './simulationChronicleWarContextRepository.js';
 import { listWarDiplomacyEvents } from './simulationChronicleWarDiplomacyRepository.js';
 import { listSecessionTalksChronicleEvents } from './simulationChronicleSecessionTalksRepository.js';
 import { listTreatyChronicleEvents } from './simulationChronicleTreatyRepository.js';
@@ -63,22 +64,26 @@ async function listWarStartEvents(simulationId, fromTurn) {
     'SELECT id, name, side_a_name, side_b_name FROM simulation_wars WHERE simulation_id = ? AND start_turn_number >= ?;',
     [simulationId, fromTurn]
   );
+  const sides = await listWarSides(rows.map((row) => Number(row.id)));
   return rows.map((row) => ({
     key: `war_start:${row.id}`,
     type: 'war_start',
     category: 'war',
     importance: 75,
-    payload: { warId: Number(row.id), warName: row.name, sideA: row.side_a_name, sideB: row.side_b_name }
+    payload: { warId: Number(row.id), warName: row.name, sideA: row.side_a_name, sideB: row.side_b_name, participants: sides.get(Number(row.id)) ?? null }
   }));
 }
 
 // Rat zavrsen mirom objavljuje dogadjaj mirovnog sporazuma, pa se ovde preskace.
 async function listWarEndEvents(simulationId, fromTurn) {
   const rows = await all(
-    `SELECT id, name, side_a_name, side_b_name, completion_reason FROM simulation_wars
+    `SELECT id, name, side_a_name, side_b_name, completion_reason, start_turn_number, end_turn_number FROM simulation_wars
      WHERE simulation_id = ? AND status = 'completed' AND end_turn_number >= ? AND COALESCE(completion_reason, '') <> 'peace';`,
     [simulationId, fromTurn]
   );
+  const warIds = rows.map((row) => Number(row.id));
+  const losses = await listWarLossTotals(warIds);
+  const sides = await listWarSides(warIds);
   return rows.map((row) => ({
     key: `war_end:${row.id}`,
     type: 'war_end',
@@ -89,7 +94,10 @@ async function listWarEndEvents(simulationId, fromTurn) {
       warName: row.name,
       sideA: row.side_a_name,
       sideB: row.side_b_name,
-      reason: row.completion_reason ?? 'completed'
+      reason: row.completion_reason ?? 'completed',
+      warTurns: row.end_turn_number === null ? null : Math.max(0, Number(row.end_turn_number) - Number(row.start_turn_number)),
+      losses: losses.get(Number(row.id)) ?? null,
+      participants: sides.get(Number(row.id)) ?? null
     }
   }));
 }
