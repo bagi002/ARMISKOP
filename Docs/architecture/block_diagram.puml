@@ -1691,7 +1691,7 @@ KfWarSync694 --> PremierExec419 : pending join_war (igrac)
 database "simulation_budget_cycles\n(+ simulation_states.strategy_profile, strategy_profile_gm,\nstrategy_calm_since, budget_override_until,\nwar_plan_target_id, war_plan_ready_turn)" as PremierDb412
 component "shared/government: premijer\n(premierOptions, strategyProfiles, budgetCyclePlanner, budgetTriggerPolicy,\nappointmentPlanner, premierTuningPolicy, warTensionPolicy, peacePolicy, warEndPolicy)" as PremierShared410
 component "Stanje i podaci premijera\n(repositories/premier: budgetCycleRepository, strategyRepository,\npremierWarRepository, warPlanRepository; services/premier/premierWorldService)" as PremierRepo410
-component "Rekonstrukcija vlade (UI i AI, paket zamjena)" as CabinetReshuffle777
+component "Rekonstrukcija vlade (UI nacrt po resorima: useCabinetReshuffleDraft + CabinetReshuffle, REQ-SW-917/918; AI paket zamjena)" as CabinetReshuffle777
 database "simulation_states.last_cabinet_reshuffle_turn" as CabinetReshuffleDb777
 CabinetReshuffle777 --> CabinetReshuffleDb777 : razmak od osam poteza
 CabinetReshuffle777 --> ChronGov316 : potvrđeni novi sastav

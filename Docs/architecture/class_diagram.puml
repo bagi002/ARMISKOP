@@ -7597,6 +7597,9 @@ class StateGovernmentTab308 <<frontend>> {
   +CandidatePicker (pretraga, rang, perk sa nivoom, "Kao ministar daje", Imenuj)
   +governmentUi.perkEffectText (perk na trenutnom nivou)
   +useStateGovernment
+  +useCabinetReshuffleDraft (nacrt rekonstrukcije po resorima, REQ-SW-917/918)
+  +CabinetReshuffle (pregled izmjena, Rekonstruiši vladu / Poništi izmjene)
+  +governmentCabinetUi.applyReshuffleDraft
   +governmentUi.rankCandidates
 }
 class EngineerPerkUi308 <<frontend>> {

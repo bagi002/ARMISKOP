@@ -13,12 +13,21 @@ function headerSubtitle(post, managed) {
 
 // Resor kao bocni panel kita (REQ-SW-624; ranije REQ-SW-380): nosilac, smjernice mandata kao lista
 // "smjernica → stanje → izmijeni", istorija resora kao vremenska linija i izbor kandidata sa poredjenjem.
-function MinistryDrawer({ simulationId, stateId, record, postKey, startPicking = false, canEdit, government, onClose }) {
+function MinistryDrawer({ simulationId, stateId, record, postKey, startPicking = false, reshuffle = null, canEdit, government, onClose }) {
   const [picking, setPicking] = useState(startPicking);
   useActionToasts({ notice: government.notice, error: government.error });
   const post = record.posts.find((entry) => entry.post === postKey);
   if (!post) return null;
+  // U nacrtu rekonstrukcije izbor kandidata za popunjen resor samo upisuje izmjenu (REQ-SW-917).
+  const drafting = Boolean(reshuffle && canEdit && post.holder && !post.isPremier);
+  const takenElsewhere = new Set(Object.entries(reshuffle?.draft ?? {}).filter(([key]) => key !== post.post).map(([, candidate]) => candidate.id));
+  const pickerRecord = drafting ? { ...record, candidates: record.candidates.filter(({ id }) => !takenElsewhere.has(id)) } : record;
   const appoint = async (candidate) => {
+    if (drafting) {
+      reshuffle.pick(post.post, candidate);
+      onClose();
+      return;
+    }
     if (await government.appoint(post.post, candidate, post.label)) setPicking(false);
   };
 
@@ -26,8 +35,8 @@ function MinistryDrawer({ simulationId, stateId, record, postKey, startPicking =
     <GameModal isOpen size="side" className="gov-drawer" eyebrow={`${postIcon(post.post)} Resor`} title={post.label}
       subtitle={headerSubtitle(post, record.managed?.[post.post])} onClose={onClose}>
       <div className="gov-drawer-body" style={{ '--gov-color': postColor(post.post) }}>
-        {picking ? (
-          <CandidatePicker record={record} post={post} busy={government.busy} onPick={appoint} onBack={() => setPicking(false)} />
+        {picking || drafting ? (
+          <CandidatePicker record={pickerRecord} post={post} busy={government.busy} onPick={appoint} onBack={drafting ? onClose : () => setPicking(false)} />
         ) : (
           <>
             <MinisterSection simulationId={simulationId} post={post} canEdit={canEdit} busy={government.busy}

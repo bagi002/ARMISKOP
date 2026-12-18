@@ -89,3 +89,17 @@ test('poredjenje kandidata: snaga u procentima, traka prema najboljem i razlika 
   ]);
   assert.equal(ui.buildCandidateRows(ranked, RECORD.posts[2])[0].deltaText, 'popunjava prazno mjesto');
 });
+
+test('nacrt rekonstrukcije oznacava izabrana mjesta bez diranja ostalih (REQ-SW-917)', () => {
+  const cabinet = ui.buildCabinet(RECORD, { showControl: false });
+  const target = cabinet.ministers.find((seat) => !seat.vacant);
+  const other = cabinet.ministers.find((seat) => !seat.vacant && seat.key !== target.key);
+  const draft = { [target.key]: { id: 99, firstName: 'Mila', lastName: 'Kos', fullName: 'Mila Kos' } };
+  const result = ui.applyReshuffleDraft(cabinet, draft);
+  const changed = result.ministers.find((seat) => seat.key === target.key);
+  assert.equal(changed.name, 'Mila Kos');
+  assert.equal(changed.initials, 'MK');
+  assert.equal(changed.control.label, 'Nacrt');
+  if (other) assert.equal(result.ministers.find((seat) => seat.key === other.key).name, other.name);
+  assert.equal(ui.applyReshuffleDraft(cabinet, {}).ministers[0].name, cabinet.ministers[0].name);
+});
