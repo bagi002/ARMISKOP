@@ -13077,4 +13077,11 @@ IndependenceForeignWithdrawalBeforeBattles906 --> IndependenceForeignWithdrawalS
 IndependenceForeignWithdrawalService906 ..> ReleasedOrderRepository903 : releaseParticipantEngagements(reason)
 IndependenceAidSupportRepository907 : listVolunteerCandidates -> samo resolveUnitBranch(unit_type) = ground
 
+class FormationAnchor924 {
+  +resolveFormationAnchor(center, members, stateId, territory)
+  MAX_RING = 12
+}
+FormationAnchor924 ..> HexGrid924 : cellAtPoint, neighborIndex
+class HexGrid924
+
 @enduml

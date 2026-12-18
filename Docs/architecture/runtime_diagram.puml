@@ -5925,4 +5925,13 @@ Orders409 -> Orders409 : map_order = NULL (nalog generala ili bez autora, nije f
 NextTurn409 -> NextTurn409 : provjera i obracun bitaka (bez bitaka trece drzave)
 Insurgent882 -> Insurgent882 : idleWarOrders za blokove bez zadatka (hold / povratak u svoj grad)
 
+' Issue #414: polozaj simbola formacije (REQ-SW-924, REQ-SW-925)
+participant "mapMarkerPainter" as Painter924
+participant "groupUnitsForDisplay" as Group924
+participant "resolveFormationAnchor" as Anchor924
+Painter924 -> Group924 : scene.units, nivo, { grid, ownerByCell: scene.holderByCell }
+Group924 -> Anchor924 : teziste, clanovi, stateId
+Anchor924 -> Anchor924 : teziste svoje -> isto; inace najblize kontrolisana celija (prstenovi); sve tudje -> najblize jedinica
+Anchor924 --> Group924 : {x, y}
+
 @enduml
