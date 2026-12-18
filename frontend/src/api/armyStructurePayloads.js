@@ -25,6 +25,11 @@ function pickEliteLevel(payload) {
   return payload.eliteLevel === undefined || payload.eliteLevel === '' ? {} : { eliteLevel: Number(payload.eliteLevel) };
 }
 
+// Grad mobilizacije (REQ-SW-942): bez izbora jedinica nastaje u baznom gradu vojske.
+function pickMobilizationCity(payload) {
+  return payload.cityId ? { cityId: Number(payload.cityId) } : {};
+}
+
 function normalizeCreateGroupPayload(payload) {
   return {
     name: payload.name?.trim(),
@@ -32,7 +37,7 @@ function normalizeCreateGroupPayload(payload) {
     ...pickBranch(payload),
     type: payload.type,
     parentGroupId: payload.parentGroupId ? Number(payload.parentGroupId) : null,
-    ...(payload.type === 'unit' ? { ...pickStaffing(payload), ...pickEliteLevel(payload) } : {})
+    ...(payload.type === 'unit' ? { ...pickStaffing(payload), ...pickEliteLevel(payload), ...pickMobilizationCity(payload) } : {})
   };
 }
 

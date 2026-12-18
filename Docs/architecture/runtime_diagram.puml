@@ -6010,4 +6010,19 @@ Group924 -> Anchor924 : teziste, clanovi, stateId
 Anchor924 -> Anchor924 : teziste svoje -> isto; inace najblize kontrolisana celija (prstenovi); sve tudje -> najblize jedinica
 Anchor924 --> Group924 : {x, y}
 
+' Issue #427: grad mobilizacije nove jedinice (REQ-SW-941..943)
+participant "ArmyGroupEditorModal" as Form942
+participant "simulationArmyStructureService" as Structure942
+participant "mobilizationCityRepository" as MobRepo942
+participant "createSimulationArmyGroup" as Create942
+participant "generalPlanService" as GeneralPlan943
+participant "generalMobilizationCity" as MobGeneral943
+Form942 -> Structure942 : nova jedinica (cityId ili bez izbora)
+Structure942 -> MobRepo942 : resolveMobilizationCell
+MobRepo942 --> Structure942 : celija grada ili greska (okupacija, tudji grad)
+Structure942 -> Create942 : mapCell (null = ensureUnitPositions: bazni pa glavni dozvoljeni grad)
+GeneralPlan943 -> MobGeneral943 : assignMobilizationCities (newUnit)
+MobGeneral943 --> GeneralPlan943 : mapCell i razlog (sektor / okrug) ili podrazumijevani grad
+GeneralPlan943 -> Create942 : executeRecruit
+
 @enduml

@@ -7222,9 +7222,10 @@
     jedinica. Grupa Rezerva i jedinice u zoni Rezerve nemaju polozaj (Rezerva
     je u glavnom gradu). Vojska ima bazni grad (base_city_id, podrazumijevano
     glavni grad; mora biti grad drzave vojske, konfederacija: clanica, UN:
-    clanica UN-a). Jedinica bez polozaja (nova ili izasla iz Rezerve) dobija
-    celiju baznog grada, a ako ga drzava ne drzi glavnog, pa najveceg grada
-    svojih drzava. U rezervni sastav ulazi samo jedinica (ili holding sa svim
+    clanica UN-a; okupirani grad ne moze biti baza, REQ-SW-941). Jedinica bez
+    polozaja (nova bez izabranog grada, REQ-SW-942, ili izasla iz Rezerve)
+    dobija celiju baznog grada, a ako on nije dozvoljen glavnog, pa najveceg
+    dozvoljenog grada svojih drzava (REQ-SW-941). U rezervni sastav ulazi samo jedinica (ili holding sa svim
     jedinicama) koja stoji u celiji grada; njena naredjenja se brisu i u
     sastavu ne prima nova.
 
@@ -7325,7 +7326,7 @@
   description: >
     Detalji vojske vracaju za svaku grupu celiju (mapCell) i lokaciju
     (locationName: najblizi grad jedinici ili tezistu holdinga), a za vojsku
-    bazni grad i gradove za izbor. Zaglavlje vojske ima izbor baznog grada
+    bazni grad i gradove za izbor (dozvoljeni gradovi, REQ-SW-941). Zaglavlje vojske ima izbor baznog grada
     (PATCH /simulations/:id/armies/:armyId/base-city), a zaglavlje izabranog
     cvora pokazuje "Lokacija" i dugme "Prikazi na mapi", koje otvara mapu sa
     izabranom i centriranom jedinicom (?unit=id).
@@ -7989,7 +7990,7 @@
     puske ne mogu stici (kupovina iskljucena, Rezerva i neisporuceni ugovori
     bez pusaka), ogranicava nove plate udjelom raspolozivog budzeta vojske
     i od pusaka u Rezervi (najmanje zadati broj) pravi novu pjesadijsku
-    jedinicu koju odmah popunjava.
+    jedinicu koju odmah popunjava. Grad nove jedinice bira REQ-SW-943.
 
 - id: REQ-SW-396
   name: Reorganizacija
@@ -16681,3 +16682,39 @@
     Issue #414. Ako su SVE podredjene jedinice formacije stvarno na tudjoj teritoriji (napredovanje, saveznicki
     prolaz, egzil, trupe u inostranstvu), ili drzava nema kontrolisanu celiju u dometu pretrage, simbol se crta
     na polozaju stvarne podredjene jedinice najblize tezistu, pa formacija ne skace daleko od svojih jedinica.
+
+- id: REQ-SW-941
+  name: Dozvoljeni gradovi mobilizacije
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #427. Drzava mobilise novu jedinicu u bilo kom gradu koji je zvanicno njen (officials) I koji ona drzi
+    (holders). Nije dozvoljen njen grad pod tudjom okupacijom ni tudji grad koji ona okupira. Konfederacija koristi
+    gradove clanica sa kojima nije u ratu, kada ih drzi sama clanica ili konfederacija. Bez izabranog grada jedinica
+    nastaje u baznom gradu vojske, pa glavnom, pa najvecem gradu, ali samo medju dozvoljenim, pa drzava ciji je
+    glavni grad okupiran koristi drugi dozvoljeni grad; okupirani grad ne moze biti bazni grad. Vojska bez ijednog
+    dozvoljenog grada zadrzava ranije pravilo (REQ-SW-346: bilo koji grad ili celija koju drzi). UN i gerila vlade u
+    egzilu zadrzavaju svoja pravila. Cijena, izvor ljudstva i pad grada (REQ-SW-536) se ne mijenjaju.
+
+- id: REQ-SW-942
+  name: Izbor grada pri stvaranju jedinice
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #427. Forma nove jedinice (pojedinacno i grupno) ima polje "Grad mobilizacije" sa dozvoljenim gradovima
+    (REQ-SW-941); podrazumijevano je bazni / glavni grad. Polje se ne prikazuje za jedinicu u Rezervi, vojsku bez
+    dozvoljenih gradova ni UN. API prima opcioni cityId (POST groups i groups/bulk); nedozvoljen ili nepostojeci grad
+    i grad za jedinicu u zoni Rezerve vracaju jasnu gresku i ne prave jedinicu. Jedinica odmah dobija celiju grada.
+
+- id: REQ-SW-943
+  name: Grad mobilizacije AI generala
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #427. Nova jedinica generala (general.recruit) nastaje u dozvoljenom gradu (REQ-SW-941) prema namjeni.
+    Rat: kopnena jedinica i PVO idu u bezbjedan grad najblizi sektoru kome najvise fali snage (odbrana prije napada,
+    bez pomoci savezniku), koji je sa njim kopneno povezan; vise jedinica se dijeli po sektorima. Mir (uz mirnodopski
+    raspored): jedinica KoV ide u sjediste okruga (REQ-SW-812) sa najmanje jedinica prema tezini, na podrucju baznog
+    grada. Bezbjedan je grad bez neprijateljskih jedinica i bitaka vojske u 30 km. Bez razloga, i za avijaciju i
+    helikoptere, ostaje podrazumijevani grad, a ako je on ugrozen, najblizi bezbjedan; kada su svi ugrozeni ostaje
+    podrazumijevani. UN, gerila i ustanici u ratu zadrzavaju svoja pravila. Plan i izvjestaj navode grad i razlog.

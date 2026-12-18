@@ -79,6 +79,7 @@ function normalizeCreateArmyGroupPayload(payload) {
     type,
     parentGroupId: parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadredjene grupe'),
     branchKind: parseBranchKindPayload(payload.branchKind) ?? null,
+    ...(type === 'unit' ? { cityId: parseOptionalPositiveInteger(payload.cityId, 'Grad mobilizacije') } : {}),
     ...normalizeCreateEliteLevel(payload),
     ...normalizeUnitStaffingPayload(payload)
   };

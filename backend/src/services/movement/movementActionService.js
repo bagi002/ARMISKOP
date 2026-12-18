@@ -1,6 +1,7 @@
 import { all, run } from '../../config/database.js';
 import { loadMovementRelations } from '../../repositories/movement/movementRelationsRepository.js';
 import { cancelGroupOrder, issueGroupOrder } from '../../repositories/movement/unitOrderRepository.js';
+import { loadArmyMobilization } from '../../repositories/movement/mobilizationCityRepository.js';
 import { buildVisibleMapUnits } from './mapUnitsService.js';
 
 // Naredjenja i bazni grad vojske (REQ-SW-347, REQ-SW-352); odgovor su azurirane jedinice mape.
@@ -41,6 +42,11 @@ async function setArmyBaseCity(simulationIdValue, armyIdValue, payload) {
     const own = new Set((relations.ownStates[String(army.state_id)] ?? [Number(army.state_id)]).map(Number));
     const [city] = await all('SELECT id, state_id FROM simulation_cities WHERE simulation_id = ? AND id = ?;', [simulationId, cityId]);
     if (!city || !own.has(Number(city.state_id))) throw new Error('Bazni grad mora biti grad drzave kojoj vojska pripada.');
+    // Nove jedinice nastaju u baznom gradu, pa okupiran grad ne moze biti baza (REQ-SW-941); UN ostaje po starom.
+    const isUn = (relations.freeMapStates ?? []).includes(Number(army.state_id));
+    if (!isUn && !(await loadArmyMobilization(simulationId, armyId)).some((entry) => entry.id === cityId)) {
+      throw new Error('Bazni grad mora zvanicno pripadati drzavi; okupirani grad ne moze biti baza.');
+    }
   }
   await run('UPDATE simulation_armies SET base_city_id = ? WHERE id = ?;', [cityId, armyId]);
   return { armyId, baseCityId: cityId };

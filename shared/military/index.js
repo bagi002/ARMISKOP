@@ -12,6 +12,7 @@ export { activeUnits, planRecruit, planRefill } from './generalLogisticsPlanner.
 export {
   AIR_CATEGORIES, AIR_UNIT_TYPES, LAND_PER_AIR_POINT, MIN_LAND_POINTS, canFormAirBranch, describeBranchBalance, resolveAirPointRoom
 } from './branchBalancePolicy.js';
+export { assignMobilizationCities } from './generalMobilizationCity.js';
 export { planRetire } from './generalRetirePlanner.js';
 export { explainHierarchy, explainRefill } from './generalPlanNotes.js';
 export { planReorganize } from './generalOrganizationPlanner.js';
