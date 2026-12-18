@@ -5632,9 +5632,9 @@ participant "planMoveFight" as MoveFight865
 participant "generalMemberUnrest" as Unrest865
 participant "splitInternalSecurity" as Security866
 World865 -> Stance865 : vojska KF (is_confederation)
-Stance865 --> World865 : memberUnrest [zelja, powerBias, odnos KF-republika]
+Stance865 --> World865 : memberUnrest [zelja, powerBias, odnos KF-republika, poeni vojske republike i KF (REQ-SW-893)]
 alt mir
-  MoveFight865 -> Unrest865 : applyMemberUnrest(gradovi): tezina x faktor (0.7-1.9, granica >= 1)
+  MoveFight865 -> Unrest865 : applyMemberUnrest(gradovi): tezina x faktor (0.7-2.26, granica >= 1; napetost + 0.4 x zelja x snaga republike prema KF, REQ-SW-893)
   MoveFight865 -> Unrest865 : weightedShares po okrugu (srazmjerno, najmanje 2)
   MoveFight865 --> MoveFight865 : beleska "Unutrasnja sigurnost KF"
 else rat i rezerva > 0

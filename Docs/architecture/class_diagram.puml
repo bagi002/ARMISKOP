@@ -12613,18 +12613,26 @@ end note
 
 ' REQ-SW-865/866: raspored vojske KF prema stanju u republikama (Issue #339)
 class GeneralMemberUnrest865 <<module>> {
-  +memberTension(member) : { tension, factor, loyal }
+  +memberTension(member) : { baseTension, strengthBoost, tension, factor, loyal, strengthPercent }
   +resolveMemberUnrest(world) : Map
   +applyMemberUnrest(world, posts) : member[]
   +districtWeight(district) : number
   +weightedShares(total, weights) : number[]
   +unrestNote(touched) : string
 }
+class GeneralMemberStrength893 <<module>> {
+  +FULL_STRENGTH_RATIO 0.5
+  +STRENGTH_TENSION_BOOST 0.4
+  +memberStrengthPart(member) : 0..1
+  +memberStrengthBoost(desirePart, member) : number
+  +strengthPercent(member) : number|null
+}
+GeneralMemberUnrest865 --> GeneralMemberStrength893 : dodatak snage (Issue #375)
 class GeneralInternalSecurity866 <<module>> {
   +splitInternalSecurity(world, pool, share) : { actions, notes, strength }
 }
 class ConfederationSecessionMilitaryService865 <<service>> {
-  +loadMemberGarrisonStance(simulationId, confederationStateId) : member[]
+  +loadMemberGarrisonStance(simulationId, confederationStateId) : member[] (+ armyPoints, federalPoints)
 }
 GeneralPeacePlanner811 --> GeneralMemberUnrest865 : applyMemberUnrest
 GeneralPeaceDistrictAssign812 --> GeneralMemberUnrest865 : weightedShares, districtWeight

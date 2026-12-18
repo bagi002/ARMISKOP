@@ -3435,11 +3435,11 @@ KfPolicyGrant850 --> DB : contribution_percent, university_control, dogadjaj con
 RightsDemand851 --> DB : confederation_rights_demand svakog januara (3-5 p.p., 3 poslije odbijanja; mali zahtjev uz toleranciju politike)
 
 ' REQ-SW-865/866: raspored vojske KF prema stanju u republikama (Issue #339)
-component "generalMemberUnrest\n(napetost republike, faktor 0.7-1.9,\ntezina gradova, udio okruga)" as Unrest865
+component "generalMemberUnrest\n(napetost republike + dodatak vojne snage (REQ-SW-893), faktor 0.7-2.26,\ntezina gradova, udio okruga)" as Unrest865
 component "generalInternalSecurity\n(rat: 1 jedinica iz rezerve po nemirnoj republici)" as Security866
 component "loadMemberGarrisonStance\n(confederationSecessionMilitaryService)" as Stance865
 GeneralRepo390 --> Stance865 : memberUnrest na svijetu generala KF
-Stance865 --> DB : simulation_confederation_members, simulation_relations
+Stance865 --> DB : simulation_confederation_members, simulation_relations, simulation_state_turn_stats (army_points, REQ-SW-893)
 Peace811 --> Unrest865 : applyMemberUnrest (gradovi), belesku Unutrasnja sigurnost KF
 Assign812 --> Unrest865 : weightedShares (udio okruga, najmanje 2)
 GeneralPlanners392 --> Security866 : splitInternalSecurity prije splitReserve
