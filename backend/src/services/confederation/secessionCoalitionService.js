@@ -63,7 +63,7 @@ async function planSecessionTiming(world, membership, declaring) {
   const foreignSupport = coalition.foreign.filter((entry) => entry.relation >= SECESSION_COALITION.foreignSupportRelation).length;
   const chance = declaring ? assessSecessionChance({ ...coalition, foreignSupport }) : null;
   const coordination = coordinator && !(chance?.ready) ? coordinationAction(world, membership, planSecessionCoordination(coalition)) : null;
-  return { chance, coordination };
+  return { chance, coordination, coalition };
 }
 
 

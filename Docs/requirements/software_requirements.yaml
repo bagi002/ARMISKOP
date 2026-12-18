@@ -16084,6 +16084,30 @@
     unaprijed izabranom jedinicom. Pored toga ostaju samo "Popuni iz Rezerve"
     i "Modernizuj iz Rezerve".
 
+- id: REQ-SW-893
+  name: Vojna snaga republike u rasporedu vojske KF
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #375. Dopuna REQ-SW-865. Na raspored vojske KF u miru (i na izbor
+    republika za unutrasnju sigurnost u ratu, REQ-SW-866) pored zelje za
+    nezavisnoscu i odnosa utice i vojna snaga republike, jer je vojno jaca
+    republika koja tezi otcjepljenju opasnija. (1) Stav republike za svijet
+    generala KF nosi poene vojske republike i poene vojske KF (zadnji potez
+    statistike). (2) Dio napetosti od zelje (0.65 x dio zelje) mnozi se
+    mnoziocem snage: 0.4 za republiku bez vojske, a sa odnosom r = poeni
+    republike / poeni KF raste logaritamski 0.4 + 1.2 x ln(1 + r/0.01) /
+    ln(51), najvise 1.6 (pola snage KF i vise). Vec mala vojska (3% KF,
+    mnozilac ~0.82) cini republiku vise nego duplo opasnijom od republike bez
+    vojske. KF bez poena a republika sa poenima racuna se kao puna snaga; bez
+    podataka o poenima mnozilac je 1. Dio napetosti od odnosa se ne mnozi, pa
+    republika bez zelje (zelja do 30%) ne postaje prijetnja samo zbog snage.
+    (3) Faktor garnizona ostaje 1 + 0.9 x napetost, najvise 2.25; lojalna
+    republika (napetost bez snage 0) ostaje 0.7. (4) Napetost bar 0.5 za
+    unutrasnju sigurnost u ratu racuna i snagu. (5) Beleska "Unutrasnja
+    sigurnost KF" kod republike sa poznatom snagom navodi snagu njene vojske
+    u procentima vojske KF.
+
 - id: REQ-SW-892
   name: Prikriveni razgovori republika oko nezavisnosti
   status: In Review
@@ -16118,6 +16142,30 @@
     koja stigne AI vladi igraceve republike zatvara se odbijanjem. Republika
     igraca bez dogovora se ne racuna kao saveznik u procjeni sanse (REQ-SW-860).
     Dogovor izmedju AI republika radi kao ranije.
+- id: REQ-SW-896
+  name: Temeljnija priprema AI republike za nezavisnost
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #378, dopunjuje REQ-SW-860..864. AI republika (nikad republika koju
+    vodi igrac, REQ-SW-899) sa zeljom za nezavisnoscu od bar 60% i odnosom
+    prema KF ispod 30 je u fazi pripreme; potez pripreme se biljezi jednom po
+    potezu (secession_preparation, bez prikaza u dnevniku odnosa). Jacina
+    pripreme 0..1 = (0.3 + 0.7 * (zelja - 60) / 30, najvise 1) * (potezi + 1)
+    / 8, pa raste postepeno (najvise oko 0.1 po potezu), bez naglih skokova.
+    (a) Budzet: u miru zelja kase Vojska raste za 1 + 0.3 * jacina, a kasa
+    drzi rezervu od 20% * jacina granice zelje i kada vojsci nista ne fali;
+    visak priliva ide Vojsci dok kasa nije pretrpana. U ratu se ne primjenjuje.
+    (b) Raspored: general u miru daje gradovima uz granicu sa KF i clanicama
+    tezinu do 1 + 0.8 * jacina, a tri najveca grada do 1 + 0.5 * jacina.
+    (c) Trenutak: kada republika odlucuje o redovnom proglasenju (sansa iz
+    REQ-SW-860 bar 40%), spremnost = 65 * min(1, udio snage republike prema
+    KF / 40%) + 35 * min(1, rezerva / prihod poteza), gdje je rezerva zbir kasa
+    iznad obaveza sljedeceg poteza. Proglasava od spremnosti 70 ili poslije
+    6 poteza pripreme (nema trajnog odlaganja), inace ceka uz bilesku
+    "republika se priprema". Pogodan trenutak (REQ-SW-787) i talas bloka
+    (REQ-SW-863) zaobilaze pripremu. Ekonomska pravila (doprinos KF) se ne
+    mijenjaju.
 - id: REQ-SW-895
   name: Grupisanje naoruzanja po tipu na nivou jedinice, holdinga i vojske
   status: In Review

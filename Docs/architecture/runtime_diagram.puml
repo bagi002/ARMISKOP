@@ -5632,9 +5632,9 @@ participant "planMoveFight" as MoveFight865
 participant "generalMemberUnrest" as Unrest865
 participant "splitInternalSecurity" as Security866
 World865 -> Stance865 : vojska KF (is_confederation)
-Stance865 --> World865 : memberUnrest [zelja, powerBias, odnos KF-republika]
+Stance865 --> World865 : memberUnrest [zelja, powerBias, odnos KF-republika, poeni vojske republike i KF (REQ-SW-893)]
 alt mir
-  MoveFight865 -> Unrest865 : applyMemberUnrest(gradovi): tezina x faktor (0.7-1.9, granica >= 1)
+  MoveFight865 -> Unrest865 : applyMemberUnrest(gradovi): tezina x faktor (0.7-2.25, granica >= 1; dio zelje u napetosti x mnozilac snage republike prema KF 0.4-1.6, REQ-SW-893)
   MoveFight865 -> Unrest865 : weightedShares po okrugu (srazmjerno, najmanje 2)
   MoveFight865 --> MoveFight865 : beleska "Unutrasnja sigurnost KF"
 else rat i rezerva > 0
@@ -5667,6 +5667,31 @@ else nema prilike
       Coalition860 -> Coalition860 : igrac prihvata -> secession_pact +5; odbija -> bez posljedica, nema nove ponude 12 poteza
     end
     Coalition860 -> Coalition860 : secession_foreign_lobby +3 kod 3 strane drzave
+
+' REQ-SW-896: priprema AI republike za nezavisnost (Issue #378)
+participant "secessionPreparationService" as Prep896
+participant "secessionPreparationPolicy" as PrepPolicy896
+participant "militaryBudgetDesire" as MilDesire896
+participant "generalPlanService / generalPeacePosts" as GeneralPosts896
+Foreign860 -> Prep896 : planSecessionPreparation (republika AI, zelja >= 60%, odnos < 30)
+Prep896 -> PrepPolicy896 : resolvePreparationLevel (zelja + potezi, raste 1/8 po potezu)
+alt republika odlucuje o proglasenju i sansa >= 40%
+  Prep896 -> PrepPolicy896 : assessSecessionReadiness (snaga prema KF 65% + rezerva 35%)
+  alt spremnost < 70 i priprema kraca od 6 poteza
+    Prep896 --> Foreign860 : waiting -> proglasenje odlozeno, zapis poteza pripreme
+  else spremnost >= 70 ili istekao rok pripreme
+    Foreign860 -> Declare860 : declareIndependence
+  end
+end
+Foreign860 -> Prep896 : executeSecessionPreparation (jedan zapis secession_preparation po potezu)
+MilDesire896 -> Prep896 : loadSecessionPreparation (mir)
+MilDesire896 -> MilDesire896 : zelja kase Vojska x(1 + 0.3 level), rezerva 0.2 level granice
+GeneralPosts896 -> Prep896 : loadSecessionPreparation -> world.secessionPrep
+GeneralPosts896 -> GeneralPosts896 : granica sa KF/clanicama do 1.8x, 3 najveca grada do 1.5x
+note right of Prep896
+  Republika koju vodi igrac se ne priprema (REQ-SW-899, #371).
+  Pogodan trenutak (REQ-SW-787) i talas bloka zaobilaze pripremu.
+end note
 
 ' REQ-SW-855..858: budzet KF prema doprinosu i budzetski zahtjevi republikama (Issue #337)
 participant "premierBudgetService (KF)" as Budget855
