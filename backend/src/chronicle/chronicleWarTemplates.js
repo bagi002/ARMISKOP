@@ -21,7 +21,10 @@ function withTerms(p, story) {
 function warSideLines(p) {
   return ['A', 'B'].map((side) => {
     const names = p.participants?.[side] ?? [];
-    return names.length ? `Na strani ${side === 'A' ? p.sideA : p.sideB}: ${names.join(', ')}` : null;
+    const sideName = side === 'A' ? p.sideA : p.sideB;
+    // Strana sa samo jednim, istoimenim ucesnikom ne nosi novu informaciju.
+    if (!names.length || (names.length === 1 && names[0] === sideName)) return null;
+    return `Na strani ${sideName}: ${names.join(', ')}`;
   }).filter(Boolean);
 }
 

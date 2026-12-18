@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { renderChronicleStory } from '../src/chronicle/chronicleTemplates.js';
+import { peaceSummary } from '../src/chronicle/chroniclePeaceFormat.js';
 
 // Vijesti o miru i ratu (REQ-SW-921, REQ-SW-922).
 const base = { warId: 60, warName: 'Ustanak RS u BiH', agreementName: 'Mir RS - BiH', sideA: 'Republika Srpska', sideB: 'Republika Bosna i Hercegovina', endedWar: true, untilTurn: null, months: null, terms: [] };
@@ -33,7 +34,7 @@ test('mir sa povratkom granica i danakom', () => {
     territory: [{ kind: 'return', from: 'SR Jugoslavija', to: 'Republika Slovenija', km2: 5200, cities: [] }],
     obligations: [{ type: 'income_tribute', first: 'A', second: 'B', percent: 10, months: 12 }]
   });
-  assert.ok(story.details.some((line) => /prijeratne granice/.test(line)));
+  assert.ok(story.details.some((line) => /predratne granice/.test(line)));
   assert.ok(story.details.some((line) => /vraca drzavi Republika Slovenija 5\.200 km2/.test(line)));
   assert.ok(story.details.some((line) => /Danak: A placa drzavi B 10% prihoda u narednih 1 godina/.test(line)));
 });
@@ -61,4 +62,9 @@ test('ustanak navodi oslobodjene gradove', () => {
   assert.ok(story.details.includes('Oslobodjeni gradovi: Bihac i Cazin'));
   assert.ok(story.details.includes('Rat: Ustanak'));
   assert.deepEqual(render('uprising', { state: { id: 1, name: 'RS' }, target: { id: 2, name: 'BiH' }, cells: 0 }).details, []);
+});
+
+test('vracena teritorija ne menja vlasnika u sazetku mira (REQ-SW-921)', () => {
+  const summary = peaceSummary({ territory: [{ kind: 'return', km2: 500 }, { kind: 'annex', km2: 200 }] });
+  assert.match(summary, /200 km2 menja vlasnika; 500 km2 se vraca/);
 });

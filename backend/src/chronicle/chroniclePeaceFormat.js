@@ -7,8 +7,8 @@ const CITY_LIMIT = 5;
 
 const PRINCIPLE_TEXT = {
   uti_possidetis: 'Teritorijalno nacelo: svako zadrzava ono sto drzi (okupirano ostaje kod okupatora)',
-  status_quo_ante: 'Teritorijalno nacelo: povratak na prijeratne granice (okupirano se vraca)',
-  exchange: 'Teritorijalno nacelo: razmjena okupiranog',
+  status_quo_ante: 'Teritorijalno nacelo: povratak na predratne granice (okupirano se vraca)',
+  exchange: 'Teritorijalno nacelo: razmena okupiranog',
   manual: 'Teritorijalno nacelo: teritorija je dogovorena rucno po zonama'
 };
 
@@ -82,10 +82,15 @@ function peaceDetailLines(p) {
 // Kratak opis sadrzaja sporazuma za telo vesti.
 function peaceSummary(p) {
   const parts = [];
-  const moved = (p.territory ?? []).reduce((sum, entry) => sum + (Number(entry.km2) || 0), 0);
+  const areaOf = (returned) => (p.territory ?? [])
+    .filter((entry) => ['return', 'restore'].includes(entry.kind) === returned)
+    .reduce((sum, entry) => sum + (Number(entry.km2) || 0), 0);
+  const moved = areaOf(false);
+  const returned = areaOf(true);
   if (p.principle === 'uti_possidetis') parts.push('okupirano ostaje kod okupatora');
-  else if (p.principle === 'status_quo_ante') parts.push('granice se vracaju na prijeratne');
+  else if (p.principle === 'status_quo_ante') parts.push('granice se vracaju na predratne');
   if (moved > 0) parts.push(`${formatNumber(moved)} km2 menja vlasnika`);
+  if (returned > 0) parts.push(`${formatNumber(returned)} km2 se vraca`);
   if ((p.obligations ?? []).length) parts.push(countNoun(p.obligations.length, 'obaveza', 'obaveze', 'obaveza'));
   return parts.length ? ` Glavno: ${parts.join('; ')}.` : '';
 }
