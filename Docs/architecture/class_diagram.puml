@@ -12944,4 +12944,11 @@ GeneralHierarchyPlanner --> GeneralDistrictBalance898 : planDistrictReleases
 GeneralDistrictBalance898 ..> GeneralHierarchyDepth834 : detach, isReorganizationTime
 GeneralDistrictBalance898 ..> GeneralMemberUnrest865 : weightedShares, districtWeight
 
+class CategoryRestrictionModel919 {
+  buildCategoryRestrictions(unPolicy, rules, peaceObligations, held)
+}
+class ArmyCategoryRestrictions920 <<React>>
+CategoryRestrictionModel919 ..> weaponLimitPolicy : KF limiti (REQ-SW-754)
+ArmyCategoryRestrictions920 ..> CategoryRestrictionModel919 : army.categoryRestrictions
+
 @enduml

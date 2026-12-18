@@ -5830,4 +5830,12 @@ end
 Assign898 -> Assign898 : slobodni (i odvojeni) prvo u okrug sa manjkom, par u isti okrug
 Assign898 --> Hier898 : sljedeci potez: formDistrictGroups gradi novu brigadu u okrugu sa manjkom
 
+
+participant "ArmyStructureRead (REQ-SW-919)" as Read919
+participant "CategoryRestrictionRepo" as Restr919
+participant "ArmyCategoryRestrictions (REQ-SW-920)" as Ui920
+Read919 -> Restr919 : loadCategoryRestrictionsForState(KF + mir + UN)
+Restr919 --> Read919 : categoryRestrictions
+Read919 --> Ui920 : army.categoryRestrictions -> panel Ogranicenja
+
 @enduml
