@@ -119,7 +119,7 @@ function priorityFirst(directive, compare) {
 
 function labelPlanEntries(entries, findGoal) {
   return entries.map((entry) => ({
-    ...entry, goalLabel: findGoal(entry.goal)?.label ?? (entry.goal === SURPLUS_GOAL ? SURPLUS_LABEL : entry.goal)
+    ...entry, goalLabel: findGoal(entry.goal)?.label ?? entry.goalLabel ?? (entry.goal === SURPLUS_GOAL ? SURPLUS_LABEL : entry.goal)
   }));
 }
 

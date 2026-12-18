@@ -1811,6 +1811,11 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   Militaristicki, tezina kase Vojska raste x1.2-1.5, a mirnodopska zelja x1.12-1.3, prema udjelu izgubljenih gradova; u miru
   zelja vojske ne prelazi 80% priliva, a obavezni izdaci ostalih kasa idu prvi. Cilj snage je 1.1x najjaceg drzaoca
   gradova. Ne vazi za konfederaciju. Za rat i dalje vaze pakt, odnos snaga i prag napetosti.
+- Ulaganje u svoju naciju (REQ-SW-934, REQ-SW-935, Issue #423): dok titularna nacija cini ispod 50% stanovnika gradova koje
+  drzava drzi, ministar infrastrukture (ukljucen mandat) prvo ulaze u udio rodjenih svoje nacije, srazmjerno manjku i najvise
+  75% dozvoljenog budzeta; staje na 55%. U miru premijer kasi Infrastruktura dodaje do 12 p.p. priliva iz slobodnog dijela civilnih kasa, a
+  Vojska zadrzava svoj procenat. U ratu je ulaganje upola manje i bez dodatnog priliva. Cijena ulaganja, porezi i doprinos KF
+  su isti. Ne vazi za konfederaciju i UN. Razlog se vidi u izvjestaju ministra i kao cilj u Vladi.
 - Sporni gradovi (REQ-SW-928, REQ-SW-929, Issue #415): dvije ustanicke drzave iz iste maticne drzave spore se oko grada koji
   jedna drzi, a druga ga trazi (bar 20% njene nacije, upisan cilj ili njen raniji ustanak). Obje dobijaju cilj "Sporni
   gradovi sa drugom ustanickom drzavom", odnos pada 2 po gradu (najvise 4) po potezu, a spor je povod za rat. Nema spora bez

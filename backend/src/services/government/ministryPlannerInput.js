@@ -10,6 +10,7 @@ import { loadConfederationMembers } from '../../repositories/confederationMember
 import { bonusesOf, loadSimulationGovernmentBonuses } from '../../repositories/simulationGovernmentBonusRepository.js';
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
+import { loadNationGrowth, withNationInput } from '../nationality/nationGrowthService.js';
 import { listPresentedCities } from '../simulationEconomyService.js';
 
 // Ulaz planera ministara (REQ-SW-312..314) iz prikazanih gradova drzave: gradovi, kasa ministarstva i (obrazovanje) odrzavanje.
@@ -60,6 +61,7 @@ const presentUniversity = (university) => ({ id: university.id, name: university
 
 async function loadMinistryContext(simulationId, ministry) {
   return {
+    simulationId,
     presentedCities: await listPresentedCities(simulationId),
     compositions: await loadCityCompositions(simulationId),
     nationalityByState: await loadStateNationalityMap(simulationId),
@@ -109,7 +111,8 @@ async function buildMinistryInput(ministry, context, stateIdValue) {
   }
   if (ministry === 'infrastructure') {
     const costFactor = resolveGovernmentCostFactors(bonuses).infrastructure;
-    return { pot, cities: own.map((city) => ({ ...baseCity(city, context), costFactor })) };
+    const input = { pot, cities: own.map((city) => ({ ...baseCity(city, context), costFactor })) };
+    return withNationInput(input, await loadNationGrowth(context.simulationId, stateId));
   }
   const cities = own.map((city) => ({
     ...baseCity(city, context),

@@ -39,6 +39,7 @@ function describeDirective(ministry, directive, input) {
   const money = `Cim stigne prihod poteza, trosi najvise ${normalized.budgetSharePercent}% budzeta ${potLabel} (ovog poteza oko ${formatEur(resolveMinisterBudget(normalized, input.pot))})`;
   does.push(normalized.reserve > 0 ? `${money}, a ${formatEur(normalized.reserve)} ostavlja u rezervi` : money);
   if (ministry === 'education' && input.upkeep > 0) does.push(`Uvek ostavlja ${formatEur(input.upkeep)} za odrzavanje univerziteta`);
+  if (input.nation) does.push(`Do ${Math.round(input.nation.potShare * 100)}% tog iznosa prvo ulaze u rodjene svoje nacije, dok nije vecina u gradovima drzave (sada ${input.nation.sharePercent.toFixed(1)}%)`);
   if (normalized.skipOccupied) doesNot.push('Ne ulaze u okupirane gradove');
   if (normalized.skipUprisingRisk) doesNot.push(`Ne ulaze gde je nasih manje od ${normalized.uprisingRiskPercent}%`);
   if (normalized.excludedCityIds.length) doesNot.push(`Ne ulaze u ${normalized.excludedCityIds.length} iskljucena grada`);
@@ -68,6 +69,9 @@ function summarizePlan(ministry, plan) {
 // Naslov i detalj jedne akcije ministra.
 function describeAction(ministry, action) {
   const level = action.levelAfter > action.levelBefore ? ` · nv. ${action.levelBefore} → ${action.levelAfter}` : '';
+  if (action.type === 'birth_share') {
+    return { title: action.cityName, detail: `udio rodjenih ${action.levelBefore.toFixed(1)}% → ${action.levelAfter.toFixed(1)}%` };
+  }
   if (ministry === 'infrastructure') {
     return { title: action.cityName, detail: `+${action.points.toFixed(1)} (${action.levelBefore.toFixed(1)} → ${action.levelAfter.toFixed(1)})` };
   }

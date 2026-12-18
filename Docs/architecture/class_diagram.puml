@@ -13166,6 +13166,30 @@ ReclaimBudgetAdjust927 ..> ReclaimArmamentPolicy927
 TerritorialDisputeService928 ..> TerritorialDisputePolicy929
 WarTensionService804 --> TerritorialDisputeService928 : kroz loadStateGoalBias
 
+' REQ-SW-934, REQ-SW-935: ulaganje u svoju naciju dok nema vecinu (Issue #423)
+class NationGrowthService934 <<module>> {
+  +loadNationGrowth(simulationId, stateId): { sharePercent, intensity, potShare, budgetPoints, atWar, isAi, remainingCost } | null
+  +withNationInput(input, nation)
+  +withNationGoal(goals, stateId, nation)
+}
+class NationGrowthPolicy934 <<module>> {
+  +NATION_GROWTH
+  +resolveNationGrowth({ ownPopulation, totalPopulation, wasActive, atWar })
+  +createNationStages(plan, nation, cities, directive, available): { first(), rest() }
+  +affordableBirthPoints(city, amount)
+}
+class NationGrowthRepository934 <<module>> {
+  +listHeldCityNationShares(simulationId, stateId)
+  +listTakenCityIds(simulationId, stateId)
+}
+class NationBudgetPolicy935 <<module>> {
+  +applyNationBudget(plan, nation, { expectedIncome, cycleTurns, mandatoryNext })
+  +removeNationShift(shares, previousCycle)
+}
+NationGrowthService934 --> NationGrowthRepository934
+NationGrowthService934 ..> NationGrowthPolicy934
+NationBudgetPolicy935 ..> NationGrowthPolicy934 : budgetPoints
+
 class ChroniclePeaceFormat921 {
   +peaceDetailLines(payload)
   +peaceSummary(payload)
