@@ -1,6 +1,7 @@
 import {
   convertSimulationArmyGroupTypeRecord,
   createSimulationArmyGroupRecord,
+  createSimulationArmyGroupsBulkRecord,
   deleteSimulationArmyGroupRecord,
   disbandSimulationArmyUnitRecord,
   refillSimulationArmyGroupRecord,
@@ -21,6 +22,15 @@ async function createArmyGroup(request, response) {
       message: error.message,
       code: error.code
     });
+  }
+}
+
+async function createArmyGroupsBulk(request, response) {
+  try {
+    const army = await createSimulationArmyGroupsBulkRecord(request.params.simulationId, request.params.armyId, request.body);
+    response.status(201).json({ data: army });
+  } catch (error) {
+    response.status(resolveStatusCode(error.message)).json({ message: error.message, code: error.code });
   }
 }
 
@@ -137,6 +147,7 @@ async function upgradeArmyGroup(request, response) {
 export {
   convertArmyGroupType,
   createArmyGroup,
+  createArmyGroupsBulk,
   deleteArmyGroup,
   disbandArmyUnit,
   refillArmyGroup,

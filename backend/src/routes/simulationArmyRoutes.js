@@ -11,6 +11,7 @@ import {
 import {
   convertArmyGroupType,
   createArmyGroup,
+  createArmyGroupsBulk,
   deleteArmyGroup,
   disbandArmyUnit,
   refillArmyGroup,
@@ -18,7 +19,7 @@ import {
   updateArmyGroup,
   upgradeArmyGroup
 } from '../controllers/simulationArmyGroupController.js';
-import { pullArmyGroupFromLessElite, setArmyGroupEliteLevel } from '../controllers/simulationArmyEliteController.js';
+import { pullArmyGroupFromLessElite, resortArmyByElite, setArmyGroupEliteLevel } from '../controllers/simulationArmyEliteController.js';
 import {
   transferArmyGroupToArmy,
   transferArmyWeaponStacksToArmy,
@@ -34,6 +35,7 @@ function registerSimulationArmyRoutes(router) {
   router.get('/:simulationId/armies/:armyId', getArmy);
   router.delete('/:simulationId/armies/:armyId', deleteArmy);
   router.post('/:simulationId/armies/:armyId/groups', createArmyGroup);
+  router.post('/:simulationId/armies/:armyId/groups/bulk', createArmyGroupsBulk);
   router.patch('/:simulationId/armies/:armyId/groups/:groupId', updateArmyGroup);
   router.post('/:simulationId/armies/:armyId/groups/:groupId/convert', convertArmyGroupType);
   router.post('/:simulationId/armies/:armyId/groups/:groupId/formation', setArmyGroupFormation);
@@ -42,6 +44,7 @@ function registerSimulationArmyRoutes(router) {
   router.post('/:simulationId/armies/:armyId/groups/:groupId/upgrade-from-reserve', upgradeArmyGroup);
   router.put('/:simulationId/armies/:armyId/groups/:groupId/elite', setArmyGroupEliteLevel);
   router.post('/:simulationId/armies/:armyId/groups/:groupId/pull-from-less-elite', pullArmyGroupFromLessElite);
+  router.post('/:simulationId/armies/:armyId/resort-by-elite', resortArmyByElite);
   router.post('/:simulationId/armies/:armyId/groups/:groupId/order', postGroupOrder);
   router.delete('/:simulationId/armies/:armyId/groups/:groupId/order', deleteGroupOrder);
   router.patch('/:simulationId/armies/:armyId/base-city', patchArmyBaseCity);

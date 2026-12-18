@@ -1,6 +1,7 @@
 import { findRequiredUnitTargetsForHolding } from '../../repositories/simulationArmyStructureDistributionRepository.js';
 import { findContract, setContractAllocation } from '../../repositories/simulationProcurementContractRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
+import { findArmyDefaultGroupId } from '../../repositories/simulationArmyStructureShared.js';
 import { conflictError, notFoundError, validationError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
 import { loadIndustryContext } from './companyContextService.js';
@@ -32,6 +33,14 @@ async function ensureDistributionMatches(simulationId, contract, groupId, distri
   }
 }
 
+// Naruceno naoruzanje ide iskljucivo u Rezervu; iz nje se prebacuje u jedinice (#366).
+async function ensureReserveOnly(simulationId, armyId, groupId, distribution) {
+  const reserveId = await findArmyDefaultGroupId(simulationId, armyId);
+  if (distribution || Number(groupId) !== Number(reserveId)) {
+    throw conflictError('Naruceno naoruzanje ide iskljucivo u Rezervu; iz Rezerve ga prebaci u jedinicu.', 'reserve_only');
+  }
+}
+
 async function loadAllocatableContract(simulationId, contractIdValue) {
   const contract = await findContract(simulationId, parsePositiveInteger(contractIdValue, 'ID ugovora'));
   if (!contract) throw notFoundError('Ugovor nije pronadjen.', 'contract_not_found');
@@ -49,6 +58,7 @@ async function allocateContract(simulationIdValue, contractIdValue, payload = {}
   const groupId = parsePositiveInteger(payload.groupId, 'Jedinica');
   const holdingDistribution = parseHoldingDistribution(payload.holdingDistribution);
   await validateArmyTarget(simulationId, { armyId: contract.armyId, stateId: contract.stateId, groupId, holdingDistribution });
+  await ensureReserveOnly(simulationId, contract.armyId, groupId, holdingDistribution);
   await ensureDistributionMatches(simulationId, contract, groupId, holdingDistribution);
 
   const context = await loadIndustryContext(simulationId);
@@ -64,4 +74,4 @@ async function allocateContract(simulationIdValue, contractIdValue, payload = {}
   return findContract(simulationId, contract.id);
 }
 
-export { allocateContract, ensureDistributionMatches, parseHoldingDistribution };
+export { allocateContract, ensureReserveOnly, ensureDistributionMatches, parseHoldingDistribution };

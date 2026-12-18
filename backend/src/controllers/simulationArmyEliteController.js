@@ -1,5 +1,6 @@
 import {
   pullSimulationArmyGroupFromLessElite,
+  resortSimulationArmyByElite,
   setSimulationArmyGroupEliteLevel
 } from '../repositories/simulationArmyEliteSwapRepository.js';
 import { parsePositiveInteger } from '../services/simulationArmyStructureValidation.js';
@@ -32,4 +33,16 @@ async function pullArmyGroupFromLessElite(request, response) {
   }
 }
 
-export { pullArmyGroupFromLessElite, setArmyGroupEliteLevel };
+async function resortArmyByElite(request, response) {
+  try {
+    const army = await resortSimulationArmyByElite(
+      parsePositiveInteger(request.params.simulationId, 'ID simulacije'),
+      parsePositiveInteger(request.params.armyId, 'ID vojske')
+    );
+    response.status(200).json({ data: army });
+  } catch (error) {
+    response.status(resolveStatusCode(error.message)).json({ message: error.message });
+  }
+}
+
+export { pullArmyGroupFromLessElite, resortArmyByElite, setArmyGroupEliteLevel };

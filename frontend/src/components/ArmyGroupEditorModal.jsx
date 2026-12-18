@@ -30,6 +30,7 @@ function ArmyGroupEditorModal({
   const [parentGroupId, setParentGroupId] = useState('');
   const [staffing, setStaffing] = useState(() => createUnitStaffingDraft(null));
   const [branchKind, setBranchKind] = useState('');
+  const [count, setCount] = useState('1');
   const [eliteLevel, setEliteLevel] = useState(String(DEFAULT_ELITE_LEVEL));
 
   useEffect(() => {
@@ -38,6 +39,7 @@ function ArmyGroupEditorModal({
     }
 
     setNaming({ name: initialDraft.name ?? '', nameIsAuto: mode === 'edit' ? Boolean(targetGroup?.nameIsAuto) : true });
+    setCount('1');
     setBranchKind(mode === 'edit' ? targetGroup?.branchKind ?? '' : '');
     setEliteLevel(String(DEFAULT_ELITE_LEVEL));
     setType(initialDraft.type ?? 'unit');
@@ -66,9 +68,11 @@ function ArmyGroupEditorModal({
   const handleSubmit = (event) => {
     event.preventDefault();
 
+    const bulkCount = !isEditMode && type === 'unit' ? Math.max(1, Math.floor(Number(count) || 1)) : 1;
     onSubmit({
-      name: naming.nameIsAuto && !activeBranch ? templateName : naming.name.trim() || resolveBranchLabel(activeBranch),
-      nameIsAuto: activeBranch ? false : naming.nameIsAuto,
+      ...(bulkCount > 1 ? { count: bulkCount } : {}),
+      name: (naming.nameIsAuto || bulkCount > 1) && !activeBranch ? templateName : naming.name.trim() || resolveBranchLabel(activeBranch),
+      nameIsAuto: activeBranch ? false : naming.nameIsAuto || bulkCount > 1,
       type,
       parentGroupId: parentGroupId ? Number(parentGroupId) : null,
       ...(type === 'holding' ? { branchKind: activeBranch } : {}),
@@ -124,6 +128,12 @@ function ArmyGroupEditorModal({
               </select>
             </label>
 
+            {type === 'unit' && !isEditMode ? (
+              <label>
+                Broj jedinica (1-20, nazivi po sablonu sa rednim brojem)
+                <input type="number" min={1} max={20} step={1} value={count} onChange={(event) => setCount(event.target.value)} />
+              </label>
+            ) : null}
             {type === 'unit' && !isEditMode ? <ArmyUnitRankField value={eliteLevel} isSaving={isSaving} onChange={setEliteLevel} /> : null}
 
             {type === 'unit' ? (

@@ -99,7 +99,7 @@ async function ensureGroupCanBeDeleted(simulationId, armyId, groupRow) {
 }
 
 // transactional: false kada pozivalac vec drzi transakciju (izvrsilac odluke, REQ-SW-831).
-async function createSimulationArmyGroup(simulationId, armyId, payload, { transactional = true } = {}) {
+async function createSimulationArmyGroup(simulationId, armyId, payload, { transactional = true, present = true } = {}) {
   await ensureSimulationExists(simulationId);
   await ensureArmyInSimulation(simulationId, armyId);
   await ensureValidParentGroup(simulationId, armyId, null, payload.parentGroupId);
@@ -125,6 +125,22 @@ async function createSimulationArmyGroup(simulationId, armyId, payload, { transa
     );
     await applyArmyGroupNaming(simulationId, armyId);
   });
+
+  return present ? presentChangedArmy(simulationId, armyId) : null;
+}
+
+// Vise jedinica po istom sablonu u jednoj transakciji (REQ-SW-890); greska poništava sve.
+async function createSimulationArmyGroupsBulk(simulationId, armyId, payloads) {
+  await run('BEGIN TRANSACTION;');
+  try {
+    for (const payload of payloads) {
+      await createSimulationArmyGroup(simulationId, armyId, payload, { transactional: false, present: false });
+    }
+    await run('COMMIT;');
+  } catch (error) {
+    await run('ROLLBACK;');
+    throw error;
+  }
 
   return presentChangedArmy(simulationId, armyId);
 }
@@ -187,4 +203,4 @@ async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {
   return presentChangedArmy(simulationId, armyId);
 }
 
-export { createSimulationArmyGroup, deleteSimulationArmyGroup, updateSimulationArmyGroup };
+export { createSimulationArmyGroup, createSimulationArmyGroupsBulk, deleteSimulationArmyGroup, updateSimulationArmyGroup };
