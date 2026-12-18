@@ -11,7 +11,7 @@ const INSURGENT_RULES = Object.freeze({
   hopelessRatio: 1,
   attackSuperiority: 1.5,
   maxAttackersPerCity: 2,
-  maxAttackKm: 250,
+  maxAttackKm: 150, // REQ-SW-904: samo obliznji slabo branjeni gradovi (ranije 250 km, RSK -> Rijeka)
   overwhelmedRatio: 3,
   liberationShare: 0.1
 });

@@ -12,6 +12,7 @@ import { INTERIOR_HANDLERS } from '../interior/interiorHandlers.js';
 import { createPlayerRightsProposals } from '../confederation/rightsProposePulse.js';
 import { applyMemberStanceTurn } from '../confederation/memberStanceScheduleService.js';
 import { applyConfederationPolicyGrants } from '../confederation/confederationPolicyGrantService.js';
+import { applyTerritorialDefenseGrants } from '../confederation/territorialDefenseGrantService.js';
 import { applyFormStateGoalTurn } from '../government/formStateGoalService.js';
 import { applyStateGoalScheduleTurn } from '../government/stateGoalScheduleService.js';
 import { applyExileKinGrowthTurn } from '../exile/exileKinGrowthService.js';
@@ -48,6 +49,12 @@ async function applyCabinetTurns(simulationId, phase) {
       await applyConfederationPolicyGrants(simulationId);
     } catch (error) {
       console.error('Ustupci po politici KF nisu odradjeni:', error);
+    }
+    try {
+      // AI KF daje republikama bez vojske najmanju teritorijalnu odbranu (REQ-SW-915).
+      await applyTerritorialDefenseGrants(simulationId);
+    } catch (error) {
+      console.error('Teritorijalna odbrana republika nije dodijeljena:', error);
     }
   }
   for (const config of PHASES[phase]) {

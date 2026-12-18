@@ -1,4 +1,5 @@
 import { all, run } from '../../config/database.js';
+import { isForeignToIndependenceWar } from '../independenceWar/independenceWarRulesRepository.js';
 
 // Ponude sporazuma, ultimatumi i pozivi saveznika u rat (REQ-SW-364, REQ-SW-367, REQ-SW-368).
 function mapOfferRow(row) {
@@ -89,7 +90,8 @@ async function isAllianceCallStale(offer) {
     "SELECT id FROM simulation_war_participants WHERE war_id = ? AND state_id = ? AND side = ? AND status = 'active' LIMIT 1;",
     [offer.warId, offer.fromStateId, side]
   );
-  return !active;
+  // Poziv u rat za nezavisnost / ustanak trecoj drzavi zastarijeva bez kazne: ona salje pomoc (REQ-SW-905).
+  return !active || isForeignToIndependenceWar(offer.warId, offer.toStateId);
 }
 
 // Zatvara otvorene pozive rata zastarjele izlaskom pozivaoca: 'expired' bez kazne za primaoca.

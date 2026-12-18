@@ -1,5 +1,6 @@
 import { investForeignBirthShare } from '../services/kinSupport/foreignBirthShareService.js';
 import { foundExileGovernment, fundExileGovernment, launchSponsoredUprising } from '../services/kinSupport/kinGovernmentService.js';
+import { sendKinRequest } from '../services/kinSupport/kinRequestService.js';
 import { getKinSupportRecord } from '../services/kinSupport/kinSupportReadService.js';
 import { WarError } from '../services/warErrors.js';
 
@@ -23,5 +24,6 @@ const postExileGovernment = respond(foundExileGovernment, 201);
 const postExileFunds = respond(fundExileGovernment);
 const postSponsoredUprising = respond(launchSponsoredUprising, 201);
 const postForeignBirthShare = respond(investForeignBirthShare);
+const postKinRequest = respond(sendKinRequest);
 
-export { getKinSupport, postExileFunds, postExileGovernment, postForeignBirthShare, postSponsoredUprising };
+export { getKinSupport, postExileFunds, postExileGovernment, postForeignBirthShare, postKinRequest, postSponsoredUprising };

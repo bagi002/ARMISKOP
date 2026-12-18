@@ -40,3 +40,4 @@ export * from './budgetRequestPots.js';
 export * from './budgetRequestCompliance.js';
 export * from './budgetRecommendation.js';
 export * from './secessionPreparationPolicy.js';
+export * from './territorialDefenseGrant.js';

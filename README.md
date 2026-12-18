@@ -338,6 +338,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     o ratu ili mirnom razlazu (REQ-SW-802), a konfederacija izvrsava ishod ili bira sama kada nema glasova; mirno
     rjesenje (obavezan unos N poteza prolaza i % raspada jedinica; republici ide +10 p.p., REQ-SW-844); po isteku
     prolaza 60% snage preostalih federalnih jedinica ide republici, 40% se prinudno povlaci
+  - u ratu za nezavisnost i ustanku ratuju samo matica (KF sa clanicama / ciljna drzava) i pobunjenici
+    (REQ-SW-905, Issue #398): trece drzave ne ulaze u rat (ni GM, premijer, poziv saveznika ni UN); one koje
+    su vec usle izlaze uz povratak zauzetog (REQ-SW-906), a prijatelji strane (odnos >= 40) salju pomoc:
+    novac iz Spoljne kase, naoruzanje iz Rezerve i jednom po ratu dobrovoljacki bataljon (REQ-SW-907)
   - formiranjem nove republike-clanice: na Upravljanju konfederacije dugme
     "Formiraj republiku..." (modal sa mapom; obavezan izbor celija konfederacije ili clanica;
     podrazumevano se odmah priznaje zvanicna granica da gradovi ne budu okupirani)
@@ -1541,6 +1545,11 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
 - **Sektori:** iz ciljeva general racuna sektore fronta (celije uz neprijatelja ili metu, grupisane na 50 km) i
   snagu protivnika u 100 km; slobodne jedinice salje na sektore po prioritetu, pojacava bitke, salje avijaciju,
   povlaci jedinice pred slomom i drzi rezervu kod baze.
+- **Kretanje bez dezorijentacije (Issue #396, REQ-SW-900..904):** napad bez zajednicke granice ide samo na grad
+  mete do 120 km od svoje teritorije (nema dubokog prodora preko cijele federacije); ministar odbrane napada samo
+  dosezne neprijatelje, najvise 2 fronta po vojsci, a odnos snaga prema clanici KF racuna i vojsku KF. Odlozen
+  napad na grad u tudjoj teritoriji ne vuce jedinice; drzava u ratu bez fronta drzi mirnodopske garnizone, a
+  jedinica bez zadatka staje (ili se vraca u svoj grad) umjesto da ide po starom nalogu. Ustanici napadaju do 150 km.
 - **Kada radi:** posle obracuna poteza (posle sjednice kompanija); naredjenja izvrsava sledeci potez. Dira samo
   jedinice bez naredjenja ili sa svojim naredjenjem; rucna i prinudna naredjenja nikad. Trosi iz budzeta vojske
   posle obaveza; kupljeno naoruzanje stize u Rezervu. Svaka opcija pise izvjestaj (radnje, preskoceno, potroseno).
@@ -1775,6 +1784,12 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   - najveci oslobodjeni grad postaje glavni, automatski pocinje novi rat, a evidencija je u `simulation_uprisings`;
   - konfederacija napadnute clanice ne ulazi automatski u rat ustanka; ostaje van, prati stanje i posreduje (REQ-SW-801);
   - API: `GET` i `POST /api/simulations/:simulationId/states/:stateId/uprising` (body `{ targetStateId }`).
+- Zahtjevi stvorenim drzavama (Odnosi -> Sunarodnici -> tab "Zahtjevi", REQ-SW-912..914, Issue #397): maticna
+  drzava u bilo kom potezu moze od drzave koju je stvorila (vodi je AI) traziti ustanak, ulaganje u vojsku, ulazak
+  u svoj rat, ponudu saveza ili zahladjenje/popravljanje odnosa sa trecom drzavom. Drzava prihvata ili odbija
+  (odnos, zavisnost egzila, cijena, izgledi, zamor od cestih zahtjeva); procjena se vidi prije slanja, odbijanje
+  kvari odnos (-4), a ishod ide u istoriju odnosa i hroniku. API: `POST
+  /api/simulations/:simulationId/states/:stateId/national-support/requests` (body `{ movementStateId, kind, targetStateId?, warId? }`).
 - Revansizam poslije mira (REQ-SW-804, REQ-SW-805, Issue #181): kada je rat iz ustanka zavrsen, a ustanici drze
   bar jedan grad, ustanicka drzava trajno trazi gradove napadnute drzave u kojima je njena nacija bar na pragu
   ustanka (35%), a napadnuta drzava sve gradove ustanika. Oba cilja su prvi na listi ciljeva i daju povod
@@ -2155,7 +2170,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.14.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.15.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

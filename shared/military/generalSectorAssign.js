@@ -1,4 +1,4 @@
-import { distanceKm, nearestBy, sumStrengthNear, THREAT_RADIUS_KM } from './generalGeometry.js';
+import { distanceKm, holderOf, nearestBy, sumStrengthNear, THREAT_RADIUS_KM } from './generalGeometry.js';
 
 // Dodjela jedinica sektorima (REQ-SW-545, REQ-SW-548, REQ-SW-559, REQ-SW-560).
 const ARRIVED_KM = 15;
@@ -58,6 +58,11 @@ function sectorOrders(world, sector, blocks, present, params, destinations) {
   }).filter(Boolean);
 }
 
+function isOwnCell(world, cell) {
+  if (!world.holderByCell?.size || !world.ownStates) return true;
+  return world.ownStates.has(holderOf(world, cell));
+}
+
 function poolGroundStrength(pool) {
   return pool.filter((block) => block.kind === 'ground').reduce((sum, block) => sum + block.strength, 0);
 }
@@ -91,6 +96,11 @@ function assignSectors(world, sectors, pool, params, { helpCap, fixedUnits, shor
     if (sector.mode === 'attack' && sector.threat <= 0) need = Math.max(need, 1);
 
     if (sector.mode === 'attack' && present + poolGroundStrength(pool) < sector.threat * params.attackSuperiority) {
+      // Odlozen napad na grad u tudjoj teritoriji ne vuce jedinice da "drze liniju" kod mete (REQ-SW-902).
+      if (!isOwnCell(world, sector.center)) {
+        shortages.push(`${sector.label}: napad odlozen (nedovoljno snaga), jedinice ostaju na svom frontu`);
+        continue;
+      }
       shortages.push(`${sector.label}: napad odlozen (nedovoljno snaga), drzi liniju`);
       sector = { ...sector, mode: 'defend', target: null, label: `${sector.label} (drzi)` };
       factor = params.defenseFactor;

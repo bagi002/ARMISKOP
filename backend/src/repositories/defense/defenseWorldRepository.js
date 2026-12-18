@@ -74,6 +74,8 @@ async function loadDefenseWorld(simulationId, stateId) {
     stateNames: new Map(stateRows.map((row) => [Number(row.id), row.name])),
     grid: context?.grid ?? null, holderByCell, ownStates,
     enemies: new Set((movement.relations.enemies[String(stateId)] ?? []).map(Number)),
+    // Clanstvo u KF: odnos snaga prema clanici racuna i vojsku KF (REQ-SW-901).
+    confederationOf: movement.confederationOf,
     aggressorAgainst: await loadAggressorTargets(simulationId, stateId),
     armyPoints: await cachedInPhase(`armyPoints:${simulationId}`, () => loadLatestArmyPoints(simulationId)),
     armyPersonnel: await cachedInPhase(`armyPersonnel:${simulationId}`, () => loadArmyPersonnel(simulationId)),

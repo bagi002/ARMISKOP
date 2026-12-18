@@ -36,6 +36,7 @@ const EVENT_KIND_LABELS = Object.freeze({
   rights_demand_rejected: 'Odbijeni uslovi clanice',
   rights_demand_accepted: 'Prihvaceni uslovi clanice',
   confederation_policy_grant: 'Ustupak po politici KF',
+  confederation_territorial_defense_grant: 'Teritorijalna odbrana republike',
   confederation_member_attitude: 'Stav KF prema clanici',
   confederation_admission_pressure: 'Pritisak KF za prijem ustanika',
   confederation_budget_request_accepted: 'Republika prihvatila budzetski zahtjev KF',
@@ -43,10 +44,16 @@ const EVENT_KIND_LABELS = Object.freeze({
   confederation_budget_request_fulfilled: 'Republika ispunila budzetski zahtjev KF',
   confederation_budget_request_partial: 'Republika djelimicno ispunila budzetski zahtjev KF',
   confederation_budget_request_unfulfilled: 'Republika ne ulaze kako je obecala KF',
+  kin_request_accepted: 'Stvorena drzava prihvatila zahtjev',
+  kin_request_refused: 'Stvorena drzava odbila zahtjev',
+  kin_stance: 'Stav po zahtjevu maticne drzave',
   secession_lobby: 'Lobiranje za nezavisnost',
   secession_coordination: 'Uskladjivanje republika za nezavisnost',
   secession_pact: 'Dogovor republika o izlasku iz KF',
-  secession_foreign_lobby: 'Lobiranje za podrsku nezavisnosti'
+  secession_foreign_lobby: 'Lobiranje za podrsku nezavisnosti',
+  independence_aid: 'Pomoc u ratu za nezavisnost',
+  independence_volunteers: 'Dobrovoljci u ratu za nezavisnost',
+  independence_withdrawal: 'Povlacenje iz tudjeg rata za nezavisnost'
 });
 
 const OFFER_STATUS_LABELS = Object.freeze({

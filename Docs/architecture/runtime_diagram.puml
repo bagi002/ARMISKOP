@@ -2708,6 +2708,8 @@ CabinetActors777 -> CabinetReshuffle777 : paket od najmanje dvije zamjene (igrac
 CabinetReshuffle777 -> CabinetReshuffle777 : provjeri kandidate i osam poteza
 CabinetReshuffle777 -> CabinetReshuffle777 : atomski upiši sastav i potez
 CabinetActors777 -> CabinetReshuffle777 : ministar prelazi na mjesto premijera (igrac ili AI unutrasnjih poslova) -> claimMinisterPromotion (isti razmak)
+CabinetActors777 -> CabinetActors777 : REQ-SW-917/918: igrac bira kandidata po resoru kao nacrt, pregled izmjena, 'Poništi izmjene' brise nacrt
+CabinetActors777 -> CabinetReshuffle777 : 'Rekonstruiši vladu' šalje cijeli nacrt jednim zahtjevom
 ChronicleCabinet777 -> CabinetReshuffle777 : čitanje potvrđene rekonstrukcije (jedna vijest)
 ' REQ-SW-410..423: Premijer, godisnji budzet, rat i mir iz vlade (paketi B i F)
 participant "premierTurnService" as PremierTurn410
@@ -5625,6 +5627,15 @@ Cabinet850 -> KF849 : applyForeignConsent
 KF849 -> Policy849 : politika za godinu
 KF849 -> KF849 : decideRightsDemand (otpor politike, najmanji korak, mali korak uz toleranciju, bar pola ostvarivog zahtjeva)
 
+' REQ-SW-915/916: mala teritorijalna odbrana AI republika (Issue #395)
+participant "territorialDefenseGrantService" as TO915
+Cabinet850 -> TO915 : applyTerritorialDefenseGrants (poslije ustupaka po politici)
+alt januar poslije startne godine, AI republika u KF koju vodi AI, army_allowed = 0
+  TO915 -> TO915 : planTerritorialDefenseGrants (limit 800 vojnika, lako naoruzanje)
+  TO915 --> Cabinet850 : army_allowed=1, dogadjaj confederation_territorial_defense_grant, jednom po republici
+  note right: AI ministar odbrane u istom potezu formira TO (defense.createArmy)
+end
+
 ' REQ-SW-865/866: raspored vojske KF prema stanju u republikama (Issue #339)
 participant "loadGeneralWorld" as World865
 participant "loadMemberGarrisonStance" as Stance865
@@ -5829,5 +5840,78 @@ else
 end
 Assign898 -> Assign898 : slobodni (i odvojeni) prvo u okrug sa manjkom, par u isti okrug
 Assign898 --> Hier898 : sljedeci potez: formDistrictGroups gradi novu brigadu u okrugu sa manjkom
+
+
+participant "ArmyStructureRead (REQ-SW-919)" as Read919
+participant "CategoryRestrictionRepo" as Restr919
+participant "ArmyCategoryRestrictions (REQ-SW-920)" as Ui920
+Read919 -> Restr919 : loadCategoryRestrictionsForState(KF + mir + UN)
+Restr919 --> Read919 : categoryRestrictions
+Read919 --> Ui920 : army.categoryRestrictions -> panel Ogranicenja
+' REQ-SW-900..904: kretanje AI generala bez dezorijentacije (Issue #396)
+participant "Ministar odbrane\n(defenseGoalPlanner)" as Minister900
+participant "General\n(planMoveFight)" as General900
+participant "generalAttackReach" as Reach900
+participant "generalSectorAssign" as Assign900
+participant "generalWarIdle" as Idle900
+Minister900 -> Reach900 : resolveAttackReach(neprijatelj)
+alt zajednicka granica ili grad mete <= 120 km od nase teritorije
+  Minister900 -> Minister900 : attack_state (ako kontranapad / agresor); odnos snaga racuna i vojsku KF clanice
+else daleko (npr. Slovenija -> Crna Gora)
+  Minister900 -> Minister900 : defend_border
+end
+Minister900 -> Minister900 : capOffensives: najvise 2 napada (zapoceti, pa jaci odnos); ostali defend_border
+General900 -> Reach900 : attack_state bez granice
+alt dosezan grad
+  Reach900 --> General900 : sektor napada na grad najblizi nasoj teritoriji
+else
+  Reach900 --> General900 : bez sektora + beleska "bez dubokog prodora"
+end
+General900 -> Assign900 : sektori
+Assign900 -> Assign900 : odlozen napad na grad van nase teritorije -> preskoci (bez "drzi" kod mete)
+alt rat bez ijednog sektora
+  General900 -> General900 : rezerva 0, peaceOrders (garnizoni teritorije, REQ-SW-811/812)
+end
+General900 -> Idle900 : preostali slobodni blokovi
+Idle900 --> General900 : stari move/attack generala -> hold (na svojoj) / move u najblizi svoj grad
+' REQ-SW-912..914: zahtjev maticne drzave stvorenoj drzavi (Issue #397)
+actor "Igrac sponzora" as KinReqPlayer912
+participant "KinRequestsSection" as KinReqUi912
+participant "kinRequestService" as KinReqSvc912
+participant "kinRequestPolicy" as KinReqPolicy912
+participant "kinRequestActions" as KinReqActions913
+database "DB" as KinReqDb912
+KinReqPlayer912 -> KinReqUi912 : izbor drzave, akcije i cilja (procjena vidljiva)
+KinReqUi912 -> KinReqSvc912 : POST national-support/requests
+KinReqSvc912 -> KinReqSvc912 : AI drzava sponzora? nije trazeno u potezu? izvodljivo?
+KinReqSvc912 -> KinReqPolicy912 : decideKinRequest(odnos, zavisnost, zamor, cijena, situacija)
+alt prihvata
+  KinReqSvc912 -> KinReqActions913 : ustanak / vojska / rat / stav (savez: ponuda sponzoru)
+  KinReqActions913 -> KinReqDb912 : rat, kase, ucesnici, odnosi
+end
+KinReqSvc912 -> KinReqDb912 : simulation_kin_requests + kin_request_accepted|refused (odnos -4 / +1)
+KinReqSvc912 --> KinReqUi912 : accepted, reason, warId?, offerId?
+' REQ-SW-905..907: trece drzave ne ulaze u rat za nezavisnost, nego salju pomoc (Issue #398)
+participant "aiTurnPhasesService" as Phases905
+participant "independenceWarRulesRepository" as Rules905
+participant "independenceForeignWithdrawalService" as Withdraw906
+participant "independenceTerritoryReturnRepository" as Return906
+participant "independenceAidService" as Aid907
+participant "independenceAidTransfers" as AidTx907
+participant "insertWarParticipant" as Join905
+Join905 -> Rules905 : ensureIndependenceWarEntryAllowed(warId, [stateId])
+alt treca drzava u ratu za nezavisnost / ustanku
+  Rules905 --> Join905 : 409 independence_war_foreign_entry
+end
+Phases905 -> Withdraw906 : withdrawForeignParticipants (prije clanica KF)
+Withdraw906 -> Rules905 : loadIndependenceWarRules
+Withdraw906 -> Withdraw906 : markParticipantsExited (independence_foreign_withdrawal) za sve ratove
+Withdraw906 -> Return906 : returnWithdrawnTerritory (status quo ante + km2, gradovi)
+Withdraw906 -> Withdraw906 : engagements, settleBattlesAffectedByExits, closeStaleAllianceCalls, event independence_withdrawal
+Phases905 -> Aid907 : applyIndependenceAidTurn (poslije ministara spoljnih poslova)
+Aid907 -> Aid907 : AI / foreign.consent drzave van rata; odnos >= 40 i +20 nad protivnikom
+Aid907 -> AidTx907 : sendVolunteers (jednom po ratu, odnos >= 80, 4+ bataljona)
+Aid907 -> AidTx907 : sendMoneyAid (3-10% slobodne spoljne kase) + sendWeaponAid (2-5% Rezerve)
+Aid907 -> Aid907 : event independence_aid (+2 primaocu, -2 protivniku)
 
 @enduml
