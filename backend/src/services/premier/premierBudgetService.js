@@ -1,6 +1,6 @@
 import { resolveBudgetLabel } from '../../../../shared/economy/index.js';
 import {
-  planStateBudget, resolveBudgetTrigger, resolveNextRegularTurn, resolveProfileLabel
+  applyNationBudget, planStateBudget, resolveBudgetTrigger, resolveNextRegularTurn, resolveProfileLabel
 } from '../../../../shared/government/index.js';
 import { insertBudgetCycle, loadBudgetCycleState } from '../../repositories/premier/budgetCycleRepository.js';
 import { loadStateStrategy, saveBudgetOverride } from '../../repositories/premier/strategyRepository.js';
@@ -9,6 +9,7 @@ import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js
 import { eur } from '../defense/defensePlanService.js';
 import { findStateFlags } from '../../repositories/cabinet/cabinetLookupRepository.js';
 import { sendConfederationBudgetRequests } from '../confederation/confederationBudgetRequestService.js';
+import { loadNationGrowth } from '../nationality/nationGrowthService.js';
 import { loadBudgetInput } from './budgetProposalService.js';
 import { applyConfederationMilitaryFloor } from './confederationMilitaryFloor.js';
 import { buildBudgetSignature } from './premierWorldService.js';
@@ -42,7 +43,11 @@ async function planPremierBudget(world, params, turnNumber) {
     overrideUntil: strategy.overrideUntil
   });
   // Postepena promjena tek posle prvog budzeta vlade; prvi ciklus polazi od pocetnih procenata (REQ-SW-715).
-  const plan = await applyConfederationMilitaryFloor(world.stateId, input, planStateBudget({ ...input, inertia: Boolean(cycle) }));
+  const base = await applyConfederationMilitaryFloor(world.stateId, input, planStateBudget({ ...input, shares: input.baseShares, inertia: Boolean(cycle) }));
+  // Dok svoja nacija nema vecinu, Infrastruktura dobija dio priliva civilnih kasa (REQ-SW-935).
+  const nation = input.situation ? await loadNationGrowth(world.simulationId, world.stateId) : null;
+  const shifted = applyNationBudget(base, nation, input);
+  const plan = { ...shifted, lines: shifted.lines.map((line) => ({ ...line, currentShare: input.shares[line.key] ?? line.currentShare })) };
   return {
     actions: plan.lines.map((line) => ({ kind: 'share', reason: describeLine(line) })),
     skipped: [],
@@ -67,7 +72,7 @@ async function executePremierBudget({ simulationId, stateId, plan, report, turnN
       trigger: plan.trigger.trigger, regular: plan.trigger.regular, applied: plan.trigger.apply, profile: plan.profile,
       forecast: { expectedIncome: plan.input.expectedIncome, cycleTurns: plan.input.cycleTurns },
       proposals: summarizeProposals(plan),
-      decision: { shares: plan.budgetPlan.shares, previous: plan.input.shares, notes: plan.budgetPlan.notes },
+      decision: { shares: plan.budgetPlan.shares, previous: plan.input.shares, notes: plan.budgetPlan.notes, nationShift: plan.budgetPlan.nationShift ?? null },
       signature: plan.signature
     });
   });

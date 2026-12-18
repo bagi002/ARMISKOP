@@ -7137,6 +7137,9 @@
     srafura, granice, obala) kesira se u offscreen canvas po stepenu zuma
     (razmjera x2, najvise 4096 piksela po strani); slojevi detalja su
     Path2D napravljeni jednom po sceni i crtaju se samo kada su vidljivi.
+    Issue #434. Grupisanje i priprema simbola jedinica kesiraju se po sceni i nivou zuma.
+    Crtaju se vidljive oznake, uz ogranicen kes rasterskih simbola po sadrzaju i gustini piksela.
+    Pogodak misa koristi istu geometriju i bira najgornju oznaku bez promjene redoslijeda crtanja.
     Detalji se racunaju jednom po mapi i gradovima. Kriterijum: glatko
     pomjeranje i zum (najmanje 50 fps) na mapi od 20.000 celija sa 500
     jedinica na prosjecnom laptopu; ako se ne ispuni, prelazi se na WebGL
@@ -7222,9 +7225,10 @@
     jedinica. Grupa Rezerva i jedinice u zoni Rezerve nemaju polozaj (Rezerva
     je u glavnom gradu). Vojska ima bazni grad (base_city_id, podrazumijevano
     glavni grad; mora biti grad drzave vojske, konfederacija: clanica, UN:
-    clanica UN-a). Jedinica bez polozaja (nova ili izasla iz Rezerve) dobija
-    celiju baznog grada, a ako ga drzava ne drzi glavnog, pa najveceg grada
-    svojih drzava. U rezervni sastav ulazi samo jedinica (ili holding sa svim
+    clanica UN-a; okupirani grad ne moze biti baza, REQ-SW-941). Jedinica bez
+    polozaja (nova bez izabranog grada, REQ-SW-942, ili izasla iz Rezerve)
+    dobija celiju baznog grada, a ako on nije dozvoljen glavnog, pa najveceg
+    dozvoljenog grada svojih drzava (REQ-SW-941). U rezervni sastav ulazi samo jedinica (ili holding sa svim
     jedinicama) koja stoji u celiji grada; njena naredjenja se brisu i u
     sastavu ne prima nova.
 
@@ -7325,7 +7329,7 @@
   description: >
     Detalji vojske vracaju za svaku grupu celiju (mapCell) i lokaciju
     (locationName: najblizi grad jedinici ili tezistu holdinga), a za vojsku
-    bazni grad i gradove za izbor. Zaglavlje vojske ima izbor baznog grada
+    bazni grad i gradove za izbor (dozvoljeni gradovi, REQ-SW-941). Zaglavlje vojske ima izbor baznog grada
     (PATCH /simulations/:id/armies/:armyId/base-city), a zaglavlje izabranog
     cvora pokazuje "Lokacija" i dugme "Prikazi na mapi", koje otvara mapu sa
     izabranom i centriranom jedinicom (?unit=id).
@@ -7989,7 +7993,7 @@
     puske ne mogu stici (kupovina iskljucena, Rezerva i neisporuceni ugovori
     bez pusaka), ogranicava nove plate udjelom raspolozivog budzeta vojske
     i od pusaka u Rezervi (najmanje zadati broj) pravi novu pjesadijsku
-    jedinicu koju odmah popunjava.
+    jedinicu koju odmah popunjava. Grad nove jedinice bira REQ-SW-943.
 
 - id: REQ-SW-396
   name: Reorganizacija
@@ -16610,6 +16614,36 @@
     snaga, kase i pakta (REQ-SW-418, REQ-SW-804). Brojke su u shared/government/reclaimArmamentPolicy.js i cekaju
     potvrdu vlasnika.
 
+- id: REQ-SW-934
+  name: Agresivnije ulaganje u svoju naciju dok nema vecinu
+  status: In Review
+  refines: REQ-033
+  description: >
+    Issue #423. Dopunjava shemu rodjenih (REQ-SW-642) i mandat ministra infrastrukture (REQ-SW-313); cijena ulaganja se
+    ne mijenja. Kada titularna nacija cini ispod 50% stanovnika svih gradova koje drzava drzi, ministar infrastrukture sa
+    ukljucenim mandatom prije ostalih ciljeva ulaze u udio rodjenih svoje nacije. Jacina = 0.4 + 0.6 x (manjak do 50%
+    / 50). Dio dozvoljenog budzeta ministra = 0.8 x jacina, a u miru i neutroseni ostatak, ukupno najvise 75%; u
+    ratu dio je upola manji i bez ostatka. Cilj traje do 55% (histereza po posljednjem izvjestaju ministra), bez upisa
+    u bazu. Grad se bira po korisnosti: blizu vecine, vise rodjenih, oduzet (okupiran, uzet ustankom ili pripojen mirom)
+    i manji sadasnji udio u rodjenima. AI drzava ulaze u sve zvanicno svoje gradove, i kada su ostali na listi
+    iskljucenih iz vremena okupacije; za okupirane gradove i za drzavu igraca vaze filteri mandata. Konfederacija, UN i
+    drzava bez titularne nacionalnosti nemaju cilj. Razlog je u izvjestaju i pregledu ministra, a u Vladi se vidi izveden
+    cilj "Vecina svoje nacije u gradovima" (posljednji po prioritetu, ne mijenja ostale ciljeve).
+
+- id: REQ-SW-935
+  name: Priliv za ulaganje u svoju naciju
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #423. Dok u miru traje cilj iz REQ-SW-934, odluka premijera o budzetu (REQ-SW-413) poslije redovne raspodjele
+    prebacuje najvise 12 x jacina p.p. priliva u kasu Infrastruktura, iz Obrazovanja, Industrije i Spoljnih obaveza. Kasa
+    daje najvise polovinu priliva iznad svojih tekucih obaveza (bez oslanjanja na ustedjevinu), kasa sa namjenskom rezervom (REQ-SW-736) ne daje nista, a pomak
+    ne dize Infrastrukturu preko 30%. Procenat kase Vojska se ne mijenja (REQ-SW-926, REQ-SW-927). Pomak se cita iz
+    posljednjeg primijenjenog ciklusa i oduzima prije narednog obracuna ako udjeli jos odgovaraju toj odluci.
+    Predlozi bez primjene ne potiskuju tu odluku iz evidencije, pa se pomak ne gomila kroz inerciju (REQ-SW-715). Posredno, manja
+    ustedjevina civilnih kasa moze u narednom ciklusu usporiti rast Vojske za oko 2 p.p. U ratu nema pomaka. Porezi i doprinos KF se ne mijenjaju. Brojke su u shared/government/
+    nationGrowthPolicy.js i nationBudgetPolicy.js i cekaju potvrdu vlasnika.
+
 - id: REQ-SW-928
   name: Sporni gradovi dvije ustanicke drzave
   status: In Review
@@ -16682,6 +16716,87 @@
     prolaz, egzil, trupe u inostranstvu), ili drzava nema kontrolisanu celiju u dometu pretrage, simbol se crta
     na polozaju stvarne podredjene jedinice najblize tezistu, pa formacija ne skace daleko od svojih jedinica.
 
+
+- id: REQ-SW-936
+  name: Slanje jedinice savezniku
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #426. Igrač sa mape šalje aktivnu pojedinačnu jedinicu s ljudstvom državi sa kojom ima aktivan savez.
+    Primalac mora imati teritoriju, biti dostupan i biti pod kontrolom AI ili istog igrača. Jedinica u bici,
+    rezervi ili gerili ne može se poslati. Naoružanje mora poštovati ograničenja primaoca. Jedinica prelazi u
+    poseban odred primaoca s ljudima i opremom, a pošiljalac zadržava komandu i ne ulazi u rat.
+
+- id: REQ-SW-937
+  name: Komanda i prikaz poslate jedinice
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #426. Poslata jedinica nosi oznaku primaoca i učestvuje na njegovoj strani u bitkama. Komandu i podatke
+    o porijeklu dobija pošiljalac. Mapa i pregled vojske pošiljaoca prikazuju poslate jedinice i akciju povratka.
+    Vidljivost drugim igračima prati postojeća pravila magle rata za jedinice primaoca.
+
+- id: REQ-SW-938
+  name: Održavanje i zaštita poslate jedinice
+  status: In Review
+  refines: REQ-045
+  description: >
+    Issue #426. Troškovi plate i održavanja pripadaju pošiljaocu. Odred primaoca je izuzet iz upravljanja
+    generala i ministra odbrane primaoca. Ručne izmjene sastava i opreme odreda su blokirane.
+
+- id: REQ-SW-939
+  name: Povratak jedinice na zahtjev pošiljaoca
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #426. Pošiljalac može vratiti aktivnu poslatu jedinicu. Izlazak iz bitke i povratak upisuju se u
+    jednoj transakciji. Jedinica se vraća s preostalim ljudstvom i naoružanjem u izvornu vojsku, ili u
+    odgovarajuću vojsku pošiljaoca ako izvorna više ne postoji.
+
+- id: REQ-SW-940
+  name: Automatski povratak i evidencija poslatih jedinica
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #426. Prestanak saveza, međusobni rat ili nestanak jedne od država pokreće povratak aktivne jedinice.
+    Evidencija čuva ishod i razlog okončanja. Potpuno uništena jedinica se bilježi kao izgubljena.
+
+- id: REQ-SW-941
+  name: Dozvoljeni gradovi mobilizacije
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #427. Drzava mobilise novu jedinicu u bilo kom gradu koji je zvanicno njen (officials) I koji ona drzi
+    (holders). Nije dozvoljen njen grad pod tudjom okupacijom ni tudji grad koji ona okupira. Konfederacija koristi
+    gradove clanica sa kojima nije u ratu, kada ih drzi sama clanica ili konfederacija. Bez izabranog grada jedinica
+    nastaje u baznom gradu vojske, pa glavnom, pa najvecem gradu, ali samo medju dozvoljenim, pa drzava ciji je
+    glavni grad okupiran koristi drugi dozvoljeni grad; okupirani grad ne moze biti bazni grad. Vojska bez ijednog
+    dozvoljenog grada zadrzava ranije pravilo (REQ-SW-346: bilo koji grad ili celija koju drzi). UN i gerila vlade u
+    egzilu zadrzavaju svoja pravila. Cijena, izvor ljudstva i pad grada (REQ-SW-536) se ne mijenjaju.
+
+- id: REQ-SW-942
+  name: Izbor grada pri stvaranju jedinice
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #427. Forma nove jedinice (pojedinacno i grupno) ima polje "Grad mobilizacije" sa dozvoljenim gradovima
+    (REQ-SW-941); podrazumijevano je bazni / glavni grad. Polje se ne prikazuje za jedinicu u Rezervi, vojsku bez
+    dozvoljenih gradova ni UN. API prima opcioni cityId (POST groups i groups/bulk); nedozvoljen ili nepostojeci grad
+    i grad za jedinicu u zoni Rezerve vracaju jasnu gresku i ne prave jedinicu. Jedinica odmah dobija celiju grada.
+
+- id: REQ-SW-943
+  name: Grad mobilizacije AI generala
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #427. Nova jedinica generala (general.recruit) nastaje u dozvoljenom gradu (REQ-SW-941) prema namjeni.
+    Rat: kopnena jedinica i PVO idu u bezbjedan grad najblizi sektoru kome najvise fali snage (odbrana prije napada,
+    bez pomoci savezniku), koji je sa njim kopneno povezan; vise jedinica se dijeli po sektorima. Mir (uz mirnodopski
+    raspored): jedinica KoV ide u sjediste okruga (REQ-SW-812) sa najmanje jedinica prema tezini, na podrucju baznog
+    grada. Bezbjedan je grad bez neprijateljskih jedinica i bitaka vojske u 30 km. Bez razloga, i za avijaciju i
+    helikoptere, ostaje podrazumijevani grad, a ako je on ugrozen, najblizi bezbjedan; kada su svi ugrozeni ostaje
+    podrazumijevani. UN, gerila i ustanici u ratu zadrzavaju svoja pravila. Plan i izvjestaj navode grad i razlog.
+
 - id: REQ-SW-944
   name: Teritorija trece drzave se ne priznaje drzaocu bez rata sa njom
   status: In Review
@@ -16693,3 +16808,36 @@
     ga je drzala okupiranim), polje i grad ostaju okupirani dok drzalac ucestvuje u bilo kom ratu ili je polje u
     aktivnoj bici, a pri prvom sljedecem miru bez toga vracaju se zvanicnom vlasniku zajedno sa km2. Federalni
     plijen (REQ-SW-527) i polja UN ostaju po postojecim pravilima.
+
+- id: REQ-SW-945
+  name: Pregovori članica o mirnom raspuštanju konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #431. Svaka članica može ponuditi uslove mirnog raspuštanja ili poslati kontra-ponudu. Ponuda čuva
+    predlagača, sastav članstva, uslove, obrazloženje i glasove. Članice glasaju za ili protiv s brojem poslanika prema
+    REQ-SW-897. Potrebna je većina svih poslanika. U konfederaciji sa najmanje tri članice važi postojeće
+    pravo veta. Kontra-ponuda zamjenjuje tekuću verziju i otvara novo glasanje. Igrač vodi glas svoje
+    članice, GM vodi članice u GM modu, a AI glasa prema stavu i uslovima ponude.
+
+- id: REQ-SW-946
+  name: Uslovi sporazuma o raspuštanju konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #431. Ponuda bira pravnog nasljednika, udjele u saveznom trezoru, dobitnika i naziv vojske,
+    primaoca pojedinačnih jedinica i količine naoružanja po primaocu. Moguće je dodijeliti pojedinačne
+    kredite, reparacije, MMF zajmove, mirovne obaveze, sporazume i ugovore o nabavci. Posuđene jedinice
+    pod komandom saveznika izuzete su iz raspodjele. Stavke bez posebne
+    dodjele prelaze po pravilima sukcesije, a dodatne tekstualne odredbe čuvaju se uz verziju sporazuma.
+
+- id: REQ-SW-947
+  name: Primjena sporazuma o mirnom raspuštanju konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #431. Usvojeni sporazum primjenjuje se u jednoj transakciji uz nepromijenjeno članstvo, dok je
+    konfederacija u miru i bez otvorene krize nezavisnosti. Raspodjeljuje se raspoloživa savezna imovina,
+    prenose se pojedinačne obaveze, ukida se savezno članstvo i evidentira pravni nasljednik. Članice
+    zadržavaju svoj identitet. Raspodjela naoružanja ne može preći raspoloživu količinu, a dodijeljena
+    jedinica zadržava ljudstvo i opremu koja nije posebno raspoređena.

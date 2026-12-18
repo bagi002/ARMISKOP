@@ -1765,6 +1765,17 @@ Independence523 --> ConfedRepublic528
 Independence523 --> ConfederationMemberRepository
 Independence523 --> Collapse648
 Collapse648 --> DB
+
+' Issue #431: pregovori o mirnom raspuštanju (REQ-SW-945..947)
+component "ConfederationDissolutionCard" as DissolutionUi945
+component "dissolutionNegotiationService" as DissolutionService945
+component "dissolutionRepository" as DissolutionRepo945
+component "applyDissolutionSettlement" as DissolutionSettlement947
+DissolutionUi945 --> DissolutionService945 : ponuda, kontra-ponuda, glas ili veto
+DissolutionService945 --> DissolutionRepo945 : istorija verzija, sastav, glasovi
+DissolutionService945 --> DissolutionSettlement947 : usvojena verzija
+DissolutionSettlement947 --> DissolutionRepo945 : provjera imovine i obaveza
+
 PeaceClauseRepository --> ConfedRepublic528 : confederation_territory_assign
 PremierExec419 --> CabinetShared424 : uslovi mira iz sablona (peaceTermsPolicy)
 PremierTurn410 --> CabinetShared424 : prognoza priliva (finance.forecast)
@@ -3660,6 +3671,23 @@ Dispute928 --> DB : simulation_uprisings, simulation_city_population_nationaliti
 ClaimUsers711 --> Armament926 : reclaimArmament
 ClaimUsers711 --> Dispute928 : disputeStateIds, priorityCityIds
 
+' REQ-SW-934, REQ-SW-935: ulaganje u svoju naciju dok nema vecinu (Issue #423)
+component "nationGrowthService\n(cilj vecine svoje nacije; REQ-SW-934)" as Nation934
+component "nationGrowthRepository\n(sastav i udio rodjenih drzanih gradova, oduzeti gradovi)" as NationRepo934
+component "nationGrowthPolicy (shared)\n(prag, jacina, izbor grada, prolazi; REQ-SW-934)" as NationPolicy934
+component "nationBudgetPolicy (shared)\n(pomak priliva iz civilnih kasa; REQ-SW-935)" as NationBudget935
+component "infrastructureMinisterPlanner (shared)" as InfraPlan934
+component "premierBudgetService" as PremierBudget935
+Nation934 --> NationRepo934
+Nation934 --> NationPolicy934
+NationRepo934 --> DB : simulation_city_birth_shares, simulation_city_population_nationalities, simulation_uprisings
+InfraPlan934 --> NationPolicy934 : createNationStages
+PremierBudget935 --> Nation934
+PremierBudget935 --> NationBudget935
+component "budgetCycleRepository" as BudgetCycle935
+PremierBudget935 --> BudgetCycle935 : posljednji primijenjeni ciklus
+ClaimUsers711 --> Nation934 : izveden cilj u Vladi
+
 ' REQ-SW-921..923: vijesti o miru i ratu
 component "chroniclePeaceFormat (odredbe mira u tekst)" as PeaceFmt921
 component "simulationChroniclePeaceDetailsRepository (zone, pomjeranja, obaveze)" as PeaceDet921
@@ -3669,11 +3697,34 @@ PeaceDet921 --> WarCtx922
 PeaceFmt921 --> Story923 : details
 ' Issue #414: REQ-SW-924/925 polozaj simbola formacije
 component "unitDisplayAnchor.resolveFormationAnchor (REQ-SW-924/925)" as FormationAnchor924
-component "mapMarkerPainter.resolveUnitEntries (kes po sceni i nivou)" as UnitEntries924
+component "mapUnitPainter.resolveUnitEntries (kes po sceni i nivou)" as UnitEntries924
 UnitEntries924 --> FormationAnchor924 : grid + scene.holderByCell (kontrola celija)
+component "unitSpriteCache (REQ-SW-341)" as UnitSprites341
+UnitEntries924 --> UnitSprites341 : vidljive oznake
+
+' Issue #427: REQ-SW-941..943 grad mobilizacije nove jedinice
+component "mobilizationCityPolicy (shared)\n(zvanicno nas i pod nasom kontrolom; REQ-SW-941)" as MobPolicy941
+component "mobilizationCityRepository\n(dozvoljeni gradovi, provjera izbora; REQ-SW-942)" as MobRepo942
+component "ArmyMobilizationCityField\n(forma nove jedinice; REQ-SW-942)" as MobField942
+component "generalMobilizationCity (shared)\n(sektor ili okrug; REQ-SW-943)" as MobGeneral943
+MobField942 --> MobRepo942 : POST groups, groups/bulk (cityId)
+MobRepo942 --> MobPolicy941
+MobRepo942 --> MovementDb346 : map_cell
+Movement349 --> MobPolicy941 : podrazumijevani grad
+MobGeneral943 --> MobPolicy941
 
 ' REQ-SW-944: polje trece drzave poslije mira (Issue #428)
 component "simulationMapFinalizeRepository.finalizeMapWarChanges" as MapFinalize944
 component "shared/map/warChangeSettlement" as WarChange944
 MapFinalize944 --> WarChange944 : priznaj / vrati / zadrzi
+
+' Issue #426: jedinica kod saveznika (REQ-SW-936..940)
+component "MapUnitDeployment / AlliedDeploymentsCard" as AlliedUi936
+component "alliedDeploymentService" as AlliedService936
+component "deploymentReturnService" as AlliedReturn939
+component "Odred primaoca i evidencija slanja" as AlliedRepo936
+AlliedUi936 --> AlliedService936 : izbor saveznika, slanje i povratak
+AlliedService936 --> AlliedRepo936 : jedinica, primalac i komandant
+AlliedService936 --> AlliedReturn939 : ručni povratak
+AlliedReturn939 --> AlliedRepo936 : povratak i ishod
 @enduml

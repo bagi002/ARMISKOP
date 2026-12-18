@@ -32,11 +32,12 @@ async function mergeDebts(simulationId, hostId, absorbedId) {
   );
 }
 
-async function mergeObligations(simulationId, hostId, absorbedId, turn) {
+async function mergeObligations(simulationId, hostId, absorbedId, turn, obligationId = null) {
   const rows = await all(
     `SELECT id, first_state_id, second_state_id FROM simulation_peace_obligations
-     WHERE simulation_id = ? AND until_turn_number >= ? AND (first_state_id = ? OR second_state_id = ?);`,
-    [simulationId, turn, absorbedId, absorbedId]
+     WHERE simulation_id = ? AND until_turn_number >= ? AND (first_state_id = ? OR second_state_id = ?)
+       AND (? IS NULL OR id = ?);`,
+    [simulationId, turn, absorbedId, absorbedId, obligationId, obligationId]
   );
   for (const row of rows) {
     const move = (id) => (Number(id) === absorbedId ? hostId : id);
@@ -62,8 +63,9 @@ async function mergeProcurement(simulationId, hostId, absorbedId) {
 }
 
 // Sporazum prelazi osim ako je medjusobni, duplikat ili je sa protivnikom domacina u ratu.
-async function mergeTreaties(simulationId, hostId, absorbedId, turn) {
+async function mergeTreaties(simulationId, hostId, absorbedId, turn, treatyId = null) {
   for (const treaty of await listActiveTreaties(simulationId)) {
+    if (treatyId !== null && treaty.id !== treatyId) continue;
     if (treaty.stateAId !== absorbedId && treaty.stateBId !== absorbedId) continue;
     const otherId = treaty.stateAId === absorbedId ? treaty.stateBId : treaty.stateAId;
     if (otherId === hostId || (await findActiveTreaty(simulationId, treaty.kind, hostId, otherId))
@@ -97,4 +99,4 @@ async function mergeStateAgreements(simulationId, { host, absorbed, turn }) {
   );
 }
 
-export { mergeStateAgreements };
+export { mergeObligations, mergeStateAgreements, mergeTreaties };

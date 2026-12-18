@@ -36,41 +36,30 @@ async function ensureGroupCanLeaveArmy(simulationId, armyId, groupId, groupRows,
   return groupRow;
 }
 
-async function moveGroupSubtreeToArmy(simulationId, sourceArmyId, movedGroupIds, targetArmyId, movedRootGroupId, targetParentGroupId) {
+// Premjesta podstablo sa naoruzanjem u drugu vojsku; poziva se u transakciji pozivaoca.
+async function relocateGroupSubtree(simulationId, sourceArmyId, movedGroupIds, targetArmyId, movedRootGroupId, targetParentGroupId) {
   const idPlaceholders = movedGroupIds.map(() => '?').join(', ');
+  await run(
+    `UPDATE simulation_army_weapon_stacks SET army_id = ? WHERE simulation_id = ? AND group_id IN (${idPlaceholders});`,
+    [targetArmyId, simulationId, ...movedGroupIds]
+  );
+  await run(
+    `UPDATE simulation_army_groups SET army_id = ?, is_default = 0 WHERE simulation_id = ? AND id IN (${idPlaceholders});`,
+    [targetArmyId, simulationId, ...movedGroupIds]
+  );
+  await run(
+    'UPDATE simulation_army_groups SET parent_group_id = ? WHERE simulation_id = ? AND id = ?;',
+    [targetParentGroupId, simulationId, movedRootGroupId]
+  );
+  await applyArmyGroupNaming(simulationId, sourceArmyId);
+  await applyArmyGroupNaming(simulationId, targetArmyId);
+}
 
+async function moveGroupSubtreeToArmy(...args) {
   await run('BEGIN TRANSACTION;');
 
   try {
-    await run(
-      `
-        UPDATE simulation_army_weapon_stacks
-        SET army_id = ?
-        WHERE simulation_id = ? AND group_id IN (${idPlaceholders});
-      `,
-      [targetArmyId, simulationId, ...movedGroupIds]
-    );
-
-    await run(
-      `
-        UPDATE simulation_army_groups
-        SET army_id = ?, is_default = 0
-        WHERE simulation_id = ? AND id IN (${idPlaceholders});
-      `,
-      [targetArmyId, simulationId, ...movedGroupIds]
-    );
-
-    await run(
-      `
-        UPDATE simulation_army_groups
-        SET parent_group_id = ?
-        WHERE simulation_id = ? AND id = ?;
-      `,
-      [targetParentGroupId, simulationId, movedRootGroupId]
-    );
-
-    await applyArmyGroupNaming(simulationId, sourceArmyId);
-    await applyArmyGroupNaming(simulationId, targetArmyId);
+    await relocateGroupSubtree(...args);
     await run('COMMIT;');
   } catch (error) {
     await run('ROLLBACK;');
@@ -123,4 +112,4 @@ async function transferSimulationArmyGroupToArmy(simulationId, armyId, groupId, 
   return findSimulationArmyStructureById(simulationId, armyId);
 }
 
-export { findMovedDefaultGroup, resolveMovedGroupIds, transferSimulationArmyGroupToArmy };
+export { findMovedDefaultGroup, relocateGroupSubtree, resolveMovedGroupIds, transferSimulationArmyGroupToArmy };

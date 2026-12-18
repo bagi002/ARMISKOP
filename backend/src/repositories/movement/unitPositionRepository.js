@@ -1,6 +1,8 @@
 import { all, run } from '../../config/database.js';
 import { createHexGrid } from '../../../../shared/map/index.js';
 import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../../shared/weapons/armyReserveGroups.js';
+import { isMobilizationCity } from '../../../../shared/movement/index.js';
+import { resolveCityOfficialStateId } from '../../models/simulationCityOccupationModel.js';
 import { findSimulationMap } from '../simulationMapRepository.js';
 import { loadGuerrillaPlacement, syncGuerrillaFlags } from '../exile/guerrillaRepository.js';
 
@@ -12,7 +14,7 @@ async function listMovementGroupRows(simulationId) {
     `SELECT g.id, g.army_id, g.parent_group_id, g.group_type, g.name, g.is_default, g.unit_type, g.personnel,
        g.formation_status, g.formation_ready_turn, g.name_ordinal, g.map_cell, g.move_progress, g.map_order, g.branch_kind,
        COALESCE(g.is_guerrilla, 0) AS is_guerrilla,
-       a.state_id, a.base_city_id, a.name AS army_name
+       a.state_id, a.base_city_id, a.name AS army_name, a.is_allied_deployment
      FROM simulation_army_groups g INNER JOIN simulation_armies a ON a.id = g.army_id
      WHERE g.simulation_id = ? ORDER BY g.id ASC;`,
     [simulationId]
@@ -47,6 +49,18 @@ function resolveArmyBaseCell(army, cities, ownStates, holderByCell) {
   return null;
 }
 
+// Nova jedinica bez izabranog grada (REQ-SW-941): bazni pa glavni grad medju dozvoljenim gradovima mobilizacije.
+// UN, i vojska bez ijednog dozvoljenog grada, zadrzavaju resolveArmyBaseCell nad svim gradovima.
+function resolveNewUnitCell(row, cities, ownStates, context, relations) {
+  if ((relations.freeMapStates ?? []).includes(Number(row.state_id))) return resolveArmyBaseCell(row, cities, ownStates, context.holderByCell);
+  const enemies = new Set((relations.enemies?.[String(row.state_id)] ?? []).map(Number));
+  const scope = { stateId: row.state_id, ownStateIds: ownStates.filter((id) => !enemies.has(Number(id))), holderByCell: context.holderByCell };
+  const allowed = cities.filter((city) => isMobilizationCity({
+    cell: city.map_cell, officialStateId: resolveCityOfficialStateId(context.map, { cell: city.map_cell })
+  }, scope));
+  return resolveArmyBaseCell(row, allowed.length ? allowed : cities, ownStates, context.holderByCell);
+}
+
 function isPositionedUnit(row, zones) {
   return row.group_type === 'unit' && Number(row.is_default) !== 1 && resolveGroupZone(zones, row.id).zone !== ARMY_ZONE.RESERVE;
 }
@@ -70,7 +84,7 @@ async function ensureUnitPositions(simulationId, relations) {
       const ownStates = relations.ownStates[String(row.state_id)] ?? [Number(row.state_id)];
       const cell = isExile
         ? await placement.baseCellOf(row.state_id)
-        : resolveArmyBaseCell(row, cities, ownStates, context.holderByCell);
+        : resolveNewUnitCell(row, cities, ownStates, context, relations);
       if (cell !== null) await run('UPDATE simulation_army_groups SET map_cell = ?, move_progress = 0 WHERE id = ?;', [cell, row.id]);
     }
   }

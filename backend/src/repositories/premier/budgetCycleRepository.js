@@ -37,14 +37,21 @@ async function insertBudgetCycle({ simulationId, stateId, turnNumber, trigger, r
   );
   await run(
     `DELETE FROM simulation_budget_cycles WHERE state_id = ? AND id NOT IN (
-       SELECT id FROM simulation_budget_cycles WHERE state_id = ? ORDER BY id DESC LIMIT ?);`,
-    [stateId, stateId, CYCLES_KEPT]
+       SELECT id FROM simulation_budget_cycles WHERE state_id = ? ORDER BY id DESC LIMIT ?)
+       AND id IS NOT (SELECT id FROM simulation_budget_cycles WHERE state_id = ? AND applied = 1 ORDER BY id DESC LIMIT 1);`,
+    [stateId, stateId, CYCLES_KEPT, stateId]
   );
 }
 
 async function listBudgetCycles(stateId, limit = 5) {
   const rows = await all('SELECT * FROM simulation_budget_cycles WHERE state_id = ? ORDER BY id DESC LIMIT ?;', [stateId, limit]);
   return rows.map(mapCycleRow);
+}
+
+// Predlog bez primjene ne mijenja udjele niti zamjenjuje prethodnu primijenjenu odluku.
+async function loadLastAppliedBudgetCycle(stateId) {
+  const [row] = await all('SELECT * FROM simulation_budget_cycles WHERE state_id = ? AND applied = 1 ORDER BY id DESC LIMIT 1;', [stateId]);
+  return row ? mapCycleRow(row) : null;
 }
 
 // { lastRegularTurn, lastCycleTurn, signature } za odluku o sledecem ciklusu; null bez ijednog ciklusa.
@@ -63,4 +70,4 @@ async function hasAppliedBudgetCycle(stateId, turnNumber) {
   return Boolean(row);
 }
 
-export { hasAppliedBudgetCycle, insertBudgetCycle, listBudgetCycles, loadBudgetCycleState };
+export { hasAppliedBudgetCycle, insertBudgetCycle, listBudgetCycles, loadBudgetCycleState, loadLastAppliedBudgetCycle };

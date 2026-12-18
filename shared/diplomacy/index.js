@@ -7,3 +7,4 @@ export * from './embassyPolicy.js';
 export * from './relationForecast.js';
 export * from './offerAnswerPolicy.js';
 export * from './diplomacyRestrictionPolicy.js';
+export * from './alliedDeploymentPolicy.js';

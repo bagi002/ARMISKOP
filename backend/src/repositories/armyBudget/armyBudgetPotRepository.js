@@ -31,7 +31,7 @@ async function listStateArmyBudgets(stateId) {
      FROM simulation_armies a
      LEFT JOIN simulation_army_budget_pots p ON p.army_id = a.id
      LEFT JOIN simulation_army_budget_shares sh ON sh.army_id = a.id
-     WHERE a.state_id = ?
+     WHERE a.state_id = ? AND a.is_allied_deployment = 0
      ORDER BY a.id ASC;`,
     [stateId]
   );

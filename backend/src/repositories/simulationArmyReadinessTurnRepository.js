@@ -2,6 +2,7 @@ import { all, run } from '../config/database.js';
 import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
 import { resolveExtraWearMonths, resolveStackReadiness, resolveStackUpkeep } from '../../../shared/weapons/armyReadinessPolicy.js';
 import { resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
+import { attachStackPayers } from './alliedDeployment/deploymentPayerRepository.js';
 import { ARMY_WEAPON_STACK_COLUMNS } from './simulationArmyStructureShared.js';
 import { findMergeableWeaponStack, resolveStackMergeSignature } from './simulationArmyStructureWriteHelpers.js';
 import { completeFormationTransitions } from './simulationArmyFormationRepository.js';
@@ -34,7 +35,12 @@ async function readGroupZonesBySimulation(simulationId) {
 
 // Sa stateId se citaju samo stekovi te drzave. CROSS JOIN i +a.state_id drze isti plan upita, pa redovi drzave stizu
 // istim redom kao u citanju cijele simulacije i zbirovi (decimale) ostaju isti (REQ-SW-793).
+// payer_* : ko placa odrzavanje; za jedinicu poslatu savezniku to je posiljalac (REQ-SW-939).
 async function listStackRowsWithOwner(simulationId, stateId = null) {
+  return attachStackPayers(simulationId, await readStackRows(simulationId, stateId), stateId, readStackRows);
+}
+
+async function readStackRows(simulationId, stateId = null) {
   return all(
     `SELECT ${ARMY_WEAPON_STACK_COLUMNS.split(',').map((column) => `s.${column.trim()}`).join(', ')}, a.state_id, a.name AS army_name
      FROM simulation_army_weapon_stacks s
@@ -48,10 +54,10 @@ async function listStackRowsWithOwner(simulationId, stateId = null) {
 function sumUpkeepByArmy(stackRows, bonusMap = new Map()) {
   const byArmy = new Map();
   for (const row of stackRows) {
-    const armyId = Number(row.army_id);
+    const armyId = Number(row.payer_army_id);
     const price = resolveWeaponPrice({ category: row.category, attack: row.attack, defense: row.defense, health: row.health });
     const upkeep = resolveStackUpkeep({ price, quantity: row.quantity }, row.readiness);
-    const entry = byArmy.get(armyId) ?? { stateId: Number(row.state_id), amount: 0 };
+    const entry = byArmy.get(armyId) ?? { stateId: Number(row.payer_state_id), amount: 0 };
     entry.amount += upkeep;
     byArmy.set(armyId, entry);
   }

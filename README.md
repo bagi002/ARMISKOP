@@ -14,6 +14,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - SQLite skladistenjem podataka za simulacije
 
 ## Trenutno implementirano
+- **Mirno raspuštanje konfederacije** (REQ-SW-945..947): članica na kartici **Upravljanje** otvara pregovore,
+  navodi pravnog nasljednika i raspodjelu trezora, vojski, jedinica, naoružanja i obaveza. Članice mogu poslati
+  kontra-ponudu ili glasati o prikazanoj verziji. Usvojeni sporazum primjenjuje strukturisanu raspodjelu, a
+  tekst dodatnih odredbi čuva se u istoriji pregovora.
 - Pocetna stranica je **glavni meni igre** (REQ-SW-569) preko cijelog ekrana, sa animiranom taktickom mapom u pozadini:
   **Nastavi** (posljednja otvorena ili najnovija partija), **Nova igra** (izbor jednog od cetiri moda: GM, GM multiplayer,
   Single player, Multiplayer), **Ucitaj partiju**, **Editor mapa** (uskoro) i **Podesavanja** (vizuelna tema).
@@ -87,6 +91,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Mapa kao glavni ekran (REQ-SW-586): mapa puni prostor partije; traka alata, legenda i paneli (jedinica, drzava, grad)
   plutaju preko nje; klik na grad otvara panel sa "Otvori grad"; Esc zatvara panele, a tek onda otvara pauzu
   Na traci uz „Detalji“, dugme „Jedinice“ uključuje ili isključuje oznake jedinica pri pregledu mape.
+- Na mapi izaberi aktivnu jedinicu i opciju **Pošalji savezniku** (REQ-SW-936..940). Jedinica nastupa pod
+  oznakom saveznika, a naredbe joj i dalje daješ sa mape. Vrati je sa mape ili iz kartice **Jedinice kod saveznika**.
 - Magla rata i mapa za igraca (REQ-SW-616): u SP i MP mapa (i API) pokazuje tudje jedinice, baze i bitke samo u
   vidokrugu (tvoja teritorija +2 polja, jedinice +3, baze +5, tvoje bitke; konfederacija dijeli vidokrug); ostalo kopno
   je zatamnjeno, granice i gradovi ostaju poznati (napredak tudjih bitaka van vidokruga se ne vidi). GM i GM multiplayer nemaju maglu.
@@ -1424,7 +1430,9 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
 ## Jedinice na mapi i kretanje (REQ-041, REQ-SW-346..352)
 - Svaka jedinica ima celiju na mapi; holding je teziste svojih jedinica. Rezerva je u glavnom gradu i nije na mapi.
   Nove jedinice (i one izasle iz Rezerve) nastaju u **baznom gradu** vojske (izbor u zaglavlju vojske,
-  podrazumijevano glavni grad). U rezervni sastav ulazi samo jedinica u gradu i tamo stoji.
+  podrazumijevano glavni grad). Pri stvaranju jedinice moze se izabrati **Grad mobilizacije**: svaki grad koji je
+  zvanicno nas i koji drzimo, ne i okupirani (REQ-SW-941..943, Issue #427; API `cityId`). AI general u ratu mobilise
+  u bezbjednom gradu najblizem sektoru kome fali snage, a u miru u najslabije popunjenom vojnom okrugu. U rezervni sastav ulazi samo jedinica u gradu i tamo stoji.
 - Na mapi: klik na oznaku bira jedinicu/formaciju, **Shift + prevlacenje** bira okvirom, **desni klik** daje
   "Kreni ovdje", "Napadni" i "Pridruzi se bici". Za **samo avijaciju** nema "Kreni ovdje" — desni klik
   na svoj grad/bazu daje **Rebaziraj ovdje**. Dok traje **Garnizon** ili **Premjesti u bazu**, klik na
@@ -1811,6 +1819,11 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   Militaristicki, tezina kase Vojska raste x1.2-1.5, a mirnodopska zelja x1.12-1.3, prema udjelu izgubljenih gradova; u miru
   zelja vojske ne prelazi 80% priliva, a obavezni izdaci ostalih kasa idu prvi. Cilj snage je 1.1x najjaceg drzaoca
   gradova. Ne vazi za konfederaciju. Za rat i dalje vaze pakt, odnos snaga i prag napetosti.
+- Ulaganje u svoju naciju (REQ-SW-934, REQ-SW-935, Issue #423): dok titularna nacija cini ispod 50% stanovnika gradova koje
+  drzava drzi, ministar infrastrukture (ukljucen mandat) prvo ulaze u udio rodjenih svoje nacije, srazmjerno manjku i najvise
+  75% dozvoljenog budzeta; staje na 55%. U miru premijer kasi Infrastruktura dodaje do 12 p.p. priliva iz slobodnog dijela civilnih kasa, a
+  Vojska zadrzava svoj procenat. U ratu je ulaganje upola manje i bez dodatnog priliva. Cijena ulaganja, porezi i doprinos KF
+  su isti. Ne vazi za konfederaciju i UN. Razlog se vidi u izvjestaju ministra i kao cilj u Vladi.
 - Sporni gradovi (REQ-SW-928, REQ-SW-929, Issue #415): dvije ustanicke drzave iz iste maticne drzave spore se oko grada koji
   jedna drzi, a druga ga trazi (bar 20% njene nacije, upisan cilj ili njen raniji ustanak). Obje dobijaju cilj "Sporni
   gradovi sa drugom ustanickom drzavom", odnos pada 2 po gradu (najvise 4) po potezu, a spor je povod za rat. Nema spora bez
@@ -2188,7 +2201,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.17.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.18.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

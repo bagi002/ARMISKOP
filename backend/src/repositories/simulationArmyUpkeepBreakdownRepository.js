@@ -48,7 +48,7 @@ async function buildStateArmyUpkeepBreakdown(simulationId, stateId) {
     weapon.value += price * quantity;
     weapon.readiness[row.readiness] = (weapon.readiness[row.readiness] ?? 0) + quantity;
     addTo(byCategory, row.category, { category: row.category, categoryLabel }, quantity, upkeep);
-    addTo(byArmy, Number(row.army_id), { armyId: Number(row.army_id), name: row.army_name }, quantity, upkeep);
+    addTo(byArmy, Number(row.payer_army_id), { armyId: Number(row.payer_army_id), name: row.payer_army_name }, quantity, upkeep);
     return { price, quantity, readiness: row.readiness };
   });
   const weapons = sortByUpkeep(byWeapon).map((weapon) => ({

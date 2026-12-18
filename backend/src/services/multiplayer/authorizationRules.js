@@ -15,6 +15,7 @@ import {
   paramState,
   paramStateOrConfederationMember,
   paramTender,
+  paramUnitCommander,
   playerInWar,
   sideGroups
 } from './accessGuards.js';
@@ -41,6 +42,7 @@ const RULE_DEFINITIONS = [
   ['GET', '/states/:stateId/finances', paramStateOrConfederationMember()],
   ['GET', '/states/:stateId/confederation-budget-recommendation', paramStateOrConfederationMember()],
   ['GET', '/states/:stateId/confederation-members', paramStateOrConfederationMember()],
+  ['GET', '/states/:stateId/confederation-dissolution', paramState()],
   ['PUT', '/states/:stateId/confederation-contributions', paramState()],
   // Pravila republika mijenja samo vlasnik konfederacije (REQ-SW-611).
   ['PUT', '/states/:stateId/confederation-rules', paramState()],
@@ -54,6 +56,8 @@ const RULE_DEFINITIONS = [
   ['GET', '/states/:stateId/uprising', paramState()],
   ['GET', '/states/:stateId/guerrilla', paramState()],
   ['GET', '/states/:stateId/national-support', paramState()],
+  // Jedinice poslate savezniku vidi i vraca samo posiljalac (REQ-SW-936).
+  ['GET', '/states/:stateId/allied-deployments', paramState()],
   ['GET', '/states/:stateId/embassies/:hostId', paramState()],
   ['GET', '/armies/:armyId', paramArmy],
   ['GET', '/armies/:armyId/general', paramArmy],
@@ -75,6 +79,8 @@ const RULE_DEFINITIONS = [
   ['POST', '/state-budget-transfers', bodyStates('fromStateId')],
   ['POST', '/armies', bodyStates('stateId')],
   ['DELETE', '/armies/:armyId', paramArmy],
+  ['POST', '/armies/:armyId/groups/:groupId/order', paramUnitCommander],
+  ['DELETE', '/armies/:armyId/groups/:groupId/order', paramUnitCommander],
   ['DELETE', '/armies/:armyId/*', paramArmy],
   ['PATCH', '/armies/:armyId/*', paramArmy],
   // Elitnost jedinice (REQ-SW-489) je PUT; bez pravila je mutacija bila zabranjena igracu.

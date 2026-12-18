@@ -20,7 +20,7 @@ async function listStateUnits(simulationId, stateId) {
   const rows = await all(
     `SELECT g.id, g.name, g.unit_type, g.map_cell, COALESCE(g.is_guerrilla, 0) AS is_guerrilla, a.id AS army_id, a.name AS army_name
      FROM simulation_army_groups g INNER JOIN simulation_armies a ON a.id = g.army_id
-     WHERE g.simulation_id = ? AND a.state_id = ? AND g.group_type = 'unit' AND COALESCE(g.is_default, 0) = 0
+     WHERE g.simulation_id = ? AND a.state_id = ? AND a.is_allied_deployment = 0 AND g.group_type = 'unit' AND COALESCE(g.is_default, 0) = 0
      ORDER BY a.id ASC, g.id ASC;`,
     [simulationId, stateId]
   );

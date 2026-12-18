@@ -1,6 +1,6 @@
 import {
   GENERAL_RUN_ORDER, activeUnits, buildBudgetRequest, describeBranchBalance, explainHierarchy, explainRefill, hasSectorDeficit, planBranches, planBuy, planModernize, planMoveFight, planRecruit, planRefill,
-  planReorganize, planReserveMoves, planRetire, applyForcePlan
+  planReorganize, planReserveMoves, planRetire, applyForcePlan, assignMobilizationCities
 } from '../../../../shared/military/index.js';
 import { adaptGuerrillaRecruit, findMandateOption, generalPost } from '../../../../shared/government/index.js';
 import { resolveUnitTypeLabel } from '../../../../shared/weapons/unitFormationPolicy.js';
@@ -103,7 +103,12 @@ function planOption(key, context, params) {
       const actions = planRefill(army, params);
       return wrap(actions, actions.length ? [] : explainRefill(army, params));
     }
-    case 'general.recruit': return { ...planRecruit(army, army.guerrilla ? adaptGuerrillaRecruit(params) : params), notes: raceNotes(army) };
+    case 'general.recruit': {
+      const plan = planRecruit(army, army.guerrilla ? adaptGuerrillaRecruit(params) : params);
+      // Grad mobilizacije nove jedinice (REQ-SW-943).
+      const actions = army.guerrilla ? plan.actions : assignMobilizationCities(world, plan.actions, { defenseFactor: context.defenseFactor });
+      return { ...plan, actions, notes: raceNotes(army) };
+    }
     // Vidove izvrsava enforceArmyBranches prije opcija; ovdje su samo u pregledu plana.
     case 'general.reorganize': {
       const actions = [...planBranches(army), ...planReorganize(army, world, params)];

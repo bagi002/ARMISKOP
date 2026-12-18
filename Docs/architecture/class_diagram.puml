@@ -7982,8 +7982,18 @@ CanvasMapRenderer335 ..|> MapRenderer335
 CanvasMapRenderer335 ..> MapStaticLayer341
 CanvasMapRenderer335 ..> MapZoomLevels340
 CanvasMapRenderer335 ..> MapPick341
-CanvasMapRenderer335 ..> UnitSymbolCanvas334 : jedinice
-CanvasMapRenderer335 ..> UnitDisplayGroups340
+class MapUnitPainter341 <<frontend>> {
+  +paintUnits(ctx, scene, view)
+  +findUnitEntryAt(view, x, y, padding)
+}
+class UnitSpriteCache341 <<frontend>> {
+  +drawUnitSprite(ctx, scene, entry, placement)
+}
+CanvasMapRenderer335 ..> MapUnitPainter341
+MapPick341 ..> MapUnitPainter341
+MapUnitPainter341 ..> UnitDisplayGroups340
+MapUnitPainter341 ..> UnitSpriteCache341
+UnitSpriteCache341 ..> UnitSymbolCanvas334
 MapDecor336 ..> TerrainField336
 MapDecor336 ..> RiverNetwork336
 MapDecor336 ..> LandscapeDecor337
@@ -8087,6 +8097,32 @@ class ConfederationCollapseService648 <<service>> {
   .. mergeStates u posljednju clanicu ..
 }
 IndependenceService523 --> ConfederationCollapseService648 : ostala 1 clanica
+
+' Issue #431: pregovori o mirnom raspuštanju (REQ-SW-945..947)
+class DissolutionRound945 {
+  +id
+  +confederationId
+  +proposerId
+  +members
+  +terms
+  +votes
+  +status
+}
+class DissolutionTerms946 {
+  +successorId
+  +treasury
+  +armies
+  +units
+  +weapons
+  +obligations
+  +clauses
+}
+class DissolutionSettlement947 <<module>> {
+  +applyDissolutionSettlement(simulationId, context, terms)
+}
+DissolutionRound945 *-- DissolutionTerms946
+DissolutionSettlement947 ..> DissolutionTerms946
+
 IndependenceService523 ..> ConfederationMemberWarSyncService694 : respond war -> sync clanica
 
 class SecessionUnitSplitRepository526 {
@@ -13166,6 +13202,34 @@ ReclaimBudgetAdjust927 ..> ReclaimArmamentPolicy927
 TerritorialDisputeService928 ..> TerritorialDisputePolicy929
 WarTensionService804 --> TerritorialDisputeService928 : kroz loadStateGoalBias
 
+' REQ-SW-934, REQ-SW-935: ulaganje u svoju naciju dok nema vecinu (Issue #423)
+class NationGrowthService934 <<module>> {
+  +loadNationGrowth(simulationId, stateId): { sharePercent, intensity, potShare, budgetPoints, atWar, isAi, remainingCost } | null
+  +withNationInput(input, nation)
+  +withNationGoal(goals, stateId, nation)
+}
+class NationGrowthPolicy934 <<module>> {
+  +NATION_GROWTH
+  +resolveNationGrowth({ ownPopulation, totalPopulation, wasActive, atWar })
+  +createNationStages(plan, nation, cities, directive, available): { first(), rest() }
+  +affordableBirthPoints(city, amount)
+}
+class NationGrowthRepository934 <<module>> {
+  +listHeldCityNationShares(simulationId, stateId)
+  +listTakenCityIds(simulationId, stateId)
+}
+class NationBudgetPolicy935 <<module>> {
+  +applyNationBudget(plan, nation, { expectedIncome, cycleTurns, mandatoryNext })
+  +removeNationShift(shares, previousCycle)
+}
+NationGrowthService934 --> NationGrowthRepository934
+NationGrowthService934 ..> NationGrowthPolicy934
+NationBudgetPolicy935 ..> NationGrowthPolicy934 : budgetPoints
+class BudgetCycleRepository935 <<module>> {
+  + loadLastAppliedBudgetCycle(stateId)
+}
+NationBudgetPolicy935 ..> BudgetCycleRepository935 : podaci o primijenjenom pomaku
+
 class ChroniclePeaceFormat921 {
   +peaceDetailLines(payload)
   +peaceSummary(payload)
@@ -13189,6 +13253,24 @@ class FormationAnchor924 {
 FormationAnchor924 ..> HexGrid924 : cellAtPoint, neighborIndex
 class HexGrid924
 
+' Issue #427: REQ-SW-941..943 grad mobilizacije nove jedinice
+class MobilizationCityPolicy941 <<module>> {
+  +isMobilizationCity(city, scope)
+  +listMobilizationCities(cities, scope)
+}
+class MobilizationCityRepository942 {
+  +loadArmyMobilization(simulationId, armyId, map)
+  +resolveMobilizationCell(simulationId, armyId, cityId)
+}
+class GeneralMobilizationCity943 <<module>> {
+  +assignMobilizationCities(world, actions, { defenseFactor })
+}
+class ArmyMobilizationCityField942 <<frontend>>
+MobilizationCityRepository942 ..> MobilizationCityPolicy941
+UnitPositionRepository346 ..> MobilizationCityPolicy941
+GeneralMobilizationCity943 ..> MobilizationCityPolicy941
+ArmyMobilizationCityField942 ..> MobilizationCityRepository942 : baseCityOptions, cityId
+
 class SimulationMapFinalizeRepository944 {
   +finalizeMapWarChanges(simulationId)
 }
@@ -13196,4 +13278,25 @@ class WarChangeSettlement944 {
   +resolveWarChange(polje) : recognize | return | keep
 }
 SimulationMapFinalizeRepository944 ..> WarChangeSettlement944 : REQ-SW-944
+
+' Issue #426: jedinica kod saveznika (REQ-SW-936..940)
+class AlliedDeploymentService936 <<module>> {
+  +getAlliedDeployments(simulationId, senderId)
+  +sendUnitToAlly(simulationId, senderId, payload)
+  +returnUnitFromAlly(simulationId, senderId, deploymentId)
+}
+class DeploymentReturnService939 <<module>> {
+  +endDeployment(simulationId, deployment, reason)
+  +returnInvalidDeployments(simulationId)
+}
+class AlliedDeployment936 {
+  +senderStateId
+  +recipientStateId
+  +sourceArmyId
+  +groupId
+  +status
+  +endReason
+}
+AlliedDeploymentService936 ..> DeploymentReturnService939
+DeploymentReturnService939 ..> AlliedDeployment936
 @enduml

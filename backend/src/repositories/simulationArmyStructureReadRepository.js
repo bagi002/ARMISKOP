@@ -2,6 +2,7 @@ import { all } from '../config/database.js';
 import { attachGroupEngagements } from '../models/armyGroupEngagementModel.js';
 import { attachGroupLocations } from '../models/armyLocationModel.js';
 import { findSimulationMap } from './simulationMapRepository.js';
+import { loadArmyMobilization } from './movement/mobilizationCityRepository.js';
 import { addCategoryPoints, buildArmyGroupTree } from '../models/armyStructureModel.js';
 import { armyCategoryCountKeyByValue, createEmptyCategoryCounts } from '../models/armyWeaponStackModel.js';
 import { summarizeArmyUpkeep } from '../../../shared/weapons/armyReadinessPolicy.js';
@@ -82,6 +83,7 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     all('SELECT id, name, state_id, map_cell FROM simulation_cities WHERE simulation_id = ? ORDER BY name;', [simulationId])
   ]);
   attachGroupLocations(groups, groupRows, map, cityRows);
+  const mobilizationCities = await loadArmyMobilization(simulationId, armyId, map);
   const baseCity = cityRows.find((city) => Number(city.id) === Number(armyRow.base_city_id)) ?? null;
   const armyTotals = resolveArmyTotalsFromStacks(stacks);
   const defaultGroup = groups.find((group) => group.isDefault) ?? null;
@@ -95,7 +97,8 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     hasMap: Boolean(map),
     baseCityId: baseCity ? Number(baseCity.id) : null,
     baseCityName: baseCity?.name ?? null,
-    baseCityOptions: cityRows.filter((city) => Number(city.state_id) === Number(armyRow.state_id)).map((city) => ({ id: Number(city.id), name: city.name })),
+    // Gradovi koje drzava zvanicno posjeduje i drzi (REQ-SW-941): izbor baznog grada i grada mobilizacije.
+    baseCityOptions: mobilizationCities.map((city) => ({ id: city.id, name: city.name })),
     name: armyRow.name,
     points: armyTotals.points,
     categoryPoints: armyTotals.categoryPoints,

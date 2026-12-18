@@ -4,6 +4,7 @@ import { createPeaceAgreement } from '../repositories/simulationWarPeaceReposito
 import { findSimulationWarDetail } from '../repositories/simulationWarDetailReadRepository.js';
 import { decorateWarDetail, decorateWarList } from './warHubService.js';
 import { getUprisingMediationStatus } from './peace/uprisingMediationService.js';
+import { returnInvalidDeploymentsSafely } from './alliedDeployment/deploymentReturnService.js';
 import { listSimulationWars } from '../repositories/simulationWarReadRepository.js';
 import { notFoundError, validationError } from './warErrors.js';
 import {
@@ -122,6 +123,8 @@ async function getWarDetailRecord(simulationIdValue, warIdValue) {
 async function createWarRecord(simulationIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   await createSimulationWar(simulationId, normalizeWarPayload(payload));
+  // Objava rata saveznicima prekida savez, pa se poslate jedinice odmah vracaju (REQ-SW-940).
+  await returnInvalidDeploymentsSafely(simulationId);
   return listWarRecords(simulationId);
 }
 
@@ -136,6 +139,7 @@ async function addWarParticipantRecords(simulationIdValue, warIdValue, payload) 
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const warId = parsePositiveInteger(warIdValue, 'ID rata');
   await addWarParticipants(simulationId, warId, normalizeParticipantPayload(payload));
+  await returnInvalidDeploymentsSafely(simulationId);
   return getWarDetailRecord(simulationId, warId);
 }
 

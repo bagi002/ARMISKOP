@@ -1,6 +1,7 @@
 import { answerDiplomacyOffer, cancelDiplomacyTreaty, createDiplomacyOffer } from '../services/diplomacy/diplomacyOfferService.js';
 import { getDiplomacyOverviewRecord, getStateRelationsRecord } from '../services/diplomacy/diplomacyReadService.js';
 import { answerUnificationOffer, createUnificationOffer } from '../services/diplomacy/unificationService.js';
+import { returnInvalidDeploymentsSafely } from '../services/alliedDeployment/deploymentReturnService.js';
 import { WarError } from '../services/warErrors.js';
 
 // Diplomatija (REQ-SW-370): izmjene vracaju osvjezen pregled.
@@ -32,6 +33,8 @@ const postOffer = respond(async (request) => {
 });
 const answerOffer = (answer) => respond(async (request) => {
   await answerDiplomacyOffer(request.params.simulationId, request.params.offerId, answer);
+  // Prihvacen ultimatum moze prekinuti savez (REQ-SW-940).
+  await returnInvalidDeploymentsSafely(request.params.simulationId);
   return overview(request);
 });
 const postTreatyCancel = respond(async (request) => {
@@ -46,6 +49,7 @@ const postUnification = respond(async (request) => {
 });
 const answerUnification = (answer) => respond(async (request) => {
   await answerUnificationOffer(request.params.simulationId, request.params.unificationId, answer);
+  await returnInvalidDeploymentsSafely(request.params.simulationId);
   return overview(request);
 });
 

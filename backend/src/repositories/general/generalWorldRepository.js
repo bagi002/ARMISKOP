@@ -81,7 +81,7 @@ function countCells(holderByCell) {
 }
 
 async function countStateArmies(simulationId, stateId) {
-  const [row] = await all('SELECT COUNT(*) AS total FROM simulation_armies WHERE simulation_id = ? AND state_id = ?;', [simulationId, stateId]);
+  const [row] = await all('SELECT COUNT(*) AS total FROM simulation_armies WHERE simulation_id = ? AND state_id = ? AND is_allied_deployment = 0;', [simulationId, stateId]);
   return Number(row?.total) || 1;
 }
 
@@ -137,7 +137,7 @@ async function loadGeneralWorld(simulationId, armyId) {
     baseCell: resolveArmyBaseCell(army, cityRows, [...ownStates], context.holderByCell),
     cities: cityRows.map((city) => ({
       id: Number(city.id), stateId: Number(city.state_id), name: city.name, cell: Number(city.map_cell),
-      population: Number(city.population) || 0,
+      population: Number(city.population) || 0, isCapital: Number(city.is_capital) === 1,
       officialStateId: resolveCityOfficialStateId(context.map, { cell: city.map_cell })
     })),
     airBases,

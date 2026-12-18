@@ -7,6 +7,7 @@ import {
   listCapacityGroupRows,
   resolveRowCapacity
 } from './simulationArmyCapacityRepository.js';
+import { loadDeploymentPayers } from './alliedDeployment/alliedDeploymentRepository.js';
 import { findSimulationTurnNumber } from './simulationArmyReserveRepository.js';
 import { insertOrMergeWeaponStack, resolveStackMergeSignature } from './simulationArmyStructureWriteHelpers.js';
 
@@ -21,11 +22,18 @@ async function listGroupStacksWeakestFirst(groupId, category) {
   );
 }
 
-async function moveQuantityToReserve(simulationId, stack, reserveGroupId, quantity, transitSource) {
+// Visak jedinice poslate savezniku ide kuci, u Rezervu vojske posiljaoca (REQ-SW-938).
+async function findExcessReserve(simulationId, armyId, groupId) {
+  const homeArmyId = (await loadDeploymentPayers(simulationId)).get(Number(groupId))?.armyId ?? Number(armyId);
+  const reserveGroupId = await findArmyReserveGroupId(simulationId, homeArmyId);
+  return reserveGroupId ? { armyId: homeArmyId, groupId: reserveGroupId } : null;
+}
+
+async function moveQuantityToReserve(simulationId, stack, reserve, quantity, transitSource) {
   const signature = { ...resolveStackMergeSignature(stack), transitKind: null, transitReadyTurn: null, transitSource };
   if (quantity >= Number(stack.quantity)) await run('DELETE FROM simulation_army_weapon_stacks WHERE id = ?;', [stack.id]);
   else await run('UPDATE simulation_army_weapon_stacks SET quantity = quantity - ? WHERE id = ?;', [quantity, stack.id]);
-  await insertOrMergeWeaponStack(simulationId, Number(stack.army_id), reserveGroupId, signature, quantity);
+  await insertOrMergeWeaponStack(simulationId, reserve.armyId, reserve.groupId, signature, quantity);
 }
 
 async function sendGroupExcessToReserve(simulationId, armyId, groupId) {
@@ -35,8 +43,8 @@ async function sendGroupExcessToReserve(simulationId, armyId, groupId) {
   const counts = await countGroupWeapons(groupId);
   const capacity = resolveRowCapacity(row, zones, counts);
   if (!capacity) return 0;
-  const reserveGroupId = await findArmyReserveGroupId(simulationId, armyId);
-  if (!reserveGroupId) return 0;
+  const reserve = await findExcessReserve(simulationId, armyId, groupId);
+  if (!reserve) return 0;
 
   const zone = resolveGroupZone(zones, groupId);
   const transitSource = { zone: { ...zone, phase: null }, currentTurn: await findSimulationTurnNumber(simulationId) };
@@ -46,7 +54,7 @@ async function sendGroupExcessToReserve(simulationId, armyId, groupId) {
     for (const stack of excess > 0 ? await listGroupStacksWeakestFirst(groupId, category) : []) {
       if (excess <= 0) break;
       const take = Math.min(excess, Number(stack.quantity));
-      await moveQuantityToReserve(simulationId, stack, reserveGroupId, take, transitSource);
+      await moveQuantityToReserve(simulationId, stack, reserve, take, transitSource);
       excess -= take;
       moved += take;
     }

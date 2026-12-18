@@ -58,6 +58,15 @@
 }
 .map-unit-orders button:hover, .map-context-menu button:hover { border-color: var(--ui-gold); }
 .map-unit-orders button.active { background: var(--ui-gold-soft); border-color: var(--ui-gold); color: var(--ui-gold); }
+
+/* Slanje jedinice savezniku (REQ-SW-936) i spisak na stranici vojske (REQ-SW-937). */
+.map-unit-deployment { display: flex; flex-direction: column; gap: 0.4rem; padding-top: 0.5rem; border-top: 1px solid var(--ui-line); }
+.map-unit-deployment p { margin: 0; font-size: 0.8rem; }
+.map-unit-deployment label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8rem; }
+.allied-deployment-list { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.allied-deployment-list li { display: flex; align-items: center; gap: 0.5rem; }
+.allied-deployment-list li > div { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+
 .map-unit-help { margin: 0; font-size: 0.75rem; }
 .map-context-menu { position: absolute; margin: 0; padding: 0.3rem; list-style: none; border: 1px solid var(--ui-line-strong); background: var(--ui-surface-raised); z-index: 6; }
 .map-context-menu button { width: 100%; text-align: left; border: none; }

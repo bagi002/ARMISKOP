@@ -2,6 +2,7 @@ import StateBulkActionsPanel from '../StateBulkActionsPanel';
 import StateCapitalPicker from '../StateCapitalPicker';
 import AdmitConfederationMemberCard from '../confederation/AdmitConfederationMemberCard';
 import AssignTerritoryCard from '../confederation/AssignTerritoryCard';
+import ConfederationDissolutionCard from '../confederation/ConfederationDissolutionCard';
 import IndependenceActions from '../confederation/IndependenceActions';
 import DashCard from './DashCard';
 import FoundCityCard from './FoundCityCard';
@@ -53,6 +54,9 @@ function StateManageTab({
             members={state.members ?? []}
             onDone={onRefresh}
           />
+        ) : null}
+        {state.canManage && !state.isUnEntity && !state.isConfederation ? (
+          <ConfederationDissolutionCard key={state.id} simulationId={simulationId} state={state} onDone={onRefresh} />
         ) : null}
         <IndependenceActions
           simulationId={simulationId}
