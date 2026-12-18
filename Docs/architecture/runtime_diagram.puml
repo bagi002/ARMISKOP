@@ -5808,4 +5808,26 @@ group REQ-SW-897 poslanici po snazi i veto republike
   Backend --> Frontend : tekst "veto republike X", chip "N poslanika" i stanje veta na kartici Stav clanica
 end
 
+
+' REQ-SW-898: teritorijalni rebalans vojnih okruga kroz reorganizaciju (Issue #388)
+participant "General (planHierarchy)" as Hier898
+participant "planDistrictReleases\n(generalDistrictBalance)" as Release898
+participant "assignUnitsToDistricts" as Assign898
+participant "placeBrigades\n(generalDistrictRebalance)" as Place898
+Hier898 -> Release898 : okruzi + world.monthIndex
+alt period reorganizacije ili prazan okrug (udio 2+)
+  Release898 -> Release898 : districtBalance: udio i trenutno po okrugu
+  Release898 --> Hier898 : po 1 manevarski bataljon iz brigada 3+ u okrugu iznad udjela (parovi, max 2 para)
+  Hier898 -> Hier898 : odvojeni u touched (ne grupisu se u ovom potezu)
+end
+Assign898 -> Place898 : brigade (dom = okrug vecine), udjeli, trenutni raspored
+alt period reorganizacije ili tezak disbalans (manjak 2+ i okrug sa 2 x udio)
+  Place898 -> Place898 : brigada ostaje ako stane (udio + 1) ili odlazak ne popravlja odstupanje
+  Place898 --> Assign898 : visak brigada -> okrug sa najvecim manjkom (max 2 po potezu)
+else
+  Place898 --> Assign898 : brigada u okrugu vecine (bez promjene)
+end
+Assign898 -> Assign898 : slobodni (i odvojeni) prvo u okrug sa manjkom, par u isti okrug
+Assign898 --> Hier898 : sljedeci potez: formDistrictGroups gradi novu brigadu u okrugu sa manjkom
+
 @enduml

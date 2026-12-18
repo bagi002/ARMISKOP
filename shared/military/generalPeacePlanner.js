@@ -94,12 +94,13 @@ function planPeaceDeployment(world, pool, goals = []) {
   const assignments = [];
   const districts = [];
   const occupants = fixedOccupants(world, pool, sectors);
+  const rebalance = [];
   for (const [component, componentDistricts] of model.byComponent) {
     const posts = sectors.filter(({ center }) => components.get(center) === component);
     const blocks = ground.filter(({ cell }) => components.get(Number(cell)) === component);
     if (!blocks.length) continue;
     const seated = occupants.filter(({ post }) => posts.includes(post));
-    const split = assignUnitsToDistricts(world, model, component, blocks, seated);
+    const split = assignUnitsToDistricts(world, model, component, blocks, seated, rebalance);
     componentDistricts.forEach((district, index) => {
       const own = seated.filter(({ post }) => district.posts.includes(post));
       districts.push({ ...district, units: split[index].length + own.length });
@@ -110,7 +111,7 @@ function planPeaceDeployment(world, pool, goals = []) {
     });
   }
   const unassigned = ground.length - assignments.length + airDefense.unassigned;
-  return { assignments: [...assignments, ...airDefense.assignments], sectors, districts, airDefense, unrest, unassigned };
+  return { assignments: [...assignments, ...airDefense.assignments], sectors, districts, airDefense, unrest, unassigned, rebalance };
 }
 
 export { planPeaceDeployment };
