@@ -40,3 +40,10 @@ test('grupno kreiranje je atomsko: neispravan sablon ne ostavlja jedinice', asyn
   await assert.rejects(() => createSimulationArmyGroupsBulkRecord(simulationId, armyId, { parentGroupId: holdingId, count: 2, unitType: 'infantry', personnel: 999999999 }));
   assert.equal((await units(armyId)).length, 0);
 });
+
+test('grupno kreiranje primjenjuje rang iz sablona na sve jedinice', async () => {
+  const { simulationId, armyId, holdingId } = await setup();
+  await createSimulationArmyGroupsBulkRecord(simulationId, armyId, { parentGroupId: holdingId, count: 2, unitType: 'infantry', personnel: 100, eliteLevel: 3 });
+  const rows = await all("SELECT elite_level FROM simulation_army_groups WHERE army_id = ? AND group_type = 'unit' AND is_default = 0;", [armyId]);
+  assert.deepEqual(rows.map((row) => Number(row.elite_level)), [3, 3]);
+});
