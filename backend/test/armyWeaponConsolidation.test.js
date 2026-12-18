@@ -80,8 +80,9 @@ test('grupisanje cijele vojske smanjuje broj tipova po jedinici bez promjene kol
   assert.equal(summary.typesBefore, 4);
   assert.equal(summary.typesAfter, 3);
   assert.deepEqual(await totalByName(armyId), totalsBefore);
-  assert.deepEqual(await typeCounts(first), [['AK', 10]]);
-  assert.deepEqual(await typeCounts(second), [['AK', 2], ['M16', 8]]);
+  // Jaci tip (M16) ide prvoj jedinici (isti rang: redom po id-u).
+  assert.deepEqual(await typeCounts(first), [['AK', 2], ['M16', 8]]);
+  assert.deepEqual(await typeCounts(second), [['AK', 10]]);
 });
 
 test('grupisanje jedinice uzima najzastupljeniji tip od drugih jedinica, a njima vraca rijetke', async () => {
@@ -108,6 +109,13 @@ test('grupisanje ne dira Rezervu i druge kategorije ostaju odvojene', async () =
   await addStack(simulationId, armyId, Number(reserve.id), 'Reserva-puska', 3, 7);
   await consolidateSimulationArmyWeapons(simulationId, armyId);
   assert.deepEqual(await typeCounts(Number(reserve.id)), [['Reserva-puska', 7]]);
-  assert.deepEqual(await typeCounts(unitIds[0]), [['AK', 3], ['Tenk', 1]]);
+  assert.deepEqual(await typeCounts(unitIds[0]), [['M16', 3], ['Tenk', 1]]);
   await assert.rejects(consolidateSimulationArmyWeapons(simulationId, armyId, Number(reserve.id)), /Rezerva/);
+});
+
+test('grupisanje skupa cuva raspored po elitnosti: najelitnija jedinica dobija najjaci tip', () => {
+  const units = [unit(1, [['A', 5], ['C', 5]]), unit(2, [['A', 5], ['C', 5]])];
+  const planned = planConsolidationForScope(units, typeInfo, new Map([[1, 1], [2, 3]]));
+  assert.deepEqual([...planned.find((entry) => entry.id === 2).types], [['A', 10]]);
+  assert.deepEqual([...planned.find((entry) => entry.id === 1).types], [['C', 10]]);
 });

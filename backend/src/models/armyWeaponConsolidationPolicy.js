@@ -24,15 +24,23 @@ function compareTypeKeys(typeInfo) {
   };
 }
 
-// Citav skup jedinica: komadi se slozu po tipu (isti model uzastopno), pa se jedinicama redom dodjeljuju uzastopni
-// isjecci te liste (svaka u svojoj kolicini). Tako jedinica dobija najvise ceo niz tipova + 1 nepotpun na rubu.
-function planConsolidationForScope(units, typeInfo) {
-  const ordered = cloneUnits(units).sort((left, right) => left.id - right.id);
+// Jaci tip prvi (poeni), pa ime: uz red jedinica po elitnosti grupisanje ne kvari raspored po rangu (REQ-SW-489).
+function compareTypesByStrength(typeInfo) {
+  const byName = compareTypeKeys(typeInfo);
+  return (left, right) => Number(typeInfo.get(right)?.points ?? 0) - Number(typeInfo.get(left)?.points ?? 0) || byName(left, right);
+}
+
+// Citav skup jedinica: komadi se slozu po tipu (jaci tip prvi, isti model uzastopno), pa se jedinicama redom
+// (najelitnija prva, eliteOf: Map(id -> nivo)) dodjeljuju uzastopni isjecci te liste (svaka u svojoj kolicini).
+// Tako jedinica dobija najvise ceo niz tipova + 1 nepotpun na rubu, a elitnija jedinica jace naoruzanje.
+function planConsolidationForScope(units, typeInfo, eliteOf = new Map()) {
+  const elite = (unit) => Number(eliteOf.get(unit.id) ?? 1);
+  const ordered = cloneUnits(units).sort((left, right) => elite(right) - elite(left) || left.id - right.id);
   const totals = new Map();
   for (const unit of ordered) {
     for (const [key, quantity] of unit.types) totals.set(key, (totals.get(key) ?? 0) + quantity);
   }
-  const queue = [...totals.keys()].sort(compareTypeKeys(typeInfo)).map((key) => ({ key, left: totals.get(key) }));
+  const queue = [...totals.keys()].sort(compareTypesByStrength(typeInfo)).map((key) => ({ key, left: totals.get(key) }));
   let cursor = 0;
   return ordered.map((unit) => {
     let room = sumTypes(unit.types);

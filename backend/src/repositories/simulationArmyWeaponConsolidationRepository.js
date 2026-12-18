@@ -112,9 +112,10 @@ async function consolidateWeaponTypes(simulationId, armyId, groupId = null) {
   const { matrices, signatures } = buildMatrices(stacks, unitIds, context.eligible);
   const summary = { typesBefore: 0, typesAfter: 0, movedPieces: 0 };
   const scopeSet = new Set(scopeIds);
+  const eliteOf = new Map(context.rows.map((row) => [Number(row.id), Number(row.elite_level) || 1]));
   for (const { units } of matrices.values()) {
     const before = [...units].map(([id, types]) => ({ id, types }));
-    const after = targetId === null ? planConsolidationForScope(before, new Map([...signatures]))
+    const after = targetId === null ? planConsolidationForScope(before, new Map([...signatures]), eliteOf)
       : planConsolidationForUnit(targetId, before, new Map([...signatures]));
     const changes = diffAgainst(before, after);
     await applyChanges(simulationId, armyId, stacks, signatures, changes);
