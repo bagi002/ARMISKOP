@@ -41,7 +41,8 @@ function relationLookup(rows) {
   return (left, right) => values.get(`${left}:${right}`) ?? 0;
 }
 
-async function decideDecision(simulationId, decision, params, relationOf) {
+// settle: stvarni odgovor (upisuje AI veto clanica, REQ-SW-897); pregled opcije ga samo procjenjuje.
+async function decideDecision(simulationId, decision, params, relationOf, settle = false) {
   const payload = decision.payload;
   if (decision.kind === 'exile_uprising_approval') return { accept: true, reason: 'saglasnost matične države' };
   if (decision.kind === 'exile_unit_formation') return { accept: true, reason: 'matična država odobrava formiranje jedinice' };
@@ -61,7 +62,7 @@ async function decideDecision(simulationId, decision, params, relationOf) {
     relation: relationOf(decision.stateId, Number(payload.memberId)),
     sameNation: await sharesConfederationNation(simulationId, Number(payload.memberId), decision.stateId),
     applicantAtWar: await isAtWar(simulationId, Number(payload.memberId)),
-    tally: await loadJoinTally(simulationId, decision.stateId, Number(payload.memberId), decision)
+    tally: await loadJoinTally(simulationId, decision.stateId, Number(payload.memberId), decision, { settle })
   }, params);
 }
 
@@ -89,7 +90,7 @@ async function answerDecisions(simulationId, consent, relationOf, texts, turnNum
           push(texts, decision.stateId, `${DECISION_LABELS[kind](decision.payload)}: ceka glasanje clanica`);
           continue;
         }
-        const verdict = await decideDecision(simulationId, decision, params, relationOf);
+        const verdict = await decideDecision(simulationId, decision, params, relationOf, true);
         const extras = verdict.accept && verdict.counter ? verdict.counter : {};
         await answerPendingDecision(
           simulationId,

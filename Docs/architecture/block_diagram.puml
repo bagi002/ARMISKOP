@@ -3083,6 +3083,19 @@ Consent733 --> VoteService733
 Executors733 --> VoteService733
 VoteUi733 ..> VoteService733 : confederation_join_vote
 
+' REQ-SW-897: tezina glasa po snazi i pravo veta
+component "memberSeatsPolicy (shared)\n(poslanici = max(1, round(snaga/10)); REQ-SW-897)" as Seats897
+component "confederationVetoPolicy (shared)\n(8 poteza do ponovnog veta, AI pravila veta, obaranje ishoda)" as VetoPolicy897
+component "confederationVetoService + confederationVetoRepository\n(simulation_confederation_vetoes, igracev i AI veto)" as VetoService897
+VoteService733 --> Seats897 : poslanici po memberStrengthRepository
+VoteService733 --> VetoService897 : loadJoinTally / settleJoinVetoes
+VoteService802 --> Seats897
+VoteService802 --> VetoService897
+VetoService897 --> VetoPolicy897
+VotePolicy733 --> Seats897
+VotePolicy802 --> Seats897
+VoteUi733 ..> VetoService897 : POST .../veto
+
 ' REQ-SW-737: odrzavanje univerziteta koje je gradila konfederacija
 component "simulationUniversityRepository\n(upkeep_payer_state_id -> upkeepStateId: konfederacija graditelj dok je vlasnik clanica, inace vlasnik)" as UniRepo737
 component "turnUniversities / stateObligationForecast / ministryPlannerInput\n(isti platilac odrzavanja)" as Upkeep737

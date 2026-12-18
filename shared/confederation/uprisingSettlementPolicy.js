@@ -1,3 +1,5 @@
+import { seatsOf, sumSeats } from './memberSeatsPolicy.js';
+
 // Ustanak na teritoriji konfederacije (REQ-SW-795, REQ-SW-796, REQ-SW-797): ciste funkcije.
 // Konfederacija nastoji da zadrzi teritoriju: stalno nudi posredovanje, a predug rat rjesava prijemom ustanika.
 // Brojke su prijedlog agenta; vlasnik ih jos nije potvrdio (Issue #158).
@@ -59,12 +61,13 @@ function tallyUprisingJoinVotes(members = [], { minSupport = null } = {}) {
   const supports = (value) => (minSupport === null ? value > UPRISING_MEMBER_SUPPORT_MIN : value >= minSupport);
   const ballots = members.filter((member) => !member.isAttacked).map((member) => ({
     ...member,
+    seats: seatsOf(member),
     vote: member.playerVote ?? (!member.atWar && supports(member.support) ? 'yes' : 'no')
   }));
-  const total = ballots.length;
+  const total = sumSeats(ballots);
   const needed = Math.ceil(total / 2);
-  const yes = ballots.filter((ballot) => ballot.vote === 'yes').length;
-  const open = ballots.filter((ballot) => ballot.vote === 'open').length;
+  const yes = sumSeats(ballots.filter((ballot) => ballot.vote === 'yes'));
+  const open = sumSeats(ballots.filter((ballot) => ballot.vote === 'open'));
   return { ballots, total, needed, yes, open, passed: yes >= needed, canPass: yes + open >= needed, allFriendly: false, uprising: true };
 }
 

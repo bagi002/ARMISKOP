@@ -5795,4 +5795,17 @@ group REQ-SW-895 grupisanje naoruzanja po tipu
   Backend --> Frontend : vojska + summary; obavjestenje "stavki prije -> poslije"
 end
 
+' REQ-SW-897: tezina glasa po snazi i pravo veta (Issue #381)
+group REQ-SW-897 poslanici po snazi i veto republike
+  Backend -> Backend : loadJoinTally / loadIndependenceTally - poslanici clanice = resolveMemberSeats(snaga 0-100), prag u poslanicima
+  alt igrac koristi veto
+    Frontend -> Backend : POST .../pending-decisions/:id/veto (nezavisnost: vetoOutcome peaceful|war)
+    Backend -> Backend : recordPlayerVeto - provjera 8 poteza (dvije godine), upis u simulation_confederation_vetoes, odluka glasanja rejected
+  else AI republika (stvarni odgovor KF)
+    Backend -> Backend : pickAiJoinVeto / pickAiIndependenceVeto - samo kada odluka jako steti; upis pri settle
+  end
+  Backend -> Backend : applyJoinVetoes (prijem pada) / applyIndependenceVetoes (vazi suprotan odgovor)
+  Backend --> Frontend : tekst "veto republike X", chip "N poslanika" i stanje veta na kartici Stav clanica
+end
+
 @enduml

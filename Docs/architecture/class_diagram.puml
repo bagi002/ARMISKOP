@@ -11873,6 +11873,41 @@ class JoinVoteService733 <<service>> {
 }
 JoinVoteService733 --> JoinVotePolicy733
 
+' REQ-SW-897: tezina glasa po snazi i pravo veta
+class MemberSeatsPolicy897 <<module>> {
+  SEAT_STRENGTH_STEP = 10
+  +resolveMemberSeats(strength) : 1..10
+  +seatsOf(member) : number
+  +sumSeats(ballots) : number
+  +describeSeats(seats) : string
+}
+class ConfederationVetoPolicy897 <<module>> {
+  VETO_COOLDOWN_MONTHS = 24
+  JOIN_VETO_SUPPORT_MAX = -50
+  INDEPENDENCE_VETO_MARGIN = 70
+  +vetoCooldownTurns(monthsPerTurn) : number
+  +resolveVetoStatus({ lastVetoTurn, turnNumber, cooldownTurns }) : { available, availableFromTurn }
+  +pickAiJoinVeto(tally, eligible) : { stateId, blocked } | null
+  +pickAiIndependenceVeto(tally, eligible) : { stateId, blocked } | null
+  +applyJoinVetoes(tally, vetoes, nameOf)
+  +applyIndependenceVetoes(tally, vetoes, nameOf)
+}
+class ConfederationVetoService897 <<service>> {
+  +applyConfederationVetoes(simulationId, tally, { kind, subjectId, settle, pickAi, applyTo })
+  +loadMemberVetoStatuses(simulationId, memberIds, turnNumber)
+  +recordPlayerVeto(simulationId, decision, turnNumber, blocked)
+}
+class ConfederationVetoRepository897 <<repository>> {
+  +insertVeto(...)
+  +listSubjectVetoes(simulationId, kind, subjectId)
+  +loadLastVetoTurns(simulationId, memberIds)
+}
+JoinVoteService733 --> MemberSeatsPolicy897
+JoinVoteService733 --> ConfederationVetoService897
+JoinVotePolicy733 --> MemberSeatsPolicy897
+ConfederationVetoService897 --> ConfederationVetoPolicy897
+ConfederationVetoService897 --> ConfederationVetoRepository897
+
 ' REQ-SW-737: odrzavanje univerziteta koje je gradila konfederacija
 class SimulationUniversityRepository737 <<repository>> {
   +insertUniversity(simulationId, cityId, { builderStateId, ... })

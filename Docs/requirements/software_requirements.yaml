@@ -16188,3 +16188,27 @@
     Grupisanje cijelog skupa (vojska ili holding) cuva raspored po elitnosti
     (REQ-SW-489): jedinice se obradjuju od najelitnije, a tipovi od najjaceg
     (poeni), pa elitnija jedinica dobija jace naoruzanje.
+
+- id: REQ-SW-897
+  name: Tezina glasa republika po snazi i pravo veta
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #381. Dopuna REQ-SW-733, REQ-SW-775/797 i REQ-SW-802. U glasanjima konfederacije (prijem clanice
+    i ustanicke drzave, odgovor na nezavisnost) republika vise nije "jedan glas", nego ima poslanike prema
+    snazi (0-100, REQ-SW-671/685, prosjecna clanica ima 50): poslanici = max(1, round(snaga / 10)), dakle
+    1-10, prosjecna clanica 5 (memberSeatsPolicy.resolveMemberSeats). Prag prijema (2/3), polovina kod
+    ustanika i prosta vecina kod nezavisnosti racunaju se u poslanicima; clanice iste snage glasaju kao
+    ranije. Broj poslanika se prikazuje na kartici "Stav clanica" (chip "N poslanika") i u tekstu glasanja
+    ("treba X od Y poslanika"). Svaka republika ima pravo veta: jednom u dvije godine (24 mjeseca po
+    kalendaru igre = 8 poteza, vetoCooldownTurns) moze vetom oboriti jednu odluku konfederacije bez obzira
+    na ishod glasanja. Veto na prijem obara prijem; veto na nezavisnost obara navedeni ishod glasanja
+    (mirni razlaz ili rat), pa vazi suprotan odgovor. Igrac veto bira sam na svojoj odluci glasanja
+    (confederation_join_vote: dugme "Veto"; independence_vote: "Veto na mirni razlaz" / "Veto na rat";
+    POST .../pending-decisions/:id/veto) i trosi pravo za dvije godine; drugi veto prije isteka se odbija.
+    AI republike koriste veto samo kada im odluka jako steti: prijem kandidata sa kojim su u ratu ili im je
+    podrska <= -50 (a prijem prolazi); ishod nezavisnosti suprotan njihovom jakom stavu (skor mira udaljen
+    bar 70 od praga) ili u ratu sa republikom. AI veto se upisuje (trosi pravo) tek pri stvarnom odgovoru
+    KF, a procjene (pregled opcije, plan pristupa) ga samo racunaju. Budzetske preporuke KF (REQ-SW-873..878)
+    nisu glasanje i ne mijenjaju se; ekonomska pravila doprinosa se ne diraju. Tabela
+    simulation_confederation_vetoes cuva iskoristena prava.

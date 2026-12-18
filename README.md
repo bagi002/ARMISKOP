@@ -297,6 +297,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     pregled rizika (separatisticke, prosjecna zelja, najrizicnija clanica) i sve clanice; Pravila republika
     prikazuju stav samo za citanje. AI premijer KF balansira zahtjeve (sto manje prava, ustupak pri masovnoj klimi
     "jace republike", prioritet opstanka KF);
+    **tezina glasa i veto** (REQ-SW-897): u glasanjima KF (prijem clanice, ustanici, odgovor na nezavisnost)
+    republika ima poslanike prema snazi (`max(1, round(snaga / 10))`, 1-10) i prikazuje se kao "N poslanika" na
+    kartici Stav clanica; svaka republika ima i veto jednom u dvije godine (8 poteza) koji obara odluku KF;
+    igrac ga bira na odluci glasanja, AI samo kada joj odluka jako steti;
     **raspored stava** (REQ-SW-670): scenario po clanici moze dati `stanceSchedule`
     (`[{ "fromYear": 1967, "toYear": 1971, "powerBias": -30, "independenceDesire": 50 }]`); dok clanicu vodi AI,
     stav se svaki potez pomjera najvise 3 boda ka cilju aktivnog raspona; igraceva clanica se ne pomjera;
