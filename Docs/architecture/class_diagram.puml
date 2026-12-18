@@ -1092,6 +1092,7 @@ class SimulationArmyCrossTransferController {
 
 class SimulationArmyGroupController {
   +createArmyGroup(req, res)
+  +createArmyGroupsBulk(req, res): POST /armies/:armyId/groups/bulk (REQ-SW-890)
   +updateArmyGroup(req, res)
   +deleteArmyGroup(req, res)
   +convertArmyGroupType(req, res)
@@ -9313,7 +9314,7 @@ class ArmyVitals482 <<React>> {
   pet pokazatelja na Pregledu: poeni, naoruzanje, popunjenost (ArmyFillRing), ljudstvo, odrzavanje
 }
 class ArmyNodeActions483 <<React>> {
-  Izmeni, + Podgrupa, rezervni sastav, Jos (ArmyActionMenu), Na mapi, Naruci za ovaj cvor
+  Izmeni, + Podgrupa, rezervni sastav, Jos (ArmyActionMenu), Na mapi, Prebaci iz Rezerve (ArmyNodeReserveTransfer, samo jedinica; bez narucivanja za cvor, REQ-SW-887)
   cela vojska: Nova grupa/jedinica
 }
 class ArmyNodeFormationStrip483 <<React>> {
@@ -9433,17 +9434,27 @@ class UnitElitePolicy489 <<shared>> {
 class ArmyEliteSwapRepository489 <<repository>> {
   +setSimulationArmyGroupEliteLevel(simulationId, armyId, groupId, eliteLevel)
   +pullSimulationArmyGroupFromLessElite(simulationId, armyId, groupId)
+  +resortSimulationArmyByElite(simulationId, armyId): kompletno presortiranje cijele vojske
 }
 class ArmyCapacityRepository489 <<repository>> {
   +planCapacityAwareDistribution(): po nivoima elitnosti
 }
 class ArmyUnitEliteControl489 <<React>> {
   +izbor elitnosti + "Uzmi jace iz manje elitnih"
+  +(holding/cijela vojska: dugme u traci formacije; vojska -> resort-by-elite)
 }
 class ArmyFormationRepository488 <<repository>> {
   +ensureSubtreeReadyForFormation(): bez provjere prebacivanja
 }
 ArmyEliteSwapRepository489 --> UnitElitePolicy489
+class GeneralRankPolicy364 <<shared>> {
+  +resolveNewUnitRank(army, unitType, plannedUnits)
+}
+class ArmyUnitRankField364 <<React>> {
+  +value, onChange (obavezan izbor ranga pri kreiranju jedinice)
+}
+GeneralRankPolicy364 --> UnitElitePolicy489
+ArmyUnitRankField364 --> UnitElitePolicy489
 ArmyCapacityRepository489 --> UnitElitePolicy489
 ArmyUnitEliteControl489 --> UnitElitePolicy489
 
@@ -9632,6 +9643,12 @@ class DefenseGoalPlanner505 <<module>> {
   +resolveForceRatios(world) : { points, personnel, combined }
 }
 GeneralForceTarget503 --> ArmsRacePolicy503
+' REQ-SW-886 (Issue #367)
+class ArmsRivalPolicy886 <<module>> {
+  +ARMS_RIVAL {minSizeRatio 0.6, friendlyRelation 40, hostileRelation -20, share 0.85, hostileShare 1, maxStep 1.2}
+  +resolveRivalTarget(world, powers, ownCells, ownStrength) : { target, rivalId, share, sizeRatio } | null
+}
+ArmsRacePolicy503 --> ArmsRivalPolicy886 : cilj snage
 GeneralForceMix503 --> GeneralForceTarget503
 GeneralLogisticsExecutors504 --> TenderDeadlineService504
 
@@ -11856,6 +11873,41 @@ class JoinVoteService733 <<service>> {
 }
 JoinVoteService733 --> JoinVotePolicy733
 
+' REQ-SW-897: tezina glasa po snazi i pravo veta
+class MemberSeatsPolicy897 <<module>> {
+  SEAT_STRENGTH_STEP = 10
+  +resolveMemberSeats(strength) : 1..10
+  +seatsOf(member) : number
+  +sumSeats(ballots) : number
+  +describeSeats(seats) : string
+}
+class ConfederationVetoPolicy897 <<module>> {
+  VETO_COOLDOWN_MONTHS = 24
+  JOIN_VETO_SUPPORT_MAX = -50
+  INDEPENDENCE_VETO_MARGIN = 70
+  +vetoCooldownTurns(monthsPerTurn) : number
+  +resolveVetoStatus({ lastVetoTurn, turnNumber, cooldownTurns }) : { available, availableFromTurn }
+  +pickAiJoinVeto(tally, eligible) : { stateId, blocked } | null
+  +pickAiIndependenceVeto(tally, eligible) : { stateId, blocked } | null
+  +applyJoinVetoes(tally, vetoes, nameOf)
+  +applyIndependenceVetoes(tally, vetoes, nameOf)
+}
+class ConfederationVetoService897 <<service>> {
+  +applyConfederationVetoes(simulationId, tally, { kind, subjectId, settle, pickAi, applyTo })
+  +loadMemberVetoStatuses(simulationId, memberIds, turnNumber)
+  +recordPlayerVeto(simulationId, decision, turnNumber, blocked)
+}
+class ConfederationVetoRepository897 <<repository>> {
+  +insertVeto(...)
+  +listSubjectVetoes(simulationId, kind, subjectId)
+  +loadLastVetoTurns(simulationId, memberIds)
+}
+JoinVoteService733 --> MemberSeatsPolicy897
+JoinVoteService733 --> ConfederationVetoService897
+JoinVotePolicy733 --> MemberSeatsPolicy897
+ConfederationVetoService897 --> ConfederationVetoPolicy897
+ConfederationVetoService897 --> ConfederationVetoRepository897
+
 ' REQ-SW-737: odrzavanje univerziteta koje je gradila konfederacija
 class SimulationUniversityRepository737 <<repository>> {
   +insertUniversity(simulationId, cityId, { builderStateId, ... })
@@ -12596,18 +12648,25 @@ end note
 
 ' REQ-SW-865/866: raspored vojske KF prema stanju u republikama (Issue #339)
 class GeneralMemberUnrest865 <<module>> {
-  +memberTension(member) : { tension, factor, loyal }
+  +memberTension(member) : { baseTension, strengthBoost, tension, factor, loyal, strengthPercent }
   +resolveMemberUnrest(world) : Map
   +applyMemberUnrest(world, posts) : member[]
   +districtWeight(district) : number
   +weightedShares(total, weights) : number[]
   +unrestNote(touched) : string
 }
+class GeneralMemberStrength893 <<module>> {
+  +STRENGTH_MULTIPLIER {none 0.4, full 1.6, fullRatio 0.5, scale 0.01}
+  +memberStrengthRatio(member) : number
+  +memberStrengthMultiplier(member) : 0.4..1.6
+  +strengthPercent(member) : number|null
+}
+GeneralMemberUnrest865 --> GeneralMemberStrength893 : mnozilac snage (Issue #375)
 class GeneralInternalSecurity866 <<module>> {
   +splitInternalSecurity(world, pool, share) : { actions, notes, strength }
 }
 class ConfederationSecessionMilitaryService865 <<service>> {
-  +loadMemberGarrisonStance(simulationId, confederationStateId) : member[]
+  +loadMemberGarrisonStance(simulationId, confederationStateId) : member[] (+ armyPoints, federalPoints)
 }
 GeneralPeacePlanner811 --> GeneralMemberUnrest865 : applyMemberUnrest
 GeneralPeaceDistrictAssign812 --> GeneralMemberUnrest865 : weightedShares, districtWeight
@@ -12627,6 +12686,12 @@ class SecessionCoalitionPolicy860 <<shared>> {
 class SecessionCoalitionRepository860 <<repository>> {
   +listSecessionPactPartnerIds(simulationId, confederationId, stateId)
   +listOutsideStates(simulationId, excludeIds)
+  +listPlayerStateIds(simulationId)
+}
+class SecessionPactOffer899 <<service>> {
+  +offerSecessionPactToPlayer(simulationId, action, ally, turnNumber)
+  +executeSecessionPactOffer(simulationId, decision, turnNumber)
+  +pactKey(confederationId, left, right)
 }
 class SecessionCoalitionService860 <<service>> {
   +loadSecessionCoalition(world, membership)
@@ -12635,13 +12700,43 @@ class SecessionCoalitionService860 <<service>> {
 }
 SecessionCoalitionService860 --> SecessionCoalitionPolicy860
 SecessionCoalitionService860 --> SecessionCoalitionRepository860
+SecessionCoalitionService860 --> SecessionPactOffer899 : saveznik je republika igraca (#371)
 SecessionOpportunityService787 --> SecessionCoalitionPolicy860 : findBlocWave (talas bloka)
 SecessionOpportunityService787 --> SecessionCoalitionRepository860 : dogovori republike
 SecessionOpportunityPolicy787 ..> SecessionCoalitionPolicy860 : waveDesireMin (bloc)
+' REQ-SW-896: priprema AI republike za nezavisnost (Issue #378)
+class SecessionPreparationPolicy896 <<shared>> {
+  +SECESSION_PREPARATION {desireMin 60, desireFull 90, rampTurns 8, maxTurns 6, budgetBoost 0.3, reserveShare 0.2, forceWeight 65, reserveWeight 35, readyMin 70, borderBoost 0.8, keyCityBoost 0.5}
+  +resolvePreparationLevel({ independenceDesire, relation, turnsPrepared, player })
+  +resolvePreparationBudget(level, cap) : { factor, reserve }
+  +assessSecessionReadiness({ republicPoints, federalPoints, reserveTurns, turnsPrepared })
+}
+class SecessionPreparationRepository896 <<repository>> {
+  +countPreparationTurns(simulationId, confederationId, republicId, afterTurn)
+  +listOtherMemberIds(simulationId, confederationId, republicId)
+  +preparationKey(confederationId, republicId, turnNumber)
+}
+class SecessionPreparationService896 <<service>> {
+  +loadSecessionPreparation(simulationId, stateId) : { level, turns, hostileIds } | null
+  +planSecessionPreparation(world, membership, { declaring, coalition })
+  +executeSecessionPreparation(simulationId, world, action, turnNumber)
+}
+class GeneralSecessionPosts896 <<shared>> {
+  +secessionPreparationBorders(world)
+  +secessionKeyCityWeights(world)
+}
+SecessionPreparationService896 --> SecessionPreparationPolicy896
+SecessionPreparationService896 --> SecessionPreparationRepository896
+SecessionCoalitionService860 ..> SecessionPreparationService896 : coalition (snaga republike i KF)
+MilitaryBudgetDesire715 ..> SecessionPreparationService896 : preparationFactor, preparationReserve (mir)
+GeneralPeacePosts206 --> GeneralSecessionPosts896 : buildCityPosts (granica i kljucni gradovi)
+
 note bottom of SecessionCoalitionService860
   foreign.confederation: proglasenje po pragu odnosa ide samo uz sansu >= 40%;
   inace republika lobira (secession_coordination +2, secession_pact +5 jednom,
-  secession_foreign_lobby +3) i ceka saveznike.
+  secession_foreign_lobby +3) i ceka saveznike. Javno: samo neutralna vijest
+  diplo_secession_talks pri prvom kontaktu para (REQ-SW-892), ishod se ne vidi;
+  dogadjaji odnosa su skriveni od ostalih (PRIVATE_RELATION_KINDS).
 
 ' REQ-SW-855..858 (Issue #337)
 class ConfederationFundingPolicy855 <<shared>> {
@@ -12678,6 +12773,23 @@ ConfederationBudgetRequestService856 --> BudgetRequestPolicy856
 ConfederationBudgetRequestService856 --> BudgetRequestRepository856
 note bottom of ConfederationFundingPolicy855
   Doprinos (REQ-SW-739) se ne mijenja; KF samo trosi drugacije.
+end note
+
+' REQ-SW-885 (Issue #360)
+class ConfederationMilitaryFloorPolicy885 <<shared>> {
+  +MILITARY_FLOOR {maxShare 50, cutOrder [infrastructure, industry] -> [education] -> [foreign]}
+  +resolveMilitaryFloorReference(previousCycle) : {amount, income} | null
+  +applyMilitaryFloor(plan, {reference, expectedIncome, cycleTurns}) : {shares, floor}
+  +describeMilitaryFloor(floor)
+}
+class ConfederationMilitaryFloor885 <<service>> {
+  +applyConfederationMilitaryFloor(stateId, input, plan)
+}
+ConfederationMilitaryFloor885 --> ConfederationMilitaryFloorPolicy885
+ConfederationMilitaryFloor885 --> ConfederationFundingPolicy855 : isti redoslijed rezova
+note bottom of ConfederationMilitaryFloorPolicy885
+  Samo kada priliv padne u odnosu na prethodni primijenjeni ciklus;
+  kase ne padaju ispod obaveza, namjenska rezerva se ne dira.
 end note
 
 
@@ -12789,5 +12901,26 @@ GeneralInsurgentPlanner882 --> GeneralBlocks882
 GeneralGuerrillaPlanner882 --> GeneralBlocks882
 ExileBudgetPolicy883 ..> InsurgencyRepository881 : applyExileBudgetTurn
 UprisingMigrationPolicy884 --> NationalityPolicy884 : grupa sa filterom nacionalnosti
+
+' REQ-SW-895: grupisanje naoruzanja po tipu
+class ArmyWeaponConsolidationPolicy895 <<model>> {
+  +planConsolidationForScope(units, typeInfo)
+  +planConsolidationForUnit(targetId, units, typeInfo)
+  +countTypes(units)
+}
+class ArmyWeaponConsolidationRepository895 <<repository>> {
+  +consolidateSimulationArmyWeapons(simulationId, armyId, groupId|null)
+  +consolidateWeaponTypes(simulationId, armyId, groupId|null)
+}
+class ArmyConsolidateController895 <<controller>> {
+  +consolidateArmyWeapons(request, response)
+}
+class ArmyConsolidateWeaponsButton895 <<React>> {
+  +onConsolidateWeapons(node)
+}
+ArmyConsolidateController895 --> ArmyWeaponConsolidationRepository895
+ArmyWeaponConsolidationRepository895 --> ArmyWeaponConsolidationPolicy895
+ArmyWeaponConsolidationRepository895 ..> ArmyEliteSwapRepository489 : nezavisno od ranga
+ArmyConsolidateWeaponsButton895 ..> ArmyConsolidateController895 : POST consolidate-weapons
 
 @enduml

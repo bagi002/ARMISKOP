@@ -77,6 +77,8 @@ const answerDecision = (answer) => respond((request) =>
       targetArmyId: request.body?.targetArmyId,
       // Predlog/kontra uslova KF (REQ-SW-614, REQ-SW-662): bez ovoga se slao originalni payload.
       contributionPercent: request.body?.contributionPercent,
+      // Ishod koji veto na nezavisnost obara (REQ-SW-897): 'peaceful' ili 'war'.
+      vetoOutcome: request.body?.vetoOutcome,
       rules: request.body?.rules
     }
   ));

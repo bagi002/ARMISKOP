@@ -1,6 +1,7 @@
 import {
   convertSimulationArmyGroupType,
   createSimulationArmyGroup,
+  createSimulationArmyGroupsBulk,
   deleteSimulationArmyGroup,
   disbandSimulationArmyUnit,
   setSimulationArmyGroupFormation,
@@ -40,6 +41,13 @@ function resolveArmyMutationHandlers(context) {
           }),
         { successMessage: 'Izmjene cvora su sacuvane.' }
       );
+      return;
+    }
+
+    if (draft.type === 'unit' && Number(draft.count) > 1) {
+      await runArmyMutation(() => createSimulationArmyGroupsBulk(simulationId, armyId, draft), {
+        successMessage: `Dodato jedinica: ${Number(draft.count)}.`
+      });
       return;
     }
 
@@ -118,9 +126,10 @@ function resolveArmyMutationHandlers(context) {
 
   const { submitModernize, submitRetire, submitTransfer } = resolveArmyWeaponMutationHandlers(context);
   const { submitArmyWeaponTransfer, submitGroupArmyTransfer } = resolveArmyCrossTransferHandlers(context);
-  const { pullNodeFromLessElite, refillNode, sendStackToReserve, setGroupEliteLevel, upgradeNode } = resolveArmyQuickActionHandlers(context);
+  const { consolidateNode, pullNodeFromLessElite, refillNode, sendStackToReserve, setGroupEliteLevel, upgradeNode } = resolveArmyQuickActionHandlers(context);
 
   return {
+    consolidateNode,
     deleteGroup,
     disbandUnit,
     moveGroup,

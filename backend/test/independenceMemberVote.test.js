@@ -79,10 +79,10 @@ test('vecina za mir pusta republiku mirno iako bi KF po snazi ratovala', async (
   const crisis = await world.crisis();
   assert.equal(crisis.status, 'peaceful');
   assert.deepEqual(JSON.parse(crisis.vote_summary).outcome, 'peaceful');
-  assert.match((await world.decision(world.declared.pendingDecisionId)).result_note, /za mir 2 \(A, B\).*Vecina odlucuje: mirni razlaz/);
+  assert.match((await world.decision(world.declared.pendingDecisionId)).result_note, /za mir 10 \(A, B\).*Vecina odlucuje: mirni razlaz/);
   // Rezultat glasanja ide u hroniku.
   const events = await listPoliticsChronicleEvents(world.simulationId, { turnNumber: 10, year: 1950, month: 1 });
-  assert.equal(events.find((event) => event.type === 'independence_vote')?.payload.vote.peaceful, 2);
+  assert.equal(events.find((event) => event.type === 'independence_vote')?.payload.vote.peaceful, 10);
 });
 
 test('vecina za rat pokrece rat za nezavisnost', async () => {
@@ -90,7 +90,7 @@ test('vecina za rat pokrece rat za nezavisnost', async () => {
   await world.answerAi();
   const crisis = await world.crisis();
   assert.equal(crisis.status, 'war');
-  assert.equal(JSON.parse(crisis.vote_summary).war, 2);
+  assert.equal(JSON.parse(crisis.vote_summary).war, 10);
 });
 
 test('izjednaceno 1:1: odlucuje strana jacih clanica', async () => {
@@ -115,7 +115,7 @@ test('igrac-clanica glasa sama; bez glasa do roka glas mu se ne racuna', async (
   await world.settle();
   assert.equal((await world.decision(vote.id)).status, 'expired');
   const summary = JSON.parse((await world.crisis()).vote_summary);
-  assert.deepEqual([summary.peaceful, summary.war, summary.decidedBy, summary.outcome], [1, 1, 'strength', 'peaceful']);
+  assert.deepEqual([summary.peaceful, summary.war, summary.decidedBy, summary.outcome], [5, 5, 'strength', 'peaceful']);
   assert.equal(summary.ballots.find((ballot) => ballot.player).vote, 'abstain');
 });
 
@@ -125,7 +125,7 @@ test('glas igraca za rat prevaga 2:1', async () => {
   await answerPendingDecision(world.simulationId, world.player, vote.id, 'reject');
   await world.answerAi();
   assert.equal((await world.crisis()).status, 'war');
-  assert.equal(JSON.parse((await world.crisis()).vote_summary).war, 2);
+  assert.equal(JSON.parse((await world.crisis()).vote_summary).war, 10);
 });
 
 test.after(removeTemporaryDatabase);

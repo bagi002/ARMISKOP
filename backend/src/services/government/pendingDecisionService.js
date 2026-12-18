@@ -19,7 +19,8 @@ import { loadStateOrThrow } from '../simulationStateEconomyService.js';
 import { conflictError, notFoundError, WarError } from '../warErrors.js';
 import { PENDING_DECISION_EXECUTORS } from './pendingDecisionExecutors.js';
 import { respondIndependenceByDecision } from '../confederation/independenceService.js';
-import { closeOpenVotes, isWaitingForVotes } from '../confederation/joinVoteService.js';
+import { closeOpenVotes, isWaitingForVotes, settleJoinVetoes } from '../confederation/joinVoteService.js';
+import { recordPlayerVeto } from '../confederation/confederationVetoService.js';
 import { isWaitingForIndependenceVotes } from '../confederation/independenceVoteService.js';
 import { applyRightsDemandAccepted, applyRightsDemandRejected } from '../confederation/rightsDemandOutcome.js';
 
@@ -124,6 +125,14 @@ async function answerPendingDecision(simulationIdValue, stateIdValue, decisionId
     }, turnNumber)) {
       throw conflictError('Clanice konfederacije jos glasaju o nezavisnosti; odgovor je moguc od sledeceg poteza.', 'independence_vote_open');
     }
+    // Veto republike na odluci glasanja (REQ-SW-897): obara odluku KF, a glasanje te clanice se zatvara.
+    if (answer === 'veto') {
+      const vetoNote = await recordPlayerVeto(simulation.id, decision, turnNumber, extras.vetoOutcome ?? null);
+      await resolvePendingDecision(decision.id, { status: PENDING_DECISION_STATUS.REJECTED, turnNumber, note: [reason, vetoNote].filter(Boolean).join(' ') });
+      return;
+    }
+    // AI veto se upisuje prije izvrsenja, van savepoint-a izvrsioca, da se pravo potrosi i kad prijem padne.
+    if (isJoin && answer === 'confirm') await settleJoinVetoes(simulation.id, decision);
     const rulesBefore = decision.kind === 'confederation_rights_demand'
       ? await findMemberRules(simulation.id, Number(decision.payload.memberId))
       : null;

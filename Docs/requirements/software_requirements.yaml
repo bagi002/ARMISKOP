@@ -9318,6 +9318,17 @@
     elitnosti, iste zone spremnosti i bez prelaza zone, van aktivne bitke; slabije ide donorskoj
     jedinici, komad za komad, pa se broj komada nigdje ne mijenja. Naoruzanje u prebacivanju se
     ne dira. Obavjestenje prikazuje dobitak poena.
+    (4) Rang pri kreiranju (Issue #364): forma kreiranja jedinice ima vidljivo i obavezno polje
+    "Rang jedinice" (unaprijed popunjeno podrazumijevanim nivoom 1); POST .../groups prima
+    eliteLevel (izostavljen = 1, neispravan se odbija). General pri formiranju novih jedinica
+    dodjeljuje rang po rodu (specijalna/oklopna/mehanizovana/zrakoplovna visi, pjesadija i PVO
+    redovni) uz ogranicen udio elitnih nivoa (shared/military/generalRankPolicy.js).
+    (5) Isto dugme "Uzmi jace iz manje elitnih" postoji i na traci formacije holdinga (obradjuje
+    sve njegove jedinice od najelitnije). Na cvoru "Cijela vojska" dugme "Presortiraj vojsku po
+    elitnosti" poziva POST .../armies/:armyId/resort-by-elite: sve jedinice vojske van Rezerve se
+    obradjuju jednim globalnim redom od najelitnije (ne grupa po grupa), pa je poredak potpun —
+    elitnija jedinica nikad nema slabiju kategoriju od manje elitne iste zone. Jedinice istog nivoa
+    se medjusobno ne mijenjaju, a broj komada po jedinici ostaje isti.
 
 - id: REQ-SW-490
   name: Izbor nivoa jedinica na mapi sa strane umjesto po zumu
@@ -15706,7 +15717,8 @@
     (dogadjaj "Uskladjivanje republika za nezavisnost", jednom po potezu za
     par), a savezniku ispod 70% zelja raste za 1. Sa saveznikom bez dogovora
     sklapa dogovor o zajednickom izlasku iz KF (dogadjaj secession_pact,
-    odnos +5, jednom po paru i KF); dogovor se objavljuje u hronici.
+    odnos +5, jednom po paru i KF); dogovor se NE objavljuje direktno u hronici
+    (REQ-SW-892).
 
 - id: REQ-SW-863
   name: Talas proglasenja unutar dogovora republika
@@ -16007,3 +16019,196 @@
     egzodus iz okupacije (2%), koji bi odvodio i narod ustanika. Selidba
     ulazi u broj iseljenih i useljenih grada (uprisingNet po gradu). Poslije
     mira kanal prestaje.
+
+- id: REQ-SW-890
+  name: Grupno kreiranje jedinica u strukturi vojske
+  status: In Review
+  refines: REQ-034
+  description: >
+    Issue #361. Dopuna kreiranja grupe/jedinice. Forma "Kreiraj novu
+    grupu/jedinicu" za tip jedinica ima polje "Broj jedinica" (1-20);
+    za vise od jedne frontend salje POST
+    /api/simulations/:id/armies/:armyId/groups/bulk sa sablonom (isti
+    oblik kao pojedinacno kreiranje: nadredjena grupa, tip, ljudstvo,
+    automatska popuna, i polja ranga kada ih forma ima) i brojem komada.
+    Backend u jednoj transakciji pravi sve jedinice (greska ponistava
+    sve), a nazivi se daju po sablonu sa rednim brojem (npr. "1. ...",
+    "2. ..."). Vlada u egzilu formira jedinice pojedinacno uz odobrenje
+    maticne drzave, pa je grupno kreiranje za nju odbijeno.
+
+- id: REQ-SW-885
+  name: KF cuva vojni budzet kada prihod padne
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #360. Dopuna REQ-SW-855. Kada je ocekivani priliv KF u ciklusu
+    budzeta manji nego u prethodnom primijenjenom ciklusu (npr. jer clanice
+    smanjuju doprinos), premijer KF (applyMilitaryFloor,
+    shared/confederation/confederationMilitaryFloorPolicy) poslije odluke
+    planStateBudget podize procenat Vojske dok Vojska ne dobije bar isti
+    iznos po potezu kao u tom ciklusu (najvise 50%). Razliku daju kase
+    utvrdjenim redom: prvo Infrastruktura i Industrija (vise od one koja
+    ima vise), zatim Obrazovanje, pa Spoljne obaveze. Nijedna kasa ne pada
+    ispod svojih obaveza ciklusa, a kasa sa namjenskom rezervom
+    (REQ-SW-736) zadrzava svoj procenat. Pri rastu priliva pravilo ne vazi.
+    Biljeska odluke budzeta navodi sacuvani iznos i smanjenja.
+- id: REQ-SW-886
+  name: Trka u naoruzanju prema jakom susjedu slicne velicine
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #367 (povezano #360). Dopuna REQ-SW-503. U cilju snage
+    (resolveArmsRace) pored prosjeka po celiji i udjela prosjeka susjeda
+    vazi i cilj rivala (resolveRivalTarget, shared/military/armsRivalPolicy):
+    rival je susjedna sila (konfederacija sa clanicama ili drzava) koja nije
+    prijateljska (odnos < 40), a teritorija drzave je bar 60% njene. Cilj je
+    85% snage rivala (100% kada je odnos <= -20) puta min(1, odnos
+    teritorija); bira se rival sa najvecim ciljem. Cilj vazi samo kada je
+    veci od sadasnje snage, a jedan korak trazi najvise 20% iznad sadasnje
+    snage (postepeno sustizanje). Mala drzava ne juri mnogo vecu (npr.
+    Makedonija Grcku), a postojeca ogranicenja (najvise 3 nove jedinice po
+    potezu, granica zelje budzeta) ostaju.
+- id: REQ-SW-887
+  name: Narucivanje samo u Rezervu, prebacivanje u jedinicu iz Rezerve
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #366. Dopuna REQ-SW-205 i REQ-SW-483. Na stranici strukture vojske
+    ukinuta je opcija "Naruci za ovaj cvor". Naruceno naoruzanje (ugovor,
+    tender, general AI) uvijek stize u default grupu Rezerva vojske:
+    potpis ugovora i tender ignorisu izabranu jedinicu i raspodjelu, a API
+    alokacije (POST .../contracts/:id/allocation, .../tenders/:id/allocation)
+    odbija svaki cilj koji nije Rezerva (reserve_only). Jedinica u zaglavlju
+    cvora umjesto toga ima dugme "Prebaci iz Rezerve": bira se vrsta
+    naoruzanja iz Rezerve, a kolicina u postojecem modalu prebacivanja sa
+    unaprijed izabranom jedinicom. Pored toga ostaju samo "Popuni iz Rezerve"
+    i "Modernizuj iz Rezerve".
+
+- id: REQ-SW-893
+  name: Vojna snaga republike u rasporedu vojske KF
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #375. Dopuna REQ-SW-865. Na raspored vojske KF u miru (i na izbor
+    republika za unutrasnju sigurnost u ratu, REQ-SW-866) pored zelje za
+    nezavisnoscu i odnosa utice i vojna snaga republike, jer je vojno jaca
+    republika koja tezi otcjepljenju opasnija. (1) Stav republike za svijet
+    generala KF nosi poene vojske republike i poene vojske KF (zadnji potez
+    statistike). (2) Dio napetosti od zelje (0.65 x dio zelje) mnozi se
+    mnoziocem snage: 0.4 za republiku bez vojske, a sa odnosom r = poeni
+    republike / poeni KF raste logaritamski 0.4 + 1.2 x ln(1 + r/0.01) /
+    ln(51), najvise 1.6 (pola snage KF i vise). Vec mala vojska (3% KF,
+    mnozilac ~0.82) cini republiku vise nego duplo opasnijom od republike bez
+    vojske. KF bez poena a republika sa poenima racuna se kao puna snaga; bez
+    podataka o poenima mnozilac je 1. Dio napetosti od odnosa se ne mnozi, pa
+    republika bez zelje (zelja do 30%) ne postaje prijetnja samo zbog snage.
+    (3) Faktor garnizona ostaje 1 + 0.9 x napetost, najvise 2.25; lojalna
+    republika (napetost bez snage 0) ostaje 0.7. (4) Napetost bar 0.5 za
+    unutrasnju sigurnost u ratu racuna i snagu. (5) Beleska "Unutrasnja
+    sigurnost KF" kod republike sa poznatom snagom navodi snagu njene vojske
+    u procentima vojske KF.
+
+- id: REQ-SW-892
+  name: Prikriveni razgovori republika oko nezavisnosti
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #374, dopuna REQ-SW-862. Dogovor republika o zajednickom izlasku
+    iz KF (secession_pact) i lobiranje za nezavisnost (secession_coordination,
+    secession_foreign_lobby, secession_lobby) nisu javna vijest. Hronika
+    umjesto toga pri prvom kontaktu para (republika - republika ili republika
+    - strana drzava, bez obzira na smjer) objavljuje neutralnu vijest tipa
+    diplo_secession_talks sa jednom od 5 varijanti ("Predstavnici X i Y
+    razgovarali", "neformalan susret izaslanika", ...). Vijest ne sadrzi
+    rijeci savez, dogovor, nezavisnost ni izlazak i jednako se objavljuje
+    kad je dogovor sklopljen, kad nije i kad je kontakt sa stranom
+    drzavom, pa se iz nje ne moze zakljuciti ishod. Opsti pregled
+    diplomatije izostavlja ove dogadjaje odnosa; stranica drzave ih
+    prikazuje samo ucesniku (drzavi koju gledalac vodi, odnosno GM-u), ne i
+    na stranici AI ili tudje drzave. Logika dogovora i lobiranja se ne mijenja.
+
+- id: REQ-SW-899
+  name: Dogovor republika sa republikom igraca samo uz njegov pristanak
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #371, dopunjuje REQ-SW-860 i REQ-SW-862. Dogovor o zajednickom izlasku
+    iz KF (secession_pact), lobiranje i promjena stava (zelja za nezavisnoscu)
+    nikad ne nastaju bez pristanka igraca. Kada je saveznik AI republike drzava
+    koju vodi igrac, AI republika ne sklapa dogovor sama: igracu salje ponudu
+    (odluka secession_pact_offer, vazi kao i ostale odluke), a dogovor (odnos +5,
+    privatno, REQ-SW-892) nastaje tek kad igrac prihvati. Odbijanje ili istek ne mijenja
+    odnos ni stav, a ista republika ne nudi ponovo narednih 12 poteza; ponuda
+    koja stigne AI vladi igraceve republike zatvara se odbijanjem. Republika
+    igraca bez dogovora se ne racuna kao saveznik u procjeni sanse (REQ-SW-860).
+    Dogovor izmedju AI republika radi kao ranije.
+- id: REQ-SW-896
+  name: Temeljnija priprema AI republike za nezavisnost
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #378, dopunjuje REQ-SW-860..864. AI republika (nikad republika koju
+    vodi igrac, REQ-SW-899) sa zeljom za nezavisnoscu od bar 60% i odnosom
+    prema KF ispod 30 je u fazi pripreme; potez pripreme se biljezi jednom po
+    potezu (secession_preparation, bez prikaza u dnevniku odnosa). Jacina
+    pripreme 0..1 = (0.3 + 0.7 * (zelja - 60) / 30, najvise 1) * (potezi + 1)
+    / 8, pa raste postepeno (najvise oko 0.1 po potezu), bez naglih skokova.
+    (a) Budzet: u miru zelja kase Vojska raste za 1 + 0.3 * jacina, a kasa
+    drzi rezervu od 20% * jacina granice zelje i kada vojsci nista ne fali;
+    visak priliva ide Vojsci dok kasa nije pretrpana. U ratu se ne primjenjuje.
+    (b) Raspored: general u miru daje gradovima uz granicu sa KF i clanicama
+    tezinu do 1 + 0.8 * jacina, a tri najveca grada do 1 + 0.5 * jacina.
+    (c) Trenutak: kada republika odlucuje o redovnom proglasenju (sansa iz
+    REQ-SW-860 bar 40%), spremnost = 65 * min(1, udio snage republike prema
+    KF / 40%) + 35 * min(1, rezerva / prihod poteza), gdje je rezerva zbir kasa
+    iznad obaveza sljedeceg poteza. Proglasava od spremnosti 70 ili poslije
+    6 poteza pripreme (nema trajnog odlaganja), inace ceka uz bilesku
+    "republika se priprema". Pogodan trenutak (REQ-SW-787) i talas bloka
+    (REQ-SW-863) zaobilaze pripremu. Ekonomska pravila (doprinos KF) se ne
+    mijenjaju.
+- id: REQ-SW-895
+  name: Grupisanje naoruzanja po tipu na nivou jedinice, holdinga i vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #363. Akcija "Grupisi naoruzanje po tipu" (dugme uz akcije izabranog cvora na kartici Raspored;
+    POST .../armies/:armyId/consolidate-weapons za cijelu vojsku i POST .../groups/:groupId/consolidate-weapons
+    za jedinicu ili holding) preraspodjeljuje naoruzanje tako da svaka jedinica ima sto manje razlicitih tipova
+    (stavki: model + stanje + modernizacija), umjesto da jedna jedinica ima npr. 100 razlicitih tipova.
+    Komadi samo mijenjaju mjesta medju jedinicama, komad za komad: kolicina po jedinici i kategoriji, pa i
+    popunjenost formacije, ostaju nepromijenjeni, a ukupno naoruzanje vojske se ne mijenja. Nivo holdinga i vojske
+    (armyWeaponConsolidationPolicy.planConsolidationForScope) slaze komade po tipu i jedinicama redom dodjeljuje
+    uzastopne isjecke, pa jedinica dobija cijele tipove (najvise jedan nepotpun na rubu). Nivo jedinice
+    (planConsolidationForUnit) bira najzastupljenije tipove u cijeloj zoni, uzima ih od drugih jedinica zamjenom
+    za svoje rijetke tipove (donori primaju ono sto su im dali, uz prednost tipovima koje vec drze) i mijenja se
+    samo ako joj to smanjuje broj tipova. Zamjena je samo medju jedinicama iste zone spremnosti (aktivna ili
+    unutar Rezerve), bez Rezerve kao grupe, bez jedinica u prelazu zone ili u aktivnoj bici i bez komada u
+    prebacivanju. Logika je odvojena od rekombinacije po rangu (REQ-SW-489) i ne mijenja elitnost. Obavjestenje
+    prikazuje broj stavki naoruzanja prije i poslije.
+    Grupisanje cijelog skupa (vojska ili holding) cuva raspored po elitnosti
+    (REQ-SW-489): jedinice se obradjuju od najelitnije, a tipovi od najjaceg
+    (poeni), pa elitnija jedinica dobija jace naoruzanje.
+
+- id: REQ-SW-897
+  name: Tezina glasa republika po snazi i pravo veta
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #381. Dopuna REQ-SW-733, REQ-SW-775/797 i REQ-SW-802. U glasanjima konfederacije (prijem clanice
+    i ustanicke drzave, odgovor na nezavisnost) republika vise nije "jedan glas", nego ima poslanike prema
+    snazi (0-100, REQ-SW-671/685, prosjecna clanica ima 50): poslanici = max(1, round(snaga / 10)), dakle
+    1-10, prosjecna clanica 5 (memberSeatsPolicy.resolveMemberSeats). Prag prijema (2/3), polovina kod
+    ustanika i prosta vecina kod nezavisnosti racunaju se u poslanicima; clanice iste snage glasaju kao
+    ranije. Broj poslanika se prikazuje na kartici "Stav clanica" (chip "N poslanika") i u tekstu glasanja
+    ("treba X od Y poslanika"). Svaka republika ima pravo veta: jednom u dvije godine (24 mjeseca po
+    kalendaru igre = 8 poteza, vetoCooldownTurns) moze vetom oboriti jednu odluku konfederacije bez obzira
+    na ishod glasanja. Veto na prijem obara prijem; veto na nezavisnost obara navedeni ishod glasanja
+    (mirni razlaz ili rat), pa vazi suprotan odgovor. Igrac veto bira sam na svojoj odluci glasanja
+    (confederation_join_vote: dugme "Veto"; independence_vote: "Veto na mirni razlaz" / "Veto na rat";
+    POST .../pending-decisions/:id/veto) i trosi pravo za dvije godine; drugi veto prije isteka se odbija.
+    AI republike koriste veto samo kada im odluka jako steti: prijem kandidata sa kojim su u ratu ili im je
+    podrska <= -50 (a prijem prolazi); ishod nezavisnosti suprotan njihovom jakom stavu (skor mira udaljen
+    bar 70 od praga) ili u ratu sa republikom. AI veto se upisuje (trosi pravo) tek pri stvarnom odgovoru
+    KF, a procjene (pregled opcije, plan pristupa) ga samo racunaju. Budzetske preporuke KF (REQ-SW-873..878)
+    nisu glasanje i ne mijenjaju se; ekonomska pravila doprinosa se ne diraju. Tabela
+    simulation_confederation_vetoes cuva iskoristena prava.

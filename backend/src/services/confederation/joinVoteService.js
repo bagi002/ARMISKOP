@@ -1,13 +1,15 @@
 import {
-  JOIN_VOTE_KIND, UPRISING_INITIATIVE_SUPPORT_MIN, normalizeMemberStance, resolveUprisingSupport, tallyJoinVotes,
-  tallyUprisingJoinVotes
+  JOIN_VOTE_KIND, UPRISING_INITIATIVE_SUPPORT_MIN, VETO_SUBJECT, applyJoinVetoes, normalizeMemberStance, pickAiJoinVeto,
+  describeSeats, resolveMemberSeats, resolveUprisingSupport, tallyJoinVotes, tallyUprisingJoinVotes
 } from '../../../../shared/confederation/index.js';
 import { PENDING_DECISION_STATUS } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
+import { loadMemberStrengths } from '../../repositories/confederation/memberStrengthRepository.js';
 import { listConfederationUprisings } from '../../repositories/confederation/uprisingConfederationRepository.js';
 import { areStatesAtWar } from '../../repositories/diplomacy/diplomacyAccessRepository.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
 import { listDecisionsByKindSince, resolvePendingDecision } from '../../repositories/government/pendingDecisionRepository.js';
+import { applyConfederationVetoes } from './confederationVetoService.js';
 
 // Glasanje clanica o prijemu u konfederaciju (REQ-SW-733). AI clanice glasaju po odnosu, a clanica koju vodi igrac
 // dobija odluku confederation_join_vote; potvrda je glas za, a odbijena, istekla ili neodgovorena nije podrska.
@@ -46,7 +48,16 @@ function relationsOf(rows, stateId) {
 
 // joinDecision: odluka confederation_join ili null za procjenu prije zahtjeva.
 // initiative: prijem na ponudu same konfederacije (REQ-SW-806); vazi i payload.initiative odluke.
-async function loadJoinTally(simulationId, confederationId, candidateId, joinDecision = null, { initiative = false } = {}) {
+// Glasovi se broje u poslanicima po snazi clanice (REQ-SW-897); veto clanice obara prijem. settle: AI veto se upisuje.
+async function loadJoinTally(simulationId, confederationId, candidateId, joinDecision = null, { initiative = false, settle = false } = {}) {
+  const tally = await loadJoinTallyBeforeVeto(simulationId, confederationId, candidateId, joinDecision, initiative);
+  return applyConfederationVetoes(simulationId, tally, {
+    kind: VETO_SUBJECT.JOIN, subjectId: joinDecision?.id ?? null, settle, pickAi: pickAiJoinVeto, applyTo: applyJoinVetoes
+  });
+}
+
+async function loadJoinTallyBeforeVeto(simulationId, confederationId, candidateId, joinDecision, initiative) {
+  const strengths = await loadMemberStrengths(simulationId, confederationId);
   const votes = await listVotes(simulationId, joinDecision);
   const rows = await listRelationRows(simulationId);
   const relations = relationsOf(rows, candidateId);
@@ -63,7 +74,8 @@ async function loadJoinTally(simulationId, confederationId, candidateId, joinDec
       stance: normalizeMemberStance({ powerBias: member.power_bias, independenceDesire: member.independence_desire }).stance
     }) : relation;
     members.push({
-      stateId, name: member.name, relation, support, isAttacked: Boolean(uprising) && stateId === Number(uprising.targetId),
+      stateId, name: member.name, seats: resolveMemberSeats(strengths.get(stateId)), relation, support,
+      isAttacked: Boolean(uprising) && stateId === Number(uprising.targetId),
       atWar: await areStatesAtWar(simulationId, stateId, candidateId),
       playerVote: playerVoteOf(member, votes, joinDecision)
     });
@@ -82,7 +94,7 @@ async function requestPlayerVotes(simulationId, joinDecision, createDecision) {
     await createDecision({
       simulationId, stateId: ballot.stateId, post: 'foreign', optionKey: 'foreign.consent', kind: JOIN_VOTE_KIND,
       payload: { joinDecisionId: joinDecision.id, confederationId: joinDecision.stateId, confederationName, memberId, memberName },
-      summary: `Glasanje: prijem drzave ${memberName} u konfederaciju ${confederationName} (nas odnos ${Math.round(ballot.relation)}; treba ${tally.needed} od ${tally.total} glasova).`,
+      summary: `Glasanje: prijem drzave ${memberName} u konfederaciju ${confederationName} (nas odnos ${Math.round(ballot.relation)}; treba ${tally.needed} od ${tally.total} poslanika; ${describeSeats(ballot.seats)} nase republike).`,
       visibleTurn: joinDecision.visibleTurn
     });
   }
@@ -102,4 +114,10 @@ async function closeOpenVotes(simulationId, joinDecision, turnNumber, note) {
   }
 }
 
-export { closeOpenVotes, isWaitingForVotes, loadJoinTally, requestPlayerVotes };
+// Upisuje AI veto prije izvrsenja odluke o prijemu (van savepoint-a izvrsioca, da se pravo trosi i kad prijem padne).
+async function settleJoinVetoes(simulationId, joinDecision) {
+  const { memberId } = joinDecision.payload;
+  return loadJoinTally(simulationId, joinDecision.stateId, Number(memberId), joinDecision, { settle: true });
+}
+
+export { closeOpenVotes, isWaitingForVotes, loadJoinTally, requestPlayerVotes, settleJoinVetoes };

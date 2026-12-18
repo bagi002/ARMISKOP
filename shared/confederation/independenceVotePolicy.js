@@ -1,5 +1,7 @@
 import { WAR_RELATION_THRESHOLD } from './independencePolicy.js';
 import { INDEPENDENCE_DESIRE } from './memberStancePolicy.js';
+import { describeVetoedBy } from './vetoDescription.js';
+import { seatsOf, sumSeats } from './memberSeatsPolicy.js';
 
 // Glasanje clanica o odgovoru na proglasenje nezavisnosti (REQ-SW-802): ciste funkcije.
 // Glasaju sve preostale clanice; odlucuje prosta vecina datih glasova, kod izjednacenja zbir vojne snage po strani.
@@ -36,7 +38,7 @@ function resolveIndependenceVote(member = {}) {
   return scoreIndependencePeace(member) >= VOTE_PEACE_MIN ? INDEPENDENCE_VOTE.PEACEFUL : INDEPENDENCE_VOTE.WAR;
 }
 
-// Ishod: vecina datih glasova; izjednaceno -> jaca strana po zbiru snage; bez glasova ili sa istom snagom -> null
+// Ishod: vecina datih glasova (u poslanicima, REQ-SW-897); izjednaceno -> jaca strana po zbiru snage; bez glasova ili sa istom snagom -> null
 // (tada vazi dosadasnji odgovor konfederacije).
 function resolveOutcome({ peaceful, war, peacefulStrength, warStrength }) {
   if (peaceful + war === 0) return { outcome: null, decidedBy: 'none' };
@@ -47,22 +49,25 @@ function resolveOutcome({ peaceful, war, peacefulStrength, warStrength }) {
 
 // members: [{ stateId, name, isPlayer, playerVote, relation, sameNation, powerBias, independenceDesire, atWar, strength }]
 function tallyIndependenceVotes(members = []) {
-  const ballots = members.map((member) => ({ ...member, strength: Math.max(0, number(member.strength)), vote: resolveIndependenceVote(member) }));
+  const ballots = members.map((member) => ({
+    ...member, seats: seatsOf(member), strength: Math.max(0, number(member.strength)), vote: resolveIndependenceVote(member)
+  }));
   const of = (vote) => ballots.filter((ballot) => ballot.vote === vote);
+  const seatsFor = (vote) => sumSeats(of(vote));
   const strengthOf = (vote) => Math.round(of(vote).reduce((sum, ballot) => sum + ballot.strength, 0));
   const counts = {
-    peaceful: of(INDEPENDENCE_VOTE.PEACEFUL).length,
-    war: of(INDEPENDENCE_VOTE.WAR).length,
+    peaceful: seatsFor(INDEPENDENCE_VOTE.PEACEFUL),
+    war: seatsFor(INDEPENDENCE_VOTE.WAR),
     peacefulStrength: strengthOf(INDEPENDENCE_VOTE.PEACEFUL),
     warStrength: strengthOf(INDEPENDENCE_VOTE.WAR)
   };
   return {
     ballots,
-    total: ballots.length,
+    total: sumSeats(ballots),
     ...counts,
     cast: counts.peaceful + counts.war,
-    open: of(INDEPENDENCE_VOTE.OPEN).length,
-    abstain: of(INDEPENDENCE_VOTE.ABSTAIN).length,
+    open: seatsFor(INDEPENDENCE_VOTE.OPEN),
+    abstain: seatsFor(INDEPENDENCE_VOTE.ABSTAIN),
     ...resolveOutcome(counts)
   };
 }
@@ -78,6 +83,9 @@ function describeIndependenceVotes(tally) {
     `za rat ${tally.war}${tally.war ? ` (${namesOf(tally, 'war').join(', ')})` : ''}`
   ].join(', ');
   const skipped = tally.open + tally.abstain ? `; bez glasa ${tally.open + tally.abstain}` : '';
+  if (tally.decidedBy === 'veto') {
+    return `Glasanje clanica: ${sides}${skipped}. Ishod je oboren: ${describeVetoedBy(tally)}; vazi ${VOTE_LABELS[tally.outcome]}.`;
+  }
   if (tally.decidedBy === 'majority') return `Glasanje clanica: ${sides}${skipped}. Vecina odlucuje: ${VOTE_LABELS[tally.outcome]}.`;
   const strength = `snaga mir ${tally.peacefulStrength} : rat ${tally.warStrength}`;
   if (tally.decidedBy === 'strength') return `Glasanje clanica: ${sides}${skipped}. Izjednaceno; jace clanice (${strength}) odlucuju: ${VOTE_LABELS[tally.outcome]}.`;
@@ -91,9 +99,10 @@ function summarizeIndependenceVotes(tally) {
     decidedBy: tally.decidedBy,
     peaceful: tally.peaceful,
     war: tally.war,
+    vetoedBy: tally.vetoedBy ?? null,
     peacefulStrength: tally.peacefulStrength,
     warStrength: tally.warStrength,
-    ballots: tally.ballots.map((ballot) => ({ stateId: ballot.stateId, name: ballot.name, vote: ballot.vote, player: Boolean(ballot.isPlayer) }))
+    ballots: tally.ballots.map((ballot) => ({ stateId: ballot.stateId, name: ballot.name, vote: ballot.vote, seats: ballot.seats, player: Boolean(ballot.isPlayer) }))
   };
 }
 

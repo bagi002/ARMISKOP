@@ -108,3 +108,55 @@ test('rat: KF iz rezerve drzi jedinicu u nemirnoj republici, ali ne u republici 
   assert.equal(splitInternalSecurity(world, blocks(), 0.2).actions.length, 0);
   assert.equal(splitInternalSecurity(buildWorld(units, [HOT]), blocks(), 0).actions.length, 0, 'bez rezerve nema izdvajanja');
 });
+
+// Issue #375 (REQ-SW-893): vojna snaga republike utice na raspored zajedno sa zeljom za nezavisnoscu.
+const POINTS = { federalPoints: 1000 };
+const STRONG_HOT = { ...NEUTRAL_EAST, independenceDesire: 60, relation: 10, armyPoints: 500, ...POINTS };
+const WEAK_HOT = { ...STRONG_HOT, armyPoints: 20 };
+const STRONG_CALM = { ...NEUTRAL_EAST, independenceDesire: 30, relation: 10, armyPoints: 900, ...POINTS };
+
+test('snaga republike: jaca republika sa zeljom ima veci faktor, bez zelje snaga ne pravi prijetnju', () => {
+  const none = memberTension({ ...STRONG_HOT, armyPoints: 0 });
+  const weak = memberTension(WEAK_HOT);
+  const strong = memberTension(STRONG_HOT);
+  assert.equal(none.baseTension, 0.39);
+  assert.ok(none.strengthBoost < 0, 'republika bez vojske je manje opasna');
+  assert.ok(weak.strengthBoost < strong.strengthBoost);
+  assert.equal(strong.strengthBoost, 0.23);
+  assert.equal(strong.tension, 0.62);
+  assert.ok(strong.factor > weak.factor && weak.factor > none.factor);
+  const calm = memberTension(STRONG_CALM);
+  assert.equal(calm.tension, 0);
+  assert.equal(calm.factor, 1);
+  assert.equal(memberTension({ ...HOT, armyPoints: 5000, federalPoints: 1000 }).strengthBoost, 0.35);
+  assert.equal(memberTension({ ...HOT, armyPoints: 100 }).strengthPercent, null);
+});
+
+test('KF u miru salje vise jedinica u vojno jacu republiku koja tezi nezavisnosti', () => {
+  const weak = eastCount([WEAK_HOT, NEUTRAL_WEST]);
+  const strong = eastCount([STRONG_HOT, NEUTRAL_WEST]);
+  assert.ok(strong.east > weak.east, `jaka ${strong.east} > slaba ${weak.east}`);
+  assert.ok(strong.notes.some((note) => note.includes('vojska 50% KF')));
+  const calmStrong = eastCount([STRONG_CALM, NEUTRAL_WEST]);
+  assert.equal(calmStrong.east, eastCount([NEUTRAL_EAST, NEUTRAL_WEST]).east);
+});
+
+test('rat: jaca republika sa umjerenom zeljom ulazi u unutrasnju sigurnost KF, slaba ne', () => {
+  const units = Array.from({ length: 10 }, (_, index) => unit(index + 1));
+  const blocks = () => units.map((entry) => ({ id: entry.id, unitIds: [entry.id], cell: entry.cell, strength: 100, kind: 'ground' }));
+  const strongWorld = buildWorld(units, [{ ...STRONG_HOT, independenceDesire: 62 }]);
+  const weakWorld = buildWorld(units, [{ ...WEAK_HOT, independenceDesire: 62 }]);
+  assert.equal(splitInternalSecurity(strongWorld, blocks(), 0.2).actions.length, 1);
+  assert.equal(splitInternalSecurity(weakWorld, blocks(), 0.2).actions.length, 0);
+});
+
+test('i mala vojska (3% KF) cini republiku vise nego duplo opasnijom od republike bez vojske', () => {
+  const desire = { ...NEUTRAL_EAST, independenceDesire: 80, relation: 10, ...POINTS };
+  const none = memberTension({ ...desire, armyPoints: 0 });
+  const small = memberTension({ ...desire, armyPoints: 30 });
+  assert.equal(none.tension, 0.26);
+  assert.equal(small.tension, 0.54);
+  assert.ok(small.tension >= 2 * none.tension);
+  assert.ok(small.factor - 1 >= 2 * (none.factor - 1), 'dodatni garnizon bar duplo veci');
+  assert.equal(memberTension({ ...desire, armyPoints: undefined }).strength, 1, 'bez podataka raniji raspored');
+});

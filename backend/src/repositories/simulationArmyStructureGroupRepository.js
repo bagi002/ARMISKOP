@@ -11,6 +11,7 @@ import { applyGroupReserveTransition } from './simulationArmyReserveRepository.j
 import { resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
 import { applyUnitStaffingUpdate, demobilizeGroupPersonnel, recruitForNewUnit } from './simulationArmyGroupStaffingRepository.js';
 import { applyArmyGroupNaming, ensureArmyDepthAllowed, resolveNameIsAuto } from './simulationArmyGroupNamingRepository.js';
+import { DEFAULT_ELITE_LEVEL, normalizeEliteLevel } from '../../../shared/weapons/unitElitePolicy.js';
 import { ensureBranchPlacement, resolveBranchName } from '../models/armyBranchRules.js';
 
 async function inTransaction(work) {
@@ -98,7 +99,7 @@ async function ensureGroupCanBeDeleted(simulationId, armyId, groupRow) {
 }
 
 // transactional: false kada pozivalac vec drzi transakciju (izvrsilac odluke, REQ-SW-831).
-async function createSimulationArmyGroup(simulationId, armyId, payload, { transactional = true } = {}) {
+async function createSimulationArmyGroup(simulationId, armyId, payload, { transactional = true, present = true } = {}) {
   await ensureSimulationExists(simulationId);
   await ensureArmyInSimulation(simulationId, armyId);
   await ensureValidParentGroup(simulationId, armyId, null, payload.parentGroupId);
@@ -118,12 +119,28 @@ async function createSimulationArmyGroup(simulationId, armyId, payload, { transa
       : { unitType: null, personnel: 0, autoRefill: 0 };
     await run(
       `INSERT INTO simulation_army_groups (
-        simulation_id, army_id, parent_group_id, group_type, name, is_default, unit_type, personnel, auto_refill, name_is_auto, branch_kind
-      ) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?);`,
-      [simulationId, armyId, payload.parentGroupId, payload.type, name, staffing.unitType, staffing.personnel, staffing.autoRefill, nameIsAuto ? 1 : 0, branchKind]
+        simulation_id, army_id, parent_group_id, group_type, name, is_default, unit_type, personnel, auto_refill, name_is_auto, branch_kind, elite_level
+      ) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?);`,
+      [simulationId, armyId, payload.parentGroupId, payload.type, name, staffing.unitType, staffing.personnel, staffing.autoRefill, nameIsAuto ? 1 : 0, branchKind, payload.type === 'unit' ? normalizeEliteLevel(payload.eliteLevel) : DEFAULT_ELITE_LEVEL]
     );
     await applyArmyGroupNaming(simulationId, armyId);
   });
+
+  return present ? presentChangedArmy(simulationId, armyId) : null;
+}
+
+// Vise jedinica po istom sablonu u jednoj transakciji (REQ-SW-890); greska poništava sve.
+async function createSimulationArmyGroupsBulk(simulationId, armyId, payloads) {
+  await run('BEGIN TRANSACTION;');
+  try {
+    for (const payload of payloads) {
+      await createSimulationArmyGroup(simulationId, armyId, payload, { transactional: false, present: false });
+    }
+    await run('COMMIT;');
+  } catch (error) {
+    await run('ROLLBACK;');
+    throw error;
+  }
 
   return presentChangedArmy(simulationId, armyId);
 }
@@ -186,4 +203,4 @@ async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {
   return presentChangedArmy(simulationId, armyId);
 }
 
-export { createSimulationArmyGroup, deleteSimulationArmyGroup, updateSimulationArmyGroup };
+export { createSimulationArmyGroup, createSimulationArmyGroupsBulk, deleteSimulationArmyGroup, updateSimulationArmyGroup };

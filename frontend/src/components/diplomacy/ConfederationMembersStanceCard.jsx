@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { describeSeats } from '../../../../shared/confederation/index.js';
 import {
   describeControl,
   describeLeverageEffects,
@@ -27,6 +28,13 @@ function MemberStanceRow({ simulationId, member, isCurrent }) {
         <span className="stance-member-chips">
           {control ? <Chip tone={control.tone} title={control.hint}>{control.label}</Chip> : null}
           {member.stanceLocked ? <Chip tone="neutral" title="Stav se ne mijenja dok je clanica">Stalan stav</Chip> : null}
+          {member.seats ? <Chip tone="neutral" title="Broj glasova u konfederaciji prema snazi clanice">{describeSeats(member.seats)}</Chip> : null}
+          {member.veto ? (
+            <Chip tone={member.veto.available ? 'green' : 'neutral'}
+              title="Svaka republika jednom u dvije godine moze vetom oboriti jednu odluku konfederacije">
+              {member.veto.available ? 'Veto raspoloziv' : `Veto od poteza ${member.veto.availableFromTurn}`}
+            </Chip>
+          ) : null}
           {isCurrent ? <Chip tone="gold">Ova drzava</Chip> : null}
         </span>
       </div>

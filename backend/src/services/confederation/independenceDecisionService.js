@@ -52,7 +52,7 @@ async function respondIndependenceByDecision(simulationId, decision, answer, ext
   const turnNumber = await findSimulationTurnNumber(simulationId);
   // Glas igraca koji nije stigao do odgovora konfederacije istice i ne racuna se.
   await closeIndependenceVotes(simulationId, { crisisId: crisis.id, sinceTurn: crisis.declaredTurn }, turnNumber, 'Glasanje je zavrseno.');
-  const tally = await loadIndependenceTally(simulationId, crisis);
+  const tally = await loadIndependenceTally(simulationId, crisis, { settle: true });
   const response = tally.outcome ?? requested;
   if (tally.cast) await saveCrisisVote(crisis.id, summarizeIndependenceVotes(tally));
   const result = response === 'war'

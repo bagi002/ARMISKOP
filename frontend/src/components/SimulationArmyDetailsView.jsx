@@ -55,7 +55,7 @@ function SimulationArmyDetailsView(props) {
 
   const nodeActions = {
     onCreateRootGroup: () => props.onOpenCreateGroup(null),
-    onBuyWeapon: props.onOpenAddWeapon,
+    onTransferFromReserve: props.onOpenTransfer,
     onEditGroup: props.onOpenEditGroup,
     onCreateChild: props.onOpenCreateGroup,
     onConvertGroup: props.onOpenConvertGroup,
@@ -67,7 +67,8 @@ function SimulationArmyDetailsView(props) {
     onUpgradeNode: props.onUpgradeNode,
     onSetGroupPersonnel: props.onSetGroupPersonnel,
     onSetGroupElite: props.onSetGroupElite,
-    onPullFromLessElite: props.onPullFromLessElite
+    onPullFromLessElite: props.onPullFromLessElite,
+    onConsolidateWeapons: props.onConsolidateWeapons
   };
   const stackActions = {
     onTransfer: props.onOpenTransfer,

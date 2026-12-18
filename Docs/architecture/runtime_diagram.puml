@@ -490,6 +490,7 @@ User -> ArmyGroupModal: Unos naziva, tipa i roditelja (unit/holding naziv se tok
 ArmyGroupModal -> ArmyDetailsPage: Potvrda unosa
 ArmyDetailsPage -> ApiClient: createSimulationArmyGroup(simulationId, armyId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups
+ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups/bulk (REQ-SW-890: count + sablon, jedna transakcija, nazivi po sablonu)
 Backend -> ArmyStructureService: createSimulationArmyGroupRecord(...)
 ArmyStructureService -> DB: INSERT simulation_army_groups
 ArmyStructureService -> DB: SELECT army + groups + weapon stacks
@@ -523,7 +524,7 @@ ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Azuriran prikaz
 
-User -> ArmyDetailsPage: Klik na "Naruci naoruzanje" (komandna traka) ili "Naruci za: {cvor}" (panel naoruzanja)
+User -> ArmyDetailsPage: Klik na "Naruci naoruzanje" (komandna traka); naruceno uvijek ide u Rezervu (REQ-SW-887), a iz Rezerve u jedinicu dugme "Prebaci iz Rezerve"
 ArmyDetailsPage -> ArmyWeaponModal: Otvaranje modala sa ciljnom grupom = izabrani cvor dijagrama (koren = default grupa "Rezerva")
 ArmyWeaponModal -> ProcApi: fetchMarketOffers(simulationId, army.stateId)
 ProcApi -> Backend: GET /api/simulations/{id}/market/offers?stateId=
@@ -3149,6 +3150,9 @@ group REQ-SW-488 / REQ-SW-489 elitnost jedinica
   Backend -> Backend : donori = jedinice nize elitnosti, ista zona, van bitke\nswapStacks(najslabije u jedinici, najjace kod donora) dok ima dobitka
   Backend -> Backend : isporuka: planCapacityAwareDistribution -> fillByEliteTiers (najelitniji nivo prvi)
   Backend --> Frontend : vojska; obavjestenje sa dobitkom poena
+  Frontend -> Backend : POST .../armies/:armyId/resort-by-elite (cijela vojska)
+  Backend -> Backend : sve jedinice van Rezerve od najelitnije: pullIntoUnit iz nizih nivoa (potpun poredak po elitnosti)
+  Backend --> Frontend : vojska; obavjestenje koliko je jedinica promijenilo naoruzanje
 end
 
 ' REQ-SW-490: nivo jedinica na mapi bira se sa strane
@@ -3394,6 +3398,7 @@ end
 group REQ-SW-503 trka u naoruzanju
   Backend -> Backend : loadGeneralWorld -> jedinice sa personnel i categories
   Backend -> Backend : resolveArmsRace -> snaga, ljudstvo, kategorije (po celiji i prema susjedima)
+  Backend -> Backend : resolveRivalTarget (REQ-SW-886) -> cilj snage prema jakom susjedu slicne velicine (teritorija >= 60%), korak najvise +20%
   Backend -> Backend : resolveForceTarget -> max(manjak snage, ljudstva, kategorija, osnove)
   Backend -> Backend : planForceUnits -> rod sa najvecim zaostatkom; isObtainable (ponuda ili Rezerva+ugovori >= min jedinica)
 end
@@ -5627,9 +5632,9 @@ participant "planMoveFight" as MoveFight865
 participant "generalMemberUnrest" as Unrest865
 participant "splitInternalSecurity" as Security866
 World865 -> Stance865 : vojska KF (is_confederation)
-Stance865 --> World865 : memberUnrest [zelja, powerBias, odnos KF-republika]
+Stance865 --> World865 : memberUnrest [zelja, powerBias, odnos KF-republika, poeni vojske republike i KF (REQ-SW-893)]
 alt mir
-  MoveFight865 -> Unrest865 : applyMemberUnrest(gradovi): tezina x faktor (0.7-1.9, granica >= 1)
+  MoveFight865 -> Unrest865 : applyMemberUnrest(gradovi): tezina x faktor (0.7-2.25, granica >= 1; dio zelje u napetosti x mnozilac snage republike prema KF 0.4-1.6, REQ-SW-893)
   MoveFight865 -> Unrest865 : weightedShares po okrugu (srazmjerno, najmanje 2)
   MoveFight865 --> MoveFight865 : beleska "Unutrasnja sigurnost KF"
 else rat i rezerva > 0
@@ -5655,8 +5660,38 @@ else nema prilike
   else sansa < 40% ili republika jos ne proglasava (zelja >= 70%, odnos < 30)
     Foreign860 -> Coalition860 : executeSecessionCoordination
     Coalition860 -> Coalition860 : secession_coordination +2, zelja saveznika +1 (do 70%)
-    Coalition860 -> Coalition860 : secession_pact +5 jednom po paru (hronika)
+    alt saveznik je AI republika
+      Coalition860 -> Coalition860 : secession_pact +5 jednom po paru (bez direktne vijesti; hronika: neutralna vijest o razgovorima, REQ-SW-892)
+    else saveznik je republika koju vodi igrac (REQ-SW-899, #371)
+      Coalition860 -> Coalition860 : samo ponuda secession_pact_offer (bez dogovora, lobiranja i promjene stava)
+      Coalition860 -> Coalition860 : igrac prihvata -> secession_pact +5; odbija -> bez posljedica, nema nove ponude 12 poteza
+    end
     Coalition860 -> Coalition860 : secession_foreign_lobby +3 kod 3 strane drzave
+
+' REQ-SW-896: priprema AI republike za nezavisnost (Issue #378)
+participant "secessionPreparationService" as Prep896
+participant "secessionPreparationPolicy" as PrepPolicy896
+participant "militaryBudgetDesire" as MilDesire896
+participant "generalPlanService / generalPeacePosts" as GeneralPosts896
+Foreign860 -> Prep896 : planSecessionPreparation (republika AI, zelja >= 60%, odnos < 30)
+Prep896 -> PrepPolicy896 : resolvePreparationLevel (zelja + potezi, raste 1/8 po potezu)
+alt republika odlucuje o proglasenju i sansa >= 40%
+  Prep896 -> PrepPolicy896 : assessSecessionReadiness (snaga prema KF 65% + rezerva 35%)
+  alt spremnost < 70 i priprema kraca od 6 poteza
+    Prep896 --> Foreign860 : waiting -> proglasenje odlozeno, zapis poteza pripreme
+  else spremnost >= 70 ili istekao rok pripreme
+    Foreign860 -> Declare860 : declareIndependence
+  end
+end
+Foreign860 -> Prep896 : executeSecessionPreparation (jedan zapis secession_preparation po potezu)
+MilDesire896 -> Prep896 : loadSecessionPreparation (mir)
+MilDesire896 -> MilDesire896 : zelja kase Vojska x(1 + 0.3 level), rezerva 0.2 level granice
+GeneralPosts896 -> Prep896 : loadSecessionPreparation -> world.secessionPrep
+GeneralPosts896 -> GeneralPosts896 : granica sa KF/clanicama do 1.8x, 3 najveca grada do 1.5x
+note right of Prep896
+  Republika koju vodi igrac se ne priprema (REQ-SW-899, #371).
+  Pogodan trenutak (REQ-SW-787) i talas bloka zaobilaze pripremu.
+end note
 
 ' REQ-SW-855..858: budzet KF prema doprinosu i budzetski zahtjevi republikama (Issue #337)
 participant "premierBudgetService (KF)" as Budget855
@@ -5673,7 +5708,15 @@ alt drzava je KF
 else republika sa vazecom preporukom KF
   Adjust855 -> Adjust855 : findActiveBudgetRequest -> applyMemberBudgetRequest (infra/industrija x(1+0.8d), vojska x(1-0.3d))
 end
-Budget855 -> Budget855 : planStateBudget + saveBudgetShares
+Budget855 -> Budget855 : planStateBudget
+alt KF i priliv manji nego u prethodnom primijenjenom ciklusu (REQ-SW-885, #360)
+  Budget855 -> Budget855 : applyConfederationMilitaryFloor: Vojska do iznosa prethodnog ciklusa (max 50%)
+  note right of Budget855
+    Razliku daju Infrastruktura i Industrija, pa Obrazovanje, pa Spoljne;
+    nijedna kasa ispod obaveza ciklusa.
+  end note
+end
+Budget855 -> Budget855 : saveBudgetShares
 alt budzet KF primijenjen
   Budget855 -> Request856 : sendConfederationBudgetRequests(funding = plan.input.confederationFunding)
   Request856 -> Member857 : preporuka confederation_budget_request (doprinos <= 85%), odmah status confirmed
@@ -5738,5 +5781,31 @@ else ustanicka drzava u ratu (world.insurgency)
 end
 EconomyTurn884 -> Insurgency881 : listActiveInsurgencies
 EconomyTurn884 -> EconomyTurn884 : resolveCityPopulationTurn(insurgencies) - kanal 5, bez egzodusa iz gradova ustanika
+
+' REQ-SW-895: grupisanje naoruzanja po tipu (Issue #363)
+group REQ-SW-895 grupisanje naoruzanja po tipu
+  Frontend -> Backend : POST .../armies/:armyId/consolidate-weapons (vojska) ili .../groups/:groupId/consolidate-weapons (jedinica, holding)
+  Backend -> Backend : eligibilne jedinice: unit, ne Rezerva, bez prelaza zone i aktivne bitke; matrica po (zona, kategorija)
+  alt holding / vojska
+    Backend -> Backend : planConsolidationForScope - tipovi poredani po modelu, jedinice dobijaju uzastopne isjecke
+  else jedinica
+    Backend -> Backend : planConsolidationForUnit - najzastupljeniji tipovi zone, zamjena komad za komad sa donorima
+  end
+  Backend -> Backend : razlika -> reduceSourceWeaponStack + upsertWeaponStackInGroup(capacity skip), jedna transakcija
+  Backend --> Frontend : vojska + summary; obavjestenje "stavki prije -> poslije"
+end
+
+' REQ-SW-897: tezina glasa po snazi i pravo veta (Issue #381)
+group REQ-SW-897 poslanici po snazi i veto republike
+  Backend -> Backend : loadJoinTally / loadIndependenceTally - poslanici clanice = resolveMemberSeats(snaga 0-100), prag u poslanicima
+  alt igrac koristi veto
+    Frontend -> Backend : POST .../pending-decisions/:id/veto (nezavisnost: vetoOutcome peaceful|war)
+    Backend -> Backend : recordPlayerVeto - provjera 8 poteza (dvije godine), upis u simulation_confederation_vetoes, odluka glasanja rejected
+  else AI republika (stvarni odgovor KF)
+    Backend -> Backend : pickAiJoinVeto / pickAiIndependenceVeto - samo kada odluka jako steti; upis pri settle
+  end
+  Backend -> Backend : applyJoinVetoes (prijem pada) / applyIndependenceVetoes (vazi suprotan odgovor)
+  Backend --> Frontend : tekst "veto republike X", chip "N poslanika" i stanje veta na kartici Stav clanica
+end
 
 @enduml

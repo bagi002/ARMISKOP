@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom';
 import ArmyActionMenu from '../../ArmyActionMenu';
+import ArmyConsolidateWeaponsButton from './ArmyConsolidateWeaponsButton';
 import { resolveGroupDeleteError } from '../../../utils/armyCommandCenterUi';
 import { resolveGroupTransferBlockReason } from '../../../utils/armyCrossTransferUi';
 import { resolveFormationAction } from '../../../utils/armyFormationUi';
 import { GameButton } from '../../ui';
+import ArmyNodeReserveTransfer from './ArmyNodeReserveTransfer';
 
 
 // Akcije izabranog cvora: ceste su dugmad, rijetke u meniju "Jos" sa opisom ili razlogom zabrane (REQ-SW-483).
 function ArmyNodeActions({
-  commandCenter, isSaving = false, extraAction = null, onCreateRootGroup, onBuyWeapon, onEditGroup, onCreateChild,
-  onConvertGroup, onDeleteGroup, onDisbandUnit, onGroupArmyTransfer, onSetGroupFormation
+  commandCenter, isSaving = false, extraAction = null, onCreateRootGroup, onTransferFromReserve, onEditGroup, onCreateChild,
+  onConvertGroup, onDeleteGroup, onDisbandUnit, onGroupArmyTransfer, onSetGroupFormation, onConsolidateWeapons
 }) {
   const { childGroups, index, selectedNode: node, simulationId } = commandCenter;
 
@@ -18,6 +20,7 @@ function ArmyNodeActions({
       <div className="army-node-actions">
         {extraAction}
         <GameButton onClick={onCreateRootGroup}>+ Nova grupa/jedinica</GameButton>
+        <ArmyConsolidateWeaponsButton node={node} isSaving={isSaving} onConsolidateWeapons={onConsolidateWeapons} />
       </div>
     );
   }
@@ -80,9 +83,12 @@ function ArmyNodeActions({
           {formationAction.label}
         </GameButton>
       ) : null}
+      <ArmyConsolidateWeaponsButton node={node} isSaving={isSaving} onConsolidateWeapons={onConsolidateWeapons} />
       <ArmyActionMenu label="Jos" items={menuItems} />
       {node.locationName ? <GameButton variant="ghost" to={`/simulations/${simulationId}/map?unit=${node.id}`}>Na mapi</GameButton> : null}
-      <GameButton variant="primary" onClick={() => onBuyWeapon(node)}>Naruci za ovaj cvor</GameButton>
+      {isUnit && onTransferFromReserve ? (
+        <ArmyNodeReserveTransfer unit={node} reserveStacks={commandCenter.reserveStacks ?? []} onPick={onTransferFromReserve} />
+      ) : null}
     </div>
   );
 }

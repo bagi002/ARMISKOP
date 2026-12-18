@@ -20,6 +20,11 @@ function pickBranch(payload) {
   return { branchKind: payload.branchKind || null };
 }
 
+// Rang jedinice pri kreiranju (Issue #364).
+function pickEliteLevel(payload) {
+  return payload.eliteLevel === undefined || payload.eliteLevel === '' ? {} : { eliteLevel: Number(payload.eliteLevel) };
+}
+
 function normalizeCreateGroupPayload(payload) {
   return {
     name: payload.name?.trim(),
@@ -27,7 +32,7 @@ function normalizeCreateGroupPayload(payload) {
     ...pickBranch(payload),
     type: payload.type,
     parentGroupId: payload.parentGroupId ? Number(payload.parentGroupId) : null,
-    ...(payload.type === 'unit' ? pickStaffing(payload) : {})
+    ...(payload.type === 'unit' ? { ...pickStaffing(payload), ...pickEliteLevel(payload) } : {})
   };
 }
 

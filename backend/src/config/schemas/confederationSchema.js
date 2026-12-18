@@ -1,5 +1,6 @@
 import { ensureIndependenceSchema } from './independenceSchema.js';
 import { ensureConfederationCollapseSchema } from './confederationCollapseSchema.js';
+import { ensureConfederationVetoSchema } from './confederationVetoSchema.js';
 
 async function ensureConfederationMembershipSchema(run, all) {
   await run(`
@@ -25,6 +26,7 @@ async function ensureConfederationMembershipSchema(run, all) {
 
   await ensureIndependenceSchema(run, all);
   await ensureConfederationCollapseSchema(run);
+  await ensureConfederationVetoSchema(run);
 }
 
 export { ensureConfederationMembershipSchema };

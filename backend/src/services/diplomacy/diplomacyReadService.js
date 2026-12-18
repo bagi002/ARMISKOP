@@ -2,6 +2,8 @@ import { loadDiplomacyOverview, loadStateRelations } from '../../repositories/di
 import { listHostedEmbassies } from '../embassy/hostedEmbassyService.js';
 import { withRelationDetails } from '../embassy/embassyReadService.js';
 import { loadStateNationalitySummary } from '../nationality/stateNationalitySummary.js';
+import { isAiControlledState } from '../multiplayer/aiStateControl.js';
+import { mapStatePlayers } from '../../repositories/simulationPlayerRepository.js';
 import { loadConfederationMembershipSummary } from './confederationMembershipSummary.js';
 import { loadConfederationMembersStance } from './confederationStanceRead.js';
 import { loadRelationContext } from './relationContextRead.js';
@@ -15,10 +17,19 @@ async function getDiplomacyOverviewRecord(simulationIdValue) {
   return { ...(await loadDiplomacyOverview(simulationId)), ...(await loadOverviewUnification(simulationId)) };
 }
 
+// Tajni dogadjaji (REQ-SW-892) vide se samo na stranici drzave koju gledalac vodi; AI drzava i tudja drzava ih kriju.
+async function hidesPrivateEvents(simulationId, stateId, player) {
+  if (await isAiControlledState(simulationId, stateId)) return true;
+  if (!player) return false;
+  return (await mapStatePlayers(simulationId)).get(stateId) !== player.id;
+}
+
 async function getStateRelationsRecord(simulationIdValue, stateIdValue, { player } = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
-  const record = await loadStateRelations(simulationId, stateId);
+  const record = await loadStateRelations(simulationId, stateId, {
+    hidePrivate: await hidesPrivateEvents(simulationId, stateId, player)
+  });
   if (!record) throw notFoundError('Drzava nije pronadjena u diplomatiji ove simulacije.', 'state_not_found');
   const context = await loadRelationContext(simulationId, stateId, {
     states: record.states,

@@ -1,6 +1,7 @@
 import { neighborIndex } from '../map/hexGrid.js';
 import { distanceKm, holderOf } from './generalGeometry.js';
 import { blocKey } from './generalNeighborThreat.js';
+import { secessionKeyCityWeights, secessionPreparationBorders } from './generalSecessionPosts.js';
 
 const HOSTILE_RELATION = -60;
 const BORDER_CITY_KM = 80;
@@ -50,15 +51,16 @@ function reinforcedBorders(world, goals) {
 }
 
 function buildCityPosts(world, goals) {
-  const borders = reinforcedBorders(world, goals);
+  const borders = [...reinforcedBorders(world, goals), ...secessionPreparationBorders(world)];
+  const keyCities = secessionKeyCityWeights(world);
   return world.cities
     .filter((city) => world.ownStates.has(holderOf(world, city.cell)))
     .map((city) => {
       const nearby = borders.filter(({ cells }) => cells.some((cell) => distanceKm(world, city.cell, cell) <= BORDER_CITY_KM));
       return {
         cityId: city.id, center: city.cell, label: city.name,
-        weight: Math.max(1, ...nearby.map(({ weight }) => weight)),
-        reasons: nearby.map(({ reason }) => reason),
+        weight: Math.max(1, keyCities.get(city.id)?.weight ?? 1, ...nearby.map(({ weight }) => weight)),
+        reasons: [...nearby.map(({ reason }) => reason), ...(keyCities.has(city.id) ? [keyCities.get(city.id).reason] : [])],
         count: 0, quota: 0
       };
     })

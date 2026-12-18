@@ -1,13 +1,15 @@
 import {
+  consolidateSimulationArmyWeapons,
   pullSimulationArmyGroupFromLessElite,
   refillSimulationArmyGroup,
+  resortSimulationArmyByElite,
   setSimulationArmyGroupEliteLevel,
   transferSimulationArmyWeaponStack,
   upgradeSimulationArmyGroupFromReserve
 } from '../api/armyStructureApi';
 import { resolveEliteLabel } from '../../../shared/weapons/unitElitePolicy.js';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
-import { describeEliteLevel, describeElitePull, describeRefill, describeReserveSend, describeUpgrade } from '../utils/armyNoticeUi';
+import { describeConsolidation, describeEliteLevel, describeElitePull, describeEliteResort, describeRefill, describeReserveSend, describeUpgrade } from '../utils/armyNoticeUi';
 import { resolveReserveTransferPlan } from '../utils/armyQuickTransferUi';
 
 const QUICK_ACTION_OPTIONS = Object.freeze({ closeModals: false, useModalError: false });
@@ -41,8 +43,20 @@ function resolveArmyQuickActionHandlers({ simulationId, armyId, army, runArmyMut
   const upgradeNode = (node) =>
     runForNode(node, upgradeSimulationArmyGroupFromReserve, describeUpgrade(node, resolveArmyGroupDisplayName(node)));
 
-  const pullNodeFromLessElite = (node) =>
-    runForNode(node, pullSimulationArmyGroupFromLessElite, describeElitePull(node, resolveArmyGroupDisplayName(node)));
+  // Cijela vojska: jedan poziv sa globalnim redoslijedom po elitnosti (ne grupa po grupa), jedinica/holding: njegovo podstablo.
+  const pullNodeFromLessElite = (node) => (node.isArmyRoot
+    ? runArmyMutation(
+      () => resortSimulationArmyByElite(simulationId, armyId),
+      { ...QUICK_ACTION_OPTIONS, successMessage: describeEliteResort }
+    )
+    : runForNode(node, pullSimulationArmyGroupFromLessElite, describeElitePull(node, resolveArmyGroupDisplayName(node))));
+
+  // Cijela vojska se grupise jednim pozivom (jedinice se mijenjaju komade medju svim korijenskim grupama).
+  const consolidateNode = (node) =>
+    runArmyMutation(
+      () => consolidateSimulationArmyWeapons(simulationId, armyId, node.isArmyRoot ? null : node.id),
+      { ...QUICK_ACTION_OPTIONS, successMessage: describeConsolidation(node, resolveArmyGroupDisplayName(node)) }
+    );
 
   const setGroupEliteLevel = (group, eliteLevel) =>
     runArmyMutation(
@@ -71,7 +85,7 @@ function resolveArmyQuickActionHandlers({ simulationId, armyId, army, runArmyMut
     );
   };
 
-  return { pullNodeFromLessElite, refillNode, sendStackToReserve, setGroupEliteLevel, upgradeNode };
+  return { consolidateNode, pullNodeFromLessElite, refillNode, sendStackToReserve, setGroupEliteLevel, upgradeNode };
 }
 
 export { resolveArmyQuickActionHandlers };

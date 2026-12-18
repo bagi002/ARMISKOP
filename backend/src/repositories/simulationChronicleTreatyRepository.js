@@ -17,9 +17,8 @@ const CHRONICLE_KINDS = Object.freeze({
   // Provjera ispunjenja zahtjeva (REQ-SW-876, REQ-SW-877).
   confederation_budget_request_fulfilled: 25,
   confederation_budget_request_partial: 30,
-  confederation_budget_request_unfulfilled: 50,
-  // Dogovor republika o zajednickom izlasku iz KF (Issue #338, REQ-SW-862).
-  secession_pact: 50
+  confederation_budget_request_unfulfilled: 50
+  // Dogovor republika o izlasku iz KF (secession_pact) nije javna vijest (Issue #374, REQ-SW-892).
 });
 
 async function listTreatyChronicleEvents(simulationId, turnNumber) {

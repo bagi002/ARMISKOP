@@ -14,7 +14,7 @@ import { answerAiStateOffers } from './aiDiplomacyService.js';
 // 4) sto i dalje ceka (npr. greska pravila) odbija se, da ne zavrsi u redu igraca.
 const INCOMING_KINDS = new Set([
   'peace_offer', 'credit_request', 'credit_offer', 'confederation_join',
-  'confederation_rights_demand', 'independence_response', 'confederation_admission_offer'
+  'confederation_rights_demand', 'independence_response', 'confederation_admission_offer', 'secession_pact_offer'
 ]);
 
 async function answerAiPhase(label, phase) {

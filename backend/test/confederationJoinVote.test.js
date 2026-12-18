@@ -94,7 +94,7 @@ test('glas protiv obara prijem, a prisilna potvrda ne zaobilazi glasanje', async
   await answerPendingDecision(world.simulationId, world.confederationId, world.joinId, 'confirm');
   const join = await world.decision(world.joinId);
   assert.equal(join.status, 'failed');
-  assert.match(join.result_note, /1\/3 za, treba 2/);
+  assert.match(join.result_note, /5\/15 za, treba 10/);
   assert.equal(await world.isMember(), false);
 });
 

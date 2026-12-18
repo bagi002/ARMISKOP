@@ -14,6 +14,7 @@ import { loadJoinTally } from '../confederation/joinVoteService.js';
 import { uprisingAccessionBlock } from '../../repositories/confederation/uprisingConfederationRepository.js';
 import { isAtWar, sharesConfederationNation } from '../foreign/foreignConfederationKinship.js';
 import { executeAdmissionOffer } from '../confederation/uprisingAdmissionExecutor.js';
+import { executeSecessionPactOffer } from '../confederation/secessionPactOffer.js';
 
 // Izvrsioci odluka ministara finansija i spoljnih poslova (REQ-SW-427, REQ-SW-428, REQ-SW-441);
 // rade unutar transakcije odgovora na odluku, pa obicne greske postaju WarError (status failed).
@@ -111,6 +112,8 @@ const CABINET_DECISION_EXECUTORS = Object.freeze({
   confederation_join: executeConfederationJoin,
   // Ustanici prihvataju ponudu prijema konfederacije (REQ-SW-806).
   confederation_admission_offer: executeAdmissionOffer,
+  // Dogovor republika o zajednickom izlasku nastaje samo kad ga igrac prihvati (Issue #371).
+  secession_pact_offer: executeSecessionPactOffer,
   // Glas clanice koju vodi igrac (REQ-SW-733): samo se biljezi, broji ga prijem.
   confederation_join_vote: async (_simulationId, decision) => `Glas ZA prijem: ${decision.payload.memberName}.`,
   // Glas igraca-clanice o nezavisnosti (REQ-SW-802): potvrda = mirni razlaz; odbijanje = rat (bez izvrsioca).

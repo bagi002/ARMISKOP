@@ -98,12 +98,17 @@ function PendingDecisionActions({ decision, busy, canEdit, onAnswer, onDefer = n
     return <RightsProposeActions decision={decision} busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
   }
   // Glas o nezavisnosti clanice (REQ-SW-802): potvrda = mirni razlaz, odbijanje = rat.
+  // Veto (REQ-SW-897): jednom u dvije godine obara ishod glasanja koji se navede; tada vazi suprotan odgovor.
   if (decision.kind === INDEPENDENCE_VOTE_KIND) {
     return (
       <div className="gov-decision-actions">
         <div className="gov-decision-buttons">
           <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>Glasaj za mirni razlaz</GameButton>
           <GameButton variant="danger" disabled={busy} onClick={() => onAnswer('reject')}>Glasaj za rat</GameButton>
+          <GameButton variant="ghost" disabled={busy} title="Obara mirni razlaz bez obzira na glasanje; vazi rat. Jednom u dvije godine."
+            onClick={() => onAnswer('veto', { vetoOutcome: 'peaceful' })}>Veto na mirni razlaz</GameButton>
+          <GameButton variant="ghost" disabled={busy} title="Obara rat bez obzira na glasanje; vazi mirni razlaz. Jednom u dvije godine."
+            onClick={() => onAnswer('veto', { vetoOutcome: 'war' })}>Veto na rat</GameButton>
         </div>
       </div>
     );
@@ -114,7 +119,10 @@ function PendingDecisionActions({ decision, busy, canEdit, onAnswer, onDefer = n
       <div className="gov-decision-buttons">
         <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>{isVote ? 'Glasaj za' : 'Prihvati'}</GameButton>
         <GameButton variant="ghost" disabled={busy} onClick={() => onAnswer('reject')}>{isVote ? 'Glasaj protiv' : 'Odbij'}</GameButton>
-        {isVote ? null : deferButton}
+        {isVote ? (
+          <GameButton variant="ghost" disabled={busy} title="Obara prijem bez obzira na glasanje. Jednom u dvije godine."
+            onClick={() => onAnswer('veto')}>Veto</GameButton>
+        ) : deferButton}
       </div>
     </div>
   );

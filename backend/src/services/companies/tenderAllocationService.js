@@ -1,7 +1,7 @@
 import { findTender, setTenderAllocation } from '../../repositories/simulationTenderRepository.js';
 import { conflictError, notFoundError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
-import { allocateContract, ensureDistributionMatches, parseHoldingDistribution } from './contractAllocationService.js';
+import { allocateContract, ensureDistributionMatches, ensureReserveOnly, parseHoldingDistribution } from './contractAllocationService.js';
 import { validateArmyTarget } from './procurementService.js';
 
 // Raspored tendera odmah po izboru ponude (REQ-SW-295): dodeljen tender je ugovor drzave.
@@ -20,6 +20,7 @@ async function allocateTender(simulationIdValue, tenderIdValue, payload = {}) {
   const groupId = parsePositiveInteger(payload.groupId, 'Jedinica');
   const holdingDistribution = parseHoldingDistribution(payload.holdingDistribution);
   await validateArmyTarget(simulationId, { armyId: tender.armyId, stateId: tender.stateId, groupId, holdingDistribution });
+  await ensureReserveOnly(simulationId, tender.armyId, groupId, holdingDistribution);
   await ensureDistributionMatches(simulationId, { quantity: tender.quantity, armyId: tender.armyId }, groupId, holdingDistribution);
   await setTenderAllocation(tender.id, { groupId, holdingDistribution });
   return findTender(simulationId, tender.id);

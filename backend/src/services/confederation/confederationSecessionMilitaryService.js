@@ -40,17 +40,21 @@ async function loadSecessionMilitaryPressure(simulationId, confederationStateId)
 }
 
 // Stav republika za raspored vojske KF (Issue #339, REQ-SW-865): zelja za nezavisnoscu, sklonost jakoj KF
-// i odnos KF-republika. Prazna lista za vojsku koja nije KF.
+// i odnos KF-republika, uz vojnu snagu republike i KF u poenima (Issue #375, REQ-SW-893). Prazna lista za vojsku koja nije KF.
 async function loadMemberGarrisonStance(simulationId, confederationStateId) {
   return cachedInPhase(`kfMemberGarrison:${simulationId}:${confederationStateId}`, async () => {
     if (!(await isConfederationState(simulationId, confederationStateId))) return [];
     const members = await listConfederationRules(simulationId, confederationStateId);
     const relationOf = await loadRelationLookup(simulationId);
+    const pointsByStateId = await loadLatestArmyPoints(simulationId);
+    const federalPoints = Number(pointsByStateId.get(Number(confederationStateId)) ?? 0);
     return members.map((member) => ({
       stateId: member.stateId,
       name: member.name,
       independenceDesire: member.independenceDesire,
       powerBias: member.powerBias,
+      armyPoints: Number(pointsByStateId.get(Number(member.stateId)) ?? 0),
+      federalPoints,
       relation: relationOf(confederationStateId, member.stateId)
     }));
   });

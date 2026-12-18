@@ -213,6 +213,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       budzeta preporucuje republici po kasama (sada -> preporuka, zbir 100%). Preporuka se ne prihvata niti odbija i
       nema posljedica na odnos; AI premijer republike je uvazava dok vazi, a igrac je vidi na Ekonomiji republike ->
       Budzeti (kartica "Preporuka KF")
+    - KF cuva vojni budzet kada prihod padne (Issue #360, REQ-SW-885): ako je ocekivani priliv manji nego u
+      prethodnom primijenjenom ciklusu, premijer KF dize procenat Vojske (najvise 50%) dok vojska ne dobije isti
+      iznos po potezu; razliku daju infrastruktura i industrija, pa obrazovanje, pa spoljne obaveze (ne ispod obaveza)
     - igrac koji vodi KF salje preporuku i rucno (Issue #345, REQ-SW-873..878): Ekonomija KF -> Konfederacija ->
       kartica "Budzetske preporuke republikama" (izbor kasa: infrastruktura, fabrike, obrazovanje i univerziteti;
       preporucene su oznacene sa *). Obrazovanje se preporucuje po upravljanju univerzitetima (autonomija x1.3,
@@ -294,6 +297,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     pregled rizika (separatisticke, prosjecna zelja, najrizicnija clanica) i sve clanice; Pravila republika
     prikazuju stav samo za citanje. AI premijer KF balansira zahtjeve (sto manje prava, ustupak pri masovnoj klimi
     "jace republike", prioritet opstanka KF);
+    **tezina glasa i veto** (REQ-SW-897): u glasanjima KF (prijem clanice, ustanici, odgovor na nezavisnost)
+    republika ima poslanike prema snazi (`max(1, round(snaga / 10))`, 1-10) i prikazuje se kao "N poslanika" na
+    kartici Stav clanica; svaka republika ima i veto jednom u dvije godine (8 poteza) koji obara odluku KF;
+    igrac ga bira na odluci glasanja, AI samo kada joj odluka jako steti;
     **raspored stava** (REQ-SW-670): scenario po clanici moze dati `stanceSchedule`
     (`[{ "fromYear": 1967, "toYear": 1971, "powerBias": -30, "independenceDesire": 50 }]`); dok clanicu vodi AI,
     stav se svaki potez pomjera najvise 3 boda ka cilju aktivnog raspona; igraceva clanica se ne pomjera;
@@ -1651,7 +1658,7 @@ Holding grupa na vrhu vojske moze biti vid vojske (polje "Vid vojske" u modalu g
 
 Kada nema rata, AI general (Kretanje i borba) daje svakoj slobodnoj aktivnoj i rezervnoj kopnenoj jedinici (bataljonu) njen garnizon. Prvi garnizon je bazni grad vojske (prijestonica), zatim gradovi najudaljeniji od vec pokrivenih, pa visak po opterecenju, a granicu pojacava uz odnos od -60 ili losiji, ili prema meti pripreme napada. Pregled i izvjestaj poteza pokazuju pokrivene gradove, zadrzane i nove garnizone i razlog pojacanja. Avijacija i helikopteri u miru idu rebase-om po gradovima i vazduhoplovnim bazama; u ratu van dometa sektora premjestaju se ka frontu sa najmanje vazduhoplovnog pokrica (REQ-SW-535). Formacije su teritorijalne. Drzava je u miru podijeljena na **vojne okruge** (otprilike jedan na 3 kopnene jedinice; sjediste prvog je prijestonica). Svaki okrug dobija jednak dio jedinica rasporedjenih po svojim gradovima, a brigada nastaje od jedinica istog okruga i ostaje u njemu (REQ-SW-812, Issue #236/#242). RV i PVO se rasporedjuje nezavisno od KoV i pokriva cijelu zemlju: bataljoni PVO ne ulaze u okruge, prvi je u prijestonici, a svaki sledeci u gradu najdaljem od vec pokrivenih; formacije RV i PVO nisu vezane za okrug ni razmak (REQ-SW-817, #260). Drzava nastoji da su joj jedinice uvijek grupisane: ostatak okruga cini manju brigadu (npr. pjesadija i artiljerija), a jedinica bez ikakvog partnera ide u najblizu brigadu (Issue #246). Divizija ili armija ne nastaje ako bi bila razbacana preko dvostrukog radijusa. Divizija (300 km) i armija (600 km) nastaju od susjednih formacija. Nova jedinica se grupise tek kad dobije garnizon, a divizija ili armija ciji su garnizoni razmaknuti vise od dvostrukog radijusa se rasformira. Pregled poteza navodi okruge, sjedista i broj jedinica po okrugu. Nove jedinice regrutacije odmah ulaze u KoV ili RV i PVO; orfan jedinice sa vrha se u reorganizaciji premjestaju u vid. U miru nema udjela snage zarobljenog u baznom gradu. Ponasanje se iskljucuje parametrom "U miru rasporedi jedinice po gradovima".
 
-**Vojska konfederacije i stanje u republikama (REQ-SW-865, REQ-SW-866, Issue #339).** KF u miru drzi vise jedinica u republikama sa visokom zeljom za nezavisnoscu i losim odnosom prema KF, a manje u lojalnim. Napetost republike je 0.65 x zelja (30% -> 0, 80% -> 1) + 0.35 x odnos (+10 -> 0, -60 -> 1); faktor gradova je 1 + 0.9 x napetost (najvise 1.9), a lojalna republika (bez napetosti, powerBias bar 15) ima 0.7. Okrug dobija udio jedinica srazmjeran faktoru, ali najmanje 2 jedinice, a grad uz neprijateljsku granicu ne pada ispod tezine 1. Izvjestaj generala ima belesku "Unutrasnja sigurnost KF". U ratu KF iz rezerve drzi po jednu jedinicu u sredisnjem gradu do 3 republike sa napetoscu bar 0.5 koje nisu strana u ratu (najvise pola rezerve).
+**Vojska konfederacije i stanje u republikama (REQ-SW-865, REQ-SW-866, Issue #339).** KF u miru drzi vise jedinica u republikama sa visokom zeljom za nezavisnoscu i losim odnosom prema KF, a manje u lojalnim. Napetost republike je 0.65 x zelja (30% -> 0, 80% -> 1) + 0.35 x odnos (+10 -> 0, -60 -> 1); faktor gradova je 1 + 0.9 x napetost (najvise 1.9), a lojalna republika (bez napetosti, powerBias bar 15) ima 0.7. Okrug dobija udio jedinica srazmjeran faktoru, ali najmanje 2 jedinice, a grad uz neprijateljsku granicu ne pada ispod tezine 1. Izvjestaj generala ima belesku "Unutrasnja sigurnost KF". U ratu KF iz rezerve drzi po jednu jedinicu u sredisnjem gradu do 3 republike sa napetoscu bar 0.5 koje nisu strana u ratu (najvise pola rezerve). **Vojna snaga republike (REQ-SW-893, Issue #375):** dio napetosti od zelje mnozi se mnoziocem snage: 0.4 za republiku bez vojske, pa logaritamski raste (3% snage KF ~0.82, vise nego duplo; 10% ~1.13; pola snage KF i vise 1.6); republika bez zelje (do 30%) ne postaje prijetnja samo zbog snage, a faktor je najvise 2.25. Beleska navodi snagu vojske republike u procentima vojske KF.
 
 ## Konfederacija u vojnim vijestima hronike (REQ-007, REQ-SW-468)
 
@@ -1828,6 +1835,11 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   sa lojalnim clanicama, +5 p.p. po savezniku i po stranoj drzavi sa odnosom >= 25 (najvise po 3). Ispod 40% ceka.
   Dok ceka (zelja >= 70%, odnos < 30) lobira: saveznici +2 odnosa i +1 zelje (do 70%), dogovor o zajednickom izlasku
   (+5, u hronici), tri strane drzave +3. Kad saveznik iz dogovora proglasi, ostali ga slijede 6 poteza vec od 50%.
+- Priprema za nezavisnost (Issue #378, REQ-SW-896): AI republika sa zeljom >= 60% i odnosom < 30 se priprema postepeno
+  (jacina raste do 1/8 po potezu, pun nivo poslije 8 poteza). U miru joj zelja kase Vojska raste do +30% i drzi rezervu
+  do 20% granice zelje; general jaca garnizone uz granicu sa KF i clanicama (do 1.8x) i u 3 najveca grada (do 1.5x).
+  Redovno proglasenje ceka dok spremnost (65% snaga prema KF, cilj 40% ukupne snage; 35% rezerva, cilj 1 prihod poteza)
+  nije bar 70 ili ne istekne 6 poteza pripreme; pogodan trenutak i talas bloka je zaobilaze. Republika igraca se ne dira.
 - Popravka zatecene partije BALKANIKA (253): `node backend/scripts/repairCroatiaWar253.js` (plan), sa `--apply` upis
   uz kopiju baze. Igra mora biti ugasena.
 
@@ -2141,7 +2153,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.13.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.14.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
@@ -2899,10 +2911,17 @@ Pregled vojske prikazuje sve troskove po potezu: pokazatelj "Troskovi / potez" (
 Tabela vojski, tabela drzava i panel vojski na stranici drzave prikazuju vojnike odvojeno: "Aktivni vojnici" i "Rez. sastav". Naoruzanje jedinica u rezervnom sastavu ulazi u poene vojske i drzave sa 60% (Rezerva i dalje sa 0%), jer rezervni sastav ne ide u bitke dok se ne aktivira. Poeni na stranici same vojske ostaju nominalni.
 
 ## Elitnost jedinica (REQ-013, REQ-SW-488, REQ-SW-489)
-Svaka jedinica ima elitnost od 1 do 4 (Redovna, Veteranska, Elitna, Gardijska), koja se bira na traci formacije izabrane jedinice; na borbenom rasporedu se vidi kao zvjezdice. Novo naoruzanje bez rucne raspodjele prvo popunjava najelitnije jedinice, pa sledeci nivo. Dugme "Uzmi jace iz manje elitnih" mijenja najslabije naoruzanje jedinice za jace iste kategorije iz jedinica nize elitnosti (ista zona, van bitke), a slabije im vraca komad za komad. Jedinica moze uci u rezervni sastav i dok joj naoruzanje jos stize; ono po dolasku postaje dio rezervnog sastava.
+Svaka jedinica ima elitnost od 1 do 4 (Redovna, Veteranska, Elitna, Gardijska), koja se bira na traci formacije izabrane jedinice; na borbenom rasporedu se vidi kao zvjezdice. Novo naoruzanje bez rucne raspodjele prvo popunjava najelitnije jedinice, pa sledeci nivo. Dugme "Uzmi jace iz manje elitnih" mijenja najslabije naoruzanje jedinice za jace iste kategorije iz jedinica nize elitnosti (ista zona, van bitke), a slabije im vraca komad za komad. Isto dugme postoji i na holdingu (njegove jedinice uzimaju iz manje elitnih), a na cijeloj vojsci dugme "Presortiraj vojsku po elitnosti" radi kompletno presortiranje (najelitnije jedinice prve dobijaju najjace naoruzanje). Jedinica moze uci u rezervni sastav i dok joj naoruzanje jos stize; ono po dolasku postaje dio rezervnog sastava.
 
 - `PUT /api/simulations/:simulationId/armies/:armyId/groups/:groupId/elite` - `{ "eliteLevel": 1-4 }`
 - `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/pull-from-less-elite` - zamjena iz manje elitnih jedinica
+- `POST /api/simulations/:simulationId/armies/:armyId/resort-by-elite` - kompletno presortiranje cijele vojske po elitnosti
+
+## Grupisanje naoruzanja po tipu (REQ-013, REQ-SW-895)
+Dugme "Grupisi naoruzanje po tipu" uz akcije izabranog cvora (jedinica, holding ili cijela vojska) preraspodjeljuje naoruzanje tako da svaka jedinica ima sto manje razlicitih tipova (umjesto jedne jedinice sa desetinama razlicitih modela). Komadi mijenjaju mjesta komad za komad medju jedinicama iste zone, pa kolicine po jedinici i popunjenost formacije ostaju iste. Ne dira Rezervu, jedinice u prelazu ili u bici i komade u prebacivanju.
+
+- `POST /api/simulations/:simulationId/armies/:armyId/consolidate-weapons` - cijela vojska
+- `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/consolidate-weapons` - jedinica ili holding
 
 ## Nivo jedinica na mapi (REQ-013, REQ-SW-490)
 Uz lijevu ivicu mape bira se koji nivo jedinica se vidi: Bataljoni, Brigade, Divizije, Armije ili Po zumu. Izabrani nivo vazi pri svakom zumu (manje jedinice se spajaju u formaciju tog nivoa); "Po zumu" vraca staro ponasanje. Podrazumijevano su Brigade, a izbor se pamti u pregledacu.
@@ -2932,6 +2951,8 @@ General razvija cijelu vojsku po ciljnom sastavu rodova: svaka vojska dobija vaz
 General popunjava jedinice iz Rezerve kada im fali bilo koja kategorija naoruzanja (i u rezervnom sastavu), ponude na tender ne broji kao isporuke, a mirnodopsku snagu mjeri i prema jacini stranih susjeda; susjedna clanica konfederacije vrijedi koliko vojska konfederacije (REQ-SW-499).
 
 Trka u naoruzanju: general prati druge drzave i susjede ne samo po poenima, nego i po broju ljudi i po svakoj kategoriji teskog naoruzanja (tenkovi, oklop, artiljerija, PVO, helikopteri, avioni); nove jedinice su rodovi koji najvise zaostaju, a rod bez ponude na marketu i bez dovoljno naoruzanja u Rezervi i ugovorima ne ulazi u plan, pa novac vojske ne ostaje neiskoriscen. Kupovina i regrutacija u izvjestaju navode u cemu drzava zaostaje (imamo/cilj) (REQ-SW-503).
+
+Rival u trci naoruzanja (Issue #367, REQ-SW-886): drzava u miru postepeno prati jaku susjednu silu slicne velicine (teritorija bar 60% njene, odnos ispod 40): cilj je 85% snage rivala (100% kod neprijateljskog odnosa) puta odnos teritorija, a jedan korak trazi najvise +20% iznad sadasnje snage. Mala drzava ne juri mnogo vecu (npr. Makedonija Grcku).
 
 General raspisuje tender samo kada za kategoriju nema nijedne ponude na marketu i odmah sam bira ponudu (prvo gotov proizvod, pa razvoj novog modela); bez prihvatljive ponude tender ceka rok (REQ-SW-504).
 
