@@ -4,7 +4,8 @@ import { resolveTerritorySettlement, normalizeDefeatedFront } from '../combat/te
 import { parseJson } from '../models/simulationMapModel.js';
 import { returnAlliedTerritory } from './simulationAlliedTerritoryRepository.js';
 import { syncSimulationCities } from './simulationCitySeedRepository.js';
-import { finalizeMapWarChanges, transferMapTerritory } from './simulationMapMutationRepository.js';
+import { finalizeMapWarChanges } from './simulationMapFinalizeRepository.js';
+import { transferMapTerritory } from './simulationMapMutationRepository.js';
 import { settleContactBattle } from './contactBattles/contactBattleEndRepository.js';
 import { clearReleasedBattleOrders } from './movement/releasedOrderRepository.js';
 

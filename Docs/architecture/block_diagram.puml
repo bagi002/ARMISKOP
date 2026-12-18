@@ -3672,4 +3672,8 @@ component "unitDisplayAnchor.resolveFormationAnchor (REQ-SW-924/925)" as Formati
 component "mapMarkerPainter.resolveUnitEntries (kes po sceni i nivou)" as UnitEntries924
 UnitEntries924 --> FormationAnchor924 : grid + scene.holderByCell (kontrola celija)
 
+' REQ-SW-944: polje trece drzave poslije mira (Issue #428)
+component "simulationMapFinalizeRepository.finalizeMapWarChanges" as MapFinalize944
+component "shared/map/warChangeSettlement" as WarChange944
+MapFinalize944 --> WarChange944 : priznaj / vrati / zadrzi
 @enduml
