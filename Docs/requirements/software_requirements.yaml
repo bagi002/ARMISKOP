@@ -16357,7 +16357,12 @@
     jedinica bez naredjenja u ovom potezu (nije dodijeljena sektoru, rezervi ni unutrasnjoj sigurnosti)
     koja jos ima nedovrseno naredjenje generala move/attack iz ranijeg plana vise ne ide po starom putu: na
     svojoj teritoriji dobija "drzi" (hold), van nje ide u najblizi svoj grad. Naredjenja igraca/GM-a,
-    garnizoni i izvrsena naredjenja se ne diraju. UN je izuzet.
+    garnizoni i izvrsena naredjenja se ne diraju. UN je izuzet. Issue #409: (2) vazi i za ustanicku vojsku
+    (REQ-SW-882): blok bez garnizona, napada ni pojacanja dobija isto pravilo; kada drzava nema nijedan svoj
+    grad, jedinica bez zadatka van svoje teritorije staje (hold). (3) Kada se jedinica pusti iz bitke (kraj
+    bitke, bitka susreta, mir ili povlacenje trece drzave), njen nedovrseni nalog generala ili nalog bez
+    autora (nije prinudni, nije igraca/GM-a) se brise, pa kretanje u istom potezu ne nastavlja stari put;
+    general joj u svom potezu daje nov zadatak. Dobrovoljno povlacenje i pretvaranje u holding se ne diraju.
 
 - id: REQ-SW-904
   name: Ustanici napadaju samo obliznje gradove
@@ -16441,7 +16446,12 @@
     tek kada su upisani svi izlasci, svako polje koje treca drzava drzi (ili je njeno, a drzi ga drugi) i
     vise nije u aktivnom sukobu vraca se zvanicnom vlasniku zajedno sa km2, pa se gradovi uskladjuju.
     Ratni plijen se ne priznaje. U odnosima se upisuje dogadjaj independence_withdrawal (sa brojem vracenih
-    polja, jednom po drzavi), koji je i vijest hronike. Postupak je idempotentan.
+    polja, jednom po drzavi), koji je i vijest hronike. Postupak je idempotentan. Issue #409: povlacenje se
+    poziva i na pocetku obracuna poteza, prije provjere i obracuna bitaka, kao i prije pregleda bitaka za
+    odobravanje i podrazumijevanih odobrenja u partiji sa vise igraca, pa prvi potez vise ne obracunava rat
+    trece drzave. Bitka zatvorena povlacenjem dobija razlog foreign_withdrawal ("Povlacenje trece drzave iz
+    rata"), a njena angazovanja razlog oslobadjanja foreign_withdrawal; hronika navodi povlacenje umjesto
+    mira. Mirovni sporazum i dalje koristi peace_agreement.
 
 - id: REQ-SW-907
   name: Pomoc trecih drzava u ratovima za nezavisnost (novac, naoruzanje, dobrovoljci)
@@ -16462,3 +16472,5 @@
     daje +2 odnosa sa primaocem i -2 sa protivnikom; upisuje se dogadjaj independence_aid (i
     independence_volunteers), vidljiv u istoriji odnosa i kao vijest hronike; novac se u hronici vidi i
     kao poklon drzavi.
+    Issue #409: dobrovoljac je najmanji spreman KOPNENI bataljon; avijacija, helikopteri i PVO (RV i PVO)
+    nisu kandidati i ne ulaze u prag od 4 spremna bataljona.

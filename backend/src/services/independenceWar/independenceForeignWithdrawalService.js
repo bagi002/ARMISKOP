@@ -11,6 +11,8 @@ import {
 } from '../../repositories/simulationWarPeaceWriteHelpers.js';
 import { bumpWarVersion, loadActiveWarContext, withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 
+const BATTLE_WITHDRAWAL_REASON = 'foreign_withdrawal';
+
 // Bezbjedan prelaz za ratove u koje su trece drzave usle prije REQ-SW-905 (REQ-SW-906): treca drzava
 // izlazi iz rata za nezavisnost / ustanka bez mirovnog sporazuma i bez ratnog plijena. Zauzete celije
 // se vracaju zvanicnim vlasnicima (status quo ante), bitke sa njenim jedinicama se poravnavaju, a
@@ -38,8 +40,9 @@ async function withdrawFromWars(simulationId, plan) {
   const reported = new Set();
   for (const { rule, rows, simulation } of plan) {
     const participantIds = rows.map((row) => Number(row.id));
-    await releaseParticipantEngagements(rule.warId, participantIds, simulation.turnNumber);
-    await settleBattlesAffectedByExits(rule.warId, participantIds, simulation);
+    // Poseban razlog: bitka nije zatvorena mirom nego povlacenjem trece drzave (Issue #409).
+    await releaseParticipantEngagements(rule.warId, participantIds, simulation.turnNumber, BATTLE_WITHDRAWAL_REASON);
+    await settleBattlesAffectedByExits(rule.warId, participantIds, simulation, BATTLE_WITHDRAWAL_REASON);
     await closeStaleAllianceCalls(rule.warId, simulation.turnNumber);
     await bumpWarVersion(rule.warId);
     for (const row of rows) {
@@ -74,4 +77,15 @@ async function withdrawForeignParticipants(simulationId) {
   });
 }
 
-export { withdrawForeignParticipants };
+// Prije pregleda i obracuna bitaka (Issue #409): treca drzava se povlaci na pocetku poteza, pa prvi potez
+// vise ne obracunava njen rat. Idempotentno; greska ne obara pregled ni obracun poteza.
+async function withdrawForeignParticipantsBeforeBattles(simulationId) {
+  try {
+    return await withdrawForeignParticipants(simulationId);
+  } catch (error) {
+    console.error('Trece drzave nisu povucene prije obracuna bitaka:', error);
+    return { withdrawn: [], returned: [] };
+  }
+}
+
+export { withdrawForeignParticipants, withdrawForeignParticipantsBeforeBattles };

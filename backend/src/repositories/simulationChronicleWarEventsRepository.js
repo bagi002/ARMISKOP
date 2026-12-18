@@ -22,7 +22,9 @@ async function listBattleEndEvents(simulationId, fromTurn) {
   );
   return rows.map((row) => {
     const transfer = Number(row.territory_transfer ?? 0);
-    const settled = row.completion_reason === 'war_completed' || row.completion_reason === 'peace_agreement';
+    // Povlacenje trece drzave (Issue #409) zatvara bitku bez mira, ali takodje bez ishoda na bojistu.
+    const withdrawal = row.completion_reason === 'foreign_withdrawal';
+    const settled = withdrawal || row.completion_reason === 'war_completed' || row.completion_reason === 'peace_agreement';
     return {
       key: `battle_end:${row.id}`,
       type: 'battle_end',
@@ -36,7 +38,8 @@ async function listBattleEndEvents(simulationId, fromTurn) {
         defender: { id: row.defender_state_id, name: row.defender_state_name },
         outcome: row.outcome ?? 'stalemate',
         territory: transfer,
-        settled
+        settled,
+        withdrawal
       }
     };
   });

@@ -1,8 +1,10 @@
 import { all, run } from '../config/database.js';
 import { resolveCeasefireEnd } from '../combat/warLifecyclePolicy.js';
 import { settleBattle } from './simulationBattleSettlementRepository.js';
+import { clearReleasedParticipantOrders } from './movement/releasedOrderRepository.js';
 
-async function releaseParticipantEngagements(warId, participantIds, turnNumber) {
+// releaseReason: 'peace_agreement' (mir) ili 'foreign_withdrawal' (povlacenje trece drzave, Issue #409).
+async function releaseParticipantEngagements(warId, participantIds, turnNumber, releaseReason = 'peace_agreement') {
   if (participantIds.length === 0) {
     return;
   }
@@ -11,13 +13,14 @@ async function releaseParticipantEngagements(warId, participantIds, turnNumber) 
   await run(
     `
       UPDATE simulation_battle_engagements
-      SET status = 'released', released_turn_number = ?, release_reason = 'peace_agreement'
+      SET status = 'released', released_turn_number = ?, release_reason = ?
       WHERE status = 'active'
         AND participant_id IN (${placeholders})
         AND battle_id IN (SELECT id FROM simulation_battles WHERE war_id = ? AND status = 'active');
     `,
-    [turnNumber, ...participantIds, warId]
+    [turnNumber, releaseReason, ...participantIds, warId]
   );
+  await clearReleasedParticipantOrders(participantIds, turnNumber);
 }
 
 async function markParticipantsExited(participantIds, agreementId, simulation, exitReason) {
@@ -57,7 +60,7 @@ async function countActiveEngagementsBySide(battleId) {
   return countsBySide;
 }
 
-async function settleBattlesAffectedByExits(warId, exitedParticipantIds, simulation) {
+async function settleBattlesAffectedByExits(warId, exitedParticipantIds, simulation, completionReason = 'peace_agreement') {
   const exitedIds = new Set(exitedParticipantIds.map(Number));
   const battleRows = await all(
     `
@@ -77,7 +80,7 @@ async function settleBattlesAffectedByExits(warId, exitedParticipantIds, simulat
     const sideWithoutForces = engagementCounts.attacker === 0 || engagementCounts.defender === 0;
 
     if (leadingActorExited || sideWithoutForces) {
-      await settleBattle(battleRow, { completionReason: 'peace_agreement', simulation });
+      await settleBattle(battleRow, { completionReason, simulation });
       settledBattleIds.push(Number(battleRow.id));
     }
   }

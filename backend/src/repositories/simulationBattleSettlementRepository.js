@@ -6,6 +6,7 @@ import { returnAlliedTerritory } from './simulationAlliedTerritoryRepository.js'
 import { syncSimulationCities } from './simulationCitySeedRepository.js';
 import { finalizeMapWarChanges, transferMapTerritory } from './simulationMapMutationRepository.js';
 import { settleContactBattle } from './contactBattles/contactBattleEndRepository.js';
+import { clearReleasedBattleOrders } from './movement/releasedOrderRepository.js';
 
 async function applyTerritoryTransfer(gainingStateId, losingStateId, amount) {
   if (amount <= 0 || gainingStateId === null || losingStateId === null) {
@@ -43,6 +44,7 @@ async function releaseBattleEngagements(battleId, turnNumber, releaseReason = 'b
     `,
     [turnNumber, releaseReason, battleId]
   );
+  await clearReleasedBattleOrders(battleId, turnNumber);
 }
 
 // Ako stranu rata vodi konfederacija, plijen ide njoj privremeno (REQ-SW-527), ne nosiocu.

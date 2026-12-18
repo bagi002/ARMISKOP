@@ -2539,7 +2539,7 @@ package "Wars and Battles" {
   class SimulationWarPeaceWriteHelpers {
     +insertPeaceAgreement(simulationId, warId, payload, simulation, endedWar)
     +insertPeaceParties(simulationId, agreementId, participants, entries)
-    +releaseParticipantEngagements(warId, participantIds, turn)
+    +releaseParticipantEngagements(warId, participantIds, turn, releaseReason)
     +markParticipantsExited(participantIds, agreementId, simulation, reason)
     +settleBattlesAffectedByExits(warId, exitedIds, simulation)
     +resolveCeasefireEnd(simulation, durationMonths)
@@ -13062,5 +13062,19 @@ IndependenceAidService907 --> IndependenceWarRulesRepository905
 IndependenceAidService907 --> IndependenceAidTransfers907
 IndependenceAidTransfers907 --> IndependenceAidSupportRepository907
 IndependenceAidService907 ..> IndependenceAidPolicy907
+
+' Issue #409: zaostaci poslije 1.15.0 (REQ-SW-903, REQ-SW-906, REQ-SW-907)
+class ReleasedOrderRepository903 {
+  +clearReleasedBattleOrders(battleId, turnNumber)
+  +clearReleasedParticipantOrders(participantIds, turnNumber)
+}
+class IndependenceForeignWithdrawalBeforeBattles906 {
+  +withdrawForeignParticipantsBeforeBattles(simulationId)
+  BATTLE_WITHDRAWAL_REASON = 'foreign_withdrawal'
+}
+GeneralInsurgentPlanner882 --> GeneralWarIdle903 : blok bez zadatka (ctx.tasked)
+IndependenceForeignWithdrawalBeforeBattles906 --> IndependenceForeignWithdrawalService906
+IndependenceForeignWithdrawalService906 ..> ReleasedOrderRepository903 : releaseParticipantEngagements(reason)
+IndependenceAidSupportRepository907 : listVolunteerCandidates -> samo resolveUnitBranch(unit_type) = ground
 
 @enduml
