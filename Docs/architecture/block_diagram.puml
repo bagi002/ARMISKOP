@@ -3637,6 +3637,20 @@ NextTurn409 --> Withdraw906 : withdrawForeignParticipantsBeforeBattles
 Withdraw906 --> ReleasedOrders409 : releaseParticipantEngagements (foreign_withdrawal)
 Aid907 --> DB : dobrovoljci samo kopneni bataljoni (resolveUnitBranch)
 
+' REQ-SW-926..929: jacanje vojske za oslobodjenje gradova i sporni gradovi (Issue #415)
+component "reclaimArmamentService\n(cilj jacanja vojske; REQ-SW-926)" as Armament926
+component "reclaimArmamentPolicy (shared)\n(jacina, tezina budzeta, granica 80%, cilj snage; REQ-SW-927)" as ArmamentPolicy927
+component "reclaimBudgetAdjust\n(tezina kase Vojska; REQ-SW-927)" as ArmamentBudget927
+component "territorialDisputeService\n(sporni gradovi ustanickih drzava; REQ-SW-928)" as Dispute928
+component "territorialDisputePolicy (shared)\n(prag 20%, pad odnosa, zajednicki neprijatelj; REQ-SW-929)" as DisputePolicy929
+Armament926 --> Revanche804 : loadRevancheClaims
+Armament926 --> ArmamentPolicy927
+Armament926 --> DB : simulation_maps, simulation_cities, simulation_treaties
+ArmamentBudget927 --> ArmamentPolicy927
+Dispute928 --> DisputePolicy929
+Dispute928 --> DB : simulation_uprisings, simulation_city_population_nationalities, simulation_state_goals
+ClaimUsers711 --> Armament926 : reclaimArmament
+ClaimUsers711 --> Dispute928 : disputeStateIds, priorityCityIds
 
 ' REQ-SW-921..923: vijesti o miru i ratu
 component "chroniclePeaceFormat (odredbe mira u tekst)" as PeaceFmt921

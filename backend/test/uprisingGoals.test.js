@@ -38,7 +38,7 @@ test('povratak izgubljene teritorije je trajan prvi cilj, a ustanici traze grado
     { kind: 'unify_with', priority: 1, params: { targetStateId: rebel, avoidStateIds: [rebel] } }
   ]);
   const goals = await presentStateGoalsForViewer(simulationId, target, { canView: true });
-  assert.deepEqual(goals.map((goal) => [goal.kind, goal.priority]), [['control_cities', 1], ['unify_with', 2]]);
+  assert.deepEqual(goals.map((goal) => [goal.kind, goal.priority]), [['control_cities', 1], ['strengthen_army', 2], ['unify_with', 3]]);
   assert.deepEqual(goals[0].params.cityIds, [lostCity]);
   const loser = await loadStateGoalBias(simulationId, target);
   assert.deepEqual([...loser.priorityCityIds], [lostCity]);

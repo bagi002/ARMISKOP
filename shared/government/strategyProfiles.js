@@ -25,13 +25,15 @@ function resolveProfileWeight(profileKey, budgetKey) {
   return PROFILE_BY_KEY.get(normalizeStrategyProfile(profileKey)).weights[budgetKey] ?? 1;
 }
 
-// input = { profile, gmProfile, threatened, occupiedCities, calmSince, turnNumber, worstNeighborRelation }.
+// input = { profile, gmProfile, threatened, occupiedCities, reclaimCities?, calmSince, turnNumber, worstNeighborRelation }.
 // Vraca { profile, reason } kada profil treba promijeniti, inace { profile: null, reason }.
 function planStrategyProfile(input, params) {
   const current = normalizeStrategyProfile(input.profile);
   const gm = normalizeStrategyProfile(input.gmProfile);
-  if (input.threatened || input.occupiedCities > 0) {
-    const cause = input.threatened ? 'drzava je u ratu' : `okupirano gradova: ${input.occupiedCities}`;
+  // reclaimCities (REQ-SW-926): gradovi koje drzi protivnik i poslije mira drze Militaristicki profil.
+  if (input.threatened || input.occupiedCities > 0 || input.reclaimCities > 0) {
+    const cause = input.threatened ? 'drzava je u ratu'
+      : input.occupiedCities > 0 ? `okupirano gradova: ${input.occupiedCities}` : `gradova za oslobodjenje: ${input.reclaimCities}`;
     if (current === 'militaristic') return { profile: null, reason: `Profil ostaje Militaristicki (${cause}).` };
     return { profile: 'militaristic', reason: `Prelazak na Militaristicki profil: ${cause}.` };
   }

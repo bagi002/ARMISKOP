@@ -13112,6 +13112,36 @@ IndependenceForeignWithdrawalBeforeBattles906 --> IndependenceForeignWithdrawalS
 IndependenceForeignWithdrawalService906 ..> ReleasedOrderRepository903 : releaseParticipantEngagements(reason)
 IndependenceAidSupportRepository907 : listVolunteerCandidates -> samo resolveUnitBranch(unit_type) = ground
 
+' REQ-SW-926..929: jacanje vojske za oslobodjenje gradova i sporni gradovi (Issue #415)
+class ReclaimArmamentService926 <<module>> {
+  +loadReclaimArmament(simulationId, stateId, known?): { cityIds, holderIds, intensity, budgetFactor, desireFactor } | null
+  +withArmamentGoal(goals, stateId, armament)
+}
+class ReclaimArmamentPolicy927 <<module>> {
+  +RECLAIM_ARMAMENT
+  +resolveReclaimArmament({ cities, heldCount })
+  +capReclaimDesire({ desired, mandatoryCycle, balanceCredit, incomeCycle })
+  +resolveReclaimStrength(holderIds, strengthByState, ownStrength)
+}
+class ReclaimBudgetAdjust927 <<module>> {
+  +applyReclaimBudget(world, input, armament)
+}
+class TerritorialDisputeService928 <<module>> {
+  +loadTerritorialDisputes(simulationId): [{ leftId, rightId, leftClaims, rightClaims }]
+  +loadStateDisputes(simulationId, stateId)
+  +withDisputeGoals(goals, stateId, disputes)
+  +applyDisputePriorities(bias, disputes): disputeStateIds, priorityCityIds
+}
+class TerritorialDisputePolicy929 <<module>> {
+  +TERRITORIAL_DISPUTE
+  +disputeRelationDelta(cityCount)
+  +sharesActiveEnemy(wars, left, right)
+}
+ReclaimArmamentService926 --> RevancheGoalService804
+ReclaimArmamentService926 ..> ReclaimArmamentPolicy927
+ReclaimBudgetAdjust927 ..> ReclaimArmamentPolicy927
+TerritorialDisputeService928 ..> TerritorialDisputePolicy929
+WarTensionService804 --> TerritorialDisputeService928 : kroz loadStateGoalBias
 
 class ChroniclePeaceFormat921 {
   +peaceDetailLines(payload)

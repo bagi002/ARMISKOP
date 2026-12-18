@@ -1,5 +1,5 @@
 import {
-  REVANCHE, computeWarTension, findRevancheOpportunity, resolveSuperiority, sameConfederationBloc
+  REVANCHE, TERRITORIAL_DISPUTE, computeWarTension, findRevancheOpportunity, resolveSuperiority, sameConfederationBloc
 } from '../../../../shared/government/index.js';
 import { holdsClaimedCity } from '../../../../shared/military/claimGoalPlanner.js';
 import { loadTensionContext } from './warTensionContext.js';
@@ -55,6 +55,7 @@ function collectCasusBelli(world, context, targetId) {
     reasons.push('napali su saveznika');
   }
   if (context.revancheStateIds.has(targetId)) reasons.push(REVANCHE.casusBelli);
+  if (context.disputeStateIds?.has(targetId)) reasons.push(TERRITORIAL_DISPUTE.casusBelli);
   if (context.casusBelli.some((entry) => entry.againstStateId === targetId)) reasons.push('odbijen ultimatum');
   if (context.broken.some((event) => event.stateAId === targetId && event.stateBId === world.stateId)) reasons.push('prekrsen sporazum');
   return reasons;
@@ -66,9 +67,9 @@ function hasPact(world, context, targetId) {
     || context.nonAggression.some((row) => pair(Number(row.first_state_id), Number(row.second_state_id)));
 }
 
-// Revansizam (REQ-SW-804): prilika kada je meta u drugom ratu ili nije bitno jaca; dok traje pakt prilike nema.
+// Revansizam (REQ-SW-804) i sporni gradovi (REQ-SW-929): prilika kada je meta u drugom ratu ili nije bitno jaca; dok traje pakt prilike nema.
 function revancheOpportunity(world, context, targetId, superiority, pact) {
-  if (!context.revancheStateIds.has(targetId)) return null;
+  if (!context.revancheStateIds.has(targetId) && !context.disputeStateIds?.has(targetId)) return null;
   const targetWars = context.wars.filter((war) => [...war.sides.A, ...war.sides.B].includes(targetId)
     && ![...war.sides.A, ...war.sides.B].includes(world.stateId));
   return findRevancheOpportunity({ targetWars, superiority, pact });

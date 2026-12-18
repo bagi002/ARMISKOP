@@ -12,6 +12,7 @@ function describeForecast(forecast) {
     ['decay', 'blijedi ka nuli', forecast.decay],
     ['treaties', 'sporazumi', forecast.treaties],
     ['occupation', 'okupirani gradovi', forecast.occupation],
+    ['disputes', 'sporni gradovi', forecast.disputes],
     ['embassies', 'diplomate', forecast.embassies]
   ].filter(([, , value]) => Math.abs(value) >= 0.005).map(([key, label, value]) => ({ key, label, value, text: formatEffect(value) }));
 }

@@ -1,6 +1,7 @@
 import { STAFFING_TABLE, resolveDefaultPersonnel } from '../weapons/unitFormationPolicy.js';
 import { borderCellsByNeighbor, friendlyStates } from './generalPeacePlanner.js';
 import { HEAVY_UNIT_TYPES } from './generalReserveNeeds.js';
+import { resolveReclaimStrength } from '../government/reclaimArmamentPolicy.js';
 import { resolveRivalTarget } from './armsRivalPolicy.js';
 
 // Trka u naoruzanju (REQ-SW-499, REQ-SW-503): drzava prati druge drzave ne samo po snazi (poeni), nego i po
@@ -41,6 +42,14 @@ function sumOf(units, pick) {
   return units.reduce((sum, unit) => sum + pick(unit), 0);
 }
 
+// Cilj snage prema drzaocima nasih gradova (REQ-SW-927); 0 kada takvih nema.
+function reclaimTarget(world, ownStrength) {
+  if (!world.reclaimHolderIds?.length) return 0;
+  const totals = new Map();
+  world.units.forEach((unit) => totals.set(Number(unit.stateId), (totals.get(Number(unit.stateId)) ?? 0) + (unit.strength ?? 0)));
+  return resolveReclaimStrength(world.reclaimHolderIds, totals, ownStrength);
+}
+
 // Snaga najjace susjedne sile (bez susjeda: najjace strane drzave).
 function strongestPowerStrength(world, powers, foreignStates) {
   const ids = powers.size ? powers : foreignStates;
@@ -72,7 +81,7 @@ function resolveArmsRace(world, { lead = false } = {}) {
     const perCell = foreignCells > 0 ? (sumOf(foreignUnits, dimension.pick) / foreignCells) * ownCells : 0;
     const neighbor = powers.size ? (NEIGHBOR_PARITY_SHARE * sumOf(neighborUnits, dimension.pick)) / powers.size : 0;
     const own = sumOf(ownUnits, dimension.pick);
-    const strengthTargets = dimension.key === 'strength' ? [leadStrength, rival?.target ?? 0] : [];
+    const strengthTargets = dimension.key === 'strength' ? [leadStrength, rival?.target ?? 0, reclaimTarget(world, own)] : [];
     const target = Math.max(perCell, neighbor, ...strengthTargets);
     return {
       key: dimension.key, label: dimension.label, unitType: dimension.unitType, own, target,

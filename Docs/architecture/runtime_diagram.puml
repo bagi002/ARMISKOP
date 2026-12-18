@@ -5955,6 +5955,21 @@ Orders409 -> Orders409 : map_order = NULL (nalog generala ili bez autora, nije f
 NextTurn409 -> NextTurn409 : provjera i obracun bitaka (bez bitaka trece drzave)
 Insurgent882 -> Insurgent882 : idleWarOrders za blokove bez zadatka (hold / povratak u svoj grad)
 
+' REQ-SW-926..929: jacanje vojske za oslobodjenje gradova i sporni gradovi (Issue #415)
+participant "reclaimArmamentService" as Armament926
+participant "reclaimBudgetAdjust" as ArmamentBudget927
+participant "resolveArmsRace" as Race927
+participant "territorialDisputeService" as Dispute928
+participant "diplomacyTurnRepository" as Diplomacy929
+Bias711 -> Armament926 : loadReclaimArmament (izgubljeni i okupirani gradovi)
+Armament926 --> Bias711 : jacina, tezina budzeta, drzaoci gradova ili null
+ArmamentBudget927 -> ArmamentBudget927 : applyReclaimBudget: vojska x1.2-1.5, u miru najvise 80% priliva
+Race927 -> Race927 : cilj snage 1.1x najjaceg drzaoca gradova
+Bias711 -> Dispute928 : loadStateDisputes (bez zajednickog neprijatelja u ratu)
+Dispute928 --> Bias711 : disputeStateIds, trazeni gradovi
+Diplomacy929 -> Dispute928 : loadTerritorialDisputes
+Diplomacy929 -> Diplomacy929 : odnos -2 po spornom gradu (najvise -4)
+Tension711 -> Tension711 : povod "sporni gradovi ustanickih drzava" + pogodna prilika
 
 ' REQ-SW-921..923: vijesti o miru i ratu
 participant "ChronicleService (REQ-SW-921)" as Chron921

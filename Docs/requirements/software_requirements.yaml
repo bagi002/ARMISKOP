@@ -16551,6 +16551,55 @@
     Issue #409: dobrovoljac je najmanji spreman KOPNENI bataljon; avijacija, helikopteri i PVO (RV i PVO)
     nisu kandidati i ne ulaze u prag od 4 spremna bataljona.
 
+- id: REQ-SW-926
+  name: Cilj jacanja vojske dok protivnik drzi gradove drzave
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #415. Dopunjava REQ-SW-770 i REQ-SW-804. Drzava ciji su gradovi u rukama ustanicke ili okupatorske strane
+    dobija cilj "Jacanje vojske za oslobodjenje gradova" (strengthen_army), izveden iz evidencije bez upisa u bazu, pa
+    vazi i za tekuce partije. Broje se gradovi izgubljeni u ustanku, gradovi ustanicke drzave poslije zavrsenog rata
+    (REQ-SW-804) i zvanicni gradovi drzave koje drzi druga drzava; gradovi saveznika, konfederacije drzave i njenih
+    clanica se ne broje. Konfederacija nema ovaj cilj (njen vojni budzet se ne mijenja). Cilj je ispunjen kada takvih
+    gradova nema. Jacina = 0.4 + 0.6 x udio izgubljenih u zbiru izgubljenih i drzanih gradova. Cilj se vidi u Vladi iza
+    ciljeva povratka, revansizma i spora, a ne mijenja tezine ostalih ciljeva i nije dostupan u uredjivacu scenarija.
+
+- id: REQ-SW-927
+  name: Vojni budzet i cilj snage za oslobodjenje gradova
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #415. Dok traje cilj iz REQ-SW-926: (1) strateski profil ostaje Militaristicki kao pri okupaciji; (2)
+    situaciona tezina kase Vojska mnozi se sa 1 + 0.5 x jacina (najvise x1.5); (3) zelja za vojsku u miru mnozi se sa
+    1 + 0.3 x jacina (najvise x1.3); (4) cilj snage vojske je 1.1x najjaceg drzaoca gradova, u koraku najvise 1.5x
+    sadasnje snage. U miru je zelja ogranicena tako da obavezno i zelja Vojske ne prelaze 80% priliva ciklusa; obavezni
+    izdaci svih kasa i dalje se pokrivaju prvi. U ratu ostaju ratna pravila zelje. Trka u naoruzanju prema susjedu slicne
+    velicine (REQ-SW-886), porezi i doprinos KF se ne mijenjaju. Objava rata i dalje zavisi od napetosti, odnosa
+    snaga, kase i pakta (REQ-SW-418, REQ-SW-804). Brojke su u shared/government/reclaimArmamentPolicy.js i cekaju
+    potvrdu vlasnika.
+
+- id: REQ-SW-928
+  name: Sporni gradovi dvije ustanicke drzave
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #415. Dvije ustanicke drzave nastale iz iste maticne drzave, razlicitih nacija, koje drze gradove i nisu u istoj
+    konfederaciji, imaju spor kada jedna drzi grad koji druga trazi: nacija druge cini bar 20% stanovnika, grad je u
+    njenom aktivnom cilju control_cities ili form_state, ili je bio u njenom ustanku. Obje dobijaju izveden cilj "Sporni
+    gradovi sa drugom ustanickom drzavom" nad svim spornim gradovima; gradovi koje drzi protivnik su teritorijalna
+    pretenzija i imaju prednost u ratu. Bez preklapanja nema spora. Dok obje imaju istog neprijatelja u aktivnom
+    ratu spor je odlozen.
+
+- id: REQ-SW-929
+  name: Neprijateljstvo zbog spornih gradova
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #415. Dok spor iz REQ-SW-928 traje, odnos dvije drzave pada 2 po spornom gradu, najvise 4 po potezu, i to se
+    prikazuje u prognozi odnosa ("sporni gradovi"). Spor je povod za rat "sporni gradovi ustanickih drzava", a pogodna
+    prilika (REQ-SW-804, +20 napetosti) vazi i za spor. Pakt, odnos snaga, kasa Vojska i prag napetosti i dalje
+    odlucuju o ratu. Brojke su u shared/government/territorialDisputePolicy.js i cekaju potvrdu vlasnika.
+
 - id: REQ-SW-921
   name: Vijest o miru sa tacnim odredbama
   status: In Review

@@ -29,7 +29,7 @@ async function loadTensionContext(world, turnNumber) {
   const wars = await listActiveWarSides(simulationId);
   const confederations = await loadConfederationMaps(simulationId);
   const {
-    captureCityIds: claimCityIds, reclaimCityIds, revancheStateIds, aggressionPenalty
+    captureCityIds: claimCityIds, reclaimCityIds, revancheStateIds, disputeStateIds, aggressionPenalty
   } = await loadStateGoalBias(simulationId, world.stateId);
   return {
     turnNumber, wars,
@@ -44,6 +44,7 @@ async function loadTensionContext(world, turnNumber) {
     nonAggression: await listActiveObligations(simulationId, 'non_aggression'),
     funds: await loadMilitaryFunds(world),
     claimCityIds, reclaimCityIds, aggressionPenalty, revancheStateIds: revancheStateIds ?? new Set(),
+    disputeStateIds: disputeStateIds ?? new Set(),
     ...confederations
   };
 }
