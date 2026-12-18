@@ -16277,3 +16277,31 @@
     i aktivno je kad ima najmanje dvije izmjene; "Poništi izmjene" briše
     nacrt, a "Odustani" izlazi iz načina rekonstrukcije bez izmjena. Pravila
     servera (najmanje dva nova ministra, razmak od osam poteza) ostaju ista.
+- id: REQ-SW-915
+  name: Mala teritorijalna odbrana svake AI republike clanice KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #395. Dopuna REQ-SW-611 i REQ-SW-751. Scenario Balkan 1950 daje republikama
+    armyAllowed=false, a AI republika trazi vojsku tek uz zelju za nezavisnoscu >= 50 (REQ-SW-851),
+    pa mirne republike (npr. Crna Gora) decenijama nemaju nikakvu odbranu. AI KF zato sama, svakog
+    januara poslije startne godine, daje svakoj AI republici clanici bez prava na vojsku najmanju
+    teritorijalnu odbranu (shared/confederation/territorialDefenseGrant.js): armyAllowed=true, limit
+    800 vojnika (ispod praga 1000 dodatnih formacija, REQ-SW-751) i limiti naoruzanja samo za lako
+    naoruzanje (oklopna vozila 10, artiljerija 4; PVO, tenkovi, helikopteri i avioni 0), pa trka u
+    naoruzanju ostaje umjerena. Dalje sirenje limita ide kroz zahtjeve republike (REQ-SW-851).
+    Dogadjaj odnosa confederation_territorial_defense_grant (ref_key kf-to-grant) osigurava najvise
+    jedno dodjeljivanje po republici. Igrac republike i KF koju vodi igrac se ne diraju. Poslije
+    dodjele AI ministar odbrane (defense.createArmy) formira osnovnu formaciju (TO) u prvom potezu,
+    po postojecem toku (REQ-SW-750).
+
+- id: REQ-SW-916
+  name: Ukljucenje dodjele teritorijalne odbrane u potez i prikaz u istoriji odnosa
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #395. Dopuna REQ-SW-915. Servis territorialDefenseGrantService.applyTerritorialDefenseGrants
+    pokrece se u fazi "foreign" poteza (cabinetTurnService), odmah poslije samoinicijativnih ustupaka
+    po politici KF (REQ-SW-850) i prije zahtjeva republika; greska dodjele ne prekida potez.
+    Frontend istorija odnosa prikazuje dogadjaj kao "Teritorijalna odbrana republike". Postojeca
+    simulacija bez prava na vojsku dobija TO na sljedeci januarski puls, bez migracije baze.
