@@ -42,6 +42,27 @@ function foreignAutonomyAllows(value, kind) {
   return FOREIGN_AUTONOMY_KINDS[resolveForeignAutonomy({ foreignAutonomy: value })].includes(kind);
 }
 
+function autonomyIndex(value) {
+  return FOREIGN_AUTONOMY_ORDER.indexOf(resolveForeignAutonomy({ foreignAutonomy: value }));
+}
+
+// Trazi li zahtjev visi nivo od trenutnog (REQ-SW-931); izostavljen nivo nije zahtjev.
+function raisesForeignAutonomy(requested, current) {
+  return isForeignAutonomy(requested) && autonomyIndex(requested) > autonomyIndex(current);
+}
+
+// Sljedeci nivo koji republika moze traziti; null kada vec ima punu autonomiju.
+function nextForeignAutonomy(current) {
+  return FOREIGN_AUTONOMY_ORDER[autonomyIndex(current) + 1] ?? null;
+}
+
+// KF po pregovoru daje najvise jedan nivo vise (REQ-SW-931), kao i kod univerziteta.
+function grantForeignAutonomy(requested, current) {
+  return raisesForeignAutonomy(requested, current)
+    ? nextForeignAutonomy(current)
+    : isForeignAutonomy(requested) ? requested : resolveForeignAutonomy({ foreignAutonomy: current });
+}
+
 export {
   DEFAULT_FOREIGN_AUTONOMY,
   FOREIGN_AUTONOMY,
@@ -50,7 +71,10 @@ export {
   FOREIGN_AUTONOMY_ORDER,
   describeForeignAutonomy,
   foreignAutonomyAllows,
+  grantForeignAutonomy,
   isForeignAutonomy,
+  nextForeignAutonomy,
   normalizeForeignAutonomy,
+  raisesForeignAutonomy,
   resolveForeignAutonomy
 };

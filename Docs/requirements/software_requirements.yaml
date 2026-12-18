@@ -13280,7 +13280,7 @@
     maticne drzave ili mete zahtijeva novu saglasnost.
 
 - id: REQ-SW-703
-  name: AI vlade u egzilu: priprema vojske i ustanak kada vidi priliku
+  name: "AI vlade u egzilu: priprema vojske i ustanak kada vidi priliku"
   status: In Review
   refines: REQ-050
   description: >
@@ -16265,8 +16265,8 @@
     uvijek dozvoljeni. Podrazumijevani nivo je limited (i za AI KF i za postojece clanice zive partije:
     migracija dodaje kolonu sa DEFAULT 'limited', bez rucne intervencije). Igrac koji vodi KF mijenja nivo
     u kartici "Pravila republika" (kolona "Spoljni poslovi", PUT pravila republika); izostavljen nivo se pri
-    cuvanju ne mijenja. Nivo se ne trazi kroz zahtjev republike za prava (rightsPropose ga odbacuje) i ne
-    mijenjaju ga scenario, reintegracija ni prijem ustanika. Nivo se prikazuje u ogranicenjima clanice
+    cuvanju ne mijenja. Clanica visi nivo trazi kroz zahtjev za prava (REQ-SW-931). Nivo ne
+    mijenjaju scenario, reintegracija ni prijem ustanika. Nivo se prikazuje u ogranicenjima clanice
     (kartica Prava / lista clanica: red "Spoljni poslovi") i u opisu pravila na kartici Odnosi.
 
 - id: REQ-SW-910
@@ -16292,6 +16292,27 @@
     pravilo kao backend: zabranjene vrste se dodaju u blockedKinds kandidata (ne predlazu se, ni savez iz
     nacionalnog cilja), ultimatum se ne salje drzavi kojoj ga clanica ne smije poslati, a ponudu koju
     drzava ne smije prihvatiti AI odbija sa razlogom u izvjestaju.
+
+- id: REQ-SW-931
+  name: Zahtjev republike za visi nivo autonomije u spoljnim poslovima
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #393. Nivo foreignAutonomy (REQ-SW-909) je dio postojeceg zahtjeva republike za prava
+    (REQ-SW-614, REQ-SW-662), sa istim terminima i istim odgovorom KF. Podrazumijevani nivo ostaje limited.
+    (1) Igrac-clanica bira nivo u formi "Predlog uslova konfederaciji" (polje "Spoljni poslovi").
+    (2) AI republika trazi sljedeci nivo samo uz zelju za nezavisnoscu bar 50%, ako joj posljednji zahtjev
+    nije odbijen i ako u istom zahtjevu ne trazi novu vojsku. Lojalna republika (powerBias >= 15) ga ne trazi.
+    (3) AI KF odlucuje po spremnosti na ustupak (REQ-SW-745): uz pozitivnu spremnost daje najvise jedan
+    nivo vise po pregovoru, inace odbija. Visi nivo nije mali zahtjev (REQ-SW-851), pa ne prolazi po
+    toleranciji politike. Politika KF (REQ-SW-849) utice preko otpora, bez gornje granice nivoa; zato ga i
+    centralisticka KF moze odobriti snaznoj clanici. Pravilo da ustupak manji od pola trazenog znaci
+    odbijanje (REQ-SW-833) vazi za cijeli zahtjev.
+    (4) Igrac koji vodi KF prihvata ili odbija zahtjev kao i ostala prava; prihvat daje trazeni nivo.
+    (5) Odobren nivo se upisuje u pravila republike i odmah vazi za provjeru sporazuma (REQ-SW-910), racuna
+    se kao prosireno pravo (odnos i stav clanice), a odgovor KF prikazuje nivo prije i poslije.
+    Zahtjev koji ne navodi nivo ga ne mijenja. Opis ogranicenja na kartici Odnosi upucuje na predlog uslova.
+
 - id: REQ-SW-919
   name: Ogranicenja drzave po kategoriji u citanju vojske
   status: In Review

@@ -125,12 +125,13 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   `/states/:id` kao diplomatski pregled (odnos prema tvojoj drzavi, sporazumi, javna snaga, etnicka raspodjela
   stanovnistva) — ne GM dossier.
   Svoja drzava i GM admin stranica ostaju nepromijenjeni
-- Ogranicenja sporazuma (REQ-SW-908..911, Issue #393): vlada koja jos nije stupila na scenu (bez teritorije, nikad je
+- Ogranicenja sporazuma (REQ-SW-908..911, REQ-SW-931, Issue #393): vlada koja jos nije stupila na scenu (bez teritorije, nikad je
   nije imala) sklapa sporazume samo sa maticnom drzavom (osnivacem) i njenom KF. Republika konfederacije ima nivo
   autonomije u spoljnim poslovima koji odobrava KF (Pravila republika, kolona "Spoljni poslovi"): bez samostalne
   politike / ogranicena (samo trgovinski sporazum i pakt o nenapadanju, podrazumijevano) / puna. Sa KF i clanicama
   iste KF sporazumi su uvijek dozvoljeni; zabranjene vrste su onemogucene u formi "Ponudi sporazum" sa razlogom, a
-  postojeci sporazumi traju do isteka
+  postojeci sporazumi traju do isteka. Visi nivo republika trazi u "Predlozi uslove konfederaciji" (polje "Spoljni
+  poslovi"); AI KF uz pozitivnu spremnost daje najvise jedan nivo po pregovoru, a igrac-KF prihvata ili odbija
 - Cekaonica (REQ-SW-617): partija sa vise igraca nema host/join; svaki igrac na svom racunaru ucita istu partiju
   (nova igra ili "Nastavi") i izabere svoje sjediste. Partija krece za sve tek kada su sva sjedista (koliko je kreator
   zadao) zauzeta sa razlicitih racunara; jedan racunar drzi jedno sjediste. API: GET /multiplayer/lobby.

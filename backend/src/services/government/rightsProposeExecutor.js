@@ -21,9 +21,7 @@ async function executeConfederationRightsPropose(simulationId, decision) {
   if (decision.payload?.rules) {
     const normalized = normalizeMemberRules(decision.payload.rules);
     if (normalized.error) throw conflictError(normalized.error, 'confederation_rules_invalid');
-    // Autonomiju u spoljnim poslovima KF odobrava u pravilima republika, ne kroz zahtjev (REQ-SW-909).
-    rules = { ...normalized.rules };
-    delete rules.foreignAutonomy;
+    rules = normalized.rules;
   }
   if (contributionPercent === null && !rules) {
     throw conflictError('Predlog mora imati doprinos ili prava.', 'confederation_propose_empty');

@@ -5857,6 +5857,21 @@ else dozvoljeno
 end
 Actor908 -> Restrict908 : AI planTreaties: denial u blockedKinds, odbijanje zabranjene ponude
 
+' REQ-SW-931: visi nivo autonomije kroz zahtjev republike za prava (Issue #393)
+participant "Clanica (igrac / AI)" as Member931
+participant "pendingDecisionService" as Pend931
+participant "KF (igrac / AI decideRightsDemand)" as Kf931
+participant "confederationRulesRepository" as Rules931
+Member931 -> Pend931 : confederation_rights_demand (rules.foreignAutonomy)
+Pend931 -> Kf931 : zahtjev za visi nivo
+alt igrac KF prihvata ili AI KF ima spremnost > 0
+  Kf931 --> Pend931 : confirm (AI: grantForeignAutonomy, najvise jedan nivo)
+  Pend931 -> Rules931 : saveMemberRules (foreign_autonomy)
+  Rules931 --> Member931 : odgovor: Spoljni poslovi prije -> poslije
+else
+  Kf931 --> Pend931 : reject (nivo ostaje, odnos -6)
+end
+
 participant "ArmyStructureRead (REQ-SW-919)" as Read919
 participant "CategoryRestrictionRepo" as Restr919
 participant "ArmyCategoryRestrictions (REQ-SW-920)" as Ui920

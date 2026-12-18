@@ -1,5 +1,5 @@
 import { OFFER_KIND_LABELS } from './treatyPolicy.js';
-import { describeForeignAutonomy, foreignAutonomyAllows } from '../confederation/foreignAutonomyPolicy.js';
+import { describeForeignAutonomy, nextForeignAutonomy, foreignAutonomyAllows } from '../confederation/foreignAutonomyPolicy.js';
 
 // Ko smije sklapati sporazume sa kim (REQ-SW-908 / REQ-SW-910, Issue #393).
 // standing: { stateId, name, notYetEmerged, patronIds: number[], patronName, confederationId,
@@ -46,7 +46,8 @@ function describeDiplomacyStanding(standing) {
   }
   if (standing.confederationId) {
     return `${standing.confederationName ?? 'Konfederacija'} odobrava autonomiju u spoljnim poslovima: `
-      + `${describeForeignAutonomy(standing.foreignAutonomy).label}. Sporazumi sa KF i clanicama su uvijek dozvoljeni.`;
+      + `${describeForeignAutonomy(standing.foreignAutonomy).label}. Sporazumi sa KF i clanicama su uvijek dozvoljeni.`
+      + (nextForeignAutonomy(standing.foreignAutonomy) ? ' Visi nivo republika trazi u predlogu uslova konfederaciji.' : '');
   }
   return null;
 }

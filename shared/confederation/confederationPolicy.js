@@ -1,4 +1,5 @@
 import { CONCESSION_LIMITS } from './concessionPolicy.js';
+import { raisesForeignAutonomy } from './foreignAutonomyPolicy.js';
 import { UNIVERSITY_CONTROL, nextUniversityControl } from './universityControlPolicy.js';
 
 // Politika ustupaka konfederacije kroz vrijeme (REQ-SW-849, Issue #332).
@@ -27,7 +28,7 @@ const CONFEDERATION_POLICY = Object.freeze({
   })
 });
 const DEFAULT_CONFEDERATION_POLICY = 'balanced';
-// Mali zahtjev (REQ-SW-851): doprinos najvise toliko p.p. nize, bez UN i bez nove/vece vojske.
+// Mali zahtjev (REQ-SW-851): doprinos najvise toliko p.p. nize, bez UN, bez nove/vece vojske i bez viseg nivoa u spoljnim poslovima (REQ-SW-931).
 const SMALL_ASK_CONTRIBUTION_CUT = 3;
 const MAX_POLICY_PERIODS = 12;
 
@@ -100,6 +101,7 @@ function isSmallRightsAsk(request, { currentContribution, currentRules } = {}) {
   if (!rules) return true;
   if (rules.unAllowed && !currentRules?.unAllowed) return false;
   if (rules.armyAllowed && !currentRules?.armyAllowed) return false;
+  if (raisesForeignAutonomy(rules.foreignAutonomy, currentRules?.foreignAutonomy)) return false;
   const limit = currentRules?.armyLimit;
   return !(currentRules?.armyAllowed && limit !== null && limit !== undefined
     && (rules.armyLimit === null || Number(rules.armyLimit) > Number(limit)));

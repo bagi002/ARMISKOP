@@ -12963,6 +12963,9 @@ class ForeignAutonomyPolicy909 <<shared>> {
   +foreignAutonomyAllows(level, kind)
   +normalizeForeignAutonomy(value)
   +describeForeignAutonomy(level)
+  +raisesForeignAutonomy(requested, current)  ' REQ-SW-931
+  +nextForeignAutonomy(current) : level | null
+  +grantForeignAutonomy(requested, current) : najvise jedan nivo vise
 }
 class DiplomacyRestrictionPolicy908 <<shared>> {
   +resolveOfferDenial(kind, fromStanding, toStanding) : string | null
@@ -12980,6 +12983,14 @@ DiplomacyRestrictionPolicy908 --> ForeignAutonomyPolicy909
 DiplomacyRestrictionService910 --> DiplomacyStandingRepository908
 DiplomacyRestrictionService910 --> DiplomacyRestrictionPolicy908
 MemberRulesPolicy611 ..> ForeignAutonomyPolicy909 : rules.foreignAutonomy
+' REQ-SW-931: visi nivo kroz zahtjev republike za prava
+class ForeignAutonomyDemand931 <<shared>> {
+  rightsDemandRequest.buildRightsRequest : AI trazi nextForeignAutonomy
+  concessionPolicy.buildConcessionCounter : KF daje grantForeignAutonomy
+  confederationPolicy.isSmallRightsAsk : visi nivo nije mali zahtjev
+  rightsAnswerDetail : red "Spoljni poslovi"
+}
+ForeignAutonomyDemand931 --> ForeignAutonomyPolicy909
 class CategoryRestrictionModel919 {
   buildCategoryRestrictions(unPolicy, rules, peaceObligations, held)
 }
