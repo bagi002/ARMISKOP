@@ -3,12 +3,13 @@ import {
 } from '../../../../shared/confederation/index.js';
 import { listConfederationRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import {
-  listOutsideStates, listSecessionPactPartnerIds, pactRefPrefix
+  listOutsideStates, listPlayerStateIds, listSecessionPactPartnerIds
 } from '../../repositories/confederation/secessionCoalitionRepository.js';
 import { listLobbyRepublicIds } from '../../repositories/confederation/secessionLobbyRepository.js';
 import { applyDiplomacyEvent } from '../../repositories/diplomacy/relationRepository.js';
 import { loadOwnArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { applyMemberStanceDelta } from './memberStanceService.js';
+import { offerSecessionPactToPlayer, pactKey, pactNote } from './secessionPactOffer.js';
 
 // Uskladjeno otcjepljenje AI republike (Issue #338, REQ-SW-860..864): sansa sa saveznicima i stranom podrskom,
 // odlaganje usamljenog proglasenja i lobiranje kod drugih republika i stranih drzava dok republika ceka.
@@ -19,12 +20,13 @@ async function loadSecessionCoalition(world, membership) {
   const members = await listConfederationRules(simulationId, confederationId);
   const pacts = await listSecessionPactPartnerIds(simulationId, confederationId, stateId);
   const points = await loadOwnArmyPoints(simulationId);
+  const players = await listPlayerStateIds(simulationId);
   const pointsOf = (id) => points.get(Number(id)) ?? 0;
   const partners = members
     .filter((member) => member.stateId !== Number(stateId) && member.independenceDesire >= SECESSION_COALITION.partnerDesireMin)
     .map((member) => ({
       stateId: member.stateId, name: member.name, independenceDesire: member.independenceDesire,
-      pact: pacts.has(member.stateId), points: pointsOf(member.stateId)
+      pact: pacts.has(member.stateId), player: players.has(member.stateId), points: pointsOf(member.stateId)
     }));
   const partnerIds = new Set(partners.map((partner) => partner.stateId));
   const loyalIds = [confederationId, ...listLoyalMemberIds(members, stateId)].filter((id) => !partnerIds.has(id));
@@ -64,15 +66,17 @@ async function planSecessionTiming(world, membership, declaring) {
   return { chance, coordination };
 }
 
-function pactKey(confederationId, left, right) {
-  return `${pactRefPrefix(confederationId)}${Math.min(left, right)}:${Math.max(left, right)}`;
-}
 
 // Jednom po potezu za par; dogovor (hronika) samo jednom za par republika.
 async function executeSecessionCoordination(simulationId, world, action, turnNumber) {
   const rules = SECESSION_COALITION;
   const self = Number(world.stateId);
   for (const ally of action.allies) {
+    // Republika koju vodi igrac ne dobija dogovor, lobiranje ni promjenu stava bez pristanka: samo ponudu (Issue #371).
+    if (ally.player && ally.newPact) {
+      await offerSecessionPactToPlayer(simulationId, { ...action, republicId: self, republicName: world.stateName }, ally, turnNumber);
+      continue;
+    }
     const lobbied = await applyDiplomacyEvent(simulationId, {
       stateAId: self, stateBId: ally.stateId, kind: 'secession_coordination', relationDelta: rules.partnerLobbyRelation,
       note: 'Uskladjivanje koraka ka nezavisnosti', refKey: `secession_coordination:${self}:${ally.stateId}:${turnNumber}`, turn: turnNumber
@@ -81,7 +85,7 @@ async function executeSecessionCoordination(simulationId, world, action, turnNum
     if (ally.newPact) {
       await applyDiplomacyEvent(simulationId, {
         stateAId: self, stateBId: ally.stateId, kind: 'secession_pact', relationDelta: rules.pactRelation,
-        note: `Dogovor o zajednickom izlasku iz konfederacije ${action.confederationName ?? ''}`.trim(),
+        note: pactNote(action.confederationName),
         refKey: pactKey(action.confederationId, self, ally.stateId), turn: turnNumber
       });
     }
