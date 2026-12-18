@@ -1,4 +1,3 @@
-import { getDissolution, postDissolution } from '../controllers/confederationDissolutionController.js';
 import { Router } from 'express';
 import {
   createSimulation,
@@ -20,6 +19,7 @@ import educationRoutes from './educationRoutes.js';
 import { createStateBudgetTransfer } from '../controllers/simulationStateBudgetTransferController.js';
 import { createState, deleteState, updateState } from '../controllers/simulationStateController.js';
 import { postConvertToConfederation } from '../controllers/simulationConvertConfederationController.js';
+import { getDissolution, postDissolution } from '../controllers/confederationDissolutionController.js';
 import { getStateUprising, launchStateUprising } from '../controllers/simulationUprisingController.js';
 import {
   getIndependenceCrises,
@@ -114,14 +114,14 @@ simulationRoutes.get('/:simulationId/states/:stateId/guerrilla', getStateGuerril
 simulationRoutes.post('/:simulationId/states/:stateId/guerrilla', postStateGuerrilla);
 registerKinSupportRoutes(simulationRoutes);
 registerEmbassyRoutes(simulationRoutes);
-simulationRoutes.get('/:simulationId/states/:stateId/confederation-dissolution', getDissolution);
-simulationRoutes.post('/:simulationId/states/:stateId/confederation-dissolution', postDissolution);
 simulationRoutes.post('/:simulationId/states/:stateId/declare-independence', postDeclareIndependence);
 simulationRoutes.get('/:simulationId/states/:stateId/independence-crises', getIndependenceCrises);
 simulationRoutes.post('/:simulationId/independence-crises/:crisisId/respond', postIndependenceResponse);
 simulationRoutes.post('/:simulationId/states/:stateId/form-republic', postFormRepublic);
 simulationRoutes.post('/:simulationId/states/:stateId/transfer-territory', postTransferTerritory);
 simulationRoutes.post('/:simulationId/states/:stateId/convert-to-confederation', postConvertToConfederation);
+simulationRoutes.get('/:simulationId/states/:stateId/confederation-dissolution', getDissolution);
+simulationRoutes.post('/:simulationId/states/:stateId/confederation-dissolution', postDissolution);
 simulationRoutes.post('/:simulationId/states', createState);
 simulationRoutes.patch('/:simulationId/states/:stateId', updateState);
 simulationRoutes.delete('/:simulationId/states/:stateId', deleteState);

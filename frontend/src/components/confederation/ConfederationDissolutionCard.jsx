@@ -84,6 +84,12 @@ function ConfederationDissolutionCard({ simulationId, state, onDone }) {
       setBusy(false);
     }
   };
+  const submitProposal = async () => {
+    const title = 'Pošalji uslove na glasanje';
+    if (await confirm({ title, message: 'Slanje ponude upisuje glas predlagača za ove uslove. Ako sve druge članice vodi AI, ishod se obračunava odmah.', confirmLabel: title })) {
+      await act('propose');
+    }
+  };
   const vote = async (action) => {
     const title = { yes: 'Glasaj za raspuštanje', no: 'Glasaj protiv raspuštanja', veto: 'Podnesi veto' }[action];
     if (await confirm({ title, message: 'Odluka važi za prikazanu verziju. Usvojeni sporazum odmah pokreće raspodjelu.', confirmLabel: title })) {
@@ -96,7 +102,7 @@ function ConfederationDissolutionCard({ simulationId, state, onDone }) {
       {round ? <RoundTerms round={round} /> : null}
       {edit && record?.membership ? (
         <DissolutionTermsEditor members={record.members} inventory={record.inventory} terms={edit.terms} note={edit.note}
-          onNoteChange={(note) => setEdit({ ...edit, note })} onChange={(terms) => setEdit({ ...edit, terms })} onSave={() => act('propose')} onCancel={() => setEdit(null)} busy={busy} />
+          onNoteChange={(note) => setEdit({ ...edit, note })} onChange={(terms) => setEdit({ ...edit, terms })} onSave={submitProposal} onCancel={() => setEdit(null)} busy={busy} />
       ) : null}
       {record?.membership && !edit ? (
         <div className="form-row">
