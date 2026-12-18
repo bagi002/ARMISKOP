@@ -15,6 +15,7 @@ const KIND_CONSEQUENCE = Object.freeze({
   confederation_join: 'Prijem trazi 2/3 glasova clanica; drzava druge nacije u miru ulazi samo kad su sve clanice sa njom u dobrim odnosima.',
   confederation_join_vote: 'Za prijem trebaju 2/3 svih clanica. Glas bez odgovora do sledeceg poteza racuna se kao da nema podrske.',
   confederation_admission_offer: 'Prihvatanjem trazis pristup konfederaciji sa teritorijom koju drzis; o prijemu glasa polovina clanica bez napadnute. Odbijanje vodi do pritiska, a odbijen ultimatum daje konfederaciji povod za rat.',
+  secession_pact_offer: 'Prihvatanjem sklapas dogovor o zajednickom izlasku iz konfederacije: prva republika koja proglasi nezavisnost racuna na podrsku druge. Dogovor bez tvog prihvatanja ne nastaje; odbijanje nema posljedica, a ista republika ne nudi ponovo narednih 12 poteza.',
   confederation_rights_demand: 'Prihvatanjem republika dobija trazena prava; kontrom mijenjas doprinos koji placa.',
   confederation_budget_request: 'Preporuka KF za budzet republike (samo obavjestenje): KF javlja koliko smanjuje svoja ulaganja i koliko budzeta preporucuje po kasama. Ne prihvata se niti odbija i nema posljedica na odnos; potvrda samo zatvara stari zahtjev.',
   confederation_rights_propose: 'Posalji premijeru KF trazeni doprinos i prava; odbijanjem preskaces ovaj godisnji ciklus. Odgovor stize kao depesa: AI premijer odgovara u sljedecem potezu, igrac ili GM do isteka roka. Stanje pratis na kartici Odnosi.'

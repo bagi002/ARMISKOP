@@ -27,4 +27,13 @@ async function listOutsideStates(simulationId, excludeIds) {
   return rows.filter((row) => !excluded.has(Number(row.id))).map((row) => ({ stateId: Number(row.id), name: row.name }));
 }
 
-export { listOutsideStates, listSecessionPactPartnerIds, pactRefPrefix };
+// Drzave koje vodi igrac: dogovor sa njima nastaje samo uz njihov pristanak (Issue #371).
+async function listPlayerStateIds(simulationId) {
+  const rows = await all(
+    'SELECT id FROM simulation_states WHERE simulation_id = ? AND player_id IS NOT NULL AND absorbed_into_state_id IS NULL;',
+    [simulationId]
+  );
+  return new Set(rows.map((row) => Number(row.id)));
+}
+
+export { listOutsideStates, listPlayerStateIds, listSecessionPactPartnerIds, pactRefPrefix };

@@ -5660,7 +5660,12 @@ else nema prilike
   else sansa < 40% ili republika jos ne proglasava (zelja >= 70%, odnos < 30)
     Foreign860 -> Coalition860 : executeSecessionCoordination
     Coalition860 -> Coalition860 : secession_coordination +2, zelja saveznika +1 (do 70%)
-    Coalition860 -> Coalition860 : secession_pact +5 jednom po paru (hronika)
+    alt saveznik je AI republika
+      Coalition860 -> Coalition860 : secession_pact +5 jednom po paru (hronika)
+    else saveznik je republika koju vodi igrac (REQ-SW-899, #371)
+      Coalition860 -> Coalition860 : samo ponuda secession_pact_offer (bez dogovora, lobiranja i promjene stava)
+      Coalition860 -> Coalition860 : igrac prihvata -> secession_pact +5; odbija -> bez posljedica, nema nove ponude 12 poteza
+    end
     Coalition860 -> Coalition860 : secession_foreign_lobby +3 kod 3 strane drzave
 
 ' REQ-SW-855..858: budzet KF prema doprinosu i budzetski zahtjevi republikama (Issue #337)
