@@ -10,13 +10,13 @@ import { getSimulationMode } from '../../repositories/simulationPlayerRepository
 // (i preko konfederacije) i drzave bez teritorije.
 async function loadDeploymentContext(simulationId) {
   const rows = await all(
-    'SELECT id, name, color, player_id, absorbed_into_state_id, COALESCE(is_un_entity, 0) AS is_un FROM simulation_states WHERE simulation_id = ? ORDER BY name;',
+    `SELECT id, name, color, player_id FROM simulation_states
+     WHERE simulation_id = ? AND absorbed_into_state_id IS NULL AND COALESCE(is_un_entity, 0) = 0 ORDER BY name;`,
     [simulationId]
   );
   const states = new Map(rows.map((row) => [Number(row.id), {
     id: Number(row.id), name: row.name, color: row.color ?? null,
-    playerId: row.player_id === null ? null : Number(row.player_id),
-    isAvailable: row.absorbed_into_state_id === null && Number(row.is_un) !== 1
+    playerId: row.player_id === null ? null : Number(row.player_id)
   }]));
   const allies = (await listActiveTreaties(simulationId)).filter((treaty) => treaty.kind === 'alliance');
   const { relations } = await loadMovementRelations(simulationId);
@@ -30,7 +30,7 @@ async function loadDeploymentContext(simulationId) {
   const recipientBlocker = (senderId, recipientId) => {
     const recipient = states.get(recipientId);
     return resolveDeploymentRecipientBlocker({
-      isAvailable: senderId !== recipientId && Boolean(recipient?.isAvailable),
+      isAvailable: senderId !== recipientId && Boolean(recipient),
       isAllied: isAllied(senderId, recipientId),
       isAtWar: isAtWar(senderId, recipientId),
       hasTerritory: !exileStateIds.has(recipientId),

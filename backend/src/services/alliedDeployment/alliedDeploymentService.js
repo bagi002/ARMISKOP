@@ -84,7 +84,7 @@ async function returnUnitFromAlly(simulationIdValue, stateIdValue, deploymentIdV
 async function getAlliedDeployments(simulationIdValue, stateIdValue) {
   const [simulationId, senderId] = readIds(simulationIdValue, stateIdValue);
   const context = await loadDeploymentContext(simulationId);
-  const allies = [...context.states.values()].filter((state) => state.isAvailable && context.isAllied(senderId, state.id))
+  const allies = [...context.states.values()].filter((state) => context.isAllied(senderId, state.id))
     .map(({ id, name, color }) => ({ id, name, color, blockedReason: context.recipientBlocker(senderId, id) }));
   const { active, ended } = await listSenderDeployments(simulationId, senderId);
   return { allies, active, ended: ended.map((entry) => ({ ...entry, endReasonLabel: DEPLOYMENT_RETURN_REASONS[entry.endReason] ?? null })) };

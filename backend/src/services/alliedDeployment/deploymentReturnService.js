@@ -47,8 +47,8 @@ async function returnInvalidDeployments(simulationId) {
   for (const deployment of active) {
     const { senderStateId, recipientStateId } = deployment;
     const reason = isDestroyed(deployment) ? 'destroyed' : resolveAutomaticReturnReason({
-      isSenderAvailable: Boolean(context.states.get(senderStateId)?.isAvailable),
-      isRecipientAvailable: Boolean(context.states.get(recipientStateId)?.isAvailable) && !context.exileStateIds.has(recipientStateId),
+      isSenderAvailable: context.states.has(senderStateId),
+      isRecipientAvailable: context.states.has(recipientStateId) && !context.exileStateIds.has(recipientStateId),
       isAtWar: context.isAtWar(senderStateId, recipientStateId),
       isAllied: context.isAllied(senderStateId, recipientStateId)
     });
