@@ -8,7 +8,7 @@ const FORM_TITLES = Object.freeze({ treaty: 'Ponudi sporazum', ultimatum: 'Ultim
 // Forma radnje prema izabranoj drzavi.
 function RelationActionModal({ form, record, names, busy, onSendOffer, onSendUnification, onClose }) {
   const { kind, targetId } = form;
-  const shared = { initialTargetId: targetId, stateId: record.state.id, states: record.states, busy, onSubmit: onSendOffer, onCancel: onClose };
+  const shared = { initialTargetId: targetId, stateId: record.state.id, states: record.states, limits: record.diplomacyLimits, busy, onSubmit: onSendOffer, onCancel: onClose };
   return (
     <GameModal isOpen title={FORM_TITLES[kind]} onClose={busy ? undefined : onClose}>
       {kind === 'unification' ? (

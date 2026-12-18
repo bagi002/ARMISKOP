@@ -3569,6 +3569,23 @@ Rebalance898 --> DepthReorg834 : period reorganizacije
 Hier811 --> Balance898 : planDistrictReleases (attach na vid)
 Balance898 --> Dist812 : isti okruzi i udjeli (REQ-SW-865)
 
+' REQ-SW-908..911: ogranicenja sporazuma - vlada van scene i autonomija clanice KF (Issue #393)
+component "diplomacyRestrictionPolicy\n(resolveOfferDenial, describeDiplomacyStanding)" as Restriction908
+component "foreignAutonomyPolicy\n(none | limited | full)" as Autonomy909
+component "diplomacyStandingRepository\n(mapa, snimci poteza, kin pokreti, clanstvo KF)" as Standing908
+component "diplomacyRestrictionService\n(assertOfferAllowed, loadStateDiplomacyLimits)" as RestrictionSvc910
+component "TreatyOfferForm / UltimatumForm\n(zabranjene vrste + razlog)" as RestrictionUi910
+component "ConfederationRulesCard\n(kolona Spoljni poslovi)" as AutonomyUi909
+Restriction908 --> Autonomy909
+RestrictionSvc910 --> Standing908
+RestrictionSvc910 --> Restriction908
+RestrictionUi910 --> RestrictionSvc910 : diplomacyLimits na kartici Odnosi
+AutonomyUi909 --> Autonomy909 : PUT pravila republika (foreignAutonomy)
+' REQ-SW-931: visi nivo kroz zahtjev republike za prava
+component "RightsProposeActions / AI republika\n(zahtjev za visi nivo)" as AutonomyAsk931
+component "decideRightsDemand + buildConcessionCounter\n(spremnost KF, najvise jedan nivo)" as AutonomyGrant931
+AutonomyAsk931 --> AutonomyGrant931 : confederation_rights_demand (rules.foreignAutonomy)
+AutonomyGrant931 --> Autonomy909 : grantForeignAutonomy
 Read919 --> Restr919 : ogranicenja po kategoriji (KF, mir, UN)
 Restr919 --> Ui920 : panel Ogranicenja u detalju cvora
 
@@ -3634,5 +3651,17 @@ Dispute928 --> DisputePolicy929
 Dispute928 --> DB : simulation_uprisings, simulation_city_population_nationalities, simulation_state_goals
 ClaimUsers711 --> Armament926 : reclaimArmament
 ClaimUsers711 --> Dispute928 : disputeStateIds, priorityCityIds
+
+' REQ-SW-921..923: vijesti o miru i ratu
+component "chroniclePeaceFormat (odredbe mira u tekst)" as PeaceFmt921
+component "simulationChroniclePeaceDetailsRepository (zone, pomjeranja, obaveze)" as PeaceDet921
+component "simulationChronicleWarContextRepository (strane, gubici, gradovi ustanka)" as WarCtx922
+component "ChronicleStory (naslov kutije detalja)" as Story923
+PeaceDet921 --> WarCtx922
+PeaceFmt921 --> Story923 : details
+' Issue #414: REQ-SW-924/925 polozaj simbola formacije
+component "unitDisplayAnchor.resolveFormationAnchor (REQ-SW-924/925)" as FormationAnchor924
+component "mapMarkerPainter.resolveUnitEntries (kes po sceni i nivou)" as UnitEntries924
+UnitEntries924 --> FormationAnchor924 : grid + scene.holderByCell (kontrola celija)
 
 @enduml

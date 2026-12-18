@@ -6,7 +6,7 @@ import { DataTable, GameButton, useToast } from '../ui';
 import DashCard from './DashCard';
 import WeaponLimitFields from './WeaponLimitFields';
 import MemberStanceGauges from '../diplomacy/MemberStanceGauges';
-import { UNIVERSITY_CONTROL_OPTIONS } from '../../utils/universityControlUi';
+import { FOREIGN_AUTONOMY_OPTIONS, UNIVERSITY_CONTROL_OPTIONS } from '../../utils/universityControlUi';
 
 function buildRuleColumns({ disabled, change }) {
   return [
@@ -43,6 +43,16 @@ function buildRuleColumns({ disabled, change }) {
         <select value={draft.universityControl} disabled={disabled} aria-label={`${draft.name} upravljanje univerzitetima`}
           onChange={(event) => change(draft.stateId, 'universityControl', event.target.value)}>
           {UNIVERSITY_CONTROL_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      )
+    },
+    {
+      key: 'foreignAutonomy',
+      label: 'Spoljni poslovi',
+      render: (draft) => (
+        <select value={draft.foreignAutonomy} disabled={disabled} aria-label={`${draft.name} autonomija u spoljnim poslovima`}
+          onChange={(event) => change(draft.stateId, 'foreignAutonomy', event.target.value)}>
+          {FOREIGN_AUTONOMY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       )
     },
@@ -105,11 +115,13 @@ function ConfederationRulesCard({ simulationId, stateId }) {
 
   if (!drafts.length && !error) return null;
   return (
-    <DashCard title="Pravila republika" meta="UN · vojska · univerziteti · stav clanica" className="confederation-rules-card">
+    <DashCard title="Pravila republika" meta="UN · vojska · univerziteti · spoljni poslovi · stav clanica" className="confederation-rules-card">
       <p className="ui-muted">
         Zabrana vazi za nove korake: republika ne moze traziti clanstvo u UN niti praviti vojsku bez dozvole,
         niti regrutovati ili nabavljati naoruzanje preko limita. Postojece vojske i clanstva ostaju. Univerziteti: KF ih usmjerava,
-        daje smjernice (republika odstupa najvise 3 po vjestini) ili su autonomni. Stav clanice (KF ↔ republika i zelja
+        daje smjernice (republika odstupa najvise 3 po vjestini) ili su autonomni. Spoljni poslovi: bez samostalne
+        politike, ogranicena (samo trgovinski sporazum i pakt o nenapadanju) ili puna autonomija; vazi za nove sporazume
+        sa drzavama van konfederacije, postojeci traju do isteka. Stav clanice (KF ↔ republika i zelja
         za nezavisnoscu) se ne zadaje rucno: pomjera se sam na prihvatu/odbijanju zahtjeva i promjeni doprinosa,
         a AI clanicu vodi i raspored scenarija.
       </p>

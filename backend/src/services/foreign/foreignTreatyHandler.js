@@ -15,6 +15,7 @@ import { loadUnificationWorld } from '../../repositories/unification/unification
 import { listPendingUnifications } from '../../repositories/unification/unificationRepository.js';
 import { listActiveStateGoals } from '../../repositories/government/nationalGoalRepository.js';
 import { loadPassageContext } from './passageContext.js';
+import { loadDiplomacyRestrictions } from '../diplomacy/diplomacyRestrictionService.js';
 import { COOLDOWN_TURNS, blockedKindsFor, enemyOfAlly, sharedEnemyCount } from './treatyCandidates.js';
 
 // Sporazumi i ultimatumi (REQ-SW-435, REQ-SW-436).
@@ -26,13 +27,18 @@ function nameOf(world, id) {
 
 async function planAnswers(world, params, pending) {
   const actions = [];
+  const { denial } = await loadDiplomacyRestrictions(world.simulationId);
   const points = await loadLatestArmyPoints(world.simulationId);
   const balances = await loadPotBalances(world.stateId);
   const passage = await loadPassageContext(world);
   const budget = balances ? BUDGET_KEYS.reduce((sum, key) => sum + balances[key], 0) : 0;
   for (const offer of pending.filter((entry) => entry.toStateId === world.stateId)) {
     const from = nameOf(world, offer.fromStateId);
-    if (isTreatyKind(offer.kind)) {
+    // Vlada van scene / autonomija clanice KF (REQ-SW-911): takvu ponudu ministar odbija.
+    const restricted = isTreatyKind(offer.kind) ? denial(offer.kind, offer.fromStateId, offer.toStateId) : null;
+    if (restricted) {
+      actions.push({ type: 'answer', offerId: offer.id, answer: 'reject', reason: `${OFFER_KIND_LABELS[offer.kind]} od ${from}: odbijen (${restricted})` });
+    } else if (isTreatyKind(offer.kind)) {
       const context = { isEnemy: world.enemies.has(offer.fromStateId), enemyOfAlly: enemyOfAlly(world, offer.fromStateId) };
       const verdict = offer.kind === 'passage'
         ? await passage.decideOffer(offer, params)
@@ -54,14 +60,14 @@ async function loadAllianceTargets(stateId) {
     .map((goal) => Number(goal.params.targetStateId));
 }
 
-async function planProposal(world, params, pending, history, turnNumber, regular, goalBias = null) {
+async function planProposal(world, params, pending, history, turnNumber, regular, goalBias = null, denial = () => null) {
   const neighbors = world.neighborsOf?.(world.stateId) ?? new Set();
   const passage = await loadPassageContext(world);
   const candidates = await Promise.all(regular.filter((id) => !world.enemies.has(id)).map(async (id) => ({
     stateId: id,
     name: nameOf(world, id),
     relation: world.relationOf(world.stateId, id),
-    blockedKinds: blockedKindsFor(world, id, pending, history, turnNumber),
+    blockedKinds: blockedKindsFor(world, id, pending, history, turnNumber, (kind) => denial(kind, world.stateId, id)),
     sharesBorder: neighbors.has?.(id) || neighbors.has(id),
     sharedEnemyCount: sharedEnemyCount(world, id),
     isEnemy: false,
@@ -78,11 +84,12 @@ async function planProposal(world, params, pending, history, turnNumber, regular
   return { type: 'propose', toStateId: pick.stateId, kind: pick.kind, reason: `Predlog: ${TREATY_KINDS[pick.kind].label} drzavi ${pick.name} (odnos ${Math.round(pick.relation)}${pick.kind === 'passage' ? `; ${pick.passageNeed}` : ''})` };
 }
 
-async function planUltimatum(world, params, pending, history, turnNumber, regular, goalBias = null) {
+async function planUltimatum(world, params, pending, history, turnNumber, regular, goalBias = null, denial = () => null) {
   const points = await loadLatestArmyPoints(world.simulationId);
   const recent = (id) => [...pending, ...history].some((offer) => offer.kind === 'ultimatum' && offer.fromStateId === world.stateId
     && offer.toStateId === id && (offer.status === 'pending' || offer.createdTurn >= turnNumber - COOLDOWN_TURNS));
-  const neighbors = [...world.neighborsOf(world.stateId)].filter((id) => regular.includes(id) && !world.enemies.has(id) && !world.allies.has(id) && !recent(id))
+  const neighbors = [...world.neighborsOf(world.stateId)].filter((id) => regular.includes(id) && !world.enemies.has(id) && !world.allies.has(id) && !recent(id)
+    && !denial('ultimatum', world.stateId, id))
     .map((id) => ({ stateId: id, name: nameOf(world, id), relation: world.relationOf(world.stateId, id), points: points.get(id) ?? 0, sharesBorder: true }));
   const target = pickUltimatumTarget(neighbors, points.get(world.stateId) ?? 0, params, goalBias);
   if (!target) return null;
@@ -142,14 +149,15 @@ async function planTreaties(world, params, turnNumber) {
   const history = await listStateOffers(world.simulationId, world.stateId, 100);
   const regular = [...(await listRegularStateIds(world.simulationId))].filter((id) => id !== world.stateId && !world.ownStates.has(id));
   const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
+  const { denial } = await loadDiplomacyRestrictions(world.simulationId);
   const actions = [...planCancellations(world, params), ...(await planAnswers(world, params, pending))];
   const notes = [];
   const proposal = params.proposeTreaties
-    ? await planProposal(world, params, pending, history, turnNumber, regular, goalBias)
+    ? await planProposal(world, params, pending, history, turnNumber, regular, goalBias, denial)
     : null;
   if (proposal) actions.push(proposal); else if (params.proposeTreaties) notes.push('Nijedna drzava nema odnos za novi sporazum.');
   const ultimatum = params.sendUltimatums
-    ? await planUltimatum(world, params, pending, history, turnNumber, regular, goalBias)
+    ? await planUltimatum(world, params, pending, history, turnNumber, regular, goalBias, denial)
     : null;
   if (ultimatum) actions.push(ultimatum);
   const unification = await planUnificationFromGoals(world, goalBias);

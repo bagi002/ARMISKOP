@@ -29,4 +29,5 @@ export { DECOR_PARAMS, createDefaultDecorSettings, emptyDecorEdits, normalizeDec
 export { SETTLEMENT_CLASSES, resolveSettlementClass } from './settlementShapes.js';
 export { OUTER_INK, buildUnitSymbol, resolveFillColor } from './unitSymbols.js';
 export { DETACH_KM, groupUnitsForDisplay } from './unitDisplayGroups.js';
+export { resolveFormationAnchor } from './unitDisplayAnchor.js';
 export { FOG_VISION, applyFogOfWar, computeVisibleCells, resolveAlliedStateIds } from './fogOfWar.js';

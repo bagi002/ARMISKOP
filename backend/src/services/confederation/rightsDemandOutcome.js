@@ -1,4 +1,4 @@
-import { effectiveWeaponLimits, WEAPON_LIMIT_CATEGORIES } from '../../../../shared/confederation/index.js';
+import { effectiveWeaponLimits, raisesForeignAutonomy, WEAPON_LIMIT_CATEGORIES } from '../../../../shared/confederation/index.js';
 import { RELATION_DELTAS } from '../../../../shared/diplomacy/relationPolicy.js';
 import { applyDiplomacyEvent } from '../../repositories/diplomacy/relationRepository.js';
 import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
@@ -15,6 +15,7 @@ function memberOf(decision) {
 
 function expandedRights(before, after) {
   if (after.unAllowed && !before.unAllowed) return true;
+  if (raisesForeignAutonomy(after.foreignAutonomy, before.foreignAutonomy)) return true;
   if (!after.armyAllowed) return false;
   if (!before.armyAllowed || (after.armyLimit ?? Infinity) > (before.armyLimit ?? Infinity)) return true;
   const oldLimits = effectiveWeaponLimits(before);

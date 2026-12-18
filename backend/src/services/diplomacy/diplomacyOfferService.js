@@ -21,6 +21,7 @@ import { validateUltimatumDemand } from '../../repositories/diplomacy/ultimatumE
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { conflictError, notFoundError, validationError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
+import { assertOfferAllowed } from './diplomacyRestrictionService.js';
 
 // Radnje GM-a nad ponudama i sporazumima (REQ-SW-364, REQ-SW-367, REQ-SW-368, REQ-SW-370).
 async function ensureDiplomacyStates(simulationId, fromStateId, toStateId) {
@@ -37,6 +38,8 @@ async function prepareTreatyOffer(simulationId, kind, fromStateId, toStateId, te
   if (await areStatesAtWar(simulationId, fromStateId, toStateId)) {
     throw conflictError('Drzave u medjusobnom ratu ne mogu sklapati sporazume.', 'states_at_war');
   }
+  // Vlada van scene i autonomija clanice KF (REQ-SW-908 / REQ-SW-910): i pri slanju i pri prihvatanju.
+  await assertOfferAllowed(simulationId, kind, fromStateId, toStateId);
   if (await findActiveTreaty(simulationId, kind, fromStateId, toStateId)) {
     throw conflictError(`${TREATY_KINDS[kind].label} izmedju ovih drzava vec postoji.`, 'treaty_exists');
   }
@@ -46,6 +49,7 @@ async function prepareTreatyOffer(simulationId, kind, fromStateId, toStateId, te
 async function prepareUltimatum(simulationId, fromStateId, toStateId, termsValue) {
   const { terms, error } = normalizeUltimatumTerms(termsValue);
   if (error) throw validationError(error, 'invalid_ultimatum_terms');
+  await assertOfferAllowed(simulationId, 'ultimatum', fromStateId, toStateId);
   await validateUltimatumDemand(simulationId, { fromStateId, toStateId, terms });
   return { terms, deadlineTurns: terms.deadlineTurns };
 }

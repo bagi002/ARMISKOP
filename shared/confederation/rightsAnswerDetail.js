@@ -1,3 +1,4 @@
+import { describeForeignAutonomy } from './foreignAutonomyPolicy.js';
 import { describeUniversityControl } from './universityControlPolicy.js';
 import { WEAPON_LIMIT_CATEGORIES, effectiveWeaponLimits } from './weaponLimitPolicy.js';
 
@@ -38,6 +39,12 @@ function buildFields() {
     label: 'Univerziteti',
     ask: 'univerziteti',
     get: (rules) => describeUniversityControl(rules.universityControl).label,
+    show: (value) => value
+  }, {
+    key: 'foreign',
+    label: 'Spoljni poslovi',
+    ask: 'spoljni poslovi',
+    get: (rules) => describeForeignAutonomy(rules.foreignAutonomy).label,
     show: (value) => value
   });
   return fields;

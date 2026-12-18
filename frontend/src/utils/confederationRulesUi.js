@@ -1,6 +1,7 @@
 import { effectiveWeaponLimits, normalizeWeaponLimits } from '../../../shared/confederation/weaponLimitPolicy.js';
 import { MAX_MEMBER_ARMY_LIMIT } from '../../../shared/confederation/memberRulesPolicy.js';
 import { resolveUniversityControl } from '../../../shared/confederation/universityControlPolicy.js';
+import { resolveForeignAutonomy } from '../../../shared/confederation/foreignAutonomyPolicy.js';
 
 // Limiti po tipu kao tekst polja: '' = bez limita (REQ-SW-754).
 function weaponLimitFields(rules) {
@@ -18,6 +19,7 @@ function buildRuleDrafts(members) {
     armyLimit: member.armyLimit === null || member.armyLimit === undefined ? '' : String(member.armyLimit),
     weaponLimits: weaponLimitFields(member),
     universityControl: resolveUniversityControl(member),
+    foreignAutonomy: resolveForeignAutonomy(member),
     weaponCounts: member.weaponCounts ?? {},
     powerBias: Number.isFinite(Number(member.powerBias)) ? Number(member.powerBias) : 0,
     independenceDesire: Number.isFinite(Number(member.independenceDesire))
@@ -49,7 +51,8 @@ function draftsToPayload(drafts) {
     armyAllowed: draft.armyAllowed,
     armyLimit: draft.armyAllowed && draft.armyLimit !== '' ? Number(draft.armyLimit) : null,
     weaponLimits: normalizeWeaponLimits(draft.weaponLimits).limits ?? null,
-    universityControl: draft.universityControl
+    universityControl: draft.universityControl,
+    foreignAutonomy: draft.foreignAutonomy
   }));
 }
 

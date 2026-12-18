@@ -5841,6 +5841,36 @@ end
 Assign898 -> Assign898 : slobodni (i odvojeni) prvo u okrug sa manjkom, par u isti okrug
 Assign898 --> Hier898 : sljedeci potez: formDistrictGroups gradi novu brigadu u okrugu sa manjkom
 
+' REQ-SW-908..911: ogranicenja sporazuma (Issue #393)
+participant "Igrac / AI ministar" as Actor908
+participant "diplomacyOfferService" as Offer908
+participant "diplomacyRestrictionService" as Restrict908
+participant "diplomacyStandingRepository" as Standing908
+Actor908 -> Offer908 : createDiplomacyOffer / answerDiplomacyOffer (accept)
+Offer908 -> Restrict908 : assertOfferAllowed(kind, from, to)
+Restrict908 -> Standing908 : loadDiplomacyStandings (teritorija, snimci, osnivac, foreign_autonomy)
+Restrict908 -> Restrict908 : resolveOfferDenial (vlada van scene -> samo maticna; clanica -> nivo autonomije)
+alt zabranjeno
+  Restrict908 --> Actor908 : 409 diplomacy_restricted (razlog)
+else dozvoljeno
+  Offer908 --> Actor908 : ponuda / sporazum
+end
+Actor908 -> Restrict908 : AI planTreaties: denial u blockedKinds, odbijanje zabranjene ponude
+
+' REQ-SW-931: visi nivo autonomije kroz zahtjev republike za prava (Issue #393)
+participant "Clanica (igrac / AI)" as Member931
+participant "pendingDecisionService" as Pend931
+participant "KF (igrac / AI decideRightsDemand)" as Kf931
+participant "confederationRulesRepository" as Rules931
+Member931 -> Pend931 : confederation_rights_demand (rules.foreignAutonomy)
+Pend931 -> Kf931 : zahtjev za visi nivo
+alt igrac KF prihvata ili AI KF ima spremnost > 0
+  Kf931 --> Pend931 : confirm (AI: grantForeignAutonomy, najvise jedan nivo)
+  Pend931 -> Rules931 : saveMemberRules (foreign_autonomy)
+  Rules931 --> Member931 : odgovor: Spoljni poslovi prije -> poslije
+else
+  Kf931 --> Pend931 : reject (nivo ostaje, odnos -6)
+end
 
 participant "ArmyStructureRead (REQ-SW-919)" as Read919
 participant "CategoryRestrictionRepo" as Restr919
@@ -5940,5 +5970,26 @@ Dispute928 --> Bias711 : disputeStateIds, trazeni gradovi
 Diplomacy929 -> Dispute928 : loadTerritorialDisputes
 Diplomacy929 -> Diplomacy929 : odnos -2 po spornom gradu (najvise -4)
 Tension711 -> Tension711 : povod "sporni gradovi ustanickih drzava" + pogodna prilika
+
+' REQ-SW-921..923: vijesti o miru i ratu
+participant "ChronicleService (REQ-SW-921)" as Chron921
+participant "WarDiplomacyRepository" as Dipl921
+participant "PeaceDetailsRepository" as PeaceDet921
+participant "PeaceFormat / WarTemplates" as Fmt921
+participant "ChronicleStory UI (REQ-SW-923)" as Ui923
+Chron921 -> Dipl921 : listWarDiplomacyEvents
+Dipl921 -> PeaceDet921 : listPeaceDetails (zone, pomjeranja, gradovi, obaveze, gubici)
+Dipl921 -> Chron921 : peace payload {principle, territory, obligations, warTurns, losses, terms}
+Chron921 -> Fmt921 : peaceDetailLines(payload) (samo postojeca polja)
+Chron921 -> Ui923 : story {body, details}
+Ui923 -> Ui923 : naslov kutije po vrsti vijesti
+' Issue #414: polozaj simbola formacije (REQ-SW-924, REQ-SW-925)
+participant "mapMarkerPainter" as Painter924
+participant "groupUnitsForDisplay" as Group924
+participant "resolveFormationAnchor" as Anchor924
+Painter924 -> Group924 : scene.units, nivo, { grid, ownerByCell: scene.holderByCell }
+Group924 -> Anchor924 : teziste, clanovi, stateId
+Anchor924 -> Anchor924 : teziste svoje -> isto; inace najblize kontrolisana celija (prstenovi); sve tudje -> najblize jedinica
+Anchor924 --> Group924 : {x, y}
 
 @enduml
