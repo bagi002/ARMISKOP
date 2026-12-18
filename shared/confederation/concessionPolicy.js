@@ -3,6 +3,7 @@
 // koracima srazmjerno vojsci KF i nikad ne prelazi mali dio vojske KF; UN i vojska bez ogranicenja
 // se nikad ne daju kao kontra. scale 0..1 je spremnost KF iz bargainingPolicy (REQ-SW-745).
 import { effectiveWeaponLimits, grantWeaponLimits, sameWeaponLimits } from './weaponLimitPolicy.js';
+import { grantForeignAutonomy, resolveForeignAutonomy } from './foreignAutonomyPolicy.js';
 import { capUniversityControl, grantUniversityControl, resolveUniversityControl } from './universityControlPolicy.js';
 
 const CONCESSION_LIMITS = Object.freeze({
@@ -60,7 +61,8 @@ function normalizeCurrentRules(rules) {
     armyAllowed,
     armyLimit: armyAllowed && limit !== null && limit !== undefined ? Number(limit) : null,
     weaponLimits: effectiveWeaponLimits({ armyAllowed, weaponLimits: rules?.weaponLimits ?? null }),
-    universityControl: resolveUniversityControl(rules)
+    universityControl: resolveUniversityControl(rules),
+    foreignAutonomy: resolveForeignAutonomy(rules)
   };
 }
 
@@ -125,6 +127,10 @@ function buildConcessionCounter(request, {
       universityMax
     );
     extras.rules = { ...request.rules, unAllowed: current.unAllowed, ...army, weaponLimits, universityControl };
+    // Spoljni poslovi (REQ-SW-931): najvise jedan nivo vise po pregovoru; netrazen nivo se ne dira.
+    if (request.rules.foreignAutonomy !== undefined) {
+      extras.rules.foreignAutonomy = grantForeignAutonomy(request.rules.foreignAutonomy, current.foreignAutonomy);
+    }
   }
   return extras;
 }
@@ -136,7 +142,8 @@ function counterChangesAnything(counter, { currentContribution, currentRules } =
   const current = normalizeCurrentRules(currentRules);
   return counter.rules.armyAllowed !== current.armyAllowed || counter.rules.armyLimit !== current.armyLimit
     || !sameWeaponLimits(counter.rules.weaponLimits, current.weaponLimits)
-    || resolveUniversityControl(counter.rules) !== current.universityControl;
+    || resolveUniversityControl(counter.rules) !== current.universityControl
+    || (counter.rules.foreignAutonomy ?? current.foreignAutonomy) !== current.foreignAutonomy;
 }
 
 // Udio trazenog koji kontra stvarno daje (REQ-SW-833): smanjenje doprinosa i vojska; null kada nista od toga nije trazeno.

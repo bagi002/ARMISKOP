@@ -13280,7 +13280,7 @@
     maticne drzave ili mete zahtijeva novu saglasnost.
 
 - id: REQ-SW-703
-  name: AI vlade u egzilu: priprema vojske i ustanak kada vidi priliku
+  name: "AI vlade u egzilu: priprema vojske i ustanak kada vidi priliku"
   status: In Review
   refines: REQ-050
   description: >
@@ -16237,6 +16237,82 @@
     brigadama i okruzima (odakle -> kuda); reorganizacija navodi odvojene bataljone ("Teritorijalna
     reorganizacija"). Udio okruga se racuna kao u REQ-SW-865 (faktori republika KF).
 
+- id: REQ-SW-908
+  name: Vlada koja jos nije stupila na scenu sklapa sporazume samo sa maticnom drzavom
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #393. Drzava koja nema teritoriju i nikad je nije imala (vlada u egzilu formirana prije nego sto
+    je dobila drzavu) "jos nije stupila na scenu": ne drzi nijednu celiju mape i nema snimak poteza
+    (simulation_state_turn_stats) sa teritorijom > 0. Konfederacija nikad nije van scene. Takva vlada smije
+    sklapati sporazume (pakt o nenapadanju, pravo prolaza, savez, trgovinski sporazum) i slati ultimatume
+    samo maticnoj drzavi: drzavi koja ju je osnovala (simulation_kin_movements.sponsor_state_id) i, kada je
+    maticna clanica konfederacije, KF maticne drzave (KF vodi spoljne poslove clanice). Isto vazi u suprotnom
+    smjeru: ponudu takvoj vladi smije poslati i ona je smije prihvatiti samo od maticne drzave. Vlada bez
+    osnivaca ne sklapa sporazume. Pravilo vazi za igraca i AI, i pri slanju i pri prihvatanju ponude;
+    postojeci sporazumi se ne gase. Kada vlada dobije teritoriju, ogranicenje trajno nestaje.
+
+- id: REQ-SW-909
+  name: Autonomija republike konfederacije u spoljnim poslovima
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #393. KF svakoj clanici odobrava nivo autonomije u spoljnim poslovima (kolona
+    simulation_confederation_members.foreign_autonomy, pravilo republike foreignAutonomy):
+    none - bez samostalne spoljne politike (nijedan sporazum ni ultimatum prema drzavama van KF);
+    limited - ogranicena: samo trgovinski sporazum i pakt o nenapadanju;
+    full - puna: svi sporazumi i ultimatumi. Sporazumi sa sopstvenom KF i drugim clanicama iste KF su
+    uvijek dozvoljeni. Podrazumijevani nivo je limited (i za AI KF i za postojece clanice zive partije:
+    migracija dodaje kolonu sa DEFAULT 'limited', bez rucne intervencije). Igrac koji vodi KF mijenja nivo
+    u kartici "Pravila republika" (kolona "Spoljni poslovi", PUT pravila republika); izostavljen nivo se pri
+    cuvanju ne mijenja. Clanica visi nivo trazi kroz zahtjev za prava (REQ-SW-931). Nivo ne
+    mijenjaju scenario, reintegracija ni prijem ustanika. Nivo se prikazuje u ogranicenjima clanice
+    (kartica Prava / lista clanica: red "Spoljni poslovi") i u opisu pravila na kartici Odnosi.
+
+- id: REQ-SW-910
+  name: Provjera ogranicenja sporazuma u backendu i prikaz na formama
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #393. diplomacyRestrictionPolicy.resolveOfferDenial(kind, from, to) vraca razlog zabrane ili null
+    prema REQ-SW-908 i REQ-SW-909: kod sporazuma se provjeravaju obje strane, kod ultimatuma samo
+    posiljalac. diplomacyOfferService poziva provjeru pri slanju sporazuma i ultimatuma i ponovo pri
+    prihvatanju sporazuma (greska 409 diplomacy_restricted sa razlogom na srpskom). Zapis kartice Odnosi
+    dobija diplomacyLimits { summary, denials: { drugaDrzava: { vrsta: razlog } } }; forma "Ponudi sporazum"
+    onemogucava zabranjene vrste ("nije dozvoljeno"), prikazuje opis ogranicenja i razlog, a forme sporazuma
+    i ultimatuma ne salju zabranjenu ponudu. Postojeci sporazumi koji krse pravilo ostaju do isteka (savez do
+    najave raskida); nista se ne gasi automatski.
+
+- id: REQ-SW-911
+  name: AI ministar spoljnih poslova postuje ogranicenja sporazuma
+  status: In Review
+  refines: REQ-051
+  description: >
+    Issue #393. Ministar spoljnih poslova (foreign.treaties) i odgovor AI drzava na ponude koriste isto
+    pravilo kao backend: zabranjene vrste se dodaju u blockedKinds kandidata (ne predlazu se, ni savez iz
+    nacionalnog cilja), ultimatum se ne salje drzavi kojoj ga clanica ne smije poslati, a ponudu koju
+    drzava ne smije prihvatiti AI odbija sa razlogom u izvjestaju.
+
+- id: REQ-SW-931
+  name: Zahtjev republike za visi nivo autonomije u spoljnim poslovima
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #393. Nivo foreignAutonomy (REQ-SW-909) je dio postojeceg zahtjeva republike za prava
+    (REQ-SW-614, REQ-SW-662), sa istim terminima i istim odgovorom KF. Podrazumijevani nivo ostaje limited.
+    (1) Igrac-clanica bira nivo u formi "Predlog uslova konfederaciji" (polje "Spoljni poslovi").
+    (2) AI republika trazi sljedeci nivo samo uz zelju za nezavisnoscu bar 50%, ako joj posljednji zahtjev
+    nije odbijen i ako u istom zahtjevu ne trazi novu vojsku. Lojalna republika (powerBias >= 15) ga ne trazi.
+    (3) AI KF odlucuje po spremnosti na ustupak (REQ-SW-745): uz pozitivnu spremnost daje najvise jedan
+    nivo vise po pregovoru, inace odbija. Visi nivo nije mali zahtjev (REQ-SW-851), pa ne prolazi po
+    toleranciji politike. Politika KF (REQ-SW-849) utice preko otpora, bez gornje granice nivoa; zato ga i
+    centralisticka KF moze odobriti snaznoj clanici. Pravilo da ustupak manji od pola trazenog znaci
+    odbijanje (REQ-SW-833) vazi za cijeli zahtjev.
+    (4) Igrac koji vodi KF prihvata ili odbija zahtjev kao i ostala prava; prihvat daje trazeni nivo.
+    (5) Odobren nivo se upisuje u pravila republike i odmah vazi za provjeru sporazuma (REQ-SW-910), racuna
+    se kao prosireno pravo (odnos i stav clanice), a odgovor KF prikazuje nivo prije i poslije.
+    Zahtjev koji ne navodi nivo ga ne mijenja. Opis ogranicenja na kartici Odnosi upucuje na predlog uslova.
+
 - id: REQ-SW-919
   name: Ogranicenja drzave po kategoriji u citanju vojske
   status: In Review
@@ -16474,3 +16550,102 @@
     kao poklon drzavi.
     Issue #409: dobrovoljac je najmanji spreman KOPNENI bataljon; avijacija, helikopteri i PVO (RV i PVO)
     nisu kandidati i ne ulaze u prag od 4 spremna bataljona.
+
+- id: REQ-SW-926
+  name: Cilj jacanja vojske dok protivnik drzi gradove drzave
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #415. Dopunjava REQ-SW-770 i REQ-SW-804. Drzava ciji su gradovi u rukama ustanicke ili okupatorske strane
+    dobija cilj "Jacanje vojske za oslobodjenje gradova" (strengthen_army), izveden iz evidencije bez upisa u bazu, pa
+    vazi i za tekuce partije. Broje se gradovi izgubljeni u ustanku, gradovi ustanicke drzave poslije zavrsenog rata
+    (REQ-SW-804) i zvanicni gradovi drzave koje drzi druga drzava; gradovi saveznika, konfederacije drzave i njenih
+    clanica se ne broje. Konfederacija nema ovaj cilj (njen vojni budzet se ne mijenja). Cilj je ispunjen kada takvih
+    gradova nema. Jacina = 0.4 + 0.6 x udio izgubljenih u zbiru izgubljenih i drzanih gradova. Cilj se vidi u Vladi iza
+    ciljeva povratka, revansizma i spora, a ne mijenja tezine ostalih ciljeva i nije dostupan u uredjivacu scenarija.
+
+- id: REQ-SW-927
+  name: Vojni budzet i cilj snage za oslobodjenje gradova
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #415. Dok traje cilj iz REQ-SW-926: (1) strateski profil ostaje Militaristicki kao pri okupaciji; (2)
+    situaciona tezina kase Vojska mnozi se sa 1 + 0.5 x jacina (najvise x1.5); (3) zelja za vojsku u miru mnozi se sa
+    1 + 0.3 x jacina (najvise x1.3); (4) cilj snage vojske je 1.1x najjaceg drzaoca gradova, u koraku najvise 1.5x
+    sadasnje snage. U miru je zelja ogranicena tako da obavezno i zelja Vojske ne prelaze 80% priliva ciklusa; obavezni
+    izdaci svih kasa i dalje se pokrivaju prvi. U ratu ostaju ratna pravila zelje. Trka u naoruzanju prema susjedu slicne
+    velicine (REQ-SW-886), porezi i doprinos KF se ne mijenjaju. Objava rata i dalje zavisi od napetosti, odnosa
+    snaga, kase i pakta (REQ-SW-418, REQ-SW-804). Brojke su u shared/government/reclaimArmamentPolicy.js i cekaju
+    potvrdu vlasnika.
+
+- id: REQ-SW-928
+  name: Sporni gradovi dvije ustanicke drzave
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #415. Dvije ustanicke drzave nastale iz iste maticne drzave, razlicitih nacija, koje drze gradove i nisu u istoj
+    konfederaciji, imaju spor kada jedna drzi grad koji druga trazi: nacija druge cini bar 20% stanovnika, grad je u
+    njenom aktivnom cilju control_cities ili form_state, ili je bio u njenom ustanku. Obje dobijaju izveden cilj "Sporni
+    gradovi sa drugom ustanickom drzavom" nad svim spornim gradovima; gradovi koje drzi protivnik su teritorijalna
+    pretenzija i imaju prednost u ratu. Bez preklapanja nema spora. Dok obje imaju istog neprijatelja u aktivnom
+    ratu spor je odlozen.
+
+- id: REQ-SW-929
+  name: Neprijateljstvo zbog spornih gradova
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #415. Dok spor iz REQ-SW-928 traje, odnos dvije drzave pada 2 po spornom gradu, najvise 4 po potezu, i to se
+    prikazuje u prognozi odnosa ("sporni gradovi"). Spor je povod za rat "sporni gradovi ustanickih drzava", a pogodna
+    prilika (REQ-SW-804, +20 napetosti) vazi i za spor. Pakt, odnos snaga, kasa Vojska i prag napetosti i dalje
+    odlucuju o ratu. Brojke su u shared/government/territorialDisputePolicy.js i cekaju potvrdu vlasnika.
+
+- id: REQ-SW-921
+  name: Vijest o miru sa tacnim odredbama
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #413. Vijest o mirovnom sporazumu (peace) i primirju (ceasefire) navodi ko je sa kim potpisao,
+    teritorijalno nacelo razumljivim rijecima (zadrzava se okupirano / povratak na prijeratne granice),
+    teritoriju po zonama i pomjeranjima (km2 i gradovi koje je strana zadrzala, vratila ili ustupila),
+    reparacije i ostale odredbe, obaveze iz sporazuma (danak, nenapadanje, ogranicenje naoruzanja,
+    demilitarizovana zona), trajanje rata i gubitke kada je rat zavrsen mirom. Prikazuje se samo ono sto
+    postoji u podacima; stari dogadjaji bez novih polja prikazuju se kao i ranije. Sporazum "zadrzi
+    okupirano" bez klauzula vise nema praznu vijest.
+
+- id: REQ-SW-922
+  name: Bogatije vijesti o pocetku, kraju rata i ustanku
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #413. Vijest o pocetku rata navodi ucesnike po stranama; vijest o kraju rata (bez mira) navodi
+    trajanje, gubitke i ucesnike; vijest o ustanku navodi oslobodjene gradove, broj polja i rat koji je
+    pokrenut. Podaci dolaze iz tabela ucesnika, bitaka i ustanka; polja koja ne postoje se preskacu.
+
+- id: REQ-SW-923
+  name: Prikaz detalja vijesti u hronici
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #413. Kutija detalja uz vijest u hronici ima naslov prema vrsti vijesti (Odredbe sporazuma,
+    Odredbe primirja, Ishod rata, Strane u ratu, Ustanak), a za ostale vijesti ostaje "U brojkama".
+
+- id: REQ-SW-924
+  name: Simbol formacije na teritoriji svoje drzave
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #414. Simbol brigade/divizije/armije na mapi (groupUnitsForDisplay, resolveFormationAnchor) ne smije
+    ispasti na tudjoj teritoriji samo zbog usrednjavanja polozaja podredjenih jedinica. Teziste na teritoriji
+    koju drzava formacije KONTROLISE (okupator, ne formalni vlasnik; scene.holderByCell) ostaje isto. Inace se
+    simbol pomjera na najblizu kontrolisanu celiju (pretraga prstenovima, najvise 12 celija od tezista), a samo
+    kad teziste lezi van svoje teritorije. Pojedinacne jedinice, polozaji u bazi i borbe se ne mijenjaju - samo
+    prikaz. Rezultat se kesira po sceni i nivou zuma (isti za crtanje i pogodak misa).
+- id: REQ-SW-925
+  name: Izuzeci polozaja formacije (inostranstvo, napredovanje)
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #414. Ako su SVE podredjene jedinice formacije stvarno na tudjoj teritoriji (napredovanje, saveznicki
+    prolaz, egzil, trupe u inostranstvu), ili drzava nema kontrolisanu celiju u dometu pretrage, simbol se crta
+    na polozaju stvarne podredjene jedinice najblize tezistu, pa formacija ne skace daleko od svojih jedinica.

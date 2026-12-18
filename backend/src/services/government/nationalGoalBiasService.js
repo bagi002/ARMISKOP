@@ -8,6 +8,8 @@ import {
 import { listKinMovements } from '../../repositories/nationality/kinMovementRepository.js';
 import { applyUprisingPriorities, loadUprisingLosses, withReclaimGoal } from './uprisingGoalService.js';
 import { applyRevanchePriorities, loadRevancheClaims, withRevancheGoals } from './revancheGoalService.js';
+import { loadReclaimArmament, withArmamentGoal } from './reclaimArmamentService.js';
+import { applyDisputePriorities, loadStateDisputes, withDisputeGoals } from './territorialDisputeService.js';
 import { loadExileJurisdictions } from '../../repositories/exile/exileJurisdictionRepository.js';
 
 // Ucitavanje bias-a i oznacavanje ispunjenih ciljeva (REQ-SW-686 / REQ-SW-705).
@@ -85,10 +87,16 @@ async function loadStateGoalBias(simulationId, stateId) {
   const { lost } = await loadUprisingLosses(simulationId, stateId);
   // Revansizam poslije mira u ratu iz ustanka (REQ-SW-804).
   const revanche = await loadRevancheClaims(simulationId, stateId);
-  const bias = resolveGoalBias(withReclaimGoal(withRevancheGoals(goals, stateId, revanche), stateId, lost.map((city) => city.cityId)));
+  // Sporni gradovi sa drugom ustanickom drzavom (REQ-SW-928).
+  const disputes = await loadStateDisputes(simulationId, stateId);
+  const derived = withRevancheGoals(withDisputeGoals(goals, stateId, disputes), stateId, revanche);
+  const bias = resolveGoalBias(withReclaimGoal(derived, stateId, lost.map((city) => city.cityId)));
   await dropHeldClaims(simulationId, stateId, bias);
   await applyUprisingPriorities(simulationId, stateId, bias, lost);
   applyRevanchePriorities(bias, revanche);
+  applyDisputePriorities(bias, disputes);
+  // Jacanje vojske dok protivnik drzi nase gradove (REQ-SW-926).
+  bias.reclaimArmament = await loadReclaimArmament(simulationId, stateId, { lost, revanche });
   if (!(bias.protectKinLean > 0)) return bias;
   // Preferiraj vlastite kin pokrete u grantovima / diplomatiji (REQ-SW-705).
   try {
@@ -105,9 +113,12 @@ async function loadStateGoalBias(simulationId, stateId) {
 
 async function presentStateGoalsForViewer(simulationId, stateId, { canView } = {}) {
   if (!canView) return null;
-  const { lostCityIds } = await loadUprisingLosses(simulationId, stateId);
+  const { lost, lostCityIds } = await loadUprisingLosses(simulationId, stateId);
   const revanche = await loadRevancheClaims(simulationId, stateId);
-  return withReclaimGoal(withRevancheGoals(await listStateGoals(stateId), stateId, revanche), stateId, lostCityIds);
+  const armament = await loadReclaimArmament(simulationId, stateId, { lost, revanche });
+  const stored = withArmamentGoal(await listStateGoals(stateId), stateId, armament);
+  const derived = withDisputeGoals(stored, stateId, await loadStateDisputes(simulationId, stateId));
+  return withReclaimGoal(withRevancheGoals(derived, stateId, revanche), stateId, lostCityIds);
 }
 
 export {

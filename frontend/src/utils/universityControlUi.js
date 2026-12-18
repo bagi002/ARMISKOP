@@ -6,9 +6,12 @@ import {
   clampToGuidance,
   describeUniversityControl
 } from '../../../shared/confederation/universityControlPolicy.js';
+import { FOREIGN_AUTONOMY_LABELS, FOREIGN_AUTONOMY_ORDER } from '../../../shared/confederation/foreignAutonomyPolicy.js';
 
 // Upravljanje univerzitetima republike (REQ-SW-813): izbor u pravilima i predlogu, napomena na kartici grada.
 const UNIVERSITY_CONTROL_OPTIONS = UNIVERSITY_CONTROL_ORDER.map((value) => ({ value, label: UNIVERSITY_CONTROL_LABELS[value].label }));
+// Autonomija republike u spoljnim poslovima (REQ-SW-909): izbor u pravilima republika i u predlogu uslova (REQ-SW-931).
+const FOREIGN_AUTONOMY_OPTIONS = FOREIGN_AUTONOMY_ORDER.map((value) => ({ value, label: FOREIGN_AUTONOMY_LABELS[value].label }));
 
 // Granice klizaca pod smjernicama KF (REQ-SW-814, #252): { [vjestina]: { min, max, goal } } ili null.
 function resolveGuidanceBounds(guidance, maxWeight) {
@@ -46,4 +49,4 @@ function resolveUniversityFocusLock(control, asConfederation = false, guidance =
   };
 }
 
-export { UNIVERSITY_CONTROL_OPTIONS, fitToGuidance, resolveGuidanceBounds, resolveUniversityFocusLock };
+export { FOREIGN_AUTONOMY_OPTIONS, UNIVERSITY_CONTROL_OPTIONS, fitToGuidance, resolveGuidanceBounds, resolveUniversityFocusLock };

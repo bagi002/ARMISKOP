@@ -25,8 +25,8 @@ async function loadLeaveRelation(simulationId, stateId) {
 
 function currentRulesOf(demander) {
   if (!demander) return null;
-  const { unAllowed, armyAllowed, armyLimit, weaponLimits, universityControl } = demander;
-  return { unAllowed, armyAllowed, armyLimit, weaponLimits, universityControl };
+  const { unAllowed, armyAllowed, armyLimit, weaponLimits, universityControl, foreignAutonomy } = demander;
+  return { unAllowed, armyAllowed, armyLimit, weaponLimits, universityControl, foreignAutonomy };
 }
 
 async function decideRightsDemandConsent(simulationId, decision, params, relationOf) {

@@ -1,6 +1,7 @@
 import { all, run } from '../../config/database.js';
 import { normalizeMemberRules } from '../../../../shared/confederation/memberRulesPolicy.js';
 import { DEFAULT_UNIVERSITY_CONTROL } from '../../../../shared/confederation/universityControlPolicy.js';
+import { DEFAULT_FOREIGN_AUTONOMY } from '../../../../shared/confederation/foreignAutonomyPolicy.js';
 import { armySoldiersSql } from '../simulationArmySoldiersSql.js';
 
 function parseWeaponLimits(text) {
@@ -20,6 +21,7 @@ function mapRules(row) {
     armyLimit: row.army_limit === null || row.army_limit === undefined ? null : Number(row.army_limit),
     weaponLimits: parseWeaponLimits(row.weapon_limits),
     universityControl: row.university_control,
+    foreignAutonomy: row.foreign_autonomy,
     powerBias: row.power_bias,
     independenceDesire: row.independence_desire,
     powerFocus: row.power_focus,
@@ -31,6 +33,7 @@ function mapRules(row) {
     armyLimit: null,
     weaponLimits: null,
     universityControl: DEFAULT_UNIVERSITY_CONTROL,
+    foreignAutonomy: DEFAULT_FOREIGN_AUTONOMY,
     powerBias: 0,
     independenceDesire: 40,
     powerFocus: 'republic',
@@ -40,7 +43,7 @@ function mapRules(row) {
 
 async function findMemberRules(simulationId, stateId) {
   const [row] = await all(
-    `SELECT scm.confederation_state_id, scm.contribution_percent, scm.un_allowed, scm.army_allowed, scm.army_limit, scm.weapon_limits, scm.university_control,
+    `SELECT scm.confederation_state_id, scm.contribution_percent, scm.un_allowed, scm.army_allowed, scm.army_limit, scm.weapon_limits, scm.university_control, scm.foreign_autonomy,
             scm.power_focus, scm.independence_stance, scm.power_bias, scm.independence_desire, scm.stance_locked,
             conf.name AS confederation_name,
             (SELECT COUNT(*) FROM simulation_un_memberships m
@@ -78,7 +81,7 @@ async function countStateSoldiers(simulationId, stateId) {
 
 async function listConfederationRules(simulationId, confederationStateId) {
   const rows = await all(
-    `SELECT scm.member_state_id, s.name, scm.contribution_percent, scm.un_allowed, scm.army_allowed, scm.army_limit, scm.weapon_limits, scm.university_control,
+    `SELECT scm.member_state_id, s.name, scm.contribution_percent, scm.un_allowed, scm.army_allowed, scm.army_limit, scm.weapon_limits, scm.university_control, scm.foreign_autonomy,
             scm.power_focus, scm.independence_stance, scm.power_bias, scm.independence_desire,
             (SELECT COUNT(*) FROM simulation_armies a WHERE a.simulation_id = scm.simulation_id AND a.state_id = scm.member_state_id) AS army_count,
             (SELECT COALESCE(SUM((${armySoldiersSql('a.id')})), 0) FROM simulation_armies a
@@ -112,6 +115,7 @@ async function saveMemberRules(simulationId, confederationStateId, memberStateId
         SET un_allowed = ?, army_allowed = ?, army_limit = ?,
             weapon_limits = CASE WHEN ? THEN ? ELSE weapon_limits END,
             university_control = COALESCE(?, university_control),
+            foreign_autonomy = COALESCE(?, foreign_autonomy),
             power_focus = ?, independence_stance = ?,
             power_bias = ?, independence_desire = ?
       WHERE simulation_id = ? AND confederation_state_id = ? AND member_state_id = ?;`,
@@ -122,6 +126,7 @@ async function saveMemberRules(simulationId, confederationStateId, memberStateId
       value.weaponLimits === undefined ? 0 : 1,
       weaponLimits,
       value.universityControl ?? null,
+      value.foreignAutonomy ?? null,
       value.powerFocus,
       value.independence,
       value.powerBias,

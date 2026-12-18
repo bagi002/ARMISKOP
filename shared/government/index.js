@@ -33,6 +33,8 @@ export * from './warTensionPolicy.js';
 export * from './warTensionBloc.js';
 export * from './warTensionSuperiority.js';
 export * from './revanchePolicy.js';
+export * from './reclaimArmamentPolicy.js';
+export * from './territorialDisputePolicy.js';
 export * from './peacePolicy.js';
 export * from './financeOptions.js';
 export * from './foreignOptions.js';

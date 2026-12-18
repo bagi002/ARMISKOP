@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ULTIMATUM_DEMANDS } from '../../utils/diplomacyUi';
 import { GameButton } from '../ui';
+import { offerDenial } from '../../utils/diplomacyLimitsUi';
 
 
 // "Ultimatum" (REQ-SW-368): rok 1-2 poteza i zahtjev (granicne celije, grad, novac ili izlazak iz saveza).
-function UltimatumForm({ initialTargetId, stateId, states, options, busy, onSubmit, onCancel }) {
+function UltimatumForm({ initialTargetId, stateId, states, options, limits, busy, onSubmit, onCancel }) {
   const targets = states.filter((state) => state.id !== stateId);
   const [toStateId, setToStateId] = useState(targets.find((state) => state.id === initialTargetId)?.id ?? targets[0]?.id ?? '');
   const [deadlineTurns, setDeadlineTurns] = useState(1);
@@ -21,6 +22,7 @@ function UltimatumForm({ initialTargetId, stateId, states, options, busy, onSubm
     .filter((pair) => pair.includes(target))
     .map((pair) => (pair[0] === target ? pair[1] : pair[0])), [options, target]);
   const isNeighbor = (options?.neighborStateIds ?? []).includes(target);
+  const denial = offerDenial(limits, target, 'ultimatum');
   const nameOf = (id) => states.find((state) => state.id === id)?.name ?? id;
 
   const submit = (event) => {
@@ -93,9 +95,10 @@ function UltimatumForm({ initialTargetId, stateId, states, options, busy, onSubm
         Tekst ultimatuma
         <textarea rows={2} maxLength={400} value={text} onChange={(event) => setText(event.target.value)} />
       </label>
+      {denial ? <p className="form-message error" role="alert">{denial}</p> : null}
       <p className="ui-muted">Prihvatanje izvrsava zahtjev (odnos -10); odbijanje ili istek roka daje -25 i povod za rat.</p>
       <div className="diplomacy-form-actions">
-        <GameButton variant="danger" type="submit" disabled={busy || !toStateId}>Posalji ultimatum</GameButton>
+        <GameButton variant="danger" type="submit" disabled={busy || !toStateId || Boolean(denial)}>Posalji ultimatum</GameButton>
         <GameButton onClick={onCancel}>Odustani</GameButton>
       </div>
     </form>

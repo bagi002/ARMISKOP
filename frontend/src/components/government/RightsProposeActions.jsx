@@ -2,8 +2,9 @@ import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useState } from 'react';
 import { normalizeWeaponLimits } from '../../../../shared/confederation/weaponLimitPolicy.js';
 import { weaponLimitFields } from '../../utils/confederationRulesUi';
-import { UNIVERSITY_CONTROL_OPTIONS } from '../../utils/universityControlUi';
+import { FOREIGN_AUTONOMY_OPTIONS, UNIVERSITY_CONTROL_OPTIONS } from '../../utils/universityControlUi';
 import { resolveUniversityControl } from '../../../../shared/confederation/universityControlPolicy.js';
+import { resolveForeignAutonomy } from '../../../../shared/confederation/foreignAutonomyPolicy.js';
 import WeaponLimitFields from '../state/WeaponLimitFields';
 import { GameButton } from '../ui';
 
@@ -20,6 +21,7 @@ function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
     currentRules.armyLimit == null ? '' : String(currentRules.armyLimit)
   );
   const [universityControl, setUniversityControl] = useState(resolveUniversityControl(currentRules));
+  const [foreignAutonomy, setForeignAutonomy] = useState(resolveForeignAutonomy(currentRules));
   const [weapons, setWeapons] = useState(() => weaponLimitFields(currentRules));
   const hasWeaponLimits = Object.keys(weapons).length > 0;
   const weaponRequest = normalizeWeaponLimits(weapons);
@@ -35,6 +37,7 @@ function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
         armyAllowed,
         armyLimit: armyAllowed && armyLimit !== '' ? Number(armyLimit) : null,
         universityControl,
+        foreignAutonomy,
         ...(hasWeaponLimits ? { weaponLimits: weaponRequest.limits } : {})
       }
     });
@@ -59,6 +62,12 @@ function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
         <span>Univerziteti republike (KF ustupa najvise jedan stepen po pregovoru)</span>
         <select value={universityControl} disabled={busy} onChange={(event) => setUniversityControl(event.target.value)}>
           {UNIVERSITY_CONTROL_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      </label>
+      <label className="gov-decision-field">
+        <span>Spoljni poslovi: samostalnost prema drzavama van KF (KF ustupa najvise jedan nivo po pregovoru)</span>
+        <select value={foreignAutonomy} disabled={busy} onChange={(event) => setForeignAutonomy(event.target.value)}>
+          {FOREIGN_AUTONOMY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       </label>
       {armyAllowed ? (

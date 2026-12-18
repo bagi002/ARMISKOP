@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MAP_KM_PER_UNIT, buildUnitSymbol, groupUnitsForDisplay } from '../../shared/map/index.js';
+import { cellAtPoint, cellCenterX, cellCenterY, createHexGrid } from '../../shared/map/hexGrid.js';
 import { resolveDominantUnitTypes, resolveStaffingFill } from '../../shared/weapons/unitFormationPolicy.js';
 
 const base = { color: '#2f6f9f', level: 0, number: '112', states: {} };
@@ -65,4 +66,27 @@ test('grupisanje: formacija izabranog nivoa upija sve svoje jedinice, i udaljene
   assert.equal(divisions.length, 1);
   assert.equal(divisions[0].count, 4);
   assert.equal(groupUnitsForDisplay(nodes, 0).length, 4);
+});
+
+test('polozaj formacije ostaje na teritoriji drzave (REQ-SW-924, REQ-SW-925)', () => {
+  const grid = createHexGrid(40, 10);
+  const ownerByCell = new Map();
+  for (let row = 0; row < 10; row += 1) {
+    for (let col = 0; col < 40; col += 1) ownerByCell.set(row * 40 + col, col < 10 || (col >= 20 && col < 30) ? '1' : '2');
+  }
+  const at = (col) => ({ x: cellCenterX(grid, 40 * 4 + col), y: cellCenterY(grid, 40 * 4 + col) });
+  const territory = { grid, ownerByCell };
+  const make = (cols) => [
+    { id: 1, parentId: null, level: 1, stateId: 1 },
+    ...cols.map((col, index) => ({ id: 10 + index, parentId: 1, level: 0, stateId: 1, ...at(col) }))
+  ];
+  const own = groupUnitsForDisplay(make([2, 4]), 1, territory)[0];
+  assert.equal(Math.round(own.x * 100), Math.round((at(2).x + at(4).x) / 2 * 100));
+  // teziste (kolona ~15) je na tudjoj teritoriji, jedna jedinica je kod kuce: simbol na kontrolisanu celiju
+  const moved = groupUnitsForDisplay(make([2, 28]), 1, territory)[0];
+  assert.equal(ownerByCell.get(cellAtPoint(grid, moved.x, moved.y)), '1');
+  // sve jedinice na tudjem: polozaj stvarne jedinice najblize tezistu
+  const foreign = groupUnitsForDisplay(make([12, 14, 16]), 1, territory)[0];
+  assert.equal(foreign.x, at(14).x);
+  assert.equal(groupUnitsForDisplay(make([12, 18]), 1)[0].x, (at(12).x + at(18).x) / 2);
 });

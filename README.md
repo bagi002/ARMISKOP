@@ -125,6 +125,13 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   `/states/:id` kao diplomatski pregled (odnos prema tvojoj drzavi, sporazumi, javna snaga, etnicka raspodjela
   stanovnistva) — ne GM dossier.
   Svoja drzava i GM admin stranica ostaju nepromijenjeni
+- Ogranicenja sporazuma (REQ-SW-908..911, REQ-SW-931, Issue #393): vlada koja jos nije stupila na scenu (bez teritorije, nikad je
+  nije imala) sklapa sporazume samo sa maticnom drzavom (osnivacem) i njenom KF. Republika konfederacije ima nivo
+  autonomije u spoljnim poslovima koji odobrava KF (Pravila republika, kolona "Spoljni poslovi"): bez samostalne
+  politike / ogranicena (samo trgovinski sporazum i pakt o nenapadanju, podrazumijevano) / puna. Sa KF i clanicama
+  iste KF sporazumi su uvijek dozvoljeni; zabranjene vrste su onemogucene u formi "Ponudi sporazum" sa razlogom, a
+  postojeci sporazumi traju do isteka. Visi nivo republika trazi u "Predlozi uslove konfederaciji" (polje "Spoljni
+  poslovi"); AI KF uz pozitivnu spremnost daje najvise jedan nivo po pregovoru, a igrac-KF prihvata ili odbija
 - Cekaonica (REQ-SW-617): partija sa vise igraca nema host/join; svaki igrac na svom racunaru ucita istu partiju
   (nova igra ili "Nastavi") i izabere svoje sjediste. Partija krece za sve tek kada su sva sjedista (koliko je kreator
   zadao) zauzeta sa razlicitih racunara; jedan racunar drzi jedno sjediste. API: GET /multiplayer/lobby.
@@ -1797,6 +1804,15 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   bar 1.2x jaci, +20 napetosti; uz pakt o nenapadanju nema prilike). Vazi i kada su obje drzave clanice iste
   konfederacije: KF tada ne ulazi u rat, a formacija clanice zauzima samo trazene gradove. AI ustanici svakog
   poteza ulazu do 20% kase Infrastruktura u rast svoje nacije u gradovima napadnute drzave. Bez upisa u bazu.
+- Jacanje vojske za oslobodjenje gradova (REQ-SW-926, REQ-SW-927, Issue #415): dok ustanik ili okupator drzi gradove
+  drzave, ona ima izveden cilj "Jacanje vojske za oslobodjenje gradova" (vidi se u Vladi). Profil ostaje
+  Militaristicki, tezina kase Vojska raste x1.2-1.5, a mirnodopska zelja x1.12-1.3, prema udjelu izgubljenih gradova; u miru
+  zelja vojske ne prelazi 80% priliva, a obavezni izdaci ostalih kasa idu prvi. Cilj snage je 1.1x najjaceg drzaoca
+  gradova. Ne vazi za konfederaciju. Za rat i dalje vaze pakt, odnos snaga i prag napetosti.
+- Sporni gradovi (REQ-SW-928, REQ-SW-929, Issue #415): dvije ustanicke drzave iz iste maticne drzave spore se oko grada koji
+  jedna drzi, a druga ga trazi (bar 20% njene nacije, upisan cilj ili njen raniji ustanak). Obje dobijaju cilj "Sporni
+  gradovi sa drugom ustanickom drzavom", odnos pada 2 po gradu (najvise 4) po potezu, a spor je povod za rat. Nema spora bez
+  preklapanja, unutar iste konfederacije ni dok obje ratuju protiv istog neprijatelja.
 - Mirovna klauzula "Obnova drzave" (`state_restoration`): bilo koji potpisnik moze traziti obnovu drzave bez
   teritorije na povezanim celijama ustupajuce strane; celije postaju zvanicna teritorija obnovljene drzave, a
   najveci grad postaje glavni. Obnovljena drzava ne mora biti ucesnik rata.
@@ -2170,7 +2186,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.15.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.16.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

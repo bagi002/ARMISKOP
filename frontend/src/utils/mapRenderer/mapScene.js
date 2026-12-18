@@ -45,6 +45,7 @@ function buildMapScene({ map, model, decor, cityMarkers, battles = [], airBases 
     })),
     cityBorders: (model.cityBorderPaths ?? []).map((d) => new Path2D(d)),
     ownerByCell: new Map(map.landCells.map((cell, local) => [Number(cell), model.owners[local]])),
+    holderByCell: new Map(map.landCells.map((cell, local) => [Number(cell), (model.holderKeys ?? model.owners)[local]])),
     cities: cityMarkers,
     battles: battles.map((battle) => {
       const position = battlePosition(grid, battle);
