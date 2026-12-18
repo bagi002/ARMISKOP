@@ -1,5 +1,6 @@
 import { resolveNextTurnTimeline } from '../../repositories/simulationTurnRepository.js';
 import { listNextTurnBattleProposals } from '../../repositories/simulationBattleRoundPreviewRepository.js';
+import { withdrawForeignParticipantsBeforeBattles } from '../independenceWar/independenceForeignWithdrawalService.js';
 
 function toLossEntries(lossLines) {
   return lossLines.map((line) => ({ stackId: line.stackId, lostQuantity: Number(line.proposedLostQuantity ?? 0) }));
@@ -17,6 +18,8 @@ function buildDefaultBattleRounds(proposals) {
 }
 
 async function loadDefaultBattleRounds(simulationId) {
+  // Povlacenje trece drzave prije predloga: odobrenja ne smiju sadrzati bitke koje ce ono zatvoriti (Issue #409).
+  await withdrawForeignParticipantsBeforeBattles(simulationId);
   const { nextTurnNumber } = await resolveNextTurnTimeline(simulationId);
   return buildDefaultBattleRounds(await listNextTurnBattleProposals(simulationId, nextTurnNumber));
 }

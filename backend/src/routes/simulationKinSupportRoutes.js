@@ -3,6 +3,7 @@ import {
   postExileFunds,
   postExileGovernment,
   postForeignBirthShare,
+  postKinRequest,
   postSponsoredUprising
 } from '../controllers/simulationKinSupportController.js';
 
@@ -14,6 +15,8 @@ function registerKinSupportRoutes(router) {
   router.post(`${base}/funds`, postExileFunds);
   router.post(`${base}/uprising`, postSponsoredUprising);
   router.post(`${base}/birth-share`, postForeignBirthShare);
+  // Zahtjevi stvorenim drzavama (REQ-SW-912, Issue #397).
+  router.post(`${base}/requests`, postKinRequest);
 }
 
 export { registerKinSupportRoutes };

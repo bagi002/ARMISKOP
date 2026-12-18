@@ -50,6 +50,26 @@ const treatyTemplates = {
   ],
   diplo_confederation_budget_request_unfulfilled: [
     (p) => ({ title: `${p.first.name} ne ulaze kako je obecala konfederaciji`, body: `${p.note}. Odnosi sa konfederacijom ${p.second.name} su zahladili.` })
+  ],
+  // Zahtjevi maticne drzave stvorenoj drzavi (REQ-SW-912); first je stvorena, second maticna drzava.
+  diplo_kin_request_accepted: [
+    (p) => ({ title: `${p.first.name} slusa drzavu ${p.second.name}`, body: `${p.note}.` }),
+    (p) => ({ title: `${p.second.name} povlaci konce: ${p.first.name}`, body: `${p.note}.` })
+  ],
+  diplo_kin_request_refused: [
+    (p) => ({ title: `${p.first.name} odbija drzavu ${p.second.name}`, body: `${p.note}` }),
+    (p) => ({ title: `Razmimoilazenje: ${p.first.name} - ${p.second.name}`, body: `${p.note} Odnosi su zahladili.` })
+  ],
+  // Rat za nezavisnost (REQ-SW-906, REQ-SW-907); first je treca drzava, second strana kojoj pomaze.
+  diplo_independence_aid: [
+    (p) => ({ title: `${p.first.name} salje pomoc drzavi ${p.second.name}`, body: `${p.note}. ${p.first.name} ne ulazi u rat, ali pomaze.` }),
+    (p) => ({ title: `Pomoc iz inostranstva za ${p.second.name}`, body: `${p.note}.` })
+  ],
+  diplo_independence_volunteers: [
+    (p) => ({ title: `Dobrovoljci iz ${p.first.name} stizu kod ${p.second.name}`, body: `${p.note}. Jedinica se bori pod komandom primaoca.` })
+  ],
+  diplo_independence_withdrawal: [
+    (p) => ({ title: `${p.first.name} se povlaci iz tudjeg rata za nezavisnost`, body: `${p.note}. Zauzeta teritorija je vracena zvanicnim vlasnicima.` })
   ]
 };
 

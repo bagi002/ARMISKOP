@@ -12,6 +12,7 @@ const battleCompletionReasonLabels = {
   attacker_withdrawal: 'Povlacenje snaga napadaca',
   defender_withdrawal: 'Povlacenje snaga odbrane',
   peace_agreement: 'Mirovni sporazum',
+  foreign_withdrawal: 'Povlacenje trece drzave iz rata',
   war_completed: 'Zavrsetak rata',
   army_reform: 'Reforma vojske (prelaz na ljudstvo)',
   battle_reform: 'Prelaz na bitke susreta jedinica',

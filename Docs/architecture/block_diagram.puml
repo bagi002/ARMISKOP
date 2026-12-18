@@ -1691,7 +1691,7 @@ KfWarSync694 --> PremierExec419 : pending join_war (igrac)
 database "simulation_budget_cycles\n(+ simulation_states.strategy_profile, strategy_profile_gm,\nstrategy_calm_since, budget_override_until,\nwar_plan_target_id, war_plan_ready_turn)" as PremierDb412
 component "shared/government: premijer\n(premierOptions, strategyProfiles, budgetCyclePlanner, budgetTriggerPolicy,\nappointmentPlanner, premierTuningPolicy, warTensionPolicy, peacePolicy, warEndPolicy)" as PremierShared410
 component "Stanje i podaci premijera\n(repositories/premier: budgetCycleRepository, strategyRepository,\npremierWarRepository, warPlanRepository; services/premier/premierWorldService)" as PremierRepo410
-component "Rekonstrukcija vlade (UI i AI, paket zamjena)" as CabinetReshuffle777
+component "Rekonstrukcija vlade (UI nacrt po resorima: useCabinetReshuffleDraft + CabinetReshuffle, REQ-SW-917/918; AI paket zamjena)" as CabinetReshuffle777
 database "simulation_states.last_cabinet_reshuffle_turn" as CabinetReshuffleDb777
 CabinetReshuffle777 --> CabinetReshuffleDb777 : razmak od osam poteza
 CabinetReshuffle777 --> ChronGov316 : potvrđeni novi sastav
@@ -3447,6 +3447,10 @@ KfPolicyGrant850 --> KfPolicy849 : selective (jake clanice) / broad (sve)
 KfPolicyGrant850 --> DB : contribution_percent, university_control, dogadjaj confederation_policy_grant
 RightsDemand851 --> DB : confederation_rights_demand svakog januara (3-5 p.p., 3 poslije odbijanja; mali zahtjev uz toleranciju politike)
 
+component "Mala teritorijalna odbrana republika (REQ-SW-915/916)" as TerritorialDefenseGrant915
+TerritorialDefenseGrant915 --> RightsDemand851 : dalji limiti idu kroz zahtjeve republike
+TerritorialDefenseGrant915 --> DB : army_allowed=1, army_limit 800, weapon_limits (lako naoruzanje), dogadjaj confederation_territorial_defense_grant
+
 ' REQ-SW-865/866: raspored vojske KF prema stanju u republikama (Issue #339)
 component "generalMemberUnrest\n(napetost republike, dio zelje x mnozilac vojne snage (REQ-SW-893), faktor 0.7-2.25,\ntezina gradova, udio okruga)" as Unrest865
 component "generalInternalSecurity\n(rat: 1 jedinica iz rezerve po nemirnoj republici)" as Security866
@@ -3577,5 +3581,55 @@ RestrictionSvc910 --> Standing908
 RestrictionSvc910 --> Restriction908
 RestrictionUi910 --> RestrictionSvc910 : diplomacyLimits na kartici Odnosi
 AutonomyUi909 --> Autonomy909 : PUT pravila republika (foreignAutonomy)
+Read919 --> Restr919 : ogranicenja po kategoriji (KF, mir, UN)
+Restr919 --> Ui920 : panel Ogranicenja u detalju cvora
+
+' REQ-SW-900..904: kretanje AI generala bez dezorijentacije (Issue #396)
+component "generalAttackReach\n(domet napada bez granice 120 km od nase teritorije)" as Reach900
+component "defenseOffensivePolicy\n(max 2 ofanzive po vojsci; odnos snaga prema clanici + KF)" as Offensive901
+component "generalSectorAssign\n(odlozen napad na grad van nase teritorije ne vuce jedinice)" as Postpone902
+component "generalWarIdle\n(rat bez fronta -> garnizoni; visak sa starim nalogom staje / vraca se)" as Idle903
+component "generalInsurgentPlanner\n(napad ustanika do 150 km)" as Insurgent904
+Sectors474 --> Reach900 : attack_state bez zajednicke granice
+DefenseGoals475 --> Reach900 : napad samo na dosezan neprijatelj
+DefenseGoals475 --> Offensive901 : capOffensives / enemyBlocIds
+MoveFight469 --> Postpone902 : assignSectors
+MoveFight469 --> Idle903 : idleWarOrders
+
+' REQ-SW-912..914: zahtjevi maticne drzave stvorenoj drzavi (Issue #397)
+component "KinRequestsSection\n(tab Zahtjevi: akcije, procjena, istorija)" as KinReqUi912
+component "POST national-support/requests" as KinReqApi912
+component "kinRequestService\n(ocjena, izvrsenje, zapis)" as KinReqSvc912
+component "kinRequestPolicy\n(shared/government: decideKinRequest)" as KinReqPolicy912
+component "kinRequestActions\n(ustanak, vojska, rat, stav)" as KinReqActions913
+database "simulation_kin_requests\nsimulation_relation_events" as KinReqDb912
+KinReqUi912 --> KinReqApi912
+KinReqApi912 --> KinReqSvc912
+KinReqSvc912 --> KinReqPolicy912
+KinReqSvc912 --> KinReqActions913
+KinReqSvc912 --> KinReqDb912
+KinReqActions913 --> KinGovBlock649 : isti pokreti (simulation_kin_movements)
+KinUiBlock649 --> KinReqUi912
+
+' REQ-SW-905..907: trece drzave u ratu za nezavisnost samo pomazu (Issue #398)
+component "independenceWarRulesRepository\n(matica + pobunjenici smiju ratovati; ostali trece drzave; REQ-SW-905)" as Rules905
+component "independenceForeignWithdrawalService\n(izlazak trecih drzava, status quo ante; REQ-SW-906)" as Withdraw906
+component "independenceAidService\n(novac, naoruzanje, dobrovoljci; REQ-SW-907)" as Aid907
+component "independenceAidPolicy (shared)\n(pragovi odnosa, iznosi pomoci)" as AidPolicy907
+Rules905 --> DB : simulation_independence_crises, simulation_uprisings, simulation_confederation_members
+Withdraw906 --> Rules905
+Withdraw906 --> DB : simulation_war_participants, simulation_maps, simulation_relation_events
+Aid907 --> Rules905
+Aid907 --> AidPolicy907
+Aid907 --> DB : simulation_state_budget_transfers, simulation_army_weapon_stacks, simulation_army_groups, simulation_relation_events
+
+' Issue #409: zaostaci poslije 1.15.0 (REQ-SW-903, REQ-SW-906, REQ-SW-907)
+component "releasedOrderRepository\n(brise zastarjeli nalog generala jedinice pustene iz bitke; REQ-SW-903)" as ReleasedOrders409
+component "simulationNextTurnService\n(povlacenje trecih drzava prije pregleda i obracuna bitaka; REQ-SW-906)" as NextTurn409
+Insurgent904 --> Idle903 : idleWarOrders (ustanici bez zadatka)
+ReleasedOrders409 --> DB : simulation_battle_engagements, simulation_army_groups.map_order
+NextTurn409 --> Withdraw906 : withdrawForeignParticipantsBeforeBattles
+Withdraw906 --> ReleasedOrders409 : releaseParticipantEngagements (foreign_withdrawal)
+Aid907 --> DB : dobrovoljci samo kopneni bataljoni (resolveUnitBranch)
 
 @enduml

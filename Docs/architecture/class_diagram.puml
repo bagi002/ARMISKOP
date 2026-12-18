@@ -2539,7 +2539,7 @@ package "Wars and Battles" {
   class SimulationWarPeaceWriteHelpers {
     +insertPeaceAgreement(simulationId, warId, payload, simulation, endedWar)
     +insertPeaceParties(simulationId, agreementId, participants, entries)
-    +releaseParticipantEngagements(warId, participantIds, turn)
+    +releaseParticipantEngagements(warId, participantIds, turn, releaseReason)
     +markParticipantsExited(participantIds, agreementId, simulation, reason)
     +settleBattlesAffectedByExits(warId, exitedIds, simulation)
     +resolveCeasefireEnd(simulation, durationMonths)
@@ -7597,6 +7597,9 @@ class StateGovernmentTab308 <<frontend>> {
   +CandidatePicker (pretraga, rang, perk sa nivoom, "Kao ministar daje", Imenuj)
   +governmentUi.perkEffectText (perk na trenutnom nivou)
   +useStateGovernment
+  +useCabinetReshuffleDraft (nacrt rekonstrukcije po resorima, REQ-SW-917/918)
+  +CabinetReshuffle (pregled izmjena, Rekonstruiši vladu / Poništi izmjene)
+  +governmentCabinetUi.applyReshuffleDraft
   +governmentUi.rankCandidates
 }
 class EngineerPerkUi308 <<frontend>> {
@@ -12639,6 +12642,15 @@ class ForeignRightsDemandConsent849 <<service>> {
 }
 ConfederationPolicyService849 --> ConfederationPolicy849
 ConfederationPolicyGrantService850 --> ConfederationPolicyService849
+class TerritorialDefenseGrant915 <<shared>> {
+  +TERRITORIAL_DEFENSE_RIGHT {armyLimit 800, weaponLimits}
+  +isTerritorialDefensePulse(calendar)
+  +planTerritorialDefenseGrants(members)
+}
+class TerritorialDefenseGrantService915 <<service>> {
+  +applyTerritorialDefenseGrants(simulationId)
+}
+TerritorialDefenseGrantService915 --> TerritorialDefenseGrant915
 ForeignRightsDemandConsent849 --> ConfederationPolicyService849 : policy -> decideRightsDemand
 ConcessionPolicy833 ..> ConfederationPolicy849 : contributionStepMin, universityMax, bar pola ostvarivog zahtjeva
 note bottom of ConfederationPolicy849
@@ -12968,5 +12980,125 @@ DiplomacyRestrictionPolicy908 --> ForeignAutonomyPolicy909
 DiplomacyRestrictionService910 --> DiplomacyStandingRepository908
 DiplomacyRestrictionService910 --> DiplomacyRestrictionPolicy908
 MemberRulesPolicy611 ..> ForeignAutonomyPolicy909 : rules.foreignAutonomy
+class CategoryRestrictionModel919 {
+  buildCategoryRestrictions(unPolicy, rules, peaceObligations, held)
+}
+class ArmyCategoryRestrictions920 <<React>>
+CategoryRestrictionModel919 ..> weaponLimitPolicy : KF limiti (REQ-SW-754)
+ArmyCategoryRestrictions920 ..> CategoryRestrictionModel919 : army.categoryRestrictions
+
+' REQ-SW-900..904: kretanje AI generala bez dezorijentacije (Issue #396)
+class GeneralAttackReach900 <<shared>> {
+  +resolveAttackReach(world, targetId) : { front, city, reachable }
+  +nearestTargetCity(world, targetId, ownCells) : { item, km }
+  ATTACK_REACH_KM = 120
+}
+class DefenseOffensivePolicy901 <<shared>> {
+  +capOffensives(war, { isOngoing, ratioOf }, max) : goals
+  +borderGoal(enemyId)
+  +enemyBlocIds(world, enemyId) : clanica + KF u ratu
+  MAX_OFFENSIVES_PER_ARMY = 2
+}
+class GeneralWarIdle903 <<shared>> {
+  +idleWarOrders(world, pool, actions) : hold | move u svoj grad
+}
+GeneralSectorPlanner392 --> GeneralAttackReach900 : attack_state bez granice (detachedAttackSectors)
+DefenseGoalPlanner407 --> GeneralAttackReach900 : warGoal (napad samo dosezno)
+DefenseGoalPlanner407 --> DefenseOffensivePolicy901 : capOffensives, forceRatioVersus (blok KF)
+GeneralMoveFightPlanner393 --> GeneralWarIdle903 : visak sa zastarjelim nalogom
+GeneralMoveFightPlanner393 ..> GeneralMoveFightPlanner469 : rat bez fronta -> peaceOrders (bez rezerve)
+GeneralInsurgentPlanner882 : maxAttackKm = 150 (REQ-SW-904)
+
+' REQ-SW-912..914: zahtjevi maticne drzave stvorenoj drzavi (Issue #397)
+class KinRequestPolicy912 <<shared>> {
+  +KIN_REQUEST_KINDS
+  +decideKinRequest(kind, context)
+  +describeKinRequestOutlook(score)
+}
+class KinRequestService912 <<service>> {
+  +sendKinRequest(simulationId, stateId, payload)
+  +loadKinRequestOptions(simulationId, sponsor, movements)
+}
+class KinRequestContext912 <<service>> {
+  +loadKinRequestWorld(simulationId, sponsor)
+  +loadMovementRequestState(world, movement)
+  +buildDecisionContext(world, state, kind, target)
+}
+class KinRequestActions913 <<service>> {
+  +assertRequestPossible(world, state, kind, target)
+  +executeKinRequest(world, state, kind, target)
+}
+class KinRequestRepository912 <<repository>> {
+  +insertKinRequest()
+  +listKinRequests()
+  +listMovementRequestsSince()
+}
+class KinRequestsSection914 <<React>>
+class KinRequestAction914 <<React>>
+KinRequestService912 --> KinRequestPolicy912
+KinRequestService912 --> KinRequestContext912
+KinRequestService912 --> KinRequestActions913
+KinRequestService912 --> KinRequestRepository912
+KinRequestContext912 --> KinRequestRepository912
+KinRequestActions913 ..> KinSupportContext649 : movements
+KinSupportReadService649 --> KinRequestService912 : requests
+KinSupportPanel649 --> KinRequestsSection914
+KinRequestsSection914 --> KinRequestAction914
+
+' REQ-SW-905..907: rat za nezavisnost bez trecih drzava, pomoc umjesto ulaska (Issue #398)
+class IndependenceAidPolicy907 <<shared>> {
+  INDEPENDENCE_AID
+  +isAidEligible({relationToRecipient, relationToOpponent})
+  +resolveAidIntensity(relation)
+  +resolveMoneyAid({foreignBalance, foreignMandatory, intensity})
+  +resolveWeaponAidQuantity(quantity, intensity)
+  +shouldSendVolunteers({relation, unitCount, alreadySent})
+  +selectReturnedLocals({holders, officials, stateIds, isStillOpposed})
+  +describeAidPackage(aid)
+}
+class IndependenceWarRulesRepository905 {
+  +loadIndependenceWarRules(simulationId) : Map<warId, {kind, parentStateId, rebelStateId, allowed}>
+  +findIndependenceWarRule(warId)
+  +isForeignToIndependenceWar(warId, stateId)
+  +ensureIndependenceWarEntryAllowed(warId, stateIds)
+}
+class IndependenceForeignWithdrawalService906 {
+  +withdrawForeignParticipants(simulationId)
+}
+class IndependenceTerritoryReturnRepository906 {
+  +returnWithdrawnTerritory(simulationId, stateIds)
+}
+class IndependenceAidService907 {
+  +applyIndependenceAidTurn(simulationId)
+  +pickSupport(rules, supporterId, relationOf)
+}
+class IndependenceAidTransfers907 {
+  +resolveMoneyAidAmount()
+  +sendMoneyAid()
+  +sendWeaponAid()
+  +sendVolunteers()
+}
+class IndependenceAidSupportRepository907
+IndependenceForeignWithdrawalService906 --> IndependenceWarRulesRepository905
+IndependenceForeignWithdrawalService906 --> IndependenceTerritoryReturnRepository906
+IndependenceTerritoryReturnRepository906 ..> IndependenceAidPolicy907 : selectReturnedLocals
+IndependenceAidService907 --> IndependenceWarRulesRepository905
+IndependenceAidService907 --> IndependenceAidTransfers907
+IndependenceAidTransfers907 --> IndependenceAidSupportRepository907
+IndependenceAidService907 ..> IndependenceAidPolicy907
+
+' Issue #409: zaostaci poslije 1.15.0 (REQ-SW-903, REQ-SW-906, REQ-SW-907)
+class ReleasedOrderRepository903 {
+  +clearReleasedBattleOrders(battleId, turnNumber)
+  +clearReleasedParticipantOrders(participantIds, turnNumber)
+}
+class IndependenceForeignWithdrawalBeforeBattles906 {
+  +withdrawForeignParticipantsBeforeBattles(simulationId)
+  BATTLE_WITHDRAWAL_REASON = 'foreign_withdrawal'
+}
+GeneralInsurgentPlanner882 --> GeneralWarIdle903 : blok bez zadatka (ctx.tasked)
+IndependenceForeignWithdrawalBeforeBattles906 --> IndependenceForeignWithdrawalService906
+IndependenceForeignWithdrawalService906 ..> ReleasedOrderRepository903 : releaseParticipantEngagements(reason)
+IndependenceAidSupportRepository907 : listVolunteerCandidates -> samo resolveUnitBranch(unit_type) = ground
 
 @enduml

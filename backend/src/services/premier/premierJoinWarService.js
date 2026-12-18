@@ -1,6 +1,7 @@
 import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
 import { listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
 import { listActiveWarSides, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
+import { loadIndependenceWarRules } from '../../repositories/independenceWar/independenceWarRulesRepository.js';
 
 // Dobrovoljni ulazak u tudji rat (REQ-SW-444): drzava koja nije u ratu ulazi na stranu prijatelja sa odnosom bar
 // praga, ako na drugoj strani nema prijatelja, saveznika ni drzave sa kojom ima nenapadanje, i ako strana prijatelja
@@ -45,7 +46,10 @@ async function planJoinWar(world, params) {
   const open = (await listOpenDecisionsByKind(world.simulationId, 'join_war')).find((decision) => decision.stateId === world.stateId);
   if (open) return { action: null, notes: [`Ulazak u rat (${open.summary}) vec ceka potvrdu.`] };
   const points = await cachedInPhase(`armyPoints:${world.simulationId}`, () => loadLatestArmyPoints(world.simulationId));
+  // Rat za nezavisnost / ustanak nije za trecu drzavu (REQ-SW-905): ona salje pomoc, ne ulazi u rat.
+  const rules = await cachedInPhase(`independenceWarRules:${world.simulationId}`, () => loadIndependenceWarRules(world.simulationId));
   const results = (await listActiveWarSides(world.simulationId))
+    .filter((war) => !rules.has(war.warId) || rules.get(war.warId).allowed.has(world.stateId))
     .filter((war) => !war.participants.some((entry) => world.ownStates.has(entry.stateId)))
     .flatMap((war) => ['A', 'B'].map((side) => sideCandidate(world, war, side, params, points)).filter(Boolean));
   const weak = results.filter((entry) => entry.weak).map((entry) => entry.weak);

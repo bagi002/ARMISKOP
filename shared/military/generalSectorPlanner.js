@@ -1,6 +1,7 @@
 import {
   CITY_THREAT_KM, THREAT_RADIUS_KM, clusterSectors, distanceKm, holderOf, nearestBy, resolveFrontCells, sumStrengthNear
 } from './generalGeometry.js';
+import { ATTACK_REACH_KM, resolveAttackReach } from './generalAttackReach.js';
 
 // Sektori iz ciljeva (REQ-SW-392, REQ-SW-393, REQ-SW-474). Sektor: { goalId, priority, mode: defend | attack | support,
 // center, threat, target: { cityId } | { cell } | null, label }.
@@ -93,6 +94,22 @@ function threatenedCitySectors(world, goal) {
     }));
 }
 
+// Bez zajednicke granice (REQ-SW-900): samo grad mete do ATTACK_REACH_KM od nase teritorije; dalji cilj se ne napada
+// (nema dubokog prodora preko tudje teritorije, npr. Slovenija -> Pljevlja).
+function detachedAttackSectors(world, goal, targetId, notes) {
+  const reach = resolveAttackReach(world, targetId);
+  const names = world.stateNames;
+  const name = (names instanceof Map ? names.get(targetId) : names?.[targetId]) ?? `#${targetId}`;
+  if (!reach.city) return [];
+  if (!reach.reachable) {
+    notes.push(`Napad na ${name}: nema zajednicke granice, najblizi grad ${cityLabel(reach.city.item)} je ${Math.round(reach.city.km)} km`
+      + ` od nase teritorije (domet ${ATTACK_REACH_KM} km) - bez dubokog prodora.`);
+    return [];
+  }
+  notes.push(`Napad: nema zajednicke granice, cilj je ${cityLabel(reach.city.item)} (${Math.round(reach.city.km)} km od nase teritorije).`);
+  return cityAttackSectors(world, goal, [reach.city.item], 'Napad');
+}
+
 function goalSectors(world, goal, notes) {
   const params = goal.params ?? {};
   switch (goal.kind) {
@@ -122,12 +139,8 @@ function goalSectors(world, goal, notes) {
       const targetSet = new Set([targetId]);
       const sectors = frontSectors(world, world.ownStates, targetSet, goal, reached ? 'defend' : 'attack', reached ? 'Drzi liniju' : 'Napad')
         .map((sector) => (reached ? sector : { ...sector, target: resolveAttackTarget(world, sector.center, targetSet) }));
-      if (sectors.length || reached || world.baseCell === null) return sectors;
-      // Bez zajednicke granice: napad na grad mete najblizi baznom gradu (put ide preko dozvoljene teritorije).
-      const nearest = nearestBy(world, world.baseCell, world.cities.filter((city) => holderOf(world, city.cell) === targetId));
-      if (!nearest) return [];
-      notes.push(`Napad: nema zajednicke granice, cilj je ${cityLabel(nearest.item)}.`);
-      return cityAttackSectors(world, goal, [nearest.item], 'Napad');
+      if (sectors.length || reached) return sectors;
+      return detachedAttackSectors(world, goal, targetId, notes);
     }
     case 'prepare_attack': {
       // Okupljanje na granici drzave koja jos nije neprijatelj; bez mete napada sektor samo privlaci snage (REQ-SW-474).
