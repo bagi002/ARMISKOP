@@ -12662,6 +12662,33 @@ SecessionCoalitionService860 --> SecessionPactOffer899 : saveznik je republika i
 SecessionOpportunityService787 --> SecessionCoalitionPolicy860 : findBlocWave (talas bloka)
 SecessionOpportunityService787 --> SecessionCoalitionRepository860 : dogovori republike
 SecessionOpportunityPolicy787 ..> SecessionCoalitionPolicy860 : waveDesireMin (bloc)
+' REQ-SW-896: priprema AI republike za nezavisnost (Issue #378)
+class SecessionPreparationPolicy896 <<shared>> {
+  +SECESSION_PREPARATION {desireMin 60, desireFull 90, rampTurns 8, maxTurns 6, budgetBoost 0.3, reserveShare 0.2, forceWeight 65, reserveWeight 35, readyMin 70, borderBoost 0.8, keyCityBoost 0.5}
+  +resolvePreparationLevel({ independenceDesire, relation, turnsPrepared, player })
+  +resolvePreparationBudget(level, cap) : { factor, reserve }
+  +assessSecessionReadiness({ republicPoints, federalPoints, reserveTurns, turnsPrepared })
+}
+class SecessionPreparationRepository896 <<repository>> {
+  +countPreparationTurns(simulationId, confederationId, republicId, afterTurn)
+  +listOtherMemberIds(simulationId, confederationId, republicId)
+  +preparationKey(confederationId, republicId, turnNumber)
+}
+class SecessionPreparationService896 <<service>> {
+  +loadSecessionPreparation(simulationId, stateId) : { level, turns, hostileIds } | null
+  +planSecessionPreparation(world, membership, { declaring, coalition })
+  +executeSecessionPreparation(simulationId, world, action, turnNumber)
+}
+class GeneralSecessionPosts896 <<shared>> {
+  +secessionPreparationBorders(world)
+  +secessionKeyCityWeights(world)
+}
+SecessionPreparationService896 --> SecessionPreparationPolicy896
+SecessionPreparationService896 --> SecessionPreparationRepository896
+SecessionCoalitionService860 ..> SecessionPreparationService896 : coalition (snaga republike i KF)
+MilitaryBudgetDesire715 ..> SecessionPreparationService896 : preparationFactor, preparationReserve (mir)
+GeneralPeacePosts206 --> GeneralSecessionPosts896 : buildCityPosts (granica i kljucni gradovi)
+
 note bottom of SecessionCoalitionService860
   foreign.confederation: proglasenje po pragu odnosa ide samo uz sansu >= 40%;
   inace republika lobira (secession_coordination +2, secession_pact +5 jednom,

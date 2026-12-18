@@ -114,6 +114,9 @@ async function listRelationEvents(simulationId, { stateId = null, limit = 40, fr
   if (kinds?.length) {
     filters.push(`kind IN (${kinds.map(() => '?').join(', ')})`);
     params.push(...kinds);
+  } else {
+    // Zapis poteza pripreme za nezavisnost (REQ-SW-896) je brojac, ne vijest za dnevnik odnosa.
+    filters.push("kind <> 'secession_preparation'");
   }
   const rows = await all(
     `SELECT * FROM simulation_relation_events WHERE ${filters.join(' AND ')} ORDER BY id DESC LIMIT ?;`,

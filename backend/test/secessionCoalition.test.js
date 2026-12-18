@@ -102,11 +102,13 @@ test('slaba republika ceka saveznike, lobira i pokrece talas', async () => {
   await execute(croatiaWorld, 3);
   await execute(croatiaWorld, 3);
   const events = await all('SELECT kind, state_b_id FROM simulation_relation_events WHERE simulation_id = ? ORDER BY id;', [simulationId]);
-  assert.deepEqual(events.map((row) => row.kind).sort(), ['secession_coordination', 'secession_foreign_lobby', 'secession_pact']);
+  assert.deepEqual(events.map((row) => row.kind).sort(), ['secession_coordination', 'secession_foreign_lobby', 'secession_pact', 'secession_preparation']);
   assert.equal(await desireOf(simulationId, slovenia), 61);
 
-  // Slovenija ima vojsku i dogovor: sansa prelazi 40% i Hrvatska proglasava.
+  // Slovenija ima vojsku i dogovor: sansa prelazi 40%, ali je Hrvatska jos nespremna (REQ-SW-896) pa se priprema do roka.
   await createArmyWithUnit(simulationId, slovenia, 'Teritorijalna odbrana', 'Republicka jedinica', [{ ...strongTank, quantity: 20 }]);
+  assert.equal((await plan(croatiaWorld)).actions.some(({ action }) => action === 'declare_independence'), false);
+  for (let turn = 4; turn <= 8; turn += 1) await execute(croatiaWorld, turn);
   const [declare] = (await plan(croatiaWorld)).actions;
   assert.equal(declare.action, 'declare_independence');
   assert.match(declare.reason, /sansa \d+%.*saveznici: Slovenija/);

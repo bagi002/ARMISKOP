@@ -16,6 +16,7 @@ import { createSimulationStateBudgetTransferRecord } from '../simulationStateBud
 import { declareIndependence } from '../confederation/independenceService.js';
 import { planOpportuneSecession } from '../confederation/secessionOpportunityService.js';
 import { executeSecessionCoordination, planSecessionTiming } from '../confederation/secessionCoalitionService.js';
+import { executeSecessionPreparation, planSecessionPreparation } from '../confederation/secessionPreparationService.js';
 import { loadJoinTally, requestPlayerVotes } from '../confederation/joinVoteService.js';
 import { listKinStandaloneStates } from './foreignKinStates.js';
 import { sharesConfederationNation } from './foreignConfederationKinship.js';
@@ -106,15 +107,24 @@ async function planConfederationOption(world, params) {
   // Usamljena slaba republika ceka saveznike i lobira (REQ-SW-860..862).
   const timing = await planSecessionTiming(world, membership, declaring && !moment.waiting);
   const lonely = declaring && timing.chance && !timing.chance.ready;
-  const secessionBlocked = declaring && (moment.waiting || lonely);
+  // Priprema za nezavisnost (REQ-SW-896): proglasenje ceka dok spremnost nije dovoljna ili ne istekne rok pripreme.
+  const preparation = await planSecessionPreparation(world, membership, {
+    declaring: declaring && !moment.waiting && !lonely, coalition: timing.coalition
+  });
+  const unprepared = declaring && Boolean(preparation?.waiting);
+  const secessionBlocked = declaring && (moment.waiting || lonely || unprepared);
   if (decision.action && !secessionBlocked) {
     const reason = declaring && timing.chance ? `${decision.reason}, ${timing.chance.reason}` : decision.reason;
     return { actions: [{ ...decision, reason, membership }], skipped: [], notes: [] };
   }
 
   if (membership) {
-    const coordination = timing.coordination ? [{ ...timing.coordination, membership }] : [];
+    const coordination = [
+      ...(timing.coordination ? [{ ...timing.coordination, membership }] : []),
+      ...(preparation ? [{ ...preparation.action, membership }] : [])
+    ];
     const notes = lonely ? [`Otcjepljenje odlozeno: ${timing.chance.reason}; republika ceka saveznike i lobira.`] : [];
+    if (unprepared) notes.push(`Otcjepljenje odlozeno: ${preparation.readiness.reason}; republika se priprema.`);
     if (demand.action === 'rights_demand') {
       return { actions: [{ ...demand, membership }, ...coordination], skipped: [], notes };
     }
@@ -134,6 +144,10 @@ async function executeConfederation({ simulationId, world, plan, params, report,
       }
       if (action.action === 'rights_demand') {
         await sendAiRightsDemand(simulationId, world.stateId, action);
+        return;
+      }
+      if (action.action === 'secession_preparation') {
+        await executeSecessionPreparation(simulationId, world, action, turnNumber);
         return;
       }
       if (action.action === 'secession_coordination') {

@@ -84,6 +84,11 @@ test('AI republika ne sklapa dogovor umjesto igraca: samo salje ponudu, a prihva
   assert.equal((await pactEvents(simulationId)).length, 1);
   assert.ok((await listSecessionPactPartnerIds(simulationId, federation, slovenia)).has(croatia));
   assert.equal((await offersOf(simulationId))[0].status, 'confirmed');
+  // Sansa je dovoljna, ali republika je jos nespremna (REQ-SW-896): priprema se, pa proglasava poslije roka pripreme.
+  const preparing = await plan();
+  assert.equal(preparing.actions.some(({ action }) => action === 'declare_independence'), false);
+  assert.match(preparing.notes.join(' '), /republika se priprema/);
+  for (let turn = 5; turn <= 8; turn += 1) await execute(turn);
   const [declare] = (await plan()).actions;
   assert.equal(declare.action, 'declare_independence');
 });
