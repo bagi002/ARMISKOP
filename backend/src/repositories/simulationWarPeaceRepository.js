@@ -5,7 +5,7 @@ import { resolveWarCompletionAfterExits } from '../combat/warLifecyclePolicy.js'
 import { conflictError, validationError } from '../services/warErrors.js';
 import { completeWar, settleWarBattles } from './simulationBattleSettlementRepository.js';
 import { applyPeaceClauses } from './simulationWarPeaceClauseRepository.js';
-import { finalizeMapWarChanges } from './simulationMapMutationRepository.js';
+import { finalizeMapWarChanges } from './simulationMapFinalizeRepository.js';
 import { listWarParticipantRows } from './simulationWarSharedRepository.js';
 import {
   insertPeaceAgreement,
