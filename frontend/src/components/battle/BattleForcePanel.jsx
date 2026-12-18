@@ -14,6 +14,7 @@ const CATEGORY_COLUMNS = [
 const RELEASE_LABELS = {
   voluntary_withdrawal: 'Povucena iz borbe',
   peace_agreement: 'Oslobodjena mirovnim sporazumom',
+  foreign_withdrawal: 'Oslobodjena povlacenjem trece drzave iz rata',
   converted_to_holding: 'Pretvorena u holding: borbu nastavljaju njene jedinice'
 };
 

@@ -3,6 +3,7 @@ import { resolveContactBattleLoser, resolveStacksStrength } from '../../../../sh
 import { listEngagedStacks } from '../simulationWarSharedRepository.js';
 import { loadBattleRules } from './battleRulesRepository.js';
 import { assignBattleRetreats } from './contactRetreatRepository.js';
+import { clearReleasedBattleOrders } from '../movement/releasedOrderRepository.js';
 
 // Kraj bitke susreta (REQ-SW-354, REQ-SW-356): bez promjene teritorije; porazena strana dobija prinudno
 // povlacenje, pobjednik ostaje na mjestu i od sledeceg koraka nastavlja svoja naredjenja.
@@ -22,6 +23,8 @@ async function settleContactBattle(battleRow, { completionReason, simulation, lo
      WHERE battle_id = ? AND status = 'active';`,
     [simulation.turnNumber, 'battle_completed', battleId]
   );
+  // Zastarjeli nalog generala ne nastavlja put u istom potezu (Issue #409); porazeni zatim dobija prinudno povlacenje.
+  await clearReleasedBattleOrders(battleId, simulation.turnNumber);
   await run(
     `UPDATE simulation_battles SET status = 'completed', completion_reason = ?, outcome = ?, loser_role = ?, territory_transfer = 0,
        allied_returns = '[]', end_turn_number = ?, end_year = ?, end_month = ?, version = version + 1 WHERE id = ?;`,
