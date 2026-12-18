@@ -5921,6 +5921,24 @@ alt prihvata
 end
 KinReqSvc912 -> KinReqDb912 : simulation_kin_requests + kin_request_accepted|refused (odnos -4 / +1)
 KinReqSvc912 --> KinReqUi912 : accepted, reason, warId?, offerId?
+' REQ-SW-932, REQ-SW-933: objava rata drzavi sa kojom maticna nije u ratu (Issue #418)
+participant "kinWarRequestContext" as KinWarCtx932
+participant "kinWarRequestPolicy" as KinWarPolicy932
+participant "warTensionService" as KinWarTension932
+participant "declareWarService" as DeclareWar933
+KinReqPlayer912 -> KinReqUi912 : meta iz "U ratu sa nama" ili "Ostale drzave"
+KinReqUi912 -> KinReqSvc912 : POST requests { kind: declare_war, targetStateId }
+KinReqSvc912 -> KinWarCtx932 : loadKinWarState
+KinWarCtx932 -> KinWarPolicy932 : resolveKinWarTargetBlocker(meta)
+KinWarCtx932 -> KinWarTension932 : tensionsForTargets(dozvoljene mete)
+KinReqSvc912 -> KinReqPolicy912 : decideKinRequest(declare_war)
+KinReqPolicy912 -> KinWarPolicy932 : kinWarSituation (napetost, granica, snage, maticna u ratu?)
+alt prihvata
+  KinReqSvc912 -> KinReqActions913 : executeKinRequest
+  KinReqActions913 -> DeclareWar933 : declareStateWar (maticna ne ulazi)
+  DeclareWar933 -> KinReqDb912 : rat, odnosi, pozivi saveznicima, KF mete
+end
+KinReqSvc912 --> KinReqUi912 : accepted, reason, warId?
 ' REQ-SW-905..907: trece drzave ne ulaze u rat za nezavisnost, nego salju pomoc (Issue #398)
 participant "aiTurnPhasesService" as Phases905
 participant "independenceWarRulesRepository" as Rules905

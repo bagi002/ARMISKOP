@@ -13055,6 +13055,29 @@ KinRequestActions913 ..> KinSupportContext649 : movements
 KinSupportReadService649 --> KinRequestService912 : requests
 KinSupportPanel649 --> KinRequestsSection914
 KinRequestsSection914 --> KinRequestAction914
+' REQ-SW-932, REQ-SW-933: objava rata bilo kojoj dozvoljenoj meti (Issue #418)
+class KinWarRequestPolicy932 <<shared>> {
+  +KIN_WAR_REQUEST
+  +resolveKinWarTargetBlocker(input)
+  +kinWarSituation(war)
+}
+class KinWarRequestContext932 <<service>> {
+  +loadKinWarState(world, state)
+  +presentKinWarTargets(world, warState, presentOutlook)
+}
+class WarTensionService932 <<service>> {
+  +tensionsForTargets(world, context, profile, targetIds)
+}
+class DeclareWarService933 <<service>> {
+  +declareStateWar(simulationId, { stateId, stateName, targetId, targetName })
+}
+class PendingDecisionExecutors933 <<service>>
+KinRequestPolicy912 --> KinWarRequestPolicy932
+KinRequestService912 --> KinWarRequestContext932
+KinWarRequestContext932 --> KinWarRequestPolicy932
+KinWarRequestContext932 --> WarTensionService932
+KinRequestActions913 --> DeclareWarService933
+PendingDecisionExecutors933 --> DeclareWarService933
 
 ' REQ-SW-905..907: rat za nezavisnost bez trecih drzava, pomoc umjesto ulaska (Issue #398)
 class IndependenceAidPolicy907 <<shared>> {

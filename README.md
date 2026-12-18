@@ -1793,10 +1793,12 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   - API: `GET` i `POST /api/simulations/:simulationId/states/:stateId/uprising` (body `{ targetStateId }`).
 - Zahtjevi stvorenim drzavama (Odnosi -> Sunarodnici -> tab "Zahtjevi", REQ-SW-912..914, Issue #397): maticna
   drzava u bilo kom potezu moze od drzave koju je stvorila (vodi je AI) traziti ustanak, ulaganje u vojsku, ulazak
-  u svoj rat, ponudu saveza ili zahladjenje/popravljanje odnosa sa trecom drzavom. Drzava prihvata ili odbija
+  u svoj rat, objavu rata drugoj drzavi, ponudu saveza ili zahladjenje/popravljanje odnosa sa trecom drzavom. Drzava prihvata ili odbija
   (odnos, zavisnost egzila, cijena, izgledi, zamor od cestih zahtjeva); procjena se vidi prije slanja, odbijanje
   kvari odnos (-4), a ishod ide u istoriju odnosa i hroniku. API: `POST
   /api/simulations/:simulationId/states/:stateId/national-support/requests` (body `{ movementStateId, kind, targetStateId?, warId? }`).
+  Objava rata (REQ-SW-932, REQ-SW-933, Issue #418) ne trazi da maticna drzava ratuje sa metom: izbor je podijeljen na
+  "U ratu sa nama" i "Ostale drzave", pristanak je tezi kada maticna nije u ratu sa metom, a maticna ne ulazi u novi rat.
 - Revansizam poslije mira (REQ-SW-804, REQ-SW-805, Issue #181): kada je rat iz ustanka zavrsen, a ustanici drze
   bar jedan grad, ustanicka drzava trajno trazi gradove napadnute drzave u kojima je njena nacija bar na pragu
   ustanka (35%), a napadnuta drzava sve gradove ustanika. Oba cilja su prvi na listi ciljeva i daju povod
@@ -2186,7 +2188,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.16.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.17.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

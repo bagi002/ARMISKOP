@@ -47,7 +47,7 @@ function KinSupportPanel({ simulationId, stateId }) {
   const fund = (target, amount) => act('funds', { movementStateId: target.id, amount }, `${target.name}: uplaceno ${formatEur(amount)}.`);
   // Zahtjev stvorenoj drzavi (REQ-SW-912..914): poruka zavisi od njene odluke.
   const request = async (option, action, body, targetLabel) => {
-    if (body.kind === 'uprising' || body.kind === 'join_war') {
+    if (['uprising', 'join_war', 'declare_war'].includes(body.kind)) {
       const approved = await confirm({
         title: `${action.label}?`,
         message: `${option.name}: ${action.label.toLowerCase()}${targetLabel ? ` (${targetLabel})` : ''}. Ako prihvati, rat pocinje odmah; odbijanje kvari odnos.`,
