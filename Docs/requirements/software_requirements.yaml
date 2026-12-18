@@ -9323,6 +9323,12 @@
     eliteLevel (izostavljen = 1, neispravan se odbija). General pri formiranju novih jedinica
     dodjeljuje rang po rodu (specijalna/oklopna/mehanizovana/zrakoplovna visi, pjesadija i PVO
     redovni) uz ogranicen udio elitnih nivoa (shared/military/generalRankPolicy.js).
+    (5) Isto dugme "Uzmi jace iz manje elitnih" postoji i na traci formacije holdinga (obradjuje
+    sve njegove jedinice od najelitnije). Na cvoru "Cijela vojska" dugme "Presortiraj vojsku po
+    elitnosti" poziva POST .../armies/:armyId/resort-by-elite: sve jedinice vojske van Rezerve se
+    obradjuju jednim globalnim redom od najelitnije (ne grupa po grupa), pa je poredak potpun —
+    elitnija jedinica nikad nema slabiju kategoriju od manje elitne iste zone. Jedinice istog nivoa
+    se medjusobno ne mijenjaju, a broj komada po jedinici ostaje isti.
 
 - id: REQ-SW-490
   name: Izbor nivoa jedinica na mapi sa strane umjesto po zumu

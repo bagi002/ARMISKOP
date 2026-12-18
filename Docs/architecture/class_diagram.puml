@@ -9434,12 +9434,14 @@ class UnitElitePolicy489 <<shared>> {
 class ArmyEliteSwapRepository489 <<repository>> {
   +setSimulationArmyGroupEliteLevel(simulationId, armyId, groupId, eliteLevel)
   +pullSimulationArmyGroupFromLessElite(simulationId, armyId, groupId)
+  +resortSimulationArmyByElite(simulationId, armyId): kompletno presortiranje cijele vojske
 }
 class ArmyCapacityRepository489 <<repository>> {
   +planCapacityAwareDistribution(): po nivoima elitnosti
 }
 class ArmyUnitEliteControl489 <<React>> {
   +izbor elitnosti + "Uzmi jace iz manje elitnih"
+  +(holding/cijela vojska: dugme u traci formacije; vojska -> resort-by-elite)
 }
 class ArmyFormationRepository488 <<repository>> {
   +ensureSubtreeReadyForFormation(): bez provjere prebacivanja

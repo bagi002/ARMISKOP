@@ -64,13 +64,19 @@ async function pullIntoUnit(simulationId, armyId, target, donorIds) {
   return swapped;
 }
 
-async function pullFromLessEliteUnits(simulationId, armyId, groupId) {
-  const rows = await listCapacityGroupRows(simulationId, armyId);
-  const zones = resolveGroupZones(rows);
+// groupId === null: cijela vojska (sve jedinice van Rezerve), inace jedinica ili holding sa podstablom.
+async function resolveTargetUnitIds(simulationId, armyId, rows, groupId) {
+  if (groupId === null) return rows.filter((entry) => entry.group_type === 'unit' && Number(entry.is_default) !== 1).map((entry) => Number(entry.id));
   const row = rows.find((entry) => Number(entry.id) === Number(groupId));
   if (!row) throw new Error('Grupa nije pronadjena u izabranoj vojsci.');
   if (Number(row.is_default) === 1) throw new Error('Rezerva nema elitnost.');
-  const unitIds = row.group_type === 'holding' ? await findDescendantUnitGroupIds(simulationId, armyId, Number(row.id)) : [Number(row.id)];
+  return row.group_type === 'holding' ? findDescendantUnitGroupIds(simulationId, armyId, Number(row.id)) : [Number(row.id)];
+}
+
+async function pullFromLessEliteUnits(simulationId, armyId, groupId) {
+  const rows = await listCapacityGroupRows(simulationId, armyId);
+  const zones = resolveGroupZones(rows);
+  const unitIds = await resolveTargetUnitIds(simulationId, armyId, rows, groupId);
   const lockedIds = await listLockedGroupIds(rows.map((entry) => Number(entry.id)));
   const targets = rows
     .filter((entry) => unitIds.includes(Number(entry.id)) && !lockedIds.has(Number(entry.id)))
@@ -83,8 +89,8 @@ async function pullFromLessEliteUnits(simulationId, armyId, groupId) {
   return swapped;
 }
 
-// Dugme "Uzmi jace iz manje elitnih" (jedinica ili holding).
-async function pullSimulationArmyGroupFromLessElite(simulationId, armyId, groupId) {
+// groupId === null: kompletno presortiranje cijele vojske po elitnosti (najelitnije jedinice prve uzimaju najbolje).
+async function runElitePull(simulationId, armyId, groupId) {
   await ensureSimulationExists(simulationId);
   await ensureArmyInSimulation(simulationId, armyId);
   await run('BEGIN TRANSACTION;');
@@ -98,6 +104,16 @@ async function pullSimulationArmyGroupFromLessElite(simulationId, armyId, groupI
   return findSimulationArmyStructureById(simulationId, armyId);
 }
 
+// Dugme "Uzmi jace iz manje elitnih" (jedinica ili holding).
+function pullSimulationArmyGroupFromLessElite(simulationId, armyId, groupId) {
+  return runElitePull(simulationId, armyId, groupId);
+}
+
+// Dugme "Presortiraj cijelu vojsku po elitnosti" (REQ-SW-489).
+function resortSimulationArmyByElite(simulationId, armyId) {
+  return runElitePull(simulationId, armyId, null);
+}
+
 async function setSimulationArmyGroupEliteLevel(simulationId, armyId, groupId, eliteLevel) {
   await ensureSimulationExists(simulationId);
   await ensureArmyInSimulation(simulationId, armyId);
@@ -108,4 +124,4 @@ async function setSimulationArmyGroupEliteLevel(simulationId, armyId, groupId, e
   return findSimulationArmyStructureById(simulationId, armyId);
 }
 
-export { pullFromLessEliteUnits, pullSimulationArmyGroupFromLessElite, setSimulationArmyGroupEliteLevel };
+export { pullFromLessEliteUnits, pullSimulationArmyGroupFromLessElite, resortSimulationArmyByElite, setSimulationArmyGroupEliteLevel };
