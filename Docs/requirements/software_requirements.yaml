@@ -16634,8 +16634,9 @@
     Issue #423. Dok u miru traje cilj iz REQ-SW-934, odluka premijera o budzetu (REQ-SW-413) poslije redovne raspodjele
     prebacuje najvise 12 x jacina p.p. priliva u kasu Infrastruktura, iz Obrazovanja, Industrije i Spoljnih obaveza. Kasa
     daje najvise polovinu priliva iznad svojih tekucih obaveza (bez oslanjanja na ustedjevinu), kasa sa namjenskom rezervom (REQ-SW-736) ne daje nista, a pomak
-    ne dize Infrastrukturu preko 30%. Procenat kase Vojska se ne mijenja (REQ-SW-926, REQ-SW-927). Pomak se pamti uz
-    ciklus i oduzima prije narednog obracuna, pa se ne gomila kroz inerciju (REQ-SW-715). Posredno, manja
+    ne dize Infrastrukturu preko 30%. Procenat kase Vojska se ne mijenja (REQ-SW-926, REQ-SW-927). Pomak se cita iz
+    posljednjeg primijenjenog ciklusa i oduzima prije narednog obracuna ako udjeli jos odgovaraju toj odluci.
+    Predlozi bez primjene ne potiskuju tu odluku iz evidencije, pa se pomak ne gomila kroz inerciju (REQ-SW-715). Posredno, manja
     ustedjevina civilnih kasa moze u narednom ciklusu usporiti rast Vojske za oko 2 p.p. U ratu nema pomaka. Porezi i doprinos KF se ne mijenjaju. Brojke su u shared/government/
     nationGrowthPolicy.js i nationBudgetPolicy.js i cekaju potvrdu vlasnika.
 

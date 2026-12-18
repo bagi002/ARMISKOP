@@ -6001,7 +6001,9 @@ Nation934 --> MinTurn934 : nation + birthPercent / isTaken po gradu, ili null
 MinTurn934 -> InfraPlan934 : prvi prolaz (potShare), ciljevi mandata, ostatak do 75%
 InfraPlan934 --> MinTurn934 : akcije birth_share sa razlogom
 MinTurn934 -> Exec934 : kasa Infrastruktura -> raiseBirthShare + saveBirthShares
-Budget935 -> Budget935 : removeNationShift (prethodni ciklus) -> planStateBudget
+participant "budgetCycleRepository" as BudgetCycle935
+Budget935 -> BudgetCycle935 : posljednji primijenjeni ciklus
+Budget935 -> Budget935 : removeNationShift (primijenjena odluka) -> planStateBudget
 Budget935 -> Nation934 : loadNationGrowth
 Budget935 -> Budget935 : applyNationBudget: civilne kase -> Infrastruktura, Vojska ista
 

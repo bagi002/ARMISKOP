@@ -6,7 +6,7 @@ import {
   removeNationShift, resolveCycleMandatory, resolveDesiredCap, resolveFirstUniversityPriority, summarizeLaborMarket
 } from '../../../../shared/government/index.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
-import { listBudgetCycles } from '../../repositories/premier/budgetCycleRepository.js';
+import { loadLastAppliedBudgetCycle } from '../../repositories/premier/budgetCycleRepository.js';
 import { loadBudgetShares, loadPotBalances, syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
 import { eur } from '../defense/defensePlanService.js';
@@ -120,7 +120,7 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   const mandatoryNext = sumMandatoryByBudget(forecast.obligationItems);
   const incoming = splitIncomeByShares(expectedIncome, shares);
   // Predlozi polaze od procenata bez pomaka za svoju naciju (REQ-SW-935).
-  const baseShares = removeNationShift(shares, (await listBudgetCycles(world.stateId, 1))[0]);
+  const baseShares = removeNationShift(shares, await loadLastAppliedBudgetCycle(world.stateId));
   const baseIncoming = splitIncomeByShares(expectedIncome, baseShares);
   const context = await loadMinistryContext(world.simulationId, 'education');
   // Vlada u egzilu ulaze skoro samo u vojsku: ostale kase samo obaveze (REQ-SW-703).

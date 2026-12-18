@@ -3673,6 +3673,8 @@ NationRepo934 --> DB : simulation_city_birth_shares, simulation_city_population_
 InfraPlan934 --> NationPolicy934 : createNationStages
 PremierBudget935 --> Nation934
 PremierBudget935 --> NationBudget935
+component "budgetCycleRepository" as BudgetCycle935
+PremierBudget935 --> BudgetCycle935 : posljednji primijenjeni ciklus
 ClaimUsers711 --> Nation934 : izveden cilj u Vladi
 
 ' REQ-SW-921..923: vijesti o miru i ratu

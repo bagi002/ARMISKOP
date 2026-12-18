@@ -13189,6 +13189,10 @@ class NationBudgetPolicy935 <<module>> {
 NationGrowthService934 --> NationGrowthRepository934
 NationGrowthService934 ..> NationGrowthPolicy934
 NationBudgetPolicy935 ..> NationGrowthPolicy934 : budgetPoints
+class BudgetCycleRepository935 <<module>> {
+  + loadLastAppliedBudgetCycle(stateId)
+}
+NationBudgetPolicy935 ..> BudgetCycleRepository935 : podaci o primijenjenom pomaku
 
 class ChroniclePeaceFormat921 {
   +peaceDetailLines(payload)
