@@ -2163,6 +2163,9 @@ component "General Force Target / Mix\n(manjak po svim mjerama, prednost rodu ko
 component "Tender Deadline Service\n(awardBestBid: general bira ponudu odmah; REQ-SW-504)" as TenderAward504
 component "Defense Goal Planner\n(odnos snaga po poenima i ljudstvu; REQ-SW-505)" as DefenseRatio505
 ForceMix503 --> ArmsRace503
+' REQ-SW-886: rival slicne velicine (Issue #367)
+component "Arms Rival Policy\n(jak susjed slicne velicine: 85% / 100% neprijatelj, x min(1, teritorija), korak +20%; REQ-SW-886)" as ArmsRival886
+ArmsRace503 --> ArmsRival886 : resolveRivalTarget (cilj snage)
 
 
 ' REQ-SW-506..509: ulaganje viska kase ministara, vodstvo vojske
