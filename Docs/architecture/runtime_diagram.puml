@@ -5929,7 +5929,7 @@ Insurgent882 -> Insurgent882 : idleWarOrders za blokove bez zadatka (hold / povr
 participant "mapMarkerPainter" as Painter924
 participant "groupUnitsForDisplay" as Group924
 participant "resolveFormationAnchor" as Anchor924
-Painter924 -> Group924 : scene.units, nivo, { grid, ownerByCell }
+Painter924 -> Group924 : scene.units, nivo, { grid, ownerByCell: scene.holderByCell }
 Group924 -> Anchor924 : teziste, clanovi, stateId
 Anchor924 -> Anchor924 : teziste svoje -> isto; inace najblize kontrolisana celija (prstenovi); sve tudje -> najblize jedinica
 Anchor924 --> Group924 : {x, y}

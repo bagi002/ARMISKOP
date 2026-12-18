@@ -16481,7 +16481,7 @@
   description: >
     Issue #414. Simbol brigade/divizije/armije na mapi (groupUnitsForDisplay, resolveFormationAnchor) ne smije
     ispasti na tudjoj teritoriji samo zbog usrednjavanja polozaja podredjenih jedinica. Teziste na teritoriji
-    koju drzava formacije KONTROLISE (okupator, ne formalni vlasnik; scene.ownerByCell) ostaje isto. Inace se
+    koju drzava formacije KONTROLISE (okupator, ne formalni vlasnik; scene.holderByCell) ostaje isto. Inace se
     simbol pomjera na najblizu kontrolisanu celiju (pretraga prstenovima, najvise 12 celija od tezista), a samo
     kad teziste lezi van svoje teritorije. Pojedinacne jedinice, polozaji u bazi i borbe se ne mijenjaju - samo
     prikaz. Rezultat se kesira po sceni i nivou zuma (isti za crtanje i pogodak misa).

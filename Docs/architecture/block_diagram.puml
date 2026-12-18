@@ -3623,6 +3623,6 @@ Aid907 --> DB : dobrovoljci samo kopneni bataljoni (resolveUnitBranch)
 ' Issue #414: REQ-SW-924/925 polozaj simbola formacije
 component "unitDisplayAnchor.resolveFormationAnchor (REQ-SW-924/925)" as FormationAnchor924
 component "mapMarkerPainter.resolveUnitEntries (kes po sceni i nivou)" as UnitEntries924
-UnitEntries924 --> FormationAnchor924 : grid + scene.ownerByCell (kontrola celija)
+UnitEntries924 --> FormationAnchor924 : grid + scene.holderByCell (kontrola celija)
 
 @enduml
