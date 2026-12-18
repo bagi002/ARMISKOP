@@ -5925,4 +5925,18 @@ Orders409 -> Orders409 : map_order = NULL (nalog generala ili bez autora, nije f
 NextTurn409 -> NextTurn409 : provjera i obracun bitaka (bez bitaka trece drzave)
 Insurgent882 -> Insurgent882 : idleWarOrders za blokove bez zadatka (hold / povratak u svoj grad)
 
+
+' REQ-SW-921..923: vijesti o miru i ratu
+participant "ChronicleService (REQ-SW-921)" as Chron921
+participant "WarDiplomacyRepository" as Dipl921
+participant "PeaceDetailsRepository" as PeaceDet921
+participant "PeaceFormat / WarTemplates" as Fmt921
+participant "ChronicleStory UI (REQ-SW-923)" as Ui923
+Chron921 -> Dipl921 : listWarDiplomacyEvents
+Dipl921 -> PeaceDet921 : listPeaceDetails (zone, pomjeranja, gradovi, obaveze, gubici)
+Dipl921 -> Chron921 : peace payload {principle, territory, obligations, warTurns, losses, terms}
+Chron921 -> Fmt921 : peaceDetailLines(payload) (samo postojeca polja)
+Chron921 -> Ui923 : story {body, details}
+Ui923 -> Ui923 : naslov kutije po vrsti vijesti
+
 @enduml

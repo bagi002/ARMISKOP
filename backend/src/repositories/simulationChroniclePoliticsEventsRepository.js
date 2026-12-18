@@ -1,17 +1,20 @@
 import { all } from '../config/database.js';
+import { listUprisingCities } from './simulationChronicleWarContextRepository.js';
 import { listUnChronicleEvents } from './simulationChronicleUnEventsRepository.js';
 import { listStateNameChanges } from './stateNames/stateNameScheduleRepository.js';
 
 // Ustanci i UN dogadjaji za hroniku (REQ-SW-238, REQ-SW-272).
 async function listUprisingEvents(simulationId, fromTurn) {
   const rows = await all(
-    `SELECT u.id, u.state_id, u.target_state_id, u.cell_count, s.name AS state_name, t.name AS target_name
+    `SELECT u.id, u.state_id, u.target_state_id, u.cell_count, u.city_ids, u.war_id, w.name AS war_name, s.name AS state_name, t.name AS target_name
      FROM simulation_uprisings u
      LEFT JOIN simulation_states s ON s.id = u.state_id
      LEFT JOIN simulation_states t ON t.id = u.target_state_id
+     LEFT JOIN simulation_wars w ON w.id = u.war_id
      WHERE u.simulation_id = ? AND u.turn_number >= ?;`,
     [simulationId, fromTurn]
   );
+  const cities = await listUprisingCities(rows);
   return rows.map((row) => ({
     key: `uprising:${row.id}`,
     type: 'uprising',
@@ -20,7 +23,9 @@ async function listUprisingEvents(simulationId, fromTurn) {
     payload: {
       state: { id: row.state_id, name: row.state_name ?? 'Vlada u egzilu' },
       target: { id: row.target_state_id, name: row.target_name ?? 'okupator' },
-      cells: Number(row.cell_count ?? 0)
+      cells: Number(row.cell_count ?? 0),
+      cities: cities.get(Number(row.id)) ?? [],
+      warName: row.war_name ?? null
     }
   }));
 }

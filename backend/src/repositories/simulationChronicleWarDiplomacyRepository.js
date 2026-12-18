@@ -1,10 +1,12 @@
 import { SECESSION_OUTCOMES } from '../../../shared/confederation/index.js';
 import { formatMoney } from '../chronicle/chronicleFormat.js';
 import { all } from '../config/database.js';
+import { listPeaceDetails } from './simulationChroniclePeaceDetailsRepository.js';
 
 // Diplomatski tok ratova za hroniku: mir i primirje sa uslovima, ulazak i izlazak iz rata, godisnjice (REQ-SW-281).
 const TURNS_PER_YEAR = 4;
 const TERM_LIMIT = 6;
+const TERRITORY_KINDS = new Set(['territory_transfer', 'territory_restoration']);
 
 function placeholders(ids) {
   return ids.map(() => '?').join(', ');
@@ -30,7 +32,7 @@ function describeClause(row) {
   return row.title || row.description || null;
 }
 
-async function listPeaceTerms(agreementIds) {
+async function listPeaceTerms(agreementIds, structuredTerritory = new Set()) {
   if (!agreementIds.length) return new Map();
   const rows = await all(
     `SELECT agreement_id, clause_kind, title, description, from_state_name_snapshot, to_state_name_snapshot,
@@ -42,7 +44,7 @@ async function listPeaceTerms(agreementIds) {
   const terms = new Map();
   rows.forEach((row) => {
     const text = describeClause(row);
-    if (!text) return;
+    if (!text || (structuredTerritory.has(Number(row.agreement_id)) && TERRITORY_KINDS.has(row.clause_kind))) return;
     const list = terms.get(Number(row.agreement_id)) ?? [];
     if (list.length < TERM_LIMIT) list.push(text);
     terms.set(Number(row.agreement_id), list);
@@ -50,7 +52,7 @@ async function listPeaceTerms(agreementIds) {
   return terms;
 }
 
-function peaceEvent(row, terms) {
+function peaceEvent(row, terms, details = {}) {
   const ceasefire = row.agreement_type === 'ceasefire';
   const endedWar = Number(row.ended_war) === 1;
   return {
@@ -67,6 +69,11 @@ function peaceEvent(row, terms) {
       endedWar,
       untilTurn: row.ceasefire_until_turn_number === null ? null : Number(row.ceasefire_until_turn_number),
       months: row.ceasefire_duration_months === null ? null : Number(row.ceasefire_duration_months),
+      principle: row.territorial_principle ?? null,
+      territory: details.territory ?? [],
+      obligations: details.obligations ?? [],
+      warTurns: row.war_end_turn === null || row.war_end_turn === undefined ? null : Math.max(0, Number(row.war_end_turn) - Number(row.war_start_turn)),
+      losses: details.losses ?? null,
       terms: [
         ...(endedWar && row.war_outcome ? [SECESSION_OUTCOMES[row.war_outcome]] : []),
         ...(terms.get(Number(row.id)) ?? [])
@@ -78,14 +85,16 @@ function peaceEvent(row, terms) {
 async function listPeaceEvents(simulationId, fromTurn) {
   const rows = await all(
     `SELECT p.id, p.name, p.war_id, p.ended_war, p.agreement_type, p.ceasefire_until_turn_number, p.ceasefire_duration_months,
-       w.name AS war_name, w.side_a_name, w.side_b_name, c.war_outcome
+       w.name AS war_name, w.side_a_name, w.side_b_name, c.war_outcome, p.territorial_principle, w.start_turn_number AS war_start_turn, w.end_turn_number AS war_end_turn
      FROM simulation_war_peace_agreements p INNER JOIN simulation_wars w ON w.id = p.war_id
      LEFT JOIN simulation_independence_crises c ON c.simulation_id = p.simulation_id AND c.war_id = p.war_id
      WHERE p.simulation_id = ? AND p.signed_turn_number >= ?;`,
     [simulationId, fromTurn]
   );
-  const terms = await listPeaceTerms(rows.map((row) => Number(row.id)));
-  return rows.map((row) => peaceEvent(row, terms));
+  const details = await listPeaceDetails(simulationId, rows);
+  const structured = new Set([...details].filter(([, item]) => item.territory.length).map(([id]) => id));
+  const terms = await listPeaceTerms(rows.map((row) => Number(row.id)), structured);
+  return rows.map((row) => peaceEvent(row, terms, details.get(Number(row.id))));
 }
 
 async function listCeasefireEndEvents(simulationId, fromTurn, turnNumber) {

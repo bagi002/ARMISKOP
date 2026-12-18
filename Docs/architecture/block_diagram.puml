@@ -3620,4 +3620,12 @@ NextTurn409 --> Withdraw906 : withdrawForeignParticipantsBeforeBattles
 Withdraw906 --> ReleasedOrders409 : releaseParticipantEngagements (foreign_withdrawal)
 Aid907 --> DB : dobrovoljci samo kopneni bataljoni (resolveUnitBranch)
 
+
+' REQ-SW-921..923: vijesti o miru i ratu
+component "chroniclePeaceFormat (odredbe mira u tekst)" as PeaceFmt921
+component "simulationChroniclePeaceDetailsRepository (zone, pomjeranja, obaveze)" as PeaceDet921
+component "simulationChronicleWarContextRepository (strane, gubici, gradovi ustanka)" as WarCtx922
+component "ChronicleStory (naslov kutije detalja)" as Story923
+PeaceDet921 --> WarCtx922
+PeaceFmt921 --> Story923 : details
 @enduml

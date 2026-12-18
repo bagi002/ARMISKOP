@@ -13077,4 +13077,22 @@ IndependenceForeignWithdrawalBeforeBattles906 --> IndependenceForeignWithdrawalS
 IndependenceForeignWithdrawalService906 ..> ReleasedOrderRepository903 : releaseParticipantEngagements(reason)
 IndependenceAidSupportRepository907 : listVolunteerCandidates -> samo resolveUnitBranch(unit_type) = ground
 
+
+class ChroniclePeaceFormat921 {
+  +peaceDetailLines(payload)
+  +peaceSummary(payload)
+  +turnsText(turns)
+}
+class SimulationChroniclePeaceDetailsRepository921 {
+  +listPeaceDetails(simulationId, agreements)
+}
+class SimulationChronicleWarContextRepository922 {
+  +listWarSides(warIds)
+  +listWarLossTotals(warIds)
+  +listUprisingCities(uprisings)
+}
+SimulationChronicleWarDiplomacyRepository281 ..> SimulationChroniclePeaceDetailsRepository921
+SimulationChroniclePeaceDetailsRepository921 ..> SimulationChronicleWarContextRepository922
+ChroniclePeaceFormat921 : koristi ga withTerms u chronicleWarTemplates
+
 @enduml

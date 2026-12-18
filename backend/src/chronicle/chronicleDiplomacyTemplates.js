@@ -1,3 +1,4 @@
+import { peaceDetailLines } from './chroniclePeaceFormat.js';
 import { battleLink, countNoun, formatNumber, stateLink, warLink } from './chronicleFormat.js';
 
 // Sabloni vesti o primirju, ulasku i izlasku iz rata, godisnjicama rata i najkrvavijoj bitci (REQ-SW-281).
@@ -15,12 +16,12 @@ const diplomacyTemplates = {
     (p) => ({
       title: `Primirje u ratu ${p.warName}`,
       body: `${p.sideA} i ${p.sideB} potpisali su "${p.agreementName}"${p.untilTurn !== null ? `; oruzje cuti do poteza ${p.untilTurn}` : ''}.`,
-      details: [...(p.months ? [`Trajanje: ${p.months} meseci`] : []), ...(p.terms ?? [])]
+      details: [...(p.months ? [`Trajanje: ${p.months} meseci`] : []), ...peaceDetailLines(p)]
     }),
     (p) => ({
       title: `Prekid vatre: ${p.sideA} - ${p.sideB}`,
       body: `Strane su se dogovorile o prekidu vatre${p.months ? ` na ${p.months} meseci` : ''}. Nove bitke nisu dozvoljene dok primirje traje.`,
-      details: p.terms ?? []
+      details: peaceDetailLines(p)
     })
   ],
   ceasefire_end: [

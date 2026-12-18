@@ -16474,3 +16474,33 @@
     kao poklon drzavi.
     Issue #409: dobrovoljac je najmanji spreman KOPNENI bataljon; avijacija, helikopteri i PVO (RV i PVO)
     nisu kandidati i ne ulaze u prag od 4 spremna bataljona.
+
+- id: REQ-SW-921
+  name: Vijest o miru sa tacnim odredbama
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #413. Vijest o mirovnom sporazumu (peace) i primirju (ceasefire) navodi ko je sa kim potpisao,
+    teritorijalno nacelo razumljivim rijecima (zadrzava se okupirano / povratak na prijeratne granice),
+    teritoriju po zonama i pomjeranjima (km2 i gradovi koje je strana zadrzala, vratila ili ustupila),
+    reparacije i ostale odredbe, obaveze iz sporazuma (danak, nenapadanje, ogranicenje naoruzanja,
+    demilitarizovana zona), trajanje rata i gubitke kada je rat zavrsen mirom. Prikazuje se samo ono sto
+    postoji u podacima; stari dogadjaji bez novih polja prikazuju se kao i ranije. Sporazum "zadrzi
+    okupirano" bez klauzula vise nema praznu vijest.
+
+- id: REQ-SW-922
+  name: Bogatije vijesti o pocetku, kraju rata i ustanku
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #413. Vijest o pocetku rata navodi ucesnike po stranama; vijest o kraju rata (bez mira) navodi
+    trajanje, gubitke i ucesnike; vijest o ustanku navodi oslobodjene gradove, broj polja i rat koji je
+    pokrenut. Podaci dolaze iz tabela ucesnika, bitaka i ustanka; polja koja ne postoje se preskacu.
+
+- id: REQ-SW-923
+  name: Prikaz detalja vijesti u hronici
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #413. Kutija detalja uz vijest u hronici ima naslov prema vrsti vijesti (Odredbe sporazuma,
+    Odredbe primirja, Ishod rata, Strane u ratu, Ustanak), a za ostale vijesti ostaje "U brojkama".
