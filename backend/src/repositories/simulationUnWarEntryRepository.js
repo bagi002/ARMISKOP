@@ -4,6 +4,7 @@ import { ensureNoNonAggressionConflict } from './simulationPeaceObligationReposi
 import { ensureNoUnWarEntryBan } from './simulationUnMeasureEnforcementRepository.js';
 import { listMeasuresByResolutionId, updateUnMeasureResult } from './simulationUnMeasureRepository.js';
 import { insertWarParticipant } from './simulationWarParticipantRepository.js';
+import { isForeignToIndependenceWar } from './independenceWar/independenceWarRulesRepository.js';
 import { findSimulationTimeline, listWarParticipantRows } from './simulationWarSharedRepository.js';
 import { bumpWarVersion } from './simulationWarWriteHelpers.js';
 
@@ -54,7 +55,10 @@ async function applyWarEntryMeasure(simulationId, measure) {
   const participants = await listWarParticipantRows(measure.warId);
   const result = [];
   for (const state of measure.states) {
-    const outcome = await resolveEntryOutcome(simulationId, measure, state, participants);
+    // Treca drzava ne ulazi u rat za nezavisnost ni ustanak ni po rezoluciji UN (REQ-SW-905).
+    const outcome = (await isForeignToIndependenceWar(measure.warId, state.stateId))
+      ? 'blocked'
+      : await resolveEntryOutcome(simulationId, measure, state, participants);
     if (outcome === 'joined') {
       const [stateRow] = await all('SELECT id, name, is_confederation FROM simulation_states WHERE id = ?;', [state.stateId]);
       await insertWarParticipant({ simulationId, warId: measure.warId, stateRow, side: measure.warSide, simulation });

@@ -50,7 +50,10 @@ const EVENT_KIND_LABELS = Object.freeze({
   secession_lobby: 'Lobiranje za nezavisnost',
   secession_coordination: 'Uskladjivanje republika za nezavisnost',
   secession_pact: 'Dogovor republika o izlasku iz KF',
-  secession_foreign_lobby: 'Lobiranje za podrsku nezavisnosti'
+  secession_foreign_lobby: 'Lobiranje za podrsku nezavisnosti',
+  independence_aid: 'Pomoc u ratu za nezavisnost',
+  independence_volunteers: 'Dobrovoljci u ratu za nezavisnost',
+  independence_withdrawal: 'Povlacenje iz tudjeg rata za nezavisnost'
 });
 
 const OFFER_STATUS_LABELS = Object.freeze({

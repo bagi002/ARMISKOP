@@ -16413,3 +16413,52 @@
     odbija, odbija; GET national-support vraca requests.movements sa procjenama po cilju) i razlogom kada akcija
     nije moguca, te listu ranijih zahtjeva sa ishodom. Ustanak i rat traze potvrdu; poruka nakon slanja kaze da li
     je drzava prihvatila i zasto.
+- id: REQ-SW-905
+  name: Trece drzave ne ulaze u ratove za nezavisnost i ustanke
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #398. U ratu za nezavisnost (kriza nezavisnosti republike u statusu rata) i u ustanku (rat iz
+    simulation_uprisings) smiju ratovati samo matica i pobunjene drzave. Za rat za nezavisnost: konfederacija,
+    njene trenutne clanice, republika i druge republike u aktivnom ratu za nezavisnost protiv iste KF. Za
+    ustanak: ciljna drzava, njena KF sa clanicama (ako je clanica), ustanicka drzava i drugi ustanici protiv
+    iste ciljne drzave. Sve ostale drzave su trece i ne mogu postati ucesnik: zajednicka tacka ulaska
+    (insertWarParticipant: GM, odluka premijera, poziv saveznika, KF) odbija ulazak greskom
+    independence_war_foreign_entry; premijer AI drzave takve ratove ne nudi kao dobrovoljni ulazak; mjera UN
+    "ulazak u rat" za trecu drzavu dobija ishod blocked; poziv saveznika trecoj drzavi u takav rat je
+    zastario (expired, bez kazne za odbijanje i bez ulaska u rat). Pravila rata (dozvoljene drzave, matica,
+    pobunjenik) cita repozitorijum independenceWarRulesRepository.
+
+- id: REQ-SW-906
+  name: Bezbjedan izlazak trecih drzava vec usle u rat za nezavisnost
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #398. Na pocetku AI faza poteza (prije uskladjivanja clanica KF) svaka treca drzava (REQ-SW-905)
+    koja je jos aktivan ucesnik rata za nezavisnost ili ustanka izlazi iz rata bez mirovnog sporazuma:
+    exit_reason independence_foreign_withdrawal, oslobadjaju se njena angazovanja i poravnavaju bitke
+    pogodjene izlaskom, a otvoreni pozivi u taj rat zastarijevaju. Teritorija po principu status quo ante:
+    tek kada su upisani svi izlasci, svako polje koje treca drzava drzi (ili je njeno, a drzi ga drugi) i
+    vise nije u aktivnom sukobu vraca se zvanicnom vlasniku zajedno sa km2, pa se gradovi uskladjuju.
+    Ratni plijen se ne priznaje. U odnosima se upisuje dogadjaj independence_withdrawal (sa brojem vracenih
+    polja, jednom po drzavi), koji je i vijest hronike. Postupak je idempotentan.
+
+- id: REQ-SW-907
+  name: Pomoc trecih drzava u ratovima za nezavisnost (novac, naoruzanje, dobrovoljci)
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #398. Umjesto ulaska u rat, AI drzave i drzave sa ukljucenom opcijom foreign.consent, koje
+    trenutno nisu ni u jednom ratu, svaki potez (AI faza poslije ministara spoljnih poslova) salju najvise
+    jedan paket pomoci jednoj strani nekog rata za nezavisnost ili ustanka (pobunjeniku ili matici). Uslov:
+    odnos sa primaocem bar 40 i bar 20 veci nego sa njegovim protivnikom; bira se primalac sa najvecim
+    odnosom. Intenzitet = (odnos - 40) / 60. Paket: (1) novac - grant iz kase Spoljne obaveze, 3-10%
+    slobodnog iznosa kase (iznad 3 poteza obaveznih spoljnih izdataka), najmanje 1.000 EUR; (2) naoruzanje
+    - iz Rezerve posiljaoca (najslabije prvo, najvise 6 stack-ova, bez onog u prelazu) 2-5% komada po
+    stack-u prelazi u Rezervu prve vojske primaoca, uz provjere embarga UN, zabrane kupovine i mirovnog
+    limita naoruzanja; (3) dobrovoljci - jednom po ratu, pri odnosu bar 80 i ako posiljalac ima bar 4
+    spremna bataljona, najmanji bataljon (van bitke, formiranja i gerile) prelazi pod komandu primaoca i
+    nastaje u baznom gradu njegove vojske. Posiljalac nije ucesnik rata i ne dobija teritoriju. Paket
+    daje +2 odnosa sa primaocem i -2 sa protivnikom; upisuje se dogadjaj independence_aid (i
+    independence_volunteers), vidljiv u istoriji odnosa i kao vijest hronike; novac se u hronici vidi i
+    kao poklon drzavi.

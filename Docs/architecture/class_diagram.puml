@@ -13021,4 +13021,46 @@ KinSupportReadService649 --> KinRequestService912 : requests
 KinSupportPanel649 --> KinRequestsSection914
 KinRequestsSection914 --> KinRequestAction914
 
+' REQ-SW-905..907: rat za nezavisnost bez trecih drzava, pomoc umjesto ulaska (Issue #398)
+class IndependenceAidPolicy907 <<shared>> {
+  INDEPENDENCE_AID
+  +isAidEligible({relationToRecipient, relationToOpponent})
+  +resolveAidIntensity(relation)
+  +resolveMoneyAid({foreignBalance, foreignMandatory, intensity})
+  +resolveWeaponAidQuantity(quantity, intensity)
+  +shouldSendVolunteers({relation, unitCount, alreadySent})
+  +selectReturnedLocals({holders, officials, stateIds, isStillOpposed})
+  +describeAidPackage(aid)
+}
+class IndependenceWarRulesRepository905 {
+  +loadIndependenceWarRules(simulationId) : Map<warId, {kind, parentStateId, rebelStateId, allowed}>
+  +findIndependenceWarRule(warId)
+  +isForeignToIndependenceWar(warId, stateId)
+  +ensureIndependenceWarEntryAllowed(warId, stateIds)
+}
+class IndependenceForeignWithdrawalService906 {
+  +withdrawForeignParticipants(simulationId)
+}
+class IndependenceTerritoryReturnRepository906 {
+  +returnWithdrawnTerritory(simulationId, stateIds)
+}
+class IndependenceAidService907 {
+  +applyIndependenceAidTurn(simulationId)
+  +pickSupport(rules, supporterId, relationOf)
+}
+class IndependenceAidTransfers907 {
+  +resolveMoneyAidAmount()
+  +sendMoneyAid()
+  +sendWeaponAid()
+  +sendVolunteers()
+}
+class IndependenceAidSupportRepository907
+IndependenceForeignWithdrawalService906 --> IndependenceWarRulesRepository905
+IndependenceForeignWithdrawalService906 --> IndependenceTerritoryReturnRepository906
+IndependenceTerritoryReturnRepository906 ..> IndependenceAidPolicy907 : selectReturnedLocals
+IndependenceAidService907 --> IndependenceWarRulesRepository905
+IndependenceAidService907 --> IndependenceAidTransfers907
+IndependenceAidTransfers907 --> IndependenceAidSupportRepository907
+IndependenceAidService907 ..> IndependenceAidPolicy907
+
 @enduml

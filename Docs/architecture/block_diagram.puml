@@ -3599,4 +3599,16 @@ KinReqSvc912 --> KinReqDb912
 KinReqActions913 --> KinGovBlock649 : isti pokreti (simulation_kin_movements)
 KinUiBlock649 --> KinReqUi912
 
+' REQ-SW-905..907: trece drzave u ratu za nezavisnost samo pomazu (Issue #398)
+component "independenceWarRulesRepository\n(matica + pobunjenici smiju ratovati; ostali trece drzave; REQ-SW-905)" as Rules905
+component "independenceForeignWithdrawalService\n(izlazak trecih drzava, status quo ante; REQ-SW-906)" as Withdraw906
+component "independenceAidService\n(novac, naoruzanje, dobrovoljci; REQ-SW-907)" as Aid907
+component "independenceAidPolicy (shared)\n(pragovi odnosa, iznosi pomoci)" as AidPolicy907
+Rules905 --> DB : simulation_independence_crises, simulation_uprisings, simulation_confederation_members
+Withdraw906 --> Rules905
+Withdraw906 --> DB : simulation_war_participants, simulation_maps, simulation_relation_events
+Aid907 --> Rules905
+Aid907 --> AidPolicy907
+Aid907 --> DB : simulation_state_budget_transfers, simulation_army_weapon_stacks, simulation_army_groups, simulation_relation_events
+
 @enduml

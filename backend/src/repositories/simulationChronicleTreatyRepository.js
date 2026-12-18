@@ -21,6 +21,10 @@ const CHRONICLE_KINDS = Object.freeze({
   // Zahtjevi maticne drzave stvorenoj drzavi (REQ-SW-912, Issue #397).
   kin_request_accepted: 45,
   kin_request_refused: 50
+  // Rat za nezavisnost: trece drzave pomazu umjesto da ratuju (REQ-SW-906, REQ-SW-907).
+  independence_aid: 40,
+  independence_volunteers: 55,
+  independence_withdrawal: 70
   // Dogovor republika o izlasku iz KF (secession_pact) nije javna vijest (Issue #374, REQ-SW-892).
 });
 

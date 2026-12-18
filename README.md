@@ -338,6 +338,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     o ratu ili mirnom razlazu (REQ-SW-802), a konfederacija izvrsava ishod ili bira sama kada nema glasova; mirno
     rjesenje (obavezan unos N poteza prolaza i % raspada jedinica; republici ide +10 p.p., REQ-SW-844); po isteku
     prolaza 60% snage preostalih federalnih jedinica ide republici, 40% se prinudno povlaci
+  - u ratu za nezavisnost i ustanku ratuju samo matica (KF sa clanicama / ciljna drzava) i pobunjenici
+    (REQ-SW-905, Issue #398): trece drzave ne ulaze u rat (ni GM, premijer, poziv saveznika ni UN); one koje
+    su vec usle izlaze uz povratak zauzetog (REQ-SW-906), a prijatelji strane (odnos >= 40) salju pomoc:
+    novac iz Spoljne kase, naoruzanje iz Rezerve i jednom po ratu dobrovoljacki bataljon (REQ-SW-907)
   - formiranjem nove republike-clanice: na Upravljanju konfederacije dugme
     "Formiraj republiku..." (modal sa mapom; obavezan izbor celija konfederacije ili clanica;
     podrazumevano se odmah priznaje zvanicna granica da gradovi ne budu okupirani)
