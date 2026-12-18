@@ -11,6 +11,7 @@ import {
   listArmyGroupRows,
   listArmyWeaponStackRows
 } from './simulationArmyStructureShared.js';
+import { loadCategoryRestrictionsForState } from './simulationCategoryRestrictionRepository.js';
 import { loadUnPurchasePolicyForState } from './simulationUnPurchasePolicyRepository.js';
 import { loadArmyBudgetSummary } from '../services/armyBudget/armyBudgetReadService.js';
 import { loadArmyObligation } from './armyBudget/armyBudgetObligationRepository.js';
@@ -73,6 +74,7 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     loadArmyObligation(simulationId, armyRow.state_id, armyId)
   ]);
 
+  const categoryRestrictions = await loadCategoryRestrictionsForState(simulationId, armyRow.state_id, unPurchasePolicy);
   const { groups, stacks } = buildArmyGroupTree(groupRows, stackRows);
   attachGroupEngagements(groups, engagementRows);
   const [map, cityRows] = await Promise.all([
@@ -115,6 +117,7 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     turnCosts,
     budget,
     unPurchasePolicy,
+    categoryRestrictions,
     createdAt: armyRow.created_at
   };
 }

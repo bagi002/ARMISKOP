@@ -126,6 +126,7 @@ function useArmyCommandCenter(army, requestedNodeId = null, onSelectNode = () =>
     selectedNode,
     selectedNodeId: selectedNode.id,
     setStructureSearchTerm,
+    categoryRestrictions: army?.categoryRestrictions ?? [],
     stateColor: army?.stateColor ?? null,
     simulationId: army?.simulationId ?? null,
     structureSearchTerm,

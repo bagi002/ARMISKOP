@@ -3565,4 +3565,7 @@ Rebalance898 --> DepthReorg834 : period reorganizacije
 Hier811 --> Balance898 : planDistrictReleases (attach na vid)
 Balance898 --> Dist812 : isti okruzi i udjeli (REQ-SW-865)
 
+Read919 --> Restr919 : ogranicenja po kategoriji (KF, mir, UN)
+Restr919 --> Ui920 : panel Ogranicenja u detalju cvora
+
 @enduml

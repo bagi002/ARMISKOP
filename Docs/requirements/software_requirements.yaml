@@ -16236,3 +16236,22 @@
     raspored ima belesku "Teritorijalni rebalans (tezak disbalans okruga | periodicna reorganizacija)" sa
     brigadama i okruzima (odakle -> kuda); reorganizacija navodi odvojene bataljone ("Teritorijalna
     reorganizacija"). Udio okruga se racuna kao u REQ-SW-865 (faktori republika KF).
+
+- id: REQ-SW-919
+  name: Ogranicenja drzave po kategoriji u citanju vojske
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #392. Citanje strukture vojske (findSimulationArmyStructureById) vraca categoryRestrictions: sva
+    ogranicenja drzave vojske po kategoriji naoruzanja iz svih izvora: limiti konfederacije (REQ-SW-754),
+    aktivna ogranicenja naoruzanja iz mirovnog sporazuma i UN embargo/limiti rezolucija. Red sadrzi izvor,
+    kategoriju, vrstu (limit | zabrana), limit, trenutno stanje drzave i objasnjenje. Zbirno stanje se racuna
+    nad svim vojskama drzave.
+- id: REQ-SW-920
+  name: Panel Ogranicenja na stranici vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #392. Na stranici vojske, u detalju izabranog cvora, kompaktan panel "Ogranicenja" lista svako
+    ogranicenje drzave po kategoriji: kategorija, trenutno stanje / limit (ili zabrana) i izvor sa
+    objasnjenjem; prekoraceni limiti i zabrane su istaknuti. Bez ogranicenja panel se ne prikazuje.
