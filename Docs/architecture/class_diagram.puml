@@ -9445,6 +9445,14 @@ class ArmyFormationRepository488 <<repository>> {
   +ensureSubtreeReadyForFormation(): bez provjere prebacivanja
 }
 ArmyEliteSwapRepository489 --> UnitElitePolicy489
+class GeneralRankPolicy364 <<shared>> {
+  +resolveNewUnitRank(army, unitType, plannedUnits)
+}
+class ArmyUnitRankField364 <<React>> {
+  +value, onChange (obavezan izbor ranga pri kreiranju jedinice)
+}
+GeneralRankPolicy364 --> UnitElitePolicy489
+ArmyUnitRankField364 --> UnitElitePolicy489
 ArmyCapacityRepository489 --> UnitElitePolicy489
 ArmyUnitEliteControl489 --> UnitElitePolicy489
 

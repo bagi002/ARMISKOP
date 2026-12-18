@@ -11,6 +11,7 @@ import { applyGroupReserveTransition } from './simulationArmyReserveRepository.j
 import { resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
 import { applyUnitStaffingUpdate, demobilizeGroupPersonnel, recruitForNewUnit } from './simulationArmyGroupStaffingRepository.js';
 import { applyArmyGroupNaming, ensureArmyDepthAllowed, resolveNameIsAuto } from './simulationArmyGroupNamingRepository.js';
+import { DEFAULT_ELITE_LEVEL, normalizeEliteLevel } from '../../../shared/weapons/unitElitePolicy.js';
 import { ensureBranchPlacement, resolveBranchName } from '../models/armyBranchRules.js';
 
 async function inTransaction(work) {
@@ -118,9 +119,9 @@ async function createSimulationArmyGroup(simulationId, armyId, payload, { transa
       : { unitType: null, personnel: 0, autoRefill: 0 };
     await run(
       `INSERT INTO simulation_army_groups (
-        simulation_id, army_id, parent_group_id, group_type, name, is_default, unit_type, personnel, auto_refill, name_is_auto, branch_kind
-      ) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?);`,
-      [simulationId, armyId, payload.parentGroupId, payload.type, name, staffing.unitType, staffing.personnel, staffing.autoRefill, nameIsAuto ? 1 : 0, branchKind]
+        simulation_id, army_id, parent_group_id, group_type, name, is_default, unit_type, personnel, auto_refill, name_is_auto, branch_kind, elite_level
+      ) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?);`,
+      [simulationId, armyId, payload.parentGroupId, payload.type, name, staffing.unitType, staffing.personnel, staffing.autoRefill, nameIsAuto ? 1 : 0, branchKind, payload.type === 'unit' ? normalizeEliteLevel(payload.eliteLevel) : DEFAULT_ELITE_LEVEL]
     );
     await applyArmyGroupNaming(simulationId, armyId);
   });
