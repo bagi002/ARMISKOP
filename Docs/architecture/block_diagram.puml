@@ -3517,4 +3517,8 @@ InsurgentBudget883 --> InsurgencyRepo881
 UprisingMigration884 --> InsurgencyRepo881 : economy turn (insurgencies)
 component "guerrillaWeaponRoom\n(loadPlanningWeaponRoom)" as GuerrillaWeaponRoom881
 
+' REQ-SW-890: grupno kreiranje jedinica
+component "POST /armies/:armyId/groups/bulk\n(createSimulationArmyGroupsBulk, jedna transakcija)" as BulkApi890
+component "Polje Broj jedinica\n(ArmyGroupEditorModal)" as BulkUi890
+BulkUi890 --> BulkApi890
 @enduml

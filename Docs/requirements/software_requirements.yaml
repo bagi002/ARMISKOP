@@ -16013,6 +16013,22 @@
     ulazi u broj iseljenih i useljenih grada (uprisingNet po gradu). Poslije
     mira kanal prestaje.
 
+- id: REQ-SW-890
+  name: Grupno kreiranje jedinica u strukturi vojske
+  status: In Review
+  refines: REQ-034
+  description: >
+    Issue #361. Dopuna kreiranja grupe/jedinice. Forma "Kreiraj novu
+    grupu/jedinicu" za tip jedinica ima polje "Broj jedinica" (1-20);
+    za vise od jedne frontend salje POST
+    /api/simulations/:id/armies/:armyId/groups/bulk sa sablonom (isti
+    oblik kao pojedinacno kreiranje: nadredjena grupa, tip, ljudstvo,
+    automatska popuna, i polja ranga kada ih forma ima) i brojem komada.
+    Backend u jednoj transakciji pravi sve jedinice (greska ponistava
+    sve), a nazivi se daju po sablonu sa rednim brojem (npr. "1. ...",
+    "2. ..."). Vlada u egzilu formira jedinice pojedinacno uz odobrenje
+    maticne drzave, pa je grupno kreiranje za nju odbijeno.
+
 - id: REQ-SW-885
   name: KF cuva vojni budzet kada prihod padne
   status: In Review
