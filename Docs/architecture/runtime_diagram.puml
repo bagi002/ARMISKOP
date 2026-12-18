@@ -2708,6 +2708,8 @@ CabinetActors777 -> CabinetReshuffle777 : paket od najmanje dvije zamjene (igrac
 CabinetReshuffle777 -> CabinetReshuffle777 : provjeri kandidate i osam poteza
 CabinetReshuffle777 -> CabinetReshuffle777 : atomski upiši sastav i potez
 CabinetActors777 -> CabinetReshuffle777 : ministar prelazi na mjesto premijera (igrac ili AI unutrasnjih poslova) -> claimMinisterPromotion (isti razmak)
+CabinetActors777 -> CabinetActors777 : REQ-SW-917/918: igrac bira kandidata po resoru kao nacrt, pregled izmjena, 'Poništi izmjene' brise nacrt
+CabinetActors777 -> CabinetReshuffle777 : 'Rekonstruiši vladu' šalje cijeli nacrt jednim zahtjevom
 ChronicleCabinet777 -> CabinetReshuffle777 : čitanje potvrđene rekonstrukcije (jedna vijest)
 ' REQ-SW-410..423: Premijer, godisnji budzet, rat i mir iz vlade (paketi B i F)
 participant "premierTurnService" as PremierTurn410

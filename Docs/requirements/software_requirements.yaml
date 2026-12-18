@@ -16236,3 +16236,26 @@
     raspored ima belesku "Teritorijalni rebalans (tezak disbalans okruga | periodicna reorganizacija)" sa
     brigadama i okruzima (odakle -> kuda); reorganizacija navodi odvojene bataljone ("Teritorijalna
     reorganizacija"). Udio okruga se racuna kao u REQ-SW-865 (faktori republika KF).
+
+- id: REQ-SW-917
+  name: Rekonstrukcija vlade kao nacrt po resorima
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #394. Na kartici Vlada rekonstrukcija koristi isti izbor kandidata
+    kao imenovanje ministra: igrač klikom na resor otvara listu kandidata sa
+    poređenjem i izbor se upisuje kao nacrt (resor se na šemi vlade označava
+    "Nacrt" i prikazuje novog ministra). Kandidat izabran za jedan resor ne
+    nudi se za drugi. Pregled izmjena navodi "ministar → kandidat" po resoru
+    i svaku izmjenu je moguće ukloniti.
+
+- id: REQ-SW-918
+  name: Jedna potvrda i poništavanje nacrta rekonstrukcije
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #394. Dugme "Rekonstruiši vladu" šalje sve izmjene nacrta jednim
+    zahtjevom (POST government/reshuffle, jedna rekonstrukcija po REQ-SW-777)
+    i aktivno je kad ima najmanje dvije izmjene; "Poništi izmjene" briše
+    nacrt, a "Odustani" izlazi iz načina rekonstrukcije bez izmjena. Pravila
+    servera (najmanje dva nova ministra, razmak od osam poteza) ostaju ista.

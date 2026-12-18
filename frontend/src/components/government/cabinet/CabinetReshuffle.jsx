@@ -1,76 +1,50 @@
-import { useMemo, useState } from 'react';
-import { formatStrength, rankCandidates } from '../../../utils/governmentUi';
-import { GameButton, GameModal } from '../../ui';
+import { GameButton } from '../../ui';
 
-// Kandidati za resor, najjaci prvi, uz ono sto igrac poredi prije potvrde.
-function optionText({ candidate, strength }) {
-  return `${candidate.fullName} · snaga ${formatStrength(strength)} · ${candidate.perkLabel} ${candidate.perkLevel}/10 · penzija za ${candidate.remainingTurns}`;
-}
-
-// Rekonstrukcija vlade (REQ-SW-777): najmanje dva nova ministra u jednoj potvrdi, razmak izmedju rekonstrukcija drzi server.
-function CabinetReshuffle({ record, government }) {
-  const [open, setOpen] = useState(false);
-  const [selection, setSelection] = useState({});
-  const [confirmed, setConfirmed] = useState(false);
+// Rekonstrukcija vlade (REQ-SW-777, REQ-SW-917): igrac bira kandidate po resorima kao pri imenovanju ministra,
+// izmjene ostaju nacrt i primjenjuju se jednom potvrdom. Razmak izmedju rekonstrukcija drzi server.
+function CabinetReshuffle({ record, government, reshuffle }) {
   const { candidates, minimum, nextTurn } = record.reshuffle;
-  const ranked = useMemo(() => Object.fromEntries(record.posts.filter(({ holder, isPremier }) => holder && !isPremier)
-    .map(({ post }) => [post, rankCandidates({ ...record, candidates: record.reshuffle.candidates }, post)])), [record]);
   const premier = record.posts.find(({ isPremier }) => isPremier);
-  const ministers = record.posts.filter(({ isPremier }) => !isPremier);
-  const occupied = ministers.filter(({ holder }) => holder);
+  const occupied = record.posts.filter(({ isPremier, holder }) => !isPremier && holder);
   if (!premier?.holder || occupied.length < minimum) return null;
 
   const waiting = nextTurn != null && record.turnNumber < nextTurn;
-  const assignments = Object.entries(selection).filter(([, id]) => id !== '').map(([post, engineerId]) => ({
-    post, engineerId: Number(engineerId)
-  }));
+  if (!reshuffle.active) {
+    return (
+      <div>
+        <GameButton disabled={government.busy || waiting || candidates.length < minimum} onClick={reshuffle.start}>
+          Rekonstruiši vladu
+        </GameButton>
+        {waiting ? <p className="so-note">Sljedeća rekonstrukcija je dostupna od poteza {nextTurn}.</p> : null}
+        {!waiting && candidates.length < minimum ? <p className="so-note">Za rekonstrukciju su potrebna najmanje {minimum} slobodna kandidata.</p> : null}
+      </div>
+    );
+  }
 
-  const start = () => {
-    setSelection({});
-    setConfirmed(false);
-    setOpen(true);
-  };
-
-  const confirm = async () => {
-    if (await government.reshuffle(assignments)) {
-      setOpen(false);
-      setConfirmed(true);
-    }
-  };
-
+  const labelOf = (post) => record.posts.find((entry) => entry.post === post)?.label ?? post;
   return (
-    <div>
-      <GameButton disabled={government.busy || waiting || candidates.length < minimum} onClick={start}>
-        Rekonstruiši vladu
-      </GameButton>
-      {waiting ? <p className="so-note">Sljedeća rekonstrukcija je dostupna od poteza {nextTurn}.</p> : null}
-      {!waiting && candidates.length < minimum ? <p className="so-note">Za rekonstrukciju su potrebna najmanje {minimum} slobodna kandidata.</p> : null}
-      {confirmed ? <p role="status">Potvrđen je novi sastav vlade.</p> : null}
-      {open ? (
-        <GameModal isOpen title="Novi sastav vlade" onClose={government.busy ? undefined : () => setOpen(false)}>
-          <div className="gov-decision-actions has-fields">
-            <p>Premijer {premier.holder.fullName}. Izaberi najmanje {minimum} nova ministra.</p>
-            {ministers.map(({ post, label, holder }) => (
-              <label className="gov-decision-field" key={post}>
-                <span>{label}</span>
-                {holder ? (
-                  <select value={selection[post] ?? ''} disabled={government.busy}
-                    onChange={(event) => setSelection((previous) => ({ ...previous, [post]: event.target.value }))}>
-                    <option value="">{holder.fullName} (ostaje)</option>
-                    {ranked[post].filter(({ candidate }) => !assignments.some((entry) => entry.post !== post && entry.engineerId === candidate.id))
-                      .map((row) => <option key={row.candidate.id} value={row.candidate.id}>{optionText(row)}</option>)}
-                  </select>
-                ) : <span>Upražnjeno</span>}
-              </label>
-            ))}
-            {government.error ? <p role="alert">{government.error}</p> : null}
-            <GameButton variant="primary" disabled={government.busy || assignments.length < minimum} onClick={confirm}>
-              Potvrdi novi sastav
-            </GameButton>
-          </div>
-        </GameModal>
-      ) : null}
-    </div>
+    <section className="gov-reshuffle" aria-label="Rekonstrukcija vlade">
+      <p>Rekonstrukcija vlade: klikni resor ministra kog mijenjaš i izaberi kandidata. Izmjene se primjenjuju tek kad potvrdiš (najmanje {minimum}).</p>
+      {reshuffle.entries.length === 0 ? <p className="so-note">Još nema izmjena.</p> : (
+        <ul className="gov-reshuffle-changes">
+          {reshuffle.entries.map(({ post, candidate }) => {
+            const holder = record.posts.find((entry) => entry.post === post)?.holder;
+            return (
+              <li key={post}>
+                <strong>{labelOf(post)}</strong>: {holder?.fullName} → {candidate.fullName}{' '}
+                <GameButton variant="ghost" size="small" disabled={government.busy} onClick={() => reshuffle.remove(post)}>Ukloni</GameButton>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {government.error ? <p role="alert">{government.error}</p> : null}
+      <div className="gov-decision-actions">
+        <GameButton variant="primary" disabled={government.busy || !reshuffle.canConfirm} onClick={reshuffle.confirm}>Rekonstruiši vladu</GameButton>
+        <GameButton disabled={government.busy || reshuffle.entries.length === 0} onClick={reshuffle.reset}>Poništi izmjene</GameButton>
+        <GameButton variant="ghost" disabled={government.busy} onClick={reshuffle.cancel}>Odustani</GameButton>
+      </div>
+    </section>
   );
 }
 
