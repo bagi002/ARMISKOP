@@ -13189,6 +13189,24 @@ class FormationAnchor924 {
 FormationAnchor924 ..> HexGrid924 : cellAtPoint, neighborIndex
 class HexGrid924
 
+' Issue #427: REQ-SW-941..943 grad mobilizacije nove jedinice
+class MobilizationCityPolicy941 <<module>> {
+  +isMobilizationCity(city, scope)
+  +listMobilizationCities(cities, scope)
+}
+class MobilizationCityRepository942 {
+  +loadArmyMobilization(simulationId, armyId, map)
+  +resolveMobilizationCell(simulationId, armyId, cityId)
+}
+class GeneralMobilizationCity943 <<module>> {
+  +assignMobilizationCities(world, actions, { defenseFactor })
+}
+class ArmyMobilizationCityField942 <<frontend>>
+MobilizationCityRepository942 ..> MobilizationCityPolicy941
+UnitPositionRepository346 ..> MobilizationCityPolicy941
+GeneralMobilizationCity943 ..> MobilizationCityPolicy941
+ArmyMobilizationCityField942 ..> MobilizationCityRepository942 : baseCityOptions, cityId
+
 class SimulationMapFinalizeRepository944 {
   +finalizeMapWarChanges(simulationId)
 }

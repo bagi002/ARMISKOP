@@ -1,4 +1,4 @@
-import { all, run } from '../config/database.js';
+import { run } from '../config/database.js';
 import { presentChangedArmy } from './simulationArmyViewScope.js';
 import {
   ensureArmyGroupInSimulation,
@@ -6,9 +6,10 @@ import {
   ensureSimulationExists,
   listArmyGroupRows
 } from './simulationArmyStructureShared.js';
+import { ensureGroupCanBeDeleted } from './simulationArmyGroupDeleteGuard.js';
 import { resolveDescendantGroupIds } from './simulationArmyStructureGroupTree.js';
 import { applyGroupReserveTransition } from './simulationArmyReserveRepository.js';
-import { resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
+import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
 import { applyUnitStaffingUpdate, demobilizeGroupPersonnel, recruitForNewUnit } from './simulationArmyGroupStaffingRepository.js';
 import { applyArmyGroupNaming, ensureArmyDepthAllowed, resolveNameIsAuto } from './simulationArmyGroupNamingRepository.js';
 import { DEFAULT_ELITE_LEVEL, normalizeEliteLevel } from '../../../shared/weapons/unitElitePolicy.js';
@@ -58,46 +59,7 @@ async function ensureValidParentGroup(simulationId, armyId, groupId, parentGroup
   }
 }
 
-async function ensureGroupCanBeDeleted(simulationId, armyId, groupRow) {
-  if (Boolean(Number(groupRow.is_default ?? 0))) {
-    throw new Error('Default grupa "Rezerva" ne moze biti obrisana.');
-  }
-
-  const [childCountRow] = await all(
-    `
-      SELECT COUNT(*) AS child_count
-      FROM simulation_army_groups
-      WHERE simulation_id = ? AND army_id = ? AND parent_group_id = ?;
-    `,
-    [simulationId, armyId, groupRow.id]
-  );
-
-  const childCount = Number(childCountRow?.child_count ?? 0);
-
-  if (groupRow.group_type === 'holding' && childCount > 0) {
-    throw new Error('Holding grupa koja ima podgrupe/jedinice ne moze biti obrisana.');
-  }
-
-  const [stackCountRow] = await all(
-    `
-      SELECT COUNT(*) AS stack_count
-      FROM simulation_army_weapon_stacks
-      WHERE simulation_id = ? AND army_id = ? AND group_id = ?;
-    `,
-    [simulationId, armyId, groupRow.id]
-  );
-
-  const stackCount = Number(stackCountRow?.stack_count ?? 0);
-
-  if (groupRow.group_type === 'unit' && stackCount > 0) {
-    throw new Error('Jedinica koja ima naoruzanje ne moze biti obrisana.');
-  }
-
-  if (groupRow.group_type === 'holding' && stackCount > 0) {
-    throw new Error('Holding grupa koja ima direktno naoruzanje ne moze biti obrisana.');
-  }
-}
-
+// payload.mapCell: vec provjerena celija grada mobilizacije (REQ-SW-942); bez nje polozaj dodjeljuje ensureUnitPositions.
 // transactional: false kada pozivalac vec drzi transakciju (izvrsilac odluke, REQ-SW-831).
 async function createSimulationArmyGroup(simulationId, armyId, payload, { transactional = true, present = true } = {}) {
   await ensureSimulationExists(simulationId);
@@ -109,6 +71,8 @@ async function createSimulationArmyGroup(simulationId, armyId, payload, { transa
   ensureArmyDepthAllowed(groupRows, [...groupRows, { id: 0, parent_group_id: payload.parentGroupId, group_type: payload.type, is_default: 0, branch_kind: branchKind }]);
 
   const zone = await resolveNewGroupZone(simulationId, armyId, payload.parentGroupId);
+  const mapCell = payload.type === 'unit' ? payload.mapCell ?? null : null;
+  if (mapCell !== null && zone.zone === ARMY_ZONE.RESERVE) throw new Error('Jedinica u zoni Rezerve nema polozaj na mapi; grad mobilizacije se ne bira.');
   const nameIsAuto = !branchKind && (payload.nameIsAuto === true || !payload.name);
   const name = branchKind ? resolveBranchName(branchKind, payload.name) : payload.name ?? '';
 
@@ -119,9 +83,9 @@ async function createSimulationArmyGroup(simulationId, armyId, payload, { transa
       : { unitType: null, personnel: 0, autoRefill: 0 };
     await run(
       `INSERT INTO simulation_army_groups (
-        simulation_id, army_id, parent_group_id, group_type, name, is_default, unit_type, personnel, auto_refill, name_is_auto, branch_kind, elite_level
-      ) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?);`,
-      [simulationId, armyId, payload.parentGroupId, payload.type, name, staffing.unitType, staffing.personnel, staffing.autoRefill, nameIsAuto ? 1 : 0, branchKind, payload.type === 'unit' ? normalizeEliteLevel(payload.eliteLevel) : DEFAULT_ELITE_LEVEL]
+        simulation_id, army_id, parent_group_id, group_type, name, is_default, unit_type, personnel, auto_refill, name_is_auto, branch_kind, elite_level, map_cell
+      ) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?);`,
+      [simulationId, armyId, payload.parentGroupId, payload.type, name, staffing.unitType, staffing.personnel, staffing.autoRefill, nameIsAuto ? 1 : 0, branchKind, payload.type === 'unit' ? normalizeEliteLevel(payload.eliteLevel) : DEFAULT_ELITE_LEVEL, mapCell]
     );
     await applyArmyGroupNaming(simulationId, armyId);
   });

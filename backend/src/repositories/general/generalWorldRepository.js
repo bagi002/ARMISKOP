@@ -137,7 +137,7 @@ async function loadGeneralWorld(simulationId, armyId) {
     baseCell: resolveArmyBaseCell(army, cityRows, [...ownStates], context.holderByCell),
     cities: cityRows.map((city) => ({
       id: Number(city.id), stateId: Number(city.state_id), name: city.name, cell: Number(city.map_cell),
-      population: Number(city.population) || 0,
+      population: Number(city.population) || 0, isCapital: Number(city.is_capital) === 1,
       officialStateId: resolveCityOfficialStateId(context.map, { cell: city.map_cell })
     })),
     airBases,

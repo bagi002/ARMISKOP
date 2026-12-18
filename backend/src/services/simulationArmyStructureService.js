@@ -1,5 +1,6 @@
 import { presentChangedArmy } from '../repositories/simulationArmyViewScope.js';
 import { requestUnitFormation, resolveExileFormation } from './exile/unitFormationApprovalService.js';
+import { resolveMobilizationCell } from '../repositories/movement/mobilizationCityRepository.js';
 import { refillSimulationArmyGroup } from '../repositories/simulationArmyRefillRepository.js';
 import { upgradeSimulationArmyGroupFromReserve } from '../repositories/simulationArmyReserveUpgradeRepository.js';
 import {
@@ -32,6 +33,8 @@ async function createSimulationArmyGroupRecord(simulationIdValue, armyIdValue, p
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
   const normalizedPayload = normalizeCreateArmyGroupPayload(payload);
+  // Izabrani grad mobilizacije provjerava se prije svega ostalog (REQ-SW-942).
+  const mapCell = await resolveMobilizationCell(simulationId, armyId, normalizedPayload.cityId);
   // Vlada u egzilu: jedinicu formira tek maticna drzava odobrenjem zahtjeva (REQ-SW-831).
   const exile = normalizedPayload.type === 'unit' ? await resolveExileFormation(simulationId, armyId) : null;
   if (exile) {
@@ -39,7 +42,7 @@ async function createSimulationArmyGroupRecord(simulationIdValue, armyIdValue, p
     return { ...(await presentChangedArmy(simulationId, armyId)), formationRequest };
   }
 
-  return createSimulationArmyGroup(simulationId, armyId, normalizedPayload);
+  return createSimulationArmyGroup(simulationId, armyId, { ...normalizedPayload, mapCell });
 }
 
 const MAX_BULK_GROUPS = 20;
@@ -65,7 +68,8 @@ async function createSimulationArmyGroupsBulkRecord(simulationIdValue, armyIdVal
     throw new Error('Vlada u egzilu formira jedinice pojedinacno, uz odobrenje maticne drzave.');
   }
 
-  return createSimulationArmyGroupsBulk(simulationId, armyId, Array.from({ length: count }, () => ({ ...template })));
+  const mapCell = await resolveMobilizationCell(simulationId, armyId, template.cityId);
+  return createSimulationArmyGroupsBulk(simulationId, armyId, Array.from({ length: count }, () => ({ ...template, mapCell })));
 }
 
 async function updateSimulationArmyGroupRecord(simulationIdValue, armyIdValue, groupIdValue, payload) {

@@ -1424,7 +1424,9 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
 ## Jedinice na mapi i kretanje (REQ-041, REQ-SW-346..352)
 - Svaka jedinica ima celiju na mapi; holding je teziste svojih jedinica. Rezerva je u glavnom gradu i nije na mapi.
   Nove jedinice (i one izasle iz Rezerve) nastaju u **baznom gradu** vojske (izbor u zaglavlju vojske,
-  podrazumijevano glavni grad). U rezervni sastav ulazi samo jedinica u gradu i tamo stoji.
+  podrazumijevano glavni grad). Pri stvaranju jedinice moze se izabrati **Grad mobilizacije**: svaki grad koji je
+  zvanicno nas i koji drzimo, ne i okupirani (REQ-SW-941..943, Issue #427; API `cityId`). AI general u ratu mobilise
+  u bezbjednom gradu najblizem sektoru kome fali snage, a u miru u najslabije popunjenom vojnom okrugu. U rezervni sastav ulazi samo jedinica u gradu i tamo stoji.
 - Na mapi: klik na oznaku bira jedinicu/formaciju, **Shift + prevlacenje** bira okvirom, **desni klik** daje
   "Kreni ovdje", "Napadni" i "Pridruzi se bici". Za **samo avijaciju** nema "Kreni ovdje" — desni klik
   na svoj grad/bazu daje **Rebaziraj ovdje**. Dok traje **Garnizon** ili **Premjesti u bazu**, klik na

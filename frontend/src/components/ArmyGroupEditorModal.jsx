@@ -8,6 +8,7 @@ import { suggestGroupName } from '../utils/armyGroupNamingUi';
 import { resolveBranchLabel } from '../../../shared/weapons/armyBranchPolicy.js';
 import ArmyBranchField from './army/ArmyBranchField';
 import ArmyUnitRankField from './army/ArmyUnitRankField';
+import ArmyMobilizationCityField from './army/ArmyMobilizationCityField';
 import { DEFAULT_ELITE_LEVEL } from '../../../shared/weapons/unitElitePolicy.js';
 import GameModal from './ui/GameModal';
 import { GameButton } from './ui';
@@ -20,6 +21,7 @@ function ArmyGroupEditorModal({
   parentGroupOptions,
   targetGroup,
   armyGroups,
+  mobilizationCities = [],
   isSaving,
   errorMessage,
   onClose,
@@ -32,6 +34,7 @@ function ArmyGroupEditorModal({
   const [branchKind, setBranchKind] = useState('');
   const [count, setCount] = useState('1');
   const [eliteLevel, setEliteLevel] = useState(String(DEFAULT_ELITE_LEVEL));
+  const [cityId, setCityId] = useState('');
 
   useEffect(() => {
     if (!isOpen) {
@@ -40,6 +43,7 @@ function ArmyGroupEditorModal({
 
     setNaming({ name: initialDraft.name ?? '', nameIsAuto: mode === 'edit' ? Boolean(targetGroup?.nameIsAuto) : true });
     setCount('1');
+    setCityId('');
     setBranchKind(mode === 'edit' ? targetGroup?.branchKind ?? '' : '');
     setEliteLevel(String(DEFAULT_ELITE_LEVEL));
     setType(initialDraft.type ?? 'unit');
@@ -56,6 +60,7 @@ function ArmyGroupEditorModal({
   const activeBranch = canBeBranch ? branchKind : '';
   const selectedParent = parentGroupOptions.find((group) => String(group.id) === parentGroupId) ?? null;
   const isReserveZone = isEditMode && targetGroup?.isDefault ? true : Boolean(selectedParent?.isReserve);
+  const canPickCity = type === 'unit' && !isEditMode && !isReserveZone && mobilizationCities.length > 0;
   const staffingDraft = type === 'unit' ? resolveUnitStaffingPayload(staffing, isReserveZone) : {};
   const templateName = (targetGroup?.isDefault && isEditMode) || activeBranch
     ? ''
@@ -77,7 +82,8 @@ function ArmyGroupEditorModal({
       parentGroupId: parentGroupId ? Number(parentGroupId) : null,
       ...(type === 'holding' ? { branchKind: activeBranch } : {}),
       ...(type === 'unit' ? resolveUnitStaffingPayload(staffing, isReserveZone) : {}),
-      ...(type === 'unit' && !isEditMode ? { eliteLevel: Number(eliteLevel) } : {})
+      ...(type === 'unit' && !isEditMode ? { eliteLevel: Number(eliteLevel) } : {}),
+      ...(canPickCity && cityId ? { cityId: Number(cityId) } : {})
     });
   };
 
@@ -135,6 +141,10 @@ function ArmyGroupEditorModal({
               </label>
             ) : null}
             {type === 'unit' && !isEditMode ? <ArmyUnitRankField value={eliteLevel} isSaving={isSaving} onChange={setEliteLevel} /> : null}
+
+            {canPickCity ? (
+              <ArmyMobilizationCityField value={cityId} cities={mobilizationCities} isSaving={isSaving} onChange={setCityId} />
+            ) : null}
 
             {type === 'unit' ? (
               <ArmyUnitStaffingFields staffing={staffing} isReserveZone={isReserveZone} onChange={setStaffing} />

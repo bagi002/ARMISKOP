@@ -33,6 +33,7 @@ export {
 export {
   federalizeCaptureChanges, resolveConfederationOf, resolveFederalCaptureTarget
 } from './confederationCapturePolicy.js';
+export { isMobilizationCity, listMobilizationCities } from './mobilizationCityPolicy.js';
 export { resolveRetreatPlan } from './retreatPolicy.js';
 export {
   buildIllegalStayReturnOrder,

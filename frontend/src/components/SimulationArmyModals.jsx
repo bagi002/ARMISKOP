@@ -49,6 +49,7 @@ function SimulationArmyModals({
         parentGroupOptions={parentGroupOptions}
         targetGroup={groupModal.targetGroup}
         armyGroups={army?.groups ?? []}
+        mobilizationCities={army?.baseCityOptions ?? []}
         onSubmit={onGroupSubmit}
       />
 

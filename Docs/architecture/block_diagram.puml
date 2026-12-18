@@ -3672,6 +3672,17 @@ component "unitDisplayAnchor.resolveFormationAnchor (REQ-SW-924/925)" as Formati
 component "mapMarkerPainter.resolveUnitEntries (kes po sceni i nivou)" as UnitEntries924
 UnitEntries924 --> FormationAnchor924 : grid + scene.holderByCell (kontrola celija)
 
+' Issue #427: REQ-SW-941..943 grad mobilizacije nove jedinice
+component "mobilizationCityPolicy (shared)\n(zvanicno nas i pod nasom kontrolom; REQ-SW-941)" as MobPolicy941
+component "mobilizationCityRepository\n(dozvoljeni gradovi, provjera izbora; REQ-SW-942)" as MobRepo942
+component "ArmyMobilizationCityField\n(forma nove jedinice; REQ-SW-942)" as MobField942
+component "generalMobilizationCity (shared)\n(sektor ili okrug; REQ-SW-943)" as MobGeneral943
+MobField942 --> MobRepo942 : POST groups, groups/bulk (cityId)
+MobRepo942 --> MobPolicy941
+MobRepo942 --> MovementDb346 : map_cell
+Movement349 --> MobPolicy941 : podrazumijevani grad
+MobGeneral943 --> MobPolicy941
+
 ' REQ-SW-944: polje trece drzave poslije mira (Issue #428)
 component "simulationMapFinalizeRepository.finalizeMapWarChanges" as MapFinalize944
 component "shared/map/warChangeSettlement" as WarChange944
