@@ -63,4 +63,4 @@ function planDepthTrims(tree, descendantsOf, { atPeace, monthIndex, touched }) {
   return actions;
 }
 
-export { REORG_PERIOD_MONTHS, TARGET_CHILDREN, planDepthTrims };
+export { REORG_PERIOD_MONTHS, TARGET_CHILDREN, detach, isReorganizationTime, planDepthTrims };

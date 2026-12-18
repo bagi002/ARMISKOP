@@ -1,9 +1,8 @@
 import { resolveLevelNoun } from '../weapons/unitNamingPolicy.js';
 import { buildArmyTree, canJoin, descendantsOf, isManeuver, nodeDistance } from './generalHierarchyTree.js';
-import {
-  annotateDistricts, formDistrictGroups, maxSpreadKm, resolveHierarchyDistricts, withinSpread
-} from './generalHierarchyDistricts.js';
-import { planDepthTrims } from './generalHierarchyDepth.js';
+import { annotateDistricts, formDistrictGroups, maxSpreadKm, resolveHierarchyDistricts, withinSpread } from './generalHierarchyDistricts.js';
+import { detach, planDepthTrims } from './generalHierarchyDepth.js';
+import { planDistrictReleases } from './generalDistrictBalance.js';
 import { HIGHER_GROUP_SIZE, airFamily, markAirBranch, meetsLevelThreshold, sameAirFamily, spreadLimitKm } from './generalHierarchyHigher.js';
 
 // Rast hijerarhije vojske (REQ-SW-517). U svakom vidu general, nivo po nivo: rasformira formacije sa
@@ -186,7 +185,8 @@ function planHierarchy(army, world, params = {}, excluded = new Set()) {
   // Divizija/armija sa 4 clana u miru mora stati u radijus svog nivoa (REQ-SW-816).
   const ctx = { world, touched, actions: [], radiusKm, districts, spreadKm, compactKm: atPeace ? radiusKm : undefined };
   const dissolves = planDissolves(tree, touched, world, ctx);
-  const trims = planDepthTrims(tree, descendantsOf, { atPeace, monthIndex: world.monthIndex, touched });
+  const trims = [...planDepthTrims(tree, descendantsOf, { atPeace, monthIndex: world.monthIndex, touched }), // + REQ-SW-898
+    ...planDistrictReleases(tree, descendantsOf, { world, districts, atPeace, touched, detach })];
   const levelParams = {
     brigadeMinUnits: MIN_BRIGADE_MANEUVER, divisionMinUnits: params.divisionMinUnits ?? 12, armyMinDivisions: params.armyMinDivisions
   };

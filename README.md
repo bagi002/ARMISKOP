@@ -1660,6 +1660,8 @@ Kada nema rata, AI general (Kretanje i borba) daje svakoj slobodnoj aktivnoj i r
 
 **Vojska konfederacije i stanje u republikama (REQ-SW-865, REQ-SW-866, Issue #339).** KF u miru drzi vise jedinica u republikama sa visokom zeljom za nezavisnoscu i losim odnosom prema KF, a manje u lojalnim. Napetost republike je 0.65 x zelja (30% -> 0, 80% -> 1) + 0.35 x odnos (+10 -> 0, -60 -> 1); faktor gradova je 1 + 0.9 x napetost (najvise 1.9), a lojalna republika (bez napetosti, powerBias bar 15) ima 0.7. Okrug dobija udio jedinica srazmjeran faktoru, ali najmanje 2 jedinice, a grad uz neprijateljsku granicu ne pada ispod tezine 1. Izvjestaj generala ima belesku "Unutrasnja sigurnost KF". U ratu KF iz rezerve drzi po jednu jedinicu u sredisnjem gradu do 3 republike sa napetoscu bar 0.5 koje nisu strana u ratu (najvise pola rezerve). **Vojna snaga republike (REQ-SW-893, Issue #375):** dio napetosti od zelje mnozi se mnoziocem snage: 0.4 za republiku bez vojske, pa logaritamski raste (3% snage KF ~0.82, vise nego duplo; 10% ~1.13; pola snage KF i vise 1.6); republika bez zelje (do 30%) ne postaje prijetnja samo zbog snage, a faktor je najvise 2.25. Beleska navodi snagu vojske republike u procentima vojske KF.
 
+**Teritorijalni rebalans okruga (REQ-SW-898, Issue #388).** Brigada se u miru ne razbija, ali ne smije trajno prepuniti svoj okrug. U periodu reorganizacije (prvih 6 mjeseci parne godine) ili pri teskom disbalansu (nekom okrugu fale bar 2 jedinice, a drugi ima bar dvostruki udio) cijela brigada iz punog okruga prelazi u okrug sa najvecim manjkom (najvise 2 brigade po potezu). Kada je neki okrug prazan, reorganizacija iz brigada sa 3+ bataljona u prepunim okruzima odvaja par manevarskih bataljona; raspored ih salje zajedno u okrug sa manjkom, a sljedeca reorganizacija od njih pravi novu brigadu. Izvjestaj generala navodi "Teritorijalni rebalans" i "Teritorijalna reorganizacija".
+
 ## Konfederacija u vojnim vijestima hronike (REQ-007, REQ-SW-468)
 
 Hronika racuna konfederaciju (npr. SFRJ) kao jednu vojnu silu: njena zajednicka vojska plus vojske republika. Vijesti o najjacoj vojsci, rekordima i rastu vojske zato vide i JNA, a republike se ne broje dvaput. Ekonomske vijesti ostaju po republikama.
@@ -2153,7 +2155,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.14.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.14.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
