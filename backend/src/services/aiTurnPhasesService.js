@@ -15,6 +15,8 @@ import { applyAiStateTurn } from './multiplayer/aiStateTurnService.js';
 import { repairAiGovernance } from './government/aiGovernanceRepairService.js';
 import { syncConfederationMemberWars } from './confederation/confederationMemberWarSyncService.js';
 import { insertCurrentOfferAnswers } from '../repositories/diplomacy/offerAnswerRepository.js';
+import { withdrawForeignParticipants } from './independenceWar/independenceForeignWithdrawalService.js';
+import { applyIndependenceAidTurn } from './independenceWar/independenceAidService.js';
 
 // AI faze poteza posle commit-a osnovnog obracuna (REQ-SW-455, REQ-SW-723). Kada se proces prekine usred faza
 // (restart servera), oznaka simulations.ai_phases_turn ostane manja od turn_number, pa se faze tog poteza
@@ -50,6 +52,8 @@ async function runAiTurnPhases(simulationId) {
   await runPhase('Sjednica uprave nije odrzana', () => runCompanyBoard(simulationId));
   // AI KF/drzava bez mandata ili generali na pogresnoj drzavi — oporavak prije potrosnje (REQ-SW-689).
   await runPhase('AI vlada nije oporavljena', () => repairAiGovernance(simulationId));
+  // Trece drzave izlaze iz ratova za nezavisnost i ustanaka, uz povratak zauzetog (REQ-SW-905, REQ-SW-906).
+  await runPhase('Trece drzave nisu povucene iz ratova za nezavisnost', () => withdrawForeignParticipants(simulationId));
   // Clanice KF: ulazak u rat / proglasavanje nezavisnosti po stavu (REQ-SW-694).
   await runPhase('Clanice KF nisu uskladjene sa ratovima', () => syncConfederationMemberWars(simulationId, { allowDeclare: true }));
   // Ministar unutrasnjih poslova bira premijera kada je funkcija prazna (REQ-SW-430).
@@ -70,6 +74,8 @@ async function runAiTurnPhases(simulationId) {
   await runPhase('Spoljni i unutrasnji ministri nisu odradili potez', () => applyCabinetTurns(simulationId, 'foreign'));
   // AI drzave u partijama sa igracima: odgovori na predloge igraca i zatvaranje svih svojih odluka (REQ-SW-574).
   await runPhase('AI drzave nisu odlucile', () => applyAiStateTurn(simulationId));
+  // Pomoc trecih drzava u ratovima za nezavisnost: novac, naoruzanje, dobrovoljci (REQ-SW-907).
+  await runPhase('Pomoc u ratovima za nezavisnost nije poslata', () => applyIndependenceAidTurn(simulationId));
   // Pregovori o miru: zastarjeli se zatvaraju, AI drzave odgovaraju na runde (REQ-SW-609).
   await runPhase('Posredovanje u ustancima nije obrađeno', () => applyUprisingMediationTurn(simulationId));
   // Poslije mira AI konfederacija trazi prijem ustanika na teritoriji clanice (REQ-SW-806).

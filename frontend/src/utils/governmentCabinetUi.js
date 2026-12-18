@@ -27,6 +27,16 @@ function initialsOf(holder) {
   return `${holder?.firstName?.[0] ?? holder?.fullName?.[0] ?? ''}${holder?.lastName?.[0] ?? ''}`.toUpperCase();
 }
 
+// Nacrt rekonstrukcije (REQ-SW-917): mjesta sa izabranim kandidatom prikazuju novog ministra i oznaku "Nacrt".
+function applyReshuffleDraft(cabinet, draft) {
+  const mark = (seat) => {
+    const candidate = draft[seat.key];
+    if (!candidate) return seat;
+    return { ...seat, name: candidate.fullName, initials: initialsOf(candidate), control: { tone: 'gold', label: 'Nacrt' } };
+  };
+  return { ...cabinet, ministers: cabinet.ministers.map(mark) };
+}
+
 function seatEffect(post) {
   if (post.isPremier && post.coordination) return `Jaca sve ministre za ${formatStrength(post.coordination - 1)}`;
   return post.contribution?.effectText ?? '';
@@ -146,4 +156,4 @@ function buildCandidateRows(ranked, post) {
   });
 }
 
-export { buildCabinet, buildCabinetKpis, buildCabinetSeat, buildCandidateRows, buildMinistryTimeline, describeDeadline, describePendingDecision };
+export { applyReshuffleDraft, buildCabinet, buildCabinetKpis, buildCabinetSeat, buildCandidateRows, buildMinistryTimeline, describeDeadline, describePendingDecision };

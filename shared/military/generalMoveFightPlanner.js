@@ -12,6 +12,7 @@ import { unrestNote } from './generalMemberUnrest.js';
 import { rebalanceNote } from './generalDistrictRebalance.js';
 import { ARRIVED_KM, assignSectors, moveAction } from './generalSectorAssign.js';
 import { unPeaceOrders } from './unPeacePlanner.js';
+import { idleWarOrders } from './generalWarIdle.js';
 
 // general.moveFight (REQ-SW-392..394, REQ-SW-559): bitke, rezerva, dodjela sektorima i avijacija.
 
@@ -95,12 +96,15 @@ function planMoveFight(world, params) {
   const fixedUnits = world.armyUnits.filter((unit) => unit.cell !== null && unit.zone === 'active' && !freeIds.has(unit.id));
   const battlePlan = planBattles(world, pool, params);
   const defendGoal = goals.find((goal) => goal.kind === 'defend_state');
-  const atPeace = world.enemyStates.size === 0 && params.peaceBorderWatch !== false;
-  const share = atPeace ? 0 : (defendGoal?.params?.reserveSharePercent ?? params.reserveSharePercent) / 100;
-  const security = splitInternalSecurity(world, pool, share);
-  const reserve = splitReserve(world, pool, share, security.strength);
+  const atWar = world.enemyStates.size > 0;
+  const atPeace = !atWar && params.peaceBorderWatch !== false;
   const sectorGoals = atPeace ? goals.filter((goal) => goal.kind !== 'prepare_attack') : goals;
   const { sectors, notes } = buildGoalSectors(world, sectorGoals);
+  // Rat bez fronta i bez dosezne mete (REQ-SW-903): bez rezerve u baznom gradu, cijela vojska drzi garnizone teritorije.
+  const noFront = atWar && !sectors.length && !world.isUn && params.peaceBorderWatch !== false;
+  const share = atPeace || noFront ? 0 : (defendGoal?.params?.reserveSharePercent ?? params.reserveSharePercent) / 100;
+  const security = splitInternalSecurity(world, pool, share);
+  const reserve = splitReserve(world, pool, share, security.strength);
   const strategic = sectors.filter((sector) => sector.strategic);
   const regular = sectors.filter((sector) => !sector.strategic);
   notes.push(...security.notes);
@@ -117,6 +121,12 @@ function planMoveFight(world, params) {
   ];
   // UN u miru: tampon na zaristima umjesto teritorijalnog garnizona (REQ-SW-818).
   if (!sectors.length && atPeace) actions.push(...(world.isUn ? unPeaceOrders(world, pool, notes) : peaceOrders(world, pool, goals, notes)));
+  if (noFront) {
+    notes.push('Rat bez fronta: nema zajednicke granice ni dosezne mete, jedinice drze garnizone svoje teritorije.');
+    actions.push(...peaceOrders(world, pool, goals, notes));
+  }
+  // Preostali slobodni blokovi (bez rezerve i unutrasnje sigurnosti) sa zastarjelim nalogom (REQ-SW-903).
+  if (atWar && !world.isUn) actions.push(...idleWarOrders(world, pool, actions));
   if (sectors.length) {
     const airPlan = planWarAirRebase(world, pool, regular);
     actions.push(...airPlan.actions);

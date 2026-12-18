@@ -1,12 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import useStateGovernment from '../../hooks/useStateGovernment';
-import { buildCabinet, buildCabinetKpis } from '../../utils/governmentCabinetUi';
+import { applyReshuffleDraft, buildCabinet, buildCabinetKpis } from '../../utils/governmentCabinetUi';
 import { EmptyState, ErrorState, GameButton, LoadingState, StatTile } from '../ui';
 import CabinetBoard from './cabinet/CabinetBoard';
 import MinistryDrawer from './MinistryDrawer';
 import PendingDecisionsBar from './PendingDecisionsBar';
 import CabinetReshuffle from './cabinet/CabinetReshuffle';
+import useCabinetReshuffleDraft from '../../hooks/useCabinetReshuffleDraft';
 
 // Sekcija "Vlada" (REQ-SW-624; ranije REQ-SW-308, REQ-SW-311, REQ-SW-312): pokazatelji, odluke koje cekaju
 // premijera kao kartice sa akcijama, kabinet kao kartice i resor u bocnom panelu kita.
@@ -18,7 +19,12 @@ function StateGovernmentTab({ simulationId, stateId }) {
   const close = useCallback(() => setOpen(null), []);
   const openPost = useCallback((postKey, { pick = false } = {}) => setOpen({ postKey, pick }), []);
   const { record } = government;
-  const cabinet = useMemo(() => (record ? buildCabinet(record, { showControl: Boolean(canUseGmTools) }) : null), [record, canUseGmTools]);
+  const reshuffle = useCabinetReshuffleDraft({ record, government });
+  const cabinet = useMemo(() => {
+    if (!record) return null;
+    const built = buildCabinet(record, { showControl: Boolean(canUseGmTools) });
+    return reshuffle.active ? applyReshuffleDraft(built, reshuffle.draft) : built;
+  }, [record, canUseGmTools, reshuffle.active, reshuffle.draft]);
   const canEdit = ownsState(Number(stateId));
 
   if (!record) {
@@ -53,11 +59,11 @@ function StateGovernmentTab({ simulationId, stateId }) {
         </section>
       ) : null}
       <PendingDecisionsBar simulationId={simulationId} stateId={stateId} record={record} canEdit={canEdit} onAnswered={government.reload} />
-      {canEdit && record.reshuffle ? <CabinetReshuffle key={stateId} record={record} government={government} /> : null}
+      {canEdit && record.reshuffle ? <CabinetReshuffle key={stateId} record={record} government={government} reshuffle={reshuffle} /> : null}
       <CabinetBoard cabinet={cabinet} bonusTexts={record.bonusTexts} canEdit={canEdit} onOpen={openPost} />
       {open ? (
         <MinistryDrawer key={open.postKey} simulationId={simulationId} stateId={stateId} record={record} postKey={open.postKey}
-          startPicking={open.pick} canEdit={canEdit} government={government} onClose={close} />
+          startPicking={open.pick} reshuffle={reshuffle.active ? reshuffle : null} canEdit={canEdit} government={government} onClose={close} />
       ) : null}
     </div>
   );

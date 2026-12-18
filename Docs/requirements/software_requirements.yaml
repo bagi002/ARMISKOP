@@ -16236,3 +16236,229 @@
     raspored ima belesku "Teritorijalni rebalans (tezak disbalans okruga | periodicna reorganizacija)" sa
     brigadama i okruzima (odakle -> kuda); reorganizacija navodi odvojene bataljone ("Teritorijalna
     reorganizacija"). Udio okruga se racuna kao u REQ-SW-865 (faktori republika KF).
+
+- id: REQ-SW-919
+  name: Ogranicenja drzave po kategoriji u citanju vojske
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #392. Citanje strukture vojske (findSimulationArmyStructureById) vraca categoryRestrictions: sva
+    ogranicenja drzave vojske po kategoriji naoruzanja iz svih izvora: limiti konfederacije (REQ-SW-754),
+    aktivna ogranicenja naoruzanja iz mirovnog sporazuma i UN embargo/limiti rezolucija. Red sadrzi izvor,
+    kategoriju, vrstu (limit | zabrana), limit, trenutno stanje drzave i objasnjenje. Zbirno stanje se racuna
+    nad svim vojskama drzave.
+- id: REQ-SW-920
+  name: Panel Ogranicenja na stranici vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #392. Na stranici vojske, u detalju izabranog cvora, kompaktan panel "Ogranicenja" lista svako
+    ogranicenje drzave po kategoriji: kategorija, trenutno stanje / limit (ili zabrana) i izvor sa
+    objasnjenjem; prekoraceni limiti i zabrane su istaknuti. Bez ogranicenja panel se ne prikazuje.
+- id: REQ-SW-917
+  name: Rekonstrukcija vlade kao nacrt po resorima
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #394. Na kartici Vlada rekonstrukcija koristi isti izbor kandidata
+    kao imenovanje ministra: igrač klikom na resor otvara listu kandidata sa
+    poređenjem i izbor se upisuje kao nacrt (resor se na šemi vlade označava
+    "Nacrt" i prikazuje novog ministra). Kandidat izabran za jedan resor ne
+    nudi se za drugi. Pregled izmjena navodi "ministar → kandidat" po resoru
+    i svaku izmjenu je moguće ukloniti.
+
+- id: REQ-SW-918
+  name: Jedna potvrda i poništavanje nacrta rekonstrukcije
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #394. Dugme "Rekonstruiši vladu" šalje sve izmjene nacrta jednim
+    zahtjevom (POST government/reshuffle, jedna rekonstrukcija po REQ-SW-777)
+    i aktivno je kad ima najmanje dvije izmjene; "Poništi izmjene" briše
+    nacrt, a "Odustani" izlazi iz načina rekonstrukcije bez izmjena. Pravila
+    servera (najmanje dva nova ministra, razmak od osam poteza) ostaju ista.
+- id: REQ-SW-915
+  name: Mala teritorijalna odbrana svake AI republike clanice KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #395. Dopuna REQ-SW-611 i REQ-SW-751. Scenario Balkan 1950 daje republikama
+    armyAllowed=false, a AI republika trazi vojsku tek uz zelju za nezavisnoscu >= 50 (REQ-SW-851),
+    pa mirne republike (npr. Crna Gora) decenijama nemaju nikakvu odbranu. AI KF zato sama, svakog
+    januara poslije startne godine, daje svakoj AI republici clanici bez prava na vojsku najmanju
+    teritorijalnu odbranu (shared/confederation/territorialDefenseGrant.js): armyAllowed=true, limit
+    800 vojnika (ispod praga 1000 dodatnih formacija, REQ-SW-751) i limiti naoruzanja samo za lako
+    naoruzanje (oklopna vozila 10, artiljerija 4; PVO, tenkovi, helikopteri i avioni 0), pa trka u
+    naoruzanju ostaje umjerena. Dalje sirenje limita ide kroz zahtjeve republike (REQ-SW-851).
+    Dogadjaj odnosa confederation_territorial_defense_grant (ref_key kf-to-grant) osigurava najvise
+    jedno dodjeljivanje po republici. Igrac republike i KF koju vodi igrac se ne diraju. Poslije
+    dodjele AI ministar odbrane (defense.createArmy) formira osnovnu formaciju (TO) u prvom potezu,
+    po postojecem toku (REQ-SW-750).
+
+- id: REQ-SW-916
+  name: Ukljucenje dodjele teritorijalne odbrane u potez i prikaz u istoriji odnosa
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #395. Dopuna REQ-SW-915. Servis territorialDefenseGrantService.applyTerritorialDefenseGrants
+    pokrece se u fazi "foreign" poteza (cabinetTurnService), odmah poslije samoinicijativnih ustupaka
+    po politici KF (REQ-SW-850) i prije zahtjeva republika; greska dodjele ne prekida potez.
+    Frontend istorija odnosa prikazuje dogadjaj kao "Teritorijalna odbrana republike". Postojeca
+    simulacija bez prava na vojsku dobija TO na sljedeci januarski puls, bez migracije baze.
+- id: REQ-SW-900
+  name: Domet napada bez zajednicke granice
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #396. Dopuna REQ-SW-392 i REQ-SW-474. Cilj attack_state prema drzavi sa kojom nema zajednicke
+    granice vise ne salje jedinice na grad mete najblizi glavnom gradu preko cijele mape (Slovenija je u
+    Balkanu 1950 slala brigadu 340 km na Pljevlja, Bugarska i Madjarska takodje ka Crnoj Gori). General
+    bira grad mete najblizi nasoj teritoriji (najbliza nasa celija, ne glavni grad) i napada ga samo ako je
+    najvise 120 km od nase teritorije (ATTACK_REACH_KM, npr. uzak pojas izmedju drzava). Inace nema sektora
+    napada, a izvjestaj generala ima belesku "Napad na X: nema zajednicke granice, najblizi grad Y je Z km
+    od nase teritorije (domet 120 km) - bez dubokog prodora". Bez mape (testovi bez geometrije) vazi ranije
+    ponasanje. Pravilo je u shared/military/generalAttackReach.js (resolveAttackReach).
+
+- id: REQ-SW-901
+  name: Ministar odbrane napada samo dosezne neprijatelje i najvise dva fronta
+  status: In Review
+  refines: REQ-047
+  description: >
+    Issue #396. Dopuna REQ-SW-407, REQ-SW-475 i REQ-SW-559. (1) Ministar odbrane zadaje attack_state samo
+    neprijatelju koji je dosezan po REQ-SW-900 (zajednicka granica ili grad mete do 120 km od nase
+    teritorije); nedosezan neprijatelj dobija defend_border. (2) Vojska ima najvise 2 ofanzive istovremeno
+    (MAX_OFFENSIVES_PER_ARMY); prednost ima vec zapoceti napad (bez preskakanja fronta), zatim jaci odnos
+    snaga, pa blizi front; ostali neprijatelji dobijaju defend_border (JNA je napadala 7 drzava odjednom i
+    rasipala jedinice). (3) Odnos snaga prema clanici konfederacije racuna i vojsku konfederacije (i ostalih
+    clanica) kada je i ona neprijatelj: clanicu brani vojska KF, pa Hrvatska vise ne "kontranapada" Srbiju
+    samo zato sto SUP Srbije nema vojne poene. World ministra dobija confederationOf iz odnosa kretanja.
+    Formacija clanice KF (defensiveOnly, REQ-SW-753), oslobadjanje i trazeni gradovi rade kao ranije.
+
+- id: REQ-SW-902
+  name: Odlozen napad na grad van nase teritorije ne vuce jedinice
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #396. Dopuna REQ-SW-545 i REQ-SW-548. Kada napad nema dovoljno snaga, sektor napada na frontu
+    (centar na nasoj teritoriji) i dalje prelazi u "drzi liniju". Sektor ciji je centar grad van nase
+    teritorije (zauzimanje gradova, oslobadjanje, napad bez granice) se tada preskace: jedinice ostaju
+    slobodne za druge sektore i ne idu da "drze liniju" kod mete u neprijateljskoj teritoriji (ranije
+    "Napad: Pljevlja (drzi)"). Izvjestaj: "napad odlozen (nedovoljno snaga), jedinice ostaju na svom frontu".
+
+- id: REQ-SW-903
+  name: Rat bez fronta i jedinice bez zadatka
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #396. Dopuna REQ-SW-469, REQ-SW-560 i REQ-SW-811/812. (1) Drzava u ratu bez ijednog sektora (nema
+    zajednicke granice ni dosezne mete, npr. Slovenija ili Grcka prema Crnoj Gori) rasporedjuje vojsku kao
+    u miru: garnizoni po teritoriji i vojnim okruzima (pojedinacni bataljoni, nikad cijela vojska u jednom
+    gradu), bez strateske rezerve u baznom gradu; beleska "Rat bez fronta". (2) U ratu slobodna kopnena
+    jedinica bez naredjenja u ovom potezu (nije dodijeljena sektoru, rezervi ni unutrasnjoj sigurnosti)
+    koja jos ima nedovrseno naredjenje generala move/attack iz ranijeg plana vise ne ide po starom putu: na
+    svojoj teritoriji dobija "drzi" (hold), van nje ide u najblizi svoj grad. Naredjenja igraca/GM-a,
+    garnizoni i izvrsena naredjenja se ne diraju. UN je izuzet.
+
+- id: REQ-SW-904
+  name: Ustanici napadaju samo obliznje gradove
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #396. Dopuna REQ-SW-882. Ustanicka vojska napada slabo branjene neprijateljske gradove najvise
+    150 km od bataljona (ranije 250 km; RSK je iz Dalmacije napadala Rijeku i Pakrac na 210-230 km).
+    Ostala pravila ustanika (garnizoni svojih gradova, najvise 2 bataljona po gradu, nadmoc 1.5x) se ne
+    mijenjaju.
+- id: REQ-SW-912
+  name: Zahtjevi maticne drzave stvorenoj drzavi i AI odluka
+  status: In Review
+  refines: REQ-035
+  description: >
+    Issue #397. Drzava sponzor (REQ-SW-649) u bilo kom potezu moze od drzave koju je stvorila (vlada u egzilu
+    ili drzava nastala ustankom, simulation_kin_movements) zatraziti akciju: POST
+    /simulations/:id/states/:stateId/national-support/requests { movementStateId, kind, targetStateId?, warId? }.
+    Zahtjev je moguc samo za stvorenu drzavu koju vodi AI (drzavu drugog igraca sponzor ne usmjerava, kod
+    movement_player_led) i isti zahtjev istoj drzavi samo jednom po potezu (kin_request_repeated); neizvodljiv
+    zahtjev se ne salje i ne broji. Stvorena drzava odlucuje deterministicki (decideKinRequest,
+    shared/government/kinRequestPolicy): ocjena = lojalnost 20 + odnos sa sponzorom / 2 + zavisnost 15 (samo
+    vlada u egzilu) - 8 po zahtjevu u posljednja 3 poteza - cijena zahtjeva + situacija; prihvata kada je
+    ocjena >= 0. Situacija: za ustanak i ulazak u rat odnos vojnih poena prema protivniku (>= 50% +10, >= 20% 0,
+    >= 10% -20, manje ili bez vojske -40); za zahladjenje dobar odnos sa trecom drzavom (> 30) smanjuje ocjenu;
+    za popravljanje odnosa rat sa tom drzavom -60, drzava od koje trazi slobodu -25; za vojsku spremanje za
+    borbu (egzil ili rat) +10. Posljedice: odbijanje -4 odnosa sponzor-stvorena drzava, prihvatanje jeftinog
+    zahtjeva (cijena <= 10) +1. Svaki zahtjev se upisuje u simulation_kin_requests i kao dogadjaj odnosa
+    kin_request_accepted / kin_request_refused (akter je stvorena drzava) koji ide u istoriju odnosa i hroniku.
+
+- id: REQ-SW-913
+  name: Akcije unutrasnje i spoljne politike stvorene drzave po zahtjevu
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #397. Prihvacen zahtjev (REQ-SW-912) se odmah izvrsava: (1) uprising - sopstveni ustanak stvorene
+    drzave u izabranoj drzavi po pravilima REQ-SW-697 (prag sopstvenog ustanka, bez uplate sponzora; sponzor je
+    saglasna maticna drzava); (2) military - pola stanja civilnih kasa (obrazovanje, industrija,
+    infrastruktura) prelazi u kasu Vojska; (3) join_war - ulazi u aktivni rat sponzora na njegovoj strani
+    (joinWarParticipants, vaze pakt o nenapadanju i zabrane UN); (4) alliance - stvorena drzava salje ponudu
+    saveza maticnoj drzavi, koju ona prihvata u Odnosima (sporazum maticne i stvorene drzave je dozvoljen i uz
+    ogranicenja vlada u egzilu iz #393); (5) stance_hostile / stance_friendly - odnos stvorene drzave sa
+    izabranom trecom drzavom -15 / +15 (dogadjaj kin_stance). Ustanak i rat vode na stranicu rata.
+
+- id: REQ-SW-914
+  name: Tab Zahtjevi u panelu Sunarodnici
+  status: In Review
+  refines: REQ-035
+  description: >
+    Issue #397. Panel Sunarodnici (REQ-SW-708) ima tab Zahtjevi: izbor stvorene drzave koju vodi AI (tip,
+    odnos, broj skorih zahtjeva), kartice akcija (unutrasnja: ustanak, vojska; spoljna: rat, savez, zahladi i
+    popravi odnose) sa izborom cilja, procjenom odluke prije slanja (sigurno / vjerovatno prihvata, vjerovatno
+    odbija, odbija; GET national-support vraca requests.movements sa procjenama po cilju) i razlogom kada akcija
+    nije moguca, te listu ranijih zahtjeva sa ishodom. Ustanak i rat traze potvrdu; poruka nakon slanja kaze da li
+    je drzava prihvatila i zasto.
+- id: REQ-SW-905
+  name: Trece drzave ne ulaze u ratove za nezavisnost i ustanke
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #398. U ratu za nezavisnost (kriza nezavisnosti republike u statusu rata) i u ustanku (rat iz
+    simulation_uprisings) smiju ratovati samo matica i pobunjene drzave. Za rat za nezavisnost: konfederacija,
+    njene trenutne clanice, republika i druge republike u aktivnom ratu za nezavisnost protiv iste KF. Za
+    ustanak: ciljna drzava, njena KF sa clanicama (ako je clanica), ustanicka drzava i drugi ustanici protiv
+    iste ciljne drzave. Sve ostale drzave su trece i ne mogu postati ucesnik: zajednicka tacka ulaska
+    (insertWarParticipant: GM, odluka premijera, poziv saveznika, KF) odbija ulazak greskom
+    independence_war_foreign_entry; premijer AI drzave takve ratove ne nudi kao dobrovoljni ulazak; mjera UN
+    "ulazak u rat" za trecu drzavu dobija ishod blocked; poziv saveznika trecoj drzavi u takav rat je
+    zastario (expired, bez kazne za odbijanje i bez ulaska u rat). Pravila rata (dozvoljene drzave, matica,
+    pobunjenik) cita repozitorijum independenceWarRulesRepository.
+
+- id: REQ-SW-906
+  name: Bezbjedan izlazak trecih drzava vec usle u rat za nezavisnost
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #398. Na pocetku AI faza poteza (prije uskladjivanja clanica KF) svaka treca drzava (REQ-SW-905)
+    koja je jos aktivan ucesnik rata za nezavisnost ili ustanka izlazi iz rata bez mirovnog sporazuma:
+    exit_reason independence_foreign_withdrawal, oslobadjaju se njena angazovanja i poravnavaju bitke
+    pogodjene izlaskom, a otvoreni pozivi u taj rat zastarijevaju. Teritorija po principu status quo ante:
+    tek kada su upisani svi izlasci, svako polje koje treca drzava drzi (ili je njeno, a drzi ga drugi) i
+    vise nije u aktivnom sukobu vraca se zvanicnom vlasniku zajedno sa km2, pa se gradovi uskladjuju.
+    Ratni plijen se ne priznaje. U odnosima se upisuje dogadjaj independence_withdrawal (sa brojem vracenih
+    polja, jednom po drzavi), koji je i vijest hronike. Postupak je idempotentan.
+
+- id: REQ-SW-907
+  name: Pomoc trecih drzava u ratovima za nezavisnost (novac, naoruzanje, dobrovoljci)
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #398. Umjesto ulaska u rat, AI drzave i drzave sa ukljucenom opcijom foreign.consent, koje
+    trenutno nisu ni u jednom ratu, svaki potez (AI faza poslije ministara spoljnih poslova) salju najvise
+    jedan paket pomoci jednoj strani nekog rata za nezavisnost ili ustanka (pobunjeniku ili matici). Uslov:
+    odnos sa primaocem bar 40 i bar 20 veci nego sa njegovim protivnikom; bira se primalac sa najvecim
+    odnosom. Intenzitet = (odnos - 40) / 60. Paket: (1) novac - grant iz kase Spoljne obaveze, 3-10%
+    slobodnog iznosa kase (iznad 3 poteza obaveznih spoljnih izdataka), najmanje 1.000 EUR; (2) naoruzanje
+    - iz Rezerve posiljaoca (najslabije prvo, najvise 6 stack-ova, bez onog u prelazu) 2-5% komada po
+    stack-u prelazi u Rezervu prve vojske primaoca, uz provjere embarga UN, zabrane kupovine i mirovnog
+    limita naoruzanja; (3) dobrovoljci - jednom po ratu, pri odnosu bar 80 i ako posiljalac ima bar 4
+    spremna bataljona, najmanji bataljon (van bitke, formiranja i gerile) prelazi pod komandu primaoca i
+    nastaje u baznom gradu njegove vojske. Posiljalac nije ucesnik rata i ne dobija teritoriju. Paket
+    daje +2 odnosa sa primaocem i -2 sa protivnikom; upisuje se dogadjaj independence_aid (i
+    independence_volunteers), vidljiv u istoriji odnosa i kao vijest hronike; novac se u hronici vidi i
+    kao poklon drzavi.

@@ -2,6 +2,7 @@ import GamePanel from './ui/GamePanel';
 import { useState } from 'react';
 import ArmyWeaponStackTable from './ArmyWeaponStackTable';
 import ArmyWeaponDrawer from './army/ArmyWeaponDrawer';
+import ArmyCategoryRestrictions from './army/node/ArmyCategoryRestrictions';
 import ArmyNodeHeader from './army/node/ArmyNodeHeader';
 import useArmyStackTableView from '../hooks/useArmyStackTableView';
 import { resolveCategoryTotals } from '../utils/armyWeaponStackPresentationUi';
@@ -31,6 +32,8 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
         activeCategory={tableView.isSearching ? null : tableView.activeCategory}
         onSelectCategory={selectCategory}
       />
+
+      <ArmyCategoryRestrictions restrictions={commandCenter.categoryRestrictions} />
 
       <div className="armyv3-detail-toolbar">
         <span className="ui-muted armyv3-detail-count">
