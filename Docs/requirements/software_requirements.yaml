@@ -16305,3 +16305,66 @@
     po politici KF (REQ-SW-850) i prije zahtjeva republika; greska dodjele ne prekida potez.
     Frontend istorija odnosa prikazuje dogadjaj kao "Teritorijalna odbrana republike". Postojeca
     simulacija bez prava na vojsku dobija TO na sljedeci januarski puls, bez migracije baze.
+- id: REQ-SW-900
+  name: Domet napada bez zajednicke granice
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #396. Dopuna REQ-SW-392 i REQ-SW-474. Cilj attack_state prema drzavi sa kojom nema zajednicke
+    granice vise ne salje jedinice na grad mete najblizi glavnom gradu preko cijele mape (Slovenija je u
+    Balkanu 1950 slala brigadu 340 km na Pljevlja, Bugarska i Madjarska takodje ka Crnoj Gori). General
+    bira grad mete najblizi nasoj teritoriji (najbliza nasa celija, ne glavni grad) i napada ga samo ako je
+    najvise 120 km od nase teritorije (ATTACK_REACH_KM, npr. uzak pojas izmedju drzava). Inace nema sektora
+    napada, a izvjestaj generala ima belesku "Napad na X: nema zajednicke granice, najblizi grad Y je Z km
+    od nase teritorije (domet 120 km) - bez dubokog prodora". Bez mape (testovi bez geometrije) vazi ranije
+    ponasanje. Pravilo je u shared/military/generalAttackReach.js (resolveAttackReach).
+
+- id: REQ-SW-901
+  name: Ministar odbrane napada samo dosezne neprijatelje i najvise dva fronta
+  status: In Review
+  refines: REQ-047
+  description: >
+    Issue #396. Dopuna REQ-SW-407, REQ-SW-475 i REQ-SW-559. (1) Ministar odbrane zadaje attack_state samo
+    neprijatelju koji je dosezan po REQ-SW-900 (zajednicka granica ili grad mete do 120 km od nase
+    teritorije); nedosezan neprijatelj dobija defend_border. (2) Vojska ima najvise 2 ofanzive istovremeno
+    (MAX_OFFENSIVES_PER_ARMY); prednost ima vec zapoceti napad (bez preskakanja fronta), zatim jaci odnos
+    snaga, pa blizi front; ostali neprijatelji dobijaju defend_border (JNA je napadala 7 drzava odjednom i
+    rasipala jedinice). (3) Odnos snaga prema clanici konfederacije racuna i vojsku konfederacije (i ostalih
+    clanica) kada je i ona neprijatelj: clanicu brani vojska KF, pa Hrvatska vise ne "kontranapada" Srbiju
+    samo zato sto SUP Srbije nema vojne poene. World ministra dobija confederationOf iz odnosa kretanja.
+    Formacija clanice KF (defensiveOnly, REQ-SW-753), oslobadjanje i trazeni gradovi rade kao ranije.
+
+- id: REQ-SW-902
+  name: Odlozen napad na grad van nase teritorije ne vuce jedinice
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #396. Dopuna REQ-SW-545 i REQ-SW-548. Kada napad nema dovoljno snaga, sektor napada na frontu
+    (centar na nasoj teritoriji) i dalje prelazi u "drzi liniju". Sektor ciji je centar grad van nase
+    teritorije (zauzimanje gradova, oslobadjanje, napad bez granice) se tada preskace: jedinice ostaju
+    slobodne za druge sektore i ne idu da "drze liniju" kod mete u neprijateljskoj teritoriji (ranije
+    "Napad: Pljevlja (drzi)"). Izvjestaj: "napad odlozen (nedovoljno snaga), jedinice ostaju na svom frontu".
+
+- id: REQ-SW-903
+  name: Rat bez fronta i jedinice bez zadatka
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #396. Dopuna REQ-SW-469, REQ-SW-560 i REQ-SW-811/812. (1) Drzava u ratu bez ijednog sektora (nema
+    zajednicke granice ni dosezne mete, npr. Slovenija ili Grcka prema Crnoj Gori) rasporedjuje vojsku kao
+    u miru: garnizoni po teritoriji i vojnim okruzima (pojedinacni bataljoni, nikad cijela vojska u jednom
+    gradu), bez strateske rezerve u baznom gradu; beleska "Rat bez fronta". (2) U ratu slobodna kopnena
+    jedinica bez naredjenja u ovom potezu (nije dodijeljena sektoru, rezervi ni unutrasnjoj sigurnosti)
+    koja jos ima nedovrseno naredjenje generala move/attack iz ranijeg plana vise ne ide po starom putu: na
+    svojoj teritoriji dobija "drzi" (hold), van nje ide u najblizi svoj grad. Naredjenja igraca/GM-a,
+    garnizoni i izvrsena naredjenja se ne diraju. UN je izuzet.
+
+- id: REQ-SW-904
+  name: Ustanici napadaju samo obliznje gradove
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #396. Dopuna REQ-SW-882. Ustanicka vojska napada slabo branjene neprijateljske gradove najvise
+    150 km od bataljona (ranije 250 km; RSK je iz Dalmacije napadala Rijeku i Pakrac na 210-230 km).
+    Ostala pravila ustanika (garnizoni svojih gradova, najvise 2 bataljona po gradu, nadmoc 1.5x) se ne
+    mijenjaju.

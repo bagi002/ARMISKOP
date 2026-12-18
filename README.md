@@ -1541,6 +1541,11 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
 - **Sektori:** iz ciljeva general racuna sektore fronta (celije uz neprijatelja ili metu, grupisane na 50 km) i
   snagu protivnika u 100 km; slobodne jedinice salje na sektore po prioritetu, pojacava bitke, salje avijaciju,
   povlaci jedinice pred slomom i drzi rezervu kod baze.
+- **Kretanje bez dezorijentacije (Issue #396, REQ-SW-900..904):** napad bez zajednicke granice ide samo na grad
+  mete do 120 km od svoje teritorije (nema dubokog prodora preko cijele federacije); ministar odbrane napada samo
+  dosezne neprijatelje, najvise 2 fronta po vojsci, a odnos snaga prema clanici KF racuna i vojsku KF. Odlozen
+  napad na grad u tudjoj teritoriji ne vuce jedinice; drzava u ratu bez fronta drzi mirnodopske garnizone, a
+  jedinica bez zadatka staje (ili se vraca u svoj grad) umjesto da ide po starom nalogu. Ustanici napadaju do 150 km.
 - **Kada radi:** posle obracuna poteza (posle sjednice kompanija); naredjenja izvrsava sledeci potez. Dira samo
   jedinice bez naredjenja ili sa svojim naredjenjem; rucna i prinudna naredjenja nikad. Trosi iz budzeta vojske
   posle obaveza; kupljeno naoruzanje stize u Rezervu. Svaka opcija pise izvjestaj (radnje, preskoceno, potroseno).

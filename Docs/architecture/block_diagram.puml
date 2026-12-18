@@ -3572,4 +3572,16 @@ Balance898 --> Dist812 : isti okruzi i udjeli (REQ-SW-865)
 Read919 --> Restr919 : ogranicenja po kategoriji (KF, mir, UN)
 Restr919 --> Ui920 : panel Ogranicenja u detalju cvora
 
+' REQ-SW-900..904: kretanje AI generala bez dezorijentacije (Issue #396)
+component "generalAttackReach\n(domet napada bez granice 120 km od nase teritorije)" as Reach900
+component "defenseOffensivePolicy\n(max 2 ofanzive po vojsci; odnos snaga prema clanici + KF)" as Offensive901
+component "generalSectorAssign\n(odlozen napad na grad van nase teritorije ne vuce jedinice)" as Postpone902
+component "generalWarIdle\n(rat bez fronta -> garnizoni; visak sa starim nalogom staje / vraca se)" as Idle903
+component "generalInsurgentPlanner\n(napad ustanika do 150 km)" as Insurgent904
+Sectors474 --> Reach900 : attack_state bez zajednicke granice
+DefenseGoals475 --> Reach900 : napad samo na dosezan neprijatelj
+DefenseGoals475 --> Offensive901 : capOffensives / enemyBlocIds
+MoveFight469 --> Postpone902 : assignSectors
+MoveFight469 --> Idle903 : idleWarOrders
+
 @enduml
