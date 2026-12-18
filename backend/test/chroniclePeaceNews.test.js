@@ -52,7 +52,7 @@ test('kraj rata i pocetak rata prikazuju trajanje, gubitke i strane', () => {
   assert.ok(end.details.includes('Rat je trajao 2 godine'));
   assert.ok(end.details.includes('Na strani A: A, C'));
   const start = render('war_start', { warId: 1, warName: 'R', sideA: 'A', sideB: 'B', participants: { A: ['A'], B: ['B'] } });
-  assert.deepEqual(start.details, ['Na strani A: A', 'Na strani B: B']);
+  assert.deepEqual(start.details, []); // istoimeni jedini ucesnik ne nosi novu informaciju
   const oldEnd = render('war_end', { warId: 1, warName: 'R', sideA: 'A', sideB: 'B', reason: 'territory_lost' });
   assert.deepEqual(oldEnd.details, []);
 });

@@ -3628,4 +3628,9 @@ component "simulationChronicleWarContextRepository (strane, gubici, gradovi usta
 component "ChronicleStory (naslov kutije detalja)" as Story923
 PeaceDet921 --> WarCtx922
 PeaceFmt921 --> Story923 : details
+' Issue #414: REQ-SW-924/925 polozaj simbola formacije
+component "unitDisplayAnchor.resolveFormationAnchor (REQ-SW-924/925)" as FormationAnchor924
+component "mapMarkerPainter.resolveUnitEntries (kes po sceni i nivou)" as UnitEntries924
+UnitEntries924 --> FormationAnchor924 : grid + scene.holderByCell (kontrola celija)
+
 @enduml

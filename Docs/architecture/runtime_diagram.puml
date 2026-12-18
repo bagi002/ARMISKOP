@@ -5938,5 +5938,13 @@ Dipl921 -> Chron921 : peace payload {principle, territory, obligations, warTurns
 Chron921 -> Fmt921 : peaceDetailLines(payload) (samo postojeca polja)
 Chron921 -> Ui923 : story {body, details}
 Ui923 -> Ui923 : naslov kutije po vrsti vijesti
+' Issue #414: polozaj simbola formacije (REQ-SW-924, REQ-SW-925)
+participant "mapMarkerPainter" as Painter924
+participant "groupUnitsForDisplay" as Group924
+participant "resolveFormationAnchor" as Anchor924
+Painter924 -> Group924 : scene.units, nivo, { grid, ownerByCell: scene.holderByCell }
+Group924 -> Anchor924 : teziste, clanovi, stateId
+Anchor924 -> Anchor924 : teziste svoje -> isto; inace najblize kontrolisana celija (prstenovi); sve tudje -> najblize jedinica
+Anchor924 --> Group924 : {x, y}
 
 @enduml

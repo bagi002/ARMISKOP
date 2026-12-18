@@ -13094,5 +13094,11 @@ class SimulationChronicleWarContextRepository922 {
 SimulationChronicleWarDiplomacyRepository281 ..> SimulationChroniclePeaceDetailsRepository921
 SimulationChroniclePeaceDetailsRepository921 ..> SimulationChronicleWarContextRepository922
 ChroniclePeaceFormat921 : koristi ga withTerms u chronicleWarTemplates
+class FormationAnchor924 {
+  +resolveFormationAnchor(center, members, stateId, territory)
+  MAX_RING = 12
+}
+FormationAnchor924 ..> HexGrid924 : cellAtPoint, neighborIndex
+class HexGrid924
 
 @enduml
