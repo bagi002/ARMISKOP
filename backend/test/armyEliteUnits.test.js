@@ -69,3 +69,13 @@ test('elitna jedinica uzima jace puske iz manje elitnih, a slabije im vraca', as
   assert.deepEqual(await rifleTotals(veteran), [['Najbolja puska', 40]], 'jedinica istog nivoa nije donor');
   await assert.rejects(() => setSimulationArmyGroupEliteLevel(simulationId, armyId, elite, 5), /od 1 do 4/);
 });
+
+test('kreiranje jedinice prima rang (eliteLevel), podrazumijevano 1, a neispravan rang odbija', async () => {
+  const { simulationId, armyId } = await createArmyWithUnits(0);
+  const create = (extra) => createSimulationArmyGroupRecord(simulationId, armyId, { parentGroupId: null, type: 'unit', name: '', nameIsAuto: true, unitType: 'infantry', personnel: 100, ...extra });
+  await create({ eliteLevel: 3 });
+  await create({});
+  await assert.rejects(() => create({ eliteLevel: 9 }), /Rang jedinice/);
+  const rows = await all("SELECT elite_level FROM simulation_army_groups WHERE army_id = ? AND group_type = 'unit' AND is_default = 0 ORDER BY id;", [armyId]);
+  assert.deepEqual(rows.map((row) => Number(row.elite_level)), [3, 1]);
+});

@@ -9313,7 +9313,7 @@ class ArmyVitals482 <<React>> {
   pet pokazatelja na Pregledu: poeni, naoruzanje, popunjenost (ArmyFillRing), ljudstvo, odrzavanje
 }
 class ArmyNodeActions483 <<React>> {
-  Izmeni, + Podgrupa, rezervni sastav, Jos (ArmyActionMenu), Na mapi, Prebaci iz Rezerve (ArmyNodeReserveTransfer, samo jedinica; bez narucivanja za cvor, REQ-SW-885)
+  Izmeni, + Podgrupa, rezervni sastav, Jos (ArmyActionMenu), Na mapi, Prebaci iz Rezerve (ArmyNodeReserveTransfer, samo jedinica; bez narucivanja za cvor, REQ-SW-887)
   cela vojska: Nova grupa/jedinica
 }
 class ArmyNodeFormationStrip483 <<React>> {
@@ -9444,6 +9444,14 @@ class ArmyFormationRepository488 <<repository>> {
   +ensureSubtreeReadyForFormation(): bez provjere prebacivanja
 }
 ArmyEliteSwapRepository489 --> UnitElitePolicy489
+class GeneralRankPolicy364 <<shared>> {
+  +resolveNewUnitRank(army, unitType, plannedUnits)
+}
+class ArmyUnitRankField364 <<React>> {
+  +value, onChange (obavezan izbor ranga pri kreiranju jedinice)
+}
+GeneralRankPolicy364 --> UnitElitePolicy489
+ArmyUnitRankField364 --> UnitElitePolicy489
 ArmyCapacityRepository489 --> UnitElitePolicy489
 ArmyUnitEliteControl489 --> UnitElitePolicy489
 
@@ -9632,6 +9640,12 @@ class DefenseGoalPlanner505 <<module>> {
   +resolveForceRatios(world) : { points, personnel, combined }
 }
 GeneralForceTarget503 --> ArmsRacePolicy503
+' REQ-SW-886 (Issue #367)
+class ArmsRivalPolicy886 <<module>> {
+  +ARMS_RIVAL {minSizeRatio 0.6, friendlyRelation 40, hostileRelation -20, share 0.85, hostileShare 1, maxStep 1.2}
+  +resolveRivalTarget(world, powers, ownCells, ownStrength) : { target, rivalId, share, sizeRatio } | null
+}
+ArmsRacePolicy503 --> ArmsRivalPolicy886 : cilj snage
 GeneralForceMix503 --> GeneralForceTarget503
 GeneralLogisticsExecutors504 --> TenderDeadlineService504
 
@@ -12678,6 +12692,23 @@ ConfederationBudgetRequestService856 --> BudgetRequestPolicy856
 ConfederationBudgetRequestService856 --> BudgetRequestRepository856
 note bottom of ConfederationFundingPolicy855
   Doprinos (REQ-SW-739) se ne mijenja; KF samo trosi drugacije.
+end note
+
+' REQ-SW-885 (Issue #360)
+class ConfederationMilitaryFloorPolicy885 <<shared>> {
+  +MILITARY_FLOOR {maxShare 50, cutOrder [infrastructure, industry] -> [education] -> [foreign]}
+  +resolveMilitaryFloorReference(previousCycle) : {amount, income} | null
+  +applyMilitaryFloor(plan, {reference, expectedIncome, cycleTurns}) : {shares, floor}
+  +describeMilitaryFloor(floor)
+}
+class ConfederationMilitaryFloor885 <<service>> {
+  +applyConfederationMilitaryFloor(stateId, input, plan)
+}
+ConfederationMilitaryFloor885 --> ConfederationMilitaryFloorPolicy885
+ConfederationMilitaryFloor885 --> ConfederationFundingPolicy855 : isti redoslijed rezova
+note bottom of ConfederationMilitaryFloorPolicy885
+  Samo kada priliv padne u odnosu na prethodni primijenjeni ciklus;
+  kase ne padaju ispod obaveza, namjenska rezerva se ne dira.
 end note
 
 

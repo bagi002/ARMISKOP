@@ -523,7 +523,7 @@ ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Azuriran prikaz
 
-User -> ArmyDetailsPage: Klik na "Naruci naoruzanje" (komandna traka); naruceno uvijek ide u Rezervu (REQ-SW-885), a iz Rezerve u jedinicu dugme "Prebaci iz Rezerve"
+User -> ArmyDetailsPage: Klik na "Naruci naoruzanje" (komandna traka); naruceno uvijek ide u Rezervu (REQ-SW-887), a iz Rezerve u jedinicu dugme "Prebaci iz Rezerve"
 ArmyDetailsPage -> ArmyWeaponModal: Otvaranje modala sa ciljnom grupom = izabrani cvor dijagrama (koren = default grupa "Rezerva")
 ArmyWeaponModal -> ProcApi: fetchMarketOffers(simulationId, army.stateId)
 ProcApi -> Backend: GET /api/simulations/{id}/market/offers?stateId=
@@ -3394,6 +3394,7 @@ end
 group REQ-SW-503 trka u naoruzanju
   Backend -> Backend : loadGeneralWorld -> jedinice sa personnel i categories
   Backend -> Backend : resolveArmsRace -> snaga, ljudstvo, kategorije (po celiji i prema susjedima)
+  Backend -> Backend : resolveRivalTarget (REQ-SW-886) -> cilj snage prema jakom susjedu slicne velicine (teritorija >= 60%), korak najvise +20%
   Backend -> Backend : resolveForceTarget -> max(manjak snage, ljudstva, kategorija, osnove)
   Backend -> Backend : planForceUnits -> rod sa najvecim zaostatkom; isObtainable (ponuda ili Rezerva+ugovori >= min jedinica)
 end
@@ -5673,7 +5674,15 @@ alt drzava je KF
 else republika sa vazecom preporukom KF
   Adjust855 -> Adjust855 : findActiveBudgetRequest -> applyMemberBudgetRequest (infra/industrija x(1+0.8d), vojska x(1-0.3d))
 end
-Budget855 -> Budget855 : planStateBudget + saveBudgetShares
+Budget855 -> Budget855 : planStateBudget
+alt KF i priliv manji nego u prethodnom primijenjenom ciklusu (REQ-SW-885, #360)
+  Budget855 -> Budget855 : applyConfederationMilitaryFloor: Vojska do iznosa prethodnog ciklusa (max 50%)
+  note right of Budget855
+    Razliku daju Infrastruktura i Industrija, pa Obrazovanje, pa Spoljne;
+    nijedna kasa ispod obaveza ciklusa.
+  end note
+end
+Budget855 -> Budget855 : saveBudgetShares
 alt budzet KF primijenjen
   Budget855 -> Request856 : sendConfederationBudgetRequests(funding = plan.input.confederationFunding)
   Request856 -> Member857 : preporuka confederation_budget_request (doprinos <= 85%), odmah status confirmed

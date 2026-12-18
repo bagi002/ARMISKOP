@@ -1,6 +1,7 @@
 import { STAFFING_TABLE, resolveDefaultPersonnel } from '../weapons/unitFormationPolicy.js';
 import { borderCellsByNeighbor, friendlyStates } from './generalPeacePlanner.js';
 import { HEAVY_UNIT_TYPES } from './generalReserveNeeds.js';
+import { resolveRivalTarget } from './armsRivalPolicy.js';
 
 // Trka u naoruzanju (REQ-SW-499, REQ-SW-503): drzava prati druge drzave ne samo po snazi (poeni), nego i po
 // ljudstvu i po svakoj kategoriji teskog naoruzanja posebno. Cilj svake mjere je veci od prosjeka drugih drzava
@@ -65,14 +66,18 @@ function resolveArmsRace(world, { lead = false } = {}) {
   const powers = resolveNeighborPowers(world);
   const neighborUnits = world.units.filter((unit) => powers.has(Number(unit.stateId)));
   const leadStrength = lead ? LEAD_MARGIN * strongestPowerStrength(world, powers, foreignStates) : 0;
+  // Rival slicne velicine (REQ-SW-886): postepeno pracenje jakog susjeda, samo za snagu.
+  const rival = resolveRivalTarget(world, powers, ownCells, sumOf(ownUnits, (unit) => unit.strength ?? 0));
   return RACE_DIMENSIONS.map((dimension) => {
     const perCell = foreignCells > 0 ? (sumOf(foreignUnits, dimension.pick) / foreignCells) * ownCells : 0;
     const neighbor = powers.size ? (NEIGHBOR_PARITY_SHARE * sumOf(neighborUnits, dimension.pick)) / powers.size : 0;
     const own = sumOf(ownUnits, dimension.pick);
-    const target = Math.max(perCell, neighbor, dimension.key === 'strength' ? leadStrength : 0);
+    const strengthTargets = dimension.key === 'strength' ? [leadStrength, rival?.target ?? 0] : [];
+    const target = Math.max(perCell, neighbor, ...strengthTargets);
     return {
       key: dimension.key, label: dimension.label, unitType: dimension.unitType, own, target,
-      gap: Math.max(0, target - own), ratio: target > 0 ? own / target : Infinity, perUnit: unitContribution(dimension)
+      gap: Math.max(0, target - own), ratio: target > 0 ? own / target : Infinity, perUnit: unitContribution(dimension),
+      ...(dimension.key === 'strength' && rival ? { rival } : {})
     };
   });
 }
