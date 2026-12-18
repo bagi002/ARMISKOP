@@ -1,12 +1,12 @@
 import { holderOf } from './generalGeometry.js';
-import { memberStrengthBoost, strengthPercent } from './generalMemberStrength.js';
+import { memberStrengthMultiplier, strengthPercent } from './generalMemberStrength.js';
 
 // Raspored vojske konfederacije prema stanju u republikama (Issue #339, REQ-SW-865/866).
 // world.memberUnrest: [{ stateId, name, independenceDesire, powerBias, relation }] samo za vojsku KF.
 // Napetost republike (0..1) raste sa zeljom za nezavisnoscu i losim odnosom prema KF; faktor garnizona
 // je 1 + 0.9 * napetost (najvise 1.9). Lojalna republika (jaka KF, mala zelja, nenegativan odnos) ima 0.7.
-// Issue #375 (REQ-SW-893): vojno jaca republika sa zeljom za nezavisnoscu dobija dodatak napetosti do +0.4
-// (generalMemberStrength), pa je faktor najvise 1 + 0.9 * 1.4 = 2.26.
+// Issue #375 (REQ-SW-893): vojna snaga republike mnozi dio napetosti od zelje (0.4 bez vojske .. 1.6 na pola
+// snage KF, generalMemberStrength), pa je napetost najvise 0.65 * 1.6 + 0.35 = 1.39, a faktor 2.25.
 const DESIRE_CALM = 30;
 const DESIRE_SPAN = 50;
 const RELATION_CALM = 10;
@@ -26,12 +26,14 @@ function memberTension(member) {
   const desirePart = clamp01((desire - DESIRE_CALM) / DESIRE_SPAN);
   const relationPart = clamp01((RELATION_CALM - relation) / RELATION_SPAN);
   const baseTension = round2(DESIRE_SHARE * desirePart + (1 - DESIRE_SHARE) * relationPart);
-  const strengthBoost = round2(memberStrengthBoost(desirePart, member));
-  const tension = round2(baseTension + strengthBoost);
+  const strength = memberStrengthMultiplier(member);
+  const tension = round2(DESIRE_SHARE * desirePart * strength + (1 - DESIRE_SHARE) * relationPart);
+  const strengthBoost = round2(tension - baseTension);
   const loyal = baseTension === 0 && Number(member.powerBias) >= LOYAL_BIAS_MIN;
   const factor = loyal ? LOYAL_FACTOR : round2(1 + TENSION_BOOST * tension);
   return {
-    ...member, stateId: Number(member.stateId), desire, relation, baseTension, strengthBoost, tension, loyal, factor,
+    ...member, stateId: Number(member.stateId), desire, relation, baseTension, strengthBoost, strength: round2(strength),
+    tension, loyal, factor,
     strengthPercent: strengthPercent(member)
   };
 }
@@ -84,7 +86,7 @@ function weightedShares(total, weights) {
 }
 
 function describeMember(member) {
-  const strength = member.strengthBoost > 0 ? `, vojska ${member.strengthPercent}% KF` : '';
+  const strength = member.strengthBoost !== 0 && member.strengthPercent !== null ? `, vojska ${member.strengthPercent}% KF` : '';
   return `${member.name ?? `#${member.stateId}`} x${member.factor} (težnja ${Math.round(member.desire)}%, odnos ${Math.round(member.relation)}${strength})`;
 }
 

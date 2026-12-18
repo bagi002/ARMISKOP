@@ -120,15 +120,15 @@ test('snaga republike: jaca republika sa zeljom ima veci faktor, bez zelje snaga
   const weak = memberTension(WEAK_HOT);
   const strong = memberTension(STRONG_HOT);
   assert.equal(none.baseTension, 0.39);
-  assert.equal(none.strengthBoost, 0);
-  assert.ok(weak.strengthBoost > 0 && weak.strengthBoost < strong.strengthBoost);
-  assert.equal(strong.strengthBoost, 0.24);
-  assert.equal(strong.tension, 0.63);
+  assert.ok(none.strengthBoost < 0, 'republika bez vojske je manje opasna');
+  assert.ok(weak.strengthBoost < strong.strengthBoost);
+  assert.equal(strong.strengthBoost, 0.23);
+  assert.equal(strong.tension, 0.62);
   assert.ok(strong.factor > weak.factor && weak.factor > none.factor);
   const calm = memberTension(STRONG_CALM);
   assert.equal(calm.tension, 0);
   assert.equal(calm.factor, 1);
-  assert.equal(memberTension({ ...HOT, armyPoints: 5000, federalPoints: 1000 }).strengthBoost, 0.36);
+  assert.equal(memberTension({ ...HOT, armyPoints: 5000, federalPoints: 1000 }).strengthBoost, 0.35);
   assert.equal(memberTension({ ...HOT, armyPoints: 100 }).strengthPercent, null);
 });
 
@@ -148,4 +148,15 @@ test('rat: jaca republika sa umjerenom zeljom ulazi u unutrasnju sigurnost KF, s
   const weakWorld = buildWorld(units, [{ ...WEAK_HOT, independenceDesire: 62 }]);
   assert.equal(splitInternalSecurity(strongWorld, blocks(), 0.2).actions.length, 1);
   assert.equal(splitInternalSecurity(weakWorld, blocks(), 0.2).actions.length, 0);
+});
+
+test('i mala vojska (3% KF) cini republiku vise nego duplo opasnijom od republike bez vojske', () => {
+  const desire = { ...NEUTRAL_EAST, independenceDesire: 80, relation: 10, ...POINTS };
+  const none = memberTension({ ...desire, armyPoints: 0 });
+  const small = memberTension({ ...desire, armyPoints: 30 });
+  assert.equal(none.tension, 0.26);
+  assert.equal(small.tension, 0.54);
+  assert.ok(small.tension >= 2 * none.tension);
+  assert.ok(small.factor - 1 >= 2 * (none.factor - 1), 'dodatni garnizon bar duplo veci');
+  assert.equal(memberTension({ ...desire, armyPoints: undefined }).strength, 1, 'bez podataka raniji raspored');
 });

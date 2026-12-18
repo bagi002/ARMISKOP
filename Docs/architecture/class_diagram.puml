@@ -12621,13 +12621,12 @@ class GeneralMemberUnrest865 <<module>> {
   +unrestNote(touched) : string
 }
 class GeneralMemberStrength893 <<module>> {
-  +FULL_STRENGTH_RATIO 0.5
-  +STRENGTH_TENSION_BOOST 0.4
-  +memberStrengthPart(member) : 0..1
-  +memberStrengthBoost(desirePart, member) : number
+  +STRENGTH_MULTIPLIER {none 0.4, full 1.6, fullRatio 0.5, scale 0.01}
+  +memberStrengthRatio(member) : number
+  +memberStrengthMultiplier(member) : 0.4..1.6
   +strengthPercent(member) : number|null
 }
-GeneralMemberUnrest865 --> GeneralMemberStrength893 : dodatak snage (Issue #375)
+GeneralMemberUnrest865 --> GeneralMemberStrength893 : mnozilac snage (Issue #375)
 class GeneralInternalSecurity866 <<module>> {
   +splitInternalSecurity(world, pool, share) : { actions, notes, strength }
 }

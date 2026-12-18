@@ -16094,16 +16094,19 @@
     nezavisnoscu i odnosa utice i vojna snaga republike, jer je vojno jaca
     republika koja tezi otcjepljenju opasnija. (1) Stav republike za svijet
     generala KF nosi poene vojske republike i poene vojske KF (zadnji potez
-    statistike). (2) Dio snage (0..1) = poeni republike / (0.5 x poeni KF),
-    najvise 1; republika sa pola snage KF ima punu snagu. Bez poena republike
-    dio snage je 0; KF bez poena a republika sa poenima je 1. (3) Dodatak
-    napetosti = 0.4 x dio zelje (REQ-SW-865) x dio snage, najvise +0.4, pa
-    republika bez zelje (zelja do 30%) ne postaje prijetnja samo zbog snage,
-    a slaba republika zadrzava raniji faktor. (4) Faktor garnizona ostaje
-    1 + 0.9 x napetost, sada najvise 2.26; lojalna republika (osnovna
-    napetost 0) ostaje 0.7. (5) Napetost bar 0.5 za unutrasnju sigurnost u
-    ratu racuna i dodatak snage. (6) Beleska "Unutrasnja sigurnost KF" kod
-    pojacane republike navodi snagu njene vojske u procentima vojske KF.
+    statistike). (2) Dio napetosti od zelje (0.65 x dio zelje) mnozi se
+    mnoziocem snage: 0.4 za republiku bez vojske, a sa odnosom r = poeni
+    republike / poeni KF raste logaritamski 0.4 + 1.2 x ln(1 + r/0.01) /
+    ln(51), najvise 1.6 (pola snage KF i vise). Vec mala vojska (3% KF,
+    mnozilac ~0.82) cini republiku vise nego duplo opasnijom od republike bez
+    vojske. KF bez poena a republika sa poenima racuna se kao puna snaga; bez
+    podataka o poenima mnozilac je 1. Dio napetosti od odnosa se ne mnozi, pa
+    republika bez zelje (zelja do 30%) ne postaje prijetnja samo zbog snage.
+    (3) Faktor garnizona ostaje 1 + 0.9 x napetost, najvise 2.25; lojalna
+    republika (napetost bez snage 0) ostaje 0.7. (4) Napetost bar 0.5 za
+    unutrasnju sigurnost u ratu racuna i snagu. (5) Beleska "Unutrasnja
+    sigurnost KF" kod republike sa poznatom snagom navodi snagu njene vojske
+    u procentima vojske KF.
 
 - id: REQ-SW-892
   name: Prikriveni razgovori republika oko nezavisnosti
