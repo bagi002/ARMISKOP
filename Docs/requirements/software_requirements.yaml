@@ -16045,3 +16045,19 @@
     snage (postepeno sustizanje). Mala drzava ne juri mnogo vecu (npr.
     Makedonija Grcku), a postojeca ogranicenja (najvise 3 nove jedinice po
     potezu, granica zelje budzeta) ostaju.
+
+- id: REQ-SW-899
+  name: Dogovor republika sa republikom igraca samo uz njegov pristanak
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #371, dopunjuje REQ-SW-860 i REQ-SW-862. Dogovor o zajednickom izlasku
+    iz KF (secession_pact), lobiranje i promjena stava (zelja za nezavisnoscu)
+    nikad ne nastaju bez pristanka igraca. Kada je saveznik AI republike drzava
+    koju vodi igrac, AI republika ne sklapa dogovor sama: igracu salje ponudu
+    (odluka secession_pact_offer, vazi kao i ostale odluke), a dogovor (odnos +5,
+    hronika) nastaje tek kad igrac prihvati. Odbijanje ili istek ne mijenja
+    odnos ni stav, a ista republika ne nudi ponovo narednih 12 poteza; ponuda
+    koja stigne AI vladi igraceve republike zatvara se odbijanjem. Republika
+    igraca bez dogovora se ne racuna kao saveznik u procjeni sanse (REQ-SW-860).
+    Dogovor izmedju AI republika radi kao ranije.

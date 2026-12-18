@@ -12641,6 +12641,12 @@ class SecessionCoalitionPolicy860 <<shared>> {
 class SecessionCoalitionRepository860 <<repository>> {
   +listSecessionPactPartnerIds(simulationId, confederationId, stateId)
   +listOutsideStates(simulationId, excludeIds)
+  +listPlayerStateIds(simulationId)
+}
+class SecessionPactOffer899 <<service>> {
+  +offerSecessionPactToPlayer(simulationId, action, ally, turnNumber)
+  +executeSecessionPactOffer(simulationId, decision, turnNumber)
+  +pactKey(confederationId, left, right)
 }
 class SecessionCoalitionService860 <<service>> {
   +loadSecessionCoalition(world, membership)
@@ -12649,6 +12655,7 @@ class SecessionCoalitionService860 <<service>> {
 }
 SecessionCoalitionService860 --> SecessionCoalitionPolicy860
 SecessionCoalitionService860 --> SecessionCoalitionRepository860
+SecessionCoalitionService860 --> SecessionPactOffer899 : saveznik je republika igraca (#371)
 SecessionOpportunityService787 --> SecessionCoalitionPolicy860 : findBlocWave (talas bloka)
 SecessionOpportunityService787 --> SecessionCoalitionRepository860 : dogovori republike
 SecessionOpportunityPolicy787 ..> SecessionCoalitionPolicy860 : waveDesireMin (bloc)
