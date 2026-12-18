@@ -16683,6 +16683,51 @@
     prolaz, egzil, trupe u inostranstvu), ili drzava nema kontrolisanu celiju u dometu pretrage, simbol se crta
     na polozaju stvarne podredjene jedinice najblize tezistu, pa formacija ne skace daleko od svojih jedinica.
 
+
+- id: REQ-SW-936
+  name: Slanje jedinice savezniku
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #426. Igrač sa mape šalje aktivnu pojedinačnu jedinicu s ljudstvom državi sa kojom ima aktivan savez.
+    Primalac mora imati teritoriju, biti dostupan i biti pod kontrolom AI ili istog igrača. Jedinica u bici,
+    rezervi ili gerili ne može se poslati. Naoružanje mora poštovati ograničenja primaoca. Jedinica prelazi u
+    poseban odred primaoca s ljudima i opremom, a pošiljalac zadržava komandu i ne ulazi u rat.
+
+- id: REQ-SW-937
+  name: Komanda i prikaz poslate jedinice
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #426. Poslata jedinica nosi oznaku primaoca i učestvuje na njegovoj strani u bitkama. Komandu i podatke
+    o porijeklu dobija pošiljalac. Mapa i pregled vojske pošiljaoca prikazuju poslate jedinice i akciju povratka.
+    Vidljivost drugim igračima prati postojeća pravila magle rata za jedinice primaoca.
+
+- id: REQ-SW-938
+  name: Održavanje i zaštita poslate jedinice
+  status: In Review
+  refines: REQ-045
+  description: >
+    Issue #426. Troškovi plate i održavanja pripadaju pošiljaocu. Odred primaoca je izuzet iz upravljanja
+    generala i ministra odbrane primaoca. Ručne izmjene sastava i opreme odreda su blokirane.
+
+- id: REQ-SW-939
+  name: Povratak jedinice na zahtjev pošiljaoca
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #426. Pošiljalac može vratiti aktivnu poslatu jedinicu. Izlazak iz bitke i povratak upisuju se u
+    jednoj transakciji. Jedinica se vraća s preostalim ljudstvom i naoružanjem u izvornu vojsku, ili u
+    odgovarajuću vojsku pošiljaoca ako izvorna više ne postoji.
+
+- id: REQ-SW-940
+  name: Automatski povratak i evidencija poslatih jedinica
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #426. Prestanak saveza, međusobni rat ili nestanak jedne od država pokreće povratak aktivne jedinice.
+    Evidencija čuva ishod i razlog okončanja. Potpuno uništena jedinica se bilježi kao izgubljena.
+
 - id: REQ-SW-941
   name: Dozvoljeni gradovi mobilizacije
   status: In Review

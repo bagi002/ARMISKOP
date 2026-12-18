@@ -12,7 +12,7 @@ async function bootstrapAiState(simulationId, stateId, { createArmy = true } = {
     throw Object.assign(new Error('Drzava nije AI drzava u ovoj partiji.'), { statusCode: 400 });
   }
   const [state] = await all('SELECT name FROM simulation_states WHERE simulation_id = ? AND id = ?;', [simulationId, stateId]);
-  const armies = await all('SELECT id FROM simulation_armies WHERE simulation_id = ? AND state_id = ?;', [simulationId, stateId]);
+  const armies = await all('SELECT id FROM simulation_armies WHERE simulation_id = ? AND state_id = ? AND is_allied_deployment = 0;', [simulationId, stateId]);
   const createdArmy = createArmy && armies.length === 0;
   if (createdArmy) await createSimulationArmyRecord(simulationId, { name: `Vojska ${state?.name ?? stateId}`, stateId });
   await bootstrapStateMilitaryAi(simulationId, stateId, await findSimulationTurnNumber(simulationId));

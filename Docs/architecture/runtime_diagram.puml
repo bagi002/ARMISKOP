@@ -6030,4 +6030,16 @@ participant "Mir / kraj rata" as Peace944
 participant "finalizeMapWarChanges" as Finalize944
 Peace944 -> Finalize944 : poslije izlazaka, razgranicenja i odredbi
 Finalize944 -> Finalize944 : drzalac i vlasnik ikad u ratu -> priznaj; nikad -> okupacija dok drzalac ratuje, zatim povratak vlasniku
+
+' Issue #426: jedinica kod saveznika (REQ-SW-936..940)
+actor "Igrač pošiljalac" as AlliedPlayer936
+participant "alliedDeploymentService" as AlliedService936
+participant "deploymentReturnService" as AlliedReturn939
+participant "Odred i evidencija" as AlliedRepo936
+AlliedPlayer936 -> AlliedService936 : pošalji jedinicu izabranom savezniku
+AlliedService936 -> AlliedService936 : provjeri savez, primaoca i stanje jedinice
+AlliedService936 -> AlliedRepo936 : premjesti jedinicu i upiši pošiljaoca
+AlliedPlayer936 -> AlliedService936 : zatraži povratak
+AlliedService936 -> AlliedReturn939 : vrati jedinicu
+AlliedReturn939 -> AlliedRepo936 : u transakciji oslobodi angažovanje, vrati jedinicu i upiši ishod
 @enduml

@@ -29,7 +29,7 @@ const EXECUTORS = Object.freeze({
 async function listGeneralArmies(simulationId) {
   return all(
     `SELECT DISTINCT m.state_id, m.army_id FROM simulation_mandates m
-     INNER JOIN simulation_armies a ON a.id = m.army_id AND a.state_id = m.state_id
+     INNER JOIN simulation_armies a ON a.id = m.army_id AND a.state_id = m.state_id AND a.is_allied_deployment = 0
      WHERE m.simulation_id = ? AND m.army_id IS NOT NULL AND m.enabled = 1 AND m.option_key LIKE 'general.%'
      ORDER BY m.army_id ASC;`,
     [simulationId]

@@ -2,17 +2,25 @@ import { all, run } from '../config/database.js';
 import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
 import { ARMY_ZONE, resolveGroupZone } from '../../../shared/weapons/armyReserveGroups.js';
 import { resolveSoldierSalary } from '../../../shared/weapons/unitFormationPolicy.js';
+import { loadDeploymentPayers } from './alliedDeployment/alliedDeploymentRepository.js';
 import { recordStateExpense } from './simulationStateExpenseRepository.js';
 
 // Plate vojnika (REQ-SW-320): aktivna jedinica puna plata, rezervni sastav 20%; zona Rezerve nema ljude.
-// Plata se placa iz budzeta vojske kojoj jedinica pripada (REQ-SW-383).
+// Plata se placa iz budzeta vojske kojoj jedinica pripada (REQ-SW-383); jedinicu poslatu savezniku i dalje
+// placa vojska posiljaoca (REQ-SW-939).
 async function listStaffedUnits(simulationId) {
-  return all(
+  const units = await all(
     `SELECT g.id, g.personnel, g.army_id, a.state_id FROM simulation_army_groups g
      INNER JOIN simulation_armies a ON a.id = g.army_id
      WHERE g.simulation_id = ? AND g.personnel > 0;`,
     [simulationId]
   );
+  const payers = await loadDeploymentPayers(simulationId);
+  if (!payers.size) return units;
+  return units.map((unit) => {
+    const payer = payers.get(Number(unit.id));
+    return payer ? { ...unit, army_id: payer.armyId, state_id: payer.stateId } : unit;
+  });
 }
 
 // Map armyId -> { stateId, amount }.

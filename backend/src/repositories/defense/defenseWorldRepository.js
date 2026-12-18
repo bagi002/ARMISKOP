@@ -43,8 +43,9 @@ async function loadGeneralTouched(stateId) {
   return new Set(rows.map((row) => Number(row.army_id)));
 }
 
+// Vojska poslatih saveznickih jedinica nije u nadleznosti ministra (REQ-SW-938).
 async function loadDefenseArmies(simulationId, stateId, context, cityRows, ownStates) {
-  const rows = await all('SELECT id, state_id, name, base_city_id FROM simulation_armies WHERE simulation_id = ? AND state_id = ? ORDER BY id ASC;', [simulationId, stateId]);
+  const rows = await all('SELECT id, state_id, name, base_city_id FROM simulation_armies WHERE simulation_id = ? AND state_id = ? AND is_allied_deployment = 0 ORDER BY id ASC;', [simulationId, stateId]);
   const touched = await loadGeneralTouched(stateId);
   const armies = [];
   for (const row of rows) {

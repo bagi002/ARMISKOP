@@ -6,6 +6,7 @@ import { conflictError, validationError } from './warErrors.js';
 import { ensureObjectPayload, parsePositiveInteger } from './simulationWarValidation.js';
 import { withTurnReadCache } from '../config/turnReadCache.js';
 import { parseExpectedTurnNumber, runTurnExclusive } from './simulationTurnGuard.js';
+import { returnInvalidDeploymentsSafely } from './alliedDeployment/deploymentReturnService.js';
 import { withdrawForeignParticipantsBeforeBattles } from './independenceWar/independenceForeignWithdrawalService.js';
 
 function normalizeLossEntries(value, label) {
@@ -77,6 +78,8 @@ async function getNextTurnBattlePreviewRecord(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   // Pregled za odobravanje ne smije nuditi bitke koje ce povlacenje trece drzave zatvoriti (Issue #409).
   await withdrawForeignParticipantsBeforeBattles(simulationId);
+  // Poslate jedinice bez vazeceg saveza se vracaju prije bitaka (REQ-SW-940).
+  await returnInvalidDeploymentsSafely(simulationId);
   const timeline = await resolveNextTurnTimeline(simulationId);
 
   return {
@@ -104,6 +107,8 @@ async function runNextTurn(simulationId, battleApprovals) {
   await catchUpAiTurnPhases(simulationId);
   // Treca drzava izlazi prije obracuna bitaka, ne tek u AI fazama poslije njega (REQ-SW-906, Issue #409).
   await withdrawForeignParticipantsBeforeBattles(simulationId);
+  // Poslate jedinice bez vazeceg saveza se vracaju prije bitaka (REQ-SW-940).
+  await returnInvalidDeploymentsSafely(simulationId);
   if (!battleApprovals) {
     const { nextTurnNumber } = await resolveNextTurnTimeline(simulationId);
     const pendingBattles = await listNextTurnBattleProposals(simulationId, nextTurnNumber);

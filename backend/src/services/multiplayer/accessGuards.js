@@ -11,6 +11,7 @@ import {
   listWarParticipantOwners,
   playerOwnsConfederationMember
 } from '../../repositories/simulationOwnershipRepository.js';
+import { findDeployedGroupSender } from '../../repositories/alliedDeployment/alliedDeploymentRepository.js';
 
 const GM_DISABLED = 'GM alati su iskljuceni u ovoj partiji.';
 const NOT_OWNER = 'Ovim upravlja drugi igrac.';
@@ -46,6 +47,12 @@ const paramStateOrConfederationMember = (key = 'stateId') => async (ctx) => {
 };
 const bodyStates = (key) => ownedBy(findStatePlayer, (ctx) => ctx.body?.[key]);
 const paramArmy = ownedBy(findArmyPlayer, (ctx) => ctx.params.armyId);
+// Naredjenje jedinici daje njen vlasnik, a jedinici poslatoj savezniku samo posiljalac (REQ-SW-937).
+const paramUnitCommander = async (ctx) => {
+  const senderStateId = await findDeployedGroupSender(ctx.simulationId, Number(ctx.params.groupId));
+  if (senderStateId === null) return paramArmy(ctx);
+  return (await findStatePlayer(ctx.simulationId, senderStateId)) === ctx.playerId ? null : 'Ovu jedinicu je poslao saveznik i on joj daje naredjenja.';
+};
 const paramCity = ownedBy(findCityPlayer, (ctx) => ctx.params.cityId);
 const paramCityConfederation = ownedBy(findCityConfederationPlayer, (ctx) => ctx.params.cityId);
 // Ulaganje koje placa konfederacija pokrece igrac konfederacije, ostalo vlasnik grada (REQ-SW-461).
@@ -118,6 +125,7 @@ export {
   paramState,
   paramStateOrConfederationMember,
   paramTender,
+  paramUnitCommander,
   playerInBattle,
   playerInWar,
   sideGroups,

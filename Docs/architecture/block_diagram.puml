@@ -3687,4 +3687,14 @@ MobGeneral943 --> MobPolicy941
 component "simulationMapFinalizeRepository.finalizeMapWarChanges" as MapFinalize944
 component "shared/map/warChangeSettlement" as WarChange944
 MapFinalize944 --> WarChange944 : priznaj / vrati / zadrzi
+
+' Issue #426: jedinica kod saveznika (REQ-SW-936..940)
+component "MapUnitDeployment / AlliedDeploymentsCard" as AlliedUi936
+component "alliedDeploymentService" as AlliedService936
+component "deploymentReturnService" as AlliedReturn939
+component "Odred primaoca i evidencija slanja" as AlliedRepo936
+AlliedUi936 --> AlliedService936 : izbor saveznika, slanje i povratak
+AlliedService936 --> AlliedRepo936 : jedinica, primalac i komandant
+AlliedService936 --> AlliedReturn939 : ručni povratak
+AlliedReturn939 --> AlliedRepo936 : povratak i ishod
 @enduml

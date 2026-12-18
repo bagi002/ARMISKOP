@@ -65,7 +65,7 @@ async function findMemberRules(simulationId, stateId) {
 }
 
 async function countStateArmies(simulationId, stateId) {
-  const [row] = await all('SELECT COUNT(*) AS total FROM simulation_armies WHERE simulation_id = ? AND state_id = ?;', [simulationId, stateId]);
+  const [row] = await all('SELECT COUNT(*) AS total FROM simulation_armies WHERE simulation_id = ? AND state_id = ? AND is_allied_deployment = 0;', [simulationId, stateId]);
   return Number(row?.total ?? 0);
 }
 
@@ -83,7 +83,7 @@ async function listConfederationRules(simulationId, confederationStateId) {
   const rows = await all(
     `SELECT scm.member_state_id, s.name, scm.contribution_percent, scm.un_allowed, scm.army_allowed, scm.army_limit, scm.weapon_limits, scm.university_control, scm.foreign_autonomy,
             scm.power_focus, scm.independence_stance, scm.power_bias, scm.independence_desire,
-            (SELECT COUNT(*) FROM simulation_armies a WHERE a.simulation_id = scm.simulation_id AND a.state_id = scm.member_state_id) AS army_count,
+            (SELECT COUNT(*) FROM simulation_armies a WHERE a.simulation_id = scm.simulation_id AND a.state_id = scm.member_state_id AND a.is_allied_deployment = 0) AS army_count,
             (SELECT COALESCE(SUM((${armySoldiersSql('a.id')})), 0) FROM simulation_armies a
               WHERE a.simulation_id = scm.simulation_id AND a.state_id = scm.member_state_id) AS soldier_count,
             (SELECT COUNT(*) FROM simulation_un_memberships m WHERE m.simulation_id = scm.simulation_id AND m.state_id = scm.member_state_id) AS un_member

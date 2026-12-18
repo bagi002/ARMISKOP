@@ -74,37 +74,39 @@ async function resolveRemainingSideStrength(battleId, side) {
 
 // Bitka susreta (REQ-SW-356): povucene jedinice dobijaju dobrovoljno povlacenje bar retreatKm od centra
 // (i kada dolazi iz naredjenja "Povlacenje" sa mape); strana bez jedinica gubi.
-async function withdrawBattleUnits(simulationId, warId, battleId, payload, { assignRetreat = true } = {}) {
-  return withTransaction(async () => {
-    const { simulation, battleRow } = await loadActiveBattleContext(
-      simulationId,
-      warId,
-      battleId,
-      payload.expectedVersion
-    );
-    const engagementRows = await listActiveBattleEngagements(battleId);
-    const selectedEngagements = validateActiveSideEngagements(engagementRows, payload.side, payload.groupIds);
+async function applyBattleWithdrawal(simulationId, warId, battleId, payload, { assignRetreat = true } = {}) {
+  const { simulation, battleRow } = await loadActiveBattleContext(
+    simulationId,
+    warId,
+    battleId,
+    payload.expectedVersion
+  );
+  const engagementRows = await listActiveBattleEngagements(battleId);
+  const selectedEngagements = validateActiveSideEngagements(engagementRows, payload.side, payload.groupIds);
 
-    await releaseSelectedEngagements(selectedEngagements, simulation.turnNumber);
-    const isContact = battleRow.origin === 'contact';
-    if (isContact && assignRetreat) {
-      await assignBattleRetreats(simulationId, {
-        groupIds: payload.groupIds, centerCell: Number(battleRow.map_center_cell), battleId: Number(battleRow.id), forced: false
-      });
-    }
+  await releaseSelectedEngagements(selectedEngagements, simulation.turnNumber);
+  const isContact = battleRow.origin === 'contact';
+  if (isContact && assignRetreat) {
+    await assignBattleRetreats(simulationId, {
+      groupIds: payload.groupIds, centerCell: Number(battleRow.map_center_cell), battleId: Number(battleRow.id), forced: false
+    });
+  }
 
-    const remainingStrength = await resolveRemainingSideStrength(battleId, payload.side);
-    const completionReason = `${payload.side}_withdrawal`;
+  const remainingStrength = await resolveRemainingSideStrength(battleId, payload.side);
+  const completionReason = `${payload.side}_withdrawal`;
 
-    if (remainingStrength.engagementCount === 0 || remainingStrength.weaponQuantity === 0) {
-      if (isContact) await settleContactBattle(battleRow, { completionReason, simulation, loserRole: payload.side });
-      else await settleBattle(battleRow, { completionReason, simulation });
-    } else {
-      await bumpBattleVersion(battleId);
-    }
+  if (remainingStrength.engagementCount === 0 || remainingStrength.weaponQuantity === 0) {
+    if (isContact) await settleContactBattle(battleRow, { completionReason, simulation, loserRole: payload.side });
+    else await settleBattle(battleRow, { completionReason, simulation });
+  } else {
+    await bumpBattleVersion(battleId);
+  }
 
-    return Number(battleRow.id);
-  });
+  return Number(battleRow.id);
 }
 
-export { resolveRemainingSideStrength, validateActiveSideEngagements, withdrawBattleUnits };
+function withdrawBattleUnits(simulationId, warId, battleId, payload, options) {
+  return withTransaction(() => applyBattleWithdrawal(simulationId, warId, battleId, payload, options));
+}
+
+export { applyBattleWithdrawal, resolveRemainingSideStrength, validateActiveSideEngagements, withdrawBattleUnits };

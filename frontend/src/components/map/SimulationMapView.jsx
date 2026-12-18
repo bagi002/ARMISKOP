@@ -108,6 +108,8 @@ function SimulationMapView({
     if (target?.kind === 'battle') return onBattleSelect?.(target.battle);
     return setSelection(resolveMapSelection(target));
   };
+  // Jedinici kod saveznika njegovi gradovi i baze vaze kao svoji (REQ-SW-937).
+  const menuStateIds = new Set([...ownStateIds, ...mapUnits.commandable.map((node) => Number(node.stateId))]);
   const handleContextMenu = (target, point) => setMenu(mapUnits.commandable.length ? { target, x: point.x, y: point.y } : null);
 
   let floatingPanel = <MapSelectionPanel selection={selection} record={record} legend={legend} simulationId={simulationId} onClose={() => setSelection(null)} />;
@@ -146,7 +148,7 @@ function SimulationMapView({
           <MapLegend entries={legend} highlightKey={highlightKey} onHover={setHighlightKey} hasHatch={model.hatchPaths.length > 0}
             hasBattles={(record.battles?.length ?? 0) > 0} hasFog={Boolean(record.fog)} hasGuerrilla={areUnitsVisible && mapUnits.nodes.some((node) => node.isGuerrilla)} onClose={view.toggleLegend} />
         ) : null}
-        {areUnitsVisible ? <MapUnitContextMenu menu={menu} ownStateIds={ownStateIds} airborneOnly={mapUnits.isAirOnly} onAction={mapUnits.issue} onClose={() => setMenu(null)} /> : null}
+        {areUnitsVisible ? <MapUnitContextMenu menu={menu} ownStateIds={menuStateIds} airborneOnly={mapUnits.isAirOnly} onAction={mapUnits.issue} onClose={() => setMenu(null)} /> : null}
       </CanvasMapFrame>
     </div>
   );

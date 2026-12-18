@@ -88,12 +88,14 @@ function findTenderPlayer(simulationId, tenderId) {
   return findProcurementPlayer('simulation_procurement_tenders', simulationId, tenderId);
 }
 
+// Jedinicom poslatom savezniku upravlja igrac posiljaoca (REQ-SW-937).
 async function listGroupPlayers(simulationId, groupIds) {
   if (groupIds.length === 0) return [];
   const rows = await all(
     `SELECT sag.id, ss.player_id FROM simulation_army_groups sag
      INNER JOIN simulation_armies sa ON sa.id = sag.army_id
-     INNER JOIN simulation_states ss ON ss.id = sa.state_id
+     LEFT JOIN simulation_allied_deployments dep ON dep.group_id = sag.id AND dep.status = 'active'
+     INNER JOIN simulation_states ss ON ss.id = COALESCE(dep.sender_state_id, sa.state_id)
      WHERE sag.simulation_id = ? AND sag.id IN (${groupIds.map(() => '?').join(',')});`,
     [simulationId, ...groupIds]
   );
