@@ -7982,8 +7982,18 @@ CanvasMapRenderer335 ..|> MapRenderer335
 CanvasMapRenderer335 ..> MapStaticLayer341
 CanvasMapRenderer335 ..> MapZoomLevels340
 CanvasMapRenderer335 ..> MapPick341
-CanvasMapRenderer335 ..> UnitSymbolCanvas334 : jedinice
-CanvasMapRenderer335 ..> UnitDisplayGroups340
+class MapUnitPainter341 <<frontend>> {
+  +paintUnits(ctx, scene, view)
+  +findUnitEntryAt(view, x, y, padding)
+}
+class UnitSpriteCache341 <<frontend>> {
+  +drawUnitSprite(ctx, scene, entry, placement)
+}
+CanvasMapRenderer335 ..> MapUnitPainter341
+MapPick341 ..> MapUnitPainter341
+MapUnitPainter341 ..> UnitDisplayGroups340
+MapUnitPainter341 ..> UnitSpriteCache341
+UnitSpriteCache341 ..> UnitSymbolCanvas334
 MapDecor336 ..> TerrainField336
 MapDecor336 ..> RiverNetwork336
 MapDecor336 ..> LandscapeDecor337

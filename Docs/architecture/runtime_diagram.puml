@@ -6020,13 +6020,18 @@ Chron921 -> Fmt921 : peaceDetailLines(payload) (samo postojeca polja)
 Chron921 -> Ui923 : story {body, details}
 Ui923 -> Ui923 : naslov kutije po vrsti vijesti
 ' Issue #414: polozaj simbola formacije (REQ-SW-924, REQ-SW-925)
-participant "mapMarkerPainter" as Painter924
+participant "mapUnitPainter" as Painter924
 participant "groupUnitsForDisplay" as Group924
 participant "resolveFormationAnchor" as Anchor924
 Painter924 -> Group924 : scene.units, nivo, { grid, ownerByCell: scene.holderByCell }
 Group924 -> Anchor924 : teziste, clanovi, stateId
 Anchor924 -> Anchor924 : teziste svoje -> isto; inace najblize kontrolisana celija (prstenovi); sve tudje -> najblize jedinica
 Anchor924 --> Group924 : {x, y}
+participant "mapPick" as MapPick341
+participant "unitSpriteCache" as UnitSprites341
+Painter924 -> Painter924 : kes oznaka po sceni i nivou zuma
+Painter924 -> UnitSprites341 : nacrtaj vidljivu oznaku
+MapPick341 -> Painter924 : nadji najgornju oznaku bez izmjene redoslijeda
 
 ' Issue #427: grad mobilizacije nove jedinice (REQ-SW-941..943)
 participant "ArmyGroupEditorModal" as Form942
