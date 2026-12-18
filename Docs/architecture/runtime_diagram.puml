@@ -3394,6 +3394,7 @@ end
 group REQ-SW-503 trka u naoruzanju
   Backend -> Backend : loadGeneralWorld -> jedinice sa personnel i categories
   Backend -> Backend : resolveArmsRace -> snaga, ljudstvo, kategorije (po celiji i prema susjedima)
+  Backend -> Backend : resolveRivalTarget (REQ-SW-886) -> cilj snage prema jakom susjedu slicne velicine (teritorija >= 60%), korak najvise +20%
   Backend -> Backend : resolveForceTarget -> max(manjak snage, ljudstva, kategorija, osnove)
   Backend -> Backend : planForceUnits -> rod sa najvecim zaostatkom; isObtainable (ponuda ili Rezerva+ugovori >= min jedinica)
 end

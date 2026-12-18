@@ -2936,6 +2936,8 @@ General popunjava jedinice iz Rezerve kada im fali bilo koja kategorija naoruzan
 
 Trka u naoruzanju: general prati druge drzave i susjede ne samo po poenima, nego i po broju ljudi i po svakoj kategoriji teskog naoruzanja (tenkovi, oklop, artiljerija, PVO, helikopteri, avioni); nove jedinice su rodovi koji najvise zaostaju, a rod bez ponude na marketu i bez dovoljno naoruzanja u Rezervi i ugovorima ne ulazi u plan, pa novac vojske ne ostaje neiskoriscen. Kupovina i regrutacija u izvjestaju navode u cemu drzava zaostaje (imamo/cilj) (REQ-SW-503).
 
+Rival u trci naoruzanja (Issue #367, REQ-SW-886): drzava u miru postepeno prati jaku susjednu silu slicne velicine (teritorija bar 60% njene, odnos ispod 40): cilj je 85% snage rivala (100% kod neprijateljskog odnosa) puta odnos teritorija, a jedan korak trazi najvise +20% iznad sadasnje snage. Mala drzava ne juri mnogo vecu (npr. Makedonija Grcku).
+
 General raspisuje tender samo kada za kategoriju nema nijedne ponude na marketu i odmah sam bira ponudu (prvo gotov proizvod, pa razvoj novog modela); bez prihvatljive ponude tender ceka rok (REQ-SW-504).
 
 Ministar odbrane racuna odnos snaga prema neprijatelju po poenima i po ljudstvu; kontranapad tek kada je drzava jaca po oba (REQ-SW-505).

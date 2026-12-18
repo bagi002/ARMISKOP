@@ -16024,3 +16024,19 @@
     ispod svojih obaveza ciklusa, a kasa sa namjenskom rezervom
     (REQ-SW-736) zadrzava svoj procenat. Pri rastu priliva pravilo ne vazi.
     Biljeska odluke budzeta navodi sacuvani iznos i smanjenja.
+- id: REQ-SW-886
+  name: Trka u naoruzanju prema jakom susjedu slicne velicine
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #367 (povezano #360). Dopuna REQ-SW-503. U cilju snage
+    (resolveArmsRace) pored prosjeka po celiji i udjela prosjeka susjeda
+    vazi i cilj rivala (resolveRivalTarget, shared/military/armsRivalPolicy):
+    rival je susjedna sila (konfederacija sa clanicama ili drzava) koja nije
+    prijateljska (odnos < 40), a teritorija drzave je bar 60% njene. Cilj je
+    85% snage rivala (100% kada je odnos <= -20) puta min(1, odnos
+    teritorija); bira se rival sa najvecim ciljem. Cilj vazi samo kada je
+    veci od sadasnje snage, a jedan korak trazi najvise 20% iznad sadasnje
+    snage (postepeno sustizanje). Mala drzava ne juri mnogo vecu (npr.
+    Makedonija Grcku), a postojeca ogranicenja (najvise 3 nove jedinice po
+    potezu, granica zelje budzeta) ostaju.
