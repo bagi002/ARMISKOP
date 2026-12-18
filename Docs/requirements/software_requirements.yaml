@@ -7137,6 +7137,9 @@
     srafura, granice, obala) kesira se u offscreen canvas po stepenu zuma
     (razmjera x2, najvise 4096 piksela po strani); slojevi detalja su
     Path2D napravljeni jednom po sceni i crtaju se samo kada su vidljivi.
+    Issue #434. Grupisanje i priprema simbola jedinica kesiraju se po sceni i nivou zuma.
+    Crtaju se vidljive oznake, uz ogranicen kes rasterskih simbola po sadrzaju i gustini piksela.
+    Pogodak misa koristi istu geometriju i bira najgornju oznaku bez promjene redoslijeda crtanja.
     Detalji se racunaju jednom po mapi i gradovima. Kriterijum: glatko
     pomjeranje i zum (najmanje 50 fps) na mapi od 20.000 celija sa 500
     jedinica na prosjecnom laptopu; ako se ne ispuni, prelazi se na WebGL
