@@ -1,11 +1,12 @@
 import { planPeaceAirDeployment, planWarAirRebase } from './generalAirPlanner.js';
 import { resolveEffectiveGoals } from './generalGoals.js';
-import { isSameGeneralOrder, resolveFreeBlocks } from './generalBlocks.js';
+import { isSameGeneralOrder, resolveFreeBlocks, toUnitBlocks } from './generalBlocks.js';
 import { distanceKm, sumStrengthNear, THREAT_RADIUS_KM } from './generalGeometry.js';
 import { buildGoalSectors } from './generalSectorPlanner.js';
 import { planBattles } from './generalBattlePlanner.js';
 import { planPeaceDeployment } from './generalPeacePlanner.js';
 import { planGuerrillaMoves } from './generalGuerrillaPlanner.js';
+import { planInsurgentMoves } from './generalInsurgentPlanner.js';
 import { splitInternalSecurity } from './generalInternalSecurity.js';
 import { unrestNote } from './generalMemberUnrest.js';
 import { ARRIVED_KM, assignSectors, moveAction } from './generalSectorAssign.js';
@@ -34,16 +35,6 @@ function reserveOrders(world, reserve) {
   if (world.baseCell === null) return [];
   return reserve.filter((block) => distanceKm(world, block.cell, world.baseCell) > ARRIVED_KM)
     .map((block) => moveAction(block, world.baseCell, 'Rezerva: povratak u bazni grad'));
-}
-
-// Issue #232: u miru svaka jedinica (bataljon) dobija svoj garnizon; formacija (brigada, divizija, armija)
-// je teritorijalna (generalHierarchyPlanner), pa se ne seli cijela u jedan grad.
-function toUnitBlocks(world, blocks) {
-  const units = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
-  return blocks.flatMap((block) => (block.unitIds.length === 1 ? [block] : block.unitIds.map((id) => {
-    const unit = units.get(id);
-    return { id, unitIds: [id], cell: unit.cell, strength: unit.strength, kind: block.kind, zone: unit.zone };
-  })));
 }
 
 function peaceOrders(world, pool, goals, notes) {
@@ -93,6 +84,8 @@ function peaceOrders(world, pool, goals, notes) {
 function planMoveFight(world, params) {
   // Vlada u egzilu: gerila izbjegava bitke umjesto rasporeda po sektorima (REQ-SW-701).
   if (world.guerrilla) return planGuerrillaMoves(world, params);
+  // Ustanicka drzava u ratu iz ustanka: pokriva gradove, izbjegava velike bitke (REQ-SW-882).
+  if (world.insurgency && world.enemyStates.size > 0) return planInsurgentMoves(world, params);
   const goals = resolveEffectiveGoals(world.goals);
   const pool = resolveFreeBlocks(world);
   const freeIds = new Set(pool.flatMap((block) => block.unitIds));

@@ -75,7 +75,7 @@ function planRecruit(army, params) {
   });
   // Oslabljene jedinice: prvo ljudi do formacije (puske stizu refill-om posle staff), inace min(formacija, puske) (REQ-SW-561).
   const additions = units.map((group) => {
-    const formation = resolveDefaultPersonnel(group.unitType);
+    const formation = resolveDefaultPersonnel(group.unitType, army.formationScale);
     const rifles = group.counts.small_arms ?? 0;
     const target = Math.min(formation, riflesExpected ? formation : rifles);
     const add = target > group.personnel && target >= PERSONNEL_LIMITS.min ? target - group.personnel : 0;
@@ -122,7 +122,7 @@ function planNewUnits(army, params, salaryStart, result) {
     const need = planned ? null : resolveReserveSoldierNeeds(reserve)
       .filter((entry) => entry.soldiers >= PERSONNEL_LIMITS.min && (!AIR_UNIT_TYPES.includes(entry.unitType) || canFormAirBranch(army.branchPoints))).sort((left, right) => score(right) - score(left))[0];
     // Puske cekaju tesko naoruzanje planiranih rodova; samo visak preko njihovih vojnika postaje pjesadija (REQ-SW-515).
-    const surplus = rifles - queue.reduce((sum, type) => sum + resolveDefaultPersonnel(type), 0);
+    const surplus = rifles - queue.reduce((sum, type) => sum + resolveDefaultPersonnel(type, army.formationScale), 0);
     const waiting = !planned && !need && army.forceUnits?.length && !queue.includes('infantry');
     if (waiting && surplus < params.newUnitMinRifles) {
       if (!result.actions.some((action) => action.kind === 'newUnit')) {
@@ -132,7 +132,7 @@ function planNewUnits(army, params, salaryStart, result) {
     }
     const unitType = planned?.unitType ?? need?.unitType ?? 'infantry';
     const rifleLimit = waiting ? surplus : rifles;
-    const personnel = Math.min(resolveDefaultPersonnel(unitType), rifleLimit, planned?.capacity ?? Infinity, Math.floor(salaryLeft / SOLDIER_SALARY.active));
+    const personnel = Math.min(resolveDefaultPersonnel(unitType, army.formationScale), rifleLimit, planned?.capacity ?? Infinity, Math.floor(salaryLeft / SOLDIER_SALARY.active));
     if (personnel < PERSONNEL_LIMITS.min) {
       result.skipped.push('Nova jedinica: nema budzeta za plate');
       break;

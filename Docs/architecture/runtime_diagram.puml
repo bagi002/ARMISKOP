@@ -5716,4 +5716,27 @@ loop primljena preporuka, potez >= checkTurn, bez ishoda
 end
 Compliance876 --> Turn876 : tekstovi -> izvjestaj premier.budget KF
 
+' REQ-SW-881..884: gradjanski rat (Issue #356)
+participant "aiTurnPhasesService" as Ai881
+participant "exileBudgetService" as ExileBudget883
+participant "generalPlanService" as GeneralPlan881
+participant "generalMoveFightPlanner" as MoveFight882
+participant "generalInsurgentPlanner" as Insurgent882
+participant "simulationEconomyTurnRepository" as EconomyTurn884
+participant "insurgencyRepository" as Insurgency881
+Ai881 -> ExileBudget883 : applyExileBudgetTurn
+ExileBudget883 -> Insurgency881 : listActiveInsurgencies
+ExileBudget883 -> ExileBudget883 : planExileBudgetTransfers(insurgent) - visak kasa u Vojsku
+GeneralPlan881 -> Insurgency881 : loadInsurgency (loadPlanningWeaponRoom)
+GeneralPlan881 -> GeneralPlan881 : army.formationScale 0.5 (regrutacija, reorganizacija)
+GeneralPlan881 -> MoveFight882 : planMoveFight(world)
+alt vlada u egzilu (world.guerrilla)
+  MoveFight882 -> MoveFight882 : planGuerrillaMoves - po jedan bataljon u grad ustanka
+else ustanicka drzava u ratu (world.insurgency)
+  MoveFight882 -> Insurgent882 : planInsurgentMoves
+  Insurgent882 -> Insurgent882 : bitke (odnos < 1: povlacenje), garnizoni, napad na slabe gradove, pojacanja
+end
+EconomyTurn884 -> Insurgency881 : listActiveInsurgencies
+EconomyTurn884 -> EconomyTurn884 : resolveCityPopulationTurn(insurgencies) - kanal 5, bez egzodusa iz gradova ustanika
+
 @enduml

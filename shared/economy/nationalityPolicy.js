@@ -53,16 +53,23 @@ function reconcileComposition(composition, population, homeNationality) {
   return next;
 }
 
-// Jedan kanal selidbe: grupe { sources: [{ index, count }], destinations: [{ index, weight }] }.
+// Filter nacionalnosti grupe (REQ-SW-884): { only: id } seli samo taj narod, { except: id } sve osim njega.
+function filterComposition(composition, nationality) {
+  if (!nationality) return composition;
+  const matches = (id) => (nationality.only !== undefined ? Number(id) === Number(nationality.only) : Number(id) !== Number(nationality.except));
+  return new Map([...composition].filter(([id]) => matches(id)));
+}
+
+// Jedan kanal selidbe: grupe { sources: [{ index, count }], destinations: [{ index, weight }], nationality? }.
 // Odseljeni se uzimaju iz trenutnog sastava izvora, a skup grupe deli odredistima po tezini.
 function applyMigrationChannel(working, arrivals, groups) {
   const emigrants = working.map(() => 0);
   const immigrants = working.map(() => 0);
-  groups.forEach(({ sources, destinations }) => {
+  groups.forEach(({ sources, destinations, nationality }) => {
     if (sources.length === 0 || destinations.length === 0) return;
     const pool = new Map();
     sources.forEach(({ index, count }) => {
-      const taken = takeFromComposition(working[index], count);
+      const taken = takeFromComposition(filterComposition(working[index], nationality), count);
       addToComposition(working[index], taken, -1);
       addToComposition(pool, taken);
       emigrants[index] += compositionTotal(taken);
