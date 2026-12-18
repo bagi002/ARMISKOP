@@ -30,6 +30,7 @@ function blockerInput(world, state, premierWorld, context, landlessIds) {
     allies: premierWorld.allies,
     pactIds: pactPartners(context.nonAggression, movementId),
     landlessIds,
+    foreignWarEnemyIds: state.foreignWarEnemyIds,
     joinableEnemyIds: new Set(state.wars.flatMap((war) => war.enemies))
   };
 }

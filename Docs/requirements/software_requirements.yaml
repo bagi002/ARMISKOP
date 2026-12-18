@@ -16523,8 +16523,8 @@
     stvorena drzava je strana A, meta strana B, a pozivi saveznicima i ulazak KF mete idu postojecim pravilima.
     Maticna drzava ne ulazi u rat. GET national-support vraca requests.movements[].declareWar { blocker, targets
     [{ stateId, name, sponsorAtWar, outlook { score, label, reason } }] }. Kartica "Udji u rat" u tabu Zahtjevi ima
-    jedan izbor podijeljen na "U ratu sa nama" (ratovi maticne drzave i njeni neprijatelji kojima se objavljuje
-    zaseban rat) i "Ostale drzave"; procjena i razlog se vide prije slanja, slanje trazi potvrdu, a razlog
+    jedan izbor podijeljen na "U ratu sa nama" (ratovi maticne drzave; neprijatelj iz rata za nezavisnost ili
+    ustanka se ne nudi ni za zaseban rat, REQ-SW-905) i "Ostale drzave"; procjena i razlog se vide prije slanja, slanje trazi potvrdu, a razlog
     odbijanja se prikazuje u poruci i istoriji zahtjeva.
 - id: REQ-SW-905
   name: Trece drzave ne ulaze u ratove za nezavisnost i ustanke

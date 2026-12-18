@@ -75,6 +75,9 @@ async function loadMovementRequestState(world, movement) {
     // U rat za nezavisnost/ustanak treca drzava ne ulazi (REQ-SW-905), pa se ne nudi.
     wars: world.sponsorWars.filter((war) => !inWar.has(war.warId) && !war.enemies.includes(movement.id)
       && !isForeignTo(world.independenceWarRules, war.warId, movement.id)),
+    // Protiv neprijatelja iz takvog rata ne moze ni zasebnim ratom: zaobislo bi REQ-SW-905 (REQ-SW-932).
+    foreignWarEnemyIds: new Set(world.sponsorWars
+      .filter((war) => isForeignTo(world.independenceWarRules, war.warId, movement.id)).flatMap((war) => war.enemies)),
     enemyIds: new Set(movementWars.flatMap((war) => war.enemies)),
     atWar: movementWars.length > 0,
     civilBalance: CIVIL_POTS.reduce((sum, key) => sum + Math.max(0, Number(pots[key]) || 0), 0),

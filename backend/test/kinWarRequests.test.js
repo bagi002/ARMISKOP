@@ -60,9 +60,9 @@ test('nemoguce mete: ona sama, blok maticne, ista KF, rat, savez (i sa KF mete),
   const membersOf = new Map([[10, [1, 3]], [20, [2, 4]], [30, [6]]]);
   const input = {
     movementId: 2, sponsorId: 1, confederationOf, membersOf, enemies: new Set([7]), allies: new Set([30]),
-    pactIds: new Set([8]), landlessIds: new Set([9]), joinableEnemyIds: new Set([11])
+    pactIds: new Set([8]), landlessIds: new Set([9]), joinableEnemyIds: new Set([11]), foreignWarEnemyIds: new Set([13])
   };
-  [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 20].forEach((targetId) => assert.ok(resolveKinWarTargetBlocker({ ...input, targetId }), `meta ${targetId}`));
+  [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, 20].forEach((targetId) => assert.ok(resolveKinWarTargetBlocker({ ...input, targetId }), `meta ${targetId}`));
   assert.equal(resolveKinWarTargetBlocker({ ...input, targetId: 12 }), null);
 });
 
@@ -103,6 +103,19 @@ test('saveznik i neprijatelj iz naseg rata se ne nude za objavu; pakt ostaje mog
   const current = await option();
   assert.equal(current.wars.length, 1);
   assert.deepEqual(current.declareWar.targets, []);
+});
+
+test('neprijatelj iz ustanka u koji treca drzava ne smije se ne nudi ni za zaseban rat (#398)', async () => {
+  const { id, ids, ask, option } = await setup();
+  const warId = await insertSimulationWar(id, war(ids.Maticna, ids.Treca));
+  await run(
+    'INSERT INTO simulation_uprisings (simulation_id, state_id, target_state_id, war_id, turn_number, cell_count, city_ids) VALUES (?, ?, ?, ?, 0, 1, ?);',
+    [id, ids.Treca, ids.Maticna, warId, '[]']
+  );
+  await assert.rejects(ask(ids.Treca), { code: 'kin_request_impossible', message: /trece drzave ne ulaze/ });
+  const current = await option();
+  assert.equal(current.wars.length, 0);
+  assert.deepEqual(current.declareWar.targets.map((entry) => entry.name), ['Susjed']);
 });
 
 test('UI: izbor mete razdvaja "U ratu sa nama" i "Ostale drzave" i prikazuje razlog', () => {

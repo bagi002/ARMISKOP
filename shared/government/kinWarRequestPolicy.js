@@ -16,7 +16,7 @@ function round(value) {
 }
 
 // Razlog zbog kojeg meta nije moguca ili null. input: { targetId, movementId, sponsorId, confederationOf, membersOf,
-// enemies, allies, pactIds, landlessIds, joinableEnemyIds } (skupovi ID-jeva iz ugla stvorene drzave).
+// enemies, allies, pactIds, landlessIds, joinableEnemyIds, foreignWarEnemyIds } (skupovi ID-jeva iz ugla stvorene drzave).
 function resolveKinWarTargetBlocker(input) {
   const target = Number(input.targetId);
   if (target === input.movementId) return 'Drzava ne moze objaviti rat sama sebi.';
@@ -24,6 +24,7 @@ function resolveKinWarTargetBlocker(input) {
   if (sameConfederationBloc(input.confederationOf, input.movementId, target)) return 'Meta je u istoj konfederaciji sa njom.';
   if (input.enemies.has(target)) return 'Vec je u ratu sa tom drzavom.';
   if (input.joinableEnemyIds.has(target)) return 'Sa tom drzavom vec ratujes: trazi ulazak u taj rat.';
+  if (input.foreignWarEnemyIds?.has(target)) return 'Sa njom vodis rat za nezavisnost ili ustanak, a u njega trece drzave ne ulaze.';
   if (input.landlessIds.has(target)) return 'Ta drzava nema teritoriju.';
   // Napad na clanicu uvodi njenu KF i clanice, pa savez sa bilo kojom od njih cini metu nemogucom.
   if (resolveBlocStateIds(input.confederationOf, input.membersOf, target).some((id) => input.allies.has(id))) return 'Rat bi prekrsio njen savez.';
