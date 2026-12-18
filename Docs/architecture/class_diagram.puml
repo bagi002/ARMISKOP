@@ -1092,6 +1092,7 @@ class SimulationArmyCrossTransferController {
 
 class SimulationArmyGroupController {
   +createArmyGroup(req, res)
+  +createArmyGroupsBulk(req, res): POST /armies/:armyId/groups/bulk (REQ-SW-890)
   +updateArmyGroup(req, res)
   +deleteArmyGroup(req, res)
   +convertArmyGroupType(req, res)

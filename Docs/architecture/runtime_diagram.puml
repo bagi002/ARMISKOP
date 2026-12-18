@@ -490,6 +490,7 @@ User -> ArmyGroupModal: Unos naziva, tipa i roditelja (unit/holding naziv se tok
 ArmyGroupModal -> ArmyDetailsPage: Potvrda unosa
 ArmyDetailsPage -> ApiClient: createSimulationArmyGroup(simulationId, armyId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups
+ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups/bulk (REQ-SW-890: count + sablon, jedna transakcija, nazivi po sablonu)
 Backend -> ArmyStructureService: createSimulationArmyGroupRecord(...)
 ArmyStructureService -> DB: INSERT simulation_army_groups
 ArmyStructureService -> DB: SELECT army + groups + weapon stacks
