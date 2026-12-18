@@ -14,7 +14,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - SQLite skladistenjem podataka za simulacije
 
 ## Trenutno implementirano
-- **Mirno raspuštanje konfederacije** (REQ-SW-945..947): članica na kartici **Upravljanje** otvara pregovore,
+- **Mirno raspuštanje konfederacije** (REQ-SW-945..947): članica na kartici **Odnosi** otvara pregovore,
   navodi pravnog nasljednika i raspodjelu trezora, vojski, jedinica, naoružanja i obaveza. Članice mogu poslati
   kontra-ponudu ili glasati o prikazanoj verziji. Usvojeni sporazum primjenjuje strukturisanu raspodjelu, a
   tekst dodatnih odredbi čuva se u istoriji pregovora.
@@ -2201,7 +2201,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.18.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.18.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

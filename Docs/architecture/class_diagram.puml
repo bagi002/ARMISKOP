@@ -8120,6 +8120,8 @@ class DissolutionTerms946 {
 class DissolutionSettlement947 <<module>> {
   +applyDissolutionSettlement(simulationId, context, terms)
 }
+class ConfederationDissolutionCard945 <<frontend>>
+StateSectionView621 --> ConfederationDissolutionCard945 : Odnosi, vlasnik ili GM
 DissolutionRound945 *-- DissolutionTerms946
 DissolutionSettlement947 ..> DissolutionTerms946
 

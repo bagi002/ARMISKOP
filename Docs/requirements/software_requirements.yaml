@@ -16814,7 +16814,8 @@
   status: In Review
   refines: REQ-011
   description: >
-    Issue #431. Svaka članica može ponuditi uslove mirnog raspuštanja ili poslati kontra-ponudu. Ponuda čuva
+    Issue #431 i #441. Igrač koji vodi članicu i GM otvaraju pregovore u sekciji Odnosi na stranici države.
+    Svaka članica može ponuditi uslove mirnog raspuštanja ili poslati kontra-ponudu. Ponuda čuva
     predlagača, sastav članstva, uslove, obrazloženje i glasove. Članice glasaju za ili protiv s brojem poslanika prema
     REQ-SW-897. Potrebna je većina svih poslanika. U konfederaciji sa najmanje tri članice važi postojeće
     pravo veta. Kontra-ponuda zamjenjuje tekuću verziju i otvara novo glasanje. Igrač vodi glas svoje

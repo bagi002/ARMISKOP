@@ -99,7 +99,7 @@ function SimulationStatePage() {
           <div className="sc-content">
             <StateSectionView key={section.key} section={section} simulationId={simulationId} stateId={stateId} record={record}
               finances={finances} statistics={statistics} summary={headquarters.summary} summaryError={headquarters.summaryError} isMine={isMine}
-              manage={manage} canManage={sections.some((item) => item.key === 'manage')} onOpenSection={selectSection} />
+              manage={manage} canUseGmTools={multiplayer.canUseGmTools} canManage={sections.some((item) => item.key === 'manage')} onOpenSection={selectSection} />
           </div>
         </div>
       </div>
