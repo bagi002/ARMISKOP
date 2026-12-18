@@ -1,6 +1,7 @@
 import { relationPair } from '../../../../shared/diplomacy/index.js';
 import { KIN_REQUEST_FATIGUE_TURNS } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
+import { loadIndependenceWarRules } from '../../repositories/independenceWar/independenceWarRulesRepository.js';
 import { findActiveTreaty } from '../../repositories/diplomacy/treatyRepository.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
 import { listMovementRequestsSince } from '../../repositories/nationality/kinRequestRepository.js';
@@ -31,6 +32,11 @@ async function listActiveWarsOf(simulationId, stateId) {
   return [...wars.values()];
 }
 
+function isForeignTo(rules, warId, stateId) {
+  const rule = rules?.get(Number(warId));
+  return Boolean(rule) && !rule.allowed.has(Number(stateId));
+}
+
 // Zajednicki podaci za sve stvorene drzave jednog sponzora.
 async function loadKinRequestWorld(simulationId, sponsor) {
   const relations = new Map((await listRelationRows(simulationId)).map((row) => [`${row.stateAId}:${row.stateBId}`, Number(row.value) || 0]));
@@ -46,6 +52,7 @@ async function loadKinRequestWorld(simulationId, sponsor) {
     relationOf,
     pointsOf: (id) => points.get(Number(id)) ?? 0,
     sponsorWars: await listActiveWarsOf(simulationId, sponsor.id),
+    independenceWarRules: await loadIndependenceWarRules(simulationId),
     states: (await listUprisingStates(simulationId)).filter((state) => !state.isUnEntity)
   };
 }
@@ -65,7 +72,9 @@ async function loadMovementRequestState(world, movement) {
     requestedThisTurn: new Set(recent.filter((entry) => entry.turnNumber === world.turnNumber).map((entry) => entry.kind)),
     uprisingBlocker: uprising.blocker ?? (uprising.targets.length ? null : 'Nema grada sa dovoljno sunarodnika za ustanak.'),
     uprisingTargets: uprising.targets.map((target) => ({ stateId: target.stateId, name: target.name, cities: target.cities.length })),
-    wars: world.sponsorWars.filter((war) => !inWar.has(war.warId) && !war.enemies.includes(movement.id)),
+    // U rat za nezavisnost/ustanak treca drzava ne ulazi (REQ-SW-905), pa se ne nudi.
+    wars: world.sponsorWars.filter((war) => !inWar.has(war.warId) && !war.enemies.includes(movement.id)
+      && !isForeignTo(world.independenceWarRules, war.warId, movement.id)),
     enemyIds: new Set(movementWars.flatMap((war) => war.enemies)),
     atWar: movementWars.length > 0,
     civilBalance: CIVIL_POTS.reduce((sum, key) => sum + Math.max(0, Number(pots[key]) || 0), 0),
