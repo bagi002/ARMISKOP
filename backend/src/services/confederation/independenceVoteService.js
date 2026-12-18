@@ -1,13 +1,16 @@
 import {
-  INDEPENDENCE_VOTE, INDEPENDENCE_VOTE_KIND, normalizeMemberStance, tallyIndependenceVotes
+  INDEPENDENCE_VOTE, INDEPENDENCE_VOTE_KIND, VETO_SUBJECT, applyIndependenceVetoes, normalizeMemberStance,
+  pickAiIndependenceVeto, resolveMemberSeats, tallyIndependenceVotes
 } from '../../../../shared/confederation/index.js';
 import { PENDING_DECISION_STATUS } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
 import { areStatesAtWar } from '../../repositories/diplomacy/diplomacyAccessRepository.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
 import { listDecisionsByKindSince, resolvePendingDecision } from '../../repositories/government/pendingDecisionRepository.js';
+import { loadMemberStrengths } from '../../repositories/confederation/memberStrengthRepository.js';
 import { loadStateNationalityMap } from '../../repositories/nationality/nationalityCatalogRepository.js';
 import { loadLatestArmyPoints, loadOwnArmyPoints } from '../../repositories/premier/premierWarRepository.js';
+import { applyConfederationVetoes } from './confederationVetoService.js';
 
 // Glasanje clanica o odgovoru na proglasenje nezavisnosti (REQ-SW-802). AI clanice glasaju po pravilu iz shared/,
 // clanica koju vodi igrac dobija odluku independence_vote: potvrda = mir, odbijanje = rat, bez odgovora = ne racuna se.
@@ -49,7 +52,16 @@ async function loadStrengths(simulationId) {
 }
 
 // crisis: { id, confederationStateId, republicStateId, declaredTurn }.
-async function loadIndependenceTally(simulationId, crisis) {
+// Glasovi su u poslanicima po snazi clanice, a veto clanice obara ishod (REQ-SW-897). settle: AI veto se upisuje.
+async function loadIndependenceTally(simulationId, crisis, { settle = false } = {}) {
+  const tally = await loadIndependenceTallyBeforeVeto(simulationId, crisis);
+  return applyConfederationVetoes(simulationId, tally, {
+    kind: VETO_SUBJECT.INDEPENDENCE, subjectId: Number(crisis.id), settle, pickAi: pickAiIndependenceVeto, applyTo: applyIndependenceVetoes
+  });
+}
+
+async function loadIndependenceTallyBeforeVeto(simulationId, crisis) {
+  const seatStrengths = await loadMemberStrengths(simulationId, crisis.confederationStateId);
   const republicId = Number(crisis.republicStateId);
   const votes = await listIndependenceVotes(simulationId, crisis.id, crisis.declaredTurn);
   const relations = relationLookup(await listRelationRows(simulationId), republicId);
@@ -64,6 +76,7 @@ async function loadIndependenceTally(simulationId, crisis) {
     members.push({
       stateId,
       name: member.name,
+      seats: resolveMemberSeats(seatStrengths.get(stateId)),
       isPlayer: member.player_id !== null,
       playerVote: member.player_id !== null ? playerVoteOf(stateId, votes) : null,
       relation: relations.get(stateId) ?? 0,
@@ -84,7 +97,7 @@ async function requestIndependenceVotes(simulationId, { crisisId, confederation,
     await createDecision({
       simulationId, stateId: Number(member.id), post: 'foreign', optionKey: 'foreign.consent', kind: INDEPENDENCE_VOTE_KIND,
       payload: { crisisId, confederationId: confederation.id, confederationName: confederation.name, republicId: republic.id, republicName: republic.name },
-      summary: `Glasanje: ${republic.name} je proglasila nezavisnost od ${confederation.name}. Pustiti je mirno ili rat? Odlucuje prosta vecina clanica.`,
+      summary: `Glasanje: ${republic.name} je proglasila nezavisnost od ${confederation.name}. Pustiti je mirno ili rat? Odlucuje prosta vecina poslanika clanica; veto je moguc jednom u dvije godine.`,
       visibleTurn: turnNumber
     });
   }

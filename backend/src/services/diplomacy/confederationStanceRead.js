@@ -1,6 +1,6 @@
 import {
   assessBargaining, assessMemberClimate, assessMemberLeverage, normalizeMemberStance, resolveArmyCap,
-  resolveMemberLeaveFloor, secessionIntent
+  resolveMemberLeaveFloor, resolveMemberSeats, secessionIntent
 } from '../../../../shared/confederation/index.js';
 import { RELATION_DELTAS } from '../../../../shared/diplomacy/relationPolicy.js';
 import { all } from '../../config/database.js';
@@ -9,6 +9,7 @@ import { countStateWeapons } from '../../repositories/confederation/memberWeapon
 import { listMemberStanceRows } from '../../repositories/confederation/memberStanceScheduleRepository.js';
 import { loadMemberStrengthBreakdowns } from '../../repositories/confederation/memberStrengthRepository.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
+import { loadMemberVetoStatuses } from '../confederation/confederationVetoService.js';
 
 // Prikaz stava clanica na kartici Odnosi (REQ-SW-673): bias, zelja, snaga, rezim KF.
 // Raspored scenarija je interna mehanika AI i ne salje se u UI (REQ-SW-675).
@@ -30,7 +31,7 @@ function assessViewBargaining({ stance, strength, relation, leverage, climate, r
   });
 }
 
-function buildStanceView(row, { strength, strengthFactors, relation, climate, armyCap }) {
+function buildStanceView(row, { strength, strengthFactors, relation, climate, armyCap, veto }) {
   const stance = normalizeMemberStance(row).stance;
   const leverage = assessMemberLeverage({ stance, strength });
   const bargaining = assessViewBargaining({ stance, strength, relation, leverage, climate, rights: row.rights, armyCap });
@@ -43,6 +44,9 @@ function buildStanceView(row, { strength, strengthFactors, relation, climate, ar
     independence: stance.independence,
     strength: leverage.strength,
     strengthFactors: strengthFactors ?? [],
+    // Poslanici u glasanjima KF po snazi (REQ-SW-897) i pravo veta (jednom u dvije godine).
+    seats: resolveMemberSeats(leverage.strength),
+    veto: veto ?? null,
     separatism: leverage.separatism,
     leverageMode: leverage.mode,
     bargainingPower: bargaining.power,
@@ -74,8 +78,10 @@ async function viewsForConfederation(simulationId, confederationId, context) {
   const rows = context.rows.filter((row) => row.confederationId === Number(confederationId));
   const climate = assessMemberClimate(rows);
   const armyCap = resolveArmyCap(await countStateSoldiers(simulationId, Number(confederationId)));
+  const vetoes = await loadMemberVetoStatuses(simulationId, rows.map((row) => row.memberId));
   return rows
     .map((row) => buildStanceView(row, {
+      veto: vetoes.get(row.memberId),
       climate,
       armyCap,
       strength: strengths.get(row.memberId)?.strength,

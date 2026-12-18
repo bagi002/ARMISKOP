@@ -37,6 +37,7 @@ governmentRoutes.post(`${base}/pending-decisions/:decisionId/confirm`, answerDec
 governmentRoutes.post(`${base}/pending-decisions/:decisionId/reject`, answerDecision('reject'));
 governmentRoutes.post(`${base}/pending-decisions/:decisionId/war`, answerDecision('war'));
 governmentRoutes.post(`${base}/pending-decisions/:decisionId/peaceful`, answerDecision('peaceful'));
+governmentRoutes.post(`${base}/pending-decisions/:decisionId/veto`, answerDecision('veto'));
 governmentRoutes.post(`${base}/pending-decisions/:decisionId/defer`, deferDecision);
 governmentRoutes.get(`${base}/budget-cycle`, getGovernmentBudget);
 governmentRoutes.post(`${base}/strategy-profile`, postStrategyProfile);

@@ -72,9 +72,11 @@ async function answerPendingDecision(simulationId, stateId, decisionId, answer, 
   return requestWarApi(`${governmentPath(simulationId, stateId)}/pending-decisions/${decisionId}/${answer}`, {
     method: 'POST',
     body: extras,
-    fallbackMessage: answer === 'confirm' || answer === 'war'
-      ? 'Potvrda odluke nije uspela.'
-      : 'Odbijanje odluke nije uspelo.'
+    fallbackMessage: answer === 'veto'
+      ? 'Veto nije uspio.'
+      : answer === 'confirm' || answer === 'war'
+        ? 'Potvrda odluke nije uspela.'
+        : 'Odbijanje odluke nije uspelo.'
   });
 }
 

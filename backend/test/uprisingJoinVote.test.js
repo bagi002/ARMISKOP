@@ -47,7 +47,7 @@ test('zbir glasova koristi oba odnosa samo za kandidata iz ustanka protiv clanic
   assert.deepEqual(await votes(ids.Ustanici), { Saveznica: 'no', Pristalica: 'yes' });
   const rebelTally = await loadJoinTally(simulationId, confederationId, ids.Ustanici);
   assert.equal(rebelTally.uprising, true);
-  assert.equal(rebelTally.needed, 1);
+  assert.equal(rebelTally.needed, 5);
   assert.equal(rebelTally.passed, true);
   assert.deepEqual(await votes(ids.Kandidat), { Napadnuta: 'no', Saveznica: 'yes', Pristalica: 'yes' });
 });

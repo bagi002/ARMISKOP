@@ -1,4 +1,6 @@
+import { describeVetoedBy } from './vetoDescription.js';
 import { INDEPENDENCE_STANCE } from './memberStancePolicy.js';
+import { seatsOf, sumSeats } from './memberSeatsPolicy.js';
 
 // Glasanje clanica o prijemu nove clanice konfederacije (REQ-SW-733): ciste funkcije.
 // Prijem je rijedak: trazi 2/3 svih clanica, a drzava druge nacije u miru ulazi samo u idealnim uslovima,
@@ -30,14 +32,18 @@ function resolveMemberVote({ relation, support = relation, atWar = false, player
   return !atWar && support >= MEMBER_GOOD_RELATION ? 'yes' : 'no';
 }
 
-// members: [{ stateId, name, relation, atWar, playerVote }]. Uzdrzan ili neodgovoren glas nije podrska.
+// members: [{ stateId, name, relation, atWar, playerVote, seats }]. Uzdrzan ili neodgovoren glas nije podrska.
+// Glasovi se broje u poslanicima (REQ-SW-897); bez seats svaka clanica ima jedan poslanik.
+function sumVote(ballots, vote) {
+  return sumSeats(ballots.filter((ballot) => ballot.vote === vote));
+}
+
 function tallyJoinVotes(members = []) {
-  const ballots = members.map((member) => ({ ...member, vote: resolveMemberVote(member) }));
-  const count = (vote) => ballots.filter((ballot) => ballot.vote === vote).length;
-  const total = ballots.length;
+  const ballots = members.map((member) => ({ ...member, seats: seatsOf(member), vote: resolveMemberVote(member) }));
+  const total = sumSeats(ballots);
   const needed = Math.ceil((total * 2) / 3);
-  const yes = count('yes');
-  const open = count('open');
+  const yes = sumVote(ballots, 'yes');
+  const open = sumVote(ballots, 'open');
   return {
     ballots, total, needed, yes, open,
     passed: yes >= needed,
@@ -48,7 +54,9 @@ function tallyJoinVotes(members = []) {
 
 function describeJoinVotes(tally) {
   const against = tally.ballots.filter((ballot) => ballot.vote !== 'yes').map((ballot) => ballot.name);
-  return `glasanje clanica ${tally.yes}/${tally.total} za, treba ${tally.needed}${against.length ? ` (bez podrske: ${against.join(', ')})` : ''}`;
+  const veto = describeVetoedBy(tally);
+  const seats = tally.ballots.some((ballot) => seatsOf(ballot) > 1) ? ' poslanika' : '';
+  return `glasanje clanica ${tally.yes}/${tally.total} za, treba ${tally.needed}${seats}${against.length ? ` (bez podrske: ${against.join(', ')})` : ''}${veto ? `; ${veto}` : ''}`;
 }
 
 // Da li drzava druge nacije smije uci: zastita u ratu ili idealni uslovi; oboje uz odnos iznad praga za FOREIGN_MARGIN.
