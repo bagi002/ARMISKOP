@@ -1780,6 +1780,12 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   - najveci oslobodjeni grad postaje glavni, automatski pocinje novi rat, a evidencija je u `simulation_uprisings`;
   - konfederacija napadnute clanice ne ulazi automatski u rat ustanka; ostaje van, prati stanje i posreduje (REQ-SW-801);
   - API: `GET` i `POST /api/simulations/:simulationId/states/:stateId/uprising` (body `{ targetStateId }`).
+- Zahtjevi stvorenim drzavama (Odnosi -> Sunarodnici -> tab "Zahtjevi", REQ-SW-912..914, Issue #397): maticna
+  drzava u bilo kom potezu moze od drzave koju je stvorila (vodi je AI) traziti ustanak, ulaganje u vojsku, ulazak
+  u svoj rat, ponudu saveza ili zahladjenje/popravljanje odnosa sa trecom drzavom. Drzava prihvata ili odbija
+  (odnos, zavisnost egzila, cijena, izgledi, zamor od cestih zahtjeva); procjena se vidi prije slanja, odbijanje
+  kvari odnos (-4), a ishod ide u istoriju odnosa i hroniku. API: `POST
+  /api/simulations/:simulationId/states/:stateId/national-support/requests` (body `{ movementStateId, kind, targetStateId?, warId? }`).
 - Revansizam poslije mira (REQ-SW-804, REQ-SW-805, Issue #181): kada je rat iz ustanka zavrsen, a ustanici drze
   bar jedan grad, ustanicka drzava trajno trazi gradove napadnute drzave u kojima je njena nacija bar na pragu
   ustanka (35%), a napadnuta drzava sve gradove ustanika. Oba cilja su prvi na listi ciljeva i daju povod

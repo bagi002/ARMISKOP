@@ -16368,3 +16368,48 @@
     150 km od bataljona (ranije 250 km; RSK je iz Dalmacije napadala Rijeku i Pakrac na 210-230 km).
     Ostala pravila ustanika (garnizoni svojih gradova, najvise 2 bataljona po gradu, nadmoc 1.5x) se ne
     mijenjaju.
+- id: REQ-SW-912
+  name: Zahtjevi maticne drzave stvorenoj drzavi i AI odluka
+  status: In Review
+  refines: REQ-035
+  description: >
+    Issue #397. Drzava sponzor (REQ-SW-649) u bilo kom potezu moze od drzave koju je stvorila (vlada u egzilu
+    ili drzava nastala ustankom, simulation_kin_movements) zatraziti akciju: POST
+    /simulations/:id/states/:stateId/national-support/requests { movementStateId, kind, targetStateId?, warId? }.
+    Zahtjev je moguc samo za stvorenu drzavu koju vodi AI (drzavu drugog igraca sponzor ne usmjerava, kod
+    movement_player_led) i isti zahtjev istoj drzavi samo jednom po potezu (kin_request_repeated); neizvodljiv
+    zahtjev se ne salje i ne broji. Stvorena drzava odlucuje deterministicki (decideKinRequest,
+    shared/government/kinRequestPolicy): ocjena = lojalnost 20 + odnos sa sponzorom / 2 + zavisnost 15 (samo
+    vlada u egzilu) - 8 po zahtjevu u posljednja 3 poteza - cijena zahtjeva + situacija; prihvata kada je
+    ocjena >= 0. Situacija: za ustanak i ulazak u rat odnos vojnih poena prema protivniku (>= 50% +10, >= 20% 0,
+    >= 10% -20, manje ili bez vojske -40); za zahladjenje dobar odnos sa trecom drzavom (> 30) smanjuje ocjenu;
+    za popravljanje odnosa rat sa tom drzavom -60, drzava od koje trazi slobodu -25; za vojsku spremanje za
+    borbu (egzil ili rat) +10. Posljedice: odbijanje -4 odnosa sponzor-stvorena drzava, prihvatanje jeftinog
+    zahtjeva (cijena <= 10) +1. Svaki zahtjev se upisuje u simulation_kin_requests i kao dogadjaj odnosa
+    kin_request_accepted / kin_request_refused (akter je stvorena drzava) koji ide u istoriju odnosa i hroniku.
+
+- id: REQ-SW-913
+  name: Akcije unutrasnje i spoljne politike stvorene drzave po zahtjevu
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #397. Prihvacen zahtjev (REQ-SW-912) se odmah izvrsava: (1) uprising - sopstveni ustanak stvorene
+    drzave u izabranoj drzavi po pravilima REQ-SW-697 (prag sopstvenog ustanka, bez uplate sponzora; sponzor je
+    saglasna maticna drzava); (2) military - pola stanja civilnih kasa (obrazovanje, industrija,
+    infrastruktura) prelazi u kasu Vojska; (3) join_war - ulazi u aktivni rat sponzora na njegovoj strani
+    (joinWarParticipants, vaze pakt o nenapadanju i zabrane UN); (4) alliance - stvorena drzava salje ponudu
+    saveza maticnoj drzavi, koju ona prihvata u Odnosima (sporazum maticne i stvorene drzave je dozvoljen i uz
+    ogranicenja vlada u egzilu iz #393); (5) stance_hostile / stance_friendly - odnos stvorene drzave sa
+    izabranom trecom drzavom -15 / +15 (dogadjaj kin_stance). Ustanak i rat vode na stranicu rata.
+
+- id: REQ-SW-914
+  name: Tab Zahtjevi u panelu Sunarodnici
+  status: In Review
+  refines: REQ-035
+  description: >
+    Issue #397. Panel Sunarodnici (REQ-SW-708) ima tab Zahtjevi: izbor stvorene drzave koju vodi AI (tip,
+    odnos, broj skorih zahtjeva), kartice akcija (unutrasnja: ustanak, vojska; spoljna: rat, savez, zahladi i
+    popravi odnose) sa izborom cilja, procjenom odluke prije slanja (sigurno / vjerovatno prihvata, vjerovatno
+    odbija, odbija; GET national-support vraca requests.movements sa procjenama po cilju) i razlogom kada akcija
+    nije moguca, te listu ranijih zahtjeva sa ishodom. Ustanak i rat traze potvrdu; poruka nakon slanja kaze da li
+    je drzava prihvatila i zasto.

@@ -5874,5 +5874,22 @@ alt rat bez ijednog sektora
 end
 General900 -> Idle900 : preostali slobodni blokovi
 Idle900 --> General900 : stari move/attack generala -> hold (na svojoj) / move u najblizi svoj grad
+' REQ-SW-912..914: zahtjev maticne drzave stvorenoj drzavi (Issue #397)
+actor "Igrac sponzora" as KinReqPlayer912
+participant "KinRequestsSection" as KinReqUi912
+participant "kinRequestService" as KinReqSvc912
+participant "kinRequestPolicy" as KinReqPolicy912
+participant "kinRequestActions" as KinReqActions913
+database "DB" as KinReqDb912
+KinReqPlayer912 -> KinReqUi912 : izbor drzave, akcije i cilja (procjena vidljiva)
+KinReqUi912 -> KinReqSvc912 : POST national-support/requests
+KinReqSvc912 -> KinReqSvc912 : AI drzava sponzora? nije trazeno u potezu? izvodljivo?
+KinReqSvc912 -> KinReqPolicy912 : decideKinRequest(odnos, zavisnost, zamor, cijena, situacija)
+alt prihvata
+  KinReqSvc912 -> KinReqActions913 : ustanak / vojska / rat / stav (savez: ponuda sponzoru)
+  KinReqActions913 -> KinReqDb912 : rat, kase, ucesnici, odnosi
+end
+KinReqSvc912 -> KinReqDb912 : simulation_kin_requests + kin_request_accepted|refused (odnos -4 / +1)
+KinReqSvc912 --> KinReqUi912 : accepted, reason, warId?, offerId?
 
 @enduml

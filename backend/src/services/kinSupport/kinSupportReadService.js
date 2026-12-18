@@ -16,6 +16,7 @@ import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadUprisingContext } from '../simulationUprisingService.js';
 import { loadKinSituation, loadSponsor } from './kinSupportContext.js';
 import { listHostCandidates } from './kinHostCandidates.js';
+import { loadKinRequestOptions } from './kinRequestService.js';
 
 function describeController(movementPlayerId, sponsorPlayerId) {
   if (movementPlayerId === null) return 'ai';
@@ -51,6 +52,8 @@ async function getKinSupportRecord(simulationIdValue, stateIdValue) {
     sponsorHasPlayer: sponsor.playerId !== null,
     activeMovement: activeMovement ? { id: activeMovement.id, name: activeMovement.name } : null,
     foundBlocker,
+    // Zahtjevi stvorenim drzavama (REQ-SW-914).
+    requests: await loadKinRequestOptions(id, sponsor, movements),
     uprisingBlocker: movementByHost.size ? null : foundBlocker,
     hosts,
     targets: uprising.targets.map((target) => ({
