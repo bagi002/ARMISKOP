@@ -78,6 +78,16 @@ function resolveFreeBlocks(world, options = {}) {
   return blocks;
 }
 
+// Issue #232: u miru svaka jedinica (bataljon) dobija svoj garnizon; formacija (brigada, divizija, armija)
+// je teritorijalna (generalHierarchyPlanner), pa se ne seli cijela u jedan grad. Isto i gerila i ustanici (REQ-SW-882).
+function toUnitBlocks(world, blocks) {
+  const units = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
+  return blocks.flatMap((block) => (block.unitIds.length === 1 ? [block] : block.unitIds.map((id) => {
+    const unit = units.get(id);
+    return { id, unitIds: [id], cell: unit.cell, strength: unit.strength, kind: block.kind, zone: unit.zone };
+  })));
+}
+
 function sameTarget(order, payload) {
   const target = order?.target ?? {};
   if (payload.targetCityId !== undefined) return Number(target.cityId) === Number(payload.targetCityId);
@@ -93,4 +103,4 @@ function isSameGeneralOrder(units, payload) {
     && unit.order.type === payload.type && sameTarget(unit.order, payload));
 }
 
-export { isGeneralFree, isOrderFree, isPeaceFormationFree, isSameGeneralOrder, resolveFreeBlocks };
+export { isGeneralFree, isOrderFree, isPeaceFormationFree, isSameGeneralOrder, resolveFreeBlocks, toUnitBlocks };

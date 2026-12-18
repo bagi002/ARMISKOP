@@ -3490,4 +3490,21 @@ RequestPolicy856 --> Recommendation879
 Recommendation879 --> Funding855 : resolveFundingScales
 RecCard880 --> Manual874 : GET /states/:stateId/confederation-budget-recommendation
 
+' REQ-SW-881..884: gradjanski rat - ustanicka vojska, budzet i selidba (Issue #356)
+component "insurgencyRepository\n(listActiveInsurgencies, loadInsurgency)" as InsurgencyRepo881
+component "guerrillaWeaponPolicy\n(resolveRebelFormationScale 0.5, INSURGENT_MIN_UNITS 6)" as RebelScale881
+component "generalLogistics / generalOrganization\n(formacija x army.formationScale)" as RebelFormation881
+component "generalInsurgentPlanner\n(garnizon svakog grada, napad na slabe gradove)" as InsurgentAi882
+component "generalGuerrillaPlanner\n(po jedan bataljon u grad ustanka)" as GuerrillaSpread882
+component "exileBudgetPolicy / budgetProposalService\n(ustanicka vlada: sve u vojsku)" as InsurgentBudget883
+component "uprisingMigrationPolicy\n(peti kanal selidbe, filter nacionalnosti)" as UprisingMigration884
+GuerrillaWeaponRoom881 --> InsurgencyRepo881
+GuerrillaWeaponRoom881 --> RebelScale881
+RebelFormation881 --> RebelScale881 : army.formationScale
+InsurgentAi882 --> GuerrillaAi701 : isti princip izbjegavanja bitaka
+GuerrillaSpread882 --> GuerrillaAi701
+InsurgentBudget883 --> InsurgencyRepo881
+UprisingMigration884 --> InsurgencyRepo881 : economy turn (insurgencies)
+component "guerrillaWeaponRoom\n(loadPlanningWeaponRoom)" as GuerrillaWeaponRoom881
+
 @enduml

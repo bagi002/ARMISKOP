@@ -101,6 +101,7 @@ export {
 } from './worldMigrationPolicy.js';
 export { buildMigrationChannels, groupFlows } from './migrationChannels.js';
 export { WAR_EMIGRATION_RATES, WAR_STATUS, planWarMigration, worseWarStatus } from './warMigrationPolicy.js';
+export { UPRISING_MIGRATION_RATES, planUprisingMigration, rebelStateIdsOf } from './uprisingMigrationPolicy.js';
 export {
   addToComposition,
   compositionTotal,

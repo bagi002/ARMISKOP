@@ -14,6 +14,7 @@ import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadStateBudgetForecast } from '../stateFinance/stateBudgetPlanService.js';
 import { loadExpectedIncome } from '../finance/financeForecastService.js';
 import { loadExileJurisdictions } from '../../repositories/exile/exileJurisdictionRepository.js';
+import { loadInsurgency } from '../../repositories/exile/insurgencyRepository.js';
 import { loadBudgetSituation } from './budgetSituationService.js';
 import { militaryDesire } from './militaryBudgetDesire.js';
 import { adjustConfederationBudgetInput } from './confederationBudgetAdjust.js';
@@ -118,6 +119,8 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   const context = await loadMinistryContext(world.simulationId, 'education');
   // Vlada u egzilu ulaze skoro samo u vojsku: ostale kase samo obaveze (REQ-SW-703).
   const isExile = (await loadExileJurisdictions(world.simulationId)).exileStateIds.has(Number(world.stateId));
+  // Ustanicka vlada u ratu iz ustanka ulaze iskljucivo u vojsku (REQ-SW-883).
+  const isInsurgent = !isExile && (await loadInsurgency(world.simulationId, world.stateId)).uprisingWarActive;
   const exileIncome = Math.max(0, expectedIncome) * cycleTurns;
   const proposals = {};
   const ministryInputs = {};
@@ -131,14 +134,15 @@ async function loadBudgetInput(world, cycleTurns, profile) {
       desire = await militaryDesire(world, cap, balances[key], mandatoryNext[key], cycleTurns);
       // Vlada u egzilu nema sta drugo da gradi: priliv ide u vojsku i prije nego sto je osnuje (REQ-SW-761).
       // Stanje kase se dodaje zelji da ustedjevina ne umanji priliv; Infrastrukturi ostaje najvise cetvrtina.
-      if (isExile) {
-        desire = { desired: Math.max(desire.desired, exileIncome) + Math.max(0, balances[key]), invests: true, reasons: ['vlada u egzilu: gerila i priprema ustanka', ...desire.reasons] };
+      if (isExile || isInsurgent) {
+        const why = isExile ? 'vlada u egzilu: gerila i priprema ustanka' : 'ustanicka vlada: neposredna ratna opasnost, sve u vojsku';
+        desire = { desired: Math.max(desire.desired, exileIncome) + Math.max(0, balances[key]), invests: true, reasons: [why, ...desire.reasons] };
       }
     } else if (isExile && key === STATE_BUDGET.INFRASTRUCTURE) {
       // Rast nase nacije u jurisdikciji ide iz kase Infrastruktura (REQ-SW-707).
       desire = { desired: Math.round(exileIncome * EXILE_INFRASTRUCTURE_SHARE), reasons: ['vlada u egzilu: rast nase nacije u gradovima jurisdikcije'] };
-    } else if (isExile) {
-      desire = { desired: 0, reasons: ['vlada u egzilu: priliv ide u vojsku'] };
+    } else if (isExile || isInsurgent) {
+      desire = { desired: 0, reasons: [isExile ? 'vlada u egzilu: priliv ide u vojsku' : 'ustanicka vlada: priliv ide u vojsku'] };
     } else if (key === STATE_BUDGET.FOREIGN) {
       desire = await foreignDesire(world, cap);
     } else if (MINISTRY_OF_POT[key]) {
@@ -158,7 +162,7 @@ async function loadBudgetInput(world, cycleTurns, profile) {
     };
   }
   const deficitPots = BUDGET_KEYS.filter((key) => balances[key] + Math.max(0, incoming[key]) < mandatoryNext[key]);
-  const situation = isExile ? null : await loadBudgetSituation(world, ministryInputs);
+  const situation = isExile || isInsurgent ? null : await loadBudgetSituation(world, ministryInputs);
   const input = { cycleTurns, expectedIncome, shares, balances, mandatoryNext, profile, proposals, deficitPots, situation };
   // KF trosi prema doprinosu clanica; republika slijedi prihvacen budzetski zahtjev KF (Issue #337).
   return adjustConfederationBudgetInput(world, input, context, turnIncomes);

@@ -36,7 +36,7 @@ test('prva gerilska jedinica ne ceka 300 pusaka, a pravila traju i na pocetku us
   assert.equal(adaptGuerrillaRecruit({ newUnitMinRifles: 50 }).newUnitMinRifles, 50);
   assert.equal(usesGuerrillaWeapons({ exile: true }), true);
   assert.equal(usesGuerrillaWeapons({ exile: false, uprisingWarActive: true, unitCount: 1 }), true);
-  assert.equal(usesGuerrillaWeapons({ exile: false, uprisingWarActive: true, unitCount: 3 }), false);
+  assert.equal(usesGuerrillaWeapons({ exile: false, uprisingWarActive: true, unitCount: 6 }), false);
   assert.equal(usesGuerrillaWeapons({ exile: false, uprisingWarActive: false, unitCount: 0 }), false);
 });
 

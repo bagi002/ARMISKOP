@@ -14,6 +14,7 @@ import { loadWarStatusesByState } from './simulationWarMigrationRepository.js';
 import { writeCityComposition } from './simulationCityNationalityRepository.js';
 import { listSimulationCities, listSimulationFactories, updateFactoryXp } from './simulationCityRepository.js';
 import { loadBirthShares } from './nationality/cityBirthShareRepository.js';
+import { listActiveInsurgencies } from './exile/insurgencyRepository.js';
 import { syncSimulationCities } from './simulationCitySeedRepository.js';
 import { STATE_INCOME } from '../../../shared/economy/stateIncomePolicy.js';
 import { resolveFactoryDecayReduction } from '../../../shared/government/index.js';
@@ -38,7 +39,7 @@ function resolveCityTurnResults(cities, factoriesByCity, turnNumber, context) {
   const population = resolveCityPopulationTurn({
     cities, incomes, occupations, births, compositionsByCityId, nationalityByState: context.nationalityByState,
     birthSharesByCityId: context.birthShares, turnNumber, warStatuses: context.warStatuses,
-    governmentBonuses: context.governmentBonuses
+    governmentBonuses: context.governmentBonuses, insurgencies: context.insurgencies
   });
 
   const results = cities.map((city, index) => ({
@@ -146,6 +147,7 @@ async function applyTurnEconomyMutations(simulationId, turnNumber, { afterIncome
   const factoriesByCity = groupFactoriesByCity(await listSimulationFactories(simulationId));
   const context = { ...(await loadCityEconomyContext(simulationId)), warStatuses: await loadWarStatusesByState(simulationId) };
   context.birthShares = await loadBirthShares(simulationId);
+  context.insurgencies = await listActiveInsurgencies(simulationId);
   const resolved = resolveCityTurnResults(cities, factoriesByCity, turnNumber, context);
   const { populationBefore, birthRate } = resolved;
 
