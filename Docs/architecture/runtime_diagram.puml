@@ -5841,6 +5841,36 @@ end
 Assign898 -> Assign898 : slobodni (i odvojeni) prvo u okrug sa manjkom, par u isti okrug
 Assign898 --> Hier898 : sljedeci potez: formDistrictGroups gradi novu brigadu u okrugu sa manjkom
 
+' REQ-SW-908..911: ogranicenja sporazuma (Issue #393)
+participant "Igrac / AI ministar" as Actor908
+participant "diplomacyOfferService" as Offer908
+participant "diplomacyRestrictionService" as Restrict908
+participant "diplomacyStandingRepository" as Standing908
+Actor908 -> Offer908 : createDiplomacyOffer / answerDiplomacyOffer (accept)
+Offer908 -> Restrict908 : assertOfferAllowed(kind, from, to)
+Restrict908 -> Standing908 : loadDiplomacyStandings (teritorija, snimci, osnivac, foreign_autonomy)
+Restrict908 -> Restrict908 : resolveOfferDenial (vlada van scene -> samo maticna; clanica -> nivo autonomije)
+alt zabranjeno
+  Restrict908 --> Actor908 : 409 diplomacy_restricted (razlog)
+else dozvoljeno
+  Offer908 --> Actor908 : ponuda / sporazum
+end
+Actor908 -> Restrict908 : AI planTreaties: denial u blockedKinds, odbijanje zabranjene ponude
+
+' REQ-SW-931: visi nivo autonomije kroz zahtjev republike za prava (Issue #393)
+participant "Clanica (igrac / AI)" as Member931
+participant "pendingDecisionService" as Pend931
+participant "KF (igrac / AI decideRightsDemand)" as Kf931
+participant "confederationRulesRepository" as Rules931
+Member931 -> Pend931 : confederation_rights_demand (rules.foreignAutonomy)
+Pend931 -> Kf931 : zahtjev za visi nivo
+alt igrac KF prihvata ili AI KF ima spremnost > 0
+  Kf931 --> Pend931 : confirm (AI: grantForeignAutonomy, najvise jedan nivo)
+  Pend931 -> Rules931 : saveMemberRules (foreign_autonomy)
+  Rules931 --> Member931 : odgovor: Spoljni poslovi prije -> poslije
+else
+  Kf931 --> Pend931 : reject (nivo ostaje, odnos -6)
+end
 
 participant "ArmyStructureRead (REQ-SW-919)" as Read919
 participant "CategoryRestrictionRepo" as Restr919

@@ -12956,6 +12956,41 @@ GeneralHierarchyPlanner --> GeneralDistrictBalance898 : planDistrictReleases
 GeneralDistrictBalance898 ..> GeneralHierarchyDepth834 : detach, isReorganizationTime
 GeneralDistrictBalance898 ..> GeneralMemberUnrest865 : weightedShares, districtWeight
 
+' REQ-SW-908..911: ogranicenja sporazuma (Issue #393)
+class ForeignAutonomyPolicy909 <<shared>> {
+  FOREIGN_AUTONOMY = none | limited | full
+  DEFAULT_FOREIGN_AUTONOMY = limited
+  +foreignAutonomyAllows(level, kind)
+  +normalizeForeignAutonomy(value)
+  +describeForeignAutonomy(level)
+  +raisesForeignAutonomy(requested, current)  ' REQ-SW-931
+  +nextForeignAutonomy(current) : level | null
+  +grantForeignAutonomy(requested, current) : najvise jedan nivo vise
+}
+class DiplomacyRestrictionPolicy908 <<shared>> {
+  +resolveOfferDenial(kind, fromStanding, toStanding) : string | null
+  +describeDiplomacyStanding(standing)
+}
+class DiplomacyStandingRepository908 {
+  +loadDiplomacyStandings(simulationId) : Map<stateId, standing>
+}
+class DiplomacyRestrictionService910 {
+  +loadDiplomacyRestrictions(simulationId) : { standings, denial }
+  +assertOfferAllowed(simulationId, kind, from, to)
+  +loadStateDiplomacyLimits(simulationId, stateId) : { summary, denials }
+}
+DiplomacyRestrictionPolicy908 --> ForeignAutonomyPolicy909
+DiplomacyRestrictionService910 --> DiplomacyStandingRepository908
+DiplomacyRestrictionService910 --> DiplomacyRestrictionPolicy908
+MemberRulesPolicy611 ..> ForeignAutonomyPolicy909 : rules.foreignAutonomy
+' REQ-SW-931: visi nivo kroz zahtjev republike za prava
+class ForeignAutonomyDemand931 <<shared>> {
+  rightsDemandRequest.buildRightsRequest : AI trazi nextForeignAutonomy
+  concessionPolicy.buildConcessionCounter : KF daje grantForeignAutonomy
+  confederationPolicy.isSmallRightsAsk : visi nivo nije mali zahtjev
+  rightsAnswerDetail : red "Spoljni poslovi"
+}
+ForeignAutonomyDemand931 --> ForeignAutonomyPolicy909
 class CategoryRestrictionModel919 {
   buildCategoryRestrictions(unPolicy, rules, peaceObligations, held)
 }

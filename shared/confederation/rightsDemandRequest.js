@@ -1,5 +1,6 @@
 import { MAX_MEMBER_ARMY_LIMIT, describeMemberRules } from './memberRulesPolicy.js';
 import { UNIVERSITY_CONTROL, nextUniversityControl, resolveUniversityControl } from './universityControlPolicy.js';
+import { nextForeignAutonomy } from './foreignAutonomyPolicy.js';
 import { buildWeaponLimitRequest, effectiveWeaponLimits } from './weaponLimitPolicy.js';
 
 // Paket prava u zahtjevu AI republike (REQ-SW-614 / REQ-SW-851): UN, vojska, limiti, univerziteti.
@@ -88,6 +89,13 @@ function buildRightsRequest(currentRules, aggressiveness, relationValue = 0, {
   const university = nextUniversityControl(resolveUniversityControl(currentRules), universityMax);
   if (university) {
     nextRules.universityControl = university;
+    changed = true;
+  }
+  // Visi nivo u spoljnim poslovima (REQ-SW-931): krupan zahtjev kao nova vojska, pa isti prag zelje i bez
+  // ponavljanja poslije odbijanja; nikad zajedno sa novom vojskom.
+  const foreign = nextForeignAutonomy(currentRules?.foreignAutonomy);
+  if (foreign && !asks.askArmy && !previousRejected && Number(independenceDesire) >= ARMY_DEMAND_DESIRE_MIN) {
+    nextRules.foreignAutonomy = foreign;
     changed = true;
   }
 
