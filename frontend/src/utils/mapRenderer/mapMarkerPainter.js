@@ -141,13 +141,22 @@ function paintBattles(ctx, scene, view) {
   }
 }
 
-// Prikazane oznake jedinica za nivo zuma (isto za crtanje i pogodak misa).
+// Prikazane oznake jedinica za nivo zuma (isto za crtanje i pogodak misa). Rezultat se kesira po sceni i
+// nivou jer polozaj formacije (REQ-SW-924) trazi pretragu celija kontrole.
+const entriesCache = new WeakMap();
+
 function resolveUnitEntries(scene, view) {
   if (!scene.units.length) return [];
+  const level = view.level.minUnitLevel;
+  const perScene = entriesCache.get(scene) ?? new Map();
+  entriesCache.set(scene, perScene);
+  if (perScene.has(level)) return perScene.get(level);
   const byId = new Map(scene.units.map((unit) => [String(unit.id), unit]));
-  return groupUnitsForDisplay(scene.units, view.level.minUnitLevel)
+  const entries = groupUnitsForDisplay(scene.units, level, { grid: scene.grid, ownerByCell: scene.holderByCell })
     .map((entry) => ({ ...entry, unit: byId.get(String(entry.nodeId)) }))
     .filter((entry) => entry.unit?.symbolSpec);
+  perScene.set(level, entries);
+  return entries;
 }
 
 function isEntrySelected(entry, selected) {

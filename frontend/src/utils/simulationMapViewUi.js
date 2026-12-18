@@ -52,6 +52,8 @@ function buildSimulationMapModel({
     hatchPaths: hatchPairs.map((pair) => ({ id: pair.id, d: hatch.paths[pair.key], patternId: pair.id })),
     cityBorderPaths: Object.values(cityGeometry.paths),
     owners,
+    // Stvarna kontrola celija (drzava), nezavisno od moda prikaza (REQ-SW-924).
+    holderKeys: holders.map((holder) => String(holder)),
     cityOwners,
     cellCountByOwner: owners.reduce((counts, owner) => counts.set(owner, (counts.get(owner) ?? 0) + 1), new Map())
   };
