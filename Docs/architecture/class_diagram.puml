@@ -12665,7 +12665,9 @@ SecessionOpportunityPolicy787 ..> SecessionCoalitionPolicy860 : waveDesireMin (b
 note bottom of SecessionCoalitionService860
   foreign.confederation: proglasenje po pragu odnosa ide samo uz sansu >= 40%;
   inace republika lobira (secession_coordination +2, secession_pact +5 jednom,
-  secession_foreign_lobby +3) i ceka saveznike.
+  secession_foreign_lobby +3) i ceka saveznike. Javno: samo neutralna vijest
+  diplo_secession_talks pri prvom kontaktu para (REQ-SW-892), ishod se ne vidi;
+  dogadjaji odnosa su skriveni od ostalih (PRIVATE_RELATION_KINDS).
 
 ' REQ-SW-855..858 (Issue #337)
 class ConfederationFundingPolicy855 <<shared>> {

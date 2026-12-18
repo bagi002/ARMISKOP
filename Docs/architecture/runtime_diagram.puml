@@ -5661,7 +5661,7 @@ else nema prilike
     Foreign860 -> Coalition860 : executeSecessionCoordination
     Coalition860 -> Coalition860 : secession_coordination +2, zelja saveznika +1 (do 70%)
     alt saveznik je AI republika
-      Coalition860 -> Coalition860 : secession_pact +5 jednom po paru (hronika)
+      Coalition860 -> Coalition860 : secession_pact +5 jednom po paru (bez direktne vijesti; hronika: neutralna vijest o razgovorima, REQ-SW-892)
     else saveznik je republika koju vodi igrac (REQ-SW-899, #371)
       Coalition860 -> Coalition860 : samo ponuda secession_pact_offer (bez dogovora, lobiranja i promjene stava)
       Coalition860 -> Coalition860 : igrac prihvata -> secession_pact +5; odbija -> bez posljedica, nema nove ponude 12 poteza

@@ -15717,7 +15717,8 @@
     (dogadjaj "Uskladjivanje republika za nezavisnost", jednom po potezu za
     par), a savezniku ispod 70% zelja raste za 1. Sa saveznikom bez dogovora
     sklapa dogovor o zajednickom izlasku iz KF (dogadjaj secession_pact,
-    odnos +5, jednom po paru i KF); dogovor se objavljuje u hronici.
+    odnos +5, jednom po paru i KF); dogovor se NE objavljuje direktno u hronici
+    (REQ-SW-892).
 
 - id: REQ-SW-863
   name: Talas proglasenja unutar dogovora republika
@@ -16082,6 +16083,26 @@
     naoruzanja iz Rezerve, a kolicina u postojecem modalu prebacivanja sa
     unaprijed izabranom jedinicom. Pored toga ostaju samo "Popuni iz Rezerve"
     i "Modernizuj iz Rezerve".
+
+- id: REQ-SW-892
+  name: Prikriveni razgovori republika oko nezavisnosti
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #374, dopuna REQ-SW-862. Dogovor republika o zajednickom izlasku
+    iz KF (secession_pact) i lobiranje za nezavisnost (secession_coordination,
+    secession_foreign_lobby, secession_lobby) nisu javna vijest. Hronika
+    umjesto toga pri prvom kontaktu para (republika - republika ili republika
+    - strana drzava, bez obzira na smjer) objavljuje neutralnu vijest tipa
+    diplo_secession_talks sa jednom od 5 varijanti ("Predstavnici X i Y
+    razgovarali", "neformalan susret izaslanika", ...). Vijest ne sadrzi
+    rijeci savez, dogovor, nezavisnost ni izlazak i jednako se objavljuje
+    kad je dogovor sklopljen, kad nije i kad je kontakt sa stranom
+    drzavom, pa se iz nje ne moze zakljuciti ishod. Opsti pregled
+    diplomatije izostavlja ove dogadjaje odnosa; stranica drzave ih
+    prikazuje samo ucesniku (drzavi koju gledalac vodi, odnosno GM-u), ne i
+    na stranici AI ili tudje drzave. Logika dogovora i lobiranja se ne mijenja.
+
 - id: REQ-SW-899
   name: Dogovor republika sa republikom igraca samo uz njegov pristanak
   status: In Review
@@ -16092,7 +16113,7 @@
     nikad ne nastaju bez pristanka igraca. Kada je saveznik AI republike drzava
     koju vodi igrac, AI republika ne sklapa dogovor sama: igracu salje ponudu
     (odluka secession_pact_offer, vazi kao i ostale odluke), a dogovor (odnos +5,
-    hronika) nastaje tek kad igrac prihvati. Odbijanje ili istek ne mijenja
+    privatno, REQ-SW-892) nastaje tek kad igrac prihvati. Odbijanje ili istek ne mijenja
     odnos ni stav, a ista republika ne nudi ponovo narednih 12 poteza; ponuda
     koja stigne AI vladi igraceve republike zatvara se odbijanjem. Republika
     igraca bez dogovora se ne racuna kao saveznik u procjeni sanse (REQ-SW-860).

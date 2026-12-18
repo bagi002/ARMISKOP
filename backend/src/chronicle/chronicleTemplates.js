@@ -11,6 +11,7 @@ import { governmentEventLinks, governmentTemplates } from './chronicleGovernment
 import { industryEventLinks, industryTemplates } from './chronicleIndustryTemplates.js';
 import { militaryEventLinks, militaryTemplates } from './chronicleMilitaryTemplates.js';
 import { trendEventLinks, trendTemplates } from './chronicleTrendTemplates.js';
+import { secessionTalksLinks, secessionTalksTemplates } from './chronicleSecessionTalksTemplates.js';
 import { treatyEventLinks, treatyTemplates } from './chronicleTreatyTemplates.js';
 import { unEventLinks, unTemplates } from './chronicleUnTemplates.js';
 import { warEventLinks, warTemplates } from './chronicleWarTemplates.js';
@@ -20,6 +21,7 @@ const TEMPLATE_GROUPS = [
   { templates: warTemplates, links: warEventLinks },
   { templates: diplomacyTemplates, links: diplomacyEventLinks },
   { templates: treatyTemplates, links: treatyEventLinks },
+  { templates: secessionTalksTemplates, links: secessionTalksLinks },
   { templates: politicsTemplates, links: politicsEventLinks },
   { templates: governmentTemplates, links: governmentEventLinks },
   { templates: economyTemplates, links: economyEventLinks },
