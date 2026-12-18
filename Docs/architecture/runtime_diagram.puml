@@ -1133,7 +1133,9 @@ actor "Članica KF" as DissolutionMember945
 participant "dissolutionNegotiationService" as DissolutionService945
 participant "dissolutionRepository" as DissolutionRepo945
 participant "applyDissolutionSettlement" as DissolutionSettlement947
-DissolutionMember945 -> DissolutionService945 : ponuda ili kontra-ponuda sa uslovima
+participant "Odnosi: ConfederationDissolutionCard" as DissolutionUi945
+DissolutionMember945 -> DissolutionUi945 : otvori pregovore na stranici svoje države
+DissolutionUi945 -> DissolutionService945 : ponuda ili kontra-ponuda sa uslovima
 DissolutionService945 -> DissolutionRepo945 : nova verzija, sastav i početni glasovi
 DissolutionMember945 -> DissolutionService945 : glas ili veto uz ID verzije
 DissolutionService945 -> DissolutionRepo945 : evidentiraj glas i izbroj poslanike

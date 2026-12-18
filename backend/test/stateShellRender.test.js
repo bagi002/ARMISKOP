@@ -148,3 +148,19 @@ test('Vlada (REQ-SW-624): odluke kao kartice sa akcijama, kabinet, smjernice res
   const picker = renderInRouter(React.createElement(Picker, { record: government, post: government.posts[1], busy: false, onPick() {}, onBack() {} }));
   assert.match(picker, /Nema kandidata/);
 });
+
+test('vlasnik članice pristupa pregovorima kroz Odnose bez GM alata', async () => {
+  const { simulationId, stateId, record } = await loadState();
+  const sections = sectionsUi.buildStateSections({ ...record, canUseGmTools: false });
+  assert.ok(record.state.confederation);
+  assert.equal(sectionsUi.findSection(sections, 'manage'), null);
+
+  const section = sectionsUi.findSection(sections, 'relations');
+  const render = (isMine, canUseGmTools = false) => renderInRouter(React.createElement(SectionView, {
+    section, simulationId, stateId, record, isMine, canUseGmTools, manage: { onRefresh() {} }
+  }), `/simulations/${simulationId}/states/${stateId}?tab=relations`);
+
+  assert.match(render(true), /Mirno raspuštanje konfederacije/);
+  assert.match(render(false, true), /Mirno raspuštanje konfederacije/);
+  assert.doesNotMatch(render(false), /Mirno raspuštanje konfederacije/);
+});

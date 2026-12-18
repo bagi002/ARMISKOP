@@ -1767,7 +1767,7 @@ Independence523 --> Collapse648
 Collapse648 --> DB
 
 ' Issue #431: pregovori o mirnom raspuštanju (REQ-SW-945..947)
-component "ConfederationDissolutionCard" as DissolutionUi945
+component "Sekcija Odnosi / ConfederationDissolutionCard" as DissolutionUi945
 component "dissolutionNegotiationService" as DissolutionService945
 component "dissolutionRepository" as DissolutionRepo945
 component "applyDissolutionSettlement" as DissolutionSettlement947

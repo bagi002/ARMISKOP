@@ -3,6 +3,7 @@ import StateUprisingPanel from '../StateUprisingPanel';
 import StateGuerrillaPanel from '../StateGuerrillaPanel';
 import StateGovernmentTab from '../government/StateGovernmentTab';
 import StateRelationsTab from '../diplomacy/StateRelationsTab';
+import ConfederationDissolutionCard from '../confederation/ConfederationDissolutionCard';
 import { findSectionGroup } from '../../utils/stateSectionsUi';
 import { SectionHeader } from '../ui';
 import AlliedDeploymentsCard from './AlliedDeploymentsCard';
@@ -54,7 +55,15 @@ function renderContent(sectionKey, props) {
           {!state.isUnEntity && state.canManage ? <AlliedDeploymentsCard simulationId={simulationId} stateId={state.id} onDone={manage.onRefresh} /> : null}
         </StateArmyPanel>
       );
-    case 'relations': return <StateRelationsTab simulationId={simulationId} stateId={stateId} />;
+    case 'relations':
+      return (
+        <>
+          {(isMine || props.canUseGmTools) && state.canManage && !state.isConfederation && !state.isUnEntity ? (
+            <ConfederationDissolutionCard key={state.id} simulationId={simulationId} state={state} onDone={manage.onRefresh} />
+          ) : null}
+          <StateRelationsTab simulationId={simulationId} stateId={stateId} />
+        </>
+      );
     default:
       return (
         <StateOverviewTab simulationId={simulationId} record={record} finances={finances} statistics={statistics}
