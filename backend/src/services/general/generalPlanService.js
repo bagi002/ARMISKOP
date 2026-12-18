@@ -10,6 +10,7 @@ import { listPostMandateRows } from '../../repositories/government/mandateReposi
 import { loadGeneralWorld } from '../../repositories/general/generalWorldRepository.js';
 import { loadGeneralArmy } from '../../repositories/general/generalArmyRepository.js';
 import { loadArmyBudgetSummary } from '../armyBudget/armyBudgetReadService.js';
+import { loadSecessionPreparation } from '../confederation/secessionPreparationService.js';
 import { loadBestOffers } from './generalMarketService.js';
 import { resolveReferencePrices } from './generalReferencePrices.js';
 
@@ -49,6 +50,9 @@ async function loadGeneralContext(simulationId, armyId, stateId, { offers = fals
   const engaged = worldData
     ? new Map(worldData.armyUnits.filter((unit) => unit.engagedBattleId).map((unit) => [unit.id, unit.engagedBattleId]))
     : null;
+  // Priprema republike za nezavisnost (REQ-SW-896): jaci garnizoni uz granicu sa KF i u kljucnim gradovima.
+  const preparation = worldData ? await loadSecessionPreparation(simulationId, stateId) : null;
+  if (preparation) worldData.secessionPrep = { level: preparation.level, hostileIds: preparation.hostileIds };
   const army = await loadGeneralArmy(simulationId, armyId, engaged);
   const budget = await loadArmyBudgetSummary(armyId);
   army.spendable = Number(budget?.spendable ?? 0);

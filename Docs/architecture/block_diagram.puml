@@ -3461,6 +3461,19 @@ Coalition860 --> PactOffer899 : saveznik je republika igraca -> samo ponuda
 PactOffer899 --> DB : secession_pact_offer (odluka), secession_pact tek po prihvatanju
 Coalition860 --> DB : secession_coordination (+2), secession_pact (+5, privatno), secession_foreign_lobby (+3), zelja saveznika +1
 
+' REQ-SW-896: priprema AI republike za nezavisnost (Issue #378)
+component "secessionPreparationPolicy (shared)\n(jacina pripreme, budzet i rezerva, spremnost)" as PrepPolicy896
+component "secessionPreparationService\n(plan pripreme, zapis poteza, AI republika)" as Prep896
+component "secessionPreparationRepository\n(potezi pripreme, clanice KF)" as PrepData896
+component "generalSecessionPosts (shared)\n(granica sa KF i kljucni gradovi)" as PrepPosts896
+Prep896 --> PrepPolicy896
+Prep896 --> PrepData896
+ForeignTurn434 --> Prep896 : planSecessionPreparation / secession_preparation
+Proposal715 --> Prep896 : vojni budzet republike (priprema)
+GeneralPlanners392 --> Prep896 : world.secessionPrep
+GeneralPlanners392 --> PrepPosts896 : buildCityPosts
+Prep896 --> DB : secession_preparation (broj poteza)
+
 ' REQ-SW-855..858: budzet KF prema doprinosu (Issue #337)
 component "confederationFundingPolicy\n(shared: udio finansiranja, rez civilnih zelja, tezina vojske)" as Funding855
 component "budgetRequestPolicy\n(shared: preporuka, faktori republike; bez odluke i posljedica, #351)" as RequestPolicy856

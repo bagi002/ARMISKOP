@@ -3,6 +3,8 @@ import { findMemberRules } from '../../repositories/confederation/confederationR
 import { loadDefenseBudgetInput } from '../defense/defenseBudgetInput.js';
 import { eur } from '../defense/defensePlanService.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
+import { resolvePreparationBudget } from '../../../../shared/confederation/index.js';
+import { loadSecessionPreparation } from '../confederation/secessionPreparationService.js';
 import { loadSecessionMilitaryPressure } from '../confederation/confederationSecessionMilitaryService.js';
 
 // Zelja kase Vojska za budzet premijera (REQ-SW-547..549, REQ-SW-715): popuna + rast vojski, u ratu jace,
@@ -32,11 +34,16 @@ async function militaryDesire(world, cap, balance = 0, mandatoryNext = 0, cycleT
   const goalBias = world ? await loadStateGoalBias(world.simulationId, world.stateId) : null;
   const secession = world ? await loadSecessionMilitaryPressure(world.simulationId, world.stateId) : null;
   const threat = atWar ? null : peaceThreat(world);
+  // Priprema AI republike za nezavisnost u miru (REQ-SW-896): postepeno jaca zelja i rezerva kase Vojska.
+  const preparation = world && !atWar ? await loadSecessionPreparation(world.simulationId, world.stateId) : null;
+  const prepBudget = preparation ? resolvePreparationBudget(preparation.level, cap) : null;
   const resolved = resolveMilitaryDesire({
     fill, growth, atWar, cap, surplus,
     goalLeanFactor: goalBias?.militaryDesireFactor?.() ?? 1,
     secessionDesireFactor: secession?.desireFactor ?? 1,
-    threatFactor: threat?.factor ?? 1
+    threatFactor: threat?.factor ?? 1,
+    preparationFactor: prepBudget?.factor ?? 1,
+    preparationReserve: prepBudget?.reserve ?? 0
   });
   const reasons = [`popuna vojski ${eur(fill)}`, `rast vojski ${eur(growth)}`];
   if (threat) {
@@ -49,6 +56,9 @@ async function militaryDesire(world, cap, balance = 0, mandatoryNext = 0, cycleT
     reasons.push(secession?.anyCombinedBehind
       ? 'separatizam: jaca zelja dok KF+lojalni zaostaju (cilj B)'
       : 'separatizam: jaca zelja dok federalna vojska zaostaje (cilj A)');
+  }
+  if (resolved.preparationBoosted) {
+    reasons.push(`priprema za nezavisnost (${Math.round(preparation.level * 100)}%): jaca zelja za vojsku i rezerva kase`);
   }
   if (resolved.funded) reasons.push('kasa Vojska vec pokriva zelju viskom: bez priliva preko zelja');
   else if (resolved.invests) reasons.push('rat/separatizam: visak priliva moze ici Vojsci');

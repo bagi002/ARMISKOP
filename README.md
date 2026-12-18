@@ -1831,6 +1831,11 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   sa lojalnim clanicama, +5 p.p. po savezniku i po stranoj drzavi sa odnosom >= 25 (najvise po 3). Ispod 40% ceka.
   Dok ceka (zelja >= 70%, odnos < 30) lobira: saveznici +2 odnosa i +1 zelje (do 70%), dogovor o zajednickom izlasku
   (+5, u hronici), tri strane drzave +3. Kad saveznik iz dogovora proglasi, ostali ga slijede 6 poteza vec od 50%.
+- Priprema za nezavisnost (Issue #378, REQ-SW-896): AI republika sa zeljom >= 60% i odnosom < 30 se priprema postepeno
+  (jacina raste do 1/8 po potezu, pun nivo poslije 8 poteza). U miru joj zelja kase Vojska raste do +30% i drzi rezervu
+  do 20% granice zelje; general jaca garnizone uz granicu sa KF i clanicama (do 1.8x) i u 3 najveca grada (do 1.5x).
+  Redovno proglasenje ceka dok spremnost (65% snaga prema KF, cilj 40% ukupne snage; 35% rezerva, cilj 1 prihod poteza)
+  nije bar 70 ili ne istekne 6 poteza pripreme; pogodan trenutak i talas bloka je zaobilaze. Republika igraca se ne dira.
 - Popravka zatecene partije BALKANIKA (253): `node backend/scripts/repairCroatiaWar253.js` (plan), sa `--apply` upis
   uz kopiju baze. Igra mora biti ugasena.
 
