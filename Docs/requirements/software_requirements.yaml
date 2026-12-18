@@ -16808,3 +16808,36 @@
     ga je drzala okupiranim), polje i grad ostaju okupirani dok drzalac ucestvuje u bilo kom ratu ili je polje u
     aktivnoj bici, a pri prvom sljedecem miru bez toga vracaju se zvanicnom vlasniku zajedno sa km2. Federalni
     plijen (REQ-SW-527) i polja UN ostaju po postojecim pravilima.
+
+- id: REQ-SW-945
+  name: Pregovori članica o mirnom raspuštanju konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #431. Svaka članica može ponuditi uslove mirnog raspuštanja ili poslati kontra-ponudu. Ponuda čuva
+    predlagača, sastav članstva, uslove, obrazloženje i glasove. Članice glasaju za ili protiv s brojem poslanika prema
+    REQ-SW-897. Potrebna je većina svih poslanika. U konfederaciji sa najmanje tri članice važi postojeće
+    pravo veta. Kontra-ponuda zamjenjuje tekuću verziju i otvara novo glasanje. Igrač vodi glas svoje
+    članice, GM vodi članice u GM modu, a AI glasa prema stavu i uslovima ponude.
+
+- id: REQ-SW-946
+  name: Uslovi sporazuma o raspuštanju konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #431. Ponuda bira pravnog nasljednika, udjele u saveznom trezoru, dobitnika i naziv vojske,
+    primaoca pojedinačnih jedinica i količine naoružanja po primaocu. Moguće je dodijeliti pojedinačne
+    kredite, reparacije, MMF zajmove, mirovne obaveze, sporazume i ugovore o nabavci. Posuđene jedinice
+    pod komandom saveznika izuzete su iz raspodjele. Stavke bez posebne
+    dodjele prelaze po pravilima sukcesije, a dodatne tekstualne odredbe čuvaju se uz verziju sporazuma.
+
+- id: REQ-SW-947
+  name: Primjena sporazuma o mirnom raspuštanju konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #431. Usvojeni sporazum primjenjuje se u jednoj transakciji uz nepromijenjeno članstvo, dok je
+    konfederacija u miru i bez otvorene krize nezavisnosti. Raspodjeljuje se raspoloživa savezna imovina,
+    prenose se pojedinačne obaveze, ukida se savezno članstvo i evidentira pravni nasljednik. Članice
+    zadržavaju svoj identitet. Raspodjela naoružanja ne može preći raspoloživu količinu, a dodijeljena
+    jedinica zadržava ljudstvo i opremu koja nije posebno raspoređena.

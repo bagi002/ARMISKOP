@@ -16,6 +16,7 @@ export * from './joinVotePolicy.js';
 export * from './memberSeatsPolicy.js';
 export * from './confederationVetoPolicy.js';
 export * from './vetoDescription.js';
+export * from './dissolutionPolicy.js';
 export * from './memberLeveragePolicy.js';
 export * from './bargainingPolicy.js';
 export { CONCESSION_LIMITS, resolveArmyCap } from './concessionPolicy.js';

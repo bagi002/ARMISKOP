@@ -92,4 +92,14 @@ async function applySecessionPassageExpiry(simulationId, treaty) {
   };
 }
 
-export { applySecessionPassageExpiry };
+// KF nestaje dok prolaz jos traje: povlacenje i podjela na isteku vaze za nasljednicu (REQ-SW-947).
+async function retargetSecessionPassages(simulationId, fromStateId, toStateId) {
+  await run(
+    `UPDATE simulation_treaties SET terms_json = json_set(terms_json, '$.confederationStateId', ?)
+     WHERE simulation_id = ? AND status = 'active' AND kind = 'passage'
+       AND json_extract(terms_json, '$.confederationStateId') = ?;`,
+    [toStateId, simulationId, fromStateId]
+  );
+}
+
+export { applySecessionPassageExpiry, retargetSecessionPassages };

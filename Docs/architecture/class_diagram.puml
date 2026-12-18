@@ -8097,6 +8097,32 @@ class ConfederationCollapseService648 <<service>> {
   .. mergeStates u posljednju clanicu ..
 }
 IndependenceService523 --> ConfederationCollapseService648 : ostala 1 clanica
+
+' Issue #431: pregovori o mirnom raspuštanju (REQ-SW-945..947)
+class DissolutionRound945 {
+  +id
+  +confederationId
+  +proposerId
+  +members
+  +terms
+  +votes
+  +status
+}
+class DissolutionTerms946 {
+  +successorId
+  +treasury
+  +armies
+  +units
+  +weapons
+  +obligations
+  +clauses
+}
+class DissolutionSettlement947 <<module>> {
+  +applyDissolutionSettlement(simulationId, context, terms)
+}
+DissolutionRound945 *-- DissolutionTerms946
+DissolutionSettlement947 ..> DissolutionTerms946
+
 IndependenceService523 ..> ConfederationMemberWarSyncService694 : respond war -> sync clanica
 
 class SecessionUnitSplitRepository526 {
