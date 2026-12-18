@@ -100,3 +100,16 @@ test('promijenjena količina oružja sprečava izvršenje prije upisa zadnjeg gl
   await assert.rejects(change(b, 'yes', first.id), /premašuje količinu/);
   assert.deepEqual((await getDissolutionRecord(simulationId, b)).rounds[0].votes, { [a]: 'yes' });
 });
+
+test('odred pod komandom saveznika nije imovina dostupna za raspodjelu', async () => {
+  const { members: [a], federationId, simulationId } = await setup(2);
+  const { armyId, groupId } = await createArmyWithUnit(simulationId, federationId, 'Posuđeni odred', 'Jedinica saveznika', [strongTank]);
+  const columns = await all('PRAGMA table_info(simulation_armies);');
+  if (!columns.some(({ name }) => name === 'is_allied_deployment')) {
+    await run('ALTER TABLE simulation_armies ADD COLUMN is_allied_deployment INTEGER NOT NULL DEFAULT 0;');
+  }
+  await run('UPDATE simulation_armies SET is_allied_deployment = 1 WHERE id = ?;', [armyId]);
+  const { inventory } = await getDissolutionRecord(simulationId, a);
+  assert.deepEqual([inventory.armies, inventory.units, inventory.weapons], [[], [], []]);
+  assert.equal((await all('SELECT id FROM simulation_army_groups WHERE id = ?;', [groupId]))[0].id, groupId);
+});

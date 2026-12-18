@@ -16749,7 +16749,8 @@
   description: >
     Issue #431. Ponuda bira pravnog nasljednika, udjele u saveznom trezoru, dobitnika i naziv vojske,
     primaoca pojedinačnih jedinica i količine naoružanja po primaocu. Moguće je dodijeliti pojedinačne
-    kredite, reparacije, MMF zajmove, mirovne obaveze, sporazume i ugovore o nabavci. Stavke bez posebne
+    kredite, reparacije, MMF zajmove, mirovne obaveze, sporazume i ugovore o nabavci. Posuđene jedinice
+    pod komandom saveznika izuzete su iz raspodjele. Stavke bez posebne
     dodjele prelaze po pravilima sukcesije, a dodatne tekstualne odredbe čuvaju se uz verziju sporazuma.
 
 - id: REQ-SW-947

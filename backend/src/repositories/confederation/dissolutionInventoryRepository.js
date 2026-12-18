@@ -4,7 +4,7 @@ import { listDissolutionObligations } from './dissolutionObligationsRepository.j
 async function loadDissolutionInventory(simulationId, confederationId) {
   const params = [simulationId, confederationId];
   const [armies, units, weapons, obligs, budget] = await Promise.all([
-    all('SELECT id, name FROM simulation_armies WHERE simulation_id = ? AND state_id = ? ORDER BY name, id;', params),
+    all('SELECT * FROM simulation_armies WHERE simulation_id = ? AND state_id = ? ORDER BY name, id;', params),
     all(`SELECT g.id, g.name, g.army_id AS armyId, g.personnel
          FROM simulation_army_groups g JOIN simulation_armies a ON g.army_id = a.id
          WHERE a.simulation_id = ? AND a.state_id = ? AND g.group_type = 'unit' AND g.is_default = 0 ORDER BY g.name, g.id;`, params),
@@ -17,7 +17,14 @@ async function loadDissolutionInventory(simulationId, confederationId) {
            (SELECT COALESCE(SUM(balance), 0) FROM simulation_army_budget_pots p WHERE p.state_id = s.id) AS reserved
            FROM simulation_states s WHERE simulation_id = ? AND id = ?;`, params)
   ]);
-  return { armies, units, weapons, obligations: obligs, treasury: Math.max(0, (budget[0]?.total ?? 0) - (budget[0]?.reserved ?? 0)) };
+  // Odred pod komandom saveznika nije savezna imovina za raspodjelu.
+  const federalArmies = armies.filter((army) => !army.is_allied_deployment).map(({ id, name }) => ({ id, name }));
+  const ids = new Set(federalArmies.map(({ id }) => id));
+  return {
+    armies: federalArmies, units: units.filter(({ armyId }) => ids.has(armyId)),
+    weapons: weapons.filter(({ armyId }) => ids.has(armyId)), obligations: obligs,
+    treasury: Math.max(0, (budget[0]?.total ?? 0) - (budget[0]?.reserved ?? 0))
+  };
 }
 
 export { loadDissolutionInventory };
