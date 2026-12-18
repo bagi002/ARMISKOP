@@ -109,8 +109,8 @@ test('neprijatelj iz ustanka u koji treca drzava ne smije se ne nudi ni za zaseb
   const { id, ids, ask, option } = await setup();
   const warId = await insertSimulationWar(id, war(ids.Maticna, ids.Treca));
   await run(
-    'INSERT INTO simulation_uprisings (simulation_id, state_id, target_state_id, war_id, turn_number, cell_count, city_ids) VALUES (?, ?, ?, ?, 0, 1, ?);',
-    [id, ids.Treca, ids.Maticna, warId, '[]']
+    'INSERT INTO simulation_uprisings (simulation_id, state_id, target_state_id, nationality_state_id, war_id, turn_number, cell_count, city_ids) VALUES (?, ?, ?, ?, ?, 0, 1, ?);',
+    [id, ids.Treca, ids.Maticna, ids.Treca, warId, '[]']
   );
   await assert.rejects(ask(ids.Treca), { code: 'kin_request_impossible', message: /trece drzave ne ulaze/ });
   const current = await option();
