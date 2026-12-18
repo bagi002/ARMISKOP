@@ -12680,6 +12680,23 @@ note bottom of ConfederationFundingPolicy855
   Doprinos (REQ-SW-739) se ne mijenja; KF samo trosi drugacije.
 end note
 
+' REQ-SW-885 (Issue #360)
+class ConfederationMilitaryFloorPolicy885 <<shared>> {
+  +MILITARY_FLOOR {maxShare 50, cutOrder [infrastructure, industry] -> [education] -> [foreign]}
+  +resolveMilitaryFloorReference(previousCycle) : {amount, income} | null
+  +applyMilitaryFloor(plan, {reference, expectedIncome, cycleTurns}) : {shares, floor}
+  +describeMilitaryFloor(floor)
+}
+class ConfederationMilitaryFloor885 <<service>> {
+  +applyConfederationMilitaryFloor(stateId, input, plan)
+}
+ConfederationMilitaryFloor885 --> ConfederationMilitaryFloorPolicy885
+ConfederationMilitaryFloor885 --> ConfederationFundingPolicy855 : isti redoslijed rezova
+note bottom of ConfederationMilitaryFloorPolicy885
+  Samo kada priliv padne u odnosu na prethodni primijenjeni ciklus;
+  kase ne padaju ispod obaveza, namjenska rezerva se ne dira.
+end note
+
 
 ' REQ-SW-873..878 (Issue #345)
 class BudgetRequestPots873 <<shared>> {
