@@ -156,3 +156,4 @@
 .army-notice.is-error .army-notice-icon { background: color-mix(in srgb, var(--ui-red) 25%, transparent); color: var(--ui-red); }
 .army-notice-close { border: 0; background: transparent; color: var(--ui-dim); font-size: 1.2rem; line-height: 1; cursor: pointer; }
 .army-notice-close:hover { color: var(--ui-ink); }
+.army-reserve-pick-list { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }

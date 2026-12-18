@@ -70,7 +70,7 @@ function resolveTarget(negotiation, request) {
 }
 
 async function ensureReserveGroupTarget(simulationId, target) {
-  if (target.groupId) return { ...target, allocationPending: false };
+  // Naruceno naoruzanje ide iskljucivo u Rezervu (#366); izabrana jedinica/raspodjela se ignorise.
   const reserveId = await findArmyDefaultGroupId(simulationId, target.armyId);
   if (!reserveId) {
     throw conflictError('Vojska nema grupu Rezerva za prijem opreme.', 'reserve_missing');

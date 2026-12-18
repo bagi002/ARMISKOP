@@ -4,11 +4,12 @@ import { resolveGroupDeleteError } from '../../../utils/armyCommandCenterUi';
 import { resolveGroupTransferBlockReason } from '../../../utils/armyCrossTransferUi';
 import { resolveFormationAction } from '../../../utils/armyFormationUi';
 import { GameButton } from '../../ui';
+import ArmyNodeReserveTransfer from './ArmyNodeReserveTransfer';
 
 
 // Akcije izabranog cvora: ceste su dugmad, rijetke u meniju "Jos" sa opisom ili razlogom zabrane (REQ-SW-483).
 function ArmyNodeActions({
-  commandCenter, isSaving = false, extraAction = null, onCreateRootGroup, onBuyWeapon, onEditGroup, onCreateChild,
+  commandCenter, isSaving = false, extraAction = null, onCreateRootGroup, onTransferFromReserve, onEditGroup, onCreateChild,
   onConvertGroup, onDeleteGroup, onDisbandUnit, onGroupArmyTransfer, onSetGroupFormation
 }) {
   const { childGroups, index, selectedNode: node, simulationId } = commandCenter;
@@ -82,7 +83,9 @@ function ArmyNodeActions({
       ) : null}
       <ArmyActionMenu label="Jos" items={menuItems} />
       {node.locationName ? <GameButton variant="ghost" to={`/simulations/${simulationId}/map?unit=${node.id}`}>Na mapi</GameButton> : null}
-      <GameButton variant="primary" onClick={() => onBuyWeapon(node)}>Naruci za ovaj cvor</GameButton>
+      {isUnit && onTransferFromReserve ? (
+        <ArmyNodeReserveTransfer unit={node} reserveStacks={commandCenter.reserveStacks ?? []} onPick={onTransferFromReserve} />
+      ) : null}
     </div>
   );
 }
