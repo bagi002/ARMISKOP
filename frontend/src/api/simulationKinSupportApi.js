@@ -6,7 +6,7 @@ function fetchKinSupport(simulationId, stateId) {
   return requestWarApi(baseOf(simulationId, stateId), { fallbackMessage: 'Podaci o sunarodnicima trenutno nisu dostupni.' });
 }
 
-// action: government | funds | uprising | birth-share
+// action: government | funds | uprising | birth-share | requests (zahtjev stvorenoj drzavi, REQ-SW-912)
 function sendKinSupport(simulationId, stateId, action, body) {
   return requestWarApi(`${baseOf(simulationId, stateId)}/${action}`, { method: 'POST', body, fallbackMessage: 'Pomoc sunarodnicima nije izvrsena.' });
 }

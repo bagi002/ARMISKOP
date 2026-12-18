@@ -12944,4 +12944,41 @@ GeneralHierarchyPlanner --> GeneralDistrictBalance898 : planDistrictReleases
 GeneralDistrictBalance898 ..> GeneralHierarchyDepth834 : detach, isReorganizationTime
 GeneralDistrictBalance898 ..> GeneralMemberUnrest865 : weightedShares, districtWeight
 
+
+' REQ-SW-912..914: zahtjevi maticne drzave stvorenoj drzavi (Issue #397)
+class KinRequestPolicy912 <<shared>> {
+  +KIN_REQUEST_KINDS
+  +decideKinRequest(kind, context)
+  +describeKinRequestOutlook(score)
+}
+class KinRequestService912 <<service>> {
+  +sendKinRequest(simulationId, stateId, payload)
+  +loadKinRequestOptions(simulationId, sponsor, movements)
+}
+class KinRequestContext912 <<service>> {
+  +loadKinRequestWorld(simulationId, sponsor)
+  +loadMovementRequestState(world, movement)
+  +buildDecisionContext(world, state, kind, target)
+}
+class KinRequestActions913 <<service>> {
+  +assertRequestPossible(world, state, kind, target)
+  +executeKinRequest(world, state, kind, target)
+}
+class KinRequestRepository912 <<repository>> {
+  +insertKinRequest()
+  +listKinRequests()
+  +listMovementRequestsSince()
+}
+class KinRequestsSection914 <<React>>
+class KinRequestAction914 <<React>>
+KinRequestService912 --> KinRequestPolicy912
+KinRequestService912 --> KinRequestContext912
+KinRequestService912 --> KinRequestActions913
+KinRequestService912 --> KinRequestRepository912
+KinRequestContext912 --> KinRequestRepository912
+KinRequestActions913 ..> KinSupportContext649 : movements
+KinSupportReadService649 --> KinRequestService912 : requests
+KinSupportPanel649 --> KinRequestsSection914
+KinRequestsSection914 --> KinRequestAction914
+
 @enduml

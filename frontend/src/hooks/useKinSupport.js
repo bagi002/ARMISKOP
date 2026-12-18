@@ -35,7 +35,8 @@ function useKinSupport(simulationId, stateId) {
       // Nova vlada u egzilu je odmah medju drzavama igraca.
       if (action === 'government' || action === 'uprising') await access?.reloadOwnership?.();
       await load();
-      setNotice(message);
+      // Poruka moze zavisiti od ishoda (zahtjev stvorenoj drzavi, REQ-SW-914).
+      setNotice(typeof message === 'function' ? message(result) : message);
       return result;
     } catch (actionError) {
       setError(actionError.message);

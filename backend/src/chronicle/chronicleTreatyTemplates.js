@@ -50,6 +50,15 @@ const treatyTemplates = {
   ],
   diplo_confederation_budget_request_unfulfilled: [
     (p) => ({ title: `${p.first.name} ne ulaze kako je obecala konfederaciji`, body: `${p.note}. Odnosi sa konfederacijom ${p.second.name} su zahladili.` })
+  ],
+  // Zahtjevi maticne drzave stvorenoj drzavi (REQ-SW-912); first je stvorena, second maticna drzava.
+  diplo_kin_request_accepted: [
+    (p) => ({ title: `${p.first.name} slusa drzavu ${p.second.name}`, body: `${p.note}.` }),
+    (p) => ({ title: `${p.second.name} povlaci konce: ${p.first.name}`, body: `${p.note}.` })
+  ],
+  diplo_kin_request_refused: [
+    (p) => ({ title: `${p.first.name} odbija drzavu ${p.second.name}`, body: `${p.note}` }),
+    (p) => ({ title: `Razmimoilazenje: ${p.first.name} - ${p.second.name}`, body: `${p.note} Odnosi su zahladili.` })
   ]
 };
 

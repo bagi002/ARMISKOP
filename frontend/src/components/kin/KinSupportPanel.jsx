@@ -6,15 +6,17 @@ import { describeController, sumKinAbroad } from '../../utils/kinSupportUi';
 import { ErrorState, GameTabs, LoadingState, StatTile, useConfirm } from '../ui';
 import KinBirthSection from './KinBirthSection';
 import KinMovementSection from './KinMovementSection';
+import KinRequestsSection from './KinRequestsSection';
 import KinUprisingSection from './KinUprisingSection';
 
 const TABS = Object.freeze([
   { key: 'movement', label: 'Vlada u egzilu', hint: 'Osnivanje, jurisdikcija, ko vodi i uplate.' },
   { key: 'uprising', label: 'Ustanak', hint: 'Finansiran ustanak u drzavi jurisdikcije.' },
+  { key: 'requests', label: 'Zahtjevi', hint: 'Trazi od drzava koje si stvorio ustanak, rat, savez ili promjenu politike.' },
   { key: 'birth', label: 'Rast nacije', hint: 'Udio tvoje nacije u rodjenima tudjih gradova.' }
 ]);
 
-// Sunarodnici u drugim drzavama (REQ-SW-649, REQ-SW-650, REQ-SW-706, REQ-SW-708): pregled pa tri taba.
+// Sunarodnici u drugim drzavama (REQ-SW-649, REQ-SW-650, REQ-SW-706, REQ-SW-708, REQ-SW-914): pregled pa tabovi.
 function KinSupportPanel({ simulationId, stateId }) {
   const navigate = useNavigate();
   const confirm = useConfirm();
@@ -43,6 +45,19 @@ function KinSupportPanel({ simulationId, stateId }) {
     afterCreate(await act('government', { name, amount, hostStateId, control }, `Osnovana je vlada u egzilu ${name}.`));
   };
   const fund = (target, amount) => act('funds', { movementStateId: target.id, amount }, `${target.name}: uplaceno ${formatEur(amount)}.`);
+  // Zahtjev stvorenoj drzavi (REQ-SW-912..914): poruka zavisi od njene odluke.
+  const request = async (option, action, body, targetLabel) => {
+    if (body.kind === 'uprising' || body.kind === 'join_war') {
+      const approved = await confirm({
+        title: `${action.label}?`,
+        message: `${option.name}: ${action.label.toLowerCase()}${targetLabel ? ` (${targetLabel})` : ''}. Ako prihvati, rat pocinje odmah; odbijanje kvari odnos.`,
+        confirmLabel: 'Zatrazi', tone: 'red'
+      });
+      if (!approved) return;
+    }
+    const result = await act('requests', body, (answer) => (answer?.accepted ? `${option.name} prihvata: ${action.label}.` : `${option.name} odbija. ${answer?.reason ?? ''}`));
+    if (result?.accepted && result.warId) navigate(`/simulations/${simulationId}/wars/${result.warId}`);
+  };
   const invest = (city, points) => act('birth-share', { cityId: city.id, points }, `${city.name}: povecan je udio tvoje nacije u rodjenima.`);
   const launch = async (target) => {
     const approved = await confirm({
@@ -69,6 +84,7 @@ function KinSupportPanel({ simulationId, stateId }) {
       <GameTabs tabs={TABS} activeKey={tab} onChange={setTab} label="Sunarodnici" />
       {tab === 'movement' ? <KinMovementSection simulationId={simulationId} record={record} form={form} busy={busy} onFound={found} onFund={fund} /> : null}
       {tab === 'uprising' ? <KinUprisingSection record={record} form={form} busy={busy} onLaunch={launch} /> : null}
+      {tab === 'requests' ? <KinRequestsSection simulationId={simulationId} record={record} busy={busy} onRequest={request} /> : null}
       {tab === 'birth' ? <KinBirthSection record={record} busy={busy} onInvest={invest} /> : null}
     </div>
   );

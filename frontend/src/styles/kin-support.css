@@ -23,3 +23,5 @@
 .kin-control .uprising-target span { white-space: normal; }
 .kin-filter { max-width: 18rem; }
 .kin-section h4 { font-family: var(--ui-font-display); text-transform: uppercase; letter-spacing: 0.04em; }
+.kin-requests { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 0.6rem; }
+.kin-request .kin-row select { min-width: 12rem; }

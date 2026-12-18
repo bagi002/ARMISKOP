@@ -3565,4 +3565,20 @@ Rebalance898 --> DepthReorg834 : period reorganizacije
 Hier811 --> Balance898 : planDistrictReleases (attach na vid)
 Balance898 --> Dist812 : isti okruzi i udjeli (REQ-SW-865)
 
+
+' REQ-SW-912..914: zahtjevi maticne drzave stvorenoj drzavi (Issue #397)
+component "KinRequestsSection\n(tab Zahtjevi: akcije, procjena, istorija)" as KinReqUi912
+component "POST national-support/requests" as KinReqApi912
+component "kinRequestService\n(ocjena, izvrsenje, zapis)" as KinReqSvc912
+component "kinRequestPolicy\n(shared/government: decideKinRequest)" as KinReqPolicy912
+component "kinRequestActions\n(ustanak, vojska, rat, stav)" as KinReqActions913
+database "simulation_kin_requests\nsimulation_relation_events" as KinReqDb912
+KinReqUi912 --> KinReqApi912
+KinReqApi912 --> KinReqSvc912
+KinReqSvc912 --> KinReqPolicy912
+KinReqSvc912 --> KinReqActions913
+KinReqSvc912 --> KinReqDb912
+KinReqActions913 --> KinGovBlock649 : isti pokreti (simulation_kin_movements)
+KinUiBlock649 --> KinReqUi912
+
 @enduml
