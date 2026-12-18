@@ -5830,4 +5830,28 @@ end
 Assign898 -> Assign898 : slobodni (i odvojeni) prvo u okrug sa manjkom, par u isti okrug
 Assign898 --> Hier898 : sljedeci potez: formDistrictGroups gradi novu brigadu u okrugu sa manjkom
 
+
+' REQ-SW-905..907: trece drzave ne ulaze u rat za nezavisnost, nego salju pomoc (Issue #398)
+participant "aiTurnPhasesService" as Phases905
+participant "independenceWarRulesRepository" as Rules905
+participant "independenceForeignWithdrawalService" as Withdraw906
+participant "independenceTerritoryReturnRepository" as Return906
+participant "independenceAidService" as Aid907
+participant "independenceAidTransfers" as AidTx907
+participant "insertWarParticipant" as Join905
+Join905 -> Rules905 : ensureIndependenceWarEntryAllowed(warId, [stateId])
+alt treca drzava u ratu za nezavisnost / ustanku
+  Rules905 --> Join905 : 409 independence_war_foreign_entry
+end
+Phases905 -> Withdraw906 : withdrawForeignParticipants (prije clanica KF)
+Withdraw906 -> Rules905 : loadIndependenceWarRules
+Withdraw906 -> Withdraw906 : markParticipantsExited (independence_foreign_withdrawal) za sve ratove
+Withdraw906 -> Return906 : returnWithdrawnTerritory (status quo ante + km2, gradovi)
+Withdraw906 -> Withdraw906 : engagements, settleBattlesAffectedByExits, closeStaleAllianceCalls, event independence_withdrawal
+Phases905 -> Aid907 : applyIndependenceAidTurn (poslije ministara spoljnih poslova)
+Aid907 -> Aid907 : AI / foreign.consent drzave van rata; odnos >= 40 i +20 nad protivnikom
+Aid907 -> AidTx907 : sendVolunteers (jednom po ratu, odnos >= 80, 4+ bataljona)
+Aid907 -> AidTx907 : sendMoneyAid (3-10% slobodne spoljne kase) + sendWeaponAid (2-5% Rezerve)
+Aid907 -> Aid907 : event independence_aid (+2 primaocu, -2 protivniku)
+
 @enduml
