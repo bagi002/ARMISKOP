@@ -18,6 +18,7 @@ import {
 } from './generalWorldShared.js';
 import { loadMemberGarrisonStance, loadSecessionMilitaryPressure } from '../../services/confederation/confederationSecessionMilitaryService.js';
 import { loadGuerrillaWorld } from './generalGuerrillaWorld.js';
+import { loadInsurgencyWorld } from './generalInsurgencyWorld.js';
 import { loadUnRiskCities } from '../un/unRiskCityRepository.js';
 
 // Svijet planera generala (REQ-SW-391..394): mapa, jedinice sa snagom i naredjenjima, bitke vojske i ciljevi.
@@ -135,6 +136,7 @@ async function loadGeneralWorld(simulationId, armyId) {
     baseCell: resolveArmyBaseCell(army, cityRows, [...ownStates], context.holderByCell),
     cities: cityRows.map((city) => ({
       id: Number(city.id), stateId: Number(city.state_id), name: city.name, cell: Number(city.map_cell),
+      population: Number(city.population) || 0,
       officialStateId: resolveCityOfficialStateId(context.map, { cell: city.map_cell })
     })),
     airBases,
@@ -152,7 +154,8 @@ async function loadGeneralWorld(simulationId, armyId) {
     sectorDeficit: false,
     forceTargetFactor,
     memberUnrest: await loadMemberGarrisonStance(simulationId, stateId),
-    guerrilla: await loadGuerrillaWorld(simulationId, stateId, relations, cityRows)
+    guerrilla: await loadGuerrillaWorld(simulationId, stateId, relations, cityRows),
+    insurgency: await loadInsurgencyWorld(simulationId, stateId, cityRows)
   };
 }
 

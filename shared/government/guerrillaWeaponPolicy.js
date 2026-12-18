@@ -3,7 +3,14 @@
 const GUERRILLA_BLOCKED_CATEGORIES = Object.freeze(['armored_vehicles', 'artillery', 'pvo', 'tanks', 'helicopters', 'aircraft']);
 const GUERRILLA_MIN_RIFLES = 100;
 // Poslije ustanka pravila gerile vaze dok rat traje i dok drzava nema bar ovoliko jedinica; onda pocinje prava vojska.
-const INSURGENT_MIN_UNITS = 3;
+// Bataljoni ustanika su upola manji (REQ-SW-881), pa je prag 6 jedinica isto ljudstvo kao ranijih 3.
+const INSURGENT_MIN_UNITS = 6;
+// Vlada u egzilu i ustanicka drzava dok traje rat iz ustanka imaju upola manje bataljone (REQ-SW-881).
+const REBEL_FORMATION_SCALE = 0.5;
+
+function resolveRebelFormationScale({ exile, uprisingWarActive }) {
+  return exile || uprisingWarActive ? REBEL_FORMATION_SCALE : 1;
+}
 
 function usesGuerrillaWeapons({ exile, uprisingWarActive, unitCount }) {
   return Boolean(exile) || (Boolean(uprisingWarActive) && (Number(unitCount) || 0) < INSURGENT_MIN_UNITS);
@@ -20,5 +27,5 @@ function adaptGuerrillaRecruit(params) {
 }
 
 export {
-  GUERRILLA_BLOCKED_CATEGORIES, GUERRILLA_MIN_RIFLES, INSURGENT_MIN_UNITS, usesGuerrillaWeapons, adaptGuerrillaRecruit, restrictGuerrillaWeaponRoom
+  GUERRILLA_BLOCKED_CATEGORIES, GUERRILLA_MIN_RIFLES, INSURGENT_MIN_UNITS, REBEL_FORMATION_SCALE, resolveRebelFormationScale, usesGuerrillaWeapons, adaptGuerrillaRecruit, restrictGuerrillaWeaponRoom
 };

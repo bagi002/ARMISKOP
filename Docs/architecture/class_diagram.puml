@@ -12745,4 +12745,49 @@ note bottom of BudgetRequestCompliance876
   Samo informacija (#351): bez posljedica na odnos. Doprinos (REQ-SW-739) se ne mijenja.
 end note
 
+' REQ-SW-881..884: gradjanski rat (Issue #356)
+class InsurgencyRepository881 <<repository>> {
+  +listActiveInsurgencies(simulationId): [{stateId, targetStateId, nationalityId, warId}]
+  +loadInsurgency(simulationId, stateId): {uprisingWarActive, unitCount, targetStateId}
+}
+class GuerrillaWeaponPolicy881 <<shared>> {
+  +REBEL_FORMATION_SCALE = 0.5
+  +INSURGENT_MIN_UNITS = 6
+  +resolveRebelFormationScale({exile, uprisingWarActive})
+}
+class UnitFormationPolicy881 <<shared>> {
+  +resolveDefaultPersonnel(unitType, scale = 1)
+}
+class GeneralInsurgentPlanner882 <<shared>> {
+  +INSURGENT_RULES {hopelessRatio 1, attackSuperiority 1.5, maxAttackersPerCity 2, maxAttackKm 250, overwhelmedRatio 3, liberationShare 0.1}
+  +planInsurgentMoves(world, params)
+  -garrisonOwnCities()
+  -attackWeakCities()
+  -reinforce()
+}
+class GeneralGuerrillaPlanner882 <<shared>> {
+  +planGuerrillaMoves(world, params)
+  -gatherCities()
+  -planGather()
+}
+class GeneralBlocks882 <<shared>> {
+  +toUnitBlocks(world, blocks)
+}
+class ExileBudgetPolicy883 <<shared>> {
+  +planExileBudgetTransfers({balances, mandatoryNext, insurgent})
+}
+class UprisingMigrationPolicy884 <<shared>> {
+  +UPRISING_MIGRATION_RATES {kinToRebels 0.03, othersFromRebels 0.03}
+  +planUprisingMigration(cities, compositions, insurgencies)
+  +rebelStateIdsOf(insurgencies)
+}
+class NationalityPolicy884 <<shared>> {
+  -filterComposition(composition, {only | except})
+}
+GuerrillaWeaponPolicy881 ..> UnitFormationPolicy881 : formationScale
+GeneralInsurgentPlanner882 --> GeneralBlocks882
+GeneralGuerrillaPlanner882 --> GeneralBlocks882
+ExileBudgetPolicy883 ..> InsurgencyRepository881 : applyExileBudgetTurn
+UprisingMigrationPolicy884 --> NationalityPolicy884 : grupa sa filterom nacionalnosti
+
 @enduml

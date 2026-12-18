@@ -4,6 +4,7 @@ import { isOrderFree } from './generalBlocks.js';
 // Bitke u toku (REQ-SW-394): pojacanja, avijacija iz dometa baze i dobrovoljno povlacenje pred porazom.
 // battle: { id, cell, name, ourStrength, enemyStrength, ourReference, breakRatio, armyUnitIds }.
 const BREAK_MARGIN = 0.1;
+const HOPELESS_RATIO = 0.5;
 
 function ratioOf(our, enemy) {
   return enemy > 0 ? our / enemy : Infinity;
@@ -58,8 +59,9 @@ function planBattles(world, pool, params) {
     let our = battle.ourStrength;
     let reinforced = false;
     // Bez nade da stignemo bar 0.5 odnosa: ne hraniti bitku; povuci ako smije (REQ-SW-548).
+    // Ustanici izbjegavaju velike bitke: hopelessRatio 1 (REQ-SW-882).
     const reachable = reachableGround(world, pool, battle, params.reinforceKm);
-    if (ratioOf(our + reachable, battle.enemyStrength) < 0.5) {
+    if (ratioOf(our + reachable, battle.enemyStrength) < (params.hopelessRatio ?? HOPELESS_RATIO)) {
       notes.push(`Bitka ${battle.name ?? `#${battle.id}`}: beznadezna (dostupno ${Math.round(our + reachable)} vs ${Math.round(battle.enemyStrength)})`);
       if (params.allowRetreat) {
         const retreats = retreatActions(world, battle);

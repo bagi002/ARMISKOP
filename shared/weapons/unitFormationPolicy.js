@@ -51,8 +51,11 @@ function resolveUnitTypeLabel(value) {
   return UNIT_TYPE_BY_KEY[value]?.label ?? null;
 }
 
-function resolveDefaultPersonnel(unitType) {
-  return UNIT_TYPE_BY_KEY[unitType]?.defaultPersonnel ?? UNIT_TYPE_BY_KEY.infantry.defaultPersonnel;
+// scale: udio formacije (ustanicka vojska ima manje bataljone, REQ-SW-881); nikad ispod minimuma ljudstva.
+function resolveDefaultPersonnel(unitType, scale = 1) {
+  const base = UNIT_TYPE_BY_KEY[unitType]?.defaultPersonnel ?? UNIT_TYPE_BY_KEY.infantry.defaultPersonnel;
+  const factor = Number(scale) > 0 ? Number(scale) : 1;
+  return factor === 1 ? base : Math.max(PERSONNEL_LIMITS.min, Math.round(base * factor));
 }
 
 function isValidPersonnel(value) {

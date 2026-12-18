@@ -15929,3 +15929,81 @@
     svih 5 kasa (rast zeleno, pad crveno), napomenu za obrazovanje i ishod
     provjere (REQ-SW-876) kad postoji. Bez preporuke kartica se ne prikazuje.
     Stil prati full-screen meni (DashCard, DataTable, Chip), samo za PC.
+
+- id: REQ-SW-881
+  name: Ustanicka vojska ima upola manje bataljone do pune nezavisnosti
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #356. Dopuna REQ-SW-396, REQ-SW-517, REQ-SW-561 i REQ-SW-764.
+    Vlada u egzilu i ustanicka drzava dok traje rat iz ustanka (aktivan rat
+    iz simulation_uprisings u kome je ustanicka drzava aktivni ucesnik)
+    imaju formaciju jedinice upola manju (REBEL_FORMATION_SCALE 0.5;
+    army.formationScale iz loadPlanningWeaponRoom): pjesadijski bataljon
+    300 umjesto 600 ljudi, nikad ispod 50. Ista mjera vazi za novu
+    jedinicu, dopunu ljudi do formacije i reorganizaciju (spajanje ispod
+    pola formacije, razbijanje od dvostruke formacije, pa se postojeci puni
+    bataljoni ustanika dijele na dva). Organizacija je inace ista kao
+    ranije. Poslije mira (rat zavrsen) vazi puna formacija, pa dopuna vraca
+    bataljone na punu velicinu. Pravila gerile poslije ustanka (REQ-SW-764)
+    vaze dok drzava nema 6 jedinica (umjesto 3), sto je isto ljudstvo.
+
+- id: REQ-SW-882
+  name: Ustanici pokrivaju gradove i izbjegavaju velike bitke
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #356. Dopuna REQ-SW-701 i REQ-SW-394. Gerila vlade u egzilu
+    (generalGuerrillaPlanner) ide po pojedinacnim bataljonima (holding se
+    ne drzi zajedno): neugrozene jedinice se rasporedjuju po neugrozenim
+    gradovima jurisdikcije iznad praga ustanka, po jedna u grad, prvo u
+    najmanje pokriven, pa veci, pa blizi grad; jedinica koja vec stoji u
+    takvom gradu ostaje. Bez grada iznad praga vazi ranije ponasanje
+    (grad sa najvecim udjelom nase nacionalnosti). Ugrozena jedinica se i
+    dalje sklanja. Za ustanicku drzavu u ratu iz ustanka general.moveFight
+    koristi generalInsurgentPlanner umjesto sektora: (1) bitke u toku se
+    napustaju kada dostupna snaga ne dostize odnos 1:1 (hopelessRatio 1
+    umjesto 0.5); (2) svaki svoj grad, veci prvi, dobija garnizon od
+    najblizeg slobodnog bataljona, osim kada je neprijatelj u 100 km
+    vise od 3 puta jaci od tog bataljona (grad se ne pojacava); (3)
+    preostali bataljoni napadaju neprijateljske gradove, prvo one sa bar
+    10% naseg naroda, pa vece, samo kada najvise dva bataljona u 250 km
+    imaju bar 1.5 puta vise snage od neprijatelja u 30 km od grada; jako
+    branjen grad se preskace; (4) visak pojacava svoj grad pod najvecom
+    prijetnjom koju jos moze izdrzati, inace najblizi svoj grad. Isto
+    naredjenje se ne izdaje ponovo. Izvjestaj navodi broj drzanih gradova,
+    napadnute gradove i gradove preskocene zbog jake odbrane.
+
+- id: REQ-SW-883
+  name: Ustanicka vlada ulaze iskljucivo u vojsku
+  status: In Review
+  refines: REQ-050
+  description: >
+    Issue #356. Dopuna REQ-SW-703 i REQ-SW-705. Ustanicka drzava dok traje
+    rat iz ustanka je u neposrednoj ratnoj opasnosti: prijedlog premijera
+    trazi za Vojsku cijeli ocekivani priliv ciklusa plus stanje kase, a
+    sve ostale kase (i Infrastruktura) samo obaveze ciklusa
+    ("ustanicka vlada: priliv ide u vojsku"); procjena budzetske situacije
+    se preskace kao za vladu u egzilu. Ako vladu vodi AI, prije podjele
+    vojnog budzeta (applyExileBudgetTurn) novac iz kasa Obrazovanje,
+    Industrija, Spoljne obaveze i Infrastruktura preko 4 poteza obaveza
+    prelazi cijeli u Vojsku (bez 25% za Infrastrukturu koje dobija vlada u
+    egzilu). Poslije mira vazi uobicajeni budzet.
+
+- id: REQ-SW-884
+  name: Selidba naroda u ratu iz ustanka
+  status: In Review
+  refines: REQ-034
+  description: >
+    Issue #356. Dopuna REQ-SW-131 i REQ-SW-209. Dok traje rat iz ustanka,
+    svaki potez peti kanal selidbe (planUprisingMigration,
+    shared/economy/uprisingMigrationPolicy) seli: 3% stanovnika nacije
+    ustanika iz svakog grada koji drzi napadnuta drzava u gradove koje
+    drzi ustanicka drzava, i 3% stanovnika ostalih nacija iz gradova
+    ustanicke drzave u neokupirane gradove napadnute drzave (ako ih nema,
+    u sve njene gradove). Odredista dobijaju srazmerno broju stanovnika, a
+    grupa kanala ima filter nacionalnosti ({ only } / { except }), pa se
+    seli samo trazeni narod. Iz gradova ustanicke drzave ne ide obican
+    egzodus iz okupacije (2%), koji bi odvodio i narod ustanika. Selidba
+    ulazi u broj iseljenih i useljenih grada (uprisingNet po gradu). Poslije
+    mira kanal prestaje.

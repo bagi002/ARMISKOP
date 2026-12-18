@@ -1844,8 +1844,19 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 ### Vlada u egzilu: novac, gerila i prilika za ustanak (REQ-SW-761, 762, 764)
 - AI vlada u egzilu nema skole ni fabrike, pa taj novac svakog poteza prenosi u Vojsku (75%) i Infrastrukturu (25%);
   isti odnos vazi i za redovni priliv.
-- Kupuje samo puske; prva gerilska jedinica nastaje od 100 pusaka. Isto vazi i na pocetku ustanka, do 3 jedinice.
+- Kupuje samo puske; prva gerilska jedinica nastaje od 100 pusaka. Isto vazi i na pocetku ustanka, do 6 (upola manjih) jedinica.
 - Drzava koja je proglasila nezavisnost u zadnjih 8 poteza je laksa meta: za ustanak je dovoljno 10% njene snage.
+
+### Gradjanski rat: ustanicka vojska, budzet i selidba (REQ-SW-881..884, Issue #356)
+- Vlada u egzilu i ustanicka drzava dok traje rat iz ustanka imaju upola manje bataljone (pjesadija 300 umjesto 600);
+  postojeci puni bataljoni se reorganizacijom dijele, a poslije mira dopuna ih vraca na punu velicinu.
+- Gerila prije ustanka salje po jedan bataljon u svaki grad iznad praga ustanka (veci gradovi prvi).
+- Ustanicka vojska u ratu: garnizon u svakom svom gradu, napad samo na slabo branjene gradove (najvise 2 bataljona,
+  nadmoc 1.5x, prvo gradovi sa nasim narodom), napusta bitku kad nema bar jednaku snagu i ne pojacava grad pred
+  3 puta jacim neprijateljem.
+- Ustanicka vlada ulaze sav priliv u vojsku; AI prebacuje visak svih ostalih kasa (preko 4 poteza obaveza) u Vojsku.
+- Selidba: svaki potez 3% naroda ustanika iz gradova napadnute drzave prelazi u gradove ustanika, a 3% ostalih naroda
+  iz gradova ustanika u gradove napadnute drzave; iz gradova ustanika nema obicnog egzodusa iz okupacije.
 
 ### Odnos KoV prema RV i PVO kod AI drzava (REQ-SW-765)
 - AI general prvo gradi kopnenu vojsku: avioni, helikopteri i PVO zajedno imaju najvise trecinu poena KoV (3:1).

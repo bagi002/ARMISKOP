@@ -16,10 +16,10 @@ function freeUnitsOf(army, world) {
   }).map((group) => ({ ...group, cell: unitById.get(group.id).cell }));
 }
 
-function planMerges(units, world) {
+function planMerges(units, world, scale) {
   const actions = [];
   const buckets = new Map();
-  units.filter((group) => group.personnel < resolveDefaultPersonnel(group.unitType) / 2).forEach((group) => {
+  units.filter((group) => group.personnel < resolveDefaultPersonnel(group.unitType, scale) / 2).forEach((group) => {
     const key = `${group.parentId ?? 'root'}:${group.unitType}`;
     if (!buckets.has(key)) buckets.set(key, []);
     buckets.get(key).push(group);
@@ -37,17 +37,18 @@ function planMerges(units, world) {
   return actions;
 }
 
-function planSplits(units) {
-  return units.filter((group) => group.personnel >= 2 * resolveDefaultPersonnel(group.unitType))
+// Ustanicka vojska (army.formationScale 0.5) razbija bataljone vece od dvostruke manje formacije (REQ-SW-881).
+function planSplits(units, scale) {
+  return units.filter((group) => group.personnel >= 2 * resolveDefaultPersonnel(group.unitType, scale))
     .map((group) => ({ kind: 'split', groupId: group.id, reason: `Razbijanje ${group.name} (${group.personnel} ljudi) na dvije jedinice` }));
 }
 
 function planReorganize(army, world, params) {
   const units = freeUnitsOf(army, world);
-  const merges = params.merge ? planMerges(units, world) : [];
+  const merges = params.merge ? planMerges(units, world, army.formationScale) : [];
   const touched = new Set(merges.flatMap((action) => [action.keepId, action.mergeId]));
   const rest = units.filter((group) => !touched.has(group.id));
-  const splits = params.split ? planSplits(rest) : [];
+  const splits = params.split ? planSplits(rest, army.formationScale) : [];
   splits.forEach((action) => touched.add(action.groupId));
   const hierarchy = params.group ? planHierarchy(army, world, params, touched) : [];
   return [...merges, ...splits, ...hierarchy];
