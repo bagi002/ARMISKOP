@@ -59,6 +59,7 @@ const treatyTemplates = {
   diplo_kin_request_refused: [
     (p) => ({ title: `${p.first.name} odbija drzavu ${p.second.name}`, body: `${p.note}` }),
     (p) => ({ title: `Razmimoilazenje: ${p.first.name} - ${p.second.name}`, body: `${p.note} Odnosi su zahladili.` })
+  ],
   // Rat za nezavisnost (REQ-SW-906, REQ-SW-907); first je treca drzava, second strana kojoj pomaze.
   diplo_independence_aid: [
     (p) => ({ title: `${p.first.name} salje pomoc drzavi ${p.second.name}`, body: `${p.note}. ${p.first.name} ne ulazi u rat, ali pomaze.` }),
