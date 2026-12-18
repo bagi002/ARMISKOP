@@ -97,6 +97,12 @@ function useArmyCommandCenter(army, requestedNodeId = null, onSelectNode = () =>
   const childGroups = useMemo(() => resolveNodeChildGroups(index, selectedNode), [index, selectedNode]);
   const nodeStacks = useMemo(() => resolveNodeStackScope(index, stacks, selectedNode), [index, selectedNode, stacks]);
 
+  // Naoruzanje u default Rezervi: izvor za prebacivanje u jedinicu (#366).
+  const reserveStacks = useMemo(
+    () => stacks.filter((stack) => army?.defaultGroupId != null && Number(stack.groupId) === Number(army.defaultGroupId) && Number(stack.quantity) > 0),
+    [army?.defaultGroupId, stacks]
+  );
+
   const detailStacks = useMemo(() => resolveAggregatedDetailStacks(nodeStacks), [nodeStacks]);
 
   const selectNode = (nodeId) => onSelectNode(nodeId === ARMY_ROOT_NODE_ID ? ARMY_ROOT_NODE_ID : Number(nodeId));
@@ -114,6 +120,7 @@ function useArmyCommandCenter(army, requestedNodeId = null, onSelectNode = () =>
     expandedGroupIds,
     index,
     matchedGroupIds: searchResult ? searchResult.matchedIds : null,
+    reserveStacks,
     rootNode,
     selectNode,
     selectedNode,

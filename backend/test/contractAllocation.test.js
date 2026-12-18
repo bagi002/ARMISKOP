@@ -52,11 +52,11 @@ test('ugovor bez jedinice ide u Rezervu i predaje robu pri potpisu', async () =>
   assert.equal(await groupQuantity(reserveId), 2);
 });
 
-test('eksplicitna jedinica i dalje prima opremu umjesto Rezerve', async () => {
+test('eksplicitna jedinica se ignorise: oprema uvijek ide u Rezervu (#366)', async () => {
   const simulationId = await createSimulation('Raspored-jedinica');
   const stateId = await createState(simulationId, 'Kupac', 40000);
   const { armyId, groupId } = await createArmyWithUnit(simulationId, stateId, 'Armija', 'Brigada', []);
-  await ensureReserve(simulationId, armyId);
+  const reserveId = await ensureReserve(simulationId, armyId);
   await run("INSERT INTO simulation_market_weapons (simulation_id, name, category, attack, defense, health, price) VALUES (?, 'Stari', 'tanks', 50, 60, 80, 1);", [simulationId]);
   await ensureSimulationCompanies(simulationId);
   const { getMarketOffers } = await import('../src/services/companies/marketOfferReadService.js');
@@ -69,14 +69,15 @@ test('eksplicitna jedinica i dalje prima opremu umjesto Rezerve', async () => {
   const contract = await signContractOffer(simulationId, negotiation.id, {
     variantId: variant.id, offerVersion: negotiation.offerVersion, groupId
   });
-  assert.equal(contract.groupId, groupId);
-  assert.equal(await groupQuantity(groupId), 2);
+  assert.equal(contract.groupId, reserveId);
+  assert.equal(await groupQuantity(groupId), 0);
+  assert.equal(await groupQuantity(reserveId), 2);
 });
 
-test('legacy allocate odbija jedinicu druge vojske', async () => {
+test('legacy allocate odbija jedinicu druge vojske i svaku jedinicu mimo Rezerve', async () => {
   const simulationId = await createSimulation('Raspored-legacy');
   const stateId = await createState(simulationId, 'Kupac', 40000);
-  const { armyId } = await createArmyWithUnit(simulationId, stateId, 'Armija', 'Brigada', []);
+  const { armyId, groupId: ownUnitId } = await createArmyWithUnit(simulationId, stateId, 'Armija', 'Brigada', []);
   await ensureReserve(simulationId, armyId);
   await run("INSERT INTO simulation_market_weapons (simulation_id, name, category, attack, defense, health, price) VALUES (?, 'Stari', 'tanks', 50, 60, 80, 1);", [simulationId]);
   await ensureSimulationCompanies(simulationId);
@@ -95,6 +96,7 @@ test('legacy allocate odbija jedinicu druge vojske', async () => {
   await run('DELETE FROM simulation_army_weapon_stacks WHERE army_id = ?;', [armyId]);
   const other = await createArmyWithUnit(simulationId, stateId, 'Druga', 'Strana brigada', []);
   await assert.rejects(() => allocateContract(simulationId, signed.id, { groupId: other.groupId }), /Grupa ne pripada/);
+  await assert.rejects(() => allocateContract(simulationId, signed.id, { groupId: ownUnitId }), /iskljucivo u Rezervu/);
 });
 
 test('rucna raspodela se normalizuje i odbija neispravne stavke', () => {
