@@ -3517,4 +3517,8 @@ InsurgentBudget883 --> InsurgencyRepo881
 UprisingMigration884 --> InsurgencyRepo881 : economy turn (insurgencies)
 component "guerrillaWeaponRoom\n(loadPlanningWeaponRoom)" as GuerrillaWeaponRoom881
 
+' REQ-SW-895: grupisanje naoruzanja po tipu
+component "Weapon Type Consolidation\n(Grupisi naoruzanje po tipu: sto manje razlicitih tipova po jedinici,\nkomad za komad medju jedinicama iste zone; jedinica, holding, vojska; Issue #363; REQ-SW-895)" as WeaponConsolidation895
+UnitElite489 ..> WeaponConsolidation895 : nezavisne akcije nad naoruzanjem jedinica
+
 @enduml

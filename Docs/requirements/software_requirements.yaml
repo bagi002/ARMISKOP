@@ -16045,3 +16045,23 @@
     snage (postepeno sustizanje). Mala drzava ne juri mnogo vecu (npr.
     Makedonija Grcku), a postojeca ogranicenja (najvise 3 nove jedinice po
     potezu, granica zelje budzeta) ostaju.
+
+- id: REQ-SW-895
+  name: Grupisanje naoruzanja po tipu na nivou jedinice, holdinga i vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #363. Akcija "Grupisi naoruzanje po tipu" (dugme uz akcije izabranog cvora na kartici Raspored;
+    POST .../armies/:armyId/consolidate-weapons za cijelu vojsku i POST .../groups/:groupId/consolidate-weapons
+    za jedinicu ili holding) preraspodjeljuje naoruzanje tako da svaka jedinica ima sto manje razlicitih tipova
+    (stavki: model + stanje + modernizacija), umjesto da jedna jedinica ima npr. 100 razlicitih tipova.
+    Komadi samo mijenjaju mjesta medju jedinicama, komad za komad: kolicina po jedinici i kategoriji, pa i
+    popunjenost formacije, ostaju nepromijenjeni, a ukupno naoruzanje vojske se ne mijenja. Nivo holdinga i vojske
+    (armyWeaponConsolidationPolicy.planConsolidationForScope) slaze komade po tipu i jedinicama redom dodjeljuje
+    uzastopne isjecke, pa jedinica dobija cijele tipove (najvise jedan nepotpun na rubu). Nivo jedinice
+    (planConsolidationForUnit) bira najzastupljenije tipove u cijeloj zoni, uzima ih od drugih jedinica zamjenom
+    za svoje rijetke tipove (donori primaju ono sto su im dali, uz prednost tipovima koje vec drze) i mijenja se
+    samo ako joj to smanjuje broj tipova. Zamjena je samo medju jedinicama iste zone spremnosti (aktivna ili
+    unutar Rezerve), bez Rezerve kao grupe, bez jedinica u prelazu zone ili u aktivnoj bici i bez komada u
+    prebacivanju. Logika je odvojena od rekombinacije po rangu (REQ-SW-489) i ne mijenja elitnost. Obavjestenje
+    prikazuje broj stavki naoruzanja prije i poslije.

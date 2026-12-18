@@ -67,7 +67,8 @@ function SimulationArmyDetailsView(props) {
     onUpgradeNode: props.onUpgradeNode,
     onSetGroupPersonnel: props.onSetGroupPersonnel,
     onSetGroupElite: props.onSetGroupElite,
-    onPullFromLessElite: props.onPullFromLessElite
+    onPullFromLessElite: props.onPullFromLessElite,
+    onConsolidateWeapons: props.onConsolidateWeapons
   };
   const stackActions = {
     onTransfer: props.onOpenTransfer,

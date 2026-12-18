@@ -63,4 +63,31 @@ function describeReserveSend(stackName, quantity) {
   return `U Rezervu: ${formatRoundedNumber(quantity)} kom "${stackName}".`;
 }
 
-export { describeEliteLevel, describeElitePull, describeGroupMove, describeRefill, describeReserveSend, describeUpgrade };
+// Broj stavki naoruzanja (redova) u jedinicama van Rezerve; komadi u prelazu se ne racunaju.
+function countUnitWeaponRows(army, node) {
+  const groups = army?.groups ?? [];
+  const scope = (group) => !group.isDefault && (node.isArmyRoot || isInSubtree(groups, group, node.id));
+  const ids = new Set(groups.filter((group) => group.type === 'unit' && scope(group)).map((group) => Number(group.id)));
+  return (army?.weaponStacks ?? []).filter((stack) => ids.has(Number(stack.groupId)) && !stack.transitKind).length;
+}
+
+function isInSubtree(groups, group, rootId) {
+  const byId = new Map(groups.map((entry) => [Number(entry.id), entry]));
+  for (let current = group, guard = 0; current && guard < 20; guard += 1) {
+    if (Number(current.id) === Number(rootId)) return true;
+    current = current.parentGroupId === null ? null : byId.get(Number(current.parentGroupId));
+  }
+  return false;
+}
+
+function describeConsolidation(node, nodeName) {
+  return (before, after) => {
+    const rowsBefore = countUnitWeaponRows(before, node);
+    const rowsAfter = countUnitWeaponRows(after, node);
+    return rowsAfter < rowsBefore
+      ? `Naoruzanje grupisano po tipu: "${nodeName}" ${formatRoundedNumber(rowsBefore)} -> ${formatRoundedNumber(rowsAfter)} stavki.`
+      : `Naoruzanje "${nodeName}" je vec grupisano ili nema sa kim da se zamijeni.`;
+  };
+}
+
+export { describeConsolidation, describeEliteLevel, describeElitePull, describeGroupMove, describeRefill, describeReserveSend, describeUpgrade };
