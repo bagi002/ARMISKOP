@@ -79,13 +79,14 @@ function countActiveWars(world, context) {
   return context.wars.filter((war) => war.sides.A.includes(world.stateId) || war.sides.B.includes(world.stateId)).length;
 }
 
-// [{ targetId, targetName, tension: { value, parts } }] za sve moguce mete.
-async function computeTargetTensions(world, turnNumber, profile) {
-  const context = await loadTensionContext(world, turnNumber);
+// Napetost za zadate mete; bez zajednicke granice nema fronta, pa se mapa ne pretrazuje (REQ-SW-932).
+function tensionsForTargets(world, context, profile, targetIds) {
+  const neighbors = world.neighborsOf(world.stateId);
+  const remoteWorld = { ...world, grid: null };
   const poorFunds = context.funds.balance < POOR_FUNDS_TURNS * context.funds.mandatory;
   const activeWars = countActiveWars(world, context);
-  return listTargets(world, context).map((targetId) => {
-    const superiority = resolveSuperiority(world, context, targetId, BORDER_RADIUS_KM);
+  return targetIds.map((targetId) => {
+    const superiority = resolveSuperiority(neighbors.has(targetId) ? world : remoteWorld, context, targetId, BORDER_RADIUS_KM);
     const pact = hasPact(world, context, targetId);
     const diplomaticPenalty = Math.max(
       context.aggressionPenalty(targetId),
@@ -93,6 +94,7 @@ async function computeTargetTensions(world, turnNumber, profile) {
     );
     return {
       targetId,
+      superiority: superiority.value,
       targetName: world.stateNames.get(targetId) ?? `Drzava ${targetId}`,
       tension: computeWarTension({
         relation: world.relationOf(world.stateId, targetId),
@@ -108,7 +110,14 @@ async function computeTargetTensions(world, turnNumber, profile) {
         activeWars
       })
     };
-  }).sort((left, right) => right.tension.value - left.tension.value);
+  });
 }
 
-export { computeTargetTensions, loadMilitaryFunds };
+// [{ targetId, targetName, superiority, tension: { value, parts } }] za sve moguce mete.
+async function computeTargetTensions(world, turnNumber, profile) {
+  const context = await loadTensionContext(world, turnNumber);
+  return tensionsForTargets(world, context, profile, listTargets(world, context))
+    .sort((left, right) => right.tension.value - left.tension.value);
+}
+
+export { computeTargetTensions, loadMilitaryFunds, tensionsForTargets };

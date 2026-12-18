@@ -1,26 +1,27 @@
 import { useState } from 'react';
-import { outlookTone, requestBlocker, resolveOutlook } from '../../utils/kinRequestUi';
+import { KIN_REQUEST_LABELS, outlookTone, requestBlocker, requestChoices, resolveOutlook } from '../../utils/kinRequestUi';
 import { Chip, GameButton } from '../ui';
 
-function choicesFor(action, option, thirdStates) {
-  if (action.pick === 'uprising') return option.uprisingTargets.map((target) => ({ id: target.stateId, label: `${target.name} (${target.cities} grad.)` }));
-  if (action.pick === 'war') return option.wars.map((war) => ({ id: war.warId, label: war.name }));
-  if (action.pick === 'state') return thirdStates.map((state) => ({ id: state.stateId, label: state.name }));
-  return [];
+function ChoiceOptions({ choices }) {
+  const option = (entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>;
+  const groups = [...new Set(choices.map((entry) => entry.group).filter(Boolean))];
+  if (!groups.length) return choices.map(option);
+  return groups.map((group) => {
+    const members = choices.filter((entry) => entry.group === group);
+    return <optgroup key={group} label={`${group} (${members.length})`}>{members.map(option)}</optgroup>;
+  });
 }
 
-// Jedna akcija zahtjeva: cilj (ako treba), procjena odluke i dugme (REQ-SW-914).
+// Jedna akcija zahtjeva: cilj (ako treba), procjena odluke i dugme (REQ-SW-914, REQ-SW-933).
 function KinRequestAction({ action, option, thirdStates, busy, onRequest }) {
-  const choices = choicesFor(action, option, thirdStates);
+  const choices = requestChoices(action, option, thirdStates);
   const [picked, setPicked] = useState(null);
-  const choice = choices.some((entry) => entry.id === picked) ? picked : (choices[0]?.id ?? null);
-  const blocker = requestBlocker(option, action) ?? (action.pick && choice === null ? 'Nema izbora.' : null);
-  const outlook = blocker ? null : resolveOutlook(option, action.kind, choice);
+  const choice = choices.find((entry) => entry.id === picked) ?? choices[0] ?? null;
+  const blocker = requestBlocker(option, action, choice) ?? (action.pick && !choice ? 'Nema izbora.' : null);
+  const outlook = blocker ? null : (action.pick ? choice.outlook : resolveOutlook(option, action.kind));
   const send = () => {
-    const body = { movementStateId: option.movementStateId, kind: action.kind };
-    if (action.pick === 'war') body.warId = choice;
-    else if (action.pick) body.targetStateId = choice;
-    onRequest(option, action, body, choices.find((entry) => entry.id === choice)?.label ?? '');
+    const kind = choice?.kind ?? action.kind;
+    onRequest(option, { ...action, label: KIN_REQUEST_LABELS[kind] }, { movementStateId: option.movementStateId, kind, ...choice?.body }, choice?.label ?? '');
   };
 
   return (
@@ -34,17 +35,18 @@ function KinRequestAction({ action, option, thirdStates, busy, onRequest }) {
       <div className="kin-row">
         {action.pick && choices.length ? (
           <label className="kin-field">
-            <span>{action.pick === 'war' ? 'Rat' : 'Drzava'}</span>
-            <select value={choice ?? ''} disabled={busy} onChange={(event) => setPicked(Number(event.target.value))}>
-              {choices.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
+            <span>{action.pick === 'war' ? 'Rat ili drzava' : 'Drzava'}</span>
+            <select value={choice?.id ?? ''} disabled={busy} onChange={(event) => setPicked(event.target.value)}>
+              <ChoiceOptions choices={choices} />
             </select>
           </label>
         ) : <span />}
-        <GameButton size="small" variant={action.kind === 'uprising' || action.kind === 'join_war' ? 'danger' : 'secondary'}
+        <GameButton size="small" variant={action.kind === 'uprising' || action.kind === 'war' ? 'danger' : 'secondary'}
           disabled={busy || Boolean(blocker)} title={blocker ?? undefined} onClick={send}>
           Zatrazi
         </GameButton>
       </div>
+      {outlook?.reason ? <p className="ui-muted">{outlook.reason}</p> : null}
       {blocker ? <p className="ui-muted">{blocker}</p> : null}
     </article>
   );

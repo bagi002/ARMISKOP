@@ -1,8 +1,11 @@
+import { kinWarSituation } from './kinWarRequestPolicy.js';
+
 // Zahtjevi maticne drzave drzavi koju je stvorila (REQ-SW-912, REQ-SW-913, Issue #397).
 // Stvorena drzava (AI) nije marioneta: zahtjev ocjenjuje po zavisnosti, odnosu, cijeni i izgledima.
 const KIN_REQUEST_KINDS = Object.freeze({
   uprising: { label: 'Digni ustanak', cost: 20, area: 'internal' },
   join_war: { label: 'Udji u nas rat', cost: 30, area: 'foreign' },
+  declare_war: { label: 'Objavi rat drzavi', cost: 30, area: 'foreign' },
   alliance: { label: 'Ponudi nam savez', cost: 0, area: 'foreign' },
   stance_hostile: { label: 'Zahladi odnose sa drzavom', cost: 10, area: 'foreign' },
   stance_friendly: { label: 'Popravi odnose sa drzavom', cost: 5, area: 'foreign' },
@@ -38,6 +41,7 @@ function strengthModifier(ours, theirs) {
 // Sopstveni interes prema trecoj drzavi: dobar odnos se ne kvari lako, rat se ne zavrsava prijateljstvom.
 function situationModifier(kind, context) {
   if (kind === 'uprising' || kind === 'join_war') return strengthModifier(context.ownPoints, context.enemyPoints);
+  if (kind === 'declare_war') return kinWarSituation(context.war ?? {});
   if (kind === 'stance_hostile') {
     const relation = Number(context.thirdRelation) || 0;
     return relation > 30 ? { value: -Math.round((relation - 30) / 2), note: 'cijeni odnos sa tom drzavom' } : { value: 0, note: null };
