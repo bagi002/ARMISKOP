@@ -12613,18 +12613,25 @@ end note
 
 ' REQ-SW-865/866: raspored vojske KF prema stanju u republikama (Issue #339)
 class GeneralMemberUnrest865 <<module>> {
-  +memberTension(member) : { tension, factor, loyal }
+  +memberTension(member) : { baseTension, strengthBoost, tension, factor, loyal, strengthPercent }
   +resolveMemberUnrest(world) : Map
   +applyMemberUnrest(world, posts) : member[]
   +districtWeight(district) : number
   +weightedShares(total, weights) : number[]
   +unrestNote(touched) : string
 }
+class GeneralMemberStrength893 <<module>> {
+  +STRENGTH_MULTIPLIER {none 0.4, full 1.6, fullRatio 0.5, scale 0.01}
+  +memberStrengthRatio(member) : number
+  +memberStrengthMultiplier(member) : 0.4..1.6
+  +strengthPercent(member) : number|null
+}
+GeneralMemberUnrest865 --> GeneralMemberStrength893 : mnozilac snage (Issue #375)
 class GeneralInternalSecurity866 <<module>> {
   +splitInternalSecurity(world, pool, share) : { actions, notes, strength }
 }
 class ConfederationSecessionMilitaryService865 <<service>> {
-  +loadMemberGarrisonStance(simulationId, confederationStateId) : member[]
+  +loadMemberGarrisonStance(simulationId, confederationStateId) : member[] (+ armyPoints, federalPoints)
 }
 GeneralPeacePlanner811 --> GeneralMemberUnrest865 : applyMemberUnrest
 GeneralPeaceDistrictAssign812 --> GeneralMemberUnrest865 : weightedShares, districtWeight
@@ -12692,7 +12699,9 @@ GeneralPeacePosts206 --> GeneralSecessionPosts896 : buildCityPosts (granica i kl
 note bottom of SecessionCoalitionService860
   foreign.confederation: proglasenje po pragu odnosa ide samo uz sansu >= 40%;
   inace republika lobira (secession_coordination +2, secession_pact +5 jednom,
-  secession_foreign_lobby +3) i ceka saveznike.
+  secession_foreign_lobby +3) i ceka saveznike. Javno: samo neutralna vijest
+  diplo_secession_talks pri prvom kontaktu para (REQ-SW-892), ishod se ne vidi;
+  dogadjaji odnosa su skriveni od ostalih (PRIVATE_RELATION_KINDS).
 
 ' REQ-SW-855..858 (Issue #337)
 class ConfederationFundingPolicy855 <<shared>> {
@@ -12857,5 +12866,26 @@ GeneralInsurgentPlanner882 --> GeneralBlocks882
 GeneralGuerrillaPlanner882 --> GeneralBlocks882
 ExileBudgetPolicy883 ..> InsurgencyRepository881 : applyExileBudgetTurn
 UprisingMigrationPolicy884 --> NationalityPolicy884 : grupa sa filterom nacionalnosti
+
+' REQ-SW-895: grupisanje naoruzanja po tipu
+class ArmyWeaponConsolidationPolicy895 <<model>> {
+  +planConsolidationForScope(units, typeInfo)
+  +planConsolidationForUnit(targetId, units, typeInfo)
+  +countTypes(units)
+}
+class ArmyWeaponConsolidationRepository895 <<repository>> {
+  +consolidateSimulationArmyWeapons(simulationId, armyId, groupId|null)
+  +consolidateWeaponTypes(simulationId, armyId, groupId|null)
+}
+class ArmyConsolidateController895 <<controller>> {
+  +consolidateArmyWeapons(request, response)
+}
+class ArmyConsolidateWeaponsButton895 <<React>> {
+  +onConsolidateWeapons(node)
+}
+ArmyConsolidateController895 --> ArmyWeaponConsolidationRepository895
+ArmyWeaponConsolidationRepository895 --> ArmyWeaponConsolidationPolicy895
+ArmyWeaponConsolidationRepository895 ..> ArmyEliteSwapRepository489 : nezavisno od ranga
+ArmyConsolidateWeaponsButton895 ..> ArmyConsolidateController895 : POST consolidate-weapons
 
 @enduml

@@ -9,6 +9,10 @@ import {
 
 const { run } = await import('../src/config/database.js');
 const { declareIndependence } = await import('../src/services/confederation/independenceService.js');
+const { renderChronicleStory } = await import('../src/chronicle/chronicleTemplates.js');
+const { listSecessionTalksChronicleEvents } = await import('../src/repositories/simulationChronicleSecessionTalksRepository.js');
+const { listTreatyChronicleEvents } = await import('../src/repositories/simulationChronicleTreatyRepository.js');
+const { loadDiplomacyOverview, loadStateRelations } = await import('../src/repositories/diplomacy/diplomacyReadRepository.js');
 const { FOREIGN_SUPPORT_HANDLERS } = await import('../src/services/foreign/foreignSupportHandlers.js');
 
 test.after(removeTemporaryDatabase);
@@ -104,6 +108,24 @@ test('slaba republika ceka saveznike, lobira i pokrece talas', async () => {
   const events = await all('SELECT kind, state_b_id FROM simulation_relation_events WHERE simulation_id = ? ORDER BY id;', [simulationId]);
   assert.deepEqual(events.map((row) => row.kind).sort(), ['secession_coordination', 'secession_foreign_lobby', 'secession_pact', 'secession_preparation']);
   assert.equal(await desireOf(simulationId, slovenia), 61);
+
+  // REQ-SW-892: javna vijest je neutralna razgovorna vijest (bez saveza, bez ishoda), samo pri prvom kontaktu para.
+  const talks = await listSecessionTalksChronicleEvents(simulationId, 3);
+  assert.equal(talks.length, 2);
+  assert.ok(talks.every((event) => event.type === 'diplo_secession_talks'));
+  const treaty = await listTreatyChronicleEvents(simulationId, 3);
+  assert.equal(treaty.some((event) => /secession/.test(event.type)), false);
+  talks.forEach((event, index) => {
+    for (let variant = 0; variant < 5; variant += 1) {
+      const story = renderChronicleStory({ ...event, key: `${event.key}:${variant}${index}` }, simulationId, 3 + variant);
+      assert.match(story.title, /Hrvatska|Slovenija|Austrija/);
+      assert.doesNotMatch(`${story.title} ${story.body}`, /savez|dogovor(?!a)|nezavisnost|izlas|izlaz|konfederacij/i);
+    }
+  });
+  // Tajni dogadjaji ne ulaze u opsti pregled diplomatije, a ucesnik ih vidi na svojoj stranici.
+  assert.equal((await loadDiplomacyOverview(simulationId)).events.some((event) => /secession/.test(event.kind)), false);
+  assert.equal((await loadStateRelations(simulationId, croatia, { hidePrivate: true })).events.some((event) => /secession/.test(event.kind)), false);
+  assert.equal((await loadStateRelations(simulationId, croatia)).events.some((event) => event.kind === 'secession_pact'), true);
 
   // Slovenija ima vojsku i dogovor: sansa prelazi 40%, ali je Hrvatska jos nespremna (REQ-SW-896) pa se priprema do roka.
   await createArmyWithUnit(simulationId, slovenia, 'Teritorijalna odbrana', 'Republicka jedinica', [{ ...strongTank, quantity: 20 }]);

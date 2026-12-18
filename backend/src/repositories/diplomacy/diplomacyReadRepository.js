@@ -5,6 +5,7 @@ import { findSimulationMap } from '../simulationMapRepository.js';
 import { listDiplomacyStates } from './diplomacyAccessRepository.js';
 import { ensureDiplomacySeeded } from './diplomacySeedRepository.js';
 import { findTurnNumber, listRelationEvents, listRelationRows } from './relationRepository.js';
+import { PRIVATE_RELATION_KINDS } from './privateRelationKinds.js';
 import { listPairEvents } from './pairEventsRepository.js';
 import { loadReputationMap, reputationOf } from './reputationRepository.js';
 import { listActiveTreaties, listStateTreaties } from './treatyRepository.js';
@@ -43,7 +44,7 @@ async function loadDiplomacyOverview(simulationId) {
     relations: keepKnown(await listRelationRows(simulationId), stateIds, ['stateAId', 'stateBId']),
     treaties: keepKnown(await listActiveTreaties(simulationId), stateIds, ['stateAId', 'stateBId']),
     offers: keepKnown(await listPendingOffers(simulationId), stateIds, ['fromStateId', 'toStateId']),
-    events: keepKnown(await listRelationEvents(simulationId, { limit: 40 }), stateIds, ['stateAId', 'stateBId']),
+    events: keepKnown(await listRelationEvents(simulationId, { limit: 40, excludeKinds: PRIVATE_RELATION_KINDS }), stateIds, ['stateAId', 'stateBId']),
     casusBelli: await listCasusBelli(simulationId, turnNumber)
   };
 }
@@ -63,7 +64,8 @@ async function loadUltimatumOptions(simulationId, stateId, treaties) {
   };
 }
 
-async function loadStateRelations(simulationId, stateId) {
+// hidePrivate: gledalac nije ucesnik, pa tajni dogadjaji (REQ-SW-892) ostaju skriveni.
+async function loadStateRelations(simulationId, stateId, { hidePrivate = false } = {}) {
   await ensureDiplomacySeeded(simulationId);
   const turnNumber = await findTurnNumber(simulationId);
   const states = await loadStatesWithReputation(simulationId);
@@ -95,8 +97,8 @@ async function loadStateRelations(simulationId, stateId) {
       ...(await listPendingOffers(simulationId)).filter((offer) => offer.fromStateId === stateId || offer.toStateId === stateId).reverse(),
       ...(await listStateOffers(simulationId, stateId)).filter((offer) => offer.status !== 'pending')
     ],
-    pairEvents: await listPairEvents(simulationId, stateId),
-    events: await listRelationEvents(simulationId, { stateId, limit: 40 }),
+    pairEvents: (await listPairEvents(simulationId, stateId)).filter((event) => !hidePrivate || !PRIVATE_RELATION_KINDS.includes(event.kind)),
+    events: await listRelationEvents(simulationId, { stateId, limit: 40, excludeKinds: hidePrivate ? PRIVATE_RELATION_KINDS : null }),
     casusBelli: await listCasusBelli(simulationId, turnNumber, stateId),
     ultimatumOptions: await loadUltimatumOptions(simulationId, stateId, activeTreaties)
   };
