@@ -1765,6 +1765,17 @@ Independence523 --> ConfedRepublic528
 Independence523 --> ConfederationMemberRepository
 Independence523 --> Collapse648
 Collapse648 --> DB
+
+' Issue #431: pregovori o mirnom raspuštanju (REQ-SW-945..947)
+component "ConfederationDissolutionCard" as DissolutionUi945
+component "dissolutionNegotiationService" as DissolutionService945
+component "dissolutionRepository" as DissolutionRepo945
+component "applyDissolutionSettlement" as DissolutionSettlement947
+DissolutionUi945 --> DissolutionService945 : ponuda, kontra-ponuda, glas ili veto
+DissolutionService945 --> DissolutionRepo945 : istorija verzija, sastav, glasovi
+DissolutionService945 --> DissolutionSettlement947 : usvojena verzija
+DissolutionSettlement947 --> DissolutionRepo945 : provjera imovine i obaveza
+
 PeaceClauseRepository --> ConfedRepublic528 : confederation_territory_assign
 PremierExec419 --> CabinetShared424 : uslovi mira iz sablona (peaceTermsPolicy)
 PremierTurn410 --> CabinetShared424 : prognoza priliva (finance.forecast)

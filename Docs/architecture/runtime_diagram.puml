@@ -1127,6 +1127,21 @@ Indep523 -> DB: DELETE clanstvo + INSERT kriza + pending independence_response
 alt ostala 1 clanica (REQ-SW-648 / REQ-SW-667)
   Indep523 -> Indep523: ceka odgovor; mir → +5 poteza;\nrat → tek posle mira; pa mergeStates
 end
+
+' Issue #431: pregovori o mirnom raspuštanju (REQ-SW-945..947)
+actor "Članica KF" as DissolutionMember945
+participant "dissolutionNegotiationService" as DissolutionService945
+participant "dissolutionRepository" as DissolutionRepo945
+participant "applyDissolutionSettlement" as DissolutionSettlement947
+DissolutionMember945 -> DissolutionService945 : ponuda ili kontra-ponuda sa uslovima
+DissolutionService945 -> DissolutionRepo945 : nova verzija, sastav i početni glasovi
+DissolutionMember945 -> DissolutionService945 : glas ili veto uz ID verzije
+DissolutionService945 -> DissolutionRepo945 : evidentiraj glas i izbroj poslanike
+alt Uslovi prihvaćeni
+  DissolutionService945 -> DissolutionSettlement947 : provjeri sastav i izvrši raspodjelu u transakciji
+  DissolutionService945 -> DissolutionRepo945 : evidentiraj primijenjeni sporazum
+end
+
 Pending378 -> Indep523: war | peaceful (passage N + split %)
 alt odgovor ratom u istoj transakciji
   Indep523 -> DB: otvori rat i ucitaj foreign.consent

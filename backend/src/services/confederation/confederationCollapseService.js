@@ -6,6 +6,7 @@ import {
   listDueCollapseSchedules,
   upsertCollapseSchedule
 } from '../../repositories/confederation/confederationCollapseScheduleRepository.js';
+import { retargetSecessionPassages } from '../../repositories/confederation/secessionPassageExpiryRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { admitUnMember } from '../../repositories/simulationUnMembershipDecisionRepository.js';
 import { mergeStates } from '../../repositories/unification/stateMergeRepository.js';
@@ -36,6 +37,14 @@ async function loadMergeParty(simulationId, stateId) {
     playerId: row.player_id == null ? null : Number(row.player_id),
     isConfederation: Number(row.is_confederation) === 1
   };
+}
+
+async function playerLeadsAnotherState(simulationId, confederation) {
+  const rows = await all(
+    'SELECT id FROM simulation_states WHERE simulation_id = ? AND player_id = ? AND id <> ? AND absorbed_into_state_id IS NULL LIMIT 1;',
+    [simulationId, confederation.playerId, confederation.id]
+  );
+  return rows.length > 0;
 }
 
 async function isConfederationAtWar(simulationId, confederationStateId) {
@@ -118,28 +127,14 @@ async function scheduleConfederationCollapseIfSingleton(simulationId, confederat
   };
 }
 
-// Izvrsi raspad KF u preostalu clanicu (novac, vojske, teritorija, UN, sjediste).
-async function collapseConfederationIfSingleton(simulationId, confederationStateId) {
-  const memberIds = await listMemberIds(simulationId, confederationStateId);
-  if (memberIds.length !== 1) {
-    await clearCollapseSchedule(simulationId, confederationStateId);
-    return null;
-  }
-  if (await isConfederationAtWar(simulationId, confederationStateId)) {
-    await clearCollapseSchedule(simulationId, confederationStateId);
-    return null;
-  }
-  if (await hasOpenIndependenceCrisis(simulationId, confederationStateId)) {
-    return null;
-  }
-
-  const survivorId = memberIds[0];
+// Ostatak KF (novac, dugovi, vojske, teritorija, ugovori, UN, sjediste igraca) prelazi na nasljednicu, a KF prestaje.
+// Zajednicko za raspad na jednu clanicu i mirno raspustanje (REQ-SW-947).
+async function mergeConfederationIntoMember(simulationId, confederationStateId, survivorId, { negotiated = false } = {}) {
   const host = await loadMergeParty(simulationId, survivorId);
   const absorbed = await loadMergeParty(simulationId, confederationStateId);
-  if (!host || !absorbed?.isConfederation) {
-    await clearCollapseSchedule(simulationId, confederationStateId);
-    return null;
-  }
+  if (!host || !absorbed?.isConfederation) return null;
+  // Igrac KF koji vec vodi neku drzavu ne preuzima i nasljednicu.
+  if (negotiated && absorbed.playerId != null && await playerLeadsAnotherState(simulationId, absorbed)) absorbed.playerId = null;
 
   const turnNumber = await findSimulationTurnNumber(simulationId);
   await transferUnSeat(simulationId, absorbed.id, host.id);
@@ -154,6 +149,7 @@ async function collapseConfederationIfSingleton(simulationId, confederationState
     [simulationId, confederationStateId]
   );
   await clearCollapseSchedule(simulationId, confederationStateId);
+  if (negotiated) await retargetSecessionPassages(simulationId, absorbed.id, host.id);
   await mergeStates(simulationId, { host, absorbed, turn: turnNumber });
 
   return {
@@ -163,6 +159,25 @@ async function collapseConfederationIfSingleton(simulationId, confederationState
     successorId: host.id,
     successorName: host.name
   };
+}
+
+// Izvrsi raspad KF u preostalu clanicu.
+async function collapseConfederationIfSingleton(simulationId, confederationStateId) {
+  const memberIds = await listMemberIds(simulationId, confederationStateId);
+  if (memberIds.length !== 1) {
+    await clearCollapseSchedule(simulationId, confederationStateId);
+    return null;
+  }
+  if (await isConfederationAtWar(simulationId, confederationStateId)) {
+    await clearCollapseSchedule(simulationId, confederationStateId);
+    return null;
+  }
+  if (await hasOpenIndependenceCrisis(simulationId, confederationStateId)) {
+    return null;
+  }
+  const result = await mergeConfederationIntoMember(simulationId, confederationStateId, memberIds[0]);
+  if (!result) await clearCollapseSchedule(simulationId, confederationStateId);
+  return result;
 }
 
 async function processDueConfederationCollapses(simulationId, turnNumber) {
@@ -182,6 +197,9 @@ async function processDueConfederationCollapses(simulationId, turnNumber) {
 export {
   SINGLETON_COLLAPSE_DELAY_TURNS,
   collapseConfederationIfSingleton,
+  hasOpenIndependenceCrisis,
+  isConfederationAtWar,
+  mergeConfederationIntoMember,
   processDueConfederationCollapses,
   scheduleConfederationCollapseIfSingleton
 };

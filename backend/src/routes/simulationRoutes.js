@@ -1,3 +1,4 @@
+import { getDissolution, postDissolution } from '../controllers/confederationDissolutionController.js';
 import { Router } from 'express';
 import {
   createSimulation,
@@ -113,6 +114,8 @@ simulationRoutes.get('/:simulationId/states/:stateId/guerrilla', getStateGuerril
 simulationRoutes.post('/:simulationId/states/:stateId/guerrilla', postStateGuerrilla);
 registerKinSupportRoutes(simulationRoutes);
 registerEmbassyRoutes(simulationRoutes);
+simulationRoutes.get('/:simulationId/states/:stateId/confederation-dissolution', getDissolution);
+simulationRoutes.post('/:simulationId/states/:stateId/confederation-dissolution', postDissolution);
 simulationRoutes.post('/:simulationId/states/:stateId/declare-independence', postDeclareIndependence);
 simulationRoutes.get('/:simulationId/states/:stateId/independence-crises', getIndependenceCrises);
 simulationRoutes.post('/:simulationId/independence-crises/:crisisId/respond', postIndependenceResponse);

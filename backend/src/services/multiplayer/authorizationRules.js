@@ -41,6 +41,7 @@ const RULE_DEFINITIONS = [
   ['GET', '/states/:stateId/finances', paramStateOrConfederationMember()],
   ['GET', '/states/:stateId/confederation-budget-recommendation', paramStateOrConfederationMember()],
   ['GET', '/states/:stateId/confederation-members', paramStateOrConfederationMember()],
+  ['GET', '/states/:stateId/confederation-dissolution', paramState()],
   ['PUT', '/states/:stateId/confederation-contributions', paramState()],
   // Pravila republika mijenja samo vlasnik konfederacije (REQ-SW-611).
   ['PUT', '/states/:stateId/confederation-rules', paramState()],

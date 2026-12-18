@@ -14,6 +14,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - SQLite skladistenjem podataka za simulacije
 
 ## Trenutno implementirano
+- **Mirno raspuštanje konfederacije** (REQ-SW-945..947): članica na kartici **Upravljanje** otvara pregovore,
+  navodi pravnog nasljednika i raspodjelu trezora, vojski, jedinica, naoružanja i obaveza. Članice mogu poslati
+  kontra-ponudu ili glasati o prikazanoj verziji. Usvojeni sporazum primjenjuje strukturisanu raspodjelu, a
+  tekst dodatnih odredbi čuva se u istoriji pregovora.
 - Pocetna stranica je **glavni meni igre** (REQ-SW-569) preko cijelog ekrana, sa animiranom taktickom mapom u pozadini:
   **Nastavi** (posljednja otvorena ili najnovija partija), **Nova igra** (izbor jednog od cetiri moda: GM, GM multiplayer,
   Single player, Multiplayer), **Ucitaj partiju**, **Editor mapa** (uskoro) i **Podesavanja** (vizuelna tema).
