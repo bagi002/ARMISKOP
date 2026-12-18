@@ -1,7 +1,9 @@
 import {
   PERSONNEL_LIMITS, SOLDIER_SALARY, STAFFING_TABLE, WEAPON_CATEGORY_ORDER, resolveDefaultPersonnel, resolveStaffingFill, resolveUnitTypeLabel
 } from '../weapons/unitFormationPolicy.js';
+import { resolveEliteLabel } from '../weapons/unitElitePolicy.js';
 import { AIR_UNIT_TYPES, canFormAirBranch } from './branchBalancePolicy.js';
+import { resolveNewUnitRank } from './generalRankPolicy.js';
 import { HEAVY_UNIT_TYPES, resolveReserveSoldierNeeds } from './generalReserveNeeds.js';
 
 // Popuna i regrutacija (REQ-SW-395). army.groups: { id, parentId, type, isDefault, unitType, personnel,
@@ -140,7 +142,8 @@ function planNewUnits(army, params, salaryStart, result) {
     const typeLabel = resolveUnitTypeLabel(unitType);
     const label = typeLabel === typeLabel.toUpperCase() ? typeLabel : typeLabel.toLowerCase();
     const why = planned ? ', po sastavu vojske' : need ? `, za ${need.category} u Rezervi` : '';
-    result.actions.push({ kind: 'newUnit', unitType, personnel, reason: `Nova ${label} jedinica: ${personnel} vojnika od ${rifles} pusaka u Rezervi${why}` });
+    const eliteLevel = resolveNewUnitRank(army, unitType, result.actions.filter((action) => action.kind === 'newUnit'));
+    result.actions.push({ kind: 'newUnit', unitType, personnel, eliteLevel, reason: `Nova ${label} jedinica (rang: ${resolveEliteLabel(eliteLevel).toLowerCase()}): ${personnel} vojnika od ${rifles} pusaka u Rezervi${why}` });
     rifles -= personnel;
     salaryLeft -= personnel * SOLDIER_SALARY.active;
     // Naoruzanje dodijeljeno ovoj jedinici ne trazi jos jednu jedinicu u istom potezu.

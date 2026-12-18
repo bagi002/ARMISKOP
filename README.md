@@ -213,6 +213,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       budzeta preporucuje republici po kasama (sada -> preporuka, zbir 100%). Preporuka se ne prihvata niti odbija i
       nema posljedica na odnos; AI premijer republike je uvazava dok vazi, a igrac je vidi na Ekonomiji republike ->
       Budzeti (kartica "Preporuka KF")
+    - KF cuva vojni budzet kada prihod padne (Issue #360, REQ-SW-885): ako je ocekivani priliv manji nego u
+      prethodnom primijenjenom ciklusu, premijer KF dize procenat Vojske (najvise 50%) dok vojska ne dobije isti
+      iznos po potezu; razliku daju infrastruktura i industrija, pa obrazovanje, pa spoljne obaveze (ne ispod obaveza)
     - igrac koji vodi KF salje preporuku i rucno (Issue #345, REQ-SW-873..878): Ekonomija KF -> Konfederacija ->
       kartica "Budzetske preporuke republikama" (izbor kasa: infrastruktura, fabrike, obrazovanje i univerziteti;
       preporucene su oznacene sa *). Obrazovanje se preporucuje po upravljanju univerzitetima (autonomija x1.3,
@@ -2933,6 +2936,8 @@ General razvija cijelu vojsku po ciljnom sastavu rodova: svaka vojska dobija vaz
 General popunjava jedinice iz Rezerve kada im fali bilo koja kategorija naoruzanja (i u rezervnom sastavu), ponude na tender ne broji kao isporuke, a mirnodopsku snagu mjeri i prema jacini stranih susjeda; susjedna clanica konfederacije vrijedi koliko vojska konfederacije (REQ-SW-499).
 
 Trka u naoruzanju: general prati druge drzave i susjede ne samo po poenima, nego i po broju ljudi i po svakoj kategoriji teskog naoruzanja (tenkovi, oklop, artiljerija, PVO, helikopteri, avioni); nove jedinice su rodovi koji najvise zaostaju, a rod bez ponude na marketu i bez dovoljno naoruzanja u Rezervi i ugovorima ne ulazi u plan, pa novac vojske ne ostaje neiskoriscen. Kupovina i regrutacija u izvjestaju navode u cemu drzava zaostaje (imamo/cilj) (REQ-SW-503).
+
+Rival u trci naoruzanja (Issue #367, REQ-SW-886): drzava u miru postepeno prati jaku susjednu silu slicne velicine (teritorija bar 60% njene, odnos ispod 40): cilj je 85% snage rivala (100% kod neprijateljskog odnosa) puta odnos teritorija, a jedan korak trazi najvise +20% iznad sadasnje snage. Mala drzava ne juri mnogo vecu (npr. Makedonija Grcku).
 
 General raspisuje tender samo kada za kategoriju nema nijedne ponude na marketu i odmah sam bira ponudu (prvo gotov proizvod, pa razvoj novog modela); bez prihvatljive ponude tender ceka rok (REQ-SW-504).
 

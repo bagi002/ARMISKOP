@@ -9318,7 +9318,12 @@
     elitnosti, iste zone spremnosti i bez prelaza zone, van aktivne bitke; slabije ide donorskoj
     jedinici, komad za komad, pa se broj komada nigdje ne mijenja. Naoruzanje u prebacivanju se
     ne dira. Obavjestenje prikazuje dobitak poena.
-    (4) Isto dugme "Uzmi jace iz manje elitnih" postoji i na traci formacije holdinga (obradjuje
+    (4) Rang pri kreiranju (Issue #364): forma kreiranja jedinice ima vidljivo i obavezno polje
+    "Rang jedinice" (unaprijed popunjeno podrazumijevanim nivoom 1); POST .../groups prima
+    eliteLevel (izostavljen = 1, neispravan se odbija). General pri formiranju novih jedinica
+    dodjeljuje rang po rodu (specijalna/oklopna/mehanizovana/zrakoplovna visi, pjesadija i PVO
+    redovni) uz ogranicen udio elitnih nivoa (shared/military/generalRankPolicy.js).
+    (5) Isto dugme "Uzmi jace iz manje elitnih" postoji i na traci formacije holdinga (obradjuje
     sve njegove jedinice od najelitnije). Na cvoru "Cijela vojska" dugme "Presortiraj vojsku po
     elitnosti" poziva POST .../armies/:armyId/resort-by-elite: sve jedinice vojske van Rezerve se
     obradjuju jednim globalnim redom od najelitnije (ne grupa po grupa), pa je poredak potpun —
@@ -16013,3 +16018,36 @@
     egzodus iz okupacije (2%), koji bi odvodio i narod ustanika. Selidba
     ulazi u broj iseljenih i useljenih grada (uprisingNet po gradu). Poslije
     mira kanal prestaje.
+
+- id: REQ-SW-885
+  name: KF cuva vojni budzet kada prihod padne
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #360. Dopuna REQ-SW-855. Kada je ocekivani priliv KF u ciklusu
+    budzeta manji nego u prethodnom primijenjenom ciklusu (npr. jer clanice
+    smanjuju doprinos), premijer KF (applyMilitaryFloor,
+    shared/confederation/confederationMilitaryFloorPolicy) poslije odluke
+    planStateBudget podize procenat Vojske dok Vojska ne dobije bar isti
+    iznos po potezu kao u tom ciklusu (najvise 50%). Razliku daju kase
+    utvrdjenim redom: prvo Infrastruktura i Industrija (vise od one koja
+    ima vise), zatim Obrazovanje, pa Spoljne obaveze. Nijedna kasa ne pada
+    ispod svojih obaveza ciklusa, a kasa sa namjenskom rezervom
+    (REQ-SW-736) zadrzava svoj procenat. Pri rastu priliva pravilo ne vazi.
+    Biljeska odluke budzeta navodi sacuvani iznos i smanjenja.
+- id: REQ-SW-886
+  name: Trka u naoruzanju prema jakom susjedu slicne velicine
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #367 (povezano #360). Dopuna REQ-SW-503. U cilju snage
+    (resolveArmsRace) pored prosjeka po celiji i udjela prosjeka susjeda
+    vazi i cilj rivala (resolveRivalTarget, shared/military/armsRivalPolicy):
+    rival je susjedna sila (konfederacija sa clanicama ili drzava) koja nije
+    prijateljska (odnos < 40), a teritorija drzave je bar 60% njene. Cilj je
+    85% snage rivala (100% kada je odnos <= -20) puta min(1, odnos
+    teritorija); bira se rival sa najvecim ciljem. Cilj vazi samo kada je
+    veci od sadasnje snage, a jedan korak trazi najvise 20% iznad sadasnje
+    snage (postepeno sustizanje). Mala drzava ne juri mnogo vecu (npr.
+    Makedonija Grcku), a postojeca ogranicenja (najvise 3 nove jedinice po
+    potezu, granica zelje budzeta) ostaju.
