@@ -3470,6 +3470,13 @@ RequestService856 --> RequestPolicy856
 RequestService856 --> RequestRepo856
 RequestService856 --> DB : preporuke (simulation_pending_decisions, status confirmed)
 
+' REQ-SW-885: KF cuva vojni budzet kada prihod padne (Issue #360)
+component "confederationMilitaryFloorPolicy\n(shared: vojska bar iznos prethodnog ciklusa; rez infra/industrija -> obrazovanje -> spoljne)" as Floor885
+component "confederationMilitaryFloor\n(backend premier: prethodni primijenjeni ciklus KF)" as FloorService885
+PremierTurn410 --> FloorService885 : planPremierBudget -> applyConfederationMilitaryFloor
+FloorService885 --> Floor885
+FloorService885 --> DB : simulation_budget_cycles (prethodni ciklus)
+
 ' REQ-SW-873..878: rucne preporuke KF, preporuka obrazovanja, provjera (Issue #345, #351)
 component "budgetRequestPots\n(shared: kase, preporuka obrazovanja i univerziteta)" as Pots873
 component "budgetRequestCompliance\n(shared: da li republika slijedi preporuku, bez kazni)" as Compliance876

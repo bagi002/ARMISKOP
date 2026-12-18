@@ -10,6 +10,7 @@ import { eur } from '../defense/defensePlanService.js';
 import { findStateFlags } from '../../repositories/cabinet/cabinetLookupRepository.js';
 import { sendConfederationBudgetRequests } from '../confederation/confederationBudgetRequestService.js';
 import { loadBudgetInput } from './budgetProposalService.js';
+import { applyConfederationMilitaryFloor } from './confederationMilitaryFloor.js';
 import { buildBudgetSignature } from './premierWorldService.js';
 
 // Budzet vlade (REQ-SW-412..414): da li je ciklus na redu, predlozi i odluka; primjena upisuje procente odmah.
@@ -41,7 +42,7 @@ async function planPremierBudget(world, params, turnNumber) {
     overrideUntil: strategy.overrideUntil
   });
   // Postepena promjena tek posle prvog budzeta vlade; prvi ciklus polazi od pocetnih procenata (REQ-SW-715).
-  const plan = planStateBudget({ ...input, inertia: Boolean(cycle) });
+  const plan = await applyConfederationMilitaryFloor(world.stateId, input, planStateBudget({ ...input, inertia: Boolean(cycle) }));
   return {
     actions: plan.lines.map((line) => ({ kind: 'share', reason: describeLine(line) })),
     skipped: [],

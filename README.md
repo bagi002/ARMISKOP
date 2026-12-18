@@ -213,6 +213,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       budzeta preporucuje republici po kasama (sada -> preporuka, zbir 100%). Preporuka se ne prihvata niti odbija i
       nema posljedica na odnos; AI premijer republike je uvazava dok vazi, a igrac je vidi na Ekonomiji republike ->
       Budzeti (kartica "Preporuka KF")
+    - KF cuva vojni budzet kada prihod padne (Issue #360, REQ-SW-885): ako je ocekivani priliv manji nego u
+      prethodnom primijenjenom ciklusu, premijer KF dize procenat Vojske (najvise 50%) dok vojska ne dobije isti
+      iznos po potezu; razliku daju infrastruktura i industrija, pa obrazovanje, pa spoljne obaveze (ne ispod obaveza)
     - igrac koji vodi KF salje preporuku i rucno (Issue #345, REQ-SW-873..878): Ekonomija KF -> Konfederacija ->
       kartica "Budzetske preporuke republikama" (izbor kasa: infrastruktura, fabrike, obrazovanje i univerziteti;
       preporucene su oznacene sa *). Obrazovanje se preporucuje po upravljanju univerzitetima (autonomija x1.3,

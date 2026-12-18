@@ -16008,6 +16008,22 @@
     ulazi u broj iseljenih i useljenih grada (uprisingNet po gradu). Poslije
     mira kanal prestaje.
 
+- id: REQ-SW-885
+  name: KF cuva vojni budzet kada prihod padne
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #360. Dopuna REQ-SW-855. Kada je ocekivani priliv KF u ciklusu
+    budzeta manji nego u prethodnom primijenjenom ciklusu (npr. jer clanice
+    smanjuju doprinos), premijer KF (applyMilitaryFloor,
+    shared/confederation/confederationMilitaryFloorPolicy) poslije odluke
+    planStateBudget podize procenat Vojske dok Vojska ne dobije bar isti
+    iznos po potezu kao u tom ciklusu (najvise 50%). Razliku daju kase
+    utvrdjenim redom: prvo Infrastruktura i Industrija (vise od one koja
+    ima vise), zatim Obrazovanje, pa Spoljne obaveze. Nijedna kasa ne pada
+    ispod svojih obaveza ciklusa, a kasa sa namjenskom rezervom
+    (REQ-SW-736) zadrzava svoj procenat. Pri rastu priliva pravilo ne vazi.
+    Biljeska odluke budzeta navodi sacuvani iznos i smanjenja.
 - id: REQ-SW-886
   name: Trka u naoruzanju prema jakom susjedu slicne velicine
   status: In Review
