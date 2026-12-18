@@ -12639,6 +12639,15 @@ class ForeignRightsDemandConsent849 <<service>> {
 }
 ConfederationPolicyService849 --> ConfederationPolicy849
 ConfederationPolicyGrantService850 --> ConfederationPolicyService849
+class TerritorialDefenseGrant915 <<shared>> {
+  +TERRITORIAL_DEFENSE_RIGHT {armyLimit 800, weaponLimits}
+  +isTerritorialDefensePulse(calendar)
+  +planTerritorialDefenseGrants(members)
+}
+class TerritorialDefenseGrantService915 <<service>> {
+  +applyTerritorialDefenseGrants(simulationId)
+}
+TerritorialDefenseGrantService915 --> TerritorialDefenseGrant915
 ForeignRightsDemandConsent849 --> ConfederationPolicyService849 : policy -> decideRightsDemand
 ConcessionPolicy833 ..> ConfederationPolicy849 : contributionStepMin, universityMax, bar pola ostvarivog zahtjeva
 note bottom of ConfederationPolicy849
