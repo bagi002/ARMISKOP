@@ -29,3 +29,25 @@ test('stav republika za raspored vojske KF: zelja, sklonost KF i odnos; prazno z
   assert.equal(byId.get(loyal).relation, 0);
   assert.deepEqual(await loadMemberGarrisonStance(simulationId, hot), []);
 });
+
+// Issue #375 (REQ-SW-893): stav republike nosi vojnu snagu republike i KF (poeni zadnjeg poteza).
+test('stav republika za raspored vojske KF nosi poene vojske republike i KF', async () => {
+  const simulationId = await createSimulation('Snaga republike KF');
+  const kf = await createState(simulationId, 'Konfederacija', 100);
+  const member = await createState(simulationId, 'Jaka republika', 100);
+  await run('UPDATE simulation_states SET is_confederation = 1 WHERE id = ?;', [kf]);
+  await run(
+    `INSERT INTO simulation_confederation_members
+       (simulation_id, confederation_state_id, member_state_id, contribution_percent, independence_desire, power_bias)
+     VALUES (?, ?, ?, 10, 60, 0);`,
+    [simulationId, kf, member]
+  );
+  await run(
+    `INSERT INTO simulation_state_turn_stats (simulation_id, state_id, turn_number, year, month, army_points)
+     VALUES (?, ?, 3, 1950, 1, 1000), (?, ?, 3, 1950, 1, 400);`,
+    [simulationId, kf, simulationId, member]
+  );
+  const [entry] = await loadMemberGarrisonStance(simulationId, kf);
+  assert.equal(entry.armyPoints, 400);
+  assert.equal(entry.federalPoints, 1000);
+});

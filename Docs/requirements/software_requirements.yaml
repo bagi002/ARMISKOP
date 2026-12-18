@@ -16082,3 +16082,24 @@
     naoruzanja iz Rezerve, a kolicina u postojecem modalu prebacivanja sa
     unaprijed izabranom jedinicom. Pored toga ostaju samo "Popuni iz Rezerve"
     i "Modernizuj iz Rezerve".
+
+- id: REQ-SW-893
+  name: Vojna snaga republike u rasporedu vojske KF
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #375. Dopuna REQ-SW-865. Na raspored vojske KF u miru (i na izbor
+    republika za unutrasnju sigurnost u ratu, REQ-SW-866) pored zelje za
+    nezavisnoscu i odnosa utice i vojna snaga republike, jer je vojno jaca
+    republika koja tezi otcjepljenju opasnija. (1) Stav republike za svijet
+    generala KF nosi poene vojske republike i poene vojske KF (zadnji potez
+    statistike). (2) Dio snage (0..1) = poeni republike / (0.5 x poeni KF),
+    najvise 1; republika sa pola snage KF ima punu snagu. Bez poena republike
+    dio snage je 0; KF bez poena a republika sa poenima je 1. (3) Dodatak
+    napetosti = 0.4 x dio zelje (REQ-SW-865) x dio snage, najvise +0.4, pa
+    republika bez zelje (zelja do 30%) ne postaje prijetnja samo zbog snage,
+    a slaba republika zadrzava raniji faktor. (4) Faktor garnizona ostaje
+    1 + 0.9 x napetost, sada najvise 2.26; lojalna republika (osnovna
+    napetost 0) ostaje 0.7. (5) Napetost bar 0.5 za unutrasnju sigurnost u
+    ratu racuna i dodatak snage. (6) Beleska "Unutrasnja sigurnost KF" kod
+    pojacane republike navodi snagu njene vojske u procentima vojske KF.
