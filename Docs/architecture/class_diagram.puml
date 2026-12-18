@@ -13207,4 +13207,11 @@ UnitPositionRepository346 ..> MobilizationCityPolicy941
 GeneralMobilizationCity943 ..> MobilizationCityPolicy941
 ArmyMobilizationCityField942 ..> MobilizationCityRepository942 : baseCityOptions, cityId
 
+class SimulationMapFinalizeRepository944 {
+  +finalizeMapWarChanges(simulationId)
+}
+class WarChangeSettlement944 {
+  +resolveWarChange(polje) : recognize | return | keep
+}
+SimulationMapFinalizeRepository944 ..> WarChangeSettlement944 : REQ-SW-944
 @enduml

@@ -16718,3 +16718,15 @@
     grada. Bezbjedan je grad bez neprijateljskih jedinica i bitaka vojske u 30 km. Bez razloga, i za avijaciju i
     helikoptere, ostaje podrazumijevani grad, a ako je on ugrozen, najblizi bezbjedan; kada su svi ugrozeni ostaje
     podrazumijevani. UN, gerila i ustanici u ratu zadrzavaju svoja pravila. Plan i izvjestaj navode grad i razlog.
+
+- id: REQ-SW-944
+  name: Teritorija trece drzave se ne priznaje drzaocu bez rata sa njom
+  status: In Review
+  refines: REQ-032
+  description: >
+    Issue #428. Dopunjava REQ-SW-130. Po sklapanju bilo kog mira ili zavrsetku rata polje ciji drzalac i zvanicni
+    vlasnik nisu aktivni protivnici postaje svojina drzaoca samo ako su te dvije drzave (ili njihove konfederacije)
+    nekada bile na suprotnim stranama istog rata. Ako nikad nisu ratovale (drzalac je polje oteo drugoj drzavi koja
+    ga je drzala okupiranim), polje i grad ostaju okupirani dok drzalac ucestvuje u bilo kom ratu ili je polje u
+    aktivnoj bici, a pri prvom sljedecem miru bez toga vracaju se zvanicnom vlasniku zajedno sa km2. Federalni
+    plijen (REQ-SW-527) i polja UN ostaju po postojecim pravilima.

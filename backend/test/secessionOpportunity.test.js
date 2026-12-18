@@ -85,9 +85,9 @@ test('odlazak jedne clanice pokrece drugu koja zeli van, i prije praga odnosa', 
 // REQ-SW-839 (Issue #314): vracena republika bez prilike ceka, a noviju priliku koristi i kad je KF jaca.
 test('vracena republika ceka priliku, a kad odlazi druga clanica ne ceka slabost KF', async () => {
   const { simulationId, serbia, croatia, macedonia, federation, plan } = await seedFederation('Ponovni izlazak');
-  // Pregovori o ustupcima su zaseban tok; ovdje su doprinos i prava (i autonomija univerziteta, #332) vec na trazenom nivou.
+  // Pregovori o ustupcima su zaseban tok; ovdje su doprinos i prava (i autonomija univerziteta, #332, i spoljnih poslova, #393) vec na trazenom nivou.
   await run(
-    "UPDATE simulation_confederation_members SET contribution_percent = 10, university_control = 'autonomous' WHERE member_state_id = ?;",
+    "UPDATE simulation_confederation_members SET contribution_percent = 10, university_control = 'autonomous', foreign_autonomy = 'full' WHERE member_state_id = ?;",
     [croatia]
   );
   const { insertSimulationWar } = await import('../src/repositories/simulationWarRepository.js');

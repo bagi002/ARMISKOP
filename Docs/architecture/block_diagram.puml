@@ -3683,4 +3683,8 @@ MobRepo942 --> MovementDb346 : map_cell
 Movement349 --> MobPolicy941 : podrazumijevani grad
 MobGeneral943 --> MobPolicy941
 
+' REQ-SW-944: polje trece drzave poslije mira (Issue #428)
+component "simulationMapFinalizeRepository.finalizeMapWarChanges" as MapFinalize944
+component "shared/map/warChangeSettlement" as WarChange944
+MapFinalize944 --> WarChange944 : priznaj / vrati / zadrzi
 @enduml
