@@ -3149,6 +3149,9 @@ group REQ-SW-488 / REQ-SW-489 elitnost jedinica
   Backend -> Backend : donori = jedinice nize elitnosti, ista zona, van bitke\nswapStacks(najslabije u jedinici, najjace kod donora) dok ima dobitka
   Backend -> Backend : isporuka: planCapacityAwareDistribution -> fillByEliteTiers (najelitniji nivo prvi)
   Backend --> Frontend : vojska; obavjestenje sa dobitkom poena
+  Frontend -> Backend : POST .../armies/:armyId/resort-by-elite (cijela vojska)
+  Backend -> Backend : sve jedinice van Rezerve od najelitnije: pullIntoUnit iz nizih nivoa (potpun poredak po elitnosti)
+  Backend --> Frontend : vojska; obavjestenje koliko je jedinica promijenilo naoruzanje
 end
 
 ' REQ-SW-490: nivo jedinica na mapi bira se sa strane

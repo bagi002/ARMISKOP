@@ -63,6 +63,14 @@ function ArmyNodeFormationStrip({
           >
             Modernizuj iz Rezerve
           </GameButton>
+          {!isUnit && onPullFromLessElite ? (
+            <GameButton disabled={isSaving} onClick={() => onPullFromLessElite(node)} title={node.isArmyRoot
+              ? 'Kompletno presortiraj naoruzanje cijele vojske: najelitnije jedinice dobijaju najjace, pa redom'
+              : 'Jedinice ovog holdinga uzimaju jace naoruzanje iz manje elitnih jedinica, od najelitnije; slabije ide njima'}
+            >
+              {node.isArmyRoot ? 'Presortiraj vojsku po elitnosti' : 'Uzmi jace iz manje elitnih'}
+            </GameButton>
+          ) : null}
         </div>
       </div>
 

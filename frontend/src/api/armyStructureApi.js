@@ -110,6 +110,13 @@ export async function pullSimulationArmyGroupFromLessElite(simulationId, armyId,
   return parseApiResponse(response, 'Doslo je do greske prilikom preuzimanja naoruzanja iz manje elitnih jedinica.');
 }
 
+// Kompletno presortiranje cijele vojske po elitnosti (REQ-SW-489).
+export async function resortSimulationArmyByElite(simulationId, armyId) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/resort-by-elite`, { method: 'POST' });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom presortiranja vojske po elitnosti.');
+}
+
 export async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups/${groupId}`, {
     method: 'DELETE'
