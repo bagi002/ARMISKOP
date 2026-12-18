@@ -94,6 +94,7 @@ function buildDecisionContext(world, state, kind, { targetStateId = null, war = 
   };
   if (kind === 'uprising') context.enemyPoints = world.pointsOf(targetStateId);
   if (kind === 'join_war' && war) context.enemyPoints = war.enemies.reduce((sum, id) => sum + world.pointsOf(id), 0);
+  if (kind === 'declare_war') context.war = state.declareWar?.targets.get(targetStateId);
   if (kind === 'stance_hostile' || kind === 'stance_friendly') {
     context.thirdRelation = world.relationOf(state.movement.id, targetStateId);
     context.atWarWithThird = state.enemyIds.has(Number(targetStateId));

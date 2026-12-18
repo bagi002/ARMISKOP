@@ -16478,7 +16478,8 @@
     drzave u izabranoj drzavi po pravilima REQ-SW-697 (prag sopstvenog ustanka, bez uplate sponzora; sponzor je
     saglasna maticna drzava); (2) military - pola stanja civilnih kasa (obrazovanje, industrija,
     infrastruktura) prelazi u kasu Vojska; (3) join_war - ulazi u aktivni rat sponzora na njegovoj strani
-    (joinWarParticipants, vaze pakt o nenapadanju i zabrane UN); (4) alliance - stvorena drzava salje ponudu
+    (joinWarParticipants, vaze pakt o nenapadanju i zabrane UN; objavu rata drzavi sa kojom sponzor nije u ratu
+    definisu REQ-SW-932 i REQ-SW-933); (4) alliance - stvorena drzava salje ponudu
     saveza maticnoj drzavi, koju ona prihvata u Odnosima (sporazum maticne i stvorene drzave je dozvoljen i uz
     ogranicenja vlada u egzilu iz #393); (5) stance_hostile / stance_friendly - odnos stvorene drzave sa
     izabranom trecom drzavom -15 / +15 (dogadjaj kin_stance). Ustanak i rat vode na stranicu rata.
@@ -16493,7 +16494,38 @@
     popravi odnose) sa izborom cilja, procjenom odluke prije slanja (sigurno / vjerovatno prihvata, vjerovatno
     odbija, odbija; GET national-support vraca requests.movements sa procjenama po cilju) i razlogom kada akcija
     nije moguca, te listu ranijih zahtjeva sa ishodom. Ustanak i rat traze potvrdu; poruka nakon slanja kaze da li
-    je drzava prihvatila i zasto.
+    je drzava prihvatila i zasto. Izbor mete rata je podijeljen po REQ-SW-933.
+
+- id: REQ-SW-932
+  name: Zahtjev stvorenoj drzavi da objavi rat bilo kojoj dozvoljenoj meti
+  status: In Review
+  refines: REQ-035
+  description: >
+    Issue #418. Dopuna REQ-SW-912: maticna drzava moze traziti objavu rata (kind declare_war, targetStateId) i
+    drzavi sa kojom sama nije u ratu. Nemoguce mete (resolveKinWarTargetBlocker, shared/government/kinWarRequestPolicy):
+    sama stvorena drzava; maticna drzava, njena KF i clanice; ista KF stvorene drzave; drzava sa kojom je stvorena
+    drzava vec u ratu (i tokom primirja); neprijatelj iz rata maticne drzave u koji moze uci (koristi se join_war);
+    saveznik stvorene drzave ili meta u cijoj KF je njen saveznik; aktivan pakt o nenapadanju iz mirovnog sporazuma;
+    UN i drzave bez teritorije. Vlada u egzilu ne objavljuje rat (koristi ustanak). Diplomatski pakt o nenapadanju
+    ne zabranjuje rat, kao ni kod obicne objave: smanjuje ocjenu, a objava ga krsi uz postojece kazne.
+    Ocjena = lojalnost 20 + odnos sa maticnom / 2 - 8 po zahtjevu u posljednja 3 poteza - cijena 30 + situacija;
+    prihvata kada je >= 0. Situacija = pola zbira dijelova ratne napetosti premijera (REQ-SW-418: odnos, povodi,
+    nadmoc na granici i sa saveznicima, pakt, UN mjera, kasa, drugi ratovi) - pola pozitivnog odnosa sa metom,
+    -15 bez zajednicke granice, -15 kada maticna drzava nije u ratu sa metom, -40 kada su snage ispod 0.3x i -40 bez vojske.
+    Razlog odluke navodi ove cinioce.
+
+- id: REQ-SW-933
+  name: Izvrsenje objave rata po zahtjevu i izbor mete u panelu
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #418. Prihvacen zahtjev (REQ-SW-932) objavljuje rat istim putem kao odluka premijera (declareStateWar):
+    stvorena drzava je strana A, meta strana B, a pozivi saveznicima i ulazak KF mete idu postojecim pravilima.
+    Maticna drzava ne ulazi u rat. GET national-support vraca requests.movements[].declareWar { blocker, targets
+    [{ stateId, name, sponsorAtWar, outlook { score, label, reason } }] }. Kartica "Udji u rat" u tabu Zahtjevi ima
+    jedan izbor podijeljen na "U ratu sa nama" (ratovi maticne drzave i njeni neprijatelji kojima se objavljuje
+    zaseban rat) i "Ostale drzave"; procjena i razlog se vide prije slanja, slanje trazi potvrdu, a razlog
+    odbijanja se prikazuje u poruci i istoriji zahtjeva.
 - id: REQ-SW-905
   name: Trece drzave ne ulaze u ratove za nezavisnost i ustanke
   status: In Review

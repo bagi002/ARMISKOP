@@ -6,6 +6,7 @@ import {
   describeKinRequestOutlook,
   isKinRequestKind
 } from '../../../../shared/government/index.js';
+import { withPhaseCache } from '../../repositories/cache/phaseCache.js';
 import { runExclusive } from '../../middleware/writeMutex.js';
 import { applyDiplomacyEvent } from '../../repositories/diplomacy/relationRepository.js';
 import { findPendingOfferBetween } from '../../repositories/diplomacy/treatyOfferRepository.js';
@@ -17,6 +18,7 @@ import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { conflictError, validationError } from '../warErrors.js';
 import { assertRequestPossible, executeKinRequest } from './kinRequestActions.js';
 import { buildDecisionContext, loadKinRequestWorld, loadMovementRequestState } from './kinRequestContext.js';
+import { loadKinWarState, presentKinWarTargets } from './kinWarRequestContext.js';
 import { loadKinSituation, loadSponsor } from './kinSupportContext.js';
 
 // Zahtjevi maticne drzave drzavi koju je stvorila (REQ-SW-912..914, Issue #397): u bilo kom potezu,
@@ -39,6 +41,7 @@ async function evaluate(simulationId, sponsor, payload) {
   const movement = await loadDirectedMovement(simulationId, sponsor, parsePositiveInteger(payload?.movementStateId, 'Stvorena drzava'));
   const world = await loadKinRequestWorld(simulationId, sponsor);
   const state = await loadMovementRequestState(world, movement);
+  if (kind === 'declare_war') state.declareWar = await loadKinWarState(world, state);
   const targetStateId = optionalId(payload?.targetStateId, 'Ciljna drzava');
   const warId = optionalId(payload?.warId, 'Rat');
   const war = warId === null ? null : (state.wars.find((entry) => entry.warId === warId) ?? null);
@@ -74,9 +77,10 @@ async function sendKinRequest(simulationIdValue, stateIdValue, payload) {
   const { id: simulationId } = await loadEconomySimulation(simulationIdValue);
   return runExclusive(async () => {
     const sponsor = await loadSponsor(simulationId, stateIdValue);
-    if (String(payload?.kind) !== 'alliance') {
+    // Ocjena cita budzete u sopstvenim transakcijama, pa ide prije transakcije izvrsenja; runExclusive cuva stanje.
+    const evaluation = await evaluate(simulationId, sponsor, payload);
+    if (evaluation.kind !== 'alliance') {
       return withTransaction(async () => {
-        const evaluation = await evaluate(simulationId, sponsor, payload);
         const outcome = evaluation.decision.accepted
           ? await executeKinRequest(evaluation.world, evaluation.state, evaluation.kind, evaluation.target)
           : { note: '' };
@@ -84,7 +88,6 @@ async function sendKinRequest(simulationIdValue, stateIdValue, payload) {
       });
     }
     // Savez: stvorena drzava salje ponudu maticnoj drzavi, a ona je prihvata u Odnosima (REQ-SW-913).
-    const evaluation = await evaluate(simulationId, sponsor, payload);
     const offerId = evaluation.decision.accepted
       ? await createDiplomacyOffer(simulationId, { fromStateId: evaluation.movement.id, toStateId: sponsor.id, kind: 'alliance', terms: {} })
       : null;
@@ -94,12 +97,13 @@ async function sendKinRequest(simulationIdValue, stateIdValue, payload) {
 }
 
 function presentOutlook(world, state, kind, target = {}) {
-  const { score } = decideKinRequest(kind, buildDecisionContext(world, state, kind, target));
-  return { score, label: describeKinRequestOutlook(score) };
+  const { score, reason } = decideKinRequest(kind, buildDecisionContext(world, state, kind, target));
+  // Razlog prije slanja prikazuje samo objava rata (REQ-SW-932); ostale mete ne opterecuju odgovor.
+  return { score, label: describeKinRequestOutlook(score), ...(kind === 'declare_war' ? { reason } : {}) };
 }
 
 // Opcije za panel: po stvorenoj drzavi sta se moze traziti i kakvi su izgledi (REQ-SW-914).
-async function loadKinRequestOptions(simulationId, sponsor, movements) {
+async function buildKinRequestOptions(simulationId, sponsor, movements) {
   const directed = movements.filter((movement) => movement.canDirect);
   if (!directed.length) return { movements: [], thirdStates: [], history: await listKinRequests(simulationId, sponsor.id) };
   const world = await loadKinRequestWorld(simulationId, sponsor);
@@ -108,6 +112,7 @@ async function loadKinRequestOptions(simulationId, sponsor, movements) {
   const options = [];
   for (const movement of directed) {
     const state = await loadMovementRequestState(world, movement);
+    state.declareWar = await loadKinWarState(world, state);
     const stance = (kind) => Object.fromEntries(thirdStates.map((entry) => [entry.stateId, presentOutlook(world, state, kind, { targetStateId: entry.stateId })]));
     options.push({
       movementStateId: movement.id,
@@ -119,6 +124,7 @@ async function loadKinRequestOptions(simulationId, sponsor, movements) {
       uprisingBlocker: state.uprisingBlocker,
       uprisingTargets: state.uprisingTargets.map((target) => ({ ...target, outlook: presentOutlook(world, state, 'uprising', { targetStateId: target.stateId }) })),
       wars: state.wars.map((war) => ({ warId: war.warId, name: war.name })),
+      declareWar: presentKinWarTargets(world, state.declareWar, (targetStateId) => presentOutlook(world, state, 'declare_war', { targetStateId })),
       hasAlliance: state.hasAlliance,
       civilBalance: state.civilBalance,
       outlook: {
@@ -135,6 +141,11 @@ async function loadKinRequestOptions(simulationId, sponsor, movements) {
     thirdStates,
     history: await listKinRequests(simulationId, sponsor.id)
   };
+}
+
+// Mapa i susjedstvo se dijele medju stvorenim drzavama istog citanja.
+function loadKinRequestOptions(simulationId, sponsor, movements) {
+  return withPhaseCache(() => buildKinRequestOptions(simulationId, sponsor, movements));
 }
 
 export { loadKinRequestOptions, sendKinRequest };

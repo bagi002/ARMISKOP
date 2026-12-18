@@ -1,32 +1,19 @@
 import { buildPeaceTerms, ceasefireMonths, describePeaceTerms } from '../../../../shared/government/index.js';
-import { listActiveWarSides, listRegularStateIds } from '../../repositories/premier/premierWarRepository.js';
+import { listActiveWarSides } from '../../repositories/premier/premierWarRepository.js';
 import { joinWarParticipants } from '../../repositories/simulationWarParticipantRepository.js';
-import { insertSimulationWar } from '../../repositories/simulationWarRepository.js';
 import { insertPeaceAgreementRecord } from '../../repositories/simulationWarPeaceRepository.js';
 import { conflictError } from '../warErrors.js';
 import { syncConfederationMemberWars } from '../confederation/confederationMemberWarSyncService.js';
+import { declareStateWar } from './declareWarService.js';
 import { listExitingMembers } from '../confederation/secessionPeaceService.js';
 import { CABINET_DECISION_EXECUTORS } from './cabinetDecisionExecutors.js';
 import { executeFederalTerritoryOffer } from '../../repositories/confederation/federalTerritoryOfferRepository.js';
 import { executeConfederationBudgetRequest } from '../confederation/confederationBudgetRequestService.js';
 
 // Izvrsioci odluka premijera (REQ-SW-419, REQ-SW-421); rade unutar transakcije odgovora na odluku.
-// Objava rata: drzava odluke je strana A, meta strana B; pozivi saveznicima idu postojecim tokom rata.
 async function executeDeclareWar(simulationId, decision) {
   const { targetId, targetName, stateName } = decision.payload;
-  if (!(await listRegularStateIds(simulationId)).has(Number(targetId))) throw conflictError('Meta rata vise ne postoji.', 'war_target_missing');
-  const atWar = (await listActiveWarSides(simulationId)).some((war) => (war.sides.A.includes(decision.stateId) && war.sides.B.includes(targetId))
-    || (war.sides.B.includes(decision.stateId) && war.sides.A.includes(targetId)));
-  if (atWar) throw conflictError('Drzave su vec u ratu.', 'already_at_war');
-  const warId = await insertSimulationWar(simulationId, {
-    name: `Rat ${stateName} - ${targetName}`,
-    sideAName: stateName,
-    sideBName: targetName,
-    sideAParticipantIds: [decision.stateId],
-    sideBParticipantIds: [Number(targetId)]
-  });
-  // REQ-SW-694: clanice KF ulaze (AI) / pending (igrac); declare tek u next-turn (nema nested tx).
-  await syncConfederationMemberWars(simulationId, { warId, allowDeclare: false });
+  const warId = await declareStateWar(simulationId, { stateId: decision.stateId, stateName, targetId, targetName });
   return `Rat objavljen (rat #${warId}).`;
 }
 

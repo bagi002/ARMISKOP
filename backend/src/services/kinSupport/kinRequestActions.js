@@ -4,6 +4,7 @@ import { applyDiplomacyEvent } from '../../repositories/diplomacy/relationReposi
 import { loadPotBalances, transferBetweenPots } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { joinWarParticipants } from '../../repositories/simulationWarParticipantRepository.js';
 import { executeUprising } from '../simulationUprisingService.js';
+import { declareStateWar } from '../government/declareWarService.js';
 import { conflictError, validationError } from '../warErrors.js';
 import { CIVIL_POTS } from './kinRequestContext.js';
 
@@ -19,6 +20,11 @@ function assertRequestPossible(world, state, kind, { targetStateId, war }) {
     }
   }
   if (kind === 'join_war' && !war) throw validationError('Izaberi svoj aktivni rat u koji ona jos nije usla.', 'kin_request_war_invalid');
+  if (kind === 'declare_war') {
+    const blocker = state.declareWar.blocker ?? state.declareWar.blockers.get(targetStateId);
+    if (blocker) throw conflictError(blocker, 'kin_request_impossible');
+    if (!state.declareWar.targets.has(targetStateId)) throw validationError('Izaberi drzavu kojoj se objavljuje rat.', 'kin_request_target_invalid');
+  }
   if (kind === 'alliance' && state.hasAlliance) throw conflictError('Savez sa ovom drzavom vec postoji.', 'kin_request_impossible');
   if (kind === 'military' && state.civilBalance <= 0) throw conflictError('Stvorena drzava nema civilnog novca za vojsku.', 'kin_request_impossible');
   if (kind === 'stance_hostile' || kind === 'stance_friendly') {
@@ -51,6 +57,11 @@ async function executeKinRequest(world, state, kind, { targetStateId, war, targe
   if (kind === 'join_war') {
     await joinWarParticipants(simulationId, war.warId, { participantIds: [movement.id], side: war.side, expectedVersion: null });
     return { warId: war.warId, note: `usla u rat ${war.name}` };
+  }
+  if (kind === 'declare_war') {
+    // Maticna drzava ne ulazi u rat; saveznike i KF mete zove postojeci tok objave (REQ-SW-933).
+    const warId = await declareStateWar(simulationId, { stateId: movement.id, stateName: movement.name, targetId: targetStateId, targetName });
+    return { warId, note: `objavila rat drzavi ${targetName}` };
   }
   if (kind === 'military') {
     const moved = await shiftToMilitary(movement.id);

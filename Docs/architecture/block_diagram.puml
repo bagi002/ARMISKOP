@@ -3615,6 +3615,14 @@ KinReqSvc912 --> KinReqActions913
 KinReqSvc912 --> KinReqDb912
 KinReqActions913 --> KinGovBlock649 : isti pokreti (simulation_kin_movements)
 KinUiBlock649 --> KinReqUi912
+' REQ-SW-932, REQ-SW-933: objava rata bilo kojoj dozvoljenoj meti (Issue #418)
+component "kinWarRequestContext\n(mete, zabrane, napetost)" as KinWarCtx932
+component "kinWarRequestPolicy\n(shared/government: zabrane i situacija)" as KinWarPolicy932
+component "declareWarService\n(zajednicka objava rata sa premijerom)" as DeclareWar933
+KinReqSvc912 --> KinWarCtx932
+KinWarCtx932 --> KinWarPolicy932
+KinReqPolicy912 --> KinWarPolicy932
+KinReqActions913 --> DeclareWar933
 
 ' REQ-SW-905..907: trece drzave u ratu za nezavisnost samo pomazu (Issue #398)
 component "independenceWarRulesRepository\n(matica + pobunjenici smiju ratovati; ostali trece drzave; REQ-SW-905)" as Rules905
