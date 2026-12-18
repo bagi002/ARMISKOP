@@ -1,5 +1,6 @@
 import { all } from '../../config/database.js';
 import { weaponPointsSql } from '../../../../shared/weapons/weaponPoints.js';
+import { resolveUnitBranch } from '../../../../shared/weapons/armyBranchPolicy.js';
 
 // Citanja za pomoc u ratovima za nezavisnost (REQ-SW-907).
 
@@ -53,10 +54,11 @@ async function findRecipientArmy(simulationId, stateId) {
   return row ? { armyId: Number(row.army_id), reserveGroupId: Number(row.reserve_group_id) } : null;
 }
 
-// Bataljoni posiljaoca koji mogu kao dobrovoljci: popunjeni, van bitke, van formiranja, nisu gerila.
+// Kopneni bataljoni posiljaoca koji mogu kao dobrovoljci: popunjeni, van bitke, van formiranja, nisu gerila.
+// Avijacija, helikopteri i PVO (RV i PVO) nisu dobrovoljci i ne ulaze u prag broja bataljona (Issue #409).
 async function listVolunteerCandidates(simulationId, stateId) {
-  return all(
-    `SELECT g.id, g.army_id, g.name, g.personnel FROM simulation_army_groups g
+  const rows = await all(
+    `SELECT g.id, g.army_id, g.name, g.personnel, g.unit_type FROM simulation_army_groups g
      INNER JOIN simulation_armies a ON a.id = g.army_id
      WHERE g.simulation_id = ? AND a.state_id = ? AND g.group_type = 'unit' AND g.is_default = 0
        AND g.personnel > 0 AND COALESCE(g.is_guerrilla, 0) = 0
@@ -65,6 +67,7 @@ async function listVolunteerCandidates(simulationId, stateId) {
      ORDER BY g.personnel ASC, g.id ASC;`,
     [simulationId, stateId]
   );
+  return rows.filter((row) => resolveUnitBranch(row.unit_type) === 'ground');
 }
 
 async function hasSentVolunteers(simulationId, warId, stateId) {

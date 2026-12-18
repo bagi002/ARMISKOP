@@ -3611,4 +3611,13 @@ Aid907 --> Rules905
 Aid907 --> AidPolicy907
 Aid907 --> DB : simulation_state_budget_transfers, simulation_army_weapon_stacks, simulation_army_groups, simulation_relation_events
 
+' Issue #409: zaostaci poslije 1.15.0 (REQ-SW-903, REQ-SW-906, REQ-SW-907)
+component "releasedOrderRepository\n(brise zastarjeli nalog generala jedinice pustene iz bitke; REQ-SW-903)" as ReleasedOrders409
+component "simulationNextTurnService\n(povlacenje trecih drzava prije pregleda i obracuna bitaka; REQ-SW-906)" as NextTurn409
+Insurgent904 --> Idle903 : idleWarOrders (ustanici bez zadatka)
+ReleasedOrders409 --> DB : simulation_battle_engagements, simulation_army_groups.map_order
+NextTurn409 --> Withdraw906 : withdrawForeignParticipantsBeforeBattles
+Withdraw906 --> ReleasedOrders409 : releaseParticipantEngagements (foreign_withdrawal)
+Aid907 --> DB : dobrovoljci samo kopneni bataljoni (resolveUnitBranch)
+
 @enduml

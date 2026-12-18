@@ -5914,4 +5914,15 @@ Aid907 -> AidTx907 : sendVolunteers (jednom po ratu, odnos >= 80, 4+ bataljona)
 Aid907 -> AidTx907 : sendMoneyAid (3-10% slobodne spoljne kase) + sendWeaponAid (2-5% Rezerve)
 Aid907 -> Aid907 : event independence_aid (+2 primaocu, -2 protivniku)
 
+' Issue #409: zaostaci poslije 1.15.0 (REQ-SW-903, REQ-SW-906, REQ-SW-907)
+participant "simulationNextTurnService" as NextTurn409
+participant "battle settlement / contact end / peace helpers" as Release409
+participant "releasedOrderRepository" as Orders409
+NextTurn409 -> Withdraw906 : withdrawForeignParticipantsBeforeBattles (pregled bitaka, podrazumijevana odobrenja, pocetak obracuna)
+Withdraw906 -> Release409 : releaseParticipantEngagements + settleBattlesAffectedByExits (foreign_withdrawal)
+Release409 -> Orders409 : clearReleasedBattleOrders / clearReleasedParticipantOrders
+Orders409 -> Orders409 : map_order = NULL (nalog generala ili bez autora, nije forced)
+NextTurn409 -> NextTurn409 : provjera i obracun bitaka (bez bitaka trece drzave)
+Insurgent882 -> Insurgent882 : idleWarOrders za blokove bez zadatka (hold / povratak u svoj grad)
+
 @enduml

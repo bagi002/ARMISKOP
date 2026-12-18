@@ -29,6 +29,8 @@ function idleWarOrders(world, blocks, actions) {
     }
     const city = nearestBy(world, block.cell, ownCities);
     if (city) result.push(moveAction(block, city.item.cell, `Bez zadatka: povratak na svoju teritoriju (${city.item.name})`));
+    // Bez ijednog svog grada (npr. ustanici, Issue #409): staje, umjesto da nastavi stari daleki nalog.
+    else result.push({ groupId: block.id, unitIds: block.unitIds, payload: { type: 'hold' }, reason: 'Bez zadatka i bez svog grada: staje' });
   });
   return result;
 }

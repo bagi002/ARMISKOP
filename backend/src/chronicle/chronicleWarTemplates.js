@@ -37,13 +37,16 @@ const warTemplates = {
   battle_end: [
     (p) => ({
       title: `Zavrsena bitka: ${p.battleName}`,
-      body: p.settled
+      body: p.withdrawal
+        ? `Bitka izmedju strana ${p.attacker.name} i ${p.defender.name} je zatvorena povlacenjem trece drzave iz rata.`
+        : p.settled
         ? `Bitka izmedju strana ${p.attacker.name} i ${p.defender.name} je zatvorena zavrsetkom rata ili mirom.`
         : `${BATTLE_OUTCOMES[p.outcome] ? `Prevagu je odneo ${BATTLE_OUTCOMES[p.outcome]}` : 'Nijedna strana nije odnela prevagu'}${p.territory > 0 ? `; promenilo je vlasnika ${formatNumber(p.territory)} km2 teritorije` : ''}.`
     }),
     (p) => ({
       title: `${p.attacker.name} - ${p.defender.name}: kraj bitke`,
-      body: p.settled ? `Bitka "${p.battleName}" je okoncana diplomatski.` : `Bitka "${p.battleName}" je zavrsena${p.territory > 0 ? ` uz pomeranje granice za ${formatNumber(p.territory)} km2` : ' bez promene granica'}.`
+      body: p.withdrawal ? `Bitka "${p.battleName}" je okoncana povlacenjem trece drzave iz rata.`
+        : p.settled ? `Bitka "${p.battleName}" je okoncana diplomatski.` : `Bitka "${p.battleName}" je zavrsena${p.territory > 0 ? ` uz pomeranje granice za ${formatNumber(p.territory)} km2` : ' bez promene granica'}.`
     })
   ],
   uprising: [

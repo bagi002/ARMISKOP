@@ -2,6 +2,7 @@ import { planBattles } from './generalBattlePlanner.js';
 import { isSameGeneralOrder, resolveFreeBlocks, toUnitBlocks } from './generalBlocks.js';
 import { CITY_THREAT_KM, THREAT_RADIUS_KM, distanceKm, holderOf, sumStrengthNear } from './generalGeometry.js';
 import { ARRIVED_KM } from './generalSectorAssign.js';
+import { idleWarOrders } from './generalWarIdle.js';
 
 // Ustanicka vojska u ratu iz ustanka (REQ-SW-882): izbjegava velike bitke i drzi sto vise gradova.
 // Bataljoni idu pojedinacno: svaki svoj grad dobija garnizon (veci gradovi prvi), a slobodni bataljoni
@@ -34,7 +35,9 @@ function takeNearest(world, pool, cell, maxKm = Infinity) {
   return best < 0 ? null : pool.splice(best, 1)[0];
 }
 
-function order(world, block, payload, reason) {
+// Blok sa zadatkom (nov ili zadrzan isti nalog) nije "bez zadatka" za REQ-SW-903 (ctx.tasked).
+function order(world, block, payload, reason, ctx) {
+  block.unitIds.forEach((id) => ctx.tasked.add(id));
   const units = block.unitIds.map((id) => world.armyUnits.find((unit) => unit.id === id)).filter(Boolean);
   return isSameGeneralOrder(units, payload) ? null : { groupId: block.id, unitIds: block.unitIds, payload, reason };
 }
@@ -58,7 +61,7 @@ function garrisonOwnCities(world, pool, ctx) {
     }
     ctx.held += 1;
     ctx.committed.push({ cell: city.cell, strength: block.strength });
-    const action = order(world, block, { type: 'garrison', targetCityId: city.id }, `Ustanici: garnizon u gradu ${city.name}`);
+    const action = order(world, block, { type: 'garrison', targetCityId: city.id }, `Ustanici: garnizon u gradu ${city.name}`, ctx);
     if (action) ctx.actions.push(action);
   });
   return own;
@@ -89,7 +92,7 @@ function attackWeakCities(world, pool, ctx) {
     }
     ctx.attacked.push(city.name);
     chosen.forEach((block) => {
-      const action = order(world, block, { type: 'attack', targetCityId: city.id }, `Ustanici: napad na slabo branjen grad ${city.name} (odbrana ${Math.round(defense)})`);
+      const action = order(world, block, { type: 'attack', targetCityId: city.id }, `Ustanici: napad na slabo branjen grad ${city.name} (odbrana ${Math.round(defense)})`, ctx);
       if (action) ctx.actions.push(action);
     });
   }
@@ -105,7 +108,7 @@ function reinforce(world, pool, own, ctx) {
     const city = ranked[0]?.city ?? [...own].sort((left, right) => distanceKm(world, block.cell, left.cell) - distanceKm(world, block.cell, right.cell))[0];
     if (!city) return;
     ctx.committed.push({ cell: city.cell, strength: block.strength });
-    const action = order(world, block, { type: 'garrison', targetCityId: city.id }, `Ustanici: pojacanje grada ${city.name}`);
+    const action = order(world, block, { type: 'garrison', targetCityId: city.id }, `Ustanici: pojacanje grada ${city.name}`, ctx);
     if (action) ctx.actions.push(action);
   });
 }
@@ -123,11 +126,15 @@ function planInsurgentMoves(world, params = {}) {
     held: 0,
     abandoned: [],
     attacked: [],
-    tooStrong: 0
+    tooStrong: 0,
+    tasked: new Set()
   };
   const own = garrisonOwnCities(world, pool, ctx);
   attackWeakCities(world, pool, ctx);
   reinforce(world, pool, own, ctx);
+  // REQ-SW-903(2) i za ustanike (Issue #409): blok bez zadatka ne nastavlja stari daleki nalog generala.
+  const idle = pool.filter((block) => !block.unitIds.some((id) => ctx.tasked.has(id)));
+  ctx.actions.push(...idleWarOrders(world, idle, ctx.actions));
   const notes = [
     ...battlePlan.notes,
     `Ustanici: drzimo ${ctx.held}/${own.length} svojih gradova; napad na ${ctx.attacked.length} slabo branjenih gradova`
