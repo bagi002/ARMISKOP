@@ -152,7 +152,7 @@ function resolveUnitEntries(scene, view) {
   entriesCache.set(scene, perScene);
   if (perScene.has(level)) return perScene.get(level);
   const byId = new Map(scene.units.map((unit) => [String(unit.id), unit]));
-  const entries = groupUnitsForDisplay(scene.units, level, { grid: scene.grid, ownerByCell: scene.ownerByCell })
+  const entries = groupUnitsForDisplay(scene.units, level, { grid: scene.grid, ownerByCell: scene.holderByCell })
     .map((entry) => ({ ...entry, unit: byId.get(String(entry.nodeId)) }))
     .filter((entry) => entry.unit?.symbolSpec);
   perScene.set(level, entries);
