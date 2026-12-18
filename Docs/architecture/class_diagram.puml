@@ -12831,4 +12831,25 @@ GeneralGuerrillaPlanner882 --> GeneralBlocks882
 ExileBudgetPolicy883 ..> InsurgencyRepository881 : applyExileBudgetTurn
 UprisingMigrationPolicy884 --> NationalityPolicy884 : grupa sa filterom nacionalnosti
 
+' REQ-SW-895: grupisanje naoruzanja po tipu
+class ArmyWeaponConsolidationPolicy895 <<model>> {
+  +planConsolidationForScope(units, typeInfo)
+  +planConsolidationForUnit(targetId, units, typeInfo)
+  +countTypes(units)
+}
+class ArmyWeaponConsolidationRepository895 <<repository>> {
+  +consolidateSimulationArmyWeapons(simulationId, armyId, groupId|null)
+  +consolidateWeaponTypes(simulationId, armyId, groupId|null)
+}
+class ArmyConsolidateController895 <<controller>> {
+  +consolidateArmyWeapons(request, response)
+}
+class ArmyConsolidateWeaponsButton895 <<React>> {
+  +onConsolidateWeapons(node)
+}
+ArmyConsolidateController895 --> ArmyWeaponConsolidationRepository895
+ArmyWeaponConsolidationRepository895 --> ArmyWeaponConsolidationPolicy895
+ArmyWeaponConsolidationRepository895 ..> ArmyEliteSwapRepository489 : nezavisno od ranga
+ArmyConsolidateWeaponsButton895 ..> ArmyConsolidateController895 : POST consolidate-weapons
+
 @enduml

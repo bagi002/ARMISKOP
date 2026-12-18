@@ -2908,6 +2908,12 @@ Svaka jedinica ima elitnost od 1 do 4 (Redovna, Veteranska, Elitna, Gardijska), 
 - `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/pull-from-less-elite` - zamjena iz manje elitnih jedinica
 - `POST /api/simulations/:simulationId/armies/:armyId/resort-by-elite` - kompletno presortiranje cijele vojske po elitnosti
 
+## Grupisanje naoruzanja po tipu (REQ-013, REQ-SW-895)
+Dugme "Grupisi naoruzanje po tipu" uz akcije izabranog cvora (jedinica, holding ili cijela vojska) preraspodjeljuje naoruzanje tako da svaka jedinica ima sto manje razlicitih tipova (umjesto jedne jedinice sa desetinama razlicitih modela). Komadi mijenjaju mjesta komad za komad medju jedinicama iste zone, pa kolicine po jedinici i popunjenost formacije ostaju iste. Ne dira Rezervu, jedinice u prelazu ili u bici i komade u prebacivanju.
+
+- `POST /api/simulations/:simulationId/armies/:armyId/consolidate-weapons` - cijela vojska
+- `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/consolidate-weapons` - jedinica ili holding
+
 ## Nivo jedinica na mapi (REQ-013, REQ-SW-490)
 Uz lijevu ivicu mape bira se koji nivo jedinica se vidi: Bataljoni, Brigade, Divizije, Armije ili Po zumu. Izabrani nivo vazi pri svakom zumu (manje jedinice se spajaju u formaciju tog nivoa); "Po zumu" vraca staro ponasanje. Podrazumijevano su Brigade, a izbor se pamti u pregledacu.
 

@@ -5757,4 +5757,17 @@ end
 EconomyTurn884 -> Insurgency881 : listActiveInsurgencies
 EconomyTurn884 -> EconomyTurn884 : resolveCityPopulationTurn(insurgencies) - kanal 5, bez egzodusa iz gradova ustanika
 
+' REQ-SW-895: grupisanje naoruzanja po tipu (Issue #363)
+group REQ-SW-895 grupisanje naoruzanja po tipu
+  Frontend -> Backend : POST .../armies/:armyId/consolidate-weapons (vojska) ili .../groups/:groupId/consolidate-weapons (jedinica, holding)
+  Backend -> Backend : eligibilne jedinice: unit, ne Rezerva, bez prelaza zone i aktivne bitke; matrica po (zona, kategorija)
+  alt holding / vojska
+    Backend -> Backend : planConsolidationForScope - tipovi poredani po modelu, jedinice dobijaju uzastopne isjecke
+  else jedinica
+    Backend -> Backend : planConsolidationForUnit - najzastupljeniji tipovi zone, zamjena komad za komad sa donorima
+  end
+  Backend -> Backend : razlika -> reduceSourceWeaponStack + upsertWeaponStackInGroup(capacity skip), jedna transakcija
+  Backend --> Frontend : vojska + summary; obavjestenje "stavki prije -> poslije"
+end
+
 @enduml

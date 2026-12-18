@@ -124,6 +124,16 @@ export async function pullSimulationArmyGroupFromLessElite(simulationId, armyId,
   return parseApiResponse(response, 'Doslo je do greske prilikom preuzimanja naoruzanja iz manje elitnih jedinica.');
 }
 
+// Grupisanje naoruzanja po tipu: sto manje razlicitih tipova po jedinici; bez groupId radi cijela vojska (REQ-SW-895).
+export async function consolidateSimulationArmyWeapons(simulationId, armyId, groupId = null) {
+  const suffix = groupId === null || groupId === undefined ? '' : `/groups/${groupId}`;
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}${suffix}/consolidate-weapons`, {
+    method: 'POST'
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom grupisanja naoruzanja po tipu.');
+}
+
 // Kompletno presortiranje cijele vojske po elitnosti (REQ-SW-489).
 export async function resortSimulationArmyByElite(simulationId, armyId) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/resort-by-elite`, { method: 'POST' });
