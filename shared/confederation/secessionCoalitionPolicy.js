@@ -30,7 +30,11 @@ const SECESSION_COALITION = Object.freeze({
   // Talas bloka: saveznik koji je proglasio nezavisnost je prilika 6 poteza (ili dok ratuje), vec od 50% zelje.
   waveTurns: 6,
   waveDesireMin: 50,
-  relationBelow: FRIENDLY_SPLIT_RELATION
+  relationBelow: FRIENDLY_SPLIT_RELATION,
+  // Dogovor sa republikom koju vodi igrac nastaje samo kao ponuda koju igrac prihvati (Issue #371):
+  // poslije odbijanja ili isteka ista republika ne nudi ponovo narednih 12 poteza.
+  offerKind: 'secession_pact_offer',
+  offerCooldownTurns: 12
 });
 
 const positive = (value) => Math.max(0, Number(value) || 0);
@@ -49,8 +53,10 @@ function shareOf(own, federal) {
  * republicPoints, federalPoints (KF + lojalne clanice bez saveznika), partners [{ name, points, independenceDesire, pact }],
  * foreignSupport: broj stranih drzava sa odnosom bar 25. Vraca { chance, alone, ready, reason }.
  */
-function assessSecessionChance({ republicPoints = 0, federalPoints = 0, partners = [], foreignSupport = 0 }) {
+function assessSecessionChance({ republicPoints = 0, federalPoints = 0, partners: candidates = [], foreignSupport = 0 }) {
   const rules = SECESSION_COALITION;
+  // Republika koju vodi igrac je saveznik tek kad je dogovor prihvatila (Issue #371).
+  const partners = candidates.filter((partner) => !partner.player || partner.pact);
   const own = positive(republicPoints);
   const federal = positive(federalPoints);
   const allied = partners.reduce((sum, partner) => sum + positive(partner.points) * partnerWeight(partner), 0);
@@ -78,7 +84,9 @@ function planSecessionCoordination({ partners = [], foreign = [] }) {
     stateId: Number(partner.stateId),
     name: partner.name,
     newPact: !partner.pact,
-    desireDelta: Number(partner.independenceDesire) < rules.partnerLobbyDesireCap ? rules.partnerLobbyDesire : 0
+    // Igracu se stav ne mijenja bez njegovog pristanka: dogovor mu stize kao ponuda (Issue #371).
+    player: partner.player === true,
+    desireDelta: !partner.player && Number(partner.independenceDesire) < rules.partnerLobbyDesireCap ? rules.partnerLobbyDesire : 0
   }));
   const supporters = foreign.filter((entry) => Number(entry.relation) >= 0)
     .sort((left, right) => right.relation - left.relation || left.stateId - right.stateId)

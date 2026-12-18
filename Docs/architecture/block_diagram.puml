@@ -3456,6 +3456,9 @@ Moment787 --> CoalitionPolicy860 : findBlocWave (6 poteza, zelja 50%)
 Moment787 --> CoalitionData860 : dogovori republike
 component "secessionTalksChronicle\n(neutralna vijest o razgovorima, bez ishoda; REQ-SW-892)" as Talks892
 Talks892 --> DB : prvi kontakt para (secession_coordination / secession_foreign_lobby)
+component "secessionPactOffer\n(ponuda dogovora republici igraca, izvrsilac prihvatanja; #371)" as PactOffer899
+Coalition860 --> PactOffer899 : saveznik je republika igraca -> samo ponuda
+PactOffer899 --> DB : secession_pact_offer (odluka), secession_pact tek po prihvatanju
 Coalition860 --> DB : secession_coordination (+2), secession_pact (+5, privatno), secession_foreign_lobby (+3), zelja saveznika +1
 
 ' REQ-SW-855..858: budzet KF prema doprinosu (Issue #337)
