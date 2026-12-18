@@ -16236,3 +16236,59 @@
     raspored ima belesku "Teritorijalni rebalans (tezak disbalans okruga | periodicna reorganizacija)" sa
     brigadama i okruzima (odakle -> kuda); reorganizacija navodi odvojene bataljone ("Teritorijalna
     reorganizacija"). Udio okruga se racuna kao u REQ-SW-865 (faktori republika KF).
+
+- id: REQ-SW-908
+  name: Vlada koja jos nije stupila na scenu sklapa sporazume samo sa maticnom drzavom
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #393. Drzava koja nema teritoriju i nikad je nije imala (vlada u egzilu formirana prije nego sto
+    je dobila drzavu) "jos nije stupila na scenu": ne drzi nijednu celiju mape i nema snimak poteza
+    (simulation_state_turn_stats) sa teritorijom > 0. Konfederacija nikad nije van scene. Takva vlada smije
+    sklapati sporazume (pakt o nenapadanju, pravo prolaza, savez, trgovinski sporazum) i slati ultimatume
+    samo maticnoj drzavi: drzavi koja ju je osnovala (simulation_kin_movements.sponsor_state_id) i, kada je
+    maticna clanica konfederacije, KF maticne drzave (KF vodi spoljne poslove clanice). Isto vazi u suprotnom
+    smjeru: ponudu takvoj vladi smije poslati i ona je smije prihvatiti samo od maticne drzave. Vlada bez
+    osnivaca ne sklapa sporazume. Pravilo vazi za igraca i AI, i pri slanju i pri prihvatanju ponude;
+    postojeci sporazumi se ne gase. Kada vlada dobije teritoriju, ogranicenje trajno nestaje.
+
+- id: REQ-SW-909
+  name: Autonomija republike konfederacije u spoljnim poslovima
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #393. KF svakoj clanici odobrava nivo autonomije u spoljnim poslovima (kolona
+    simulation_confederation_members.foreign_autonomy, pravilo republike foreignAutonomy):
+    none - bez samostalne spoljne politike (nijedan sporazum ni ultimatum prema drzavama van KF);
+    limited - ogranicena: samo trgovinski sporazum i pakt o nenapadanju;
+    full - puna: svi sporazumi i ultimatumi. Sporazumi sa sopstvenom KF i drugim clanicama iste KF su
+    uvijek dozvoljeni. Podrazumijevani nivo je limited (i za AI KF i za postojece clanice zive partije:
+    migracija dodaje kolonu sa DEFAULT 'limited', bez rucne intervencije). Igrac koji vodi KF mijenja nivo
+    u kartici "Pravila republika" (kolona "Spoljni poslovi", PUT pravila republika); izostavljen nivo se pri
+    cuvanju ne mijenja. Nivo se ne trazi kroz zahtjev republike za prava (rightsPropose ga odbacuje) i ne
+    mijenjaju ga scenario, reintegracija ni prijem ustanika. Nivo se prikazuje u ogranicenjima clanice
+    (kartica Prava / lista clanica: red "Spoljni poslovi") i u opisu pravila na kartici Odnosi.
+
+- id: REQ-SW-910
+  name: Provjera ogranicenja sporazuma u backendu i prikaz na formama
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #393. diplomacyRestrictionPolicy.resolveOfferDenial(kind, from, to) vraca razlog zabrane ili null
+    prema REQ-SW-908 i REQ-SW-909: kod sporazuma se provjeravaju obje strane, kod ultimatuma samo
+    posiljalac. diplomacyOfferService poziva provjeru pri slanju sporazuma i ultimatuma i ponovo pri
+    prihvatanju sporazuma (greska 409 diplomacy_restricted sa razlogom na srpskom). Zapis kartice Odnosi
+    dobija diplomacyLimits { summary, denials: { drugaDrzava: { vrsta: razlog } } }; forma "Ponudi sporazum"
+    onemogucava zabranjene vrste ("nije dozvoljeno"), prikazuje opis ogranicenja i razlog, a forme sporazuma
+    i ultimatuma ne salju zabranjenu ponudu. Postojeci sporazumi koji krse pravilo ostaju do isteka (savez do
+    najave raskida); nista se ne gasi automatski.
+
+- id: REQ-SW-911
+  name: AI ministar spoljnih poslova postuje ogranicenja sporazuma
+  status: In Review
+  refines: REQ-051
+  description: >
+    Issue #393. Ministar spoljnih poslova (foreign.treaties) i odgovor AI drzava na ponude koriste isto
+    pravilo kao backend: zabranjene vrste se dodaju u blockedKinds kandidata (ne predlazu se, ni savez iz
+    nacionalnog cilja), ultimatum se ne salje drzavi kojoj ga clanica ne smije poslati, a ponudu koju
+    drzava ne smije prihvatiti AI odbija sa razlogom u izvjestaju.

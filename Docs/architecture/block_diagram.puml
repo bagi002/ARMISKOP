@@ -3565,4 +3565,17 @@ Rebalance898 --> DepthReorg834 : period reorganizacije
 Hier811 --> Balance898 : planDistrictReleases (attach na vid)
 Balance898 --> Dist812 : isti okruzi i udjeli (REQ-SW-865)
 
+' REQ-SW-908..911: ogranicenja sporazuma - vlada van scene i autonomija clanice KF (Issue #393)
+component "diplomacyRestrictionPolicy\n(resolveOfferDenial, describeDiplomacyStanding)" as Restriction908
+component "foreignAutonomyPolicy\n(none | limited | full)" as Autonomy909
+component "diplomacyStandingRepository\n(mapa, snimci poteza, kin pokreti, clanstvo KF)" as Standing908
+component "diplomacyRestrictionService\n(assertOfferAllowed, loadStateDiplomacyLimits)" as RestrictionSvc910
+component "TreatyOfferForm / UltimatumForm\n(zabranjene vrste + razlog)" as RestrictionUi910
+component "ConfederationRulesCard\n(kolona Spoljni poslovi)" as AutonomyUi909
+Restriction908 --> Autonomy909
+RestrictionSvc910 --> Standing908
+RestrictionSvc910 --> Restriction908
+RestrictionUi910 --> RestrictionSvc910 : diplomacyLimits na kartici Odnosi
+AutonomyUi909 --> Autonomy909 : PUT pravila republika (foreignAutonomy)
+
 @enduml

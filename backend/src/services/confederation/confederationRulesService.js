@@ -42,6 +42,7 @@ async function updateConfederationRulesRecord(simulationIdValue, stateIdValue, b
       armyLimit: entry?.armyLimit,
       weaponLimits: entry?.weaponLimits,
       universityControl: entry?.universityControl,
+      foreignAutonomy: entry?.foreignAutonomy,
       powerBias: existing.powerBias,
       independenceDesire: existing.independenceDesire
     });

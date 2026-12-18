@@ -8,6 +8,7 @@ import { loadConfederationMembershipSummary } from './confederationMembershipSum
 import { loadConfederationMembersStance } from './confederationStanceRead.js';
 import { loadRelationContext } from './relationContextRead.js';
 import { loadRelationsAwaiting } from './relationsAwaitingRead.js';
+import { loadStateDiplomacyLimits } from './diplomacyRestrictionService.js';
 import { loadOverviewUnification, loadStateUnification } from './unificationReadService.js';
 import { notFoundError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
@@ -46,6 +47,8 @@ async function getStateRelationsRecord(simulationIdValue, stateIdValue, { player
     awaiting: await loadRelationsAwaiting(simulationId, stateId, context.wars, player),
     ...(await loadStateUnification(simulationId, stateId)),
     confederationMembership,
+    // Ogranicenja sporazuma (REQ-SW-910): vlada van scene i autonomija clanice KF.
+    diplomacyLimits: await loadStateDiplomacyLimits(simulationId, stateId),
     confederationMembers: stanceConfederationId
       ? await loadConfederationMembersStance(simulationId, stanceConfederationId)
       : null,
