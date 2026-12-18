@@ -18,6 +18,7 @@ import { loadInsurgency } from '../../repositories/exile/insurgencyRepository.js
 import { loadBudgetSituation } from './budgetSituationService.js';
 import { militaryDesire } from './militaryBudgetDesire.js';
 import { adjustConfederationBudgetInput } from './confederationBudgetAdjust.js';
+import { applyReclaimBudget } from './reclaimBudgetAdjust.js';
 import { foreignDesire } from './foreignBudgetDesire.js';
 
 // Predlozi budzeta ministara (REQ-SW-413): obavezno iz obaveza, zeljeno iz planera mandata ili zahtjeva vojski.
@@ -123,6 +124,7 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   const isInsurgent = !isExile && (await loadInsurgency(world.simulationId, world.stateId)).uprisingWarActive;
   const exileIncome = Math.max(0, expectedIncome) * cycleTurns;
   const proposals = {};
+  let armament = null;
   const ministryInputs = {};
   for (const key of BUDGET_KEYS) {
     const currentIncome = Math.max(0, incoming[key]) * cycleTurns;
@@ -132,6 +134,7 @@ async function loadBudgetInput(world, cycleTurns, profile) {
     let desire = { desired: 0, reasons: ['bez ministra spoljnih poslova: samo obaveze'] };
     if (key === STATE_BUDGET.MILITARY) {
       desire = await militaryDesire(world, cap, balances[key], mandatoryNext[key], cycleTurns);
+      armament = desire.armament ?? null;
       // Vlada u egzilu nema sta drugo da gradi: priliv ide u vojsku i prije nego sto je osnuje (REQ-SW-761).
       // Stanje kase se dodaje zelji da ustedjevina ne umanji priliv; Infrastrukturi ostaje najvise cetvrtina.
       if (isExile || isInsurgent) {
@@ -165,7 +168,7 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   const situation = isExile || isInsurgent ? null : await loadBudgetSituation(world, ministryInputs);
   const input = { cycleTurns, expectedIncome, shares, balances, mandatoryNext, profile, proposals, deficitPots, situation };
   // KF trosi prema doprinosu clanica; republika slijedi prihvacen budzetski zahtjev KF (Issue #337).
-  return adjustConfederationBudgetInput(world, input, context, turnIncomes);
+  return adjustConfederationBudgetInput(world, applyReclaimBudget(world, input, armament), context, turnIncomes);
 }
 
 export { loadBudgetInput, ministryDesire };

@@ -3,6 +3,8 @@ import { RELATION_DELTAS, TREATY_KINDS } from '../../../../shared/diplomacy/inde
 import { resolveCityOfficialStateId } from '../../models/simulationCityOccupationModel.js';
 import { findSimulationMap } from '../simulationMapRepository.js';
 import { refuseAllianceCall, rejectUltimatum } from './diplomacyOfferOutcomes.js';
+import { disputeRelationDelta } from '../../../../shared/government/territorialDisputePolicy.js';
+import { loadTerritorialDisputes } from '../../services/government/territorialDisputeService.js';
 import { applyEmbassyTurn } from '../embassy/embassyLifecycleRepository.js';
 import { ensureDiplomacySeeded } from './diplomacySeedRepository.js';
 import { adjustRelation, applyDiplomacyEvent, decayRelations } from './relationRepository.js';
@@ -64,6 +66,13 @@ async function applyOccupationPenalties(simulationId, turn) {
   }
 }
 
+// Sporni gradovi dvije ustanicke drzave kvare odnos dok spor traje (REQ-SW-929).
+async function applyTerritorialDisputes(simulationId, turn) {
+  for (const { leftId, rightId, leftClaims, rightClaims } of await loadTerritorialDisputes(simulationId)) {
+    await adjustRelation(simulationId, leftId, rightId, disputeRelationDelta(leftClaims.length + rightClaims.length), turn);
+  }
+}
+
 async function refreshSingletonCollapseSchedules(simulationId) {
   const rows = await all(
     `SELECT confederation_state_id AS id
@@ -86,6 +95,7 @@ async function applyDiplomacyTurn(simulationId, turnClock) {
   await decayRelations(simulationId, turn);
   await applyTreatyBonuses(simulationId, turn);
   await applyOccupationPenalties(simulationId, turn);
+  await applyTerritorialDisputes(simulationId, turn);
   await applyEmbassyTurn(simulationId, turn);
   // Posle mira / isteka: zakazi ili izvrsi raspad KF s jednom clanicom (REQ-SW-667).
   await refreshSingletonCollapseSchedules(simulationId);

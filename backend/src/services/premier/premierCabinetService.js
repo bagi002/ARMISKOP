@@ -75,6 +75,7 @@ async function planPremierStrategy(world, params, turnNumber) {
   }
   const decision = planStrategyProfile({
     profile: strategy.profile, gmProfile, threatened, occupiedCities: world.occupiedCities.length,
+    reclaimCities: goalBias.reclaimArmament?.cityIds.length ?? 0,
     calmSince, turnNumber, worstNeighborRelation: worstNeighborRelation(world)
   }, params);
   const actions = decision.profile ? [{ profile: decision.profile, reason: decision.reason }] : [];

@@ -6,6 +6,8 @@ import {
   resolveDiplomatEffect,
   resolveRelationForecast
 } from '../../../../shared/diplomacy/index.js';
+import { disputeRelationDelta } from '../../../../shared/government/territorialDisputePolicy.js';
+import { loadTerritorialDisputes } from '../government/territorialDisputeService.js';
 import { resolveCityOfficialStateId } from '../../models/simulationCityOccupationModel.js';
 import { findTurnNumber } from '../../repositories/diplomacy/relationRepository.js';
 import { listActiveTreaties } from '../../repositories/diplomacy/treatyRepository.js';
@@ -19,7 +21,7 @@ async function loadRelationForecaster(simulationId) {
   const effects = new Map();
   const add = (left, right, kind, amount) => {
     const key = relationKey(left, right);
-    const entry = effects.get(key) ?? { treaties: 0, occupation: 0, embassies: 0 };
+    const entry = effects.get(key) ?? { treaties: 0, occupation: 0, disputes: 0, embassies: 0 };
     entry[kind] += amount;
     effects.set(key, entry);
   };
@@ -33,6 +35,9 @@ async function loadRelationForecaster(simulationId) {
     const official = resolveCityOfficialStateId(map, { cell: city.map_cell });
     if (official === null || official === Number(city.state_id)) continue;
     add(official, Number(city.state_id), 'occupation', RELATION_DELTAS.occupiedCityPerTurn);
+  }
+  for (const { leftId, rightId, leftClaims, rightClaims } of await loadTerritorialDisputes(simulationId)) {
+    add(leftId, rightId, 'disputes', disputeRelationDelta(leftClaims.length + rightClaims.length));
   }
   for (const diplomat of await listDiplomats(simulationId)) {
     if (await resolveRecallReason(simulationId, diplomat)) continue;

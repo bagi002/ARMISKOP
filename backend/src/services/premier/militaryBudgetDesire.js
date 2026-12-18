@@ -43,7 +43,8 @@ async function militaryDesire(world, cap, balance = 0, mandatoryNext = 0, cycleT
     secessionDesireFactor: secession?.desireFactor ?? 1,
     threatFactor: threat?.factor ?? 1,
     preparationFactor: prepBudget?.factor ?? 1,
-    preparationReserve: prepBudget?.reserve ?? 0
+    preparationReserve: prepBudget?.reserve ?? 0,
+    reclaimFactor: goalBias?.reclaimArmament?.desireFactor ?? 1
   });
   const reasons = [`popuna vojski ${eur(fill)}`, `rast vojski ${eur(growth)}`];
   if (threat) {
@@ -60,9 +61,13 @@ async function militaryDesire(world, cap, balance = 0, mandatoryNext = 0, cycleT
   if (resolved.preparationBoosted) {
     reasons.push(`priprema za nezavisnost (${Math.round(preparation.level * 100)}%): jaca zelja za vojsku i rezerva kase`);
   }
+  if (resolved.reclaimBoosted) {
+    const { cityIds, desireFactor } = goalBias.reclaimArmament;
+    reasons.unshift(`jacanje vojske za oslobodjenje gradova (${cityIds.length}): zelja x${desireFactor}`);
+  }
   if (resolved.funded) reasons.push('kasa Vojska vec pokriva zelju viskom: bez priliva preko zelja');
   else if (resolved.invests) reasons.push('rat/separatizam: visak priliva moze ici Vojsci');
-  return { desired: resolved.desired, reasons, invests: resolved.invests };
+  return { desired: resolved.desired, reasons, invests: resolved.invests, armament: goalBias?.reclaimArmament ?? null };
 }
 
 export { militaryDesire, peaceThreat };
