@@ -49,20 +49,20 @@ test('ratna soba bitke (REQ-SW-627) renderuje stvarni API model: zaglavlje, fron
   const [{ id }] = await all('SELECT id FROM simulation_battles ORDER BY id DESC LIMIT 1');
   const detail = await getBattleDetailRecord(scenario.simulationId, scenario.warId, id);
   const html = render(detail);
-  for (const text of ['Ratna soba', 'Napadacka', 'VS', 'Odbrambena', 'Teritorija u igri', 'Prva runda jos nije odigrana',
-    'Linija fronta i odnos snaga', 'Prodor manevarskih snaga', 'Sta mogu uraditi', 'Pojacaj', 'Povuci se', 'Zavrsi bitku', 'Ponudi mir',
-    'Nijedna runda jos nije odigrana', 'Nema gubitaka']) {
+  for (const text of ['Ratna soba', 'Napadacka', 'VS', 'Odbrambena', 'Teritorija u igri', 'Prva runda još nije odigrana',
+    'Linija fronta i odnos snaga', 'Prodor manevarskih snaga', 'Šta mogu uraditi', 'Pojačaj', 'Povuci se', 'Završi bitku', 'Ponudi mir',
+    'Nijedna runda još nije odigrana', 'Nema gubitaka']) {
     assert.match(html, new RegExp(text), text);
   }
   assert.match(html, /wars\/\d+\?peace=1/);
   assert.doesNotMatch(html, /panel-card|muted-text|form-message/, 'bez starih klasa');
-  assert.equal((html.match(/style="/g) ?? []).length, 1, 'jedini inline stil je boja zajednickog zaglavlja dosijea');
-  assert.doesNotMatch(html, /Naoruzanje po kategorijama/);
+  assert.equal((html.match(/style="/g) ?? []).length, 1, 'jedini inline stil je politička boja strane u zaglavlju (REQ-SW-958)');
+  assert.doesNotMatch(html, /Naoružanje po kategorijama/);
   const forces = render(detail, 'forces');
-  assert.match(forces, /Naoruzanje po kategorijama: Napadacka/);
-  assert.match(forces, /Angazovane jedinice/);
-  assert.doesNotMatch(forces, /Sta mogu uraditi/);
+  assert.match(forces, /Naoružanje po kategorijama: Napadacka/);
+  assert.match(forces, /Angažovane jedinice/);
+  assert.doesNotMatch(forces, /Šta mogu uraditi/);
   const completed = render({ ...detail, battle: { ...detail.battle, status: 'completed', outcomeLabel: 'Nerijeseno' } });
-  assert.doesNotMatch(completed, /Povuci se|Zavrsi bitku|Ponudi mir/);
-  assert.match(completed, /samo za citanje/);
+  assert.doesNotMatch(completed, /Povuci se|Završi bitku|Ponudi mir/);
+  assert.match(completed, /samo za čitanje/);
 });

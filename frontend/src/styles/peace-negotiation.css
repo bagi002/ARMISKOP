@@ -23,5 +23,4 @@
 /* Ratni hub (REQ-SW-610): oznaka pregovora na kartici rata i status posljednje runde bitke. */
 .war-card-peace { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .battle-card-round { margin: 0; color: var(--ui-ink-soft); font: 13px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.wars-overview-card .dossier-tabs { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ui-space-2); }
 .battle-rules-toolbar { display: flex; justify-content: flex-end; margin-bottom: var(--ui-space-2); }

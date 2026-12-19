@@ -20,11 +20,11 @@ function participantNames(war, sideKey) {
 function frontFootnote(battle) {
   if (battle.isContact) return null;
   return battle.status === 'completed'
-    ? `Konacno poravnanje: ${battle.territoryTransfer} km² je trajno preneseno (${battle.outcomeLabel}).`
-    : 'Kontrola je privremena i prenosi se na drzave tek kada se bitka zavrsi.';
+    ? `Konačno poravnanje: ${battle.territoryTransfer} km² je trajno preneseno (${battle.outcomeLabel}).`
+    : 'Kontrola je privremena i prenosi se na države tek kada se bitka završi.';
 }
 
-// Detalj bitke kao ratna soba (REQ-SW-627; ranije REQ-SW-353, REQ-SW-360, REQ-SW-590): zaglavlje sa stranama u bojama
+// Detalj bitke kao ratna soba u varijanti Štab (REQ-SW-627, REQ-SW-958: sažeto zaglavlje sa putanjom i povratkom na mapu; ranije REQ-SW-353, REQ-SW-360, REQ-SW-590): zaglavlje sa stranama u bojama
 // drzava, front i odnos snaga u jednoj traci, panel odluka, runde kao vremenska linija, gubici i mala mapa okoline;
 // tab Jedinice nosi naoruzanje i angazovane jedinice obje strane.
 function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionError, isSaving, actions }) {
@@ -41,7 +41,7 @@ function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionE
   ];
 
   return (
-    <div className="dossier-page br-page">
+    <div className="war-command-page br-page">
       <BattleRoomHeader simulation={simulation} war={war} battle={battle} colors={colors} tiles={buildBattleTiles(battle, rounds)}
         canRename={canAct('attacker') || canAct('defender')} isBusy={isSaving} onRename={actions.renameBattle} />
       {actionError ? <p role="alert" className="so-note is-error">{actionError}</p> : null}

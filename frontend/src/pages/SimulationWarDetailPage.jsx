@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { EmptyState, LoadingState, GameButton } from '../components/ui';
+import { GameButton, ViewState } from '../components/ui';
 import SimulationWarDetailView from '../components/SimulationWarDetailView';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import useSimulationWarDetails from '../hooks/useSimulationWarDetails';
@@ -28,24 +28,23 @@ function SimulationWarDetailPage() {
     setSearchParams(next, { replace: true });
   }, [wantsPeace, wantsNegotiations, warStatus]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (isLoading) return <LoadingState message="Ucitavanje detalja rata..." />;
-
-  if (error || !detail) {
-    return (
-      <EmptyState title="Rat nije dostupan" message={error || 'Doslo je do greske prilikom ucitavanja rata.'}
-        action={<GameButton to={`/simulations/${simulationId}/wars`}>Nazad na ratove</GameButton>} />
-    );
-  }
-
+  // Učitavanje i greška kroz ViewState (REQ-SW-952, REQ-SW-958): osvježavanje poslije radnje ne sklanja prikaz rata.
   return (
-    <SimulationWarDetailView
-      detail={detail}
-      activeTab={activeTab}
-      modal={modal}
-      isSaving={isSaving}
-      actions={actions}
-      negotiations={negotiations}
-    />
+    <ViewState isLoading={isLoading} error={error} hasData={Boolean(detail)} onRetry={actions.reload}
+      loadingMessage="Učitavanje rata…" errorTitle="Rat nije dostupan"
+      empty={{ title: 'Rat nije dostupan', message: 'Rat ne postoji u ovoj partiji.', action: <GameButton to={`/simulations/${simulationId}/wars`}>Nazad na ratove</GameButton> }}
+      isEmpty={!isLoading && !error && !detail}>
+      {() => (
+        <SimulationWarDetailView
+          detail={detail}
+          activeTab={activeTab}
+          modal={modal}
+          isSaving={isSaving}
+          actions={actions}
+          negotiations={negotiations}
+        />
+      )}
+    </ViewState>
   );
 }
 

@@ -42,7 +42,7 @@ function BattleRulesPanel({ simulationId }) {
   };
 
   return (
-    <GamePanel chamfered={false} className="battle-rules-panel" title="Pravila bitaka">
+    <GamePanel className="battle-rules-panel" title="Pravila bitaka">
       <div className="battle-rules-toolbar">
         {canUseGmTools && !draft ? <GameButton size="small" onClick={() => setDraft(toRuleDraft(rules))}>Izmijeni</GameButton> : null}
         {canUseGmTools ? null : <LockedAction>Izmijeni</LockedAction>}

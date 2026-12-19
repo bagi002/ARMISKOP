@@ -11046,7 +11046,7 @@ class BattleRoomUi627 <<module>> {
   +buildBattleDecisions({detail, canAct})
 }
 class SimulationBattleDetailView627 <<React>>
-class BattleRoomHeader627 <<React>> { DossierHeader }
+class BattleRoomHeader627 <<React>> { WarCommandHead (REQ-SW-958; ranije DossierHeader) }
 class BattleFrontBand627 <<React>> { SVG front + suprotstavljeni stubici }
 class BattleDecisionsPanel627 <<React>>
 class BattleRoundTimeline627 <<React>>
@@ -13513,5 +13513,43 @@ ArmyBanner957 --> ArmyScreenUi957
 ArmyStructureView502 --> ArmySelectedUnitPanel957 : umjesto ArmyNodePopup502
 ArmySelectedUnitPanel957 --> ArmyNodeHeader
 ArmyProcurementPanel ..> ViewState952 : ugovori
+
+' REQ-SW-958: ratovi, bitke i ponude mira u varijanti Stab (#476)
+class WarScreenUi958 <<module>> {
+  +resolveWarListHeading({mineOnly})
+  +describeEmptyWarList({activeTab, searchTerm, mineOnly, canCreateWar})
+  +describeWarStatus(war)
+  +describeBattleStatus(battle)
+  +carryMapReturn(href, searchParams)
+  +resolveWarMapLink(searchParams, simulationId)
+  +buildWarCrumbs(simulationId, war, battle, searchParams)
+  +buildWarHeadFacts({war, sides, activeBattles, completedBattles})
+}
+class WarCommandHead958 <<React>> {
+  +crumbs
+  +title
+  +sides
+  +status
+  +actions
+  +facts
+  +color
+}
+class WarDetailModals958 <<React>>
+class UseSimulationWars958 <<hook>> {
+  +reload() : ponovni pokusaj
+}
+class PeaceNegotiationUi958 <<module>> {
+  +describeRoundDeadline(round)
+}
+SimulationWarsPage ..> ViewState952 : ucitavanje / greska
+SimulationWarsPage --> UseSimulationWars958
+SimulationWarDetailPage ..> ViewState952 : ucitavanje / greska
+SimulationBattleDetailPage ..> ViewState952 : ucitavanje / greska
+WarDetailHeader --> WarCommandHead958
+BattleRoomHeader627 --> WarCommandHead958
+WarDetailHeader --> WarScreenUi958
+BattleRoomHeader627 --> WarScreenUi958
+SimulationWarDetailView --> WarDetailModals958 : izdvojeni modali
+PeaceNegotiationPanel609 --> PeaceNegotiationUi958
 
 @enduml

@@ -13,12 +13,6 @@
 .br-grid > .ui-panel, .br-forces > .ui-panel { display: grid; align-content: start; gap: var(--ui-space-3); min-width: 0; }
 .br-swatch { flex: none; vertical-align: -1px; }
 
-/* Zaglavlje: strane jedna naspram druge */
-.br-side-pill { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border: 1px solid var(--ui-line); background: var(--ui-surface); }
-.br-side-pill small { color: var(--ui-dim); font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.06em; }
-.br-side-pill strong { font: 600 1rem var(--ui-font-body); letter-spacing: 0.02em; }
-.br-side-pill em { color: var(--ui-dim); font-size: 0.78rem; font-style: normal; }
-
 /* Front */
 .br-front { display: grid; gap: var(--ui-space-2); }
 .br-front-narrative { margin: 0; color: var(--ui-ink-soft); font-size: 0.9rem; }

@@ -11150,6 +11150,8 @@
     mira ima traku koraka kao nova igra i oznaku "Korak N / 5"; Esc prvo
     povlaci potvrdu potpisa, zatim vraca korak nazad, a zatvara carobnjak
     tek na prvom koraku. Mehanike se ne mijenjaju.
+    Dopuna REQ-SW-958: u varijanti Štab spisak i detalj rata više ne koriste DossierHeader ni drugi red
+    pločica; detalj ima sažeto zaglavlje sa putanjom, stranama, statusom i jednim redom činjenica (WarCommandHead).
 
 - id: REQ-SW-591
   name: Diplomatija, UN, hronika i statistika u stilu igre (UI-10)
@@ -11565,6 +11567,8 @@
     simulation_peace_negotiation_rounds; pravila u
     shared/peace/negotiationPolicy.js; API GET/POST
     /wars/:warId/peace-negotiations[/:id/accept|reject|counter|withdraw].
+    Dopuna REQ-SW-958: kartica pregovora pokazuje status i rok ("Runda N od 6", posljednja runda označena) kao
+    tekst; radnje Prihvati / Kontra-ponuda / Odbij / Povuci ponudu koriste stanje busy; greška ima ponovni pokušaj.
 
 - id: REQ-SW-610
   name: Ratni hub (aktivni, mir u toku, istorija; moji ratovi; bitke sa rundom)
@@ -11591,6 +11595,8 @@
     iz posljednje runde koju detalj rata dodaje svakoj bitki (lastRound).
     Tabovi rata: Pregled, Bitke, Pregovori (SP/MP), Mirovni sporazumi,
     Hronologija. Logika prikaza je u frontend/src/utils/warHubUi.js.
+    Dopuna REQ-SW-958: filter statusa i Svi/Moji su u glavnom panelu spiska; kartica rata čija ponuda čeka moj
+    odgovor ima glavnu radnju "Odgovori na ponudu" (/wars/:id?tab=negotiations); linkovi bitaka nose ?from=.
 
 - id: REQ-SW-611
   name: Pravila konfederacije po republici (UN, vojska, limit vojnika)
@@ -12060,6 +12066,9 @@
     trake su SVG; i pregled fronta na kartici bitke i traka udjela u
     odobravanju kruga). API i mehanike se ne mijenjaju. Logika:
     battleRoomUi; stil battle-room.css.
+    Dopuna REQ-SW-958: zaglavlje bitke je WarCommandHead (putanja "Ratovi i bitke › rat › bitka", status kao
+    tekst uz boju, "Nazad na mapu" uz ?from= ili "Otvori mapu"); pločica Status je postala oznaka u zaglavlju.
+
 - id: REQ-SW-628
   name: Izmisljeni rucno nacrtani kontinent oko Srebrnog mora
   status: In Review
@@ -17093,3 +17102,35 @@
     brojem, učitavanje i greška ugovora kroz ViewState sa ponovnim pokušajem. Učitavanje i greška stranice vojske
     imaju "Pokušaj ponovo". Tekst prerađenih ekrana ima dijakritike. Rute, prečice, data-tour cilj page-armies i
     ovlašćenja SP/MP/GM se ne mijenjaju; mehanike vojske se ne mijenjaju.
+
+- id: REQ-SW-958
+  name: Ratovi, bitke i ponude mira u varijanti Štab
+  status: In Review
+  refines: REQ-019
+  description: >
+    Issue #476. Spisak ratova, detalj rata, detalj bitke i pregovori o miru (/simulations/:id/wars, /wars/:warId,
+    /wars/:warId/battles/:battleId) koriste varijantu Štab (utils/uiVariant.js) i obrazac ekrana vojske iz
+    REQ-SW-957. Boje samo kroz --ui-* tokene; jedina vrijednost iz podataka je politička boja strane.
+    Spisak: nadnaslov "Ratna soba", naslov "Ratovi i bitke" (SP/MP filter Moji: "Moji ratovi") bez imena partije
+    (ono je u HUD-u), "Kreiraj rat", sažetak ratova, a u glavnom panelu filter statusa Aktivni / Mir u toku /
+    Istorija sa brojem (?tab=, /wars?tab=peace sa Središta i REQ-SW-610), u SP/MP i Svi / Moji sa brojem,
+    pretraga i redoslijed. Kartica rata nosi status kao tekst uz boju (Aktivan, Primirje do datuma, Završen sa
+    razlogom), oznake pregovora i "Čeka tvoj odgovor"; kada ponuda čeka igrača, glavna radnja je "Odgovori na
+    ponudu" (/wars/:id?tab=negotiations), inače "Otvori rat". Prazan filter ima poruku po statusu i razlogu.
+    Detalj rata: zaglavlje WarCommandHead sa putanjom "Ratovi i bitke › rat", stranama u bojama vodećih država,
+    statusom kao tekstom uz boju, radnjama ("Nazad na mapu" uz ?from= sa izborom na mapi, #456, inače "Otvori
+    mapu"; strana u ratu: Dodaj učesnike, Izmijeni rat i "Ponudi mir" / "Mirovni sporazum") i jednim redom
+    činjenica (početak, trajanje ili završetak, vodi, bitke u toku, gubici strana, teritorija strane A) umjesto
+    dva reda pločica. Ispod su tabovi i jedan glavni panel. Tab Pregovori ima oznaku kada ponuda čeka moj odgovor.
+    ?tab=negotiations sa Središta (REQ-SW-954) i ?peace=1 iz ratne sobe bitke (REQ-SW-627) rade kao ranije;
+    ?from= ostaje u adresi i ide dalje na linkove bitaka, pa "Nazad na mapu" važi i na bitki.
+    Detalj bitke: isto zaglavlje sa putanjom "Ratovi i bitke › rat › bitka", napadom i odbranom, oznakom "Bitka ·
+    U toku / Završena" i činjenicama runde, teritorija u igri i početak; "Promijeni ime" i povratak na mapu.
+    Pregovori: kartica ima status i rok "Runda N od 6" (posljednja runda označena) kao tekst, ko još odgovara i
+    radnje Prihvati / Kontra-ponuda / Odbij / Povuci ponudu sa stanjem busy; greška pregovora ima ponovni pokušaj.
+    Postojeće potvrde (Završi bitku, povlačenje jedinica, kreiranje i izmjena rata, dodavanje učesnika, promjena
+    imena bitke) ostaju iste, sa dijakriticima i stanjem busy. Učitavanje i greška sva tri ekrana idu kroz
+    ViewState sa "Pokušaj ponovo"; osvježavanje poslije radnje ne sklanja prikaz. Tekst prerađenih ekrana ima
+    dijakritike (zajedničke oznake u shared/ i tekst sa servera se ne mijenjaju). Pravila obračuna, mira i bitaka,
+    API, rute, prečice, data-tour cilj page-wars i ovlašćenja SP/MP/GM se ne mijenjaju. Logika prikaza:
+    utils/warScreenUi.js; stil styles/war-command.css.

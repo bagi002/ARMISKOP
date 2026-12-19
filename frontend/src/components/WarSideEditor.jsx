@@ -29,7 +29,7 @@ function WarSideEditor({
     <fieldset className={`war-side-editor side-${side.toLowerCase()}`}>
       <legend>
         <span className="war-side-tag">Strana {side}</span>
-        <span className="war-side-count">{selectedParticipants.length} ucesnika</span>
+        <span className="war-side-count">{selectedParticipants.length} učesnika</span>
       </legend>
 
       {onNameChange ? (
@@ -52,7 +52,7 @@ function WarSideEditor({
         Dodaj aktera
         <select value="" onChange={addParticipant} disabled={isBusy || availableParticipants.length === 0}>
           <option value="">
-            {availableParticipants.length ? 'Izaberi drzavu ili konfederaciju' : 'Nema dostupnih aktera'}
+            {availableParticipants.length ? 'Izaberi državu ili konfederaciju' : 'Nema dostupnih aktera'}
           </option>
           {availableParticipants.map((participant) => (
             <option key={participant.id} value={participant.id}>

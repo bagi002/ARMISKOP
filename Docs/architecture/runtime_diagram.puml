@@ -6264,4 +6264,26 @@ Struct957 -> Detail957 : ?view=weapons&node=N(&cat=) (cuva ?from=)
 P957 -> Detail957 : Nazad na mapu
 Detail957 --> P957 : /map?selection=... (resolveMapReturnPath, #456)
 
+== REQ-SW-958: ratovi, bitke i ponude mira u varijanti Stab ==
+actor "Igrac" as P958
+participant "SimulationWarsPage" as Wars958
+participant "SimulationWarDetailPage" as War958
+participant "SimulationBattleDetailPage" as Battle958
+P958 -> Wars958 : Ratovi i bitke (/wars, /wars?tab=peace sa Sredista)
+alt greska ucitavanja
+  Wars958 --> P958 : ViewState greska + "Pokusaj ponovo"
+  P958 -> Wars958 : reload()
+end
+Wars958 --> P958 : filter statusa i Svi/Moji sa brojem, kartice sa statusom kao tekstom
+P958 -> War958 : "Odgovori na ponudu" (/wars/:id?tab=negotiations) ili "Otvori rat"
+War958 --> P958 : putanja "Ratovi i bitke > rat", status, cinjenice, tab Pregovori (Runda N od 6)
+P958 -> War958 : Prihvati / Kontra-ponuda / Odbij (busy)
+P958 -> War958 : /wars/:id?from=<mapa> (sa mape)
+War958 --> P958 : "Nazad na mapu"; linkovi bitaka nose ?from= (carryMapReturn)
+P958 -> Battle958 : Otvori bitku
+Battle958 --> P958 : putanja "Ratovi i bitke > rat > bitka", Bitka . U toku, odluke
+P958 -> War958 : Ponudi mir (?peace=1) -> mirovni sporazum
+P958 -> Battle958 : Nazad na mapu
+Battle958 --> P958 : /map?selection=... (resolveMapReturnPath, #456)
+
 @enduml

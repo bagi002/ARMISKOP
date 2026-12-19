@@ -1,17 +1,17 @@
 import PeaceClauseList from './PeaceClauseList';
 import { Chip, EmptyState, ErrorState, GameButton, GamePanel } from './ui';
 import {
-  buildRoundSteps, describeRoundWaiting, negotiationStatusLabel, negotiationTone, sortNegotiations
+  buildRoundSteps, describeRoundDeadline, describeRoundWaiting, negotiationStatusLabel, negotiationTone, sortNegotiations
 } from '../utils/peaceNegotiationUi';
 import { MAX_PEACE_ROUNDS, currentRound } from '../../../shared/peace/negotiationPolicy.js';
 
-// Ko jos odgovara na tekucu rundu.
+// Ko još odgovara na tekuću rundu.
 function WaitingNote({ round, players }) {
   const waiting = describeRoundWaiting(round, players);
   if (!waiting.players.length && !waiting.aiStates.length) return null;
   return (
     <p className="peace-negotiation-waiting so-note">
-      Ceka odgovor: {[...waiting.players, ...waiting.aiStates.map((name) => `${name} (odgovara na kraju poteza)`)].join(', ')}
+      Čeka odgovor: {[...waiting.players, ...waiting.aiStates.map((name) => `${name} (odgovara na kraju poteza)`)].join(', ')}
     </p>
   );
 }
@@ -21,26 +21,28 @@ function NegotiationActions({ negotiation, isBusy, onAction, onCounter }) {
   if (!actions?.canAccept && !actions?.canWithdraw) return null;
   return (
     <div className="peace-negotiation-actions">
-      {actions.canAccept ? <GameButton variant="primary" disabled={isBusy} onClick={() => onAction(negotiation.id, 'accept')}>Prihvati</GameButton> : null}
-      {actions.canCounter ? <GameButton disabled={isBusy} onClick={() => onCounter(negotiation)}>Kontra-ponuda</GameButton> : null}
-      {actions.canReject ? <GameButton variant="danger" disabled={isBusy} onClick={() => onAction(negotiation.id, 'reject')}>Odbij</GameButton> : null}
-      {actions.canWithdraw ? <GameButton variant="ghost" disabled={isBusy} onClick={() => onAction(negotiation.id, 'withdraw')}>Povuci ponudu</GameButton> : null}
+      {actions.canAccept ? <GameButton variant="primary" busy={isBusy} busyLabel="Slanje…" onClick={() => onAction(negotiation.id, 'accept')}>Prihvati</GameButton> : null}
+      {actions.canCounter ? <GameButton busy={isBusy} onClick={() => onCounter(negotiation)}>Kontra-ponuda</GameButton> : null}
+      {actions.canReject ? <GameButton variant="danger" busy={isBusy} onClick={() => onAction(negotiation.id, 'reject')}>Odbij</GameButton> : null}
+      {actions.canWithdraw ? <GameButton variant="ghost" busy={isBusy} busyLabel="Povlačenje…" onClick={() => onAction(negotiation.id, 'withdraw')}>Povuci ponudu</GameButton> : null}
       {actions.canAccept && !actions.canCounter ? <span className="ui-muted">Posljednja runda ({MAX_PEACE_ROUNDS}): samo prihvati ili odbij.</span> : null}
     </div>
   );
 }
 
-// Jedan pregovor kao kartica odluke (REQ-SW-609, REQ-SW-629): Prihvati / Odbij / Kontra kao u Vladi.
+// Jedan pregovor kao kartica odluke (REQ-SW-609, REQ-SW-629, REQ-SW-958): Prihvati / Odbij / Kontra kao u Vladi;
+// status i rok (runda N od najviše MAX_PEACE_ROUNDS) su tekst uz boju.
 function NegotiationCard({ negotiation, participantName, participants, players, isBusy, onAction, onCounter }) {
   const steps = buildRoundSteps(negotiation, participantName);
   const round = currentRound(negotiation);
   return (
-    <GamePanel chamfered={false} className={`peace-negotiation status-${negotiation.status}`}
-      eyebrow={negotiation.actions?.awaitingMe ? 'Ceka tvoj odgovor' : 'Pregovor'}
+    <GamePanel className={`peace-negotiation status-${negotiation.status}`}
+      eyebrow={negotiation.actions?.awaitingMe && negotiation.status === 'open' ? 'Čeka tvoj odgovor' : 'Pregovor'}
       title={`Pregovor #${negotiation.id}`}
     >
       <div className="peace-negotiation-head">
         <Chip tone={negotiationTone(negotiation.status)}>{negotiationStatusLabel(negotiation.status)}</Chip>
+        {negotiation.status === 'open' && round ? <Chip tone="neutral">{describeRoundDeadline(round)}</Chip> : null}
       </div>
       <ol className="peace-negotiation-steps">
         {steps.map((step) => (
@@ -64,15 +66,15 @@ function NegotiationCard({ negotiation, participantName, participants, players, 
 }
 
 // Tab "Pregovori" na stranici rata (REQ-SW-609): ponuda -> prihvati / odbij / kontra -> ... -> zatvaranje.
-function PeaceNegotiationPanel({ negotiations, error, participants, players, busyId, onAction, onCounter }) {
+function PeaceNegotiationPanel({ negotiations, error, participants, players, busyId, onAction, onCounter, onRetry }) {
   const names = new Map(participants.map((participant) => [Number(participant.id), participant.stateName]));
   const participantName = (id) => names.get(Number(id)) ?? `#${id}`;
-  if (error) return <ErrorState message={error} />;
+  if (error) return <ErrorState title="Pregovori nisu dostupni" message={error} onRetry={onRetry} />;
   if (!negotiations.length) {
     return (
       <EmptyState
         title="Nema pregovora o miru"
-        message="Ponudu otvara dugme za mirovni sporazum; druga strana je prihvata, odbija ili salje kontra-ponudu."
+        message="Ponudu otvara dugme „Ponudi mir“ u zaglavlju rata; druga strana je prihvata, odbija ili šalje kontra-ponudu."
       />
     );
   }

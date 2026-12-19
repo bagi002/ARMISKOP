@@ -3777,4 +3777,20 @@ component "mapReturnContext" as MapReturn957
 ArmyHead957 ..> MapReturn957 : resolveMapReturnPath (#456)
 ArmyStructure957 ..> ArmyHead957 : ?view=structure&node= (i sa mape, REQ-SW-955)
 
+' REQ-SW-958: ratovi, bitke i ponude mira u varijanti Stab (#476)
+component "SimulationWarsPage / SimulationWarDetailPage / SimulationBattleDetailPage\n(ViewState: ucitavanje, greska + Pokusaj ponovo)" as WarPages958
+component "SimulationWarsView\n(Ratna soba: Ratovi i bitke / Moji ratovi, filter statusa i Svi/Moji\nsa brojem, pretraga, kartice ratova u glavnom panelu)" as WarsView958
+component "WarCommandHead\n(putanja Ratovi i bitke > rat > bitka, strane u bojama,\nstatus kao tekst, Nazad na mapu / Otvori mapu, cinjenice u jednom redu)" as WarHead958
+component "WarDetailHeader / BattleRoomHeader" as WarHeaders958
+component "PeaceNegotiationPanel\n(status + rok Runda N od 6, busy radnje)" as Peace958
+component "warScreenUi\n(naslov, prazan filter, status rata/bitke,\nputanja, carryMapReturn, cinjenice)" as WarScreenUi958
+WarPages958 --> WarsView958
+WarPages958 --> WarHeaders958
+WarHeaders958 --> WarHead958
+WarsView958 --> WarScreenUi958
+WarHeaders958 --> WarScreenUi958
+WarPages958 --> Peace958
+component "mapReturnContext" as MapReturn958
+WarScreenUi958 ..> MapReturn958 : resolveMapReturnPath (#456)
+
 @enduml

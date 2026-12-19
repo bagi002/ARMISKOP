@@ -28,7 +28,7 @@ function resolveDomainVerdict(attackerValue, defenderValue, leader, domainLabel)
   const ratio = formatRatio(strongerValue, weakerValue);
 
   return ratio
-    ? `${sideLabels[leader]} nadjacava ${domainLabel} ${ratio}.`
+    ? `${sideLabels[leader]} nadjačava ${domainLabel} ${ratio}.`
     : `Samo ${sideLabels[leader].toLowerCase()} ima snage ${domainLabel}.`;
 }
 

@@ -40,10 +40,10 @@ function buildFrontMarkers(battle) {
   const toPercent = (position) => resolveFrontScalePercent(position, targetTerritory, backlineTerritory);
 
   return [
-    { key: 'backline', position: -backlineTerritory, caption: 'Celo zaledje izgubljeno', tone: 'defender' },
-    { key: 'origin', position: 0, caption: 'Pocetna linija', tone: 'neutral' },
-    { key: 'threshold', position: attackerThreshold, caption: 'Prag napadaca (50%)', tone: 'attacker' },
-    { key: 'target', position: targetTerritory, caption: 'Cela ciljana teritorija', tone: 'attacker' }
+    { key: 'backline', position: -backlineTerritory, caption: 'Cijelo zaleđe izgubljeno', tone: 'defender' },
+    { key: 'origin', position: 0, caption: 'Početna linija', tone: 'neutral' },
+    { key: 'threshold', position: attackerThreshold, caption: 'Prag napadača (50%)', tone: 'attacker' },
+    { key: 'target', position: targetTerritory, caption: 'Cijela ciljana teritorija', tone: 'attacker' }
   ].map((marker) => ({ ...marker, label: `${marker.position} km2`, percent: toPercent(marker.position) }));
 }
 
@@ -53,39 +53,39 @@ function resolveFrontNarrative(battle) {
   if (position > 0) {
     return {
       tone: 'attacker',
-      title: `${position} km2 privremeno pod kontrolom napadaca`,
-      detail: `Teritorija drzave ${battle.defenderStateName} prelazi drzavi ${battle.attackerStateName} tek po zavrsetku bitke.`
+      title: `${position} km² privremeno pod kontrolom napadača`,
+      detail: `Teritorija države ${battle.defenderStateName} prelazi državi ${battle.attackerStateName} tek po završetku bitke.`
     };
   }
 
   if (position < 0) {
     return {
       tone: 'defender',
-      title: `${Math.abs(position)} km2 zaledja privremeno pod kontrolom odbrane`,
-      detail: `Zaledje drzave ${battle.attackerStateName} prelazi drzavi ${battle.defenderStateName} tek po zavrsetku bitke.`
+      title: `${Math.abs(position)} km² zaleđa privremeno pod kontrolom odbrane`,
+      detail: `Zaleđe države ${battle.attackerStateName} prelazi državi ${battle.defenderStateName} tek po završetku bitke.`
     };
   }
 
   return {
     tone: 'neutral',
-    title: 'Front je na pocetnoj liniji',
-    detail: 'Nijedna strana jos nije pomerila liniju fronta.'
+    title: 'Front je na početnoj liniji',
+    detail: 'Nijedna strana još nije pomjerila liniju fronta.'
   };
 }
 
 function resolveConclusionHint(battle, role) {
   if (battle.status !== 'active') {
-    return 'Zavrsena bitka je samo za citanje.';
+    return 'Završena bitka je samo za čitanje.';
   }
 
   if (role === 'attacker') {
     return battle.canAttackerConclude
-      ? `Napadac je zauzeo ${battle.frontPosition} km2 od potrebnih ${battle.attackerThreshold} km2.`
+      ? `Napadač je zauzeo ${battle.frontPosition} km2 od potrebnih ${battle.attackerThreshold} km2.`
       : `Potrebno je najmanje ${battle.attackerThreshold} km2 zauzete ciljane teritorije, trenutno je front na ${battle.frontPosition} km2.`;
   }
 
   return battle.canDefenderConclude
-    ? `Odbrana je u plusu ${Math.abs(battle.frontPosition)} km2 u odnosu na pocetak bitke.`
+    ? `Odbrana je u plusu ${Math.abs(battle.frontPosition)} km2 u odnosu na početak bitke.`
     : `Odbrana mora biti u plusu bar 1 km2, trenutno je front na ${battle.frontPosition} km2.`;
 }
 

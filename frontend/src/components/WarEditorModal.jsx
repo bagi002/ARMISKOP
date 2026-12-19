@@ -78,14 +78,14 @@ function WarEditorModal({ isOpen, participantOptions, isSaving, errorMessage, on
         </div>
 
         <p className="so-note">
-          Svaka strana mora imati najmanje jednog aktera, a isti akter ne moze biti na obe strane. Ucesnici iz rata izlaze
-          iskljucivo kroz mirovni sporazum.
+          Svaka strana mora imati najmanje jednog aktera, a isti akter ne može biti na obje strane. Učesnici iz rata izlaze
+          isključivo kroz mirovni sporazum.
         </p>
         {errorMessage ? <p className="so-note is-error" role="alert">{errorMessage}</p> : null}
 
         <div className="ui-modal-actions">
-          <GameButton variant="primary" type="submit" disabled={isSaving || participantOptions.length < 2}>
-            {isSaving ? 'Kreiranje...' : 'Kreiraj rat'}
+          <GameButton variant="primary" type="submit" busy={isSaving} busyLabel="Kreiranje…" disabled={participantOptions.length < 2}>
+            Kreiraj rat
           </GameButton>
           <GameButton variant="ghost" onClick={onClose} disabled={isSaving}>
             Odustani

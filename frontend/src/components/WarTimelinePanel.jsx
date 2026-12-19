@@ -13,7 +13,7 @@ const eventToneByType = {
 
 function WarTimelinePanel({ timeline }) {
   if (timeline.length === 0) {
-    return <EmptyState title="Hronologija je prazna" message="Dogadjaji se beleze od pocetka rata." />;
+    return <EmptyState title="Hronologija je prazna" message="Događaji se bilježe od početka rata." />;
   }
 
   return (
