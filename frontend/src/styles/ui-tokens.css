@@ -99,7 +99,9 @@
   --ui-title-case: none;
   --ui-title-tracking: 0;
 
-  --ui-chamfer: 14px;
+  /* Glavni panel (REQ-SW-952): Atlas je miran, a Stab mu daje zasjecen ugao i mrezu karte. */
+  --ui-chamfer: 0px;
+  --ui-map-grid: transparent;
   --ui-space-1: 0.25rem;
   --ui-space-2: 0.5rem;
   --ui-space-3: 0.85rem;

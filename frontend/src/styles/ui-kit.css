@@ -1,24 +1,4 @@
-/* Dizajn sistem igre: panel, naslov sekcije, dugmad, cipovi, statisticke plocice (REQ-SW-571). */
-.ui-panel {
-  position: relative;
-  padding: var(--ui-space-4);
-  border: 1px solid var(--ui-line);
-  background: var(--ui-surface);
-  color: var(--ui-ink);
-  backdrop-filter: blur(4px);
-  animation: ui-enter var(--ui-dur) var(--ui-ease) backwards;
-}
-
-.ui-panel.is-chamfered {
-  clip-path: polygon(0 0, calc(100% - var(--ui-chamfer)) 0, 100% var(--ui-chamfer), 100% 100%, var(--ui-chamfer) 100%, 0 calc(100% - var(--ui-chamfer)));
-}
-
-.ui-panel.accent-gold { border-left: 3px solid var(--ui-gold); }
-.ui-panel.accent-green { border-left: 3px solid var(--ui-green); }
-.ui-panel.accent-red { border-left: 3px solid var(--ui-red); }
-
-.ui-panel-head { margin-bottom: var(--ui-space-3); }
-
+/* Dizajn sistem igre: naslov sekcije, dugmad, cipovi, statisticke plocice (REQ-SW-571). Panel je u ui-kit-panel.css. */
 .ui-eyebrow {
   display: block;
   color: var(--ui-gold);
@@ -69,24 +49,36 @@ h3.ui-title { font-size: 1.2rem; }
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  /* ugao sijece spoljni prsten, pa je fokus dugmeta unutra */
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
   transition: background var(--ui-dur-fast), border-color var(--ui-dur-fast), color var(--ui-dur-fast);
 }
 
-.ui-button:hover:not(:disabled),
+.ui-button:hover:not(:disabled, [aria-disabled='true']),
 .ui-button:focus-visible { border-color: var(--ui-line-strong); color: var(--ui-white); }
+/* Prsten je unutar dugmeta da ga ne odsijeku tabele, trake tabova i paneli sa skrolom. */
 .ui-button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -4px; }
-.ui-button:disabled,
-.ui-button[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
 
 .ui-button.variant-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-on-primary); }
-.ui-button.variant-primary:hover:not(:disabled),
+.ui-button.variant-primary:hover:not(:disabled, [aria-disabled='true']),
 .ui-button.variant-primary:focus-visible { background: var(--ui-primary-hover); color: var(--ui-on-primary); }
 .ui-button.variant-primary:focus-visible { outline-color: var(--ui-focus-on-primary); }
 .ui-button.variant-ghost { border-color: transparent; background: transparent; }
-.ui-button.variant-danger { border-color: color-mix(in srgb, var(--ui-red) 50%, transparent); background: var(--ui-red-soft); color: var(--ui-red); }
-.ui-button.size-small { min-height: 1.9rem; padding: 0.25rem 0.75rem; font-size: 0.8rem; }
+.ui-button.variant-danger { border-color: color-mix(in srgb, var(--ui-red) 50%, transparent); background: linear-gradient(var(--ui-red-soft), var(--ui-red-soft)), var(--ui-surface); color: var(--ui-red); }
+.ui-button.size-small { min-height: 1.9rem; padding: 0.34rem 0.7rem; font-size: 0.84rem; }
+
+/* Iskljuceno gubi ispunu i ivicu, ali tekst ostaje citljiv; zauzeto zadrzava izgled i dobija znak rada (REQ-SW-952). */
+.ui-button:is(:disabled, [aria-disabled='true']):not([aria-busy='true']) { border-color: var(--ui-line); background: transparent; color: var(--ui-muted); cursor: not-allowed; }
+.ui-button:is(:disabled, [aria-disabled='true']):not([aria-busy='true']):focus-visible { outline-color: var(--ui-focus); }
+.ui-button[aria-busy='true'] { cursor: progress; }
+.ui-busy-mark {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin 0.9s linear infinite;
+}
+@keyframes ui-spin { to { transform: rotate(360deg); } }
 
 .ui-shortcut {
   padding: 0 0.35rem;
@@ -119,6 +111,9 @@ h3.ui-title { font-size: 1.2rem; }
 .ui-chip.tone-red { color: var(--ui-status-bad); }
 .ui-chip.tone-blue { color: var(--ui-status-info); }
 .ui-chip.tone-ai { color: var(--ui-ink-soft); border-style: dashed; }
+/* Boja igraca iz podataka je na ivici i tacki; tekst ostaje citljiv na svakoj podlozi. */
+.ui-chip.has-color { border-color: var(--ui-chip-color); color: var(--ui-ink-soft); }
+.ui-chip.has-color .ui-chip-dot { background: var(--ui-chip-color); }
 .ui-chip-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
 
 .ui-stat {

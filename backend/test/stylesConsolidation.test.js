@@ -79,6 +79,6 @@ test('LoadingState i ErrorState postoje u UI kitu', () => {
   const index = readFileSync(ui + 'index.js', 'utf8');
   assert.match(index, /LoadingState/);
   assert.match(index, /ErrorState/);
-  assert.match(read('ui-kit-data.css'), /\.ui-loading\b/);
-  assert.match(read('ui-kit-data.css'), /\.ui-error\b/);
+  assert.match(read('ui-kit-states.css'), /\.ui-loading\b/);
+  assert.match(read('ui-kit-states.css'), /\.ui-error\b/);
 });

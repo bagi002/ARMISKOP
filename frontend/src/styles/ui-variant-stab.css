@@ -14,9 +14,11 @@
   --ui-moss: #68764f;
   --ui-forest: #4b5840;
   --ui-on-primary: #171b16;
+  --ui-map-grid: rgba(187, 194, 168, 0.06); /* mreza karte, samo glavni panel */
 
   --ui-font-display: var(--ui-font-body);
   --ui-title-weight: 700;
   --ui-title-case: uppercase;
   --ui-title-tracking: 0.01em;
+  --ui-chamfer: 14px;
 }

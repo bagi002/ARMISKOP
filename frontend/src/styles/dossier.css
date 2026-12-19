@@ -1,12 +1,10 @@
-/* Drzava i grad kao dosije (REQ-SW-587, UI-06): traka u boji drzave, StatTile, GameTabs i DataTable. */
+/* Drzava i grad kao dosije (REQ-SW-587, UI-06): glavni panel (.ui-main-panel), traka u boji drzave, StatTile, GameTabs i DataTable. */
 .dossier-page { display: grid; gap: var(--ui-space-4); }
 .armies-header-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; justify-content: flex-end; }
 .armies-filter { display: inline-flex; gap: var(--ui-space-1); }
 .dossier-header {
   position: relative; display: grid; gap: var(--ui-space-3); padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-4) calc(var(--ui-space-4) + 8px);
-  background: linear-gradient(100deg, color-mix(in srgb, var(--dossier-color) 16%, transparent), transparent 55%), var(--ui-surface);
-  border: 1px solid var(--ui-line);
-  clip-path: polygon(0 0, calc(100% - var(--ui-chamfer)) 0, 100% var(--ui-chamfer), 100% 100%, var(--ui-chamfer) 100%, 0 calc(100% - var(--ui-chamfer)));
+  --ui-main-fill: linear-gradient(100deg, color-mix(in srgb, var(--dossier-color) 16%, transparent), transparent 55%), var(--ui-surface);
 }
 .dossier-strip { position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--dossier-color); }
 .dossier-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }

@@ -5971,11 +5971,13 @@ SimulationHomePage ..> TurnControl572 : Sledeci potez preseljen u HUD
 ' REQ-SW-571 / REQ-SW-618 / REQ-SW-620: dizajn sistem igre (components/ui; jedan vizuelni jezik)
 package "components/ui (REQ-SW-571, REQ-SW-618, REQ-SW-620)" {
   class GamePanel571 <<React>> {
-    +eyebrow, title, accent: none|gold|green|red, chamfered
+    +eyebrow, title, accent: none|gold|green|red
+    +main: glavni panel, u Stabu mreza i ugao (REQ-SW-952)
   }
   class SectionHeader571 <<React>>
   class GameButton571 <<React>> {
     +variant: primary|secondary|ghost|danger, size, shortcut, to
+    +busy, busyLabel (REQ-SW-952)
   }
   class Chip571 <<React>> {
     +tone: neutral|gold|green|red|blue|ai, color
@@ -5985,6 +5987,7 @@ package "components/ui (REQ-SW-571, REQ-SW-618, REQ-SW-620)" {
   class DataTable571 <<React>> {
     +columns, rows, initialSort, selectedKey, onSelect
     +caption, footer, rowClassName, controlled sort (REQ-SW-620)
+    +stickyHeader, emptyAction; kolone numeric, longText (REQ-SW-952)
   }
   class DataTableRow620 <<React>>
   class GameModal571 <<React>>
@@ -5992,7 +5995,15 @@ package "components/ui (REQ-SW-571, REQ-SW-618, REQ-SW-620)" {
   class Tooltip571 <<React>>
   class EmptyState571 <<React>>
   class LoadingState620 <<React>>
-  class ErrorState620 <<React>>
+  class ErrorState620 <<React>> {
+    +title, message, action, onRetry, isRetrying, compact
+  }
+  class ViewState952 <<React>> {
+    +isLoading, error, hasData, isEmpty, onRetry, empty, children
+  }
+  class FormField952 <<React>> {
+    +label, help, error, required, children: jedna kontrola
+  }
   class ToastProvider571 <<React>> {
     +useToast(): { notify, dismiss }
   }
@@ -6003,6 +6014,7 @@ class UiKit571 <<module>> {
   +moveTabIndex(count, index, key)
   +addToast(list, toast) / removeToast(list, id)
   +resolveTone(tone) / resolveButtonVariant(variant)
+  +columnClassName(column) / resolveViewState(state) / fieldControlProps(field)
 }
 class UseModalFocus571 <<hook>> {
   +useModalFocus(isOpen, onClose): containerRef
@@ -6012,6 +6024,14 @@ class UiKitPage571 <<React>> {
 }
 DataTable571 --> UiKit571
 DataTable571 --> EmptyState571
+ViewState952 --> UiKit571 : resolveViewState
+ViewState952 --> LoadingState620
+ViewState952 --> ErrorState620
+ViewState952 --> EmptyState571
+ErrorState620 --> GameButton571 : Pokusaj ponovo
+FormField952 --> UiKit571 : fieldControlProps
+UiKitPage571 --> ViewState952
+UiKitPage571 --> FormField952
 DataTable571 --> DataTableRow620
 class GameTabPanels571 <<React>>
 GameTabs571 --> UiKit571 : gameTabIds

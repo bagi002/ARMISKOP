@@ -156,12 +156,11 @@
 .chronicle-timeline-body strong { font-weight: 600; }
 .chronicle-match { color: var(--ui-dim); font-size: 0.78rem; }
 
-/* Novine su namjeran kontrast: papir u tamnom okviru sa zasjecenim uglovima. */
+/* Novine su namjeran kontrast: papir u tamnom okviru. */
 .chronicle-reader {
   padding: 0.6rem;
   background: var(--ui-surface);
   border: 1px solid var(--ui-line);
-  clip-path: polygon(var(--ui-chamfer) 0, 100% 0, 100% calc(100% - var(--ui-chamfer)), calc(100% - var(--ui-chamfer)) 100%, 0 100%, 0 var(--ui-chamfer));
 }
 
 @media (max-width: 860px) {
