@@ -108,9 +108,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   poteza strelicama (Home/End, Esc briše izbor) i prekidač „Tabela po potezima“ za preciznu usporedbu. Hronika čuva
   izabrano izdanje (`?turn=`) i filtere u adresi; traka čitača nudi „Novije / Starije izdanje“, a „Otvori hroniku“ u
   Središtu i „Arhiva hronike“ poslije poteza otvaraju baš to izdanje. Samo izdanje ostaje novinska strana.
-- **Izdvajanja za vojsku** (REQ-SW-1100..1105): Statistika → Pregled prikazuje za prethodnu završenu godinu koliko je
-  svaka država potrošila na vojsku (rashodi grupe „Vojska“) u milionima/milijardama EUR i kao procenat BDP-a (zbir
-  bruto prihoda poteza te godine). Godina ulazi u pregled tek kada se njen posljednji potez obračuna.
+- **Izdvajanja za vojsku** (REQ-SW-1100..1105, REQ-SW-1282, Issue #662): Statistika → **Izdvajanja** (i Pregled, odmah
+  ispod „Ko vodi“) prikazuje za prethodnu završenu godinu koliko je svaka država potrošila na vojsku (rashodi grupe
+  „Vojska“) u milionima/milijardama EUR i kao procenat BDP-a (zbir bruto prihoda poteza te godine). Godina ulazi u
+  pregled tek kada se njen posljednji potez obračuna.
 - **Vlada u egzilu skrivena** (REQ-SW-1140..1142): u Samostalnoj i Mrežnoj igri tuđa vlada u egzilu (država bez
   teritorije) ne pojavljuje se u tabeli Države ni u Statistici (Pregled, Države, Vojske, izdvajanja za vojsku). Svoju
   državu u egzilu igrač i dalje vidi; GM i GM multiplayer vide sve države. Mehanike egzila se ne mijenjaju.
@@ -1536,7 +1537,9 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
 - Svaka jedinica ima celiju na mapi; holding je teziste svojih jedinica. Rezerva je u glavnom gradu i nije na mapi.
   Nove jedinice (i one izasle iz Rezerve) nastaju u **baznom gradu** vojske (izbor u zaglavlju vojske,
   podrazumijevano glavni grad). Pri stvaranju jedinice moze se izabrati **Grad mobilizacije**: svaki grad koji je
-  zvanicno nas i koji drzimo, ne i okupirani (REQ-SW-941..943, Issue #427; API `cityId`). AI general u ratu mobilise
+  zvanicno nas i koji drzimo, ne i okupirani (REQ-SW-941..943, Issue #427; API `cityId`). Na mapi panel svog grada
+  nudi **Mobilisi pjesadijski bataljon** u tom gradu i **Napredna mobilizacija** (Raspored sa unaprijed izabranim
+  gradom; REQ-SW-1280, REQ-SW-1281, Issue #659). AI general u ratu mobilise
   u bezbjednom gradu najblizem sektoru kome fali snage, a u miru u najslabije popunjenom vojnom okrugu. U rezervni sastav ulazi samo jedinica u gradu i tamo stoji.
 - Na mapi: klik na oznaku bira jedinicu/formaciju, **Shift + prevlacenje** bira okvirom, **desni klik** daje
   "Kreni ovdje", "Napadni" i "Pridruzi se bici". Za **samo avijaciju** nema "Kreni ovdje" — desni klik
@@ -1548,7 +1551,8 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
 - **Zona odgovornosti** (REQ-SW-1246, Issue #648): klik na brigadu, diviziju ili armiju/korpus iscrtava njenu zonu
   (ispuna u boji drzave i obris), a panel pise "Zona odgovornosti: <naziv>". Najvise formacije drzave dijele svu
   teritoriju koju drzava drzi; svaka formacija dijeli svoju zonu medju podredjenima bez preklapanja, srazmjerno
-  snazi i prema njihovom polozaju na mapi. Bataljon nema zonu.
+  snazi i prema njihovom polozaju na mapi. Bataljon nema zonu. Vojska konfederacije dijeli celije koje drze
+  clanice (Issue #660), jer mapa teritoriju vodi po clanicama, ne po federaciji.
 - Kada grad padne a u njemu je jedinica u **rezervnom sastavu**, ona gubi 50% ljudstva i naoruzanja,
   odmah se aktivira i premjesta u najblizi neokupirani grad svoje strane (REQ-SW-536).
 - **Avijacija i helikopteri** ne ostaju u okupiranom gradu ni na izgubljenoj vazduhoplovnoj bazi: gube 50%

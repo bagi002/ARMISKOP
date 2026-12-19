@@ -4,6 +4,7 @@ import { fetchSimulationStatistics } from '../api/simulationStatisticsApi';
 import StatisticsArmiesPanel from '../components/StatisticsArmiesPanel';
 import StatisticsSegmented from '../components/StatisticsSegmented';
 import StatisticsStatesPanel from '../components/StatisticsStatesPanel';
+import StatisticsMilitarySpendingPanel from '../components/statistics/StatisticsMilitarySpendingPanel';
 import StatisticsOverviewPanel from '../components/statistics/StatisticsOverviewPanel';
 import { EmptyState, ErrorState, LoadingState, GameButton, GameTabPanels, GameTabs, SectionHeader } from '../components/ui';
 import { PERIODS, applyPeriod } from '../utils/statisticsOverviewUi';
@@ -13,8 +14,8 @@ import {
 } from '../utils/statisticsNavigationUi';
 import { formatTurnLabel } from '../utils/statisticsUi';
 
-// Statistika (REQ-SW-121, REQ-SW-500, REQ-SW-1080): Pregled, Države i Vojske u Atlasu; kartica, period, država
-// i pokazatelj su u adresi, pa direktna ruta i povratak otvaraju isti prikaz.
+// Statistika (REQ-SW-121, REQ-SW-500, REQ-SW-1080, REQ-SW-1282): Pregled, Države, Vojske i Izdvajanja u Atlasu;
+// kartica, period, država i pokazatelj su u adresi, pa direktna ruta i povratak otvaraju isti prikaz.
 function SimulationStatisticsPage() {
   const { simulationId } = useParams();
   const groupId = useId();
@@ -66,8 +67,10 @@ function SimulationStatisticsPage() {
   const tabs = [
     { key: 'overview', label: 'Pregled' },
     { key: 'states', label: 'Države', badge: record.states.length },
-    { key: 'armies', label: 'Vojske', badge: record.armies.length }
+    { key: 'armies', label: 'Vojske', badge: record.armies.length },
+    { key: 'military', label: 'Izdvajanja' }
   ];
+  const showPeriod = activeTab !== 'military';
   return (
     <div className="dossier-page stats-page" data-tour="page-statistics">
       <SectionHeader
@@ -75,7 +78,7 @@ function SimulationStatisticsPage() {
         eyebrow={record.simulation.name}
         title="Statistika"
         description={lastTurn
-          ? `Stanje na kraju poteza ${lastTurn.turnNumber} (${formatTurnLabel(lastTurn)}), ${record.turns.length} završenih poteza. Trenutni potez se prikazuje kada se obračuna.`
+          ? `Stanje na kraju poteza ${lastTurn.turnNumber} (${formatTurnLabel(lastTurn)}), ${record.turns.length} završenih poteza. Trenutni potez se prikazuje kada se obračuna. Izdvajanja za vojsku i udio BDP-a su na kartici Izdvajanja.`
           : 'Snimak se pravi na kraju svakog poteza.'}
       />
       {record.turns.length === 0 ? (
@@ -91,11 +94,13 @@ function SimulationStatisticsPage() {
               activeKey={activeTab}
               onChange={(key) => setSearchParams((current) => statisticsTabSearch(current, key))}
             />
-            <div className="stats-period">
-              <span className="stats-control-label" aria-hidden="true">Period</span>
-              <StatisticsSegmented options={PERIODS} activeKey={periodKey} label="Period"
-                onChange={(key) => setSearchParams((current) => statisticsPeriodSearch(current, key), { replace: true })} />
-            </div>
+            {showPeriod ? (
+              <div className="stats-period">
+                <span className="stats-control-label" aria-hidden="true">Period</span>
+                <StatisticsSegmented options={PERIODS} activeKey={periodKey} label="Period"
+                  onChange={(key) => setSearchParams((current) => statisticsPeriodSearch(current, key), { replace: true })} />
+              </div>
+            ) : null}
           </div>
           <div className="stats-content" ref={contentRef}>
             <GameTabPanels tabs={tabs} groupId={groupId} activeKey={activeTab} className="stats-tab-panel">
@@ -116,6 +121,7 @@ function SimulationStatisticsPage() {
                 />
               ) : null}
               {activeTab === 'armies' ? <StatisticsArmiesPanel turns={view.turns} armies={view.armies} categories={tableCategories} /> : null}
+              {activeTab === 'military' ? <StatisticsMilitarySpendingPanel spending={record.militarySpending} /> : null}
             </GameTabPanels>
           </div>
         </>

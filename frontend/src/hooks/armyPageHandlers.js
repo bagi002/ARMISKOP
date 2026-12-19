@@ -16,13 +16,13 @@ function resolveArmyPageHandlers(details, { confirm = async (options) => globalT
 
   return {
     // parentGroup null pravi korenski cvor, inace podgrupu izabranog holdinga.
-    onOpenCreateGroup: (parentGroup = null) => {
+    onOpenCreateGroup: (parentGroup = null, cityId = null) => {
       details.setModalError('');
       details.setGroupModal({
         isOpen: true,
         mode: 'create',
         targetGroup: parentGroup,
-        initialDraft: createEmptyArmyGroupDraft(parentGroup ? parentGroup.id : null)
+        initialDraft: { ...createEmptyArmyGroupDraft(parentGroup ? parentGroup.id : null), ...(cityId ? { cityId: Number(cityId) } : {}) }
       });
     },
     onOpenEditGroup: (group) => {

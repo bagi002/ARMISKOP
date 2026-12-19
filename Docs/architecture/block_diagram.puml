@@ -1544,7 +1544,8 @@ component "shared/movement\n(unitSpeedPolicy, hexPathfinding A*, territoryAccess
 component "Backend kretanje\n(movement/: movementRelationsRepository, unitPositionRepository,\norderTargetResolver, unitOrderRepository, movementTurnRepository;\nmodels/movementTurnModel + auto-povratak sa zabranjene teritorije)" as Movement349
 component "Servisi i API\n(mapUnitsService.buildVisibleMapUnits, movementActionService,\nsimulationMovementController: order, base-city)" as MovementApi347
 component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, mapAirSelectionUi REQ-SW-1000,\nMapUnitPanel, MapUnitContextMenu, unitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
-component "Zona odgovornosti REQ-SW-1246\n(shared/map zoneGrowth + responsibilityZones,\nmapResponsibilityZoneUi, useResponsibilityZone, responsibilityZonePainter)" as ResponsibilityZone1246
+component "Zona odgovornosti REQ-SW-1246\n(shared/map zoneGrowth + responsibilityZones,\nmapResponsibilityZoneUi, useResponsibilityZone, responsibilityZonePainter;\nKF: celije clanica, Issue #660)" as ResponsibilityZone1246
+component "MapCityMobilizeActions\n(panel grada: bataljon u izabranom gradu;\nREQ-SW-1280, REQ-SW-1281, Issue #659)" as MapMobilize659
 MovementUi351 ..> ResponsibilityZone1246
 ResponsibilityZone1246 ..> Renderer335 : options.zone
 component "Frontend stranica vojske\n(ArmyBaseCitySelect, Lokacija, Prikazi na mapi)" as ArmyLocationUi352
@@ -3543,7 +3544,7 @@ KfPolicyGrant850 --> KfPolicy849 : selective (jake clanice) / broad (sve)
 KfPolicyGrant850 --> DB : contribution_percent, university_control, dogadjaj confederation_policy_grant
 RightsDemand851 --> DB : confederation_rights_demand svakog januara (3-5 p.p., 3 poslije odbijanja; mali zahtjev uz toleranciju politike)
 
-component "Mala teritorijalna odbrana republika (REQ-SW-915/916)" as TerritorialDefenseGrant915
+component "Mala teritorijalna odbrana republika (REQ-SW-915/916, Issue #663:\ntek od startYear + 20 i contribution_percent < 100)" as TerritorialDefenseGrant915
 TerritorialDefenseGrant915 --> RightsDemand851 : dalji limiti idu kroz zahtjeve republike
 TerritorialDefenseGrant915 --> DB : army_allowed=1, army_limit 800, weapon_limits (lako naoruzanje), dogadjaj confederation_territorial_defense_grant
 
@@ -3975,8 +3976,8 @@ EditorHooks1061 --> EditorLayout1217 : requestLayout(true), čeka layoutStatus
 ' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
 component "militarySpendingStatisticsService + militarySpendingYearModel\n(prethodna godina, vojni rashodi, % BDP-a; REQ-SW-1100..1102)" as MilitarySpending1100
 component "simulationMilitarySpendingRepository\n(simulation_state_turn_expenses, grupa Vojska)" as MilitarySpendingRepo1101
-component "StatisticsMilitarySpendingPanel + militarySpendingUi\n(Pregled: % BDP-a, mil./mlrd. EUR; REQ-SW-1103..1104)" as MilitarySpendingUi1103
-StatsAtlas1080 --> MilitarySpendingUi1103 : kartica Pregled
+component "StatisticsMilitarySpendingPanel + militarySpendingUi\n(Pregled i kartica Izdvajanja: % BDP-a, mil./mlrd. EUR;\nREQ-SW-1103..1104, REQ-SW-1282, Issue #662)" as MilitarySpendingUi1103
+StatsAtlas1080 --> MilitarySpendingUi1103 : kartica Pregled i Izdvajanja
 MilitarySpendingUi1103 --> MilitarySpending1100 : GET /simulations/:id/statistics (militarySpending)
 MilitarySpending1100 --> MilitarySpendingRepo1101
 ' REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)

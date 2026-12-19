@@ -11,6 +11,7 @@ import ArmyWeaponsView from './army/ArmyWeaponsView';
 import ArmyGeneralView from './army/general/ArmyGeneralView';
 import { GameTabPanels } from './ui';
 import useArmyCommandCenter from '../hooks/useArmyCommandCenter';
+import useArmyMobilizeCityParam from '../hooks/useArmyMobilizeCityParam';
 import useArmyContracts from '../hooks/useArmyContracts';
 import { ARMY_ROOT_NODE_ID } from '../utils/armyCommandCenterUi';
 import { resolveGroupConversionContext } from '../utils/armyGroupConversionUi';
@@ -28,6 +29,7 @@ function SimulationArmyDetailsView(props) {
   const [searchParams, setSearchParams] = useSearchParams();
   const groupId = useId();
   const view = resolveArmyView(searchParams.get('view'));
+  useArmyMobilizeCityParam({ army, searchParams, setSearchParams, onOpenCreateGroup: props.onOpenCreateGroup });
   const requestedCategory = searchParams.get('cat');
 
   // Jedna izmjena URL-a za pod-karticu, kategoriju i cvor, da se uzastopne izmjene ne pregaze.

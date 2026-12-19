@@ -2,7 +2,7 @@ import { PERIODS, topIds } from './statisticsOverviewUi.js';
 import { STATE_METRICS } from './statisticsUi.js';
 
 // Adresa stranice Statistika (REQ-SW-500, REQ-SW-1080): kartica, period, država i pokazatelj.
-const STATISTICS_TABS = Object.freeze(['overview', 'states', 'armies']);
+const STATISTICS_TABS = Object.freeze(['overview', 'states', 'armies', 'military']);
 const DEFAULT_PERIOD = 'all';
 const DEFAULT_METRIC = 'armyPoints';
 
