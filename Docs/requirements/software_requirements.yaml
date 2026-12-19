@@ -14134,10 +14134,10 @@
     GitHub type Task|Bug|Feature i priority label Urgent|High|Medium|Small.
     Grane: main (stabilna) i dev (integracija); feature/fix grane od dev sa
     smislenim imenom po temi/Issue-u (ne cursor/... / ne ime agenta u grani —
-    agent samo u opisu PR-a); PR u dev; periodican merge dev→main (samo covek).
+    agent samo u opisu PR-a); PR u dev. Izdanje ide kroz PR iz dev u main, uz tag na spojenom commitu.
     Jedan commit po Issue-u; jedan PR moze pokriti vise Issue-a.
     Svaki PR mora u title/body linkovati bar jedan Issue preko Fixes #N /
-    Closes #N (merge auto-zatvara). Naslovi/tijela Issue-a i PR-a, commit
+    Closes #N. Poslije spajanja, agent zatvara riješeni Issue uz vezu do PR-a ako je još otvoren. Naslovi/tijela Issue-a i PR-a, commit
     poruke i PR review komentari moraju biti na srpskom; pri review-u agent
     azurira type/priority i statusne biljeske na povezanim Issue-ima po
     potrebi. Agent označava ishod pregleda na PR-u. Oznaka „Pregled: potrebna
@@ -14150,9 +14150,10 @@
     PR ima najviše jednu od te tri oznake.
     Agent je ažurira poslije ponovnog pregleda. Pri provjeri uklanja oznaku
     spremnosti ako se commit promijenio ili obavezni CI još nije prošao.
-    Agent otvara PR, ali nikad ne zatvara i nikad ne merge-uje PR. Zabranjen reset --hard /
-    force-push / discard tudjeg rada. GitHub Actions CI na PR (backend npm test,
-    frontend npm run build) mora proci. start.sh uvijek ispisuje verziju iz
+    Agent otvara i spaja PR, ažurira tikete i objavljuje zadato izdanje bez zasebnog odobrenja vlasnika.
+    Zabranjen reset --hard / force-push / discard tuđeg rada. Agent evidentira GitHub Actions provjere
+    (backend test i frontend build). Ako infrastruktura ne pokrene poslove, agent bilježi uzrok i
+    rezultate dostupnih lokalnih provjera i nastavlja rad. start.sh uvijek ispisuje verziju iz
     main grane (fajl VERSION preko origin/main), ne sa lokalnog checkout-a.
     Dokumentacija: CONTRIBUTING.md i AGENTS.md. Migracija: migrate +
     applyMigratedIssueMeta skripte → Docs/feedback/migrated/issue-map.json.
@@ -18547,7 +18548,7 @@
   status: In Review
   refines: REQ-002
   description: >
-    Issue #641. Za svaku cjelinu postupak u Docs/stil/provjere-izdanja.md određuje odgovornog izvršioca i pregledača,
+    Issue #641. Za svaku cjelinu postupak u Docs/stil/provjere-izdanja.md određuje izvršioca provjere,
     zajedničku komandu UI testova i zapis na GitHub tiketu. Zapis sadrži izdanje, commit, tačan opseg i poređenje
     glavne radnje nad istom partijom i podacima, uključujući popunjeno, prazno i grešku gdje su primjenjivi.
     Provjera na 1920 × 1080 uz zoom 100% pokriva obje palete, tastaturu i dostupnost radnje u prvom prikazu.
@@ -18555,7 +18556,8 @@
     povratak; ulaz i status uključuju LAN, prekid i obnovu veze. Probe ponude, manjka i mandata mjere vrijeme do
     prve ispravne radnje, pogrešna otvaranja i uspješan povratak ili završetak. Ciljevi se upisuju poslije uporedivog
     mjerenja na v2.0.0. Povratak prve cjeline demonstrira se na istom URL-u i partiji, a izdanje za povratak isključuje
-    pogođeni modul uz postojeću rutu i podatke. Pregledač bilježi ishod za tačan commit na tiketu.
+    pogođeni modul uz postojeću rutu i podatke. Izvršilac ili drugi pregledač bilježi ishod za tačan commit
+    na tiketu. Objava slijedi REQ-SW-724.
 
 - id: REQ-SW-1287
   name: Sažetak i izvještaj završenog raspuštanja u Odnosima

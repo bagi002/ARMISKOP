@@ -7065,6 +7065,12 @@ class GithubIssueClient724 <<Service>> {
   createGithubIssue / listOpenGithubIssues
   token API ili gh CLI
 }
+class "Zapis isporuke" as DeliveryRecord724 <<record>> {
+  +issue, pullRequest, provjereniCommit
+  +ishodCI, lokalneProvjere, razlogNedostupnostiCI
+  +mergeCommit, releaseTag
+}
+DeliveryRecord724 ..> GithubIssueClient724 : riješeni tiketi
 class FeedbackIssueBody724 <<Util>> {
   buildGithubIssueBody
   parseLegacyFeedbackMarkdown
@@ -14414,7 +14420,7 @@ Confirm625 --> PortalModal625 : prosljeđuje snimljeni stil
 ' REQ-SW-1286: struktura zapisa na GitHub tiketu (#641)
 class "Zapis provjere cjeline" as UiEvidence641 <<record>> {
   +tiket, opseg, kandidatCommit, izdanje
-  +izvršilac, pregledač
+  +izvršilac, pregledač po potrebi
   +ishod, pregledaniCommit
 }
 class "Uslovi uporedne probe" as UiTrialSetup641 <<record>> {

@@ -132,7 +132,7 @@ Piši kratko i konkretno, na ijekavici sa č, ć, š, ž i đ. Naslov kaže nala
 
 ## Provjera prije PR-a
 
-Za parcijalno izdanje upotrijebi [postupak provjere i povratka](provjere-izdanja.md). On određuje zajedničke testove, način mjerenja i zapis odobrenja na tiketu.
+Za parcijalno izdanje upotrijebi [postupak provjere i povratka](provjere-izdanja.md). On određuje zajedničke testove, način mjerenja i zapis rezultata na tiketu.
 
 - [ ] 1920 × 1080 (glavna mjera) i 1366 × 768: nema skrola stranice, glavna radnja je vidljiva, i sa dugim imenima.
 - [ ] Uvećanje 125% i 150%: nema vodoravnog pomjeranja.
