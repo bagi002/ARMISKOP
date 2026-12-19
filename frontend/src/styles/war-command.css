@@ -30,6 +30,7 @@
 .war-command-page { display: grid; gap: var(--ui-space-3); }
 .war-command-page > .dossier-tabs .ui-tabs, .war-command-page > .ui-tabs { margin: 0; }
 .war-command-panel { display: grid; gap: var(--ui-space-3); padding: var(--ui-space-3); min-width: 0; }
+.war-command-tabpanel { display: grid; gap: var(--ui-space-3); }
 
 /* Zajedničko zaglavlje rata i bitke */
 .war-head { display: grid; gap: var(--ui-space-2); padding-left: var(--ui-space-3); border-left: 4px solid var(--war-head-color, var(--ui-red)); }

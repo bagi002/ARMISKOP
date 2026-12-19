@@ -6087,6 +6087,13 @@ class GameTabPanels571 <<React>>
 GameTabs571 --> UiKit571 : gameTabIds
 GameTabPanels571 --> UiKit571 : gameTabIds
 SimulationCityPage635 --> GameTabPanels571
+SimulationWarDetailView ..> GameTabPanels571 : groupId (#564)
+SimulationBattleDetailView ..> GameTabPanels571
+SimulationArmyDetailsView ..> GameTabPanels571
+KinSupportPanel ..> GameTabPanels571
+UnTimeline ..> GameTabs571 : asFilter
+UnComplianceTab ..> GameTabs571 : asFilter
+ArmyWeaponStackModal ..> GameTabs571 : asFilter (nacin nabavke)
 GameButton571 --> UiKit571
 Chip571 --> UiKit571
 StatTile571 --> UiKit571

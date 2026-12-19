@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 import { React, assertSameNode, click, findButton, holdFetch, loadFrontendModule, mount } from './frontendDomHarness.js';
 
 // Issue #576 (REQ-SW-1203): podaci, forma i radnje marketa pripadaju kupcu za kojeg su nastali.
-Object.defineProperty(HTMLElement.prototype, 'options', { configurable: true, get() { return this.querySelectorAll('option'); } });
 
 const source = (rel) => fileURLToPath(new URL(`../../frontend/src/${rel}`, import.meta.url));
 const { Link, Route, Routes } = createRequire(new URL('../../frontend/package.json', import.meta.url))('react-router-dom');
