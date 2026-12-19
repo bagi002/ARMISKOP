@@ -1517,7 +1517,7 @@ database "simulation_army_groups\n(map_cell, move_progress, map_order)\nsimulati
 component "shared/movement\n(unitSpeedPolicy, hexPathfinding A*, territoryAccess,\nmovementStep, zoneOfControl, pocketPolicy, unitOrders,\nillegalStayReturnPolicy REQ-SW-568)" as MovementShared348
 component "Backend kretanje\n(movement/: movementRelationsRepository, unitPositionRepository,\norderTargetResolver, unitOrderRepository, movementTurnRepository;\nmodels/movementTurnModel + auto-povratak sa zabranjene teritorije)" as Movement349
 component "Servisi i API\n(mapUnitsService.buildVisibleMapUnits, movementActionService,\nsimulationMovementController: order, base-city)" as MovementApi347
-component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, MapUnitPanel, MapUnitContextMenu,\nunitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
+component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, MapUnitPanel, MapUnitContextMenu,\nunitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
 component "Frontend stranica vojske\n(ArmyBaseCitySelect, Lokacija, Prikazi na mapi)" as ArmyLocationUi352
 component "Bitke (postojece)\n(simulationBattleRepository, simulationBattleWithdrawalRepository)" as BattleReinforce349
 Movement349 --> MovementShared348

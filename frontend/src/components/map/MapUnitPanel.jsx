@@ -14,7 +14,7 @@ const AIR_ORDERS = ['rebase', 'join_battle'];
 
 // Opis naredjenja na prelazu misem preko dugmeta.
 const ORDER_HINTS = Object.freeze({
-  move: 'Kreni: klikni celiju na mapi. Jedinica ide najkracim putem po dozvoljenoj teritoriji, a kad stigne drzi poziciju.',
+  move: 'Kreni: klikni celiju na mapi. Jedinica ide najkracim putem po dozvoljenoj teritoriji, a kad stigne drzi poziciju. Formacija salje sve svoje jedinice na istu celiju.',
   attack: 'Napadni: klikni neprijateljsku jedinicu (jedinica je prati), grad ili celiju. Na oko 30 km od neprijatelja nastaje bitka.',
   hold: 'Drzi poziciju: jedinica odmah staje i ostaje gdje jeste. Cilj se ne bira.',
   join_battle: 'Pridruzi se bici: klikni ikonu bitke. Jedinica ide do bitke; u krugu bitke ulazi automatski.',
@@ -116,6 +116,7 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
         <MapUnitDeployment key={`${node.id}-${node.deployment?.id ?? 0}`} simulationId={simulationId} node={node} canCommand={canCommand}
           isBusy={units.isBusy} onRun={units.runTask} />
       )}
+      {units.notice ? <p className="form-message warning" role="status">{units.notice}</p> : null}
       {units.message ? <p className="form-message error">{units.message}</p> : null}
       <p className="muted-text map-unit-help">
         {airborneOnly

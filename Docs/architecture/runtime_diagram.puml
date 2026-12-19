@@ -2566,11 +2566,11 @@ participant "executeSimulationNextTurn" as Turn349
 participant "movementTurnRepository + movementTurnModel" as Movement349
 MapUnitsUi351 -> MapUnitsUi351 : klik / Shift-okvir bira jedinice; dugme ili desni klik bira naredjenje i cilj
 MapUnitsUi351 -> Orders347 : POST groups/:groupId/order {type, cilj}
-Orders347 -> Orders347 : polozaji, odnosi rata, dozvoljene celije, cilj, raspored formacije, A* putanje
+Orders347 -> Orders347 : polozaji, odnosi rata, dozvoljene celije, cilj, A* putanje (igrac: sve jedinice na istu celiju REQ-SW-948; general: raspored formacije)
 alt Povlacenje angazovane jedinice
   Orders347 -> Orders347 : withdrawBattleUnits (napusta bitku)
 end
-Orders347 --> MapUnitsUi351 : jedinice mape (putanja, brzina)
+Orders347 --> MapUnitsUi351 : jedinice mape (putanja, brzina) + skipped (koje nisu krenule i zasto)
 Turn349 -> Turn349 : runde bitaka
 Turn349 -> Movement349 : applyMovementTurn
 Movement349 -> Movement349 : assignIllegalStayReturns (REQ-SW-568: sa zabranjene teritorije ka svojoj/prolazu)
