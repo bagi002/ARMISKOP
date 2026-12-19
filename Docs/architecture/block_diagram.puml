@@ -2551,6 +2551,11 @@ component "Vojska (lista kao DataTable, dosije vojske, GameTabs sa povezanim pan
 component "ConfirmProvider (useConfirm -> ConfirmDialog)" as Confirm588
 Army588 --> Dossier587
 Army588 --> Confirm588
+' REQ-SW-1198: otkaz ugovora i brisanje države kroz potvrdu igre (#571)
+component "destructiveConfirmUi\n(describeContractCancel, describeStateDelete; REQ-SW-1198)" as DestructiveConfirm1198
+component "useContractActions.cancel + useStateEditor.remove +\nSimulationStatesPage brisanje (REQ-SW-1198)" as DestructiveActions1198
+DestructiveActions1198 --> DestructiveConfirm1198
+DestructiveActions1198 --> Confirm588 : await confirm(...)
 
 
 ' REQ-SW-589: trziste, kompanije i obrazovanje
