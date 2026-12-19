@@ -6042,6 +6042,10 @@ HudStateSlot953 --> HudPopover953
 ReadinessSummary953 --> HudPopover953
 TurnControl572 --> TurnSlot953
 
+' REQ-SW-1199: jezik dokumenta (#572)
+class IndexHtml1199 <<HTML>> {
+  html lang="sr-Latn"
+}
 ' REQ-SW-571 / REQ-SW-618 / REQ-SW-620: dizajn sistem igre (components/ui; jedan vizuelni jezik)
 package "components/ui (REQ-SW-571, REQ-SW-618, REQ-SW-620)" {
   class GamePanel571 <<React>> {
