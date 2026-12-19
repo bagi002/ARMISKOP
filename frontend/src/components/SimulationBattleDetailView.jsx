@@ -45,7 +45,7 @@ function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionE
       <BattleRoomHeader simulation={simulation} war={war} battle={battle} colors={colors} tiles={buildBattleTiles(battle, rounds)}
         canRename={canAct('attacker') || canAct('defender')} isBusy={isSaving} onRename={actions.renameBattle} />
       {actionError ? <p role="alert" className="so-note is-error">{actionError}</p> : null}
-      <GameTabs tabs={tabs} activeKey={tab} onChange={actions.setActiveTab} label="Prikazi bitke" />
+      <GameTabs tabs={tabs} activeKey={tab} onChange={actions.setActiveTab} label="Prikaži bitke" />
 
       {tab === 'overview' ? (
         <div className="br-grid">

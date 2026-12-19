@@ -8,7 +8,7 @@ function CompanyBusinessHistory({ simulationId, companyId }) {
   const company = record?.companies.find((entry) => entry.id === Number(companyId));
 
   if (error) return <GamePanel><ErrorState message={error} /></GamePanel>;
-  if (isLoading) return <GamePanel><LoadingState message="Ucitavanje poslovanja kroz vreme..." /></GamePanel>;
+  if (isLoading) return <GamePanel><LoadingState message="Učitavanje poslovanja kroz vrijeme…" /></GamePanel>;
   if (!company || record.turns.length === 0) {
     return (
       <GamePanel>

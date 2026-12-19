@@ -17746,3 +17746,54 @@
     polja, je skrivena zajedno sa formacijom; gerila na istom ili susjednom polju i gerila u bitki igračeve strane se
     vide; obična tuđa jedinica i dalje prati običan vidokrug; matična država, osnivač i sponzor uvijek vide svoju
     gerilu; servis magle u Samostalnoj igri skriva udaljenu gerilu igraču i posmatraču, a GM vidi sve.
+
+- id: REQ-SW-1130
+  name: Završna provjera migracije na Politički atlas
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #491, epic #466. Poslije migracije (REQ-SW-951, REQ-SW-959 i Issue-i #486-#490) cijeli frontend se
+    provjerava kao jedna cjelina: varijanta Atlas važi za Središte, državu, ekonomiju, diplomatiju, UN i statistiku,
+    a Štab samo za vojske, ratove i market (uiVariant.js) i za vojne slojeve mape; tokeni postoje u obje teme
+    (Standardna, Roza) i u obje varijante sa dovoljnim kontrastom (uiVariantContrastUi.test.js). Nijedan fajl sa
+    kodom u frontend/src nema više od 200 linija; armyStructureApi.js je podijeljen na zajednički zahtjev
+    (armyApiRequest.js), radnje nad grupama (armyStructureApi.js) i radnje nad naoružanjem (armyWeaponStackApi.js),
+    a stari uvozi iz armyStructureApi.js rade preko ponovnog izvoza. Test uiMigrationAuditUi.test.js čuva granicu
+    od 200 linija, zabranu "transition: all" i tekstualna pravila iz REQ-SW-1133.
+
+- id: REQ-SW-1131
+  name: Sačuvane partije i stari ključevi poslije migracije
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #491. Partija sačuvana prije migracije otvara se bez praznog ili pokvarenog ekrana. Stari URL parametri
+    padaju na važeće vrijednosti: ?tab=education vodi na Narod, stari ?view= ekonomije (overview, income, expense,
+    loans, upkeep, un, contributions) vodi na novu temu i knjigu, a nepoznat tab UN-a, ratova, statistike,
+    ministarstva spoljnih poslova i vojske otvara podrazumijevani prikaz; rute /simulations/:id/economy i
+    /simulations/:id/my-state ostaju. Zapisi u localStorage se normalizuju: pokazivač "Nastavi" na obrisanu ili GM
+    partiju, prazan unos na listi ili neispravan broj pada na najnoviju partiju za igru; oštećen zapis tutorijala
+    ili status nepoznat ovoj verziji (tutorialProgressUi.readProgress) znači da se tutorijal nudi kao za novu
+    partiju; nepoznata tema ili kretanje znače Standardnu temu i puno kretanje. Pokriva
+    savedGameCompatibilityUi.test.js.
+
+- id: REQ-SW-1132
+  name: Smanjeno kretanje i prelazi u cijeloj igri
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #491. Dopuna REQ-SW-959. Sistemski izbor prefers-reduced-motion gasi animacije, prelaze i glatko
+    pomjeranje za sve elemente, isto kao izbor "Smanjeno kretanje" iz Podešavanja (html[data-motion="reduced"]),
+    a ne samo za ui- komponente. Prelazi u stilovima navode svojstva koja se mijenjaju (boja pozadine, ivica,
+    boja teksta) umjesto "transition: all" (paneli UN-a: pregled, odredbe, sastavljanje rezolucije).
+
+- id: REQ-SW-1133
+  name: Tekst Samostalne i Mrežne igre - ijekavica, dijakritika i vlada umjesto AI
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #491. Tekst u fajlovima koje je migracija mijenjala je ijekavica latinicom sa dijakritikom (Učitavanje…,
+    Pokušaj ponovo, Nazad na Središte, Pošalji ponudu, Odluči). U Samostalnoj i Mrežnoj igri država, članica
+    konfederacije, sunarodnička država ili kompanija bez igrača nije "AI": državu vodi "Vlada države" / "njena
+    vlada", a kompaniju "njena uprava" (memberStanceUi, kinSupportUi, stateCommandUi, simulationMarketHistoryUi,
+    confederationBudgetRequestUi, paneli sunarodnika, konfederacije i kompanija). GM alati zadržavaju oznake
+    "Full AI" i "Ručno (GM)" (Issue #520).

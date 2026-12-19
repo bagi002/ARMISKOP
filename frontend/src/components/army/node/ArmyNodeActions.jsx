@@ -74,7 +74,7 @@ function ArmyNodeActions({
       {extraAction}
       <GameButton variant="ghost" title="Naziv (šablon), nadređena grupa, tip i ljudstvo" onClick={() => onEditGroup(node)}>✎ Izmijeni</GameButton>
       {isHolding ? (
-        <GameButton variant="ghost" disabled={!canAddChild} title={canAddChild ? 'Nova grupa ili jedinica ispod ove' : 'Najvise 4 nivoa ispod vojske'} onClick={() => onCreateChild(node)}>
+        <GameButton variant="ghost" disabled={!canAddChild} title={canAddChild ? 'Nova grupa ili jedinica ispod ove' : 'Najviše 4 nivoa ispod vojske'} onClick={() => onCreateChild(node)}>
           + Podgrupa
         </GameButton>
       ) : null}

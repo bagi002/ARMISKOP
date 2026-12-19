@@ -17,7 +17,7 @@ function PeaceAgreementMapDialog({ simulationId, agreement, onClose }) {
   return (
     <WarModalShell kicker="Mirovni sporazum" title={agreement.name} isBusy={false} onClose={onClose}
       className="peace-agreement-map-dialog">
-      {status === 'loading' ? <LoadingState message="Ucitavanje mape..." /> : null}
+      {status === 'loading' ? <LoadingState message="Učitavanje mape…" /> : null}
       {status === 'none' ? <p className="ui-muted">Simulacija nema mapu.</p> : null}
       {status === 'error' ? <p className="so-note is-error" role="alert">Mapa nije ucitana.</p> : null}
       {status === 'ready' && context ? (

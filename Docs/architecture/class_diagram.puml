@@ -14007,4 +14007,32 @@ class MapLegend1151 <<frontend>> {
 }
 FogOfWar616 --> GuerrillaFog1150 : applyFogOfWar -> hideUnspottedGuerrillas
 MapLegend1151 --> GuerrillaFog1150
+
+
+' REQ-SW-1130 / REQ-SW-1131: podjela API-ja vojske i normalizacija sacuvanog stanja (#491)
+class ArmyApiRequest1130 <<module armyApiRequest.js>> {
+  +API_BASE_URL
+  +parseApiResponse(response, fallbackMessage)
+  +armyUrl(simulationId, armyId, suffix)
+  +postArmyAction(url, fallbackMessage, body?)
+}
+class ArmyWeaponStackApi1130 <<module armyWeaponStackApi.js>> {
+  +transferSimulationArmyWeaponStack()
+  +modernizeSimulationArmyWeaponStack()
+  +retireSimulationArmyWeaponStack()
+  +fetchSimulationWeaponModernizationPresets()
+}
+class ArmyStructureApi1130 <<module armyStructureApi.js>> {
+  +createSimulationArmyGroup() ... +disbandSimulationArmyUnit()
+  re-export radnji nad naoruzanjem
+}
+class TutorialProgressUi1131 <<module tutorialProgressUi.js>> {
+  +readProgress(simulationId) : null za ostecen zapis ili nepoznat status
+}
+class ContinueSimulationUi1131 <<module continueSimulationUi.js>> {
+  +pickContinueSimulation(list, lastId) : preskace prazne unose i GM partije
+}
+ArmyStructureApi1130 --> ArmyRequest1130
+ArmyStructureApi1130 ..> ArmyWeaponStackApi1130 : re-export
+ArmyWeaponStackApi1130 --> ArmyRequest1130
 @enduml

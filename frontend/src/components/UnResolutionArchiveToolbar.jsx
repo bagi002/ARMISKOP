@@ -30,7 +30,7 @@ function UnResolutionArchiveToolbar({ filters, counts, total, typeOptions, onCha
           type="search"
           className="un-archive-search"
           aria-label="Pretraga rezolucija"
-          placeholder="Pretraga: broj, naslov, drzava..."
+          placeholder="Pretraga: broj, naslov, država…"
           value={filters.query}
           onChange={(event) => onChange({ query: event.target.value })}
         />
@@ -46,7 +46,7 @@ function UnResolutionArchiveToolbar({ filters, counts, total, typeOptions, onCha
             </option>
           ))}
         </select>
-        <select value={filters.sort} onChange={(event) => onChange({ sort: event.target.value })} aria-label="Redosled">
+        <select value={filters.sort} onChange={(event) => onChange({ sort: event.target.value })} aria-label="Redoslijed">
           {ARCHIVE_SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

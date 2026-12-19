@@ -118,15 +118,18 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Smanjeno kretanje (REQ-SW-959, REQ-SW-1132): sistemski izbor i izbor iz Podešavanja važe za cijelu igru i
+   prikazuju završno stanje bez prelaza. */
 @media (prefers-reduced-motion: reduce) {
-  [class^='ui-'],
-  [class*=' ui-'] {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
     transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
-/* Smanjeno kretanje iz Podešavanja (REQ-SW-959): isto kao sistemski izbor, za cijelu igru. */
 :root[data-motion='reduced'] *,
 :root[data-motion='reduced'] *::before,
 :root[data-motion='reduced'] *::after {

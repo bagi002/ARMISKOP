@@ -23,7 +23,7 @@ function summaryItems(summary, simulationId) {
     } : null,
     Number(counts.pendingDecisions) > 0 ? {
       key: 'decisions', tone: 'bad', title: plural(Number(counts.pendingDecisions), 'odluka vlade čeka', 'odluke vlade čekaju'),
-      detail: 'Ministri i AI države traže tvoju potvrdu prije sljedećeg poteza.', action: { label: 'Odluci', command: 'dispatch' }
+      detail: 'Ministri i vlade drugih država traže tvoju potvrdu prije sljedećeg poteza.', action: { label: 'Odluči', command: 'dispatch' }
     } : null,
     Number(counts.proposalsAwaiting) > 0 ? {
       key: 'proposals', tone: 'warn', title: plural(Number(counts.proposalsAwaiting), 'predlog traži tvoj pristanak', 'predloga traže tvoj pristanak'),

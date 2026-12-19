@@ -7,7 +7,7 @@ const SCREEN_ROUND_LABELS = Object.freeze({ ...ROUND_STATUS_LABELS, pending: 'Č
 
 // Pregovori o miru u UI-ju (REQ-SW-609): koraci lanca rundi, sazetak uslova i popunjavanje carobnjaka za kontra-ponudu.
 
-const SCOPE_LABELS = Object.freeze({ ceasefire: 'Prekid vatre', partial: 'Djelimican mir', comprehensive: 'Sveobuhvatan mir' });
+const SCOPE_LABELS = Object.freeze({ ceasefire: 'Prekid vatre', partial: 'Djelimičan mir', comprehensive: 'Sveobuhvatan mir' });
 const PRINCIPLE_LABELS = Object.freeze({
   exchange: 'razmjena okupiranog', uti_possidetis: 'zadržava se osvojeno', status_quo_ante: 'vraćanje okupiranog', manual: 'ručno po zonama'
 });

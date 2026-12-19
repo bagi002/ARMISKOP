@@ -133,7 +133,7 @@ function AssignTerritoryModal({
           </label>
         </div>
 
-        {mapState.status === 'loading' ? <LoadingState message="Ucitavanje mape..." /> : null}
+        {mapState.status === 'loading' ? <LoadingState message="Učitavanje mape…" /> : null}
         {mapState.status === 'none' ? <p className="form-message error">Simulacija nema mapu.</p> : null}
         {mapState.status === 'error' ? <p className="form-message error">{mapState.error}</p> : null}
         {mapState.status === 'ready' && context ? (

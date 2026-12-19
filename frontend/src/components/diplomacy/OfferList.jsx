@@ -4,7 +4,7 @@ import { Chip, GameButton } from '../ui';
 
 // Ponude, ultimatumi i pozivi u rat kao depese (REQ-SW-371, REQ-SW-576): primalac bira Prihvati ili Odbij,
 // posiljalac Povuci; GM moze sve. Status je cip (ceka / prihvacena / odbijena).
-function OfferList({ offers, names, cityNames = null, access, busy, selectedId = null, onAnswer, emptyText = 'Nema ponuda na cekanju.' }) {
+function OfferList({ offers, names, cityNames = null, access, busy, selectedId = null, onAnswer, emptyText = 'Nema ponuda na čekanju.' }) {
   if (!offers?.length) return <p className="ui-muted">{emptyText}</p>;
   return (
     <ul className="diplomacy-list">

@@ -21,7 +21,7 @@ function ContractAllocationLoader({ simulationId, contract, variant = 'inline', 
 
   if (isDone) return <ProcurementNotice tone="green">Raspored je sacuvan; isporuke idu u izabrane jedinice.</ProcurementNotice>;
   if (loadError) return <ErrorState title="Jedinice nisu ucitane" message={loadError} />;
-  if (!groups) return <LoadingState message="Ucitavanje jedinica vojske..." />;
+  if (!groups) return <LoadingState message="Učitavanje jedinica vojske…" />;
   return (
     <ArmyContractAllocation simulationId={simulationId} contract={contract} groups={groups} variant={variant}
       onDone={() => (onDone ? onDone() : setIsDone(true))} onLater={onLater} />

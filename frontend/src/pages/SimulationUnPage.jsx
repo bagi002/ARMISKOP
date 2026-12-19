@@ -27,7 +27,7 @@ function SimulationUnPage() {
     };
   }, [simulationId, attempt]);
 
-  if (isLoading) return <LoadingState message="Ucitavanje UN modula..." />;
+  if (isLoading) return <LoadingState message="Učitavanje UN modula…" />;
   if (error) return <ErrorState title="UN modul nije dostupan" message={error}
     onRetry={() => setAttempt((current) => current + 1)} />;
   if (!simulation?.unOrganization) {
@@ -35,7 +35,7 @@ function SimulationUnPage() {
       <EmptyState
         title="UN modul nije dostupan"
         message="Partija još nema organizaciju Ujedinjenih nacija."
-        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>}
+        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>}
       />
     );
   }

@@ -7,7 +7,7 @@ import RelationForecast from './RelationForecast';
 
 function EmbassyPanel({ simulationId, senderId, hostId, onChanged }) {
   const { record, error, busy, act } = useEmbassy(simulationId, senderId, hostId);
-  if (!record) return error ? <ErrorState message={error} /> : <LoadingState message="Ucitavanje ambasade..." />;
+  if (!record) return error ? <ErrorState message={error} /> : <LoadingState message="Učitavanje ambasade…" />;
 
   const run = async (...args) => {
     await act(...args);

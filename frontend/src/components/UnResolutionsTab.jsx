@@ -13,10 +13,10 @@ function UnResolutionsTab({ unOrganization, isBusy, actions, activeSection, onSe
   const pendingResolutions = unOrganization.resolutions.filter((resolution) => resolution.status === 'pending');
   const decidedResolutions = unOrganization.resolutions.filter((resolution) => resolution.status !== 'pending');
   const navigationItems = [
-    { key: 'votes', label: 'Glasanja', hint: 'Otvoreni predlozi i glasacki listici', count: pendingResolutions.length,
+    { key: 'votes', label: 'Glasanja', hint: 'Otvoreni predlozi i glasački listici', count: pendingResolutions.length,
       isAttention: pendingResolutions.length > 0 },
-    { key: 'composer', label: 'Novi predlog', hint: 'Nova rezolucija, izmena ili ukidanje' },
-    { key: 'archive', label: 'Arhiva', hint: 'Usvojene, odbijene, izmenjene i ukinute odluke', count: decidedResolutions.length }
+    { key: 'composer', label: 'Novi predlog', hint: 'Nova rezolucija, izmjena ili ukidanje' },
+    { key: 'archive', label: 'Arhiva', hint: 'Usvojene, odbijene, izmijenjene i ukinute odluke', count: decidedResolutions.length }
   ];
 
   const panels = {
@@ -51,10 +51,10 @@ function UnResolutionsTab({ unOrganization, isBusy, actions, activeSection, onSe
     <div className="un-tab-panel un-workspace">
       <UnWorkspaceHead
         eyebrow="Rezolucije"
-        title="Odluke skupstine"
+        title="Odluke skupštine"
         description="Glasaj o otvorenim predlozima, pripremi novi predlog ili pregledaj istoriju odluka."
       >
-        <UnWorkspaceNav label="Radne celine rezolucija" items={navigationItems} activeItem={activeSection} groupId={groupId} onSelect={onSectionChange} />
+        <UnWorkspaceNav label="Radne cjeline rezolucija" items={navigationItems} activeItem={activeSection} groupId={groupId} onSelect={onSectionChange} />
       </UnWorkspaceHead>
 
       <GameTabPanels tabs={navigationItems} groupId={groupId} activeKey={activeSection}

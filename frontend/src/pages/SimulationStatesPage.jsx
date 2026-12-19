@@ -104,7 +104,7 @@ function SimulationStatesPage() {
       return;
     }
     const isConfirmed = globalThis.confirm(
-      `Obrisi drzavu "${stateToEdit.name}"?\n\nDozvoljeno je samo ako drzava nema vojske i nema teritorije.`
+      `Obriši državu "${stateToEdit.name}"?\n\nDozvoljeno je samo ako država nema vojske i nema teritorije.`
     );
     if (!isConfirmed) {
       return;

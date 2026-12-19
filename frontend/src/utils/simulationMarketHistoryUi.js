@@ -1,14 +1,14 @@
 import { resolveCurrentMonthName } from './simulationDate';
 
 const withdrawalReasonLabels = {
-  manual: 'Rucno povuceno',
-  automatic: 'Automatski povuceno',
-  ai_bot_stale: 'AI bot: zastarelo',
-  ai_bot_balance: 'AI bot: balans',
-  ai_bot_rotation: 'AI bot: osvezenje',
-  ai_bot_upgrade: 'AI bot: nova verzija',
-  ai_bot_rebalance: 'AI bot: rebalans ponude',
-  ai_bot_market_performance: 'AI bot: slab trzisni ucinak'
+  manual: 'Ručno povučeno',
+  automatic: 'Automatski povučeno',
+  ai_bot_stale: 'Odluka kompanije: zastarjelo',
+  ai_bot_balance: 'Odluka kompanije: balans',
+  ai_bot_rotation: 'Odluka kompanije: osvježenje',
+  ai_bot_upgrade: 'Odluka kompanije: nova verzija',
+  ai_bot_rebalance: 'Odluka kompanije: rebalans ponude',
+  ai_bot_market_performance: 'Odluka kompanije: slab tržišni učinak'
 };
 
 function formatMarketInGameDate(year, month) {
@@ -35,7 +35,7 @@ function formatMarketWithdrawnDate(withdrawnYear, withdrawnMonth) {
 }
 
 function resolveMarketWithdrawalReasonLabel(reason) {
-  return withdrawalReasonLabels[reason] ?? 'Povuceno';
+  return withdrawalReasonLabels[reason] ?? 'Povučeno';
 }
 
 export { formatMarketListedDate, formatMarketWithdrawnDate, resolveMarketWithdrawalReasonLabel };

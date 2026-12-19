@@ -49,7 +49,7 @@ function UniversitiesWorldTable({ simulationId, universities, sort, direction, r
   return (
     <DataTable columns={columns} rows={universities} sort={resolveTableSort(UNIVERSITY_TABLE_COLUMNS, sort, direction)}
       onSortChange={(columnKey) => onSortChange(sortKeyOfColumn(UNIVERSITY_TABLE_COLUMNS, columnKey))}
-      label="Univerziteti sveta" emptyTitle="Nema univerziteta" />
+      label="Univerziteti svijeta" emptyTitle="Nema univerziteta" />
   );
 }
 

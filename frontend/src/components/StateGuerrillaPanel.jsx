@@ -52,7 +52,7 @@ function StateGuerrillaPanel({ simulationId, state }) {
   }, [load]);
 
   if (!record) {
-    return <section className="panel-card guerrilla-panel">{error ? <ErrorState message={error} /> : <LoadingState message="Ucitavanje..." />}</section>;
+    return <section className="panel-card guerrilla-panel">{error ? <ErrorState message={error} /> : <LoadingState message="Učitavanje…" />}</section>;
   }
 
   const toggle = async (groupIds, enabled) => {

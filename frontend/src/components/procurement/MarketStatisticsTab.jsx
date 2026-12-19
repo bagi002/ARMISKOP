@@ -31,7 +31,7 @@ function MarketStatisticsTab({ simulationId }) {
   const [shareCategory, setShareCategory] = useState('all');
 
   if (error) return <ErrorState title="Statistika trzista nije ucitana" message={error} />;
-  if (isLoading) return <LoadingState message="Ucitavanje statistike trzista..." />;
+  if (isLoading) return <LoadingState message="Učitavanje statistike tržišta…" />;
   if (record.turns.length === 0) {
     return <EmptyState title="Jos nema statistike" message="Statistika trzista se pojavljuje posle sledeceg poteza sa kompanijama." />;
   }

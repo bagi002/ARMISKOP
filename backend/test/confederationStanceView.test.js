@@ -73,7 +73,8 @@ test('UI: opis zona i kartica stava clanica', () => {
   assert.equal(ui.describeDesire(80).label, 'Separatisticka');
   assert.equal(ui.formatBias(-40), '-40');
   assert.equal(ui.biasPosition(0), 50);
-  assert.equal(ui.describeControl({ hasPlayer: true }).label, 'Igrac');
+  assert.equal(ui.describeControl({ hasPlayer: true }).label, 'Igrač');
+  assert.equal(ui.describeControl({ hasPlayer: false }).label, 'Vlada države');
 
   const Card = frontend('components/diplomacy/ConfederationMembersStanceCard.jsx').default;
   const member = {
@@ -87,7 +88,8 @@ test('UI: opis zona i kartica stava clanica', () => {
   assert.match(html, /Stav clanica/);
   assert.match(html, /Republika Srpska/);
   assert.match(html, /75% · Separatisticka/);
-  assert.match(html, />AI</);
+  assert.match(html, />Vlada države</);
+  assert.doesNotMatch(html, />AI</);
   assert.match(html, /Stalan stav/);
   assert.doesNotMatch(html, /Raspored/);
   assert.match(html, /Ova drzava/);
@@ -113,8 +115,8 @@ test('UI: panel clanice bez klizaca i pregled KF', () => {
   assert.match(html, /stalan stav/);
   assert.doesNotMatch(html, /Raspored|raspored/);
   assert.match(html, /Stav KF prema tebi/);
-  assert.match(html, /moc u pregovorima 42%/);
-  assert.match(html, /KF sada nudi: samo budzet/);
+  assert.match(html, /moć u pregovorima 42%/);
+  assert.match(html, /KF sada nudi: samo budžet/);
   assert.match(html, /Zabranjeno od KF/);
   assert.match(html, /Najvise 500 vojnika/);
 

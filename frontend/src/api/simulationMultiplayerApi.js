@@ -3,22 +3,22 @@ import { requestWarApi } from './simulationWarsApiClient';
 const base = (simulationId) => `/simulations/${simulationId}/multiplayer`;
 
 function fetchMultiplayerStatus(simulationId) {
-  return requestWarApi(`${base(simulationId)}/status`, { fallbackMessage: 'Stanje igraca trenutno nije dostupno.' });
+  return requestWarApi(`${base(simulationId)}/status`, { fallbackMessage: 'Stanje igrača trenutno nije dostupno.' });
 }
 
 function markPlayerReady(simulationId) {
-  return requestWarApi(`${base(simulationId)}/ready`, { method: 'POST', body: {}, fallbackMessage: 'Spremnost nije zabelezena.' });
+  return requestWarApi(`${base(simulationId)}/ready`, { method: 'POST', body: {}, fallbackMessage: 'Spremnost nije zabilježena.' });
 }
 
 function markPlayerNotReady(simulationId) {
-  return requestWarApi(`${base(simulationId)}/ready`, { method: 'DELETE', fallbackMessage: 'Spremnost nije povucena.' });
+  return requestWarApi(`${base(simulationId)}/ready`, { method: 'DELETE', fallbackMessage: 'Spremnost nije povučena.' });
 }
 
 function answerProposal(simulationId, proposalId, answer) {
   return requestWarApi(`${base(simulationId)}/proposals/${proposalId}/${answer}`, {
     method: 'POST',
     body: {},
-    fallbackMessage: 'Odgovor na predlog nije sacuvan.'
+    fallbackMessage: 'Odgovor na predlog nije sačuvan.'
   });
 }
 
@@ -42,7 +42,7 @@ function releaseSeat(simulationId, playerId) {
 
 // Panel "Moja drzava" na Stabu (REQ-SW-584): otvorene stavke i ratovi drzava igraca.
 function fetchCommandSummary(simulationId) {
-  return requestWarApi(`${base(simulationId)}/command-summary`, { fallbackMessage: 'Stanje mojih drzava trenutno nije dostupno.' });
+  return requestWarApi(`${base(simulationId)}/command-summary`, { fallbackMessage: 'Stanje mojih država trenutno nije dostupno.' });
 }
 
 // Jednokratni prelaz sa konfederacije na AI republiku (REQ-SW-612).

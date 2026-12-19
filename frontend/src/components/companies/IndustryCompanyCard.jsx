@@ -34,7 +34,7 @@ function IndustryCompanyCard({ detailPath, company }) {
         <strong>{formatPercent(company.goalScore, 0)}</strong>
       </div>
       <details className="companies-card-details">
-        <summary>Strategija i pozicija na trzistu</summary>
+        <summary>Strategija i pozicija na tržištu</summary>
         <p>{company.missionTitle}</p>
         <p className="companies-card-line">
           <span className="ui-muted">Tehnologija: </span>
@@ -42,10 +42,10 @@ function IndustryCompanyCard({ detailPath, company }) {
         </p>
         <p className="companies-card-line">
           <span className="ui-muted">Udeli: </span>
-          {shares.map(([category, share]) => `${categoryLabel(category)} ${formatPercent(share, 0)}`).join(' · ') || 'jos bez prodaje'}
+          {shares.map(([category, share]) => `${categoryLabel(category)} ${formatPercent(share, 0)}`).join(' · ') || 'još bez prodaje'}
         </p>
         {company.focus ? (
-          <p className="companies-card-focus"><span className="ui-muted">Poslednja sjednica: </span>{company.focus}</p>
+          <p className="companies-card-focus"><span className="ui-muted">Posljednja sjednica: </span>{company.focus}</p>
         ) : null}
       </details>
       <Link className="companies-card-link" to={detailPath}>Otvori kompaniju <span aria-hidden="true">→</span></Link>

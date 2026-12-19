@@ -82,7 +82,7 @@ function StateNameCell({ state, confederationTagStyles, href }) {
         <StateOwnerChip stateId={state.id} />
         {access ? <Chip>{access}</Chip> : null}
         {state.aiGoverned && canUseGmTools ? (
-          <span className="state-badge ai-governed" title="AI premijer i ministri: sve opcije upravljanja ukljucene">
+          <span className="state-badge ai-governed" title="AI premijer i ministri: sve opcije upravljanja uključene">
             AI
           </span>
         ) : null}
@@ -104,9 +104,9 @@ function countColumn(key, label) {
 function buildColumns(confederationTagStyles, detailPath) {
   return [
     { key: 'name', label: 'Naziv', sortable: true, longText: true, rowHeader: true, render: (state) => <StateNameCell state={state} href={detailPath(state)} confederationTagStyles={confederationTagStyles} /> },
-    { key: 'startingBudgetEur', label: 'Budzet', sortable: true, render: (state) => formatBudget(state.startingBudgetEur) },
+    { key: 'startingBudgetEur', label: 'Budžet', sortable: true, render: (state) => formatBudget(state.startingBudgetEur) },
     { key: 'territoryKm2', label: 'Teritorija', sortable: true, render: (state) => formatTerritory(state.territoryKm2) },
-    { key: 'population', label: 'Stanovnistvo', sortable: true, render: (state) => formatRoundedNumber(state.population ?? 0) },
+    { key: 'population', label: 'Stanovništvo', sortable: true, render: (state) => formatRoundedNumber(state.population ?? 0) },
     { key: 'points', label: 'Poeni', sortable: true, render: (state) => formatPoints(state.points) },
     { key: 'activeSoldierCount', label: 'Aktivni vojnici', sortable: true, render: (state) => formatRoundedNumber(state.activeSoldierCount ?? 0) },
     { key: 'formationSoldierCount', label: 'Rez. sastav', sortable: true, render: (state) => formatRoundedNumber(state.formationSoldierCount ?? 0) },
@@ -119,7 +119,7 @@ function buildColumns(confederationTagStyles, detailPath) {
   ];
 }
 
-const rowProps = () => ({ title: 'Otvori stranicu drzave' });
+const rowProps = () => ({ title: 'Otvori stranicu države' });
 
 function SimulationStatesTable({ states, allStates, searchParams, setSearchParams, detailPath, onStateOpen }) {
   const confederationTagStyles = useMemo(() => buildConfederationTagStyleMap(allStates), [allStates]);
@@ -130,7 +130,7 @@ function SimulationStatesTable({ states, allStates, searchParams, setSearchParam
     <DataTable
       className="states-table"
       wrapClassName="states-table-wrap"
-      label="Drzave u simulaciji"
+      label="Države u simulaciji"
       columns={columns}
       rows={sortRows(states, columns, sort)}
       sort={sort}
@@ -138,7 +138,7 @@ function SimulationStatesTable({ states, allStates, searchParams, setSearchParam
       onSelect={onStateOpen}
       rowClassName={() => 'state-row'}
       rowProps={rowProps}
-      emptyTitle="Nema drzava"
+      emptyTitle="Nema država"
       emptyMessage={allStates.length ? 'Nijedna država ne odgovara pretrazi.' : 'Partija još nema država.'}
     />
   );
