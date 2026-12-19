@@ -53,6 +53,7 @@ Za svaki dobijeni prompt zahtjev, AI agent mora izvršiti sledeće korake u nave
 - Svaki izmenjeni requirement se vraća na status "In Review".
 - AI piše samo softverske requirements i arhitekturu/dizajn; čovek može pisati i high-level.
 - AI sme da promeni status high-level requirementa u "In Review" ako je menjao povezane softverske requirements, ali ne sme da menja sadržaj.
+- **Izgled igre:** svaki novi ili preuređeni ekran prati `Docs/stil/komandni-sto.md` (REQ-002, REQ-SW-1283). Pročitaj ga prije rada na frontendu.
 - Ne treba da psotoje veliki fajlovi u sistemu treba odrzavati mkodularni kod
 - **Odmah komituj:** cim se zavrsi jedna izmjena (fix, requirement, Issue), AI agent je odmah komituje (jedan commit po Issue-u).
 - **Nikad ne brisi tudji rad:** bez `git reset --hard`, force-push koji prepisuje historiju, `checkout --` / `clean` / `stash drop` nad tudjim izmjenama. Grane sa `dev`, PR u `dev`. Vidi `CONTRIBUTING.md`.

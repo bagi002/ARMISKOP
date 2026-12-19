@@ -52,3 +52,7 @@
 [data-izgled="komanda"] .depese { flex: none; white-space: nowrap; }
 [data-izgled="komanda"] .spisak li { gap: 10px; }
 [data-izgled="komanda"] .spisak .simbol { width: 34px; height: 23px; }
+[data-izgled="komanda"] .dosije :is(.dva, .ponuda, .mirna) { margin-inline: 18px; }
+[data-izgled="komanda"] .dosije header { padding-inline: 20px; }
+[data-izgled="komanda"] .dosije .dva { gap: 18px; }
+[data-izgled="komanda"] .ekonomija aside .spisak, [data-izgled="komanda"] .ekonomija aside > p { margin: 0; }

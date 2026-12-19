@@ -4,9 +4,9 @@ Otvori [index.html](./index.html) u pregledaču. Svijetla traka na vrhu nije dio
 
 Sva tri pravca čitaju iste podatke iz partije Balkan 1950, potez 210: 15 država, tri otvorene ponude i pet kasa. Za probu su dodati ministar odbrane, dvije uključene smjernice, nacrt smjernice, igrači mrežne igre i duga imena.
 
-## Preporuka
+## Usvojeni pravac
 
-**Komandni sto.** Vlasnik je 19.12.2026. prepustio izbor, uz uslov da igra izgleda kao strateška i da nema dugih, jednoličnih stranica sa skrolom. Konačnu potvrdu daje pregledom probe.
+**Komandni sto.** Vlasnik ga je potvrdio 19.12.2026, uz uslov da igra izgleda kao strateška i da nema dugih, jednoličnih stranica sa skrolom.
 
 - **Bez skrola na 1366 × 768.** Sva četiri ekrana staju cijela, i sa dugim imenima i bez otvorenih odluka.
 - **Svaki ekran ima svoj lik.** Središte je mapa sa redom odluka, Odnosi su registar i dosije u boji izabrane države, Ekonomija je obračun sa trakom podjele priliva, Odbrana su smjernice sa važećim pravilom i nacrtom u istom redu.
@@ -18,7 +18,7 @@ Terenski atlas (raniji prijedlog u sadašnjim bojama) i Radni dosije ostaju u pr
 
 ### Šta je vlasnik odbio
 
-Reljef Balkana, jednolične zelene podloge, crtane marke i naslikane scene. Ni jedno od toga nije ostalo u preporučenom pravcu.
+Reljef Balkana, jednolične zelene podloge, crtane marke i naslikane scene. Ni jedno od toga nije ostalo u usvojenom pravcu.
 
 ## Mapa
 
@@ -62,43 +62,25 @@ U ovoj partiji kasi Vojska nedostaje 124.189 EUR, a Središte i zaglavlje držav
 - **Bez odluke:** Središte kaže da ništa ne čeka, pokazuje prvi sljedeći rok i vodi u sporazume.
 - **Duga imena:** nazivi do 52 znaka prelaze u drugi red i radnja ostaje vidljiva.
 - **Završeno raspuštanje konfederacije (#620):** nalazi se samo u Arhivi, kao sklopljen red.
-- **1920 × 1080 i uvećanje 125%:** nema vodoravnog pomjeranja stranice. Glavna radnja je vidljiva na svim probnim ekranima. Na 125% sa dugim imenima lista u Odnosima se pomjera 5 px.
+- **1920 × 1080 i uvećanje 125%:** nema vodoravnog pomjeranja stranice. Glavna radnja je vidljiva na svim probnim ekranima. Na 125% sa dugim imenima lista u Odnosima se pomjera 7 px.
 - **Uvećanje 150%:** stranica se pomjera vodoravno 179 px. To treba riješiti u #625.
 - **Kontrast teksta:** najmanje 4,59:1 u Komandnom stolu, 4,88:1 u Atlasu i 6,89:1 u Dosijeu. Boje su u Komandnom stolu računate nad najsvjetlijim dijelom ploče, a zaglavlje dosijea nad bojama svih 15 država.
 - **Tastatura:** meni se otvara tipkom Enter, Esc ga zatvara i vraća fokus na ulaz. Pretraga zadržava fokus dok se registar sužava.
 
 Roza tema nije prikazana u probi.
 
-## Prijedlog izmjene REQ-002
+## Pravila stila
 
-Sadržaj high-level zahtjeva mijenja vlasnik, pa `high_level_requirements.yaml` nije diran. Uz Komandni sto predlaže se ovaj tekst:
-
-```yaml
-    Aplikacija treba da ima ozbiljan i moderan desktop dizajn, samo za PC, bez prilagođavanja mobilnim uređajima.
-    - Samostalna i obična Mrežna igra imaju isti okvir: gornju traku sa ulazima Središte, Mapa, Država, Vojska i Svijet,
-      stanjem partije i krajem poteza odnosno spremnošću.
-    - Središte prikazuje postojeću mapu partije i red odluka po roku. Izgled nije vezan za jednu mapu ili scenario.
-    - Radni ekran počinje predmetom koji traži odluku. Rok, posljedica i glavna radnja su u prvom prikazu na 1366 × 768.
-      Završeni poslovi su u arhivi.
-    - Izmjena se prikazuje uporedo: šta važi sada i šta je nacrt, prije potvrde.
-    - Radni ekran na 1366 × 768 staje bez listanja cijele stranice. Liste se pomjeraju samo kad podataka ima više nego mjesta.
-    - Podloge su tamne, kaki-grafitne, u slojevima: udubljene tabele, ploče i uzdignute komande. Tekst je u papirnom tonu.
-      Narandžasta označava glavnu radnju i izbor, a crvena rat, gubitke i greške.
-    - Kase, smjernice, sporazumi i jedinice koriste isti jezik taktičkih simbola u okviru.
-    - Status uz boju uvijek ima tekst ili ikonu. Boje država ostaju iz scenarija.
-    - Naslovi, glavni meni i veliki iznosi koriste Barlow Condensed, sav ostali tekst Source Sans 3. Dugmad i natpisi nisu ispisani velikim slovima.
-      Fontovi se isporučuju uz igru i rade bez interneta.
-    - Roza tema ostaje dostupna. Hronika zadržava novinski format.
-```
+Usvojena pravila su u [Docs/stil/komandni-sto.md](../../Docs/stil/komandni-sto.md). Novi tekst REQ-002 je upisan u `high_level_requirements.yaml` uz odobrenje vlasnika, a prelazak ekrana prati REQ-SW-1283.
 
 ## Odluka vlasnika
 
 | Pitanje | Odluka |
 | --- | --- |
-| Pravac | izbor prepušten 19.12.2026, izabran Komandni sto; čeka potvrdu na probi |
+| Pravac | Komandni sto, potvrđen 19.12.2026. |
 | Jednolične zelene podloge, marke, naslikane scene | odbijene 19.12.2026. |
 | Duge stranice sa skrolom | ne smiju ostati, 19.12.2026. |
-| Izmjena REQ-002 | čeka |
+| Izmjena REQ-002 | odobrena 19.12.2026. |
 | Reljefna podloga Balkana | odbijena 19.12.2026. |
 | Preuređenje postojećih mapa | ne radi se, 19.12.2026. |
 
