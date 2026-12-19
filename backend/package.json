@@ -1,12 +1,13 @@
 {
   "name": "armiskop-backend",
-  "version": "2.1.6",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test": "node --test",
+    "test:ui-release": "node --test test/komandaStyleUi.test.js test/uiModulesUi.test.js test/uiKitStatesUi.test.js test/uiMigrationAuditUi.test.js test/stylesConsolidation.test.js test/localFontsUi.test.js test/gameFrameUi.test.js test/savedGameCompatibilityUi.test.js test/partyEntryUi.test.js test/stateLedgerShortcuts.test.js test/tutorialShortcutsPauseUi.test.js test/multiplayerStatusPolling.test.js test/relationsPage.test.js",
     "migrate:weapon-health": "node scripts/migrateWeaponHealthAndRestoreBattle12.js --apply",
     "migrate:weapon-pricing": "node scripts/migrateWeaponPricing.js --apply"
   },

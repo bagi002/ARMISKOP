@@ -71,27 +71,35 @@ function hasGlyph(cmap, codePoint) {
 }
 
 test('lokalni fontovi postoje i imaju č, ć, š, ž, đ, velika slova i cifre', () => {
-  assert.equal(fontFiles.length, 3);
+  assert.equal(fontFiles.length, 7);
   assert.deepEqual(fontFiles.toSorted(), readdirSync(FONTS).filter((name) => name.endsWith('.woff2')).toSorted());
+  // Barlow Condensed dolazi u dva podskupa (latin i latin-ext), pa se slova traze u oba zajedno (REQ-SW-1284).
+  const faces = new Map();
   for (const file of fontFiles) {
-    const buffer = readFileSync(new URL(file, FONTS));
-    const cmap = readCmap(buffer);
-    assert.deepEqual([...REQUIRED].filter((letter) => !hasGlyph(cmap, letter.codePointAt(0))), [], file);
-    assert.equal(hasGlyph(cmap, 0x4e00), false, 'citac prepoznaje znak koji font nema');
+    const face = file.replace(/-latin(-ext)?\.woff2$/, '');
+    faces.set(face, [...(faces.get(face) ?? []), file]);
+  }
+  assert.equal(faces.size, 5);
+  for (const [face, files] of faces) {
+    const cmaps = files.map((file) => readCmap(readFileSync(new URL(file, FONTS))));
+    assert.deepEqual([...REQUIRED].filter((letter) => !cmaps.some((cmap) => hasGlyph(cmap, letter.codePointAt(0)))), [], face);
+    assert.equal(cmaps.some((cmap) => hasGlyph(cmap, 0x4e00)), false, 'citac prepoznaje znak koji font nema');
   }
 });
 
 test('ukupna veličina fontova ostaje razumna', () => {
   const bytes = fontFiles.reduce((sum, file) => sum + readFileSync(new URL(file, FONTS)).length, 0);
-  assert.ok(bytes < 400_000, `${bytes} B`);
+  // Granica je podignuta sa 400 na 450 kB zbog Barlow Condensed 600 i 700 (74 kB, REQ-SW-1284).
+  assert.ok(bytes < 450_000, `${bytes} B`);
 });
 
-test('OFL licence su isporučene uz oba fonta', () => {
+test('OFL licence su isporučene uz sve fontove', () => {
   for (const name of ['SourceSans3-OFL.txt', 'SourceSerif4-OFL.txt']) {
     const text = readFileSync(new URL(name, FONTS), 'utf8');
     assert.match(text, /SIL OPEN FONT LICENSE/i);
     assert.match(text, /Adobe/);
   }
+  assert.match(readFileSync(new URL('BarlowCondensed-OFL.txt', FONTS), 'utf8'), /SIL OPEN FONT LICENSE/i);
 });
 
 test('index.html i CSS ne učitavaju ništa sa interneta', () => {

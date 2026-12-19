@@ -7372,6 +7372,14 @@
     pokrivanja teritorije drzave — kopnene formacije dijele teritoriju samo
     medju sobom, a vazdusne samo medju sobom (npr. dvije kopnene brigade
     dijele cijelu SFRJ, dok jedna vazdusna brigada sama pokriva cijelu SFRJ).
+    Issue #678: samostalna PVO formacija (holding sa unitType air_defense na
+    vrhu drzave) ima svoj nezavisan domen pokrivanja, odvojen i od kopnenih
+    i od vazdusnih formacija; PVO unutar kopnene formacije ostaje u njenoj zoni.
+    Issue #680: svaka jedinica je u svojoj zoni i u zoni svake nadredjene
+    formacije (npr. svi bataljoni brigade su u zoni brigade). Rast zone
+    formacije polazi iz svih celija na kojima stoje njene jedinice, ne samo
+    iz tezista; celiju koju dijele jedinice dvije formacije dobija jaca.
+    Jedinica van teritorije drzave ostaje van zone.
 
 - id: REQ-SW-352
   name: Lokacija jedinica na stranici vojske
@@ -14126,10 +14134,10 @@
     GitHub type Task|Bug|Feature i priority label Urgent|High|Medium|Small.
     Grane: main (stabilna) i dev (integracija); feature/fix grane od dev sa
     smislenim imenom po temi/Issue-u (ne cursor/... / ne ime agenta u grani —
-    agent samo u opisu PR-a); PR u dev; periodican merge dev→main (samo covek).
+    agent samo u opisu PR-a); PR u dev. Izdanje ide kroz PR iz dev u main, uz tag na spojenom commitu.
     Jedan commit po Issue-u; jedan PR moze pokriti vise Issue-a.
     Svaki PR mora u title/body linkovati bar jedan Issue preko Fixes #N /
-    Closes #N (merge auto-zatvara). Naslovi/tijela Issue-a i PR-a, commit
+    Closes #N. Poslije spajanja, agent zatvara riješeni Issue uz vezu do PR-a ako je još otvoren. Naslovi/tijela Issue-a i PR-a, commit
     poruke i PR review komentari moraju biti na srpskom; pri review-u agent
     azurira type/priority i statusne biljeske na povezanim Issue-ima po
     potrebi. Agent označava ishod pregleda na PR-u. Oznaka „Pregled: potrebna
@@ -14142,9 +14150,10 @@
     PR ima najviše jednu od te tri oznake.
     Agent je ažurira poslije ponovnog pregleda. Pri provjeri uklanja oznaku
     spremnosti ako se commit promijenio ili obavezni CI još nije prošao.
-    Agent otvara PR, ali nikad ne zatvara i nikad ne merge-uje PR. Zabranjen reset --hard /
-    force-push / discard tudjeg rada. GitHub Actions CI na PR (backend npm test,
-    frontend npm run build) mora proci. start.sh uvijek ispisuje verziju iz
+    Agent otvara i spaja PR, ažurira tikete i objavljuje zadato izdanje bez zasebnog odobrenja vlasnika.
+    Zabranjen reset --hard / force-push / discard tuđeg rada. Agent evidentira GitHub Actions provjere
+    (backend test i frontend build). Ako infrastruktura ne pokrene poslove, agent bilježi uzrok i
+    rezultate dostupnih lokalnih provjera i nastavlja rad. start.sh uvijek ispisuje verziju iz
     main grane (fajl VERSION preko origin/main), ne sa lokalnog checkout-a.
     Dokumentacija: CONTRIBUTING.md i AGENTS.md. Migracija: migrate +
     applyMigratedIssueMeta skripte → Docs/feedback/migrated/issue-map.json.
@@ -17614,9 +17623,9 @@
     brojem država i vremenom igranja, u MP-u "Nastavljaš kao <igrač>" (zapamćeno sjedište) ili "Igrača biraš pri
     ulasku", i radnjom "Nastavi partiju". Pozadina je mirna karta (heks mreža, teritorije, granica, gradovi) bez
     animacija, jedinica, radara i linija skeniranja. Podešavanja (glavni meni i meni pauze, ista komponenta
-    SettingsScreen) nude "Tema: Standardna/Roza" i "Kretanje: Puno/Smanjeno"; smanjeno kretanje se pamti
-    (localStorage armiskop.motion), postavlja html[data-motion="reduced"] i gasi animacije i prelaze u cijeloj
-    igri, uz postojeće prefers-reduced-motion. Meni pauze zadržava stavke i "Promijeni igrača" (REQ-SW-954).
+    SettingsScreen) nude paletu boja "Boje: Standardne/Roza" i prečice (REQ-SW-1091). Opcija "Kretanje" je
+    uklonjena odlukom vlasnika (#625) i raniji zapis se ne čita; animacije gasi samo sistemski izbor
+    prefers-reduced-motion (REQ-SW-1132). Meni pauze zadržava stavke i "Promijeni igrača" (REQ-SW-954).
     Pločice menija (.mm-tile) više nemaju zasječen ugao (clip-path): miran okvir --ui-line i površina
     --ui-surface, izabrana --ui-selection i --ui-surface-selected. Boje samo kroz --ui-* tokene; tekst menija,
     podešavanja i menija pauze ima dijakritike. Rute, data-tour ciljevi i ovlašćenja SP/MP/GM se ne mijenjaju.
@@ -18382,8 +18391,7 @@
   refines: REQ-002
   description: >
     Issue #491. Dopuna REQ-SW-959. Sistemski izbor prefers-reduced-motion gasi animacije, prelaze i glatko
-    pomjeranje za sve elemente, isto kao izbor "Smanjeno kretanje" iz Podešavanja (html[data-motion="reduced"]),
-    a ne samo za ui- komponente. Prelazi u stilovima navode svojstva koja se mijenjaju (boja pozadine, ivica,
+    pomjeranje za sve elemente, a ne samo za ui- komponente. Izbor kretanja u igri ne postoji (#625). Prelazi u stilovima navode svojstva koja se mijenjaju (boja pozadine, ivica,
     boja teksta) umjesto "transition: all" (paneli UN-a: pregled, odredbe, sastavljanje rezolucije).
 
 - id: REQ-SW-1192
@@ -18393,8 +18401,7 @@
   description: >
     Issue #565. Dopuna REQ-SW-959 i REQ-SW-1132. Svako pomjeranje ekrana do elementa koje pokreće kod (cilj tutorijala,
     knjiga prihoda i rashoda, istaknuti grad u spisku gradova) ide kroz scrollToElement. Kada je smanjeno kretanje
-    uključeno u Podešavanjima (html[data-motion="reduced"]) ili u sistemu (prefers-reduced-motion), ekran odmah prelazi
-    na isti krajnji položaj; inače je pomjeranje glatko. Fokus se pri tome ne mijenja.
+    uključeno u sistemu (prefers-reduced-motion), ekran odmah prelazi na isti krajnji položaj; inače je pomjeranje glatko. Fokus se pri tome ne mijenja.
 
 - id: REQ-SW-1133
   name: Tekst Samostalne i Mrežne igre - ijekavica, dijakritika i vlada umjesto AI
@@ -18494,3 +18501,72 @@
     Vojske, pa se pregled nalazi bez skrolovanja ispod rang liste. Period se
     na toj kartici ne prikazuje, jer pregled ne zavisi od izabranog perioda.
     Na Pregledu isti panel ostaje, odmah ispod "Ko vodi".
+
+- id: REQ-SW-1283
+  name: Pravila stila Komandni sto i postepeni prelazak ekrana
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #624. Usvojeni stil je opisan u Docs/stil/komandni-sto.md: uloge boja, slojevi, slova, dijelovi, rasporedi
+    i provjera prije PR-a. Novi i preuređeni ekrani Samostalne i Mrežne igre rade se po tom dokumentu. Ekran na
+    1920 × 1080 preko cijelog ekrana i na 1366 × 768 nema skrol cijele stranice, a glavna radnja je u prvom prikazu.
+    Komandni sto je jedini stil igre; igrač može birati samo paletu boja (Standardne, Roza). Prenos tokena, fonta
+    Barlow Condensed i zajedničkih komponenti opisuje REQ-SW-1284, a ekrane prenose tiketi iz #623. Ekran koji još nije prešao ostaje
+    na varijantama Atlas i Štab (REQ-SW-951), a stari i novi stil se ne miješaju na istom ekranu.
+
+- id: REQ-SW-1284
+  name: Osnove Komandnog stola u frontendu - opseg, komponente i puni ekran
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #625. Stil važi samo unutar elementa sa data-ui-style="komanda" (StyleScope). Izbor nosi React kontekst
+    UiStyleContext, pa ga dobijaju i dijalozi, potvrde, ladica Depeše i meni pauze iz portala. Boje su samo u
+    ks-tokens.css, a postojeće komponente unutar modula čitaju iste vrijednosti kroz --ui- tokene; ekran izvan opsega
+    ostaje nepromijenjen. Zajedničke komponente su Registry (registar sa sortiranjem zaglavljem i strelicama), Dossier
+    (detalj), WorkForm (obrazac), KomandaSymbol i ReadOnlyNote. Registar i detalj imaju stanja popunjeno, učitavanje,
+    prazno, bez rezultata i greška, a obrazac učitavanje, grešku uz radnju i samo čitanje sa razlogom. Fokus i izabrani red
+    su vidljivi i bez boje. Paleta Roza ima iste uloge i isti kontrast (tekst 4,5:1, ivice 3:1). Na 1920 × 1080 i većem
+    okvir, ekran i dijalozi se povećavaju zajedno 1,2 puta. Na 1366 × 768 i pri uvećanju 125% i 150% nema vodoravnog
+    pomjeranja stranice. Barlow Condensed 600 i 700 je lokalni font i radi za goste preko LAN-a bez interneta.
+
+- id: REQ-SW-1285
+  name: Komandni sto po modulu, gornja traka sa pet ulaza i čuvanje svih funkcija
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #625. Ekran koji pređe na Komandni sto upisuje se u UI_MODULES i od tada ga koristi; prvi je Odnosi na kartici
+    države. Dok je takav ekran otvoren, okvir partije umjesto lijevog menija ima gornju traku sa ulazima Središte,
+    Mapa, Država, Vojska i Svijet, koja sadrži svako odredište lijevog menija. Razvojni pregled /dev/ui vraća pojedini
+    modul na postojeći prikaz (localStorage armiskop.uiModules), na istoj adresi i nad istim podacima. Nijedan podatak
+    ni radnja postojećeg prikaza ne smije nestati: rjeđe radnje i arhiva su u meniju "Još", a klik na ime države
+    otvara njeno puno zaglavlje. To provjerava test koji poredi oba prikaza nad istim podacima. Registar prvo pokazuje rat i šta
+    čeka odgovor, a dosije ponudu sa rokom i posljedicama prihvatanja i odbijanja iz pravila igre. Poslije odgovora nudi
+    sljedeću ponudu.
+
+- id: REQ-SW-1286
+  name: Zajedničke provjere, mjerenje i povratak parcijalnih izdanja Komandnog stola
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #641. Za svaku cjelinu postupak u Docs/stil/provjere-izdanja.md određuje izvršioca provjere,
+    zajedničku komandu UI testova i zapis na GitHub tiketu. Zapis sadrži izdanje, commit, tačan opseg i poređenje
+    glavne radnje nad istom partijom i podacima, uključujući popunjeno, prazno i grešku gdje su primjenjivi.
+    Provjera na 1920 × 1080 uz zoom 100% pokriva obje palete, tastaturu i dostupnost radnje u prvom prikazu.
+    Zajednički ulaz provjerava SP, obični MP i postojeću GM partiju; navigacija zadržava stare adrese, prečice i
+    povratak; ulaz i status uključuju LAN, prekid i obnovu veze. Probe ponude, manjka i mandata mjere vrijeme do
+    prve ispravne radnje, pogrešna otvaranja i uspješan povratak ili završetak. Ciljevi se upisuju poslije uporedivog
+    mjerenja na v2.0.0. Povratak prve cjeline demonstrira se na istom URL-u i partiji, a izdanje za povratak isključuje
+    pogođeni modul uz postojeću rutu i podatke. Izvršilac ili drugi pregledač bilježi ishod za tačan commit
+    na tiketu. Objava slijedi REQ-SW-724.
+
+- id: REQ-SW-1287
+  name: Sažetak i izvještaj završenog raspuštanja u Odnosima
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #627. U oba prikaza Odnosa završeni krug raspuštanja prikazuje se kao sažetak sa statusom, datumom i
+    vezom do izvještaja. Izvještaj čuva predlagača, nasljednika, glasove, raspodjelu, odredbe i prethodne ponude.
+    Datum primjene koristi sačuvani potez primjene; kod starog zapisa bez tog podatka prikazuje se označeni datum
+    ponude. Aktivno glasanje ima vidljiv ulaz za pregled uslova i odluku uz postojeća ovlašćenja. Odbijeni,
+    istekli, otkazani, zamijenjeni i vetom oboreni krugovi nemaju radnje glasanja. Zatvaranje izvještaja vraća
+    fokus i isti izbor u registru, bez izmjene adrese ili podataka partije.

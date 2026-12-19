@@ -1,0 +1,58 @@
+/* Komandni sto: kaki-grafit, narandžasta komanda, taktički okviri i uska slova. Slojevi i sjenke su u dubina.css. */
+@font-face { font-family: "Barlow Condensed"; src: url("../fontovi/BarlowCondensed-600-latin.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+2013-2026, U+2212; }
+@font-face { font-family: "Barlow Condensed"; src: url("../fontovi/BarlowCondensed-600-latin-ext.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0100-024F; }
+@font-face { font-family: "Barlow Condensed"; src: url("../fontovi/BarlowCondensed-700-latin.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+2013-2026, U+2212; }
+@font-face { font-family: "Barlow Condensed"; src: url("../fontovi/BarlowCondensed-700-latin-ext.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0100-024F; }
+[data-izgled="komanda"] {
+  --dno: #0f100d; --dno-svjetlo: #3d3c2e; --okvir: #191a16; --plocha: #2a2b25; --plocha-vrh: #3c3d33; --uzdignuto: #4d4e41; --udubljeno: #151612;
+  --tekst: #f8f2e0; --tih: #c6c2ae; --linija: #44453a; --ivica: #8f8c76; --sjaj-ivice: rgb(255 246 214 / .2);
+  --akcija: #f09a35; --akcija-jaca: #ffbd68; --akcija-dno: #c97315; --na-akciji: #1c1105; --paznja: #ffcb5c; --los: #ff8468; --dobar: #86d4c0; --fokus: #a9e6f5;
+  --naslovi: "Barlow Condensed", "Source Sans 3", sans-serif; --debljina: 700; --oblina: 3px;
+  --k1: #e5623f; --k2: #e7b94b; --k3: #58ab92; --k4: #7f9fcb; --k5: #c08db5;
+}
+/* Mreža karte na stolu: vidi se samo između ploča. */
+[data-izgled="komanda"] #igra { background: linear-gradient(rgb(255 240 200 / .045) 1px, transparent 1px) 0 12px / 48px 48px, linear-gradient(90deg, rgb(255 240 200 / .045) 1px, transparent 1px) 16px 0 / 48px 48px, radial-gradient(90% 75% at 32% 0, var(--dno-svjetlo), transparent 72%), var(--dno); }
+[data-izgled="komanda"] .partija strong { font-size: 25px !important; line-height: 1 !important; letter-spacing: .005em; }
+[data-izgled="komanda"] .ulaz { font: 600 21px/1 var(--naslovi) !important; }
+[data-izgled="komanda"] .komande .glavno { min-height: 46px; padding: 0 26px 0 20px; font: 700 21px/1 var(--naslovi); }
+[data-izgled="komanda"] .stanje { gap: 0; }
+[data-izgled="komanda"] .stanje > div { padding: 0 11px; border-left: 1px solid var(--linija); }
+[data-izgled="komanda"] .promjena { color: var(--dobar); font-weight: 600; }
+[data-izgled="komanda"] h1 { font-size: 32px; line-height: 1.05; }
+[data-izgled="komanda"] .ekonomija h1 { font-size: 38px !important; }
+[data-izgled="komanda"] .resor h1 { font-size: 33px !important; white-space: nowrap; }
+[data-izgled="komanda"] .dosije h2 { font-size: 36px; line-height: 1; }
+[data-izgled="komanda"] .ponuda h3 { font-size: 26px; }
+[data-izgled="komanda"] :is(.red-odluka h2, .ekonomija aside h2, .uredjivac h2) { font-size: 28px; }
+[data-izgled="komanda"] .prva strong { display: block; font-size: 25px; line-height: 1.05; }
+[data-izgled="komanda"] .kase .poslije b { font: 700 23px/1 var(--naslovi); }
+
+/* Žeton jedinice kao oznaka predmeta. */
+.simbol { flex: none; width: 42px; height: 28px; padding: 2px; fill: none; stroke: var(--tekst); stroke-width: 2; stroke-linejoin: round; border: 2px solid var(--tekst); background: linear-gradient(rgb(255 255 255 / .14), transparent 55%), var(--okvir); box-shadow: 0 2px 5px rgb(0 0 0 / .55); }
+.znamenje { flex: none; display: flex; }
+.znamenje .simbol { stroke: #14110a; border-color: #14110a; background: linear-gradient(rgb(255 255 255 / .34), transparent 50%, rgb(0 0 0 / .2)), var(--kasa); }
+[data-izgled="komanda"] .prva { display: grid; grid-template-columns: auto 1fr; gap: 14px; border-left: 4px solid var(--los); }
+[data-izgled="komanda"] .prva > .simbol { width: 54px; height: 36px; margin-top: 3px; stroke: #1b0b06; border-color: #1b0b06; background: linear-gradient(rgb(255 255 255 / .34), transparent 50%, rgb(0 0 0 / .2)), var(--k1); }
+[data-izgled="komanda"] .red-odluka { padding: 12px 20px 8px; }
+[data-izgled="komanda"] .red-odluka h3 { margin-top: 8px; padding-bottom: 2px; }
+[data-izgled="komanda"] .predmet { justify-content: flex-start; padding-block: 6px; line-height: 1.2; }
+[data-izgled="komanda"] .predmet .ikona { margin-left: auto; color: var(--akcija); }
+[data-izgled="komanda"] .ponuda-glava { align-items: center; justify-content: flex-start; }
+[data-izgled="komanda"] .ponuda-glava .rok { margin-left: auto; }
+[data-izgled="komanda"] .spisak li:has(.simbol) { align-items: center; justify-content: flex-start; }
+[data-izgled="komanda"] .spisak li:has(.simbol) b { margin-left: auto; }
+[data-izgled="komanda"] .smjernice .red { grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; padding: 11px 18px !important; }
+[data-izgled="komanda"] .smjernice .simbol { grid-row: span 2; }
+[data-izgled="komanda"] .smjernice .izabran .simbol { stroke: var(--na-akciji); border-color: var(--na-akciji); background: linear-gradient(var(--akcija-jaca), var(--akcija)); }
+[data-izgled="komanda"] .vijesti { right: auto; left: 16px; bottom: 16px; max-width: calc(100% - 476px); border: 1px solid #000; border-left: 4px solid var(--akcija); border-radius: var(--oblina); background: linear-gradient(var(--plocha-vrh), var(--plocha)); box-shadow: inset 0 1px var(--sjaj-ivice), 0 8px 22px rgb(0 0 0 / .5); }
+[data-izgled="komanda"] .odnosi { grid-template-columns: minmax(0, 59fr) minmax(0, 56fr) !important; }
+[data-izgled="komanda"] .registar :is(td, tbody th) { height: 32px; }
+[data-izgled="komanda"] .traka { gap: 14px; padding: 0 14px 0 18px; }
+[data-izgled="komanda"] .ulaz { margin-inline: 0; padding: 0 11px !important; }
+[data-izgled="komanda"] .depese { flex: none; white-space: nowrap; }
+[data-izgled="komanda"] .spisak li { gap: 10px; }
+[data-izgled="komanda"] .spisak .simbol { width: 34px; height: 23px; }
+[data-izgled="komanda"] .dosije :is(.dva, .ponuda, .mirna) { margin-inline: 18px; }
+[data-izgled="komanda"] .dosije header { padding-inline: 20px; }
+[data-izgled="komanda"] .dosije .dva { gap: 18px; }
+[data-izgled="komanda"] .ekonomija aside .spisak, [data-izgled="komanda"] .ekonomija aside > p { margin: 0; }

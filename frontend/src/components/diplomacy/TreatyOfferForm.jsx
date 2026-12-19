@@ -1,33 +1,15 @@
-import { useState } from 'react';
-import { PASSAGE_DIRECTIONS, TREATY_KINDS } from '../../utils/diplomacyUi';
-import { firstAllowedKind, offerDenial } from '../../utils/diplomacyLimitsUi';
+import useTreatyOfferDraft from '../../hooks/useTreatyOfferDraft';
+import { PASSAGE_DIRECTIONS } from '../../utils/diplomacyUi';
 import { GameButton } from '../ui';
-
-
-const KIND_KEYS = Object.keys(TREATY_KINDS);
 
 // "Ponudi sporazum" (REQ-SW-364): vrsta, druga drzava, trajanje i smjer prava prolaza.
 // limits (REQ-SW-910): zabranjene vrste su onemogucene, a razlog se prikazuje ispod izbora.
 function TreatyOfferForm({ initialTargetId, stateId, states, limits, busy, onSubmit, onCancel }) {
-  const targets = states.filter((state) => state.id !== stateId);
-  const [toStateId, setToStateId] = useState(targets.find((state) => state.id === initialTargetId)?.id ?? targets[0]?.id ?? '');
-  const [kind, setKind] = useState(() => firstAllowedKind(limits, toStateId, ['non_aggression', ...KIND_KEYS]));
-  const [durationTurns, setDurationTurns] = useState(TREATY_KINDS[kind].minTurns);
-  const [direction, setDirection] = useState('mutual');
-  const definition = TREATY_KINDS[kind];
-  const denial = offerDenial(limits, toStateId, kind);
-
-  const changeKind = (nextKind) => {
-    setKind(nextKind);
-    if (TREATY_KINDS[nextKind].minTurns !== null) setDurationTurns(TREATY_KINDS[nextKind].minTurns);
-  };
-
+  const draft = useTreatyOfferDraft({ initialTargetId, stateId, states, limits, onSubmit });
+  const { targets, toStateId, setToStateId, kind, changeKind, durationTurns, setDurationTurns, direction, setDirection, definition, denial } = draft;
   const submit = (event) => {
     event.preventDefault();
-    const terms = {};
-    if (definition.minTurns !== null) terms.durationTurns = Number(durationTurns);
-    if (kind === 'passage') terms.direction = direction;
-    onSubmit({ kind, fromStateId: stateId, toStateId: Number(toStateId), terms });
+    draft.submit();
   };
 
   return (
@@ -35,10 +17,7 @@ function TreatyOfferForm({ initialTargetId, stateId, states, limits, busy, onSub
       <label>
         Vrsta sporazuma
         <select value={kind} onChange={(event) => changeKind(event.target.value)}>
-          {Object.entries(TREATY_KINDS).map(([key, item]) => {
-            const blocked = Boolean(offerDenial(limits, toStateId, key));
-            return <option key={key} value={key} disabled={blocked}>{item.label}{blocked ? ' (nije dozvoljeno)' : ''}</option>;
-          })}
+          {draft.kinds.map((item) => <option key={item.key} value={item.key} disabled={item.blocked}>{item.label}</option>)}
         </select>
       </label>
       <label>

@@ -131,7 +131,7 @@ User -> HomePage: "Nastavi"
 HomePage -> Router: Navigacija ka /simulations/{id}
 Router -> Router: GameShell pamti id i mod poslije ucitavanja, samo SP ili obicni MP
 
-' REQ-SW-959: glavni meni u Atlasu, pregled posljednje partije i smanjeno kretanje (#482)
+' REQ-SW-959: glavni meni u Atlasu i pregled posljednje partije (#482, #625)
 HomePage -> HomePage: summarizeContinueState(lista, last-simulation-id): simulation, pausedCount, totalCount
 HomePage -> HomePage: resolveMenuBriefing(): loading | error | first | paused | ready
 alt greska liste
@@ -143,8 +143,8 @@ else samo GM partije
 else posljednja SP/MP partija
   HomePage --> User: Ime, mod, mapa, potez, datum, drzave; MP: Nastavljas kao <igrac> (readSeat) ili izbor pri ulasku
 end
-User -> HomePage: Podesavanja -> Kretanje: Smanjeno (i u meniju pauze)
-HomePage -> HomePage: applyMotionPreference(reduced): html[data-motion], localStorage armiskop.motion
+User -> HomePage: Podešavanja -> Boje: Standardne / Roza (i u meniju pauze)
+HomePage -> HomePage: applyVisualTheme(paleta)
 note over HomePage : REQ-SW-1192: tutorijal, knjiga u Ekonomiji i istaknuti grad zovu scrollToElement ->\nisMotionReduced() ? 'instant' : 'smooth', isti krajnji polozaj
 
 User -> HomePage: "Ucitaj partiju"
@@ -1894,6 +1894,21 @@ else Prethodna spremnost više ne važi
   ReviewAgent724 -> ReviewedPr724 : ukloni oznaku spremnosti
 end
 
+== REQ-SW-724: Spajanje i izdanje ==
+actor "Agent isporuke" as DeliveryAgent724
+participant "GitHub Actions" as Actions724
+participant "GitHub Release" as Release724
+DeliveryAgent724 -> Actions724 : provjeri ishod za trenutni commit
+opt CI infrastruktura nije pokrenula poslove
+  DeliveryAgent724 -> ReviewedPr724 : zabilježi uzrok i dostupne lokalne provjere
+end
+DeliveryAgent724 -> ReviewedPr724 : spoji PR u dev
+DeliveryAgent724 -> Issues636 : ažuriraj i zatvori riješene tikete
+opt izdanje je dio zadatka
+  DeliveryAgent724 -> ReviewedPr724 : spoji izdanje iz dev u main
+  DeliveryAgent724 -> Release724 : tag i objava na spojenom commitu
+end
+
 == REQ-SW-639: HTML tabla (Issues + legacy MD) ==
 actor "Covek" as Human639
 participant "start.sh" as Start639
@@ -3272,7 +3287,8 @@ group REQ-SW-1246 zona odgovornosti
   Frontend -> Frontend : resolveResponsibilityZone: celije drzave (holderKeys) -> partitionCells po nivoima do izabrane
   Frontend -> Frontend : KF vojska: holderKeys clanica (i KF) ulaze u zonu (Issue #660)
   Frontend -> Frontend : zoneMembers: uz formacije samostalni bataljoni ne dijele zonu (Issue #665)
-  Frontend -> Frontend : isAirZoneNode: vazdusne (avioni/helikopteri) i kopnene formacije nezavisno pokrivaju teritoriju (Issue #672)
+  Frontend -> Frontend : resolveZoneDomain: kopnene, vazdusne (avioni/helikopteri) i samostalne PVO formacije nezavisno pokrivaju teritoriju (Issue #672, #678)
+  Frontend -> Frontend : partitionCells: rast iz svih celija jedinica formacije, pa je svaka jedinica u zoni svoje formacije (Issue #680)
   Frontend -> Frontend : buildOwnerGeometry -> Path2D; renderer options.zone -> paintResponsibilityZone (blaga sjenka) ispod oznaka
   Frontend -> Frontend : MapUnitPanel "Zona odgovornosti: <naziv>"
 end
@@ -6846,7 +6862,7 @@ P1131 -> Shell1131 : stari link (?tab=education, ?view=income, /economy, /my-sta
 Shell1131 -> Url1131 : normalizacija
 Url1131 --> Shell1131 : Narod, Tok novca + prihodi, Gradovi, Moja drzava
 P1131 -> Css1132 : sistem trazi smanjeno kretanje
-Css1132 --> P1131 : bez animacija i prelaza u cijeloj igri (isto kao data-motion=reduced)
+Css1132 --> P1131 : bez animacija, prelaza i glatkog pomjeranja
 newpage Neutralne vijesti o naoružavanju vlade u egzilu (#546, REQ-SW-1160, REQ-SW-1161)
 participant "simulationChronicleService\ngenerateChronicleEdition" as Chron546
 participant "chronicleExileNews" as Exile546
@@ -6879,4 +6895,70 @@ Ui554 --> Player554 : "Do penzije: N poteza" / upozorenje kad je N <= 3
 Player554 -> Act554 : POST /government/appoint
 Act554 --> Ui554 : vlada + appointment { remainingTurns, warning, text }
 Ui554 --> Player554 : poruka o imenovanju sa upozorenjem
+
+newpage Komandni sto u Odnosima (#625, REQ-SW-1284, REQ-SW-1285)
+actor "Igrač ili pregledač modula" as Player625
+participant "/dev/ui" as Preview625
+participant "uiModules" as Modules625
+database "localStorage" as Store625
+participant "SimulationStatePage" as State625
+participant "GameShell" as GameShell625
+participant "StateRelationsTab / RelationsWorkspace" as Workspace625
+participant "GameModal / ConfirmProvider" as Modal625
+Player625 -> State625 : otvara tab=relations sa postojećim parametrima
+State625 -> Modules625 : useUiModule(relations)
+Modules625 --> State625 : Komandni sto ili postojeći prikaz
+State625 -> Workspace625 : ista ruta, zapis države i dozvole
+alt Komandni sto
+  State625 -> GameShell625 : usePublishDeskShell(true)
+  GameShell625 --> Player625 : gornja traka sa pet ulaza
+  State625 -> Workspace625 : StyleScope postavlja data-ui-style=komanda
+  Workspace625 --> Player625 : registar, dosije i meni Još
+  opt dijalog ili potvrda
+    Workspace625 -> Modal625 : stil preko UiStyleContext / zahtjeva za potvrdu
+    Modal625 --> Player625 : portal sa data-ui-style=komanda
+  end
+else postojeći prikaz
+  GameShell625 --> Player625 : postojeći okvir
+  Workspace625 --> Player625 : postojeći sadržaj Odnosa
+end
+opt povratak po modulu u razvoju
+  Player625 -> Preview625 : mijenja prikaz Odnosa
+  Preview625 -> Modules625 : setModuleView(relations, view)
+  Modules625 -> Store625 : armiskop.uiModules
+  note over State625, Workspace625 : Izbor prikaza ne mijenja adresu ni podatke.
+end
+
+newpage Provjera parcijalnog izdanja Komandnog stola (#641, REQ-SW-1286)
+actor "Izvršilac" as Executor641
+participant "GitHub tiket cjeline" as Ticket641
+participant "v2.0.0 / kandidat" as App641
+participant "Zajednički UI testovi" as Checks641
+participant "/dev/ui ili kandidat za povratak" as Rollback641
+Executor641 -> Ticket641 : označi preuzimanje i upiše obuhvaćene module i commit
+Executor641 -> Checks641 : npm run test:ui-release
+Checks641 --> Executor641 : rezultati zajedničkih provjera
+Executor641 -> App641 : ista partija, uloga, podaci i početna adresa
+App641 --> Executor641 : rezultat radnje, mjerenja i navigacija u oba prikaza
+Executor641 -> Rollback641 : vraća postojeći prikaz pogođenog modula
+Rollback641 --> Executor641 : provjera istog URL-a, izbora, podataka i radnje
+Executor641 -> Ticket641 : dostavi dokaze i opseg izdanja
+Executor641 -> App641 : ponovi glavnu radnju, povezane ulaze i povratak
+Executor641 -> Ticket641 : bilježi ishod za pregledani commit
+
+newpage Izvještaj raspuštanja u Odnosima (#627, REQ-SW-1287)
+actor "Igrač ili GM" as Member627
+participant "Odnosi" as Relations627
+participant "ConfederationDissolutionCard" as Summary627
+participant "GameModal / DissolutionRoundReport" as Report627
+Member627 -> Relations627 : otvara registar na istoj adresi
+Relations627 -> Summary627 : učitaj krugove prema postojećem pristupu
+Summary627 --> Member627 : sažetak s datumom ili ulaz u aktivno glasanje
+Member627 -> Summary627 : otvori detalj
+Summary627 -> Report627 : prikaži uslove i istoriju
+opt aktivno glasanje i ovlašćenje
+  Member627 -> Report627 : glas, veto ili kontra-ponuda po postojećim pravilima
+end
+Member627 -> Report627 : Esc ili Nazad na Odnose
+Report627 --> Member627 : isti URL, izabrani red i fokus na otvaraču
 @enduml

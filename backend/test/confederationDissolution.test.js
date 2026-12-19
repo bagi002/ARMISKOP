@@ -72,8 +72,11 @@ test('usvojena ponuda razdvaja pravno nasljeđe, vojsku, jedinicu, oružje, kred
     clauses: 'Arhivska građa biće dostupna svim članicama.'
   };
   const first = (await change(a, 'propose', null, terms)).rounds[0];
+  const appliedTurn = first.turn + 1;
+  await run('UPDATE simulations SET turn_number = ? WHERE id = ?;', [appliedTurn, simulationId]);
   const result = await change(b, 'yes', first.id);
   assert.equal(result.rounds[0].status, 'applied');
+  assert.equal(result.rounds[0].outcome.appliedTurn, appliedTurn);
   assert.equal(result.rounds[0].terms.clauses, terms.clauses);
   assert.equal((await getDissolutionRecord(simulationId, a)).rounds[0].outcome.successorId, a);
   assert.equal((await all('SELECT COUNT(*) AS n FROM simulation_confederation_members WHERE confederation_state_id = ?;', [federationId]))[0].n, 0);

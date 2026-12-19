@@ -43,7 +43,7 @@ function DataTableRow({ row, columns, isSelected = false, onSelect, className, r
       {...(rowProps ?? {})}
       className={classes}
       aria-current={isSelected ? 'true' : undefined}
-      tabIndex={onSelect ? 0 : undefined}
+      tabIndex={onSelect ? rowProps?.tabIndex ?? 0 : undefined}
       onClick={onSelect ? () => onSelect(row) : undefined}
       onKeyDown={onSelect ? handleKeyDown : undefined}
     >

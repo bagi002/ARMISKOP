@@ -6,9 +6,8 @@ import { summarizeContinueState } from '../../frontend/src/utils/continueSimulat
 import { buildMainMenuItems } from '../../frontend/src/utils/mainMenuUi.js';
 import { formatGmCount, resolveMenuBriefing } from '../../frontend/src/utils/mainMenuBriefing.js';
 import { buildSettingsItems } from '../../frontend/src/utils/settingsMenuUi.js';
-import { applyMotionPreference, getMotionPreference, normalizeMotion } from '../../frontend/src/utils/motionPreference.js';
 
-// REQ-SW-959: glavni meni u Atlasu, pregled posljednje partije, podešavanja i smanjeno kretanje.
+// REQ-SW-959: glavni meni u Atlasu, pregled posljednje partije, podešavanja (paleta boja i prečice).
 
 const src = (path) => new URL(`../../frontend/src/${path}`, import.meta.url).pathname;
 const read = (path) => readFileSync(src(path), 'utf8');
@@ -56,34 +55,10 @@ test('MP pregled kaže kao koji igrač se nastavlja ili da se igrač bira pri ul
   assert.equal(open.seatNote, 'Igrača biraš pri ulasku');
 });
 
-test('podešavanja nude temu, smanjeno kretanje i prečice sa vrijednošću u natpisu', () => {
-  assert.deepEqual(buildSettingsItems({ theme: 'pink', motion: 'full' }).map((item) => item.label),
-    ['Tema: Roza', 'Kretanje: Puno', 'Prečice: Jednim tasterom', 'Nazad']);
-  assert.equal(buildSettingsItems({ theme: 'standard', motion: 'reduced', shortcuts: 'shift' })[1].label, 'Kretanje: Smanjeno');
-  assert.equal(buildSettingsItems({ theme: 'standard', motion: 'full', shortcuts: 'shift' })[2].label, 'Prečice: Uz Shift');
-  assert.equal(buildSettingsItems({ theme: 'standard', motion: 'full', shortcuts: 'off' })[2].label, 'Prečice: Isključene');
-});
-
-test('smanjeno kretanje postavlja data-motion i pamti izbor i bez localStorage-a', () => {
-  const root = { dataset: {} };
-  const previous = globalThis.localStorage;
-  const store = new Map();
-  globalThis.localStorage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
-  try {
-    assert.equal(applyMotionPreference('reduced', root), 'reduced');
-    assert.equal(root.dataset.motion, 'reduced');
-    assert.equal(store.get('armiskop.motion'), 'reduced');
-    assert.equal(getMotionPreference(), 'reduced');
-    assert.equal(applyMotionPreference('nepoznato', root), 'full');
-    assert.equal(root.dataset.motion, undefined);
-    globalThis.localStorage = { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); } };
-    assert.doesNotThrow(() => applyMotionPreference('reduced', root));
-  } finally {
-    globalThis.localStorage = previous;
-  }
-  assert.equal(normalizeMotion(undefined), 'full');
-  assert.match(read('styles/ui-tokens.css'), /:root\[data-motion='reduced'\] \*/);
-  assert.match(read('main.jsx'), /installMotionPreference\(\);/);
+test('podešavanja nude paletu boja i prečice sa vrijednošću u natpisu, bez teme i kretanja', () => {
+  assert.deepEqual(buildSettingsItems({ theme: 'pink' }).map((item) => item.label), ['Boje: Roza', 'Prečice: Jednim tasterom', 'Nazad']);
+  assert.deepEqual(buildSettingsItems({ theme: 'standard', shortcuts: 'shift' }).map((item) => item.label), ['Boje: Standardne', 'Prečice: Uz Shift', 'Nazad']);
+  assert.equal(buildSettingsItems({ theme: 'standard', shortcuts: 'off' })[1].label, 'Prečice: Isključene');
 });
 
 test('meni iscrtava sekundarni red u istom navu, a pregled pravo ime, mod i potez', () => {

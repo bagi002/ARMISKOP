@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { useUiStyle } from '../../context/UiStyleContext';
 import ConfirmDialog from './ConfirmDialog';
 
 const ConfirmContext = createContext(null);
@@ -31,6 +32,7 @@ function ConfirmProvider({ children }) {
         confirmLabel={request?.confirmLabel ?? 'Potvrdi'}
         cancelLabel={request?.cancelLabel ?? 'Odustani'}
         tone={request?.tone}
+        uiStyle={request?.uiStyle}
         onConfirm={() => settle(true)}
         onCancel={() => settle(false)}
       />
@@ -39,9 +41,17 @@ function ConfirmProvider({ children }) {
 }
 
 // Bez providera (npr. u testu) pada na potvrdu pregledaca, da akcija ne ostane bez potvrde.
+// Provider je na korijenu igre, pa stil modula koji trazi potvrdu ide uz sam zahtjev (REQ-SW-1284).
 function useConfirm() {
   const context = useContext(ConfirmContext);
-  return context?.confirm ?? (async (options) => globalThis.confirm?.(typeof options === 'string' ? options : options.message) ?? false);
+  const uiStyle = useUiStyle();
+  const ask = context?.confirm;
+  const styled = useCallback(
+    (options) => ask({ ...(typeof options === 'string' ? { message: options } : options), uiStyle }),
+    [ask, uiStyle]
+  );
+  if (ask) return uiStyle ? styled : ask;
+  return async (options) => globalThis.confirm?.(typeof options === 'string' ? options : options.message) ?? false;
 }
 
 export { ConfirmProvider, useConfirm };

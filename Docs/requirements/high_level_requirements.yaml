@@ -16,16 +16,20 @@
   name: Stil i dizajn
   status: In Review
   description: >
-    Aplikacija treba da ima ozbiljan i moderan desktop dizajn "Politički atlas", samo za PC, bez prilagođavanja mobilnim uređajima.
-    - Dvije varijante istog sistema: Atlas (meni, nova igra, čekaonica, Središte, država, gradovi, diplomatija, UN, statistika)
-      i Štab (vojske, ratovi i bitke, vojni market, vojni slojevi mape).
-    - Podloge su tamne: zelenoplave u Atlasu, maslinaste u Štabu. Tekst je u papirnom tonu.
-      Oker označava primarnu radnju, a crvena rat, gubitke i greške.
+    Aplikacija treba da ima ozbiljan i moderan desktop dizajn "Komandni sto", samo za PC, bez prilagođavanja mobilnim uređajima.
+    - Samostalna i obična Mrežna igra imaju isti okvir: ulazi Središte, Mapa, Država, Vojska i Svijet, stanje partije
+      i kraj poteza odnosno spremnost.
+    - Središte prikazuje postojeću mapu partije i red odluka po roku. Izgled nije vezan za jednu mapu ili scenario.
+    - Radni ekran počinje predmetom koji traži odluku. Rok, posljedica i glavna radnja su u prvom prikazu na 1366 × 768,
+      bez listanja cijele stranice. Završeni poslovi su u arhivi.
+    - Izmjena se prikazuje uporedo: šta važi sada i šta je nacrt, prije potvrde.
+    - Podloge su tamne, kaki-grafitne, u slojevima: udubljene tabele, ploče i uzdignute komande. Tekst je u papirnom tonu.
+      Narandžasta označava glavnu radnju i izbor, a crvena rat, gubitke i greške.
+    - Kase, smjernice, sporazumi i jedinice koriste isti jezik taktičkih simbola u okviru.
     - Status uz boju uvijek ima tekst ili ikonu. Boje država ostaju iz scenarija.
-    - Naslovi u Atlasu koriste Source Serif 4. Naslovi u Štabu i sav ostali tekst koriste Source Sans 3.
-      Fontovi se isporučuju uz igru i rade bez interneta.
-    - Roza tema ostaje dostupna u obje varijante.
-    - Interfejs treba biti jednostavan i intuitivan, isti za SP i MP. Hronika zadržava novinski format.
+    - Naslovi koriste Barlow Condensed, sav ostali tekst Source Sans 3. Fontovi se isporučuju uz igru i rade bez interneta.
+    - Interfejs treba biti jednostavan i intuitivan. Roza tema ostaje dostupna. Hronika zadržava novinski format.
+    - Ekrani prelaze na novi stil jedan po jedan. Do prelaska zadržavaju dosadašnje varijante Atlas i Štab.
 
 - id: REQ-003
   name: Funkcionalnosti

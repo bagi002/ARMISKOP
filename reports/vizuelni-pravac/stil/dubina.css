@@ -1,0 +1,82 @@
+/* Četiri sloja dubine: dno (sto), udubljeno (tabela), ploča (panel) i uzdignuto (dugme). Svjetlo uvijek pada odozgo. */
+[data-dubina] { font-size: 16px; }
+[data-dubina] #igra { background: radial-gradient(90% 75% at 32% 0, var(--dno-svjetlo), transparent 72%), var(--dno); }
+[data-pravac="atlas"][data-dubina] #igra { grid-template-rows: 64px auto minmax(0, 1fr); }
+[data-pravac="atlas"][data-dubina] #igra:not(:has(.podtraka)) { grid-template-rows: 64px minmax(0, 1fr); }
+[data-dubina] :is(h1, h2, .partija strong, .ponuda h3, .prva strong) { font-family: var(--naslovi) !important; font-weight: var(--debljina) !important; letter-spacing: -.012em; }
+[data-dubina] .traka { position: relative; z-index: 3; background: linear-gradient(var(--plocha-vrh), var(--okvir)) !important; border-bottom: 1px solid #000 !important; box-shadow: inset 0 1px var(--sjaj-ivice), 0 6px 18px rgb(0 0 0 / .5); }
+[data-dubina] .ulaz { margin: 10px 2px; padding: 0 13px !important; border-radius: var(--oblina); }
+[data-dubina] .ulaz[aria-current] { color: var(--tekst) !important; background: var(--udubljeno); box-shadow: inset 0 2px 6px rgb(0 0 0 / .65), inset 0 -3px var(--akcija), 0 1px var(--sjaj-ivice) !important; }
+[data-dubina] .odredista { border-radius: var(--oblina); box-shadow: inset 0 1px var(--sjaj-ivice), 0 18px 44px rgb(0 0 0 / .65) !important; }
+[data-dubina] .podtraka { background: none !important; border: 0 !important; height: 46px !important; }
+[data-dubina] .podulaz { font-size: 16px; }
+
+[data-dubina] :is(.glavno, .sporedno, .depese) { min-height: 42px; border-radius: var(--oblina); transition: background-color .12s, transform .08s, box-shadow .12s; }
+/* Zasječen ugao crta ::before, pa obris fokusa na dugmetu ostaje cijel. */
+[data-dubina] .glavno { position: relative; isolation: isolate; padding: 0 22px 0 18px; background: none; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .55)); }
+[data-dubina] .glavno::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); background: linear-gradient(rgb(255 255 255 / .55) 1px, transparent 1px), linear-gradient(var(--akcija-jaca), var(--akcija) 45%, var(--akcija-dno)); }
+[data-dubina] .glavno:hover { background: none; }
+[data-dubina] .glavno:hover::before { filter: brightness(1.12); }
+[data-dubina] :is(.sporedno, .davalac, .depese, .koraci .kvadrat) { background: linear-gradient(var(--uzdignuto), var(--plocha)); box-shadow: inset 0 1px var(--sjaj-ivice), 0 2px 5px rgb(0 0 0 / .4); }
+[data-dubina] :is(.glavno, .sporedno, .davalac):active { transform: translateY(1px); }
+[data-dubina] :is(.sporedno, .davalac):active { box-shadow: inset 0 2px 5px rgb(0 0 0 / .45); }
+
+[data-dubina] :is(.srediste > aside, .odnosi > div, .ekonomija > *, .radna, .resor) { background: linear-gradient(var(--plocha-vrh), var(--plocha) 130px) !important; border: 1px solid #000 !important; border-radius: var(--oblina); box-shadow: inset 0 1px var(--sjaj-ivice), 0 2px 3px rgb(0 0 0 / .5), 0 14px 34px rgb(0 0 0 / .45); }
+[data-dubina] :is(.odnosi, .ekonomija) { gap: 14px; padding: 0 16px 16px; }
+[data-dubina] .srediste { position: relative; grid-template-columns: minmax(0, 1fr) !important; }
+[data-dubina] .srediste > aside { position: absolute; top: 14px; right: 16px; width: 428px; height: auto; max-height: calc(100% - 30px); }
+[data-dubina] .teren { box-shadow: inset 0 0 90px rgb(0 0 0 / .5); }
+[data-dubina] .teren img { object-position: 70% 55% !important; }
+[data-dubina] .red-odluka h2 { font-size: 25px; }
+[data-dubina] .prva { margin: 10px -8px 4px; padding: 12px 14px 14px; border: 0; border-radius: var(--oblina); background: linear-gradient(100deg, color-mix(in oklab, var(--los) 24%, var(--udubljeno)), var(--udubljeno) 80%); box-shadow: inset 0 2px 7px rgb(0 0 0 / .5), 0 1px var(--sjaj-ivice); }
+[data-dubina] .prva strong { font-size: 21px; }
+[data-dubina] .prva p { color: var(--tekst); }
+
+/* Udubljene tabele: zaglavlje stoji na ploči, redovi leže ispod nje. */
+[data-dubina] :is(.registar, .kase, .poredi) thead th { background: var(--plocha) !important; border-bottom-color: #000 !important; }
+[data-dubina] :is(.registar, .kase, .poredi) tbody { background: var(--udubljeno); box-shadow: 0 0 0 1px #000, 0 1px 0 1px var(--sjaj-ivice); }
+[data-dubina] :is(.registar, .kase, .poredi) tbody tr:nth-child(even) { background: rgb(255 255 255 / .028); }
+[data-dubina] :is(.registar, .kase) tbody tr:hover { background: var(--plocha); }
+[data-dubina] tr.izabran, [data-dubina] tr.izabran:hover { background: linear-gradient(var(--uzdignuto), color-mix(in oklab, var(--uzdignuto) 70%, var(--plocha))) !important; box-shadow: inset 0 1px var(--sjaj-ivice), 0 3px 9px rgb(0 0 0 / .55); position: relative; }
+[data-dubina] .uzorak { width: 15px; height: 15px; border: 1px solid #000; border-radius: 3px; box-shadow: inset 0 1px rgb(255 255 255 / .55), inset 0 -3px 4px rgb(0 0 0 / .28); }
+[data-dubina] .odnos-traka { height: 10px; border-radius: 5px; background: linear-gradient(var(--ivica), var(--ivica)) 50% 0 / 1px 100% no-repeat, #0b0908; box-shadow: inset 0 1px 3px #000, 0 1px var(--sjaj-ivice); overflow: hidden; }
+[data-dubina] .odnos-traka i { background-image: linear-gradient(rgb(255 255 255 / .42), transparent 55%, rgb(0 0 0 / .3)); }
+[data-dubina] :is(.trazi, .filter[aria-pressed="true"]) { border-radius: var(--oblina); background: var(--udubljeno); box-shadow: inset 0 2px 5px rgb(0 0 0 / .55), 0 1px var(--sjaj-ivice); }
+
+/* Zaglavlje dosijea nosi boju izabrane države iz scenarija. */
+[data-dubina] .dosije header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-radius: var(--oblina) var(--oblina) 0 0; border-bottom: 1px solid #000; background: linear-gradient(rgb(255 255 255 / .1), transparent 50%), linear-gradient(95deg, color-mix(in oklab, var(--drzava) 40%, var(--udubljeno)), color-mix(in oklab, var(--drzava) 14%, var(--udubljeno))); box-shadow: inset 6px 0 var(--drzava), 0 4px 12px rgb(0 0 0 / .35); }
+[data-dubina] .dosije header p { color: var(--tekst); }
+[data-dubina] .dosije h2 { font-size: 30px; }
+.ocjena { font: 700 52px/1 var(--naslovi); color: var(--tekst); text-shadow: 0 2px 5px rgb(0 0 0 / .6); }
+[data-dubina] .ponuda h3 { font-size: 22px; }
+
+[data-dubina] .ekonomija .lijevo { padding: 14px 22px 10px !important; }
+[data-dubina] .ekonomija h1 { font-size: 32px !important; line-height: 1.1 !important; }
+[data-dubina] .uvod { margin: 2px 0 10px; }
+.podjela { display: flex; gap: 2px; height: 34px; margin-bottom: 4px; border-radius: var(--oblina); overflow: hidden; background: #000; box-shadow: 0 1px var(--sjaj-ivice), 0 3px 9px rgb(0 0 0 / .45); }
+.podjela span { flex: 1 1 0; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #140d0a; background: linear-gradient(rgb(255 255 255 / .34), transparent 48%, rgb(0 0 0 / .22)), var(--kasa); transition: flex-grow .25s; }
+[data-kasa="vojska"] { --kasa: var(--k1); } [data-kasa="obrazovanje"] { --kasa: var(--k2); } [data-kasa="industrija"] { --kasa: var(--k3); } [data-kasa="infrastruktura"] { --kasa: var(--k4); } [data-kasa="spoljne"] { --kasa: var(--k5); }
+[data-dubina] .kase .red { display: flex; align-items: center; gap: 10px; }
+[data-dubina] .kase :is(td, tbody th, tfoot th) { height: 43px; }
+[data-dubina] .kase .poslije b { font-size: 19px; }
+[data-dubina] .kase .manjak .poslije { background: linear-gradient(90deg, transparent, var(--udubljeno) 45%); }
+[data-dubina] .ekonomija .dva { margin-top: 12px !important; }
+[data-dubina] .ekonomija aside h2 { font-size: 23px; }
+[data-dubina] .davalac { min-height: 44px; border-radius: var(--oblina); }
+[data-dubina] .davalac:hover { background: var(--akcija); }
+
+[data-pravac="atlas"][data-dubina] .odbrana { padding: 0 16px 16px; }
+[data-dubina] .resor { padding: 10px 22px; }
+[data-dubina] .resor h1 { font-size: 28px !important; }
+[data-pravac="atlas"][data-dubina] .odbrana > .filteri { margin: 8px 0 0; padding-bottom: 8px; }
+[data-pravac="atlas"][data-dubina] .odbrana .radna { margin: 0; overflow: hidden; }
+[data-pravac="atlas"][data-dubina] .smjernice { background: var(--udubljeno); box-shadow: inset -8px 0 14px -8px #000; }
+[data-pravac="atlas"][data-dubina] .smjernice .izabran .red { background: linear-gradient(var(--uzdignuto), var(--plocha)); box-shadow: inset 4px 0 var(--akcija), inset 0 1px var(--sjaj-ivice), 0 3px 10px rgb(0 0 0 / .5); }
+[data-pravac="atlas"][data-dubina] .odbrana .radna > .klizi { background: none; padding: 12px 24px; }
+[data-dubina] .poredi :is(td, tbody th) { height: 36px; }
+[data-dubina] .poredi { margin-top: 6px; }
+[data-dubina] .uredjivac footer { bottom: -12px; padding: 10px 0; }
+[data-dubina] .prekidac i { border-radius: 11px; background: #0b0908; box-shadow: inset 0 1px 4px #000; }
+[data-dubina] .prekidac i::after { border-radius: 50%; }
+[data-dubina] .koraci .kvadrat { border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .podjela span { transition: none; } }

@@ -1,0 +1,88 @@
+/* Terenski atlas: Odnosi, Ekonomija i Odbrana. */
+[data-pravac="atlas"] h1 { font: 600 25px/1.2 "Source Serif 4", Georgia, serif; }
+[data-pravac="atlas"] .odnosi { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 55fr) minmax(0, 60fr); }
+[data-pravac="atlas"] .odnosi .lijevo { display: grid; grid-template-rows: auto auto minmax(0, 1fr); padding: 14px 20px 0; border-right: 1px solid var(--linija); }
+.alatke { display: flex; justify-content: space-between; align-items: center; }
+.alatke .trazi { width: 230px; }
+.filteri { display: flex; gap: 4px; }
+[data-pravac="atlas"] .odnosi .filteri { margin: 10px 0 4px; }
+.filter { white-space: nowrap; padding: 4px 10px; color: var(--tih); }
+.filter b { font-weight: 600; color: var(--tekst); }
+.filter:hover { background: var(--uzdignuto); }
+.filter[aria-pressed="true"] { background: var(--uzdignuto); color: var(--tekst); font-weight: 700; }
+[data-pravac="atlas"] table.registar { font-size: 15px; }
+[data-pravac="atlas"] .registar thead th, .kase thead th, .poredi thead th { padding: 6px 8px; color: var(--tih); font-size: 14px; border-bottom: 1px solid var(--ivica); position: sticky; top: 0; background: var(--okvir); z-index: 1; white-space: nowrap; }
+[data-pravac="atlas"] .registar td, [data-pravac="atlas"] .registar tbody th { padding: 0 8px; height: 33px; border-bottom: 1px solid var(--linija); }
+[data-pravac="atlas"] .registar td { white-space: nowrap; }
+[data-pravac="atlas"] .registar tr[data-a], .kase tr[data-a] { cursor: pointer; }
+[data-pravac="atlas"] .registar tbody tr:hover, .kase tbody tr:hover { background: var(--plocha); }
+[data-pravac="atlas"] tr.izabran, [data-pravac="atlas"] tr.izabran:hover { background: var(--uzdignuto); }
+[data-pravac="atlas"] .registar .red { display: flex; align-items: center; gap: 9px; width: 100%; padding: 5px 0; font-weight: 600; line-height: 1.2; }
+.traka-celija { width: 108px; }
+.dosije header { padding: 18px 24px 12px; border-bottom: 1px solid var(--linija); }
+.dosije h2 { font: 600 27px/1.15 "Source Serif 4", Georgia, serif; }
+.dosije > section, .dosije > .dva { margin: 0 24px; }
+.ponuda { padding: 14px 0 18px; }
+.ponuda-glava { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.ponuda h3 { font-size: 20px; line-height: 1.25; }
+.rok { color: var(--paznja); font-weight: 700; white-space: nowrap; }
+.ishodi { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin: 12px 0 16px; }
+.ishodi h4 { font-size: 15px; margin-bottom: 3px; }
+.ishodi li { padding: 5px 0; color: var(--tih); border-top: 1px solid var(--linija); }
+.zavrseno h3 { display: flex; gap: 9px; align-items: center; color: var(--dobar); margin-bottom: 14px; }
+.mirna { display: flex; justify-content: space-between; align-items: center; }
+.dva { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.dva h3 { font-size: 15px; padding-bottom: 5px; border-bottom: 1px solid var(--ivica); }
+.dosije .dva { padding: 14px 0 20px; }
+
+[data-pravac="atlas"] .ekonomija { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 372px; }
+[data-pravac="atlas"] .ekonomija .lijevo { padding: 18px 24px; }
+[data-pravac="atlas"] .ekonomija h1 { font-size: 30px; }
+.uvod { color: var(--tih); margin: 3px 0 14px; }
+.kase td, .kase tbody th, .kase tfoot th { padding: 0 8px; height: 46px; border-bottom: 1px solid var(--linija); white-space: nowrap; }
+.kase tbody .red { padding: 8px 0; font-weight: 650; font-size: 16px; white-space: normal; }
+.kase .poslije b { font-size: 17px; }
+.kase .poslije .ikona { margin-right: 6px; }
+.kase .manjak .poslije { color: var(--los); }
+.kase tfoot td, .kase tfoot th { border-bottom: 0; border-top: 1px solid var(--ivica); font-weight: 650; }
+.novo { color: var(--dobar); }
+[data-pravac="atlas"] .ekonomija .dva { margin-top: 20px; }
+[data-pravac="atlas"] .ekonomija .dva h3 { display: flex; justify-content: space-between; }
+.ekonomija aside { padding: 20px 22px; background: var(--plocha); border-left: 1px solid var(--linija); display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.ekonomija aside h2 { font-size: 20px; line-height: 1.25; }
+.ekonomija aside h3 { font-size: 15px; margin-top: 6px; }
+.ekonomija aside > button { align-self: flex-start; }
+.davaoci { display: grid; gap: 6px; }
+.davalac { display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--ivica); }
+.davalac:hover { background: var(--akcija); color: var(--na-akciji); border-color: var(--akcija); }
+
+[data-pravac="atlas"] .odbrana { display: grid; grid-template-rows: auto auto minmax(0, 1fr); padding: 14px 24px 0; }
+.resor { display: flex; justify-content: space-between; align-items: center; gap: 30px; }
+.resor dl { display: flex; gap: 28px; }
+.resor dt { color: var(--tih); font-size: 14px; }
+.resor dd { font-weight: 600; }
+.resor .veza { margin-left: 6px; }
+[data-pravac="atlas"] .odbrana > .filteri { margin: 12px 0 0 -10px; padding-bottom: 10px; }
+[data-pravac="atlas"] .odbrana .radna { display: grid; grid-template: minmax(0, 1fr) / 350px minmax(0, 1fr); margin: 0 -24px; border-top: 1px solid var(--linija); min-height: 0; }
+[data-pravac="atlas"] .smjernice { background: var(--okvir); border-right: 1px solid var(--linija); }
+[data-pravac="atlas"] .smjernice .red { display: grid; gap: 2px; width: 100%; padding: 12px 24px; border-bottom: 1px solid var(--linija); }
+[data-pravac="atlas"] .smjernice .red:hover { background: var(--plocha); }
+[data-pravac="atlas"] .smjernice .izabran .red { background: var(--plocha); }
+[data-pravac="atlas"] .odbrana .radna > .klizi { background: var(--plocha); padding: 18px 26px; }
+.uredjivac header { display: flex; justify-content: space-between; gap: 20px; }
+.uredjivac h2 { font-size: 21px; }
+.uredjivac header p { color: var(--tih); }
+.poredi { margin: 10px 0 0; }
+[data-pravac="atlas"] .poredi thead th { background: var(--plocha); }
+.poredi td, .poredi tbody th { padding: 0 8px; height: 39px; border-bottom: 1px solid var(--linija); }
+.poredi td:nth-child(2), .poredi th:nth-child(2) { width: 170px; color: var(--tih); }
+.poredi td:nth-child(3), .poredi th:nth-child(3) { width: 200px; }
+.poredi .izmijenjen td:nth-child(3) { background: color-mix(in oklab, var(--akcija) 16%, transparent); }
+.poredi .izmijenjen output { color: var(--akcija); }
+.poredi .ucinak td:nth-child(3) { font-weight: 700; padding-left: 12px; }
+/* Potvrda nacrta ostaje vidljiva i kad tabela ne staje u visinu. */
+.uredjivac footer { position: sticky; bottom: -18px; display: flex; align-items: center; gap: 12px; padding: 12px 0; background: var(--plocha); }
+.uredjivac footer p { color: var(--tih); }
+.uredjivac footer .uspjeh { color: var(--dobar); }
+.istorija { max-width: 720px; }
+[data-pravac="atlas"]:not([data-dubina]) :is(.podjela, .simbol, .znamenje, .ocjena, .promjena) { display: none; }

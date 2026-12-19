@@ -55,7 +55,7 @@ const CLOSING = Object.freeze([
   {
     id: 'pause',
     title: 'Meni pauze',
-    body: 'Esc ili dugme Pauza otvara meni: Nastavi, Tutorijal, Podrška (prijava problema), Podešavanja (tema, kretanje i prečice), Učitaj partiju i Glavni meni. Poslije zatvaranja fokus se vraća tamo gdje je bio.',
+    body: 'Esc ili dugme Pauza otvara meni: Nastavi, Tutorijal, Podrška (prijava problema), Podešavanja (boje i prečice), Učitaj partiju i Glavni meni. Poslije zatvaranja fokus se vraća tamo gdje je bio.',
     target: TOUR.pause,
     ...HOME,
     placement: 'bottom',

@@ -1544,7 +1544,7 @@ component "shared/movement\n(unitSpeedPolicy, hexPathfinding A*, territoryAccess
 component "Backend kretanje\n(movement/: movementRelationsRepository, unitPositionRepository,\norderTargetResolver, unitOrderRepository, movementTurnRepository;\nmodels/movementTurnModel + auto-povratak sa zabranjene teritorije)" as Movement349
 component "Servisi i API\n(mapUnitsService.buildVisibleMapUnits, movementActionService,\nsimulationMovementController: order, base-city)" as MovementApi347
 component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, mapAirSelectionUi REQ-SW-1000,\nMapUnitPanel, MapUnitContextMenu, unitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
-component "Zona odgovornosti REQ-SW-1246\n(shared/map zoneGrowth + responsibilityZones,\nmapResponsibilityZoneUi, useResponsibilityZone, responsibilityZonePainter;\nKF: celije clanica, Issue #660;\nblaga sjenka, bez samostalnih bataljona, Issue #665;\nnezavisne zone kopnenih i vazdusnih, Issue #672)" as ResponsibilityZone1246
+component "Zona odgovornosti REQ-SW-1246\n(shared/map zoneGrowth + responsibilityZones,\nmapResponsibilityZoneUi, useResponsibilityZone, responsibilityZonePainter;\nKF: celije clanica, Issue #660;\nblaga sjenka, bez samostalnih bataljona, Issue #665;\nnezavisne zone kopnenih, vazdusnih i samostalnih PVO, Issue #672/#678;\njedinica uvijek u zoni svoje formacije, Issue #680)" as ResponsibilityZone1246
 component "MapCityMobilizeActions\n(panel grada: bataljon u izabranom gradu;\nREQ-SW-1280, REQ-SW-1281, Issue #659)" as MapMobilize659
 MovementUi351 ..> ResponsibilityZone1246
 ResponsibilityZone1246 ..> Renderer335 : options.zone
@@ -2781,6 +2781,11 @@ component "GitHub PR" as ReviewedPr724
 Branches724 --> ReviewedPr724 : PR u dev
 Ci724 --> ReviewedPr724 : obavezne provjere
 ReviewAgent724 --> ReviewedPr724 : komentar i oznaka ishoda pregleda
+actor "Agent isporuke" as DeliveryAgent724
+component "Izdanje / GitHub Release" as Release724
+DeliveryAgent724 --> ReviewedPr724 : spaja provjereni commit
+DeliveryAgent724 --> GhIssues724 : ažurira i zatvara riješene tikete
+DeliveryAgent724 --> Release724 : objavljuje zadato izdanje sa taga na main
 note right of GhIssues724
   REQ-* nisu tiketi.
   CONTRIBUTING.md / AGENTS.md
@@ -3828,10 +3833,10 @@ component "mapReturnContext" as MapReturn957
 ArmyHead957 ..> MapReturn957 : resolveMapReturnPath (#456)
 ArmyStructure957 ..> ArmyHead957 : ?view=structure&node= (i sa mape, REQ-SW-955)
 
-' REQ-SW-959: glavni meni u Atlasu i smanjeno kretanje (#482)
-component "mainMenuBriefing + settingsMenuUi + motionPreference\n(stanje desnog panela: greska / prva partija / samo GM / posljednja SP-MP;\nTema i Kretanje u Podesavanjima; html[data-motion])" as MenuUi959
+' REQ-SW-959: glavni meni u Atlasu i podešavanja (#482, #625)
+component "mainMenuBriefing + settingsMenuUi\n(stanje desnog panela: greska / prva partija / samo GM / posljednja SP-MP;\npaleta boja i prečice u Podešavanjima)" as MenuUi959
 HomePage569 --> MenuUi959
-MenuUi959 --> UiTokens571 : data-motion gasi animacije
+MenuUi959 --> UiTokens571 : paleta Standardne / Roza
 component "scrollToElement\n(pomjeranje iz koda: glatko ili odmah; REQ-SW-1192)" as Scroll1192
 Scroll1192 --> MenuUi959 : isMotionReduced
 
@@ -4042,7 +4047,7 @@ component "armyWeaponStackApi.js\n(prebacivanje, modernizacija, povlacenje, pred
 component "armyApiRequest.js\n(API_BASE_URL, parseApiResponse, postArmyAction)" as ArmyRequest1130
 component "continueSimulationUi + tutorialProgressUi\n(stari i ostecen zapis u localStorage -> vazeca vrijednost)" as SavedState1131
 component "resolveActiveSection / resolveEconomyView / resolveUnTab / ...\n(stari ?tab= i ?view= -> vazeci prikaz)" as UrlState1131
-component "ui-tokens.css\n(prefers-reduced-motion i data-motion=reduced za sve elemente)" as Motion1132
+component "ui-tokens.css\n(sistemski prefers-reduced-motion za sve elemente)" as Motion1132
 component "memberStanceUi / kinSupportUi / stateCommandUi\n(Vlada drzave umjesto AI u Samostalnoj i Mreznoj igri)" as Copy1133
 ArmyApi1130 --> WeaponApi1130 : export { ... } from
 ArmyApi1130 --> ArmyRequest1130
@@ -4060,4 +4065,37 @@ RetireNotice1181 --> OfferAnswer681 : isti obrazac depese (simulation_pending_de
 RetireApi1182 --> RetirePolicy1180
 RetireUi1183 --> RetireApi1182 : GET vlade, POST imenovanja
 OfferUi681 --> RetireNotice1181 : Procitano
+
+' REQ-SW-1283..1285: osnove Komandnog stola (#625)
+component "Izbor modula\nUI_MODULES / useUiModule" as DeskModules625
+component "Odnosi\nSimulationStatePage / StateRelationsTab" as DeskState625
+component "StyleScope / UiStyleContext\n[data-ui-style=komanda]" as DeskScope625
+component "Okvir partije\nGameShell / DeskNav" as DeskShell625
+component "Portali\nGameModal, potvrde, Depeše, pauza i obračun" as DeskPortals625
+component "Registar, dosije i radni obrazac" as DeskParts625
+component "ks-*.css / ui-fonts.css\nStandardne, Roza i lokalni fontovi" as DeskAssets625
+database "localStorage\narmiskop.uiModules" as DeskStorage625
+UiKitPage571 --> DeskModules625 : razvojni izbor prikaza
+DeskModules625 --> DeskStorage625 : pamti izbor po modulu
+DeskState625 --> DeskModules625 : čita izbor za Odnose
+DeskState625 --> DeskShell625 : usePublishDeskShell
+DeskState625 --> DeskScope625
+DeskState625 --> DeskParts625
+DeskShell625 --> DeskScope625 : stil okvira
+DeskScope625 --> DeskPortals625 : kontekst ili zahtjev za potvrdu
+DeskScope625 --> DeskAssets625 : tokeni unutar opsega
+
+' REQ-SW-1286: provjere i povratak parcijalnog izdanja (#641)
+component "Zajedničke UI provjere\nnpm run test:ui-release" as UiChecks641
+component "Uporedna proba\nv2.0.0 i kandidat na istoj partiji" as UiTrial641
+component "Zapis na GitHub tiketu\nopseg, dokaz, povratak i ishod provjere" as UiEvidence641
+UiChecks641 --> UiEvidence641 : rezultati i commit
+UiTrial641 --> UiEvidence641 : izgled, režimi, veza i mjerenja
+UiTrial641 --> UiKitPage571 : demonstracija povratka u razvoju
+UiEvidence641 ..> DeskModules625 : izdanje za povratak izostavlja pogođeni modul
+
+' Issue #627: sažetak raspuštanja i izvještaj (REQ-SW-1287)
+component "Izvještaj raspuštanja\nGameModal / DissolutionRoundReport" as DissolutionReport627
+DissolutionUi945 --> DissolutionReport627 : puni uslovi i prethodne ponude
+DeskState625 --> DissolutionUi945 : sažetak uz registar
 @enduml

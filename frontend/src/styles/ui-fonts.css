@@ -23,3 +23,9 @@
   font-style: normal;
   font-display: swap;
 }
+
+/* Barlow Condensed (REQ-SW-1284), naslovi stila Komandni sto: podskupovi latin i latin-ext, licenca OFL 1.1. */
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed-600-latin.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+2013-2026, U+2212; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed-600-latin-ext.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0100-024F; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed-700-latin.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+2013-2026, U+2212; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed-700-latin-ext.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0100-024F; }

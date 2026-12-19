@@ -1,8 +1,8 @@
 import { createDomainContext, findNearestLocal } from './domainContext.js';
 import { PriorityQueue } from './priorityQueue.js';
 
-// Podjela skupa celija medju izvorima ponderisanim rastom (REQ-SW-1246). Svaki izvor krece iz svoje
-// celije i siri se po susjedstvu unutar skupa brzinom sqrt(snaga), pa povrsina zone raste priblizno
+// Podjela skupa celija medju izvorima ponderisanim rastom (REQ-SW-1246). Svaki izvor krece iz celija
+// svojih jedinica (ili tezista) i siri se po susjedstvu unutar skupa brzinom sqrt(snaga), pa povrsina zone raste priblizno
 // srazmjerno snazi. Celiju dobija izvor koji prvi stigne; nedostizne celije (ostrva, eksklave) dobija
 // najblizi izvor. Rezultat je particija: bez preklapanja, unija je ulazni skup, nista van njega.
 
@@ -18,13 +18,23 @@ function normalizeSources(sources) {
     .sort(compareSources);
 }
 
-// Polazne celije: najbliza slobodna celija skupa; jaci izvor bira prvi.
+// Polazne celije: celije na kojima stoje jedinice izvora (Issue #680: svaka jedinica je u zoni svoje
+// formacije), a bez njih najbliza slobodna celija tezista. Jaci izvor bira prvi; celiju koju dijele
+// jedinice dva izvora dobija jaci.
 function placeSeeds(domain, ordered) {
   const used = new Set();
   return ordered.map((source) => {
+    const own = (source.cells ?? [])
+      .map((cell) => domain.localByCell.get(Number(cell)))
+      .filter((local) => local !== undefined && !used.has(local));
+    const unique = [...new Set(own)];
+    if (unique.length) {
+      unique.forEach((local) => used.add(local));
+      return unique;
+    }
     const local = findNearestLocal(domain, source.x, source.y, (candidate) => !used.has(candidate));
     if (local >= 0) used.add(local);
-    return local;
+    return local >= 0 ? [local] : [];
   });
 }
 
@@ -32,9 +42,7 @@ function growFromSeeds(domain, ordered, seeds) {
   const owner = new Int32Array(domain.count).fill(-1);
   const steps = ordered.map((source) => 1 / Math.sqrt(source.weight));
   const queue = new PriorityQueue();
-  seeds.forEach((local, index) => {
-    if (local >= 0) queue.push([local, index, 0], 0);
-  });
+  seeds.forEach((locals, index) => locals.forEach((local) => queue.push([local, index, 0], 0)));
   while (queue.size) {
     const [local, index, time] = queue.pop();
     if (owner[local] !== -1) continue;
@@ -52,20 +60,19 @@ function assignUnreached(domain, owner, seeds) {
     if (owner[local] !== -1) continue;
     let best = -1;
     let bestDistance = Infinity;
-    seeds.forEach((seed, index) => {
-      if (seed < 0) return;
+    seeds.forEach((locals, index) => locals.forEach((seed) => {
       const distance = (domain.x[seed] - domain.x[local]) ** 2 + (domain.y[seed] - domain.y[local]) ** 2;
       if (distance < bestDistance) {
         bestDistance = distance;
         best = index;
       }
-    });
+    }));
     owner[local] = best;
   }
 }
 
-// sources: [{ id, x, y, weight }] (x, y u koordinatama mape). Vraca Map id -> sortiran niz celija;
-// izvor bez polozaja (ili visak izvora preko broja celija) dobija prazan niz.
+// sources: [{ id, x, y, weight, cells? }] (x, y u koordinatama mape; cells: celije jedinica izvora).
+// Vraca Map id -> sortiran niz celija; izvor bez polozaja (ili visak izvora preko broja celija) dobija prazan niz.
 function partitionCells(grid, cells, sources) {
   const zones = new Map(sources.map((source) => [source.id, []]));
   const unique = [...new Set(cells.map(Number))].sort((left, right) => left - right);

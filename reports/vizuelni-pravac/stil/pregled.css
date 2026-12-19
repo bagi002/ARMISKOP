@@ -1,0 +1,14 @@
+/* Traka za pregled je namjerno svijetla: ne pripada nijednom pravcu. */
+#pregled { display: flex; align-items: center; gap: 18px; min-height: 42px; padding: 5px 14px; background: #e4e2dc; color: #22211e; font-size: 14px; }
+#pregled fieldset { display: flex; align-items: center; border: 0; }
+#pregled fieldset:disabled { opacity: .4; }
+#pregled legend { float: left; margin-right: 7px; color: #55524b; }
+#pregled button { height: 30px; padding: 0 10px; border: 1px solid #8c887e; margin-left: -1px; background: #f5f3ee; }
+#pregled button[aria-pressed="true"] { background: #22211e; color: #fff; border-color: #22211e; }
+#pregled button:focus-visible { outline: 2px solid #1558b0; outline-offset: 2px; }
+#pregled .prije { margin-left: auto; }
+.bez-trake #pregled { display: none; }
+.bez-trake { grid-template-rows: minmax(0, 1fr); }
+#prije { position: fixed; inset: 42px 0 0; z-index: 10; overflow: auto; background: #101010; }
+#prije img { display: block; width: 100%; max-width: 1366px; margin: 0 auto; }
+@media (max-width: 1250px) { #pregled legend { display: none; } }

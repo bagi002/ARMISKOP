@@ -54,12 +54,10 @@ function renderContent(sectionKey, props) {
       );
     case 'relations':
       return (
-        <>
-          {(isMine || props.canUseGmTools) && state.canManage && !state.isConfederation && !state.isUnEntity ? (
-            <ConfederationDissolutionCard key={state.id} simulationId={simulationId} state={state} onDone={manage.onRefresh} />
-          ) : null}
-          <StateRelationsTab simulationId={simulationId} stateId={stateId} />
-        </>
+        <StateRelationsTab simulationId={simulationId} stateId={stateId}
+          dissolution={(isMine || props.canUseGmTools) && state.canManage && !state.isConfederation && !state.isUnEntity ? (
+            <ConfederationDissolutionCard key={state.id} simulationId={simulationId} state={state} simulation={record.simulation} onDone={manage.onRefresh} />
+          ) : null} />
       );
     default:
       return (
@@ -71,12 +69,13 @@ function renderContent(sectionKey, props) {
 
 // Sadržaj izabrane sekcije u zajedničkom okviru (REQ-SW-621, REQ-SW-956): opis ili upozorenje sekcije; Pregled ga
 // nema, jer odmah počinje listom odluka. Naslov sekcije je aktivna stavka navigacije, pa je h2 samo za čitač ekrana.
-function StateSectionView({ section, ...props }) {
+// U Komandnom stolu (`desk`) opis ne zauzima prostor, a upozorenje sekcije ostaje (REQ-SW-1285).
+function StateSectionView({ section, desk = false, ...props }) {
   return (
     <section className="sc-section" aria-labelledby={`sc-section-${section.key}`}>
       <div className="sc-section-head">
         <h2 id={`sc-section-${section.key}`} className="visually-hidden">{section.label}</h2>
-        {section.key === 'overview' ? null : (
+        {section.key === 'overview' || (desk && !section.alert) ? null : (
           <p className={section.alert ? 'is-alert' : undefined}>{section.alert ? `! ${section.alert}` : SECTION_DESCRIPTIONS[section.key]}</p>
         )}
       </div>

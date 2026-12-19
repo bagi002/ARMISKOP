@@ -153,6 +153,45 @@ test('vazdušne (avioni/helikopteri) i kopnene formacije imaju nezavisne zone (I
   ]);
 });
 
+test('samostalna PVO formacija ima svoju nezavisnu zonu, a PVO u kopnenoj formaciji ostaje u njoj (Issue #678)', () => {
+  const stateCells = landCells.filter((_cell, local) => holderKeys[local] === '1');
+  const withPvo = [
+    { ...formation(1, null, 1, 2000), unitType: 'infantry' },
+    { ...unit(11, 1, cellAt(1, 2), 1700), unitType: 'infantry' },
+    { ...unit(12, 1, cellAt(2, 2), 300), unitType: 'air_defense' },
+    { ...formation(2, null, 1, 2000), unitType: 'armored' },
+    { ...unit(21, 2, cellAt(8, 9), 2000), unitType: 'armored' },
+    { ...formation(3, null, 1, 600), unitType: 'aviation' },
+    { ...unit(31, 3, cellAt(5, 5), 600), unitType: 'aviation' },
+    { ...formation(4, null, 1, 600), unitType: 'air_defense' },
+    { ...unit(41, 4, cellAt(4, 4), 600), unitType: 'air_defense' }
+  ];
+  const zones = buildStateZones({ grid, landCells, holderKeys, nodes: withPvo, stateId: 1 });
+  assertPartition(stateCells, [zones.get(1), zones.get(2)]);
+  assert.deepEqual(sorted(zones.get(3)), sorted(stateCells), 'vazdušna pokriva cijelu državu');
+  assert.deepEqual(sorted(zones.get(4)), sorted(stateCells), 'samostalna PVO brigada pokriva cijelu državu');
+  assertPartition(zones.get(1), [zones.get(11), zones.get(12)]);
+  assert.deepEqual(resolveResponsibilityZone({ grid, landCells, holderKeys, nodes: withPvo, unitId: 4 }), sorted(stateCells));
+});
+
+test('svaka jedinica je u zoni svoje formacije i u svojoj zoni, i kad je jača brigada između', () => {
+  const scattered = [
+    formation(1, null, 1, 600),
+    unit(11, 1, cellAt(1, 1), 300), unit(12, 1, cellAt(8, 10), 300),
+    formation(2, null, 1, 9000),
+    unit(21, 2, cellAt(5, 5), 4500), unit(22, 2, cellAt(7, 9), 4500)
+  ];
+  const zones = buildStateZones({ grid, landCells, holderKeys, nodes: scattered, stateId: 1 });
+  const byId = new Map(scattered.map((node) => [node.id, node]));
+  for (const node of scattered.filter((entry) => entry.type === 'unit')) {
+    for (let owner = node; owner; owner = byId.get(owner.parentId)) {
+      assert.ok(zones.get(owner.id).includes(node.cell), `jedinica ${node.id} nije u zoni ${owner.id}`);
+    }
+    assert.ok(resolveResponsibilityZone({ grid, landCells, holderKeys, nodes: scattered, unitId: 1 })
+      .includes(byId.get(12).cell));
+  }
+});
+
 test('izvori na istoj ćeliji i bez položaja: podjela ostaje potpuna', () => {
   const cells = landCells.slice(0, 40);
   const zones = partitionCells(grid, cells, [

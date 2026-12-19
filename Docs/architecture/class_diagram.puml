@@ -47,7 +47,7 @@ class GameModePicker569 <<component>> {
   +render(onChoose, onBack, mode) : SP/MP i neaktivne GM plocice
 }
 class SettingsScreen569 <<component>> {
-  +render() : tema (applyVisualTheme), kretanje (applyMotionPreference)
+  +render() : paleta (applyVisualTheme) i prečice
 }
 class LastGameBriefing569 <<component>> {
   +render(state, onNewGame, onOpenLibrary) : GamePanel main po stanju (REQ-SW-959)
@@ -97,19 +97,16 @@ GameModePicker569 --> GameModeIcon569
 SettingsScreen569 --> UseMenuKeyboard569
 SettingsScreen569 --> MainMenuList569
 LastGameBriefing569 --> GameModeUi569
-' REQ-SW-959: glavni meni u Atlasu, pregled posljednje partije i smanjeno kretanje (#482)
+' REQ-SW-959: glavni meni u Atlasu i pregled posljednje partije (#482, #625)
 class MainMenuBriefing959 <<module>> {
   +resolveMenuBriefing(state, {readSeat, now}) : loading | error | first | paused | ready
   +formatGmCount(count)
 }
 class SettingsMenuUi959 <<module>> {
-  +buildSettingsItems({theme, motion})
+  +buildSettingsItems({theme, shortcuts})
 }
 class MotionPreference959 <<module>> {
-  +installMotionPreference()
-  +applyMotionPreference(value, root) : html[data-motion]
-  +getMotionPreference()
-  +isMotionReduced(root) : Podesavanja ili sistem (REQ-SW-1192)
+  +isMotionReduced() : sistemski prefers-reduced-motion (REQ-SW-1192)
 }
 class ScrollToElement1192 <<module>> {
   +scrollToElement(element, options) : smooth | instant
@@ -118,7 +115,6 @@ ScrollToElement1192 --> MotionPreference959
 LastGameBriefing569 --> MainMenuBriefing959
 MainMenuBriefing959 --> LoadGameUi584 : buildLoadGameEntry
 SettingsScreen569 --> SettingsMenuUi959
-SettingsScreen569 --> MotionPreference959
 UseMenuKeyboard569 --> MainMenuUi569
 MainMenuUi569 --> ContinueSimulationUi569
 UseContinueSimulation569 --> ContinueSimulationUi569
@@ -7069,6 +7065,12 @@ class GithubIssueClient724 <<Service>> {
   createGithubIssue / listOpenGithubIssues
   token API ili gh CLI
 }
+class "Zapis isporuke" as DeliveryRecord724 <<record>> {
+  +issue, pullRequest, provjereniCommit
+  +ishodCI, lokalneProvjere, razlogNedostupnostiCI
+  +mergeCommit, releaseTag
+}
+DeliveryRecord724 ..> GithubIssueClient724 : riješeni tiketi
 class FeedbackIssueBody724 <<Util>> {
   buildGithubIssueBody
   parseLegacyFeedbackMarkdown
@@ -8170,7 +8172,8 @@ class MapPick341 <<frontend>> {
 class UseCanvasMap341 <<frontend>>
 ' REQ-SW-1246: zona odgovornosti formacije
 class ZoneGrowth1246 <<shared>> {
-  +partitionCells(grid, cells, sources[{id, x, y, weight}]) : Map<id, cells>
+  +partitionCells(grid, cells, sources[{id, x, y, weight, cells}]) : Map<id, cells>
+  -placeSeeds: celije jedinica izvora, inace teziste (Issue #680)
 }
 class ZoneTerritory660 <<shared>> {
   +resolveZoneHolderIds(stateId, states) : Set clanica KF + KF
@@ -8179,6 +8182,7 @@ class ResponsibilityZones1246 <<shared>> {
   +buildStateZones({grid, landCells, holderKeys, nodes, stateId, states}) : Map<id, cells>
   +resolveResponsibilityZone({grid, landCells, holderKeys, nodes, unitId, states}) : cells
   +isZoneFormation(node) : formacija iznad bataljona
+  +resolveZoneDomain(node, children) : ground | air | air_defense (Issue #672, #678)
   +isAirZoneNode(node, children) : avioni/helikopteri nezavisno od kopnenih (Issue #672)
   -zoneMembers(members) : bez samostalnih bataljona uz formacije (Issue #665)
 }
@@ -14373,4 +14377,76 @@ GovernmentReadService308 ..> MinisterRetirementPolicy1180 : retirement kandidata
 GovernmentActionService308 ..> MinisterRetirementPolicy1180 : appointment / appointments
 PendingDecisionActions534 ..> MinisterRetirementPolicy1180 : Procitano
 RetirementNote1183 ..> MinisterRetirementPolicy1180
+
+' REQ-SW-1284 / REQ-SW-1285: opseg i izbor prikaza (#625)
+class "uiModules" as UiModules625 <<module>> {
+  +installUiModules()
+  +getModuleView(key)
+  +setModuleView(key, view)
+  +subscribeUiModules(listener)
+}
+class "useShellStyle" as DeskStyle625 <<hooks>> {
+  +usePublishDeskShell(active)
+  +useDeskShell()
+}
+class "StyleScope" as StyleScope625 <<component>> {
+  +active
+  +render() : UiStyleProvider i element opsega
+}
+class "UiStyleContext" as UiStyleContext625 <<module>> {
+  +UiStyleProvider
+  +useUiStyle()
+}
+class "SimulationStatePage" as StatePage625 <<component>>
+class "RelationsWorkspace" as RelationsWorkspace625 <<component>>
+class "RelationsDesk" as RelationsDesk625 <<component>>
+class "Registry / Dossier / WorkForm" as DeskUi625 <<components>>
+class "GameShell" as Shell625 <<component>>
+class "GameModal" as PortalModal625 <<component>>
+class "ConfirmProvider / useConfirm" as Confirm625 <<module>>
+StatePage625 --> UiModules625 : useUiModule
+StatePage625 --> DeskStyle625 : objavljuje stil aktivnog ekrana
+StatePage625 --> StyleScope625
+StatePage625 --> RelationsWorkspace625 : StateRelationsTab
+RelationsWorkspace625 --> RelationsDesk625 : prikaz Komandnog stola
+RelationsDesk625 --> DeskUi625 : registar i dosije
+StyleScope625 --> UiStyleContext625
+Shell625 --> DeskStyle625 : čita objavljeni stil
+Shell625 --> UiStyleContext625 : stil portala okvira
+PortalModal625 --> UiStyleContext625 : atribut na korijenu portala
+Confirm625 --> UiStyleContext625 : snima stil pri zahtjevu
+Confirm625 --> PortalModal625 : prosljeđuje snimljeni stil
+
+' REQ-SW-1286: struktura zapisa na GitHub tiketu (#641)
+class "Zapis provjere cjeline" as UiEvidence641 <<record>> {
+  +tiket, opseg, kandidatCommit, izdanje
+  +izvršilac, pregledač po potrebi
+  +ishod, pregledaniCommit
+}
+class "Uslovi uporedne probe" as UiTrialSetup641 <<record>> {
+  +partija, potez, država, uloga, početniUrl
+  +režim, paleta, dimenzije i zoom
+}
+class "Mjerenje zadatka" as UiTrialResult641 <<record>> {
+  +zadatak, verzija, pokušaj
+  +sekundeDoRadnje, pogrešnaOtvaranja
+  +ishodPovratkaIliZavršetka
+}
+class "Dokaz povratka" as UiRollback641 <<record>> {
+  +modul, istiUrl, istiIzbor, istiPodaci
+  +povratniCommit, povratniTag
+}
+UiEvidence641 *-- UiTrialSetup641
+UiEvidence641 *-- "0..*" UiTrialResult641
+UiEvidence641 *-- UiRollback641
+UiRollback641 ..> UiModules625 : provjera izbora prikaza po modulu
+
+' Issue #627: prikaz raspuštanja (REQ-SW-1287)
+class DissolutionRoundReport627 <<frontend>> {
+  +describeDissolutionRound(round, timeline)
+  +render(round)
+}
+ConfederationDissolutionCard945 --> DissolutionRoundReport627 : detalj u GameModal
+DissolutionRoundReport627 ..> DissolutionRound945 : datum, status, glasovi i raspodjela
+DissolutionRound945 : outcome.appliedTurn (novi primijenjeni krugovi)
 @enduml

@@ -1,57 +1,17 @@
 import { useEffect, useState } from 'react';
 import { changeDissolution, fetchDissolution } from '../../api/simulationDissolutionApi';
-import DashCard from '../state/DashCard';
-import { GameButton, useConfirm } from '../ui';
+import { GameButton, GameModal, useConfirm } from '../ui';
+import { timelineFromSimulation } from '../../utils/procurementUi';
+import DissolutionRoundReport, { describeDissolutionRound } from './DissolutionRoundReport';
 import DissolutionTermsEditor from './DissolutionTermsEditor';
-import { ASSIGNMENTS, assignmentKey, describeAssignment, initializeDissolutionTerms } from './dissolutionTermsUi';
+import { initializeDissolutionTerms } from './dissolutionTermsUi';
 
-const STATUS = {
-  voting: 'Glasanje', superseded: 'Zamijenjeno kontra-ponudom', rejected: 'Odbijeno', vetoed: 'Oboreno vetom', applied: 'Primijenjeno'
-};
+const TITLE = 'Mirno raspuštanje konfederacije';
 
-function RoundTerms({ round }) {
-  const { terms, inventory, members, tally } = round;
-  const nameOf = (id) => members.find(({ stateId }) => stateId === id)?.name ?? `#${id}`;
-  return (
-    <>
-      <p>Predlagač: {nameOf(round.proposerId)} · Pravni nasljednik: {nameOf(terms.successorId)}</p>
-      {round.note ? <blockquote>{round.note}</blockquote> : null}
-      <p>Za {tally.yes}, protiv {tally.no}, bez glasa {tally.open}. Potrebno {tally.needed} od {tally.total} poslanika.</p>
-      <ul>
-        {members.map(({ stateId, seats }) => (
-          <li key={stateId}>{nameOf(stateId)} ({seats}) · {{ yes: 'za', no: 'protiv' }[round.votes[stateId]] ?? 'čeka se glas'}</li>
-        ))}
-      </ul>
-      {round.outcome?.vetoBy ? <p>Veto je podnijela članica {nameOf(round.outcome.vetoBy)}.</p> : null}
-      {terms.treasury.length ? (
-        <p>Trezor: {terms.treasury.map(({ memberId, percent }) => `${nameOf(memberId)} ${percent}%`).join(', ')}.</p>
-      ) : null}
-      {Object.entries(ASSIGNMENTS).map(([key, label]) => {
-        if (!terms[key].length) return null;
-        const items = new Map(inventory[key].map((item) => [assignmentKey(item), item]));
-        return (
-          <details key={key}>
-            <summary>{label} ({terms[key].length})</summary>
-            <ul>
-              {terms[key].map((row) => {
-                const item = items.get(assignmentKey(row));
-                const name = item ? describeAssignment(key, item) : `#${row.id}`;
-                const details = key === 'armies' ? ` · novi naziv: ${row.name}` : key === 'weapons' ? ` · ${row.quantity} kom.` : '';
-                return <li key={`${assignmentKey(row)}-${row.memberId}`}>{name} → {nameOf(row.memberId)}{details}</li>;
-              })}
-            </ul>
-          </details>
-        );
-      })}
-      {terms.clauses ? <p>Dodatne odredbe: {terms.clauses}</p> : null}
-      <p>Stavke bez pojedinačne raspodjele preuzima pravni nasljednik.</p>
-    </>
-  );
-}
-
-function ConfederationDissolutionCard({ simulationId, state, onDone }) {
+function ConfederationDissolutionCard({ simulationId, state, simulation, onDone }) {
   const confirm = useConfirm();
   const [record, setRecord] = useState(null);
+  const [isOpen, setOpen] = useState(false);
   const [edit, setEdit] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -66,8 +26,12 @@ function ConfederationDissolutionCard({ simulationId, state, onDone }) {
 
   const [round, ...history] = record?.rounds ?? [];
   if (!state.confederation && !record?.membership && !round) return null;
-  const voteOpen = round?.status === 'voting';
+  const voteOpen = Boolean(record?.membership && round?.status === 'voting');
+  const timeline = timelineFromSimulation(simulation);
+  const summary = round ? describeDissolutionRound(round, timeline) : null;
   const hasVote = Boolean(round?.votes[state.id]);
+  const openLabel = voteOpen ? (hasVote ? 'Otvori glasanje' : 'Pregledaj uslove i glasaj') : round ? 'Otvori izvještaj' : 'Otvori pregovore';
+  const close = () => setOpen(false);
   const act = async (action) => {
     setBusy(true);
     setError('');
@@ -98,40 +62,51 @@ function ConfederationDissolutionCard({ simulationId, state, onDone }) {
   };
 
   return (
-    <DashCard title="Mirno raspuštanje konfederacije" meta={round ? STATUS[round.status] : null}>
-      {round ? <RoundTerms round={round} /> : null}
-      {edit && record?.membership ? (
-        <DissolutionTermsEditor members={record.members} inventory={record.inventory} terms={edit.terms} note={edit.note}
-          onNoteChange={(note) => setEdit({ ...edit, note })} onChange={(terms) => setEdit({ ...edit, terms })} onSave={submitProposal} onCancel={() => setEdit(null)} busy={busy} />
-      ) : null}
-      {record?.membership && !edit ? (
-        <div className="form-row">
-          <GameButton disabled={busy} onClick={() => setEdit({ roundId: round?.id ?? null, note: '', terms: initializeDissolutionTerms(round?.terms, record.members) })}>
-            {voteOpen ? 'Predloži izmjene' : 'Predloži uslove'}
-          </GameButton>
-          {voteOpen && !hasVote ? (
-            <>
-              <GameButton disabled={busy} variant="primary" onClick={() => vote('yes')}>Glasaj za</GameButton>
-              <GameButton disabled={busy} onClick={() => vote('no')}>Glasaj protiv</GameButton>
-            </>
-          ) : null}
-          {voteOpen && record.canVeto ? <GameButton disabled={busy} variant="danger" onClick={() => vote('veto')}>Podnesi veto</GameButton> : null}
-        </div>
-      ) : null}
-      {history.length ? (
-        <details>
-          <summary>Prethodne ponude</summary>
-          {history.map((previous) => (
-            <details key={previous.id}>
-              <summary>Ponuda #{previous.id} · {STATUS[previous.status]}</summary>
-              <RoundTerms round={previous} />
-            </details>
-          ))}
-        </details>
-      ) : null}
-      {record?.membership || error ? <GameButton disabled={busy} variant="ghost" onClick={() => act('refresh')}>Osvježi pregovore</GameButton> : null}
-      {error ? <p role="alert" className="form-message error">{error}</p> : null}
-    </DashCard>
+    <div className="form-row">
+      <span><strong>{TITLE}</strong>{summary ? <> · {summary}</> : null}</span>
+      <GameButton size="small" variant={voteOpen && !hasVote ? 'primary' : 'secondary'} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        {openLabel}
+      </GameButton>
+      <GameModal isOpen={isOpen} title={TITLE} subtitle={summary} onClose={close} size="wide"
+        footer={(
+          <>
+            {record?.membership && !edit ? (
+              <>
+                <GameButton disabled={busy} onClick={() => setEdit({ roundId: round?.id ?? null, note: '', terms: initializeDissolutionTerms(round?.terms, record.members) })}>
+                  {voteOpen ? 'Predloži izmjene' : 'Predloži uslove'}
+                </GameButton>
+                {voteOpen && !hasVote ? (
+                  <>
+                    <GameButton disabled={busy} variant="primary" onClick={() => vote('yes')}>Glasaj za</GameButton>
+                    <GameButton disabled={busy} onClick={() => vote('no')}>Glasaj protiv</GameButton>
+                  </>
+                ) : null}
+                {voteOpen && record.canVeto ? <GameButton disabled={busy} variant="danger" onClick={() => vote('veto')}>Podnesi veto</GameButton> : null}
+              </>
+            ) : null}
+            {record?.membership || error ? <GameButton disabled={busy} variant="ghost" onClick={() => act('refresh')}>Osvježi pregovore</GameButton> : null}
+            <GameButton onClick={close}>Nazad na Odnose</GameButton>
+          </>
+        )}>
+        {round ? <DissolutionRoundReport round={round} /> : null}
+        {edit && record?.membership ? (
+          <DissolutionTermsEditor members={record.members} inventory={record.inventory} terms={edit.terms} note={edit.note}
+            onNoteChange={(note) => setEdit({ ...edit, note })} onChange={(terms) => setEdit({ ...edit, terms })} onSave={submitProposal} onCancel={() => setEdit(null)} busy={busy} />
+        ) : null}
+        {history.length ? (
+          <details>
+            <summary>Prethodne ponude</summary>
+            {history.map((previous) => (
+              <details key={previous.id}>
+                <summary>Ponuda #{previous.id} · {describeDissolutionRound(previous, timeline)}</summary>
+                <DissolutionRoundReport round={previous} />
+              </details>
+            ))}
+          </details>
+        ) : null}
+        {error ? <p role="alert" className="form-message error">{error}</p> : null}
+      </GameModal>
+    </div>
   );
 }
 

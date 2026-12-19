@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchStateRelations } from '../../api/simulationDiplomacyApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import { useUiStyle } from '../../context/UiStyleContext';
 import useActionToasts from '../../hooks/useActionToasts';
 import useDiplomacy from '../../hooks/useDiplomacy';
 import useRelationsRefresh from '../../hooks/useRelationsRefresh';
@@ -10,12 +11,15 @@ import { stateNameMap } from '../../utils/diplomacyUi';
 import { announceOpenItemsChanged } from '../../utils/dispatchUi';
 import { ErrorState, LoadingState } from '../ui';
 import RelationActionModal from './relations/RelationActionModal';
+import { RelationsRegistryPending } from './relations/RelationsRegistry';
 import RelationsWorkspace from './relations/RelationsWorkspace';
 
 // Kartica "Odnosi" (REQ-SW-680): podaci i radnje; raspored je u relations/RelationsWorkspace.
-function StateRelationsTab({ simulationId, stateId }) {
+// Prikaz bira stil ekrana (REQ-SW-1285), a podaci, otvorena forma i adresa ostaju isti pri promjeni.
+function StateRelationsTab({ simulationId, stateId, dissolution = null }) {
   const numericStateId = Number(stateId);
   const access = useMultiplayer();
+  const desk = useUiStyle() === 'komanda';
   const navigate = useNavigate();
   const diplomacy = useDiplomacy(() => fetchStateRelations(simulationId, stateId), [simulationId, stateId], {
     onUnified: async (offer) => {
@@ -34,7 +38,13 @@ function StateRelationsTab({ simulationId, stateId }) {
 
   // Pri prelasku na drugu drzavu stari zapis se ne prikazuje pod novom adresom.
   if (!record || record.state.id !== numericStateId) {
-    return diplomacy.error ? <ErrorState message={diplomacy.error} /> : <LoadingState message="Učitavanje odnosa…" />;
+    if (desk) return <RelationsRegistryPending error={diplomacy.error} onRetry={diplomacy.reload} />;
+    return (
+      <>
+        {dissolution}
+        {diplomacy.error ? <ErrorState message={diplomacy.error} /> : <LoadingState message="Učitavanje odnosa…" />}
+      </>
+    );
   }
 
   // Odgovor mijenja i broj otvorenih stavki na Stabu i u navigaciji drzave.
@@ -53,10 +63,11 @@ function StateRelationsTab({ simulationId, stateId }) {
 
   return (
     <>
+      {desk ? null : dissolution}
       <RelationsWorkspace simulationId={simulationId} stateId={numericStateId} record={record} access={access}
-        canAct={canAct} busy={diplomacy.busy} handlers={handlers} />
+        canAct={canAct} busy={diplomacy.busy} handlers={handlers} desk={desk} dissolution={desk ? dissolution : null} />
       {form && canAct ? (
-        <RelationActionModal form={form} record={record} names={names} busy={diplomacy.busy} onClose={() => setForm(null)}
+        <RelationActionModal form={form} record={record} names={names} busy={diplomacy.busy} error={diplomacy.error} onClose={() => setForm(null)}
           onSendOffer={async (offer) => {
             if (await diplomacy.sendOffer(simulationId, offer)) setForm(null);
           }}

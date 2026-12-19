@@ -83,7 +83,7 @@ async function settleRound(simulationId, context, round, turn) {
     resolveDissolutionTerms(round.terms, context.members, context.inventory);
     await validateDissolutionArmyNames(simulationId, round.terms.armies);
     const outcome = await applyDissolutionSettlement(simulationId, context, round.terms, turn);
-    return saveDissolutionRound({ ...round, status: 'applied', outcome });
+    return saveDissolutionRound({ ...round, status: 'applied', outcome: { ...outcome, appliedTurn: turn } });
   }
   return saveDissolutionRound({ ...round, status: 'rejected' });
 }
