@@ -111,6 +111,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Vlada u egzilu skrivena** (REQ-SW-1140..1142): u Samostalnoj i Mrežnoj igri tuđa vlada u egzilu (država bez
   teritorije) ne pojavljuje se u tabeli Države ni u Statistici (Pregled, Države, Vojske, izdvajanja za vojsku). Svoju
   državu u egzilu igrač i dalje vidi; GM i GM multiplayer vide sve države. Mehanike egzila se ne mijenjaju.
+- **Neutralne vijesti o naoružavanju u egzilu** (REQ-SW-1160, REQ-SW-1161): hronika ne pominje vladu u egzilu (ni
+  ustaničku) kad jača njena vojska. Umjesto toga objavljuje „Primijećene naoružane grupe“ ili „Zabilježen šverc
+  naoružanja“ na području država koje drže njene okupirane gradove (uz do tri grada). Ostale vojne vijesti o njoj
+  (gubici, rasformiranje, rangiranje vojske) se ne objavljuju; vijest o ustanku ostaje javna.
 - **Magla rata za gerilu** (REQ-SW-1150..1152): u Samostalnoj i Mrežnoj igri tuđa gerilska jedinica se na mapi i u
   odgovorima API-ja vidi samo kada je na istom ili susjednom polju kao tvoja jedinica ili kada se bori u tvojoj bitki.
   Matična država (vlasnik, osnivač ili sponzor vlade u egzilu) svoju gerilu vidi uvijek; GM i GM multiplayer vide sve.

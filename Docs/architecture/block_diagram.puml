@@ -3938,6 +3938,12 @@ ExileVisibilityUi1142 --> ExileVisibility1140
 StatisticsServiceBlock --> ExileVisibilityRepo1140 : skrivene vlade u egzilu (x-player-id)
 StatisticsPageBlock ..> StatisticsServiceBlock : bez tudjih vlada u egzilu (SP/MP)
 ExileVisibilityRepo1140 --> DB : simulation_maps.holders + simulation_states.player_id
+' REQ-SW-1160 / REQ-SW-1161: hronika ne otkriva vladu u egzilu u vojnim vijestima (#546)
+component "chronicleExileNews\n(neutralizeExileMilitaryEvents: jacanje -> armed_groups_sighted,\nostale vojne vijesti o egzilu se ne objavljuju)" as ExileNews1160
+component "chronicleArmedGroupsTemplates\n(Primijecene naoruzane grupe / Zabiljezen sverc naoruzanja)" as ArmedGroups1161
+ChronService238 --> ExileNews1160 : dogadjaji izdanja + snimak (controlledStateIds, cities)
+ChronEdition240 --> ArmedGroups1161 : armed_groups_sighted
+
 ' REQ-SW-1150..1152: magla rata za gerilske jedinice (#544)
 component "shared/map/guerrillaFog\n(hideUnspottedGuerrillas: tuđa gerila samo na istom/susjednom polju\nmoje jedinice ili u mojoj bitki; GUERRILLA_FOG_NOTE)" as GuerrillaFog1150
 Fog616 --> GuerrillaFog1150 : applyFogOfWar prije filtera vidokruga
