@@ -22,11 +22,10 @@ function ArmyNodeCategoryTiles({ node, formation, activeCategory = null, onSelec
   if (tiles.length === 0) return null;
 
   return (
-    <div className="army-cat-tiles" role="tablist" aria-label="Kategorije naoružanja čvora">
+    <div className="army-cat-tiles" role="group" aria-label="Kategorije naoružanja čvora">
       <button
         type="button"
-        role="tab"
-        aria-selected={activeCategory === ALL_CATEGORIES}
+        aria-pressed={activeCategory === ALL_CATEGORIES}
         className={`army-cat-tile is-all${activeCategory === ALL_CATEGORIES ? ' active' : ''}`}
         onClick={() => onSelectCategory(ALL_CATEGORIES)}
       >
@@ -40,8 +39,7 @@ function ArmyNodeCategoryTiles({ node, formation, activeCategory = null, onSelec
           <button
             key={tile.key}
             type="button"
-            role="tab"
-            aria-selected={activeCategory === tile.label}
+            aria-pressed={activeCategory === tile.label}
             className={`army-cat-tile ${resolveTileTone(tile)}${activeCategory === tile.label ? ' active' : ''}`}
             title={tile.maximum > 0 ? `${tile.label}: ${formatRoundedNumber(tile.count)} od ${formatRoundedNumber(tile.maximum)} po formaciji` : tile.label}
             disabled={tile.count === 0}

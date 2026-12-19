@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useKinSupport from '../../hooks/useKinSupport';
 import { formatEur, formatPopulation } from '../../utils/cityEconomyUi';
 import { describeController, sumKinAbroad } from '../../utils/kinSupportUi';
-import { ErrorState, GameTabs, LoadingState, StatTile, useConfirm } from '../ui';
+import { ErrorState, GameTabPanels, GameTabs, LoadingState, StatTile, useConfirm } from '../ui';
 import KinBirthSection from './KinBirthSection';
 import KinMovementSection from './KinMovementSection';
 import KinRequestsSection from './KinRequestsSection';
@@ -18,6 +18,7 @@ const TABS = Object.freeze([
 
 // Sunarodnici u drugim drzavama (REQ-SW-649, REQ-SW-650, REQ-SW-706, REQ-SW-708, REQ-SW-914): pregled pa tabovi.
 function KinSupportPanel({ simulationId, stateId }) {
+  const groupId = useId();
   const navigate = useNavigate();
   const confirm = useConfirm();
   const { record, error, busy, act } = useKinSupport(simulationId, stateId);
@@ -81,11 +82,13 @@ function KinSupportPanel({ simulationId, stateId }) {
         <StatTile label="Spoljne obaveze" value={formatEur(record.budgets.foreign)} hint="egzil, ustanak i rast nacije" />
         <StatTile label="Infrastruktura" value={formatEur(record.budgets.infrastructure)} hint="rast nacije u svojoj državi" />
       </div>
-      <GameTabs tabs={TABS} activeKey={tab} onChange={setTab} label="Sunarodnici" />
-      {tab === 'movement' ? <KinMovementSection simulationId={simulationId} record={record} form={form} busy={busy} onFound={found} onFund={fund} /> : null}
-      {tab === 'uprising' ? <KinUprisingSection record={record} form={form} busy={busy} onLaunch={launch} /> : null}
-      {tab === 'requests' ? <KinRequestsSection simulationId={simulationId} record={record} busy={busy} onRequest={request} /> : null}
-      {tab === 'birth' ? <KinBirthSection record={record} busy={busy} onInvest={invest} /> : null}
+      <GameTabs tabs={TABS} groupId={groupId} activeKey={tab} onChange={setTab} label="Sunarodnici" />
+      <GameTabPanels tabs={TABS} groupId={groupId} activeKey={tab}>
+        {tab === 'movement' ? <KinMovementSection simulationId={simulationId} record={record} form={form} busy={busy} onFound={found} onFund={fund} /> : null}
+        {tab === 'uprising' ? <KinUprisingSection record={record} form={form} busy={busy} onLaunch={launch} /> : null}
+        {tab === 'requests' ? <KinRequestsSection simulationId={simulationId} record={record} busy={busy} onRequest={request} /> : null}
+        {tab === 'birth' ? <KinBirthSection record={record} busy={busy} onInvest={invest} /> : null}
+      </GameTabPanels>
     </div>
   );
 }

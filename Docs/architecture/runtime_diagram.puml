@@ -4293,6 +4293,7 @@ TabPlayer571 -> TabList571 : Strelice / Home / End
 TabList571 -> TabList571 : Aktiviraj karticu i prebaci fokus
 TabList571 -> TabPanels571 : Prikazi aktivni panel; ostale sakrij
 TabPlayer571 -> TabPanels571 : Tab ulazi u panel nazvan njegovom karticom
+note over TabList571, TabPanels571 : Isto za rat, bitku, vojsku i Sunarodnike (#564); asFilter (UN filteri, nacin nabavke)\nnema panel, samo stanje pritisnutog dugmeta
 
 == REQ-SW-591: Ministarstvo spoljnih poslova ==
 actor "Igrac" as P591

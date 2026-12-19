@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import PeaceNegotiationPanel from './PeaceNegotiationPanel';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import WarBattlesPanel from './WarBattlesPanel';
@@ -10,7 +11,7 @@ import UprisingMediationPanel from './UprisingMediationPanel';
 import WarDetailModals from './war/WarDetailModals';
 import { formatWarDate } from '../utils/simulationWarsUi';
 import { orderWarBattles } from '../utils/warHubUi';
-import { GamePanel } from './ui';
+import { GamePanel, GameTabPanels } from './ui';
 
 function battlesEmptyHint(war) {
   if (war.status !== 'active') return 'Rat je završen bez bitaka.';
@@ -25,6 +26,7 @@ function battlesEmptyHint(war) {
 // ?tab=negotiations sa Središta i ?peace=1 iz ratne sobe bitke obrađuje SimulationWarDetailPage.
 function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions, negotiations }) {
   const { simulation, war, sides, activeBattles, completedBattles, peaceAgreements, timeline } = detail;
+  const groupId = useId();
   const multiplayer = useMultiplayer();
   const participants = [...sides.A.participants, ...sides.B.participants];
   const ownedStateIds = new Set((multiplayer.ownedStates ?? []).map((state) => Number(state.id)));
@@ -42,36 +44,34 @@ function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions, 
       <WarDetailHeader simulationId={simulation.id} war={war} sides={sides} activeBattles={activeBattles}
         completedBattles={completedBattles} onOpenModal={actions.openModal} />
 
-      <WarDetailTabs tabs={tabs} activeTab={activeTab} onSelect={actions.setActiveTab} />
+      <WarDetailTabs tabs={tabs} groupId={groupId} activeTab={activeTab} onSelect={actions.setActiveTab} />
 
       <GamePanel main className="war-command-panel">
-        {activeTab === 'overview' ? (
-          <>
-            <WarSidesPanel sides={sides} leadingSide={war.leadingSide} />
-            <UprisingMediationPanel mediation={detail.uprisingMediation} ownedStateIds={ownedStateIds}
-              isSaving={isSaving} error={modal.name ? '' : modal.error} onPropose={actions.mediateUprising} />
-          </>
-        ) : null}
-
-        {activeTab === 'battles' ? (
-          <WarBattlesPanel
-            battles={orderWarBattles(activeBattles, completedBattles, multiplayer.usesSeats ? ownedStateIds : null)}
-            simulationId={simulation.id}
-            warId={war.id}
-            emptyTitle="Nema bitaka"
-            emptyHint={battlesEmptyHint(war)}
-          />
-        ) : null}
-
-        {activeTab === 'negotiations' && negotiations ? (
-          <PeaceNegotiationPanel negotiations={negotiations.negotiations} error={negotiations.error} participants={participants}
-            players={multiplayer.players ?? []} busyId={negotiations.busyId} onAction={negotiations.act} onRetry={negotiations.reload}
-            onCounter={(negotiation) => actions.openModal('counter', { negotiation })} />
-        ) : null}
-
-        {activeTab === 'peace' ? <WarPeacePanel simulationId={simulation.id} peaceAgreements={peaceAgreements} secessionOutcome={war.independenceCrisis?.warOutcome} /> : null}
-
-        {activeTab === 'timeline' ? <WarTimelinePanel timeline={timeline} /> : null}
+        <GameTabPanels tabs={tabs} groupId={groupId} activeKey={activeTab} className="war-command-tabpanel">
+          {activeTab === 'overview' ? (
+            <>
+              <WarSidesPanel sides={sides} leadingSide={war.leadingSide} />
+              <UprisingMediationPanel mediation={detail.uprisingMediation} ownedStateIds={ownedStateIds}
+                isSaving={isSaving} error={modal.name ? '' : modal.error} onPropose={actions.mediateUprising} />
+            </>
+          ) : null}
+          {activeTab === 'battles' ? (
+            <WarBattlesPanel
+              battles={orderWarBattles(activeBattles, completedBattles, multiplayer.usesSeats ? ownedStateIds : null)}
+              simulationId={simulation.id}
+              warId={war.id}
+              emptyTitle="Nema bitaka"
+              emptyHint={battlesEmptyHint(war)}
+            />
+          ) : null}
+          {activeTab === 'negotiations' && negotiations ? (
+            <PeaceNegotiationPanel negotiations={negotiations.negotiations} error={negotiations.error} participants={participants}
+              players={multiplayer.players ?? []} busyId={negotiations.busyId} onAction={negotiations.act} onRetry={negotiations.reload}
+              onCounter={(negotiation) => actions.openModal('counter', { negotiation })} />
+          ) : null}
+          {activeTab === 'peace' ? <WarPeacePanel simulationId={simulation.id} peaceAgreements={peaceAgreements} secessionOutcome={war.independenceCrisis?.warOutcome} /> : null}
+          {activeTab === 'timeline' ? <WarTimelinePanel timeline={timeline} /> : null}
+        </GameTabPanels>
       </GamePanel>
 
       <WarDetailModals detail={detail} modal={modal} isSaving={isSaving} actions={actions} usesSeats={multiplayer.usesSeats} />

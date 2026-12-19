@@ -2,6 +2,7 @@ import { useState } from 'react';
 import UnComplianceCard from './UnComplianceCard';
 import UnMetricsBar from './UnMetricsBar';
 import UnWorkspaceHead from './UnWorkspaceHead';
+import { GameTabs } from './ui';
 import { UN_COMPLIANCE_FILTERS, filterComplianceBoard, matchesComplianceFilter, summarizeCompliance } from '../utils/unComplianceUi';
 
 // Nadzor (REQ-SW-208): sazetak, filteri i pretraga; clanice sa prekrsajima su na vrhu.
@@ -23,15 +24,8 @@ function UnComplianceTab({ unOrganization }) {
       {complianceBoard.length > 0 ? (
         <>
           <div className="un-filter-toolbar">
-            <div className="un-chip-group" role="tablist" aria-label="Filter clanica">
-              {UN_COMPLIANCE_FILTERS.map((filter) => (
-                <button key={filter.key} type="button" role="tab" aria-selected={filterKey === filter.key}
-                  className={`un-chip${filterKey === filter.key ? ' is-active' : ''}`} onClick={() => setFilterKey(filter.key)}>
-                  {filter.label}
-                  <span>{complianceBoard.filter((row) => matchesComplianceFilter(row, filter.key)).length}</span>
-                </button>
-              ))}
-            </div>
+            <GameTabs asFilter label="Filter članica" activeKey={filterKey} onChange={setFilterKey}
+              tabs={UN_COMPLIANCE_FILTERS.map((filter) => ({ ...filter, badge: complianceBoard.filter((row) => matchesComplianceFilter(row, filter.key)).length }))} />
             <input type="search" className="un-search" placeholder="Pretrazi clanicu" value={query}
               onChange={(event) => setQuery(event.target.value)} aria-label="Pretrazi clanicu" />
           </div>
