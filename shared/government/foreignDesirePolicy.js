@@ -3,14 +3,21 @@
 const GRANT_CAP_SHARE = 0.06;
 const GRANT_PER_TARGET_SHARE = 0.02;
 const MAX_GRANT_TARGETS = 3;
+// Drzava sa ciljem form_state finansira svoje vlade u egzilu (REQ-SW-950).
+const EXILE_SUPPORT_CAP_SHARE = 0.05;
 const UN_CONTRIBUTION_CAP_SHARE = 0.03;
 
 // neighbors: [{ stateId, name, relation }] bez nas, saveznika-clanica i neprijatelja.
+// exileNames: vlade u egzilu koje finansiramo radi nacionalnog cilja.
 // grants/un: { enabled, params } opcije mandata. cap: gornja granica zelje kase za ciklus.
-function resolveForeignDesire({ cap = 0, neighbors = [], grants = null, un = null } = {}) {
+function resolveForeignDesire({ cap = 0, neighbors = [], grants = null, un = null, exileNames = [] } = {}) {
   const reasons = [];
   let desired = 0;
   const limit = Math.max(0, Number(cap) || 0);
+  if (exileNames.length) {
+    desired += limit * EXILE_SUPPORT_CAP_SHARE;
+    reasons.push(`finansiranje vlade u egzilu: ${exileNames.join(', ')}`);
+  }
   if (grants?.enabled) {
     const { minRelation = -30, targetRelation = 50 } = grants.params ?? {};
     const targets = neighbors.filter((entry) => entry.relation >= minRelation && entry.relation < targetRelation)

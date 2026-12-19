@@ -12563,6 +12563,17 @@ class KinSupportContext821 <<service>> {
   +resolveHostBlocker(situation, hostStateId)
 }
 
+' REQ-SW-950, Issue #463
+class FormStateKinPolicy950 <<module>> {
+  +planFormStateKinAction({goals, movements, foreignBalance, hostCandidates, readyHostIds}) : akcija
+}
+class FormStateGoalService950 <<service>> {
+  +applyFormStateGoalTurn(simulationId)
+  -loadExileMovements(simulationId, stateId, situation, goals)
+}
+FormStateGoalService950 --> FormStateKinPolicy950
+FormStateGoalService950 --> KinSupportContext821
+
 class GuerrillaMarkPainter830 <<frontend>> {
   +isEntryGuerrilla(entry, byId)
   +paintGuerrillaMark(ctx, rect)

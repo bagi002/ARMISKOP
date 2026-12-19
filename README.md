@@ -323,6 +323,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     zajedno sa biasom i zeljom
     pomjera pragove KF: jaka separatisticka clanica dobija ustupke i mir, slaba separatisticka cvrst stav i
     rat na nezavisnost, slaba lojalna stroza prava; zelja do 50% je teznja ka autonomiji i ne ucjenjuje KF (REQ-SW-741); KF bez igraca jednom godisnje mijenja odnos prema clanici.
+    Albanija od 1997. finansira vladu u egzilu Republika Kosovo (Srbija), a trostruko manje i Republika Ilirida
+    (Makedonija), dok ne uspiju (REQ-SW-950, Issue #463). Partija u toku: `node backend/scripts/addAlbanianGoals463.js <id> --apply`.
     Balkan 1950 (FNRJ/SFRJ) ima istorijske rasporede stava i nacionalnih ciljeva (REQ-SW-688 / REQ-SW-704 / REQ-SW-705):
     članice počinju 1950. s doprinosom od 100% bruto prihoda poteza, univerzitetima pod KF, bez UN-a
     i vojske (centralizovana FNRJ, REQ-SW-848; ranije 63% za start 1960).
@@ -2001,7 +2003,7 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
 - **Sunarodnici (REQ-SW-649..650, REQ-SW-657, REQ-SW-708):** Drzava -> Odnosi -> tab **Sunarodnici** (odmah otvoren:
   pregled nacije, vlade i kasa, pa tabovi Vlada u egzilu / Ustanak / Rast nacije). Pri osnivanju
   vlade u egzilu biras drzavu dijaspore (vidis broj tvoje nacije po gradu; ne smije biti tvoja titularna),
-  uplatas najmanje 10.000 EUR (jedna vlada u egzilu po drzavi dijaspore, a vise za razlicite drzave; AI drzava vodi jednu, REQ-SW-821), mozes platiti ustanak gdje tvoja nacija
+  uplatas najmanje 10.000 EUR (jedna vlada u egzilu po drzavi dijaspore, a vise za razlicite drzave; AI drzava po jednu za svaki cilj formiranja drzave, REQ-SW-821 / REQ-SW-950), mozes platiti ustanak gdje tvoja nacija
   prelazi 35% (0,5 EUR po stanovniku, najmanje 20.000) i podizati udio u rodjenima tudjih gradova po 3x cijeni.
   Rast nacije u gradovima van tvoje drzave placa kasa Spoljne obaveze (i AI vladi u egzilu), a u svojoj drzavi
   kasa Infrastruktura (REQ-SW-820, #269); rashod se vodi kao "Rast nacije u tudjim gradovima".

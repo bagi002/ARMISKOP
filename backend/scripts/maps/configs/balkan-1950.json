@@ -2750,13 +2750,53 @@
             "fromYear": 1997,
             "goals": [
               {
-                "kind": "protect_kin",
+                "kind": "form_state",
                 "priority": 1,
+                "params": {
+                  "formedStateName": "Republika Kosovo",
+                  "hostStateName": "NR Srbija",
+                  "cityNames": [
+                    "Pristina",
+                    "Prizren",
+                    "Djakovica",
+                    "Pec"
+                  ]
+                }
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 2,
                 "params": {}
               },
               {
                 "kind": "form_state",
-                "priority": 2,
+                "priority": 3,
+                "params": {
+                  "formedStateName": "Republika Ilirida",
+                  "hostStateName": "NR Makedonija",
+                  "cityNames": [
+                    "Tetovo",
+                    "Gostivar",
+                    "Debar",
+                    "Kicevo"
+                  ]
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 4,
+                "params": {}
+              }
+            ],
+            "note": "Podrska OVK: Republika Kosovo, pa Ilirida u Makedoniji",
+            "toYear": 2008
+          },
+          {
+            "fromYear": 2009,
+            "goals": [
+              {
+                "kind": "form_state",
+                "priority": 1,
                 "params": {
                   "formedStateName": "Republika Kosovo",
                   "hostStateName": "NR Srbija",
@@ -2770,38 +2810,30 @@
               },
               {
                 "kind": "economic_power",
-                "priority": 3,
-                "params": {}
-              },
-              {
-                "kind": "status_quo",
-                "priority": 4,
-                "params": {}
-              }
-            ],
-            "note": "Podrska OVK: Republika Kosovo",
-            "toYear": 2008
-          },
-          {
-            "fromYear": 2009,
-            "goals": [
-              {
-                "kind": "economic_power",
-                "priority": 1,
-                "params": {}
-              },
-              {
-                "kind": "protect_kin",
                 "priority": 2,
                 "params": {}
               },
               {
-                "kind": "status_quo",
+                "kind": "form_state",
                 "priority": 3,
+                "params": {
+                  "formedStateName": "Republika Ilirida",
+                  "hostStateName": "NR Makedonija",
+                  "cityNames": [
+                    "Tetovo",
+                    "Gostivar",
+                    "Debar",
+                    "Kicevo"
+                  ]
+                }
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 4,
                 "params": {}
               }
             ],
-            "note": "Albanci u regionu"
+            "note": "Albanci u regionu: Kosovo i Ilirida dok ne uspiju"
           }
         ]
       },
