@@ -1493,6 +1493,9 @@ component "Army: Raspusti jedinicu\n(disband -> Rezerva + demobilizacija)" as Di
 component "SimulationMapView (glavna mapa)" as MapView335
 component "mapReturnContext.js (izbor, sloj, kamera i provjera povratne adrese)" as MapReturn586
 MapView335 --> MapReturn586
+component "MapSelectionPanel.resolveReturnTo\n(posljednja kamera pri fokusu, mišu i kliku; REQ-SW-1204, #577)" as MapReturnCamera1204
+MapView335 --> MapReturnCamera1204 : ref kamere
+MapReturnCamera1204 --> MapReturn586 : writeMapContext + mapReturnHref
 CityPage635 --> MapReturn586
 MyStateHub601 --> MapReturn586
 component "Mali uredjivaci (SVG)\n(MapLayoutEditor, PeaceTerritoryMap, BattleMapPlacement, CreationCitiesMap)" as SvgEditors335

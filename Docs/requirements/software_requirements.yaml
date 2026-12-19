@@ -11121,6 +11121,18 @@
     "Pronađi"; prazan rezultat ima poruku, a canvas i lista imaju nazive za
     citace ekrana.
 
+- id: REQ-SW-1204
+  name: Povratak na mapu nosi posljednju kameru
+  status: In Review
+  refines: REQ-040
+  description: >
+    Issue #577 (dopuna REQ-SW-586). Povratna adresa dugmeta "Otvori grad" / "Otvori državu" /
+    "Diplomatski pregled" u panelu izbora na mapi (MapSelectionPanel) pravi se iz posljednje kamere
+    (resolveReturnTo čita ref kamere SimulationMapView), uz postojeći izbor, sloj i vidljivost gradova i
+    jedinica. Pomjeranje i zum ne iscrtavaju panel ponovo, zato se link osvježava kad miš ili fokus dođu na
+    dugme, a klik uvijek otvara dosije sa trenutnom kamerom. Povratak radi poslije pomjeranja bez zuma,
+    poslije zuma i poslije promjene sloja. Test: backend/test/mapReturnCamera.test.js.
+
 - id: REQ-SW-587
   name: Drzava, grad, gradovi i fabrike u stilu dosijea (UI-06)
   status: In Review
