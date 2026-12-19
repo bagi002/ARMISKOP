@@ -1659,7 +1659,7 @@ component "Ministar odbrane backend\n(services/defense: defenseBudgetInput, defe
 component "Panel funkcije Odbrana\n(MandateOptionCard, MandateOptionDetails, MandateParamsEditor,\nMandatePlanList, useMandate.saveParams; GeneralGoalsCard oznaka ministra)" as DefenseUi409
 component "AI governance repair\n(aiGovernanceRepairService: mismatched generali +\norphan AI KF/drzava bootstrap; faza next-turn REQ-SW-689)\n+ mergeGovernment army-aligned" as AiGovRepair689
 component "Convert to confederation\n(convertToConfederationService + splitStateOnMapByCells;\nConvertToConfederationModal cetka; REQ-SW-690)" as ConvertKf690
-component "Map nationality mode\n(MapToolbar Nacionalnosti + majorityNationalityId;\ntezinski Voronoi po populaciji, clip na holder;\nmapNationalityOwners; REQ-SW-691)" as MapNat691
+component "Map nationality mode\n(MapToolbar Nacionalnosti + majorityNationalityId;\ntezinski Voronoi po populaciji, clip na holder;\nmapNationalityOwners; REQ-SW-691)\n+ legenda km2 = celije x cellKm2 (REQ-SW-1020)" as MapNat691
 component "Map city / opstina borders\n(toggle Opstine; Path2D cityBorders; REQ-SW-696)" as MapCityBorders696
 component "KF secession military\n(assessSecessionMilitaryPressure B→A;\nmilitaryDesire + forceTarget; REQ-SW-693)" as KfSecMil693
 component "KF member war sync\n(resolveMemberWarJoin civil/external;\nAI join/declare, player pending; REQ-SW-694)" as KfWarSync694

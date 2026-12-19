@@ -7626,6 +7626,7 @@ class ConvertToConfederationModal690 <<frontend>> {
 class MapNationalityMode691 <<frontend>> {
   +mode nationalities
   +buildNationalityAndCityOwners tezinski Voronoi + clip na holder
+  +buildLegendEntries(states, mode, nationalities, cellCountByOwner, cellKm2): km2 = celije x cellKm2 (REQ-SW-1020)
 }
 class MapCityBorders696 <<frontend>> {
   +toggle Opstine

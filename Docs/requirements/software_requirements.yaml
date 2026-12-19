@@ -17261,3 +17261,14 @@
     stanje. Bez novog API-ja i izmjena backenda. Boje samo kroz --ui-* tokene (boje država i igrača ostaju iz
     podataka), tekst čarobnjaka ima dijakritike. Ruta, prečice (Enter dalje, Esc nazad, strelice na izboru) i
     ovlašćenja SP/MP/GM se ne mijenjaju.
+
+- id: REQ-SW-1020
+  name: Legenda Nacionalnosti prikazuje površinu u km²
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #515. U modu mape Nacionalnosti (REQ-SW-691) legenda uz svaku nacionalnost prikazuje površinu u km²
+    izračunatu kao broj ćelija te nacionalnosti puta površina ćelije mape (map.cellKm2), a ne sam broj ćelija.
+    buildLegendEntries prima cellKm2 (useMapScene prosljeđuje record.map.cellKm2), pa je mjera ista kao u
+    prikazu Države, gdje km² dolazi iz territoryKm2. Nacionalnosti bez ćelija se ne prikazuju. Prikazi Države i
+    Konfederacije se ne mijenjaju.
