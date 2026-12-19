@@ -3316,8 +3316,8 @@ group REQ-SW-545 ai play
   Backend -> Backend : assignSectors: sort by deficit first
 end
 
-' REQ-SW-715: napetost racuna snagu konfederacije mete
-group REQ-SW-715 war tension federation bloc
+' REQ-SW-1122: napetost racuna snagu konfederacije mete
+group REQ-SW-1122 war tension federation bloc
   Backend -> Backend : resolveBlocStateIds(meta) -> KF + clanice
   Backend -> Backend : coalitionRatio/frontRatio: snaga bloka mete
   Backend -> Backend : listTargets: iskljuci istu KF / KF-clanica
@@ -4964,7 +4964,7 @@ Peace531rt -> Peace531rt : Issue #232: jedinica = garnizon (holding nije blok u 
 participant "runSurplusStage" as Surplus506
 Surplus506 -> Surplus506 : liftSurplusCaps pa ulaganje do 25% kase
 
-' REQ-SW-532
+' REQ-SW-1121
 participant "planIndustryMinister" as Ind532
 participant "planMinisterTuning" as Tune532
 participant "planIdleInvestTransfers" as Idle532
@@ -4973,7 +4973,7 @@ Ind532 -> Ind532 : isLaborTight -> samo keep_level, idleCash
 Tune532 -> Tune532 : tight -> industry keeper, education developer
 Tune532 -> Tune532 : infra raise_low/births = f(prosjek, stil), najvise 120/150 (REQ-SW-759)
 Prop532 -> Prop532 : industry invests=false (priliv viska -> edu)
-Idle532 -> Idle532 : industry visak -> education (REQ-SW-532)
+Idle532 -> Idle532 : industry visak -> education (REQ-SW-1121)
 Idle532 -> Idle532 : infrastructure saldo iznad rezerve (+ovopotezna potrosnja)\n-> industry (nezaposlenost >= 10% i fali joj novca) / education (REQ-SW-749)
 Idle532 -> Idle532 : turn tracker od->ka: novac se ne vraca u istom potezu
 

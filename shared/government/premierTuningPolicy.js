@@ -9,7 +9,7 @@ import {
 import { MINISTRY_DIRECTIVES } from './ministryDirectiveRegistry.js';
 import { resolveProfileLabel } from './strategyProfiles.js';
 
-// Premijer podesava mandate ministara po profilu (REQ-SW-416, REQ-SW-532, REQ-SW-713, REQ-SW-715): stil ulaganja ministara i parametri odbrane.
+// Premijer podesava mandate ministara po profilu (REQ-SW-416, REQ-SW-1121, REQ-SW-713, REQ-SW-715): stil ulaganja ministara i parametri odbrane.
 const PROFILE_TUNING = Object.freeze({
   balanced: {
     styles: { industry: 'balanced', infrastructure: 'balanced', education: 'balanced' },

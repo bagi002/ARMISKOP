@@ -5,11 +5,11 @@ import { buildMinistryInput, loadMinistryContext } from './ministryPlannerInput.
 import { executeMinistryPlan } from './ministerTurnExecutors.js';
 import { redistributeIdleInfrastructureCash, redistributeIdleMinistryCash } from './ministerIdleTransfer.js';
 
-// Potez ministara sa mandatom (REQ-SW-312..314, REQ-SW-532): posle priliva u kase, pre pada XP-a fabrika/infrastrukture
+// Potez ministara sa mandatom (REQ-SW-312..314, REQ-SW-1121): posle priliva u kase, pre pada XP-a fabrika/infrastrukture
 // i pre obrazovnog poteza (odrzavanje univerziteta). Redom industrija, infrastruktura, obrazovanje.
 // Ukljucena opcija radi i bez ministra, preko vrsioca duznosti (REQ-SW-376); izvjestaj tada nema nosioca.
 // turn: { states: Map(stateId -> { industryPlan, transfers: Set('od->ka') }), educationStates: Set } za prenose
-// zaglavljenog novca u istom potezu (REQ-SW-532, REQ-SW-749).
+// zaglavljenog novca u istom potezu (REQ-SW-1121, REQ-SW-749).
 function turnStateOf(turn, stateId) {
   if (!turn.states.has(stateId)) turn.states.set(stateId, { industryPlan: null, transfers: new Set() });
   return turn.states.get(stateId);

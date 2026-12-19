@@ -1713,7 +1713,7 @@ CabinetReshuffle777 --> CabinetReshuffleDb777 : razmak od osam poteza
 CabinetReshuffle777 --> ChronGov316 : potvrđeni novi sastav
 component "Unutrasnji poslovi AI (interiorHandlers: izbor premijera)" as InteriorSuccessor777
 InteriorSuccessor777 --> CabinetReshuffle777 : ministar za premijera dijeli razmak
-component "Premijer backend\n(services/premier: budgetProposalService +35%/invests funded REQ-SW-549,\nbudgetCyclePlanner civil leftover REQ-SW-549,\npremierBudgetService, premierCabinetService,\nwarTensionService activeWars REQ-SW-548 + KF blok REQ-SW-715,\npremierWarService, premierPeaceService exhausted concede,\npremierPeaceAnswerService meaningful lead,\npremierPeaceShared, premierPlanService, applyPremierTurns)" as PremierTurn410
+component "Premijer backend\n(services/premier: budgetProposalService +35%/invests funded REQ-SW-549,\nbudgetCyclePlanner civil leftover REQ-SW-549,\npremierBudgetService, premierCabinetService,\nwarTensionService activeWars REQ-SW-548 + KF blok REQ-SW-1122,\npremierWarService, premierPeaceService exhausted concede,\npremierPeaceAnswerService meaningful lead,\npremierPeaceShared, premierPlanService, applyPremierTurns)" as PremierTurn410
 component "Izvrsioci odluka\n(government/pendingDecisionExecutors: declare_war, peace_offer;\ngovernmentAppointment bez transakcije)" as PremierExec419
 component "API budzeta vlade\n(governmentBudgetService; government/budget-cycle,\nstrategy-profile, budget-override)" as PremierApi417
 component "Frontend: Budzet vlade uklonjen sa Ekonomija -> Budzeti\n(profil/ciklus ostaju na mandatu premijera / Vlada; REQ-SW-417)" as PremierUi417
@@ -2909,15 +2909,15 @@ Peace469 --> PeaceBlock531
 ' REQ-SW-506: limity se skidaju u fazi viska
 component "runSurplusStage\n(lift maxPerCity/Factory/University; REQ-SW-506)" as SurplusCaps506
 
-' REQ-SW-532 / REQ-SW-713: zategnuto i labavo trziste rada
-component "Industry labor tight\n(samo keep_level; REQ-SW-532)" as LaborTight532
+' REQ-SW-1121 / REQ-SW-713: zategnuto i labavo trziste rada
+component "Industry labor tight\n(samo keep_level; REQ-SW-1121)" as LaborTight532
 component "Labor slack\n(nezaposlenost >= 10%; REQ-SW-713)" as LaborSlack713
-component "Premier tuning\n(industrija Cuvar, obrazovanje Razvoj; REQ-SW-532)" as PremierLabor532
+component "Premier tuning\n(industrija Cuvar, obrazovanje Razvoj; REQ-SW-1121)" as PremierLabor532
 component "Premier slack tuning\n(industrija Zaposljavac, infra Cuvar; REQ-SW-713)" as PremierSlack713
-component "Idle pot transfer\n(industrija -> edu; REQ-SW-532;\ninfrastruktura -> industrija/edu iznad rezerve; REQ-SW-749)" as IdlePot532
+component "Idle pot transfer\n(industrija -> edu; REQ-SW-1121;\ninfrastruktura -> industrija/edu iznad rezerve; REQ-SW-749)" as IdlePot532
 component "infrastructureIdlePolicy\n(primaoci, industryNeedsMoney,\ndodatna rezerva, min 10%; REQ-SW-749)" as InfraIdle749
 IdlePot532 --> InfraIdle749
-component "Infra targets formula\n(raise_low/births = f(avg,style); REQ-SW-532)" as InfraFormula532
+component "Infra targets formula\n(raise_low/births = f(avg,style); REQ-SW-1121)" as InfraFormula532
 component "Budget desire slack\n(infra keep-only, invests=false; REQ-SW-713)" as BudgetSlack713
 LaborTight532 --> PremierLabor532
 LaborTight532 --> IdlePot532

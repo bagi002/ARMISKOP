@@ -5,7 +5,7 @@ import { MAX_STEPS, citiesByUnemployment } from './industryPlannerGrowthGoals.js
 import { allFactories, byPriority } from './industryPlannerLevelGoals.js';
 import { investmentCost, levelUpGain, levelUpJobs, xpToSafeLevelUp } from './industryPlannerMath.js';
 
-// Ulaganje viska ministra industrije (REQ-SW-506, REQ-SW-532, REQ-SW-748): posle ciljeva mandata ostatak kase
+// Ulaganje viska ministra industrije (REQ-SW-506, REQ-SW-1121, REQ-SW-748): posle ciljeva mandata ostatak kase
 // prvo gradi prvu fabriku u gradovima bez fabrike sa visokom nezaposlenoscu, pa ide u nivoe fabrika po najboljem
 // povratu (bez praga povrata), pa u nove fabrike u ostalim gradovima sa nezaposlenima.
 // Dok je trziste zategnuto visak se ne trosi na sirenje kapaciteta.

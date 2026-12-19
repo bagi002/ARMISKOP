@@ -8852,7 +8852,7 @@ class PremierCabinetService415 <<service>> {
 }
 class WarTensionService418 <<service>> {
   +computeTargetTensions(world, turnNumber, profile) / loadMilitaryFunds(world)
-  ' REQ-SW-715: blok KF u snazi mete; iste KF nisu mete
+  ' REQ-SW-1122: blok KF u snazi mete; iste KF nisu mete
 }
 class WarTensionBloc715 <<shared>> {
   +resolveBlocStateIds / sameConfederationBloc / resolveSuperiority (blok + saveznici)
@@ -11529,7 +11529,7 @@ class MinistryDirectiveCore506 <<module>> {
   -SURPLUS_TURN_SHARE = 0.25
 }
 
-' REQ-SW-532
+' REQ-SW-1121
 class LaborMarketPolicy532 <<module>> {
   +isLaborTight(labor, thresholdPercent)
   +DEFAULT_LABOR_TIGHT_PERCENT = 3

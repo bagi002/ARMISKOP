@@ -11,7 +11,7 @@ const INFRASTRUCTURE_GOALS = Object.freeze([
     key: 'raise_low',
     label: 'Podizanje zaostalih',
     description: 'Dize gradove sa infrastrukturom ispod cilja do cilja; prvo gdje rodjeni najvise vrijede po evru (zaposlenost) i najveci zaostatak.',
-    // Default kao SFRJ (~90): ispod toga AI i dalje gradi, ne staje na starom pragu 50 (REQ-SW-532).
+    // Default kao SFRJ (~90): ispod toga AI i dalje gradi, ne staje na starom pragu 50 (REQ-SW-1121).
     threshold: { label: 'Cilj infrastrukture', value: 90, min: 5, max: 300 }
   },
   {
