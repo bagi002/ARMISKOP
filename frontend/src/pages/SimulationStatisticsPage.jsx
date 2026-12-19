@@ -8,7 +8,8 @@ import StatisticsOverviewPanel from '../components/statistics/StatisticsOverview
 import { EmptyState, ErrorState, LoadingState, GameButton, GameTabPanels, GameTabs, SectionHeader } from '../components/ui';
 import { PERIODS, applyPeriod } from '../utils/statisticsOverviewUi';
 import {
-  resolveStatisticsPeriod, resolveStatisticsTab, statisticsPeriodSearch, statisticsStateSearch, statisticsTabSearch
+  resolveStatisticsPeriod, resolveStatisticsTab, statisticsFocusSearch, statisticsMetricSearch, statisticsPeriodSearch, statisticsStateSearch,
+  statisticsTabSearch
 } from '../utils/statisticsNavigationUi';
 import { formatTurnLabel } from '../utils/statisticsUi';
 
@@ -18,7 +19,8 @@ function SimulationStatisticsPage() {
   const { simulationId } = useParams();
   const groupId = useId();
   const contentRef = useRef(null);
-  const focusContent = useRef(false);
+  // Važi samo za prvo iscrtavanje kartice Države otvorene klikom u Pregledu: fokus i dodavanje države na grafikon.
+  const isOpenedFromOverview = useRef(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const [record, setRecord] = useState(null);
   const [error, setError] = useState('');
@@ -40,15 +42,15 @@ function SimulationStatisticsPage() {
   }, [simulationId, attempt]);
 
   useEffect(() => {
-    if (focusContent.current) contentRef.current?.querySelector('[role="tabpanel"]:not([hidden])')?.focus();
-    focusContent.current = false;
+    if (isOpenedFromOverview.current) contentRef.current?.querySelector('[role="tabpanel"]:not([hidden])')?.focus();
+    isOpenedFromOverview.current = false;
   }, [activeTab, openedStateId, openedMetric]);
 
   const view = useMemo(() => (record ? applyPeriod(record, periodKey) : null), [record, periodKey]);
   // Puske se ne prikazuju u tabelama: vojnik je covjek sa puskom, pa se broje vojnici (REQ-SW-345).
   const tableCategories = (record?.categories ?? []).filter((category) => category.key !== 'small_arms');
   const openState = (stateId, metricKey) => {
-    focusContent.current = true;
+    isOpenedFromOverview.current = true;
     setSearchParams((current) => statisticsStateSearch(current, stateId, metricKey));
   };
 
@@ -100,14 +102,17 @@ function SimulationStatisticsPage() {
               {activeTab === 'overview' ? <StatisticsOverviewPanel states={view.states} militarySpending={record.militarySpending} onOpenState={openState} /> : null}
               {activeTab === 'states' ? (
                 <StatisticsStatesPanel
-                  key={`${simulationId}-${openedStateId ?? 'all'}-${openedMetric ?? ''}`}
+                  key={simulationId}
                   simulationId={simulationId}
                   turns={view.turns}
                   states={view.states}
                   categories={tableCategories}
                   nationalities={record.nationalities}
-                  initialStateId={openedStateId}
-                  initialMetricKey={openedMetric}
+                  stateId={openedStateId}
+                  metric={openedMetric}
+                  isOpenedFromOverview={isOpenedFromOverview.current}
+                  onMetricChange={(key) => setSearchParams((current) => statisticsMetricSearch(current, key), { replace: true })}
+                  onStateChange={(id) => setSearchParams((current) => statisticsFocusSearch(current, id), { replace: true })}
                 />
               ) : null}
               {activeTab === 'armies' ? <StatisticsArmiesPanel turns={view.turns} armies={view.armies} categories={tableCategories} /> : null}

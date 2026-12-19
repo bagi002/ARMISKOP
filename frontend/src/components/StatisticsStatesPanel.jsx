@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { METRIC_GROUPS, metricsOfGroup } from '../utils/statisticsExtraMetrics';
 import { STATE_METRICS, seriesValues, summarizeValues } from '../utils/statisticsUi';
+import { resolveFocusedStateId, resolveStatisticsMetric } from '../utils/statisticsNavigationUi';
 import { topIds } from '../utils/statisticsOverviewUi';
 import { NATIONALITY_MODES, WORLD_KEY } from '../utils/statisticsNationalityUi';
 import {
@@ -25,27 +26,26 @@ const BREAKDOWNS = [
 
 const metricReader = (key) => (point) => point[key];
 
-function initialSelectedIds(states, metricKey, simulationId, initialStateId) {
+// Država iz adrese ulazi u sačuvan izbor samo kada je otvorena iz Pregleda; osvježavanje i link ga ne mijenjaju.
+function initialSelectedIds(states, metricKey, simulationId, stateId, isOpenedFromOverview) {
   const saved = resolveSavedSelection(states, simulationId);
-  const top = topIds(states, metricReader(metricKey), DEFAULT_SELECTION);
-  const base = saved ?? top;
-  if (initialStateId && !base.includes(initialStateId)) {
-    return [initialStateId, ...base];
-  }
-  return base;
+  const base = saved ?? topIds(states, metricReader(metricKey), DEFAULT_SELECTION);
+  const isAdded = (isOpenedFromOverview || !saved) && !base.includes(stateId) && states.some((state) => state.id === stateId);
+  return isAdded ? [stateId, ...base] : base;
 }
 
-// initialStateId/initialMetricKey: drzava i pokazatelj otvoreni iz Pregleda (REQ-SW-500, REQ-SW-631).
+// stateId/metric: država i pokazatelj iz adrese (REQ-SW-1080); izbor se vraća stranici, koja ga upisuje u adresu.
 // simulationId: cuva izbor i imenovane konfiguracije (REQ-SW-714, REQ-SW-716).
 function StatisticsStatesPanel({
-  simulationId, turns, states, categories, nationalities, initialStateId = null, initialMetricKey = null
+  simulationId, turns, states, categories, nationalities, stateId = null, metric: requestedMetric = null,
+  isOpenedFromOverview = false, onMetricChange, onStateChange
 }) {
-  const [metricKey, setMetricKey] = useState(() => (STATE_METRICS.some((item) => item.key === initialMetricKey) ? initialMetricKey : 'armyPoints'));
+  const metricKey = resolveStatisticsMetric(requestedMetric);
+  const focusedId = resolveFocusedStateId(states, stateId);
   const [breakdown, setBreakdown] = useState('states');
   const [scope, setScope] = useState(WORLD_KEY);
   const [shareMode, setShareMode] = useState('count');
-  const [selectedIds, setSelectedIds] = useState(() => initialSelectedIds(states, metricKey, simulationId, initialStateId));
-  const [focusedId, setFocusedId] = useState(() => initialStateId ?? topIds(states, metricReader('armyPoints'), 1)[0] ?? states[0]?.id ?? null);
+  const [selectedIds, setSelectedIds] = useState(() => initialSelectedIds(states, metricKey, simulationId, stateId, isOpenedFromOverview));
   const [hasSavedSelection, setHasSavedSelection] = useState(() => Boolean(resolveSavedSelection(states, simulationId)));
   const skipPersist = useRef(false);
   const metric = STATE_METRICS.find((item) => item.key === metricKey);
@@ -62,7 +62,7 @@ function StatisticsStatesPanel({
   const changeGroup = (key) => {
     setGroupKey(key);
     const visible = metricsOfGroup(STATE_METRICS, key);
-    if (!visible.some((item) => item.key === metricKey)) setMetricKey(visible[0].key);
+    if (!visible.some((item) => item.key === metricKey)) onMetricChange(visible[0].key);
   };
   const forgetSavedSelection = () => {
     skipPersist.current = true;
@@ -75,14 +75,14 @@ function StatisticsStatesPanel({
   const selected = states.filter((state) => selectedIds.includes(state.id));
   const readValue = metricReader(metricKey);
   const presets = [{ key: 'top5', label: 'Top 5', ids: topIds(states, readValue, 5) }];
-  const focused = states.find((state) => state.id === Number(focusedId)) ?? null;
+  const focused = states.find((state) => state.id === focusedId) ?? null;
 
   return (
     <>
       <GamePanel className="economy-card stats-card stats-workspace" title="Države kroz vrijeme">
         <header className="stats-workspace-head">
           <StatisticsSegmented options={METRIC_GROUPS} activeKey={groupKey} onChange={changeGroup} label="Grupa pokazatelja" />
-          <StatisticsMetricTabs metrics={groupMetrics} activeKey={metricKey} onChange={setMetricKey} />
+          <StatisticsMetricTabs metrics={groupMetrics} activeKey={metricKey} onChange={onMetricChange} />
           {metric.note ? <p className="so-note stats-metric-note">{metric.note}</p> : null}
         </header>
         <div className="stats-controls">
@@ -162,7 +162,7 @@ function StatisticsStatesPanel({
         <header className="stats-workspace-head is-row">
           <label className="stats-select">
             <span className="stats-control-label">Država</span>
-            <select value={focusedId ?? ''} onChange={(event) => setFocusedId(Number(event.target.value))}>
+            <select value={focusedId ?? ''} onChange={(event) => onStateChange(Number(event.target.value))}>
               {states.map((state) => <option key={state.id} value={state.id}>{state.name}</option>)}
             </select>
           </label>

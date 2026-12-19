@@ -17651,6 +17651,21 @@
     poteza tastaturom (strelice, Home, End, Escape; statisticsChartUi.js). StatisticsChartView nudi
     prekidač između grafikona i tabele po potezima (StatisticsSeriesTable) za preciznu usporedbu.
 
+- id: REQ-SW-1195
+  name: Statistika — pokazatelj i država kartice Države u adresi
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #568 (dopuna REQ-SW-1080). Na kartici Države stranice Statistika izbor pokazatelja (i grupe
+    koja ga mijenja) i države za prikaz po kategorijama upisuje se u adresu (?metric=, ?state=) kroz
+    statisticsMetricSearch / statisticsFocusSearch, bez novog unosa u istoriji i bez diranja kartice i
+    perioda; StatisticsStatesPanel ih čita iz adrese (resolveStatisticsMetric, resolveFocusedStateId)
+    umjesto iz lokalnog stanja, pa kopiran link i osvježavanje otvaraju isti prikaz. Nepoznat pokazatelj
+    daje "Poeni vojske", a nepoznata ili izbačena država državu sa najviše poena vojske. Država iz adrese
+    ulazi u sačuvanu listu država na grafikonu (REQ-SW-714) samo kad je otvorena klikom iz Pregleda ili
+    kad sačuvane liste nema; nepostojeći ID nikad ne ulazi u listu, a imenovane konfiguracije se ne
+    mijenjaju. Test: backend/test/statisticsStatesAddress.test.js.
+
 - id: REQ-SW-1081
   name: Hronika u Atlasu — traka čitača, URL izdanje/filteri i novinski kontrast
   status: In Review

@@ -13922,7 +13922,16 @@ class StatisticsNavigationUi1080 <<UI module>> {
   +statisticsTabSearch(current, tab)
   +statisticsStateSearch(current, stateId, metricKey)
   +statisticsPeriodSearch(current, periodKey)
+  +resolveStatisticsMetric(value)
+  +resolveFocusedStateId(states, value)
+  +statisticsMetricSearch(current, metricKey)
+  +statisticsFocusSearch(current, stateId)
 }
+class StatisticsStatesPanel1195 <<React>> {
+  stateId, metric iz adrese
+  onMetricChange(key), onStateChange(id)
+}
+StatisticsStatesPanel1195 --> StatisticsNavigationUi1080 : REQ-SW-1195
 class StatisticsChartUi1080 <<UI module>> {
   +legendRows(lines, turns, turnIndex)
   +moveChartIndex(count, index, key)
