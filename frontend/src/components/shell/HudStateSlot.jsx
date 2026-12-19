@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { TOUR } from '../../tutorial/tutorialTargets';
 import HudPopover from './HudPopover';
 
 function SlotText({ slot }) {
@@ -15,12 +16,12 @@ function SlotText({ slot }) {
 
 // Drzava u HUD-u (REQ-SW-953): jedna vodi na "Moju drzavu", vise njih otvara izbor, a bez drzave ostaje jasna poruka.
 function HudStateSlot({ slot }) {
-  if (slot.kind === 'message') return <div className="gs-hud-state"><SlotText slot={slot} /></div>;
+  if (slot.kind === 'message') return <div className="gs-hud-state" data-tour={TOUR.hudState}><SlotText slot={slot} /></div>;
   if (slot.kind === 'link') {
-    return <Link className="gs-hud-state is-action" to={slot.to}><SlotText slot={slot} /></Link>;
+    return <Link className="gs-hud-state is-action" to={slot.to} data-tour={TOUR.hudState}><SlotText slot={slot} /></Link>;
   }
   return (
-    <HudPopover className="gs-hud-state is-action" title="Države koje vodiš" trigger={<SlotText slot={slot} />}>
+    <HudPopover className="gs-hud-state is-action" title="Države koje vodiš" data-tour={TOUR.hudState} trigger={<SlotText slot={slot} />}>
       {({ close }) => (
         <ul className="gs-popover-list">
           {slot.options.map((option) => (

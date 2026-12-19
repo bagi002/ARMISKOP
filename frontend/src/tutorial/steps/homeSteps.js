@@ -1,12 +1,14 @@
 import { TOUR } from '../tutorialTargets.js';
+import { describeMapKey, describeNavShortcuts } from '../tutorialCopy.js';
 
 const HOME = Object.freeze({ routeSuffix: '' });
 
+// Uvod prati okvir partije iz REQ-SW-953/954 (REQ-SW-1090): HUD, država, lijeva navigacija, Središte i kontrola poteza.
 const SHARED_INTRO = Object.freeze([
   {
     id: 'welcome',
     title: 'Dobrodošao u komandu',
-    body: 'Ovaj kratki obilazak pokazuje gdje je šta u partiji. Ništa se ne izvršava umjesto tebe — samo orijentacija. Dalje / Nazad / Preskoči u svakom trenutku.',
+    body: 'Kratak obilazak pokazuje gdje je šta u partiji. Ništa se ne izvršava umjesto tebe. Obilazak možeš preskočiti u svakom trenutku i ponovo otvoriti iz Pauza → Tutorijal.',
     target: TOUR.hq,
     ...HOME,
     placement: 'bottom',
@@ -15,35 +17,63 @@ const SHARED_INTRO = Object.freeze([
   {
     id: 'hud',
     title: 'Gornji HUD',
-    body: 'Ovdje su partija, država koju vodiš, datum, potez i budžet. Desno su depeše, Pauza (Esc) i kontrola poteza.',
+    body: 'Isti je na svakom ekranu: partija i način igre, država, potez i datum, budžet. Desno su depeše, Pauza (Esc) i kontrola poteza.',
     target: TOUR.hud,
     ...HOME,
     placement: 'bottom',
     profiles: 'any'
   },
   {
+    id: 'hud-state',
+    title: 'Država koju vodiš',
+    body: 'Polje države vodi na njenu stranicu. Ako vodiš više država, ovdje biraš jednu; po njoj se računaju budžet u HUD-u i stavka „Moja država“.',
+    target: TOUR.hudState,
+    ...HOME,
+    placement: 'bottom',
+    profiles: 'play'
+  },
+  {
     id: 'rail',
-    title: 'Komandna traka',
-    body: 'Lijevi meni vodi na sve ekrane partije, a najčešći su na vrhu. Brojevi 1–9 i tipka M su prečice. Sklopljena traka pokazuje samo ikone.',
+    title: 'Lijeva navigacija',
+    body: ({ shortcutMode }) => `Prva grupa vodi na Središte, Mapu, Moju državu, Moje gradove, Moje vojske i Ratove i bitke; ostali ekrani su u grupama ispod. ${describeNavShortcuts(shortcutMode)}`,
     target: TOUR.rail,
     ...HOME,
     placement: 'right',
-    profiles: 'any',
+    profiles: 'play',
+    ensureRail: true
+  },
+  {
+    id: 'rail-gm',
+    title: 'Lijeva navigacija',
+    body: ({ shortcutMode }) => `Grupe vode na sve ekrane partije, a najčešći su na vrhu. Sklopljena traka pokazuje samo ikone. ${describeNavShortcuts(shortcutMode)}`,
+    target: TOUR.rail,
+    ...HOME,
+    placement: 'right',
+    profiles: 'full',
     ensureRail: true
   },
   {
     id: 'hq-hero',
     title: 'Središte',
-    body: 'Početna partije. Naslov je država koju vodiš; ispod su zadaci, vijesti i karta. GM ovdje vidi stanje svijeta.',
+    body: 'Početni ekran partije. Naslov je ime države koju vodiš, uz budžet poslije obračuna kada je poznat i linkove na ostale tvoje države.',
     target: TOUR.hqHero,
     ...HOME,
     placement: 'bottom',
-    profiles: 'any'
+    profiles: 'play'
+  },
+  {
+    id: 'hq-hero-gm',
+    title: 'Središte',
+    body: 'Početni ekran partije. Game master ovdje vidi stanje svijeta, vijesti i kartu cijele partije.',
+    target: TOUR.hqHero,
+    ...HOME,
+    placement: 'bottom',
+    profiles: 'full'
   },
   {
     id: 'end-turn',
-    title: 'Potez',
-    body: 'Kontrola poteza je uvijek ovdje, na svakom ekranu. Potez obračunava tri mjeseca: ekonomiju, kretanje, bitke i odluke. Kad ima više igrača, kreće kad su svi spremni. Dok učiš, ne moraš je pritiskati.',
+    title: 'Kontrola poteza',
+    body: 'Uvijek je krajnje desno u HUD-u. U samostalnoj igri je „Završi potez“, a u mrežnoj „Spreman za potez“ dok se ne skupe svi. Potez obračunava tri mjeseca. Dok učiš, ne moraš je pritiskati.',
     target: TOUR.endTurn,
     ...HOME,
     placement: 'bottom',
@@ -55,7 +85,7 @@ const PLAY_HQ = Object.freeze([
   {
     id: 'hq-my-state',
     title: 'Za ovaj potez',
-    body: 'Ovdje su odluke, predlozi, diplomatske ponude, ponude mira i aktivni ratovi. Svaki red otvara baš tu stavku. Ako vodiš više država, uz stavku piše na koju se odnosi.',
+    body: 'Odluke, predlozi za tvoj pristanak, diplomatske ponude, ponude mira i aktivni ratovi. Svaki red otvara baš tu stavku. Ako vodiš više država, uz stavku piše na koju se odnosi.',
     target: TOUR.hqMyState,
     ...HOME,
     placement: 'right',
@@ -64,7 +94,7 @@ const PLAY_HQ = Object.freeze([
   {
     id: 'hq-feed',
     title: 'Od prošlog poteza',
-    body: 'Naslovi vijesti poslije obračuna. Cijelo izdanje otvara dugme „Otvori hroniku“.',
+    body: 'Naslovi vijesti poslije obračuna, sa datumom i potezom izdanja. Cijelo izdanje otvara „Otvori hroniku“.',
     target: TOUR.hqFeed,
     ...HOME,
     placement: 'top',
@@ -73,7 +103,7 @@ const PLAY_HQ = Object.freeze([
   {
     id: 'hq-map',
     title: 'Karta',
-    body: 'Sažeta karta države koju vodiš. Jedinice, bitke i naredbe su na punoj mapi: „Otvori mapu“ ili tipka M.',
+    body: ({ shortcutMode }) => `Sažeta karta države koju vodiš. Jedinice, bitke i naredbe su na punoj mapi: „Otvori mapu“${describeMapKey(shortcutMode)}.`,
     target: TOUR.hqMap,
     ...HOME,
     placement: 'left',
@@ -103,7 +133,7 @@ const FULL_HQ = Object.freeze([
   {
     id: 'hq-map-gm',
     title: 'Karta',
-    body: 'Cijela mapa partije u malom. „Otvori mapu“ vodi na punu mapu.',
+    body: ({ shortcutMode }) => `Cijela mapa partije u malom. Punu mapu otvara „Otvori mapu“${describeMapKey(shortcutMode)}.`,
     target: TOUR.hqMap,
     ...HOME,
     placement: 'left',

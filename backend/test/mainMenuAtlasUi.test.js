@@ -56,10 +56,12 @@ test('MP pregled kaže kao koji igrač se nastavlja ili da se igrač bira pri ul
   assert.equal(open.seatNote, 'Igrača biraš pri ulasku');
 });
 
-test('podešavanja nude temu i smanjeno kretanje sa vrijednošću u natpisu', () => {
+test('podešavanja nude temu, smanjeno kretanje i prečice sa vrijednošću u natpisu', () => {
   assert.deepEqual(buildSettingsItems({ theme: 'pink', motion: 'full' }).map((item) => item.label),
-    ['Tema: Roza', 'Kretanje: Puno', 'Nazad']);
-  assert.equal(buildSettingsItems({ theme: 'standard', motion: 'reduced' })[1].label, 'Kretanje: Smanjeno');
+    ['Tema: Roza', 'Kretanje: Puno', 'Prečice: Jednim tasterom', 'Nazad']);
+  assert.equal(buildSettingsItems({ theme: 'standard', motion: 'reduced', shortcuts: 'shift' })[1].label, 'Kretanje: Smanjeno');
+  assert.equal(buildSettingsItems({ theme: 'standard', motion: 'full', shortcuts: 'shift' })[2].label, 'Prečice: Uz Shift');
+  assert.equal(buildSettingsItems({ theme: 'standard', motion: 'full', shortcuts: 'off' })[2].label, 'Prečice: Isključene');
 });
 
 test('smanjeno kretanje postavlja data-motion i pamti izbor i bez localStorage-a', () => {

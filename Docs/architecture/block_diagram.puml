@@ -3860,4 +3860,13 @@ package "Atlas registri država i gradova (#475)" {
 
 component "Diplomatska pošta i Atlas dosije (#484)" as DiplomacyNavigation484
 DiplomacyNavigation484 --> DiplomacyUi371 : fokus ponude i povratni URL
+
+component "Režim prečica (shortcutPreference + useShortcutMode; REQ-SW-1091)" as ShortcutPref490
+component "Fokus pauze i nacrt podrške (usePauseFocus; REQ-SW-1092)" as PauseFocus490
+component "Spotlight i strani modali (useSpotlightHole + useForeignDialogOpen; REQ-SW-1090)" as Spotlight490
+SettingsScreen569 --> ShortcutPref490
+GameShell572 --> ShortcutPref490
+PauseMenu572 --> PauseFocus490
+TutorialHost682 --> Spotlight490
+TutorialHost682 --> ShortcutPref490
 @enduml

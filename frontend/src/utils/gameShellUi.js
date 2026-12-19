@@ -58,12 +58,14 @@ function shouldHandleShellKey({ isEditable, hasOpenDialog, hasModifier }) {
 }
 
 // "Zavrsi potez" u Single playeru (REQ-SW-580): Enter ili razmak, osim kada je fokus na kontroli, u polju ili u prozoru.
+// Razmak je jednokarakterna prečica, pa radi samo kad su takve prečice uključene bez Shift-a (REQ-SW-1091).
 const END_TURN_KEYS = new Set(['Enter', ' ']);
 const CONTROL_TAGS = new Set(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY']);
 
-function isEndTurnKey({ key, targetTag, isEditable = false, hasOpenDialog = false, hasModifier = false, isRepeat = false }) {
+function isEndTurnKey({ key, targetTag, isEditable = false, hasOpenDialog = false, hasModifier = false, isRepeat = false, allowSpace = true }) {
   // Zadrzan taster ne smije zavrsiti jos jedan potez.
   if (isRepeat || !END_TURN_KEYS.has(key)) return false;
+  if (key === ' ' && !allowSpace) return false;
   if (CONTROL_TAGS.has(String(targetTag ?? '').toUpperCase())) return false;
   return shouldHandleShellKey({ isEditable, hasOpenDialog, hasModifier });
 }

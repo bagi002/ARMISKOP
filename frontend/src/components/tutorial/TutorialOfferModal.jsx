@@ -1,23 +1,23 @@
 import { GameButton, GameModal } from '../ui';
 
-// Modal ponude tutorijala pri prvom ulasku (REQ-SW-682).
+// Modal ponude tutorijala pri prvom ulasku (REQ-SW-682, REQ-SW-1090).
 function TutorialOfferModal({ isOpen, onAccept, onDecline }) {
   return (
     <GameModal
       isOpen={isOpen}
       eyebrow="Brifing"
-      title="Zelis li tutorijal?"
-      subtitle="Kratki vođeni obilazak pokazuje gdje je sta u partiji — Srediste, meni, drzava, vojske, diplomatija. Mozes ga kasnije ponovo pokrenuti iz Pauza."
+      title="Želiš li tutorijal?"
+      subtitle="Kratak vođeni obilazak HUD-a, Središta, lijeve navigacije, mape i kontrole poteza. Kasnije ga ponovo otvaraš iz menija pauze."
       onClose={onDecline}
       footer={(
         <>
           <GameButton variant="ghost" onClick={onDecline}>Ne, hvala</GameButton>
-          <GameButton variant="primary" onClick={onAccept}>Da, pokreni</GameButton>
+          <GameButton variant="primary" onClick={onAccept} data-autofocus="">Pokreni obilazak</GameButton>
         </>
       )}
     >
       <p className="tutorial-offer-copy">
-        Tour ne izvrsava naredbe umjesto tebe. Samo ističe elemente i otvara ekrane dok pritisnes Dalje.
+        Obilazak ne izvršava naredbe umjesto tebe. Samo ističe dijelove ekrana i otvara ekrane dok pritiskaš Dalje.
       </p>
     </GameModal>
   );

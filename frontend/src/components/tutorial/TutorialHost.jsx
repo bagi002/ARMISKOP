@@ -1,21 +1,25 @@
 import { useCallback, useState } from 'react';
 import { useConfirm } from '../ui';
+import useForeignDialogOpen from '../../hooks/useForeignDialogOpen';
 import { useTutorial } from '../../tutorial/TutorialContext';
 import TutorialOfferModal from './TutorialOfferModal';
 import TutorialSpotlight from './TutorialSpotlight';
 
 // Host tutorijala u partiji: ponuda + spotlight (REQ-SW-682, REQ-SW-683).
+// Dok je otvoren drugi modalni sloj (depeša, hronika, prelaz poteza), spotlight se sklanja (REQ-SW-1090).
 function TutorialHost() {
   const tutorial = useTutorial();
   const confirm = useConfirm();
   const [confirmingSkip, setConfirmingSkip] = useState(false);
+  const isRunning = tutorial.phase === 'running';
+  const isCovered = useForeignDialogOpen(isRunning && !confirmingSkip);
 
   const requestSkip = useCallback(async () => {
     setConfirmingSkip(true);
     const ok = await confirm({
-      title: 'Preskoci tutorijal?',
-      message: 'Obilazak ce se zatvoriti. Mozes ga ponovo pokrenuti iz menija pauze.',
-      confirmLabel: 'Preskoci',
+      title: 'Preskočiti tutorijal?',
+      message: 'Obilazak će se zatvoriti. Ponovo ga otvaraš iz menija pauze: Esc ili dugme Pauza, pa Tutorijal.',
+      confirmLabel: 'Preskoči',
       cancelLabel: 'Nastavi obilazak'
     });
     setConfirmingSkip(false);
@@ -31,7 +35,7 @@ function TutorialHost() {
         onAccept={tutorial.accept}
         onDecline={tutorial.decline}
       />
-      {tutorial.phase === 'running' && !confirmingSkip ? (
+      {isRunning && !confirmingSkip && !isCovered ? (
         <TutorialSpotlight
           step={tutorial.step}
           index={tutorial.index}
