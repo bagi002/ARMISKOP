@@ -259,7 +259,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - **ljuskom partije** (REQ-SW-572) umjesto zaglavlja sajta i bocnog menija:
     - gore HUD, isti na svim ekranima (REQ-SW-953): partija, država, potez i datum, budžet, depeše, pauza i krajnje
       desno kontrola poteza: „Završi potez“ (SP), „Spreman za potez“ / „Povuci spremnost“ uz „Spremni 2 od 4“ (MP),
-      „Sljedeći potez“ (GM). Ko vodi više država bira svoju državu u HUD-u; izbor određuje budžet i „Moju državu“
+      „Sljedeći potez“ (GM). Ko vodi više država bira svoju državu u HUD-u; izbor određuje budžet i „Moju državu“.
+      Pri uvećanju pregledača HUD prelazi u dva reda i zadržava državu, potez, datum i budžet (REQ-SW-1189)
     - lijevo komandna traka; u SP/MP je prva grupa „Moja igra“ (Središte, Mapa, Moja država, Moji gradovi, Moje vojske,
       Ratovi i bitke), zatim "Pregled", "Drzave", "Vojska" i "Diplomatija"; sklapa se u ikone,
       a na uskom ekranu je fioka koju otvara ☰ u HUD-u

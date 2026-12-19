@@ -3881,6 +3881,9 @@ participant "Backend" as Api953
 Shell953 -> Active953 : pathname, ownedStates
 Active953 --> Shell953 : otvorena svoja drzava, zapamceni izbor ili prva
 Shell953 -> Shell953 : budzet izabrane drzave, "Moja drzava" vodi na nju
+opt uvecanje pregledaca, sirina do 1240 px (REQ-SW-1189)
+  Shell953 -> Shell953 : HUD u dva reda, --gs-hud-height 100 px -> paneli, traka i fokus ispod HUD-a
+end
 Player953 -> Shell953 : izbor druge svoje drzave
 Shell953 -> Active953 : /states/:id -> zapamti izbor za partiju
 alt obicni MP

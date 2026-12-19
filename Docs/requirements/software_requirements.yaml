@@ -17104,6 +17104,19 @@
     zadržava nazive za čitače ekrana. Prvi Tab nudi "Preskoči na sadržaj". Esc zatvara otvoren spisak HUD-a prije
     pauze. Bočni paneli počinju ispod HUD-a. Duga imena se skraćuju u svom polju uz pun naziv na hover.
 
+- id: REQ-SW-1189
+  name: HUD zadržava podatke za potez pri uvećanju pregledača
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #562. Kada efektivna širina padne na 1240 CSS px ili manje (uvećanje 125, 150 ili 200 % na ekranu od 1366 px,
+    odnosno 175 i 200 % na 1920 px), HUD prelazi u dva reda umjesto da sakrije podatke: gore su država, potez sa
+    datumom i budžet, a dolje partija, depeše, pauza i kontrola poteza. Isto važi u SP-u, MP-u i GM-u. Duga imena se
+    skraćuju, a datum, broj poteza i budžet se ne skraćuju. Do 920 px komandna traka je i dalje fioka, a otvorena počinje
+    ispod HUD-a. Visina HUD-a je jedan token (--gs-hud-height na korijenu), pa je koriste bočni paneli, ladica depeša,
+    traka i ljepljive trake ekrana. Element koji dobije fokus ili cilj linka staje ispod HUD-a i trake sekcija
+    (scroll-padding-top), pa ga HUD ne pokriva.
+
 - id: REQ-SW-954
   name: Središte oko države igrača i odluka za potez
   status: In Review

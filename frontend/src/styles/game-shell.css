@@ -1,9 +1,14 @@
 /* Ljuska partije: okvir, sadrzaj i ekrani van partije (REQ-SW-572). HUD je u game-shell-hud.css. */
 /* Bocni paneli pocinju ispod HUD-a, pa pauza i kontrola poteza ostaju dostupne (REQ-SW-953). */
-:root:has(.gs-root) { --ui-side-top: 64px; }
+/* Visina HUD-a je na korijenu da je vide i portali. Element koji dobije fokus ili cilj linka staje ispod HUD-a i
+   ljepljive trake sekcija (REQ-SW-1189). */
+:root:has(.gs-root) {
+  --gs-hud-height: 64px;
+  --ui-side-top: var(--gs-hud-height);
+  scroll-padding-top: calc(var(--gs-hud-height) + 3.25rem);
+}
 
 .gs-root {
-  --gs-hud-height: 64px;
   --gs-rail-width: 236px;
   min-height: 100vh;
   min-height: 100dvh;
