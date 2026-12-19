@@ -81,7 +81,7 @@ function pickHeadline(outcome, granted, declined, partial) {
   if (outcome === 'expired') return 'Predlog je istekao bez odgovora';
   if (outcome === 'failed') return 'Predlog nije sproveden';
   if (outcome === 'rejected' || (!granted && !partial)) return 'Predlog odbijen';
-  return declined || partial ? 'Predlog prihvacen djelimicno' : 'Predlog prihvacen u cjelini';
+  return declined || partial ? 'Predlog prihvaćen djelimično' : 'Predlog prihvaćen u cjelini';
 }
 
 // before/after: pravila clanice (sa contributionPercent) prije i poslije odgovora; bez njih ostaje samo ishod.

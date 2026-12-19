@@ -33,7 +33,7 @@ test('prosta vecina: mir, rat; izjednacenje rjesava snaga; bez glasova nema isho
   const tie = tallyIndependenceVotes([ai(1, 40, 300), ai(2, -40, 100)]);
   assert.deepEqual([tie.outcome, tie.decidedBy, tie.peacefulStrength, tie.warStrength], ['peaceful', 'strength', 300, 100]);
   assert.equal(tallyIndependenceVotes([ai(1, 40, 100), ai(2, -40, 300)]).outcome, 'war');
-  assert.match(describeIndependenceVotes(tie), /Izjednaceno; jace clanice/);
+  assert.match(describeIndependenceVotes(tie), /Izjednačeno; jače članice/);
   const none = tallyIndependenceVotes([ai(1, 40, 0, { isPlayer: true })]);
   assert.deepEqual([none.cast, none.outcome, none.abstain], [0, null, 1]);
   assert.equal(tallyIndependenceVotes([ai(1, 40, 5), ai(2, -40, 5)]).outcome, null);
@@ -79,7 +79,7 @@ test('vecina za mir pusta republiku mirno iako bi KF po snazi ratovala', async (
   const crisis = await world.crisis();
   assert.equal(crisis.status, 'peaceful');
   assert.deepEqual(JSON.parse(crisis.vote_summary).outcome, 'peaceful');
-  assert.match((await world.decision(world.declared.pendingDecisionId)).result_note, /za mir 10 \(A, B\).*Vecina odlucuje: mirni razlaz/);
+  assert.match((await world.decision(world.declared.pendingDecisionId)).result_note, /za mir 10 \(A, B\).*Većina odlučuje: mirni razlaz/);
   // Rezultat glasanja ide u hroniku.
   const events = await listPoliticsChronicleEvents(world.simulationId, { turnNumber: 10, year: 1950, month: 1 });
   assert.equal(events.find((event) => event.type === 'independence_vote')?.payload.vote.peaceful, 10);

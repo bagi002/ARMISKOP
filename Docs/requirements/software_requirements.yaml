@@ -12442,6 +12442,18 @@
     idu serveru i poređenja sa tekstom servera ostaju usklađeni. Test pregleda string literale i JSX tekst u svim
     .js/.jsx fajlovima u frontend/src (bez komentara) i traži česte oblike bez dijakritika, da se ne vraćaju.
 
+- id: REQ-SW-1239
+  name: Dijakritici u serverskim porukama i shared tekstu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #612 (dopuna REQ-SW-1233). Poruke servera i shared tekst koje igrač vidi su ijekavica latinicom sa
+    dijakriticima: razlozi i greške budžetskih preporuka KF-a, nazivi faza poteza, „Napadačka/Odbrambena strana“,
+    „Izjednačeno“ u ratnim pregledima, odgovori konfederacije („Tražio si“, ishodi i naslovi odgovora) i
+    glasanje članica. Klijent koji poredi taj tekst (režim KF prema članici, naslov odgovora na predlog, stanje
+    rata) prihvata i novi i stari oblik bez dijakritika, jer stare partije u bazi čuvaju stari tekst; vrijednosti
+    iz baze se ne mijenjaju.
+
 - id: REQ-SW-631
   name: Statistika i hronika u UI kitu
   status: In Review

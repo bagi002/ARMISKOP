@@ -20,7 +20,7 @@ function describeFront(war, side) {
 }
 
 function describeLeader(war, side) {
-  if (!war.leadingSide || war.leadingSide === 'tie' || war.leadingSideName === 'Izjednaceno') return { label: 'Izjednačeno', tone: 'neutral' };
+  if (!war.leadingSide || war.leadingSide === 'tie' || ['Izjednačeno', 'Izjednaceno'].includes(war.leadingSideName)) return { label: 'Izjednačeno', tone: 'neutral' };
   return war.leadingSide === side ? { label: 'Vodiš', tone: 'green' } : { label: 'Gubiš', tone: 'red' };
 }
 

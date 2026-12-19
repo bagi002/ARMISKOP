@@ -1,6 +1,10 @@
 import { describeAnswerChange, describeAnswerDecline } from '../../../../shared/confederation/index.js';
 
-const TONES = { 'Predlog odbijen': 'is-red', 'Predlog prihvacen djelimicno': 'is-gold', 'Predlog prihvacen u cjelini': 'is-green' };
+const TONES = {
+  'Predlog odbijen': 'is-red', 'Predlog prihvaćen djelimično': 'is-gold', 'Predlog prihvaćen u cjelini': 'is-green',
+  // Stari zapisi iz baze sa tekstom bez dijakritika.
+  'Predlog prihvacen djelimicno': 'is-gold', 'Predlog prihvacen u cjelini': 'is-green'
+};
 
 function Section({ title, items }) {
   if (!items.length) return null;
