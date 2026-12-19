@@ -3855,7 +3855,7 @@ Gate962 --> GameShell572 : partija
 PartyEntry962 --> SeatPicker583
 PartyEntry962 --> Lobby617
 SeatPicker583 --> Polled962
-Lobby617 --> Polled962
+Lobby617 --> Polled962 : refresh() potvrdjuje prisustvo prije ulaska;\ngreska zaustavlja ulazak (REQ-SW-1188)
 MpProvider228 --> AutoSeat962
 AutoSeat962 --> SeatClaim583 : claim { force: true }
 

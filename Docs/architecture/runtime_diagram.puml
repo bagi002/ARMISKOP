@@ -6425,6 +6425,15 @@ else mrezna igra ili sacuvana GM mrezna partija
     Gate962 -> Api962 : GET lobby
     Api962 --> Gate962 : "Prisutni 2 od 4", ko se ceka
   end
+  opt svi prisutni (REQ-SW-1188)
+    Gate962 -> Gate962 : pauza 1,5 s
+    Gate962 -> Api962 : GET lobby (potvrda)
+    alt i dalje svi prisutni
+      Api962 --> Gate962 : isComplete=true -> ulazak
+    else greska ili neko nedostaje
+      Gate962 --> P962 : ulazak zaustavljen, "Posljednje poznato" prisustvo;\nnovo uspjesno ocitavanje krece ispocetka
+    end
+  end
 end
 Gate962 -> Shell962 : partija: varijanta putanje, HUD, hronika, tutorijal
 Gate962 -> Shell962 : poslije cekaonice ili oporavka fokus na #gs-content

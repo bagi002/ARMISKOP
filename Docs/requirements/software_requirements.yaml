@@ -11818,7 +11818,8 @@
     (javio se u posljednjih 30 s) i kada su svi klijenti razliciti. Jedan
     racunar drzi jedno sjediste: novo zauzimanje oslobadja ostala sjedista
     istog klijenta. Cekaonica se osvjezava svake 2 s; kada je puna, svi
-    igraci posle kratke pauze (1,5 s) ulaze u simulaciju. Ulazak se pamti
+    igraci posle kratke pauze (1,5 s) i potvrde novim očitavanjem (REQ-SW-1188)
+    ulaze u simulaciju. Ulazak se pamti
     dok je stranica otvorena (navigacija unutar partije ne vraca u
     cekaonicu), a osvjezavanje ili "Nastavi" ponovo prolazi kroz cekaonicu.
     Izgled, prisustvo i fokus pri prelazu: REQ-SW-962.
@@ -17361,7 +17362,7 @@
     "Čekaonica" piše koga igraš, "Prisutni 2 od 4", imena igrača koji se čekaju i za svakog "Na mreži" ili "Čeka se"
     (moj red ima "Ti"), zatim uputstvo za ulazak sa iste mreže sa adresom igre. Prisustvo se ne zove spremnost, a ekran
     kaže da se spremnost za potez potvrđuje u partiji (REQ-SW-953). Prekid veze zadržava posljednje stanje uz
-    upozorenje (očitavanje: REQ-SW-1187). Kad su svi prisutni, ulazak je automatski poslije postojeće provjere. Fokus ide na naslov ekrana koji
+    upozorenje (očitavanje: REQ-SW-1187). Kad su svi prisutni, ulazak je automatski poslije postojeće provjere (REQ-SW-1188). Fokus ide na naslov ekrana koji
     traži odluku, a poslije čekaonice ili oporavka na sadržaj partije; automatski ulazak ga ne pomjera.
     Samostalna igra sama zauzima jedino mjesto uz "Učitavamo tvoju državu…". Ako zauzimanje ne uspije, piše razlog i
     "Pokušaj ponovo". Ako partiju preuzme drugi računar, mjesto se ne otima nazad samo, nego igrač bira "Preuzmi
@@ -17380,6 +17381,20 @@
     prvog uspješnog očitavanja; provjera se i bez igrača nastavlja. "Pokušaj ponovo" prekida zahtjev u letu i odmah
     šalje novi. Promjena partije ili zatvaranje ekrana prekida zahtjev: stanje jedne partije se ne prikazuje u drugoj,
     a zakašnjeli odgovor se ne računa. Logika: utils/recordPoller.js i hooks/usePolledRecord.js.
+
+- id: REQ-SW-1188
+  name: Ulazak iz čekaonice samo uz potvrđeno prisustvo
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #561 (epik #466). Dopuna REQ-SW-617, REQ-SW-962 i REQ-SW-1187; kod razlike važi ovaj zahtjev. Kad su svi
+    prisutni, čekaonica poslije pauze od 1,5 s još jednom očita prisustvo i ulazi u partiju samo ako je to očitavanje
+    uspjelo i svi su i dalje prisutni. Greška očitavanja zaustavlja ulazak: umjesto "Partija počinje…" piše da ulazak
+    čeka novu uspješnu provjeru, broj prisutnih i oznake igrača nose "Posljednje poznato" bez zelene boje, a ispod je
+    razlog sa "Pokušaj ponovo". Poslije novog uspješnog očitavanja pauza i potvrda kreću ispočetka. Dok prvo očitavanje
+    nije uspjelo, piše da prisustvo nije poznato. "Promijeni igrača" zaustavlja ulazak i uklanja najavu početka;
+    ako oslobađanje mjesta ne dobije odgovor za 10 s, igrač se ipak vraća na izbor, a mjesto se oslobađa samo
+    istekom prisustva (REQ-SW-583).
 
 - id: REQ-SW-1090
   name: Usklađen tutorijal sa novim rasporedom HUD-a, Središta, navigacije i mape

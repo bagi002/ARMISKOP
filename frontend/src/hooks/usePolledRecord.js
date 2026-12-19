@@ -27,14 +27,17 @@ function usePolledRecord(fetchRecord, simulationId, intervalMs) {
     return active.stop;
   }, [fetchRecord, intervalMs, simulationId]);
 
+  // Novo očitavanje odmah; vraća podatak, ili null ako nije uspjelo.
+  const refresh = useCallback(async () => (await poller.current?.refresh()) ?? null, []);
+
   const retry = useCallback(async () => {
     setRetrying(true);
-    await poller.current?.refresh();
+    await refresh();
     setRetrying(false);
-  }, []);
+  }, [refresh]);
 
   const { data, error } = record.simulationId === simulationId ? record : EMPTY_RECORD;
-  return { data, error, isRetrying, retry };
+  return { data, error, isRetrying, retry, refresh };
 }
 
 export default usePolledRecord;

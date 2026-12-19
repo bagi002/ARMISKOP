@@ -10917,7 +10917,7 @@ class SeatClaimRepository617 <<repository>> {
   +clearOtherSeatClaims(simulationId, clientId, keepPlayerId)
 }
 class MultiplayerLobby617 <<React>> {
-  +onStart()
+  +onStart() : tek poslije pauze i potvrde (REQ-SW-1188)
 }
 class LobbyEntryUi617 <<module>> {
   +hasEnteredLobby(simulationId, playerId)
@@ -13723,7 +13723,8 @@ class SeatRow962 <<React>>
 class PartyEntryUi962 <<module>> {
   +resolveEntryPhase(multiplayer, isEntered) : loading | load-failed | claim | claim-failed | seats | lobby | game
   +resolveEntryFocus(previous, next)
-  +describeSeat(seat, states), describeLobby(lobby), describePresenceCount(lobby)
+  +describeSeat(seat, states), describeLobby(lobby, {isStale, isLeaving}), describePresenceCount(lobby, isStale)
+  +describeLobbySeat(seat, isStale)
   +describeLostSeat(lostSeat, autoSeat), describeEntryError(error)
   +buildJoinAddress(location)
 }
@@ -13734,7 +13735,7 @@ class UseSeatPicker962 <<hook>> {
   +seats, selectedIndex, take(seat, force), failure, busySeat
 }
 class UsePolledRecord962 <<hook>> {
-  +data, error, isRetrying, retry()
+  +data, error, isRetrying, retry(), refresh()
 }
 class RecordPoller1187 <<module>> {
   +createRecordPoller({load, intervalMs, timeoutMs, onData, onError}) : refresh(), stop()
