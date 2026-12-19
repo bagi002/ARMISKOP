@@ -13777,7 +13777,6 @@ class DiplomacyNavigation484 <<UI module>> {
 class MinistryOffers484 <<React>>
 SimulationDiplomacyPage371 --> MinistryOffers484
 SimulationDiplomacyPage371 --> DiplomacyNavigation484
-<<<<<<< HEAD
 
 class ShortcutPreference490 <<module>> {
   +getShortcutMode()
@@ -13800,7 +13799,7 @@ PauseMenu572 --> UsePauseFocus490
 TutorialHost682 --> UseForeignDialogOpen490
 TutorialHost682 --> UseSpotlightHole490
 TutorialHost682 --> TutorialCopy490
-=======
+
 ' REQ-SW-1040: usklađeni nazivi modova u vodiču (#522)
 class ModeGuideUi1040 <<module>> {
   +resolveModeGuide(mode) : naslov "Kako igrati: <naziv moda>" + stavke
@@ -13823,5 +13822,4 @@ class MapUnitPanel1001 <<React>>
 UseMapUnits1000 --> MapAirSelectionUi1000
 MapUnitPanel1001 --> UseMapUnits1000 : isAirOnly, hasAir
 MapContextMenuUi1001 ..> UseMapUnits1000 : airborneOnly, hasAir
->>>>>>> origin/dev
 @enduml
