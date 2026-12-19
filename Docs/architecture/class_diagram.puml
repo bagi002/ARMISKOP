@@ -10807,6 +10807,22 @@ ArmyBanner588 --> DossierHeader587
 ArmyBanner588 --> ArmyDossierUi588
 ArmyPageHandlers588 --> ConfirmProvider588
 ConfirmProvider588 --> GameModal588 : ConfirmDialog
+' REQ-SW-1198: otkaz ugovora i brisanje države kroz potvrdu igre (#571)
+class DestructiveConfirmUi1198 <<module>> {
+  +describeContractCancel(contract) : { title, message, confirmLabel, tone: red }
+  +describeStateDelete(state)
+  +estimateContractCancelFee(contract) : 10% nepredate vrijednosti
+}
+class UseContractActions1198 <<hook>> {
+  +cancel(contract) : await confirm -> POST /contracts/:id/cancel
+}
+class UseStateEditor1198 <<hook>> {
+  +remove() : await confirm -> DELETE /states/:id
+}
+UseContractActions1198 --> ConfirmProvider588
+UseStateEditor1198 --> ConfirmProvider588
+UseContractActions1198 ..> DestructiveConfirmUi1198
+UseStateEditor1198 ..> DestructiveConfirmUi1198
 
 
 ' REQ-SW-589: trziste, kompanije i obrazovanje

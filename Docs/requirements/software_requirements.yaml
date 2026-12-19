@@ -11198,6 +11198,21 @@
     window.confirm. Mehanike se ne mijenjaju.
     Spisak i zaglavlje vojske u varijanti Štab preuredio je REQ-SW-957; kod razlike vazi REQ-SW-957.
 
+- id: REQ-SW-1198
+  name: Otkaz ugovora i brisanje države kroz potvrdu igre
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #571. Dopuna REQ-SW-588 i REQ-SW-164. Otkaz ostatka ugovora u detalju vojske i brisanje države (lista
+    država i stranica države) koriste zajedničku potvrdu igre (ConfirmProvider, crveni ton) umjesto potvrde
+    pregledača. Otkaz ugovora: naslov "Otkazati ostatak ugovora #N?", broj nepredatih serija i komada, da predata
+    oprema ostaje, povrat plaćenog a nepredatog umanjen za naknadu (10% nepredate vrijednosti, oko X EUR, najviše
+    koliko je plaćeno) i da se otkaz ne može poništiti; dugme "Otkaži ostatak". Brisanje države: naslov "Obrisati
+    državu „<ime>“?", trajno uklanjanje i uslov bez vojske i teritorije; dugme "Obriši državu". Odustajanje (dugme
+    ili Esc) ne šalje zahtjev i vraća fokus na dugme koje je otvorilo potvrdu. Potvrda šalje jedan zahtjev: dok traje
+    dugmad radnje su zauzeta ("Brisanje..."), a greška servera se prikazuje (obavještenje ugovora, poruka u modalu
+    države). Dozvole i izračun naknade se ne mijenjaju.
+
 - id: REQ-SW-589
   name: Trziste, kompanije i obrazovanje u stilu igre (UI-08)
   status: In Review

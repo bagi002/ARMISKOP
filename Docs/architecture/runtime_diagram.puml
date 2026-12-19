@@ -4127,6 +4127,16 @@ C588 --> P588 : ConfirmDialog (Enter potvrdi / Esc odustani)
 P588 -> C588 : Potvrdi
 C588 --> V588 : true
 V588 -> B588 : raspustanje jedinice
+== REQ-SW-1198: otkaz ugovora i brisanje države (#571) ==
+P588 -> V588 : Otkaži ostatak (ugovor) / Obriši državu
+V588 -> C588 : await confirm(describeContractCancel | describeStateDelete)
+C588 --> P588 : posljedica i naknada, crveni ton
+alt Odustani / Esc
+  C588 --> V588 : false -> bez zahtjeva, fokus na dugme
+else potvrda
+  V588 -> B588 : POST /contracts/:id/cancel ili DELETE /states/:id (dugmad zauzeta)
+  B588 --> V588 : rezultat ili greška (obavještenje / poruka u modalu)
+end
 
 
 

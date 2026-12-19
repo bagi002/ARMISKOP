@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { deleteSimulationState, fetchSimulationById, updateSimulationState } from '../api/simulationsApi';
+import { useConfirm } from '../components/ui';
+import { describeStateDelete } from '../utils/destructiveConfirmUi';
 import { buildStateDebtSummaries, findStateDebtSummaryByStateId } from '../utils/stateDebtUi';
 import { validateStateDraft } from '../utils/simulationStatesUi';
 
@@ -13,6 +15,7 @@ function useStateEditor(simulationId, stateId, onSaved) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState('');
   const [openError, setOpenError] = useState('');
+  const confirm = useConfirm();
 
   const editedState = simulation?.states.find((state) => Number(state.id) === Number(stateId)) ?? null;
   const memberOptions = useMemo(() => {
@@ -64,12 +67,11 @@ function useStateEditor(simulationId, stateId, onSaved) {
   };
 
   const remove = async () => {
-    const isConfirmed = globalThis.confirm(
-      `Obrisi drzavu "${editedState.name}"?\n\nDozvoljeno je samo ako drzava nema vojske i nema teritorije.`
-    );
-    if (!isConfirmed) return;
+    // Potvrda igre (REQ-SW-1198) iznad modala uređivanja; greška servera ostaje u modalu.
+    if (isDeleting || !(await confirm(describeStateDelete(editedState)))) return;
     try {
       setIsDeleting(true);
+      setError('');
       await deleteSimulationState(simulationId, editedState.id);
       navigate(`/simulations/${simulationId}/states`);
     } catch (deleteError) {

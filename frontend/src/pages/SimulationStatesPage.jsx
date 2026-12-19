@@ -5,7 +5,8 @@ import LoadFailureState from '../components/LoadFailureState';
 import SimulationStatesView from '../components/SimulationStatesView';
 import useRetryableRecord from '../hooks/useRetryableRecord';
 import { validateStateDraft } from '../utils/simulationStatesUi';
-import { GameButton, LoadingState } from '../components/ui';
+import { GameButton, LoadingState, useConfirm } from '../components/ui';
+import { describeStateDelete } from '../utils/destructiveConfirmUi';
 
 function SimulationStatesPage() {
   const { simulationId } = useParams();
@@ -16,6 +17,7 @@ function SimulationStatesPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [modalError, setModalError] = useState('');
+  const confirm = useConfirm();
   const createMemberOptions = useMemo(
     () => (simulation?.states ? simulation.states.filter((state) => !state.isConfederation && !state.confederationId) : []),
     [simulation]
@@ -80,14 +82,13 @@ function SimulationStatesPage() {
     if (!stateToEdit) {
       return;
     }
-    const isConfirmed = globalThis.confirm(
-      `Obriši državu "${stateToEdit.name}"?\n\nDozvoljeno je samo ako država nema vojske i nema teritorije.`
-    );
-    if (!isConfirmed) {
+    // Potvrda igre (REQ-SW-1198) iznad modala uređivanja; greška servera ostaje u modalu.
+    if (isDeleting || !(await confirm(describeStateDelete(stateToEdit)))) {
       return;
     }
     try {
       setIsDeleting(true);
+      setModalError('');
       const response = await deleteSimulationState(simulationId, stateToEdit.id);
       setSimulation(response);
       closeAllModals();
