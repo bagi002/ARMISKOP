@@ -6552,6 +6552,10 @@ Entry489 -> Chron489 : /simulations/:id/chronicle?turn=N
 Chron489 -> Chron489 : useChronicleArchive učitava izdanje N i filtere iz URL-a
 Player489 -> Chron489 : ChronicleReaderBar (Novije / Starije izdanje)
 Chron489 --> Player489 : ažurira ?turn= i prikazuje izabrano novinsko izdanje
+== REQ-SW-1195: kartica Države u adresi (#568) ==
+Player489 -> Stats489 : mijenja pokazatelj ili državu za prikaz po kategorijama
+Stats489 -> Stats489 : statisticsMetricSearch / statisticsFocusSearch (replace, bez novog unosa)
+Stats489 --> Player489 : link i osvježavanje otvaraju isti pokazatelj i državu; nepoznat ID -> najjača država
 
 newpage Editor mapa u Atlasu (#487, REQ-SW-1060, REQ-SW-1061)
 actor "Igrač" as EditorPlayer1060

@@ -3909,6 +3909,8 @@ Headquarters584 --> ModeGuide1040
 component "SimulationStatisticsPage + StatisticsChartView\n(jedinice, stalna legenda, tastatura, tabela po potezima, URL; REQ-SW-1080)" as StatsAtlas1080
 component "SimulationChroniclePage + useChronicleArchive + ChronicleReaderBar\n(traka citaca, URL ?turn= i filteri, novinski kontrast; REQ-SW-1081)" as ChronicleAtlas1081
 Headquarters584 --> ChronicleAtlas1081 : Otvori hroniku (?turn=)
+component "StatisticsStatesPanel\n(pokazatelj i država iz adrese ?metric=, ?state=; REQ-SW-1195, #568)" as StatsStatesAddress1195
+StatsAtlas1080 --> StatsStatesAddress1195 : kartica Države, link reproducira izbor
 
 ' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
 package "Editor mapa u Atlasu (#487)" {
