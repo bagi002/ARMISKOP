@@ -7,7 +7,7 @@ node "Frontend (React SPA)" as Frontend {
   component "HUD partije / traka \"‹ Glavni meni\"\n(zaglavlje sajta uklonjeno; REQ-SW-572)" as Header
   component "Wide Content Container\n(manji bocni prazni prostor)" as WideContainer
   component "Routing Layer" as Routing
-  component "Home Page = glavni meni igre\n(full-screen, van AppLayout-a; animirana takticka mapa;\nNastavi / Nova igra -> 4 moda / Ucitaj partiju / Mape / Editor mapa uskoro / Podesavanja;\nbrifing posljednje partije; tastatura; REQ-SW-569)" as HomePage569
+  component "Home Page = glavni meni igre\n(full-screen, van AppLayout-a; animirana takticka mapa;\nNastavi SP/MP / Nova igra -> SP i MP; GM modovi Uskoro / Ucitaj partiju / Mape / Editor mapa uskoro / Podesavanja;\nbrifing posljednje partije; tastatura; REQ-SW-569)" as HomePage569
   component "Main Menu UI + Game Mode UI + Continue Simulation UI\n(mainMenuUi: stavke i kretanje; gameModeUi: gm | gm_multiplayer | single_player | multiplayer;\nlocalStorage posljednje otvorene partije; REQ-SW-569)" as HomeModeUi569
   component "Simulations List Page\n(lista sacuvanih simulacija + otvaranje + brisanje uz potvrdu)" as SimulationsListPage
   component "Stari carobnjak kreiranja (pages/legacy, nije ruta od REQ-SW-579; osnova editora mapa)\n(auto polja drzava bez dugmeta Dodaj + inicijalne konfederacije sa novim clanicama)" as CreateSimulationPage
@@ -2400,6 +2400,8 @@ Routing --> NewGame579 : /simulations/new
 HomePage569 --> NewGame579 : Nova igra / ?mode=
 MapsUi578 --> NewGame579 : Nova igra ?map=<id> za dostupne mape (REQ-SW-605)
 MapCatalog578 --> NewGame579 : comingSoon u detalju štiti direktan izbor (#212)
+NewGame579 --> HomeModeUi569 : zajednicki izbor, validacija moda i ocuvanje ?map=
+GameShell572 --> HomeModeUi569 : pamti ucitanu SP ili obicnu MP partiju za Nastavi
 NewGame579 --> MapsUi578 : katalog i pregled
 component "ScenarioTilePreview\nzasivljen mini-pregled i kosa traka Uskoro (REQ-SW-605)" as ScenarioTilePreview605
 MapsUi578 --> ScenarioTilePreview605

@@ -7,6 +7,7 @@ import useShellSimulation from '../../hooks/useShellSimulation';
 import useTurnTransition from '../../hooks/useTurnTransition';
 import { useTutorial } from '../../tutorial/TutorialContext';
 import { TOUR } from '../../tutorial/tutorialTargets';
+import { rememberLastSimulation } from '../../utils/continueSimulationUi';
 import { capturePauseContext } from '../../utils/feedbackUi';
 import { isHeadquartersPath, resolveActiveNavKey, summarizeHud } from '../../utils/gameShellUi';
 import { resolveNavProfile } from '../../utils/simulationNavigation';
@@ -49,6 +50,12 @@ function GameShell({ simulationId, children, overlay }) {
   const [pauseContext, setPauseContext] = useState(null);
   const [isRailOpen, setRailOpen] = useState(false);
   const [isCollapsed, setCollapsed] = useState(readCollapsed);
+  const loadedId = simulation?.id;
+  const loadedMode = simulation?.mode;
+
+  useEffect(() => {
+    if (Number(loadedId) === Number(simulationId)) rememberLastSimulation(simulationId, loadedMode);
+  }, [loadedId, loadedMode, simulationId]);
 
   const openPause = useCallback(() => {
     if (tutorial.isActive) return;

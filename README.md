@@ -19,13 +19,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   kontra-ponudu ili glasati o prikazanoj verziji. Usvojeni sporazum primjenjuje strukturisanu raspodjelu, a
   tekst dodatnih odredbi čuva se u istoriji pregovora.
 - Pocetna stranica je **glavni meni igre** (REQ-SW-569) preko cijelog ekrana, sa animiranom taktickom mapom u pozadini:
-  **Nastavi** (posljednja otvorena ili najnovija partija), **Nova igra** (izbor jednog od cetiri moda: GM, GM multiplayer,
-  Single player, Multiplayer), **Ucitaj partiju**, **Editor mapa** (uskoro) i **Podesavanja** (vizuelna tema).
-  Desno je brifing posljednje partije (potez, datum, broj drzava). Meni radi i tastaturom: strelice ili W/S biraju,
-  Enter potvrdjuje, Esc vraca nazad. **GM multiplayer** je danasnji multiplayer (igraci dijele sve drzave
-  izmedju sebe); **Multiplayer** ce biti mod u kome igraci vode svoje drzave, a ostale vodi AI.
-  GM i GM multiplayer otvaraju kreiranje sa vec izabranim tipom (`/simulations/new?mode=...`);
-  Single player i Multiplayer su oznaceni "uskoro".
+  **Nastavi** nudi posljednju otvorenu SP ili običnu MP partiju, odnosno najnoviju dostupnu partiju tih modova.
+  **Nova igra** nudi Single player i Multiplayer (Beta). GM i GM multiplayer prikazani su kao „Uskoro“
+  i privremeno nedostupni pri kreiranju. Prethodno sačuvane GM partije otvaraju se kroz **Učitaj partiju**
+  i ne mijenjaju izbor za **Nastavi**. Meni još nudi **Mape**, **Editor mapa** i **Podešavanja** (vizuelna tema).
+  Desno je brifing partije za nastavak. Strelice ili W/S preskaču neaktivne stavke, Enter potvrđuje, Esc vraća nazad.
   Fontovi Oswald i Share Tech Mono se ucitavaju sa Google Fonts; bez interneta meni koristi sistemske fontove.
 - Dizajn sistem igre (REQ-SW-571, REQ-SW-618, REQ-SW-620): tokeni samo `--ui-*` u `frontend/src/styles/ui-tokens.css`
   (stari aliasi `--text-*` / `--bg-*` / `--accent` uklonjeni; mapa u `Docs/analysis/ui_token_replacement_map.md`).
@@ -37,7 +35,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   `single_player` i `multiplayer` (igraci + AI drzave). Pravila modova su u `shared/game/gameModes.js`.
   Pri prvom pokretanju backend jednom prepisuje stare partije: `single` -> `gm`, `multiplayer` -> `gm_multiplayer`
   (marker `game-modes-v1` u tabeli `armiskop_data_migrations`). Lista partija prikazuje oznaku moda u boji.
-  Wizard kreiranja za sada nudi GM i GM multiplayer.
+  Pauza kreiranja GM režima primjenjuje se na sve ulaze u čarobnjak, dok postojeće GM partije ostaju dostupne.
 - Aktivno dugme za pregled postojecih simulacija
 - Stranica za kreiranje simulacije
   - naziv simulacije
@@ -51,7 +49,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   (Esc nazad, Enter dalje). Na koraku Drzave biras **konfederaciju** (republike vodi AI), **jednu republiku**
   (KF i ostale AI) ili obicnu drzavu; default u SP je konfederacija. U SP/MP igrac koji vodi KF moze **jednom**
   u partiji (panel na "Moja drzava") preuzeti AI republiku — KF tada preuzima AI. Partija se pravi samo iz mape
-  kataloga; GM bira rucno/Full AI, SP/MP dodjeljuju slotove igracima. API: `POST /api/simulations` sa
+  kataloga. SP/MP dodjeljuju slotove igračima. Nedostupan ili nepoznat `?mode=` vraća na izbor moda uz očuvanje dostupne unaprijed izabrane mape. API: `POST /api/simulations` sa
   `{ name, startYear, mode, mapTemplateId, players, stateControl }` (kljucevi `s0`, `s0m2`, …)
 - GM multiplayer (REQ-SW-581): igraci dijele sve drzave mape; uz ime drzave (tabela, legenda mape, diplomatija) stoji
   cip vlasnika u boji igraca ("Ti" za tvoje drzave); u SP/MP nema cipa "AI" (REQ-SW-604), a u GM-u AI drzave i dalje nose cip "AI"

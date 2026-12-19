@@ -4,6 +4,7 @@ import { createSimulationFromMap, fetchMapTemplate } from '../api/mapsApi';
 import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
 import { STATE_CONTROL } from '../../../shared/game/stateControl.js';
 import { layoutKey } from '../../../shared/map/layoutEntries.js';
+import { resolveCreationModeFromQuery } from '../utils/gameModeUi';
 import { describeMapAvailability } from '../utils/mapCatalogUi';
 import { createPlayerDraft } from '../utils/multiplayerCreationUi';
 import {
@@ -48,9 +49,9 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
   const skipMap = Boolean(mapId);
   const [wizard, setWizard] = useState(() => ({
     stepIndex: resolveInitialWizardStep({ mode: initialMode, mapId }),
-    mode: initialMode ?? 'gm',
+    mode: initialMode,
     template: null,
-    players: initialPlayers(initialMode ?? 'gm'),
+    players: initialMode ? initialPlayers(initialMode) : [],
     control: [],
     name: '',
     startYear: '',
@@ -66,34 +67,35 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     fetchMapTemplate(mapId)
       .then((map) => {
         if (!active) return;
-        const unavailable = describeMapAvailability(map);
+        const { template } = map;
+        const unavailable = describeMapAvailability(map) || describeMapStartProblem(template);
         if (unavailable) {
-          update({ template: null, error: unavailable, mapLocked: false, stepIndex: initialMode ? 1 : 0 });
+          update((current) => ({ template: null, error: unavailable, mapLocked: false, stepIndex: Math.min(current.stepIndex, 1) }));
           return;
         }
-        const { template } = map;
         update((current) => ({
           template,
           name: template.name,
           startYear: String(template.suggestedStartYear ?? 2026),
-          control: resetControl(current.mode, template, current.players.length),
+          control: current.mode ? resetControl(current.mode, template, current.players.length) : {},
           mapLocked: true,
-          error: describeMapStartProblem(template)
+          error: ''
         }));
       })
       .catch((error) => {
         if (!active) return;
-        update({ error: error.message, mapLocked: false, stepIndex: initialMode ? 1 : 0 });
+        update((current) => ({ error: error.message, mapLocked: false, stepIndex: Math.min(current.stepIndex, 1) }));
       });
     return () => {
       active = false;
     };
-  }, [initialMode, mapId, update]);
+  }, [mapId, update]);
 
   const setMode = useCallback((mode, { advance = false } = {}) => update((current) => {
+    if (!resolveCreationModeFromQuery(mode)) return {};
     const players = initialPlayers(mode);
     const nextIndex = advance
-      ? resolveWizardStepIndex(current.stepIndex, 1, { skipMap: current.mapLocked && Boolean(current.template) })
+      ? resolveWizardStepIndex(current.stepIndex, 1, { skipMap: current.mapLocked })
       : current.stepIndex;
     return {
       mode,
@@ -153,14 +155,19 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     if (wizard.stepIndex === 0) navigate('/');
     else {
       update((current) => ({
-        stepIndex: resolveWizardStepIndex(current.stepIndex, -1, { skipMap: current.mapLocked && Boolean(current.template) }),
+        stepIndex: resolveWizardStepIndex(current.stepIndex, -1, { skipMap: current.mapLocked }),
         error: ''
       }));
     }
   }, [navigate, update, wizard.stepIndex]);
 
   const next = useCallback(async () => {
-    const error = validateWizardStep(WIZARD_STEPS[wizard.stepIndex].key, wizard);
+    const stepKey = WIZARD_STEPS[wizard.stepIndex].key;
+    if (wizard.isSaving || (stepKey === 'states' && !wizard.template)) return undefined;
+    if (!resolveCreationModeFromQuery(wizard.mode)) {
+      return update({ stepIndex: 0, error: 'Izaberi dostupan mod igre.' });
+    }
+    const error = validateWizardStep(stepKey, wizard);
     if (error) return update({ error });
     if (wizard.stepIndex < WIZARD_STEPS.length - 1) {
       return update((current) => ({
