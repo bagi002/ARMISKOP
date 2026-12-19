@@ -60,6 +60,9 @@ test('jedinica prati gerilu samo dok je uočena, inače ide na zadnju poznatu ć
   runMovementTurn([lost, guerrillaUnit(20)], moveContext());
   assert.equal(lost.order.unitTarget, 2);
   assert.equal(lost.cell, 2);
+  const noTarget = attacker({ groupId: 9, cell: 2, guerrilla: true, guerrillaFog: true }, null);
+  runMovementTurn([noTarget, guerrillaUnit(20)], moveContext());
+  assert.equal(noTarget.order.unitTarget, 2, 'bez unitTarget cilj je ćelija iz naredbe, ne skrivena pozicija gerile');
   const spotted = attacker({ groupId: 9, cell: 1, guerrilla: true, guerrillaFog: true }, 5);
   runMovementTurn([spotted, guerrillaUnit(1)], moveContext());
   assert.equal(spotted.order.unitTarget, 1);

@@ -24,7 +24,7 @@ function isGuerrillaSpottedBy({ grid, relations, attackerStateId, guerrilla, uni
 // Praćenje u koraku kretanja: napad na gerilu sa uslovom uočavanja ide na trenutnu ćeliju mete samo dok je
 // strana napadača uočava; inače cilj ostaje zadnja poznata ćelija (REQ-SW-1171).
 function resolveGuerrillaPursuitCell({ grid, relations, attacker, target, units }) {
-  const known = attacker.order?.unitTarget ?? target.cell;
+  const known = attacker.order?.unitTarget ?? attacker.order?.target?.cell ?? target.cell;
   if (!attacker.order?.target?.guerrillaFog || !target.guerrilla) return target.cell;
   const spotted = isGuerrillaSpottedBy({ grid, relations, attackerStateId: attacker.stateId, guerrilla: target, units });
   return spotted ? target.cell : known;
