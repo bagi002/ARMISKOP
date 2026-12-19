@@ -12309,6 +12309,18 @@
     fabrika u zaglavlju, na svakoj kartici, nudi "Nazad na univerzitete" odnosno "Nazad na fabrike" sa istim filterima,
     a isti povratak nudi i greška učitavanja grada. Adresa druge partije se ne prihvata.
 
+- id: REQ-SW-1220
+  name: Kartice direktive ministra i marketa povezane sa panelima
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #593. Dopuna REQ-SW-312, REQ-SW-571 i REQ-SW-1050. Kartice podešavanja ministra (Pregled, Ciljevi, Novac,
+    Gradovi) su GameTabs sa groupId: svaka kartica ima svoj panel (role tabpanel, aria-controls i aria-labelledby),
+    strelice, Home i End mijenjaju karticu, a broj uz karticu je oznaka. Svi paneli ostaju montirani (skriveni), pa
+    promjena kartice ne gubi nesačuvan nacrt ni pretragu gradova. Na vojnom marketu svaka kartica ima svoj panel
+    (GameTabPanels), pa aria-controls neaktivne kartice ne pokazuje na nepostojeći element; sadržaj aktivne kartice je i
+    dalje u jednom glavnom panelu. Nekorišćena komponenta EconomyTabs i njeni stilovi su uklonjeni.
+
 - id: REQ-SW-1221
   name: Gradovi članica otvorivi igraču konfederacije u registru gradova
   status: In Review
