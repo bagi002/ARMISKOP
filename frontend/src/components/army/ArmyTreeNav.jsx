@@ -19,7 +19,7 @@ function ArmyTreeNav({ commandCenter, stackDrag = null, onCreateNode }) {
           type="search"
           className="army-tree-search"
           value={structureSearchTerm}
-          placeholder="Trazi jedinicu"
+          placeholder="Traži jedinicu"
           aria-label="Pretraga jedinica"
           onChange={(event) => setStructureSearchTerm(event.target.value)}
         />
@@ -31,18 +31,18 @@ function ArmyTreeNav({ commandCenter, stackDrag = null, onCreateNode }) {
         ) : null}
       </div>
       <div className="army-tree-tools">
-        <span className="ui-muted">{matchedGroupIds ? `${matchedGroupIds.size} pogodaka` : `${index.groups.length} cvorova`}</span>
-        <button type="button" onClick={expandAll}>Rasiri</button>
+        <span className="ui-muted">{matchedGroupIds ? `${matchedGroupIds.size} pogodaka` : `${index.groups.length} čvorova`}</span>
+        <button type="button" onClick={expandAll}>Raširi</button>
         <button type="button" onClick={collapseAll}>Skupi</button>
       </div>
-      {stackDrag?.isDragging ? <p className="army-tree-drop-hint">Pusti red na oznacenu grupu ili jedinicu</p> : null}
+      {stackDrag?.isDragging ? <p className="army-tree-drop-hint">Pusti red na označenu grupu ili jedinicu</p> : null}
       <ul className="army-tree-list" role="tree">
         <li role="treeitem" aria-selected={isRootSelected}>
           <div className={`army-tree-row is-root${isRootSelected ? ' is-selected' : ''}`}>
             <span className="army-tree-toggle is-leaf" aria-hidden="true" />
             <button type="button" className="army-tree-select" onClick={() => selectNode(ARMY_ROOT_NODE_ID)}>
               <i className="army-tree-type is-army" aria-hidden="true" />
-              <span className="army-tree-name">Cela vojska</span>
+              <span className="army-tree-name">Cijela vojska</span>
               <span className="army-tree-count">{formatRoundedNumber(rootNode.totalWeaponCount)}</span>
             </button>
           </div>

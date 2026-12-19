@@ -7,13 +7,15 @@ import { DataTable } from './ui';
 
 const count = (value) => Number(value ?? 0).toLocaleString('sr-RS');
 
-// Lista vojski (REQ-SW-588): DataTable sa sortiranjem; klik bira vojsku, drugi klik (ili Enter) otvara njenu strukturu.
+// Lista vojski (REQ-SW-588, REQ-SW-957): DataTable sa sortiranjem; klik bira vojsku, drugi klik (ili Enter) otvara njen raspored.
+// Tuđa vojska se u SP/MP samo bira, ne otvara (REQ-SW-615).
 function SimulationArmiesTable({
   armies,
   canOpen,
   onArmyOpen,
   emptyTitle = 'Nema vojski',
-  emptyMessage = 'U ovoj partiji jos nema vojski.'
+  emptyMessage = 'U ovoj partiji još nema vojski.',
+  emptyAction = null
 }) {
   const [selectedKey, setSelectedKey] = useState(null);
   const columns = useMemo(() => {
@@ -27,7 +29,7 @@ function SimulationArmiesTable({
         </span>
       ),
       points: (army) => formatRoundedNumber(army.points),
-      activeSoldiers: (army) => <span title="Vojnik je covjek sa puskom">{count(army.activeSoldiers)}</span>,
+      activeSoldiers: (army) => <span title="Vojnik je čovjek sa puškom">{count(army.activeSoldiers)}</span>,
       formationSoldiers: (army) => <span title="Vojnici jedinica u rezervnom sastavu">{count(army.formationSoldiers)}</span>
     };
     return ARMY_TABLE_COLUMNS.map((column) => ({ ...column, render: renderers[column.key] ?? ((army) => count(army[column.key])) }));
@@ -41,7 +43,7 @@ function SimulationArmiesTable({
 
   return (
     <DataTable columns={columns} rows={armies} initialSort={initialArmiesSortConfig} selectedKey={selectedKey} onSelect={onSelect}
-      emptyTitle={emptyTitle} emptyMessage={emptyMessage} label="Vojske" />
+      emptyTitle={emptyTitle} emptyMessage={emptyMessage} emptyAction={emptyAction} label="Vojske" />
   );
 }
 

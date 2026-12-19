@@ -24,7 +24,7 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
   };
 
   return (
-    <GamePanel chamfered={false} className="armyv3-detail-card">
+    <GamePanel main className="armyv3-detail-card">
       <ArmyNodeHeader
         commandCenter={commandCenter}
         nodeActions={nodeActions}
@@ -38,14 +38,14 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
       <div className="armyv3-detail-toolbar">
         <span className="ui-muted armyv3-detail-count">
           {formatRoundedNumber(tableView.visibleStackCount)} od {formatRoundedNumber(tableView.totalStackCount)} tipova
-          {stackDrag ? ' · red se moze prevuci na jedinicu u stablu' : ''}
+          {stackDrag ? ' · red se može prevući na jedinicu u stablu' : ''}
         </span>
         <input
           type="search"
           className="armyv3-detail-search"
           value={tableView.searchTerm}
-          placeholder="Trazi naoruzanje (sve kategorije)"
-          aria-label="Pretraga naoruzanja izabranog cvora"
+          placeholder="Traži naoružanje (sve kategorije)"
+          aria-label="Pretraga naoružanja izabranog čvora"
           onChange={(event) => tableView.setSearchTerm(event.target.value)}
         />
       </div>
@@ -53,8 +53,8 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
       {tableView.categoryGroups.length === 0 ? (
         <p className="ui-muted armyv3-empty-block">
           {tableView.isSearching
-            ? 'Nijedan tip naoruzanja u ovom cvoru ne odgovara pretrazi.'
-            : `U cvoru "${resolveArmyGroupDisplayName(selectedNode)}" trenutno nema rasporedjenog naoruzanja.`}
+            ? 'Nijedan tip naoružanja u ovom čvoru ne odgovara pretrazi.'
+            : `U čvoru „${resolveArmyGroupDisplayName(selectedNode)}“ trenutno nema raspoređenog naoružanja.`}
         </p>
       ) : tableView.categoryGroups.map(([categoryLabel, categoryStacks]) => {
         const totals = resolveCategoryTotals(categoryStacks);

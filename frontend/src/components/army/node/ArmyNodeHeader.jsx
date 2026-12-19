@@ -10,7 +10,7 @@ import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { describeSymbol, resolveGroupSymbolSpec } from '../../../utils/unitSymbolUi';
 
 function resolveNodeTypeLabel(node) {
-  if (node.isArmyRoot) return 'Cela vojska';
+  if (node.isArmyRoot) return 'Cijela vojska';
   if (node.branchKind) return 'Vid vojske (nije na mapi)';
   return node.type === 'holding' ? 'Holding grupa' : 'Jedinica';
 }
@@ -20,10 +20,10 @@ function resolveFacts(node, childCount) {
   const isGrouping = node.isArmyRoot || node.type === 'holding';
   const personnel = Number(node.totalPersonnel ?? node.personnel ?? 0);
   return [
-    { key: 'weapons', label: 'Naoruzanje', value: `${formatRoundedNumber(node.totalWeaponCount ?? 0)} kom`, hint: isGrouping && direct > 0 ? `direktno ${formatRoundedNumber(direct)}` : '' },
+    { key: 'weapons', label: 'Naoružanje', value: `${formatRoundedNumber(node.totalWeaponCount ?? 0)} kom`, hint: isGrouping && direct > 0 ? `direktno ${formatRoundedNumber(direct)}` : '' },
     { key: 'points', label: 'Poeni', value: formatRoundedNumber(node.points ?? 0) },
-    { key: 'personnel', label: 'Ljudstvo', value: formatRoundedNumber(personnel), hint: personnel > 0 ? `${formatRoundedNumber(node.totalSoldiers ?? 0)} sa puskom` : '' },
-    isGrouping ? { key: 'children', label: 'Podcvorova', value: formatRoundedNumber(childCount) } : null,
+    { key: 'personnel', label: 'Ljudstvo', value: formatRoundedNumber(personnel), hint: personnel > 0 ? `${formatRoundedNumber(node.totalSoldiers ?? 0)} sa puškom` : '' },
+    isGrouping ? { key: 'children', label: 'Podčvorova', value: formatRoundedNumber(childCount) } : null,
     // Lokacija (REQ-SW-352): najblizi grad jedinici ili tezistu holdinga.
     node.isArmyRoot ? null : { key: 'location', label: 'Lokacija', value: node.locationName ?? (node.isDefault ? 'Glavni grad (Rezerva)' : '-') }
   ].filter(Boolean);
@@ -41,7 +41,7 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
   return (
     <header className="army-node-head">
       {breadcrumb.length > 1 ? (
-        <nav className="armyv3-breadcrumb" aria-label="Putanja izabranog cvora">
+        <nav className="armyv3-breadcrumb" aria-label="Putanja izabranog čvora">
           {breadcrumb.map((crumb, crumbIndex) => (
             <span key={crumb.id} className="armyv3-breadcrumb-item">
               {crumbIndex > 0 ? <span aria-hidden="true">›</span> : null}

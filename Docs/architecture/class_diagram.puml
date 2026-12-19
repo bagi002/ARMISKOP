@@ -9733,6 +9733,7 @@ class ArmyStructureView502 <<component>> {
   -openNodeMenu(nodeId)
 }
 class ArmyNodePopup502 <<component>> {
+  ' uklonjen u REQ-SW-957; zamjena ArmySelectedUnitPanel957
   +commandCenter
   +nodeActions
   +onOpenWeapons(extra)
@@ -13480,4 +13481,37 @@ class AlliedDeployment936 {
 }
 AlliedDeploymentService936 ..> DeploymentReturnService939
 DeploymentReturnService939 ..> AlliedDeployment936
+
+' REQ-SW-957: spisak i detalj vojske u varijanti Stab (#477)
+class ArmyScreenUi957 <<module>> {
+  +resolveArmyListHeading({mineOnly, usesSeats})
+  +buildArmyFilterTabs(armies, ownsState)
+  +resolveArmyCrumb(simulationId, {usesSeats})
+  +resolveArmyMapLink(searchParams, simulationId, hasMap)
+}
+class UseSimulationArmies957 <<hook>> {
+  +simulation
+  +isLoading
+  +error
+  +reload()
+}
+class UseArmyDetailsLoader957 <<hook>> {
+  +reload() : ponovni pokusaj
+}
+class ArmySelectedUnitPanel957 <<React>> {
+  +commandCenter
+  +nodeActions
+  +onOpenWeapons(extra)
+}
+class ArmyBanner957 <<React>>
+SimulationArmiesPage --> UseSimulationArmies957
+SimulationArmiesPage ..> ViewState952 : ucitavanje / greska
+SimulationArmiesView --> ArmyScreenUi957
+SimulationArmyDetailsPage ..> ViewState952 : ucitavanje / greska
+SimulationArmyDetailsPage ..> UseArmyDetailsLoader957
+ArmyBanner957 --> ArmyScreenUi957
+ArmyStructureView502 --> ArmySelectedUnitPanel957 : umjesto ArmyNodePopup502
+ArmySelectedUnitPanel957 --> ArmyNodeHeader
+ArmyProcurementPanel ..> ViewState952 : ugovori
+
 @enduml

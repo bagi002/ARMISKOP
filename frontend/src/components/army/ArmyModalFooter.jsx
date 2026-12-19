@@ -7,7 +7,7 @@ function ArmyModalFooter({ formId, isSaving, disabled, label, summary, onClose }
     <div className="state-section-actions">
       <GameButton variant="ghost" disabled={isSaving} onClick={onClose}>Odustani</GameButton>
       <GameButton variant="primary" type="submit" form={formId} disabled={isSaving || disabled}>
-        {isSaving ? 'Cuvanje...' : label}
+        {isSaving ? 'Čuvanje...' : label}
       </GameButton>
     </div>
   </div>;

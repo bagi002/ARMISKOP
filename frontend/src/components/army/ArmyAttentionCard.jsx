@@ -3,7 +3,7 @@ import { EmptyState, GameButton, GamePanel } from '../ui';
 
 function ArmyAttentionCard({ army, currentYear, onOpenView, onModernize, onRetire, isSaving }) {
   const items = buildArmyAttention(army, currentYear);
-  return <GamePanel chamfered={false} eyebrow="Odluke" title="Sta fali" className="army-attention">
+  return <GamePanel eyebrow="Odluke" title="Šta fali" className="army-attention">
     {!items.length ? <EmptyState title="Nema upozorenja" message="Nema jedinica ispod 70% popune ni opreme za pregled prema stanju i starosti." /> :
       <ul className="army-attention-list">{items.map((item) => <li key={item.key}>
         <div><strong>{item.title}</strong><span className="ui-muted">{item.description}</span></div>

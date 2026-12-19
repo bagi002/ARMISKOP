@@ -6,9 +6,9 @@ import { TURN_COST_ROWS, resolveArmyTurnCosts } from '../../utils/armyTurnCostsU
 function ArmyTurnCostsCard({ army }) {
   const costs = resolveArmyTurnCosts(army);
   return (
-    <GamePanel chamfered={false} className="army-card army-turn-costs">
+    <GamePanel className="army-card army-turn-costs">
       <header className="army-card-head">
-        <h2>Troskovi po potezu</h2>
+        <h2>Troškovi po potezu</h2>
         <strong className="army-card-head-value negative">−{formatRoundedNumber(costs.total)} EUR</strong>
       </header>
       <ul className="army-turn-costs-list">

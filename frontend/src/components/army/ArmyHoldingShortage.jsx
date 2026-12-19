@@ -7,11 +7,11 @@ function ArmyHoldingShortage({ index, holdingId }) {
   const rows = buildHoldingShortage(index, holdingId);
 
   if (rows.length === 0) {
-    return <p className="ui-muted army-capacity-note">Jedinicama ispod ovog cvora ne nedostaje naoruzanje.</p>;
+    return <p className="ui-muted army-capacity-note">Jedinicama ispod ovog čvora ne nedostaje naoružanje.</p>;
   }
 
   return (
-    <ul className="army-holding-shortage" aria-label="Manjak naoruzanja ispod cvora">
+    <ul className="army-holding-shortage" aria-label="Manjak naoružanja ispod čvora">
       {rows.map((row) => (
         <li key={row.key}>
           <span className="army-shortage-name">

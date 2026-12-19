@@ -17,7 +17,7 @@ function resolveSummary(node, formation) {
   } else {
     parts.push('formacija je popunjena');
   }
-  if (formation.excess > 0) parts.push(`visak ${formatRoundedNumber(formation.excess)} kom`);
+  if (formation.excess > 0) parts.push(`višak ${formatRoundedNumber(formation.excess)} kom`);
   return parts.join(' · ');
 }
 
@@ -55,20 +55,20 @@ function ArmyNodeFormationStrip({
           <span className="ui-muted">{typeLabel} · {resolveSummary(node, formation)}</span>
         </div>
         <div className="army-formation-actions">
-          <GameButton disabled={!canRefill || isSaving} title={canRefill ? 'Prebaci najbolje naoruzanje iz Rezerve do formacijske tablice' : 'Nema nedostajuceg naoruzanja'} onClick={() => onRefillNode(node)}
+          <GameButton disabled={!canRefill || isSaving} title={canRefill ? 'Prebaci najbolje naoružanje iz Rezerve do formacijske tablice' : 'Nema nedostajućeg naoružanja'} onClick={() => onRefillNode(node)}
           >
             Popuni iz Rezerve
           </GameButton>
-          <GameButton disabled={isSaving} title="Zamijeni slabije naoruzanje u jedinicama jacim iz Rezerve, po poenu po komadu" onClick={() => onUpgradeNode(node)}
+          <GameButton disabled={isSaving} title="Zamijeni slabije naoružanje u jedinicama jačim iz Rezerve, po poenu po komadu" onClick={() => onUpgradeNode(node)}
           >
             Modernizuj iz Rezerve
           </GameButton>
           {!isUnit && onPullFromLessElite ? (
             <GameButton disabled={isSaving} onClick={() => onPullFromLessElite(node)} title={node.isArmyRoot
-              ? 'Kompletno presortiraj naoruzanje cijele vojske: najelitnije jedinice dobijaju najjace, pa redom'
-              : 'Jedinice ovog holdinga uzimaju jace naoruzanje iz manje elitnih jedinica, od najelitnije; slabije ide njima'}
+              ? 'Kompletno presortiraj naoružanje cijele vojske: najelitnije jedinice dobijaju najjače, pa redom'
+              : 'Jedinice ovog holdinga uzimaju jače naoružanje iz manje elitnih jedinica, od najelitnije; slabije ide njima'}
             >
-              {node.isArmyRoot ? 'Presortiraj vojsku po elitnosti' : 'Uzmi jace iz manje elitnih'}
+              {node.isArmyRoot ? 'Presortiraj vojsku po elitnosti' : 'Uzmi jače iz manje elitnih'}
             </GameButton>
           ) : null}
         </div>
@@ -77,13 +77,13 @@ function ArmyNodeFormationStrip({
       {unitControls}
       {!isUnit && formation.missing > 0 ? (
         <details className="army-formation-shortage">
-          <summary>Manjak po tipu naoruzanja ispod ovog cvora</summary>
+          <summary>Manjak po tipu naoružanja ispod ovog čvora</summary>
           <ArmyHoldingShortage index={index} holdingId={node.isArmyRoot ? null : node.id} />
         </details>
       ) : null}
       {lacksRifles ? (
         <p className="ui-muted army-formation-note">
-          Mjesto za ostalo naoruzanje racuna se samo po vojnicima sa puskom; visak ide u Rezervu. Dopuni puske da bi jedinice mogle da prime ostalo.
+          Mjesto za ostalo naoružanje računa se samo po vojnicima sa puškom; višak ide u Rezervu. Dopuni puške da bi jedinice mogle da prime ostalo.
         </p>
       ) : null}
     </section>

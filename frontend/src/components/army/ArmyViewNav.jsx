@@ -6,7 +6,7 @@ import { GameTabs } from '../ui';
 function ArmyViewNav({ view, badges = {}, onChange }) {
   return (
     <div className="dossier-tabs">
-      <GameTabs tabs={toArmyTabs(ARMY_VIEWS, badges)} activeKey={view} onChange={onChange} label="Delovi stranice vojske" />
+      <GameTabs tabs={toArmyTabs(ARMY_VIEWS, badges)} activeKey={view} onChange={onChange} label="Dijelovi stranice vojske" />
     </div>
   );
 }

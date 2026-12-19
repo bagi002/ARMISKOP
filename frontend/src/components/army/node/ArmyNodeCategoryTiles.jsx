@@ -11,7 +11,7 @@ function resolveTileTone(tile) {
 
 function resolveTileNote(tile) {
   if (tile.missing > 0) return `fali ${formatRoundedNumber(tile.missing)}`;
-  if (tile.excess > 0) return `visak ${formatRoundedNumber(tile.excess)}`;
+  if (tile.excess > 0) return `višak ${formatRoundedNumber(tile.excess)}`;
   return `${formatRoundedNumber(tile.share)}%`;
 }
 
@@ -22,7 +22,7 @@ function ArmyNodeCategoryTiles({ node, formation, activeCategory = null, onSelec
   if (tiles.length === 0) return null;
 
   return (
-    <div className="army-cat-tiles" role="tablist" aria-label="Kategorije naoruzanja cvora">
+    <div className="army-cat-tiles" role="tablist" aria-label="Kategorije naoružanja čvora">
       <button
         type="button"
         role="tab"

@@ -9522,6 +9522,9 @@
     dijagram, ali ne zapocinje na dugmadima/kartici cvora; pointer capture se cisti na window
     pointerup/cancel/blur. Klik i dalje bira cvor, dvoklik otvara Naoruzanje, a prevlacenje
     kartice premjesta grupu; uputstvo iznad dijagrama pominje desni klik.
+    Dopuna REQ-SW-957: bocni GameModal je zamijenjen stalnim panelom "Izabrana jedinica" desno od
+    dijagrama sa istim zaglavljem cvora i dugmetom "Naoruzanje jedinice"; desni klik i dugme "Detalji"
+    biraju cvor i prebacuju fokus na taj panel.
 
 - id: REQ-SW-503
   name: Trka u naoruzanju po snazi, ljudstvu i kategorijama
@@ -11103,6 +11106,7 @@
     jedinice, promjena sastava, slanje u Rezervu) idu kroz ConfirmDialog
     preko useConfirm (ConfirmProvider u korijenu aplikacije) umjesto
     window.confirm. Mehanike se ne mijenjaju.
+    Spisak i zaglavlje vojske u varijanti Štab preuredio je REQ-SW-957; kod razlike vazi REQ-SW-957.
 
 - id: REQ-SW-589
   name: Trziste, kompanije i obrazovanje u stilu igre (UI-08)
@@ -17060,3 +17064,32 @@
     Greška prvog učitavanja države ima "Pokušaj ponovo" i povratak na mapu ili spisak država; greška obračuna i
     odluka je red u svom panelu. Tuđa država u SP/MP zadržava diplomatski prikaz (REQ-SW-615). Ovlašćenja SP/MP/GM
     i sadržaj ostalih sekcija se ne mijenjaju. Boje samo kroz --ui-* tokene i boju države iz podataka.
+
+- id: REQ-SW-957
+  name: Spisak i detalj vojske u varijanti Štab
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #477. Spisak vojski i stranica vojske (/simulations/:id/armies i /armies/:armyId) koriste varijantu Štab
+    (utils/uiVariant.js): maslinaste podloge, zbijeni naslovi, mreža karte i zasječen ugao samo glavnog panela dolaze
+    iz --ui-* tokena, a ekrani ne upisuju boju, prozirnost ni gradijent mimo tokena (boja države ostaje podatak).
+    Spisak: nadnaslov "Oružane snage", naslov "Moje vojske" (?mine=1, prečica u traci), "Sve vojske" (SP/MP bez
+    filtera) ili "Vojske" (GM), filter Moje/Sve kao GameTabs sa brojem vojski (samo SP/MP), "Kreiraj vojsku" kada
+    igrač ima državu, četiri pokazatelja prikazanih vojski i tabela kao glavni panel (ime je zaglavlje reda, brojevi
+    tabularno desno). Prazan spisak ima poruku i "Kreiraj vojsku"; učitavanje i greška sa "Pokušaj ponovo" idu kroz
+    ViewState. Tuđa vojska se u SP/MP samo bira u spisku, ne otvara (REQ-SW-599, REQ-SW-615); GM otvara sve.
+    Detalj: putanja "Moje vojske › ime vojske" (GM "Vojske › ime"), ime sa promjenom imena, država vlasnik u boji,
+    stanje bitke, popunjenost i bazni grad; desno "Nazad na mapu" kada adresa nosi ?from= sa izborom na mapi (#456),
+    inače "Otvori mapu" kada partija ima mapu, "Obriši vojsku" za praznu vojsku i "Naruči naoružanje". Ispod je red
+    sažetih pokazatelja vojske (budžet vojske ili troškovi po potezu, sastav, vojnici, borbena moć). Ime partije,
+    datum i budžet države su u HUD-u i ne ponavljaju se. Pod-kartice (?view=) i parametri ?node= i ?cat= ostaju;
+    izbor pod-kartice čuva ostale parametre, pa i ?from=.
+    Raspored: dijagram je glavni panel (kompaktno zaglavlje sa pretragom, Raširi/Skupi i "Nova grupa/jedinica"), a
+    desno je stalno vidljiv panel "Izabrana jedinica" sa zaglavljem čvora (putanja, oznake, radnje, činjenice,
+    formacija, pločice kategorija) i "Naoružanje jedinice". Klik bira čvor, desni klik i "Detalji" biraju čvor i
+    prebacuju fokus na panel, dvoklik i pločica kategorije otvaraju Naoružanje. Link "Otvori u rasporedu vojske" sa
+    mape (?view=structure&node=, REQ-SW-955) otvara baš taj čvor u panelu. Naoružanje: stablo lijevo i tabela
+    izabranog čvora kao glavni panel. Nabavke: glavni panel, filter Aktivne / Završene i otkazane kao GameTabs sa
+    brojem, učitavanje i greška ugovora kroz ViewState sa ponovnim pokušajem. Učitavanje i greška stranice vojske
+    imaju "Pokušaj ponovo". Tekst prerađenih ekrana ima dijakritike. Rute, prečice, data-tour cilj page-armies i
+    ovlašćenja SP/MP/GM se ne mijenjaju; mehanike vojske se ne mijenjaju.

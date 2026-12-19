@@ -9,10 +9,10 @@ function ArmyConsolidateWeaponsButton({ node, isSaving = false, onConsolidateWea
     <GameButton
       variant="ghost"
       disabled={isSaving}
-      title={`Grupisi naoruzanje ${scopeLabel} po tipu: sto manje razlicitih tipova po jedinici, komad za komad, bez promjene kolicina`}
+      title={`Grupiši naoružanje ${scopeLabel} po tipu: što manje različitih tipova po jedinici, komad za komad, bez promjene količina`}
       onClick={() => onConsolidateWeapons(node)}
     >
-      Grupisi naoruzanje po tipu
+      Grupiši naoružanje po tipu
     </GameButton>
   );
 }

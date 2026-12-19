@@ -8,11 +8,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 // REQ-SW-502: bocni panel i modali vojske ne smiju zakljucati pod-kartice / UI.
 
-test('ArmyNodePopup ostaje zatvoriv i dok isSaving', () => {
-  const source = readFileSync(join(root, 'frontend/src/components/army/ArmyNodePopup.jsx'), 'utf8');
-  assert.match(source, /onClose=\{onClose\}/);
-  assert.doesNotMatch(source, /onClose=\{isSaving \? undefined/);
-  assert.match(source, /size="side"/);
+test('izabrana jedinica je stalni panel pored rasporeda, bez backdropa koji blokira UI (REQ-SW-957)', () => {
+  const view = readFileSync(join(root, 'frontend/src/components/army/ArmyStructureView.jsx'), 'utf8');
+  const panel = readFileSync(join(root, 'frontend/src/components/army/ArmySelectedUnitPanel.jsx'), 'utf8');
+  assert.match(view, /<ArmySelectedUnitPanel/);
+  assert.doesNotMatch(view, /GameModal|ArmyNodePopup/);
+  assert.match(panel, /<aside/);
+  assert.match(panel, /ArmyNodeHeader/);
 });
 
 test('bocni GameModal backdrop ne gutuje klikove po stranici', () => {

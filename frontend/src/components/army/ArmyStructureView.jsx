@@ -1,15 +1,15 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import ArmyOrgChart from '../ArmyOrgChart';
-import ArmyNodePopup from './ArmyNodePopup';
+import ArmySelectedUnitPanel from './ArmySelectedUnitPanel';
 
-// Pod-kartica "Raspored": dijagram cele vojske zauzima ceo prostor; desni klik na karticu bira cvor i
-// otvara iskacuci prozor sa zaglavljem i akcijama tog cvora (REQ-SW-271, REQ-SW-483, REQ-SW-502).
-// Plocica kategorije i dvoklik na karticu dijagrama otvaraju Naoruzanje tog cvora (REQ-SW-484).
+// Pod-kartica "Raspored" (REQ-SW-271, REQ-SW-483, REQ-SW-957): dijagram vojske je glavni panel, a desno je stalno
+// vidljiva izabrana jedinica sa radnjama. Klik bira čvor, desni klik ga bira i prebacuje fokus na panel jedinice,
+// a pločica kategorije i dvoklik na karticu otvaraju Naoružanje tog čvora (REQ-SW-484). ?node= dolazi i sa mape (#471).
 function ArmyStructureView({ commandCenter, incomingByNode, isSaving, nodeActions, onMoveGroup, onOpenWeapons }) {
-  const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const openNodeMenu = (nodeId) => {
+  const panelRef = useRef(null);
+  const focusNode = (nodeId) => {
     commandCenter.selectNode(nodeId);
-    setIsPopupOpen(true);
+    panelRef.current?.focus();
   };
 
   return (
@@ -21,12 +21,10 @@ function ArmyStructureView({ commandCenter, incomingByNode, isSaving, nodeAction
         onCreateRootGroup={nodeActions.onCreateRootGroup}
         onMoveGroup={onMoveGroup}
         onOpenNode={(nodeId) => onOpenWeapons({ node: nodeId })}
-        onNodeMenu={openNodeMenu}
+        onNodeMenu={focusNode}
       />
-      {isPopupOpen ? (
-        <ArmyNodePopup commandCenter={commandCenter} nodeActions={nodeActions} isSaving={isSaving}
-          onOpenWeapons={onOpenWeapons} onClose={() => setIsPopupOpen(false)} />
-      ) : null}
+      <ArmySelectedUnitPanel ref={panelRef} commandCenter={commandCenter} nodeActions={nodeActions} isSaving={isSaving}
+        onOpenWeapons={onOpenWeapons} />
     </div>
   );
 }
