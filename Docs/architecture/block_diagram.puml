@@ -3851,6 +3851,8 @@ WizardState961 --> DB : GET /maps, GET /maps/:id, POST /simulations (bez novog A
 component "useNewGameWizard: openingId\n(REQ-SW-1185: vazi samo odgovor za posljednji izbor scenarija)" as WizardOpening1185
 WizardScenario961 --> WizardOpening1185 : izbor / Nazad ponistava raniji zahtjev
 WizardOpening1185 --> WizardState961 : applyScenario + korak Drzave
+component "useNewGameWizard: isSaving\n(REQ-SW-1210: back() i Nazad onemoguceni dok se partija kreira)" as WizardCreate1210
+WizardCreate1210 --> WizardState961 : neuspjeh vraca povratak
 
 
 component "Atlas UN navigacija (#485)\n(lijeve oblasti, paneli, URL)" as UnNavigation485

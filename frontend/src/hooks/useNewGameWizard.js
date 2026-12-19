@@ -48,6 +48,11 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     mapLocked: Boolean(mapId)
   }));
   const openingRef = useRef(null);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
   const update = useCallback((patch) => setWizard((current) => ({ ...current, ...(typeof patch === 'function' ? patch(current) : patch) })), []);
   const fail = useCallback((message, field = '') => update({ error: message, errorField: field, focusRequest: field ? { field } : null }), [update]);
 
@@ -137,7 +142,10 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     ...(current.errorField === `player-${index}` ? CLEAR_ERROR : {})
   })), [update]);
 
+  // Dok se partija kreira povratak je onemogućen (REQ-SW-1210): zahtjev se ne može opozvati, pa bi igrač bez
+  // upozorenja završio u novoj partiji. Ako ipak napusti stranicu (Nazad pregledača), odgovor ga ne prebacuje.
   const back = useCallback(() => {
+    if (wizard.isSaving) return;
     openingRef.current = null;
     if (wizard.stepIndex === 0) navigate('/');
     else {
@@ -147,7 +155,7 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
         ...CLEAR_ERROR
       }));
     }
-  }, [navigate, update, wizard.stepIndex]);
+  }, [navigate, update, wizard.isSaving, wizard.stepIndex]);
 
   const next = useCallback(async () => {
     const stepKey = WIZARD_STEPS[wizard.stepIndex].key;
@@ -166,6 +174,7 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     update({ isSaving: true, ...CLEAR_ERROR });
     try {
       const simulation = await createSimulationFromMap(buildWizardPayload(wizard));
+      if (!mountedRef.current) return undefined;
       navigate(`/simulations/${simulation.id}`);
     } catch (createError) {
       update({ isSaving: false, error: createError.message, errorField: '' });

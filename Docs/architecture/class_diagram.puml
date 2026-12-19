@@ -13763,6 +13763,11 @@ class WizardScenarioRequest1185 <<state>> {
 UseNewGameWizard579 *-- WizardScenarioRequest1185 : REQ-SW-1185 (#558)
 WizardScenarioDetail961 ..> WizardScenarioRequest1185 : "Otvara se scenarij ..."
 ScenarioRow961 ..> WizardScenarioRequest1185 : isOpening
+class WizardCreateGuard1210 <<state>> {
+  +isSaving : back() ne radi, "‹ Nazad" disabled
+  +mountedRef : kasni odgovor poslije napuštanja ne navigira
+}
+UseNewGameWizard579 *-- WizardCreateGuard1210 : REQ-SW-1210 (#583)
 NewGamePage579 --> GameModeUi961
 NewGamePage579 --> UseFieldFocus961
 UseNewGameWizard579 --> NewGameWizardState961
