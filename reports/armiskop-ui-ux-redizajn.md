@@ -2,7 +2,9 @@
 
 19. decembar 2026.
 
-Predlažem da redizajn počne rasporedom i navigacijom kroz jednu partiju. Prvi prototip treba da poveže **Središte → Mapa → detalj države ili grada → povratak**. Taj tok pokazuje gdje igračeva pažnja prelazi sa pregleda na konkretan zadatak i koliko prostora treba dati svakom panelu. Na odabranom rasporedu zatim treba potvrditi vizuelni stil.
+Ovo je polazni pregled. Za raspored, ponašanje panela i pristupačnost važi detaljna analiza, a za ulazne ekrane, vizuelni identitet i redoslijed rada važi prihvaćeni „Politički atlas“ sa varijantom „Štab“. [Detaljna analiza #449](https://github.com/bagi002/ARMISKOP/pull/449) · [Politički atlas #454](https://github.com/bagi002/ARMISKOP/pull/454)
+
+Predlažem da redizajn počne rasporedom i navigacijom kroz jednu partiju. Prvi prototip treba da poveže **Središte → Mapa → detalj države ili grada → povratak**. Taj tok pokazuje gdje igračeva pažnja prelazi sa pregleda na konkretan zadatak i koliko prostora treba dati svakom panelu. Za raspored koristiti zajednički vizuelni sistem Atlas/Štab opisan u prihvaćenom prijedlogu.
 
 Obim buduće implementacije je desktop frontend. U njega ulaze raspored, stilovi i lokalno ponašanje navigacije, filtera, panela i fokusa. Postojeći backend, API ugovori, podaci, ovlašćenja i pravila simulacije služe kao granica redizajna.
 
@@ -20,23 +22,19 @@ Pregled je zasnovan na čitanju repozitorija, pa su UX problemi u tabeli hipotez
 
 ## Predložena organizacija
 
-- **HUD i navigacija.** U gornjoj traci grupisati identitet partije, datum, potez i postojeću kontrolu poteza ili spremnosti. Lijeva navigacija daje stalni pristup modulima uz vidljive nazive aktivne stavke i putanju do detalja. GM i igrač dobijaju isti raspored sa postojećim skupovima dostupnih odredišta.
-- **Središte.** Igraču prvo pokazati njegovu državu, otvorene odluke i depeše povezane s njegovim potezom. GM-u prvo pokazati stanje svijeta, odluke na čekanju ako ih postojeći prikaz izlaže i sažetak depeša. Rang-liste i uputstvo za mod mogu biti niže. Sama kontrola poteza treba imati jedno vidljivo mjesto na ekranu i jasno stanje dok obrada traje.
+- **HUD i navigacija.** U gornjoj traci grupisati identitet partije, datum, potez, budžet i postojeću kontrolu poteza ili spremnosti. Lijeva navigacija daje stalni pristup modulima uz vidljive nazive aktivne stavke i putanju do detalja. Novi raspored prvo primijeniti na SP i obični MP. GM i GM multiplayer su pauzirani za nove partije, uz oznaku „Uskoro“, a sačuvane partije se otvaraju iz redovnog spiska.
+- **Središte.** Igraču prvo pokazati njegovu državu, otvorene odluke, depeše, aktivne ratove i ponude mira. Zajednička migracija stila obuhvata postojeće GM partije. Redizajn njihovog posebnog rasporeda dolazi u kasnijoj fazi. Sama kontrola poteza treba imati jedno vidljivo mjesto na ekranu i jasno stanje dok obrada traje.
 - **Mapa i kontekstualni panel.** Mapa zauzima glavni radni prostor. Odabirom grada ili države otvara se desni panel sa sažetkom i vezom na puni detalj. Kao polaznu varijantu testirati fiksni panel na širem ekranu i preklopni panel na užem desktopu. Legenda i alati moraju ostati dohvatljivi uz otvoren detalj. Redoslijed zatvaranja i povratak na prethodni izbor treba provjeriti uz postojeće komande mape.
 - **Liste, detalji i modali.** Liste koriste ujednačene filtere i tabele. Detalj koristi naslov entiteta, kratak sažetak i kartice za tematske cjeline. Sažetak se čita u panelu, širi zadatak dobija punu stranicu, a potvrda ili kratka forma dobija modal sa vidljivim fokusom i povratkom fokusa po zatvaranju. [NN/G o postepenom otkrivanju opcija](https://www.nngroup.com/articles/progressive-disclosure/) · [W3C obrazac za modale](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 
-Alternativa za prototip je **mapa kao primarni ulaz u partiju**, sa sažetkom poteza uz mapu. Vrijedi je skicirati paralelno sa Središtem kao ulazom. Središte je početna preporuka jer olakšava čitanje odluka i depeša i koristi postojeće rute i podatke. Obje skice treba ocijeniti kroz isti zadatak prije odluke.
-
-## Vizuelni smjer
-
-Tamna grafitna osnova sa umjerenim zelenim i sivim akcentima prati postojeći identitet igre. Jedan akcenat dobija primarna akcija. Status se prikazuje tekstom ili ikonom uz boju, a boje država i mape zadržavaju značenje koje imaju u simulaciji. Sažetiji naslovi i tabularne cifre olakšavaju prelet preko tabela. Tabele i alatne trake mogu biti zbijene, uz više prostora oko odluka, upozorenja i formi. Obje teme treba izgraditi kroz postojeće semantičke tokene i provjeriti kontrast i fokus na stvarnim podacima. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+**Odluka o ulazu u partiju je donesena.** Središte je ulaz, a mapa je poseban radni ekran. Varijanta ulaza direktno na mapu je zatvorena jer bi se prostor mape takmičio s odlukama i depešama koje igrač treba prvo pregledati. [Detaljna analiza #449](https://github.com/bagi002/ARMISKOP/pull/449)
 
 ## Predložene faze i provjera
 
-1. Popisati dostupne radnje i rute u GM i igračkom profilu te skicirati dva rasporeda. Usporediti put od ulaska u partiju do relevantne odluke i od mape do detalja države ili grada.
-2. Prototipirati Središte, mapu i jedan detalj koristeći postojeće podatke. Na 1366 × 768 i 1920 × 1080 provjeriti koliko se sadržaja vidi, broj koraka do zadatka, čitljivost tabele i vidljivost mape dok je panel otvoren.
-3. Potvrditi tipografiju, boje, razmake i stanja na jednoj tabeli, formi i modalu. Provjeriti Standardnu i Roza temu, tastaturu, povratak fokusa, Esc, smanjeno kretanje, učitavanje, grešku i prazan rezultat. Za igrački i GM tok potvrditi postojeća pravila prikaza i jedan poziv po akciji za kontrolu poteza.
-4. Prenositi usvojene obrasce po modulima. Početi državama, gradovima i vojskama, zatim obraditi ekonomiju, diplomatiju i ostale prikaze uz provjeru direktnih linkova, prečica, tutorijala, povratka iz detalja i osvježavanja nakon poteza.
+1. Uvesti status „Uskoro“ za GM režime na svim ulazima u novu igru i popraviti prioritetne UX greške iz detaljne analize.
+2. Uvesti zajedničke tokene i lokalne fontove za Atlas i Štab u cijeloj igri.
+3. Prvo prototipirati okvir partije i Središte u SP i običnom MP, s ulazima ka mapi i detalju. Na 1366 × 768 i 1920 × 1080 provjeriti tastaturu, Esc, budžet, ratove, kontrolu poteza i širinu mape uz otvoren panel.
+4. Nastaviti na Moju državu, vojske i ratove, zatim glavni meni, novu igru, čekaonicu i ostale prikaze. U prelazu provjeriti da sačuvane GM partije rade kao i do sada. Dorada njihovog posebnog rasporeda dolazi kasnije.
 
 Polazni zahtjevi su REQ-002 za izgled i REQ-006 za pregled partije, uz REQ-004 za kasniji rad na glavnom meniju. Za prototip su posebno relevantni REQ-SW-571/572 (tokeni i okvir), 586 (mapa), 592/593 (komponente i stilovi), 598–600 i 602 (navigacija i sadržaj Središta po ulozi) i 682 (tutorijal). U fazi implementacije konkretne promjene treba uskladiti sa [softverskim zahtjevima](../Docs/requirements/software_requirements.yaml) i [blok](../Docs/architecture/block_diagram.puml), [class](../Docs/architecture/class_diagram.puml) i [runtime dijagramom](../Docs/architecture/runtime_diagram.puml).
 
