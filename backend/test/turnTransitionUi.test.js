@@ -29,9 +29,10 @@ test('prelazni ekran: naslov, datum i promjene svih drzava u GM-u', () => {
   assert.equal(transition.title, 'POTEZ 13');
   assert.ok(transition.subtitle.length > 0);
   const labels = transition.changes.map((change) => change.label);
-  assert.deepEqual(labels, ['Budzet', 'Teritorija', 'Vojna snaga', 'Vojnici', 'Drzava nestala']);
+  assert.deepEqual(labels, ['Budžet', 'Teritorija', 'Vojna snaga', 'Vojnici', 'Država nestala']);
   assert.equal(transition.changes[0].value, '-500 EUR', 'Gama nestaje, pa ukupan budzet pada');
   assert.equal(transition.changes[0].tone, 'red');
+  assert.match(transition.changes[1].value, / km²$/);
   assert.equal(transition.changes.at(-1).value, 'Gama');
 });
 
@@ -40,7 +41,7 @@ test('igrac vidi samo promjene svojih drzava, najvise MAX_CHANGES', () => {
   assert.deepEqual(mine, [{ label: 'Vojna snaga', value: '+2 poena', tone: 'green' }]);
   assert.ok(buildTurnChanges(before, after).length <= MAX_CHANGES);
   const calm = buildTurnTransition(before, { ...before, turnNumber: 13 });
-  assert.deepEqual(calm.changes, [{ label: 'Stanje', value: 'bez vecih promjena', tone: 'neutral' }]);
+  assert.deepEqual(calm.changes, [{ label: 'Stanje', value: 'bez većih promjena', tone: 'neutral' }]);
   assert.equal(buildTurnTransition(before, null), null);
 });
 

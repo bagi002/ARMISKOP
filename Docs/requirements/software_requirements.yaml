@@ -10811,7 +10811,7 @@
     prikazuje se prelazni ekran preko cijele igre: "POTEZ N · mjesec godina"
     (Oswald) i do 5 kljucnih promjena mojih drzava, u GM-u svih (budzet,
     teritorija, vojna snaga, vojnici, nestale drzave; bez promjena "bez
-    vecih promjena"); traje 2,6 s, a preskace se klikom, Enter, Esc ili
+    većih promjena"; tekstovi pravopisnom latinicom, Issue #587); traje 2,6 s, a preskace se klikom, Enter, Esc ili
     razmakom (turnTransitionUi, useTurnTransition). HUD prikazuje spremnost kao
     "Spremni 2 od 4" sa spiskom igraca (REQ-SW-953); traka multiplayera vise
     nema svoje cipove spremnosti. Fokus i tastatura: REQ-SW-1190.
