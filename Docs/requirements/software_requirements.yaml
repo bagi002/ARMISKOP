@@ -10631,9 +10631,12 @@
     precice, link sa `to`), Chip (tonovi neutral, gold, green, red, blue, ai i
     boja igraca), StatTile (oznaka, vrijednost, trend), GameTabs (WAI-ARIA
     tabovi: strelice, Home, End; povezani tab i panel imaju jedinstvene
-    identifikatore i uzajamne ARIA veze. Grad, UN i odnosi izlažu samo aktivni
+    identifikatore i uzajamne ARIA veze. Grad, UN, odnosi, rat, bitka, vojska i
+    Sunarodnici (#564) izlažu samo aktivni
     panel za citace ekrana i kretanje tastaturom. Kontrole koje samo suzavaju
-    spisak, poput filtera ratova, koriste stanje pritisnutog dugmeta), DataTable (sortiranje klikom na zaglavlje uz
+    spisak ili biraju nacin rada (filteri ratova, filteri hronologije i nadzora UN-a,
+    nacin nabavke za vojsku, kategorije naoruzanja cvora, pokazatelj statistike)
+    koriste stanje pritisnutog dugmeta), DataTable (sortiranje klikom na zaglavlje uz
     aria-sort, prazne vrijednosti uvijek na kraju, izabran red mis/Enter,
     prazno stanje), GameModal (portal, Esc i klik van zatvaraju, fokus ostaje
     u modalu i vraca se pri zatvaranju), ConfirmDialog (zamjena za
@@ -17838,6 +17841,19 @@
     (vojska, raspisan, broj ponuda, rok isporuke i kriterijumi) su činjenice detalja. Panel tendera u nabavci vojske
     koristi istu formu i detalj sa istim stanjima. Automatski izbor na kraju poteza, ocjena i rangiranje ponuda se
     ne mijenjaju.
+
+- id: REQ-SW-1203
+  name: Podaci i radnje marketa pripadaju kupcu za kojeg su nastali
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #576. Dopuna REQ-SW-1050 i REQ-SW-1052. Tenderi, ponude, pregovori, činjenice kupca i ugovori vojske vezani su za
+    partiju i kupca (odnosno vojsku) koji ih je učitao (useOwnedRecord): poslije promjene kupca stari podaci se odmah
+    sklanjaju i stoji stanje učitavanja, a važi samo odgovor na posljednji zahtjev. Osvježavanje istog kupca i dalje
+    ostavlja prikaz. Spisak kupaca ostaje dostupan i dok se novi kupac učitava ili kada učitavanje ne uspije. Promjena
+    kupca zatvara formu tendera, odbacuje njen nacrt, izbor vojske i izabrani tender i zatvara otvoren zahtjev ili
+    pregovor. Stanje radnje (u toku, greška) pamti se po kupcu: ishod radnje za prethodnog kupca ne mijenja prikaz novog,
+    a vidi se poslije povratka. Filteri i pretraga ponuda i pregovora preživljavaju promjenu kupca.
 
 - id: REQ-SW-1140
   name: Pravilo vidljivosti vlade u egzilu za igrača

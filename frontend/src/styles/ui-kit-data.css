@@ -44,6 +44,8 @@
 .ui-tab:hover,
 .ui-tab:focus-visible { color: var(--ui-ink); }
 .ui-tab:focus-visible, [role='tabpanel'][tabindex='0']:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+/* Panel kartice je omotač: široka tabela u njemu ne smije raširiti ekran (REQ-SW-571). */
+:where([role='tabpanel']) { min-width: 0; }
 .ui-tab:is([aria-selected='true'], [aria-current='page'], [aria-pressed='true']) { color: var(--ui-white); }
 .ui-tab:is([aria-selected='true'], [aria-current='page'], [aria-pressed='true'])::after { transform: scaleX(1); }
 /* Tab kao link (navigacija u URL-u, npr. kompanije, REQ-SW-589). */

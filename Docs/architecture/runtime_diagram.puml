@@ -4295,6 +4295,7 @@ TabPlayer571 -> TabList571 : Strelice / Home / End
 TabList571 -> TabList571 : Aktiviraj karticu i prebaci fokus
 TabList571 -> TabPanels571 : Prikazi aktivni panel; ostale sakrij
 TabPlayer571 -> TabPanels571 : Tab ulazi u panel nazvan njegovom karticom
+note over TabList571, TabPanels571 : Isto za rat, bitku, vojsku i Sunarodnike (#564); asFilter (UN filteri, nacin nabavke)\nnema panel, samo stanje pritisnutog dugmeta
 
 == REQ-SW-591: Ministarstvo spoljnih poslova ==
 actor "Igrac" as P591
@@ -6633,6 +6634,13 @@ P1050 -> Tenders1050 : Izaberi ponudu / Otkazi tender (potvrda igre)
 Tenders1050 -> Api1050 : award / cancel
 Api1050 --> Tenders1050 : tender (novi status)
 Tenders1050 --> P1050 : tender ostaje izabran, filter prati status; raspored isporuke (REQ-SW-301) ili fokus na naslov
+== REQ-SW-1203: promjena kupca dok zahtjev traje (#576) ==
+P1050 -> Market1050 : Kupujes za: drugi kupac
+Market1050 -> Tenders1050 : novi kupac (forma, nacrt i izbor se zatvaraju)
+Tenders1050 --> P1050 : ucitavanje; tenderi prethodnog kupca se ne vide
+Tenders1050 -> Api1050 : GET tenderi novog kupca
+Api1050 --> Tenders1050 : odgovor novog kupca -> prikaz
+Api1050 --> Tenders1050 : zakasnjeli odgovor prethodnog -> odbacen
 newpage Vlada u egzilu skrivena iz tabele država i statistike (#547, REQ-SW-1140..1142)
 actor "Igrač (Samostalna / Mrežna igra)" as Player547
 participant "SimulationStatisticsPage" as StatsPage547

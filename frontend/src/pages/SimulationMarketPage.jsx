@@ -6,6 +6,8 @@ import SimulationMarketView from '../components/SimulationMarketView';
 import useMarketBuyer from '../hooks/useMarketBuyer';
 import useProcurementMarket from '../hooks/useProcurementMarket';
 
+const CLOSED_MODAL = Object.freeze({ offer: null, negotiation: null });
+
 // Vojni market ugovora (REQ-SW-160..164, REQ-SW-171, REQ-SW-256): kupac i kartica se cuvaju u URL-u (?state=&tab=).
 // Učitavanje i greška sa "Pokušaj ponovo" i povratkom na Središte (REQ-SW-1050).
 function SimulationMarketPage() {
@@ -14,7 +16,7 @@ function SimulationMarketPage() {
   const activeTab = searchParams.get('tab') ?? 'offers';
   const [simulation, setSimulation] = useState(null);
   const [simulationError, setSimulationError] = useState('');
-  const [modal, setModal] = useState({ offer: null, negotiation: null });
+  const [modal, setModal] = useState(CLOSED_MODAL);
   const selectBuyer = useCallback((value) => setSearchParams((previous) => {
     const next = new URLSearchParams(previous);
     next.set('state', value);
@@ -22,7 +24,7 @@ function SimulationMarketPage() {
   }, { replace: true }), [setSearchParams]);
   const requestedState = searchParams.get('state') ?? '';
   const market = useProcurementMarket(simulationId, requestedState === 'none' ? '' : requestedState);
-  const { buyers, buyerStateId, chooseBuyer } = useMarketBuyer(simulationId, requestedState, market.offersData?.buyers, selectBuyer);
+  const { buyers, buyerStateId, chooseBuyer } = useMarketBuyer(simulationId, requestedState, market.buyers, selectBuyer);
 
   const loadSimulation = useCallback(() => {
     let isActive = true;
@@ -34,6 +36,8 @@ function SimulationMarketPage() {
   }, [simulationId]);
 
   useEffect(() => loadSimulation(), [loadSimulation]);
+  // Zahtjev i pregovor pripadaju kupcu za kojeg su otvoreni (REQ-SW-1203).
+  useEffect(() => setModal(CLOSED_MODAL), [requestedState]);
 
   const updateParams = (changes) => {
     const next = new URLSearchParams(searchParams);
@@ -51,11 +55,11 @@ function SimulationMarketPage() {
     return market.reload();
   };
 
-  if (market.isLoading && !market.offersData) {
+  if (market.isLoading && !market.buyers) {
     return <LoadingState message="Učitavanje vojnog marketa…" />;
   }
 
-  if (!market.offersData || simulationError) {
+  if (!market.buyers || simulationError) {
     return (
       <div className="market-command-page">
         <ErrorState title="Vojni market nije učitan" message={market.error || simulationError || 'Podaci marketa nisu stigli sa servera.'}
@@ -78,7 +82,7 @@ function SimulationMarketPage() {
       onTabChange={(tab) => updateParams({ tab })}
       onRequestOffer={(offer) => setModal({ offer, negotiation: null })}
       onOpenNegotiation={(negotiation) => setModal({ offer: null, negotiation })}
-      onCloseModal={() => setModal({ offer: null, negotiation: null })}
+      onCloseModal={() => setModal(CLOSED_MODAL)}
       onChanged={handleChanged}
     />
   );

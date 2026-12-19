@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { buildBattleDecisions, buildBattleTiles, buildContactSides, buildFrontScale, buildRoundTimeline, buildStrengthDuel, resolveBattleColors } from '../utils/battleRoomUi';
 import { canActForBattleRole, ownsEngagement } from '../utils/multiplayerWarUi';
@@ -10,7 +10,7 @@ import BattleRoomHeader from './battle/BattleRoomHeader';
 import BattleRoundTimeline from './battle/BattleRoundTimeline';
 import BattleWithdrawalModal from './BattleWithdrawalModal';
 import BattleSurroundingsMap from './map/BattleSurroundingsMap';
-import { GameTabs } from './ui';
+import { GameTabPanels, GameTabs } from './ui';
 
 function participantNames(war, sideKey) {
   const side = sideKey === 'A' ? war.sideA : war.sideB;
@@ -28,6 +28,7 @@ function frontFootnote(battle) {
 // drzava, front i odnos snaga u jednoj traci, panel odluka, runde kao vremenska linija, gubici i mala mapa okoline;
 // tab Jedinice nosi naoruzanje i angazovane jedinice obje strane.
 function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionError, isSaving, actions }) {
+  const groupId = useId();
   const multiplayer = useMultiplayer();
   const { simulation, war, battle, attacker, defender, rounds, casualties, contact } = detail;
   const canAct = (role) => canActForBattleRole(war, battle, role, multiplayer);
@@ -45,28 +46,30 @@ function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionE
       <BattleRoomHeader simulation={simulation} war={war} battle={battle} colors={colors} tiles={buildBattleTiles(battle, rounds)}
         canRename={canAct('attacker') || canAct('defender')} isBusy={isSaving} onRename={actions.renameBattle} />
       {actionError ? <p role="alert" className="so-note is-error">{actionError}</p> : null}
-      <GameTabs tabs={tabs} activeKey={tab} onChange={actions.setActiveTab} label="Prikaži bitke" />
+      <GameTabs tabs={tabs} groupId={groupId} activeKey={tab} onChange={actions.setActiveTab} label="Prikaži bitke" />
 
-      {tab === 'overview' ? (
-        <div className="br-grid">
-          <BattleFrontBand scale={contact ? null : buildFrontScale(battle)} contactSides={buildContactSides(contact)}
-            duel={buildStrengthDuel(detail.strengthComparison)} colors={colors} footnote={frontFootnote(battle)} />
-          <BattleDecisionsPanel decisions={buildBattleDecisions({ detail, canAct })} battle={battle} isBusy={isSaving}
-            onWithdraw={actions.openWithdrawal} onConclude={actions.concludeBattle} />
-          <BattleRoundTimeline entries={buildRoundTimeline(rounds, casualties, { isContact: battle.isContact })} />
-          <BattleLossesPanel attacker={attacker} defender={defender} battle={battle} casualties={casualties} />
-          {contact?.centerCell !== null && contact?.centerCell !== undefined ? (
-            <BattleSurroundingsMap simulationId={simulation.id} centerCell={contact.centerCell} engagedGroupIds={engagedGroupIds} />
-          ) : null}
-        </div>
-      ) : (
-        <div className="br-forces">
-          <BattleForcePanel role="attacker" side={attacker} stateName={battle.attackerStateName} participants={participantNames(war, battle.attackerSide)}
-            color={colors.attacker} isActive={isActive} onWithdraw={canAct('attacker') ? () => actions.openWithdrawal('attacker') : null} isBusy={isSaving} />
-          <BattleForcePanel role="defender" side={defender} stateName={battle.defenderStateName} participants={participantNames(war, battle.defenderSide)}
-            color={colors.defender} isActive={isActive} onWithdraw={canAct('defender') ? () => actions.openWithdrawal('defender') : null} isBusy={isSaving} />
-        </div>
-      )}
+      <GameTabPanels tabs={tabs} groupId={groupId} activeKey={tab}>
+        {tab === 'overview' ? (
+          <div className="br-grid">
+            <BattleFrontBand scale={contact ? null : buildFrontScale(battle)} contactSides={buildContactSides(contact)}
+              duel={buildStrengthDuel(detail.strengthComparison)} colors={colors} footnote={frontFootnote(battle)} />
+            <BattleDecisionsPanel decisions={buildBattleDecisions({ detail, canAct })} battle={battle} isBusy={isSaving}
+              onWithdraw={actions.openWithdrawal} onConclude={actions.concludeBattle} />
+            <BattleRoundTimeline entries={buildRoundTimeline(rounds, casualties, { isContact: battle.isContact })} />
+            <BattleLossesPanel attacker={attacker} defender={defender} battle={battle} casualties={casualties} />
+            {contact?.centerCell !== null && contact?.centerCell !== undefined ? (
+              <BattleSurroundingsMap simulationId={simulation.id} centerCell={contact.centerCell} engagedGroupIds={engagedGroupIds} />
+            ) : null}
+          </div>
+        ) : (
+          <div className="br-forces">
+            <BattleForcePanel role="attacker" side={attacker} stateName={battle.attackerStateName} participants={participantNames(war, battle.attackerSide)}
+              color={colors.attacker} isActive={isActive} onWithdraw={canAct('attacker') ? () => actions.openWithdrawal('attacker') : null} isBusy={isSaving} />
+            <BattleForcePanel role="defender" side={defender} stateName={battle.defenderStateName} participants={participantNames(war, battle.defenderSide)}
+              color={colors.defender} isActive={isActive} onWithdraw={canAct('defender') ? () => actions.openWithdrawal('defender') : null} isBusy={isSaving} />
+          </div>
+        )}
+      </GameTabPanels>
 
       {withdrawalSide ? (
         <BattleWithdrawalModal battle={battle} side={withdrawalSide}

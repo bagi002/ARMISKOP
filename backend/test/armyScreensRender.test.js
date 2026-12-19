@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { React, loadFrontendModule, renderInRouter } from './frontendRenderHarness.js';
+import { assertLinkedTabs } from './tabPanelAssertions.js';
 
 // Vojske u varijanti Štab (REQ-SW-957): spisak, zaglavlje sa putanjom, Raspored sa izabranom jedinicom, Naoružanje i
 // Nabavke se renderuju sa stvarnim podacima API-ja. Kontekst igrača je podrazumijevani GM; SP/MP putanje su u utilu.
@@ -103,4 +104,5 @@ test('spisak, Raspored sa izabranom jedinicom, Naoružanje i Nabavke se renderuj
   const procurement = renderDetail(simulation, army, '?view=procurement');
   assert.match(procurement, /Nabavke vojske/);
   assert.match(procurement, /Završene i otkazane/);
+  for (const html of [structure, weapons, procurement, renderDetail(simulation, army, ''), renderDetail(simulation, army, '?view=general')]) assertLinkedTabs(html);
 });

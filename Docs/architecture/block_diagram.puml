@@ -2533,7 +2533,7 @@ Dossier587 --> MpProvider228 : ownsState
 
 
 ' REQ-SW-588: vojska u stilu igre
-component "Vojska (lista kao DataTable, dosije vojske, GameTabs,\nmodali kao GameModal, potvrde kroz useConfirm; REQ-SW-588)" as Army588
+component "Vojska (lista kao DataTable, dosije vojske, GameTabs sa povezanim panelima,\nmodali kao GameModal, potvrde kroz useConfirm; REQ-SW-588)" as Army588
 component "ConfirmProvider (useConfirm -> ConfirmDialog)" as Confirm588
 Army588 --> Dossier587
 Army588 --> Confirm588
@@ -2982,7 +2982,7 @@ StateGoalsDb686 --> StateGoalsGm686
 component "kinControlService + exileControlPolicy\n(AI ili prelazak igraca)" as KinControl706
 component "enableStateFullAi\n(defenseAiBootstrapService)" as FullAi706
 component "exileKinGrowthService + exileKinGrowthPolicy\n(udio rodjenih u jurisdikciji)" as KinGrowth707
-component "KinSupportPanel\n(StatTile pregled + GameTabs: Vlada / Ustanak / Rast)" as KinUi708
+component "KinSupportPanel\n(StatTile pregled + GameTabs sa povezanim panelima: Vlada / Ustanak / Zahtjevi / Rast)" as KinUi708
 KinGovBlock649 --> KinControl706
 KinControl706 --> FullAi706
 KinGrowth707 --> KinBirthBlock650
@@ -3944,6 +3944,9 @@ component "MarketNegotiationsTab + NegotiationPanel\n(filter Otvoreni / Zatvoren
 component "ProcurementDetailHead\n(zajednicko zaglavlje: ponuda, tender, pregovor)" as DetailHead1050
 component "marketScreenUi + marketFormValidation + useInvalidFocus\n(cinjenice, statusi, filteri; pragovi kao na serveru, fokus na gresku)" as MarketUi1050
 component "useTenders\n(ucitavanje odvojeno od greske radnje, otkaz uz potvrdu)" as UseTenders1052
+component "useOwnedRecord\n(podatak vezan za kupca ili vojsku, vazi samo\nposljednji odgovor; REQ-SW-1203)" as OwnedRecord1203
+UseTenders1052 --> OwnedRecord1203
+MarketPage1050 --> OwnedRecord1203 : useProcurementMarket
 MarketPage1050 --> MarketView1050
 MarketView1050 --> Tenders1052
 MarketView1050 --> Negotiations1050

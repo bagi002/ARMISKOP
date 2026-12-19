@@ -76,25 +76,6 @@
 .un-feedback-close:hover { opacity: 1; }
 
 .un-filter-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
-.un-chip-group { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-
-.un-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border: 1px solid var(--un-line);
-  border-radius: 999px;
-  background: rgb(var(--un-surface-rgb) / 0.6);
-  color: var(--ui-dim);
-  padding: 0.3rem 0.75rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.un-chip span { border-radius: 999px; background: rgb(var(--un-tint-rgb) / 0.6); padding: 0 0.4rem; font-size: 0.72rem; }
-.un-chip:hover { color: var(--ui-ink); border-color: var(--un-line-strong); }
-.un-chip.is-active { border-color: var(--un-line-strong); background: var(--un-accent-deep); color: var(--un-accent-text); }
 .un-search { min-width: 220px; }
 
 @media (max-width: 640px) {
