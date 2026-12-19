@@ -1074,6 +1074,9 @@ Routing --> GameShell572 : /simulations/:id/*
 ' REQ-SW-1197: nepoznata adresa (#570)
 component "RouteNotFound\n(u ljusci partije -> Središte; izvan partije -> Glavni meni;\nbez tihog preusmjeravanja; REQ-SW-1197)" as RouteNotFound1197
 Routing --> RouteNotFound1197 : nepoznata ruta
+' REQ-SW-1206: oporavak od greške prikaza (#579)
+component "RenderErrorBoundary: GameContentBoundary (sadržaj ljuske)\n+ AppCrashBoundary (cijela aplikacija; REQ-SW-1206)" as RenderRecovery1206
+GameShell572 --> RenderRecovery1206 : ekran partije
 GameShell572 --> Sidebar
 component "activeStateUi + turnControlUi\n(izabrana drzava igraca, stanje kontrole poteza; REQ-SW-953)" as FrameUi953
 GameShell572 --> FrameUi953
