@@ -20,7 +20,7 @@ function MapUnitDeployment({ simulationId, node, canCommand, isBusy, onRun }) {
         <p className="muted-text">{describeDeployment(deployment, canCommand)}</p>
         {canCommand ? (
           <div className="map-unit-orders">
-            <button type="button" disabled={isBusy} onClick={giveBack} title="Jedinica se odmah vraca u svoju drzavu, i iz bitke.">Vrati jedinicu</button>
+            <button type="button" disabled={isBusy} onClick={giveBack} title="Jedinica se odmah vraća u svoju državu, i iz bitke.">Vrati jedinicu</button>
           </div>
         ) : null}
       </div>
@@ -45,16 +45,16 @@ function MapUnitDeployment({ simulationId, node, canCommand, isBusy, onRun }) {
       {allies === null ? (
         <div className="map-unit-orders">
           <button type="button" disabled={isBusy || Boolean(blocker)} onClick={open}
-            title={blocker ?? 'Jedinica ratuje za saveznika pod tvojom komandom, a tvoja drzava ne ulazi u rat.'}>Posalji savezniku</button>
+            title={blocker ?? 'Jedinica ratuje za saveznika pod tvojom komandom, a tvoja država ne ulazi u rat.'}>Pošalji savezniku</button>
         </div>
       ) : null}
-      {allies?.length === 0 ? <p className="muted-text">Nema drzave sa kojom postoji aktivan savez.</p> : null}
+      {allies?.length === 0 ? <p className="muted-text">Nema države sa kojom postoji aktivan savez.</p> : null}
       {allies?.length ? (
         <>
           <label>
             Saveznik
             <select value={recipientId} onChange={(event) => setRecipientId(event.target.value)} disabled={isBusy}>
-              {recipientId ? null : <option value="">Nijedan saveznik ne moze primiti jedinicu</option>}
+              {recipientId ? null : <option value="">Nijedan saveznik ne može primiti jedinicu</option>}
               {allies.map((ally) => (
                 <option key={ally.id} value={ally.id} disabled={Boolean(ally.blockedReason)}>
                   {ally.name}{ally.blockedReason ? ` - ${ally.blockedReason}` : ''}
@@ -63,7 +63,7 @@ function MapUnitDeployment({ simulationId, node, canCommand, isBusy, onRun }) {
             </select>
           </label>
           <div className="map-unit-orders">
-            <button type="button" disabled={isBusy || !recipientId || Boolean(blocker)} onClick={send} title={blocker ?? undefined}>Posalji</button>
+            <button type="button" disabled={isBusy || !recipientId || Boolean(blocker)} onClick={send} title={blocker ?? undefined}>Pošalji</button>
             <button type="button" disabled={isBusy} onClick={() => setAllies(null)}>Odustani</button>
           </div>
         </>

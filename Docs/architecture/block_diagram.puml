@@ -630,7 +630,7 @@ package "shared/map" {
 }
 package "Frontend mapa" {
   component "Map Layout Editor + Web Worker\n(prevlacenje, zamena, zakljucavanje, zelje, undo/redo)" as MapLayoutEditorBlock
-  component "Simulation Map Page\n(politicka mapa, srafura, legenda, Napravi mapu; tastaturna pretraga drzava i gradova \"Pronadji\", REQ-SW-586)" as SimulationMapPageBlock
+  component "Simulation Map Page\n(politicka mapa, srafura, legenda, Napravi mapu; tastaturna pretraga drzava i gradova \"Pronađi\", REQ-SW-586)" as SimulationMapPageBlock
   component "Battle Map Placement\n(deo granice, sirina fronta, pregled podrucja)" as BattleMapPlacementBlock
   component "Confederation Split Map\n(clanice unutar teritorije drzave)" as ConfederationSplitMapBlock
 }
@@ -2510,6 +2510,11 @@ MapBasedOn585 --> MapLibrary585
 ' REQ-SW-586: mapa kao glavni ekran
 component "Mapa preko cijelog ekrana (traka alata, legenda,\npaneli jedinice / drzave / grada, Esc; prekidač Jedinice; REQ-SW-586)" as MapScreen586
 MapScreen586 --> MpProvider228 : ownsState
+' REQ-SW-955: alati, legenda i desni detalj
+component "Raspored mape (.map-hud): MapToolbar gore, MapLegend lijevo,\nMapDetailPanel desno (pretraga / baza / jedinica / drzava, grad; REQ-SW-955)" as MapHud955
+component "useMapScene\n(model, legenda, scena; bez stanja panela; REQ-SW-955)" as MapScene955
+MapScreen586 --> MapHud955
+MapScreen586 --> MapScene955
 
 
 ' REQ-SW-587: drzava i grad kao dosije
@@ -2561,6 +2566,7 @@ MyStateHub601 --> Tokens593 : informativne oznake i fokus u obje teme
 component "uiVariant\n(putanja -> html[data-ui-variant])" as Variant951
 component "Lokalni fontovi\n(ui-fonts.css + assets/fonts, OFL)" as Fonts951
 Variant951 --> Tokens593 : bira skup vrijednosti
+MapHud955 --> Tokens593 : data-ui-variant="stab" na vojnim dijelovima
 ' REQ-SW-952: zajednicke kontrole i stanja
 component "ui-kit*.css\n(kontrole, tabela, stanja, forma, glavni panel;\nrazlike varijanti samo kroz tokene; REQ-SW-952)" as KitStyles952
 Styles593 --> KitStyles952

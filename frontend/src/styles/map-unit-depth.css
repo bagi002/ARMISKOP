@@ -1,49 +1,20 @@
 /* Izbor dubine jedinica sa strane mape (REQ-SW-490) */
 .map-unit-depth {
-  position: absolute;
-  left: 0.6rem;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.35rem;
-  border: 1px solid color-mix(in srgb, var(--ui-white) 14%, transparent);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--ui-bg-raised) 86%, transparent);
+  position: absolute; left: 0.6rem; top: 50%; transform: translateY(-50%); z-index: 3;
+  display: flex; flex-direction: column; padding: 0.25rem; border: 1px solid var(--ui-line); background: var(--ui-surface-raised); color: var(--ui-ink);
 }
-
-.map-unit-depth-title {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  text-align: center;
-  color: color-mix(in srgb, var(--ui-white) 60%, transparent);
-}
-
-.map-unit-depth button {
-  display: grid;
-  justify-items: center;
-  gap: 0.05rem;
-  min-width: 4.4rem;
-  padding: 0.3rem 0.4rem;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: color-mix(in srgb, var(--ui-white) 82%, transparent);
-  cursor: pointer;
-}
-
-.map-unit-depth button:hover { background: color-mix(in srgb, var(--ui-white) 8%, transparent); }
-.map-unit-depth button.is-active { border-color: var(--ui-green-mid); background: color-mix(in srgb, var(--ui-green-mid) 28%, transparent); color: var(--ui-white); }
-.map-unit-depth button strong { font-size: 0.8rem; letter-spacing: 0.04em; }
-.map-unit-depth button small { font-size: 0.66rem; color: color-mix(in srgb, var(--ui-white) 65%, transparent); }
+.map-unit-depth-title { padding: 0.15rem 0; color: var(--ui-dim); font-size: 0.75rem; text-align: center; }
+.map-unit-depth button { display: grid; justify-items: center; padding: 0.3rem 0.2rem; border: 0; background: transparent; color: var(--ui-ink-soft); font-family: var(--ui-font-body); cursor: pointer; }
+.map-unit-depth button:hover { background: var(--ui-surface-selected); }
+.map-unit-depth button:focus-visible { outline-offset: -2px; }
+.map-unit-depth button.is-active { background: var(--ui-selection-soft); box-shadow: inset 2px 0 0 var(--ui-selection); color: var(--ui-ink); }
+.map-unit-depth button strong { font-size: 0.8rem; }
+.map-unit-depth button small { color: var(--ui-dim); font-size: 0.72rem; }
 
 /* Prelaz sa panela jedinice na raspored vojske (REQ-SW-493) */
 .map-unit-structure-link {
   display: block;
   width: 100%;
-  margin: 0.35rem 0;
+  margin: 0;
   text-align: center;
 }

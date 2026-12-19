@@ -14,7 +14,7 @@ const OVERVIEW_NAV = Object.freeze([
   {
     id: 'page-map',
     title: 'Ekran mape',
-    body: 'Interaktivna mapa partije. Zum, legenda i alati zavise od moda; jedinice vodis klikom i naredbama.',
+    body: 'Alati su gore, legenda lijevo, a izabrana država, grad ili jedinica desno. Jedinice vodiš klikom i naredbama; Esc zatvara otvoreni detalj.',
     target: TOUR.pageMap,
     routeSuffix: '/map',
     placement: 'top',

@@ -48,7 +48,7 @@ test('skrivanje jedinica uklanja njihov pogodak mišem, a grad ispod njih ostaje
   assert.equal(units.length, 1);
 });
 
-test('dugme Jedinice prikazuje uključeno i isključeno stanje kraj Detalja', () => {
+test('dugme Jedinice prikazuje uključeno i isključeno stanje u vojnoj grupi kraj Detalja', () => {
   const MapToolbar = loadFrontendModule(new URL('../../frontend/src/components/map/MapToolbar.jsx', import.meta.url).pathname).default;
   for (const areUnitsVisible of [true, false]) {
     const html = renderInRouter(React.createElement(MapToolbar, {
@@ -56,6 +56,6 @@ test('dugme Jedinice prikazuje uključeno i isključeno stanje kraj Detalja', ()
       view: { mode: 'states', areDetailsVisible: true, areUnitsVisible },
       cityCount: 0
     }));
-    assert.match(html, new RegExp(`>Detalji</button><button[^>]*aria-pressed="${areUnitsVisible}"[^>]*>Jedinice</button>`));
+    assert.match(html, new RegExp(`>Detalji</button></div><div[^>]*data-ui-variant="stab"[^>]*><button[^>]*aria-pressed="${areUnitsVisible}"[^>]*>Jedinice</button>`));
   }
 });

@@ -25,7 +25,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   i ne mijenjaju izbor za **Nastavi**. Meni još nudi **Mape**, **Editor mapa** i **Podešavanja** (vizuelna tema).
   Desno je brifing partije za nastavak. Strelice ili W/S preskaču neaktivne stavke, Enter potvrđuje, Esc vraća nazad.
 - **Varijante Atlas i Štab** (REQ-SW-951): vojske, ratovi, bitke i vojni market koriste maslinasti Štab, a svi ostali
-  ekrani zelenoplavi Atlas. Teme Standardna i Roza rade u obje varijante. Fontovi Source Serif 4 i Source Sans 3 su
+  ekrani zelenoplavi Atlas; na mapi su u Štabu samo vojni dijelovi. Teme Standardna i Roza rade u obje varijante. Fontovi Source Serif 4 i Source Sans 3 su
   u `frontend/src/assets/fonts` (OFL licence uz njih), pa igra ispravno prikazuje slova i bez interneta.
 - Dizajn sistem igre (REQ-SW-571, REQ-SW-618, REQ-SW-620): tokeni samo `--ui-*` u `frontend/src/styles/ui-tokens.css`
   (stari aliasi `--text-*` / `--bg-*` / `--accent` uklonjeni; mapa u `Docs/analysis/ui_token_replacement_map.md`).
@@ -95,7 +95,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   i Fabrike sortiraju klikom na zaglavlje, prvi klik bira red, a drugi (ili Enter) otvara grad
 - Mapa kao glavni ekran (REQ-SW-586): mapa puni prostor partije; traka alata, legenda i paneli (jedinica, drzava, grad)
   plutaju preko nje; klik na grad otvara panel sa "Otvori grad"; Esc zatvara panele, a tek onda otvara pauzu
-  Na traci uz „Detalji“, dugme „Jedinice“ uključuje ili isključuje oznake jedinica pri pregledu mape.
+- **Alati, legenda i desni detalj mape** (REQ-SW-955): alati su gore po grupama, legenda lijevo, a izabrana država, grad,
+  jedinica, nova baza i pretraga „Pronađi“ desno. Zum i nivo jedinica su uz desnu ivicu. Vojni dijelovi su u Štabu.
+  Esc zatvara samo najgornji sloj, a legenda se uključuje na traci.
+  U vojnoj grupi alata, dugme „Jedinice“ uključuje ili isključuje oznake jedinica pri pregledu mape.
 - Na mapi izaberi aktivnu jedinicu i opciju **Pošalji savezniku** (REQ-SW-936..940). Jedinica nastupa pod
   oznakom saveznika, a naredbe joj i dalje daješ sa mape. Vrati je sa mape ili iz kartice **Jedinice kod saveznika**.
 - Magla rata i mapa za igraca (REQ-SW-616): u SP i MP mapa (i API) pokazuje tudje jedinice, baze i bitke samo u
@@ -2205,7 +2208,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
 
 Pri otvaranju grada ili države sa mape, povratak na mapu obnavlja izabrani entitet ako je i dalje vidljiv, sloj prikaza i položaj kamere iz trenutka izbora.
 
-Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme „Pronadji“ na traci alata otvara pretragu sa listom (strelice, Enter, Esc), a izbor otvara isti sažetak kao klik na mapi. Lista ne otkriva ništa što mapa ne prikazuje (magla rata, isključeni slojevi).
+Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme „Pronađi“ na traci alata otvara u desnom detalju pretragu sa listom (strelice, Enter, Esc), a izbor otvara isti sažetak kao klik na mapi. Lista ne otkriva ništa što mapa ne prikazuje (magla rata, isključeni slojevi).
 
 ## Pokretanje
 1. Pokreni aplikaciju iz root foldera:

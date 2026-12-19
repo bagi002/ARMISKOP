@@ -8,12 +8,12 @@ import { createUnitRouteOverlay } from '../utils/mapRenderer/unitRouteOverlay.js
 // Izbor jedinica i naredjenja na mapi (REQ-SW-347, REQ-SW-351). pendingOrder ceka klik na cilj:
 // celija (Kreni, Povlacenje, Patrola x2), jedinica ili grad (Napadni), grad (Garnizon, Baza), bitka.
 const TARGET_HINTS = {
-  move: 'Klikni celiju na koju jedinica ide.',
-  retreat: 'Klikni celiju do koje se jedinica povlaci.',
-  attack: 'Klikni neprijateljsku jedinicu, grad ili celiju.',
+  move: 'Klikni ćeliju na koju jedinica ide.',
+  retreat: 'Klikni ćeliju do koje se jedinica povlači.',
+  attack: 'Klikni neprijateljsku jedinicu, grad ili ćeliju.',
   garrison: 'Klikni grad za garnizon.',
-  rebase: 'Klikni grad ili vazduhoplovnu bazu u koju se avijacija premjesta.',
-  patrol: 'Klikni prvu tacku patrole.',
+  rebase: 'Klikni grad ili vazduhoplovnu bazu u koju se avijacija premješta.',
+  patrol: 'Klikni prvu tačku patrole.',
   join_battle: 'Klikni ikonu bitke.'
 };
 
@@ -108,7 +108,7 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
         setPending({ ...pending, firstCell: cellOf(resolved) });
         return true;
       }
-      if (payload) issue(payload); else setMessage('Taj cilj ne odgovara naredjenju.');
+      if (payload) issue(payload); else setMessage('Taj cilj ne odgovara naređenju.');
       return true;
     }
     if (target?.kind === 'unit') {
@@ -133,7 +133,7 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     overlay,
     pending,
     airRangePoints,
-    hint: pending ? (pending.type === 'patrol' && pending.firstCell !== undefined ? 'Klikni drugu tacku patrole.'
+    hint: pending ? (pending.type === 'patrol' && pending.firstCell !== undefined ? 'Klikni drugu tačku patrole.'
       : (isAirOnly && AIR_TARGET_HINTS[pending.type]) || TARGET_HINTS[pending.type]) : null,
     message,
     notice,

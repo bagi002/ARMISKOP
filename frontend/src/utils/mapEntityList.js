@@ -16,13 +16,13 @@ function buildMapEntityOptions({ scene, showCities = true, states = [] }) {
   const stateNameById = new Map(states.map((state) => [String(state.id), state.name]));
   const stateOptions = (scene?.states ?? [])
     .filter((entry) => /^\d+$/.test(String(entry.key)) && entry.name)
-    .map((entry) => ({ id: `state-${entry.key}`, kind: 'state', label: entry.name, detail: 'Drzava', target: { kind: 'state', stateKey: entry.key } }));
+    .map((entry) => ({ id: `state-${entry.key}`, kind: 'state', label: entry.name, detail: 'Država', target: { kind: 'state', stateKey: entry.key } }));
   const cityOptions = showCities
     ? (scene?.cities ?? []).map((city) => ({
       id: `city-${city.id}`,
       kind: 'city',
       label: city.name,
-      detail: `Grad · ${stateNameById.get(String(city.stateId)) ?? 'bez drzave'}`,
+      detail: `Grad · ${stateNameById.get(String(city.stateId)) ?? 'bez države'}`,
       target: { kind: 'city', city }
     }))
     : [];

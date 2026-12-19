@@ -9341,7 +9341,7 @@
   status: In Review
   refines: REQ-013
   description: >
-    Na svakoj Canvas mapi sa jedinicama, uz lijevu ivicu je izbor nivoa jedinica: Bataljoni (II),
+    Na svakoj Canvas mapi sa jedinicama, uz lijevu ivicu (na glavnoj mapi uz desnu, ispod zuma) je izbor nivoa jedinica: Bataljoni (II),
     Brigade (X), Divizije (XX), Armije (XXX) i Po zumu. Izabrani nivo je najnizi nivo formacije koji
     se crta (groupUnitsForDisplay sa minLevel = izabrani nivo); manje jedinice se spajaju u
     nadredjenu formaciju tog nivoa, a samostalne jedinice se crtaju same, nezavisno od zuma. "Po zumu"
@@ -11022,10 +11022,11 @@
   refines: REQ-040
   description: >
     Ekran mape zauzima cijeli prostor ljuske partije (bez kartice i
-    naslova; ime partije je u HUD-u). Preko mape plutaju: traka alata u
-    mono fontu (Drzave/Konfederacije, Gradovi, Detalji, Gradi bazu,
-    Jedinice, Legenda, broj celija), legenda kao panel igre sa vlasnicima u bojama
-    igraca i AI drzavama, i plutajuci paneli u stilu GamePanel: izabrana
+    naslova; ime partije je u HUD-u). Raspored alata, legende i desnog
+    detalja opisuje REQ-SW-955. Preko mape su: traka alata
+    (Drzave/Konfederacije, Gradovi, Detalji, Gradi bazu,
+    Jedinice, Legenda), legenda sa vlasnicima u bojama
+    igraca, AI drzavama i brojem celija, i detalj: izabrana
     jedinica (naredjenja kao ranije), gradnja vazduhoplovne baze i novi
     panel izabrane drzave (teritorija, broj gradova, glavni grad, "Otvori
     drzavu") ili grada (stanovnici, drzava, "Otvori grad"); linkovi samo
@@ -11035,7 +11036,7 @@
     gradnju baze, izbor jedinica, panel drzave/grada; tek kada na mapi
     nema sta da se zatvori, Esc otvara meni pauze ljuske. Sve postojece
     akcije (naredjenja, bitke, baze, zum, dubina jedinica, fokus jedinice
-    iz ?unit=) rade kao ranije. Prekidač „Jedinice“ kraj „Detalji“ podrazumijevano
+    iz ?unit=) rade kao ranije. Prekidač „Jedinice“ u vojnoj grupi alata podrazumijevano
     je uključen. Kad je isključen, ne prikazuju se oznake jedinica, rute ni
     domet izabrane jedinice; skrivena jedinica nije dostupna za izbor klikom
     ili okvirom. Teritorije, gradovi i drugi slojevi imaju vlastiti prikaz.
@@ -11046,13 +11047,13 @@
     postojece uslove prikaza i pristupa detaljima.
     Skrivanjem se poništava izbor i nedovršen unos cilja. Otvaranje određene
     jedinice preko ?unit= ponovo uključuje prikaz.
-    Drzavu ili grad moguce je izabrati i tastaturom (#457): dugme "Pronadji" na
+    Drzavu ili grad moguce je izabrati i tastaturom (#457): dugme "Pronađi" na
     traci alata otvara pretragu sa listom (strelice, Enter, Esc) koja nudi samo
     drzave i gradove koje mapa u tom trenutku prikazuje (isti sloj gradova i ista
     vidljivost, bez otkrivanja magle rata ili nedostupnih entiteta); izbor ide
     kroz istu funkciju kao klik misem, pa otvara isti sazetak i povratni kontekst.
     Esc zatvara najvisi sloj (pretragu, pa panel) i vraca fokus na dugme
-    "Pronadji"; prazan rezultat ima poruku, a canvas i lista imaju nazive za
+    "Pronađi"; prazan rezultat ima poruku, a canvas i lista imaju nazive za
     citace ekrana.
 
 - id: REQ-SW-587
@@ -11758,7 +11759,7 @@
     (mapFogActionService), pa igrac ni kroz API ne dobija tudje jedinice.
     Mapa crta celije pod maglom zatamnjeno sa blagom srafurom i isprekidanom
     ivicom (mapFogUi.buildFogPath, mapMarkerPainter.paintFog); traka alata
-    pokazuje "Magla rata · vidis N% kopna", legenda objasnjava vidokrug.
+    pokazuje "Magla rata · vidiš N% kopna", legenda objasnjava vidokrug.
     Za igraca (SP/MP) traka ima i "Moja drzava" (kamera na glavni grad prve
     moje drzave ili clanice, zum 2x) i legenda stavlja moje drzave na vrh.
     Citljivost za sve modove: okupirana teritorija ima crvenu isprekidanu
@@ -16922,8 +16923,8 @@
   description: >
     Issue #468. Atlas (podrazumijevana varijanta) i Štab su dva skupa vrijednosti istih --ui-* tokena. Varijanta je
     atribut data-ui-variant na korijenu stranice, pa je dijele stranica, modali, fioke i pauza. Bira je putanja
-    (utils/uiVariant.js): vojske, ratovi, bitke i vojni market partije su Štab, sve ostalo je Atlas. Vojni slojevi
-    mape ostaju u Atlasu do Issue-a #471. Tokeni imaju odvojene uloge: --ui-primary za primarnu radnju, --ui-selection
+    (utils/uiVariant.js): vojske, ratovi, bitke i vojni market partije su Štab, sve ostalo je Atlas. Isti
+    atribut na pojedinom elementu daje Štab samo njemu; tako rade vojni slojevi mape (REQ-SW-955). Tokeni imaju odvojene uloge: --ui-primary za primarnu radnju, --ui-selection
     za izbor (uz oznaku oblikom), --ui-focus za tastaturni fokus i --ui-status-good/warn/bad/info za status, uz tekst
     ili ikonu. Standardna i Roza tema imaju vrijednosti za obje varijante, u svim modovima i sačuvanim GM partijama.
     Na ravnim površinama tekst, primarna radnja i statusi imaju kontrast najmanje 4,5:1, a fokus, izbor i ivice polja
@@ -16998,3 +16999,28 @@
     Traka iznad sadržaja ne ponavlja ko igra. Pojavljuje se samo za nov potez i, van Središta, za predloge koji
     čekaju. Spisak predloga je bočni panel dostupan i sa Središta, a "Promijeni igrača" je u meniju pauze u partijama
     sa izborom igrača. Tutorijal ima korake za zadatke, vijesti i kartu, a pločice svijeta samo u GM-u.
+
+- id: REQ-SW-955
+  name: Alati, legenda i desni detalj mape
+  status: In Review
+  refines: REQ-040
+  description: >
+    Issue #471. Preko mape su tri odvojene cjeline: traka alata gore, legenda lijevo i jedan desni detalj. Zum, nivo
+    jedinica i oznaka zuma su uz desnu ivicu, uvijek na istom mjestu. Detalj ne prekriva alate, legendu ni zum na
+    1366x768 i 1920x1080.
+    Alati su grupisani: snalaženje (Moja država, Pronađi), prikaz (Države, Konfederacije, Nacionalnosti), slojevi
+    (Gradovi, Opštine, Detalji), vojni slojevi (Jedinice, Gradi bazu, magla rata) i Legenda. Legenda ima spisak boja
+    koji se lista, ispod njega vojne oznake koje mogu da se sklope i razmjeru mape.
+    Desni detalj pokazuje jednu stvar, redom prednosti: pretragu "Pronađi", gradnju baze, izabranu jedinicu, pa državu
+    ili grad. Svi imaju isto zaglavlje i dugme Esc. Detalj države ili grada je sažetak sa glavnom radnjom. Pretraga
+    ga privremeno pokriva i vraća kada se zatvori; klik na mapu ili gradnja baze zatvara pretragu.
+    Osnovna mapa, alati, pretraga i detalj države ili grada su Atlas. Vojna grupa alata, nivo jedinica, vojne oznake,
+    detalj jedinice i baze, uputstvo za izbor cilja i desni klik su Štab, u obje teme.
+    Esc zatvara samo najgornji sloj: pretragu, desni klik, izbor cilja, gradnju baze, jedinicu, pa državu ili grad;
+    pauza se otvara tek kada ništa nije otvoreno. Otvoren spisak u HUD-u, dijalog ili fioka imaju prednost. Držanje
+    tipke ne zatvara više slojeva, polje u detalju prvo gubi fokus, a desni klik bez moguće radnje ne otvara sloj.
+    Legenda nije Esc sloj: uključuje se i isključuje na traci i izbor se pamti.
+    Učitavanje, greška i partija bez mape su zasebna stanja: greška ima ponovni pokušaj, a greška i partija bez mape
+    put na Središte. Povratak iz grada ili države otvara isti izbor (REQ-SW-586). Otvaranje detalja, pretrage ili
+    legende ne mijenja veličinu platna, ne gradi novu scenu i ne računa geometriju ponovo. Naredbe, vidljivost, magla
+    i ovlašćenja u SP-u, MP-u i GM-u se ne mijenjaju.

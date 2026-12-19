@@ -3991,9 +3991,22 @@ P586 -> V586 : Nazad na mapu
 V586 -> V586 : Provjeri izbor u trenutnoj sceni i primijeni kameru
 V586 --> P586 : Mapa sa panelom ako je entitet jos vidljiv
 P586 -> V586 : Esc
-V586 -> V586 : resolveEscapeAction -> zatvori panel (dogadjaj zaustavljen)
+V586 -> V586 : resolveMapEscape -> zatvori samo najgornji sloj (dogadjaj zaustavljen)
 P586 -> V586 : Esc (nista otvoreno)
 V586 -> S586 : dogadjaj prolazi -> meni pauze
+
+== REQ-SW-955: alati, legenda i desni detalj ==
+P586 -> V586 : izaberi jedinicu
+V586 --> P586 : desni detalj u Stabu; mapa, alati i legenda ostaju u Atlasu
+P586 -> V586 : Pronađi
+V586 --> P586 : pretraga pokriva detalj (scena i platno se ne mijenjaju)
+P586 -> V586 : Esc
+V586 --> P586 : pretraga zatvorena, detalj jedinice opet vidljiv
+alt mapa nije učitana
+  V586 --> P586 : ErrorState: Pokušaj ponovo / Nazad na Središte
+else partija bez mape
+  V586 --> P586 : Napravi mapu / Nazad na Središte
+end
 
 
 
@@ -6192,12 +6205,12 @@ AlliedService936 -> AlliedReturn939 : vrati jedinicu
 AlliedReturn939 -> AlliedRepo936 : u transakciji oslobodi angažovanje, vrati jedinicu i upiši ishod
 == Izbor drzave ili grada na mapi tastaturom (REQ-SW-586, #457) ==
 actor Player457
-participant "MapToolbar (Pronadji)" as Toolbar457
+participant "MapToolbar (Pronađi)" as Toolbar457
 participant "MapEntityFinder" as Finder457
 participant "mapEntityList (samo vidljivo)" as List457
 participant "SimulationMapView.handleSelect" as View457
 participant "MapSelectionPanel" as Panel457
-Player457 -> Toolbar457 : Enter na "Pronadji"
+Player457 -> Toolbar457 : Enter na "Pronađi"
 Toolbar457 -> Finder457 : otvori, fokus u polje pretrage
 Player457 -> Finder457 : kuca naziv, strelice dole/gore
 Finder457 -> List457 : filterMapEntities(scene.states, scene.cities)
@@ -6206,7 +6219,7 @@ Player457 -> Finder457 : Enter ili klik na stavku
 Finder457 -> View457 : isti target kao klik misem
 View457 -> Panel457 : otvori sazetak, fokus na panel
 Player457 -> Panel457 : Esc
-Panel457 --> Toolbar457 : zatvori panel, fokus nazad na "Pronadji"
+Panel457 --> Toolbar457 : zatvori panel, fokus nazad na "Pronađi"
 Player457 -> Finder457 : Esc (dok je lista otvorena) zatvara samo pretragu
 
 @enduml

@@ -1,0 +1,72 @@
+/* Desni detalj mape (REQ-SW-955): pretraga, drzava ili grad, jedinica i nova baza imaju isti okvir. */
+.map-detail { display: flex; flex-direction: column; gap: 0.7rem; min-height: 0; padding: 0.85rem; overflow-y: auto; }
+.map-detail > * { flex: none; }
+.map-detail > p { margin: 0; font-size: 0.9rem; line-height: 1.4; }
+.map-detail:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.map-float-head { display: flex; align-items: flex-start; gap: 0.6rem; }
+.map-float-head > div { flex: 1; min-width: 0; }
+.map-float-head .ui-title { margin: 0; font-size: 1.15rem; line-height: 1.2; overflow-wrap: anywhere; }
+.map-float-kind { display: block; margin-top: 0.15rem; color: var(--ui-dim); font-size: 0.85rem; }
+.map-float-swatch { width: 14px; height: 32px; flex: none; }
+.map-float-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem 0.8rem; margin: 0; }
+.map-float-facts dt { color: var(--ui-dim); font-size: 0.8rem; }
+.map-float-facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.map-float-note { margin: 0; color: var(--ui-dim); font-size: 0.85rem; }
+
+/* Legenda: spisak drzava se lista, a vojne oznake i razmjera ostaju vidljive ispod njega. */
+.map-legend.map-float-legend {
+  display: flex; flex-direction: column; min-height: 0; max-height: 100%; padding: 0.75rem; border: 1px solid var(--ui-line); border-radius: 0;
+  background: var(--ui-surface); font-size: 0.85rem; overflow: hidden;
+}
+.map-float-legend > * { flex: none; }
+.map-float-legend .map-float-head { align-items: center; justify-content: space-between; margin-bottom: 0.4rem; }
+.map-float-legend .map-legend-list { flex: 0 1 auto; min-height: 5rem; overflow-y: auto; }
+.map-float-legend li { gap: 0.45rem; padding: 0.2rem 0.3rem; border-radius: 0; }
+.map-float-legend .map-legend-swatch { width: 1rem; height: 1rem; border-width: 1px; border-radius: 0; }
+.map-float-legend :is(.map-legend-name, .map-legend-hatch p) { overflow-wrap: anywhere; }
+.map-legend.map-float-legend li:is(.highlighted, :hover) { background: var(--ui-selection-soft); }
+.map-legend li.is-mine { box-shadow: inset 3px 0 0 var(--ui-selection); padding-left: 0.55rem; }
+.map-legend li.is-mine .map-legend-name { color: var(--ui-ink); font-weight: 600; }
+.map-legend-military { max-height: 45%; margin-top: 0.6rem; padding: 0.5rem 0.6rem; border: 1px solid var(--ui-line); background: var(--ui-surface); color: var(--ui-ink); overflow-y: auto; }
+.map-legend-military summary { font-weight: 600; cursor: pointer; }
+.map-legend-military .map-legend-hatch { margin-top: 0.5rem; font-size: 0.8rem; line-height: 1.35; }
+.map-legend-scale { margin: 0.5rem 0 0; color: var(--ui-dim); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.map-legend-battle {
+  display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--ui-red-deep); color: var(--ui-ink); font-size: 11px;
+  box-shadow: -2px 0 0 0 var(--ui-red-bright), 2px 0 0 0 var(--ui-blue);
+}
+.map-legend-battle.is-guerrilla { border: 1px dashed var(--ui-orange); background: none; box-shadow: none; color: var(--ui-orange); }
+.map-legend-swatch.map-legend-fog { background: var(--ui-bg); border: 1px dashed var(--ui-control-line); }
+
+/* Naredjenja izabrane jedinice i kontekstni meni (REQ-SW-351). */
+.map-unit-panel .form-message { margin: 0; }
+.map-unit-orders { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.map-unit-orders button:not(.ui-button),
+.map-context-menu button { padding: 0.35rem 0.6rem; border: 1px solid var(--ui-control-line); background: transparent; color: var(--ui-ink); font: 0.85rem var(--ui-font-body); cursor: pointer; }
+.map-unit-orders button:not(.ui-button):hover, .map-context-menu button:hover { background: var(--ui-surface-selected); }
+.map-unit-orders button.active { border-color: var(--ui-selection); background: var(--ui-selection-soft); box-shadow: inset 0 -2px 0 var(--ui-selection); }
+.map-unit-orders button:disabled { opacity: 0.55; cursor: default; }
+.map-context-menu { position: absolute; margin: 0; padding: 0.3rem; list-style: none; border: 1px solid var(--ui-line-strong); background: var(--ui-surface-raised); z-index: 6; }
+.map-context-menu button { width: 100%; text-align: left; border: 0; }
+
+/* Slanje jedinice savezniku (REQ-SW-936) i spisak na stranici vojske (REQ-SW-937). */
+.map-unit-deployment { display: flex; flex-direction: column; gap: 0.4rem; padding-top: 0.5rem; border-top: 1px solid var(--ui-line); }
+.map-unit-deployment p { margin: 0; font-size: 0.8rem; }
+.map-unit-deployment label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8rem; }
+.allied-deployment-list { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.allied-deployment-list li { display: flex; align-items: center; gap: 0.5rem; }
+.allied-deployment-list li > div { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+
+
+/* Tastaturna pretraga drzava i gradova (REQ-SW-586) je u istom desnom detalju, ispod trake alata. */
+.map-entity-finder { overflow: hidden; }
+.map-entity-search { width: 100%; min-height: 2.2rem; padding: 0 0.6rem; border: 1px solid var(--ui-control-line); background: var(--ui-bg); color: var(--ui-ink); font: 0.95rem var(--ui-font-body); }
+.map-detail > .map-entity-list { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.map-entity-list button {
+  display: flex; justify-content: space-between; gap: 0.5rem; width: 100%; padding: 0.4rem 0.5rem; border: 0;
+  background: transparent; color: var(--ui-ink); font: 0.9rem var(--ui-font-body); text-align: left; cursor: pointer;
+}
+.map-entity-list button small { color: var(--ui-dim); text-align: right; }
+.map-entity-list button:is(:hover, :focus-visible) { background: var(--ui-selection-soft); }
+.map-entity-list button:focus-visible { outline-offset: -2px; }

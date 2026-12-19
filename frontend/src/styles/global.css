@@ -112,6 +112,8 @@
 @import './simulation-map-editor.css';
 @import './simulation-map-editor-details.css';
 @import './simulation-map-widgets.css';
+@import './simulation-map-hud.css';
+@import './simulation-map-panels.css';
 @import './map-unit-depth.css';
 @import './simulation-economy.css';
 @import './simulation-state-stats.css';
