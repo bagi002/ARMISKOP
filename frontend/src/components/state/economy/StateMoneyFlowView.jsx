@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { resolveExpenseColor, resolveIncomeColor } from '../../../utils/stateFinanceUi';
+import { scrollToElement } from '../../../utils/scrollToElement';
 import { buildSettlementBars } from '../../../utils/stateSettlementUi';
 import { buildYearChartRows } from '../../../utils/stateMoneyFlowUi';
 import StateLedgerView from '../StateLedgerView';
@@ -15,7 +16,7 @@ function StateMoneyFlowView({ record, ledgerKind, onLedgerKindChange, onOpenLedg
   const [yearIndex, setYearIndex] = useState(0);
   const ledgerRef = useRef(null);
   const bars = buildSettlementBars(record);
-  const scrollToLedger = () => ledgerRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  const scrollToLedger = () => scrollToElement(ledgerRef.current, { block: 'start' });
   const selectYear = (index) => {
     setYearIndex(index);
     scrollToLedger();

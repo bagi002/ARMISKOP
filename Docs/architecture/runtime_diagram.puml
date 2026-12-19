@@ -145,6 +145,7 @@ else posljednja SP/MP partija
 end
 User -> HomePage: Podesavanja -> Kretanje: Smanjeno (i u meniju pauze)
 HomePage -> HomePage: applyMotionPreference(reduced): html[data-motion], localStorage armiskop.motion
+note over HomePage : REQ-SW-1192: tutorijal, knjiga u Ekonomiji i istaknuti grad zovu scrollToElement ->\nisMotionReduced() ? 'instant' : 'smooth', isti krajnji polozaj
 
 User -> HomePage: "Ucitaj partiju"
 HomePage -> Router: Navigacija ka /simulations

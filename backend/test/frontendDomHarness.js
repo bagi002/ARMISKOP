@@ -75,6 +75,7 @@ class FakeElement extends FakeNode {
   focus() { if (this.isConnected && !this.hasAttribute('disabled')) fakeDocument.focused = this; }
   blur() { if (fakeDocument.focused === this) fakeDocument.focused = null; }
   scrollIntoView() {}
+  get options() { return this.querySelectorAll('option'); }
   // Podskup CSS-a: oznaka, .klasa, [atribut], [atribut="v"] i :not(...), odvojeno zarezom.
   matches(selector) {
     return selector.split(',').some((part) => {

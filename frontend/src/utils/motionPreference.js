@@ -36,8 +36,14 @@ function getMotionPreference() {
   return activeMotion;
 }
 
+// Važi izbor iz Podešavanja (html[data-motion]) ili sistemski izbor (REQ-SW-1192).
+function isMotionReduced(root = globalThis.document?.documentElement) {
+  return root?.dataset?.motion === 'reduced'
+    || Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+}
+
 function installMotionPreference() {
   applyMotionPreference(readStoredMotion());
 }
 
-export { MOTION_STORAGE_KEY, applyMotionPreference, getMotionPreference, installMotionPreference, normalizeMotion };
+export { MOTION_STORAGE_KEY, applyMotionPreference, getMotionPreference, installMotionPreference, isMotionReduced, normalizeMotion };

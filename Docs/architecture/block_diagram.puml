@@ -3796,6 +3796,8 @@ ArmyStructure957 ..> ArmyHead957 : ?view=structure&node= (i sa mape, REQ-SW-955)
 component "mainMenuBriefing + settingsMenuUi + motionPreference\n(stanje desnog panela: greska / prva partija / samo GM / posljednja SP-MP;\nTema i Kretanje u Podesavanjima; html[data-motion])" as MenuUi959
 HomePage569 --> MenuUi959
 MenuUi959 --> UiTokens571 : data-motion gasi animacije
+component "scrollToElement\n(pomjeranje iz koda: glatko ili odmah; REQ-SW-1192)" as Scroll1192
+Scroll1192 --> MenuUi959 : isMotionReduced
 
 ' REQ-SW-958: ratovi, bitke i ponude mira u varijanti Stab (#476)
 component "SimulationWarsPage / SimulationWarDetailPage / SimulationBattleDetailPage\n(ViewState: ucitavanje, greska + Pokusaj ponovo)" as WarPages958

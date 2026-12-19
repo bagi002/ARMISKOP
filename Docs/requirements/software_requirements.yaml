@@ -18002,6 +18002,16 @@
     a ne samo za ui- komponente. Prelazi u stilovima navode svojstva koja se mijenjaju (boja pozadine, ivica,
     boja teksta) umjesto "transition: all" (paneli UN-a: pregled, odredbe, sastavljanje rezolucije).
 
+- id: REQ-SW-1192
+  name: Pomjeranje ekrana iz koda uz smanjeno kretanje
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #565. Dopuna REQ-SW-959 i REQ-SW-1132. Svako pomjeranje ekrana do elementa koje pokreće kod (cilj tutorijala,
+    knjiga prihoda i rashoda, istaknuti grad u spisku gradova) ide kroz scrollToElement. Kada je smanjeno kretanje
+    uključeno u Podešavanjima (html[data-motion="reduced"]) ili u sistemu (prefers-reduced-motion), ekran odmah prelazi
+    na isti krajnji položaj; inače je pomjeranje glatko. Fokus se pri tome ne mijenja.
+
 - id: REQ-SW-1133
   name: Tekst Samostalne i Mrežne igre - ijekavica, dijakritika i vlada umjesto AI
   status: In Review

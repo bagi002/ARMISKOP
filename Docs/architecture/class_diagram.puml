@@ -89,7 +89,12 @@ class MotionPreference959 <<module>> {
   +installMotionPreference()
   +applyMotionPreference(value, root) : html[data-motion]
   +getMotionPreference()
+  +isMotionReduced(root) : Podesavanja ili sistem (REQ-SW-1192)
 }
+class ScrollToElement1192 <<module>> {
+  +scrollToElement(element, options) : smooth | instant
+}
+ScrollToElement1192 --> MotionPreference959
 LastGameBriefing569 --> MainMenuBriefing959
 MainMenuBriefing959 --> LoadGameUi584 : buildLoadGameEntry
 SettingsScreen569 --> SettingsMenuUi959
