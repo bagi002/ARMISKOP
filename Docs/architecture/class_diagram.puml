@@ -9557,10 +9557,24 @@ SimulationArmyFormationMarchRepository494 --> UnitOrderRepository494 : orderExtr
 
 ' REQ-SW-495: kretanje formacije sa jedinicama u rezervnom sastavu
 class UseMapUnits495 <<hook>> {
-  -orderRoots() : izabrane grupe van rezervnog sastava
+  -orderRoots(type) : rezervni sastav samo uz move, garrison, rebase (REQ-SW-949)
 }
 UnitOrderRepository494 : -loadOrderGroup() : jedinice formacije van rezervnog sastava
 UseMapUnits495 --> UnitOrderRepository494
+class OrderGroupLoader949 {
+  +loadOrderGroup(simulationId, armyId, groupId, {skipForced}) : {units, reserveRows, reserveOnly, forcedCount}
+  +pickMovers(type, units)
+}
+class ReserveFollowModel949 {
+  +planReserveFollow({context, relations, stateId, cities, cell, rows}) : {moves, air, noPath}
+  +countByCity(moves)
+}
+class TerritoryAccess949 <<shared>> {
+  +createReserveAccess(holderByCell, relations, armyStateId) : svoja + savez + prolaz
+}
+ReserveFollowModel949 ..> TerritoryAccess949
+UnitOrderRepository494 --> OrderGroupLoader949
+UnitOrderRepository494 --> ReserveFollowModel949 : Kreni/Garnizon igraca
 
 ' REQ-SW-496: general i rezervni sastav van grada
 class GeneralOrganizationPlanner496 <<module>> {
