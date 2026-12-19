@@ -18,24 +18,24 @@ Izvor nalaza su pregled normalnih ulaznih komponenti na navedenom commitu, preth
 
 ## Vizuelni pravac
 
-Radni dosije je savremena interpretacija štampanih političkih izvještaja. Prepoznatljiv znak je kontrast između tamnoplavog okvira partije i velikog svijetlog radnog lista sa snažnim naslovom, kolonama, marginama i dosljednim tragom aktivnog izbora. Diplomatski dosije izgleda kao dokument s potpisnicima i istorijom. Ekonomija čita se poput knjige javnih finansija. Odbrana ima komandu i stanje u istoj ravni. Karta i ratna soba zadržavaju tamnu podlogu zbog planimetrije i boja scenarija. Umjetnički potpis dolazi iz kompozicije, tipografije i originalnih kartografskih otisaka na ulaznim ekranima. Za radne ekrane koriste se diskretne razdjelnice i stvarni podaci.
+Radni dosije je tamni identitet vojne strategije, inspirisan operativnim kartama i štampanim izvještajima. Tamni grafit pokriva cijelu aplikaciju, od komandnog okvira do radnog lista. Aktivna površina dobija topliji ton uglja, a bakar označava komandu, fokus i rub odabranog reda. Vijesti i proračuni ostaju pribrani, a karta, rasprava ili priprema poteza su mjesta za izraženiji vizuelni potpis. Odnosi čitaju poput pregovaračkog zapisnika. Ekonomija koristi strogu numeričku kompoziciju knjige javnih finansija. Odbrana ima radnu površinu s uporednim prikazom odluke. Na ulaznim ekranima karakter dolazi iz originalnih kartografskih otisaka, isohipsi i nijansi bakra, uz lokalne resurse. Vlasnik je odbacio svijetlu podlogu i plavu dominantu. U prvoj probi radne površine ostaju tamne.
 
-Razmotreni izvori jezika su tematski atlas, državni budžetski izvještaj, diplomatski zapisnik, saobraćajni red vožnje, novinska prelomnica, tipografski sistem registara i topografski otisak. Dosije, izvještaj i tematska karta najbolje služe naizmjeničnom čitanju i donošenju odluka. Iz registra preuzimamo disciplinu poravnanja, a iz novina hijerarhiju naslova i mjesto za jednu glavnu priču. 3D prijedlog iz `ui-ux-pro-max` odbacuje se za radne ekrane jer uvodi dodatnu vizuelnu hijerarhiju i trošak za podatke kojima se brzo pristupa. Zadržavamo njegov obrazac lista–detalj.
+Razmotreni izvori jezika su tematski atlas, državni budžetski izvještaj, diplomatski zapisnik, saobraćajni red vožnje, novinska prelomnica, tipografski sistem registara i topografski otisak. Iz njih preuzimamo kompoziciju, razdjelnice i disciplinu poravnanja. 3D prijedlog iz `ui-ux-pro-max` ostavljamo van radnih ekrana, a zadržavamo obrazac lista–detalj. Vizuelni potpis treba potvrditi i na gusto popunjenom ekranu, ne samo na ulaznom naslovu.
 
 | Uloga | Prijedlog | Primjena |
 | --- | --- | --- |
-| Okvir | `#172C43` | Stalna navigacija, kontekst partije, podloga za mapu |
-| List | `#F3EEE3` | Glavno čitanje i rad u civilnim prostorima |
-| Svijetla podloga | `#FCF8EE` | Odabrani dosije, polje i površina forme |
-| Tinta | `#202E3C` | Tekst i podaci na svijetloj podlozi |
-| Prigušena tinta | `#495B6B` | Sekundarni podaci na listu |
-| Primarna radnja | `#244E73` s tekstom `#FCF8EE` | Jedna primarna radnja u radnom kontekstu |
-| Aktivna oznaka i fokus | `#9E472C` na listu, `#E6A884` u okviru | Fokus, oznaka odabranog reda i potpisni akcent |
-| Statusi na listu | Dobro `#245D4B`, pažnja `#795119`, opasnost `#8F3033` | Svaki status ima naziv, a boje države ostaju scenarijske |
+| Okvir | `#131211` | Navigacija i kontekst partije |
+| Radna podloga | `#191816` | Tamni grafit za glavne stranice |
+| Odabrana površina | `#25221F` | Dosije, radna sekcija, forma |
+| Tinta | `#F1E7D9` | Tekst na tamnoj podlozi |
+| Prigušena tinta | `#C5B9AC` | Sekundarni podaci |
+| Primarna radnja | `#E28C63` s tekstom `#201610` | Jedna primarna komanda u radnom kontekstu |
+| Fokus i izbor | `#F0A77F` | Fokus, odabrani red i aktivna oblast |
+| Statusi | Dobro `#ACD0A5`, pažnja `#E8BD78`, opasnost `#FFA8A4` | Svaki status ima naziv. Boje država i karte zadržavaju značenje iz scenarija. |
 
-Na ravnim podlogama proračun za tintu na listu iznosi 11,96:1, prigušenu tintu 6,07:1 i tekst na glavnoj radnji 8,21:1. Obrasci, stvarni fokus i izvedene teme ponovo se mjere u implementaciji.
+Parovi osnovnog teksta, pomoćnog teksta i primarne radnje prelaze 4,5:1 u proračunu ravnih podloga. Stvarne forme, mapa, fokus i izvedene teme ponovo se mjere pri implementaciji.
 
-Za Standardnu temu predložena veličina radnog teksta je 15 px uz prored oko 1,45, tabele 14 px i naslovi stranica 30–42 px na desktopu. Naslovi nose serif, radne kontrole i brojevi sans s tabularnim ciframa. Kandidati su lokalni Source Serif 4 i IBM Plex Sans. IBM Plex Sans ulazi tek poslije provjere licence, mase i slova srpske latinice. Uzorak koristi lokalne postojeće fontove gdje su dostupni. Kratke oznake nisu dekorativni nadnaslovi, a informacija o statusu ima tekst i po potrebi ikonu. Roza dobija zasebno izvedene boje papira i okvira, s istim mjerama za kontrast i fokus. Igra i fontovi ostaju samostalni na LAN-u.
+Za Standardnu temu predložena veličina radnog teksta je 15 px uz prored oko 1,45, tabele 14 px i naslovi stranica 30–42 px na desktopu. Naslovi nose serif, radne kontrole i brojevi sans s tabularnim ciframa. Kandidati su lokalni Source Serif 4 i IBM Plex Sans. IBM Plex Sans ulazi tek poslije provjere licence, mase i slova srpske latinice. Uzorak koristi lokalne postojeće fontove gdje su dostupni. Kratke oznake nisu dekorativni nadnaslovi, a informacija o statusu ima tekst i po potrebi ikonu. Roza dobija zasebno izvedene tamne površine i akcente, s istim mjerama za kontrast i fokus. Igra i fontovi ostaju samostalni na LAN-u.
 
 Kretanje ima tri uloge. Brza radnja daje povratnu informaciju za 100–150 ms, inspektor čuva osjećaj odakle je otvoren kroz oko 180–240 ms, a jasno obilježen prelaz poteza može imati jedan izražajniji trenutak od oko 300–450 ms. Fokus, rezultat i poruka se prikazuju odmah. Operativni ekrani ne čekaju niz ulaznih animacija. Ulazni meni može imati miran originalni kartografski kadar.
 
