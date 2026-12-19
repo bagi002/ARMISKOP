@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { EmptyState, LoadingState, GameButton } from '../components/ui';
+import { ErrorState, LoadingState, GameButton } from '../components/ui';
 import { fetchSimulationById } from '../api/simulationsApi';
 import SimulationMarketView from '../components/SimulationMarketView';
 import useMarketBuyer from '../hooks/useMarketBuyer';
 import useProcurementMarket from '../hooks/useProcurementMarket';
 
 // Vojni market ugovora (REQ-SW-160..164, REQ-SW-171, REQ-SW-256): kupac i kartica se cuvaju u URL-u (?state=&tab=).
+// Učitavanje i greška sa "Pokušaj ponovo" i povratkom na Središte (REQ-SW-1050).
 function SimulationMarketPage() {
   const { simulationId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -23,13 +24,16 @@ function SimulationMarketPage() {
   const market = useProcurementMarket(simulationId, requestedState === 'none' ? '' : requestedState);
   const { buyers, buyerStateId, chooseBuyer } = useMarketBuyer(simulationId, requestedState, market.offersData?.buyers, selectBuyer);
 
-  useEffect(() => {
+  const loadSimulation = useCallback(() => {
     let isActive = true;
+    setSimulationError('');
     fetchSimulationById(simulationId)
       .then((response) => { if (isActive) setSimulation(response); })
       .catch((loadError) => { if (isActive) setSimulationError(loadError.message); });
     return () => { isActive = false; };
   }, [simulationId]);
+
+  useEffect(() => loadSimulation(), [loadSimulation]);
 
   const updateParams = (changes) => {
     const next = new URLSearchParams(searchParams);
@@ -42,14 +46,22 @@ function SimulationMarketPage() {
     fetchSimulationById(simulationId).then(setSimulation).catch(() => {});
   };
 
+  const retry = () => {
+    loadSimulation();
+    return market.reload();
+  };
+
   if (market.isLoading && !market.offersData) {
-    return <LoadingState message="Ucitavanje vojnog marketa..." />;
+    return <LoadingState message="Učitavanje vojnog marketa…" />;
   }
 
   if (!market.offersData || simulationError) {
     return (
-      <EmptyState title="Vojni market nije dostupan" message={market.error || simulationError || 'Doslo je do greske prilikom ucitavanja podataka.'}
-        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
+      <div className="market-command-page">
+        <ErrorState title="Vojni market nije učitan" message={market.error || simulationError || 'Podaci marketa nisu stigli sa servera.'}
+          onRetry={retry} isRetrying={market.isLoading}
+          action={<GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
+      </div>
     );
   }
 

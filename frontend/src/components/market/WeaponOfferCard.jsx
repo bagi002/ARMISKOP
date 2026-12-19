@@ -4,7 +4,7 @@ import { buildStatBars, categoryTone, isNewListing } from '../../utils/weaponCat
 import { Chip, GameButton, GamePanel } from '../ui';
 import WeaponCategoryArt from './WeaponCategoryArt';
 
-// Kartica ponude kita: slika kategorije, statistike, cijena i rok isporuke i dugme „Naruci“ (REQ-SW-256).
+// Kartica ponude kita: slika kategorije, statistike, cijena i rok isporuke i dugme „Naruči“ (REQ-SW-256).
 function OfferBadges({ offer, timeline }) {
   const adjustment = Number(offer.marketAdjustment ?? 0);
   return (
@@ -41,7 +41,7 @@ function SupplyOptions({ offer }) {
       <div className={`weapon-supply-row ${hasStock ? 'ready' : 'off'}`}>
         <span>Sa stanja</span>
         {hasStock ? <strong>{formatMoney(offer.stockPrice)}</strong> : <em>nema</em>}
-        <small>{hasStock ? `${formatInteger(offer.freeStock)} kom odmah` : 'prazno skladiste'}</small>
+        <small>{hasStock ? `${formatInteger(offer.freeStock)} kom odmah` : 'prazno skladište'}</small>
       </div>
       <div className={`weapon-supply-row ${offer.canProduce ? 'ready' : 'off'}`}>
         <span>Proizvodnja</span>
@@ -55,8 +55,8 @@ function SupplyOptions({ offer }) {
 function OrderButton({ offer, canRequest, onRequest }) {
   if (offer.unavailableReason) return <p className="weapon-card-blocked">{offer.unavailableReason}</p>;
   return (
-    <GameButton variant="primary" className="weapon-order-button" disabled={!canRequest} title={canRequest ? '' : 'Izaberi drzavu kupca'} onClick={() => onRequest(offer)}>
-      Naruci
+    <GameButton variant="primary" className="weapon-order-button" disabled={!canRequest} title={canRequest ? undefined : 'Izaberi državu kupca u zaglavlju marketa'} aria-label={`Naruči ${offer.name}`} onClick={() => onRequest(offer)}>
+      Naruči
     </GameButton>
   );
 }
@@ -79,7 +79,7 @@ function WeaponOfferCard({ offer, timeline, canRequest, onRequest }) {
           <Chip>{POSITION_LABELS[offer.position] ?? offer.position}</Chip>
           <Chip>{PHASE_LABELS[offer.phase] ?? offer.phase}</Chip>
           <Chip title="Borbeni poeni po jedinici">BP {formatInteger(offer.combatPoints)}</Chip>
-          {held > 0 ? <Chip tone="red" title="Jedinice zadrzane u otvorenim pregovorima">{formatInteger(held)} u pregovoru</Chip> : null}
+          {held > 0 ? <Chip tone="red" title="Jedinice zadržane u otvorenim pregovorima">{formatInteger(held)} u pregovoru</Chip> : null}
         </div>
         <StatBars offer={offer} />
         <SupplyOptions offer={offer} />

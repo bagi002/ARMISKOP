@@ -5039,7 +5039,7 @@ package "frontend/procurement" {
     +annex(contract, shiftTurns)
     +cancel(contract)
   }
-  class MarketBuyerBar
+  class MarketCommandHead
   class MarketOffersTab
   class MarketOffersTable
   class ContractRequestModal
@@ -5443,7 +5443,7 @@ package "backend/repositories (kompanije i nabavka)" {
 
 SimulationMarketPage --> UseProcurementMarketHook
 SimulationMarketPage --> SimulationMarketView
-SimulationMarketView --> MarketBuyerBar
+SimulationMarketView --> MarketCommandHead
 SimulationMarketView --> MarketOffersTab
 SimulationMarketView --> MarketNegotiationsTab
 SimulationMarketView --> MarketOverviewTab
@@ -6800,7 +6800,7 @@ class WeaponOfferCard256 <<React>> {
 }
 SimulationMarketPage --> UseMarketBuyer256
 UseMarketBuyer256 --> MultiplayerProvider228 : ownsState
-SimulationMarketView --> MarketBuyerBar
+SimulationMarketView --> MarketCommandHead
 MarketOffersTab --> MarketCategoryChips256
 MarketOffersTab --> WeaponOfferCard256 : prikaz Kartice
 MarketOffersTab --> MarketOffersTable : prikaz Tabela
@@ -13918,4 +13918,56 @@ MilitarySpendingStatisticsService1102 --> MilitarySpendingYearModel1100
 SimulationMilitarySpendingRepository1101 ..> MilitarySpendingYearModel1100 : kategorije grupe Vojska
 StatisticsMilitarySpendingPanel1103 ..> MilitarySpendingUi1104
 StatisticsOverviewPanel500 --> StatisticsMilitarySpendingPanel1103 : militarySpending
+' REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)
+class MarketScreenUi1050 <<module>> {
+  +buildBuyerFacts(buyer)
+  +buildTenderFacts(tender, timeline)
+  +describeTenderTitle(tender)
+}
+class TenderScreenUi1050 <<module>> {
+  +describeTenderStatus(status)
+  +buildTenderFilterTabs(tenders) / filterTenders(tenders, filter)
+  +buildNegotiationFilterTabs(negotiations) / filterNegotiations(negotiations, filter)
+  +resolveSelectedTender(tenders, requestedId)
+  +contractArmyLink(simulationId, armyId)
+}
+class MarketFormValidation1051 <<module>> {
+  +MARKET_FORM_LIMITS : kolicina 1..5000, avans 0..100 %, popust 0..20 %
+  +validateContractRequest(terms, target, {hasArmies})
+  +validateTenderForm(form, target, {hasArmies})
+  +validateCounterValue(parameter, value)
+  +withoutError(errors, key)
+}
+class UseInvalidFocus1051 <<hook>> {
+  +useInvalidFocus(formRef, attempt) : fokus na prvo aria-invalid polje
+}
+class ProcurementDetailHead1050 <<React>> {
+  +title, meta, status, actions, facts
+  +headingRef : fokus poslije radnje
+}
+class TenderList1050 <<React>> {
+  +tenders, selectedId, onSelect
+}
+class UseTenders1052 <<hook>> {
+  +isLoading, loadError : ucitavanje liste
+  +error, failedKey : greska radnje (create / award / cancel)
+  +cancel(tenderId) : potvrda igre (useConfirm)
+}
+SimulationMarketView --> MarketCommandHead : zaglavlje + GamePanel main (tabpanel)
+MarketCommandHead --> MarketScreenUi1050 : cinjenice kupca
+MarketScreenUi1050 --> TenderScreenUi1050 : statusi, filteri, izbor
+MarketTendersTab --> TenderList1050
+MarketTendersTab --> UseTenders1052
+MarketTendersTab --> MarketScreenUi1050 : filter, izbor tendera
+TenderCard --> ProcurementDetailHead1050
+NegotiationPanel --> ProcurementDetailHead1050
+ContractRequestForm --> ProcurementDetailHead1050 : pregled ponude
+ContractRequestForm --> MarketFormValidation1051
+TenderForm --> MarketFormValidation1051
+NegotiationCounterForm --> MarketFormValidation1051
+ContractRequestForm ..> UseInvalidFocus1051
+TenderForm ..> UseInvalidFocus1051
+NegotiationCounterForm ..> UseInvalidFocus1051
+ArmyTenderPanel --> UseTenders1052
+MarketNegotiationsTab --> MarketScreenUi1050 : filter Otvoreni / Zatvoreni
 @enduml

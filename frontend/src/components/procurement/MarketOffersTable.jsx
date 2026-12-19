@@ -27,10 +27,10 @@ function offerColumns({ timeline, canRequest, onRequest }) {
       )
     },
     { key: 'companyName', label: 'Kompanija', sortable: true },
-    { key: 'listed', label: 'Na trzistu od', render: (offer) => <ListedCell offer={offer} timeline={timeline} /> },
+    { key: 'listed', label: 'Na tržištu od', render: (offer) => <ListedCell offer={offer} timeline={timeline} /> },
     { key: 'stats', label: 'ATK / DEF / HP', render: formatStats },
     { key: 'position', label: 'Pozicija · faza', render: (offer) => `${POSITION_LABELS[offer.position] ?? offer.position} · ${PHASE_LABELS[offer.phase] ?? offer.phase}` },
-    { key: 'stockPrice', label: 'Cena sa stanja', align: 'right', sortable: true, render: (offer) => (offer.freeStock > 0 ? formatMoney(offer.stockPrice) : '-') },
+    { key: 'stockPrice', label: 'Cijena sa stanja', align: 'right', sortable: true, render: (offer) => (offer.freeStock > 0 ? formatMoney(offer.stockPrice) : '-') },
     { key: 'price', label: 'Iz proizvodnje', align: 'right', sortable: true, render: (offer) => (offer.canProduce ? formatMoney(offer.price) : '-') },
     {
       key: 'marketAdjustment', label: 'Korekcija', align: 'right',
@@ -41,7 +41,7 @@ function offerColumns({ timeline, canRequest, onRequest }) {
       render: (offer) => (
         <>
           {formatInteger(offer.freeStock)}
-          {offer.negotiationHeldUnits > 0 ? <span className="ui-muted procurement-subline" title="Otvoreni pregovori se racunaju kao potpisane narudzbe">u pregovorima: {formatInteger(offer.negotiationHeldUnits)}</span> : null}
+          {offer.negotiationHeldUnits > 0 ? <span className="ui-muted procurement-subline" title="Otvoreni pregovori se računaju kao potpisane narudžbe">u pregovorima: {formatInteger(offer.negotiationHeldUnits)}</span> : null}
         </>
       )
     },
@@ -49,8 +49,8 @@ function offerColumns({ timeline, canRequest, onRequest }) {
     {
       key: 'action', label: 'Akcija',
       render: (offer) => (offer.unavailableReason ? <span className="ui-muted">{offer.unavailableReason}</span> : (
-        <GameButton size="small" disabled={!canRequest} onClick={() => onRequest(offer)} title={canRequest ? '' : 'Prvo izaberi drzavu kupca.'}>
-          Zatrazi ponudu
+        <GameButton size="small" disabled={!canRequest} onClick={() => onRequest(offer)} title={canRequest ? undefined : 'Prvo izaberi državu kupca.'} aria-label={`Zatraži ponudu: ${offer.name}`}>
+          Zatraži ponudu
         </GameButton>
       ))
     }
