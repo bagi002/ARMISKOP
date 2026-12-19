@@ -45,8 +45,11 @@ function useMapLayoutEditor({
     () => (enabled ? buildRequest(mode, entries, present, subdivision) : null),
     [enabled, mode, entries, present, subdivision]
   );
-  const { result, error, isComputing, requestKey } = useMapLayoutWorker(request);
+  const { result, error, errorKey, isComputing, requestKey } = useMapLayoutWorker(request);
   const isResultCurrent = Boolean(result && result.requestKey === requestKey);
+  // 'ready' tek kad su i dopunjeni položaji u stanju: oni idu u sačuvanu mapu (REQ-SW-1217).
+  const isSettled = isResultCurrent && !isComputing && Object.keys(result.anchors).every((key) => present.anchors[key]);
+  const hasFailed = Boolean(error) && !isComputing && errorKey === requestKey;
 
   useEffect(() => {
     if (!isResultCurrent || anchorsEqual(result.anchors, present.anchors)) return;
@@ -110,6 +113,7 @@ function useMapLayoutEditor({
     error,
     isComputing,
     isResultCurrent,
+    layoutStatus: isSettled ? 'ready' : (hasFailed ? 'failed' : 'computing'),
     actions,
     canUndo: history.past.length > 0,
     canRedo: history.future.length > 0,

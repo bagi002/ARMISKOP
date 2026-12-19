@@ -9,10 +9,13 @@ const NO_NOTICE = Object.freeze({ type: '', text: '', kind: '', target: null });
 // Čuvanje u editoru mapa (REQ-SW-585, REQ-SW-1061). `mapId` je moja mapa (PUT); null pravi novu mapu (POST).
 // Prepreka prije slanja vraća svoje mjesto (`onBlocked`), a greška servera ostavlja nacrt netaknut.
 // Uređivanje je dozvoljeno i dok zahtjev traje (REQ-SW-1202): sačuvano je samo ono što je poslato, a nova mapa dobija
-// svoju adresu bez ponovnog montiranja editora (`sessionKey`).
+// svoju adresu bez ponovnog montiranja editora (`sessionKey`). Ako raspored nije izračunat, čuvanje ga zatraži i
+// sačeka (REQ-SW-1217), pa šalje nacrt kakav je tada.
 function useMapEditorSave({ draft, mapId, sessionKey, obstacle, onBlocked }) {
   const navigate = useNavigate();
   const [isSaving, setSaving] = useState(false);
+  // { asNew } dok čuvanje čeka raspored.
+  const [waiting, setWaiting] = useState(null);
   const [notice, setNotice] = useState(NO_NOTICE);
   const isInFlight = useRef(false);
   const isMounted = useRef(false);
@@ -36,13 +39,7 @@ function useMapEditorSave({ draft, mapId, sessionKey, obstacle, onBlocked }) {
   }, [obstacle.message, obstacle.target]);
 
   // "Sačuvaj kao novu" ne dira otvorenu mapu: pravi novu i nastavlja rad na njoj.
-  const persist = useCallback(async ({ asNew }) => {
-    if (isInFlight.current) return false;
-    if (obstacle.message) {
-      setNotice({ type: 'error', text: obstacle.message, kind: 'obstacle', target: obstacle.target });
-      onBlocked(obstacle.target);
-      return false;
-    }
+  const send = useCallback(async ({ asNew }) => {
     const targetId = asNew ? null : recordId.current;
     isInFlight.current = true;
     setSaving(true);
@@ -66,7 +63,35 @@ function useMapEditorSave({ draft, mapId, sessionKey, obstacle, onBlocked }) {
       isInFlight.current = false;
       setSaving(false);
     }
-  }, [draft, navigate, obstacle, onBlocked, sessionKey]);
+  }, [draft, navigate, sessionKey]);
+
+  const persist = useCallback(async ({ asNew }) => {
+    if (isInFlight.current) return false;
+    if (obstacle.message) {
+      setNotice({ type: 'error', text: obstacle.message, kind: 'obstacle', target: obstacle.target });
+      onBlocked(obstacle.target);
+      return false;
+    }
+    if (draft.layoutStatus === 'ready') return send({ asNew });
+    isInFlight.current = true;
+    setSaving(true);
+    setNotice(NO_NOTICE);
+    draft.requestLayout(true);
+    setWaiting({ asNew });
+    return false;
+  }, [draft, obstacle, onBlocked, send]);
+
+  // Čekanje se završava slanjem, preprekom nastalom u međuvremenu ili greškom rasporeda.
+  useEffect(() => {
+    if (!waiting || (!obstacle.message && draft.layoutStatus === 'computing')) return;
+    isInFlight.current = false;
+    setSaving(false);
+    setWaiting(null);
+    draft.requestLayout(false);
+    if (!obstacle.message && draft.layoutStatus === 'failed') {
+      setNotice({ type: 'error', text: describeSaveError(draft.layoutError), kind: 'save', target: null });
+    } else persist(waiting);
+  }, [waiting, draft, obstacle.message, persist]);
 
   return {
     isSaving,

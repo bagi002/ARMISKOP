@@ -80,14 +80,13 @@ test('tijelo za cuvanje nosi ime, opis, godinu, drzave sa bojama i raspored', ()
 });
 
 test('prepreke za raspored i cuvanje', () => {
-  const ok = { name: 'M', statesForSubmit: [{}, {}], detailsComplete: true, hasTerritory: true, duplicateCityName: null, mapReady: true };
+  const ok = { name: 'M', statesForSubmit: [{}, {}], detailsComplete: true, hasTerritory: true, duplicateCityName: null };
   assert.equal(describeDraftProblem(ok), '');
   assert.match(describeDraftProblem({ ...ok, statesForSubmit: [{}] }), /dvije/);
   assert.match(describeDraftProblem({ ...ok, detailsComplete: false }), /Popuni/);
   assert.equal(describeDraftProblem({ ...ok, name: '', forStep: 'layout' }), '', 'za raspored ime mape nije potrebno');
   assert.match(describeDraftProblem({ ...ok, name: ' ' }), /ime/);
   assert.match(describeDraftProblem({ ...ok, duplicateCityName: 'Grad' }), /Grad/);
-  assert.match(describeDraftProblem({ ...ok, mapReady: false }), /računa/);
 });
 
 test('biblioteka: svaka mapa se uredjuje, ugradjena kao osnova nove; brise se samo moja; moje mape prve', () => {

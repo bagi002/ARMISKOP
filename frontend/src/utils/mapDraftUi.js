@@ -106,14 +106,13 @@ function buildMapSavePayload({ name, description, startYear, statesForSubmit, co
 }
 
 // Prva prepreka za čuvanje ili za prelazak na raspored i mjesto gdje se ispravlja (REQ-SW-1061);
-// prazna poruka znači da je sve u redu.
-function resolveDraftObstacle({ name, statesForSubmit, detailsComplete, hasTerritory, duplicateCityName, mapReady, forStep = 'save' }) {
+// prazna poruka znači da je sve u redu. Raspored koji se još računa nije prepreka: čuvanje ga sačeka (REQ-SW-1217).
+function resolveDraftObstacle({ name, statesForSubmit, detailsComplete, hasTerritory, duplicateCityName, forStep = 'save' }) {
   if (statesForSubmit.length < 2) return { message: 'Mapa mora imati najmanje dvije države.', target: 'states' };
   if (!detailsComplete) return { message: 'Popuni ime, budžet i teritoriju svake države (i članica konfederacija).', target: 'states' };
   if (!hasTerritory) return { message: 'Bar jedna država mora imati teritoriju.', target: 'states' };
   if (forStep === 'layout') return { message: '', target: null };
   if (duplicateCityName) return { message: `Dva grada ne mogu imati isto ime („${duplicateCityName}“).`, target: 'cities' };
-  if (!mapReady) return { message: 'Raspored mape se još računa.', target: null };
   if (!name.trim()) return { message: 'Mapa mora imati ime.', target: 'name' };
   return { message: '', target: null };
 }

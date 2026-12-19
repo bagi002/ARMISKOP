@@ -58,13 +58,12 @@ test('Esc: dijalog ima prednost, polje prvo gubi fokus, držana tipka ne izlazi'
 });
 
 test('prepreke za čuvanje znaju gdje se ispravljaju, a greška servera čuva nacrt', () => {
-  const ok = { name: 'M', statesForSubmit: [{}, {}], detailsComplete: true, hasTerritory: true, duplicateCityName: null, mapReady: true };
+  const ok = { name: 'M', statesForSubmit: [{}, {}], detailsComplete: true, hasTerritory: true, duplicateCityName: null };
   assert.deepEqual(resolveDraftObstacle(ok), { message: '', target: null });
   assert.equal(resolveDraftObstacle({ ...ok, detailsComplete: false }).target, 'states');
   assert.equal(resolveDraftObstacle({ ...ok, duplicateCityName: 'Grad' }).target, 'cities');
   assert.match(resolveDraftObstacle({ ...ok, duplicateCityName: 'Grad' }).message, /„Grad“/);
   assert.equal(resolveDraftObstacle({ ...ok, name: ' ' }).target, 'name');
-  assert.equal(resolveDraftObstacle({ ...ok, mapReady: false }).target, null);
   assert.deepEqual(resolveObstacleAction('cities'), { kind: 'step', key: 'cities', label: 'Otvori korak „Gradovi“' });
   assert.equal(resolveObstacleAction('name').kind, 'field');
   assert.equal(resolveObstacleAction(null), null);
