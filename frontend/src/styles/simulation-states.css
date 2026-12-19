@@ -10,10 +10,6 @@
   flex-wrap: wrap;
 }
 
-.states-legend p {
-  margin: 0;
-}
-
 .states-toolbar {
   display: flex;
   justify-content: flex-end;
@@ -21,6 +17,7 @@
   flex-wrap: wrap;
 }
 
+.states-legend p,
 .states-toolbar p {
   margin: 0;
 }
