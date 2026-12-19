@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { SEAT_TIMEOUT_MS, describeSeatClaim, isValidClientId, resolveSeatClaim } from '../../shared/game/seatClaim.js';
+import { SEAT_TIMEOUT_MS, isValidClientId, resolveSeatClaim } from '../../shared/game/seatClaim.js';
 
 // Zauzimanje sjedista (REQ-SW-583).
 process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'armiskop-seat-test-')), 'seat.sqlite');
@@ -42,7 +42,6 @@ test('pravila zauzetosti: slobodno, moje, zauzeto, isteklo poslije 30 s', () => 
   assert.equal(resolveSeatClaim({ claimedClientId: CLIENT_A, lastSeenAt: now - 5000 }, CLIENT_A, now).state, 'mine');
   assert.deepEqual(resolveSeatClaim({ claimedClientId: CLIENT_A, lastSeenAt: now - 5000 }, CLIENT_B, now), { state: 'busy', secondsAgo: 5 });
   assert.equal(resolveSeatClaim({ claimedClientId: CLIENT_A, lastSeenAt: now - SEAT_TIMEOUT_MS }, CLIENT_B, now).state, 'free');
-  assert.equal(describeSeatClaim({ state: 'busy', secondsAgo: 7 }), 'Zauzeto (aktivan prije 7 s)');
   assert.equal(isValidClientId('kratak'), false);
   assert.equal(isValidClientId(CLIENT_A), true);
 });

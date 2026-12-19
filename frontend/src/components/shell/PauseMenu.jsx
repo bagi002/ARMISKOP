@@ -11,7 +11,7 @@ const PAUSE_ITEMS = Object.freeze([
   { key: 'tutorial', label: 'Tutorijal', detail: 'Vođeni obilazak ekrana partije' },
   { key: 'support', label: 'Podrška', detail: 'Bug, unapređenje ili predlog' },
   { key: 'settings', label: 'Podešavanja', detail: 'Tema i kretanje' },
-  { key: 'seat', label: 'Promijeni igrača', detail: 'Napusti sjedište i izaberi drugo' },
+  { key: 'seat', label: 'Promijeni igrača', detail: 'Napusti mjesto i izaberi drugog igrača' },
   { key: 'load', label: 'Učitaj partiju', detail: 'Sve sačuvane partije', to: '/simulations' },
   { key: 'menu', label: 'Glavni meni', detail: 'Izlazak iz partije', to: '/' }
 ]);
