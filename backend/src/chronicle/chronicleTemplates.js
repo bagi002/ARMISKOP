@@ -1,4 +1,5 @@
 import { pickVariant } from './chronicleFormat.js';
+import { armedGroupsEventLinks, armedGroupsTemplates } from './chronicleArmedGroupsTemplates.js';
 import { diplomacyEventLinks, diplomacyTemplates } from './chronicleDiplomacyTemplates.js';
 import { economyEventLinks, economyTemplates } from './chronicleEconomyTemplates.js';
 import { marketEventLinks, marketTemplates } from './chronicleMarketTemplates.js';
@@ -30,6 +31,7 @@ const TEMPLATE_GROUPS = [
   { templates: worldTemplates, links: worldEventLinks },
   { templates: trendTemplates, links: trendEventLinks },
   { templates: militaryTemplates, links: militaryEventLinks },
+  { templates: armedGroupsTemplates, links: armedGroupsEventLinks },
   { templates: industryTemplates, links: industryEventLinks },
   { templates: factoryTemplates, links: factoryEventLinks },
   { templates: financeTemplates, links: financeEventLinks },

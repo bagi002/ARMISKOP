@@ -1,4 +1,5 @@
 import { buildChronicleEdition } from '../../chronicle/chronicleEditionPolicy.js';
+import { neutralizeExileMilitaryEvents } from '../../chronicle/chronicleExileNews.js';
 import { STREAK_LOOKBACK, applyEventStreaks } from '../../chronicle/chronicleStreaks.js';
 import { applyWartimeBonus } from '../../chronicle/chronicleWartimeBonus.js';
 import {
@@ -45,7 +46,8 @@ async function generateChronicleEdition(simulationId) {
   ];
   const changeEvents = await collectChronicleChangeEvents(simulationId, turn.turnNumber, previousSnapshot, snapshot);
   const history = await listChronicleEventHistory(simulationId, turn.turnNumber - STREAK_LOOKBACK, turn.turnNumber - 1);
-  const streakEvents = applyEventStreaks([...sourceEvents, ...changeEvents], history, turn.turnNumber);
+  const publicEvents = neutralizeExileMilitaryEvents([...sourceEvents, ...changeEvents], snapshot, turn.turnNumber);
+  const streakEvents = applyEventStreaks(publicEvents, history, turn.turnNumber);
   await insertChronicleEvents(simulationId, turn.turnNumber, applyWartimeBonus(streakEvents, snapshot?.world?.activeWars));
 
   const edition = buildChronicleEdition({

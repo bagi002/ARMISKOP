@@ -17710,6 +17710,34 @@
     svoja država u egzilu i dalje se vidi i otvara. Transfer budžeta i pregled dugova koriste sve države, pa se tok
     igre ne mijenja.
 
+- id: REQ-SW-1160
+  name: Hronika ne otkriva vladu u egzilu u vojnim vijestima
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #546 (podjela #506). Dopuna REQ-SW-277. Na jednom mjestu, u generateChronicleEdition prije serija i upisa
+    događaja, chronicleExileNews.neutralizeExileMilitaryEvents(events, snapshot, turnNumber) obrađuje sve događaje
+    izdanja. Vlada u egzilu je država iz snimka hronike koja nije u controlledStateIds i nije pripojena
+    (unifiedStateIds); snimak bez mape nema egzil. Vijesti o jačanju njene vojske (arsenal_buildup, army_formed,
+    units_activated, army_growth) zamjenjuju se jednim događajem armed_groups_sighted po području, bez ID-ja i imena
+    vlade u egzilu. Ostale vojne vijesti u kojima je vlada u egzilu država ili prethodnik (arsenal_losses,
+    army_disbanded, army_decline, category_leader, turn_top_growth i leader_change za armyPoints) se ne objavljuju.
+    Nevojne vijesti i vijest o ustanku ostaju iste. Pravilo važi u svim modovima jer je hronika javna; mehanike
+    egzila, tabele i statistika se ne mijenjaju.
+
+- id: REQ-SW-1161
+  name: Neutralna vijest o naoružanim grupama i švercu naoružanja
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #546. Događaj armed_groups_sighted (rubrika "Ratovi", važnost 35) nosi područje djelovanja: države koje
+    drže okupirane gradove vlade u egzilu (occupiedFromStateId) i do tri najveća takva grada. Šablon
+    chronicleArmedGroupsTemplates daje naslov "Zabilježen šverc naoružanja: <područje>" (rast arsenala) ili
+    "Primijećene naoružane grupe: <područje>" (nova vojska, aktivirane jedinice, rast vojske), telo "Na području
+    države X ..." bez pominjanja vlade u egzilu i detalj "Područje: <gradovi>". Bez okupiranih gradova vijest govori
+    o okupiranim teritorijama. Linkovi vode samo ka državama područja. Više vlada u egzilu na istom području daje
+    jednu vijest.
+
 - id: REQ-SW-1130
   name: Završna provjera migracije na Politički atlas
   status: In Review

@@ -14021,4 +14021,15 @@ class ContinueSimulationUi1131 <<module continueSimulationUi.js>> {
 ArmyStructureApi1130 --> ArmyRequest1130
 ArmyStructureApi1130 ..> ArmyWeaponStackApi1130 : re-export
 ArmyWeaponStackApi1130 --> ArmyRequest1130
+' REQ-SW-1160 / REQ-SW-1161: neutralne vijesti o naoruzavanju vlade u egzilu (#546)
+class ChronicleExileNews1160 <<module>> {
+  +resolveSnapshotExileIds(snapshot): Set
+  +neutralizeExileMilitaryEvents(events, snapshot, turnNumber): Event[]
+}
+class ChronicleArmedGroupsTemplates1161 <<module>> {
+  +armedGroupsTemplates.armed_groups_sighted
+  +armedGroupsEventLinks(type, payload)
+}
+SimulationChronicleService238 --> ChronicleExileNews1160 : prije serija i upisa
+ChronicleTemplates241 --> ChronicleArmedGroupsTemplates1161
 @enduml
