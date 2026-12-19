@@ -4079,4 +4079,13 @@ DeskState625 --> DeskParts625
 DeskShell625 --> DeskScope625 : stil okvira
 DeskScope625 --> DeskPortals625 : kontekst ili zahtjev za potvrdu
 DeskScope625 --> DeskAssets625 : tokeni unutar opsega
+
+' REQ-SW-1286: provjere i povratak parcijalnog izdanja (#641)
+component "Zajedničke UI provjere\nnpm run test:ui-release" as UiChecks641
+component "Uporedna proba\nv2.0.0 i kandidat na istoj partiji" as UiTrial641
+component "Zapis na GitHub tiketu\nopseg, dokaz, povratak i ljudsko odobrenje" as UiEvidence641
+UiChecks641 --> UiEvidence641 : rezultati i commit
+UiTrial641 --> UiEvidence641 : izgled, režimi, veza i mjerenja
+UiTrial641 --> UiKitPage571 : demonstracija povratka u razvoju
+UiEvidence641 ..> DeskModules625 : izdanje za povratak izostavlja pogođeni modul
 @enduml
