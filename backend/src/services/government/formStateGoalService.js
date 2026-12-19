@@ -4,6 +4,7 @@ import { findMemberRules } from '../../repositories/confederation/confederationR
 import { findConfederationOfState } from '../../repositories/confederationMembershipRepository.js';
 import { all } from '../../config/database.js';
 import { listActiveStateGoals } from '../../repositories/government/nationalGoalRepository.js';
+import { loadSponsorFunding } from '../../repositories/nationality/kinMovementRepository.js';
 import { loadFinanceState } from '../finance/financeContext.js';
 import {
   foundExileGovernment,
@@ -54,6 +55,29 @@ async function loadReadyHostIds(simulationId, stateId, hostIds) {
   return ready;
 }
 
+// Sve vlade u egzilu koje drzava vodi, sa dosadasnjim uplatama i metama ustanka (REQ-SW-950).
+async function loadExileMovements(simulationId, stateId, situation, goals) {
+  const directed = situation.movements.filter((movement) => movement.isExile && movement.canDirect);
+  if (!directed.length) return [];
+  const funding = await loadSponsorFunding(simulationId, stateId);
+  const nameKey = (name) => String(name ?? '').trim().toLocaleLowerCase('sr');
+  const result = [];
+  for (const movement of directed) {
+    const goal = goals.find((entry) => entry.kind === 'form_state' && nameKey(entry.params?.formedStateName) === nameKey(movement.name));
+    let uprisingTargets = [];
+    try {
+      const baseShare = goal ? uprisingShareForGoal(goal) : SPONSORED_UPRISING_SHARE;
+      uprisingTargets = (await loadUprisingContext(simulationId, movement.id, { baseShare })).targets;
+    } catch {
+      uprisingTargets = [];
+    }
+    result.push({
+      id: movement.id, name: movement.name, hostStateId: movement.hostStateId, funded: funding.get(movement.id) ?? 0, uprisingTargets
+    });
+  }
+  return result;
+}
+
 async function planForState(simulationId, stateId) {
   const goals = await refreshCompletedGoals(simulationId, stateId);
   if (!goals.some((goal) => goal.kind === 'form_state' || goal.kind === 'protect_kin')) return null;
@@ -68,38 +92,18 @@ async function planForState(simulationId, stateId) {
   const finance = await loadFinanceState(simulationId, stateId);
   const foreignBalance = finance?.foreignBalance ?? 0;
   const foreignMandatory = finance?.foreignMandatory ?? 0;
-  let uprisingTargets = [];
-  if (situation.activeMovement) {
-    try {
-      const goal = goals.find((entry) => entry.kind === 'form_state'
-        && String(entry.params?.formedStateName ?? '').toLocaleLowerCase('sr')
-          === String(situation.activeMovement.name).toLocaleLowerCase('sr'));
-      const baseShare = goal ? uprisingShareForGoal(goal) : SPONSORED_UPRISING_SHARE;
-      uprisingTargets = (await loadUprisingContext(simulationId, situation.activeMovement.id, { baseShare })).targets;
-    } catch {
-      uprisingTargets = [];
-    }
-  }
+  const movements = await loadExileMovements(simulationId, stateId, situation, goals);
   return planFormStateKinAction({
     goals,
     stateNameKeys: await loadStateNameKeys(simulationId),
-    // AI drzava i dalje vodi jednu vladu u egzilu; vise vlada (po jurisdikciji) bira samo igrac (Issue #272).
-    foundBlocker: situation.foundBlocker
-      ?? (situation.activeMovement ? `Vec finansiras vladu u egzilu ${situation.activeMovement.name}.` : null),
-    activeMovement: situation.activeMovement
-      ? {
-        id: situation.activeMovement.id,
-        name: situation.activeMovement.name,
-        hostStateId: situation.activeMovement.hostStateId
-      }
-      : null,
+    foundBlocker: situation.foundBlocker,
+    movements,
     foreignBalance,
     foreignMandatory,
-    uprisingTargets,
     hostCandidates: hosts,
     readyHostIds: await loadReadyHostIds(simulationId, stateId, [
       ...goals.filter((goal) => goal.kind === 'form_state').map((goal) => Number(goal.params?.hostStateId)),
-      Number(situation.activeMovement?.hostStateId)
+      ...movements.map((movement) => Number(movement.hostStateId))
     ].filter((id) => Number.isInteger(id) && id > 0))
   });
 }

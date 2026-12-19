@@ -4850,6 +4850,7 @@ note over NextTurnService
   Scenario stateGoals -> simulation_state_goals (+ goal_schedules) pri startu.
   Na kraj godine: applyStateGoalScheduleTurn, pa applyFormStateGoalTurn
   (AI found/fund/uprising za form_state/protect_kin).
+  REQ-SW-950: vise vlada u egzilu; uplata ide po prioritetu cilja i dosadasnjim uplatama (Kosovo 3 : Ilirida 1).
   REQ-SW-809: od 1990 raspored Hrvatske zadržava cilj Herceg Bosna i poslije 1995.
   Teznja independence != instant izlazak.
   AI faze citaju resolveGoalBias (GOAL_LEAN); GM vidi listu na Vladi.

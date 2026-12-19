@@ -20,6 +20,17 @@ async function listKinMovements(simulationId, sponsorStateId) {
   }));
 }
 
+// Dosadasnje uplate sponzora svakoj vladi u egzilu: Map(movementId -> EUR) (REQ-SW-950).
+async function loadSponsorFunding(simulationId, sponsorStateId) {
+  const rows = await all(
+    `SELECT t.to_state_id AS id, SUM(t.principal_amount) AS amount FROM simulation_state_budget_transfers t
+     INNER JOIN simulation_kin_movements k ON k.movement_state_id = t.to_state_id AND k.sponsor_state_id = t.from_state_id
+     WHERE t.simulation_id = ? AND t.from_state_id = ? AND t.transfer_mode = 'grant' GROUP BY t.to_state_id;`,
+    [simulationId, sponsorStateId]
+  );
+  return new Map(rows.map((row) => [Number(row.id), Number(row.amount) || 0]));
+}
+
 // Vlade u egzilu (jos neapsorbovane) koje su osnovale ili sponzorisale date drzave - vide se bez magle (REQ-SW-803).
 async function listSponsoredMovementIds(simulationId, sponsorStateIds) {
   const ids = [...new Set((sponsorStateIds ?? []).map(Number))];
@@ -66,4 +77,4 @@ async function transferKinSponsorship(simulationId, hostId, absorbedId) {
   );
 }
 
-export { insertKinMovement, listKinMovements, listSponsoredMovementIds, transferKinSponsorship };
+export { insertKinMovement, listKinMovements, listSponsoredMovementIds, loadSponsorFunding, transferKinSponsorship };

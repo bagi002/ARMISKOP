@@ -13319,7 +13319,7 @@
 
 - id: REQ-SW-705
   name: AI potjera form_state i protect_kin preko vlade u egzilu
-  status: Finished
+  status: In Review
   refines: REQ-044
   description: >
     Za AI drzave (bez igraca) sa aktivnim form_state ili protect_kin,
@@ -13328,8 +13328,8 @@
     u hostStateId uz min. uplatu, (2) dopunsko finansiranje postojeceg pokreta,
     (3) sponzorisani ustanak u hostu kad ima dovoljno gradova sa udjelom
     nacionalnosti (jedinstven prag 35% kao REQ-SW-649/REQ-SW-707; AI nema
-    blazi prag od igraca). Jedan aktivan egzil po sponzoru — radi se najprioritetniji
-    neispunjeni form_state. protect_kin bez form_state samo finansira postojeci
+    blazi prag od igraca). Vise form_state ciljeva: po jedna vlada u egzilu za svaku
+    drzavu domacina, uz prednost viseg prioriteta (REQ-SW-950). protect_kin bez form_state samo finansira postojeci
     pokret i blago povecava militaryDesire / favor kin pokreta u grantovima.
     Igrac-kontrolisane drzave se ne diraju. Cilj form_state se complete-uje tek
     kad drzava tog imena drzi teritoriju (vlada u egzilu jos nije formirana
@@ -15307,8 +15307,8 @@
     druge titularne nacije. Ustanak u drzavi vodi prva sponzorova vlada sa
     jurisdikcijom nad njom (moze odbiti, REQ-SW-702); bez nje nastaje nova.
     Mete ustanka su sve drzave sa dovoljno sunarodnika, uz oznaku koja vlada
-    vodi ustanak. AI drzava (form_state, REQ-SW-705) i dalje vodi jednu vladu
-    u egzilu. UI: drzava dijaspore koja vec ima vladu je oznacena ("vlada:
+    vodi ustanak. AI drzava (form_state, REQ-SW-705) moze voditi po jednu vladu
+    u egzilu za svaki svoj cilj (REQ-SW-950). UI: drzava dijaspore koja vec ima vladu je oznacena ("vlada:
     naziv") i ne bira se, a pregled pokazuje broj vlada u egzilu.
 
 - id: REQ-SW-830
@@ -16874,3 +16874,18 @@
     rezervni sastav. Na mapi se holding cije su sve jedinice u sastavu prikazuje kao rezervni sastav ("Premjesti
     u grad", klik i van grada). Odgovor (reserveCities) nosi gradove, a panel ih prikazuje. General (AI) radi
     kao do sada.
+
+- id: REQ-SW-950
+  name: Albanija finansira Kosovo i Iliridu kroz vise vlada u egzilu
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #463. U scenariju Balkan 1950 Albanija od 1997. ima dva cilja form_state: Republika Kosovo u Srbiji
+    (prioritet 1) i Republika Ilirida u Makedoniji (prioritet 3: Tetovo, Gostivar, Debar, Kicevo). Ciljevi traju i
+    poslije 2008. dok se ne ispune. U scenariju Balkan 1997 cilj je samo Kosovo, jer Makedonija na toj mapi nema
+    grad sa dovoljno Albanaca za ustanak. AI drzava sa vise ciljeva form_state vodi po jednu vladu u egzilu za
+    svaku drzavu domacina, i dalje uz jednu akciju po potezu. Uplatu dobija vlada (ili osnivanje nove) koja je,
+    srazmjerno prioritetu cilja, do sada dobila najmanje, pa Kosovo dobija trostruko vise od Iliride. Ustanak
+    nizeg cilja ceka dok kasa pokriva i ustanak viseg. Dok takav cilj ima svoju vladu u egzilu, zelja kase Spoljne
+    obaveze AI drzave raste za 5% gornje granice ciklusa. Postojeca partija dobija ciljeve skriptom
+    backend/scripts/addAlbanianGoals463.js.

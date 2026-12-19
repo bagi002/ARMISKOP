@@ -7,7 +7,7 @@ import {
 // AI potjera form_state / protect_kin preko vlade u egzilu (REQ-SW-705).
 // form_state: osnivanje imenovane vlade u hostu, finansiranje, pa ustanak.
 // protect_kin: finansira postojeci pokret; ne osniva bez form_state imena.
-// Jedan aktivan egzil po sponzoru (REQ-SW-649) — radi se najprioritetniji neispunjeni form_state.
+// Vise ciljeva: po jedna vlada u egzilu za svaku drzavu domacina, uz prednost viseg prioriteta (REQ-SW-950).
 // readyHostIds: domacini koji se vec odvajaju (van sponzorove KF ili clanica sa teznjom >= 70);
 // unutar mirne federacije AI ne osniva pokret niti dize ustanak (null = bez provjere).
 const FORM_STATE_HOST_DESIRE = 70;
@@ -49,73 +49,99 @@ function pickFundAmount(foreignBalance, mandatory = 0) {
   return Math.max(FUND_CHUNK_MIN, Math.floor(surplus * FUND_CHUNK_RATIO));
 }
 
+// Novac sponzora se dijeli po prioritetu cilja: prioritet 1 dobija trostruko vise od prioriteta 3 (REQ-SW-950).
+const UNMATCHED_PRIORITY = 5;
+
+// Pokreti sa svojim ciljem, po prioritetu. funded: dosadasnje uplate sponzora.
+function rankMovements(movements, goals, protect) {
+  return movements.map((movement) => {
+    const goal = goals.find((entry) => normalizeNameKey(entry.params.formedStateName) === normalizeNameKey(movement.name));
+    return { ...movement, goal, priority: goal ? Number(goal.priority) || 1 : UNMATCHED_PRIORITY, funded: Number(movement.funded) || 0 };
+  }).filter((movement) => movement.goal || protect).sort((left, right) => left.priority - right.priority);
+}
+
+// Ustanak nizeg cilja ne smije potrositi novac za ustanak viseg cilja.
+function planUprising(ranked, foreignBalance, isHostReady) {
+  let reserved = 0;
+  for (const movement of ranked) {
+    const targetId = Number(movement.hostStateId ?? movement.goal?.params?.hostStateId);
+    const target = (movement.uprisingTargets ?? []).find((entry) => Number(entry.stateId) === targetId && entry.cities?.length);
+    if (!target || !isHostReady(targetId)) continue;
+    const cost = resolveSponsoredUprisingCost(target.cities);
+    if ((Number(foreignBalance) || 0) >= reserved + cost) {
+      return {
+        type: 'uprising',
+        targetStateId: target.stateId,
+        movementStateId: movement.id,
+        name: movement.name,
+        amount: cost,
+        baseShare: movement.goal ? uprisingShareForGoal(movement.goal) : SPONSORED_UPRISING_SHARE,
+        reason: `Ustanak ${movement.name} u ${target.name}`
+      };
+    }
+    reserved += cost;
+  }
+  return null;
+}
+
+// Najprioritetniji cilj bez drzave i pokreta, sa spremnim domacinom u kome jos nema nase vlade.
+function planFounding({ forms, ranked, hostCandidates, isHostReady, surplusChunk }) {
+  const takenHosts = new Set(ranked.map((movement) => Number(movement.hostStateId)));
+  const goal = forms.find((entry) => isHostReady(entry.params.hostStateId) && !takenHosts.has(Number(entry.params.hostStateId)));
+  const host = goal && (hostCandidates ?? []).find((entry) => Number(entry.stateId) === Number(goal.params.hostStateId));
+  if (!host) return null;
+  return {
+    type: 'found',
+    name: String(goal.params.formedStateName).trim(),
+    hostStateId: Number(goal.params.hostStateId),
+    amount: Math.max(EXILE_GOVERNMENT_MIN_FUND, surplusChunk),
+    priority: Number(goal.priority) || 1,
+    funded: 0,
+    reason: `Osnivanje vlade u egzilu ${goal.params.formedStateName} u ${host.name}`
+  };
+}
+
 // Vraca jednu akciju po potezu: { type, ... } | null.
+// movements: [{ id, name, hostStateId, funded, uprisingTargets }] - vlade u egzilu koje drzava finansira.
 function planFormStateKinAction({
   goals = [],
   stateNameKeys = new Set(),
   foundBlocker = null,
-  activeMovement = null,
+  movements = [],
   foreignBalance = 0,
   foreignMandatory = 0,
-  uprisingTargets = [],
   hostCandidates = [],
   readyHostIds = null
 } = {}) {
   const allForms = formStateGoals(goals);
-  // Osniva se samo ime koje jos ne postoji; postojeci pokret i dalje pripada svom cilju (fokus prag, ustanak).
-  const forms = allForms.filter((goal) => !stateExists(goal.params.formedStateName, stateNameKeys));
-  const protect = hasProtectKin(goals);
+  const ranked = rankMovements(movements ?? [], allForms, hasProtectKin(goals));
   const isHostReady = (hostStateId) => !readyHostIds || readyHostIds.has(Number(hostStateId));
+  const uprising = planUprising(ranked, foreignBalance, isHostReady);
+  if (uprising) return uprising;
 
-  if (activeMovement) {
-    const matching = allForms.find((goal) => normalizeNameKey(goal.params.formedStateName) === normalizeNameKey(activeMovement.name));
-    const targetId = Number(activeMovement.hostStateId ?? matching?.params?.hostStateId);
-    const share = matching ? uprisingShareForGoal(matching) : SPONSORED_UPRISING_SHARE;
-    const target = (uprisingTargets ?? []).find((entry) => Number(entry.stateId) === targetId && entry.cities?.length);
-    if (target && (matching || protect) && isHostReady(targetId)) {
-      const cost = resolveSponsoredUprisingCost(target.cities);
-      if ((Number(foreignBalance) || 0) >= cost) {
-        return {
-          type: 'uprising',
-          targetStateId: target.stateId,
-          movementStateId: activeMovement.id,
-          name: activeMovement.name,
-          amount: cost,
-          baseShare: share,
-          reason: `Ustanak ${activeMovement.name} u ${target.name}`
-        };
-      }
-    }
-    if (matching || protect) {
-      const amount = pickFundAmount(foreignBalance, foreignMandatory);
-      if (amount > 0) {
-        return {
-          type: 'fund',
-          movementStateId: activeMovement.id,
-          amount,
-          reason: `Finansiranje vlade u egzilu ${activeMovement.name} (${amount} EUR)`
-        };
-      }
-    }
-    return null;
-  }
-
-  const next = forms.find((goal) => isHostReady(goal.params.hostStateId));
-  if (!next) return null;
-  if (foundBlocker) return null;
-  const hostStateId = Number(next.params.hostStateId);
-  if (!Number.isInteger(hostStateId) || hostStateId <= 0) return null;
-  const host = (hostCandidates ?? []).find((entry) => Number(entry.stateId) === hostStateId);
-  if (!host) return null;
-  const amount = Math.max(EXILE_GOVERNMENT_MIN_FUND, pickFundAmount(foreignBalance, foreignMandatory) || EXILE_GOVERNMENT_MIN_FUND);
-  if ((Number(foreignBalance) || 0) < amount) return null;
-  return {
-    type: 'found',
-    name: String(next.params.formedStateName).trim(),
-    hostStateId,
-    amount,
-    reason: `Osnivanje vlade u egzilu ${next.params.formedStateName} u ${host.name}`
-  };
+  const chunk = pickFundAmount(foreignBalance, foreignMandatory);
+  const known = new Set(ranked.map((movement) => normalizeNameKey(movement.name)));
+  // Osniva se samo ime koje jos ne postoji; postojeci pokret i dalje pripada svom cilju.
+  const forms = allForms.filter((goal) => !stateExists(goal.params.formedStateName, stateNameKeys)
+    && !known.has(normalizeNameKey(goal.params.formedStateName)));
+  const founding = foundBlocker ? null : planFounding({ forms, ranked, hostCandidates, isHostReady, surplusChunk: chunk });
+  const options = ranked.map((movement) => ({
+    type: 'fund',
+    movementStateId: movement.id,
+    amount: chunk,
+    priority: movement.priority,
+    funded: movement.funded,
+    reason: `Finansiranje vlade u egzilu ${movement.name} (${chunk} EUR)`
+  }));
+  if (founding) options.push(founding);
+  // Uplatu dobija onaj ko je, srazmjerno prioritetu cilja, do sada dobio najmanje.
+  const score = (option) => (option.funded + option.amount) * option.priority;
+  const [best] = options
+    .filter((option) => option.amount > 0 && (option.type === 'fund' || (Number(foreignBalance) || 0) >= option.amount))
+    .sort((left, right) => score(left) - score(right) || left.priority - right.priority);
+  if (!best) return null;
+  const { priority: _priority, funded: _funded, ...action } = best;
+  return action;
 }
 
 export {

@@ -2907,7 +2907,7 @@ component "scenario.stateGoals\n(normalize + editor + goalSchedule)" as StateGoa
 component "simulation_state_goals" as StateGoalsDb686
 component "simulation_state_goal_schedules" as StateGoalsSched704
 component "stateGoalScheduleService\n(godisnja zamjena AI)" as StateGoalsSchedSvc704
-component "formStateGoalService\n(found/fund/uprising)" as FormStateKin705
+component "formStateGoalService\n(found/fund/uprising; vise vlada u egzilu\npo prioritetu cilja, REQ-SW-950)" as FormStateKin705
 component "kinGovernmentService\n(REQ-SW-649)" as KinGov649
 component "nationalGoalPolicy\n(GOAL_LEAN bias)" as StateGoalsBias686
 component "foreign / premier / defense\n(soft lean; premier.war umanjuje napetost prema zasticenom bloku)" as StateGoalsAi686

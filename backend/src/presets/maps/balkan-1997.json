@@ -1548,18 +1548,29 @@
       ],
       "Albanija": [
         {
-          "kind": "protect_kin",
+          "kind": "form_state",
           "priority": 1,
-          "params": {}
+          "params": {
+            "formedStateName": "Republika Kosovo",
+            "hostStateName": "Srbija",
+            "cityNames": [
+              "Pristina"
+            ]
+          }
         },
         {
-          "kind": "economic_power",
+          "kind": "protect_kin",
           "priority": 2,
           "params": {}
         },
         {
-          "kind": "status_quo",
+          "kind": "economic_power",
           "priority": 3,
+          "params": {}
+        },
+        {
+          "kind": "status_quo",
+          "priority": 4,
           "params": {}
         }
       ],
