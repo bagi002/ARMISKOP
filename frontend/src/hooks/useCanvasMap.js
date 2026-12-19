@@ -14,10 +14,11 @@ function resolveFit(sceneRef, viewportRef) {
 // Jedinice (REQ-SW-351): onBoxSelect (Shift + okvir), onContextMenu (desni klik), focus { key, x, y }.
 // airRangePoints [{ x, y }]: baze izabrane avijacije ciji se domet uvijek crta (REQ-SW-357).
 // unitDepth: izabrana dubina jedinica (0-3 ili 'auto'), nezavisno od zuma (REQ-SW-490).
+// zone: zona odgovornosti izabrane formacije { path2d, color } (REQ-SW-1246).
 function useCanvasMap(scene, {
   fitKey, highlightKey = null, showCities = true, showDecor = true, showCityBorders = false, onSelect = null, onHoverChange = null, tool = null, overlay = null,
   minLayerRatio = 0, selectedUnitIds = null, onBoxSelect = null, onContextMenu = null, focus = null, airRangePoints = null,
-  unitDepth = null, pickOptions = null, initialCamera = null, onCameraChange = null
+  unitDepth = null, pickOptions = null, initialCamera = null, onCameraChange = null, zone = null
 }) {
   const rendererRef = useRef(null);
   const sceneRef = useRef(scene);
@@ -101,9 +102,9 @@ function useCanvasMap(scene, {
   }, [fitKey]);
 
   useEffect(() => {
-    optionsRef.current = { highlightKey, showCities, showDecor, showCityBorders, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth };
+    optionsRef.current = { highlightKey, showCities, showDecor, showCityBorders, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth, zone };
     rendererRef.current?.setOptions(optionsRef.current);
-  }, [highlightKey, showCities, showDecor, showCityBorders, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth]);
+  }, [highlightKey, showCities, showDecor, showCityBorders, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth, zone]);
 
   useEffect(() => {
     if (!canvasElement) return undefined;

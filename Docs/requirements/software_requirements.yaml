@@ -7334,6 +7334,29 @@
     se crta sa oznakom poteza dolaska. Tudje jedinice se vide, ali naredjenja
     daje samo vlasnik.
 
+- id: REQ-SW-1246
+  name: Zona odgovornosti formacije na mapi
+  status: In Review
+  refines: REQ-041
+  description: >
+    Klik na formaciju iznad bataljona (brigada, divizija, armija/korpus;
+    group_type holding sa nivoom naziva >= 1) na mapi simulacije iscrtava njenu
+    zonu odgovornosti: poluprozirna ispuna u boji drzave i obris, ispod oznaka
+    jedinica; panel izabrane jedinice pokazuje "Zona odgovornosti: <naziv>".
+    Bataljon, jedinica i izbor vise grupa nemaju zonu. Zona se racuna na
+    klijentu (shared/map responsibilityZones + zoneGrowth) iz jedinica mape i
+    kontrole celija (holderKeys): najvise formacije jedne drzave dijele sve
+    celije koje drzava drzi, a svaka formacija dijeli svoju zonu medju
+    direktnom djecom, rekurzivno. Podjela je ponderisani rast iz polozaja
+    djece (jedinica = njena celija, formacija = teziste celija njenih jedinica,
+    pomjereno na najblizu slobodnu celiju roditelja) brzinom sqrt(vojnika, ili
+    ljudi), pa jaca jedinica dobija vise; nedostizne celije (ostrva) dobija
+    najblize dijete. Dijete bez jedinica na mapi nema zonu, a ostala djeca
+    pokrivaju cijeli prostor roditelja. Svojstva: particija (bez preklapanja,
+    unija = zona roditelja), nista van roditelja, determinizam (ne zavisi od
+    redoslijeda ulaza). Magla rata vazi: zona tudje formacije racuna se samo iz
+    jedinica koje igrac vidi.
+
 - id: REQ-SW-352
   name: Lokacija jedinica na stranici vojske
   status: In Review
