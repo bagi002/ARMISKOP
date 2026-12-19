@@ -63,7 +63,7 @@ function buildStackColumns({ groupNameById, hideReadiness, isSaving, maxQuantity
   return [
     { key: 'name', label: 'Naoružanje', sortable: true, render: (stack) => <StackNameCell stack={stack} hideReadiness={hideReadiness} /> },
     { key: 'location', label: 'Lokacija', cellClassName: () => 'armyv3-stack-location', render: (stack) => <StackLocationCell stack={stack} groupNameById={groupNameById} /> },
-    numeric('quantity', 'Kolicina', (stack) => <StackQuantityCell stack={stack} maxQuantity={maxQuantity} />),
+    numeric('quantity', 'Količina', (stack) => <StackQuantityCell stack={stack} maxQuantity={maxQuantity} />),
     numeric('attack', 'ATK', (stack) => formatRoundedNumber(stack.attack ?? 0)),
     numeric('defense', 'DEF', (stack) => formatRoundedNumber(stack.defense ?? 0)),
     numeric('health', 'HELTH', (stack) => formatRoundedNumber(stack.health ?? 0)),

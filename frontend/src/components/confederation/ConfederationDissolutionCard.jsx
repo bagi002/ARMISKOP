@@ -86,7 +86,7 @@ function ConfederationDissolutionCard({ simulationId, state, onDone }) {
   };
   const submitProposal = async () => {
     const title = 'Pošalji uslove na glasanje';
-    if (await confirm({ title, message: 'Slanje ponude upisuje glas predlagača za ove uslove. Ako sve druge članice vodi AI, ishod se obračunava odmah.', confirmLabel: title })) {
+    if (await confirm({ title, message: 'Slanje ponude upisuje glas predlagača za ove uslove. Ako svim drugim članicama upravljaju njihove vlade, ishod se obračunava odmah.', confirmLabel: title })) {
       await act('propose');
     }
   };

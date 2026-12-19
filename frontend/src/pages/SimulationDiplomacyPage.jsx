@@ -49,12 +49,12 @@ function SimulationDiplomacyPage() {
   };
 
   if (diplomacy.error && !record) {
-    return <EmptyState title="Diplomatija nije dostupna" message={diplomacy.error} action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />;
+    return <EmptyState title="Diplomatija nije dostupna" message={diplomacy.error} action={<GameButton to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />;
   }
-  if (!record) return <LoadingState message="Ucitavanje diplomatije..." />;
+  if (!record) return <LoadingState message="Učitavanje diplomatije…" />;
 
   const actions = focusState && !readOnly ? (
-    <GameButton variant="primary" to={stateLink(focusState.id).path}>Posalji ponudu</GameButton>
+    <GameButton variant="primary" to={stateLink(focusState.id).path}>Pošalji ponudu</GameButton>
   ) : null;
 
   return (
@@ -63,17 +63,17 @@ function SimulationDiplomacyPage() {
         as="h1"
         eyebrow={`Diplomatija · potez ${record.turnNumber}`}
         title="Ministarstvo spoljnih poslova"
-        description="Odnosi -100 do +100, reputacija, sporazumi i ponude. Na ponudu odgovara drzava kojoj je upucena, a povlaci je posiljalac; nove ponude se salju iz kartice Odnosi na stranici drzave."
+        description="Odnosi -100 do +100, reputacija, sporazumi i ponude. Na ponudu odgovara država kojoj je upućena, a povlači je pošiljalac; nove ponude se šalju iz kartice Odnosi na stranici države."
         actions={actions}
       />
       <div className="dossier-toolbar">
         <label className="ministry-focus">
-          <span>{readOnly ? 'Pogled iz drzave' : 'Moja drzava'}</span>
+          <span>{readOnly ? 'Pogled iz države' : 'Moja država'}</span>
           <select className="dossier-select" value={focusId ?? ''} onChange={(event) => updateParams({ state: event.target.value })}>
             {options.map((state) => <option key={state.id} value={state.id}>{state.name}</option>)}
           </select>
         </label>
-        {readOnly ? <span className="dossier-count">samo za citanje</span> : null}
+        {readOnly ? <span className="dossier-count">samo za čitanje</span> : null}
       </div>
       <section className="dossier-tiles" aria-label="Diplomatski pokazatelji">
         {buildMinistryTiles({ cards, focusState, offers: record.offers, treaties: record.treaties }).map((tile) => (
@@ -86,7 +86,7 @@ function SimulationDiplomacyPage() {
       <GameTabPanels tabs={tabs} groupId={groupId} activeKey={activeTab}>
         <GamePanel className="ministry-panel">
           {activeTab === 'states' ? (
-            cards.length === 0 ? <EmptyState title="Nema drugih drzava" message="U partiji nema drugih drzava za diplomatiju." /> : (
+            cards.length === 0 ? <EmptyState title="Nema drugih država" message="U partiji nema drugih država za diplomatiju." /> : (
               <ul className="ministry-grid">
                 {cards.map((card) => {
                   const link = stateLink(card.id);

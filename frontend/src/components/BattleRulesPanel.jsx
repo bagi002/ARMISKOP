@@ -63,7 +63,7 @@ function BattleRulesPanel({ simulationId }) {
         </dl>
         {draft ? (
           <div className="ui-modal-actions">
-            <GameButton variant="primary" size="small" type="submit" disabled={isSaving}>Sacuvaj pravila</GameButton>
+            <GameButton variant="primary" size="small" type="submit" disabled={isSaving}>Sačuvaj pravila</GameButton>
             <GameButton variant="ghost" size="small" disabled={isSaving} onClick={() => setDraft(null)}>Odustani</GameButton>
           </div>
         ) : null}

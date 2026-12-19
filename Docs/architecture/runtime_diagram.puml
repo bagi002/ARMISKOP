@@ -6576,4 +6576,19 @@ StatesView547 -> Read547 : GET /simulations/:id
 Read547 --> StatesView547 : states[].isExile
 StatesView547 -> StatesView547 : listPlayerVisibleStates(states, {mode, ownsState})
 StatesView547 --> Player547 : tabela i pločice bez tuđih vlada u egzilu
+
+== REQ-SW-1131 / REQ-SW-1132: partija iz starije verzije i smanjeno kretanje (#491) ==
+actor "Igrac" as P1131
+participant "Glavni meni / Moje drzave" as Shell1131
+participant "continueSimulationUi / tutorialProgressUi" as Store1131
+participant "resolve* (URL)" as Url1131
+participant "ui-tokens.css" as Css1132
+P1131 -> Shell1131 : Nastavi (localStorage iz starije verzije)
+Shell1131 -> Store1131 : readLastSimulationId, readProgress
+Store1131 --> Shell1131 : obrisana / GM / ostecena vrijednost -> najnovija partija za igru, tutorijal se nudi
+P1131 -> Shell1131 : stari link (?tab=education, ?view=income, /economy, /my-state)
+Shell1131 -> Url1131 : normalizacija
+Url1131 --> Shell1131 : Narod, Tok novca + prihodi, Gradovi, Moja drzava
+P1131 -> Css1132 : sistem trazi smanjeno kretanje
+Css1132 --> P1131 : bez animacija i prelaza u cijeloj igri (isto kao data-motion=reduced)
 @enduml

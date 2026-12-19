@@ -12,13 +12,13 @@ function SimulationCompaniesPage() {
   const data = useCompaniesData(simulationId, companyId);
 
   if (data.isLoading && !data.industry) {
-    return <LoadingState message="Ucitavanje kompanija..." />;
+    return <LoadingState message="Učitavanje kompanija…" />;
   }
 
   if (!data.industry) {
     return (
-      <ErrorState title="Kompanije nisu dostupne" message={data.error || 'Doslo je do greske prilikom ucitavanja podataka.'}
-        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
+      <ErrorState title="Kompanije nisu dostupne" message={data.error || 'Došlo je do greške prilikom učitavanja podataka.'}
+        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
     );
   }
 

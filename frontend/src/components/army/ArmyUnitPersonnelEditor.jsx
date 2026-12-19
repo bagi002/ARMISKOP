@@ -46,7 +46,7 @@ function ArmyUnitPersonnelEditor({ unit, onSave }) {
         onKeyDown={(event) => { if (event.key === 'Enter') save(); }}
       />
       <GameButton variant="ghost" onClick={() => shift(50)} disabled={isSaving} aria-label="Više 50 ljudi">+50</GameButton>
-      <GameButton variant="ghost" onClick={() => setDraft(String(formation))} disabled={isSaving} title="Velicina po formaciji tipa jedinice">
+      <GameButton variant="ghost" onClick={() => setDraft(String(formation))} disabled={isSaving} title="Veličina po formaciji tipa jedinice">
         Formacija {formatRoundedNumber(formation)}
       </GameButton>
       {rifles >= PERSONNEL_LIMITS.min ? (

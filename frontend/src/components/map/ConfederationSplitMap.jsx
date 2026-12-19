@@ -41,7 +41,7 @@ function ConfederationSplitMap({ simulationId, stateId, baseColor, members, onLa
   const subdivision = useMemo(() => buildSubdivision(record, stateId), [record, stateId]);
   const territorial = members.filter((member) => member.territoryKm2 > 0);
 
-  if (status === 'loading') return <LoadingState message="Ucitavanje mape..." />;
+  if (status === 'loading') return <LoadingState message="Učitavanje mape…" />;
   if (status !== 'ready' || !subdivision) return null;
 
   return (

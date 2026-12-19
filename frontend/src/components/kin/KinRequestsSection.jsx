@@ -14,15 +14,15 @@ function KinRequestsSection({ simulationId, record, busy, onRequest }) {
   return (
     <div className="kin-section">
       <p className="ui-muted">
-        Drzave koje je tvoja drzava stvorila mozes u bilo kom potezu zamoliti da nesto urade. Nisu marionete: odlucuju po
-        odnosu sa tobom, zavisnosti (vlada u egzilu zavisi vise), cijeni zahtjeva, izgledima i tome koliko ih cesto trazis.
+        Države koje je tvoja država stvorila možeš u bilo kom potezu zamoliti da nešto urade. Nisu marionete: odlučuju po
+        odnosu sa tobom, zavisnosti (vlada u egzilu zavisi više), cijeni zahtjeva, izgledima i tome koliko ih često tražiš.
         Odbijanje kvari odnos, a ishod ide u istoriju odnosa i hroniku.
       </p>
       {requests.movements.length === 0 ? (
-        <p className="ui-muted">Nemas stvorenu drzavu koju vodi AI. Osnuj vladu u egzilu ili podrzi ustanak.</p>
+        <p className="ui-muted">Nemaš stvorenu državu kojom upravlja njena vlada. Osnuj vladu u egzilu ili podrži ustanak.</p>
       ) : (
         <>
-          <div className="uprising-targets" role="radiogroup" aria-label="Stvorena drzava">
+          <div className="uprising-targets" role="radiogroup" aria-label="Stvorena država">
             {requests.movements.map((entry) => (
               <button key={entry.movementStateId} type="button" role="radio" aria-checked={entry.movementStateId === option?.movementStateId}
                 className={`uprising-target ${entry.movementStateId === option?.movementStateId ? 'selected' : ''}`}

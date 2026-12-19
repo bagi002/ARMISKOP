@@ -90,8 +90,8 @@ function ConvertToConfederationModal({
     >
       <div className="modal-body">
         <p className="muted-text">
-          Holding zadrzava budzet i vojske. Rucno podijeli teritoriju na republike i odredi titularnu nacionalnost svake.
-          AI to ne radi — samo igrac (ili GM).
+          Holding zadržava budžet i vojske. Ručno podijeli teritoriju na republike i odredi titularnu nacionalnost svake.
+          Vlada države to ne radi sama — samo igrač (ili GM).
         </p>
 
         <div className="state-independence-form">
@@ -141,7 +141,7 @@ function ConvertToConfederationModal({
           })}
         </div>
 
-        {mapState.status === 'loading' ? <LoadingState message="Ucitavanje mape..." /> : null}
+        {mapState.status === 'loading' ? <LoadingState message="Učitavanje mape…" /> : null}
         {mapState.status === 'none' ? <p className="form-message error">Simulacija nema mapu.</p> : null}
         {mapState.status === 'error' ? <p className="form-message error">{mapState.error}</p> : null}
         {mapState.status === 'ready' && context && mapState.record ? (

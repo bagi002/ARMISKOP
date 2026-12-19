@@ -36,7 +36,7 @@ function ArmyWeaponDrawer({ stack, groupNameById, reserveGroupId = null, onClose
           {stack.isHoldingAggregated ? <small>Objedinjeno iz više izvora; akcija se primenjuje na sve.</small> : null}
         </p>
         <dl className="army-drawer-stats">
-          <Stat label="Kolicina" value={`${formatRoundedNumber(stack.quantity ?? 0)} kom`} strong />
+          <Stat label="Količina" value={`${formatRoundedNumber(stack.quantity ?? 0)} kom`} strong />
           <Stat label="Ukupno poena" value={formatRoundedNumber(resolveStackTotalPoints(stack))} strong />
           <Stat label="ATK" value={formatRoundedNumber(stack.attack ?? 0)} />
           <Stat label="DEF" value={formatRoundedNumber(stack.defense ?? 0)} />

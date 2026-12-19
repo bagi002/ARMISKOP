@@ -17,11 +17,11 @@ import RelationsEmbassies from './RelationsEmbassies';
 
 function buildTabs(record, canAct) {
   return [
-    { key: 'states', label: 'Drzave' },
+    { key: 'states', label: 'Države' },
     record.confederationMembership || record.confederationMembers
-      ? { key: 'confederation', label: record.confederationMembership ? 'Konfederacija' : 'Clanice', badge: record.confederationMembership ? null : record.confederationMembers.members.length }
+      ? { key: 'confederation', label: record.confederationMembership ? 'Konfederacija' : 'Članice', badge: record.confederationMembership ? null : record.confederationMembers.members.length }
       : null,
-    { key: 'embassies', label: 'Ambasade', badge: record.hostedEmbassies?.length || null, hint: 'Broj stranih ambasada u ovoj drzavi' },
+    { key: 'embassies', label: 'Ambasade', badge: record.hostedEmbassies?.length || null, hint: 'Broj stranih ambasada u ovoj državi' },
     canAct ? { key: 'kin', label: 'Sunarodnici' } : null,
     { key: 'archive', label: 'Istorija' }
   ].filter(Boolean);

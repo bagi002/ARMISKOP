@@ -19,7 +19,7 @@ function MandateSection({ simulationId, stateId, post, canEdit, decisions = [], 
   const mandate = useMandate(simulationId, stateId, post, refreshKey);
   const [expanded, setExpanded] = useState(null);
   const { record } = mandate;
-  if (!record) return mandate.error ? <ErrorState message={mandate.error} /> : <LoadingState message="Ucitavanje smjernica..." />;
+  if (!record) return mandate.error ? <ErrorState message={mandate.error} /> : <LoadingState message="Učitavanje smjernica…" />;
   const changed = async (action) => {
     if (await action()) onChanged?.();
   };

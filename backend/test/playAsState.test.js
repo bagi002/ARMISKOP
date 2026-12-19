@@ -107,5 +107,5 @@ test('isAiState i inbox: AI drzava je oznacena i ceka sledeci potez (REQ-SW-574)
   const waiting = describeProposalWaiting({
     requiredPlayerIds: [], approvedPlayerIds: [], requiredAiStates: [{ id: 2, name: 'Beta', approved: false }, { id: 3, name: 'Gama', approved: true }]
   }, []);
-  assert.equal(waiting, 'Beta (AI, sledeci potez)');
+  assert.equal(waiting, 'Beta (AI, sljedeći potez)');
 });

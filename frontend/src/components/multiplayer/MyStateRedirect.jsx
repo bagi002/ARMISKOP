@@ -7,7 +7,7 @@ import LoadingState from '../ui/LoadingState';
 function MyStateRedirect() {
   const { simulationId } = useParams();
   const multiplayer = useMultiplayer();
-  if (multiplayer.isLoading) return <LoadingState message="Ucitavanje drzave..." />;
+  if (multiplayer.isLoading) return <LoadingState message="Učitavanje države…" />;
   return <Navigate to={ownedStatePath(simulationId, multiplayer.ownedStates)} replace />;
 }
 

@@ -71,8 +71,8 @@ function StateEconomyTab({ simulationId, stateId, finances }) {
 
   if (!record) {
     return error
-      ? <ErrorState message={error} action={<GameButton onClick={reload}>Pokusaj ponovo</GameButton>} />
-      : <LoadingState message="Ucitavanje ekonomije..." />;
+      ? <ErrorState message={error} action={<GameButton onClick={reload}>Pokušaj ponovo</GameButton>} />
+      : <LoadingState message="Učitavanje ekonomije…" />;
   }
   const shortage = resolveShortage(record);
   const openBudgets = () => openView('budgets');
@@ -92,7 +92,7 @@ function StateEconomyTab({ simulationId, stateId, finances }) {
       {shortage ? (
         <div className="se-shortage" role="alert">
           <span className="se-shortage-mark" aria-hidden="true">!</span>
-          <div><strong>Budzet ne pokriva sljedeci obracun.</strong> <span>{shortage.text} Rate ce kasniti ili ce budzet otici u minus.</span></div>
+          <div><strong>Budžet ne pokriva sljedeći obračun.</strong> <span>{shortage.text} Rate će kasniti ili će budžet otići u minus.</span></div>
           <GameButton size="small" onClick={openBudgets}>Raspodjela budžeta</GameButton>
           {memberReadOnly ? null : <GameButton size="small" onClick={openDebts}>Dugovi i krediti</GameButton>}
         </div>

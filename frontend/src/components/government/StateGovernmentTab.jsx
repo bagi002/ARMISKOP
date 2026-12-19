@@ -32,8 +32,8 @@ function StateGovernmentTab({ simulationId, stateId }) {
 
   if (!record) {
     return government.error
-      ? <ErrorState message={government.error} action={<GameButton onClick={government.reload}>Pokusaj ponovo</GameButton>} />
-      : <LoadingState message="Ucitavanje vlade..." />;
+      ? <ErrorState message={government.error} action={<GameButton onClick={government.reload}>Pokušaj ponovo</GameButton>} />
+      : <LoadingState message="Učitavanje vlade…" />;
   }
   if (!record.canHaveGovernment) return <EmptyState title="UN nema vladu" message="Ujedinjene nacije nemaju premijera ni ministre." />;
 

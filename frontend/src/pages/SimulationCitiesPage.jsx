@@ -43,12 +43,12 @@ function SimulationCitiesPage() {
   if (error) {
     return (
       <ErrorState title="Gradovi nisu dostupni" message={error}
-        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
+        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
     );
   }
 
   if (!record) {
-    return <LoadingState message="Ucitavanje gradova..." />;
+    return <LoadingState message="Učitavanje gradova…" />;
   }
 
   const selectedState = record.states.find((state) => String(state.id) === stateFilter);
@@ -72,10 +72,10 @@ function SimulationCitiesPage() {
         title={mineOnly ? 'Moji gradovi' : 'Gradovi'}
         as="h1"
         description={mineOnly
-          ? 'Gradovi tvojih drzava. Klik bira grad, drugi klik (ili Enter) otvara upravljanje.'
+          ? 'Gradovi tvojih država. Klik bira grad, drugi klik (ili Enter) otvara upravljanje.'
           : usesSeats
-            ? 'Svi gradovi u partiji. Svoje otvaras; tudji su u listi za pregled.'
-            : 'Klik bira grad, drugi klik (ili Enter) otvara upravljanje gradom; klik na drzavu otvara njenu stranicu.'}
+            ? 'Svi gradovi u partiji. Svoje otvaraš; tuđi su u listi za pregled.'
+            : 'Klik bira grad, drugi klik (ili Enter) otvara upravljanje gradom; klik na državu otvara njenu stranicu.'}
         actions={usesSeats ? (
           <div className="armies-filter" role="group" aria-label="Filter gradova">
             <GameButton size="small" variant={mineOnly ? 'ghost' : 'secondary'} onClick={() => setMineFilter(false)}>Svi</GameButton>
@@ -89,24 +89,24 @@ function SimulationCitiesPage() {
         <StatTile label="Nezaposlenost" value={formatPercent(record.world.unemploymentPercent)} />
       </div>
       {!record.simulation.hasMap ? (
-        <EmptyState title="Partija jos nema mapu" message="Gradovi se postavljaju na mapu. Napravi mapu i gradovi ce se automatski generisati."
+        <EmptyState title="Partija još nema mapu" message="Gradovi se postavljaju na mapu. Napravi mapu i gradovi će se automatski generisati."
           action={<GameButton variant="primary" to={`/simulations/${simulationId}/map`}>Idi na mapu</GameButton>} />
       ) : (
         <GamePanel chamfered={false} className="dossier-table-panel">
           <div className="dossier-toolbar">
             <input type="search" className="dossier-search" value={query} onChange={(event) => setSearchParams((current) => withParam(current, 'q', event.target.value), { replace: true })}
-              placeholder="Pretrazi po imenu grada ili drzave" aria-label="Pretraga gradova" />
-            <select className="dossier-select" value={stateFilter} aria-label="Filter po drzavi"
+              placeholder="Pretraži po imenu grada ili države…" aria-label="Pretraga gradova" />
+            <select className="dossier-select" value={stateFilter} aria-label="Filter po državi"
               onChange={(event) => {
                 const next = new URLSearchParams(searchParams);
                 if (event.target.value) next.set('state', event.target.value);
                 else next.delete('state');
                 setSearchParams(next);
               }}>
-              <option value="">Sve drzave</option>
+              <option value="">Sve države</option>
               {record.states.map((state) => <option key={state.id} value={state.id}>{stateFilterLabel(state)}</option>)}
             </select>
-            {selectedState ? <GameButton variant="ghost" size="small" to={statePath(simulationId, selectedState.id)}>Stranica drzave</GameButton> : null}
+            {selectedState ? <GameButton variant="ghost" size="small" to={statePath(simulationId, selectedState.id)}>Stranica države</GameButton> : null}
             <span className="dossier-count" role="status">{countLabel}</span>
           </div>
           <CityReturnProvider returnTo={pathname + search}>

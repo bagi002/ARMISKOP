@@ -26,7 +26,7 @@ function ConfederationTakeoverPanel({ simulationId, takeover, onDone }) {
   return (
     <GamePanel className="player-state-takeover" eyebrow="Jednom u partiji" title="Preuzmi republiku" accent="copper" chamfered={false}>
       <p className="player-state-takeover-copy">
-        Vodis {takeover.confederationName}. Mozes jednom preci na AI republiku; konfederaciju tada preuzima AI.
+        Vodiš {takeover.confederationName}. Možeš jednom preći na republiku kojom upravlja njena vlada; konfederaciju tada preuzima njena vlada.
       </p>
       <label className="player-state-takeover-label">
         Republika

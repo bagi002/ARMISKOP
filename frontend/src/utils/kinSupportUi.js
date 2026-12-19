@@ -2,20 +2,20 @@
 const CONTROL_OPTIONS = Object.freeze([
   {
     key: 'ai',
-    label: 'Vodi je AI',
-    hint: 'Preporuceno. Ti ostajes na svojoj drzavi; vlada u egzilu sama gradi gerilu, ulaze u svoju naciju i bira trenutak ustanka.'
+    label: 'Vodi je njena vlada',
+    hint: 'Preporučeno. Ti ostaješ na svojoj državi; vlada u egzilu sama gradi gerilu, ulaže u svoju naciju i bira trenutak ustanka.'
   },
   {
     key: 'player',
     label: 'Ja prelazim na nju',
-    hint: 'Ti vodis novu vladu, a tvoja sadasnja drzava od tog trenutka prelazi na AI.'
+    hint: 'Ti vodiš novu vladu, a tvojom sadašnjom državom od tog trenutka upravlja njena vlada.'
   }
 ]);
 
-const CONTROLLER_LABELS = Object.freeze({ ai: 'Vodi AI', sponsor: 'Vodis ti', player: 'Vodi drugi igrac' });
+const CONTROLLER_LABELS = Object.freeze({ ai: 'Vodi njena vlada', sponsor: 'Vodiš ti', player: 'Vodi drugi igrač' });
 
 function describeController(key) {
-  return CONTROLLER_LABELS[key] ?? 'Vodi AI';
+  return CONTROLLER_LABELS[key] ?? 'Vodi njena vlada';
 }
 
 function sumKinAbroad(hosts = []) {

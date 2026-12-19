@@ -20,7 +20,7 @@ function resolveDomainVerdict(attackerValue, defenderValue, leader, domainLabel)
   }
 
   if (leader === 'even') {
-    return `Snage su priblizno izjednacene ${domainLabel}.`;
+    return `Snage su približno izjednačene ${domainLabel}.`;
   }
 
   const strongerValue = leader === 'attacker' ? attackerValue : defenderValue;
@@ -37,7 +37,7 @@ function describeOneSidedAir(airSide, groundSide, hasAntiAir) {
     ? `PVO ${sideGenitives[groundSide]} gađa avione ${sideGenitives[airSide]}`
     : `${sideLabels[groundSide].toLowerCase()} nema čime da ih gađa`;
   return `${sideLabels[groundSide]} nema avione ni helikoptere, pa ${sideLabels[airSide].toLowerCase()} nema vazdušne ciljeve: `
-    + `avioni ${sideGenitives[airSide]} ceo ATK usmeravaju na kopno, a ${counter}.`;
+    + `avioni ${sideGenitives[airSide]} cio ATK usmjeravaju na kopno, a ${counter}.`;
 }
 
 // Fond vazduha je steta nanesena protivnickim avionima i helikopterima, pa strana bez vazdusnih
@@ -92,10 +92,10 @@ function formatShareRatio(shares) {
 
 const rebalancedRulesetLabels = {
   'battle-v2': 'Rebalansirani obračun (tempo v2)',
-  'battle-v3': 'Rebalansirani obračun (bez srece)',
-  'battle-v4': 'Rebalansirani obračun sa srecom',
-  'battle-v5': 'Rebalansirani obračun, avioni srazmerno ciljevima',
-  'battle-v6': 'Rebalansirani obračun, gubici srazmerno HELTH-u'
+  'battle-v3': 'Rebalansirani obračun (bez sreće)',
+  'battle-v4': 'Rebalansirani obračun sa srećom',
+  'battle-v5': 'Rebalansirani obračun, avioni srazmjerno ciljevima',
+  'battle-v6': 'Rebalansirani obračun, gubici srazmjerno HELTH-u'
 };
 
 function formatFortuneFactor(factor) {

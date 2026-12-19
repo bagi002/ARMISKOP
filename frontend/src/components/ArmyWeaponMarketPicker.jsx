@@ -28,14 +28,14 @@ function ArmyWeaponMarketPicker({ unPurchasePolicy, selectedCategory, sortKey, w
         </select></label>
       </div>
       <div className="army-purchase-list-tools">
-        <span role="status">{isLoading ? 'Ucitavanje...' : `${visible.length} modela`}</span>
+        <span role="status">{isLoading ? 'Učitavanje…' : `${visible.length} modela`}</span>
         <label>Sortiraj<select value={sortKey} onChange={(event) => { onSortChange(event.target.value); setPage(0); }}>
           {weaponPurchaseSortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select></label>
       </div>
       <div className="army-purchase-list" aria-busy={isLoading}>
-        {loadError ? <div className="army-purchase-empty" role="alert"><p>{loadError}</p><GameButton onClick={onRetry}>Pokusaj ponovo</GameButton></div>
-          : isLoading ? <LoadingState message="Ucitavanje ponuda kompanija..." />
+        {loadError ? <div className="army-purchase-empty" role="alert"><p>{loadError}</p><GameButton onClick={onRetry}>Pokušaj ponovo</GameButton></div>
+          : isLoading ? <LoadingState message="Učitavanje ponuda kompanija…" />
           : visible.length ? visible.slice(start, start + PAGE_SIZE).map((weapon) => <ArmyPurchaseOfferRow key={weapon.id} weapon={weapon} timeline={timeline}
             isSelected={Number(weapon.id) === selectedWeaponId} onSelect={onSelect} />)
           : <div className="army-purchase-empty"><p>{weapons.length ? 'Nema modela za ovu pretragu.' : 'Nema ponuda u izabranoj kategoriji.'}</p>
