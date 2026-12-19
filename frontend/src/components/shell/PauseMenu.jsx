@@ -9,10 +9,10 @@ import PauseFeedbackForm from './PauseFeedbackForm';
 const PAUSE_ITEMS = Object.freeze([
   { key: 'resume', label: 'Nastavi', detail: 'Povratak u partiju' },
   { key: 'tutorial', label: 'Tutorijal', detail: 'Vođeni obilazak ekrana partije' },
-  { key: 'support', label: 'Podrska', detail: 'Bug, unapredjenje ili predlog' },
-  { key: 'settings', label: 'Podesavanja', detail: 'Izgled igre' },
+  { key: 'support', label: 'Podrška', detail: 'Bug, unapređenje ili predlog' },
+  { key: 'settings', label: 'Podešavanja', detail: 'Tema i kretanje' },
   { key: 'seat', label: 'Promijeni igrača', detail: 'Napusti sjedište i izaberi drugo' },
-  { key: 'load', label: 'Ucitaj partiju', detail: 'Sve sacuvane partije', to: '/simulations' },
+  { key: 'load', label: 'Učitaj partiju', detail: 'Sve sačuvane partije', to: '/simulations' },
   { key: 'menu', label: 'Glavni meni', detail: 'Izlazak iz partije', to: '/' }
 ]);
 

@@ -69,10 +69,10 @@ test('nastavak bira zapamćenu ili najnoviju dostupnu SP/MP partiju', () => {
 
 test('sazetak nastavka prikazuje potez, datum i broj drzava', () => {
   const summary = formatContinueSummary({ turnNumber: 12, currentMonth: 3, currentYear: 1967, startYear: 1965, stateCount: 4 });
-  assert.equal(summary, 'Potez 12 · Mart 1967 · 4 drzave');
-  assert.match(formatContinueSummary({ turnNumber: 0, currentMonth: 1, startYear: 2026, stateCount: 5 }), /^Potez 0 · Januar 2026 · 5 drzava$/);
-  assert.match(formatContinueSummary({ stateCount: 12, startYear: 2026 }), /12 drzava$/);
-  assert.match(formatContinueSummary({ stateCount: 1, startYear: 2026 }), /1 drzava$/);
+  assert.equal(summary, 'Potez 12 · Mart 1967 · 4 države');
+  assert.match(formatContinueSummary({ turnNumber: 0, currentMonth: 1, startYear: 2026, stateCount: 5 }), /^Potez 0 · Januar 2026 · 5 država$/);
+  assert.match(formatContinueSummary({ stateCount: 12, startYear: 2026 }), /12 država$/);
+  assert.match(formatContinueSummary({ stateCount: 1, startYear: 2026 }), /1 država$/);
 });
 
 test('pamcenje posljednje partije radi i bez localStorage-a', () => {
@@ -100,7 +100,7 @@ test('glavni meni nudi Nastavi samo kada postoji partija', () => {
   const items = buildMainMenuItems({ id: 7, name: 'Balkan 65', turnNumber: 3, currentMonth: 2, startYear: 1965, stateCount: 3 });
   assert.equal(items[0].key, 'continue');
   assert.equal(items[0].to, '/simulations/7');
-  assert.match(items[0].detail, /^Balkan 65 · Potez 3 · Februar 1965 · 3 drzave$/);
+  assert.match(items[0].detail, /^Balkan 65 · Potez 3 · Februar 1965 · 3 države$/);
   assert.equal(items.find((item) => item.key === 'new').screen, MENU_SCREENS.NEW_GAME);
   assert.equal(items.find((item) => item.key === 'editor').to, '/maps/new');
   assert.equal(items.find((item) => item.key === 'editor').disabled, undefined);

@@ -77,7 +77,7 @@ function MapsScreen({ onBack }) {
     <section className="mm-screen mm-maps" aria-labelledby="mm-maps-title">
       <header className="mm-screen-head">
         <button type="button" className="mm-back" onClick={onBack}>‹ Nazad</button>
-        <h2 id="mm-maps-title">Mape</h2>
+        <h2 id="mm-maps-title">Scenariji</h2>
         <p>Gotovi scenariji i tvoje mape: geografija, drzave, gradovi i budzeti.</p>
         <GameButton variant="primary" to="/maps/new">Nova mapa</GameButton>
       </header>

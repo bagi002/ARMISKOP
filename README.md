@@ -18,12 +18,15 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   navodi pravnog nasljednika i raspodjelu trezora, vojski, jedinica, naoružanja i obaveza. Članice mogu poslati
   kontra-ponudu ili glasati o prikazanoj verziji. Usvojeni sporazum primjenjuje strukturisanu raspodjelu, a
   tekst dodatnih odredbi čuva se u istoriji pregovora.
-- Pocetna stranica je **glavni meni igre** (REQ-SW-569) preko cijelog ekrana, sa animiranom taktickom mapom u pozadini:
+- Pocetna stranica je **glavni meni igre** (REQ-SW-569, REQ-SW-959) preko cijelog ekrana, sa mirnom kartom u pozadini:
   **Nastavi** nudi posljednju otvorenu SP ili običnu MP partiju, odnosno najnoviju dostupnu partiju tih modova.
   **Nova igra** nudi Single player i Multiplayer (Beta). GM i GM multiplayer prikazani su kao „Uskoro“
   i privremeno nedostupni pri kreiranju. Prethodno sačuvane GM partije otvaraju se kroz **Učitaj partiju**
-  i ne mijenjaju izbor za **Nastavi**. Meni još nudi **Mape**, **Editor mapa** i **Podešavanja** (vizuelna tema).
-  Desno je brifing partije za nastavak. Strelice ili W/S preskaču neaktivne stavke, Enter potvrđuje, Esc vraća nazad.
+  i ne mijenjaju izbor za **Nastavi**. Ispod glavnih radnji je mirniji red **Scenariji**, **Editor mapa** i
+  **Podešavanja** (tema Standardna/Roza i **Kretanje: Puno/Smanjeno**, pamti se i važi u cijeloj igri).
+  Desno je pregled posljednje partije (ime, mod, potez, datum; u MP-u kao koji igrač nastavljaš), a bez nje
+  „Prva partija“, broj pauziranih GM partija ili greška sa „Pokušaj ponovo“ i putem do „Učitaj partiju“.
+  Strelice ili W/S preskaču neaktivne stavke, Enter potvrđuje, Esc vraća nazad.
 - **Varijante Atlas i Štab** (REQ-SW-951): vojske, ratovi, bitke i vojni market koriste maslinasti Štab, a svi ostali
   ekrani zelenoplavi Atlas; na mapi su u Štabu samo vojni dijelovi. Teme Standardna i Roza rade u obje varijante. Fontovi Source Serif 4 i Source Sans 3 su
   u `frontend/src/assets/fonts` (OFL licence uz njih), pa igra ispravno prikazuje slova i bez interneta.
@@ -207,7 +210,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       diplomatski pregled); GM zadrzava pun meni ukljucujuci Fabrike i Kompanije
     - precice: 1 Srediste, 2 Mapa, 3 Drzave/Moja drzava, 4 Vojske/Moje vojske, 5 Ratovi, 6 Diplomatija, 7 UN,
       8 Hronika, 9 Statistika, M Mapa
-    - **Esc** zatvara najviši otvoreni dijalog ili bočnu fioku. Kada nema otvorenog panela, otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i kreira **GitHub Issue** preko `POST /api/feedback`, REQ-SW-636/724; vidi `CONTRIBUTING.md`), Podesavanja (tema), Ucitaj partiju, Glavni meni
+    - **Esc** zatvara najviši otvoreni dijalog ili bočnu fioku. Kada nema otvorenog panela, otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i kreira **GitHub Issue** preko `POST /api/feedback`, REQ-SW-636/724; vidi `CONTRIBUTING.md`), Podešavanja (tema i kretanje), Promijeni igrača (MP), Učitaj partiju, Glavni meni
     - **First-play tutorijal** (REQ-SW-682..684): pri prvom ulasku u partiju (ovaj pregledac je jos nije otvarao) nudi se vođeni spotlight obilazak Sredista, HUD-a, komandne trake i glavnih ekrana; odabir se pamti u localStorage po partiji; ModeGuide (pravila moda) ostaje odvojen
     - **Feedback board** (REQ-SW-639): `http://localhost:3001/feedback-board/` (ispisuje `./start.sh`) — lista otvorenih GitHub Issues + legacy MD arhiva. Tiketi: https://github.com/bagi002/ARMISKOP/issues
     - posle poteza ekran sam ucitava nove podatke, bez osvjezavanja stranice

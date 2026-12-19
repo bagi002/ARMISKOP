@@ -25,8 +25,8 @@ test('PauseMenu ima stavku Podrska', () => {
       pageContext: { pagePath: '/simulations/1/map', simulationId: 1 }
     })
   );
-  assert.match(html, /Podrska/);
-  assert.match(html, /Bug, unapredjenje ili predlog/);
+  assert.match(html, /Podrška/);
+  assert.match(html, /Bug, unapređenje ili predlog/);
   assert.match(html, /Pauza/);
 });
 

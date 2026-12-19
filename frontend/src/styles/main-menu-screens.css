@@ -1,4 +1,5 @@
-/* Glavni meni: ekran "Nova igra", podesavanja i brifing posljednje partije (REQ-SW-569). */
+/* Glavni meni: ekran "Nova igra", podesavanja i plocice (REQ-SW-569). Plocice bez zasjecenog ugla:
+   miran okvir i povrsina kao ui-panel (REQ-SW-959, ostatak iz REQ-SW-952). */
 .mm-screen-head h2 {
   margin: 0.5rem 0 0.2rem;
   font-family: var(--mm-display);
@@ -45,18 +46,16 @@
   min-height: 300px;
   padding: 1.5rem 1.25rem;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--ui-green) 14%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-bg-raised) 88%, transparent), color-mix(in srgb, var(--ui-bg) 92%, transparent));
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface);
   color: var(--ui-ink-soft);
   text-decoration: none;
-  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-  backdrop-filter: blur(4px);
   transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
   animation: mm-item-in 0.5s ease-out backwards;
   animation-delay: var(--mm-delay, 0ms);
 }
 
-.mm-tile:focus-visible { outline-offset: -6px; }
+.mm-tile:focus-visible { outline-offset: 2px; }
 .mm-tile::after {
   content: '';
   position: absolute;
@@ -64,15 +63,15 @@
   bottom: 0;
   width: 0;
   height: 3px;
-  background: var(--mm-gold);
+  background: var(--ui-selection);
   transition: width 0.25s ease;
 }
 
 .mm-tile.is-selected {
   transform: translateY(-6px);
-  border-color: color-mix(in srgb, var(--ui-gold) 70%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-panel) 92%, transparent), color-mix(in srgb, var(--ui-bg) 94%, transparent));
-  color: var(--ui-white);
+  border-color: var(--ui-selection);
+  background: var(--ui-surface-selected);
+  color: var(--ui-ink);
 }
 
 .mm-tile.is-selected::after { width: 100%; }
@@ -122,74 +121,8 @@
   line-height: 1.5;
 }
 
-.mm-briefing {
-  justify-self: end;
-  align-self: end;
-  width: min(360px, 100%);
-  margin-bottom: 2rem;
-  padding: 1.25rem 1.4rem;
-  border: 1px solid color-mix(in srgb, var(--ui-green) 16%, transparent);
-  border-left: 3px solid var(--mm-gold);
-  background: color-mix(in srgb, var(--ui-bg) 78%, transparent);
-  backdrop-filter: blur(6px);
-  animation: mm-item-in 0.8s 0.3s ease-out backwards;
-}
-
-.mm-briefing.is-loading { min-height: 180px; opacity: 0.4; }
-
-.mm-briefing-eyebrow,
-.mm-briefing-mode,
-.mm-briefing dt,
-.mm-briefing-action {
-  font-family: var(--mm-mono); font-variant-numeric: tabular-nums;
-  text-transform: uppercase;
-}
-
-.mm-briefing-eyebrow { color: var(--mm-gold); font-size: 0.72rem; letter-spacing: 0.2em; }
-
-.mm-briefing h3 {
-  margin: 0.4rem 0 0.4rem;
-  font-family: var(--mm-display);
-  font-size: 1.5rem;
-  letter-spacing: var(--ui-title-tracking);
-  overflow-wrap: anywhere;
-}
-
-.mm-briefing p { margin: 0; color: var(--mm-dim); line-height: 1.5; }
-
-.mm-briefing-mode {
-  display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--ui-green) 40%, transparent);
-  color: var(--mm-green);
-  font-size: 0.72rem;
-}
-
-.mm-briefing-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.8rem;
-  margin: 1.1rem 0;
-}
-
-.mm-briefing dt { color: var(--mm-dim); font-size: 0.68rem; }
-.mm-briefing dd { margin: 0.15rem 0 0; font-family: var(--mm-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.15rem; }
-
-.mm-briefing-action {
-  color: var(--mm-gold);
-  font-size: 0.8rem;
-  letter-spacing: 0.15em;
-  text-decoration: none;
-}
-
-.mm-briefing-action:hover { text-decoration: underline; }
-
 @media (max-width: 1100px) {
   .mm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 900px) {
-  .mm-briefing { justify-self: stretch; width: 100%; margin-bottom: 0; }
 }
 
 @media (max-width: 640px) {

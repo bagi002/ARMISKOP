@@ -4,6 +4,8 @@ import { formatContinueSummary } from './continueSimulationUi.js';
 const MENU_SCREENS = Object.freeze({ MAIN: 'main', NEW_GAME: 'new', LOAD: 'load', MAPS: 'maps', SETTINGS: 'settings' });
 
 // Stavka ima ili `to` (ruta), ili `screen` (podmeni); `disabled` stavka se preskace pri kretanju.
+// REQ-SW-959: glavne radnje (Nastavi, Nova igra, Učitaj partiju) su gore, a `tier: 'secondary'` stavke
+// (Scenariji, Editor mapa, Podešavanja) mirnije pri dnu. Tastatura ide kroz sve stavke istim redom.
 function buildMainMenuItems(continueSimulation) {
   const items = [];
   if (continueSimulation) {
@@ -15,11 +17,11 @@ function buildMainMenuItems(continueSimulation) {
     });
   }
   items.push(
-    { key: 'new', label: 'Nova igra', detail: 'Izaberi mod i zapocni partiju', screen: MENU_SCREENS.NEW_GAME },
-    { key: 'load', label: 'Ucitaj partiju', detail: 'Sve sacuvane partije', screen: MENU_SCREENS.LOAD },
-    { key: 'maps', label: 'Mape', detail: 'Ugradjene i moje mape', screen: MENU_SCREENS.MAPS },
-    { key: 'editor', label: 'Editor mapa', detail: 'Nova mapa: drzave, raspored, gradovi i dekor', to: '/maps/new' },
-    { key: 'settings', label: 'Podesavanja', detail: 'Izgled igre', screen: MENU_SCREENS.SETTINGS }
+    { key: 'new', label: 'Nova igra', detail: 'Samostalna ili mrežna partija', screen: MENU_SCREENS.NEW_GAME },
+    { key: 'load', label: 'Učitaj partiju', detail: 'Sve sačuvane partije', screen: MENU_SCREENS.LOAD },
+    { key: 'maps', label: 'Scenariji', detail: 'Ugrađene i moje mape', screen: MENU_SCREENS.MAPS, tier: 'secondary' },
+    { key: 'editor', label: 'Editor mapa', detail: 'Nova mapa: države, raspored, gradovi i dekor', to: '/maps/new', tier: 'secondary' },
+    { key: 'settings', label: 'Podešavanja', detail: 'Tema i kretanje', screen: MENU_SCREENS.SETTINGS, tier: 'secondary' }
   );
   return items;
 }
