@@ -6631,4 +6631,17 @@ Shell1131 -> Url1131 : normalizacija
 Url1131 --> Shell1131 : Narod, Tok novca + prihodi, Gradovi, Moja drzava
 P1131 -> Css1132 : sistem trazi smanjeno kretanje
 Css1132 --> P1131 : bez animacija i prelaza u cijeloj igri (isto kao data-motion=reduced)
+newpage Neutralne vijesti o naoružavanju vlade u egzilu (#546, REQ-SW-1160, REQ-SW-1161)
+participant "simulationChronicleService\ngenerateChronicleEdition" as Chron546
+participant "chronicleExileNews" as Exile546
+participant "chronicleTemplates\n(chronicleArmedGroupsTemplates)" as Tpl546
+Chron546 -> Chron546 : snimak + događaji izdanja (izvori i poređenje snimaka)
+Chron546 -> Exile546 : neutralizeExileMilitaryEvents(events, snapshot, turnNumber)
+Exile546 -> Exile546 : vlade u egzilu = države bez ćelija mape (bez pripojenih)
+Exile546 -> Exile546 : jačanje vojske -> armed_groups_sighted po području\n(države koje drže okupirane gradove, do 3 grada)
+Exile546 -> Exile546 : gubici, rasformiranje i rangiranje vojske -> izostavljeni
+Exile546 --> Chron546 : javni događaji bez vlade u egzilu
+Chron546 -> Chron546 : serije, upis događaja, sklapanje izdanja
+Chron546 -> Tpl546 : renderChronicleStory(armed_groups_sighted)
+Tpl546 --> Chron546 : "Primijećene naoružane grupe" / "Zabilježen šverc naoružanja"
 @enduml
