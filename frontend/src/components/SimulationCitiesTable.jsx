@@ -18,7 +18,7 @@ function CityName({ city, simulationId, canOpen, cityHref }) {
   const stop = (event) => event.stopPropagation();
   return (
     <span className="dossier-cell-name">
-      <OwnedLink owned={canOpen} to={cityHref(simulationId, city.id)} onClick={stop}><span>{city.name}</span></OwnedLink>
+      <OwnedLink owned={canOpen} to={cityHref(simulationId, city.id, city.stateId)} onClick={stop}><span>{city.name}</span></OwnedLink>
       {!canOpen ? <Chip>Samo pregled</Chip> : null}
       {city.isCapital ? <Chip tone="gold">Glavni</Chip> : null}
       {city.isOccupied ? <Chip tone="red" title={occupationTitle(city)}>{occupationBadgeLabel(city, { short: true })}</Chip> : null}
@@ -74,7 +74,7 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
 
   const onSelect = (city) => {
     const action = resolveRowActivation({ selectedKey, rowKey: city.id, canOpen: canOpenCity(city.stateId) });
-    if (action === 'open') navigate(cityHref(simulationId, city.id));
+    if (action === 'open') navigate(cityHref(simulationId, city.id, city.stateId));
     else setSelectedKey(city.id);
   };
 

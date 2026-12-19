@@ -1,6 +1,5 @@
-import { EmptyState, ErrorState, GamePanel, GameTabs, LoadingState } from './ui';
+import { EmptyState, ErrorState, GamePanel, GameTabPanels, GameTabs, LoadingState } from './ui';
 import { toGameTabs } from '../utils/dossierUi';
-import { gameTabIds } from '../utils/uiKit';
 import ContractRequestModal from './procurement/ContractRequestModal';
 import MarketArchiveTab from './procurement/MarketArchiveTab';
 import MarketCommandHead from './procurement/MarketCommandHead';
@@ -37,7 +36,7 @@ function SimulationMarketView({
   // Ugovori su na stranici vojske (REQ-SW-180); stari ?tab=contracts otvara Ponude.
   const activeTab = tabs.some((tab) => tab.key === requestedTab) ? requestedTab : 'offers';
   const hasTabData = Boolean(offersData) || OWN_DATA_TABS.includes(activeTab);
-  const { tabId, panelId } = gameTabIds(TAB_GROUP, activeTab);
+  const gameTabs = toGameTabs(tabs);
 
   return (
     <div className="market-command-page" data-tour="page-market">
@@ -47,26 +46,29 @@ function SimulationMarketView({
         <ErrorState compact title="Market nije osvježen" message={market.error} onRetry={market.reload} isRetrying={market.isLoading} />
       ) : null}
       <div className="dossier-tabs">
-        <GameTabs tabs={toGameTabs(tabs)} activeKey={activeTab} onChange={onTabChange} label="Kartice marketa" groupId={TAB_GROUP} />
+        <GameTabs tabs={gameTabs} activeKey={activeTab} onChange={onTabChange} label="Kartice marketa" groupId={TAB_GROUP} />
       </div>
 
-      <GamePanel main className="market-command-panel" role="tabpanel" id={panelId} aria-labelledby={tabId}>
-        {!hasTabData && market.isLoading ? <LoadingState message="Učitavanje marketa za izabranog kupca…" /> : null}
-        {!hasTabData && !market.isLoading ? <EmptyState title="Podaci za ovog kupca nisu učitani" message="Pokušaj ponovo ili izaberi drugog kupca." /> : null}
-        {/* Kartica ostaje montirana i dok se kupac učitava, da filteri i pretraga prežive promjenu kupca. */}
-        <div hidden={!hasTabData}>
-          {activeTab === 'offers' ? (
-            <MarketOffersTab offers={offersData?.offers ?? NO_OFFERS} timeline={timeline} companies={companies} canRequest={Boolean(buyerStateId)} onRequest={onRequestOffer} />
-          ) : null}
-          {activeTab === 'negotiations' ? <MarketNegotiationsTab negotiations={negotiations} timeline={timeline} onOpen={onOpenNegotiation} withFilter /> : null}
-          {activeTab === 'tenders' ? (
-            <MarketTendersTab simulationId={simulationId} buyerStateId={buyerStateId} armies={simulation?.armies ?? []} timeline={timeline} onChanged={onChanged} />
-          ) : null}
-          {activeTab === 'overview' ? <MarketOverviewTab overview={overview} /> : null}
-          {activeTab === 'statistics' ? <MarketStatisticsTab simulationId={simulationId} /> : null}
-          {activeTab === 'archive' ? <MarketArchiveTab withdrawn={overview?.withdrawn ?? []} timeline={overview?.timeline ?? timeline} legacyWeapons={simulation?.withdrawnMarketWeapons ?? []} /> : null}
-        </div>
-      </GamePanel>
+      {/* Svaka kartica ima svoj panel (REQ-SW-1220), pa aria-controls neaktivne kartice ne pokazuje na nepostojeći element. */}
+      <GameTabPanels tabs={gameTabs} groupId={TAB_GROUP} activeKey={activeTab}>
+        <GamePanel main className="market-command-panel">
+          {!hasTabData && market.isLoading ? <LoadingState message="Učitavanje marketa za izabranog kupca…" /> : null}
+          {!hasTabData && !market.isLoading ? <EmptyState title="Podaci za ovog kupca nisu učitani" message="Pokušaj ponovo ili izaberi drugog kupca." /> : null}
+          {/* Kartica ostaje montirana i dok se kupac učitava, da filteri i pretraga prežive promjenu kupca. */}
+          <div hidden={!hasTabData}>
+            {activeTab === 'offers' ? (
+              <MarketOffersTab offers={offersData?.offers ?? NO_OFFERS} timeline={timeline} companies={companies} canRequest={Boolean(buyerStateId)} onRequest={onRequestOffer} />
+            ) : null}
+            {activeTab === 'negotiations' ? <MarketNegotiationsTab negotiations={negotiations} timeline={timeline} onOpen={onOpenNegotiation} withFilter /> : null}
+            {activeTab === 'tenders' ? (
+              <MarketTendersTab simulationId={simulationId} buyerStateId={buyerStateId} armies={simulation?.armies ?? []} timeline={timeline} onChanged={onChanged} />
+            ) : null}
+            {activeTab === 'overview' ? <MarketOverviewTab overview={overview} /> : null}
+            {activeTab === 'statistics' ? <MarketStatisticsTab simulationId={simulationId} /> : null}
+            {activeTab === 'archive' ? <MarketArchiveTab withdrawn={overview?.withdrawn ?? []} timeline={overview?.timeline ?? timeline} legacyWeapons={simulation?.withdrawnMarketWeapons ?? []} /> : null}
+          </div>
+        </GamePanel>
+      </GameTabPanels>
 
       <ContractRequestModal
         simulationId={simulationId}

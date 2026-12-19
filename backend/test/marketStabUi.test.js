@@ -85,7 +85,7 @@ test('pregovori: filter Otvoreni / Zatvoreni i link ugovora na nabavke vojske', 
 test('market: zaglavlje sa kupcem i jedan glavni panel vezan za tab', () => {
   const view = read('frontend/src/components/SimulationMarketView.jsx');
   assert.match(view, /<MarketCommandHead/);
-  assert.match(view, /<GamePanel main[^>]*role="tabpanel"/);
+  assert.match(view, /<GameTabPanels tabs=\{gameTabs\} groupId=\{TAB_GROUP\}[^>]*>\s*<GamePanel main/);
   assert.match(view, /groupId=\{TAB_GROUP\}/);
   assert.match(view, /onRetry=\{market\.reload\}/);
   assert.equal(existsSync(join(root, PROC, 'MarketBuyerBar.jsx')), false);

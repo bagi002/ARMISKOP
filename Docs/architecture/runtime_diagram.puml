@@ -739,7 +739,7 @@ UnComplianceRepository -> StateIncomeRepository: loadStateTurnIncomes (procena i
 UnComplianceRepository -> TerritoryIncomePolicy: Osnovica = bruto prihod poteza; procena = osnovica * zbirni procenat / 100
 UnComplianceRepository --> UnReadRepository: Efektivna ogranicenja, zbir redovnih/dodatnih taksi, bruto osnovica, pragovi i prekrsaji sa nazivom rezolucije
 UnReadRepository --> SimulationService: UN snapshot (trezor iz budzeta UN entiteta + prag vecine + tabla nadzora)
-note over UnPage: Hronologija UN se gradi na klijentu (buildUnTimeline) iz membershipEvents, membershipRequests, resolutions (created/decided/revoked datumi) i imfLoans; najnovije prvo, filteri Sve/Clanstvo/Rezolucije/MMF
+note over UnPage: Hronologija UN se gradi na klijentu (buildUnTimeline) iz membershipEvents, membershipRequests, resolutions (created/decided/revoked datumi) i imfLoans; najnovije prvo, filteri Sve/Članstvo/Rezolucije/MMF (tekst sa dijakriticima, REQ-SW-1222)
 SimulationService --> Backend: Simulacija + UN podaci
 Backend --> ApiClient: 200 OK + data
 ApiClient --> UnPage: UN snapshot
@@ -2107,6 +2107,7 @@ User -> CityUni488 : "Nazad na univerzitete"
 CityUni488 -> UniWorld254 : obnova filtera i sortiranja iz adrese
 note over UniWorld254, CityUni488 : REQ-SW-1194: link samo za svoj grad ili grad članice moje konfederacije, ostalo "Samo pregled";\npovratak na imenik je i u zaglavlju grada (sve kartice) i na grešci učitavanja grada
 User -> UniWorld254 : greška učitavanja -> "Pokušaj ponovo" (reload)
+note over UniWorld254 : REQ-SW-1221: registar gradova (Moji gradovi, kartica Gradovi) koristi isto pravilo;\ngrad članice konfederacije koju igrač vodi otvara se sa ?payer=confederation
 ' REQ-SW-255: stranica drzave
 participant "SimulationStatePage" as StatePage255
 participant "stateAlertsUi" as StateAlerts255
@@ -2473,6 +2474,7 @@ MinUi312 -> MinService312 : GET directives/:ministry
 MinService312 -> MinService312 : projectMinistryInput: kasa = sada + deo ocekivanog prihoda za kasu ministarstva (potNow, potIncoming)
 MinService312 --> MinUi312 : mandat, ulaz planera (gradovi, fabrike / infrastruktura / univerziteti, kasa posle priliva, odrzavanje), ministar, izvestaji
 MinUi312 -> MinPlanner312 : planMinistry(ministry, ulaz, nacrt) - sledeci potez uzivo pri svakoj izmeni u karticama Pregled / Ciljevi / Novac / Gradovi (traka na dnu)
+note over MinUi312 : REQ-SW-1220: kartice su GameTabs (strelice, Home, End) sa panelima;\npromjena kartice samo skriva panel, nacrt i pretraga gradova ostaju
 MinUi312 -> MinService312 : POST directives/:ministry (Sacuvaj kada ima izmena)
 MinUi312 -> GovUi308 : reload (oznaka Upravlja)
 MinTurnRepo312 -> MinTurnRepo312 : applyTurnStateBudgetMutations (teritorija, krediti, UN)
@@ -6654,7 +6656,8 @@ participant "MarketTendersTab" as Tenders1050
 participant "TenderForm / ContractRequestForm" as Form1051
 participant "Backend /tenders, /procurement" as Api1050
 P1050 -> Market1050 : /market?state=&tab=
-Market1050 --> P1050 : zaglavlje (kupac, cinjenice), tabovi, glavni panel
+Market1050 --> P1050 : zaglavlje (kupac, cinjenice), tabovi, glavni panel u panelu aktivne kartice
+note right of Market1050 : REQ-SW-1220: GameTabPanels daje panel svakoj kartici,\npa aria-controls neaktivne kartice ima cilj
 P1050 -> Tenders1050 : Raspisi tender
 Tenders1050 -> Form1051 : forma iznad liste (aria-expanded)
 P1050 -> Form1051 : posalji

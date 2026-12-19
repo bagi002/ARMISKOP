@@ -33,10 +33,10 @@ function StateMoneyFlowView({ record, ledgerKind, onLedgerKindChange, onOpenLedg
         <StateLastTurnSpendCard expenses={record.expenses} isConfederation={Boolean(record.state?.isConfederation)} />
       )}
       <div className="se-flow-pair">
-        <StateFlowPanel title="Stize pri obracunu" tone="in" bar={bars.inflow} items={record.incomeForecast.items} colorOf={resolveIncomeColor}
-          emptyText="Nema ocekivanih priliva." onOpenLedger={() => onOpenLedger('income')} ledgerLabel="Knjiga prihoda" />
-        <StateFlowPanel title="Placa se pri obracunu" tone="out" bar={bars.outflow} items={record.obligations.items} colorOf={resolveExpenseColor}
-          emptyText="Drzava nema automatskih placanja." onOpenLedger={() => onOpenLedger('expense')} ledgerLabel="Knjiga rashoda" />
+        <StateFlowPanel title="Stiže pri obračunu" tone="in" bar={bars.inflow} items={record.incomeForecast.items} colorOf={resolveIncomeColor}
+          emptyText="Nema očekivanih priliva." onOpenLedger={() => onOpenLedger('income')} ledgerLabel="Knjiga prihoda" />
+        <StateFlowPanel title="Plaća se pri obračunu" tone="out" bar={bars.outflow} items={record.obligations.items} colorOf={resolveExpenseColor}
+          emptyText="Država nema automatskih plaćanja." onOpenLedger={() => onOpenLedger('expense')} ledgerLabel="Knjiga rashoda" />
       </div>
       <StateYearChart rows={buildYearChartRows(record)} selectedIndex={yearIndex} onSelectYear={selectYear} />
       <section ref={ledgerRef} tabIndex={-1} className="state-task-destination" aria-label={ledgerKind === 'income' ? 'Knjiga prihoda' : 'Knjiga rashoda'}>
