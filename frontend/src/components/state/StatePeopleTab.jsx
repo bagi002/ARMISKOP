@@ -19,7 +19,7 @@ function StatePeopleTab({ simulationId, record, statistics }) {
   const trends = buildStateTrends({ statistics, record }).filter((tile) => tile.key !== 'armyPoints');
   const returnSearch = new URLSearchParams(searchParams);
   returnSearch.set('tab', 'people');
-  const path = selected ? withReturnPath(cityHref(simulationId, selected.id), `${pathname}?${returnSearch}`) : '';
+  const path = selected ? withReturnPath(cityHref(simulationId, selected.id, selected.stateId), `${pathname}?${returnSearch}`) : '';
   return (
     <div className="sc-stack">
       <div className="state-section-metrics">
