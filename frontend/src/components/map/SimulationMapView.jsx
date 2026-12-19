@@ -68,7 +68,7 @@ function SimulationMapView({
     record, mode: view.mode, units: mapUnits.nodes, showUnits: areUnitsVisible, ownStateIds, isPlayerView
   });
   // Zona odgovornosti izabrane formacije iznad bataljona (REQ-SW-1246).
-  const zone = useResponsibilityZone({ map: record.map, holderKeys: model.holderKeys, nodes: mapUnits.nodes, selectedNodes: mapUnits.selectedNodes, isVisible: areUnitsVisible });
+  const zone = useResponsibilityZone({ map: record.map, holderKeys: model.holderKeys, nodes: mapUnits.nodes, selectedNodes: mapUnits.selectedNodes, isVisible: areUnitsVisible, states: record.states });
   const selection = restoreMapSelection(context.selection, scene, view.areCitiesVisible);
   const [panelFocus, setPanelFocus] = useState(0);
   const finderRef = useRef(null);

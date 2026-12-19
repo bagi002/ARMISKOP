@@ -70,6 +70,32 @@ test('jača jedinica dobija veći dio zone', () => {
   assertPartition(cells, [zones.get('a'), zones.get('b')]);
 });
 
+test('vojska konfederacije dijeli ćelije koje drže članice (Issue #660)', () => {
+  const states = [
+    { id: 10, isConfederation: true },
+    { id: 1, confederationId: 10 },
+    { id: 3, confederationId: 10 }
+  ];
+  const kfHolders = landCells.map((cell) => (cell % 20 < 10 || ISLAND.includes(cell) ? '1' : '3'));
+  const kfNodes = [
+    formation(1, null, 1, 2000, 10),
+    unit(11, 1, cellAt(1, 1), 1000, 10),
+    unit(12, 1, cellAt(8, 8), 1000, 10)
+  ];
+  const withoutMembers = resolveResponsibilityZone({ grid, landCells, holderKeys: kfHolders, nodes: kfNodes, unitId: 1 });
+  assert.deepEqual(withoutMembers, [], 'bez članica federacija nema svojih holderKeys');
+  const zone = resolveResponsibilityZone({ grid, landCells, holderKeys: kfHolders, nodes: kfNodes, unitId: 1, states });
+  assert.equal(zone.length, landCells.length);
+  assert.ok(zone.includes(ISLAND[0]));
+  const memberOnly = resolveResponsibilityZone({
+    grid, landCells, holderKeys: kfHolders, states,
+    nodes: [formation(2, null, 1, 500, 1), unit(21, 2, cellAt(2, 2), 500, 1)],
+    unitId: 2
+  });
+  assert.ok(memberOnly.length > 0 && memberOnly.length < landCells.length);
+  assert.ok(memberOnly.every((cell) => kfHolders[cell] === '1'));
+});
+
 test('izvori na istoj ćeliji i bez položaja: podjela ostaje potpuna', () => {
   const cells = landCells.slice(0, 40);
   const zones = partitionCells(grid, cells, [

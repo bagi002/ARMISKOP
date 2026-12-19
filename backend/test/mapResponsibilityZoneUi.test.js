@@ -31,6 +31,18 @@ test('izabrana brigada dobija zonu sa putanjom i natpisom; bataljon i grupni izb
   assert.equal(describeResponsibilityZone(zone), 'Zona odgovornosti: 1. brigada');
   assert.equal(buildResponsibilityZone({ map, holderKeys, nodes, selectedNodes: [nodes[2]] }), null);
   assert.equal(buildResponsibilityZone({ map, holderKeys, nodes, selectedNodes: [nodes[0], nodes[1]] }), null);
+  const kfHolders = map.landCells.map(() => '2');
+  const kfNodes = [
+    { id: 4, parentId: null, stateId: 9, type: 'holding', level: 1, name: '1. pjesadijska brigada', cell: null, soldiers: 600, symbolSpec: { color: '#c8553d' } },
+    { id: 41, parentId: 4, stateId: 9, type: 'unit', level: 0, name: '11. bataljon', cell: 9, soldiers: 600 }
+  ];
+  assert.equal(buildResponsibilityZone({ map, holderKeys: kfHolders, nodes: kfNodes, selectedNodes: [kfNodes[0]] }), null);
+  const kfZone = buildResponsibilityZone({
+    map, holderKeys: kfHolders, nodes: kfNodes, selectedNodes: [kfNodes[0]],
+    states: [{ id: 9, isConfederation: true }, { id: 2, confederationId: 9 }]
+  });
+  assert.ok(kfZone.cells.length === map.landCells.length);
+  assert.equal(describeResponsibilityZone(kfZone), 'Zona odgovornosti: 1. pjesadijska brigada');
   const other = buildResponsibilityZone({ map, holderKeys, nodes, selectedNodes: [nodes[1]] });
   assert.equal(zone.cells.length + other.cells.length, 48);
 });

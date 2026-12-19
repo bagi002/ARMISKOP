@@ -7356,6 +7356,10 @@
     unija = zona roditelja), nista van roditelja, determinizam (ne zavisi od
     redoslijeda ulaza). Magla rata vazi: zona tudje formacije racuna se samo iz
     jedinica koje igrac vidi.
+    Issue #660: vojska konfederacije dijeli celije koje drze clanice (i sama
+    KF ako ih drzi), jer holderKeys na mapi nose id clanice, ne federacije.
+    Zona brigade, divizije ili armije KF zato pokriva teritoriju clanica.
+    Clanica i dalje dijeli samo celije koje sama drzi.
 
 - id: REQ-SW-352
   name: Lokacija jedinica na stranici vojske

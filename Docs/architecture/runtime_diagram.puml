@@ -3270,6 +3270,7 @@ end
 group REQ-SW-1246 zona odgovornosti
   Frontend -> Frontend : klik na formaciju iznad bataljona -> useResponsibilityZone
   Frontend -> Frontend : resolveResponsibilityZone: celije drzave (holderKeys) -> partitionCells po nivoima do izabrane
+  Frontend -> Frontend : KF vojska: holderKeys clanica (i KF) ulaze u zonu (Issue #660)
   Frontend -> Frontend : buildOwnerGeometry -> Path2D; renderer options.zone -> paintResponsibilityZone ispod oznaka
   Frontend -> Frontend : MapUnitPanel "Zona odgovornosti: <naziv>"
 end
