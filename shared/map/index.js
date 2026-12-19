@@ -30,5 +30,7 @@ export { SETTLEMENT_CLASSES, resolveSettlementClass } from './settlementShapes.j
 export { OUTER_INK, buildUnitSymbol, resolveFillColor } from './unitSymbols.js';
 export { DETACH_KM, groupUnitsForDisplay } from './unitDisplayGroups.js';
 export { resolveFormationAnchor } from './unitDisplayAnchor.js';
+export { partitionCells } from './zoneGrowth.js';
+export { buildStateZones, resolveResponsibilityZone } from './responsibilityZones.js';
 export { FOG_VISION, applyFogOfWar, computeVisibleCells, resolveAlliedStateIds } from './fogOfWar.js';
 export { GUERRILLA_DETECTION_RANGE, GUERRILLA_FOG_NOTE, canSpotGuerrilla, hideUnspottedGuerrillas, isGuerrillaSpotted, isGuerrillaUnit } from './guerrillaFog.js';

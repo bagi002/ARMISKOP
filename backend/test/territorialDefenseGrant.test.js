@@ -32,7 +32,7 @@ test('puls je januar poslije startne godine', () => {
   assert.equal(isTerritorialDefensePulse({ currentYear: 1951, currentMonth: 5, startYear: 1950 }), false);
 });
 
-test('Balkan 1950: sve AI republike clanice dobijaju TO jednom, igracu se ne dira', async () => {
+test('Balkanika: sve AI republike clanice dobijaju TO jednom, igracu se ne dira', async () => {
   const simulation = await createSimulationFromTemplate({
     mapTemplateId: 'balkan-1950', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s1: 0 }
   });
@@ -43,9 +43,9 @@ test('Balkan 1950: sve AI republike clanice dobijaju TO jednom, igracu se ne dir
       WHERE m.simulation_id = ? ORDER BY m.member_state_id;`,
     [simulationId]
   );
-  await run('UPDATE simulations SET current_year = 1950, current_month = 1 WHERE id = ?;', [simulationId]);
+  await run('UPDATE simulations SET current_year = 1945, current_month = 1 WHERE id = ?;', [simulationId]);
   assert.deepEqual(await applyTerritorialDefenseGrants(simulationId), []);
-  await run('UPDATE simulations SET current_year = 1951, current_month = 1 WHERE id = ?;', [simulationId]);
+  await run('UPDATE simulations SET current_year = 1946, current_month = 1 WHERE id = ?;', [simulationId]);
   const granted = await applyTerritorialDefenseGrants(simulationId);
   const members = await rows();
   const ai = members.filter((member) => member.playerId === null);

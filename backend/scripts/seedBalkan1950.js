@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Kreira simulaciju "Balkan 1950" (start 1950, Issue #327) sa FNR Jugoslavijom kao igrackom drzavom (REQ-SW-564, stvarna geografija REQ-SW-594).
+// Kreira simulaciju "Balkanika" (podrazumijevani start 1945, Issue #327 / #618) sa FNR Jugoslavijom kao igrackom drzavom (REQ-SW-564, stvarna geografija REQ-SW-594).
 // Pokretanje: node backend/scripts/seedBalkan1950.js
 import { initializeDatabase } from '../src/config/database.js';
 import { createSimulationRecord, getSimulationRecordById } from '../src/services/simulationService.js';

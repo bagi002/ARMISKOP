@@ -8168,6 +8168,27 @@ class MapPick341 <<frontend>> {
   ' options.preferCity: Garnizon/Baza — grad ima prednost nad oznakom (REQ-SW-351)
 }
 class UseCanvasMap341 <<frontend>>
+' REQ-SW-1246: zona odgovornosti formacije
+class ZoneGrowth1246 <<shared>> {
+  +partitionCells(grid, cells, sources[{id, x, y, weight}]) : Map<id, cells>
+}
+class ResponsibilityZones1246 <<shared>> {
+  +buildStateZones({grid, landCells, holderKeys, nodes, stateId}) : Map<id, cells>
+  +resolveResponsibilityZone({grid, landCells, holderKeys, nodes, unitId}) : cells
+}
+class MapResponsibilityZoneUi1246 <<frontend>> {
+  +canShowResponsibilityZone(node)
+  +buildResponsibilityZone({map, holderKeys, nodes, selectedNodes}) : {unitId, name, color, cells, path} | null
+  +describeResponsibilityZone(zone)
+}
+class UseResponsibilityZone1246 <<frontend>>
+class ResponsibilityZonePainter1246 <<frontend>> {
+  +paintResponsibilityZone(ctx, zone, scale)
+}
+ResponsibilityZones1246 ..> ZoneGrowth1246
+MapResponsibilityZoneUi1246 ..> ResponsibilityZones1246
+UseResponsibilityZone1246 ..> MapResponsibilityZoneUi1246
+CanvasMapRenderer335 ..> ResponsibilityZonePainter1246 : options.zone
 class CanvasMapFrame341 <<frontend>>
 CanvasMapRenderer335 ..|> MapRenderer335
 CanvasMapRenderer335 ..> MapStaticLayer341
@@ -13004,6 +13025,13 @@ note right of MapCatalogService578
   (simulations.map_name starih partija) na balkan-1950; findMapTemplateByName
   i getMapTemplate koriste isti alias. Preset: start 1950, doprinos 100%,
   confederationRules.universityControl = federal za sest republika.
+end note
+
+' REQ-SW-1245: scenario Balkanika (Issue #618)
+note right of MapCatalogService578
+  REQ-SW-1245: preset balkan-1950 se prikazuje kao "Balkanika", suggestedStartYear 1945.
+  LEGACY_TEMPLATE_IDS dodaje "balkan 1950" -> balkan-1950 (map_name partija iz doba
+  Balkan 1950); id preseta i kljucevi drzava (FNR Jugoslavija, NR ...) ostaju isti.
 end note
 
 class ConfederationPolicy849 <<shared>> {

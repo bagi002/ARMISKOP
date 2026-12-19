@@ -7,6 +7,7 @@ import useMapEscape from '../../hooks/useMapEscape';
 import useMapScene from '../../hooks/useMapScene';
 import useMapUnits from '../../hooks/useMapUnits';
 import useMapViewPreferences from '../../hooks/useMapViewPreferences';
+import useResponsibilityZone from '../../hooks/useResponsibilityZone';
 import { expandSelection } from '../../utils/mapUnitsUi';
 import { mapReturnHref, readMapContext, restoreMapSelection, writeMapContext } from '../../utils/mapReturnContext';
 import { resolveMapSelection } from '../../utils/mapScreenUi';
@@ -66,6 +67,8 @@ function SimulationMapView({
   const { cityMarkers, model, legend, scene } = useMapScene({
     record, mode: view.mode, units: mapUnits.nodes, showUnits: areUnitsVisible, ownStateIds, isPlayerView
   });
+  // Zona odgovornosti izabrane formacije iznad bataljona (REQ-SW-1246).
+  const zone = useResponsibilityZone({ map: record.map, holderKeys: model.holderKeys, nodes: mapUnits.nodes, selectedNodes: mapUnits.selectedNodes, isVisible: areUnitsVisible });
   const selection = restoreMapSelection(context.selection, scene, view.areCitiesVisible);
   const [panelFocus, setPanelFocus] = useState(0);
   const finderRef = useRef(null);
@@ -127,7 +130,7 @@ function SimulationMapView({
     resolveReturnTo={() => (selection ? mapReturnHref(simulationId, writeMapContext(params, { selection, view, camera: cameraRef.current })) : null)}
     onClose={() => setSelection(null)} />;
   if (airBaseBuilder.isActive) detail = <MapAirBasePanel builder={airBaseBuilder} />;
-  else if (hasUnitSelection) detail = <MapUnitPanel units={mapUnits} simulationId={simulationId} onClose={mapUnits.clearSelection} />;
+  else if (hasUnitSelection) detail = <MapUnitPanel units={mapUnits} zone={zone} simulationId={simulationId} onClose={mapUnits.clearSelection} />;
 
   const modeHint = airBaseBuilder.hint ?? (areUnitsVisible ? mapUnits.hint : null);
 
@@ -152,6 +155,7 @@ function SimulationMapView({
         initialCamera={context.camera}
         onCameraChange={saveCamera}
         airRangePoints={areUnitsVisible ? mapUnits.airRangePoints : null}
+        zone={zone}
         pickOptions={() => ({
           preferCity: mapUnits.pending?.type === 'garrison' || mapUnits.pending?.type === 'rebase' || mapUnits.isAirOnly
         })}

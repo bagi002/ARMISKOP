@@ -87,9 +87,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari
   tokeni nisu dozvoljeni van fajlova tokena (`stylesConsolidation.test.js`). Igra je namijenjena iskljucivo za PC.
-- Stvarna geografija (REQ-SW-594): "Balkan 1950" i "Balkan 1997" imaju stvarne granice, gradove i rijeke (Natural Earth);
+- Stvarna geografija (REQ-SW-594): "Balkanika" i "Balkan 1997" imaju stvarne granice, gradove i rijeke (Natural Earth);
   u editoru mapa korak Raspored ima cetku (dodijeli drzavi, dodaj kopno, napravi more), a svaka generisana mapa se moze zamrznuti
-- Ugradjene mape (REQ-SW-595, REQ-SW-640): Balkan 1950 (ranije Balkan 1960), Balkan 1997 (bez Jugoslavije; BiH = RS+FBiH; +Madjarska),
+- Ugradjene mape (REQ-SW-595, REQ-SW-640): Balkanika (start 1945; ranije Balkan 1960 / Balkan 1950), Balkan 1997 (bez Jugoslavije; BiH = RS+FBiH; +Madjarska),
   Srednja Evropa 2000, Zapadna Evropa 2000 i Skandinavija 2000 sa stvarnom geografijom, plus Westeros i Srebrno more.
   Nova stvarna mapa se pravi iz Natural Earth GeoJSON-a (github.com/nvkelso/natural-earth-vector, folder geojson):
   `node backend/scripts/maps/buildRealMapPreset.js backend/scripts/maps/configs/<mapa>.json <folder-sa-geojson>`
@@ -236,8 +236,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Single player (REQ-SW-580, Beta): partija iz "Nova igra" sa jednom drzavom igraca; sjediste se bira samo, traka
   pise "Igras kao <drzava>", a HUD ima "Završi potez" (Enter ili razmak) i ime drzave koje vodi na njenu stranicu. Potez se izvrsava
   odmah (bitke po podrazumijevanom predlogu), AI drzave vode svoje vlade, a tudje drzave i vojske su samo za citanje
-- Katalog mapa (REQ-SW-578, REQ-SW-605): za novu igru Balkan 1950 je trenutno jedini dostupan ugrađeni scenario. Ostali ugrađeni scenariji imaju zasivljene kartice s kosom trakom **Uskoro** u katalogu i pri izboru nove igre.
-  Glavni meni -> "Mape" prikazuje ugradjene mape (Balkan 1950, Balkan 1997,
+- Katalog mapa (REQ-SW-578, REQ-SW-605): za novu igru Balkanika je trenutno jedini dostupan ugrađeni scenario. Ostali ugrađeni scenariji imaju zasivljene kartice s kosom trakom **Uskoro** u katalogu i pri izboru nove igre.
+  Glavni meni -> "Mape" prikazuje ugradjene mape (Balkanika, Balkan 1997,
   Westeros, Srebrno more i tri evropske regije) sa mini-pregledom; na plocici je primarno **"Nova igra"**
   (`/simulations/new?map=<id>`), a Uredi je sekundarno (Enter takodje pokrece Novu igru). Wizard cita `?map=` i
   preskace korak izbora mape. Mape su JSON u `backend/src/presets/maps/` (API `GET /api/maps`, `GET /api/maps/:mapId`);
@@ -250,7 +250,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   drzave: `armies` (tacan spisak vojski `{ name, budgetSharePercent }`, `[]` = drzava bez vojske), `armyNames`
   (samo imena koja ce drzava kasnije davati, bez kreiranja vojski), `startingInfrastructure` (isti nivo za sve
   gradove), `relations` (`{ a, b, value }`, -100..100) i `treaties` (`{ kind, a, b, terms }`). Nova igra ih
-  primjenjuje u svakom modu; drzava van scenarija dobija vojsku kao ranije. Ugradjene mape Balkan 1950, Balkan 1997,
+  primjenjuje u svakom modu; drzava van scenarija dobija vojsku kao ranije. Ugradjene mape Balkanika, Balkan 1997,
   Srednja / Zapadna Evropa i Skandinavija pocinju bez vojski, fabrika i univerziteta, sa jednakom infrastrukturom (50)
 - Pocetna stranica simulacije sa:
   - nazivom simulacije
@@ -419,14 +419,14 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     rat na nezavisnost, slaba lojalna stroza prava; zelja do 50% je teznja ka autonomiji i ne ucjenjuje KF (REQ-SW-741); KF bez igraca jednom godisnje mijenja odnos prema clanici.
     Albanija od 1997. finansira vladu u egzilu Republika Kosovo (Srbija), a trostruko manje i Republika Ilirida
     (Makedonija), dok ne uspiju (REQ-SW-950, Issue #463). Partija u toku: `node backend/scripts/addAlbanianGoals463.js <id> --apply`.
-    Balkan 1950 (FNRJ/SFRJ) ima istorijske rasporede stava i nacionalnih ciljeva (REQ-SW-688 / REQ-SW-704 / REQ-SW-705):
-    članice počinju 1950. s doprinosom od 100% bruto prihoda poteza, univerzitetima pod KF, bez UN-a
+    Balkanika (FNRJ/SFRJ) ima istorijske rasporede stava i nacionalnih ciljeva (REQ-SW-688 / REQ-SW-704 / REQ-SW-705):
+    članice počinju 1945. (start Balkanike) s doprinosom od 100% bruto prihoda poteza, univerzitetima pod KF, bez UN-a
     i vojske (centralizovana FNRJ, REQ-SW-848; ranije 63% za start 1960).
     **Politika ustupaka KF** (REQ-SW-849..851, Issue #332): scenario moze dati `confederationPolicy`
     (`{ "FNR Jugoslavija": [{ "fromYear": 1974, "toYear": 1989, "policy": "broad" }] }`; politike `central`,
     `selective`, `broad`, bez rasporeda `balanced`). Politika mijenja otpor AI KF na zahtjeve, a `selective` (jake
     clanice) i `broad` (sve clanice) svake druge godine sami daju manji doprinos (do 85% / 70%) i stepen autonomije
-    univerziteta. Balkan 1950: 1950-1962 centralizam, 1963-1973 selektivna, 1974-1989 siroka decentralizacija, od
+    univerziteta. Balkanika: 1945-1962 centralizam, 1963-1973 selektivna, 1974-1989 siroka decentralizacija, od
     1990 centralizam; politika se cita iz preseta, pa vazi i za postojece partije. Republike traze svakog januara
     male korake (3-5 p.p., poslije odbijanja 3 p.p. bez nove vojske; lojalne 3 p.p. do 90% i univerzitete do
     smjernica KF); mali zahtjev (do 3 p.p.) AI KF prihvata minimalnim korakom i u centralizmu, uz toleranciju
@@ -1542,6 +1542,10 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   puteve i naselja (pamti se). Panel izabrane jedinice ima dugmad naredjenja (Kreni, Napadni, Drzi
   poziciju, Pridruzi se bici, Povlacenje, Garnizon, Patrola; avijacija "Premjesti u bazu" i "Ukljuci
   u bitku") i pokazuje za koliko poteza stize; putanja se crta sa brojem poteza dolaska.
+- **Zona odgovornosti** (REQ-SW-1246, Issue #648): klik na brigadu, diviziju ili armiju/korpus iscrtava njenu zonu
+  (ispuna u boji drzave i obris), a panel pise "Zona odgovornosti: <naziv>". Najvise formacije drzave dijele svu
+  teritoriju koju drzava drzi; svaka formacija dijeli svoju zonu medju podredjenima bez preklapanja, srazmjerno
+  snazi i prema njihovom polozaju na mapi. Bataljon nema zonu.
 - Kada grad padne a u njemu je jedinica u **rezervnom sastavu**, ona gubi 50% ljudstva i naoruzanja,
   odmah se aktivira i premjesta u najblizi neokupirani grad svoje strane (REQ-SW-536).
 - **Avijacija i helikopteri** ne ostaju u okupiranom gradu ni na izgubljenoj vazduhoplovnoj bazi: gube 50%
@@ -2308,24 +2312,26 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.0.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.1.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
    **GitHub Issues** (tiketi; REQ-SW-636/639/724). Tok rada: `CONTRIBUTING.md`.
 4. Za kreiranje Issue-a iz igre podesi `ARMISKOP_GITHUB_TOKEN` / `GITHUB_TOKEN` ili `gh auth login`.
 
-## Scenarij Balkan 1950 (REQ-SW-564, REQ-SW-848)
-Scenario (ranije "Balkan 1960", Issue #327) pocinje **1950.** godine (id `balkan-1950`):
+## Scenarij Balkanika (REQ-SW-564, REQ-SW-848, REQ-SW-1245)
+Scenario **Balkanika** (ranije "Balkan 1960" pa "Balkan 1950", Issue #327 / #618) podrazumijevano pocinje
+**1945.** godine (id `balkan-1950` ostaje zbog postojecih partija):
 
 - republike FNRJ na startu daju **100%** bruto prihoda federaciji i univerziteti su im pod KF
   (`universityControl: federal`);
-- rasporedi stava republika i ciljeva drzava pocinju 1950, kasnije istorijske godine su iste;
-- u UN su na startu samo FNRJ i Grcka (Albanija, Bugarska, Madjarska i Rumunija clanstvo traze u igri);
-- partije kreirane kao "Balkan 1960" rade dalje: stari id `balkan-1960` i ime "Balkan 1960"
-  vode na isti scenario, a postojece partije se ne mijenjaju.
+- rasporedi stava republika, ciljeva drzava i politike KF pocinju 1945, kasnije istorijske godine su iste;
+- pocetni odnosi FNRJ su iz 1945 (prije razlaza sa Informbiroom; gradjanski rat u Grckoj);
+- u UN su na startu samo osnivacice FNRJ i Grcka (Albanija, Bugarska, Madjarska i Rumunija clanstvo traze u igri);
+- partije kreirane kao "Balkan 1960" ili "Balkan 1950" rade dalje: stari id `balkan-1960` i imena
+  "Balkan 1960" / "Balkan 1950" vode na isti scenario, a postojece partije se ne mijenjaju.
 
-Jednokratna seed skripta pravi novu simulaciju "Balkan 1950" sa ugradjenom
+Jednokratna seed skripta pravi novu simulaciju "Balkanika" sa ugradjenom
 mapom FNR Jugoslavije i susjeda:
 
 - FNR Jugoslavija — igrac (mandati iskljuceni)

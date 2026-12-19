@@ -3266,6 +3266,14 @@ group REQ-SW-351 preferCity za Garnizon i Premjesti u bazu
   Frontend -> Frontend : useMapUnits resolvePendingTarget — unit/celija u gradu -> city
 end
 
+' REQ-SW-1246: zona odgovornosti izabrane formacije
+group REQ-SW-1246 zona odgovornosti
+  Frontend -> Frontend : klik na formaciju iznad bataljona -> useResponsibilityZone
+  Frontend -> Frontend : resolveResponsibilityZone: celije drzave (holderKeys) -> partitionCells po nivoima do izabrane
+  Frontend -> Frontend : buildOwnerGeometry -> Path2D; renderer options.zone -> paintResponsibilityZone ispod oznaka
+  Frontend -> Frontend : MapUnitPanel "Zona odgovornosti: <naziv>"
+end
+
 ' REQ-SW-536: rezervni sastav pri padu grada
 group REQ-SW-536 evakuacija rezervnog sastava
   Backend -> Backend : resolveCityFalls -> fallenCities
@@ -5905,6 +5913,13 @@ note over Service579, Prepare579
   upisuje doprinos 100% i university_control = federal (saveMemberRules), raspored
   stava i ciljeva bira raspon od 1950, a UN na startu cine samo FNRJ i Grcka.
   Stara partija sa map_name "Balkan 1960" nalazi isti sablon preko aliasa.
+end note
+
+' REQ-SW-1245: nova partija Balkanika (Issue #618)
+note over Service579, Prepare579
+  REQ-SW-1245: carobnjak nove igre uzima suggestedStartYear 1945 kao podrazumijevanu godinu;
+  createSimulationFromTemplate upisuje map_name "Balkanika", rasporedi stava, ciljeva i politike
+  KF biraju raspon od 1945. Stare partije ("Balkan 1950"/"Balkan 1960") nalaze sablon preko aliasa.
 end note
 
 participant "applyCabinetTurns(foreign)" as Cabinet850

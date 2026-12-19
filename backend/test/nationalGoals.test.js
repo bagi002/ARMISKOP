@@ -199,7 +199,7 @@ test('goalSchedule policy: resolveGoalsAtSchedule mijenja samo kad se raspon pro
   assert.equal(after.goals[0].kind, 'independence');
 });
 
-test('Balkan 1950: KF doprinos 100, univerziteti pod KF, bez UN/vojske, rasporedi od 1950, teznje 1980/1985', () => {
+test('Balkanika: KF doprinos 100, univerziteti pod KF, bez UN/vojske, rasporedi od 1945, teznje 1980/1985', () => {
   const { template } = getMapTemplate('balkan-1950');
   const yu = template.states.find((state) => state.name === 'FNR Jugoslavija');
   assert.ok(yu?.memberStates?.every((member) => Number(member.contributionPercent) === 100));
@@ -228,11 +228,11 @@ test('Balkan 1950: KF doprinos 100, univerziteti pod KF, bez UN/vojske, raspored
     assert.equal(rules[name].unAllowed, false, name);
     assert.equal(rules[name].armyAllowed, false, name);
     assert.equal(rules[name].universityControl, 'federal', name);
-    assert.equal(rules[name].stanceSchedule[0].fromYear, 1950, name);
+    assert.equal(rules[name].stanceSchedule[0].fromYear, 1945, name);
   }
-  // Issue #327: prvi raspon ciljeva svake drzave pocinje 1950; Rumunija u doba Informbiroa nema savez sa FNRJ.
+  // Issue #327 / #618: prvi raspon ciljeva svake drzave pocinje 1945 (start Balkanike); Rumunija u doba Informbiroa nema savez sa FNRJ.
   for (const [name, entry] of Object.entries(template.scenario.stateGoals)) {
-    if (entry.goalSchedule) assert.equal(entry.goalSchedule[0].fromYear, 1950, name);
+    if (entry.goalSchedule) assert.equal(entry.goalSchedule[0].fromYear, 1945, name);
   }
   const romania = template.scenario.stateGoals['NR Rumunija'].goalSchedule;
   assert.equal(romania[0].goals.some((goal) => goal.kind === 'alliance_with'), false);
