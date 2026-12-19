@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { resolveEscapeAction } from '../utils/mapScreenUi';
-
-const DIALOG_SELECTOR = '[role="dialog"], .ui-modal-backdrop';
+import { GAME_DRAWER_SELECTOR, MODAL_DIALOG_SELECTOR } from '../utils/drawerFocusUi';
 const FIELD_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
 // Esc na mapi (REQ-SW-586) zatvara otvoreni panel prije ljuske: slusa u capture fazi i zaustavlja dogadjaj,
@@ -9,7 +8,7 @@ const FIELD_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 function useMapEscape(state, handlers) {
   useEffect(() => {
     const onKey = (event) => {
-      if (event.key !== 'Escape' || FIELD_TAGS.has(event.target?.tagName) || document.querySelector(DIALOG_SELECTOR)) return;
+      if (event.key !== 'Escape' || FIELD_TAGS.has(event.target?.tagName) || document.querySelector(`${MODAL_DIALOG_SELECTOR}, ${GAME_DRAWER_SELECTOR}`)) return;
       const action = resolveEscapeAction(state);
       if (!action) return;
       event.preventDefault();

@@ -4194,6 +4194,20 @@ P591 -> M591 : "Posalji ponudu"
 M591 --> P591 : kartica Odnosi moje drzave
 
 
+== REQ-SW-592: fokus i Esc u bocnom panelu ==
+actor "Igrac" as DrawerPlayer592
+participant "Nemodalna fioka" as Drawer592
+participant "Ljuska i mapa" as DrawerShell592
+DrawerPlayer592 -> Drawer592 : Otvori bocni panel ili depese
+Drawer592 --> DrawerPlayer592 : Fokus unutar panela
+DrawerPlayer592 -> DrawerShell592 : Klik ili Tab prebaci fokus na stranicu
+DrawerPlayer592 -> Drawer592 : Esc
+alt Pravi modal je otvoren
+  Drawer592 --> DrawerPlayer592 : Modal ima prednost
+else Fioka je prvi sloj
+  Drawer592 --> DrawerPlayer592 : Zatvori samo najvisu fioku, sacuvaj fokus na stranici
+end
+
 == REQ-SW-592: potvrda i obavjestenje ==
 actor "Igrac" as P592
 participant "Kredit drzave" as L592

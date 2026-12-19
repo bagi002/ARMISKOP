@@ -2536,7 +2536,7 @@ Ministry591 --> Dossier587
 Screens591 --> Dossier587
 
 ' REQ-SW-592: modali, potvrde, obavjestenja, forme i tabele
-component "GameModal svuda, useConfirm umjesto potvrde pregledaca,\nuseActionToasts -> Toast, forms.css i tables.css na tokenima (REQ-SW-592)" as Overlays592
+component "GameModal i nemodalne fioke (useDrawerFocus), useConfirm umjesto potvrde pregledaca,\nuseActionToasts -> Toast, forms.css i tables.css na tokenima (REQ-SW-592)" as Overlays592
 Overlays592 --> Dossier587
 
 ' REQ-SW-593: konsolidacija stilova

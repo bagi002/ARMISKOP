@@ -6011,7 +6011,12 @@ GameButton571 --> UiKit571
 Chip571 --> UiKit571
 StatTile571 --> UiKit571
 ToastProvider571 --> UiKit571
-GameModal571 --> UseModalFocus571
+class UseDrawerFocus592 <<hook>> {
+  +useDrawerFocus(isOpen, onClose): containerRef
+}
+GameModal571 --> UseModalFocus571 : modal
+GameModal571 --> UseDrawerFocus592 : size=side
+DispatchTray575 --> UseDrawerFocus592
 ConfirmDialog571 --> GameModal571
 ConfirmDialog571 --> GameButton571
 UiKitPage571 --> GamePanel571

@@ -31,6 +31,7 @@
    vizuelni sloj (pointer-events: none) da HUD, traka i pod-kartice ostanu klikabilni;
    sam panel prima dogadjaje, a zatvara se Esc / ESC dugmetom. */
 .ui-modal-backdrop.is-side {
+  z-index: 35;
   place-items: stretch end;
   padding: 0;
   pointer-events: none;
