@@ -10739,7 +10739,11 @@
     (OPEN_ITEMS_CHANGED_EVENT) Stab i Pregled ponovo citaju
     command-summary da broj "Odluke na cekanju" ne ostane lazan; lista
     otvorenih stavki prikazuje samo stavke sa brojem > 0. U partiji sa
-    igracima ladica radi tek kada je izabrano sjediste.
+    igracima ladica radi tek kada je izabrano sjediste. Ladica nije modal:
+    pri otvaranju prima fokus, a Tab moze da nastavi prema stranici. Esc
+    prvo zatvara otvoreni modal odluke, zatim najvisi otvoreni bocni panel,
+    a pauza dolazi kada vise nema panela. Ako fokus ostane u ladici, pri
+    zatvaranju se vraca na okidac kada je jos dostupan.
 
 - id: REQ-SW-576
   name: Diplomatija za vlasnika drzave
@@ -11167,13 +11171,17 @@
   status: In Review
   refines: REQ-002
   description: >
-    Svi modali su GameModal (Esc, klik van i ESC dugme zatvaraju, fokus ostaje
+    Modalni prikazi koriste GameModal (Esc, klik van i ESC dugme zatvaraju, fokus ostaje
     unutra, bez zatvaranja dok radnja traje): forma naoruzanja na trzistu,
     transfer budzeta, uredjivanje drzave (osnovna polja izdvojena u
     StateEditorBasicFields) i izdanje hronike posle poteza (novine ostaju
     unutra; modal hronike je iznad prelaznog ekrana poteza, a
     useChronicleAutoOpen otvara izdanje odmah po zavrsenom obracunu i gasi
-    prelazni ekran, REQ-SW-665). Stari modals.css i selektor .modal-overlay su uklonjeni.
+    prelazni ekran, REQ-SW-665). GameModal size=side je nemodalni panel:
+    fokus ulazi pri otvaranju, stranica ostaje dostupna, Esc zatvara panel
+    i kada je fokus na stranici, a zatvaranje zadrzava fokus koji je korisnik
+    vec premjestio na stranicu. Kada je otvoren pravi modal, on ima prednost.
+    Stari modals.css i selektor .modal-overlay su uklonjeni.
     Sve potvrde idu kroz useConfirm/ConfirmDialog (ustanak, prijevremena
     otplata duga); frontend ne sadrzi window.confirm ni alert(. Ishod akcije
     (uspjeh i greska) na stranicama drzave, grada, diplomatije, kartice

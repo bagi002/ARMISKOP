@@ -2,8 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { resolveShortcutItem, shouldHandleShellKey } from '../utils/gameShellUi';
 import { buildNavGroups, resolveNavHref } from '../utils/simulationNavigation';
-
-const DIALOG_SELECTOR = '[role="dialog"], .ui-modal-backdrop';
+import { GAME_DRAWER_SELECTOR, MODAL_DIALOG_SELECTOR } from '../utils/drawerFocusUi';
 
 function isEditableTarget(target) {
   const tag = target?.tagName;
@@ -27,9 +26,10 @@ function useShellKeyboard(simulationId, { isPaused, onPause, ownedStates = [], n
   useEffect(() => {
     if (isPaused) return undefined;
     function handleKeyDown(event) {
+      if (event.defaultPrevented || event.target?.closest?.(GAME_DRAWER_SELECTOR)) return;
       const allowed = shouldHandleShellKey({
         isEditable: isEditableTarget(event.target),
-        hasOpenDialog: Boolean(document.querySelector(DIALOG_SELECTOR)),
+        hasOpenDialog: Boolean(document.querySelector(MODAL_DIALOG_SELECTOR)),
         hasModifier: event.ctrlKey || event.altKey || event.metaKey
       });
       if (!allowed) return;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import useDrawerFocus from '../../hooks/useDrawerFocus';
 import usePendingDecisionQueue from '../../hooks/usePendingDecisionQueue';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { OPEN_DISPATCH_EVENT, formatDispatchCount } from '../../utils/dispatchUi';
@@ -17,6 +18,7 @@ function DispatchTray({ simulationId }) {
   const queue = usePendingDecisionQueue(simulationId, { enabled, turnKey: multiplayer.status?.turnNumber ?? null });
   const [isOpen, setIsOpen] = useState(false);
   const count = queue.decisions.length;
+  const drawerRef = useDrawerFocus(isOpen && enabled, () => setIsOpen(false));
 
   // Panel "Moja drzava" na Stabu otvara ladicu (REQ-SW-584).
   useEffect(() => {
@@ -24,17 +26,6 @@ function DispatchTray({ simulationId }) {
     globalThis.addEventListener(OPEN_DISPATCH_EVENT, onOpen);
     return () => globalThis.removeEventListener(OPEN_DISPATCH_EVENT, onOpen);
   }, []);
-
-  useEffect(() => {
-    if (!isOpen || queue.current) return undefined;
-    const onKey = (event) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      setIsOpen(false);
-    };
-    globalThis.addEventListener('keydown', onKey);
-    return () => globalThis.removeEventListener('keydown', onKey);
-  }, [isOpen, queue.current]);
 
   if (!enabled) return null;
   const position = queue.current ? queue.decisions.indexOf(queue.current) + 1 : 0;
@@ -47,7 +38,8 @@ function DispatchTray({ simulationId }) {
         {count ? <span className="gs-dispatch-count">{formatDispatchCount(count)}</span> : null}
       </button>
       {isOpen ? createPortal(
-        <aside id="gs-dispatch-drawer" className="gs-dispatch-drawer" role="dialog" aria-label="Depese">
+        <aside ref={drawerRef} id="gs-dispatch-drawer" className="gs-dispatch-drawer" role="dialog"
+          data-game-drawer="" aria-label="Depeše" tabIndex={-1}>
           <header className="gs-dispatch-head">
             <span className="ui-eyebrow">Odluke na cekanju</span>
             <h2 className="ui-title">Depese</h2>

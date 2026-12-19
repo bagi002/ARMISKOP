@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { resolveSectionShortcut } from '../utils/stateSectionsUi';
-
-const DIALOG_SELECTOR = '[role="dialog"], .ui-modal-backdrop';
+import { GAME_DRAWER_SELECTOR, MODAL_DIALOG_SELECTOR } from '../utils/drawerFocusUi';
 
 function isEditableTarget(target) {
   const tag = target?.tagName;
@@ -13,7 +12,7 @@ function isEditableTarget(target) {
 function useStateSectionKeys(sections, activeKey, onSelect) {
   useEffect(() => {
     function handleKeyDown(event) {
-      if (isEditableTarget(event.target) || document.querySelector(DIALOG_SELECTOR)) return;
+      if (isEditableTarget(event.target) || event.target?.closest?.(GAME_DRAWER_SELECTOR) || document.querySelector(MODAL_DIALOG_SELECTOR)) return;
       const key = resolveSectionShortcut(event, sections, activeKey);
       if (!key || key === activeKey) return;
       event.preventDefault();

@@ -3,8 +3,7 @@ import useReadyToggle from '../../hooks/useReadyToggle';
 import { isEndTurnKey } from '../../utils/gameShellUi';
 import { GameButton } from '../ui';
 import TurnProcessingOverlay from './TurnProcessingOverlay';
-
-const DIALOG_SELECTOR = '[role="dialog"], .ui-modal-backdrop';
+import { GAME_DRAWER_SELECTOR, MODAL_DIALOG_SELECTOR } from '../../utils/drawerFocusUi';
 
 // Single player (REQ-SW-580): veliko zlatno "Zavrsi potez" (Enter / razmak). Jedini igrac je odmah "svi spremni",
 // pa backend izvrsi potez sa podrazumijevanim obracunom bitaka, bez modala.
@@ -18,7 +17,7 @@ function EndTurnButton() {
         key: event.key,
         targetTag: target?.tagName,
         isEditable: Boolean(target?.isContentEditable),
-        hasOpenDialog: Boolean(document.querySelector(DIALOG_SELECTOR)),
+        hasOpenDialog: Boolean(document.querySelector(`${MODAL_DIALOG_SELECTOR}, ${GAME_DRAWER_SELECTOR}`)),
         hasModifier: event.ctrlKey || event.altKey || event.metaKey
       })) return;
       event.preventDefault();
