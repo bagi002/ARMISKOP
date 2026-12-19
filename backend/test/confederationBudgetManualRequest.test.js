@@ -50,7 +50,7 @@ test('igrac KF rucno salje preporuku; provjera samo biljezi da li republika slij
   assert.ok(latest.rows.find((row) => row.key === 'education').delta > 0);
   assert.equal(latest.factors.education, Math.round((1 + loyalRow.education.boost * 0.5) * 100) / 100);
   assert.equal(latest.checkTurn, 4, 'provjera poslije ciklusa budzeta republike (4 poteza)');
-  await assert.rejects(sendManualBudgetRequestRecord(id, federation, { memberStateId: loyal, pots: ['industry'] }), /vec dobila preporuku/);
+  await assert.rejects(sendManualBudgetRequestRecord(id, federation, { memberStateId: loyal, pots: ['industry'] }), /ve[cč] dobila preporuku/);
   await assert.rejects(sendManualBudgetRequestRecord(id, federation, { memberStateId: loyal, pots: [] }), /bar jednu kasu/);
   await sendManualBudgetRequestRecord(id, federation, { memberStateId: lazy, pots: ['infrastructure', 'industry'] });
 
