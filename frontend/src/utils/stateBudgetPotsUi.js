@@ -1,6 +1,6 @@
 const POT_META = Object.freeze({
-  military: { color: '#e0705c', pays: 'Budzeti vojski: plate, odrzavanje, nabavka, kupovina i modernizacija; baze iz nerasporedjenog' },
-  education: { color: '#5b9bd5', pays: 'Izgradnja, ulaganje i odrzavanje univerziteta' },
+  military: { color: '#e0705c', pays: 'Budžeti vojski: plate, održavanje, nabavka, kupovina i modernizacija; baze iz neraspoređenog' },
+  education: { color: '#5b9bd5', pays: 'Izgradnja, ulaganje i održavanje univerziteta' },
   industry: { color: '#e0a33a', pays: 'Izgradnja fabrika i ulaganje u njih' },
   infrastructure: { color: '#9a7fe0', pays: 'Ulaganje u infrastrukturu gradova' },
   foreign: { color: '#3fb6a8', pays: 'Rate MMF i kredita, UN porez, kazne i doprinosi, transferi, konfederacija, reparacije, danak' }

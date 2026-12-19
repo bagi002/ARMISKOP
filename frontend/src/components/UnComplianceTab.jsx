@@ -33,12 +33,12 @@ function UnComplianceTab({ unOrganization }) {
             <div className="un-compliance-grid">
               {visibleRows.map((complianceRow) => <UnComplianceCard key={complianceRow.stateId} complianceRow={complianceRow} />)}
             </div>
-          ) : <p className="ui-muted">Nijedna clanica ne odgovara filteru.</p>}
+          ) : <p className="ui-muted">Nijedna članica ne odgovara filteru.</p>}
         </>
       ) : (
         <div className="un-empty-state">
-          <strong>Nema clanica pod nadzorom</strong>
-          <p className="ui-muted">Nadzor pocinje cim UN dobije prvu clanicu.</p>
+          <strong>Nema članica pod nadzorom</strong>
+          <p className="ui-muted">Nadzor počinje čim UN dobije prvu članicu.</p>
         </div>
       )}
     </div>

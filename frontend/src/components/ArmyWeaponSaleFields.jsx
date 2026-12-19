@@ -45,17 +45,17 @@ function ArmyWeaponSaleFields({ mode, draft, targets, quote, sellerBudget, buyer
           <dd><strong>{formatSaleMoney(quote.total)}</strong></dd>
         </div>
         <div>
-          <dt>Budzet prodavca posle prodaje</dt>
+          <dt>Budžet prodavca poslije prodaje</dt>
           <dd>{formatSaleMoney(sellerBudget + quote.total)}</dd>
         </div>
         {isStateSale && draft.buyerArmyId ? (
           <div className={hasEnoughBuyerBudget ? '' : 'is-negative'}>
-            <dt>Budzet kupca posle kupovine</dt>
+            <dt>Budžet kupca poslije kupovine</dt>
             <dd>{formatSaleMoney(buyerBudget - quote.total)}</dd>
           </div>
         ) : null}
       </dl>
-      {!hasEnoughBuyerBudget ? <p className="so-note is-error">Drzava kupac nema dovoljno budzeta za ovu cenu.</p> : null}
+      {!hasEnoughBuyerBudget ? <p className="so-note is-error">Država kupac nema dovoljno budžeta za ovu cijenu.</p> : null}
     </>
   );
 }

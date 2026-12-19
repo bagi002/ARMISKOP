@@ -78,7 +78,7 @@ function useSimulationUnActions(simulationId, setSimulation) {
     endMembership: (stateId, mode) =>
       runUnAction(
         () => endSimulationUnMembership(simulationId, stateId, { mode }),
-        mode === 'expulsion' ? 'Clanica je iskljucena iz UN.' : 'Clanica je istupila iz UN.'
+        mode === 'expulsion' ? 'Članica je isključena iz UN.' : 'Članica je istupila iz UN.'
       ),
     createResolution: (draft) =>
       runUnAction(

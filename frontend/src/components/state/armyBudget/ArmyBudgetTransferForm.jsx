@@ -15,7 +15,7 @@ function SourceSelect({ label, value, view, onChange }) {
     <label className="budget-transfer-pot">
       <span>{label}</span>
       <select value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value={UNASSIGNED}>Nerasporedjeno (ministarstvo odbrane)</option>
+        <option value={UNASSIGNED}>Neraspoređeno (ministarstvo odbrane)</option>
         {view.armies.map((army) => <option key={army.armyId} value={String(army.armyId)}>{army.name}</option>)}
       </select>
       <small>Stanje: {formatEur(sourceBalance(view, value))}</small>

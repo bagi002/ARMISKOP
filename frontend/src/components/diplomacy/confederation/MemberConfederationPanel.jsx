@@ -36,7 +36,7 @@ function MemberHero({ simulationId, membership, own }) {
           {control ? <Chip tone={control.tone} title={control.hint}>{control.label}</Chip> : null}
           <Chip tone={desire.tone}>{desire.label}</Chip>
           <Link className="ui-muted" to={`/simulations/${simulationId}/states/${membership.confederationId}?tab=economy&view=budgets`}>
-            Budzet KF
+            Budžet KF
           </Link>
         </div>
       </div>

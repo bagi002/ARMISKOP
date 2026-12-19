@@ -21,7 +21,7 @@ function StateArmyPanel({ simulationId, stateId, armies, armyCategories = [], ar
       <div className="state-section-columns">
         <div className="sc-stack">
           {showBudgets ? (
-            <GamePanel chamfered={false} eyebrow="Odluke" title="Budzeti vojski">
+            <GamePanel chamfered={false} eyebrow="Odluke" title="Budžeti vojski">
               <ArmyBudgetsPanel simulationId={simulationId} stateId={stateId} />
             </GamePanel>
           ) : null}

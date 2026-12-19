@@ -35,7 +35,7 @@ function buildBuyerFacts(buyer) {
   const obligations = buyer.obligationsTotal ?? 0;
   const free = budget - obligations;
   const facts = [
-    { key: 'budget', label: (buyer.budgetLabel ?? 'Budžet').replace('Budzet', 'Budžet'), value: formatMoney(budget) },
+    { key: 'budget', label: buyer.budgetLabel ?? 'Budžet', value: formatMoney(budget) },
     { key: 'obligations', label: 'Obaveze 8 poteza', value: formatMoney(obligations) },
     { key: 'free', label: 'Slobodno', value: formatMoney(free), tone: free < 0 ? 'red' : undefined }
   ];

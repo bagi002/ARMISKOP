@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { React, loadFrontendModule, renderInRouter } from './frontendRenderHarness.js';
@@ -53,4 +54,39 @@ test('preostali fajlovi nemaju stari tekst bez dijakritika', () => {
     const visible = readFileSync(source(path), 'utf8').split('\n').filter((line) => !line.trim().startsWith('//')).join('\n');
     assert.doesNotMatch(visible, stale, path);
   }
+});
+
+// REQ-SW-1230 (Issue #603): Knjiga države, vojni budžet, direktiva ministra i UN; širi pregled cijelog frontend/src.
+test('ispravljeni fajlovi nemaju stari tekst bez dijakritika ni ekavicu', () => {
+  const stale = /Od cega|Na sta drzava|Prosli potez|prosli potez|Potroseno|potroseno|Raspolozivo|Sta bih uradio|Nista - stanje|cim UN|rodjene|iskljucena|Placanja UN|odrzavanje univerziteta|Nesacuvane|Ne ulaze gde|\.replace\('Budzet'/;
+  for (const path of [
+    'components/state/StateLedgerView.jsx', 'components/state/economy/StateLastTurnSpendCard.jsx', 'components/state/economy/StateLastTurnSpendDetail.jsx',
+    'components/army/general/GeneralOptionCard.jsx', 'components/government/mandate/MandateOptionDetails.jsx',
+    'components/state/armyBudget/ArmyBudgetCard.jsx', 'components/state/armyBudget/ArmyBudgetsPanel.jsx', 'components/UnComplianceTab.jsx',
+    'components/state/StateUnPaymentsCard.jsx', 'utils/ministryDirectiveText.js', 'utils/ministryDirectiveUi.js', 'utils/stateBudgetPotsUi.js',
+    'utils/armyBudgetOwnerUi.js', 'utils/stateBudgetSpendUi.js', 'utils/marketScreenUi.js'
+  ]) {
+    const visible = readFileSync(source(path), 'utf8').split('\n').filter((line) => !line.trim().startsWith('//')).join('\n');
+    assert.doesNotMatch(visible, stale, path);
+  }
+});
+
+test('oznaka budžeta kupca dolazi sa dijakriticima bez zaobilaznog zamjenjivanja', () => {
+  const { buildBuyerFacts } = load('utils/marketScreenUi.js');
+  assert.equal(buildBuyerFacts({ budget: 1, budgetLabel: 'Budžet Vojska' })[0].label, 'Budžet Vojska');
+  const server = readFileSync(fileURLToPath(new URL('../src/services/companies/marketOfferReadService.js', import.meta.url)), 'utf8');
+  assert.match(server, /'Budžet' : 'Budžet Vojska'/);
+});
+
+const listSources = (dir) => readdirSync(dir).flatMap((name) => {
+  const path = join(dir, name);
+  if (statSync(path).isDirectory()) return listSources(path);
+  return /\.jsx?$/.test(name) ? [path] : [];
+});
+const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((line) => !line.trim().startsWith('//')).map((line) => line.replace(/\s\/\/ .*$/, '')).join('\n');
+
+test('nijedan fajl u frontend/src nema česte oblike bez dijakritika', () => {
+  const stale = /Od cega|Na sta drzava|[Pp]rosli potez|[Pp]otroseno|Raspolozivo za|Placanja UN|cim UN dobije|odrzavanje univerziteta|Ne ulaze gde|iskljucena grada|[Bb]udzeti vojski|Budzet (vojske|Vojska|drzave)|Nesacuvane|Sta bih uradio|Clanica je (iskljucena|istupila)/;
+  const offenders = listSources(source('')).filter((path) => stale.test(withoutComments(readFileSync(path, 'utf8'))));
+  assert.deepEqual(offenders.map((path) => path.slice(source('').length)), []);
 });

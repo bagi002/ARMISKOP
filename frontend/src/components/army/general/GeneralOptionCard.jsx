@@ -25,12 +25,12 @@ function GeneralOptionCard({ option, busy, onToggle, onSaveParams }) {
       {open ? (
         <div className="general-option-body">
           <div>
-            <h4>Sta bih uradio sledeceg poteza</h4>
-            <MandatePlanList {...option.preview} emptyText="Nista - stanje je u skladu sa ciljevima i parametrima." />
+            <h4>Šta bih uradio sljedećeg poteza</h4>
+            <MandatePlanList {...option.preview} emptyText="Ništa - stanje je u skladu sa ciljevima i parametrima." />
           </div>
           {lastReport ? (
             <div>
-              <h4>Prosli potez ({lastReport.turnNumber})</h4>
+              <h4>Prošli potez ({lastReport.turnNumber})</h4>
               <MandatePlanList actions={lastReport.actions} skipped={lastReport.skipped} emptyText="Nije bilo radnji." />
             </div>
           ) : null}

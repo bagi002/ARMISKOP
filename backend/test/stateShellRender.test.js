@@ -116,11 +116,11 @@ test('Ekonomija (REQ-SW-623): svaka tema se renderuje sa stvarnim finansijama, s
   const render = (search) => renderInRouter(React.createElement(Economy, { simulationId, stateId, finances: { record: finances, error: '', reload() {} } }),
     `/simulations/${simulationId}/states/${stateId}?tab=economy${search}`);
   const expectations = {
-    '': /Stiže pri obračunu[\s\S]*Prihodi i rashodi[\s\S]*Na sta drzava trosi/,
-    '&view=income': /Od cega drzava zaradjuje/,
+    '': /Stiže pri obračunu[\s\S]*Prihodi i rashodi[\s\S]*Na šta država troši/,
+    '&view=income': /Od čega država zarađuje/,
     '&view=budgets': /Raspodjela priliva/,
     '&view=loans': /Šta država otplaćuje/,
-    '&view=obligations': /Placanja UN/
+    '&view=obligations': /Plaćanja UN/
   };
   for (const [search, pattern] of Object.entries(expectations)) {
     const html = render(search);

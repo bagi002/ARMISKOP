@@ -21,8 +21,8 @@ function ArmyBudgetCard({ simulationId, army, color, share, canEdit, onShareChan
           <div key={key}><dt>{label} / potez</dt><dd>-{formatEur(army.obligations[key])}</dd></div>
         ) : null))}
         {army.obligations.total <= 0 ? <div><dt>Obaveze / potez</dt><dd>nema</dd></div> : null}
-        <div className="is-strong"><dt>Raspolozivo za kupovinu</dt><dd>{formatEur(army.spendable)}</dd></div>
-        <div><dt>Potroseno prosli potez</dt><dd>{lastTurn > 0 ? `-${formatEur(lastTurn)}` : '—'}</dd></div>
+        <div className="is-strong"><dt>Raspoloživo za kupovinu</dt><dd>{formatEur(army.spendable)}</dd></div>
+        <div><dt>Potrošeno prošli potez</dt><dd>{lastTurn > 0 ? `-${formatEur(lastTurn)}` : '—'}</dd></div>
       </dl>
       <div className="army-budget-share">
         <label htmlFor={`army-share-${army.armyId}`}>Procenat priliva</label>
