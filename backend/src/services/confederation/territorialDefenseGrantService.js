@@ -2,18 +2,19 @@ import { isTerritorialDefensePulse, planTerritorialDefenseGrants } from '../../.
 import { all, run } from '../../config/database.js';
 import { applyDiplomacyEvent } from '../../repositories/diplomacy/relationRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
+import { loadConfederationPolicy } from './confederationPolicyService.js';
 
 // AI KF dodjeljuje republici clanici bez prava na vojsku najmanju teritorijalnu odbranu (Issue #395, REQ-SW-915):
-// januar svake godine, samo za AI republike u KF koju vodi AI. Najvise jednom po republici (ref_key dogadjaja odnosa).
+// januar svake godine, samo za AI republike u KF koju vodi AI i samo kad aktivna politika KF to dozvoljava
+// (Issue #669). Najvise jednom po republici (ref_key dogadjaja odnosa).
 
 async function listMembersWithoutArmy(simulationId) {
   return all(
-    `SELECT m.confederation_state_id AS confederationId, m.member_state_id AS memberId, p.name AS memberName,
-            m.contribution_percent AS contributionPercent
+    `SELECT m.confederation_state_id AS confederationId, m.member_state_id AS memberId, p.name AS memberName
        FROM simulation_confederation_members m
        JOIN simulation_states p ON p.id = m.member_state_id AND p.absorbed_into_state_id IS NULL AND p.player_id IS NULL
        JOIN simulation_states k ON k.id = m.confederation_state_id AND k.absorbed_into_state_id IS NULL AND k.player_id IS NULL
-      WHERE m.simulation_id = ? AND m.army_allowed = 0 AND m.contribution_percent < 100;`,
+      WHERE m.simulation_id = ? AND m.army_allowed = 0;`,
     [simulationId]
   );
 }
@@ -46,16 +47,22 @@ async function applyTerritorialDefenseGrants(simulationId) {
     [simulationId]
   );
   if (!calendar || !isTerritorialDefensePulse(calendar)) return [];
-  const rows = await listMembersWithoutArmy(simulationId);
-  const grants = planTerritorialDefenseGrants(rows.map((row) => ({
-    memberId: row.memberId, armyAllowed: false, contributionPercent: Number(row.contributionPercent)
-  })));
   const applied = [];
-  for (const grant of grants) {
-    const row = rows.find((entry) => entry.memberId === grant.memberId);
-    if (await applyGrant(simulationId, row, grant, calendar.turnNumber)) applied.push({ confederationId: row.confederationId, memberId: row.memberId });
+  for (const [confederationId, rows] of groupByConfederation(await listMembersWithoutArmy(simulationId))) {
+    const policy = await loadConfederationPolicy(simulationId, confederationId);
+    const grants = planTerritorialDefenseGrants(rows.map((row) => ({ memberId: row.memberId, armyAllowed: false })), policy);
+    for (const grant of grants) {
+      const row = rows.find((entry) => entry.memberId === grant.memberId);
+      if (await applyGrant(simulationId, row, grant, calendar.turnNumber)) applied.push({ confederationId, memberId: row.memberId });
+    }
   }
   return applied;
+}
+
+function groupByConfederation(rows) {
+  const groups = new Map();
+  rows.forEach((row) => groups.set(row.confederationId, [...(groups.get(row.confederationId) ?? []), row]));
+  return groups;
 }
 
 export { applyTerritorialDefenseGrants };

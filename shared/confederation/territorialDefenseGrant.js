@@ -1,9 +1,7 @@
-// Pravo republike clanice KF na malu teritorijalnu odbranu (Issue #395, REQ-SW-915; Issue #663).
-// AI KF sama dodjeljuje republici bez prava na vojsku najmanju TO tek kada prodje dovoljno godina
-// (TERRITORIAL_DEFENSE_MIN_YEARS, npr. 1965. za start 1945) i kada joj KF vec ostavlja dio budzeta
-// (contributionPercent < 100). Mali limit vojnika i lako naoruzanje cuvaju umjerenu trku u naoruzanju.
-const TERRITORIAL_DEFENSE_MIN_YEARS = 20;
-
+// Pravo republike clanice KF na malu teritorijalnu odbranu (Issue #395, REQ-SW-915).
+// AI KF sama dodjeljuje republici bez prava na vojsku najmanju TO: mali limit vojnika i lako naoruzanje
+// (bez tenkova, helikoptera i avijacije), pa trka u naoruzanju ostaje umjerena. Dodjela prati aktivnu
+// politiku KF iz scenarija: pod Centralizmom savezni centar zadrzava vojsku (Issue #669).
 const TERRITORIAL_DEFENSE_RIGHT = Object.freeze({
   armyLimit: 800,
   weaponLimits: Object.freeze({
@@ -11,20 +9,24 @@ const TERRITORIAL_DEFENSE_RIGHT = Object.freeze({
   })
 });
 
-// Januar svake godine pocevsi od startYear + 20 (Issue #663).
+// Januar svake godine poslije startne (isti puls kao zahtjevi republika, REQ-SW-614).
 function isTerritorialDefensePulse({ currentYear, currentMonth, startYear }) {
   const year = Number(currentYear);
   const start = Number(startYear);
-  return Number(currentMonth) === 1
-    && Number.isInteger(year)
-    && Number.isInteger(start)
-    && year >= start + TERRITORIAL_DEFENSE_MIN_YEARS;
+  return Number(currentMonth) === 1 && Number.isInteger(year) && Number.isInteger(start) && year > start;
 }
 
-// members: [{ memberId, armyAllowed, contributionPercent }]; vraca [{ memberId, armyAllowed, armyLimit, weaponLimits }].
-function planTerritorialDefenseGrants(members = []) {
+// Politika bez podatka (stari pozivi) ne blokira dodjelu.
+function policyAllowsTerritorialDefense(policy) {
+  return policy?.territorialDefense !== false;
+}
+
+// members: [{ memberId, armyAllowed }]; policy: aktivna politika KF (resolveConfederationPolicy).
+// Vraca [{ memberId, armyAllowed, armyLimit, weaponLimits }].
+function planTerritorialDefenseGrants(members = [], policy = null) {
+  if (!policyAllowsTerritorialDefense(policy)) return [];
   return members
-    .filter((member) => member.armyAllowed === false && Number(member.contributionPercent ?? 100) < 100)
+    .filter((member) => member.armyAllowed === false)
     .map((member) => ({
       memberId: member.memberId,
       armyAllowed: true,
@@ -34,8 +36,8 @@ function planTerritorialDefenseGrants(members = []) {
 }
 
 export {
-  TERRITORIAL_DEFENSE_MIN_YEARS,
   TERRITORIAL_DEFENSE_RIGHT,
   isTerritorialDefensePulse,
-  planTerritorialDefenseGrants
+  planTerritorialDefenseGrants,
+  policyAllowsTerritorialDefense
 };

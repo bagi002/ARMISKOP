@@ -1962,6 +1962,9 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - Dok je republika u SFRJ, njena osnovna formacija nosi istorijski naziv perioda, ne "vojska": do 1969 Narodna
   milicija, od 1969 Teritorijalna odbrana SR ..., od 1990-92 TO Republike ... Formacija se sama preimenuje kada
   pocne novi period (ime koje je igrac dao ostaje).
+- AI federacija sama daje AI republikama malu teritorijalnu odbranu (800 vojnika, lako naoruzanje) samo kada
+  njena politika iz scenarija to dozvoljava: pod Centralizmom (Balkanika 1945-1962) republike nemaju vojsku,
+  a od decentralizacije 1963. je dobijaju (REQ-SW-915, Issue #669).
 - Kada SFRJ republici poveca limit vojnika, AI formira dodatne formacije (scenario `memberFormations`): od 1000
   vojnika specijalnu jedinicu MUP-a, od 1500 Zbor narodne garde (Hrvatska), Patriotsku ligu (BiH) ili Manevarsku
   strukturu narodne zastite (Slovenija). Najvise jedna nova formacija po potezu.
