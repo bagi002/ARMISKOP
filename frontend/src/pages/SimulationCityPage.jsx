@@ -20,9 +20,9 @@ import useActionToasts from '../hooks/useActionToasts';
 import { resolveUniversityFocusLock } from '../utils/universityControlUi';
 
 function describeWorldMigration(worldMigration) {
-  if (worldMigration > 0) return `Prethodni potez svetskom selidbom doslo je ${formatPopulation(worldMigration)} stanovnika (nezaposlenost ispod svetskog proseka).`;
-  if (worldMigration < 0) return `Prethodni potez svetskom selidbom otislo je ${formatPopulation(-worldMigration)} stanovnika (nezaposlenost iznad svetskog proseka).`;
-  return 'Selidbom stanovnici zadrzavaju nacionalnost; rodjeni se dijele po shemi rodjenih grada.';
+  if (worldMigration > 0) return `Prethodni potez svjetskom selidbom došlo je ${formatPopulation(worldMigration)} stanovnika (nezaposlenost ispod svjetskog prosjeka).`;
+  if (worldMigration < 0) return `Prethodni potez svjetskom selidbom otišlo je ${formatPopulation(-worldMigration)} stanovnika (nezaposlenost iznad svjetskog prosjeka).`;
+  return 'Selidbom stanovnici zadržavaju nacionalnost; rođeni se dijele po shemi rođenih grada.';
 }
 
 // Grad clanice otvoren sa stranice konfederacije: kase, popusti vlade i placanje su konfederacije (REQ-SW-461).
@@ -67,7 +67,7 @@ function SimulationCityPage() {
   }
 
   if (!record) {
-    return <LoadingState message="Ucitavanje grada..." />;
+    return <LoadingState message="Učitavanje grada…" />;
   }
 
   const { city, costs, simulation } = record;

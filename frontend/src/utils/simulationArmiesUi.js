@@ -26,13 +26,13 @@ function validateArmyDraft(draft, existingArmies = []) {
   }
 
   if (isNameTaken(draft.name, existingArmies.map((army) => army.name))) {
-    return `Vojska sa nazivom "${draft.name.trim()}" vec postoji u simulaciji.`;
+    return `Vojska sa nazivom "${draft.name.trim()}" već postoji u simulaciji.`;
   }
 
   const normalizedStateId = Number(draft.stateId);
 
   if (!Number.isInteger(normalizedStateId) || normalizedStateId <= 0) {
-    return 'Potrebno je izabrati drzavu kojoj vojska pripada.';
+    return 'Potrebno je izabrati državu kojoj vojska pripada.';
   }
 
   return '';

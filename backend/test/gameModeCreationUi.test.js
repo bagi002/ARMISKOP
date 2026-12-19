@@ -16,7 +16,7 @@ test('wizard uvijek salje mod; igraci idu samo uz modove sa sjedistima', () => {
 test('GM multiplayer trazi igraca za svaku drzavu, Multiplayer dozvoljava AI drzave', () => {
   const states = [{ name: 'A', playerIndex: 0 }, { name: 'B', playerIndex: 1 }, { name: 'C', playerIndex: null }];
   assert.equal(validateMultiplayerCreation('gm', [], states), '');
-  assert.match(validateMultiplayerCreation('gm_multiplayer', PLAYERS, states), /"C" nije dodeljena/);
+  assert.match(validateMultiplayerCreation('gm_multiplayer', PLAYERS, states), /"C" nije dodijeljena/);
   assert.equal(validateMultiplayerCreation('multiplayer', PLAYERS, states), '');
-  assert.match(validateMultiplayerCreation('single_player', PLAYERS, states), /najvise 1 igraca/);
+  assert.match(validateMultiplayerCreation('single_player', PLAYERS, states), /najviše 1 igrača/);
 });

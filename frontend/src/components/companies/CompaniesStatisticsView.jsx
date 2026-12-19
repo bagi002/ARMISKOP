@@ -28,7 +28,7 @@ function CompaniesStatisticsView({ simulationId }) {
   const [focusedId, setFocusedId] = useState(null);
 
   if (error) return <GamePanel><ErrorState message={error} /></GamePanel>;
-  if (isLoading) return <GamePanel><LoadingState message="Ucitavanje statistike kompanija..." /></GamePanel>;
+  if (isLoading) return <GamePanel><LoadingState message="Učitavanje statistike kompanija…" /></GamePanel>;
   if (record.turns.length === 0) {
     return (
       <GamePanel>

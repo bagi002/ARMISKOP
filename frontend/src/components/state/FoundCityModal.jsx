@@ -123,7 +123,7 @@ function FoundCityModal({ simulationId, stateId, onClose, onCreated }) {
             ariaLabel="Izbor mesta za novi grad"
           />
         ) : (
-          <LoadingState message="Ucitavanje mape…" />
+          <LoadingState message="Učitavanje mape…" />
         )}
         <p className="map-panel-status">
           {local === null ? 'Klikni celiju na mapi.' : `Izabrana celija #${context?.map.landCells[local]}.`}

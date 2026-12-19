@@ -60,7 +60,7 @@ function offerColumns({ timeline, canRequest, onRequest }) {
 // Tabela ponuda: cena sa stanja i iz proizvodnje, zaliha, rok i razlog korekcije cene (REQ-SW-160).
 function MarketOffersTable({ offers, timeline, canRequest, onRequest }) {
   return (
-    <DataTable label="Ponude naoruzanja" className="procurement-offers-table" columns={offerColumns({ timeline, canRequest, onRequest })} rows={offers}
+    <DataTable label="Ponude naoružanja" className="procurement-offers-table" columns={offerColumns({ timeline, canRequest, onRequest })} rows={offers}
       rowClassName={(offer) => (offer.unavailableReason ? 'procurement-row-muted' : undefined)} emptyTitle="Nema ponuda za izabrane filtere" />
   );
 }

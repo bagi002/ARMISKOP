@@ -40,7 +40,7 @@ function UnTreasuryTab({ simulationId, unOrganization, armies, states = [], isBu
         title="Finansije organizacije"
         description="Prilivi od transfera, taksi i kazni, MMF krediti i UN vojske."
       >
-        <UnWorkspaceNav label="Radne celine trezora" items={navigationItems} activeItem={activeSection} groupId={groupId} onSelect={onSectionChange} />
+        <UnWorkspaceNav label="Radne cjeline trezora" items={navigationItems} activeItem={activeSection} groupId={groupId} onSelect={onSectionChange} />
       </UnWorkspaceHead>
       <UnTreasurySummary unOrganization={unOrganization} />
 

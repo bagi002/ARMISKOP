@@ -37,8 +37,8 @@ function IndustryOverview({ simulationId, industry, companyPath, onPolicyChanged
       <GamePanel className="companies-signals" chamfered={false}>
         <p>
           Potez {industry.timeline.turn} ({String(industry.timeline.month).padStart(2, '0')}/{industry.timeline.year})
-          {industry.timeline.isAnnualReview ? ' · godisnja revizija planova' : ''}
-          {` · ${industry.companies.filter((company) => ['caution', 'crisis'].includes(company.status)).length} kompanija za pracenje`}
+          {industry.timeline.isAnnualReview ? ' · godišnja revizija planova' : ''}
+          {` · ${industry.companies.filter((company) => ['caution', 'crisis'].includes(company.status)).length} kompanija za praćenje`}
         </p>
         <p className="ui-muted">
           {SIGNAL_LABELS.war}: {formatPercent(signals.war, 0)} drzava u ratu · {SIGNAL_LABELS.budget}: {formatSignedPercent(signals.budget)} ·
@@ -64,7 +64,7 @@ function IndustryOverview({ simulationId, industry, companyPath, onPolicyChanged
       {visible.length ? <IndustryRankingTable companyPath={companyPath} companies={visible} /> : null}
       {canUseGmTools ? (
         <GamePanel as="details" className="companies-disclosure" chamfered={false}>
-          <summary>GM podesavanja trzista <span>Globalna pravila cijena i ucenja</span></summary>
+          <summary>GM podešavanja tržišta <span>Globalna pravila cijena i učenja</span></summary>
           <MarketPolicyEditor simulationId={simulationId} onSaved={onPolicyChanged} />
         </GamePanel>
       ) : null}

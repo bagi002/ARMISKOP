@@ -76,21 +76,21 @@ function DiplomaticStateView() {
   if (error) {
     return (
       <EmptyState
-        title="Drzava nije dostupna"
+        title="Država nije dostupna"
         message={error}
-        action={<GameButton to={statesPath}>Nazad na drzave</GameButton>}
+        action={<GameButton to={statesPath}>Nazad na države</GameButton>}
       />
     );
   }
   if (!simulation || !diplomacy) {
-    return <LoadingState message="Ucitavanje diplomatskog pregleda..." />;
+    return <LoadingState message="Učitavanje diplomatskog pregleda…" />;
   }
   if (!target) {
     return (
       <EmptyState
-        title="Drzava nije nadjena"
-        message="Ova drzava vise nije u partiji."
-        action={<GameButton to={statesPath}>Nazad na drzave</GameButton>}
+        title="Država nije nađena"
+        message="Ova država više nije u partiji."
+        action={<GameButton to={statesPath}>Nazad na države</GameButton>}
       />
     );
   }
@@ -107,11 +107,11 @@ function DiplomaticStateView() {
         as="h1"
         eyebrow={resolveDiplomaticEyebrow()}
         title={target.name}
-        description="Javni pregled: odnos prema tvojoj drzavi, sporazumi i snaga. Uredi i unutrasnji tabovi ostaju za tvoju drzavu i GM."
+        description="Javni pregled: odnos prema tvojoj državi, sporazumi i snaga. Uredi i unutrašnji tabovi ostaju za tvoju državu i GM."
         actions={(
           <div className="diplomatic-state-actions">
             {mapReturnTo ? <GameButton variant="ghost" to={mapReturnTo}>Nazad na mapu</GameButton> : null}
-            <GameButton variant="ghost" to={statesPath}>Drzave</GameButton>
+            <GameButton variant="ghost" to={statesPath}>Države</GameButton>
             <GameButton variant="ghost" to={ministryBack ?? `/simulations/${simulationId}/diplomacy`}>{ministryBack ? 'Nazad na diplomatiju' : 'Diplomatija'}</GameButton>
             {focus ? <GameButton variant="primary" to={myRelationsPath}>Odnosi sa mojom</GameButton> : null}
           </div>
@@ -142,7 +142,7 @@ function DiplomaticStateView() {
 
       <EmbassyCard key={stateId} simulationId={simulationId} hostId={stateId} />
 
-      <section className="dossier-tiles" aria-label="Snaga drzave">
+      <section className="dossier-tiles" aria-label="Snaga države">
         {strengthTiles.map((tile) => (
           <StatTile key={tile.key} label={tile.label} value={tile.value} hint={tile.hint} tone={tile.tone} />
         ))}
@@ -152,7 +152,7 @@ function DiplomaticStateView() {
         variant="tile"
         nationalities={stateDiplomacy?.nationalities}
         homeLabel="domaci"
-        footnote={target.isConfederation ? 'Zbir stanovnistva republika clanica.' : undefined}
+        footnote={target.isConfederation ? 'Zbir stanovništva republika članica.' : undefined}
       />
 
       {relation ? (
@@ -160,7 +160,7 @@ function DiplomaticStateView() {
           <SectionHeader
             eyebrow="Odnos"
             title={`Prema ${relation.focusName}`}
-            description="Vrijednost odnosa i aktivni sporazumi izmedju tvoje i ove drzave."
+            description="Vrijednost odnosa i aktivni sporazumi između tvoje i ove države."
           />
           <div className="diplomatic-state-relation-row">
             <span className="diplomatic-state-relation-value">{relation.valueLabel}</span>
@@ -168,7 +168,7 @@ function DiplomaticStateView() {
           </div>
           <div className="diplomatic-state-treaties">
             {relation.treaties.length === 0 ? (
-              <p className="ui-muted">Nema aktivnih sporazuma sa tvojom drzavom.</p>
+              <p className="ui-muted">Nema aktivnih sporazuma sa tvojom državom.</p>
             ) : (
               relation.treaties.map((treaty) => <Chip key={treaty.id} tone="blue">{treaty.label}</Chip>)
             )}
@@ -177,8 +177,8 @@ function DiplomaticStateView() {
       ) : (
         <GamePanel>
           <EmptyState
-            title="Nema tvoje drzave za odnos"
-            message="Kad vodis drzavu, ovdje ces vidjeti odnos i sporazume prema njoj."
+            title="Nema tvoje države za odnos"
+            message="Kad vodiš državu, ovdje ćeš vidjeti odnos i sporazume prema njoj."
           />
         </GamePanel>
       )}

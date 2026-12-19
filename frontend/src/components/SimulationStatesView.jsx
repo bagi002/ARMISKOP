@@ -93,11 +93,11 @@ function SimulationStatesView({
                 setIsTransferModalOpen(true);
               }}
             >
-              Transfer budzeta
+              Transfer budžeta
             </GameButton>
             {multiplayer.canUseGmTools ? (
-              <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj drzavu</GameButton>
-            ) : <LockedAction size="normal">Kreiraj drzavu</LockedAction>}
+              <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj državu</GameButton>
+            ) : <LockedAction size="normal">Kreiraj državu</LockedAction>}
           </div>
         }
       />

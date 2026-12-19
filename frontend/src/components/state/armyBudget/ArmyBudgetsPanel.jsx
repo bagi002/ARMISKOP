@@ -32,7 +32,7 @@ function ArmyBudgetsPanel({ simulationId, stateId }) {
   if (!view) {
     return (
       <DashCard title="Budzeti vojski">
-        <>{error ? <ErrorState message={error} /> : <LoadingState message="Ucitavanje budzeta vojski..." />}</>
+        <>{error ? <ErrorState message={error} /> : <LoadingState message="Učitavanje budžeta vojski…" />}</>
       </DashCard>
     );
   }

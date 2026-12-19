@@ -35,13 +35,13 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
 
   if (cities.length === 0) {
     return (
-      <EmptyState title="Nema gradova" message={showState ? 'Clanice konfederacije jos nemaju gradove.' : 'Drzava nema gradove.'} />
+      <EmptyState title="Nema gradova" message={showState ? 'Članice konfederacije još nemaju gradove.' : 'Država nema gradove.'} />
     );
   }
 
   return (
     <CityReturnProvider returnTo={returnTo}>
-    <div ref={sectionRef}><GamePanel chamfered={false} className="state-cities-directory" eyebrow="Izvjestaj" title="Gradovi drzave">
+    <div ref={sectionRef}><GamePanel chamfered={false} className="state-cities-directory" eyebrow="Izvještaj" title="Gradovi države">
       <div className="education-chips" role="group" aria-label="Brzi filteri gradova">
         {CITY_FILTERS.map((option) => (
           <button
@@ -58,7 +58,7 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
         ))}
       </div>
       <div className="education-toolbar">
-        <input type="search" className="education-search" value={query} placeholder="Trazi grad" aria-label="Pretraga gradova"
+        <input type="search" className="education-search" value={query} placeholder="Traži grad" aria-label="Pretraga gradova"
           onChange={(event) => setParam('q', event.target.value)} />
         <select value={directory.sort} aria-label="Sortiranje" onChange={(event) => {
           const sort = event.target.value;

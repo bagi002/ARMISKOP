@@ -33,14 +33,14 @@ function CompanyAgentSection({ simulationId, detail, setDetail, onIndustryChange
         <Disclosure summary="Misija i strategija agenta"><CompanyMissionCard mission={mission} /></Disclosure>
       </div>
       {!canUseGmTools ? (
-        <p className="so-note">U ovoj partiji AI kompanijama upravljaju iskljucivo njihovi agenti; ciljevi i parametri se samo prate.</p>
+        <p className="so-note">U ovoj partiji kompanijama upravljaju isključivo njihove uprave; ciljevi i parametri se samo prate.</p>
       ) : (
-        <Disclosure summary="Ciljevi i tezine" hint="GM podesavanja">
+        <Disclosure summary="Ciljevi i težine" hint="GM podešavanja">
           <CompanyGoalsEditor simulationId={simulationId} company={company} mission={mission} editor={editor} />
         </Disclosure>
       )}
       <CompanyParametersTable simulationId={simulationId} companyId={company.id} parameters={detail.parameters} mission={mission} timeline={timeline} editor={editor} readOnly={!canUseGmTools} />
-      <Disclosure summary="Istorija ucenja i eksperimenti">
+      <Disclosure summary="Istorija učenja i eksperimenti">
         <CompanyLearningPanels experiments={detail.experiments} parameterChanges={detail.parameterChanges} parameters={detail.parameters} timeline={timeline} />
       </Disclosure>
       <Disclosure summary="Dnevnik odluka"><CompanyDecisionLog decisions={detail.decisions} timeline={timeline} /></Disclosure>

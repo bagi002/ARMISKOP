@@ -24,17 +24,17 @@ function remapStatePlayers(states, removedIndex) {
 function validateMultiplayerCreation(mode, players, statesForSubmit) {
   const capabilities = resolveModeCapabilities(mode);
   if (!capabilities.usesSeats) return '';
-  if (players.length < capabilities.minPlayers) return `Ovaj mod igre trazi bar ${capabilities.minPlayers} igraca.`;
-  if (players.length > capabilities.maxPlayers) return `Ovaj mod igre dozvoljava najvise ${capabilities.maxPlayers} igraca.`;
+  if (players.length < capabilities.minPlayers) return `Ovaj mod igre traži bar ${capabilities.minPlayers} igrača.`;
+  if (players.length > capabilities.maxPlayers) return `Ovaj mod igre dozvoljava najviše ${capabilities.maxPlayers} igrača.`;
   const names = players.map((player) => player.name.trim().toLowerCase());
-  if (names.some((name) => !name)) return 'Svaki igrac mora imati ime.';
-  if (new Set(names).size !== names.length) return 'Imena igraca moraju biti razlicita.';
+  if (names.some((name) => !name)) return 'Svaki igrač mora imati ime.';
+  if (new Set(names).size !== names.length) return 'Imena igrača moraju biti različita.';
   const unassigned = capabilities.everyStateNeedsPlayer
     ? statesForSubmit.find((state) => !Number.isInteger(state.playerIndex) || state.playerIndex >= players.length)
     : null;
-  if (unassigned) return `Drzava "${unassigned.name || 'bez naziva'}" nije dodeljena nijednom igracu.`;
+  if (unassigned) return `Država "${unassigned.name || 'bez naziva'}" nije dodijeljena nijednom igraču.`;
   const idle = players.find((_player, index) => !statesForSubmit.some((state) => state.playerIndex === index));
-  return idle ? `Igrac "${idle.name}" nema nijednu drzavu.` : '';
+  return idle ? `Igrač "${idle.name}" nema nijednu državu.` : '';
 }
 
 // Mod se uvijek salje (REQ-SW-570); igraci samo za modove sa sjedistima.

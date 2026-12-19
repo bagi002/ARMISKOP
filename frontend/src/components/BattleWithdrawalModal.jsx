@@ -52,7 +52,7 @@ function BattleWithdrawalModal({ battle, side, engagements, canWithdraw = () => 
     event.preventDefault();
 
     if (selectedGroupIds.length === 0) {
-      setLocalError('Izaberi najmanje jednu jedinicu za povlacenje.');
+      setLocalError('Izaberi najmanje jednu jedinicu za povlačenje.');
       return;
     }
 
@@ -63,7 +63,7 @@ function BattleWithdrawalModal({ battle, side, engagements, canWithdraw = () => 
   return (
     <WarModalShell
       kicker={`Bitka: ${battle.name}`}
-      title={`Povlacenje jedinica ${sideLabel}`}
+      title={`Povlačenje jedinica ${sideLabel}`}
       isBusy={isSaving}
       onClose={onClose}
       className="battle-reinforcement-modal"
@@ -110,7 +110,7 @@ function BattleWithdrawalModal({ battle, side, engagements, canWithdraw = () => 
               </li>
             );
           })}
-          {selectableEngagements.length === 0 ? <li className="ui-muted">Nema jedinica dostupnih za povlacenje.</li> : null}
+          {selectableEngagements.length === 0 ? <li className="ui-muted">Nema jedinica dostupnih za povlačenje.</li> : null}
         </ul>
 
         <div className="battle-reinforcement-summary">

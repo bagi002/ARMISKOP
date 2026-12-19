@@ -12,7 +12,7 @@ function BattleLossesPanel({ attacker, defender, battle, casualties }) {
   ];
   return (
     <GamePanel className="br-losses" eyebrow="Gubici" title={`${attacker.losses.quantity + defender.losses.quantity} kom. ukupno`}>
-      <DataTable label="Izgubljeno naoruzanje po kategoriji i strani" columns={columns} rows={rows} rowKey="category"
+      <DataTable label="Izgubljeno naoružanje po kategoriji i strani" columns={columns} rows={rows} rowKey="category"
         footer={<tr><th scope="row">Ukupno</th><td>{attacker.losses.quantity}</td><td>{defender.losses.quantity}</td></tr>}
         emptyTitle="Nema gubitaka" emptyMessage="Nijedna strana još nije izgubila naoružanje." />
       {helicopters.attacker + helicopters.defender > 0 ? (

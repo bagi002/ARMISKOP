@@ -12,7 +12,7 @@ function ArmyGeneralView({ simulationId, armyId }) {
   const { record, error, busy } = general;
 
   if (!record) {
-    return error ? <ErrorState message={error} /> : <LoadingState message="Ucitavanje generala..." />;
+    return error ? <ErrorState message={error} /> : <LoadingState message="Učitavanje generala…" />;
   }
   const enabledCount = record.options.filter((option) => option.enabled).length;
 

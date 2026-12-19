@@ -48,7 +48,7 @@ function UniversityFocusEditor({ university, isBusy, onSave, canEdit = true, gui
           width: shares[skill.key] * 100
         }))}
       />
-      <div className="university-focus-presets" role="group" aria-label="Brza usmerenja">
+      <div className="university-focus-presets" role="group" aria-label="Brza usmjerenja">
         {PRESETS.map((preset) => {
           const weights = fit(defaultSkillWeights(preset.key));
           return (

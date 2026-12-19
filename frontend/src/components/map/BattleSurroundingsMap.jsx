@@ -21,7 +21,7 @@ function BattleSurroundingsMap({ simulationId, centerCell, engagedGroupIds }) {
   }, [record, centerCell]);
   const selected = useMemo(() => new Set(engagedGroupIds), [engagedGroupIds]);
 
-  if (status === 'loading') return <LoadingState message="Ucitavanje mape okoline..." />;
+  if (status === 'loading') return <LoadingState message="Učitavanje mape okoline…" />;
   if (status === 'error') return <p className="so-note is-error" role="alert">{error}</p>;
   if (!scene) return null;
   return (

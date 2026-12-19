@@ -20,7 +20,8 @@ function readProgress(simulationId) {
     const raw = globalThis.localStorage?.getItem(storageKey(simulationId));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return null;
+    // Oštećen zapis ili nepoznat status iz starije verzije: tutorijal se nudi kao za novu partiju.
+    if (!parsed || typeof parsed !== 'object' || !Object.values(STATUS).includes(parsed.status)) return null;
     return parsed;
   } catch {
     return null;

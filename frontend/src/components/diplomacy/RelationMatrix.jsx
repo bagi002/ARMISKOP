@@ -14,14 +14,14 @@ function RelationMatrix({ stateHref, states, relations }) {
     return map;
   }, [relations]);
 
-  if (!states?.length) return <p className="ui-muted">Simulacija nema drzava.</p>;
+  if (!states?.length) return <p className="ui-muted">Simulacija nema država.</p>;
 
   return (
     <div className="diplomacy-matrix-scroll">
       <table className="diplomacy-matrix">
         <thead>
           <tr>
-            <th aria-label="Drzava" />
+            <th aria-label="Država" />
             {states.map((state) => (
               <th key={state.id} title={state.name}><span className="diplomacy-matrix-head">{state.name}</span></th>
             ))}

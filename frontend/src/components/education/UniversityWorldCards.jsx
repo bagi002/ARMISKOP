@@ -42,7 +42,7 @@ function UniversityWorldCard({ simulationId, university, returnTo }) {
 
 function UniversityWorldCards({ simulationId, universities, returnTo }) {
   return (
-    <ul className="university-world-cards" aria-label="Univerziteti sveta">
+    <ul className="university-world-cards" aria-label="Univerziteti svijeta">
       {universities.map((university) => (
         <li key={university.id}><UniversityWorldCard simulationId={simulationId} university={university} returnTo={returnTo} /></li>
       ))}

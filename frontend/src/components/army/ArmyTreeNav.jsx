@@ -24,7 +24,7 @@ function ArmyTreeNav({ commandCenter, stackDrag = null, onCreateNode }) {
           onChange={(event) => setStructureSearchTerm(event.target.value)}
         />
         {onCreateNode ? (
-          <GameButton className="army-tree-create" title={createsChild ? 'Nova grupa ili jedinica ispod izabranog holdinga' : 'Nova grupa ili jedinica na korenskom nivou vojske'} onClick={() => onCreateNode(createsChild ? selectedNode : null)}
+          <GameButton className="army-tree-create" title={createsChild ? 'Nova grupa ili jedinica ispod izabranog holdinga' : 'Nova grupa ili jedinica na korijenskom nivou vojske'} onClick={() => onCreateNode(createsChild ? selectedNode : null)}
           >
             + Nova
           </GameButton>

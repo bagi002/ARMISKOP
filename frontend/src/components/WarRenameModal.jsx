@@ -23,7 +23,7 @@ function WarRenameModal({ war, isSaving, errorMessage, onClose, onSubmit }) {
 
   return (
     <WarModalShell
-      kicker="Izmena rata"
+      kicker="Izmjena rata"
       title="Nazivi rata i strana"
       isBusy={isSaving}
       onClose={onClose}

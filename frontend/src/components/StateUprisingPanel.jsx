@@ -41,7 +41,7 @@ function StateUprisingPanel({ simulationId, state }) {
   }, [load]);
 
   if (!record) {
-    return <section className="panel-card uprising-panel">{error ? <ErrorState message={error} /> : <LoadingState message="Ucitavanje..." />}</section>;
+    return <section className="panel-card uprising-panel">{error ? <ErrorState message={error} /> : <LoadingState message="Učitavanje…" />}</section>;
   }
 
   const target = record.targets.find((entry) => String(entry.stateId) === String(targetId)) ?? null;

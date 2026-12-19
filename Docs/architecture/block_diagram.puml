@@ -3922,4 +3922,16 @@ Tenders1052 --> UseTenders1052
 MarketView1050 --> MarketUi1050
 Tenders1052 --> MarketUi1050
 UseTenders1052 --> MarketUi1050 : /api/simulations/:id/tenders (API se ne mijenja)
+' REQ-SW-1130 / REQ-SW-1131 / REQ-SW-1132 / REQ-SW-1133: zavrsna provjera migracije na Politicki atlas (#491)
+component "armyStructureApi.js\n(radnje nad grupama; ponovo izvozi radnje nad naoruzanjem)" as ArmyApi1130
+component "armyWeaponStackApi.js\n(prebacivanje, modernizacija, povlacenje, predlozi)" as WeaponApi1130
+component "armyApiRequest.js\n(API_BASE_URL, parseApiResponse, postArmyAction)" as ArmyRequest1130
+component "continueSimulationUi + tutorialProgressUi\n(stari i ostecen zapis u localStorage -> vazeca vrijednost)" as SavedState1131
+component "resolveActiveSection / resolveEconomyView / resolveUnTab / ...\n(stari ?tab= i ?view= -> vazeci prikaz)" as UrlState1131
+component "ui-tokens.css\n(prefers-reduced-motion i data-motion=reduced za sve elemente)" as Motion1132
+component "memberStanceUi / kinSupportUi / stateCommandUi\n(Vlada drzave umjesto AI u Samostalnoj i Mreznoj igri)" as Copy1133
+ArmyApi1130 --> WeaponApi1130 : export { ... } from
+ArmyApi1130 --> ArmyRequest1130
+WeaponApi1130 --> ArmyRequest1130
+SavedState1131 --> UrlState1131 : partija iz starije verzije
 @enduml

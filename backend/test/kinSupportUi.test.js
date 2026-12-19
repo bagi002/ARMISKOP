@@ -19,12 +19,12 @@ const render = (name, record = RECORD) => renderInRouter(React.createElement(com
 test('panel Sunarodnici prikazuje osnivanje, ustanak i 3x ulaganje', () => {
   const card = render('KinSupportCard');
   assert.doesNotMatch(card, /Pomozi sunarodnicima/);
-  assert.match(card, /Ucitavanje sunarodnika/);
+  assert.match(card, /Učitavanje sunarodnika/);
   const hosts = [{ stateId: 2, name: 'Sever', kinPopulation: 18000, cities: [{ id: 5, name: 'Brdo', population: 30000, kinPopulation: 18000, sharePercent: 60 }] }];
   const founding = render('KinMovementSection', { ...RECORD, hosts, sponsorHasPlayer: true });
-  assert.match(founding, /Drzava dijaspore/);
+  assert.match(founding, /Država dijaspore/);
   assert.match(founding, /Osnuj vladu u egzilu/);
-  assert.match(founding, /Vodi je AI/);
+  assert.match(founding, /Vodi je njena vlada/);
   assert.match(founding, /Ja prelazim na nju/);
   assert.doesNotMatch(render('KinMovementSection', { ...RECORD, hosts }), /Ja prelazim na nju/, 'GM/AI sponzor nema prelazak');
   const funded = render('KinMovementSection', {
@@ -33,7 +33,7 @@ test('panel Sunarodnici prikazuje osnivanje, ustanak i 3x ulaganje', () => {
   });
   assert.match(funded, /Uplati/);
   assert.match(funded, /Jurisdikcija: Sever/);
-  assert.match(funded, /Vodi AI/);
+  assert.match(funded, /Vodi njena vlada/);
   assert.doesNotMatch(funded, /Osnuj vladu u egzilu/);
   assert.match(render('KinUprisingSection'), /Finansiraj ustanak/);
   assert.match(render('KinBirthSection'), /3x skuplje/);
