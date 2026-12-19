@@ -1,5 +1,6 @@
 /* Drzava i grad kao dosije (REQ-SW-587, UI-06): glavni panel (.ui-main-panel), traka u boji drzave, StatTile, GameTabs i DataTable. */
-.dossier-page { display: grid; gap: var(--ui-space-4); }
+.dossier-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-4); }
+.dossier-page > * { min-width: 0; }
 .armies-header-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; justify-content: flex-end; }
 .armies-filter { display: inline-flex; gap: var(--ui-space-1); }
 .dossier-header {
