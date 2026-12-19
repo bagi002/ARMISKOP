@@ -6,24 +6,25 @@ import { UNIVERSITY_CONTROL, nextUniversityControl } from './universityControlPo
 // Scenario zadaje raspored po godinama (scenario.confederationPolicy["<KF sa starta>"]); bez rasporeda
 // vazi "balanced" (dosadasnje ponasanje). Politika mijenja otpor KF na zahtjeve republika, najmanji
 // korak doprinosa i gornju granicu autonomije univerziteta, a "selective"/"broad" daju i samoinicijativne
-// ustupke na dvogodisnjem pulsu (REQ-SW-850).
+// ustupke na dvogodisnjem pulsu (REQ-SW-850). territorialDefense: da li AI KF sama daje republikama
+// teritorijalnu odbranu (REQ-SW-915); pod "central" savezni centar zadrzava vojsku (Issue #669).
 const CONFEDERATION_POLICY = Object.freeze({
   balanced: Object.freeze({
     label: 'Balans', resistance: 0, contributionStepMin: CONCESSION_LIMITS.contributionStepMin,
-    smallAskTolerance: 0.25, universityMax: UNIVERSITY_CONTROL.AUTONOMOUS, grant: null
+    smallAskTolerance: 0.25, universityMax: UNIVERSITY_CONTROL.AUTONOMOUS, territorialDefense: true, grant: null
   }),
   central: Object.freeze({
     label: 'Centralizam', resistance: 0.05, contributionStepMin: CONCESSION_LIMITS.contributionStepMin,
-    smallAskTolerance: 0.25, universityMax: UNIVERSITY_CONTROL.FEDERAL, grant: null
+    smallAskTolerance: 0.25, universityMax: UNIVERSITY_CONTROL.FEDERAL, territorialDefense: false, grant: null
   }),
   selective: Object.freeze({
     label: 'Selektivna decentralizacija', resistance: -0.05, contributionStepMin: 3, smallAskTolerance: 0.3,
-    universityMax: UNIVERSITY_CONTROL.GUIDED,
+    universityMax: UNIVERSITY_CONTROL.GUIDED, territorialDefense: true,
     grant: Object.freeze({ target: 'strong', contributionStep: 4, contributionFloor: 85, universityMax: UNIVERSITY_CONTROL.GUIDED })
   }),
   broad: Object.freeze({
     label: 'Siroka decentralizacija', resistance: -0.15, contributionStepMin: 4, smallAskTolerance: 0.35,
-    universityMax: UNIVERSITY_CONTROL.AUTONOMOUS,
+    universityMax: UNIVERSITY_CONTROL.AUTONOMOUS, territorialDefense: true,
     grant: Object.freeze({ target: 'all', contributionStep: 5, contributionFloor: 70, universityMax: UNIVERSITY_CONTROL.AUTONOMOUS })
   })
 });
