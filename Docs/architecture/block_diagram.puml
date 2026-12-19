@@ -2703,10 +2703,11 @@ FantasyBuild628 --> HandRaster628
 FantasyBuild628 --> SrebrnoMorePreset628
 SrebrnoMorePreset628 ..> MapCatalog578 : ugradjena mapa (katalog, nova igra, scenario)
 ' REQ-SW-633: kompanije na UI kit
-component "CompaniesView\n(GameTabs traka, ErrorState)" as CompaniesView633
+component "CompaniesView\n(Atlas registar, URL filteri, GameTabs i paneli)" as CompaniesView633
 component "CompanyDetailView\n(DossierHeader + GameTabs; sekcije DataTable)" as CompanyDetail633
 component "IndustryOverview\n(IndustryCompanyCard GamePanel, IndustryRankingTable DataTable)" as IndustryKit633
 component "CompanyGmForms / MarketPolicyEditor / CompanyGoalsEditor\n(GamePanel as=form)" as CompanyForms633
+component "Registar fabrika → dosije grada\n(URL filteri i izbor fabrike)" as AtlasFactories483
 CompaniesView633 --> CompanyDetail633
 CompaniesView633 --> IndustryKit633
 CompanyDetail633 --> CompanyForms633 : GM sekcije Agent / Uredi

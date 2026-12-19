@@ -11096,6 +11096,9 @@
     Fabrike imaju SectionHeader, sazetak kao StatTile i alatnu traku
     (pretraga, filter drzave, "Dosije drzave", broj redova) u GamePanel.
     Greske i ucitavanje koriste EmptyState. Mehanike se ne mijenjaju.
+    Atlas registar fabrika cuva pretragu i filter drzave u URL-u. Izbor
+    otvara konkretnu fabriku u gradu i omogucava povratak na filtrirani
+    registar; strana fabrika ostaje samo za pregled.
 
 - id: REQ-SW-588
   name: Vojska u stilu igre (UI-07)
@@ -12207,6 +12210,10 @@
     empty-state, dash-subhead. CSS kompanija ima ravne ivice i podijeljen je
     u dva fajla do 200 linija. API i mehanike (REQ-SW-172, REQ-SW-173,
     REQ-SW-603, REQ-SW-182, REQ-SW-184) se ne mijenjaju.
+    Registar kompanija dijeli pretragu i filter statusa iz URL-a izmedju
+    kartica i rang liste. Dosije zadrzava filtere za povratak, a grupe
+    tabova su povezane s panelima. Proizvodne linije i razvojni projekti
+    imaju tekstualni status uz boju; GM sekcije ostaju zasticene.
 
 - id: REQ-SW-634
   name: Trziste oruzja, tenderi i ugovori u novom izgledu (UI kit)

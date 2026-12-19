@@ -6379,4 +6379,14 @@ AtlasPlayer475 -> AtlasListing475 : otvara dozvoljeni detalj
 AtlasListing475 -> AtlasDetail475 : navigacija sa ?from=
 AtlasPlayer475 -> AtlasDetail475 : povratak
 AtlasDetail475 -> AtlasListing475 : provjera putanje iste simulacije, obnova izbora iz URL-a
+
+newpage Atlas industrija (#483)
+actor "Igrač" as IndustryPlayer483
+participant "Registar" as IndustryRegistry483
+participant "Dosije" as IndustryDetail483
+IndustryPlayer483 -> IndustryRegistry483 : bira filter i otvara fabriku ili kompaniju
+IndustryRegistry483 -> IndustryDetail483 : URL filteri ili povratna adresa sa izabranom fabrikom
+IndustryDetail483 -> IndustryDetail483 : postojeća provjera ovlašćenja i prikaz detalja
+IndustryPlayer483 -> IndustryDetail483 : povratak
+IndustryDetail483 -> IndustryRegistry483 : obnova filtera iz URL-a
 @enduml

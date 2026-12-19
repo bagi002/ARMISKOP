@@ -1,6 +1,6 @@
 import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS } from '../../utils/companyUi';
 import { categoryLabel, formatMoney, formatTurn } from '../../utils/procurementUi';
-import { DataTable, EmptyState, FillBar, GamePanel } from '../ui';
+import { Chip, DataTable, EmptyState, FillBar, GamePanel } from '../ui';
 
 const ANNOUNCEMENT_LABELS = { expansion: 'Prosirenje kapaciteta', family: 'Nova porodica', category: 'Ulazak u kategoriju' };
 
@@ -26,8 +26,11 @@ function CompanyDevelopmentSection({ detail }) {
     { key: 'cost', label: 'Trosak', render: (project) => formatMoney(project.cost) },
     { key: 'startTurn', label: 'Pocetak', render: (project) => formatTurn(project.startTurn, timeline) },
     { key: 'readyTurn', label: 'Gotovo', render: (project) => formatTurn(project.readyTurn, timeline) },
-    { key: 'status', label: 'Status', render: (project) => PROJECT_STATUS_LABELS[project.status] ?? project.status },
-    { key: 'result', label: 'Rezultat', render: (project) => (project.resultProductId ? productName(project.resultProductId) : '-') }
+    { key: 'status', label: 'Status', sortable: true,
+      render: (project) => <Chip tone={{ active: 'gold', done: 'green', cancelled: 'red' }[project.status]}>
+        {PROJECT_STATUS_LABELS[project.status] ?? project.status}
+      </Chip> },
+    { key: 'result', label: 'Rezultat', longText: true, render: (project) => (project.resultProductId ? productName(project.resultProductId) : '-') }
   ];
 
   return (
