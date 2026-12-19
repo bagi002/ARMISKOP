@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import UnAssemblyTab from './UnAssemblyTab';
 import UnComplianceTab from './UnComplianceTab';
 import UnFeedbackBanner from './UnFeedbackBanner';
@@ -7,11 +7,13 @@ import UnMainNav from './UnMainNav';
 import UnOverviewTab from './UnOverviewTab';
 import UnResolutionsTab from './UnResolutionsTab';
 import UnTreasuryTab from './UnTreasuryTab';
+import { GameTabPanels } from './ui';
 import { buildUnOverview, resolveInitialSections } from '../utils/unOverviewUi';
 
 // UN stranica (REQ-SW-208, REQ-SW-591): dosije UN-a sa StatTile metrikama, GameTabs, Pregled kao pocetni tab i radne celine kojima se moze prici precicom.
 function SimulationUnView({ simulation, simulationId, unActions }) {
   const unOrganization = simulation.unOrganization;
+  const groupId = useId();
   const [activeTab, setActiveTab] = useState('overview');
   const [sections, setSections] = useState(() => resolveInitialSections(unOrganization));
   const overview = useMemo(() => buildUnOverview(unOrganization), [unOrganization]);
@@ -33,10 +35,10 @@ function SimulationUnView({ simulation, simulationId, unActions }) {
   return (
     <div className="dossier-page un-page" data-tour="page-un">
       <UnHeader simulationName={simulation.name} metrics={overview.metrics} />
-      <UnMainNav tabs={overview.tabs} activeTab={activeTab} onSelect={(tabKey) => navigate(tabKey)} />
+      <UnMainNav groupId={groupId} tabs={overview.tabs} activeTab={activeTab} onSelect={(tabKey) => navigate(tabKey)} />
       <UnFeedbackBanner feedback={unActions.feedback} onDismiss={unActions.clearFeedback} />
 
-      <section className="un-board" role="tabpanel">
+      <GameTabPanels tabs={overview.tabs} groupId={groupId} activeKey={activeTab} className="un-board">
         {activeTab === 'overview' ? (
           <UnOverviewTab unOrganization={unOrganization} attentionItems={overview.attentionItems}
             complianceByStateId={complianceByStateId} onNavigate={navigate} />
@@ -53,7 +55,7 @@ function SimulationUnView({ simulation, simulationId, unActions }) {
           <UnTreasuryTab simulationId={simulationId} unOrganization={unOrganization} armies={simulation.armies} states={simulation.states}
             isBusy={unActions.isBusy} actions={unActions} {...sectionProps('treasury')} />
         ) : null}
-      </section>
+      </GameTabPanels>
     </div>
   );
 }

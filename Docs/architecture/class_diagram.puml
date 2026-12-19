@@ -6006,7 +6006,10 @@ class UiKitPage571 <<React>> {
 DataTable571 --> UiKit571
 DataTable571 --> EmptyState571
 DataTable571 --> DataTableRow620
-GameTabs571 --> UiKit571
+class GameTabPanels571 <<React>>
+GameTabs571 --> UiKit571 : gameTabIds
+GameTabPanels571 --> UiKit571 : gameTabIds
+SimulationCityPage635 --> GameTabPanels571
 GameButton571 --> UiKit571
 Chip571 --> UiKit571
 StatTile571 --> UiKit571
