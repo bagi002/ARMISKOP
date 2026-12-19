@@ -19,17 +19,23 @@ export function CityReturnProvider({ returnTo, children }) {
   return <CityReturnContext.Provider value={returnTo ?? null}>{children}</CityReturnContext.Provider>;
 }
 
+// Isto pravilo kao na serveru (REQ-SW-1221): igrac otvara svoj grad i grad clanice konfederacije koju vodi; grad clanice
+// se otvara kao grad konfederacije (?payer=confederation), jer server ulaganja igraca KF prima samo kada ih ona placa.
 export function useCityLink() {
   const confederationId = useContext(ConfederationViewContext);
   const returnTo = useContext(CityReturnContext);
-  const { ownsState } = useMultiplayer();
+  const { ownsState, ownsCityState } = useMultiplayer();
+  const asConfederation = (simulationId, cityId) => `${cityPath(simulationId, cityId)}?${CONFEDERATION_PAYER_PARAM}=${CONFEDERATION_PAYER}`;
   if (!confederationId) {
-    return { cityHref: (simulationId, cityId) => withReturnPath(cityPath(simulationId, cityId), returnTo), canOpenCity: ownsState };
+    return {
+      cityHref: (simulationId, cityId, stateId) => withReturnPath(
+        ownsState(stateId) ? cityPath(simulationId, cityId) : asConfederation(simulationId, cityId), returnTo
+      ),
+      canOpenCity: ownsCityState
+    };
   }
   return {
-    cityHref: (simulationId, cityId) => withReturnPath(
-      `${cityPath(simulationId, cityId)}?${CONFEDERATION_PAYER_PARAM}=${CONFEDERATION_PAYER}`, returnTo
-    ),
+    cityHref: (simulationId, cityId) => withReturnPath(asConfederation(simulationId, cityId), returnTo),
     canOpenCity: (stateId) => ownsState(confederationId) || ownsState(stateId)
   };
 }

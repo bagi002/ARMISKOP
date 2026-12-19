@@ -9941,7 +9941,8 @@ class CityReturnPath511 <<module>> {
 }
 class ConfederationViewContext511 <<context>> {
   +CityReturnProvider({ returnTo })
-  +useCityLink() : cityHref sa ?from=
+  +useCityLink() : cityHref(simulationId, cityId, stateId) sa ?from=
+  +canOpenCity(stateId) = ownsCityState; grad clanice -> ?payer=confederation (REQ-SW-1221)
 }
 ConfederationViewContext511 --> CityReturnPath511
 

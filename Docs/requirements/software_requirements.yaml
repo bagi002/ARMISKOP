@@ -12309,6 +12309,18 @@
     fabrika u zaglavlju, na svakoj kartici, nudi "Nazad na univerzitete" odnosno "Nazad na fabrike" sa istim filterima,
     a isti povratak nudi i greška učitavanja grada. Adresa druge partije se ne prihvata.
 
+- id: REQ-SW-1221
+  name: Gradovi članica otvorivi igraču konfederacije u registru gradova
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #594. Dopuna REQ-SW-511, REQ-SW-587 i REQ-SW-1194. Registar gradova ("Gradovi" i "Moji gradovi"), kartica
+    Gradovi države (tabela i kartice) i izbor grada za univerzitet koriste isto pravilo kao server (GET dosijea grada:
+    vlasnik grada ili igrač konfederacije čija je država članica; ulaganje igrača konfederacije prima se samo uz
+    payer=confederation). Svoj grad je link na dosije, grad članice konfederacije koju igrač vodi je link sa
+    ?payer=confederation (kase i plaćanje konfederacije), a ostali gradovi su "Samo pregled". GM otvara sve. Na stranici
+    konfederacije ostaje pravilo REQ-SW-461. Serverska pravila se ne mijenjaju.
+
 - id: REQ-SW-631
   name: Statistika i hronika u UI kitu
   status: In Review

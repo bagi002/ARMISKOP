@@ -23,7 +23,7 @@ function infrastructureRatio(city) {
 const StateCityTile = forwardRef(function StateCityTile({ simulationId, city, largestPopulation, canOpen, isHighlighted, showState, onChangeCapital, isBusy }, ref) {
   const navigate = useNavigate();
   const { cityHref } = useCityLink();
-  const href = cityHref(simulationId, city.id);
+  const href = cityHref(simulationId, city.id, city.stateId);
   const sizePercent = largestPopulation > 0 ? (city.population / largestPopulation) * 100 : 0;
   const classes = ['state-city-tile', city.isCapital ? 'capital' : '', city.isOccupied ? 'occupied' : '', isHighlighted ? 'highlighted' : '', canOpen ? 'openable' : 'locked'];
   const jobs = employmentRatio(city);
