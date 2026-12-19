@@ -111,10 +111,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   GET/PUT/DELETE /api/maps/:id, POST /api/maps/:id/duplicate; moja mapa odmah je u izboru mape nove igre
 - Ucitaj partiju i Srediste (REQ-SW-584, REQ-SW-600): "Ucitaj partiju" je ekran glavnog menija (strelice, Enter
   ucitava, Delete brise uz potvrdu; "Nastavi kao <igrac>" kada ovaj racunar ima zapamceno sjediste), sortiran po
-  posljednjem potezu; pocetna partije je "Srediste" (neutralan naziv umjesto Stab) sa dugmetom za potez u hero-u,
-  panelom "Moja drzava" (odluke, predlozi, ponude, ratovi), objasnjenjem pravila moda (zatvara se jednom), depesama
-  posljednjeg poteza i top listama; igrac prvo vidi svoje drzave, a top liste su samo u GM-u (REQ-SW-602).
-  Otvorene stavke na Središtu imaju posebna stanja učitavanja i greške s ponovnim pokušajem. Nakon uspješnog učitavanja, prazan red prikazuje „Ništa ne čeka“.
+  posljednjem potezu; pocetna partije je "Srediste".
+- **Središte** (REQ-SW-954): naslov je država koju vodiš. „Za ovaj potez“ ima red za svaku odluku, predlog, diplomatsku
+  ponudu, ponudu mira i rat, i svaki red otvara baš tu stavku; ako vodiš više država, uz stavku piše koja je. Ispod je
+  „Od prošlog poteza“ sa „Otvori hroniku“, a desno sažeta karta sa maglom rata i „Otvori mapu“. Učitavanje, greška i
+  „Ništa ne čeka“ su različita stanja. GM umjesto zadataka vidi stanje svijeta i top liste. Predlozi se otvaraju u
+  bočnom panelu, a „Promijeni igrača“ je u meniju pauze (mrežna igra).
 - Okvir "Moje drzave" (REQ-SW-621): zaglavlje u boji drzave sa riznicom (trend prema proslom potezu), budzetom poslije
   obracuna, teritorijom i gradovima, prekidacem mojih drzava; lijeva navigacija sekcija u grupama Komanda / Drzava /
   Teritorija / Sila sa bedzevima i upozorenjima i novcem uvijek na vidiku. Precice: [ ] prethodna/sljedeca sekcija,

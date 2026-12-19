@@ -10780,7 +10780,7 @@
     hronika i red odluka (ladica depesa) otvaraju kao u GM-u. Ruta, izabrano
     sjediste i otvoren inbox predloga (stanje u MultiplayerProvideru) ostaju.
     Ako ucitavanje ne uspije, potez ostaje nepotvrdjen i banner "Novi potez"
-    nudi "Osvezi odmah" (TURN_REFRESH_EVENT, ponovni pokusaj). Isti put koristi
+    nudi "Osvježi odmah" (TURN_REFRESH_EVENT, ponovni pokusaj). Isti put koristi
     i GM potez. Ucitavanje Sredista / drzave / ekonomije retry-uje prolazni
     404 (withFetchRetry) umjesto da odmah pokaze "ne postoji"; vlasnistvo
     pri gresci zadrzava posljednje uspjesno stanje (ne pada u GM). Sync
@@ -10874,9 +10874,9 @@
     Single player koristi motor sjedista sa jednim igracem. Sposobnost
     autoSeat (usesSeats i maxPlayers = 1) znaci da MultiplayerProvider sam
     zauzima jedino sjediste (resolveAutoSeat), pa nema ekrana izbora igraca.
-    Traka partije prikazuje "Igras kao <drzava>" (drzave igraca iz
-    listOwnedStates), bez promjene sjedista i bez dugmeta "Predlozi" dok nema
-    predloga (predlozi prema AI drzavama se vide u istom panelu kada postoje).
+    Drzavu igraca (listOwnedStates) prikazuje HUD (REQ-SW-953), bez promjene
+    sjedista. Predlozi prema AI drzavama se vide u bocnom panelu kada postoje
+    (REQ-SW-954).
     HUD nema prikaz spremnosti, a umjesto dugmeta spremnosti ima
     "Završi potez" (precica Enter ili razmak kada fokus nije na kontroli, polju
     ili prozoru, isEndTurnKey): to je POST /multiplayer/ready jedinog igraca,
@@ -10948,8 +10948,8 @@
     poruku. Izbor sjedista je ekran "Izaberi komandanta" u stilu glavnog menija:
     kartice igraca (boja, ime, drzave) sa oznakom Slobodno / Zauzeto (aktivan
     prije X s) / Ti, strelice biraju, Enter zauzima, a zauzeto sjediste trazi
-    potvrdu "Ipak udji" (ConfirmDialog). "Promeni" na traci oslobadja
-    sjediste. Mutacije igraca se i dalje ne vezuju za clientId (LAN povjerenje).
+    potvrdu "Ipak udji" (ConfirmDialog). "Promijeni igrača" u
+    meniju pauze oslobadja sjediste (REQ-SW-954). Mutacije igraca se i dalje ne vezuju za clientId (LAN povjerenje).
 
 - id: REQ-SW-584
   name: Ucitaj partiju i Stab (pocetna partije za igraca)
@@ -10966,17 +10966,13 @@
     lastPlayedAt (posljednji obracunat potez, inace kreiranje) i players, a
     lista je sortirana po lastPlayedAt; simulations dobija map_name (upisuje
     ga kreiranje iz kataloga mapa) i last_turn_at (upisuje ga obracun
-    poteza). Pocetna partije je "Stab": hero sa imenom, modom, mapom,
-    potezom i datumom (kontrola poteza je u HUD-u na svim ekranima,
-    REQ-SW-953), StatTile
-    plocice (igrac: moj budzet, prihod, snaga vojske, teritorija, aktivni
-    ratovi; GM: cijeli svijet), objasnjenje pravila po modu (Spreman /
+    poteza). Pocetna partije je "Srediste" (REQ-SW-954): naslov je drzava
+    igraca (kontrola poteza je u HUD-u na svim ekranima, REQ-SW-953); u GM-u
+    su StatTile plocice cijelog svijeta; objasnjenje pravila po modu (Spreman /
     Zavrsi potez, bitke bez modala, predlozi, AI drzave; zatvara se jednom i
-    pamti po modu u localStorage; GM ga nema), panel "Moja drzava" za
-    igraca (drzave sa budzetom, teritorijom i snagom, broj odluka na
-    cekanju -> ladica depesa, predloga za moj pristanak -> inbox, dolaznih
-    ponuda -> diplomatija, aktivni ratovi sa linkovima), depese posljednjeg
-    poteza (naslovi hronike) i globalne top 3 liste. GET
+    pamti po modu u localStorage; GM ga nema), red zadataka igraca (odluke -> dosije, predlozi ->
+    bocni panel, ponude -> dosije, ponude mira i ratovi -> stranica rata),
+    vijesti posljednjeg poteza (naslovi hronike) i globalne top 3 liste (GM). GET
     /multiplayer/command-summary (trazi izabranog igraca) vraca stateIds,
     wars, confederationTakeover i counts { incomingOffers, proposalsAwaiting,
     pendingDecisions, peaceOffers } samo za drzave igraca. U GM partiji
@@ -11366,8 +11362,7 @@
   description: >
     Pocetni ekran partije (ranije "Stab") zove se "Srediste": neutralan
     naziv za sredisnji pregled partije koji obuhvata i drzavu i vojsku, ne
-    samo vojni pojam. Naziv je u komandnoj traci, hero eyebrow-u
-    ("Srediste · Potez N"), tekstu ucitavanja, brifingu glavnog menija i
+    samo vojni pojam. Naziv je u komandnoj traci, tekstu ucitavanja, brifingu glavnog menija i
     dugmadima "Nazad na srediste". Ruta ostaje /simulations/:id.
 
 - id: REQ-SW-601
@@ -11378,9 +11373,8 @@
     Zamijenjeno sa REQ-SW-613: poseban hub /simulations/:id/my-state je
     uklonjen; "Moja drzava" je postojeca stranica igraceve drzave
     (/states/:stateId) sa trakom igraca. Adresa /my-state samo preusmjerava
-    na prvu igracevu drzavu (ili listu drzava). Zajednicka lista otvorenih
-    stavki i ratova (OpenItemsList) ostaje i koristi se na Sredistu i u
-    traci igraca.
+    na prvu igracevu drzavu (ili listu drzava). Otvorene stavke su na Sredistu
+    (REQ-SW-954) i u listi "Odluke i upozorenja" (REQ-SW-622).
 
 - id: REQ-SW-602
   name: Srediste fokusirano na drzavu igraca
@@ -11388,19 +11382,17 @@
   refines: REQ-036
   description: >
     Dopuna REQ-SW-584: kada je korisnik igrac (mod sa sjedistima i izabrano
-    sjediste), Srediste prvo prikazuje hero, plocice
-    njegovih drzava i siri panel "Moja drzava" (drzave igraca vode na ekran
-    Moja drzava, REQ-SW-601; zatim otvorene odluke, predlozi, ponude i
-    njegovi aktivni ratovi) uz depese posljednjeg poteza; objasnjenje moda
-    je ispod. Globalne top liste (top 3 po budzetu, teritoriji, snazi i
-    znanju) prikazuju se samo u GM-u. Otvorene stavke i ratovi su zajednicka
-    komponenta OpenItemsList za Srediste i ekran Moja drzava. GM izgled
-    Sredista je nepromijenjen. Na Sredistu SP/MP prikaz otvorenih stavki i
+    sjediste), Srediste prvo prikazuje ime
+    izabrane drzave, red "Za ovaj potez" i kartu (REQ-SW-954) uz vijesti
+    posljednjeg poteza; objasnjenje moda je ispod. Globalne top liste (top 3 po budzetu, teritoriji, snazi i
+    znanju) prikazuju se samo u GM-u. GM Srediste ima isti okvir sa
+    plocicama svijeta i top listama. Na Sredistu SP/MP prikaz otvorenih stavki i
     broja aktivnih ratova razlikuje ucitavanje, uspjesan sazetak i neuspjeh.
     Tek uspjesan sazetak bez otvorenih stavki prikazuje "Nista ne ceka".
     Ucitavanje i neuspjeh nemaju broj nula, a greska nudi ponovno ucitavanje.
     Osvjezavanje koristi postojeci API i dogadjaje poteza i odluka. Odgovori
     prethodne partije, sjedista ili zahtjeva ne mogu zamijeniti trenutni prikaz.
+    Dopuna REQ-SW-954: neuspjelo osvjezavanje zadrzava vec ucitane stavke uz gresku.
 
 - id: REQ-SW-603
   name: Kompanije samo za pregled u SP/MP
@@ -11563,8 +11555,8 @@
     12 mjeseci). AI prema AI i dalje koristi odluku peace_offer. Stranica
     rata ima tab "Pregovori" (runde kao koraci, uslovi tekuce runde, ko jos
     odgovara, jedna odluka za igraca), a kontra-ponuda otvara carobnjak
-    mira popunjen uslovima tekuce runde. Srediste broji "Ponude mira za
-    mene". Tabele simulation_peace_negotiations i
+    mira popunjen uslovima tekuce runde. Srediste broji "Ponude mira" i
+    svaku vodi na tab "Pregovori" tog rata (?tab=negotiations, REQ-SW-954). Tabele simulation_peace_negotiations i
     simulation_peace_negotiation_rounds; pravila u
     shared/peace/negotiationPolicy.js; API GET/POST
     /wars/:warId/peace-negotiations[/:id/accept|reject|counter|withdraw].
@@ -11697,7 +11689,7 @@
     zaglavlje "Moja drzava" (umjesto imena partije i rijeci "dosije");
     prekidac "Moje drzave" kada vodi vise drzava (npr. konfederaciju i
     republiku); panel "Ceka me" sa otvorenim odlukama, predlozima,
-    ponudama, ponudama mira i ratovima (command-summary, OpenItemsList) i
+    ponudama, ponudama mira i ratovima (command-summary) i
     panel jednokratnog preuzimanja AI republike (REQ-SW-612) dok je
     dostupan. Dugme "Uredi" (GM izmjena imena, boje i clanica) vidi se samo
     uz GM alate. U GM-u stranica drzave ostaje pun alat. Rijec "dosije"
@@ -12618,7 +12610,7 @@
   status: In Review
   refines: REQ-011
   description: >
-    Igrac koji vodi clanicu konfederacije na Stabu vidi obavjestenje "Moja
+    Igrac koji vodi clanicu konfederacije na Sredistu vidi obavjestenje "Moja
     konfederacija" sa ukupnim rashodom roditeljske KF u zatvorenom potezu
     (command-summary.parentConfederations) i linkom na
     /states/:kfId?tab=economy. Na Toku novca KF (i svake drzave) kartica
@@ -12692,8 +12684,8 @@
     Na Sredistu (SimulationHomePage) dolazni predlozi sporazuma i ujedinjenja
     za drzave igraca iskaču kao dosije (OfferDossier), jedan po jedan, jednom
     po potezu; Prihvati/Odbij zovu postojece diplomacy API-je. command-summary
-    vraca incomingMail[]. Stavka "Dolazne diplomatske ponude" otvara taj red
-    umjesto odlaska na Diplomatiju. Depese/pisma (pending decisions) i dalje
+    vraca incomingMail[]. Stavka "Diplomatske ponude" otvara taj red, a
+    pojedinacan red svoju ponudu (REQ-SW-954), umjesto odlaska na Diplomatiju. Depese/pisma (pending decisions) i dalje
     iskaču preko DispatchTray DecisionDossier (REQ-SW-575).
 
 - id: REQ-SW-662
@@ -16978,3 +16970,31 @@
     aria-current, a stranica svoje države ili vojske označava "Moja država" odnosno "Moje vojske". Sklopljena traka
     zadržava nazive za čitače ekrana. Prvi Tab nudi "Preskoči na sadržaj". Esc zatvara otvoren spisak HUD-a prije
     pauze. Bočni paneli počinju ispod HUD-a. Duga imena se skraćuju u svom polju uz pun naziv na hover.
+
+- id: REQ-SW-954
+  name: Središte oko države igrača i odluka za potez
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #473. Središte u SP-u i MP-u ima isti raspored: naslov je ime izabrane države (izbor iz REQ-SW-953), lijevo
+    "Za ovaj potez" i ispod "Od prošlog poteza", a desno sažeta karta sa "Otvori mapu". Na 1366x768 prvi prikaz bez
+    skrolovanja vodi do odluka, ponuda, ratova, hronike i mape.
+    "Za ovaj potez" je red zadataka po vrstama: odluke na čekanju, predlozi za moj pristanak, diplomatske ponude,
+    ponude mira i aktivni ratovi. Svaka vrsta ima broj i put na zajednički prikaz, a svaki red naslov, rok ili drugu
+    stranu i put na svoju stavku: dosije odluke, dosije ponude, spisak predloga, tab "Pregovori" rata ili stranicu
+    rata. Igraču sa više država uz odluke, ponude, pregovore i ratove piše država; ostale države su uz naslov kao
+    linkovi sa brojem stavki. Prvi prikaz ima najviše sedam redova: svaka vrsta bar jedan, a u vrsti prvo po jedan za
+    svaku državu. Broj skrivenih stavki i njihove države su navedeni. Podaci dolaze iz postojećih zahtjeva za tog
+    igrača (command-summary, otvorene odluke, ratovi, stanje partije). Kada spisak odluka ili ratova ne stigne, ostaju
+    broj i zajednički put.
+    Učitavanje, greška i prazan red su različita stanja u zadacima, vijestima i karti, svako sa svojim ponovnim
+    pokušajem. Igrač bez države vidi poruku o tome. Rat se ne broji u ono što čeka odgovor.
+    "Od prošlog poteza" nosi datum i potez izdanja i "Otvori hroniku". Karta je mini mapa iz REQ-SW-622 za izabranu
+    državu (konfederacija sa članicama) i crta maglu rata iz zapisa mape; bez države crta cijelu mapu. Karta i budžet
+    poslije obračuna se učitavaju tek poslije reda zadataka, a zapis karte se u istoj partiji, sjedištu i potezu
+    ponovo koristi do jednog minuta. Budžet poslije obračuna je uz naslov samo kada je dostupan; trenutni budžet,
+    datum i potez su u HUD-u.
+    GM zadržava pločice svijeta, vijesti i top liste u istom okviru, sa kartom cijele mape.
+    Traka iznad sadržaja ne ponavlja ko igra. Pojavljuje se samo za nov potez i, van Središta, za predloge koji
+    čekaju. Spisak predloga je bočni panel dostupan i sa Središta, a "Promijeni igrača" je u meniju pauze u partijama
+    sa izborom igrača. Tutorijal ima korake za zadatke, vijesti i kartu, a pločice svijeta samo u GM-u.

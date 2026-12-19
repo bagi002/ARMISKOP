@@ -10423,7 +10423,7 @@ class StateLastTurnSpendCard656 <<React>> {
 }
 class StateLastTurnSpendDetail663 <<React>>
 CommandSummaryService584 --> ParentConfederationSpend656
-OpenItemsList602 --> ParentConfederationSpend656 : parentConfederations
+ConfederationSpend954 --> ParentConfederationSpend656 : parentConfederations
 StateMoneyFlowView623 --> StateLastTurnSpendCard656
 StateLastTurnSpendCard656 --> StateLastTurnSpendUi656
 StateLastTurnSpendCard656 --> StateLastTurnSpendDetail663 : GameModal
@@ -10432,8 +10432,7 @@ class LoadGameUi584 <<module>> {
   +sortByLastPlayed(list), formatLastPlayed(value, now), isDeleteKey(event)
 }
 class HeadquartersUi584 <<module>> {
-  +buildHeadquartersTiles(states, {ownedIds, warCount})
-  +buildOpenItems(summary, simulationId), buildOwnedStateRows(...)
+  +buildWorldTiles(states), readCommandSummary(result, scope, version)
   +buildDispatchFeed(edition), buildTopRankings(states)
 }
 class ModeGuideUi584 <<module>> {
@@ -10441,7 +10440,7 @@ class ModeGuideUi584 <<module>> {
 }
 class LoadGameScreen584 <<React>>
 class SimulationHomePage584 <<React>> {
-  HeadquartersHero, MyStatePanel, ModeGuide, DispatchFeed, TopStatesGrid
+  useSimulationRecord, useLatestChronicle; PlayerHeadquarters ili GmHeadquarters (REQ-SW-954)
 }
 class ShellTurnContext584 <<context>> {
   +onAdvanced (GameShell -> TurnControl na Stabu)
@@ -10458,24 +10457,52 @@ class PlayerStateUi613 <<module>> {
   +resolveStateEyebrow({simulationName, isMine})
 }
 class PlayerStateBar613 <<React>> {
-  Ceka me (OpenItemsList), ConfederationTakeoverPanel; prekidac je u zaglavlju (REQ-SW-621)
+  ConfederationTakeoverPanel; prekidac je u zaglavlju (REQ-SW-621)
 }
 class MyStateRedirect613 <<React>>
-class OpenItemsList602 <<React>> {
-  +render(summary, isLoading, error, onRetry)
+' REQ-SW-954: Srediste oko drzave igraca
+class PlayerHeadquarters954 <<React>> {
+  StateHeading, TaskQueue, DispatchFeed, MapPreview, ConfederationSpend, ModeGuide, InboundMailQueue
 }
+class GmHeadquarters954 <<React>> {
+  StateHeading, plocice svijeta, DispatchFeed, TopStatesGrid, MapPreview
+}
+class HeadquartersTasksUi954 <<module>> {
+  +buildTaskGroups({summary, proposals, players, ownedIds, playerId, simulationId})
+  +limitTaskRows(groups, budget), countAwaiting(groups), buildOtherStates(...)
+}
+class TaskQueue954 <<React>> {
+  +render(summary, groups, isLoading, error, onRetry, showState)
+}
+class ConfederationSpend954 <<React>>
+class UseMapPreview954 <<hook>> {
+  +record, error, isLoading, reload()
+  TimedRecordCache: jedan zapis, 60 s
+}
+class UseStateSettlement954 <<hook>>
+class StateMiniMap954 <<React>> {
+  zajednicka sa StateTerritoryCard (REQ-SW-622); fog, wholeMap
+}
+PlayerHeadquarters954 --> TaskQueue954
+PlayerHeadquarters954 --> ConfederationSpend954
+PlayerHeadquarters954 --> HeadquartersTasksUi954
+PlayerHeadquarters954 --> UseMapPreview954
+PlayerHeadquarters954 --> UseStateSettlement954
+PlayerHeadquarters954 --> StateMiniMap954 : MapPreview
+GmHeadquarters954 --> UseMapPreview954
+TaskQueue954 --> HeadquartersTasksUi954 : limitTaskRows
 class UseHeadquarters602 <<hook>> {
   +useHeadquarters(simulationId, withSummary)
   +reloadSummary()
 }
-SimulationHomePage584 --> UseHeadquarters602
+PlayerHeadquarters954 --> UseHeadquarters602
 UseHeadquarters602 --> CommandSummaryService584 : HTTP
 UseHeadquarters602 --> HeadquartersUi584 : readCommandSummary(result, scope, version)
 PlayerStateBar613 --> PlayerStateUi613
-PlayerStateBar613 --> OpenItemsList602
 PlayerStateBar613 --> CommandSummaryService584 : GET command-summary
 MyStateRedirect613 --> PlayerStateUi613
-SimulationHomePage584 --> OpenItemsList602 : MyStatePanel
+SimulationHomePage584 --> PlayerHeadquarters954 : igrac
+SimulationHomePage584 --> GmHeadquarters954 : GM
 SimulationHomePage584 ..> PlayerStateBar613 : drzava igraca -> /states/:id; TopStatesGrid samo GM (REQ-SW-602)
 SimulationHomePage584 --> ShellTurnContext584
 AuthorizationRules229 ..> CommandSummaryService584 : seatedPlayer

@@ -2,8 +2,9 @@
 const OFFERS_OPENED_KEY = (simulationId) => `armiskop:offers-opened:${simulationId}`;
 const OPEN_INBOUND_MAIL_EVENT = 'armiskop:open-inbound-mail';
 
-function requestOpenInboundMail() {
-  globalThis.dispatchEvent?.(new CustomEvent(OPEN_INBOUND_MAIL_EVENT));
+// Bez oznake otvara cijeli red od prve ponude; sa oznakom samo tu ponudu (REQ-SW-954).
+function requestOpenInboundMail(itemId = null) {
+  globalThis.dispatchEvent?.(new CustomEvent(OPEN_INBOUND_MAIL_EVENT, { detail: { itemId } }));
 }
 
 function readLastOffersOpenedTurn(simulationId) {

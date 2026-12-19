@@ -1,24 +1,33 @@
-import { Link } from 'react-router-dom';
 import { TOUR } from '../../tutorial/tutorialTargets';
-import { EmptyState, GamePanel } from '../ui';
+import { resolveCurrentMonthName } from '../../utils/simulationDate';
+import { buildDispatchFeed } from '../../utils/headquartersUi';
+import { GameButton, GamePanel, ViewState } from '../ui';
+import PanelHead from './PanelHead';
 
 const CATEGORY_LABELS = { war: 'Rat', economy: 'Ekonomija', industry: 'Industrija', politics: 'Politika', un: 'UN', record: 'Rekord' };
 
-// Depese sa posljednjeg poteza na Stabu (REQ-SW-584, UI-04): naslovi hronike, cijelo izdanje je u Hronici.
-function DispatchFeed({ feed, simulationId }) {
+// "Od proslog poteza" (REQ-SW-584, REQ-SW-954): naslovi posljednjeg izdanja hronike sa njegovim datumom i potezom.
+function DispatchFeed({ chronicle, simulationId, limit = 4 }) {
+  const { edition, isLoading, error, reload } = chronicle;
+  const feed = buildDispatchFeed(edition, limit);
+  const date = edition ? `${resolveCurrentMonthName(edition.month)} ${edition.year} · potez ${edition.turnNumber}` : null;
   return (
-    <GamePanel className="hq-feed" data-tour={TOUR.hqFeed} eyebrow="Posljednji potez" title="Depese">
-      {feed.length === 0 ? <EmptyState title="Nema depesa" message="Vijesti stizu poslije prvog obracunatog poteza." /> : (
-        <ul className="hq-feed-list">
-          {feed.map((entry) => (
-            <li key={entry.key}>
-              <span className={`hq-feed-tag tag-${entry.category}`}>{CATEGORY_LABELS[entry.category] ?? entry.category}</span>
-              <span>{entry.title}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Link to={`/simulations/${simulationId}/chronicle`} className="hq-feed-more">Cijela hronika ›</Link>
+    <GamePanel className="hq-feed" data-tour={TOUR.hqFeed}>
+      <PanelHead title="Od prošlog poteza" note={date} action={<GameButton size="small" to={`/simulations/${simulationId}/chronicle`}>Otvori hroniku</GameButton>} />
+      <ViewState isLoading={isLoading} error={error} hasData={edition !== undefined} isEmpty={!feed.length} onRetry={reload}
+        errorTitle="Vijesti nisu učitane" loadingMessage="Učitavanje vijesti…"
+        empty={{ title: 'Još nema vijesti', message: 'Vijesti stižu poslije prvog obračunatog poteza.' }}>
+        {() => (
+          <ul className="hq-feed-list">
+            {feed.map((entry) => (
+              <li key={entry.key}>
+                <span className={`hq-feed-tag tag-${entry.category}`}>{CATEGORY_LABELS[entry.category] ?? entry.category}</span>
+                <span className="hq-feed-title" title={entry.title}>{entry.title}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </ViewState>
     </GamePanel>
   );
 }

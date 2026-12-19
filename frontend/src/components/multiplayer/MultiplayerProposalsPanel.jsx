@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { answerProposal } from '../../api/simulationMultiplayerApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import { announceOpenItemsChanged } from '../../utils/dispatchUi';
 import { PROPOSAL_STATUS_LABELS, describeProposalWaiting, playerName, splitProposals } from '../../utils/multiplayerOwnershipUi';
 import { GameButton } from '../ui';
-
 
 function ProposalRow({ proposal, players, actions, showAiLabels }) {
   return (
@@ -11,9 +11,9 @@ function ProposalRow({ proposal, players, actions, showAiLabels }) {
       <div>
         <strong>{proposal.summary}</strong>
         <span className="muted-text">
-          Predlaze {playerName(players, proposal.proposerPlayerId)}
+          Predlaže {playerName(players, proposal.proposerPlayerId)}
           {proposal.status === 'pending'
-            ? ` · ceka: ${describeProposalWaiting(proposal, players, { showAiLabels })}`
+            ? ` · čeka: ${describeProposalWaiting(proposal, players, { showAiLabels })}`
             : ` · ${PROPOSAL_STATUS_LABELS[proposal.status]}`}
           {proposal.resultMessage ? ` (${proposal.resultMessage})` : ''}
         </span>
@@ -35,8 +35,9 @@ function MultiplayerProposalsPanel() {
     setError('');
     try {
       const proposal = await answerProposal(simulationId, proposalId, decision);
-      if (proposal.status === 'failed') setError(`Predlog nije izvrsen: ${proposal.resultMessage}`);
+      if (proposal.status === 'failed') setError(`Predlog nije izvršen: ${proposal.resultMessage}`);
       await refresh();
+      announceOpenItemsChanged(simulationId);
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -51,7 +52,7 @@ function MultiplayerProposalsPanel() {
   return (
     <div className="multiplayer-proposals">
       {error ? <p className="form-message error">{error}</p> : null}
-      <h3>Ceka tvoj odgovor</h3>
+      <h3>Čeka tvoj odgovor</h3>
       {awaitingMe.length === 0 ? <p className="muted-text">Nema predloga za tebe.</p> : (
         <ul>
           {awaitingMe.map((proposal) => (

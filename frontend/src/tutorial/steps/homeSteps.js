@@ -5,8 +5,8 @@ const HOME = Object.freeze({ routeSuffix: '' });
 const SHARED_INTRO = Object.freeze([
   {
     id: 'welcome',
-    title: 'Dobrodosao u komandu',
-    body: 'Ovaj kratki obilazak pokazuje gdje je sta u partiji. Nista se ne izvrsava umjesto tebe — samo orijentacija. Dalje / Nazad / Preskoci u svakom trenutku.',
+    title: 'Dobrodošao u komandu',
+    body: 'Ovaj kratki obilazak pokazuje gdje je šta u partiji. Ništa se ne izvršava umjesto tebe — samo orijentacija. Dalje / Nazad / Preskoči u svakom trenutku.',
     target: TOUR.hq,
     ...HOME,
     placement: 'bottom',
@@ -34,7 +34,7 @@ const SHARED_INTRO = Object.freeze([
   {
     id: 'hq-hero',
     title: 'Središte',
-    body: 'Početna partije: pregled stanja, otvorenih odluka i vijesti posljednjeg poteza.',
+    body: 'Početna partije. Naslov je država koju vodiš; ispod su zadaci, vijesti i karta. GM ovdje vidi stanje svijeta.',
     target: TOUR.hqHero,
     ...HOME,
     placement: 'bottom',
@@ -48,23 +48,14 @@ const SHARED_INTRO = Object.freeze([
     ...HOME,
     placement: 'bottom',
     profiles: 'any'
-  },
-  {
-    id: 'hq-tiles',
-    title: 'Brzi pokazatelji',
-    body: 'Plocice sazimaju budzet, teritoriju, snagu i ratove — za igraca prvo tvoje drzave, za GM cijeli svijet.',
-    target: TOUR.hqTiles,
-    ...HOME,
-    placement: 'bottom',
-    profiles: 'any'
   }
 ]);
 
 const PLAY_HQ = Object.freeze([
   {
     id: 'hq-my-state',
-    title: 'Moja drzava na Sredistu',
-    body: 'Panel otvorenih odluka, ponuda i ratova tvojih drzava. Klik na ime drzave vodi na punu stranicu komande.',
+    title: 'Za ovaj potez',
+    body: 'Ovdje su odluke, predlozi, diplomatske ponude, ponude mira i aktivni ratovi. Svaki red otvara baš tu stavku. Ako vodiš više država, uz stavku piše na koju se odnosi.',
     target: TOUR.hqMyState,
     ...HOME,
     placement: 'right',
@@ -72,9 +63,18 @@ const PLAY_HQ = Object.freeze([
   },
   {
     id: 'hq-feed',
-    title: 'Depese posljednjeg poteza',
-    body: 'Naslovi vijesti poslije obracuna. Cijelo izdanje je u Hronici; hitne odluke stizu i kao Depese u HUD-u.',
+    title: 'Od prošlog poteza',
+    body: 'Naslovi vijesti poslije obračuna. Cijelo izdanje otvara dugme „Otvori hroniku“.',
     target: TOUR.hqFeed,
+    ...HOME,
+    placement: 'top',
+    profiles: 'play'
+  },
+  {
+    id: 'hq-map',
+    title: 'Karta',
+    body: 'Sažeta karta države koju vodiš. Jedinice, bitke i naredbe su na punoj mapi: „Otvori mapu“ ili tipka M.',
+    target: TOUR.hqMap,
     ...HOME,
     placement: 'left',
     profiles: 'play'
@@ -83,10 +83,28 @@ const PLAY_HQ = Object.freeze([
 
 const FULL_HQ = Object.freeze([
   {
+    id: 'hq-tiles',
+    title: 'Stanje svijeta',
+    body: 'Zbir budžeta, prihoda, vojske i teritorije svih država.',
+    target: TOUR.hqTiles,
+    ...HOME,
+    placement: 'bottom',
+    profiles: 'full'
+  },
+  {
     id: 'hq-feed-gm',
-    title: 'Depese i pregled',
-    body: 'Na Sredistu GM vidi depese posljednjeg poteza i globalne top liste. Objasnjenje moda (ako postoji) zatvara se jednom.',
+    title: 'Od prošlog poteza',
+    body: 'Naslovi vijesti poslije obračuna, a ispod njih globalne top liste.',
     target: TOUR.hqFeed,
+    ...HOME,
+    placement: 'right',
+    profiles: 'full'
+  },
+  {
+    id: 'hq-map-gm',
+    title: 'Karta',
+    body: 'Cijela mapa partije u malom. „Otvori mapu“ vodi na punu mapu.',
+    target: TOUR.hqMap,
     ...HOME,
     placement: 'left',
     profiles: 'full'

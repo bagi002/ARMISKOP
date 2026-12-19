@@ -14,6 +14,7 @@ const TOUR = Object.freeze({
   hqTiles: 'hq-tiles',
   hqMyState: 'hq-my-state',
   hqFeed: 'hq-feed',
+  hqMap: 'hq-map',
   hqGuide: 'hq-guide',
   pageMap: 'page-map',
   pageChronicle: 'page-chronicle',

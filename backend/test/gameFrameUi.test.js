@@ -151,7 +151,7 @@ test('GM zadržava svoj potez u istom HUD-u', () => {
 });
 
 test('kontrola poteza postoji samo u HUD-u, a zadržan Enter ne završava još jedan potez', () => {
-  assert.doesNotMatch(source('components/headquarters/HeadquartersHero.jsx'), /TurnControl/);
+  assert.doesNotMatch(source('components/headquarters/StateHeading.jsx'), /TurnControl/);
   assert.equal(source('components/shell/GameHud.jsx').split('<TurnControl').length, 2);
   assert.equal(isEndTurnKey({ key: 'Enter', targetTag: 'MAIN', isRepeat: true }), false);
   assert.equal(isEndTurnKey({ key: 'Enter', targetTag: 'MAIN' }), true);

@@ -92,6 +92,7 @@
 .so-minimap-mine { opacity: 0.95; stroke: var(--ui-gold); stroke-width: 1.6; }
 .so-minimap-occupied { fill: var(--ui-red-soft); stroke: var(--ui-red); stroke-width: 1.4; stroke-dasharray: 4 3; }
 .so-minimap-occupied.is-loss { fill: var(--ui-red-soft); stroke: var(--ui-red-bright); }
+.so-minimap-fog { fill: var(--ui-bg); fill-opacity: 0.42; pointer-events: none; }
 .so-minimap-city circle { fill: var(--ui-ink); stroke: var(--ui-bg); stroke-width: 0.4; }
 .so-minimap-capital circle { fill: var(--ui-gold-bright); stroke-width: 0.6; }
 .so-territory-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); color: var(--ui-dim); font-size: 0.85rem; }

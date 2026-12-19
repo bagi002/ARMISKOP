@@ -3,11 +3,8 @@ import assert from 'node:assert/strict';
 import { buildLoadGameEntries, formatLastPlayed, isDeleteKey, sortByLastPlayed } from '../../frontend/src/utils/loadGameUi.js';
 import {
   buildDispatchFeed,
-  buildHeadquartersTiles,
-  buildOpenItems,
-  buildOwnedStateRows,
   buildTopRankings,
-  countOpenItems,
+  buildWorldTiles,
   readCommandSummary
 } from '../../frontend/src/utils/headquartersUi.js';
 import { dismissGuide, isGuideDismissed, resolveModeGuide } from '../../frontend/src/utils/modeGuideUi.js';
@@ -67,34 +64,13 @@ const STATES = [
   { id: 99, name: 'UN', isUnEntity: true, startingBudgetEur: 9999, territoryKm2: 0, points: 0 }
 ];
 
-test('plocice Staba: igrac vidi svoje drzave bez dupliranja clanica konfederacije, GM cijeli svijet', () => {
-  const mine = Object.fromEntries(buildHeadquartersTiles(STATES, { ownedIds: [2, 3, 4], warCount: 2 }).map((tile) => [tile.key, tile]));
-  assert.equal(mine.budget.label, 'Moj budzet');
-  assert.match(mine.budget.value, /^800/);
-  assert.match(mine.territory.value, /^300/);
-  assert.equal(mine.army.value, '90');
-  assert.equal(mine.wars.value, '2');
-  assert.equal(mine.wars.tone, 'red');
-  const world = Object.fromEntries(buildHeadquartersTiles(STATES).map((tile) => [tile.key, tile]));
-  assert.equal(world.budget.label, 'Ukupan budzet');
+test('plocice Sredista u GM-u: cijeli svijet bez dupliranja clanica konfederacije i bez UN-a', () => {
+  const world = Object.fromEntries(buildWorldTiles(STATES).map((tile) => [tile.key, tile]));
+  assert.equal(world.budget.label, 'Ukupan budžet');
+  assert.match(world.budget.value, /^1\.800/);
   assert.equal(world.states.value, '4', 'UN se ne broji');
   assert.match(world.territory.value, /^400/);
-});
-
-test('Moja drzava: otvorene stavke sa brojem i odredistem, drzave igraca sa linkom', () => {
-  const summary = { counts: { pendingDecisions: 2, proposalsAwaiting: 1, incomingOffers: 3, peaceOffers: 1 }, wars: [] };
-  const items = buildOpenItems(summary, 7);
-  assert.deepEqual(items.map((item) => [item.key, item.count]), [['decisions', 2], ['proposals', 1], ['offers', 3], ['peace', 1]]);
-  assert.equal(items[3].to, '/simulations/7/wars?tab=peace');
-  assert.equal(items[0].action, 'dispatch');
-  assert.equal(items[1].action, 'inbox');
-  // REQ-SW-661: dolazne ponude otvaraju dosije na Sredistu, ne stranicu Diplomatije.
-  assert.equal(items[2].action, 'inbound-mail');
-  assert.equal(countOpenItems(summary), 7);
-  assert.equal(countOpenItems(null), 0);
-  const rows = buildOwnedStateRows(STATES, [1], 7);
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].to, '/simulations/7/states/1');
+  assert.equal(world.army.value, '140');
 });
 
 test('depese posljednjeg poteza i top liste', () => {
@@ -139,7 +115,6 @@ test('sazetak otvorenih stavki razlikuje prvi ulazak, prazan rezultat, gresku i 
   assert.deepEqual(readCommandSummary(null, scope, 0), loading);
   const empty = readCommandSummary({ scope, version: 0, summary, error: '' }, scope, 0);
   assert.deepEqual(empty, { summary, summaryError: '', summaryLoading: false });
-  assert.equal(buildOpenItems(empty.summary, 14).some((item) => item.count > 0), false);
 
   const failed = { scope, version: 1, summary: null, error: 'Podaci nisu dostupni.' };
   assert.deepEqual(readCommandSummary(failed, scope, 1), {
@@ -152,12 +127,5 @@ test('sazetak otvorenih stavki razlikuje prvi ulazak, prazan rezultat, gresku i 
   const refreshed = { counts: { pendingDecisions: 1 }, wars: [] };
   const ready = readCommandSummary({ scope, version: 2, summary: refreshed, error: '' }, scope, 2);
   assert.equal(ready.summaryLoading, false);
-  assert.equal(buildOpenItems(ready.summary, 14).find((item) => item.key === 'decisions').count, 1);
-});
-
-test('nepoznat broj ratova i potvrđena nula su različiti na Središtu igrača', () => {
-  const warsTile = (options) => buildHeadquartersTiles(STATES, options).find((tile) => tile.key === 'wars');
-  assert.equal(warsTile({ ownedIds: [2], warCount: null }).value, '—');
-  assert.equal(warsTile({ ownedIds: [2], warCount: 0 }).value, '0');
-  assert.equal(warsTile({}), undefined);
+  assert.deepEqual(ready.summary, refreshed);
 });
