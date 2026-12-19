@@ -41,24 +41,3 @@
 
 /* Legenda vlasnika na mapi partije (REQ-SW-582). */
 .map-legend-owners { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
-
-/* Ekran "Izaberi komandanta" (REQ-SW-583). */
-.seat-picker { display: grid; gap: 16px; }
-.seat-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.seat-card {
-  display: grid; gap: 8px; justify-items: start; padding: 16px; text-align: left; cursor: pointer;
-  background: var(--ui-surface); color: var(--ui-ink); border: 1px solid var(--ui-line); border-left: 4px solid var(--seat-color);
-  transition: transform var(--ui-dur-fast) var(--ui-ease), border-color var(--ui-dur-fast);
-}
-.seat-card.is-selected, .seat-card:focus-visible { border-color: var(--ui-selection); border-left-color: var(--seat-color); transform: translateX(6px); background: var(--ui-surface-selected); }
-.seat-card.is-busy { opacity: 0.8; }
-.seat-card-name { font: 600 1.2rem var(--ui-font-body); text-transform: uppercase; letter-spacing: 0.02em; }
-.seat-card-states { color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { .seat-card { transition: none; } .seat-card.is-selected { transform: none; } }
-
-/* Cekaonica (REQ-SW-617) */
-.lobby-status { margin: 0; padding: 8px 12px; border-left: 3px solid var(--ui-line-strong); background: var(--ui-surface); font: 13px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.lobby-status.is-complete { border-left-color: var(--ui-gold); color: var(--ui-gold); }
-.lobby-seat { cursor: default; }
-.lobby-seat.is-missing { opacity: 0.6; border-style: dashed; }
-.lobby-actions { display: flex; flex-wrap: wrap; gap: 8px; }

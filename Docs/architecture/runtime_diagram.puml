@@ -3835,7 +3835,7 @@ participant "HUD: Zavrsi potez" as End580
 participant "POST /multiplayer/ready" as Ready580
 participant "multiplayerTurnService" as Turn580
 Player580 -> Provider580 : otvara SP partiju
-Provider580 -> Provider580 : resolveAutoSeat -> writeSeat (bez pickera)
+Provider580 -> Provider580 : resolveAutoSeat -> claimSeat(force) -> writeSeat (bez pickera; greska: REQ-SW-962)
 Player580 -> End580 : klik ili Enter / razmak
 End580 -> Ready580 : ready jedinog igraca
 Ready580 -> Turn580 : svi spremni -> loadDefaultBattleRounds -> executeSimulationNextTurnRecord
@@ -3906,7 +3906,7 @@ end
 B583 -> Seat583 : GET seats
 Seat583 --> B583 : Ana: Zauzeto (aktivan prije 3 s)
 B583 -> Seat583 : POST seats/Ana/claim
-Seat583 --> B583 : 409 seat_busy -> "Ipak udji?"
+Seat583 --> B583 : 409 seat_busy -> potvrda "Preuzmi mjesto"
 B583 -> Seat583 : POST claim { force: true }
 A583 -> Seat583 : GET status
 Seat583 --> A583 : seat.state = busy -> povratak na izbor sa porukom
@@ -6368,6 +6368,40 @@ UnNav485 -> UnPanel485 : tab i sekcija iz URL-a
 UnPanel485 -> UnPanel485 : prikaz forme, glasanja ili arhive
 UnPlayer485 -> UnPanel485 : filtrira arhivu
 UnPanel485 -> UnNav485 : URL zadržava filtere pri povratku
+
+== REQ-SW-962: izbor igraca i cekaonica prije okvira partije ==
+actor "Igrac" as P962
+participant "SimulationMultiplayerGate + PartyEntry" as Gate962
+participant "MultiplayerProvider" as Prov962
+participant "Backend" as Api962
+participant "GameShell" as Shell962
+P962 -> Gate962 : otvara partiju (i direktan link na vojsku, rat ili market)
+Gate962 -> Gate962 : holdUiVariant(atlas), okvir partije nije montiran
+Prov962 -> Api962 : GET /simulations/:id
+alt podaci nisu stigli
+  Gate962 --> P962 : greska + "Pokusaj ponovo"
+else samostalna igra
+  Prov962 -> Api962 : POST seats/:id/claim { force: true }
+  opt zauzimanje nije uspjelo ili je mjesto preuzeo drugi racunar
+    Gate962 --> P962 : razlog + "Pokusaj ponovo" / "Preuzmi mjesto"
+    P962 -> Prov962 : claimAutoSeat()
+  end
+else mrezna igra ili sacuvana GM mrezna partija
+  Gate962 -> Api962 : GET seats svake 4 s
+  Gate962 --> P962 : ime, drzave, stanje mjesta, prisustvo, radnja
+  P962 -> Api962 : Udji / Nastavi / Preuzmi mjesto (uz potvrdu)
+  Gate962 --> P962 : cekaonica, fokus na naslov
+  loop svake 2 s
+    Gate962 -> Api962 : GET lobby
+    Api962 --> Gate962 : "Prisutni 2 od 4", ko se ceka
+  end
+end
+Gate962 -> Shell962 : partija: varijanta putanje, HUD, hronika, tutorijal
+Gate962 -> Shell962 : poslije cekaonice ili oporavka fokus na #gs-content
+opt "Promijeni igraca" iz pauze
+  P962 -> Prov962 : leaveSeat() -> DELETE claim
+  Prov962 --> Gate962 : bez igraca -> opet izbor igraca
+end
 
 newpage Povratak iz Atlas dosijea (#475)
 actor "Igrač" as AtlasPlayer475

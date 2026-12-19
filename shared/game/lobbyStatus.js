@@ -20,11 +20,4 @@ function needsLobby({ usesSeats, players }) {
   return Boolean(usesSeats) && (players?.length ?? 0) > 1;
 }
 
-function describeLobby(lobby) {
-  if (!lobby) return 'Provjera igraca...';
-  if (lobby.isComplete) return 'Svi igraci su tu - partija pocinje.';
-  const missing = lobby.total - lobby.presentCount;
-  return `Ceka se jos ${missing} ${missing === 1 ? 'igrac' : 'igraca'} (${lobby.presentCount} od ${lobby.total}).`;
-}
-
-export { describeLobby, needsLobby, summarizeLobby };
+export { needsLobby, summarizeLobby };

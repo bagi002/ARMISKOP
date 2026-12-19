@@ -24,20 +24,20 @@ function answerProposal(simulationId, proposalId, answer) {
 
 // Zauzimanje sjedista (REQ-SW-583); 409 seat_busy znaci da je sjediste aktivno na drugom racunaru.
 function fetchSeats(simulationId) {
-  return requestWarApi(`${base(simulationId)}/seats`, { fallbackMessage: 'Sjedista trenutno nisu dostupna.' });
+  return requestWarApi(`${base(simulationId)}/seats`, { fallbackMessage: 'Spisak igrača trenutno nije dostupan.' });
 }
 
 // Cekaonica (REQ-SW-617): ko je prisutan i da li partija moze da krene; poziv je i heartbeat mog sjedista.
 function fetchLobby(simulationId) {
-  return requestWarApi(`${base(simulationId)}/lobby`, { fallbackMessage: 'Cekaonica trenutno nije dostupna.' });
+  return requestWarApi(`${base(simulationId)}/lobby`, { fallbackMessage: 'Čekaonica trenutno nije dostupna.' });
 }
 
 function claimSeat(simulationId, playerId, { force = false } = {}) {
-  return requestWarApi(`${base(simulationId)}/seats/${playerId}/claim`, { method: 'POST', body: { force }, fallbackMessage: 'Sjediste nije zauzeto.' });
+  return requestWarApi(`${base(simulationId)}/seats/${playerId}/claim`, { method: 'POST', body: { force }, fallbackMessage: 'Mjesto nije zauzeto.' });
 }
 
 function releaseSeat(simulationId, playerId) {
-  return requestWarApi(`${base(simulationId)}/seats/${playerId}/claim`, { method: 'DELETE', fallbackMessage: 'Sjediste nije oslobodjeno.' });
+  return requestWarApi(`${base(simulationId)}/seats/${playerId}/claim`, { method: 'DELETE', fallbackMessage: 'Mjesto nije oslobođeno.' });
 }
 
 // Panel "Moja drzava" na Stabu (REQ-SW-584): otvorene stavke i ratovi drzava igraca.
