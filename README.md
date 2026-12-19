@@ -111,6 +111,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Vlada u egzilu skrivena** (REQ-SW-1140..1142): u Samostalnoj i Mrežnoj igri tuđa vlada u egzilu (država bez
   teritorije) ne pojavljuje se u tabeli Države ni u Statistici (Pregled, Države, Vojske, izdvajanja za vojsku). Svoju
   državu u egzilu igrač i dalje vidi; GM i GM multiplayer vide sve države. Mehanike egzila se ne mijenjaju.
+- **Magla rata za gerilu** (REQ-SW-1150..1152): u Samostalnoj i Mrežnoj igri tuđa gerilska jedinica se na mapi i u
+  odgovorima API-ja vidi samo kada je na istom ili susjednom polju kao tvoja jedinica ili kada se bori u tvojoj bitki.
+  Matična država (vlasnik, osnivač ili sponzor vlade u egzilu) svoju gerilu vidi uvijek; GM i GM multiplayer vide sve.
+  Pravilo je u `shared/map/guerrillaFog.js`, a legenda mape ga objašnjava uz maglu rata.
 - Stranica grada (REQ-SW-635): DossierHeader + GameTabs (Pregled, Fabrike, Univerziteti, Infrastruktura), liste fabrika i univerziteta kao DataTable sa izborom reda,
   GamePanel paneli sa odlukama (gradnja, nivo, ulaganje sa cijenom) i SVG trake zaposlenosti i XP-a
 - Vojska u stilu igre (REQ-SW-588, REQ-SW-626): lista vojski kao sortabilna tabela sa sazetkom; dosije vojske

@@ -1,6 +1,7 @@
 import { createDomainContext } from './domainContext.js';
 import { createHexGrid } from './hexGrid.js';
 import { resolveCommandStateId } from '../diplomacy/alliedDeploymentPolicy.js';
+import { hideUnspottedGuerrillas } from './guerrillaFog.js';
 
 // Magla rata (REQ-SW-616): igrac u SP/MP (bez GM alata) vidi svoju teritoriju i pojas oko nje, okolinu svojih
 // jedinica i vazduhoplovnih baza i zone bitaka u kojima ucestvuje. Granice drzava i gradovi su poznati;
@@ -91,12 +92,19 @@ function filterUnitsByVision(units, alliedIds, visible) {
 
 // Zapis mape za igraca: jedinice, baze i bitke kroz maglu i lista vidljivih celija za crtanje magle.
 // sponsoredIds: vlade u egzilu koje su moje drzave osnovale ili sponzorisale - vide se kao saveznik (REQ-SW-803).
+// Tudja gerila se uz vidokrug vidi samo iz neposredne blizine (REQ-SW-1150).
 function applyFogOfWar({ map, holders, states, ownIds, sponsoredIds = [], units = [], airBases = [], battles = [] }) {
   const alliedIds = resolveAlliedStateIds(states, ownIds);
   for (const id of sponsoredIds ?? []) alliedIds.add(Number(id));
   const visible = computeVisibleCells({ map, holders, alliedIds, units, airBases, battles });
+  const spotted = hideUnspottedGuerrillas({
+    map,
+    units,
+    isAllied: (unit) => isAlliedUnit(unit, alliedIds),
+    alliedBattleIds: battles.filter((battle) => isAlliedBattle(battle, alliedIds)).map((battle) => battle.id)
+  });
   return {
-    units: filterUnitsByVision(units, alliedIds, visible),
+    units: filterUnitsByVision(spotted, alliedIds, visible),
     airBases: airBases.filter((base) => alliedIds.has(Number(base.stateId)) || visible.has(Number(base.cell))),
     battles: battles.filter((battle) => isAlliedBattle(battle, alliedIds) || battleCells(battle).some((cell) => visible.has(cell))),
     fog: { visibleCells: [...visible].sort((left, right) => left - right) }

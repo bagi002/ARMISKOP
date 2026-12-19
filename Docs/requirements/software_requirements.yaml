@@ -17710,6 +17710,43 @@
     svoja država u egzilu i dalje se vidi i otvara. Transfer budžeta i pregled dugova koriste sve države, pa se tok
     igre ne mijenja.
 
+- id: REQ-SW-1150
+  name: Magla rata za gerilske jedinice
+  status: In Review
+  refines: REQ-040
+  description: >
+    Issue #544 (podjela #506). Dopuna REQ-SW-616 i REQ-SW-803. U modovima sa sposobnošću fogOfWar (Samostalna i
+    Mrežna igra) tuđa gerilska jedinica (isGuerrilla, REQ-SW-698) se ne vidi iz običnog vidokruga, nego samo kada je
+    na istom ili susjednom polju (GUERRILLA_DETECTION_RANGE = 1 korak heksa) kao neka jedinica igračeve strane ili
+    kada je angažovana u bitki u kojoj igračeva strana učestvuje. Igračeva strana su njegove države, njihova
+    konfederacija i članice, vlade u egzilu koje je osnovao ili sponzorisao i jedinice kojima komanduje; matična
+    (formirana) država zato svoju gerilu vidi uvijek. Skrivena gerila se ne šalje i ne crta, a njena formacija ostaje
+    samo ako joj je vidljiva neka druga jedinica. GM i GM multiplayer vide sve. Pravilo ne mijenja napad, okršaje,
+    ustanak ni druga pravila egzila.
+
+- id: REQ-SW-1151
+  name: Zajedničko pravilo magle za gerilu u shared modulu
+  status: In Review
+  refines: REQ-040
+  description: >
+    Issue #544. Čisto pravilo je u shared/map/guerrillaFog.js (izvoz i kroz shared/map/index.js):
+    hideUnspottedGuerrillas({ map, units, isAllied, alliedBattleIds }) uklanja neuočene tuđe gerilske jedinice,
+    isGuerrillaSpotted(unit, { spottingCells, alliedBattleIds }) odlučuje za jednu jedinicu, a GUERRILLA_FOG_NOTE je
+    opis pravila. applyFogOfWar (shared/map/fogOfWar.js) ga primjenjuje prije običnog filtera vidokruga, pa ga
+    koriste mapFogService (GET /map) i mapFogActionService (odgovori naredbi jedinicama, vazduhoplovnih baza i
+    jedinica poslatih savezniku). Legenda mape (MapLegend) u objašnjenju magle rata prikazuje GUERRILLA_FOG_NOTE iz
+    istog modula.
+
+- id: REQ-SW-1152
+  name: Testovi magle rata za gerilu
+  status: In Review
+  refines: REQ-040
+  description: >
+    Issue #544. backend/test/guerrillaFog544.test.js provjerava: tuđa gerila u vidokrugu, ali dalje od susjednog
+    polja, je skrivena zajedno sa formacijom; gerila na istom ili susjednom polju i gerila u bitki igračeve strane se
+    vide; obična tuđa jedinica i dalje prati običan vidokrug; matična država, osnivač i sponzor uvijek vide svoju
+    gerilu; servis magle u Samostalnoj igri skriva udaljenu gerilu igraču i posmatraču, a GM vidi sve.
+
 - id: REQ-SW-1130
   name: Završna provjera migracije na Politički atlas
   status: In Review

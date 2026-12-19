@@ -5,6 +5,7 @@ import { buildOwnerLegend } from '../../utils/multiplayerOwnershipUi';
 import { formatMapInfo } from '../../utils/mapScreenUi';
 import { Chip } from '../ui';
 import { TOUR } from '../../tutorial/tutorialTargets';
+import { GUERRILLA_FOG_NOTE } from '../../../../shared/map/guerrillaFog.js';
 
 // Vlasnici u partiji sa igracima (REQ-SW-582): igraci u svojim bojama; AI stavka samo u GM (REQ-SW-604).
 function OwnerLegend({ entries }) {
@@ -30,7 +31,7 @@ function buildMilitaryNotes({ hasHatch, hasFog, hasBattles, hasGuerrilla }) {
     hasHatch && { key: 'hatch', mark: <span className="map-legend-swatch hatch" aria-hidden="true" />,
       text: 'Okupacija: boja je države koja drži teritoriju, a pruge su boja zvanične države do mira ili kraja rata.' },
     hasFog && { key: 'fog', mark: <span className="map-legend-swatch map-legend-fog" aria-hidden="true" />,
-      text: 'Magla rata krije tuđe jedinice, baze i bitke van vidokruga (tvoja teritorija +2 polja, jedinice +3, baze +5, tvoje bitke).' },
+      text: `Magla rata krije tuđe jedinice, baze i bitke van vidokruga (tvoja teritorija +2 polja, jedinice +3, baze +5, tvoje bitke). ${GUERRILLA_FOG_NOTE}` },
     hasBattles && { key: 'battle', mark: <span className="map-legend-battle" aria-hidden="true">✕</span>,
       text: 'Bitka: lijevo je boja napadača, desno branioca. Klik je otvara.' },
     hasGuerrilla && { key: 'guerrilla', mark: <span className="map-legend-battle is-guerrilla" aria-hidden="true">G</span>,
