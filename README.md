@@ -27,6 +27,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Desno je pregled posljednje partije (ime, mod, potez, datum; u MP-u kao koji igrač nastavljaš), a bez nje
   „Prva partija“, broj pauziranih GM partija ili greška sa „Pokušaj ponovo“ i putem do „Učitaj partiju“.
   Strelice ili W/S preskaču neaktivne stavke, Enter potvrđuje, Esc vraća nazad.
+- **Učitaj partiju** i **Scenariji** (REQ-SW-960): spisak lijevo, izabrana stavka desno. U biblioteci su SP, MP i
+  sačuvane GM partije sa oznakom moda; pregled pokazuje kartu scenarija (ili neutralan pregled), naziv, mod, datum i
+  ulogu, a „Nastavi“ / „Uđi u partiju“ otvara partiju. U katalogu „Pokreni“ otvara čarobnjak sa tom mapom, nedostupan
+  scenarij kaže zašto, a „Nova mapa“ i „Uredi“ vode u editor. Strelice biraju, Enter otvara, Del briše uz potvrdu,
+  Esc vraća u meni.
 - **Varijante Atlas i Štab** (REQ-SW-951): vojske, ratovi, bitke i vojni market koriste maslinasti Štab, a svi ostali
   ekrani zelenoplavi Atlas; na mapi su u Štabu samo vojni dijelovi. Teme Standardna i Roza rade u obje varijante. Fontovi Source Serif 4 i Source Sans 3 su
   u `frontend/src/assets/fonts` (OFL licence uz njih), pa igra ispravno prikazuje slova i bez interneta.

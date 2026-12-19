@@ -10,12 +10,12 @@ function formatMapSize(km2) {
 
 function formatPlayers(range) {
   if (!range) return '';
-  return range.min === range.max ? `${range.min} igrac` : `${range.min}–${range.max} igraca`;
+  return range.min === range.max ? `${range.min} igrač` : `${range.min}–${range.max} igrača`;
 }
 
 function formatStateCount(summary) {
   const extra = summary.territoryCount > summary.stateCount ? ` (${summary.territoryCount} teritorija)` : '';
-  return `${summary.stateCount} drzava${extra}`;
+  return `${summary.stateCount} država${extra}`;
 }
 
 // Zahtjev za worker rasporeda: kontinent iz seed-a, km² i polozaja; boje po kljucu rasporeda.
@@ -40,7 +40,8 @@ function buildPreviewRequest(template) {
   return { request: { mode: 'continent', seed: template.seed, entries, anchors, wishes: [] }, colors };
 }
 
-// Akcije nad mapom na ekranu "Mape" (REQ-SW-585, REQ-SW-605): primarni CTA je Nova igra s ovom mapom;
+// Akcije nad mapom u katalogu "Scenariji" (REQ-SW-585, REQ-SW-605, REQ-SW-960): primarni CTA "Pokreni" otvara
+// čarobnjak s ovom mapom (?map=);
 // Uredi je sekundarno (ugradjena kao osnova nove mape, moja se mijenja). Brise se samo moja.
 // Mapa sa rucnom geografijom (REQ-SW-594) se u editoru uredjuje cetkom nad celijama.
 function describeMapAvailability(map) {
@@ -56,7 +57,7 @@ function resolveMapActions(map) {
     canDelete: isCustom,
     canDuplicate: enabled,
     editPath: enabled ? `/maps/${map.id}/edit` : null,
-    newGameLabel: 'Nova igra',
+    newGameLabel: 'Pokreni',
     newGamePath: enabled ? `/simulations/new?map=${encodeURIComponent(map.id)}` : null
   };
 }

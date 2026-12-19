@@ -105,7 +105,7 @@ test('biblioteka: svaka mapa se uredjuje, ugradjena kao osnova nove; brise se sa
     canDelete: false,
     canDuplicate: true,
     editPath: '/maps/balkan-1950/edit',
-    newGameLabel: 'Nova igra',
+    newGameLabel: 'Pokreni',
     newGamePath: '/simulations/new?map=balkan-1950'
   });
   const upcoming = { id: 'balkan-1997', source: 'builtin', comingSoon: true };

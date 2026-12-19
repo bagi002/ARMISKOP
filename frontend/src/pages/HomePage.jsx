@@ -12,6 +12,8 @@ import useMenuKeyboard from '../hooks/useMenuKeyboard';
 import { MENU_SCREENS, buildMainMenuItems } from '../utils/mainMenuUi';
 import packageInfo from '../../package.json';
 
+const LIBRARY_SCREENS = new Set([MENU_SCREENS.LOAD, MENU_SCREENS.MAPS]);
+
 function MainScreen({ items, onActivate }) {
   const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate });
   return (
@@ -22,7 +24,8 @@ function MainScreen({ items, onActivate }) {
 }
 
 // Pocetna stranica je glavni meni igre preko cijelog ekrana, bez zaglavlja aplikacije (REQ-SW-569).
-// /simulations otvara isti meni na ekranu "Učitaj partiju" (REQ-SW-584). Raspored u Atlasu: REQ-SW-959.
+// /simulations otvara isti meni na ekranu "Učitaj partiju" (REQ-SW-584). Raspored u Atlasu: REQ-SW-959;
+// biblioteka i katalog scenarija u rasporedu lista–pregled: REQ-SW-960.
 function HomePage({ initialScreen = MENU_SCREENS.MAIN }) {
   const navigate = useNavigate();
   const [screen, setScreen] = useState(initialScreen);
@@ -56,7 +59,7 @@ function HomePage({ initialScreen = MENU_SCREENS.MAIN }) {
       </div>
       <footer className="mm-footer">
         <span>v{packageInfo.version}</span>
-        <span className="mm-hints">↑ ↓ izbor · Enter potvrdi{screen === MENU_SCREENS.LOAD ? ' · Del obriši' : ''} · Esc nazad</span>
+        <span className="mm-hints">↑ ↓ izbor · Enter {LIBRARY_SCREENS.has(screen) ? 'otvori · Del obriši' : 'potvrdi'} · Esc nazad</span>
       </footer>
     </div>
   );
