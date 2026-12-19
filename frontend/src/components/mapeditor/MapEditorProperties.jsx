@@ -7,9 +7,9 @@ import { START_YEAR_MAX, START_YEAR_MIN } from '../../../../shared/game/index.js
 const NAME_MAX = 80;
 const DESCRIPTION_MAX = 400;
 
-function SaveReadiness({ problem, target, onOpenStep }) {
+function SaveReadiness({ problem, target, isLayoutReady, onOpenStep }) {
   if (!problem) {
-    return <p className="me-ready is-ok"><span className="me-ready-mark" aria-hidden="true" />Mapa je spremna za čuvanje.</p>;
+    return <p className="me-ready is-ok"><span className="me-ready-mark" aria-hidden="true" />Mapa je spremna za čuvanje.{isLayoutReady ? '' : ' Raspored se izračuna pri čuvanju.'}</p>;
   }
   const action = resolveObstacleAction(target);
   return (
@@ -55,7 +55,8 @@ function MapEditorProperties({ draft, yearProblem, fieldRefs, showNameError, onO
           ))}
         </dl>
       </GamePanel>
-      <SaveReadiness problem={yearProblem || draft.problem} target={yearProblem ? 'startYear' : draft.problemTarget} onOpenStep={onOpenStep} />
+      <SaveReadiness problem={yearProblem || draft.problem} target={yearProblem ? 'startYear' : draft.problemTarget}
+        isLayoutReady={draft.layoutStatus === 'ready'} onOpenStep={onOpenStep} />
     </aside>
   );
 }

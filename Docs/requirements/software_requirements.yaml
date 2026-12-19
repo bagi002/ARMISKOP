@@ -17830,6 +17830,21 @@
     vraća u editor. Sadržaj mape se ne drži u historiji pregledača, pa osvježena stranica čita posljednju sačuvanu
     verziju sa servera. Backend i format sačuvane mape se ne mijenjaju.
 
+- id: REQ-SW-1217
+  name: Mapa se čuva i sa koraka Države, a čuvanje sačeka raspored
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #590. Dopuna REQ-SW-1061 i REQ-SW-1202; kod razlike važi ovaj zahtjev. Raspored koji se još računa nije
+    prepreka za čuvanje. Na koraku "Države" raspored se i dalje ne računa pri svakoj izmjeni; "Sačuvaj" (i "Sačuvaj kao
+    novu", Ctrl+S) ga tada zatraži, dugme pokazuje "Čuvanje…", a zahtjev se šalje tek kad je raspored izračunat i
+    dopunjeni položaji država upisani u nacrt, sa nacrtom kakav je u tom trenutku (i unosom tokom čekanja). Za novu,
+    ugrađenu i postojeću mapu važi isto, i dok čekanje traje drugi zahtjev se ne šalje. Stvarna prepreka (ime, države,
+    gradovi, nacionalnosti) javlja se odmah, i kad nastane tokom čekanja, bez slanja. Greška računanja ili pad
+    pozadinskog radnika završava čekanje porukom "Mapa nije sačuvana. …" i nacrt ostaje; ispravljena mapa se može
+    sačuvati. Panel svojstava, kad prepreke nema a raspored nije izračunat, kaže "Mapa je spremna za čuvanje. Raspored se
+    izračuna pri čuvanju." Poslije čuvanja korak "Države" opet ne računa raspored pri svakoj izmjeni.
+
 - id: REQ-SW-1100
   name: Izdvajanja za vojsku — prethodna završena godina
   status: In Review

@@ -14040,6 +14040,20 @@ MapEditorPage1202 --> MapEditorWorkspace585
 UseMapEditorSave1061 ..> UseMapEditorSession1202 : location.state.editorSession
 UseMapEditorSave1061 ..> UseMapDraft585 : signature, markSaved(savedName)
 
+' REQ-SW-1217: čuvanje sa koraka Države sačeka raspored (#590)
+class UseMapDraft1217 <<hook>> {
+  +layoutStatus : 'ready' | 'computing' | 'failed'
+  +layoutError
+  +requestLayout(isRequested)
+}
+class UseMapEditorSave1217 <<hook>> {
+  -waiting : { asNew } | null
+  +persist({ asNew }) : prepreka, zatraži raspored ili send()
+}
+UseMapEditorSave1061 ..> UseMapDraft1217 : requestLayout, layoutStatus
+UseMapDraft585 ..> UseMapLayoutWorker : enabled = korak nije Države ili raspored zatražen
+UseMapLayoutWorker ..> UseMapDraft1217 : errorKey (greška i pad radnika vezani za zahtjev)
+
 ' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
 class MilitarySpendingYearModel1100 <<model>> {
   +MILITARY_EXPENSE_CATEGORIES

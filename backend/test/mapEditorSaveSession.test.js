@@ -47,7 +47,7 @@ async function openEditor(t, url) {
     const [mark] = React.useState(() => ({}));
     const [stepKey, setStepKey] = React.useState('states');
     const draft = useMapDraft(initial, { stepKey });
-    const saving = useMapEditorSave({ draft, mapId, sessionKey, obstacle: READY, onBlocked: noop });
+    const saving = useMapEditorSave({ draft: { ...draft, layoutStatus: 'ready' }, mapId, sessionKey, obstacle: READY, onBlocked: noop });
     const guard = useMapExitGuard({ isDirty: draft.isDirty, onLeave: () => navigate('/maps') });
     React.useEffect(() => { view.mounts.add(mark); }, [mark]);
     Object.assign(view, { screen: 'editor', mapId, draft, saving, guard, stepKey, setStepKey });

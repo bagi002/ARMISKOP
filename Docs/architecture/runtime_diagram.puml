@@ -6676,6 +6676,22 @@ P1050 -> Tenders1050 : Izaberi ponudu / Otkazi tender (potvrda igre)
 Tenders1050 -> Api1050 : award / cancel
 Api1050 --> Tenders1050 : tender (novi status)
 Tenders1050 --> P1050 : tender ostaje izabran, filter prati status; raspored isporuke (REQ-SW-301) ili fokus na naslov
+== REQ-SW-1217: čuvanje sa koraka Države (#590) ==
+EditorPlayer1060 -> Save1061 : Sačuvaj (korak Države, raspored nije izračunat)
+alt stvarna prepreka
+  Save1061 --> EditorPlayer1060 : poruka i put do mjesta ispravke, bez slanja
+else
+  Save1061 -> Workspace1060 : requestLayout(true); dugme "Čuvanje…"
+  Workspace1060 -> Workspace1060 : radnik računa raspored, položaji država u nacrt
+  alt layoutStatus = ready
+    Save1061 -> Api1060 : POST/PUT (nacrt u tom trenutku)
+    Save1061 -> Workspace1060 : requestLayout(false)
+  else greška ili pad radnika
+    Save1061 --> EditorPlayer1060 : "Mapa nije sačuvana. …", nacrt ostaje
+  else prepreka nastala tokom čekanja
+    Save1061 --> EditorPlayer1060 : poruka prepreke, bez slanja
+  end
+end
 == REQ-SW-1203: promjena kupca dok zahtjev traje (#576) ==
 P1050 -> Market1050 : Kupujes za: drugi kupac
 Market1050 -> Tenders1050 : novi kupac (forma, nacrt i izbor se zatvaraju)

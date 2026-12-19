@@ -3944,6 +3944,9 @@ component "useMapEditorSession\n(oznaka rada u historiji: poslije POST nova adre
 MapEditor585 --> EditorSession1202
 EditorHooks1061 --> EditorSession1202 : navigate(replace, editorSession)
 EditorSession1202 --> MapLibrary585 : GET /api/maps/:id (samo novo otvaranje)
+' REQ-SW-1217: čuvanje sa koraka Države sačeka raspored (#590)
+component "useMapDraft.requestLayout + useMapLayoutEditor.layoutStatus\n(ready / computing / failed; radnik javlja i pad;\nčuvanje čeka 'ready'; REQ-SW-1217)" as EditorLayout1217
+EditorHooks1061 --> EditorLayout1217 : requestLayout(true), čeka layoutStatus
 
 ' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
 component "militarySpendingStatisticsService + militarySpendingYearModel\n(prethodna godina, vojni rashodi, % BDP-a; REQ-SW-1100..1102)" as MilitarySpending1100
