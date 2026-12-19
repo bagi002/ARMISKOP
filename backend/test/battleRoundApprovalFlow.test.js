@@ -91,7 +91,7 @@ test('detalj bitke poredi snage uzivo, a posle zavrsetka iz poslednjeg kruga', a
 
   assert.equal(activeDetail.strengthComparison.source, 'live');
   assert.equal(activeDetail.strengthComparison.ground.attacker.fund, proposal.attacker.nominalGroundPoints);
-  assert.equal(activeDetail.strengthComparison.push.estimatedFrontShift, proposal.proposedFrontShift);
+  assert.equal(activeDetail.strengthComparison.push.estimatedFrontShift, undefined, 'REQ-SW-840: bez procjene pomeraja');
 
   const defenderLine = proposal.defender.lossLines[0];
   await executeSimulationNextTurnRecord(scenario.simulationId, {

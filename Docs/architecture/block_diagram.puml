@@ -1213,6 +1213,13 @@ CityTabs253 --> UniPanel249
 UniWorld254 --> EduApi244 : GET /simulations/:id/universities
 EduApi244 --> UniWorldSvc254
 UniWorldSvc254 --> DB : simulation_universities, simulation_engineers, simulation_cities
+component "educationDirectoryUi (#488)\n(URL filteri, smjer sortiranja, stanje filtera,\npovratak iz grada na imenik)" as EduDirectory488
+component "EducationFilterStatus (#488)\n(broj, aktivni filteri, Poništi filtere)" as EduFilterStatus488
+UniWorld254 --> EduDirectory488
+EngPage250 --> EduDirectory488
+UniWorld254 --> EduFilterStatus488
+EngPage250 --> EduFilterStatus488
+UniPanel249 --> EduDirectory488 : "Nazad na univerzitete" (?from=)
 UniWorld254 ..> CityTabs253 : ?tab=universities&university=id
 ' REQ-SW-255: stranica drzave
 component "SimulationStatePage\n(baner sa riznicom, lepljiva navigacija, vitalni znaci, mreza kartica,\nimenik gradova, kartica Upravljanje)" as StatePage255
@@ -1525,7 +1532,7 @@ database "simulation_army_groups\n(map_cell, move_progress, map_order)\nsimulati
 component "shared/movement\n(unitSpeedPolicy, hexPathfinding A*, territoryAccess,\nmovementStep, zoneOfControl, pocketPolicy, unitOrders,\nillegalStayReturnPolicy REQ-SW-568)" as MovementShared348
 component "Backend kretanje\n(movement/: movementRelationsRepository, unitPositionRepository,\norderTargetResolver, unitOrderRepository, movementTurnRepository;\nmodels/movementTurnModel + auto-povratak sa zabranjene teritorije)" as Movement349
 component "Servisi i API\n(mapUnitsService.buildVisibleMapUnits, movementActionService,\nsimulationMovementController: order, base-city)" as MovementApi347
-component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, MapUnitPanel, MapUnitContextMenu,\nunitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
+component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, mapAirSelectionUi REQ-SW-1000,\nMapUnitPanel, MapUnitContextMenu, unitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
 component "Frontend stranica vojske\n(ArmyBaseCitySelect, Lokacija, Prikazi na mapi)" as ArmyLocationUi352
 component "Bitke (postojece)\n(simulationBattleRepository, simulationBattleWithdrawalRepository)" as BattleReinforce349
 Movement349 --> MovementShared348
@@ -1536,6 +1543,7 @@ MovementUi351 --> MovementApi347 : POST/DELETE order, GET map (units)
 MovementUi351 --> MovementShared348 : putanja i potezi dolaska
 MovementUi351 --> Renderer335 : jedinice, izbor, overlay putanje
 MovementUi351 --> Symbols331 : NATO oznake
+MovementUi351 --> MovementApi347 : rebase formacije sa avijacijom (REQ-SW-1000, REQ-SW-1001)
 ArmyLocationUi352 --> MovementApi347 : PATCH base-city
 ' REQ-SW-353..360: Bitke susreta i vazduhoplovne baze (paket O)
 database "simulation_battles\n(origin, map_center_cell, ref_*_points, loser_role)\nsimulations.battle_rules\nsimulation_air_bases" as ContactDb353
@@ -1659,7 +1667,7 @@ component "Ministar odbrane backend\n(services/defense: defenseBudgetInput, defe
 component "Panel funkcije Odbrana\n(MandateOptionCard, MandateOptionDetails, MandateParamsEditor,\nMandatePlanList, useMandate.saveParams; GeneralGoalsCard oznaka ministra)" as DefenseUi409
 component "AI governance repair\n(aiGovernanceRepairService: mismatched generali +\norphan AI KF/drzava bootstrap; faza next-turn REQ-SW-689)\n+ mergeGovernment army-aligned" as AiGovRepair689
 component "Convert to confederation\n(convertToConfederationService + splitStateOnMapByCells;\nConvertToConfederationModal cetka; REQ-SW-690)" as ConvertKf690
-component "Map nationality mode\n(MapToolbar Nacionalnosti + majorityNationalityId;\ntezinski Voronoi po populaciji, clip na holder;\nmapNationalityOwners; REQ-SW-691)" as MapNat691
+component "Map nationality mode\n(MapToolbar Nacionalnosti + majorityNationalityId;\ntezinski Voronoi po populaciji, clip na holder;\nmapNationalityOwners; REQ-SW-691)\n+ legenda km2 = celije x cellKm2 (REQ-SW-1020)" as MapNat691
 component "Map city / opstina borders\n(toggle Opstine; Path2D cityBorders; REQ-SW-696)" as MapCityBorders696
 component "KF secession military\n(assessSecessionMilitaryPressure B→A;\nmilitaryDesire + forceTarget; REQ-SW-693)" as KfSecMil693
 component "KF member war sync\n(resolveMemberWarJoin civil/external;\nAI join/declare, player pending; REQ-SW-694)" as KfWarSync694
@@ -3860,6 +3868,9 @@ package "Atlas registri država i gradova (#475)" {
 
 component "Diplomatska pošta i Atlas dosije (#484)" as DiplomacyNavigation484
 DiplomacyNavigation484 --> DiplomacyUi371 : fokus ponude i povratni URL
+' REQ-SW-1040: usklađeni nazivi modova u vodiču (#522)
+component "modeGuideUi (vodic po modu: Kako igrati: Samostalna igra / Mrezna igra / GM multiplayer; REQ-SW-1040)" as ModeGuide1040
+Headquarters584 --> ModeGuide1040
 
 ' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
 package "Editor mapa u Atlasu (#487)" {

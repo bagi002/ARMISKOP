@@ -15,8 +15,11 @@ function useMapScene({ record, mode, units, showUnits, ownStateIds, isPlayerView
     [isPlayerView, record.states, ownStateIds, mode]
   );
   const legend = useMemo(
-    () => orderLegendMineFirst(buildLegendEntries(record.states, mode, record.nationalities, model.cellCountByOwner), mineKeys),
-    [record.states, record.nationalities, mode, model.cellCountByOwner, mineKeys]
+    () => orderLegendMineFirst(
+      buildLegendEntries(record.states, mode, record.nationalities, model.cellCountByOwner, record.map.cellKm2),
+      mineKeys
+    ),
+    [record.states, record.nationalities, mode, model.cellCountByOwner, record.map.cellKm2, mineKeys]
   );
   const decor = useMemo(() => buildMapDecor(record.map, record.cities ?? [], record.map.decor ?? null), [record.map, record.cities]);
   const scene = useMemo(

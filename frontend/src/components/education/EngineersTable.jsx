@@ -2,11 +2,12 @@ import { useMemo } from 'react';
 import { EngineerAvatar, SkillChip } from './EducationBadges';
 import { CareerMeter, EngineerLevelCell, EngineerStateCell, EngineerWorkplace } from './EngineerCells';
 import EngineerPerkChip from '../government/EngineerPerkChip';
-import { ENGINEER_TABLE_COLUMNS } from '../../utils/educationTablesUi';
+import { ENGINEER_TABLE_COLUMNS, resolveTableSort, sortKeyOfColumn } from '../../utils/educationTablesUi';
 import { DataTable } from '../ui';
 
-// Inzenjeri kao DataTable (REQ-SW-258, REQ-SW-589): sortiranje klikom na zaglavlje, izabrani red (klik ili Enter) otvara bocni detalj.
-function EngineersTable({ simulationId, engineers, selectedId, onSelect }) {
+// Inženjeri kao DataTable (REQ-SW-258, REQ-SW-589, REQ-SW-1072): redove sortira stranica iz ?sort=&dir=, zaglavlje mijenja
+// isti parametar; izabrani red (klik ili Enter) otvara bočni dosije.
+function EngineersTable({ simulationId, engineers, selectedId, onSelect, sort, direction, onSortChange }) {
   const columns = useMemo(() => {
     const renderers = {
       fullName: (engineer) => (
@@ -30,7 +31,9 @@ function EngineersTable({ simulationId, engineers, selectedId, onSelect }) {
 
   return (
     <DataTable columns={columns} rows={engineers} selectedKey={selectedId ? Number(selectedId) : undefined}
-      onSelect={(engineer) => onSelect(String(engineer.id))} label="Inzenjeri" emptyTitle="Nema inzenjera" />
+      sort={resolveTableSort(ENGINEER_TABLE_COLUMNS, sort, direction)}
+      onSortChange={(columnKey) => onSortChange(sortKeyOfColumn(ENGINEER_TABLE_COLUMNS, columnKey))}
+      onSelect={(engineer) => onSelect(String(engineer.id))} label="Inženjeri" emptyTitle="Nema inženjera" />
   );
 }
 

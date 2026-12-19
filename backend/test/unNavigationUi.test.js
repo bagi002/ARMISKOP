@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { resolveUnSection, resolveUnTab, unNavigationSearch } from '../../frontend/src/utils/unNavigationUi.js';
 import { React, loadFrontendModule, renderInRouter } from './frontendRenderHarness.js';
 
@@ -15,7 +16,7 @@ test('UN adresa prihvata samo postojeće sekcije i zadržava filtere arhive', ()
 });
 
 test('direktan link na praznu arhivu renderuje aktivni tab i pripadajući panel', () => {
-  const UnView = loadFrontendModule('./frontend/src/components/SimulationUnView.jsx').default;
+  const UnView = loadFrontendModule(fileURLToPath(new URL('../../frontend/src/components/SimulationUnView.jsx', import.meta.url))).default;
   const simulation = { name: 'Proba', unOrganization: { resolutions: [], memberStates: [], membershipRequests: [], majorityThreshold: 1 } };
   const html = renderInRouter(React.createElement(UnView, { simulation, simulationId: 1, unActions: {} }),
     '/simulations/1/un?tab=resolutions&section=archive');

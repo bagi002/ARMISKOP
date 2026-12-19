@@ -6698,6 +6698,32 @@ class UniversityWorldService254 <<backend service>> {
   +getSimulationUniversitiesRecord(simulationId)
 }
 class SimulationUniversitiesPage254 <<React>>
+' REQ-SW-1070..1074 (#488): Atlas imenik obrazovanja
+class EducationDirectoryUi488 <<UI module>> {
+  +withParam(params, key, value)
+  +withSort(params, sortKey, defaultSort)
+  +toggleSort(params, options)
+  +clearEducationFilters(params, kind)
+  +describeActiveFilters(entries)
+  +educationCountLabel(shown, total, nouns)
+  +universityCityPath(simulationId, university, returnTo)
+}
+class EducationFilterStatus488 <<React>> {
+  +countLabel
+  +activeFilters
+  +onClear()
+}
+class UseSimulationUniversities488 <<hook>> {
+  +record
+  +error
+  +reload()
+}
+SimulationUniversitiesPage254 --> EducationDirectoryUi488
+SimulationUniversitiesPage254 --> EducationFilterStatus488
+SimulationUniversitiesPage254 --> UseSimulationUniversities488
+SimulationEngineersPage250 --> EducationDirectoryUi488
+SimulationEngineersPage250 --> EducationFilterStatus488
+CityUniversitiesTab253 --> EducationDirectoryUi488 : povratak ?from=
 class UniversitiesWorldTable254 <<React>>
 class UniversityWorldFilters254 <<frontend util>> {
   +readUniversityFilters / filterUniversities
@@ -7626,6 +7652,7 @@ class ConvertToConfederationModal690 <<frontend>> {
 class MapNationalityMode691 <<frontend>> {
   +mode nationalities
   +buildNationalityAndCityOwners tezinski Voronoi + clip na holder
+  +buildLegendEntries(states, mode, nationalities, cellCountByOwner, cellKm2 = MAP_CELL_KM2): km2 = celije x cellKm2 (REQ-SW-1020)
 }
 class MapCityBorders696 <<frontend>> {
   +toggle Opstine
@@ -13750,6 +13777,28 @@ class DiplomacyNavigation484 <<UI module>> {
 class MinistryOffers484 <<React>>
 SimulationDiplomacyPage371 --> MinistryOffers484
 SimulationDiplomacyPage371 --> DiplomacyNavigation484
+' REQ-SW-1040: usklađeni nazivi modova u vodiču (#522)
+class ModeGuideUi1040 <<module>> {
+  +resolveModeGuide(mode) : naslov "Kako igrati: <naziv moda>" + stavke
+  +isGuideDismissed(mode)
+  +dismissGuide(mode)
+}
+
+class MapAirSelectionUi1000 <<UI module>> {
+  +resolveAirComposition(nodes, node) : air | mixed | ground
+  +summarizeAirSelection(nodes, commandable) : { isAirOnly, hasAir }
+}
+class MapContextMenuUi1001 <<UI module>> {
+  +buildContextMenuItems({ target, ownStateIds, airborneOnly, hasAir })
+}
+class UseMapUnits1000 <<React hook>> {
+  +isAirOnly
+  +hasAir
+}
+class MapUnitPanel1001 <<React>>
+UseMapUnits1000 --> MapAirSelectionUi1000
+MapUnitPanel1001 --> UseMapUnits1000 : isAirOnly, hasAir
+MapContextMenuUi1001 ..> UseMapUnits1000 : airborneOnly, hasAir
 
 ' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
 class MapEditorUi1060 <<UI module>> {

@@ -12,7 +12,7 @@ function EngineerWorkplace({ simulationId, engineer }) {
         <Link to={`${statePath(simulationId, engineer.governmentStateId ?? engineer.workStateId)}?tab=government`} onClick={(event) => event.stopPropagation()}>
           {engineer.governmentPostLabel}
         </Link>
-        <small className="ui-muted">Vlada drzave {engineer.governmentStateName ?? engineer.workStateName}</small>
+        <small className="ui-muted">Vlada države {engineer.governmentStateName ?? engineer.workStateName}</small>
       </span>
     );
   }
@@ -20,12 +20,12 @@ function EngineerWorkplace({ simulationId, engineer }) {
     return (
       <span className="engineer-workplace">
         <Link to={statePath(simulationId, engineer.embassyHostStateId)} onClick={(event) => event.stopPropagation()}>Diplomata</Link>
-        <small className="ui-muted">Ambasada u drzavi {engineer.embassyHostStateName}</small>
+        <small className="ui-muted">Ambasada u državi {engineer.embassyHostStateName}</small>
       </span>
     );
   }
   if (engineer.status !== 'employed') {
-    return <span className="engineer-unemployed">Trazi posao{engineer.unemployedSince !== null ? ` od poteza ${engineer.unemployedSince}` : ''}</span>;
+    return <span className="engineer-unemployed">Traži posao{engineer.unemployedSince !== null ? ` od poteza ${engineer.unemployedSince}` : ''}</span>;
   }
   return (
     <span className="engineer-workplace">
@@ -58,7 +58,7 @@ function CareerMeter({ remainingTurns }) {
   return (
     <span className={`engineer-career-meter ${isRetiring ? 'retiring' : ''}`} title={`${remainingTurns} poteza do penzije`}>
       <FillBar ratio={ratio} label="Karijera" tone={isRetiring ? 'warn' : ''} className="engineer-career-track" />
-      <small>{isRetiring ? `penzija za ${remainingTurns}` : turnsToYears(remainingTurns)}</small>
+      <small>{isRetiring ? `penzija za ${remainingTurns} ${remainingTurns === 1 ? 'potez' : 'poteza'}` : turnsToYears(remainingTurns)}</small>
     </span>
   );
 }

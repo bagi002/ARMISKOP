@@ -2084,6 +2084,19 @@ EduApi244 -> UniWorldSvc254 : getSimulationUniversitiesRecord
 UniWorldSvc254 -> Db244 : simulation_universities + gradovi + drzave + broj aktivnih diplomaca
 UniWorldSvc254 --> UniWorld254 : universities, states, summary (zatvoren: bez odrzavanja i diplomaca)
 User -> UniWorld254 : klik na univerzitet -> /cities/:cityId?tab=universities&university=:id
+' REQ-SW-1070..1074 (#488): Atlas imenik univerziteta i inženjera
+participant "educationDirectoryUi" as EduDir488
+participant "CityUniversitiesTab" as CityUni488
+User -> UniWorld254 : pretraga, filter ili klik na zaglavlje (?q=&state=&profile=&sort=&dir=)
+UniWorld254 -> EduDir488 : withParam / withSort / toggleSort (replace, ostali parametri ostaju)
+EduDir488 --> UniWorld254 : nova adresa; tabela i kartice dijele isto sortiranje
+UniWorld254 --> User : broj "N od M", aktivni filteri i "Poništi filtere"
+User -> UniWorld254 : otvara univerzitet
+UniWorld254 -> CityUni488 : /cities/:cityId?tab=universities&university=:id&from=<imenik sa filterima>
+CityUni488 -> CityUni488 : resolveDirectoryReturnPath (samo ista partija)
+User -> CityUni488 : "Nazad na univerzitete"
+CityUni488 -> UniWorld254 : obnova filtera i sortiranja iz adrese
+User -> UniWorld254 : greška učitavanja -> "Pokušaj ponovo" (reload)
 ' REQ-SW-255: stranica drzave
 participant "SimulationStatePage" as StatePage255
 participant "stateAlertsUi" as StateAlerts255
@@ -3256,6 +3269,19 @@ group REQ-SW-540 air context rebase
   Frontend -> Frontend : MapUnitContextMenu airborneOnly: bez Kreni ovdje
   Frontend -> Frontend : vlastiti grad/baza -> Rebaziraj ovdje (rebase)
   Frontend -> Frontend : preferCity dok je selekcija samo avijacija
+end
+
+' REQ-SW-1000..1002: formacija sa avijacijom — rebaziranje (Issue #504)
+group REQ-SW-1000 formation air rebase
+  Frontend -> Frontend : summarizeAirSelection(nodes, commandable)\nformacija: air / mixed / ground po svojim jedinicama
+  alt samo avijacija (npr. vazduhoplovna brigada)
+    Frontend -> Frontend : isAirOnly: desni klik na svoj grad/bazu -> Rebaziraj ovdje
+  else mjesovita formacija (hasAir)
+    Frontend -> Frontend : Kreni ovdje / Napadni + Rebaziraj avijaciju ovdje
+  end
+  Frontend -> Backend : POST .../groups/:holdingId/order { type: rebase, targetCityId | targetBaseId }
+  Backend -> Backend : pickMovers(rebase): samo avijacija formacije dobija novu bazu
+  Backend -> Frontend : jedinice mape; kopnene zadržavaju svoje naređenje
 end
 
 ' REQ-SW-542: osnivanje novog grada
@@ -4761,6 +4787,9 @@ group REQ-SW-691 nationality map mode
   Toolbar691 -> Model691 : mode=nationalities
   Model691 -> NatOwn691 : tezinski Voronoi po populaciji, clip na holder
   NatOwn691 --> Model691 : nationalityOwners + cityOwners
+  participant "useMapScene / buildLegendEntries" as Legend1020
+  Model691 -> Legend1020 : cellCountByOwner + map.cellKm2
+  Legend1020 --> Toolbar691 : legenda km2 = celije x cellKm2 (REQ-SW-1020)
   note right of Toolbar691
     REQ-SW-696: toggle Opstine crta cityBorders (isprekidano)
   end note
@@ -6423,6 +6452,11 @@ IndustryRegistry483 -> IndustryDetail483 : URL filteri ili povratna adresa sa iz
 IndustryDetail483 -> IndustryDetail483 : postojeća provjera ovlašćenja i prikaz detalja
 IndustryPlayer483 -> IndustryDetail483 : povratak
 IndustryDetail483 -> IndustryRegistry483 : obnova filtera iz URL-a
+== REQ-SW-1040: Vodic za nacin igre (#522) ==
+participant "PlayerHeadquarters" as Hq1040
+participant "modeGuideUi" as Guide1040
+Hq1040 -> Guide1040 : resolveModeGuide(mode)
+Guide1040 --> Hq1040 : naslov "Kako igrati: Samostalna igra" / "Kako igrati: Mrezna igra" + stavke
 
 newpage Editor mapa u Atlasu (#487, REQ-SW-1060, REQ-SW-1061)
 actor "Igrač" as EditorPlayer1060

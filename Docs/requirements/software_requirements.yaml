@@ -5378,7 +5378,8 @@
     fabrika, grad, univerzitet; univerziteti: ime, grad, drzava), drzava,
     status (samo inzenjeri), sortiranje, broj prikazanih i prekidac
     "Tabela/Kartice". Filteri, sortiranje i prikaz se cuvaju u URL-u
-    (?skill|profile, state, status, sort, view); pretraga je lokalna.
+    (?skill|profile, state, status, sort, view); pretraga i smjer sortiranja
+    su takodje u URL-u (?q=, ?dir=; REQ-SW-1071).
     Tabele zauzimaju punu sirinu sa levo poravnatim zaglavljima i izborom
     reda (inzenjeri otvaraju bocni detalj). Tabela je dominantan prikaz:
     obe stranice je podrazumevano prikazuju, a kartice se biraju prekidacem
@@ -12166,6 +12167,65 @@
     obrazovanja/inzenjera/nacionalnosti ima ravne ivice. API i mehanike
     (REQ-SW-244..261, REQ-SW-211) se ne mijenjaju.
 
+- id: REQ-SW-1070
+  name: Atlas imenik univerziteta i inženjera
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #488 (epik #466). Dopuna REQ-SW-258, REQ-SW-589 i REQ-SW-630; kod razlike važi ovaj zahtjev. Stranice
+    "Univerziteti" (/simulations/:id/universities) i "Inženjeri" (/simulations/:id/engineers) ostaju na istim
+    rutama i stavkama menija, u varijanti Atlas. Raspored je: SectionHeader sa potezom i vezom na drugi imenik
+    (univerziteti <-> inženjeri, uz zadržan filter države), StatTile sažetak, zatim jedan GamePanel imenika sa
+    čipovima profila ili vještine, alatnom trakom (pretraga, država, perk i status kod inženjera, sortiranje,
+    "Tabela/Kartice") i redom stanja filtera. Tekst ekrana je latinica sa dijakriticima. Bez izmjena API-ja i
+    pravila obrazovanja.
+
+- id: REQ-SW-1071
+  name: Filteri imenika obrazovanja sa vidljivim stanjem i povratkom
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #488. Pretraga (?q=), država, profil ili vještina, perk, status, sortiranje (?sort=) i smjer (?dir=)
+    čuvaju se u URL-u, pa link, osvježavanje i povratak iz detalja vraćaju isti izbor. Promjena filtera ne pravi
+    novi unos u istoriji, a podrazumijevano sortiranje i smjer se ne pišu u adresu. Ispod alatne trake red stanja
+    najavljuje broj ("3 univerziteta", "2 od 15 inženjera", role="status"), navodi aktivne filtere kao oznake
+    ("Država: Srbija") i nudi "Poništi filtere", koje briše samo filtere i pretragu, a zadržava prikaz, sortiranje
+    i izabranog inženjera. Bez filtera piše "Bez filtera".
+
+- id: REQ-SW-1072
+  name: Tabele i kartice obrazovanja sa zajedničkim sortiranjem i jedinicama
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #488. Tabele univerziteta i inženjera su DataTable sa kontrolisanim sortiranjem: zaglavlje i padajuća
+    lista mijenjaju isti ?sort=&dir=, a kartice prikazuju isti redoslijed. Klik na isto zaglavlje obrće smjer,
+    druga kolona kreće od svog smjera (tekst raste, brojevi opadaju, "do penzije" raste). Sortiranje bez kolone
+    (perk, najnoviji diplomci) ne označava nijedno zaglavlje. Kolone navode jedinicu: "Diplomci po potezu",
+    "Održavanje (€ po potezu)", "Do penzije" (godine, 4 poteza = 1 godina), brojčane kolone su desno sa
+    tabularnim ciframa, a duga imena se prelamaju. Pločice sažetka imaju jedinicu u nazivu i kratko objašnjenje.
+    Zatvoren univerzitet ima tekstualnu oznaku "Zatvoren", a pad nivoa piše "pada" uz traku.
+
+- id: REQ-SW-1073
+  name: Prazna, nedostupna i neuspjela stanja imenika obrazovanja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #488. Učitavanje ima LoadingState sa nazivom imenika. Greška učitavanja je ErrorState sa porukom,
+    "Pokušaj ponovo" (ponovno učitavanje bez napuštanja stranice) i "Nazad na Središte". Partija bez univerziteta
+    objašnjava da se univerzitet gradi u dosijeu grada i nudi "Izaberi grad"; partija bez inženjera objašnjava da
+    ih školuju univerziteti i nudi "Otvori univerzitete". Prazan rezultat filtera je najavljen EmptyState
+    ("Nema pogodaka") sa "Poništi filtere". Neučitan dosije inženjera ima poruku i "Zatvori dosije".
+
+- id: REQ-SW-1074
+  name: Povratak iz grada na filtrirani imenik univerziteta
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #488. Ime univerziteta i grad u imeniku (tabela i kartice) otvaraju dosije grada sa ?from= adresom
+    imenika sa filterima. Kartica "Univerziteti" u dosijeu grada tada nudi "Nazad na univerzitete" na tu adresu,
+    samo ako je adresa imenika iste partije; inače nudi "Svi univerziteti". Parametar ostaje pri promjeni kartice
+    ili izbora univerziteta. Ostatak dosijea grada (zaglavlje, ostale kartice) se ovim zahtjevom ne mijenja.
+
 - id: REQ-SW-631
   name: Statistika i hronika u UI kitu
   status: In Review
@@ -17269,6 +17329,18 @@
     podataka), tekst čarobnjaka ima dijakritike. Ruta, prečice (Enter dalje, Esc nazad, strelice na izboru) i
     ovlašćenja SP/MP/GM se ne mijenjaju.
 
+- id: REQ-SW-1020
+  name: Legenda Nacionalnosti prikazuje površinu u km²
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #515. U modu mape Nacionalnosti (REQ-SW-691) legenda uz svaku nacionalnost prikazuje površinu u km²
+    izračunatu kao broj ćelija te nacionalnosti puta površina ćelije mape (map.cellKm2), a ne sam broj ćelija.
+    buildLegendEntries prima cellKm2 (useMapScene prosljeđuje record.map.cellKm2), pa je mjera ista kao u
+    prikazu Države, gdje km² dolazi iz territoryKm2. Ako cellKm2 nedostaje ili nije pozitivan broj (stare mape),
+    koristi se podrazumijevana površina ćelije MAP_CELL_KM2, bez NaN i bez pražnjenja legende. Nacionalnosti bez
+    ćelija se ne prikazuju. Prikazi Države i Konfederacije se ne mijenjaju.
+
 - id: REQ-SW-962
   name: Izbor igrača i čekaonica prije okvira partije u Atlasu
   status: In Review
@@ -17295,6 +17367,74 @@
     "Pokušaj ponovo". Ako partiju preuzme drugi računar, mjesto se ne otima nazad samo, nego igrač bira "Preuzmi
     mjesto". Partija koja se ne učita ima grešku sa "Pokušaj ponovo" i put do "Učitaj drugu partiju". "Promijeni
     igrača" iz pauze i čekaonice oslobađa mjesto i vodi na izbor. Pravila zauzimanja i API na backendu se ne mijenjaju.
+
+- id: REQ-SW-1030
+  name: Poruke čarobnjaka iz zajedničkog koda na ijekavici sa dijakriticima i bez AI
+  status: In Review
+  refines: REQ-002
+  description: >
+    Poruke i savjeti čarobnjaka nove igre iz zajedničkog koda (shared/game/confederationPlay.js,
+    shared/game/startYear.js, shared/game/stateControl.js) koriste srpski jezik na ijekavici sa
+    dijakriticima i ne pominju "AI" za računarske države (govore o vladama država). Obuhvata savjete za izbor konfederacije i republike, poruku
+    validacije početne godine
+    (START_YEAR_MESSAGE) i poruke validacije dodjele država (validateOwnershipControl i
+    validateStateControl), kao i poruke backend provjere igrača i dodjele pri kreiranju partije
+    (backend/src/services/multiplayer/multiplayerCreationPayload.js). Izuzetak su poruke GM moda: GM vidi AI (REQ-SW-604), pa poruka navodi
+    iste opcije kao izbor u čarobnjaku ("Ručno (GM)" ili "Full AI"). Issue #520.
+
+- id: REQ-SW-1040
+  name: Usklađeni nazivi modova u vodiču za način igre
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #522 (dopuna REQ-SW-584 i REQ-SW-961). Vodič za način igre na Središtu (frontend/src/utils/modeGuideUi.js)
+    koristi usklađene nazive modova „Samostalna igra“ i „Mrežna igra“ u naslovima oblika „Kako igrati: <naziv moda>“
+    („Kako igrati: Samostalna igra“, „Kako igrati: Mrežna igra“, „Kako igrati: GM multiplayer“), bez starih naziva
+    „Single player“ i „Multiplayer“ i bez ponavljanja „igra … igra“ u naslovu. Interni ključevi modova
+    (single_player, multiplayer, gm_multiplayer) i ponašanje zatvaranja vodiča ostaju nepromijenjeni.
+
+- id: REQ-SW-1000
+  name: Formacija sa avijacijom na mapi — sastav izbora po avijaciji
+  status: In Review
+  refines: REQ-041
+  description: >
+    Formacija (holding, npr. vazduhoplovna brigada) nema svoj tip jedinice, pa se na mapi
+    (frontend/src/utils/mapAirSelectionUi.js) sastav izbora računa po njenim jedinicama na mapi,
+    i u podformacijama: "air" kada su sve jedinice avijacija ili helikopteri (isBaseBound),
+    "mixed" kada ima i kopnenih, "ground" kada nema avijacije (i za formaciju bez jedinica).
+    useMapUnits vraća isAirOnly (svi izabrani čvorovi koji primaju naređenje su "air") i hasAir
+    (bar jedan je "air" ili "mixed"). Izabrana formacija samo od avijacije se ponaša kao izabrana
+    jedinica avijacije (REQ-SW-540): bez "Kreni ovdje", sa "Rebaziraj ovdje" na svom gradu ili
+    bazi, preferCity i plavi krug dometa baze. Backend se ne mijenja: naređenje rebase formaciji
+    već daje novu bazu samo njenoj avijaciji (pickMovers), po istim pravilima kao pojedinačnoj
+    jedinici (svoj grad ili svoja vazduhoplovna baza, premještanje na kraju poteza).
+
+- id: REQ-SW-1001
+  name: Mješovita formacija — "Rebaziraj avijaciju ovdje" uz kopnene radnje
+  status: In Review
+  refines: REQ-041
+  description: >
+    Kada izbor sadrži avijaciju, a nije samo avijacija (mješovita formacija ili izbor formacija
+    različitog sastava), desni klik zadržava kopnene stavke ("Kreni ovdje", "Napadni", "Pridruži se
+    bici") i na svom gradu dodaje "Rebaziraj avijaciju ovdje" (rebase, targetCityId), a na svojoj
+    vazduhoplovnoj bazi "Rebaziraj avijaciju ovdje" (rebase, targetBaseId). Rebaziranje pomjera
+    samo avijaciju formacije; kopnene jedinice zadržavaju svoje naređenje. "Kreni ovdje" i ostala
+    kopnena naređenja pomjeraju samo kopnene jedinice, a avijacija ostaje u bazi uz postojeću
+    napomenu o izostavljenim jedinicama. Panel izabrane mješovite formacije uz kopnena naređenja ima
+    dugme "Rebaziraj avijaciju" (cilj: svoj grad ili vazduhoplovna baza). Izbor bez avijacije više ne
+    dobija stavku rebaziranja na vazduhoplovnoj bazi, jer je server odbija. U izboru više formacija
+    rebaziranje se šalje samo formacijama koje imaju avijaciju na mapi, pa kopnena formacija iz
+    istog izbora ne dobija grešku servera.
+
+- id: REQ-SW-1002
+  name: Testovi rebaziranja formacija sa avijacijom
+  status: In Review
+  refines: REQ-041
+  description: >
+    backend/test/formationAirRebase504.test.js provjerava: sastav formacije (air, mixed, ground,
+    i kroz podformacije), isAirOnly/hasAir izbora, stavke desnog klika na svom gradu i vazduhoplovnoj
+    bazi za brigadu avijacije, mješovitu i kopnenu formaciju, da rebase formacije pomjera samo
+    avijaciju (pickMovers) i dugmad panela za brigadu avijacije i mješovitu formaciju.
 
 - id: REQ-SW-1060
   name: Okvir, alatna traka i paneli editora mapa u Atlasu

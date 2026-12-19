@@ -65,7 +65,7 @@ test('kreiranje: GM bez igraca, GM multiplayer trazi igraca za svaku drzavu', as
   assert.equal(gm.players.length, 0);
   await assert.rejects(
     createSimulationRecord({ name: 'GMMP', startYear: 2030, mode: 'gm_multiplayer', players: TWO_PLAYERS, states: STATES }),
-    /mora biti dodeljena/
+    /mora biti dodijeljena/
   );
 });
 
@@ -80,7 +80,7 @@ test('kreiranje: Multiplayer i Single player dozvoljavaju AI drzave bez igraca',
   assert.equal(sp.mode, 'single_player');
   await assert.rejects(
     createSimulationRecord({ name: 'SP2', startYear: 2030, mode: 'single_player', players: TWO_PLAYERS, states: STATES }),
-    /tacno 1 igraca/
+    /tačno 1 igrača/
   );
 });
 
