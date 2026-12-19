@@ -6514,4 +6514,22 @@ else nacrt je ispravan
 end
 EditorPlayer1060 -> Workspace1060 : Esc (u polju: skida fokus; inače izlaz)
 Workspace1060 -> EditorPlayer1060 : nesačuvane izmjene -> "Izaći bez čuvanja?"
+
+newpage Izdvajanja za vojsku prethodne godine (#526, REQ-SW-1100..1105)
+actor "Igrač" as Player526
+participant "SimulationStatisticsPage\n/ StatisticsOverviewPanel" as Stats526
+participant "StatisticsMilitarySpendingPanel" as Panel526
+participant "simulationStatisticsService" as Service526
+participant "militarySpendingStatisticsService" as Military526
+participant "simulationMilitarySpendingRepository" as Repo526
+Player526 -> Stats526 : Statistika -> Pregled
+Stats526 -> Service526 : GET /simulations/:id/statistics
+Service526 -> Service526 : listStateTurnStats (samo zatvoreni potezi)
+Service526 -> Military526 : loadMilitarySpendingYear(simulationId, turn, stateRows)
+Military526 -> Repo526 : vojni rashodi (grupa Vojska) po državi i potezu godine
+Military526 -> Military526 : buildMilitarySpendingYear: godina = tekuća - 1,\niznos, BDP (zbir bruto prihoda), % BDP-a
+Military526 --> Service526 : militarySpending { year, hasData, turnCount, states }
+Service526 --> Stats526 : record + militarySpending
+Stats526 -> Panel526 : spending
+Panel526 --> Player526 : tabela % BDP-a, iznos (mil./mlrd. EUR), BDP;\nprazno stanje dok prva godina ne završi
 @enduml

@@ -73,6 +73,11 @@
   cursor: pointer;
 }
 
+/* Izdvajanja za vojsku prethodne završene godine (REQ-SW-1103). */
+.stats-military-share { display: inline-grid; justify-items: end; gap: 0.25rem; min-width: 5.5rem; }
+.stats-military-bar { display: block; width: 100%; height: 0.3rem; background: color-mix(in srgb, var(--ui-line) 60%, transparent); }
+.stats-military-bar > span { display: block; height: 100%; background: var(--ui-cyan); }
+
 @media (max-width: 760px) {
   .stats-period { flex: 1 1 100%; }
 }

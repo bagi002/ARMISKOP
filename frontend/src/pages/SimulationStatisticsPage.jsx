@@ -97,7 +97,7 @@ function SimulationStatisticsPage() {
           </div>
           <div className="stats-content" ref={contentRef}>
             <GameTabPanels tabs={tabs} groupId={groupId} activeKey={activeTab} className="stats-tab-panel">
-              {activeTab === 'overview' ? <StatisticsOverviewPanel states={view.states} onOpenState={openState} /> : null}
+              {activeTab === 'overview' ? <StatisticsOverviewPanel states={view.states} militarySpending={record.militarySpending} onOpenState={openState} /> : null}
               {activeTab === 'states' ? (
                 <StatisticsStatesPanel
                   key={`${simulationId}-${openedStateId ?? 'all'}-${openedMetric ?? ''}`}

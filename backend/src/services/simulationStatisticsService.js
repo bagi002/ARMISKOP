@@ -11,6 +11,7 @@ import {
   listArmyTurnStats,
   listStateTurnStats
 } from '../repositories/simulationStatisticsRepository.js';
+import { loadMilitarySpendingYear } from './militarySpendingStatisticsService.js';
 import { findExpenseLedgerSinceTurn } from '../repositories/simulationStateExpenseRepository.js';
 import { loadStateTurnExpenseTotals } from '../repositories/simulationStatisticsExtrasRepository.js';
 import { parsePositiveInteger } from './simulationEconomyValidation.js';
@@ -58,7 +59,8 @@ async function getSimulationStatisticsRecord(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const simulation = await findSimulationEconomyHeader(simulationId);
   if (!simulation) throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
-  const currentTurn = (await findSimulationTurn(simulationId))?.turnNumber ?? 0;
+  const turn = await findSimulationTurn(simulationId);
+  const currentTurn = turn?.turnNumber ?? 0;
 
   const stateRows = await listStateTurnStats(simulationId, currentTurn);
   const armyRows = await listArmyTurnStats(simulationId, currentTurn);
@@ -72,6 +74,7 @@ async function getSimulationStatisticsRecord(simulationIdValue) {
     turns: collectTurns([...stateRows, ...armyRows]),
     categories: combatCategories.map((key) => ({ key, label: armyCategoryLabelByValue[key] ?? key })),
     nationalities: listSeriesNationalities(nationalityRows),
+    militarySpending: await loadMilitarySpendingYear(simulationId, turn, stateRows),
     states: groupSeries(
       stateRows,
       (row) => Number(row.state_id),
