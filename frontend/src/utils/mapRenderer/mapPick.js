@@ -32,10 +32,15 @@ function pickMapTarget(view, screenX, screenY, options = {}) {
 
   // Pri izboru grada za garnizon/bazu: grad ima prednost nad oznakom koja sjedi na njemu.
   if (preferCity && city) return { kind: 'city', key: `city-${city.id}`, city };
+  const world = screenToWorld(camera, viewport, screenX, screenY);
+  const cell = cellAtPoint(scene.grid, world.x, world.y);
+  const owner = cell < 0 ? undefined : scene.ownerByCell.get(cell);
+  // Oznaka formacije nema svoju celiju, pa pogodak nosi i celiju kopna ispod misa (REQ-SW-948).
   if (unitEntry) {
     return {
       kind: 'unit', key: `unit-${unitEntry.key}`, unitId: unitEntry.nodeId,
-      memberIds: unitEntry.memberIds, unit: unitEntry.unit
+      memberIds: unitEntry.memberIds, unit: unitEntry.unit,
+      groundCell: owner === undefined || owner === null ? null : cell
     };
   }
 
@@ -47,9 +52,6 @@ function pickMapTarget(view, screenX, screenY, options = {}) {
 
   if (city) return { kind: 'city', key: `city-${city.id}`, city };
 
-  const world = screenToWorld(camera, viewport, screenX, screenY);
-  const cell = cellAtPoint(scene.grid, world.x, world.y);
-  const owner = cell < 0 ? undefined : scene.ownerByCell.get(cell);
   if (owner === undefined || owner === null) return null;
   const state = scene.states.find((entry) => entry.key === owner);
   if (!state) return null;

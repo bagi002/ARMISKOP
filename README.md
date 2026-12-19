@@ -1444,8 +1444,9 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   odmah se aktivira i premjesta u najblizi neokupirani grad svoje strane (REQ-SW-536).
 - **Avijacija i helikopteri** ne ostaju u okupiranom gradu ni na izgubljenoj vazduhoplovnoj bazi: gube 50%
   ljudstva/naoruzanja i premjestaju se u najblizi grad ili bazu koje jos drzi njihova strana (REQ-SW-567).
-- Naredjenje formaciji dobijaju sve njene jedinice i idu brzinom najsporije, cuvajuci raspored; posebno
-  naredjenje izdvaja jedinicu. Brzine (celija/potez): pjesadija 6, motorizovana 12, mehanizovana i oklopna 10,
+- Naredjenje igraca formaciji salje sve njene jedinice na **istu izabranu celiju**, brzinom najsporije
+  (REQ-SW-948); general (AI) cuva raspored formacije. Jedinice koje ne mogu krenuti (rezervni sastav, avijacija,
+  prinudno povlacenje, nema puta) panel navodi sa razlogom. Posebno naredjenje izdvaja jedinicu. Brzine (celija/potez): pjesadija 6, motorizovana 12, mehanizovana i oklopna 10,
   artiljerija, PVO i specijalna 8.
 - U miru vojska smije samo po svojoj teritoriji (i prolazu/savezu), u ratu i po neprijateljskoj i saveznickoj (ista strana rata).
 - **Automatski povratak** (REQ-SW-568): ako kopnena jedinica stoji na teritoriji na koju nema pravo (npr. posle
@@ -2201,7 +2202,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.18.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.18.2** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

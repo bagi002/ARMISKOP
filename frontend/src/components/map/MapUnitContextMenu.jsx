@@ -1,3 +1,5 @@
+import { buildAttackUnitPayload, cellOf } from '../../utils/mapOrderUi';
+
 // Desni klik sa izabranim jedinicama (REQ-SW-351, REQ-SW-540): kopnene "Kreni ovdje" / "Napadni" /
 // "Pridruzi se bici"; avijacija nema "Kreni ovdje" — na svom gradu ili bazi "Rebaziraj ovdje".
 function MapUnitContextMenu({ menu, ownStateIds, onAction, onClose, airborneOnly = false }) {
@@ -7,13 +9,13 @@ function MapUnitContextMenu({ menu, ownStateIds, onAction, onClose, airborneOnly
   const foreignCity = target?.kind === 'city' && !ownStateIds.has(Number(target.city.stateId));
   const ownCity = target?.kind === 'city' && ownStateIds.has(Number(target.city.stateId));
   const ownAirBase = target?.kind === 'airBase' && ownStateIds.has(Number(target.airBase.stateId));
-  const cell = target?.cell ?? target?.city?.cell ?? target?.unit?.cell;
+  const cell = cellOf(target);
   const items = [
     !airborneOnly && cell !== undefined
       ? { key: 'move', label: 'Kreni ovdje', hint: 'Izabrane jedinice idu na ovu celiju i tu drze poziciju.', payload: { type: 'move', targetCell: cell } }
       : null,
     !airborneOnly && foreignUnit
-      ? { key: 'attack-unit', label: 'Napadni', hint: 'Izabrane jedinice idu na ovu jedinicu i prate je.', payload: { type: 'attack', targetGroupId: target.unitId } }
+      ? { key: 'attack-unit', label: 'Napadni', hint: 'Izabrane jedinice idu na ovu jedinicu i prate je.', payload: buildAttackUnitPayload(target) }
       : null,
     !airborneOnly && foreignCity
       ? { key: 'attack-city', label: 'Napadni grad', hint: 'Izabrane jedinice idu na ovaj grad.', payload: { type: 'attack', targetCityId: target.city.id } }

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { cancelUnitOrder, issueUnitOrder } from '../api/simulationMovementApi';
 import { resolveCommandStateId } from '../utils/alliedDeploymentUi';
 import { buildMapUnitNodes, expandSelection, resolvePendingPatrolPoint, resolveUnitRoute } from '../utils/mapUnitsUi';
+import { buildAttackUnitPayload, cellOf, runForGroups } from '../utils/mapOrderUi';
 import { createUnitRouteOverlay } from '../utils/mapRenderer/unitRouteOverlay.js';
 
 // Izbor jedinica i naredjenja na mapi (REQ-SW-347, REQ-SW-351). pendingOrder ceka klik na cilj:
@@ -19,12 +20,8 @@ const TARGET_HINTS = {
 // Avijacija ulazi u bitku samo iz dometa svoje baze (REQ-SW-357).
 const AIR_TARGET_HINTS = { join_battle: 'Klikni ikonu bitke u dometu baze (plavi krug).' };
 
-function cellOf(target) {
-  return target?.cell ?? target?.city?.cell ?? target?.unit?.cell ?? undefined;
-}
-
 function buildPayload(type, target, pending) {
-  if (type === 'attack' && target.kind === 'unit') return { type, targetGroupId: target.unitId };
+  if (type === 'attack' && target.kind === 'unit') return buildAttackUnitPayload(target);
   if ((type === 'attack' || type === 'garrison' || type === 'rebase') && target.kind === 'city') return { type, targetCityId: target.city.id };
   if (type === 'rebase' && target.kind === 'airBase') return { type, targetBaseId: target.airBase.id };
   if (type === 'join_battle' && target.kind === 'battle') return { type, targetBattleId: target.battle.id };
@@ -37,6 +34,7 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [pending, setPending] = useState(null);
   const [message, setMessage] = useState('');
+  const [notice, setNotice] = useState('');
   const [isBusy, setIsBusy] = useState(false);
   const nodes = useMemo(() => buildMapUnitNodes(record.map, record.units ?? [], record.states), [record.map, record.units, record.states]);
   const nodeById = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
@@ -64,9 +62,12 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
   const runTask = async (task) => {
     setIsBusy(true);
     setMessage('');
+    setNotice('');
     try {
-      const units = (await task())?.units;
-      if (units) onUnitsChange(units);
+      const result = await task();
+      if (result?.units) onUnitsChange(result.units);
+      setNotice(result?.notice ?? '');
+      setMessage(result?.error ?? '');
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -75,11 +76,7 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     }
   };
 
-  const run = (work) => runTask(async () => {
-    let units = null;
-    for (const node of orderRoots()) units = (await work(node))?.units ?? units;
-    return { units };
-  });
+  const run = (work) => runTask(() => runForGroups(orderRoots(), work));
 
   const issue = (payload) => run((node) => issueUnitOrder(simulationId, node.armyId, node.id, payload));
   const startOrder = (type) => {
@@ -142,6 +139,7 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     hint: pending ? (pending.type === 'patrol' && pending.firstCell !== undefined ? 'Klikni drugu tacku patrole.'
       : (isAirOnly && AIR_TARGET_HINTS[pending.type]) || TARGET_HINTS[pending.type]) : null,
     message,
+    notice,
     isBusy,
     select: (ids) => setSelectedIds(new Set(ids)),
     clearSelection: () => setSelectedIds(new Set()),
