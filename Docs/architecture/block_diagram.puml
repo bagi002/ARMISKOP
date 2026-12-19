@@ -1213,6 +1213,13 @@ CityTabs253 --> UniPanel249
 UniWorld254 --> EduApi244 : GET /simulations/:id/universities
 EduApi244 --> UniWorldSvc254
 UniWorldSvc254 --> DB : simulation_universities, simulation_engineers, simulation_cities
+component "educationDirectoryUi (#488)\n(URL filteri, smjer sortiranja, stanje filtera,\npovratak iz grada na imenik)" as EduDirectory488
+component "EducationFilterStatus (#488)\n(broj, aktivni filteri, Poništi filtere)" as EduFilterStatus488
+UniWorld254 --> EduDirectory488
+EngPage250 --> EduDirectory488
+UniWorld254 --> EduFilterStatus488
+EngPage250 --> EduFilterStatus488
+UniPanel249 --> EduDirectory488 : "Nazad na univerzitete" (?from=)
 UniWorld254 ..> CityTabs253 : ?tab=universities&university=id
 ' REQ-SW-255: stranica drzave
 component "SimulationStatePage\n(baner sa riznicom, lepljiva navigacija, vitalni znaci, mreza kartica,\nimenik gradova, kartica Upravljanje)" as StatePage255

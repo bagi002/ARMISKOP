@@ -1,4 +1,5 @@
-import { matchesStateFilter } from './stateFilterUi';
+import { matchesStateFilter } from './stateFilterUi.js';
+import { orientCompare, readSortDirection, withParam } from './educationDirectoryUi.js';
 
 const STATUS_FILTERS = Object.freeze([
   { value: '', label: 'Svi' },
@@ -10,23 +11,25 @@ const STATUS_FILTERS = Object.freeze([
   { value: 'retiring', label: 'Pred penzijom' }
 ]);
 
+const workplaceOf = (engineer) => engineer.factoryName ?? engineer.governmentPostLabel ?? engineer.embassyHostStateName ?? '';
+const byText = (read) => (left, right) => String(read(left) ?? '').localeCompare(String(read(right) ?? ''), 'sr');
+
+// Svaka opcija ima podrazumijevani smjer; ?dir= ga obrće (klik na zaglavlje tabele).
 const SORT_OPTIONS = Object.freeze([
-  { value: 'level', label: 'Nivo (najvisi prvi)' },
-  { value: 'perk', label: 'Nivo perka (najvisi prvi)' },
-  { value: 'remaining', label: 'Najmanje do penzije' },
-  { value: 'name', label: 'Ime' },
-  { value: 'graduated', label: 'Najnoviji diplomci' }
+  { value: 'level', label: 'Nivo (najviši prvi)', direction: 'desc', compare: (left, right) => right.level - left.level || right.progressPercent - left.progressPercent },
+  { value: 'perk', label: 'Nivo perka (najviši prvi)', direction: 'desc', compare: (left, right) => (right.perkLevel ?? 0) - (left.perkLevel ?? 0) || (right.perkXp ?? 0) - (left.perkXp ?? 0) },
+  { value: 'remaining', label: 'Najmanje poteza do penzije', direction: 'asc', compare: (left, right) => left.remainingTurns - right.remainingTurns },
+  { value: 'name', label: 'Ime (A–Ž)', direction: 'asc', compare: byText((engineer) => engineer.fullName) },
+  { value: 'graduated', label: 'Najnoviji diplomci', direction: 'desc', compare: (left, right) => right.graduatedTurn - left.graduatedTurn },
+  { value: 'skill', label: 'Vještina (A–Ž)', direction: 'asc', compare: byText((engineer) => engineer.skill) },
+  { value: 'state', label: 'Država (A–Ž)', direction: 'asc', compare: byText((engineer) => engineer.workStateName) },
+  { value: 'workplace', label: 'Posao (A–Ž)', direction: 'asc', compare: byText(workplaceOf) }
 ]);
 
+const SORT_BY_KEY = new Map(SORT_OPTIONS.map((option) => [option.value, option]));
 const RETIRING_TURNS = 4;
 
-const COMPARATORS = {
-  level: (left, right) => right.level - left.level || right.progressPercent - left.progressPercent,
-  perk: (left, right) => (right.perkLevel ?? 0) - (left.perkLevel ?? 0) || (right.perkXp ?? 0) - (left.perkXp ?? 0),
-  remaining: (left, right) => left.remainingTurns - right.remainingTurns,
-  name: (left, right) => left.fullName.localeCompare(right.fullName, 'sr'),
-  graduated: (left, right) => right.graduatedTurn - left.graduatedTurn
-};
+const engineerSortDirection = (sort) => SORT_BY_KEY.get(sort)?.direction ?? 'desc';
 
 function matchesStatus(engineer, status) {
   if (status === 'employed' || status === 'unemployed' || status === 'government' || status === 'diplomat') return engineer.status === status;
@@ -40,43 +43,42 @@ function matchesQuery(engineer, query) {
     .some((value) => String(value ?? '').toLocaleLowerCase('sr').includes(query));
 }
 
-// Drzava filtrira po drzavi u kojoj inzenjer radi ili cije je drzavljanstvo.
-// Perk filtrira po kljucu perka ili po ministarstvu ("ministry:<kljuc>").
+// Država filtrira po državi u kojoj inženjer radi ili čije je državljanstvo.
+// Perk filtrira po ključu perka ili po ministarstvu ("ministry:<ključ>").
 function matchesPerk(engineer, perk) {
   if (!perk) return true;
   if (perk.startsWith('ministry:')) return engineer.perkMinistry === perk.slice('ministry:'.length);
   return engineer.perkKey === perk;
 }
 
-function filterEngineers(engineers, { query, stateIds = null, skill, perk, status, sort }) {
+function filterEngineers(engineers, { query, stateIds = null, skill, perk, status, sort, direction }) {
   const normalizedQuery = String(query ?? '').trim().toLocaleLowerCase('sr');
+  const option = SORT_BY_KEY.get(sort) ?? SORT_BY_KEY.get('level');
+  const compare = orientCompare(option.compare, direction ?? option.direction, option.direction);
   return engineers
     .filter((engineer) => matchesStateFilter(stateIds, engineer.workStateId, engineer.homeStateId))
     .filter((engineer) => !skill || engineer.skill === skill)
     .filter((engineer) => matchesPerk(engineer, perk))
     .filter((engineer) => matchesStatus(engineer, status))
     .filter((engineer) => matchesQuery(engineer, normalizedQuery))
-    .sort((left, right) => (COMPARATORS[sort] ?? COMPARATORS.level)(left, right) || left.id - right.id);
+    .sort((left, right) => compare(left, right) || left.id - right.id);
 }
 
-// Filteri se cuvaju u URL-u (deljiv link); prazna vrednost uklanja parametar.
+// Filteri, pretraga i sortiranje se čuvaju u URL-u (dijeljiv link i povratak); prazna vrijednost uklanja parametar.
 function readEngineerFilters(searchParams) {
+  const requested = searchParams.get('sort') ?? 'level';
+  const sort = SORT_BY_KEY.has(requested) ? requested : 'level';
   return {
+    query: searchParams.get('q') ?? '',
     stateId: searchParams.get('state') ?? '',
     skill: searchParams.get('skill') ?? '',
     perk: searchParams.get('perk') ?? '',
     status: searchParams.get('status') ?? '',
-    sort: searchParams.get('sort') ?? 'level',
+    sort,
+    direction: readSortDirection(searchParams, engineerSortDirection(sort)),
     view: searchParams.get('view') === 'cards' ? 'cards' : 'table',
     engineerId: searchParams.get('engineer') ?? ''
   };
 }
 
-function withParam(searchParams, key, value) {
-  const next = new URLSearchParams(searchParams);
-  if (value) next.set(key, value);
-  else next.delete(key);
-  return next;
-}
-
-export { RETIRING_TURNS, SORT_OPTIONS, STATUS_FILTERS, filterEngineers, readEngineerFilters, withParam };
+export { RETIRING_TURNS, SORT_OPTIONS, STATUS_FILTERS, engineerSortDirection, filterEngineers, readEngineerFilters, withParam };

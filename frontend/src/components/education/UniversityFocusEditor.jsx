@@ -37,7 +37,7 @@ function UniversityFocusEditor({ university, isBusy, onSave, canEdit = true, gui
     <section className="asset-detail-section university-focus" aria-label="Usmerenje diplomaca">
       <header className="university-focus-head">
         <h3>Usmerenje diplomaca</h3>
-        <small className="ui-muted">{canEdit ? 'vazi od sledeceg poteza, bez troska' : 'samo vlasnik moze mijenjati usmerenje'}</small>
+        <small className="ui-muted">{canEdit ? 'važi od sljedećeg poteza, bez troška' : 'samo vlasnik može mijenjati usmjerenje'}</small>
       </header>
       <SegmentFillBar
         className="university-skill-bar tall"

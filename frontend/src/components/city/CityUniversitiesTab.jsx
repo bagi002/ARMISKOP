@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { resolveDirectoryReturnPath } from '../../utils/cityReturnPath';
 import { formatEur } from '../../utils/cityEconomyUi';
 import { describeGraduateRate, profileLabel } from '../../utils/educationUi';
 import { NEW_ITEM, resolveSelection } from '../../hooks/useCityPageSelection';
@@ -13,19 +14,22 @@ const COLUMNS = [
     label: 'Univerzitet',
     render: (university) => (
       <span className="asset-name-cell">
-        <span className={`status-dot ${university.isClosed ? 'bad' : 'good'}`} aria-label={university.isClosed ? 'Zatvoren' : 'Radi'} />
+        <span className={`status-dot ${university.isClosed ? 'bad' : 'good'}`} role="img" aria-label={university.isClosed ? 'Zatvoren' : 'Radi'} />
         <strong>{university.name}</strong>
       </span>
     )
   },
   { key: 'level', label: 'Nivo', render: (university) => `Nv. ${university.level}` },
   { key: 'profile', label: 'Profil', render: (university) => profileLabel(university.profile) },
-  { key: 'graduates', label: 'Diplomci', render: (university) => (university.isClosed ? 'zatvoren' : describeGraduateRate(university.expectedGraduates)) },
-  { key: 'upkeep', label: 'Odrzavanje', align: 'right', render: (university) => (university.isClosed ? '-' : `−${formatEur(university.upkeep)}`) }
+  { key: 'graduates', label: 'Diplomci po potezu', numeric: true, render: (university) => (university.isClosed ? 'zatvoren' : describeGraduateRate(university.expectedGraduates)) },
+  { key: 'upkeep', label: 'Održavanje (€ po potezu)', numeric: true, render: (university) => (university.isClosed ? '—' : `−${formatEur(university.upkeep)}`) }
 ];
 
-// Kartica "Univerziteti": lista levo i detalj izabranog univerziteta desno (ili forma za gradnju).
+// Kartica "Univerziteti": lista lijevo i detalj izabranog univerziteta desno (ili forma za gradnju).
+// Dolazak iz imenika univerziteta nosi ?from= pa "Nazad na univerzitete" vraća iste filtere (REQ-SW-1074).
 function CityUniversitiesTab({ simulationId, universities, costs, suggestedName, stateBudget, busyAction, selectedId, onSelect, onBuild, onInvest, onUpdate, stateId, focusLock }) {
+  const [searchParams] = useSearchParams();
+  const returnTo = resolveDirectoryReturnPath(searchParams, simulationId, 'universities');
   const names = universities.map((university) => university.name);
   const selection = resolveSelection(universities, selectedId);
   const totalUpkeep = universities.filter((university) => !university.isClosed).reduce((sum, university) => sum + university.upkeep, 0);
@@ -35,11 +39,13 @@ function CityUniversitiesTab({ simulationId, universities, costs, suggestedName,
       <div className="asset-toolbar">
         <dl className="city-factory-summary">
           <div><dt>Univerziteti</dt><dd>{universities.length}</dd></div>
-          <div><dt>Odrzavanje / potez</dt><dd className={totalUpkeep > 0 ? 'negative' : ''}>−{formatEur(totalUpkeep)}</dd></div>
+          <div><dt>Održavanje po potezu</dt><dd className={totalUpkeep > 0 ? 'negative' : ''}>−{formatEur(totalUpkeep)}</dd></div>
           <div><dt>Aktivni diplomci</dt><dd>{universities.reduce((sum, university) => sum + university.activeGraduates, 0)}</dd></div>
         </dl>
         <div className="asset-toolbar-actions">
-          <GameButton variant="ghost" to={`/simulations/${simulationId}/universities`}>Svi univerziteti sveta</GameButton>
+          {returnTo
+            ? <GameButton to={returnTo}>Nazad na univerzitete</GameButton>
+            : <GameButton variant="ghost" to={`/simulations/${simulationId}/universities`}>Svi univerziteti</GameButton>}
           <UniversityRules />
           {costs.canBuild ? (
             <GameButton aria-pressed={selection.isNew} onClick={() => onSelect(NEW_ITEM)} variant={selection.isNew ? 'primary' : 'secondary'}
@@ -64,7 +70,7 @@ function CityUniversitiesTab({ simulationId, universities, costs, suggestedName,
             selectedKey={String(selection.item?.id ?? '')}
             onSelect={(university) => onSelect(String(university.id))}
             emptyTitle="Grad nema univerzitet"
-            emptyMessage="Univerzitet skoluje inzenjere koji fabrikama drzave smanjuju broj potrebnih radnika, povecavaju profit, pojeftinjuju razvoj ili usporavaju zastarevanje."
+            emptyMessage="Univerzitet školuje inženjere koji fabrikama države smanjuju broj potrebnih radnika, povećavaju profit, pojeftinjuju razvoj ili usporavaju zastarijevanje."
           />
         </div>
         <div className="asset-detail-slot">

@@ -59,7 +59,7 @@ function UniversityCard({ simulationId, university, otherNames, costs, stateBudg
       </header>
 
       {university.isClosed ? (
-        <p className="university-closed-note">Zatvoren: grad je okupiran. Nema odrzavanja ni diplomaca, a XP i dalje opada.</p>
+        <p className="university-closed-note">Zatvoren: grad je okupiran. Nema održavanja ni diplomaca, a XP i dalje opada.</p>
       ) : null}
 
       <section className="asset-detail-primary">
