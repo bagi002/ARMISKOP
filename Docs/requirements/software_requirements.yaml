@@ -17368,6 +17368,41 @@
     mjesto". Partija koja se ne učita ima grešku sa "Pokušaj ponovo" i put do "Učitaj drugu partiju". "Promijeni
     igrača" iz pauze i čekaonice oslobađa mjesto i vodi na izbor. Pravila zauzimanja i API na backendu se ne mijenjaju.
 
+- id: REQ-SW-1090
+  name: Usklađen tutorijal sa novim rasporedom HUD-a, Središta, navigacije i mape
+  status: In Review
+  refines: REQ-006
+  description: >
+    Issue #490 (epik #466). Dopuna REQ-SW-682, REQ-SW-683 i REQ-SW-684. Katalog koraka tutorijala prati novi raspored
+    partije: polje države u HUD-u (data-tour="hud-state"), lijevu navigaciju i Središte (odvojeno za play i GM profil),
+    alati mape (data-tour="map-tools") i opciona legenda mape (data-tour="map-legend", kratko čekanje i preskok u smjeru
+    kretanja ako je sakrivena). Spotlight mjeri cilj preko ResizeObserver-a i transitionend-a, sklanja se dok je otvoren
+    drugi modalni dijalog (depeša, hronika, prelaz poteza, potvrda), drži fokus i Tab u kartici, a po zatvaranju vraća
+    fokus na prethodni element. Tekst koraka o prečicama prati izabrani režim prečica iz Podešavanja. Vizuelni prikaz
+    koristi Atlas tokene (--ui-surface-raised, --ui-line-strong, --ui-selection).
+
+- id: REQ-SW-1091
+  name: Kontrola jednokarakternih prečica u Podešavanjima
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #490 (epik #466). Dopuna REQ-SW-572, REQ-SW-580, REQ-SW-621 i REQ-SW-959. Ekran Podešavanja nudi izbor
+    jednokarakternih prečica partije: "Jednim tasterom" (1–9, M, [, ] i razmak za kraj poteza), "Uz Shift" (Shift+1–9,
+    Shift+M, Shift+[ / ], čitano iz event.code, bez razmaka za kraj poteza) ili "Isključene". Izbor se pamti u
+    localStorage (armiskop.shortcuts) i odmah osvježava oznake u lijevoj navigaciji, tekst tutorijala i slušaoce
+    tastature. Esc, Enter, strelice i Alt+broj ostaju aktivni u svakom izboru. Globalne prečice ne reaguju tokom unosa
+    u polja, contenteditable, tekstualne ARIA uloge (textbox, searchbox, combobox, spinbutton) ni tokom IME sastavljanja.
+
+- id: REQ-SW-1092
+  name: Fokus menija pauze i čuvanje nacrta prijave podrške
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #490 (epik #466). Dopuna REQ-SW-572, REQ-SW-636 i REQ-SW-724. Meni pauze drži Tab fokus unutar otvorenog
+    panela i podekrana, a po zatvaranju vraća fokus elementu koji ga je otvorio (ili sadržaju partije). Povratak iz
+    Podešavanja ili Podrške vraća izbor na istu stavku u meniju pauze. Forma podrške čuva nacrt prijave u meniju pauze
+    dok je pauza otvorena, koristi postojeći POST /api/feedback tok i obavještava korisnika preko status/alert uloge.
+
 - id: REQ-SW-1030
   name: Poruke čarobnjaka iz zajedničkog koda na ijekavici sa dijakriticima i bez AI
   status: In Review
@@ -17465,3 +17500,52 @@
     adresi (chronicleArchiveUi.js), pa Središte (DispatchFeed) i ChroniclePopup otvaraju tačno
     izdanje. Oznake rubrika u novinama koriste lokalni --ui-font-body umjesto Arial-a. Testovi:
     backend/test/statisticsChronicleAtlas.test.js.
+
+- id: REQ-SW-1060
+  name: Okvir, alatna traka i paneli editora mapa u Atlasu
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #487 (epik #466). Dopuna REQ-SW-585 i REQ-SW-594 za varijantu Atlas; kod razlike važi ovaj zahtjev. Novi i
+    postojeći scenario se otvaraju iz kataloga "Scenariji" kroz postojeće rute /maps/new i /maps/:mapId/edit, a editor
+    je uvijek u varijanti Atlas, preko cijelog ekrana i bez okvira partije. Gornja traka ima putanju "Scenariji / Editor
+    mapa" (link nazad u katalog prolazi istu provjeru nesačuvanih izmjena kao "Izađi"), ime mape kao jedini naslov h1
+    (dugo ime se skraćuje, puno je u title), napomenu "Zasnovano na „…“" za ugrađenu osnovu, status čuvanja tekstom
+    ("Još nije sačuvana", "Nesačuvane izmjene", "Čuvanje…", "Čuvanje nije uspjelo", "Sačuvano"), "Sačuvaj" (Ctrl+S) kao
+    jedinu primarnu radnju ekrana, "Sačuvaj kao novu" za moju mapu i "Izađi" (Esc). Lijeva alatna traka grupiše
+    postojećih sedam koraka: "Slojevi mape" (Države, Raspored, Gradovi, Dekor), "Scenario" (Nacionalnosti, Scenario) i
+    "Provjera" (Pregled). Izabrani korak ima punu ivicu, podlogu i popunjen broj, uz aria-current. Dok države nisu
+    ispravne ostali koraci su zaključani, a razlog piše ispod trake, ne samo u title. Platno ima naslov izabranog koraka
+    (h2) i kratko objašnjenje; korak "Države" više ne ponavlja svoj naslov. Desni panel "Svojstva mape" ima ime, opis i
+    predloženu godinu (FormField), brojke mape i stanje spremnosti za čuvanje. Panel ručne geografije ima grupe "Alat
+    četke" i "Veličina četke" kao radio grupe, teritoriju četke i istoriju ("Poništi" Ctrl+Z, "Ponovi" Ctrl+Y, "Vrati
+    generator"); traka rasporeda ima iste radnje istorije i status računanja granica. Tekst okvira, koraka i panela ima
+    dijakritike. Boje samo kroz --ui-* tokene (boje država ostaju iz podataka), pa Standardna i Roza tema rade bez
+    posebnih pravila; izbor nema bočnu traku nego punu ivicu. Uzak desktop: do 1440 px uže kolone, do 1200 px panel
+    svojstava ide ispod platna, do 1000 px panel četke i spisak država idu ispod mape, do 900 px alatna traka je red
+    iznad platna; ništa se ne sakriva. Format sačuvane mape (MapTemplate v1), API /api/maps i mapne operacije koraka se
+    ne mijenjaju.
+
+- id: REQ-SW-1061
+  name: Stanja forme, čuvanje, greške, tastatura i potvrde editora mapa
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #487 (epik #466). Dopuna REQ-SW-585; kod razlike važi ovaj zahtjev. "Sačuvaj" ostaje dostupno i kad mapa ima
+    prepreku: pritisak (ili Ctrl+S) ne šalje zahtjev nego ispod gornje trake prikazuje prvu prepreku sa radnjom koja vodi
+    na mjesto ispravke ("Otvori korak „Države“", „Gradovi“ ili „Nacionalnosti“, ili fokus na polje imena ili godine).
+    Poruka prati nacrt: kad se prepreka ispravi poruka nestaje, a ako ostane druga prepreka prikazuje nju.
+    Prepreke idu redom: najmanje dvije države, popunjene države, teritorija, isto ime dva grada, raspored koji se još
+    računa, ime mape, zatim nacionalnosti; upisana predložena početna godina mora biti cijeli broj od 1 do 2500 (ista
+    granica kao na backendu; prazno polje je dozvoljeno i backend uzima podrazumijevanu godinu). Polje imena dobija grešku i aria-invalid tek poslije pokušaja čuvanja bez imena; godina pokazuje
+    grešku uz polje čim je neispravna. Ime i opis pokazuju broj znakova prema granici (80 i 400). Panel svojstava stalno
+    piše "Mapa je spremna za čuvanje." ili "Prije čuvanja: …" sa istom radnjom. Dok čuvanje traje dugme je zauzeto
+    ("Čuvanje…"), a drugi zahtjev se ne šalje. Uspjeh se najavljuje kao status ("Mapa „…“ je sačuvana."), a greška
+    servera kao upozorenje koje kaže da su izmjene i dalje u editoru i nudi ponovni pokušaj; poruka se može zatvoriti.
+    Mapa koja se ne učita ima "Pokušaj ponovo" i "Nazad na scenarije". Tastatura: Tab ulazi na izabrani korak alatne
+    trake, strelice, Home i End pomjeraju fokus po dostupnim koracima, Enter ili razmak otvara korak; radnja iz poruke
+    koja otvara korak premješta fokus na naslov platna. Esc u polju samo skida fokus, sljedeći Esc traži izlaz, držana
+    tipka ne izlazi, a otvoren dijalog ima prednost. Potvrde: izlaz sa nesačuvanim izmjenama ("Izaći bez čuvanja?",
+    različit tekst za novu i sačuvanu mapu), brisanje popunjene države ("Obrisati državu „…“?", uz napomenu da ćelije
+    ručne geografije postaju more) i "Vratiti generisani kontinent?". Zatvaranje kartice sa nesačuvanim izmjenama traži
+    potvrdu pregledača. Backend i format sačuvane mape se ne mijenjaju.

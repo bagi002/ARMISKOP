@@ -13777,6 +13777,29 @@ class DiplomacyNavigation484 <<UI module>> {
 class MinistryOffers484 <<React>>
 SimulationDiplomacyPage371 --> MinistryOffers484
 SimulationDiplomacyPage371 --> DiplomacyNavigation484
+
+class ShortcutPreference490 <<module>> {
+  +getShortcutMode()
+  +applyShortcutMode(mode)
+  +resolveCharacterShortcut(event, mode)
+  +formatShortcut(shortcut, mode)
+}
+class KeyboardTargetUi490 <<module>> {
+  +isEditableTarget(target)
+  +isTypingEvent(event)
+}
+class UsePauseFocus490 <<hook>>
+class UseSpotlightHole490 <<hook>>
+class UseForeignDialogOpen490 <<hook>>
+class TutorialCopy490 <<module>> {
+  +resolveStepBody(step, context)
+}
+SettingsScreen569 --> ShortcutPreference490
+PauseMenu572 --> UsePauseFocus490
+TutorialHost682 --> UseForeignDialogOpen490
+TutorialHost682 --> UseSpotlightHole490
+TutorialHost682 --> TutorialCopy490
+
 ' REQ-SW-1040: usklađeni nazivi modova u vodiču (#522)
 class ModeGuideUi1040 <<module>> {
   +resolveModeGuide(mode) : naslov "Kako igrati: <naziv moda>" + stavke
@@ -13832,4 +13855,40 @@ class UseChronicleArchive1081 <<React hook>>
 class ChronicleReaderBar1081 <<React>>
 UseChronicleArchive1081 --> ChronicleArchiveUi1081
 ChronicleReaderBar1081 --> ChronicleArchiveUi1081
+
+' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
+class MapEditorUi1060 <<UI module>> {
+  +MAP_EDITOR_STEP_GROUPS
+  +buildToolRail(stepKey, lockedReason)
+  +moveToolFocus(currentKey, key, lockedReason)
+  +describeStartYearProblem(value)
+  +resolveSaveStatus({ isSaving, hasError, isDirty, hasRecord })
+  +resolveEditorEscape({ isDialogOpen, isField, isRepeat })
+  +resolveObstacleAction(target)
+  +describeSaveError(message)
+}
+class MapDraftObstacle1061 <<UI module>> {
+  +resolveDraftObstacle(facts): { message, target }
+  +describeDraftProblem(facts)
+}
+class UseMapEditorSave1061 <<hook>> {
+  +isSaving, notice, hasSaveError
+  +save(), saveAsNew(), clearNotice()
+}
+class UseMapEditorKeys1061 <<hook>> {
+  Ctrl+S, Esc (blur / exit), beforeunload
+}
+class MapEditorNotice1061 <<React>>
+class MapEditorToolRail1060 <<React>>
+class MapEditorProperties1060 <<React>>
+MapEditorWorkspace585 --> UseMapEditorSave1061
+MapEditorWorkspace585 --> UseMapEditorKeys1061
+MapEditorWorkspace585 --> MapEditorNotice1061
+MapEditorWorkspace585 --> MapEditorToolRail1060
+MapEditorWorkspace585 --> MapEditorProperties1060
+MapEditorToolRail1060 ..> MapEditorUi1060
+MapEditorNotice1061 ..> MapEditorUi1060
+UseMapEditorKeys1061 ..> MapEditorUi1060
+UseMapDraft585 ..> MapDraftObstacle1061 : problem, problemTarget
+UseMapEditorSave1061 ..> MapLibraryService585 : POST/PUT /api/maps
 @enduml

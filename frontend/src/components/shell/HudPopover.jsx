@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 // Mali spisak ispod polja u HUD-u (REQ-SW-953). Nije dijalog: zatvaraju ga Esc, klik van, izlazak fokusa i promjena ekrana.
-function HudPopover({ className = '', trigger, title, align = 'start', children }) {
+function HudPopover({ className = '', trigger, title, align = 'start', children, ...rest }) {
   const [isOpen, setOpen] = useState(false);
   const panelId = useId();
   const rootRef = useRef(null);
@@ -32,7 +32,7 @@ function HudPopover({ className = '', trigger, title, align = 'start', children 
   };
 
   return (
-    <div ref={rootRef} className={`gs-popover-root ${className}`.trim()} onKeyDown={onKeyDown} onBlur={onBlur}>
+    <div ref={rootRef} className={`gs-popover-root ${className}`.trim()} onKeyDown={onKeyDown} onBlur={onBlur} {...rest}>
       <button ref={buttonRef} type="button" className="gs-popover-trigger" aria-expanded={isOpen} aria-controls={panelId}
         onClick={() => setOpen((open) => !open)}>
         {trigger}

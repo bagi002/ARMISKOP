@@ -8,8 +8,9 @@ import MapEditorNationalitiesStep from './MapEditorNationalitiesStep';
 import MapEditorScenarioStep from './MapEditorScenarioStep';
 import MapEditorStatesStep from './MapEditorStatesStep';
 
-// Platno editora (REQ-SW-585): postojeci koraci carobnjaka nad zajednickim nacrtom mape; raspored je
-// generator ili rucna geografija sa cetkom (REQ-SW-594); Scenario (REQ-SW-607) zadaje pocetne vojske.
+// Platno editora (REQ-SW-585): postojeći koraci čarobnjaka nad zajedničkim nacrtom mape; raspored je
+// generator ili ručna geografija sa četkom (REQ-SW-594); Scenario (REQ-SW-607) zadaje početne vojske.
+// Jedina primarna radnja ekrana je "Sačuvaj" u gornjoj traci (REQ-SW-1060).
 function MapEditorStepView({ stepKey, draft }) {
   const { editor, entries } = draft;
   if (stepKey === 'states') return <MapEditorStatesStep draft={draft} />;
@@ -18,9 +19,10 @@ function MapEditorStepView({ stepKey, draft }) {
     return (
       <div className="geo-layout-wrap">
         <div className="geo-freeze-bar">
-          <span>Generisani kontinent. Za rucno crtanje granica, kopna i mora zamrzni trenutni raspored.</span>
-          <GameButton size="small" variant="primary" onClick={draft.freezeGeography} disabled={!editor.result || !editor.isResultCurrent}>
-            Rucno uredjivanje (cetka)
+          <span>Generisani kontinent. Za ručno crtanje granica, kopna i mora zamrzni trenutni raspored.</span>
+          <GameButton size="small" onClick={draft.freezeGeography} disabled={!editor.result || !editor.isResultCurrent}
+            title={editor.result && editor.isResultCurrent ? undefined : 'Sačekaj da se raspored izračuna'}>
+            Ručno uređivanje (četka)
           </GameButton>
         </div>
         <MapLayoutEditor editor={editor} entries={entries} groups={draft.groups} />

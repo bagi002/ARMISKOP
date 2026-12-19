@@ -6452,6 +6452,19 @@ IndustryRegistry483 -> IndustryDetail483 : URL filteri ili povratna adresa sa iz
 IndustryDetail483 -> IndustryDetail483 : postojeća provjera ovlašćenja i prikaz detalja
 IndustryPlayer483 -> IndustryDetail483 : povratak
 IndustryDetail483 -> IndustryRegistry483 : obnova filtera iz URL-a
+
+newpage Tutorijal, pauza i prečice (#490)
+actor "Igrač" as Player490
+participant "PauseMenu / SettingsScreen" as Pause490
+participant "shortcutPreference" as Pref490
+participant "TutorialHost / Spotlight" as Tour490
+Player490 -> Pause490 : Esc otvara pauzu i čuva fokus otvarača
+Player490 -> Pause490 : Podešavanja -> mijenja režim prečica
+Pause490 -> Pref490 : applyShortcutMode (localStorage + pretplatnici)
+Pref490 --> Tour490 : osvježava tekst prečica u koracima
+Player490 -> Pause490 : Podrška -> unos nacrta -> Nazad -> povratak na stavku Podrška
+Player490 -> Tour490 : Pauza -> Tutorijal (spotlight prati HUD, Središte, navigaciju i mapu)
+
 == REQ-SW-1040: Vodic za nacin igre (#522) ==
 participant "PlayerHeadquarters" as Hq1040
 participant "modeGuideUi" as Guide1040
@@ -6473,4 +6486,32 @@ Entry489 -> Chron489 : /simulations/:id/chronicle?turn=N
 Chron489 -> Chron489 : useChronicleArchive učitava izdanje N i filtere iz URL-a
 Player489 -> Chron489 : ChronicleReaderBar (Novije / Starije izdanje)
 Chron489 --> Player489 : ažurira ?turn= i prikazuje izabrano novinsko izdanje
+
+newpage Editor mapa u Atlasu (#487, REQ-SW-1060, REQ-SW-1061)
+actor "Igrač" as EditorPlayer1060
+participant "Katalog Scenariji" as Catalog1060
+participant "MapEditorWorkspace" as Workspace1060
+participant "useMapEditorSave" as Save1061
+participant "Backend /api/maps" as Api1060
+EditorPlayer1060 -> Catalog1060 : Nova mapa / Uredi
+Catalog1060 -> Workspace1060 : /maps/new ili /maps/:id/edit (Atlas)
+EditorPlayer1060 -> Workspace1060 : strelice u alatnoj traci, Enter otvara korak
+EditorPlayer1060 -> Workspace1060 : Sačuvaj (Ctrl+S)
+Workspace1060 -> Save1061 : save()
+alt prepreka (države, gradovi, ime, godina, nacionalnosti)
+  Save1061 --> Workspace1060 : poruka + radnja (korak ili polje), bez zahtjeva
+  EditorPlayer1060 -> Workspace1060 : Otvori korak -> fokus na naslov platna
+  Save1061 --> Workspace1060 : ispravljena prepreka -> poruka nestaje (ili prikazuje sljedeću)
+else nacrt je ispravan
+  Save1061 -> Api1060 : POST/PUT (isti MapTemplate v1)
+  alt uspjeh
+    Api1060 --> Save1061 : mapa
+    Save1061 --> Workspace1060 : status "Sačuvano", nova mapa -> /maps/:id/edit
+  else greška
+    Api1060 --> Save1061 : greška
+    Save1061 --> Workspace1060 : upozorenje, nacrt ostaje, ponovi Ctrl+S
+  end
+end
+EditorPlayer1060 -> Workspace1060 : Esc (u polju: skida fokus; inače izlaz)
+Workspace1060 -> EditorPlayer1060 : nesačuvane izmjene -> "Izaći bez čuvanja?"
 @enduml

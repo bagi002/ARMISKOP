@@ -16,8 +16,8 @@ function handleShortcut(event, actions) {
   event.preventDefault();
 }
 
-// Rucna geografija u koraku "Raspored" (REQ-SW-594): cetkom se crtaju granice, kopno i more nad celijama;
-// Shift + prevlacenje pomjera mapu, tockic zumira. Povrsine drzava se same racunaju iz celija.
+// Ručna geografija u koraku "Raspored" (REQ-SW-594): četkom se crtaju granice, kopno i more nad ćelijama;
+// Shift + prevlačenje pomjera mapu, točkić zumira. Površine država se same računaju iz ćelija.
 function GeographyPaintEditor({ draft }) {
   const { editor, entries, groups, geography } = draft;
   const { result } = editor;
@@ -36,8 +36,8 @@ function GeographyPaintEditor({ draft }) {
 
   const release = async () => {
     const approved = await confirm({
-      title: 'Vratiti generator?',
-      message: 'Rucno nacrtane granice, kopno i more se odbacuju i kontinent se ponovo generise iz povrsina drzava.',
+      title: 'Vratiti generisani kontinent?',
+      message: 'Ručno nacrtane granice, kopno i more se odbacuju i kontinent se ponovo generiše iz površina država.',
       confirmLabel: 'Vrati generator', tone: 'red'
     });
     if (approved) draft.releaseGeography();
@@ -50,9 +50,9 @@ function GeographyPaintEditor({ draft }) {
           <MapSvgFrame
             viewport={viewport}
             className="map-layout-frame geo-frame"
-            ariaLabel="Rucna geografija mape"
+            ariaLabel="Ručna geografija mape"
             paint={activeKey || mode === 'sea' ? brush.paint : null}
-            overlay={<p className="map-frame-hint">Crtaj lijevim dugmetom · Shift + prevlacenje pomjera mapu · tockic misa za zum</p>}
+            overlay={<p className="map-frame-hint">Crtaj lijevim dugmetom · Shift + prevlačenje pomjera mapu · točkić miša za zum</p>}
           >
             <MapPoliticalLayer unitsPerPixel={viewport.unitsPerPixel} silhouette={result.silhouette} paths={result.paths}
               labels={result.labels} colorOf={colorOf} nameOf={nameOf} highlightKey={activeKey} onHover={() => {}} />
@@ -64,10 +64,10 @@ function GeographyPaintEditor({ draft }) {
             </g>
           </MapSvgFrame>
         ) : (
-          <div className="map-frame map-frame-loading"><p>{editor.error || 'Crtam mapu...'}</p></div>
+          <div className="map-frame map-frame-loading"><p>{editor.error || 'Crtam mapu…'}</p></div>
         )}
-        <p className="geo-status" aria-live="polite">
-          {editor.isComputing ? 'Racunam granice...' : `${geography.landCells.length.toLocaleString('sr-RS')} celija kopna · 1 celija = 100 km²`}
+        <p className="geo-status" role="status" aria-live="polite">
+          {editor.isComputing ? 'Računam granice…' : `${geography.landCells.length.toLocaleString('sr-RS')} ćelija kopna · 1 ćelija = 100 km²`}
         </p>
       </div>
       <GeographyPaintPanel territories={territories} colorOf={colorOf} activeKey={activeKey} onSelect={setChosenKey}

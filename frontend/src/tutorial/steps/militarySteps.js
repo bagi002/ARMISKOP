@@ -4,7 +4,7 @@ const MILITARY_PLAY = Object.freeze([
   {
     id: 'nav-my-armies',
     title: 'Moje vojske',
-    body: 'Precica na vojske pod tvojom komandom: organizacija, naoruzanje i spremnost.',
+    body: 'Vojske pod tvojom komandom: organizacija, naoružanje i spremnost.',
     target: TOUR.nav('my-armies'),
     routeSuffix: '/armies?mine=1',
     placement: 'right',
@@ -14,7 +14,7 @@ const MILITARY_PLAY = Object.freeze([
   {
     id: 'page-armies',
     title: 'Vojske',
-    body: 'Lista i stablo jedinica. Otvori vojsku za detalj, kupovinu naoruzanja i raspored.',
+    body: 'Spisak i stablo jedinica. Otvori vojsku za detalj, kupovinu naoružanja i raspored.',
     target: TOUR.pageArmies,
     routeSuffix: '/armies?mine=1',
     placement: 'top',
@@ -26,7 +26,7 @@ const MILITARY_FULL = Object.freeze([
   {
     id: 'nav-armies-gm',
     title: 'Vojske',
-    body: 'Sve vojske u partiji. GM moze otvoriti i urediti bilo koju formaciju.',
+    body: 'Sve vojske u partiji. GM može otvoriti i urediti bilo koju formaciju.',
     target: TOUR.nav('armies'),
     routeSuffix: '/armies',
     placement: 'right',
@@ -36,7 +36,7 @@ const MILITARY_FULL = Object.freeze([
   {
     id: 'page-armies-gm',
     title: 'Ekran vojski',
-    body: 'Pregled formacija po drzavama. Klik vodi u stablo i detalj jedinice.',
+    body: 'Pregled formacija po državama. Klik vodi u stablo i detalj jedinice.',
     target: TOUR.pageArmies,
     routeSuffix: '/armies',
     placement: 'top',
@@ -48,7 +48,7 @@ const MILITARY_SHARED = Object.freeze([
   {
     id: 'nav-market',
     title: 'Vojni market',
-    body: 'Nabavka naoruzanja: ponude, tenderi i ugovori sa kompanijama.',
+    body: 'Nabavka naoružanja: ponude, tenderi i ugovori sa kompanijama.',
     target: TOUR.nav('market'),
     routeSuffix: '/market',
     placement: 'right',
@@ -58,7 +58,7 @@ const MILITARY_SHARED = Object.freeze([
   {
     id: 'page-market',
     title: 'Ekran marketa',
-    body: 'Kartice ponuda i ugovora. Izaberi kupca (drzavu) pa pregovaraj ili potpisi nabavku.',
+    body: 'Kartice ponuda i ugovora. Izaberi kupca (državu), pa pregovaraj ili potpiši nabavku.',
     target: TOUR.pageMarket,
     routeSuffix: '/market',
     placement: 'top',
@@ -67,7 +67,7 @@ const MILITARY_SHARED = Object.freeze([
   {
     id: 'nav-wars',
     title: 'Ratovi i bitke',
-    body: 'Aktivni i zavrseni ratovi, bitke i pregovori o miru.',
+    body: 'Aktivni i završeni ratovi, bitke i pregovori o miru.',
     target: TOUR.nav('wars'),
     routeSuffix: '/wars',
     placement: 'right',
@@ -77,7 +77,7 @@ const MILITARY_SHARED = Object.freeze([
   {
     id: 'page-wars',
     title: 'Ekran ratova',
-    body: 'Lista ratova sa filterima. Otvori rat za strane, bitke i mirovne pregovore.',
+    body: 'Spisak ratova sa filterima. Otvori rat za strane, bitke i mirovne pregovore.',
     target: TOUR.pageWars,
     routeSuffix: '/wars',
     placement: 'top',

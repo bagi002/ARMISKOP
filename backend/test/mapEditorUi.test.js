@@ -89,7 +89,7 @@ test('prepreke za raspored i cuvanje, i nesacuvane izmjene', () => {
   assert.equal(describeDraftProblem({ ...ok, name: '', forStep: 'layout' }), '', 'za raspored ime mape nije potrebno');
   assert.match(describeDraftProblem({ ...ok, name: ' ' }), /ime/);
   assert.match(describeDraftProblem({ ...ok, duplicateCityName: 'Grad' }), /Grad/);
-  assert.match(describeDraftProblem({ ...ok, mapReady: false }), /racuna/);
+  assert.match(describeDraftProblem({ ...ok, mapReady: false }), /računa/);
   const empty = emptyMapDraft();
   assert.equal(isDraftDirty({ signature: 'x', baseline: null, name: '', states: empty.states }), false);
   assert.equal(isDraftDirty({ signature: 'x', baseline: null, name: 'Nova', states: empty.states }), true);

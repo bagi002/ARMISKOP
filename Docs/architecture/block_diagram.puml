@@ -3868,6 +3868,16 @@ package "Atlas registri država i gradova (#475)" {
 
 component "Diplomatska pošta i Atlas dosije (#484)" as DiplomacyNavigation484
 DiplomacyNavigation484 --> DiplomacyUi371 : fokus ponude i povratni URL
+
+component "Režim prečica (shortcutPreference + useShortcutMode; REQ-SW-1091)" as ShortcutPref490
+component "Fokus pauze i nacrt podrške (usePauseFocus; REQ-SW-1092)" as PauseFocus490
+component "Spotlight i strani modali (useSpotlightHole + useForeignDialogOpen; REQ-SW-1090)" as Spotlight490
+HomePage569 --> ShortcutPref490 : Podešavanja
+GameShell572 --> ShortcutPref490
+PauseMenu572 --> PauseFocus490
+TutorialHost682 --> Spotlight490
+TutorialHost682 --> ShortcutPref490
+
 ' REQ-SW-1040: usklađeni nazivi modova u vodiču (#522)
 component "modeGuideUi (vodic po modu: Kako igrati: Samostalna igra / Mrezna igra / GM multiplayer; REQ-SW-1040)" as ModeGuide1040
 Headquarters584 --> ModeGuide1040
@@ -3876,4 +3886,22 @@ Headquarters584 --> ModeGuide1040
 component "SimulationStatisticsPage + StatisticsChartView\n(jedinice, stalna legenda, tastatura, tabela po potezima, URL; REQ-SW-1080)" as StatsAtlas1080
 component "SimulationChroniclePage + useChronicleArchive + ChronicleReaderBar\n(traka citaca, URL ?turn= i filteri, novinski kontrast; REQ-SW-1081)" as ChronicleAtlas1081
 Headquarters584 --> ChronicleAtlas1081 : Otvori hroniku (?turn=)
+
+' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
+package "Editor mapa u Atlasu (#487)" {
+  component "MapEditorTopBar\n(Scenariji / Editor mapa, h1, status tekstom,\nSačuvaj Ctrl+S, Sačuvaj kao novu, Izađi Esc)" as EditorTop1060
+  component "MapEditorNotice\n(prepreka sa radnjom, uspjeh, greška servera)" as EditorNotice1061
+  component "MapEditorToolRail\n(Slojevi mape / Scenario / Provjera,\nstrelice, razlog zaključavanja)" as EditorRail1060
+  component "MapEditorProperties\n(FormField ime, opis, godina; spremnost)" as EditorProps1060
+  component "useMapEditorSave + useMapEditorKeys\n(prepreka prije slanja, Esc blur/izlaz, beforeunload)" as EditorHooks1061
+  component "mapEditorUi.js\n(grupe, fokus, status, Esc, prepreke)" as EditorUi1060
+}
+MapEditor585 --> EditorTop1060
+MapEditor585 --> EditorNotice1061
+MapEditor585 --> EditorRail1060
+MapEditor585 --> EditorProps1060
+MapEditor585 --> EditorHooks1061
+EditorRail1060 --> EditorUi1060
+EditorHooks1061 --> EditorUi1060
+EditorHooks1061 --> MapLibrary585 : POST/PUT /api/maps (format se ne mijenja)
 @enduml
