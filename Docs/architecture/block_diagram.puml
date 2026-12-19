@@ -3840,4 +3840,7 @@ package "Atlas registri država i gradova (#475)" {
   AtlasRegisters475 --> AtlasUrl475
   AtlasUrl475 --> AtlasTable475
 }
+
+component "Diplomatska pošta i Atlas dosije (#484)" as DiplomacyNavigation484
+DiplomacyNavigation484 --> DiplomacyUi371 : fokus ponude i povratni URL
 @enduml

@@ -11,6 +11,7 @@ import {
 } from '../../utils/diplomaticStateUi';
 import { resolveDirectoryReturnPath } from '../../utils/cityReturnPath';
 import { resolveMapReturnPath } from '../../utils/mapReturnContext';
+import { ministryReturnPath } from '../../utils/diplomacyNavigationUi';
 import { resolveStateColor, resolveStateInitials } from '../../utils/stateOverviewUi';
 import EmbassyCard from '../embassy/EmbassyCard';
 import NationalityCard from '../NationalityCard';
@@ -95,6 +96,7 @@ function DiplomaticStateView() {
   }
 
   const color = resolveStateColor(target);
+  const ministryBack = ministryReturnPath(searchParams, simulationId);
   const myRelationsPath = focus
     ? `/simulations/${simulationId}/states/${focus.id}?tab=relations`
     : `/simulations/${simulationId}/diplomacy`;
@@ -110,7 +112,7 @@ function DiplomaticStateView() {
           <div className="diplomatic-state-actions">
             {mapReturnTo ? <GameButton variant="ghost" to={mapReturnTo}>Nazad na mapu</GameButton> : null}
             <GameButton variant="ghost" to={statesPath}>Drzave</GameButton>
-            <GameButton variant="ghost" to={`/simulations/${simulationId}/diplomacy`}>Diplomatija</GameButton>
+            <GameButton variant="ghost" to={ministryBack ?? `/simulations/${simulationId}/diplomacy`}>{ministryBack ? 'Nazad na diplomatiju' : 'Diplomatija'}</GameButton>
             {focus ? <GameButton variant="primary" to={myRelationsPath}>Odnosi sa mojom</GameButton> : null}
           </div>
         )}

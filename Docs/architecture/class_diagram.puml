@@ -13700,4 +13700,13 @@ class AtlasTables475 <<React>>
 class AtlasDetails475 <<React>>
 AtlasTables475 --> AtlasDirectoryUi475
 AtlasDetails475 --> AtlasReturnPath475
+
+class DiplomacyNavigation484 <<UI module>> {
+  +mailOfferHref(simulationId, item)
+  +ministryStateHref(simulationId, stateId, owned, returnTo)
+  +ministryReturnPath(searchParams, simulationId)
+}
+class MinistryOffers484 <<React>>
+SimulationDiplomacyPage371 --> MinistryOffers484
+SimulationDiplomacyPage371 --> DiplomacyNavigation484
 @enduml

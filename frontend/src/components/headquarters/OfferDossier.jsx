@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { answerDiplomacyOffer, answerUnificationOffer } from '../../api/simulationDiplomacyApi';
+import { mailOfferHref } from '../../utils/diplomacyNavigationUi';
 import { GameButton, GameModal } from '../ui';
 
 // Dosije dolazne ponude na Sredistu (REQ-SW-661): prihvati / odbij bez odlaska na Diplomatiju.
@@ -29,6 +30,7 @@ function OfferDossier({ simulationId, item, position, total, onResolved, onClose
       onClose={busy ? undefined : onClose}
       footer={(
         <div className="hq-offer-actions">
+          {busy ? null : <GameButton variant="ghost" to={mailOfferHref(simulationId, item)} onClick={onClose}>Otvori u diplomatiji</GameButton>}
           <GameButton variant="primary" disabled={busy === 'reject'} busy={busy === 'accept'} busyLabel="Šaljem…" onClick={() => run('accept')}>Prihvati</GameButton>
           <GameButton disabled={busy === 'accept'} busy={busy === 'reject'} busyLabel="Šaljem…" onClick={() => run('reject')}>Odbij</GameButton>
         </div>

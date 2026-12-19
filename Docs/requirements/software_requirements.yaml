@@ -7644,6 +7644,9 @@
     zahtjevom). U multiplayeru se dugmad ne prikazuju. Dopuna REQ-SW-576: u
     partiji sa igracima dugmad vidi vlasnik drzave (primalac odgovara,
     posiljalac povlaci, strana saveza najavljuje raskid); GM sve kao ranije.
+    Atlas tabovi diplomatije povezani su sa panelima. Dosije iz kartica
+    i matrice nosi povratak na prethodnu sekciju i izabranu drzavu. Savez
+    sa najavljenim raskidom prikazuje taj status dok je jos aktivan.
 
 - id: REQ-SW-372
   name: Vijesti hronike o diplomatiji
@@ -12741,6 +12744,9 @@
     vraca incomingMail[]. Stavka "Diplomatske ponude" otvara taj red, a
     pojedinacan red svoju ponudu (REQ-SW-954), umjesto odlaska na Diplomatiju. Depese/pisma (pending decisions) i dalje
     iskaču preko DispatchTray DecisionDossier (REQ-SW-575).
+    Odvojena akcija iz dosijea otvara Ponude u Diplomatiji i postavlja
+    fokus na odgovarajucu ponudu sporazuma ili ujedinjenja. Ako je ponuda
+    u medjuvremenu rijesena, panel prikazuje da vise nije na cekanju.
 
 - id: REQ-SW-662
   name: Igrac-clanica predlaze uslove KF svake 2 godine

@@ -1,10 +1,12 @@
 import { useId, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { ministryReturnPath } from '../../../utils/diplomacyNavigationUi';
 import useRelationsParams from '../../../hooks/useRelationsParams';
 import { stateNameMap } from '../../../utils/diplomacyUi';
 import { splitProposals } from '../../../utils/multiplayerOwnershipUi';
 import { buildAttention } from '../../../utils/relationsBriefUi';
 import KinSupportCard from '../../kin/KinSupportCard';
-import { GameTabPanels, GameTabs } from '../../ui';
+import { GameButton, GameTabPanels, GameTabs } from '../../ui';
 import ConfederationOverviewPanel from '../confederation/ConfederationOverviewPanel';
 import MemberConfederationPanel from '../confederation/MemberConfederationPanel';
 import StateRelationsDirectory from '../StateRelationsDirectory';
@@ -28,6 +30,8 @@ function buildTabs(record, canAct) {
 // Raspored kartice Odnosi: stanje i sta ceka gore, ispod jedan tab odjednom (REQ-SW-680).
 function RelationsWorkspace({ simulationId, stateId, record, access, canAct, busy, handlers }) {
   const { panel, update } = useRelationsParams();
+  const [params] = useSearchParams();
+  const returnTo = ministryReturnPath(params, simulationId);
   const groupId = useId();
   const names = useMemo(() => stateNameMap(record.states, record.formerStates), [record]);
   const cityNames = useMemo(() => new Map((record.ultimatumOptions?.cities ?? []).map((city) => [city.id, city.name])), [record]);
@@ -41,6 +45,7 @@ function RelationsWorkspace({ simulationId, stateId, record, access, canAct, bus
 
   return (
     <div className="sc-stack rel-page">
+      {returnTo ? <div><GameButton to={returnTo}>Nazad na diplomatiju</GameButton></div> : null}
       <div className="rel-overview">
         <RelationsBrief simulationId={simulationId} stateId={stateId} record={record} names={names}
           onSelectState={(id) => update({ panel: 'states', with: id, filter: null, q: null })}

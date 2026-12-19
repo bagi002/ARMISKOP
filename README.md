@@ -156,6 +156,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   a iz grada otvorenog preko sekcije **Narod** vraća na izabrani grad za univerzitet.
 - Registar fabrika otvara izabranu fabriku u dosijeu grada i pamti pretragu i filter za povratak.
   Registar kompanija primjenjuje isti filter statusa na kartice i rang listu.
+- Iz diplomatske ponude u Središtu dugme **Otvori u diplomatiji** vodi na tu ponudu.
+  Povratak iz dosijea države čuva prethodnu sekciju diplomatije i perspektivu izabrane države.
 - Ekonomija "Moje drzave" (REQ-SW-623): pokazatelji obracuna, upozorenje o manjku i cetiri teme - Tok novca (sta stize
   i sta se placa po kategoriji, prihodi i rashodi po godinama, knjiga), Budzeti (klizaci, pregled izmjena prije
   cuvanja, prenos u modalu), Dugovi i krediti, Obaveze; konfederacija ima i temu Konfederacija. Pokazatelji vode
