@@ -38,7 +38,7 @@ function describeDirective(ministry, directive, input) {
   }
   const money = `Čim stigne prihod poteza, troši najviše ${normalized.budgetSharePercent}% budžeta ${potLabel} (ovog poteza oko ${formatEur(resolveMinisterBudget(normalized, input.pot))})`;
   does.push(normalized.reserve > 0 ? `${money}, a ${formatEur(normalized.reserve)} ostavlja u rezervi` : money);
-  if (ministry === 'education' && input.upkeep > 0) does.push(`Uvek ostavlja ${formatEur(input.upkeep)} za odrzavanje univerziteta`);
+  if (ministry === 'education' && input.upkeep > 0) does.push(`Uvijek ostavlja ${formatEur(input.upkeep)} za održavanje univerziteta`);
   if (input.nation) does.push(`Do ${Math.round(input.nation.potShare * 100)}% tog iznosa prvo ulaze u rodjene svoje nacije, dok nije vecina u gradovima drzave (sada ${input.nation.sharePercent.toFixed(1)}%)`);
   if (normalized.skipOccupied) doesNot.push('Ne ulaze u okupirane gradove');
   if (normalized.skipUprisingRisk) doesNot.push(`Ne ulaze gde je nasih manje od ${normalized.uprisingRiskPercent}%`);
