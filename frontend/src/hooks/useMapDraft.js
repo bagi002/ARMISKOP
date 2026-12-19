@@ -4,7 +4,7 @@ import { describeNationalityStartProblem } from '../../../shared/game/scenarioNa
 import { citiesToSlots, citySlot, describeNationalityDraftProblem, slotsToCities, slotsToCityWeights } from '../utils/mapNationalityDraftUi';
 import useDecorEditorState from './useDecorEditorState';
 import useMapLayoutEditor from './useMapLayoutEditor';
-import { buildMapSavePayload, describeDraftProblem, isDraftDirty, resolveDraftObstacle } from '../utils/mapDraftUi';
+import { buildDraftSignature, buildMapSavePayload, describeDraftProblem, resolveDraftObstacle } from '../utils/mapDraftUi';
 import {
   emptyScenario,
   listScenarioStateNames,
@@ -42,7 +42,6 @@ function useMapDraft(initial, { stepKey }) {
   const [cityCells, setCityCells] = useState(initial.cityCells);
   const [scenario, setScenario] = useState(() => initial.scenario ?? emptyScenario());
   const [cityNationalities, setCityNationalities] = useState(() => citiesToSlots(initial.scenario, initial.cityNames));
-  const [baseline, setBaseline] = useState(null);
 
   const draftStates = useMemo(() => resolveCreationStateDraftsForSubmit(states), [states]);
   const draftModel = useMemo(() => buildCreationMapModel(draftStates), [draftStates]);
@@ -96,11 +95,12 @@ function useMapDraft(initial, { stepKey }) {
     anchors: editor.state.anchors, cityPlans, cityMarkers, decor: decorEditor.settings, geography,
     scenario: isScenarioEmpty(scenarioForSave) ? null : scenarioForSave
   }), [name, description, startYear, statesForSubmit, editor.state, cityPlans, cityMarkers, decorEditor.settings, geography, scenarioForSave]);
-  const signature = useMemo(() => JSON.stringify(payload), [payload]);
-
-  useEffect(() => {
-    if (initial.isSaved && baseline === null && mapReady) setBaseline(signature);
-  }, [baseline, initial.isSaved, mapReady, signature]);
+  const signature = useMemo(() => buildDraftSignature({
+    name, description, startYear, draftStates, layout: { ...editor.state, colors: { ...defaultColors, ...editor.state.colors } },
+    cityNames, cityCells, decor: decorEditor.settings, scenario, cityNationalities
+  }), [name, description, startYear, draftStates, editor.state, defaultColors, cityNames, cityCells, decorEditor.settings, scenario, cityNationalities]);
+  // Polazno stanje je netaknut nacrt, a poslije čuvanja ono što je stvarno poslato.
+  const [baseline, setBaseline] = useState(signature);
 
   const remapScenarioNames = (previousStates, nextStates) => {
     setScenario((current) => {
@@ -133,7 +133,7 @@ function useMapDraft(initial, { stepKey }) {
     problem: obstacle.message || nationalityProblem,
     problemTarget: obstacle.message ? obstacle.target : (nationalityProblem ? 'nationalities' : null),
     layoutProblem: describeDraftProblem({ ...facts, forStep: 'layout' }),
-    isDirty: isDraftDirty({ signature, baseline, name, states }),
+    isDirty: signature !== baseline,
     markSaved: () => setBaseline(signature),
     geography,
     freezeGeography: () => editor.actions.setGeography(freezeGeography(editor.result)),

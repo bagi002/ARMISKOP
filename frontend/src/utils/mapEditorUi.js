@@ -64,6 +64,14 @@ function resolveObstacleAction(target) {
   return { kind: 'step', key: target, label: `Otvori korak „${step.label}“` };
 }
 
+// Šta igrač gubi ako izađe (REQ-SW-1201).
+function describeExitRisk({ isSaving = false, hasRecord = false }) {
+  if (isSaving) return 'Čuvanje mape još traje i ne zna se da li će uspjeti. Ako sada izađeš, izmjene mogu ostati nesačuvane.';
+  return hasRecord
+    ? 'Mapa ima izmjene koje nisu sačuvane. Ako izađeš, te izmjene se gube, a u katalogu ostaje posljednja sačuvana verzija.'
+    : 'Nova mapa još nije sačuvana. Ako izađeš, neće se pojaviti u katalogu scenarija.';
+}
+
 function describeSaveError(message) {
   const reason = String(message ?? '').trim() || 'Server nije odgovorio.';
   return `Mapa nije sačuvana. ${reason} Izmjene su i dalje ovdje; ispravi navedeno ili pokušaj ponovo (Ctrl+S).`;
@@ -72,6 +80,7 @@ function describeSaveError(message) {
 export {
   MAP_EDITOR_STEP_GROUPS,
   buildToolRail,
+  describeExitRisk,
   describeSaveError,
   describeStartYearProblem,
   moveToolFocus,

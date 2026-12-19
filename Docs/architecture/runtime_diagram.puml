@@ -6544,6 +6544,20 @@ else nacrt je ispravan
 end
 EditorPlayer1060 -> Workspace1060 : Esc (u polju: skida fokus; inače izlaz)
 Workspace1060 -> EditorPlayer1060 : nesačuvane izmjene -> "Izaći bez čuvanja?"
+== REQ-SW-1201: Nazad ili Naprijed pregledača (#574) ==
+participant "useMapExitGuard\n+ historyExitGuard" as Exit1201
+EditorPlayer1060 -> Exit1201 : Nazad / Alt+Lijevo (popstate, prije rutera)
+alt nema izmjena
+  Exit1201 --> EditorPlayer1060 : ruter otvara traženu stranicu
+else nesačuvane izmjene
+  Exit1201 -> Exit1201 : zaustavi događaj, history.go nazad na isti unos
+  Exit1201 --> EditorPlayer1060 : "Izaći bez čuvanja?" (editor ostaje montiran)
+  alt Ostani u editoru
+    EditorPlayer1060 -> Exit1201 : cancelExit -> sadržaj, korak i fokus ostaju
+  else Izađi bez čuvanja
+    EditorPlayer1060 -> Exit1201 : confirmExit -> history.go(traženi korak)
+  end
+end
 
 newpage Izdvajanja za vojsku prethodne godine (#526, REQ-SW-1100..1105)
 actor "Igrač" as Player526

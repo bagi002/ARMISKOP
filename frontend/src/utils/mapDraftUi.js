@@ -2,7 +2,7 @@ import { layoutKey } from './mapEngine.js';
 import { applyCreationColors } from './simulationCreationMapUi.js';
 import { resolveCityCellsForSubmit, resolveCityNamesForSubmit } from './simulationCreationCitiesUi.js';
 import { createEmptyGeneratedMemberDraft } from './generatedConfederationMembersUi.js';
-import { ensureTrailingCreationStateDraft, isCreationStateDraftMeaningful } from './simulationCreationUi.js';
+import { ensureTrailingCreationStateDraft } from './simulationCreationUi.js';
 
 // Editor mapa (REQ-SW-585): nacrt mape <-> sablon MapTemplate v1 i koraci editora.
 const MAP_EDITOR_STEPS = Object.freeze([
@@ -122,10 +122,17 @@ function describeDraftProblem(facts) {
   return resolveDraftObstacle(facts).message;
 }
 
-// Nesacuvane izmjene: nova mapa cim ima ime ili drzavu, postojeca kada se potpis razlikuje od sacuvanog.
-function isDraftDirty({ signature, baseline, name, states }) {
-  if (baseline !== null) return signature !== baseline;
-  return name.trim() !== '' || states.some(isCreationStateDraftMeaningful);
+// Potpis onoga što je igrač unio (REQ-SW-1201). Izvedeni podaci (gradovi po ćelijama, dopunjeni položaji) se izostavljaju:
+// stižu tek kad se raspored izračuna, pa bi netaknuta mapa izgledala izmijenjeno, a rana izmjena kao sačuvana.
+function buildDraftSignature({ name, description, startYear, draftStates, layout, cityNames, cityCells, decor, scenario, cityNationalities }) {
+  const { seed, anchors, autoAnchors = {}, autoLayoutRuns = 0, colors, geography = null } = layout;
+  const placed = Object.entries(anchors)
+    .filter(([key, point]) => autoAnchors[key]?.x !== point.x || autoAnchors[key]?.y !== point.y)
+    .sort(([left], [right]) => (left < right ? -1 : 1));
+  return JSON.stringify([
+    name.trim(), description.trim(), startYear, applyCreationColors(draftStates, colors), seed, placed, autoLayoutRuns, geography,
+    cityNames, cityCells, decor, scenario, cityNationalities
+  ]);
 }
 
 // Ime nove mape napravljene na osnovu postojece (original ostaje netaknut).
@@ -133,4 +140,4 @@ function deriveMapName(name) {
   return `${String(name ?? '').trim()} (izmjena)`.trim().slice(0, 80);
 }
 
-export { MAP_EDITOR_STEPS, deriveMapName, buildMapSavePayload, describeDraftProblem, emptyMapDraft, isDraftDirty, resolveDraftObstacle, templateToDraft };
+export { MAP_EDITOR_STEPS, buildDraftSignature, deriveMapName, buildMapSavePayload, describeDraftProblem, emptyMapDraft, resolveDraftObstacle, templateToDraft };
