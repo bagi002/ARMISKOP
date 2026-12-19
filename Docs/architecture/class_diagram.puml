@@ -10610,7 +10610,7 @@ class MapScenarioDraftUi607 <<module>> {
 class UseMapDraft585 <<hook>> {
   +states, editor (useMapLayoutEditor), decorEditor, cityPlans, cityMarkers
   +scenario, setScenario (REQ-SW-607)
-  +payload, problem, isDirty, markSaved()
+  +payload, problem, isDirty, signature, markSaved(savedName)
 }
 class MapEditorWorkspace585 <<React>> {
   MapEditorTopBar, MapEditorToolRail, MapEditorStepView, MapEditorProperties
@@ -13882,6 +13882,7 @@ class MapEditorUi1060 <<UI module>> {
   +resolveEditorEscape({ isDialogOpen, isField, isRepeat })
   +resolveObstacleAction(target)
   +describeSaveError(message)
+  +describeSaveSuccess(name, hasLaterEdits)
   +describeExitRisk({ isSaving, hasRecord })
 }
 class MapDraftObstacle1061 <<UI module>> {
@@ -13920,6 +13921,18 @@ class HistoryExitGuard1201 <<UI module>> {
 MapEditorWorkspace585 --> UseMapExitGuard1201
 UseMapExitGuard1201 --> HistoryExitGuard1201
 UseMapDraft585 ..> MapDraftUi585 : buildDraftSignature (isDirty)
+
+' REQ-SW-1202: unos tokom čuvanja u editoru mapa (#575)
+class UseMapEditorSession1202 <<hook>> {
+  +mapId, sessionKey, status, map, error, retry()
+}
+class MapEditorPage1202 <<React>> {
+  MapEditorWorkspace key = sessionKey
+}
+MapEditorPage1202 --> UseMapEditorSession1202
+MapEditorPage1202 --> MapEditorWorkspace585
+UseMapEditorSave1061 ..> UseMapEditorSession1202 : location.state.editorSession
+UseMapEditorSave1061 ..> UseMapDraft585 : signature, markSaved(savedName)
 
 ' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
 class MilitarySpendingYearModel1100 <<model>> {

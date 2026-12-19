@@ -72,6 +72,12 @@ function describeExitRisk({ isSaving = false, hasRecord = false }) {
     : 'Nova mapa još nije sačuvana. Ako izađeš, neće se pojaviti u katalogu scenarija.';
 }
 
+// Poruka govori o onome što je upisano; unos poslije slanja čeka sljedeće čuvanje (REQ-SW-1202).
+function describeSaveSuccess(name, hasLaterEdits = false) {
+  const saved = `Mapa „${name}“ je sačuvana.`;
+  return hasLaterEdits ? `${saved} Izmjene unesene dok je čuvanje trajalo još nisu sačuvane (Ctrl+S).` : saved;
+}
+
 function describeSaveError(message) {
   const reason = String(message ?? '').trim() || 'Server nije odgovorio.';
   return `Mapa nije sačuvana. ${reason} Izmjene su i dalje ovdje; ispravi navedeno ili pokušaj ponovo (Ctrl+S).`;
@@ -82,6 +88,7 @@ export {
   buildToolRail,
   describeExitRisk,
   describeSaveError,
+  describeSaveSuccess,
   describeStartYearProblem,
   moveToolFocus,
   resolveEditorEscape,

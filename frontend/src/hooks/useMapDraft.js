@@ -95,10 +95,13 @@ function useMapDraft(initial, { stepKey }) {
     anchors: editor.state.anchors, cityPlans, cityMarkers, decor: decorEditor.settings, geography,
     scenario: isScenarioEmpty(scenarioForSave) ? null : scenarioForSave
   }), [name, description, startYear, statesForSubmit, editor.state, cityPlans, cityMarkers, decorEditor.settings, geography, scenarioForSave]);
-  const signature = useMemo(() => buildDraftSignature({
-    name, description, startYear, draftStates, layout: { ...editor.state, colors: { ...defaultColors, ...editor.state.colors } },
+  const signatureOf = (savedName) => buildDraftSignature({
+    name: savedName, description, startYear, draftStates, layout: { ...editor.state, colors: { ...defaultColors, ...editor.state.colors } },
     cityNames, cityCells, decor: decorEditor.settings, scenario, cityNationalities
-  }), [name, description, startYear, draftStates, editor.state, defaultColors, cityNames, cityCells, decorEditor.settings, scenario, cityNationalities]);
+  });
+  const signature = useMemo(() => signatureOf(name),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [name, description, startYear, draftStates, editor.state, defaultColors, cityNames, cityCells, decorEditor.settings, scenario, cityNationalities]);
   // Polazno stanje je netaknut nacrt, a poslije čuvanja ono što je stvarno poslato.
   const [baseline, setBaseline] = useState(signature);
 
@@ -134,7 +137,13 @@ function useMapDraft(initial, { stepKey }) {
     problemTarget: obstacle.message ? obstacle.target : (nationalityProblem ? 'nationalities' : null),
     layoutProblem: describeDraftProblem({ ...facts, forStep: 'layout' }),
     isDirty: signature !== baseline,
-    markSaved: () => setBaseline(signature),
+    signature,
+    // Poziva se nad nacrtom koji je poslat (REQ-SW-1202): kasniji unos ostaje nesačuvana izmjena. Kopija nosi novo
+    // ime, osim ako ga je igrač u međuvremenu promijenio.
+    markSaved: (savedName) => {
+      setBaseline(signatureOf(savedName));
+      if (savedName !== name.trim()) setName((current) => (current === name ? savedName : current));
+    },
     geography,
     freezeGeography: () => editor.actions.setGeography(freezeGeography(editor.result)),
     releaseGeography: () => editor.actions.setGeography(null),
