@@ -287,9 +287,10 @@ test('formStateKinPolicy: found -> fund/uprising po prioritetu', async () => {
   const uprising = planFormStateKinAction({
     goals,
     stateNameKeys: new Set(),
-    activeMovement: { id: 77, name: 'Republika Srpska', hostStateId: 10 },
-    foreignBalance: 200000,
-    uprisingTargets: [{ stateId: 10, name: 'BiH', cities: [{ population: 100000 }] }]
+    movements: [{
+      id: 77, name: 'Republika Srpska', hostStateId: 10, uprisingTargets: [{ stateId: 10, name: 'BiH', cities: [{ population: 100000 }] }]
+    }],
+    foreignBalance: 200000
   });
   assert.equal(uprising.type, 'uprising');
   assert.equal(uprising.baseShare, FORM_STATE_UPRISING_SHARE);
@@ -312,13 +313,13 @@ test('formStateKinPolicy: postojeci pokret zadrzava svoj cilj (fokus prag) i cek
   const targets = [{ stateId: 20, name: 'Hrvatska', cities: [{ population: 30000 }] }];
   // Ime vlade u egzilu vec postoji medju drzavama: ustanak i dalje ide sa fokus pragom.
   const uprising = planFormStateKinAction({
-    goals, stateNameKeys: new Set(['republika srpska krajina']), activeMovement: movement, foreignBalance: 200000, uprisingTargets: targets
+    goals, stateNameKeys: new Set(['republika srpska krajina']), movements: [{ ...movement, uprisingTargets: targets }], foreignBalance: 200000
   });
   assert.equal(uprising.type, 'uprising');
   assert.equal(uprising.baseShare, FORM_STATE_UPRISING_SHARE);
   // Domacin jos u mirnoj federaciji: nema ustanka ni osnivanja.
   const waiting = planFormStateKinAction({
-    goals, stateNameKeys: new Set(), activeMovement: movement, foreignBalance: 200000, uprisingTargets: targets, readyHostIds: new Set()
+    goals, stateNameKeys: new Set(), movements: [{ ...movement, uprisingTargets: targets }], foreignBalance: 200000, readyHostIds: new Set()
   });
   assert.notEqual(waiting?.type, 'uprising');
   const noFound = planFormStateKinAction({
