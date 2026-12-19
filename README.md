@@ -1552,7 +1552,8 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   (blago zasjencena i sa obrisom), a panel pise "Zona odgovornosti: <naziv>". Najvise formacije drzave dijele svu
   teritoriju koju drzava drzi; svaka formacija dijeli svoju zonu medju podredjenima bez preklapanja, srazmjerno
   snazi i prema njihovom polozaju na mapi. Bataljon nema zonu, a samostalni bataljon pored formacija ne pokriva
-  teritoriju (Issue #665). Vojska konfederacije dijeli celije koje drze clanice (Issue #660), jer mapa teritoriju
+  teritoriju (Issue #665). Vazdusne formacije (avioni i helikopteri) i kopnene formacije imaju nezavisna
+  pokrivanja teritorije — ne dijele zonu jedne sa drugima (Issue #672). Vojska konfederacije dijeli celije koje drze clanice (Issue #660), jer mapa teritoriju
   vodi po clanicama, ne po federaciji.
 - Kada grad padne a u njemu je jedinica u **rezervnom sastavu**, ona gubi 50% ljudstva i naoruzanja,
   odmah se aktivira i premjesta u najblizi neokupirani grad svoje strane (REQ-SW-536).
@@ -2323,7 +2324,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.1.4** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.1.5** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

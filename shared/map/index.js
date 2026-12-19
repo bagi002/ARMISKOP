@@ -31,7 +31,7 @@ export { OUTER_INK, buildUnitSymbol, resolveFillColor } from './unitSymbols.js';
 export { DETACH_KM, groupUnitsForDisplay } from './unitDisplayGroups.js';
 export { resolveFormationAnchor } from './unitDisplayAnchor.js';
 export { partitionCells } from './zoneGrowth.js';
-export { buildStateZones, isZoneFormation, resolveResponsibilityZone } from './responsibilityZones.js';
+export { buildStateZones, isAirZoneNode, isZoneFormation, resolveResponsibilityZone } from './responsibilityZones.js';
 export { resolveZoneHolderIds } from './zoneTerritory.js';
 export { FOG_VISION, applyFogOfWar, computeVisibleCells, resolveAlliedStateIds } from './fogOfWar.js';
 export { GUERRILLA_DETECTION_RANGE, GUERRILLA_FOG_NOTE, canSpotGuerrilla, hideUnspottedGuerrillas, isGuerrillaSpotted, isGuerrillaUnit } from './guerrillaFog.js';
