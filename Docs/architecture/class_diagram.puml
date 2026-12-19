@@ -6,6 +6,11 @@ class AppLayout {
   +MenuPageFrame : van partije samo "‹ Glavni meni" (REQ-SW-572)
   +partija: MultiplayerProvider > SimulationMultiplayerGate > TutorialProvider > GameShell (REQ-SW-962)
 }
+' REQ-SW-1197: nepoznata adresa (#570)
+class RouteNotFound1197 <<React>> {
+  +render() : u partiji "Nazad na Središte", izvan nje "Glavni meni"; adresa ostaje
+}
+AppLayout --> RouteNotFound1197 : /simulations/:simulationId/* i *
 
 class HomePage {
   +render()

@@ -10675,6 +10675,18 @@
     globalni meni, nego traku sa "‹ Glavni meni". Uklonjeni su
     SimulationSidebar, VisualThemeToggle i njihovi stilovi.
 
+- id: REQ-SW-1197
+  name: Nepoznata adresa prikazuje razumljivo stanje umjesto tihog povratka u meni
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #570. Dopuna REQ-SW-572. Adresa koja ne vodi ni na jedan ekran više ne preusmjerava tiho na glavni meni.
+    Nepoznat ekran unutar partije (/simulations/:id/<nepoznato>) ostaje u ljusci igre (HUD, komandna traka, meni
+    pauze) i prikazuje "Ova stranica ne postoji" sa adresom, napomenom da je partija u redu i dugmetom "Nazad na
+    Središte" te partije. Nepoznata adresa izvan partije ostaje u okviru menija sa "‹ Glavni meni" i prikazuje isto
+    stanje sa dugmetom "Glavni meni". Adresa se ne mijenja. Stari linkovi (/economy, /my-state) i dalje se
+    normalizuju kao ranije.
+
 - id: REQ-SW-573
   name: Sloj "igraj kao drzava" - sposobnosti partije umjesto zastavice multiplayera
   status: In Review

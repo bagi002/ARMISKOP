@@ -27,6 +27,7 @@ import SimulationWarsPage from './pages/SimulationWarsPage';
 import SimulationWarDetailPage from './pages/SimulationWarDetailPage';
 import SimulationBattleDetailPage from './pages/SimulationBattleDetailPage';
 import OwnedEntityRoute from './components/multiplayer/OwnedEntityRoute';
+import RouteNotFound from './components/shell/RouteNotFound';
 import { applyUiVariant } from './utils/uiVariant';
 
 function LegacyEconomyRedirect() {
@@ -81,8 +82,10 @@ function App() {
           path="/simulations/:simulationId/wars/:warId/battles/:battleId"
           element={<SimulationBattleDetailPage />}
         />
+        {/* Nepoznata adresa: u partiji povratak u njeno Središte, izvan nje glavni meni (REQ-SW-1197). */}
+        <Route path="/simulations/:simulationId/*" element={<RouteNotFound />} />
+        <Route path="*" element={<RouteNotFound />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

@@ -1761,6 +1761,17 @@ Board225 -> Bottle225 : market.categories[c].supply
 Bottle225 --> Board225 : nestasica -> usko grlo odmah, pokrivenost 0.5 / 0.75
 Board225 -> Board225 : REQ-SW-236 privlacnost ulaska: nestasica = max(cene, supply); producers = 0 -> konkurencija 1
 Board225 -> Board225 : REQ-SW-237 ispraznjena kategorija -> ENTER_CATEGORY korist +0,1 rast, +0,1 profit
+== REQ-SW-1197: nepoznata adresa (#570) ==
+actor "Igrac" as Player1197
+participant "Router (App)" as Router1197
+participant "RouteNotFound" as Missing1197
+Player1197 -> Router1197 : otvara /simulations/{id}/<nepoznato> ili /<nepoznato>
+Router1197 -> Missing1197 : rezervna ruta u AppLayout (adresa ostaje)
+alt u partiji
+  Missing1197 --> Player1197 : ljuska igre + "Ova stranica ne postoji" + Nazad na Središte
+else izvan partije
+  Missing1197 --> Player1197 : okvir menija + "Ova stranica ne postoji" + Glavni meni
+end
 == REQ-SW-572: ljuska partije ==
 actor "Igrac" as Player572
 participant "GameShell" as Shell572
