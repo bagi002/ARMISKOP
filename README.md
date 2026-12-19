@@ -294,7 +294,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     raskid svojih saveza; AI drzava odgovara na ponudu u sledecem obracunu
   - **novim potezom bez ponovnog ucitavanja stranice** (REQ-SW-577, REQ-SW-619): u partiji sa igracima podaci se
     osvjeze meko (nema punog reload-a); ruta, sjediste i inbox ostaju, a posle svakog poteza (i u GM-u) prikazuje se
-    prelazni ekran "POTEZ N · datum" sa kljucnim promjenama (Enter/Esc preskace); spremnost igraca je u HUD-u
+    prelazni ekran "POTEZ N · datum" sa kljucnim promjenama („Nastavi“, Enter ili Esc; Tab ga zadržava, REQ-SW-1190); spremnost igraca je u HUD-u
   - putanjom (breadcrumbs) kao nadnaslovom svake stranice simulacije: simulacija > grupa > stranica > entitet (REQ-SW-252)
   - ekrani van partije (lista partija, nova igra) imaju samo traku "‹ Glavni meni"; tema se bira u Podesavanjima
   - prikazom teritorije kao km² (superscript)

@@ -10242,12 +10242,18 @@ class UseSeatTurnRefresh577 <<hook>> {
 }
 class UseTurnTransition577 <<hook>> {
   +show(transition), dismiss()
-  +2,6 s, Enter/Esc/razmak preskacu
+  +2,6 s, Enter/Esc/razmak preskacu; Tab i strelice zadrzavaju (isHeld, REQ-SW-1190)
 }
+class TurnFocusUi1190 <<module>> {
+  +bindTurnFocus(page, dialog): vraca fokus otvaracu ili sadrzaju partije
+  +blockRepeatedTurnKey(event)
+}
+class UseTurnDialogFocus1190 <<hook>>
 class TurnTransitionUi577 <<module>> {
   +buildTurnTransition(previous, next, scope)
   +buildTurnChanges(previous, next, scope)
   +isTransitionSkipKey(key)
+  +resolveTransitionKey(event): dismiss | ignore | hold | scroll | null
 }
 class TurnTransition577 <<React>>
 GameShell572 --> UseSeatTurnRefresh577
@@ -10256,6 +10262,11 @@ GameShell572 --> TurnTransition577
 UseTurnTransition577 --> TurnTransitionUi577
 TurnTransitionUi577 --> GameShellUi572 : summarizeHud
 TurnTransition577 --> Chip571
+TurnTransition577 --> GameButton571 : Nastavi (REQ-SW-1190)
+TurnTransition577 --> UseTurnDialogFocus1190
+TurnProcessingOverlay666 --> UseTurnDialogFocus1190
+UseTurnDialogFocus1190 --> TurnFocusUi1190
+TurnSlot953 --> TurnFocusUi1190 : blockRepeatedTurnKey
 UseSeatTurnRefresh577 --> MultiplayerProvider228 : turnChanged, acknowledgeTurn, reloadOwnership
 MultiplayerBar232 ..> UseSeatTurnRefresh577 : requestTurnRefresh
 ReadinessSummary953 ..> MultiplayerProvider228 : Spremni N od M (status.players)

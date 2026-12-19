@@ -10811,7 +10811,22 @@
     vecih promjena"); traje 2,6 s, a preskace se klikom, Enter, Esc ili
     razmakom (turnTransitionUi, useTurnTransition). HUD prikazuje spremnost kao
     "Spremni 2 od 4" sa spiskom igraca (REQ-SW-953); traka multiplayera vise
-    nema svoje cipove spremnosti.
+    nema svoje cipove spremnosti. Fokus i tastatura: REQ-SW-1190.
+
+- id: REQ-SW-1190
+  name: Fokus i nastavak na ekranu obrade i prelaznom ekranu poteza
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #563. Ekran obrade (REQ-SW-666) i prelazni ekran (REQ-SW-577) preuzimaju fokus i drže ga dok su otvoreni.
+    Obrada se čitaču ekrana najavljuje jednom, nazivom i opisom ekrana koji dobija fokus. Prelazni ekran ima vidljivo
+    dugme "Nastavi" sa početnim fokusom, a naslov i spisak promjena su njegov naziv i opis. "Nastavi", Enter, razmak,
+    Esc i klik vraćaju u partiju. Bez radnje se zatvara sam poslije 2,6 s; Tab, strelice ili druga tipka ga zadržavaju
+    otvorenim dok igrač ne nastavi. Enter na "Nastavi" ne pokreće novi potez, a zadržan taster ne zatvara ekran i ne
+    aktivira dugme poteza koje je dobilo fokus nazad. Poslije zatvaranja fokus ide elementu koji ga je imao prije
+    ekrana, a ako ga je zamjena sadržaja uklonila ili je isključen, sadržaju partije. Isto odredište ima prozor (npr.
+    hronika) čiji je otvarač nestao. Dosije ili hronika koji se otvore u međuvremenu zadržavaju svoj fokus; dok je
+    hronika otvorena prelazni ekran se ne prikazuje (REQ-SW-665).
 
 - id: REQ-SW-578
   name: Format mape (MapTemplate v1) i ugradjeni katalog mapa

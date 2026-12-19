@@ -61,6 +61,15 @@ function isTransitionSkipKey(key) {
   return SKIP_KEYS.has(key);
 }
 
+// Taster na prelaznom ekranu (REQ-SW-1190): 'dismiss' nastavlja, 'ignore' je zadrzan taster, 'hold' (Tab) i 'scroll'
+// zadrzavaju sazetak. Precice pregledaca (F5, Ctrl+R) vracaju null i rade kao inace.
+function resolveTransitionKey({ key, repeat = false, ctrlKey = false, metaKey = false }) {
+  if (SKIP_KEYS.has(key)) return repeat ? 'ignore' : 'dismiss';
+  if (key === 'Tab') return 'hold';
+  if (ctrlKey || metaKey || /^F\d+$/.test(key)) return null;
+  return 'scroll';
+}
+
 export {
   MAX_CHANGES,
   CHRONICLE_OPENED_EVENT,
@@ -68,5 +77,6 @@ export {
   announceChronicleOpened,
   buildTurnChanges,
   buildTurnTransition,
-  isTransitionSkipKey
+  isTransitionSkipKey,
+  resolveTransitionKey
 };

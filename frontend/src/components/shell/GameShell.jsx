@@ -139,7 +139,7 @@ function GameShell({ simulationId, children, overlay }) {
       {overlay}
       {isPaused ? <PauseMenu onResume={closePause} pageContext={pauseContext} onStartTutorial={tutorial.restart} /> : null}
       <TurnProcessingOverlay active={Boolean(multiplayer.status?.processing)} />
-      <TurnTransition transition={turnTransition.transition} onDismiss={turnTransition.dismiss} />
+      <TurnTransition transition={turnTransition.transition} isHeld={turnTransition.isHeld} onDismiss={turnTransition.dismiss} />
     </div>
   );
 }
