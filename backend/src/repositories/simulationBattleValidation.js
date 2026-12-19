@@ -58,7 +58,7 @@ async function validateTerritoryReservations(simulationId, payload, territorialA
   const attackerTerritory = await resolveAvailableTerritory(
     simulationId,
     territorialActors.attacker.stateId,
-    'Napadacka drzava'
+    'Napadačka država'
   );
 
   if (payload.targetTerritory > defenderTerritory.available) {

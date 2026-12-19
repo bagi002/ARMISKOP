@@ -65,7 +65,7 @@ test('AI KF odgovara u sljedecem potezu: status, jedna depesa, Pročitano', asyn
   assert.equal(answer.payload.note, answered.detail);
 
   const card = load('utils/governmentCabinetUi.js').describePendingDecision(answer, { turnNumber: turn + 1 });
-  assert.match(card.consequence, /Trazio si: doprinos 15%/);
+  assert.match(card.consequence, /Tražio si: doprinos 15%/);
   const actions = renderInRouter(React.createElement(load('components/government/PendingDecisionActions.jsx').default, {
     decision: answer, canEdit: true, onAnswer() {}
   }));

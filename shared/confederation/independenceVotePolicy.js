@@ -3,7 +3,7 @@ import { INDEPENDENCE_DESIRE } from './memberStancePolicy.js';
 import { describeVetoedBy } from './vetoDescription.js';
 import { seatsOf, sumSeats } from './memberSeatsPolicy.js';
 
-// Glasanje clanica o odgovoru na proglasenje nezavisnosti (REQ-SW-802): ciste funkcije.
+// Glasanje članica o odgovoru na proglasenje nezavisnosti (REQ-SW-802): ciste funkcije.
 // Glasaju sve preostale clanice; odlucuje prosta vecina datih glasova, kod izjednacenja zbir vojne snage po strani.
 const INDEPENDENCE_VOTE_KIND = 'independence_vote';
 const INDEPENDENCE_VOTE = Object.freeze({ PEACEFUL: 'peaceful', WAR: 'war', OPEN: 'open', ABSTAIN: 'abstain' });
@@ -77,19 +77,19 @@ function namesOf(tally, vote) {
 }
 
 function describeIndependenceVotes(tally) {
-  if (!tally?.cast) return 'Glasanje clanica: nema datih glasova, odgovor bira konfederacija.';
+  if (!tally?.cast) return 'Glasanje članica: nema datih glasova, odgovor bira konfederacija.';
   const sides = [
     `za mir ${tally.peaceful}${tally.peaceful ? ` (${namesOf(tally, 'peaceful').join(', ')})` : ''}`,
     `za rat ${tally.war}${tally.war ? ` (${namesOf(tally, 'war').join(', ')})` : ''}`
   ].join(', ');
   const skipped = tally.open + tally.abstain ? `; bez glasa ${tally.open + tally.abstain}` : '';
   if (tally.decidedBy === 'veto') {
-    return `Glasanje clanica: ${sides}${skipped}. Ishod je oboren: ${describeVetoedBy(tally)}; vazi ${VOTE_LABELS[tally.outcome]}.`;
+    return `Glasanje članica: ${sides}${skipped}. Ishod je oboren: ${describeVetoedBy(tally)}; važi ${VOTE_LABELS[tally.outcome]}.`;
   }
-  if (tally.decidedBy === 'majority') return `Glasanje clanica: ${sides}${skipped}. Vecina odlucuje: ${VOTE_LABELS[tally.outcome]}.`;
+  if (tally.decidedBy === 'majority') return `Glasanje članica: ${sides}${skipped}. Većina odlučuje: ${VOTE_LABELS[tally.outcome]}.`;
   const strength = `snaga mir ${tally.peacefulStrength} : rat ${tally.warStrength}`;
-  if (tally.decidedBy === 'strength') return `Glasanje clanica: ${sides}${skipped}. Izjednaceno; jace clanice (${strength}) odlucuju: ${VOTE_LABELS[tally.outcome]}.`;
-  return `Glasanje clanica: ${sides}${skipped}. Izjednaceno i po snazi (${strength}); odgovor bira konfederacija.`;
+  if (tally.decidedBy === 'strength') return `Glasanje članica: ${sides}${skipped}. Izjednačeno; jače članice (${strength}) odlucuju: ${VOTE_LABELS[tally.outcome]}.`;
+  return `Glasanje članica: ${sides}${skipped}. Izjednačeno i po snazi (${strength}); odgovor bira konfederacija.`;
 }
 
 // Sazetak za krizu i hroniku (bez ulaznih podataka AI pravila).

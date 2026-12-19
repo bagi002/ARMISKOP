@@ -11115,6 +11115,7 @@ class StateMoneyFlowView623 <<React>> {
   +tekst budžeta i kredita, UN-a i direktive ministra sa dijakriticima (REQ-SW-1226)
   +Knjiga države, vojni budžeti, mandat ministra i UN sa dijakriticima; provjera cijelog frontend/src (REQ-SW-1230)
   +Sav tekst za igrača u frontend/src i poruke servera: ijekavica sa dijakriticima, test nad svim string literalima (REQ-SW-1233)
+  +Serverske poruke i shared tekst sa dijakriticima; klijent prihvata i stari oblik iz baze (REQ-SW-1239)
   +Dosije i spisak vojski: jedna kolona minmax(0,1fr), min-width 0 na djeci; zaglavlje i jednačina obračuna se prelamaju (REQ-SW-1234)
 }
 class StateObligationsView623 <<React>>

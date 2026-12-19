@@ -49,7 +49,7 @@ function describeStrengthFactors(view) {
 function describeLeverageMode(mode) {
   const text = String(mode ?? 'balans');
   if (text.startsWith('ustupci') || text.startsWith('partnerstvo')) return { label: text, tone: 'green' };
-  if (text.startsWith('cvrst') || text.startsWith('stroza')) return { label: text, tone: 'red' };
+  if (['čvrst', 'cvrst', 'stroža', 'stroza'].some((prefix) => text.startsWith(prefix))) return { label: text, tone: 'red' };
   return { label: text, tone: 'neutral' };
 }
 

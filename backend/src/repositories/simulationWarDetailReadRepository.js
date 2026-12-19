@@ -118,7 +118,7 @@ async function findSimulationWarDetail(simulationId, warId) {
       ...war,
       ...(independenceCrisis ? { independenceCrisis } : {}),
       leadingSide,
-      leadingSideName: leadingSide === 'A' ? war.sideAName : leadingSide === 'B' ? war.sideBName : 'Izjednaceno',
+      leadingSideName: leadingSide === 'A' ? war.sideAName : leadingSide === 'B' ? war.sideBName : 'Izjednačeno',
       netTerritoryForSideA,
       cooldown: resolveBattleCooldown(war, simulation.turnNumber),
       activeCeasefire,

@@ -48,17 +48,17 @@ async function runAiTurnPhases(simulationId) {
   const state = await readAiPhaseState(simulationId);
   // Potez je vec upisan: greska jedne AI faze ne preskace ostale (REQ-SW-455).
   // Neizabrani tenderi dobijaju najbolju ponudu pre sjednice uprave (REQ-SW-289).
-  await runPhase('Tenderi nisu obradjeni', () => processTenderDeadlines(simulationId));
+  await runPhase('Tenderi nisu obrađeni', () => processTenderDeadlines(simulationId));
   // Sjednica uprave AI kompanija posle commit-a obracuna (REQ-SW-165, REQ-SW-169).
-  await runPhase('Sjednica uprave nije odrzana', () => runCompanyBoard(simulationId));
+  await runPhase('Sjednica uprave nije održana', () => runCompanyBoard(simulationId));
   // AI KF/drzava bez mandata ili generali na pogresnoj drzavi — oporavak prije potrosnje (REQ-SW-689).
   await runPhase('AI vlada nije oporavljena', () => repairAiGovernance(simulationId));
-  // Trece drzave izlaze iz ratova za nezavisnost i ustanaka, uz povratak zauzetog (REQ-SW-905, REQ-SW-906).
-  await runPhase('Trece drzave nisu povucene iz ratova za nezavisnost', () => withdrawForeignParticipants(simulationId));
+  // Treće države izlaze iz ratova za nezavisnost i ustanaka, uz povratak zauzetog (REQ-SW-905, REQ-SW-906).
+  await runPhase('Treće države nisu povučene iz ratova za nezavisnost', () => withdrawForeignParticipants(simulationId));
   // Jedinice poslate savezniku: unistene se zatvaraju, a bez saveza se vracaju (REQ-SW-940).
   await runPhase('Poslate jedinice nisu provjerene', () => returnInvalidDeployments(simulationId));
   // Clanice KF: ulazak u rat / proglasavanje nezavisnosti po stavu (REQ-SW-694).
-  await runPhase('Clanice KF nisu uskladjene sa ratovima', () => syncConfederationMemberWars(simulationId, { allowDeclare: true }));
+  await runPhase('Članice KF nisu usklađene sa ratovima', () => syncConfederationMemberWars(simulationId, { allowDeclare: true }));
   // Ministar unutrasnjih poslova bira premijera kada je funkcija prazna (REQ-SW-430).
   await runPhase('Nasljednik premijera nije izabran', () => applyCabinetTurns(simulationId, 'succession'));
   // Premijer prije ministra odbrane: imenovanja, profil, budzet vlade, mandati ministara (REQ-SW-410).
@@ -66,30 +66,30 @@ async function runAiTurnPhases(simulationId) {
   // Ministar finansija posle budzeta vlade: prenosi, otplata, krediti (REQ-SW-424).
   await runPhase('Ministri finansija nisu odradili potez', () => applyCabinetTurns(simulationId, 'finance'));
   // Vlada u egzilu: novac iz kasa bez namjene ide Vojsci prije podjele vojnog budzeta (REQ-SW-761).
-  await runPhase('Budzet vlada u egzilu nije usmjeren', () => applyExileBudgetTurn(simulationId));
+  await runPhase('Budžet vlada u egzilu nije usmjeren', () => applyExileBudgetTurn(simulationId));
   // Ministar odbrane prije generala: nova vojska, generali i ciljevi, baze, raspodjela budzeta (REQ-SW-403).
   await runPhase('Ministri odbrane nisu odradili potez', () => applyDefenseTurns(simulationId));
   // Generali vojski posle commit-a; naredjenja se izvrsavaju u sledecem obracunu (REQ-SW-391).
   await runPhase('Generali nisu odradili potez', () => applyGeneralTurns(simulationId));
   // Rat i mir iz vlade posle generala: predlozi rata, ponude mira i odgovori premijera (REQ-SW-419..421).
-  await runPhase('Premijeri nisu odlucili o ratu i miru', () => applyPremierTurns(simulationId, 'after'));
+  await runPhase('Premijeri nisu odlučili o ratu i miru', () => applyPremierTurns(simulationId, 'after'));
   // Ministar spoljnih poslova, okupirani gradovi i ustanak, pa saglasnost na zahtjeve (REQ-SW-424, REQ-SW-434).
-  await runPhase('Spoljni i unutrasnji ministri nisu odradili potez', () => applyCabinetTurns(simulationId, 'foreign'));
+  await runPhase('Spoljni i unutrašnji ministri nisu odradili potez', () => applyCabinetTurns(simulationId, 'foreign'));
   // AI drzave u partijama sa igracima: odgovori na predloge igraca i zatvaranje svih svojih odluka (REQ-SW-574).
-  await runPhase('AI drzave nisu odlucile', () => applyAiStateTurn(simulationId));
+  await runPhase('Neigračke države nisu odlučile', () => applyAiStateTurn(simulationId));
   // Pomoc trecih drzava u ratovima za nezavisnost: novac, naoruzanje, dobrovoljci (REQ-SW-907).
-  await runPhase('Pomoc u ratovima za nezavisnost nije poslata', () => applyIndependenceAidTurn(simulationId));
+  await runPhase('Pomoć u ratovima za nezavisnost nije poslata', () => applyIndependenceAidTurn(simulationId));
   // Pregovori o miru: zastarjeli se zatvaraju, AI drzave odgovaraju na runde (REQ-SW-609).
   await runPhase('Posredovanje u ustancima nije obrađeno', () => applyUprisingMediationTurn(simulationId));
   // Poslije mira AI konfederacija trazi prijem ustanika na teritoriji clanice (REQ-SW-806).
   await runPhase('Prijem ustanika u konfederaciju nije obrađen', () => applyUprisingAdmissionTurn(simulationId));
-  await runPhase('Pregovori o miru nisu obradjeni', () => applyPeaceNegotiationTurn(simulationId));
+  await runPhase('Pregovori o miru nisu obrađeni', () => applyPeaceNegotiationTurn(simulationId));
   // Ujedinjenja posle svih petlji po drzavama, prije hronike (REQ-SW-643).
-  await runPhase('Ujedinjenja nisu obradjena', () => applyUnificationTurn(simulationId));
+  await runPhase('Ujedinjenja nisu obrađena', () => applyUnificationTurn(simulationId));
   // Rat, ultimatum ili ujedinjenje iz ovih faza mogu prekinuti savez (REQ-SW-940).
-  await runPhase('Poslate jedinice nisu vracene', () => returnInvalidDeployments(simulationId));
+  await runPhase('Poslate jedinice nisu vraćene', () => returnInvalidDeployments(simulationId));
   // Odgovor ili istek roka svake ponude drzave igraca stize kao depesa (REQ-SW-681).
-  await runPhase('Depese o odgovorima na ponude nisu poslate', () => insertCurrentOfferAnswers(simulationId));
+  await runPhase('Depeše o odgovorima na ponude nisu poslate', () => insertCurrentOfferAnswers(simulationId));
   // Izdanje hronike; greska ne obara vec upisan potez, izdanje se dopuni pri prvom citanju (REQ-SW-240).
   await runPhase('Hronika nije generisana', () => generateChronicleEdition(simulationId));
   if (state) await markAiPhasesDone(simulationId, state.turnNumber);
