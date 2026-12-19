@@ -10,7 +10,6 @@
   background:
     radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--state-color) 24%, transparent), transparent 55%),
     linear-gradient(180deg, var(--ui-surface-raised), var(--ui-surface));
-  clip-path: polygon(0 0, calc(100% - var(--ui-chamfer)) 0, 100% var(--ui-chamfer), 100% 100%, var(--ui-chamfer) 100%, 0 calc(100% - var(--ui-chamfer)));
 }
 .sc-strip { position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--state-color); box-shadow: 0 0 18px color-mix(in srgb, var(--state-color) 60%, transparent); }
 .sc-identity { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-4); }

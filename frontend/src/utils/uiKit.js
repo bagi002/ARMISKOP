@@ -1,4 +1,4 @@
-// Logika baznih UI komponenti dizajn sistema igre (REQ-SW-571): sortiranje tabele, tabovi, obavjestenja.
+// Logika baznih UI komponenti dizajn sistema igre (REQ-SW-571, REQ-SW-952): tabela, tabovi, polje forme, stanje prikaza, obavjestenja.
 const TONES = Object.freeze(['neutral', 'gold', 'green', 'red', 'blue', 'ai']);
 const BUTTON_VARIANTS = Object.freeze(['primary', 'secondary', 'ghost', 'danger']);
 const MAX_TOASTS = 4;
@@ -9,6 +9,15 @@ function resolveTone(tone) {
 
 function resolveButtonVariant(variant) {
   return BUTTON_VARIANTS.includes(variant) ? variant : 'secondary';
+}
+
+function joinClasses(...parts) {
+  return parts.filter(Boolean).join(' ') || undefined;
+}
+
+// Zajednicka klasa zaglavlja i celije kolone: `numeric` je desno poravnat broj koji se ne prelama.
+function columnClassName(column) {
+  return joinClasses((column.numeric || column.align === 'right') && 'align-right', column.numeric && 'is-number', column.className);
 }
 
 // Klik na zaglavlje: nova kolona -> rastuce, ista kolona -> obrnuto.
@@ -58,6 +67,29 @@ function moveTabIndex(count, index, key) {
   return index;
 }
 
+// Stanje prikaza: podaci koji su vec stigli ostaju vidljivi i dok se osvjezavaju i kad osvjezavanje ne uspije.
+function resolveViewState({ isLoading, error, hasData, isEmpty }) {
+  if (!hasData && error) return 'error';
+  if (!hasData && isLoading) return 'loading';
+  return isEmpty ? 'empty' : 'ready';
+}
+
+function fieldIds(id) {
+  return { helpId: `${id}-help`, errorId: `${id}-error` };
+}
+
+// Atributi kontrole u polju forme; vraca samo ono sto polje zna, pa svojstva kontrole ostaju.
+function fieldControlProps({ id, help, error, required, describedBy }) {
+  const { helpId, errorId } = fieldIds(id);
+  const described = joinClasses(describedBy, help && helpId, error && errorId);
+  return {
+    id,
+    ...(described ? { 'aria-describedby': described } : {}),
+    ...(error ? { 'aria-invalid': true } : {}),
+    ...(required ? { required: true } : {})
+  };
+}
+
 // Red obavjestenja: najnovije na kraju, najvise MAX_TOASTS istovremeno (najstarije ispada).
 function addToast(list, toast) {
   const next = [...list, { ...toast, tone: resolveTone(toast.tone) }];
@@ -73,11 +105,16 @@ export {
   MAX_TOASTS,
   TONES,
   addToast,
+  columnClassName,
+  fieldControlProps,
+  fieldIds,
   gameTabIds,
+  joinClasses,
   moveTabIndex,
   nextSortState,
   removeToast,
   resolveButtonVariant,
   resolveTone,
+  resolveViewState,
   sortRows
 };

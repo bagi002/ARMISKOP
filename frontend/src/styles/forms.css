@@ -42,6 +42,11 @@ textarea:focus {
   outline-offset: 0;
 }
 
+/* Neispravno polje: crvena ivica uz tekst greske (FormField); fokus zadrzava svoj prsten. */
+:is(input, select, textarea)[aria-invalid='true'] { border-color: var(--ui-status-bad); }
+
+:is(input, textarea)::placeholder { color: var(--ui-muted); opacity: 1; }
+
 input:disabled,
 select:disabled,
 textarea:disabled,

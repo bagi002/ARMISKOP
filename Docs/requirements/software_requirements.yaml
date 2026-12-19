@@ -10602,11 +10602,11 @@
     igre. styles/ui-tokens.css definise tokene --ui-*: pozadine i povrsine,
     tekst (ink, soft, dim, muted), akcente (zlatna za izbor i primarnu akciju,
     zelena za svoje, crvena za neprijatelja, plava), linije, uloge (primarna radnja,
-    izbor, fokus, status) i lokalne fontove (REQ-SW-951), zasjecene uglove,
+    izbor, fokus, status) i lokalne fontove (REQ-SW-951), zasjecen ugao glavnog panela,
     razmake i trajanja animacija; uz prefers-reduced-motion ui-* animacije su
     iskljucene. Stari aliasi (--accent, --bg-*, --text-*) uklonjeni su u
     REQ-SW-620; svi ekrani koriste --ui-* direktno. Bazne komponente u
-    components/ui: GamePanel (zasjeceni uglovi, akcent zlatna/zelena/crvena),
+    components/ui: GamePanel (miran okvir, akcent zlatna/zelena/crvena; glavni panel po REQ-SW-952),
     SectionHeader, GameButton (primary, secondary, ghost, danger, malo, prikaz
     precice, link sa `to`), Chip (tonovi neutral, gold, green, red, blue, ai i
     boja igraca), StatTile (oznaka, vrijednost, trend), GameTabs (WAI-ARIA
@@ -10621,7 +10621,7 @@
     EmptyState, LoadingState, ErrorState i obavjestenja (ToastProvider +
     useToast: najvise 4 istovremeno, nestaju posle 4,5 s). Glavni meni koristi
     nove tokene bez promjene izgleda. Ruta /dev/ui ("Pregled komponenti") sa
-    svim komponentama i prekidacem teme postoji samo u dev rezimu.
+    svim komponentama i prekidacima teme i varijante postoji samo u dev rezimu.
 
 - id: REQ-SW-572
   name: Ljuska partije (HUD, komandna traka i meni pauze)
@@ -11115,8 +11115,8 @@
     Stranice Vojni market, Kompanije, Univerziteti i Inzenjeri imaju
     SectionHeader (nadnaslov u mono fontu), greske i ucitavanje kroz
     EmptyState. Market: kartice marketa su GameTabs (broj kao badge), a
-    kartice oruzja zadrzavaju "art" sa novim okvirom (tamni panel, zasjeceni
-    ugao, linija u boji kategorije, mono oznake i bedzevi, trake statistike
+    kartice oruzja zadrzavaju "art" sa novim okvirom (tamni panel,
+    linija u boji kategorije, mono oznake i bedzevi, trake statistike
     bez zaobljenja). Kompanije: traka kompanija je ui-tabs od linkova
     (aria-current, izbor ostaje u URL-u), pokazatelji kompanija i industrije
     (CompanyMetrics) su StatTile, pregled industrije u GamePanel, a
@@ -16939,3 +16939,22 @@
     i svoje --paper-* boje. Fontovi Source Serif 4 (naslovi Atlasa) i Source Sans 3 (naslovi Štaba, kontrole, tekst,
     brojevi i natpisi mape) su neizmijenjeni WOFF2 fajlovi u frontend/src/assets/fonts sa OFL licencama. Igra ne
     traži nijedan font sa interneta, a fontovi imaju slova č, ć, š, ž i đ. Brojevi koriste tabularne cifre.
+
+- id: REQ-SW-952
+  name: Zajedničke kontrole, tabele i stanja prikaza u Atlasu i Štabu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #469. Bazne komponente (components/ui) izgledaju i rade isto u Atlasu, Štabu, Standardnoj i Roza temi, a
+    razlike dolaze samo iz --ui-* tokena. Dugme ima primarno (puna oker površina), obično, nenametljivo i opasno
+    stanje. Isključeno dugme gubi ispunu, ali tekst ostaje čitljiv. Zauzeto dugme (busy) zadržava fokus, najavljuje
+    rad i ne izvršava klik ni slanje forme. Tabela označava smjer sortiranja oblikom i kroz aria-sort, izabrani red
+    trakom i kroz aria-current, brojeve (numeric) ravna desno tabularnim ciframa bez preloma, a duga imena (longText)
+    prelama bez skraćivanja. Zaglavlje ostaje vidljivo kad tabela ima svoj skrol (stickyHeader). Prazan rezultat
+    filtera nudi izlaz i najavljuje se čitaču ekrana. FormField povezuje labelu, pomoć i grešku sa kontrolom
+    (aria-describedby, aria-invalid). ViewState je jedan obrazac za učitavanje, grešku, prazno i sadržaj: greška ima
+    radnju "Pokušaj ponovo", a podaci koji su već stigli ostaju vidljivi tokom osvježavanja i poslije njegove greške.
+    Diskretnu mrežu karte i zasječen ugao ima samo glavni panel (GamePanel main, zaglavlje dosijea) u Štabu. Atlas ima
+    mirne panele, a ostali paneli, kartice, modali i dugmad nemaju zasječene uglove ni u jednoj varijanti. Ugao siječe
+    samo pozadinu, pa fokus i tooltip ostaju cijeli. Stranica /dev/ui prikazuje sva stanja u obje varijante i teme.
+    Postojeći pozivi komponenti rade bez izmjene, pa ekrani prelaze na nove obrasce jedan po jedan.

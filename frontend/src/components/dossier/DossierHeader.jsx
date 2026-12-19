@@ -4,7 +4,7 @@ import { StatTile } from '../ui';
 // veze, akcije i red StatTile plocica. `color` je boja drzave iz podataka.
 function DossierHeader({ color, emblem, eyebrow, title, badges = null, relation = null, links = null, actions = null, tiles = [], titleSlot = null }) {
   return (
-    <header className="dossier-header" style={{ '--dossier-color': color ?? 'var(--ui-gold)' }}>
+    <header className="dossier-header ui-main-panel" style={{ '--dossier-color': color ?? 'var(--ui-gold)' }}>
       <div className="dossier-strip" aria-hidden="true" />
       <div className="dossier-top">
         <span className="ui-eyebrow">{eyebrow}</span>

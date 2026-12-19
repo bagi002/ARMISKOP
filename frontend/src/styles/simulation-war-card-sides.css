@@ -103,11 +103,6 @@
   padding: 1.2rem;
 }
 
-.ui-button.size-small {
-  padding: 0.34rem 0.7rem;
-  font-size: 0.84rem;
-}
-
 .battle-territorial-note {
   color: var(--ui-gold-pale);
   font-size: 0.86rem;

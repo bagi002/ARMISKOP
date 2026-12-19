@@ -1,0 +1,45 @@
+/* Stanja prikaza (REQ-SW-620, REQ-SW-952): ucitavanje, greska i prazan rezultat dijele okvir, a razlikuju se oblikom
+   znaka (krug koji se okrece, trougao sa uzvicnikom, romb) i tekstom, ne samo bojom. */
+.ui-view { display: grid; gap: var(--ui-space-3); min-width: 0; }
+
+.ui-empty,
+.ui-loading,
+.ui-error {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-5) var(--ui-space-4);
+  border: 1px dashed var(--ui-line);
+  color: var(--ui-dim);
+  text-align: center;
+}
+
+:is(.ui-empty, .ui-error) h3 {
+  margin: var(--ui-space-2) 0 0;
+  color: var(--ui-ink);
+  font-family: var(--ui-font-display);
+  font-weight: var(--ui-title-weight);
+  letter-spacing: var(--ui-title-tracking);
+  text-transform: var(--ui-title-case);
+}
+
+:is(.ui-empty, .ui-loading, .ui-error) p { margin: 0; max-width: 42ch; line-height: 1.5; overflow-wrap: anywhere; }
+
+.ui-empty-mark { width: 14px; height: 14px; border: 1px solid var(--ui-dim); transform: rotate(45deg); }
+.ui-loading .ui-busy-mark { width: 1.25rem; height: 1.25rem; }
+.ui-alert-mark { flex: none; width: 1.1em; height: 1.1em; color: var(--ui-status-bad); }
+
+.ui-error { border-style: solid; border-color: color-mix(in srgb, var(--ui-status-bad) 60%, var(--ui-line)); color: var(--ui-ink-soft); }
+.ui-error > .ui-alert-mark { width: 1.5rem; height: 1.5rem; }
+
+/* Sazeto: greska osvjezavanja iznad podataka koji ostaju vidljivi. */
+.ui-error.is-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  text-align: left;
+}
+.ui-error.is-compact h3 { margin: 0; font-size: 1rem; }
+.ui-error.is-compact p { flex: 1 1 16rem; max-width: none; }

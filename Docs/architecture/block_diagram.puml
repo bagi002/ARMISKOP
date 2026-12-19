@@ -1060,7 +1060,7 @@ component "multiplayerTurnService (spremnost, podrazumevane bitke; UN glasanja t
 MpCreate227 --> DB : simulations.mode, simulation_players, simulation_states.player_id
 ' REQ-SW-571: dizajn sistem igre
 component "UI tokeni (styles/ui-tokens.css: boje, fontovi, uglovi, animacije)" as UiTokens571
-component "Bazne UI komponente (components/ui: panel, GameButton, cip, plocica, tabovi,\nDataTable, modal, potvrda, tooltip, EmptyState/LoadingState/ErrorState,\nobavjestenja; REQ-SW-571/618/620; samo --ui-* tokeni, bez starih aliasa)" as UiKit571
+component "Bazne UI komponente (components/ui: panel, GameButton, cip, plocica, tabovi,\nDataTable, modal, potvrda, tooltip, EmptyState/LoadingState/ErrorState,\nViewState, FormField, obavjestenja; REQ-SW-571/618/620/952; samo --ui-* tokeni, bez starih aliasa)" as UiKit571
 component "Pregled komponenti (/dev/ui, samo dev)" as UiKitPage571
 UiKit571 --> UiTokens571
 UiKitPage571 --> UiKit571
@@ -2553,6 +2553,11 @@ MyStateHub601 --> Tokens593 : informativne oznake i fokus u obje teme
 component "uiVariant\n(putanja -> html[data-ui-variant])" as Variant951
 component "Lokalni fontovi\n(ui-fonts.css + assets/fonts, OFL)" as Fonts951
 Variant951 --> Tokens593 : bira skup vrijednosti
+' REQ-SW-952: zajednicke kontrole i stanja
+component "ui-kit*.css\n(kontrole, tabela, stanja, forma, glavni panel;\nrazlike varijanti samo kroz tokene; REQ-SW-952)" as KitStyles952
+Styles593 --> KitStyles952
+KitStyles952 --> Tokens593 : --ui-chamfer, --ui-map-grid
+UiKit571 --> KitStyles952
 Styles593 --> Fonts951
 
 ' REQ-SW-594: rucna geografija mape

@@ -4260,6 +4260,20 @@ U951 -> C593 : <html data-ui-variant="atlas">
 M951 -> C593 : whenMapFontReady (lokalni Source Sans 3)
 C593 --> M951 : font spreman, natpisi se crtaju ponovo
 
+== REQ-SW-952: stanje prikaza i ponovni pokusaj ==
+participant "Ekran" as E952
+participant "ViewState" as W952
+E952 -> W952 : isLoading, bez podataka
+W952 --> P593 : LoadingState (role=status)
+E952 -> W952 : error, bez podataka
+W952 --> P593 : ErrorState (role=alert) sa "Pokusaj ponovo"
+P593 -> W952 : Pokusaj ponovo
+W952 -> E952 : onRetry()
+E952 -> W952 : error + isLoading
+W952 --> P593 : dugme zauzeto, fokus ostaje na njemu
+E952 -> W952 : hasData
+W952 --> P593 : sadrzaj ili EmptyState; ostaje vidljiv i ako kasnije osvjezavanje ne uspije
+
 
 == REQ-SW-594: cetka nad rucnom geografijom ==
 actor "Igrac" as P594

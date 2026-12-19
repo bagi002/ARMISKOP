@@ -1,48 +1,56 @@
-import { useState } from 'react';
-import { Chip, DataTable, EmptyState, ErrorState, GamePanel, GameTabs, LoadingState } from '..';
+import { useId, useState } from 'react';
+import { Chip, DataTable, GameButton, GamePanel, GameTabPanels, GameTabs } from '..';
 
-const ROWS = [
-  { id: 1, name: 'Alfa', budget: 1240, army: 48210, ai: false },
-  { id: 2, name: 'Beta', budget: 860, army: 31000, ai: true },
-  { id: 3, name: 'Gama', budget: 2010, army: null, ai: true },
-  { id: 4, name: 'Delta', budget: 455, army: 12000, ai: false }
-];
+const NAMES = ['Alfa', 'Beta', 'Socijalistička Federativna Republika Jugoslavija', 'Delta', 'Ujedinjeno Kraljevstvo Velike Britanije i Sjeverne Irske',
+  'Čehoslovačka', 'Šumadija', 'Žitna republika', 'Iota', 'Kapa', 'Lambda', 'Đurđevac'];
+const ROWS = NAMES.map((name, index) => ({
+  id: index + 1, name, budget: ((index * 733) % 2100) + 45, army: index === 3 ? null : ((index * 9173) % 48000) + 1200, ai: index % 3 === 1
+}));
+const number = new Intl.NumberFormat('sr-Latn');
 
 const COLUMNS = [
-  { key: 'name', label: 'Drzava', sortable: true, render: (row) => <>{row.name} {row.ai ? <Chip tone="ai">AI</Chip> : null}</> },
-  { key: 'budget', label: 'Budzet (mil. €)', sortable: true, align: 'right' },
-  { key: 'army', label: 'Vojnici', sortable: true, align: 'right', render: (row) => row.army ?? '—' }
+  { key: 'name', label: 'Država', sortable: true, rowHeader: true, longText: true, render: (row) => <>{row.name} {row.ai ? <Chip tone="ai">AI</Chip> : null}</> },
+  { key: 'budget', label: 'Budžet (mil. €)', sortable: true, numeric: true, render: (row) => number.format(row.budget) },
+  { key: 'army', label: 'Vojnici', sortable: true, numeric: true, render: (row) => (row.army === null ? '—' : number.format(row.army)) }
 ];
 
 const TABS = [
-  { key: 'states', label: 'Drzave', badge: ROWS.length },
-  { key: 'empty', label: 'Prazno stanje' },
-  { key: 'loading', label: 'Ucitavanje' },
-  { key: 'error', label: 'Greska' }
+  { key: 'states', label: 'Države', badge: ROWS.length },
+  { key: 'short', label: 'Kratka tabela' }
+];
+const FILTERS = [
+  { key: 'all', label: 'Sve' },
+  { key: 'ai', label: 'AI' },
+  { key: 'none', label: 'Bez rezultata' }
 ];
 
-// Pregled komponenti: tabovi, tabela, prazno / ucitavanje / greska (REQ-SW-571, REQ-SW-620, samo dev).
+// Pregled komponenti: tabovi sa panelima, filter i tabela (REQ-SW-571, REQ-SW-952, samo dev).
 function ShowcaseData() {
+  const groupId = useId();
   const [tab, setTab] = useState('states');
+  const [filter, setFilter] = useState('all');
   const [selected, setSelected] = useState(1);
+  const rows = ROWS.filter((row) => filter === 'all' || (filter === 'ai' && row.ai));
+  const isShort = tab === 'short';
   return (
-    <GamePanel eyebrow="GameTabs · DataTable · stanja" title="Podaci">
-      <GameTabs tabs={TABS} activeKey={tab} onChange={setTab} label="Primjer tabova" />
-      {tab === 'states' ? (
+    <GamePanel eyebrow="GameTabs · GameTabPanels · DataTable" title="Podaci">
+      <GameTabs tabs={TABS} activeKey={tab} onChange={setTab} label="Primjer tabova" groupId={groupId} />
+      <GameTabPanels tabs={TABS} groupId={groupId} activeKey={tab}>
+        {isShort ? null : <GameTabs asFilter tabs={FILTERS} activeKey={filter} onChange={setFilter} label="Filter država" />}
         <DataTable
+          key={tab}
           columns={COLUMNS}
-          rows={ROWS}
+          rows={isShort ? ROWS.slice(0, 3) : rows}
           initialSort={{ key: 'budget', direction: 'desc' }}
           selectedKey={selected}
           onSelect={(row) => setSelected(row.id)}
-          label="Drzave"
+          stickyHeader={!isShort}
+          label="Države"
+          emptyTitle="Nijedna država ne odgovara filteru"
+          emptyMessage="Promijeni filter ili prikaži sve države."
+          emptyAction={<GameButton onClick={() => setFilter('all')}>Prikaži sve</GameButton>}
         />
-      ) : null}
-      {tab === 'empty' ? (
-        <EmptyState title="Nema depesa" message="Kada AI drzava ili drugi igrac nesto predlozi, depesa stize ovdje." />
-      ) : null}
-      {tab === 'loading' ? <LoadingState message="Ucitavanje primjera..." /> : null}
-      {tab === 'error' ? <ErrorState title="Neuspjeh" message="Primjer greske ucitavanja." /> : null}
+      </GameTabPanels>
     </GamePanel>
   );
 }

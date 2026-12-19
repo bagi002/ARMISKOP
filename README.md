@@ -34,6 +34,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ekrani (drzava, vojska, bitke, rat, mir, statistika) koriste DataTable; ucitavanje ide preko LoadingState.
   Kartice grada, UN-a i odnosa povezuju tastaturni izbor s pripadajućim sadržajem. Filteri ratova označavaju izabranu opciju.
   U dev rezimu (`npm run dev`) stranica **http://localhost:5173/dev/ui** prikazuje sve komponente.
+- **Zajedničke kontrole i stanja** (REQ-SW-952): `GameButton busy`, `DataTable` (`numeric`, `longText`, `stickyHeader`,
+  `emptyAction`), `FormField` (labela, pomoć, greška) i `ViewState` (učitavanje, greška sa „Pokušaj ponovo“, prazno,
+  sadržaj). `GamePanel main` je jedan glavni panel ekrana: u Štabu ima mrežu karte i zasječen ugao, u Atlasu je miran.
+  Sva stanja u obje varijante i teme vide se na `/dev/ui`.
 - Cetiri moda igre (REQ-SW-570): `gm` (GM sandbox), `gm_multiplayer` (igraci dijele sve drzave),
   `single_player` i `multiplayer` (igraci + AI drzave). Pravila modova su u `shared/game/gameModes.js`.
   Pri prvom pokretanju backend jednom prepisuje stare partije: `single` -> `gm`, `multiplayer` -> `gm_multiplayer`

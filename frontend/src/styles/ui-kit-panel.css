@@ -1,0 +1,45 @@
+/* Panel igre (REQ-SW-571, REQ-SW-952): miran okvir u obje varijante. Glavni panel ekrana (.ui-main-panel) u Stabu
+   dobija mrezu karte i zasjecen ugao kroz tokene --ui-map-grid i --ui-chamfer; u Atlasu su oba ugasena. */
+.ui-panel {
+  position: relative;
+  isolation: isolate;
+  padding: var(--ui-space-4);
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  animation: ui-enter var(--ui-dur) var(--ui-ease) backwards;
+}
+
+.ui-panel.accent-gold { border-left: 3px solid var(--ui-gold); }
+.ui-panel.accent-green { border-left: 3px solid var(--ui-green); }
+.ui-panel.accent-red { border-left: 3px solid var(--ui-red); }
+
+.ui-panel-head { margin-bottom: var(--ui-space-3); }
+
+/* Ugao sijece samo pozadinske slojeve, nikad sam element: prsten fokusa, tooltip i meni ostaju cijeli.
+   --ui-main-fill mijenja ispunu (npr. boja drzave u zaglavlju dosijea). */
+.ui-main-panel {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid transparent;
+  background: none;
+}
+
+.ui-main-panel::before,
+.ui-main-panel::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  clip-path: polygon(0 0, calc(100% - var(--ui-chamfer)) 0, 100% var(--ui-chamfer), 100% 100%, 0 100%);
+}
+
+.ui-main-panel::before { inset: -1px; background: linear-gradient(var(--ui-line), var(--ui-line)), var(--ui-surface); }
+.ui-main-panel::after {
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--ui-map-grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(var(--ui-map-grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--ui-main-fill, var(--ui-surface));
+}
+.ui-main-panel:is(.accent-gold, .accent-green, .accent-red)::before { left: 0; }

@@ -4,7 +4,10 @@
 @import './ui-variant-stab.css';
 @import './ui-theme-pink.css';
 @import './ui-kit.css';
+@import './ui-kit-panel.css';
 @import './ui-kit-data.css';
+@import './ui-kit-states.css';
+@import './ui-kit-form.css';
 @import './ui-kit-overlay.css';
 @import './game-shell.css';
 @import './game-shell-rail.css';

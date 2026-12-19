@@ -67,6 +67,10 @@ for (const [mode, tokens] of Object.entries(MODES)) {
       assertContrast(mode, `tekst na ${fill}`, color(tokens, 'ui-on-primary'), color(tokens, fill), 4.5);
       assertContrast(mode, `fokus na ${fill}`, color(tokens, 'ui-focus-on-primary'), color(tokens, fill), 3);
     }
+    for (const text of ['ui-ink', 'ui-dim']) {
+      const grid = tokens['ui-map-grid'] === 'transparent' ? panel : over(color(tokens, 'ui-map-grid'), panel);
+      assertContrast(mode, `${text} preko mreže glavnog panela`, color(tokens, text), grid, 4.5);
+    }
     assertContrast(mode, 'tekst izabranog reda', color(tokens, 'ui-ink'), over(color(tokens, 'ui-selection-soft'), panel), 4.5);
     for (const fill of ['ui-green-deep', 'ui-moss', 'ui-red-deep', 'ui-blue-deep']) {
       assertContrast(mode, `bijeli tekst na ${fill}`, color(tokens, 'ui-white'), color(tokens, fill), 4.5);
@@ -80,7 +84,7 @@ for (const [mode, tokens] of Object.entries(MODES)) {
 
 test('Štab i Roza mijenjaju samo postojeće tokene, a Roza pokriva svaku boju Štaba', () => {
   for (const name of [...Object.keys(stab), ...Object.keys(pink), ...Object.keys(pinkStab)]) assert.ok(name in atlas, name);
-  const colors = Object.keys(stab).filter((name) => !/^ui-(font|title)-/.test(name));
+  const colors = Object.keys(stab).filter((name) => !/^ui-(font|title|chamfer)/.test(name));
   assert.deepEqual(colors.filter((name) => !(name in pinkStab)), []);
 });
 

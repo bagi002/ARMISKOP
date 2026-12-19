@@ -1,0 +1,8 @@
+/* Polje forme (REQ-SW-952): labela iznad, pomoc i greska ispod, povezane kroz aria-describedby (FormField). */
+.ui-field { display: grid; align-content: start; gap: 0.35rem; min-width: 0; }
+.ui-field-label { display: block; color: var(--ui-ink); font-weight: 600; }
+.ui-field-required { color: var(--ui-dim); font-weight: 400; }
+.ui-field-help,
+.ui-field-error { margin: 0; font-size: 0.85rem; line-height: 1.4; }
+.ui-field-help { color: var(--ui-dim); }
+.ui-field-error { display: flex; align-items: flex-start; gap: 0.35rem; color: var(--ui-status-bad); }
