@@ -13756,4 +13756,20 @@ class ModeGuideUi1040 <<module>> {
   +isGuideDismissed(mode)
   +dismissGuide(mode)
 }
+
+class MapAirSelectionUi1000 <<UI module>> {
+  +resolveAirComposition(nodes, node) : air | mixed | ground
+  +summarizeAirSelection(nodes, commandable) : { isAirOnly, hasAir }
+}
+class MapContextMenuUi1001 <<UI module>> {
+  +buildContextMenuItems({ target, ownStateIds, airborneOnly, hasAir })
+}
+class UseMapUnits1000 <<React hook>> {
+  +isAirOnly
+  +hasAir
+}
+class MapUnitPanel1001 <<React>>
+UseMapUnits1000 --> MapAirSelectionUi1000
+MapUnitPanel1001 --> UseMapUnits1000 : isAirOnly, hasAir
+MapContextMenuUi1001 ..> UseMapUnits1000 : airborneOnly, hasAir
 @enduml

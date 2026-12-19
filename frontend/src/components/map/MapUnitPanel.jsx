@@ -34,6 +34,16 @@ const AIR_ORDER_HINTS = Object.freeze({
 
 const AIR_ORDER_LABELS = Object.freeze({ join_battle: 'Uključi u bitku' });
 
+// Mjesovita formacija (REQ-SW-1001): kopnena naredjenja vaze za kopnene jedinice, a rebaziranje za njenu avijaciju.
+const MIXED_REBASE_LABEL = 'Rebaziraj avijaciju';
+const MIXED_REBASE_HINT = 'Rebaziraj avijaciju: klikni svoj grad ili vazduhoplovnu bazu. Avijacija formacije se premješta na kraju poteza; kopnene jedinice ostaju na svom naređenju.';
+
+function resolveOrderTypes({ reserveOnly, airborneOnly, hasAir }) {
+  if (reserveOnly) return [airborneOnly ? 'rebase' : 'garrison'];
+  if (airborneOnly) return AIR_ORDERS;
+  return hasAir ? [...GROUND_ORDERS, 'rebase'] : GROUND_ORDERS;
+}
+
 // Rezervni sastav (REQ-SW-501): samo premjestanje u svoj grad, duplo sporije; na mapi ostaje u polazištu do dolaska.
 const RESERVE_ORDER_LABEL = 'Premjesti u grad';
 const RESERVE_ORDER_HINT = 'Premjesti u grad: klikni svoj grad ili mjesto blizu njega (ide u najbliži svoj grad). Rezervni sastav ide duplo sporije; dok putuje prikazuje se u gradu/ćeliji polaska, a na cilju kad stigne.';
@@ -59,11 +69,15 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
   const node = selectedNodes[0];
   const isGroup = selectedNodes.length > 1;
   const structurePath = isGroup ? null : resolveStructurePath(simulationId, node, commandable);
-  const airborneOnly = commandable.length > 0 && commandable.every((entry) => entry.isBaseBound);
+  const airborneOnly = Boolean(units.isAirOnly);
+  const isMixed = !airborneOnly && Boolean(units.hasAir);
   const reserveOnly = units.isReserveOnly;
-  const orders = reserveOnly ? [airborneOnly ? 'rebase' : 'garrison'] : airborneOnly ? AIR_ORDERS : GROUND_ORDERS;
-  const hintOf = (type) => (reserveOnly && RESERVE_ORDER_HINT) || (airborneOnly && AIR_ORDER_HINTS[type]) || ORDER_HINTS[type];
-  const labelOf = (type) => (reserveOnly && RESERVE_ORDER_LABEL) || (airborneOnly && AIR_ORDER_LABELS[type]) || SCREEN_LABELS[type];
+  const orders = resolveOrderTypes({ reserveOnly, airborneOnly, hasAir: isMixed });
+  const mixedRebase = (type) => isMixed && type === 'rebase';
+  const hintOf = (type) => (reserveOnly && RESERVE_ORDER_HINT) || (mixedRebase(type) && MIXED_REBASE_HINT)
+    || (airborneOnly && AIR_ORDER_HINTS[type]) || ORDER_HINTS[type];
+  const labelOf = (type) => (reserveOnly && RESERVE_ORDER_LABEL) || (mixedRebase(type) && MIXED_REBASE_LABEL)
+    || (airborneOnly && AIR_ORDER_LABELS[type]) || SCREEN_LABELS[type];
   const canCommand = commandable.length > 0;
 
   return (
@@ -101,7 +115,7 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
         <div className="map-unit-orders">
           {orders.map((type) => (
             <button key={type} type="button" className={pending?.type === type ? 'active' : ''}
-              disabled={units.isBusy} onClick={() => units.startOrder(type)} title={hintOf(type)}>
+              aria-pressed={pending?.type === type} disabled={units.isBusy} onClick={() => units.startOrder(type)} title={hintOf(type)}>
               {labelOf(type)}
             </button>
           ))}
@@ -121,7 +135,9 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
       <p className="muted-text map-unit-help">
         {airborneOnly
           ? 'Desni klik na svoj grad ili bazu: "Rebaziraj ovdje"; na bitku: "Uključi u bitku".'
-          : 'Shift + prevlačenje bira više jedinica; desni klik: "Kreni ovdje" ili "Napadni".'}
+          : isMixed
+            ? 'Desni klik: "Kreni ovdje" ili "Napadni" za kopnene jedinice; na svom gradu ili bazi "Rebaziraj avijaciju ovdje".'
+            : 'Shift + prevlačenje bira više jedinica; desni klik: "Kreni ovdje" ili "Napadni".'}
       </p>
     </MapDetailPanel>
   );

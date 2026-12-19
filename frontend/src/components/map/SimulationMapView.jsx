@@ -118,7 +118,7 @@ function SimulationMapView({
   // Jedinici kod saveznika njegovi gradovi i baze vaze kao svoji (REQ-SW-937).
   const menuStateIds = new Set([...ownStateIds, ...mapUnits.commandable.map((node) => Number(node.stateId))]);
   const handleContextMenu = (target, point) => {
-    const items = buildContextMenuItems({ target, ownStateIds: menuStateIds, airborneOnly: mapUnits.isAirOnly });
+    const items = buildContextMenuItems({ target, ownStateIds: menuStateIds, airborneOnly: mapUnits.isAirOnly, hasAir: mapUnits.hasAir });
     setMenu(mapUnits.commandable.length && items.length ? { target, x: point.x, y: point.y } : null);
   };
 
@@ -169,7 +169,7 @@ function SimulationMapView({
             <div className="map-detail-current" hidden={finder.isOpen}>{detail}</div>
           </div>
         </div>
-        {areUnitsVisible ? <MapUnitContextMenu menu={menu} ownStateIds={menuStateIds} airborneOnly={mapUnits.isAirOnly} onAction={mapUnits.issue} onClose={() => setMenu(null)} /> : null}
+        {areUnitsVisible ? <MapUnitContextMenu menu={menu} ownStateIds={menuStateIds} airborneOnly={mapUnits.isAirOnly} hasAir={mapUnits.hasAir} onAction={mapUnits.issue} onClose={() => setMenu(null)} /> : null}
       </CanvasMapFrame>
     </div>
   );
