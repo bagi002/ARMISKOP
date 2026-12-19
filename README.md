@@ -2193,6 +2193,8 @@ Pregledaj plan komandom `node backend/scripts/repairSecessionPeace253.js`.
 Dok je igra ugašena, dodaj `--apply` za upis uz rezervnu kopiju SQLite baze.
 Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi.
 
+Pri otvaranju grada ili države sa mape, povratak na mapu obnavlja izabrani entitet ako je i dalje vidljiv, sloj prikaza i položaj kamere iz trenutka izbora.
+
 ## Pokretanje
 1. Pokreni aplikaciju iz root foldera:
    `./start.sh`

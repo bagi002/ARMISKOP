@@ -11042,6 +11042,11 @@
     je uključen. Kad je isključen, ne prikazuju se oznake jedinica, rute ni
     domet izabrane jedinice; skrivena jedinica nije dostupna za izbor klikom
     ili okvirom. Teritorije, gradovi i drugi slojevi imaju vlastiti prikaz.
+    Otvaranje detalja grada ili drzave sa mape prenosi internu povratnu
+    adresu iste partije. Povratak vraca prethodnu vidljivu selekciju,
+    sloj prikaza i polozaj i zum pri izboru. Povratak sa nedostupnim
+    entitetom prikazuje mapu bez tog panela. Povratna adresa ne mijenja
+    postojece uslove prikaza i pristupa detaljima.
     Skrivanjem se poništava izbor i nedovršen unos cilja. Otvaranje određene
     jedinice preko ?unit= ponovo uključuje prikaz.
 

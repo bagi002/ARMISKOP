@@ -4035,6 +4035,13 @@ CreateSimulationPage --> useMapLayoutEditor
 CreateSimulationPage --> MapLayoutEditor
 SimulationSidebar --> SimulationMapPage : Mapa
 SimulationMapPage --> SimulationMapView
+class MapReturnContext586 <<module>> {
+  +readMapContext(params)
+  +writeMapContext(params, context)
+  +resolveMapReturnPath(params, simulationId)
+}
+SimulationMapView --> MapReturnContext586
+SimulationCityPage635 --> MapReturnContext586
 SimulationMapPage --> LegacyMapCreator
 LegacyMapCreator --> MapLayoutEditor
 SimulationMapView --> MapPoliticalLayer

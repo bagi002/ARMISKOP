@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { fetchDiplomacy, fetchStateRelations } from '../../api/simulationDiplomacyApi';
 import { fetchSimulationById } from '../../api/simulationsApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
@@ -9,6 +9,7 @@ import {
   resolveDiplomaticEyebrow,
   resolveViewerFocusState
 } from '../../utils/diplomaticStateUi';
+import { resolveMapReturnPath } from '../../utils/mapReturnContext';
 import { resolveStateColor, resolveStateInitials } from '../../utils/stateOverviewUi';
 import EmbassyCard from '../embassy/EmbassyCard';
 import NationalityCard from '../NationalityCard';
@@ -18,6 +19,8 @@ import { Chip, EmptyState, LoadingState, GameButton, GamePanel, SectionHeader, S
 // Diplomatski pregled tudje drzave (REQ-SW-615 / REQ-SW-647): odnosi, ugovori, snaga i etnicki sastav.
 function DiplomaticStateView() {
   const { simulationId, stateId } = useParams();
+  const [searchParams] = useSearchParams();
+  const mapReturnTo = resolveMapReturnPath(searchParams, simulationId);
   const multiplayer = useMultiplayer();
   const [simulation, setSimulation] = useState(null);
   const [diplomacy, setDiplomacy] = useState(null);
@@ -103,6 +106,7 @@ function DiplomaticStateView() {
         description="Javni pregled: odnos prema tvojoj drzavi, sporazumi i snaga. Uredi i unutrasnji tabovi ostaju za tvoju drzavu i GM."
         actions={(
           <div className="diplomatic-state-actions">
+            {mapReturnTo ? <GameButton variant="ghost" to={mapReturnTo}>Nazad na mapu</GameButton> : null}
             <GameButton variant="ghost" to={`/simulations/${simulationId}/states`}>Drzave</GameButton>
             <GameButton variant="ghost" to={`/simulations/${simulationId}/diplomacy`}>Diplomatija</GameButton>
             {focus ? <GameButton variant="primary" to={myRelationsPath}>Odnosi sa mojom</GameButton> : null}

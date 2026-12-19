@@ -3952,6 +3952,12 @@ else jedinice prikazane
 end
 P586 -> V586 : klik na drzavu / grad
 V586 --> P586 : plutajuci panel (Otvori drzavu / Otvori grad za vlasnika)
+V586 -> V586 : Zapisi vidljivi izbor, sloj i kameru u URL mape
+P586 -> V586 : Otvori puni detalj
+V586 --> P586 : Detalj sa internom povratnom adresom iste partije
+P586 -> V586 : Nazad na mapu
+V586 -> V586 : Provjeri izbor u trenutnoj sceni i primijeni kameru
+V586 --> P586 : Mapa sa panelom ako je entitet jos vidljiv
 P586 -> V586 : Esc
 V586 -> V586 : resolveEscapeAction -> zatvori panel (dogadjaj zaustavljen)
 P586 -> V586 : Esc (nista otvoreno)

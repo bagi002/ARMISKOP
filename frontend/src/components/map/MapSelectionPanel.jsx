@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import { withReturnPath } from '../../utils/cityReturnPath';
 import { buildCityPanel, buildStatePanel } from '../../utils/mapScreenUi';
 import StateOwnerChip from '../StateOwnerChip';
 import { GameButton } from '../ui';
 
 // Plutajuci panel izabrane drzave ili grada na mapi (REQ-SW-586); zatvara se sa Esc ili ✕.
-function MapSelectionPanel({ selection, record, legend, simulationId, onClose }) {
+function MapSelectionPanel({ selection, record, legend, simulationId, returnTo, onClose }) {
   const { ownsState } = useMultiplayer();
   const panel = useMemo(() => {
     if (!selection) return null;
@@ -33,7 +34,7 @@ function MapSelectionPanel({ selection, record, legend, simulationId, onClose })
         ))}
       </dl>
       {panel.to ? (
-        <GameButton variant="primary" size="small" to={panel.to}>
+        <GameButton variant="primary" size="small" to={withReturnPath(panel.to, returnTo)}>
           {selection.kind === 'city' ? 'Otvori grad' : (panel.isOwned ? 'Otvori drzavu' : 'Diplomatski pregled')}
         </GameButton>
       ) : (

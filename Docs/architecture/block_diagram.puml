@@ -1480,6 +1480,10 @@ component "Frontend: slojevi\n(mapStaticLayer kes po stepenu zuma, mapDecorPaint
 component "Frontend: scena i interakcija\n(mapScene, mapPick preferCity, showDecor prekidac,\nmapCamera, useCanvasMap, CanvasMapFrame)" as Scene341
 component "Army: Raspusti jedinicu\n(disband -> Rezerva + demobilizacija)" as Disband539
 component "SimulationMapView (glavna mapa)" as MapView335
+component "mapReturnContext.js (izbor, sloj, kamera i provjera povratne adrese)" as MapReturn586
+MapView335 --> MapReturn586
+CityPage635 --> MapReturn586
+MyStateHub601 --> MapReturn586
 component "Mali uredjivaci (SVG)\n(MapLayoutEditor, PeaceTerritoryMap, BattleMapPlacement, CreationCitiesMap)" as SvgEditors335
 MapView335 --> Scene341
 MapView335 --> Decor336 : buildMapDecor(map, gradovi)

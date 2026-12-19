@@ -43,7 +43,7 @@ function OwnedStateSwitch({ links }) {
 // Zaglavlje "Moje drzave" (REQ-SW-621): traka i amblem u boji drzave, ime i oznake, glavni grad i clanstvo,
 // prekidac mojih drzava, "Uredi" samo uz GM alate i cetiri plocice (riznica, poslije obracuna, teritorija, gradovi).
 function StateCommandHeader({
-  simulationId, simulationName, state, isMine, memberViewer = false, ownedLinks = [], tiles,
+  simulationId, simulationName, state, isMine, memberViewer = false, ownedLinks = [], tiles, mapReturnTo = null,
   onEdit = null, isOpeningEditor = false, onConvertToConfederation = null
 }) {
   const color = resolveStateColor(state);
@@ -71,6 +71,7 @@ function StateCommandHeader({
         </div>
         <div className="sc-side">
           <OwnedStateSwitch links={ownedLinks} />
+          {mapReturnTo ? <GameButton size="small" variant="ghost" to={mapReturnTo}>Nazad na mapu</GameButton> : null}
           {onConvertToConfederation && !state.isUnEntity && !state.isConfederation ? (
             <GameButton size="small" variant="ghost" onClick={onConvertToConfederation}
               title="Podijeli teritoriju na republike i pretvori drzavu u konfederaciju">

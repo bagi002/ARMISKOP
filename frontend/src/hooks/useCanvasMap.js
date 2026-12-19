@@ -17,7 +17,7 @@ function resolveFit(sceneRef, viewportRef) {
 function useCanvasMap(scene, {
   fitKey, highlightKey = null, showCities = true, showDecor = true, showCityBorders = false, onSelect = null, onHoverChange = null, tool = null, overlay = null,
   minLayerRatio = 0, selectedUnitIds = null, onBoxSelect = null, onContextMenu = null, focus = null, airRangePoints = null,
-  unitDepth = null, pickOptions = null
+  unitDepth = null, pickOptions = null, initialCamera = null, onCameraChange = null
 }) {
   const rendererRef = useRef(null);
   const sceneRef = useRef(scene);
@@ -25,6 +25,9 @@ function useCanvasMap(scene, {
   const optionsRef = useRef(null);
   const canvasRef = useRef(null);
   const cameraRef = useRef(null);
+  const initialCameraRef = useRef(initialCamera);
+  const onCameraChangeRef = useRef(onCameraChange);
+  onCameraChangeRef.current = onCameraChange;
   const viewportRef = useRef({ width: 0, height: 0 });
   const panRef = useRef(null);
   const hoverRef = useRef(null);
@@ -48,7 +51,9 @@ function useCanvasMap(scene, {
     const camera = clampCamera(nextCamera, sceneRef.current.worldBox, fitView.scale);
     cameraRef.current = camera;
     renderer.setCamera(camera);
-    setZoomRatio(camera.scale / fitView.scale);
+    const ratio = camera.scale / fitView.scale;
+    setZoomRatio(ratio);
+    onCameraChangeRef.current?.({ cx: camera.cx, cy: camera.cy, zoomRatio: ratio });
   }, []);
 
   const fit = useCallback(() => applyCamera(resolveFit(sceneRef, viewportRef)), [applyCamera]);
@@ -67,7 +72,13 @@ function useCanvasMap(scene, {
       renderer.resize(width, height, window.devicePixelRatio || 1);
       const nextFit = resolveFit(sceneRef, viewportRef);
       const camera = cameraRef.current;
-      applyCamera(camera && previousFit && nextFit ? { ...camera, scale: (camera.scale / previousFit.scale) * nextFit.scale } : nextFit);
+      const saved = initialCameraRef.current;
+      if (nextFit && !camera && saved) {
+        initialCameraRef.current = null;
+        applyCamera({ cx: saved.cx, cy: saved.cy, scale: saved.zoomRatio * nextFit.scale });
+      } else {
+        applyCamera(camera && previousFit && nextFit ? { ...camera, scale: (camera.scale / previousFit.scale) * nextFit.scale } : nextFit);
+      }
     });
     observer.observe(canvasElement);
     return () => {
