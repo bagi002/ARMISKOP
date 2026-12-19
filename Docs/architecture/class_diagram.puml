@@ -13970,4 +13970,28 @@ TenderForm ..> UseInvalidFocus1051
 NegotiationCounterForm ..> UseInvalidFocus1051
 ArmyTenderPanel --> UseTenders1052
 MarketNegotiationsTab --> MarketScreenUi1050 : filter Otvoreni / Zatvoreni
+' REQ-SW-1140..1142: vidljivost vlade u egzilu za igraca (#547)
+class ExileVisibilityPolicy1140 <<shared>> {
+  +hidesExileGovernments(mode): fogOfWar
+  +resolveHiddenExileIds({mode, exileStateIds, ownIds}): Set
+  +isHiddenExileState(state, {mode, isOwn}): boolean
+}
+class ExileVisibilityRepository1140 {
+  +loadExileStateIdSet(simulationId): Set
+  +loadHiddenExileIds(simulationId, playerId): Set
+}
+class ExileVisibilityUi1142 <<frontend>> {
+  +listPlayerVisibleStates(states, {mode, ownsState})
+}
+ExileVisibilityRepository1140 --> ExileVisibilityPolicy1140
+ExileVisibilityUi1142 --> ExileVisibilityPolicy1140
+SimulationStatisticsService --> ExileVisibilityRepository1140 : getSimulationStatisticsRecord(simulationId, {playerId})
+SimulationReadRepository1142 --> ExileVisibilityRepository1140 : state.isExile
+SimulationStatesView1142 --> ExileVisibilityUi1142 : tabela, pretraga, plocice
+class SimulationReadRepository1142 {
+  +findSimulationById(simulationId): states[].isExile
+}
+class SimulationStatesView1142 <<frontend>> {
+  tabela Drzave bez tudjih vlada u egzilu (SP/MP)
+}
 @enduml

@@ -6558,4 +6558,22 @@ P1050 -> Tenders1050 : Izaberi ponudu / Otkazi tender (potvrda igre)
 Tenders1050 -> Api1050 : award / cancel
 Api1050 --> Tenders1050 : tender (novi status)
 Tenders1050 --> P1050 : tender ostaje izabran, filter prati status; raspored isporuke (REQ-SW-301) ili fokus na naslov
+newpage Vlada u egzilu skrivena iz tabele država i statistike (#547, REQ-SW-1140..1142)
+actor "Igrač (Samostalna / Mrežna igra)" as Player547
+participant "SimulationStatisticsPage" as StatsPage547
+participant "simulationStatisticsService" as Stats547
+participant "exileVisibilityRepository" as Repo547
+participant "SimulationStatesView" as StatesView547
+participant "findSimulationById" as Read547
+Player547 -> StatsPage547 : Statistika
+StatsPage547 -> Stats547 : GET /simulations/:id/statistics (x-player-id)
+Stats547 -> Repo547 : loadHiddenExileIds(simulationId, playerId)
+Repo547 -> Repo547 : mod bez fogOfWar: prazan skup;\ninače vlade u egzilu bez igračevih država
+Repo547 --> Stats547 : skrivene države
+Stats547 --> StatsPage547 : države, vojske, nacionalnosti i izdvajanja bez skrivenih
+Player547 -> StatesView547 : Države
+StatesView547 -> Read547 : GET /simulations/:id
+Read547 --> StatesView547 : states[].isExile
+StatesView547 -> StatesView547 : listPlayerVisibleStates(states, {mode, ownsState})
+StatesView547 --> Player547 : tabela i pločice bez tuđih vlada u egzilu
 @enduml

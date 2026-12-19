@@ -17674,3 +17674,38 @@
     (vojska, raspisan, broj ponuda, rok isporuke i kriterijumi) su činjenice detalja. Panel tendera u nabavci vojske
     koristi istu formu i detalj sa istim stanjima. Automatski izbor na kraju poteza, ocjena i rangiranje ponuda se
     ne mijenjaju.
+
+- id: REQ-SW-1140
+  name: Pravilo vidljivosti vlade u egzilu za igrača
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #547 (podjela #506). Vlada u egzilu je država bez ijedne ćelije teritorije na mapi (resolveExileStateIds,
+    bez konfederacija, UN-a i pripojenih država). Čisto pravilo shared/game/exileVisibility.js: hidesExileGovernments(mode)
+    je tačno samo u modovima sa sposobnošću fogOfWar (Samostalna i Mrežna igra); resolveHiddenExileIds({ mode,
+    exileStateIds, ownIds }) vraća vlade u egzilu koje igrač ne vidi, a to su sve osim njegovih država;
+    isHiddenExileState(state, { mode, isOwn }) isto pravilo primjenjuje na zapis države sa poljem isExile. GM i GM
+    multiplayer vide sve države. Pravilo ne mijenja mehanike egzila (porez dijaspore, gerila, ustanak, jurisdikcija).
+
+- id: REQ-SW-1141
+  name: Statistika bez vlade u egzilu za igrača
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #547. GET /simulations/:id/statistics prima igrača iz zaglavlja x-player-id (request.multiplayer.playerId)
+    i preko exileVisibilityRepository.loadHiddenExileIds(simulationId, playerId) izostavlja skrivene vlade u egzilu iz
+    serija država, vojski (po stateId), nacionalnosti i izdvajanja za vojsku (militarySpending). Igračeva država u
+    egzilu ostaje vidljiva; bez igrača u Samostalnoj ili Mrežnoj igri skrivene su sve vlade u egzilu. Kartice
+    Pregled, Države i Vojske i brojači na karticama prikazuju samo vidljive države; GM dobija pun zapis.
+
+- id: REQ-SW-1142
+  name: Tabela država bez vlade u egzilu za igrača
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #547. Zapis simulacije (findSimulationById, GET /simulations/:id i odgovori izmjena) za svaku državu vraća
+    isExile (exileVisibilityRepository.loadExileStateIdSet). Stranica Države (SimulationStatesView) preko
+    listPlayerVisibleStates (frontend/src/utils/exileVisibilityUi.js) izostavlja tuđe vlade u egzilu iz tabele,
+    pretrage, brojača „X od Y država“ i pločica Države / Konfederacije / Članice u Samostalnoj i Mrežnoj igri;
+    svoja država u egzilu i dalje se vidi i otvara. Transfer budžeta i pregled dugova koriste sve države, pa se tok
+    igre ne mijenja.
