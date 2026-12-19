@@ -11,6 +11,21 @@ class RouteNotFound1197 <<React>> {
   +render() : u partiji "Nazad na Središte", izvan nje "Glavni meni"; adresa ostaje
 }
 AppLayout --> RouteNotFound1197 : /simulations/:simulationId/* i *
+' REQ-SW-1206: oporavak od greške prikaza (#579)
+class RenderErrorBoundary1206 <<React>> {
+  +getDerivedStateFromError(error)
+  +resetKey : nova adresa briše grešku
+  +fallback({ error, retry })
+}
+class GameContentBoundary1206 <<React>> {
+  +render() : "Ovaj ekran se nije prikazao", Pokušaj ponovo, Nazad na Središte
+}
+class AppCrashBoundary1206 <<React>> {
+  +render() : "Prikaz igre nije uspio", Pokušaj ponovo, Glavni meni (main.jsx, izvan rutera)
+}
+GameContentBoundary1206 --> RenderErrorBoundary1206
+AppCrashBoundary1206 --> RenderErrorBoundary1206
+AppLayout --> GameContentBoundary1206 : oko Outlet u GameShell
 
 class HomePage {
   +render()

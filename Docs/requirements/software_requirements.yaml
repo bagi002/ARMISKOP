@@ -10698,6 +10698,19 @@
     stanje sa dugmetom "Glavni meni". Adresa se ne mijenja. Stari linkovi (/economy, /my-state) i dalje se
     normalizuju kao ranije.
 
+- id: REQ-SW-1206
+  name: Oporavak kada greška prikaza sruši ekran
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #579. Dopuna REQ-SW-572. Izuzetak tokom renderovanja ekrana partije (dosije, grafikon, mapa...) ne uklanja
+    cijeli prikaz: granica greške oko sadržaja ljuske (GameContentBoundary) ostavlja HUD, komandnu traku, meni pauze i
+    Podršku, a umjesto ekrana prikazuje "Ovaj ekran se nije prikazao" sa objašnjenjem da greška prikaza ne mijenja
+    partiju, savjetom da se ponovljena greška prijavi kroz Esc → Podrška, dugmetom "Pokušaj ponovo" i "Nazad na
+    Središte". Prelazak na drugi ekran (promjena adrese) sam sklanja grešku. Posebna granica oko cijele aplikacije
+    (AppCrashBoundary, izvan rutera) pokriva grešku izvan partije ili u samoj ljusci: "Prikaz igre nije uspio" sa
+    "Pokušaj ponovo" (bez ponovnog učitavanja stranice, REQ-SW-619) i linkom "Glavni meni". Greška se upisuje u konzolu, pa ide u bafer prijave (REQ-SW-636).
+
 - id: REQ-SW-573
   name: Sloj "igraj kao drzava" - sposobnosti partije umjesto zastavice multiplayera
   status: In Review

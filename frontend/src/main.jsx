@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+import { AppCrashBoundary } from './components/shell/RenderRecovery';
 import { ConfirmProvider, ToastProvider } from './components/ui';
 import './styles/global.css';
 import { installConsoleRingBuffer } from './utils/consoleRingBuffer';
@@ -23,12 +24,15 @@ applyUiVariant(window.location.pathname);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <ToastProvider>
-        <ConfirmProvider>
-          <App />
-        </ConfirmProvider>
-      </ToastProvider>
-    </BrowserRouter>
+    {/* Greška prikaza izvan partije ne ostavlja praznu stranicu (REQ-SW-1206). */}
+    <AppCrashBoundary>
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <ToastProvider>
+          <ConfirmProvider>
+            <App />
+          </ConfirmProvider>
+        </ToastProvider>
+      </BrowserRouter>
+    </AppCrashBoundary>
   </React.StrictMode>
 );

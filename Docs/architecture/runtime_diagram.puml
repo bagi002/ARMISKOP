@@ -1772,6 +1772,20 @@ alt u partiji
 else izvan partije
   Missing1197 --> Player1197 : okvir menija + "Ova stranica ne postoji" + Glavni meni
 end
+== REQ-SW-1206: greška prikaza (#579) ==
+actor "Igrac" as Player1206
+participant "GameContentBoundary" as Boundary1206
+participant "Ekran (Outlet)" as Screen1206
+Player1206 -> Screen1206 : otvara ekran partije
+Screen1206 -> Boundary1206 : izuzetak tokom renderovanja
+Boundary1206 --> Player1206 : "Ovaj ekran se nije prikazao" (HUD, traka i Podrška ostaju)
+alt Pokušaj ponovo
+  Boundary1206 -> Screen1206 : ponovni prikaz
+else drugi ekran ili Nazad na Središte
+  Boundary1206 -> Boundary1206 : nova adresa (resetKey) briše grešku
+  Boundary1206 -> Screen1206 : novi ekran
+end
+note over Boundary1206 : izvan partije: AppCrashBoundary -> "Prikaz igre nije uspio", Pokušaj ponovo / Glavni meni
 == REQ-SW-572: ljuska partije ==
 actor "Igrac" as Player572
 participant "GameShell" as Shell572

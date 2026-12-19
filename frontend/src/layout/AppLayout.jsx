@@ -3,6 +3,7 @@ import MultiplayerBar from '../components/multiplayer/MultiplayerBar';
 import SimulationMultiplayerGate from '../components/multiplayer/SimulationMultiplayerGate';
 import ChroniclePopup from '../components/chronicle/ChroniclePopup';
 import GameShell from '../components/shell/GameShell';
+import { GameContentBoundary } from '../components/shell/RenderRecovery';
 import TutorialHost from '../components/tutorial/TutorialHost';
 import { GameButton } from '../components/ui';
 import { MultiplayerProvider } from '../context/MultiplayerContext';
@@ -39,7 +40,10 @@ function AppLayout() {
         <TutorialProvider simulationId={simulationId}>
           <GameShell simulationId={simulationId} overlay={<ChroniclePopup simulationId={simulationId} />}>
             <MultiplayerBar />
-            <Outlet />
+            {/* Greška prikaza ekrana ne ruši ljusku: komandna traka, HUD i Podrška ostaju (REQ-SW-1206). */}
+            <GameContentBoundary simulationId={simulationId}>
+              <Outlet />
+            </GameContentBoundary>
             <TutorialHost />
           </GameShell>
         </TutorialProvider>
