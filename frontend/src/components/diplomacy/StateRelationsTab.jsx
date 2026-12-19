@@ -34,7 +34,7 @@ function StateRelationsTab({ simulationId, stateId }) {
 
   // Pri prelasku na drugu drzavu stari zapis se ne prikazuje pod novom adresom.
   if (!record || record.state.id !== numericStateId) {
-    return diplomacy.error ? <ErrorState message={diplomacy.error} /> : <LoadingState message="Ucitavanje odnosa..." />;
+    return diplomacy.error ? <ErrorState message={diplomacy.error} /> : <LoadingState message="Učitavanje odnosa…" />;
   }
 
   // Odgovor mijenja i broj otvorenih stavki na Stabu i u navigaciji drzave.

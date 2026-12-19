@@ -82,7 +82,7 @@ function StateManageTab({
           <DashCard title="Podaci drzave">
             <p className="ui-muted">Ime, boja na mapi, tip drzave i clanice konfederacije.</p>
             <GameButton onClick={onEdit} disabled={isOpeningEditor}>
-              {isOpeningEditor ? 'Ucitavanje...' : '✎ Uredi drzavu'}
+              {isOpeningEditor ? 'Učitavanje…' : '✎ Uredi drzavu'}
             </GameButton>
           </DashCard>
         ) : null}

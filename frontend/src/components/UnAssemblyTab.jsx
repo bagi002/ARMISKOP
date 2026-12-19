@@ -14,19 +14,19 @@ function UnAssemblyTab({ unOrganization, complianceByStateId, isBusy, actions, a
   const pendingRequests = unOrganization.membershipRequests.filter((request) => request.status === 'pending');
   const eventCount = useMemo(() => buildUnTimeline(unOrganization).length, [unOrganization]);
   const navigationItems = [
-    { key: 'members', label: 'Clanice', hint: 'Stanje, takse, ogranicenja i clanstvo', count: memberStates.length },
-    { key: 'admission', label: 'Prijem', hint: 'Zahtevi i glasanje o prijemu', count: pendingRequests.length, isAttention: pendingRequests.length > 0 },
-    { key: 'timeline', label: 'Hronologija', hint: 'Svi dogadjaji organizacije', count: eventCount }
+    { key: 'members', label: 'Članice', hint: 'Stanje, takse, ograničenja i članstvo', count: memberStates.length },
+    { key: 'admission', label: 'Prijem', hint: 'Zahtjevi i glasanje o prijemu', count: pendingRequests.length, isAttention: pendingRequests.length > 0 },
+    { key: 'timeline', label: 'Hronologija', hint: 'Svi događaji organizacije', count: eventCount }
   ];
 
   return (
     <div className="un-tab-panel un-workspace">
       <UnWorkspaceHead
-        eyebrow="Skupstina"
-        title="Clanice i prijem"
-        description={`${memberStates.length} clanica · svaka odluka trazi najmanje ${unOrganization.majorityThreshold} glasova ZA`}
+        eyebrow="Skupština"
+        title="Članice i prijem"
+        description={`${memberStates.length} članica · svaka odluka traži najmanje ${unOrganization.majorityThreshold} glasova ZA`}
       >
-        <UnWorkspaceNav label="Radne celine skupstine" items={navigationItems} activeItem={activeSection} groupId={groupId} onSelect={onSectionChange} />
+        <UnWorkspaceNav label="Radne cjeline skupštine" items={navigationItems} activeItem={activeSection} groupId={groupId} onSelect={onSectionChange} />
       </UnWorkspaceHead>
 
       <GameTabPanels tabs={navigationItems} groupId={groupId} activeKey={activeSection} className="un-workspace-panel">

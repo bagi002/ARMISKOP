@@ -2,7 +2,7 @@ import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS } from '../../utils/companyU
 import { categoryLabel, formatMoney, formatTurn } from '../../utils/procurementUi';
 import { Chip, DataTable, EmptyState, FillBar, GamePanel } from '../ui';
 
-const ANNOUNCEMENT_LABELS = { expansion: 'Prosirenje kapaciteta', family: 'Nova porodica', category: 'Ulazak u kategoriju' };
+const ANNOUNCEMENT_LABELS = { expansion: 'Proširenje kapaciteta', family: 'Nova porodica', category: 'Ulazak u kategoriju' };
 
 // Razvoj: tehnoloski nivo po kategorijama, razvojni projekti i javne najave (REQ-SW-166, REQ-SW-167, REQ-SW-633).
 function CompanyDevelopmentSection({ detail }) {
@@ -12,9 +12,9 @@ function CompanyDevelopmentSection({ detail }) {
   const techColumns = [
     { key: 'category', label: 'Kategorija', render: (entry) => categoryLabel(entry.category) },
     {
-      key: 'techLevel', label: 'Tehnoloski nivo',
+      key: 'techLevel', label: 'Tehnološki nivo',
       render: (entry) => (
-        <span className="co-bar-cell"><FillBar ratio={entry.techLevel} label={`Tehnoloski nivo: ${categoryLabel(entry.category)}`} />{Math.round(entry.techLevel * 100)}</span>
+        <span className="co-bar-cell"><FillBar ratio={entry.techLevel} label={`Tehnološki nivo: ${categoryLabel(entry.category)}`} />{Math.round(entry.techLevel * 100)}</span>
       )
     },
     { key: 'hasLines', label: 'Linije', render: (entry) => (entry.hasLines ? 'Da' : 'Ne') }
@@ -23,8 +23,8 @@ function CompanyDevelopmentSection({ detail }) {
     { key: 'type', label: 'Projekat', render: (project) => PROJECT_TYPE_LABELS[project.projectType] ?? project.projectType },
     { key: 'category', label: 'Kategorija', render: (project) => categoryLabel(project.category) },
     { key: 'base', label: 'Osnova', render: (project) => (project.baseProductId ? productName(project.baseProductId) : '-') },
-    { key: 'cost', label: 'Trosak', render: (project) => formatMoney(project.cost) },
-    { key: 'startTurn', label: 'Pocetak', render: (project) => formatTurn(project.startTurn, timeline) },
+    { key: 'cost', label: 'Trošak', render: (project) => formatMoney(project.cost) },
+    { key: 'startTurn', label: 'Početak', render: (project) => formatTurn(project.startTurn, timeline) },
     { key: 'readyTurn', label: 'Gotovo', render: (project) => formatTurn(project.readyTurn, timeline) },
     { key: 'status', label: 'Status', sortable: true,
       render: (project) => <Chip tone={{ active: 'gold', done: 'green', cancelled: 'red' }[project.status]}>

@@ -5,6 +5,7 @@ import { statePath } from '../utils/cityEconomyUi';
 import { withReturnPath } from '../utils/cityReturnPath';
 import { withParam } from '../utils/engineerFilters';
 import { matchesDirectoryQuery } from '../utils/atlasDirectoryUi';
+import { listPlayerVisibleStates } from '../utils/exileVisibilityUi';
 import StateBudgetTransferModal from './StateBudgetTransferModal';
 import StateBudgetTransfersPanel from './StateBudgetTransfersPanel';
 import SimulationStatesTable from './SimulationStatesTable';
@@ -38,18 +39,20 @@ function SimulationStatesView({
 }) {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  const states = simulation.states ?? [];
+  const multiplayer = useMultiplayer();
+  const { mode, ownsState } = multiplayer;
+  const states = useMemo(() => listPlayerVisibleStates(simulation.states, { mode, ownsState }), [simulation.states, mode, ownsState]);
   const query = searchParams.get('q') ?? '';
   const visibleStates = useMemo(() => states.filter((state) => matchesDirectoryQuery(query, state.name, state.confederationName)), [states, query]);
   const detailPath = (state) => withReturnPath(statePath(simulationId, state.id), pathname + search);
-  const multiplayer = useMultiplayer();
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [isTransferSubmitting, setIsTransferSubmitting] = useState(false);
   const [transferError, setTransferError] = useState('');
   const confederationCount = states.filter((state) => state.isConfederation).length;
   const memberStatesCount = states.filter((state) => !state.isConfederation && Boolean(state.confederationId)).length;
   const transferRows = simulation.stateBudgetTransfers ?? [];
-  const stateDebtSummaries = useMemo(() => buildStateDebtSummaries(states, transferRows), [states, transferRows]);
+  const allStates = simulation.states ?? [];
+  const stateDebtSummaries = useMemo(() => buildStateDebtSummaries(allStates, transferRows), [allStates, transferRows]);
   const selectedStateDebtSummary = useMemo(
     () => findStateDebtSummaryByStateId(stateDebtSummaries, stateToEdit?.id),
     [stateDebtSummaries, stateToEdit?.id]
@@ -93,11 +96,11 @@ function SimulationStatesView({
                 setIsTransferModalOpen(true);
               }}
             >
-              Transfer budzeta
+              Transfer budžeta
             </GameButton>
             {multiplayer.canUseGmTools ? (
-              <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj drzavu</GameButton>
-            ) : <LockedAction size="normal">Kreiraj drzavu</LockedAction>}
+              <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj državu</GameButton>
+            ) : <LockedAction size="normal">Kreiraj državu</LockedAction>}
           </div>
         }
       />
@@ -124,7 +127,7 @@ function SimulationStatesView({
         transfers={transferRows}
         debtSummaries={stateDebtSummaries}
         onDebtStateSelect={(stateId) => {
-          const selectedState = states.find((state) => Number(state.id) === Number(stateId));
+          const selectedState = allStates.find((state) => Number(state.id) === Number(stateId));
 
           if (selectedState && multiplayer.canUseGmTools) {
             onStateSelect(selectedState);
@@ -162,8 +165,8 @@ function SimulationStatesView({
 
       <StateBudgetTransferModal
         isOpen={isTransferModalOpen}
-        states={states}
-        senderStates={states.filter((state) => multiplayer.ownsState(state.id))}
+        states={allStates}
+        senderStates={allStates.filter((state) => multiplayer.ownsState(state.id))}
         isSubmitting={isTransferSubmitting}
         errorMessage={transferError}
         onClose={() => {

@@ -77,7 +77,7 @@ test('Diplomatska forma bira primaoca iz reda i cuva postojeći podrazumijevani 
 
 test('nedostupni vojni detalji ne prikazuju lazno Van bitke ili nultu popunu', () => {
   const props = { simulationId: 1, army: { id: 7, name: 'Armija', points: 100, activeSoldiers: 20, formationSoldiers: 0 }, canOpen: true };
-  assert.match(render('state/StateArmyCard', props), /Ucitavanje popune i bitaka/);
+  assert.match(render('state/StateArmyCard', props), /Učitavanje popune i bitaka/);
   const failed = render('state/StateArmyCard', { ...props, detail: { error: 'Greska' } });
   assert.match(failed, /Detalji nisu dostupni/);
   assert.doesNotMatch(failed, /Van bitke|Popuna puskom: 0%/);

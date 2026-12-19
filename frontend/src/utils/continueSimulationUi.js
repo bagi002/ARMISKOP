@@ -31,7 +31,7 @@ function rememberLastSimulation(simulationId, mode) {
 // Zapamcena partija ako jos postoji, inace najnovija sa liste (lista stize od najnovije).
 function pickContinueSimulation(simulations, lastSimulationId) {
   if (!Array.isArray(simulations)) return null;
-  const playable = simulations.filter((entry) => canContinueSimulation(entry.mode));
+  const playable = simulations.filter((entry) => entry && canContinueSimulation(entry.mode));
   return playable.find((entry) => Number(entry.id) === Number(lastSimulationId)) ?? playable[0] ?? null;
 }
 
@@ -40,7 +40,7 @@ function summarizeContinueState(simulations, lastSimulationId) {
   const list = Array.isArray(simulations) ? simulations : [];
   return {
     simulation: pickContinueSimulation(list, lastSimulationId),
-    pausedCount: list.filter((entry) => !canContinueSimulation(entry.mode)).length,
+    pausedCount: list.filter((entry) => entry && !canContinueSimulation(entry.mode)).length,
     totalCount: list.length
   };
 }

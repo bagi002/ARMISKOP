@@ -57,7 +57,7 @@ function CompanyDetailView({ simulationId, section, detail, data, onSectionChang
         eyebrow={`${company.code} · ${categoryLabel(company.primaryCategory)} / ${categoryLabel(company.secondaryCategory)}`}
         title={company.name}
         badges={<CompanyStatusChip status={company.status} />}
-        relation={!canUseGmTools ? <span className="so-note">Samo pregled: status, cijene i kapacitet. Upravljanje kompanijom je AI.</span> : null}
+        relation={!canUseGmTools ? <span className="so-note">Samo pregled: status, cijene i kapacitet. Kompanijom upravlja njena uprava.</span> : null}
         tiles={tiles}
       />
       <div className="dossier-tabs">

@@ -104,7 +104,7 @@ test('legenda vlasnika na mapi', () => {
   // GM (showAiStates): AI stavka ostaje; SP/MP (REQ-SW-604) je nema.
   assert.deepEqual(
     buildOwnerLegend({ usesSeats: true, players, hasAiStates: true, playerId: 1, showAiStates: true }).map((entry) => entry.label),
-    ['Ana (ti)', 'Boris', 'AI drzave']
+    ['Ana (ti)', 'Boris', 'AI države']
   );
   assert.deepEqual(
     buildOwnerLegend({ usesSeats: true, players, hasAiStates: true, playerId: 1, showAiStates: false }).map((entry) => entry.label),

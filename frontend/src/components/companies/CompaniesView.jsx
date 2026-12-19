@@ -49,13 +49,13 @@ function CompaniesView({ simulationId, companyId, section, view, data, onSection
   return (
     <div className={`dossier-page companies-${browseMode}`} data-tour="page-companies">
       <SectionHeader
-        eyebrow="Industrija naoruzanja"
+        eyebrow="Industrija naoružanja"
         title="Kompanije"
         as="h1"
         actions={companyId ? <GameButton to={basePath + browseSearch}>Nazad na kompanije</GameButton> : null}
         description={canUseGmTools
           ? 'Pratite poslovanje, ponudu i proizvodnju sedam kompanija. Izaberite firmu za detalje i GM upravljanje.'
-          : 'Pregled statusa, cijena i kapaciteta kompanija. Kompanijama upravlja AI; ovdje ih samo pratite.'}
+          : 'Pregled statusa, cijena i kapaciteta kompanija. Kompanijama upravljaju njihove uprave; ovdje ih samo pratite.'}
       />
 
       <div className="companies-tab-strip dossier-tabs">
@@ -70,8 +70,8 @@ function CompaniesView({ simulationId, companyId, section, view, data, onSection
             <CompanyDetailView simulationId={simulationId} section={section} detail={detail} data={data} onSectionChange={onSectionChange} />
           ) : (
             <GamePanel role="status">
-              {data.error ? <ErrorState message={data.error || 'Podaci nisu ucitani.'} /> : <LoadingState message="Ucitavanje kompanije..." />}
-              {data.error ? <GameButton onClick={data.reload}>Pokusaj ponovo</GameButton> : null}
+              {data.error ? <ErrorState message={data.error || 'Podaci nisu učitani.'} /> : <LoadingState message="Učitavanje kompanije…" />}
+              {data.error ? <GameButton onClick={data.reload}>Pokušaj ponovo</GameButton> : null}
             </GamePanel>
           )
         ) : isStatistics ? (

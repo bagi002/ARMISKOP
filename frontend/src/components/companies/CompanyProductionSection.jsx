@@ -29,7 +29,7 @@ function CompanyProductionSection({ detail }) {
     { key: 'id', label: 'Nalog', render: (order) => `#${order.id}` },
     { key: 'productId', label: 'Proizvod', longText: true, render: (order) => productName(order.productId) },
     { key: 'purpose', label: 'Namena', render: (order) => (order.contractBatchId ? `Ugovor (serija #${order.contractBatchId})` : 'Zaliha') },
-    { key: 'quantity', label: 'Kolicina', render: (order) => formatInteger(order.quantity) },
+    { key: 'quantity', label: 'Količina', render: (order) => formatInteger(order.quantity) },
     { key: 'completed', label: 'Gotovo', render: (order) => formatInteger(order.completed) },
     { key: 'dueTurn', label: 'Rok', render: (order) => (order.dueTurn ? formatTurn(order.dueTurn, timeline) : '-') },
     { key: 'unitCost', label: 'Trosak/kom', render: (order) => formatMoney(order.unitCost) }

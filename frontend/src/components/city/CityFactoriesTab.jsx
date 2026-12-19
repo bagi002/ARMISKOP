@@ -43,7 +43,7 @@ function CityFactoriesTab({ city, costs, stateBudget, busyAction, suggestedName,
           {selection.isNew ? (
             <GamePanel as="article" className="asset-detail" aria-label="Nova fabrika" title="Nova fabrika">
               <p className="ui-muted">
-                Nova fabrika pocinje na nivou 1. Cesto se vise isplati podici nivo postojece fabrike nego graditi novu.
+                Nova fabrika počinje na nivou 1. Često se više isplati podići nivo postojeće fabrike nego graditi novu.
               </p>
               <GamePanel title="Odluke" chamfered={false} className="asset-decisions">
                 <CityFactoryBuildRow

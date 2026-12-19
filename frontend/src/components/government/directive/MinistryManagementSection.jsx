@@ -36,7 +36,7 @@ function MinistryManagementSection({ simulationId, stateId, ministry, canEdit, r
   const { record, draft, draftPlan } = directive;
   const spec = findMinistryDirectiveSpec(ministry);
   if (!record || !draft) {
-    return <section className="dir-card">{directive.error ? <ErrorState message={directive.error} /> : <LoadingState message="Ucitavanje..." />}</section>;
+    return <section className="dir-card">{directive.error ? <ErrorState message={directive.error} /> : <LoadingState message="Učitavanje…" />}</section>;
   }
   const cities = record.input.cities;
   const save = async () => {

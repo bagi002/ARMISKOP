@@ -80,7 +80,7 @@ function UnResolutionArchive({ resolutions }) {
       <header className="un-block-head">
         <h3>Arhiva rezolucija</h3>
         <p className="ui-muted">
-          Trajne rezolucije su na snazi dok ih druga rezolucija ne zameni ili ukine. Zamena postaje nova aktivna
+          Trajne rezolucije su na snazi dok ih druga rezolucija ne zamijeni ili ukine. Zamjena postaje nova aktivna
           rezolucija, dok jednokratno ukidanje ostaje usvojeno ali nije aktivno.
         </p>
       </header>
@@ -101,7 +101,7 @@ function UnResolutionArchive({ resolutions }) {
           {isFiltered ? (
             <p>
               <GameButton variant="ghost" onClick={() => updateFilters(DEFAULT_FILTERS)}>
-                Prikazi celu arhivu
+                Prikaži cijelu arhivu
               </GameButton>
             </p>
           ) : null}

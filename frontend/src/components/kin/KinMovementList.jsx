@@ -20,7 +20,7 @@ function KinMovementList({ simulationId, record, busy, onFund }) {
             <Chip>{describeController(movement.controlledBy)}</Chip>
           </header>
           <p className="ui-muted">
-            Jurisdikcija: {movement.hostName || 'bez drzave dijaspore'} · budzet {formatEur(movement.budget)}
+            Jurisdikcija: {movement.hostName || 'bez države dijaspore'} · budžet {formatEur(movement.budget)}
           </p>
           <div className="kin-row">
             <label className="kin-field">

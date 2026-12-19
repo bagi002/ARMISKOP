@@ -12,7 +12,7 @@ function ArmyProcurementSummaryCard({ simulation, armyContracts, onOpen }) {
         <h2>Nabavke</h2>
         <div className="army-card-head-action"><GameButton variant="ghost" onClick={onOpen}>Nabavke →</GameButton></div>
       </header>
-      {armyContracts.isLoading ? <LoadingState message="Ucitavanje..." /> : (
+      {armyContracts.isLoading ? <LoadingState message="Učitavanje…" /> : (
         <dl className="army-facts">
           <div><dt>Aktivni ugovori</dt><dd>{summary.openCount}</dd></div>
           <div><dt>Na putu</dt><dd>{formatInteger(summary.remainingUnits)} kom</dd></div>

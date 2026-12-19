@@ -9,7 +9,7 @@ function UnificationOfferList({ offers, access, busy, selectedId = null, onAnswe
   const accept = async (offer) => {
     const confirmed = await confirm({
       title: 'Ujedinjenje je trajno',
-      message: `${offer.absorbedName} prestaje da postoji, a teritorija, gradovi, vojska, novac i obaveze prelaze drzavi ${offer.hostName}. Ovo se ne moze opozvati.`,
+      message: `${offer.absorbedName} prestaje da postoji, a teritorija, gradovi, vojska, novac i obaveze prelaze državi ${offer.hostName}. Ovo se ne može opozvati.`,
       confirmLabel: 'Ujedini',
       tone: 'red'
     });

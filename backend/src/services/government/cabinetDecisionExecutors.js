@@ -1,6 +1,7 @@
 import { applyUprisingAdmissionTerms } from '../../repositories/confederation/uprisingAdmissionTermsRepository.js';
 import { applyStateNameScheduleTurn } from '../stateNames/stateNameScheduleService.js';
 import { describeJoinVotes, describeRightsDemand, effectiveWeaponLimits, normalizeMemberRules } from '../../../../shared/confederation/index.js';
+import { MINISTER_RETIRED_KIND } from '../../../../shared/government/ministerRetirementPolicy.js';
 import {
   findConfederationMembership, findStateFlags, insertConfederationMember, updateConfederationContribution
 } from '../../repositories/cabinet/cabinetLookupRepository.js';
@@ -123,7 +124,9 @@ const CABINET_DECISION_EXECUTORS = Object.freeze({
   // Depesa sa odgovorom KF samo se procita (REQ-SW-664).
   confederation_rights_answer: async () => 'Odgovor procitan.',
   // Depesa sa odgovorom na ponudu sporazuma samo se procita (REQ-SW-681).
-  treaty_offer_answer: async () => 'Odgovor procitan.'
+  treaty_offer_answer: async () => 'Odgovor procitan.',
+  // Depesa o penziji ministra samo se procita (REQ-SW-1181).
+  [MINISTER_RETIRED_KIND]: async () => 'Obavještenje pročitano.'
 });
 
 export { CABINET_DECISION_EXECUTORS };

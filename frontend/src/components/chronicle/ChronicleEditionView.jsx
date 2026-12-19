@@ -77,7 +77,7 @@ function ChronicleEditionView({ edition, simulationId, onNavigate }) {
         <ChronicleFrontPage edition={edition} simulationId={simulationId} onNavigate={onNavigate} />
       )}
       <footer className="paper-footer">
-        <span>Hronika Sveta</span>
+        <span>Hronika Svijeta</span>
         <span>Izdanje br. {edition.turnNumber}</span>
         <span>Strana 1</span>
       </footer>

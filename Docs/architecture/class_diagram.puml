@@ -4612,7 +4612,7 @@ class SimulationStatisticsRepository {
   +findSimulationTurn(simulationId)
 }
 class SimulationStatisticsService {
-  +getSimulationStatisticsRecord(simulationId): {simulation, turns, categories, nationalities, states, armies}
+  +getSimulationStatisticsRecord(simulationId): {simulation, turns, categories, nationalities, militarySpending, states, armies}
 }
 class SimulationNationalityStatisticsRepository {
   +recordStateNationalitySnapshot(simulationId, turnNumber) (REQ-SW-213)
@@ -13892,6 +13892,32 @@ UseMapEditorKeys1061 ..> MapEditorUi1060
 UseMapDraft585 ..> MapDraftObstacle1061 : problem, problemTarget
 UseMapEditorSave1061 ..> MapLibraryService585 : POST/PUT /api/maps
 
+' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
+class MilitarySpendingYearModel1100 <<model>> {
+  +MILITARY_EXPENSE_CATEGORIES
+  +buildMilitarySpendingYear({ currentYear, turnsInYear, stateRows, militaryByTurn, ledgerSince })
+  +resolveMilitaryGdpPercent(amount, gdp)
+}
+class SimulationMilitarySpendingRepository1101 <<repository>> {
+  +loadMilitaryExpenseTotals(simulationId, fromTurn, toTurn): Map
+}
+class MilitarySpendingStatisticsService1102 <<service>> {
+  +loadMilitarySpendingYear(simulationId, turn, stateRows)
+}
+class StatisticsMilitarySpendingPanel1103 <<React>>
+class MilitarySpendingUi1104 <<UI module>> {
+  +buildMilitarySpendingRows(spending)
+  +formatCompactMoney(value)
+  +formatGdpShare(percent)
+  +resolveShareScale(rows)
+  +describeMilitarySpendingYear(spending)
+}
+SimulationStatisticsService --> MilitarySpendingStatisticsService1102 : militarySpending
+MilitarySpendingStatisticsService1102 --> SimulationMilitarySpendingRepository1101
+MilitarySpendingStatisticsService1102 --> MilitarySpendingYearModel1100
+SimulationMilitarySpendingRepository1101 ..> MilitarySpendingYearModel1100 : kategorije grupe Vojska
+StatisticsMilitarySpendingPanel1103 ..> MilitarySpendingUi1104
+StatisticsOverviewPanel500 --> StatisticsMilitarySpendingPanel1103 : militarySpending
 ' REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)
 class MarketScreenUi1050 <<module>> {
   +buildBuyerFacts(buyer)
@@ -13944,4 +13970,124 @@ TenderForm ..> UseInvalidFocus1051
 NegotiationCounterForm ..> UseInvalidFocus1051
 ArmyTenderPanel --> UseTenders1052
 MarketNegotiationsTab --> MarketScreenUi1050 : filter Otvoreni / Zatvoreni
+' REQ-SW-1140..1142: vidljivost vlade u egzilu za igraca (#547)
+class ExileVisibilityPolicy1140 <<shared>> {
+  +hidesExileGovernments(mode): fogOfWar
+  +resolveHiddenExileIds({mode, exileStateIds, ownIds}): Set
+  +isHiddenExileState(state, {mode, isOwn}): boolean
+}
+class ExileVisibilityRepository1140 {
+  +loadExileStateIdSet(simulationId): Set
+  +loadHiddenExileIds(simulationId, playerId): Set
+}
+class ExileVisibilityUi1142 <<frontend>> {
+  +listPlayerVisibleStates(states, {mode, ownsState})
+}
+ExileVisibilityRepository1140 --> ExileVisibilityPolicy1140
+ExileVisibilityUi1142 --> ExileVisibilityPolicy1140
+SimulationStatisticsService --> ExileVisibilityRepository1140 : getSimulationStatisticsRecord(simulationId, {playerId})
+SimulationReadRepository1142 --> ExileVisibilityRepository1140 : state.isExile
+SimulationStatesView1142 --> ExileVisibilityUi1142 : tabela, pretraga, plocice
+class SimulationReadRepository1142 {
+  +findSimulationById(simulationId): states[].isExile
+}
+class SimulationStatesView1142 <<frontend>> {
+  tabela Drzave bez tudjih vlada u egzilu (SP/MP)
+}
+' REQ-SW-1150..1152: magla rata za gerilske jedinice (#544)
+class GuerrillaFog1150 <<shared>> {
+  +GUERRILLA_DETECTION_RANGE = 1
+  +GUERRILLA_FOG_NOTE
+  +isGuerrillaUnit(unit): boolean
+  +isGuerrillaSpotted(unit, {spottingCells, alliedBattleIds}): boolean
+  +hideUnspottedGuerrillas({map, units, isAllied, alliedBattleIds}): units
+  +canSpotGuerrilla({map, guerrilla, spotters, alliedBattleIds}): boolean
+}
+' REQ-SW-1170..1173: napad na uočenu gerilsku jedinicu (#545)
+class GuerrillaAttackPolicy1170 <<shared>> {
+  +GUERRILLA_ATTACK_DENIED_MESSAGE
+  +GUERRILLA_NOT_SPOTTED_MESSAGE
+  +resolveGuerrillaAttackMode(relations, attackerStateId, guerrillaStateId): 'battle' | 'clash' | null
+  +isGuerrillaSpottedBy({grid, relations, attackerStateId, guerrilla, units, alliedBattleIds}): boolean
+  +resolveGuerrillaPursuitCell({grid, relations, attacker, target, units}): cell
+}
+class GuerrillaAttackTargetResolver1170 <<backend>> {
+  +resolveGuerrillaAttackTarget({simulationId, context, relations, armyStateId, targetRow, rows}): {target, cell}
+}
+class MovementUnitStep1171 <<backend>> {
+  -refreshAttackTarget(unit, context): boolean
+}
+class MapContextMenuUi1172 <<frontend>> {
+  +buildContextMenuItems(): "Napadni gerilu" za uočenu gerilu
+}
+GuerrillaAttackTargetResolver1170 --> GuerrillaAttackPolicy1170
+MovementUnitStep1171 --> GuerrillaAttackPolicy1170 : resolveGuerrillaPursuitCell
+GuerrillaAttackPolicy1170 --> GuerrillaFog1150 : canSpotGuerrilla
+class MapLegend1151 <<frontend>> {
+  objašnjenje magle rata sa GUERRILLA_FOG_NOTE
+}
+FogOfWar616 --> GuerrillaFog1150 : applyFogOfWar -> hideUnspottedGuerrillas
+MapLegend1151 --> GuerrillaFog1150
+
+
+' REQ-SW-1130 / REQ-SW-1131: podjela API-ja vojske i normalizacija sacuvanog stanja (#491)
+class ArmyApiRequest1130 <<module armyApiRequest.js>> {
+  +API_BASE_URL
+  +parseApiResponse(response, fallbackMessage)
+  +armyUrl(simulationId, armyId, suffix)
+  +postArmyAction(url, fallbackMessage, body?)
+}
+class ArmyWeaponStackApi1130 <<module armyWeaponStackApi.js>> {
+  +transferSimulationArmyWeaponStack()
+  +modernizeSimulationArmyWeaponStack()
+  +retireSimulationArmyWeaponStack()
+  +fetchSimulationWeaponModernizationPresets()
+}
+class ArmyStructureApi1130 <<module armyStructureApi.js>> {
+  +createSimulationArmyGroup() ... +disbandSimulationArmyUnit()
+  re-export radnji nad naoruzanjem
+}
+class TutorialProgressUi1131 <<module tutorialProgressUi.js>> {
+  +readProgress(simulationId) : null za ostecen zapis ili nepoznat status
+}
+class ContinueSimulationUi1131 <<module continueSimulationUi.js>> {
+  +pickContinueSimulation(list, lastId) : preskace prazne unose i GM partije
+}
+ArmyStructureApi1130 --> ArmyRequest1130
+ArmyStructureApi1130 ..> ArmyWeaponStackApi1130 : re-export
+ArmyWeaponStackApi1130 --> ArmyRequest1130
+' REQ-SW-1160 / REQ-SW-1161: neutralne vijesti o naoruzavanju vlade u egzilu (#546)
+class ChronicleExileNews1160 <<module>> {
+  +resolveSnapshotExileIds(snapshot): Set
+  +neutralizeExileMilitaryEvents(events, snapshot, turnNumber): Event[]
+}
+class ChronicleArmedGroupsTemplates1161 <<module>> {
+  +armedGroupsTemplates.armed_groups_sighted
+  +armedGroupsEventLinks(type, payload)
+}
+SimulationChronicleService238 --> ChronicleExileNews1160 : prije serija i upisa
+ChronicleTemplates241 --> ChronicleArmedGroupsTemplates1161
+' REQ-SW-1180..1183: depesa o penziji ministra i upozorenje pri imenovanju (#554)
+class MinisterRetirementPolicy1180 <<module shared/government>> {
+  +MINISTER_RETIRED_KIND = 'minister_retired'
+  +MINISTER_RETIREMENT_WARNING_TURNS = 3
+  +describeRetirementOutlook(graduatedTurn, turnNumber): { remainingTurns, warning, text }
+  +buildMinisterRetirementSummary(payload)
+  +describeMinisterRetirement(payload)
+}
+class MinisterRetirementRepository1181 <<repository>> {
+  +insertMinisterRetirementNotices(simulationId, turnNumber, vacated): number
+  -listRecipientStateIds(simulationId, stateIds): država igrača ili svaka u GM partiji
+}
+class RetirementNote1183 <<frontend>> {
+  +RetirementNote({ retirement })
+}
+TurnGovernment308 : +vacateRetiringPosts(retiring, postByEngineerId, stateByEngineerId): Vacated[]
+MinisterRetirementRepository1181 ..> MinisterRetirementPolicy1180
+MinisterRetirementRepository1181 ..> PendingDecisionRepository378 : insertPendingDecision
+CabinetDecisionExecutors681 ..> MinisterRetirementPolicy1180 : minister_retired -> pročitano
+GovernmentReadService308 ..> MinisterRetirementPolicy1180 : retirement kandidata i nosilaca
+GovernmentActionService308 ..> MinisterRetirementPolicy1180 : appointment / appointments
+PendingDecisionActions534 ..> MinisterRetirementPolicy1180 : Procitano
+RetirementNote1183 ..> MinisterRetirementPolicy1180
 @enduml

@@ -11,7 +11,7 @@ function buildCityColumns(thresholdPercent) {
     { key: 'population', label: 'Stanovnici', align: 'right', sortable: true, render: (city) => formatPopulation(city.population) },
     { key: 'kinPopulation', label: 'Sunarodnika', align: 'right', sortable: true, render: (city) => formatPopulation(city.kinPopulation) },
     { key: 'sharePercent', label: 'Udio', align: 'right', sortable: true, render: (city) => formatPercent(city.sharePercent) },
-    { key: 'uprising', label: 'Ustanak', render: (city) => (isAboveThreshold(city, thresholdPercent) ? 'Moze ustati' : '-') }
+    { key: 'uprising', label: 'Ustanak', render: (city) => (isAboveThreshold(city, thresholdPercent) ? 'Može ustati' : '-') }
   ];
 }
 
@@ -35,17 +35,17 @@ function KinMovementSection({ simulationId, record, form, busy, onFound, onFund 
       <KinMovementList simulationId={simulationId} record={record} busy={busy} onFund={onFund} />
       {record.foundBlocker ? <p className="ui-muted">{record.foundBlocker}</p> : (
         <>
-          <h4>1. Drzava dijaspore</h4>
+          <h4>1. Država dijaspore</h4>
           <p className="ui-muted">
-            Nova vlada ima jurisdikciju samo nad ovom drzavom: porez dijaspore, regrutacija, gerila i ustanak vaze samo tu.
-            Za svaku drzavu dijaspore mozes osnovati po jednu vladu u egzilu.
+            Nova vlada ima jurisdikciju samo nad ovom državom: porez dijaspore, regrutacija, gerila i ustanak važe samo tu.
+            Za svaku državu dijaspore možeš osnovati po jednu vladu u egzilu.
           </p>
-          {allHosts.length > 0 && hosts.length === 0 ? <p className="ui-muted">Svaka drzava dijaspore vec ima tvoju vladu u egzilu.</p> : null}
-          {allHosts.length === 0 ? <p className="ui-muted">Tvoja nacija ne zivi u drzavi druge titularne nacije.</p> : (
-            <div className="uprising-targets" role="radiogroup" aria-label="Drzava dijaspore">
+          {allHosts.length > 0 && hosts.length === 0 ? <p className="ui-muted">Svaka država dijaspore već ima tvoju vladu u egzilu.</p> : null}
+          {allHosts.length === 0 ? <p className="ui-muted">Tvoja nacija ne živi u državi druge titularne nacije.</p> : (
+            <div className="uprising-targets" role="radiogroup" aria-label="Država dijaspore">
               {allHosts.map((entry) => (
                 <button key={entry.stateId} type="button" role="radio" aria-checked={entry.stateId === hostId} disabled={busy || Boolean(entry.movementName)}
-                  title={entry.movementName ? `Vec ima vladu u egzilu ${entry.movementName}` : undefined}
+                  title={entry.movementName ? `Već ima vladu u egzilu ${entry.movementName}` : undefined}
                   className={`uprising-target ${entry.stateId === hostId ? 'selected' : ''}`}
                   style={{ '--target-color': entry.color ?? 'var(--ui-dim)' }} onClick={() => setHostId(entry.stateId)}>
                   <strong>{entry.name}</strong>
@@ -58,7 +58,7 @@ function KinMovementSection({ simulationId, record, form, busy, onFound, onFund 
           {host ? (
             <>
               <h4>2. Gradovi: {host.name}</h4>
-              <DataTable wrapClassName="kin-cities" label={`Sunarodnici u drzavi ${host.name}`} columns={buildCityColumns(record.majorityPercent)}
+              <DataTable wrapClassName="kin-cities" label={`Sunarodnici u državi ${host.name}`} columns={buildCityColumns(record.majorityPercent)}
                 rows={host.cities} emptyTitle="Nema gradova" />
             </>
           ) : null}

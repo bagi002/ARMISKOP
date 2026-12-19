@@ -105,6 +105,25 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   poteza strelicama (Home/End, Esc briše izbor) i prekidač „Tabela po potezima“ za preciznu usporedbu. Hronika čuva
   izabrano izdanje (`?turn=`) i filtere u adresi; traka čitača nudi „Novije / Starije izdanje“, a „Otvori hroniku“ u
   Središtu i „Arhiva hronike“ poslije poteza otvaraju baš to izdanje. Samo izdanje ostaje novinska strana.
+- **Izdvajanja za vojsku** (REQ-SW-1100..1105): Statistika → Pregled prikazuje za prethodnu završenu godinu koliko je
+  svaka država potrošila na vojsku (rashodi grupe „Vojska“) u milionima/milijardama EUR i kao procenat BDP-a (zbir
+  bruto prihoda poteza te godine). Godina ulazi u pregled tek kada se njen posljednji potez obračuna.
+- **Vlada u egzilu skrivena** (REQ-SW-1140..1142): u Samostalnoj i Mrežnoj igri tuđa vlada u egzilu (država bez
+  teritorije) ne pojavljuje se u tabeli Države ni u Statistici (Pregled, Države, Vojske, izdvajanja za vojsku). Svoju
+  državu u egzilu igrač i dalje vidi; GM i GM multiplayer vide sve države. Mehanike egzila se ne mijenjaju.
+- **Neutralne vijesti o naoružavanju u egzilu** (REQ-SW-1160, REQ-SW-1161): hronika ne pominje vladu u egzilu (ni
+  ustaničku) kad jača njena vojska. Umjesto toga objavljuje „Primijećene naoružane grupe“ ili „Zabilježen šverc
+  naoružanja“ na području država koje drže njene okupirane gradove (uz do tri grada). Ostale vojne vijesti o njoj
+  (gubici, rasformiranje, rangiranje vojske) se ne objavljuju; vijest o ustanku ostaje javna.
+- **Magla rata za gerilu** (REQ-SW-1150..1152): u Samostalnoj i Mrežnoj igri tuđa gerilska jedinica se na mapi i u
+  odgovorima API-ja vidi samo kada je na istom ili susjednom polju kao tvoja jedinica ili kada se bori u tvojoj bitki.
+  Matična država (vlasnik, osnivač ili sponzor vlade u egzilu) svoju gerilu vidi uvijek; GM i GM multiplayer vide sve.
+  Pravilo je u `shared/map/guerrillaFog.js`, a legenda mape ga objašnjava uz maglu rata.
+- **Napad na uočenu gerilu** (REQ-SW-1170..1173): desni klik na uočenu tuđu gerilsku jedinicu nudi „Napadni gerilu“.
+  Napada država u ratu sa vladom u egzilu (ishod je obična bitka) ili država na čijoj teritoriji gerila djeluje, i bez
+  rata (ishod je okršaj sa postojećim gubicima i povlačenjem). Skrivena gerila se u Samostalnoj i Mrežnoj igri ne može
+  napasti; jedinice prate gerilu dok je vide, a kada izmakne, staju na zadnjem poznatom polju. Pravila su u
+  `shared/movement/guerrillaAttackPolicy.js`.
 - Stranica grada (REQ-SW-635): DossierHeader + GameTabs (Pregled, Fabrike, Univerziteti, Infrastruktura), liste fabrika i univerziteta kao DataTable sa izborom reda,
   GamePanel paneli sa odlukama (gradnja, nivo, ulaganje sa cijenom) i SVG trake zaposlenosti i XP-a
 - Vojska u stilu igre (REQ-SW-588, REQ-SW-626): lista vojski kao sortabilna tabela sa sazetkom; dosije vojske
@@ -256,6 +275,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       prečice ne reaguju dok kucaš u polje
     - **Esc** zatvara najviši otvoreni dijalog ili bočnu fioku. Kada nema otvorenog panela, otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i kreira **GitHub Issue** preko `POST /api/feedback`, REQ-SW-636/724; vidi `CONTRIBUTING.md`), Podešavanja (tema, kretanje i prečice), Promijeni igrača (MP), Učitaj partiju, Glavni meni; nacrt prijave ostaje dok je pauza otvorena, a fokus se po zatvaranju vraća otvaraču (REQ-SW-1092)
     - **First-play tutorijal** (REQ-SW-682..684): pri prvom ulasku u partiju (ovaj pregledac je jos nije otvarao) nudi se vođeni spotlight obilazak Sredista, HUD-a, komandne trake i glavnih ekrana; odabir se pamti u localStorage po partiji; ModeGuide (pravila moda) ostaje odvojen
+    - **Partije iz starijih verzija** (REQ-SW-1131): stari linkovi (`?tab=education`, stari `?view=` ekonomije, `/economy`, `/my-state`) i zapisi u localStorage (posljednja partija, tutorijal, tema, kretanje) padaju na važeće vrijednosti; oštećen zapis tutorijala znači da se tutorijal ponovo nudi. Sistemsko smanjeno kretanje gasi animacije u cijeloj igri, kao i izbor iz Podešavanja (REQ-SW-1132)
     - **Feedback board** (REQ-SW-639): `http://localhost:3001/feedback-board/` (ispisuje `./start.sh`) — lista otvorenih GitHub Issues + legacy MD arhiva. Tiketi: https://github.com/bagi002/ARMISKOP/issues
     - posle poteza ekran sam ucitava nove podatke, bez osvjezavanja stranice
   - slojem **"igraj kao drzava"** (REQ-SW-573): u svakom modu sa igracima (GM multiplayer, Single player, Multiplayer)
@@ -1360,6 +1380,12 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   AI bira ministre i premijera kojima je do penzije ostalo bar 12 poteza, ako takvih ima.
 - Na funkciju se imenuje inzenjer koji **radi u toj drzavi**. Ministar napusta fabriku i trziste rada, ne seli se
   i ne skuplja fabricko iskustvo; plate nema. Razresenje ga vraca na trziste, penzija oslobadja funkciju.
+- **Penzija ministra** (REQ-SW-1180..1183, Issue #554): ministar odlazi u penziju posle 40 poteza karijere, kao svaki
+  inženjer (pravilo se ne mijenja). Kad funkcija ostane upražnjena zbog penzije, država igrača dobija depešu u tabu
+  Vlada i u ladici depeša (ime, funkcija, razlog) sa dugmetom „Procitano“; u GM partiji depešu dobija svaka država.
+  Pri imenovanju i rekonstrukciji svaki kandidat prikazuje „Do penzije: N poteza“, a kandidat kome su ostala najviše
+  3 poteza ima upozorenje (imenovanje je i dalje dozvoljeno). Ministar pred penzijom na kartici kabineta nosi oznaku
+  „Penzija za N“.
 - Svaki inzenjer ima jedan perk zauvek (19 perkova po ministarstvima), nivo 1-10. Prelaz L -> L+1 trazi 20*L perk XP;
   po potezu: ministar u ministarstvu svog perka +10, premijer +8, ministar u drugom ministarstvu +4, rad u fabrici +1.
 - Snaga perka je `1 - e^(-L/4)`. Ministar bez perka svog ministarstva daje 1/3 osnovnog perka ministarstva.

@@ -30,8 +30,8 @@ function StatePeopleTab({ simulationId, record, statistics }) {
           <Chip tone={risk ? 'red' : 'green'}>{risk ? 'Rizik odliva mozgova' : 'Nema upozorenja na odliv'}</Chip>
           <span>Univerziteti: <strong>{education?.universityCount ?? 0}</strong></span>
         </div>
-        <p className="ui-muted">{risk ? 'Inzenjeri mogu otici u bogatije ili obrazovanije drzave. ' : ''}
-          Univerzitet se gradi na stranici izabranog grada, gdje su prikazani cijena i budzet obrazovanja.</p>
+        <p className="ui-muted">{risk ? 'Inženjeri mogu otići u bogatije ili obrazovanije države. ' : ''}
+          Univerzitet se gradi na stranici izabranog grada, gdje su prikazani cijena i budžet obrazovanja.</p>
         {available.length ? <div className="state-section-actions">
           <label>Grad za univerzitet <select value={selected.id} onChange={(event) => {
             const next = new URLSearchParams(searchParams);
@@ -43,7 +43,7 @@ function StatePeopleTab({ simulationId, record, statistics }) {
           <GameButton to={`${path}${path.includes('?') ? '&' : '?'}tab=universities`}>Otvori univerzitet</GameButton>
         </div> : <EmptyState title="Nema dostupnog grada" message="Za univerzitet je potreban neokupiran grad kojem imaš pristup." />}
       </GamePanel>
-      <div className="state-section-columns" aria-label="Izvjestaj o narodu">
+      <div className="state-section-columns" aria-label="Izvještaj o narodu">
         <StatePeoplePanel simulationId={simulationId} state={state} nationalities={nationalities} gdp={education?.gdp} />
         <StateEducationCard simulationId={simulationId} stateId={state.id} education={education} />
       </div>

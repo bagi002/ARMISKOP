@@ -22,7 +22,7 @@ function CityName({ city, simulationId, canOpen, cityHref }) {
       {!canOpen ? <Chip>Samo pregled</Chip> : null}
       {city.isCapital ? <Chip tone="gold">Glavni</Chip> : null}
       {city.isOccupied ? <Chip tone="red" title={occupationTitle(city)}>{occupationBadgeLabel(city, { short: true })}</Chip> : null}
-      {city.decliningFactoryCount > 0 ? <Chip tone="red" title="Fabrike koje bez ulaganja sledeceg poteza padaju nivo">{city.decliningFactoryCount} pada</Chip> : null}
+      {city.decliningFactoryCount > 0 ? <Chip tone="red" title="Fabrike koje bez ulaganja sljedećeg poteza padaju nivo">{city.decliningFactoryCount} pada</Chip> : null}
     </span>
   );
 }
@@ -64,7 +64,7 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
       },
       lastChange: (city) => (
         <span className={city.lastChange > 0 ? 'is-positive' : city.lastChange < 0 ? 'is-negative' : undefined}
-          title={`rodjeno ${formatPopulation(city.lastBirths)} · umrlo ${formatPopulation(city.lastDeaths)} · migracija ${city.lastMigration > 0 ? '+' : ''}${formatPopulation(city.lastMigration)}`}>
+          title={`rođeno ${formatPopulation(city.lastBirths)} · umrlo ${formatPopulation(city.lastDeaths)} · migracija ${city.lastMigration > 0 ? '+' : ''}${formatPopulation(city.lastMigration)}`}>
           {city.lastChange > 0 ? '+' : ''}{formatPopulation(city.lastChange)}
         </span>
       )

@@ -55,7 +55,7 @@
   font: inherit;
   font-size: 0.82rem;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .un-palette-item:hover:not(:disabled) {

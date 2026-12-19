@@ -1,4 +1,5 @@
 import { GameButton } from '../../ui';
+import RetirementNote from '../RetirementNote';
 
 // Rekonstrukcija vlade (REQ-SW-777, REQ-SW-917): igrac bira kandidate po resorima kao pri imenovanju ministra,
 // izmjene ostaju nacrt i primjenjuju se jednom potvrdom. Razmak izmedju rekonstrukcija drzi server.
@@ -33,6 +34,7 @@ function CabinetReshuffle({ record, government, reshuffle }) {
               <li key={post}>
                 <strong>{labelOf(post)}</strong>: {holder?.fullName} → {candidate.fullName}{' '}
                 <GameButton variant="ghost" size="small" disabled={government.busy} onClick={() => reshuffle.remove(post)}>Ukloni</GameButton>
+                {candidate.retirement?.warning ? <RetirementNote retirement={candidate.retirement} /> : null}
               </li>
             );
           })}

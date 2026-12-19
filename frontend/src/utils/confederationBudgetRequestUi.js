@@ -61,10 +61,10 @@ function togglePot(selected, pot) {
   return REQUEST_POTS.filter((entry) => next.includes(entry));
 }
 
-const BUDGET_REQUEST_RULES_NOTE = 'Preporuka samo obavjestava republiku koliko KF smanjuje svoja ulaganja i koliko budzeta '
-  + 'KF preporucuje po kasama; republika je ne prihvata niti odbija i nema posljedica na odnos. AI premijer republike je '
-  + `uvazava dok vazi. Poslije jednog ciklusa KF samo biljezi da li republika slijedi preporuku (rast bar ${BUDGET_COMPLIANCE.raisePerPot} `
-  + 'poen po kasi ili preporuceni nivo).';
+const BUDGET_REQUEST_RULES_NOTE = 'Preporuka samo obavještava republiku koliko KF smanjuje svoja ulaganja i koliko budžeta '
+  + 'KF preporučuje po kasama; republika je ne prihvata niti odbija i nema posljedica na odnos. Vlada republike je '
+  + `uvažava dok važi. Poslije jednog ciklusa KF samo bilježi da li republika slijedi preporuku (rast bar ${BUDGET_COMPLIANCE.raisePerPot} `
+  + 'poen po kasi ili preporučeni nivo).';
 
 // Smanjenja ulaganja KF kao kratke oznake: "Infrastruktura -75%".
 function describeKfCutChips(kfCuts) {

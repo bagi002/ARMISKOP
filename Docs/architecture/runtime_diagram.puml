@@ -6515,6 +6515,23 @@ end
 EditorPlayer1060 -> Workspace1060 : Esc (u polju: skida fokus; inače izlaz)
 Workspace1060 -> EditorPlayer1060 : nesačuvane izmjene -> "Izaći bez čuvanja?"
 
+newpage Izdvajanja za vojsku prethodne godine (#526, REQ-SW-1100..1105)
+actor "Igrač" as Player526
+participant "SimulationStatisticsPage\n/ StatisticsOverviewPanel" as Stats526
+participant "StatisticsMilitarySpendingPanel" as Panel526
+participant "simulationStatisticsService" as Service526
+participant "militarySpendingStatisticsService" as Military526
+participant "simulationMilitarySpendingRepository" as Repo526
+Player526 -> Stats526 : Statistika -> Pregled
+Stats526 -> Service526 : GET /simulations/:id/statistics
+Service526 -> Service526 : listStateTurnStats (samo zatvoreni potezi)
+Service526 -> Military526 : loadMilitarySpendingYear(simulationId, turn, stateRows)
+Military526 -> Repo526 : vojni rashodi (grupa Vojska) po državi i potezu godine
+Military526 -> Military526 : buildMilitarySpendingYear: godina = tekuća - 1,\niznos, BDP (zbir bruto prihoda), % BDP-a
+Military526 --> Service526 : militarySpending { year, hasData, turnCount, states }
+Service526 --> Stats526 : record + militarySpending
+Stats526 -> Panel526 : spending
+Panel526 --> Player526 : tabela % BDP-a, iznos (mil./mlrd. EUR), BDP;\nprazno stanje dok prva godina ne završi
 == REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market i tenderi u varijanti Stab (#486) ==
 actor "Igrac" as P1050
 participant "SimulationMarketView" as Market1050
@@ -6541,4 +6558,109 @@ P1050 -> Tenders1050 : Izaberi ponudu / Otkazi tender (potvrda igre)
 Tenders1050 -> Api1050 : award / cancel
 Api1050 --> Tenders1050 : tender (novi status)
 Tenders1050 --> P1050 : tender ostaje izabran, filter prati status; raspored isporuke (REQ-SW-301) ili fokus na naslov
+newpage Vlada u egzilu skrivena iz tabele država i statistike (#547, REQ-SW-1140..1142)
+actor "Igrač (Samostalna / Mrežna igra)" as Player547
+participant "SimulationStatisticsPage" as StatsPage547
+participant "simulationStatisticsService" as Stats547
+participant "exileVisibilityRepository" as Repo547
+participant "SimulationStatesView" as StatesView547
+participant "findSimulationById" as Read547
+Player547 -> StatsPage547 : Statistika
+StatsPage547 -> Stats547 : GET /simulations/:id/statistics (x-player-id)
+Stats547 -> Repo547 : loadHiddenExileIds(simulationId, playerId)
+Repo547 -> Repo547 : mod bez fogOfWar: prazan skup;\ninače vlade u egzilu bez igračevih država
+Repo547 --> Stats547 : skrivene države
+Stats547 --> StatsPage547 : države, vojske, nacionalnosti i izdvajanja bez skrivenih
+Player547 -> StatesView547 : Države
+StatesView547 -> Read547 : GET /simulations/:id
+Read547 --> StatesView547 : states[].isExile
+StatesView547 -> StatesView547 : listPlayerVisibleStates(states, {mode, ownsState})
+StatesView547 --> Player547 : tabela i pločice bez tuđih vlada u egzilu
+newpage Magla rata za gerilske jedinice (#544, REQ-SW-1150..1152)
+actor "Igrač (Samostalna / Mrežna igra)" as Player544
+participant "mapFogService / mapFogActionService" as FogApi544
+participant "fogOfWar (shared)" as Fog544
+participant "guerrillaFog (shared)" as Guerrilla544
+Player544 -> FogApi544 : GET /map ili naredba jedinici (x-player-id)
+FogApi544 -> FogApi544 : mod bez fogOfWar (GM / GM MP): pun zapis
+FogApi544 -> Fog544 : applyFogOfWar({ ownIds, sponsoredIds, units, battles })
+Fog544 -> Fog544 : vidokrug (teritorija, jedinice, baze, bitke)
+Fog544 -> Guerrilla544 : hideUnspottedGuerrillas({ isAllied, alliedBattleIds })
+Guerrilla544 -> Guerrilla544 : polja mojih jedinica + susjedi (1 korak)
+Guerrilla544 --> Fog544 : bez tuđe gerile van tih polja i van mojih bitaka
+Fog544 -> Fog544 : filterUnitsByVision (formacija samo uz vidljivu jedinicu)
+Fog544 --> FogApi544 : units, airBases, battles, fog
+FogApi544 --> Player544 : mapa bez skrivene gerile; matična država vidi svoju gerilu
+newpage Napad na uočenu gerilsku jedinicu (#545, REQ-SW-1170..1173)
+actor "Igrač" as Player545
+participant "Mapa (mapContextMenuUi)" as Menu545
+participant "orderTargetResolver" as Order545
+participant "guerrillaAttackTargetResolver" as Target545
+participant "guerrillaAttackPolicy (shared)" as Policy545
+participant "Obračun kretanja" as Move545
+Player545 -> Menu545 : desni klik na uočenu gerilu
+Menu545 -> Order545 : attack { targetGroupId }
+Order545 -> Target545 : meta ima is_guerrilla
+Target545 -> Policy545 : resolveGuerrillaAttackMode
+alt treća država (nije u ratu, nije jurisdikcija)
+  Target545 --> Player545 : GUERRILLA_ATTACK_DENIED_MESSAGE
+else SP/MP i meta nije uočena
+  Target545 -> Policy545 : isGuerrillaSpottedBy (isto/susjedno polje ili bitka strane)
+  Target545 --> Player545 : GUERRILLA_NOT_SPOTTED_MESSAGE
+else prihvaćeno
+  Target545 --> Order545 : target { groupId, guerrilla, attackMode, guerrillaFog }
+end
+loop svaki korak kretanja
+  Move545 -> Policy545 : resolveGuerrillaPursuitCell
+  Policy545 --> Move545 : trenutna ćelija gerile dok je uočena, inače zadnja poznata
+end
+Move545 -> Move545 : ista ćelija: bitka (rat) ili okršaj jurisdikcije (REQ-SW-699)
+
+
+== REQ-SW-1131 / REQ-SW-1132: partija iz starije verzije i smanjeno kretanje (#491) ==
+actor "Igrac" as P1131
+participant "Glavni meni / Moje drzave" as Shell1131
+participant "continueSimulationUi / tutorialProgressUi" as Store1131
+participant "resolve* (URL)" as Url1131
+participant "ui-tokens.css" as Css1132
+P1131 -> Shell1131 : Nastavi (localStorage iz starije verzije)
+Shell1131 -> Store1131 : readLastSimulationId, readProgress
+Store1131 --> Shell1131 : obrisana / GM / ostecena vrijednost -> najnovija partija za igru, tutorijal se nudi
+P1131 -> Shell1131 : stari link (?tab=education, ?view=income, /economy, /my-state)
+Shell1131 -> Url1131 : normalizacija
+Url1131 --> Shell1131 : Narod, Tok novca + prihodi, Gradovi, Moja drzava
+P1131 -> Css1132 : sistem trazi smanjeno kretanje
+Css1132 --> P1131 : bez animacija i prelaza u cijeloj igri (isto kao data-motion=reduced)
+newpage Neutralne vijesti o naoružavanju vlade u egzilu (#546, REQ-SW-1160, REQ-SW-1161)
+participant "simulationChronicleService\ngenerateChronicleEdition" as Chron546
+participant "chronicleExileNews" as Exile546
+participant "chronicleTemplates\n(chronicleArmedGroupsTemplates)" as Tpl546
+Chron546 -> Chron546 : snimak + događaji izdanja (izvori i poređenje snimaka)
+Chron546 -> Exile546 : neutralizeExileMilitaryEvents(events, snapshot, turnNumber)
+Exile546 -> Exile546 : vlade u egzilu = države bez ćelija mape (bez pripojenih)
+Exile546 -> Exile546 : jačanje vojske -> armed_groups_sighted po području\n(države koje drže okupirane gradove, do 3 grada)
+Exile546 -> Exile546 : gubici, rasformiranje i rangiranje vojske -> izostavljeni
+Exile546 --> Chron546 : javni događaji bez vlade u egzilu
+Chron546 -> Chron546 : serije, upis događaja, sklapanje izdanja
+Chron546 -> Tpl546 : renderChronicleStory(armed_groups_sighted)
+Tpl546 --> Chron546 : "Primijećene naoružane grupe" / "Zabilježen šverc naoružanja"
+newpage Penzija ministra: depeša i upozorenje pri imenovanju (#554, REQ-SW-1180..1183)
+actor "Igrač" as Player554
+participant "applyTurnEducationMutations" as Edu554
+participant "turnGovernment\nvacateRetiringPosts" as Gov554
+participant "ministerRetirementRepository" as Notice554
+participant "pendingDecision" as Pend554
+participant "Vlada (CandidatePicker)" as Ui554
+participant "governmentActionService" as Act554
+Edu554 -> Gov554 : penzionisani (potez - graduatedTurn >= 40)
+Gov554 --> Edu554 : upražnjena mjesta { stateId, post, engineer }
+Edu554 -> Notice554 : insertMinisterRetirementNotices
+Notice554 -> Notice554 : primalac = država igrača (SP/MP) ili svaka država (GM)
+Notice554 -> Pend554 : minister_retired (ime, funkcija, razlog)
+Pend554 --> Player554 : depeša u tabu Vlada i ladici -> Procitano
+Player554 -> Ui554 : Imenuj (izbor kandidata)
+Ui554 --> Player554 : "Do penzije: N poteza" / upozorenje kad je N <= 3
+Player554 -> Act554 : POST /government/appoint
+Act554 --> Ui554 : vlada + appointment { remainingTurns, warning, text }
+Ui554 --> Player554 : poruka o imenovanju sa upozorenjem
 @enduml

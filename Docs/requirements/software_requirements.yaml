@@ -17550,6 +17550,71 @@
     ručne geografije postaju more) i "Vratiti generisani kontinent?". Zatvaranje kartice sa nesačuvanim izmjenama traži
     potvrdu pregledača. Backend i format sačuvane mape se ne mijenjaju.
 
+- id: REQ-SW-1100
+  name: Izdvajanja za vojsku — prethodna završena godina
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #526. Statistika prikazuje koliko je svaka država izdvojila za vojsku u prethodnoj završenoj
+    kalendarskoj godini (tekuća godina simulacije - 1). Ulaze samo obračunati potezi te godine (snimci
+    simulation_state_turn_stats prije poteza u toku), pa se godina prikazuje tek kada se njen posljednji
+    potez obračuna i simulacija pređe u sljedeću godinu. U prvoj godini partije pregleda nema
+    (hasData = false) i prikazuje se prazno stanje sa objašnjenjem.
+
+- id: REQ-SW-1101
+  name: Izdvajanja za vojsku — iznos i procenat BDP-a
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #526. Iznos za vojsku je zbir rashoda grupe "Vojska" iz knjige rashoda (REQ-SW-262: nabavka,
+    kupovina i modernizacija naoružanja, održavanje naoružanja, plate vojnika, izgradnja i održavanje
+    vazduhoplovnih baza) za poteze te godine. BDP godine je zbir bruto prihoda poteza (kolona income,
+    ista osnova kao BDP po stanovniku). Procenat BDP-a = iznos / BDP * 100; bez prihoda procenat je null.
+    Potezi prije početka knjige rashoda (expense_ledger_since_turn) ne daju iznos, a država sa potezima
+    bez evidencije prihoda ili rashoda označena je kao nepotpuna (isPartial).
+
+- id: REQ-SW-1102
+  name: Izdvajanja za vojsku — backend sloj
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #526. GET /simulations/:id/statistics vraća polje militarySpending { year, hasData, turnCount,
+    turnsInYear, firstTurn, lastTurn, states: [{ id, name, color, isConfederation, amount, gdp, gdpPercent,
+    isPartial }] }. Zbir računa čist model militarySpendingYearModel (buildMilitarySpendingYear), vojne
+    rashode po državi i potezu čita simulationMilitarySpendingRepository, a spaja ih
+    militarySpendingStatisticsService; nova tabela nije potrebna.
+
+- id: REQ-SW-1103
+  name: Izdvajanja za vojsku — panel u Pregledu statistike (Atlas)
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #526. Kartica "Pregled" stranice Statistika (REQ-SW-1080) dobija panel "Izdvajanja za vojsku u
+    N. godini" (StatisticsMilitarySpendingPanel) sa DataTable kolonama Država, % BDP-a (vrijednost i
+    traka srazmjerna najvećem procentu, traka je samo ukras uz tekst), Za vojsku i BDP (bruto prihod);
+    podrazumijevano sortiranje po % BDP-a opadajuće, sortiranje klikom na zaglavlje. Panel ne zavisi od
+    izabranog perioda. Napomena objašnjava šta ulazi u vojne rashode i BDP, a zvjezdica označava
+    nepotpunu evidenciju; koriste se isključivo --ui-* tokeni.
+
+- id: REQ-SW-1104
+  name: Izdvajanja za vojsku — format iznosa
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #526. militarySpendingUi.js prikazuje iznos u milijardama ("1,25 mlrd. EUR") ili milionima
+    ("12,4 mil. EUR"), a manje iznose punim brojem; puni iznos je u title. Procenat se prikazuje sa jednom
+    decimalom ("3,5 %"), a vrijednost koje nema kao "—". Opis navodi godinu i, kada partija ne pokriva
+    sve poteze te godine, "Partija pokriva X od Y poteza te godine".
+
+- id: REQ-SW-1105
+  name: Izdvajanja za vojsku — testovi
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #526. backend/test/militarySpendingStatistics.test.js provjerava: izbor prethodne godine i
+    izostavljanje godine u toku, zbir vojnih rashoda bez nevojnih kategorija, procenat BDP-a, prvu
+    godinu bez podataka, poteze prije knjige rashoda, polje militarySpending u
+    getSimulationStatisticsRecord i format milion/milijarda/procenat u militarySpendingUi.js.
 - id: REQ-SW-1050
   name: Vojni market, tenderi i pregovori u varijanti Štab (lista i detalj)
   status: In Review
@@ -17609,3 +17674,257 @@
     (vojska, raspisan, broj ponuda, rok isporuke i kriterijumi) su činjenice detalja. Panel tendera u nabavci vojske
     koristi istu formu i detalj sa istim stanjima. Automatski izbor na kraju poteza, ocjena i rangiranje ponuda se
     ne mijenjaju.
+
+- id: REQ-SW-1140
+  name: Pravilo vidljivosti vlade u egzilu za igrača
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #547 (podjela #506). Vlada u egzilu je država bez ijedne ćelije teritorije na mapi (resolveExileStateIds,
+    bez konfederacija, UN-a i pripojenih država). Čisto pravilo shared/game/exileVisibility.js: hidesExileGovernments(mode)
+    je tačno samo u modovima sa sposobnošću fogOfWar (Samostalna i Mrežna igra); resolveHiddenExileIds({ mode,
+    exileStateIds, ownIds }) vraća vlade u egzilu koje igrač ne vidi, a to su sve osim njegovih država;
+    isHiddenExileState(state, { mode, isOwn }) isto pravilo primjenjuje na zapis države sa poljem isExile. GM i GM
+    multiplayer vide sve države. Pravilo ne mijenja mehanike egzila (porez dijaspore, gerila, ustanak, jurisdikcija).
+
+- id: REQ-SW-1141
+  name: Statistika bez vlade u egzilu za igrača
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #547. GET /simulations/:id/statistics prima igrača iz zaglavlja x-player-id (request.multiplayer.playerId)
+    i preko exileVisibilityRepository.loadHiddenExileIds(simulationId, playerId) izostavlja skrivene vlade u egzilu iz
+    serija država, vojski (po stateId), nacionalnosti i izdvajanja za vojsku (militarySpending). Igračeva država u
+    egzilu ostaje vidljiva; bez igrača u Samostalnoj ili Mrežnoj igri skrivene su sve vlade u egzilu. Kartice
+    Pregled, Države i Vojske i brojači na karticama prikazuju samo vidljive države; GM dobija pun zapis.
+
+- id: REQ-SW-1142
+  name: Tabela država bez vlade u egzilu za igrača
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #547. Zapis simulacije (findSimulationById, GET /simulations/:id i odgovori izmjena) za svaku državu vraća
+    isExile (exileVisibilityRepository.loadExileStateIdSet). Stranica Države (SimulationStatesView) preko
+    listPlayerVisibleStates (frontend/src/utils/exileVisibilityUi.js) izostavlja tuđe vlade u egzilu iz tabele,
+    pretrage, brojača „X od Y država“ i pločica Države / Konfederacije / Članice u Samostalnoj i Mrežnoj igri;
+    svoja država u egzilu i dalje se vidi i otvara. Transfer budžeta i pregled dugova koriste sve države, pa se tok
+    igre ne mijenja.
+
+- id: REQ-SW-1160
+  name: Hronika ne otkriva vladu u egzilu u vojnim vijestima
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #546 (podjela #506). Dopuna REQ-SW-277. Na jednom mjestu, u generateChronicleEdition prije serija i upisa
+    događaja, chronicleExileNews.neutralizeExileMilitaryEvents(events, snapshot, turnNumber) obrađuje sve događaje
+    izdanja. Vlada u egzilu je država iz snimka hronike koja nije u controlledStateIds i nije pripojena
+    (unifiedStateIds); snimak bez mape nema egzil. Vijesti o jačanju njene vojske (arsenal_buildup, army_formed,
+    units_activated, army_growth) zamjenjuju se jednim događajem armed_groups_sighted po području, bez ID-ja i imena
+    vlade u egzilu. Ostale vojne vijesti u kojima je vlada u egzilu država ili prethodnik (arsenal_losses,
+    army_disbanded, army_decline, category_leader, turn_top_growth i leader_change za armyPoints) se ne objavljuju.
+    Nevojne vijesti i vijest o ustanku ostaju iste. Pravilo važi u svim modovima jer je hronika javna; mehanike
+    egzila, tabele i statistika se ne mijenjaju.
+
+- id: REQ-SW-1161
+  name: Neutralna vijest o naoružanim grupama i švercu naoružanja
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #546. Događaj armed_groups_sighted (rubrika "Ratovi", važnost 35) nosi područje djelovanja: države koje
+    drže okupirane gradove vlade u egzilu (occupiedFromStateId) i do tri najveća takva grada. Šablon
+    chronicleArmedGroupsTemplates daje naslov "Zabilježen šverc naoružanja: <područje>" (rast arsenala) ili
+    "Primijećene naoružane grupe: <područje>" (nova vojska, aktivirane jedinice, rast vojske), telo "Na području
+    države X ..." bez pominjanja vlade u egzilu i detalj "Područje: <gradovi>". Bez okupiranih gradova vijest govori
+    o okupiranim teritorijama. Linkovi vode samo ka državama područja. Više vlada u egzilu na istom području daje
+    jednu vijest.
+
+- id: REQ-SW-1150
+  name: Magla rata za gerilske jedinice
+  status: In Review
+  refines: REQ-040
+  description: >
+    Issue #544 (podjela #506). Dopuna REQ-SW-616 i REQ-SW-803. U modovima sa sposobnošću fogOfWar (Samostalna i
+    Mrežna igra) tuđa gerilska jedinica (isGuerrilla, REQ-SW-698) se ne vidi iz običnog vidokruga, nego samo kada je
+    na istom ili susjednom polju (GUERRILLA_DETECTION_RANGE = 1 korak heksa) kao neka jedinica igračeve strane ili
+    kada je angažovana u bitki u kojoj igračeva strana učestvuje. Igračeva strana su njegove države, njihova
+    konfederacija i članice, vlade u egzilu koje je osnovao ili sponzorisao i jedinice kojima komanduje; matična
+    (formirana) država zato svoju gerilu vidi uvijek. Skrivena gerila se ne šalje i ne crta, a njena formacija ostaje
+    samo ako joj je vidljiva neka druga jedinica. GM i GM multiplayer vide sve. Pravilo ne mijenja napad, okršaje,
+    ustanak ni druga pravila egzila.
+
+- id: REQ-SW-1151
+  name: Zajedničko pravilo magle za gerilu u shared modulu
+  status: In Review
+  refines: REQ-040
+  description: >
+    Issue #544. Čisto pravilo je u shared/map/guerrillaFog.js (izvoz i kroz shared/map/index.js):
+    hideUnspottedGuerrillas({ map, units, isAllied, alliedBattleIds }) uklanja neuočene tuđe gerilske jedinice,
+    isGuerrillaSpotted(unit, { spottingCells, alliedBattleIds }) odlučuje za jednu jedinicu, a GUERRILLA_FOG_NOTE je
+    opis pravila. applyFogOfWar (shared/map/fogOfWar.js) ga primjenjuje prije običnog filtera vidokruga, pa ga
+    koriste mapFogService (GET /map) i mapFogActionService (odgovori naredbi jedinicama, vazduhoplovnih baza i
+    jedinica poslatih savezniku). Legenda mape (MapLegend) u objašnjenju magle rata prikazuje GUERRILLA_FOG_NOTE iz
+    istog modula.
+
+- id: REQ-SW-1152
+  name: Testovi magle rata za gerilu
+  status: In Review
+  refines: REQ-040
+  description: >
+    Issue #544. backend/test/guerrillaFog544.test.js provjerava: tuđa gerila u vidokrugu, ali dalje od susjednog
+    polja, je skrivena zajedno sa formacijom; gerila na istom ili susjednom polju i gerila u bitki igračeve strane se
+    vide; obična tuđa jedinica i dalje prati običan vidokrug; matična država, osnivač i sponzor uvijek vide svoju
+    gerilu; servis magle u Samostalnoj igri skriva udaljenu gerilu igraču i posmatraču, a GM vidi sve.
+
+- id: REQ-SW-1170
+  name: Napad na uočenu gerilsku jedinicu
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #545 (podjela #506). Dopuna REQ-SW-347 i REQ-SW-1150. Naredba "Napadni" sa metom gerilske jedinice
+    (isGuerrilla, REQ-SW-698) prihvata se kada vojska pripada državi u ratu sa vladom u egzilu te gerile (ishod je
+    obična bitka susreta na istoj ćeliji, REQ-SW-353 i REQ-SW-699) ili državi jurisdikcije na čijoj teritoriji gerila
+    djeluje i bez rata (ishod je okršaj na istoj ćeliji sa postojećim gubicima, povlačenjem i padom odnosa,
+    REQ-SW-699). Ranije je država jurisdikcije bila odbijena jer nije u ratu sa vladom u egzilu. Ostalim državama
+    naredba se odbija porukom GUERRILLA_ATTACK_DENIED_MESSAGE. U modovima sa maglom rata (Samostalna i Mrežna igra)
+    meta mora biti uočena po pravilu REQ-SW-1150: jedinica država napadača (resolveOwnStates) na istom ili susjednom
+    polju ili gerila u bitki te strane; inače se naredba odbija porukom GUERRILLA_NOT_SPOTTED_MESSAGE, pa se skrivena
+    gerila ne može napasti ni slanjem ID-ja mimo mape. GM i GM multiplayer vide sve, pa uslov uočavanja ne važi.
+    Napad na ćeliju ("Napadni" na polje) i "Kreni" ostaju po starom.
+
+- id: REQ-SW-1171
+  name: Praćenje uočene gerile tokom kretanja
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #545. Cilj naredbe napada na gerilu nosi target { groupId, cell, guerrilla: true, attackMode
+    ('battle' | 'clash'), guerrillaFog }. Pri svakom koraku kretanja (movementUnitStep.refreshAttackTarget) napad sa
+    guerrillaFog = true prati trenutnu ćeliju gerile samo dok je strana napadača uočava
+    (resolveGuerrillaPursuitCell); kada gerila izmakne, jedinica ide na zadnju poznatu ćeliju i tamo čeka sa
+    naredbom napada, pa nastavlja čim je gerila ponovo uočena. Bez magle rata napad prati gerilu kao svaku jedinicu.
+    Pravila su u shared/movement/guerrillaAttackPolicy.js (resolveGuerrillaAttackMode, isGuerrillaSpottedBy,
+    resolveGuerrillaPursuitCell), a uočavanje koristi canSpotGuerrilla iz shared/map/guerrillaFog.js; provjera
+    naredbe je u backend/src/repositories/movement/guerrillaAttackTargetResolver.js.
+
+- id: REQ-SW-1172
+  name: Stavka "Napadni gerilu" u meniju mape
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #545. Desni klik na uočenu tuđu gerilsku jedinicu sa izabranim kopnenim jedinicama nudi stavku
+    "Napadni gerilu" sa objašnjenjem da jedinice prate gerilu dok je vide i da je u ratu ishod bitka, a inače
+    okršaj na istoj ćeliji. Neuočena gerila se ne šalje na mapu (REQ-SW-1150), pa za nju stavka ne postoji.
+
+- id: REQ-SW-1173
+  name: Testovi napada na uočenu gerilu
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #545. backend/test/guerrillaAttack545.test.js provjerava: način napada (bitka u ratu, okršaj za državu
+    jurisdikcije, odbijanje treće države); uočavanje jedinicom na istom ili susjednom polju i bitkom strane
+    napadača; praćenje gerile samo dok je uočena i praćenje bez magle u GM-u; naredbu "Napadni" u Samostalnoj igri
+    (uočena meta prihvaćena, skrivena i treća država odbijene) i u GM modu (bez uslova uočavanja).
+
+- id: REQ-SW-1130
+  name: Završna provjera migracije na Politički atlas
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #491, epic #466. Poslije migracije (REQ-SW-951, REQ-SW-959 i Issue-i #486-#490) cijeli frontend se
+    provjerava kao jedna cjelina: varijanta Atlas važi za Središte, državu, ekonomiju, diplomatiju, UN i statistiku,
+    a Štab samo za vojske, ratove i market (uiVariant.js) i za vojne slojeve mape; tokeni postoje u obje teme
+    (Standardna, Roza) i u obje varijante sa dovoljnim kontrastom (uiVariantContrastUi.test.js). Nijedan fajl sa
+    kodom u frontend/src nema više od 200 linija; armyStructureApi.js je podijeljen na zajednički zahtjev
+    (armyApiRequest.js), radnje nad grupama (armyStructureApi.js) i radnje nad naoružanjem (armyWeaponStackApi.js),
+    a stari uvozi iz armyStructureApi.js rade preko ponovnog izvoza. Test uiMigrationAuditUi.test.js čuva granicu
+    od 200 linija, zabranu "transition: all" i tekstualna pravila iz REQ-SW-1133.
+
+- id: REQ-SW-1131
+  name: Sačuvane partije i stari ključevi poslije migracije
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #491. Partija sačuvana prije migracije otvara se bez praznog ili pokvarenog ekrana. Stari URL parametri
+    padaju na važeće vrijednosti: ?tab=education vodi na Narod, stari ?view= ekonomije (overview, income, expense,
+    loans, upkeep, un, contributions) vodi na novu temu i knjigu, a nepoznat tab UN-a, ratova, statistike,
+    ministarstva spoljnih poslova i vojske otvara podrazumijevani prikaz; rute /simulations/:id/economy i
+    /simulations/:id/my-state ostaju. Zapisi u localStorage se normalizuju: pokazivač "Nastavi" na obrisanu ili GM
+    partiju, prazan unos na listi ili neispravan broj pada na najnoviju partiju za igru; oštećen zapis tutorijala
+    ili status nepoznat ovoj verziji (tutorialProgressUi.readProgress) znači da se tutorijal nudi kao za novu
+    partiju; nepoznata tema ili kretanje znače Standardnu temu i puno kretanje. Pokriva
+    savedGameCompatibilityUi.test.js.
+
+- id: REQ-SW-1132
+  name: Smanjeno kretanje i prelazi u cijeloj igri
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #491. Dopuna REQ-SW-959. Sistemski izbor prefers-reduced-motion gasi animacije, prelaze i glatko
+    pomjeranje za sve elemente, isto kao izbor "Smanjeno kretanje" iz Podešavanja (html[data-motion="reduced"]),
+    a ne samo za ui- komponente. Prelazi u stilovima navode svojstva koja se mijenjaju (boja pozadine, ivica,
+    boja teksta) umjesto "transition: all" (paneli UN-a: pregled, odredbe, sastavljanje rezolucije).
+
+- id: REQ-SW-1133
+  name: Tekst Samostalne i Mrežne igre - ijekavica, dijakritika i vlada umjesto AI
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #491. Tekst u fajlovima koje je migracija mijenjala je ijekavica latinicom sa dijakritikom (Učitavanje…,
+    Pokušaj ponovo, Nazad na Središte, Pošalji ponudu, Odluči). U Samostalnoj i Mrežnoj igri država, članica
+    konfederacije, sunarodnička država ili kompanija bez igrača nije "AI": državu vodi "Vlada države" / "njena
+    vlada", a kompaniju "njena uprava" (memberStanceUi, kinSupportUi, stateCommandUi, simulationMarketHistoryUi,
+    confederationBudgetRequestUi, paneli sunarodnika, konfederacije i kompanija). GM alati zadržavaju oznake
+    "Full AI" i "Ručno (GM)" (Issue #520).
+
+- id: REQ-SW-1180
+  name: Penzija ministra - pravilo vijeka ostaje 40 poteza, mijenja se samo obavještavanje
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #554 (iz #551 i #552). Ministar (i premijer) odlazi u penziju po istom pravilu kao svaki inženjer:
+    kad potez minus graduatedTurn dostigne ENGINEER_CAREER_TURNS = 40 (shared/education/engineerPolicy.js,
+    isEngineerRetiring). Vijek se ne mijenja. U potezu obrazovanja (applyTurnEducationMutations)
+    vacateRetiringPosts prazni funkcije penzionisanih i vraća spisak upražnjenih mjesta
+    { stateId, post, engineer } (prepareGovernmentTurn daje i stateByEngineerId), koji ide u depešu
+    (REQ-SW-1181). Zajednička pravila prikaza su u shared/government/ministerRetirementPolicy.js:
+    MINISTER_RETIRED_KIND = 'minister_retired', MINISTER_RETIREMENT_WARNING_TURNS = 3,
+    describeRetirementOutlook, buildMinisterRetirementSummary i describeMinisterRetirement.
+
+- id: REQ-SW-1181
+  name: Depeša o penziji ministra u tabu Vlada
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #554. Za svaku funkciju upražnjenu penzijom upisuje se depeša (simulation_pending_decisions,
+    kind minister_retired, post = upražnjena funkcija, option_key <post>.retirement) sa payloadom
+    { engineerId, fullName, post, postLabel, reason: 'penzija', careerTurns: 40, turn } i sažetkom
+    "Ime Prezime (Funkcija) je otišao u penziju." (ministerRetirementRepository.insertMinisterRetirementNotices).
+    Primalac je država igrača u Samostalnoj i Mrežnoj igri (player_id nije prazan); države koje vodi
+    vlada države bez igrača ne dobijaju depešu. U GM partijama (gm, gm_multiplayer, bez država bez igrača)
+    depešu dobija svaka država, pa GM obavještenje vidi u istom toku odluka. Depeša se pojavljuje među
+    odlukama koje čekaju premijera u tabu Vlada i u ladici depeša; kartica navodi ime, funkciju i razlog
+    ("dostigao je 40 poteza karijere; funkcija je upražnjena"), a jedina akcija je "Procitano"
+    (izvršilac vraća "Obavještenje pročitano."). Rok je kao kod ostalih depeša (resolvePendingExpiry).
+
+- id: REQ-SW-1182
+  name: Potezi do penzije kandidata i upozorenje pri imenovanju (API)
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #554. GET vlade države (getStateGovernmentRecord) za svakog kandidata, kandidata rekonstrukcije
+    i nosioca funkcije vraća retirement = { remainingTurns, warning, text } (describeRetirementOutlook,
+    preostalo = 40 - (potez - graduatedTurn)); warning je true kad je preostalo najviše 3 poteza.
+    POST imenovanja vraća vladu i appointment = { engineerId, post, remainingTurns, warning, text };
+    rekonstrukcija vraća appointments sa istim poljima za nove ministre. Imenovanje se ne zabranjuje,
+    samo se upozorava.
+
+- id: REQ-SW-1183
+  name: Prikaz penzije u izboru kandidata, resoru i kabinetu (UI)
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #554. U izboru kandidata (CandidatePicker) svaki red prikazuje "Do penzije: N poteza"; kad je
+    preostalo najviše 3 poteza red ističe upozorenje (zlatna boja, znak ⚠, "Odlazi u penziju za N poteza;
+    funkcija će uskoro ostati upražnjena."). Isti zapis (RetirementNote) prikazuje nosilac u panelu resora,
+    a izmjena u nacrtu rekonstrukcije prikazuje upozorenje za kandidata pred penzijom. Kartica mjesta u
+    kabinetu ministra pred penzijom nosi oznaku "Penzija za N". Poruka posle imenovanja dodaje upozorenje,
+    a poruka posle rekonstrukcije broj novih ministara pred penzijom.

@@ -31,7 +31,7 @@ function CityRenameForm({ name, isRenaming, onRename, onCancel }) {
         autoFocus
       />
       <GameButton type="submit" variant="primary" size="small" disabled={isRenaming || draftName.trim() === ''}>
-        {isRenaming ? 'Cuvanje...' : 'Sacuvaj'}
+        {isRenaming ? 'Čuvanje…' : 'Sačuvaj'}
       </GameButton>
       <GameButton variant="ghost" size="small" onClick={onCancel}>Odustani</GameButton>
     </form>
@@ -59,7 +59,7 @@ function CityHeader({ simulationId, simulationName, city, confederation = null, 
   );
   const relation = (
     <>
-      <span>Grad drzave</span>
+      <span>Grad države</span>
       <Link to={stateCitiesPath} className="dossier-member">
         <span className="map-legend-swatch" style={{ background: stateColor }} />
         {city.stateName}
@@ -81,7 +81,7 @@ function CityHeader({ simulationId, simulationName, city, confederation = null, 
   const links = (
     <>
       {peoplePath ? <Link to={peoplePath}>Nazad na Narod</Link> : null}
-      <Link to={stateCitiesPath}>Drzava</Link>
+      <Link to={stateCitiesPath}>Država</Link>
       {confederationPath ? <Link to={confederationPath}>Konfederacija</Link> : null}
       <Link to={resolveDirectoryReturnPath(searchParams, simulationId, 'cities') ?? citiesPath(simulationId)}>Gradovi</Link>
       <Link to={resolveMapReturnPath(searchParams, simulationId) ?? `/simulations/${simulationId}/map`}>Mapa</Link>
@@ -89,10 +89,10 @@ function CityHeader({ simulationId, simulationName, city, confederation = null, 
   );
   const actions = isEditing ? null : (
     <>
-      <GameButton size="small" onClick={() => setIsEditing(true)} title="Promeni ime grada">✎ Preimenuj</GameButton>
+      <GameButton size="small" onClick={() => setIsEditing(true)} title="Promijeni ime grada">✎ Preimenuj</GameButton>
       {canBecomeCapital ? (
-        <GameButton size="small" onClick={onSetCapital} disabled={isSettingCapital} title={`Proglasi ${city.name} glavnim gradom drzave ${city.stateName}`}>
-          {isSettingCapital ? 'Cuvanje...' : '★ Glavni grad'}
+        <GameButton size="small" onClick={onSetCapital} disabled={isSettingCapital} title={`Proglasi ${city.name} glavnim gradom države ${city.stateName}`}>
+          {isSettingCapital ? 'Čuvanje…' : '★ Glavni grad'}
         </GameButton>
       ) : null}
     </>

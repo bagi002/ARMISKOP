@@ -21,7 +21,7 @@ function describeTender(tender, currentTurn) {
   if (!bid) return 'Kompanija razvija model.';
   const ready = bid.projectReadyTurn ?? bid.firstDeliveryTurn;
   return `${bid.companyName} razvija model; razvoj gotov ${turnsFrom(ready, currentTurn)}, isporuke ${turnsFrom(bid.firstDeliveryTurn, currentTurn)}`
-    + `-${Math.max(0, bid.lastDeliveryTurn - currentTurn)} poteza. Placen avans ${formatMoney(bid.advanceAmount)} od ${formatMoney(bid.totalValue)}`
+    + `-${Math.max(0, bid.lastDeliveryTurn - currentTurn)} poteza. Plaćen avans ${formatMoney(bid.advanceAmount)} od ${formatMoney(bid.totalValue)}`
     + ` (${formatMoney(bid.unitPrice)}/kom).`;
 }
 
