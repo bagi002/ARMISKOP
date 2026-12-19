@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { citiesPath, statePath } from '../utils/cityEconomyUi';
-import { resolveStateReturnPath } from '../utils/cityReturnPath';
+import { resolveMapReturnPath } from '../utils/mapReturnContext';
+import { resolveDirectoryBackLink, resolvePeopleReturnPath, resolveStateReturnPath } from '../utils/cityReturnPath';
 import { buildCityKpis } from '../utils/cityPageUi';
 import { occupationBadgeLabel, occupationTitle } from '../utils/cityOccupationUi';
 import { resolveStateColor, resolveStateInitials } from '../utils/stateOverviewUi';
@@ -30,7 +31,7 @@ function CityRenameForm({ name, isRenaming, onRename, onCancel }) {
         autoFocus
       />
       <GameButton type="submit" variant="primary" size="small" disabled={isRenaming || draftName.trim() === ''}>
-        {isRenaming ? 'Cuvanje...' : 'Sacuvaj'}
+        {isRenaming ? 'Čuvanje…' : 'Sačuvaj'}
       </GameButton>
       <GameButton variant="ghost" size="small" onClick={onCancel}>Odustani</GameButton>
     </form>
@@ -58,7 +59,7 @@ function CityHeader({ simulationId, simulationName, city, confederation = null, 
   );
   const relation = (
     <>
-      <span>Grad drzave</span>
+      <span>Grad države</span>
       <Link to={stateCitiesPath} className="dossier-member">
         <span className="map-legend-swatch" style={{ background: stateColor }} />
         {city.stateName}
@@ -75,20 +76,27 @@ function CityHeader({ simulationId, simulationName, city, confederation = null, 
       ) : null}
     </>
   );
+  const peoplePath = resolvePeopleReturnPath(searchParams, simulationId, city.stateId)
+    ?? (confederation ? resolvePeopleReturnPath(searchParams, simulationId, confederation.id) : null);
+  // Registar iz kojeg je grad otvoren: gradovi na svom linku, univerziteti i fabrike kao zaseban povratak (REQ-SW-1194).
+  const backLink = resolveDirectoryBackLink(searchParams, simulationId);
+  const fromCities = backLink?.directory === 'cities';
   const links = (
     <>
-      <Link to={stateCitiesPath}>Drzava</Link>
+      {backLink && !fromCities ? <Link to={backLink.to}>{backLink.label}</Link> : null}
+      {peoplePath ? <Link to={peoplePath}>Nazad na Narod</Link> : null}
+      <Link to={stateCitiesPath}>Država</Link>
       {confederationPath ? <Link to={confederationPath}>Konfederacija</Link> : null}
-      <Link to={citiesPath(simulationId)}>Gradovi</Link>
-      <Link to={`/simulations/${simulationId}/map`}>Mapa</Link>
+      <Link to={fromCities ? backLink.to : citiesPath(simulationId)}>Gradovi</Link>
+      <Link to={resolveMapReturnPath(searchParams, simulationId) ?? `/simulations/${simulationId}/map`}>Mapa</Link>
     </>
   );
   const actions = isEditing ? null : (
     <>
-      <GameButton size="small" onClick={() => setIsEditing(true)} title="Promeni ime grada">✎ Preimenuj</GameButton>
+      <GameButton size="small" onClick={() => setIsEditing(true)} title="Promijeni ime grada">✎ Preimenuj</GameButton>
       {canBecomeCapital ? (
-        <GameButton size="small" onClick={onSetCapital} disabled={isSettingCapital} title={`Proglasi ${city.name} glavnim gradom drzave ${city.stateName}`}>
-          {isSettingCapital ? 'Cuvanje...' : '★ Glavni grad'}
+        <GameButton size="small" onClick={onSetCapital} disabled={isSettingCapital} title={`Proglasi ${city.name} glavnim gradom države ${city.stateName}`}>
+          {isSettingCapital ? 'Čuvanje…' : '★ Glavni grad'}
         </GameButton>
       ) : null}
     </>

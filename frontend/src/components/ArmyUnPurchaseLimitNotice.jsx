@@ -14,8 +14,8 @@ function ArmyUnPurchaseLimitNotice({ policy, category, categoryLabel, quantity, 
         <strong>UN embargo</strong>
         <p>
           {status.isMarketBan
-            ? `Rezolucije UN zabranjuju drzavi ${stateName} svaku kupovinu naoruzanja sa marketa.`
-            : `Rezolucije UN zabranjuju drzavi ${stateName} kupovinu kategorije ${categoryLabel}.`}
+            ? `Rezolucije UN zabranjuju državi ${stateName} svaku kupovinu naoružanja sa marketa.`
+            : `Rezolucije UN zabranjuju državi ${stateName} kupovinu kategorije ${categoryLabel}.`}
         </p>
       </div>
     );
@@ -27,12 +27,12 @@ function ArmyUnPurchaseLimitNotice({ policy, category, categoryLabel, quantity, 
   return (
     <div className={`army-un-limit-notice ${toneClass}`} role={willExceed ? 'alert' : 'status'}>
       <strong>
-        UN limit za kategoriju {categoryLabel}: najvise {formatRoundedNumber(limit.threshold)} kom.
+        UN limit za kategoriju {categoryLabel}: najviše {formatRoundedNumber(limit.threshold)} kom.
       </strong>
       <dl className="army-un-limit-figures">
-        <div><dt>Drzava sada ima</dt><dd>{formatRoundedNumber(limit.currentValue)}</dd></div>
+        <div><dt>Država sada ima</dt><dd>{formatRoundedNumber(limit.currentValue)}</dd></div>
         <div><dt>Preostalo do limita</dt><dd>{formatRoundedNumber(limit.remaining)}</dd></div>
-        <div><dt>Posle kupovine</dt><dd>{formatRoundedNumber(afterPurchase)}</dd></div>
+        <div><dt>Poslije kupovine</dt><dd>{formatRoundedNumber(afterPurchase)}</dd></div>
       </dl>
       <p className="army-un-limit-source">
         {limit.resolutions
@@ -41,10 +41,10 @@ function ArmyUnPurchaseLimitNotice({ policy, category, categoryLabel, quantity, 
       </p>
       {willExceed ? (
         <p className="army-un-limit-warning">
-          Ova kupovina prelazi limit. Kupovina je dozvoljena, ali prekrsen limit aktivira sankcije rezolucije.
+          Ova kupovina prelazi limit. Kupovina je dozvoljena, ali prekršen limit aktivira sankcije rezolucije.
         </p>
       ) : null}
-      <p className="army-un-limit-hint">Limit se racuna zbirno za sve vojske drzave {stateName}.</p>
+      <p className="army-un-limit-hint">Limit se računa zbirno za sve vojske države {stateName}.</p>
     </div>
   );
 }

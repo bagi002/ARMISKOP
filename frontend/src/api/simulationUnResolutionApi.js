@@ -41,7 +41,7 @@ export async function createSimulationUnResolution(simulationId, payload) {
         }
         : null
     },
-    fallbackMessage: 'Doslo je do greske prilikom kreiranja UN rezolucije.'
+    fallbackMessage: 'Došlo je do greške prilikom kreiranja UN rezolucije.'
   });
 }
 
@@ -51,12 +51,12 @@ export async function voteSimulationUnResolution(simulationId, resolutionId, pay
       voterStateId: Number(payload.voterStateId),
       vote: payload.vote
     },
-    fallbackMessage: 'Doslo je do greske prilikom glasanja o UN rezoluciji.'
+    fallbackMessage: 'Došlo je do greške prilikom glasanja o UN rezoluciji.'
   });
 }
 
 export async function closeSimulationUnResolution(simulationId, resolutionId) {
   return requestUnApi(simulationId, `/resolutions/${resolutionId}/close`, {
-    fallbackMessage: 'Doslo je do greske prilikom zatvaranja glasanja o rezoluciji.'
+    fallbackMessage: 'Došlo je do greške prilikom zatvaranja glasanja o rezoluciji.'
   });
 }

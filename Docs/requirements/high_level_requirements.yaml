@@ -16,10 +16,16 @@
   name: Stil i dizajn
   status: In Review
   description: >
-    Aplikacija treba da ima moderan i oxzbiljan vojnicki dizajn prikagodjen PCu ne treba biti prilagodjena mobilnim uredjajima.
-    - Boje trebaju biti tamne, sa akcentima u zelenoj i sivoj boji.
-    - Fontovi trebaju biti čitljivi i profesionalni, poput "Roboto" ili "Open Sans".
-    - Interfejs treba biti jednostavan i intuitivan sa vojnim idejama
+    Aplikacija treba da ima ozbiljan i moderan desktop dizajn "Politički atlas", samo za PC, bez prilagođavanja mobilnim uređajima.
+    - Dvije varijante istog sistema: Atlas (meni, nova igra, čekaonica, Središte, država, gradovi, diplomatija, UN, statistika)
+      i Štab (vojske, ratovi i bitke, vojni market, vojni slojevi mape).
+    - Podloge su tamne: zelenoplave u Atlasu, maslinaste u Štabu. Tekst je u papirnom tonu.
+      Oker označava primarnu radnju, a crvena rat, gubitke i greške.
+    - Status uz boju uvijek ima tekst ili ikonu. Boje država ostaju iz scenarija.
+    - Naslovi u Atlasu koriste Source Serif 4. Naslovi u Štabu i sav ostali tekst koriste Source Sans 3.
+      Fontovi se isporučuju uz igru i rade bez interneta.
+    - Roza tema ostaje dostupna u obje varijante.
+    - Interfejs treba biti jednostavan i intuitivan, isti za SP i MP. Hronika zadržava novinski format.
 
 - id: REQ-003
   name: Funkcionalnosti

@@ -5,7 +5,7 @@ import GameModal from '../ui/GameModal';
 function TenderAllocationModal({ simulationId, contract, onClose }) {
   if (!contract) return null;
   return (
-    <GameModal isOpen eyebrow="Vojska · nabavka" title="Raspored naoruzanja" subtitle={`Ugovor #${contract.id} · ${contract.productName}`}
+    <GameModal isOpen eyebrow="Vojska · nabavka" title="Raspored naoružanja" subtitle={`Ugovor #${contract.id} · ${contract.productName}`}
       onClose={onClose} className="army-modal-card army-purchase-modal is-allocation">
       <ContractAllocationLoader simulationId={simulationId} contract={contract} variant="modal" onDone={onClose} onLater={onClose} />
     </GameModal>

@@ -28,7 +28,7 @@ function buildStateDebtSummaries(states = [], transfers = []) {
 
     summariesByStateId.set(stateId, {
       stateId,
-      stateName: state?.name ?? `Drzava #${stateId}`,
+      stateName: state?.name ?? `Država #${stateId}`,
       totalDebt: 0,
       activeCreditCount: 0,
       creditorsByStateId: new Map()
@@ -49,7 +49,7 @@ function buildStateDebtSummaries(states = [], transfers = []) {
     if (!summariesByStateId.has(debtorStateId)) {
       summariesByStateId.set(debtorStateId, {
         stateId: debtorStateId,
-        stateName: transfer.toStateName ?? `Drzava #${debtorStateId}`,
+        stateName: transfer.toStateName ?? `Država #${debtorStateId}`,
         totalDebt: 0,
         activeCreditCount: 0,
         creditorsByStateId: new Map()
@@ -67,7 +67,7 @@ function buildStateDebtSummaries(states = [], transfers = []) {
     if (!debtSummary.creditorsByStateId.has(creditorMapKey)) {
       debtSummary.creditorsByStateId.set(creditorMapKey, {
         creditorStateId: Number.isInteger(creditorStateId) && creditorStateId > 0 ? creditorStateId : null,
-        creditorStateName: transfer.fromStateName ?? 'Nepoznata drzava',
+        creditorStateName: transfer.fromStateName ?? 'Nepoznata država',
         totalDebt: 0,
         activeCreditCount: 0
       });

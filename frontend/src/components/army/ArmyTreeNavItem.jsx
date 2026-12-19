@@ -38,7 +38,7 @@ function ArmyTreeNavItem({ group, depth, commandCenter, stackDrag }) {
     <li role="treeitem" aria-expanded={children.length > 0 ? isExpanded : undefined} aria-selected={isSelected}>
       <div className={resolveRowClassName({ isSelected, isMatched, dropState })} {...(stackDrag ? stackDrag.getTreeDropProps(groupId) : {})}>
         {children.length > 0 ? (
-          <button type="button" className="army-tree-toggle" aria-label={isExpanded ? 'Skupi' : 'Rasiri'} onClick={() => toggleGroup(groupId)}>
+          <button type="button" className="army-tree-toggle" aria-label={isExpanded ? 'Skupi' : 'Raširi'} onClick={() => toggleGroup(groupId)}>
             {isExpanded ? '▾' : '▸'}
           </button>
         ) : <span className="army-tree-toggle is-leaf" aria-hidden="true" />}

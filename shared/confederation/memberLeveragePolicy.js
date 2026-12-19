@@ -33,8 +33,8 @@ function secessionIntent(stance) {
 
 function describeLeverageMode(sep, strength) {
   const strong = strength >= 0.55;
-  if (sep >= 0.5) return strong ? 'ustupci (jaka separatisticka clanica)' : 'cvrst stav (slaba separatisticka clanica)';
-  if (sep <= 0.3) return strong ? 'partnerstvo (jaka lojalna clanica)' : 'stroza prava (slaba lojalna clanica)';
+  if (sep >= 0.5) return strong ? 'ustupci (jaka separatistička članica)' : 'čvrst stav (slaba separatistička članica)';
+  if (sep <= 0.3) return strong ? 'partnerstvo (jaka lojalna članica)' : 'stroža prava (slaba lojalna članica)';
   return 'balans';
 }
 

@@ -13,7 +13,7 @@ function StateArmyPanel({ simulationId, stateId, armies, armyCategories = [], ar
     <div className="sc-stack">
       <div className="state-section-metrics">
         <StatTile label="Vojske" value={armies.length} />
-        <StatTile label="Borbena moc" value={`${formatRoundedNumber(armyPoints)} BP`} hint={`Rezervni sastav ${Math.round(FORMATION_POINTS_WEIGHT * 100)}%; bez Rezerve`} />
+        <StatTile label="Borbena moć" value={`${formatRoundedNumber(armyPoints)} BP`} hint={`Rezervni sastav ${Math.round(FORMATION_POINTS_WEIGHT * 100)}%; bez Rezerve`} />
         <StatTile label="Aktivni" value={formatRoundedNumber(armySoldiers - armyFormationSoldiers)} />
         <StatTile label="Rezerva" value={formatRoundedNumber(armyFormationSoldiers)} />
       </div>
@@ -21,13 +21,13 @@ function StateArmyPanel({ simulationId, stateId, armies, armyCategories = [], ar
       <div className="state-section-columns">
         <div className="sc-stack">
           {showBudgets ? (
-            <GamePanel chamfered={false} eyebrow="Odluke" title="Budzeti vojski">
+            <GamePanel chamfered={false} eyebrow="Odluke" title="Budžeti vojski">
               <ArmyBudgetsPanel simulationId={simulationId} stateId={stateId} />
             </GamePanel>
           ) : null}
           {children}
           {categories.length > 0 ? (
-            <GamePanel chamfered={false} eyebrow="Pregled" title="Naoruzanje po kategorijama">
+            <GamePanel chamfered={false} eyebrow="Pregled" title="Naoružanje po kategorijama">
               <div className="state-section-metrics state-army-category-strip">
                 {categories.map((category) => (
                   <StatTile

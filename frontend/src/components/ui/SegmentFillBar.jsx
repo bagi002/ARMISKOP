@@ -1,5 +1,5 @@
 // Višesegmentna SVG traka (usmerenje, izvori znanja) bez inline width stilova (REQ-SW-630).
-function SegmentFillBar({ segments = [], className = '', label = 'Udeo' }) {
+function SegmentFillBar({ segments = [], className = '', label = 'Udio' }) {
   let cursor = 0;
   const rects = [];
   for (const segment of segments) {

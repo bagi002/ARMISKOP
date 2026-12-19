@@ -23,8 +23,8 @@ function describeRefill(nodeName) {
   return (before, after) => {
     const moved = resolveReserveQuantity(before) - resolveReserveQuantity(after);
     return moved > 0
-      ? `Popuna iz Rezerve: ${formatRoundedNumber(moved)} kom prebaceno u "${nodeName}".`
-      : `Nista nije prebaceno: "${nodeName}" je popunjen ili Rezerva nema odgovarajuce naoruzanje.`;
+      ? `Popuna iz Rezerve: ${formatRoundedNumber(moved)} kom prebačeno u "${nodeName}".`
+      : `Ništa nije prebačeno: "${nodeName}" je popunjen ili Rezerva nema odgovarajuće naoružanje.`;
   };
 }
 
@@ -33,7 +33,7 @@ function describeUpgrade(node, nodeName) {
     const gain = resolveNodePoints(after, node) - resolveNodePoints(before, node);
     return gain >= 0.5
       ? `Modernizacija iz Rezerve: "${nodeName}" +${formatRoundedNumber(gain)} poena.`
-      : `Rezerva nema jace naoruzanje za "${nodeName}".`;
+      : `Rezerva nema jače naoružanje za "${nodeName}".`;
   };
 }
 
@@ -41,8 +41,8 @@ function describeElitePull(node, nodeName) {
   return (before, after) => {
     const gain = resolveNodePoints(after, node) - resolveNodePoints(before, node);
     return gain >= 0.5
-      ? `Iz manje elitnih jedinica: "${nodeName}" +${formatRoundedNumber(gain)} poena (slabije naoruzanje vraceno njima).`
-      : `Manje elitne jedinice nemaju jace naoruzanje za "${nodeName}".`;
+      ? `Iz manje elitnih jedinica: "${nodeName}" +${formatRoundedNumber(gain)} poena (slabije naoružanje vraćeno njima).`
+      : `Manje elitne jedinice nemaju jače naoružanje za "${nodeName}".`;
   };
 }
 
@@ -52,8 +52,8 @@ function describeEliteResort(before, after) {
     group.type === 'unit' && !group.isDefault && Math.abs(Number(group.points ?? 0) - Number(findGroup(before, group.id)?.points ?? 0)) >= 0.5
   )).length;
   return changed > 0
-    ? `Vojska presortirana po elitnosti: naoruzanje je promijenjeno u ${formatRoundedNumber(changed)} jedinica (elitnije su dobile jace).`
-    : 'Vojska je vec sortirana po elitnosti; nema sta da se prebaci.';
+    ? `Vojska presortirana po elitnosti: naoružanje je promijenjeno u ${formatRoundedNumber(changed)} jedinica (elitnije su dobile jače).`
+    : 'Vojska je već sortirana po elitnosti; nema šta da se prebaci.';
 }
 
 function describeEliteLevel(nodeName, label) {
@@ -64,8 +64,8 @@ function describeGroupMove(groupId, targetParentGroupId) {
   return (_before, after) => {
     const group = findGroup(after, groupId);
     const parent = targetParentGroupId === null ? null : findGroup(after, targetParentGroupId);
-    const name = group ? resolveArmyGroupDisplayName(group) : 'Cvor';
-    return `"${name}" je premjesten ${parent ? `pod "${resolveArmyGroupDisplayName(parent)}"` : 'na korenski nivo vojske'}.`;
+    const name = group ? resolveArmyGroupDisplayName(group) : 'Čvor';
+    return `"${name}" je premješten ${parent ? `pod "${resolveArmyGroupDisplayName(parent)}"` : 'na korijenski nivo vojske'}.`;
   };
 }
 
@@ -95,8 +95,8 @@ function describeConsolidation(node, nodeName) {
     const rowsBefore = countUnitWeaponRows(before, node);
     const rowsAfter = countUnitWeaponRows(after, node);
     return rowsAfter < rowsBefore
-      ? `Naoruzanje grupisano po tipu: "${nodeName}" ${formatRoundedNumber(rowsBefore)} -> ${formatRoundedNumber(rowsAfter)} stavki.`
-      : `Naoruzanje "${nodeName}" je vec grupisano ili nema sa kim da se zamijeni.`;
+      ? `Naoružanje grupisano po tipu: "${nodeName}" ${formatRoundedNumber(rowsBefore)} -> ${formatRoundedNumber(rowsAfter)} stavki.`
+      : `Naoružanje "${nodeName}" je već grupisano ili nema sa kim da se zamijeni.`;
   };
 }
 

@@ -8,6 +8,15 @@ import { GameButton } from './ui';
 
 
 const MAX_MEMBER_AVATARS = 12;
+const WORKSPACES = [
+  { tab: 'assembly', section: 'admission', label: 'Prijem članica' },
+  { tab: 'resolutions', section: 'votes', label: 'Glasanja o rezolucijama' },
+  { tab: 'resolutions', section: 'composer', label: 'Novi prijedlog' },
+  { tab: 'resolutions', section: 'archive', label: 'Arhiva rezolucija' },
+  { tab: 'compliance', label: 'Nadzor' },
+  { tab: 'treasury', section: 'loans', label: 'MMF krediti' },
+  { tab: 'treasury', section: 'armies', label: 'UN vojske' }
+];
 
 // Pocetni tab UN stranice (REQ-SW-208): sta trazi paznju, trezor, clanice i najnoviji dogadjaji, sa precicama u celine.
 function UnOverviewTab({ unOrganization, attentionItems, complianceByStateId, onNavigate }) {
@@ -18,9 +27,14 @@ function UnOverviewTab({ unOrganization, attentionItems, complianceByStateId, on
 
   return (
     <div className="un-overview">
+      <nav className="un-overview-links" aria-label="Prečice iz pregleda UN-a">
+        {WORKSPACES.map(({ tab, section, label }) => (
+          <GameButton key={label} size="small" onClick={() => onNavigate(tab, section)}>{label}</GameButton>
+        ))}
+      </nav>
       <section className="un-card un-overview-attention">
         <header className="un-card-head">
-          <h3>Trazi paznju <span className="un-count-pill">{attentionItems.length}</span></h3>
+          <h3>Traži pažnju <span className="un-count-pill">{attentionItems.length}</span></h3>
         </header>
         <UnAttentionList items={attentionItems} memberCount={memberStates.length}
           majorityThreshold={unOrganization.majorityThreshold} onNavigate={onNavigate} />
@@ -47,13 +61,13 @@ function UnOverviewTab({ unOrganization, attentionItems, complianceByStateId, on
               </li>
             ))}
           </ul>
-        ) : <p className="ui-muted">Trezor jos nije primio uplate.</p>}
+        ) : <p className="ui-muted">Trezor još nije primio uplate.</p>}
       </section>
 
       <section className="un-card un-overview-members">
         <header className="un-card-head">
-          <h3>Clanice <span className="un-count-pill">{memberStates.length}</span></h3>
-          <GameButton variant="ghost" onClick={() => onNavigate('assembly', 'members')}>Sve clanice</GameButton>
+          <h3>Članice <span className="un-count-pill">{memberStates.length}</span></h3>
+          <GameButton variant="ghost" onClick={() => onNavigate('assembly', 'members')}>Sve članice</GameButton>
         </header>
         {memberStates.length > 0 ? (
           <div className="un-avatar-cloud">
@@ -67,14 +81,14 @@ function UnOverviewTab({ unOrganization, attentionItems, complianceByStateId, on
             {memberStates.length > MAX_MEMBER_AVATARS ? <span className="un-avatar-chip is-more">+{memberStates.length - MAX_MEMBER_AVATARS}</span> : null}
           </div>
         ) : (
-          <p className="ui-muted">UN jos nema clanica. Prva drzava koja zatrazi prijem postaje clanica automatski.</p>
+          <p className="ui-muted">UN još nema članica. Prva država koja zatraži prijem postaje članica automatski.</p>
         )}
       </section>
 
       <section className="un-card un-overview-timeline">
         <header className="un-card-head">
           <h3>Najnovije</h3>
-          <GameButton variant="ghost" onClick={() => onNavigate('assembly', 'timeline')}>Cela hronologija</GameButton>
+          <GameButton variant="ghost" onClick={() => onNavigate('assembly', 'timeline')}>Cijela hronologija</GameButton>
         </header>
         <UnTimeline unOrganization={unOrganization} limit={6} showFilters={false} />
       </section>

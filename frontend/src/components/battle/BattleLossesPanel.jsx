@@ -11,12 +11,12 @@ function BattleLossesPanel({ attacker, defender, battle, casualties }) {
     { key: 'defenderLostQuantity', label: `Odbrana · ${battle.defenderStateName}` }
   ];
   return (
-    <GamePanel className="br-losses" eyebrow="Gubici" title={`${attacker.losses.quantity + defender.losses.quantity} kom. ukupno`} chamfered={false}>
-      <DataTable label="Izgubljeno naoruzanje po kategoriji i strani" columns={columns} rows={rows} rowKey="category"
+    <GamePanel className="br-losses" eyebrow="Gubici" title={`${attacker.losses.quantity + defender.losses.quantity} kom. ukupno`}>
+      <DataTable label="Izgubljeno naoružanje po kategoriji i strani" columns={columns} rows={rows} rowKey="category"
         footer={<tr><th scope="row">Ukupno</th><td>{attacker.losses.quantity}</td><td>{defender.losses.quantity}</td></tr>}
-        emptyTitle="Nema gubitaka" emptyMessage="Nijedna strana jos nije izgubila naoruzanje." />
+        emptyTitle="Nema gubitaka" emptyMessage="Nijedna strana još nije izgubila naoružanje." />
       {helicopters.attacker + helicopters.defender > 0 ? (
-        <p className="so-note">Helikoptere oborene kopnenom vatrom (napad {helicopters.attacker}, odbrana {helicopters.defender} kom.) kopnene snage placaju dvostrukim HELTH-om.</p>
+        <p className="so-note">Helikoptere oborene kopnenom vatrom (napad {helicopters.attacker}, odbrana {helicopters.defender} kom.) kopnene snage plaćaju dvostrukim HELTH-om.</p>
       ) : null}
     </GamePanel>
   );

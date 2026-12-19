@@ -3,12 +3,12 @@
  * iz tokena (ui-tokens.css); RGB trojke prate --ui-blue i --ui-surface i koriste se kao rgb(var(--un-...-rgb) / alfa).
  */
 .un-page {
-  --un-accent-rgb: 110 168 255;
-  --un-accent-deep-rgb: 58 104 170;
+  --un-accent-rgb: 147 189 245;
+  --un-accent-deep-rgb: 48 92 152;
   --un-tint-rgb: 34 56 90;
-  --un-line-rgb: 110 168 255;
-  --un-surface-rgb: 8 12 11;
-  --un-neutral-rgb: 143 163 150;
+  --un-line-rgb: 147 189 245;
+  --un-surface-rgb: var(--ui-bg-rgb);
+  --un-neutral-rgb: 154 170 159;
 
   --un-accent: var(--ui-blue);
   --un-accent-deep: rgb(var(--un-accent-deep-rgb));
@@ -34,7 +34,7 @@
   background: var(--ui-surface);
 }
 
-.un-page .ui-button.variant-primary { color: var(--ui-bg); }
+.un-page .ui-button.variant-primary { color: var(--ui-on-primary); }
 .un-page .ui-button.variant-secondary { background-color: var(--un-accent-deep); }
 .un-page .ui-button.variant-secondary:hover:not(:disabled) { background-color: rgb(var(--un-accent-rgb) / 0.6); }
 .un-page .ui-button.variant-ghost:hover:not(:disabled) { background-color: rgb(var(--un-tint-rgb) / 0.35); }
@@ -76,25 +76,6 @@
 .un-feedback-close:hover { opacity: 1; }
 
 .un-filter-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
-.un-chip-group { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-
-.un-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border: 1px solid var(--un-line);
-  border-radius: 999px;
-  background: rgb(var(--un-surface-rgb) / 0.6);
-  color: var(--ui-dim);
-  padding: 0.3rem 0.75rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.un-chip span { border-radius: 999px; background: rgb(var(--un-tint-rgb) / 0.6); padding: 0 0.4rem; font-size: 0.72rem; }
-.un-chip:hover { color: var(--ui-ink); border-color: var(--un-line-strong); }
-.un-chip.is-active { border-color: var(--un-line-strong); background: var(--un-accent-deep); color: var(--un-accent-text); }
 .un-search { min-width: 220px; }
 
 @media (max-width: 640px) {

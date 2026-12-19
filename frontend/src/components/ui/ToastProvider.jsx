@@ -28,7 +28,7 @@ function ToastProvider({ children }) {
               {toast.title ? <strong>{toast.title}</strong> : null}
               {toast.message}
             </div>
-            <button type="button" className="ui-modal-close" onClick={() => dismiss(toast.id)} aria-label="Zatvori obavjestenje">×</button>
+            <button type="button" className="ui-modal-close" onClick={() => dismiss(toast.id)} aria-label="Zatvori obavještenje">×</button>
           </div>
         ))}
       </div>

@@ -18,10 +18,4 @@ function resolveSeatClaim(claim, clientId, now = Date.now()) {
   return { state: 'busy', secondsAgo };
 }
 
-function describeSeatClaim(claim) {
-  if (claim?.state === 'mine') return 'Ti';
-  if (claim?.state === 'busy') return `Zauzeto (aktivan prije ${claim.secondsAgo ?? 0} s)`;
-  return 'Slobodno';
-}
-
-export { SEAT_TIMEOUT_MS, describeSeatClaim, isValidClientId, resolveSeatClaim };
+export { SEAT_TIMEOUT_MS, isValidClientId, resolveSeatClaim };

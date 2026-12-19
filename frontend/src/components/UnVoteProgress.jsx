@@ -13,7 +13,7 @@ function UnVoteProgress({
   const total = Math.max(Number(memberCount ?? 0), yes + no, Number(majorityThreshold ?? 0), 1);
   const idle = Math.max(0, total - yes - no);
   const missing = Math.max(0, Number(majorityThreshold ?? 0) - yes);
-  const statusText = missing === 0 ? 'Vecina postignuta' : `Nedostaje ${missing} glas${missing === 1 ? '' : 'ova'} ZA`;
+  const statusText = missing === 0 ? 'Većina postignuta' : `Nedostaje ${missing} glas${missing === 1 ? '' : 'ova'} ZA`;
   const tooltip = votes
     ? formatVoteTooltip(votes, { yesVotes: yes, noVotes: no })
     : `ZA ${yes}, PROTIV ${no}, bez glasa ${idle}; prag ${majorityThreshold}`;

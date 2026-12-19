@@ -77,9 +77,9 @@ function buildDiplomaticStrengthTiles(state) {
   return [
     { key: 'points', label: 'Poeni', value: formatRoundedNumber(state.points ?? 0), hint: 'vojna snaga', tone: 'gold' },
     { key: 'soldiers', label: 'Aktivni vojnici', value: formatRoundedNumber(state.activeSoldierCount ?? 0), hint: 'na terenu', tone: 'blue' },
-    { key: 'population', label: 'Stanovnistvo', value: formatRoundedNumber(state.population ?? 0), hint: 'ukupno', tone: 'neutral' },
-    { key: 'budget', label: 'Budzet', value: formatRoundedCurrency(state.startingBudgetEur ?? state.budget ?? 0), hint: 'riznica', tone: 'green' },
-    { key: 'territory', label: 'Teritorija', value: `${Number(state.territoryKm2 ?? 0).toLocaleString('sr-RS')} km²`, hint: 'povrsina', tone: 'neutral' }
+    { key: 'population', label: 'Stanovništvo', value: formatRoundedNumber(state.population ?? 0), hint: 'ukupno', tone: 'neutral' },
+    { key: 'budget', label: 'Budžet', value: formatRoundedCurrency(state.startingBudgetEur ?? state.budget ?? 0), hint: 'riznica', tone: 'green' },
+    { key: 'territory', label: 'Teritorija', value: `${Number(state.territoryKm2 ?? 0).toLocaleString('sr-RS')} km²`, hint: 'površina', tone: 'neutral' }
   ];
 }
 

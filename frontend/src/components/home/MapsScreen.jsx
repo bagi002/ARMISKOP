@@ -1,114 +1,63 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { deleteMap, duplicateMap, fetchMapCatalog } from '../../api/mapsApi';
+import useDeleteKey from '../../hooks/useDeleteKey';
 import useMenuKeyboard from '../../hooks/useMenuKeyboard';
-import { formatMapSize, formatPlayers, formatStateCount, resolveMapActions, sortMapLibrary } from '../../utils/mapCatalogUi';
-import { isDeleteKey } from '../../utils/loadGameUi';
-import ScenarioTilePreview from '../maps/ScenarioTilePreview';
-import { Chip, ConfirmDialog, GameButton, LoadingState } from '../ui';
-import MapTileActions from './MapTileActions';
+import useScenarioCatalog from '../../hooks/useScenarioCatalog';
+import { resolveScenarioActions, resolveScenarioStatus } from '../../utils/libraryUi';
+import { ConfirmDialog, GameButton, ViewState } from '../ui';
+import LibraryLayout from './LibraryLayout';
+import LibraryList from './LibraryList';
+import ScenarioDetail from './ScenarioDetail';
+import ScenarioRow from './ScenarioRow';
 
 const NO_MAPS = Object.freeze([]);
 
-// Ekran "Mape" glavnog menija (REQ-SW-578, REQ-SW-585, REQ-SW-605): ugradjene i moje mape sa mini-pregledom.
-// Enter / Nova igra pokrece partiju s tom mapom; Uredi je sekundarno; Delete brise moju mapu uz potvrdu.
+// Katalog "Scenariji" glavnog menija (REQ-SW-578, REQ-SW-585, REQ-SW-605, REQ-SW-960): spisak lijevo, izabrani
+// scenarij desno. Enter / "Pokreni" otvara čarobnjak sa ovom mapom; editor mapa ("Nova mapa", "Uredi") ostaje ovdje.
 function MapsScreen({ onBack }) {
   const navigate = useNavigate();
-  const [maps, setMaps] = useState(null);
-  const [error, setError] = useState('');
+  const { maps, error, isLoading, isBusy, reload, duplicate, remove } = useScenarioCatalog();
   const [pendingDelete, setPendingDelete] = useState(null);
-  const [isBusy, setBusy] = useState(false);
-  const tileRefs = useRef([]);
 
-  const load = useCallback(() => fetchMapCatalog().then((list) => setMaps(sortMapLibrary(list))).catch((loadError) => {
-    setError(loadError.message);
-    setMaps([]);
-  }), []);
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const items = useMemo(() => maps?.map((map) => ({ ...map, disabled: map.comingSoon })) ?? NO_MAPS, [maps]);
-  // Enter pokrece Novu igru s izabranom mapom (REQ-SW-605); Uredi ostaje dugme na plocici.
+  const items = useMemo(() => maps?.map((map) => ({ ...map, key: map.id, muted: !resolveScenarioStatus(map).canStart })) ?? NO_MAPS, [maps]);
   const onActivate = useCallback((map) => {
-    const { newGamePath } = resolveMapActions(map);
-    if (newGamePath) navigate(newGamePath);
+    const { startPath } = resolveScenarioActions(map);
+    if (startPath) navigate(startPath);
   }, [navigate]);
-  const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate, onBack: pendingDelete ? undefined : onBack });
+  const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate, onBack, isPaused: Boolean(pendingDelete) });
   const selected = items[selectedIndex] ?? null;
+  const deletable = selected?.source === 'custom' ? selected : null;
+  useDeleteKey(deletable, { hasOpenDialog: Boolean(pendingDelete), onRequest: setPendingDelete });
 
-  useEffect(() => {
-    tileRefs.current[selectedIndex]?.focus({ preventScroll: true });
-  }, [selectedIndex, maps]);
-
-  useEffect(() => {
-    const onKey = (event) => {
-      if (!resolveMapActions(selected).canDelete) return;
-      if (!isDeleteKey({ key: event.key, targetTag: event.target?.tagName, hasOpenDialog: Boolean(pendingDelete) })) return;
-      event.preventDefault();
-      setPendingDelete(selected);
-    };
-    globalThis.addEventListener('keydown', onKey);
-    return () => globalThis.removeEventListener('keydown', onKey);
-  }, [pendingDelete, selected]);
-
-  const run = async (action) => {
-    setBusy(true);
-    try {
-      await action();
-      setError('');
-      await load();
-    } catch (actionError) {
-      setError(actionError.message);
-    } finally {
-      setBusy(false);
-    }
+  const onDuplicate = async (map) => {
+    if (await duplicate(map)) setSelectedIndex(0);
   };
-  const duplicate = (map) => run(async () => {
-    await duplicateMap(map.id);
-    setSelectedIndex(0);
-  });
-  const confirmDelete = () => run(async () => {
-    await deleteMap(pendingDelete.id);
+  const confirmDelete = async () => {
+    await remove(pendingDelete);
     setPendingDelete(null);
-  });
+  };
 
   return (
-    <section className="mm-screen mm-maps" aria-labelledby="mm-maps-title">
-      <header className="mm-screen-head">
-        <button type="button" className="mm-back" onClick={onBack}>‹ Nazad</button>
-        <h2 id="mm-maps-title">Mape</h2>
-        <p>Gotovi scenariji i tvoje mape: geografija, drzave, gradovi i budzeti.</p>
-        <GameButton variant="primary" to="/maps/new">Nova mapa</GameButton>
-      </header>
-      {error ? <p className="form-message error" role="alert">{error}</p> : null}
-      {maps === null ? <LoadingState message="Ucitavanje kataloga..." /> : (
-        <div className="mm-tiles mm-map-tiles">
-          {items.map((map, index) => (
-            <article key={map.id} tabIndex={-1} ref={(element) => { tileRefs.current[index] = element; }}
-              className={`mm-tile mm-map-tile${index === selectedIndex ? ' is-selected' : ''}`}
-              aria-disabled={map.disabled || undefined}
-              onMouseEnter={map.disabled ? undefined : () => setSelectedIndex(index)} style={{ '--mm-delay': `${index * 70}ms` }}>
-              <ScenarioTilePreview mapId={map.id} version={map.updatedAt} comingSoon={map.comingSoon} />
-              <span className="mm-tile-title">{map.name}</span>
-              <span className="mm-tile-players">{formatStateCount(map)} · {formatPlayers(map.recommendedPlayers)}</span>
-              <span className="mm-map-meta">
-                <Chip tone={map.source === 'builtin' ? 'gold' : 'green'}>{map.source === 'builtin' ? 'Ugradjena' : 'Moja'}</Chip>
-                <span>{formatMapSize(map.totalKm2)}</span>
-                {!map.comingSoon && map.startProblem ? <Chip tone="red" title={map.startProblem}>Ne moze u partiju</Chip> : null}
-                {map.outdated ? <Chip tone="red" title="Mapa je napravljena starijim generatorom; oblik se moze razlikovati">Zastarjela</Chip> : null}
-                {map.fixedGeography ? <Chip tone="gold" title="Granice, gradovi i rijeke su sa stvarne karte; u editoru se uredjuju cetkom">Stvarna geografija</Chip> : null}
-              </span>
-              <span className="mm-tile-summary">{map.description}</span>
-              {!map.disabled ? <MapTileActions map={map} isBusy={isBusy} onDuplicate={duplicate} onDelete={setPendingDelete} /> : null}
-            </article>
-          ))}
-        </div>
-      )}
-      <ConfirmDialog isOpen={Boolean(pendingDelete)} title={`Obrisati mapu „${pendingDelete?.name ?? ''}”?`}
-        message="Mapa se brise iz biblioteke. Partije vec napravljene na ovoj mapi ostaju." confirmLabel="Obrisi mapu"
+    <>
+      <LibraryLayout id="mm-maps-title" title="Scenariji" onBack={onBack}
+        intro="Gotovi scenariji i tvoje mape: geografija, države, gradovi i budžeti."
+        headAction={<GameButton to="/maps/new">Nova mapa</GameButton>}
+        isEmpty={Boolean(maps) && !items.length && !pendingDelete} detailLabel="Izabrani scenarij"
+        list={(
+          <ViewState isLoading={isLoading} error={error} hasData={Boolean(maps)} isEmpty={!items.length} onRetry={reload}
+            errorTitle="Katalog scenarija nije učitan" loadingMessage="Učitavanje kataloga…"
+            empty={{ title: 'Katalog je prazan', message: 'Napravi prvu mapu u editoru.', action: <GameButton variant="primary" to="/maps/new">Nova mapa</GameButton> }}>
+            {() => (
+              <LibraryList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={onActivate} isPaused={Boolean(pendingDelete)}
+                label="Scenariji i mape" renderItem={(map) => <ScenarioRow map={map} />} />
+            )}
+          </ViewState>
+        )}
+        detail={selected ? <ScenarioDetail map={selected} isBusy={isBusy} onDuplicate={onDuplicate} onDelete={setPendingDelete} /> : null} />
+      <ConfirmDialog isOpen={Boolean(pendingDelete)} title={`Obrisati mapu „${pendingDelete?.name ?? ''}“?`}
+        message="Mapa se briše iz kataloga. Partije već napravljene na ovoj mapi ostaju." confirmLabel="Obriši mapu"
         tone="red" isBusy={isBusy} onConfirm={confirmDelete} onCancel={() => setPendingDelete(null)} />
-    </section>
+    </>
   );
 }
 

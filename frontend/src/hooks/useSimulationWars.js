@@ -20,6 +20,8 @@ function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = ne
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [modalError, setModalError] = useState('');
+  // Ponovni pokušaj posle greške (REQ-SW-958): novi ključ ponovo pokreće učitavanje.
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let isCancelled = false;
@@ -46,7 +48,7 @@ function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = ne
     return () => {
       isCancelled = true;
     };
-  }, [simulationId]);
+  }, [simulationId, reloadKey]);
 
   const ownedKey = [...ownedStateIds].sort().join(',');
   const scopedWars = useMemo(
@@ -104,6 +106,7 @@ function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = ne
         }
       },
       createWar,
+      reload: () => setReloadKey((key) => key + 1),
       setActiveTab,
       setMineOnly: (value) => setMineChoice(Boolean(value)),
       setSearchTerm,

@@ -29,10 +29,10 @@ function buildRuleColumns({ disabled, change }) {
     },
     {
       key: 'armyLimit',
-      label: 'Najvise vojnika',
+      label: 'Najviše vojnika',
       render: (draft) => (
         <input type="number" min="0" max="100000" step="100" placeholder="bez limita" value={draft.armyLimit}
-          aria-label={`${draft.name} najvise vojnika`}
+          aria-label={`${draft.name} najviše vojnika`}
           disabled={disabled || !draft.armyAllowed} onChange={(event) => change(draft.stateId, 'armyLimit', event.target.value)} />
       )
     },
@@ -58,7 +58,7 @@ function buildRuleColumns({ disabled, change }) {
     },
     {
       key: 'stance',
-      label: 'Stav clanice (automatski)',
+      label: 'Stav članice (automatski)',
       render: (draft) => (
         <MemberStanceGauges powerBias={draft.powerBias} independenceDesire={draft.independenceDesire} compact />
       )
@@ -105,7 +105,7 @@ function ConfederationRulesCard({ simulationId, stateId }) {
     try {
       const record = await saveConfederationRules(simulationId, stateId, draftsToPayload(drafts));
       setDrafts(buildRuleDrafts(record.members));
-      notify({ tone: 'green', title: 'Pravila republika', message: 'Pravila su sacuvana.' });
+      notify({ tone: 'green', title: 'Pravila republika', message: 'Pravila su sačuvana.' });
     } catch (saveError) {
       setError(saveError.message);
     } finally {
@@ -115,15 +115,15 @@ function ConfederationRulesCard({ simulationId, stateId }) {
 
   if (!drafts.length && !error) return null;
   return (
-    <DashCard title="Pravila republika" meta="UN · vojska · univerziteti · spoljni poslovi · stav clanica" className="confederation-rules-card">
+    <DashCard title="Pravila republika" meta="UN · vojska · univerziteti · spoljni poslovi · stav članica" className="confederation-rules-card">
       <p className="ui-muted">
-        Zabrana vazi za nove korake: republika ne moze traziti clanstvo u UN niti praviti vojsku bez dozvole,
-        niti regrutovati ili nabavljati naoruzanje preko limita. Postojece vojske i clanstva ostaju. Univerziteti: KF ih usmjerava,
-        daje smjernice (republika odstupa najvise 3 po vjestini) ili su autonomni. Spoljni poslovi: bez samostalne
-        politike, ogranicena (samo trgovinski sporazum i pakt o nenapadanju) ili puna autonomija; vazi za nove sporazume
-        sa drzavama van konfederacije, postojeci traju do isteka. Stav clanice (KF ↔ republika i zelja
-        za nezavisnoscu) se ne zadaje rucno: pomjera se sam na prihvatu/odbijanju zahtjeva i promjeni doprinosa,
-        a AI clanicu vodi i raspored scenarija.
+        Zabrana važi za nove korake: republika ne može tražiti članstvo u UN niti praviti vojsku bez dozvole,
+        niti regrutovati ili nabavljati naoružanje preko limita. Postojeće vojske i članstva ostaju. Univerziteti: KF ih usmjerava,
+        daje smjernice (republika odstupa najviše 3 po vještini) ili su autonomni. Spoljni poslovi: bez samostalne
+        politike, ograničena (samo trgovinski sporazum i pakt o nenapadanju) ili puna autonomija; važi za nove sporazume
+        sa državama van konfederacije, postojeći traju do isteka. Stav članice (KF ↔ republika i želja
+        za nezavisnošću) se ne zadaje ručno: pomjera se sam na prihvatu/odbijanju zahtjeva i promjeni doprinosa,
+        a članicu kojom upravlja njena vlada usmjerava i raspored scenarija.
       </p>
       <DataTable
         className="state-econ-table confederation-rules-table"
@@ -136,13 +136,13 @@ function ConfederationRulesCard({ simulationId, stateId }) {
       />
       {drafts.filter((draft) => draft.armyAllowed).map((draft) => (
         <fieldset key={draft.stateId} className="member-weapon-limits">
-          <legend>{draft.name}: najvise teskog naoruzanja</legend>
+          <legend>{draft.name}: najviše teškog naoružanja</legend>
           <WeaponLimitFields values={draft.weaponLimits} counts={draft.weaponCounts} ownerName={draft.name}
             disabled={!canEdit || busy} onChange={(category, value) => changeWeapon(draft.stateId, category, value)} />
         </fieldset>
       ))}
       {error ? <p className="form-message error" role="alert">{error}</p> : null}
-      {canEdit ? <div className="form-actions"><GameButton variant="primary" disabled={busy} onClick={save}>Sacuvaj pravila</GameButton></div> : null}
+      {canEdit ? <div className="form-actions"><GameButton variant="primary" disabled={busy} onClick={save}>Sačuvaj pravila</GameButton></div> : null}
     </DashCard>
   );
 }

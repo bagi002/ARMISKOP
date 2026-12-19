@@ -4,7 +4,7 @@ const SKILL_ICONS = Object.freeze({ rationalization: '⚙', productivity: '▲',
 const SKILL_SHORT = Object.freeze({
   rationalization: 'radnika',
   productivity: 'profita',
-  development: 'cene XP poena',
+  development: 'cijene XP poena',
   maintenance: 'pada XP-a'
 });
 const SKILL_SIGN = Object.freeze({ rationalization: '−', productivity: '+', development: '−', maintenance: '−' });
@@ -18,7 +18,7 @@ const SKILL_COLORS = Object.freeze({
 const SKILL_BY_KEY = new Map(ENGINEER_SKILLS.map((skill) => [skill.key, skill]));
 
 const PROFILE_OPTIONS = Object.freeze([
-  { value: 'general', label: 'Opsti', title: 'Sve vestine podjednako' },
+  { value: 'general', label: 'Opsti', title: 'Sve vještine podjednako' },
   ...ENGINEER_SKILLS.map((skill) => ({
     value: skill.key,
     label: skill.label,

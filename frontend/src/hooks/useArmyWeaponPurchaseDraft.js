@@ -50,7 +50,7 @@ function useArmyWeaponPurchaseDraft(draft, offers, simulation, army) {
   );
 
   const submitHint = !selectedMarketWeapon ? 'Izaberi model iz liste.'
-    : selectedMarketWeapon.unavailableReason || (isUnEmbargoed ? 'UN embargo onemogucava nabavku ovog modela.'
+    : selectedMarketWeapon.unavailableReason || (isUnEmbargoed ? 'UN embargo onemogućava nabavku ovog modela.'
       : !normalizedQuantity ? 'Unesi cijeli broj od 1 do 5000 komada.' : '');
 
   return {

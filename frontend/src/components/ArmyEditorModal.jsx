@@ -50,9 +50,9 @@ function ArmyEditorModal({ isOpen, initialDraft, states, isSaving, errorMessage,
             </label>
 
             <label>
-              Drzava
+              Država
               <select value={stateId} onChange={(event) => setStateId(event.target.value)} required>
-                <option value="">Izaberi drzavu</option>
+                <option value="">Izaberi državu</option>
                 {sortedStates.map((state) => (
                   <option key={state.id} value={state.id}>
                     {state.name}
@@ -66,7 +66,7 @@ function ArmyEditorModal({ isOpen, initialDraft, states, isSaving, errorMessage,
 
           <div className="form-actions">
             <GameButton variant="primary" type="submit" disabled={isSaving}>
-              {isSaving ? 'Cuvanje...' : 'Kreiraj vojsku'}
+              {isSaving ? 'Čuvanje...' : 'Kreiraj vojsku'}
             </GameButton>
           </div>
         </form>

@@ -1,29 +1,28 @@
-/* Ljuska partije: lijeva komandna traka (REQ-SW-572). */
+/* Ljuska partije: lijeva komandna traka (REQ-SW-572, REQ-SW-953). */
+/* Linijske ikone (SidebarIcon) u traci, na stranici drzave i u znanju. */
+.sidebar-icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
 .gs-rail {
   position: sticky;
   top: var(--gs-hud-height);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   height: calc(100dvh - var(--gs-hud-height));
-  overflow-y: auto;
   border-right: 1px solid var(--ui-line);
   background: color-mix(in srgb, var(--ui-bg) 70%, transparent);
 }
 
-.gs-rail nav { padding: var(--ui-space-3) 0; }
+.gs-rail nav { flex: 1; min-height: 0; padding: var(--ui-space-2) 0; overflow-y: auto; }
 .gs-rail ul { margin: 0; padding: 0; list-style: none; }
-.gs-rail-group + .gs-rail-group { margin-top: var(--ui-space-3); }
+.gs-rail-group + .gs-rail-group { margin-top: var(--ui-space-2); }
 
 .gs-rail-heading {
   margin: 0 0 0.2rem;
   padding: 0 var(--ui-space-4);
-  color: var(--ui-gold);
-  font-family: var(--ui-font-mono);
-  font-size: 0.66rem;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  color: var(--ui-dim);
+  font-family: var(--ui-font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
 .gs-rail-item {
@@ -31,63 +30,72 @@
   align-items: center;
   gap: 0.7rem;
   width: 100%;
-  padding: 0.45rem var(--ui-space-4);
+  min-height: 1.95rem;
+  padding: 0.2rem var(--ui-space-4);
   border: 0;
-  border-left: 3px solid transparent;
+  border-left: 4px solid transparent;
   background: transparent;
   color: var(--ui-ink-soft);
-  font-family: var(--ui-font-display);
+  font-family: var(--ui-font-body); font-weight: 600;
   font-size: 0.95rem;
-  letter-spacing: 0.08em;
   text-align: left;
   text-decoration: none;
-  text-transform: uppercase;
   cursor: pointer;
   transition: background var(--ui-dur-fast), color var(--ui-dur-fast), border-color var(--ui-dur-fast);
 }
 
 .gs-rail-item svg { flex: none; width: 18px; height: 18px; }
 .gs-rail-item:hover,
-.gs-rail-item:focus-visible { background: color-mix(in srgb, var(--ui-gold) 8%, transparent); color: var(--ui-white); outline: none; }
+.gs-rail-item:focus-visible { background: color-mix(in srgb, var(--ui-gold) 8%, transparent); color: var(--ui-white); }
 
+.gs-rail-item:focus-visible { outline-offset: -2px; }
 .gs-rail-item.is-active {
-  border-left-color: var(--ui-gold);
-  background: linear-gradient(90deg, var(--ui-gold-soft), transparent 90%);
+  border-left-color: var(--ui-selection);
+  background: var(--ui-selection-soft);
   color: var(--ui-white);
 }
 
-.gs-rail-item.is-active svg { color: var(--ui-gold); }
+.gs-rail-item.is-active svg { color: var(--ui-selection); }
 .gs-rail-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .gs-rail-key {
   color: var(--ui-muted);
-  font-family: var(--ui-font-mono);
-  font-size: 0.68rem;
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
 }
 
 .gs-rail-foot {
-  display: grid;
+  display: flex;
+  align-items: center;
   gap: var(--ui-space-1);
-  padding: var(--ui-space-2) 0 var(--ui-space-3);
+  padding: var(--ui-space-2) 0;
   border-top: 1px solid var(--ui-line);
 }
 
 .gs-rail-collapse {
-  justify-self: end;
+  flex: none;
   margin-right: var(--ui-space-3);
-  padding: 0.1rem 0.5rem;
-  border: 1px solid var(--ui-line);
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--ui-control-line);
   background: none;
-  color: var(--ui-dim);
-  font-family: var(--ui-font-mono);
+  color: var(--ui-ink-soft);
   cursor: pointer;
 }
+.gs-rail-collapse:hover { border-color: var(--ui-line-strong); color: var(--ui-white); }
+.gs-rail-collapse path { fill: none; stroke: currentColor; stroke-width: 1.6; }
 
-.gs-rail.is-collapsed .gs-rail-heading { visibility: hidden; height: 0.4rem; }
-.gs-rail.is-collapsed .gs-rail-label,
+/* Sklopljena traka: grupe razdvaja linija, a nazivi ostaju citacu ekrana. */
+.gs-rail.is-collapsed .gs-rail-group + .gs-rail-group { padding-top: var(--ui-space-2); border-top: 1px solid var(--ui-line); }
+.gs-rail.is-collapsed .gs-rail-heading,
+.gs-rail.is-collapsed .gs-rail-label { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .gs-rail.is-collapsed .gs-rail-key { display: none; }
-.gs-rail.is-collapsed .gs-rail-item { justify-content: center; padding-inline: 0; }
-.gs-rail.is-collapsed .gs-rail-collapse { justify-self: center; margin-right: 0; }
+.gs-rail.is-collapsed .gs-rail-item { justify-content: center; padding-inline: 0 4px; }
+.gs-rail.is-collapsed .gs-rail-foot { flex-direction: column; }
+.gs-rail.is-collapsed .gs-rail-collapse { margin-right: 0; }
 
 .gs-rail-scrim { display: none; }
 
@@ -104,9 +112,9 @@
   }
 
   .gs-rail.is-open { transform: translateX(0); }
-  .gs-rail.is-collapsed .gs-rail-label,
+  .gs-rail.is-collapsed .gs-rail-heading,
+  .gs-rail.is-collapsed .gs-rail-label { position: static; width: auto; height: auto; clip-path: none; }
   .gs-rail.is-collapsed .gs-rail-key { display: inline; }
-  .gs-rail.is-collapsed .gs-rail-heading { visibility: visible; height: auto; }
   .gs-rail.is-collapsed .gs-rail-item { justify-content: flex-start; padding-inline: var(--ui-space-4); }
   .gs-rail-collapse { display: none; }
 
@@ -118,81 +126,4 @@
     border: 0;
     background: var(--ui-overlay);
   }
-}
-
-/* Ljuska partije: meni pauze u stilu glavnog menija (REQ-SW-572). */
-.gs-pause {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  align-items: center;
-  padding: clamp(1rem, 6vw, 6rem);
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--ui-bg) 97%, transparent) 0%, color-mix(in srgb, var(--ui-bg) 85%, transparent) 45%, color-mix(in srgb, var(--ui-bg) 60%, transparent) 100%);
-  backdrop-filter: blur(6px);
-  animation: ui-fade var(--ui-dur-fast) ease-out backwards;
-}
-
-.gs-pause-panel {
-  width: min(460px, 100%);
-  --mm-ink: var(--ui-ink);
-  --mm-dim: var(--ui-dim);
-  --mm-gold: var(--ui-gold);
-  --mm-green: var(--ui-green);
-  --mm-display: var(--ui-font-display);
-  --mm-mono: var(--ui-font-mono);
-}
-
-.gs-pause-title {
-  margin: 0.3rem 0 1.6rem;
-  font-family: var(--ui-font-display);
-  font-size: clamp(2.6rem, 6vw, 4.5rem);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-shadow: 0 0 30px var(--ui-glow);
-}
-
-/* Korisnicka podrska u pauzi (REQ-SW-636). */
-.gs-pause-panel.is-support { width: min(560px, 100%); }
-.gs-feedback { display: grid; gap: var(--ui-space-3); }
-.gs-feedback-head .gs-pause-title { margin-bottom: 0.4rem; font-size: clamp(2rem, 5vw, 3.2rem); }
-.gs-feedback-head .so-note code {
-  color: var(--ui-ink);
-  font-family: var(--ui-font-mono);
-  font-size: 0.85em;
-  word-break: break-all;
-}
-.gs-feedback-types {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--ui-space-2);
-}
-.gs-feedback-type {
-  display: grid;
-  gap: 0.2rem;
-  padding: var(--ui-space-2);
-  border: 1px solid var(--ui-line);
-  background: color-mix(in srgb, var(--ui-panel) 80%, transparent);
-  cursor: pointer;
-}
-.gs-feedback-type input { position: absolute; opacity: 0; pointer-events: none; }
-.gs-feedback-type span {
-  font-family: var(--ui-font-display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 0.95rem;
-}
-.gs-feedback-type small { color: var(--ui-dim); font-size: 0.75rem; line-height: 1.3; }
-.gs-feedback-type.is-on {
-  border-color: var(--ui-gold);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-gold) 50%, transparent);
-}
-.gs-feedback-fields { grid-template-columns: 1fr; }
-.gs-feedback-fields .gs-feedback-wide { grid-column: 1 / -1; }
-.gs-feedback-fields textarea {
-  resize: vertical;
-  min-height: 5rem;
-  font: inherit;
 }

@@ -1,6 +1,6 @@
 import { STATE_BUDGET } from '../economy/stateBudgetPolicy.js';
 
-// Prenos zaglavljenog novca izmedju kasa ministarstava (REQ-SW-532): kada ministarstvo ne moze
+// Prenos zaglavljenog novca izmedju kasa ministarstava (REQ-SW-1121): kada ministarstvo ne moze
 // da potrosi kasu (industrija pri zategnutom trzistu, ili infrastruktura zbog limita 25%/maxPerCity),
 // visak iznad rezerve za cuvanje ide obrazovanju, da novac ne lezi neiskoriscen.
 const IDLE_KEEP_TURNS = 2;

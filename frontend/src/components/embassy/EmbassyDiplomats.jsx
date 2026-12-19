@@ -24,9 +24,9 @@ function EmbassyDiplomats({ record, busy, onSend, onRecall }) {
             </li>
           ))}
         </ul>
-      ) : <p className="ui-muted">U ambasadi nema diplomata, pa ona jos ne popravlja odnos.</p>}
-      {freeSlots === 0 ? <p className="ui-muted">Ambasada je puna. Veci nivo otvara jos jedno mjesto.</p> : null}
-      {freeSlots > 0 && !candidate ? <p className="ui-muted">Nemas slobodnog inzenjera. Inzenjeri dolaze sa univerziteta.</p> : null}
+      ) : <p className="ui-muted">U ambasadi nema diplomata, pa ona još ne popravlja odnos.</p>}
+      {freeSlots === 0 ? <p className="ui-muted">Ambasada je puna. Veći nivo otvara još jedno mjesto.</p> : null}
+      {freeSlots > 0 && !candidate ? <p className="ui-muted">Nemaš slobodnog inženjera. Inženjeri dolaze sa univerziteta.</p> : null}
       {freeSlots > 0 && candidate ? (
         <form className="embassy-row" onSubmit={(event) => {
           event.preventDefault();
@@ -34,17 +34,17 @@ function EmbassyDiplomats({ record, busy, onSend, onRecall }) {
           setPicked('');
         }}>
           <label className="embassy-field">
-            <span>Inzenjer</span>
+            <span>Inženjer</span>
             <select value={String(candidate.engineerId)} onChange={(event) => setPicked(event.target.value)}>
               {record.candidates.map((person) => (
                 <option key={person.engineerId} value={person.engineerId}>
                   {person.name} · nv. {person.level}{person.perkLabel ? ` · ${person.perkLabel}` : ''} · {formatEffect(person.effect)}
-                  {person.isEmployed ? ' · napusta fabriku' : ''}
+                  {person.isEmployed ? ' · napušta fabriku' : ''}
                 </option>
               ))}
             </select>
           </label>
-          <GameButton type="submit" variant="primary" disabled={busy || Boolean(record.blocker)}>Posalji diplomatu</GameButton>
+          <GameButton type="submit" variant="primary" disabled={busy || Boolean(record.blocker)}>Pošalji diplomatu</GameButton>
         </form>
       ) : null}
     </div>

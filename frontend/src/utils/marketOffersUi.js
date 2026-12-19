@@ -2,13 +2,13 @@ import { categoryLabel } from './procurementUi';
 
 // Filter i sortiranje ponuda marketa (REQ-SW-160).
 const OFFER_SORT_OPTIONS = [
-  { value: 'value_desc', label: 'Najbolja vrednost za novac' },
-  { value: 'price_asc', label: 'Najniza cena' },
-  { value: 'price_desc', label: 'Najvisa cena' },
-  { value: 'power_desc', label: 'Najjaca borbena moc' },
-  { value: 'stock_desc', label: 'Najvise na stanju' },
-  { value: 'lead_asc', label: 'Najkraci rok' },
-  { value: 'listed_desc', label: 'Najnovije na trzistu' }
+  { value: 'value_desc', label: 'Najbolja vrijednost za novac' },
+  { value: 'price_asc', label: 'Najniža cijena' },
+  { value: 'price_desc', label: 'Najviša cijena' },
+  { value: 'power_desc', label: 'Najjača borbena moć' },
+  { value: 'stock_desc', label: 'Najviše na stanju' },
+  { value: 'lead_asc', label: 'Najkraći rok' },
+  { value: 'listed_desc', label: 'Najnovije na tržištu' }
 ];
 
 function resolveEffectivePrice(offer) {

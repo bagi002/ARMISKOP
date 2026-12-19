@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { resolveNavHref } from '../utils/simulationNavigation';
+import { scrollToElement } from '../utils/scrollToElement';
 import {
   acceptTutorial,
   completeTutorial,
@@ -14,6 +15,8 @@ import { resolveTutorialSteps } from './tutorialSteps';
 import { queryTourTarget } from './tutorialTargets';
 
 const TARGET_WAIT_MS = 8000;
+// Opcioni cilj (npr. sakrivena legenda mape) se kratko čeka i preskače bez zastoja (REQ-SW-1090).
+const OPTIONAL_TARGET_WAIT_MS = 1500;
 const TARGET_POLL_MS = 100;
 
 function resolveStepPath(simulationId, step, ownedStates) {
@@ -59,6 +62,7 @@ function useTutorialController({
   const [targetEl, setTargetEl] = useState(null);
   const [targetReady, setTargetReady] = useState(false);
   const waitToken = useRef(0);
+  const direction = useRef(1);
 
   const step = phase === 'running' ? steps[index] ?? null : null;
   const isActive = phase === 'offer' || phase === 'running';
@@ -74,6 +78,7 @@ function useTutorialController({
   }, [simulationId]);
 
   const beginRunning = useCallback((startIndex = 0) => {
+    direction.current = 1;
     setIndex(startIndex);
     setPhase('running');
     acceptTutorial(simulationId, steps[startIndex]?.id ?? null);
@@ -118,7 +123,7 @@ function useTutorialController({
       const el = queryTourTarget(step.target);
       if (el) {
         try {
-          el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+          scrollToElement(el, { block: 'nearest', inline: 'nearest' });
         } catch {
           // scrollIntoView nije kritican.
         }
@@ -126,10 +131,11 @@ function useTutorialController({
         setTargetReady(true);
         return;
       }
-      if (Date.now() - started >= TARGET_WAIT_MS) {
-        // Soft-skip nedostajuceg targeta — ne lomi partiju.
+      if (Date.now() - started >= (step.optional ? OPTIONAL_TARGET_WAIT_MS : TARGET_WAIT_MS)) {
+        // Soft-skip nedostajuceg targeta — ne lomi partiju. Poslije "Nazad" se preskače unazad, da povratak ne zapne.
         console.warn(`[tutorial] target missing, skip step: ${step.id} (${step.target})`);
         setIndex((value) => {
+          if (direction.current < 0 && value > 0) return value - 1;
           if (value >= steps.length - 1) {
             globalThis.setTimeout(() => finish('completed'), 0);
             return value;
@@ -153,11 +159,13 @@ function useTutorialController({
       finish('completed');
       return;
     }
+    direction.current = 1;
     setIndex((value) => value + 1);
   }, [finish, index, phase, steps.length]);
 
   const back = useCallback(() => {
     if (phase !== 'running' || index <= 0) return;
+    direction.current = -1;
     setIndex((value) => value - 1);
   }, [index, phase]);
 

@@ -74,11 +74,11 @@ function resolveCreationStateDraftsForSubmit(stateDrafts) {
 }
 
 const CREATION_STEP_DESCRIPTIONS = [
-  'Unesi osnovne parametre i drzave. Cim popunis jednu drzavu, automatski se otvara naredni red. Drzava moze odmah biti i konfederacija.',
-  'Kontinent je tacne velicine zbira svih teritorija. Prevlaci drzave, zamenjuj im mesta, zakljucaj polozaje, izaberi boje i sa kim moraju graniciti.',
-  'Svaka drzava dobija glavni grad i jos gradova prema velicini. Broj stanovnika i polozaj su automatski, a ti das imena.',
-  'Podesi rijeke, jezera, sume i puteve: klizacima ili rucno (crtaj i koriguj rijeke, cetkom dodaj ili brisi sumu). Detalji su samo izgled.',
-  'Proveri mapu i podatke pre kreiranja. Mapa samo prikazuje teritorije i ne menja obracune u igri.'
+  'Unesi osnovne parametre i države. Čim popuniš jednu državu, automatski se otvara naredni red. Država može odmah biti i konfederacija.',
+  'Kontinent je tačne veličine zbira svih teritorija. Prevlači države, zamjenjuj im mjesta, zaključaj položaje, izaberi boje i sa kim moraju graniciti.',
+  'Svaka država dobija glavni grad i još gradova prema veličini. Broj stanovnika i položaj su automatski, a ti das imena.',
+  'Podesi rijeke, jezera, sume i puteve: klizačima ili ručno (crtaj i koriguj rijeke, četkom dodaj ili briši sumu). Detalji su samo izgled.',
+  'Provjeri mapu i podatke prije kreiranja. Mapa samo prikazuje teritorije i ne mijenja obračune u igri.'
 ];
 
 export {

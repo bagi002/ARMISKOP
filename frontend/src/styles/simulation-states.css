@@ -10,10 +10,6 @@
   flex-wrap: wrap;
 }
 
-.states-legend p {
-  margin: 0;
-}
-
 .states-toolbar {
   display: flex;
   justify-content: flex-end;
@@ -21,6 +17,7 @@
   flex-wrap: wrap;
 }
 
+.states-legend p,
 .states-toolbar p {
   margin: 0;
 }
@@ -142,6 +139,13 @@
   align-items: center;
   gap: 0.4rem;
   flex-wrap: wrap;
+}
+
+.state-name-main a {
+  color: var(--ui-ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-underline-offset: 0.18em;
 }
 
 .modal-form-grid {

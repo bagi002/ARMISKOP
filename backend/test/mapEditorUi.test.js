@@ -8,8 +8,6 @@ import {
   buildMapSavePayload,
   deriveMapName,
   describeDraftProblem,
-  emptyMapDraft,
-  isDraftDirty,
   templateToDraft
 } from '../../frontend/src/utils/mapDraftUi.js';
 import { describeMapAvailability, resolveMapActions, sortMapLibrary } from '../../frontend/src/utils/mapCatalogUi.js';
@@ -81,20 +79,14 @@ test('tijelo za cuvanje nosi ime, opis, godinu, drzave sa bojama i raspored', ()
   assert.equal(payload.map.seed, 'westeros-mainland');
 });
 
-test('prepreke za raspored i cuvanje, i nesacuvane izmjene', () => {
-  const ok = { name: 'M', statesForSubmit: [{}, {}], detailsComplete: true, hasTerritory: true, duplicateCityName: null, mapReady: true };
+test('prepreke za raspored i cuvanje', () => {
+  const ok = { name: 'M', statesForSubmit: [{}, {}], detailsComplete: true, hasTerritory: true, duplicateCityName: null };
   assert.equal(describeDraftProblem(ok), '');
   assert.match(describeDraftProblem({ ...ok, statesForSubmit: [{}] }), /dvije/);
   assert.match(describeDraftProblem({ ...ok, detailsComplete: false }), /Popuni/);
   assert.equal(describeDraftProblem({ ...ok, name: '', forStep: 'layout' }), '', 'za raspored ime mape nije potrebno');
   assert.match(describeDraftProblem({ ...ok, name: ' ' }), /ime/);
   assert.match(describeDraftProblem({ ...ok, duplicateCityName: 'Grad' }), /Grad/);
-  assert.match(describeDraftProblem({ ...ok, mapReady: false }), /racuna/);
-  const empty = emptyMapDraft();
-  assert.equal(isDraftDirty({ signature: 'x', baseline: null, name: '', states: empty.states }), false);
-  assert.equal(isDraftDirty({ signature: 'x', baseline: null, name: 'Nova', states: empty.states }), true);
-  assert.equal(isDraftDirty({ signature: 'a', baseline: 'a', name: 'M', states: [] }), false);
-  assert.equal(isDraftDirty({ signature: 'b', baseline: 'a', name: 'M', states: [] }), true);
 });
 
 test('biblioteka: svaka mapa se uredjuje, ugradjena kao osnova nove; brise se samo moja; moje mape prve', () => {
@@ -105,7 +97,7 @@ test('biblioteka: svaka mapa se uredjuje, ugradjena kao osnova nove; brise se sa
     canDelete: false,
     canDuplicate: true,
     editPath: '/maps/balkan-1950/edit',
-    newGameLabel: 'Nova igra',
+    newGameLabel: 'Pokreni',
     newGamePath: '/simulations/new?map=balkan-1950'
   });
   const upcoming = { id: 'balkan-1997', source: 'builtin', comingSoon: true };

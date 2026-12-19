@@ -3,17 +3,18 @@ import { cancelUnitOrder, issueUnitOrder } from '../api/simulationMovementApi';
 import { resolveCommandStateId } from '../utils/alliedDeploymentUi';
 import { buildMapUnitNodes, expandSelection, resolvePendingPatrolPoint, resolveUnitRoute } from '../utils/mapUnitsUi';
 import { buildAttackUnitPayload, cellOf, isReserveNode, resolveOrderRoots, runForGroups } from '../utils/mapOrderUi';
+import { resolveAirComposition, summarizeAirSelection } from '../utils/mapAirSelectionUi';
 import { createUnitRouteOverlay } from '../utils/mapRenderer/unitRouteOverlay.js';
 
 // Izbor jedinica i naredjenja na mapi (REQ-SW-347, REQ-SW-351). pendingOrder ceka klik na cilj:
 // celija (Kreni, Povlacenje, Patrola x2), jedinica ili grad (Napadni), grad (Garnizon, Baza), bitka.
 const TARGET_HINTS = {
-  move: 'Klikni celiju na koju jedinica ide.',
-  retreat: 'Klikni celiju do koje se jedinica povlaci.',
-  attack: 'Klikni neprijateljsku jedinicu, grad ili celiju.',
+  move: 'Klikni ćeliju na koju jedinica ide.',
+  retreat: 'Klikni ćeliju do koje se jedinica povlači.',
+  attack: 'Klikni neprijateljsku jedinicu, grad ili ćeliju.',
   garrison: 'Klikni grad za garnizon.',
-  rebase: 'Klikni grad ili vazduhoplovnu bazu u koju se avijacija premjesta.',
-  patrol: 'Klikni prvu tacku patrole.',
+  rebase: 'Klikni grad ili vazduhoplovnu bazu u koju se avijacija premješta.',
+  patrol: 'Klikni prvu tačku patrole.',
   join_battle: 'Klikni ikonu bitke.'
 };
 
@@ -48,11 +49,14 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
   const commandable = selectedNodes.filter((node) => canCommand(resolveCommandStateId(node)));
   const airRangePoints = useMemo(() => [...highlightIds].map((id) => nodeById.get(id))
     .filter((node) => node?.isBaseBound && node.x !== undefined).map((node) => ({ x: node.x, y: node.y })), [highlightIds, nodeById]);
-  const isAirOnly = commandable.length > 0 && commandable.every((node) => node.isBaseBound);
+  // Formacija sa avijacijom (npr. vazduhoplovna brigada) se rebazira kao i jedinica avijacije (REQ-SW-1000).
+  const { isAirOnly, hasAir } = summarizeAirSelection(nodes, commandable);
 
   // Izbor samo od rezervnog sastava se premjesta u svoj grad (REQ-SW-501, REQ-SW-949).
   const isReserveOnly = commandable.length > 0 && commandable.every((node) => isReserveNode(nodes, node));
-  const orderRoots = (type) => resolveOrderRoots({ nodes, nodeById, selectedIds, commandable, type });
+  // Rebaziranje mjesovitog izbora ide samo formacijama sa avijacijom; kopnena formacija bi dobila gresku servera.
+  const orderRoots = (type) => resolveOrderRoots({ nodes, nodeById, selectedIds, commandable, type })
+    .filter((node) => type !== 'rebase' || !hasAir || resolveAirComposition(nodes, node) !== 'ground');
 
   const runTask = async (task) => {
     setIsBusy(true);
@@ -108,7 +112,7 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
         setPending({ ...pending, firstCell: cellOf(resolved) });
         return true;
       }
-      if (payload) issue(payload); else setMessage('Taj cilj ne odgovara naredjenju.');
+      if (payload) issue(payload); else setMessage('Taj cilj ne odgovara naređenju.');
       return true;
     }
     if (target?.kind === 'unit') {
@@ -128,12 +132,13 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     selectedNodes,
     commandable,
     isAirOnly,
+    hasAir,
     isReserveOnly,
     highlightIds,
     overlay,
     pending,
     airRangePoints,
-    hint: pending ? (pending.type === 'patrol' && pending.firstCell !== undefined ? 'Klikni drugu tacku patrole.'
+    hint: pending ? (pending.type === 'patrol' && pending.firstCell !== undefined ? 'Klikni drugu tačku patrole.'
       : (isAirOnly && AIR_TARGET_HINTS[pending.type]) || TARGET_HINTS[pending.type]) : null,
     message,
     notice,

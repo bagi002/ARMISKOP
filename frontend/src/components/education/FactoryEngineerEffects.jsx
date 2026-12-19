@@ -10,11 +10,11 @@ function FactoryEngineerEffects({ factory }) {
   const effects = factory.engineerEffects ?? {};
   const engineers = factory.engineers ?? [];
   return (
-    <section className="factory-engineer-effects" aria-label="Inzenjeri fabrike">
+    <section className="factory-engineer-effects" aria-label="Inženjeri fabrike">
       <header>
-        <strong>Inzenjeri</strong>
+        <strong>Inženjeri</strong>
         <span className="ui-muted">
-          {engineers.length > 0 ? `${engineers.length} u fabrici · bez ogranicenja broja` : 'Inzenjeri sami dolaze iz univerziteta drzave'}
+          {engineers.length > 0 ? `${engineers.length} u fabrici · bez ograničenja broja` : 'Inženjeri sami dolaze iz univerziteta države'}
         </span>
       </header>
       {engineers.length > 0 ? (
@@ -41,7 +41,7 @@ function FactoryEngineerEffects({ factory }) {
                 label={`${meta.label}: ${formatShare(value)} od ${formatShare(skill.max, 0)}`}
               />
               <span className="factory-effect-value">{formatShare(value)}</span>
-              <small className="ui-muted">sledeci nivoa {SAMPLE_LEVEL}: +{formatShare(marginalGain(effects, skill.key, SAMPLE_LEVEL))}</small>
+              <small className="ui-muted">sljedeći nivoa {SAMPLE_LEVEL}: +{formatShare(marginalGain(effects, skill.key, SAMPLE_LEVEL))}</small>
             </li>
           );
         })}

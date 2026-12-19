@@ -12,8 +12,8 @@ function FoundCityCard({ simulationId, stateId, onDone }) {
       <GamePanel chamfered={false} className="state-found-city-card">
         <h3>Novi grad</h3>
         <p className="ui-muted">
-          Osnovaj naselje na praznoj celiji koju drzis (i okupiranoj). Start: 0 stanovnika, 0 infrastrukture,
-          bez troska.
+          Osnovaj naselje na praznoj ćeliji koju držiš (i okupiranoj). Start: 0 stanovnika, 0 infrastrukture,
+          bez troška.
         </p>
         <GameButton variant="primary" onClick={() => setOpen(true)}>
           Osnuj grad...

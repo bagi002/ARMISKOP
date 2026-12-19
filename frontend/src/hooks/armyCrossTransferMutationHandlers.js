@@ -23,11 +23,11 @@ function resolveArmyCrossTransferHandlers({
     }
 
     if (!armyTransferStack || Number(draft.quantity) > Number(armyTransferStack.quantity)) {
-      setModalError('Kolicina za prebacivanje je veca od dostupne kolicine u stack-u.');
+      setModalError('Količina za prebacivanje je veća od dostupne količine u stack-u.');
       return;
     }
 
-    const successMessage = `U drugu vojsku prebaceno ${Number(draft.quantity).toLocaleString('sr-RS')} kom "${armyTransferStack.name}".`;
+    const successMessage = `U drugu vojsku prebačeno ${Number(draft.quantity).toLocaleString('sr-RS')} kom "${armyTransferStack.name}".`;
 
     if (isAggregatedStack(armyTransferStack)) {
       let transferPlan = [];
@@ -67,7 +67,7 @@ function resolveArmyCrossTransferHandlers({
     }
 
     await runArmyMutation(() => transferSimulationArmyGroupToArmy(simulationId, armyId, groupArmyTransferGroup.id, draft), {
-      successMessage: 'Cvor je prebacen u drugu vojsku.'
+      successMessage: 'Čvor je prebačen u drugu vojsku.'
     });
   };
 

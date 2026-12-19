@@ -3,12 +3,13 @@ import { engineerPath } from '../../utils/educationUi';
 import { formatStrength, ministryColor, perkEffectText } from '../../utils/governmentUi';
 import { EngineerAvatar } from '../education/EducationBadges';
 import { GameButton, GamePanel } from '../ui';
+import RetirementNote from './RetirementNote';
 
 function ContributionText({ post }) {
   const { contribution, isPremier, coordination } = post;
   return (
     <ul className="gov-gives">
-      {isPremier && coordination ? <li>Jaca sve ministre za <strong>{formatStrength(coordination - 1)}</strong></li> : null}
+      {isPremier && coordination ? <li>Jača sve ministre za <strong>{formatStrength(coordination - 1)}</strong></li> : null}
       {contribution ? <li>{contribution.effectText}</li> : null}
       {contribution && !contribution.matching && !isPremier ? <li className="is-muted">Perk nije iz ovog ministarstva, pa daje samo 1/3 osnovnog bonusa.</li> : null}
       {contribution?.breakIn < 1 ? <li className="is-muted">Prvi potez na funkciji: za sada pola bonusa.</li> : null}
@@ -38,9 +39,10 @@ function MinisterSection({ simulationId, post, canEdit, busy, onAppoint, onDismi
           <span className="gov-seat-competence"><span className="gov-seat-bar"><span style={{ width: `${level * 10}%` }} /></span><small>kompetencija</small></span>
           <small className="gov-perk-meaning">{holder.perkLabel}: {perkEffectText(holder)}</small>
           <small className="so-note">na funkciji od poteza {post.appointedTurn}</small>
+          <RetirementNote retirement={holder.retirement} />
         </div>
       </div>
-      <span className="ui-eyebrow">Daje drzavi</span>
+      <span className="ui-eyebrow">Daje državi</span>
       <ContributionText post={post} />
       {canEdit && post.isPremier ? (
         <div className="gov-minister-actions">

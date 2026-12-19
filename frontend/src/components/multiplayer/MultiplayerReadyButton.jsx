@@ -1,24 +1,35 @@
-import TurnProcessingOverlay from '../shell/TurnProcessingOverlay';
+import { useMultiplayer } from '../../context/MultiplayerContext';
 import useReadyToggle from '../../hooks/useReadyToggle';
+import { requestTurnRefresh } from '../../utils/multiplayerSeat';
+import { resolveTurnControl } from '../../utils/turnControlUi';
+import ReadinessSummary from '../shell/ReadinessSummary';
+import TurnProcessingOverlay from '../shell/TurnProcessingOverlay';
+import TurnSlot from '../shell/TurnSlot';
+import { GameButton } from '../ui';
 
-// Dugme spremnosti u partiji sa vise igraca (REQ-SW-232); logika je u useReadyToggle.
-function MultiplayerReadyButton({ className = 'button primary next-turn-button' }) {
+// Spremnost u partiji sa vise igraca (REQ-SW-232, REQ-SW-953): status "Spremni 2 od 4" je odvojen od radnje
+// "Spreman za potez" / "Povuci spremnost". Poslednji spreman pokrece obracun; ostali ga saznaju iz statusa (REQ-SW-666).
+function MultiplayerReadyButton() {
+  const { ownedStates, status, player } = useMultiplayer();
   const ready = useReadyToggle();
+  const control = resolveTurnControl({ ...ready, hasState: Boolean(ownedStates?.length) });
+  // Drugi klik dvoklika ne smije odmah povuci spremnost.
   const onClick = (event) => {
-    if (event?.detail > 1 || ready.isBusy) return;
-    ready.toggle();
+    if (event.detail > 1) return;
+    if (control.action === 'reload') requestTurnRefresh();
+    else ready.toggle();
   };
-  const label = ready.isBusy ? 'Obrada...'
-    : ready.isReady ? `Spreman ✓ (${ready.readyCount}/${ready.total}) · povuci` : `Sledeci potez (${ready.readyCount}/${ready.total} spremno)`;
   return (
-    <span className="multiplayer-ready">
-      {/* Poslednji spreman pokrece obracun; ostali ga saznaju iz statusa (REQ-SW-666). */}
-      <TurnProcessingOverlay active={ready.isBusy && !ready.isReady && ready.readyCount + 1 >= ready.total} />
-      <button type="button" className={`${className} ${ready.isReady ? 'is-ready' : ''}`} onClick={onClick} disabled={ready.isBusy || !ready.canAct}>
-        {label}
-      </button>
-      {ready.error ? <span className="form-message error">{ready.error}</span> : null}
-    </span>
+    <TurnSlot error={control.error || ready.error}>
+      <TurnProcessingOverlay active={control.startsTurn} />
+      <ReadinessSummary summary={control.summary} players={status?.players} playerId={player?.id} />
+      {control.note ? <p className="gs-turn-note">{control.note}</p> : (
+        <GameButton variant={control.action === 'withdraw' && !control.isProcessing ? 'secondary' : 'primary'} className="gs-turn-button" onClick={onClick}
+          disabled={!ready.canAct || ready.total === 0} busy={control.isBusy} busyLabel={control.busyLabel}>
+          {control.label}
+        </GameButton>
+      )}
+    </TurnSlot>
   );
 }
 

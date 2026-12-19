@@ -11,7 +11,7 @@ test('popuna jedinice iz capacity; engagements broji aktivne bitke', () => {
   assert.equal(resolveArmyEngagements([{ engagedBattleId: 1 }, { engagedBattleId: 1 }, { engagedBattleId: 2 }, {}]), 2);
 });
 
-test('Sta fali: jedinice ispod 70% i oprema (stanje / stara bez MOD)', () => {
+test('Šta fali: jedinice ispod 70% i oprema (stanje / stara bez MOD)', () => {
   const army = {
     groups: [
       { id: 1, type: 'unit', name: '1. pjes', isDefault: false, isReserve: false, capacity: [{ current: 5, maximum: 10 }] },
@@ -51,5 +51,5 @@ test('meni Akcije: jedan spisak sa transfer/rezerva/vojska/MOD/povuci; busy blok
   assert.ok(busy.every((action) => action.disabledReason === 'Radnja je u toku.'));
 
   const maxed = buildWeaponActions({ ...stack, modernizationLevel: 3 }, { onModernize: () => {}, onRetire: () => {} });
-  assert.match(maxed.find((action) => action.key === 'modernize').disabledReason, /najvisi nivo/i);
+  assert.match(maxed.find((action) => action.key === 'modernize').disabledReason, /najviši nivo/i);
 });

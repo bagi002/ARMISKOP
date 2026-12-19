@@ -19,7 +19,7 @@ function useMapLayoutWorker(request) {
   const sequenceRef = useRef(0);
   const keyByIdRef = useRef(new Map());
   const [result, setResult] = useState(null);
-  const [error, setError] = useState('');
+  const [failure, setFailure] = useState({ message: '', requestKey: '' });
   const [isComputing, setIsComputing] = useState(false);
 
   useEffect(() => {
@@ -31,11 +31,9 @@ function useMapLayoutWorker(request) {
 
     worker.onmessage = (event) => {
       busyRef.current = false;
-      if (event.data.error) setError(event.data.error);
-      else {
-        setError('');
-        setResult({ ...event.data.result, requestKey: keyByIdRef.current.get(event.data.id) ?? '' });
-      }
+      const answeredKey = keyByIdRef.current.get(event.data.id) ?? '';
+      setFailure({ message: event.data.error ?? '', requestKey: answeredKey });
+      if (!event.data.error) setResult({ ...event.data.result, requestKey: answeredKey });
       keyByIdRef.current.delete(event.data.id);
       const next = pendingRef.current;
       pendingRef.current = null;
@@ -45,6 +43,14 @@ function useMapLayoutWorker(request) {
       } else {
         setIsComputing(false);
       }
+    };
+    // Radnik koji se ne učita ili padne ne šalje odgovor, pa bi računanje izgledalo kao da traje zauvijek.
+    worker.onerror = () => {
+      busyRef.current = false;
+      pendingRef.current = null;
+      setFailure({ message: 'Raspored mape nije izračunat.', requestKey: [...keyByIdRef.current.values()].at(-1) ?? '' });
+      keyByIdRef.current.clear();
+      setIsComputing(false);
     };
     return () => {
       worker.terminate();
@@ -65,9 +71,9 @@ function useMapLayoutWorker(request) {
     if (!worker) {
       try {
         setResult({ ...computeLayoutResult(request), requestKey });
-        setError('');
+        setFailure({ message: '', requestKey });
       } catch (computeError) {
-        setError(computeError.message);
+        setFailure({ message: computeError.message, requestKey });
       }
       setIsComputing(false);
       return;
@@ -83,7 +89,7 @@ function useMapLayoutWorker(request) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestKey]);
 
-  return { result, error, isComputing, requestKey };
+  return { result, error: failure.message, errorKey: failure.requestKey, isComputing, requestKey };
 }
 
 export default useMapLayoutWorker;

@@ -5,7 +5,7 @@ function OwnedLink({ owned, to, className, onClick, children, title }) {
   if (owned) {
     return <Link to={to} className={className} onClick={onClick} title={title}>{children}</Link>;
   }
-  return <span className={`${className ?? ''} owned-link-locked`} title={title ?? 'Tudja drzava'}>{children}</span>;
+  return <span className={`${className ?? ''} owned-link-locked`} title={title ?? 'Tuđa država'}>{children}</span>;
 }
 
 export default OwnedLink;

@@ -2,7 +2,7 @@ import { formatInteger, formatMoney } from '../../utils/procurementUi';
 import { DataTable, GameButton } from '../ui';
 import StatusChip from './StatusChip';
 
-// Ponude kompanija na tenderu, rangirane po oceni; odbijene ponude sa razlogom (REQ-SW-288, REQ-SW-292).
+// Ponude kompanija na tenderu, rangirane po ocjeni; odbijene ponude sa razlogom (REQ-SW-288, REQ-SW-292).
 const BID_KIND_LABELS = { product: 'Iz proizvodnje', development: 'Razvoj i proizvodnja' };
 const BID_STATUS_LABELS = { offered: 'Ponuda', won: 'Izabrana', lost: 'Nije izabrana', declined: 'Bez ponude', cancelled: 'Otkazano', expired: 'Isteklo' };
 
@@ -41,9 +41,9 @@ function bidColumns({ tender, busyKey, onAward }) {
       key: 'productName', label: 'Model',
       render: (bid) => <>{bid.productName ?? <span className="ui-muted">novi model</span>}<VariantLine bid={bid} tender={tender} /></>
     },
-    { key: 'stats', label: 'N/O/Z · poeni', render: formatStats },
+    { key: 'stats', label: 'N/O/Z · poeni', title: 'Napad / odbrana / zdravlje i borbeni poeni po komadu', render: formatStats },
     {
-      key: 'price', label: 'Cena i avans', className: 'tender-bid-price',
+      key: 'price', label: 'Cijena i avans', className: 'tender-bid-price',
       render: (bid) => (
         <>
           <span>Po komadu: <strong>{formatMoney(bid.unitPrice)}</strong></span>
@@ -53,12 +53,13 @@ function bidColumns({ tender, busyKey, onAward }) {
       )
     },
     { key: 'delivery', label: 'Isporuka', render: (bid) => formatDelivery(bid, tender.createdTurn) },
-    { key: 'score', label: 'Ocena', align: 'right', sortable: true, render: (bid) => (bid.score === null ? '-' : bid.score.toFixed(2)) },
+    { key: 'score', label: 'Ocjena', numeric: true, sortable: true, render: (bid) => (bid.score === null ? '-' : bid.score.toFixed(2)) },
     {
       key: 'action', label: '',
       render: (bid) => (tender.status === 'open' && bid.status === 'offered' ? (
-        <GameButton variant="primary" size="small" disabled={Boolean(busyKey)} onClick={() => onAward(tender.id, bid.id)}>
-          {busyKey === `award:${bid.id}` ? 'Potpisivanje...' : 'Izaberi'}
+        <GameButton variant="primary" size="small" busy={busyKey === `award:${bid.id}`} busyLabel="Potpisivanje…"
+          disabled={Boolean(busyKey) && busyKey !== `award:${bid.id}`} aria-label={`Izaberi ponudu: ${bid.companyName}`} onClick={() => onAward(tender.id, bid.id)}>
+          Izaberi
         </GameButton>
       ) : <StatusChip status={bid.status} label={BID_STATUS_LABELS[bid.status]} />)
     }

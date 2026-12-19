@@ -46,11 +46,11 @@ test('frontend nema hard-reload obrazaca (reload, assign, navigate(0), ...)', ()
 });
 
 test('wiring: status poll, soft refresh, banner Osvezi odmah, remount sadrzaja', () => {
-  const ctx = readFileSync(join(FRONTEND, 'context/MultiplayerContext.jsx'), 'utf8');
+  const ctx = readFileSync(join(FRONTEND, 'hooks/useMultiplayerStatus.js'), 'utf8');
   assert.match(ctx, /STATUS_POLL_MS/);
   assert.match(ctx, /turnChanged/);
   assert.match(ctx, /acknowledgeTurn/);
-  assert.match(ctx, /setInterval\(refresh, STATUS_POLL_MS\)/);
+  assert.match(ctx, /intervalMs: STATUS_POLL_MS/);
 
   const refresh = readFileSync(join(FRONTEND, 'hooks/useSeatTurnRefresh.js'), 'utf8');
   assert.match(refresh, /reloadOwnership/);
@@ -66,7 +66,7 @@ test('wiring: status poll, soft refresh, banner Osvezi odmah, remount sadrzaja',
 
   const bar = readFileSync(join(FRONTEND, 'components/multiplayer/MultiplayerBar.jsx'), 'utf8');
   assert.match(bar, /requestTurnRefresh/);
-  assert.match(bar, /Osvezi odmah/);
+  assert.match(bar, /Osvježi odmah/);
   assert.match(bar, /turnChanged/);
 
   const ready = readFileSync(join(FRONTEND, 'hooks/useReadyToggle.js'), 'utf8');

@@ -35,7 +35,7 @@ function KinRequestAction({ action, option, thirdStates, busy, onRequest }) {
       <div className="kin-row">
         {action.pick && choices.length ? (
           <label className="kin-field">
-            <span>{action.pick === 'war' ? 'Rat ili drzava' : 'Drzava'}</span>
+            <span>{action.pick === 'war' ? 'Rat ili država' : 'Država'}</span>
             <select value={choice?.id ?? ''} disabled={busy} onChange={(event) => setPicked(event.target.value)}>
               <ChoiceOptions choices={choices} />
             </select>
@@ -43,7 +43,7 @@ function KinRequestAction({ action, option, thirdStates, busy, onRequest }) {
         ) : <span />}
         <GameButton size="small" variant={action.kind === 'uprising' || action.kind === 'war' ? 'danger' : 'secondary'}
           disabled={busy || Boolean(blocker)} title={blocker ?? undefined} onClick={send}>
-          Zatrazi
+          Zatraži
         </GameButton>
       </div>
       {outlook?.reason ? <p className="ui-muted">{outlook.reason}</p> : null}

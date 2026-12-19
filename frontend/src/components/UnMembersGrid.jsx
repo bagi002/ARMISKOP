@@ -10,8 +10,8 @@ function UnMembersGrid({ members, complianceByStateId, isBusy, onEndMembership }
   if (members.length === 0) {
     return (
       <div className="un-empty-state">
-        <strong>UN jos nema clanica</strong>
-        <p className="ui-muted">Prva drzava koja zatrazi prijem postaje clanica automatski (celina "Prijem").</p>
+        <strong>UN još nema članica</strong>
+        <p className="ui-muted">Prva država koja zatraži prijem postaje članica automatski (cjelina "Prijem").</p>
       </div>
     );
   }
@@ -21,8 +21,8 @@ function UnMembersGrid({ members, complianceByStateId, isBusy, onEndMembership }
   return (
     <div className="un-members">
       <div className="un-filter-toolbar">
-        <input type="search" className="un-search" placeholder="Pretrazi clanicu" value={query}
-          onChange={(event) => setQuery(event.target.value)} aria-label="Pretrazi clanicu" />
+        <input type="search" className="un-search" placeholder="Pretraži članicu" value={query}
+          onChange={(event) => setQuery(event.target.value)} aria-label="Pretraži članicu" />
         <label className="un-sort">
           Sortiraj
           <select value={sortKey} onChange={(event) => setSortKey(event.target.value)}>
@@ -38,7 +38,7 @@ function UnMembersGrid({ members, complianceByStateId, isBusy, onEndMembership }
               isBusy={isBusy} onEndMembership={onEndMembership} />
           ))}
         </div>
-      ) : <p className="ui-muted">Nijedna clanica ne odgovara pretrazi.</p>}
+      ) : <p className="ui-muted">Nijedna članica ne odgovara pretrazi.</p>}
     </div>
   );
 }

@@ -3,9 +3,9 @@ import { cellAtPoint, cellCenterX, cellCenterY, createHexGrid, layoutKey, neighb
 // Rucna geografija u editoru mapa (REQ-SW-594): cetka nad celijama (dodijeli drzavi, dodaj kopno, napravi more),
 // zamrzavanje generisanog rasporeda i preslikavanje kljuceva kada se drzave brisu ili mijenjaju.
 const GEOGRAPHY_MODES = Object.freeze([
-  { key: 'assign', label: 'Dodijeli drzavi', hint: 'Pomjera granicu: kopno ispod cetke prelazi izabranoj drzavi.' },
-  { key: 'land', label: 'Dodaj kopno', hint: 'More ispod cetke postaje kopno izabrane drzave.' },
-  { key: 'sea', label: 'Napravi more', hint: 'Kopno ispod cetke postaje more (obala, zalivi, jezera).' }
+  { key: 'assign', label: 'Dodijeli državi', hint: 'Pomjera granicu: kopno ispod četke prelazi izabranoj državi.' },
+  { key: 'land', label: 'Dodaj kopno', hint: 'More ispod četke postaje kopno izabrane države.' },
+  { key: 'sea', label: 'Napravi more', hint: 'Kopno ispod četke postaje more (obala, zalivi, jezera).' }
 ]);
 const GEOGRAPHY_BRUSHES = Object.freeze([[0, '1'], [1, '7'], [2, '19'], [3, '37']]);
 const GRID_EDGE = 1;

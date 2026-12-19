@@ -3,12 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import OwnedLink from './multiplayer/OwnedLink';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import FactoryXpMeter from './FactoryXpMeter';
+import { withReturnPath } from '../utils/cityReturnPath';
 import { cityPath, formatEur, formatPopulation, formatXp, statePath } from '../utils/cityEconomyUi';
 import { FACTORY_TABLE_COLUMNS, resolveRowActivation, selectColumns } from '../utils/dossierUi';
 import { Chip, DataTable } from './ui';
 
 // Tabela fabrika (REQ-SW-587): DataTable sa sortiranjem; klik bira red, drugi klik (ili Enter) otvara grad fabrike.
-function SimulationFactoriesTable({ simulationId, factories, showState = true, emptyText = 'Nema fabrika za prikaz.' }) {
+function factoryDetailPath(simulationId, factory, returnTo) {
+  const selection = new URLSearchParams({ tab: 'factories', factory: factory.id });
+  return withReturnPath(`${cityPath(simulationId, factory.cityId)}?${selection}`, returnTo);
+}
+
+function SimulationFactoriesTable({ simulationId, factories, showState = true, returnTo, emptyText = 'Nema fabrika za prikaz.' }) {
   const navigate = useNavigate();
   const { ownsState } = useMultiplayer();
   const [selectedKey, setSelectedKey] = useState(null);
@@ -18,13 +24,16 @@ function SimulationFactoriesTable({ simulationId, factories, showState = true, e
     const renderers = {
       name: (factory) => (
         <span className="dossier-cell-name">
-          <strong>{factory.name}</strong>
+          <OwnedLink owned={ownsState(factory.stateId)} to={factoryDetailPath(simulationId, factory, returnTo)} onClick={stop}>
+            {factory.name}
+          </OwnedLink>
+          {!ownsState(factory.stateId) ? <Chip>Samo pregled</Chip> : null}
           {factory.dropsNextTurn ? <Chip tone="red">Pada nivo</Chip> : null}
         </span>
       ),
       cityName: (factory) => (
         <span>
-          <OwnedLink owned={ownsState(factory.stateId)} to={cityPath(simulationId, factory.cityId)} onClick={stop}>{factory.cityName}</OwnedLink>
+          <OwnedLink owned={ownsState(factory.stateId)} to={factoryDetailPath(simulationId, factory, returnTo)} onClick={stop}>{factory.cityName}</OwnedLink>
           {factory.cityIsCapital ? ' ★' : null}
         </span>
       ),
@@ -44,12 +53,12 @@ function SimulationFactoriesTable({ simulationId, factories, showState = true, e
       ),
       xpDecay: (factory) => <span className="is-negative">-{formatXp(factory.xpDecay)}</span>
     };
-    return selectColumns(FACTORY_TABLE_COLUMNS, { showState }).map((column) => ({ ...column, render: renderers[column.key] }));
-  }, [showState, simulationId, ownsState]); // eslint-disable-line react-hooks/exhaustive-deps
+    return selectColumns(FACTORY_TABLE_COLUMNS, { showState }).map((column) => ({ ...column, longText: ['name', 'cityName', 'stateName'].includes(column.key), render: renderers[column.key] }));
+  }, [showState, simulationId, ownsState, returnTo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onSelect = (factory) => {
     const action = resolveRowActivation({ selectedKey, rowKey: factory.id, canOpen: ownsState(factory.stateId) });
-    if (action === 'open') navigate(cityPath(simulationId, factory.cityId));
+    if (action === 'open') navigate(factoryDetailPath(simulationId, factory, returnTo));
     else setSelectedKey(factory.id);
   };
 

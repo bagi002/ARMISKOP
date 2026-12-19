@@ -3,8 +3,8 @@ import { TOUR } from '../tutorialTargets.js';
 const PLAY_STATE = Object.freeze([
   {
     id: 'nav-my-state',
-    title: 'Moja drzava',
-    body: 'Precica na stranicu tvoje drzave: ekonomija, vlada, narod, gradovi, odnosi i vojska na jednom mjestu.',
+    title: 'Moja država',
+    body: 'Stranica države koju vodiš: ekonomija, vlada, narod, gradovi, odnosi i vojska na jednom mjestu.',
     target: TOUR.nav('my-state'),
     routeKind: 'ownedState',
     placement: 'right',
@@ -13,8 +13,8 @@ const PLAY_STATE = Object.freeze([
   },
   {
     id: 'page-state',
-    title: 'Komanda drzave',
-    body: 'Zaglavlje sa riznicom i budzetom; lijevo sekcije (Pregled, Ekonomija, Vlada, Narod, Gradovi, Odnosi…). Ovdje se vodi drzava iz dana u dan.',
+    title: 'Komanda države',
+    body: 'Zaglavlje sa imenom države i stalnim pokazateljima, ispod njega sekcije (Pregled, Ekonomija, Vlada, Narod, Gradovi, Odnosi…). Ovdje se vodi država iz poteza u potez.',
     target: TOUR.pageState,
     routeKind: 'ownedState',
     placement: 'top',
@@ -22,17 +22,17 @@ const PLAY_STATE = Object.freeze([
   },
   {
     id: 'page-state-rail',
-    title: 'Sekcije drzave',
-    body: 'Svaka sekcija je jedan posao. Bedz i uzvicnik oznacavaju sta ceka tvoju odluku. Alt+broj su precice unutar drzave.',
+    title: 'Sekcije države',
+    body: 'Svaka sekcija je jedan posao. Bedž i uzvičnik označavaju šta čeka tvoju odluku. Alt+broj su prečice unutar države.',
     target: TOUR.pageStateRail,
     routeKind: 'ownedState',
-    placement: 'right',
+    placement: 'bottom',
     profiles: 'play'
   },
   {
     id: 'nav-my-cities',
     title: 'Moji gradovi',
-    body: 'Lista gradova pod tvojom kontrolom: izgradnja, stanovnistvo i lokalna ekonomija.',
+    body: 'Gradovi pod tvojom kontrolom: izgradnja, stanovništvo i lokalna ekonomija.',
     target: TOUR.nav('my-cities'),
     routeSuffix: '/cities?mine=1',
     placement: 'right',
@@ -42,7 +42,7 @@ const PLAY_STATE = Object.freeze([
   {
     id: 'page-cities',
     title: 'Gradovi',
-    body: 'Pregled gradova (filter Moji). Iz grada upravljas zgradama, fabrikama u gradu i lokalnim projektima.',
+    body: 'Pregled tvojih gradova. Iz grada upravljaš zgradama, fabrikama u gradu i lokalnim projektima.',
     target: TOUR.pageCities,
     routeSuffix: '/cities?mine=1',
     placement: 'top',
@@ -53,8 +53,8 @@ const PLAY_STATE = Object.freeze([
 const FULL_STATE = Object.freeze([
   {
     id: 'nav-states',
-    title: 'Drzave',
-    body: 'Lista svih drzava u partiji. GM otvara i uredjuje bilo koju; igrac tudju vidi diplomatski.',
+    title: 'Države',
+    body: 'Spisak svih država u partiji. GM otvara i uređuje bilo koju; igrač tuđu vidi diplomatski.',
     target: TOUR.nav('states'),
     routeSuffix: '/states',
     placement: 'right',
@@ -64,7 +64,7 @@ const FULL_STATE = Object.freeze([
   {
     id: 'nav-cities-gm',
     title: 'Gradovi',
-    body: 'Svi gradovi na mapi. Izaberite grad za detalj izgradnje i stanovnistva.',
+    body: 'Svi gradovi na mapi. Izaberi grad za detalj izgradnje i stanovništva.',
     target: TOUR.nav('cities'),
     routeSuffix: '/cities',
     placement: 'right',
@@ -93,7 +93,7 @@ const FULL_STATE = Object.freeze([
   {
     id: 'page-factories',
     title: 'Ekran fabrika',
-    body: 'Pregled fabrika po drzavama i tipovima. Ovdje se prati industrijska baza.',
+    body: 'Pregled fabrika po državama i tipovima. Ovdje se prati industrijska baza.',
     target: TOUR.pageFactories,
     routeSuffix: '/factories',
     placement: 'top',
@@ -102,7 +102,7 @@ const FULL_STATE = Object.freeze([
   {
     id: 'nav-companies',
     title: 'Kompanije',
-    body: 'Proizvodaci naoruzanja i ugovori. GM administrira katalog kompanija.',
+    body: 'Proizvođači naoružanja i ugovori. GM administrira katalog kompanija.',
     target: TOUR.nav('companies'),
     routeSuffix: '/companies',
     placement: 'right',
@@ -112,7 +112,7 @@ const FULL_STATE = Object.freeze([
   {
     id: 'page-companies',
     title: 'Ekran kompanija',
-    body: 'Kartice kompanija i njihovih proizvoda na trzistu.',
+    body: 'Kartice kompanija i njihovih proizvoda na tržištu.',
     target: TOUR.pageCompanies,
     routeSuffix: '/companies',
     placement: 'top',
@@ -124,7 +124,7 @@ const EDUCATION = Object.freeze([
   {
     id: 'nav-universities',
     title: 'Univerziteti',
-    body: 'Obrazovanje i usmjerenja. Univerziteti hrane kadar inzenjera i dugorocnu snagu drzave.',
+    body: 'Obrazovanje i usmjerenja. Univerziteti daju kadar inženjera i dugoročnu snagu države.',
     target: TOUR.nav('universities'),
     routeSuffix: '/universities',
     placement: 'right',
@@ -134,7 +134,7 @@ const EDUCATION = Object.freeze([
   {
     id: 'page-universities',
     title: 'Ekran univerziteta',
-    body: 'Lista univerziteta i usmjerenja. Ulaganja ovdje se vracaju kroz inzenjere i tehnologiju.',
+    body: 'Spisak univerziteta i usmjerenja. Ulaganja se vraćaju kroz inženjere i tehnologiju.',
     target: TOUR.pageUniversities,
     routeSuffix: '/universities',
     placement: 'top',
@@ -142,8 +142,8 @@ const EDUCATION = Object.freeze([
   },
   {
     id: 'nav-engineers',
-    title: 'Inzenjeri',
-    body: 'Kadar inzenjera: raspored po projektima, modernizaciji i industriji.',
+    title: 'Inženjeri',
+    body: 'Kadar inženjera: raspored po projektima, modernizaciji i industriji.',
     target: TOUR.nav('engineers'),
     routeSuffix: '/engineers',
     placement: 'right',
@@ -152,8 +152,8 @@ const EDUCATION = Object.freeze([
   },
   {
     id: 'page-engineers',
-    title: 'Ekran inzenjera',
-    body: 'Tabela inzenjera i detalj odabranog. Bez dovoljno kadra industrija i modernizacija usporavaju.',
+    title: 'Ekran inženjera',
+    body: 'Tabela inženjera i detalj odabranog. Bez dovoljno kadra industrija i modernizacija usporavaju.',
     target: TOUR.pageEngineers,
     routeSuffix: '/engineers',
     placement: 'top',

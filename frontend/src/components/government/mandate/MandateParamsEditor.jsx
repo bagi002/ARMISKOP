@@ -30,8 +30,8 @@ function MandateParamsEditor({ specs, params, busy, onSave }) {
         </label>
       ))}
       <div className="general-params-actions">
-        <GameButton variant="ghost" disabled={!dirty || busy} onClick={() => setDraft(params)}>Ponisti</GameButton>
-        <GameButton disabled={!dirty || busy} onClick={() => onSave(draft)}>Sacuvaj parametre</GameButton>
+        <GameButton variant="ghost" disabled={!dirty || busy} onClick={() => setDraft(params)}>Poništi</GameButton>
+        <GameButton disabled={!dirty || busy} onClick={() => onSave(draft)}>Sačuvaj parametre</GameButton>
       </div>
     </div>
   );

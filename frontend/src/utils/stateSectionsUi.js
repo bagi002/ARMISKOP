@@ -1,9 +1,9 @@
-// Okvir "Moje drzave" (REQ-SW-621): sekcije grupisane u lijevoj navigaciji umjesto reda tabova.
+// Okvir "Moje države" (REQ-SW-621, REQ-SW-956): sekcije grupisane u vodoravnoj navigaciji ispod zaglavlja.
 // Kljucevi sekcija su vrijednosti ?tab= (stari linkovi rade; education vodi na Narod).
 
 const SECTION_GROUPS = Object.freeze([
   { key: 'command', label: 'Komanda' },
-  { key: 'state', label: 'Drzava' },
+  { key: 'state', label: 'Država' },
   { key: 'territory', label: 'Teritorija' },
   { key: 'force', label: 'Sila' }
 ]);
@@ -28,7 +28,7 @@ function buildStateSections({
       label: 'Ekonomija',
       icon: 'coins',
       badge: null,
-      alert: settlementAfter !== null && settlementAfter < 0 ? 'Budzet poslije obracuna je u minusu' : '',
+      alert: settlementAfter !== null && settlementAfter < 0 ? 'Budžet poslije obračuna je u minusu' : '',
       shortcut: '1'
     }];
   }
@@ -37,8 +37,8 @@ function buildStateSections({
   const canManage = canUseGmTools && Boolean(state?.canManage || state?.canChangeCapital) && count(cities) > 0;
   const sections = [
     { key: 'overview', group: 'command', label: 'Pregled', icon: 'overview', badge: openCount > 0 ? openCount : null, alert: openCount > 0 ? 'Ima otvorenih stavki' : '' },
-    state?.canManage && state?.isExile ? { key: 'uprising', group: 'command', label: 'Ustanak', icon: 'uprising', alert: 'Drzava je u egzilu' } : null,
-    { key: 'economy', group: 'state', label: 'Ekonomija', icon: 'coins', alert: settlementAfter !== null && settlementAfter < 0 ? 'Budzet poslije obracuna je u minusu' : '' },
+    state?.canManage && state?.isExile ? { key: 'uprising', group: 'command', label: 'Ustanak', icon: 'uprising', alert: 'Država je u egzilu' } : null,
+    { key: 'economy', group: 'state', label: 'Ekonomija', icon: 'coins', alert: settlementAfter !== null && settlementAfter < 0 ? 'Budžet poslije obračuna je u minusu' : '' },
     isUn ? null : { key: 'government', group: 'state', label: 'Vlada', icon: 'government' },
     { key: 'people', group: 'state', label: 'Narod', icon: 'people', alert: educationRisk ? 'Rizik odliva mozgova' : '' },
     { key: 'cities', group: 'territory', label: 'Gradovi', icon: 'cities', badge: count(cities), alert: Number(state?.occupiedCityCount) > 0 ? 'Ima okupiranih gradova' : '' },

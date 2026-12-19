@@ -18,7 +18,7 @@ function EducationHistory({ history }) {
   const peak = Math.max(1, ...history.map((entry) => Math.max(entry.graduates + entry.immigrants, entry.retirements + entry.emigrants)));
   const barWidth = 100 / history.length;
   return (
-    <svg className="state-education-history" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Priliv i odliv inzenjera po potezu">
+    <svg className="state-education-history" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Priliv i odliv inženjera po potezu">
       {history.map((entry, index) => {
         const inflow = ((entry.graduates + entry.immigrants) / peak) * 45;
         const outflow = ((entry.retirements + entry.emigrants) / peak) * 45;
@@ -45,9 +45,9 @@ function BrainDrainNote({ gdp, knowledge }) {
   }
   return (
     <p className="state-education-risk">
-      {gdp.isRisk ? `BDP po stanovniku (${formatEur(gdp.gdpPerCapita)}) je ispod 75% svetskog proseka (${formatEur(gdp.threshold)}). ` : ''}
-      {knowledgeRisk ? 'Indeks znanja je ispod 50% svetskog proseka. ' : ''}
-      Inzenjeri mogu otici u bogatije ili obrazovanije drzave.
+      {gdp.isRisk ? `BDP po stanovniku (${formatEur(gdp.gdpPerCapita)}) je ispod 75% svjetskog prosjeka (${formatEur(gdp.threshold)}). ` : ''}
+      {knowledgeRisk ? 'Indeks znanja je ispod 50% svjetskog prosjeka. ' : ''}
+      Inženjeri mogu otići u bogatije ili obrazovanije države.
     </p>
   );
 }
@@ -63,16 +63,16 @@ function StateEducationCard({ simulationId, stateId, education }) {
       </header>
       <div className="state-education-body">
         {education.engineerCount > 0 ? (
-          <NationalityDonut slices={slices} centerValue={String(education.engineerCount)} centerLabel="inzenjera" />
+          <NationalityDonut slices={slices} centerValue={String(education.engineerCount)} centerLabel="inženjera" />
         ) : <span className="state-education-placeholder" aria-hidden="true">🎓</span>}
         <dl className="state-stats-facts">
           <div>
             <dt>Univerziteti</dt>
             <dd>{education.universityCount}{education.closedUniversityCount > 0 ? ` (${education.closedUniversityCount} zatvoreno)` : ''}</dd>
           </div>
-          <div><dt>Odrzavanje</dt><dd className={education.upkeepPerTurn > 0 ? 'negative' : ''}>{education.upkeepPerTurn > 0 ? '−' : ''}{formatEur(education.upkeepPerTurn)} / potez</dd></div>
-          <div><dt>Zaposleni inzenjeri</dt><dd>{education.employedCount} od {education.engineerCount}</dd></div>
-          <div><dt>Strani / nasi u inostranstvu</dt><dd>{education.foreignCount} / {education.abroadCount}</dd></div>
+          <div><dt>Održavanje</dt><dd className={education.upkeepPerTurn > 0 ? 'negative' : ''}>{education.upkeepPerTurn > 0 ? '−' : ''}{formatEur(education.upkeepPerTurn)} / potez</dd></div>
+          <div><dt>Zaposleni inženjeri</dt><dd>{education.employedCount} od {education.engineerCount}</dd></div>
+          <div><dt>Strani / naši u inostranstvu</dt><dd>{education.foreignCount} / {education.abroadCount}</dd></div>
         </dl>
       </div>
       {slices.length > 0 ? (
@@ -85,10 +85,10 @@ function StateEducationCard({ simulationId, stateId, education }) {
       <BrainDrainNote gdp={education.gdp} knowledge={education.knowledge} />
       <div className="state-education-links">
         <GameButton variant="ghost" className="state-education-link" to={`/simulations/${simulationId}/universities?state=${stateId}`}>
-          Univerziteti drzave
+          Univerziteti države
         </GameButton>
         <GameButton variant="ghost" className="state-education-link" to={`/simulations/${simulationId}/engineers?state=${stateId}`}>
-          Inzenjeri drzave
+          Inženjeri države
         </GameButton>
       </div>
     </GamePanel>

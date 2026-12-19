@@ -2,8 +2,12 @@ import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useState } from 'react';
 import { INDEPENDENCE_VOTE_KIND, JOIN_VOTE_KIND, PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SECESSION_SPLIT_BONUS_PERCENT, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
 import { OFFER_ANSWER_KIND } from '../../../../shared/diplomacy/index.js';
+import { MINISTER_RETIRED_KIND } from '../../../../shared/government/ministerRetirementPolicy.js';
 import { GameButton } from '../ui';
 import RightsProposeActions from './RightsProposeActions';
+
+// Depese koje se samo procitaju (REQ-SW-664, REQ-SW-681, REQ-SW-1181).
+const READ_ONLY_KINDS = new Set([RIGHTS_ANSWER_KIND, OFFER_ANSWER_KIND, MINISTER_RETIRED_KIND]);
 
 function NumberField({ label, min, max, value, busy, onChange }) {
   return (
@@ -16,7 +20,7 @@ function NumberField({ label, min, max, value, busy, onChange }) {
 
 function DeferButton({ show, busy, onDefer }) {
   if (!show || typeof onDefer !== 'function') return null;
-  return <GameButton variant="ghost" disabled={busy} onClick={onDefer}>Cekaj sljedeci potez</GameButton>;
+  return <GameButton variant="ghost" disabled={busy} onClick={onDefer}>Čekaj sljedeći potez</GameButton>;
 }
 
 // Nezavisnost republike: rat ili mirno rjesenje (prolaz i raspad jedinica su obavezni).
@@ -65,7 +69,7 @@ function RightsDemandActions({ decision, busy, onAnswer, deferButton }) {
           </>
         ) : (
           <>
-            <GameButton variant="primary" disabled={busy || !counterValid} onClick={() => onAnswer('confirm', { contributionPercent: Number(counter) })}>Posalji kontru</GameButton>
+            <GameButton variant="primary" disabled={busy || !counterValid} onClick={() => onAnswer('confirm', { contributionPercent: Number(counter) })}>Pošalji kontru</GameButton>
             <GameButton variant="ghost" disabled={busy} onClick={() => setCounter(null)}>Nazad</GameButton>
           </>
         )}
@@ -81,11 +85,11 @@ function PendingDecisionActions({ decision, busy, canEdit, onAnswer, onDefer = n
   if (!canEdit) return null;
   const deferButton = <DeferButton show={showDefer} busy={busy} onDefer={onDefer} />;
   if (decision.kind === 'independence_response') return <IndependenceActions busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
-  if (decision.kind === RIGHTS_ANSWER_KIND || decision.kind === OFFER_ANSWER_KIND) {
+  if (READ_ONLY_KINDS.has(decision.kind)) {
     return (
       <div className="gov-decision-actions">
         <div className="gov-decision-buttons">
-          <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>Procitano</GameButton>
+          <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>Pročitano</GameButton>
           {deferButton}
         </div>
       </div>
@@ -105,9 +109,9 @@ function PendingDecisionActions({ decision, busy, canEdit, onAnswer, onDefer = n
         <div className="gov-decision-buttons">
           <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>Glasaj za mirni razlaz</GameButton>
           <GameButton variant="danger" disabled={busy} onClick={() => onAnswer('reject')}>Glasaj za rat</GameButton>
-          <GameButton variant="ghost" disabled={busy} title="Obara mirni razlaz bez obzira na glasanje; vazi rat. Jednom u dvije godine."
+          <GameButton variant="ghost" disabled={busy} title="Obara mirni razlaz bez obzira na glasanje; važi rat. Jednom u dvije godine."
             onClick={() => onAnswer('veto', { vetoOutcome: 'peaceful' })}>Veto na mirni razlaz</GameButton>
-          <GameButton variant="ghost" disabled={busy} title="Obara rat bez obzira na glasanje; vazi mirni razlaz. Jednom u dvije godine."
+          <GameButton variant="ghost" disabled={busy} title="Obara rat bez obzira na glasanje; važi mirni razlaz. Jednom u dvije godine."
             onClick={() => onAnswer('veto', { vetoOutcome: 'war' })}>Veto na rat</GameButton>
         </div>
       </div>

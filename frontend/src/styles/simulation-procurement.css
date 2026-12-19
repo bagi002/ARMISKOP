@@ -10,8 +10,8 @@
 .procurement-buyer-facts dt,
 .procurement-variant-facts dt {
   color: var(--ui-dim);
-  font: 0.7rem var(--ui-font-mono);
-  letter-spacing: 0.12em;
+  font: 0.7rem var(--ui-font-mono); font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -37,8 +37,8 @@
   border: 1px solid currentColor;
   border-radius: 0;
   color: var(--ui-dim);
-  font: 0.7rem var(--ui-font-mono);
-  letter-spacing: 0.1em;
+  font: 0.7rem var(--ui-font-mono); font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -68,7 +68,6 @@
 .procurement-variant-list,
 .procurement-contracts { display: grid; gap: var(--ui-space-3); }
 
-.procurement-negotiation-head,
 .procurement-variant-head {
   display: flex;
   justify-content: space-between;
@@ -76,7 +75,6 @@
   gap: var(--ui-space-3);
 }
 
-.procurement-negotiation-head h3,
 .procurement-variant-head h4 { margin: 0 0 var(--ui-space-1); }
 
 .procurement-company-message {
@@ -88,7 +86,7 @@
 }
 
 .procurement-company-message p { margin: 0 0 var(--ui-space-1); }
-.procurement-company-message cite { color: var(--ui-dim); font: 0.72rem var(--ui-font-mono); }
+.procurement-company-message cite { color: var(--ui-dim); font: 0.72rem var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 
 .procurement-variant-card,
 .procurement-contract-card { display: grid; gap: var(--ui-space-3); }
@@ -103,4 +101,4 @@
 }
 
 .procurement-variant-total { display: grid; justify-items: end; gap: var(--ui-space-1); font-size: 1.05rem; }
-.procurement-variant-total strong { color: var(--ui-gold); font: 600 1.35rem var(--ui-font-display); letter-spacing: 0.04em; }
+.procurement-variant-total strong { color: var(--ui-gold); font: 600 1.35rem var(--ui-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }

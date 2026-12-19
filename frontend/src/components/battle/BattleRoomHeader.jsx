@@ -1,51 +1,34 @@
-import { Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import BattleRenameForm from '../BattleRenameForm';
-import DossierHeader from '../dossier/DossierHeader';
-import WarStatusBadge from '../WarStatusBadge';
-import BattleSideSwatch from './BattleSideSwatch';
+import WarCommandHead from '../war/WarCommandHead';
+import { buildWarCrumbs, describeBattleStatus, resolveWarMapLink } from '../../utils/warScreenUi';
+import { GameButton } from '../ui';
 
-function SidePill({ role, name, territorial, color }) {
-  return (
-    <span className={`br-side-pill is-${role}`}>
-      <BattleSideSwatch color={color} />
-      <small>{role === 'attacker' ? 'Napad' : 'Odbrana'}</small>
-      <strong>{name}</strong>
-      {territorial ? <em>teritorija: {territorial}</em> : null}
-    </span>
-  );
-}
-
-// Zaglavlje ratne sobe bitke (REQ-SW-627): napadac i branilac u bojama drzava jedan naspram drugog,
-// status, runde (opis posljednje runde kao u ratnom hubu), teritorija u igri i pocetak.
+// Zaglavlje bitke u varijanti Štab (REQ-SW-627, REQ-SW-958): putanja "Ratovi i bitke › rat › bitka", napadač i
+// branilac u bojama država, status kao tekst uz boju, povratak na mapu (?from=, #456) ili "Otvori mapu",
+// promjena imena i činjenice (runde, teritorija u igri, početak) u jednom redu.
 function BattleRoomHeader({ simulation, war, battle, colors, tiles, canRename, isBusy, onRename }) {
+  const [searchParams] = useSearchParams();
+  const mapLink = resolveWarMapLink(searchParams, simulation.id);
+  const territorial = (isDelegated, name) => (isDelegated ? `teritorija: ${name}` : null);
+
   return (
-    <DossierHeader
+    <WarCommandHead
       color={colors.attacker}
-      emblem="⚔"
-      eyebrow={`${simulation?.name ?? ''} · Ratna soba · ${battle.isContact ? 'Bitka susreta' : 'Bitka'} #${battle.id}`}
+      crumbs={buildWarCrumbs(simulation.id, war, battle, searchParams)}
       title={battle.name}
-      relation={(
-        <>
-          <SidePill role="attacker" name={battle.attackerStateName} color={colors.attacker}
-            territorial={battle.attackerIsDelegated ? battle.attackerTerritorialStateName : null} />
-          <span className="war-versus">VS</span>
-          <SidePill role="defender" name={battle.defenderStateName} color={colors.defender}
-            territorial={battle.defenderIsDelegated ? battle.defenderTerritorialStateName : null} />
-        </>
-      )}
-      links={(
-        <>
-          <Link to={`/simulations/${simulation.id}/wars`}>Ratovi i bitke</Link>
-          <Link to={`/simulations/${simulation.id}/wars/${war.id}`}>{war.name}</Link>
-        </>
-      )}
+      sides={[
+        { role: 'Napad', name: battle.attackerStateName, color: colors.attacker, note: territorial(battle.attackerIsDelegated, battle.attackerTerritorialStateName) },
+        { role: 'Odbrana', name: battle.defenderStateName, color: colors.defender, note: territorial(battle.defenderIsDelegated, battle.defenderTerritorialStateName) }
+      ]}
+      status={{ ...describeBattleStatus(battle), label: `${battle.isContact ? 'Bitka susreta' : 'Bitka'} · ${describeBattleStatus(battle).label}` }}
       actions={(
         <>
-          <WarStatusBadge status={battle.status} activeLabel="U toku" completedLabel="Zavrsena" reason={battle.completionReasonLabel} />
           {canRename && onRename ? <BattleRenameForm battle={battle} isBusy={isBusy} onRename={onRename} /> : null}
+          <GameButton size="small" variant="secondary" to={mapLink.to}>{mapLink.label}</GameButton>
         </>
       )}
-      tiles={tiles}
+      facts={tiles.filter((tile) => tile.key !== 'status').map((tile) => ({ key: tile.key, label: tile.label, value: tile.value, hint: tile.hint || null }))}
     />
   );
 }

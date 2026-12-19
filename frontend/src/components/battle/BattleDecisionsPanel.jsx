@@ -4,30 +4,30 @@ function Decision({ decision, isBusy, onWithdraw, onConclude }) {
   const confirm = useConfirm();
   const run = async () => {
     if (decision.kind === 'withdraw') onWithdraw();
-    if (decision.kind === 'conclude' && await confirm({ title: 'Zavrsi bitku', message: decision.consequence, confirmLabel: 'Zavrsi', tone: 'red' })) onConclude();
+    if (decision.kind === 'conclude' && await confirm({ title: 'Završi bitku', message: decision.consequence, confirmLabel: 'Završi', tone: 'red' })) onConclude();
   };
   return (
     <li className="br-decision">
       {decision.kind === 'link'
         ? <GameButton variant={decision.variant} size="small" to={decision.to}>{decision.label}</GameButton>
-        : <GameButton variant={decision.variant} size="small" disabled={isBusy || decision.disabled} onClick={run}>{decision.label}</GameButton>}
+        : <GameButton variant={decision.variant} size="small" busy={isBusy} disabled={decision.disabled} onClick={run}>{decision.label}</GameButton>}
       <small>{decision.consequence}</small>
     </li>
   );
 }
 
-// Odluke bitke u jednom panelu (REQ-SW-627): pojacaj, povuci se, zavrsi i ponudi mir, sa posljedicom ispod dugmeta.
+// Odluke bitke u jednom panelu (REQ-SW-627, REQ-SW-958): pojačaj, povuci se, završi i ponudi mir, sa posljedicom ispod dugmeta.
 function BattleDecisionsPanel({ decisions, battle, isBusy, onWithdraw, onConclude }) {
   if (battle.status !== 'active') {
     return (
-      <GamePanel className="br-decisions" eyebrow="Ishod" title={battle.outcomeLabel ?? 'Zavrsena'} chamfered={false}>
-        <p className="so-note">{battle.completionReasonLabel ?? ''}{battle.isContact ? '' : ` · preneseno ${battle.territoryTransfer} km²`}. Zavrsena bitka je samo za citanje.</p>
+      <GamePanel className="br-decisions" eyebrow="Ishod" title={battle.outcomeLabel ?? 'Završena'}>
+        <p className="so-note">{battle.completionReasonLabel ?? ''}{battle.isContact ? '' : ` · preneseno ${battle.territoryTransfer} km²`}. Završena bitka je samo za čitanje.</p>
       </GamePanel>
     );
   }
   return (
-    <GamePanel className="br-decisions" eyebrow="Odluke" title="Sta mogu uraditi" accent="gold" chamfered={false}>
-      {decisions.roles.length === 0 ? <p className="so-note">Posmatras bitku: odluke donose strane u ratu.</p> : null}
+    <GamePanel className="br-decisions" eyebrow="Odluke" title="Šta mogu uraditi" accent="gold">
+      {decisions.roles.length === 0 ? <p className="so-note">Posmatraš bitku: odluke donose strane u ratu.</p> : null}
       {decisions.roles.map((group) => (
         <section key={group.role} className={`br-decision-group is-${group.role}`}>
           <span className="ui-eyebrow">{group.label}</span>

@@ -24,7 +24,7 @@ function CityBirthSharePanel({ city, scheme, payer, budget, isBusy, onInvest }) 
 
   return (
     <>
-      <GamePanel className="city-panel birth-share-panel" eyebrow="Novorodjeni po nacionalnosti" title="Udio rodjenih">
+      <GamePanel className="city-panel birth-share-panel" eyebrow="Novorođeni po nacionalnosti" title="Udio rođenih">
         <CityBirthShareBar entries={scheme.entries} />
         <ul className="nationality-list birth-share-list">
           {scheme.entries.map((entry, index) => (
@@ -37,16 +37,16 @@ function CityBirthSharePanel({ city, scheme, payer, budget, isBusy, onInvest }) 
             </li>
           ))}
         </ul>
-        <p className="ui-muted">Novi stanovnici se dijele po ovoj shemi. Ona je odvojena od sastava ljudi koji vec zive u gradu i ne mijenja se osvajanjem.</p>
+        <p className="ui-muted">Novi stanovnici se dijele po ovoj shemi. Ona je odvojena od sastava ljudi koji već žive u gradu i ne mijenja se osvajanjem.</p>
       </GamePanel>
 
       {investor ? (
-        <GamePanel as="form" className="city-panel city-invest-form" title={`Povecaj udio: ${investor.name}`} aria-label="Ulaganje u udio rodjenih"
+        <GamePanel as="form" className="city-panel city-invest-form" title={`Povećaj udio: ${investor.name}`} aria-label="Ulaganje u udio rođenih"
           onSubmit={(event) => {
             event.preventDefault();
             if (isValid && canAfford && !isFull) onInvest(parsed, cost);
           }}>
-          {isFull ? <p className="ui-muted">Udio ove nacionalnosti u rodjenima je vec 100%.</p> : (
+          {isFull ? <p className="ui-muted">Udio ove nacionalnosti u rođenima je već 100%.</p> : (
             <>
               <div className="city-quick-points" role="group" aria-label="Brzi izbor procentnih poena">
                 {QUICK_POINTS.map((value) => (

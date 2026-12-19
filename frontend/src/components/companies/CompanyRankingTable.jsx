@@ -8,11 +8,11 @@ const COLUMNS = [
   { key: 'revenue4', label: 'Prihod (4 pot.)', format: formatRoundedCurrency, read: (series) => sumLast(series, 'revenue') },
   { key: 'netFlow4', label: 'Neto tok (4 pot.)', format: formatRoundedCurrency, read: (series) => sumLast(series, 'netFlow') },
   { key: 'orderValue4', label: 'Ugovoreno (4 pot.)', format: formatRoundedCurrency, read: (series) => sumLast(series, 'orderValue') },
-  { key: 'marketShare', label: 'Udeo', format: formatPercent, read: (series) => lastValue(series, 'marketShare') },
+  { key: 'marketShare', label: 'Udio', format: formatPercent, read: (series) => lastValue(series, 'marketShare') },
   { key: 'stockUnits', label: 'Zaliha', format: formatUnits, read: (series) => lastValue(series, 'stockUnits') },
   { key: 'backlogUnits', label: 'Zaostalo', format: formatUnits, read: (series) => lastValue(series, 'backlogUnits') },
   { key: 'openContracts', label: 'Ugovori', format: formatRoundedNumber, read: (series) => lastValue(series, 'openContracts') },
-  { key: 'onTimeRate', label: 'Na vreme', format: formatPercent, read: (series) => lastValue(series, 'onTimeRate') }
+  { key: 'onTimeRate', label: 'Na vrijeme', format: formatPercent, read: (series) => lastValue(series, 'onTimeRate') }
 ];
 
 // Uporedna tabela kompanija kao DataTable (REQ-SW-182, REQ-SW-589): klik na zaglavlje sortira, najbolja vrijednost
@@ -46,9 +46,9 @@ function CompanyRankingTable({ companies }) {
   }, [rows]);
 
   return (
-    <GamePanel eyebrow="Statistika" title="Poredjenje kompanija" chamfered={false} className="stats-card">
-      <p className="so-note">Tokovi su zbir posljednja 4 zavrsena poteza, ostalo je stanje na kraju posljednjeg poteza. Najbolja vrijednost u koloni je istaknuta; klik na zaglavlje sortira.</p>
-      <DataTable columns={columns} rows={rows} initialSort={{ key: 'revenue4', direction: 'desc' }} label="Poredjenje kompanija" emptyTitle="Nema kompanija" />
+    <GamePanel eyebrow="Statistika" title="Poređenje kompanija" chamfered={false} className="stats-card">
+      <p className="so-note">Tokovi su zbir posljednja 4 završena poteza, ostalo je stanje na kraju posljednjeg poteza. Najbolja vrijednost u koloni je istaknuta; klik na zaglavlje sortira.</p>
+      <DataTable columns={columns} rows={rows} initialSort={{ key: 'revenue4', direction: 'desc' }} label="Poređenje kompanija" emptyTitle="Nema kompanija" />
     </GamePanel>
   );
 }

@@ -4,13 +4,13 @@ import { formatMapKm2, groupLayoutEntries } from '../../utils/mapUi.js';
 
 function WishSummary({ wishes }) {
   if (wishes.length === 0) {
-    return <p className="map-panel-hint">Za svaku drzavu mozes izabrati sa kim mora graniciti.</p>;
+    return <p className="map-panel-hint">Za svaku državu možeš izabrati sa kim mora graniciti.</p>;
   }
   const unmet = wishes.filter((wish) => wish.satisfied === false).length;
-  if (wishes.some((wish) => wish.satisfied === null)) return <p className="map-panel-hint">Proveravam granice...</p>;
+  if (wishes.some((wish) => wish.satisfied === null)) return <p className="map-panel-hint">Provjeravam granice...</p>;
   return unmet === 0
-    ? <p className="map-panel-status ok">Sve zeljene granice su ispunjene.</p>
-    : <p className="map-panel-status warn">Neispunjene granice: {unmet}. Isprekidane linije na mapi pokazuju koje drzave treba spojiti.</p>;
+    ? <p className="map-panel-status ok">Sve željene granice su ispunjene.</p>
+    : <p className="map-panel-status warn">Neispunjene granice: {unmet}. Isprekidane linije na mapi pokazuju koje države treba spojiti.</p>;
 }
 
 function MapLayoutPanel({ editor, entries, groups, colorOf, wishes, allowWishes }) {
@@ -19,9 +19,9 @@ function MapLayoutPanel({ editor, entries, groups, colorOf, wishes, allowWishes 
   const rowProps = { editor, entries, colorOf, wishes, allowWishes };
 
   return (
-    <aside className="map-layout-panel" aria-label="Drzave na mapi">
+    <aside className="map-layout-panel" aria-label="Države na mapi">
       <div className="map-panel-header">
-        <h3>Drzave</h3>
+        <h3>Države</h3>
         <span className="muted-text">{formatMapKm2(totalKm2)}</span>
       </div>
       {allowWishes ? <WishSummary wishes={wishes} /> : null}
@@ -34,7 +34,7 @@ function MapLayoutPanel({ editor, entries, groups, colorOf, wishes, allowWishes 
               <MapColorInput
                 value={colorOf(item.group.key)}
                 onCommit={(color) => editor.actions.setGroupColor(item.group.key, color)}
-                label={`Boja konfederacije ${item.group.name} (clanice dobijaju nijanse)`}
+                label={`Boja konfederacije ${item.group.name} (članice dobijaju nijanse)`}
               />
               <strong>{item.group.name}</strong>
               <span className="map-panel-tag">konfederacija</span>
@@ -46,7 +46,7 @@ function MapLayoutPanel({ editor, entries, groups, colorOf, wishes, allowWishes 
         )))}
       </ul>
       {entries.some((entry) => entry.km2 <= 0) ? (
-        <p className="map-panel-hint">Drzave bez teritorije nisu na mapi.</p>
+        <p className="map-panel-hint">Države bez teritorije nisu na mapi.</p>
       ) : null}
     </aside>
   );

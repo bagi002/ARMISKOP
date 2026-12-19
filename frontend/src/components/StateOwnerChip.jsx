@@ -8,13 +8,13 @@ function StateOwnerChip({ stateId }) {
   if (!usesSeats) return null;
   if (isAiState?.(stateId)) {
     if (!canUseGmTools) return null;
-    return <Chip tone="ai" className="ai-state-chip" title="Ovu drzavu vodi AI">AI</Chip>;
+    return <Chip tone="ai" className="ai-state-chip" title="Ovu državu vodi AI">AI</Chip>;
   }
   const owner = stateOwner?.(stateId);
   if (!owner) return null;
   const isMine = owner.id === player?.id;
   return (
-    <Chip color={owner.color ?? undefined} className="state-owner-chip" title={isMine ? 'Tvoja drzava' : `Vodi igrac ${owner.name}`}>
+    <Chip color={owner.color ?? undefined} className="state-owner-chip" title={isMine ? 'Tvoja država' : `Vodi igrač ${owner.name}`}>
       {isMine ? 'Ti' : owner.name}
     </Chip>
   );

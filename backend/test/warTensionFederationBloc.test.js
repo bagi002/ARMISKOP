@@ -7,7 +7,7 @@ import {
   targetDefendersOf
 } from '../../shared/government/index.js';
 
-// REQ-SW-715: napad na republiku racuna snagu SFRJ; clanice iste KF nisu mete.
+// REQ-SW-1122: napad na republiku racuna snagu SFRJ; clanice iste KF nisu mete.
 
 const SFRJ = 1155;
 const SRBIJA = 1160;

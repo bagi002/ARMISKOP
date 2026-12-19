@@ -18,8 +18,8 @@ async function loadConfederation(simulationIdValue, stateIdValue) {
   const simulationId = Number(simulationIdValue);
   const stateId = Number(stateIdValue);
   const [row] = await all('SELECT id, name, is_confederation FROM simulation_states WHERE simulation_id = ? AND id = ?;', [simulationId, stateId]);
-  if (!row) throw notFoundError('Drzava nije pronadjena u ovoj simulaciji.', 'state_not_found');
-  if (Number(row.is_confederation) !== 1) throw validationError('Budzetske zahtjeve salje samo konfederacija.', 'not_confederation');
+  if (!row) throw notFoundError('Država nije pronađena u ovoj simulaciji.', 'state_not_found');
+  if (Number(row.is_confederation) !== 1) throw validationError('Budžetske zahtjeve šalje samo konfederacija.', 'not_confederation');
   return { simulationId, confederation: { id: Number(row.id), name: row.name } };
 }
 
@@ -50,9 +50,9 @@ function summarizeRequest(request) {
 // Razlog zbog kojeg KF sada ne moze poslati novu preporuku republici (ili null). Nova preporuka zamjenjuje raniju.
 function resolveBlockedReason(own, memberDelegated, turnNumber) {
   if (memberDelegated < BUDGET_REQUEST.minMemberDelegated) {
-    return 'Republika daje KF bar 85% prihoda, pa nema sta da preuzme.';
+    return 'Republika daje KF bar 85% prihoda, pa nema šta da preuzme.';
   }
-  if (own.some((entry) => entry.createdTurn === Number(turnNumber))) return 'Republika je vec dobila preporuku u ovom potezu.';
+  if (own.some((entry) => entry.createdTurn === Number(turnNumber))) return 'Republika je već dobila preporuku u ovom potezu.';
   return null;
 }
 

@@ -12,15 +12,15 @@ function fetchCompany(simulationId, companyId) {
 }
 
 function updateCompanyIdentity(simulationId, companyId, payload) {
-  return requestWarApi(`${companiesPath(simulationId)}/${companyId}`, { method: 'PATCH', body: payload, fallbackMessage: 'Identitet nije sacuvan.' });
+  return requestWarApi(`${companiesPath(simulationId)}/${companyId}`, { method: 'PATCH', body: payload, fallbackMessage: 'Identitet nije sačuvan.' });
 }
 
 function updateCompanyGoals(simulationId, companyId, goals) {
-  return requestWarApi(`${companiesPath(simulationId)}/${companyId}/goals`, { method: 'PUT', body: { goals }, fallbackMessage: 'Tezine ciljeva nisu sacuvane.' });
+  return requestWarApi(`${companiesPath(simulationId)}/${companyId}/goals`, { method: 'PUT', body: { goals }, fallbackMessage: 'Težine ciljeva nisu sačuvane.' });
 }
 
 function interveneCompanyCash(simulationId, companyId, payload) {
-  return requestWarApi(`${companiesPath(simulationId)}/${companyId}/cash`, { method: 'POST', body: payload, fallbackMessage: 'Intervencija nije izvrsena.' });
+  return requestWarApi(`${companiesPath(simulationId)}/${companyId}/cash`, { method: 'POST', body: payload, fallbackMessage: 'Intervencija nije izvršena.' });
 }
 
 function adjustCompanyStock(simulationId, companyId, payload) {
@@ -29,7 +29,7 @@ function adjustCompanyStock(simulationId, companyId, payload) {
 
 function updateCompanyParameter(simulationId, companyId, paramKey, payload) {
   return requestWarApi(`${companiesPath(simulationId)}/${companyId}/parameters/${paramKey}`, {
-    method: 'PUT', body: payload, fallbackMessage: 'Parametar nije sacuvan.'
+    method: 'PUT', body: payload, fallbackMessage: 'Parametar nije sačuvan.'
   });
 }
 

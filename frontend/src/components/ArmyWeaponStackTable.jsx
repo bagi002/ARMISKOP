@@ -20,7 +20,7 @@ function ArmyWeaponStackTable({ categoryStacks, groupNameById, hideReadiness = f
   const resolveRowProps = (stack) => {
     const isActive = (stack.readiness ?? 'active') === 'active';
     const title = isActive
-      ? 'Klikni za detalje i akcije · prevuci na jedinicu u stablu za premjestanje'
+      ? 'Klikni za detalje i akcije · prevuci na jedinicu u stablu za premještanje'
       : `${resolveReadinessBadge(stack).label} · klikni za detalje i akcije`;
     const dragProps = stackDrag && !resolveTransferBlockReason(stack) ? stackDrag.getRowDragProps(stack) : {};
     return { title, ...dragProps };
@@ -30,7 +30,7 @@ function ArmyWeaponStackTable({ categoryStacks, groupNameById, hideReadiness = f
     <DataTable
       className="armies-table armyv3-stack-table"
       wrapClassName="armies-table-wrap armyv3-stack-table-wrap"
-      label="Tipovi naoruzanja"
+      label="Tipovi naoružanja"
       columns={columns}
       rows={categoryStacks}
       selectedKey={selectedStackId}
@@ -39,8 +39,8 @@ function ArmyWeaponStackTable({ categoryStacks, groupNameById, hideReadiness = f
       onSelect={(stack) => Boolean(stack.actionStack ?? stack) && onSelectStack(stack)}
       rowClassName={resolveRowClass}
       rowProps={resolveRowProps}
-      emptyTitle="Nema naoruzanja"
-      emptyMessage="Ova kategorija nema tipova naoruzanja."
+      emptyTitle="Nema naoružanja"
+      emptyMessage="Ova kategorija nema tipova naoružanja."
     />
   );
 }

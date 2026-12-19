@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { annexContract, cancelContract, prepayContract } from '../api/simulationProcurementApi';
+import { useConfirm } from '../components/ui';
+import { describeContractCancel } from '../utils/destructiveConfirmUi';
 
 // Akcije kupca nad ugovorom: ranija uplata, aneks i otkaz ostatka (REQ-SW-164).
 function useContractActions(simulationId, onChanged) {
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const confirm = useConfirm();
 
   const runAction = async (action, successMessage) => {
     try {
@@ -24,19 +27,18 @@ function useContractActions(simulationId, onChanged) {
 
   const prepay = (contract, payAll) => runAction(
     () => prepayContract(simulationId, contract.id, payAll),
-    payAll ? `Sve rate ugovora #${contract.id} su uplacene.` : `Sledeca rata ugovora #${contract.id} je uplacena.`
+    payAll ? `Sve rate ugovora #${contract.id} su uplaćene.` : `Sljedeća rata ugovora #${contract.id} je uplaćena.`
   );
 
   const annex = (contract, shiftTurns) => runAction(
     () => annexContract(simulationId, contract.id, shiftTurns),
-    `Aneks ugovora #${contract.id}: preostale serije i rate pomerene za ${shiftTurns} ${shiftTurns === 1 ? 'potez' : 'poteza'}.`
+    `Aneks ugovora #${contract.id}: preostale serije i rate pomjerene za ${shiftTurns} ${shiftTurns === 1 ? 'potez' : 'poteza'}.`
   );
 
-  const cancel = (contract) => {
-    const open = contract.batches.filter((batch) => ['pending', 'ready'].includes(batch.status));
-    const fee = open.reduce((sum, batch) => sum + batch.quantity * batch.unitPrice, 0) * 0.1;
-    if (!globalThis.confirm(`Otkazati ostatak ugovora #${contract.id}? Predata oprema ostaje. Firma vraca placeno a nepredato, umanjeno za naknadu za otkaz (10% nepredate vrednosti, oko ${Math.round(fee).toLocaleString('sr-RS')} EUR, najvise koliko je placeno).`)) return;
-    runAction(() => cancelContract(simulationId, contract.id), `Ostatak ugovora #${contract.id} je otkazan.`);
+  // Potvrda igre (REQ-SW-1198): odustajanje ne šalje zahtjev i vraća fokus na dugme.
+  const cancel = async (contract) => {
+    if (isBusy || !(await confirm(describeContractCancel(contract)))) return;
+    await runAction(() => cancelContract(simulationId, contract.id), `Ostatak ugovora #${contract.id} je otkazan.`);
   };
 
   return { isBusy, error, message, prepay, annex, cancel };

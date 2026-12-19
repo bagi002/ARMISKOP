@@ -46,12 +46,12 @@ function StateEditorModal({
       stateId: entry.stateId,
       name: entry.name
         ?? availableMemberStates.find((state) => Number(state.id) === Number(entry.stateId))?.name
-        ?? `Drzava #${entry.stateId}`
+        ?? `Država #${entry.stateId}`
     }));
   }, [availableMemberStates, initialDraft.memberBudgets, isExistingConfederation]);
 
-  const submitLabel = mode === 'create' ? 'Kreiraj drzavu' : 'Sacuvaj izmene';
-  const modalTitle = mode === 'create' ? 'Kreiraj drzavu' : 'Uredi drzavu';
+  const submitLabel = mode === 'create' ? 'Kreiraj državu' : 'Sačuvaj izmjene';
+  const modalTitle = mode === 'create' ? 'Kreiraj državu' : 'Uredi državu';
   const isBusy = isSaving || isDeleting;
 
   const handleSubmit = (event) => {
@@ -76,7 +76,7 @@ function StateEditorModal({
   };
 
   return (
-    <GameModal isOpen={isOpen} eyebrow="Drzava" title={modalTitle} onClose={isBusy ? undefined : onClose}
+    <GameModal isOpen={isOpen} eyebrow="Država" title={modalTitle} onClose={isBusy ? undefined : onClose}
       className="state-editor-modal">
       <form className="simulation-form" onSubmit={handleSubmit}>
         <StateEditorBasicFields
@@ -105,12 +105,12 @@ function StateEditorModal({
         <div className={`form-actions ${mode === 'edit' ? 'state-form-actions' : ''}`}>
           {mode === 'edit' && typeof onDelete === 'function' ? (
             <GameButton variant="danger" onClick={onDelete} disabled={isBusy}>
-              {isDeleting ? 'Brisanje...' : 'Obrisi drzavu'}
+              {isDeleting ? 'Brisanje...' : 'Obriši državu'}
             </GameButton>
           ) : null}
 
           <GameButton type="submit" variant="primary" disabled={isBusy}>
-            {isSaving ? 'Cuvanje...' : submitLabel}
+            {isSaving ? 'Čuvanje...' : submitLabel}
           </GameButton>
         </div>
       </form>

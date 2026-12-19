@@ -1,0 +1,27 @@
+/* Varijanta "Stab" (REQ-SW-951): vojske, ratovi i bitke, vojni market. Maslinaste podloge i podebljani zbijeni naslovi.
+   Svaka boja odavde mora imati i vrijednost za Stab u ui-theme-pink.css. Rutu bira utils/uiVariant.js,
+   a isti atribut na pojedinom elementu daje Stab samo njemu (vojni slojevi mape, REQ-SW-955). */
+:root[data-ui-variant='stab'],
+:root [data-ui-variant='stab'] {
+  --ui-bg: #171b16;
+  --ui-bg-rgb: 23 27 22;
+  --ui-surface: #242a21;
+  --ui-surface-raised: #2f372b;
+  --ui-surface-selected: #403d29;
+  --ui-overlay: rgba(9, 11, 8, 0.78);
+  --ui-bg-raised: #1d221b;
+  --ui-panel: #242a21;
+  --ui-line: rgba(187, 194, 168, 0.24);
+  --ui-control-line: #8e977f;
+  --ui-moss: #68764f;
+  --ui-forest: #4b5840;
+  --ui-on-primary: #171b16;
+  --ui-focus-on-primary: var(--ui-on-primary);
+  --ui-map-grid: rgba(187, 194, 168, 0.06); /* mreza karte, samo glavni panel */
+
+  --ui-font-display: var(--ui-font-body);
+  --ui-title-weight: 700;
+  --ui-title-case: uppercase;
+  --ui-title-tracking: 0.01em;
+  --ui-chamfer: 14px;
+}

@@ -14,8 +14,8 @@ const CITY_TAB_SPEND = Object.freeze({ overview: 'infrastructure', factories: 'f
 // Drzava bez kasa (UN entitet, stariji odgovor) koristi ukupan budzet.
 function resolveSpendBudget(pots, action, total) {
   const key = SPEND_POT[action];
-  if (!pots || !key) return { key: null, amount: Number(total) || 0, label: 'Budzet drzave' };
-  return { key, amount: Number(pots[key]) || 0, label: `Budzet: ${resolveBudgetLabel(key)}` };
+  if (!pots || !key) return { key: null, amount: Number(total) || 0, label: 'Budžet države' };
+  return { key, amount: Number(pots[key]) || 0, label: `Budžet: ${resolveBudgetLabel(key)}` };
 }
 
 function resolveSpendAmount(pots, action, total) {
@@ -28,7 +28,7 @@ function resolveCityTabBudget(record, tab) {
 
 function shortageText(action) {
   const key = SPEND_POT[action];
-  return key ? `Nedovoljno u budzetu ${resolveBudgetLabel(key)}` : 'Nedovoljno budzeta';
+  return key ? `Nedovoljno u budžetu ${resolveBudgetLabel(key)}` : 'Nedovoljno budžeta';
 }
 
 export { SPEND_POT, resolveCityTabBudget, resolveSpendAmount, resolveSpendBudget, shortageText };

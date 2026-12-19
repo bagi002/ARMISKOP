@@ -1,14 +1,14 @@
-import { Link } from 'react-router-dom';
 import { formatEur } from '../../../utils/cityEconomyUi';
 import { resolveExpenseColor, resolveIncomeColor } from '../../../utils/stateFinanceUi';
 import { buildSettlementBars } from '../../../utils/stateSettlementUi';
-import { GamePanel, LoadingState } from '../../ui';
+import { SETTLEMENT_LABEL } from '../../../utils/stateCommandHeaderUi';
+import { ErrorState, GamePanel, LoadingState } from '../../ui';
 
 function FlowBar({ label, bar, colorOf, tone }) {
   return (
     <div className={`so-flow tone-${tone}`}>
       <div className="so-flow-head"><span>{label}</span><strong>{formatEur(bar.total)}</strong></div>
-      <div className="so-flow-track" role="img" aria-label={`${label}: ${bar.segments.map((segment) => `${segment.label} ${formatEur(segment.amount)}`).join(', ') || 'nista'}`}>
+      <div className="so-flow-track" role="img" aria-label={`${label}: ${bar.segments.map((segment) => `${segment.label} ${formatEur(segment.amount)}`).join(', ') || 'ništa'}`}>
         <div className="so-flow-fill" style={{ width: `${bar.width}%` }}>
           {bar.segments.map((segment) => (
             <span key={segment.key} title={`${segment.label}: ${formatEur(segment.amount)}`} style={{ flexGrow: segment.amount, background: colorOf(segment.key) }} />
@@ -24,30 +24,36 @@ function FlowBar({ label, bar, colorOf, tone }) {
   );
 }
 
-// "Novac ovog obracuna" (REQ-SW-622): budzet + stize - placa se = poslije obracuna, sa trakama po kategoriji
-// srazmernim vecem toku i precicom na raspodjelu budzeta.
-function StateSettlementCard({ finances, settlement }) {
+// "Novac ovog obračuna" (REQ-SW-622, REQ-SW-956): budžet + stiže - plaća se = budžet poslije obračuna, sa trakama po
+// kategoriji srazmjernim većem toku i putem do raspodjele budžeta i ekonomije (sekcija zadržava povratak na mapu).
+function StateSettlementCard({ finances, settlement, onOpenSection }) {
   if (!finances.record) {
-    return <GamePanel className="so-money" title="Novac ovog obracuna" chamfered={false}>{finances.error ? <p className="so-note is-error">{finances.error}</p> : <LoadingState message="Racunam obracun..." />}</GamePanel>;
+    return (
+      <GamePanel className="so-money" title="Novac ovog obračuna">
+        {finances.error
+          ? <ErrorState compact title="Obračun nije dostupan" message={finances.error} onRetry={finances.reload} />
+          : <LoadingState message="Računam obračun…" />}
+      </GamePanel>
+    );
   }
   const bars = buildSettlementBars(finances.record);
   const isNegative = settlement.after < 0;
   return (
-    <GamePanel className="so-money" eyebrow="Sljedeci obracun" title="Novac ovog obracuna" accent={isNegative ? 'red' : 'green'} chamfered={false}>
-      <div className="so-equation" aria-label="Budzet poslije obracuna">
-        <span><small>Budzet</small><b>{formatEur(settlement.budget)}</b></span>
+    <GamePanel className="so-money" eyebrow="Sljedeći obračun" title="Novac ovog obračuna" accent={isNegative ? 'red' : 'green'}>
+      <div className="so-equation" aria-label={SETTLEMENT_LABEL}>
+        <span><small>Budžet</small><b>{formatEur(settlement.budget)}</b></span>
         <i aria-hidden="true">+</i>
-        <span className="is-in"><small>Stize</small><b>{formatEur(settlement.inflow)}</b></span>
+        <span className="is-in"><small>Stiže</small><b>{formatEur(settlement.inflow)}</b></span>
         <i aria-hidden="true">−</i>
-        <span className="is-out"><small>Placa se</small><b>{formatEur(settlement.outflow)}</b></span>
+        <span className="is-out"><small>Plaća se</small><b>{formatEur(settlement.outflow)}</b></span>
         <i aria-hidden="true">=</i>
-        <span className={`is-result${isNegative ? ' is-negative' : ''}`}><small>Poslije</small><b>{formatEur(settlement.after)}</b></span>
+        <span className={`is-result${isNegative ? ' is-negative' : ''}`}><small>{SETTLEMENT_LABEL}</small><b>{formatEur(settlement.after)}</b></span>
       </div>
-      <FlowBar label="Stize" bar={bars.inflow} colorOf={resolveIncomeColor} tone="in" />
-      <FlowBar label="Placa se" bar={bars.outflow} colorOf={resolveExpenseColor} tone="out" />
+      <FlowBar label="Stiže" bar={bars.inflow} colorOf={resolveIncomeColor} tone="in" />
+      <FlowBar label="Plaća se" bar={bars.outflow} colorOf={resolveExpenseColor} tone="out" />
       <div className="so-money-actions">
-        <Link className="so-link" to={{ search: '?tab=economy&view=budgets' }}>Raspodjela budzeta ›</Link>
-        <Link className="so-link" to={{ search: '?tab=economy' }}>Cijela ekonomija ›</Link>
+        <button type="button" className="so-link" onClick={() => onOpenSection('economy', { view: 'budgets' })}>Raspodjela budžeta ›</button>
+        <button type="button" className="so-link" onClick={() => onOpenSection('economy')}>Cijela ekonomija ›</button>
       </div>
     </GamePanel>
   );

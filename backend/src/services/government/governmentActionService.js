@@ -1,4 +1,4 @@
-import { PREMIER_POST, isGovernmentPost, resolvePostLabel } from '../../../../shared/government/index.js';
+import { PREMIER_POST, describeRetirementOutlook, isGovernmentPost, resolvePostLabel } from '../../../../shared/government/index.js';
 import {
   loadConfederationPeerWorkStateIds,
   loadGovernmentWorkStateIds
@@ -65,7 +65,9 @@ async function appointGovernmentMember(simulationIdValue, stateIdValue, payload)
     if (assigned) await claimMinisterPromotion({ simulationId: simulation.id, state, turnNumber });
     await appointEngineerToPost({ simulationId: simulation.id, state, post, engineer, posts, turnNumber });
   }));
-  return getStateGovernmentRecord(simulation.id, state.id);
+  // Imenovani nosi poteze do penzije; upozorenje kad je ostalo <= 3 poteza (REQ-SW-1182).
+  const appointment = { engineerId: engineer.id, post, ...describeRetirementOutlook(engineer.graduatedTurn, turnNumber) };
+  return { ...(await getStateGovernmentRecord(simulation.id, state.id)), appointment };
 }
 
 async function dismissGovernmentMember(simulationIdValue, stateIdValue, payload) {
@@ -86,7 +88,11 @@ async function dismissGovernmentMember(simulationIdValue, stateIdValue, payload)
 async function reshuffleGovernment(simulationIdValue, stateIdValue, payload) {
   const { simulation, state } = await loadGovernmentContext(simulationIdValue, stateIdValue);
   await applyCabinetReshuffle({ simulationId: simulation.id, state, assignments: payload?.assignments });
-  return getStateGovernmentRecord(simulation.id, state.id);
+  const record = await getStateGovernmentRecord(simulation.id, state.id);
+  const appointments = record.posts
+    .filter(({ post, holder }) => holder && payload.assignments.some((entry) => entry?.post === post))
+    .map(({ post, holder }) => ({ engineerId: holder.id, post, ...holder.retirement }));
+  return { ...record, appointments };
 }
 
 export { appointGovernmentMember, dismissGovernmentMember, reshuffleGovernment };

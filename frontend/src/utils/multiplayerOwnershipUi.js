@@ -8,6 +8,7 @@ function buildOwnership(simulation) {
     }
   }
   return {
+    name: simulation.name ?? '',
     mode: normalizeGameMode(simulation.mode),
     stateNames: new Map((simulation.states ?? []).map((state) => [Number(state.id), state.name])),
     players: simulation.players ?? [],
@@ -82,7 +83,7 @@ function buildOwnershipPredicates(ownership, player) {
 function listOwnedStates(ownership, player) {
   if (!player || !ownership?.stateOwners) return [];
   return [...ownership.stateOwners.entries()].filter(([, ownerId]) => ownerId === player.id)
-    .map(([id]) => ({ id, name: ownership.stateNames?.get(id) ?? `Drzava ${id}` }));
+    .map(([id]) => ({ id, name: ownership.stateNames?.get(id) ?? `Država ${id}` }));
 }
 
 // Single player: jedino sjediste se bira samo; vraca id igraca ili null kada nije potrebno.
@@ -97,19 +98,19 @@ function buildOwnerLegend({ usesSeats, players = [], hasAiStates = false, player
   const entries = players.map((player) => ({
     key: `player-${player.id}`, label: player.id === playerId ? `${player.name} (ti)` : player.name, color: player.color ?? null, tone: 'neutral'
   }));
-  return hasAiStates && showAiStates ? [...entries, { key: 'ai', label: 'AI drzave', color: null, tone: 'ai' }] : entries;
+  return hasAiStates && showAiStates ? [...entries, { key: 'ai', label: 'AI države', color: null, tone: 'ai' }] : entries;
 }
 
 function playerName(players, playerId) {
-  return players.find((player) => player.id === playerId)?.name ?? 'Nepoznat igrac';
+  return players.find((player) => player.id === playerId)?.name ?? 'Nepoznat igrač';
 }
 
 const PROPOSAL_STATUS_LABELS = {
-  pending: 'Ceka odgovor',
-  accepted: 'Prihvacen',
+  pending: 'Čeka odgovor',
+  accepted: 'Prihvaćen',
   rejected: 'Odbijen',
-  failed: 'Nije izvrsen',
-  cancelled: 'Povucen'
+  failed: 'Nije izvršen',
+  cancelled: 'Povučen'
 };
 
 // Ko jos treba da odgovori: igraci po imenu; AI oznaka samo u GM (REQ-SW-604).
@@ -117,7 +118,7 @@ function describeProposalWaiting(proposal, players, { showAiLabels = true } = {}
   const waiting = proposal.requiredPlayerIds.filter((id) => !proposal.approvedPlayerIds.includes(id));
   const aiWaiting = (proposal.requiredAiStates ?? [])
     .filter((state) => !state.approved)
-    .map((state) => (showAiLabels ? `${state.name} (AI, sledeci potez)` : `${state.name} (sledeci potez)`));
+    .map((state) => (showAiLabels ? `${state.name} (AI, sljedeći potez)` : `${state.name} (sljedeći potez)`));
   return [...waiting.map((id) => playerName(players, id)), ...aiWaiting].join(', ');
 }
 

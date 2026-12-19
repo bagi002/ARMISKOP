@@ -1,41 +1,46 @@
 import { useEffect } from 'react';
+import { useMultiplayer } from '../../context/MultiplayerContext';
 import useReadyToggle from '../../hooks/useReadyToggle';
-import { isEndTurnKey } from '../../utils/gameShellUi';
+import useShortcutMode from '../../hooks/useShortcutMode';
+import { isEndTurnEvent } from '../../utils/gameShellUi';
+import { GAME_DRAWER_SELECTOR, MODAL_DIALOG_SELECTOR } from '../../utils/drawerFocusUi';
+import { requestTurnRefresh } from '../../utils/multiplayerSeat';
+import { resolveTurnControl } from '../../utils/turnControlUi';
 import { GameButton } from '../ui';
 import TurnProcessingOverlay from './TurnProcessingOverlay';
+import TurnSlot from './TurnSlot';
 
-const DIALOG_SELECTOR = '[role="dialog"], .ui-modal-backdrop';
-
-// Single player (REQ-SW-580): veliko zlatno "Zavrsi potez" (Enter / razmak). Jedini igrac je odmah "svi spremni",
-// pa backend izvrsi potez sa podrazumijevanim obracunom bitaka, bez modala.
+// Single player (REQ-SW-580): "Zavrsi potez" (Enter / razmak). Jedini igrac je odmah "svi spremni", pa backend izvrsi
+// potez sa podrazumijevanim obracunom bitaka. Poslije neuspjelog obracuna isto dugme ponavlja zahtjev (REQ-SW-953).
 function EndTurnButton() {
+  const { ownedStates } = useMultiplayer();
   const ready = useReadyToggle();
+  const shortcutMode = useShortcutMode();
+  const control = resolveTurnControl({ ...ready, autoSeat: true, hasState: Boolean(ownedStates?.length) });
+  const actions = { end: ready.markReady, reload: requestTurnRefresh };
+  const act = ready.canAct && !control.isBusy ? actions[control.action] : null;
 
   useEffect(() => {
     const onKey = (event) => {
-      const target = event.target;
-      if (!isEndTurnKey({
-        key: event.key,
-        targetTag: target?.tagName,
-        isEditable: Boolean(target?.isContentEditable),
-        hasOpenDialog: Boolean(document.querySelector(DIALOG_SELECTOR)),
-        hasModifier: event.ctrlKey || event.altKey || event.metaKey
-      })) return;
+      const hasOpenDialog = Boolean(document.querySelector(`${MODAL_DIALOG_SELECTOR}, ${GAME_DRAWER_SELECTOR}`));
+      if (!isEndTurnEvent(event, { hasOpenDialog, allowSpace: shortcutMode === 'single' })) return;
       event.preventDefault();
-      if (!ready.isBusy && !ready.isReady) ready.toggle();
+      act?.();
     };
     globalThis.addEventListener('keydown', onKey);
     return () => globalThis.removeEventListener('keydown', onKey);
   });
 
   return (
-    <div className="gs-turn" data-tour="end-turn">
-      <TurnProcessingOverlay active={ready.isBusy} />
-      <GameButton variant="primary" className="gs-end-turn" shortcut="Enter" onClick={ready.toggle} disabled={ready.isBusy || ready.isReady || !ready.canAct}>
-        {ready.isBusy || ready.isReady ? 'Obrada poteza...' : 'Zavrsi potez'}
-      </GameButton>
-      {ready.error ? <span className="gs-turn-error" role="alert">{ready.error}</span> : null}
-    </div>
+    <TurnSlot error={control.error || ready.error}>
+      <TurnProcessingOverlay active={control.startsTurn} />
+      {control.note ? <p className="gs-turn-note">{control.note}</p> : (
+        <GameButton variant="primary" className="gs-turn-button" shortcut="Enter" onClick={() => act?.()}
+          disabled={!ready.canAct} busy={control.isBusy} busyLabel={control.busyLabel}>
+          {control.label}
+        </GameButton>
+      )}
+    </TurnSlot>
   );
 }
 

@@ -14,7 +14,7 @@ import PeaceMapToolbar from '../PeaceMapToolbar';
 import PeaceTerritoryMap from '../map/PeaceTerritoryMap';
 import { GameButton } from '../ui';
 
-const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomeri mapu']];
+const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomjeri mapu']];
 
 // Cetka po republikama za pretvaranje u KF (REQ-SW-690); opcioni etnicki sloj (REQ-SW-691).
 function ConvertTerritoryPainter({
@@ -73,8 +73,8 @@ function ConvertTerritoryPainter({
     <div className="convert-territory-painter">
       <PeaceMapToolbar
         groups={[
-          { label: 'Cetka', options: BRUSH_MODES, value: brushMode, onChange: setBrushMode },
-          { label: 'Velicina', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: brushMode === 'pan' }
+          { label: 'Četka', options: BRUSH_MODES, value: brushMode, onChange: setBrushMode },
+          { label: 'Veličina', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: brushMode === 'pan' }
         ]}
         canUndo={stroke.canUndo}
         onUndo={stroke.undo}
@@ -82,9 +82,9 @@ function ConvertTerritoryPainter({
         <GameButton
           variant={ethnicPreview ? 'primary' : 'ghost'}
           onClick={() => onEthnicPreview(!ethnicPreview)}
-          title="Prikaz vecinskih nacionalnosti (Voronoi)"
+          title="Prikaz većinskih nacionalnosti (Voronoi)"
         >
-          Etnicki sloj
+          Etnički sloj
         </GameButton>
         <GameButton
           variant="ghost"
@@ -93,7 +93,7 @@ function ConvertTerritoryPainter({
           )))}
           disabled={activeLocals.length === 0}
         >
-          Ocisti aktivnu
+          Očisti aktivnu
         </GameButton>
       </PeaceMapToolbar>
 
@@ -119,7 +119,7 @@ function ConvertTerritoryPainter({
       />
 
       <p className="map-panel-status">
-        {`Dodijeljeno ${assignedLocalCount(drafts)} / ${heldCount} celija`}
+        {`Dodijeljeno ${assignedLocalCount(drafts)} / ${heldCount} ćelija`}
         {context ? ` (${formatTerritory(assignedLocalCount(drafts) * context.map.cellKm2)} / ${formatTerritory(heldCount * context.map.cellKm2)}).` : '.'}
         {' '}Aktivna: {drafts[activeIndex]?.name?.trim() || `#${activeIndex + 1}`}.
       </p>
@@ -129,7 +129,7 @@ function ConvertTerritoryPainter({
             <i style={{ background: colors[index] }} />
             {draft.name.trim() || `Republika ${index + 1}`}
             {' — '}
-            {draft.locals.length} celija
+            {draft.locals.length} ćelija
           </li>
         ))}
       </ul>

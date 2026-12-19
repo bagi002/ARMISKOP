@@ -10,7 +10,7 @@ function ArmyCategoryRestrictions({ restrictions }) {
   if (!restrictions?.length) return null;
   return (
     <details className="armyv3-restrictions" open>
-      <summary>Ogranicenja ({restrictions.length})</summary>
+      <summary>Ograničenja ({restrictions.length})</summary>
       <ul>
         {restrictions.map((row, index) => {
           const exceeded = row.kind === 'limit' && row.current > row.limit;

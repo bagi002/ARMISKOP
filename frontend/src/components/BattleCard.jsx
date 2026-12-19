@@ -1,8 +1,9 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import WarStatusBadge from './WarStatusBadge';
 import { formatPoints, formatTerritory, formatWarDate } from '../utils/simulationWarsUi';
 import { resolveFrontScalePercent } from '../utils/simulationBattleUi';
 import { describeLastRound } from '../utils/warHubUi';
+import { carryMapReturn } from '../utils/warScreenUi';
 import { Chip, GameButton } from './ui';
 
 function BattleFrontPreview({ battle }) {
@@ -22,23 +23,23 @@ function BattleFrontPreview({ battle }) {
   );
 }
 
+// Kartica bitke u tabu Bitke (REQ-SW-610, REQ-SW-958): link nosi ?from= sa mape, status je tekst uz boju.
 function BattleCard({ battle, simulationId, warId }) {
+  const [searchParams] = useSearchParams();
+  const href = carryMapReturn(`/simulations/${simulationId}/wars/${warId}/battles/${battle.id}`, searchParams);
   return (
     <article className={`battle-card status-${battle.status}`}>
       <header className="battle-card-header">
         <div>
           <p className="war-card-kicker">Bitka #{battle.id}</p>
           <h4>
-            <Link to={`/simulations/${simulationId}/wars/${warId}/battles/${battle.id}`}>{battle.name}</Link>
+            <Link to={href}>{battle.name}</Link>
           </h4>
         </div>
-        {battle.isMine ? <Chip tone="gold">Moja bitka</Chip> : null}
-        <WarStatusBadge
-          status={battle.status}
-          activeLabel="U toku"
-          completedLabel="Zavrsena"
-          reason={battle.completionReasonLabel}
-        />
+        <div className="war-card-header-actions">
+          {battle.isMine ? <Chip tone="gold">Moja bitka</Chip> : null}
+          <WarStatusBadge status={battle.status} activeLabel="U toku" completedLabel="Završena" reason={battle.completionReasonLabel} />
+        </div>
       </header>
 
       <p className="battle-card-actors">
@@ -46,7 +47,7 @@ function BattleCard({ battle, simulationId, warId }) {
         {battle.attackerIsDelegated ? <span className="battle-territorial-note"> (teritorija: {battle.attackerTerritorialStateName})</span> : null}{' '}
         napada <strong>{battle.defenderStateName}</strong>
         {battle.defenderIsDelegated ? <span className="battle-territorial-note"> (teritorija: {battle.defenderTerritorialStateName})</span> : null}
-        {battle.isContact ? ' - bitka susreta na mapi' : ` na ${battle.targetTerritory} km2 uz zaledje od ${battle.backlineTerritory} km2`}
+        {battle.isContact ? ' – bitka susreta na mapi' : ` na ${battle.targetTerritory} km² uz zaleđe od ${battle.backlineTerritory} km²`}
       </p>
 
       {battle.isContact ? null : <BattleFrontPreview battle={battle} />}
@@ -65,7 +66,7 @@ function BattleCard({ battle, simulationId, warId }) {
           <dd>{battle.roundsPlayed}</dd>
         </div>
         <div>
-          <dt>Pocetak</dt>
+          <dt>Početak</dt>
           <dd>{formatWarDate(battle.createdYear, battle.createdMonth)}</dd>
         </div>
         <div>
@@ -90,14 +91,14 @@ function BattleCard({ battle, simulationId, warId }) {
         ) : null}
         {battle.status !== 'completed' && !battle.isContact ? (
           <div>
-            <dt>Prag napadaca</dt>
-            <dd>{battle.attackerThreshold} km2</dd>
+            <dt>Prag napadača</dt>
+            <dd>{battle.attackerThreshold} km²</dd>
           </div>
         ) : null}
       </dl>
 
       <footer className="battle-card-footer">
-        <GameButton size="small" to={`/simulations/${simulationId}/wars/${warId}/battles/${battle.id}`}>
+        <GameButton size="small" to={href}>
           Otvori bitku
         </GameButton>
         {battle.status === 'completed' && battle.completionReasonLabel ? (

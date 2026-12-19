@@ -110,7 +110,7 @@ function useNextTurnApproval(simulationId, onAdvanced) {
         } catch (requestError) {
           if (requestError.code === 'battle_round_stale' || requestError.code === 'battle_round_approval_missing') {
             openPreview(await fetchNextTurnBattlePreview(simulationId));
-            setApprovalError(`${requestError.message} Predlog je osvezen; proveri ga i odobri ponovo.`);
+            setApprovalError(`${requestError.message} Predlog je osvježen; provjeri ga i odobri ponovo.`);
           } else if (await resolveTurnConflict(requestError).catch(() => false)) {
             setError(requestError.message);
           } else {

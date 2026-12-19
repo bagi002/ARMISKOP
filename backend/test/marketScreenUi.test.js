@@ -42,7 +42,7 @@ test('ugovori vojske su DataTable sa detaljem u GamePanel', () => {
   const panel = read(`${COMPONENTS}/ArmyProcurementPanel.jsx`);
   assert.match(panel, /DataTable/);
   assert.match(panel, /GamePanel/);
-  assert.match(panel, /ErrorState/);
+  assert.match(panel, /<ViewState[\s\S]*?onRetry=\{reload\}/, 'greska ugovora ima ponovni pokusaj (REQ-SW-957)');
   assert.match(read(`${COMPONENTS}/ArmyProcurementDetail.jsx`), /GamePanel/);
   assert.match(read(`${COMPONENTS}/ArmyProcurementColumns.jsx`), /buildArmyProcurementColumns/);
 });

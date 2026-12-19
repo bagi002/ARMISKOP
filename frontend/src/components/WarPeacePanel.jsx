@@ -4,7 +4,7 @@ import { formatWarDate } from '../utils/simulationWarsUi';
 import { describeZoneSettlement, hasAgreementMapChanges } from '../utils/peaceAgreementHistoryUi';
 import PeaceAgreementMapDialog from './PeaceAgreementMapDialog';
 import PeaceClauseList from './PeaceClauseList';
-import { EmptyState, GameButton } from './ui';
+import { Chip, EmptyState, GameButton } from './ui';
 
 
 function PeacePartyList({ label, parties, emptyLabel }) {
@@ -53,7 +53,7 @@ function WarPeacePanel({ simulationId, peaceAgreements, secessionOutcome }) {
     return (
       <EmptyState
         title="Nema potpisanih mirovnih sporazuma"
-        message="Ucesnici iz aktivnog rata izlaze iskljucivo kroz mirovni sporazum."
+        message="Učesnici iz aktivnog rata izlaze isključivo kroz mirovni sporazum."
       />
     );
   }
@@ -71,11 +71,11 @@ function WarPeacePanel({ simulationId, peaceAgreements, secessionOutcome }) {
               <h4>{agreement.name}</h4>
             </div>
             <div className="peace-agreement-tags">
-              <span className="peace-scope-badge">{agreement.scopeLabel}</span>
-              {agreement.endedWar ? <span className="peace-ended-badge">Zavrsio rat</span> : null}
+              <Chip tone="green">{agreement.scopeLabel}</Chip>
+              {agreement.endedWar ? <Chip tone="gold">Završio rat</Chip> : null}
               {hasAgreementMapChanges(agreement) ? (
                 <GameButton onClick={() => setMapAgreement(agreement)}>
-                  Prikazi na mapi
+                  Prikaži na mapi
                 </GameButton>
               ) : null}
             </div>
@@ -86,7 +86,7 @@ function WarPeacePanel({ simulationId, peaceAgreements, secessionOutcome }) {
           </p>
           {agreement.scope === 'ceasefire' ? (
             <p className="peace-agreement-date">
-              Prekid vatre traje {agreement.ceasefireDurationMonths} meseci, do{' '}
+              Prekid vatre traje {agreement.ceasefireDurationMonths} mjeseci, do{' '}
               {formatWarDate(agreement.ceasefireUntilYear, agreement.ceasefireUntilMonth)}.
             </p>
           ) : null}
@@ -94,11 +94,11 @@ function WarPeacePanel({ simulationId, peaceAgreements, secessionOutcome }) {
           {agreement.description ? <p className="peace-agreement-description">{agreement.description}</p> : null}
 
           <div className="peace-agreement-parties">
-            <PeacePartyList label="Potpisnici" parties={agreement.signatories} emptyLabel="Bez zabelezenih potpisnika." />
+            <PeacePartyList label="Potpisnici" parties={agreement.signatories} emptyLabel="Bez zabilježenih potpisnika." />
             <PeacePartyList
               label="Izlaze iz rata"
               parties={agreement.exitedParticipants}
-              emptyLabel="Nijedan ucesnik nije izasao."
+              emptyLabel="Nijedan učesnik nije izašao."
             />
           </div>
 

@@ -6,7 +6,7 @@ import {
   planIdleInvestTransfers, planMinisterTuning, planMinistry, planStateBudget, summarizeLaborMarket
 } from '../../shared/government/index.js';
 
-// REQ-SW-532: pri niskoj nezaposlenosti industrija ne siri kapacitet; premijer prebacuje stilove;
+// REQ-SW-1121: pri niskoj nezaposlenosti industrija ne siri kapacitet; premijer prebacuje stilove;
 // zaglavljeni novac ide obrazovanju, industrija ne prima priliv viska.
 function city(id, { employed, unemployed, jobCapacity, factories = [] }) {
   return {

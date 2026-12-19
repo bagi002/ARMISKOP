@@ -13,12 +13,6 @@
 .br-grid > .ui-panel, .br-forces > .ui-panel { display: grid; align-content: start; gap: var(--ui-space-3); min-width: 0; }
 .br-swatch { flex: none; vertical-align: -1px; }
 
-/* Zaglavlje: strane jedna naspram druge */
-.br-side-pill { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border: 1px solid var(--ui-line); background: var(--ui-surface); }
-.br-side-pill small { color: var(--ui-dim); font: 10px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.12em; }
-.br-side-pill strong { font: 600 1rem var(--ui-font-display); letter-spacing: 0.02em; }
-.br-side-pill em { color: var(--ui-dim); font-size: 0.78rem; font-style: normal; }
-
 /* Front */
 .br-front { display: grid; gap: var(--ui-space-2); }
 .br-front-narrative { margin: 0; color: var(--ui-ink-soft); font-size: 0.9rem; }
@@ -35,7 +29,7 @@
 .br-front-markers li { padding-left: 6px; border-left: 2px solid var(--ui-line-strong); }
 .br-front-markers li.tone-attacker { border-left-color: var(--ui-red); }
 .br-front-markers li.tone-defender { border-left-color: var(--ui-blue); }
-.br-front-markers b { display: block; color: var(--ui-ink); font: 600 0.86rem var(--ui-font-display); }
+.br-front-markers b { display: block; color: var(--ui-ink); font: 600 0.86rem var(--ui-font-body); }
 
 /* Bitka susreta: snaga prema pragu */
 .br-contact { display: grid; gap: var(--ui-space-2); }
@@ -53,7 +47,7 @@
 .br-duel-label small { color: var(--ui-dim); font-size: 0.76rem; }
 .br-duel-row.leader-attacker .br-duel-label small { color: var(--ui-red-bright); }
 .br-duel-row.leader-defender .br-duel-label small { color: var(--ui-blue); }
-.br-duel-value { font: 600 0.95rem var(--ui-font-display); text-align: right; }
+.br-duel-value { font: 600 0.95rem var(--ui-font-mono); font-variant-numeric: tabular-nums; text-align: right; }
 .br-duel-value:last-child { text-align: left; }
 .br-duel-svg { display: block; width: 100%; height: 14px; }
 .br-duel-mid { stroke: var(--ui-bg); stroke-width: 0.6; }
@@ -76,8 +70,8 @@
 .br-timeline li.tone-attacker::after { background: var(--ui-red); }
 .br-timeline li.tone-defender::after { background: var(--ui-blue); }
 .br-timeline-when { display: grid; gap: 2px; }
-.br-timeline-when b { font: 600 0.95rem var(--ui-font-display); }
-.br-timeline-when small, .br-timeline-body small { color: var(--ui-dim); font: 11px var(--ui-font-mono); }
+.br-timeline-when b { font: 600 0.95rem var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.br-timeline-when small, .br-timeline-body small { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .br-timeline-body { display: grid; gap: 2px; padding-left: 16px; font-size: 0.86rem; }
 .br-timeline li.tone-attacker .br-timeline-body strong { color: var(--ui-red-bright); }
 .br-timeline li.tone-defender .br-timeline-body strong { color: var(--ui-blue); }
@@ -89,8 +83,8 @@
 .br-force-meta { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ui-dim); font-size: 0.84rem; }
 .br-force-funds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
 .br-force-funds div { padding: 6px 8px; border: 1px solid var(--ui-line); background: var(--ui-surface); }
-.br-force-funds dt { color: var(--ui-dim); font: 10px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.12em; }
-.br-force-funds dd { margin: 2px 0 0; font: 600 1.05rem var(--ui-font-display); }
+.br-force-funds dt { color: var(--ui-dim); font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.06em; }
+.br-force-funds dd { margin: 2px 0 0; font: 600 1.05rem var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .br-force .is-empty { opacity: 0.45; }
 .br-force-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
 .br-engagements { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
@@ -98,7 +92,7 @@
 .br-engagement > span { display: grid; flex: 1; min-width: 0; }
 .br-engagement small { color: var(--ui-dim); font-size: 0.76rem; }
 .br-engagement.is-released { opacity: 0.65; }
-.br-released summary { color: var(--ui-gold); cursor: pointer; font: 11px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+.br-released summary { color: var(--ui-gold); cursor: pointer; font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
 
 @media (max-width: 1280px) {
   .br-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'band' 'decisions' 'rounds' 'losses' 'map'; }

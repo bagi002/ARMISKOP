@@ -42,7 +42,7 @@ function ConfederationGeneratedMembersEditor({
       {hasTerritoryTarget ? (
         <div className="territory-split-preview">
           <span>
-            Rasporedjeno: <strong>{territoryTotal.toLocaleString('sr-RS')} km^2</strong>
+            Raspoređeno: <strong>{territoryTotal.toLocaleString('sr-RS')} km^2</strong>
           </span>
           <span>
             Cilj: <strong>{Number(territoryTarget).toLocaleString('sr-RS')} km^2</strong>
@@ -53,14 +53,14 @@ function ConfederationGeneratedMembersEditor({
         </div>
       ) : (
         <p className="ui-muted">
-          Ukupna teritorija clanica: <strong>{territoryTotal.toLocaleString('sr-RS')} km^2</strong>
+          Ukupna teritorija članica: <strong>{territoryTotal.toLocaleString('sr-RS')} km^2</strong>
         </p>
       )}
 
       {rows.map((memberDraft, index) => (
         <div className="generated-member-row" key={`generated-member-${index}`}>
           <label>
-            Naziv clanice
+            Naziv članice
             <input
               type="text"
               value={memberDraft.name}
@@ -70,7 +70,7 @@ function ConfederationGeneratedMembersEditor({
           </label>
 
           <label>
-            Pocetni budzet clanice (EUR)
+            Početni budžet članice (EUR)
             <input
               type="number"
               min="0"
@@ -82,7 +82,7 @@ function ConfederationGeneratedMembersEditor({
           </label>
 
           <label>
-            Teritorija clanice (km^2)
+            Teritorija članice (km^2)
             <input
               type="number"
               min="0"
@@ -107,7 +107,7 @@ function ConfederationGeneratedMembersEditor({
           </label>
 
           {nationalities ? (
-            <NationalitySelect nationalities={nationalities} value={memberDraft.nationalityId} label="Nacionalnost clanice"
+            <NationalitySelect nationalities={nationalities} value={memberDraft.nationalityId} label="Nacionalnost članice"
               onChange={(value) => handleMemberChange(index, 'nationalityId', value)} />
           ) : null}
 

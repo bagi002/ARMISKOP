@@ -63,7 +63,7 @@ function useSimulationUnActions(simulationId, setSimulation) {
     requestMembership: (stateId) =>
       runUnAction(
         () => createSimulationUnMembershipRequest(simulationId, { stateId }),
-        'Zahtev za prijem u UN je evidentiran.'
+        'Zahtjev za prijem u UN je evidentiran.'
       ),
     voteMembership: (requestId, voterStateId, vote) =>
       runUnAction(
@@ -78,12 +78,12 @@ function useSimulationUnActions(simulationId, setSimulation) {
     endMembership: (stateId, mode) =>
       runUnAction(
         () => endSimulationUnMembership(simulationId, stateId, { mode }),
-        mode === 'expulsion' ? 'Clanica je iskljucena iz UN.' : 'Clanica je istupila iz UN.'
+        mode === 'expulsion' ? 'Članica je isključena iz UN.' : 'Članica je istupila iz UN.'
       ),
     createResolution: (draft) =>
       runUnAction(
         () => createSimulationUnResolution(simulationId, { ...draft, rules: buildResolutionRulesPayload(draft) }),
-        'Rezolucija je predlozena i poslata na glasanje.',
+        'Rezolucija je predložena i poslata na glasanje.',
         validateResolutionDraft(draft)
       ),
     voteResolution: (resolutionId, voterStateId, vote) =>
@@ -99,7 +99,7 @@ function useSimulationUnActions(simulationId, setSimulation) {
     createTransfer: (draft) =>
       runUnAction(
         () => createSimulationUnTransfer(simulationId, draft),
-        'Transfer ka UN trezoru je izvrsen.',
+        'Transfer ka UN trezoru je izvršen.',
         validateUnTransferDraft(draft)
       ),
     createArmy: (draft) =>
@@ -107,11 +107,11 @@ function useSimulationUnActions(simulationId, setSimulation) {
     createImfLoan: (draft) =>
       runUnAction(
         () => createSimulationUnImfLoan(simulationId, draft),
-        'Predlog MMF kredita je sacuvan; isplacuje se kada ga usvojena rezolucija odobri.',
+        'Predlog MMF kredita je sačuvan; isplaćuje se kada ga usvojena rezolucija odobri.',
         validateUnImfLoanDraft(draft)
       ),
     withdrawImfLoan: (loan) =>
-      runUnAction(() => withdrawSimulationUnImfLoan(simulationId, loan), 'Predlog MMF kredita je povucen.')
+      runUnAction(() => withdrawSimulationUnImfLoan(simulationId, loan), 'Predlog MMF kredita je povučen.')
   };
 }
 

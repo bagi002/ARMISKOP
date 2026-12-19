@@ -1,46 +1,52 @@
-/* Editor mapa preko cijelog ekrana (REQ-SW-585): gore traka, lijevo alati, sredina platno, desno svojstva. */
-.me-root { min-height: 100vh; display: flex; flex-direction: column; background: var(--ui-bg); color: var(--ui-ink); }
-.me-center { align-items: center; justify-content: center; padding: 16px; }
+/* Okvir editora mapa u Atlasu (REQ-SW-585, REQ-SW-1060): gore traka sa putanjom, imenom, statusom i čuvanjem,
+   ispod poruka čuvanja, zatim alatna traka lijevo, platno u sredini i svojstva desno. Boje samo kroz --ui-* tokene,
+   pa Standardna i Roza tema rade bez posebnih pravila. */
+.me-root { min-height: 100dvh; display: flex; flex-direction: column; background: var(--ui-bg); color: var(--ui-ink); }
+.me-center { align-items: center; justify-content: center; padding: var(--ui-space-4); }
+.me-center > :is(.ui-error, .ui-loading) { max-width: 520px; background: var(--ui-surface); }
+
 .me-topbar {
-  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px 16px; background: var(--ui-surface-raised); border-bottom: 1px solid var(--ui-line-strong);
+  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--ui-space-2) var(--ui-space-4); padding: 0.7rem var(--ui-space-4); background: var(--ui-surface); border-bottom: 1px solid var(--ui-line);
 }
-.me-topbar-title { display: grid; gap: 2px; min-width: 0; }
-.me-topbar-title strong { font: 600 1.25rem var(--ui-font-display); letter-spacing: 0.06em; text-transform: uppercase; overflow-wrap: anywhere; }
-.me-topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.me-body { flex: 1; display: grid; grid-template-columns: 180px minmax(0, 1fr) 300px; min-height: 0; }
-.me-tools { display: grid; align-content: start; gap: 6px; padding: 14px 10px; border-right: 1px solid var(--ui-line); background: var(--ui-surface); }
-.me-tool {
-  display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 8px; padding: 9px 10px; text-align: left; cursor: pointer;
-  background: transparent; color: var(--ui-ink-soft); border: 1px solid transparent; font: 15px var(--ui-font-display); letter-spacing: 0.05em; text-transform: uppercase;
+.me-topbar-title { display: grid; gap: 0.15rem; min-width: 0; flex: 1 1 18rem; }
+.me-topbar-title h1 {
+  margin: 0; overflow: hidden; font: var(--ui-title-weight) 1.45rem/1.2 var(--ui-font-display);
+  letter-spacing: var(--ui-title-tracking); text-transform: var(--ui-title-case); white-space: nowrap; text-overflow: ellipsis;
 }
-.me-tool:hover:not(:disabled), .me-tool:focus-visible { border-color: var(--ui-line); color: var(--ui-ink); outline: none; }
-.me-tool.is-active { border-color: var(--ui-gold); background: var(--ui-gold-soft); color: var(--ui-gold); }
-.me-tool:disabled { opacity: 0.4; cursor: not-allowed; }
-.me-tool-index { font: 12px var(--ui-font-mono); color: var(--ui-dim); text-align: center; }
-.me-canvas { min-width: 0; padding: 16px; overflow: auto; }
-.me-props { display: grid; align-content: start; gap: 12px; padding: 14px; border-left: 1px solid var(--ui-line); background: var(--ui-surface); }
-.me-field { display: grid; gap: 4px; margin-bottom: 10px; color: var(--ui-dim); font: 12px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
-.me-field input, .me-field textarea {
-  width: 100%; padding: 7px 9px; background: var(--ui-bg); color: var(--ui-ink); border: 1px solid var(--ui-line);
-  font: 14px var(--ui-font-body); text-transform: none; letter-spacing: 0; resize: vertical;
+.me-crumbs { display: flex; align-items: center; gap: 0.4rem; color: var(--ui-dim); font-size: 0.85rem; }
+.me-crumb { color: var(--ui-ink-soft); text-decoration: underline; text-decoration-color: var(--ui-line); text-underline-offset: 0.2em; }
+.me-crumb:hover { color: var(--ui-ink); text-decoration-color: currentColor; }
+.me-based-on { margin: 0; color: var(--ui-dim); font-size: 0.85rem; }
+.me-topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
+.me-status { display: inline-flex; min-width: 11.5rem; justify-content: flex-end; }
+.me-status-chip { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.me-notice-slot { padding: 0 var(--ui-space-4); }
+.me-notice {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2) var(--ui-space-3); margin-top: var(--ui-space-2);
+  padding: 0.55rem var(--ui-space-3); border: 1px solid var(--ui-line); background: var(--ui-surface-raised); color: var(--ui-ink);
 }
-.me-field input:focus, .me-field textarea:focus { border-color: var(--ui-gold); outline: none; }
-.me-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 0; }
-.me-stats dt { color: var(--ui-dim); font: 11px var(--ui-font-mono); text-transform: uppercase; }
-.me-stats dd { margin: 2px 0 0; font: 600 15px var(--ui-font-display); }
-.me-hint { margin: 0; color: var(--ui-dim); line-height: 1.5; }
-.me-problem { margin: 0; padding: 8px 10px; border-left: 3px solid var(--ui-gold); background: var(--ui-gold-soft); color: var(--ui-ink-soft); }
+.me-notice p { flex: 1 1 22rem; margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.me-notice.is-error { border-color: color-mix(in srgb, var(--ui-status-bad) 60%, var(--ui-line)); background: var(--ui-red-soft); }
+.me-notice.is-success { border-color: color-mix(in srgb, var(--ui-status-good) 55%, var(--ui-line)); background: var(--ui-green-soft); }
+.me-notice-mark { flex: none; width: 0.7rem; height: 0.7rem; border: 2px solid var(--ui-status-good); transform: rotate(45deg); }
+
+.me-body { flex: 1; display: grid; grid-template-columns: 12.5rem minmax(0, 1fr) 19rem; min-height: 0; }
+.me-canvas { min-width: 0; padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4); overflow: auto; }
 .mm-map-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 
-@media (max-width: 1100px) {
-  .me-body { grid-template-columns: 1fr; }
-  .me-tools { grid-template-columns: repeat(6, minmax(0, 1fr)); border-right: 0; border-bottom: 1px solid var(--ui-line); padding: 8px 16px; }
-  .me-tool { grid-template-columns: 1fr; justify-items: center; text-align: center; font-size: 13px; }
-  .me-props { border-left: 0; border-top: 1px solid var(--ui-line); }
+/* Uzak desktop: uže kolone, pa svojstva ispod platna, pa alati u red. Ništa se ne sakriva. */
+@media (max-width: 1440px) {
+  .me-body { grid-template-columns: 11rem minmax(0, 1fr) 17rem; }
 }
-@media (max-width: 640px) {
-  .me-tool-label { font-size: 11px; }
-  .me-canvas { padding: 12px 16px; }
+@media (max-width: 1200px) {
+  .me-body { grid-template-columns: 11rem minmax(0, 1fr); }
+  .me-props { grid-column: 2; border-left: 0; border-top: 1px solid var(--ui-line); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .me-status { min-width: 0; }
 }
-.me-based-on { color: var(--ui-gold); font: 12px var(--ui-font-mono); }
+@media (max-width: 900px) {
+  .me-body { grid-template-columns: minmax(0, 1fr); }
+  .me-props { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
+  .me-topbar { position: static; }
+}

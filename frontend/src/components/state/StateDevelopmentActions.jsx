@@ -18,7 +18,7 @@ function StateDevelopmentActions({ kind, state, cities = [], factories = [], lim
     <GamePanel chamfered={false} eyebrow="Odluke" title={industry ? 'Ulaganje u sve fabrike' : 'Infrastruktura svih gradova'}>
       {count ? <>
         <p className="ui-muted">Svaki od {count} {industry ? 'pogona dobija isti broj XP poena' : 'gradova dobija isti broj poena infrastrukture'}.
-          {' '}Cijena ukljucuje popuste vlade{industry ? ' i inzenjera razvoja' : ''}.
+          {' '}Cijena uključuje popuste vlade{industry ? ' i inženjera razvoja' : ''}.
           {industry ? ` Gubitak po potezu: ${formatXp(state.factoryXpDecay)}.` : ''}</p>
         <p>{budget.label}: <strong>{formatEur(budget.amount)}</strong></p>
         <QuickPointsForm quickPoints={industry ? [10, 50, 100, 500] : [1, 5, 10, 25]} defaultPoints={industry ? 50 : 5}

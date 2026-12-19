@@ -12,7 +12,7 @@ function ArmyUnitRankField({ value, isSaving = false, onChange }) {
           </option>
         ))}
       </select>
-      <small>Elitnije jedinice prve dobijaju novo naoruzanje.</small>
+      <small>Elitnije jedinice prve dobijaju novo naoružanje.</small>
     </label>
   );
 }

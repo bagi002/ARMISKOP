@@ -115,13 +115,13 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, armyGroups, i
   return (
     <GameModal isOpen eyebrow="Vojska" title={isUnitToHolding ? 'Pretvori jedinicu u holding grupu' : 'Pretvori holding grupu u jedinicu'} onClose={onClose} className="army-modal-card army-conversion-card"
       footer={<ArmyModalFooter formId={formId} isSaving={isSaving} disabled={Boolean(validationError)}
-        label={isUnitToHolding ? 'Potvrdi pretvaranje u holding' : 'Potvrdi pretvaranje u jedinicu'} summary={isUnitToHolding ? `${groupDisplayName} → ${units.length} novih jedinica; oprema preko kapaciteta ide u Rezervu.` : `${groupDisplayName} → jedinica; podcvorovi se brisu i oprema se objedinjuje.`} onClose={onClose} />}>
+        label={isUnitToHolding ? 'Potvrdi pretvaranje u holding' : 'Potvrdi pretvaranje u jedinicu'} summary={isUnitToHolding ? `${groupDisplayName} → ${units.length} novih jedinica; oprema preko kapaciteta ide u Rezervu.` : `${groupDisplayName} → jedinica; podčvorovi se brišu i oprema se objedinjuje.`} onClose={onClose} />}>
 
         <form id={formId} className="simulation-form" onSubmit={handleSubmit}>
           {isUnitToHolding ? (
             <>
               <p className="ui-muted">
-                Jedinica <strong>{groupDisplayName}</strong> postaje holding grupa. Naoruzanje se rasporedjuje u nove jedinice do
+                Jedinica <strong>{groupDisplayName}</strong> postaje holding grupa. Naoružanje se raspoređuje u nove jedinice do
                 njihove formacijske tablice; ono sto ne stane (kolona "U Rezervu") ide u Rezervu vojske.
               </p>
               <p className="ui-muted">
@@ -150,9 +150,9 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, armyGroups, i
                 Holding grupa <strong>{groupDisplayName}</strong> postaje jedinica.
               </p>
               <p className="so-note is-error">
-                Svo naoruzanje iz podstabla ({formatRoundedNumber(conversionContext?.subtreeWeaponCount ?? 0)} komada) bice
-                upijeno u ovu jedinicu, a svi podcvorovi ({formatRoundedNumber(conversionContext?.descendantGroupCount ?? 0)})
-                bice trajno obrisani.
+                Svo naoružanje iz podstabla ({formatRoundedNumber(conversionContext?.subtreeWeaponCount ?? 0)} komada) biće
+                upijeno u ovu jedinicu, a svi podčvorovi ({formatRoundedNumber(conversionContext?.descendantGroupCount ?? 0)})
+                biće trajno obrisani.
               </p>
               {group.isReserve ? null : (
                 <label>

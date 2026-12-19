@@ -28,7 +28,7 @@ function NumberField({ label, value, onChange, isBusy, min, max, step = 1, suffi
 function CategorySelect({ value, onChange, isBusy }) {
   return (
     <label>
-      Kategorija naoruzanja
+      Kategorija naoružanja
       <select value={value} onChange={(event) => onChange(event.target.value)} disabled={isBusy}>
         {weaponCategoryOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
@@ -37,8 +37,8 @@ function CategorySelect({ value, onChange, isBusy }) {
 }
 
 function formatDuration(months) {
-  if (months % 12 === 0) return `${months} meseci (${months / 12} ${months === 12 ? 'godina' : 'godine'})`;
-  return `${months} meseci (${months / 3} poteza)`;
+  if (months % 12 === 0) return `${months} mjeseci (${months / 12} ${months === 12 ? 'godina' : 'godine'})`;
+  return `${months} mjeseci (${months / 3} poteza)`;
 }
 
 function DurationSelect({ label = 'Trajanje', value, onChange, isBusy }) {

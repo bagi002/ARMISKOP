@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveEconomyView, resolveEconomyViews, resolveLedgerKind } from '../../frontend/src/utils/stateEconomyViewUi.js';
+import { economyViewSearch, resolveEconomyView, resolveEconomyViews, resolveLedgerKind } from '../../frontend/src/utils/stateEconomyViewUi.js';
 import { buildEconomyKpis, buildYearChartRows, describeShareChanges, resolveShortage } from '../../frontend/src/utils/stateMoneyFlowUi.js';
 
 // Ekonomija "Moje drzave": cetiri teme, stari linkovi, pokazatelji, manjak, grafik po godinama, izmjene procenata (REQ-SW-623).
@@ -26,6 +26,18 @@ test('teme: cetiri (+ Konfederacija), stari ?view= vodi na novu temu, knjiga po 
   assert.equal(resolveLedgerKind(null, 'income'), 'income');
   assert.equal(resolveLedgerKind('income', 'loans'), 'income');
   assert.equal(resolveLedgerKind(null, null), 'expense');
+});
+
+test('prečice u ekonomiji čuvaju povratak i uklanjaju izbor knjige pri prelasku na dugove', () => {
+  const start = new URLSearchParams({ tab: 'economy', from: '/simulations/4/states?q=Poljska' });
+  const income = economyViewSearch(start, 'flow', 'income');
+  const debts = economyViewSearch(income, 'debts');
+  assert.equal(income.get('ledger'), 'income');
+  assert.equal(debts.get('view'), 'debts');
+  assert.equal(debts.has('ledger'), false);
+  assert.equal(debts.get('tab'), 'economy');
+  assert.equal(debts.get('from'), start.get('from'));
+  assert.equal(start.has('ledger'), false);
 });
 
 test('pokazatelji, manjak i grafik po godinama', () => {

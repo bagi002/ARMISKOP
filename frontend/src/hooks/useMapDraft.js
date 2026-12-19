@@ -4,7 +4,7 @@ import { describeNationalityStartProblem } from '../../../shared/game/scenarioNa
 import { citiesToSlots, citySlot, describeNationalityDraftProblem, slotsToCities, slotsToCityWeights } from '../utils/mapNationalityDraftUi';
 import useDecorEditorState from './useDecorEditorState';
 import useMapLayoutEditor from './useMapLayoutEditor';
-import { buildMapSavePayload, describeDraftProblem, isDraftDirty } from '../utils/mapDraftUi';
+import { buildDraftSignature, buildMapSavePayload, describeDraftProblem, resolveDraftObstacle } from '../utils/mapDraftUi';
 import {
   emptyScenario,
   listScenarioStateNames,
@@ -42,7 +42,9 @@ function useMapDraft(initial, { stepKey }) {
   const [cityCells, setCityCells] = useState(initial.cityCells);
   const [scenario, setScenario] = useState(() => initial.scenario ?? emptyScenario());
   const [cityNationalities, setCityNationalities] = useState(() => citiesToSlots(initial.scenario, initial.cityNames));
-  const [baseline, setBaseline] = useState(null);
+
+  // Na koraku "Države" raspored se ne računa pri svakoj izmjeni, nego tek kad ga čuvanje zatraži (REQ-SW-1217).
+  const [isLayoutRequested, requestLayout] = useState(false);
 
   const draftStates = useMemo(() => resolveCreationStateDraftsForSubmit(states), [states]);
   const draftModel = useMemo(() => buildCreationMapModel(draftStates), [draftStates]);
@@ -53,7 +55,7 @@ function useMapDraft(initial, { stepKey }) {
     initialColors: { ...defaultColors, ...initial.colors },
     initialSeed: initial.seed,
     initialAnchors: initial.anchors,
-    enabled: stepKey !== 'states'
+    enabled: stepKey !== 'states' || isLayoutRequested
   });
   const geography = editor.state.geography;
   const statesForSubmit = useMemo(
@@ -89,18 +91,21 @@ function useMapDraft(initial, { stepKey }) {
 
   const detailsComplete = statesForSubmit.length > 0 && statesForSubmit.every(isCreationStateDraftComplete);
   const hasTerritory = entries.some((entry) => entry.km2 > 0);
-  const mapReady = Boolean(editor.result) && editor.isResultCurrent && !editor.isComputing;
   const duplicateCityName = findDuplicateCityName(cityPlans);
   const payload = useMemo(() => buildMapSavePayload({
     name, description, startYear, statesForSubmit, colors: editor.state.colors, seed: editor.state.seed,
     anchors: editor.state.anchors, cityPlans, cityMarkers, decor: decorEditor.settings, geography,
     scenario: isScenarioEmpty(scenarioForSave) ? null : scenarioForSave
   }), [name, description, startYear, statesForSubmit, editor.state, cityPlans, cityMarkers, decorEditor.settings, geography, scenarioForSave]);
-  const signature = useMemo(() => JSON.stringify(payload), [payload]);
-
-  useEffect(() => {
-    if (initial.isSaved && baseline === null && mapReady) setBaseline(signature);
-  }, [baseline, initial.isSaved, mapReady, signature]);
+  const signatureOf = (savedName) => buildDraftSignature({
+    name: savedName, description, startYear, draftStates, layout: { ...editor.state, colors: { ...defaultColors, ...editor.state.colors } },
+    cityNames, cityCells, decor: decorEditor.settings, scenario, cityNationalities
+  });
+  const signature = useMemo(() => signatureOf(name),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [name, description, startYear, draftStates, editor.state, defaultColors, cityNames, cityCells, decorEditor.settings, scenario, cityNationalities]);
+  // Polazno stanje je netaknut nacrt, a poslije čuvanja ono što je stvarno poslato.
+  const [baseline, setBaseline] = useState(signature);
 
   const remapScenarioNames = (previousStates, nextStates) => {
     setScenario((current) => {
@@ -124,15 +129,24 @@ function useMapDraft(initial, { stepKey }) {
     });
   };
 
-  const facts = { name, statesForSubmit, detailsComplete, hasTerritory, duplicateCityName, mapReady };
+  const facts = { name, statesForSubmit, detailsComplete, hasTerritory, duplicateCityName };
+  const obstacle = resolveDraftObstacle(facts);
   return {
     name, setName, description, setDescription, startYear, setStartYear,
     states, entries, groups, statesForSubmit, editor, decorEditor, cityPlans, cityMarkers, cityNames, payload,
     scenario, setScenario, cityNationalities, setCityNationalities, nationalityProblem, startProblem,
-    problem: describeDraftProblem(facts) || nationalityProblem,
+    problem: obstacle.message || nationalityProblem,
+    problemTarget: obstacle.message ? obstacle.target : (nationalityProblem ? 'nationalities' : null),
     layoutProblem: describeDraftProblem({ ...facts, forStep: 'layout' }),
-    isDirty: isDraftDirty({ signature, baseline, name, states }),
-    markSaved: () => setBaseline(signature),
+    layoutStatus: editor.layoutStatus, layoutError: editor.error, requestLayout,
+    isDirty: signature !== baseline,
+    signature,
+    // Poziva se nad nacrtom koji je poslat (REQ-SW-1202): kasniji unos ostaje nesačuvana izmjena. Kopija nosi novo
+    // ime, osim ako ga je igrač u međuvremenu promijenio.
+    markSaved: (savedName) => {
+      setBaseline(signatureOf(savedName));
+      if (savedName !== name.trim()) setName((current) => (current === name ? savedName : current));
+    },
     geography,
     freezeGeography: () => editor.actions.setGeography(freezeGeography(editor.result)),
     releaseGeography: () => editor.actions.setGeography(null),

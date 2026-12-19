@@ -81,7 +81,7 @@ function decorateWar(war, { battles, losses, battleCounts, destroyedPoints, curr
     netTerritoryForSideA,
     leadingSide,
     leadingSideName:
-      leadingSide === 'A' ? war.sideAName : leadingSide === 'B' ? war.sideBName : 'Izjednaceno',
+      leadingSide === 'A' ? war.sideAName : leadingSide === 'B' ? war.sideBName : 'Izjednačeno',
     cooldown: resolveBattleCooldown(war, currentTurnNumber)
   };
 }

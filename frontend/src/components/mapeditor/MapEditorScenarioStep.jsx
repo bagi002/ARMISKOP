@@ -26,8 +26,8 @@ function MapEditorScenarioStep({ draft }) {
       <header className="me-scenario-intro">
         <h3>Scenario</h3>
         <p className="muted-text">
-          Zadaj pocetne vojske partije. Prazna lista znaci drzavu bez vojske; ako nista ne zadajes, partija
-          dobija podrazumijevanu vojsku. Nacionalni ciljevi usmjeravaju AI blago; igraci ih ne vide u partiji.
+          Zadaj početne vojske partije. Prazna lista znači državu bez vojske; ako ništa ne zadaješ, partija
+          dobija podrazumijevanu vojsku. Nacionalni ciljevi usmjeravaju AI blago; igrači ih ne vide u partiji.
         </p>
       </header>
 
@@ -59,10 +59,10 @@ function MapEditorScenarioStep({ draft }) {
         </section>
       ) : null}
 
-      <section className="me-scenario-armies-list" aria-label="Vojske po drzavi">
+      <section className="me-scenario-armies-list" aria-label="Vojske po državi">
         <h4>Vojske</h4>
         {!targets.length ? (
-          <p className="muted-text">Prvo unesi drzave u koraku Drzave.</p>
+          <p className="muted-text">Prvo unesi države u koraku Države.</p>
         ) : (
           targets.map((target) => (
             <MapEditorScenarioArmyCard
@@ -78,7 +78,7 @@ function MapEditorScenarioStep({ draft }) {
       <section className="me-scenario-goals-list" aria-label="Nacionalni ciljevi">
         <h4>Nacionalni ciljevi (AI)</h4>
         {!targets.length ? (
-          <p className="muted-text">Prvo unesi drzave u koraku Drzave.</p>
+          <p className="muted-text">Prvo unesi države u koraku Države.</p>
         ) : (
           targets.map((target) => (
             <MapEditorScenarioGoalsCard
@@ -92,7 +92,7 @@ function MapEditorScenarioStep({ draft }) {
         )}
       </section>
 
-      <section className="me-scenario-goals-list" aria-label="Istorijska imena drzava">
+      <section className="me-scenario-goals-list" aria-label="Istorijska imena država">
         <h4>Promjena imena</h4>
         {targets.map((target) => (
           <MapEditorScenarioNamesCard key={`names-${target.name}`} target={target} scenario={draft.scenario}
@@ -100,7 +100,7 @@ function MapEditorScenarioStep({ draft }) {
         ))}
       </section>
 
-      <section className="me-scenario-goals-list" aria-label="Promjena boje drzava">
+      <section className="me-scenario-goals-list" aria-label="Promjena boje država">
         <h4>Promjena boje</h4>
         {targets.map((target) => (
           <MapEditorScenarioColorsCard key={`colors-${target.name}`} target={target} scenario={draft.scenario}

@@ -13,10 +13,10 @@ function CompanyContractsSection({ detail }) {
         {openContracts.length === 0 ? <EmptyState title="Nema aktivnih ugovora" /> : null}
         {openContracts.map((contract) => <ContractCard key={contract.id} contract={contract} timeline={detail.timeline} />)}
       </GamePanel>
-      <SectionHeader title="Pregovori (poslednjih 40)" as="h3" />
-      <MarketNegotiationsTab negotiations={detail.negotiations} timeline={detail.timeline} emptyText="Firma jos nije pregovarala ni sa jednim kupcem." />
+      <SectionHeader title="Pregovori (posljednjih 40)" as="h3" />
+      <MarketNegotiationsTab negotiations={detail.negotiations} timeline={detail.timeline} emptyText="Firma još nije pregovarala ni sa jednim kupcem." />
       {closedContracts.length > 0 ? (
-        <GamePanel eyebrow="Ugovori" title={`Zavrseni i otkazani ugovori (${closedContracts.length})`} chamfered={false} className="procurement-contracts">
+        <GamePanel eyebrow="Ugovori" title={`Završeni i otkazani ugovori (${closedContracts.length})`} chamfered={false} className="procurement-contracts">
           {closedContracts.slice(0, 20).map((contract) => <ContractCard key={contract.id} contract={contract} timeline={detail.timeline} />)}
         </GamePanel>
       ) : null}

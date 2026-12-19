@@ -11,7 +11,7 @@ import { listActiveObligations } from '../../repositories/simulationPeaceObligat
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 import { loadMilitaryFunds } from './warTensionFunds.js';
 
-// Kontekst ratne napetosti (REQ-SW-418, REQ-SW-715); kesira se po fazi gdje je moguce (REQ-SW-476).
+// Kontekst ratne napetosti (REQ-SW-418, REQ-SW-1122); kesira se po fazi gdje je moguce (REQ-SW-476).
 const CASUS_BELLI_TURNS = 12;
 
 async function loadConfederationMaps(simulationId) {

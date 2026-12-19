@@ -8,10 +8,9 @@ const STATUS_ACCENTS = { healthy: 'green', caution: 'gold', crisis: 'red' };
 const initialsOf = (name) => String(name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 
 // Kartica firme u pregledu industrije: inicijali, specijalnost, kapacitet, stanje, novac, udeli i sazetak poslednje sjednice (REQ-SW-633).
-function IndustryCompanyCard({ simulationId, company }) {
+function IndustryCompanyCard({ detailPath, company }) {
   const shares = Object.entries(company.shares ?? {}).filter(([, share]) => share > 0).sort((left, right) => right[1] - left[1]);
   const techLevels = Object.entries(company.techLevels ?? {}).filter(([, level]) => level > 0);
-  const detailPath = `/simulations/${simulationId}/companies/${company.id}/overview`;
 
   return (
     <GamePanel as="article" accent={STATUS_ACCENTS[company.status] ?? 'none'} className="companies-card">
@@ -35,18 +34,18 @@ function IndustryCompanyCard({ simulationId, company }) {
         <strong>{formatPercent(company.goalScore, 0)}</strong>
       </div>
       <details className="companies-card-details">
-        <summary>Strategija i pozicija na trzistu</summary>
+        <summary>Strategija i pozicija na tržištu</summary>
         <p>{company.missionTitle}</p>
         <p className="companies-card-line">
           <span className="ui-muted">Tehnologija: </span>
           {techLevels.map(([category, level]) => `${categoryLabel(category)} ${Math.round(level * 100)}`).join(' · ') || '-'}
         </p>
         <p className="companies-card-line">
-          <span className="ui-muted">Udeli: </span>
-          {shares.map(([category, share]) => `${categoryLabel(category)} ${formatPercent(share, 0)}`).join(' · ') || 'jos bez prodaje'}
+          <span className="ui-muted">Udjeli: </span>
+          {shares.map(([category, share]) => `${categoryLabel(category)} ${formatPercent(share, 0)}`).join(' · ') || 'još bez prodaje'}
         </p>
         {company.focus ? (
-          <p className="companies-card-focus"><span className="ui-muted">Poslednja sjednica: </span>{company.focus}</p>
+          <p className="companies-card-focus"><span className="ui-muted">Posljednja sjednica: </span>{company.focus}</p>
         ) : null}
       </details>
       <Link className="companies-card-link" to={detailPath}>Otvori kompaniju <span aria-hidden="true">→</span></Link>

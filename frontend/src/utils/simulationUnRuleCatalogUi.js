@@ -1,17 +1,17 @@
 const unRuleTypeCatalog = {
   market_embargo: {
     label: 'Embargo na market',
-    hint: 'Zabrana svake kupovine naoruzanja sa vojnog marketa.',
+    hint: 'Zabrana svake kupovine naoružanja sa vojnog marketa.',
     editor: 'toggle'
   },
   category_embargo: {
     label: 'Zabrana kategorija',
-    hint: 'Zabrana kupovine izabranih kategorija naoruzanja.',
+    hint: 'Zabrana kupovine izabranih kategorija naoružanja.',
     editor: 'categories'
   },
   un_tax: {
     label: 'UN taksa',
-    hint: 'Procenat bruto prihoda poteza (teritorija, porez gradova i profit fabrika) koji clanica izdvaja UN, bez obzira na saldo.',
+    hint: 'Procenat bruto prihoda poteza (teritorija, porez gradova i profit fabrika) koji članica izdvaja UN, bez obzira na saldo.',
     editor: 'amount',
     unit: '%',
     minAmount: 0,
@@ -19,30 +19,30 @@ const unRuleTypeCatalog = {
     step: '0.1'
   },
   budget_fine: {
-    label: 'Novcana kazna',
-    hint: 'Fiksan iznos koji se svakog poteza naplacuje dok traje prekrsaj.',
+    label: 'Novčana kazna',
+    hint: 'Fiksan iznos koji se svakog poteza naplaćuje dok traje prekršaj.',
     editor: 'amount',
     unit: 'EUR',
     minAmount: 1,
     step: '100'
   },
   army_points_limit: {
-    label: 'Najvise poena vojske',
-    hint: 'Zbir poena svih vojski clanice ne sme preci ovu vrednost.',
+    label: 'Najviše poena vojske',
+    hint: 'Zbir poena svih vojski članice ne smije preći ovu vrijednost.',
     editor: 'amount',
     minAmount: 0,
     step: '100'
   },
   territory_limit: {
-    label: 'Najvise teritorija',
-    hint: 'Broj teritorija clanice ne sme preci ovu vrednost.',
+    label: 'Najviše teritorija',
+    hint: 'Broj teritorija članice ne smije preći ovu vrijednost.',
     editor: 'amount',
     minAmount: 0,
     step: '1'
   },
   category_quantity_limit: {
-    label: 'Najvise komada po kategoriji',
-    hint: 'Poseban maksimum za svaku izabranu kategoriju naoruzanja.',
+    label: 'Najviše komada po kategoriji',
+    hint: 'Poseban maksimum za svaku izabranu kategoriju naoružanja.',
     editor: 'categoryAmounts',
     minAmount: 0,
     step: '1'
@@ -52,20 +52,20 @@ const unRuleTypeCatalog = {
 const unClauseGroups = [
   {
     kind: 'restriction',
-    title: 'Mere koje vaze odmah',
-    hint: 'Primenjuju se cim rezolucija bude usvojena.',
+    title: 'Mjere koje važe odmah',
+    hint: 'Primjenjuju se čim rezolucija bude usvojena.',
     types: ['market_embargo', 'category_embargo', 'un_tax']
   },
   {
     kind: 'limit',
-    title: 'Obaveze clanice',
-    hint: 'Pragovi koje clanica mora postovati; prekoracenje se prikazuje kao prekrsaj.',
+    title: 'Obaveze članice',
+    hint: 'Pragovi koje članica mora postovati; prekoračenje se prikazuje kao prekršaj.',
     types: ['army_points_limit', 'territory_limit', 'category_quantity_limit']
   },
   {
     kind: 'sanction',
-    title: 'Sankcije pri krsenju obaveza',
-    hint: 'Aktiviraju se automatski dok clanica krsi bilo koju obavezu iz ove rezolucije.',
+    title: 'Sankcije pri kršenju obaveza',
+    hint: 'Aktiviraju se automatski dok članica krši bilo koju obavezu iz ove rezolucije.',
     types: ['market_embargo', 'category_embargo', 'un_tax', 'budget_fine']
   }
 ];

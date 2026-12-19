@@ -56,10 +56,10 @@ test('bez vazdusnih snaga i sa jednakim fondovima presuda je jasna', () => {
 });
 
 test('UI presuda je citljive', () => {
-  assert.equal(resolveDomainVerdict(300, 100, 'attacker', 'na kopnu'), 'Napad nadjacava na kopnu 3,0x.');
+  assert.equal(resolveDomainVerdict(300, 100, 'attacker', 'na kopnu'), 'Napad nadjačava na kopnu 3,0x.');
   assert.equal(resolveDomainVerdict(0, 50, 'defender', 'u vazduhu'), 'Samo odbrana ima snage u vazduhu.');
   assert.equal(resolveDomainVerdict(0, 0, 'none', 'u vazduhu'), 'Nijedna strana nema snage u vazduhu.');
-  assert.equal(resolveDomainVerdict(100, 98, 'even', 'na kopnu'), 'Snage su priblizno izjednacene na kopnu.');
+  assert.equal(resolveDomainVerdict(100, 98, 'even', 'na kopnu'), 'Snage su približno izjednačene na kopnu.');
 });
 
 test('odnos snaga u procentima uvek daje zbir 100 i redove ATK/DEF/HELTH/fond', () => {
@@ -88,7 +88,7 @@ test('vazduh: strana bez aviona i helikoptera ne znaci da samo druga strana ima 
   assert.equal(comparison.air.attacker.aircraftGroundAttack, 400, 'avioni ceo ATK usmeravaju na kopno');
   assert.equal(
     resolveAirVerdict(comparison.air),
-    'Odbrana nema avione ni helikoptere, pa napad nema vazdušne ciljeve: avioni napada ceo ATK usmeravaju '
+    'Odbrana nema avione ni helikoptere, pa napad nema vazdušne ciljeve: avioni napada cio ATK usmjeravaju '
       + 'na kopno, a PVO odbrane gađa avione napada.'
   );
 

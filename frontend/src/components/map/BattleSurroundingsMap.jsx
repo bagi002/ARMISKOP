@@ -21,12 +21,12 @@ function BattleSurroundingsMap({ simulationId, centerCell, engagedGroupIds }) {
   }, [record, centerCell]);
   const selected = useMemo(() => new Set(engagedGroupIds), [engagedGroupIds]);
 
-  if (status === 'loading') return <LoadingState message="Ucitavanje mape okoline..." />;
+  if (status === 'loading') return <LoadingState message="Učitavanje mape okoline…" />;
   if (status === 'error') return <p className="so-note is-error" role="alert">{error}</p>;
   if (!scene) return null;
   return (
     <GamePanel className="br-map" eyebrow="Okolina bitke" title="Mapa fronta" chamfered={false}>
-      <p className="so-note">Ucesnici su oznaceni svijetlim okvirom; crveni krug je radijus bitke.</p>
+      <p className="so-note">Učesnici su označeni svijetlim okvirom; crveni krug je radijus bitke.</p>
       <CanvasMapFrame
         scene={scene}
         fitKey={`${record.map.seed}|battle`}

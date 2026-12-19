@@ -1,7 +1,7 @@
 // Grupa dugmadi sa jednim aktivnim izborom; options: [{ key, label }].
-function StatisticsSegmented({ options, activeKey, onChange, label }) {
+function StatisticsSegmented({ options, activeKey, onChange, label, className = '' }) {
   return (
-    <div className="stats-segmented" role="group" aria-label={label}>
+    <div className={`stats-segmented ${className}`.trim()} role="group" aria-label={label}>
       {options.map((option) => (
         <button
           key={option.key}

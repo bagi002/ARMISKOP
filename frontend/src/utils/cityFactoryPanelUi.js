@@ -1,7 +1,7 @@
 import { resolveFactoryTone } from './cityEconomyUi';
 
 const STATUS_LABEL_BY_TONE = Object.freeze({
-  bad: 'Pada sledeceg poteza',
+  bad: 'Pada sljedećeg poteza',
   warn: 'Blizu pada nivoa',
   good: 'Stabilna'
 });

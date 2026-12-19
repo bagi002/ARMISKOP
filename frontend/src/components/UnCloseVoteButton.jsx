@@ -5,7 +5,7 @@ import { GameButton, LockedAction } from './ui';
 function UnCloseVoteButton({ isBusy, onClose }) {
   const { canUseGmTools } = useMultiplayer();
   if (!canUseGmTools) {
-    return <LockedAction hint="glasanje se zatvara samo kada se dostigne vecina ili glasaju sve clanice">Zatvori glasanje</LockedAction>;
+    return <LockedAction hint="glasanje se zatvara samo kada se dostigne većina ili glasaju sve članice">Zatvori glasanje</LockedAction>;
   }
   return (
     <GameButton disabled={isBusy} onClick={onClose}>

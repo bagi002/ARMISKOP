@@ -3,12 +3,12 @@ import { EMBASSY_MAX_LEVEL, formatEffect } from '../../utils/embassyUi';
 import { Chip, EmptyState, GamePanel } from '../ui';
 
 // Strane ambasade u ovoj drzavi i njihove diplomate (REQ-SW-655).
-function HostedEmbassiesCard({ simulationId, embassies = [], title = 'Strane ambasade u mojoj drzavi' }) {
+function HostedEmbassiesCard({ simulationId, embassies = [], title = 'Strane ambasade u mojoj državi' }) {
   const diplomatCount = embassies.reduce((sum, embassy) => sum + embassy.diplomats.length, 0);
   return (
     <GamePanel chamfered={false} className="hosted-embassies" eyebrow={`Ambasada: ${embassies.length} · diplomata: ${diplomatCount}`} title={title}>
       {embassies.length === 0 ? (
-        <EmptyState title="Nema stranih ambasada" message="Kada druga drzava izgradi ambasadu ovdje, vidjeces je sa njenim diplomatama." />
+        <EmptyState title="Nema stranih ambasada" message="Kada druga država izgradi ambasadu ovdje, vidjeces je sa njenim diplomatama." />
       ) : (
         <ul className="hosted-embassy-list">
           {embassies.map((embassy) => (
@@ -17,7 +17,7 @@ function HostedEmbassiesCard({ simulationId, embassies = [], title = 'Strane amb
                 <Link to={`/simulations/${simulationId}/states/${embassy.stateId}`}>{embassy.stateName}</Link>
                 <Chip tone="gold">Nivo {embassy.level} / {EMBASSY_MAX_LEVEL}</Chip>
                 <span className="ui-muted">
-                  diplomata {embassy.diplomats.length} / {embassy.capacity} · od poteza {embassy.builtTurn} · ucinak {formatEffect(embassy.effect)} po potezu
+                  diplomata {embassy.diplomats.length} / {embassy.capacity} · od poteza {embassy.builtTurn} · učinak {formatEffect(embassy.effect)} po potezu
                 </span>
               </div>
               {embassy.diplomats.length ? (

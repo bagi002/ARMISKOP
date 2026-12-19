@@ -6,7 +6,7 @@ import { join } from 'node:path';
 // UI-12 (REQ-SW-593) + US-UX-1 (REQ-SW-620): boje samo u tokenima, CSS do 200 linija, stari tokeni zabranjeni van token fajlova.
 const STYLES = new URL('../../frontend/src/styles/', import.meta.url).pathname;
 const FRONTEND_SRC = new URL('../../frontend/src/', import.meta.url).pathname;
-const TOKEN_FILES = new Set(['ui-tokens.css', 'ui-theme-pink.css']);
+const TOKEN_FILES = new Set(['ui-tokens.css', 'ui-variant-stab.css', 'ui-theme-pink.css']);
 const COLOR_LITERAL = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|rgba?\(\s*\d/;
 const OLD_TOKEN = /\b--(text-primary|text-secondary|bg-primary|bg-secondary|bg-tertiary|accent-hover|accent|danger|success|border|shadow|font-main)\b/;
 const cssFiles = readdirSync(STYLES).filter((name) => name.endsWith('.css'));
@@ -44,7 +44,8 @@ test('global.css uvozi svaki CSS fajl tacno jednom i samo postojece', () => {
   assert.equal(new Set(imports).size, imports.length);
   assert.deepEqual(imports.filter((name) => !existsSync(STYLES + name)), []);
   assert.deepEqual(cssFiles.filter((name) => name !== 'global.css' && !imports.includes(name)), []);
-  assert.ok(imports.indexOf('ui-theme-pink.css') > imports.indexOf('ui-tokens.css'));
+  assert.ok(imports.indexOf('ui-variant-stab.css') > imports.indexOf('ui-tokens.css'));
+  assert.ok(imports.indexOf('ui-theme-pink.css') > imports.indexOf('ui-variant-stab.css'));
 });
 
 test('roza tema mijenja samo postojece tokene', () => {
@@ -78,6 +79,16 @@ test('LoadingState i ErrorState postoje u UI kitu', () => {
   const index = readFileSync(ui + 'index.js', 'utf8');
   assert.match(index, /LoadingState/);
   assert.match(index, /ErrorState/);
-  assert.match(read('ui-kit-data.css'), /\.ui-loading\b/);
-  assert.match(read('ui-kit-data.css'), /\.ui-error\b/);
+  assert.match(read('ui-kit-states.css'), /\.ui-loading\b/);
+  assert.match(read('ui-kit-states.css'), /\.ui-error\b/);
+});
+
+test('ekrani Države, Gradovi i Vojske ne prelijevaju vodoravno (REQ-SW-1234)', () => {
+  assert.match(read('dossier.css'), /\.dossier-page \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(read('dossier.css'), /\.dossier-page > \* \{ min-width: 0; \}/);
+  assert.match(read('army-command.css'), /\.army-list-page \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(read('army-command.css'), /\.army-list-page > \* \{ min-width: 0; \}/);
+  assert.match(read('simulation-state-transfers.css'), /\.states-hero-actions \{[^}]*flex-wrap: wrap/);
+  assert.match(read('state-overview.css'), /\.so-equation \{[^}]*flex-wrap: wrap/);
+  assert.match(read('ui-kit-data.css'), /\.ui-table-wrap \{[^}]*overflow-x: auto/);
 });

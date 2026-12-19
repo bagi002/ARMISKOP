@@ -15,11 +15,11 @@ const NEGOTIATION_STATUS_LABELS = {
   offered: 'Ponuda otvorena', rejected: 'Odbijeno', signed: 'Potpisan ugovor', cancelled: 'Odustao kupac', expired: 'Isteklo'
 };
 const CONTRACT_STATUS_LABELS = {
-  active: 'Aktivan', paused_payment: 'Zastoj uplate', paused_delivery: 'Zastoj isporuke', completed: 'Zavrsen', cancelled: 'Otkazan'
+  active: 'Aktivan', paused_payment: 'Zastoj uplate', paused_delivery: 'Zastoj isporuke', completed: 'Završen', cancelled: 'Otkazan'
 };
 const BATCH_STATUS_LABELS = { pending: 'U izradi', ready: 'Spremna', delivered: 'Predata', cancelled: 'Otkazana' };
-const INSTALLMENT_STATUS_LABELS = { due: 'Dospeva', paid: 'Placeno', cancelled: 'Otkazano' };
-const SIGNAL_LABELS = { war: 'Ratni signal', budget: 'Budzetski signal', peace: 'Mirovni signal' };
+const INSTALLMENT_STATUS_LABELS = { due: 'Dospijeva', paid: 'Plaćeno', cancelled: 'Otkazano' };
+const SIGNAL_LABELS = { war: 'Ratni signal', budget: 'Budžetski signal', peace: 'Mirovni signal' };
 
 function categoryLabel(category) {
   return marketWeaponCategoryOptions.find((option) => option.value === category)?.label ?? category;

@@ -18,7 +18,7 @@ function loadFrontendModule(filename) {
   cache.set(absolute, module);
   const source = fs.readFileSync(absolute, 'utf8');
   const code = transformSync(source, {
-    loader: absolute.endsWith('.jsx') ? 'jsx' : 'js', format: 'cjs', jsx: 'automatic', define: { 'import.meta.env': '{}' }
+    loader: absolute.endsWith('.jsx') ? 'jsx' : 'js', format: 'cjs', jsx: 'automatic', define: { 'import.meta.env': '{}', 'import.meta.url': '"file:///frontend/src/modul.js"' }
   }).code;
   const localRequire = (specifier) => {
     if (!specifier.startsWith('.')) return requireFrontend(specifier);
@@ -36,4 +36,4 @@ function renderInRouter(element, location = '/') {
   return renderToStaticMarkup(React.createElement(StaticRouter, { location }, element));
 }
 
-export { React, loadFrontendModule, renderInRouter };
+export { React, loadFrontendModule, renderInRouter, requireFrontend };

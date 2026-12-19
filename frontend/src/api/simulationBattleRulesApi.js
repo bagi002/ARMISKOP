@@ -11,7 +11,7 @@ async function updateBattleRules(simulationId, rules) {
   return requestWarApi(`/simulations/${simulationId}/battle-rules`, {
     method: 'PUT',
     body: rules,
-    fallbackMessage: 'Pravila bitaka nisu sacuvana.'
+    fallbackMessage: 'Pravila bitaka nisu sačuvana.'
   });
 }
 
@@ -19,7 +19,7 @@ async function buildSimulationAirBase(simulationId, stateId, cell) {
   return requestWarApi(`/simulations/${simulationId}/air-bases`, {
     method: 'POST',
     body: { stateId, cell },
-    fallbackMessage: 'Vazduhoplovna baza nije izgradjena.'
+    fallbackMessage: 'Vazduhoplovna baza nije izgrađena.'
   });
 }
 

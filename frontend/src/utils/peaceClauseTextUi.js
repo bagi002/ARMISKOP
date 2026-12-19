@@ -17,7 +17,7 @@ function durationText(clause) {
   const until = clause.parameters?.until;
   const months = clause.durationMonths ?? clause.parameters?.durationMonths;
   const untilText = until ? ` (do ${String(until.month).padStart(2, '0')}/${until.year})` : '';
-  return `${months} meseci${untilText}`;
+  return `${months} mjeseci${untilText}`;
 }
 
 function memberName(clause, participants, confederationMembers) {
@@ -43,20 +43,20 @@ function territorialActorName(clause, role, participants, confederationMembers) 
 
 function restorationText(clause) {
   const movements = clause.territoryMovements ?? [];
-  if (!clause.id) return 'Ponistavaju se neto teritorijalne promene nastale u ovom ratu do potpisivanja.';
-  if (movements.length === 0) return 'Nije bilo neto teritorijalnih promena koje treba ponistiti.';
-  const details = movements.map((movement) => `${movement.fromStateName} vraca ${formatKm2(movement.amountKm2)} drzavi ${movement.toStateName}`);
-  return `Ponistane teritorijalne promene: ${details.join('; ')}.`;
+  if (!clause.id) return 'Poništavaju se neto teritorijalne promjene nastale u ovom ratu do potpisivanja.';
+  if (movements.length === 0) return 'Nije bilo neto teritorijalnih promjena koje treba poništiti.';
+  const details = movements.map((movement) => `${movement.fromStateName} vraća ${formatKm2(movement.amountKm2)} državi ${movement.toStateName}`);
+  return `Poništene teritorijalne promjene: ${details.join('; ')}.`;
 }
 
 function territoryText(clause, participants, confederationMembers) {
   const from = territorialActorName(clause, 'from', participants, confederationMembers);
   const to = territorialActorName(clause, 'to', participants, confederationMembers);
   if (clause.amountKm2 === undefined && clause.mapCells?.length) {
-    return `${from} prenosi ${clause.mapCells.length} izabranih celija sa mape drzavi ${to}.`;
+    return `${from} prenosi ${clause.mapCells.length} izabranih ćelija sa mape državi ${to}.`;
   }
-  const where = clause.selectionMode === 'cells' ? ' (celije izabrane na mapi)' : clause.mapAnchor ? ' (od izabrane tacke granice)' : '';
-  return `${from} prenosi ${formatKm2(clause.amountKm2 ?? clause.amount)} drzavi ${to}${where}.`;
+  const where = clause.selectionMode === 'cells' ? ' (ćelije izabrane na mapi)' : clause.mapAnchor ? ' (od izabrane tačke granice)' : '';
+  return `${from} prenosi ${formatKm2(clause.amountKm2 ?? clause.amount)} državi ${to}${where}.`;
 }
 
 function reparationText(clause, participants) {
@@ -65,14 +65,14 @@ function reparationText(clause, participants) {
   const progress = clause.status
     ? ` Preostalo ${formatMoney(clause.remainingAmount)}; ${clause.paidInstallments}/${clause.installmentCount} rata (${clause.status}).`
     : '';
-  return `${debtor} placa ${formatMoney(clause.totalAmount ?? clause.amount)} drzavi ${creditor} u ${clause.installmentCount} rata.${progress}`;
+  return `${debtor} plaća ${formatMoney(clause.totalAmount ?? clause.amount)} državi ${creditor} u ${clause.installmentCount} rata.${progress}`;
 }
 
 function stateRestorationText(clause, participants, confederationMembers) {
   const from = territorialActorName(clause, 'from', participants, confederationMembers);
   const restored = clause.toStateName || clause.restoredStateName || `#${clause.restoredStateId}`;
   const area = clause.amount ? ` (${formatKm2(clause.amount)})` : '';
-  return `${from} ustupa ${clause.mapCells?.length ?? 0} celija${area} za obnovu drzave ${restored}; najveci grad postaje glavni.`;
+  return `${from} ustupa ${clause.mapCells?.length ?? 0} ćelija${area} za obnovu države ${restored}; najveći grad postaje glavni.`;
 }
 
 const TEXT_BUILDERS = {
@@ -82,11 +82,11 @@ const TEXT_BUILDERS = {
   state_restoration: stateRestorationText,
   reparation: reparationText,
   lump_sum_payment: (clause, participants) =>
-    `${nameOf(clause, participants, 'payer', clause.payerParticipantId)} odmah isplacuje ${formatMoney(clause.amount)} drzavi ${nameOf(clause, participants, 'payee', clause.payeeParticipantId)}.`,
+    `${nameOf(clause, participants, 'payer', clause.payerParticipantId)} odmah isplaćuje ${formatMoney(clause.amount)} državi ${nameOf(clause, participants, 'payee', clause.payeeParticipantId)}.`,
   income_tribute: (clause, participants) => {
     const percent = clause.percent ?? clause.parameters?.percent;
-    const paid = clause.obligationPaidAmount !== null && clause.obligationPaidAmount !== undefined ? ` Do sada placeno ${formatMoney(clause.obligationPaidAmount)}.` : '';
-    return `${nameOf(clause, participants, 'debtor', clause.debtorParticipantId)} svaki potez placa ${percent}% bruto prihoda drzavi ${nameOf(clause, participants, 'creditor', clause.creditorParticipantId)} tokom ${durationText(clause)}.${paid}`;
+    const paid = clause.obligationPaidAmount !== null && clause.obligationPaidAmount !== undefined ? ` Do sada plaćeno ${formatMoney(clause.obligationPaidAmount)}.` : '';
+    return `${nameOf(clause, participants, 'debtor', clause.debtorParticipantId)} svaki potez plaća ${percent}% bruto prihoda državi ${nameOf(clause, participants, 'creditor', clause.creditorParticipantId)} tokom ${durationText(clause)}.${paid}`;
   },
   disarmament: (clause, participants) => {
     const parameters = clause.parameters ?? clause;
@@ -95,14 +95,14 @@ const TEXT_BUILDERS = {
   },
   arms_limitation: (clause, participants) => {
     const parameters = clause.parameters ?? clause;
-    return `${nameOf(clause, participants, 'state', clause.participantId)} sme imati najvise ${parameters.maxQuantity} komada kategorije ${categoryLabel(parameters.category)} tokom ${durationText(clause)}.`;
+    return `${nameOf(clause, participants, 'state', clause.participantId)} smije imati najviše ${parameters.maxQuantity} komada kategorije ${categoryLabel(parameters.category)} tokom ${durationText(clause)}.`;
   },
   non_aggression: (clause, participants) =>
     `${nameOf(clause, participants, 'first', clause.firstParticipantId)} i ${nameOf(clause, participants, 'second', clause.secondParticipantId)} ne vode bitke niti ratove jedna protiv druge tokom ${durationText(clause)}.`,
   demilitarized_zone: (clause) => {
     const cellCount = clause.parameters?.cellCount ?? clause.mapCells?.length ?? 0;
     const area = clause.parameters?.areaKm2 ? `, ${formatKm2(clause.parameters.areaKm2)}` : '';
-    return `${cellCount} celija${area} bez novih bitaka tokom ${durationText(clause)}.`;
+    return `${cellCount} ćelija${area} bez novih bitaka tokom ${durationText(clause)}.`;
   },
   confederation_withdrawal: (clause, participants, confederationMembers) => {
     const confederation = clause.confederationStateName || clause.fromStateName || participantName(participants, clause.confederationParticipantId);
@@ -112,7 +112,7 @@ const TEXT_BUILDERS = {
     const confederation = clause.fromStateName || participantName(participants, clause.confederationParticipantId);
     const receiver = clause.toStateName || participantName(participants, clause.toParticipantId);
     const cells = clause.mapCells?.length ?? clause.parameters?.cellCount ?? 0;
-    return `${confederation} ustupa federalnu teritoriju (${cells} celija) republici ${receiver}.`;
+    return `${confederation} ustupa federalnu teritoriju (${cells} ćelija) republici ${receiver}.`;
   }
 };
 

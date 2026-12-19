@@ -3,13 +3,13 @@ import { resolveOfferTone, resolveUnificationActions } from '../../utils/diploma
 import { Chip, GameButton, useConfirm } from '../ui';
 
 // Ponude ujedinjenja (REQ-SW-643): pripajana drzava prihvata, domacin povlaci.
-function UnificationOfferList({ offers, access, busy, onAnswer }) {
+function UnificationOfferList({ offers, access, busy, selectedId = null, onAnswer }) {
   const confirm = useConfirm();
   if (!offers?.length) return <p className="ui-muted">Nema ponuda ujedinjenja.</p>;
   const accept = async (offer) => {
     const confirmed = await confirm({
       title: 'Ujedinjenje je trajno',
-      message: `${offer.absorbedName} prestaje da postoji, a teritorija, gradovi, vojska, novac i obaveze prelaze drzavi ${offer.hostName}. Ovo se ne moze opozvati.`,
+      message: `${offer.absorbedName} prestaje da postoji, a teritorija, gradovi, vojska, novac i obaveze prelaze državi ${offer.hostName}. Ovo se ne može opozvati.`,
       confirmLabel: 'Ujedini',
       tone: 'red'
     });
@@ -19,12 +19,13 @@ function UnificationOfferList({ offers, access, busy, onAnswer }) {
     <ul className="diplomacy-list">
       {offers.map((offer) => {
         const actions = resolveUnificationActions(offer, access);
+        const selected = selectedId !== null && String(offer.id) === selectedId;
         return (
-          <li key={offer.id} className="diplomacy-item kind-unification">
+          <li key={offer.id} tabIndex={selected ? -1 : undefined} data-current-offer={selected ? '' : undefined} className="diplomacy-item kind-unification">
             <div>
               <strong>Ujedinjenje</strong>
               <span>{offer.absorbedName} &rarr; {offer.hostName}</span>
-              <span className="ui-muted">Domacin je {offer.hostName}: zadrzava ime, vladu i igraca.</span>
+              <span className="ui-muted">Domaćin je {offer.hostName}: zadržava ime, vladu i igrača.</span>
               <span className="ui-muted">{offer.status === 'pending' ? `Rok: potez ${offer.deadlineTurn}` : offer.resultNote ?? ''}</span>
             </div>
             <div className="diplomacy-item-side">

@@ -14,10 +14,10 @@
   border-bottom: 1px solid var(--ui-line);
   background: color-mix(in srgb, var(--ui-bg-raised) 60%, transparent);
   color: var(--ui-dim);
-  font-family: var(--ui-font-mono);
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.7rem;
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -28,4 +28,4 @@
 
 :where(table) :where(tbody tr:hover) { background: var(--ui-surface-raised); }
 :where(table) :where(tfoot td, tfoot th) { color: var(--ui-ink); font-weight: 600; border-top: 1px solid var(--ui-line-strong); }
-:where(table) :where(.is-numeric, .numeric, td.align-right) { font-family: var(--ui-font-mono); }
+:where(table) :where(.is-numeric, .numeric, td.align-right) { font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; }

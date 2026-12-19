@@ -1,0 +1,123 @@
+/* HUD partije (REQ-SW-572, REQ-SW-953): jedan red stalne visine. Iznad bocnih panela (35), ispod modala (40). */
+.gs-hud {
+  position: sticky;
+  top: 0;
+  z-index: 36;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  height: var(--gs-hud-height);
+  padding: 0 var(--ui-space-4);
+  border-bottom: 1px solid var(--ui-line);
+  background: var(--ui-bg-raised);
+}
+
+.gs-hud-menu {
+  display: none;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--ui-control-line);
+  background: none;
+  color: var(--ui-ink);
+  cursor: pointer;
+}
+.gs-hud-menu path { fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+/* Natpis iznad vrijednosti: partija, drzava, potez, budzet. */
+.gs-slot-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ui-dim);
+  font-size: 0.78rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* Prekid veze u partiji (REQ-SW-1209). */
+.gs-slot-label.is-offline { color: var(--ui-red); font-weight: 600; }
+
+/* Duga imena se skracuju u svom polju; pun naziv je u opisu na hover i u spisku drzava. */
+.gs-hud-title,
+.gs-hud-state { display: grid; flex: 0 1 auto; min-width: 7.5rem; max-width: 24rem; }
+.gs-hud-title strong,
+.gs-slot-text strong {
+  overflow: hidden;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gs-hud-title strong {
+  font-family: var(--ui-font-display);
+  font-weight: var(--ui-title-weight);
+  letter-spacing: var(--ui-title-tracking);
+  text-transform: var(--ui-title-case);
+}
+.gs-slot-text { display: grid; min-width: 0; text-align: left; }
+.gs-slot-text strong { font-weight: 600; }
+.gs-player-dot { flex: none; width: 0.6rem; height: 0.6rem; border-radius: 50%; }
+
+.gs-hud-state { padding: 0.25rem 0.7rem; border-left: 1px solid var(--ui-line); color: var(--ui-ink); text-decoration: none; }
+.gs-hud-state.is-action:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+
+.gs-hud-stats { display: flex; flex: none; }
+.gs-hud-stat { display: grid; padding: 0.25rem 0.8rem; border-left: 1px solid var(--ui-line); }
+.gs-hud-stat strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.gs-hud-actions { display: flex; flex: none; align-items: center; gap: var(--ui-space-2); margin-left: auto; }
+
+/* Kontrola poteza: stalna sirina dugmeta, pa se mjesto ne pomjera izmedju stanja i modova. */
+.gs-turn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  min-width: 11.5rem;
+}
+.gs-turn-button { min-width: 11.5rem; padding-inline: 0.8rem; white-space: nowrap; }
+.gs-turn-note { width: 11.5rem; margin: 0; color: var(--ui-ink-soft); font-size: 0.92rem; text-align: center; }
+
+.gs-turn-error {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: max-content;
+  max-width: 340px;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--ui-red);
+  background: var(--ui-bg);
+  color: var(--ui-red);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+/* Uži ekran ili uvećanje pregledača (REQ-SW-1189): dva reda umjesto sakrivanja. Gore država, potez, datum i budžet,
+   dolje partija, depeše, pauza i kontrola poteza. Redoslijed fokusa ostaje isti kao vidljivi redoslijed. */
+@media (max-width: 1240px) {
+  :root:has(.gs-root) { --gs-hud-height: 100px; }
+  .gs-hud { flex-wrap: wrap; align-content: center; gap: 0.35rem var(--ui-space-2); padding-inline: var(--ui-space-3); }
+  .gs-hud::after { content: ''; order: 1; flex: 0 0 100%; height: 0; margin-top: -0.35rem; }
+  .gs-hud-title { order: 2; flex: 1 1 0; min-width: 0; max-width: none; overflow: hidden; }
+  .gs-hud-actions { order: 2; }
+  .gs-hud-state { flex: 1 1 0; min-width: 0; max-width: none; padding: 0; border-left: 0; }
+  .gs-hud-stat { padding-block: 0; }
+  .gs-turn { min-width: 10.5rem; }
+  .gs-turn-button { min-width: 10.5rem; min-height: 2.2rem; }
+  .gs-turn-note { width: 10.5rem; }
+}
+
+@media (max-width: 920px) {
+  .gs-hud-menu { display: inline-flex; }
+}
+
+/* Tipke su i dalje u opisu i meniju pauze; mjesto treba imenu partije. */
+@media (max-width: 760px) {
+  .gs-hud-actions .ui-shortcut { display: none; }
+}

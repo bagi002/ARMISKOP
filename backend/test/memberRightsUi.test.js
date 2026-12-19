@@ -9,7 +9,7 @@ test('ogranicenja republike SFRJ: doprinos 95%, bez UN, bez vojske', () => {
   assert.equal(rows[0].value, '95% bruto prihoda poteza');
   assert.equal(rows[0].tone, 'red');
   const limited = memberRightsRows({ contributionPercent: 10, unAllowed: true, armyAllowed: true, armyLimit: 500, isUnMember: true });
-  assert.equal(limited[1].short, 'clanica UN');
+  assert.equal(limited[1].short, 'članica UN');
   assert.match(limited[2].short, /vojska do 500/);
   assert.deepEqual(memberRightsRows(null), []);
 });

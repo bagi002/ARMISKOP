@@ -3,7 +3,7 @@
 // Uspjeh je kratak da ne zaklanja radni prostor (gradnja / ulaganje).
 const SUCCESS_TOAST_MS = 2200;
 
-function resolveActionToasts(previous, next, { successTitle = 'Uradjeno', errorTitle = 'Greska' } = {}) {
+function resolveActionToasts(previous, next, { successTitle = 'Urađeno', errorTitle = 'Greška' } = {}) {
   const toasts = [];
   if (next.notice && next.notice !== previous.notice) {
     toasts.push({ tone: 'green', title: successTitle, message: next.notice, duration: SUCCESS_TOAST_MS });

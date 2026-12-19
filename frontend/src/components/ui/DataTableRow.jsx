@@ -1,7 +1,6 @@
+import { columnClassName, joinClasses } from '../../utils/uiKit';
+
 // Jedan red DataTable-a: celije iz kolona, opciona klasa celije, rowHeader (th) i colSpan po redu (REQ-SW-571).
-function joinClasses(...parts) {
-  return parts.filter(Boolean).join(' ') || undefined;
-}
 
 function renderCells(row, columns) {
   const cells = [];
@@ -20,7 +19,7 @@ function renderCells(row, columns) {
         key={column.key}
         scope={isHeader ? 'row' : undefined}
         colSpan={span > 1 ? span : undefined}
-        className={joinClasses(column.align === 'right' && 'align-right', column.className, column.cellClassName?.(row))}
+        className={joinClasses(columnClassName(column), column.longText && 'is-long', column.cellClassName?.(row))}
       >
         {column.render ? column.render(row) : row[column.key]}
       </Tag>
@@ -43,7 +42,7 @@ function DataTableRow({ row, columns, isSelected = false, onSelect, className, r
     <tr
       {...(rowProps ?? {})}
       className={classes}
-      aria-selected={onSelect ? isSelected : undefined}
+      aria-current={isSelected ? 'true' : undefined}
       tabIndex={onSelect ? 0 : undefined}
       onClick={onSelect ? () => onSelect(row) : undefined}
       onKeyDown={onSelect ? handleKeyDown : undefined}

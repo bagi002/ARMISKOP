@@ -1,5 +1,4 @@
 /* Ratna soba (REQ-SW-590): lista ratova i bitaka; tabovi su GameTabs, pokazatelji StatTile. */
-.wars-overview-card,
 .wars-list,
 .battles-list {
   display: grid;
@@ -9,11 +8,7 @@
 .war-card-kicker,
 .war-side-tag {
   color: var(--ui-dim);
-  font: 11px var(--ui-font-mono);
+  font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
 }
-
-/* Strana rata u zaglavlju ratne sobe: oznaka u boji vodece drzave. */
-.war-side-pill { border-color: var(--side-color); }
-.war-room .dossier-relation .war-versus { font-size: 0.9rem; }

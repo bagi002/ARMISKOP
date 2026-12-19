@@ -2,17 +2,17 @@ import { layoutKey } from './mapEngine.js';
 import { applyCreationColors } from './simulationCreationMapUi.js';
 import { resolveCityCellsForSubmit, resolveCityNamesForSubmit } from './simulationCreationCitiesUi.js';
 import { createEmptyGeneratedMemberDraft } from './generatedConfederationMembersUi.js';
-import { ensureTrailingCreationStateDraft, isCreationStateDraftMeaningful } from './simulationCreationUi.js';
+import { ensureTrailingCreationStateDraft } from './simulationCreationUi.js';
 
 // Editor mapa (REQ-SW-585): nacrt mape <-> sablon MapTemplate v1 i koraci editora.
 const MAP_EDITOR_STEPS = Object.freeze([
-  { key: 'states', label: 'Drzave', hint: 'Imena, budzeti i teritorije; drzava moze biti konfederacija.' },
-  { key: 'layout', label: 'Raspored', hint: 'Prevlaci drzave i biraj boje; u rucnoj geografiji cetkom crtas granice, kopno i more.' },
-  { key: 'cities', label: 'Gradovi', hint: 'Imena gradova i njihov polozaj na mapi.' },
-  { key: 'decor', label: 'Dekor', hint: 'Rijeke, jezera, sume i putevi; samo izgled.' },
-  { key: 'nationalities', label: 'Nacionalnosti', hint: 'Katalog nacija, titularna svake drzave, sastav i udio rodjenih po gradu; bez toga partija ne moze poceti.' },
-  { key: 'scenario', label: 'Scenario', hint: 'Pocetne vojske (imena i udio budzeta) i doprinosi clanica kao procenat bruto prihoda poteza.' },
-  { key: 'preview', label: 'Pregled', hint: 'Provjeri mapu prije cuvanja.' }
+  { key: 'states', label: 'Države', hint: 'Imena, budžeti i teritorije; država može biti konfederacija.' },
+  { key: 'layout', label: 'Raspored', hint: 'Prevlači države i biraj boje; u ručnoj geografiji četkom crtaš granice, kopno i more.' },
+  { key: 'cities', label: 'Gradovi', hint: 'Imena gradova i njihov položaj na mapi.' },
+  { key: 'decor', label: 'Dekor', hint: 'Rijeke, jezera, šume i putevi; samo izgled.' },
+  { key: 'nationalities', label: 'Nacionalnosti', hint: 'Katalog nacija, titularna nacija svake države, sastav i udio rođenih po gradu; bez toga partija ne može početi.' },
+  { key: 'scenario', label: 'Scenario', hint: 'Početne vojske (imena i udio budžeta) i doprinosi članica kao procenat bruto prihoda poteza.' },
+  { key: 'preview', label: 'Pregled', hint: 'Provjeri mapu prije čuvanja.' }
 ]);
 
 const text = (value) => (value === undefined || value === null ? '' : String(value));
@@ -105,22 +105,33 @@ function buildMapSavePayload({ name, description, startYear, statesForSubmit, co
   };
 }
 
-// Prva prepreka za cuvanje ili za prelazak na raspored; prazan string znaci da je sve u redu.
-function describeDraftProblem({ name, statesForSubmit, detailsComplete, hasTerritory, duplicateCityName, mapReady, forStep = 'save' }) {
-  if (statesForSubmit.length < 2) return 'Mapa mora imati najmanje dvije drzave.';
-  if (!detailsComplete) return 'Popuni ime, budzet i teritoriju svake drzave (i clanica konfederacija).';
-  if (!hasTerritory) return 'Bar jedna drzava mora imati teritoriju.';
-  if (forStep === 'layout') return '';
-  if (duplicateCityName) return `Dva grada ne mogu imati isto ime ("${duplicateCityName}").`;
-  if (!mapReady) return 'Raspored mape se jos racuna.';
-  if (!name.trim()) return 'Mapa mora imati ime.';
-  return '';
+// Prva prepreka za čuvanje ili za prelazak na raspored i mjesto gdje se ispravlja (REQ-SW-1061);
+// prazna poruka znači da je sve u redu. Raspored koji se još računa nije prepreka: čuvanje ga sačeka (REQ-SW-1217).
+function resolveDraftObstacle({ name, statesForSubmit, detailsComplete, hasTerritory, duplicateCityName, forStep = 'save' }) {
+  if (statesForSubmit.length < 2) return { message: 'Mapa mora imati najmanje dvije države.', target: 'states' };
+  if (!detailsComplete) return { message: 'Popuni ime, budžet i teritoriju svake države (i članica konfederacija).', target: 'states' };
+  if (!hasTerritory) return { message: 'Bar jedna država mora imati teritoriju.', target: 'states' };
+  if (forStep === 'layout') return { message: '', target: null };
+  if (duplicateCityName) return { message: `Dva grada ne mogu imati isto ime („${duplicateCityName}“).`, target: 'cities' };
+  if (!name.trim()) return { message: 'Mapa mora imati ime.', target: 'name' };
+  return { message: '', target: null };
 }
 
-// Nesacuvane izmjene: nova mapa cim ima ime ili drzavu, postojeca kada se potpis razlikuje od sacuvanog.
-function isDraftDirty({ signature, baseline, name, states }) {
-  if (baseline !== null) return signature !== baseline;
-  return name.trim() !== '' || states.some(isCreationStateDraftMeaningful);
+function describeDraftProblem(facts) {
+  return resolveDraftObstacle(facts).message;
+}
+
+// Potpis onoga što je igrač unio (REQ-SW-1201). Izvedeni podaci (gradovi po ćelijama, dopunjeni položaji) se izostavljaju:
+// stižu tek kad se raspored izračuna, pa bi netaknuta mapa izgledala izmijenjeno, a rana izmjena kao sačuvana.
+function buildDraftSignature({ name, description, startYear, draftStates, layout, cityNames, cityCells, decor, scenario, cityNationalities }) {
+  const { seed, anchors, autoAnchors = {}, autoLayoutRuns = 0, colors, geography = null } = layout;
+  const placed = Object.entries(anchors)
+    .filter(([key, point]) => autoAnchors[key]?.x !== point.x || autoAnchors[key]?.y !== point.y)
+    .sort(([left], [right]) => (left < right ? -1 : 1));
+  return JSON.stringify([
+    name.trim(), description.trim(), startYear, applyCreationColors(draftStates, colors), seed, placed, autoLayoutRuns, geography,
+    cityNames, cityCells, decor, scenario, cityNationalities
+  ]);
 }
 
 // Ime nove mape napravljene na osnovu postojece (original ostaje netaknut).
@@ -128,4 +139,4 @@ function deriveMapName(name) {
   return `${String(name ?? '').trim()} (izmjena)`.trim().slice(0, 80);
 }
 
-export { MAP_EDITOR_STEPS, deriveMapName, buildMapSavePayload, describeDraftProblem, emptyMapDraft, isDraftDirty, templateToDraft };
+export { MAP_EDITOR_STEPS, buildDraftSignature, deriveMapName, buildMapSavePayload, describeDraftProblem, emptyMapDraft, resolveDraftObstacle, templateToDraft };

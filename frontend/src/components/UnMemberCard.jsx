@@ -12,7 +12,7 @@ function UnMemberCard({ member, complianceRow, isBusy, onEndMembership }) {
   const restrictionChips = listRestrictionChips(complianceRow);
   const { ownsState } = useMultiplayer();
   const stats = [
-    { label: 'Budzet', value: formatRoundedCurrency(member.budget) },
+    { label: 'Budžet', value: formatRoundedCurrency(member.budget) },
     { label: 'Teritorije', value: Number(member.territories ?? 0).toLocaleString('sr-RS') },
     { label: 'Poeni vojski', value: Number(complianceRow?.armyPoints ?? 0).toLocaleString('sr-RS') },
     { label: 'UN taksa', value: `${Number(complianceRow?.unTaxPercent ?? 0).toLocaleString('sr-RS')}%` }
@@ -30,7 +30,7 @@ function UnMemberCard({ member, complianceRow, isBusy, onEndMembership }) {
           </span>
         </div>
         <span className={`un-status ${violationCount > 0 ? 'violation' : 'compliant'}`}>
-          {violationCount > 0 ? `${violationCount} prekrsaja` : 'Uskladjena'}
+          {violationCount > 0 ? `${violationCount} prekršaja` : 'Usklađena'}
         </span>
       </header>
 
@@ -46,16 +46,16 @@ function UnMemberCard({ member, complianceRow, isBusy, onEndMembership }) {
       <div className="un-member-restrictions">
         {restrictionChips.length > 0
           ? restrictionChips.map((chip) => <span key={chip} className="un-restriction-chip">{chip}</span>)
-          : <span className="un-restriction-chip is-clear">Bez ogranicenja</span>}
+          : <span className="un-restriction-chip is-clear">Bez ograničenja</span>}
       </div>
 
       <footer className="un-member-card-actions">
         {ownsState(member.stateId) ? (
-          <UnConfirmAction label="Istupanje" confirmLabel="Potvrdi" question={`${member.stateName} napusta UN?`}
+          <UnConfirmAction label="Istupanje" confirmLabel="Potvrdi" question={`${member.stateName} napušta UN?`}
             tone="ghost" isBusy={isBusy} onConfirm={() => onEndMembership(member, 'withdrawal')} />
         ) : null}
-        <UnConfirmAction label="Iskljucenje" confirmLabel="Potvrdi"
-          question="Iskljucenje trazi vazecu rezoluciju ciljanu na clanicu."
+        <UnConfirmAction label="Isključenje" confirmLabel="Potvrdi"
+          question="Isključenje traži vazecu rezoluciju ciljanu na članicu."
           isBusy={isBusy} onConfirm={() => onEndMembership(member, 'expulsion')} />
       </footer>
     </article>

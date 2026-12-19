@@ -5,9 +5,9 @@ import { formatRoundedNumber } from '../../utils/displayNumber';
 // Sest kategorija cele vojske; klik otvara Naoruzanje filtrirano na kategoriju (REQ-SW-271).
 function ArmyCategoryCards({ categories, onOpenCategory }) {
   return (
-    <GamePanel chamfered={false} className="army-card">
+    <GamePanel className="army-card">
       <header className="army-card-head">
-        <h2>Naoruzanje po kategorijama</h2>
+        <h2>Naoružanje po kategorijama</h2>
         <span className="ui-muted">klik otvara tabelu kategorije</span>
       </header>
       <div className="army-category-grid">

@@ -45,14 +45,22 @@ function useMapLayoutEditor({
     () => (enabled ? buildRequest(mode, entries, present, subdivision) : null),
     [enabled, mode, entries, present, subdivision]
   );
-  const { result, error, isComputing, requestKey } = useMapLayoutWorker(request);
+  const { result, error, errorKey, isComputing, requestKey } = useMapLayoutWorker(request);
   const isResultCurrent = Boolean(result && result.requestKey === requestKey);
+  // 'ready' tek kad su i dopunjeni položaji u stanju: oni idu u sačuvanu mapu (REQ-SW-1217).
+  const isSettled = isResultCurrent && !isComputing && Object.keys(result.anchors).every((key) => present.anchors[key]);
+  const hasFailed = Boolean(error) && !isComputing && errorKey === requestKey;
 
   useEffect(() => {
     if (!isResultCurrent || anchorsEqual(result.anchors, present.anchors)) return;
     setHistory((current) => replacePresent(current, {
       ...current.present,
-      anchors: { ...result.anchors, ...current.present.anchors }
+      anchors: { ...result.anchors, ...current.present.anchors },
+      // Položaji koje je dopunio generator nisu izmjena igrača (REQ-SW-1201).
+      autoAnchors: {
+        ...current.present.autoAnchors,
+        ...Object.fromEntries(Object.entries(result.anchors).filter(([key]) => !current.present.anchors[key]))
+      }
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result, isResultCurrent]);
@@ -87,6 +95,7 @@ function useMapLayoutEditor({
     }),
     autoLayout: () => commit((state) => ({
       ...state,
+      autoLayoutRuns: (state.autoLayoutRuns ?? 0) + 1,
       anchors: Object.fromEntries(state.locked.filter((key) => state.anchors[key]).map((key) => [key, state.anchors[key]]))
     })),
     newShape: () => commit((state) => ({ ...state, seed: createRandomSeed() })),
@@ -104,6 +113,7 @@ function useMapLayoutEditor({
     error,
     isComputing,
     isResultCurrent,
+    layoutStatus: isSettled ? 'ready' : (hasFailed ? 'failed' : 'computing'),
     actions,
     canUndo: history.past.length > 0,
     canRedo: history.future.length > 0,

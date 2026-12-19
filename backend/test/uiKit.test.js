@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   MAX_TOASTS,
   addToast,
+  gameTabIds,
   moveTabIndex,
   nextSortState,
   removeToast,
@@ -71,4 +72,14 @@ test('nepoznata varijanta dugmeta i ton padaju na podrazumijevane', () => {
   assert.equal(resolveButtonVariant('neon'), 'secondary');
   assert.equal(resolveTone('ai'), 'ai');
   assert.equal(resolveTone(undefined), 'neutral');
+});
+
+
+test('kartica i pripadajuci panel imaju razlicite identifikatore u svakoj grupi', () => {
+  const city = gameTabIds(':grad:', 'overview');
+  const un = gameTabIds(':un:', 'overview');
+  assert.deepEqual(city, { tabId: ':grad:-tab-overview', panelId: ':grad:-panel-overview' });
+  assert.notEqual(city.tabId, un.tabId);
+  assert.notEqual(city.panelId, un.panelId);
+  assert.notEqual(city.panelId, gameTabIds(':grad:', 'factories').panelId);
 });

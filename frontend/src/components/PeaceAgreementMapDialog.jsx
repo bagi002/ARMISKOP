@@ -17,19 +17,19 @@ function PeaceAgreementMapDialog({ simulationId, agreement, onClose }) {
   return (
     <WarModalShell kicker="Mirovni sporazum" title={agreement.name} isBusy={false} onClose={onClose}
       className="peace-agreement-map-dialog">
-      {status === 'loading' ? <LoadingState message="Ucitavanje mape..." /> : null}
+      {status === 'loading' ? <LoadingState message="Učitavanje mape…" /> : null}
       {status === 'none' ? <p className="ui-muted">Simulacija nema mapu.</p> : null}
-      {status === 'error' ? <p className="so-note is-error" role="alert">Mapa nije ucitana.</p> : null}
+      {status === 'error' ? <p className="so-note is-error" role="alert">Mapa nije učitana.</p> : null}
       {status === 'ready' && context ? (
         <>
           <PeaceTerritoryMap
             record={record}
             overlay={buildPeaceOverlayPaths(context, { highlight: cells })}
             legend={legend}
-            ariaLabel="Teritorijalne promene sporazuma"
+            ariaLabel="Teritorijalne promjene sporazuma"
           />
-          {legend.length === 0 ? <p className="ui-muted">Za ovaj sporazum nema zapisa celija (stariji sporazum ili bez promene teritorije).</p> : null}
-          <p className="ui-muted">Mapa prikazuje danasnje granice; istaknute su celije koje je sporazum promenio.</p>
+          {legend.length === 0 ? <p className="ui-muted">Za ovaj sporazum nema zapisa ćelija (stariji sporazum ili bez promjene teritorije).</p> : null}
+          <p className="ui-muted">Mapa prikazuje današnje granice; istaknute su ćelije koje je sporazum promijenio.</p>
         </>
       ) : null}
     </WarModalShell>

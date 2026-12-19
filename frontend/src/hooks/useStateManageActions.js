@@ -13,7 +13,7 @@ function useStateManageActions({ simulationId, stateId, runAction, busyAction, e
     busyAction,
     onEdit: canEdit ? editor.open : null,
     isOpeningEditor: editor.isOpening,
-    onRefresh: () => runAction('refresh', () => fetchSimulationStateEconomy(simulationId, stateId), 'Stanje drzave je osvezeno.'),
+    onRefresh: () => runAction('refresh', () => fetchSimulationStateEconomy(simulationId, stateId), 'Stanje države je osvježeno.'),
     onInvestInfrastructure: (points, cost) => runAction(
       'bulk-infrastructure',
       () => investInStateInfrastructure(simulationId, stateId, points),

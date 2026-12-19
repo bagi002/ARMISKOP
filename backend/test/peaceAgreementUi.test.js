@@ -46,7 +46,7 @@ test('modal mira validira odredbe i potpisnike sa obe strane', () => {
   assert.equal(consequences.willEndWar, false);
 });
 
-test('modal trazi clanicu konfederacije i podrzava ponistavanje teritorijalnih promena', () => {
+test('modal traži članicu konfederacije i podržava ponistavanje teritorijalnih promjena', () => {
   const participants = [
     { id: 1, participantType: 'state', stateId: 11, stateName: 'Alfa' },
     { id: 2, participantType: 'confederation', stateId: 22, stateName: 'Federacija' }
@@ -58,7 +58,7 @@ test('modal trazi clanicu konfederacije i podrzava ponistavanje teritorijalnih p
     amountKm2: '40'
   };
 
-  assert.match(validatePeaceClauseDraft(territory, participants), /clanicu/);
+  assert.match(validatePeaceClauseDraft(territory, participants), /članicu/);
   territory.toTerritorialStateId = '23';
   assert.equal(validatePeaceClauseDraft(territory, participants), '');
   assert.deepEqual(normalizePeaceClausePayload(territory), {
@@ -76,7 +76,7 @@ test('modal trazi clanicu konfederacije i podrzava ponistavanje teritorijalnih p
   assert.match(validatePeaceClauseDraft(restoration, participants, [restoration]), /samo jednu/);
 });
 
-test('svaka vrsta odredbe ima parametre, a opsta odredba vise ne postoji', () => {
+test('svaka vrsta odredbe ima parametre, a opsta odredba više ne postoji', () => {
   assert.equal(clauseTypeOptions.some((option) => option.value === 'general'), false);
   assert.equal(clauseTypeOptions.every((option) => option.effect && option.group), true);
   clauseTypeOptions

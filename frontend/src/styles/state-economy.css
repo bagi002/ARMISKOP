@@ -1,6 +1,11 @@
 /* Sekcija "Ekonomija" Moje drzave (REQ-SW-623): pokazatelji, upozorenje o manjku, teme i Tok novca. */
 .se-tab, .se-flow-view, .se-debts, .budget-pots-view { display: grid; gap: var(--ui-space-4); }
 .se-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-3); }
+.state-task-overview { display: grid; gap: var(--ui-space-3); }
+.state-task-metric { display: grid; align-content: start; min-width: 0; }
+.state-task-metric .ui-button { justify-self: start; }
+.state-task-destination { scroll-margin-top: var(--ui-space-3); }
+.state-task-destination:focus { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
 .se-nav { border-bottom: 1px solid var(--ui-line); }
 
 /* Upozorenje: budzet ne pokriva obracun */
@@ -13,7 +18,7 @@
 .se-shortage span { color: var(--ui-ink-soft); }
 .se-shortage-mark {
   display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--ui-red); color: var(--ui-bg); font: 700 15px var(--ui-font-mono);
+  background: var(--ui-red); color: var(--ui-bg); font: 700 15px var(--ui-font-mono); font-variant-numeric: tabular-nums;
 }
 
 /* Tok novca: stize / placa se */
@@ -29,7 +34,7 @@
 .se-flow .state-flow-name { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ui-ink-soft); }
 .se-flow .state-flow-bar { height: 6px; background: var(--ui-bg-raised); }
 .se-flow .state-flow-bar span { display: block; height: 100%; }
-.se-flow .state-flow-list strong { font-family: var(--ui-font-display); letter-spacing: 0.02em; }
+.se-flow .state-flow-list strong { font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: 0; }
 
 /* Prihodi i rashodi po godinama */
 .se-years-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 var(--ui-space-2); padding: 0; list-style: none; color: var(--ui-dim); font-size: 0.82rem; }
@@ -42,17 +47,17 @@
   display: grid; grid-template-columns: 110px minmax(0, 1fr) 130px; align-items: center; gap: var(--ui-space-3);
   width: 100%; padding: 8px 10px; border: 1px solid var(--ui-line); background: var(--ui-surface); color: var(--ui-ink); text-align: left; cursor: pointer;
 }
-.se-year:hover, .se-year:focus-visible { border-color: var(--ui-line-strong); outline: none; }
+.se-year:hover, .se-year:focus-visible { border-color: var(--ui-line-strong); }
 .se-year.is-selected { border-color: var(--ui-gold); background: var(--ui-gold-soft); }
-.se-year-label { font: 600 1rem var(--ui-font-display); }
+.se-year-label { font: 600 1rem var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .se-year-bars { display: grid; gap: 4px; }
 .se-year-bar { position: relative; display: block; height: 18px; background: var(--ui-bg-raised); }
 .se-year-bar > span { display: block; height: 100%; border-radius: 0 4px 4px 0; }
 .se-year-bar.is-in > span { background: var(--ui-green); }
 .se-year-bar.is-out > span { background: var(--ui-red); }
 .se-year.is-estimate .se-year-bar > span { background-image: repeating-linear-gradient(135deg, transparent 0 5px, var(--ui-overlay) 5px 8px); }
-.se-year-bar b { position: absolute; top: 50%; left: 8px; transform: translateY(-50%); color: var(--ui-ink); font: 600 0.78rem var(--ui-font-mono); text-shadow: 0 0 4px var(--ui-bg); }
-.se-year-balance { text-align: right; font: 600 1.05rem var(--ui-font-display); }
+.se-year-bar b { position: absolute; top: 50%; left: 8px; transform: translateY(-50%); color: var(--ui-ink); font: 600 0.78rem var(--ui-font-mono); font-variant-numeric: tabular-nums; text-shadow: 0 0 4px var(--ui-bg); }
+.se-year-balance { text-align: right; font: 600 1.05rem var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .se-year-balance.is-positive { color: var(--ui-green); }
 .se-year-balance.is-negative { color: var(--ui-red); }
 
@@ -61,18 +66,19 @@
 .se-segmented { display: inline-flex; border: 1px solid var(--ui-line); background: var(--ui-surface); }
 .se-segmented button {
   padding: 6px 12px; border: 0; background: transparent; color: var(--ui-ink-soft); cursor: pointer;
-  font: 12px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.08em;
+  font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em;
 }
 .se-segmented button + button { border-left: 1px solid var(--ui-line); }
-.se-segmented button:hover, .se-segmented button:focus-visible { color: var(--ui-ink); background: var(--ui-surface-raised); outline: none; }
+.se-segmented button:focus-visible { outline-offset: -2px; }
+.se-segmented button:hover, .se-segmented button:focus-visible { color: var(--ui-ink); background: var(--ui-surface-raised); }
 .se-segmented button.is-active { color: var(--ui-gold); background: var(--ui-gold-soft); box-shadow: inset 0 -2px 0 var(--ui-gold); }
 
 /* Budzeti: pregled izmjena */
 .se-changes { display: grid; gap: 6px; padding: var(--ui-space-3); border: 1px dashed var(--ui-line-strong); background: var(--ui-gold-soft); }
 .se-changes ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .se-changes li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--ui-space-3); align-items: baseline; }
-.se-changes b { font-family: var(--ui-font-display); }
-.se-changes small { font-family: var(--ui-font-mono); }
+.se-changes b { font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
+.se-changes small { font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .se-changes .is-positive { color: var(--ui-green); }
 .se-changes .is-negative { color: var(--ui-red); }
 
@@ -95,7 +101,7 @@
   min-width: 0;
 }
 .se-last-turn-bar-label {
-  font: 600 0.72rem var(--ui-font-mono);
+  font: 600 0.72rem var(--ui-font-mono); font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ui-dim);
@@ -104,7 +110,7 @@
 .se-last-turn-detail { display: grid; gap: 1rem; }
 .se-last-turn-actions-title {
   margin: 0 0 0.45rem;
-  font: 600 0.78rem var(--ui-font-mono);
+  font: 600 0.78rem var(--ui-font-mono); font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ui-dim);

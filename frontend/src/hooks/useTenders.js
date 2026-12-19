@@ -1,49 +1,61 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { awardTender, cancelTender, createTender, fetchTenders } from '../api/simulationProcurementApi';
+import { useConfirm } from '../components/ui';
+import useOwnedRecord from './useOwnedRecord';
+
+const NO_TENDERS = Object.freeze([]);
+const IDLE_ACTION = Object.freeze({ busyKey: '', error: '', failedKey: '' });
 
 // Tenderi izabrane drzave: lista, raspisivanje, izbor ponude i otkaz (REQ-SW-287..289, REQ-SW-292).
+// REQ-SW-1052: učitavanje (isLoading, loadError) je odvojeno od greške radnje (error, failedKey: koja radnja nije
+// uspjela), pa greška raspisivanja stoji uz formu, a greška izbora ili otkaza uz detalj tendera. Otkaz traži potvrdu.
+// REQ-SW-1203: lista i stanje radnje pripadaju kupcu koji ih je pokrenuo; poslije promjene kupca se ne vide pod novim.
 function useTenders(simulationId, stateId, onChanged) {
-  const [tenders, setTenders] = useState([]);
-  const [error, setError] = useState('');
-  const [busyKey, setBusyKey] = useState('');
-
-  const reload = useCallback(async () => {
-    try {
-      setError('');
-      setTenders((await fetchTenders(simulationId, stateId ? { stateId } : {})) ?? []);
-    } catch (loadError) {
-      setError(loadError.message);
-    }
-  }, [simulationId, stateId]);
-
-  useEffect(() => {
-    reload();
-  }, [reload]);
+  const confirm = useConfirm();
+  const owner = `${simulationId}:${stateId || ''}`;
+  const { data, isLoading, error: loadError, reload } = useOwnedRecord(
+    () => fetchTenders(simulationId, stateId ? { stateId } : {}), owner
+  );
+  const [actions, setActions] = useState({});
+  const { busyKey, error, failedKey } = actions[owner] ?? IDLE_ACTION;
 
   const run = async (key, action) => {
-    setBusyKey(key);
-    setError('');
+    const setAction = (changes) => setActions((previous) => ({ ...previous, [owner]: { ...IDLE_ACTION, ...changes } }));
+    setAction({ busyKey: key });
     try {
       const result = await action();
       await reload();
       if (onChanged) await onChanged();
+      setAction({});
       return result ?? true;
     } catch (actionError) {
-      setError(actionError.message);
+      setAction({ error: actionError.message, failedKey: key.split(':')[0] });
       return null;
-    } finally {
-      setBusyKey('');
     }
   };
 
+  const cancel = async (tenderId) => {
+    const confirmed = await confirm({
+      title: `Otkazati tender #${tenderId}?`,
+      message: 'Ponude kompanija se odbacuju i ugovor se ne potpisuje. Novi tender za istu kategoriju možeš raspisati odmah.',
+      confirmLabel: 'Otkaži tender',
+      cancelLabel: 'Zadrži tender',
+      tone: 'red'
+    });
+    return confirmed ? run(`cancel:${tenderId}`, () => cancelTender(simulationId, tenderId)) : null;
+  };
+
   return {
-    tenders,
+    tenders: data ?? NO_TENDERS,
+    isLoading,
+    loadError,
     error,
+    failedKey,
     busyKey,
     reload,
     create: (payload) => run('create', () => createTender(simulationId, payload)),
     award: (tenderId, bidId) => run(`award:${bidId}`, () => awardTender(simulationId, tenderId, bidId)),
-    cancel: (tenderId) => run(`cancel:${tenderId}`, () => cancelTender(simulationId, tenderId))
+    cancel
   };
 }
 

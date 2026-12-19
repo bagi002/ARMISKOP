@@ -25,8 +25,8 @@ test('PauseMenu ima stavku Podrska', () => {
       pageContext: { pagePath: '/simulations/1/map', simulationId: 1 }
     })
   );
-  assert.match(html, /Podrska/);
-  assert.match(html, /Bug, unapredjenje ili predlog/);
+  assert.match(html, /Podrška/);
+  assert.match(html, /Bug, unapređenje ili predlog/);
   assert.match(html, /Pauza/);
 });
 
@@ -43,6 +43,6 @@ test('PauseFeedbackForm prikazuje zapamtenu stranicu i polja', () => {
   assert.match(html, /\/simulations\/5\/wars/);
   assert.match(html, /Naslov/);
   assert.match(html, /Opis problema/);
-  assert.match(html, /Predlog resenja/);
+  assert.match(html, /Predlog rješenja/);
   assert.match(html, /name="feedback-type"/);
 });

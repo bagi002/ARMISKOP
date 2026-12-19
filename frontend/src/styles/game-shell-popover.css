@@ -1,0 +1,51 @@
+/* Spisak ispod polja u HUD-u: drzave koje igrac vodi i spremnost igraca (REQ-SW-953). */
+.gs-popover-root { position: relative; }
+.gs-popover-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gs-caret { flex: none; }
+.gs-caret path { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.gs-popover-trigger[aria-expanded='true'] .gs-caret { transform: rotate(180deg); }
+
+.gs-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  display: grid;
+  gap: var(--ui-space-2);
+  width: max-content;
+  min-width: 100%;
+  max-width: 26rem;
+  max-height: 60vh;
+  padding: var(--ui-space-3);
+  overflow-y: auto;
+  border: 1px solid var(--ui-control-line);
+  background: var(--ui-surface-raised);
+  box-shadow: 0 10px 24px var(--ui-shadow);
+}
+.gs-popover[hidden] { display: none; }
+.gs-popover.align-end { top: calc(100% + 13px); right: 0; left: auto; min-width: 16rem; }
+.gs-popover-title { margin: 0; color: var(--ui-dim); font: 600 0.85rem var(--ui-font-body); }
+
+.gs-popover-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.gs-popover-list :is(a, .gs-ready-row) { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.45rem 0.6rem; }
+.gs-popover-list a { border-left: 4px solid transparent; color: var(--ui-ink); text-decoration: none; }
+.gs-popover-list a:hover { background: var(--ui-surface); }
+.gs-popover-list a:focus-visible { outline-offset: -2px; }
+.gs-popover-list a.is-active { border-left-color: var(--ui-selection); background: var(--ui-selection-soft); }
+.gs-popover-name { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+.gs-popover-value { color: var(--ui-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gs-popover-value.is-ready { color: var(--ui-status-good); }
+
+.gs-ready-summary .gs-popover-trigger { min-height: 2.4rem; padding: 0 0.4rem; font-weight: 600; white-space: nowrap; }
+.gs-ready-summary .gs-popover-trigger:hover { text-decoration: underline; text-underline-offset: 3px; }

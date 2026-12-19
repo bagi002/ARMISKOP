@@ -1,19 +1,19 @@
 // Zahtjevi stvorenim drzavama (REQ-SW-914, Issue #397): tekstovi akcija i boja procjene.
 const KIN_REQUEST_ACTIONS = Object.freeze([
-  { kind: 'uprising', label: 'Digni ustanak', area: 'Unutrasnja', pick: 'uprising', hint: 'Sopstveni ustanak bez tvoje uplate; odluku donosi ona.' },
-  { kind: 'military', label: 'Ulozi u vojsku', area: 'Unutrasnja', pick: null, hint: 'Pola civilnih kasa (obrazovanje, industrija, infrastruktura) ide u vojsku.' },
-  { kind: 'war', label: 'Udji u rat', area: 'Spoljna', pick: 'war', hint: 'Ulazi u tvoj rat ili sama objavljuje rat drugoj drzavi; ti u njen rat ne ulazis.' },
-  { kind: 'alliance', label: 'Ponudi nam savez', area: 'Spoljna', pick: null, hint: 'Salje ti ponudu saveza; prihvatas je u Odnosima.' },
-  { kind: 'stance_hostile', label: 'Zahladi odnose', area: 'Spoljna', pick: 'state', hint: 'Njen odnos sa izabranom drzavom pada za 15.' },
-  { kind: 'stance_friendly', label: 'Popravi odnose', area: 'Spoljna', pick: 'state', hint: 'Njen odnos sa izabranom drzavom raste za 15.' }
+  { kind: 'uprising', label: 'Digni ustanak', area: 'Unutrašnja', pick: 'uprising', hint: 'Sopstveni ustanak bez tvoje uplate; odluku donosi ona.' },
+  { kind: 'military', label: 'Ulozi u vojsku', area: 'Unutrašnja', pick: null, hint: 'Pola civilnih kasa (obrazovanje, industrija, infrastruktura) ide u vojsku.' },
+  { kind: 'war', label: 'Uđi u rat', area: 'Spoljna', pick: 'war', hint: 'Ulazi u tvoj rat ili sama objavljuje rat drugoj državi; ti u njen rat ne ulaziš.' },
+  { kind: 'alliance', label: 'Ponudi nam savez', area: 'Spoljna', pick: null, hint: 'Šalje ti ponudu saveza; prihvataš je u Odnosima.' },
+  { kind: 'stance_hostile', label: 'Zahladi odnose', area: 'Spoljna', pick: 'state', hint: 'Njen odnos sa izabranom državom pada za 15.' },
+  { kind: 'stance_friendly', label: 'Popravi odnose', area: 'Spoljna', pick: 'state', hint: 'Njen odnos sa izabranom državom raste za 15.' }
 ]);
 
 const KIN_REQUEST_LABELS = Object.freeze({
   ...Object.fromEntries(KIN_REQUEST_ACTIONS.map((action) => [action.kind, action.label])),
-  join_war: 'Udji u nas rat',
+  join_war: 'Uđi u nas rat',
   declare_war: 'Objavi rat'
 });
-const WAR_GROUPS = Object.freeze({ ours: 'U ratu sa nama', others: 'Ostale drzave' });
+const WAR_GROUPS = Object.freeze({ ours: 'U ratu sa nama', others: 'Ostale države' });
 
 // Izbor za rat (REQ-SW-933): nasi ratovi i drzave sa kojima ratujemo, pa sve ostale dozvoljene mete.
 function warChoices(option) {
@@ -57,10 +57,10 @@ function resolveOutlook(option, kind, choice) {
 
 // Razlog zbog kojeg akcija sada nije moguca (bez slanja).
 function requestBlocker(option, action, choice = null) {
-  if (option.requestedThisTurn.includes(choice?.kind ?? action.kind)) return 'Vec trazeno u ovom potezu.';
+  if (option.requestedThisTurn.includes(choice?.kind ?? action.kind)) return 'Već traženo u ovom potezu.';
   if (action.kind === 'uprising') return option.uprisingBlocker;
-  if (action.kind === 'war' && !choice) return option.declareWar?.blocker ?? 'Nema rata ni drzave za izbor.';
-  if (action.kind === 'alliance' && option.hasAlliance) return 'Savez vec postoji.';
+  if (action.kind === 'war' && !choice) return option.declareWar?.blocker ?? 'Nema rata ni države za izbor.';
+  if (action.kind === 'alliance' && option.hasAlliance) return 'Savez već postoji.';
   if (action.kind === 'military' && option.civilBalance <= 0) return 'Nema civilnog novca.';
   return null;
 }

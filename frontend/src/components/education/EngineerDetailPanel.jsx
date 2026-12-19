@@ -18,8 +18,8 @@ function EngineerFacts({ simulationId, engineer }) {
     <dl className="engineer-detail-facts">
       <div><dt>Univerzitet</dt><dd>{engineer.universityName || '-'} <small className="ui-muted">(potez {engineer.graduatedTurn})</small></dd></div>
       <div><dt>Nacionalnost</dt><dd>{engineer.nationalityName}</dd></div>
-      <div><dt>Drzavljanstvo</dt><dd><Link to={statePath(simulationId, engineer.homeStateId)}>{engineer.homeStateName}</Link></dd></div>
-      <div><dt>Radi u drzavi</dt><dd><Link to={statePath(simulationId, engineer.workStateId)}>{engineer.workStateName}</Link></dd></div>
+      <div><dt>Državljanstvo</dt><dd><Link to={statePath(simulationId, engineer.homeStateId)}>{engineer.homeStateName}</Link></dd></div>
+      <div><dt>Radi u državi</dt><dd><Link to={statePath(simulationId, engineer.workStateId)}>{engineer.workStateName}</Link></dd></div>
       {engineer.confederationId ? (
         <div><dt>Konfederacija</dt><dd><Link to={statePath(simulationId, engineer.confederationId)}>{engineer.confederationName}</Link></dd></div>
       ) : null}
@@ -32,12 +32,12 @@ function EngineerFacts({ simulationId, engineer }) {
             </Link>
           ) : null}
           {engineer.status === 'diplomat' ? (
-            <Link to={statePath(simulationId, engineer.embassyHostStateId)}>Diplomata (ambasada u drzavi {engineer.embassyHostStateName})</Link>
+            <Link to={statePath(simulationId, engineer.embassyHostStateId)}>Diplomata (ambasada u državi {engineer.embassyHostStateName})</Link>
           ) : null}
           {engineer.status === 'employed'
             ? <Link to={cityPath(simulationId, engineer.cityId)}>{engineer.factoryName} ({engineer.cityName})</Link>
             : null}
-          {engineer.status === 'unemployed' ? 'Nezaposlen - trazi posao svakog poteza' : null}
+          {engineer.status === 'unemployed' ? 'Nezaposlen, traži posao svakog poteza' : null}
         </dd>
       </div>
       <div>
@@ -68,7 +68,7 @@ function EngineerOutlook({ engineer }) {
         <strong>Nv. {engineer.projectedFinalLevel}</strong>
         <small className="ui-muted">
           {engineer.status === 'employed'
-            ? `za ${turnsToYears(engineer.remainingTurns)} u sadasnjoj fabrici`
+            ? `za ${turnsToYears(engineer.remainingTurns)} u sadašnjoj fabrici`
             : 'bez posla ne skuplja iskustvo'}
         </small>
       </div>
@@ -102,16 +102,16 @@ function EngineerDetailPanel({ simulationId, engineer, error, isLoading, onClose
   }, [onClose]);
 
   return (
-    <aside className="engineer-detail-panel ui-panel" aria-label="Detalj inzenjera">
-      <GameButton type="button" variant="ghost" className="engineer-detail-close" title="Zatvori (Esc)" onClick={onClose}>✕</GameButton>
-      {isLoading ? <LoadingState message="Ucitavanje inzenjera..." /> : null}
-      {error ? <ErrorState title="Inzenjer nije ucitan" message={error} /> : null}
+    <aside className="engineer-detail-panel ui-panel" aria-label="Dosije inženjera">
+      <GameButton type="button" variant="ghost" className="engineer-detail-close" title="Zatvori (Esc)" aria-label="Zatvori dosije inženjera" onClick={onClose}>✕</GameButton>
+      {isLoading ? <LoadingState message="Učitavanje inženjera…" /> : null}
+      {error ? <ErrorState title="Dosije inženjera nije učitan" message={error} action={<GameButton variant="ghost" onClick={onClose}>Zatvori dosije</GameButton>} /> : null}
       {engineer ? (
         <>
           <DossierHeader
             color={engineer.workStateColor || 'var(--ui-gold)'}
             emblem={<EngineerAvatar engineer={engineer} size="xl" />}
-            eyebrow="Dosije inzenjera"
+            eyebrow="Dosije inženjera"
             title={engineer.fullName}
             badges={<SkillChip skill={engineer.skill} />}
             relation={engineer.isEmigrant ? <span className="engineer-emigrant">iseljenik iz: {engineer.homeStateName}</span> : null}

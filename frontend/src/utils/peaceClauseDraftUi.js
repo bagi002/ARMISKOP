@@ -7,29 +7,29 @@ import {
 
 const clauseTypeOptions = [
   { value: 'territory_transfer', group: 'Teritorija', label: 'Korekcija teritorije',
-    effect: 'Davalac odmah predaje km2 ili izabrane celije primaocu; granica se priznaje.' },
-  { value: 'territory_restoration', group: 'Teritorija', label: 'Ponisti sve teritorijalne promene u ovom ratu (i vec priznate)',
-    effect: 'Neto dobitnici rata vracaju teritoriju neto gubitnicima.' },
-  { value: 'state_restoration', group: 'Teritorija', label: 'Obnova drzave bez teritorije',
-    effect: 'Izabrane celije davaoca postaju zvanicna teritorija obnovljene drzave; njen najveci grad postaje glavni.' },
+    effect: 'Davalac odmah predaje km2 ili izabrane ćelije primaocu; granica se priznaje.' },
+  { value: 'territory_restoration', group: 'Teritorija', label: 'Poništi sve teritorijalne promjene u ovom ratu (i već priznate)',
+    effect: 'Neto dobitnici rata vraćaju teritoriju neto gubitnicima.' },
+  { value: 'state_restoration', group: 'Teritorija', label: 'Obnova države bez teritorije',
+    effect: 'Izabrane ćelije davaoca postaju zvanična teritorija obnovljene države; njen najveći grad postaje glavni.' },
   { value: 'demilitarized_zone', group: 'Teritorija', label: 'Demilitarizovana zona',
-    effect: 'Izabrane celije mape ne mogu biti deo nove bitke dok zona traje.' },
-  { value: 'reparation', group: 'Finansije', label: 'Novcana reparacija u ratama',
-    effect: 'Duznik svaki potez placa jednaku ratu poveriocu dok se iznos ne isplati.' },
+    effect: 'Izabrane ćelije mape ne mogu biti dio nove bitke dok zona traje.' },
+  { value: 'reparation', group: 'Finansije', label: 'Novčana reparacija u ratama',
+    effect: 'Dužnik svaki potez plaća jednaku ratu povjeriocu dok se iznos ne isplati.' },
   { value: 'lump_sum_payment', group: 'Finansije', label: 'Jednokratna isplata',
-    effect: 'Iznos odmah prelazi iz budzeta platioca u budzet primaoca (platilac mora imati dovoljno budzeta).' },
+    effect: 'Iznos odmah prelazi iz budžeta platioca u budžet primaoca (platilac mora imati dovoljno budžeta).' },
   { value: 'income_tribute', group: 'Finansije', label: 'Danak iz prihoda',
-    effect: 'Svaki potez tokom trajanja duznik placa zadati procenat svog bruto prihoda poteza.' },
-  { value: 'disarmament', group: 'Vojska', label: 'Razoruzanje',
-    effect: 'Drzava odmah gubi zadati procenat komada izabrane kategorije naoruzanja.' },
-  { value: 'arms_limitation', group: 'Vojska', label: 'Ogranicenje naoruzanja',
-    effect: 'Drzava ne moze kupiti naoruzanje kategorije iznad zadate ukupne kolicine dok ogranicenje traje.' },
-  { value: 'non_aggression', group: 'Bezbednost', label: 'Pakt o nenapadanju',
-    effect: 'Dve drzave ne mogu voditi bitku, objaviti rat niti uci u rat jedna protiv druge dok pakt traje.' },
+    effect: 'Svaki potez tokom trajanja dužnik plaća zadati procenat svog bruto prihoda poteza.' },
+  { value: 'disarmament', group: 'Vojska', label: 'Razoružanje',
+    effect: 'Država odmah gubi zadati procenat komada izabrane kategorije naoružanja.' },
+  { value: 'arms_limitation', group: 'Vojska', label: 'Ograničenje naoružanja',
+    effect: 'Država ne može kupiti naoružanje kategorije iznad zadate ukupne količine dok ograničenje traje.' },
+  { value: 'non_aggression', group: 'Bezbjednost', label: 'Pakt o nenapadanju',
+    effect: 'Dve države ne mogu voditi bitku, objaviti rat niti uci u rat jedna protiv druge dok pakt traje.' },
   { value: 'confederation_withdrawal', group: 'Politika', label: 'Istupanje iz konfederacije',
-    effect: 'Clanica odmah napusta konfederaciju.' },
+    effect: 'Članica odmah napušta konfederaciju.' },
   { value: 'confederation_territory_assign', group: 'Politika', label: 'Raspodjela federalne teritorije',
-    effect: 'Celije koje konfederacija privremeno drzi prelaze na izabranu republiku.' }
+    effect: 'Ćelije koje konfederacija privremeno drži prelaze na izabranu republiku.' }
 ];
 
 const weaponCategoryOptions = Object.entries(PEACE_WEAPON_CATEGORIES).map(([value, label]) => ({ value, label }));
@@ -60,64 +60,64 @@ function createEmptyClauseDraft(type = 'territory_transfer') {
 }
 
 const sameOrMissing = (first, second) => !first || !second || Number(first) === Number(second);
-const durationError = (value) => (isValidObligationMonths(value) ? '' : 'Trajanje mora biti od 3 do 240 meseci, u koracima od 3.');
+const durationError = (value) => (isValidObligationMonths(value) ? '' : 'Trajanje mora biti od 3 do 240 mjeseci, u koracima od 3.');
 
 function validateTerritoryDraft(clause, participants) {
-  if (sameOrMissing(clause.fromParticipantId, clause.toParticipantId)) return 'Izaberi dva razlicita ucesnika.';
+  if (sameOrMissing(clause.fromParticipantId, clause.toParticipantId)) return 'Izaberi dva različita učesnika.';
   const from = participants.find((item) => Number(item.id) === Number(clause.fromParticipantId));
   const to = participants.find((item) => Number(item.id) === Number(clause.toParticipantId));
-  if (from?.participantType === 'confederation' && !clause.fromTerritorialStateId) return 'Izaberi clanicu koja daje teritoriju za konfederaciju.';
-  if (to?.participantType === 'confederation' && !clause.toTerritorialStateId) return 'Izaberi clanicu koja prima teritoriju za konfederaciju.';
-  if (clause.selectionMode === 'cells') return clause.mapLocals?.length > 0 ? '' : 'Izaberi celije davaoca na mapi.';
+  if (from?.participantType === 'confederation' && !clause.fromTerritorialStateId) return 'Izaberi članicu koja daje teritoriju za konfederaciju.';
+  if (to?.participantType === 'confederation' && !clause.toTerritorialStateId) return 'Izaberi članicu koja prima teritoriju za konfederaciju.';
+  if (clause.selectionMode === 'cells') return clause.mapLocals?.length > 0 ? '' : 'Izaberi ćelije davaoca na mapi.';
   return Number(clause.amountKm2) > 0 ? '' : 'Unesi pozitivan broj km2.';
 }
 
 function validateStateRestorationDraft(clause, participants, existing) {
   const from = participants.find((item) => Number(item.id) === Number(clause.fromParticipantId));
   if (!from) return 'Izaberi davaoca teritorije.';
-  if (from.participantType === 'confederation' && !clause.fromTerritorialStateId) return 'Izaberi clanicu koja daje teritoriju za konfederaciju.';
-  if (!clause.restoredStateId) return 'Izaberi drzavu koja se obnavlja.';
+  if (from.participantType === 'confederation' && !clause.fromTerritorialStateId) return 'Izaberi članicu koja daje teritoriju za konfederaciju.';
+  if (!clause.restoredStateId) return 'Izaberi državu koja se obnavlja.';
   if (existing.some((item) => item.type === clause.type && Number(item.restoredStateId) === Number(clause.restoredStateId))) {
-    return 'Ova drzava se vec obnavlja u sporazumu.';
+    return 'Ova država se već obnavlja u sporazumu.';
   }
-  return clause.mapLocals?.length > 0 ? '' : 'Izaberi celije davaoca na mapi.';
+  return clause.mapLocals?.length > 0 ? '' : 'Izaberi ćelije davaoca na mapi.';
 }
 
 const VALIDATORS = {
   territory_transfer: validateTerritoryDraft,
   state_restoration: validateStateRestorationDraft,
   territory_restoration: (clause, participants, existing) => (existing.some((item) => item.type === clause.type)
-    ? 'Sporazum moze imati samo jednu odredbu o ponistavanju teritorijalnih promena.' : ''),
-  demilitarized_zone: (clause) => (clause.mapLocals?.length > 0 ? durationError(clause.durationMonths) : 'Oznaci celije zone na mapi.'),
+    ? 'Sporazum može imati samo jednu odredbu o poništavanju teritorijalnih promjena.' : ''),
+  demilitarized_zone: (clause) => (clause.mapLocals?.length > 0 ? durationError(clause.durationMonths) : 'Označi ćelije zone na mapi.'),
   reparation: (clause) => {
-    if (sameOrMissing(clause.debtorParticipantId, clause.creditorParticipantId)) return 'Izaberi razlicitog duznika i poverioca.';
+    if (sameOrMissing(clause.debtorParticipantId, clause.creditorParticipantId)) return 'Izaberi različitog dužnika i povjerioca.';
     if (Number(clause.totalAmount) <= 0) return 'Unesi pozitivan iznos reparacije.';
-    return isIntegerInRange(clause.installmentCount, PEACE_CLAUSE_LIMITS.installments) ? '' : 'Broj rata mora biti izmedju 1 i 120.';
+    return isIntegerInRange(clause.installmentCount, PEACE_CLAUSE_LIMITS.installments) ? '' : 'Broj rata mora biti između 1 i 120.';
   },
   lump_sum_payment: (clause) => {
-    if (sameOrMissing(clause.payerParticipantId, clause.payeeParticipantId)) return 'Izaberi razlicitog platioca i primaoca.';
+    if (sameOrMissing(clause.payerParticipantId, clause.payeeParticipantId)) return 'Izaberi različitog platioca i primaoca.';
     return Number(clause.amount) > 0 ? '' : 'Unesi pozitivan iznos isplate.';
   },
   income_tribute: (clause) => {
-    if (sameOrMissing(clause.debtorParticipantId, clause.creditorParticipantId)) return 'Izaberi razlicitog platioca i primaoca danka.';
-    if (!isIntegerInRange(clause.percent, PEACE_CLAUSE_LIMITS.tributePercent)) return 'Procenat danka mora biti ceo broj od 1 do 50.';
+    if (sameOrMissing(clause.debtorParticipantId, clause.creditorParticipantId)) return 'Izaberi različitog platioca i primaoca danka.';
+    if (!isIntegerInRange(clause.percent, PEACE_CLAUSE_LIMITS.tributePercent)) return 'Procenat danka mora biti cio broj od 1 do 50.';
     return durationError(clause.durationMonths);
   },
   disarmament: (clause) => {
-    if (!clause.participantId) return 'Izaberi drzavu koja se razoruzava.';
-    return isIntegerInRange(clause.percent, PEACE_CLAUSE_LIMITS.disarmamentPercent) ? '' : 'Procenat razoruzanja mora biti ceo broj od 1 do 100.';
+    if (!clause.participantId) return 'Izaberi državu koja se razoružava.';
+    return isIntegerInRange(clause.percent, PEACE_CLAUSE_LIMITS.disarmamentPercent) ? '' : 'Procenat razoružanja mora biti cio broj od 1 do 100.';
   },
   arms_limitation: (clause) => {
-    if (!clause.participantId) return 'Izaberi drzavu pod ogranicenjem.';
-    if (clause.maxQuantity === '' || !isIntegerInRange(clause.maxQuantity, PEACE_CLAUSE_LIMITS.maxQuantity)) return 'Unesi najvecu dozvoljenu kolicinu (ceo broj, 0 ili vise).';
+    if (!clause.participantId) return 'Izaberi državu pod ograničenjem.';
+    if (clause.maxQuantity === '' || !isIntegerInRange(clause.maxQuantity, PEACE_CLAUSE_LIMITS.maxQuantity)) return 'Unesi najveću dozvoljenu količinu (cio broj, 0 ili više).';
     return durationError(clause.durationMonths);
   },
   non_aggression: (clause) => (sameOrMissing(clause.firstParticipantId, clause.secondParticipantId)
-    ? 'Izaberi dve razlicite drzave pakta.' : durationError(clause.durationMonths)),
-  confederation_withdrawal: (clause) => (clause.confederationParticipantId && clause.memberStateId ? '' : 'Izaberi konfederaciju i clanicu koja istupa.'),
+    ? 'Izaberi dve različite države pakta.' : durationError(clause.durationMonths)),
+  confederation_withdrawal: (clause) => (clause.confederationParticipantId && clause.memberStateId ? '' : 'Izaberi konfederaciju i članicu koja istupa.'),
   confederation_territory_assign: (clause) => {
     if (!clause.confederationParticipantId || !clause.toParticipantId) return 'Izaberi konfederaciju i primaoca.';
-    return clause.mapLocals?.length > 0 ? '' : 'Izaberi celije federalne teritorije na mapi.';
+    return clause.mapLocals?.length > 0 ? '' : 'Izaberi ćelije federalne teritorije na mapi.';
   }
 };
 

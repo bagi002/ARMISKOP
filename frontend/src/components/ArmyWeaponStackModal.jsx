@@ -10,7 +10,9 @@ import ArmyPurchaseWorkspace from './ArmyPurchaseWorkspace';
 import ArmyPurchaseWeaponStats from './ArmyPurchaseWeaponStats';
 import ArmyTenderPanel from './ArmyTenderPanel';
 import NegotiationPanel from './procurement/NegotiationPanel';
-import { GameButton, GameModal } from './ui';
+import { GameButton, GameModal, GameTabs } from './ui';
+
+const PURCHASE_MODES = Object.freeze([{ key: 'market', label: 'Ponude marketa' }, { key: 'tender', label: 'Raspiši tender' }]);
 
 // Nabavka za vojsku preko ugovora sa kompanijom (REQ-SW-161, REQ-SW-162, REQ-SW-205):
 // izbor ponude -> zahtev -> pregovor -> potpis -> raspored u jedinice; tender posle izbora ponude ide u isti raspored (REQ-SW-301).
@@ -78,7 +80,7 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
       desired: toDesiredTerms(terms)
     });
   };
-  const title = needsAllocation ? 'Oprema u Rezervu' : flow.negotiation ? 'Pregovor o ugovoru' : 'Naruci naoruzanje';
+  const title = needsAllocation ? 'Oprema u Rezervu' : flow.negotiation ? 'Pregovor o ugovoru' : 'Naruči naoružanje';
 
   return (
     <GameModal isOpen eyebrow="Vojska · nabavka" title={title} subtitle={`${army?.name ?? ''} · ${purchase.budgetOwner.name}`}
@@ -86,13 +88,8 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
       className={`army-modal-card army-purchase-modal${needsAllocation ? ' is-allocation' : ''}${showModeSwitch ? ' has-mode-switch' : ''}`}
       footer={flow.signedContract || tenderChanged ? <GameButton variant="primary" onClick={handleClose} disabled={flow.isBusy}>Zatvori i osvjezi vojsku</GameButton> : null}>
         {showModeSwitch ? (
-          <div className="army-purchase-mode" role="tablist" aria-label="Nacin nabavke">
-            <GameButton role="tab" aria-selected={mode === 'market'} variant={mode === 'market' ? 'primary' : 'ghost'} onClick={() => setMode('market')}>
-              Ponude marketa
-            </GameButton>
-            <GameButton role="tab" aria-selected={mode === 'tender'} variant={mode === 'tender' ? 'primary' : 'ghost'} onClick={() => setMode('tender')}>
-              Raspisi tender
-            </GameButton>
+          <div className="army-purchase-mode">
+            <GameTabs asFilter label="Način nabavke" tabs={PURCHASE_MODES} activeKey={mode} onChange={setMode} />
           </div>
         ) : null}
 

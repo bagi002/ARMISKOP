@@ -52,20 +52,20 @@ function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
       </label>
       <label className="gov-decision-check">
         <input type="checkbox" checked={unAllowed} disabled={busy} onChange={(event) => setUnAllowed(event.target.checked)} />
-        <span>Dozvoli clanstvo u UN</span>
+        <span>Dozvoli članstvo u UN</span>
       </label>
       <label className="gov-decision-check">
         <input type="checkbox" checked={armyAllowed} disabled={busy} onChange={(event) => setArmyAllowed(event.target.checked)} />
         <span>Dozvoli sopstvenu vojsku</span>
       </label>
       <label className="gov-decision-field">
-        <span>Univerziteti republike (KF ustupa najvise jedan stepen po pregovoru)</span>
+        <span>Univerziteti republike (KF ustupa najviše jedan stepen po pregovoru)</span>
         <select value={universityControl} disabled={busy} onChange={(event) => setUniversityControl(event.target.value)}>
           {UNIVERSITY_CONTROL_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       </label>
       <label className="gov-decision-field">
-        <span>Spoljni poslovi: samostalnost prema drzavama van KF (KF ustupa najvise jedan nivo po pregovoru)</span>
+        <span>Spoljni poslovi: samostalnost prema državama van KF (KF ustupa najviše jedan nivo po pregovoru)</span>
         <select value={foreignAutonomy} disabled={busy} onChange={(event) => setForeignAutonomy(event.target.value)}>
           {FOREIGN_AUTONOMY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
@@ -79,15 +79,15 @@ function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
       ) : null}
       {armyAllowed && hasWeaponLimits ? (
         <fieldset className="member-weapon-limits">
-          <legend>Najvise teskog naoruzanja: KF najlakse daje oklopna vozila, a najteze avione</legend>
+          <legend>Najviše teškog naoružanja: KF najlakše daje oklopna vozila, a najteže avione</legend>
           <WeaponLimitFields values={weapons} disabled={busy}
             onChange={(category, value) => setWeapons((current) => ({ ...current, [category]: value }))} />
         </fieldset>
       ) : null}
       {weaponRequest.error ? <p className="form-message error" role="alert">{weaponRequest.error}</p> : null}
       <div className="gov-decision-buttons">
-        <GameButton variant="primary" disabled={busy || !valid} onClick={submit}>Posalji premijeru KF</GameButton>
-        <GameButton variant="ghost" disabled={busy} onClick={() => onAnswer('reject')}>Preskoci ovaj put</GameButton>
+        <GameButton variant="primary" disabled={busy || !valid} onClick={submit}>Pošalji premijeru KF</GameButton>
+        <GameButton variant="ghost" disabled={busy} onClick={() => onAnswer('reject')}>Preskoči ovaj put</GameButton>
         {deferButton}
       </div>
     </div>

@@ -31,7 +31,7 @@ function CityOverviewTab({ city, nationalities, birthScheme, universities, popul
     <div className="city-layout">
       <aside className="city-layout-aside">
         <CityPopulationCard city={city} />
-        <NationalityCard variant="compact" nationalities={nationalities} homeLabel="domaci" footnote={populationFootnote} />
+        <NationalityCard variant="compact" nationalities={nationalities} homeLabel="domaći" footnote={populationFootnote} />
         <CityBirthSummary scheme={birthScheme} onOpen={() => onOpenTab('infrastructure')} />
       </aside>
       <div className="city-layout-main">
@@ -43,7 +43,7 @@ function CityOverviewTab({ city, nationalities, birthScheme, universities, popul
             onOpen={() => onOpenTab('infrastructure')}
             facts={[
               { label: 'Nivo', value: formatInfrastructure(city.infrastructure) },
-              { label: 'Privlacnost', value: formatMultiplier(city.infrastructureAttraction) }
+              { label: 'Privlačnost', value: formatMultiplier(city.infrastructureAttraction) }
             ]}
           />
           <AssetSummaryCard
@@ -68,7 +68,7 @@ function CityOverviewTab({ city, nationalities, birthScheme, universities, popul
                 value: describeGraduateRate(openUniversities.reduce((sum, university) => sum + university.expectedGraduates, 0))
               },
               {
-                label: 'Odrzavanje / potez',
+                label: 'Održavanje / potez',
                 value: `−${formatEur(openUniversities.reduce((sum, university) => sum + university.upkeep, 0))}`,
                 tone: openUniversities.length > 0 ? 'negative' : ''
               }

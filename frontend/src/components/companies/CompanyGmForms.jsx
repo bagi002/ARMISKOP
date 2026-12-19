@@ -8,7 +8,7 @@ function CompanyIdentityForm({ simulationId, company, editor }) {
   const [form, setForm] = useState({ name: company.name, style: company.style });
   const submit = (event) => {
     event.preventDefault();
-    editor.run(() => updateCompanyIdentity(simulationId, company.id, form), 'Identitet kompanije je sacuvan.');
+    editor.run(() => updateCompanyIdentity(simulationId, company.id, form), 'Identitet kompanije je sačuvan.');
   };
 
   return (
@@ -22,7 +22,7 @@ function CompanyIdentityForm({ simulationId, company, editor }) {
           </select>
         </label>
       </div>
-      <div className="co-actions"><GameButton variant="primary" type="submit" disabled={editor.isBusy}>Sacuvaj identitet</GameButton></div>
+      <div className="co-actions"><GameButton variant="primary" type="submit" disabled={editor.isBusy}>Sačuvaj identitet</GameButton></div>
     </GamePanel>
   );
 }
@@ -41,8 +41,8 @@ function CompanyCashForm({ simulationId, company, editor }) {
         <label>Iznos (+ uplata, − isplata)<input type="number" step={100} value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} /></label>
         <label>Napomena<input type="text" maxLength={200} value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} /></label>
       </div>
-      <p className="so-note">Intervencija ulazi u knjigu kao „GM intervencija“ i oznacava eksperimente agenta kao nepouzdane.</p>
-      <div className="co-actions"><GameButton variant="primary" type="submit" disabled={editor.isBusy || !Number(form.amount)}>Izvrsi</GameButton></div>
+      <p className="so-note">Intervencija ulazi u knjigu kao „GM intervencija“ i označava eksperimente agenta kao nepouzdane.</p>
+      <div className="co-actions"><GameButton variant="primary" type="submit" disabled={editor.isBusy || !Number(form.amount)}>Izvrši</GameButton></div>
     </GamePanel>
   );
 }
@@ -68,7 +68,7 @@ function CompanyStockForm({ simulationId, company, products, editor }) {
             {activeProducts.map((product) => <option key={product.id} value={product.id}>{product.name} (na stanju {product.freeStock})</option>)}
           </select>
         </label>
-        <label>Promena (kom, + ili −)<input type="number" step={1} value={form.delta} onChange={(event) => setForm({ ...form, delta: event.target.value })} /></label>
+        <label>Promjena (kom, + ili −)<input type="number" step={1} value={form.delta} onChange={(event) => setForm({ ...form, delta: event.target.value })} /></label>
       </div>
       <div className="co-actions">
         <GameButton variant="primary" type="submit" disabled={editor.isBusy || !form.productId || !Number.isInteger(Number(form.delta)) || !Number(form.delta)}>Koriguj</GameButton>

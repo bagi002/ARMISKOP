@@ -1,33 +1,35 @@
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import UnAdmissionPanel from './UnAdmissionPanel';
 import UnMembersGrid from './UnMembersGrid';
 import UnTimeline from './UnTimeline';
 import UnWorkspaceHead from './UnWorkspaceHead';
 import UnWorkspaceNav from './UnWorkspaceNav';
+import { GameTabPanels } from './ui';
 import { buildUnTimeline } from '../utils/unTimelineUi';
 
 // Skupstina (REQ-SW-208): clanice, prijem i hronologija kao odvojene radne celine.
 function UnAssemblyTab({ unOrganization, complianceByStateId, isBusy, actions, activeSection, onSectionChange }) {
+  const groupId = useId();
   const memberStates = unOrganization.memberStates;
   const pendingRequests = unOrganization.membershipRequests.filter((request) => request.status === 'pending');
   const eventCount = useMemo(() => buildUnTimeline(unOrganization).length, [unOrganization]);
   const navigationItems = [
-    { key: 'members', label: 'Clanice', hint: 'Stanje, takse, ogranicenja i clanstvo', count: memberStates.length },
-    { key: 'admission', label: 'Prijem', hint: 'Zahtevi i glasanje o prijemu', count: pendingRequests.length, isAttention: pendingRequests.length > 0 },
-    { key: 'timeline', label: 'Hronologija', hint: 'Svi dogadjaji organizacije', count: eventCount }
+    { key: 'members', label: 'Članice', hint: 'Stanje, takse, ograničenja i članstvo', count: memberStates.length },
+    { key: 'admission', label: 'Prijem', hint: 'Zahtjevi i glasanje o prijemu', count: pendingRequests.length, isAttention: pendingRequests.length > 0 },
+    { key: 'timeline', label: 'Hronologija', hint: 'Svi događaji organizacije', count: eventCount }
   ];
 
   return (
     <div className="un-tab-panel un-workspace">
       <UnWorkspaceHead
-        eyebrow="Skupstina"
-        title="Clanice i prijem"
-        description={`${memberStates.length} clanica · svaka odluka trazi najmanje ${unOrganization.majorityThreshold} glasova ZA`}
+        eyebrow="Skupština"
+        title="Članice i prijem"
+        description={`${memberStates.length} članica · svaka odluka traži najmanje ${unOrganization.majorityThreshold} glasova ZA`}
       >
-        <UnWorkspaceNav label="Radne celine skupstine" items={navigationItems} activeItem={activeSection} onSelect={onSectionChange} />
+        <UnWorkspaceNav label="Radne cjeline skupštine" items={navigationItems} activeItem={activeSection} groupId={groupId} onSelect={onSectionChange} />
       </UnWorkspaceHead>
 
-      <div className="un-workspace-panel" role="region" aria-live="polite">
+      <GameTabPanels tabs={navigationItems} groupId={groupId} activeKey={activeSection} className="un-workspace-panel">
         {activeSection === 'members' ? (
           <UnMembersGrid members={memberStates} complianceByStateId={complianceByStateId} isBusy={isBusy}
             onEndMembership={(member, mode) => actions.endMembership(member.stateId, mode)} />
@@ -45,7 +47,7 @@ function UnAssemblyTab({ unOrganization, complianceByStateId, isBusy, actions, a
           />
         ) : null}
         {activeSection === 'timeline' ? <UnTimeline unOrganization={unOrganization} /> : null}
-      </div>
+      </GameTabPanels>
     </div>
   );
 }

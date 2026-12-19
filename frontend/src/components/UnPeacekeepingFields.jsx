@@ -22,7 +22,7 @@ function UnPeacekeepingFields({ mission, warOptions = [], onChange }) {
         />
       </label>
       <p className="ui-muted">
-        Usvajanjem clanice mogu poslati bataljon u UN vojsku na taj broj poteza. UN snage se na mapi
+        Usvajanjem članice mogu poslati bataljon u UN vojsku na taj broj poteza. UN snage se na mapi
         kreću slobodno; u borbu ulaze samo uz mandat.
       </p>
     </div>

@@ -6,7 +6,7 @@ import { EmptyState } from '../ui';
 function StateArmyCards({ simulationId, armies, showState }) {
   const { ownsArmy } = useMultiplayer();
   const details = useStateArmyDetails(simulationId, armies, ownsArmy);
-  if (!armies.length) return <EmptyState title="Nema vojski" message="Drzava jos nema vojski." />;
+  if (!armies.length) return <EmptyState title="Nema vojski" message="Država još nema vojski." />;
   return <div className="state-army-cards">
     {armies.map((army) => <StateArmyCard key={army.id} simulationId={simulationId} army={army} showState={showState}
       detail={details[army.id]} canOpen={ownsArmy(army.id)} />)}

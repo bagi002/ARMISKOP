@@ -14,8 +14,8 @@ function buildAttackUnitPayload(target) {
 
 const SKIP_LABELS = Object.freeze({
   reserve: 'u rezervnom sastavu (ide samo uz "Kreni" i "Garnizon")',
-  air: 'avijacija (premjesta se u bazu)',
-  forced: 'u prinudnom povlacenju',
+  air: 'avijacija (premješta se u bazu)',
+  forced: 'u prinudnom povlačenju',
   noPath: 'bez puta do cilja'
 });
 
@@ -33,7 +33,7 @@ function describeReserveCities(results) {
   const counts = new Map();
   results.flatMap((entry) => entry?.reserveCities ?? []).forEach(({ city, count }) => counts.set(city, (counts.get(city) ?? 0) + count));
   const parts = [...counts].map(([city, count]) => `${city} (${count})`);
-  return parts.length ? `Rezervni sastav ide duplo sporije u svoj grad najblizi cilju: ${parts.join(', ')}.` : '';
+  return parts.length ? `Rezervni sastav ide duplo sporije u svoj grad najbliži cilju: ${parts.join(', ')}.` : '';
 }
 
 // Holding je "samo rezervni sastav" kada su mu sve jedinice u sastavu, i kada sam nije oznacen (REQ-SW-949).

@@ -6,7 +6,7 @@ function ArmyBudgetAllocationBar({ armies, draft, total }) {
   const unassigned = Math.max(0, 100 - total);
   const segments = [
     ...armies.map((army, index) => ({ key: army.armyId, label: army.name, value: Number(draft[army.armyId]) || 0, color: resolveArmyColor(index) })),
-    { key: 'unassigned', label: 'Nerasporedjeno', value: unassigned, color: UNASSIGNED_COLOR }
+    { key: 'unassigned', label: 'Neraspoređeno', value: unassigned, color: UNASSIGNED_COLOR }
   ];
   return (
     <div className="budget-allocation">

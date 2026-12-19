@@ -1,0 +1,159 @@
+/* Biblioteka "Učitaj partiju" i katalog "Scenariji" (REQ-SW-960): spisak lijevo, izabrana stavka desno u
+   jednom glavnom panelu (karta ili neutralan pregled + podaci). Boje samo kroz --ui-* tokene. */
+.mm-layout:is(.is-load, .is-maps) { align-items: start; padding-top: clamp(1.25rem, 3vw, 2.5rem); }
+.mm-layout:is(.is-load, .is-maps) .mm-brand { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
+.mm-layout:is(.is-load, .is-maps) .mm-title { font-size: clamp(1.6rem, 2.4vw, 2.2rem); }
+.mm-layout:is(.is-load, .is-maps) .mm-brand-tagline { margin: 0; padding: 0; border: 0; }
+
+.mm-library { display: grid; gap: 1rem; max-width: 1360px; }
+.mm-library-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 0.4rem 1.5rem; }
+.mm-library-head .mm-back { grid-column: 1 / -1; justify-self: start; }
+.mm-library-heading { grid-column: 1 / 3; }
+.mm-library-head h2 { margin: 0; }
+.mm-library-head p { margin: 0.25rem 0 0; }
+
+.mm-library-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 2rem);
+  align-items: start;
+}
+
+.mm-library-column { min-width: 0; }
+.mm-library-list {
+  display: grid;
+  gap: 2px;
+  max-height: calc(100dvh - 300px);
+  margin: 0;
+  padding: 0 6px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.mm-library-item {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.6rem 0.8rem 0.6rem 0.9rem;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--ui-ink-soft);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--ui-dur-fast) var(--ui-ease), border-color var(--ui-dur-fast) var(--ui-ease);
+}
+
+.mm-library-item:hover { background: var(--ui-surface); }
+.mm-library-item.is-selected { border-left-color: var(--ui-selection); background: var(--ui-surface-selected); color: var(--ui-ink); }
+.mm-library-item:focus-visible { outline-offset: -2px; }
+.mm-library-item.is-muted .mm-library-name { color: var(--ui-dim); }
+
+.mm-library-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-width: 0; }
+.mm-library-name {
+  min-width: 0;
+  overflow: hidden;
+  font: 600 1.05rem/1.3 var(--ui-font-body);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mm-library-row .ui-chip { flex: none; }
+.mm-library-meta { color: var(--ui-dim); font: 0.78rem/1.3 var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+
+/* Glavni panel: pregled lijevo, podaci desno; na užem prostoru pregled ide iznad. */
+.mm-library-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(260px, 1fr);
+  gap: clamp(1rem, 2vw, 1.75rem);
+  align-items: start;
+  padding: clamp(1rem, 1.6vw, 1.5rem);
+}
+
+.mm-library-info { display: grid; gap: 0.65rem; min-width: 0; }
+.mm-library-eyebrow { color: var(--ui-dim); font-size: 0.9rem; }
+.mm-library-title {
+  margin: 0;
+  font-family: var(--ui-font-display);
+  font-size: clamp(1.4rem, 2vw, 1.9rem);
+  font-weight: var(--ui-title-weight, 700);
+  line-height: 1.15;
+  letter-spacing: var(--ui-title-tracking);
+  text-transform: var(--ui-title-case);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.mm-library-chips, .mm-library-players, .mm-library-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.mm-library-players { margin: 0; padding: 0; list-style: none; }
+.mm-library-actions { margin-top: 0.35rem; }
+.mm-library-summary, .mm-library-note { margin: 0; color: var(--ui-ink-soft); line-height: 1.5; }
+.mm-library-note { color: var(--ui-dim); font-size: 0.9rem; }
+
+.mm-library-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem 1rem;
+  margin: 0;
+  padding: 0.75rem 0;
+  border-block: 1px solid var(--ui-line);
+}
+.mm-library-facts .is-span-2 { grid-column: span 2; }
+.mm-library-facts .is-span-3 { grid-column: 1 / -1; }
+.mm-library-facts dt { color: var(--ui-dim); font-size: 0.78rem; }
+.mm-library-facts dd { margin: 0.1rem 0 0; font: 600 1.02rem/1.3 var(--ui-font-body); overflow-wrap: anywhere; }
+.mm-library-facts dd.is-numeric { font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+
+.mm-library-status {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--ui-status-warn);
+  background: var(--ui-surface);
+  color: var(--ui-ink-soft);
+  line-height: 1.45;
+}
+.mm-library-status.is-opening { border-left-color: var(--ui-selection); }
+.mm-library-status.is-blocked { border-left-color: var(--ui-status-bad); }
+
+/* Pregled: karta ili neutralan okvir iste veličine, pa duga imena i odsustvo karte ne ruše raspored. */
+.mm-library-preview { position: relative; display: grid; gap: 0.4rem; min-width: 0; margin: 0; overflow: hidden; }
+.mm-library-preview .map-preview { max-height: calc(100dvh - 380px); min-height: 180px; }
+.mm-library-preview.is-unavailable .map-preview { filter: grayscale(0.78) brightness(0.82); }
+.mm-library-preview figcaption { color: var(--ui-dim); font-size: 0.82rem; }
+.mm-library-neutral {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.35rem;
+  aspect-ratio: 16 / 10;
+  min-height: 180px;
+  padding: 1rem;
+  border: 1px dashed var(--ui-line-strong);
+  background: repeating-linear-gradient(0deg, transparent 0 23px, var(--ui-line) 23px 24px),
+    repeating-linear-gradient(90deg, transparent 0 23px, var(--ui-line) 23px 24px), var(--ui-surface);
+  color: var(--ui-ink-soft);
+  text-align: center;
+}
+.mm-library-neutral strong { font: 600 1.1rem var(--ui-font-body); overflow-wrap: anywhere; }
+.mm-library-neutral span:not(.mm-library-neutral-mark) { color: var(--ui-dim); font-size: 0.88rem; }
+.mm-library-neutral-mark { width: 14px; height: 14px; border: 2px solid var(--ui-dim); transform: rotate(45deg); }
+.mm-library-ribbon {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  background: var(--ui-gold);
+  color: var(--ui-on-primary);
+  font: 700 0.8rem var(--ui-font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mm-library .ui-empty, .mm-library .ui-error { max-width: 520px; }
+
+@media (max-width: 1180px) {
+  .mm-library-detail { grid-template-columns: 1fr; }
+  .mm-library-preview .map-preview, .mm-library-neutral { max-height: 260px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .mm-library-item { transition: none; } }

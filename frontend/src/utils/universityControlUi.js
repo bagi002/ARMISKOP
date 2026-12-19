@@ -34,13 +34,13 @@ function resolveUniversityFocusLock(control, asConfederation = false, guidance =
   if (control === UNIVERSITY_CONTROL.FEDERAL) {
     return {
       locked: !asConfederation, tone, label,
-      note: 'Usmjerenje univerziteta republike odredjuje ministar obrazovanja konfederacije. Autonomiju trazi u predlogu uslova konfederaciji.'
+      note: 'Usmjerenje univerziteta republike određuje ministar obrazovanja konfederacije. Autonomiju traži u predlogu uslova konfederaciji.'
     };
   }
   if (control === UNIVERSITY_CONTROL.GUIDED) {
     return {
       locked: false, tone, label, guidance: asConfederation ? null : guidance,
-      note: `Republika sama usmjerava univerzitete, ali konfederacija zadaje smjernice: svaka tezina smije odstupati najvise ${GUIDED_WEIGHT_TOLERANCE} od smjernica KF, klizaci dozvoljavaju samo taj opseg, a smjernice KF se mijenjaju sa potrebama fabrika.`
+      note: `Republika sama usmjerava univerzitete, ali konfederacija zadaje smjernice: svaka težina smije odstupati najviše ${GUIDED_WEIGHT_TOLERANCE} od smjernica KF, klizači dozvoljavaju samo taj opseg, a smjernice KF se mijenjaju sa potrebama fabrika.`
     };
   }
   return {

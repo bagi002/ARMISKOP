@@ -41,7 +41,7 @@ function StackLocationCell({ stack, groupNameById }) {
           ? `${formatRoundedNumber(stack.sourceGroupCount)} jedinica`
           : label}
       </span>
-      {stack.isHoldingAggregated ? <span className="armyv3-stack-merged" aria-label="objedinjeno iz vise izvora">⧉</span> : null}
+      {stack.isHoldingAggregated ? <span className="armyv3-stack-merged" aria-label="objedinjeno iz više izvora">⧉</span> : null}
     </>
   );
 }
@@ -51,7 +51,7 @@ function StackQuantityCell({ stack, maxQuantity }) {
   return (
     <div className="armyv3-quantity-cell">
       <strong>{formatRoundedNumber(quantity)}</strong>
-      <ArmyFillBar ratio={maxQuantity > 0 ? quantity / maxQuantity : 0} label="Udio kolicine" showLabel={false} />
+      <ArmyFillBar ratio={maxQuantity > 0 ? quantity / maxQuantity : 0} label="Udio količine" showLabel={false} />
     </div>
   );
 }
@@ -61,9 +61,9 @@ const numeric = (key, label, render) => ({ key, label, sortable: true, className
 // Kolone tabele tipova naoruzanja jedne kategorije (REQ-SW-271, REQ-SW-484); sortira roditelj preko sort/onSortChange.
 function buildStackColumns({ groupNameById, hideReadiness, isSaving, maxQuantity, reserveGroupId, stackActions }) {
   return [
-    { key: 'name', label: 'Naoruzanje', sortable: true, render: (stack) => <StackNameCell stack={stack} hideReadiness={hideReadiness} /> },
+    { key: 'name', label: 'Naoružanje', sortable: true, render: (stack) => <StackNameCell stack={stack} hideReadiness={hideReadiness} /> },
     { key: 'location', label: 'Lokacija', cellClassName: () => 'armyv3-stack-location', render: (stack) => <StackLocationCell stack={stack} groupNameById={groupNameById} /> },
-    numeric('quantity', 'Kolicina', (stack) => <StackQuantityCell stack={stack} maxQuantity={maxQuantity} />),
+    numeric('quantity', 'Količina', (stack) => <StackQuantityCell stack={stack} maxQuantity={maxQuantity} />),
     numeric('attack', 'ATK', (stack) => formatRoundedNumber(stack.attack ?? 0)),
     numeric('defense', 'DEF', (stack) => formatRoundedNumber(stack.defense ?? 0)),
     numeric('health', 'HELTH', (stack) => formatRoundedNumber(stack.health ?? 0)),

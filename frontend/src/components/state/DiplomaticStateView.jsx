@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useMemo } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { fetchDiplomacy, fetchStateRelations } from '../../api/simulationDiplomacyApi';
 import { fetchSimulationById } from '../../api/simulationsApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
@@ -9,41 +9,36 @@ import {
   resolveDiplomaticEyebrow,
   resolveViewerFocusState
 } from '../../utils/diplomaticStateUi';
+import { resolveDirectoryReturnPath } from '../../utils/cityReturnPath';
+import { resolveMapReturnPath } from '../../utils/mapReturnContext';
+import { ministryReturnPath } from '../../utils/diplomacyNavigationUi';
 import { resolveStateColor, resolveStateInitials } from '../../utils/stateOverviewUi';
+import useRetryableRecord from '../../hooks/useRetryableRecord';
 import EmbassyCard from '../embassy/EmbassyCard';
+import LoadFailureState from '../LoadFailureState';
 import NationalityCard from '../NationalityCard';
 import StateOwnerChip from '../StateOwnerChip';
 import { Chip, EmptyState, LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../ui';
 
+const FAILURE_TEXTS = {
+  failed: { title: 'Država nije učitana' },
+  missing: { title: 'Država nije nađena', message: 'Ova država više nije u partiji.' },
+  denied: { title: 'Država nije dostupna' }
+};
+
 // Diplomatski pregled tudje drzave (REQ-SW-615 / REQ-SW-647): odnosi, ugovori, snaga i etnicki sastav.
 function DiplomaticStateView() {
   const { simulationId, stateId } = useParams();
+  const [searchParams] = useSearchParams();
+  const mapReturnTo = resolveMapReturnPath(searchParams, simulationId);
+  const statesPath = resolveDirectoryReturnPath(searchParams, simulationId, 'states') ?? `/simulations/${simulationId}/states`;
   const multiplayer = useMultiplayer();
-  const [simulation, setSimulation] = useState(null);
-  const [diplomacy, setDiplomacy] = useState(null);
-  const [stateDiplomacy, setStateDiplomacy] = useState(null);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      fetchSimulationById(simulationId),
-      fetchDiplomacy(simulationId),
-      fetchStateRelations(simulationId, stateId)
-    ])
-      .then(([sim, dip, stateDip]) => {
-        if (!active) return;
-        setSimulation(sim);
-        setDiplomacy(dip);
-        setStateDiplomacy(stateDip);
-      })
-      .catch((loadError) => {
-        if (active) setError(loadError.message);
-      });
-    return () => {
-      active = false;
-    };
-  }, [simulationId, stateId]);
+  const { record, error, isLoading, reload } = useRetryableRecord(() => Promise.all([
+    fetchSimulationById(simulationId),
+    fetchDiplomacy(simulationId),
+    fetchStateRelations(simulationId, stateId)
+  ]), `${simulationId}/${stateId}`);
+  const [simulation, diplomacy, stateDiplomacy] = record ?? [];
 
   const target = useMemo(
     () => (simulation?.states ?? []).find((state) => Number(state.id) === Number(stateId)) ?? null,
@@ -67,25 +62,22 @@ function DiplomaticStateView() {
   );
   const strengthTiles = useMemo(() => buildDiplomaticStrengthTiles(target), [target]);
 
+  // Povratak odakle je igrač došao, sa istim izborom: mapa, diplomatija ili spisak država.
+  const ministryBack = ministryReturnPath(searchParams, simulationId);
+  const backButton = (
+    <GameButton variant="ghost" to={mapReturnTo ?? ministryBack ?? statesPath}>
+      {mapReturnTo ? 'Nazad na mapu' : ministryBack ? 'Nazad na diplomatiju' : 'Nazad na države'}
+    </GameButton>
+  );
   if (error) {
-    return (
-      <EmptyState
-        title="Drzava nije dostupna"
-        message={error}
-        action={<GameButton to={`/simulations/${simulationId}/states`}>Nazad na drzave</GameButton>}
-      />
-    );
+    return <LoadFailureState error={error} texts={FAILURE_TEXTS} onRetry={reload} isRetrying={isLoading} action={backButton} />;
   }
-  if (!simulation || !diplomacy) {
-    return <LoadingState message="Ucitavanje diplomatskog pregleda..." />;
+  if (!record) {
+    return <LoadingState message="Učitavanje diplomatskog pregleda…" />;
   }
   if (!target) {
     return (
-      <EmptyState
-        title="Drzava nije nadjena"
-        message="Ova drzava vise nije u partiji."
-        action={<GameButton to={`/simulations/${simulationId}/states`}>Nazad na drzave</GameButton>}
-      />
+      <EmptyState {...FAILURE_TEXTS.missing} action={backButton} />
     );
   }
 
@@ -100,11 +92,12 @@ function DiplomaticStateView() {
         as="h1"
         eyebrow={resolveDiplomaticEyebrow()}
         title={target.name}
-        description="Javni pregled: odnos prema tvojoj drzavi, sporazumi i snaga. Uredi i unutrasnji tabovi ostaju za tvoju drzavu i GM."
+        description="Javni pregled: odnos prema tvojoj državi, sporazumi i snaga. Uredi i unutrašnji tabovi ostaju za tvoju državu i GM."
         actions={(
           <div className="diplomatic-state-actions">
-            <GameButton variant="ghost" to={`/simulations/${simulationId}/states`}>Drzave</GameButton>
-            <GameButton variant="ghost" to={`/simulations/${simulationId}/diplomacy`}>Diplomatija</GameButton>
+            {mapReturnTo ? <GameButton variant="ghost" to={mapReturnTo}>Nazad na mapu</GameButton> : null}
+            <GameButton variant="ghost" to={statesPath}>Države</GameButton>
+            <GameButton variant="ghost" to={ministryBack ?? `/simulations/${simulationId}/diplomacy`}>{ministryBack ? 'Nazad na diplomatiju' : 'Diplomatija'}</GameButton>
             {focus ? <GameButton variant="primary" to={myRelationsPath}>Odnosi sa mojom</GameButton> : null}
           </div>
         )}
@@ -117,12 +110,12 @@ function DiplomaticStateView() {
             <div className="diplomatic-state-badges">
               <StateOwnerChip stateId={target.id} />
               {target.isConfederation ? <Chip tone="gold">Konfederacija</Chip> : null}
-              {target.confederationName ? <Chip tone="neutral">Clanica · {target.confederationName}</Chip> : null}
+              {target.confederationName ? <Chip tone="neutral">Članica · {target.confederationName}</Chip> : null}
               {dipState ? <span className="diplomatic-state-rep">reputacija {Math.round(Number(dipState.reputation ?? 0))}</span> : null}
             </div>
             {target.confederationId ? (
               <p className="ui-muted">
-                Clanica konfederacije{' '}
+                Članica konfederacije{' '}
                 <Link to={`/simulations/${simulationId}/states/${target.confederationId}`}>
                   {target.confederationName ?? 'konfederacija'}
                 </Link>
@@ -134,7 +127,7 @@ function DiplomaticStateView() {
 
       <EmbassyCard key={stateId} simulationId={simulationId} hostId={stateId} />
 
-      <section className="dossier-tiles" aria-label="Snaga drzave">
+      <section className="dossier-tiles" aria-label="Snaga države">
         {strengthTiles.map((tile) => (
           <StatTile key={tile.key} label={tile.label} value={tile.value} hint={tile.hint} tone={tile.tone} />
         ))}
@@ -143,8 +136,8 @@ function DiplomaticStateView() {
       <NationalityCard
         variant="tile"
         nationalities={stateDiplomacy?.nationalities}
-        homeLabel="domaci"
-        footnote={target.isConfederation ? 'Zbir stanovnistva republika clanica.' : undefined}
+        homeLabel="domaći"
+        footnote={target.isConfederation ? 'Zbir stanovništva republika članica.' : undefined}
       />
 
       {relation ? (
@@ -152,7 +145,7 @@ function DiplomaticStateView() {
           <SectionHeader
             eyebrow="Odnos"
             title={`Prema ${relation.focusName}`}
-            description="Vrijednost odnosa i aktivni sporazumi izmedju tvoje i ove drzave."
+            description="Vrijednost odnosa i aktivni sporazumi između tvoje i ove države."
           />
           <div className="diplomatic-state-relation-row">
             <span className="diplomatic-state-relation-value">{relation.valueLabel}</span>
@@ -160,7 +153,7 @@ function DiplomaticStateView() {
           </div>
           <div className="diplomatic-state-treaties">
             {relation.treaties.length === 0 ? (
-              <p className="ui-muted">Nema aktivnih sporazuma sa tvojom drzavom.</p>
+              <p className="ui-muted">Nema aktivnih sporazuma sa tvojom državom.</p>
             ) : (
               relation.treaties.map((treaty) => <Chip key={treaty.id} tone="blue">{treaty.label}</Chip>)
             )}
@@ -169,8 +162,8 @@ function DiplomaticStateView() {
       ) : (
         <GamePanel>
           <EmptyState
-            title="Nema tvoje drzave za odnos"
-            message="Kad vodis drzavu, ovdje ces vidjeti odnos i sporazume prema njoj."
+            title="Nema tvoje države za odnos"
+            message="Kad vodiš državu, ovdje ćeš vidjeti odnos i sporazume prema njoj."
           />
         </GamePanel>
       )}

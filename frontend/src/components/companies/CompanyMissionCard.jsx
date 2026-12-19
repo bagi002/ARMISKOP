@@ -16,22 +16,22 @@ function CompanyMissionCard({ mission }) {
         <div><dt>Profil novih proizvoda</dt><dd>{PRODUCT_MIX_LABELS[mission.productMix] ?? mission.productMix}</dd></div>
       </dl>
       <div>
-        <h4>Pocetni nagib parametara</h4>
+        <h4>Početni nagib parametara</h4>
         {mission.tilt.length === 0 ? (
-          <p className="so-note">Misija ne menja pocetne parametre; firma se razlikuje fokusom i tezinama ciljeva.</p>
+          <p className="so-note">Misija ne mijenja početne parametre; firma se razlikuje fokusom i težinama ciljeva.</p>
         ) : (
           <ul className="companies-tilt-list">
             {mission.tilt.map((entry) => (
               <li key={entry.key}>
                 <strong>{entry.label}</strong>: {formatParameterValue(entry.value)}
-                <span className="ui-muted"> (sablon {formatParameterValue(entry.templateValue)})</span>
+                <span className="ui-muted"> (šablon {formatParameterValue(entry.templateValue)})</span>
               </li>
             ))}
           </ul>
         )}
       </div>
       <p className="so-note companies-note">
-        Misija nema slobodan tekst: pravila citaju samo fokus, pozicije, nagib parametara i tezine ciljeva. GM menja tezine ciljeva, a parametre agent dalje sam pomera prema trzistu.
+        Misija nema slobodan tekst: pravila citaju samo fokus, pozicije, nagib parametara i težine ciljeva. GM mijenja težine ciljeva, a parametre agent dalje sam pomjera prema tržištu.
       </p>
     </GamePanel>
   );

@@ -26,7 +26,7 @@ function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
       <header className="un-card-head">
         <div>
           <h3>Prilivi u trezor</h3>
-          <p className="ui-muted">Rucni transferi clanica, naplacene takse i novcane kazne.</p>
+          <p className="ui-muted">Ručni transferi članica, naplaćene takse i novčane kazne.</p>
         </div>
         <GameButton variant="primary" aria-expanded={isTransferFormOpen} onClick={() => setIsTransferFormOpen((isOpen) => !isOpen)}>
           {isTransferFormOpen ? 'Zatvori formu' : 'Novi transfer'}
@@ -37,10 +37,10 @@ function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
         <div className="un-action-form-panel">
           <div className="un-inline-form">
             <label>
-              Clanica posiljalac
+              Članica pošiljalac
               <select value={transferDraft.fromStateId}
                 onChange={(event) => setTransferDraft((previous) => ({ ...previous, fromStateId: event.target.value }))}>
-                <option value="">Izaberi clanicu</option>
+                <option value="">Izaberi članicu</option>
                 {unOrganization.memberStates.filter((memberState) => ownsState(memberState.stateId)).map((memberState) => (
                   <option key={memberState.stateId} value={memberState.stateId}>{formatUnEntityOptionLabel(memberState)}</option>
                 ))}
@@ -67,7 +67,7 @@ function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
         ))}
       </div>
 
-      <h4 className="un-section-title">Poslednji prilivi <span>{recentTransfers.length}</span></h4>
+      <h4 className="un-section-title">Posljednji prilivi <span>{recentTransfers.length}</span></h4>
       {recentTransfers.length > 0 ? (
         <ul className="un-ledger">
           {recentTransfers.map((transfer) => (
@@ -85,8 +85,8 @@ function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
         </ul>
       ) : (
         <div className="un-empty-state">
-          <strong>Trezor jos nije primio uplate</strong>
-          <p className="ui-muted">Takse i kazne stizu automatski svakog poteza; rucni transfer se salje iznad.</p>
+          <strong>Trezor još nije primio uplate</strong>
+          <p className="ui-muted">Takse i kazne stižu automatski svakog poteza; ručni transfer se šalje iznad.</p>
         </div>
       )}
     </section>

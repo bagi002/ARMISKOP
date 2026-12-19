@@ -16,7 +16,7 @@ function StatisticsStatesPresets({ simulationId, states, selectedIds, onApply })
     setError('');
     const ids = resolvePresetStateIds(states, preset);
     if (!ids) {
-      setError('Ta konfiguracija nema vise vazecih drzava.');
+      setError('Ta konfiguracija nema više važećih država.');
       return;
     }
     onApply(ids);
@@ -51,7 +51,7 @@ function StatisticsStatesPresets({ simulationId, states, selectedIds, onApply })
                 type="button"
                 className="stats-preset-apply"
                 aria-pressed={active}
-                title={`${preset.stateIds.length} drzava`}
+                title={`${preset.stateIds.length} država`}
                 onClick={() => applyPreset(preset)}
               >
                 <i aria-hidden="true" />
@@ -60,8 +60,8 @@ function StatisticsStatesPresets({ simulationId, states, selectedIds, onApply })
               <button
                 type="button"
                 className="stats-preset-remove"
-                aria-label={`Obrisi konfiguraciju ${preset.name}`}
-                title="Obrisi konfiguraciju"
+                aria-label={`Obriši konfiguraciju ${preset.name}`}
+                title="Obriši konfiguraciju"
                 onClick={() => removePreset(preset)}
               >
                 ×
@@ -87,7 +87,7 @@ function StatisticsStatesPresets({ simulationId, states, selectedIds, onApply })
                 if (event.key === 'Escape') setDraftOpen(false);
               }}
             />
-            <GameButton variant="ghost" disabled={!name.trim() || selectedIds.length === 0} onClick={saveCurrent}>Sacuvaj</GameButton>
+            <GameButton variant="ghost" disabled={!name.trim() || selectedIds.length === 0} onClick={saveCurrent}>Sačuvaj</GameButton>
             <GameButton variant="ghost" onClick={() => { setDraftOpen(false); setError(''); }}>Otkazi</GameButton>
           </span>
         ) : (
@@ -95,10 +95,10 @@ function StatisticsStatesPresets({ simulationId, states, selectedIds, onApply })
             type="button"
             className="stats-chip stats-preset-add"
             disabled={selectedIds.length === 0}
-            title="Sacuvaj trenutno oznacene drzave kao konfiguraciju"
+            title="Sačuvaj trenutno označene države kao konfiguraciju"
             onClick={() => { setDraftOpen(true); setError(''); }}
           >
-            + Sacuvaj izbor
+            + Sačuvaj izbor
           </button>
         )}
       </div>

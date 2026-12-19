@@ -8,7 +8,7 @@
 .state-manage-main,
 .state-manage-side { display: grid; align-content: start; gap: 1rem; min-width: 0; }
 
-/* Kartica kontrolne table u stilu panela igre (REQ-SW-623): tanak okvir, bez zaobljenja, naslov u Oswald fontu. */
+/* Kartica kontrolne table u stilu panela igre (REQ-SW-623): tanak okvir, bez zaobljenja, naslov u fontu naslova. */
 .dash-card,
 .state-dashboard .state-stats-card {
   display: grid;
@@ -25,11 +25,11 @@
   margin: 0;
   color: var(--ui-ink);
   font: 600 1.05rem var(--ui-font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: var(--ui-title-tracking);
+  text-transform: var(--ui-title-case);
 }
 
-.dash-card-meta { color: var(--ui-dim); font: 11px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+.dash-card-meta { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
 .dash-card-action { margin-left: auto; }
 .dash-card-action .ui-button { padding: 0.25rem 0.6rem; font-size: 0.82rem; }
 

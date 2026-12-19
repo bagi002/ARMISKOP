@@ -6,7 +6,7 @@ import { GameButton, GamePanel } from '../../ui';
 function OwnEmbassies({ simulationId, stateId, relations, access, canAct }) {
   const own = relations.filter((entry) => entry.embassy);
   return (
-    <GamePanel chamfered={false} eyebrow={`Ukupno: ${own.length}`} title="Ambasade ove drzave u svijetu">
+    <GamePanel chamfered={false} eyebrow={`Ukupno: ${own.length}`} title="Ambasade ove države u svijetu">
       {own.length ? (
         <ul className="rel-plain">
           {own.map((entry) => (
@@ -25,7 +25,7 @@ function OwnEmbassies({ simulationId, stateId, relations, access, canAct }) {
             </li>
           ))}
         </ul>
-      ) : <p className="rel-dim">Ova drzava nema ambasada. Otvara se iz detalja drzave na tabu Drzave.</p>}
+      ) : <p className="rel-dim">Ova država nema ambasada. Otvara se iz detalja države na tabu Države.</p>}
     </GamePanel>
   );
 }
@@ -37,7 +37,7 @@ function RelationsEmbassies({ simulationId, stateId, record, access, canAct, onC
       <div className="diplomacy-columns">
         <OwnEmbassies simulationId={simulationId} stateId={stateId} relations={record.relations} access={access} canAct={canAct} />
         <HostedEmbassiesCard simulationId={simulationId} embassies={record.hostedEmbassies ?? []}
-          title={access.usesSeats && canAct ? 'Strane ambasade u mojoj drzavi' : `Strane ambasade: ${record.state.name}`} />
+          title={access.usesSeats && canAct ? 'Strane ambasade u mojoj državi' : `Strane ambasade: ${record.state.name}`} />
       </div>
     </div>
   );

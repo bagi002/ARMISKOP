@@ -9,18 +9,18 @@ test('djelimicno prihvacen predlog: dato prije -> poslije i odbijeno', () => {
   const request = { contributionPercent: 15, rules: { ...before, unAllowed: true, universityControl: 'autonomous' } };
   const after = { ...before, contributionPercent: 17, universityControl: 'autonomous' };
   const detail = buildRightsAnswerDetail({ outcome: 'confirmed', request, before, after });
-  assert.equal(detail.headline, 'Predlog prihvacen djelimicno');
+  assert.equal(detail.headline, 'Predlog prihvaćen djelimično');
   assert.deepEqual(detail.granted.map(describeAnswerChange), [
     'Doprinos KF: 20% -> 17% (trazio si 15%)',
     'Univerziteti: Smjernice KF -> Autonomija univerziteta'
   ]);
-  assert.deepEqual(detail.declined.map(describeAnswerDecline), ['Clanstvo u UN: ostaje zabranjeno (trazio si dozvoljeno)']);
+  assert.deepEqual(detail.declined.map(describeAnswerDecline), ['Članstvo u UN: ostaje zabranjeno (trazio si dozvoljeno)']);
 });
 
 test('prihvacen u cjelini i odbijen predlog', () => {
   const request = { contributionPercent: 18, rules: null };
   const accepted = buildRightsAnswerDetail({ outcome: 'confirmed', request, before, after: { ...before, contributionPercent: 18 } });
-  assert.equal(accepted.headline, 'Predlog prihvacen u cjelini');
+  assert.equal(accepted.headline, 'Predlog prihvaćen u cjelini');
   assert.equal(accepted.declined.length, 0);
   const rejected = buildRightsAnswerDetail({ outcome: 'rejected', request, before, after: before });
   assert.equal(rejected.headline, 'Predlog odbijen');

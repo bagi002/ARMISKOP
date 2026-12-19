@@ -11,8 +11,8 @@ const MAX_CHANGES = 5;
 const SKIP_KEYS = new Set(['Enter', 'Escape', ' ']);
 
 const METRICS = Object.freeze([
-  { key: 'startingBudgetEur', label: 'Budzet', unit: 'EUR' },
-  { key: 'territoryKm2', label: 'Teritorija', unit: 'km2' },
+  { key: 'startingBudgetEur', label: 'Budžet', unit: 'EUR' },
+  { key: 'territoryKm2', label: 'Teritorija', unit: 'km²' },
   { key: 'points', label: 'Vojna snaga', unit: 'poena' },
   { key: 'soldierCount', label: 'Vojnici', unit: '' }
 ]);
@@ -41,7 +41,7 @@ function buildTurnChanges(previous, next, scope) {
     .map(({ metric, delta }) => ({ label: metric.label, value: formatDelta(delta, metric.unit), tone: delta > 0 ? 'green' : 'red' }));
   const remaining = new Set(after.map((state) => Number(state.id)));
   before.filter((state) => !remaining.has(Number(state.id)))
-    .forEach((state) => changes.push({ label: 'Drzava nestala', value: state.name, tone: 'red' }));
+    .forEach((state) => changes.push({ label: 'Država nestala', value: state.name, tone: 'red' }));
   return changes.slice(0, MAX_CHANGES);
 }
 
@@ -53,12 +53,21 @@ function buildTurnTransition(previous, next, scope = {}) {
     turnNumber: summary.turnNumber,
     title: `POTEZ ${summary.turnNumber}`,
     subtitle: summary.dateLabel,
-    changes: changes.length ? changes : [{ label: 'Stanje', value: 'bez vecih promjena', tone: 'neutral' }]
+    changes: changes.length ? changes : [{ label: 'Stanje', value: 'bez većih promjena', tone: 'neutral' }]
   };
 }
 
 function isTransitionSkipKey(key) {
   return SKIP_KEYS.has(key);
+}
+
+// Taster na prelaznom ekranu (REQ-SW-1190): 'dismiss' nastavlja, 'ignore' je zadrzan taster, 'hold' (Tab) i 'scroll'
+// zadrzavaju sazetak. Precice pregledaca (F5, Ctrl+R) vracaju null i rade kao inace.
+function resolveTransitionKey({ key, repeat = false, ctrlKey = false, metaKey = false }) {
+  if (SKIP_KEYS.has(key)) return repeat ? 'ignore' : 'dismiss';
+  if (key === 'Tab') return 'hold';
+  if (ctrlKey || metaKey || /^F\d+$/.test(key)) return null;
+  return 'scroll';
 }
 
 export {
@@ -68,5 +77,6 @@ export {
   announceChronicleOpened,
   buildTurnChanges,
   buildTurnTransition,
-  isTransitionSkipKey
+  isTransitionSkipKey,
+  resolveTransitionKey
 };

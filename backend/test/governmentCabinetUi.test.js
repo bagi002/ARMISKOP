@@ -12,7 +12,7 @@ const RECORD = {
   coordination: 1.2,
   posts: [
     { post: 'premier', label: 'Premijer', isPremier: true, holder: null, contribution: null, coordination: null },
-    { post: 'defense', label: 'Ministarstvo odbrane', isPremier: false, holder: HOLDER, contribution: { strength: 0.5, matching: true, effectText: 'Odrzavanje vojske -8%' } },
+    { post: 'defense', label: 'Ministarstvo odbrane', isPremier: false, holder: HOLDER, contribution: { strength: 0.5, matching: true, effectText: 'Održavanje vojske -8%' } },
     { post: 'finance', label: 'Ministarstvo finansija', isPremier: false, holder: null, contribution: null }
   ],
   managed: { premier: false, defense: true, finance: true },
@@ -29,7 +29,7 @@ test('kabinet: premijer odvojeno, inicijali, kompetencija kao traka, prazno mjes
   assert.equal(defense.initials, 'AP');
   assert.deepEqual(defense.competence, { percent: 60, text: '6/10' });
   assert.equal(defense.style, 'Perk Logisticar');
-  assert.equal(defense.effect, 'Odrzavanje vojske -8%');
+  assert.equal(defense.effect, 'Održavanje vojske -8%');
   assert.equal(defense.control, null, 'bez GM nema oznake AI/igrac');
   assert.equal(finance.vacant, true);
   assert.equal(finance.competence, null);
@@ -37,7 +37,7 @@ test('kabinet: premijer odvojeno, inicijali, kompetencija kao traka, prazno mjes
 
   const gm = ui.buildCabinet(RECORD, { showControl: true });
   assert.equal(gm.ministers[0].control.label, 'AI vodi');
-  assert.equal(gm.premier.control.label, 'Igrac');
+  assert.equal(gm.premier.control.label, 'Igrač');
 });
 
 test('pokazatelji kabineta: popunjenost, koordinacija, odluke i resori pod mandatom', () => {
@@ -49,19 +49,19 @@ test('pokazatelji kabineta: popunjenost, koordinacija, odluke i resori pod manda
   assert.equal(kpis.managed.value, '2/3');
 });
 
-test('kartica odluke: predlagac sa imenom nosioca, posljedica po vrsti i rok', () => {
+test('kartica odluke: predlagač sa imenom nosioca, posljedica po vrsti i rok', () => {
   const card = ui.describePendingDecision({ id: 1, post: 'defense', kind: 'unknown', summary: 'Kupi 10 tenkova', expiresTurn: 5 }, RECORD);
   assert.equal(card.title, 'Kupi 10 tenkova');
   assert.equal(card.proposer, 'Ministarstvo odbrane · Ana Petrovic');
-  assert.match(card.consequence, /izvrsava pri obracunu/);
-  assert.deepEqual(card.deadline, { text: 'Rok: jos 1 potez (potez 5)', urgent: false });
+  assert.match(card.consequence, /izvršava pri obračunu/);
+  assert.deepEqual(card.deadline, { text: 'Rok: još 1 potez (potez 5)', urgent: false });
   const urgent = ui.describePendingDecision({ id: 2, post: 'finance', kind: 'confederation_rights_demand', summary: '', expiresTurn: 4 }, RECORD);
   assert.equal(urgent.proposer, 'Ministarstvo finansija · v.d.');
   assert.equal(urgent.deadline.urgent, true);
   assert.match(urgent.consequence, /kontrom/);
 });
 
-test('vremenska linija resora: izmjene smjernica i rijesene odluke samo te funkcije, najnovije prvo', () => {
+test('vremenska linija resora: izmjene smjernica i riješene odluke samo te funkcije, najnovije prvo', () => {
   const timeline = ui.buildMinistryTimeline({
     post: 'defense',
     changes: [{ id: 1, turnNumber: 2, optionKey: null, actor: 'gm', changes: [] }],
@@ -77,20 +77,20 @@ test('vremenska linija resora: izmjene smjernica i rijesene odluke samo te funkc
   assert.equal(timeline[1].tag, 'Smjernica');
 });
 
-test('poredjenje kandidata: snaga u procentima, traka prema najboljem i razlika prema sadasnjem nosiocu', () => {
+test('poređenje kandidata: snaga u procentima, traka prema najboljem i razlika prema sadasnjem nosiocu', () => {
   const ranked = [
     { candidate: { id: 1, perkLevel: 8 }, strength: 0.8, matching: true },
     { candidate: { id: 2, perkLevel: 3 }, strength: 0.4, matching: false }
   ];
   const rows = ui.buildCandidateRows(ranked, RECORD.posts[1]);
   assert.deepEqual(rows.map((row) => [row.strengthPercent, row.barPercent, row.deltaText, row.isBest]), [
-    [80, 100, '+30% od sadasnjeg', true],
-    [40, 50, '−10% od sadasnjeg', false]
+    [80, 100, '+30% od sadašnjeg', true],
+    [40, 50, '−10% od sadašnjeg', false]
   ]);
   assert.equal(ui.buildCandidateRows(ranked, RECORD.posts[2])[0].deltaText, 'popunjava prazno mjesto');
 });
 
-test('nacrt rekonstrukcije oznacava izabrana mjesta bez diranja ostalih (REQ-SW-917)', () => {
+test('nacrt rekonstrukcije označava izabrana mjesta bez diranja ostalih (REQ-SW-917)', () => {
   const cabinet = ui.buildCabinet(RECORD, { showControl: false });
   const target = cabinet.ministers.find((seat) => !seat.vacant);
   const other = cabinet.ministers.find((seat) => !seat.vacant && seat.key !== target.key);

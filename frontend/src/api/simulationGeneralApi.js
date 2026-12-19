@@ -11,7 +11,7 @@ async function addGeneralGoal(simulationId, armyId, goal) {
   return requestWarApi(`${generalPath(simulationId, armyId)}/goals`, {
     method: 'POST',
     body: goal,
-    fallbackMessage: 'Dodavanje cilja nije uspelo.'
+    fallbackMessage: 'Dodavanje cilja nije uspjelo.'
   });
 }
 
@@ -19,7 +19,7 @@ async function updateGeneralGoal(simulationId, armyId, goalId, params) {
   return requestWarApi(`${generalPath(simulationId, armyId)}/goals/${goalId}`, {
     method: 'POST',
     body: { params },
-    fallbackMessage: 'Izmena cilja nije uspela.'
+    fallbackMessage: 'Izmjena cilja nije uspjela.'
   });
 }
 
@@ -27,14 +27,14 @@ async function moveGeneralGoal(simulationId, armyId, goalId, direction) {
   return requestWarApi(`${generalPath(simulationId, armyId)}/goals/${goalId}/move`, {
     method: 'POST',
     body: { direction },
-    fallbackMessage: 'Promena prioriteta nije uspela.'
+    fallbackMessage: 'Promjena prioriteta nije uspjela.'
   });
 }
 
 async function deleteGeneralGoal(simulationId, armyId, goalId) {
   return requestWarApi(`${generalPath(simulationId, armyId)}/goals/${goalId}`, {
     method: 'DELETE',
-    fallbackMessage: 'Brisanje cilja nije uspelo.'
+    fallbackMessage: 'Brisanje cilja nije uspjelo.'
   });
 }
 

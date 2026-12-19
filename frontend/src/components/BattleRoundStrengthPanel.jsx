@@ -79,7 +79,7 @@ function BattleRoundStrengthPanel({ comparison, attackerName, defenderName }) {
         emptyTitle="Nema podataka o snazi"
       />
       <p className="round-strength-note">
-        Avioni dijele napad između vazdušnih i kopnenih ciljeva srazmerno HELTH-u protivničkih aviona i helikoptera
+        Avioni dijele napad između vazdušnih i kopnenih ciljeva srazmjerno HELTH-u protivničkih aviona i helikoptera
         u odnosu na sve njegove ciljeve.
         PVO napada samo avione i helikoptere. Odbrana postepeno ublažava štetu;
         kopneno utvrđenje važi za stranu na sopstvenoj teritoriji.

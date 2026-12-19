@@ -1,6 +1,6 @@
 import { assessSecessionWar } from './independenceWarPolicy.js';
 
-// Politika proglasenja nezavisnosti i odgovora konfederacije (REQ-SW-523..526, REQ-SW-530).
+// Politika proglasenja nezavisnosti i odgovora konfederacije (REQ-SW-523..526, REQ-SW-1120).
 const INDEPENDENCE_STATUS = Object.freeze({
   AWAITING: 'awaiting_response',
   WAR: 'war',
@@ -16,7 +16,7 @@ const SECESSION_SPLIT_BONUS_PERCENT = 10;
 function withSecessionSplitBonus(percent) {
   return Math.min(100, Math.max(0, Number(percent) || 0) + SECESSION_SPLIT_BONUS_PERCENT);
 }
-// Istek prolaza nezavisnosti (REQ-SW-530): bilo 50%, sa bonusom 60%.
+// Istek prolaza nezavisnosti (REQ-SW-1120): bilo 50%, sa bonusom 60%.
 const EXPIRY_SPLIT_PERCENT = withSecessionSplitBonus(50);
 // KF se otcjepljenju opire jace nego ustupcima (REQ-SW-745): rat vec ispod -10, osim kada je
 // clanica dovoljno jaka da je rat preskup (warThresholdShift iz memberLeveragePolicy spusta prag).

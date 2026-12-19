@@ -114,22 +114,38 @@ HomePage -> ApiClient: fetchSimulations()
 ApiClient -> Backend: GET /api/simulations
 Backend --> ApiClient: Lista (mode, currentYear, currentMonth, turnNumber, stateCount)
 ApiClient --> HomePage: Lista
-HomePage -> HomePage: pickContinueSimulation(lista, localStorage last-simulation-id)
+HomePage -> HomePage: pickContinueSimulation(SP/MP iz liste, localStorage last-simulation-id)
 HomePage -> HomePage: buildMainMenuItems(): Nastavi (ako postoji) / Nova igra / Ucitaj partiju / Editor mapa (uskoro) / Podesavanja
 HomePage --> User: Meni + brifing posljednje partije (ili "Jos nema partija")
 User -> HomePage: Strelice / mis biraju stavku (moveMenuSelection preskace neaktivne)
 User -> HomePage: Enter ili klik na "Nova igra"
-HomePage --> User: Ekran "Nova igra": 4 plocice modova (Single player i Multiplayer sa AI drzavama "Uskoro")
-User -> HomePage: Enter ili klik na plocicu GM / GM multiplayer (danasnji multiplayer)
+HomePage --> User: Ekran "Nova igra": SP i MP dostupni, GM modovi "Uskoro"
+User -> HomePage: Enter ili klik na plocicu Single player / Multiplayer
 HomePage -> Router: Navigacija ka /simulations/new?mode=<mod>
-Router -> CreatePage: useMultiplayerCreation preuzima ?mode= kao pocetni tip simulacije
+Router -> CreatePage: useNewGameWizard preuzima ?mode= samo za dostupan SP/MP
 User -> HomePage: Esc
 HomePage --> User: Povratak u glavni meni
 User -> HomePage: "Podesavanja" -> Tema
 HomePage -> HomePage: applyVisualTheme(standard | pink)
 User -> HomePage: "Nastavi"
 HomePage -> Router: Navigacija ka /simulations/{id}
-Router -> Router: AppLayout.rememberLastSimulation(id)
+Router -> Router: GameShell pamti id i mod poslije ucitavanja, samo SP ili obicni MP
+
+' REQ-SW-959: glavni meni u Atlasu, pregled posljednje partije i smanjeno kretanje (#482)
+HomePage -> HomePage: summarizeContinueState(lista, last-simulation-id): simulation, pausedCount, totalCount
+HomePage -> HomePage: resolveMenuBriefing(): loading | error | first | paused | ready
+alt greska liste
+  HomePage --> User: "Spisak partija nije ucitan" + Pokusaj ponovo (meni ostaje) + Ucitaj partiju
+else prvi ulazak (nema partija)
+  HomePage --> User: "Prva partija", izabrana stavka Nova igra
+else samo GM partije
+  HomePage --> User: Bez Nastavi; broj pauziranih GM partija i put do Ucitaj partiju
+else posljednja SP/MP partija
+  HomePage --> User: Ime, mod, mapa, potez, datum, drzave; MP: Nastavljas kao <igrac> (readSeat) ili izbor pri ulasku
+end
+User -> HomePage: Podesavanja -> Kretanje: Smanjeno (i u meniju pauze)
+HomePage -> HomePage: applyMotionPreference(reduced): html[data-motion], localStorage armiskop.motion
+note over HomePage : REQ-SW-1192: tutorijal, knjiga u Ekonomiji i istaknuti grad zovu scrollToElement ->\nisMotionReduced() ? 'instant' : 'smooth', isti krajnji polozaj
 
 User -> HomePage: "Ucitaj partiju"
 HomePage -> Router: Navigacija ka /simulations
@@ -723,7 +739,7 @@ UnComplianceRepository -> StateIncomeRepository: loadStateTurnIncomes (procena i
 UnComplianceRepository -> TerritoryIncomePolicy: Osnovica = bruto prihod poteza; procena = osnovica * zbirni procenat / 100
 UnComplianceRepository --> UnReadRepository: Efektivna ogranicenja, zbir redovnih/dodatnih taksi, bruto osnovica, pragovi i prekrsaji sa nazivom rezolucije
 UnReadRepository --> SimulationService: UN snapshot (trezor iz budzeta UN entiteta + prag vecine + tabla nadzora)
-note over UnPage: Hronologija UN se gradi na klijentu (buildUnTimeline) iz membershipEvents, membershipRequests, resolutions (created/decided/revoked datumi) i imfLoans; najnovije prvo, filteri Sve/Clanstvo/Rezolucije/MMF
+note over UnPage: Hronologija UN se gradi na klijentu (buildUnTimeline) iz membershipEvents, membershipRequests, resolutions (created/decided/revoked datumi) i imfLoans; najnovije prvo, filteri Sve/Članstvo/Rezolucije/MMF (tekst sa dijakriticima, REQ-SW-1222); tekst budžeta, kredita i direktive ministra takođe sa dijakriticima (REQ-SW-1226); Knjiga države, vojni budžeti, mandat i UN bez ostataka ASCII teksta, a test prolazi kroz sav frontend/src (REQ-SW-1230); preostali tekst za igrača u cijelom frontend/src i serverskim porukama takođe (REQ-SW-1233); ostatak serverskih poruka i shared teksta takođe, klijent poredi i stari oblik iz baze (REQ-SW-1239)
 SimulationService --> Backend: Simulacija + UN podaci
 Backend --> ApiClient: 200 OK + data
 ApiClient --> UnPage: UN snapshot
@@ -1745,6 +1761,31 @@ Board225 -> Bottle225 : market.categories[c].supply
 Bottle225 --> Board225 : nestasica -> usko grlo odmah, pokrivenost 0.5 / 0.75
 Board225 -> Board225 : REQ-SW-236 privlacnost ulaska: nestasica = max(cene, supply); producers = 0 -> konkurencija 1
 Board225 -> Board225 : REQ-SW-237 ispraznjena kategorija -> ENTER_CATEGORY korist +0,1 rast, +0,1 profit
+== REQ-SW-1197: nepoznata adresa (#570) ==
+actor "Igrac" as Player1197
+participant "Router (App)" as Router1197
+participant "RouteNotFound" as Missing1197
+Player1197 -> Router1197 : otvara /simulations/{id}/<nepoznato> ili /<nepoznato>
+Router1197 -> Missing1197 : rezervna ruta u AppLayout (adresa ostaje)
+alt u partiji
+  Missing1197 --> Player1197 : ljuska igre + "Ova stranica ne postoji" + Nazad na Središte
+else izvan partije
+  Missing1197 --> Player1197 : okvir menija + "Ova stranica ne postoji" + Glavni meni
+end
+== REQ-SW-1206: greška prikaza (#579) ==
+actor "Igrac" as Player1206
+participant "GameContentBoundary" as Boundary1206
+participant "Ekran (Outlet)" as Screen1206
+Player1206 -> Screen1206 : otvara ekran partije
+Screen1206 -> Boundary1206 : izuzetak tokom renderovanja
+Boundary1206 --> Player1206 : "Ovaj ekran se nije prikazao" (HUD, traka i Podrška ostaju)
+alt Pokušaj ponovo
+  Boundary1206 -> Screen1206 : ponovni prikaz
+else drugi ekran ili Nazad na Središte
+  Boundary1206 -> Boundary1206 : nova adresa (resetKey) briše grešku
+  Boundary1206 -> Screen1206 : novi ekran
+end
+note over Boundary1206 : izvan partije: AppCrashBoundary -> "Prikaz igre nije uspio", Pokušaj ponovo / Glavni meni
 == REQ-SW-572: ljuska partije ==
 actor "Igrac" as Player572
 participant "GameShell" as Shell572
@@ -1869,6 +1910,14 @@ note over Board639
   Izvor istine: GitHub Issues.
   Legacy move/note/resolve samo za staru MD arhivu.
 end note
+
+== REQ-SW-1199: jezik dokumenta za čitač ekrana (#572) ==
+actor "Čitač ekrana" as Reader1199
+participant "index.html (lang=sr-Latn)" as Html1199
+participant "Meni / HUD / portal dijaloga" as Ui1199
+Reader1199 -> Html1199 : čita jezik dokumenta
+Html1199 -> Ui1199 : portali u document.body nasljeđuju sr-Latn
+Ui1199 --> Reader1199 : srpski izgovor kontrola i poruka
 
 == REQ-SW-571 / REQ-SW-618 / REQ-SW-620: dizajn sistem (tokeni --ui-*, LoadingState/ErrorState, DataTable) ==
 actor "Igrac" as Player571
@@ -2069,6 +2118,21 @@ EduApi244 -> UniWorldSvc254 : getSimulationUniversitiesRecord
 UniWorldSvc254 -> Db244 : simulation_universities + gradovi + drzave + broj aktivnih diplomaca
 UniWorldSvc254 --> UniWorld254 : universities, states, summary (zatvoren: bez odrzavanja i diplomaca)
 User -> UniWorld254 : klik na univerzitet -> /cities/:cityId?tab=universities&university=:id
+' REQ-SW-1070..1074 (#488): Atlas imenik univerziteta i inženjera
+participant "educationDirectoryUi" as EduDir488
+participant "CityUniversitiesTab" as CityUni488
+User -> UniWorld254 : pretraga, filter ili klik na zaglavlje (?q=&state=&profile=&sort=&dir=)
+UniWorld254 -> EduDir488 : withParam / withSort / toggleSort (replace, ostali parametri ostaju)
+EduDir488 --> UniWorld254 : nova adresa; tabela i kartice dijele isto sortiranje
+UniWorld254 --> User : broj "N od M", aktivni filteri i "Poništi filtere"
+User -> UniWorld254 : otvara univerzitet
+UniWorld254 -> CityUni488 : /cities/:cityId?tab=universities&university=:id&from=<imenik sa filterima>
+CityUni488 -> CityUni488 : resolveDirectoryReturnPath (samo ista partija)
+User -> CityUni488 : "Nazad na univerzitete"
+CityUni488 -> UniWorld254 : obnova filtera i sortiranja iz adrese
+note over UniWorld254, CityUni488 : REQ-SW-1194: link samo za svoj grad ili grad članice moje konfederacije, ostalo "Samo pregled";\npovratak na imenik je i u zaglavlju grada (sve kartice) i na grešci učitavanja grada
+User -> UniWorld254 : greška učitavanja -> "Pokušaj ponovo" (reload)
+note over UniWorld254 : REQ-SW-1221: registar gradova (Moji gradovi, kartica Gradovi) koristi isto pravilo;\ngrad članice konfederacije koju igrač vodi otvara se sa ?payer=confederation
 ' REQ-SW-255: stranica drzave
 participant "SimulationStatePage" as StatePage255
 participant "stateAlertsUi" as StateAlerts255
@@ -2435,6 +2499,7 @@ MinUi312 -> MinService312 : GET directives/:ministry
 MinService312 -> MinService312 : projectMinistryInput: kasa = sada + deo ocekivanog prihoda za kasu ministarstva (potNow, potIncoming)
 MinService312 --> MinUi312 : mandat, ulaz planera (gradovi, fabrike / infrastruktura / univerziteti, kasa posle priliva, odrzavanje), ministar, izvestaji
 MinUi312 -> MinPlanner312 : planMinistry(ministry, ulaz, nacrt) - sledeci potez uzivo pri svakoj izmeni u karticama Pregled / Ciljevi / Novac / Gradovi (traka na dnu)
+note over MinUi312 : REQ-SW-1220: kartice su GameTabs (strelice, Home, End) sa panelima;\npromjena kartice samo skriva panel, nacrt i pretraga gradova ostaju
 MinUi312 -> MinService312 : POST directives/:ministry (Sacuvaj kada ima izmena)
 MinUi312 -> GovUi308 : reload (oznaka Upravlja)
 MinTurnRepo312 -> MinTurnRepo312 : applyTurnStateBudgetMutations (teritorija, krediti, UN)
@@ -2650,6 +2715,7 @@ Pending378 -> Pending378 : izvrsilac vrste (SAVEPOINT); greska -> failed sa razl
 Turn349 -> Pending378 : expirePendingDecisions (expires_turn < novi potez; REQ-SW-534)
 participant "DecisionDossier (ladica depesa, REQ-SW-575)" as PendingQueue534
 Turn349 -> PendingQueue534 : posle poteza GET pending-decisions/open
+note right of PendingQueue534: Istovremeni pozivi dijele jedan zahtjev u letu, a servis samo čita bez sinhronizacije gradova (REQ-SW-1235)
 PendingQueue534 -> Pending378 : confirm|reject|war|peaceful | defer (expires = turn+1)
 PendingQueue534 -> PendingQueue534 : jedna odluka po modalu dok red nije prazan
 MinTurn312 -> MinTurn312 : ukljucena opcija radi i bez ministra (v.d.), izvjestaj bez nosioca
@@ -3243,6 +3309,19 @@ group REQ-SW-540 air context rebase
   Frontend -> Frontend : preferCity dok je selekcija samo avijacija
 end
 
+' REQ-SW-1000..1002: formacija sa avijacijom — rebaziranje (Issue #504)
+group REQ-SW-1000 formation air rebase
+  Frontend -> Frontend : summarizeAirSelection(nodes, commandable)\nformacija: air / mixed / ground po svojim jedinicama
+  alt samo avijacija (npr. vazduhoplovna brigada)
+    Frontend -> Frontend : isAirOnly: desni klik na svoj grad/bazu -> Rebaziraj ovdje
+  else mjesovita formacija (hasAir)
+    Frontend -> Frontend : Kreni ovdje / Napadni + Rebaziraj avijaciju ovdje
+  end
+  Frontend -> Backend : POST .../groups/:holdingId/order { type: rebase, targetCityId | targetBaseId }
+  Backend -> Backend : pickMovers(rebase): samo avijacija formacije dobija novu bazu
+  Backend -> Frontend : jedinice mape; kopnene zadržavaju svoje naređenje
+end
+
 ' REQ-SW-542: osnivanje novog grada
 group REQ-SW-542 found city
   Frontend -> Frontend : StateManageTab -> FoundCityCard / FoundCityModal\n(ime + klik na PeaceTerritoryMap)
@@ -3275,8 +3354,8 @@ group REQ-SW-545 ai play
   Backend -> Backend : assignSectors: sort by deficit first
 end
 
-' REQ-SW-715: napetost racuna snagu konfederacije mete
-group REQ-SW-715 war tension federation bloc
+' REQ-SW-1122: napetost racuna snagu konfederacije mete
+group REQ-SW-1122 war tension federation bloc
   Backend -> Backend : resolveBlocStateIds(meta) -> KF + clanice
   Backend -> Backend : coalitionRatio/frontRatio: snaga bloka mete
   Backend -> Backend : listTargets: iskljuci istu KF / KF-clanica
@@ -3410,7 +3489,7 @@ end
 ' REQ-SW-502: Raspored preko celog prostora, upravljanje cvorom desnim klikom
 group REQ-SW-502 upravljanje cvorom
   Frontend -> Frontend : ArmyOrgChart onContextMenu -> onNodeMenu(nodeId)
-  Frontend -> Frontend : ArmyStructureView: selectNode + ArmyNodePopup (GameModal side)
+  Frontend -> Frontend : ArmyStructureView: selectNode + fokus na ArmySelectedUnitPanel (REQ-SW-957; ranije GameModal side)
   Frontend -> Frontend : side backdrop pointer-events none -> pod-kartice klikabilne
   Frontend -> Frontend : useDragScroll pan; window pointerup/cancel/blur cisti capture
   Frontend -> Frontend : army action modali zadrzavaju onClose i dok isSaving
@@ -3728,7 +3807,18 @@ participant "GameShell + useSeatTurnRefresh" as Shell577
 participant "Backend" as Api577
 participant "TurnTransition" as Transition577
 participant "Hronika + ladica depesa" as After577
+loop REQ-SW-1209: najvise jedan zahtjev u letu, naredni 4 s poslije zavrsetka
+  Provider577 -> Api577 : GET multiplayer/status
+  alt odgovor
+    Api577 --> Provider577 : stanje; "Veza je prekinuta" nestaje
+  else greska ili 15 s bez odgovora
+    Provider577 -> Shell577 : connectionError; posljednje stanje i mjesto ostaju
+  else odgovor na radnju (npr. spremnost) ili promjena partije
+    Provider577 -> Provider577 : prekini zahtjev u letu, stariji odgovor se ne racuna
+  end
+end
 Provider577 -> Shell577 : turnChanged (novi turnNumber)
+note over Provider577, Shell577 : REQ-SW-1213: kontrola poteza je zauzeta ("Učitavanje poteza…") do acknowledgeTurn;\nklik, Enter i razmak ne salju potez
 Shell577 -> Provider577 : reloadOwnership()
 Shell577 -> Api577 : GET /api/simulations/{id}
 Api577 --> Shell577 : svjeza simulacija
@@ -3736,10 +3826,15 @@ Shell577 -> Transition577 : buildTurnTransition(stara, nova, moje drzave)
 Shell577 -> Shell577 : replace(simulacija), contentKey + 1 (ruta, sjediste, inbox ostaju)
 Shell577 -> Provider577 : acknowledgeTurn()
 Shell577 -> After577 : announceTurnAdvanced -> hronika i red odluka se otvaraju
-alt greska ucitavanja
-  Shell577 -> Shell577 : potez nepotvrdjen, banner "Osvezi odmah" -> TURN_REFRESH_EVENT -> ponovni pokusaj
+alt greska ucitavanja ili 30 s bez odgovora (REQ-SW-1213)
+  Shell577 -> Shell577 : potez nepotvrdjen, banner "Osvjezi odmah" ili kontrola "Ucitaj novi potez" -> TURN_REFRESH_EVENT -> ponovni pokusaj
 end
-Transition577 -> Transition577 : 2,6 s ili Enter/Esc/klik -> zatvori
+Transition577 -> Transition577 : fokus na "Nastavi" (REQ-SW-1190)
+opt Tab, strelica ili druga tipka
+  Transition577 -> Transition577 : zadrzi sazetak, bez automatskog zatvaranja
+end
+Transition577 -> Transition577 : 2,6 s ili Nastavi/Enter/Esc/klik -> zatvori (taster ne stize do kontrole poteza)
+Transition577 -> Shell577 : fokus otvaracu, a ako ga vise nema, sadrzaju partije
 
 
 == REQ-SW-578: katalog mapa ==
@@ -3773,6 +3868,9 @@ participant "templateCreationService" as Service579
 participant "createSimulationRecord" as Record579
 participant "vojske + bootstrapAiState" as Prepare579
 Player579 -> Wizard579 : Mod (ili ?mode= / ?map= sa kataloga)
+alt ?mode= pauziran, stari ili nepoznat
+  Wizard579 --> Player579 : Prikazi izbor SP/MP uz poruku, GM modovi Uskoro
+end
 alt ?map=<id> (REQ-SW-605)
   Wizard579 -> Maps579 : GET /api/maps/:id unaprijed
   alt dostupna mapa
@@ -3784,9 +3882,10 @@ else bez ?map=
   Wizard579 -> Maps579 : katalog + sablon izabrane mape
   Wizard579 -> Wizard579 : comingSoon -> isti prikaz kartice i trake kao u katalogu
 end
-Player579 -> Wizard579 : Drzave: KF ili republika (sN / sNmM) ili drzava; rucno/Full AI u GM (REQ-SW-612)
+Player579 -> Wizard579 : Drzave: KF ili republika (sN / sNmM) ili drzava u SP/MP (REQ-SW-612)
 Wizard579 -> Wizard579 : validateOwnershipControl (isto kao backend)
 Player579 -> Wizard579 : Brifing: ime, godina -> Kreiraj
+Wizard579 -> Wizard579 : potvrdi da je mode dostupan
 Wizard579 -> Create579 : { mode, mapTemplateId, players, stateControl: { s0, s0m2, ... } }
 Create579 -> Service579 : createSimulationFromTemplate
 Service579 -> Service579 : sablon (nepoznat -> 400), validateStateControl
@@ -3816,13 +3915,46 @@ participant "HUD: Zavrsi potez" as End580
 participant "POST /multiplayer/ready" as Ready580
 participant "multiplayerTurnService" as Turn580
 Player580 -> Provider580 : otvara SP partiju
-Provider580 -> Provider580 : resolveAutoSeat -> writeSeat (bez pickera)
-Player580 -> End580 : klik ili Enter / razmak
-End580 -> Ready580 : ready jedinog igraca
+Provider580 -> Provider580 : resolveAutoSeat -> claimSeat(force) -> writeSeat (bez pickera; greska: REQ-SW-962)
+opt fokus je na redu tabele ili drugoj kontroli (REQ-SW-1184)
+  Player580 -> Player580 : Enter bira ili otvara red (preventDefault); isEndTurnEvent = false, potez se ne salje
+end
+Player580 -> End580 : klik ili Enter / razmak na praznoj radnoj povrsini
+End580 -> Ready580 : ready jedinog igraca { expectedTurnNumber }
+opt potez je vec obracunat (REQ-SW-1213)
+  Ready580 --> End580 : 409 turn_already_processed -> novi status -> ucitavanje, bez novog obracuna
+end
 Ready580 -> Turn580 : svi spremni -> loadDefaultBattleRounds -> executeSimulationNextTurnRecord
 Turn580 --> End580 : status sa novim potezom
 End580 -> Provider580 : setStatus -> turnChanged -> meko osvjezavanje (REQ-SW-577)
 
+
+== REQ-SW-953: okvir partije, izabrana drzava i spremnost ==
+actor "Igrac" as Player953
+participant "GameShell + GameHud" as Shell953
+participant "useActiveState" as Active953
+participant "MultiplayerReadyButton / EndTurnButton" as Turn953
+participant "Backend" as Api953
+Shell953 -> Active953 : pathname, ownedStates
+Active953 --> Shell953 : otvorena svoja drzava, zapamceni izbor ili prva
+Shell953 -> Shell953 : budzet izabrane drzave, "Moja drzava" vodi na nju
+opt uvecanje pregledaca, sirina do 1240 px (REQ-SW-1189)
+  Shell953 -> Shell953 : HUD u dva reda, --gs-hud-height 100 px -> paneli, traka i fokus ispod HUD-a
+end
+Player953 -> Shell953 : izbor druge svoje drzave
+Shell953 -> Active953 : /states/:id -> zapamti izbor za partiju
+alt obicni MP
+  Player953 -> Turn953 : Spreman za potez
+  Turn953 -> Api953 : POST /multiplayer/ready
+  Api953 --> Turn953 : status -> "Spremni 2 od 4" i "Povuci spremnost"
+else SP
+  Player953 -> Turn953 : Zavrsi potez (klik, Enter, razmak)
+  Turn953 -> Api953 : POST /multiplayer/ready
+  opt obracun nije uspio
+    Api953 --> Turn953 : greska; isto dugme ponavlja zahtjev
+  end
+end
+Turn953 -> Turn953 : processing -> "Obrada poteza…" + ekran obrade
 
 == REQ-SW-581: GM multiplayer (regresija) ==
 actor "Ana" as Ana581
@@ -3863,7 +3995,7 @@ end
 B583 -> Seat583 : GET seats
 Seat583 --> B583 : Ana: Zauzeto (aktivan prije 3 s)
 B583 -> Seat583 : POST seats/Ana/claim
-Seat583 --> B583 : 409 seat_busy -> "Ipak udji?"
+Seat583 --> B583 : 409 seat_busy -> potvrda "Preuzmi mjesto"
 B583 -> Seat583 : POST claim { force: true }
 A583 -> Seat583 : GET status
 Seat583 --> A583 : seat.state = busy -> povratak na izbor sa porukom
@@ -3881,12 +4013,29 @@ B584 --> F584 : partije po lastPlayedAt (mapName, players)
 F584 -> F584 : readSeat -> "Nastavi kao Ana"
 P584 -> F584 : Enter
 F584 -> B584 : GET /simulations/:id + GET multiplayer/command-summary + chronicle latest
-B584 --> F584 : drzave, counts, ratovi, depese
+F584 -> B584 : uz sazetak: GET pending-decisions/open + wars (bez njih ostaju brojevi, REQ-SW-954)
+F584 --> P584 : Ucitavanje odluka i ponuda; vijesti se ucitavaju nezavisno
+alt Uspjesan sazetak za trenutnu partiju i sjediste
+  B584 --> F584 : drzave, counts, ratovi, depese
+  F584 --> P584 : Za ovaj potez: redovi sa drzavom i rokom ili stvarno prazno stanje
+else Neuspjeh ucitavanja
+  B584 --> F584 : Greska
+  F584 --> P584 : Sazetak nije dostupan; Ponovi ucitavanje
+  P584 -> F584 : Ponovi ucitavanje
+  F584 -> B584 : GET multiplayer/command-summary
+end
 note over B584 : GM (bez sjedista): command-summary = prazan sazetak 200; bez igraca u seats modu = 403
-F584 --> P584 : Srediste: plocice, Moja drzava, objasnjenje moda (dok se ne zatvori)
-P584 -> F584 : dugme za potez u hero-u (HUD ga na Sredistu ne prikazuje)
+opt poslije reda zadataka (uspjeh ili greska)
+  F584 -> B584 : GET /map (ako nema zapisa mladjeg od 1 min) + GET finances izabrane drzave
+  B584 --> F584 : zapis mape sa maglom rata, budzet poslije obracuna
+  F584 --> P584 : sazeta karta i budzet uz naslov
+end
+P584 -> F584 : red zadatka
+F584 --> P584 : dosije odluke ili ponude, bocni panel predloga, /wars/:id?tab=negotiations ili /wars/:id
+F584 --> P584 : objasnjenje moda ispod (dok se ne zatvori)
+P584 -> F584 : kontrola poteza u HUD-u, kao na svim ekranima (REQ-SW-953)
 F584 -> B584 : ready / next-turn -> last_turn_at = sada
-note over F584 : Igrac: plocice i panel mojih drzava prvi, top liste samo u GM-u (REQ-SW-602)
+note over F584 : Igrac: izabrana drzava i zadaci prvi; plocice svijeta i top liste samo u GM-u (REQ-SW-602, REQ-SW-954)
 P584 -> F584 : "Moja drzava" (meni ili drzava na panelu Sredista) (REQ-SW-613)
 F584 -> F584 : /states/<prva moja drzava> (/my-state samo preusmjerava)
 F584 -> B584 : GET ekonomija drzave + command-summary (traka igraca)
@@ -3939,10 +4088,29 @@ else jedinice prikazane
 end
 P586 -> V586 : klik na drzavu / grad
 V586 --> P586 : plutajuci panel (Otvori drzavu / Otvori grad za vlasnika)
+V586 -> V586 : Zapisi vidljivi izbor, sloj i kameru u URL mape
+P586 -> V586 : Otvori puni detalj
+V586 --> P586 : Detalj sa internom povratnom adresom iste partije
+P586 -> V586 : Nazad na mapu
+V586 -> V586 : Provjeri izbor u trenutnoj sceni i primijeni kameru
+V586 --> P586 : Mapa sa panelom ako je entitet jos vidljiv
 P586 -> V586 : Esc
-V586 -> V586 : resolveEscapeAction -> zatvori panel (dogadjaj zaustavljen)
+V586 -> V586 : resolveMapEscape -> zatvori samo najgornji sloj (dogadjaj zaustavljen)
 P586 -> V586 : Esc (nista otvoreno)
 V586 -> S586 : dogadjaj prolazi -> meni pauze
+
+== REQ-SW-955: alati, legenda i desni detalj ==
+P586 -> V586 : izaberi jedinicu
+V586 --> P586 : desni detalj u Stabu; mapa, alati i legenda ostaju u Atlasu
+P586 -> V586 : Pronađi
+V586 --> P586 : pretraga pokriva detalj (scena i platno se ne mijenjaju)
+P586 -> V586 : Esc
+V586 --> P586 : pretraga zatvorena, detalj jedinice opet vidljiv
+alt mapa nije učitana
+  V586 --> P586 : ErrorState: Pokušaj ponovo / Nazad na Središte
+else partija bez mape
+  V586 --> P586 : Napravi mapu / Nazad na Središte
+end
 
 
 
@@ -3968,6 +4136,16 @@ C588 --> P588 : ConfirmDialog (Enter potvrdi / Esc odustani)
 P588 -> C588 : Potvrdi
 C588 --> V588 : true
 V588 -> B588 : raspustanje jedinice
+== REQ-SW-1198: otkaz ugovora i brisanje države (#571) ==
+P588 -> V588 : Otkaži ostatak (ugovor) / Obriši državu
+V588 -> C588 : await confirm(describeContractCancel | describeStateDelete)
+C588 --> P588 : posljedica i naknada, crveni ton
+alt Odustani / Esc
+  C588 --> V588 : false -> bez zahtjeva, fokus na dugme
+else potvrda
+  V588 -> B588 : POST /contracts/:id/cancel ili DELETE /states/:id (dugmad zauzeta)
+  B588 --> V588 : rezultat ili greška (obavještenje / poruka u modalu)
+end
 
 
 
@@ -4019,7 +4197,7 @@ note over Ui651 : chip "Samo pregled"; ownsState gate na edit
 
 == REQ-SW-656 / REQ-SW-660 / REQ-SW-663: potrosnja KF za clanicu ==
 actor "Igrac clanice" as Mem656
-participant "Stab OpenItemsList" as Stab656
+participant "Srediste ConfederationSpend" as Stab656
 participant "GET command-summary" as Cmd656
 participant "parentConfederationSpend" as Spend656
 participant "StateLastTurnSpendCard (kompaktan red)" as Flow656
@@ -4169,6 +4347,16 @@ P590 -> W590 : Esc na koraku 1
 W590 --> P590 : carobnjak se zatvara
 
 
+== REQ-SW-571: kartice i paneli ==
+actor "Igrac" as TabPlayer571
+participant "GameTabs" as TabList571
+participant "GameTabPanels" as TabPanels571
+TabPlayer571 -> TabList571 : Strelice / Home / End
+TabList571 -> TabList571 : Aktiviraj karticu i prebaci fokus
+TabList571 -> TabPanels571 : Prikazi aktivni panel; ostale sakrij
+TabPlayer571 -> TabPanels571 : Tab ulazi u panel nazvan njegovom karticom
+note over TabList571, TabPanels571 : Isto za rat, bitku, vojsku i Sunarodnike (#564); asFilter (UN filteri, nacin nabavke)\nnema panel, samo stanje pritisnutog dugmeta
+
 == REQ-SW-591: Ministarstvo spoljnih poslova ==
 actor "Igrac" as P591
 participant "Ministarstvo" as M591
@@ -4180,6 +4368,20 @@ M591 -> M591 : resolveFocusOptions -> moja drzava; buildStateCards
 P591 -> M591 : "Posalji ponudu"
 M591 --> P591 : kartica Odnosi moje drzave
 
+
+== REQ-SW-592: fokus i Esc u bocnom panelu ==
+actor "Igrac" as DrawerPlayer592
+participant "Nemodalna fioka" as Drawer592
+participant "Ljuska i mapa" as DrawerShell592
+DrawerPlayer592 -> Drawer592 : Otvori bocni panel ili depese
+Drawer592 --> DrawerPlayer592 : Fokus unutar panela
+DrawerPlayer592 -> DrawerShell592 : Klik ili Tab prebaci fokus na stranicu
+DrawerPlayer592 -> Drawer592 : Esc
+alt Pravi modal je otvoren
+  Drawer592 --> DrawerPlayer592 : Modal ima prednost
+else Fioka je prvi sloj
+  Drawer592 --> DrawerPlayer592 : Zatvori samo najvisu fioku, sacuvaj fokus na stranici
+end
 
 == REQ-SW-592: potvrda i obavjestenje ==
 actor "Igrac" as P592
@@ -4202,6 +4404,48 @@ P593 -> S593 : Tema: Roza (Enter)
 S593 -> V593 : applyVisualTheme('pink')
 V593 -> C593 : <html data-theme="pink">
 C593 --> P593 : :root[data-theme='pink'] mijenja tokene, sve komponente prate
+P593 -> C593 : Kretanje tastaturom po stranici drzave
+C593 --> P593 : Sekundarne oznake ostaju citljive, fokus ima vidljivu ivicu
+
+== REQ-SW-951: varijanta po ruti i lokalni fontovi ==
+participant "App" as A951
+participant "uiVariant" as U951
+participant "Canvas mapa" as M951
+P593 -> A951 : Otvori Moje vojske
+A951 -> U951 : applyUiVariant(pathname)
+U951 -> C593 : <html data-ui-variant="stab">
+C593 --> P593 : Stranica, modali i fioke u Stabu; Roza tema ostaje izabrana
+P593 -> A951 : Otvori Srediste ili mapu
+U951 -> C593 : <html data-ui-variant="atlas">
+M951 -> C593 : whenMapFontReady (lokalni Source Sans 3)
+C593 --> M951 : font spreman, natpisi se crtaju ponovo
+
+== REQ-SW-952: stanje prikaza i ponovni pokusaj ==
+participant "Ekran" as E952
+participant "ViewState" as W952
+E952 -> W952 : isLoading, bez podataka
+W952 --> P593 : LoadingState (role=status)
+E952 -> W952 : error, bez podataka
+W952 --> P593 : ErrorState (role=alert) sa "Pokusaj ponovo"
+P593 -> W952 : Pokusaj ponovo
+W952 -> E952 : onRetry()
+E952 -> W952 : error + isLoading
+W952 --> P593 : dugme zauzeto, fokus ostaje na njemu
+E952 -> W952 : hasData
+W952 --> P593 : sadrzaj ili EmptyState; ostaje vidljiv i ako kasnije osvjezavanje ne uspije
+== REQ-SW-1205: ponovni pokusaj registara i dosijea ==
+participant "Gradovi / Fabrike / Drzave /\ndosije grada ili drzave" as E1205
+participant "useRetryableRecord" as H1205
+E1205 -> H1205 : load, kljuc (partija / zapis)
+H1205 --> E1205 : error
+alt prekid veze ili prolazna greska
+  E1205 --> P593 : "... nije ucitano" + Pokusaj ponovo + povratak
+  P593 -> H1205 : Pokusaj ponovo (dvoklik)
+  H1205 -> H1205 : zahtjev u letu -> drugi klik se preskace; greska i fokus ostaju
+  H1205 --> E1205 : record; greska obrisana, filteri iz adrese
+else 404 ili ujedinjena drzava / 403
+  E1205 --> P593 : nije nadjen / nije dostupan + samo povratak
+end
 
 
 == REQ-SW-594: cetka nad rucnom geografijom ==
@@ -4286,7 +4530,7 @@ participant "Backend" as B621
 P621 -> Page621 : /states/:id?tab=...
 Page621 -> B621 : GET economy, finances, statistics (+ command-summary za igraca)
 B621 --> Page621 : drzava, obracun, serija po potezu
-Page621 --> P621 : zaglavlje (Riznica ▲▼, Poslije obracuna), navigacija sa bedzevima
+Page621 --> P621 : zaglavlje (Budzet poslije obracuna; Budzet samo kad ga HUD ne nosi), vodoravna navigacija sa bedzevima (REQ-SW-956)
 P621 -> Page621 : klik / [ ] / Alt+broj
 Page621 -> Page621 : ?tab=<sekcija> (education -> people)
 Page621 --> P621 : sekcija u zajednickom okviru
@@ -4300,7 +4544,25 @@ O622 -> B622 : GET map, wars, diplomacy/states/:id (paralelno)
 O622 -> O622 : buildCommandQueue(command-summary + upozorenja + manjak budzeta)
 O622 --> P622 : Odluke i upozorenja, Novac obracuna, trendovi, mini mapa, ratovi/odnosi
 P622 -> O622 : akcija stavke (Raspodjela budzeta)
-O622 -> O622 : ?tab=economy&view=budgets
+O622 -> O622 : ?tab=economy&view=budgets (cuva ?from= povratak na mapu, REQ-SW-956)
+
+== REQ-SW-956: okvir i Pregled Moje drzave ==
+actor "Igrac" as P956
+participant "SimulationStatePage" as Page956
+participant "StateSectionNav" as Nav956
+participant "useEconomyRecord" as Rec956
+P956 -> Page956 : /states/:id?tab=...&from=<mapa>
+Page956 -> Rec956 : ucitaj drzavu
+alt greska prvog ucitavanja
+  Rec956 --> Page956 : loadError
+  Page956 --> P956 : "Pokusaj ponovo" i Nazad na mapu / spisak drzava
+  P956 -> Page956 : Pokusaj ponovo
+  Page956 -> Rec956 : reload()
+end
+Page956 --> P956 : zaglavlje, pokazatelji, Nav956 ispod zaglavlja
+P956 -> Nav956 : strelice / Home / End (samo fokus), Enter ili klik
+Nav956 -> Page956 : selectSection(key) -> ?tab=key, zadrzava from
+Page956 --> P956 : sekcija cijelom sirinom; Pregled: odluke (+ Sve odluke u Sredistu), novac, sazetak, mapa, odnosi
 
 == REQ-SW-623: Ekonomija ==
 actor "Igrac" as P623
@@ -4308,7 +4570,13 @@ participant "StateEconomyTab" as E623
 participant "Backend" as B623
 P623 -> E623 : ?tab=economy[&view=...]
 E623 -> E623 : resolveEconomyView (stari kljucevi -> nove teme)
-E623 --> P623 : pokazatelji, banner manjka, tema
+E623 --> P623 : Atlas pokazatelji uz precice, manjak, aktivni panel teme
+P623 -> E623 : Iz pokazatelja otvori knjigu, budzete ili dugove
+E623 -> E623 : Zadrzi ostale parametre i otvori odabrani prikaz
+P623 -> E623 : Knjiga prihoda / Knjiga rashoda (REQ-SW-1193)
+E623 -> E623 : ?ledger=income|expense + zahtjev (i kad je adresa ista)
+E623 --> P623 : Tok novca, knjiga te vrste na ekranu i u fokusu; zahtjev se gasi
+P623 -> E623 : Prihodi / Rashodi u knjizi ili povratak u istoriji -> vrsta iz adrese, bez pomjeranja
 P623 -> E623 : Budzeti: pomjeri klizac
 E623 --> P623 : "Sta se mijenja pri cuvanju"
 P623 -> B623 : PUT budget-shares / POST transfer (modal)
@@ -4321,7 +4589,9 @@ participant "StateGovernmentTab" as G624
 participant "Backend" as B624
 P624 -> G624 : ?tab=government
 G624 -> B624 : GET /government (posts, pendingDecisions, recentDecisions)
-G624 --> P624 : pokazatelji, kartice odluka (predlagac, posljedica, rok), kabinet
+G624 --> P624 : Atlas pokazatelji, kartice odluka i kabinet
+P624 -> G624 : Precica iz pokazatelja
+G624 --> P624 : Fokus na odlukama ili kabinetu
 P624 -> G624 : Prihvati / Odbij / Kontra na kartici
 G624 -> B624 : POST pending-decisions/:id/confirm|reject (kontra: contributionPercent)
 B624 --> G624 : reload vlade
@@ -4504,7 +4774,8 @@ Paper665 -> Trans665 : chronicle-opened -> ugasi prelaz
 ' REQ-SW-666: ekran obrade poteza
 participant "TurnProcessingOverlay" as Busy666
 Status665 -> Busy666 : processing = true -> pjescani sat
-Status665 -> Busy666 : processing = false -> ukloni
+Busy666 -> Busy666 : preuzmi fokus, jedna najava (REQ-SW-1190)
+Status665 -> Busy666 : processing = false -> ukloni, vrati fokus
 
 ' REQ-SW-697..703: vlada u egzilu - gerila, okrsaj i ustanak
 participant "applyMovementTurn" as Move698
@@ -4608,6 +4879,9 @@ group REQ-SW-691 nationality map mode
   Toolbar691 -> Model691 : mode=nationalities
   Model691 -> NatOwn691 : tezinski Voronoi po populaciji, clip na holder
   NatOwn691 --> Model691 : nationalityOwners + cityOwners
+  participant "useMapScene / buildLegendEntries" as Legend1020
+  Model691 -> Legend1020 : cellCountByOwner + map.cellKm2
+  Legend1020 --> Toolbar691 : legenda km2 = celije x cellKm2 (REQ-SW-1020)
   note right of Toolbar691
     REQ-SW-696: toggle Opstine crta cityBorders (isprekidano)
   end note
@@ -4782,7 +5056,7 @@ Peace531rt -> Peace531rt : Issue #232: jedinica = garnizon (holding nije blok u 
 participant "runSurplusStage" as Surplus506
 Surplus506 -> Surplus506 : liftSurplusCaps pa ulaganje do 25% kase
 
-' REQ-SW-532
+' REQ-SW-1121
 participant "planIndustryMinister" as Ind532
 participant "planMinisterTuning" as Tune532
 participant "planIdleInvestTransfers" as Idle532
@@ -4791,7 +5065,7 @@ Ind532 -> Ind532 : isLaborTight -> samo keep_level, idleCash
 Tune532 -> Tune532 : tight -> industry keeper, education developer
 Tune532 -> Tune532 : infra raise_low/births = f(prosjek, stil), najvise 120/150 (REQ-SW-759)
 Prop532 -> Prop532 : industry invests=false (priliv viska -> edu)
-Idle532 -> Idle532 : industry visak -> education (REQ-SW-532)
+Idle532 -> Idle532 : industry visak -> education (REQ-SW-1121)
 Idle532 -> Idle532 : infrastructure saldo iznad rezerve (+ovopotezna potrosnja)\n-> industry (nezaposlenost >= 10% i fali joj novca) / education (REQ-SW-749)
 Idle532 -> Idle532 : turn tracker od->ka: novac se ne vraca u istom potezu
 
@@ -6087,4 +6361,489 @@ AlliedService936 -> AlliedRepo936 : premjesti jedinicu i upiši pošiljaoca
 AlliedPlayer936 -> AlliedService936 : zatraži povratak
 AlliedService936 -> AlliedReturn939 : vrati jedinicu
 AlliedReturn939 -> AlliedRepo936 : u transakciji oslobodi angažovanje, vrati jedinicu i upiši ishod
+== Izbor drzave ili grada na mapi tastaturom (REQ-SW-586, #457) ==
+actor Player457
+participant "MapToolbar (Pronađi)" as Toolbar457
+participant "MapEntityFinder" as Finder457
+participant "mapEntityList (samo vidljivo)" as List457
+participant "SimulationMapView.handleSelect" as View457
+participant "MapSelectionPanel" as Panel457
+Player457 -> Toolbar457 : Enter na "Pronađi"
+Toolbar457 -> Finder457 : otvori, fokus u polje pretrage
+Player457 -> Finder457 : kuca naziv, strelice dole/gore
+Finder457 -> List457 : filterMapEntities(scene.states, scene.cities)
+List457 --> Finder457 : stavke ili poruka "Nema rezultata"
+Player457 -> Finder457 : Enter ili klik na stavku
+Finder457 -> View457 : isti target kao klik misem
+View457 -> Panel457 : otvori sazetak, fokus na panel
+Player457 -> Panel457 : Esc
+Panel457 --> Toolbar457 : zatvori panel, fokus nazad na "Pronađi"
+Player457 -> Finder457 : Esc (dok je lista otvorena) zatvara samo pretragu
+== Povratak na mapu sa posljednjom kamerom (REQ-SW-1204, #577) ==
+Player457 -> View457 : pomjera ili zumira mapu (ref kamere, bez novog iscrtavanja panela)
+Player457 -> Panel457 : miš ili fokus na "Otvori grad" / "Otvori državu"
+Panel457 -> View457 : resolveReturnTo() -> writeMapContext(izbor, sloj, posljednja kamera)
+Panel457 --> Player457 : dosije sa ?from= koji vraća isti izbor, sloj i kameru
+
+
+== REQ-SW-957: spisak i detalj vojske u varijanti Stab ==
+actor "Igrac" as P957
+participant "SimulationArmiesPage" as List957
+participant "SimulationArmyDetailsPage" as Detail957
+participant "ArmyStructureView" as Struct957
+P957 -> List957 : Moje vojske (/armies?mine=1)
+alt greska ucitavanja
+  List957 --> P957 : ViewState greska + "Pokusaj ponovo"
+  P957 -> List957 : reload()
+end
+List957 --> P957 : naslov, filter Moje/Sve sa brojem, pokazatelji, tabela (glavni panel)
+P957 -> List957 : klik bira, drugi klik / Enter otvara (samo svoju vojsku u SP/MP)
+List957 -> Detail957 : /armies/:armyId
+Detail957 --> P957 : putanja "Moje vojske > ime", zaglavlje, pod-kartice
+P957 -> Detail957 : /armies/:id?view=structure&node=N (i "Otvori u rasporedu vojske" sa mape)
+Detail957 -> Struct957 : dijagram + panel Izabrana jedinica (cvor N)
+P957 -> Struct957 : desni klik / Detalji
+Struct957 -> Struct957 : selectNode + fokus na panel
+P957 -> Struct957 : Naoruzanje jedinice / plocica kategorije
+Struct957 -> Detail957 : ?view=weapons&node=N(&cat=) (cuva ?from=)
+P957 -> Detail957 : Nazad na mapu
+Detail957 --> P957 : /map?selection=... (resolveMapReturnPath, #456)
+
+== REQ-SW-958: ratovi, bitke i ponude mira u varijanti Stab ==
+actor "Igrac" as P958
+participant "SimulationWarsPage" as Wars958
+participant "SimulationWarDetailPage" as War958
+participant "SimulationBattleDetailPage" as Battle958
+P958 -> Wars958 : Ratovi i bitke (/wars, /wars?tab=peace sa Sredista)
+alt greska ucitavanja
+  Wars958 --> P958 : ViewState greska + "Pokusaj ponovo"
+  P958 -> Wars958 : reload()
+end
+Wars958 --> P958 : filter statusa i Svi/Moji sa brojem, kartice sa statusom kao tekstom
+P958 -> War958 : "Odgovori na ponudu" (/wars/:id?tab=negotiations) ili "Otvori rat"
+War958 --> P958 : putanja "Ratovi i bitke > rat", status, cinjenice, tab Pregovori (Runda N od 6)
+P958 -> War958 : Prihvati / Kontra-ponuda / Odbij (busy)
+P958 -> War958 : /wars/:id?from=<mapa> (sa mape)
+War958 --> P958 : "Nazad na mapu"; linkovi bitaka nose ?from= (carryMapReturn)
+P958 -> Battle958 : Otvori bitku
+Battle958 --> P958 : putanja "Ratovi i bitke > rat > bitka", Bitka . U toku, odluke
+P958 -> War958 : Ponudi mir (?peace=1) -> mirovni sporazum
+P958 -> Battle958 : Nazad na mapu
+Battle958 --> P958 : /map?selection=... (resolveMapReturnPath, #456)
+
+' REQ-SW-960: biblioteka sacuvanih partija i katalog scenarija u rasporedu lista-pregled (#481)
+User -> HomePage: "Ucitaj partiju" (ili /simulations)
+HomePage -> ApiClient: fetchSimulations()
+ApiClient -> Backend: GET /api/simulations
+Backend --> HomePage: partije (mod, mapName, potez, datum, players, lastPlayedAt)
+HomePage -> ApiClient: fetchMapCatalog() (poslije spiska; pad -> neutralan pregled)
+HomePage --> User: spisak SP/MP/GM lijevo, izabrana partija desno (naziv, mod, datum, uloga)
+User -> HomePage: strelice biraju stavku
+HomePage -> HomePage: useSettledValue(mapId, ~220 ms)
+HomePage -> ApiClient: fetchMapTemplate(id) samo za izabranu stavku -> worker rasporeda
+HomePage --> User: karta scenarija ili neutralan pregled / "Pregled karte nije dostupan"
+alt Enter / Nastavi / Uđi u partiju
+  HomePage -> Router: /simulations/:id (postojeci tok, izbor igraca u partiji)
+else Delete / Obrisi partiju
+  HomePage --> User: ConfirmDialog (precice spiska pauzirane, fokus u potvrdi; REQ-SW-1186)
+  alt Esc / Odustani
+    HomePage --> User: fokus na pokretac (red ili dugme brisanja)
+  else potvrda
+    HomePage -> ApiClient: deleteSimulation(id)
+    HomePage --> User: fokus na susjedni red, a bez redova na "Nova igra"
+  end
+else Esc
+  HomePage --> User: glavni meni
+end
+User -> HomePage: "Scenariji" (ili /maps)
+HomePage -> ApiClient: fetchMapCatalog()
+HomePage --> User: spisak scenarija i mojih mapa, izabrani scenarij desno
+alt scenarij spreman: Enter / Pokreni
+  HomePage -> Router: /simulations/new?map=<id> (carobnjak sa odabranom mapom)
+else u pripremi ili startProblem
+  HomePage --> User: Pokreni neaktivno + razlog
+else Nova mapa / Uredi / Uredi kao novu
+  HomePage -> Router: /maps/new ili /maps/:id/edit
+end
+
+
+' REQ-SW-961: carobnjak nove igre za samostalni i mrezni tok u Atlasu (#479)
+User -> Router: Nova igra (meni, ?mode=) ili Pokreni iz kataloga (?map=)
+alt ?mode= pauziran GM ili nepoznat
+  Router --> User: korak "Nacin igre" + poruka (pauziran / ne postoji), bez tihog GM-a
+end
+User -> CreatePage: Samostalna igra / Mrezna igra (GM i GM multiplayer: Uskoro)
+CreatePage -> ApiClient: fetchMapCatalog() (korak "Scenarij", preskace se uz ?map=)
+User -> CreatePage: izbor scenarija (lista-pregled)
+CreatePage -> ApiClient: fetchMapTemplate(id) (isti scenarij se ne ucitava ponovo)
+CreatePage --> User: "Otvara se scenarij ..." (openingId, REQ-SW-1185)
+alt drugi izbor, Nazad ili Esc prije odgovora
+  ApiClient --> CreatePage: zakasnjeli odgovor ili greska -> odbacuje se, korak se ne mijenja
+end
+CreatePage -> CreatePage: applyScenario: prenos drzave po imenu, notice ako raniji izbor ne vazi
+CreatePage --> User: "Izaberi drzavu koju ces voditi" (SP) / "Dodijeli drzave igracima" (MP)
+User -> CreatePage: Dalje
+alt neispravno (ime igraca, dodjela, godina)
+  CreatePage --> User: greska uz polje (FormField), fokus na prvo neispravno polje
+else ispravno
+  CreatePage --> User: Pregled: naziv, pocetna godina, nacin igre, scenarij, dodjela
+  User -> CreatePage: Kreiraj partiju (busy)
+  CreatePage -> ApiClient: createSimulationFromMap(payload) -> POST /api/simulations
+  User -> CreatePage: Esc / Nazad dok zahtjev traje
+  CreatePage --> User: bez povratka, Nazad onemogucen (REQ-SW-1210)
+  alt uspjeh
+    CreatePage -> Router: /simulations/:id (ne ako je igrac napustio carobnjak)
+  else greska
+    CreatePage --> User: greska, povratak ponovo moguc
+  end
+end
+
+
+newpage UN Atlas navigacija i arhiva (#485)
+actor "Igrač" as UnPlayer485
+participant "UN pregled i navigacija" as UnNav485
+participant "UN panel" as UnPanel485
+UnPlayer485 -> UnNav485 : izabere oblast ili prečicu
+UnNav485 -> UnPanel485 : tab i sekcija iz URL-a
+UnPanel485 -> UnPanel485 : prikaz forme, glasanja ili arhive
+UnPlayer485 -> UnPanel485 : filtrira arhivu
+UnPanel485 -> UnNav485 : URL zadržava filtere pri povratku
+
+== REQ-SW-962: izbor igraca i cekaonica prije okvira partije ==
+actor "Igrac" as P962
+participant "SimulationMultiplayerGate + PartyEntry" as Gate962
+participant "MultiplayerProvider" as Prov962
+participant "Backend" as Api962
+participant "GameShell" as Shell962
+P962 -> Gate962 : otvara partiju (i direktan link na vojsku, rat ili market)
+Gate962 -> Gate962 : holdUiVariant(atlas), okvir partije nije montiran
+Prov962 -> Api962 : GET /simulations/:id
+alt podaci nisu stigli
+  Gate962 --> P962 : greska + "Pokusaj ponovo"
+else samostalna igra
+  Prov962 -> Api962 : POST seats/:id/claim { force: true }
+  opt zauzimanje nije uspjelo ili je mjesto preuzeo drugi racunar
+    Gate962 --> P962 : razlog + "Pokusaj ponovo" / "Preuzmi mjesto"
+    P962 -> Prov962 : claimAutoSeat()
+  end
+else mrezna igra ili sacuvana GM mrezna partija
+  note over Gate962, Api962 : REQ-SW-1187: najvise jedan zahtjev u letu; naredni krece poslije zavrsetka,\nbez odgovora 15 s = greska, promjena partije prekida zahtjev
+  Gate962 -> Api962 : GET seats svake 4 s
+  Gate962 --> P962 : ime, drzave, stanje mjesta, prisustvo, radnja
+  P962 -> Api962 : Udji / Nastavi / Preuzmi mjesto (uz potvrdu)
+  Gate962 --> P962 : cekaonica, fokus na naslov
+  loop svake 2 s
+    Gate962 -> Api962 : GET lobby
+    Api962 --> Gate962 : "Prisutni 2 od 4", ko se ceka
+  end
+  opt svi prisutni (REQ-SW-1188)
+    Gate962 -> Gate962 : pauza 1,5 s
+    Gate962 -> Api962 : GET lobby (potvrda)
+    alt i dalje svi prisutni
+      Api962 --> Gate962 : isComplete=true -> ulazak
+    else greska ili neko nedostaje
+      Gate962 --> P962 : ulazak zaustavljen, "Posljednje poznato" prisustvo;\nnovo uspjesno ocitavanje krece ispocetka
+    end
+  end
+end
+Gate962 -> Shell962 : partija: varijanta putanje, HUD, hronika, tutorijal
+Gate962 -> Shell962 : poslije cekaonice ili oporavka fokus na #gs-content
+opt "Promijeni igraca" iz pauze
+  P962 -> Prov962 : leaveSeat() -> DELETE claim
+  Prov962 --> Gate962 : bez igraca -> opet izbor igraca
+end
+
+newpage Povratak iz Atlas dosijea (#475)
+actor "Igrač" as AtlasPlayer475
+participant "Registar ili Narod" as AtlasListing475
+participant "Dosije države ili grada" as AtlasDetail475
+AtlasPlayer475 -> AtlasListing475 : traži, sortira ili bira grad
+AtlasListing475 -> AtlasListing475 : pamti izbor u URL-u
+AtlasPlayer475 -> AtlasListing475 : otvara dozvoljeni detalj
+AtlasListing475 -> AtlasDetail475 : navigacija sa ?from=
+AtlasPlayer475 -> AtlasDetail475 : povratak
+AtlasDetail475 -> AtlasListing475 : provjera putanje iste simulacije, obnova izbora iz URL-a
+
+newpage Atlas industrija (#483)
+actor "Igrač" as IndustryPlayer483
+participant "Registar" as IndustryRegistry483
+participant "Dosije" as IndustryDetail483
+IndustryPlayer483 -> IndustryRegistry483 : bira filter i otvara fabriku ili kompaniju
+IndustryRegistry483 -> IndustryDetail483 : URL filteri ili povratna adresa sa izabranom fabrikom
+IndustryDetail483 -> IndustryDetail483 : postojeća provjera ovlašćenja i prikaz detalja
+IndustryPlayer483 -> IndustryDetail483 : povratak
+IndustryDetail483 -> IndustryRegistry483 : obnova filtera iz URL-a
+
+newpage Tutorijal, pauza i prečice (#490)
+actor "Igrač" as Player490
+participant "PauseMenu / SettingsScreen" as Pause490
+participant "shortcutPreference" as Pref490
+participant "TutorialHost / Spotlight" as Tour490
+Player490 -> Pause490 : Esc otvara pauzu i čuva fokus otvarača
+Player490 -> Pause490 : Podešavanja -> mijenja režim prečica
+Pause490 -> Pref490 : applyShortcutMode (localStorage + pretplatnici)
+Pref490 --> Tour490 : osvježava tekst prečica u koracima
+Player490 -> Pause490 : Podrška -> unos nacrta -> Nazad -> povratak na stavku Podrška
+Player490 -> Tour490 : Pauza -> Tutorijal (spotlight prati HUD, Središte, navigaciju i mapu)
+
+== REQ-SW-1040: Vodic za nacin igre (#522) ==
+participant "PlayerHeadquarters" as Hq1040
+participant "modeGuideUi" as Guide1040
+Hq1040 -> Guide1040 : resolveModeGuide(mode)
+Guide1040 --> Hq1040 : naslov "Kako igrati: Samostalna igra" / "Kako igrati: Mrezna igra" + stavke
+
+newpage Statistika i hronika u Atlasu (#489)
+actor "Igrač" as Player489
+participant "SimulationStatisticsPage" as Stats489
+participant "StatisticsChartView" as Chart489
+participant "DispatchFeed / ChroniclePopup" as Entry489
+participant "SimulationChroniclePage" as Chron489
+Player489 -> Stats489 : bira karticu, period ili državu
+Stats489 -> Stats489 : čuva ?tab=, ?period=, ?state=, ?metric= u URL-u
+Player489 -> Chart489 : strelice biraju potez ili prebacuje na Tabelu po potezima
+Chart489 --> Player489 : jedinica, stalna legenda ili tabela sa istim vrijednostima
+Player489 -> Entry489 : klik na "Otvori hroniku" ili "Arhiva hronike"
+Entry489 -> Chron489 : /simulations/:id/chronicle?turn=N
+Chron489 -> Chron489 : useChronicleArchive učitava izdanje N i filtere iz URL-a
+Player489 -> Chron489 : ChronicleReaderBar (Novije / Starije izdanje)
+Chron489 --> Player489 : ažurira ?turn= i prikazuje izabrano novinsko izdanje
+== REQ-SW-1196: filteri arhive hronike (#569) ==
+Player489 -> Chron489 : mijenja pretragu, kategoriju, državu ili godinu
+Chron489 --> Player489 : aria-busy + "Osvježavanje rezultata…" dok stižu rezultati
+alt bez ?turn= (automatski izbor)
+  Chron489 --> Player489 : izbor ostaje ako je u rezultatima, inače prvi rezultat ili prazno stanje
+else ?turn=N van rezultata
+  Chron489 --> Player489 : izdanje N ostaje + napomena i "Otvori prvi rezultat"
+end
+== REQ-SW-1195: kartica Države u adresi (#568) ==
+Player489 -> Stats489 : mijenja pokazatelj ili državu za prikaz po kategorijama
+Stats489 -> Stats489 : statisticsMetricSearch / statisticsFocusSearch (replace, bez novog unosa)
+Stats489 --> Player489 : link i osvježavanje otvaraju isti pokazatelj i državu; nepoznat ID -> najjača država
+
+newpage Editor mapa u Atlasu (#487, REQ-SW-1060, REQ-SW-1061)
+actor "Igrač" as EditorPlayer1060
+participant "Katalog Scenariji" as Catalog1060
+participant "MapEditorWorkspace" as Workspace1060
+participant "useMapEditorSave" as Save1061
+participant "Backend /api/maps" as Api1060
+EditorPlayer1060 -> Catalog1060 : Nova mapa / Uredi
+Catalog1060 -> Workspace1060 : /maps/new ili /maps/:id/edit (Atlas)
+EditorPlayer1060 -> Workspace1060 : strelice u alatnoj traci, Enter otvara korak
+EditorPlayer1060 -> Workspace1060 : Sačuvaj (Ctrl+S)
+Workspace1060 -> Save1061 : save()
+alt prepreka (države, gradovi, ime, godina, nacionalnosti)
+  Save1061 --> Workspace1060 : poruka + radnja (korak ili polje), bez zahtjeva
+  EditorPlayer1060 -> Workspace1060 : Otvori korak -> fokus na naslov platna
+  Save1061 --> Workspace1060 : ispravljena prepreka -> poruka nestaje (ili prikazuje sljedeću)
+else nacrt je ispravan
+  Save1061 -> Api1060 : POST/PUT (isti MapTemplate v1)
+  alt uspjeh
+    Api1060 --> Save1061 : mapa
+    Save1061 --> Workspace1060 : status "Sačuvano", nova mapa -> /maps/:id/edit
+  else greška
+    Api1060 --> Save1061 : greška
+    Save1061 --> Workspace1060 : upozorenje, nacrt ostaje, ponovi Ctrl+S
+  end
+end
+EditorPlayer1060 -> Workspace1060 : Esc (u polju: skida fokus; inače izlaz)
+Workspace1060 -> EditorPlayer1060 : nesačuvane izmjene -> "Izaći bez čuvanja?"
+== REQ-SW-1201: Nazad ili Naprijed pregledača (#574) ==
+participant "useMapExitGuard\n+ historyExitGuard" as Exit1201
+EditorPlayer1060 -> Exit1201 : Nazad / Alt+Lijevo (popstate, prije rutera)
+alt nema izmjena
+  Exit1201 --> EditorPlayer1060 : ruter otvara traženu stranicu
+else nesačuvane izmjene
+  Exit1201 -> Exit1201 : zaustavi događaj, history.go nazad na isti unos
+  Exit1201 --> EditorPlayer1060 : "Izaći bez čuvanja?" (editor ostaje montiran)
+  alt Ostani u editoru
+    EditorPlayer1060 -> Exit1201 : cancelExit -> sadržaj, korak i fokus ostaju
+  else Izađi bez čuvanja
+    EditorPlayer1060 -> Exit1201 : confirmExit -> history.go(traženi korak)
+  end
+end
+== REQ-SW-1202: unos dok čuvanje traje (#575) ==
+EditorPlayer1060 -> Save1061 : Sačuvaj / Sačuvaj kao novu
+Save1061 -> Api1060 : POST/PUT (nacrt u trenutku slanja)
+EditorPlayer1060 -> Workspace1060 : nastavlja unos
+alt uspjeh
+  Api1060 --> Save1061 : mapa
+  Save1061 -> Workspace1060 : markSaved(poslato); kasniji unos ostaje nesačuvan
+  Save1061 -> Workspace1060 : nova mapa: navigate(/maps/:id/edit, replace, editorSession)\nisti editor, bez učitavanja i bez potvrde izlaza
+  Save1061 --> EditorPlayer1060 : "Mapa „…“ je sačuvana." (+ napomena o kasnijem unosu)
+else greška
+  Save1061 --> EditorPlayer1060 : upozorenje, sav unos ostaje
+end
+
+newpage Izdvajanja za vojsku prethodne godine (#526, REQ-SW-1100..1105)
+actor "Igrač" as Player526
+participant "SimulationStatisticsPage\n/ StatisticsOverviewPanel" as Stats526
+participant "StatisticsMilitarySpendingPanel" as Panel526
+participant "simulationStatisticsService" as Service526
+participant "militarySpendingStatisticsService" as Military526
+participant "simulationMilitarySpendingRepository" as Repo526
+Player526 -> Stats526 : Statistika -> Pregled
+Stats526 -> Service526 : GET /simulations/:id/statistics
+Service526 -> Service526 : listStateTurnStats (samo zatvoreni potezi)
+Service526 -> Military526 : loadMilitarySpendingYear(simulationId, turn, stateRows)
+Military526 -> Repo526 : vojni rashodi (grupa Vojska) po državi i potezu godine
+Military526 -> Military526 : buildMilitarySpendingYear: godina = tekuća - 1,\niznos, BDP (zbir bruto prihoda), % BDP-a
+Military526 --> Service526 : militarySpending { year, hasData, turnCount, states }
+Service526 --> Stats526 : record + militarySpending
+Stats526 -> Panel526 : spending
+Panel526 --> Player526 : tabela % BDP-a, iznos (mil./mlrd. EUR), BDP;\nprazno stanje dok prva godina ne završi
+== REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market i tenderi u varijanti Stab (#486) ==
+actor "Igrac" as P1050
+participant "SimulationMarketView" as Market1050
+participant "MarketTendersTab" as Tenders1050
+participant "TenderForm / ContractRequestForm" as Form1051
+participant "Backend /tenders, /procurement" as Api1050
+P1050 -> Market1050 : /market?state=&tab=
+Market1050 --> P1050 : zaglavlje (kupac, cinjenice), tabovi, glavni panel u panelu aktivne kartice
+note right of Market1050 : REQ-SW-1220: GameTabPanels daje panel svakoj kartici,\npa aria-controls neaktivne kartice ima cilj
+P1050 -> Tenders1050 : Raspisi tender
+Tenders1050 -> Form1051 : forma iznad liste (aria-expanded)
+P1050 -> Form1051 : posalji
+alt neispravno polje (isti pragovi kao server)
+  Form1051 --> P1050 : greska uz polje, fokus na prvo neispravno polje
+else ispravno
+  Form1051 -> Api1050 : POST (dugme zauzeto)
+  alt greska servera
+    Api1050 --> Form1051 : ErrorState u formi
+  else uspjeh
+    Api1050 --> Tenders1050 : novi tender
+    Tenders1050 --> P1050 : forma zatvorena, filter U toku, tender izabran, fokus na naslov detalja
+  end
+end
+P1050 -> Tenders1050 : Izaberi ponudu / Otkazi tender (potvrda igre)
+Tenders1050 -> Api1050 : award / cancel
+Api1050 --> Tenders1050 : tender (novi status)
+Tenders1050 --> P1050 : tender ostaje izabran, filter prati status; raspored isporuke (REQ-SW-301) ili fokus na naslov
+== REQ-SW-1217: čuvanje sa koraka Države (#590) ==
+EditorPlayer1060 -> Save1061 : Sačuvaj (korak Države, raspored nije izračunat)
+alt stvarna prepreka
+  Save1061 --> EditorPlayer1060 : poruka i put do mjesta ispravke, bez slanja
+else
+  Save1061 -> Workspace1060 : requestLayout(true); dugme "Čuvanje…"
+  Workspace1060 -> Workspace1060 : radnik računa raspored, položaji država u nacrt
+  alt layoutStatus = ready
+    Save1061 -> Api1060 : POST/PUT (nacrt u tom trenutku)
+    Save1061 -> Workspace1060 : requestLayout(false)
+  else greška ili pad radnika
+    Save1061 --> EditorPlayer1060 : "Mapa nije sačuvana. …", nacrt ostaje
+  else prepreka nastala tokom čekanja
+    Save1061 --> EditorPlayer1060 : poruka prepreke, bez slanja
+  end
+end
+== REQ-SW-1203: promjena kupca dok zahtjev traje (#576) ==
+P1050 -> Market1050 : Kupujes za: drugi kupac
+Market1050 -> Tenders1050 : novi kupac (forma, nacrt i izbor se zatvaraju)
+Tenders1050 --> P1050 : ucitavanje; tenderi prethodnog kupca se ne vide
+Tenders1050 -> Api1050 : GET tenderi novog kupca
+Api1050 --> Tenders1050 : odgovor novog kupca -> prikaz
+Api1050 --> Tenders1050 : zakasnjeli odgovor prethodnog -> odbacen
+newpage Vlada u egzilu skrivena iz tabele država i statistike (#547, REQ-SW-1140..1142)
+actor "Igrač (Samostalna / Mrežna igra)" as Player547
+participant "SimulationStatisticsPage" as StatsPage547
+participant "simulationStatisticsService" as Stats547
+participant "exileVisibilityRepository" as Repo547
+participant "SimulationStatesView" as StatesView547
+participant "findSimulationById" as Read547
+Player547 -> StatsPage547 : Statistika
+StatsPage547 -> Stats547 : GET /simulations/:id/statistics (x-player-id)
+Stats547 -> Repo547 : loadHiddenExileIds(simulationId, playerId)
+Repo547 -> Repo547 : mod bez fogOfWar: prazan skup;\ninače vlade u egzilu bez igračevih država
+Repo547 --> Stats547 : skrivene države
+Stats547 --> StatsPage547 : države, vojske, nacionalnosti i izdvajanja bez skrivenih
+Player547 -> StatesView547 : Države
+StatesView547 -> Read547 : GET /simulations/:id
+Read547 --> StatesView547 : states[].isExile
+StatesView547 -> StatesView547 : listPlayerVisibleStates(states, {mode, ownsState})
+StatesView547 --> Player547 : tabela i pločice bez tuđih vlada u egzilu
+newpage Magla rata za gerilske jedinice (#544, REQ-SW-1150..1152)
+actor "Igrač (Samostalna / Mrežna igra)" as Player544
+participant "mapFogService / mapFogActionService" as FogApi544
+participant "fogOfWar (shared)" as Fog544
+participant "guerrillaFog (shared)" as Guerrilla544
+Player544 -> FogApi544 : GET /map ili naredba jedinici (x-player-id)
+FogApi544 -> FogApi544 : mod bez fogOfWar (GM / GM MP): pun zapis
+FogApi544 -> Fog544 : applyFogOfWar({ ownIds, sponsoredIds, units, battles })
+Fog544 -> Fog544 : vidokrug (teritorija, jedinice, baze, bitke)
+Fog544 -> Guerrilla544 : hideUnspottedGuerrillas({ isAllied, alliedBattleIds })
+Guerrilla544 -> Guerrilla544 : polja mojih jedinica + susjedi (1 korak)
+Guerrilla544 --> Fog544 : bez tuđe gerile van tih polja i van mojih bitaka
+Fog544 -> Fog544 : filterUnitsByVision (formacija samo uz vidljivu jedinicu)
+Fog544 --> FogApi544 : units, airBases, battles, fog
+FogApi544 --> Player544 : mapa bez skrivene gerile; matična država vidi svoju gerilu
+newpage Napad na uočenu gerilsku jedinicu (#545, REQ-SW-1170..1173)
+actor "Igrač" as Player545
+participant "Mapa (mapContextMenuUi)" as Menu545
+participant "orderTargetResolver" as Order545
+participant "guerrillaAttackTargetResolver" as Target545
+participant "guerrillaAttackPolicy (shared)" as Policy545
+participant "Obračun kretanja" as Move545
+Player545 -> Menu545 : desni klik na uočenu gerilu
+Menu545 -> Order545 : attack { targetGroupId }
+Order545 -> Target545 : meta ima is_guerrilla
+Target545 -> Policy545 : resolveGuerrillaAttackMode
+alt treća država (nije u ratu, nije jurisdikcija)
+  Target545 --> Player545 : GUERRILLA_ATTACK_DENIED_MESSAGE
+else SP/MP i meta nije uočena
+  Target545 -> Policy545 : isGuerrillaSpottedBy (isto/susjedno polje ili bitka strane)
+  Target545 --> Player545 : GUERRILLA_NOT_SPOTTED_MESSAGE
+else prihvaćeno
+  Target545 --> Order545 : target { groupId, guerrilla, attackMode, guerrillaFog }
+end
+loop svaki korak kretanja
+  Move545 -> Policy545 : resolveGuerrillaPursuitCell
+  Policy545 --> Move545 : trenutna ćelija gerile dok je uočena, inače zadnja poznata
+end
+Move545 -> Move545 : ista ćelija: bitka (rat) ili okršaj jurisdikcije (REQ-SW-699)
+
+
+== REQ-SW-1131 / REQ-SW-1132: partija iz starije verzije i smanjeno kretanje (#491) ==
+actor "Igrac" as P1131
+participant "Glavni meni / Moje drzave" as Shell1131
+participant "continueSimulationUi / tutorialProgressUi" as Store1131
+participant "resolve* (URL)" as Url1131
+participant "ui-tokens.css" as Css1132
+P1131 -> Shell1131 : Nastavi (localStorage iz starije verzije)
+Shell1131 -> Store1131 : readLastSimulationId, readProgress
+Store1131 --> Shell1131 : obrisana / GM / ostecena vrijednost -> najnovija partija za igru, tutorijal se nudi
+P1131 -> Shell1131 : stari link (?tab=education, ?view=income, /economy, /my-state)
+Shell1131 -> Url1131 : normalizacija
+Url1131 --> Shell1131 : Narod, Tok novca + prihodi, Gradovi, Moja drzava
+P1131 -> Css1132 : sistem trazi smanjeno kretanje
+Css1132 --> P1131 : bez animacija i prelaza u cijeloj igri (isto kao data-motion=reduced)
+newpage Neutralne vijesti o naoružavanju vlade u egzilu (#546, REQ-SW-1160, REQ-SW-1161)
+participant "simulationChronicleService\ngenerateChronicleEdition" as Chron546
+participant "chronicleExileNews" as Exile546
+participant "chronicleTemplates\n(chronicleArmedGroupsTemplates)" as Tpl546
+Chron546 -> Chron546 : snimak + događaji izdanja (izvori i poređenje snimaka)
+Chron546 -> Exile546 : neutralizeExileMilitaryEvents(events, snapshot, turnNumber)
+Exile546 -> Exile546 : vlade u egzilu = države bez ćelija mape (bez pripojenih)
+Exile546 -> Exile546 : jačanje vojske -> armed_groups_sighted po području\n(države koje drže okupirane gradove, do 3 grada)
+Exile546 -> Exile546 : gubici, rasformiranje i rangiranje vojske -> izostavljeni
+Exile546 --> Chron546 : javni događaji bez vlade u egzilu
+Chron546 -> Chron546 : serije, upis događaja, sklapanje izdanja
+Chron546 -> Tpl546 : renderChronicleStory(armed_groups_sighted)
+Tpl546 --> Chron546 : "Primijećene naoružane grupe" / "Zabilježen šverc naoružanja"
+newpage Penzija ministra: depeša i upozorenje pri imenovanju (#554, REQ-SW-1180..1183)
+actor "Igrač" as Player554
+participant "applyTurnEducationMutations" as Edu554
+participant "turnGovernment\nvacateRetiringPosts" as Gov554
+participant "ministerRetirementRepository" as Notice554
+participant "pendingDecision" as Pend554
+participant "Vlada (CandidatePicker)" as Ui554
+participant "governmentActionService" as Act554
+Edu554 -> Gov554 : penzionisani (potez - graduatedTurn >= 40)
+Gov554 --> Edu554 : upražnjena mjesta { stateId, post, engineer }
+Edu554 -> Notice554 : insertMinisterRetirementNotices
+Notice554 -> Notice554 : primalac = država igrača (SP/MP) ili svaka država (GM)
+Notice554 -> Pend554 : minister_retired (ime, funkcija, razlog)
+Pend554 --> Player554 : depeša u tabu Vlada i ladici -> Procitano
+Player554 -> Ui554 : Imenuj (izbor kandidata)
+Ui554 --> Player554 : "Do penzije: N poteza" / upozorenje kad je N <= 3
+Player554 -> Act554 : POST /government/appoint
+Act554 --> Ui554 : vlada + appointment { remainingTurns, warning, text }
+Ui554 --> Player554 : poruka o imenovanju sa upozorenjem
 @enduml

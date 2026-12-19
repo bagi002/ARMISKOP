@@ -19,6 +19,7 @@ import { budgetPotsColumn } from '../models/stateBudgetPotsModel.js';
 import { armyFormationSoldiersSql, armySoldiersSql } from './simulationArmySoldiersSql.js';
 import { listNationalities } from './nationality/nationalityCatalogRepository.js';
 import { loadFullyAiGovernedByStateId } from './government/mandateRepository.js';
+import { loadExileStateIdSet } from './exile/exileVisibilityRepository.js';
 
 const EMPTY_STATE_ECONOMY = { population: 0, turnIncome: 0, gdpPerCapita: null };
 
@@ -119,11 +120,14 @@ async function getSimulationById(simulationId) {
   const statesWithArmyStats = enrichStatesWithArmyStats(normalizedStates, armies);
   const economyByState = await loadStateEconomySnapshots(simulationId);
   const aiGovernedByState = await loadFullyAiGovernedByStateId(simulationId);
+  // isExile: po njemu tabela država skriva tuđu vladu u egzilu u Samostalnoj i Mrežnoj igri (REQ-SW-1142).
+  const exileStateIds = await loadExileStateIdSet(simulationId);
   const states = enrichStatesWithConfederations(statesWithArmyStats, membershipRows)
     .map((state) => ({
       ...state,
       ...(economyByState.get(Number(state.id)) ?? EMPTY_STATE_ECONOMY),
-      aiGoverned: aiGovernedByState.get(Number(state.id)) === true
+      aiGoverned: aiGovernedByState.get(Number(state.id)) === true,
+      isExile: exileStateIds.has(Number(state.id))
     }));
   const unOrganization = await getSimulationUnSnapshot(simulationId);
   const [mapRow] = await all('SELECT 1 AS present FROM simulation_maps WHERE simulation_id = ?;', [simulationId]);

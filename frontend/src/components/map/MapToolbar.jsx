@@ -1,26 +1,34 @@
-import { formatMapInfo } from '../../utils/mapScreenUi';
+import { TOUR } from '../../tutorial/tutorialTargets';
 
-function ToolToggle({ isOn, onClick, title, children }) {
+function ToolToggle({ isOn, onClick, title, children, ...rest }) {
   return (
-    <button type="button" className={`map-tool${isOn ? ' is-on' : ''}`} onClick={onClick} aria-pressed={isOn} title={title}>
+    <button type="button" className={`map-tool${isOn ? ' is-on' : ''}`} onClick={onClick} aria-pressed={isOn} title={title} {...rest}>
       {children}
     </button>
   );
 }
 
-// Traka alata mape (REQ-SW-586): plutajuca, u mono fontu; prikaz drzava/konfederacija/nacionalnosti i prekidaci slojeva.
-// Igrac (REQ-SW-616): "Moja drzava" centrira mapu na moju drzavu; oznaka magle rata kada je ukljucena (SP/MP).
+// Traka alata mape (REQ-SW-586, REQ-SW-955): snalazenje, prikaz, slojevi i legenda su u Atlasu, a vojna grupa u Stabu.
+// Igrac (REQ-SW-616): "Moja država" centrira mapu na moju drzavu; oznaka magle rata kada je ukljucena (SP/MP).
 // REQ-SW-691 / REQ-SW-696: Nacionalnosti (tezinski etnicki sloj) i granice opstina.
-function MapToolbar({ record, view, cityCount, hasConfederations, onToggleUnits, airBaseBuilder, canBuildAirBase, fogLabel = null, onGoHome = null }) {
+function MapToolbar({ record, view, cityCount, hasConfederations, onToggleUnits, airBaseBuilder, canBuildAirBase, fogLabel = null, onGoHome = null, finder = null }) {
   const modes = [
-    ['states', 'Drzave'],
+    ['states', 'Države'],
     ...(hasConfederations ? [['confederations', 'Konfederacije']] : []),
     ['nationalities', 'Nacionalnosti']
   ];
   return (
-    <div className="map-toolbar" role="toolbar" aria-label="Alati mape">
-      {onGoHome ? (
-        <button type="button" className="map-tool map-tool-home" onClick={onGoHome} title="Centriraj mapu na glavni grad moje drzave">Moja drzava</button>
+    <div className="map-toolbar" role="toolbar" aria-label="Alati mape" data-tour={TOUR.mapTools}>
+      {onGoHome || finder ? (
+        <div className="map-tool-group" role="group" aria-label="Snalaženje">
+          {onGoHome ? (
+            <button type="button" className="map-tool" onClick={onGoHome} title="Centriraj mapu na glavni grad moje države">Moja država</button>
+          ) : null}
+          {finder ? (
+            <button type="button" ref={finder.openerRef} className={`map-tool${finder.isOpen ? ' is-on' : ''}`} onClick={finder.toggle}
+              aria-expanded={finder.isOpen} title="Pretraži države i gradove tastaturom i izaberi ih bez miša">Pronađi</button>
+          ) : null}
+        </div>
       ) : null}
 
       <div className="map-tool-group" role="radiogroup" aria-label="Prikaz">
@@ -31,22 +39,28 @@ function MapToolbar({ record, view, cityCount, hasConfederations, onToggleUnits,
           </button>
         ))}
       </div>
-      {cityCount > 0 ? <ToolToggle isOn={view.areCitiesVisible} onClick={view.toggleCities} title="Gradovi na mapi">Gradovi {cityCount}</ToolToggle> : null}
-      {cityCount > 0 ? (
-        <ToolToggle isOn={view.areCityBordersVisible} onClick={view.toggleCityBorders} title="Granice opstina (gradova) na mapi">
-          Opstine
-        </ToolToggle>
-      ) : null}
-      <ToolToggle isOn={view.areDetailsVisible} onClick={view.toggleDetails} title="Rijeke, sume, putevi i naselja">Detalji</ToolToggle>
-      <ToolToggle isOn={view.areUnitsVisible} onClick={onToggleUnits} title="Prikaži ili sakrij jedinice na mapi">Jedinice</ToolToggle>
-      {canBuildAirBase ? (
-        <ToolToggle isOn={airBaseBuilder.isActive} onClick={airBaseBuilder.toggle} title="Nova vazduhoplovna baza na celiji tvoje drzave van grada">
-          {airBaseBuilder.isActive ? 'Prekini gradnju baze' : `Gradi bazu${record.airBases?.length ? ` (${record.airBases.length})` : ''}`}
-        </ToolToggle>
-      ) : null}
-      <ToolToggle isOn={view.isLegendVisible} onClick={view.toggleLegend} title="Legenda drzava i vlasnika">Legenda</ToolToggle>
-      {fogLabel ? <span className="map-tool-info map-tool-fog" title="Tudje jedinice, baze i bitke vidis samo u vidokrugu svojih drzava, jedinica i baza">{fogLabel}</span> : null}
-      <span className="map-tool-info">{formatMapInfo(record.map)}</span>
+
+      <div className="map-tool-group" role="group" aria-label="Slojevi">
+        {cityCount > 0 ? <ToolToggle isOn={view.areCitiesVisible} onClick={view.toggleCities} title="Gradovi na mapi">Gradovi {cityCount}</ToolToggle> : null}
+        {cityCount > 0 ? (
+          <ToolToggle isOn={view.areCityBordersVisible} onClick={view.toggleCityBorders} title="Granice opština (gradova) na mapi">Opštine</ToolToggle>
+        ) : null}
+        <ToolToggle isOn={view.areDetailsVisible} onClick={view.toggleDetails} title="Rijeke, šume, putevi i naselja">Detalji</ToolToggle>
+      </div>
+
+      <div className="map-tool-group is-military" role="group" aria-label="Vojni slojevi" data-ui-variant="stab">
+        <ToolToggle isOn={view.areUnitsVisible} onClick={onToggleUnits} title="Prikaži ili sakrij jedinice na mapi">Jedinice</ToolToggle>
+        {canBuildAirBase ? (
+          <ToolToggle isOn={airBaseBuilder.isActive} onClick={airBaseBuilder.toggle} title="Nova vazduhoplovna baza na ćeliji tvoje države van grada">
+            {airBaseBuilder.isActive ? 'Prekini gradnju' : `Gradi bazu${record.airBases?.length ? ` (${record.airBases.length})` : ''}`}
+          </ToolToggle>
+        ) : null}
+        {fogLabel ? <span className="map-tool-info" title="Tuđe jedinice, baze i bitke vidiš samo u vidokrugu svojih država, jedinica i baza">{fogLabel}</span> : null}
+      </div>
+
+      <div className="map-tool-group">
+        <ToolToggle isOn={view.isLegendVisible} onClick={view.toggleLegend} title="Legenda država i vojnih oznaka">Legenda</ToolToggle>
+      </div>
     </div>
   );
 }

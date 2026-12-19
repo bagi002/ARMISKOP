@@ -10,7 +10,7 @@
   border: 1px solid var(--ui-line);
   border-left: 4px solid var(--side-color);
   border-radius: 0;
-  background: linear-gradient(100deg, color-mix(in srgb, var(--side-color) 12%, transparent), transparent 70%);
+  background: var(--ui-surface);
   padding: 0.8rem;
   display: grid;
   gap: 0.6rem;
@@ -20,7 +20,6 @@
 .war-card-side.side-b {
   border-left: 1px solid var(--ui-line);
   border-right: 4px solid var(--side-color);
-  background: linear-gradient(260deg, color-mix(in srgb, var(--side-color) 12%, transparent), transparent 70%);
 }
 
 .war-card-side.leading {
@@ -80,8 +79,8 @@
 .war-versus {
   align-self: center;
   color: var(--ui-gold);
-  font: 600 1.1rem var(--ui-font-display);
-  letter-spacing: 0.14em;
+  font: 600 1.1rem var(--ui-font-body);
+  letter-spacing: 0.02em;
 }
 
 .war-card-footnote,
@@ -101,11 +100,6 @@
   text-align: center;
   color: var(--ui-dim);
   padding: 1.2rem;
-}
-
-.ui-button.size-small {
-  padding: 0.34rem 0.7rem;
-  font-size: 0.84rem;
 }
 
 .battle-territorial-note {

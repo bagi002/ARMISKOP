@@ -1,23 +1,28 @@
 import { useMemo, useState } from 'react';
-import { nextSortState, sortRows } from '../../utils/uiKit';
+import { columnClassName, joinClasses, nextSortState, sortRows } from '../../utils/uiKit';
 import DataTableRow from './DataTableRow';
 import EmptyState from './EmptyState';
 
 const ARIA_SORT = { asc: 'ascending', desc: 'descending' };
 
-function joinClasses(...parts) {
-  return parts.filter(Boolean).join(' ') || undefined;
+// Oznaka smjera oblikom; CSS prema aria-sort sakriva suprotni trougao.
+function SortMark() {
+  return (
+    <svg className="ui-sort-mark" viewBox="0 0 8 12" aria-hidden="true">
+      <path className="is-asc" d="M4 0 8 5H0z" />
+      <path className="is-desc" d="M4 12 0 7h8z" />
+    </svg>
+  );
 }
 
 function HeaderCell({ column, sort, onSort }) {
   const direction = sort?.key === column.key ? sort.direction : null;
-  const className = joinClasses(column.align === 'right' && 'align-right', column.className);
   return (
-    <th scope="col" className={className} title={column.title} aria-sort={direction ? ARIA_SORT[direction] : undefined}>
+    <th scope="col" className={columnClassName(column)} title={column.title} aria-sort={direction ? ARIA_SORT[direction] : undefined}>
       {column.sortable ? (
         <button type="button" className="ui-table-sort" onClick={() => onSort(column.key)}>
           {column.label}
-          <span aria-hidden="true">{direction === 'asc' ? '▲' : direction === 'desc' ? '▼' : '◇'}</span>
+          <SortMark />
         </button>
       ) : column.label}
     </th>
@@ -27,9 +32,11 @@ function HeaderCell({ column, sort, onSort }) {
 // Tabela podataka: mono zaglavlja, sortiranje klikom, izabran red (klik ili Enter) i prazno stanje (REQ-SW-571).
 // Dodatno (REQ-SW-620): caption, footer (tfoot), className/wrapClassName, rowClassName/rowProps po redu, kolone sa
 // className/cellClassName/rowHeader/colSpan i kontrolisano sortiranje (sort + onSortChange; redove tada sortira roditelj).
+// REQ-SW-952: kolona `numeric` (desno, tabularne cifre, bez preloma) i `longText` (dugo ime se prelama, bez skracivanja);
+// `stickyHeader` daje tabeli svoj skrol sa vidljivim zaglavljem; `emptyAction` je izlaz iz praznog rezultata filtera.
 function DataTable({
-  columns, rows, rowKey = 'id', initialSort = null, selectedKey, onSelect, emptyTitle = 'Nema podataka', emptyMessage, label,
-  caption, footer, className, wrapClassName, rowClassName, rowProps, sort: controlledSort, onSortChange
+  columns, rows, rowKey = 'id', initialSort = null, selectedKey, onSelect, emptyTitle = 'Nema podataka', emptyMessage, emptyAction, label,
+  caption, footer, className, wrapClassName, rowClassName, rowProps, stickyHeader = false, sort: controlledSort, onSortChange
 }) {
   const [localSort, setLocalSort] = useState(initialSort);
   const isControlled = typeof onSortChange === 'function';
@@ -38,10 +45,12 @@ function DataTable({
   const keyOf = (row) => (typeof rowKey === 'function' ? rowKey(row) : row[rowKey]);
   const handleSort = (key) => (isControlled ? onSortChange(key) : setLocalSort((current) => nextSortState(current, key)));
 
-  if (sortedRows.length === 0) return <EmptyState title={emptyTitle} message={emptyMessage} />;
+  if (sortedRows.length === 0) return <EmptyState title={emptyTitle} message={emptyMessage} action={emptyAction} announce={Boolean(emptyAction)} />;
+
+  const scrollProps = stickyHeader ? { role: 'region', 'aria-label': label ?? (typeof caption === 'string' ? caption : 'Tabela'), tabIndex: 0 } : undefined;
 
   return (
-    <div className={joinClasses('ui-table-wrap', wrapClassName)}>
+    <div className={joinClasses('ui-table-wrap', stickyHeader && 'is-sticky', wrapClassName)} {...scrollProps}>
       <table className={joinClasses('ui-table', className)} aria-label={label}>
         {caption ? <caption>{caption}</caption> : null}
         <thead>

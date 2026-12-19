@@ -3,10 +3,10 @@ import { CategorySelect, DurationSelect, NumberField, ParticipantSelect } from '
 function DisarmamentFields({ draft, update, participants, isBusy }) {
   return (
     <div className="peace-clause-fields">
-      <ParticipantSelect label="Drzava koja se razoruzava" value={draft.participantId} participants={participants} onChange={(value) => update('participantId', value)} isBusy={isBusy} />
+      <ParticipantSelect label="Država koja se razoružava" value={draft.participantId} participants={participants} onChange={(value) => update('participantId', value)} isBusy={isBusy} />
       <CategorySelect value={draft.category} onChange={(value) => update('category', value)} isBusy={isBusy} />
       <NumberField label="Uklanja se" suffix="% komada" min="1" max="100" value={draft.percent} onChange={(value) => update('percent', value)} isBusy={isBusy}
-        hint="Komadi se uklanjaju odmah, srazmerno iz svih jedinica te kategorije." />
+        hint="Komadi se uklanjaju odmah, srazmjerno iz svih jedinica te kategorije." />
     </div>
   );
 }
@@ -14,10 +14,10 @@ function DisarmamentFields({ draft, update, participants, isBusy }) {
 function ArmsLimitationFields({ draft, update, participants, isBusy }) {
   return (
     <div className="peace-clause-fields four-columns">
-      <ParticipantSelect label="Drzava pod ogranicenjem" value={draft.participantId} participants={participants} onChange={(value) => update('participantId', value)} isBusy={isBusy} />
+      <ParticipantSelect label="Država pod ograničenjem" value={draft.participantId} participants={participants} onChange={(value) => update('participantId', value)} isBusy={isBusy} />
       <CategorySelect value={draft.category} onChange={(value) => update('category', value)} isBusy={isBusy} />
-      <NumberField label="Najvise ukupno" suffix="komada" min="0" value={draft.maxQuantity} onChange={(value) => update('maxQuantity', value)} isBusy={isBusy}
-        hint="Kupovina preko ove kolicine se odbija." />
+      <NumberField label="Najviše ukupno" suffix="komada" min="0" value={draft.maxQuantity} onChange={(value) => update('maxQuantity', value)} isBusy={isBusy}
+        hint="Kupovina preko ove količine se odbija." />
       <DurationSelect value={draft.durationMonths} onChange={(value) => update('durationMonths', value)} isBusy={isBusy} />
     </div>
   );
@@ -26,8 +26,8 @@ function ArmsLimitationFields({ draft, update, participants, isBusy }) {
 function NonAggressionFields({ draft, update, participants, isBusy }) {
   return (
     <div className="peace-clause-fields">
-      <ParticipantSelect label="Prva drzava" value={draft.firstParticipantId} participants={participants} onChange={(value) => update('firstParticipantId', value)} isBusy={isBusy} />
-      <ParticipantSelect label="Druga drzava" value={draft.secondParticipantId} participants={participants} onChange={(value) => update('secondParticipantId', value)} isBusy={isBusy} />
+      <ParticipantSelect label="Prva država" value={draft.firstParticipantId} participants={participants} onChange={(value) => update('firstParticipantId', value)} isBusy={isBusy} />
+      <ParticipantSelect label="Druga država" value={draft.secondParticipantId} participants={participants} onChange={(value) => update('secondParticipantId', value)} isBusy={isBusy} />
       <DurationSelect value={draft.durationMonths} onChange={(value) => update('durationMonths', value)} isBusy={isBusy} />
     </div>
   );
@@ -51,9 +51,9 @@ function ConfederationFields({ draft, update, participants, confederationMembers
         isBusy={isBusy}
       />
       <label>
-        Clanica koja istupa
+        Članica koja istupa
         <select value={draft.memberStateId} onChange={(event) => update('memberStateId', event.target.value)} disabled={isBusy || !selected}>
-          <option value="">Izaberi clanicu</option>
+          <option value="">Izaberi članicu</option>
           {members.map((member) => <option key={member.stateId} value={member.stateId}>{member.name}</option>)}
         </select>
       </label>
@@ -76,7 +76,7 @@ function ConfederationTerritoryAssignFields({ draft, update, participants, confe
         isBusy={isBusy}
       />
       <ParticipantSelect
-        label="Ucesnik primaoc"
+        label="Učesnik primaoc"
         value={draft.toParticipantId}
         participants={participants}
         onChange={(value) => {
@@ -87,9 +87,9 @@ function ConfederationTerritoryAssignFields({ draft, update, participants, confe
       />
       {members.length ? (
         <label>
-          Ciljna republika (opciono, clanica)
+          Ciljna republika (opciono, članica)
           <select value={draft.toStateId} onChange={(event) => update('toStateId', event.target.value)} disabled={isBusy}>
-            <option value="">Ucesnik primaoc</option>
+            <option value="">Učesnik primaoc</option>
             {members.map((member) => <option key={member.stateId} value={member.stateId}>{member.name}</option>)}
           </select>
         </label>
@@ -104,8 +104,8 @@ function ConfederationTerritoryAssignFields({ draft, update, participants, confe
         Odmah priznaj teritoriju
       </label>
       <p className="ui-muted">
-        Celije se biraju u koraku Teritorija / cetkom (lokalni izbor {draft.mapLocals?.length ?? 0}
-        {territoryMap ? '' : '; mapa nije ucitana'}).
+        Ćelije se biraju u koraku Teritorija / četkom (lokalni izbor {draft.mapLocals?.length ?? 0}
+        {territoryMap ? '' : '; mapa nije učitana'}).
       </p>
     </div>
   );

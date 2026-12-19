@@ -1,8 +1,9 @@
+import { useId } from 'react';
 import { resolveCompanySectionKeys } from '../../utils/companyAccessUi';
 import { categoryLabel, formatMoney, formatPercent } from '../../utils/procurementUi';
 import { isProductWithdrawn } from '../../utils/productLifecycleUi';
 import DossierHeader from '../dossier/DossierHeader';
-import { GameTabs } from '../ui';
+import { GameTabs, GameTabPanels } from '../ui';
 import { metricTiles } from './CompanyMetrics';
 import CompanyStatusChip from './CompanyStatusChip';
 import CompanyAgentSection from './CompanyAgentSection';
@@ -31,6 +32,7 @@ const initialsOf = (name) => String(name ?? '').split(/\s+/).filter(Boolean).sli
 // Kartica jedne firme (REQ-SW-172, REQ-SW-633): DossierHeader + GameTabs. Bez canUseGmTools: samo Pregled i Proizvodi (REQ-SW-603).
 function CompanyDetailView({ simulationId, section, detail, data, onSectionChange }) {
   const { company } = detail;
+  const groupId = useId();
   const { canUseGmTools } = useMultiplayer();
   const sections = resolveCompanySectionKeys(canUseGmTools).map((key) => ({ key, ...SECTION_COMPONENTS[key] }));
   const active = sections.find((entry) => entry.key === section) ?? sections[0];
@@ -55,15 +57,17 @@ function CompanyDetailView({ simulationId, section, detail, data, onSectionChang
         eyebrow={`${company.code} · ${categoryLabel(company.primaryCategory)} / ${categoryLabel(company.secondaryCategory)}`}
         title={company.name}
         badges={<CompanyStatusChip status={company.status} />}
-        relation={!canUseGmTools ? <span className="so-note">Samo pregled: status, cijene i kapacitet. Upravljanje kompanijom je AI.</span> : null}
+        relation={!canUseGmTools ? <span className="so-note">Samo pregled: status, cijene i kapacitet. Kompanijom upravlja njena uprava.</span> : null}
         tiles={tiles}
       />
       <div className="dossier-tabs">
-        <GameTabs tabs={tabs} activeKey={active.key} onChange={onSectionChange} label="Pregled izabrane kompanije" />
+        <GameTabs tabs={tabs} groupId={groupId} activeKey={active.key} onChange={onSectionChange} label="Pregled izabrane kompanije" />
       </div>
-      <div className="companies-section-content" key={company.id}>
-        <ActiveSection simulationId={simulationId} detail={detail} setDetail={data.setDetail} onIndustryChanged={data.refreshIndustry} />
-      </div>
+      <GameTabPanels tabs={tabs} groupId={groupId} activeKey={active.key}>
+        <div className="companies-section-content" key={company.id}>
+          <ActiveSection simulationId={simulationId} detail={detail} setDetail={data.setDetail} onIndustryChanged={data.refreshIndustry} />
+        </div>
+      </GameTabPanels>
     </>
   );
 }

@@ -4,9 +4,9 @@ import {
 } from '../api/simulationDiplomacyApi';
 import { OFFER_VALID_TURNS, describeOfferWait } from '../../../shared/diplomacy/index.js';
 
-const ANSWER_NOTICES = { accept: 'Ponuda je prihvacena.', reject: 'Ponuda je odbijena.', withdraw: 'Ponuda je povucena.' };
+const ANSWER_NOTICES = { accept: 'Ponuda je prihvaćena.', reject: 'Ponuda je odbijena.', withdraw: 'Ponuda je povučena.' };
 
-const UNIFICATION_NOTICES = { accept: 'Drzave su ujedinjene.', reject: 'Ujedinjenje je odbijeno.', withdraw: 'Ponuda ujedinjenja je povucena.' };
+const UNIFICATION_NOTICES = { accept: 'Države su ujedinjene.', reject: 'Ujedinjenje je odbijeno.', withdraw: 'Ponuda ujedinjenja je povučena.' };
 
 // Ucitavanje diplomatije i radnje GM-a (REQ-SW-371); load vraca pregled ili odnose drzave.
 // onUnified se zove poslije prihvatanja i vraca false kada ponovno ucitavanje nema smisla (pripojena drzava).
@@ -45,7 +45,7 @@ function useDiplomacy(load, deps, { onUnified = null } = {}) {
     notice,
     busy,
     reload,
-    sendOffer: (simulationId, offer) => run(() => sendDiplomacyOffer(simulationId, offer), offer.kind === 'ultimatum' ? 'Ultimatum je poslat. Odgovor ili istek roka stize ti kao depesa.' : describeOfferWait(OFFER_VALID_TURNS)),
+    sendOffer: (simulationId, offer) => run(() => sendDiplomacyOffer(simulationId, offer), offer.kind === 'ultimatum' ? 'Ultimatum je poslat. Odgovor ili istek roka stiže ti kao depeša.' : describeOfferWait(OFFER_VALID_TURNS)),
     answerOffer: (simulationId, offer, answer) => run(() => answerDiplomacyOffer(simulationId, offer.id, answer), ANSWER_NOTICES[answer]),
     sendUnification: (simulationId, fromStateId, toStateId) => run(
       () => sendUnificationOffer(simulationId, fromStateId, toStateId), 'Ponuda ujedinjenja je poslata.'

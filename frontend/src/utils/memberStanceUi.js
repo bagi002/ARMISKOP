@@ -26,7 +26,7 @@ function describeBias(value) {
 function describeDesire(value) {
   const desire = clamp(value, 0, 100);
   if (desire <= LOYAL_MAX) return { label: 'Lojalna', tone: 'green' };
-  if (desire >= SEPARATIST_MIN) return { label: 'Separatisticka', tone: 'red' };
+  if (desire >= SEPARATIST_MIN) return { label: 'Separatistička', tone: 'red' };
   return { label: 'Otvorena', tone: 'gold' };
 }
 
@@ -42,14 +42,14 @@ function describeStrengthFactors(view) {
   const factors = view?.strengthFactors ?? [];
   if (!factors.length) return '';
   const lines = factors.map((factor) => `${factor.label}: ${Number(factor.ratio).toFixed(2)}× prosjeka (${Math.round(factor.weight * 100)}%)`);
-  return ['Snaga prema ostalim clanicama:', ...lines].join('\n');
+  return ['Snaga prema ostalim članicama:', ...lines].join('\n');
 }
 
 // Rezim KF prema clanici: ustupci/partnerstvo = zeleno, cvrst stav/stroza prava = crveno.
 function describeLeverageMode(mode) {
   const text = String(mode ?? 'balans');
   if (text.startsWith('ustupci') || text.startsWith('partnerstvo')) return { label: text, tone: 'green' };
-  if (text.startsWith('cvrst') || text.startsWith('stroza')) return { label: text, tone: 'red' };
+  if (['čvrst', 'cvrst', 'stroža', 'stroza'].some((prefix) => text.startsWith(prefix))) return { label: text, tone: 'red' };
   return { label: text, tone: 'neutral' };
 }
 
@@ -62,19 +62,19 @@ function signed(value) {
 function describeLeverageEffects(view) {
   if (!view) return '';
   const parts = [
-    `moc u pregovorima ${Math.round(Number(view.bargainingPower) || 0)}%`,
+    `moć u pregovorima ${Math.round(Number(view.bargainingPower) || 0)}%`,
     `KF nudi: ${describeConcessionTier(view.concessionTier)}`,
     `prag rata ${signed(view.warThresholdShift)}`,
-    `odnos KF godisnje ${signed(view.yearlyRelationDrift)}`
+    `odnos KF godišnje ${signed(view.yearlyRelationDrift)}`
   ];
   return parts.join(' · ');
 }
 
 // Sta KF sada moze da ponudi na zahtjev (REQ-SW-745): nista / samo budzet / budzet i vojska u malom koraku.
 function describeConcessionTier(tier) {
-  if (tier === 'army') return 'budzet i vojsku u malom koraku';
-  if (tier === 'budget') return 'samo budzet';
-  return 'nista';
+  if (tier === 'army') return 'budžet i vojsku u malom koraku';
+  if (tier === 'budget') return 'samo budžet';
+  return 'ništa';
 }
 
 function describeConcessionOutlook(view) {
@@ -83,14 +83,14 @@ function describeConcessionOutlook(view) {
   const tone = tier === 'none' ? 'red' : 'green';
   return {
     tone,
-    text: `Tvoja moc u pregovorima ${power}% (snaga, teznja, odnos). Na zahtjev KF sada nudi: ${describeConcessionTier(tier)}.`
+    text: `Tvoja moć u pregovorima ${power}% (snaga, težnja, odnos). Na zahtjev KF sada nudi: ${describeConcessionTier(tier)}.`
   };
 }
 
 function describeControl(view) {
   if (!view) return null;
-  if (view.hasPlayer) return { label: 'Igrac', tone: 'blue', hint: 'Clanicu vodi igrac.' };
-  return { label: 'AI', tone: 'ai', hint: 'Clanicu vodi AI u skladu sa svojim stavom.' };
+  if (view.hasPlayer) return { label: 'Igrač', tone: 'blue', hint: 'Članicu vodi igrač.' };
+  return { label: 'Vlada države', tone: 'ai', hint: 'Članicu vodi njena vlada u skladu sa svojim stavom.' };
 }
 
 // Sta stav KF znaci u praksi, za clanicu (lista recenica sa tonom za clanicu).
@@ -101,14 +101,14 @@ function describeKfAttitude(view) {
   return [
     describeConcessionOutlook(view),
     war < 0
-      ? { tone: 'green', text: `Na proglasenje nezavisnosti sklonija je miru (prag rata ${signed(war)}).` }
+      ? { tone: 'green', text: `Na proglašenje nezavisnosti sklonija je miru (prag rata ${signed(war)}).` }
       : war > 0
-        ? { tone: 'red', text: `Na proglasenje nezavisnosti sklonija je ratu (prag rata ${signed(war)}).` }
-        : { tone: 'neutral', text: 'Na proglasenje nezavisnosti odlucuje samo po odnosu.' },
+        ? { tone: 'red', text: `Na proglašenje nezavisnosti sklonija je ratu (prag rata ${signed(war)}).` }
+        : { tone: 'neutral', text: 'Na proglašenje nezavisnosti odlučuje samo po odnosu.' },
     drift > 0
-      ? { tone: 'green', text: `Odnos KF prema tebi raste ${signed(drift)} godisnje.` }
+      ? { tone: 'green', text: `Odnos KF prema tebi raste ${signed(drift)} godišnje.` }
       : drift < 0
-        ? { tone: 'red', text: `Odnos KF prema tebi pada ${signed(drift)} godisnje.` }
+        ? { tone: 'red', text: `Odnos KF prema tebi pada ${signed(drift)} godišnje.` }
         : { tone: 'neutral', text: 'Odnos KF prema tebi se ne mijenja sam od sebe.' }
   ];
 }
@@ -129,12 +129,12 @@ function describeStanceOrigin(view) {
   if (view?.stanceLocked) {
     return {
       meta: 'stalan stav',
-      text: 'Stav ove clanice je stalan dok je u konfederaciji: odluke KF ga ne pomjeraju, a clanica tako i igra.'
+      text: 'Stav ove članice je stalan dok je u konfederaciji: odluke KF ga ne pomjeraju, a članica tako i igra.'
     };
   }
   return {
     meta: 'postavlja se automatski',
-    text: 'Pomjera se sam: prihvacen zahtjev ili nizi doprinos vuku ka KF i smanjuju zelju za nezavisnoscu, odbijen zahtjev ili visi doprinos vuku ka republici.'
+    text: 'Pomjera se sam: prihvaćen zahtjev ili niži doprinos vuku ka KF i smanjuju želju za nezavisnošću, odbijen zahtjev ili viši doprinos vuku ka republici.'
   };
 }
 

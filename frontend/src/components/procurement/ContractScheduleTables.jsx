@@ -19,7 +19,7 @@ function batchColumns(timeline) {
 function installmentColumns(timeline) {
   return [
     { key: 'seq', label: 'Rata' },
-    { key: 'dueTurn', label: 'Dospeva', render: (item) => formatTurn(item.dueTurn, timeline) },
+    { key: 'dueTurn', label: 'Dospijeva', render: (item) => formatTurn(item.dueTurn, timeline) },
     { key: 'amount', label: 'Iznos', align: 'right', render: (item) => formatMoney(item.amount) },
     {
       key: 'status', label: 'Status',
@@ -34,7 +34,7 @@ function ContractScheduleTables({ contract, timeline }) {
     <div className="procurement-schedule-grid">
       <DataTable label="Serije isporuke" columns={batchColumns(timeline)} rows={contract.batches} emptyTitle="Nema serija isporuke" />
       <DataTable label="Rate ugovora" columns={installmentColumns(timeline)} rows={contract.installments}
-        emptyTitle="Placeno u celosti pri potpisu" />
+        emptyTitle="Plaćeno u celosti pri potpisu" />
     </div>
   );
 }

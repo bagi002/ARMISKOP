@@ -25,7 +25,8 @@ async function parseApiResponse(response, fallbackMessage, options = {}) {
       throw new Error(options.missingEndpointHint);
     }
 
-    throw new Error(responseBody?.message ?? `${fallbackMessage} (HTTP ${response.status})`);
+    const error = new Error(responseBody?.message ?? `${fallbackMessage} (HTTP ${response.status})`);
+    throw Object.assign(error, { status: response.status, code: responseBody?.code });
   }
   return responseBody?.data;
 }
@@ -39,7 +40,7 @@ export async function createSimulation(payload) {
     body: JSON.stringify(normalizeCreateSimulationPayload(payload))
   });
 
-  return parseApiResponse(response, 'Doslo je do greske prilikom cuvanja simulacije.');
+  return parseApiResponse(response, 'Došlo je do greške prilikom čuvanja simulacije.');
 }
 
 export async function fetchSimulations() {
@@ -52,15 +53,15 @@ export async function deleteSimulation(simulationId) {
     method: 'DELETE'
   });
 
-  return parseApiResponse(response, 'Doslo je do greske prilikom brisanja simulacije.', {
+  return parseApiResponse(response, 'Došlo je do greške prilikom brisanja simulacije.', {
     missingEndpointHint:
-      'Endpoint za brisanje simulacije nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+      'Endpoint za brisanje simulacije nije dostupan (404). Provjeri da li je backend restartovan na najnovijoj verziji.'
   });
 }
 
-export async function fetchSimulationById(simulationId) {
-  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}`);
-  return parseApiResponse(response, 'Trazeni podaci simulacije nisu dostupni.');
+export async function fetchSimulationById(simulationId, { signal } = {}) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}`, { signal });
+  return parseApiResponse(response, 'Traženi podaci simulacije nisu dostupni.');
 }
 export async function createSimulationState(simulationId, payload) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/states`, {
@@ -71,9 +72,9 @@ export async function createSimulationState(simulationId, payload) {
     body: JSON.stringify(normalizeSimulationStatePayload(payload))
   });
 
-  return parseApiResponse(response, 'Doslo je do greske prilikom kreiranja drzave.', {
+  return parseApiResponse(response, 'Došlo je do greške prilikom kreiranja države.', {
     missingEndpointHint:
-      'Endpoint za kreiranje drzave nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+      'Endpoint za kreiranje države nije dostupan (404). Provjeri da li je backend restartovan na najnovijoj verziji.'
   });
 }
 export async function updateSimulationState(simulationId, stateId, payload) {
@@ -85,9 +86,9 @@ export async function updateSimulationState(simulationId, stateId, payload) {
     body: JSON.stringify(normalizeSimulationStateUpdatePayload(payload))
   });
 
-  return parseApiResponse(response, 'Doslo je do greske prilikom izmene drzave.', {
+  return parseApiResponse(response, 'Došlo je do greške prilikom izmjene države.', {
     missingEndpointHint:
-      'Endpoint za izmenu drzave nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+      'Endpoint za izmjenu države nije dostupan (404). Provjeri da li je backend restartovan na najnovijoj verziji.'
   });
 }
 export async function deleteSimulationState(simulationId, stateId) {
@@ -95,9 +96,9 @@ export async function deleteSimulationState(simulationId, stateId) {
     method: 'DELETE'
   });
 
-  return parseApiResponse(response, 'Doslo je do greske prilikom brisanja drzave.', {
+  return parseApiResponse(response, 'Došlo je do greške prilikom brisanja države.', {
     missingEndpointHint:
-      'Endpoint za brisanje drzave nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+      'Endpoint za brisanje države nije dostupan (404). Provjeri da li je backend restartovan na najnovijoj verziji.'
   });
 }
 export async function createSimulationStateBudgetTransfer(simulationId, payload) {
@@ -109,9 +110,9 @@ export async function createSimulationStateBudgetTransfer(simulationId, payload)
     body: JSON.stringify(normalizeStateBudgetTransferPayload(payload))
   });
 
-  return parseApiResponse(response, 'Doslo je do greske prilikom transfera budzeta izmedju drzava.', {
+  return parseApiResponse(response, 'Došlo je do greške prilikom transfera budžeta između država.', {
     missingEndpointHint:
-      'Endpoint za transfere budzeta nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+      'Endpoint za transfere budžeta nije dostupan (404). Provjeri da li je backend restartovan na najnovijoj verziji.'
   });
 }
 export async function createSimulationArmy(simulationId, payload) {
@@ -123,19 +124,19 @@ export async function createSimulationArmy(simulationId, payload) {
     body: JSON.stringify(normalizeArmyPayload(payload))
   });
 
-  return parseApiResponse(response, 'Doslo je do greske prilikom kreiranja vojske.');
+  return parseApiResponse(response, 'Došlo je do greške prilikom kreiranja vojske.');
 }
 export async function fetchSimulationArmyById(simulationId, armyId) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}`);
-  return parseApiResponse(response, 'Trazeni podaci vojske nisu dostupni.');
+  return parseApiResponse(response, 'Traženi podaci vojske nisu dostupni.');
 }
 export async function deleteSimulationArmy(simulationId, armyId) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}`, {
     method: 'DELETE'
   });
 
-  return parseApiResponse(response, 'Doslo je do greske prilikom brisanja vojske.', {
+  return parseApiResponse(response, 'Došlo je do greške prilikom brisanja vojske.', {
     missingEndpointHint:
-      'Endpoint za brisanje vojske nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+      'Endpoint za brisanje vojske nije dostupan (404). Provjeri da li je backend restartovan na najnovijoj verziji.'
   });
 }

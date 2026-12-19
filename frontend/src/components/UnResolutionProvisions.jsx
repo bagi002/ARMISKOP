@@ -19,8 +19,8 @@ import {
   updateResolutionMeasure
 } from '../utils/simulationUnResolutionDraftUi';
 
-const ruleKindBadges = { restriction: 'Vazi odmah', limit: 'Obaveza', sanction: 'Sankcija' };
-const sanctionHint = 'Aktivira se dok clanica krsi bilo koju obavezu iz ove rezolucije koja se na nju odnosi.';
+const ruleKindBadges = { restriction: 'Važi odmah', limit: 'Obaveza', sanction: 'Sankcija' };
+const sanctionHint = 'Aktivira se dok članica krši bilo koju obavezu iz ove rezolucije koja se na nju odnosi.';
 
 // Odredbe jedne rezolucije (REQ-SW-203, REQ-SW-204): paleta za dodavanje i kartice dodatih odredbi.
 function UnResolutionProvisions({ draft, memberStates, mandateWarOptions, imfLoanProposals = [], onDraftChange }) {
@@ -35,8 +35,8 @@ function UnResolutionProvisions({ draft, memberStates, mandateWarOptions, imfLoa
 
       {countDraftProvisions(draft) === 0 ? (
         <div className="un-empty-state">
-          <strong>Rezolucija jos nema odredbi</strong>
-          <p className="ui-muted">Izaberi iz palete iznad; odredbe se slobodno kombinuju, npr. UN taksa + ekonomska pomoc + zabrana ulaska u rat.</p>
+          <strong>Rezolucija još nema odredbi</strong>
+          <p className="ui-muted">Izaberi iz palete iznad; odredbe se slobodno kombinuju, npr. UN taksa + ekonomska pomoć + zabrana ulaska u rat.</p>
         </div>
       ) : null}
 
@@ -69,7 +69,7 @@ function UnResolutionProvisions({ draft, memberStates, mandateWarOptions, imfLoa
           <UnProvisionCard
             key={measure.key}
             tone="measure"
-            badge="Mera"
+            badge="Mjera"
             title={resolveMeasureOption(measure.measureType)?.label}
             hint={resolveMeasureOption(measure.measureType)?.effect}
             onRemove={() => onDraftChange(removeResolutionMeasure(draft, measure.key))}
@@ -88,7 +88,7 @@ function UnResolutionProvisions({ draft, memberStates, mandateWarOptions, imfLoa
             tone="mandate"
             badge="Mandat"
             title="Mandat UN vojske u ratu"
-            hint="UN vojske podrzavaju izabranu stranu; tip misije ogranicava napad (podrazumijevano samo odbrana; napad trazi tesku povredu protivnika)."
+            hint="UN vojske podržavaju izabranu stranu; tip misije ogranicava napad (podrazumijevano samo odbrana; napad traži tesku povredu protivnika)."
             onRemove={() => onDraftChange(setWarMandateDraft(draft, { enabled: false, warId: '', side: '', missionMode: 'defend_only' }))}
           >
             <UnWarMandateFields
@@ -104,7 +104,7 @@ function UnResolutionProvisions({ draft, memberStates, mandateWarOptions, imfLoa
             tone="mandate"
             badge="Misija"
             title="Mirovna misija"
-            hint="Clanice salju bataljon pod UN komandu na ogranicen period."
+            hint="Članice šalju bataljon pod UN komandu na ogranicen period."
             onRemove={() => onDraftChange(setPeacekeepingDraft(draft, { enabled: false, durationTurns: 12, warId: '' }))}
           >
             <UnPeacekeepingFields

@@ -18,9 +18,8 @@
   max-height: calc(100dvh - 2rem);
   border: 1px solid var(--ui-line);
   border-top: 3px solid var(--ui-gold);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-bg-raised) 97%, transparent), color-mix(in srgb, var(--ui-bg) 98%, transparent));
+  background: var(--ui-bg-raised);
   color: var(--ui-ink);
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--ui-chamfer)), calc(100% - var(--ui-chamfer)) 100%, 0 100%);
   animation: ui-enter var(--ui-dur) var(--ui-ease) backwards;
 }
 
@@ -31,14 +30,16 @@
    vizuelni sloj (pointer-events: none) da HUD, traka i pod-kartice ostanu klikabilni;
    sam panel prima dogadjaje, a zatvara se Esc / ESC dugmetom. */
 .ui-modal-backdrop.is-side {
+  top: var(--ui-side-top, 0px);
+  z-index: 35;
   place-items: stretch end;
   padding: 0;
   pointer-events: none;
   background: color-mix(in srgb, var(--ui-overlay) 55%, transparent);
 }
 .ui-modal.size-side {
-  width: min(560px, 100%); height: 100dvh; max-height: none; border-top: 0; border-left: 3px solid var(--ui-gold);
-  clip-path: none; animation: ui-slide var(--ui-dur) var(--ui-ease) backwards;
+  width: min(560px, 100%); height: calc(100dvh - var(--ui-side-top, 0px)); max-height: none; border-top: 0; border-left: 3px solid var(--ui-gold);
+  animation: ui-slide var(--ui-dur) var(--ui-ease) backwards;
   pointer-events: auto;
 }
 
@@ -56,14 +57,14 @@
   border: 1px solid var(--ui-line);
   background: none;
   color: var(--ui-dim);
-  font-family: var(--ui-font-mono);
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.72rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.05em;
   cursor: pointer;
 }
 
 .ui-modal-close:hover,
-.ui-modal-close:focus-visible { border-color: var(--ui-line-strong); color: var(--ui-ink); outline: none; }
+.ui-modal-close:focus-visible { border-color: var(--ui-line-strong); color: var(--ui-ink); }
 
 .ui-modal-body { overflow: auto; padding: var(--ui-space-4); line-height: 1.55; }
 
@@ -146,10 +147,10 @@
 }
 
 .ui-toast.tone-gold { border-left-color: var(--ui-gold); }
-.ui-toast.tone-green { border-left-color: var(--ui-green); }
-.ui-toast.tone-red { border-left-color: var(--ui-red); }
-.ui-toast.tone-blue { border-left-color: var(--ui-blue); }
-.ui-toast strong { display: block; font-family: var(--ui-font-display); letter-spacing: 0.08em; text-transform: uppercase; }
+.ui-toast.tone-green { border-left-color: var(--ui-status-good); }
+.ui-toast.tone-red { border-left-color: var(--ui-status-bad); }
+.ui-toast.tone-blue { border-left-color: var(--ui-status-info); }
+.ui-toast strong { display: block; font-family: var(--ui-font-body); font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; }
 
 @keyframes ui-fade { from { opacity: 0; } to { opacity: 1; } }
 
@@ -172,6 +173,7 @@
 }
 
 .ui-showcase-stack { display: grid; gap: var(--ui-space-4); max-width: 1200px; }
+.ui-showcase .ui-panel { display: grid; gap: var(--ui-space-3); min-width: 0; }
 .ui-showcase-row { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
 .ui-showcase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--ui-space-3); }
 .ui-showcase p { margin: 0; color: var(--ui-dim); }
@@ -179,5 +181,5 @@
 /* Zakljucana radnja (REQ-SW-573): vidljiva, ali jasno nedostupna. */
 .ui-locked-action { gap: 6px; border-style: dashed; }
 .ui-locked-action .ui-lock-icon { display: inline-flex; color: var(--ui-gold); }
-.ui-locked-action[aria-disabled='true'] { opacity: 0.7; }
-.ui-modal-subtitle { margin: 4px 0 0; color: var(--ui-dim); font: 12px var(--ui-font-mono); }
+.ui-button.ui-locked-action[aria-disabled='true'] { border-color: var(--ui-control-line); }
+.ui-modal-subtitle { margin: 4px 0 0; color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }

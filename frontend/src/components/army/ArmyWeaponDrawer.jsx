@@ -33,10 +33,10 @@ function ArmyWeaponDrawer({ stack, groupNameById, reserveGroupId = null, onClose
         </div>
         <p className="army-drawer-location">
           <span className="ui-muted">Lokacija:</span> {resolveStackLocationLabel(stack, groupNameById)}
-          {stack.isHoldingAggregated ? <small>Objedinjeno iz vise izvora; akcija se primenjuje na sve.</small> : null}
+          {stack.isHoldingAggregated ? <small>Objedinjeno iz više izvora; akcija se primjenjuje na sve.</small> : null}
         </p>
         <dl className="army-drawer-stats">
-          <Stat label="Kolicina" value={`${formatRoundedNumber(stack.quantity ?? 0)} kom`} strong />
+          <Stat label="Količina" value={`${formatRoundedNumber(stack.quantity ?? 0)} kom`} strong />
           <Stat label="Ukupno poena" value={formatRoundedNumber(resolveStackTotalPoints(stack))} strong />
           <Stat label="ATK" value={formatRoundedNumber(stack.attack ?? 0)} />
           <Stat label="DEF" value={formatRoundedNumber(stack.defense ?? 0)} />

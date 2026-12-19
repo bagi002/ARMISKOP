@@ -18,7 +18,7 @@ function PeacePartiesStep({ form, sideLabels, isBusy, onChanged }) {
       />
       {draft.scope === 'partial' ? (
         <PeaceParticipantPicker
-          legend="Ucesnici koji izlaze iz rata"
+          legend="Učesnici koji izlaze iz rata"
           participants={activeParticipants}
           selectedIds={exitingIds}
           onToggle={(participantId) => {
@@ -31,13 +31,13 @@ function PeacePartiesStep({ form, sideLabels, isBusy, onChanged }) {
       ) : (
         <p className="so-note">
           {draft.scope === 'comprehensive'
-            ? 'Sveobuhvatni sporazum izvodi sve aktivne ucesnike iz rata.'
-            : 'Prekid vatre ne izvodi ucesnike iz rata.'}
+            ? 'Sveobuhvatni sporazum izvodi sve aktivne učesnike iz rata.'
+            : 'Prekid vatre ne izvodi učesnike iz rata.'}
         </p>
       )}
       {!consequences.hasBothSideSignatories ? <p className="so-note">Izaberi najmanje jednog potpisnika sa obe strane.</p> : null}
       {!consequences.isCeasefire && draft.scope === 'partial' && consequences.effectiveExitingIds.length === 0
-        ? <p className="so-note">Delimicni sporazum mora izvesti bar jednog ucesnika.</p>
+        ? <p className="so-note">Djelimični sporazum mora izvesti bar jednog učesnika.</p>
         : null}
     </section>
   );

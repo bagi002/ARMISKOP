@@ -3,7 +3,7 @@ import { isLaborSlack, isLaborTight } from './laborMarketPolicy.js';
 
 // Neiskoriscen saldo kase Infrastruktura (REQ-SW-749, Issue #19). Infrastruktura po potezu trosi najvise svoj
 // udio kase i 25% u fazi viska, pa kod stila Cuvar ili ogranicenja po gradu novac moze zauvijek lezati.
-// Rezerva ostaje (obaveze + cuvanje nivoa za 2 poteza, REQ-SW-532) plus ovopotezna potrosnja, da sljedeci potez
+// Rezerva ostaje (obaveze + cuvanje nivoa za 2 poteza, REQ-SW-1121) plus ovopotezna potrosnja, da sljedeci potez
 // moze isto toliko ulagati; prenosi se samo ostatak, i to samo ako je bar 10% stanja kase.
 const INFRA_IDLE_MIN_SHARE = 0.1;
 const NEEDS_MONEY_TEXT = /nema dovoljno novca/;

@@ -102,7 +102,7 @@ const CATEGORY_LABEL = Object.fromEntries(armyCategoryLabels.map((entry) => [ent
 // unitLabels: nazivi novih jedinica za poruku (upisani ili po sablonu).
 function validateGroupConversionDraft(units, stacks, unitLabels = []) {
   if (stacks.length > 0 && units.length === 0) {
-    return 'Jedinica sa naoruzanjem mora dobiti bar jednu novu jedinicu za raspodelu.';
+    return 'Jedinica sa naoružanjem mora dobiti bar jednu novu jedinicu za raspodjelu.';
   }
 
   const normalizedNames = new Set();
@@ -126,7 +126,7 @@ function validateGroupConversionDraft(units, stacks, unitLabels = []) {
 
   for (const summary of resolveConversionDistributionSummary(units, stacks)) {
     if (summary.remainingQuantity < 0) {
-      return `Naoruzanje "${summary.name}" je rasporedjeno preko kolicine (${summary.assignedQuantity} od ${summary.totalQuantity}).`;
+      return `Naoružanje "${summary.name}" je raspoređeno preko količine (${summary.assignedQuantity} od ${summary.totalQuantity}).`;
     }
   }
 
@@ -134,7 +134,7 @@ function validateGroupConversionDraft(units, stacks, unitLabels = []) {
   if (violation) {
     const label = unitLabels[violation.unitIndex] || `Jedinica #${violation.unitIndex + 1}`;
     return `${label}: ${CATEGORY_LABEL[violation.category] ?? violation.category} ${violation.assigned}, a formacijska tablica dozvoljava ${violation.maximum}. `
-      + 'Smanji kolicinu (visak ostaje za Rezervu) ili klikni "Rasporedi po tablici".';
+      + 'Smanji količinu (višak ostaje za Rezervu) ili klikni "Rasporedi po tablici".';
   }
 
   return '';

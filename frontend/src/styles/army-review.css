@@ -16,7 +16,7 @@
 .army-vital { position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
 button.army-vital { cursor: pointer; }
 .army-vital .ui-stat { height: 100%; box-sizing: border-box; }
-.army-vital:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
+.army-vital:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 .army-vital .army-fill-ring { position: absolute; right: var(--ui-space-2); top: var(--ui-space-2); width: 28px; }
 .army-attention-list { display: grid; gap: var(--ui-space-2); padding: 0; margin: 0; list-style: none; max-height: 320px; overflow: auto; }
 .army-attention-list li { display: flex; justify-content: space-between; align-items: center; gap: var(--ui-space-4); padding: var(--ui-space-2); border-bottom: 1px solid var(--ui-line); }

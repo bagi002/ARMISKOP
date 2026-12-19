@@ -45,17 +45,17 @@ function ArmyUnitPersonnelEditor({ unit, onSave }) {
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={(event) => { if (event.key === 'Enter') save(); }}
       />
-      <GameButton variant="ghost" onClick={() => shift(50)} disabled={isSaving} aria-label="Vise 50 ljudi">+50</GameButton>
-      <GameButton variant="ghost" onClick={() => setDraft(String(formation))} disabled={isSaving} title="Velicina po formaciji tipa jedinice">
+      <GameButton variant="ghost" onClick={() => shift(50)} disabled={isSaving} aria-label="Više 50 ljudi">+50</GameButton>
+      <GameButton variant="ghost" onClick={() => setDraft(String(formation))} disabled={isSaving} title="Veličina po formaciji tipa jedinice">
         Formacija {formatRoundedNumber(formation)}
       </GameButton>
       {rifles >= PERSONNEL_LIMITS.min ? (
-        <GameButton variant="ghost" onClick={() => setDraft(String(clampPersonnel(rifles)))} disabled={isSaving} title="Koliko ljudi ima puske u jedinici">
-          Po puskama {formatRoundedNumber(clampPersonnel(rifles))}
+        <GameButton variant="ghost" onClick={() => setDraft(String(clampPersonnel(rifles)))} disabled={isSaving} title="Koliko ljudi ima puške u jedinici">
+          Po puškama {formatRoundedNumber(clampPersonnel(rifles))}
         </GameButton>
       ) : null}
-      <GameButton variant="primary" onClick={save} disabled={!isChanged || isSaving}>
-        {isSaving ? 'Cuvanje...' : 'Sacuvaj'}
+      <GameButton variant="primary" onClick={save} busy={isSaving} busyLabel="Čuvanje…" disabled={!isChanged}>
+        Sačuvaj
       </GameButton>
       {!isValid ? (
         <span className="form-message error">{PERSONNEL_LIMITS.min}-{formatRoundedNumber(PERSONNEL_LIMITS.max)} ljudi</span>

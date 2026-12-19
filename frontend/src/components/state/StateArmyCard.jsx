@@ -20,7 +20,7 @@ function StateArmyCard({ simulationId, army, showState, detail, canOpen }) {
           </Chip>
         ) : (
           <span className="ui-muted">
-            {!canOpen ? 'Detalji pripadaju vlasniku vojske' : detail?.error ? 'Detalji nisu dostupni' : 'Ucitavanje popune i bitaka...'}
+            {!canOpen ? 'Detalji pripadaju vlasniku vojske' : detail?.error ? 'Detalji nisu dostupni' : 'Učitavanje popune i bitaka…'}
           </span>
         )}
       </div>
@@ -29,8 +29,8 @@ function StateArmyCard({ simulationId, army, showState, detail, canOpen }) {
         <div><dt>Rezerva</dt><dd>{formatRoundedNumber(army.formationSoldiers)}</dd></div>
       </dl>
       <label className="state-army-readiness">
-        Popuna puskom: {!known ? '—' : readiness === null ? '— (nema ljudstva)' : `${Math.round(readiness)}%`}
-        <FillBar ratio={readinessRatio} label="Popuna puskom" tone={readinessRatio !== null && readinessRatio < 0.7 ? 'warn' : ''} />
+        Popuna puškom: {!known ? '—' : readiness === null ? '— (nema ljudstva)' : `${Math.round(readiness)}%`}
+        <FillBar ratio={readinessRatio} label="Popuna puškom" tone={readinessRatio !== null && readinessRatio < 0.7 ? 'warn' : ''} />
       </label>
       <GameButton size="small" variant="ghost" to={`/simulations/${simulationId}/armies/${army.id}`} disabled={!canOpen}>
         Otvori vojsku

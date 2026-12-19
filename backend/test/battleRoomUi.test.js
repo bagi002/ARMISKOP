@@ -35,7 +35,7 @@ test('plocice: runde opisane kao u ratnom hubu, teritorija u igri; bitka susreta
   assert.equal(tiles.territory.value, '100 km²');
   const contact = Object.fromEntries(ui.buildBattleTiles({ ...BATTLE, isContact: true }, []).map((tile) => [tile.key, tile]));
   assert.equal(contact.territory.value, 'Nema');
-  assert.equal(contact.rounds.hint, 'Prva runda jos nije odigrana');
+  assert.equal(contact.rounds.hint, 'Prva runda još nije odigrana');
 });
 
 test('front: polozaj na skali, popuna od pocetne linije i vodeca strana', () => {
@@ -52,7 +52,7 @@ test('runde: najnovija prva, pomak fronta i gubici strana iz te runde', () => {
   assert.deepEqual(timeline.map((entry) => entry.title), ['Runda 2', 'Runda 1']);
   assert.equal(timeline[0].tone, 'defender');
   assert.equal(timeline[0].shift, undefined);
-  assert.match(timeline[0].headline, /odbrana nanosi vece gubitke/);
+  assert.match(timeline[0].headline, /odbrana nanosi veće gubitke/);
   assert.deepEqual(timeline[0].losses, { attacker: 5, defender: 0 });
   assert.equal(timeline[0].adjusted, true);
   assert.deepEqual(timeline[1].losses, { attacker: 3, defender: 7 });

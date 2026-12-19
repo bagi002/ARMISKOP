@@ -5,7 +5,7 @@ import { holdsClaimedCity } from '../../../../shared/military/claimGoalPlanner.j
 import { loadTensionContext } from './warTensionContext.js';
 import { loadMilitaryFunds } from './warTensionFunds.js';
 
-// Ratna napetost prema svakoj mogucoj meti (REQ-SW-418, REQ-SW-715); world iz loadPremierWorld.
+// Ratna napetost prema svakoj mogucoj meti (REQ-SW-418, REQ-SW-1122); world iz loadPremierWorld.
 const POOR_FUNDS_TURNS = 4;
 const MINORITY_SHARE = 0.5;
 const BORDER_RADIUS_KM = 100;
@@ -26,7 +26,7 @@ function listTargets(world, context) {
     && !world.allies.has(id)
     && !world.enemies.has(id)
     && !atWar.has(id)
-    // Clanice iste KF (i KF↔clanica) nisu mete dok traje clanstvo; separatizam ide nezavisnoscu (REQ-SW-715).
+    // Clanice iste KF (i KF↔clanica) nisu mete dok traje clanstvo; separatizam ide nezavisnoscu (REQ-SW-1122).
     // Izuzetak je protivnik iz zavrsenog ustanka (revansizam, REQ-SW-804): KF tada ne ulazi u rat (REQ-SW-735).
     && (context.revancheStateIds.has(id) || !sameConfederationBloc(context.confederationOf, world.stateId, id)));
 }

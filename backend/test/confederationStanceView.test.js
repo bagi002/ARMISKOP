@@ -27,7 +27,7 @@ const relationsOf = async (simulationId, stateId) => {
   return (await response.json()).data;
 };
 
-test('Odnosi: KF i clanica dobijaju stav svih clanica (bias, zelja, snaga, rezim, raspored)', async () => {
+test('Odnosi: KF i članica dobijaju stav svih članica (bias, želja, snaga, režim, raspored)', async () => {
   const simulation = await createSimulationFromTemplate({
     mapTemplateId: 'balkan-1997', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s2: 0 }
   });
@@ -37,12 +37,12 @@ test('Odnosi: KF i clanica dobijaju stav svih clanica (bias, zelja, snaga, rezim
   assert.equal(kf.confederationMembership, null);
   assert.equal(kf.confederationMembers.members.length, 2);
   const rs = kf.confederationMembers.members[0];
-  assert.equal(rs.name, 'Republika Srpska', 'separatisticka clanica je prva');
+  assert.equal(rs.name, 'Republika Srpska', 'separatistička članica je prva');
   assert.equal(rs.independenceDesire, 75);
   assert.ok(rs.strength >= 0 && rs.strength <= 100);
   assert.ok(rs.leverageMode);
   assert.equal(rs.stanceLocked, true);
-  assert.equal(rs.activeSchedule, undefined, 'raspored se ne salje u UI');
+  assert.equal(rs.activeSchedule, undefined, 'raspored se ne šalje u UI');
   assert.equal(rs.schedule, undefined);
 
   // KF snima pravila: stav clanice ostaje automatski (ne prepisuje se iz forme).
@@ -58,7 +58,7 @@ test('Odnosi: KF i clanica dobijaju stav svih clanica (bias, zelja, snaga, rezim
   const goals = await fetch(`http://127.0.0.1:${port}/api/simulations/${simulation.id}/states/${byName['Republika Srpska'].id}/confederation-goals`, {
     method: 'PUT', headers: { 'content-type': 'application/json' }, body: '{"powerBias":0}'
   });
-  assert.ok(goals.status >= 400, 'rucni ciljevi clanice vise ne postoje');
+  assert.ok(goals.status >= 400, 'ručni ciljevi članice više ne postoje');
 
   const member = await relationsOf(simulation.id, byName['Federacija BiH'].id);
   assert.equal(member.confederationMembers.members.length, 2);
@@ -67,39 +67,41 @@ test('Odnosi: KF i clanica dobijaju stav svih clanica (bias, zelja, snaga, rezim
   assert.equal((await relationsOf(simulation.id, byName.Hrvatska.id)).confederationMembers, null);
 });
 
-test('UI: opis zona i kartica stava clanica', () => {
+test('UI: opis zona i kartica stava članica', () => {
   const ui = frontend('utils/memberStanceUi.js');
   assert.equal(ui.describeDesire(10).label, 'Lojalna');
-  assert.equal(ui.describeDesire(80).label, 'Separatisticka');
+  assert.equal(ui.describeDesire(80).label, 'Separatistička');
   assert.equal(ui.formatBias(-40), '-40');
   assert.equal(ui.biasPosition(0), 50);
-  assert.equal(ui.describeControl({ hasPlayer: true }).label, 'Igrac');
+  assert.equal(ui.describeControl({ hasPlayer: true }).label, 'Igrač');
+  assert.equal(ui.describeControl({ hasPlayer: false }).label, 'Vlada države');
 
   const Card = frontend('components/diplomacy/ConfederationMembersStanceCard.jsx').default;
   const member = {
     stateId: 2, name: 'Republika Srpska', powerBias: -40, independenceDesire: 75, strength: 70, separatism: 83,
-    leverageMode: 'ustupci (jaka separatisticka clanica)', bargainingPower: 42, concessionTier: 'budget', warThresholdShift: -10,
+    leverageMode: 'ustupci (jaka separatistička članica)', bargainingPower: 42, concessionTier: 'budget', warThresholdShift: -10,
     yearlyRelationDrift: -1, relationToConfederation: -5, hasPlayer: false, stanceLocked: true
   };
   const html = renderInRouter(React.createElement(Card, {
     simulationId: 1, stateId: 2, record: { year: 1997, members: [member] }
   }));
-  assert.match(html, /Stav clanica/);
+  assert.match(html, /Stav članica/);
   assert.match(html, /Republika Srpska/);
-  assert.match(html, /75% · Separatisticka/);
-  assert.match(html, />AI</);
+  assert.match(html, /75% · Separatistička/);
+  assert.match(html, />Vlada države</);
+  assert.doesNotMatch(html, />AI</);
   assert.match(html, /Stalan stav/);
   assert.doesNotMatch(html, /Raspored/);
-  assert.match(html, /Ova drzava/);
-  assert.match(html, /1 separatistickih/);
+  assert.match(html, /Ova država/);
+  assert.match(html, /1 separatističkih/);
 });
 
-test('UI: panel clanice bez klizaca i pregled KF', () => {
+test('UI: panel članice bez klizaca i pregled KF', () => {
   const Panel = frontend('components/diplomacy/confederation/MemberConfederationPanel.jsx').default;
   const Overview = frontend('components/diplomacy/confederation/ConfederationOverviewPanel.jsx').default;
   const own = {
     stateId: 2, name: 'Republika Srpska', powerBias: -40, independenceDesire: 75, strength: 70, separatism: 83,
-    leverageMode: 'ustupci (jaka separatisticka clanica)', bargainingPower: 42, concessionTier: 'budget', warThresholdShift: -10,
+    leverageMode: 'ustupci (jaka separatistička članica)', bargainingPower: 42, concessionTier: 'budget', warThresholdShift: -10,
     yearlyRelationDrift: -1, relationToConfederation: -5, hasPlayer: true, stanceLocked: true
   };
   const membership = {
@@ -113,12 +115,12 @@ test('UI: panel clanice bez klizaca i pregled KF', () => {
   assert.match(html, /stalan stav/);
   assert.doesNotMatch(html, /Raspored|raspored/);
   assert.match(html, /Stav KF prema tebi/);
-  assert.match(html, /moc u pregovorima 42%/);
-  assert.match(html, /KF sada nudi: samo budzet/);
+  assert.match(html, /moć u pregovorima 42%/);
+  assert.match(html, /KF sada nudi: samo budžet/);
   assert.match(html, /Zabranjeno od KF/);
-  assert.match(html, /Najvise 500 vojnika/);
+  assert.match(html, /Najviše 500 vojnika/);
 
   const overview = renderInRouter(React.createElement(Overview, { simulationId: 1, stateId: 1, record: members }));
-  assert.match(overview, /Najveci rizik/);
+  assert.match(overview, /Najveći rizik/);
   assert.match(overview, /Republika Srpska/);
 });

@@ -1,11 +1,12 @@
-function WarStatusBadge({ status, activeLabel = 'Aktivan', completedLabel = 'Zavrsen', reason = null }) {
-  const isActive = status === 'active';
+import { Chip } from './ui';
 
+// Status rata ili bitke kao tekst uz boju (REQ-SW-958): aktivan/u toku crveno, završen neutralno; razlog u opisu.
+function WarStatusBadge({ status, activeLabel = 'Aktivan', completedLabel = 'Završen', reason = null }) {
+  const isActive = status === 'active';
   return (
-    <span className={`war-status-badge ${isActive ? 'active' : 'completed'}`} title={reason ?? undefined}>
-      <span className="war-status-dot" aria-hidden="true" />
+    <Chip tone={isActive ? 'red' : 'neutral'} className="war-status-badge" title={reason ?? undefined}>
       {isActive ? activeLabel : completedLabel}
-    </span>
+    </Chip>
   );
 }
 

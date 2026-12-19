@@ -10,18 +10,18 @@ import {
 } from '../utils/statisticsNationalityUi';
 import NationalityDonut from './NationalityDonut';
 import { EmptyState } from './ui';
-import StatisticsLineChart from './StatisticsLineChart';
+import StatisticsChartView from './StatisticsChartView';
 import StatisticsSummaryTable from './StatisticsSummaryTable';
 
 const readValue = (point) => point.value;
 
-// Stanovnistvo po nacionalnosti na glavnom grafikonu drzava (REQ-SW-213).
+// Stanovništvo po nacionalnosti na glavnom grafikonu država (REQ-SW-213, REQ-SW-1080).
 function StatisticsNationalityView({ turns, states, nationalities, scope, modeKey }) {
   const mode = NATIONALITY_MODES.find((item) => item.key === modeKey);
   const isWorld = scope === WORLD_KEY;
   const series = resolveNationalitySeries(states, scope);
   if (series.length === 0) {
-    return <EmptyState title="Nema snimaka" message="Jos nema snimaka sa nacionalnoscu. Podaci se pojavljuju posle sledeceg poteza." />;
+    return <EmptyState title="Nema snimaka" message="Još nema snimaka sa nacionalnošću. Podaci se pojavljuju poslije sljedećeg poteza." />;
   }
 
   const groups = resolveNationalityGroups(series, nationalities ?? []);
@@ -30,19 +30,21 @@ function StatisticsNationalityView({ turns, states, nationalities, scope, modeKe
 
   return (
     <>
-      <StatisticsLineChart
+      <StatisticsChartView
         turns={turns}
         lines={lines.map((line) => ({ key: line.key, label: line.label, color: line.color, values: seriesValues(line.points, readValue) }))}
         formatValue={mode.format}
+        unit={mode.unit}
+        label="Stanovništvo po nacionalnosti"
       />
       <div className="stats-insights has-aside">
         <figure className="stats-insights-aside">
           <NationalityDonut
             slices={latest.slices}
             centerValue={isWorld ? String(Object.keys(series.at(-1).nationalities).length) : formatPercent(latest.homePercent, 0)}
-            centerLabel={isWorld ? 'nacija' : 'domaci'}
+            centerLabel={isWorld ? 'nacija' : 'domaći'}
           />
-          <figcaption className="so-note">Sastav u poslednjem snimku</figcaption>
+          <figcaption className="so-note">Sastav u posljednjem snimku</figcaption>
         </figure>
         <StatisticsSummaryTable
           nameLabel="Nacionalnost"

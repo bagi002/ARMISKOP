@@ -18,7 +18,7 @@ function CityFactoryDecisions({ factory, costs, stateBudget, isInvesting, onInve
           {isInvesting ? 'Ulaganje...' : `Podigni na nivo ${factory.level + 1} · ${formatEur(factory.nextLevelCost)}`}
         </GameButton>
         <small className="ui-muted">
-          +{formatPopulation(factory.nextLevelCapacityGain)} radnih mesta · jos {formatXp(factory.xpToNextLevel)}
+          +{formatPopulation(factory.nextLevelCapacityGain)} radnih mjesta · još {formatXp(factory.xpToNextLevel)}
         </small>
       </div>
       <section className="asset-detail-section">

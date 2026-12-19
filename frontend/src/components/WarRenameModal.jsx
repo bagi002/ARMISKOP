@@ -23,7 +23,7 @@ function WarRenameModal({ war, isSaving, errorMessage, onClose, onSubmit }) {
 
   return (
     <WarModalShell
-      kicker="Izmena rata"
+      kicker="Izmjena rata"
       title="Nazivi rata i strana"
       isBusy={isSaving}
       onClose={onClose}
@@ -69,14 +69,14 @@ function WarRenameModal({ war, isSaving, errorMessage, onClose, onSubmit }) {
         </div>
 
         <p className="so-note">
-          Izmena menja samo citljive nazive. Strane postojecih ucesnika i istorijski datumi ostaju nepromenjeni.
-          {multiplayer.usesSeats ? ' Naziv protivnicke strane menja njen igrac.' : ''}
+          Izmjena mijenja samo čitljive nazive. Strane postojećih učesnika i istorijski datumi ostaju nepromijenjeni.
+          {multiplayer.usesSeats ? ' Naziv protivničke strane mijenja njen igrač.' : ''}
         </p>
         {errorMessage ? <p className="so-note is-error" role="alert">{errorMessage}</p> : null}
 
         <div className="ui-modal-actions">
-          <GameButton variant="primary" type="submit" disabled={isSaving}>
-            {isSaving ? 'Cuvanje...' : 'Sacuvaj izmene'}
+          <GameButton variant="primary" type="submit" busy={isSaving} busyLabel="Čuvanje…">
+            Sačuvaj izmjene
           </GameButton>
           <GameButton variant="ghost" onClick={onClose} disabled={isSaving}>
             Odustani

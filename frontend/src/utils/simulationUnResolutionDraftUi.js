@@ -3,9 +3,9 @@ import { createEmptyMeasureDraft } from './simulationUnMeasureUi';
 // Nacrt rezolucije (REQ-SW-203): vrsta govori samo o odnosu prema ranijim rezolucijama,
 // a pravila, mere i mandat UN vojske su odredbe iste rezolucije.
 const unResolutionKindOptions = [
-  { value: 'new', label: 'Nova rezolucija', hint: 'Uvodi odredbe; ne dira postojece rezolucije.' },
-  { value: 'amendment', label: 'Izmena postojecih', hint: 'Izabrane rezolucije prestaju da vaze, a od usvajanja vaze samo odredbe ove rezolucije.' },
-  { value: 'repeal', label: 'Ukidanje', hint: 'Izabrane rezolucije prestaju da vaze; ukidanje nema odredbi.' }
+  { value: 'new', label: 'Nova rezolucija', hint: 'Uvodi odredbe; ne dira postojeće rezolucije.' },
+  { value: 'amendment', label: 'Izmjena postojećih', hint: 'Izabrane rezolucije prestaju da važe, a od usvajanja važe samo odredbe ove rezolucije.' },
+  { value: 'repeal', label: 'Ukidanje', hint: 'Izabrane rezolucije prestaju da važe; ukidanje nema odredbi.' }
 ];
 
 // Cilj pravila (REQ-SW-204): sve clanice ili izabrane clanice; sankcije nemaju cilj.

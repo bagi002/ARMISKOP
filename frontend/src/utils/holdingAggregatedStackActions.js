@@ -29,7 +29,7 @@ function resolveStackSplitPlan(sourceStacks, requestedQuantity, excludedGroupIds
   const normalizedQuantity = Number(requestedQuantity);
 
   if (!Number.isInteger(normalizedQuantity) || normalizedQuantity <= 0) {
-    throw new Error('Kolicina mora biti pozitivan ceo broj.');
+    throw new Error('Količina mora biti pozitivan cio broj.');
   }
 
   const normalizedSources = normalizeSourceStacks(sourceStacks);
@@ -61,7 +61,7 @@ function resolveStackSplitPlan(sourceStacks, requestedQuantity, excludedGroupIds
   }
 
   if (remaining > 0 || plan.length === 0) {
-    throw new Error('Trazeni iznos nije moguce izvrsiti iz izabranog objedinjenog reda naoruzanja.');
+    throw new Error('Traženi iznos nije moguće izvršiti iz izabranog objedinjenog reda naoružanja.');
   }
 
   return plan;
@@ -83,7 +83,7 @@ function createHoldingDistributionAllocator(holdingDistribution) {
     const normalizedRequiredQuantity = Number(requiredQuantity);
 
     if (!Number.isInteger(normalizedRequiredQuantity) || normalizedRequiredQuantity <= 0) {
-      throw new Error('Kolicina mora biti pozitivan ceo broj.');
+      throw new Error('Količina mora biti pozitivan cio broj.');
     }
 
     const chunkDistribution = [];
@@ -110,7 +110,7 @@ function createHoldingDistributionAllocator(holdingDistribution) {
     }
 
     if (remainingQuantity > 0) {
-      throw new Error('Rucna raspodela ne pokriva trazenu kolicinu transfera.');
+      throw new Error('Ručna raspodjela ne pokriva traženu količinu transfera.');
     }
 
     return chunkDistribution;

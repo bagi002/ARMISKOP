@@ -2,7 +2,10 @@ import { formatMapKm2 } from '../../utils/mapUi.js';
 import StateOwnerChip from '../StateOwnerChip';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { buildOwnerLegend } from '../../utils/multiplayerOwnershipUi';
+import { formatMapInfo } from '../../utils/mapScreenUi';
 import { Chip } from '../ui';
+import { TOUR } from '../../tutorial/tutorialTargets';
+import { GUERRILLA_FOG_NOTE } from '../../../../shared/map/guerrillaFog.js';
 
 // Vlasnici u partiji sa igracima (REQ-SW-582): igraci u svojim bojama; AI stavka samo u GM (REQ-SW-604).
 function OwnerLegend({ entries }) {
@@ -16,23 +19,38 @@ function OwnerLegend({ entries }) {
   });
   if (!owners.length) return null;
   return (
-    <div className="map-legend-owners" aria-label="Vlasnici drzava">
+    <div className="map-legend-owners" aria-label="Vlasnici država">
       {owners.map((owner) => <Chip key={owner.key} color={owner.color ?? undefined} tone={owner.tone}>{owner.label}</Chip>)}
     </div>
   );
 }
 
-// Plutajuca legenda preko mape (REQ-SW-586): mono font, vlasnici u bojama igraca (AI oznaka samo u GM);
-// moje drzave su na vrhu sa zlatnom oznakom, okupacija, bitka i magla rata imaju objasnjenje (REQ-SW-616).
-function MapLegend({ entries, highlightKey, onHover, hasHatch, hasBattles = false, hasFog = false, hasGuerrilla = false, onClose = null }) {
+// Objasnjenja vojnih slojeva koji su trenutno na mapi (okupacija, magla, bitka, gerila).
+function buildMilitaryNotes({ hasHatch, hasFog, hasBattles, hasGuerrilla }) {
+  return [
+    hasHatch && { key: 'hatch', mark: <span className="map-legend-swatch hatch" aria-hidden="true" />,
+      text: 'Okupacija: boja je države koja drži teritoriju, a pruge su boja zvanične države do mira ili kraja rata.' },
+    hasFog && { key: 'fog', mark: <span className="map-legend-swatch map-legend-fog" aria-hidden="true" />,
+      text: `Magla rata krije tuđe jedinice, baze i bitke van vidokruga (tvoja teritorija +2 polja, jedinice +3, baze +5, tvoje bitke). ${GUERRILLA_FOG_NOTE}` },
+    hasBattles && { key: 'battle', mark: <span className="map-legend-battle" aria-hidden="true">✕</span>,
+      text: 'Bitka: lijevo je boja napadača, desno branioca. Klik je otvara.' },
+    hasGuerrilla && { key: 'guerrilla', mark: <span className="map-legend-battle is-guerrilla" aria-hidden="true">G</span>,
+      text: 'Gerilska jedinica vlade u egzilu.' }
+  ].filter(Boolean);
+}
+
+// Legenda lijevo ispod alata (REQ-SW-586, REQ-SW-955): drzave u Atlasu se listaju zasebno, a vojne oznake u Stabu
+// ostaju vidljive ispod njih. Moje drzave su na vrhu sa zlatnom oznakom (REQ-SW-616).
+function MapLegend({ entries, highlightKey, onHover, map = null, hasHatch, hasBattles = false, hasFog = false, hasGuerrilla = false, onClose = null }) {
+  const notes = buildMilitaryNotes({ hasHatch, hasFog, hasBattles, hasGuerrilla });
   return (
-    <aside className="map-legend map-float-legend ui-panel" aria-label="Legenda mape">
+    <aside className="map-legend map-float-legend ui-panel" aria-label="Legenda mape" data-tour={TOUR.mapLegend}>
       <header className="map-float-head">
-        <h3 className="ui-eyebrow">Legenda</h3>
-        {onClose ? <button type="button" className="ui-modal-close" onClick={onClose} aria-label="Sakrij legendu">✕</button> : null}
+        <h3 className="ui-title">Legenda</h3>
+        {onClose ? <button type="button" className="ui-modal-close" onClick={onClose}>Sakrij</button> : null}
       </header>
       <OwnerLegend entries={entries} />
-      <ul>
+      <ul className="map-legend-list" tabIndex={0} aria-label="Boje na mapi">
         {entries.map((entry) => (
           <li
             key={entry.key}
@@ -42,37 +60,20 @@ function MapLegend({ entries, highlightKey, onHover, hasHatch, hasBattles = fals
           >
             <span className="map-legend-swatch" style={{ background: entry.color }} />
             <span className="map-legend-name">
-              {entry.name} <StateOwnerChip stateId={entry.key} />
+              <span>{entry.name} <StateOwnerChip stateId={entry.key} /></span>
               {entry.group ? <small className="muted-text">{entry.group}</small> : null}
             </span>
             <span className="muted-text">{formatMapKm2(entry.km2)}</span>
           </li>
         ))}
       </ul>
-      {hasHatch ? (
-        <div className="map-legend-hatch">
-          <span className="map-legend-swatch hatch" />
-          <p>Srafirano uz crvenu isprekidanu ivicu: okupirana teritorija. Boja je drzave koja je drzi, pruge su boja zvanicne drzave. Postaje zvanicna mirom ili krajem rata.</p>
-        </div>
+      {notes.length ? (
+        <details className="map-legend-military" data-ui-variant="stab" open>
+          <summary>Vojne oznake ({notes.length})</summary>
+          {notes.map((note) => <div key={note.key} className="map-legend-hatch">{note.mark}<p>{note.text}</p></div>)}
+        </details>
       ) : null}
-      {hasFog ? (
-        <div className="map-legend-hatch">
-          <span className="map-legend-swatch map-legend-fog" aria-hidden="true" />
-          <p>Magla rata: zatamnjeno je van vidokruga (tvoja teritorija +2 polja, jedinice +3, baze +5, tvoje bitke). Tu ne vidis tudje jedinice, baze ni bitke.</p>
-        </div>
-      ) : null}
-      {hasBattles ? (
-        <div className="map-legend-hatch">
-          <span className="map-legend-battle" aria-hidden="true">✕</span>
-          <p>Bitka: prsten je lijevo u boji napadaca, desno u boji branioca. Klik otvara bitku.</p>
-        </div>
-      ) : null}
-      {hasGuerrilla ? (
-        <div className="map-legend-hatch">
-          <span className="map-legend-battle" aria-hidden="true" style={{ color: '#ff9f1c' }}>G</span>
-          <p>Gerila: oznaka sa isprekidanim narandzastim okvirom i znackom G je gerilska jedinica vlade u egzilu.</p>
-        </div>
-      ) : null}
+      {map ? <p className="map-legend-scale">{formatMapInfo(map)}</p> : null}
     </aside>
   );
 }

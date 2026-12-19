@@ -12,7 +12,7 @@ import WarModalShell from '../WarModalShell';
 import { GameButton, LoadingState } from '../ui';
 
 
-const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomeri mapu']];
+const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomjeri mapu']];
 const TO_MEMBER = 'to_member';
 const FROM_MEMBER = 'from_member';
 
@@ -94,7 +94,7 @@ function AssignTerritoryModal({
     >
       <div className="modal-body">
         <p className="muted-text">
-          Predaj federalne celije republici ili oduzmi celije republici u federalnu kontrolu — bez mirovnog
+          Predaj federalne ćelije republici ili oduzmi ćelije republici u federalnu kontrolu — bez mirovnog
           sporazuma.
         </p>
         <div className="state-independence-form">
@@ -105,7 +105,7 @@ function AssignTerritoryModal({
               disabled={busy || members.length === 0}
               onChange={(event) => handleMemberChange(event.target.value)}
             >
-              {members.length === 0 ? <option value="">Nema clanica</option> : null}
+              {members.length === 0 ? <option value="">Nema članica</option> : null}
               {members.map((member) => (
                 <option key={member.id} value={member.id}>{member.name}</option>
               ))}
@@ -129,25 +129,25 @@ function AssignTerritoryModal({
               disabled={busy}
               onChange={(event) => setRecognize(event.target.checked)}
             />
-            Priznaj zvanicnu granicu gdje je izvor bio zvanicni vlasnik (okupacija ostaje okupacija)
+            Priznaj zvaničnu granicu gdje je izvor bio zvanični vlasnik (okupacija ostaje okupacija)
           </label>
         </div>
 
-        {mapState.status === 'loading' ? <LoadingState message="Ucitavanje mape..." /> : null}
+        {mapState.status === 'loading' ? <LoadingState message="Učitavanje mape…" /> : null}
         {mapState.status === 'none' ? <p className="form-message error">Simulacija nema mapu.</p> : null}
         {mapState.status === 'error' ? <p className="form-message error">{mapState.error}</p> : null}
         {mapState.status === 'ready' && context ? (
           <div className="peace-transfer-picker">
             <PeaceMapToolbar
               groups={[
-                { label: 'Cetka', options: BRUSH_MODES, value: brushMode, onChange: setBrushMode, disabled: busy },
-                { label: 'Velicina', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: busy || brushMode === 'pan' }
+                { label: 'Četka', options: BRUSH_MODES, value: brushMode, onChange: setBrushMode, disabled: busy },
+                { label: 'Veličina', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: busy || brushMode === 'pan' }
               ]}
               canUndo={stroke.canUndo && !busy}
               onUndo={stroke.undo}
             >
               <GameButton variant="ghost" onClick={() => stroke.recordChange([])} disabled={busy || mapLocals.length === 0}>
-                Ocisti izbor
+                Očisti izbor
               </GameButton>
             </PeaceMapToolbar>
             <PeaceTerritoryMap
@@ -161,13 +161,13 @@ function AssignTerritoryModal({
               paint={stroke.paint}
               brushPolygons={brushOutlinePolygons(context, stroke.hoverLocals)}
               brushTone={brushMode}
-              ariaLabel="Izbor celija za raspodjelu teritorije"
+              ariaLabel="Izbor ćelija za raspodjelu teritorije"
             />
             <p className="map-panel-status">
-              {`Izabrano ${mapLocals.length} celija = ${formatTerritory(mapLocals.length * context.map.cellKm2)}. `}
+              {`Izabrano ${mapLocals.length} ćelija = ${formatTerritory(mapLocals.length * context.map.cellKm2)}. `}
               {direction === TO_MEMBER
-                ? 'Dozvoljene su samo federalne celije.'
-                : 'Dozvoljene su samo celije izabrane republike.'}
+                ? 'Dozvoljene su samo federalne ćelije.'
+                : 'Dozvoljene su samo ćelije izabrane republike.'}
             </p>
           </div>
         ) : null}

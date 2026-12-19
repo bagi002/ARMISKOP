@@ -74,6 +74,23 @@ test('arhiva hronike: strelice, Home i End biraju izdanje', () => {
   assert.equal(moveEditionSelection(editions, 7, 'Home'), 9);
   assert.equal(moveEditionSelection(editions, 42, 'ArrowDown'), 9);
   assert.equal(moveEditionSelection(editions, 8, 'Enter'), 8);
-  assert.equal(describeArchiveCount(null), 'ucitavanje');
+  assert.equal(describeArchiveCount(null), 'učitavanje');
   assert.equal(describeArchiveCount(editions), '3 izdanja');
+});
+
+test('povratak iz dosijea vraća tab i državu iz iste partije', async () => {
+  const { ministryStateHref, ministryReturnPath } = await import('../../frontend/src/utils/diplomacyNavigationUi.js');
+  const from = '/simulations/8/diplomacy?tab=matrix&state=6';
+  const href = ministryStateHref(8, 6, true, from);
+  const params = new URLSearchParams(href.split('?')[1]);
+  assert.equal(params.get('tab'), 'relations');
+  assert.equal(ministryReturnPath(params, 8), from);
+  assert.equal(ministryReturnPath(params, 9), null);
+  assert.equal(new URLSearchParams(ministryStateHref(8, 6, false, from).split('?')[1]).has('tab'), false);
+});
+
+test('dosije pošte razlikuje običnu ponudu i ponudu ujedinjenja', async () => {
+  const { mailOfferHref } = await import('../../frontend/src/utils/diplomacyNavigationUi.js');
+  assert.equal(mailOfferHref(8, { type: 'treaty_offer', offerId: 4, toStateId: 9 }), '/simulations/8/diplomacy?tab=offers&state=9&offer=4');
+  assert.equal(mailOfferHref(8, { type: 'unification', unificationId: 4, toStateId: 9 }), '/simulations/8/diplomacy?tab=offers&state=9&unification=4');
 });

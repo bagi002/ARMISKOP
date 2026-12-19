@@ -1,12 +1,12 @@
 import { describeUnRule, describeUnRuleTarget } from '../utils/simulationUnUi';
 
 const clauseKindLabels = {
-  restriction: 'Vazi odmah',
-  limit: 'Obaveza clanice',
-  sanction: 'Sankcija pri krsenju'
+  restriction: 'Važi odmah',
+  limit: 'Obaveza članice',
+  sanction: 'Sankcija pri kršenju'
 };
 
-function UnRuleList({ rules, emptyText = 'Rezolucija jos nema definisane mere.' }) {
+function UnRuleList({ rules, emptyText = 'Rezolucija još nema definisane mjere.' }) {
   const normalizedRules = rules ?? [];
 
   if (normalizedRules.length === 0) {

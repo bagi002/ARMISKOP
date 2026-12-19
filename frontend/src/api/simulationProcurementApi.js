@@ -14,15 +14,15 @@ function fetchMarketOffers(simulationId, stateId) {
 
 // Uz stateId pregled dodaje i naruceno naoruzanje te drzave (REQ-SW-800).
 function fetchMarketOverview(simulationId, stateId = null) {
-  return requestWarApi(`${base(simulationId)}/market/overview${toQuery({ stateId })}`, { fallbackMessage: 'Pregled trzista nije dostupan.' });
+  return requestWarApi(`${base(simulationId)}/market/overview${toQuery({ stateId })}`, { fallbackMessage: 'Pregled tržišta nije dostupan.' });
 }
 
 function fetchMarketPolicy(simulationId) {
-  return requestWarApi(`${base(simulationId)}/market/policy`, { fallbackMessage: 'Politika trzista nije dostupna.' });
+  return requestWarApi(`${base(simulationId)}/market/policy`, { fallbackMessage: 'Politika tržišta nije dostupna.' });
 }
 
 function updateMarketPolicy(simulationId, payload) {
-  return requestWarApi(`${base(simulationId)}/market/policy`, { method: 'PUT', body: payload, fallbackMessage: 'Politika trzista nije sacuvana.' });
+  return requestWarApi(`${base(simulationId)}/market/policy`, { method: 'PUT', body: payload, fallbackMessage: 'Politika tržišta nije sačuvana.' });
 }
 
 function fetchNegotiations(simulationId, filters) {
@@ -30,7 +30,7 @@ function fetchNegotiations(simulationId, filters) {
 }
 
 function requestContractOffer(simulationId, payload) {
-  return requestWarApi(`${base(simulationId)}/negotiations`, { method: 'POST', body: payload, fallbackMessage: 'Zahtev za ponudu nije poslat.' });
+  return requestWarApi(`${base(simulationId)}/negotiations`, { method: 'POST', body: payload, fallbackMessage: 'Zahtjev za ponudu nije poslat.' });
 }
 
 function counterContractOffer(simulationId, negotiationId, payload) {
@@ -55,7 +55,7 @@ function fetchContracts(simulationId, filters) {
 
 function prepayContract(simulationId, contractId, payAll = false) {
   return requestWarApi(`${base(simulationId)}/contracts/${contractId}/prepay`, {
-    method: 'POST', body: { all: payAll }, fallbackMessage: 'Uplata nije izvrsena.'
+    method: 'POST', body: { all: payAll }, fallbackMessage: 'Uplata nije izvršena.'
   });
 }
 
@@ -72,7 +72,7 @@ function cancelContract(simulationId, contractId) {
 // Raspored potpisanog ugovora u jedinicu ili holding (REQ-SW-205).
 function allocateContract(simulationId, contractId, payload) {
   return requestWarApi(`${base(simulationId)}/contracts/${contractId}/allocation`, {
-    method: 'POST', body: payload, fallbackMessage: 'Raspored naoruzanja nije sacuvan.'
+    method: 'POST', body: payload, fallbackMessage: 'Raspored naoružanja nije sačuvan.'
   });
 }
 
@@ -90,7 +90,7 @@ function awardTender(simulationId, tenderId, bidId) {
 }
 
 function allocateTender(simulationId, tenderId, payload) {
-  return requestWarApi(`${base(simulationId)}/tenders/${tenderId}/allocation`, { method: 'POST', body: payload, fallbackMessage: 'Raspored nije sacuvan.' });
+  return requestWarApi(`${base(simulationId)}/tenders/${tenderId}/allocation`, { method: 'POST', body: payload, fallbackMessage: 'Raspored nije sačuvan.' });
 }
 
 function cancelTender(simulationId, tenderId) {

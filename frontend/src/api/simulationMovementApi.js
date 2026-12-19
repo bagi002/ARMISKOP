@@ -5,14 +5,14 @@ async function issueUnitOrder(simulationId, armyId, groupId, order) {
   return requestWarApi(`/simulations/${simulationId}/armies/${armyId}/groups/${groupId}/order`, {
     method: 'POST',
     body: order,
-    fallbackMessage: 'Naredjenje nije prihvaceno.'
+    fallbackMessage: 'Naređenje nije prihvaćeno.'
   });
 }
 
 async function cancelUnitOrder(simulationId, armyId, groupId) {
   return requestWarApi(`/simulations/${simulationId}/armies/${armyId}/groups/${groupId}/order`, {
     method: 'DELETE',
-    fallbackMessage: 'Naredjenje nije otkazano.'
+    fallbackMessage: 'Naređenje nije otkazano.'
   });
 }
 

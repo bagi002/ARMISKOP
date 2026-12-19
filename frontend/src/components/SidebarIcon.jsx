@@ -7,6 +7,7 @@ const ICON_PATHS = Object.freeze({
   states: 'M5 21V4 M5 4h12l-2 4 2 4H5',
   'my-state': 'M5 21V4 M5 4h12l-2 4 2 4H5 M16 16l2 2 4-4',
   cities: 'M3 21h18 M5 21V9l5-3v15 M10 21V4l9 4v13 M13 10h3 M13 14h3',
+  'my-cities': 'M3 21h18 M5 21V9l5-3v15 M10 21V4l9 4v6 M14 18l2 2 4-4',
   factories: 'M3 21V11l5 3v-3l5 3v-3l5 3V5h3v16H3z M7 18h2 M12 18h2',
   universities: 'M2 9l10-5 10 5-10 5L2 9z M6 11v5c3 2.5 9 2.5 12 0v-5 M22 9v6',
   engineers: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 3.5-6 8-6s8 2 8 6',

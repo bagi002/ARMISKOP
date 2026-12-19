@@ -3,7 +3,7 @@ import { answerPeaceNegotiation, fetchPeaceNegotiations } from '../api/simulatio
 import { useToast } from '../components/ui';
 
 const ACTION_NOTICES = Object.freeze({
-  accept: 'Ponuda je prihvacena.', reject: 'Ponuda je odbijena; pregovor je zatvoren.', withdraw: 'Ponuda je povucena.'
+  accept: 'Ponuda je prihvaćena.', reject: 'Ponuda je odbijena; pregovor je zatvoren.', withdraw: 'Ponuda je povučena.'
 });
 
 // Pregovori o miru jednog rata (REQ-SW-609). version se povecava kada se otvori nov pregovor ili posalje kontra-ponuda;
@@ -39,7 +39,7 @@ function useWarNegotiations(simulationId, warId, { version = 0, onSigned } = {})
       } else if (changed?.status === 'failed') {
         notify({ tone: 'red', title: 'Mir nije potpisan', message: changed.resultMessage ?? '' });
       } else {
-        notify({ tone: 'gold', title: 'Pregovor', message: ACTION_NOTICES[action] ?? 'Sacuvano.' });
+        notify({ tone: 'gold', title: 'Pregovor', message: ACTION_NOTICES[action] ?? 'Sačuvano.' });
       }
     } catch (actionError) {
       notify({ tone: 'red', title: 'Pregovor', message: actionError.message });

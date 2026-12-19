@@ -1,5 +1,5 @@
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { EmptyState, LoadingState, GameButton } from '../components/ui';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ErrorState, LoadingState, GameButton } from '../components/ui';
 import CompaniesView from '../components/companies/CompaniesView';
 import useCompaniesData from '../hooks/useCompaniesData';
 
@@ -8,16 +8,17 @@ function SimulationCompaniesPage() {
   const { simulationId, companyId, section } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { search } = useLocation();
   const data = useCompaniesData(simulationId, companyId);
 
   if (data.isLoading && !data.industry) {
-    return <LoadingState message="Ucitavanje kompanija..." />;
+    return <LoadingState message="Učitavanje kompanija…" />;
   }
 
   if (!data.industry) {
     return (
-      <EmptyState title="Kompanije nisu dostupne" message={data.error || 'Doslo je do greske prilikom ucitavanja podataka.'}
-        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
+      <ErrorState title="Kompanije nisu dostupne" message={data.error || 'Došlo je do greške prilikom učitavanja podataka.'}
+        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
     );
   }
 
@@ -28,7 +29,7 @@ function SimulationCompaniesPage() {
       section={section ?? 'overview'}
       view={searchParams.get('view')}
       data={data}
-      onSectionChange={(nextSection) => navigate(`/simulations/${simulationId}/companies/${companyId}/${nextSection}`)}
+      onSectionChange={(nextSection) => navigate(`/simulations/${simulationId}/companies/${companyId}/${nextSection}${search}`)}
     />
   );
 }

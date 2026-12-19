@@ -1,14 +1,17 @@
-import { Chip } from '../ui';
+import { useId } from 'react';
+import useTurnDialogFocus from '../../hooks/useTurnDialogFocus';
+import { Chip, GameButton } from '../ui';
 
-// Prelazni ekran poteza preko cijele igre (REQ-SW-577); klik, Enter ili Esc ga preskacu.
-function TurnTransition({ transition, onDismiss }) {
-  if (!transition) return null;
+function TurnTransitionDialog({ transition, isHeld, onDismiss }) {
+  const dialogRef = useTurnDialogFocus();
+  const id = useId();
   return (
-    <div className="gs-turn-transition" role="dialog" aria-modal="true" aria-label={`${transition.title} ${transition.subtitle}`} onClick={onDismiss}>
+    <div ref={dialogRef} className="gs-turn-transition" role="dialog" aria-modal="true" data-turn-dialog="" tabIndex={-1}
+      aria-labelledby={`${id}-title`} aria-describedby={`${id}-changes`} onClick={onDismiss}>
       <div className="gs-turn-transition-card">
         <span className="ui-eyebrow">Novi potez</span>
-        <h2>{transition.title}<span> · {transition.subtitle}</span></h2>
-        <ul>
+        <h2 id={`${id}-title`}>{transition.title}<span> · {transition.subtitle}</span></h2>
+        <ul id={`${id}-changes`}>
           {transition.changes.map((change) => (
             <li key={`${change.label}-${change.value}`}>
               <span>{change.label}</span>
@@ -16,10 +19,18 @@ function TurnTransition({ transition, onDismiss }) {
             </li>
           ))}
         </ul>
-        <small>Enter / Esc · nastavi</small>
+        <div className="gs-turn-transition-foot">
+          <small>{isHeld ? 'Sažetak ostaje otvoren dok ne nastaviš.' : 'Zatvara se samo. Tab ga zadržava, Esc nastavlja.'}</small>
+          <GameButton variant="primary" shortcut="Enter" onClick={onDismiss} data-autofocus="">Nastavi</GameButton>
+        </div>
       </div>
     </div>
   );
+}
+
+// Prelazni ekran poteza preko cijele igre (REQ-SW-577, REQ-SW-1190): "Nastavi", Enter, Esc ili klik ga zatvaraju.
+function TurnTransition({ transition, isHeld = false, onDismiss }) {
+  return transition ? <TurnTransitionDialog transition={transition} isHeld={isHeld} onDismiss={onDismiss} /> : null;
 }
 
 export default TurnTransition;

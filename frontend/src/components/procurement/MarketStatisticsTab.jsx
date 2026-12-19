@@ -10,14 +10,14 @@ function buildShareMetrics(categoryKey) {
   return [
     {
       key: `share-${categoryKey}`,
-      label: 'Udeo',
+      label: 'Udio',
       format: formatPercent,
-      note: 'Udeo firme u porudzbinama izabrane kategorije (za "Ukupno" po vrednosti) u poslednja 4 poteza; potez bez porudzbina nema vrednost.',
+      note: 'Udio firme u porudžbinama izabrane kategorije (za "Ukupno" po vrijednosti) u posljednja 4 poteza; potez bez porudžbina nema vrijednost.',
       read: (point) => (isAll ? point.marketShare : point.shareByCategory?.[categoryKey])
     },
     {
       key: `orders-${categoryKey}`,
-      label: 'Porudzbine (kom)',
+      label: 'Porudžbine (kom)',
       format: formatUnits,
       note: 'Komadi koje je firma ugovorila u potezu.',
       read: (point) => (isAll ? point.orderUnits : point.ordersByCategory?.[categoryKey])
@@ -30,10 +30,10 @@ function MarketStatisticsTab({ simulationId }) {
   const { record, error, isLoading } = useIndustryStatistics(simulationId);
   const [shareCategory, setShareCategory] = useState('all');
 
-  if (error) return <ErrorState title="Statistika trzista nije ucitana" message={error} />;
-  if (isLoading) return <LoadingState message="Ucitavanje statistike trzista..." />;
+  if (error) return <ErrorState title="Statistika tržišta nije učitana" message={error} />;
+  if (isLoading) return <LoadingState message="Učitavanje statistike tržišta…" />;
   if (record.turns.length === 0) {
-    return <EmptyState title="Jos nema statistike" message="Statistika trzista se pojavljuje posle sledeceg poteza sa kompanijama." />;
+    return <EmptyState title="Još nema statistike" message="Statistika tržišta se pojavljuje poslije sljedećeg poteza sa kompanijama." />;
   }
 
   const categories = colorItems(record.market.categories);
@@ -44,7 +44,7 @@ function MarketStatisticsTab({ simulationId }) {
     <div className="procurement-stack">
       <MarketStatisticsSummary categories={record.market.categories} companies={record.companies} />
       <StatisticsMetricPanel
-        title="Trziste po kategorijama"
+        title="Tržište po kategorijama"
         metrics={MARKET_METRICS}
         items={categories}
         turns={record.turns}
@@ -54,12 +54,12 @@ function MarketStatisticsTab({ simulationId }) {
       />
       <StatisticsMetricPanel
         key={shareCategory}
-        title="Kompanije na trzistu"
+        title="Kompanije na tržištu"
         metrics={shareMetrics}
         items={companies}
         turns={record.turns}
         nameLabel="Kompanija"
-        emptyText="U izabranoj kategoriji jos nema porudzbina."
+        emptyText="U izabranoj kategoriji još nema porudžbina."
         toolbarExtra={(
           <select value={shareCategory} aria-label="Kategorija" onChange={(event) => setShareCategory(event.target.value)}>
             {record.market.categories.map((category) => <option key={category.key} value={category.key}>{category.label}</option>)}

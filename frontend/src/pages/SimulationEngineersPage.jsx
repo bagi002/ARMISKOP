@@ -1,95 +1,113 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { EmptyState, LoadingState, GameButton, GamePanel, SectionHeader } from '../components/ui';
+import { EmptyState, ErrorState, LoadingState, GameButton, GamePanel, SectionHeader } from '../components/ui';
+import EducationFilterStatus from '../components/education/EducationFilterStatus';
 import EngineerCardsGrid from '../components/education/EngineerCardsGrid';
 import EngineerDetailPanel from '../components/education/EngineerDetailPanel';
 import EngineerFiltersBar from '../components/education/EngineerFiltersBar';
 import EngineersOverview from '../components/education/EngineersOverview';
 import EngineersTable from '../components/education/EngineersTable';
 import { useEngineerDetail, useSimulationEngineers } from '../hooks/useSimulationEngineers';
-import { filterEngineers, readEngineerFilters, withParam } from '../utils/engineerFilters';
-import { resolveStateFilterIds } from '../utils/stateFilterUi';
+import {
+  clearEducationFilters, describeActiveFilters, educationCountLabel, toggleSort, withParam, withSort
+} from '../utils/educationDirectoryUi';
+import { STATUS_FILTERS, engineerSortDirection, filterEngineers, readEngineerFilters } from '../utils/engineerFilters';
+import { MINISTRIES } from '../utils/governmentEngine';
+import { resolveStateFilterIds, stateFilterLabel } from '../utils/stateFilterUi';
+
+const ENGINEER_NOUNS = ['inženjer', 'inženjera'];
+
+function engineerFilterLabels(filters, record) {
+  const state = record.states.find((candidate) => String(candidate.id) === filters.stateId);
+  const perk = (record.perks ?? []).find((candidate) => candidate.key === filters.perk);
+  const ministry = MINISTRIES.find((candidate) => `ministry:${candidate.key}` === filters.perk);
+  return describeActiveFilters([
+    { key: 'q', label: 'Pretraga', value: filters.query.trim() },
+    { key: 'skill', label: 'Vještina', value: record.skills.find((skill) => skill.key === filters.skill)?.label ?? filters.skill },
+    { key: 'state', label: 'Država', value: state ? stateFilterLabel(state) : filters.stateId },
+    { key: 'perk', label: 'Perk', value: perk?.label ?? (ministry ? `svi, ${ministry.short}` : filters.perk) },
+    { key: 'status', label: 'Status', value: STATUS_FILTERS.find((option) => option.value === filters.status && option.value)?.label ?? filters.status }
+  ]);
+}
 
 function EngineersEmptyState({ simulationId }) {
   return (
-    <EmptyState title="Jos nema inzenjera"
-      message="Inzenjere skoluju univerziteti. Izgradi univerzitet na stranici grada: vec od prvog nivoa povremeno daje diplomca, a vise nivoa znaci vise inzenjera i visi pocetni nivo."
-      action={<GameButton variant="primary" to={`/simulations/${simulationId}/cities`}>Izaberi grad</GameButton>} />
+    <EmptyState title="Još nema inženjera"
+      message="Inženjere školuju univerziteti. Izgradi univerzitet u dosijeu grada: već od prvog nivoa povremeno daje diplomca, a viši nivo znači više inženjera i viši početni nivo."
+      action={<GameButton variant="primary" to={`/simulations/${simulationId}/universities`}>Otvori univerzitete</GameButton>} />
   );
 }
 
 function SimulationEngineersPage() {
   const { simulationId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [query, setQuery] = useState('');
-  const { record, error } = useSimulationEngineers(simulationId);
+  const { record, error, reload } = useSimulationEngineers(simulationId);
   const filters = readEngineerFilters(searchParams);
   const detail = useEngineerDetail(simulationId, filters.engineerId);
   const setParam = useCallback(
     (key, value) => setSearchParams((current) => withParam(current, key, value), { replace: key !== 'engineer' }),
     [setSearchParams]
   );
+  const update = (change) => setSearchParams(change, { replace: true });
+  const clearFilters = () => update((current) => clearEducationFilters(current, 'engineers'));
   const closeDetail = useCallback(() => setParam('engineer', ''), [setParam]);
 
   const engineers = useMemo(
     () => filterEngineers(record?.engineers ?? [], {
       ...readEngineerFilters(searchParams),
-      stateIds: resolveStateFilterIds(record?.states, searchParams.get('state') ?? ''),
-      query
+      stateIds: resolveStateFilterIds(record?.states, searchParams.get('state') ?? '')
     }),
-    [record, query, searchParams]
+    [record, searchParams]
   );
 
   if (error) {
     return (
-      <EmptyState title="Inzenjeri nisu dostupni" message={error}
-        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
+      <ErrorState title="Inženjeri nisu učitani" message={error} onRetry={reload}
+        action={<GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
     );
   }
 
   if (!record) {
-    return <LoadingState message="Ucitavanje inzenjera..." />;
+    return <LoadingState message="Učitavanje inženjera…" />;
   }
 
   const List = filters.view === 'cards' ? EngineerCardsGrid : EngineersTable;
+  const sortBy = (sortKey) => update((current) => toggleSort(current, {
+    sortKey, currentSort: filters.sort, currentDirection: filters.direction, defaultSort: 'level', defaultDirectionOf: engineerSortDirection
+  }));
+  const universitiesPath = `/simulations/${simulationId}/universities${filters.stateId ? `?state=${filters.stateId}` : ''}`;
 
   return (
     <div className={`dossier-page engineers-page ${filters.engineerId ? 'with-detail' : ''}`} data-tour="page-engineers">
-        <SectionHeader eyebrow={`Obrazovanje · potez ${record.turnNumber}`} title="Inzenjeri" as="h1"
-          description="Svi inzenjeri sveta. Izaberi inzenjera za karijeru i doprinos fabrici; klik na zaglavlje sortira tabelu." />
-        <EngineersOverview summary={record.summary} flows={record.flows} />
-        <div className="engineers-workspace">
-          <GamePanel chamfered={false} className="education-directory">
-            {record.engineers.length === 0 ? <EngineersEmptyState simulationId={simulationId} /> : (
-              <>
-                <EngineerFiltersBar
-                  filters={filters}
-                  skills={record.skills}
-                  bySkill={record.summary.bySkill}
-                  states={record.states}
-                  perks={record.perks ?? []}
-                  query={query}
-                  onQueryChange={setQuery}
-                  onChange={setParam}
-                  shownCount={engineers.length}
-                  totalCount={record.engineers.length}
-                />
-                {engineers.length > 0
-                  ? <List simulationId={simulationId} engineers={engineers} selectedId={filters.engineerId} onSelect={(id) => setParam('engineer', id)} />
-                  : <EmptyState title="Nema pogodaka" message="Nijedan inzenjer ne odgovara filterima." />}
-              </>
-            )}
-          </GamePanel>
-          {filters.engineerId ? (
-            <EngineerDetailPanel
-              simulationId={simulationId}
-              engineer={detail.engineer}
-              error={detail.error}
-              isLoading={detail.isLoading}
-              onClose={closeDetail}
-            />
-          ) : null}
-        </div>
+      <SectionHeader eyebrow={`Obrazovanje · potez ${record.turnNumber}`} title="Inženjeri" as="h1"
+        description="Svi inženjeri u partiji. Izaberi inženjera za karijeru i doprinos fabrici; filteri i sortiranje ostaju u adresi."
+        actions={<GameButton variant="ghost" to={universitiesPath}>Univerziteti</GameButton>} />
+      <EngineersOverview summary={record.summary} flows={record.flows} />
+      <div className="engineers-workspace">
+        <GamePanel chamfered={false} className="education-directory">
+          {record.engineers.length === 0 ? <EngineersEmptyState simulationId={simulationId} /> : (
+            <>
+              <EngineerFiltersBar filters={filters} skills={record.skills} bySkill={record.summary.bySkill} states={record.states}
+                perks={record.perks ?? []} totalCount={record.engineers.length} onChange={setParam}
+                onSortChange={(sort) => update((current) => withSort(current, sort, 'level'))} />
+              <EducationFilterStatus countLabel={educationCountLabel(engineers.length, record.engineers.length, ENGINEER_NOUNS)}
+                activeFilters={engineerFilterLabels(filters, record)} onClear={clearFilters} />
+              {engineers.length > 0 ? (
+                <List simulationId={simulationId} engineers={engineers} selectedId={filters.engineerId}
+                  onSelect={(id) => setParam('engineer', id)} sort={filters.sort} direction={filters.direction} onSortChange={sortBy} />
+              ) : (
+                <EmptyState title="Nema pogodaka" announce
+                  message="Nijedan inženjer ne odgovara izabranim filterima. Poništi filtere ili promijeni pretragu."
+                  action={<GameButton onClick={clearFilters}>Poništi filtere</GameButton>} />
+              )}
+            </>
+          )}
+        </GamePanel>
+        {filters.engineerId ? (
+          <EngineerDetailPanel simulationId={simulationId} engineer={detail.engineer} error={detail.error}
+            isLoading={detail.isLoading} onClose={closeDetail} />
+        ) : null}
+      </div>
     </div>
   );
 }

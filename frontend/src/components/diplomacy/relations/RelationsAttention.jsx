@@ -32,7 +32,7 @@ function Task({ title, children, action }) {
 function RelationsAttention({ simulationId, attention, isOwn, context }) {
   const { incoming, incomingUnifications, outgoing, outgoingUnifications, decisions, negotiations, proposals, total } = attention;
   const sent = outgoing.length + outgoingUnifications.length;
-  const title = isOwn ? `Ceka tvoj odgovor: ${total}` : `Ponude na cekanju: ${sent}`;
+  const title = isOwn ? `Čeka tvoj odgovor: ${total}` : `Ponude na čekanju: ${sent}`;
 
   return (
     <GamePanel className="rel-attention" eyebrow={isOwn ? 'Na potezu si ti' : 'Pregled'} title={title} accent={total ? 'gold' : 'none'}>
@@ -40,7 +40,7 @@ function RelationsAttention({ simulationId, attention, isOwn, context }) {
         <Offers offers={incoming} unifications={incomingUnifications} context={context} />
         {groupDecisions(decisions, context.names).map((group) => (
           <Task key={group.kind} title={group.count > 1 ? `${group.title} (${group.count})` : group.title}
-            action={<GameButton size="small" variant="primary" onClick={requestOpenDispatch}>Otvori depese</GameButton>}>
+            action={<GameButton size="small" variant="primary" onClick={requestOpenDispatch}>Otvori depeše</GameButton>}>
             {group.details.length ? <span>{group.details.map((item) => item.text).join(' · ')}</span> : null}
             <span className="rel-dim">Rok: potez {group.deadline}</span>
           </Task>
@@ -53,14 +53,14 @@ function RelationsAttention({ simulationId, attention, isOwn, context }) {
           <Task title={`Predlozi za tvoj pristanak (${proposals})`}
             action={<GameButton size="small" variant="primary" onClick={() => context.access.setInboxOpen?.(true)}>Otvori predloge</GameButton>} />
         ) : null}
-        {isOwn && !total ? <p className="rel-calm">Nista ne ceka tvoj odgovor.</p> : null}
+        {isOwn && !total ? <p className="rel-calm">Ništa ne čeka tvoj odgovor.</p> : null}
         {sent ? (
           <div className="rel-sent">
-            {isOwn ? <h4>Poslato, ceka drugu stranu ({sent})</h4> : null}
+            {isOwn ? <h4>Poslato, čeka drugu stranu ({sent})</h4> : null}
             <Offers offers={outgoing} unifications={outgoingUnifications} context={context} />
           </div>
         ) : null}
-        {!isOwn && !sent ? <p className="rel-calm">Nema ponuda na cekanju.</p> : null}
+        {!isOwn && !sent ? <p className="rel-calm">Nema ponuda na čekanju.</p> : null}
       </div>
     </GamePanel>
   );

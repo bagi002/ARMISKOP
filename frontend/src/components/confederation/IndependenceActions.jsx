@@ -30,9 +30,9 @@ function IndependenceActions({ simulationId, state, canManage, onDone }) {
       <section className="panel-card state-independence-card">
         <h3>Nezavisnost</h3>
         <p className="muted-text">
-          Clanica konfederacije {state.confederation.name}. Proglasenje odmah prekida clanstvo; maticna
-          konfederacija zatim bira rat ili mirno povlacenje. Nema perioda cekanja: i vracena republika moze
-          ponovo proglasiti nezavisnost, osim dok vodi bitku u ratu u kojem ucestvuje konfederacija.
+          Članica konfederacije {state.confederation.name}. Proglašenje odmah prekida članstvo; matična
+          konfederacija zatim bira rat ili mirno povlačenje. Nema perioda čekanja: i vraćena republika može
+          ponovo proglasiti nezavisnost, osim dok vodi bitku u ratu u kojem učestvuje konfederacija.
         </p>
         <GameButton variant="danger" disabled={busy} onClick={() => run(() => declareIndependence(simulationId, state.id))}
         >
@@ -48,10 +48,10 @@ function IndependenceActions({ simulationId, state, canManage, onDone }) {
   return (
     <>
       <section className="panel-card state-independence-card">
-        <h3>Nova republika na federalnoj / clanickoj teritoriji</h3>
+        <h3>Nova republika na federalnoj / članičkoj teritoriji</h3>
         <p className="muted-text">
-          Otvori mapu i oznaci celije konfederacije ili clanica. Formiranje je administrativno; nacionalnost
-          postojeceg stanovnistva se ne mijenja.
+          Otvori mapu i označi ćelije konfederacije ili članica. Formiranje je administrativno; nacionalnost
+          postojeceg stanovništva se ne mijenja.
         </p>
         <GameButton variant="primary" disabled={busy} onClick={() => setShowFormRepublic(true)}>
           Formiraj republiku...

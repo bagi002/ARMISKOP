@@ -20,7 +20,7 @@ function voteDetails(p) {
   return [
     `Za mir (${peaceful.length}): ${peaceful.join(', ') || '-'}`,
     `Za rat (${war.length}): ${war.join(', ') || '-'}`,
-    ...(p.vote.decidedBy === 'strength' ? [`Izjednaceno; snaga mir ${p.vote.peacefulStrength} : rat ${p.vote.warStrength}`] : [])
+    ...(p.vote.decidedBy === 'strength' ? [`Izjednačeno; snaga mir ${p.vote.peacefulStrength} : rat ${p.vote.warStrength}`] : [])
   ];
 }
 

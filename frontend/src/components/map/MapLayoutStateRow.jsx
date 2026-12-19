@@ -3,8 +3,8 @@ import { formatMapKm2 } from '../../utils/mapUi.js';
 
 function WishChip({ wish, otherName, onRemove }) {
   const status = wish.satisfied === null ? 'pending' : wish.satisfied ? 'met' : 'unmet';
-  const title = status === 'met' ? 'Granice se - klikni da uklonis zelju'
-    : status === 'unmet' ? 'Ne granice se - pomeri drzave ili pokreni automatski raspored' : 'Racunam...';
+  const title = status === 'met' ? 'Granice se - klikni da ukloniš želju'
+    : status === 'unmet' ? 'Ne granice se - pomjeri države ili pokreni automatski raspored' : 'Računam...';
   return (
     <button type="button" className={`map-wish-chip ${status}`} onClick={onRemove} title={title}>
       <span aria-hidden="true">{status === 'met' ? '✓' : status === 'unmet' ? '!' : '…'}</span>
@@ -45,7 +45,7 @@ function MapLayoutStateRow({ entry, editor, entries, colorOf, wishes, allowWishe
                 className="map-wish-select"
                 value=""
                 onChange={(event) => event.target.value && actions.toggleWish(entry.key, event.target.value)}
-                aria-label={`Drzava sa kojom ${entry.name} mora graniciti`}
+                aria-label={`Država sa kojom ${entry.name} mora graniciti`}
               >
                 <option value="">+ mora graniciti sa...</option>
                 {candidates.map((other) => <option key={other.key} value={other.key}>{other.name}</option>)}
@@ -59,7 +59,7 @@ function MapLayoutStateRow({ entry, editor, entries, colorOf, wishes, allowWishe
         className={`map-lock-button ${isLocked ? 'active' : ''}`}
         onClick={() => actions.toggleLock(entry.key)}
         aria-pressed={isLocked}
-        title={isLocked ? 'Otkljucaj (automatski raspored moze da je pomeri)' : 'Zakljucaj polozaj'}
+        title={isLocked ? 'Otkljucaj (automatski raspored može da je pomjeri)' : 'Zaključaj položaj'}
       >
         {isLocked ? '🔒' : '🔓'}
       </button>

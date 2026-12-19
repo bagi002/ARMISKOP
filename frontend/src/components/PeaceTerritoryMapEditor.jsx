@@ -9,20 +9,20 @@ import PeaceMapToolbar from './PeaceMapToolbar';
 import PeaceTerritoryMap from './map/PeaceTerritoryMap';
 
 const TOOLS = [
-  ['pan', 'Pomeri mapu', 'Prevlacenje pomera mapu; nista se ne menja.'],
-  ['zone', 'Cela zona', 'Klik na okupacionu zonu prebacuje je izmedju "vrati sve" i "zadrzi sve".'],
-  ['return', 'Vraca se', 'Prevuci preko celija zone koje se vracaju zvanicnoj drzavi.'],
-  ['keep', 'Ostaje drzaocu', 'Prevuci preko celija zone koje zadrzava drzalac.'],
-  ['clear', 'Nerasporedjeno', 'Prevuci da celije vratis u nerasporedjeno (srafirano).']
+  ['pan', 'Pomjeri mapu', 'Prevlačenje pomjera mapu; ništa se ne mijenja.'],
+  ['zone', 'Cijela zona', 'Klik na okupacionu zonu prebacuje je između "vrati sve" i "zadrzi sve".'],
+  ['return', 'Vraća se', 'Prevuci preko ćelija zone koje se vraćaju zvaničnoj državi.'],
+  ['keep', 'Ostaje držaocu', 'Prevuci preko ćelija zone koje zadržava držalac.'],
+  ['clear', 'Neraspoređeno', 'Prevuci da ćelije vratiš u neraspoređeno (srafirano).']
 ];
 const TONE_BY_TOOL = { return: 'return', keep: 'keep', clear: 'remove', zone: 'zone' };
 
 function describeHoveredZone(zone, nameOf, cellKm2) {
   if (!zone) return '';
-  const parts = [`vraca se ${zone.returnLocals.length}`, `ostaje ${zone.annexLocals.length}`];
-  if (zone.unassignedLocals?.length) parts.push(`nerasporedjeno ${zone.unassignedLocals.length}`);
-  return `${nameOf(zone.holderStateId)} drzi teritoriju drzave ${nameOf(zone.officialStateId)}: ` +
-    `${zone.locals.length} celija (${formatTerritory(zone.locals.length * cellKm2)}); ${parts.join(', ')}.`;
+  const parts = [`vraća se ${zone.returnLocals.length}`, `ostaje ${zone.annexLocals.length}`];
+  if (zone.unassignedLocals?.length) parts.push(`neraspoređeno ${zone.unassignedLocals.length}`);
+  return `${nameOf(zone.holderStateId)} drži teritoriju države ${nameOf(zone.officialStateId)}: ` +
+    `${zone.locals.length} ćelija (${formatTerritory(zone.locals.length * cellKm2)}); ${parts.join(', ')}.`;
 }
 
 // Mapa koraka Teritorija (REQ-SW-136, REQ-SW-147): "Posle sporazuma" boji svaku celiju drzavom koja
@@ -66,10 +66,10 @@ function PeaceTerritoryMapEditor({ form, isBusy }) {
     <div className="peace-map-editor">
       <PeaceMapToolbar
         groups={[
-          { label: 'Prikaz', options: [['after', 'Posle sporazuma'], ['now', 'Sada i plan']], value: view, onChange: setView },
+          { label: 'Prikaz', options: [['after', 'Poslije sporazuma'], ['now', 'Sada i plan']], value: view, onChange: setView },
           { label: 'Alat', options: TOOLS.map(([key, text]) => [key, text]), value: tool, onChange: setTool, disabled: !canEdit },
           ...(['return', 'keep', 'clear'].includes(tool)
-            ? [{ label: 'Velicina cetke', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: !canEdit }]
+            ? [{ label: 'Veličina četke', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: !canEdit }]
             : [])
         ]}
         canUndo={stroke.canUndo && !isBusy}
@@ -91,7 +91,7 @@ function PeaceTerritoryMapEditor({ form, isBusy }) {
         {hoveredZone ? describeHoveredZone(hoveredZone, nameOf, map.context.map.cellKm2) : toolHint}
       </p>
       <p className="ui-muted peace-map-hint">
-        Tockic mise zumira, Shift + prevlacenje (ili alat "Pomeri mapu") pomera mapu, Ctrl+Z ponistava poslednju izmenu na mapi.
+        Točkić mise zumira, Shift + prevlačenje (ili alat "Pomjeri mapu") pomjera mapu, Ctrl+Z poništava posljednju izmjenu na mapi.
       </p>
     </div>
   );

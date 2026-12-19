@@ -77,7 +77,7 @@
 .armyv3-category-head :is(.muted-text, .ui-muted) { font-size: 0.8rem; }
 
 .armyv3-stack-row.is-clickable { cursor: pointer; }
-.armyv3-stack-row.is-clickable:focus-visible td { outline: none; background: color-mix(in srgb, var(--ui-green-deep) 16%, transparent); }
+.armyv3-stack-row.is-clickable:focus-visible td { background: color-mix(in srgb, var(--ui-green-deep) 16%, transparent); }
 .armyv3-stack-row.is-selected td { background: var(--ui-surface-selected); box-shadow: inset 0 -2px 0 var(--ui-gold); }
 .armyv3-row-open { width: 1%; color: var(--ui-dim); font-size: 1.1rem; text-align: right; }
 .armyv3-stack-row:hover .armyv3-row-open { color: var(--ui-ink); }
@@ -154,8 +154,8 @@
 
 
 
-.armyv3-restrictions { margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--border, #3a3f4b); font-size: 0.85rem; }
+.armyv3-restrictions { margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--ui-line); font-size: 0.85rem; }
 .armyv3-restrictions summary { cursor: pointer; font-weight: 600; }
 .armyv3-restrictions ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
 .armyv3-restrictions li { display: grid; grid-template-columns: 10rem 8rem 1fr; gap: 8px; }
-.armyv3-restrictions li.is-exceeded strong { color: #e0625a; }
+.armyv3-restrictions li.is-exceeded strong { color: var(--ui-status-bad); }

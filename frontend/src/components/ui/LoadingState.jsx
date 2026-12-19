@@ -1,8 +1,8 @@
-// Jedinstveno ucitavanje (REQ-SW-620): romb-marker i poruka umjesto rasutih "Ucitavanje..." tekstova.
-function LoadingState({ message = 'Ucitavanje...', label }) {
+// Jedinstveno ucitavanje (REQ-SW-620): znak rada i poruka umjesto rasutih "Ucitavanje..." tekstova.
+function LoadingState({ message = 'Učitavanje...', label }) {
   return (
     <div className="ui-loading" role="status" aria-live="polite" aria-label={label || message}>
-      <span className="ui-loading-mark" aria-hidden="true" />
+      <span className="ui-busy-mark" aria-hidden="true" />
       <p>{message}</p>
     </div>
   );

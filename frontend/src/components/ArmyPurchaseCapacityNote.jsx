@@ -7,15 +7,15 @@ function ArmyPurchaseCapacityNote({ weapon, limit, exceeds, onMax }) {
   const stock = Math.max(0, Number(weapon.freeStock || 0));
   const produced = Math.max(0, Number(weapon.producibleUnits || 0));
   if (limit <= 0) {
-    return <p className="army-purchase-capacity is-blocked" role="status">Kompanija trenutno ne moze da isporuci nijedan komad: nema zalihe ni slobodnog kapaciteta u narednih 16 poteza. Upit ce biti odbijen, ali se biljezi kao potraznja i podstice kompaniju da prosiri kapacitet.</p>;
+    return <p className="army-purchase-capacity is-blocked" role="status">Kompanija trenutno ne može da isporuči nijedan komad: nema zalihe ni slobodnog kapaciteta u narednih 16 poteza. Upit će biti odbijen, ali se bilježi kao potražnja i podstiče kompaniju da proširi kapacitet.</p>;
   }
   return (
     <p className={`army-purchase-capacity${exceeds ? ' is-exceeded' : ''}`} role={exceeds ? 'alert' : 'status'}>
-      Najvise mozes naruciti <strong>{formatRoundedNumber(limit)} kom.</strong>
+      Najviše možeš naručiti <strong>{formatRoundedNumber(limit)} kom.</strong>
       <span> ({formatRoundedNumber(stock)} sa stanja + {formatRoundedNumber(produced)} iz proizvodnje u narednih 16 poteza)</span>
-      <button type="button" className="army-purchase-capacity-max" onClick={onMax}>Postavi najvise</button>
-      {weapon.negotiationHeldUnits > 0 ? <span className="army-purchase-capacity-hint"> {formatRoundedNumber(weapon.negotiationHeldUnits)} kom. je rezervisano u otvorenim pregovorima i racuna se kao vec naruceno.</span> : null}
-      {exceeds ? <span className="army-purchase-capacity-hint"> Visak preko maksimuma kompanija ne moze isporuciti, ali upit se biljezi kao potraznja.</span> : null}
+      <button type="button" className="army-purchase-capacity-max" onClick={onMax}>Postavi najviše</button>
+      {weapon.negotiationHeldUnits > 0 ? <span className="army-purchase-capacity-hint"> {formatRoundedNumber(weapon.negotiationHeldUnits)} kom. je rezervisano u otvorenim pregovorima i računa se kao već naručeno.</span> : null}
+      {exceeds ? <span className="army-purchase-capacity-hint"> Višak preko maksimuma kompanija ne može isporučiti, ali upit se bilježi kao potražnja.</span> : null}
     </p>
   );
 }

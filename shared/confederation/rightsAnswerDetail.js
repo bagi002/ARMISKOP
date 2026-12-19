@@ -22,7 +22,7 @@ function weaponText(value) {
 function buildFields() {
   const fields = [
     { key: 'contribution', label: 'Doprinos KF', ask: 'doprinos', get: (rules) => rules.contributionPercent, show: (value) => `${value}%` },
-    { key: 'un', label: 'Clanstvo u UN', ask: 'UN', get: (rules) => Boolean(rules.unAllowed), show: (value) => (value ? 'dozvoljeno' : 'zabranjeno') },
+    { key: 'un', label: 'Članstvo u UN', ask: 'UN', get: (rules) => Boolean(rules.unAllowed), show: (value) => (value ? 'dozvoljeno' : 'zabranjeno') },
     { key: 'army', label: 'Vojska', ask: 'vojska', get: (rules) => (rules.armyAllowed ? (rules.armyLimit ?? null) : 'none'), show: (value, rules) => armyText(rules) }
   ];
   for (const { category, label } of WEAPON_LIMIT_CATEGORIES) {
@@ -81,7 +81,7 @@ function pickHeadline(outcome, granted, declined, partial) {
   if (outcome === 'expired') return 'Predlog je istekao bez odgovora';
   if (outcome === 'failed') return 'Predlog nije sproveden';
   if (outcome === 'rejected' || (!granted && !partial)) return 'Predlog odbijen';
-  return declined || partial ? 'Predlog prihvacen djelimicno' : 'Predlog prihvacen u cjelini';
+  return declined || partial ? 'Predlog prihvaćen djelimično' : 'Predlog prihvaćen u cjelini';
 }
 
 // before/after: pravila clanice (sa contributionPercent) prije i poslije odgovora; bez njih ostaje samo ishod.

@@ -3,7 +3,7 @@ import { GameButton, LockedAction } from '../../ui';
 
 // Sve radnje prema izabranoj drzavi na jednom mjestu; razlog zabrane je napisan, ne samo u tooltipu.
 function RelationActions({ simulationId, stateId, row, unification, canAct, busy, access, onAction }) {
-  if (!canAct) return <p className="rel-dim">Samo vlasnik drzave salje ponude.</p>;
+  if (!canAct) return <p className="rel-dim">Samo vlasnik države šalje ponude.</p>;
   const embassyLabel = row.embassy ? `Ambasada nv. ${row.embassy.level}` : 'Otvori ambasadu';
   const blockers = [
     row.embassyBlocker ? ['Ambasada', row.embassyBlocker] : null,

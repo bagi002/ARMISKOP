@@ -2,7 +2,7 @@
 function listVoters(votes, vote) {
   return (votes ?? [])
     .filter((entry) => entry.vote === vote)
-    .map((entry) => entry.voterStateName ?? `Drzava ${entry.voterStateId}`)
+    .map((entry) => entry.voterStateName ?? `Država ${entry.voterStateId}`)
     .sort((left, right) => left.localeCompare(right, 'sr'));
 }
 

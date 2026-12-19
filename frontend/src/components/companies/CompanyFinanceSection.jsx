@@ -47,10 +47,10 @@ function CompanyFinanceSection({ simulationId, detail }) {
           <div><dt>Razvojni fond</dt><dd>{formatMoney(finance.developmentFund)}</dd></div>
           <div><dt>Rezerva za ugovore</dt><dd>{formatMoney(finance.contractReserve)}</dd></div>
           <div><dt>Fiksni troskovi/pot.</dt><dd>{formatMoney(finance.fixedCostsPerTurn)}</dd></div>
-          <div><dt>Kredit (povuceno / limit)</dt><dd>{formatMoney(company.creditDrawn)} / {formatMoney(finance.creditLimit)}</dd></div>
-          <div><dt>Zaostali troskovi</dt><dd className={company.dueDebt > 0 ? 'procurement-negative' : ''}>{formatMoney(company.dueDebt)}</dd></div>
+          <div><dt>Kredit (povučeno / limit)</dt><dd>{formatMoney(company.creditDrawn)} / {formatMoney(finance.creditLimit)}</dd></div>
+          <div><dt>Zaostali troškovi</dt><dd className={company.dueDebt > 0 ? 'procurement-negative' : ''}>{formatMoney(company.dueDebt)}</dd></div>
         </dl>
-        <p className="so-note">Firma nema vlasnika: sav visak novca ide u razvoj novog naoruzanja i linija.</p>
+        <p className="so-note">Firma nema vlasnika: sav višak novca ide u razvoj novog naoružanja i linija.</p>
       </GamePanel>
 
       <CompanyBusinessHistory simulationId={simulationId} companyId={company.id} />
@@ -60,7 +60,7 @@ function CompanyFinanceSection({ simulationId, detail }) {
           rowClassName={(row) => (row.isTotal ? 'companies-total-row' : undefined)} />
       </GamePanel>
 
-      <GamePanel eyebrow="Finansije" title={`Knjiga (poslednjih ${ledger.length})`} chamfered={false}>
+      <GamePanel eyebrow="Finansije" title={`Knjiga (posljednjih ${ledger.length})`} chamfered={false}>
         <div className="companies-scroll-box">
           <DataTable columns={ledgerColumns} rows={ledger} label="Knjiga firme" emptyTitle="Knjiga je prazna" />
         </div>

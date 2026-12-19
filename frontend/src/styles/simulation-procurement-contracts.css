@@ -10,7 +10,7 @@
   vertical-align: top;
 }
 
-.procurement-mini-table th { color: var(--ui-dim); font: 0.7rem var(--ui-font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.procurement-mini-table th { color: var(--ui-dim); font: 0.7rem var(--ui-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.06em; text-transform: uppercase; }
 
 .procurement-payments,
 .procurement-internal { margin: 0; font-size: 0.84rem; }
@@ -49,8 +49,8 @@
 .procurement-timeline li:last-child::before { display: none; }
 .procurement-timeline li.is-empty::after { background: var(--ui-dim); }
 .procurement-timeline-when { display: grid; gap: 2px; align-content: start; }
-.procurement-timeline-when b { font: 600 0.82rem var(--ui-font-mono); letter-spacing: 0.02em; }
-.procurement-timeline-when small { color: var(--ui-dim); font: 11px var(--ui-font-mono); }
+.procurement-timeline-when b { font: 600 0.82rem var(--ui-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.procurement-timeline-when small { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .procurement-timeline-body { display: grid; gap: var(--ui-space-1); padding-left: 16px; font-size: 0.86rem; }
 .procurement-timeline li.is-empty .procurement-timeline-body strong { color: var(--ui-dim); font-weight: 400; }
 
@@ -81,7 +81,6 @@
 .army-procurement-detail p { margin: 0; }
 
 @media (max-width: 640px) {
-  .procurement-negotiation-head,
   .procurement-variant-head { flex-direction: column; }
   .procurement-variant-total { justify-items: start; }
 }

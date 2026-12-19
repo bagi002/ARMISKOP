@@ -1,29 +1,42 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useReducer, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import { withReturnPath } from '../../utils/cityReturnPath';
 import { buildCityPanel, buildStatePanel } from '../../utils/mapScreenUi';
 import StateOwnerChip from '../StateOwnerChip';
 import { GameButton } from '../ui';
+import MapDetailPanel from './MapDetailPanel';
 
-// Plutajuci panel izabrane drzave ili grada na mapi (REQ-SW-586); zatvara se sa Esc ili ✕.
-function MapSelectionPanel({ selection, record, legend, simulationId, onClose }) {
+// Sazetak izabrane drzave ili grada sa glavnom radnjom (REQ-SW-586, REQ-SW-955); zatvara se sa Esc.
+// resolveReturnTo() cita posljednju kameru u trenutku upotrebe (REQ-SW-1204): pomjeranje mape ne iscrtava panel ponovo,
+// pa se link osvjezava kad mis ili fokus dodju na dugme, a klik uvijek vodi sa trenutnom kamerom.
+function MapSelectionPanel({ selection, record, legend, simulationId, resolveReturnTo = () => null, focusRequest = 0, onClose }) {
+  const panelRef = useRef(null);
+  const navigate = useNavigate();
+  const [, refreshLink] = useReducer((value) => value + 1, 0);
   const { ownsState } = useMultiplayer();
   const panel = useMemo(() => {
     if (!selection) return null;
     if (selection.kind === 'city') return buildCityPanel({ city: selection.city, states: record.states, ownsState, simulationId });
     return buildStatePanel({ stateKey: selection.stateKey, states: record.states, legend, cities: record.cities, ownsState, simulationId });
   }, [selection, record, legend, ownsState, simulationId]);
+  useEffect(() => { if (focusRequest) panelRef.current?.focus(); }, [focusRequest, panel?.title]);
   if (!panel) return null;
+  const linkTo = () => withReturnPath(panel.to, resolveReturnTo());
+  const href = panel.to ? linkTo() : null;
+  const openWithCurrentCamera = (event) => {
+    const current = linkTo();
+    if (current === href) return;
+    event.preventDefault();
+    navigate(current);
+  };
 
   return (
-    <aside className="map-float-panel map-selection-panel ui-panel is-chamfered" aria-label={panel.title}>
-      <header className="map-float-head">
-        <span className="map-float-swatch" style={{ background: panel.color ?? 'var(--ui-dim)' }} aria-hidden="true" />
-        <div>
-          <span className="ui-eyebrow">{panel.eyebrow}</span>
-          <h3 className="ui-title">{panel.title} <StateOwnerChip stateId={panel.stateId} /></h3>
-        </div>
-        <button type="button" className="ui-modal-close" onClick={onClose} aria-label="Zatvori">ESC</button>
-      </header>
+    <MapDetailPanel
+      panelRef={panelRef} className="map-selection-panel" label={panel.title} eyebrow={panel.eyebrow} onClose={onClose}
+      title={<>{panel.title} <StateOwnerChip stateId={panel.stateId} /></>}
+      mark={<span className="map-float-swatch" style={{ background: panel.color ?? 'var(--ui-dim)' }} aria-hidden="true" />}
+    >
       <dl className="map-float-facts">
         {panel.facts.map((fact) => (
           <div key={fact.label}>
@@ -33,15 +46,15 @@ function MapSelectionPanel({ selection, record, legend, simulationId, onClose })
         ))}
       </dl>
       {panel.to ? (
-        <GameButton variant="primary" size="small" to={panel.to}>
-          {selection.kind === 'city' ? 'Otvori grad' : (panel.isOwned ? 'Otvori drzavu' : 'Diplomatski pregled')}
+        <GameButton variant="primary" size="small" to={href} onPointerEnter={refreshLink} onFocus={refreshLink} onClick={openWithCurrentCamera}>
+          {selection.kind === 'city' ? 'Otvori grad' : (panel.isOwned ? 'Otvori državu' : 'Diplomatski pregled')}
         </GameButton>
       ) : (
         <p className="map-float-note">
-          Tudja {selection.kind === 'city' ? 'teritorija' : 'drzava'}: detalje vodi njen vlasnik.
+          {selection.kind === 'city' ? 'Tuđa teritorija' : 'Tuđa država'}: detalje vodi njen vlasnik.
         </p>
       )}
-    </aside>
+    </MapDetailPanel>
   );
 }
 

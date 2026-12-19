@@ -1,7 +1,7 @@
 // Ekonomija (REQ-SW-623): cetiri teme umjesto osam; konfederacija ima i temu "Konfederacija".
 const ECONOMY_VIEWS_BASE = Object.freeze([
   { key: 'flow', label: 'Tok novca' },
-  { key: 'budgets', label: 'Budzeti' },
+  { key: 'budgets', label: 'Budžeti' },
   { key: 'debts', label: 'Dugovi i krediti' },
   { key: 'obligations', label: 'Obaveze' }
 ]);
@@ -40,7 +40,19 @@ function resolveLedgerKind(ledgerParam, viewParam) {
   return LEGACY_ECONOMY_VIEWS[viewParam]?.ledger ?? 'expense';
 }
 
-const COMPARISON_LABELS = Object.freeze({ same_period: 'Isti period lani', previous_year: 'Godina pre' });
+function economyViewSearch(current, view, ledger) {
+  const next = new URLSearchParams(current);
+  next.delete('ledger');
+  if (view === 'flow') {
+    next.delete('view');
+    if (ledger) next.set('ledger', resolveLedgerKind(ledger));
+  } else {
+    next.set('view', view);
+  }
+  return next;
+}
+
+const COMPARISON_LABELS = Object.freeze({ same_period: 'Isti period lani', previous_year: 'Godina prije' });
 
 function resolveYearHint(ledger) {
   if (!ledger.hasData) return 'bez evidencije';
@@ -60,7 +72,7 @@ function buildYearOptions(record) {
 function resolveYearNote(ledger) {
   if (!ledger.hasData) return null;
   if (ledger.isInProgress) {
-    return `Godina u toku: ${resolveYearHint(ledger)}. Potez u toku je knjizeno plus procena obracuna (oznaka "procena"); poredi se sa istim delom prosle godine.`;
+    return `Godina u toku: ${resolveYearHint(ledger)}. Potez u toku je knjiženo plus procjena obračuna (oznaka "procjena"); poredi se sa istim dijelom prošle godine.`;
   }
   if (ledger.turnCount < ledger.turnsInYear) return `Nepotpuna godina: evidencija postoji za ${ledger.turnCount} od ${ledger.turnsInYear} poteza.`;
   return null;
@@ -69,12 +81,12 @@ function resolveYearNote(ledger) {
 function resolveYearEmptyText(ledger, kind) {
   const noun = kind === 'income' ? 'prihoda' : 'rashoda';
   if (!ledger.hasData) return `Nema evidencije ${noun} za ${ledger.year}. godinu.`;
-  if (ledger.total <= 0) return `U ${ledger.year}. godini drzava nije imala ${noun}.`;
+  if (ledger.total <= 0) return `U ${ledger.year}. godini država nije imala ${noun}.`;
   return null;
 }
 
 function resolveComparisonLabel(ledger) {
-  return COMPARISON_LABELS[ledger.comparison] ?? 'Godina pre';
+  return COMPARISON_LABELS[ledger.comparison] ?? 'Godina prije';
 }
 
 function buildYearHistory(record) {
@@ -123,6 +135,7 @@ export {
   ECONOMY_VIEWS,
   buildYearHistory,
   buildYearOptions,
+  economyViewSearch,
   formatSignedEur,
   isEstimatedItem,
   resolveComparisonLabel,

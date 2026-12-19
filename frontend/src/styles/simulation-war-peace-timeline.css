@@ -35,25 +35,9 @@
 
 .peace-agreement-tags {
   display: flex;
+  align-items: center;
   gap: 0.4rem;
   flex-wrap: wrap;
-}
-
-.peace-scope-badge,
-.peace-ended-badge {
-  border: 1px solid var(--ui-green-deep);
-  border-radius: 099px;
-  padding: 0.2rem 0.6rem;
-  font-size: 0.74rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  background: color-mix(in srgb, var(--ui-green-deep) 20%, transparent);
-}
-
-.peace-ended-badge {
-  border-color: var(--ui-gold);
-  color: var(--ui-gold-pale);
-  background: color-mix(in srgb, var(--ui-gold-deep) 20%, transparent);
 }
 
 .peace-agreement-date,

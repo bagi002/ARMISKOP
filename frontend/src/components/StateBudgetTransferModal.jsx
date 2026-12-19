@@ -60,14 +60,14 @@ function StateBudgetTransferModal({ isOpen, states, senderStates = states, isSub
   };
 
   return (
-    <GameModal isOpen={isOpen} eyebrow="Diplomatija · novac" title="Transfer budzeta izmedju drzava"
+    <GameModal isOpen={isOpen} eyebrow="Diplomatija · novac" title="Transfer budžeta između država"
       onClose={isSubmitting ? undefined : onClose} className="state-transfer-modal">
       <form className="simulation-form" onSubmit={handleSubmit}>
         <div className="form-grid transfer-form-grid">
           <label>
-            Drzava posiljalac
+            Država pošiljalac
             <select value={draft.fromStateId} onChange={(event) => handleDraftChange('fromStateId', event.target.value)} required>
-              <option value="">Izaberi drzavu</option>
+              <option value="">Izaberi državu</option>
               {senderStates.map((state) => (
                 <option key={state.id} value={state.id}>
                   {state.name}
@@ -82,9 +82,9 @@ function StateBudgetTransferModal({ isOpen, states, senderStates = states, isSub
           </label>
 
           <label>
-            Drzava primalac
+            Država primalac
             <select value={draft.toStateId} onChange={(event) => handleDraftChange('toStateId', event.target.value)} required>
-              <option value="">Izaberi drzavu</option>
+              <option value="">Izaberi državu</option>
               {states.map((state) => (
                 <option key={state.id} value={state.id}>
                   {state.name}
@@ -94,7 +94,7 @@ function StateBudgetTransferModal({ isOpen, states, senderStates = states, isSub
           </label>
 
           <label>
-            Rezim transfera
+            Režim transfera
             <select value={draft.mode} onChange={(event) => handleDraftChange('mode', event.target.value)}>
               <option value="grant">Bespovratno</option>
               <option value="credit">Kredit</option>
@@ -147,10 +147,10 @@ function StateBudgetTransferModal({ isOpen, states, senderStates = states, isSub
         {isCreditMode ? (
           <div className="transfer-credit-preview">
             <p>
-              Ukupno za vracanje: <strong>{formatRoundedCurrency(totalRepaymentAmount || 0)}</strong>
+              Ukupno za vraćanje: <strong>{formatRoundedCurrency(totalRepaymentAmount || 0)}</strong>
             </p>
             <p>
-              Priblizna rata po potezu: <strong>{formatRoundedCurrency(installmentAmount || 0)}</strong>
+              Približna rata po potezu: <strong>{formatRoundedCurrency(installmentAmount || 0)}</strong>
             </p>
           </div>
         ) : null}

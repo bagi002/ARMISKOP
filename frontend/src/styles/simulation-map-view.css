@@ -1,82 +1,19 @@
-/* Mapa kao glavni ekran (REQ-SW-586, UI-05): mapa puni prostor ljuske, sve ostalo pluta preko nje. */
+/* Mapa kao glavni ekran (REQ-SW-586, REQ-SW-955): mapa puni prostor ljuske, a preko nje su alati, legenda i detalj
+   (simulation-map-hud.css, simulation-map-panels.css). Traka predloga iznad mape joj oduzima visinu, ne gura je. */
 .gs-content:has(.map-screen) { padding: 0; }
-.map-screen { height: calc(100dvh - var(--gs-hud-height, 64px)); min-height: 420px; }
+.gs-content:has(> .map-screen) { display: flex; flex-direction: column; height: calc(100dvh - var(--gs-hud-height, 64px)); min-height: 420px; }
+.map-screen { flex: 1; min-height: 0; }
 .map-screen-view { position: relative; height: 100%; }
-.map-screen-view .simulation-map-frame { height: 100%; min-height: inherit; border: 0; border-radius: 0; }
-.map-screen-view .map-zoom-level { top: 3.6rem; font-family: var(--ui-font-mono); }
-.map-screen-view .map-frame-hint {
-  left: 50%; right: auto; bottom: 0.75rem; transform: translateX(-50%); max-width: min(560px, calc(100% - 2rem));
-  border-left: 3px solid var(--ui-gold); border-radius: 0; background: var(--ui-surface-raised); color: var(--ui-ink); font-family: var(--ui-font-mono);
-}
-
-.map-toolbar {
-  position: absolute; top: 0.75rem; left: 0.75rem; right: 4rem; z-index: 4;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: none;
-}
-.map-toolbar > * { pointer-events: auto; }
-.map-tool-group { display: inline-flex; gap: 0; }
-.map-tool {
-  padding: 6px 10px; border: 1px solid var(--ui-line); background: var(--ui-surface-raised); color: var(--ui-ink-soft); cursor: pointer;
-  font: 12px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.08em;
-}
-.map-tool:hover, .map-tool:focus-visible { border-color: var(--ui-gold); color: var(--ui-ink); outline: none; }
-.map-tool.is-on { border-color: var(--ui-line-strong); background: var(--ui-gold-soft); color: var(--ui-gold); }
-.map-tool-info { padding: 6px 10px; background: var(--ui-surface); color: var(--ui-dim); font: 11px var(--ui-font-mono); }
-
-.map-float-panel { position: absolute; left: 0.75rem; bottom: 0.75rem; z-index: 5; width: min(340px, calc(100% - 1.5rem)); max-height: calc(100% - 5rem); overflow-y: auto; }
-.map-float-head { display: flex; align-items: center; gap: 10px; }
-.map-float-head > div { flex: 1; min-width: 0; }
-.map-float-head .ui-title { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
-.map-float-swatch { width: 14px; height: 32px; flex: none; }
-.map-float-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin: 10px 0; }
-.map-float-facts dt { color: var(--ui-dim); font: 11px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
-.map-float-facts dd { margin: 2px 0 0; font: 600 15px var(--ui-font-display); }
-.map-float-note { margin: 0; color: var(--ui-dim); font-size: 0.85rem; }
-
-.map-float-legend {
-  position: absolute; top: 8.6rem; right: 0.75rem; z-index: 4; width: 260px; max-height: calc(100% - 10rem); overflow-y: auto;
-  padding: 10px 12px; font-family: var(--ui-font-mono); font-size: 12px;
-}
-.map-legend.map-float-legend { border: 1px solid var(--ui-line); border-radius: 0; background: var(--ui-surface-raised); }
-.map-float-legend .map-float-head { justify-content: space-between; margin-bottom: 6px; }
-.map-float-legend h3 { margin: 0; }
-.map-legend.map-float-legend li { border-radius: 0; }
-.map-legend.map-float-legend li.highlighted, .map-legend.map-float-legend li:hover { background: var(--ui-gold-soft); }
-
-/* Panel izabrane jedinice i kontekstni meni (REQ-SW-351) u stilu panela igre. */
-.map-unit-panel { display: flex; flex-direction: column; gap: 0.55rem; padding: 0.75rem; }
-.map-unit-panel header { display: flex; align-items: center; gap: 0.6rem; }
-.map-unit-panel header > div { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.map-unit-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 0.8rem; margin: 0; font-size: 0.82rem; }
-.map-unit-stats dt { color: var(--ui-dim); font-family: var(--ui-font-mono); }
-.map-unit-stats dd { margin: 0; }
-.map-unit-orders { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-.map-unit-orders button,
-.map-context-menu button {
-  padding: 0.3rem 0.55rem; border: 1px solid var(--ui-line); background: transparent; color: var(--ui-ink);
-  font: 12px var(--ui-font-mono); cursor: pointer;
-}
-.map-unit-orders button:hover, .map-context-menu button:hover { border-color: var(--ui-gold); }
-.map-unit-orders button.active { background: var(--ui-gold-soft); border-color: var(--ui-gold); color: var(--ui-gold); }
-
-/* Slanje jedinice savezniku (REQ-SW-936) i spisak na stranici vojske (REQ-SW-937). */
-.map-unit-deployment { display: flex; flex-direction: column; gap: 0.4rem; padding-top: 0.5rem; border-top: 1px solid var(--ui-line); }
-.map-unit-deployment p { margin: 0; font-size: 0.8rem; }
-.map-unit-deployment label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8rem; }
-.allied-deployment-list { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-.allied-deployment-list li { display: flex; align-items: center; gap: 0.5rem; }
-.allied-deployment-list li > div { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-
-.map-unit-help { margin: 0; font-size: 0.75rem; }
-.map-context-menu { position: absolute; margin: 0; padding: 0.3rem; list-style: none; border: 1px solid var(--ui-line-strong); background: var(--ui-surface-raised); z-index: 6; }
-.map-context-menu button { width: 100%; text-align: left; border: none; }
-
-/* Prazna mapa i stari tokovi koji jos koriste ove klase. */
+.map-screen-view .simulation-map-frame { height: 100%; min-height: 0; border: 0; border-radius: 0; }
+.map-page-state { display: grid; place-items: center; min-height: 60vh; }
 .map-empty-panel { max-width: 760px; }
+.map-empty-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-top: var(--ui-space-3); }
+
+/* Stari tokovi koji jos koriste ove klase. */
 .map-info-banner { margin-bottom: 1rem; padding: 0.8rem 1rem; border: 1px solid var(--ui-line); border-left: 4px solid var(--ui-gold); background: var(--ui-surface); }
 .map-info-banner p { margin: 0.3rem 0 0; color: var(--ui-dim); }
 .map-mode-toggle { display: inline-flex; border: 1px solid var(--ui-line); overflow: hidden; }
-.map-mode-toggle button { padding: 0.4rem 1rem; border: none; background: transparent; color: var(--ui-dim); cursor: pointer; font-family: var(--ui-font-mono); }
+.map-mode-toggle button { padding: 0.4rem 1rem; border: none; background: transparent; color: var(--ui-dim); cursor: pointer; font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .map-mode-toggle button.active { background: var(--ui-gold-soft); color: var(--ui-gold); }
 
 /* Canvas mapa (REQ-SW-335, REQ-SW-341). */
@@ -90,30 +27,7 @@
 }
 .map-canvas-tooltip {
   position: absolute; max-width: 260px; padding: 0.3rem 0.55rem; border: 1px solid var(--ui-line); background: var(--ui-surface-raised);
-  color: var(--ui-ink); font: 12px var(--ui-font-mono); pointer-events: none; white-space: nowrap;
+  color: var(--ui-ink); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap;
 }
 /* Izbor jedinica okvirom (Shift + prevlacenje, REQ-SW-351). */
 .map-select-box { position: absolute; border: 1px dashed var(--ui-blue-pale); background: color-mix(in srgb, var(--ui-blue-pale) 12%, transparent); pointer-events: none; }
-
-@media (max-width: 920px) {
-  .map-float-legend { top: auto; bottom: 0.75rem; right: 0.75rem; width: min(240px, 45%); max-height: 40%; }
-  .map-float-panel { width: min(320px, calc(55% - 1rem)); }
-}
-@media (max-width: 640px) {
-  .map-toolbar { right: 3.4rem; }
-  .map-tool-info { display: none; }
-  .map-float-legend { top: 6.5rem; bottom: auto; left: 0.75rem; right: 0.75rem; width: auto; max-height: 30%; }
-  .map-float-panel { width: calc(100% - 1.5rem); max-height: 50%; }
-}
-
-/* Mapa za igraca (REQ-SW-616): "Moja drzava", moje drzave u legendi, oznaka bitke i magla rata. */
-.map-tool.map-tool-home { border-color: var(--ui-line-strong); color: var(--ui-gold); }
-.map-legend li.is-mine { box-shadow: inset 3px 0 0 var(--ui-gold); padding-left: 6px; }
-.map-legend li.is-mine .map-legend-name { color: var(--ui-ink); font-weight: 600; }
-.map-legend-battle {
-  display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--ui-red-deep); color: var(--ui-ink); font-size: 11px;
-  box-shadow: -2px 0 0 0 var(--ui-red-bright), 2px 0 0 0 var(--ui-blue);
-}
-.map-tool-info.map-tool-fog { border-left: 2px solid var(--ui-line-strong); color: var(--ui-ink-soft); }
-.map-legend-swatch.map-legend-fog { background: var(--ui-surface); border: 1px dashed var(--ui-line-strong); }

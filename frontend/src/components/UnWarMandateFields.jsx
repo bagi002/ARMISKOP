@@ -33,14 +33,14 @@ function UnWarMandateFields({ mandate, mandateWarOptions, onChange }) {
 
       {selectedWar ? (
         <label>
-          Strana koju UN vojske podrzavaju
+          Strana koju UN vojske podržavaju
           <select value={mandate.side} onChange={(event) => onChange({ side: event.target.value, missionMode: 'defend_only' })}>
             <option value="">Izaberi stranu</option>
             {['A', 'B'].map((option) => (
               <option key={option} value={option} disabled={activeMandate?.side === option || !canSupportSide(selectedWar, option)}>
                 Strana {option}: {resolveSideName(selectedWar, option)}
-                {activeMandate?.side === option ? ' (mandat vec vazi)' : ''}
-                {canSupportSide(selectedWar, option) ? '' : ' (UN ne podrzava drzavu od koje se druga strana otcijepila)'}
+                {activeMandate?.side === option ? ' (mandat već važi)' : ''}
+                {canSupportSide(selectedWar, option) ? '' : ' (UN ne podržava državu od koje se druga strana otcijepila)'}
               </option>
             ))}
           </select>
@@ -73,17 +73,17 @@ function UnWarMandateFields({ mandate, mandateWarOptions, onChange }) {
       {side ? (
         <p className="ui-muted un-war-mandate-note">
           {selectedWar?.isUprising ? 'U ustanku UN može samo braniti postojeća područja zaštite.' : violations.length
-            ? `Teske povrede protivnika: ${violations.map((entry) => entry.text).join('; ')}.`
-            : 'Nema evidentirane teske povrede protivnika, pa je dozvoljena samo odbrana.'}
+            ? `Teške povrede protivnika: ${violations.map((entry) => entry.text).join('; ')}.`
+            : 'Nema evidentirane teške povrede protivnika, pa je dozvoljena samo odbrana.'}
         </p>
       ) : null}
 
       {activeMandate ? (
         <p className="ui-muted un-war-mandate-note">
-          Vazeci mandat: rezolucija #{activeMandate.resolutionNumber} za stranu {activeMandate.side} (
+          Važeći mandat: rezolucija #{activeMandate.resolutionNumber} za stranu {activeMandate.side} (
           {resolveSideName(selectedWar, activeMandate.side)}
           {activeMandate.missionMode ? `, ${activeMandate.missionMode}` : ''}
-          ). Usvajanjem novog mandata on prestaje da vazi.
+          ). Usvajanjem novog mandata on prestaje da važi.
         </p>
       ) : null}
     </div>

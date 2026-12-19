@@ -6,7 +6,7 @@ import { resolveArmyGroupDisplayName } from './armyGroupNameUi';
 const ARMY_VIEWS = Object.freeze([
   { key: 'overview', label: 'Pregled', icon: 'overview' },
   { key: 'structure', label: 'Raspored', icon: 'structure' },
-  { key: 'weapons', label: 'Naoruzanje', icon: 'list' },
+  { key: 'weapons', label: 'Naoružanje', icon: 'list' },
   { key: 'procurement', label: 'Nabavke', icon: 'market' },
   { key: 'general', label: 'General', icon: 'general' }
 ]);

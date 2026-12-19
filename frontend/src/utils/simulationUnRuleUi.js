@@ -78,8 +78,8 @@ function buildResolutionRulesPayload(draft, memberStates = []) {
 }
 
 function describeUnRuleTarget(rule) {
-  if (rule.kind === 'sanction') return 'clanica koja krsi obavezu';
-  return rule.targetScope === 'state' ? rule.targetStateName ?? 'izabrana clanica' : 'sve clanice';
+  if (rule.kind === 'sanction') return 'članica koja krši obavezu';
+  return rule.targetScope === 'state' ? rule.targetStateName ?? 'izabrana članica' : 'sve članice';
 }
 
 function describeUnRule(rule) {
@@ -87,7 +87,7 @@ function describeUnRule(rule) {
   const categoryLabel = rule.category ? categoryLabelByValue[rule.category] ?? rule.category : '';
 
   if (rule.type === 'market_embargo') {
-    return 'Zabranjena kupovina naoruzanja sa marketa';
+    return 'Zabranjena kupovina naoružanja sa marketa';
   }
 
   if (rule.type === 'category_embargo') {
@@ -99,19 +99,19 @@ function describeUnRule(rule) {
   }
 
   if (rule.type === 'budget_fine') {
-    return `Novcana kazna ${Number(rule.amount ?? 0).toLocaleString('sr-RS')} EUR po potezu`;
+    return `Novčana kazna ${Number(rule.amount ?? 0).toLocaleString('sr-RS')} EUR po potezu`;
   }
 
   if (rule.type === 'army_points_limit') {
-    return `Najvise ${Number(rule.amount ?? 0).toLocaleString('sr-RS')} poena vojske`;
+    return `Najviše ${Number(rule.amount ?? 0).toLocaleString('sr-RS')} poena vojske`;
   }
 
   if (rule.type === 'territory_limit') {
-    return `Najvise ${Number(rule.amount ?? 0).toLocaleString('sr-RS')} teritorija`;
+    return `Najviše ${Number(rule.amount ?? 0).toLocaleString('sr-RS')} teritorija`;
   }
 
   if (rule.type === 'category_quantity_limit') {
-    return `${categoryLabel}: najvise ${Number(rule.amount ?? 0).toLocaleString('sr-RS')} komada`;
+    return `${categoryLabel}: najviše ${Number(rule.amount ?? 0).toLocaleString('sr-RS')} komada`;
   }
 
   return definition?.label ?? rule.type;

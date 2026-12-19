@@ -4,13 +4,13 @@ import { WEAPON_LIMIT_CATEGORIES, effectiveWeaponLimits } from '../../../shared/
 function weaponCell(limit, held) {
   if (limit === null || limit === undefined) return { text: 'Bez limita', tone: 'green', hint: 'KF nije zadala limit' };
   if (held > limit) {
-    return { text: limit === 0 ? 'Zabranjeno' : `Do ${limit}`, tone: 'red', hint: 'Iznad limita: zateceno ostaje, novo se ne moze nabaviti' };
+    return { text: limit === 0 ? 'Zabranjeno' : `Do ${limit}`, tone: 'red', hint: 'Iznad limita: zatečeno ostaje, novo se ne može nabaviti' };
   }
   if (limit === 0) return { text: 'Zabranjeno', tone: 'neutral', hint: 'KF ne dozvoljava ovaj tip' };
   return {
     text: `Do ${limit.toLocaleString('sr-RS')}`,
     tone: 'gold',
-    hint: held === limit ? 'Limit je popunjen' : `Moze jos ${(limit - held).toLocaleString('sr-RS')}`
+    hint: held === limit ? 'Limit je popunjen' : `Može još ${(limit - held).toLocaleString('sr-RS')}`
   };
 }
 

@@ -32,8 +32,8 @@ function ArmyHoldingDistributionPreview({
           <div className="army-distribution-header">
             <p>{introMessage}</p>
             {editable && distributionTemplates.length > 0 && onApplyDistributionTemplate ? (
-              <div className="army-distribution-templates" aria-label="Sabloni raspodele">
-                <span>Sabloni:</span>
+              <div className="army-distribution-templates" aria-label="Šabloni raspodjele">
+                <span>Šabloni:</span>
                 {distributionTemplates.map((template) => (
                   <GameButton variant="ghost" key={template.value} title={template.title} onClick={() => onApplyDistributionTemplate(template.value)}
                   >
@@ -69,7 +69,7 @@ function ArmyHoldingDistributionPreview({
                     </small>
                   ) : null}
                   {item.isInitiallyZero ? (
-                    <small className="army-distribution-initial-zero">Izvor transfera — inicijalno 0, rucna izmena je dozvoljena</small>
+                    <small className="army-distribution-initial-zero">Izvor transfera — inicijalno 0, ručna izmjena je dozvoljena</small>
                   ) : null}
                 </span>
                 {editable ? (
@@ -89,7 +89,7 @@ function ArmyHoldingDistributionPreview({
           </ul>
           {normalizedTotalQuantity !== null ? (
             <p className={hasMatchingTotal ? 'army-distribution-total ok' : 'army-distribution-total low'}>
-              Raspodeljeno: <strong>{normalizedAssignedQuantity.toLocaleString('sr-RS')}</strong> /{' '}
+              Raspodijeljeno: <strong>{normalizedAssignedQuantity.toLocaleString('sr-RS')}</strong> /{' '}
               <strong>{normalizedTotalQuantity.toLocaleString('sr-RS')}</strong>
             </p>
           ) : null}

@@ -5,12 +5,12 @@ import { GameButton } from '../../ui';
 
 const NUMBER_FIELDS = Object.freeze({
   reserveSharePercent: { label: 'Rezerva', unit: '%', min: 0, max: 80 },
-  radiusKm: { label: 'Poluprecnik zone', unit: 'km', min: 20, max: 300 },
-  maxTerritoryPercent: { label: 'Najvise teritorije mete', unit: '%', min: 1, max: 100 },
-  sharePercent: { label: 'Najvise snaga za pomoc', unit: '%', min: 5, max: 100 }
+  radiusKm: { label: 'Poluprečnik zone', unit: 'km', min: 20, max: 300 },
+  maxTerritoryPercent: { label: 'Najviše teritorije mete', unit: '%', min: 1, max: 100 },
+  sharePercent: { label: 'Najviše snaga za pomoć', unit: '%', min: 5, max: 100 }
 });
 
-const SELECT_LABELS = Object.freeze({ targetStateId: 'Drzava', allyStateId: 'Saveznik', cityId: 'Grad zone (umjesto granice)' });
+const SELECT_LABELS = Object.freeze({ targetStateId: 'Država', allyStateId: 'Saveznik', cityId: 'Grad zone (umjesto granice)' });
 
 // Forma cilja generala: nova vrsta ili izmjena parametara postojeceg (REQ-SW-390, REQ-SW-401).
 function GeneralGoalForm({ choices, ownStateId, goal = null, busy, onSubmit, onCancel }) {
@@ -34,7 +34,7 @@ function GeneralGoalForm({ choices, ownStateId, goal = null, busy, onSubmit, onC
     if (field === 'cityIds') {
       return (
         <label key={field} className="general-param general-param-wide">
-          <span>Gradovi (Ctrl za vise)</span>
+          <span>Gradovi (Ctrl za više)</span>
           <select multiple size={6} value={draft.cityIds.map(String)}
             onChange={(event) => set('cityIds', [...event.target.selectedOptions].map((option) => Number(option.value)))}>
             {choices.cities.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}
@@ -70,7 +70,7 @@ function GeneralGoalForm({ choices, ownStateId, goal = null, busy, onSubmit, onC
       {(GOAL_FIELDS[draft.kind] ?? []).map(renderField)}
       <div className="general-params-actions">
         <GameButton variant="ghost" onClick={onCancel}>Odustani</GameButton>
-        <GameButton type="submit" disabled={busy}>{goal ? 'Sacuvaj cilj' : 'Dodaj cilj'}</GameButton>
+        <GameButton type="submit" disabled={busy}>{goal ? 'Sačuvaj cilj' : 'Dodaj cilj'}</GameButton>
       </div>
     </form>
   );

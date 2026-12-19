@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import useContractNegotiation from '../../hooks/useContractNegotiation';
-import { ErrorState, GameModal } from '../ui';
+import { GameModal } from '../ui';
 import ContractRequestForm from './ContractRequestForm';
 import NegotiationPanel from './NegotiationPanel';
 
 // Modal: novi zahtev za ponudu ili nastavak postojeceg pregovora (REQ-SW-161, REQ-SW-162).
+// Fokus se pri zatvaranju vraća dugmetu koje ga je otvorilo (useModalFocus); dok radnja traje, modal se ne zatvara.
 function ContractRequestModal({ simulationId, offer, existingNegotiation, buyerStateId, armies, timeline, onClose, onChanged }) {
   const flow = useContractNegotiation(simulationId, { onChanged });
   const isOpen = Boolean(offer || existingNegotiation);
@@ -15,7 +16,7 @@ function ContractRequestModal({ simulationId, offer, existingNegotiation, buyerS
 
   if (!isOpen) return null;
 
-  const title = flow.negotiation ? 'Pregovor o ugovoru' : `Zahtev za ponudu: ${offer?.name ?? ''}`;
+  const title = flow.negotiation ? 'Pregovor o ugovoru' : 'Zahtjev za ponudu';
 
   return (
     <GameModal
@@ -37,20 +38,18 @@ function ContractRequestModal({ simulationId, offer, existingNegotiation, buyerS
           onSign={flow.sign}
           onCounter={flow.counter}
           onCancel={flow.cancel}
+          focusOnMount={Boolean(offer)}
         />
       ) : (
-        <>
-          <ContractRequestForm
-            simulationId={simulationId}
-            offer={offer}
-            buyerStateId={buyerStateId}
-            armies={armies}
-            timeline={timeline}
-            isBusy={flow.isBusy}
-            onSubmit={flow.request}
-          />
-          {flow.error ? <ErrorState title="Zahtjev nije poslat" message={flow.error} /> : null}
-        </>
+        <ContractRequestForm
+          offer={offer}
+          buyerStateId={buyerStateId}
+          armies={armies}
+          timeline={timeline}
+          isBusy={flow.isBusy}
+          error={flow.error}
+          onSubmit={flow.request}
+        />
       )}
     </GameModal>
   );

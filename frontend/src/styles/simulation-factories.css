@@ -68,58 +68,6 @@
   white-space: nowrap;
 }
 
-.economy-tabs {
-  display: flex;
-  gap: 0.3rem;
-  border-bottom: 1px solid var(--ui-forest);
-  overflow-x: auto;
-}
-
-.economy-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.6rem 1rem;
-  border: none;
-  border-bottom: 3px solid transparent;
-  background: transparent;
-  color: var(--ui-dim);
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.economy-tab:hover {
-  color: var(--ui-ink);
-}
-
-.economy-tab.active {
-  border-bottom-color: var(--ui-green);
-  color: var(--ui-ink);
-}
-
-.economy-tab-count {
-  padding: 0.05rem 0.45rem;
-  border-radius: 0;
-  background: var(--ui-surface-raised);
-  font-size: 0.75rem;
-}
-
-.economy-tab-alert {
-  display: inline-grid;
-  place-items: center;
-  width: 1.1rem;
-  height: 1.1rem;
-  border-radius: 50%;
-  background: var(--ui-red);
-  color: var(--ui-white);
-  font-size: 0.72rem;
-}
-
-.economy-tab-hint {
-  margin: 0 0 0.6rem;
-}
-
 .state-capital-picker {
   display: flex;
   flex-wrap: wrap;

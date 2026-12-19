@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { formatUnInGameDate } from '../utils/simulationUnUi';
 import { UN_TIMELINE_FILTERS, buildUnTimeline, filterUnTimeline, groupUnTimelineByYear } from '../utils/unTimelineUi';
+import { GameTabs } from './ui';
 
 // Hronologija UN kao vertikalna vremenska linija po godinama (REQ-SW-208); limit ogranicava prikaz (npr. Pregled).
 function UnTimeline({ unOrganization, limit = 0, showFilters = true }) {
@@ -12,14 +13,8 @@ function UnTimeline({ unOrganization, limit = 0, showFilters = true }) {
   return (
     <div className="un-timeline-wrap">
       {showFilters ? (
-        <div className="un-chip-group" role="tablist" aria-label="Filter hronologije">
-          {UN_TIMELINE_FILTERS.map((filter) => (
-            <button key={filter.key} type="button" role="tab" aria-selected={filterKey === filter.key}
-              className={`un-chip${filterKey === filter.key ? ' is-active' : ''}`} onClick={() => setFilterKey(filter.key)}>
-              {filter.label} <span>{filterUnTimeline(allEvents, filter.key).length}</span>
-            </button>
-          ))}
-        </div>
+        <GameTabs asFilter label="Filter hronologije" activeKey={filterKey} onChange={setFilterKey}
+          tabs={UN_TIMELINE_FILTERS.map((filter) => ({ ...filter, badge: filterUnTimeline(allEvents, filter.key).length }))} />
       ) : null}
 
       {events.length > 0 ? (
@@ -47,8 +42,8 @@ function UnTimeline({ unOrganization, limit = 0, showFilters = true }) {
         </div>
       ) : (
         <div className="un-empty-state">
-          <strong>Jos nema dogadjaja</strong>
-          <p className="ui-muted">Prijemi, rezolucije i MMF krediti pojavljuju se ovde hronoloski.</p>
+          <strong>Još nema događaja</strong>
+          <p className="ui-muted">Prijemi, rezolucije i MMF krediti pojavljuju se ovde hronološki.</p>
         </div>
       )}
     </div>

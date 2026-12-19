@@ -8,7 +8,7 @@ import { CHRONICLE_CATEGORIES, storiesForTab } from '../../utils/chronicleUi';
 
 function ChronicleFrontPage({ edition, simulationId, onNavigate }) {
   if (!edition.lead) {
-    return <p className="paper-empty">Ovog poteza nije bilo vesti vrednih naslovne strane. Svet je mirno proveo tri meseca.</p>;
+    return <p className="paper-empty">Ovog poteza nije bilo vijesti vrijednih naslovne strane. Svijet je mirno proveo tri mjeseca.</p>;
   }
   return (
     <div className="paper-front">
@@ -29,7 +29,7 @@ function ChronicleFrontPage({ edition, simulationId, onNavigate }) {
           <ul className="paper-briefs">
             {edition.briefs.map((story) => <ChronicleStory key={story.key} story={story} variant="brief" />)}
           </ul>
-        ) : <p className="paper-empty small">Nema kratkih vesti.</p>}
+        ) : <p className="paper-empty small">Nema kratkih vijesti.</p>}
       </aside>
     </div>
   );
@@ -45,7 +45,7 @@ function ChronicleSection({ title, stories, simulationId, onNavigate }) {
             <ChronicleStory key={story.key} story={story} simulationId={simulationId} onNavigate={onNavigate} />
           ))}
         </div>
-      ) : <p className="paper-empty">Nema vesti u ovoj rubrici.</p>}
+      ) : <p className="paper-empty">Nema vijesti u ovoj rubrici.</p>}
     </section>
   );
 }
@@ -56,7 +56,7 @@ function ChronicleEditionView({ edition, simulationId, onNavigate }) {
   const [tab, setTab] = useState('all');
   const sections = [
     ...CHRONICLE_CATEGORIES.map(({ key, label }) => ({ key, label })),
-    ...(multiplayer.usesSeats ? [{ key: 'mine', label: 'Moje drzave' }] : [])
+    ...(multiplayer.usesSeats ? [{ key: 'mine', label: 'Moje države' }] : [])
   ].map((section) => ({ ...section, count: storiesForTab(edition, section.key, multiplayer.ownsState).length }));
   const tabs = [{ key: 'all', label: 'Naslovna' }, ...sections];
   const active = sections.find((section) => section.key === tab);
@@ -77,7 +77,7 @@ function ChronicleEditionView({ edition, simulationId, onNavigate }) {
         <ChronicleFrontPage edition={edition} simulationId={simulationId} onNavigate={onNavigate} />
       )}
       <footer className="paper-footer">
-        <span>Hronika Sveta</span>
+        <span>Hronika Svijeta</span>
         <span>Izdanje br. {edition.turnNumber}</span>
         <span>Strana 1</span>
       </footer>

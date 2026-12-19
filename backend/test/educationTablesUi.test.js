@@ -40,9 +40,9 @@ test('plocice: univerziteti (zatvoreni crveno, odrzavanje crveno) i inzenjeri (n
   const engineers = Object.fromEntries(buildEngineerTiles({ total: 10, employed: 8, unemployed: 2, emigrants: 1, averageLevel: 2.25 }, { graduates: 3, retirements: 1, migrations: 0 })
     .map((tile) => [tile.key, tile]));
   assert.equal(engineers.employed.tone, 'red');
-  assert.match(engineers.employed.hint, /2 trazi posao/);
+  assert.match(engineers.employed.hint, /2 traži posao/);
   assert.equal(engineers.flows.value, '+3');
   const empty = Object.fromEntries(buildEngineerTiles({ total: 0, employed: 0, unemployed: 0, emigrants: 0, averageLevel: 0 }, { graduates: 0, retirements: 0, migrations: 0 })
     .map((tile) => [tile.key, tile]));
-  assert.equal(empty.employed.hint, 'jos nema inzenjera');
+  assert.equal(empty.employed.hint, 'još nema inženjera');
 });

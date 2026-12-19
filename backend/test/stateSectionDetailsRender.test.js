@@ -17,9 +17,9 @@ const record = { state, cities: [city], factories: [factory], limits: { maxFacto
 const manage = { busyAction: '', onInvestFactories() {}, onInvestInfrastructure() {}, onChangeCapital() {}, onRefresh() {} };
 
 test('Narod ima pokazatelje i putanju za univerzitet; bez gradova prikazuje prazno stanje', () => {
-  const html = render('state/StatePeopleTab', { simulationId: 1, record });
+  const html = render('state/StatePeopleTab', { simulationId: 1, record }, '/simulations/1/states/1?tab=people&universityCity=1');
   for (const label of ['Stanovnici', 'Zaposlenost', 'Indeks znanja', 'BDP po stanovniku', 'Odluke', 'Otvori univerzitet']) assert.ok(html.includes(label), label);
-  assert.match(html, /href="\/simulations\/1\/cities\/1\?tab=universities"/);
+  assert.match(html, /href="\/simulations\/1\/cities\/1\?from=%2Fsimulations%2F1%2Fstates%2F1%3Ftab%3Dpeople%26universityCity%3D1&amp;tab=universities"/);
   const empty = render('state/StatePeopleTab', { simulationId: 1, record: { ...record, cities: [] } });
   assert.match(empty, /Nema dostupnog grada/);
   assert.doesNotMatch(empty, /href=.*tab=universities/);
@@ -38,7 +38,7 @@ test('Gradovi: pločica ima zasebnu vezu i akciju glavnog grada; okupacija bloki
 test('Fabrike: cijena i namjenska kasa stoje iznad XP i pada; prazna kasa blokira ulaganje i uz bogatu riznicu', () => {
   const html = render('state/StateFactoriesTab', { simulationId: 1, record, manage });
   assert.ok(html.indexOf('Odluke') < html.indexOf('Izvjestaj'));
-  assert.match(html, /nedovoljno budzeta/);
+  assert.match(html, /nedovoljno budžeta/);
   assert.match(html, /disabled=""[^>]*>[^<]*Ulozi u sve fabrike/);
   assert.match(html, /Pada nivo/);
   assert.match(html, /factory-xp-meter/);
@@ -48,7 +48,7 @@ test('Fabrike: cijena i namjenska kasa stoje iznad XP i pada; prazna kasa blokir
 test('Vojske: popuna, aktivni i rezervni vojnici, bitke i link; prazne vojske imaju poruku', () => {
   const html = render('state/StateArmyCard', { simulationId: 1, army: { id: 7, name: 'Armija',
     soldiers: 50, activeSoldiers: 40, formationSoldiers: 10, points: 400 }, detail: { readiness: 50, activeBattleCount: 2 }, canOpen: true });
-  assert.match(html, /Popuna puskom: 50%/);
+  assert.match(html, /Popuna puškom: 50%/);
   assert.match(html, /U bitci · 2/);
   assert.match(html, /href="\/simulations\/1\/armies\/7"/);
   assert.match(render('state/StateArmyCards', { simulationId: 1, armies: [] }), /Nema vojski/);
@@ -67,7 +67,7 @@ test('Odnosi: traka pokriva -100 do 100, samo aktivni sporazumi, akcije samo vla
   assert.doesNotMatch(render('diplomacy/StateRelationsDirectory', { ...props, canAct: false }), /Ponudi sporazum/);
 });
 
-test('Diplomatska forma bira primaoca iz reda i cuva postojeći podrazumijevani izbor', () => {
+test('Diplomatska forma bira primaoca iz reda i čuva postojeći podrazumijevani izbor', () => {
   const props = { stateId: 1, states: [{ id: 1, name: 'A' }, { id: 2, name: 'B' }, { id: 3, name: 'C' }], initialTargetId: 3 };
   for (const name of ['TreatyOfferForm', 'UltimatumForm']) {
     assert.match(render(`diplomacy/${name}`, props), /value="3" selected="">C/);
@@ -77,8 +77,8 @@ test('Diplomatska forma bira primaoca iz reda i cuva postojeći podrazumijevani 
 
 test('nedostupni vojni detalji ne prikazuju lazno Van bitke ili nultu popunu', () => {
   const props = { simulationId: 1, army: { id: 7, name: 'Armija', points: 100, activeSoldiers: 20, formationSoldiers: 0 }, canOpen: true };
-  assert.match(render('state/StateArmyCard', props), /Ucitavanje popune i bitaka/);
-  const failed = render('state/StateArmyCard', { ...props, detail: { error: 'Greska' } });
+  assert.match(render('state/StateArmyCard', props), /Učitavanje popune i bitaka/);
+  const failed = render('state/StateArmyCard', { ...props, detail: { error: 'Greška' } });
   assert.match(failed, /Detalji nisu dostupni/);
-  assert.doesNotMatch(failed, /Van bitke|Popuna puskom: 0%/);
+  assert.doesNotMatch(failed, /Van bitke|Popuna puškom: 0%/);
 });

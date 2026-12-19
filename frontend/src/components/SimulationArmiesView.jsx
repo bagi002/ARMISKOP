@@ -2,12 +2,13 @@ import { useSearchParams } from 'react-router-dom';
 import ArmyEditorModal from './ArmyEditorModal';
 import SimulationArmiesTable from './SimulationArmiesTable';
 import { createEmptyArmyDraft, summarizeArmies } from '../utils/simulationArmiesUi';
+import { buildArmyFilterTabs, resolveArmyListHeading } from '../utils/armyScreenUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import { GameButton, GamePanel, SectionHeader, StatTile } from './ui';
+import { GameButton, GamePanel, GameTabs, StatTile } from './ui';
 
-// Lista vojski (REQ-SW-588, UI-07): naslov, sazetak kao StatTile i DataTable; nova vojska kroz GameModal.
-// ?mine=1 (REQ-SW-599) = samo moje; bez filtera u SP/MP vidi i tudje (samo citanje, REQ-SW-615).
+// Spisak vojski u varijanti Štab (REQ-SW-588, REQ-SW-957): naslov, filter Moje/Sve sa brojem, sažetak i tabela
+// kao glavni panel. ?mine=1 (REQ-SW-599) je prečica "Moje vojske"; bez filtera SP/MP vidi i tuđe (samo čitanje, REQ-SW-615).
 function SimulationArmiesView({ simulation, armies, isCreateModalOpen, isSaving, modalError, onArmyOpen, onOpenCreate, onCloseCreate, onCreateSubmit }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { ownsState, usesSeats } = useMultiplayer();
@@ -15,43 +16,42 @@ function SimulationArmiesView({ simulation, armies, isCreateModalOpen, isSaving,
   const visibleArmies = mineOnly ? armies.filter((army) => ownsState(army.stateId)) : armies;
   const ownStates = simulation.states.filter((state) => ownsState(state.id));
   const summary = summarizeArmies(visibleArmies);
-  const setMineFilter = (onlyMine) => setSearchParams(onlyMine ? { mine: '1' } : {}, { replace: true });
+  const heading = resolveArmyListHeading({ mineOnly, usesSeats });
+  const setMineFilter = (key) => setSearchParams(key === 'mine' ? { mine: '1' } : {}, { replace: true });
+  const createAction = ownStates.length ? <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj vojsku</GameButton> : null;
+
   return (
-    <div className="dossier-page" data-tour="page-armies">
-      <SectionHeader
-        eyebrow="Oruzane snage"
-        title={mineOnly ? 'Moje vojske' : 'Vojske'}
-        as="h1"
-        description={mineOnly
-          ? 'Vojske tvojih drzava. Klik bira vojsku, drugi klik (ili Enter) otvara njenu strukturu.'
-          : usesSeats
-            ? 'Sve vojske u partiji. Svoje otvaras; tudje su samo za pregled u listi.'
-            : 'Klik bira vojsku, drugi klik (ili Enter) otvara njenu strukturu i organizaciju.'}
-        actions={(
-          <div className="armies-header-actions">
-            {usesSeats ? (
-              <div className="armies-filter" role="group" aria-label="Filter vojski">
-                <GameButton size="small" variant={mineOnly ? 'ghost' : 'secondary'} onClick={() => setMineFilter(false)}>Sve</GameButton>
-                <GameButton size="small" variant={mineOnly ? 'secondary' : 'ghost'} onClick={() => setMineFilter(true)}>Moje</GameButton>
-              </div>
-            ) : null}
-            {ownStates.length ? <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj vojsku</GameButton> : null}
-          </div>
-        )}
-      />
-      <div className="dossier-tiles">
+    <div className="army-list-page" data-tour="page-armies">
+      <header className="army-list-head">
+        <div className="army-list-title">
+          <span className="ui-eyebrow">Oružane snage</span>
+          <h1 className="ui-title">{heading.title}</h1>
+          <p className="ui-muted">{heading.description}</p>
+        </div>
+        <div className="army-list-actions">
+          {usesSeats ? (
+            <GameTabs asFilter label="Prikaz vojski" tabs={buildArmyFilterTabs(armies, ownsState)}
+              activeKey={mineOnly ? 'mine' : 'all'} onChange={setMineFilter} />
+          ) : null}
+          {createAction}
+        </div>
+      </header>
+      <div className="army-list-tiles" role="group" aria-label="Sažetak prikazanih vojski">
         <StatTile label="Vojske" value={String(summary.count)} />
-        <StatTile label="Poeni" value={formatRoundedNumber(summary.points)} tone="gold" />
+        <StatTile label="Borbeni poeni" value={formatRoundedNumber(summary.points)} tone="gold" />
         <StatTile label="Aktivni vojnici" value={summary.soldiers.toLocaleString('sr-RS')} />
         <StatTile label="Rezervni sastav" value={summary.reserve.toLocaleString('sr-RS')} />
       </div>
-      <GamePanel chamfered={false} className="dossier-table-panel">
+      <GamePanel main className="army-list-panel">
         <SimulationArmiesTable
           armies={visibleArmies}
           canOpen={(army) => ownsState(army.stateId)}
           onArmyOpen={onArmyOpen}
-          emptyTitle={mineOnly ? 'Nema tvojih vojski' : 'Nema vojski'}
-          emptyMessage={mineOnly ? 'Nijedna tvoja drzava jos nema vojsku.' : 'U ovoj partiji jos nema vojski.'}
+          emptyTitle={mineOnly ? 'Nemaš nijednu vojsku' : 'Nema vojski'}
+          emptyMessage={mineOnly
+            ? (ownStates.length ? 'Tvoje države još nemaju vojsku. Prvu napravi dugmetom „Kreiraj vojsku“.' : 'Nijedna tvoja država još nema vojsku.')
+            : 'U ovoj partiji još nema vojski.'}
+          emptyAction={createAction}
         />
       </GamePanel>
       <ArmyEditorModal

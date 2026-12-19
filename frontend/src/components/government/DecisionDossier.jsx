@@ -13,7 +13,7 @@ function DecisionDossier({ simulationId, decision, position, total, onResolved, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const card = describePendingDecision(decision, { turnNumber: multiplayer.status?.turnNumber ?? 0 });
-  const stateName = decision.stateName ?? `Drzava #${decision.stateId}`;
+  const stateName = decision.stateName ?? `Država #${decision.stateId}`;
 
   const run = async (action) => {
     setBusy(true);
@@ -43,14 +43,14 @@ function DecisionDossier({ simulationId, decision, position, total, onResolved, 
   return (
     <GameModal
       isOpen
-      eyebrow={`Depesa · ${stateName}${total > 1 ? ` · ${position}/${total}` : ''}`}
+      eyebrow={`Depeša · ${stateName}${total > 1 ? ` · ${position}/${total}` : ''}`}
       title={card.title}
       onClose={busy ? undefined : onClose}
       footer={<span className="ui-mono-note">Enter potvrdi · Esc zatvori</span>}
     >
       <dl className="dispatch-dossier-meta">
-        <div><dt>Drzava</dt><dd>{stateName}</dd></div>
-        <div><dt>Predlaze</dt><dd>{card.proposer}</dd></div>
+        <div><dt>Država</dt><dd>{stateName}</dd></div>
+        <div><dt>Predlaže</dt><dd>{card.proposer}</dd></div>
         <div><dt>Rok</dt><dd>{card.deadline.text}</dd></div>
       </dl>
       {card.option ? <p className="dispatch-dossier-option">Opcija mandata: {card.option}</p> : null}

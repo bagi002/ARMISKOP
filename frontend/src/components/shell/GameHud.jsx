@@ -1,75 +1,47 @@
-import { Chip, GameButton } from '../ui';
-import { useMultiplayer } from '../../context/MultiplayerContext';
+import { GameButton } from '../ui';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { formatRoundedCurrency } from '../../utils/displayNumber';
 import { resolveGameMode } from '../../utils/gameModeUi';
 import DispatchTray from './DispatchTray';
+import HudStateSlot from './HudStateSlot';
 import TurnControl from './TurnControl';
+
+const CONNECTION_LOST = 'Veza je prekinuta';
 
 function HudStat({ label, value }) {
   return (
     <div className="gs-hud-stat">
-      <span>{label}</span>
+      <span className="gs-slot-label">{label}</span>
       <strong>{value}</strong>
     </div>
   );
 }
 
-// Spremnost igraca u HUD-u (REQ-SW-577): cip u boji igraca, kvacica kada je spreman.
-function ReadinessChips() {
-  const multiplayer = useMultiplayer();
-  if (!multiplayer.usesReadyTurn || multiplayer.autoSeat || !multiplayer.status?.players?.length) return null;
-  return (
-    <span className="gs-readiness" aria-label="Spremnost igraca">
-      {multiplayer.status.players.map((entry) => (
-        <Chip key={entry.id} color={entry.color ?? undefined} tone={entry.ready ? 'green' : 'neutral'} title={entry.ready ? 'Spreman' : 'Jos igra'}>
-          {entry.name} {entry.ready ? '✓' : '…'}
-        </Chip>
-      ))}
-    </span>
-  );
-}
-
-// Single player (REQ-SW-580): "Moja drzava" je uvijek na dohvat iz HUD-a.
-function MyStateButton({ simulationId }) {
-  const multiplayer = useMultiplayer();
-  const [state] = multiplayer.ownedStates ?? [];
-  if (!multiplayer.autoSeat || !state) return null;
-  return <GameButton size="small" to={`/simulations/${simulationId}/states/${state.id}`}>Moja drzava</GameButton>;
-}
-
-function RoleChip() {
-  const multiplayer = useMultiplayer();
-  if (!multiplayer.usesSeats) return <Chip tone="gold">GM</Chip>;
-  if (!multiplayer.player) return <Chip>Bez igraca</Chip>;
-  return <Chip color={multiplayer.player.color ?? undefined}>{multiplayer.player.name}</Chip>;
-}
-
-// Gornji HUD partije: ime i mod, potez, datum, budzet, uloga, sledeci potez i pauza (REQ-SW-572).
-// Na Stabu je dugme za potez u hero-u stranice (showTurnControl = false, REQ-SW-584).
-function GameHud({ summary, simulationId, onAdvanced, onPause, onToggleRail, isRailOpen, showTurnControl = true }) {
-  const mode = resolveGameMode(summary?.mode);
+// Gornji HUD partije (REQ-SW-572, REQ-SW-953): partija, drzava, datum i potez, budzet, depese, pauza i krajnje desno
+// kontrola poteza. Raspored je isti na svim ekranima i u svim modovima. Prekid veze mijenja samo natpis iznad imena
+// partije, pa se ništa ne pomjera i ne prekriva (REQ-SW-1209).
+function GameHud({ summary, loadFailed = false, connectionError = '', stateSlot, simulationId, onAdvanced, onPause, onToggleRail, isRailOpen }) {
+  const name = summary?.name ?? (loadFailed ? 'Partija nije učitana' : 'Učitavanje…');
   return (
     <header className="gs-hud" data-tour={TOUR.hud}>
       <button type="button" className="gs-hud-menu" onClick={onToggleRail} aria-expanded={isRailOpen} aria-controls="gs-rail" aria-label="Komandni meni">
-        <span aria-hidden="true">☰</span>
+        <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true"><path d="M1 1h16M1 7h16M1 13h16" /></svg>
       </button>
       <div className="gs-hud-title">
-        <span className="ui-eyebrow">ARMISKOP · {mode.title}</span>
-        <strong>{summary?.name ?? 'Ucitavanje...'}</strong>
+        {connectionError ? <span className="gs-slot-label is-offline" title={connectionError}>{CONNECTION_LOST}</span>
+          : <span className="gs-slot-label">ARMISKOP{summary ? ` · ${resolveGameMode(summary.mode).title}` : ''}</span>}
+        <span className="visually-hidden" role="status">{connectionError ? `${CONNECTION_LOST}. ${connectionError}` : ''}</span>
+        <strong title={name}>{name}</strong>
       </div>
-      <div className="gs-hud-stats" aria-label="Stanje partije">
-        <HudStat label="Potez" value={summary ? summary.turnNumber : '—'} />
-        <HudStat label="Datum" value={summary?.dateLabel ?? '—'} />
-        <HudStat label={summary?.budgetLabel ?? 'Budzet'} value={summary ? formatRoundedCurrency(summary.budget) : '—'} />
+      <HudStateSlot slot={stateSlot} />
+      <div className="gs-hud-stats" role="group" aria-label="Stanje partije">
+        <HudStat label={summary ? `Potez ${summary.turnNumber}` : 'Potez'} value={summary?.dateLabel ?? '—'} />
+        <HudStat label={summary?.budgetLabel ?? 'Budžet'} value={Number.isFinite(summary?.budget) ? formatRoundedCurrency(summary.budget) : '—'} />
       </div>
       <div className="gs-hud-actions">
-        <RoleChip />
-        <ReadinessChips />
-        <MyStateButton simulationId={simulationId} />
         <DispatchTray simulationId={simulationId} />
-        {showTurnControl ? <TurnControl simulationId={simulationId} onAdvanced={onAdvanced} /> : null}
-        <GameButton variant="ghost" size="small" onClick={onPause} shortcut="Esc" aria-label="Pauza" data-tour={TOUR.pause}>Pauza</GameButton>
+        <GameButton size="small" onClick={onPause} shortcut="Esc" data-tour={TOUR.pause}>Pauza</GameButton>
+        <TurnControl simulationId={simulationId} onAdvanced={onAdvanced} />
       </div>
     </header>
   );

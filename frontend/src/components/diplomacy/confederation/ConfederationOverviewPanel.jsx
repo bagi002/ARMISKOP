@@ -13,18 +13,18 @@ function ConfederationOverviewPanel({ simulationId, stateId, record }) {
       <header className="conf-hero">
         <div className="conf-hero-title">
           <span className="conf-eyebrow">Konfederacija · {record.year}</span>
-          <h2>Clanice i njihov stav</h2>
+          <h2>Članice i njihov stav</h2>
           <p className="ui-muted">
-            Stav clanica se mijenja sam kroz zahtjeve i doprinos (osim stalnog stava iz scenarija). Pravila prava i vojske su na{' '}
+            Stav članica se mijenja sam kroz zahtjeve i doprinos (osim stalnog stava iz scenarija). Pravila prava i vojske su na{' '}
             <Link to={`/simulations/${simulationId}/states/${stateId}?tab=economy&view=confederation`}>Ekonomiji → Pravila republika</Link>.
           </p>
         </div>
         <div className="conf-hero-stats">
-          <StatTile label="Clanica" value={summary.count} hint={`${summary.loyal} lojalnih`} />
-          <StatTile label="Separatisticke" value={summary.separatists} tone={summary.separatists ? 'red' : 'green'}
-            hint="zelja 70% i vise" />
-          <StatTile label="Prosjecna zelja" value={`${summary.avgDesire}%`} hint="za nezavisnoscu" />
-          <StatTile label="Najveci rizik" value={summary.riskiest.name} tone={summary.riskiest.independenceDesire >= 70 ? 'red' : 'neutral'}
+          <StatTile label="Članica" value={summary.count} hint={`${summary.loyal} lojalnih`} />
+          <StatTile label="Separatističke" value={summary.separatists} tone={summary.separatists ? 'red' : 'green'}
+            hint="želja 70% i više" />
+          <StatTile label="Prosjecna želja" value={`${summary.avgDesire}%`} hint="za nezavisnošću" />
+          <StatTile label="Najveći rizik" value={summary.riskiest.name} tone={summary.riskiest.independenceDesire >= 70 ? 'red' : 'neutral'}
             hint={`separatizam ${summary.riskiest.separatism}%`} />
         </div>
       </header>

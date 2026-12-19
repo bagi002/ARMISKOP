@@ -16,7 +16,7 @@ function FrontAdjustment({ proposal, summary, onStep, isBusy }) {
     <div className={`round-front-adjust ${summary.frontPercent !== 100 ? 'adjusted' : ''}`}>
       <span>Teritorija</span>
       <strong>
-        Pomeraj fronta {formatTerritory(summary.frontShift)}
+        Pomjeraj fronta {formatTerritory(summary.frontShift)}
         <span className="ui-muted"> (predlog {formatTerritory(summary.proposedFrontShift)})</span>
       </strong>
       <PercentStepper
@@ -24,11 +24,11 @@ function FrontAdjustment({ proposal, summary, onStep, isBusy }) {
         maxPercent={summary.frontMaxPercent}
         onStep={onStep}
         disabled={isBusy}
-        label="Pomeraj fronta"
+        label="Pomjeraj fronta"
       />
       <span className="ui-muted">
-        Front posle kruga: {formatTerritory(summary.frontPositionAfter)} (cilj {formatTerritory(proposal.targetTerritory)},
-        zaledje {formatTerritory(-proposal.backlineTerritory)})
+        Front poslije kruga: {formatTerritory(summary.frontPositionAfter)} (cilj {formatTerritory(proposal.targetTerritory)},
+        zaleđe {formatTerritory(-proposal.backlineTerritory)})
       </span>
     </div>
   );
@@ -54,8 +54,8 @@ function FortuneChip({ fortune }) {
   }
 
   return (
-    <span className="round-chip" title="Sreca kruga mnozi fondove AIR / GROUND koje strana nanosi (najvise +-15%)">
-      Sreca N {formatFortuneFactor(fortune.attacker.air)}/{formatFortuneFactor(fortune.attacker.ground)}
+    <span className="round-chip" title="Sreća kruga množi fondove AIR / GROUND koje strana nanosi (najviše +-15%)">
+      Sreća N {formatFortuneFactor(fortune.attacker.air)}/{formatFortuneFactor(fortune.attacker.ground)}
       {' '}O {formatFortuneFactor(fortune.defender.air)}/{formatFortuneFactor(fortune.defender.ground)}
     </span>
   );
@@ -80,7 +80,7 @@ function BattleRoundProposalCard({ proposal, battleDraft, defaultOpen, onLossSte
           <span className="round-chip attacker">Napad -{summary.attacker.lostQuantity}</span>
           <span className="round-chip defender">Odbrana -{summary.defender.lostQuantity}</span>
           {summary.isAdjusted ? <span className="round-chip adjusted">Korigovano</span> : null}
-          {summary.completionLabel ? <span className="round-chip ends">Zavrsava se</span> : null}
+          {summary.completionLabel ? <span className="round-chip ends">Završava se</span> : null}
         </span>
       </summary>
 
@@ -103,7 +103,7 @@ function BattleRoundProposalCard({ proposal, battleDraft, defaultOpen, onLossSte
 
         <footer className="round-proposal-footer">
           <p className={`round-proposal-outcome ${summary.completionReason ? 'ends' : ''}`}>
-            {summary.completionLabel ? `Bitka se zavrsava: ${summary.completionLabel}.` : 'Bitka ostaje aktivna.'}
+            {summary.completionLabel ? `Bitka se završava: ${summary.completionLabel}.` : 'Bitka ostaje aktivna.'}
           </p>
           <GameButton variant="ghost" size="small" onClick={() => onReset(proposal)} disabled={isBusy || !summary.isAdjusted}>
             Vrati predlog

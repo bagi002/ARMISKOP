@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
+import { FormField } from '../ui';
 
 // Vojska kupca koja prima opremu; jedinica se bira tek posle potpisa ugovora (REQ-SW-205).
-function ArmyTargetFields({ armies, stateId, value, onChange }) {
+// FormField sa greškom uz polje (REQ-SW-1051).
+function ArmyTargetFields({ armies, stateId, value, onChange, error = '' }) {
   const stateArmies = armies.filter((army) => Number(army.stateId) === Number(stateId));
 
   useEffect(() => {
@@ -10,14 +12,12 @@ function ArmyTargetFields({ armies, stateId, value, onChange }) {
 
   return (
     <div className="co-fields procurement-army-target">
-      <label>
-        Vojska kupca
+      <FormField label="Vojska kupca" required error={error} help="Jedinice koje primaju naoružanje biraš poslije potpisa ugovora.">
         <select value={value.armyId} onChange={(event) => onChange({ armyId: event.target.value })}>
-          <option value="">{stateArmies.length > 0 ? 'Izaberi vojsku' : 'Drzava nema vojsku'}</option>
+          <option value="">{stateArmies.length > 0 ? 'Izaberi vojsku' : 'Država nema vojsku'}</option>
           {stateArmies.map((army) => <option key={army.id} value={army.id}>{army.name}</option>)}
         </select>
-      </label>
-      <p className="ui-muted">Jedinice koje primaju naoruzanje biras posle potpisa ugovora.</p>
+      </FormField>
     </div>
   );
 }

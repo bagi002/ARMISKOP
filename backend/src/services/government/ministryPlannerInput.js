@@ -92,7 +92,7 @@ async function loadStateLaborMarket(simulationId, stateId) {
   return summarizeLaborMarket(coveredCities(context, Number(stateId)).map((city) => ({ ...city, isOccupied: Boolean(city.isOccupied) })));
 }
 
-// Prosjek infrastrukture za premijerov obrazac ciljeva (REQ-SW-532).
+// Prosjek infrastrukture za premijerov obrazac ciljeva (REQ-SW-1121).
 async function loadStateInfrastructureLevels(simulationId, stateId) {
   const context = { presentedCities: await listPresentedCities(simulationId), confederationMembers: await loadConfederationMembers(simulationId) };
   return summarizeInfrastructureLevels(coveredCities(context, Number(stateId)).map((city) => ({

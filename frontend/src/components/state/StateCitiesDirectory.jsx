@@ -3,6 +3,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { CityReturnProvider, useCityLink } from '../../context/ConfederationViewContext';
 import { buildCitiesReturnPath } from '../../utils/cityReturnPath';
 import { withParam } from '../../utils/engineerFilters';
+import { scrollToElement } from '../../utils/scrollToElement';
 import { CITY_FILTERS, CITY_SORTS, countCityFilters, filterStateCities, readCityDirectory } from '../../utils/stateCityDirectory';
 import { EducationViewToggle } from '../education/EducationSkillChips';
 import SimulationCitiesTable from '../SimulationCitiesTable';
@@ -30,18 +31,18 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
 
   useEffect(() => {
     const target = highlightRef.current ?? sectionRef.current?.querySelector('tr.highlighted');
-    target?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    scrollToElement(target, { block: 'center' });
   }, [directory.highlightId, directory.view]);
 
   if (cities.length === 0) {
     return (
-      <EmptyState title="Nema gradova" message={showState ? 'Clanice konfederacije jos nemaju gradove.' : 'Drzava nema gradove.'} />
+      <EmptyState title="Nema gradova" message={showState ? 'Članice konfederacije još nemaju gradove.' : 'Država nema gradove.'} />
     );
   }
 
   return (
     <CityReturnProvider returnTo={returnTo}>
-    <div ref={sectionRef}><GamePanel chamfered={false} className="state-cities-directory" eyebrow="Izvjestaj" title="Gradovi drzave">
+    <div ref={sectionRef}><GamePanel chamfered={false} className="state-cities-directory" eyebrow="Izvještaj" title="Gradovi države">
       <div className="education-chips" role="group" aria-label="Brzi filteri gradova">
         {CITY_FILTERS.map((option) => (
           <button
@@ -58,9 +59,12 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
         ))}
       </div>
       <div className="education-toolbar">
-        <input type="search" className="education-search" value={query} placeholder="Trazi grad" aria-label="Pretraga gradova"
+        <input type="search" className="education-search" value={query} placeholder="Traži grad" aria-label="Pretraga gradova"
           onChange={(event) => setParam('q', event.target.value)} />
-        <select value={directory.sort} aria-label="Sortiranje" onChange={(event) => setParam('sort', event.target.value === 'population' ? '' : event.target.value)}>
+        <select value={directory.sort} aria-label="Sortiranje" onChange={(event) => {
+          const sort = event.target.value;
+          setSearchParams((current) => withParam(withParam(current, 'order', ''), 'sort', sort === 'population' ? '' : sort), { replace: true });
+        }}>
           {Object.entries(CITY_SORTS).map(([key, option]) => <option key={key} value={key}>Sortiraj: {option.label}</option>)}
         </select>
         <span className="education-count">{rows.length === cities.length ? cities.length : `${rows.length} / ${cities.length}`}</span>
@@ -68,7 +72,7 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
       </div>
       {rows.length === 0 ? <EmptyState title="Nema rezultata" message="Nijedan grad ne odgovara filterima." /> : null}
       {rows.length > 0 && directory.view === 'table' ? (
-        <SimulationCitiesTable simulationId={simulationId} cities={rows} showState={showState} highlightId={directory.highlightId} />
+        <SimulationCitiesTable simulationId={simulationId} cities={rows} showState={showState} highlightId={directory.highlightId} rememberOrder defaultOrder={null} />
       ) : null}
       {rows.length > 0 && directory.view === 'cards' ? (
         <div className="state-city-tiles">

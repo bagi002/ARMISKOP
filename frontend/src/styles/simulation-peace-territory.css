@@ -2,10 +2,10 @@
 .peace-step-nav { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 0.6rem; border-bottom: 1px solid var(--ui-line); }
 .peace-step-tab {
   display: inline-flex; align-items: center; gap: 0.45rem; padding: 3px 10px 3px 4px; border: 1px solid var(--ui-line); border-radius: 0;
-  background: transparent; color: var(--ui-dim); cursor: pointer; font: 12px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.1em;
+  background: transparent; color: var(--ui-dim); cursor: pointer; font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em;
 }
 .peace-step-tab:hover:not(:disabled) { border-color: var(--ui-gold); color: var(--ui-ink); }
-.peace-step-tab.active { border-color: var(--ui-gold); background: var(--ui-gold); color: var(--ui-bg); }
+.peace-step-tab.active { border-color: var(--ui-gold); background: var(--ui-primary); color: var(--ui-on-primary); }
 .peace-step-index { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; background: var(--ui-surface); color: var(--ui-ink-soft); font-size: 0.75rem; }
 .peace-step-tab.active .peace-step-index { background: var(--ui-bg); color: var(--ui-gold); }
 .peace-step-tab.done .peace-step-index { background: var(--ui-green-soft); color: var(--ui-green); }

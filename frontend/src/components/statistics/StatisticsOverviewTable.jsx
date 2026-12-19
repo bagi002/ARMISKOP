@@ -20,11 +20,12 @@ function buildColumns(metrics) {
   return [
     {
       key: 'name',
-      label: 'Drzava',
+      label: 'Država',
       sortable: true,
+      rowHeader: true,
       render: (row) => (
         <span className="economy-state-name">
-          <span className="map-legend-swatch" style={{ background: row.color }} />
+          <span className="map-legend-swatch" style={{ background: row.color }} aria-hidden="true" />
           {row.label}
           {row.isConfederation ? <span className="ui-muted"> (konfederacija)</span> : null}
         </span>
@@ -47,15 +48,15 @@ function StatisticsOverviewTable({ rows, metrics, sort, onSort, onOpenState }) {
     <DataTable
       className="states-table economy-table stats-overview-table"
       wrapClassName="states-table-wrap"
-      label="Rang lista drzava"
+      label="Rang lista država"
       columns={buildColumns(metrics)}
       rows={rows}
       rowClassName={() => 'stats-overview-row'}
       sort={sort}
       onSortChange={onSort}
       onSelect={(row) => onOpenState(row.id, sort.key === 'name' ? null : sort.key)}
-      emptyTitle="Nema drzava"
-      emptyMessage="Nema drzava za prikaz statistike."
+      emptyTitle="Nema država"
+      emptyMessage="Nema država za prikaz statistike."
     />
   );
 }

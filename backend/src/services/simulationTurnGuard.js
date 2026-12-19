@@ -51,4 +51,4 @@ function isTurnProcessing(simulationId) {
   return activeTurns.has(Number(simulationId));
 }
 
-export { findCompletedTurnNumber, isTurnProcessing, parseExpectedTurnNumber, runTurnExclusive };
+export { ensureExpectedTurn, findCompletedTurnNumber, isTurnProcessing, parseExpectedTurnNumber, runTurnExclusive };

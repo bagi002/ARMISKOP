@@ -1,49 +1,54 @@
 import { Link } from 'react-router-dom';
 import { formatEur } from '../../utils/cityEconomyUi';
 import { describeGraduateRate, profileIcon, profileLabel } from '../../utils/educationUi';
+import useUniversityLinks from '../../hooks/useUniversityLinks';
 import { Chip, FillBar } from '../ui';
 
-// Kartica univerziteta sveta na UI panelu (REQ-SW-258, REQ-SW-630).
-function UniversityWorldCard({ simulationId, university }) {
+// Kartica univerziteta sveta na UI panelu (REQ-SW-258, REQ-SW-630, REQ-SW-1072): iste jedinice kao tabela.
+// `to` je dosije grada; bez njega je kartica samo informativna (REQ-SW-1194).
+function UniversityWorldCard({ university, to }) {
+  const Tag = to ? Link : 'div';
   const progress = Math.max(0, Math.min(1, university.progressPercent / 100));
   return (
-    <Link
-      to={`/simulations/${simulationId}/cities/${university.cityId}?tab=universities&university=${university.id}`}
+    <Tag
+      {...(to ? { to } : null)}
       className={`ui-panel university-world-card skill-${university.profile} ${university.isClosed ? 'closed' : ''}`}
     >
       <span className="university-card-head">
         <span className="university-card-icon" aria-hidden="true">{profileIcon(university.profile)}</span>
         <span className="university-card-title">
-          <strong title={university.name}>{university.name}</strong>
+          <strong>{university.name}</strong>
           <small>
-            <span className="state-color-swatch" style={{ background: university.stateColor ?? 'var(--ui-forest)' }} aria-hidden="true" />
-            {university.cityName} · {university.stateName}
+            <span className="state-color-swatch" style={{ background: university.stateColor ?? 'var(--ui-dim)' }} aria-hidden="true" />
+            {university.cityName}, {university.stateName}
           </small>
-          <span className="university-card-profile">{profileLabel(university.profile)}</span>
+          <span className="university-card-profile">Profil: {profileLabel(university.profile)}</span>
         </span>
+        {to ? null : <Chip>Samo pregled</Chip>}
         {university.isClosed ? <Chip tone="red">Zatvoren</Chip> : null}
       </span>
       <span className="university-card-level">
         <span>
           <strong>Nivo {university.level}</strong>
-          <span className={university.dropsNextTurn ? 'warn' : ''}>{university.dropsNextTurn ? 'pada sledeceg poteza' : `${Math.round(university.progressPercent)}% do sledeceg`}</span>
+          <span className={university.dropsNextTurn ? 'warn' : ''}>{university.dropsNextTurn ? 'pada sljedećeg poteza' : `${Math.round(university.progressPercent)}% do sljedećeg`}</span>
         </span>
         <FillBar ratio={progress} label="Napredak univerziteta" tone={university.dropsNextTurn ? 'warn' : ''} className="university-card-track" />
       </span>
       <dl className="university-card-facts">
-        <div><dt>Diplomci</dt><dd>{university.isClosed ? '-' : describeGraduateRate(university.expectedGraduates)}</dd></div>
-        <div><dt>Aktivni</dt><dd>{university.activeGraduates}</dd></div>
-        <div><dt>Odrzavanje</dt><dd>{university.isClosed ? '-' : `−${formatEur(university.upkeep)}`}</dd></div>
+        <div><dt>Diplomci po potezu</dt><dd>{university.isClosed ? '—' : describeGraduateRate(university.expectedGraduates)}</dd></div>
+        <div><dt>Aktivni diplomci</dt><dd>{university.activeGraduates}</dd></div>
+        <div><dt>Održavanje po potezu</dt><dd>{university.isClosed ? '—' : `−${formatEur(university.upkeep)}`}</dd></div>
       </dl>
-    </Link>
+    </Tag>
   );
 }
 
-function UniversityWorldCards({ simulationId, universities }) {
+function UniversityWorldCards({ simulationId, universities, returnTo }) {
+  const { canOpen, universityHref } = useUniversityLinks(simulationId, returnTo);
   return (
-    <ul className="university-world-cards" aria-label="Univerziteti sveta">
+    <ul className="university-world-cards" aria-label="Univerziteti svijeta">
       {universities.map((university) => (
-        <li key={university.id}><UniversityWorldCard simulationId={simulationId} university={university} /></li>
+        <li key={university.id}><UniversityWorldCard university={university} to={canOpen(university) ? universityHref(university) : null} /></li>
       ))}
     </ul>
   );

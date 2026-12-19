@@ -80,7 +80,7 @@ test('decideRightsDemand: ista prava, razlicita snaga daje razlicit ishod', () =
   const weak = decideRightsDemand({ ...base, memberStrength: 10 }, { confederationRelation: 50 });
   assert.equal(strong.accept, true);
   assert.equal(weak.accept, false);
-  assert.match(weak.reason, /cvrst stav/);
+  assert.match(weak.reason, /čvrst stav/);
 });
 
 test('decideRightsDemand: jaka separatisticka clanica ranije aktivira opstanak KF', () => {

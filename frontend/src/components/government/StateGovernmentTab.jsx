@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import useStateGovernment from '../../hooks/useStateGovernment';
 import { applyReshuffleDraft, buildCabinet, buildCabinetKpis } from '../../utils/governmentCabinetUi';
-import { EmptyState, ErrorState, GameButton, LoadingState, StatTile } from '../ui';
+import { EmptyState, ErrorState, GameButton, LoadingState } from '../ui';
+import StateTaskOverview from '../state/StateTaskOverview';
 import CabinetBoard from './cabinet/CabinetBoard';
 import MinistryDrawer from './MinistryDrawer';
 import PendingDecisionsBar from './PendingDecisionsBar';
@@ -16,6 +17,8 @@ function StateGovernmentTab({ simulationId, stateId }) {
   const { ownsState, canUseGmTools } = useMultiplayer();
   const government = useStateGovernment(simulationId, stateId);
   const [open, setOpen] = useState(null);
+  const decisionsRef = useRef(null);
+  const cabinetRef = useRef(null);
   const close = useCallback(() => setOpen(null), []);
   const openPost = useCallback((postKey, { pick = false } = {}) => setOpen({ postKey, pick }), []);
   const { record } = government;
@@ -29,18 +32,22 @@ function StateGovernmentTab({ simulationId, stateId }) {
 
   if (!record) {
     return government.error
-      ? <ErrorState message={government.error} action={<GameButton onClick={government.reload}>Pokusaj ponovo</GameButton>} />
-      : <LoadingState message="Ucitavanje vlade..." />;
+      ? <ErrorState message={government.error} action={<GameButton onClick={government.reload}>Pokušaj ponovo</GameButton>} />
+      : <LoadingState message="Učitavanje vlade…" />;
   }
   if (!record.canHaveGovernment) return <EmptyState title="UN nema vladu" message="Ujedinjene nacije nemaju premijera ni ministre." />;
 
+  const openCabinet = () => cabinetRef.current?.focus();
+  const summaryActions = {
+    filled: { label: 'Sastav vlade', open: openCabinet },
+    pending: { label: 'Pogledaj odluke', open: () => decisionsRef.current?.focus() }
+  };
   const nationalGoals = canUseGmTools && Array.isArray(record.nationalGoals) ? record.nationalGoals : null;
 
   return (
     <div className="gov-tab">
-      <div className="se-kpis">
-        {buildCabinetKpis(record).map((kpi) => <StatTile key={kpi.key} label={kpi.label} value={kpi.value} hint={kpi.hint} tone={kpi.tone} />)}
-      </div>
+      <StateTaskOverview title="Pregled kabineta" metrics={buildCabinetKpis(record)} actions={summaryActions} />
+      {government.error && !open ? <ErrorState title="Radnja u vladi nije uspjela" message={government.error} /> : null}
       {nationalGoals?.length ? (
         <section className="gov-national-goals" aria-label="Nacionalni ciljevi">
           <h3>Nacionalni ciljevi (GM)</h3>
@@ -58,9 +65,13 @@ function StateGovernmentTab({ simulationId, stateId }) {
           </ul>
         </section>
       ) : null}
-      <PendingDecisionsBar simulationId={simulationId} stateId={stateId} record={record} canEdit={canEdit} onAnswered={government.reload} />
+      <section ref={decisionsRef} tabIndex={-1} className="state-task-destination" aria-label="Odluke na čekanju">
+        <PendingDecisionsBar simulationId={simulationId} stateId={stateId} record={record} canEdit={canEdit} onAnswered={government.reload} />
+      </section>
       {canEdit && record.reshuffle ? <CabinetReshuffle key={stateId} record={record} government={government} reshuffle={reshuffle} /> : null}
-      <CabinetBoard cabinet={cabinet} bonusTexts={record.bonusTexts} canEdit={canEdit} onOpen={openPost} />
+      <section ref={cabinetRef} tabIndex={-1} className="state-task-destination" aria-label="Sastav vlade">
+        <CabinetBoard cabinet={cabinet} bonusTexts={record.bonusTexts} canEdit={canEdit} onOpen={openPost} />
+      </section>
       {open ? (
         <MinistryDrawer key={open.postKey} simulationId={simulationId} stateId={stateId} record={record} postKey={open.postKey}
           startPicking={open.pick} reshuffle={reshuffle.active ? reshuffle : null} canEdit={canEdit} government={government} onClose={close} />

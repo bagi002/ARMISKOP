@@ -24,7 +24,7 @@ function StateLoansCard({ simulationId, stateId, debts, onChanged }) {
     setBusyKey(`${row.kind}-${row.id}`);
     try {
       await repayStateDebt(simulationId, stateId, { kind: row.kind, id: row.id });
-      notify({ tone: 'green', title: 'Dug otplacen', message: formatEur(row.remainingAmount) });
+      notify({ tone: 'green', title: 'Dug otplaćen', message: formatEur(row.remainingAmount) });
       await onChanged?.();
     } catch (error) {
       notify({ tone: 'red', title: 'Otplata nije uspjela', message: error.message });
@@ -36,20 +36,20 @@ function StateLoansCard({ simulationId, stateId, debts, onChanged }) {
   return (
     <div className="se-debts">
       <div className="se-kpis">
-        <StatTile label={`Nas dug (${owedSummary.activeCount} aktivnih)`} value={formatEur(owedSummary.remainingAmount)} tone={owedSummary.remainingAmount > 0 ? 'red' : 'neutral'} hint="preostala glavnica i kamata" />
-        <StatTile label="Mi placamo po potezu" value={formatEur(owedSummary.installmentPerTurn)} tone={owedSummary.installmentPerTurn > 0 ? 'red' : 'neutral'} hint="1 rata = 1 potez" />
+        <StatTile label={`Naš dug (${owedSummary.activeCount} aktivnih)`} value={formatEur(owedSummary.remainingAmount)} tone={owedSummary.remainingAmount > 0 ? 'red' : 'neutral'} hint="preostala glavnica i kamata" />
+        <StatTile label="Mi plaćamo po potezu" value={formatEur(owedSummary.installmentPerTurn)} tone={owedSummary.installmentPerTurn > 0 ? 'red' : 'neutral'} hint="1 rata = 1 potez" />
         <StatTile label={`Drugi nam duguju (${receivableSummary.activeCount} aktivnih)`} value={formatEur(receivableSummary.remainingAmount)} tone={receivableSummary.remainingAmount > 0 ? 'green' : 'neutral'} />
-        <StatTile label="Nama stize po potezu" value={formatEur(receivableSummary.installmentPerTurn)} tone={receivableSummary.installmentPerTurn > 0 ? 'green' : 'neutral'} hint="ulazi u budzet pri obracunu" />
+        <StatTile label="Nama stiže po potezu" value={formatEur(receivableSummary.installmentPerTurn)} tone={receivableSummary.installmentPerTurn > 0 ? 'green' : 'neutral'} hint="ulazi u budžet pri obračunu" />
       </div>
-      <GamePanel className="se-debt-panel" eyebrow="Nas dug" title="Sta drzava otplacuje" accent={owed.length ? 'red' : 'none'} chamfered={false}>
+      <GamePanel className="se-debt-panel" eyebrow="Naš dug" title="Šta država otplaćuje" accent={owed.length ? 'red' : 'none'} chamfered={false}>
         {owed.length > 0
           ? <StateDebtTable rows={owed} counterpartLabel="Povjerilac" onRepay={simulationId && ownsState(stateId) ? repay : null} busyKey={busyKey} />
-          : <EmptyState title="Bez dugova" message="Drzava nema kredita ni obaveza na rate." />}
+          : <EmptyState title="Bez dugova" message="Država nema kredita ni obaveza na rate." />}
       </GamePanel>
-      <GamePanel className="se-debt-panel" eyebrow="Potrazivanja" title="Sta drugi otplacuju nama" accent={receivable.length ? 'green' : 'none'} chamfered={false}>
+      <GamePanel className="se-debt-panel" eyebrow="Potraživanja" title="Šta drugi otplaćuju nama" accent={receivable.length ? 'green' : 'none'} chamfered={false}>
         {receivable.length > 0
-          ? <StateDebtTable rows={receivable} counterpartLabel="Duznik" />
-          : <EmptyState title="Nema potrazivanja" message="Niko ne duguje ovoj drzavi." />}
+          ? <StateDebtTable rows={receivable} counterpartLabel="Dužnik" />
+          : <EmptyState title="Nema potraživanja" message="Niko ne duguje ovoj državi." />}
       </GamePanel>
     </div>
   );

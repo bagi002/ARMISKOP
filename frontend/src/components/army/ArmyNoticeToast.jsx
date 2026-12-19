@@ -6,7 +6,7 @@ function ArmyNoticeToast({ notice, onDismiss }) {
     <div className={`army-notice ${isError ? 'is-error' : 'is-success'}`} role={isError ? 'alert' : 'status'}>
       <span className="army-notice-icon" aria-hidden="true">{isError ? '!' : '✓'}</span>
       <p>{notice.text}</p>
-      <button type="button" className="army-notice-close" aria-label="Zatvori obavjestenje" onClick={onDismiss}>×</button>
+      <button type="button" className="army-notice-close" aria-label="Zatvori obavještenje" onClick={onDismiss}>×</button>
     </div>
   );
 }

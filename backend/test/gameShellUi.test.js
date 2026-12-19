@@ -60,11 +60,11 @@ test('HUD: GM sabira budzet svih drzava bez UN-a, igrac samo svoje', () => {
   const gm = summarizeHud(simulation);
   assert.deepEqual(
     { turn: gm.turnNumber, date: gm.dateLabel, budget: gm.budget, label: gm.budgetLabel, states: gm.stateCount },
-    { turn: 12, date: 'Mart 1967', budget: 150, label: 'Ukupan budzet', states: 2 }
+    { turn: 12, date: 'Mart 1967', budget: 150, label: 'Ukupan budžet', states: 2 }
   );
   const mine = summarizeHud({ ...simulation, mode: 'gm_multiplayer' }, { usesSeats: true, ownsState: (id) => id === 2 });
   assert.equal(mine.budget, 50);
-  assert.equal(mine.budgetLabel, 'Moj budzet');
+  assert.equal(mine.budgetLabel, 'Budžet');
   assert.equal(summarizeHud(null), null);
 });
 
@@ -79,14 +79,14 @@ test('profil menija: GM i GM-MP pun meni, SP i MP suzen bez administracije svije
   const play = buildRailGroups('play');
   const keys = play.flatMap((group) => group.items.map((item) => item.key));
   assert.deepEqual(keys, [
-    'home', 'map', 'chronicle', 'statistics',
-    'my-state', 'my-cities', 'states', 'cities', 'universities', 'engineers',
-    'my-armies', 'armies', 'market', 'wars', 'diplomacy', 'un'
+    'home', 'map', 'my-state', 'my-cities', 'my-armies', 'wars',
+    'chronicle', 'statistics', 'states', 'cities', 'universities', 'engineers',
+    'armies', 'market', 'diplomacy', 'un'
   ]);
   assert.ok(PLAY_HIDDEN_NAV_KEYS.every((key) => !keys.includes(key)));
   assert.ok(!keys.includes('factories'));
   assert.ok(!keys.includes('companies'));
-  assert.equal(play.find((group) => group.key === 'economy').label, 'Drzave');
+  assert.equal(play.find((group) => group.key === 'economy').label, 'Države');
   const shortcuts = play.flatMap((group) => group.items).filter((item) => item.shortcut).map((item) => item.shortcut);
   assert.equal(shortcuts.length, 9, 'sve precice 1-9 postoje i u suzenom meniju');
   assert.equal(buildRailGroups('full').flatMap((group) => group.items).length, 15);
@@ -99,17 +99,17 @@ test('skrivena stranica u SP/MP i dalje ima aktivni kljuc i putanju', () => {
 // REQ-SW-599 + REQ-SW-600 + REQ-SW-615 + REQ-SW-632: Moja/Moje precice + liste (i tudje).
 test('play meni: Moja drzava, Moji gradovi, Univerziteti, Inzenjeri i Moje vojske', async () => {
   const { resolveNavHref, SIMULATION_NAV_GROUPS, buildNavGroups } = await import('../../frontend/src/utils/simulationNavigation.js');
-  assert.equal(SIMULATION_NAV_GROUPS[0].items[0].label, 'Srediste');
+  assert.equal(SIMULATION_NAV_GROUPS[0].items[0].label, 'Središte');
   const play = Object.fromEntries(buildNavGroups('play').flatMap((group) => group.items.map((item) => [item.key, item])));
-  assert.equal(play.home.label, 'Srediste');
-  assert.equal(play['my-state'].label, 'Moja drzava');
+  assert.equal(play.home.label, 'Središte');
+  assert.equal(play['my-state'].label, 'Moja država');
   assert.equal(play['my-state'].routeKind, 'ownedState');
   assert.equal(play['my-cities'].label, 'Moji gradovi');
   assert.equal(play['my-cities'].routeSuffix, '/cities?mine=1');
-  assert.equal(play.states.label, 'Drzave');
+  assert.equal(play.states.label, 'Države');
   assert.equal(play.cities.routeSuffix, '/cities');
   assert.equal(play.universities.label, 'Univerziteti');
-  assert.equal(play.engineers.label, 'Inzenjeri');
+  assert.equal(play.engineers.label, 'Inženjeri');
   assert.equal(play['my-armies'].label, 'Moje vojske');
   assert.equal(play['my-armies'].routeSuffix, '/armies?mine=1');
   assert.equal(play.armies.label, 'Vojske');
@@ -118,7 +118,7 @@ test('play meni: Moja drzava, Moji gradovi, Univerziteti, Inzenjeri i Moje vojsk
   assert.equal(resolveNavHref(9, play.cities), '/simulations/9/cities');
   assert.equal(resolveNavHref(9, play['my-armies']), '/simulations/9/armies?mine=1');
   const full = Object.fromEntries(buildNavGroups('full').flatMap((group) => group.items.map((item) => [item.key, item])));
-  assert.equal(full.states.label, 'Drzave');
+  assert.equal(full.states.label, 'Države');
   assert.equal(full.armies.routeSuffix, '/armies');
   assert.equal(full['my-state'], undefined);
   assert.equal(full['my-cities'], undefined);

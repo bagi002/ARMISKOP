@@ -9,6 +9,11 @@ function requestOpenDispatch() {
   globalThis.dispatchEvent?.(new CustomEvent(OPEN_DISPATCH_EVENT));
 }
 
+// Srediste vodi pravo na dosije jedne odluke (REQ-SW-954).
+function requestOpenDecision(decisionId) {
+  globalThis.dispatchEvent?.(new CustomEvent(OPEN_DISPATCH_EVENT, { detail: { decisionId } }));
+}
+
 function announceOpenItemsChanged(simulationId) {
   globalThis.dispatchEvent?.(new CustomEvent(OPEN_ITEMS_CHANGED_EVENT, {
     detail: { simulationId: Number(simulationId) }
@@ -63,6 +68,7 @@ export {
   OPEN_DISPATCH_EVENT,
   OPEN_ITEMS_CHANGED_EVENT,
   announceOpenItemsChanged,
+  requestOpenDecision,
   requestOpenDispatch,
   formatDispatchCount,
   readLastOpenedTurn,

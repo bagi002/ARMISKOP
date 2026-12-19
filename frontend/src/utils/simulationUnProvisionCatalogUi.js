@@ -14,18 +14,18 @@ const unProvisionGroups = [
   { key: 'economy', title: 'Ekonomija', items: [rule('restriction', 'un_tax'), measure('economic_aid'), measure('financial_sanctions')] },
   {
     key: 'arms',
-    title: 'Naoruzanje i trgovina',
+    title: 'Naoružanje i trgovina',
     items: [rule('restriction', 'market_embargo'), rule('restriction', 'category_embargo'), measure('arms_trade_embargo')]
   },
-  { key: 'war', title: 'Rat i bezbednost', items: [measure('war_entry'), measure('war_neutrality'), mandate, peacekeeping] },
+  { key: 'war', title: 'Rat i bezbjednost', items: [measure('war_entry'), measure('war_neutrality'), mandate, peacekeeping] },
   {
     key: 'limits',
-    title: 'Obaveze clanica',
+    title: 'Obaveze članica',
     items: [rule('limit', 'army_points_limit'), rule('limit', 'territory_limit'), rule('limit', 'category_quantity_limit')]
   },
   {
     key: 'sanctions',
-    title: 'Sankcije pri krsenju obaveza',
+    title: 'Sankcije pri kršenju obaveza',
     items: [rule('sanction', 'market_embargo'), rule('sanction', 'category_embargo'), rule('sanction', 'un_tax'), rule('sanction', 'budget_fine')]
   }
 ];
@@ -38,12 +38,12 @@ function isProvisionItemAdded(draft, item) {
 }
 
 function resolveProvisionItemBlocker(draft, item, mandateWarOptions) {
-  if (isProvisionItemAdded(draft, item)) return 'Vec je dodato.';
+  if (isProvisionItemAdded(draft, item)) return 'Već je dodato.';
   if (item.source === 'rule' && item.kind === 'sanction' && draft.clauses.limit.enabled.length === 0) {
-    return 'Prvo dodaj bar jednu obavezu clanice.';
+    return 'Prvo dodaj bar jednu obavezu članice.';
   }
   if (item.source === 'measure' && draft.measures.length >= UN_MEASURE_LIMITS.maxMeasures) {
-    return `Najvise ${UN_MEASURE_LIMITS.maxMeasures} mera po rezoluciji.`;
+    return `Najviše ${UN_MEASURE_LIMITS.maxMeasures} mjera po rezoluciji.`;
   }
   if (item.source === 'mandate' && mandateWarOptions.length === 0) return 'Nema aktivnih ratova.';
   return '';

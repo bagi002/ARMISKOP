@@ -21,7 +21,7 @@ async function applyBattleReinforcements(simulationId, warId, battleId, payload)
       payload.side === 'attacker' ? battleRow.attacker_participant_id : battleRow.defender_participant_id
     );
     const supportParticipant = participantRows.find((participant) => Number(participant.id) === leadingParticipantId);
-    const sideLabel = payload.side === 'attacker' ? 'Napadacka strana' : 'Odbrambena strana';
+    const sideLabel = payload.side === 'attacker' ? 'Napadačka strana' : 'Odbrambena strana';
 
     const plan = await resolveSideEngagementPlan({
       simulationId,

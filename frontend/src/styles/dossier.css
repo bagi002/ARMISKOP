@@ -1,26 +1,25 @@
-/* Drzava i grad kao dosije (REQ-SW-587, UI-06): traka u boji drzave, StatTile, GameTabs i DataTable. */
-.dossier-page { display: grid; gap: var(--ui-space-4); }
+/* Drzava i grad kao dosije (REQ-SW-587, UI-06): glavni panel (.ui-main-panel), traka u boji drzave, StatTile, GameTabs i DataTable. */
+.dossier-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-4); }
+.dossier-page > * { min-width: 0; }
 .armies-header-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; justify-content: flex-end; }
 .armies-filter { display: inline-flex; gap: var(--ui-space-1); }
 .dossier-header {
   position: relative; display: grid; gap: var(--ui-space-3); padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-4) calc(var(--ui-space-4) + 8px);
-  background: linear-gradient(100deg, color-mix(in srgb, var(--dossier-color) 16%, transparent), transparent 55%), var(--ui-surface);
-  border: 1px solid var(--ui-line);
-  clip-path: polygon(0 0, calc(100% - var(--ui-chamfer)) 0, 100% var(--ui-chamfer), 100% 100%, var(--ui-chamfer) 100%, 0 calc(100% - var(--ui-chamfer)));
+  --ui-main-fill: linear-gradient(100deg, color-mix(in srgb, var(--dossier-color) 16%, transparent), transparent 55%), var(--ui-surface);
 }
 .dossier-strip { position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--dossier-color); }
 .dossier-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
 .dossier-links { display: flex; flex-wrap: wrap; gap: 4px; }
 .dossier-links a {
   padding: 3px 9px; border: 1px solid var(--ui-line); color: var(--ui-ink-soft); text-decoration: none;
-  font: 11px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.08em;
+  font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em;
 }
-.dossier-links a:hover, .dossier-links a:focus-visible { border-color: var(--dossier-color); color: var(--ui-ink); outline: none; }
+.dossier-links a:hover, .dossier-links a:focus-visible { border-color: var(--dossier-color); color: var(--ui-ink); }
 .dossier-identity { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-4); }
 .dossier-emblem {
   display: grid; place-items: center; width: 64px; height: 64px; border: 2px solid var(--dossier-color);
   background: color-mix(in srgb, var(--dossier-color) 22%, var(--ui-bg)); color: var(--ui-ink);
-  font: 600 1.4rem var(--ui-font-display); letter-spacing: 0.06em;
+  font: 600 1.4rem var(--ui-font-body); letter-spacing: 0.02em;
 }
 .dossier-title { display: grid; gap: 6px; min-width: 0; }
 .dossier-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
@@ -39,8 +38,8 @@
   padding: 7px 10px; background: var(--ui-bg); color: var(--ui-ink); border: 1px solid var(--ui-line); font: 14px var(--ui-font-body);
 }
 .dossier-search { flex: 1 1 240px; min-width: 0; }
-.dossier-search:focus, .dossier-select:focus { border-color: var(--ui-gold); outline: none; }
-.dossier-count { margin-left: auto; color: var(--ui-dim); font: 12px var(--ui-font-mono); }
+.dossier-search:focus, .dossier-select:focus { border-color: var(--ui-focus); }
+.dossier-count { margin-left: auto; color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .dossier-cell-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ui-ink); }
 .dossier-table-panel .ui-table small { color: var(--ui-dim); }
 .is-positive { color: var(--ui-green); }

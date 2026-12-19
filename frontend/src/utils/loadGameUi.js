@@ -2,7 +2,7 @@ import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
 import { resolveGameMode } from './gameModeUi.js';
 import { resolveCurrentMonthName, resolveCurrentYear } from './simulationDate.js';
 
-// Ekran "Ucitaj partiju" (REQ-SW-584, UI-03): lista partija u stilu menija i brifing izabrane partije.
+// Ekran "Učitaj partiju" (REQ-SW-584, UI-03; raspored lista–pregled REQ-SW-960): stavke biblioteke partija.
 
 function toTime(value) {
   if (!value) return 0;
@@ -31,10 +31,16 @@ function formatLastPlayed(value, now = Date.now()) {
   return new Date(time).toLocaleDateString('sr-RS');
 }
 
-// Zapamceno sjediste ovog racunara -> "Nastavi kao <igrac>"; u GM-u i bez sjedista samo "Ucitaj".
+// Zapamćeno sjedište ovog računara -> "Nastavi kao <igrač>" (REQ-SW-584). Bez sjedišta (REQ-SW-960): SP "Nastavi",
+// MP i GM "Uđi u partiju"; izbor igrača i preuzimanje sjedišta ostaju u postojećem toku partije.
 function resolveContinueAs(simulation, seatPlayerId) {
   if (!resolveModeCapabilities(simulation.mode).usesSeats || !seatPlayerId) return null;
   return (simulation.players ?? []).find((player) => Number(player.id) === Number(seatPlayerId)) ?? null;
+}
+
+function resolveActionLabel(mode, continueAs) {
+  if (continueAs) return `Nastavi kao ${continueAs.name}`;
+  return mode.key === 'single_player' ? 'Nastavi' : 'Uđi u partiju';
 }
 
 function buildLoadGameEntry(simulation, { seatPlayerId = null, now = Date.now() } = {}) {
@@ -45,6 +51,7 @@ function buildLoadGameEntry(simulation, { seatPlayerId = null, now = Date.now() 
     id: Number(simulation.id),
     name: simulation.name,
     mode,
+    mapName: simulation.mapName ?? null,
     mapLabel: simulation.mapName ?? 'Sopstvena mapa',
     turnNumber: Number(simulation.turnNumber) || 0,
     dateLabel: `${resolveCurrentMonthName(simulation.currentMonth)} ${resolveCurrentYear(simulation)}`,
@@ -52,7 +59,7 @@ function buildLoadGameEntry(simulation, { seatPlayerId = null, now = Date.now() 
     lastPlayedLabel: formatLastPlayed(simulation.lastPlayedAt ?? simulation.createdAt, now),
     players: simulation.players ?? [],
     continueAs,
-    actionLabel: continueAs ? `Nastavi kao ${continueAs.name}` : 'Ucitaj',
+    actionLabel: resolveActionLabel(mode, continueAs),
     to: `/simulations/${simulation.id}`
   };
 }
@@ -61,7 +68,7 @@ function buildLoadGameEntries(simulations, { readSeat = () => null, now = Date.n
   return sortByLastPlayed(simulations).map((simulation) => buildLoadGameEntry(simulation, { seatPlayerId: readSeat(simulation.id), now }));
 }
 
-// Delete pita za brisanje; Enter ucitava (Enter je u useMenuKeyboard).
+// Delete pita za brisanje; Enter otvara izabranu stavku (LibraryList / useMenuKeyboard).
 function isDeleteKey({ key, targetTag, hasOpenDialog = false }) {
   if (hasOpenDialog || key !== 'Delete') return false;
   return !['INPUT', 'TEXTAREA', 'SELECT'].includes(String(targetTag ?? '').toUpperCase());

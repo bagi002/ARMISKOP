@@ -4,7 +4,7 @@ import { describeUnMeasure } from './simulationUnMeasureUi';
 
 const UN_TIMELINE_FILTERS = [
   { key: 'all', label: 'Sve' },
-  { key: 'membership', label: 'Clanstvo' },
+  { key: 'membership', label: 'Članstvo' },
   { key: 'resolutions', label: 'Rezolucije' },
   { key: 'imf', label: 'MMF' }
 ];
@@ -21,21 +21,21 @@ function resolutionName(resolution) {
 }
 
 function resolutionDetail(resolution) {
-  const parts = [`predlagac ${resolution.proposerStateName}`];
+  const parts = [`predlagač ${resolution.proposerStateName}`];
   if (resolution.targetStateNames?.length) parts.push(`pravila ciljaju: ${resolution.targetStateNames.join(', ')}`);
   if (resolution.warMandate) {
     parts.push(`mandat UN vojsci: ${resolution.warMandate.warName}, strana ${resolution.warMandate.side} (${resolution.warMandate.sideName})`);
   }
   (resolution.measures ?? []).forEach((measure) => parts.push(describeUnMeasure(measure)));
   const targets = (resolution.supersedes ?? []).map((target) => target.resolutionNumber).join(', ');
-  if (targets) parts.push(`${resolution.resolutionKind === 'repeal' ? 'ukida' : 'menja'} br. ${targets}`);
+  if (targets) parts.push(`${resolution.resolutionKind === 'repeal' ? 'ukida' : 'mijenja'} br. ${targets}`);
   return parts.join(' · ');
 }
 
 function resolutionEvents(resolution) {
   const base = { group: 'resolutions', title: resolutionName(resolution), detail: resolutionDetail(resolution) };
   const events = [{
-    ...base, id: `res-${resolution.id}-proposed`, tone: 'proposed', label: 'Predlozena',
+    ...base, id: `res-${resolution.id}-proposed`, tone: 'proposed', label: 'Predložena',
     year: resolution.createdYear, month: resolution.createdMonth, step: STEP.proposed, order: resolution.id
   }];
   if (resolution.status === 'adopted' || resolution.status === 'rejected') {
@@ -66,7 +66,7 @@ function buildUnTimeline(unOrganization) {
     })),
     ...(unOrganization.membershipRequests ?? []).map((request) => ({
       id: `request-${request.id}`, group: 'membership', tone: 'request', title: request.stateName,
-      label: 'Podnela zahtev za prijem', detail: request.status === 'pending' ? 'glasanje u toku' : '',
+      label: 'Podnijela zahtjev za prijem', detail: request.status === 'pending' ? 'glasanje u toku' : '',
       year: request.requestedYear, month: request.requestedMonth, step: STEP.request, order: request.id
     })),
     ...(unOrganization.resolutions ?? []).flatMap(resolutionEvents),

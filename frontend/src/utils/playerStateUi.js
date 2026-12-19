@@ -15,11 +15,12 @@ function buildOwnedStateLinks(ownedStates, currentStateId, simulationId) {
   }));
 }
 
-// Igrac vidi "Moja drzava"; clanica KF samo pregled budzeta (REQ-SW-651); inace ime partije.
-function resolveStateEyebrow({ simulationName, isMine, memberViewer = false }) {
-  if (isMine) return 'Moja drzava';
-  if (memberViewer) return `${simulationName} · Pregled budzeta KF`;
-  return `${simulationName} · Drzava`;
+// Igrač vidi "Moja država"; članica KF samo pregled budžeta (REQ-SW-651); GM "Država".
+// Ime partije je u HUD-u, pa se ovdje ne ponavlja (REQ-SW-956).
+function resolveStateEyebrow({ isMine, memberViewer = false }) {
+  if (isMine) return 'Moja država';
+  if (memberViewer) return 'Pregled budžeta konfederacije';
+  return 'Država';
 }
 
 export { buildOwnedStateLinks, ownedStatePath, resolveStateEyebrow };

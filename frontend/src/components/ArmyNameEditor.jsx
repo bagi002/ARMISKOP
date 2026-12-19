@@ -6,7 +6,7 @@ import { GameButton } from './ui';
 const MAX_ARMY_NAME_LENGTH = 60;
 
 // Naslov vojske sa promjenom imena (REQ-SW-460): olovka otvara polje, Enter cuva, Escape odustaje.
-function ArmyNameEditor({ army, simulationId }) {
+function ArmyNameEditor({ army, simulationId, onRenamed = null }) {
   const [name, setName] = useState(army.name);
   const [draft, setDraft] = useState(army.name);
   const [isEditing, setIsEditing] = useState(false);
@@ -29,6 +29,7 @@ function ArmyNameEditor({ army, simulationId }) {
     try {
       const updated = await renameArmy(simulationId, army.id, trimmed);
       setName(updated?.name ?? trimmed);
+      onRenamed?.(updated?.name ?? trimmed);
       setIsEditing(false);
     } catch (saveError) {
       setError(saveError.message);
@@ -39,7 +40,7 @@ function ArmyNameEditor({ army, simulationId }) {
 
   if (!isEditing) {
     return (
-      <h1 className="army-name-heading">
+      <h1 className="ui-title army-name-heading">
         {name}
         <GameButton variant="ghost" className="army-name-edit" onClick={open} title="Promijeni ime vojske" aria-label="Promijeni ime vojske">✎</GameButton>
       </h1>
@@ -56,7 +57,7 @@ function ArmyNameEditor({ army, simulationId }) {
         onKeyDown={(event) => { if (event.key === 'Escape') setIsEditing(false); }}
         aria-label="Novo ime vojske"
       />
-      <GameButton variant="primary" type="submit" disabled={isSaving || !draft.trim()}>{isSaving ? 'Cuvanje...' : 'Sacuvaj'}</GameButton>
+      <GameButton variant="primary" type="submit" busy={isSaving} busyLabel="Čuvanje…" disabled={!draft.trim()}>Sačuvaj</GameButton>
       <GameButton variant="ghost" onClick={() => setIsEditing(false)} disabled={isSaving}>Odustani</GameButton>
       {error ? <span className="form-message error">{error}</span> : null}
     </form>

@@ -8,15 +8,15 @@ function CompanyBusinessHistory({ simulationId, companyId }) {
   const company = record?.companies.find((entry) => entry.id === Number(companyId));
 
   if (error) return <GamePanel><ErrorState message={error} /></GamePanel>;
-  if (isLoading) return <GamePanel><LoadingState message="Ucitavanje poslovanja kroz vreme..." /></GamePanel>;
+  if (isLoading) return <GamePanel><LoadingState message="Učitavanje poslovanja kroz vrijeme…" /></GamePanel>;
   if (!company || record.turns.length === 0) {
     return (
       <GamePanel>
-        <EmptyState title="Jos nema poslovanja" message="Poslovanje kroz vreme se prikazuje posle prvog zavrsenog poteza." />
+        <EmptyState title="Još nema poslovanja" message="Poslovanje kroz vrijeme se prikazuje poslije prvog završenog poteza." />
       </GamePanel>
     );
   }
-  return <CompanyBusinessPanel company={company} turns={record.turns} title="Poslovanje kroz vreme" />;
+  return <CompanyBusinessPanel company={company} turns={record.turns} title="Poslovanje kroz vrijeme" />;
 }
 
 export default CompanyBusinessHistory;

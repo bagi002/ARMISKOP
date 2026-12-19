@@ -5,10 +5,12 @@ import { buildLeaders, buildOverviewRows, sortOverviewRows } from '../../utils/s
 import { GamePanel } from '../ui';
 import StatisticsSegmented from '../StatisticsSegmented';
 import StatisticsLeaderCards from './StatisticsLeaderCards';
+import StatisticsMilitarySpendingPanel from './StatisticsMilitarySpendingPanel';
 import StatisticsOverviewTable from './StatisticsOverviewTable';
 
-// Kartica "Pregled" (REQ-SW-500, REQ-SW-631): lideri kao StatTile i rang lista na DataTable.
-function StatisticsOverviewPanel({ states, onOpenState }) {
+// Kartica "Pregled" (REQ-SW-500, REQ-SW-631, REQ-SW-1103): lideri kao StatTile, rang lista na DataTable i
+// izdvajanja za vojsku prethodne završene godine (ne zavisi od izabranog perioda).
+function StatisticsOverviewPanel({ states, militarySpending, onOpenState }) {
   const [sort, setSort] = useState({ key: 'armyPoints', direction: 'desc' });
   const [groupKey, setGroupKey] = useState('all');
   const [withConfederations, setWithConfederations] = useState(true);
@@ -25,23 +27,23 @@ function StatisticsOverviewPanel({ states, onOpenState }) {
 
   return (
     <>
-      <GamePanel chamfered={false} className="economy-card stats-card" title="Ko vodi">
+      <GamePanel className="economy-card stats-card" title="Ko vodi">
         <header className="stats-workspace-head">
           <StatisticsSegmented options={METRIC_GROUPS} activeKey={groupKey} onChange={setGroupKey} label="Grupa pokazatelja" />
-          <p className="so-note stats-metric-note">Lider po svakom pokazatelju na kraju poslednjeg poteza i drzava sa najvecim rastom od prethodnog poteza. Klik na drzavu otvara njen grafikon.</p>
+          <p className="so-note stats-metric-note">Lider po svakom pokazatelju na kraju posljednjeg poteza i država sa najvećim rastom od prethodnog poteza. Izbor države otvara njen grafikon.</p>
         </header>
         <StatisticsLeaderCards leaders={leaders} onOpenState={onOpenState} />
       </GamePanel>
-      <GamePanel chamfered={false} className="economy-card stats-card" title="Rang lista drzava">
+      <GamePanel className="economy-card stats-card" title="Rang lista država">
         <header className="stats-workspace-head is-row">
           {hasConfederations ? (
             <label className="stats-toggle">
               <input type="checkbox" checked={withConfederations} onChange={(event) => setWithConfederations(event.target.checked)} />
-              Prikazi konfederacije (zbir clanica; vojsku drzi konfederacija)
+              Prikaži konfederacije (zbir članica; vojsku drži konfederacija)
             </label>
           ) : null}
         </header>
-        <p className="so-note stats-metric-note">Ispod vrijednosti je mjesto na rang listi i promjena od prethodnog poteza. Klik na zaglavlje sortira, klik na red otvara drzavu.</p>
+        <p className="so-note stats-metric-note">Ispod vrijednosti je mjesto na rang listi i promjena od prethodnog poteza. Zaglavlje sortira, a red (klik ili Enter) otvara državu.</p>
         <StatisticsOverviewTable
           rows={sortOverviewRows(rows, sort.key, sort.direction)}
           metrics={metrics}
@@ -50,6 +52,7 @@ function StatisticsOverviewPanel({ states, onOpenState }) {
           onOpenState={onOpenState}
         />
       </GamePanel>
+      <StatisticsMilitarySpendingPanel spending={militarySpending} />
     </>
   );
 }

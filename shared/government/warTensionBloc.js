@@ -1,4 +1,4 @@
-// Blok konfederacije u ratnoj napetosti (REQ-SW-715): napad na clanicu je rat sa cijelim blokom.
+// Blok konfederacije u ratnoj napetosti (REQ-SW-1122): napad na clanicu je rat sa cijelim blokom.
 
 function blocRootOf(confederationOf, stateId) {
   const id = Number(stateId);

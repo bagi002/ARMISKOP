@@ -134,7 +134,7 @@ async function createSimulationBattle(simulationId, warId, payload) {
         defenderStateId: territorialActors.defender.stateId, targetCells: mapPlacement?.targetCells
       })
     });
-    const attackerPlan = await buildSidePlan('Napadacka strana', 'attacker', attacker, payload.attackerGroupIds);
+    const attackerPlan = await buildSidePlan('Napadačka strana', 'attacker', attacker, payload.attackerGroupIds);
     const isUndefended = payload.defenderGroupIds.length === 0;
     const defenderPlan = isUndefended
       ? { engagements: [], strength: null }
@@ -145,7 +145,7 @@ async function createSimulationBattle(simulationId, warId, payload) {
       defenderEngagements: defenderPlan.engagements
     });
 
-    ensureSideStrength('Napadacka strana', attackerPlan.strength);
+    ensureSideStrength('Napadačka strana', attackerPlan.strength);
     if (!isUndefended) ensureSideStrength('Odbrambena strana', defenderPlan.strength);
 
     const battleId = await insertBattle(simulationId, warId, payload, leadingActors, territorialActors, simulation);

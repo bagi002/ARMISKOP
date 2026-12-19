@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import UnResolutionArchiveCard from './UnResolutionArchiveCard';
 import UnResolutionArchiveToolbar from './UnResolutionArchiveToolbar';
-import { GameButton } from './ui';
+import { EmptyState, GameButton } from './ui';
 
 import {
   ARCHIVE_GROUPS,
+  ARCHIVE_SORT_OPTIONS,
   countArchiveGroups,
   filterArchiveResolutions,
   groupArchiveResolutions,
@@ -38,13 +40,29 @@ function ArchiveGroupSection({ group }) {
 }
 
 function UnResolutionArchive({ resolutions }) {
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [params, setParams] = useSearchParams();
+  const group = params.get('archiveGroup');
+  const sort = params.get('archiveSort');
+  const filters = {
+    group: ARCHIVE_GROUPS.some((entry) => entry.key === group) ? group : DEFAULT_FILTERS.group,
+    query: params.get('archiveQuery') ?? DEFAULT_FILTERS.query,
+    type: params.get('archiveType') ?? DEFAULT_FILTERS.type,
+    sort: ARCHIVE_SORT_OPTIONS.some((entry) => entry.value === sort) ? sort : DEFAULT_FILTERS.sort
+  };
   const counts = useMemo(() => countArchiveGroups(resolutions), [resolutions]);
   const typeOptions = useMemo(() => listArchiveTypeOptions(resolutions), [resolutions]);
-  const visible = useMemo(() => filterArchiveResolutions(resolutions, filters), [resolutions, filters]);
+  const visible = filterArchiveResolutions(resolutions, filters);
   const activeGroup = ARCHIVE_GROUPS.find((group) => group.key === filters.group);
   const isFiltered = filters.query.trim() !== '' || filters.type !== '' || filters.group !== 'all';
-  const updateFilters = (patch) => setFilters((current) => ({ ...current, ...patch }));
+  const updateFilters = (patch) => setParams((current) => {
+    const next = new URLSearchParams(current);
+    for (const [key, value] of Object.entries(patch)) {
+      const param = `archive${key[0].toUpperCase()}${key.slice(1)}`;
+      if (value === DEFAULT_FILTERS[key]) next.delete(param);
+      else next.set(param, value);
+    }
+    return next;
+  }, { replace: true });
 
   if (resolutions.length === 0) {
     return (
@@ -52,10 +70,7 @@ function UnResolutionArchive({ resolutions }) {
         <header className="un-block-head">
           <h3>Arhiva rezolucija</h3>
         </header>
-        <div className="un-empty-state">
-          <strong>Arhiva je prazna</strong>
-          <p className="ui-muted">Zavrsene rezolucije ce se pojaviti ovde.</p>
-        </div>
+        <EmptyState title="Arhiva je prazna" message="Završene rezolucije će se pojaviti ovdje." />
       </section>
     );
   }
@@ -65,7 +80,7 @@ function UnResolutionArchive({ resolutions }) {
       <header className="un-block-head">
         <h3>Arhiva rezolucija</h3>
         <p className="ui-muted">
-          Trajne rezolucije su na snazi dok ih druga rezolucija ne zameni ili ukine. Zamena postaje nova aktivna
+          Trajne rezolucije su na snazi dok ih druga rezolucija ne zamijeni ili ukine. Zamjena postaje nova aktivna
           rezolucija, dok jednokratno ukidanje ostaje usvojeno ali nije aktivno.
         </p>
       </header>
@@ -78,15 +93,15 @@ function UnResolutionArchive({ resolutions }) {
         onChange={updateFilters}
       />
 
-      {activeGroup ? <p className="un-archive-group-hint muted-text">{activeGroup.hint}</p> : null}
+      {activeGroup ? <p className="un-archive-group-hint ui-muted">{activeGroup.hint}</p> : null}
 
       {visible.length === 0 ? (
         <div className="un-empty-state">
           <strong>Nema rezolucija za izabrane filtere</strong>
           {isFiltered ? (
             <p>
-              <GameButton variant="ghost" onClick={() => setFilters(DEFAULT_FILTERS)}>
-                Prikazi celu arhivu
+              <GameButton variant="ghost" onClick={() => updateFilters(DEFAULT_FILTERS)}>
+                Prikaži cijelu arhivu
               </GameButton>
             </p>
           ) : null}

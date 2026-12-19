@@ -7,7 +7,7 @@ function StateLastTurnSpendDetail({ spend }) {
     <div className="se-last-turn-detail">
       <div className="state-loan-tiles">
         <div className="state-loan-tile is-debt">
-          <span>Ukupno potroseno</span>
+          <span>Ukupno potrošeno</span>
           <strong>{spend.totalLabel}</strong>
         </div>
         {spend.income != null ? (
@@ -44,7 +44,7 @@ function StateLastTurnSpendDetail({ spend }) {
           </ul>
         </section>
       ) : (
-        <p className="ui-muted">Nema pojedinacnih akcija; vidi grupe rashoda ispod.</p>
+        <p className="ui-muted">Nema pojedinačnih akcija; vidi grupe rashoda ispod.</p>
       )}
       {spend.groups.length ? (
         <section>

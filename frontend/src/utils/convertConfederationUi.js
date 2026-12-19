@@ -61,9 +61,9 @@ function assignedLocalCount(drafts) {
 function validateConvertDraft({ name, drafts, heldCount }) {
   const members = filterFilledRepublics(drafts);
   if (!name.trim()) return 'Unesi naziv konfederacije.';
-  if (members.length === 0) return 'Dodaj bar jednu republiku sa imenom, nacionalnoscu i teritorijom.';
+  if (members.length === 0) return 'Dodaj bar jednu republiku sa imenom, nacionalnošću i teritorijom.';
   if (assignedLocalCount(drafts) !== heldCount) {
-    return `Podijeli sve celije drzave (${heldCount}); dodijeljeno ${assignedLocalCount(drafts)}.`;
+    return `Podijeli sve ćelije države (${heldCount}); dodijeljeno ${assignedLocalCount(drafts)}.`;
   }
   for (const member of members) {
     const pct = Number(member.contributionPercent);

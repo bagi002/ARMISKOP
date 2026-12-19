@@ -90,8 +90,8 @@ function ConvertToConfederationModal({
     >
       <div className="modal-body">
         <p className="muted-text">
-          Holding zadrzava budzet i vojske. Rucno podijeli teritoriju na republike i odredi titularnu nacionalnost svake.
-          AI to ne radi — samo igrac (ili GM).
+          Holding zadržava budžet i vojske. Ručno podijeli teritoriju na republike i odredi titularnu nacionalnost svake.
+          Vlada države to ne radi sama — samo igrač (ili GM).
         </p>
 
         <div className="state-independence-form">
@@ -115,7 +115,7 @@ function ConvertToConfederationModal({
               >
                 <button type="button" className="convert-republic-select" disabled={busy || isTrailer}
                   onClick={() => setActiveIndex(index)}>
-                  {activeIndex === index ? 'Aktivna za cetku' : 'Izaberi za cetku'}
+                  {activeIndex === index ? 'Aktivna za četku' : 'Izaberi za četku'}
                 </button>
                 <label>
                   Naziv
@@ -132,7 +132,7 @@ function ConvertToConfederationModal({
                   <input type="number" min="0" max="100" value={row.contributionPercent} disabled={busy}
                     onChange={(event) => changeRow(index, 'contributionPercent', event.target.value)} />
                 </label>
-                <span className="muted-text">{row.locals.length} celija</span>
+                <span className="muted-text">{row.locals.length} ćelija</span>
                 {!isTrailer ? (
                   <GameButton variant="ghost" disabled={busy} onClick={() => removeRow(index)}>Ukloni</GameButton>
                 ) : null}
@@ -141,7 +141,7 @@ function ConvertToConfederationModal({
           })}
         </div>
 
-        {mapState.status === 'loading' ? <LoadingState message="Ucitavanje mape..." /> : null}
+        {mapState.status === 'loading' ? <LoadingState message="Učitavanje mape…" /> : null}
         {mapState.status === 'none' ? <p className="form-message error">Simulacija nema mapu.</p> : null}
         {mapState.status === 'error' ? <p className="form-message error">{mapState.error}</p> : null}
         {mapState.status === 'ready' && context && mapState.record ? (

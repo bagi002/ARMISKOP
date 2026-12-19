@@ -7,7 +7,7 @@ node "Frontend (React SPA)" as Frontend {
   component "HUD partije / traka \"‹ Glavni meni\"\n(zaglavlje sajta uklonjeno; REQ-SW-572)" as Header
   component "Wide Content Container\n(manji bocni prazni prostor)" as WideContainer
   component "Routing Layer" as Routing
-  component "Home Page = glavni meni igre\n(full-screen, van AppLayout-a; animirana takticka mapa;\nNastavi / Nova igra -> 4 moda / Ucitaj partiju / Mape / Editor mapa uskoro / Podesavanja;\nbrifing posljednje partije; tastatura; REQ-SW-569)" as HomePage569
+  component "Home Page = glavni meni igre\n(full-screen, van AppLayout-a; mirna karta (REQ-SW-959);\nNastavi SP/MP / Nova igra -> SP i MP; GM modovi Uskoro / Ucitaj partiju; red alata Scenariji / Editor mapa / Podesavanja;\npregled posljednje partije po stanju; tastatura; REQ-SW-569, REQ-SW-959)" as HomePage569
   component "Main Menu UI + Game Mode UI + Continue Simulation UI\n(mainMenuUi: stavke i kretanje; gameModeUi: gm | gm_multiplayer | single_player | multiplayer;\nlocalStorage posljednje otvorene partije; REQ-SW-569)" as HomeModeUi569
   component "Simulations List Page\n(lista sacuvanih simulacija + otvaranje + brisanje uz potvrdu)" as SimulationsListPage
   component "Stari carobnjak kreiranja (pages/legacy, nije ruta od REQ-SW-579; osnova editora mapa)\n(auto polja drzava bez dugmeta Dodaj + inicijalne konfederacije sa novim clanicama)" as CreateSimulationPage
@@ -77,13 +77,13 @@ node "Frontend (React SPA)" as Frontend {
   component "UN Resolution Votes Panel\n(sazete stavke koje na zahtev otvaraju mere, rezultat i glasacki listic)" as UnResolutionVotesPanel
   component "UN Resolution Composer\n(vrsta kao kartice: nova / izmena / ukidanje 1-5 rezolucija; paleta odredbi po temama + kartice;\npravilo sa ciljem sve / izabrane clanice, sankcija bez cilja; bocni pregled sa spremnoscu i slanjem,\nREQ-SW-203, REQ-SW-204)" as UnResolutionComposer
   component "UN Confirm Action\n(dvostepena potvrda u interfejsu umesto sistemskog confirm dijaloga)" as UnConfirmAction
-  component "UN Compliance Tab\n(sazetak u karticama + filteri Sve / Sa prekrsajima / Sa ogranicenjima / Uskladjene + pretraga;\ntabla nadzora: efektivna ogranicenja, taksa na bruto prihod poteza, pragovi i prekrsaji sa nazivom rezolucije)" as UnComplianceTab
+  component "UN Compliance Tab\n(sazetak u karticama + filteri Sve / Sa prekršajima / Sa ograničenjima / Usklađene + pretraga (REQ-SW-1222, REQ-SW-1226, REQ-SW-1230, REQ-SW-1233, REQ-SW-1239);\ntabla nadzora: efektivna ogranicenja, taksa na bruto prihod poteza, pragovi i prekrsaji sa nazivom rezolucije)" as UnComplianceTab
   component "UN Treasury Tab\n(stalni sazetak + Prilivi / MMF krediti / UN vojske; jedna celina u fokusu)" as UnTreasuryTab
   component "UN Treasury Summary\n(raspolozivo + ocekivana taksa + aktivni MMF krediti)" as UnTreasurySummary
   component "UN Treasury Work Panels\n(akcione forme na zahtev + prilivi + responzivne MMF kartice + UN vojske)" as UnTreasuryWorkPanels
   component "Market Withdrawn History Table\n(arhiva starog kataloga pre kompanija: prodati primerci + in-game datumi)" as MarketWithdrawnHistoryTable
   component "Market Weapon Modal\n(GM rucno dodavanje proizvoda kompaniji: slider unosi + backend procena cene + pocetna zaliha)" as MarketModal
-  component "Komandna traka ljuske partije\n(grupe: Pregled / Drzave i ekonomija / Vojska / Diplomatija, REQ-SW-252;\naktivna stavka po putanji, precice 1-9 i M, sklapanje, fioka na uskom ekranu; REQ-SW-572)" as Sidebar
+  component "Komandna traka ljuske partije\n(grupe: Moja igra u SP/MP, Pregled / Drzave / Vojska / Diplomatija, REQ-SW-252, REQ-SW-953;\naktivna stavka po putanji, precice 1-9 i M, sklapanje, fioka na uskom ekranu; REQ-SW-572)" as Sidebar
   component "UI Utilities\n(states sort + draft validacija + debt summary po drzavi)" as StatesUiUtils
   component "Army UI Utilities\n(army sort + draft validacija)" as ArmiesUiUtils
   component "Army Budget Owner UI Utilities\n(vlasnik budzeta vojske: UN vojska -> stanje UN trezora, ostale -> budzet drzave)" as ArmyBudgetOwnerUiUtils
@@ -630,7 +630,7 @@ package "shared/map" {
 }
 package "Frontend mapa" {
   component "Map Layout Editor + Web Worker\n(prevlacenje, zamena, zakljucavanje, zelje, undo/redo)" as MapLayoutEditorBlock
-  component "Simulation Map Page\n(politicka mapa, srafura, legenda, Napravi mapu)" as SimulationMapPageBlock
+  component "Simulation Map Page\n(politicka mapa, srafura, legenda, Napravi mapu; tastaturna pretraga drzava i gradova \"Pronađi\", REQ-SW-586)" as SimulationMapPageBlock
   component "Battle Map Placement\n(deo granice, sirina fronta, pregled podrucja)" as BattleMapPlacementBlock
   component "Confederation Split Map\n(clanice unutar teritorije drzave)" as ConfederationSplitMapBlock
 }
@@ -1060,18 +1060,30 @@ component "multiplayerTurnService (spremnost, podrazumevane bitke; UN glasanja t
 MpCreate227 --> DB : simulations.mode, simulation_players, simulation_states.player_id
 ' REQ-SW-571: dizajn sistem igre
 component "UI tokeni (styles/ui-tokens.css: boje, fontovi, uglovi, animacije)" as UiTokens571
-component "Bazne UI komponente (components/ui: panel, GameButton, cip, plocica, tabovi,\nDataTable, modal, potvrda, tooltip, EmptyState/LoadingState/ErrorState,\nobavjestenja; REQ-SW-571/618/620; samo --ui-* tokeni, bez starih aliasa)" as UiKit571
+component "Bazne UI komponente (components/ui: panel, GameButton, cip, plocica, tabovi,\nDataTable, modal, potvrda, tooltip, EmptyState/LoadingState/ErrorState,\nViewState, FormField, obavjestenja; REQ-SW-571/618/620/952; samo --ui-* tokeni, bez starih aliasa)" as UiKit571
 component "Pregled komponenti (/dev/ui, samo dev)" as UiKitPage571
 UiKit571 --> UiTokens571
 UiKitPage571 --> UiKit571
+component "frontend/index.html\n(<html lang=\"sr-Latn\">; portali u document.body nasljeđuju jezik; REQ-SW-1199, #572)" as DocLang1199
+DocLang1199 --> UiKit571 : jezik za čitače ekrana
 HomePage569 --> UiTokens571 : glavni meni na tokenima
 ' REQ-SW-572: ljuska partije
-component "GameShell (HUD + komandna traka + meni pauze; REQ-SW-572)" as GameShell572
-component "TurnControl (Sledeci potez sa svakog ekrana: GM predlog bitaka + red odluka / spremnost igraca)" as TurnControl572
+component "GameShell (HUD + komandna traka + meni pauze; REQ-SW-572;\nHUD u dva reda pri uvecanju, fokus ispod HUD-a; REQ-SW-1189)" as GameShell572
+component "TurnControl (stalno mjesto desno u HUD-u: SP Zavrsi potez / MP spremnost i povlacenje /\nGM predlog bitaka; REQ-SW-572, REQ-SW-953)" as TurnControl572
 component "PauseMenu (Esc: Nastavi / Podesavanja / Ucitaj partiju / Glavni meni)" as PauseMenu572
 component "gameShellUi (aktivna stavka, precice, sazetak HUD-a)" as ShellUi572
 Routing --> GameShell572 : /simulations/:id/*
+' REQ-SW-1197: nepoznata adresa (#570)
+component "RouteNotFound\n(u ljusci partije -> Središte; izvan partije -> Glavni meni;\nbez tihog preusmjeravanja; REQ-SW-1197)" as RouteNotFound1197
+Routing --> RouteNotFound1197 : nepoznata ruta
+' REQ-SW-1206: oporavak od greške prikaza (#579)
+component "RenderErrorBoundary: GameContentBoundary (sadržaj ljuske)\n+ AppCrashBoundary (cijela aplikacija; REQ-SW-1206)" as RenderRecovery1206
+GameShell572 --> RenderRecovery1206 : ekran partije
 GameShell572 --> Sidebar
+component "activeStateUi + turnControlUi\n(izabrana drzava igraca, stanje kontrole poteza; REQ-SW-953)" as FrameUi953
+GameShell572 --> FrameUi953
+TurnControl572 --> FrameUi953
+FrameUi953 ..> MpProvider228 : ownedStates, status.players
 GameShell572 --> TurnControl572
 GameShell572 --> PauseMenu572
 GameShell572 --> ShellUi572
@@ -1097,7 +1109,7 @@ component "Kompanije u multiplayeru (samo citanje: bez Uredi, ciljeva, parametar
 MpCompanies233 --> MpProvider228 : canUseGmTools
 MpRules229 ..> MpCompanies233 : izmene kompanija i politike trzista odbijene
 component "Izbor teme (Podesavanja glavnog menija i menija pauze; REQ-SW-572)" as ThemeToggle234
-component "visualTheme + themeColorShift (zelene -> roza u CSS pravilima)" as Theme234
+component "visualTheme (html[data-theme]; REQ-SW-593)" as Theme234
 ThemeToggle234 --> Theme234 : izbor teme
 PauseMenu572 --> ThemeToggle234
 ' REQ-SW-238..242: Hronika
@@ -1209,6 +1221,13 @@ CityTabs253 --> UniPanel249
 UniWorld254 --> EduApi244 : GET /simulations/:id/universities
 EduApi244 --> UniWorldSvc254
 UniWorldSvc254 --> DB : simulation_universities, simulation_engineers, simulation_cities
+component "educationDirectoryUi (#488)\n(URL filteri, smjer sortiranja, stanje filtera,\npovratak iz grada na imenik)" as EduDirectory488
+component "EducationFilterStatus (#488)\n(broj, aktivni filteri, Poništi filtere)" as EduFilterStatus488
+UniWorld254 --> EduDirectory488
+EngPage250 --> EduDirectory488
+UniWorld254 --> EduFilterStatus488
+EngPage250 --> EduFilterStatus488
+UniPanel249 --> EduDirectory488 : "Nazad na univerzitete" (?from=)
 UniWorld254 ..> CityTabs253 : ?tab=universities&university=id
 ' REQ-SW-255: stranica drzave
 component "SimulationStatePage\n(baner sa riznicom, lepljiva navigacija, vitalni znaci, mreza kartica,\nimenik gradova, kartica Upravljanje)" as StatePage255
@@ -1412,7 +1431,7 @@ database "simulation_mandates (opcije industry.invest,\ninfrastructure.build, ed
 component "shared/government\n(ministryDirectiveCore, ministryDirectiveRegistry,\nindustry / infrastructure / education DirectivePolicy + MinisterPlanner;\nindustryPlannerMath: cuvanje drzi fabriku van faze pada nivoa;\nindustrija prvo izvrsava ukljuceno cuvanje nivoa)" as MinPlanner312
 component "Mandat backend\n(ministryDirectiveService, ministryPlannerInput, SimulationMinistryDirectiveRepository)" as MinService312
 component "Potez ministara\n(ministerTurnService + ministerTurnExecutors: u ekonomskom koraku cim porez i profit fabrika\nstignu u kase, pre pada XP-a i odrzavanja; ministryPotForecast za pregled kase posle priliva)" as MinTurn312
-component "Frontend: kartica Upravljanje u panelu ministarstva\n(MinistryManagementSection: prekidac; kartice Pregled, Ciljevi, Novac, Gradovi;\ntraka sa sledecim potezom i Sacuvaj)" as MinUi312
+component "Frontend: kartica Upravljanje u panelu ministarstva\n(MinistryManagementSection: prekidac; kartice Pregled, Ciljevi, Novac, Gradovi\n(GameTabs + GameTabPanels, svi paneli montirani; REQ-SW-1220);\ntraka sa sledecim potezom i Sacuvaj)" as MinUi312
 GovUi308 *-- MinUi312 : MinistryDrawer (industrija, infrastruktura, obrazovanje)
 GovService308 --> MinDb312 : managed[ministry]
 MinService312 --> MinDb312
@@ -1480,6 +1499,13 @@ component "Frontend: slojevi\n(mapStaticLayer kes po stepenu zuma, mapDecorPaint
 component "Frontend: scena i interakcija\n(mapScene, mapPick preferCity, showDecor prekidac,\nmapCamera, useCanvasMap, CanvasMapFrame)" as Scene341
 component "Army: Raspusti jedinicu\n(disband -> Rezerva + demobilizacija)" as Disband539
 component "SimulationMapView (glavna mapa)" as MapView335
+component "mapReturnContext.js (izbor, sloj, kamera i provjera povratne adrese)" as MapReturn586
+MapView335 --> MapReturn586
+component "MapSelectionPanel.resolveReturnTo\n(posljednja kamera pri fokusu, mišu i kliku; REQ-SW-1204, #577)" as MapReturnCamera1204
+MapView335 --> MapReturnCamera1204 : ref kamere
+MapReturnCamera1204 --> MapReturn586 : writeMapContext + mapReturnHref
+CityPage635 --> MapReturn586
+MyStateHub601 --> MapReturn586
 component "Mali uredjivaci (SVG)\n(MapLayoutEditor, PeaceTerritoryMap, BattleMapPlacement, CreationCitiesMap)" as SvgEditors335
 MapView335 --> Scene341
 MapView335 --> Decor336 : buildMapDecor(map, gradovi)
@@ -1517,7 +1543,7 @@ database "simulation_army_groups\n(map_cell, move_progress, map_order)\nsimulati
 component "shared/movement\n(unitSpeedPolicy, hexPathfinding A*, territoryAccess,\nmovementStep, zoneOfControl, pocketPolicy, unitOrders,\nillegalStayReturnPolicy REQ-SW-568)" as MovementShared348
 component "Backend kretanje\n(movement/: movementRelationsRepository, unitPositionRepository,\norderTargetResolver, unitOrderRepository, movementTurnRepository;\nmodels/movementTurnModel + auto-povratak sa zabranjene teritorije)" as Movement349
 component "Servisi i API\n(mapUnitsService.buildVisibleMapUnits, movementActionService,\nsimulationMovementController: order, base-city)" as MovementApi347
-component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, MapUnitPanel, MapUnitContextMenu,\nunitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
+component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, mapAirSelectionUi REQ-SW-1000,\nMapUnitPanel, MapUnitContextMenu, unitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
 component "Frontend stranica vojske\n(ArmyBaseCitySelect, Lokacija, Prikazi na mapi)" as ArmyLocationUi352
 component "Bitke (postojece)\n(simulationBattleRepository, simulationBattleWithdrawalRepository)" as BattleReinforce349
 Movement349 --> MovementShared348
@@ -1528,6 +1554,7 @@ MovementUi351 --> MovementApi347 : POST/DELETE order, GET map (units)
 MovementUi351 --> MovementShared348 : putanja i potezi dolaska
 MovementUi351 --> Renderer335 : jedinice, izbor, overlay putanje
 MovementUi351 --> Symbols331 : NATO oznake
+MovementUi351 --> MovementApi347 : rebase formacije sa avijacijom (REQ-SW-1000, REQ-SW-1001)
 ArmyLocationUi352 --> MovementApi347 : PATCH base-city
 ' REQ-SW-353..360: Bitke susreta i vazduhoplovne baze (paket O)
 database "simulation_battles\n(origin, map_center_cell, ref_*_points, loser_role)\nsimulations.battle_rules\nsimulation_air_bases" as ContactDb353
@@ -1651,7 +1678,7 @@ component "Ministar odbrane backend\n(services/defense: defenseBudgetInput, defe
 component "Panel funkcije Odbrana\n(MandateOptionCard, MandateOptionDetails, MandateParamsEditor,\nMandatePlanList, useMandate.saveParams; GeneralGoalsCard oznaka ministra)" as DefenseUi409
 component "AI governance repair\n(aiGovernanceRepairService: mismatched generali +\norphan AI KF/drzava bootstrap; faza next-turn REQ-SW-689)\n+ mergeGovernment army-aligned" as AiGovRepair689
 component "Convert to confederation\n(convertToConfederationService + splitStateOnMapByCells;\nConvertToConfederationModal cetka; REQ-SW-690)" as ConvertKf690
-component "Map nationality mode\n(MapToolbar Nacionalnosti + majorityNationalityId;\ntezinski Voronoi po populaciji, clip na holder;\nmapNationalityOwners; REQ-SW-691)" as MapNat691
+component "Map nationality mode\n(MapToolbar Nacionalnosti + majorityNationalityId;\ntezinski Voronoi po populaciji, clip na holder;\nmapNationalityOwners; REQ-SW-691)\n+ legenda km2 = celije x cellKm2 (REQ-SW-1020)" as MapNat691
 component "Map city / opstina borders\n(toggle Opstine; Path2D cityBorders; REQ-SW-696)" as MapCityBorders696
 component "KF secession military\n(assessSecessionMilitaryPressure B→A;\nmilitaryDesire + forceTarget; REQ-SW-693)" as KfSecMil693
 component "KF member war sync\n(resolveMemberWarJoin civil/external;\nAI join/declare, player pending; REQ-SW-694)" as KfWarSync694
@@ -1697,7 +1724,7 @@ CabinetReshuffle777 --> CabinetReshuffleDb777 : razmak od osam poteza
 CabinetReshuffle777 --> ChronGov316 : potvrđeni novi sastav
 component "Unutrasnji poslovi AI (interiorHandlers: izbor premijera)" as InteriorSuccessor777
 InteriorSuccessor777 --> CabinetReshuffle777 : ministar za premijera dijeli razmak
-component "Premijer backend\n(services/premier: budgetProposalService +35%/invests funded REQ-SW-549,\nbudgetCyclePlanner civil leftover REQ-SW-549,\npremierBudgetService, premierCabinetService,\nwarTensionService activeWars REQ-SW-548 + KF blok REQ-SW-715,\npremierWarService, premierPeaceService exhausted concede,\npremierPeaceAnswerService meaningful lead,\npremierPeaceShared, premierPlanService, applyPremierTurns)" as PremierTurn410
+component "Premijer backend\n(services/premier: budgetProposalService +35%/invests funded REQ-SW-549,\nbudgetCyclePlanner civil leftover REQ-SW-549,\npremierBudgetService, premierCabinetService,\nwarTensionService activeWars REQ-SW-548 + KF blok REQ-SW-1122,\npremierWarService, premierPeaceService exhausted concede,\npremierPeaceAnswerService meaningful lead,\npremierPeaceShared, premierPlanService, applyPremierTurns)" as PremierTurn410
 component "Izvrsioci odluka\n(government/pendingDecisionExecutors: declare_war, peace_offer;\ngovernmentAppointment bez transakcije)" as PremierExec419
 component "API budzeta vlade\n(governmentBudgetService; government/budget-cycle,\nstrategy-profile, budget-override)" as PremierApi417
 component "Frontend: Budzet vlade uklonjen sa Ekonomija -> Budzeti\n(profil/ciklus ostaju na mandatu premijera / Vlada; REQ-SW-417)" as PremierUi417
@@ -2204,6 +2231,10 @@ component "State Cities Directory\n(filteri i pretraga u URL-u, CityReturnProvid
 component "City Header\n(Drzava/Konfederacija -> povratna adresa; REQ-SW-511)" as CityHeader511
 CitiesDirectory511 --> CityReturn511
 CityHeader511 --> CityReturn511
+component "Imenik univerziteta\n(useUniversityLinks: otvoriv dosije ili Samo pregled; REQ-SW-1194)" as UniLinks1194
+UniLinks1194 --> CityReturn511 : ?from= imenik sa filterima
+component "Registar gradova\n(useCityLink: ownsCityState, grad clanice ?payer=confederation; REQ-SW-1221)" as CityLinks1221
+CityLinks1221 --> CityReturn511 : ?from= registar sa filterima
 
 ' REQ-SW-512: trziste inzenjera i vlada na nivou konfederacije
 component "Engineer Job Board\n(openByScope, scopeOf; REQ-SW-512)" as JobBoard512
@@ -2278,7 +2309,7 @@ component "Simulation Turn Guard\n(zakljucavanje + expectedTurnNumber; REQ-SW-52
 component "Simulation Next Turn Service\n(upis poteza + AI faze)" as NextTurn520
 component "Turn Timeline CAS\n(UPDATE ... WHERE turn_number = from)" as Cas520
 component "useNextTurnApproval\n(modul+ref, detail>1 ignore, expectedTurnNumber)" as Hook520
-component "Multiplayer Turn Service\n(expectedTurnNumber pri svi-spremni)" as Mp520
+component "Multiplayer Turn Service\n(expectedTurnNumber pri svi-spremni i u potvrdi igraca; REQ-SW-1213)" as Mp520
 Hook520 --> NextTurn520 : POST /next-turn
 Mp520 --> NextTurn520
 NextTurn520 --> Guard520
@@ -2345,7 +2376,7 @@ AiChip574 --> UiKit571
 
 
 ' REQ-SW-575: ladica depesa
-component "Ladica depesa u HUD-u (DispatchTray portal na body +\nDecisionDossier sa posljedicom + usePendingDecisionQueue;\nsamo odluke mojih drzava; REQ-SW-575)" as Dispatch575
+component "Ladica depesa u HUD-u (DispatchTray portal na body +\nDecisionDossier sa posljedicom + usePendingDecisionQueue;\nsamo odluke mojih drzava; REQ-SW-575;\nzahtjev za otvorene odluke: jedan u letu, servis samo čita, REQ-SW-1235)" as Dispatch575
 
 ' REQ-SW-651: clanica cita budzet KF
 component "paramStateOrConfederationMember\n(GET economy/finances za vlasnika KF ili clanicu)" as MemberRead651
@@ -2376,7 +2407,8 @@ AiStates574 --> DiplomacyOwner576 : ponude AI drzavi
 
 
 ' REQ-SW-577: novi potez bez ponovnog ucitavanja
-component "Meko osvjezavanje poteza + prelazni ekran\n(useSeatTurnRefresh, softRefreshUi, withFetchRetry,\nuseTurnTransition; bez location.reload — REQ-SW-577)" as TurnRefresh577
+component "Meko osvjezavanje poteza + prelazni ekran\n(useSeatTurnRefresh, softRefreshUi, withFetchRetry,\nuseTurnTransition; bez location.reload — REQ-SW-577;\nfokus i dugme Nastavi: turnFocusUi — REQ-SW-1190;\nrok 30 s i ponovni pokusaj — REQ-SW-1213)" as TurnRefresh577
+TurnControl572 ..> TurnRefresh577 : zakljucana dok se potez ucitava; ponovi ucitavanje (REQ-SW-1213)
 GameShell572 --> TurnRefresh577
 TurnRefresh577 --> MpProvider228 : turnChanged / reloadOwnership
 TurnRefresh577 --> Dispatch575 : TURN_ADVANCED -> red odluka
@@ -2400,6 +2432,8 @@ Routing --> NewGame579 : /simulations/new
 HomePage569 --> NewGame579 : Nova igra / ?mode=
 MapsUi578 --> NewGame579 : Nova igra ?map=<id> za dostupne mape (REQ-SW-605)
 MapCatalog578 --> NewGame579 : comingSoon u detalju štiti direktan izbor (#212)
+NewGame579 --> HomeModeUi569 : zajednicki izbor, validacija moda i ocuvanje ?map=
+GameShell572 --> HomeModeUi569 : pamti ucitanu SP ili obicnu MP partiju za Nastavi
 NewGame579 --> MapsUi578 : katalog i pregled
 component "ScenarioTilePreview\nzasivljen mini-pregled i kosa traka Uskoro (REQ-SW-605)" as ScenarioTilePreview605
 MapsUi578 --> ScenarioTilePreview605
@@ -2429,7 +2463,7 @@ BuiltinScenarios608 --> MapScenario606
 
 
 ' REQ-SW-580: Single player
-component "Single player (automatsko sjediste, \"Igras kao <drzava>\", \"Zavrsi potez\" Enter/razmak,\nMoja drzava u HUD-u, zastita tudjih vojski; REQ-SW-580)" as SinglePlayer580
+component "Single player (automatsko sjediste, \"Igras kao <drzava>\", \"Zavrsi potez\" Enter/razmak,\nMoja drzava u HUD-u, zastita tudjih vojski; REQ-SW-580;\nprecica ne reaguje na taster koji je obradila kontrola; REQ-SW-1184)" as SinglePlayer580
 SinglePlayer580 --> MpProvider228
 SinglePlayer580 --> GameShell572
 SinglePlayer580 --> TurnRefresh577
@@ -2443,7 +2477,7 @@ OwnerLegend582 --> AiChip574
 
 ' REQ-SW-583: zauzimanje sjedista
 component "Zauzimanje sjedista (X-Client-Id, claimed_client_id + last_seen_at, 30 s;\nGET seats, POST/DELETE claim, heartbeat uz status; REQ-SW-583)" as SeatClaim583
-component "Izaberi komandanta (kartice igraca, Slobodno / Zauzeto / Ti, Ipak udji)" as SeatPicker583
+component "Izaberi igrača (Slobodno / Zauzeto / Tvoje mjesto, prisustvo,\nPreuzmi mjesto uz potvrdu; REQ-SW-962)" as SeatPicker583
 SeatPicker583 --> SeatClaim583 : HTTP
 MpProvider228 --> SeatClaim583 : heartbeat (status 4 s)
 SeatClaim583 --> DB
@@ -2451,20 +2485,26 @@ SeatClaim583 --> DB
 
 ' REQ-SW-584: Ucitaj partiju i Stab
 component "Ucitaj partiju (ekran glavnog menija; lista po posljednjem potezu,\nNastavi kao <igrac>, Delete + ConfirmDialog; REQ-SW-584)" as LoadGame584
-component "Srediste (hero sa dugmetom za potez, plocice, objasnjenje moda,\nMoja drzava, depese, top liste; REQ-SW-584, REQ-SW-600)" as Headquarters584
+component "Srediste (PlayerHeadquarters: drzava, Za ovaj potez, Od proslog poteza, karta;\nGmHeadquarters: svijet, vijesti, top liste, karta; REQ-SW-954)" as Headquarters584
 component "command-summary (ratovi, ponude, predlozi, odluke igraca)" as CommandSummary584
 LoadGame584 --> SeatClaim583 : zapamceno sjediste
 LoadGame584 --> DB : GET /simulations (mapName, lastPlayedAt, players)
-Headquarters584 --> CommandSummary584 : HTTP
+Headquarters584 --> HeadquartersData584
+HeadquartersData584 --> CommandSummary584 : HTTP (+ pending-decisions/open, wars)
+component "useHeadquarters (sazetak po partiji i sjedistu; ucitavanje, uspjeh, greska, ponovi)" as HeadquartersData584
 Headquarters584 --> MpProvider228
 CommandSummary584 --> DB
 ' REQ-SW-602 / REQ-SW-613: Srediste igraca (top liste samo GM); Moja drzava = stranica drzave (hub REQ-SW-601 uklonjen)
 component "Stranica drzave igraca (/states/:id; PlayerStateBar: Moje drzave,\nCeka me, preuzimanje republike; Uredi samo GM; REQ-SW-613)" as MyStateHub601
-component "OpenItemsList (otvorene stavke + ratovi; Srediste i traka igraca)" as OpenItems602
+component "TaskQueue + headquartersTasksUi\n(grupe zadataka, rokovi, drzave, 7 redova; REQ-SW-954)" as Tasks954
+component "useMapPreview + StateMiniMap\n(GET /map poslije zadataka, zapis do 1 min, magla; REQ-SW-954)" as MapPreview954
+component "MultiplayerBar (nov potez, predlozi koji cekaju) +\nbocni panel predloga; Promijeni igraca u pauzi (REQ-SW-954)" as PartyNotices954
 component "MyStateRedirect (/my-state -> /states/:id)" as MyStateRedirect613
 MyStateHub601 --> CommandSummary584 : HTTP
-MyStateHub601 --> OpenItems602
-Headquarters584 --> OpenItems602
+Headquarters584 --> Tasks954
+Headquarters584 --> MapPreview954
+Tasks954 --> PartyNotices954 : otvori predloge
+PartyNotices954 --> MpProvider228
 Headquarters584 --> MyStateHub601 : drzava igraca
 MyStateRedirect613 --> MyStateHub601
 
@@ -2494,6 +2534,11 @@ MapBasedOn585 --> MapLibrary585
 ' REQ-SW-586: mapa kao glavni ekran
 component "Mapa preko cijelog ekrana (traka alata, legenda,\npaneli jedinice / drzave / grada, Esc; prekidač Jedinice; REQ-SW-586)" as MapScreen586
 MapScreen586 --> MpProvider228 : ownsState
+' REQ-SW-955: alati, legenda i desni detalj
+component "Raspored mape (.map-hud): MapToolbar gore, MapLegend lijevo,\nMapDetailPanel desno (pretraga / baza / jedinica / drzava, grad; REQ-SW-955)" as MapHud955
+component "useMapScene\n(model, legenda, scena; bez stanja panela; REQ-SW-955)" as MapScene955
+MapScreen586 --> MapHud955
+MapScreen586 --> MapScene955
 
 
 ' REQ-SW-587: drzava i grad kao dosije
@@ -2502,10 +2547,15 @@ Dossier587 --> MpProvider228 : ownsState
 
 
 ' REQ-SW-588: vojska u stilu igre
-component "Vojska (lista kao DataTable, dosije vojske, GameTabs,\nmodali kao GameModal, potvrde kroz useConfirm; REQ-SW-588)" as Army588
+component "Vojska (lista kao DataTable, dosije vojske, GameTabs sa povezanim panelima,\nmodali kao GameModal, potvrde kroz useConfirm; REQ-SW-588)" as Army588
 component "ConfirmProvider (useConfirm -> ConfirmDialog)" as Confirm588
 Army588 --> Dossier587
 Army588 --> Confirm588
+' REQ-SW-1198: otkaz ugovora i brisanje države kroz potvrdu igre (#571)
+component "destructiveConfirmUi\n(describeContractCancel, describeStateDelete; REQ-SW-1198)" as DestructiveConfirm1198
+component "useContractActions.cancel + useStateEditor.remove +\nSimulationStatesPage brisanje (REQ-SW-1198)" as DestructiveActions1198
+DestructiveActions1198 --> DestructiveConfirm1198
+DestructiveActions1198 --> Confirm588 : await confirm(...)
 
 
 ' REQ-SW-589: trziste, kompanije i obrazovanje
@@ -2532,14 +2582,28 @@ Ministry591 --> Dossier587
 Screens591 --> Dossier587
 
 ' REQ-SW-592: modali, potvrde, obavjestenja, forme i tabele
-component "GameModal svuda, useConfirm umjesto potvrde pregledaca,\nuseActionToasts -> Toast, forms.css i tables.css na tokenima (REQ-SW-592)" as Overlays592
+component "GameModal i nemodalne fioke (useDrawerFocus), useConfirm umjesto potvrde pregledaca,\nuseActionToasts -> Toast, forms.css i tables.css na tokenima (REQ-SW-592)" as Overlays592
 Overlays592 --> Dossier587
 
 ' REQ-SW-593: konsolidacija stilova
-component "ui-tokens.css (jedine boje) + ui-theme-pink.css\n(:root[data-theme='pink']; REQ-SW-593)" as Tokens593
+component "ui-tokens.css (Atlas) + ui-variant-stab.css + ui-theme-pink.css\n(jedine boje; Roza za obje varijante; REQ-SW-593, REQ-SW-951)" as Tokens593
 component "global.css -> ~125 CSS fajlova po oblastima,\nsvi na tokenima, <= 200 linija (REQ-SW-593)" as Styles593
 Styles593 --> Tokens593
 Overlays592 --> Tokens593
+MyStateHub601 --> Tokens593 : informativne oznake i fokus u obje teme
+' REQ-SW-951: varijante Atlas i Stab, lokalni fontovi
+component "uiVariant\n(putanja -> html[data-ui-variant])" as Variant951
+component "Lokalni fontovi\n(ui-fonts.css + assets/fonts, OFL)" as Fonts951
+Variant951 --> Tokens593 : bira skup vrijednosti
+MapHud955 --> Tokens593 : data-ui-variant="stab" na vojnim dijelovima
+' REQ-SW-952: zajednicke kontrole i stanja
+component "ui-kit*.css\n(kontrole, tabela, stanja, forma, glavni panel;\nrazlike varijanti samo kroz tokene; REQ-SW-952)" as KitStyles952
+Styles593 --> KitStyles952
+KitStyles952 --> Tokens593 : --ui-chamfer, --ui-map-grid
+UiKit571 --> KitStyles952
+component "useRetryableRecord + LoadFailureState\n(Gradovi, Fabrike, Drzave, dosije grada i drzave:\nprolazno / nepostojece / nedostupno; REQ-SW-1205)" as Retry1205
+Retry1205 --> UiKit571 : ErrorState
+Styles593 --> Fonts951
 
 ' REQ-SW-594: rucna geografija mape
 component "MapTemplate.geography\n(celije + kljucevi; REQ-SW-594)" as Geo594
@@ -2580,14 +2644,15 @@ FogApi616 --> DB : jedinice, baze, bitke, vlasnici
 MapView335 --> FogUi616 : record.fog
 MapView335 --> MapFocus616
 ' REQ-SW-617: cekaonica partije sa vise igraca
-component "MultiplayerLobby\n(SimulationMultiplayerGate posle izbora sjedista)" as Lobby617
+component "MultiplayerLobby\n(PartyEntry posle izbora sjedista)" as Lobby617
 component "lobbyService + lobbyStatus\n(GET /multiplayer/lobby; svi prisutni,\nrazliciti racunari)" as LobbyApi617
 Lobby617 --> LobbyApi617 : svake 2 s (heartbeat)
 LobbyApi617 --> DB : simulation_players claimed_client_id, last_seen_at
 
 ' REQ-SW-621: okvir Moje drzave
-component "StateCommandHeader\n(boja drzave, prekidac mojih drzava,\nRiznica/Poslije obracuna/Teritorija/Gradovi)" as StateHeader621
-component "StateSectionRail\n(Komanda/Drzava/Teritorija/Sila,\nbedzevi, upozorenja, novac, precice)" as StateRail621
+' REQ-SW-956: zaglavlje bez podataka HUD-a, oznake novca kao HUD/Srediste, vodoravna navigacija umjesto druge bocne trake
+component "StateCommandHeader\n(boja drzave, 'Vodis i', Nazad na mapu,\nBudzet (ako ga HUD ne nosi)/Budzet poslije obracuna/Teritorija/Gradovi)" as StateHeader621
+component "StateSectionNav\n(vodoravno: Komanda/Drzava/Teritorija/Sila,\nbedzevi, upozorenja, precice; lijepi se ispod HUD-a)" as StateRail621
 component "StateSectionView\n(okvir sekcije + postojeci sadrzaj)" as StateSection621
 MyStateHub601 --> StateHeader621
 MyStateHub601 --> StateRail621
@@ -2604,11 +2669,16 @@ Overview622 --> CommandSummary584 : otvorene stavke igraca
 component "StateEconomyTab\n(pokazatelji, manjak, teme: Tok novca,\nBudzeti, Dugovi i krediti, Obaveze, Konfederacija)" as Economy623
 StateSection621 --> Economy623
 Economy623 --> DB : GET/PUT finances (budzeti, prenos, otplata)
+component "Adresa Ekonomije (?view=, ?ledger=)\n(jedini izvor vrste knjige; precice + fokus; REQ-SW-1193)" as LedgerUrl1193
+Economy623 --> LedgerUrl1193
 
 
 ' REQ-SW-624: Vlada Moje drzave
 component "StateGovernmentTab\n(pokazatelji kabineta, odluke premijera,\nkabinet, resor u bocnom panelu)" as Government624
 component "governmentCabinetUi\n(kabinet, odluke, vremenska linija,\nporedjenje kandidata)" as CabinetUi624
+component "StateTaskOverview (Atlas pokazatelji i precice)" as StateTaskOverview478
+Economy623 --> StateTaskOverview478
+Government624 --> StateTaskOverview478
 StateSection621 --> Government624
 Government624 --> CabinetUi624
 Government624 --> DB : GET government (+ recentDecisions),\nPOST odgovor na odluku, imenovanje, smjernice
@@ -2638,7 +2708,7 @@ StatsKit631 --> ChronArchive631
 
 ' REQ-SW-626: stranica armije
 component "ArmyBanner / ArmyVitals / ArmyAttentionCard\n(popuna, bitke, Sta fali; UI kit)" as ArmyReview626
-component "ArmyOrgChart / ArmyNodePopup\n(NATO, popuna; GameModal side uvijek zatvoriv)" as ArmyStructure626
+component "ArmyOrgChart / ArmySelectedUnitPanel\n(NATO, popuna; izabrana jedinica uz dijagram, REQ-SW-957)" as ArmyStructure626
 component "ArmyWeaponStackTable / ArmyActionMenu\n(jedan meni reda; zabrane akcija)" as ArmyWeapons626
 component "ArmyModalFooter\n(potvrda forme, odustajanje, busy)" as ArmyFooter626
 Army588 --> ArmyReview626
@@ -2666,10 +2736,11 @@ FantasyBuild628 --> HandRaster628
 FantasyBuild628 --> SrebrnoMorePreset628
 SrebrnoMorePreset628 ..> MapCatalog578 : ugradjena mapa (katalog, nova igra, scenario)
 ' REQ-SW-633: kompanije na UI kit
-component "CompaniesView\n(GameTabs traka, ErrorState)" as CompaniesView633
+component "CompaniesView\n(Atlas registar, URL filteri, GameTabs i paneli)" as CompaniesView633
 component "CompanyDetailView\n(DossierHeader + GameTabs; sekcije DataTable)" as CompanyDetail633
 component "IndustryOverview\n(IndustryCompanyCard GamePanel, IndustryRankingTable DataTable)" as IndustryKit633
 component "CompanyGmForms / MarketPolicyEditor / CompanyGoalsEditor\n(GamePanel as=form)" as CompanyForms633
+component "Registar fabrika → dosije grada\n(URL filteri i izbor fabrike)" as AtlasFactories483
 CompaniesView633 --> CompanyDetail633
 CompaniesView633 --> IndustryKit633
 CompanyDetail633 --> CompanyForms633 : GM sekcije Agent / Uredi
@@ -2680,7 +2751,7 @@ component "ArmyProcurementPanel\n(DataTable + ArmyProcurementDetail GamePanel)" 
 component "ObligationsCalendar\n(GamePanel + vremenska linija)" as Calendar634
 MarketView634 --> Calendar634
 ' REQ-SW-635: stranica grada na UI kit
-component "SimulationCityPage\n(DossierHeader + GameTabs 4 kartice)" as CityPage635
+component "SimulationCityPage\n(DossierHeader + GameTabs i povezani paneli 4 kartice)" as CityPage635
 component "CityFactoriesTab / CityUniversitiesTab\n(DataTable + GamePanel Odluke)" as CityTabs635
 component "CityInfrastructureTab\n(StatTile + GamePanel Odluke)" as CityInfra635
 CityPage635 --> CityTabs635
@@ -2810,6 +2881,7 @@ Paper665 --> Status665
 ' REQ-SW-666: ekran obrade poteza
 component "TurnProcessingOverlay\n(pjescani sat; REQ-SW-666)" as Busy666
 Busy666 --> Status665 : processing
+Busy666 --> TurnRefresh577 : zajednicki fokus ekrana poteza (REQ-SW-1190)
 
 ' REQ-SW-697..703: jurisdikcija vlade u egzilu, gerila, okrsaj bez rata, utociste, AI gerile
 package "Vlada u egzilu: jurisdikcija i gerila (REQ-SW-697..703)" {
@@ -2863,15 +2935,15 @@ Peace469 --> PeaceBlock531
 ' REQ-SW-506: limity se skidaju u fazi viska
 component "runSurplusStage\n(lift maxPerCity/Factory/University; REQ-SW-506)" as SurplusCaps506
 
-' REQ-SW-532 / REQ-SW-713: zategnuto i labavo trziste rada
-component "Industry labor tight\n(samo keep_level; REQ-SW-532)" as LaborTight532
+' REQ-SW-1121 / REQ-SW-713: zategnuto i labavo trziste rada
+component "Industry labor tight\n(samo keep_level; REQ-SW-1121)" as LaborTight532
 component "Labor slack\n(nezaposlenost >= 10%; REQ-SW-713)" as LaborSlack713
-component "Premier tuning\n(industrija Cuvar, obrazovanje Razvoj; REQ-SW-532)" as PremierLabor532
+component "Premier tuning\n(industrija Cuvar, obrazovanje Razvoj; REQ-SW-1121)" as PremierLabor532
 component "Premier slack tuning\n(industrija Zaposljavac, infra Cuvar; REQ-SW-713)" as PremierSlack713
-component "Idle pot transfer\n(industrija -> edu; REQ-SW-532;\ninfrastruktura -> industrija/edu iznad rezerve; REQ-SW-749)" as IdlePot532
+component "Idle pot transfer\n(industrija -> edu; REQ-SW-1121;\ninfrastruktura -> industrija/edu iznad rezerve; REQ-SW-749)" as IdlePot532
 component "infrastructureIdlePolicy\n(primaoci, industryNeedsMoney,\ndodatna rezerva, min 10%; REQ-SW-749)" as InfraIdle749
 IdlePot532 --> InfraIdle749
-component "Infra targets formula\n(raise_low/births = f(avg,style); REQ-SW-532)" as InfraFormula532
+component "Infra targets formula\n(raise_low/births = f(avg,style); REQ-SW-1121)" as InfraFormula532
 component "Budget desire slack\n(infra keep-only, invests=false; REQ-SW-713)" as BudgetSlack713
 LaborTight532 --> PremierLabor532
 LaborTight532 --> IdlePot532
@@ -2929,7 +3001,7 @@ StateGoalsDb686 --> StateGoalsGm686
 component "kinControlService + exileControlPolicy\n(AI ili prelazak igraca)" as KinControl706
 component "enableStateFullAi\n(defenseAiBootstrapService)" as FullAi706
 component "exileKinGrowthService + exileKinGrowthPolicy\n(udio rodjenih u jurisdikciji)" as KinGrowth707
-component "KinSupportPanel\n(StatTile pregled + GameTabs: Vlada / Ustanak / Rast)" as KinUi708
+component "KinSupportPanel\n(StatTile pregled + GameTabs sa povezanim panelima: Vlada / Ustanak / Zahtjevi / Rast)" as KinUi708
 KinGovBlock649 --> KinControl706
 KinControl706 --> FullAi706
 KinGrowth707 --> KinBirthBlock650
@@ -3729,4 +3801,250 @@ AlliedUi936 --> AlliedService936 : izbor saveznika, slanje i povratak
 AlliedService936 --> AlliedRepo936 : jedinica, primalac i komandant
 AlliedService936 --> AlliedReturn939 : ručni povratak
 AlliedReturn939 --> AlliedRepo936 : povratak i ishod
+
+' REQ-SW-957: spisak i detalj vojske u varijanti Stab (#477)
+component "SimulationArmiesPage + useSimulationArmies\n(ViewState: ucitavanje, greska + Pokusaj ponovo)" as ArmiesPage957
+component "SimulationArmiesView\n(Oruzane snage: Moje vojske / Sve vojske / Vojske,\nfilter Moje/Sve sa brojem, tabela kao glavni panel)" as ArmiesView957
+component "ArmyBanner\n(putanja Moje vojske > ime, drzava, bitka, popuna, bazni grad,\nNazad na mapu (?from=) / Otvori mapu, Naruci naoruzanje, sazeti pokazatelji)" as ArmyHead957
+component "ArmyStructureView\n(dijagram = glavni panel + ArmySelectedUnitPanel)" as ArmyStructure957
+component "armyScreenUi\n(naslov spiska, filter, putanja, povratak na mapu)" as ArmyScreenUi957
+ArmiesPage957 --> ArmiesView957
+ArmiesView957 --> ArmyScreenUi957
+ArmyHead957 --> ArmyScreenUi957
+component "mapReturnContext" as MapReturn957
+ArmyHead957 ..> MapReturn957 : resolveMapReturnPath (#456)
+ArmyStructure957 ..> ArmyHead957 : ?view=structure&node= (i sa mape, REQ-SW-955)
+
+' REQ-SW-959: glavni meni u Atlasu i smanjeno kretanje (#482)
+component "mainMenuBriefing + settingsMenuUi + motionPreference\n(stanje desnog panela: greska / prva partija / samo GM / posljednja SP-MP;\nTema i Kretanje u Podesavanjima; html[data-motion])" as MenuUi959
+HomePage569 --> MenuUi959
+MenuUi959 --> UiTokens571 : data-motion gasi animacije
+component "scrollToElement\n(pomjeranje iz koda: glatko ili odmah; REQ-SW-1192)" as Scroll1192
+Scroll1192 --> MenuUi959 : isMotionReduced
+
+' REQ-SW-958: ratovi, bitke i ponude mira u varijanti Stab (#476)
+component "SimulationWarsPage / SimulationWarDetailPage / SimulationBattleDetailPage\n(ViewState: ucitavanje, greska + Pokusaj ponovo)" as WarPages958
+component "SimulationWarsView\n(Ratna soba: Ratovi i bitke / Moji ratovi, filter statusa i Svi/Moji\nsa brojem, pretraga, kartice ratova u glavnom panelu)" as WarsView958
+component "WarCommandHead\n(putanja Ratovi i bitke > rat > bitka, strane u bojama,\nstatus kao tekst, Nazad na mapu / Otvori mapu, cinjenice u jednom redu)" as WarHead958
+component "WarDetailHeader / BattleRoomHeader" as WarHeaders958
+component "PeaceNegotiationPanel\n(status + rok Runda N od 6, busy radnje)" as Peace958
+component "warScreenUi\n(naslov, prazan filter, status rata/bitke,\nputanja, carryMapReturn, cinjenice)" as WarScreenUi958
+WarPages958 --> WarsView958
+WarPages958 --> WarHeaders958
+WarHeaders958 --> WarHead958
+WarsView958 --> WarScreenUi958
+WarHeaders958 --> WarScreenUi958
+WarPages958 --> Peace958
+component "mapReturnContext" as MapReturn958
+WarScreenUi958 ..> MapReturn958 : resolveMapReturnPath (#456)
+
+' REQ-SW-960: biblioteka sacuvanih partija i katalog scenarija u rasporedu lista-pregled (#481)
+component "LibraryLayout + LibraryList + LibraryPreview\n(spisak lijevo, glavni panel desno; Enter/dvoklik otvara,\nDelete + potvrda, Esc u meni; karta samo za izabranu stavku)" as Library960
+component "SavedGameDetail / ScenarioDetail\n(naziv, mod, datum, uloga / izvor, drzave, igraci;\nNastavi / Uđi u partiju; Pokreni -> ?map=; Uredi u editoru)" as LibraryDetail960
+component "libraryUi + useSavedGames + useScenarioCatalog\n+ useSettledValue + useDeleteKey" as LibraryUi960
+LoadGame584 --> Library960
+HomePage569 --> Library960 : Ucitaj partiju / Scenariji
+Library960 --> LibraryDetail960
+LibraryDetail960 --> LibraryUi960
+component "ConfirmDialog brisanja (REQ-SW-1186)\nprecice spiska pauzirane; fokus: pokretac ili susjedni red" as LibraryConfirm1186
+Library960 --> LibraryConfirm1186 : Delete / Obrisi
+LibraryUi960 --> DB : GET /simulations, GET /maps, GET /maps/:id
+
+
+' REQ-SW-961: carobnjak nove igre za samostalni i mrezni tok u Atlasu (#479)
+component "CreateSimulationPage (Nacin igre -> Scenarij -> Drzave -> Pregled)\nSamostalna / Mrezna igra + GM Uskoro; ?mode= bez tihog GM-a; ?map= isti izbor nacina igre" as Wizard961
+component "WizardMapStep + WizardScenarioDetail\n(lista-pregled kataloga, ScenarioRow, LibraryPreview)" as WizardScenario961
+component "WizardStatesStep + WizardStateCard + WizardPlayersEditor\n(SP jedna drzava; MP igraci i dodjela; poruka o ponistenom izboru)" as WizardStates961
+component "WizardBriefingStep (FormField ime i godina; sazetak = payload)" as WizardBriefing961
+component "newGameWizardState + newGameSummaryUi + useFieldFocus\n(cuvanje unosa, prenos po imenu drzave, fokus prvog neispravnog polja)" as WizardState961
+NewGame579 --> Wizard961
+Wizard961 --> WizardScenario961
+Wizard961 --> WizardStates961
+Wizard961 --> WizardBriefing961
+Wizard961 --> WizardState961
+WizardScenario961 --> Library960 : isti raspored lista-pregled
+WizardState961 --> DB : GET /maps, GET /maps/:id, POST /simulations (bez novog API-ja)
+component "useNewGameWizard: openingId\n(REQ-SW-1185: vazi samo odgovor za posljednji izbor scenarija)" as WizardOpening1185
+WizardScenario961 --> WizardOpening1185 : izbor / Nazad ponistava raniji zahtjev
+WizardOpening1185 --> WizardState961 : applyScenario + korak Drzave
+component "useNewGameWizard: isSaving\n(REQ-SW-1210: back() i Nazad onemoguceni dok se partija kreira)" as WizardCreate1210
+WizardCreate1210 --> WizardState961 : neuspjeh vraca povratak
+
+
+component "Atlas UN navigacija (#485)\n(lijeve oblasti, paneli, URL)" as UnNavigation485
+UnPage --> UnNavigation485
+UnNavigation485 --> UnResolutionsTab
+
+' REQ-SW-962: izbor igraca i cekaonica prije okvira partije (#480)
+component "SimulationMultiplayerGate\n(iznad GameShell-a: ulaz ili partija)" as Gate962
+component "PartyEntry + PartyEntryFrame (uvijek Atlas)\nucitavanje, greska, SP zauzimanje, izbor igraca, cekaonica" as PartyEntry962
+component "partyEntryUi + useEntryFocus\n(faza ulaza, tekst mjesta i prisustva, fokus pri prelazu)" as EntryUi962
+component "useAutoSeat (SP: zauzmi jednom, greska, ponovi;\nizgubljeno mjesto ceka odluku igraca)" as AutoSeat962
+component "usePolledRecord (spisak mjesta 4 s, cekaonica 2 s;\ngreska zadrzava posljednje stanje)" as Polled962
+component "recordPoller (REQ-SW-1187: jedan zahtjev u letu,\nrazmak poslije zavrsetka, istek 15 s, prekid)" as Poller1187
+Polled962 --> Poller1187
+component "useMultiplayerStatus + useSimulationOwnership\n(stanje 4 s, vlasnistvo na zahtjev, rok 15 / 30 s;\nprekid veze u HUD-u; REQ-SW-1209)" as LiveStatus1209
+MpProvider228 --> LiveStatus1209
+LiveStatus1209 --> Poller1187
+GameShell572 ..> LiveStatus1209 : connectionError -> "Veza je prekinuta"
+Gate962 --> MpProvider228 : ownership, player, lostSeat
+Gate962 --> EntryUi962
+Gate962 --> PartyEntry962 : prije partije
+Gate962 --> GameShell572 : partija
+PartyEntry962 --> SeatPicker583
+PartyEntry962 --> Lobby617
+SeatPicker583 --> Polled962
+Lobby617 --> Polled962 : refresh() potvrdjuje prisustvo prije ulaska;\ngreska zaustavlja ulazak (REQ-SW-1188)
+MpProvider228 --> AutoSeat962
+AutoSeat962 --> SeatClaim583 : claim { force: true }
+
+package "Atlas registri država i gradova (#475)" {
+  component "Registri /states i /cities" as AtlasRegisters475
+  component "DataTable i oznake pristupa" as AtlasTable475
+  component "URL pretraga, filteri, redoslijed i povratak" as AtlasUrl475
+  AtlasRegisters475 --> AtlasTable475
+  AtlasRegisters475 --> AtlasUrl475
+  AtlasUrl475 --> AtlasTable475
+}
+
+component "Diplomatska pošta i Atlas dosije (#484)" as DiplomacyNavigation484
+DiplomacyNavigation484 --> DiplomacyUi371 : fokus ponude i povratni URL
+
+component "Režim prečica (shortcutPreference + useShortcutMode; REQ-SW-1091)" as ShortcutPref490
+component "Fokus pauze i nacrt podrške (usePauseFocus; REQ-SW-1092)" as PauseFocus490
+component "Spotlight i strani modali (useSpotlightHole + useForeignDialogOpen; REQ-SW-1090)" as Spotlight490
+HomePage569 --> ShortcutPref490 : Podešavanja
+GameShell572 --> ShortcutPref490
+PauseMenu572 --> PauseFocus490
+TutorialHost682 --> Spotlight490
+TutorialHost682 --> ShortcutPref490
+
+' REQ-SW-1040: usklađeni nazivi modova u vodiču (#522)
+component "modeGuideUi (vodic po modu: Kako igrati: Samostalna igra / Mrezna igra / GM multiplayer; REQ-SW-1040)" as ModeGuide1040
+Headquarters584 --> ModeGuide1040
+
+' REQ-SW-1080, REQ-SW-1081: statistika i hronika u Atlasu (#489)
+component "SimulationStatisticsPage + StatisticsChartView\n(jedinice, stalna legenda, tastatura, tabela po potezima, URL; REQ-SW-1080)" as StatsAtlas1080
+component "SimulationChroniclePage + useChronicleArchive + ChronicleReaderBar\n(traka citaca, URL ?turn= i filteri, novinski kontrast; REQ-SW-1081)" as ChronicleAtlas1081
+Headquarters584 --> ChronicleAtlas1081 : Otvori hroniku (?turn=)
+component "ChronicleOutsideFilterNote\n(izdanje van filtera, prvi rezultat; REQ-SW-1196, #569)" as ChronicleFilter1196
+ChronicleAtlas1081 --> ChronicleFilter1196 : isOutsideFilter / isArchiveRefreshing
+component "StatisticsStatesPanel\n(pokazatelj i država iz adrese ?metric=, ?state=; REQ-SW-1195, #568)" as StatsStatesAddress1195
+StatsAtlas1080 --> StatsStatesAddress1195 : kartica Države, link reproducira izbor
+
+' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
+package "Editor mapa u Atlasu (#487)" {
+  component "MapEditorTopBar\n(Scenariji / Editor mapa, h1, status tekstom,\nSačuvaj Ctrl+S, Sačuvaj kao novu, Izađi Esc)" as EditorTop1060
+  component "MapEditorNotice\n(prepreka sa radnjom, uspjeh, greška servera)" as EditorNotice1061
+  component "MapEditorToolRail\n(Slojevi mape / Scenario / Provjera,\nstrelice, razlog zaključavanja)" as EditorRail1060
+  component "MapEditorProperties\n(FormField ime, opis, godina; spremnost)" as EditorProps1060
+  component "useMapEditorSave + useMapEditorKeys\n(prepreka prije slanja, Esc blur/izlaz, beforeunload)" as EditorHooks1061
+  component "mapEditorUi.js\n(grupe, fokus, status, Esc, prepreke)" as EditorUi1060
+}
+MapEditor585 --> EditorTop1060
+MapEditor585 --> EditorNotice1061
+MapEditor585 --> EditorRail1060
+MapEditor585 --> EditorProps1060
+MapEditor585 --> EditorHooks1061
+EditorRail1060 --> EditorUi1060
+EditorHooks1061 --> EditorUi1060
+EditorHooks1061 --> MapLibrary585 : POST/PUT /api/maps (format se ne mijenja)
+' REQ-SW-1201: potvrda za Nazad i Naprijed pregledača (#574)
+component "useMapExitGuard + historyExitGuard\n(prijavljen u main.jsx prije rutera, vraćanje na isti unos historije,\njedna potvrda za svaki izlaz; REQ-SW-1201)" as EditorExit1201
+MapEditor585 --> EditorExit1201 : isDirty (potpis unosa igrača)
+' REQ-SW-1202: unos tokom čuvanja (#575)
+component "useMapEditorSession\n(oznaka rada u historiji: poslije POST nova adresa,\nisti montirani editor; REQ-SW-1202)" as EditorSession1202
+MapEditor585 --> EditorSession1202
+EditorHooks1061 --> EditorSession1202 : navigate(replace, editorSession)
+EditorSession1202 --> MapLibrary585 : GET /api/maps/:id (samo novo otvaranje)
+' REQ-SW-1217: čuvanje sa koraka Države sačeka raspored (#590)
+component "useMapDraft.requestLayout + useMapLayoutEditor.layoutStatus\n(ready / computing / failed; radnik javlja i pad;\nčuvanje čeka 'ready'; REQ-SW-1217)" as EditorLayout1217
+EditorHooks1061 --> EditorLayout1217 : requestLayout(true), čeka layoutStatus
+
+' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
+component "militarySpendingStatisticsService + militarySpendingYearModel\n(prethodna godina, vojni rashodi, % BDP-a; REQ-SW-1100..1102)" as MilitarySpending1100
+component "simulationMilitarySpendingRepository\n(simulation_state_turn_expenses, grupa Vojska)" as MilitarySpendingRepo1101
+component "StatisticsMilitarySpendingPanel + militarySpendingUi\n(Pregled: % BDP-a, mil./mlrd. EUR; REQ-SW-1103..1104)" as MilitarySpendingUi1103
+StatsAtlas1080 --> MilitarySpendingUi1103 : kartica Pregled
+MilitarySpendingUi1103 --> MilitarySpending1100 : GET /simulations/:id/statistics (militarySpending)
+MilitarySpending1100 --> MilitarySpendingRepo1101
+' REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)
+component "SimulationMarketPage\n(ucitavanje, greska + Pokusaj ponovo, Nazad na Srediste)" as MarketPage1050
+component "SimulationMarketView + MarketCommandHead\n(Nabavka: Vojni market, Kupujes za, cinjenice kupca;\nGameTabs iznad jednog glavnog panela)" as MarketView1050
+component "MarketTendersTab + TenderList + TenderCard\n(filter U toku / Zavrseni sa brojem, lista i detalj,\nRaspisi tender na zahtjev)" as Tenders1052
+component "MarketNegotiationsTab + NegotiationPanel\n(filter Otvoreni / Zatvoreni, zaglavlje detalja,\nodustajanje uz potvrdu)" as Negotiations1050
+component "ProcurementDetailHead\n(zajednicko zaglavlje: ponuda, tender, pregovor)" as DetailHead1050
+component "marketScreenUi + marketFormValidation + useInvalidFocus\n(cinjenice, statusi, filteri; pragovi kao na serveru, fokus na gresku)" as MarketUi1050
+component "useTenders\n(ucitavanje odvojeno od greske radnje, otkaz uz potvrdu)" as UseTenders1052
+component "useOwnedRecord\n(podatak vezan za kupca ili vojsku, vazi samo\nposljednji odgovor; REQ-SW-1203)" as OwnedRecord1203
+UseTenders1052 --> OwnedRecord1203
+MarketPage1050 --> OwnedRecord1203 : useProcurementMarket
+MarketPage1050 --> MarketView1050
+MarketView1050 --> Tenders1052
+MarketView1050 --> Negotiations1050
+Tenders1052 --> DetailHead1050
+Negotiations1050 --> DetailHead1050
+Tenders1052 --> UseTenders1052
+MarketView1050 --> MarketUi1050
+Tenders1052 --> MarketUi1050
+UseTenders1052 --> MarketUi1050 : /api/simulations/:id/tenders (API se ne mijenja)
+' REQ-SW-1140..1142: vlada u egzilu skrivena iz tabele drzava i statistike za igraca (#547)
+component "shared/game/exileVisibility\n(hidesExileGovernments: samo fogOfWar modovi;\nresolveHiddenExileIds, isHiddenExileState)" as ExileVisibility1140
+component "exileVisibilityRepository\n(loadExileStateIdSet: drzave bez celije mape;\nloadHiddenExileIds: bez igraceve drzave)" as ExileVisibilityRepo1140
+component "exileVisibilityUi\n(listPlayerVisibleStates za tabelu Drzave)" as ExileVisibilityUi1142
+ExileVisibilityRepo1140 --> ExileVisibility1140
+ExileVisibilityUi1142 --> ExileVisibility1140
+StatisticsServiceBlock --> ExileVisibilityRepo1140 : skrivene vlade u egzilu (x-player-id)
+StatisticsPageBlock ..> StatisticsServiceBlock : bez tudjih vlada u egzilu (SP/MP)
+ExileVisibilityRepo1140 --> DB : simulation_maps.holders + simulation_states.player_id
+' REQ-SW-1160 / REQ-SW-1161: hronika ne otkriva vladu u egzilu u vojnim vijestima (#546)
+component "chronicleExileNews\n(neutralizeExileMilitaryEvents: jacanje -> armed_groups_sighted,\nostale vojne vijesti o egzilu se ne objavljuju)" as ExileNews1160
+component "chronicleArmedGroupsTemplates\n(Primijecene naoruzane grupe / Zabiljezen sverc naoruzanja)" as ArmedGroups1161
+ChronService238 --> ExileNews1160 : dogadjaji izdanja + snimak (controlledStateIds, cities)
+ChronEdition240 --> ArmedGroups1161 : armed_groups_sighted
+
+' REQ-SW-1150..1152: magla rata za gerilske jedinice (#544)
+component "shared/map/guerrillaFog\n(hideUnspottedGuerrillas: tuđa gerila samo na istom/susjednom polju\nmoje jedinice ili u mojoj bitki; GUERRILLA_FOG_NOTE)" as GuerrillaFog1150
+Fog616 --> GuerrillaFog1150 : applyFogOfWar prije filtera vidokruga
+FogApi803 ..> GuerrillaFog1150 : GET /map i odgovori naredbi (SP/MP)
+component "MapLegend\n(objašnjenje magle + GUERRILLA_FOG_NOTE)" as GuerrillaLegend1151
+GuerrillaLegend1151 --> GuerrillaFog1150
+' REQ-SW-1170..1173: napad na uočenu gerilsku jedinicu (#545)
+component "shared/movement/guerrillaAttackPolicy\n(resolveGuerrillaAttackMode: bitka u ratu / okršaj jurisdikcije;\nisGuerrillaSpottedBy; resolveGuerrillaPursuitCell)" as GuerrillaAttack1170
+component "guerrillaAttackTargetResolver\n(Napadni gerilu: način napada + uočena meta u SP/MP)" as GuerrillaAttackTarget1170
+component "orderTargetResolver\n(attack na jedinicu sa is_guerrilla)" as OrderTarget1170
+component "movementUnitStep.refreshAttackTarget\n(prati gerilu samo dok je uočena)" as AttackPursuit1171
+component "mapContextMenuUi\n(stavka Napadni gerilu)" as GuerrillaMenu1172
+OrderTarget1170 --> GuerrillaAttackTarget1170
+GuerrillaAttackTarget1170 --> GuerrillaAttack1170
+GuerrillaAttackTarget1170 --> DB : mod partije + aktivne bitke mete
+AttackPursuit1171 --> GuerrillaAttack1170
+GuerrillaAttack1170 --> GuerrillaFog1150 : canSpotGuerrilla
+GuerrillaMenu1172 ..> OrderTarget1170 : POST naredba attack {targetGroupId}
+
+
+' REQ-SW-1130 / REQ-SW-1131 / REQ-SW-1132 / REQ-SW-1133: zavrsna provjera migracije na Politicki atlas (#491)
+component "armyStructureApi.js\n(radnje nad grupama; ponovo izvozi radnje nad naoruzanjem)" as ArmyApi1130
+component "armyWeaponStackApi.js\n(prebacivanje, modernizacija, povlacenje, predlozi)" as WeaponApi1130
+component "armyApiRequest.js\n(API_BASE_URL, parseApiResponse, postArmyAction)" as ArmyRequest1130
+component "continueSimulationUi + tutorialProgressUi\n(stari i ostecen zapis u localStorage -> vazeca vrijednost)" as SavedState1131
+component "resolveActiveSection / resolveEconomyView / resolveUnTab / ...\n(stari ?tab= i ?view= -> vazeci prikaz)" as UrlState1131
+component "ui-tokens.css\n(prefers-reduced-motion i data-motion=reduced za sve elemente)" as Motion1132
+component "memberStanceUi / kinSupportUi / stateCommandUi\n(Vlada drzave umjesto AI u Samostalnoj i Mreznoj igri)" as Copy1133
+ArmyApi1130 --> WeaponApi1130 : export { ... } from
+ArmyApi1130 --> ArmyRequest1130
+WeaponApi1130 --> ArmyRequest1130
+SavedState1131 --> UrlState1131 : partija iz starije verzije
+
+' REQ-SW-1180..1183: depesa o penziji ministra i upozorenje pri imenovanju (#554)
+component "ministerRetirementPolicy (shared)\n(minister_retired, upozorenje <= 3 poteza;\nvijek ostaje ENGINEER_CAREER_TURNS = 40)" as RetirePolicy1180
+component "ministerRetirementRepository\n(depesa drzavi igraca / svakoj drzavi u GM)" as RetireNotice1181
+component "governmentReadService / governmentActionService\n(retirement kandidata i nosilaca, appointment)" as RetireApi1182
+component "CandidatePicker / MinisterSection / CabinetSeatCard /\nCabinetReshuffle (RetirementNote, Penzija za N)" as RetireUi1183
+GovTurn308 --> RetireNotice1181 : upraznjena mjesta penzijom
+RetireNotice1181 --> RetirePolicy1180
+RetireNotice1181 --> OfferAnswer681 : isti obrazac depese (simulation_pending_decisions)
+RetireApi1182 --> RetirePolicy1180
+RetireUi1183 --> RetireApi1182 : GET vlade, POST imenovanja
+OfferUi681 --> RetireNotice1181 : Procitano
 @enduml

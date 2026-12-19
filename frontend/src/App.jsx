@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import AppLayout from './layout/AppLayout';
 import HomePage from './pages/HomePage';
 import UiKitPage from './pages/UiKitPage';
@@ -26,6 +27,8 @@ import SimulationWarsPage from './pages/SimulationWarsPage';
 import SimulationWarDetailPage from './pages/SimulationWarDetailPage';
 import SimulationBattleDetailPage from './pages/SimulationBattleDetailPage';
 import OwnedEntityRoute from './components/multiplayer/OwnedEntityRoute';
+import RouteNotFound from './components/shell/RouteNotFound';
+import { applyUiVariant } from './utils/uiVariant';
 
 function LegacyEconomyRedirect() {
   const { simulationId } = useParams();
@@ -33,6 +36,10 @@ function LegacyEconomyRedirect() {
 }
 
 function App() {
+  const { pathname } = useLocation();
+  // Varijanta Atlas/Stab na korijenu stranice, pa je dijele i portali (modali, fioke, pauza; REQ-SW-951).
+  useLayoutEffect(() => { applyUiVariant(pathname); }, [pathname]);
+
   return (
     <Routes>
       {/* Glavni meni igre je preko cijelog ekrana, bez zaglavlja i bocnog menija (REQ-SW-569). */}
@@ -75,8 +82,10 @@ function App() {
           path="/simulations/:simulationId/wars/:warId/battles/:battleId"
           element={<SimulationBattleDetailPage />}
         />
+        {/* Nepoznata adresa: u partiji povratak u njeno Središte, izvan nje glavni meni (REQ-SW-1197). */}
+        <Route path="/simulations/:simulationId/*" element={<RouteNotFound />} />
+        <Route path="*" element={<RouteNotFound />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

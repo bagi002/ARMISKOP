@@ -102,7 +102,7 @@
 }
 
 .un-textarea:focus {
-  outline: 2px solid rgb(var(--un-accent-deep-rgb) / 0.5);
+  outline: 2px solid var(--ui-focus);
   outline-offset: 1px;
 }
 

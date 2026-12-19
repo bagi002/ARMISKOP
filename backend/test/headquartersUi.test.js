@@ -3,14 +3,11 @@ import assert from 'node:assert/strict';
 import { buildLoadGameEntries, formatLastPlayed, isDeleteKey, sortByLastPlayed } from '../../frontend/src/utils/loadGameUi.js';
 import {
   buildDispatchFeed,
-  buildHeadquartersTiles,
-  buildOpenItems,
-  buildOwnedStateRows,
   buildTopRankings,
-  countOpenItems
+  buildWorldTiles,
+  readCommandSummary
 } from '../../frontend/src/utils/headquartersUi.js';
 import { dismissGuide, isGuideDismissed, resolveModeGuide } from '../../frontend/src/utils/modeGuideUi.js';
-import { isHeadquartersPath } from '../../frontend/src/utils/gameShellUi.js';
 import { MENU_SCREENS, buildMainMenuItems } from '../../frontend/src/utils/mainMenuUi.js';
 
 // Lista partija "Ucitaj partiju" i Stab (REQ-SW-584).
@@ -34,9 +31,9 @@ test('lista partija: najskorije igrana prva, sva cetiri moda i "Nastavi kao" za 
   assert.equal(entries[0].mapLabel, 'Balkan 1950');
   assert.equal(entries[1].continueAs.name, 'Ceca');
   // GM nema sjedista, pa zapamceni broj ne pravi "Nastavi kao".
-  assert.equal(entries[2].actionLabel, 'Ucitaj');
+  assert.equal(entries[2].actionLabel, 'Uđi u partiju');
   assert.equal(entries[2].mapLabel, 'Sopstvena mapa');
-  assert.equal(entries[3].actionLabel, 'Ucitaj');
+  assert.equal(entries[3].actionLabel, 'Uđi u partiju');
   assert.equal(entries[1].dateLabel, 'Jul 298');
 });
 
@@ -67,34 +64,13 @@ const STATES = [
   { id: 99, name: 'UN', isUnEntity: true, startingBudgetEur: 9999, territoryKm2: 0, points: 0 }
 ];
 
-test('plocice Staba: igrac vidi svoje drzave bez dupliranja clanica konfederacije, GM cijeli svijet', () => {
-  const mine = Object.fromEntries(buildHeadquartersTiles(STATES, { ownedIds: [2, 3, 4], warCount: 2 }).map((tile) => [tile.key, tile]));
-  assert.equal(mine.budget.label, 'Moj budzet');
-  assert.match(mine.budget.value, /^800/);
-  assert.match(mine.territory.value, /^300/);
-  assert.equal(mine.army.value, '90');
-  assert.equal(mine.wars.value, '2');
-  assert.equal(mine.wars.tone, 'red');
-  const world = Object.fromEntries(buildHeadquartersTiles(STATES).map((tile) => [tile.key, tile]));
-  assert.equal(world.budget.label, 'Ukupan budzet');
+test('plocice Sredista u GM-u: cijeli svijet bez dupliranja clanica konfederacije i bez UN-a', () => {
+  const world = Object.fromEntries(buildWorldTiles(STATES).map((tile) => [tile.key, tile]));
+  assert.equal(world.budget.label, 'Ukupan budžet');
+  assert.match(world.budget.value, /^1\.800/);
   assert.equal(world.states.value, '4', 'UN se ne broji');
   assert.match(world.territory.value, /^400/);
-});
-
-test('Moja drzava: otvorene stavke sa brojem i odredistem, drzave igraca sa linkom', () => {
-  const summary = { counts: { pendingDecisions: 2, proposalsAwaiting: 1, incomingOffers: 3, peaceOffers: 1 }, wars: [] };
-  const items = buildOpenItems(summary, 7);
-  assert.deepEqual(items.map((item) => [item.key, item.count]), [['decisions', 2], ['proposals', 1], ['offers', 3], ['peace', 1]]);
-  assert.equal(items[3].to, '/simulations/7/wars?tab=peace');
-  assert.equal(items[0].action, 'dispatch');
-  assert.equal(items[1].action, 'inbox');
-  // REQ-SW-661: dolazne ponude otvaraju dosije na Sredistu, ne stranicu Diplomatije.
-  assert.equal(items[2].action, 'inbound-mail');
-  assert.equal(countOpenItems(summary), 7);
-  assert.equal(countOpenItems(null), 0);
-  const rows = buildOwnedStateRows(STATES, [1], 7);
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].to, '/simulations/7/states/1');
+  assert.equal(world.army.value, '140');
 });
 
 test('depese posljednjeg poteza i top liste', () => {
@@ -114,6 +90,11 @@ test('objasnjenje po modu: GM ga nema, SP i MP objasnjavaju potez, bitke, predlo
   assert.deepEqual(keys('single_player'), ['end-turn', 'battles', 'other-states', 'proposals']);
   assert.deepEqual(keys('multiplayer'), ['ready', 'battles', 'proposals', 'other-states']);
   assert.deepEqual(keys('gm_multiplayer'), ['ready', 'battles', 'proposals']);
+  assert.equal(resolveModeGuide('single_player').title, 'Kako igrati: Samostalna igra');
+  assert.equal(resolveModeGuide('multiplayer').title, 'Kako igrati: Mrežna igra');
+  assert.equal(resolveModeGuide('gm_multiplayer').title, 'Kako igrati: GM multiplayer');
+  assert.doesNotMatch(resolveModeGuide('single_player').title, /Single player|Multiplayer/);
+  assert.doesNotMatch(resolveModeGuide('multiplayer').title, /Single player|Multiplayer/);
   assert.doesNotMatch(resolveModeGuide('single_player').items.map((item) => item.text).join(' '), /\bAI\b/);
   assert.doesNotMatch(resolveModeGuide('multiplayer').items.map((item) => item.text).join(' '), /\bAI\b/);
   const previous = globalThis.localStorage;
@@ -129,9 +110,27 @@ test('objasnjenje po modu: GM ga nema, SP i MP objasnjavaju potez, bitke, predlo
   }
 });
 
-test('Stab je jedino mjesto za potez: HUD ga skriva samo na pocetnoj partije', () => {
-  assert.equal(isHeadquartersPath('/simulations/5'), true);
-  assert.equal(isHeadquartersPath('/simulations/5/'), true);
-  assert.equal(isHeadquartersPath('/simulations/5/map'), false);
-  assert.equal(isHeadquartersPath('/simulations'), false);
+
+
+test('sazetak otvorenih stavki razlikuje prvi ulazak, prazan rezultat, gresku i ponovno ucitavanje', () => {
+  const scope = '14:3';
+  const summary = { counts: {}, wars: [] };
+  const loading = { summary: null, summaryError: '', summaryLoading: true };
+
+  assert.deepEqual(readCommandSummary(null, scope, 0), loading);
+  const empty = readCommandSummary({ scope, version: 0, summary, error: '' }, scope, 0);
+  assert.deepEqual(empty, { summary, summaryError: '', summaryLoading: false });
+
+  const failed = { scope, version: 1, summary: null, error: 'Podaci nisu dostupni.' };
+  assert.deepEqual(readCommandSummary(failed, scope, 1), {
+    summary: null, summaryError: failed.error, summaryLoading: false
+  });
+  assert.deepEqual(readCommandSummary(failed, scope, 2), loading);
+  assert.deepEqual(readCommandSummary(failed, '14:4', 1), loading);
+  assert.deepEqual(readCommandSummary(failed, '15:3', 1), loading);
+
+  const refreshed = { counts: { pendingDecisions: 1 }, wars: [] };
+  const ready = readCommandSummary({ scope, version: 2, summary: refreshed, error: '' }, scope, 2);
+  assert.equal(ready.summaryLoading, false);
+  assert.deepEqual(ready.summary, refreshed);
 });

@@ -5,7 +5,7 @@ import { listMovementCities, loadMovementMap, resolveArmyBaseCell } from '../mov
 import { applySecessionUnitSplits, listFederalUnitsOnRepublic } from './secessionUnitSplitRepository.js';
 import { INDEPENDENCE_STATUS } from '../../../../shared/confederation/index.js';
 
-// Po isteku prolaza nezavisnosti (REQ-SW-530): 60% snage (50% + 10 p.p., Issue #322) jedinica ide republici, ostatak se
+// Po isteku prolaza nezavisnosti (REQ-SW-1120): 60% snage (50% + 10 p.p., Issue #322) jedinica ide republici, ostatak se
 // prinudno povlaci na svoju / federalnu teritoriju.
 async function listFederalStateIds(simulationId, confederationStateId) {
   const rows = await all(

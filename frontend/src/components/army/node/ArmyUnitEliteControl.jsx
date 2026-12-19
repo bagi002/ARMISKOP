@@ -19,13 +19,13 @@ function ArmyUnitEliteControl({ unit, isSaving = false, onSetGroupElite, onPullF
       {onPullFromLessElite ? (
         <GameButton disabled={isSaving || isLowest} title={isLowest
             ? 'Redovna jedinica nema manje elitnih od sebe; podigni elitnost'
-            : 'Zamijeni najslabije naoruzanje jacim iz jedinica nize elitnosti; slabije ide njima, komad za komad'} onClick={() => onPullFromLessElite(unit)}
+            : 'Zamijeni najslabije naoružanje jačim iz jedinica niže elitnosti; slabije ide njima, komad za komad'} onClick={() => onPullFromLessElite(unit)}
         >
-          Uzmi jace iz manje elitnih
+          Uzmi jače iz manje elitnih
         </GameButton>
       ) : null}
       <small className="ui-muted">
-        {level === MAX_ELITE_LEVEL ? 'Prva prima novo naoruzanje.' : 'Novo naoruzanje prvo ide elitnijim jedinicama.'}
+        {level === MAX_ELITE_LEVEL ? 'Prva prima novo naoružanje.' : 'Novo naoružanje prvo ide elitnijim jedinicama.'}
       </small>
     </div>
   );

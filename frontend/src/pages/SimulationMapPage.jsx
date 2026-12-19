@@ -3,10 +3,11 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { fetchSimulationMap } from '../api/simulationMapApi';
 import LegacyMapCreator from '../components/map/LegacyMapCreator';
 import SimulationMapView from '../components/map/SimulationMapView';
-import { EmptyState, LoadingState, GameButton, GamePanel } from '../components/ui';
+import { ErrorState, GameButton, GamePanel, LoadingState } from '../components/ui';
 
 // Mapa kao glavni ekran (REQ-SW-586, UI-05): zauzima cijeli prostor ljuske; ime partije je u HUD-u.
-// Klik na grad ili drzavu otvara plutajuci panel (stranica grada je dugme "Otvori grad").
+// Klik na grad ili drzavu otvara desni detalj (stranica grada je dugme "Otvori grad"). Ucitavanje, greska i partija bez mape su
+// zasebna stanja sa ponovnim pokusajem i putem na Srediste (REQ-SW-955).
 function SimulationMapPage() {
   const { simulationId } = useParams();
   const navigate = useNavigate();
@@ -14,34 +15,47 @@ function SimulationMapPage() {
   const [record, setRecord] = useState(null);
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [isLoading, setLoading] = useState(true);
 
   useEffect(() => {
     let isActive = true;
+    setLoading(true);
     fetchSimulationMap(simulationId)
-      .then((mapResponse) => isActive && setRecord(mapResponse))
-      .catch((loadError) => isActive && setError(loadError.message));
+      .then((mapResponse) => {
+        if (!isActive) return;
+        setRecord(mapResponse);
+        setError('');
+      })
+      .catch((loadError) => isActive && setError(loadError.message))
+      .finally(() => isActive && setLoading(false));
     return () => {
       isActive = false;
     };
-  }, [simulationId]);
+  }, [simulationId, attempt]);
 
   if (error) {
     return (
-      <EmptyState title="Mapa nije dostupna" message={error}
-        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
+      <div className="map-page-state" data-tour="page-map">
+        <ErrorState title="Mapa nije učitana" message={error} onRetry={() => setAttempt((value) => value + 1)} isRetrying={isLoading}
+          action={<GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
+      </div>
     );
   }
-  if (!record) return <LoadingState message="Ucitavanje mape..." />;
+  if (!record) return <div className="map-page-state" data-tour="page-map"><LoadingState message="Učitavanje mape…" /></div>;
 
   if (!record.map) {
     return (
-      <GamePanel eyebrow="Mapa" title="Ova partija jos nema mapu" className="map-empty-panel" data-tour="page-map">
+      <GamePanel main title="Ova partija još nema mapu" className="map-empty-panel" data-tour="page-map">
         {isCreating ? (
           <LegacyMapCreator simulationId={simulationId} states={record.states} onCreated={setRecord} />
         ) : (
           <>
-            <p className="map-float-note">Napravi mapu od trenutnih teritorija drzava; drzave rasporedjujes istim alatom kao u editoru mapa.</p>
-            <GameButton variant="primary" onClick={() => setIsCreating(true)}>Napravi mapu</GameButton>
+            <p>Napravi mapu od trenutnih teritorija država. Države raspoređuješ istim alatom kao u editoru mapa.</p>
+            <div className="map-empty-actions">
+              <GameButton variant="primary" onClick={() => setIsCreating(true)}>Napravi mapu</GameButton>
+              <GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>
+            </div>
           </>
         )}
       </GamePanel>
@@ -51,6 +65,7 @@ function SimulationMapPage() {
   return (
     <div className="map-screen" data-tour="page-map">
       <SimulationMapView
+        key={simulationId}
         record={record}
         onBattleSelect={(battle) => navigate(`/simulations/${simulationId}/wars/${battle.warId}/battles/${battle.id}`)}
         simulationId={Number(simulationId)}

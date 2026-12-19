@@ -4,7 +4,7 @@ import StateOwnerChip from '../StateOwnerChip';
 import { formatRelation, relationTone } from '../../utils/diplomacyUi';
 
 // Matrica odnosa svih drzava (REQ-SW-371); bez zapisa odnos je 0.
-function RelationMatrix({ simulationId, states, relations }) {
+function RelationMatrix({ stateHref, states, relations }) {
   const values = useMemo(() => {
     const map = new Map();
     (relations ?? []).forEach((row) => {
@@ -14,14 +14,14 @@ function RelationMatrix({ simulationId, states, relations }) {
     return map;
   }, [relations]);
 
-  if (!states?.length) return <p className="ui-muted">Simulacija nema drzava.</p>;
+  if (!states?.length) return <p className="ui-muted">Simulacija nema država.</p>;
 
   return (
     <div className="diplomacy-matrix-scroll">
       <table className="diplomacy-matrix">
         <thead>
           <tr>
-            <th aria-label="Drzava" />
+            <th aria-label="Država" />
             {states.map((state) => (
               <th key={state.id} title={state.name}><span className="diplomacy-matrix-head">{state.name}</span></th>
             ))}
@@ -31,7 +31,7 @@ function RelationMatrix({ simulationId, states, relations }) {
           {states.map((row) => (
             <tr key={row.id}>
               <th scope="row">
-                <Link to={`/simulations/${simulationId}/states/${row.id}?tab=relations`}>{row.name}</Link> <StateOwnerChip stateId={row.id} />
+                <Link to={stateHref(row.id)}>{row.name}</Link> <StateOwnerChip stateId={row.id} />
                 <span className="ui-muted"> rep. {Math.round(row.reputation)}</span>
               </th>
               {states.map((column) => {

@@ -22,10 +22,10 @@ function writeFlag(key, value) {
 }
 
 // Prikaz mape (REQ-SW-586, REQ-SW-696): legenda, detalji i granice opstina se pamte; gradovi i nacin prikaza vaze do izlaska.
-function useMapViewPreferences() {
-  const [mode, setMode] = useState('states');
-  const [areCitiesVisible, setCitiesVisible] = useState(true);
-  const [areUnitsVisible, setUnitsVisible] = useState(true);
+function useMapViewPreferences(initialView) {
+  const [mode, setMode] = useState(initialView?.mode ?? 'states');
+  const [areCitiesVisible, setCitiesVisible] = useState(initialView?.areCitiesVisible ?? true);
+  const [areUnitsVisible, setUnitsVisible] = useState(initialView?.areUnitsVisible ?? true);
   const [areDetailsVisible, setDetailsVisible] = useState(() => readFlag(DECOR_STORAGE_KEY));
   const [areCityBordersVisible, setCityBordersVisible] = useState(() => readFlag(CITY_BORDERS_STORAGE_KEY, false));
   const [isLegendVisible, setLegendVisible] = useState(() => readFlag(LEGEND_STORAGE_KEY));

@@ -11,7 +11,7 @@ function TerritorialCarrierSelect({ label, participantId, value, field, update, 
     <label>
       {label}
       <select value={value} onChange={(event) => update(field, event.target.value)} disabled={isBusy}>
-        <option value="">Izaberi clanicu</option>
+        <option value="">Izaberi članicu</option>
         {options.map((member) => (
           <option key={member.stateId} value={member.stateId} disabled={member.isEnemy}>
             {member.name}{member.isEnemy ? ' - suprotna strana rata' : ''}
@@ -52,10 +52,10 @@ function TerritoryFields({ draft, update, participants, sides, confederationMemb
   return (
     <>
       <div className="peace-clause-fields">
-        {actor('from', 'Davalac teritorije', 'Clanica koja daje teritoriju')}
-        {actor('to', 'Primalac teritorije', 'Clanica koja prima teritoriju')}
+        {actor('from', 'Davalac teritorije', 'Članica koja daje teritoriju')}
+        {actor('to', 'Primalac teritorije', 'Članica koja prima teritoriju')}
         {draft.selectionMode !== 'cells' ? (
-          <NumberField label="Kolicina" suffix="km2" min="1" value={draft.amountKm2} onChange={(value) => update('amountKm2', value)} isBusy={isBusy} />
+          <NumberField label="Količina" suffix="km2" min="1" value={draft.amountKm2} onChange={(value) => update('amountKm2', value)} isBusy={isBusy} />
         ) : null}
       </div>
       {territoryMap?.map.status === 'ready' ? (
@@ -80,8 +80,8 @@ function TerritoryFields({ draft, update, participants, sides, confederationMemb
 function TerritoryRestorationFields() {
   return (
     <p className="so-note">
-      Sistem ce vratiti neto teritorijalne promene nastale u ovom ratu do potpisivanja, ukljucujuci zavrsene bitke,
-      ranije mirovne prenose i vec priznate zone. Za okupirane zone ovog sporazuma koristi korak Teritorija.
+      Sistem će vratiti neto teritorijalne promjene nastale u ovom ratu do potpisivanja, uključujući završene bitke,
+      ranije mirovne prenose i već priznate zone. Za okupirane zone ovog sporazuma koristi korak Teritorija.
     </p>
   );
 }
@@ -94,7 +94,7 @@ function DemilitarizedZoneFields({ draft, update, territoryMap, isBusy }) {
       </div>
       {territoryMap?.map.status === 'ready'
         ? <PeaceZoneCellPicker draft={draft} update={update} territoryMap={territoryMap} isBusy={isBusy} />
-        : <p className="so-note is-error" role="alert">Demilitarizovana zona zahteva mapu simulacije.</p>}
+        : <p className="so-note is-error" role="alert">Demilitarizovana zona zahtijeva mapu simulacije.</p>}
     </>
   );
 }

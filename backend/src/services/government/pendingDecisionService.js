@@ -14,6 +14,8 @@ import { insertRightsAnswers } from '../../repositories/confederation/rightsAnsw
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { mapStatePlayers } from '../../repositories/simulationPlayerRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
+import { findSimulationEconomyHeader } from '../../repositories/simulationEconomyReadRepository.js';
+import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadStateOrThrow } from '../simulationStateEconomyService.js';
 import { conflictError, notFoundError, WarError } from '../warErrors.js';
@@ -60,8 +62,10 @@ async function getPendingDecisionsRecord(simulationIdValue, stateIdValue) {
 }
 
 // options.player: igrac iz partije sa sjedistima (bez njega se ne filtrira, kao u GM partiji).
+// Samo citanje: bez sinhronizacije gradova (ona pise u bazu i na trzistu je sudarala sa drugim zahtjevima, #608).
 async function getOpenPendingDecisionsForSimulation(simulationIdValue, { player } = {}) {
-  const simulation = await loadEconomySimulation(simulationIdValue);
+  const simulation = await findSimulationEconomyHeader(parsePositiveInteger(simulationIdValue, 'ID simulacije'));
+  if (!simulation) throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
   const turnNumber = await findSimulationTurnNumber(simulation.id);
   const pending = await listOpenPendingDecisions(simulation.id);
   if (player === undefined || player?.isGm) return { turnNumber, pending };

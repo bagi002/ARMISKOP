@@ -1,6 +1,7 @@
 import { all } from '../../config/database.js';
 import { cellAtPoint, cellCenterX, cellCenterY } from '../../../../shared/map/index.js';
 import { RESERVE_ORDER_TYPES, findNearestAllowedCell, resolveEnemyStates } from '../../../../shared/movement/index.js';
+import { resolveGuerrillaAttackTarget } from './guerrillaAttackTargetResolver.js';
 
 // Cilj naredjenja (REQ-SW-347) kao celija mape; greske su poruke za korisnika.
 function orderError(message) {
@@ -66,6 +67,9 @@ async function resolveOrderTarget({ simulationId, context, relations, armyStateI
     if (!targetRow || targetRow.map_cell === null) {
       const cell = landCell(context, payload.targetCell);
       return { target: { cell }, cell };
+    }
+    if (Number(targetRow.is_guerrilla) === 1) {
+      return resolveGuerrillaAttackTarget({ simulationId, context, relations, armyStateId, targetRow, rows });
     }
     if (!enemies.has(Number(targetRow.state_id))) throw orderError('Napasti se moze samo jedinica drzave sa kojom je rat.');
     return { target: { groupId: Number(targetRow.id), cell: Number(targetRow.map_cell) }, cell: Number(targetRow.map_cell) };

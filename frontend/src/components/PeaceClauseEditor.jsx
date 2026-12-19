@@ -67,7 +67,7 @@ function PeaceClauseEditor({ clauses, participants, sides, confederationMembers,
           ))}
         </select>
       </label>
-      {selectedOption ? <p className="peace-clause-effect"><strong>Posledica:</strong> {selectedOption.effect}</p> : null}
+      {selectedOption ? <p className="peace-clause-effect"><strong>Posljedica:</strong> {selectedOption.effect}</p> : null}
 
       <PeaceClauseFields
         draft={draft}

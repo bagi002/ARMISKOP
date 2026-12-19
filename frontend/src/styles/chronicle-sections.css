@@ -16,7 +16,7 @@
 }
 
 .paper-brief-tag {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--ui-font-body);
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -134,17 +134,17 @@
 }
 
 .chronicle-timeline-item:hover .chronicle-timeline-body strong { color: var(--ui-gold); }
-.chronicle-timeline-item:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 2px; }
+.chronicle-timeline-item:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 .chronicle-timeline li.is-active .chronicle-timeline-body { background: var(--ui-surface-selected); }
 
 .chronicle-timeline-when { display: grid; gap: 2px; }
 .chronicle-timeline-when b {
-  font: 600 0.82rem var(--ui-font-mono);
+  font: 600 0.82rem var(--ui-font-mono); font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ui-gold);
 }
-.chronicle-timeline-when small { color: var(--ui-dim); font: 11px var(--ui-font-mono); }
+.chronicle-timeline-when small { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 
 .chronicle-timeline-body {
   display: grid;
@@ -156,13 +156,33 @@
 .chronicle-timeline-body strong { font-weight: 600; }
 .chronicle-match { color: var(--ui-dim); font-size: 0.78rem; }
 
-/* Novine su namjeran kontrast: papir u tamnom okviru sa zasjecenim uglovima. */
+/* Novine su namjeran kontrast: papir u okviru Atlasa, sa trakom čitača iznad (REQ-SW-1081). */
 .chronicle-reader {
+  display: grid;
+  gap: var(--ui-space-2);
+  min-width: 0;
   padding: 0.6rem;
   background: var(--ui-surface);
   border: 1px solid var(--ui-line);
-  clip-path: polygon(var(--ui-chamfer) 0, 100% 0, 100% calc(100% - var(--ui-chamfer)), calc(100% - var(--ui-chamfer)) 100%, 0 100%, 0 var(--ui-chamfer));
 }
+
+.chronicle-reader-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  padding: 0.15rem 0.2rem;
+}
+
+.chronicle-reader-title { margin: 0; color: var(--ui-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chronicle-reader-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.chronicle-outside-filter {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-2);
+  padding: 0.4rem 0.6rem; color: var(--ui-ink); background: var(--ui-surface-raised); border-left: 3px solid var(--ui-gold);
+}
+.chronicle-outside-filter p { margin: 0; }
+.paper-section-link:focus-visible { outline: 2px solid var(--paper-info); outline-offset: 2px; }
 
 @media (max-width: 860px) {
   .chronicle-archive-layout { grid-template-columns: 1fr; }

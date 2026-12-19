@@ -22,7 +22,7 @@ function CompanyBusinessPanel({ company, turns, title = 'Poslovanje kompanije', 
       {summary ? (
         <dl className="procurement-variant-facts">
           <div><dt>Novac sada</dt><dd>{formatRoundedCurrency(summary.cashNow)}</dd></div>
-          <div><dt>Promena novca</dt><dd className={summary.cashChange < 0 ? 'procurement-negative' : ''}>{signedMoney(summary.cashChange)}</dd></div>
+          <div><dt>Promjena novca</dt><dd className={summary.cashChange < 0 ? 'procurement-negative' : ''}>{signedMoney(summary.cashChange)}</dd></div>
           <div><dt>Prihod ukupno</dt><dd>{formatRoundedCurrency(summary.revenueTotal)}</dd></div>
           <div><dt>Rashodi ukupno</dt><dd>{formatRoundedCurrency(summary.expensesTotal)}</dd></div>
           <div><dt>Neto tok ukupno</dt><dd className={summary.netTotal < 0 ? 'procurement-negative' : ''}>{signedMoney(summary.netTotal)}</dd></div>
@@ -34,7 +34,7 @@ function CompanyBusinessPanel({ company, turns, title = 'Poslovanje kompanije', 
           <div><dt>Kredit sada</dt><dd className={summary.creditNow > 0 ? 'procurement-negative' : ''}>{formatRoundedCurrency(summary.creditNow)}</dd></div>
         </dl>
       ) : null}
-      <p className="so-note">Novac i kredit su stanje na kraju poteza iz knjige firme; prihod, rashodi i neto tok su tokovi poteza (neto tok ne racuna kredit ni GM intervencije).</p>
+      <p className="so-note">Novac i kredit su stanje na kraju poteza iz knjige firme; prihod, rashodi i neto tok su tokovi poteza (neto tok ne računa kredit ni GM intervencije).</p>
       <StatisticsSeriesPicker items={MONEY_LINES} selectedIds={selectedIds} onChange={setSelectedIds} />
       <StatisticsLineChart
         turns={turns}

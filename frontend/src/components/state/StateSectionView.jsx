@@ -4,8 +4,6 @@ import StateGuerrillaPanel from '../StateGuerrillaPanel';
 import StateGovernmentTab from '../government/StateGovernmentTab';
 import StateRelationsTab from '../diplomacy/StateRelationsTab';
 import ConfederationDissolutionCard from '../confederation/ConfederationDissolutionCard';
-import { findSectionGroup } from '../../utils/stateSectionsUi';
-import { SectionHeader } from '../ui';
 import AlliedDeploymentsCard from './AlliedDeploymentsCard';
 import StateCitiesTab from './StateCitiesTab';
 import StateFactoriesTab from './StateFactoriesTab';
@@ -16,16 +14,15 @@ import StateOverviewTab from './StateOverviewTab';
 import StatePeopleTab from './StatePeopleTab';
 
 const SECTION_DESCRIPTIONS = Object.freeze({
-  overview: 'Sta ceka tvoju odluku i kako drzava stoji.',
-  uprising: 'Drzava nema teritoriju; gerila se sprema, a ustankom vraca gradove.',
-  economy: 'Novac drzave: obracun, budzeti, krediti i obaveze.',
+  uprising: 'Država nema teritoriju; gerila se sprema, a ustankom vraća gradove.',
+  economy: 'Novac države: obračun, budžeti, krediti i obaveze.',
   government: 'Premijer, ministri i odluke vlade.',
-  people: 'Stanovnistvo, zaposlenost, nacionalnosti i obrazovanje.',
-  cities: 'Gradovi drzave, njihova infrastruktura i okupacija.',
+  people: 'Stanovništvo, zaposlenost, nacionalnosti i obrazovanje.',
+  cities: 'Gradovi države, njihova infrastruktura i okupacija.',
   factories: 'Fabrike, nivoi i iskustvo.',
   manage: 'Grupna ulaganja, glavni grad i odluke o teritoriji.',
-  armies: 'Ministarstvo odbrane: vojske, snaga i budzeti.',
-  relations: 'Odnosi sa drugim drzavama i sporazumi.'
+  armies: 'Ministarstvo odbrane: vojske, snaga i budžeti.',
+  relations: 'Odnosi sa drugim državama i sporazumi.'
 });
 
 function renderContent(sectionKey, props) {
@@ -72,15 +69,16 @@ function renderContent(sectionKey, props) {
   }
 }
 
-// Sadrzaj izabrane sekcije u zajednickom okviru (REQ-SW-621): grupa i naslov, opis ili upozorenje sekcije.
-// Sekcije prate raspored pokazatelji -> odluke -> izvjestaj (taskovi 33-36).
+// Sadržaj izabrane sekcije u zajedničkom okviru (REQ-SW-621, REQ-SW-956): opis ili upozorenje sekcije; Pregled ga
+// nema, jer odmah počinje listom odluka. Naslov sekcije je aktivna stavka navigacije, pa je h2 samo za čitač ekrana.
 function StateSectionView({ section, ...props }) {
-  const group = findSectionGroup(section);
   return (
     <section className="sc-section" aria-labelledby={`sc-section-${section.key}`}>
-      <div id={`sc-section-${section.key}`} className="sc-section-head">
-        <SectionHeader as="h2" eyebrow={group?.label} title={section.label}
-          description={section.alert ? `! ${section.alert}` : SECTION_DESCRIPTIONS[section.key]} />
+      <div className="sc-section-head">
+        <h2 id={`sc-section-${section.key}`} className="visually-hidden">{section.label}</h2>
+        {section.key === 'overview' ? null : (
+          <p className={section.alert ? 'is-alert' : undefined}>{section.alert ? `! ${section.alert}` : SECTION_DESCRIPTIONS[section.key]}</p>
+        )}
       </div>
       {renderContent(section.key, props)}
     </section>

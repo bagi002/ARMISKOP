@@ -21,21 +21,21 @@ function ConfederationMembersEditor({ memberBudgets, availableMemberStates, isBu
       <div className="members-editor-header">
         <h3>Članice konfederacije</h3>
         <GameButton onClick={handleAddMember} disabled={isBusy}>
-          Dodaj clanicu
+          Dodaj članicu
         </GameButton>
       </div>
 
-      {memberBudgets.length === 0 ? <p className="ui-muted">Konfederacija trenutno nema clanice.</p> : null}
+      {memberBudgets.length === 0 ? <p className="ui-muted">Konfederacija trenutno nema članice.</p> : null}
 
       {memberBudgets.map((memberDraft, index) => (
         <div className="member-budget-row" key={`member-${index}`}>
           <label>
-            Drzava clanica
+            Država članica
             <select
               value={memberDraft.stateId}
               onChange={(event) => handleMemberChange(index, 'stateId', event.target.value)}
             >
-              <option value="">Izaberi drzavu</option>
+              <option value="">Izaberi državu</option>
               {availableMemberStates.map((state) => (
                 <option key={state.id} value={state.id}>
                   {state.name}

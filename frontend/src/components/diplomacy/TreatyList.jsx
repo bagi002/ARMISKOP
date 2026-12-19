@@ -8,6 +8,7 @@ function TreatyList({ treaties, names, access, busy, onCancelAlliance, actingSta
   return (
     <ul className="diplomacy-list">
       {treaties.map((treaty) => {
+        const hasNotice = treaty.status === 'active' && treaty.noticeTurn != null;
         const cancelBy = resolveTreatyCancelState(treaty, access, actingStateId);
         return (
           <li key={treaty.id} className={`diplomacy-item status-${treaty.status}`}>
@@ -17,7 +18,9 @@ function TreatyList({ treaties, names, access, busy, onCancelAlliance, actingSta
               <span className="ui-muted">{describeTreaty(treaty, names)}</span>
             </div>
             <div className="diplomacy-item-side">
-              <Chip tone={resolveTreatyTone(treaty.status)}>{TREATY_STATUS_LABELS[treaty.status] ?? treaty.status}</Chip>
+              <Chip tone={hasNotice ? 'gold' : resolveTreatyTone(treaty.status)}>
+                {hasNotice ? 'Najavljen raskid' : TREATY_STATUS_LABELS[treaty.status] ?? treaty.status}
+              </Chip>
               {cancelBy !== null ? (
                 <GameButton size="small" variant="danger" disabled={busy} onClick={() => onCancelAlliance(treaty, cancelBy)}>Najavi raskid</GameButton>
               ) : null}

@@ -9,19 +9,19 @@ function ArmyPurchaseDistribution({ group, distribution, quantity, category }) {
   const overflow = distribution.overflowQuantity ?? 0;
   return (
     <details className="army-purchase-disclosure" open>
-      <summary>Raspodela po jedinicama <span>{distribution.totalAssignedQuantity} / {quantity} kom.</span></summary>
+      <summary>Raspodjela po jedinicama <span>{distribution.totalAssignedQuantity} / {quantity} kom.</span></summary>
       <ArmyHoldingDistributionPreview unitGroups={distribution.unitGroups} distributionPlan={distribution.distributionPlan}
         editable onQuantityChange={distribution.updateUnitQuantity} onResetEvenDistribution={distribution.resetEvenDistribution}
         distributionTemplates={holdingDistributionTemplateOptions} onApplyDistributionTemplate={distribution.applyDistributionTemplate}
         existingCategoryLabel={categoryLabel(category)} showUnitPoints showUnitRoom
         totalAssignedQuantity={distribution.totalAssignedQuantity + overflow} totalQuantity={quantity}
         introMessage={distribution.isAutomatic
-          ? 'Po slobodnom mjestu u formacijskim tablicama; tacna raspodjela racuna se pri isporuci. Rucna izmjena vazi kako je upisana.'
-          : 'Rucna raspodjela. Jedinica bez mjesta pri isporuci salje visak u Rezervu.'}
+          ? 'Po slobodnom mjestu u formacijskim tablicama; tačna raspodjela računa se pri isporuči. Ručna izmjena važi kako je upisana.'
+          : 'Ručna raspodjela. Jedinica bez mjesta pri isporuči šalje višak u Rezervu.'}
         emptyMessage="Holding nema jedinice. Izaberi drugo odrediste ili dodaj jedinice." />
       {overflow > 0 ? (
         <p className="form-message warning">
-          Jedinice ispod ovog cvora nemaju mjesta za {overflow.toLocaleString('sr-RS')} kom ({categoryLabel(category)}); to ide u Rezervu.
+          Jedinice ispod ovog čvora nemaju mjesta za {overflow.toLocaleString('sr-RS')} kom ({categoryLabel(category)}); to ide u Rezervu.
         </p>
       ) : null}
     </details>

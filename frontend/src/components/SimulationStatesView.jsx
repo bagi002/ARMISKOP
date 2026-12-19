@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { createSimulationStateBudgetTransfer } from '../api/simulationsApi';
 import { statePath } from '../utils/cityEconomyUi';
-import PageHero from './PageHero';
+import { withReturnPath } from '../utils/cityReturnPath';
+import { withParam } from '../utils/engineerFilters';
+import { matchesDirectoryQuery } from '../utils/atlasDirectoryUi';
+import { listPlayerVisibleStates } from '../utils/exileVisibilityUi';
 import StateBudgetTransferModal from './StateBudgetTransferModal';
 import StateBudgetTransfersPanel from './StateBudgetTransfersPanel';
 import SimulationStatesTable from './SimulationStatesTable';
@@ -11,15 +14,14 @@ import { buildStateDebtSummaries, findStateDebtSummaryByStateId } from '../utils
 import { validateStateBudgetTransferDraft } from '../utils/stateBudgetTransfersUi';
 import { createEditStateDraft, createEmptyStateDraft } from '../utils/simulationStatesUi';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import { GameButton, LockedAction } from './ui';
+import { GameButton, GamePanel, LockedAction, SectionHeader, StatTile } from './ui';
 import { announceProposal } from '../utils/multiplayerSeat';
-import { buildSimulationCrumbs } from '../utils/simulationNavigation';
 
 function SimulationStatesView({
   simulation,
   simulationId,
-  sortedStates,
-  sortConfig,
+  searchParams,
+  setSearchParams,
   isCreateModalOpen,
   stateToEdit,
   createMemberOptions,
@@ -27,7 +29,6 @@ function SimulationStatesView({
   isSaving,
   isDeleting,
   modalError,
-  onSortChange,
   onOpenCreate,
   onCloseModals,
   onStateSelect,
@@ -37,14 +38,21 @@ function SimulationStatesView({
   onSimulationChange
 }) {
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const multiplayer = useMultiplayer();
+  const { mode, ownsState } = multiplayer;
+  const states = useMemo(() => listPlayerVisibleStates(simulation.states, { mode, ownsState }), [simulation.states, mode, ownsState]);
+  const query = searchParams.get('q') ?? '';
+  const visibleStates = useMemo(() => states.filter((state) => matchesDirectoryQuery(query, state.name, state.confederationName)), [states, query]);
+  const detailPath = (state) => withReturnPath(statePath(simulationId, state.id), pathname + search);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [isTransferSubmitting, setIsTransferSubmitting] = useState(false);
   const [transferError, setTransferError] = useState('');
-  const confederationCount = sortedStates.filter((state) => state.isConfederation).length;
-  const memberStatesCount = sortedStates.filter((state) => !state.isConfederation && Boolean(state.confederationId)).length;
+  const confederationCount = states.filter((state) => state.isConfederation).length;
+  const memberStatesCount = states.filter((state) => !state.isConfederation && Boolean(state.confederationId)).length;
   const transferRows = simulation.stateBudgetTransfers ?? [];
-  const stateDebtSummaries = useMemo(() => buildStateDebtSummaries(sortedStates, transferRows), [sortedStates, transferRows]);
+  const allStates = simulation.states ?? [];
+  const stateDebtSummaries = useMemo(() => buildStateDebtSummaries(allStates, transferRows), [allStates, transferRows]);
   const selectedStateDebtSummary = useMemo(
     () => findStateDebtSummaryByStateId(stateDebtSummaries, stateToEdit?.id),
     [stateDebtSummaries, stateToEdit?.id]
@@ -73,73 +81,59 @@ function SimulationStatesView({
   };
 
   return (
-    <div className="simulation-home-layout">
-      <div className="simulation-main-content">
-        <PageHero
-          title="Drzave"
-          crumbs={buildSimulationCrumbs(simulationId, simulation.name, 'states')}
-          description={
-            multiplayer.usesSeats
-              ? 'Klik na svoju drzavu otvara Moju drzavu; klik na tudju otvara diplomatski pregled (odnosi, ugovori, snaga).'
-              : 'Pregled svih drzava i konfederacija. Klik na red otvara stranicu drzave; dugme Uredi menja podatke (GM).'
-          }
-          titleAction={
-            <div className="states-hero-actions">
-              <GameButton onClick={() => {
-                  setTransferError('');
-                  setIsTransferModalOpen(true);
-                }}
-              >
-                Transfer budzeta
-              </GameButton>
-              {multiplayer.canUseGmTools ? (
-                <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj drzavu</GameButton>
-              ) : <LockedAction size="normal">Kreiraj drzavu</LockedAction>}
-            </div>
-          }
-        />
-
-        <section className="panel-card states-overview-card">
-          <div className="states-toolbar">
-            <p className="ui-muted">
-              Ukupno drzava: <strong>{sortedStates.length}</strong>
-            </p>
-            <p className="ui-muted">
-              Konfederacija: <strong>{confederationCount}</strong>
-            </p>
-            <p className="ui-muted">
-              Clanica konfederacija: <strong>{memberStatesCount}</strong>
-            </p>
+    <div className="dossier-page">
+      <SectionHeader as="h1"
+        title="Države"
+        description={
+          multiplayer.usesSeats
+            ? 'Svoje države otvaraš za upravljanje. Za ostale je dostupan diplomatski pregled.'
+            : 'Pregled država i konfederacija u partiji.'
+        }
+        actions={
+          <div className="states-hero-actions">
+            <GameButton onClick={() => {
+                setTransferError('');
+                setIsTransferModalOpen(true);
+              }}
+            >
+              Transfer budžeta
+            </GameButton>
+            {multiplayer.canUseGmTools ? (
+              <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj državu</GameButton>
+            ) : <LockedAction size="normal">Kreiraj državu</LockedAction>}
           </div>
+        }
+      />
 
-          <div className="states-legend">
-            <span className="state-badge confederation-affiliation">Konfederacija</span>
-            <span className="state-badge ai-governed">AI</span>
-            <p className="ui-muted">
-              Tag konfederacije i njenih clanica je iste boje. Oznaka AI = premijer i ministri imaju sve opcije ukljucene.
-            </p>
-          </div>
-
-          <SimulationStatesTable
-            states={sortedStates}
-            sortConfig={sortConfig}
-            onSortChange={onSortChange}
-            onStateOpen={(state) => navigate(statePath(simulationId, state.id))}
-          />
-        </section>
-
-        <StateBudgetTransfersPanel
-          transfers={transferRows}
-          debtSummaries={stateDebtSummaries}
-          onDebtStateSelect={(stateId) => {
-            const selectedState = sortedStates.find((state) => Number(state.id) === Number(stateId));
-
-            if (selectedState && multiplayer.canUseGmTools) {
-              onStateSelect(selectedState);
-            }
-          }}
-        />
+      <div className="dossier-tiles">
+        <StatTile label="Države" value={states.length} />
+        <StatTile label="Konfederacije" value={confederationCount} />
+        <StatTile label="Članice konfederacija" value={memberStatesCount} />
       </div>
+      <GamePanel chamfered={false}>
+        <div className="dossier-toolbar">
+          <input type="search" className="dossier-search" aria-label="Pretraga država"
+            placeholder="Traži državu ili konfederaciju" value={query}
+            onChange={(event) => setSearchParams((current) => withParam(current, 'q', event.target.value), { replace: true })} />
+          <span className="dossier-count" role="status">{visibleStates.length} od {states.length} država</span>
+        </div>
+        <SimulationStatesTable
+          states={visibleStates} allStates={states} searchParams={searchParams} setSearchParams={setSearchParams}
+          detailPath={detailPath} onStateOpen={(state) => navigate(detailPath(state))}
+        />
+      </GamePanel>
+
+      <StateBudgetTransfersPanel
+        transfers={transferRows}
+        debtSummaries={stateDebtSummaries}
+        onDebtStateSelect={(stateId) => {
+          const selectedState = allStates.find((state) => Number(state.id) === Number(stateId));
+
+          if (selectedState && multiplayer.canUseGmTools) {
+            onStateSelect(selectedState);
+          }
+        }}
+      />
 
       <StateEditorModal
         isOpen={isCreateModalOpen}
@@ -171,8 +165,8 @@ function SimulationStatesView({
 
       <StateBudgetTransferModal
         isOpen={isTransferModalOpen}
-        states={sortedStates}
-        senderStates={sortedStates.filter((state) => multiplayer.ownsState(state.id))}
+        states={allStates}
+        senderStates={allStates.filter((state) => multiplayer.ownsState(state.id))}
         isSubmitting={isTransferSubmitting}
         errorMessage={transferError}
         onClose={() => {

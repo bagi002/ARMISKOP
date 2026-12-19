@@ -1,57 +1,45 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useMemo } from 'react';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { fetchSimulationEconomy } from '../api/simulationEconomyApi';
+import { CityReturnProvider } from '../context/ConfederationViewContext';
+import { matchesDirectoryQuery } from '../utils/atlasDirectoryUi';
+import { withParam } from '../utils/engineerFilters';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { EmptyState, LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../components/ui';
 import SimulationCitiesTable from '../components/SimulationCitiesTable';
+import LoadFailureState from '../components/LoadFailureState';
+import useRetryableRecord from '../hooks/useRetryableRecord';
 import { formatPercent, formatPopulation, statePath } from '../utils/cityEconomyUi';
 import { matchesStateFilter, resolveStateFilterIds, stateFilterLabel } from '../utils/stateFilterUi';
-
-function matchesQuery(city, query) {
-  return !query
-    || city.name.toLocaleLowerCase('sr').includes(query)
-    || String(city.stateName ?? '').toLocaleLowerCase('sr').includes(query);
-}
 
 function SimulationCitiesPage() {
   const { simulationId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { ownsState, ownsCityState, usesSeats } = useMultiplayer();
-  const [record, setRecord] = useState(null);
-  const [error, setError] = useState('');
-  const [query, setQuery] = useState('');
+  const { pathname, search } = useLocation();
+  const { ownsCityState, usesSeats } = useMultiplayer();
+  const { record, error, isLoading, reload } = useRetryableRecord(() => fetchSimulationEconomy(simulationId), simulationId);
+  const query = searchParams.get('q') ?? '';
   const stateFilter = searchParams.get('state') ?? '';
   const mineOnly = searchParams.get('mine') === '1';
 
-  useEffect(() => {
-    let isActive = true;
-    fetchSimulationEconomy(simulationId)
-      .then((response) => isActive && setRecord(response))
-      .catch((loadError) => isActive && setError(loadError.message));
-    return () => {
-      isActive = false;
-    };
-  }, [simulationId]);
-
   const cities = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase('sr');
     const stateIds = resolveStateFilterIds(record?.states, stateFilter);
     return (record?.cities ?? []).filter((city) => (
       (!mineOnly || ownsCityState(city.stateId))
       && matchesStateFilter(stateIds, city.stateId)
-      && matchesQuery(city, normalizedQuery)
+      && matchesDirectoryQuery(query, city.name, city.stateName)
     ));
   }, [record, query, stateFilter, mineOnly, ownsCityState]);
 
   if (error) {
     return (
-      <EmptyState title="Gradovi nisu dostupni" message={error}
-        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
+      <LoadFailureState error={error} texts={{ failed: { title: 'Gradovi nisu učitani' } }} onRetry={reload} isRetrying={isLoading}
+        action={<GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
     );
   }
 
   if (!record) {
-    return <LoadingState message="Ucitavanje gradova..." />;
+    return <LoadingState message="Učitavanje gradova…" />;
   }
 
   const selectedState = record.states.find((state) => String(state.id) === stateFilter);
@@ -75,10 +63,10 @@ function SimulationCitiesPage() {
         title={mineOnly ? 'Moji gradovi' : 'Gradovi'}
         as="h1"
         description={mineOnly
-          ? 'Gradovi tvojih drzava. Klik bira grad, drugi klik (ili Enter) otvara upravljanje.'
+          ? 'Gradovi tvojih država. Klik bira grad, drugi klik (ili Enter) otvara upravljanje.'
           : usesSeats
-            ? 'Svi gradovi u partiji. Svoje otvaras; tudji su u listi za pregled.'
-            : 'Klik bira grad, drugi klik (ili Enter) otvara upravljanje gradom; klik na drzavu otvara njenu stranicu.'}
+            ? 'Svi gradovi u partiji. Svoje otvaraš; tuđi su u listi za pregled.'
+            : 'Klik bira grad, drugi klik (ili Enter) otvara upravljanje gradom; klik na državu otvara njenu stranicu.'}
         actions={usesSeats ? (
           <div className="armies-filter" role="group" aria-label="Filter gradova">
             <GameButton size="small" variant={mineOnly ? 'ghost' : 'secondary'} onClick={() => setMineFilter(false)}>Svi</GameButton>
@@ -92,31 +80,32 @@ function SimulationCitiesPage() {
         <StatTile label="Nezaposlenost" value={formatPercent(record.world.unemploymentPercent)} />
       </div>
       {!record.simulation.hasMap ? (
-        <EmptyState title="Partija jos nema mapu" message="Gradovi se postavljaju na mapu. Napravi mapu i gradovi ce se automatski generisati."
+        <EmptyState title="Partija još nema mapu" message="Gradovi se postavljaju na mapu. Napravi mapu i gradovi će se automatski generisati."
           action={<GameButton variant="primary" to={`/simulations/${simulationId}/map`}>Idi na mapu</GameButton>} />
       ) : (
         <GamePanel chamfered={false} className="dossier-table-panel">
           <div className="dossier-toolbar">
-            <input type="search" className="dossier-search" value={query} onChange={(event) => setQuery(event.target.value)}
-              placeholder="Pretrazi po imenu grada ili drzave" aria-label="Pretraga gradova" />
-            <select className="dossier-select" value={stateFilter} aria-label="Filter po drzavi"
+            <input type="search" className="dossier-search" value={query} onChange={(event) => setSearchParams((current) => withParam(current, 'q', event.target.value), { replace: true })}
+              placeholder="Pretraži po imenu grada ili države…" aria-label="Pretraga gradova" />
+            <select className="dossier-select" value={stateFilter} aria-label="Filter po državi"
               onChange={(event) => {
                 const next = new URLSearchParams(searchParams);
                 if (event.target.value) next.set('state', event.target.value);
                 else next.delete('state');
                 setSearchParams(next);
               }}>
-              <option value="">Sve drzave</option>
+              <option value="">Sve države</option>
               {record.states.map((state) => <option key={state.id} value={state.id}>{stateFilterLabel(state)}</option>)}
             </select>
-            {selectedState ? <GameButton variant="ghost" size="small" to={statePath(simulationId, selectedState.id)}>Stranica drzave</GameButton> : null}
-            <span className="dossier-count">{countLabel}</span>
+            {selectedState ? <GameButton variant="ghost" size="small" to={statePath(simulationId, selectedState.id)}>Stranica države</GameButton> : null}
+            <span className="dossier-count" role="status">{countLabel}</span>
           </div>
-          <SimulationCitiesTable
-            simulationId={simulationId}
-            cities={cities}
-            emptyText={mineOnly ? 'Nijedan tvoj grad ne odgovara filterima.' : 'Nijedan grad ne odgovara pretrazi.'}
-          />
+          <CityReturnProvider returnTo={pathname + search}>
+            <SimulationCitiesTable
+              simulationId={simulationId} cities={cities} rememberOrder
+              emptyText={mineOnly ? 'Nijedan tvoj grad ne odgovara filterima.' : 'Nijedan grad ne odgovara pretrazi.'}
+            />
+          </CityReturnProvider>
         </GamePanel>
       )}
     </div>

@@ -17,15 +17,15 @@ function validateStateBudgetTransferDraft(draft) {
   const toStateId = Number(draft.toStateId);
 
   if (!Number.isInteger(fromStateId) || fromStateId <= 0) {
-    return 'Izaberi drzavu posiljaoca.';
+    return 'Izaberi državu pošiljaoca.';
   }
 
   if (!Number.isInteger(toStateId) || toStateId <= 0) {
-    return 'Izaberi drzavu primaoca.';
+    return 'Izaberi državu primaoca.';
   }
 
   if (fromStateId === toStateId) {
-    return 'Drzava posiljalac i primalac ne mogu biti isti.';
+    return 'Država pošiljalac i primalac ne mogu biti isti.';
   }
 
   const amount = Number(draft.amount);
@@ -35,7 +35,7 @@ function validateStateBudgetTransferDraft(draft) {
   }
 
   if (draft.mode !== 'grant' && draft.mode !== 'credit') {
-    return 'Rezim transfera mora biti grant ili credit.';
+    return 'Režim transfera mora biti grant ili credit.';
   }
 
   if (draft.mode === 'credit') {
@@ -43,11 +43,11 @@ function validateStateBudgetTransferDraft(draft) {
     const installmentCount = Number(draft.installmentCount);
 
     if (!Number.isFinite(interestPercent) || interestPercent < 0 || interestPercent > 1000) {
-      return 'Kamata mora biti broj izmedju 0 i 1000.';
+      return 'Kamata mora biti broj između 0 i 1000.';
     }
 
     if (!Number.isInteger(installmentCount) || installmentCount < 1 || installmentCount > 240) {
-      return 'Broj rata mora biti ceo broj izmedju 1 i 240.';
+      return 'Broj rata mora biti cio broj između 1 i 240.';
     }
   }
 

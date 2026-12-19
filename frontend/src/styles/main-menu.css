@@ -1,4 +1,4 @@
-/* Glavni meni igre preko cijelog ekrana (REQ-SW-569). */
+/* Glavni meni igre preko cijelog ekrana (REQ-SW-569); raspored u Atlasu REQ-SW-959. */
 .mm-root {
   /* Glavni meni koristi tokene dizajn sistema igre (REQ-SW-571). */
   --mm-ink: var(--ui-ink);
@@ -22,47 +22,42 @@
   z-index: 1;
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(300px, 520px) 1fr;
+  grid-template-columns: minmax(320px, 500px) 1fr;
   align-items: center;
-  gap: 3rem;
+  gap: clamp(2rem, 5vw, 5rem);
   padding: clamp(1.5rem, 5vw, 5rem) clamp(1rem, 6vw, 6rem) 1rem;
 }
 
 .mm-layout.is-new, .mm-layout.is-maps, .mm-layout.is-load { grid-template-columns: 1fr; }
 
-.mm-brand { margin-bottom: 2.5rem; }
+.mm-brand { margin-bottom: 2.25rem; }
 
-.mm-brand-kicker,
 .mm-footer,
 .mm-item-detail,
 .mm-badge {
-  font-family: var(--mm-mono);
-}
-
-.mm-brand-kicker {
-  color: var(--mm-gold);
-  font-size: 0.8rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
+  font-family: var(--mm-mono); font-variant-numeric: tabular-nums;
 }
 
 .mm-title {
-  margin: 0.3rem 0 0.6rem;
+  margin: 0;
   font-family: var(--mm-display);
-  font-size: clamp(3rem, 8vw, 6.5rem);
-  font-weight: 700;
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  font-weight: var(--ui-title-weight, 700);
   line-height: 0.95;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ui-title-tracking);
   color: var(--ui-ink);
-  text-shadow: 0 0 30px color-mix(in srgb, var(--ui-green) 25%, transparent), 0 4px 0 color-mix(in srgb, var(--ui-black) 60%, transparent);
-  animation: mm-item-in 0.9s ease-out backwards;
+  animation: mm-item-in 0.6s ease-out backwards;
 }
 
-.mm-brand-rule {
-  display: block;
-  width: 9rem;
-  height: 3px;
-  background: linear-gradient(90deg, var(--mm-gold), transparent);
+.mm-brand-tagline {
+  max-width: 500px;
+  margin: 0.6rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--ui-line);
+  color: var(--ui-dim);
+  font-family: var(--ui-font-body);
+  font-size: 1rem;
+  letter-spacing: 0.02em;
 }
 
 .mm-list {
@@ -84,7 +79,6 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  outline: none;
   transition: background 0.18s ease, transform 0.18s ease, color 0.18s ease;
   animation: mm-item-in 0.5s ease-out backwards;
   animation-delay: var(--mm-delay, 0ms);
@@ -96,7 +90,7 @@
   transform: translateX(6px);
 }
 
-.mm-item:focus-visible { box-shadow: inset 2px 0 0 var(--mm-gold); }
+.mm-item:focus-visible { outline-offset: -2px; }
 
 .mm-item.is-disabled {
   color: var(--ui-muted);
@@ -124,10 +118,10 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-family: var(--mm-display);
+  font-family: var(--ui-font-body);
   font-size: clamp(1.35rem, 2.4vw, 1.9rem);
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -166,7 +160,7 @@
   gap: 1rem;
   padding: 0.8rem clamp(1rem, 6vw, 6rem);
   border-top: 1px solid color-mix(in srgb, var(--ui-green) 8%, transparent);
-  color: var(--ui-moss);
+  color: var(--ui-dim);
   font-size: 0.75rem;
   letter-spacing: 0.1em;
 }

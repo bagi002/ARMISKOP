@@ -78,7 +78,7 @@ function ArmyWeaponModernizeModal({
   };
 
   return (
-    <GameModal isOpen eyebrow="Vojska" title="Modernizuj naoruzanje" onClose={onClose} className="army-modal-card"
+    <GameModal isOpen eyebrow="Vojska" title="Modernizuj naoružanje" onClose={onClose} className="army-modal-card"
       footer={<ArmyModalFooter formId={formId} isSaving={isSaving} disabled={!canSubmit}
         label={'Potvrdi modernizaciju'} summary={`${normalizedQuantity} kom. · MOD ${modernizationLevel}/3 → ${Math.min(3, modernizationLevel + 1)}/3 · cijena ${formatRoundedNumber(modernizationCost)} EUR`} onClose={onClose} />}>
 
@@ -91,7 +91,7 @@ function ArmyWeaponModernizeModal({
             {isMaxModernized ? ' (maksimum dostignut)' : ` -> nakon akcije: ${modernizationLevel + 1}/3`}
           </p>
           <p className="ui-muted">
-            Modernizacija podize bazne performanse za 20% i podmladjuje naoruzanje do 4 godine istrosenosti.
+            Modernizacija podiže bazne performanse za 20% i podmlađuje naoružanje do 4 godine istrošenosti.
           </p>
 
           <div className="form-grid army-modal-grid">
@@ -103,7 +103,7 @@ function ArmyWeaponModernizeModal({
             />
 
             <label>
-              Kolicina za modernizaciju
+              Količina za modernizaciju
               <input
                 type="number"
                 min={1}
@@ -119,25 +119,25 @@ function ArmyWeaponModernizeModal({
           <div className="army-weapon-preview ui-muted">
             {!stack.isHoldingAggregated ? (
               <p>
-                Cena modernizacije po jedinici:{' '}
+                Cijena modernizacije po jedinici:{' '}
                 <strong>{formatRoundedNumber(stack.modernizationUnitCost)}</strong>
               </p>
             ) : (
-              <p>Cena modernizacije po jedinici zavisi od izvornih stackova iz objedinjenog reda.</p>
+              <p>Cijena modernizacije po jedinici zavisi od izvornih stackova iz objedinjenog reda.</p>
             )}
             <p>
-              Ukupna cena: <strong>{formatRoundedNumber(modernizationCost)}</strong>
+              Ukupna cijena: <strong>{formatRoundedNumber(modernizationCost)}</strong>
             </p>
             <p>
-              {budgetOwner.budgetLabel ?? 'Budzet'} ({budgetOwner.name}):{' '}
+              {budgetOwner.budgetLabel ?? 'Budžet'} ({budgetOwner.name}):{' '}
               <strong>{formatRoundedNumber(availableBudget)}</strong>
             </p>
             <p className={hasEnoughBudget ? 'form-message success' : 'form-message error'}>
-              Preostali budzet nakon modernizacije: {formatRoundedNumber(remainingBudget)}
+              Preostali budžet nakon modernizacije: {formatRoundedNumber(remainingBudget)}
             </p>
             {!isMaxModernized ? (
               <p>
-                Naplacuje se razlika vrednosti pre i posle poboljsanja. Efekat modernizacije: <strong>+20%</strong> na ATK / DEF / HELTH.
+                Naplaćuje se razlika vrijednosti prije i poslije poboljsanja. Efekat modernizacije: <strong>+20%</strong> na ATK / DEF / HELTH.
               </p>
             ) : null}
           </div>

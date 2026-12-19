@@ -6,7 +6,7 @@ function CityBirthShareBar({ entries }) {
   let cursor = 0;
   return (
     <svg className="birth-share-bar" viewBox="0 0 100 8" preserveAspectRatio="none" role="img"
-      aria-label={`Udio rodjenih: ${entries.map((entry) => `${entry.name} ${formatPercent(entry.percent)}`).join(', ')}`}>
+      aria-label={`Udio rođenih: ${entries.map((entry) => `${entry.name} ${formatPercent(entry.percent)}`).join(', ')}`}>
       {entries.map((entry, index) => {
         const x = cursor;
         cursor += entry.percent;

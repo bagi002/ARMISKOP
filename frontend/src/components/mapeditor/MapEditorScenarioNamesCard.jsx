@@ -10,7 +10,7 @@ function MapEditorScenarioNamesCard({ target, scenario, startYear, onScenarioCha
       <header className="me-scenario-card-head">
         <div>
           <h3>{target.name}</h3>
-          <p className="ui-muted">Vazi zadnja stavka cije su sve uslove ispunjene; rucno ime igraca se ne mijenja.</p>
+          <p className="ui-muted">Važi zadnja stavka čije su sve uslove ispunjene; ručno ime igrača se ne mijenja.</p>
         </div>
       </header>
       {changes.length ? (
@@ -23,7 +23,7 @@ function MapEditorScenarioNamesCard({ target, scenario, startYear, onScenarioCha
                   onChange={(event) => update(index, { fromYear: event.target.value === '' ? '' : Number(event.target.value) })} />
               </label>
               <label className="me-field">
-                Dogadjaj
+                Događaj
                 <select value={entry.event ?? ''} onChange={(event) => update(index, { event: event.target.value })}>
                   <option value="">—</option>
                   {nameEventOptions().map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}

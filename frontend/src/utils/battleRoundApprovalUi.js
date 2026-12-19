@@ -8,11 +8,11 @@ import {
 } from './battleRoundLossDistributionUi.js';
 
 const roundCompletionLabels = {
-  target_territory_taken: 'Zauzeta cela ciljana teritorija',
-  backline_territory_lost: 'Izgubljeno celo zaledje',
-  attacker_forces_destroyed: 'Unistene snage napadaca',
-  defender_forces_destroyed: 'Unistene snage odbrane',
-  mutual_destruction: 'Obostrano unistenje snaga'
+  target_territory_taken: 'Zauzeta cijela ciljana teritorija',
+  backline_territory_lost: 'Izgubljeno cijelo zaleđe',
+  attacker_forces_destroyed: 'Uništene snage napadača',
+  defender_forces_destroyed: 'Uništene snage odbrane',
+  mutual_destruction: 'Obostrano uništenje snaga'
 };
 const roles = ['attacker', 'defender'];
 
@@ -145,7 +145,7 @@ function resolveDraftBattleSummary(proposal, battleDraft) {
 
 function validateApprovalDraft(proposals, draft) {
   const missing = proposals.find((proposal) => !draft[proposal.battleId]);
-  return missing ? `${missing.battleName}: nedostaje nacrt obracuna.` : '';
+  return missing ? `${missing.battleName}: nedostaje nacrt obračuna.` : '';
 }
 
 function buildSideLossPayload(lossLines, lossPercents) {

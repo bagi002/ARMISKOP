@@ -28,7 +28,7 @@ function describeFog(map, fog) {
   if (!map || !isFogActive(fog)) return null;
   const total = map.landCells.length || 1;
   const percent = Math.round(((total - listFoggedCells(map, fog).length) / total) * 100);
-  return `Magla rata · vidis ${percent}% kopna`;
+  return `Magla rata · vidiš ${percent}% kopna`;
 }
 
 export { buildFogPath, describeFog, isFogActive, listFoggedCells };

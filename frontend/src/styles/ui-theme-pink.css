@@ -1,24 +1,48 @@
-/* Tema "Roza" (REQ-SW-234, REQ-SW-593): zelene nijanse tokena prelaze u rozu, sljivu i breskvu.
-   Vrijednosti su izracunate istim pravilom kao ranije pomjeranje boja u pregledacu; boje drzava se ne diraju. */
+/* Tema "Roza" (REQ-SW-234, REQ-SW-951): zelene nijanse prelaze u rozu, sljivu i breskvu, uz istu svjetlinu podloga.
+   Prvi blok vazi za Atlas, drugi mijenja podloge za Stab. Boje drzava i crvena za greske ostaju iste. */
 :root[data-theme='pink'] {
-  --ui-bg: rgb(10, 5, 10);
-  --ui-surface: rgba(13, 7, 13, 0.82);
-  --ui-surface-raised: rgba(32, 17, 33, 0.88);
-  --ui-overlay: rgba(5, 2, 6, 0.78);
-  --ui-ink: rgb(237, 230, 230);
-  --ui-ink-soft: rgb(213, 200, 202);
-  --ui-dim: rgb(167, 139, 149);
-  --ui-muted: rgb(111, 89, 102);
-  --ui-green: rgb(221, 114, 143);
-  --ui-green-soft: rgba(221, 114, 143, 0.14);
-  --ui-line: rgba(235, 105, 139, 0.16);
-  --ui-glow: rgba(235, 105, 139, 0.25);
-  --ui-bg-raised: rgb(27, 15, 27);
-  --ui-panel: rgb(45, 24, 45);
-  --ui-moss: rgb(129, 68, 105);
-  --ui-green-mid: rgb(166, 97, 129);
-  --ui-green-deep: rgb(145, 44, 110);
-  --ui-forest: rgb(89, 35, 86);
-  --ui-cyan: rgb(245, 105, 114);
-  --ui-teal: rgb(203, 28, 83);
+  --ui-bg: #261a27;
+  --ui-bg-rgb: 38 26 39;
+  --ui-surface: #362638;
+  --ui-surface-raised: #423044;
+  --ui-surface-selected: #4c3a3b;
+  --ui-overlay: rgba(16, 9, 17, 0.78);
+  --ui-ink: #f1e6e4;
+  --ui-ink-soft: #ddcfd0;
+  --ui-dim: #cdb7c1;
+  --ui-muted: #bfaab6;
+  --ui-green: #f0a3b8;
+  --ui-green-soft: rgba(240, 163, 184, 0.14);
+  --ui-line: rgba(224, 178, 198, 0.24);
+  --ui-control-line: #a88d9d;
+  --ui-glow: rgba(240, 163, 184, 0.22);
+  --ui-bg-raised: #2d1f2e;
+  --ui-panel: #362638;
+  --ui-moss: #8f5a78;
+  --ui-green-mid: #cf8fab;
+  --ui-green-deep: #a34279;
+  --ui-forest: #6b4767;
+  --ui-cyan: #f59aa2;
+  --ui-teal: #d2527f;
+  --ui-on-primary: #261a27;
+  --paper-good: #912c6e;
+}
+
+:root[data-theme='pink'][data-ui-variant='stab'],
+:root[data-theme='pink'] [data-ui-variant='stab'] {
+  --ui-bg: #211818;
+  --ui-bg-rgb: 33 24 24;
+  --ui-surface: #332627;
+  --ui-surface-raised: #403132;
+  --ui-surface-selected: #4a3a2e;
+  --ui-overlay: rgba(14, 9, 9, 0.78);
+  --ui-line: rgba(222, 182, 180, 0.24);
+  --ui-control-line: #a68f8d;
+  --ui-bg-raised: #291e1e;
+  --ui-panel: #332627;
+  --ui-moss: #8a5c62;
+  --ui-forest: #67494b;
+  --ui-on-primary: #211818;
+  --ui-focus-on-primary: var(--ui-on-primary);
+  --ui-map-grid: rgba(222, 182, 180, 0.06);
 }

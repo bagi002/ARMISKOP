@@ -9,7 +9,7 @@ function CompanyLearningPanels({ experiments, parameterChanges, parameters, time
   const change = (entry) => `${formatParameterValue(entry.oldValue)} → ${formatParameterValue(entry.newValue)}`;
   const experimentColumns = [
     { key: 'paramKey', label: 'Parametar', render: (entry) => labelOf(entry.paramKey) },
-    { key: 'change', label: 'Promena', render: change },
+    { key: 'change', label: 'Promjena', render: change },
     { key: 'hypothesis', label: 'Hipoteza' },
     { key: 'period', label: 'Period', render: (entry) => `${formatTurn(entry.startTurn, timeline)} – ${formatTurn(entry.endTurn, timeline)}` },
     {
@@ -20,21 +20,21 @@ function CompanyLearningPanels({ experiments, parameterChanges, parameters, time
   const changeColumns = [
     { key: 'turn', label: 'Potez', render: (entry) => formatTurn(entry.turn, timeline) },
     { key: 'key', label: 'Parametar', render: (entry) => labelOf(entry.key) },
-    { key: 'change', label: 'Promena', render: change },
+    { key: 'change', label: 'Promjena', render: change },
     { key: 'source', label: 'Ko', render: (entry) => SOURCE_LABELS[entry.source] ?? entry.source },
     { key: 'reason', label: 'Razlog' }
   ];
 
   return (
     <div className="companies-section-grid">
-      <GamePanel eyebrow="Ucenje" title="Eksperimenti politike" chamfered={false}>
-        <p className="so-note">Korak traje 4 poteza; zadrzava se samo uz merljivo poboljsanje, a vracen korak se posle pauze proba u suprotnom smeru.</p>
-        <DataTable columns={experimentColumns} rows={experiments} label="Eksperimenti politike" emptyTitle="Jos nema eksperimenata" />
+      <GamePanel eyebrow="Učenje" title="Eksperimenti politike" chamfered={false}>
+        <p className="so-note">Korak traje 4 poteza; zadržava se samo uz merljivo poboljsanje, a vraćen korak se poslije pauze proba u suprotnom smjeru.</p>
+        <DataTable columns={experimentColumns} rows={experiments} label="Eksperimenti politike" emptyTitle="Još nema eksperimenata" />
       </GamePanel>
 
-      <GamePanel eyebrow="Ucenje" title="Istorija promena parametara" chamfered={false}>
+      <GamePanel eyebrow="Učenje" title="Istorija promjena parametara" chamfered={false}>
         <div className="companies-scroll-box">
-          <DataTable columns={changeColumns} rows={parameterChanges} label="Istorija promena parametara" emptyTitle="Parametri jos nisu menjani" />
+          <DataTable columns={changeColumns} rows={parameterChanges} label="Istorija promjena parametara" emptyTitle="Parametri još nisu menjani" />
         </div>
       </GamePanel>
     </div>

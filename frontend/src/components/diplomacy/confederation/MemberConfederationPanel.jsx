@@ -26,7 +26,7 @@ function MemberHero({ simulationId, membership, own }) {
   return (
     <header className="conf-hero">
       <div className="conf-hero-title">
-        <span className="conf-eyebrow">Clanica konfederacije</span>
+        <span className="conf-eyebrow">Članica konfederacije</span>
         <h2>
           <Link to={`/simulations/${simulationId}/states/${membership.confederationId}?tab=relations&panel=confederation`}>
             {membership.confederationName}
@@ -36,15 +36,15 @@ function MemberHero({ simulationId, membership, own }) {
           {control ? <Chip tone={control.tone} title={control.hint}>{control.label}</Chip> : null}
           <Chip tone={desire.tone}>{desire.label}</Chip>
           <Link className="ui-muted" to={`/simulations/${simulationId}/states/${membership.confederationId}?tab=economy&view=budgets`}>
-            Budzet KF
+            Budžet KF
           </Link>
         </div>
       </div>
       <div className="conf-hero-stats">
         <StatTile label="Doprinos KF" value={`${membership.contributionPercent}%`} hint={CONTRIBUTION_BASIS_LABEL} />
         <StatTile label="Odnos ka KF" value={signed(relation)} tone={relation < 0 ? 'red' : 'green'} hint="utice na zahtjeve i izlazak" />
-        <StatTile label="Snaga" value={own ? own.strength : '—'} hint={own ? `${describeStrength(own.strength).label} clanica` : 'nema podataka'} />
-        <StatTile label="Sljedeci pregovor" value={membership.nextRightsDemand ? String(membership.nextRightsDemand.year) : '—'}
+        <StatTile label="Snaga" value={own ? own.strength : '—'} hint={own ? `${describeStrength(own.strength).label} članica` : 'nema podataka'} />
+        <StatTile label="Sljedeći pregovor" value={membership.nextRightsDemand ? String(membership.nextRightsDemand.year) : '—'}
           hint={membership.nextRightsDemand?.label ?? 'nema kalendara'} />
         <StatTile label="Politika KF" value={membership.confederationPolicy?.label ?? '—'}
           hint={membership.confederationPolicy?.description ?? 'nema podataka'} />
@@ -75,7 +75,7 @@ function AttitudeCard({ own }) {
               <li key={effect.text} className={`tone-text-${effect.tone}`}>{effect.text}</li>
             ))}
           </ul>
-          <p className="conf-hint">KF se opire ustupcima, a nezavisnosti jos vise; popusta srazmjerno tvojoj snazi prema ostalim clanicama, teznji i odnosu, i to postepeno.</p>
+          <p className="conf-hint">KF se opire ustupcima, a nezavisnosti još više; popusta srazmjerno tvojoj snazi prema ostalim članicama, težnji i odnosu, i to postepeno.</p>
         </>
       ) : <p className="ui-muted">Nema podataka o stavu KF.</p>}
     </DashCard>
@@ -109,7 +109,7 @@ function MemberConfederationPanel({ simulationId, stateId, membership, members, 
       </div>
       <MemberWeaponLimitsCard simulationId={simulationId} stateId={stateId} members={members?.members} />
       <ConfederationMembersStanceCard simulationId={simulationId} stateId={stateId} record={members}
-        title={`Sve clanice — ${membership.confederationName}`} />
+        title={`Sve članice — ${membership.confederationName}`} />
     </div>
   );
 }

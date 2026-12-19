@@ -8,6 +8,6 @@ test('datum isteka hladjenja prelazi godinu bez prikaza internog poteza', () => 
 });
 
 test('nepotpun datum ima stabilan fallback', () => {
-  assert.equal(formatWarDateAfterMonths(null, 1, 3), 'Nije zabelezeno');
-  assert.equal(formatWarDateAfterMonths(1978, 13, 3), 'Nije zabelezeno');
+  assert.equal(formatWarDateAfterMonths(null, 1, 3), 'Nije zabilježeno');
+  assert.equal(formatWarDateAfterMonths(1978, 13, 3), 'Nije zabilježeno');
 });

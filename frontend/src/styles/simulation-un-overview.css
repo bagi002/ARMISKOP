@@ -3,6 +3,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
   grid-template-areas:
+    'links links'
     'attention treasury'
     'attention members'
     'timeline timeline';
@@ -130,7 +131,7 @@
 }
 
 @media (max-width: 1100px) {
-  .un-overview { grid-template-columns: 1fr; grid-template-areas: 'attention' 'treasury' 'members' 'timeline'; }
+  .un-overview { grid-template-columns: 1fr; grid-template-areas: 'links' 'attention' 'treasury' 'members' 'timeline'; }
 }
 
 @media (max-width: 640px) {

@@ -1,55 +1,62 @@
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { PROPOSAL_EVENT, requestTurnRefresh } from '../../utils/multiplayerSeat';
 import { splitProposals } from '../../utils/multiplayerOwnershipUi';
 import MultiplayerProposalsPanel from './MultiplayerProposalsPanel';
-import { GameButton, useToast } from '../ui';
+import { GameButton, GameModal, useToast } from '../ui';
 
 // Poslat predlog drugom igracu javlja se kao Toast (REQ-SW-592).
 function useProposalToast() {
   const { notify } = useToast();
   useEffect(() => {
     const onProposal = (event) => notify({
-      tone: 'gold', title: 'Predlog poslat', message: `"${event.detail?.summary ?? ''}" ceka pristanak drugog igraca.`, duration: 8000
+      tone: 'gold', title: 'Predlog poslat', message: `"${event.detail?.summary ?? ''}" čeka pristanak drugog igrača.`, duration: 8000
     });
     globalThis.addEventListener(PROPOSAL_EVENT, onProposal);
     return () => globalThis.removeEventListener(PROPOSAL_EVENT, onProposal);
   }, [notify]);
 }
 
-// Dugme spremnosti i cipovi spremnosti su u HUD-u ljuske (REQ-SW-572, REQ-SW-577); traka ostaje za identitet i predloge.
-// Novi potez se ucitava meko u ljusci (useSeatTurnRefresh), bez ponovnog ucitavanja stranice; inbox stanje je u kontekstu.
-function MultiplayerBar() {
-  const { player, status, leaveSeat, turnChanged, isInboxOpen, setInboxOpen, autoSeat, ownedStates } = useMultiplayer();
+// Predlozi i poruke partije iznad sadrzaja (REQ-SW-577, REQ-SW-954). Ko igra i koju drzavu vodi pise u HUD-u, a
+// promjena igraca je u pauzi. Traka se zato vidi samo kada neki predlog ceka ili kada se ucitava nov potez;
+// Srediste predloge vec ima u "Za ovaj potez". Spisak je bocni panel dostupan sa svakog ekrana.
+function ProposalsBar() {
+  const { player, status, turnChanged, turnLoadFailed, isInboxOpen, setInboxOpen } = useMultiplayer();
+  const { pathname } = useLocation();
   useProposalToast();
-  const awaitingCount = splitProposals(status?.proposals ?? [], player?.id).awaitingMe.length;
-  // Single player (REQ-SW-580): "Igras kao <drzava>", bez promjene sjedista; predlozi samo ako postoje (prema AI drzavama).
-  const hasProposals = (status?.proposals ?? []).length > 0;
-  const identity = autoSeat && ownedStates?.length ? ownedStates.map((state) => state.name).join(', ') : player.name;
+  const { awaitingMe, mine } = splitProposals(status?.proposals ?? [], player?.id);
+  const isHome = /^\/simulations\/\d+\/?$/.test(pathname);
+  const showProposals = !isHome && awaitingMe.length + mine.length > 0;
 
   return (
-    <div className="multiplayer-bar-wrapper">
-      <div className="panel-card multiplayer-bar">
-        <span className="multiplayer-identity">
-          <span className="multiplayer-player-dot" style={{ background: player.color ?? '#888' }} aria-hidden="true" />
-          Igras kao <strong>{identity}</strong>
-          {autoSeat ? null : <GameButton variant="ghost" onClick={leaveSeat}>Promeni</GameButton>}
-        </span>
-        {!autoSeat || hasProposals ? (
-          <GameButton onClick={() => setInboxOpen((open) => !open)} variant={awaitingCount > 0 ? 'primary' : 'secondary'}>
-            Predlozi{awaitingCount > 0 ? ` (${awaitingCount})` : ''}
-          </GameButton>
-        ) : null}
-      </div>
-      {turnChanged ? (
-        <div className="panel-card multiplayer-turn-banner">
-          <span>Novi potez je izvrsen. Ucitavam nove podatke...</span>
-          <GameButton variant="ghost" onClick={requestTurnRefresh}>Osvezi odmah</GameButton>
+    <>
+      {showProposals || turnChanged ? (
+        <div className="multiplayer-bar">
+          {turnChanged ? (
+            <p className="multiplayer-notice" role="status">
+              <span>{turnLoadFailed ? 'Novi potez je izvršen, ali podaci nisu učitani.' : 'Novi potez je izvršen. Učitavam nove podatke…'}</span>
+              <GameButton size="small" onClick={requestTurnRefresh}>Osvježi odmah</GameButton>
+            </p>
+          ) : null}
+          {showProposals ? (
+            <p className="multiplayer-notice">
+              <span>{awaitingMe.length ? `Predlozi čekaju tvoj pristanak: ${awaitingMe.length}` : `Tvoji predlozi čekaju odgovor: ${mine.length}`}</span>
+              <GameButton size="small" variant={awaitingMe.length ? 'primary' : 'secondary'} onClick={() => setInboxOpen(true)}>Otvori predloge</GameButton>
+            </p>
+          ) : null}
         </div>
       ) : null}
-      {isInboxOpen ? <div className="panel-card multiplayer-inbox"><MultiplayerProposalsPanel /></div> : null}
-    </div>
+      <GameModal isOpen={isInboxOpen} size="side" title="Predlozi" onClose={() => setInboxOpen(false)}>
+        <MultiplayerProposalsPanel />
+      </GameModal>
+    </>
   );
+}
+
+// GM partija nema predloge ni sjedista, pa nema ni traku.
+function MultiplayerBar() {
+  return useMultiplayer().usesSeats ? <ProposalsBar /> : null;
 }
 
 export default MultiplayerBar;

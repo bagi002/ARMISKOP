@@ -1,8 +1,9 @@
-import { useNavigate } from 'react-router-dom';
+import { useId } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { resolveCompaniesBrowseMode } from '../../utils/companyAccessUi';
 import { COMPANY_STATUS_LABELS } from '../../utils/companyUi';
-import { GamePanel, GameButton, GameTabs, SectionHeader, ErrorState, LoadingState } from '../ui';
+import { GamePanel, GameButton, GameTabs, GameTabPanels, SectionHeader, ErrorState, LoadingState } from '../ui';
 import CompaniesStatisticsView from './CompaniesStatisticsView';
 import CompanyDetailView from './CompanyDetailView';
 import IndustryOverview from './IndustryOverview';
@@ -12,6 +13,8 @@ import IndustryOverview from './IndustryOverview';
 function CompaniesView({ simulationId, companyId, section, view, data, onSectionChange }) {
   const { canUseGmTools } = useMultiplayer();
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const groupId = useId();
   const { industry, detail } = data;
   const basePath = `/simulations/${simulationId}/companies`;
   const isStatistics = canUseGmTools && !companyId && view === 'statistics';
@@ -29,44 +32,54 @@ function CompaniesView({ simulationId, companyId, section, view, data, onSection
       )
     }))
   ];
-  const activeKey = companyId ? `company-${companyId}` : isStatistics ? 'statistics' : 'all';
+  const companyKey = `company-${companyId}`;
+  const activeKey = tabs.some((tab) => tab.key === companyKey) ? companyKey : isStatistics ? 'statistics' : 'all';
+  const browseParams = new URLSearchParams(search);
+  browseParams.delete('view');
+  const browseSearch = browseParams.size ? `?${browseParams}` : '';
+  const companyPath = (id, nextSection = 'overview') => `${basePath}/${id}/${nextSection}${browseSearch}`;
   const openTab = (key) => {
-    if (key === 'all') navigate(basePath);
-    else if (key === 'statistics') navigate(`${basePath}?view=statistics`);
-    else navigate(`${basePath}/${key.replace('company-', '')}/${canUseGmTools ? section : 'overview'}`);
+    if (key === 'all') navigate(basePath + browseSearch);
+    else if (key === 'statistics') {
+      browseParams.set('view', 'statistics');
+      navigate(`${basePath}?${browseParams}`);
+    } else navigate(companyPath(key.replace('company-', ''), canUseGmTools ? section : 'overview'));
   };
 
   return (
     <div className={`dossier-page companies-${browseMode}`} data-tour="page-companies">
       <SectionHeader
-        eyebrow="Industrija naoruzanja"
+        eyebrow="Industrija naoružanja"
         title="Kompanije"
         as="h1"
+        actions={companyId ? <GameButton to={basePath + browseSearch}>Nazad na kompanije</GameButton> : null}
         description={canUseGmTools
           ? 'Pratite poslovanje, ponudu i proizvodnju sedam kompanija. Izaberite firmu za detalje i GM upravljanje.'
-          : 'Pregled statusa, cijena i kapaciteta kompanija. Kompanijama upravlja AI; ovdje ih samo pratite.'}
+          : 'Pregled statusa, cijena i kapaciteta kompanija. Kompanijama upravljaju njihove uprave; ovdje ih samo pratite.'}
       />
 
       <div className="companies-tab-strip dossier-tabs">
-        <GameTabs tabs={tabs} activeKey={activeKey} onChange={openTab} label="Kompanije" />
+        <GameTabs tabs={tabs} groupId={groupId} activeKey={activeKey} onChange={openTab} label="Kompanije" />
       </div>
 
       {data.error && (!companyId || detail) ? <ErrorState message={data.error} /> : null}
 
-      {companyId ? (
-        detail ? (
-          <CompanyDetailView simulationId={simulationId} section={section} detail={detail} data={data} onSectionChange={onSectionChange} />
+      <GameTabPanels tabs={tabs} groupId={groupId} activeKey={activeKey}>
+        {companyId ? (
+          detail ? (
+            <CompanyDetailView simulationId={simulationId} section={section} detail={detail} data={data} onSectionChange={onSectionChange} />
+          ) : (
+            <GamePanel role="status">
+              {data.error ? <ErrorState message={data.error || 'Podaci nisu učitani.'} /> : <LoadingState message="Učitavanje kompanije…" />}
+              {data.error ? <GameButton onClick={data.reload}>Pokušaj ponovo</GameButton> : null}
+            </GamePanel>
+          )
+        ) : isStatistics ? (
+          <CompaniesStatisticsView simulationId={simulationId} />
         ) : (
-          <GamePanel role="status">
-            {data.error ? <ErrorState message={data.error || 'Podaci nisu ucitani.'} /> : <LoadingState message="Ucitavanje kompanije..." />}
-            {data.error ? <GameButton onClick={data.reload}>Pokusaj ponovo</GameButton> : null}
-          </GamePanel>
-        )
-      ) : isStatistics ? (
-        <CompaniesStatisticsView simulationId={simulationId} />
-      ) : (
-        <IndustryOverview simulationId={simulationId} industry={industry} onPolicyChanged={data.refreshIndustry} />
-      )}
+          <IndustryOverview simulationId={simulationId} industry={industry} companyPath={companyPath} onPolicyChanged={data.refreshIndustry} />
+        )}
+      </GameTabPanels>
     </div>
   );
 }
