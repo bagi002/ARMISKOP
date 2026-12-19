@@ -121,6 +121,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Istorija (i Svi / Moji) u glavnom panelu; kartica čija ponuda čeka tebe vodi pravo na „Odgovori na ponudu“. Rat i
   bitka imaju sažeto zaglavlje sa putanjom „Ratovi i bitke › rat › bitka“, statusom kao tekstom i „Nazad na mapu“
   kada se došlo sa mape. Pregovori pokazuju „Runda N od 6“; učitavanje i greška imaju „Pokušaj ponovo“.
+- **Vojni market u varijanti Štab** (REQ-SW-1050..1052): zaglavlje „Vojni market“ sa izborom „Kupuješ za“ i
+  činjenicama kupca, tabovi iznad jednog glavnog panela. Tenderi i pregovori su lista sa filterom (U toku / Završeni,
+  Otvoreni / Zatvoreni) i detaljem; ponuda, tender i pregovor dijele isto zaglavlje detalja. Forme provjeravaju iste
+  pragove kao server (količina 1–5000, avans 0–100 %, popust 0–20 %), greška stoji uz polje i fokus ide na nju; otkaz
+  tendera i odustajanje od pregovora traže potvrdu. Pravila kupovine i API se ne mijenjaju.
 - Dosije drzave i grada (REQ-SW-587): zaglavlje sa trakom u boji drzave i StatTile plocicama, GameTabs; tabele Gradovi
   i Fabrike sortiraju klikom na zaglavlje, prvi klik bira red, a drugi (ili Enter) otvara grad
 - Mapa kao glavni ekran (REQ-SW-586): mapa puni prostor partije; traka alata, legenda i paneli (jedinica, drzava, grad)

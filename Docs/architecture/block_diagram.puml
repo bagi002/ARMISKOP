@@ -3904,4 +3904,22 @@ MapEditor585 --> EditorHooks1061
 EditorRail1060 --> EditorUi1060
 EditorHooks1061 --> EditorUi1060
 EditorHooks1061 --> MapLibrary585 : POST/PUT /api/maps (format se ne mijenja)
+
+' REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)
+component "SimulationMarketPage\n(ucitavanje, greska + Pokusaj ponovo, Nazad na Srediste)" as MarketPage1050
+component "SimulationMarketView + MarketCommandHead\n(Nabavka: Vojni market, Kupujes za, cinjenice kupca;\nGameTabs iznad jednog glavnog panela)" as MarketView1050
+component "MarketTendersTab + TenderList + TenderCard\n(filter U toku / Zavrseni sa brojem, lista i detalj,\nRaspisi tender na zahtjev)" as Tenders1052
+component "MarketNegotiationsTab + NegotiationPanel\n(filter Otvoreni / Zatvoreni, zaglavlje detalja,\nodustajanje uz potvrdu)" as Negotiations1050
+component "ProcurementDetailHead\n(zajednicko zaglavlje: ponuda, tender, pregovor)" as DetailHead1050
+component "marketScreenUi + marketFormValidation + useInvalidFocus\n(cinjenice, statusi, filteri; pragovi kao na serveru, fokus na gresku)" as MarketUi1050
+component "useTenders\n(ucitavanje odvojeno od greske radnje, otkaz uz potvrdu)" as UseTenders1052
+MarketPage1050 --> MarketView1050
+MarketView1050 --> Tenders1052
+MarketView1050 --> Negotiations1050
+Tenders1052 --> DetailHead1050
+Negotiations1050 --> DetailHead1050
+Tenders1052 --> UseTenders1052
+MarketView1050 --> MarketUi1050
+Tenders1052 --> MarketUi1050
+UseTenders1052 --> MarketUi1050 : /api/simulations/:id/tenders (API se ne mijenja)
 @enduml
