@@ -18,7 +18,7 @@ test.after(() => server.close());
 
 const fromFrontend = (relative) => fileURLToPath(new URL(`../../frontend/src/${relative}`, import.meta.url));
 const Header = loadFrontendModule(fromFrontend('components/state/StateCommandHeader.jsx')).default;
-const Rail = loadFrontendModule(fromFrontend('components/state/StateSectionRail.jsx')).default;
+const Nav = loadFrontendModule(fromFrontend('components/state/StateSectionNav.jsx')).default;
 const SectionView = loadFrontendModule(fromFrontend('components/state/StateSectionView.jsx')).default;
 const sectionsUi = loadFrontendModule(fromFrontend('utils/stateSectionsUi.js'));
 const headerUi = loadFrontendModule(fromFrontend('utils/stateCommandHeaderUi.js'));
@@ -46,17 +46,31 @@ test('zaglavlje, navigacija i svaka sekcija se renderuju bez greske', async () =
   const sections = sectionsUi.buildStateSections({ ...record, canUseGmTools: true, settlementAfter: settlement.after });
   const tiles = headerUi.buildCommandTiles({ state: record.state, settlement });
 
-  const header = renderInRouter(React.createElement(Header, { simulationId, simulationName: 'Test', state: record.state, isMine: false, tiles }));
+  const header = renderInRouter(React.createElement(Header, { simulationId, state: record.state, isMine: false, tiles }));
   assert.match(header, /NR Srbija/);
-  assert.match(header, /Poslije obracuna/);
-  assert.match(header, /Clanica konfederacije/);
+  assert.match(header, /Budžet poslije obračuna/);
+  assert.match(header, />Budžet</, 'GM vidi i budžet države, jer HUD nosi ukupan budžet');
+  assert.match(header, /Članica konfederacije/);
   assert.doesNotMatch(header, /Uredi/, 'bez GM alata nema Uredi');
+  assert.doesNotMatch(header, /Test/, 'ime partije je u HUD-u');
 
-  const rail = renderInRouter(React.createElement(Rail, {
-    groups: sectionsUi.groupStateSections(sections), activeKey: 'economy', onSelect() {}, money: headerUi.buildRailMoney({ state: record.state, settlement })
+  const owned = [{ id: Number(stateId), name: 'NR Srbija', to: '/a', isCurrent: true }, { id: 1, name: 'FNRJ', to: '/simulations/1/states/1', isCurrent: false }];
+  const mine = renderInRouter(React.createElement(Header, {
+    simulationId, state: record.state, isMine: true, ownedLinks: owned, mapReturnTo: '/simulations/1/map',
+    tiles: headerUi.buildCommandTiles({ state: record.state, settlement, showBudget: false })
   }));
-  assert.match(rail, /aria-current="page"[^>]*>.*Ekonomija/s);
-  for (const label of ['Komanda', 'Drzava', 'Teritorija', 'Sila', 'Poslije obracuna']) assert.match(rail, new RegExp(label));
+  assert.match(mine, /Moja država/);
+  assert.doesNotMatch(mine, />Budžet</, 'budžet moje države je samo u HUD-u');
+  assert.match(mine, /Vodiš i[\s\S]*href="\/simulations\/1\/states\/1"[^>]*>FNRJ/);
+  assert.match(mine, /href="\/simulations\/1\/map"[^>]*>Nazad na mapu/);
+
+  const nav = renderInRouter(React.createElement(Nav, {
+    groups: sectionsUi.groupStateSections(sections), activeKey: 'economy', onSelect() {}, 'data-tour': 'page-state-rail'
+  }));
+  assert.match(nav, /aria-current="page"[^>]*>.*Ekonomija/s);
+  assert.match(nav, /data-tour="page-state-rail"/);
+  assert.match(nav, /aria-keyshortcuts="Alt\+1"/);
+  for (const label of ['Komanda', 'Država', 'Teritorija', 'Sila']) assert.match(nav, new RegExp(`role="group" aria-label="${label}"`));
 
   const financesState = { record: finances, error: '', reload() {} };
   const manage = { busyAction: '', onEdit: null, isOpeningEditor: false, onRefresh() {}, onInvestInfrastructure() {}, onInvestFactories() {}, onChangeCapital() {} };
@@ -79,7 +93,7 @@ test('Pregled (REQ-SW-622): odluke, novac, trendovi, mini mapa i ratovi/odnosi s
   const overview = renderInRouter(React.createElement(Overview, {
     simulationId, record, finances: { record: finances, error: '', reload() {} }, statistics: null, onOpenSection() {}
   }));
-  for (const text of ['Odluke i upozorenja', 'Novac ovog obracuna', 'Poslije', 'Stanovnici', 'Indeks znanja', 'BDP po stanovniku', 'Moja teritorija', 'Ratovi i odnosi']) {
+  for (const text of ['Odluke i upozorenja', 'Novac ovog obračuna', 'Budžet poslije obračuna', 'Stanovnici', 'Indeks znanja', 'BDP po stanovniku', 'Moja teritorija', 'Ratovi i odnosi']) {
     assert.match(overview, new RegExp(text), text);
   }
 
@@ -92,7 +106,7 @@ test('Pregled (REQ-SW-622): odluke, novac, trendovi, mini mapa i ratovi/odnosi s
   const relations = await get(`/simulations/${simulationId}/diplomacy/states/${stateId}`);
   const standing = standingUi.buildStateStanding({ wars: [], relations: relations.relations, treaties: relations.treaties, state: record.state, simulationId });
   const standingHtml = renderInRouter(React.createElement(Standing, { standing, isLoading: false, onOpenSection() {} }));
-  assert.match(standingHtml, /Drzava nije u ratu/);
+  assert.match(standingHtml, /Država nije u ratu/);
   assert.match(standingHtml, /Najbolji odnos/);
 });
 

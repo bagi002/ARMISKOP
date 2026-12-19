@@ -35,12 +35,13 @@ test('sekundarne oznake države i fokus imaju kontrast u Standardnoj i Roza temi
   const overview = styles('state-overview.css');
   const sections = styles('state-sections.css');
 
-  assert.match(rail, /\.sc-rail-group-label\s*\{[^}]*color: var\(--ui-dim\)/);
-  assert.match(rail, /\.sc-rail-money dt\s*\{[^}]*color: var\(--ui-dim\)/);
-  assert.match(rail, /\.sc-rail-hint\s*\{[^}]*color: var\(--ui-dim\)/);
+  assert.match(rail, /\.sc-nav-badge\s*\{[^}]*color: var\(--ui-dim\)/);
+  assert.match(rail, /\.sc-nav-hint\s*\{[^}]*color: var\(--ui-dim\)/);
   assert.match(overview, /\.so-equation \.is-result small\s*\{[^}]*color: var\(--ui-ink-soft\)/);
   assert.match(sections, /\.state-army-readiness\s*\{[^}]*color: var\(--ui-dim\)/);
-  assert.match(rail, /\.sc-rail-item:focus-visible\s*\{[^}]*outline: 2px solid var\(--ui-focus\)/);
+  // Stavke navigacije sekcija su ui-tab (REQ-SW-956) i nose zajednički prsten fokusa iz ui-kit-data.css.
+  assert.match(styles('ui-kit-data.css'), /\.ui-tab:focus-visible[^{]*\{[^}]*outline: 2px solid var\(--ui-focus\)/);
+  assert.doesNotMatch(rail, /outline:\s*(none|0)/);
 
   for (const [theme, overrides] of [['Standardna', ''], ['Roza', pink]]) {
     const background = readColor('bg', overrides);

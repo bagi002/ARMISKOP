@@ -19,11 +19,11 @@ function RelationRow({ label, entry }) {
 // najgori odnos i broj saveza; linkovi vode na rat, odnosno na sekciju Odnosi.
 function StateStandingCard({ standing, isLoading, onOpenSection }) {
   return (
-    <GamePanel className="so-standing" eyebrow={standing ? `${standing.alliances} saveza · ${standing.activeTreaties} sporazuma` : 'Diplomatija'} title="Ratovi i odnosi" chamfered={false}>
-      {isLoading ? <LoadingState message="Ucitavanje ratova i odnosa..." /> : null}
+    <GamePanel className="so-standing" eyebrow={standing ? `${standing.alliances} saveza · ${standing.activeTreaties} sporazuma` : 'Diplomatija'} title="Ratovi i odnosi">
+      {isLoading ? <LoadingState message="Učitavanje ratova i odnosa…" /> : null}
       {standing ? (
         <>
-          {standing.wars.length === 0 ? <p className="so-note">Drzava nije u ratu.</p> : (
+          {standing.wars.length === 0 ? <p className="so-note">Država nije u ratu.</p> : (
             <ul className="so-wars">
               {standing.wars.map((war) => (
                 <li key={war.id}>
@@ -37,7 +37,7 @@ function StateStandingCard({ standing, isLoading, onOpenSection }) {
               ))}
             </ul>
           )}
-          {standing.hiddenWarCount ? <p className="so-note">+ jos {standing.hiddenWarCount} ratova</p> : null}
+          {standing.hiddenWarCount ? <p className="so-note">+ još {standing.hiddenWarCount} ratova</p> : null}
           <RelationRow label="Najbolji odnos" entry={standing.best} />
           <RelationRow label="Najgori odnos" entry={standing.worst} />
           <button type="button" className="so-link" onClick={() => onOpenSection('relations')}>Svi odnosi ›</button>

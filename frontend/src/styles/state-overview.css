@@ -24,7 +24,7 @@
   display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-3);
   padding: 9px 10px; border: 1px solid var(--ui-line); border-left: 3px solid var(--ui-blue); background: var(--ui-surface);
 }
-.so-queue-item.tone-bad { border-left-color: var(--ui-red); background: linear-gradient(90deg, var(--ui-red-soft), transparent 60%), var(--ui-surface); }
+.so-queue-item.tone-bad { border-left-color: var(--ui-red); }
 .so-queue-item.tone-warn { border-left-color: var(--ui-amber); }
 .so-queue-tag { font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ui-blue); }
 .tone-bad .so-queue-tag { color: var(--ui-red); }

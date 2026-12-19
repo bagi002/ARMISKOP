@@ -1,5 +1,6 @@
+import { Link } from 'react-router-dom';
 import { describeQueue } from '../../../utils/stateCommandUi';
-import { GameButton, GamePanel } from '../../ui';
+import { ErrorState, GameButton, GamePanel } from '../../ui';
 
 function QueueAction({ action, onAction }) {
   if (!action) return null;
@@ -7,16 +8,17 @@ function QueueAction({ action, onAction }) {
   return <GameButton size="small" variant="secondary" onClick={() => onAction(action)}>{action.label} ›</GameButton>;
 }
 
-// "Odluke i upozorenja" (REQ-SW-622): jedna lista umjesto "Ceka me" + "Sta trazi paznju", od najhitnijeg,
+// "Odluke i upozorenja" (REQ-SW-622, REQ-SW-956): odluke koje čekaju i upozorenja u jednoj listi, od najhitnijeg,
 // svaka stavka sa jednom akcijom; ispod liste je dodatak (npr. preuzimanje republike) kada postoji.
-function StateActionQueue({ items, onAction, error = '', children = null }) {
+// homeTo: Središte sa odlukama svih mojih država, kada igrač gleda svoju državu.
+function StateActionQueue({ items, onAction, error = '', homeTo = null, children = null }) {
   return (
-    <GamePanel className="so-queue" eyebrow={describeQueue(items)} title="Odluke i upozorenja" accent={items.some((item) => item.tone === 'bad') ? 'red' : 'gold'} chamfered={false}>
-      {error ? <p className="so-note is-error" role="alert">{error}</p> : null}
+    <GamePanel main className="so-queue" eyebrow={describeQueue(items)} title="Odluke i upozorenja" accent={items.some((item) => item.tone === 'bad') ? 'red' : 'gold'}>
+      {error ? <ErrorState compact title="Odluke nisu dostupne" message={error} /> : null}
       {items.length === 0 ? (
         <div className="so-calm">
           <span className="so-calm-mark" aria-hidden="true">✓</span>
-          <p><strong>Drzava je stabilna.</strong> Nema otvorenih odluka ni upozorenja za ovaj potez.</p>
+          <p><strong>Država je stabilna.</strong> Nema otvorenih odluka ni upozorenja za ovaj potez.</p>
         </div>
       ) : (
         <ol className="so-queue-list">
@@ -33,6 +35,7 @@ function StateActionQueue({ items, onAction, error = '', children = null }) {
         </ol>
       )}
       {children}
+      {homeTo ? <Link className="so-link" to={homeTo}>Sve odluke u Središtu ›</Link> : null}
     </GamePanel>
   );
 }

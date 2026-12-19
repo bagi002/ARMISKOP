@@ -10454,7 +10454,7 @@ SimulationHomePage584 --> CommandSummaryService584 : GET command-summary
 class PlayerStateUi613 <<module>> {
   +ownedStatePath(simulationId, ownedStates)
   +buildOwnedStateLinks(ownedStates, currentStateId, simulationId)
-  +resolveStateEyebrow({simulationName, isMine})
+  +resolveStateEyebrow({isMine, memberViewer})
 }
 class PlayerStateBar613 <<React>> {
   ConfederationTakeoverPanel; prekidac je u zaglavlju (REQ-SW-621)
@@ -10883,17 +10883,21 @@ class StateSectionsUi621 <<module>> {
 class StateCommandHeaderUi621 <<module>> {
   +findStateSeries(statistics, stateId)
   +resolveMetricTrend(series, key)
-  +buildCommandTiles({state, settlement, budgetTrend, territoryTrend})
-  +buildRailMoney({state, settlement})
+  +buildCommandTiles({state, settlement, budgetTrend, territoryTrend, showBudget})
+  +BUDGET_LABEL / SETTLEMENT_LABEL (REQ-SW-956)
+}
+class StateCommandUi956 <<module>> {
+  +countOpenItems(summary)
 }
 class StateCommandHeader621 <<React>>
-class StateSectionRail621 <<React>>
+class StateSectionNav956 <<React>>
 class StateSectionView621 <<React>>
 class UseStateFinances621 <<hook>>
 class UseStateStatistics621 <<hook>>
 class UseStateSectionKeys621 <<hook>>
 StateCommandHeader621 --> StateCommandHeaderUi621
-StateSectionRail621 --> StateSectionsUi621
+StateSectionNav956 --> StateSectionsUi621
+StateCommandHeader621 ..> StateCommandUi956 : bedz Pregleda (SimulationStatePage)
 UseStateSectionKeys621 --> StateSectionsUi621
 StateSectionView621 --> PlayerStateBar613 : Pregled
 

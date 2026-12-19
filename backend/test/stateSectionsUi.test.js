@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildStateSections, groupStateSections, resolveActiveSection, resolveAdjacentSection, resolveSectionShortcut
 } from '../../frontend/src/utils/stateSectionsUi.js';
-import { buildCommandTiles, buildRailMoney, findStateSeries, resolveMetricTrend } from '../../frontend/src/utils/stateCommandHeaderUi.js';
+import { BUDGET_LABEL, SETTLEMENT_LABEL, buildCommandTiles, findStateSeries, resolveMetricTrend } from '../../frontend/src/utils/stateCommandHeaderUi.js';
 
 // Okvir "Moje drzave": sekcije, precice i zaglavlje sa novcem i trendom (REQ-SW-621).
 const STATE = { canManage: true, isExile: false, occupiedCityCount: 1, decliningFactoryCount: 0, budget: 1000, territoryKm2: 5000, cityCount: 3, capital: { name: 'Beograd' } };
@@ -23,7 +23,7 @@ test('sekcije: grupe, bedzevi, upozorenja i precice redom', () => {
   assert.equal(byKey.armies.shortLabel, 'MO');
   assert.deepEqual(sections.map((section) => section.shortcut), ['1', '2', '3', '4', '5', '6', '7', '8', '9']);
   assert.deepEqual(groupStateSections(sections).map((group) => [group.label, group.items.length]),
-    [['Komanda', 1], ['Drzava', 3], ['Teritorija', 3], ['Sila', 2]]);
+    [['Komanda', 1], ['Država', 3], ['Teritorija', 3], ['Sila', 2]]);
 });
 
 test('UN nema vladu ni odnose; egzil dobija Ustanak; bez gradova nema Upravljanja', () => {
@@ -54,7 +54,7 @@ test('precice: [ ] kruzno, Alt+broj (i po event.code), cifre bez Alt pripadaju l
   assert.equal(resolveSectionShortcut({ key: ']', ctrlKey: true }, sections, 'overview'), null);
 });
 
-test('zaglavlje: riznica sa trendom, poslije obracuna, teritorija i gradovi', () => {
+test('zaglavlje: budžet sa trendom, budžet poslije obračuna, teritorija i gradovi (REQ-SW-956)', () => {
   const statistics = { states: [{ id: 7, series: [{ turnNumber: 2, budget: 900, territory: 5100 }, { turnNumber: 1, budget: 800, territory: 5100 }, { turnNumber: 3, budget: 1000, territory: 5000 }] }] };
   const series = findStateSeries(statistics, 7);
   assert.deepEqual(series.map((point) => point.turnNumber), [1, 2, 3]);
@@ -67,12 +67,15 @@ test('zaglavlje: riznica sa trendom, poslije obracuna, teritorija i gradovi', ()
   assert.match(byKey.budget.hint, /▲/);
   assert.equal(byKey.settlement.tone, 'red');
   assert.equal(byKey.settlement.trend, 'down');
-  assert.match(byKey.settlement.hint, /stize/);
+  assert.match(byKey.settlement.hint, /stiže/);
+  assert.deepEqual([byKey.budget.label, byKey.settlement.label], [BUDGET_LABEL, SETTLEMENT_LABEL]);
+  assert.deepEqual([BUDGET_LABEL, SETTLEMENT_LABEL], ['Budžet', 'Budžet poslije obračuna'], 'iste oznake kao HUD i Središte');
   assert.equal(byKey.territory.tone, 'red');
   assert.match(byKey.territory.hint, /▼/);
   assert.match(byKey.cities.hint, /1 okupiranih/);
   assert.equal(buildCommandTiles({ state: STATE }).find((tile) => tile.key === 'settlement').value, '…');
-  assert.equal(buildRailMoney({ state: STATE, settlement: { after: -1 } }).isNegative, true);
+  const mine = buildCommandTiles({ state: STATE, settlement: { budget: 1000, inflow: 0, outflow: 0, after: 1000 }, showBudget: false });
+  assert.deepEqual(mine.map((tile) => tile.key), ['settlement', 'territory', 'cities'], 'HUD već nosi budžet moje države');
 });
 
 test('Upravljanje je samo GM; vlasnik zadrzava Gradove i Fabrike i stari manage link je bezbjedan', () => {

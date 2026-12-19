@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCommandQueue, describeQueue } from '../../frontend/src/utils/stateCommandUi.js';
+import { buildCommandQueue, countOpenItems, describeQueue } from '../../frontend/src/utils/stateCommandUi.js';
 import { buildSparkline, buildStateTrends } from '../../frontend/src/utils/stateTrendsUi.js';
 import { buildSettlementBars } from '../../frontend/src/utils/stateSettlementUi.js';
 import { buildStateStanding, relationPercent } from '../../frontend/src/utils/stateStandingUi.js';
@@ -19,13 +19,16 @@ test('odluke i upozorenja: spaja otvorene stavke, manjak budzeta i upozorenja; h
   assert.equal(byKey.peace.action.to, '/simulations/3/wars?tab=peace');
   assert.equal(byKey.decisions.action.command, 'dispatch');
   assert.equal(byKey.proposals.action.command, 'inbox');
-  assert.deepEqual(byKey.settlement.action, { label: 'Raspodjela budzeta', section: 'economy', view: 'budgets' });
+  assert.deepEqual(byKey.settlement.action, { label: 'Raspodjela budžeta', section: 'economy', view: 'budgets' });
   assert.equal(byKey['alert-brain-drain'].action.section, 'people', 'stari tab education vodi na Narod');
   assert.equal(byKey['alert-no-university'].action.to, '/simulations/3/cities/5?tab=universities&university=new');
   assert.equal(byKey.decisions.toneLabel, 'Hitno');
   assert.match(describeQueue(queue), /7 stavki · 4 hitno/);
   assert.deepEqual(buildCommandQueue({ summary: null, alerts: [], settlement: { after: 10 }, simulationId: 3 }), []);
   assert.equal(describeQueue([]), 'sve je pod kontrolom');
+  // Bedž Pregleda (REQ-SW-956): ranije iz headquartersUi, koji poslije #473 više ne izvozi tu funkciju.
+  assert.equal(countOpenItems(summary), 4);
+  assert.equal(countOpenItems(null), 0);
 });
 
 test('trendovi: trenutna vrijednost, razlika prema proslom potezu, konfederacija sabira clanice', () => {

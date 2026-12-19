@@ -5,7 +5,7 @@ import { formatRoundedCurrency } from './displayNumber.js';
 // Akcija stavke: { label, to } (link), { label, section, view? } (sekcija drzave) ili { label, command } (depese / inbox).
 
 const TONE_ORDER = Object.freeze({ bad: 0, warn: 1, info: 2 });
-const TONE_LABELS = Object.freeze({ bad: 'Hitno', warn: 'Paznja', info: 'Predlog' });
+const TONE_LABELS = Object.freeze({ bad: 'Hitno', warn: 'Pažnja', info: 'Predlog' });
 const SECTION_ALIASES = Object.freeze({ education: 'people' });
 
 function plural(count, one, many) {
@@ -18,20 +18,20 @@ function summaryItems(summary, simulationId) {
   const base = `/simulations/${simulationId}`;
   const items = [
     Number(counts.peaceOffers) > 0 ? {
-      key: 'peace', tone: 'bad', title: plural(Number(counts.peaceOffers), 'ponuda mira ceka tvoj odgovor', 'ponude mira cekaju tvoj odgovor'),
+      key: 'peace', tone: 'bad', title: plural(Number(counts.peaceOffers), 'ponuda mira čeka tvoj odgovor', 'ponude mira čekaju tvoj odgovor'),
       detail: 'Pregovor traje dok se strane ne dogovore ili ne istekne broj rundi.', action: { label: 'Odgovori', to: `${base}/wars?tab=peace` }
     } : null,
     Number(counts.pendingDecisions) > 0 ? {
-      key: 'decisions', tone: 'bad', title: plural(Number(counts.pendingDecisions), 'odluka vlade ceka', 'odluke vlade cekaju'),
-      detail: 'Ministri i AI drzave traze tvoju potvrdu prije sljedeceg poteza.', action: { label: 'Odluci', command: 'dispatch' }
+      key: 'decisions', tone: 'bad', title: plural(Number(counts.pendingDecisions), 'odluka vlade čeka', 'odluke vlade čekaju'),
+      detail: 'Ministri i AI države traže tvoju potvrdu prije sljedećeg poteza.', action: { label: 'Odluci', command: 'dispatch' }
     } : null,
     Number(counts.proposalsAwaiting) > 0 ? {
-      key: 'proposals', tone: 'warn', title: plural(Number(counts.proposalsAwaiting), 'predlog trazi tvoj pristanak', 'predloga traze tvoj pristanak'),
-      detail: 'Drugi igrac ceka da prihvatis ili odbijes.', action: { label: 'Otvori predloge', command: 'inbox' }
+      key: 'proposals', tone: 'warn', title: plural(Number(counts.proposalsAwaiting), 'predlog traži tvoj pristanak', 'predloga traže tvoj pristanak'),
+      detail: 'Drugi igrač čeka da prihvatiš ili odbiješ.', action: { label: 'Otvori predloge', command: 'inbox' }
     } : null,
     Number(counts.incomingOffers) > 0 ? {
       key: 'offers', tone: 'warn', title: plural(Number(counts.incomingOffers), 'diplomatska ponuda', 'diplomatskih ponuda'),
-      detail: 'Sporazumi i ultimatumi drugih drzava.', action: { label: 'Diplomatija', to: `${base}/diplomacy` }
+      detail: 'Sporazumi i ultimatumi drugih država.', action: { label: 'Diplomatija', to: `${base}/diplomacy` }
     } : null
   ];
   return items.filter(Boolean);
@@ -40,9 +40,9 @@ function summaryItems(summary, simulationId) {
 function settlementItem(settlement) {
   if (!settlement || settlement.after >= 0) return null;
   return {
-    key: 'settlement', tone: 'bad', title: 'Budzet ne pokriva sljedeci obracun',
-    detail: `Manjak ${formatRoundedCurrency(-settlement.after)}; rate ce kasniti ili ce budzet otici u minus.`,
-    action: { label: 'Raspodjela budzeta', section: 'economy', view: 'budgets' }
+    key: 'settlement', tone: 'bad', title: 'Budžet ne pokriva sljedeći obračun',
+    detail: `Manjak ${formatRoundedCurrency(-settlement.after)}; rate će kasniti ili će budžet otići u minus.`,
+    action: { label: 'Raspodjela budžeta', section: 'economy', view: 'budgets' }
   };
 }
 
@@ -61,10 +61,17 @@ function buildCommandQueue({ summary = null, alerts = [], settlement = null, sim
     .sort((left, right) => (TONE_ORDER[left.tone] ?? 3) - (TONE_ORDER[right.tone] ?? 3) || left.order - right.order);
 }
 
+// Broj stavki koje čekaju igrača (bedž Pregleda, REQ-SW-956); isti brojevi kao u listi odluka.
+function countOpenItems(summary) {
+  const counts = summary?.counts ?? {};
+  return ['pendingDecisions', 'proposalsAwaiting', 'incomingOffers', 'peaceOffers']
+    .reduce((sum, key) => sum + (Number(counts[key]) || 0), 0);
+}
+
 function describeQueue(items) {
   if (!items.length) return 'sve je pod kontrolom';
   const urgent = items.filter((item) => item.tone === 'bad').length;
   return `${plural(items.length, 'stavka', 'stavki')}${urgent ? ` · ${urgent} hitno` : ''}`;
 }
 
-export { TONE_LABELS, buildCommandQueue, describeQueue };
+export { TONE_LABELS, buildCommandQueue, countOpenItems, describeQueue };

@@ -11,6 +11,8 @@ function useEconomyRecord(load, reloadKey) {
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
   const [busyAction, setBusyAction] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
   const noticeTimer = useRef(null);
   const loadRef = useRef(load);
   loadRef.current = load;
@@ -19,6 +21,7 @@ function useEconomyRecord(load, reloadKey) {
     let isActive = true;
     setLoadError('');
     setActionError('');
+    setIsLoading(true);
     withFetchRetry(() => loadRef.current())
       .then((response) => {
         if (!isActive) return;
@@ -28,11 +31,14 @@ function useEconomyRecord(load, reloadKey) {
       .catch((error) => {
         if (!isActive) return;
         setLoadError(error.message);
+      })
+      .finally(() => {
+        if (isActive) setIsLoading(false);
       });
     return () => {
       isActive = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, attempt]);
 
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
 
@@ -56,7 +62,10 @@ function useEconomyRecord(load, reloadKey) {
     }
   }, []);
 
-  return { record, loadError, actionError, notice, busyAction, runAction };
+  // Ponovni pokušaj poslije greške učitavanja (REQ-SW-956); zapis koji već postoji ostaje dok novi ne stigne.
+  const reload = useCallback(() => setAttempt((value) => value + 1), []);
+
+  return { record, loadError, actionError, notice, busyAction, runAction, reload, isLoading };
 }
 
 export default useEconomyRecord;
