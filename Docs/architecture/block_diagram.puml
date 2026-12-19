@@ -3911,6 +3911,9 @@ MapEditor585 --> EditorHooks1061
 EditorRail1060 --> EditorUi1060
 EditorHooks1061 --> EditorUi1060
 EditorHooks1061 --> MapLibrary585 : POST/PUT /api/maps (format se ne mijenja)
+' REQ-SW-1201: potvrda za Nazad i Naprijed pregledača (#574)
+component "useMapExitGuard + historyExitGuard\n(prijavljen u main.jsx prije rutera, vraćanje na isti unos historije,\njedna potvrda za svaki izlaz; REQ-SW-1201)" as EditorExit1201
+MapEditor585 --> EditorExit1201 : isDirty (potpis unosa igrača)
 
 ' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
 component "militarySpendingStatisticsService + militarySpendingYearModel\n(prethodna godina, vojni rashodi, % BDP-a; REQ-SW-1100..1102)" as MilitarySpending1100

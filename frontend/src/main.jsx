@@ -5,6 +5,7 @@ import App from './App';
 import { ConfirmProvider, ToastProvider } from './components/ui';
 import './styles/global.css';
 import { installConsoleRingBuffer } from './utils/consoleRingBuffer';
+import { installHistoryExitGuard } from './utils/historyExitGuard';
 import { installMotionPreference } from './utils/motionPreference';
 import { installMultiplayerFetch } from './utils/multiplayerSeat';
 import { installShortcutPreference } from './utils/shortcutPreference';
@@ -13,6 +14,8 @@ import { installVisualTheme } from './utils/visualTheme';
 
 installConsoleRingBuffer();
 installMultiplayerFetch();
+// Prije rutera, da Nazad pregledača ne odbaci nesačuvanu mapu (REQ-SW-1201).
+installHistoryExitGuard();
 installVisualTheme();
 installMotionPreference();
 installShortcutPreference();

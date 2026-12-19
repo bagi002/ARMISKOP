@@ -10602,7 +10602,7 @@ class MapLibraryService585 <<service>> {
 }
 class MapDraftUi585 <<module>> {
   +MAP_EDITOR_STEPS (+ scenario, REQ-SW-607), templateToDraft(template), buildMapSavePayload(...)
-  +describeDraftProblem(facts), isDraftDirty(...)
+  +describeDraftProblem(facts), buildDraftSignature(...)
 }
 class MapScenarioDraftUi607 <<module>> {
   +setArmyMode / listArmies / renameScenarioStateKey / syncScenarioToStates
@@ -13882,6 +13882,7 @@ class MapEditorUi1060 <<UI module>> {
   +resolveEditorEscape({ isDialogOpen, isField, isRepeat })
   +resolveObstacleAction(target)
   +describeSaveError(message)
+  +describeExitRisk({ isSaving, hasRecord })
 }
 class MapDraftObstacle1061 <<UI module>> {
   +resolveDraftObstacle(facts): { message, target }
@@ -13907,6 +13908,18 @@ MapEditorNotice1061 ..> MapEditorUi1060
 UseMapEditorKeys1061 ..> MapEditorUi1060
 UseMapDraft585 ..> MapDraftObstacle1061 : problem, problemTarget
 UseMapEditorSave1061 ..> MapLibraryService585 : POST/PUT /api/maps
+
+' REQ-SW-1201: potvrda za svaki izlaz iz editora mapa (#574)
+class UseMapExitGuard1201 <<hook>> {
+  +isExitOpen, requestExit(), confirmExit(), cancelExit()
+}
+class HistoryExitGuard1201 <<UI module>> {
+  +installHistoryExitGuard() : main.jsx, prije rutera
+  +armHistoryExitGuard({ isBlocked, onBlocked }): { leave(delta), dispose() }
+}
+MapEditorWorkspace585 --> UseMapExitGuard1201
+UseMapExitGuard1201 --> HistoryExitGuard1201
+UseMapDraft585 ..> MapDraftUi585 : buildDraftSignature (isDirty)
 
 ' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
 class MilitarySpendingYearModel1100 <<model>> {

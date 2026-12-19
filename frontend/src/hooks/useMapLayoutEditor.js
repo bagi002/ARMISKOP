@@ -52,7 +52,12 @@ function useMapLayoutEditor({
     if (!isResultCurrent || anchorsEqual(result.anchors, present.anchors)) return;
     setHistory((current) => replacePresent(current, {
       ...current.present,
-      anchors: { ...result.anchors, ...current.present.anchors }
+      anchors: { ...result.anchors, ...current.present.anchors },
+      // Položaji koje je dopunio generator nisu izmjena igrača (REQ-SW-1201).
+      autoAnchors: {
+        ...current.present.autoAnchors,
+        ...Object.fromEntries(Object.entries(result.anchors).filter(([key]) => !current.present.anchors[key]))
+      }
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result, isResultCurrent]);
@@ -87,6 +92,7 @@ function useMapLayoutEditor({
     }),
     autoLayout: () => commit((state) => ({
       ...state,
+      autoLayoutRuns: (state.autoLayoutRuns ?? 0) + 1,
       anchors: Object.fromEntries(state.locked.filter((key) => state.anchors[key]).map((key) => [key, state.anchors[key]]))
     })),
     newShape: () => commit((state) => ({ ...state, seed: createRandomSeed() })),

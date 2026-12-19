@@ -172,6 +172,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   korak, Enter ga otvara), a desno „Svojstva mape“ sa greškama uz polje. Ako mapa još ne može da se sačuva, „Sačuvaj“
   pokazuje prvu prepreku i dugme koje vodi na korak ili polje gdje se ispravlja. Esc u polju samo skida fokus.
   Izlazak sa nesačuvanim izmjenama, brisanje popunjene države i vraćanje generatora traže potvrdu.
+  Potvrdu za nesačuvane izmjene traže i Nazad i Naprijed pregledača (REQ-SW-1201).
 - Ucitaj partiju i Srediste (REQ-SW-584, REQ-SW-600): "Ucitaj partiju" je ekran glavnog menija (strelice, Enter
   ucitava, Delete brise uz potvrdu; "Nastavi kao <igrac>" kada ovaj racunar ima zapamceno sjediste), sortiran po
   posljednjem potezu; pocetna partije je "Srediste".

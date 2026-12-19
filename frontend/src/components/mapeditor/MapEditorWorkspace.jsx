@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import useMapDraft from '../../hooks/useMapDraft';
 import useMapEditorKeys from '../../hooks/useMapEditorKeys';
 import useMapEditorSave from '../../hooks/useMapEditorSave';
+import useMapExitGuard from '../../hooks/useMapExitGuard';
 import { MAP_EDITOR_STEPS } from '../../utils/mapDraftUi';
-import { describeStartYearProblem, resolveSaveStatus } from '../../utils/mapEditorUi';
+import { describeExitRisk, describeStartYearProblem, resolveSaveStatus } from '../../utils/mapEditorUi';
 import { ConfirmDialog } from '../ui';
 import MapEditorNotice from './MapEditorNotice';
 import MapEditorProperties from './MapEditorProperties';
@@ -13,12 +14,12 @@ import MapEditorToolRail from './MapEditorToolRail';
 import MapEditorTopBar from './MapEditorTopBar';
 
 // Editor mapa preko cijelog ekrana u Atlasu (REQ-SW-585, REQ-SW-1060): gore naslov, status i čuvanje, lijevo
-// alatna traka koraka, u sredini platno sa naslovom koraka, desno svojstva. Izlaz sa nesačuvanim izmjenama traži potvrdu.
+// alatna traka koraka, u sredini platno sa naslovom koraka, desno svojstva. Izlaz sa nesačuvanim izmjenama traži potvrdu,
+// i kad ga pokrene Nazad ili Naprijed pregledača (REQ-SW-1201).
 function MapEditorWorkspace({ mapId, initial, basedOn = null }) {
   const navigate = useNavigate();
   const [stepKey, setStepKey] = useState('states');
   const draft = useMapDraft(initial, { stepKey });
-  const [isExitOpen, setExitOpen] = useState(false);
   const fieldRefs = useRef({});
   const canvasHeadingRef = useRef(null);
 
@@ -40,7 +41,7 @@ function MapEditorWorkspace({ mapId, initial, basedOn = null }) {
 
   const saving = useMapEditorSave({ draft, mapId, obstacle, onBlocked });
   const leave = useCallback(() => navigate('/maps'), [navigate]);
-  const requestExit = useCallback(() => (draft.isDirty ? setExitOpen(true) : leave()), [draft.isDirty, leave]);
+  const { isExitOpen, requestExit, confirmExit, cancelExit } = useMapExitGuard({ isDirty: draft.isDirty, onLeave: leave });
   useMapEditorKeys({ save: saving.save, requestExit, isDirty: draft.isDirty });
 
   const selectStep = (key) => {
@@ -71,14 +72,12 @@ function MapEditorWorkspace({ mapId, initial, basedOn = null }) {
       <ConfirmDialog
         isOpen={isExitOpen}
         title="Izaći bez čuvanja?"
-        message={mapId
-          ? 'Mapa ima izmjene koje nisu sačuvane. Ako izađeš, te izmjene se gube, a u katalogu ostaje posljednja sačuvana verzija.'
-          : 'Nova mapa još nije sačuvana. Ako izađeš, neće se pojaviti u katalogu scenarija.'}
+        message={describeExitRisk({ isSaving: saving.isSaving, hasRecord: Boolean(mapId) })}
         confirmLabel="Izađi bez čuvanja"
         cancelLabel="Ostani u editoru"
         tone="red"
-        onConfirm={leave}
-        onCancel={() => setExitOpen(false)}
+        onConfirm={confirmExit}
+        onCancel={cancelExit}
       />
     </div>
   );

@@ -25,9 +25,9 @@ function useEditorTemplate(mapId, savedTemplate) {
 }
 
 function buildInitialDraft(map, isBuiltin) {
-  if (!map) return { ...emptyMapDraft(), isSaved: false };
+  if (!map) return emptyMapDraft();
   const draft = templateToDraft(map.template);
-  return isBuiltin ? { ...draft, name: deriveMapName(map.name), isSaved: false } : { ...draft, isSaved: true };
+  return isBuiltin ? { ...draft, name: deriveMapName(map.name) } : draft;
 }
 
 // Editor mapa (REQ-SW-585, REQ-SW-1060): /maps/new i /maps/:mapId/edit iz kataloga "Scenariji", alat preko

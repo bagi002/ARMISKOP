@@ -8,8 +8,6 @@ import {
   buildMapSavePayload,
   deriveMapName,
   describeDraftProblem,
-  emptyMapDraft,
-  isDraftDirty,
   templateToDraft
 } from '../../frontend/src/utils/mapDraftUi.js';
 import { describeMapAvailability, resolveMapActions, sortMapLibrary } from '../../frontend/src/utils/mapCatalogUi.js';
@@ -81,7 +79,7 @@ test('tijelo za cuvanje nosi ime, opis, godinu, drzave sa bojama i raspored', ()
   assert.equal(payload.map.seed, 'westeros-mainland');
 });
 
-test('prepreke za raspored i cuvanje, i nesacuvane izmjene', () => {
+test('prepreke za raspored i cuvanje', () => {
   const ok = { name: 'M', statesForSubmit: [{}, {}], detailsComplete: true, hasTerritory: true, duplicateCityName: null, mapReady: true };
   assert.equal(describeDraftProblem(ok), '');
   assert.match(describeDraftProblem({ ...ok, statesForSubmit: [{}] }), /dvije/);
@@ -90,11 +88,6 @@ test('prepreke za raspored i cuvanje, i nesacuvane izmjene', () => {
   assert.match(describeDraftProblem({ ...ok, name: ' ' }), /ime/);
   assert.match(describeDraftProblem({ ...ok, duplicateCityName: 'Grad' }), /Grad/);
   assert.match(describeDraftProblem({ ...ok, mapReady: false }), /računa/);
-  const empty = emptyMapDraft();
-  assert.equal(isDraftDirty({ signature: 'x', baseline: null, name: '', states: empty.states }), false);
-  assert.equal(isDraftDirty({ signature: 'x', baseline: null, name: 'Nova', states: empty.states }), true);
-  assert.equal(isDraftDirty({ signature: 'a', baseline: 'a', name: 'M', states: [] }), false);
-  assert.equal(isDraftDirty({ signature: 'b', baseline: 'a', name: 'M', states: [] }), true);
 });
 
 test('biblioteka: svaka mapa se uredjuje, ugradjena kao osnova nove; brise se samo moja; moje mape prve', () => {

@@ -17606,6 +17606,21 @@
     ručne geografije postaju more) i "Vratiti generisani kontinent?". Zatvaranje kartice sa nesačuvanim izmjenama traži
     potvrdu pregledača. Backend i format sačuvane mape se ne mijenjaju.
 
+- id: REQ-SW-1201
+  name: Nazad i Naprijed pregledača u editoru mapa traže potvrdu
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #574. Dopuna REQ-SW-585 i REQ-SW-1061. Svaki izlaz iz editora sa nesačuvanim izmjenama otvara istu potvrdu
+    "Izaći bez čuvanja?": "Izađi", putanja, Esc, te Nazad i Naprijed pregledača (i Alt+strelica, dugme miša i skok preko
+    više unosa). Dok igrač ne potvrdi, editor ostaje montiran: odustajanje zadržava sadržaj, korak, istoriju poništavanja
+    i fokus, a adresa i historija pregledača ostaju iste, bez novih unosa i bez gubitka unosa za Naprijed. Potvrda
+    nastavlja baš traženi korak. Ponovljeno Nazad dok je potvrda otvorena ne izlazi. Ako čuvanje uspije dok je potvrda
+    otvorena, a nema novih izmjena, potvrda se zatvara; dok čuvanje traje potvrda kaže da ishod nije poznat. Izmjena je
+    samo ono što je igrač unio: netaknuta otvorena mapa (moja, ugrađena ili prazna nova) je čista i prije nego što se
+    raspored izračuna i izlazi bez potvrde, a izmjena unesena prije prvog računanja rasporeda ostaje nesačuvana. Položaji
+    koje dopuni generator nisu izmjena. Rutiranje aplikacije (BrowserRouter) se ne mijenja.
+
 - id: REQ-SW-1100
   name: Izdvajanja za vojsku — prethodna završena godina
   status: In Review
