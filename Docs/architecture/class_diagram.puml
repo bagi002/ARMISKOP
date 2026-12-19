@@ -13799,4 +13799,37 @@ class MapUnitPanel1001 <<React>>
 UseMapUnits1000 --> MapAirSelectionUi1000
 MapUnitPanel1001 --> UseMapUnits1000 : isAirOnly, hasAir
 MapContextMenuUi1001 ..> UseMapUnits1000 : airborneOnly, hasAir
+
+' REQ-SW-1080, REQ-SW-1081: statistika i hronika u Atlasu (#489)
+class StatisticsNavigationUi1080 <<UI module>> {
+  +resolveStatisticsTab(value)
+  +resolveStatisticsPeriod(value)
+  +statisticsTabSearch(current, tab)
+  +statisticsStateSearch(current, stateId, metricKey)
+  +statisticsPeriodSearch(current, periodKey)
+}
+class StatisticsChartUi1080 <<UI module>> {
+  +legendRows(lines, turns, turnIndex)
+  +moveChartIndex(count, index, key)
+  +buildSeriesTableRows(turns, lines)
+}
+class StatisticsChartView1080 <<React>>
+class StatisticsChartLegend1080 <<React>>
+class StatisticsSeriesTable1080 <<React>>
+StatisticsChartView1080 --> StatisticsSeriesTable1080
+StatisticsChartView1080 --> StatisticsChartUi1080
+StatisticsChartLegend1080 --> StatisticsChartUi1080
+
+class ChronicleArchiveUi1081 <<UI module>> {
+  +readArchiveFilters(params)
+  +archiveFilterSearch(current, filters)
+  +resolveEditionTurn(params)
+  +editionSearch(current, turnNumber)
+  +adjacentEditions(editions, turnNumber)
+  +chronicleEditionPath(simulationId, turnNumber)
+}
+class UseChronicleArchive1081 <<React hook>>
+class ChronicleReaderBar1081 <<React>>
+UseChronicleArchive1081 --> ChronicleArchiveUi1081
+ChronicleReaderBar1081 --> ChronicleArchiveUi1081
 @enduml

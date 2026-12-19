@@ -3,64 +3,71 @@ import { formatRoundedCurrency, formatRoundedNumber } from './displayNumber.js';
 // Dodatni pokazatelji drzave (REQ-SW-510) i grupe pokazatelja za Pregled i grafikon drzava.
 const METRIC_GROUPS = [
   { key: 'all', label: 'Svi' },
-  { key: 'society', label: 'Drzava i drustvo' },
+  { key: 'society', label: 'Država i društvo' },
   { key: 'economy', label: 'Ekonomija' },
   { key: 'military', label: 'Vojska' }
 ];
 
 const formatPercentValue = (value) => `${(Math.round(Number(value) * 10) / 10).toLocaleString('sr-RS')}%`;
-const LATER_NOTE = ' Potezi pre uvodjenja ovog pokazatelja nemaju vrednost.';
+const LATER_NOTE = ' Potezi prije uvođenja ovog pokazatelja nemaju vrijednost.';
 
 const EXTRA_STATE_METRICS = [
   {
     key: 'expenses',
     group: 'economy',
     label: 'Rashodi po potezu',
+    unit: 'EUR',
     format: (value) => formatRoundedCurrency(value),
-    note: 'Svi rashodi drzave u potezu: plate, odrzavanje, nabavka, ulaganja ministara, obaveze.'
+    note: 'Svi rashodi države u potezu: plate, održavanje, nabavka, ulaganja ministara, obaveze.'
   },
   {
     key: 'balance',
     group: 'economy',
     label: 'Saldo poteza',
+    unit: 'EUR',
     format: (value) => formatRoundedCurrency(value),
-    note: 'Prihod po potezu minus rashodi po potezu. Negativan saldo znaci da drzava trosi iz kase.'
+    note: 'Prihod po potezu minus rashodi po potezu. Negativan saldo znači da država troši iz kase.'
   },
   {
     key: 'unemploymentPercent',
     group: 'economy',
     label: 'Nezaposlenost',
     lowerIsBetter: true,
+    unit: '% stanovnika',
     format: formatPercentValue,
-    note: `Udio stanovnika gradova bez posla u fabrikama (konfederacija: sve clanice). Manje je bolje.${LATER_NOTE}`
+    note: `Udio stanovnika gradova bez posla u fabrikama (konfederacija: sve članice). Manje je bolje.${LATER_NOTE}`
   },
   {
     key: 'factoryCount',
     group: 'economy',
     label: 'Fabrike',
+    unit: 'fabrika',
     format: (value) => formatRoundedNumber(value),
-    note: `Broj fabrika u gradovima drzave.${LATER_NOTE}`
+    note: `Broj fabrika u gradovima države.${LATER_NOTE}`
   },
   {
     key: 'universityCount',
     group: 'society',
     label: 'Univerziteti',
+    unit: 'univerziteta',
     format: (value) => formatRoundedNumber(value),
-    note: `Broj univerziteta u gradovima drzave.${LATER_NOTE}`
+    note: `Broj univerziteta u gradovima države.${LATER_NOTE}`
   },
   {
     key: 'infrastructureAvg',
     group: 'society',
     label: 'Infrastruktura',
+    unit: 'prosječan nivo',
     format: (value) => (Math.round(Number(value) * 10) / 10).toLocaleString('sr-RS'),
-    note: `Prosjecan nivo infrastrukture gradova, ponderisan brojem stanovnika.${LATER_NOTE}`
+    note: `Prosječan nivo infrastrukture gradova, ponderisan brojem stanovnika.${LATER_NOTE}`
   },
   {
     key: 'soldiers',
     group: 'military',
     label: 'Vojnici',
+    unit: 'vojnika',
     format: (value) => formatRoundedNumber(value),
-    note: `Vojnici u jedinicama svih vojski drzave (covjek sa puskom), i u rezervnom sastavu.${LATER_NOTE}`
+    note: `Vojnici u jedinicama svih vojski države (čovjek sa puškom), i u rezervnom sastavu.${LATER_NOTE}`
   }
 ];
 

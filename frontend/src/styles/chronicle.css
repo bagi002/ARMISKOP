@@ -1,4 +1,4 @@
-/* Hronika kao novinska strana: papir, zaglavlje lista, berzanska traka i rubrike. */
+/* Hronika kao novinska strana: papir, zaglavlje lista, berzanska traka i rubrike. Oznake rubrika su u lokalnom Source Sans 3 (REQ-SW-1081). */
 .paper {
   position: relative;
   padding: 1.4rem 1.8rem 1rem;
@@ -17,6 +17,10 @@
 .paper h4 {
   color: var(--paper-ink);
   margin: 0;
+}
+
+.paper :is(h2, h3, h4) {
+  font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
 }
 
 .paper ul {
@@ -44,7 +48,7 @@
 
 .paper-title {
   margin: 0.45rem 0 0.1rem;
-  font-family: 'Old English Text MT', 'UnifrakturMaguntia', 'Times New Roman', Georgia, serif;
+  font-family: 'Old English Text MT', 'UnifrakturMaguntia', 'Source Serif 4', Georgia, serif;
   font-size: clamp(2.4rem, 6vw, 4.2rem);
   font-weight: 700;
   line-height: 1;
@@ -86,6 +90,7 @@
   margin: 0.15rem 0 0;
   font-size: 1rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .paper-delta {

@@ -1,0 +1,49 @@
+/* Statistika u Atlasu (REQ-SW-1080): jedinica uz osu, stalna legenda, izbor poteza tastaturom i tabela po potezima.
+   Samo --ui-* tokeni, pa Standardna i Roza tema mijenjaju iste vrijednosti; boje serija dolaze iz podataka. */
+.stats-tab-panel { display: grid; gap: var(--ui-space-4); }
+.stats-tab-panel:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.stats-content { min-width: 0; }
+
+.stats-chart-view { display: grid; gap: var(--ui-space-2); min-width: 0; }
+.stats-chart-view-bar { display: flex; justify-content: flex-end; }
+
+.stats-chart-figure { display: grid; gap: var(--ui-space-2); margin: 0; min-width: 0; }
+.stats-chart-unit { margin: 0; color: var(--ui-dim); font-size: 0.82rem; }
+.stats-chart:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
+.stats-legend {
+  display: grid;
+  gap: var(--ui-space-2);
+  border-top: 1px solid var(--ui-line);
+  padding-top: var(--ui-space-2);
+}
+.stats-legend-turn { color: var(--ui-dim); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.stats-legend-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stats-legend-list li { display: inline-flex; align-items: center; gap: 0.4rem; min-width: 0; font-size: 0.86rem; }
+.stats-legend-list i { flex: none; width: 0.7rem; height: 0.7rem; }
+.stats-legend-label { color: var(--ui-ink-soft); overflow-wrap: anywhere; }
+.stats-legend-list b { color: var(--ui-ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.stats-picker-chips .stats-chip { opacity: 1; }
+.stats-chip i { box-sizing: border-box; border: 2px solid; }
+.stats-chip.active { border-color: var(--ui-control-line); }
+.stats-chip:hover { color: var(--ui-ink); }
+.stats-chip:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px; }
+
+.stats-series-table .stats-table-turn { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stats-series-table caption { caption-side: top; padding-bottom: var(--ui-space-1); color: var(--ui-dim); text-align: left; }
+.states-table.stats-series-table { min-width: 100%; }
+.stats-card .states-table tbody th[scope='row'] {
+  color: var(--ui-ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}

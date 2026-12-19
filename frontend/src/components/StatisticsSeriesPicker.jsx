@@ -1,5 +1,5 @@
 import { GameButton } from './ui';
-// Izbor serija (drzava ili vojski) koje se prikazuju na grafikonu.
+// Izbor serija (država ili vojski) koje se prikazuju na grafikonu; izabrana serija ima punu boju, ostale samo obris (REQ-SW-1080).
 // presets: [{ key, label, ids }] brzi izbori (npr. Top 5 po trenutnom pokazatelju).
 function StatisticsSeriesPicker({ items, selectedIds, onChange, label = 'Na grafikonu', presets = [] }) {
   const toggle = (id) => onChange(selectedIds.includes(id) ? selectedIds.filter((value) => value !== id) : [...selectedIds, id]);
@@ -17,19 +17,22 @@ function StatisticsSeriesPicker({ items, selectedIds, onChange, label = 'Na graf
         </div>
       </div>
       <div className="stats-picker-chips">
-        {items.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`stats-chip ${selectedIds.includes(item.id) ? 'active' : ''}`}
-            aria-pressed={selectedIds.includes(item.id)}
-            onClick={() => toggle(item.id)}
-            title={item.hint}
-          >
-            <i style={{ background: item.color }} />
-            {item.label}
-          </button>
-        ))}
+        {items.map((item) => {
+          const isSelected = selectedIds.includes(item.id);
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`stats-chip ${isSelected ? 'active' : ''}`}
+              aria-pressed={isSelected}
+              onClick={() => toggle(item.id)}
+              title={item.hint}
+            >
+              <i style={{ borderColor: item.color, background: isSelected ? item.color : 'transparent' }} aria-hidden="true" />
+              {item.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

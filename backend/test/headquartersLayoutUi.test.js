@@ -118,7 +118,7 @@ test('vijesti: datum i potez izdanja, put na hroniku i kad učitavanje ne uspije
   const Feed = load('components/headquarters/DispatchFeed.jsx');
   const view = (chronicle) => render(Feed, { simulationId: 7, chronicle: { isLoading: false, error: '', reload() {}, ...chronicle } });
   const ready = view({ edition: { turnNumber: 3, month: 10, year: 1960, lead: { key: 'a', category: 'war', title: 'Bitka kod Niša' } } });
-  assert.match(ready, /Oktobar 1960 · potez 3[\s\S]*href="\/simulations\/7\/chronicle"[\s\S]*Bitka kod Niša/);
+  assert.match(ready, /Oktobar 1960 · potez 3[\s\S]*href="\/simulations\/7\/chronicle\?turn=3"[\s\S]*Bitka kod Niša/);
   assert.match(view({ edition: null }), /Još nema vijesti/);
   const failed = view({ edition: undefined, error: 'Hronika nije dostupna.' });
   assert.match(failed, /Otvori hroniku[\s\S]*Vijesti nisu učitane/);

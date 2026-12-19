@@ -16,7 +16,7 @@
 }
 
 .paper-brief-tag {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--ui-font-body);
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -156,12 +156,28 @@
 .chronicle-timeline-body strong { font-weight: 600; }
 .chronicle-match { color: var(--ui-dim); font-size: 0.78rem; }
 
-/* Novine su namjeran kontrast: papir u tamnom okviru. */
+/* Novine su namjeran kontrast: papir u okviru Atlasa, sa trakom čitača iznad (REQ-SW-1081). */
 .chronicle-reader {
+  display: grid;
+  gap: var(--ui-space-2);
+  min-width: 0;
   padding: 0.6rem;
   background: var(--ui-surface);
   border: 1px solid var(--ui-line);
 }
+
+.chronicle-reader-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  padding: 0.15rem 0.2rem;
+}
+
+.chronicle-reader-title { margin: 0; color: var(--ui-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chronicle-reader-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.paper-section-link:focus-visible { outline: 2px solid var(--paper-info); outline-offset: 2px; }
 
 @media (max-width: 860px) {
   .chronicle-archive-layout { grid-template-columns: 1fr; }

@@ -6457,4 +6457,20 @@ participant "PlayerHeadquarters" as Hq1040
 participant "modeGuideUi" as Guide1040
 Hq1040 -> Guide1040 : resolveModeGuide(mode)
 Guide1040 --> Hq1040 : naslov "Kako igrati: Samostalna igra" / "Kako igrati: Mrezna igra" + stavke
+
+newpage Statistika i hronika u Atlasu (#489)
+actor "Igrač" as Player489
+participant "SimulationStatisticsPage" as Stats489
+participant "StatisticsChartView" as Chart489
+participant "DispatchFeed / ChroniclePopup" as Entry489
+participant "SimulationChroniclePage" as Chron489
+Player489 -> Stats489 : bira karticu, period ili državu
+Stats489 -> Stats489 : čuva ?tab=, ?period=, ?state=, ?metric= u URL-u
+Player489 -> Chart489 : strelice biraju potez ili prebacuje na Tabelu po potezima
+Chart489 --> Player489 : jedinica, stalna legenda ili tabela sa istim vrijednostima
+Player489 -> Entry489 : klik na "Otvori hroniku" ili "Arhiva hronike"
+Entry489 -> Chron489 : /simulations/:id/chronicle?turn=N
+Chron489 -> Chron489 : useChronicleArchive učitava izdanje N i filtere iz URL-a
+Player489 -> Chron489 : ChronicleReaderBar (Novije / Starije izdanje)
+Chron489 --> Player489 : ažurira ?turn= i prikazuje izabrano novinsko izdanje
 @enduml
