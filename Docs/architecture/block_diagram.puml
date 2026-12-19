@@ -1066,7 +1066,7 @@ UiKit571 --> UiTokens571
 UiKitPage571 --> UiKit571
 HomePage569 --> UiTokens571 : glavni meni na tokenima
 ' REQ-SW-572: ljuska partije
-component "GameShell (HUD + komandna traka + meni pauze; REQ-SW-572)" as GameShell572
+component "GameShell (HUD + komandna traka + meni pauze; REQ-SW-572;\nHUD u dva reda pri uvecanju, fokus ispod HUD-a; REQ-SW-1189)" as GameShell572
 component "TurnControl (stalno mjesto desno u HUD-u: SP Zavrsi potez / MP spremnost i povlacenje /\nGM predlog bitaka; REQ-SW-572, REQ-SW-953)" as TurnControl572
 component "PauseMenu (Esc: Nastavi / Podesavanja / Ucitaj partiju / Glavni meni)" as PauseMenu572
 component "gameShellUi (aktivna stavka, precice, sazetak HUD-a)" as ShellUi572

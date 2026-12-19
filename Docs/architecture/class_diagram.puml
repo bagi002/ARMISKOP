@@ -5949,6 +5949,7 @@ class GameShell572 <<React>> {
 }
 class GameHud572 <<React>> {
   +partija, drzava, potez i datum, budzet, depese, pauza, kontrola poteza (REQ-SW-953)
+  +do 1240 px dva reda bez skrivanja podataka; --gs-hud-height i scroll-padding na korijenu (REQ-SW-1189)
 }
 class TurnControl572 <<React>> {
   +GM: useNextTurnApproval + BattleRoundApprovalModal (red odluka u DispatchTray575)

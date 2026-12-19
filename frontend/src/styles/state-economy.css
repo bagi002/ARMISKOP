@@ -4,7 +4,7 @@
 .state-task-overview { display: grid; gap: var(--ui-space-3); }
 .state-task-metric { display: grid; align-content: start; min-width: 0; }
 .state-task-metric .ui-button { justify-self: start; }
-.state-task-destination { scroll-margin-top: calc(var(--gs-hud-height, 64px) + var(--ui-space-3)); }
+.state-task-destination { scroll-margin-top: var(--ui-space-3); }
 .state-task-destination:focus { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
 .se-nav { border-bottom: 1px solid var(--ui-line); }
 
