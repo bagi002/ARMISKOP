@@ -1,5 +1,5 @@
 import {
-  advanceUnitStep, findHexPath, isBaseBound, isMovingOrder, resolveFormationSpeed, resolveUnitSpeed
+  advanceUnitStep, findHexPath, isBaseBound, isMovingOrder, resolveFormationSpeed, resolveGuerrillaPursuitCell, resolveUnitSpeed
 } from '../../../shared/movement/index.js';
 
 // Korak jedne jedinice (REQ-SW-349): napredovanje po putanji i dolazak na cilj. Povlacenje (REQ-SW-356)
@@ -48,13 +48,16 @@ function arrive(unit, grid, access) {
   unit.order = holdOrder(order);
 }
 
-// Napad na jedinicu prati njenu trenutnu celiju.
-function refreshAttackTarget(unit, unitsById) {
+// Napad na jedinicu prati njenu trenutnu celiju; gerilu samo dok je uocena (REQ-SW-1171).
+function refreshAttackTarget(unit, context) {
   const groupId = unit.order.target?.groupId;
   if (!groupId) return true;
-  const target = unitsById.get(groupId);
+  const target = context.unitsById.get(groupId);
   if (!target) return false;
-  if (unit.order.unitTarget !== target.cell) unit.order = { ...unit.order, unitTarget: target.cell, path: null };
+  const cell = resolveGuerrillaPursuitCell({
+    grid: context.grid, relations: context.relations, attacker: unit, target, units: context.units ?? []
+  });
+  if (unit.order.unitTarget !== cell) unit.order = { ...unit.order, unitTarget: cell, path: null };
   return true;
 }
 
@@ -66,9 +69,9 @@ function resolveAccess(unit, context) {
 }
 
 function stepUnit(unit, context) {
-  const { grid, unitsById } = context;
+  const { grid } = context;
   const access = resolveAccess(unit, context);
-  if (!refreshAttackTarget(unit, unitsById)) {
+  if (!refreshAttackTarget(unit, context)) {
     unit.order = holdOrder(unit.order);
     return;
   }

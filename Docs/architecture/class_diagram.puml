@@ -14001,7 +14001,28 @@ class GuerrillaFog1150 <<shared>> {
   +isGuerrillaUnit(unit): boolean
   +isGuerrillaSpotted(unit, {spottingCells, alliedBattleIds}): boolean
   +hideUnspottedGuerrillas({map, units, isAllied, alliedBattleIds}): units
+  +canSpotGuerrilla({map, guerrilla, spotters, alliedBattleIds}): boolean
 }
+' REQ-SW-1170..1173: napad na uočenu gerilsku jedinicu (#545)
+class GuerrillaAttackPolicy1170 <<shared>> {
+  +GUERRILLA_ATTACK_DENIED_MESSAGE
+  +GUERRILLA_NOT_SPOTTED_MESSAGE
+  +resolveGuerrillaAttackMode(relations, attackerStateId, guerrillaStateId): 'battle' | 'clash' | null
+  +isGuerrillaSpottedBy({grid, relations, attackerStateId, guerrilla, units, alliedBattleIds}): boolean
+  +resolveGuerrillaPursuitCell({grid, relations, attacker, target, units}): cell
+}
+class GuerrillaAttackTargetResolver1170 <<backend>> {
+  +resolveGuerrillaAttackTarget({simulationId, context, relations, armyStateId, targetRow, rows}): {target, cell}
+}
+class MovementUnitStep1171 <<backend>> {
+  -refreshAttackTarget(unit, context): boolean
+}
+class MapContextMenuUi1172 <<frontend>> {
+  +buildContextMenuItems(): "Napadni gerilu" za uočenu gerilu
+}
+GuerrillaAttackTargetResolver1170 --> GuerrillaAttackPolicy1170
+MovementUnitStep1171 --> GuerrillaAttackPolicy1170 : resolveGuerrillaPursuitCell
+GuerrillaAttackPolicy1170 --> GuerrillaFog1150 : canSpotGuerrilla
 class MapLegend1151 <<frontend>> {
   objašnjenje magle rata sa GUERRILLA_FOG_NOTE
 }

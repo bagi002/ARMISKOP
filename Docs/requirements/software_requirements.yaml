@@ -17775,6 +17775,55 @@
     vide; obična tuđa jedinica i dalje prati običan vidokrug; matična država, osnivač i sponzor uvijek vide svoju
     gerilu; servis magle u Samostalnoj igri skriva udaljenu gerilu igraču i posmatraču, a GM vidi sve.
 
+- id: REQ-SW-1170
+  name: Napad na uočenu gerilsku jedinicu
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #545 (podjela #506). Dopuna REQ-SW-347 i REQ-SW-1150. Naredba "Napadni" sa metom gerilske jedinice
+    (isGuerrilla, REQ-SW-698) prihvata se kada vojska pripada državi u ratu sa vladom u egzilu te gerile (ishod je
+    obična bitka susreta na istoj ćeliji, REQ-SW-353 i REQ-SW-699) ili državi jurisdikcije na čijoj teritoriji gerila
+    djeluje i bez rata (ishod je okršaj na istoj ćeliji sa postojećim gubicima, povlačenjem i padom odnosa,
+    REQ-SW-699). Ranije je država jurisdikcije bila odbijena jer nije u ratu sa vladom u egzilu. Ostalim državama
+    naredba se odbija porukom GUERRILLA_ATTACK_DENIED_MESSAGE. U modovima sa maglom rata (Samostalna i Mrežna igra)
+    meta mora biti uočena po pravilu REQ-SW-1150: jedinica država napadača (resolveOwnStates) na istom ili susjednom
+    polju ili gerila u bitki te strane; inače se naredba odbija porukom GUERRILLA_NOT_SPOTTED_MESSAGE, pa se skrivena
+    gerila ne može napasti ni slanjem ID-ja mimo mape. GM i GM multiplayer vide sve, pa uslov uočavanja ne važi.
+    Napad na ćeliju ("Napadni" na polje) i "Kreni" ostaju po starom.
+
+- id: REQ-SW-1171
+  name: Praćenje uočene gerile tokom kretanja
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #545. Cilj naredbe napada na gerilu nosi target { groupId, cell, guerrilla: true, attackMode
+    ('battle' | 'clash'), guerrillaFog }. Pri svakom koraku kretanja (movementUnitStep.refreshAttackTarget) napad sa
+    guerrillaFog = true prati trenutnu ćeliju gerile samo dok je strana napadača uočava
+    (resolveGuerrillaPursuitCell); kada gerila izmakne, jedinica ide na zadnju poznatu ćeliju i tamo čeka sa
+    naredbom napada, pa nastavlja čim je gerila ponovo uočena. Bez magle rata napad prati gerilu kao svaku jedinicu.
+    Pravila su u shared/movement/guerrillaAttackPolicy.js (resolveGuerrillaAttackMode, isGuerrillaSpottedBy,
+    resolveGuerrillaPursuitCell), a uočavanje koristi canSpotGuerrilla iz shared/map/guerrillaFog.js; provjera
+    naredbe je u backend/src/repositories/movement/guerrillaAttackTargetResolver.js.
+
+- id: REQ-SW-1172
+  name: Stavka "Napadni gerilu" u meniju mape
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #545. Desni klik na uočenu tuđu gerilsku jedinicu sa izabranim kopnenim jedinicama nudi stavku
+    "Napadni gerilu" sa objašnjenjem da jedinice prate gerilu dok je vide i da je u ratu ishod bitka, a inače
+    okršaj na istoj ćeliji. Neuočena gerila se ne šalje na mapu (REQ-SW-1150), pa za nju stavka ne postoji.
+
+- id: REQ-SW-1173
+  name: Testovi napada na uočenu gerilu
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #545. backend/test/guerrillaAttack545.test.js provjerava: način napada (bitka u ratu, okršaj za državu
+    jurisdikcije, odbijanje treće države); uočavanje jedinicom na istom ili susjednom polju i bitkom strane
+    napadača; praćenje gerile samo dok je uočena i praćenje bez magle u GM-u; naredbu "Napadni" u Samostalnoj igri
+    (uočena meta prihvaćena, skrivena i treća država odbijene) i u GM modu (bez uslova uočavanja).
+
 - id: REQ-SW-1130
   name: Završna provjera migracije na Politički atlas
   status: In Review
