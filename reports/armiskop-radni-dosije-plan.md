@@ -77,6 +77,10 @@ Stalna gornja traka nosi partiju, izabranu državu, datum i potez, budžet, depe
 
 Posmatrač bez države ostaje u čitljivom pregledu svijeta. Promjena države osvježava radni prostor, a važeći izbor ostaje kad je primjenjiv. GM zadržava alate u odvojenom profilu koji se prebacuje kad dođe njegov red migracije. Posebno mapirati stare tipke 1–9, M i ulaze iz tutorijala prije promjene prečica. Svaka postojeća ruta mora imati središnje definisano odredište. Vidljive nazive i poredak potvrditi probom 12 zadataka s igračem prije zamjene cijelog menija.
 
+### Moja država i Teritorija
+
+Pregled daje ime i stanje izabrane države, odluke koje pripadaju toj državi te ulaze u Ekonomiju, Vladu, Odnose i Teritoriju. Teritorija povezuje gradove, fabrike i postojeće teritorijalne radnje. Stanovništvo i obrazovanje imaju prepoznatljivu putanju iz Pregleda ili Teritorije. Povratak iz grada vraća izabrani opseg, a stari linkovi do sekcija ostaju funkcionalni tokom migracije. Provjeriti tuđu državu, članicu konfederacije i državu bez teritorije. Zajednički okvir i Teritorija mogu izaći uz postojeće detaljne prikaze. [Tiket #653](https://github.com/bagi002/ARMISKOP/issues/653).
+
 ### Odnosi
 
 ```text
@@ -148,6 +152,7 @@ Nova organizacija koristi zajedničke podatkovne i pristupne slojeve, a svaki no
 | Priprema | Prototip, vizuelne odluke i izolovane komponente | Vlasnik bira pravac i usklađuje REQ-002. Priprema može biti spojena bez izdanja kojim se mijenja igra. |
 | Odnosi | Prvi vidljiv rez radnog prikaza; odvajanje završenog raspuštanja se po potrebi izdaje ranije | Igrač može doći do zemlje, ponude, odluke i završenog sporazuma bez čitanja nepovezanih izvještaja. |
 | Meni i Središte | Pet stalnih ulaza, imenici po namjeri, komanda poteza | Dostupne stare radnje, valjani kontekst države, prečice i ulaz bez države. Središte može dobiti svoj sljedeći rez. |
+| Moja država i Teritorija | Zajednički okvir, pregled države, gradovi i fabrike | Izabrana država i prava su jasni. Otvaranje i povratak rade s postojećim detaljnim prikazima. |
 | Ekonomija | Obračun, raspodjela i povratak u knjigu | Sadašnje stanje i posljedica promjene vidljivi u prvom prikazu na 1366 × 768. Ako se radnja prelijeva između modula, izdati povezane komade zajedno. |
 | Odbrana | Puna stranica resora i mandat | Uređivanje, dozvola, pregled posljedice i istorija čine jedan tok. Ostali resori mogu kasnije. |
 | Vojni i mapni ekrani | Mapa, operativni pregledi, market | Svaki modul može izaći zasebno uz provjeru povezane navigacije i validnih starih URL-ova. |
@@ -178,6 +183,7 @@ Za drugi krug preuzeti su [`game-ui-ux`](https://github.com/gamedev-skills/aweso
 | Priprema | [624](https://github.com/bagi002/ARMISKOP/issues/624) · [625](https://github.com/bagi002/ARMISKOP/issues/625) · [641](https://github.com/bagi002/ARMISKOP/issues/641) |
 | Odnosi | [627](https://github.com/bagi002/ARMISKOP/issues/627) · [626](https://github.com/bagi002/ARMISKOP/issues/626) · [628](https://github.com/bagi002/ARMISKOP/issues/628) |
 | Meni i Središte | [629](https://github.com/bagi002/ARMISKOP/issues/629) · [630](https://github.com/bagi002/ARMISKOP/issues/630) |
+| Moja država i Teritorija | [653](https://github.com/bagi002/ARMISKOP/issues/653) |
 | Ekonomija | [631](https://github.com/bagi002/ARMISKOP/issues/631) · [632](https://github.com/bagi002/ARMISKOP/issues/632) |
 | Odbrana i Vlada | [633](https://github.com/bagi002/ARMISKOP/issues/633) · [634](https://github.com/bagi002/ARMISKOP/issues/634) · [635](https://github.com/bagi002/ARMISKOP/issues/635) |
 | Vojni moduli i mapa | [636](https://github.com/bagi002/ARMISKOP/issues/636) · [637](https://github.com/bagi002/ARMISKOP/issues/637) · [642](https://github.com/bagi002/ARMISKOP/issues/642) · [638](https://github.com/bagi002/ARMISKOP/issues/638) |
