@@ -1,8 +1,9 @@
 import { buildAttackUnitPayload, cellOf } from './mapOrderUi.js';
 
 // Stavke desnog klika sa izabranim jedinicama (REQ-SW-351, REQ-SW-540). Prazan spisak znaci da se meni ne otvara,
-// pa Esc nema nevidljiv sloj koji bi potrosio (REQ-SW-955).
-function buildContextMenuItems({ target, ownStateIds, airborneOnly = false }) {
+// pa Esc nema nevidljiv sloj koji bi potrosio (REQ-SW-955). hasAir: izbor sadrzi avijaciju; mjesovita formacija
+// uz kopnene stavke na svom gradu ili bazi dobija "Rebaziraj avijaciju ovdje" (REQ-SW-1001).
+function buildContextMenuItems({ target, ownStateIds, airborneOnly = false, hasAir = airborneOnly }) {
   const foreignUnit = target?.kind === 'unit' && !ownStateIds.has(target.unit.stateId);
   const foreignCity = target?.kind === 'city' && !ownStateIds.has(Number(target.city.stateId));
   const ownCity = target?.kind === 'city' && ownStateIds.has(Number(target.city.stateId));
@@ -44,11 +45,19 @@ function buildContextMenuItems({ target, ownStateIds, airborneOnly = false }) {
         payload: { type: 'rebase', targetBaseId: target.airBase.id }
       }
       : null,
-    !airborneOnly && ownAirBase
+    !airborneOnly && hasAir && ownCity
+      ? {
+        key: 'rebase-air-city',
+        label: 'Rebaziraj avijaciju ovdje',
+        hint: 'Avijacija izabranih formacija prelazi u ovaj grad (bazu) na kraju poteza; kopnene jedinice ostaju na svom naređenju.',
+        payload: { type: 'rebase', targetCityId: target.city.id }
+      }
+      : null,
+    !airborneOnly && hasAir && ownAirBase
       ? {
         key: 'rebase',
-        label: 'Premjesti avijaciju ovdje',
-        hint: 'Izabrana avijacija prelazi u ovu vazduhoplovnu bazu na kraju poteza.',
+        label: 'Rebaziraj avijaciju ovdje',
+        hint: 'Avijacija izabranih formacija prelazi u ovu vazduhoplovnu bazu na kraju poteza; kopnene jedinice ostaju na svom naređenju.',
         payload: { type: 'rebase', targetBaseId: target.airBase.id }
       }
       : null

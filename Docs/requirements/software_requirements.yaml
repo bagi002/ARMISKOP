@@ -17308,3 +17308,57 @@
     (START_YEAR_MESSAGE) i poruke validacije dodjele država (validateOwnershipControl i
     validateStateControl). Izuzetak su poruke GM moda: GM vidi AI (REQ-SW-604), pa poruka navodi
     iste opcije kao izbor u čarobnjaku ("Ručno (GM)" ili "Full AI"). Issue #520.
+
+- id: REQ-SW-1040
+  name: Usklađeni nazivi modova u vodiču za način igre
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #522 (dopuna REQ-SW-584 i REQ-SW-961). Vodič za način igre na Središtu (frontend/src/utils/modeGuideUi.js)
+    koristi usklađene nazive modova „Samostalna igra“ i „Mrežna igra“ u naslovima oblika „Kako igrati: <naziv moda>“
+    („Kako igrati: Samostalna igra“, „Kako igrati: Mrežna igra“, „Kako igrati: GM multiplayer“), bez starih naziva
+    „Single player“ i „Multiplayer“ i bez ponavljanja „igra … igra“ u naslovu. Interni ključevi modova
+    (single_player, multiplayer, gm_multiplayer) i ponašanje zatvaranja vodiča ostaju nepromijenjeni.
+
+- id: REQ-SW-1000
+  name: Formacija sa avijacijom na mapi — sastav izbora po avijaciji
+  status: In Review
+  refines: REQ-041
+  description: >
+    Formacija (holding, npr. vazduhoplovna brigada) nema svoj tip jedinice, pa se na mapi
+    (frontend/src/utils/mapAirSelectionUi.js) sastav izbora računa po njenim jedinicama na mapi,
+    i u podformacijama: "air" kada su sve jedinice avijacija ili helikopteri (isBaseBound),
+    "mixed" kada ima i kopnenih, "ground" kada nema avijacije (i za formaciju bez jedinica).
+    useMapUnits vraća isAirOnly (svi izabrani čvorovi koji primaju naređenje su "air") i hasAir
+    (bar jedan je "air" ili "mixed"). Izabrana formacija samo od avijacije se ponaša kao izabrana
+    jedinica avijacije (REQ-SW-540): bez "Kreni ovdje", sa "Rebaziraj ovdje" na svom gradu ili
+    bazi, preferCity i plavi krug dometa baze. Backend se ne mijenja: naređenje rebase formaciji
+    već daje novu bazu samo njenoj avijaciji (pickMovers), po istim pravilima kao pojedinačnoj
+    jedinici (svoj grad ili svoja vazduhoplovna baza, premještanje na kraju poteza).
+
+- id: REQ-SW-1001
+  name: Mješovita formacija — "Rebaziraj avijaciju ovdje" uz kopnene radnje
+  status: In Review
+  refines: REQ-041
+  description: >
+    Kada izbor sadrži avijaciju, a nije samo avijacija (mješovita formacija ili izbor formacija
+    različitog sastava), desni klik zadržava kopnene stavke ("Kreni ovdje", "Napadni", "Pridruži se
+    bici") i na svom gradu dodaje "Rebaziraj avijaciju ovdje" (rebase, targetCityId), a na svojoj
+    vazduhoplovnoj bazi "Rebaziraj avijaciju ovdje" (rebase, targetBaseId). Rebaziranje pomjera
+    samo avijaciju formacije; kopnene jedinice zadržavaju svoje naređenje. "Kreni ovdje" i ostala
+    kopnena naređenja pomjeraju samo kopnene jedinice, a avijacija ostaje u bazi uz postojeću
+    napomenu o izostavljenim jedinicama. Panel izabrane mješovite formacije uz kopnena naređenja ima
+    dugme "Rebaziraj avijaciju" (cilj: svoj grad ili vazduhoplovna baza). Izbor bez avijacije više ne
+    dobija stavku rebaziranja na vazduhoplovnoj bazi, jer je server odbija. U izboru više formacija
+    rebaziranje se šalje samo formacijama koje imaju avijaciju na mapi, pa kopnena formacija iz
+    istog izbora ne dobija grešku servera.
+
+- id: REQ-SW-1002
+  name: Testovi rebaziranja formacija sa avijacijom
+  status: In Review
+  refines: REQ-041
+  description: >
+    backend/test/formationAirRebase504.test.js provjerava: sastav formacije (air, mixed, ground,
+    i kroz podformacije), isAirOnly/hasAir izbora, stavke desnog klika na svom gradu i vazduhoplovnoj
+    bazi za brigadu avijacije, mješovitu i kopnenu formaciju, da rebase formacije pomjera samo
+    avijaciju (pickMovers) i dugmad panela za brigadu avijacije i mješovitu formaciju.

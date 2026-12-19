@@ -3258,6 +3258,19 @@ group REQ-SW-540 air context rebase
   Frontend -> Frontend : preferCity dok je selekcija samo avijacija
 end
 
+' REQ-SW-1000..1002: formacija sa avijacijom — rebaziranje (Issue #504)
+group REQ-SW-1000 formation air rebase
+  Frontend -> Frontend : summarizeAirSelection(nodes, commandable)\nformacija: air / mixed / ground po svojim jedinicama
+  alt samo avijacija (npr. vazduhoplovna brigada)
+    Frontend -> Frontend : isAirOnly: desni klik na svoj grad/bazu -> Rebaziraj ovdje
+  else mjesovita formacija (hasAir)
+    Frontend -> Frontend : Kreni ovdje / Napadni + Rebaziraj avijaciju ovdje
+  end
+  Frontend -> Backend : POST .../groups/:holdingId/order { type: rebase, targetCityId | targetBaseId }
+  Backend -> Backend : pickMovers(rebase): samo avijacija formacije dobija novu bazu
+  Backend -> Frontend : jedinice mape; kopnene zadržavaju svoje naređenje
+end
+
 ' REQ-SW-542: osnivanje novog grada
 group REQ-SW-542 found city
   Frontend -> Frontend : StateManageTab -> FoundCityCard / FoundCityModal\n(ime + klik na PeaceTerritoryMap)
@@ -6423,4 +6436,9 @@ IndustryRegistry483 -> IndustryDetail483 : URL filteri ili povratna adresa sa iz
 IndustryDetail483 -> IndustryDetail483 : postojeća provjera ovlašćenja i prikaz detalja
 IndustryPlayer483 -> IndustryDetail483 : povratak
 IndustryDetail483 -> IndustryRegistry483 : obnova filtera iz URL-a
+== REQ-SW-1040: Vodic za nacin igre (#522) ==
+participant "PlayerHeadquarters" as Hq1040
+participant "modeGuideUi" as Guide1040
+Hq1040 -> Guide1040 : resolveModeGuide(mode)
+Guide1040 --> Hq1040 : naslov "Kako igrati: Samostalna igra" / "Kako igrati: Mrezna igra" + stavke
 @enduml
