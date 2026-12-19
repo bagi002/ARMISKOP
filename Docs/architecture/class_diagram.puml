@@ -13810,9 +13810,24 @@ class UsePolledRecord962 <<hook>> {
   +data, error, isRetrying, retry(), refresh()
 }
 class RecordPoller1187 <<module>> {
-  +createRecordPoller({load, intervalMs, timeoutMs, onData, onError}) : refresh(), stop()
+  +createRecordPoller({load, intervalMs?, timeoutMs, onData, onError}) : refresh(), accept(data), stop()
+  +loadWithDeadline(load, {controller, timeoutMs})
 }
 UsePolledRecord962 --> RecordPoller1187
+' REQ-SW-1209: stanje partije pod sporom vezom
+class UseMultiplayerStatus1209 <<hook>> {
+  +status, connectionError, turnChanged, turnLoadFailed
+  +refresh(), setStatus(status), acknowledgeTurn(turn), setTurnLoadFailed(value)
+  -record vezan za par partija : igrac
+}
+class UseSimulationOwnership1209 <<hook>> {
+  +ownership, loadError, isReloading, reload()
+}
+MultiplayerProvider228 --> UseMultiplayerStatus1209
+MultiplayerProvider228 --> UseSimulationOwnership1209
+UseMultiplayerStatus1209 --> RecordPoller1187
+UseSimulationOwnership1209 --> RecordPoller1187
+GameHud572 ..> UseMultiplayerStatus1209 : connectionError
 class UseEntryFocus962 <<hook>>
 class UiVariant962 <<module>> {
   +holdUiVariant(variant) : pusti()

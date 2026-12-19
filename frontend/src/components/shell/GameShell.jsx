@@ -113,6 +113,7 @@ function GameShell({ simulationId, children, overlay }) {
       <GameHud
         summary={summarizeHud(simulation, { ...multiplayer, activeStateId: activeState?.id })}
         loadFailed={loadFailed}
+        connectionError={multiplayer.connectionError}
         stateSlot={buildStateSlot({ simulationId, multiplayer, activeState, states: simulation?.states })}
         simulationId={simulationId}
         onAdvanced={handleAdvanced}

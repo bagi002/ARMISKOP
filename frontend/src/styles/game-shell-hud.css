@@ -33,6 +33,9 @@
   white-space: nowrap;
 }
 
+/* Prekid veze u partiji (REQ-SW-1209). */
+.gs-slot-label.is-offline { color: var(--ui-red); font-weight: 600; }
+
 /* Duga imena se skracuju u svom polju; pun naziv je u opisu na hover i u spisku drzava. */
 .gs-hud-title,
 .gs-hud-state { display: grid; flex: 0 1 auto; min-width: 7.5rem; max-width: 24rem; }

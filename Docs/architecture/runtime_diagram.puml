@@ -3771,6 +3771,16 @@ participant "GameShell + useSeatTurnRefresh" as Shell577
 participant "Backend" as Api577
 participant "TurnTransition" as Transition577
 participant "Hronika + ladica depesa" as After577
+loop REQ-SW-1209: najvise jedan zahtjev u letu, naredni 4 s poslije zavrsetka
+  Provider577 -> Api577 : GET multiplayer/status
+  alt odgovor
+    Api577 --> Provider577 : stanje; "Veza je prekinuta" nestaje
+  else greska ili 15 s bez odgovora
+    Provider577 -> Shell577 : connectionError; posljednje stanje i mjesto ostaju
+  else odgovor na radnju (npr. spremnost) ili promjena partije
+    Provider577 -> Provider577 : prekini zahtjev u letu, stariji odgovor se ne racuna
+  end
+end
 Provider577 -> Shell577 : turnChanged (novi turnNumber)
 note over Provider577, Shell577 : REQ-SW-1213: kontrola poteza je zauzeta ("Učitavanje poteza…") do acknowledgeTurn;\nklik, Enter i razmak ne salju potez
 Shell577 -> Provider577 : reloadOwnership()

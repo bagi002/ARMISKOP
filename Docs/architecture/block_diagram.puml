@@ -3863,6 +3863,10 @@ component "useAutoSeat (SP: zauzmi jednom, greska, ponovi;\nizgubljeno mjesto ce
 component "usePolledRecord (spisak mjesta 4 s, cekaonica 2 s;\ngreska zadrzava posljednje stanje)" as Polled962
 component "recordPoller (REQ-SW-1187: jedan zahtjev u letu,\nrazmak poslije zavrsetka, istek 15 s, prekid)" as Poller1187
 Polled962 --> Poller1187
+component "useMultiplayerStatus + useSimulationOwnership\n(stanje 4 s, vlasnistvo na zahtjev, rok 15 / 30 s;\nprekid veze u HUD-u; REQ-SW-1209)" as LiveStatus1209
+MpProvider228 --> LiveStatus1209
+LiveStatus1209 --> Poller1187
+GameShell572 ..> LiveStatus1209 : connectionError -> "Veza je prekinuta"
 Gate962 --> MpProvider228 : ownership, player, lostSeat
 Gate962 --> EntryUi962
 Gate962 --> PartyEntry962 : prije partije
