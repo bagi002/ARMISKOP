@@ -6348,9 +6348,13 @@ HomePage --> User: karta scenarija ili neutralan pregled / "Pregled karte nije d
 alt Enter / Nastavi / Uđi u partiju
   HomePage -> Router: /simulations/:id (postojeci tok, izbor igraca u partiji)
 else Delete / Obrisi partiju
-  HomePage --> User: ConfirmDialog
-  User -> HomePage: potvrda
-  HomePage -> ApiClient: deleteSimulation(id)
+  HomePage --> User: ConfirmDialog (precice spiska pauzirane, fokus u potvrdi; REQ-SW-1186)
+  alt Esc / Odustani
+    HomePage --> User: fokus na pokretac (red ili dugme brisanja)
+  else potvrda
+    HomePage -> ApiClient: deleteSimulation(id)
+    HomePage --> User: fokus na susjedni red, a bez redova na "Nova igra"
+  end
 else Esc
   HomePage --> User: glavni meni
 end

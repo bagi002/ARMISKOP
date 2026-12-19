@@ -31,6 +31,16 @@ function firstEnabledIndex(items) {
   return index === -1 ? 0 : index;
 }
 
+// Izbor poslije promjene stavki: ista pozicija dok je aktivna; kad je spisak postao kraci (obrisana posljednja
+// stavka, REQ-SW-1186), prethodna aktivna stavka, inace prva aktivna.
+function keepMenuSelection(items, currentIndex) {
+  if (items[currentIndex] && !items[currentIndex].disabled) return currentIndex;
+  for (let index = items.length - 1; currentIndex >= items.length && index >= 0; index -= 1) {
+    if (!items[index].disabled) return index;
+  }
+  return firstEnabledIndex(items);
+}
+
 // Strelice gore/dole kruze kroz stavke i preskacu neaktivne; bez aktivnih stavki izbor ostaje.
 function moveMenuSelection(items, currentIndex, delta) {
   const count = items.length;
@@ -42,4 +52,4 @@ function moveMenuSelection(items, currentIndex, delta) {
   return currentIndex;
 }
 
-export { MENU_SCREENS, buildMainMenuItems, firstEnabledIndex, moveMenuSelection };
+export { MENU_SCREENS, buildMainMenuItems, firstEnabledIndex, keepMenuSelection, moveMenuSelection };

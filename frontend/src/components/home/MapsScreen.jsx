@@ -24,7 +24,7 @@ function MapsScreen({ onBack }) {
     const { startPath } = resolveScenarioActions(map);
     if (startPath) navigate(startPath);
   }, [navigate]);
-  const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate, onBack: pendingDelete ? undefined : onBack });
+  const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate, onBack, isPaused: Boolean(pendingDelete) });
   const selected = items[selectedIndex] ?? null;
   const deletable = selected?.source === 'custom' ? selected : null;
   useDeleteKey(deletable, { hasOpenDialog: Boolean(pendingDelete), onRequest: setPendingDelete });
@@ -42,13 +42,13 @@ function MapsScreen({ onBack }) {
       <LibraryLayout id="mm-maps-title" title="Scenariji" onBack={onBack}
         intro="Gotovi scenariji i tvoje mape: geografija, države, gradovi i budžeti."
         headAction={<GameButton to="/maps/new">Nova mapa</GameButton>}
-        detailLabel="Izabrani scenarij"
+        isEmpty={Boolean(maps) && !items.length && !pendingDelete} detailLabel="Izabrani scenarij"
         list={(
           <ViewState isLoading={isLoading} error={error} hasData={Boolean(maps)} isEmpty={!items.length} onRetry={reload}
             errorTitle="Katalog scenarija nije učitan" loadingMessage="Učitavanje kataloga…"
             empty={{ title: 'Katalog je prazan', message: 'Napravi prvu mapu u editoru.', action: <GameButton variant="primary" to="/maps/new">Nova mapa</GameButton> }}>
             {() => (
-              <LibraryList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={onActivate}
+              <LibraryList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={onActivate} isPaused={Boolean(pendingDelete)}
                 label="Scenariji i mape" renderItem={(map) => <ScenarioRow map={map} />} />
             )}
           </ViewState>

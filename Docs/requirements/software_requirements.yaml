@@ -17298,6 +17298,20 @@
     backenda. Boje samo kroz --ui-* tokene (političke boje karte ostaju iz scenarija), tekst ovih ekrana ima
     dijakritike. Rute /simulations i /maps, /maps/new i /maps/:id/edit se ne mijenjaju.
 
+- id: REQ-SW-1186
+  name: Potvrda brisanja zaustavlja prečice biblioteke i vraća fokus na pravo mjesto
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #559 (dopuna REQ-SW-960 i REQ-SW-569). Dok je otvorena potvrda brisanja partije ili moje mape, prečice
+    spiska (strelice, W/S, Enter, Delete, Esc u meni) ne rade: izbor ostaje na stavci iz potvrde, a fokus u potvrdi,
+    gdje rade Tab, Enter i Esc. Spisak ne uzima fokus ni kad se podaci osvježe ispod otvorene potvrde. Odustajanje i
+    neuspjelo brisanje vraćaju fokus pokretaču (redu sa kog je pritisnut Delete ili dugmetu brisanja). Poslije
+    uspješnog brisanja fokus i izbor idu na red koji je zauzeo mjesto obrisanog, a kad je obrisan posljednji red na
+    prethodni, nikad na dugme brisanja sljedeće stavke. Kad spisak ostane prazan, fokus ide na njegovu radnju ("Nova
+    igra", odnosno "Nova mapa"). Glavni meni, podešavanja, meni pauze, način igre i korak "Scenarij" nemaju prozor
+    preko menija, a izbor igrača zaustavlja prečice na isti način (isPaused), pa se njihovo ponašanje ne mijenja.
+
 - id: REQ-SW-961
   name: Čarobnjak nove igre za samostalni i mrežni tok u Atlasu
   status: In Review

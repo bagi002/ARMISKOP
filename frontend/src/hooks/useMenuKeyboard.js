@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { firstEnabledIndex, moveMenuSelection } from '../utils/mainMenuUi';
+import { firstEnabledIndex, keepMenuSelection, moveMenuSelection } from '../utils/mainMenuUi';
 
 const NEXT_KEYS = new Set(['ArrowDown', 'ArrowRight', 's', 'S']);
 const PREVIOUS_KEYS = new Set(['ArrowUp', 'ArrowLeft', 'w', 'W']);
@@ -14,7 +14,7 @@ function useMenuKeyboard(items, { onActivate, onBack, isPaused = false, initialK
   });
 
   useEffect(() => {
-    setSelectedIndex((current) => (items[current] && !items[current].disabled ? current : firstEnabledIndex(items)));
+    setSelectedIndex((current) => keepMenuSelection(items, current));
   }, [items]);
 
   useEffect(() => {

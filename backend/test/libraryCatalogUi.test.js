@@ -107,7 +107,7 @@ test('spisak: Enter i dvoklik otvaraju, izbor je označen; ekrani koriste ViewSt
     const source = read(file);
     assert.match(source, /<ViewState /, file);
     assert.match(source, /LibraryLayout/, file);
-    assert.match(source, /useMenuKeyboard\(items, \{ onActivate, onBack: pendingDelete \? undefined : onBack \}\)/, file);
+    assert.match(source, /useMenuKeyboard\(items, \{ onActivate, onBack, isPaused: Boolean\(pendingDelete\) \}\)/, file);
     assert.match(source, /ConfirmDialog/, file);
   }
   assert.match(read('components/home/LibraryList.jsx'), /event\.key !== 'Enter'/);

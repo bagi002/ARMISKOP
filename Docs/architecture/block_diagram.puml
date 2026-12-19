@@ -3818,6 +3818,8 @@ LoadGame584 --> Library960
 HomePage569 --> Library960 : Ucitaj partiju / Scenariji
 Library960 --> LibraryDetail960
 LibraryDetail960 --> LibraryUi960
+component "ConfirmDialog brisanja (REQ-SW-1186)\nprecice spiska pauzirane; fokus: pokretac ili susjedni red" as LibraryConfirm1186
+Library960 --> LibraryConfirm1186 : Delete / Obrisi
 LibraryUi960 --> DB : GET /simulations, GET /maps, GET /maps/:id
 
 
