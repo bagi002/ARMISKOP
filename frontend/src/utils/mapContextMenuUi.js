@@ -1,5 +1,8 @@
 import { buildAttackUnitPayload, cellOf } from './mapOrderUi.js';
 
+// Napad na uočenu gerilu (REQ-SW-1172): bitka u ratu, okršaj za državu na čijoj teritoriji gerila djeluje.
+const GUERRILLA_ATTACK_HINT = 'Izabrane jedinice prate uočenu gerilu dok je vide; u ratu ishod je bitka, inače okršaj na istoj ćeliji.';
+
 // Stavke desnog klika sa izabranim jedinicama (REQ-SW-351, REQ-SW-540). Prazan spisak znaci da se meni ne otvara,
 // pa Esc nema nevidljiv sloj koji bi potrosio (REQ-SW-955). hasAir: izbor sadrzi avijaciju; mjesovita formacija
 // uz kopnene stavke na svom gradu ili bazi dobija "Rebaziraj avijaciju ovdje" (REQ-SW-1001).
@@ -14,7 +17,12 @@ function buildContextMenuItems({ target, ownStateIds, airborneOnly = false, hasA
       ? { key: 'move', label: 'Kreni ovdje', hint: 'Izabrane jedinice idu na ovu ćeliju i tu drže poziciju.', payload: { type: 'move', targetCell: cell } }
       : null,
     !airborneOnly && foreignUnit
-      ? { key: 'attack-unit', label: 'Napadni', hint: 'Izabrane jedinice idu na ovu jedinicu i prate je.', payload: buildAttackUnitPayload(target) }
+      ? {
+        key: 'attack-unit',
+        label: target.unit.isGuerrilla ? 'Napadni gerilu' : 'Napadni',
+        hint: target.unit.isGuerrilla ? GUERRILLA_ATTACK_HINT : 'Izabrane jedinice idu na ovu jedinicu i prate je.',
+        payload: buildAttackUnitPayload(target)
+      }
       : null,
     !airborneOnly && foreignCity
       ? { key: 'attack-city', label: 'Napadni grad', hint: 'Izabrane jedinice idu na ovaj grad.', payload: { type: 'attack', targetCityId: target.city.id } }

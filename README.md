@@ -115,6 +115,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   odgovorima API-ja vidi samo kada je na istom ili susjednom polju kao tvoja jedinica ili kada se bori u tvojoj bitki.
   Matična država (vlasnik, osnivač ili sponzor vlade u egzilu) svoju gerilu vidi uvijek; GM i GM multiplayer vide sve.
   Pravilo je u `shared/map/guerrillaFog.js`, a legenda mape ga objašnjava uz maglu rata.
+- **Napad na uočenu gerilu** (REQ-SW-1170..1173): desni klik na uočenu tuđu gerilsku jedinicu nudi „Napadni gerilu“.
+  Napada država u ratu sa vladom u egzilu (ishod je obična bitka) ili država na čijoj teritoriji gerila djeluje, i bez
+  rata (ishod je okršaj sa postojećim gubicima i povlačenjem). Skrivena gerila se u Samostalnoj i Mrežnoj igri ne može
+  napasti; jedinice prate gerilu dok je vide, a kada izmakne, staju na zadnjem poznatom polju. Pravila su u
+  `shared/movement/guerrillaAttackPolicy.js`.
 - Stranica grada (REQ-SW-635): DossierHeader + GameTabs (Pregled, Fabrike, Univerziteti, Infrastruktura), liste fabrika i univerziteta kao DataTable sa izborom reda,
   GamePanel paneli sa odlukama (gradnja, nivo, ulaganje sa cijenom) i SVG trake zaposlenosti i XP-a
 - Vojska u stilu igre (REQ-SW-588, REQ-SW-626): lista vojski kao sortabilna tabela sa sazetkom; dosije vojske

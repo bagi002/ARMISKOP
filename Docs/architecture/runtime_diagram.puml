@@ -6591,6 +6591,30 @@ Guerrilla544 --> Fog544 : bez tuđe gerile van tih polja i van mojih bitaka
 Fog544 -> Fog544 : filterUnitsByVision (formacija samo uz vidljivu jedinicu)
 Fog544 --> FogApi544 : units, airBases, battles, fog
 FogApi544 --> Player544 : mapa bez skrivene gerile; matična država vidi svoju gerilu
+newpage Napad na uočenu gerilsku jedinicu (#545, REQ-SW-1170..1173)
+actor "Igrač" as Player545
+participant "Mapa (mapContextMenuUi)" as Menu545
+participant "orderTargetResolver" as Order545
+participant "guerrillaAttackTargetResolver" as Target545
+participant "guerrillaAttackPolicy (shared)" as Policy545
+participant "Obračun kretanja" as Move545
+Player545 -> Menu545 : desni klik na uočenu gerilu
+Menu545 -> Order545 : attack { targetGroupId }
+Order545 -> Target545 : meta ima is_guerrilla
+Target545 -> Policy545 : resolveGuerrillaAttackMode
+alt treća država (nije u ratu, nije jurisdikcija)
+  Target545 --> Player545 : GUERRILLA_ATTACK_DENIED_MESSAGE
+else SP/MP i meta nije uočena
+  Target545 -> Policy545 : isGuerrillaSpottedBy (isto/susjedno polje ili bitka strane)
+  Target545 --> Player545 : GUERRILLA_NOT_SPOTTED_MESSAGE
+else prihvaćeno
+  Target545 --> Order545 : target { groupId, guerrilla, attackMode, guerrillaFog }
+end
+loop svaki korak kretanja
+  Move545 -> Policy545 : resolveGuerrillaPursuitCell
+  Policy545 --> Move545 : trenutna ćelija gerile dok je uočena, inače zadnja poznata
+end
+Move545 -> Move545 : ista ćelija: bitka (rat) ili okršaj jurisdikcije (REQ-SW-699)
 
 
 == REQ-SW-1131 / REQ-SW-1132: partija iz starije verzije i smanjeno kretanje (#491) ==

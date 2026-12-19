@@ -46,3 +46,7 @@ export {
 export {
   GUERRILLA_AMBUSH_FACTOR, GUERRILLA_LOSS_SCALE, GUERRILLA_RELATION_PENALTY, listGuerrillaClashes, resolveGuerrillaClash
 } from './guerrillaPolicy.js';
+export {
+  GUERRILLA_ATTACK_DENIED_MESSAGE, GUERRILLA_NOT_SPOTTED_MESSAGE, isGuerrillaSpottedBy, resolveGuerrillaAttackMode,
+  resolveGuerrillaPursuitCell
+} from './guerrillaAttackPolicy.js';
