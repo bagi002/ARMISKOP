@@ -186,6 +186,14 @@ function holdFetch() {
   };
 }
 
+const describeNode = (node) => (node instanceof FakeNode
+  ? `<${node.nodeName.toLowerCase()}> ${JSON.stringify(node.textContent.slice(0, 80))}` : String(node));
+
+// Poredi elemente po identitetu. assert.equal bi pri padu ispisivao cijelo React stablo i potrošio gigabajte memorije.
+function assertSameNode(actual, expected, message = '') {
+  if (actual !== expected) throw new Error(`${message ? `${message}: ` : ''}očekivan ${describeNode(expected)}, dobijen ${describeNode(actual)}`);
+}
+
 const findButton = (container, text) => container.querySelectorAll('button, a').find((element) => element.textContent.includes(text)) ?? null;
 
-export { React, click, findButton, holdFetch, loadFrontendModule, mount, press };
+export { React, assertSameNode, click, findButton, holdFetch, loadFrontendModule, mount, press };
