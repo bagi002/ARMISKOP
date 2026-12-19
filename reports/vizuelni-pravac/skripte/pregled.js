@@ -1,15 +1,14 @@
-// Traka za pregled nije dio igre: bira pravac, boje, stanje podataka i način igre, i otvara sadašnji ekran za poređenje.
+// Traka za pregled nije dio igre: bira pravac, stanje podataka i način igre, i otvara sadašnji ekran za poređenje.
 window.P = window.P || {};
 const IZBORI = [
-  ['pravac', 'Pravac', [['atlas', 'Terenski atlas'], ['dosije', 'Radni dosije']]],
-  ['boje', 'Boje atlasa', [['zelena', 'Sadašnje'], ['maslina', 'Maslinaste']]],
+  ['pravac', 'Pravac', [['komanda', 'Komandni sto'], ['atlas', 'Terenski atlas'], ['dosije', 'Radni dosije']]],
   ['stanje', 'Podaci', [['puno', 'Popunjeno'], ['mirno', 'Bez odluke'], ['duga', 'Duga imena']]],
   ['igra', 'Igra', [['sp', 'Samostalna'], ['mp', 'Mrežna']]]
 ];
 P.osvjeziPregled = () => {
   const { S } = P;
   const imaPrije = P.EKRANI.includes(S.ekran);
-  document.getElementById('pregled').innerHTML = `${IZBORI.map(([k, ime, opcije]) => `<fieldset ${k === 'boje' && S.pravac !== 'atlas' ? 'disabled' : ''}><legend>${ime}</legend>${opcije.map(([v, t]) => `<button type="button" data-izbor="${k}:${v}" aria-pressed="${S[k] === v}">${t}</button>`).join('')}</fieldset>`).join('')}
+  document.getElementById('pregled').innerHTML = `${IZBORI.map(([k, ime, opcije]) => `<fieldset><legend>${ime}</legend>${opcije.map(([v, t]) => `<button type="button" data-izbor="${k}:${v}" aria-pressed="${S[k] === v}">${t}</button>`).join('')}</fieldset>`).join('')}
     <button type="button" class="prije" data-prije aria-pressed="${S.prije}" ${imaPrije ? '' : 'disabled'}>${S.prije ? 'Zatvori sadašnji ekran' : 'Sadašnji ekran'}</button>`;
   const slika = document.getElementById('prije');
   slika.hidden = !S.prije || !imaPrije;

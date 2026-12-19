@@ -85,3 +85,4 @@
 .uredjivac footer p { color: var(--tih); }
 .uredjivac footer .uspjeh { color: var(--dobar); }
 .istorija { max-width: 720px; }
+[data-pravac="atlas"]:not([data-dubina]) :is(.podjela, .simbol, .znamenje, .ocjena, .promjena) { display: none; }

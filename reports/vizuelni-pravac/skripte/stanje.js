@@ -62,9 +62,11 @@ P.crtaj = () => {
   const fokus = document.activeElement?.closest?.('#igra [data-f]')?.dataset.f;
   const kursor = fokus === 'trazi' ? document.activeElement.selectionStart : null;
   const pomaci = Object.fromEntries([...igra.querySelectorAll('[data-k]')].map((e) => [e.dataset.k, e.scrollTop]));
-  const pravac = S.pravac === 'atlas' ? Atlas : Dosije;
-  document.body.dataset.pravac = S.pravac;
-  document.body.dataset.boje = S.pravac === 'atlas' ? S.boje : 'bakar';
+  const pravac = S.pravac === 'dosije' ? Dosije : Atlas;
+  // Komandni sto dijeli provjerenu kompoziciju Atlasa; komanda.css mu daje boje i slova, a dubina.css slojeve.
+  document.body.dataset.pravac = S.pravac === 'dosije' ? 'dosije' : 'atlas';
+  document.body.dataset.izgled = S.pravac;
+  document.body.toggleAttribute('data-dubina', S.pravac === 'komanda');
   document.body.dataset.ekran = S.ekran;
   igra.innerHTML = pravac.okvir(S.ekran === 'ostalo' ? P.ostalo() : pravac[S.ekran]());
   igra.querySelectorAll('h1').forEach((h) => { h.tabIndex = -1; });

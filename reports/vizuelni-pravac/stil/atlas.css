@@ -1,9 +1,5 @@
-/* Terenski atlas: okvir, traka i Središte. */
+/* Terenski atlas: okvir, traka i Središte, u sadašnjim bojama igre. Državna marka (marka.css) mijenja boje, slova i crteže. */
 [data-pravac="atlas"] {
-  --okvir: #161813; --plocha: #22251c; --uzdignuto: #2f3427; --tekst: #f0eddf; --tih: #c0c4ad; --linija: #41473a; --ivica: #848b72;
-  --akcija: #dec27d; --akcija-jaca: #ebd49f; --na-akciji: #232013; --paznja: #ecc675; --los: #f4a597; --dobar: #a9cf9b; --fokus: #9fd0ea;
-}
-[data-pravac="atlas"][data-boje="zelena"] {
   --okvir: #182422; --plocha: #233330; --uzdignuto: #2f433e; --tekst: #ede6d7; --tih: #b5c2b4; --linija: #3f524c; --ivica: #8b9c90;
   --akcija: #d9b978; --akcija-jaca: #ebcf97; --na-akciji: #182422; --paznja: #e6b052; --los: #f09a8e; --dobar: #8fd0a4; --fokus: #abd3e4;
 }
@@ -54,5 +50,6 @@
 .predmet small { font-size: 14px; color: var(--tih); }
 .predmet .ikona { color: var(--tih); }
 .predmet:hover { background: var(--uzdignuto); }
-.red-odluka footer { margin-top: auto; padding-top: 10px; color: var(--tih); }
-.red-odluka footer h3 { margin: 0 0 6px; }
+[data-pravac="atlas"] .teren { position: relative; }
+.vijesti { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: 14px; padding: 9px 20px; background: var(--plocha); }
+.vijesti h3 { font-size: 15px; white-space: nowrap; }

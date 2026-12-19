@@ -20,15 +20,15 @@ Atlas.dosije = () => {
   const odgovorena = P.odgovorenaOd(d.id);
   const sljedeca = P.otvorenePonude()[0];
   const ishod = ponuda && P.ishodiPonude(ponuda);
-  const glavno = ponuda ? `<section class="ponuda"><div class="ponuda-glava"><h3>${ponuda.vrsta} na ${ponuda.trajanje} poteza</h3><p class="rok">Odgovori do poteza ${ponuda.rok}</p></div>
+  const glavno = ponuda ? `<section class="ponuda"><div class="ponuda-glava">${P.simbolSporazuma(ponuda.vrsta)}<h3>${ponuda.vrsta} na ${ponuda.trajanje} poteza</h3><p class="rok">Odgovori do poteza ${ponuda.rok}</p></div>
       <div class="ishodi"><div><h4>Ako prihvatiš</h4><ul>${ishod.da.map((t) => `<li>${t}</li>`).join('')}</ul></div><div><h4>Ako odbiješ</h4><ul>${ishod.ne.map((t) => `<li>${t}</li>`).join('')}</ul></div></div>
       <div class="radnje">${P.dugme(`odgovor:${ponuda.id}:da`, 'Prihvati pakt', 'glavno')}${P.dugme(`odgovor:${ponuda.id}:ne`, 'Odbij', 'sporedno')}</div></section>`
     : odgovorena ? `<section class="ponuda zavrseno" role="status"><h3>${P.ikona('kvaka')}${P.S.odgovori[odgovorena.id] === 'da' ? `Pakt je sklopljen i važi do poteza ${P.partija.potez + odgovorena.trajanje}` : 'Ponuda je odbijena'}</h3>
       <div class="radnje">${sljedeca ? P.dugme(`drzava:${sljedeca.od}`, `Sljedeća ponuda: ${P.cist(P.ime(sljedeca.od))}`, 'glavno') : ''}${P.dugme('nazad', 'Nazad u Središte', sljedeca ? 'sporedno' : 'glavno')}</div></section>`
       : `<section class="ponuda mirna"><p>Nema otvorenih pregovora.</p>${P.dugme('proba:Sastavljanje ponude razrađuje #626.', 'Nova ponuda', 'sporedno')}</section>`;
   const ugovori = P.sporazumi(d);
-  return `<article class="dosije"><header><h2>${P.cist(P.ime(d.id))}</h2><p>${P.nivo(d.odnos)} odnosi, ${P.znak(d.odnos)}. Reputacija ${d.reputacija}.</p></header>${glavno}
-    <div class="dva"><section><h3>Na snazi</h3>${ugovori.length ? `<ul class="spisak">${ugovori.map((s) => `<li><span>${s.vrsta}</span><b>${s.do ? `do poteza ${s.do}` : 'bez roka'}</b></li>`).join('')}</ul>` : '<p class="tiho">Nema sporazuma na snazi.</p>'}</section>
+  return `<article class="dosije"><header style="--drzava:${d.boja}"><div><h2>${P.cist(P.ime(d.id))}</h2><p>${P.nivo(d.odnos)} odnosi, ${P.znak(d.odnos)}. Reputacija ${d.reputacija}.</p></div><output class="ocjena" aria-label="Odnos">${P.znak(d.odnos)}</output></header>${glavno}
+    <div class="dva"><section><h3>Na snazi</h3>${ugovori.length ? `<ul class="spisak">${ugovori.map((s) => `<li>${P.simbolSporazuma(s.vrsta)}<span>${s.vrsta}</span><b>${s.do ? `do poteza ${s.do}` : 'bez roka'}</b></li>`).join('')}</ul>` : '<p class="tiho">Nema sporazuma na snazi.</p>'}</section>
     <section><h3>Posljednji događaji</h3>${d.dogadjaji.length ? `<ul class="spisak">${d.dogadjaji.slice(0, 3).map((e) => `<li><span>${P.cist(e.tekst)}</span><b>potez ${e.potez}</b></li>`).join('')}</ul>` : '<p class="tiho">Još nema zapisa.</p>'}</section></div></article>`;
 };
 Atlas.odnosi = () => `<section class="odnosi"><div class="lijevo"><div class="alatke"><h1>Odnosi</h1>${P.pretraga()}</div><div class="filteri" role="group" aria-label="Suzi registar">${P.filterDugmad()}</div><div class="klizi" data-k="registar">${Atlas.registar()}</div></div><div class="klizi" data-k="dosije">${Atlas.dosije()}</div></section>`;

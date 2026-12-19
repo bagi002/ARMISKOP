@@ -1,7 +1,7 @@
 // Zajednički račun: oba pravca prikazuju iste vrijednosti izvedene iz istog stanja.
 window.P = window.P || {};
 P.S = {
-  pravac: 'atlas', boje: 'zelena', igra: 'sp', stanje: 'puno', ekran: 'srediste', ostalo: null, iz: null, meni: null, prije: false,
+  pravac: 'komanda', igra: 'sp', stanje: 'puno', ekran: 'srediste', ostalo: null, iz: null, meni: null, prije: false,
   drzava: 1227, kasa: 'vojska', smjernica: 'budzeti', filter: 'sve', upit: '', tab: 'smjernice',
   odgovori: {}, udjeli: null, sacuvaniUdjeli: null, nacrt: {}, spreman: false, poruka: ''
 };

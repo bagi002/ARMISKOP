@@ -7,13 +7,15 @@ Atlas.nalaz = (redovi, zbir) => {
   if (m) return `Kasi ${m.ime} nedostaje ${P.broj(m.poslije)} EUR`;
   return `Sve kase pokrivaju obaveze, ostaje ${P.eur(zbir.poslije)} EUR`;
 };
+// Jedna traka pokazuje kako se priliv dijeli; ista boja stoji uz ime kase u tabeli.
+Atlas.podjela = (redovi) => `<div class="podjela" role="img" aria-label="Podjela priliva: ${redovi.map((r) => `${r.ime} ${r.udio}%`).join(', ')}">${redovi.map((r) => `<span data-kasa="${r.k}" style="flex-grow:${r.udio}">${r.udio >= 5 ? `${r.udio}%` : ''}</span>`).join('')}</div>`;
 Atlas.kase = (redovi, nacrt) => {
   const z = P.zbir(redovi);
   const stari = P.obracun();
   return `<table class="kase"><thead><tr><th>Kasa</th><th class="broj">Udio priliva</th><th class="broj">U kasi sada</th><th class="broj">+ Stiže</th><th class="broj">− Obaveze</th><th class="broj">= Poslije obračuna</th></tr></thead><tbody>
     ${redovi.map((r, i) => {
     const mijenja = nacrt && r.udio !== stari[i].udio;
-    return `<tr class="${r.k === P.S.kasa ? 'izabran' : ''} ${r.poslije < 0 ? 'manjak' : ''}" data-a="kasa:${r.k}"><th scope="row">${P.dugme(`kasa:${r.k}`, r.ime, 'red', r.k === P.S.kasa ? 'aria-current="true"' : '')}</th>
+    return `<tr class="${r.k === P.S.kasa ? 'izabran' : ''} ${r.poslije < 0 ? 'manjak' : ''}" data-a="kasa:${r.k}"><th scope="row">${P.dugme(`kasa:${r.k}`, `<span class="znamenje" data-kasa="${r.k}">${P.simbol(r.k)}</span>${r.ime}`, 'red', r.k === P.S.kasa ? 'aria-current="true"' : '')}</th>
       <td class="broj">${mijenja ? `<s>${stari[i].udio}%</s> <b class="novo">${r.udio}%</b>` : `${r.udio}%`}</td><td class="broj">${P.eur(r.stanje)}</td><td class="broj">${P.eur(r.priliv)}</td><td class="broj">${P.eur(r.dug)}</td>
       <td class="broj poslije">${r.poslije < 0 ? P.ikona('pazi') : ''}${mijenja ? `<s>${P.eur(stari[i].poslije)}</s> ` : ''}<b>${P.eur(r.poslije)}</b></td></tr>`;
   }).join('')}</tbody>
@@ -43,7 +45,7 @@ Atlas.ekonomija = () => {
   const redovi = P.obracun(P.S.udjeli ?? undefined);
   const zbir = P.zbir(redovi);
   const razrada = Atlas.razrada(zbir);
-  return `<section class="ekonomija"><div class="lijevo klizi" data-k="kase"><h1 class="${P.manjak() && !P.S.udjeli ? 'los' : ''}">${Atlas.nalaz(redovi, zbir)}</h1><p class="uvod">Procjena obračuna na kraju poteza ${P.partija.potez}. Svi iznosi su u EUR.</p>
+  return `<section class="ekonomija"><div class="lijevo klizi" data-k="kase"><header class="glava"><div><h1 class="${P.manjak() && !P.S.udjeli ? 'los' : ''}">${Atlas.nalaz(redovi, zbir)}</h1><p class="uvod">Procjena obračuna na kraju poteza ${P.partija.potez}. Svi iznosi su u EUR.</p></div></header>${Atlas.podjela(redovi)}
     ${Atlas.kase(redovi, Boolean(P.S.udjeli))}${razrada}</div>
     <aside class="klizi" data-k="uzrok">${Atlas.uzrok(redovi)}</aside></section>`;
 };
