@@ -41,7 +41,7 @@
 .so-queue .player-state-takeover { border-width: 1px 0 0; background: transparent; clip-path: none; padding-left: 0; padding-right: 0; }
 
 /* Novac ovog obracuna */
-.so-equation { display: grid; grid-template-columns: repeat(7, auto); align-items: end; justify-content: space-between; gap: 6px; }
+.so-equation { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px; min-width: 0; }
 .so-equation span { display: grid; gap: 2px; }
 .so-equation small { color: var(--ui-dim); font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.06em; }
 .so-equation b { font: 600 1.05rem var(--ui-font-mono); font-variant-numeric: tabular-nums; color: var(--ui-ink); white-space: nowrap; }
