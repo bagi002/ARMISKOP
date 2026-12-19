@@ -167,7 +167,7 @@
 }
 
 .un-workspace-link:hover { background: rgb(var(--un-tint-rgb) / 0.45); color: var(--ui-ink); }
-.un-workspace-link:focus-visible { outline: 2px solid rgb(var(--un-accent-rgb) / 0.7); outline-offset: 1px; }
+.un-workspace-link:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px; }
 .un-workspace-link.is-active { background: var(--un-accent-deep); color: var(--un-accent-text); box-shadow: 0 2px 8px color-mix(in srgb, var(--ui-black) 25%, transparent); }
 
 .un-workspace-count {

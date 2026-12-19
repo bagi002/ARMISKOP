@@ -15,7 +15,7 @@
 .companies-card-logo {
   display: inline-grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem;
   border: 1px solid var(--ui-line-strong); background: var(--ui-surface-raised); color: var(--ui-gold);
-  font: 600 1rem var(--ui-font-display); letter-spacing: 0.06em;
+  font: 600 1rem var(--ui-font-body); letter-spacing: 0.02em;
 }
 .companies-card-line { margin: 0; font-size: 0.85rem; }
 .companies-card-focus { margin: 0; font-style: italic; color: var(--ui-dim); font-size: 0.86rem; }
@@ -46,7 +46,7 @@
 .companies-row-highlight td { background: color-mix(in srgb, var(--ui-gold) 8%, transparent); }
 .companies-row-actions { white-space: nowrap; }
 .companies-row-actions .ui-button + .ui-button { margin-left: 0.3rem; }
-.companies-workspace :is(a, button, summary, input):focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 3px; }
+.companies-workspace :is(a, button, summary, input):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 3px; }
 
 .co-bar-cell { display: inline-flex; align-items: center; gap: var(--ui-space-2); min-width: 8rem; }
 .co-bar-cell .ui-fill-bar { width: 5.5rem; min-width: 3rem; }
@@ -55,7 +55,7 @@
 .co-toolbar label.procurement-checkbox { display: inline-flex; }
 .co-toolbar input[type='search'] { min-width: 14rem; }
 .co-inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
-.co-group-title { margin: var(--ui-space-3) 0 var(--ui-space-2); color: var(--ui-gold); font: 0.75rem var(--ui-font-mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.co-group-title { margin: var(--ui-space-3) 0 var(--ui-space-2); color: var(--ui-gold); font: 0.75rem var(--ui-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.07em; text-transform: uppercase; }
 
 /* GM forme: polja u mrezi, akcije desno (samo co-* klase). */
 .co-form { display: grid; gap: var(--ui-space-3); align-content: start; min-width: 0; }

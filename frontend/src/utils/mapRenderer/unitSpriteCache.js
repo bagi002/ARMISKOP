@@ -61,4 +61,9 @@ function drawUnitSprite(ctx, scene, { symbol, spriteKey }, { x, y, scale, dpr })
   ctx.drawImage(sprite.canvas, snap(x - sprite.left), snap(y - sprite.top), sprite.canvas.width / dpr, sprite.canvas.height / dpr);
 }
 
-export { drawUnitSprite };
+// Font mape stize poslije prvog crtanja: slicice sa zamjenskim slovima se odbacuju (REQ-SW-951).
+function clearUnitSprites(scene) {
+  if (scene) spritesByScene.delete(scene);
+}
+
+export { clearUnitSprites, drawUnitSprite };

@@ -31,7 +31,7 @@
 }
 
 .stats-leader-tile:hover { border-color: var(--ui-gold); }
-.stats-leader-tile:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+.stats-leader-tile:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px; }
 .stats-leader-tile .ui-stat { height: 100%; box-sizing: border-box; border: 0; background: transparent; }
 
 .stats-leader-swatch {

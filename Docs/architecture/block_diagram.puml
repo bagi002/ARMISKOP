@@ -1097,7 +1097,7 @@ component "Kompanije u multiplayeru (samo citanje: bez Uredi, ciljeva, parametar
 MpCompanies233 --> MpProvider228 : canUseGmTools
 MpRules229 ..> MpCompanies233 : izmene kompanija i politike trzista odbijene
 component "Izbor teme (Podesavanja glavnog menija i menija pauze; REQ-SW-572)" as ThemeToggle234
-component "visualTheme + themeColorShift (zelene -> roza u CSS pravilima)" as Theme234
+component "visualTheme (html[data-theme]; REQ-SW-593)" as Theme234
 ThemeToggle234 --> Theme234 : izbor teme
 PauseMenu572 --> ThemeToggle234
 ' REQ-SW-238..242: Hronika
@@ -2544,11 +2544,16 @@ component "GameModal i nemodalne fioke (useDrawerFocus), useConfirm umjesto potv
 Overlays592 --> Dossier587
 
 ' REQ-SW-593: konsolidacija stilova
-component "ui-tokens.css (jedine boje) + ui-theme-pink.css\n(:root[data-theme='pink']; REQ-SW-593)" as Tokens593
+component "ui-tokens.css (Atlas) + ui-variant-stab.css + ui-theme-pink.css\n(jedine boje; Roza za obje varijante; REQ-SW-593, REQ-SW-951)" as Tokens593
 component "global.css -> ~125 CSS fajlova po oblastima,\nsvi na tokenima, <= 200 linija (REQ-SW-593)" as Styles593
 Styles593 --> Tokens593
 Overlays592 --> Tokens593
 MyStateHub601 --> Tokens593 : informativne oznake i fokus u obje teme
+' REQ-SW-951: varijante Atlas i Stab, lokalni fontovi
+component "uiVariant\n(putanja -> html[data-ui-variant])" as Variant951
+component "Lokalni fontovi\n(ui-fonts.css + assets/fonts, OFL)" as Fonts951
+Variant951 --> Tokens593 : bira skup vrijednosti
+Styles593 --> Fonts951
 
 ' REQ-SW-594: rucna geografija mape
 component "MapTemplate.geography\n(celije + kljucevi; REQ-SW-594)" as Geo594

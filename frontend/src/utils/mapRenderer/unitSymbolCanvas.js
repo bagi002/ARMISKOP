@@ -1,4 +1,5 @@
 import { OUTER_INK } from '../mapEngine.js';
+import { MAP_FONT_FAMILY } from './mapFonts.js';
 
 // Ista geometrija NATO oznake na Canvas-u mape (REQ-SW-334). (x, y) je centar okvira 60x40,
 // scale pretvara jedinice okvira u piksele; outerInk zamjenjuje boju elemenata van okvira.
@@ -33,7 +34,7 @@ function tracePrimitive(ctx, item) {
 function paintItem(ctx, item, outerInk) {
   ctx.globalAlpha = item.opacity ?? 1;
   if (item.kind === 'text') {
-    ctx.font = `${item.weight ?? 400} ${item.size}px "Open Sans", "Segoe UI", sans-serif`;
+    ctx.font = `${item.weight ?? 400} ${item.size}px ${MAP_FONT_FAMILY}`;
     ctx.textAlign = item.anchor === 'middle' ? 'center' : 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = resolveColor(item.fill, outerInk);

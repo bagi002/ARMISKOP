@@ -1,6 +1,6 @@
 import { resolveTone } from '../../utils/uiKit';
 
-// Statisticka plocica: oznaka u mono fontu, vrijednost u Oswald fontu, opcioni trend (REQ-SW-571).
+// Statisticka plocica: oznaka, vrijednost sa tabularnim ciframa, opcioni trend (REQ-SW-571).
 function StatTile({ label, value, hint, trend, tone = 'neutral' }) {
   const hintClass = trend === 'up' ? ' is-up' : trend === 'down' ? ' is-down' : '';
   return (

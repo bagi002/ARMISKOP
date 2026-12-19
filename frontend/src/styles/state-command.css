@@ -20,7 +20,7 @@
 
 .state-vital.clickable { cursor: pointer; transition: border-color 0.12s ease, transform 0.12s ease; }
 .state-vital.clickable:hover { border-color: var(--ui-green-deep); transform: translateY(-1px); }
-.state-vital.clickable:focus-visible { outline: 2px solid var(--ui-green-deep); outline-offset: 2px; }
+.state-vital.clickable:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 .state-vital.warn { border-color: color-mix(in srgb, var(--ui-red) 50%, var(--ui-forest)); }
 
 .state-vital-icon {

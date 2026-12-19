@@ -19,10 +19,10 @@
   margin: 0 0 0.2rem;
   padding: 0 var(--ui-space-4);
   color: var(--ui-gold);
-  font-family: var(--ui-font-mono);
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.66rem;
   font-weight: 400;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -36,9 +36,9 @@
   border-left: 3px solid transparent;
   background: transparent;
   color: var(--ui-ink-soft);
-  font-family: var(--ui-font-display);
+  font-family: var(--ui-font-body); font-weight: 600;
   font-size: 0.95rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
   text-align: left;
   text-decoration: none;
   text-transform: uppercase;
@@ -48,20 +48,21 @@
 
 .gs-rail-item svg { flex: none; width: 18px; height: 18px; }
 .gs-rail-item:hover,
-.gs-rail-item:focus-visible { background: color-mix(in srgb, var(--ui-gold) 8%, transparent); color: var(--ui-white); outline: none; }
+.gs-rail-item:focus-visible { background: color-mix(in srgb, var(--ui-gold) 8%, transparent); color: var(--ui-white); }
 
+.gs-rail-item:focus-visible { outline-offset: -2px; }
 .gs-rail-item.is-active {
-  border-left-color: var(--ui-gold);
-  background: linear-gradient(90deg, var(--ui-gold-soft), transparent 90%);
+  border-left-color: var(--ui-selection);
+  background: linear-gradient(90deg, var(--ui-selection-soft), transparent 90%);
   color: var(--ui-white);
 }
 
-.gs-rail-item.is-active svg { color: var(--ui-gold); }
+.gs-rail-item.is-active svg { color: var(--ui-selection); }
 .gs-rail-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .gs-rail-key {
   color: var(--ui-muted);
-  font-family: var(--ui-font-mono);
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.68rem;
 }
 
@@ -79,7 +80,7 @@
   border: 1px solid var(--ui-line);
   background: none;
   color: var(--ui-dim);
-  font-family: var(--ui-font-mono);
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
@@ -149,8 +150,8 @@
   font-family: var(--ui-font-display);
   font-size: clamp(2.6rem, 6vw, 4.5rem);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: var(--ui-title-tracking);
+  text-transform: var(--ui-title-case);
   text-shadow: 0 0 30px var(--ui-glow);
 }
 
@@ -160,7 +161,7 @@
 .gs-feedback-head .gs-pause-title { margin-bottom: 0.4rem; font-size: clamp(2rem, 5vw, 3.2rem); }
 .gs-feedback-head .so-note code {
   color: var(--ui-ink);
-  font-family: var(--ui-font-mono);
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.85em;
   word-break: break-all;
 }
@@ -179,8 +180,8 @@
 }
 .gs-feedback-type input { position: absolute; opacity: 0; pointer-events: none; }
 .gs-feedback-type span {
-  font-family: var(--ui-font-display);
-  letter-spacing: 0.08em;
+  font-family: var(--ui-font-body); font-weight: 600;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   font-size: 0.95rem;
 }

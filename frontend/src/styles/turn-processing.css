@@ -7,9 +7,9 @@
 .gs-turn-processing ~ .gs-turn-processing { display: none; }
 .gs-turn-processing-card { display: grid; justify-items: center; gap: 18px; text-align: center; }
 .gs-turn-processing-card h2 {
-  margin: 0; font: 600 3rem/1 var(--ui-font-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ui-gold);
+  margin: 0; font: 600 3rem/1 var(--ui-font-display); letter-spacing: var(--ui-title-tracking); text-transform: var(--ui-title-case); color: var(--ui-gold);
 }
-.gs-turn-processing-card p { margin: 0; color: var(--ui-dim); font: 14px var(--ui-font-mono); }
+.gs-turn-processing-card p { margin: 0; color: var(--ui-dim); font: 14px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .gs-hourglass { width: 112px; height: 154px; animation: gs-hourglass-flip 3s ease-in-out infinite; }
 .gs-hourglass-frame { fill: none; stroke: var(--ui-gold); stroke-width: 3; stroke-linecap: round; }
 .gs-hourglass-top, .gs-hourglass-bottom { fill: var(--ui-gold); transform-box: fill-box; transform-origin: bottom; }

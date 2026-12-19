@@ -3,11 +3,11 @@
   position: relative; display: inline-flex; align-items: center; justify-content: center;
   width: 38px; height: 32px; border: 1px solid var(--ui-line); background: transparent; color: var(--ui-ink-soft); cursor: pointer;
 }
-.gs-dispatch-button:hover, .gs-dispatch-button:focus-visible { color: var(--ui-gold); border-color: var(--ui-gold); outline: none; }
+.gs-dispatch-button:hover, .gs-dispatch-button:focus-visible { color: var(--ui-gold); border-color: var(--ui-gold); }
 .gs-dispatch-button.has-items { color: var(--ui-gold); }
 .gs-dispatch-count {
   position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px; padding: 0 4px;
-  background: var(--ui-gold); color: var(--ui-bg); font: 700 11px/18px var(--ui-font-mono); text-align: center;
+  background: var(--ui-primary); color: var(--ui-on-primary); font: 700 11px/18px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-align: center;
 }
 .gs-dispatch-drawer {
   position: fixed; top: var(--gs-hud-height, 64px); right: 0; bottom: 0; z-index: 35; width: min(380px, 100vw);
@@ -22,14 +22,14 @@
   width: 100%; display: grid; gap: 4px; padding: 10px 12px; text-align: left; cursor: pointer;
   background: var(--ui-surface); color: var(--ui-ink); border: 1px solid var(--ui-line); border-left: 3px solid var(--ui-gold);
 }
-.gs-dispatch-list button:hover, .gs-dispatch-list button:focus-visible { border-color: var(--ui-gold); transform: translateX(-4px); outline: none; }
-.gs-dispatch-list span { color: var(--ui-dim); font: 12px var(--ui-font-mono); }
+.gs-dispatch-list button:hover, .gs-dispatch-list button:focus-visible { border-color: var(--ui-gold); transform: translateX(-4px); }
+.gs-dispatch-list span { color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .dispatch-dossier-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
-.dispatch-dossier-meta dt { color: var(--ui-dim); font: 11px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.1em; }
+.dispatch-dossier-meta dt { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
 .dispatch-dossier-meta dd { margin: 2px 0 0; color: var(--ui-ink); }
-.dispatch-dossier-option { margin: 0 0 8px; color: var(--ui-ink-soft); font: 13px var(--ui-font-mono); }
+.dispatch-dossier-option { margin: 0 0 8px; color: var(--ui-ink-soft); font: 13px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .dispatch-dossier-consequence { margin: 0 0 14px; color: var(--ui-ink-soft); line-height: 1.45; }
-.ui-mono-note { color: var(--ui-dim); font: 12px var(--ui-font-mono); }
+.ui-mono-note { color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 @keyframes gs-dispatch-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .gs-dispatch-drawer { animation: none; } .gs-dispatch-list button:hover { transform: none; } }
 @media (max-width: 640px) { .dispatch-dossier-meta { grid-template-columns: 1fr; } }
@@ -46,12 +46,12 @@
   clip-path: polygon(0 0, calc(100% - var(--ui-chamfer)) 0, 100% var(--ui-chamfer), 100% 100%, var(--ui-chamfer) 100%, 0 calc(100% - var(--ui-chamfer)));
 }
 .gs-turn-transition-card h2 {
-  margin: 0; font: 600 clamp(2rem, 6vw, 3.4rem)/1 var(--ui-font-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ui-ink);
+  margin: 0; font: 600 clamp(2rem, 6vw, 3.4rem)/1 var(--ui-font-display); letter-spacing: var(--ui-title-tracking); text-transform: var(--ui-title-case); color: var(--ui-ink);
 }
 .gs-turn-transition-card h2 span { color: var(--ui-gold); font-size: 0.55em; letter-spacing: 0.08em; }
 .gs-turn-transition-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.gs-turn-transition-card li { display: flex; justify-content: space-between; gap: 12px; color: var(--ui-ink-soft); font: 14px var(--ui-font-mono); }
-.gs-turn-transition-card small { color: var(--ui-dim); font: 12px var(--ui-font-mono); }
+.gs-turn-transition-card li { display: flex; justify-content: space-between; gap: 12px; color: var(--ui-ink-soft); font: 14px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.gs-turn-transition-card small { color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 @keyframes gs-turn-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .gs-turn-transition { animation: none; } }
 

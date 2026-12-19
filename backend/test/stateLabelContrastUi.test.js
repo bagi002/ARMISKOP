@@ -4,7 +4,7 @@ import test from 'node:test';
 
 const styles = (file) => readFileSync(new URL(`../../frontend/src/styles/${file}`, import.meta.url), 'utf8');
 const standard = styles('ui-tokens.css');
-const pink = styles('ui-theme-pink.css');
+const pink = styles('ui-theme-pink.css').split("[data-ui-variant='stab']")[0];
 
 function readColor(token, overrides = '') {
   const property = new RegExp(`--ui-${token}: ([^;]+);`);
@@ -40,7 +40,7 @@ test('sekundarne oznake države i fokus imaju kontrast u Standardnoj i Roza temi
   assert.match(rail, /\.sc-rail-hint\s*\{[^}]*color: var\(--ui-dim\)/);
   assert.match(overview, /\.so-equation \.is-result small\s*\{[^}]*color: var\(--ui-ink-soft\)/);
   assert.match(sections, /\.state-army-readiness\s*\{[^}]*color: var\(--ui-dim\)/);
-  assert.match(rail, /\.sc-rail-item:focus-visible\s*\{[^}]*outline: 2px solid var\(--ui-gold\)/);
+  assert.match(rail, /\.sc-rail-item:focus-visible\s*\{[^}]*outline: 2px solid var\(--ui-focus\)/);
 
   for (const [theme, overrides] of [['Standardna', ''], ['Roza', pink]]) {
     const background = readColor('bg', overrides);
@@ -50,6 +50,6 @@ test('sekundarne oznake države i fokus imaju kontrast u Standardnoj i Roza temi
     assert.ok(contrast(readColor('dim', overrides), panel) >= 4.5, `${theme}: oznake navigacije`);
     assert.ok(contrast(readColor('dim', overrides), raised) >= 4.5, `${theme}: oznake na podignutom panelu`);
     assert.ok(contrast(readColor('ink-soft', overrides), highlight) >= 4.5, `${theme}: oznaka obračuna`);
-    assert.ok(contrast(readColor('gold', overrides), raised) >= 3, `${theme}: indikator fokusa`);
+    assert.ok(contrast(readColor('focus', overrides), raised) >= 3, `${theme}: indikator fokusa`);
   }
 });

@@ -1,5 +1,7 @@
 @import './base.css';
+@import './ui-fonts.css';
 @import './ui-tokens.css';
+@import './ui-variant-stab.css';
 @import './ui-theme-pink.css';
 @import './ui-kit.css';
 @import './ui-kit-data.css';

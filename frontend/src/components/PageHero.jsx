@@ -16,7 +16,7 @@ function CrumbTrail({ crumbs }) {
   );
 }
 
-// Naslov ekrana u stilu dizajn sistema igre (REQ-SW-572): putanja kao nadnaslov, naslov u Oswald fontu,
+// Naslov ekrana u stilu dizajn sistema igre (REQ-SW-572): putanja kao nadnaslov, naslov u fontu naslova,
 // opis i akcije desno. Isti API kao ranije, pa svi ekrani dobijaju novi izgled bez izmjena.
 function PageHero({ title, description, actions, titleAction, crumbs }) {
   return (

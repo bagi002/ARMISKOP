@@ -25,7 +25,7 @@
 
 .state-city-tile.openable { cursor: pointer; }
 .state-city-tile.openable:hover,
-.state-city-tile.openable:focus-visible { border-color: var(--ui-green-deep); box-shadow: 0 8px 20px var(--ui-shadow); outline: none; transform: translateY(-2px); }
+.state-city-tile.openable:focus-visible { border-color: var(--ui-green-deep); box-shadow: 0 8px 20px var(--ui-shadow); transform: translateY(-2px); }
 .state-city-tile.locked { cursor: default; }
 .state-city-tile.locked:hover { border-color: var(--ui-line); box-shadow: none; transform: none; }
 .state-city-tile.capital { border-top: 3px solid var(--ui-green-deep); }

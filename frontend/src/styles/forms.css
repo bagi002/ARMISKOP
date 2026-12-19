@@ -21,7 +21,7 @@ label {
 input,
 select,
 textarea {
-  border: 1px solid var(--ui-line);
+  border: 1px solid var(--ui-control-line);
   border-radius: 0;
   padding: 0.6rem 0.72rem;
   background-color: var(--ui-bg);
@@ -32,13 +32,13 @@ textarea {
 
 input:hover,
 select:hover,
-textarea:hover { border-color: color-mix(in srgb, var(--ui-gold) 45%, var(--ui-line)); }
+textarea:hover { border-color: color-mix(in srgb, var(--ui-gold) 60%, var(--ui-control-line)); }
 
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--ui-gold);
-  outline: 1px solid var(--ui-gold);
+  border-color: var(--ui-focus);
+  outline: 2px solid var(--ui-focus);
   outline-offset: 0;
 }
 
@@ -75,8 +75,8 @@ input[type='color'] { padding: 2px; min-height: 2.2rem; }
 .state-fieldset legend {
   padding: 0 0.35rem;
   color: var(--ui-dim);
-  font: 11px var(--ui-font-mono);
-  letter-spacing: 0.12em;
+  font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -118,7 +118,7 @@ input[type='color'] { padding: 2px; min-height: 2.2rem; }
   border: 1px solid var(--ui-line);
   padding: 0.25rem 0.6rem;
   color: var(--ui-dim);
-  font-family: var(--ui-font-mono);
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
 }
 
 .territory-balanced strong { color: var(--ui-green); }
@@ -145,5 +145,5 @@ input[type='color'] { padding: 2px; min-height: 2.2rem; }
   color: var(--ui-ink);
 }
 
-.form-message.success { border-left-color: var(--ui-green); background: var(--ui-green-soft); color: var(--ui-green); }
-.form-message.error { border-left-color: var(--ui-red); background: var(--ui-red-soft); color: var(--ui-red); }
+.form-message.success { border-left-color: var(--ui-status-good); background: var(--ui-green-soft); color: var(--ui-status-good); }
+.form-message.error { border-left-color: var(--ui-status-bad); background: var(--ui-red-soft); color: var(--ui-status-bad); }

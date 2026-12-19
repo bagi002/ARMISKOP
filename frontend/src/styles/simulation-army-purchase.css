@@ -106,7 +106,7 @@
 .army-purchase-negotiation-body { overflow-y: auto; min-height: 0; padding: 1.2rem; }
 .army-purchase-negotiated-model { padding-bottom: 1rem; border-bottom: 1px solid var(--ui-line); margin-bottom: 1rem; }
 .army-purchase-negotiated-model h3 { margin-top: 0; }
-.army-purchase-modal :is(button, input, select, summary):focus-visible { outline: 2px solid var(--ui-green); outline-offset: -2px; }
+.army-purchase-modal :is(button, input, select, summary):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
 @media (max-width: 1100px) and (min-width: 901px) {
   .army-purchase-body { grid-template-columns: minmax(0, 1fr) 300px; gap: .85rem; padding: .9rem; }
   .army-purchase-row { grid-template-columns: minmax(80px, 1fr) 55px 88px minmax(82px, 1fr) 8px; gap: .4rem; padding: .65rem; }

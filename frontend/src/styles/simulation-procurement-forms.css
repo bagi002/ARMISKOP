@@ -58,8 +58,8 @@
 .procurement-change-summary h4 {
   margin: 0;
   color: var(--ui-gold);
-  font: 0.72rem var(--ui-font-mono);
-  letter-spacing: 0.2em;
+  font: 0.72rem var(--ui-font-mono); font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -72,5 +72,5 @@
   gap: var(--ui-space-2);
 }
 
-.procurement-change-row > span:first-child { color: var(--ui-dim); font: 0.72rem var(--ui-font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.procurement-change-row > span:first-child { color: var(--ui-dim); font: 0.72rem var(--ui-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.05em; text-transform: uppercase; }
 .procurement-change-row strong { color: var(--ui-gold); }

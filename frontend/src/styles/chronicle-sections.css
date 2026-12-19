@@ -134,17 +134,17 @@
 }
 
 .chronicle-timeline-item:hover .chronicle-timeline-body strong { color: var(--ui-gold); }
-.chronicle-timeline-item:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 2px; }
+.chronicle-timeline-item:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 .chronicle-timeline li.is-active .chronicle-timeline-body { background: var(--ui-surface-selected); }
 
 .chronicle-timeline-when { display: grid; gap: 2px; }
 .chronicle-timeline-when b {
-  font: 600 0.82rem var(--ui-font-mono);
+  font: 600 0.82rem var(--ui-font-mono); font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ui-gold);
 }
-.chronicle-timeline-when small { color: var(--ui-dim); font: 11px var(--ui-font-mono); }
+.chronicle-timeline-when small { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 
 .chronicle-timeline-body {
   display: grid;

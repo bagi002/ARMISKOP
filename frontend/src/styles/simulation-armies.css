@@ -21,7 +21,7 @@
 
 .armies-table th {
   color: var(--ui-dim);
-  font: 12px var(--ui-font-mono);
+  font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   background: var(--ui-surface-raised);

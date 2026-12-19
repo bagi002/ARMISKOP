@@ -4,7 +4,9 @@ import { paintCityLabels, paintRiverLabels, paintStateLabels } from './mapLabelP
 import { paintAirBases, paintAirRanges } from './mapAirBasePainter.js';
 import { paintBattles, paintCities, paintFog, paintHighlight, paintRadii } from './mapMarkerPainter.js';
 import { paintUnits } from './mapUnitPainter.js';
+import { whenMapFontReady } from './mapFonts.js';
 import { pickMapTarget } from './mapPick.js';
+import { clearUnitSprites } from './unitSpriteCache.js';
 import { createStaticLayerCache, paintCityBorders, paintStaticLayers } from './mapStaticLayer.js';
 import { resolveMinUnitLevel, resolveZoomLevel } from './mapZoomLevels.js';
 
@@ -20,6 +22,7 @@ function createCanvasMapRenderer(canvas) {
   let viewport = { width: 0, height: 0, dpr: 1 };
   let options = { highlightKey: null, hover: null, showCities: true, showDecor: true, showCityBorders: false, minLayerRatio: 0, overlay: null };
   let frame = 0;
+  let destroyed = false;
 
   function buildView() {
     if (!scene || !camera || !viewport.width || !viewport.height) return null;
@@ -91,6 +94,12 @@ function createCanvasMapRenderer(canvas) {
     if (!frame) frame = requestAnimationFrame(render);
   }
 
+  whenMapFontReady(() => {
+    if (destroyed) return;
+    clearUnitSprites(scene);
+    requestRender();
+  });
+
   return {
     setScene(nextScene) {
       scene = nextScene;
@@ -119,6 +128,7 @@ function createCanvasMapRenderer(canvas) {
     },
     getView: buildView,
     destroy() {
+      destroyed = true;
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       staticCache.clear();

@@ -25,7 +25,7 @@
   height: 2.6rem;
   border: 2px solid var(--ui-blue-deep);
   border-radius: 50%;
-  color: var(--ui-blue-deep);
+  color: var(--paper-info);
   font-family: Arial, Helvetica, sans-serif;
   font-size: 0.8rem;
   font-weight: 800;
@@ -38,7 +38,7 @@
   font-size: 0.64rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ui-blue-deep);
+  color: var(--paper-info);
 }
 
 .paper-resolution-head h4 {
@@ -70,7 +70,7 @@
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ui-blue-deep);
+  color: var(--paper-info);
 }
 
 .paper .paper-resolution-section ol {
@@ -107,7 +107,7 @@
 .paper-resolution-toggle summary {
   font-size: 0.75rem;
   font-style: italic;
-  color: var(--ui-blue-deep);
+  color: var(--paper-info);
   cursor: pointer;
 }
 
