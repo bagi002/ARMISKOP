@@ -2619,8 +2619,9 @@ Lobby617 --> LobbyApi617 : svake 2 s (heartbeat)
 LobbyApi617 --> DB : simulation_players claimed_client_id, last_seen_at
 
 ' REQ-SW-621: okvir Moje drzave
-component "StateCommandHeader\n(boja drzave, prekidac mojih drzava,\nRiznica/Poslije obracuna/Teritorija/Gradovi)" as StateHeader621
-component "StateSectionRail\n(Komanda/Drzava/Teritorija/Sila,\nbedzevi, upozorenja, novac, precice)" as StateRail621
+' REQ-SW-956: zaglavlje bez podataka HUD-a, oznake novca kao HUD/Srediste, vodoravna navigacija umjesto druge bocne trake
+component "StateCommandHeader\n(boja drzave, 'Vodis i', Nazad na mapu,\nBudzet (ako ga HUD ne nosi)/Budzet poslije obracuna/Teritorija/Gradovi)" as StateHeader621
+component "StateSectionNav\n(vodoravno: Komanda/Drzava/Teritorija/Sila,\nbedzevi, upozorenja, precice; lijepi se ispod HUD-a)" as StateRail621
 component "StateSectionView\n(okvir sekcije + postojeci sadrzaj)" as StateSection621
 MyStateHub601 --> StateHeader621
 MyStateHub601 --> StateRail621

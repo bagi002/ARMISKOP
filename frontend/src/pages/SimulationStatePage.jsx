@@ -12,7 +12,7 @@ import useActionToasts from '../hooks/useActionToasts';
 import StateEditorDialog from '../components/StateEditorDialog';
 import ConvertToConfederationModal from '../components/confederation/ConvertToConfederationModal';
 import StateCommandHeader from '../components/state/StateCommandHeader';
-import StateSectionRail from '../components/state/StateSectionRail';
+import StateSectionNav from '../components/state/StateSectionNav';
 import StateSectionView from '../components/state/StateSectionView';
 import DiplomaticStateView from '../components/state/DiplomaticStateView';
 import { useMultiplayer } from '../context/MultiplayerContext';
@@ -20,26 +20,26 @@ import { ConfederationViewProvider } from '../context/ConfederationViewContext';
 import { isForeignDiplomaticView } from '../utils/diplomaticStateUi';
 import { RETURN_PARAM } from '../utils/cityReturnPath';
 import { resolveMapReturnPath } from '../utils/mapReturnContext';
-import { countOpenItems } from '../utils/headquartersUi';
 import { buildOwnedStateLinks } from '../utils/playerStateUi';
+import { countOpenItems } from '../utils/stateCommandUi';
 import { resolveStateColor } from '../utils/stateOverviewUi';
 import { resolveSettlement } from '../utils/stateEconomyViewUi';
-import { buildCommandTiles, buildRailMoney, findStateSeries, resolveMetricTrend } from '../utils/stateCommandHeaderUi';
+import { buildCommandTiles, findStateSeries, resolveMetricTrend } from '../utils/stateCommandHeaderUi';
 import { LEGACY_SECTION_ALIASES, buildStateSections, findSection, groupStateSections, resolveActiveSection } from '../utils/stateSectionsUi';
-import { EmptyState, ErrorState, GameButton, LoadingState } from '../components/ui';
+import { ErrorState, GameButton, LoadingState } from '../components/ui';
 
 const NO_SECTIONS = Object.freeze([]);
 
-// "Moja drzava" (REQ-SW-621): zaglavlje sa novcem i trendom, lijeva navigacija sekcija u grupama i sadrzaj sekcije.
-// Igrac na svojoj drzavi vidi i "Ceka me"; GM vidi istu stranicu sa "Uredi" i svim sekcijama.
+// "Moja država" (REQ-SW-621, REQ-SW-956): zaglavlje sa stalnim pokazateljima, vodoravna navigacija sekcija u grupama
+// i sadržaj sekcije, bez druge bočne trake pored menija igre. GM vidi istu stranicu sa "Uredi" i svim sekcijama.
 function SimulationStatePage() {
   const { simulationId, stateId } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { record, loadError, actionError, notice, busyAction, runAction } = useSimulationStateEconomy(simulationId, stateId);
+  const { record, loadError, actionError, notice, busyAction, runAction, reload, isLoading } = useSimulationStateEconomy(simulationId, stateId);
   const multiplayer = useMultiplayer();
   useActionToasts({ notice, error: actionError });
-  const editor = useStateEditor(simulationId, stateId, () => runAction('edit', () => fetchSimulationStateEconomy(simulationId, stateId), 'Izmene drzave su sacuvane.'));
+  const editor = useStateEditor(simulationId, stateId, () => runAction('edit', () => fetchSimulationStateEconomy(simulationId, stateId), 'Izmjene države su sačuvane.'));
   const [convertOpen, setConvertOpen] = useState(false);
   const isMine = multiplayer.usesSeats && Boolean(multiplayer.player) && multiplayer.ownsState(Number(stateId));
   const isMemberViewer = multiplayer.usesSeats && !isMine && Boolean(multiplayer.isMemberOfConfederation?.(Number(stateId)));
@@ -73,40 +73,41 @@ function SimulationStatePage() {
     }, { replace: true });
   }, [setSearchParams, simulationId]);
   useStateSectionKeys(sections, activeKey, selectSection);
+  const mapReturnTo = resolveMapReturnPath(searchParams, simulationId);
 
-  if (loadError) {
+  // Greška prvog učitavanja: ponovni pokušaj i povratak odakle je igrač došao (mapa ili spisak država).
+  if (loadError && !record) {
     return (
-      <EmptyState title="Drzava nije dostupna" message={loadError}
-        action={<GameButton to={`/simulations/${simulationId}/states`}>Nazad na drzave</GameButton>} />
+      <ErrorState title="Država nije dostupna" message={loadError} onRetry={reload} isRetrying={isLoading}
+        action={<GameButton variant="ghost" to={mapReturnTo ?? `/simulations/${simulationId}/states`}>
+          {mapReturnTo ? 'Nazad na mapu' : 'Nazad na države'}
+        </GameButton>} />
     );
   }
-  if (!record) return <LoadingState message="Ucitavanje drzave..." />;
+  if (!record) return <LoadingState message="Učitavanje države…" />;
 
-  const { simulation, state } = record;
+  const { state } = record;
   const series = findStateSeries(statistics, stateId);
   const tiles = buildCommandTiles({
-    state, settlement, budgetTrend: resolveMetricTrend(series, 'budget'), territoryTrend: resolveMetricTrend(series, 'territory')
+    state, settlement, budgetTrend: resolveMetricTrend(series, 'budget'), territoryTrend: resolveMetricTrend(series, 'territory'), showBudget: !isMine
   });
   const section = findSection(sections, activeKey) ?? sections[0];
 
   return (
     <ConfederationViewProvider confederationId={state.isConfederation ? state.id : null}>
       <div className="sc-page state-page state-command" style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
-        <StateCommandHeader simulationId={simulationId} simulationName={simulation.name} state={state} isMine={isMine}
-          memberViewer={isMemberViewer} mapReturnTo={resolveMapReturnPath(searchParams, simulationId)}
+        <StateCommandHeader simulationId={simulationId} state={state} isMine={isMine}
+          memberViewer={isMemberViewer} mapReturnTo={mapReturnTo}
           ownedLinks={isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : []} tiles={tiles}
           onEdit={multiplayer.canUseGmTools ? editor.open : null} isOpeningEditor={editor.isOpening}
           onConvertToConfederation={canConvert ? () => setConvertOpen(true) : null} />
-        {editor.openError ? <ErrorState title="Uredjivanje nije dostupno" message={editor.openError} /> : null}
+        {editor.openError ? <ErrorState compact title="Uređivanje nije dostupno" message={editor.openError} /> : null}
         {/* Clanica ne gradi ambasadu u KF (REQ-SW-659); EmbassyCard se ne nudi na pregledu roditeljske KF. */}
-        <div className="sc-layout">
-          <StateSectionRail groups={groupStateSections(sections)} activeKey={activeKey} onSelect={selectSection}
-            money={buildRailMoney({ state, settlement })} data-tour="page-state-rail" />
-          <div className="sc-content">
-            <StateSectionView key={section.key} section={section} simulationId={simulationId} stateId={stateId} record={record}
-              finances={finances} statistics={statistics} summary={headquarters.summary} summaryError={headquarters.summaryError} isMine={isMine}
-              manage={manage} canUseGmTools={multiplayer.canUseGmTools} canManage={sections.some((item) => item.key === 'manage')} onOpenSection={selectSection} />
-          </div>
+        <StateSectionNav groups={groupStateSections(sections)} activeKey={activeKey} onSelect={selectSection} data-tour="page-state-rail" />
+        <div className="sc-content">
+          <StateSectionView key={section.key} section={section} simulationId={simulationId} stateId={stateId} record={record}
+            finances={finances} statistics={statistics} summary={headquarters.summary} summaryError={headquarters.summaryError} isMine={isMine}
+            manage={manage} canUseGmTools={multiplayer.canUseGmTools} canManage={sections.some((item) => item.key === 'manage')} onOpenSection={selectSection} />
         </div>
       </div>
       <StateEditorDialog simulationId={simulationId} editor={editor} />
@@ -121,7 +122,7 @@ function SimulationStatePage() {
             setConvertOpen(false);
             const nextId = simulation?.states?.find((entry) => Number(entry.id) === Number(state.id))?.id ?? state.id;
             navigate(`/simulations/${simulationId}/states/${nextId}?tab=confederation`, { replace: true });
-            runAction('convert', () => fetchSimulationStateEconomy(simulationId, nextId), 'Drzava je pretvorena u konfederaciju.');
+            runAction('convert', () => fetchSimulationStateEconomy(simulationId, nextId), 'Država je pretvorena u konfederaciju.');
           }}
         />
       ) : null}

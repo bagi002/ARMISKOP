@@ -11872,6 +11872,10 @@
     republike su na Pregledu. "Uredi drzavu" u Upravljanju samo uz GM alate.
     Sadrzaj sekcija se ne mijenja (taskovi 33-36). Logika:
     stateSectionsUi.js, stateCommandHeaderUi.js; stil state-shell.css.
+    Zaglavlje, oznake novca i navigaciju sekcija je preuredio REQ-SW-956:
+    lijeva navigacija i sazetak novca u njoj su zamijenjeni vodoravnim redom
+    sekcija (StateSectionNav), a "Riznica"/"Poslije obracuna" oznakama
+    "Budzet"/"Budzet poslije obracuna"; kod razlike vazi REQ-SW-956.
 
 - id: REQ-SW-622
   name: Moja drzava - Pregled kao komandni pult poteza
@@ -11903,7 +11907,9 @@
     gradovi, obrazovanje) i traka PlayerStateBar. Mapa, ratovi i odnosi se
     ucitavaju nezavisno; greska jednog dijela ne rusi Pregled. Logika:
     stateCommandUi, stateTrendsUi, stateSettlementUi, stateMiniMapUi,
-    stateStandingUi; stil state-overview.css.
+    stateStandingUi; stil state-overview.css. Dopuna REQ-SW-956: lista
+    odluka je glavni panel Pregleda i vodi i na Središte, a precice novca
+    otvaraju sekciju Ekonomija bez gubitka povratka na mapu.
 
 - id: REQ-SW-623
   name: Moja drzava - Ekonomija (tok novca, budzeti, dugovi, obaveze)
@@ -17024,3 +17030,33 @@
     put na Središte. Povratak iz grada ili države otvara isti izbor (REQ-SW-586). Otvaranje detalja, pretrage ili
     legende ne mijenja veličinu platna, ne gradi novu scenu i ne računa geometriju ponovo. Naredbe, vidljivost, magla
     i ovlašćenja u SP-u, MP-u i GM-u se ne mijenjaju.
+
+- id: REQ-SW-956
+  name: Okvir i Pregled ekrana Moja država
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #472. Stranica države (/simulations/:id/states/:stateId) u SP-u, MP-u i GM-u ima jedan okvir: zaglavlje,
+    vodoravnu navigaciju sekcija i sadržaj sekcije cijelom širinom. Partija, potez i budžet moje države su u HUD-u
+    (REQ-SW-953), pa ih zaglavlje ne ponavlja.
+    Zaglavlje: nadnaslov "Moja država", "Pregled budžeta konfederacije" (članica KF, REQ-SW-651) ili "Država" (GM,
+    bez imena partije), ime države sa tačkom u njenoj boji, oznake (vlasnik, Konfederacija, Samo pregled, UN, U
+    egzilu), glavni grad, članstvo ili članice i "Vodiš i" sa linkovima na ostale države igrača (isti pojam kao u
+    Središtu; izbor države ostaje i u HUD-u). Desno su "Nazad na mapu" kada je igrač došao sa mape (REQ-SW-586,
+    #456), "Pretvori u konfederaciju" i GM "Uredi". Ispod su stalni pokazatelji: "Budžet poslije obračuna"
+    (stiže / plaća se; crveno kada je < 0), Teritorija i Gradovi; "Budžet" sa trendom samo kada ga HUD ne nosi
+    (GM, članica KF, tuđa država sa punom stranicom). Oznake su iste kao u HUD-u ("Budžet") i Središtu ("Budžet
+    poslije obračuna"), pa se trenutno stanje i stanje poslije obračuna ne miješaju.
+    Navigacija sekcija je jedan red ispod zaglavlja (StateSectionNav), lijepi se ispod HUD-a i ima grupe Komanda,
+    Država, Teritorija i Sila odvojene crtom, bedž broja, "!" upozorenja i aria-current. Strelice, Home i End
+    pomjeraju fokus, a Enter ili klik bira sekciju; [ i ] i Alt+1..9 rade kao ranije (REQ-SW-621). Na 1366 px
+    globalni meni i ova traka ostavljaju sadržaju punu širinu; nema druge bočne trake. Ključevi ?tab= i stari
+    ?tab=education ostaju, a izbor sekcije čuva povratak na mapu. data-tour ciljevi page-state i page-state-rail
+    ostaju; korak tutorijala za sekcije je ispod trake.
+    Pregled počinje listom "Odluke i upozorenja" kao glavnim panelom (odluke koje čekaju, upozorenja i "Sve odluke
+    u Središtu" za moju državu), pa "Novac ovog obračuna" (budžet + stiže - plaća se = budžet poslije obračuna),
+    sažetak države sa pet pokazatelja, mini mapa i ratovi i odnosi; svaka cjelina vodi do svoje sekcije ili
+    ekrana. Bedž Pregleda broji odluke, predloge, ponude i ponude mira iz command-summary (stateCommandUi).
+    Greška prvog učitavanja države ima "Pokušaj ponovo" i povratak na mapu ili spisak država; greška obračuna i
+    odluka je red u svom panelu. Tuđa država u SP/MP zadržava diplomatski prikaz (REQ-SW-615). Ovlašćenja SP/MP/GM
+    i sadržaj ostalih sekcija se ne mijenjaju. Boje samo kroz --ui-* tokene i boju države iz podataka.

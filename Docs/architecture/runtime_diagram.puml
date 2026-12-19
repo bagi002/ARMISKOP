@@ -4402,7 +4402,7 @@ participant "Backend" as B621
 P621 -> Page621 : /states/:id?tab=...
 Page621 -> B621 : GET economy, finances, statistics (+ command-summary za igraca)
 B621 --> Page621 : drzava, obracun, serija po potezu
-Page621 --> P621 : zaglavlje (Riznica ▲▼, Poslije obracuna), navigacija sa bedzevima
+Page621 --> P621 : zaglavlje (Budzet poslije obracuna; Budzet samo kad ga HUD ne nosi), vodoravna navigacija sa bedzevima (REQ-SW-956)
 P621 -> Page621 : klik / [ ] / Alt+broj
 Page621 -> Page621 : ?tab=<sekcija> (education -> people)
 Page621 --> P621 : sekcija u zajednickom okviru
@@ -4416,7 +4416,25 @@ O622 -> B622 : GET map, wars, diplomacy/states/:id (paralelno)
 O622 -> O622 : buildCommandQueue(command-summary + upozorenja + manjak budzeta)
 O622 --> P622 : Odluke i upozorenja, Novac obracuna, trendovi, mini mapa, ratovi/odnosi
 P622 -> O622 : akcija stavke (Raspodjela budzeta)
-O622 -> O622 : ?tab=economy&view=budgets
+O622 -> O622 : ?tab=economy&view=budgets (cuva ?from= povratak na mapu, REQ-SW-956)
+
+== REQ-SW-956: okvir i Pregled Moje drzave ==
+actor "Igrac" as P956
+participant "SimulationStatePage" as Page956
+participant "StateSectionNav" as Nav956
+participant "useEconomyRecord" as Rec956
+P956 -> Page956 : /states/:id?tab=...&from=<mapa>
+Page956 -> Rec956 : ucitaj drzavu
+alt greska prvog ucitavanja
+  Rec956 --> Page956 : loadError
+  Page956 --> P956 : "Pokusaj ponovo" i Nazad na mapu / spisak drzava
+  P956 -> Page956 : Pokusaj ponovo
+  Page956 -> Rec956 : reload()
+end
+Page956 --> P956 : zaglavlje, pokazatelji, Nav956 ispod zaglavlja
+P956 -> Nav956 : strelice / Home / End (samo fokus), Enter ili klik
+Nav956 -> Page956 : selectSection(key) -> ?tab=key, zadrzava from
+Page956 --> P956 : sekcija cijelom sirinom; Pregled: odluke (+ Sve odluke u Sredistu), novac, sazetak, mapa, odnosi
 
 == REQ-SW-623: Ekonomija ==
 actor "Igrac" as P623

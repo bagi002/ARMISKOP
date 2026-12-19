@@ -1,7 +1,10 @@
 import { formatRoundedCurrency, formatRoundedNumber } from './displayNumber.js';
 
-// Zaglavlje "Moje drzave" (REQ-SW-621): riznica sa trendom prema prethodnom potezu, budzet poslije
-// sljedeceg obracuna, teritorija i gradovi. Trend dolazi iz serije /statistics (po drzavi i potezu).
+// Zaglavlje "Moje države" (REQ-SW-621, REQ-SW-956): budžet sa trendom prema prethodnom potezu, budžet poslije
+// sljedećeg obračuna, teritorija i gradovi. Trend dolazi iz serije /statistics (po državi i potezu).
+// Oznake novca su iste kao u HUD-u ("Budžet") i Središtu ("Budžet poslije obračuna").
+const BUDGET_LABEL = 'Budžet';
+const SETTLEMENT_LABEL = 'Budžet poslije obračuna';
 
 function findStateSeries(statistics, stateId) {
   const entry = (statistics?.states ?? []).find((item) => Number(item.id) === Number(stateId));
@@ -24,36 +27,38 @@ function formatSignedCurrency(value) {
 }
 
 function describeTrend(trend, format) {
-  if (!trend || trend.delta === 0) return 'bez promjene prema proslom potezu';
-  return `${trend.delta > 0 ? '▲' : '▼'} ${format(Math.abs(trend.delta))} prema proslom potezu`;
+  if (!trend || trend.delta === 0) return 'bez promjene prema prošlom potezu';
+  return `${trend.delta > 0 ? '▲' : '▼'} ${format(Math.abs(trend.delta))} prema prošlom potezu`;
 }
 
-// Cetiri plocice zaglavlja; settlement = resolveSettlement(finansije) ili null dok se ne ucita.
-function buildCommandTiles({ state, settlement = null, budgetTrend = null, territoryTrend = null }) {
+// Stalni pokazatelji zaglavlja; settlement = resolveSettlement(finansije) ili null dok se ne učita.
+// showBudget=false kada HUD već prikazuje budžet ove države (moja država u SP/MP), pa se ne ponavlja.
+function buildCommandTiles({ state, settlement = null, budgetTrend = null, territoryTrend = null, showBudget = true }) {
   const occupied = Number(state?.occupiedCityCount ?? 0);
   const after = settlement ? settlement.after : null;
+  const budget = Number(state?.budget ?? 0);
   return [
-    {
+    showBudget ? {
       key: 'budget',
-      label: 'Riznica',
-      value: formatRoundedCurrency(state?.budget ?? 0),
-      hint: budgetTrend ? describeTrend(budgetTrend, formatRoundedCurrency) : 'trend posle prvog poteza',
+      label: BUDGET_LABEL,
+      value: formatRoundedCurrency(budget),
+      hint: budgetTrend ? describeTrend(budgetTrend, formatRoundedCurrency) : 'trend poslije prvog poteza',
       tone: 'gold',
       trend: budgetTrend?.direction ?? null
-    },
+    } : null,
     {
       key: 'settlement',
-      label: 'Poslije obracuna',
+      label: SETTLEMENT_LABEL,
       value: after === null ? '…' : formatRoundedCurrency(after),
-      hint: settlement ? `${formatSignedCurrency(settlement.inflow)} stize · ${formatSignedCurrency(-settlement.outflow)} placa se` : 'racuna se',
+      hint: settlement ? `${formatSignedCurrency(settlement.inflow)} stiže · ${formatSignedCurrency(-settlement.outflow)} plaća se` : 'računa se',
       tone: after !== null && after < 0 ? 'red' : 'green',
-      trend: after === null ? null : after < Number(state?.budget ?? 0) ? 'down' : 'up'
+      trend: after === null ? null : after < budget ? 'down' : 'up'
     },
     {
       key: 'territory',
       label: 'Teritorija',
       value: `${formatRoundedNumber(state?.territoryKm2 ?? 0)} km²`,
-      hint: territoryTrend?.delta ? describeTrend(territoryTrend, (value) => `${formatRoundedNumber(value)} km²`) : (state?.capital ? `glavni grad ${state.capital.name}` : 'bez glavnog grada'),
+      hint: territoryTrend?.delta ? describeTrend(territoryTrend, (value) => `${formatRoundedNumber(value)} km²`) : 'bez promjene',
       tone: territoryTrend?.delta < 0 ? 'red' : 'neutral',
       trend: territoryTrend?.direction ?? null
     },
@@ -65,17 +70,7 @@ function buildCommandTiles({ state, settlement = null, budgetTrend = null, terri
       tone: occupied > 0 ? 'red' : 'neutral',
       trend: occupied > 0 ? 'down' : null
     }
-  ];
+  ].filter(Boolean);
 }
 
-// Sazetak novca za sticky navigaciju: uvijek vidljiv dok igrac skroluje sekciju.
-function buildRailMoney({ state, settlement = null }) {
-  const after = settlement ? settlement.after : null;
-  return {
-    budget: formatRoundedCurrency(state?.budget ?? 0),
-    after: after === null ? '…' : formatRoundedCurrency(after),
-    isNegative: after !== null && after < 0
-  };
-}
-
-export { buildCommandTiles, buildRailMoney, findStateSeries, formatSignedCurrency, resolveMetricTrend };
+export { BUDGET_LABEL, SETTLEMENT_LABEL, buildCommandTiles, findStateSeries, formatSignedCurrency, resolveMetricTrend };

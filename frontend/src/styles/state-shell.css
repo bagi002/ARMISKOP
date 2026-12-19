@@ -1,106 +1,65 @@
-/* Okvir "Moje drzave" (REQ-SW-621): zaglavlje sa novcem, lijeva navigacija sekcija u grupama i sadrzaj sekcije.
-   --state-color je boja drzave iz podataka (inline stil stranice). */
-.sc-page { display: grid; gap: var(--ui-space-4); }
+/* Okvir "Moje države" (REQ-SW-621, REQ-SW-956): zaglavlje sa stalnim pokazateljima, vodoravna navigacija sekcija
+   ispod njega i sadržaj sekcije cijelom širinom. --state-color je boja države iz podataka (inline stil stranice). */
+.sc-page { display: grid; gap: var(--ui-space-3); }
 
-/* Zaglavlje */
-.sc-header {
-  position: relative; display: grid; gap: var(--ui-space-4);
-  padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-4) calc(var(--ui-space-4) + 10px);
-  border: 1px solid var(--ui-line);
-  background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--state-color) 24%, transparent), transparent 55%),
-    linear-gradient(180deg, var(--ui-surface-raised), var(--ui-surface));
-}
-.sc-strip { position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--state-color); box-shadow: 0 0 18px color-mix(in srgb, var(--state-color) 60%, transparent); }
-.sc-identity { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-4); }
-.sc-emblem {
-  display: grid; place-items: center; width: 72px; height: 72px;
-  border: 2px solid var(--state-color);
-  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--state-color) 45%, var(--ui-bg)), color-mix(in srgb, var(--state-color) 14%, var(--ui-bg)));
-  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--ui-bg) 70%, transparent), 0 0 24px color-mix(in srgb, var(--state-color) 30%, transparent);
-  color: var(--ui-ink); font: 600 1.5rem var(--ui-font-body); letter-spacing: 0.02em;
-}
-.sc-title { display: grid; gap: 6px; min-width: 0; }
-.sc-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.sc-name-row .ui-title { margin: 0; font-size: clamp(1.8rem, 2.6vw, 2.6rem); line-height: 1; overflow-wrap: anywhere; }
-.sc-relation { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--ui-dim); font-size: 0.9rem; }
-.sc-relation a { color: var(--ui-ink); }
-.sc-members { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.sc-members > span { font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
-.sc-member {
-  padding: 2px 8px; border: 1px solid var(--ui-line); border-left: 3px solid var(--member-color);
-  color: var(--ui-ink); text-decoration: none; font-size: 0.85rem;
-}
-.sc-member:hover, .sc-member:focus-visible { border-color: var(--ui-gold); border-left-color: var(--member-color); }
-.sc-side { display: grid; justify-items: end; gap: var(--ui-space-2); }
-.sc-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-3); }
+/* Zaglavlje: ime u boji države, oznake, odnosi i radnje; ispod pokazatelji. */
+.sc-header { display: grid; gap: var(--ui-space-3); }
+.sc-identity { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ui-space-4); }
+.sc-title { display: grid; flex: 1 1 auto; gap: 0.3rem; min-width: 0; }
+.sc-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem var(--ui-space-3); }
+.sc-name-row h1.ui-title { margin: 0; line-height: 1.1; overflow-wrap: anywhere; text-wrap: balance; }
+.sc-header.is-long .sc-name-row h1.ui-title { font-size: 1.5rem; }
+.sc-state-dot { display: inline-block; flex: none; width: 0.6em; height: 0.6em; margin-right: 0.45em; border: 1px solid var(--ui-control-line); background: var(--state-color); vertical-align: 0.08em; }
+.sc-relation { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem var(--ui-space-4); color: var(--ui-dim); }
+.sc-relation a { color: var(--ui-ink-soft); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.sc-relation a:hover { color: var(--ui-ink); }
+.sc-members { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem var(--ui-space-2); }
+.sc-member { padding: 0 0.5rem; border-left: 3px solid var(--member-color); text-decoration: none; }
+.sc-member:hover { text-decoration: underline; }
+.sc-other-states { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem var(--ui-space-2); }
+.sc-other-states ul { display: inline-flex; flex-wrap: wrap; gap: 0.25rem var(--ui-space-3); margin: 0; padding: 0; list-style: none; }
+.sc-side { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: var(--ui-space-2); max-width: 40%; }
 
-/* Prekidac mojih drzava (konfederacija / republika) */
-.sc-switch { display: inline-flex; border: 1px solid var(--ui-line); background: var(--ui-surface); }
-.sc-switch-item {
-  padding: 6px 12px; color: var(--ui-ink-soft); text-decoration: none;
-  font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em;
-}
-.sc-switch-item + .sc-switch-item { border-left: 1px solid var(--ui-line); }
-.sc-switch-item:hover, .sc-switch-item:focus-visible { color: var(--ui-ink); background: var(--ui-surface-raised); }
-.sc-switch-item.is-current { color: var(--ui-gold); background: var(--ui-gold-soft); box-shadow: inset 0 -2px 0 var(--ui-gold); }
+/* Stalni pokazatelji: zbijene pločice u jednom redu. */
+.sc-tiles { display: grid; grid-template-columns: repeat(var(--sc-tile-count, 4), minmax(0, 1fr)); gap: var(--ui-space-2); }
+.sc-tiles .ui-stat { gap: 0.1rem; padding: var(--ui-space-2) var(--ui-space-3); }
+.sc-tiles .ui-stat-value { font-size: 1.2rem; }
+.sc-tiles .ui-stat-hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Raspored: navigacija + sadrzaj */
-.sc-layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); align-items: start; gap: var(--ui-space-4); }
+/* Navigacija sekcija: jedan red ispod zaglavlja, lijepi se ispod HUD-a dok se sekcija lista. */
+.sc-nav {
+  position: sticky; top: var(--gs-hud-height, 64px); z-index: 5;
+  display: flex; align-items: stretch; gap: var(--ui-space-2);
+  overflow-x: auto; overflow-y: hidden; padding-bottom: 1px;
+  border-bottom: 1px solid var(--ui-line); background: var(--ui-bg);
+}
+.sc-nav-group { display: flex; flex: none; align-items: stretch; }
+.sc-nav-group + .sc-nav-group { padding-left: var(--ui-space-2); border-left: 1px solid var(--ui-line); }
+.sc-nav-item { padding: 0.55rem 0.7rem; letter-spacing: 0; text-transform: none; }
+.sc-nav-badge {
+  min-width: 1.4rem; padding: 0 0.35rem; border: 1px solid var(--ui-line); color: var(--ui-dim);
+  font: 0.75rem var(--ui-font-mono); font-variant-numeric: tabular-nums; text-align: center;
+}
+.sc-nav-item.is-active .sc-nav-badge { border-color: var(--ui-line-strong); color: var(--ui-ink); }
+.sc-nav-alert {
+  display: grid; place-items: center; width: 1.1rem; height: 1.1rem; border-radius: 50%;
+  background: var(--ui-status-bad); color: var(--ui-bg); font: 700 0.7rem var(--ui-font-mono); font-variant-numeric: tabular-nums;
+}
+.sc-nav-hint { flex: none; align-self: center; margin: 0 0 0 auto; padding-left: var(--ui-space-3); color: var(--ui-dim); font: 0.7rem var(--ui-font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sc-nav-hint kbd { padding: 0 0.25rem; border: 1px solid var(--ui-line); font: inherit; }
+
+/* Sadržaj sekcije */
 .sc-content { min-width: 0; }
-.sc-section { display: grid; gap: var(--ui-space-4); animation: ui-enter var(--ui-dur) var(--ui-ease); }
-.sc-section-head .ui-section-header { padding-bottom: var(--ui-space-2); border-bottom: 1px solid var(--ui-line); }
-.sc-section-head .ui-section-header p { margin: 4px 0 0; color: var(--ui-dim); }
+.sc-section { display: grid; gap: var(--ui-space-3); animation: ui-enter var(--ui-dur) var(--ui-ease); }
 .sc-stack { display: grid; gap: var(--ui-space-4); }
+.sc-section-head p { margin: 0; color: var(--ui-dim); }
+.sc-section-head p.is-alert { color: var(--ui-status-bad); }
 
-/* Navigacija sekcija */
-.sc-rail {
-  position: sticky; top: calc(var(--gs-hud-height, 64px) + var(--ui-space-3));
-  display: grid; gap: var(--ui-space-3); max-height: calc(100vh - var(--gs-hud-height, 64px) - var(--ui-space-5)); overflow-y: auto;
-  padding: var(--ui-space-3) var(--ui-space-2); border: 1px solid var(--ui-line); background: var(--ui-surface);
-}
-.sc-rail-group { display: grid; gap: 2px; }
-.sc-rail-group-label { padding: 0 var(--ui-space-2) 4px; color: var(--ui-dim); font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
-.sc-rail-item {
-  display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto; align-items: center; gap: 8px;
-  width: 100%; padding: 7px var(--ui-space-2); border: 0; border-left: 3px solid transparent; background: transparent;
-  color: var(--ui-ink-soft); text-align: left; cursor: pointer;
-  font: 600 0.95rem var(--ui-font-body); text-transform: uppercase; letter-spacing: 0.02em;
-  transition: background var(--ui-dur-fast) var(--ui-ease), color var(--ui-dur-fast) var(--ui-ease), border-color var(--ui-dur-fast) var(--ui-ease);
-}
-.sc-rail-item:hover, .sc-rail-item:focus-visible { background: var(--ui-surface-raised); color: var(--ui-ink); }
-.sc-member:focus-visible,
-.sc-switch-item:focus-visible,
-.sc-rail-item:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
-.sc-rail-item.is-active {
-  border-left-color: var(--state-color); color: var(--ui-ink);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--state-color) 26%, transparent), color-mix(in srgb, var(--state-color) 6%, transparent));
-}
-.sc-rail-icon { display: grid; place-items: center; color: var(--ui-dim); }
-.sc-rail-item.is-active .sc-rail-icon { color: var(--ui-gold); }
-.sc-rail-icon .sidebar-icon { width: 18px; height: 18px; }
-.sc-rail-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sc-rail-alert {
-  display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--ui-red); color: var(--ui-bg); font: 700 11px var(--ui-font-mono); font-variant-numeric: tabular-nums;
-}
-.sc-rail-badge { min-width: 22px; padding: 1px 6px; border: 1px solid var(--ui-line); color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-align: center; }
-.sc-rail-item.is-active .sc-rail-badge { border-color: var(--ui-line-strong); color: var(--ui-gold); }
-
-.sc-rail-money { display: grid; gap: 6px; margin: 0; padding: var(--ui-space-3) var(--ui-space-2) 0; border-top: 1px solid var(--ui-line); }
-.sc-rail-money div { display: grid; gap: 1px; }
-.sc-rail-money dt { color: var(--ui-dim); font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.07em; }
-.sc-rail-money dd { margin: 0; color: var(--ui-gold); font: 600 1.05rem var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.sc-rail-money .is-negative dd { color: var(--ui-red); }
-.sc-rail-hint { margin: 0; padding: 0 var(--ui-space-2); color: var(--ui-dim); font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.sc-rail-hint kbd { padding: 0 4px; border: 1px solid var(--ui-line); color: var(--ui-dim); font: inherit; }
-
-@media (max-width: 1100px) {
-  .sc-layout { grid-template-columns: 180px minmax(0, 1fr); }
-  .sc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Užem desktopu (1366 px) je kraj trake potreban za sekcije; prečice ostaju u opisu svake sekcije. */
+@media (max-width: 1599px) {
+  .sc-nav-hint { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sc-section { animation: none; }
-  .sc-rail-item { transition: none; }
 }

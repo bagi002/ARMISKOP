@@ -14,7 +14,7 @@ const PLAY_STATE = Object.freeze([
   {
     id: 'page-state',
     title: 'Komanda drzave',
-    body: 'Zaglavlje sa riznicom i budzetom; lijevo sekcije (Pregled, Ekonomija, Vlada, Narod, Gradovi, Odnosi…). Ovdje se vodi drzava iz dana u dan.',
+    body: 'Zaglavlje sa budžetom poslije obračuna, teritorijom i gradovima; ispod njega sekcije (Pregled, Ekonomija, Vlada, Narod, Gradovi, Odnosi…). Ovdje se vodi država iz dana u dan.',
     target: TOUR.pageState,
     routeKind: 'ownedState',
     placement: 'top',
@@ -23,10 +23,10 @@ const PLAY_STATE = Object.freeze([
   {
     id: 'page-state-rail',
     title: 'Sekcije drzave',
-    body: 'Svaka sekcija je jedan posao. Bedz i uzvicnik oznacavaju sta ceka tvoju odluku. Alt+broj su precice unutar drzave.',
+    body: 'Svaka sekcija je jedan posao. Bedž i uzvičnik označavaju šta čeka tvoju odluku. Alt+broj su prečice unutar države.',
     target: TOUR.pageStateRail,
     routeKind: 'ownedState',
-    placement: 'right',
+    placement: 'bottom',
     profiles: 'play'
   },
   {

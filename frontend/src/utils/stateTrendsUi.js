@@ -8,7 +8,7 @@ const METRICS = Object.freeze([
   { key: 'population', label: 'Stanovnici', section: 'people', format: (value) => formatRoundedNumber(value), weighted: false },
   { key: 'employment', label: 'Zaposlenost', section: 'people', format: (value) => `${formatRoundedNumber(value)} %`, weighted: true, unit: 'p.p.' },
   { key: 'knowledgeIndex', label: 'Indeks znanja', section: 'people', format: (value) => formatRoundedNumber(value), weighted: true },
-  { key: 'armyPoints', label: 'Vojna moc', section: 'armies', format: (value) => `${formatRoundedNumber(value)} BP`, weighted: false },
+  { key: 'armyPoints', label: 'Vojna moć', section: 'armies', format: (value) => `${formatRoundedNumber(value)} BP`, weighted: false },
   { key: 'gdpPerCapita', label: 'BDP po stanovniku', section: 'economy', format: (value) => formatRoundedCurrency(value), weighted: true }
 ]);
 
@@ -52,7 +52,7 @@ function describeDelta(metric, delta) {
   if (delta === null) return 'trend poslije prvog poteza';
   if (Math.abs(delta) < 1e-9) return 'bez promjene';
   const amount = metric.unit ? `${formatRoundedNumber(Math.abs(delta))} ${metric.unit}` : metric.format(Math.abs(delta));
-  return `${delta > 0 ? '▲' : '▼'} ${amount} prema proslom potezu`;
+  return `${delta > 0 ? '▲' : '▼'} ${amount} prema prošlom potezu`;
 }
 
 function buildStateTrends({ statistics, record }) {
