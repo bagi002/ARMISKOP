@@ -114,22 +114,22 @@ HomePage -> ApiClient: fetchSimulations()
 ApiClient -> Backend: GET /api/simulations
 Backend --> ApiClient: Lista (mode, currentYear, currentMonth, turnNumber, stateCount)
 ApiClient --> HomePage: Lista
-HomePage -> HomePage: pickContinueSimulation(lista, localStorage last-simulation-id)
+HomePage -> HomePage: pickContinueSimulation(SP/MP iz liste, localStorage last-simulation-id)
 HomePage -> HomePage: buildMainMenuItems(): Nastavi (ako postoji) / Nova igra / Ucitaj partiju / Editor mapa (uskoro) / Podesavanja
 HomePage --> User: Meni + brifing posljednje partije (ili "Jos nema partija")
 User -> HomePage: Strelice / mis biraju stavku (moveMenuSelection preskace neaktivne)
 User -> HomePage: Enter ili klik na "Nova igra"
-HomePage --> User: Ekran "Nova igra": 4 plocice modova (Single player i Multiplayer sa AI drzavama "Uskoro")
-User -> HomePage: Enter ili klik na plocicu GM / GM multiplayer (danasnji multiplayer)
+HomePage --> User: Ekran "Nova igra": SP i MP dostupni, GM modovi "Uskoro"
+User -> HomePage: Enter ili klik na plocicu Single player / Multiplayer
 HomePage -> Router: Navigacija ka /simulations/new?mode=<mod>
-Router -> CreatePage: useMultiplayerCreation preuzima ?mode= kao pocetni tip simulacije
+Router -> CreatePage: useNewGameWizard preuzima ?mode= samo za dostupan SP/MP
 User -> HomePage: Esc
 HomePage --> User: Povratak u glavni meni
 User -> HomePage: "Podesavanja" -> Tema
 HomePage -> HomePage: applyVisualTheme(standard | pink)
 User -> HomePage: "Nastavi"
 HomePage -> Router: Navigacija ka /simulations/{id}
-Router -> Router: AppLayout.rememberLastSimulation(id)
+Router -> Router: GameShell pamti id i mod poslije ucitavanja, samo SP ili obicni MP
 
 User -> HomePage: "Ucitaj partiju"
 HomePage -> Router: Navigacija ka /simulations
@@ -3773,6 +3773,9 @@ participant "templateCreationService" as Service579
 participant "createSimulationRecord" as Record579
 participant "vojske + bootstrapAiState" as Prepare579
 Player579 -> Wizard579 : Mod (ili ?mode= / ?map= sa kataloga)
+alt ?mode= pauziran, stari ili nepoznat
+  Wizard579 --> Player579 : Prikazi izbor SP/MP uz poruku, GM modovi Uskoro
+end
 alt ?map=<id> (REQ-SW-605)
   Wizard579 -> Maps579 : GET /api/maps/:id unaprijed
   alt dostupna mapa
@@ -3784,9 +3787,10 @@ else bez ?map=
   Wizard579 -> Maps579 : katalog + sablon izabrane mape
   Wizard579 -> Wizard579 : comingSoon -> isti prikaz kartice i trake kao u katalogu
 end
-Player579 -> Wizard579 : Drzave: KF ili republika (sN / sNmM) ili drzava; rucno/Full AI u GM (REQ-SW-612)
+Player579 -> Wizard579 : Drzave: KF ili republika (sN / sNmM) ili drzava u SP/MP (REQ-SW-612)
 Wizard579 -> Wizard579 : validateOwnershipControl (isto kao backend)
 Player579 -> Wizard579 : Brifing: ime, godina -> Kreiraj
+Wizard579 -> Wizard579 : potvrdi da je mode dostupan
 Wizard579 -> Create579 : { mode, mapTemplateId, players, stateControl: { s0, s0m2, ... } }
 Create579 -> Service579 : createSimulationFromTemplate
 Service579 -> Service579 : sablon (nepoznat -> 400), validateStateControl
@@ -3881,7 +3885,16 @@ B584 --> F584 : partije po lastPlayedAt (mapName, players)
 F584 -> F584 : readSeat -> "Nastavi kao Ana"
 P584 -> F584 : Enter
 F584 -> B584 : GET /simulations/:id + GET multiplayer/command-summary + chronicle latest
-B584 --> F584 : drzave, counts, ratovi, depese
+F584 --> P584 : Ucitavanje otvorenih stavki; broj ratova jos nije poznat
+alt Uspjesan sazetak za trenutnu partiju i sjediste
+  B584 --> F584 : drzave, counts, ratovi, depese
+  F584 --> P584 : Stavke ili stvarno prazno stanje; prikazi broj ratova
+else Neuspjeh ucitavanja
+  B584 --> F584 : Greska
+  F584 --> P584 : Sazetak nije dostupan; Ponovi ucitavanje
+  P584 -> F584 : Ponovi ucitavanje
+  F584 -> B584 : GET multiplayer/command-summary
+end
 note over B584 : GM (bez sjedista): command-summary = prazan sazetak 200; bez igraca u seats modu = 403
 F584 --> P584 : Srediste: plocice, Moja drzava, objasnjenje moda (dok se ne zatvori)
 P584 -> F584 : dugme za potez u hero-u (HUD ga na Sredistu ne prikazuje)
@@ -4175,6 +4188,15 @@ P590 -> W590 : Esc na koraku 1
 W590 --> P590 : carobnjak se zatvara
 
 
+== REQ-SW-571: kartice i paneli ==
+actor "Igrac" as TabPlayer571
+participant "GameTabs" as TabList571
+participant "GameTabPanels" as TabPanels571
+TabPlayer571 -> TabList571 : Strelice / Home / End
+TabList571 -> TabList571 : Aktiviraj karticu i prebaci fokus
+TabList571 -> TabPanels571 : Prikazi aktivni panel; ostale sakrij
+TabPlayer571 -> TabPanels571 : Tab ulazi u panel nazvan njegovom karticom
+
 == REQ-SW-591: Ministarstvo spoljnih poslova ==
 actor "Igrac" as P591
 participant "Ministarstvo" as M591
@@ -4186,6 +4208,20 @@ M591 -> M591 : resolveFocusOptions -> moja drzava; buildStateCards
 P591 -> M591 : "Posalji ponudu"
 M591 --> P591 : kartica Odnosi moje drzave
 
+
+== REQ-SW-592: fokus i Esc u bocnom panelu ==
+actor "Igrac" as DrawerPlayer592
+participant "Nemodalna fioka" as Drawer592
+participant "Ljuska i mapa" as DrawerShell592
+DrawerPlayer592 -> Drawer592 : Otvori bocni panel ili depese
+Drawer592 --> DrawerPlayer592 : Fokus unutar panela
+DrawerPlayer592 -> DrawerShell592 : Klik ili Tab prebaci fokus na stranicu
+DrawerPlayer592 -> Drawer592 : Esc
+alt Pravi modal je otvoren
+  Drawer592 --> DrawerPlayer592 : Modal ima prednost
+else Fioka je prvi sloj
+  Drawer592 --> DrawerPlayer592 : Zatvori samo najvisu fioku, sacuvaj fokus na stranici
+end
 
 == REQ-SW-592: potvrda i obavjestenje ==
 actor "Igrac" as P592
@@ -4208,6 +4244,8 @@ P593 -> S593 : Tema: Roza (Enter)
 S593 -> V593 : applyVisualTheme('pink')
 V593 -> C593 : <html data-theme="pink">
 C593 --> P593 : :root[data-theme='pink'] mijenja tokene, sve komponente prate
+P593 -> C593 : Kretanje tastaturom po stranici drzave
+C593 --> P593 : Sekundarne oznake ostaju citljive, fokus ima vidljivu ivicu
 
 
 == REQ-SW-594: cetka nad rucnom geografijom ==

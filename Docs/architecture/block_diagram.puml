@@ -7,7 +7,7 @@ node "Frontend (React SPA)" as Frontend {
   component "HUD partije / traka \"‹ Glavni meni\"\n(zaglavlje sajta uklonjeno; REQ-SW-572)" as Header
   component "Wide Content Container\n(manji bocni prazni prostor)" as WideContainer
   component "Routing Layer" as Routing
-  component "Home Page = glavni meni igre\n(full-screen, van AppLayout-a; animirana takticka mapa;\nNastavi / Nova igra -> 4 moda / Ucitaj partiju / Mape / Editor mapa uskoro / Podesavanja;\nbrifing posljednje partije; tastatura; REQ-SW-569)" as HomePage569
+  component "Home Page = glavni meni igre\n(full-screen, van AppLayout-a; animirana takticka mapa;\nNastavi SP/MP / Nova igra -> SP i MP; GM modovi Uskoro / Ucitaj partiju / Mape / Editor mapa uskoro / Podesavanja;\nbrifing posljednje partije; tastatura; REQ-SW-569)" as HomePage569
   component "Main Menu UI + Game Mode UI + Continue Simulation UI\n(mainMenuUi: stavke i kretanje; gameModeUi: gm | gm_multiplayer | single_player | multiplayer;\nlocalStorage posljednje otvorene partije; REQ-SW-569)" as HomeModeUi569
   component "Simulations List Page\n(lista sacuvanih simulacija + otvaranje + brisanje uz potvrdu)" as SimulationsListPage
   component "Stari carobnjak kreiranja (pages/legacy, nije ruta od REQ-SW-579; osnova editora mapa)\n(auto polja drzava bez dugmeta Dodaj + inicijalne konfederacije sa novim clanicama)" as CreateSimulationPage
@@ -2404,6 +2404,8 @@ Routing --> NewGame579 : /simulations/new
 HomePage569 --> NewGame579 : Nova igra / ?mode=
 MapsUi578 --> NewGame579 : Nova igra ?map=<id> za dostupne mape (REQ-SW-605)
 MapCatalog578 --> NewGame579 : comingSoon u detalju štiti direktan izbor (#212)
+NewGame579 --> HomeModeUi569 : zajednicki izbor, validacija moda i ocuvanje ?map=
+GameShell572 --> HomeModeUi569 : pamti ucitanu SP ili obicnu MP partiju za Nastavi
 NewGame579 --> MapsUi578 : katalog i pregled
 component "ScenarioTilePreview\nzasivljen mini-pregled i kosa traka Uskoro (REQ-SW-605)" as ScenarioTilePreview605
 MapsUi578 --> ScenarioTilePreview605
@@ -2459,7 +2461,9 @@ component "Srediste (hero sa dugmetom za potez, plocice, objasnjenje moda,\nMoja
 component "command-summary (ratovi, ponude, predlozi, odluke igraca)" as CommandSummary584
 LoadGame584 --> SeatClaim583 : zapamceno sjediste
 LoadGame584 --> DB : GET /simulations (mapName, lastPlayedAt, players)
-Headquarters584 --> CommandSummary584 : HTTP
+Headquarters584 --> HeadquartersData584
+HeadquartersData584 --> CommandSummary584 : HTTP
+component "useHeadquarters (sazetak po partiji i sjedistu; ucitavanje, uspjeh, greska, ponovi)" as HeadquartersData584
 Headquarters584 --> MpProvider228
 CommandSummary584 --> DB
 ' REQ-SW-602 / REQ-SW-613: Srediste igraca (top liste samo GM); Moja drzava = stranica drzave (hub REQ-SW-601 uklonjen)
@@ -2536,7 +2540,7 @@ Ministry591 --> Dossier587
 Screens591 --> Dossier587
 
 ' REQ-SW-592: modali, potvrde, obavjestenja, forme i tabele
-component "GameModal svuda, useConfirm umjesto potvrde pregledaca,\nuseActionToasts -> Toast, forms.css i tables.css na tokenima (REQ-SW-592)" as Overlays592
+component "GameModal i nemodalne fioke (useDrawerFocus), useConfirm umjesto potvrde pregledaca,\nuseActionToasts -> Toast, forms.css i tables.css na tokenima (REQ-SW-592)" as Overlays592
 Overlays592 --> Dossier587
 
 ' REQ-SW-593: konsolidacija stilova
@@ -2544,6 +2548,7 @@ component "ui-tokens.css (jedine boje) + ui-theme-pink.css\n(:root[data-theme='p
 component "global.css -> ~125 CSS fajlova po oblastima,\nsvi na tokenima, <= 200 linija (REQ-SW-593)" as Styles593
 Styles593 --> Tokens593
 Overlays592 --> Tokens593
+MyStateHub601 --> Tokens593 : informativne oznake i fokus u obje teme
 
 ' REQ-SW-594: rucna geografija mape
 component "MapTemplate.geography\n(celije + kljucevi; REQ-SW-594)" as Geo594
@@ -2684,7 +2689,7 @@ component "ArmyProcurementPanel\n(DataTable + ArmyProcurementDetail GamePanel)" 
 component "ObligationsCalendar\n(GamePanel + vremenska linija)" as Calendar634
 MarketView634 --> Calendar634
 ' REQ-SW-635: stranica grada na UI kit
-component "SimulationCityPage\n(DossierHeader + GameTabs 4 kartice)" as CityPage635
+component "SimulationCityPage\n(DossierHeader + GameTabs i povezani paneli 4 kartice)" as CityPage635
 component "CityFactoriesTab / CityUniversitiesTab\n(DataTable + GamePanel Odluke)" as CityTabs635
 component "CityInfrastructureTab\n(StatTile + GamePanel Odluke)" as CityInfra635
 CityPage635 --> CityTabs635

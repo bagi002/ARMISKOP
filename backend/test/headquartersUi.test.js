@@ -7,7 +7,8 @@ import {
   buildOpenItems,
   buildOwnedStateRows,
   buildTopRankings,
-  countOpenItems
+  countOpenItems,
+  readCommandSummary
 } from '../../frontend/src/utils/headquartersUi.js';
 import { dismissGuide, isGuideDismissed, resolveModeGuide } from '../../frontend/src/utils/modeGuideUi.js';
 import { isHeadquartersPath } from '../../frontend/src/utils/gameShellUi.js';
@@ -134,4 +135,36 @@ test('Stab je jedino mjesto za potez: HUD ga skriva samo na pocetnoj partije', (
   assert.equal(isHeadquartersPath('/simulations/5/'), true);
   assert.equal(isHeadquartersPath('/simulations/5/map'), false);
   assert.equal(isHeadquartersPath('/simulations'), false);
+});
+
+
+test('sazetak otvorenih stavki razlikuje prvi ulazak, prazan rezultat, gresku i ponovno ucitavanje', () => {
+  const scope = '14:3';
+  const summary = { counts: {}, wars: [] };
+  const loading = { summary: null, summaryError: '', summaryLoading: true };
+
+  assert.deepEqual(readCommandSummary(null, scope, 0), loading);
+  const empty = readCommandSummary({ scope, version: 0, summary, error: '' }, scope, 0);
+  assert.deepEqual(empty, { summary, summaryError: '', summaryLoading: false });
+  assert.equal(buildOpenItems(empty.summary, 14).some((item) => item.count > 0), false);
+
+  const failed = { scope, version: 1, summary: null, error: 'Podaci nisu dostupni.' };
+  assert.deepEqual(readCommandSummary(failed, scope, 1), {
+    summary: null, summaryError: failed.error, summaryLoading: false
+  });
+  assert.deepEqual(readCommandSummary(failed, scope, 2), loading);
+  assert.deepEqual(readCommandSummary(failed, '14:4', 1), loading);
+  assert.deepEqual(readCommandSummary(failed, '15:3', 1), loading);
+
+  const refreshed = { counts: { pendingDecisions: 1 }, wars: [] };
+  const ready = readCommandSummary({ scope, version: 2, summary: refreshed, error: '' }, scope, 2);
+  assert.equal(ready.summaryLoading, false);
+  assert.equal(buildOpenItems(ready.summary, 14).find((item) => item.key === 'decisions').count, 1);
+});
+
+test('nepoznat broj ratova i potvrđena nula su različiti na Središtu igrača', () => {
+  const warsTile = (options) => buildHeadquartersTiles(STATES, options).find((tile) => tile.key === 'wars');
+  assert.equal(warsTile({ ownedIds: [2], warCount: null }).value, '—');
+  assert.equal(warsTile({ ownedIds: [2], warCount: 0 }).value, '0');
+  assert.equal(warsTile({}), undefined);
 });

@@ -23,7 +23,7 @@ import {
 // REQ-SW-569: pocetna stranica sa modovima igre i nastavkom posljednje partije.
 
 test('pocetna imenuje i opisuje sva cetiri moda igre', () => {
-  assert.deepEqual(GAME_MODES.map((mode) => mode.key), ['gm', 'gm_multiplayer', 'single_player', 'multiplayer']);
+  assert.deepEqual(GAME_MODES.map((mode) => mode.key), ['single_player', 'multiplayer', 'gm', 'gm_multiplayer']);
   GAME_MODES.forEach((mode) => {
     assert.ok(mode.title.length > 0);
     assert.ok(mode.players.length > 0);
@@ -31,9 +31,9 @@ test('pocetna imenuje i opisuje sva cetiri moda igre', () => {
   });
 });
 
-test('nova igra iz mape kreira sva cetiri moda; modovi sa AI drzavama su Beta (REQ-SW-579)', () => {
+test('nova igra nudi SP i MP kao Beta i zadržava pauzirane GM modove (REQ-SW-579)', () => {
   const available = GAME_MODES.filter(isGameModeAvailable).map((mode) => mode.key);
-  assert.deepEqual(available, ['gm', 'gm_multiplayer', 'single_player', 'multiplayer']);
+  assert.deepEqual(available, ['single_player', 'multiplayer']);
   assert.deepEqual(GAME_MODES.filter((mode) => mode.isBeta).map((mode) => mode.key), ['single_player', 'multiplayer']);
 });
 
@@ -44,21 +44,25 @@ test('stari single i nepoznat mod se citaju kao GM, a svaki od cetiri moda pod s
   assert.equal(resolveGameMode('multiplayer').title, 'Multiplayer');
 });
 
-test('mod sa pocetne se prenosi u wizard preko ?mode=', () => {
-  assert.equal(buildNewGamePath('gm_multiplayer'), '/simulations/new?mode=gm_multiplayer');
-  assert.equal(resolveCreationModeFromQuery('gm_multiplayer'), 'gm_multiplayer');
-  assert.equal(resolveCreationModeFromQuery('multiplayer'), 'multiplayer');
-  assert.equal(resolveCreationModeFromQuery('gm'), 'gm');
+test('samo dostupan mod iz direktnog URL-a preskače izbor u čarobnjaku', () => {
+  assert.equal(buildNewGamePath('single_player'), '/simulations/new?mode=single_player');
   assert.equal(resolveCreationModeFromQuery('single_player'), 'single_player');
-  assert.equal(resolveCreationModeFromQuery('nepoznat'), 'gm');
-  assert.equal(resolveCreationModeFromQuery(null), 'gm');
+  assert.equal(resolveCreationModeFromQuery('multiplayer'), 'multiplayer');
+  for (const mode of ['gm', 'gm_multiplayer', 'single', 'nepoznat', '', null]) {
+    assert.equal(resolveCreationModeFromQuery(mode), null);
+  }
 });
 
-test('nastavak bira zapamcenu partiju, a bez nje najnoviju', () => {
-  const list = [{ id: 9 }, { id: 4 }, { id: 2 }];
-  assert.equal(pickContinueSimulation(list, 4).id, 4);
-  assert.equal(pickContinueSimulation(list, 77).id, 9);
-  assert.equal(pickContinueSimulation(list, null).id, 9);
+test('nastavak bira zapamćenu ili najnoviju dostupnu SP/MP partiju', () => {
+  const list = [
+    { id: 9, mode: 'gm' }, { id: 4, mode: 'single_player' },
+    { id: 2, mode: 'multiplayer' }, { id: 1, mode: 'gm_multiplayer' }
+  ];
+  assert.equal(pickContinueSimulation(list, 2).id, 2);
+  assert.equal(pickContinueSimulation(list, 9).id, 4);
+  assert.equal(pickContinueSimulation(list, 77).id, 4);
+  assert.equal(pickContinueSimulation(list, null).id, 4);
+  assert.equal(pickContinueSimulation([list[0], list[3]], 9), null);
   assert.equal(pickContinueSimulation([], 4), null);
   assert.equal(pickContinueSimulation(undefined, 4), null);
 });
@@ -76,13 +80,15 @@ test('pamcenje posljednje partije radi i bez localStorage-a', () => {
   const store = new Map();
   globalThis.localStorage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
   try {
-    rememberLastSimulation('15');
+    rememberLastSimulation('15', 'single_player');
     assert.equal(readLastSimulationId(), 15);
-    rememberLastSimulation('abc');
+    rememberLastSimulation('abc', 'multiplayer');
+    rememberLastSimulation(3, 'gm');
+    rememberLastSimulation(4, 'gm_multiplayer');
     assert.equal(readLastSimulationId(), 15);
     globalThis.localStorage = { getItem: () => { throw new Error('blokirano'); }, setItem: () => { throw new Error('blokirano'); } };
     assert.equal(readLastSimulationId(), null);
-    assert.doesNotThrow(() => rememberLastSimulation(3));
+    assert.doesNotThrow(() => rememberLastSimulation(3, 'multiplayer'));
   } finally {
     globalThis.localStorage = previous;
   }

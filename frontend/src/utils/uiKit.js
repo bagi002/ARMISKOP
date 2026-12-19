@@ -43,6 +43,11 @@ function sortRows(rows, columns, sort) {
     .map((entry) => entry.row);
 }
 
+function gameTabIds(groupId, key) {
+  const suffix = encodeURIComponent(key);
+  return { tabId: `${groupId}-tab-${suffix}`, panelId: `${groupId}-panel-${suffix}` };
+}
+
 // Tastatura u tabovima (WAI-ARIA): lijevo/desno kruze, Home/End idu na krajeve; ostali tasteri ne mijenjaju izbor.
 function moveTabIndex(count, index, key) {
   if (count <= 0) return 0;
@@ -68,6 +73,7 @@ export {
   MAX_TOASTS,
   TONES,
   addToast,
+  gameTabIds,
   moveTabIndex,
   nextSortState,
   removeToast,

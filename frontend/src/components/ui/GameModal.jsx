@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import useDrawerFocus from '../../hooks/useDrawerFocus';
 import useModalFocus from '../../hooks/useModalFocus';
 
 // Modal u stilu dosijea: zlatna linija gore, Esc i klik van zatvaraju, fokus ostaje unutra (REQ-SW-571).
@@ -6,9 +7,10 @@ import useModalFocus from '../../hooks/useModalFocus';
 // bez `onClose` modal se ne zatvara. size="side" je bocni panel: backdrop ne gutuje klikove po stranici
 // (REQ-SW-502, REQ-SW-624), zatvara se Esc / ESC dugmetom.
 function GameModal({ isOpen, eyebrow, title, subtitle, onClose, footer, size, tone, className = '', children }) {
-  const containerRef = useModalFocus(isOpen, onClose);
-  if (!isOpen) return null;
   const isSide = size === 'side';
+  const modalRef = useModalFocus(isOpen && !isSide, onClose);
+  const drawerRef = useDrawerFocus(isOpen && isSide, onClose);
+  if (!isOpen) return null;
   const classes = ['ui-modal', size === 'wide' || isSide ? `size-${size}` : '', tone === 'red' ? 'tone-red' : '', className].filter(Boolean).join(' ');
 
   return createPortal(
@@ -19,7 +21,8 @@ function GameModal({ isOpen, eyebrow, title, subtitle, onClose, footer, size, to
         onClose?.();
       }}
     >
-      <div ref={containerRef} className={classes} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
+      <div ref={isSide ? drawerRef : modalRef} className={classes} role="dialog"
+        aria-modal={isSide ? undefined : true} data-game-drawer={isSide ? "" : undefined} aria-label={title} tabIndex={-1}>
         <header className="ui-modal-head">
           <div>
             {eyebrow ? <span className="ui-eyebrow">{eyebrow}</span> : null}

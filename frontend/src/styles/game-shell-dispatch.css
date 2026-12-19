@@ -10,7 +10,7 @@
   background: var(--ui-gold); color: var(--ui-bg); font: 700 11px/18px var(--ui-font-mono); text-align: center;
 }
 .gs-dispatch-drawer {
-  position: fixed; top: var(--gs-hud-height, 64px); right: 0; bottom: 0; z-index: 60; width: min(380px, 100vw);
+  position: fixed; top: var(--gs-hud-height, 64px); right: 0; bottom: 0; z-index: 35; width: min(380px, 100vw);
   display: flex; flex-direction: column; gap: 12px; padding: 18px; overflow-y: auto;
   background: var(--ui-surface-raised); border-left: 1px solid var(--ui-line);
   animation: gs-dispatch-in var(--ui-dur-fast) ease-out;

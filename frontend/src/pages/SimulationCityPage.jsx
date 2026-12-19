@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { CONFEDERATION_PAYER, CONFEDERATION_PAYER_PARAM } from '../context/ConfederationViewContext';
 import useSimulationCity from '../hooks/useSimulationCity';
@@ -5,7 +6,7 @@ import useCityActions from '../hooks/useCityActions';
 import { useCityPageSelection } from '../hooks/useCityPageSelection';
 import CityHeader from '../components/CityHeader';
 import CityOccupationBanner from '../components/CityOccupationBanner';
-import { EmptyState, LoadingState, GameButton, GameTabs } from '../components/ui';
+import { EmptyState, LoadingState, GameButton, GameTabPanels, GameTabs } from '../components/ui';
 import { toGameTabs } from '../utils/dossierUi';
 import CityOverviewTab from '../components/city/CityOverviewTab';
 import CityFactoriesTab from '../components/city/CityFactoriesTab';
@@ -47,6 +48,7 @@ function cityTabs(city, universities) {
 
 function SimulationCityPage() {
   const { simulationId, cityId } = useParams();
+  const groupId = useId();
   const { record: loadedRecord, loadError, actionError, notice, busyAction, runAction } = useSimulationCity(simulationId, cityId);
   useActionToasts({ notice, error: actionError });
   const selection = useCityPageSelection();
@@ -70,6 +72,7 @@ function SimulationCityPage() {
   const { city, costs, simulation } = record;
   const spend = (action) => resolveSpendAmount(record.stateBudgetPots, action, record.stateBudget);
   const universities = record.universities ?? [];
+  const tabs = toGameTabs(cityTabs(city, universities));
 
   return (
     <div className="simulation-home-layout">
@@ -87,64 +90,66 @@ function SimulationCityPage() {
           onSetCapital={actions.setCapital}
         />
         <CityOccupationBanner city={city} />
-        <div className="dossier-tabs"><GameTabs tabs={toGameTabs(cityTabs(city, universities))} activeKey={selection.tab} onChange={selection.selectTab} label="Sekcije grada" /></div>
+        <div className="dossier-tabs"><GameTabs tabs={tabs} groupId={groupId} activeKey={selection.tab} onChange={selection.selectTab} label="Sekcije grada" /></div>
 
-        {selection.tab === 'overview' ? (
-          <CityOverviewTab
-            city={city}
-            nationalities={record.nationalities}
-            birthScheme={record.birthScheme}
-            universities={universities}
-            populationFootnote={describeWorldMigration(city.lastWorldMigration)}
-            onOpenTab={selection.selectTab}
-          />
-        ) : null}
+        <GameTabPanels tabs={tabs} groupId={groupId} activeKey={selection.tab}>
+          {selection.tab === 'overview' ? (
+            <CityOverviewTab
+              city={city}
+              nationalities={record.nationalities}
+              birthScheme={record.birthScheme}
+              universities={universities}
+              populationFootnote={describeWorldMigration(city.lastWorldMigration)}
+              onOpenTab={selection.selectTab}
+            />
+          ) : null}
 
-        {selection.tab === 'factories' ? (
-          <CityFactoriesTab
-            city={city}
-            costs={costs}
-            stateBudget={spend('factory')}
-            busyAction={busyAction}
-            suggestedName={record.suggestedFactoryName}
-            selectedId={selection.factoryId}
-            onSelect={selection.selectFactory}
-            onBuild={actions.buildFactory}
-            onInvest={actions.investInFactory}
-            onRename={actions.renameFactory}
-          />
-        ) : null}
+          {selection.tab === 'factories' ? (
+            <CityFactoriesTab
+              city={city}
+              costs={costs}
+              stateBudget={spend('factory')}
+              busyAction={busyAction}
+              suggestedName={record.suggestedFactoryName}
+              selectedId={selection.factoryId}
+              onSelect={selection.selectFactory}
+              onBuild={actions.buildFactory}
+              onInvest={actions.investInFactory}
+              onRename={actions.renameFactory}
+            />
+          ) : null}
 
-        {selection.tab === 'universities' ? (
-          <CityUniversitiesTab
-            simulationId={simulationId}
-            universities={universities}
-            costs={record.universityCosts}
-            suggestedName={record.suggestedUniversityName}
-            stateBudget={spend('university')}
-            busyAction={busyAction}
-            selectedId={selection.universityId}
-            onSelect={selection.selectUniversity}
-            onBuild={actions.buildUniversity}
-            onInvest={actions.investInUniversity}
-            onUpdate={actions.updateUniversity}
-            stateId={city.stateId}
-            focusLock={resolveUniversityFocusLock(loadedRecord?.confederationPayer?.universityControl ?? null, asConfederation, loadedRecord?.confederationPayer?.universityGuidance ?? null)}
-          />
-        ) : null}
-        {selection.tab === 'infrastructure' ? (
-          <CityInfrastructureTab
-            city={city}
-            costs={costs}
-            stateBudget={spend('infrastructure')}
-            isBusy={busyAction === 'infrastructure'}
-            onInvest={actions.investInfrastructure}
-            birthScheme={record.birthScheme}
-            payer={payer}
-            isBirthBusy={busyAction === 'birth-share'}
-            onInvestBirth={actions.investBirthShare}
-          />
-        ) : null}
+          {selection.tab === 'universities' ? (
+            <CityUniversitiesTab
+              simulationId={simulationId}
+              universities={universities}
+              costs={record.universityCosts}
+              suggestedName={record.suggestedUniversityName}
+              stateBudget={spend('university')}
+              busyAction={busyAction}
+              selectedId={selection.universityId}
+              onSelect={selection.selectUniversity}
+              onBuild={actions.buildUniversity}
+              onInvest={actions.investInUniversity}
+              onUpdate={actions.updateUniversity}
+              stateId={city.stateId}
+              focusLock={resolveUniversityFocusLock(loadedRecord?.confederationPayer?.universityControl ?? null, asConfederation, loadedRecord?.confederationPayer?.universityGuidance ?? null)}
+            />
+          ) : null}
+          {selection.tab === 'infrastructure' ? (
+            <CityInfrastructureTab
+              city={city}
+              costs={costs}
+              stateBudget={spend('infrastructure')}
+              isBusy={busyAction === 'infrastructure'}
+              onInvest={actions.investInfrastructure}
+              birthScheme={record.birthScheme}
+              payer={payer}
+              isBirthBusy={busyAction === 'birth-share'}
+              onInvestBirth={actions.investBirthShare}
+            />
+          ) : null}
+        </GameTabPanels>
       </div>
     </div>
   );

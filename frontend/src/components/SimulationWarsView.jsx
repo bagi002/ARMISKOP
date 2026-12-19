@@ -52,9 +52,9 @@ function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars,
 
       <GamePanel chamfered={false} className="wars-overview-card">
         <div className="dossier-tabs">
-          <GameTabs tabs={buildWarHubTabs(scopedWars)} activeKey={controls.activeTab} onChange={actions.setActiveTab} label="Status rata" />
+          <GameTabs asFilter tabs={buildWarHubTabs(scopedWars)} activeKey={controls.activeTab} onChange={actions.setActiveTab} label="Status rata" />
           {controls.usesSeats ? (
-            <GameTabs tabs={MINE_TABS} activeKey={mine ? 'mine' : 'all'} onChange={(key) => actions.setMineOnly(key === 'mine')} label="Koji ratovi" />
+            <GameTabs asFilter tabs={MINE_TABS} activeKey={mine ? 'mine' : 'all'} onChange={(key) => actions.setMineOnly(key === 'mine')} label="Koji ratovi" />
           ) : null}
         </div>
         <div className="dossier-toolbar">

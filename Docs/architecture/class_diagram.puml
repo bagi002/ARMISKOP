@@ -20,7 +20,10 @@ class MainMenuList569 <<component>> {
   +render(items, selectedIndex) : fokus prati izbor
 }
 class NewGameScreen569 <<component>> {
-  +render() : 4 plocice modova; dostupne -> /simulations/new?mode=
+  +render() : dostupni modovi vode na /simulations/new?mode=
+}
+class GameModePicker569 <<component>> {
+  +render(onChoose, onBack, mode) : SP/MP i neaktivne GM plocice
 }
 class SettingsScreen569 <<component>> {
   +render() : tema (applyVisualTheme)
@@ -43,16 +46,16 @@ class UseContinueSimulation569 <<hook>> {
 }
 class ContinueSimulationUi569 <<module>> {
   +readLastSimulationId()
-  +rememberLastSimulation(simulationId)
+  +rememberLastSimulation(simulationId, mode)
   +pickContinueSimulation(simulations, lastSimulationId)
   +formatContinueSummary(simulation)
 }
 class GameModeUi569 <<module>> {
-  +GAME_MODES : gm | gm_multiplayer | single_player | multiplayer
+  +GAME_MODES : single_player | multiplayer | gm | gm_multiplayer
   +resolveGameMode(mode) : 'single' -> gm
   +isGameModeAvailable(mode)
   +buildNewGamePath(modeKey)
-  +resolveCreationModeFromQuery(value)
+  +resolveCreationModeFromQuery(value) : dostupan mod ili null
 }
 HomePage --> MenuBackdrop569
 HomePage --> MainMenuList569
@@ -62,9 +65,11 @@ HomePage --> LastGameBriefing569
 HomePage --> UseContinueSimulation569
 HomePage --> UseMenuKeyboard569
 HomePage --> MainMenuUi569
-NewGameScreen569 --> UseMenuKeyboard569
-NewGameScreen569 --> GameModeUi569
-NewGameScreen569 --> GameModeIcon569
+NewGameScreen569 --> GameModePicker569
+CreateSimulationPage --> GameModePicker569
+GameModePicker569 --> UseMenuKeyboard569
+GameModePicker569 --> GameModeUi569
+GameModePicker569 --> GameModeIcon569
 SettingsScreen569 --> UseMenuKeyboard569
 SettingsScreen569 --> MainMenuList569
 LastGameBriefing569 --> GameModeUi569
@@ -72,7 +77,7 @@ UseMenuKeyboard569 --> MainMenuUi569
 MainMenuUi569 --> ContinueSimulationUi569
 UseContinueSimulation569 --> ContinueSimulationUi569
 UseContinueSimulation569 ..> SimulationsApi : fetchSimulations()
-AppLayout ..> ContinueSimulationUi569 : rememberLastSimulation(id ruta simulacije)
+GameShell572 ..> ContinueSimulationUi569 : rememberLastSimulation(id, mode) iz ucitane partije
 
 class SimulationsListPage {
   +loadSimulations()
@@ -6008,12 +6013,20 @@ class UiKitPage571 <<React>> {
 DataTable571 --> UiKit571
 DataTable571 --> EmptyState571
 DataTable571 --> DataTableRow620
-GameTabs571 --> UiKit571
+class GameTabPanels571 <<React>>
+GameTabs571 --> UiKit571 : gameTabIds
+GameTabPanels571 --> UiKit571 : gameTabIds
+SimulationCityPage635 --> GameTabPanels571
 GameButton571 --> UiKit571
 Chip571 --> UiKit571
 StatTile571 --> UiKit571
 ToastProvider571 --> UiKit571
-GameModal571 --> UseModalFocus571
+class UseDrawerFocus592 <<hook>> {
+  +useDrawerFocus(isOpen, onClose): containerRef
+}
+GameModal571 --> UseModalFocus571 : modal
+GameModal571 --> UseDrawerFocus592 : size=side
+DispatchTray575 --> UseDrawerFocus592
 ConfirmDialog571 --> GameModal571
 ConfirmDialog571 --> GameButton571
 UiKitPage571 --> GamePanel571
@@ -10398,7 +10411,16 @@ class PlayerStateBar613 <<React>> {
   Ceka me (OpenItemsList), ConfederationTakeoverPanel; prekidac je u zaglavlju (REQ-SW-621)
 }
 class MyStateRedirect613 <<React>>
-class OpenItemsList602 <<React>>
+class OpenItemsList602 <<React>> {
+  +render(summary, isLoading, error, onRetry)
+}
+class UseHeadquarters602 <<hook>> {
+  +useHeadquarters(simulationId, withSummary)
+  +reloadSummary()
+}
+SimulationHomePage584 --> UseHeadquarters602
+UseHeadquarters602 --> CommandSummaryService584 : HTTP
+UseHeadquarters602 --> HeadquartersUi584 : readCommandSummary(result, scope, version)
 PlayerStateBar613 --> PlayerStateUi613
 PlayerStateBar613 --> OpenItemsList602
 PlayerStateBar613 --> CommandSummaryService584 : GET command-summary
@@ -10651,7 +10673,7 @@ class VisualTheme593 <<module>> {
   +applyVisualTheme(theme) : postavlja data-theme i pamti izbor
   +getVisualTheme(), installVisualTheme()
 }
-note right of VisualTheme593 : themeColorShift.js uklonjen;\nroza su tokeni u ui-theme-pink.css
+note right of VisualTheme593 : Roza koristi ui-theme-pink.css.\nStranica drzave koristi ui-dim ili ui-ink-soft za sitne informativne oznake i ui-gold za fokus.
 
 ' REQ-SW-594: rucna geografija
 class FixedGeography594 <<module>> {

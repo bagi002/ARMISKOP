@@ -10541,27 +10541,21 @@
     animirana linija fronta, strelice napada, jedinice, radar), sakrivena od
     citaca ekrana i bez animacija kada je ukljuceno prefers-reduced-motion.
     Lijevo je naslov ARMISKOP i vertikalni meni: "Nastavi" (samo kada postoji
-    bar jedna partija; posljednja otvorena partija iz localStorage, koju upisuje
-    AppLayout pri otvaranju rute simulacije, a ako je nema ili je obrisana,
-    najnovija sa liste; detalj: ime, potez, datum, broj drzava), "Nova igra"
-    (otvara ekran izbora moda), "Ucitaj partiju" (/simulations), "Mape"
-    (katalog ugradjenih mapa, dopuna REQ-SW-578), "Editor mapa"
-    (neaktivna stavka sa oznakom "Uskoro" dok editor ne postoji) i
-    "Podesavanja" (vizuelna tema, REQ-SW-234). Meni radi misem i tastaturom:
-    strelice/W/S biraju i preskacu neaktivne stavke, Enter potvrdjuje, Esc
-    vraca u glavni meni. Ekran "Nova igra" prikazuje cetiri moda (GM, GM
-    multiplayer, Single player, Multiplayer) kao plocice sa ikonom, brojem
-    igraca i opisom. GM multiplayer je danasnji multiplayer (igraci dijele
-    sve drzave izmedju sebe), a Multiplayer je novi mod u kome igraci vode
-    svoje drzave, a ostale vodi AI. Modovi koje danasnji wizard podrzava (GM =
-    obicna, GM multiplayer = multiplayer) vode na /simulations/new?mode=<mod>,
-    a Single player i Multiplayer su oznaceni "Uskoro". Wizard preuzima ?mode= kao pocetni izbor tipa simulacije.
-    Dopuna REQ-SW-579: sva cetiri moda vode u novu igru iz mape; Single player i
-    Multiplayer nose oznaku "Beta" umjesto "Uskoro". Desno
-    je brifing posljednje partije (ime, mod, potez, datum, broj drzava) ili
-    poruka da partija jos nema. U podnozju su verzija i precice tastature.
-    Sacuvani mod 'single' se prikazuje kao GM, a 'multiplayer' kao GM
-    multiplayer. GET /api/simulations vraca i
+    dostupna SP ili obicna MP partija; posljednja otvorena od tih partija u
+    localStorage, inace najnovija dostupna SP ili obicna MP partija sa liste;
+    detalj: ime, potez, datum, broj drzava), "Nova igra" (izbor moda),
+    "Ucitaj partiju" (/simulations), "Mape" (REQ-SW-578), "Editor mapa" i
+    "Podesavanja" (REQ-SW-234). Ljuska partije pamti samo uspjesno ucitan SP
+    ili obicni MP, po identitetu i modu otvorene partije. Otvaranje GM ili GM
+    multiplayer partije ne mijenja izbor za "Nastavi". Meni radi misem i
+    tastaturom: strelice/W/S preskacu neaktivne stavke, Enter potvrdjuje, Esc
+    vraca u glavni meni. "Nova igra" prikazuje SP i obicni MP kao prve,
+    aktivne plocice sa oznakom "Beta". GM i GM multiplayer su manje,
+    neaktivne plocice ispod njih, sa oznakom "Uskoro". Samo aktivni modovi
+    vode na /simulations/new?mode=<mod>. Desno je brifing partije koju nudi
+    "Nastavi" ili poruka da nastavak nije dostupan. U podnozju su verzija i
+    precice tastature. Stare GM partije i njihove oznake ostaju u redovnom
+    spisku sacuvanih partija. GET /api/simulations vraca i
     currentYear, currentMonth i turnNumber. Na uskom ekranu meni i brifing
     idu jedan ispod drugog, a plocice modova u 2 pa 1 kolonu. Dopuna
     REQ-SW-003.
@@ -10615,7 +10609,10 @@
     SectionHeader, GameButton (primary, secondary, ghost, danger, malo, prikaz
     precice, link sa `to`), Chip (tonovi neutral, gold, green, red, blue, ai i
     boja igraca), StatTile (oznaka, vrijednost, trend), GameTabs (WAI-ARIA
-    tabovi: strelice, Home, End), DataTable (sortiranje klikom na zaglavlje uz
+    tabovi: strelice, Home, End; povezani tab i panel imaju jedinstvene
+    identifikatore i uzajamne ARIA veze. Grad, UN i odnosi izlažu samo aktivni
+    panel za citace ekrana i kretanje tastaturom. Kontrole koje samo suzavaju
+    spisak, poput filtera ratova, koriste stanje pritisnutog dugmeta), DataTable (sortiranje klikom na zaglavlje uz
     aria-sort, prazne vrijednosti uvijek na kraju, izabran red mis/Enter,
     prazno stanje), GameModal (portal, Esc i klik van zatvaraju, fokus ostaje
     u modalu i vraca se pri zatvaranju), ConfirmDialog (zamjena za
@@ -10739,7 +10736,11 @@
     (OPEN_ITEMS_CHANGED_EVENT) Stab i Pregled ponovo citaju
     command-summary da broj "Odluke na cekanju" ne ostane lazan; lista
     otvorenih stavki prikazuje samo stavke sa brojem > 0. U partiji sa
-    igracima ladica radi tek kada je izabrano sjediste.
+    igracima ladica radi tek kada je izabrano sjediste. Ladica nije modal:
+    pri otvaranju prima fokus, a Tab moze da nastavi prema stranici. Esc
+    prvo zatvara otvoreni modal odluke, zatim najvisi otvoreni bocni panel,
+    a pauza dolazi kada vise nema panela. Ako fokus ostane u ladici, pri
+    zatvaranju se vraca na okidac kada je jos dostupan.
 
 - id: REQ-SW-576
   name: Diplomatija za vlasnika drzave
@@ -10835,13 +10836,16 @@
   refines: REQ-036
   description: >
     /simulations/new je niz ekrana glavnog menija (bez okvira aplikacije):
-    1) Mod - cetiri plocice (?mode= sa pocetne preskace ovaj korak); 2) Mapa -
-    katalog ugradjenih mapa sa mini-pregledom (REQ-SW-578); bez mape nema
-    dalje; 3) Drzave - GM: po drzavi "Rucno (GM)" (podrazumijevano) ili "Full
-    AI"; Single player: izbor tacno jedne drzave, ostale su AI; Multiplayer:
-    2-8 igraca (ime, boja), svaka drzava je igrac ili AI, svaki igrac ima bar
-    jednu drzavu; GM multiplayer: 2-8 igraca i svaka drzava mora imati igraca
-    (nema AI drzava; GM sjediste je opciono prosirenje US-12); 4) Brifing - ime
+    1) Mod - iste plocice i dostupnost kao u glavnom meniju (REQ-SW-569).
+    Samo izricito izabran SP ili obicni MP moze se poslati iz carobnjaka.
+    Vazeci ?mode= preskace izbor moda. Pauziran, stari ili nepoznat ?mode=
+    otvara izbor uz poruku. Dostupna unaprijed izabrana mapa (?map=) se
+    zadrzava i preskace korak mape kada igrac izabere dostupan mod.
+    2) Mapa - katalog ugradjenih mapa sa mini-pregledom (REQ-SW-578);
+    bez dostupne mape nema prelaska na drzave. 3) Drzave - SP bira tacno
+    jednu drzavu, a u obicnom MP-u 2-8 igraca dodjeljuju drzave. Svaki igrac
+    mora imati bar jednu drzavu, ostale moze voditi AI.
+    4) Brifing - ime
     partije (podrazumijevano ime mape), pocetna godina (podrazumijevano
     predlozena godina mape) i ko vodi sta, pa "Kreiraj partiju". Gore je
     oznaka koraka u mono fontu; Esc = korak nazad (sa prvog u glavni meni),
@@ -11180,13 +11184,17 @@
   status: In Review
   refines: REQ-002
   description: >
-    Svi modali su GameModal (Esc, klik van i ESC dugme zatvaraju, fokus ostaje
+    Modalni prikazi koriste GameModal (Esc, klik van i ESC dugme zatvaraju, fokus ostaje
     unutra, bez zatvaranja dok radnja traje): forma naoruzanja na trzistu,
     transfer budzeta, uredjivanje drzave (osnovna polja izdvojena u
     StateEditorBasicFields) i izdanje hronike posle poteza (novine ostaju
     unutra; modal hronike je iznad prelaznog ekrana poteza, a
     useChronicleAutoOpen otvara izdanje odmah po zavrsenom obracunu i gasi
-    prelazni ekran, REQ-SW-665). Stari modals.css i selektor .modal-overlay su uklonjeni.
+    prelazni ekran, REQ-SW-665). GameModal size=side je nemodalni panel:
+    fokus ulazi pri otvaranju, stranica ostaje dostupna, Esc zatvara panel
+    i kada je fokus na stranici, a zatvaranje zadrzava fokus koji je korisnik
+    vec premjestio na stranicu. Kada je otvoren pravi modal, on ima prednost.
+    Stari modals.css i selektor .modal-overlay su uklonjeni.
     Sve potvrde idu kroz useConfirm/ConfirmDialog (ustanak, prijevremena
     otplata duga); frontend ne sadrzi window.confirm ni alert(. Ishod akcije
     (uspjeh i greska) na stranicama drzave, grada, diplomatije, kartice
@@ -11221,7 +11229,12 @@
     redosleda pravila. Grid kolone sa auto-fit/auto-fill ne prelaze sirinu
     roditelja. Igra je iskljucivo za PC, pa se raspored za uski ekran i
     telefon ne provjerava. Boje u canvas crtanju mape i paletama grafikona
-    u JS-u nisu dio ovog zahtjeva. Mehanike se ne mijenjaju.
+    u JS-u nisu dio ovog zahtjeva. Sitne informativne oznake na stranici
+    drzave (grupe i precice navigacije, budzet, odnosi i podaci o vojsci)
+    koriste citljivi sekundarni tekst. U Standardnoj i Roza temi odnos
+    kontrasta je najmanje 4,5:1 na pripadajucim povrsinama sa slojevima
+    pozadine. Tastaturni fokus u navigaciji drzave ima posebnu uocljivu
+    ivicu. Mehanike se ne mijenjaju.
 
 - id: REQ-SW-594
   name: Rucna (stvarna) geografija mape i cetka u editoru mapa
@@ -11380,7 +11393,12 @@
     je ispod. Globalne top liste (top 3 po budzetu, teritoriji, snazi i
     znanju) prikazuju se samo u GM-u. Otvorene stavke i ratovi su zajednicka
     komponenta OpenItemsList za Srediste i ekran Moja drzava. GM izgled
-    Sredista je nepromijenjen.
+    Sredista je nepromijenjen. Na Sredistu SP/MP prikaz otvorenih stavki i
+    broja aktivnih ratova razlikuje ucitavanje, uspjesan sazetak i neuspjeh.
+    Tek uspjesan sazetak bez otvorenih stavki prikazuje "Nista ne ceka".
+    Ucitavanje i neuspjeh nemaju broj nula, a greska nudi ponovno ucitavanje.
+    Osvjezavanje koristi postojeci API i dogadjaje poteza i odluka. Odgovori
+    prethodne partije, sjedista ili zahtjeva ne mogu zamijeniti trenutni prikaz.
 
 - id: REQ-SW-603
   name: Kompanije samo za pregled u SP/MP

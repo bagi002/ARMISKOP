@@ -34,9 +34,20 @@ function buildHeadquartersTiles(states, { ownedIds = null, warCount = null } = {
     { key: 'army', label: 'Snaga vojske', value: formatRoundedNumber(totals.points) },
     { key: 'territory', label: 'Teritorija', value: `${formatRoundedNumber(totals.territory)} km²` }
   ];
-  if (warCount !== null) tiles.push({ key: 'wars', label: 'Aktivni ratovi', value: String(warCount), tone: warCount > 0 ? 'red' : 'neutral' });
+  if (ownedIds || warCount !== null) tiles.push({ key: 'wars', label: 'Aktivni ratovi', value: warCount === null ? '—' : String(warCount), tone: warCount > 0 ? 'red' : 'neutral' });
   else tiles.push({ key: 'states', label: 'Drzave', value: String(counted.length) });
   return tiles;
+}
+
+// Prikaz koristi samo zavrseni zahtjev za trenutnu partiju, sjediste i osvjezavanje.
+function readCommandSummary(result, scope, version) {
+  const current = scope && result?.scope === scope ? result : null;
+  const summaryLoading = Boolean(scope && current?.version !== version);
+  return {
+    summary: current?.summary ?? null,
+    summaryError: summaryLoading ? '' : current?.error ?? '',
+    summaryLoading
+  };
 }
 
 // Otvorene stavke igraca: broj i kuda vodi (link ili radnja u ljusci).
@@ -102,4 +113,4 @@ function buildTopRankings(states, size = 3) {
   }));
 }
 
-export { buildDispatchFeed, buildTopRankings, buildHeadquartersTiles, buildOpenItems, buildOwnedStateRows, countOpenItems };
+export { buildDispatchFeed, buildTopRankings, buildHeadquartersTiles, buildOpenItems, buildOwnedStateRows, countOpenItems, readCommandSummary };

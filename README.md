@@ -19,25 +19,24 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   kontra-ponudu ili glasati o prikazanoj verziji. Usvojeni sporazum primjenjuje strukturisanu raspodjelu, a
   tekst dodatnih odredbi čuva se u istoriji pregovora.
 - Pocetna stranica je **glavni meni igre** (REQ-SW-569) preko cijelog ekrana, sa animiranom taktickom mapom u pozadini:
-  **Nastavi** (posljednja otvorena ili najnovija partija), **Nova igra** (izbor jednog od cetiri moda: GM, GM multiplayer,
-  Single player, Multiplayer), **Ucitaj partiju**, **Editor mapa** (uskoro) i **Podesavanja** (vizuelna tema).
-  Desno je brifing posljednje partije (potez, datum, broj drzava). Meni radi i tastaturom: strelice ili W/S biraju,
-  Enter potvrdjuje, Esc vraca nazad. **GM multiplayer** je danasnji multiplayer (igraci dijele sve drzave
-  izmedju sebe); **Multiplayer** ce biti mod u kome igraci vode svoje drzave, a ostale vodi AI.
-  GM i GM multiplayer otvaraju kreiranje sa vec izabranim tipom (`/simulations/new?mode=...`);
-  Single player i Multiplayer su oznaceni "uskoro".
+  **Nastavi** nudi posljednju otvorenu SP ili običnu MP partiju, odnosno najnoviju dostupnu partiju tih modova.
+  **Nova igra** nudi Single player i Multiplayer (Beta). GM i GM multiplayer prikazani su kao „Uskoro“
+  i privremeno nedostupni pri kreiranju. Prethodno sačuvane GM partije otvaraju se kroz **Učitaj partiju**
+  i ne mijenjaju izbor za **Nastavi**. Meni još nudi **Mape**, **Editor mapa** i **Podešavanja** (vizuelna tema).
+  Desno je brifing partije za nastavak. Strelice ili W/S preskaču neaktivne stavke, Enter potvrđuje, Esc vraća nazad.
   Fontovi Oswald i Share Tech Mono se ucitavaju sa Google Fonts; bez interneta meni koristi sistemske fontove.
 - Dizajn sistem igre (REQ-SW-571, REQ-SW-618, REQ-SW-620): tokeni samo `--ui-*` u `frontend/src/styles/ui-tokens.css`
   (stari aliasi `--text-*` / `--bg-*` / `--accent` uklonjeni; mapa u `Docs/analysis/ui_token_replacement_map.md`).
   Bazne komponente u `frontend/src/components/ui` (GamePanel, SectionHeader, GameButton, Chip, StatTile, GameTabs,
   DataTable, GameModal, ConfirmDialog, Tooltip, EmptyState, LoadingState, ErrorState, `useToast`). Igraciki
   ekrani (drzava, vojska, bitke, rat, mir, statistika) koriste DataTable; ucitavanje ide preko LoadingState.
+  Kartice grada, UN-a i odnosa povezuju tastaturni izbor s pripadajućim sadržajem. Filteri ratova označavaju izabranu opciju.
   U dev rezimu (`npm run dev`) stranica **http://localhost:5173/dev/ui** prikazuje sve komponente.
 - Cetiri moda igre (REQ-SW-570): `gm` (GM sandbox), `gm_multiplayer` (igraci dijele sve drzave),
   `single_player` i `multiplayer` (igraci + AI drzave). Pravila modova su u `shared/game/gameModes.js`.
   Pri prvom pokretanju backend jednom prepisuje stare partije: `single` -> `gm`, `multiplayer` -> `gm_multiplayer`
   (marker `game-modes-v1` u tabeli `armiskop_data_migrations`). Lista partija prikazuje oznaku moda u boji.
-  Wizard kreiranja za sada nudi GM i GM multiplayer.
+  Pauza kreiranja GM režima primjenjuje se na sve ulaze u čarobnjak, dok postojeće GM partije ostaju dostupne.
 - Aktivno dugme za pregled postojecih simulacija
 - Stranica za kreiranje simulacije
   - naziv simulacije
@@ -51,7 +50,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   (Esc nazad, Enter dalje). Na koraku Drzave biras **konfederaciju** (republike vodi AI), **jednu republiku**
   (KF i ostale AI) ili obicnu drzavu; default u SP je konfederacija. U SP/MP igrac koji vodi KF moze **jednom**
   u partiji (panel na "Moja drzava") preuzeti AI republiku — KF tada preuzima AI. Partija se pravi samo iz mape
-  kataloga; GM bira rucno/Full AI, SP/MP dodjeljuju slotove igracima. API: `POST /api/simulations` sa
+  kataloga. SP/MP dodjeljuju slotove igračima. Nedostupan ili nepoznat `?mode=` vraća na izbor moda uz očuvanje dostupne unaprijed izabrane mape. API: `POST /api/simulations` sa
   `{ name, startYear, mode, mapTemplateId, players, stateControl }` (kljucevi `s0`, `s0m2`, …)
 - GM multiplayer (REQ-SW-581): igraci dijele sve drzave mape; uz ime drzave (tabela, legenda mape, diplomatija) stoji
   cip vlasnika u boji igraca ("Ti" za tvoje drzave); u SP/MP nema cipa "AI" (REQ-SW-604), a u GM-u AI drzave i dalje nose cip "AI"
@@ -108,11 +107,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ucitava, Delete brise uz potvrdu; "Nastavi kao <igrac>" kada ovaj racunar ima zapamceno sjediste), sortiran po
   posljednjem potezu; pocetna partije je "Srediste" (neutralan naziv umjesto Stab) sa dugmetom za potez u hero-u,
   panelom "Moja drzava" (odluke, predlozi, ponude, ratovi), objasnjenjem pravila moda (zatvara se jednom), depesama
-  posljednjeg poteza i top listama; igrac prvo vidi svoje drzave, a top liste su samo u GM-u (REQ-SW-602)
+  posljednjeg poteza i top listama; igrac prvo vidi svoje drzave, a top liste su samo u GM-u (REQ-SW-602).
+  Otvorene stavke na Središtu imaju posebna stanja učitavanja i greške s ponovnim pokušajem. Nakon uspješnog učitavanja, prazan red prikazuje „Ništa ne čeka“.
 - Okvir "Moje drzave" (REQ-SW-621): zaglavlje u boji drzave sa riznicom (trend prema proslom potezu), budzetom poslije
   obracuna, teritorijom i gradovima, prekidacem mojih drzava; lijeva navigacija sekcija u grupama Komanda / Drzava /
   Teritorija / Sila sa bedzevima i upozorenjima i novcem uvijek na vidiku. Precice: [ ] prethodna/sljedeca sekcija,
-  Alt+1..9 direktno.
+  Alt+1..9 direktno. Sekundarne oznake i tastaturni fokus imaju jači kontrast u Standardnoj i Roza temi.
 - Pregled "Moje drzave" (REQ-SW-622): komandni pult poteza - jedna lista "Odluke i upozorenja" (hitno prvo, svaka
   stavka sa jednom akcijom), "Novac ovog obracuna" (budzet + stize - placa se = poslije, trake po kategoriji), pet
   pokazatelja sa trendom i linijom posljednjih poteza, mini mapa moje teritorije i ratovi i odnosi.
@@ -184,7 +184,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       diplomatski pregled); GM zadrzava pun meni ukljucujuci Fabrike i Kompanije
     - precice: 1 Srediste, 2 Mapa, 3 Drzave/Moja drzava, 4 Vojske/Moje vojske, 5 Ratovi, 6 Diplomatija, 7 UN,
       8 Hronika, 9 Statistika, M Mapa
-    - **Esc** otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i kreira **GitHub Issue** preko `POST /api/feedback`, REQ-SW-636/724; vidi `CONTRIBUTING.md`), Podesavanja (tema), Ucitaj partiju, Glavni meni
+    - **Esc** zatvara najviši otvoreni dijalog ili bočnu fioku. Kada nema otvorenog panela, otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i kreira **GitHub Issue** preko `POST /api/feedback`, REQ-SW-636/724; vidi `CONTRIBUTING.md`), Podesavanja (tema), Ucitaj partiju, Glavni meni
     - **First-play tutorijal** (REQ-SW-682..684): pri prvom ulasku u partiju (ovaj pregledac je jos nije otvarao) nudi se vođeni spotlight obilazak Sredista, HUD-a, komandne trake i glavnih ekrana; odabir se pamti u localStorage po partiji; ModeGuide (pravila moda) ostaje odvojen
     - **Feedback board** (REQ-SW-639): `http://localhost:3001/feedback-board/` (ispisuje `./start.sh`) — lista otvorenih GitHub Issues + legacy MD arhiva. Tiketi: https://github.com/bagi002/ARMISKOP/issues
     - posle poteza ekran sam ucitava nove podatke, bez osvjezavanja stranice
