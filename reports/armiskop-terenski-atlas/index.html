@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARMISKOP · Terenski atlas</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <header class="command">
+    <div class="brand"><span class="compass" aria-hidden="true">⟡</span> ARMISKOP</div>
+    <div class="campaign"><strong>Jugoistočna Evropa</strong><span>Samostalna igra · Potez 18 · Maj 1938.</span></div>
+    <dl class="status"><div><dt>Riznica</dt><dd>28,4 mil.</dd></div><div><dt>Otvorene odluke</dt><dd>2</dd></div></dl>
+    <span class="turn">Završi potez</span>
+  </header>
+
+  <nav class="navigation" aria-label="Pregled skice">
+    <a href="#srediste" id="nav-srediste" aria-current="page">Središte</a>
+    <span>Mapa</span>
+    <a href="#odnosi" id="nav-odnosi">Država <small>› Odnosi</small></a>
+    <span>Vojska</span>
+    <span>Svijet</span>
+    <span class="mode">Skica · izmišljeni podaci</span>
+  </nav>
+
+  <main>
+    <section id="srediste" class="srediste">
+      <div class="terrain">
+        <div class="map-caption"><span>Karta kampanje</span><h1>Središte</h1></div>
+        <div class="map-labels">
+          <div class="marker mark-belgrade"><span>Beograd</span></div>
+          <div class="marker mark-iasi"><span>Jaši</span></div>
+          <div class="marker mark-sofia"><span>Sofija</span></div>
+        </div>
+        <p class="credit">Reljef: Natural Earth</p>
+      </div>
+
+      <aside class="orders" aria-labelledby="briefing">
+        <header><div class="subtle">Maj 1938. · Potez 18</div><h2 id="briefing">Odluke za ovaj potez</h2></header>
+        <div class="lead">
+          <div class="subtle"><span class="priority">Čeka odgovor</span> Do poteza 19</div>
+          <h3>Trgovinski sporazum s Rumunijom</h3>
+          <p>Ponuda mijenja prihode od sljedećeg poteza.</p>
+          <a class="action" href="#odnosi">Otvori pregovore <span aria-hidden="true">→</span></a>
+        </div>
+        <ol class="order-list">
+          <li><strong>Raspodjela budžeta</strong><span>Nedostaje 1,5 mil. za dospjela plaćanja</span></li>
+          <li><strong>Izvještaj Ministarstva odbrane</strong><span>Usvojene smjernice iz prethodnog poteza</span></li>
+        </ol>
+      </aside>
+    </section>
+
+    <section id="odnosi" class="relations" hidden>
+      <header class="heading"><div class="subtle">Moja država / Odnosi</div><h1>Odnosi</h1></header>
+      <div class="diplomacy">
+        <section class="registry" aria-labelledby="reg-title">
+          <h2 id="reg-title">Države</h2>
+          <ul>
+            <li class="selected"><strong>Rumunija</strong><span>Čeka odgovor</span><span>+24</span></li>
+            <li><strong>Bugarska</strong><span>Aktivan sporazum</span><span>+12</span></li>
+            <li><strong>Mađarska</strong><span>Pregovori završeni</span><span>−8</span></li>
+          </ul>
+        </section>
+        <section class="dossier" aria-labelledby="dos-title">
+          <div class="subtle">Rumunija / Otvoreni pregovori</div>
+          <h2 id="dos-title">Trgovinski sporazum</h2>
+          <dl class="negotiation">
+            <div><dt>Rok odgovora</dt><dd>Potez 19</dd></div>
+            <div><dt>Procjena priliva</dt><dd>+2,4 mil. po potezu</dd></div>
+            <div><dt>Status</dt><dd>Čeka tvoj odgovor</dd></div>
+          </dl>
+          <details>
+            <summary class="action">Pregledaj uslove</summary>
+            <p>Predloženo trajanje je četiri poteza. Prvi procijenjeni priliv je u potezu 19.</p>
+          </details>
+          <a class="back" href="#srediste">← Vrati se u Središte</a>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer><a href="../armiskop-radni-dosije-prototip.html">Uporedi s Radnim dosijeom</a><a href="https://playcraft.space/gallery/warno/army-general-enemy-attacking/">Vizuelna referenca · WARNO</a></footer>
+  <script>
+    function render() {
+      const view = location.hash === "#odnosi" ? "odnosi" : "srediste";
+      for (const section of document.querySelectorAll("main > section")) {
+        const current = section.id === view;
+        section.hidden = !current;
+        const link = document.getElementById("nav-" + section.id);
+        if (current) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+    }
+
+    window.addEventListener("hashchange", () => {
+      render();
+      const heading = document.querySelector("main > section:not([hidden]) h1");
+      heading.tabIndex = -1;
+      heading.focus();
+    });
+    render();
+  </script>
+</body>
+</html>

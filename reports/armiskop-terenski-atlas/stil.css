@@ -1,0 +1,168 @@
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../../frontend/src/assets/fonts/SourceSans3VF-Upright.ttf.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../../frontend/src/assets/fonts/SourceSerif4-Semibold.ttf.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --frame: #161813;
+  --surface: #22251c;
+  --raised: #2d3125;
+  --ink: #f0eddf;
+  --muted: #c6cab3;
+  --line: #4a503d;
+  --action: #dec27d;
+  --action-ink: #232013;
+  --alert: #f1a79a;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--frame);
+  color: var(--ink);
+  font: 16px/1.4 "Source Sans 3", system-ui, sans-serif;
+}
+h1, h2, h3, p, dl, dd, ol, ul { margin: 0; }
+a { color: inherit; text-underline-offset: 4px; }
+a:focus-visible, summary:focus-visible, h1:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 4px;
+}
+.command, .navigation, footer {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding-inline: clamp(1rem, 3vw, 3rem);
+}
+.command { min-height: 74px; border-bottom: 1px solid var(--line); }
+.brand { letter-spacing: .2em; font-weight: 750; }
+.compass { color: var(--action); font-size: 1.45rem; vertical-align: middle; }
+.campaign { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+.campaign span, dt { display: block; color: var(--muted); font-size: .875rem; }
+.status { display: flex; gap: 2rem; margin-left: auto; }
+.status dd, .negotiation dd { font-variant-numeric: tabular-nums; font-weight: 650; }
+.turn, .action {
+  display: inline-block;
+  padding: .65rem 1rem;
+  background: var(--action);
+  color: var(--action-ink);
+  font-weight: 750;
+  text-decoration: none;
+}
+.navigation {
+  min-height: 48px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.navigation a, .navigation > span { padding-block: .75rem; }
+.navigation a { text-decoration: none; }
+.navigation a[aria-current] { color: var(--action); box-shadow: inset 0 -3px var(--action); }
+.navigation small, .mode { color: var(--muted); }
+.mode { margin-left: auto; }
+.srediste {
+  min-height: max(590px, calc(100svh - 172px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 390px);
+}
+.terrain {
+  position: relative;
+  min-height: 100%;
+  container-type: size;
+  overflow: hidden;
+  color: var(--ink);
+  background:
+    linear-gradient(90deg, #171b13dc, transparent 45%),
+    linear-gradient(0deg, #121810b0, transparent 42%),
+    repeating-linear-gradient(0deg, #e0d39716 0 1px, transparent 1px 84px),
+    repeating-linear-gradient(90deg, #e0d39716 0 1px, transparent 1px 84px),
+    url("reljef.webp") center / cover, #343e2c;
+}
+.map-caption { position: relative; z-index: 1; padding: clamp(2rem, 4vw, 4rem); }
+.map-caption span { color: var(--muted); font-weight: 650; }
+h1 {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: clamp(2.35rem, 5vw, 4.4rem);
+  line-height: 1.05;
+  font-weight: 600;
+}
+.map-labels {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, calc(100cqh * 1320 / 1060));
+  height: max(100cqh, calc(100cqw * 1060 / 1320));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.marker { position: absolute; font-weight: 700; transform: translate(-.3rem, -50%); }
+.marker span { background: #171b13; padding: .14rem .45rem; }
+.marker::before {
+  content: "";
+  display: inline-block;
+  width: .55rem;
+  height: .55rem;
+  margin-right: .25rem;
+  background: var(--action);
+  border: 1px solid #171b13;
+  transform: rotate(45deg);
+}
+.mark-belgrade { left: 52.1%; top: 35.9%; }
+.mark-iasi { left: 84.5%; top: 18.7%; }
+.mark-sofia { left: 65.8%; top: 52.4%; }
+.credit { position: absolute; left: 1rem; bottom: .6rem; color: var(--ink); background: #171b13; padding: .13rem .4rem; font-size: .82rem; }
+.orders { padding: 2.1rem 1.6rem; background: var(--surface); border-left: 1px solid var(--line); }
+.subtle { color: var(--muted); font-size: .9rem; }
+.orders h2 { font-size: 1.8rem; line-height: 1.15; margin-top: .5rem; }
+.lead { padding: 1.5rem 0; margin-top: 1rem; border-block: 1px solid var(--line); }
+.priority { color: var(--alert); margin-right: .55rem; }
+.lead h3 { font-size: 1.3rem; line-height: 1.15; margin: .55rem 0; }
+.lead p, .order-list span { color: var(--muted); }
+.lead .action { margin-top: 1rem; }
+.action:hover { background: #ebd49f; }
+.order-list { list-style: none; padding: 0; }
+.order-list li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.order-list span { display: block; }
+.relations { max-width: 1230px; margin-inline: auto; padding: 2rem clamp(1rem, 3vw, 3rem) 3rem; }
+.heading h1 { margin-top: .4rem; margin-bottom: 1.5rem; }
+.diplomacy { display: grid; grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr); border: 1px solid var(--line); }
+.registry { background: var(--surface); padding: 1.4rem; }
+.registry ul { list-style: none; padding: 0; margin-top: 1rem; }
+.registry li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: .65rem;
+  padding: .8rem .7rem;
+  border-bottom: 1px solid var(--line);
+}
+.registry li span { color: var(--muted); }
+.selected { background: var(--raised); box-shadow: inset 3px 0 var(--action); }
+.dossier { padding: 1.6rem; border-left: 1px solid var(--line); }
+.dossier h2 { font-size: 1.75rem; margin: .4rem 0 .8rem; }
+.negotiation { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; padding-block: 1rem; border-block: 1px solid var(--line); }
+details { margin-block: 1rem; }
+summary { cursor: pointer; }
+details p { margin-top: .75rem; }
+.back { display: inline-block; padding-block: .4rem; }
+footer { min-height: 50px; flex-wrap: wrap; color: var(--muted); border-top: 1px solid var(--line); }
+@media (max-width: 830px) {
+  .command, .navigation { gap: .75rem 1.25rem; flex-wrap: wrap; }
+  .command { padding-block: .7rem; }
+  .status { margin-left: 0; }
+  .srediste { grid-template-columns: 1fr; }
+  .terrain { min-height: 340px; }
+  .orders, .dossier { border-left: 0; border-top: 1px solid var(--line); }
+  .diplomacy { grid-template-columns: 1fr; }
+}
+@media (max-width: 500px) {
+  .campaign { flex-basis: 100%; padding-left: 0; border-left: 0; }
+  .mode { margin-left: 0; }
+  .brand { flex-basis: 100%; }
+}
