@@ -13,7 +13,7 @@ function buildAttackUnitPayload(target) {
 }
 
 const SKIP_LABELS = Object.freeze({
-  reserve: 'u rezervnom sastavu',
+  reserve: 'u rezervnom sastavu (ide samo uz "Kreni" i "Garnizon")',
   air: 'avijacija (premjesta se u bazu)',
   forced: 'u prinudnom povlacenju',
   noPath: 'bez puta do cilja'
@@ -26,6 +26,34 @@ function describeSkippedUnits(results) {
     return count ? `${count} ${label}` : null;
   }).filter(Boolean);
   return parts.length ? `Nisu krenule: ${parts.join(', ')}.` : '';
+}
+
+// Gradovi u koje ide rezervni sastav uz naredjenje igraca (REQ-SW-949).
+function describeReserveCities(results) {
+  const counts = new Map();
+  results.flatMap((entry) => entry?.reserveCities ?? []).forEach(({ city, count }) => counts.set(city, (counts.get(city) ?? 0) + count));
+  const parts = [...counts].map(([city, count]) => `${city} (${count})`);
+  return parts.length ? `Rezervni sastav ide duplo sporije u svoj grad najblizi cilju: ${parts.join(', ')}.` : '';
+}
+
+// Holding je "samo rezervni sastav" kada su mu sve jedinice u sastavu, i kada sam nije oznacen (REQ-SW-949).
+function isReserveNode(nodes, node) {
+  if (node.type === 'unit') return node.zone === 'formation';
+  const children = nodes.filter((entry) => entry.parentId === node.id);
+  return children.length ? children.every((child) => isReserveNode(nodes, child)) : node.zone === 'formation';
+}
+
+// Grupe koje primaju naredjenje: bez onih ispod druge izabrane grupe. Rezervni sastav uz aktivne grupe
+// ide samo na "Kreni", "Garnizon" i "Premjesti u bazu"; ostala naredjenja za njega ne vaze.
+const RESERVE_FOLLOW_TYPES = new Set(['move', 'garrison', 'rebase']);
+
+function resolveOrderRoots({ nodes, nodeById, selectedIds, commandable, type }) {
+  const reserve = new Set(commandable.filter((node) => isReserveNode(nodes, node)).map((node) => node.id));
+  const keepsReserve = reserve.size === commandable.length || RESERVE_FOLLOW_TYPES.has(type);
+  return commandable.filter((node) => keepsReserve || !reserve.has(node.id)).filter((node) => {
+    for (let parent = nodeById.get(node.parentId); parent; parent = nodeById.get(parent.parentId)) if (selectedIds.has(parent.id)) return false;
+    return true;
+  });
 }
 
 // Greska jedne grupe ne prekida naredjenje ostalima; vraca zadnje jedinice mape, izostavljene i greske.
@@ -42,7 +70,7 @@ async function runForGroups(groups, work) {
       errors.push(groups.length > 1 ? `${node.name}: ${error.message}` : error.message);
     }
   }
-  return { units, notice: describeSkippedUnits(skipped), error: [...new Set(errors)].join(' ') };
+  return { units, notice: [describeReserveCities(skipped), describeSkippedUnits(skipped)].filter(Boolean).join(' '), error: [...new Set(errors)].join(' ') };
 }
 
-export { buildAttackUnitPayload, cellOf, describeSkippedUnits, runForGroups };
+export { buildAttackUnitPayload, cellOf, describeReserveCities, describeSkippedUnits, isReserveNode, resolveOrderRoots, runForGroups };

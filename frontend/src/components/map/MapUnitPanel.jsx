@@ -14,7 +14,7 @@ const AIR_ORDERS = ['rebase', 'join_battle'];
 
 // Opis naredjenja na prelazu misem preko dugmeta.
 const ORDER_HINTS = Object.freeze({
-  move: 'Kreni: klikni celiju na mapi. Jedinica ide najkracim putem po dozvoljenoj teritoriji, a kad stigne drzi poziciju. Formacija salje sve svoje jedinice na istu celiju.',
+  move: 'Kreni: klikni celiju na mapi. Jedinica ide najkracim putem po dozvoljenoj teritoriji, a kad stigne drzi poziciju. Formacija salje sve aktivne jedinice na istu celiju, a rezervni sastav u svoj grad najblizi cilju.',
   attack: 'Napadni: klikni neprijateljsku jedinicu (jedinica je prati), grad ili celiju. Na oko 30 km od neprijatelja nastaje bitka.',
   hold: 'Drzi poziciju: jedinica odmah staje i ostaje gdje jeste. Cilj se ne bira.',
   join_battle: 'Pridruzi se bici: klikni ikonu bitke. Jedinica ide do bitke; u krugu bitke ulazi automatski.',
@@ -32,7 +32,7 @@ const AIR_ORDER_LABELS = Object.freeze({ join_battle: 'Ukljuci u bitku' });
 
 // Rezervni sastav (REQ-SW-501): samo premjestanje u svoj grad, duplo sporije; na mapi ostaje u polazistu do dolaska.
 const RESERVE_ORDER_LABEL = 'Premjesti u grad';
-const RESERVE_ORDER_HINT = 'Premjesti u grad: klikni svoj grad. Rezervni sastav ide duplo sporije; dok putuje prikazuje se u gradu/celiji polaska, a na cilju kad stigne.';
+const RESERVE_ORDER_HINT = 'Premjesti u grad: klikni svoj grad ili mjesto blizu njega (ide u najblizi svoj grad). Rezervni sastav ide duplo sporije; dok putuje prikazuje se u gradu/celiji polaska, a na cilju kad stigne.';
 
 function describeOrder(node) {
   const { order } = node;

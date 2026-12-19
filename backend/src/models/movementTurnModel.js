@@ -1,5 +1,5 @@
 import {
-  DEFAULT_BATTLE_RULES, MOVEMENT_STEPS_PER_TURN, buildIllegalStayReturnOrder, createCellAccess,
+  DEFAULT_BATTLE_RULES, MOVEMENT_STEPS_PER_TURN, buildIllegalStayReturnOrder, createCellAccess, createReserveAccess,
   federalizeCaptureChanges, isRetreatOrder, needsIllegalStayReturn, resolveBattleContacts, resolveCityFalls,
   resolveIllegalStayReturnPlan, resolveOwnStates, resolvePockets, resolveZoneOfControl
 } from '../../../shared/movement/index.js';
@@ -20,10 +20,15 @@ function applyChanges(holderByCell, changes, collected, federalContext = null) {
 function createAccessCaches(holderByCell, relations) {
   const accessCache = new Map();
   const friendlyCache = new Map();
+  const reserveCache = new Map();
   return {
     accessFor: (stateId) => {
       if (!accessCache.has(stateId)) accessCache.set(stateId, createCellAccess(holderByCell, relations, stateId));
       return accessCache.get(stateId);
+    },
+    reserveAccessFor: (stateId) => {
+      if (!reserveCache.has(stateId)) reserveCache.set(stateId, createReserveAccess(holderByCell, relations, stateId));
+      return reserveCache.get(stateId);
     },
     friendlyAccessFor: (stateId) => {
       if (!friendlyCache.has(stateId)) {

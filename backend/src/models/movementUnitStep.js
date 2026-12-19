@@ -4,6 +4,7 @@ import {
 
 // Korak jedne jedinice (REQ-SW-349): napredovanje po putanji i dolazak na cilj. Povlacenje (REQ-SW-356)
 // ide samo preko svoje i saveznicke teritorije (friendlyOnly), a proboj iz okruzenja preko bilo kojeg kopna.
+// Rezervni sastav (reserveMove) smije i preko teritorije sa pravom prolaza (REQ-SW-949).
 function holdOrder(order) {
   const { forced, breakout, friendlyOnly, battleId, ...rest } = order ?? {};
   // completedFrom razlikuje izvrseno naredjenje od rucnog "Drzi poziciju" (general preuzima samo izvrsena, REQ-SW-391).
@@ -59,6 +60,7 @@ function refreshAttackTarget(unit, unitsById) {
 
 function resolveAccess(unit, context) {
   if (unit.order.breakout) return context.landAccess;
+  if (unit.order.reserveMove && context.reserveAccessFor) return context.reserveAccessFor(unit.stateId);
   if (unit.order.friendlyOnly) return context.friendlyAccessFor(unit.stateId);
   return context.accessFor(unit.stateId);
 }

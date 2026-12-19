@@ -1445,7 +1445,7 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
 - **Avijacija i helikopteri** ne ostaju u okupiranom gradu ni na izgubljenoj vazduhoplovnoj bazi: gube 50%
   ljudstva/naoruzanja i premjestaju se u najblizi grad ili bazu koje jos drzi njihova strana (REQ-SW-567).
 - Naredjenje igraca formaciji salje sve njene jedinice na **istu izabranu celiju**, brzinom najsporije
-  (REQ-SW-948); general (AI) cuva raspored formacije. Jedinice koje ne mogu krenuti (rezervni sastav, avijacija,
+  (REQ-SW-948); general (AI) cuva raspored formacije. Jedinice koje ne mogu krenuti (avijacija,
   prinudno povlacenje, nema puta) panel navodi sa razlogom. Posebno naredjenje izdvaja jedinicu. Brzine (celija/potez): pjesadija 6, motorizovana 12, mehanizovana i oklopna 10,
   artiljerija, PVO i specijalna 8.
 - U miru vojska smije samo po svojoj teritoriji (i prolazu/savezu), u ratu i po neprijateljskoj i saveznickoj (ista strana rata).
@@ -2987,9 +2987,9 @@ Na izabranom nivou dubine (npr. Brigade) vidi se samo formacija tog nivoa; njene
 ## Rezervni sastav sa bilo kog mjesta (REQ-013, REQ-SW-494)
 U rezervni sastav moze se prebaciti bilo koja jedinica. Jedinica van grada sama krece ka najblizem gradu svoje drzave (kopnena kao garnizon, avijacija premjestanjem u bazu) i tamo ostaje; usput ne zauzima teritoriju i ne ulazi u bitke, a moze se preusmjeriti u drugi svoj grad (REQ-SW-501).
 
-Formacija koja ima i jedinice u rezervnom sastavu moze dobiti naredjenje: krecu se jedinice koje nisu u rezervnom sastavu, a ostale ostaju na mjestu (REQ-SW-495).
+Formacija koja ima i jedinice u rezervnom sastavu moze dobiti naredjenje: uz **Kreni** i **Garnizon** aktivne jedinice idu na izabrano mjesto, a rezervni sastav duplo sporije u svoj grad najblizi tom mjestu; panel navodi gradove (REQ-SW-949, Issue #455). Ostala naredjenja (Napadni, Patrola...) vaze samo za aktivne (REQ-SW-495).
 
-Jedinica u rezervnom sastavu moze se premjestiti u svoj grad dugmetom "Premjesti u grad" (kopnena kao garnizon, avijacija premjestanjem u bazu). Ide duplo sporije; dok putuje na mapi ostaje u gradu/celiji polaska, a na cilju se vidi kada stigne (ili odmah pri aktivaciji). Druga naredjenja i otkazivanje nisu dozvoljeni (REQ-SW-501).
+Jedinica u rezervnom sastavu moze se premjestiti u svoj grad dugmetom "Premjesti u grad" (kopnena kao garnizon, avijacija premjestanjem u bazu). Ide duplo sporije; dok putuje na mapi ostaje u gradu/celiji polaska, a na cilju se vidi kada stigne (ili odmah pri aktivaciji). Klik van grada salje je u najblizi svoj grad. Druga naredjenja i otkazivanje nisu dozvoljeni (REQ-SW-501).
 
 General salje u rezervni sastav i jedinice van grada (na svojoj teritoriji, daleko od prijetnje), a u zahtjevu za budzet racuna samo snagu aktivnog sastava (REQ-SW-496).
 
