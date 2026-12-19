@@ -19,7 +19,7 @@ function CompanyParametersTable({ simulationId, companyId, parameters, mission, 
       () => updateCompanyParameter(simulationId, companyId, parameter.key, {
         value: draft.value, reason: draft.reason || 'GM korekcija', expectedVersion: parameter.version
       }),
-      `Parametar „${parameter.label}“ je sacuvan.`
+      `Parametar „${parameter.label}“ je sačuvan.`
     );
     if (saved) setDraft(parameter.key, null);
     return saved;
@@ -35,7 +35,7 @@ function CompanyParametersTable({ simulationId, companyId, parameters, mission, 
   return (
     <GamePanel eyebrow="Agent" title={`Parametri agenta (${parameters.length})`} chamfered={false}>
       <p className="so-note">
-        Nema uskih raspona: granica je samo ono sto je logicki moguce (npr. avans 0-100%). Agent menja parametar uvek za jedan korak, gore ili dole, dok trziste i ciljevi to opravdavaju.
+        Nema uskih raspona: granica je samo ono sto je logički moguće (npr. avans 0-100%). Agent mijenja parametar uvijek za jedan korak, gore ili dole, dok tržište i ciljevi to opravdavaju.
       </p>
       {groups.map((group) => (
         <section key={group.key} className="co-param-group">

@@ -56,7 +56,7 @@ function QuickPointsForm({
             type="button"
             className={`city-quick-point ${parsedPoints === maxAffordable ? 'active' : ''}`}
             onClick={() => setPoints(String(maxAffordable))}
-            title={`Ulozi sav dostupni budzet (do ${maxAffordable} poena)`}
+            title={`Ulozi sav dostupni budžet (do ${maxAffordable} poena)`}
           >
             <strong>Sve</strong>
             {compact ? null : <span>{formatEur(costOf(maxAffordable))}</span>}
@@ -69,7 +69,7 @@ function QuickPointsForm({
           <input type="number" min="1" max={effectiveMax} step="1" value={points} onChange={(event) => setPoints(event.target.value)} />
         </label>
         <span className={`city-action-cost ${canAfford ? '' : 'negative'}`}>
-          {isValid ? `${formatEur(cost)}${canAfford ? '' : ' - nedovoljno budzeta'}` : `Ceo broj od 1 do ${max}`}
+          {isValid ? `${formatEur(cost)}${canAfford ? '' : ' - nedovoljno budžeta'}` : `Cio broj od 1 do ${max}`}
         </span>
         <GameButton variant="primary" type="submit" disabled={!canAfford || isBusy}>
           {isBusy ? busyLabel : submitLabel}

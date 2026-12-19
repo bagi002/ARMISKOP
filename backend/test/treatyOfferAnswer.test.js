@@ -54,7 +54,7 @@ test('AI drzava odgovara u sljedecem potezu i igrac dobija tacno jednu depesu', 
   const actions = renderInRouter(React.createElement(load('components/government/PendingDecisionActions.jsx').default, {
     decision: answer, canEdit: true, onAnswer() {}
   }));
-  assert.match(actions, /Procitano/);
+  assert.match(actions, /Pročitano/);
   assert.doesNotMatch(actions, /Odbij/);
 
   await insertCurrentOfferAnswers(game.id);

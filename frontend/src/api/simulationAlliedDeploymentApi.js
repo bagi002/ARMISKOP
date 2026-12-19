@@ -6,7 +6,7 @@ function basePath(simulationId, senderStateId) {
 }
 
 async function fetchAlliedDeployments(simulationId, senderStateId) {
-  return requestWarApi(basePath(simulationId, senderStateId), { fallbackMessage: 'Poslate jedinice nisu ucitane.' });
+  return requestWarApi(basePath(simulationId, senderStateId), { fallbackMessage: 'Poslate jedinice nisu učitane.' });
 }
 
 async function sendUnitToAlly(simulationId, senderStateId, { groupId, recipientStateId }) {
@@ -20,7 +20,7 @@ async function sendUnitToAlly(simulationId, senderStateId, { groupId, recipientS
 async function returnUnitFromAlly(simulationId, senderStateId, deploymentId) {
   return requestWarApi(`${basePath(simulationId, senderStateId)}/${deploymentId}/return`, {
     method: 'POST',
-    fallbackMessage: 'Jedinica nije vracena.'
+    fallbackMessage: 'Jedinica nije vraćena.'
   });
 }
 

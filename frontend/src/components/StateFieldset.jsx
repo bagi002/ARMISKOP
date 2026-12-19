@@ -11,10 +11,10 @@ function StateFieldset({ index, stateDraft, onChange, onDelete, canDelete }) {
 
   return (
     <fieldset className="state-fieldset">
-      <legend>Drzava #{index + 1}</legend>
+      <legend>Država #{index + 1}</legend>
       <div className="form-grid">
         <label>
-          Naziv drzave
+          Naziv države
           <input
             type="text"
             value={stateDraft.name}
@@ -24,15 +24,15 @@ function StateFieldset({ index, stateDraft, onChange, onDelete, canDelete }) {
         </label>
 
         <label>
-          Tip drzave
+          Tip države
           <select value={stateDraft.type ?? 'standard'} onChange={(event) => updateField('type', event.target.value)}>
-            <option value="standard">Obicna drzava</option>
+            <option value="standard">Obična država</option>
             <option value="confederation">Konfederacija</option>
           </select>
         </label>
 
         <label>
-          {isConfederation ? 'Pocetni budzet konfederacije (EUR)' : 'Pocetni budzet (EUR)'}
+          {isConfederation ? 'Početni budžet konfederacije (EUR)' : 'Početni budžet (EUR)'}
           <input
             type="number"
             min="0"
@@ -61,15 +61,15 @@ function StateFieldset({ index, stateDraft, onChange, onDelete, canDelete }) {
       {isConfederation ? (
         <ConfederationGeneratedMembersEditor
           memberDrafts={stateDraft.memberStates ?? []}
-          title="Clanice nove konfederacije"
-          description="Konfederacija je holding: njena teritorija se racuna kao zbir teritorija clanica."
+          title="Članice nove konfederacije"
+          description="Konfederacija je holding: njena teritorija se računa kao zbir teritorija članica."
           onChange={(memberStates) => updateField('memberStates', memberStates)}
         />
       ) : null}
 
       <div className="fieldset-actions">
         <GameButton variant="ghost" onClick={() => onDelete(index)} disabled={!canDelete}>
-          Obrisi drzavu
+          Obriši državu
         </GameButton>
       </div>
     </fieldset>

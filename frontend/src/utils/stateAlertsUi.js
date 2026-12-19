@@ -9,7 +9,7 @@ function unemploymentAlert(state) {
     key: 'unemployment',
     tone: state.unemploymentPercent >= 50 ? 'bad' : 'warn',
     title: `${formatPercent(state.unemploymentPercent)} stanovnika je bez posla`,
-    detail: `Nedostaje ${formatPopulation(state.unemployed)} radnih mesta. Nove fabrike i visi nivoi postojecih donose posao i porez.`,
+    detail: `Nedostaje ${formatPopulation(state.unemployed)} radnih mjesta. Nove fabrike i visi nivoi postojećih donose posao i porez.`,
     action: { label: 'Gradovi', tab: 'cities' }
   };
 }
@@ -19,8 +19,8 @@ function decliningAlert(state) {
   return {
     key: 'declining',
     tone: 'bad',
-    title: `${state.decliningFactoryCount} fabrika pada nivo sledeceg poteza`,
-    detail: 'Bez ulaganja XP-a gube radna mesta i profit.',
+    title: `${state.decliningFactoryCount} fabrika pada nivo sljedećeg poteza`,
+    detail: 'Bez ulaganja XP-a gube radna mjesta i profit.',
     action: { label: 'Fabrike', tab: 'factories' }
   };
 }
@@ -41,9 +41,9 @@ function populationAlert(state) {
   return {
     key: 'population',
     tone: 'warn',
-    title: `Stanovnistvo opada (${formatPopulation(state.lastChange)} prethodni potez)`,
-    detail: 'Ljudi se sele u gradove sa vise posla i boljom infrastrukturom.',
-    action: { label: 'Stanovnistvo', tab: 'people' }
+    title: `Stanovništvo opada (${formatPopulation(state.lastChange)} prethodni potez)`,
+    detail: 'Ljudi se sele u gradove sa više posla i boljom infrastrukturom.',
+    action: { label: 'Stanovništvo', tab: 'people' }
   };
 }
 
@@ -55,7 +55,7 @@ function educationAlerts(state, education) {
       key: 'brain-drain',
       tone: 'warn',
       title: 'Rizik odliva mozgova',
-      detail: 'BDP po stanovniku je ispod 75% svetskog proseka, pa inzenjeri mogu otici u bogatije drzave.',
+      detail: 'BDP po stanovniku je ispod 75% svjetskog prosjeka, pa inženjeri mogu otići u bogatije države.',
       action: { label: 'Obrazovanje', tab: 'education' }
     });
   }
@@ -63,8 +63,8 @@ function educationAlerts(state, education) {
     alerts.push({
       key: 'no-university',
       tone: 'info',
-      title: 'Drzava nema univerzitet',
-      detail: 'Inzenjeri sa univerziteta smanjuju broj potrebnih radnika, povecavaju profit i pojeftinjuju razvoj fabrika.',
+      title: 'Država nema univerzitet',
+      detail: 'Inženjeri sa univerziteta smanjuju broj potrebnih radnika, povećavaju profit i pojeftinjuju razvoj fabrika.',
       action: state.capital ? { label: 'Izgradi u glavnom gradu', cityId: state.capital.id } : null
     });
   }
@@ -77,8 +77,8 @@ function buildStateAlerts(state, education) {
     state.isExile && state.canManage ? {
       key: 'exile',
       tone: 'bad',
-      title: 'Drzava je u egzilu',
-      detail: 'Nema teritoriju; ustankom moze povratiti gradove.',
+      title: 'Država je u egzilu',
+      detail: 'Nema teritoriju; ustankom može povratiti gradove.',
       action: { label: 'Ustanak', tab: 'uprising' }
     } : null,
     decliningAlert(state),

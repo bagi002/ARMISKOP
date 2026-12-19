@@ -10,20 +10,20 @@ function withdrawnColumns(timeline, showCompany) {
     { key: 'stats', label: 'ATK / DEF / HP', render: formatStats },
     { key: 'listed', label: 'Postavljeno na market', render: (product) => formatListedDate(product, timeline) },
     {
-      key: 'withdrawn', label: 'Povuceno',
+      key: 'withdrawn', label: 'Povučeno',
       cellClassName: (product) => (resolveKnownWithdrawnTurn(product) === null ? 'ui-muted' : undefined),
       render: (product) => formatWithdrawnDate(product, timeline)
     },
-    { key: 'duration', label: 'Na trzistu', render: (product) => formatMarketDuration(product, timeline) },
-    { key: 'baseValue', label: 'Bazna vrednost', align: 'right', sortable: true, render: (product) => formatMoney(product.baseValue) }
+    { key: 'duration', label: 'Na tržištu', render: (product) => formatMarketDuration(product, timeline) },
+    { key: 'baseValue', label: 'Bazna vrijednost', align: 'right', sortable: true, render: (product) => formatMoney(product.baseValue) }
   ].filter(Boolean);
 }
 
 // Odvojena tabela povucenog naoruzanja kompanija (REQ-SW-222).
 function WithdrawnProductsTable({ products, timeline, showCompany = true }) {
   return (
-    <DataTable label="Povuceno naoruzanje" columns={withdrawnColumns(timeline, showCompany)} rows={products}
-      emptyTitle="Nista nije povuceno" emptyMessage="Nijedno naoruzanje jos nije povuceno sa trzista." />
+    <DataTable label="Povučeno naoružanje" columns={withdrawnColumns(timeline, showCompany)} rows={products}
+      emptyTitle="Ništa nije povučeno" emptyMessage="Nijedno naoružanje još nije povučeno sa tržišta." />
   );
 }
 

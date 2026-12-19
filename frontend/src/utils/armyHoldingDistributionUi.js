@@ -14,27 +14,27 @@ const holdingDistributionTemplateOptions = [
   {
     value: 'capacity',
     label: 'Po slobodnom mjestu',
-    title: 'Samo jedinice koje po formacijskoj tablici imaju mjesta za ovu kategoriju; visak ide u Rezervu.'
+    title: 'Samo jedinice koje po formacijskoj tablici imaju mjesta za ovu kategoriju; višak ide u Rezervu.'
   },
   {
     value: 'even',
     label: 'Ravnomerno',
-    title: 'Rasporedi kolicinu sto ravnomernije kroz sve jedinice.'
+    title: 'Rasporedi količinu sto ravnomernije kroz sve jedinice.'
   },
   {
     value: 'zero',
     label: 'Sve na 0',
-    title: 'Postavi sve kolicine na nulu radi lakseg rucnog unosa.'
+    title: 'Postavi sve količine na nulu radi lakšeg ručnog unosa.'
   },
   {
     value: 'balance_category',
-    label: 'Izjednaci stanje',
-    title: 'Prvo dopuni jedinice koje trenutno imaju najmanje naoruzanja ove kategorije.'
+    label: 'Izjednači stanje',
+    title: 'Prvo dopuni jedinice koje trenutno imaju najmanje naoružanja ove kategorije.'
   },
   {
     value: 'low_points',
     label: 'Dodaj divizijama sa manje poena',
-    title: 'Raspodeli vise primeraka jedinicama sa vecim manjkom poena u odnosu na najjacu jedinicu.'
+    title: 'Raspodjeli više primeraka jedinicama sa većim manjkom poena u odnosu na najjaču jedinicu.'
   }
 ];
 

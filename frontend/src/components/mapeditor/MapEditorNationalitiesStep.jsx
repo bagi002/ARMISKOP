@@ -5,7 +5,7 @@ import {
 import { GameButton } from '../ui';
 import MapEditorNationalityCities from './MapEditorNationalityCities';
 
-const KIND_LABELS = { confederation: 'Konfederacija', member: 'Clanica', state: 'Drzava' };
+const KIND_LABELS = { confederation: 'Konfederacija', member: 'Članica', state: 'Država' };
 
 // Korak Nacionalnosti (REQ-SW-644): katalog, titularna svake drzave i procenti po gradu.
 function MapEditorNationalitiesStep({ draft }) {
@@ -17,8 +17,8 @@ function MapEditorNationalitiesStep({ draft }) {
       <header className="me-scenario-intro">
         <h3>Nacionalnosti</h3>
         <p className="muted-text">
-          Katalog se slika u partiju i tokom igre se ne siri. Svaka drzava, i konfederacija, ima jednu titularnu
-          nacionalnost; bez toga mapa moze da se sacuva, ali partija ne moze poceti.
+          Katalog se slika u partiju i tokom igre se ne siri. Svaka država, i konfederacija, ima jednu titularnu
+          nacionalnost; bez toga mapa može da se sačuva, ali partija ne može početi.
         </p>
         {draft.startProblem ? <p className="form-message error" role="status">{draft.startProblem}</p> : null}
         {draft.nationalityProblem ? <p className="form-message error" role="alert">{draft.nationalityProblem}</p> : null}
@@ -42,13 +42,13 @@ function MapEditorNationalitiesStep({ draft }) {
         <div className="me-nation-actions">
           <GameButton size="small" onClick={() => setScenario((current) => addNationality(current))}>Dodaj nacionalnost</GameButton>
           <GameButton size="small" variant="ghost" onClick={() => setScenario((current) => fillMissingTitular(current, statesForSubmit))}>
-            Napravi po drzavi gdje nedostaje
+            Napravi po državi gdje nedostaje
           </GameButton>
         </div>
       </section>
 
       <section aria-label="Titularne nacionalnosti">
-        <h4>Titularna po drzavi</h4>
+        <h4>Titularna po državi</h4>
         {targets.map((target) => (
           <label key={`${target.stateIndex}-${target.memberIndex ?? 'top'}`} className="me-nation-titular">
             <span>{target.name} <small className="muted-text">{KIND_LABELS[target.kind]}</small></span>

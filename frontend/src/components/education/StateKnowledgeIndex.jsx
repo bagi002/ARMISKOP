@@ -14,12 +14,12 @@ const SCALE_MAX = KNOWLEDGE_PULL_MAX_RATIO * 100;
 const formatRule = (value) => value.toLocaleString('sr-RS', { maximumFractionDigits: 2 });
 // Pravilo bodova (Issue #350): inzenjer vrijedi srazmjerno nivou.
 const KNOWLEDGE_RULE = `Bodovi: univerzitet ${KNOWLEDGE_UNIVERSITY_BASE} + ${KNOWLEDGE_UNIVERSITY_PER_LEVEL} x nivo; `
-  + `inzenjer ${KNOWLEDGE_ENGINEER_BASE ? `${formatRule(KNOWLEDGE_ENGINEER_BASE)} + ` : ''}${formatRule(KNOWLEDGE_ENGINEER_PER_LEVEL)} x nivo `
-  + '(visi nivo vrijedi vise: inzenjer nivoa 10 donosi 5 puta vise od inzenjera nivoa 2).';
+  + `inženjer ${KNOWLEDGE_ENGINEER_BASE ? `${formatRule(KNOWLEDGE_ENGINEER_BASE)} + ` : ''}${formatRule(KNOWLEDGE_ENGINEER_PER_LEVEL)} x nivo `
+  + '(visi nivo vrijedi više: inženjer nivoa 10 donosi 5 puta više od inženjera nivoa 2).';
 const SCALE_TICKS = [
   { percent: 0, label: '0' },
   { percent: 50, label: 'prag 50%' },
-  { percent: 100, label: 'prosek' },
+  { percent: 100, label: 'prosjek' },
   { percent: SCALE_MAX, label: `${SCALE_MAX}%+` }
 ];
 
@@ -61,7 +61,7 @@ function KnowledgeSource({ kind, label, count, levels, points, share }) {
     <li className={`knowledge-source ${kind}`}>
       <span className="knowledge-source-dot" />
       <span className="knowledge-source-name">{label} <b>{count}</b></span>
-      <span className="knowledge-source-meta">prosecan nivo {average(levels, count)}</span>
+      <span className="knowledge-source-meta">prosječan nivo {average(levels, count)}</span>
       <span className="knowledge-source-points">{formatRoundedNumber(points)} ({Math.round(share)}%)</span>
     </li>
   );
@@ -87,15 +87,15 @@ function StateKnowledgeIndex({ knowledge }) {
           tone={tone === 'bad' ? 'red' : tone === 'good' ? 'green' : 'neutral'}
         />
         <StatTile
-          label="% svetskog proseka"
+          label="% svjetskog prosjeka"
           value={percent === null ? '—' : `${Math.round(percent)}%`}
-          hint={percent === null ? 'svetski prosek jos ne postoji' : `prosek ${formatRoundedNumber(knowledge.worldAverage)}`}
+          hint={percent === null ? 'svjetski prosjek još ne postoji' : `prosjek ${formatRoundedNumber(knowledge.worldAverage)}`}
           tone={tone === 'bad' ? 'red' : tone === 'good' ? 'green' : 'neutral'}
         />
       </div>
       <header className="state-knowledge-head">
         <span className="state-knowledge-icon"><SidebarIcon name="knowledge" /></span>
-        <span className="state-knowledge-label">Polozaj prema svetskom proseku</span>
+        <span className="state-knowledge-label">Položaj prema svjetskom prosjeku</span>
       </header>
       <KnowledgeScale percent={percent} />
       {knowledge.index > 0 ? (
@@ -110,15 +110,15 @@ function StateKnowledgeIndex({ knowledge }) {
           />
           <ul className="knowledge-sources">
             <KnowledgeSource kind="university" label="Univerziteti" count={knowledge.universityCount} levels={knowledge.universityLevels} points={universityPoints} share={universityShare} />
-            <KnowledgeSource kind="engineer" label="Inzenjeri" count={knowledge.engineerCount} levels={knowledge.engineerLevels} points={engineerPoints} share={100 - universityShare} />
+            <KnowledgeSource kind="engineer" label="Inženjeri" count={knowledge.engineerCount} levels={knowledge.engineerLevels} points={engineerPoints} share={100 - universityShare} />
           </ul>
           <p className="ui-muted state-knowledge-rule">{KNOWLEDGE_RULE}</p>
         </>
-      ) : <p className="ui-muted state-knowledge-empty">Drzava nema univerzitete koji rade ni inzenjere.</p>}
+      ) : <p className="ui-muted state-knowledge-empty">Država nema univerzitete koji rade ni inženjere.</p>}
       <p className={`state-knowledge-effect ${tone}`}>
         {tone === 'bad'
-          ? 'Ispod praga od 50% proseka: inzenjeri traze obrazovanije drzave.'
-          : `Ponude poslova u ovoj drzavi vrede x${pull.toLocaleString('sr-RS', { maximumFractionDigits: 2 })} za inzenjere iz drugih zemalja.`}
+          ? 'Ispod praga od 50% prosjeka: inženjeri traže obrazovanije države.'
+          : `Ponude poslova u ovoj državi vrede x${pull.toLocaleString('sr-RS', { maximumFractionDigits: 2 })} za inženjere iz drugih zemalja.`}
       </p>
     </section>
   );

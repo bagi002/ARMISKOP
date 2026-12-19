@@ -8,6 +8,6 @@ export async function contributePeacekeepingBattalion(simulationId, payload) {
       groupId: Number(payload.groupId),
       unArmyId: payload.unArmyId ? Number(payload.unArmyId) : undefined
     },
-    fallbackMessage: 'Doslo je do greske pri slanju bataljona u mirovnu misiju.'
+    fallbackMessage: 'Došlo je do greške pri slanju bataljona u mirovnu misiju.'
   });
 }

@@ -35,7 +35,7 @@ function ArmyProcurementPanel({ simulationId, simulation, army, armyContracts, g
         </div>
         <dl className="procurement-buyer-facts">
           <div><dt>Aktivni ugovori</dt><dd>{summary.openCount}</dd></div>
-          <div><dt>U isporuci</dt><dd>{formatInteger(summary.remainingUnits)} kom</dd></div>
+          <div><dt>U isporuči</dt><dd>{formatInteger(summary.remainingUnits)} kom</dd></div>
           <div><dt>Preostale rate</dt><dd>{formatMoney(summary.remainingPayments)}</dd></div>
           <div><dt>Dospjelo neplaćeno</dt><dd className={summary.overdue > 0 ? 'procurement-negative' : ''}>{formatMoney(summary.overdue)}</dd></div>
         </dl>

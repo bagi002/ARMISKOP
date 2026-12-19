@@ -77,14 +77,14 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, armyId, reserveGroupId
   };
 
   return (
-    <GameModal isOpen eyebrow="Vojska" title="Prebaci naoruzanje" onClose={onClose} className="army-modal-card"
+    <GameModal isOpen eyebrow="Vojska" title="Prebaci naoružanje" onClose={onClose} className="army-modal-card"
       footer={<ArmyModalFooter formId={formId} isSaving={isSaving} disabled={!targetGroupId || !hasValidHoldingTarget || normalizedQuantity < 1 || normalizedQuantity > Number(stack.quantity)}
         label={'Prebaci'} summary={`${normalizedQuantity} kom. → ${selectedTargetGroup?.name ?? 'izaberi ciljnu grupu'}; u izvoru ostaje ${Math.max(0, Number(stack.quantity) - normalizedQuantity)} kom.`} onClose={onClose} />}>
 
         <form id={formId} className="simulation-form" onSubmit={handleSubmit}>
           {stack.isHoldingAggregated ? (
             <p className="ui-muted">
-              {stack.name} ({stack.categoryLabel}) je objedinjeni prikaz i trenutno je rasporedjen kroz{' '}
+              {stack.name} ({stack.categoryLabel}) je objedinjeni prikaz i trenutno je raspoređen kroz{' '}
               <strong>{sourceGroupCount.toLocaleString('sr-RS')} jedinica</strong> holding podstabla.
             </p>
           ) : (
@@ -104,7 +104,7 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, armyId, reserveGroupId
             </label>
 
             <label>
-              Kolicina
+              Količina
               <span className="army-quantity-field">
                 <input type="number" min={1} max={stack.quantity} value={quantity} onChange={(event) => setQuantity(event.target.value)} />
                 <button type="button" className="army-quick-chip" onClick={() => setQuantity(stack.quantity)}>Sve</button>
@@ -130,7 +130,7 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, armyId, reserveGroupId
               showUnitPoints
               totalAssignedQuantity={holdingDistributionDraft.totalAssignedQuantity}
               totalQuantity={normalizedQuantity}
-              introMessage={`Prebacivanje u holding inicijalno rasporedjuje kolicinu kroz ${holdingDistributionDraft.defaultRecipientUnitGroups.length} drugih jedinica. Jedinica koja salje pocinje sa 0, ali se svaka kolicina moze rucno izmeniti:`}
+              introMessage={`Prebacivanje u holding inicijalno raspoređuje količinu kroz ${holdingDistributionDraft.defaultRecipientUnitGroups.length} drugih jedinica. Jedinica koja šalje počinje sa 0, ali se svaka količina može ručno izmijeniti:`}
               emptyMessage="Izabrani holding nema nijednu jedinicu u podstablu. Izaberi jedinicu ili holding koji ima jedinice."
             />
           ) : null}

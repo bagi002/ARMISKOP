@@ -15,7 +15,7 @@ import WarModalShell from '../WarModalShell';
 import { GameButton, LoadingState } from '../ui';
 
 
-const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomeri mapu']];
+const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomjeri mapu']];
 
 // Modal formiranja nove republike: cetkom se biraju federalne celije i celije clanica (REQ-SW-528).
 function FormRepublicModal({ simulationId, confederationStateId, memberStateIds = [], onClose, onCreated }) {
@@ -85,7 +85,7 @@ function FormRepublicModal({ simulationId, confederationStateId, memberStateIds 
     >
       <div className="modal-body">
         <p className="muted-text">
-          Oznaci celije konfederacije ili clanica. Stanovnistvo zadrzava nacionalnost, a novorodjeni prate shemu svog grada.
+          Označi ćelije konfederacije ili članica. Stanovništvo zadržava nacionalnost, a novorođeni prate shemu svog grada.
         </p>
         <div className="state-independence-form">
           <label>
@@ -100,7 +100,7 @@ function FormRepublicModal({ simulationId, confederationStateId, memberStateIds 
           </label>
           <label className="peace-clause-check">
             <input type="checkbox" checked={recognize} disabled={busy} onChange={(event) => setRecognize(event.target.checked)} />
-            Priznaj teritoriju (zvanicna granica; iskljuci samo ako namjerno ostaje okupacija)
+            Priznaj teritoriju (zvanična granica; isključi samo ako namjerno ostaje okupacija)
           </label>
         </div>
 
@@ -111,14 +111,14 @@ function FormRepublicModal({ simulationId, confederationStateId, memberStateIds 
           <div className="peace-transfer-picker">
             <PeaceMapToolbar
               groups={[
-                { label: 'Cetka', options: BRUSH_MODES, value: brushMode, onChange: setBrushMode, disabled: busy },
-                { label: 'Velicina', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: busy || brushMode === 'pan' }
+                { label: 'Četka', options: BRUSH_MODES, value: brushMode, onChange: setBrushMode, disabled: busy },
+                { label: 'Veličina', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: busy || brushMode === 'pan' }
               ]}
               canUndo={stroke.canUndo && !busy}
               onUndo={stroke.undo}
             >
               <GameButton variant="ghost" onClick={() => stroke.recordChange([])} disabled={busy || mapLocals.length === 0}>
-                Ocisti izbor
+                Očisti izbor
               </GameButton>
             </PeaceMapToolbar>
             <PeaceTerritoryMap
@@ -133,8 +133,8 @@ function FormRepublicModal({ simulationId, confederationStateId, memberStateIds 
               ariaLabel="Izbor teritorije nove republike"
             />
             <p className="map-panel-status">
-              {`Izabrano ${mapLocals.length} celija = ${formatTerritory(mapLocals.length * context.map.cellKm2)}. `}
-              Dozvoljene su celije konfederacije i njenih clanica.
+              {`Izabrano ${mapLocals.length} ćelija = ${formatTerritory(mapLocals.length * context.map.cellKm2)}. `}
+              Dozvoljene su ćelije konfederacije i njenih članica.
             </p>
           </div>
         ) : null}

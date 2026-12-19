@@ -80,7 +80,7 @@ function MapLayoutMarkers({ editor, entries, bounds, viewport, colorOf, unmetWis
             onPointerEnter={() => editor.setHighlightKey(entry.key)}
             onPointerLeave={() => !dragRef.current && editor.setHighlightKey(null)}
           >
-            <title>{isLocked ? `${entry.name} (zakljucano)` : `${entry.name} - prevuci za pomeranje, spusti na drugu drzavu za zamenu`}</title>
+            <title>{isLocked ? `${entry.name} (zaključano)` : `${entry.name} - prevuci za pomjeranje, spusti na drugu državu za zamjenu`}</title>
             {isSwapTarget ? <circle r={radius * 2.1} className="map-marker-swap-ring" /> : null}
             <circle r={radius * 1.45} className="map-marker-halo" />
             <circle r={radius} fill={colorOf(entry.key)} className="map-marker-dot" />

@@ -8,7 +8,7 @@ function fetchKinSupport(simulationId, stateId) {
 
 // action: government | funds | uprising | birth-share | requests (zahtjev stvorenoj drzavi, REQ-SW-912)
 function sendKinSupport(simulationId, stateId, action, body) {
-  return requestWarApi(`${baseOf(simulationId, stateId)}/${action}`, { method: 'POST', body, fallbackMessage: 'Pomoc sunarodnicima nije izvrsena.' });
+  return requestWarApi(`${baseOf(simulationId, stateId)}/${action}`, { method: 'POST', body, fallbackMessage: 'Pomoć sunarodnicima nije izvršena.' });
 }
 
 export { fetchKinSupport, sendKinSupport };

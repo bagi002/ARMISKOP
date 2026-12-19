@@ -56,16 +56,16 @@ function ArmyWeaponRetireModal({ isOpen, stack, simulation, simulationId, source
   };
 
   return (
-    <GameModal isOpen eyebrow="Vojska" title="Povuci ili prodaj naoruzanje" onClose={onClose} className="army-modal-card"
+    <GameModal isOpen eyebrow="Vojska" title="Povuci ili prodaj naoružanje" onClose={onClose} className="army-modal-card"
       footer={<ArmyModalFooter formId={formId} isSaving={isSaving} disabled={Boolean(validationError)}
-        label={mode === 'retire' ? 'Povuci iz upotrebe' : 'Prodaj'} summary={mode === 'retire' ? `${quantity} kom. se trajno uklanja bez naknade.` : `${quantity} kom. napusta vojsku; pregled cijene i kupca je iznad.`} onClose={onClose} />}>
+        label={mode === 'retire' ? 'Povuci iz upotrebe' : 'Prodaj'} summary={mode === 'retire' ? `${quantity} kom. se trajno uklanja bez naknade.` : `${quantity} kom. napušta vojsku; pregled cijene i kupca je iznad.`} onClose={onClose} />}>
 
         <form id={formId} className="simulation-form" onSubmit={handleSubmit}>
           <p className="ui-muted">
             {stack.name} ({stack.categoryLabel}) - trenutno stanje: <strong>{(stack.quantity ?? 0).toLocaleString('sr-RS')}</strong>
           </p>
 
-          <div className="army-sale-modes" role="radiogroup" aria-label="Nacin">
+          <div className="army-sale-modes" role="radiogroup" aria-label="Način">
             {disposalModeOptions.map((option) => (
               <GameButton key={option.value} role="radio" aria-checked={mode === option.value} disabled={seller.isUn && option.value !== 'retire'} onClick={() => handleFieldChange('mode', option.value)} variant={mode === option.value ? 'primary' : 'ghost'}
               >
@@ -73,11 +73,11 @@ function ArmyWeaponRetireModal({ isOpen, stack, simulation, simulationId, source
               </GameButton>
             ))}
           </div>
-          <p className="ui-muted">{seller.isUn ? 'Naoruzanje UN vojski se ne prodaje.' : selectedMode?.hint}</p>
+          <p className="ui-muted">{seller.isUn ? 'Naoružanje UN vojski se ne prodaje.' : selectedMode?.hint}</p>
 
           <div className="form-grid army-modal-grid">
             <label>
-              Kolicina
+              Količina
               <input type="number" min={1} max={stack.quantity} value={quantity} onChange={(event) => setQuantity(event.target.value)} />
             </label>
           </div>

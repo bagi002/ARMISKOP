@@ -3,7 +3,7 @@ import { formatEur } from './cityEconomyUi';
 
 // Tekstovi panela mandata (REQ-SW-380).
 function describeLastReport(report) {
-  if (!report) return 'Jos nije radila ni jednog poteza.';
+  if (!report) return 'Još nije radila ni jednog poteza.';
   const who = report.acting ? ' (v.d.)' : '';
   return `Potez ${report.turnNumber}${who}: ${formatEur(report.spent)} u ${report.actions.length} radnji.`;
 }

@@ -75,7 +75,7 @@ const OVERVIEW_NAV = Object.freeze([
   {
     id: 'page-statistics',
     title: 'Ekran statistike',
-    body: 'Kartice i serije kroz poteze. Filterima porediš svoje i tuđe pokazatelje.',
+    body: 'Kartice i serije kroz poteze. Filterima poređeš svoje i tuđe pokazatelje.',
     target: TOUR.pageStatistics,
     routeSuffix: '/statistics',
     placement: 'top',

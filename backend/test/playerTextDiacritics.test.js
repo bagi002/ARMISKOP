@@ -90,3 +90,14 @@ test('nijedan fajl u frontend/src nema česte oblike bez dijakritika', () => {
   const offenders = listSources(source('')).filter((path) => stale.test(withoutComments(readFileSync(path, 'utf8'))));
   assert.deepEqual(offenders.map((path) => path.slice(source('').length)), []);
 });
+
+// REQ-SW-1233 (Issue #606): u string literalima i JSX tekstu cijelog frontend/src nema očišćenih oblika bez dijakritika.
+test('frontend/src nema očišćene oblike bez dijakritika ni ekavicu u prikazanom tekstu', () => {
+  const stale = /\b(?:[Dd]rzav\w*|[Bb]udzet\w*|Sacuvaj|Cuvanje|obracun\w*|[Oo]drzavanj\w*|[Rr]odjen\w*|[Nn]erasporedjen\w*|[Ss]ledec\w*|[Cc]lanic\w*|naoruzanj\w*|[Zz]avrsen\w*|[Kk]olicin\w*|[Pp]osalji|[Pp]orudzbin\w*|[Tt]rziste|[Pp]odrzava\w*)\b/;
+  const strings = /(['"`])(?:\\.|(?!\1).)*\1|>[^<>{}]+</g;
+  const offenders = listSources(source('')).filter((path) => {
+    const text = withoutComments(readFileSync(path, 'utf8'));
+    return (text.match(strings) ?? []).some((literal) => /\s|^['"`][A-Z]/.test(literal) && stale.test(literal));
+  });
+  assert.deepEqual(offenders.map((path) => path.slice(source('').length)), []);
+});

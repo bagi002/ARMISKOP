@@ -39,7 +39,7 @@ function CityFactoryBuildRow({ suggestedName, cityFactoryNames, buildCost, state
       <GameButton type="submit" disabled={!canBuild || isBusy || trimmedName === '' || isTakenInCity}>
         {isBusy ? 'Izgradnja...' : canBuild ? `Izgradi · ${formatEur(buildCost)}` : `${shortageText('factory')} · ${formatEur(buildCost)}`}
       </GameButton>
-      {isTakenInCity ? <p className="so-note is-error">Fabrika sa ovim imenom vec postoji u gradu.</p> : null}
+      {isTakenInCity ? <p className="so-note is-error">Fabrika sa ovim imenom već postoji u gradu.</p> : null}
     </form>
   );
 }

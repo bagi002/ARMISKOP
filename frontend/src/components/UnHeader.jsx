@@ -9,9 +9,9 @@ function UnHeader({ simulationName, metrics }) {
       color="var(--ui-blue)"
       emblem="UN"
       eyebrow={`${simulationName} · Ujedinjene nacije`}
-      title="Medjunarodna organizacija"
+      title="Međunarodna organizacija"
       badges={<Chip tone="blue">UN</Chip>}
-      relation={<span>Skupstina clanica, rezolucije i njihovo sprovodjenje, i trezor iz kog se finansiraju krediti i UN vojske.</span>}
+      relation={<span>Skupština članica, rezolucije i njihovo sprovođenje, i trezor iz kog se finansiraju krediti i UN vojske.</span>}
       tiles={toUnStatTiles(metrics)}
     />
   );

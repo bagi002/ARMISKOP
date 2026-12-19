@@ -6,14 +6,14 @@ export async function createSimulationUnTransfer(simulationId, payload) {
       fromStateId: Number(payload.fromStateId),
       amount: Number(payload.amount)
     },
-    fallbackMessage: 'Doslo je do greske prilikom transfera budzeta ka UN.'
+    fallbackMessage: 'Došlo je do greške prilikom transfera budžeta ka UN.'
   });
 }
 
 export async function createSimulationUnArmy(simulationId, payload) {
   return requestUnApi(simulationId, '/armies', {
     body: { name: payload.name?.trim() },
-    fallbackMessage: 'Doslo je do greske prilikom kreiranja UN vojske.'
+    fallbackMessage: 'Došlo je do greške prilikom kreiranja UN vojske.'
   });
 }
 
@@ -27,13 +27,13 @@ export async function createSimulationUnImfLoan(simulationId, payload) {
       interestPercent: Number(payload.interestPercent),
       installmentCount: Number(payload.installmentCount)
     },
-    fallbackMessage: 'Doslo je do greske prilikom predlaganja MMF kredita.'
+    fallbackMessage: 'Došlo je do greške prilikom predlaganja MMF kredita.'
   });
 }
 
 export async function withdrawSimulationUnImfLoan(simulationId, loan) {
   return requestUnApi(simulationId, `/imf-loans/${loan.id}/withdraw`, {
     body: { proposerStateId: Number(loan.proposerStateId) },
-    fallbackMessage: 'Doslo je do greske prilikom povlacenja predloga MMF kredita.'
+    fallbackMessage: 'Došlo je do greške prilikom povlačenja predloga MMF kredita.'
   });
 }

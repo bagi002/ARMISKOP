@@ -120,7 +120,7 @@ function ConfederationRulesCard({ simulationId, stateId }) {
         Zabrana važi za nove korake: republika ne može tražiti članstvo u UN niti praviti vojsku bez dozvole,
         niti regrutovati ili nabavljati naoružanje preko limita. Postojeće vojske i članstva ostaju. Univerziteti: KF ih usmjerava,
         daje smjernice (republika odstupa najviše 3 po vještini) ili su autonomni. Spoljni poslovi: bez samostalne
-        politike, ogranicena (samo trgovinski sporazum i pakt o nenapadanju) ili puna autonomija; vazi za nove sporazume
+        politike, ograničena (samo trgovinski sporazum i pakt o nenapadanju) ili puna autonomija; važi za nove sporazume
         sa državama van konfederacije, postojeći traju do isteka. Stav članice (KF ↔ republika i želja
         za nezavisnošću) se ne zadaje ručno: pomjera se sam na prihvatu/odbijanju zahtjeva i promjeni doprinosa,
         a članicu kojom upravlja njena vlada usmjerava i raspored scenarija.
@@ -136,7 +136,7 @@ function ConfederationRulesCard({ simulationId, stateId }) {
       />
       {drafts.filter((draft) => draft.armyAllowed).map((draft) => (
         <fieldset key={draft.stateId} className="member-weapon-limits">
-          <legend>{draft.name}: najvise teskog naoruzanja</legend>
+          <legend>{draft.name}: najviše teškog naoružanja</legend>
           <WeaponLimitFields values={draft.weaponLimits} counts={draft.weaponCounts} ownerName={draft.name}
             disabled={!canEdit || busy} onChange={(category, value) => changeWeapon(draft.stateId, category, value)} />
         </fieldset>

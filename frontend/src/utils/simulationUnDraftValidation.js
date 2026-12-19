@@ -3,21 +3,21 @@ import { validateMeasureDraft } from './simulationUnMeasureUi';
 
 function validateAmountValue(value, definition, label) {
   if (value === '' || value === null || value === undefined) {
-    return `Unesi vrednost za meru "${label}".`;
+    return `Unesi vrijednost za mjeru "${label}".`;
   }
 
   const normalizedValue = Number(value);
 
   if (!Number.isFinite(normalizedValue)) {
-    return `Vrednost mere "${label}" mora biti broj.`;
+    return `Vrijednost mjere "${label}" mora biti broj.`;
   }
 
   if (definition.minAmount !== undefined && normalizedValue < definition.minAmount) {
-    return `Vrednost mere "${label}" ne sme biti manja od ${definition.minAmount}.`;
+    return `Vrijednost mjere "${label}" ne smije biti manja od ${definition.minAmount}.`;
   }
 
   if (definition.maxAmount !== undefined && normalizedValue > definition.maxAmount) {
-    return `Vrednost mere "${label}" ne sme biti veca od ${definition.maxAmount}.`;
+    return `Vrijednost mjere "${label}" ne smije biti veća od ${definition.maxAmount}.`;
   }
 
   return '';
@@ -31,7 +31,7 @@ function validateClauseValue(ruleType, value) {
   }
 
   if (definition.editor === 'categories') {
-    return (value ?? []).length > 0 ? '' : `Izaberi bar jednu kategoriju za meru "${definition.label}".`;
+    return (value ?? []).length > 0 ? '' : `Izaberi bar jednu kategoriju za mjeru "${definition.label}".`;
   }
 
   if (definition.editor === 'amount') {
@@ -43,7 +43,7 @@ function validateClauseValue(ruleType, value) {
   );
 
   if (categoryEntries.length === 0) {
-    return `Unesi maksimum za bar jednu kategoriju u meri "${definition.label}".`;
+    return `Unesi maksimum za bar jednu kategoriju u mjeri "${definition.label}".`;
   }
 
   for (const [, categoryValue] of categoryEntries) {
@@ -63,15 +63,15 @@ function validateResolutionDraft(draft) {
   }
 
   if (!draft.proposerStateId) {
-    return 'Predlagac rezolucije je obavezan.';
+    return 'Predlagač rezolucije je obavezan.';
   }
 
   if (!draft.description?.trim()) {
-    return 'Obrazlozenje rezolucije je obavezno.';
+    return 'Obrazloženje rezolucije je obavezno.';
   }
 
   if (draft.resolutionKind !== 'new' && draft.supersedesResolutionIds.length === 0) {
-    return draft.resolutionKind === 'repeal' ? 'Izaberi bar jednu rezoluciju koja se ukida.' : 'Izaberi bar jednu rezoluciju koja se menja.';
+    return draft.resolutionKind === 'repeal' ? 'Izaberi bar jednu rezoluciju koja se ukida.' : 'Izaberi bar jednu rezoluciju koja se mijenja.';
   }
 
   if (draft.resolutionKind === 'repeal') {
@@ -90,7 +90,7 @@ function validateProvisions(draft) {
 
   if (draft.warMandate.enabled) {
     if (!draft.warMandate.warId) return 'Izaberi aktivan rat za mandat UN vojske.';
-    if (!draft.warMandate.side) return 'Izaberi stranu rata koju UN vojske podrzavaju.';
+    if (!draft.warMandate.side) return 'Izaberi stranu rata koju UN vojske podržavaju.';
   }
 
   if (draft.peacekeepingMission?.enabled) {
@@ -107,7 +107,7 @@ function validateProvisions(draft) {
   const provisionCount = ruleCount + draft.measures.length + (draft.warMandate.enabled ? 1 : 0)
     + (draft.peacekeepingMission?.enabled ? 1 : 0) + (draft.imfLoanIds?.length ?? 0);
   if (provisionCount === 0) {
-    return 'Rezolucija mora sadrzati bar jednu odredbu: pravilo, meru, mandat, mirovnu misiju ili MMF kredit.';
+    return 'Rezolucija mora sadržati bar jednu odredbu: pravilo, mjeru, mandat, mirovnu misiju ili MMF kredit.';
   }
 
   return '';
@@ -117,7 +117,7 @@ function validateRuleTarget(kind, ruleType, target) {
   if (kind === 'sanction' || target?.scope !== 'states' || target.stateIds.length > 0) {
     return '';
   }
-  return `${unRuleTypeCatalog[ruleType].label}: izaberi bar jednu clanicu na koju se pravilo odnosi.`;
+  return `${unRuleTypeCatalog[ruleType].label}: izaberi bar jednu članicu na koju se pravilo odnosi.`;
 }
 
 function validateRuleClauses(draft) {
@@ -135,7 +135,7 @@ function validateRuleClauses(draft) {
   }
 
   if (draft.clauses.sanction.enabled.length > 0 && draft.clauses.limit.enabled.length === 0) {
-    return 'Sankcije se mogu definisati samo uz bar jednu obavezu clanice.';
+    return 'Sankcije se mogu definisati samo uz bar jednu obavezu članice.';
   }
 
   return '';

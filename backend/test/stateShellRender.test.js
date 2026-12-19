@@ -40,7 +40,7 @@ async function loadState() {
   return { simulationId: String(simulation.id), stateId: String(serbia.id), record, finances };
 }
 
-test('zaglavlje, navigacija i svaka sekcija se renderuju bez greske', async () => {
+test('zaglavlje, navigacija i svaka sekcija se renderuju bez greške', async () => {
   const { simulationId, stateId, record, finances } = await loadState();
   const settlement = economyUi.resolveSettlement(finances);
   const sections = sectionsUi.buildStateSections({ ...record, canUseGmTools: true, settlementAfter: settlement.after });
@@ -132,7 +132,7 @@ test('Ekonomija (REQ-SW-623): svaka tema se renderuje sa stvarnim finansijama, s
 test('Vlada (REQ-SW-624): odluke kao kartice sa akcijama, kabinet, smjernice resora, istorija i kandidati sa stvarnim podacima', async () => {
   const { simulationId, stateId } = await loadState();
   const government = await get(`/simulations/${simulationId}/states/${stateId}/government`);
-  assert.ok(Array.isArray(government.recentDecisions), 'zapis vlade nosi rijesene odluke za istoriju resora');
+  assert.ok(Array.isArray(government.recentDecisions), 'zapis vlade nosi riješene odluke za istoriju resora');
   const cabinetUi = loadFrontendModule(fromFrontend('utils/governmentCabinetUi.js'));
   const Board = loadFrontendModule(fromFrontend('components/government/cabinet/CabinetBoard.jsx')).default;
   const Decisions = loadFrontendModule(fromFrontend('components/government/PendingDecisionsBar.jsx')).default;
@@ -145,19 +145,19 @@ test('Vlada (REQ-SW-624): odluke kao kartice sa akcijama, kabinet, smjernice res
   assert.match(board, /is-premier/);
   assert.match(board, /gov-chart-branch/);
   assert.match(board, />Imenuj</);
-  assert.match(board, /Igrac/);
+  assert.match(board, /Igrač/);
 
   const calm = renderInRouter(React.createElement(Decisions, { simulationId, stateId, record: government, canEdit: true }));
-  assert.match(calm, /Nijedna odluka ne ceka premijera/);
-  const decision = { id: 1, post: 'foreign', optionKey: null, kind: 'confederation_rights_demand', summary: 'Republika trazi prava', payload: { contributionPercent: 10 }, expiresTurn: government.turnNumber };
+  assert.match(calm, /Nijedna odluka ne čeka premijera/);
+  const decision = { id: 1, post: 'foreign', optionKey: null, kind: 'confederation_rights_demand', summary: 'Republika traži prava', payload: { contributionPercent: 10 }, expiresTurn: government.turnNumber };
   const withDecision = renderInRouter(React.createElement(Decisions, { simulationId, stateId, record: { ...government, pendingDecisions: [decision] }, canEdit: true }));
-  for (const text of ['Odluke koje cekaju premijera', 'Republika trazi prava', 'Rok: ovaj potez', 'Prihvati', 'Kontra', 'Odbij']) assert.match(withDecision, new RegExp(text), text);
+  for (const text of ['Odluke koje čekaju premijera', 'Republika traži prava', 'Rok: ovaj potez', 'Prihvati', 'Kontra', 'Odbij']) assert.match(withDecision, new RegExp(text), text);
 
   const mandate = await get(`/simulations/${simulationId}/states/${stateId}/government/mandates/industry`);
   const option = renderInRouter(React.createElement('ul', null, React.createElement(Option, { option: mandate.options[0], canEdit: true, busy: false, expanded: false, onToggle() {}, onExpand() {} })));
-  assert.match(option, /Ulaganje u fabrike[\s\S]*Iskljuceno[\s\S]*Ukljuci i podesi/);
+  assert.match(option, /Ulaganje u fabrike[\s\S]*Isključeno[\s\S]*Uključi i podesi/);
   const timeline = renderInRouter(React.createElement(Timeline, { changes: mandate.changes, decisions: government.recentDecisions, post: 'industry' }));
-  assert.match(timeline, /Resor jos nema istoriju/);
+  assert.match(timeline, /Resor još nema istoriju/);
 
   const picker = renderInRouter(React.createElement(Picker, { record: government, post: government.posts[1], busy: false, onPick() {}, onBack() {} }));
   assert.match(picker, /Nema kandidata/);

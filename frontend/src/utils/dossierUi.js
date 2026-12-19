@@ -59,7 +59,7 @@ function resolveRowActivation({ selectedKey, rowKey, canOpen }) {
 
 const CITY_TABLE_COLUMNS = Object.freeze([
   { key: 'name', label: 'Grad', sortable: true },
-  { key: 'stateName', label: 'Drzava', sortable: true },
+  { key: 'stateName', label: 'Država', sortable: true },
   { key: 'population', label: 'Stanovnika', sortable: true, align: 'right' },
   { key: 'infrastructure', label: 'Infrastruktura', sortable: true, align: 'right' },
   { key: 'unemploymentPercent', label: 'Nezaposlenost', sortable: true, align: 'right' },
@@ -71,7 +71,7 @@ const CITY_TABLE_COLUMNS = Object.freeze([
 const FACTORY_TABLE_COLUMNS = Object.freeze([
   { key: 'name', label: 'Fabrika', sortable: true },
   { key: 'cityName', label: 'Grad', sortable: true },
-  { key: 'stateName', label: 'Drzava', sortable: true },
+  { key: 'stateName', label: 'Država', sortable: true },
   { key: 'xp', label: 'Nivo i XP', sortable: true, align: 'right' },
   { key: 'workers', label: 'Radnici', sortable: true, align: 'right' },
   { key: 'profit', label: 'Profit / potez', sortable: true, align: 'right' },

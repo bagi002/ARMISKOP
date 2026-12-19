@@ -35,7 +35,7 @@ function validateRuleDrafts(drafts) {
   const badLimit = drafts.find((draft) => draft.armyAllowed && draft.armyLimit !== ''
     && !(Number.isInteger(Number(draft.armyLimit)) && Number(draft.armyLimit) >= 0 && Number(draft.armyLimit) <= MAX_MEMBER_ARMY_LIMIT));
   if (badLimit) {
-    return `${badLimit.name}: limit vojnika je cijeli broj od 0 do ${MAX_MEMBER_ARMY_LIMIT.toLocaleString('sr-RS')} (prazno = bez ogranicenja).`;
+    return `${badLimit.name}: limit vojnika je cijeli broj od 0 do ${MAX_MEMBER_ARMY_LIMIT.toLocaleString('sr-RS')} (prazno = bez ograničenja).`;
   }
   for (const draft of drafts) {
     const weapons = normalizeWeaponLimits(draft.weaponLimits);
@@ -59,11 +59,11 @@ function draftsToPayload(drafts) {
 function describeRuleRow(draft) {
   const soldiers = Number(draft.soldierCount) || 0;
   const parts = [`${soldiers.toLocaleString('sr-RS')} vojnika`, `${draft.armyCount} ${draft.armyCount === 1 ? 'vojska' : 'vojski'}`];
-  if (draft.isUnMember) parts.push('clanica UN');
+  if (draft.isUnMember) parts.push('članica UN');
   const limit = draft.armyLimit === '' ? null : Number(draft.armyLimit);
-  if (!draft.armyAllowed && draft.armyCount > 0) parts.push('postojece vojske ostaju');
-  else if (limit !== null && soldiers > limit) parts.push('iznad limita: nova regrutacija nije moguca');
-  if (!draft.unAllowed && draft.isUnMember) parts.push('clanstvo ostaje');
+  if (!draft.armyAllowed && draft.armyCount > 0) parts.push('postojeće vojske ostaju');
+  else if (limit !== null && soldiers > limit) parts.push('iznad limita: nova regrutacija nije moguća');
+  if (!draft.unAllowed && draft.isUnMember) parts.push('članstvo ostaje');
   return parts.join(' · ');
 }
 

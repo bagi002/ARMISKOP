@@ -23,7 +23,7 @@ function ArmyUnitShortageCard({ rows, unitCount, onOpenCategory }) {
                 <span className="army-shortage-missing">fali <b>{formatRoundedNumber(row.missing)}</b></span>
                 <span className="army-shortage-cover">
                   {row.fromReserve > 0 ? <span className="is-reserve">Rezerva {formatRoundedNumber(row.fromReserve)}</span> : null}
-                  {row.arriving > 0 ? <span className="is-arriving">stize {formatRoundedNumber(row.arriving)}</span> : null}
+                  {row.arriving > 0 ? <span className="is-arriving">stiže {formatRoundedNumber(row.arriving)}</span> : null}
                   {row.toBuy > 0 ? <span className="is-buy">nabaviti {formatRoundedNumber(row.toBuy)}</span> : <span className="is-ok">pokriveno</span>}
                 </span>
               </button>

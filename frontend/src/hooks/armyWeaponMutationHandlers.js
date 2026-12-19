@@ -41,11 +41,11 @@ function resolveArmyWeaponMutationHandlers({
       return;
     }
     if (!transferStack || Number(draft.quantity) > Number(transferStack.quantity)) {
-      setModalError('Kolicina za prebacivanje je veca od dostupne kolicine u stack-u.');
+      setModalError('Količina za prebacivanje je veća od dostupne količine u stack-u.');
       return;
     }
 
-    const successMessage = `Prebaceno ${Number(draft.quantity).toLocaleString('sr-RS')} kom "${transferStack.name}".`;
+    const successMessage = `Prebačeno ${Number(draft.quantity).toLocaleString('sr-RS')} kom "${transferStack.name}".`;
 
     if (isAggregatedStack(transferStack)) {
       const excludedGroupIds = new Set([Number(draft.targetGroupId)]);
@@ -80,11 +80,11 @@ function resolveArmyWeaponMutationHandlers({
       return;
     }
     if (!modernizeStack || Number(draft.quantity) > Number(modernizeStack.quantity)) {
-      setModalError('Kolicina za modernizaciju je veca od dostupne kolicine u stack-u.');
+      setModalError('Količina za modernizaciju je veća od dostupne količine u stack-u.');
       return;
     }
     if (Number(modernizeStack.modernizationLevel ?? 0) >= 3) {
-      setModalError('Izabrani stack je vec dostigao maksimalni nivo modernizacije (3).');
+      setModalError('Izabrani stack je već dostigao maksimalni nivo modernizacije (3).');
       return;
     }
 
@@ -98,7 +98,7 @@ function resolveArmyWeaponMutationHandlers({
       }
 
       if (modernizationCost > resolveArmyBudgetOwner(simulation, army).budget) {
-        setModalError('Drzava nema dovoljno budzeta za modernizaciju ovog naoruzanja.');
+        setModalError('Država nema dovoljno budžeta za modernizaciju ovog naoružanja.');
         return;
       }
 
@@ -154,11 +154,11 @@ function resolveArmyWeaponMutationHandlers({
       return;
     }
     if (!retireStack || Number(draft.quantity) > Number(retireStack.quantity)) {
-      setModalError('Kolicina za povlacenje je veca od dostupne kolicine u stack-u.');
+      setModalError('Količina za povlačenje je veća od dostupne količine u stack-u.');
       return;
     }
 
-    const successMessage = `Povuceno iz upotrebe ${Number(draft.quantity).toLocaleString('sr-RS')} kom "${retireStack.name}".`;
+    const successMessage = `Povučeno iz upotrebe ${Number(draft.quantity).toLocaleString('sr-RS')} kom "${retireStack.name}".`;
 
     if (isAggregatedStack(retireStack)) {
       await runArmyMutation(

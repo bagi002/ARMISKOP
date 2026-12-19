@@ -70,10 +70,10 @@ function buildMinistryTiles({ cards, focusState, offers, treaties }) {
   const myTreaties = (treaties ?? []).filter((treaty) => involves(treaty, focusId, ['stateAId', 'stateBId'])).length;
   return [
     { key: 'reputation', label: 'Reputacija', value: String(Math.round(Number(focusState?.reputation ?? 0))), hint: 'ugled u svijetu', tone: 'gold' },
-    { key: 'friends', label: 'Prijatelji', value: String(friends), hint: 'odnos +15 i vise', tone: 'green' },
+    { key: 'friends', label: 'Prijatelji', value: String(friends), hint: 'odnos +15 i više', tone: 'green' },
     { key: 'enemies', label: 'Neprijatelji', value: String(enemies), hint: 'odnos -15 i manje', tone: enemies > 0 ? 'red' : 'neutral' },
     { key: 'treaties', label: 'Sporazumi', value: String(myTreaties), hint: 'aktivni', tone: 'blue' },
-    { key: 'offers', label: 'Ponude', value: String(myOffers.length), hint: incoming > 0 ? `${incoming} ceka moj odgovor` : 'na cekanju', tone: incoming > 0 ? 'gold' : 'neutral' }
+    { key: 'offers', label: 'Ponude', value: String(myOffers.length), hint: incoming > 0 ? `${incoming} čeka moj odgovor` : 'na čekanju', tone: incoming > 0 ? 'gold' : 'neutral' }
   ];
 }
 
@@ -82,11 +82,11 @@ const MINISTRY_TAB_KEYS = Object.freeze(['states', 'matrix', 'offers', 'treaties
 function buildMinistryTabs(record) {
   const count = (list) => (list?.length ? list.length : null);
   return [
-    { key: 'states', label: 'Drzave' },
+    { key: 'states', label: 'Države' },
     { key: 'matrix', label: 'Matrica' },
     { key: 'offers', label: 'Ponude', badge: count([...(record?.offers ?? []), ...(record?.unifications ?? [])]) },
     { key: 'treaties', label: 'Sporazumi', badge: count(record?.treaties) },
-    { key: 'events', label: 'Dogadjaji' },
+    { key: 'events', label: 'Događaji' },
     { key: 'casus', label: 'Povodi za rat', badge: count(record?.casusBelli) }
   ];
 }

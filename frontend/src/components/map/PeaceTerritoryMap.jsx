@@ -11,14 +11,14 @@ import MapSvgFrame from './MapSvgFrame';
 const CITY_LABEL_ZOOM = 2;
 const LEGEND_LABELS = {
   front: 'Bitka se zatvara na liniji fronta',
-  ally: 'Vraca se savezniku',
-  annex: 'Priznaje se drzaocu',
-  return: 'Vraca se zvanicnoj drzavi',
+  ally: 'Vraća se savezniku',
+  annex: 'Priznaje se držaocu',
+  return: 'Vraća se zvaničnoj državi',
   transfer: 'Preneto odredbom',
   selected: 'Trenutni izbor',
-  changed: 'Menja drzaoca sporazumom',
+  changed: 'Mijenja držaoca sporazumom',
   demilitarized: 'Demilitarizovana zona',
-  hatch: 'Srafirano: jos nije rasporedjeno'
+  hatch: 'Srafirano: još nije raspoređeno'
 };
 
 function PeaceMapPatterns() {

@@ -70,14 +70,14 @@ function ArmyWeaponArmyTransferModal({
   };
 
   return (
-    <GameModal isOpen eyebrow="Vojska" title="Prebaci naoruzanje u drugu vojsku" onClose={onClose} className="army-modal-card"
+    <GameModal isOpen eyebrow="Vojska" title="Prebaci naoružanje u drugu vojsku" onClose={onClose} className="army-modal-card"
       footer={<ArmyModalFooter formId={formId} isSaving={isSaving} disabled={!targetArmyId || !targetGroupId || !hasValidHoldingTarget || normalizedQuantity < 1 || normalizedQuantity > Number(stack.quantity)}
         label={'Prebaci u drugu vojsku'} summary={`${normalizedQuantity} kom. → ${targets.targetArmy?.name ?? 'izaberi vojsku'} / ${selectedTargetGroup?.name ?? 'izaberi grupu'}. Karakteristike ostaju iste.`} onClose={onClose} />}>
 
         <form id={formId} className="simulation-form" onSubmit={handleSubmit}>
           <p className="ui-muted">
             {stack.name} ({stack.categoryLabel}) iz vojske <strong>{sourceArmy?.name}</strong> prebacuje se u izabranu grupu
-            druge vojske. Naoruzanje zadrzava sve karakteristike, godinu kupovine i nivo modernizacije.
+            druge vojske. Naoružanje zadržava sve karakteristike, godinu kupovine i nivo modernizacije.
           </p>
 
           <ArmyTransferTargetPicker
@@ -87,12 +87,12 @@ function ArmyWeaponArmyTransferModal({
             onTargetGroupChange={setTargetGroupId}
             groupLabel="Ciljna grupa u ciljnoj vojsci"
             rootOptionLabel=""
-            groupEmptyMessage="Izabrana vojska nema nijednu grupu u koju se naoruzanje moze prebaciti."
+            groupEmptyMessage="Izabrana vojska nema nijednu grupu u koju se naoružanje može prebaciti."
           />
 
           <div className="form-grid army-modal-grid">
             <label>
-              Kolicina
+              Količina
               <input
                 type="number"
                 min={1}
@@ -114,7 +114,7 @@ function ArmyWeaponArmyTransferModal({
               onResetEvenDistribution={holdingDistributionDraft.resetEvenDistribution}
               totalAssignedQuantity={holdingDistributionDraft.totalAssignedQuantity}
               totalQuantity={normalizedQuantity}
-              introMessage={`Prebacivanje u holding ciljne vojske podrazumevano se rasporedjuje ravnomerno kroz ${holdingDistributionDraft.unitGroups.length} jedinica u njegovom podstablu. Po potrebi izmeni kolicine po jedinicama:`}
+              introMessage={`Prebacivanje u holding ciljne vojske podrazumijevano se raspoređuje ravnomerno kroz ${holdingDistributionDraft.unitGroups.length} jedinica u njegovom podstablu. Po potrebi izmijeni količine po jedinicama:`}
               emptyMessage="Izabrani holding nema nijednu jedinicu u podstablu. Izaberi jedinicu ili holding koji ima jedinice."
             />
           ) : null}

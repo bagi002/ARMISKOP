@@ -34,7 +34,7 @@ const sides = {
 const unForce = (mandateSide) => force(null, 'UN', 33, { isUnContingent: true, participantType: 'un', mandateSide });
 const forces = [force(1, 'Sever', 11), force(2, 'Jug', 22), unForce('A')];
 
-test('UN snage su ponudjene samo strani iz mandata, ali ne kao ucesnik rata', () => {
+test('UN snage su ponudjene samo strani iz mandata, ali ne kao učesnik rata', () => {
   const attackerForces = resolveSideForcesForParticipant(sides, forces, 1);
   const defenderForces = resolveSideForcesForParticipant(sides, forces, 2);
 
@@ -50,7 +50,7 @@ test('UN snage su ponudjene samo strani iz mandata, ali ne kao ucesnik rata', ()
   );
 });
 
-test('pojacanje nudi UN snage samo strani koju UN vec podrzava', () => {
+test('pojačanje nudi UN snage samo strani koju UN već podržava', () => {
   assert.equal(resolveUnForcesAvailableForBattleSide({ unContingentSide: null }, 'defender'), true);
   assert.equal(resolveUnForcesAvailableForBattleSide({ unContingentSide: 'attacker' }, 'attacker'), true);
   assert.equal(resolveUnForcesAvailableForBattleSide({ unContingentSide: 'attacker' }, 'defender'), false);
@@ -63,7 +63,7 @@ test('wizard blokira UN jedinice na strani bez mandata', () => {
   assert.equal(validateBattleStep(3, draft, context), '');
   assert.match(
     validateBattleStep(3, { ...draft, attackerGroupIds: [11], defenderGroupIds: [22, 33] }, context),
-    /vazeci mandat UN rezolucije/
+    /važeći mandat UN rezolucije/
   );
   assert.equal(resolveConflictStep('un_contingent_both_sides'), 3);
   assert.equal(resolveConflictStep('un_mandate_missing'), 3);

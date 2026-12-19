@@ -28,8 +28,8 @@ function buildUnitColumns({ canUse, isBusy, onToggle }) {
 
 function describeClash(clash) {
   const winner = clash.winner === 'guerrilla' ? 'gerila je odbila napad' : `${clash.hostName} je potisnuo gerilu`;
-  return `Potez ${clash.turnNumber}: okrsaj sa ${clash.hostName} — ${winner}. Snaga gerile ${formatPoints(clash.guerrillaStrength)},`
-    + ` domacina ${formatPoints(clash.hostStrength)}; gubici gerile ${Math.round(clash.guerrillaLossPercent)}%, domacina ${Math.round(clash.hostLossPercent)}%.`;
+  return `Potez ${clash.turnNumber}: okršaj sa ${clash.hostName} — ${winner}. Snaga gerile ${formatPoints(clash.guerrillaStrength)},`
+    + ` domaćina ${formatPoints(clash.hostStrength)}; gubici gerile ${Math.round(clash.guerrillaLossPercent)}%, domaćina ${Math.round(clash.hostLossPercent)}%.`;
 }
 
 // Gerila vlade u egzilu (REQ-SW-698, REQ-SW-699): jurisdikcija, oznaka po jedinici i okrsaji bez rata.
@@ -75,10 +75,10 @@ function StateGuerrillaPanel({ simulationId, state }) {
         <h2>Gerila</h2>
         <p className="ui-muted">
           {record.jurisdiction
-            ? `Jurisdikcija: ${record.jurisdiction.name}. Porez dijaspore, regrutacija i ustanak vaze samo za gradove ove drzave.`
+            ? `Jurisdikcija: ${record.jurisdiction.name}. Porez dijaspore, regrutacija i ustanak važe samo za gradove ove države.`
             : 'Vlada nema jurisdikciju.'}
-          {' '}Gerilske jedinice stoje i krecu se po teritoriji drzave jurisdikcije (i drzava koje daju pravo prolaza). U bitku ulaze
-          samo kada se nadju na istoj celiji sa jedinicom domacina; bez rata to je okrsaj, a gerila ima prednost zasjede.
+          {' '}Gerilske jedinice stoje i kreću se po teritoriji države jurisdikcije (i država koje daju pravo prolaza). U bitku ulaze
+          samo kada se nađu na istoj ćeliji sa jedinicom domaćina; bez rata to je okršaj, a gerila ima prednost zasjede.
           Jedinica koja nije gerila ostaje van mape. Sa ustankom sve jedinice postaju regularne.
         </p>
       </header>
@@ -90,7 +90,7 @@ function StateGuerrillaPanel({ simulationId, state }) {
         columns={buildUnitColumns({ canUse: record.canUse, isBusy, onToggle: toggle })}
         rows={record.units}
         emptyTitle="Nema jedinica"
-        emptyMessage="Vlada jos nema kopnenih jedinica. Prvo regrutuj vojsku iz dijaspore."
+        emptyMessage="Vlada još nema kopnenih jedinica. Prvo regrutuj vojsku iz dijaspore."
       />
       <div className="uprising-actions">
         <GameButton variant="primary" onClick={() => toggle(pending, true)} disabled={!record.canUse || isBusy || pending.length === 0}>
@@ -99,7 +99,7 @@ function StateGuerrillaPanel({ simulationId, state }) {
       </div>
       {record.clashes.length > 0 ? (
         <div className="uprising-history">
-          <h3>Okrsaji</h3>
+          <h3>Okršaji</h3>
           <ul>{record.clashes.map((clash) => <li key={clash.id}>{describeClash(clash)}</li>)}</ul>
         </div>
       ) : null}

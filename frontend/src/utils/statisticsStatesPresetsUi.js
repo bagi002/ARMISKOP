@@ -57,12 +57,12 @@ function createPresetId() {
 function saveStatePreset(simulationId, name, stateIds, existingId = null) {
   const label = cleanName(name);
   const ids = cleanIds(stateIds);
-  if (!label || ids.length === 0) return { presets: readStatePresets(simulationId), preset: null, error: 'Unesi ime i bar jednu drzavu.' };
+  if (!label || ids.length === 0) return { presets: readStatePresets(simulationId), preset: null, error: 'Unesi ime i bar jednu državu.' };
   const list = readStatePresets(simulationId);
   const duplicate = list.find((preset) => preset.name.toLowerCase() === label.toLowerCase() && preset.id !== existingId);
-  if (duplicate) return { presets: list, preset: null, error: 'Konfiguracija s tim imenom vec postoji.' };
+  if (duplicate) return { presets: list, preset: null, error: 'Konfiguracija s tim imenom već postoji.' };
   if (!existingId && list.length >= MAX_PRESETS) {
-    return { presets: list, preset: null, error: `Najvise ${MAX_PRESETS} konfiguracija po partiji.` };
+    return { presets: list, preset: null, error: `Najviše ${MAX_PRESETS} konfiguracija po partiji.` };
   }
   let preset;
   const next = existingId
@@ -72,7 +72,7 @@ function saveStatePreset(simulationId, name, stateIds, existingId = null) {
       return preset;
     })
     : [...list, (preset = { id: createPresetId(), name: label, stateIds: ids })];
-  if (existingId && !preset) return { presets: list, preset: null, error: 'Konfiguracija nije pronadjena.' };
+  if (existingId && !preset) return { presets: list, preset: null, error: 'Konfiguracija nije pronađena.' };
   return { presets: writeStatePresets(simulationId, next), preset, error: null };
 }
 

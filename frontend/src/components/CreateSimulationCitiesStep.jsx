@@ -30,13 +30,13 @@ function CreateSimulationCitiesStep({
     <div className="creation-cities-step">
       <div className="creation-cities-list">
         <p className="ui-muted">
-          Broj gradova i pocetni broj stanovnika odredjuju se automatski iz velicine drzave{onCityAdd ? ' (gradove mozes i dodati, do 40 po drzavi)' : ''}. Unesi imena (prazno polje
-          dobija podrazumevano ime; dva grada ne mogu imati isto ime), a polozaj grada promeni prevlacenjem na mapi. Ukupno {totalCities} gradova i{' '}
+          Broj gradova i početni broj stanovnika određuju se automatski iz veličine države{onCityAdd ? ' (gradove možeš i dodati, do 40 po državi)' : ''}. Unesi imena (prazno polje
+          dobija podrazumijevano ime; dva grada ne mogu imati isto ime), a položaj grada promijeni prevlačenjem na mapi. Ukupno {totalCities} gradova i{' '}
           {formatPopulation(totalPopulation)} stanovnika.
         </p>
         {movedIds.size > 0 ? (
           <GameButton onClick={onAllCityPositionsReset}>
-            Vrati automatske polozaje ({movedIds.size})
+            Vrati automatske položaje ({movedIds.size})
           </GameButton>
         ) : null}
         {plans.map((plan) => (
@@ -59,7 +59,7 @@ function CreateSimulationCitiesStep({
                   maxLength={60}
                   aria-label={`Ime: ${city.name}`}
                   aria-invalid={isDuplicate(city)}
-                  title={isDuplicate(city) ? 'Ovo ime vec ima drugi grad' : undefined}
+                  title={isDuplicate(city) ? 'Ovo ime već ima drugi grad' : undefined}
                   value={cityNames[plan.key]?.[city.index] ?? ''}
                   placeholder={city.name}
                   onChange={(event) => onCityNameChange(plan.key, city.index, event.target.value)}
@@ -69,10 +69,10 @@ function CreateSimulationCitiesStep({
                   <button
                     type="button"
                     className="creation-city-reset"
-                    title="Vrati automatski polozaj"
+                    title="Vrati automatski položaj"
                     onClick={() => onCityPositionReset(plan.key, city.index)}
                   >
-                    Pomeren ↺
+                    Pomjeren ↺
                   </button>
                 ) : null}
               </div>

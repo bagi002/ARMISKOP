@@ -6,15 +6,15 @@ import { describePeacekeepingMission } from '../utils/simulationUnPeacekeepingUi
 function describeSupersedes(resolution) {
   const targets = (resolution.supersedes ?? []).map((target) => `#${target.resolutionNumber} · ${target.title}`).join('; ');
   if (!targets) return '';
-  const verb = resolution.resolutionKind === 'repeal' ? 'ukida' : 'menja';
-  if (resolution.status === 'adopted') return resolution.resolutionKind === 'repeal' ? `Ukinula je: ${targets}` : `Izmenila je: ${targets}`;
+  const verb = resolution.resolutionKind === 'repeal' ? 'ukida' : 'mijenja';
+  if (resolution.status === 'adopted') return resolution.resolutionKind === 'repeal' ? `Ukinula je: ${targets}` : `Izmijenila je: ${targets}`;
   if (resolution.status === 'rejected') return `Odbijeni predlog (${verb}): ${targets}`;
   return `Predlog ${verb}: ${targets}`;
 }
 
 // Rezolucija = vrsta i veze ka ranijim rezolucijama + lista odredbi (REQ-SW-203).
 function UnResolutionSummary({ resolution }) {
-  const supersededByLabel = resolution.revokedByResolutionKind === 'amendment' ? 'Izmenjena rezolucijom' : 'Stavljena van snage rezolucijom';
+  const supersededByLabel = resolution.revokedByResolutionKind === 'amendment' ? 'Izmijenjena rezolucijom' : 'Stavljena van snage rezolucijom';
   const supersedesText = describeSupersedes(resolution);
   const hasRules = resolution.rules.length > 0;
 
@@ -29,7 +29,7 @@ function UnResolutionSummary({ resolution }) {
       ) : null}
       {hasRules ? <h5 className="un-summary-heading">Trajna pravila</h5> : null}
       <UnRuleList rules={resolution.rules} emptyText="" />
-      {resolution.measures?.length ? <h5 className="un-summary-heading">Mere</h5> : null}
+      {resolution.measures?.length ? <h5 className="un-summary-heading">Mjere</h5> : null}
       {(resolution.measures ?? []).map((measure) => (
         <p key={measure.id} className="un-summary-line">{describeUnMeasure(measure)}</p>
       ))}

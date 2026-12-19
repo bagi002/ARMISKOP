@@ -37,7 +37,7 @@ function buildCityKpis(city, budget) {
       key: 'infrastructure',
       label: 'Infrastruktura',
       value: formatInfrastructure(city.infrastructure),
-      hint: `privlacnost ${formatMultiplier(city.infrastructureAttraction)}`
+      hint: `privlačnost ${formatMultiplier(city.infrastructureAttraction)}`
     },
     {
       key: 'income',
@@ -51,7 +51,7 @@ function buildCityKpis(city, budget) {
       key: 'factories',
       label: 'Fabrike',
       value: String(city.factoryCount ?? 0),
-      hint: atRisk > 0 ? `${atRisk} blizu pada nivoa` : `${formatPopulation(city.jobCapacity)} radnih mesta`,
+      hint: atRisk > 0 ? `${atRisk} blizu pada nivoa` : `${formatPopulation(city.jobCapacity)} radnih mjesta`,
       hintTone: atRisk > 0 ? 'negative' : ''
     }
   ];
@@ -77,10 +77,10 @@ function buildPopulationFlow(city) {
   const world = Number(city.lastWorldMigration ?? 0);
   const internal = Number(city.lastMigration ?? 0) - world;
   const items = [
-    { key: 'births', label: 'Rodjeni', value: Number(city.lastBirths ?? 0) },
+    { key: 'births', label: 'Rođeni', value: Number(city.lastBirths ?? 0) },
     { key: 'deaths', label: 'Umrli', value: -Number(city.lastDeaths ?? 0) },
-    { key: 'internal', label: 'Migracija u drzavi / okupacija', value: internal },
-    { key: 'world', label: 'Svetska selidba', value: world }
+    { key: 'internal', label: 'Migracija u državi / okupacija', value: internal },
+    { key: 'world', label: 'Svjetska selidba', value: world }
   ];
   return {
     items: items.map((item) => ({ ...item, tone: resolveChangeTone(item.value), text: formatSignedPopulation(item.value) })),

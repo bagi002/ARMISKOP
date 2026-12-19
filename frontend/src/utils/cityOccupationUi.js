@@ -8,12 +8,12 @@ function occupationBadgeLabel(city, { short = false } = {}) {
 }
 
 function occupationTitle(city) {
-  const owner = city.occupiedFromStateName ? ` drzave ${city.occupiedFromStateName}` : '';
+  const owner = city.occupiedFromStateName ? ` države ${city.occupiedFromStateName}` : '';
   const income = city.occupationPenaltyExempt
-    ? 'daje pun prihod (vecina stanovnika je nacionalnosti okupatora)'
+    ? 'daje pun prihod (većina stanovnika je nacionalnosti okupatora)'
     : `tokom rata daje ${100 - OCCUPATION_PENALTY_PERCENT}% prihoda (-${OCCUPATION_PENALTY_PERCENT}% poreza i profita fabrika)`;
-  return `Okupiran grad${owner}: ${income}, a svaki potez ${OCCUPATION_EXODUS_PERCENT}% stanovnika se iseljava u gradove maticne drzave; `
-    + 'posle mirovnog sporazuma postaje punopravno vlasnistvo.';
+  return `Okupiran grad${owner}: ${income}, a svaki potez ${OCCUPATION_EXODUS_PERCENT}% stanovnika se iseljava u gradove matične države; `
+    + 'poslije mirovnog sporazuma postaje punopravno vlasništvo.';
 }
 
 export { OCCUPATION_PENALTY_PERCENT, occupationBadgeLabel, occupationTitle };

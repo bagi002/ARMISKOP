@@ -12429,6 +12429,19 @@
     .js/.jsx fajlove u frontend/src (bez komentara) i traži česte oblike bez dijakritika. Mijenja se samo prikazani
     tekst: ključevi, vrijednosti koje idu serveru i poređenja sa tekstom servera ostaju.
 
+- id: REQ-SW-1233
+  name: Dijakritici i ijekavica u svom tekstu za igrača
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #606 (dopuna REQ-SW-1222, REQ-SW-1226 i REQ-SW-1230). Sav prikazani tekst za igrača u frontend/src
+    (labele, naslovi, poruke, title/aria-label/placeholder, prazna stanja, fallback poruke grešaka, toastovi) i
+    serverske poruke koje igrač vidi (budžetske preporuke KF-a, nazivi faza poteza, odgovori konfederacije) su
+    ijekavica latinicom sa dijakriticima (država, budžet, Sačuvaj, Čuvanje, obračun, održavanje, rođen,
+    Neraspoređeno, sljedeći...). Mijenja se samo prikazani tekst: ključevi, id-evi, klase, rute, vrijednosti koje
+    idu serveru i poređenja sa tekstom servera ostaju usklađeni. Test pregleda string literale i JSX tekst u svim
+    .js/.jsx fajlovima u frontend/src (bez komentara) i traži česte oblike bez dijakritika, da se ne vraćaju.
+
 - id: REQ-SW-631
   name: Statistika i hronika u UI kitu
   status: In Review

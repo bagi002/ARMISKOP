@@ -68,7 +68,7 @@ function DecorEditorStep({ result, mapSeed, colorOf, nameOf, cityMarkers, editor
         scene={scene}
         fitKey={`${map.seed}|${map.landCells.length}`}
         className="decor-editor-map"
-        ariaLabel="Uredjivanje detalja mape"
+        ariaLabel="Uređivanje detalja mape"
         tool={tools.tool}
         overlay={tools.overlay}
         minLayerRatio={EDITOR_LAYER_RATIO}

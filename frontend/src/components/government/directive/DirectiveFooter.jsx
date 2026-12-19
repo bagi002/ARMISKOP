@@ -8,15 +8,15 @@ function DirectiveFooter({ enabled, plan, dirty, busy, canEdit, notice, onReset,
     <div className={`dir-footer ${dirty ? 'dirty' : ''}`}>
       <span className="dir-footer-plan">
         {enabled
-          ? <>Sledeci potez: <strong>{formatEur(plan?.spent ?? 0)}</strong> · {plan?.actions.length ?? 0} ulaganja</>
+          ? <>Sljedeći potez: <strong>{formatEur(plan?.spent ?? 0)}</strong> · {plan?.actions.length ?? 0} ulaganja</>
           : 'Ministar ne upravlja kasom'}
       </span>
       {canEdit && dirty ? (
         <>
-          <GameButton variant="ghost" disabled={busy} onClick={onReset}>Ponisti</GameButton>
-          <GameButton variant="primary" disabled={busy} onClick={onSave}>{busy ? 'Cuvanje...' : 'Sacuvaj'}</GameButton>
+          <GameButton variant="ghost" disabled={busy} onClick={onReset}>Poništi</GameButton>
+          <GameButton variant="primary" disabled={busy} onClick={onSave}>{busy ? 'Čuvanje...' : 'Sačuvaj'}</GameButton>
         </>
-      ) : <small>{notice || 'Sve je sacuvano'}</small>}
+      ) : <small>{notice || 'Sve je sačuvano'}</small>}
     </div>
   );
 }

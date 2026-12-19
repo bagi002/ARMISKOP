@@ -115,7 +115,7 @@ function ConvertToConfederationModal({
               >
                 <button type="button" className="convert-republic-select" disabled={busy || isTrailer}
                   onClick={() => setActiveIndex(index)}>
-                  {activeIndex === index ? 'Aktivna za cetku' : 'Izaberi za cetku'}
+                  {activeIndex === index ? 'Aktivna za četku' : 'Izaberi za četku'}
                 </button>
                 <label>
                   Naziv
@@ -132,7 +132,7 @@ function ConvertToConfederationModal({
                   <input type="number" min="0" max="100" value={row.contributionPercent} disabled={busy}
                     onChange={(event) => changeRow(index, 'contributionPercent', event.target.value)} />
                 </label>
-                <span className="muted-text">{row.locals.length} celija</span>
+                <span className="muted-text">{row.locals.length} ćelija</span>
                 {!isTrailer ? (
                   <GameButton variant="ghost" disabled={busy} onClick={() => removeRow(index)}>Ukloni</GameButton>
                 ) : null}

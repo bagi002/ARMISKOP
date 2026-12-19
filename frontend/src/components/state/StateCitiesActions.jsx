@@ -23,7 +23,7 @@ function StateCitiesActions({ simulationId, record, manage }) {
         <GameButton size="small" variant="secondary" onClick={() => setModal('found')}>Osnuj grad...</GameButton>
         {state.isConfederation && state.canInvestMembers ? (
           <>
-            <GameButton size="small" variant="secondary" onClick={() => setModal('admit')}>Primi clanicu...</GameButton>
+            <GameButton size="small" variant="secondary" onClick={() => setModal('admit')}>Primi članicu...</GameButton>
             <GameButton size="small" variant="secondary" disabled={!(state.members ?? []).length} onClick={() => setModal('territory')}>
               Raspodijeli teritoriju...
             </GameButton>
@@ -40,7 +40,7 @@ function StateCitiesActions({ simulationId, record, manage }) {
         <FoundCityModal simulationId={simulationId} stateId={state.id} onClose={close} onCreated={after} />
       ) : null}
 
-      <GameModal isOpen={modal === 'admit'} eyebrow="Konfederacija" title="Primi clanicu" onClose={close} size="wide">
+      <GameModal isOpen={modal === 'admit'} eyebrow="Konfederacija" title="Primi članicu" onClose={close} size="wide">
         <AdmitConfederationMemberCard simulationId={simulationId} stateId={state.id} onDone={after} />
       </GameModal>
 

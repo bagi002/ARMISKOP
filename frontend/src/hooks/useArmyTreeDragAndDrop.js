@@ -32,7 +32,7 @@ function useArmyTreeDragAndDrop({ disabled = false, index, onMoveGroup }) {
     const sourceGroupId = draggedGroupIdRef.current;
 
     if (disabled || sourceGroupId === null) {
-      return 'Premestanje trenutno nije dostupno.';
+      return 'Premještanje trenutno nije dostupno.';
     }
 
     return resolveArmyTreeDropError(index, sourceGroupId, resolveTargetParentGroupId(targetNodeId));

@@ -26,7 +26,7 @@ function ArmyDeleteAction({ army, simulationId }) {
     const isConfirmed = await confirm({
       title: 'Obrisati vojsku?',
       message: `Obrisati kompletnu vojsku "${army.name}" i sve njene prazne grupe?`,
-      confirmLabel: 'Obrisi vojsku',
+      confirmLabel: 'Obriši vojsku',
       tone: 'red'
     });
 
@@ -48,8 +48,8 @@ function ArmyDeleteAction({ army, simulationId }) {
 
   return (
     <div className="armyv3-delete-action">
-      <GameButton variant="danger" size="small" disabled={isDeleting} title="Obrisi kompletnu vojsku i sve njene prazne grupe" onClick={handleDelete}>
-        {isDeleting ? 'Brisanje...' : 'Obrisi vojsku'}
+      <GameButton variant="danger" size="small" disabled={isDeleting} title="Obriši kompletnu vojsku i sve njene prazne grupe" onClick={handleDelete}>
+        {isDeleting ? 'Brisanje...' : 'Obriši vojsku'}
       </GameButton>
       {errorMessage ? <small className="form-message error">{errorMessage}</small> : null}
     </div>

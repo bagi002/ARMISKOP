@@ -14,7 +14,7 @@ function buildConversionColumns({ units, nameSuggestions, distributionSummary, i
   return [
     {
       key: 'name',
-      label: 'Naoruzanje',
+      label: 'Naoružanje',
       render: (stack) => <>{stack.name} <span className="ui-muted">(MOD {Number(stack.modernizationLevel ?? 0)}/3)</span></>
     },
     { key: 'quantity', label: 'Ukupno', className: 'is-numeric', render: (stack) => formatRoundedNumber(stack.quantity ?? 0) },
@@ -69,10 +69,10 @@ function ArmyGroupConvertUnitsEditor({
         <GameButton variant="ghost" onClick={onAddUnit} disabled={isSaving}>
           Dodaj jedinicu
         </GameButton>
-        <GameButton variant="ghost" onClick={onEvenDistribution} disabled={isSaving || units.length === 0} title="Ljudi na jednake dijelove, pa naoruzanje do tablice svake jedinice">
+        <GameButton variant="ghost" onClick={onEvenDistribution} disabled={isSaving || units.length === 0} title="Ljudi na jednake dijelove, pa naoružanje do tablice svake jedinice">
           Ravnomerno rasporedi
         </GameButton>
-        <GameButton variant="ghost" onClick={onCapacityDistribution} disabled={isSaving || units.length === 0} title="Zadrzi upisane ljude i tipove; naoruzanje rasporedi do tablice">
+        <GameButton variant="ghost" onClick={onCapacityDistribution} disabled={isSaving || units.length === 0} title="Zadrzi upisane ljude i tipove; naoružanje rasporedi do tablice">
           Rasporedi po tablici
         </GameButton>
       </div>
@@ -81,13 +81,13 @@ function ArmyGroupConvertUnitsEditor({
         {units.map((unit, unitIndex) => (
           <div className="army-conversion-unit" key={`conversion-unit-${unitIndex}`}>
             <label>
-              Naziv nove jedinice #{unitIndex + 1} (prazno = po sablonu)
+              Naziv nove jedinice #{unitIndex + 1} (prazno = po šablonu)
               <input
                 type="text"
                 className="army-group-name-input"
                 value={unit.name}
                 onChange={(event) => onUnitFieldChange(unitIndex, 'name', event.target.value)}
-                placeholder={nameSuggestions[unitIndex] || 'Naziv po sablonu'}
+                placeholder={nameSuggestions[unitIndex] || 'Naziv po šablonu'}
                 disabled={isSaving}
               />
             </label>
@@ -107,7 +107,7 @@ function ArmyGroupConvertUnitsEditor({
             ) : null}
             <GameButton onClick={() => onRemoveUnit(unitIndex)}
               disabled={isSaving || mustKeepOneUnit}
-              title={mustKeepOneUnit ? 'Naoruzanje mora imati bar jednu ciljnu jedinicu.' : 'Ukloni jedinicu iz nacrta'}
+              title={mustKeepOneUnit ? 'Naoružanje mora imati bar jednu ciljnu jedinicu.' : 'Ukloni jedinicu iz nacrta'}
             >
               Ukloni
             </GameButton>
@@ -117,7 +117,7 @@ function ArmyGroupConvertUnitsEditor({
 
       {hasPersonnel ? (
         <p className={personnelSum >= sourcePersonnel ? 'form-message success' : 'form-message error'}>
-          Rasporedjeno ljudi: {formatRoundedNumber(personnelSum)} / najmanje {formatRoundedNumber(sourcePersonnel)}
+          Raspoređeno ljudi: {formatRoundedNumber(personnelSum)} / najmanje {formatRoundedNumber(sourcePersonnel)}
           {personnelSum > sourcePersonnel ? ` (+${formatRoundedNumber(personnelSum - sourcePersonnel)} novih regruta)` : ''}
         </p>
       ) : null}
@@ -126,13 +126,13 @@ function ArmyGroupConvertUnitsEditor({
         <DataTable
           className="army-conversion-table"
           wrapClassName="army-conversion-table-wrap"
-          label="Raspodela naoruzanja po novim jedinicama"
+          label="Raspodjela naoružanja po novim jedinicama"
           columns={buildConversionColumns({ units, nameSuggestions, distributionSummary, isSaving, onQuantityChange })}
           rows={stacks}
           rowKey={(stack) => `conversion-stack-${stack.id}`}
         />
       ) : (
-        <EmptyState title="Nema raspodele" message="Ova jedinica nema naoruzanje, pa nema ni raspodele." />
+        <EmptyState title="Nema raspodjele" message="Ova jedinica nema naoružanje, pa nema ni raspodjele." />
       )}
     </div>
   );

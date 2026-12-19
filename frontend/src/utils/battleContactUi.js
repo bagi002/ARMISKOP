@@ -21,7 +21,7 @@ function resolveContactSideStatus(side) {
 function resolveBattleRename(currentName, draft) {
   const name = String(draft ?? '').trim();
   if (!name) return { name: null, error: 'Naziv bitke je obavezan.' };
-  if (name.length > 120) return { name: null, error: 'Naziv bitke moze imati najvise 120 znakova.' };
+  if (name.length > 120) return { name: null, error: 'Naziv bitke može imati najviše 120 znakova.' };
   if (name === currentName) return { name: null, error: '' };
   return { name, error: '' };
 }

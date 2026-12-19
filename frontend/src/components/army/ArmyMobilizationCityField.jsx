@@ -7,7 +7,7 @@ function ArmyMobilizationCityField({ value, cities, isSaving = false, onChange }
         <option value="">Bazni / glavni grad (podrazumijevano)</option>
         {cities.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}
       </select>
-      <small>Gradovi pod okupacijom i okupirani tudji gradovi nisu dostupni.</small>
+      <small>Gradovi pod okupacijom i okupirani tuđi gradovi nisu dostupni.</small>
     </label>
   );
 }

@@ -118,7 +118,7 @@ test('neprijatelj iz ustanka u koji treca drzava ne smije se ne nudi ni za zaseb
   assert.deepEqual(current.declareWar.targets.map((entry) => entry.name), ['Susjed']);
 });
 
-test('UI: izbor mete razdvaja "U ratu sa nama" i "Ostale drzave" i prikazuje razlog', () => {
+test('UI: izbor mete razdvaja "U ratu sa nama" i "Ostale države" i prikazuje razlog', () => {
   const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
   const { KIN_REQUEST_ACTIONS, requestChoices } = load('utils/kinRequestUi.js');
   const action = KIN_REQUEST_ACTIONS.find((entry) => entry.pick === 'war');
@@ -130,6 +130,6 @@ test('UI: izbor mete razdvaja "U ratu sa nama" i "Ostale drzave" i prikazuje raz
   };
   assert.deepEqual(requestChoices(action, option, []).map((entry) => [entry.kind, entry.body]), [['join_war', { warId: 4 }], ['declare_war', { targetStateId: 3 }]]);
   const draw = (value) => renderInRouter(React.createElement(load('components/kin/KinRequestAction.jsx').default, { action, option: value, thirdStates: [], busy: false }));
-  assert.match(draw(option), /optgroup label="U ratu sa nama \(1\)".*optgroup label="Ostale drzave \(1\)"/s);
+  assert.match(draw(option), /optgroup label="U ratu sa nama \(1\)".*optgroup label="Ostale države \(1\)"/s);
   assert.match(draw({ ...option, wars: [] }), /Odbija: odnos 10\./);
 });

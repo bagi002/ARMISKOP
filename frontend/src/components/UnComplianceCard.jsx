@@ -25,7 +25,7 @@ function UnComplianceCard({ complianceRow }) {
           <span><UnEntityBadge isConfederation={complianceRow.isConfederation} /></span>
         </div>
         <span className={`un-status ${hasViolations ? 'violation' : 'compliant'}`}>
-          {hasViolations ? `${complianceRow.violationCount} prekrsaja` : 'Uskladjena'}
+          {hasViolations ? `${complianceRow.violationCount} prekršaja` : 'Usklađena'}
         </span>
       </header>
 
@@ -37,7 +37,7 @@ function UnComplianceCard({ complianceRow }) {
       <div className="un-member-restrictions">
         {restrictionChips.length > 0
           ? restrictionChips.map((chip) => <span key={chip} className="un-restriction-chip">{chip}</span>)
-          : <span className="un-restriction-chip is-clear">Kupovina bez ogranicenja</span>}
+          : <span className="un-restriction-chip is-clear">Kupovina bez ograničenja</span>}
         {fine > 0 ? <span className="un-restriction-chip is-fine">Kazna {formatRoundedCurrency(fine)} / potez</span> : null}
       </div>
 
@@ -54,7 +54,7 @@ function UnComplianceCard({ complianceRow }) {
             </li>
           ))}
         </ul>
-      ) : <p className="ui-muted">Nema pragova za ovu clanicu.</p>}
+      ) : <p className="ui-muted">Nema pragova za ovu članicu.</p>}
     </article>
   );
 }

@@ -86,7 +86,7 @@ function PeacekeepingContributeCard({ simulationId, stateId, armies = [], canMan
   return (
     <DashCard title="Mirovna misija UN">
       <p className="ui-muted">
-        Posalji bataljon pod komandu UN. UN ga moze drzati bilo gdje na mapi; u borbu ulazi samo uz mandat.
+        Pošalji bataljon pod komandu UN. UN ga može držati bilo gdje na mapi; u borbu ulazi samo uz mandat.
       </p>
       <form className="state-form-stack" onSubmit={handleSubmit}>
         <label>
@@ -120,7 +120,7 @@ function PeacekeepingContributeCard({ simulationId, stateId, armies = [], canMan
         {error ? <p className="so-note is-error" role="alert">{error}</p> : null}
         {message ? <p className="ui-muted">{message}</p> : null}
         <GameButton type="submit" disabled={busy || !armyId || !groupId}>
-          {busy ? 'Saljem...' : 'Posalji u UN'}
+          {busy ? 'Šaljem...' : 'Pošalji u UN'}
         </GameButton>
       </form>
     </DashCard>

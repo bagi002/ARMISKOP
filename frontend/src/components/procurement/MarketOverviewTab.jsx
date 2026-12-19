@@ -7,18 +7,18 @@ const sumOrdered = (categories, key) => (categories ?? []).reduce((sum, stats) =
 
 // Kartica „Pregled trzista“: javni podaci koje vide sve kompanije i GM (REQ-SW-171), uz ukupno naruceno (REQ-SW-800).
 function MarketOverviewTab({ overview }) {
-  if (!overview) return <EmptyState title="Pregled trzista nije ucitan" message="Osvjezi stranicu ili probaj ponovo za koji trenutak." />;
+  if (!overview) return <EmptyState title="Pregled tržišta nije učitan" message="Osvjezi stranicu ili probaj ponovo za koji trenutak." />;
   const signals = overview.signals ?? {};
   const orderedFor = overview.orderedFor ?? null;
 
   return (
     <div className="procurement-stack">
-      <GamePanel title="Trziste po kategorijama">
+      <GamePanel title="Tržište po kategorijama">
         <p className="ui-muted">
-          {SIGNAL_LABELS.war}: {formatPercent(signals.war, 0)} drzava u ratu · {SIGNAL_LABELS.budget}: {formatSignedPercent(signals.budget)} promena prihoda
+          {SIGNAL_LABELS.war}: {formatPercent(signals.war, 0)} država u ratu · {SIGNAL_LABELS.budget}: {formatSignedPercent(signals.budget)} promjena prihoda
         </p>
         <p className="ui-muted">
-          Naruceno, a jos neisporuceno: {formatInteger(sumOrdered(overview.categories, 'orderedMarket'))} kom na cijelom trzistu
+          Naručeno, a još neisporučeno: {formatInteger(sumOrdered(overview.categories, 'orderedMarket'))} kom na cijelom tržištu
           {orderedFor ? ` · ${orderedFor.name}: ${formatInteger(sumOrdered(overview.categories, 'orderedState'))} kom` : ''}
         </p>
         <MarketCategoryTable categories={overview.categories} closedShare={signals.closedShare} orderedFor={orderedFor} />

@@ -15,7 +15,7 @@ async function renameSimulationBattle(simulationId, warId, battleId, name) {
   return requestWarApi(`${battlesPath(simulationId, warId)}/${battleId}`, {
     method: 'PATCH',
     body: { name },
-    fallbackMessage: 'Doslo je do greske prilikom promjene imena bitke.'
+    fallbackMessage: 'Došlo je do greške prilikom promjene imena bitke.'
   });
 }
 
@@ -23,7 +23,7 @@ async function withdrawSimulationBattleUnits(simulationId, warId, battleId, payl
   return requestWarApi(`${battlesPath(simulationId, warId)}/${battleId}/withdrawals`, {
     method: 'POST',
     body: payload,
-    fallbackMessage: 'Doslo je do greske prilikom povlacenja jedinica.'
+    fallbackMessage: 'Došlo je do greške prilikom povlačenja jedinica.'
   });
 }
 
@@ -31,7 +31,7 @@ async function concludeSimulationBattle(simulationId, warId, battleId, payload) 
   return requestWarApi(`${battlesPath(simulationId, warId)}/${battleId}/conclude`, {
     method: 'POST',
     body: payload,
-    fallbackMessage: 'Doslo je do greske prilikom zavrsetka bitke.'
+    fallbackMessage: 'Došlo je do greške prilikom završetka bitke.'
   });
 }
 

@@ -12,7 +12,7 @@ function StateFlowList({ items, emptyText, colorOf }) {
           <span className="state-flow-name">
             <i className="state-stats-dot" style={{ background: colorOf(entry.key) }} aria-hidden="true" />
             {entry.label}
-            {entry.isEstimate ? <em className="state-estimate-tag">procena</em> : null}
+            {entry.isEstimate ? <em className="state-estimate-tag">procjena</em> : null}
           </span>
           <span className="state-flow-bar" aria-hidden="true">
             <span style={{ width: `${shareOf(entry.amount, max)}%`, background: colorOf(entry.key) }} />

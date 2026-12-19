@@ -22,23 +22,23 @@ function useCityActions({ simulationId, cityId, record, runAction, selection, pa
     setCapital: () => runAction(
       'capital',
       () => setSimulationCityAsCapital(simulationId, cityId),
-      `${city.name} je novi glavni grad drzave ${city.stateName}.`
+      `${city.name} je novi glavni grad države ${city.stateName}.`
     ),
     investInfrastructure: (points, cost) => runAction(
       'infrastructure',
       () => investInCityInfrastructure(simulationId, cityId, points, payer),
-      `Infrastruktura je povecana za ${points} poena (${formatEur(cost)}).${paidBy}`
+      `Infrastruktura je povećana za ${points} poena (${formatEur(cost)}).${paidBy}`
     ),
     investBirthShare: (points, cost) => runAction(
       'birth-share',
       () => investInCityBirthShare(simulationId, cityId, points, payer),
-      `Povecan je udio rodjenih za do ${points} procentnih poena (${formatEur(cost)}).${paidBy}`
+      `Povećan je udio rođenih za do ${points} procentnih poena (${formatEur(cost)}).${paidBy}`
     ),
     buildFactory: async (name) => {
       const isBuilt = await runAction(
         'build',
         () => buildCityFactory(simulationId, cityId, name, payer),
-        `Izgradjena je fabrika "${name}" (${formatEur(record.costs.factoryBuildCost)}).${paidBy}`
+        `Izgrađena je fabrika "${name}" (${formatEur(record.costs.factoryBuildCost)}).${paidBy}`
       );
       if (isBuilt) selection.selectFactory(LATEST_ITEM);
       return isBuilt;
@@ -57,7 +57,7 @@ function useCityActions({ simulationId, cityId, record, runAction, selection, pa
       const isBuilt = await runAction(
         'build-university',
         () => buildCityUniversity(simulationId, cityId, { name, profile }, payer),
-        `Izgradjen je univerzitet "${name}" (${formatEur(record.universityCosts.buildCost)}).${paidBy}`
+        `Izgrađen je univerzitet "${name}" (${formatEur(record.universityCosts.buildCost)}).${paidBy}`
       );
       if (isBuilt) selection.selectUniversity(LATEST_ITEM);
       return isBuilt;

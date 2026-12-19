@@ -9,10 +9,10 @@ function buildWeaponActions(stack, callbacks, busy = false, reserveGroupId = nul
   const reserve = resolveQuickReserveLabel(stack, reserveGroupId);
   const actions = [
     { key: 'transfer', label: 'Prebaci u drugu grupu', icon: '⇄', description: 'Premjesti komade unutar ove vojske', reason: transferBlock, handler: callbacks.onTransfer },
-    { key: 'reserve', label: 'Posalji u Rezervu', icon: 'R', description: reserve.description, reason: reserve.disabledReason, handler: callbacks.onSendToReserve, target: stack },
+    { key: 'reserve', label: 'Pošalji u Rezervu', icon: 'R', description: reserve.description, reason: reserve.disabledReason, handler: callbacks.onSendToReserve, target: stack },
     { key: 'army', label: 'Prebaci u drugu vojsku', icon: '➜', description: 'Izaberi vojsku i ciljnu grupu', reason: transferBlock, handler: callbacks.onArmyTransfer },
-    { key: 'modernize', label: `Modernizuj (${level}/3)`, icon: '⬆', description: 'Cijena i efekat prikazuju se prije potvrde', reason: level >= 3 ? 'Dostignut je najvisi nivo modernizacije.' : '', handler: callbacks.onModernize },
-    { key: 'retire', label: 'Povuci / prodaj', icon: '✕', description: 'Izaberi povlacenje ili prodaju i pregledaj posljedicu', tone: 'is-danger', handler: callbacks.onRetire }
+    { key: 'modernize', label: `Modernizuj (${level}/3)`, icon: '⬆', description: 'Cijena i efekat prikazuju se prije potvrde', reason: level >= 3 ? 'Dostignut je najviši nivo modernizacije.' : '', handler: callbacks.onModernize },
+    { key: 'retire', label: 'Povuci / prodaj', icon: '✕', description: 'Izaberi povlačenje ili prodaju i pregledaj posljedicu', tone: 'is-danger', handler: callbacks.onRetire }
   ];
   return actions.map((action) => ({ ...action,
     disabledReason: busy ? 'Radnja je u toku.' : action.reason || (!action.handler ? 'Akcija nije dostupna.' : ''),

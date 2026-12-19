@@ -2,7 +2,7 @@ import { requestWarApi } from './simulationWarsApiClient';
 
 async function fetchStateFinances(simulationId, stateId) {
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/finances`, {
-    fallbackMessage: 'Ekonomija drzave trenutno nije dostupna.'
+    fallbackMessage: 'Ekonomija države trenutno nije dostupna.'
   });
 }
 
@@ -10,7 +10,7 @@ async function saveStateBudgetShares(simulationId, stateId, shares) {
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/budget-shares`, {
     method: 'POST',
     body: { shares },
-    fallbackMessage: 'Procenti budzeta nisu sacuvani.'
+    fallbackMessage: 'Procenti budžeta nisu sačuvani.'
   });
 }
 
@@ -18,7 +18,7 @@ async function transferStateBudgetPot(simulationId, stateId, transfer) {
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/budget-pots/transfer`, {
     method: 'POST',
     body: transfer,
-    fallbackMessage: 'Prenos izmedju budzeta nije uspeo.'
+    fallbackMessage: 'Prenos između budžeta nije uspio.'
   });
 }
 
@@ -33,7 +33,7 @@ async function saveArmyBudgetShares(simulationId, stateId, shares) {
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/army-budgets/shares`, {
     method: 'POST',
     body: { shares },
-    fallbackMessage: 'Procenti vojski nisu sacuvani.'
+    fallbackMessage: 'Procenti vojski nisu sačuvani.'
   });
 }
 
@@ -41,7 +41,7 @@ async function transferArmyBudget(simulationId, stateId, transfer) {
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/army-budgets/transfer`, {
     method: 'POST',
     body: transfer,
-    fallbackMessage: 'Prenos izmedju budzeta vojski nije uspio.'
+    fallbackMessage: 'Prenos između budžeta vojski nije uspio.'
   });
 }
 
@@ -58,7 +58,7 @@ async function saveConfederationContributions(simulationId, stateId, body) {
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/confederation-contributions`, {
     method: 'PUT',
     body,
-    fallbackMessage: 'Doprinosi clanica nisu sacuvani.'
+    fallbackMessage: 'Doprinosi članica nisu sačuvani.'
   });
 }
 
@@ -73,7 +73,7 @@ async function saveConfederationRules(simulationId, stateId, members) {
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/confederation-rules`, {
     method: 'PUT',
     body: { members },
-    fallbackMessage: 'Pravila republika nisu sacuvana.'
+    fallbackMessage: 'Pravila republika nisu sačuvana.'
   });
 }
 

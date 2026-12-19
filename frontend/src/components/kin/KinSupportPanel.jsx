@@ -45,7 +45,7 @@ function KinSupportPanel({ simulationId, stateId }) {
     if (!(await confirmSwitch())) return;
     afterCreate(await act('government', { name, amount, hostStateId, control }, `Osnovana je vlada u egzilu ${name}.`));
   };
-  const fund = (target, amount) => act('funds', { movementStateId: target.id, amount }, `${target.name}: uplaceno ${formatEur(amount)}.`);
+  const fund = (target, amount) => act('funds', { movementStateId: target.id, amount }, `${target.name}: uplaćeno ${formatEur(amount)}.`);
   // Zahtjev stvorenoj drzavi (REQ-SW-912..914): poruka zavisi od njene odluke.
   const request = async (option, action, body, targetLabel) => {
     if (['uprising', 'join_war', 'declare_war'].includes(body.kind)) {
@@ -68,7 +68,7 @@ function KinSupportPanel({ simulationId, stateId }) {
       tone: 'red'
     });
     if (!approved || !(target.movementName || (await confirmSwitch()))) return;
-    const result = await act('uprising', { targetStateId: target.stateId, name, control }, 'Ustanak je poceo.');
+    const result = await act('uprising', { targetStateId: target.stateId, name, control }, 'Ustanak je počeo.');
     if (result?.warId) navigate(`/simulations/${simulationId}/wars/${result.warId}`);
   };
 

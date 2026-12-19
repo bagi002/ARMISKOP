@@ -10,7 +10,7 @@ function describeWarMandateDraft(mandate, mandateWarOptions) {
   const sideName = mandate.side === 'A' ? war.sideAName : war.sideBName;
   const mission = describeWarMandateMissionMode(mandate.missionMode || 'defend_only');
   const replaced = war.activeMandate
-    ? ` Dosadasnji mandat (rezolucija #${war.activeMandate.resolutionNumber}) prestaje da vazi.`
+    ? ` Dosadašnji mandat (rezolucija #${war.activeMandate.resolutionNumber}) prestaje da važi.`
     : '';
 
   return `Mandat UN vojskama: rat "${war.warName}", strana ${mandate.side} (${sideName}), misija "${mission}", dok je rat aktivan.${replaced}`;
@@ -21,7 +21,7 @@ function describeWarMandate(warMandate) {
     return '';
   }
 
-  const warState = warMandate.warStatus === 'active' ? '' : ' (rat je zavrsen)';
+  const warState = warMandate.warStatus === 'active' ? '' : ' (rat je završen)';
   const mission = describeWarMandateMissionMode(warMandate.missionMode || 'full_support');
   return `Mandat UN vojskama: rat "${warMandate.warName}", strana ${warMandate.side} (${warMandate.sideName}), misija "${mission}"${warState}`;
 }

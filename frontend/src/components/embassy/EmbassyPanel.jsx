@@ -14,8 +14,8 @@ function EmbassyPanel({ simulationId, senderId, hostId, onChanged }) {
     await onChanged?.();
   };
   const invest = () => run('invest', { expectedLevel: record.level },
-    record.level ? `Ambasada je sada nivoa ${record.level + 1}.` : 'Ambasada je izgradjena.');
-  const send = (person) => run('diplomats', { engineerId: person.engineerId }, `${person.name} je diplomata u drzavi ${record.host.name}.`);
+    record.level ? `Ambasada je sada nivoa ${record.level + 1}.` : 'Ambasada je izgrađena.');
+  const send = (person) => run('diplomats', { engineerId: person.engineerId }, `${person.name} je diplomata u državi ${record.host.name}.`);
   const recall = (person) => run('diplomats/recall', { engineerId: person.engineerId }, `${person.name} se vratio iz ambasade.`);
 
   return (
@@ -30,7 +30,7 @@ function EmbassyPanel({ simulationId, senderId, hostId, onChanged }) {
         {record.level ? <EmbassyDiplomats record={record} busy={busy} onSend={send} onRecall={recall} /> : (
           <div className="embassy-section">
             <h4>Diplomate</h4>
-            <p className="ui-muted">Kada izgradis ambasadu, saljes inzenjere kao diplomate da svakog poteza popravljaju odnos.</p>
+            <p className="ui-muted">Kada izgradiš ambasadu, šalješ inženjere kao diplomate da svakog poteza popravljaju odnos.</p>
           </div>
         )}
       </div>

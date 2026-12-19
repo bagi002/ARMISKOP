@@ -24,12 +24,12 @@ function resolveFormationBadge(group) {
 // Dugme na cvoru: { action, label, disabledReason, title } ili null za celu vojsku.
 function resolveFormationAction(group) {
   if (!group || group.isArmyRoot) return null;
-  const enterTitle = `Ulazak traje ${FORMATION_TRANSITION_TURNS} poteza; odrzavanje ${FORMATION_UPKEEP_DIVISOR}x manje, starenje 10% brze, bez bitaka.`;
+  const enterTitle = `Ulazak traje ${FORMATION_TRANSITION_TURNS} poteza; održavanje ${FORMATION_UPKEEP_DIVISOR}x manje, starenje 10% brze, bez bitaka.`;
   if (group.zone === 'reserve') {
     return { action: 'reserve', label: ENTER_LABEL, disabledReason: 'Rezerva i njeno podstablo ne mogu biti rezervni sastav.' };
   }
   if (group.zone === 'formation' && !isFormationOwner(group)) {
-    return { action: 'reserve', label: ENTER_LABEL, disabledReason: 'Nadredjena grupa je vec u rezervnom sastavu.' };
+    return { action: 'reserve', label: ENTER_LABEL, disabledReason: 'Nadređena grupa je već u rezervnom sastavu.' };
   }
   if (isFormationOwner(group)) {
     const disabledReason = group.zonePhase ? `Prelaz rezervnog sastava traje do poteza ${group.zoneReadyTurn}.` : '';
@@ -45,12 +45,12 @@ function resolveFormationAction(group) {
 
 function resolveFormationConfirmMessage(group, action, groupName) {
   if (action === 'activate') {
-    return `Aktivirati "${groupName}"? Aktivacija traje ${FORMATION_TRANSITION_TURNS} poteza i za to vreme jedinica ne moze u bitke.`;
+    return `Aktivirati "${groupName}"? Aktivacija traje ${FORMATION_TRANSITION_TURNS} poteza i za to vrijeme jedinica ne može u bitke.`;
   }
-  const scope = group.type === 'holding' ? 'Holding sa celim podstablom' : 'Jedinica';
+  const scope = group.type === 'holding' ? 'Holding sa cijelim podstablom' : 'Jedinica';
   return `${scope} "${groupName}" ulazi u rezervni sastav za ${FORMATION_TRANSITION_TURNS} poteza. `
-    + 'Jedinica van grada krece ka najblizem gradu svoje drzave i tamo ostaje (naredjenje se ne moze mijenjati). '
-    + 'Tokom prelaza i u rezervnom sastavu ne ide u bitke, a naoruzanje se ne premesta dok prelaz traje. Nastaviti?';
+    + 'Jedinica van grada kreće ka najbližem gradu svoje države i tamo ostaje (naređenje se ne može mijenjati). '
+    + 'Tokom prelaza i u rezervnom sastavu ne ide u bitke, a naoružanje se ne premješta dok prelaz traje. Nastaviti?';
 }
 
 export { resolveFormationAction, resolveFormationBadge, resolveFormationConfirmMessage };

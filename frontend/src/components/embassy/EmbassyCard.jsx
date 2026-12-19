@@ -36,15 +36,15 @@ function EmbassyCard({ simulationId, hostId, onChanged = null }) {
   if (!sender) return null;
 
   return (
-    <GamePanel chamfered={false} className="embassy-card" eyebrow="Diplomatija" title="Ambasada u ovoj drzavi">
+    <GamePanel chamfered={false} className="embassy-card" eyebrow="Diplomatija" title="Ambasada u ovoj državi">
       <p className="ui-muted">
         {senders.length > 1
-          ? 'Biraj koja tvoja drzava gradi ili vodi ambasadu ovdje. Ulaganje i diplomate idu iz njene kase Spoljne obaveze.'
+          ? 'Biraj koja tvoja država gradi ili vodi ambasadu ovdje. Ulaganje i diplomate idu iz njene kase Spoljne obaveze.'
           : `Ambasadu vodi ${sender.name}: ulaganje i diplomate iz njene kase Spoljne obaveze.`}
       </p>
       {senders.length > 1 ? (
         <label className="embassy-field embassy-sender">
-          <span>Ambasadu ima drzava</span>
+          <span>Ambasadu ima država</span>
           <select value={String(sender.id)} onChange={(event) => setPicked(event.target.value)}>
             {senders.map((state) => <option key={state.id} value={state.id}>{state.name}</option>)}
           </select>

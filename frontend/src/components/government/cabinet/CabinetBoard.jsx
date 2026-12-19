@@ -16,8 +16,8 @@ function CabinetBoard({ cabinet, bonusTexts, canEdit, onOpen }) {
         </div>
       </div>
       <div className="gov-gives-row">
-        <span className="ui-eyebrow">Vlada daje drzavi</span>
-        {groups.length === 0 ? <span className="so-note">Jos nista: imenuj ministre.</span> : (
+        <span className="ui-eyebrow">Vlada daje državi</span>
+        {groups.length === 0 ? <span className="so-note">Još ništa: imenuj ministre.</span> : (
           <ul>
             {groups.flatMap((group) => group.items.map((bonus) => (
               <li key={bonus.key} style={{ '--gov-color': ministryColor(group.key) }}>{bonus.text}</li>

@@ -14,7 +14,7 @@ function PercentStepper({ percent, maxPercent, onStep, disabled, label }) {
       <span className="percent-stepper-value">{percent}%</span>
       <GameButton variant="ghost" size="small" onClick={() => onStep(PERCENT_STEP)}
         disabled={disabled || percent >= maxPercent}
-        aria-label={`${label}: povecaj za ${PERCENT_STEP}%`}
+        aria-label={`${label}: povećaj za ${PERCENT_STEP}%`}
       >
         +{PERCENT_STEP}%
       </GameButton>

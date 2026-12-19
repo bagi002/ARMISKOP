@@ -29,7 +29,7 @@ function buildColumns({ canEdit, busy, drafts, change, send }) {
     },
     {
       key: 'pots',
-      label: 'Preporucene kase',
+      label: 'Preporučene kase',
       render: (member) => (
         <span className="budget-request-pots">
           {POT_OPTIONS.map((option) => (
@@ -51,7 +51,7 @@ function buildColumns({ canEdit, busy, drafts, change, send }) {
         ? <small className="ui-muted">{member.blockedReason}</small>
         : canEdit ? (
           <GameButton size="small" variant="primary" disabled={busy || !(drafts[member.stateId] ?? []).length}
-            onClick={() => send(member)}>Posalji preporuku</GameButton>
+            onClick={() => send(member)}>Pošalji preporuku</GameButton>
         ) : null)
     }
   ];
@@ -101,17 +101,17 @@ function ConfederationBudgetRequestsCard({ simulationId, stateId }) {
 
   if (!record && !error) return null;
   return (
-    <DashCard title="Budzetske preporuke republikama" meta="smanjenja KF · preporucena raspodjela" className="confederation-budget-requests-card">
-      <p className="ui-muted">{BUDGET_REQUEST_RULES_NOTE} Premijer KF salje preporuke i sam uz svaki primijenjen budzet.</p>
+    <DashCard title="Budžetske preporuke republikama" meta="smanjenja KF · preporučena raspodjela" className="confederation-budget-requests-card">
+      <p className="ui-muted">{BUDGET_REQUEST_RULES_NOTE} Premijer KF šalje preporuke i sam uz svaki primijenjen budžet.</p>
       {record ? (
         <DataTable
           className="state-econ-table confederation-budget-requests-table"
-          label="Budzetske preporuke republikama"
+          label="Budžetske preporuke republikama"
           columns={buildColumns({ canEdit, busy, drafts, change, send })}
           rows={record.members}
           rowKey="stateId"
           emptyTitle="Nema republika"
-          emptyMessage="Konfederacija nema republika kojima salje preporuke."
+          emptyMessage="Konfederacija nema republika kojima šalje preporuke."
         />
       ) : null}
       {record ? <ConfederationBudgetRequestHistory history={record.history} /> : null}

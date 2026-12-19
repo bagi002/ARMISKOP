@@ -15,7 +15,7 @@ const scheme = {
   investors: { state: { stateId: 1, nationalityId: 11, name: 'Srbi', percent: 70 }, confederation: { stateId: 2, nationalityId: 13, name: 'Jugosloveni', percent: 0 } }
 };
 
-test('grad: kartica nacionalnosti, traka rodjenih i ulaganje platioca', () => {
+test('grad: kartica nacionalnosti, traka rođenih i ulaganje platioca', () => {
   const card = render('components/NationalityCard.jsx', {
     homeLabel: 'domaci', nationalities: { total: 100, homePercent: 70, entries: entries.map((entry) => ({ ...entry, population: entry.percent, isHome: entry.nationalityId === 11 })) }
   });
@@ -23,17 +23,17 @@ test('grad: kartica nacionalnosti, traka rodjenih i ulaganje platioca', () => {
   assert.match(card, /#c8553d/);
   const props = { city: { population: 50000 }, scheme, budget: 1e7, onInvest() {} };
   const own = render('components/city/CityBirthSharePanel.jsx', { ...props, payer: 'state' });
-  assert.match(own, /Povecaj udio: Srbi/);
+  assert.match(own, /Povećaj udio: Srbi/);
   assert.match(own, /kase infrastrukture/);
-  assert.match(render('components/city/CityBirthSharePanel.jsx', { ...props, payer: 'confederation' }), /Povecaj udio: Jugosloveni/);
-  assert.match(render('components/city/CityBirthSummary.jsx', { scheme, onOpen() {} }), /Ulozi u udio rodjenih/);
+  assert.match(render('components/city/CityBirthSharePanel.jsx', { ...props, payer: 'confederation' }), /Povećaj udio: Jugosloveni/);
+  assert.match(render('components/city/CityBirthSummary.jsx', { scheme, onOpen() {} }), /Ulozi u udio rođenih/);
 });
 
 test('editor: katalog, titularna, gradovi i razlog zabrane starta', () => {
   const html = render('components/mapeditor/MapEditorNationalitiesStep.jsx', {
     draft: {
       scenario: { nationalities: [{ id: 'srb', name: 'Srbi' }], stateNationalities: { Srbija: 'srb' } },
-      setScenario() {}, setCityNationalities() {}, cityNationalities: {}, startProblem: 'Drzave bez titularne: Crna Gora',
+      setScenario() {}, setCityNationalities() {}, cityNationalities: {}, startProblem: 'Države bez titularne: Crna Gora',
       statesForSubmit: [{ name: 'Srbija' }, { name: 'Crna Gora' }],
       cityPlans: [{ key: 's0', name: 'Srbija', cities: [{ index: 0, name: 'Beograd' }] }]
     }
@@ -42,11 +42,11 @@ test('editor: katalog, titularna, gradovi i razlog zabrane starta', () => {
   assert.match(html, /Beograd/);
   assert.match(html, /bez titularne/);
   assert.match(render('components/mapeditor/MapEditorShareEditor.jsx', {
-    title: 'Rodjeni', shares: { srb: 60 }, catalog: [{ id: 'srb', name: 'Srbi' }], onChange() {}
+    title: 'Rođeni', shares: { srb: 60 }, catalog: [{ id: 'srb', name: 'Srbi' }], onChange() {}
   }), /Zbir 60%/);
 });
 
-test('editor: procenti prate grad kroz preimenovanje, a titularna drzavu', () => {
+test('editor: procenti prate grad kroz preimenovanje, a titularna državu', () => {
   const { citiesToSlots, slotsToCities } = load('utils/mapNationalityDraftUi.js');
   const setup = { birthNationalities: { srb: 100 } };
   const slots = citiesToSlots({ cities: { Titograd: setup } }, { s0: ['Niksic', 'Titograd'] });
@@ -61,7 +61,7 @@ test('odnosi: akcija ujedinjenja, razlog zabrane i odgovor na ponudu', () => {
   const props = {
     simulationId: 1, stateId: 1, canAct: true, treaties: [], onAction() {},
     relations: [{ stateId: 2, name: 'RS', value: 80 }, { stateId: 3, name: 'Hrvatska', value: 80 }],
-    unificationOptions: [{ stateId: 2, blocker: null }, { stateId: 3, blocker: 'Drzave nemaju istu titularnu nacionalnost.' }]
+    unificationOptions: [{ stateId: 2, blocker: null }, { stateId: 3, blocker: 'Države nemaju istu titularnu nacionalnost.' }]
   };
   // Radnje su u detalju izabrane drzave (?with=, REQ-SW-680).
   const detail = (id) => render('components/diplomacy/StateRelationsDirectory.jsx', props, `/?with=${id}`);
@@ -76,8 +76,8 @@ test('odnosi: akcija ujedinjenja, razlog zabrane i odgovor na ponudu', () => {
   assert.match(offers, /RS/);
 });
 
-test('forme novih drzava nude samo postojece nacionalnosti', () => {
+test('forme novih država nude samo postojeće nacionalnosti', () => {
   const html = render('components/StateEditorBasicFields.jsx', { mode: 'create', name: '', type: 'standard', nationalities: [{ id: 4, name: 'Srbi' }] });
-  assert.match(html, /Izaberi postojecu/);
+  assert.match(html, /Izaberi postojeću/);
   assert.match(html, /Srbi/);
 });

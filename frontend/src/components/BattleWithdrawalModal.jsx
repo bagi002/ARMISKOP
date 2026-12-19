@@ -39,7 +39,7 @@ function BattleWithdrawalModal({ battle, side, engagements, canWithdraw = () => 
     .filter((engagement) => !selectedIds.has(engagement.groupId))
     .reduce((total, engagement) => total + summarizeEngagement(engagement).quantity, 0);
   const willEndBattle = selectedGroupIds.length > 0 && remainingQuantity === 0;
-  const sideLabel = side === 'attacker' ? 'napadaca' : 'odbrane';
+  const sideLabel = side === 'attacker' ? 'napadača' : 'odbrane';
 
   const toggleGroup = (groupId) => {
     setSelectedGroupIds((currentIds) =>

@@ -20,7 +20,7 @@ function ObligationsCalendar({ title, obligations, timeline }) {
               <strong>{entry.isEmpty ? '—' : formatMoney(entry.amount)}</strong>
               {entry.isEmpty ? null : (
                 <svg className="procurement-timeline-bar" viewBox="0 0 100 6" preserveAspectRatio="none" role="img"
-                  aria-label={`${entry.percent}% najvece obaveze`}>
+                  aria-label={`${entry.percent}% najveće obaveze`}>
                   <rect className="bar-track" x="0" y="0" width="100" height="6" />
                   <rect className="bar-fill" x="0" y="0" width={entry.percent} height="6" />
                 </svg>

@@ -39,7 +39,7 @@ function resolveArmyMutationHandlers(context) {
             personnel: draft.personnel,
             autoRefill: draft.autoRefill
           }),
-        { successMessage: 'Izmjene cvora su sacuvane.' }
+        { successMessage: 'Izmjene čvora su sačuvane.' }
       );
       return;
     }
@@ -53,19 +53,19 @@ function resolveArmyMutationHandlers(context) {
 
     await runArmyMutation(() => createSimulationArmyGroup(simulationId, armyId, draft), {
       successMessage: (_previous, updated) => (updated?.formationRequest
-        ? `Vlada u egzilu: zahtjev za formiranje jedinice poslat maticnoj drzavi ${updated.formationRequest.patron?.name ?? ''}.`
-        : 'Novi cvor je dodat u vojsku.')
+        ? `Vlada u egzilu: zahtjev za formiranje jedinice poslat matičnoj državi ${updated.formationRequest.patron?.name ?? ''}.`
+        : 'Novi čvor je dodat u vojsku.')
     });
   };
 
   const submitGroupConversion = async (payload) => {
     if (!conversionGroup) {
-      setModalError('Cvor za promenu tipa nije izabran.');
+      setModalError('Čvor za promjenu tipa nije izabran.');
       return;
     }
 
     await runArmyMutation(() => convertSimulationArmyGroupType(simulationId, armyId, conversionGroup.id, payload), {
-      successMessage: `Tip cvora "${resolveArmyGroupDisplayName(conversionGroup)}" je promijenjen.`
+      successMessage: `Tip čvora "${resolveArmyGroupDisplayName(conversionGroup)}" je promijenjen.`
     });
   };
 
@@ -75,7 +75,7 @@ function resolveArmyMutationHandlers(context) {
         const sourceGroup = army?.groups?.find((group) => Number(group.id) === Number(groupId));
 
         if (!sourceGroup) {
-          throw new Error('Grupa ili jedinica za premestanje nije pronadjena.');
+          throw new Error('Grupa ili jedinica za premještanje nije pronađena.');
         }
 
         return updateSimulationArmyGroup(simulationId, armyId, sourceGroup.id, {
@@ -89,13 +89,13 @@ function resolveArmyMutationHandlers(context) {
   const deleteGroup = async (group) =>
     runArmyMutation(() => deleteSimulationArmyGroup(simulationId, armyId, group.id), {
       ...INLINE_ACTION_OPTIONS,
-      successMessage: `Cvor "${resolveArmyGroupDisplayName(group)}" je obrisan.`
+      successMessage: `Čvor "${resolveArmyGroupDisplayName(group)}" je obrisan.`
     });
 
   const disbandUnit = async (group) =>
     runArmyMutation(() => disbandSimulationArmyUnit(simulationId, armyId, group.id), {
       ...INLINE_ACTION_OPTIONS,
-      successMessage: `Jedinica "${resolveArmyGroupDisplayName(group)}" je raspustena: ljudstvo demobilisano, naoruzanje u Rezervi.`
+      successMessage: `Jedinica "${resolveArmyGroupDisplayName(group)}" je raspuštena: ljudstvo demobilisano, naoružanje u Rezervi.`
     });
 
   const setGroupFormation = async (group, action) =>

@@ -12,8 +12,8 @@ function UnRuleTargetPicker({ target, memberStates, onChange }) {
     <div className="un-rule-target">
       <div className="un-segmented" role="radiogroup" aria-label="Na koga se pravilo odnosi">
         {[
-          { value: 'global', label: 'Sve clanice' },
-          { value: 'states', label: 'Izabrane clanice' }
+          { value: 'global', label: 'Sve članice' },
+          { value: 'states', label: 'Izabrane članice' }
         ].map((option) => (
           <button
             key={option.value}

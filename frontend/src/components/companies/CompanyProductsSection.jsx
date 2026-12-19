@@ -20,13 +20,13 @@ function CompanyProductsSection({ detail }) {
       <GamePanel eyebrow="Ponuda" title="Ponuda kompanije" chamfered={false} className="companies-product-toolbar">
         <div className="co-toolbar">
           <p className="so-note">{active.length} proizvoda u ponudi · Zalihe, kapacitet i interesovanje kupaca</p>
-          <label>Pretrazi proizvode<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Naziv ili kategorija" /></label>
+          <label>Pretraži proizvode<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Naziv ili kategorija" /></label>
         </div>
       </GamePanel>
       {active.length ? <div className="companies-product-grid">
         {active.map((product) => <CompanyProductCard key={product.id} product={product} threshold={threshold} timeline={detail.timeline} />)}
       </div> : <GamePanel chamfered={false}><EmptyState title="Nema proizvoda" message="Nema proizvoda u ponudi koji odgovaraju pretrazi." /></GamePanel>}
-      <GamePanel eyebrow="Arhiva" title={`Povuceno naoruzanje (${withdrawn.length})`} chamfered={false} className="companies-withdrawn-products">
+      <GamePanel eyebrow="Arhiva" title={`Povučeno naoružanje (${withdrawn.length})`} chamfered={false} className="companies-withdrawn-products">
         <WithdrawnProductsTable products={withdrawn} timeline={detail.timeline} showCompany={false} />
       </GamePanel>
     </section>

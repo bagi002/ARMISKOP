@@ -42,7 +42,7 @@ function DirectiveGoalsTab({ ministry, policy, goals, canEdit, onChange }) {
       <p className="dir-hint">{keepFirst
         ? 'Čuvanje nivoa je prvo. Za ostale ciljeve ministar koristi preostali novac prikazanim redom.'
         : 'Ministar ide redom: prvo cilj 1 dok ima novca, pa cilj 2 i tako dalje.'}</p>
-      {active.length === 0 ? <p className="gov-note">Nijedan cilj nije ukljucen: ministar nece nista trositi.</p> : null}
+      {active.length === 0 ? <p className="gov-note">Nijedan cilj nije uključen: ministar neće ništa trošiti.</p> : null}
       <ol className="dir-goals">
         {active.map((goal, index) => {
           const meta = policy.findGoal(goal.key);
@@ -53,9 +53,9 @@ function DirectiveGoalsTab({ ministry, policy, goals, canEdit, onChange }) {
                 <strong>{meta.label}</strong>
                 {canEdit ? (
                   <span className="dir-goal-actions">
-                    <button type="button" disabled={index === 0 || (keepFirst && index === 1)} title="Vazniji" onClick={() => move(index, -1)}>▲</button>
-                    <button type="button" disabled={index === active.length - 1 || (keepFirst && index === 0)} title="Manje vazan" onClick={() => move(index, 1)}>▼</button>
-                    <button type="button" className="remove" title="Iskljuci cilj"
+                    <button type="button" disabled={index === 0 || (keepFirst && index === 1)} title="Važniji" onClick={() => move(index, -1)}>▲</button>
+                    <button type="button" disabled={index === active.length - 1 || (keepFirst && index === 0)} title="Manje važan" onClick={() => move(index, 1)}>▼</button>
+                    <button type="button" className="remove" title="Isključi cilj"
                       onClick={() => commit(active.filter((entry) => entry.key !== goal.key), [...inactive, goal])}>✕</button>
                   </span>
                 ) : null}
@@ -71,7 +71,7 @@ function DirectiveGoalsTab({ ministry, policy, goals, canEdit, onChange }) {
       </ol>
       {inactive.length > 0 ? (
         <div className="dir-goal-pool">
-          <span className="dir-field-label">Ne radi (klikni da dodas)</span>
+          <span className="dir-field-label">Ne radi (klikni da dodaš)</span>
           {inactive.map((goal) => {
             const meta = policy.findGoal(goal.key);
             return (

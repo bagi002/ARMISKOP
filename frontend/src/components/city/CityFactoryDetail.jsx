@@ -10,12 +10,12 @@ import { Chip, GamePanel } from '../ui';
 const STATUS_TONE = { good: 'green', warn: 'gold', bad: 'red' };
 
 function FactoryOutputNote({ factory, output }) {
-  if (output.isFull) return <p className="asset-output-note is-full">Sva radna mesta su popunjena: fabrika daje pun profit.</p>;
+  if (output.isFull) return <p className="asset-output-note is-full">Sva radna mjesta su popunjena: fabrika daje pun profit.</p>;
   return (
     <p className="asset-output-note">
-      Popunjeno je {formatPercent(factory.staffingPercent ?? 0, 0)} radnih mesta, pa fabrika daje{' '}
+      Popunjeno je {formatPercent(factory.staffingPercent ?? 0, 0)} radnih mjesta, pa fabrika daje{' '}
       <strong>{formatPercent(output.profitPercent, 0)} punog profita</strong>. Nedostaje {formatPopulation(output.missingWorkers)} radnika
-      {' '}(−{formatEur(output.lostProfit)} po potezu). Inzenjeri racionalizacije smanjuju broj potrebnih radnika, pa isti ljudi popunjavaju veci deo fabrike.
+      {' '}(−{formatEur(output.lostProfit)} po potezu). Inženjeri racionalizacije smanjuju broj potrebnih radnika, pa isti ljudi popunjavaju veći dio fabrike.
     </p>
   );
 }
@@ -40,10 +40,10 @@ function FactoryFacts({ factory }) {
         <div>
           <dt>Pad XP / potez</dt>
           <dd className={factory.dropsNextTurn ? 'negative' : ''}>−{formatXp(factory.xpDecay)}</dd>
-          <small>{factory.dropsNextTurn ? 'pada nivo sledeceg poteza' : 'nivo se drzi'}</small>
+          <small>{factory.dropsNextTurn ? 'pada nivo sljedećeg poteza' : 'nivo se drži'}</small>
         </div>
         <div>
-          <dt>Cena XP poena</dt>
+          <dt>Cijena XP poena</dt>
           <dd>{formatEur(factory.xpPointCost)}</dd>
           <small>{discount > 0 ? `−${formatShare(discount)} zbog razvoja` : 'bez popusta'}</small>
         </div>
@@ -71,7 +71,7 @@ function CityFactoryDetail({ factory, otherNames, costs, stateBudget, busyAction
       </header>
       {factory.ministerInvestment ? (
         <p className="gov-minister-invest" title="Ulaganje ministra industrije po mandatu (REQ-SW-312)">
-          🏭 Ministar industrije u potezu {factory.ministerInvestment.turnNumber} ulozio {formatEur(factory.ministerInvestment.cost)}
+          🏭 Ministar industrije u potezu {factory.ministerInvestment.turnNumber} uložio {formatEur(factory.ministerInvestment.cost)}
           {' '}({formatXp(factory.ministerInvestment.xp)}) · cilj: {factory.ministerInvestment.goals.join(', ')}
         </p>
       ) : null}

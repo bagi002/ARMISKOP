@@ -33,8 +33,8 @@ function CompanyEditSection({ simulationId, detail, setDetail, onIndustryChanged
         <CompanyIdentityForm key={`identity-${company.name}-${company.style}`} simulationId={simulationId} company={company} editor={editor} />
         <CompanyCashForm simulationId={simulationId} company={company} editor={editor} />
         <CompanyStockForm simulationId={simulationId} company={company} products={detail.products} editor={editor} />
-        <GamePanel eyebrow="GM" title="Rucno dodavanje proizvoda" chamfered={false} className="co-form">
-          <p className="so-note">Cena se racuna iz statistika; proizvod se moze dodati samo u kategoriji u kojoj firma ima liniju.</p>
+        <GamePanel eyebrow="GM" title="Ručno dodavanje proizvoda" chamfered={false} className="co-form">
+          <p className="so-note">Cijena se računa iz statistika; proizvod se može dodati samo u kategoriji u kojoj firma ima liniju.</p>
           <GameButton variant="primary" disabled={categoryOptions.length === 0} onClick={() => setIsProductModalOpen(true)}>Dodaj proizvod</GameButton>
         </GamePanel>
       </div>

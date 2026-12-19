@@ -33,7 +33,7 @@ function StateCapitalPicker({ cities, isBusy, onChange }) {
         </select>
       </label>
       <GameButton variant="primary" type="submit" disabled={!canSubmit}>
-        {isBusy ? 'Cuvanje...' : 'Promeni glavni grad'}
+        {isBusy ? 'Čuvanje...' : 'Promijeni glavni grad'}
       </GameButton>
     </form>
   );

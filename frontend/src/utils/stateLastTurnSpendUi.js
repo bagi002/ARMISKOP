@@ -47,7 +47,7 @@ function buildLastTurnSpend(turn) {
 function describeParentConfederationSpend(notice) {
   if (!notice) return '';
   const total = formatRoundedCurrency(notice.total ?? 0);
-  if (Number(notice.turnNumber) < 0) return `${notice.name}: jos nema zatvorenog poteza`;
+  if (Number(notice.turnNumber) < 0) return `${notice.name}: još nema zatvorenog poteza`;
   return `${notice.name}: ${total} u potezu ${notice.turnNumber}`;
 }
 

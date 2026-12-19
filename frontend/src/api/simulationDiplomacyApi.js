@@ -7,7 +7,7 @@ async function fetchDiplomacy(simulationId) {
 
 async function fetchStateRelations(simulationId, stateId) {
   return requestWarApi(`/simulations/${simulationId}/diplomacy/states/${stateId}`, {
-    fallbackMessage: 'Odnosi drzave trenutno nisu dostupni.'
+    fallbackMessage: 'Odnosi države trenutno nisu dostupni.'
   });
 }
 
@@ -23,7 +23,7 @@ async function answerDiplomacyOffer(simulationId, offerId, answer) {
   return requestWarApi(`/simulations/${simulationId}/diplomacy/offers/${offerId}/${answer}`, {
     method: 'POST',
     body: {},
-    fallbackMessage: 'Odgovor na ponudu nije sacuvan.'
+    fallbackMessage: 'Odgovor na ponudu nije sačuvan.'
   });
 }
 
@@ -47,7 +47,7 @@ async function answerUnificationOffer(simulationId, unificationId, answer) {
   return requestWarApi(`/simulations/${simulationId}/diplomacy/unifications/${unificationId}/${answer}`, {
     method: 'POST',
     body: {},
-    fallbackMessage: 'Odgovor na ujedinjenje nije sacuvan.'
+    fallbackMessage: 'Odgovor na ujedinjenje nije sačuvan.'
   });
 }
 

@@ -40,7 +40,7 @@ function ArmyBudgetTransferForm({ view, onTransfer }) {
     setBusy(true);
     try {
       await onTransfer({ fromArmyId: from === UNASSIGNED ? null : Number(from), toArmyId: to === UNASSIGNED ? null : Number(to), amount: value });
-      setMessage({ tone: 'success', text: `Prebaceno ${formatEur(value)}.` });
+      setMessage({ tone: 'success', text: `Prebačeno ${formatEur(value)}.` });
       setAmount('');
     } catch (error) {
       setMessage({ tone: 'error', text: error.message });
@@ -52,7 +52,7 @@ function ArmyBudgetTransferForm({ view, onTransfer }) {
   return (
     <form className="budget-transfer army-budget-transfer" onSubmit={submit}>
       <SourceSelect label="Iz" value={from} view={view} onChange={setFrom} />
-      <button type="button" className="budget-transfer-swap" aria-label="Zameni smer" onClick={() => { setFrom(to); setTo(from); }}>⇄</button>
+      <button type="button" className="budget-transfer-swap" aria-label="Zamijeni smjer" onClick={() => { setFrom(to); setTo(from); }}>⇄</button>
       <SourceSelect label="U" value={to} view={view} onChange={setTo} />
       <label className="budget-transfer-amount">
         <span>Iznos (EUR)</span>
@@ -62,8 +62,8 @@ function ArmyBudgetTransferForm({ view, onTransfer }) {
         </div>
       </label>
       <GameButton type="submit" disabled={!canSubmit}>Prebaci</GameButton>
-      {from === to ? <p className="form-message error">Izaberi razlicit izvor i cilj.</p> : null}
-      {tooMuch ? <p className="form-message error">U izvoru je dostupno najvise {formatEur(available)}.</p> : null}
+      {from === to ? <p className="form-message error">Izaberi različit izvor i cilj.</p> : null}
+      {tooMuch ? <p className="form-message error">U izvoru je dostupno najviše {formatEur(available)}.</p> : null}
       {message ? <p className={`form-message ${message.tone}`}>{message.text}</p> : null}
     </form>
   );

@@ -3,7 +3,7 @@ import { buildNationalitySlices } from '../utils/nationalityUi';
 import { formatPercent, formatPopulation } from '../utils/cityEconomyUi';
 import { EmptyState, GamePanel } from './ui';
 
-const TITLE = 'Stanovnistvo po nacionalnosti';
+const TITLE = 'Stanovništvo po nacionalnosti';
 
 function CardShell({ variant, summary, children }) {
   if (variant === 'compact') {
@@ -40,7 +40,7 @@ function NationalityCard({ nationalities, homeLabel, footnote, variant = 'panel'
   if (!nationalities || nationalities.total <= 0) {
     return (
       <CardShell variant={variant}>
-        <EmptyState title="Nema stanovnika" message="Nacionalni sastav ce se pojaviti kad grad ili drzava ima stanovnike." />
+        <EmptyState title="Nema stanovnika" message="Nacionalni sastav će se pojaviti kad grad ili država ima stanovnike." />
       </CardShell>
     );
   }
@@ -60,7 +60,7 @@ function NationalityCard({ nationalities, homeLabel, footnote, variant = 'panel'
                 <span className="nationality-swatch" style={{ background: slice?.color ?? '#6b7a90' }} aria-hidden="true" />
                 <span className="nationality-name">
                   {entry.name}
-                  {entry.isHome ? <small>domaca</small> : null}
+                  {entry.isHome ? <small>domaća</small> : null}
                 </span>
                 <span className="nationality-count">{formatPopulation(entry.population)}</span>
                 <strong className="nationality-percent">{formatPercent(entry.percent)}</strong>

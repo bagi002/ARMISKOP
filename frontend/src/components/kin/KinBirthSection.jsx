@@ -5,10 +5,10 @@ import { DataTable, GameButton } from '../ui';
 
 const COLUMNS = [
   { key: 'name', label: 'Grad', sortable: true },
-  { key: 'stateName', label: 'Drzava', sortable: true },
+  { key: 'stateName', label: 'Država', sortable: true },
   { key: 'population', label: 'Stanovnici', align: 'right', sortable: true, render: (city) => formatPopulation(city.population) },
   { key: 'sharePercent', label: 'Tvoja nacija', align: 'right', sortable: true, render: (city) => formatPercent(city.sharePercent) },
-  { key: 'birthPercent', label: 'Udio rodjenih', align: 'right', sortable: true, render: (city) => formatPercent(city.birthPercent) }
+  { key: 'birthPercent', label: 'Udio rođenih', align: 'right', sortable: true, render: (city) => formatPercent(city.birthPercent) }
 ];
 
 // Ulaganje u svoju nacionalnost u tudjem gradu, 3x skuplje (REQ-SW-650).
@@ -28,23 +28,23 @@ function KinBirthSection({ record, busy, onInvest }) {
   return (
     <div className="kin-section">
       <p className="ui-muted">
-        Vise tvoje nacije medju rodjenima postepeno podize njen udio u gradu, pa grad moze preci prag ustanka
+        Više tvoje nacije među rođenima postepeno podiže njen udio u gradu, pa grad može preći prag ustanka
         ({formatPercent(record.majorityPercent)}).{' '}
-        {record.birthMultiplier}x skuplje nego u svojoj drzavi, iz kase Spoljne obaveze ({formatEur(record.budgets.foreign)}).
-        U svojoj drzavi rast nacije ide iz kase Infrastruktura.
-        Mijenja nacionalnost buducih rodjenih, ne ljudi koji vec zive u gradu.
+        {record.birthMultiplier}x skuplje nego u svojoj državi, iz kase Spoljne obaveze ({formatEur(record.budgets.foreign)}).
+        U svojoj državi rast nacije ide iz kase Infrastruktura.
+        Mijenja nacionalnost budućih rođenih, ne ljudi koji već žive u gradu.
       </p>
       <label className="kin-field kin-filter">
-        <span>Drzava</span>
+        <span>Država</span>
         <select value={stateFilter} onChange={(event) => setStateFilter(event.target.value)}>
-          <option value="">Sve drzave</option>
+          <option value="">Sve države</option>
           {stateNames.map((name) => <option key={name} value={name}>{name}</option>)}
         </select>
       </label>
-      <DataTable wrapClassName="kin-cities" label="Tudji gradovi" columns={COLUMNS} rows={rows} selectedKey={cityId}
-        onSelect={(row) => setCityId(row.id)} emptyTitle="Nema tudjih gradova" />
+      <DataTable wrapClassName="kin-cities" label="Tuđi gradovi" columns={COLUMNS} rows={rows} selectedKey={cityId}
+        onSelect={(row) => setCityId(row.id)} emptyTitle="Nema tuđih gradova" />
       {!city ? <p className="ui-muted">Izaberi grad u tabeli.</p> : null}
-      {city && isFull ? <p className="ui-muted">{city.name}: udio je vec 100%.</p> : null}
+      {city && isFull ? <p className="ui-muted">{city.name}: udio je već 100%.</p> : null}
       {city && !isFull ? (
         <form className="kin-row" onSubmit={(event) => {
           event.preventDefault();

@@ -41,7 +41,7 @@ function IndustryCompanyCard({ detailPath, company }) {
           {techLevels.map(([category, level]) => `${categoryLabel(category)} ${Math.round(level * 100)}`).join(' · ') || '-'}
         </p>
         <p className="companies-card-line">
-          <span className="ui-muted">Udeli: </span>
+          <span className="ui-muted">Udjeli: </span>
           {shares.map(([category, share]) => `${categoryLabel(category)} ${formatPercent(share, 0)}`).join(' · ') || 'još bez prodaje'}
         </p>
         {company.focus ? (

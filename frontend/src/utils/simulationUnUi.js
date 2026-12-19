@@ -26,7 +26,7 @@ import { describeWarMandate, describeWarMandateDraft } from './simulationUnWarMa
 
 function validateUnTransferDraft(draft) {
   if (!draft.fromStateId) {
-    return 'Clanica koja salje transfer je obavezna.';
+    return 'Članica koja šalje transfer je obavezna.';
   }
 
   const amount = Number(draft.amount);
@@ -48,11 +48,11 @@ function validateUnArmyDraft(draft) {
 
 function validateUnImfLoanDraft(draft) {
   if (!draft.proposerStateId) {
-    return 'Drzava predlagac MMF kredita je obavezna.';
+    return 'Država predlagač MMF kredita je obavezna.';
   }
 
   if (!draft.toStateId) {
-    return 'Drzava korisnik MMF kredita je obavezna.';
+    return 'Država korisnik MMF kredita je obavezna.';
   }
 
   const principalAmount = Number(draft.principalAmount);
@@ -64,13 +64,13 @@ function validateUnImfLoanDraft(draft) {
   const interestPercent = Number(draft.interestPercent);
 
   if (!Number.isFinite(interestPercent) || interestPercent < 0) {
-    return 'Kamatna stopa MMF kredita mora biti broj veci ili jednak 0.';
+    return 'Kamatna stopa MMF kredita mora biti broj veći ili jednak 0.';
   }
 
   const installmentCount = Number(draft.installmentCount);
 
   if (!Number.isInteger(installmentCount) || installmentCount <= 0) {
-    return 'Broj rata MMF kredita mora biti pozitivan ceo broj.';
+    return 'Broj rata MMF kredita mora biti pozitivan cio broj.';
   }
 
   return '';

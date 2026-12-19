@@ -7,6 +7,6 @@ self.onmessage = (event) => {
   try {
     self.postMessage({ id, result: computeLayoutResult(request, cache) });
   } catch (error) {
-    self.postMessage({ id, error: error.message || 'Raspored mape nije izracunat.' });
+    self.postMessage({ id, error: error.message || 'Raspored mape nije izračunat.' });
   }
 };

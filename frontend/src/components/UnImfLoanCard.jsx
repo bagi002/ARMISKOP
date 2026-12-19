@@ -7,18 +7,18 @@ const STATUS_LABELS = {
   proposed: 'Predlog',
   active: 'Aktivan',
   completed: 'Zatvoren',
-  unfunded: 'Nije isplacen',
-  withdrawn: 'Povucen'
+  unfunded: 'Nije isplaćen',
+  withdrawn: 'Povučen'
 };
 
 function describeOrigin(loan) {
   if (loan.status === 'proposed') {
     return loan.resolutionId
       ? `U rezoluciji #${loan.resolutionNumber} koja je na glasanju`
-      : 'Ceka rezoluciju koja ce ga odobriti';
+      : 'Čeka rezoluciju koja će ga odobriti';
   }
   if (loan.status === 'unfunded') return `Rezolucija #${loan.resolutionNumber} usvojena, ali UN trezor nije imao dovoljno sredstava`;
-  if (loan.status === 'withdrawn') return 'Predlagac je povukao predlog';
+  if (loan.status === 'withdrawn') return 'Predlagač je povukao predlog';
   return `Rezolucija #${loan.resolutionNumber} · ${loan.resolutionTitle}`;
 }
 
@@ -42,7 +42,7 @@ function UnImfLoanCard({ loan, canWithdraw = false, isBusy = false, onWithdraw }
       <p className="un-loan-resolution">{describeOrigin(loan)}</p>
       {loan.proposerStateName ? (
         <p className="muted-text un-loan-proposer">
-          Predlozila: {loan.proposerStateName} · {formatUnInGameDate(loan.proposedYear, loan.proposedMonth)}
+          Predložila: {loan.proposerStateName} · {formatUnInGameDate(loan.proposedYear, loan.proposedMonth)}
         </p>
       ) : null}
 
@@ -55,7 +55,7 @@ function UnImfLoanCard({ loan, canWithdraw = false, isBusy = false, onWithdraw }
 
       {isRunning ? (
         <div className="un-loan-progress">
-          <span>Otplaceno {paidInstallments}/{installmentCount} rata</span>
+          <span>Otplaćeno {paidInstallments}/{installmentCount} rata</span>
           <div className="un-progress-track" aria-label={`Otplata kredita ${progressPercent}%`}>
             <span className="un-progress-fill" style={{ width: `${progressPercent}%` }} />
           </div>

@@ -7,8 +7,8 @@ import CompanyRankingTable from './CompanyRankingTable';
 import { EmptyState, ErrorState, GamePanel, LoadingState } from '../ui';
 
 const CATEGORY_METRICS = [
-  { key: 'orders', label: 'Porudzbine (kom)', format: formatUnits, note: 'Komadi koje je firma ugovorila u potezu, po kategoriji.' },
-  { key: 'share', label: 'Udeo u kategoriji', format: formatPercent, note: 'Udeo firme u porudzbinama kategorije u poslednja 4 poteza; potez bez porudzbina nema vrednost.' }
+  { key: 'orders', label: 'Porudžbine (kom)', format: formatUnits, note: 'Komadi koje je firma ugovorila u potezu, po kategoriji.' },
+  { key: 'share', label: 'Udio u kategoriji', format: formatPercent, note: 'Udio firme u porudžbinama kategorije u posljednja 4 poteza; potez bez porudžbina nema vrijednost.' }
 ];
 
 function buildCategoryItems(company, categories) {
@@ -32,7 +32,7 @@ function CompaniesStatisticsView({ simulationId }) {
   if (record.turns.length === 0) {
     return (
       <GamePanel>
-        <EmptyState title="Jos nema statistike" message="Jos nema zavrsenih poteza sa kompanijama. Statistika se pojavljuje posle sledeceg poteza." />
+        <EmptyState title="Još nema statistike" message="Još nema završenih poteza sa kompanijama. Statistika se pojavljuje poslije sljedećeg poteza." />
       </GamePanel>
     );
   }
@@ -50,7 +50,7 @@ function CompaniesStatisticsView({ simulationId }) {
       <CompanyRankingTable companies={companies} />
       <CompanyBusinessPanel company={focused} turns={record.turns} title="Poslovanje kompanije" toolbarExtra={companySelect} />
       <StatisticsMetricPanel
-        title="Kompanije kroz vreme"
+        title="Kompanije kroz vrijeme"
         metrics={COMPANY_METRICS}
         items={companies}
         turns={record.turns}
@@ -64,7 +64,7 @@ function CompaniesStatisticsView({ simulationId }) {
         items={buildCategoryItems(focused, record.categories)}
         turns={record.turns}
         nameLabel="Kategorija"
-        emptyText="Kompanija nema porudzbina u izabranim kategorijama."
+        emptyText="Kompanija nema porudžbina u izabranim kategorijama."
         toolbarExtra={companySelect}
       />
     </>

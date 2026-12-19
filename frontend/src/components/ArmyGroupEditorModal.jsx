@@ -88,7 +88,7 @@ function ArmyGroupEditorModal({
   };
 
   return (
-    <GameModal isOpen eyebrow="Vojska" title={isEditMode ? 'Izmeni grupu/jedinicu' : 'Kreiraj novu grupu/jedinicu'} onClose={onClose} className="army-modal-card">
+    <GameModal isOpen eyebrow="Vojska" title={isEditMode ? 'Izmijeni grupu/jedinicu' : 'Kreiraj novu grupu/jedinicu'} onClose={onClose} className="army-modal-card">
 
         <form className="simulation-form" onSubmit={handleSubmit}>
           <div className="form-grid army-modal-grid">
@@ -123,7 +123,7 @@ function ArmyGroupEditorModal({
             ) : null}
 
             <label>
-              Nadredjena grupa
+              Nadređena grupa
               <select value={parentGroupId} onChange={(event) => setParentGroupId(event.target.value)} disabled={Boolean(activeBranch)}>
                 <option value="">(root nivo)</option>
                 {parentGroupOptions.map((group) => (
@@ -136,7 +136,7 @@ function ArmyGroupEditorModal({
 
             {type === 'unit' && !isEditMode ? (
               <label>
-                Broj jedinica (1-20, nazivi po sablonu sa rednim brojem)
+                Broj jedinica (1-20, nazivi po šablonu sa rednim brojem)
                 <input type="number" min={1} max={20} step={1} value={count} onChange={(event) => setCount(event.target.value)} />
               </label>
             ) : null}
@@ -155,7 +155,7 @@ function ArmyGroupEditorModal({
 
           <div className="form-actions">
             <GameButton variant="primary" type="submit" disabled={isSaving}>
-              {isSaving ? 'Cuvanje...' : isEditMode ? 'Sacuvaj izmene' : 'Kreiraj grupu'}
+              {isSaving ? 'Čuvanje...' : isEditMode ? 'Sačuvaj izmjene' : 'Kreiraj grupu'}
             </GameButton>
           </div>
         </form>

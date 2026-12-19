@@ -15,7 +15,7 @@ function buildSubdivision(record, stateId) {
 function SplitEditor({ subdivision, members, baseColor, onLayoutChange }) {
   const entries = useMemo(() => members.map((member, index) => ({
     key: memberLayoutKey(index),
-    name: member.name || `Clanica ${index + 1}`,
+    name: member.name || `Članica ${index + 1}`,
     km2: member.territoryKm2,
     groupKey: null
   })), [members]);
@@ -47,11 +47,11 @@ function ConfederationSplitMap({ simulationId, stateId, baseColor, members, onLa
   return (
     <section className="confederation-split-map">
       <div className="map-panel-header">
-        <h3>Raspored clanica na mapi</h3>
-        <span className="muted-text">Clanice dele teritoriju koju drzava trenutno drzi.</span>
+        <h3>Raspored članica na mapi</h3>
+        <span className="muted-text">Članice dele teritoriju koju država trenutno drži.</span>
       </div>
       {territorial.length === 0 ? (
-        <p className="map-panel-hint">Unesi teritoriju clanica da bi ih rasporedio na mapi.</p>
+        <p className="map-panel-hint">Unesi teritoriju članica da bi ih rasporedio na mapi.</p>
       ) : (
         <SplitEditor subdivision={subdivision} members={members} baseColor={baseColor} onLayoutChange={onLayoutChange} />
       )}

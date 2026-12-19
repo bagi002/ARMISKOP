@@ -18,20 +18,20 @@ function MapEditorScenarioGoalsCard({ target, draft, scenario, onScenarioChange 
       <header className="me-scenario-card-head">
         <div>
           <h3>{target.name}</h3>
-          <p className="ui-muted">Najvise {MAX_GOALS_PER_STATE} cilja po periodu. Vide ih urednik i GM; igraci ne.</p>
+          <p className="ui-muted">Najviše {MAX_GOALS_PER_STATE} cilja po periodu. Vide ih urednik i GM; igrači ne.</p>
         </div>
         {bands.length ? <Chip tone="gold">Raspored: {bands.length} perioda</Chip> : null}
       </header>
 
       <section className="me-goal-section">
         <h4>{bands.length ? 'Ciljevi van rasporeda' : 'Ciljevi'}</h4>
-        {bands.length ? <p className="ui-muted">Vaze samo ako nijedan period ne pokriva godinu.</p> : null}
+        {bands.length ? <p className="ui-muted">Važe samo ako nijedan period ne pokriva godinu.</p> : null}
         <MapEditorGoalList {...shared} emptyText="Nema ciljeva." />
       </section>
 
       <section className="me-goal-section">
         <h4>Raspored po godinama</h4>
-        <p className="ui-muted">Svaki period zamjenjuje ciljeve AI drzave od te godine (npr. teznja ka nezavisnosti od 1980).</p>
+        <p className="ui-muted">Svaki period zamjenjuje ciljeve AI države od te godine (npr. težnja ka nezavisnosti od 1980).</p>
         {bands.map((band, index) => (
           <div key={`band-${index}`} className="me-goal-band">
             <div className="me-goal-band-head">

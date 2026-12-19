@@ -19,7 +19,7 @@ function ArmyTransferQuickTargets({ armyId, groups, reserveGroupId, targetGroupI
   if (targets.length === 0) return null;
 
   return (
-    <div className="army-quick-targets" aria-label="Precice cilja">
+    <div className="army-quick-targets" aria-label="Prečice cilja">
       <span className="ui-muted">Brzi cilj:</span>
       {targets.map(({ group, label }) => (
         <button

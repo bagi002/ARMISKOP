@@ -43,15 +43,15 @@ function ArmyContractAllocation({
   }, [contract.id, defaultGroupId, groups, isBusy, onDone, reserveId, simulationId, submitAllocation]);
 
   return (
-    <section className={`army-contract-allocation is-${variant} is-auto-reserve`} aria-label="Raspored naoruzanja">
+    <section className={`army-contract-allocation is-${variant} is-auto-reserve`} aria-label="Raspored naoružanja">
       <div className="army-contract-allocation-body">
         <p className="army-contract-allocation-lead">
           Oprema ide u <strong>Rezervu</strong>
           {contract.quantity != null ? ` (${formatInteger(contract.quantity)} kom · ${categoryLabel(contract.category)})` : ''}.
-          Odatle je mozes rasporediti u jedinice.
+          Odatle je možeš rasporediti u jedinice.
         </p>
         {error ? <ErrorState title="Raspored nije uspio" message={error} /> : (
-          <p className="ui-muted">{isBusy ? 'Smjestanje u Rezervu…' : 'Gotovo.'}</p>
+          <p className="ui-muted">{isBusy ? 'Smještanje u Rezervu…' : 'Gotovo.'}</p>
         )}
       </div>
       {error ? (

@@ -18,11 +18,11 @@ function RelationsArchive({ record, names, cityNames, access }) {
         <GamePanel chamfered={false} eyebrow="Izvjestaj" title="Povodi za rat">
           <CasusBelliList entries={record.casusBelli} names={names} />
         </GamePanel>
-        <GamePanel chamfered={false} eyebrow="Izvjestaj" title="Zavrseni sporazumi">
+        <GamePanel chamfered={false} eyebrow="Izvjestaj" title="Završeni sporazumi">
           <TreatyList treaties={record.treaties.filter((treaty) => treaty.status !== 'active')} names={names} access={access}
-            emptyText="Nema zavrsenih sporazuma." />
+            emptyText="Nema završenih sporazuma." />
         </GamePanel>
-        <GamePanel chamfered={false} eyebrow="Izvjestaj" title="Rijesene ponude">
+        <GamePanel chamfered={false} eyebrow="Izvjestaj" title="Riješene ponude">
           <OfferList offers={record.offers.filter(closed)} names={names} cityNames={cityNames} access={access}
             emptyText="Nema rijesenih ponuda." />
           {unifications.length ? <UnificationOfferList offers={unifications} access={access} /> : null}

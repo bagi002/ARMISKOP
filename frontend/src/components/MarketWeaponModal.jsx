@@ -9,7 +9,7 @@ import { GameButton, GameModal } from './ui';
 // Forma naoruzanja sa cenom iz statistika; koristi je GM za rucno dodavanje proizvoda kompaniji (REQ-SW-173).
 function MarketWeaponModal({
   simulationId, isOpen, initialDraft, isSaving, errorMessage, onClose, onSubmit,
-  title = 'Kreiraj novo naoruzanje', submitLabel = 'Kreiraj naoruzanje', showQuantity = false, categoryOptions = null
+  title = 'Kreiraj novo naoružanje', submitLabel = 'Kreiraj naoružanje', showQuantity = false, categoryOptions = null
 }) {
   const [name, setName] = useState(initialDraft.name ?? '');
   const [quantity, setQuantity] = useState(initialDraft.quantity ?? 0);
@@ -70,13 +70,13 @@ function MarketWeaponModal({
   };
 
   return (
-    <GameModal isOpen={isOpen} eyebrow="Trziste · naoruzanje" title={title} onClose={isSaving ? undefined : onClose} size="wide" className="market-modal">
+    <GameModal isOpen={isOpen} eyebrow="Tržište · naoružanje" title={title} onClose={isSaving ? undefined : onClose} size="wide" className="market-modal">
       <form className="market-form" onSubmit={handleSubmit}>
         <section className="market-form-section">
           <h3>Osnovni podaci</h3>
           <div className="co-fields market-fields">
             <label>
-              Naziv naoruzanja
+              Naziv naoružanja
               <input
                 type="text"
                 value={name}
@@ -97,7 +97,7 @@ function MarketWeaponModal({
             </label>
             {showQuantity ? (
               <label>
-                Pocetna zaliha (kom)
+                Početna zaliha (kom)
                 <input type="number" min={0} step={1} value={quantity} onChange={(event) => setQuantity(event.target.value)} />
               </label>
             ) : null}
@@ -107,7 +107,7 @@ function MarketWeaponModal({
           <div className="market-section-header">
             <h3>Parametri</h3>
             <GameButton size="small" onClick={handleFillRecommendedValues} disabled={isSaving}>
-              Popuni srednje vrednosti
+              Popuni srednje vrijednosti
             </GameButton>
           </div>
           <div className="market-ranges-grid">
@@ -141,7 +141,7 @@ function MarketWeaponModal({
         {errorMessage ? <p className="so-note is-error">{errorMessage}</p> : null}
         <div className="co-actions">
           <GameButton type="submit" variant="primary" disabled={isSaving || quote.price === null || Boolean(quote.error)}>
-            {isSaving ? 'Cuvanje...' : submitLabel}
+            {isSaving ? 'Čuvanje...' : submitLabel}
           </GameButton>
         </div>
       </form>

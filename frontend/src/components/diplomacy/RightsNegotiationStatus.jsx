@@ -12,7 +12,7 @@ function RightsNegotiationStatus({ negotiation }) {
           poslat u potezu {createdTurn}{resolvedTurn === null ? '' : ` · odgovor u potezu ${resolvedTurn}`}
         </span>
       </p>
-      <p>Trazeno: {requested}</p>
+      <p>Traženo: {requested}</p>
       {detail ? <p className="ui-muted">{detail}</p> : null}
     </div>
   );

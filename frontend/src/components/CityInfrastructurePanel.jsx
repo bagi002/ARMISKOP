@@ -27,15 +27,15 @@ function CityInfrastructurePanel({ city, costs, stateBudget, isBusy, onInvest })
     <>
       <GamePanel className="city-panel city-infra-panel" eyebrow="Infrastruktura" title={formatInfrastructure(city.infrastructure)}>
         <div className="city-infra-stats">
-          <StatTile label="Privlacnost" value={formatMultiplier(city.infrastructureAttraction)} />
-          <StatTile label="Pad sledeceg poteza" value={`-${formatInfrastructure(decay)}`} tone="red" />
-          <StatTile label="Cena jednog poena" value={formatEur(costs.infrastructurePointCost)} />
+          <StatTile label="Privlačnost" value={formatMultiplier(city.infrastructureAttraction)} />
+          <StatTile label="Pad sljedećeg poteza" value={`-${formatInfrastructure(decay)}`} tone="red" />
+          <StatTile label="Cijena jednog poena" value={formatEur(costs.infrastructurePointCost)} />
         </div>
         <details className="city-rules">
           <summary>Kako radi infrastruktura?</summary>
           <p className="ui-muted">
-            Bolja infrastruktura (zajedno sa niskom nezaposlenoscu) privlaci vise novorodjenih stanovnika sveta. Nema gornje
-            granice, ali svaki sledeci poen je skuplji, a nivo opada {INFRASTRUCTURE_DECAY_RATE * 100}% svaki potez.
+            Bolja infrastruktura (zajedno sa niskom nezaposlenošću) privlači više novorođenih stanovnika svijeta. Nema gornje
+            granice, ali svaki sljedeći poen je skuplji, a nivo opada {INFRASTRUCTURE_DECAY_RATE * 100}% svaki potez.
           </p>
         </details>
       </GamePanel>
@@ -67,14 +67,14 @@ function CityInfrastructurePanel({ city, costs, stateBudget, isBusy, onInvest })
               <>
                 <span>
                   {formatInfrastructure(city.infrastructure)} → <strong>{formatInfrastructure(nextLevel)}</strong>
-                  <span className="ui-muted"> · privlacnost {formatMultiplier(resolveInfrastructureAttraction(nextLevel))}</span>
+                  <span className="ui-muted"> · privlačnost {formatMultiplier(resolveInfrastructureAttraction(nextLevel))}</span>
                 </span>
                 <span className={`city-action-cost ${canAfford ? '' : 'negative'}`}>
                   {formatEur(cost)}{canAfford ? '' : ` - ${shortageText('infrastructure').toLowerCase()}`}
                 </span>
               </>
             ) : (
-              <span className="city-action-cost negative">Unesi ceo broj od 1 do {maxPoints}</span>
+              <span className="city-action-cost negative">Unesi cio broj od 1 do {maxPoints}</span>
             )}
           </div>
           <GameButton variant="primary" type="submit" disabled={!isValid || !canAfford || isBusy}>

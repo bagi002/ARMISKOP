@@ -9,9 +9,9 @@ function UnTreasurySummary({ unOrganization }) {
   );
   const activeLoanCount = (unOrganization.imfLoans ?? []).filter((loan) => loan.status === 'active').length;
   const metrics = [
-    { key: 'available', label: 'Raspolozivo', value: formatRoundedCurrency(unOrganization.treasuryBudget ?? 0), hint: 'Stanje trezora', tone: 'primary' },
-    { key: 'tax', label: 'Ocekivana taksa', value: formatRoundedCurrency(expectedTaxIncome), hint: 'Sledeci potez' },
-    { key: 'loans', label: 'Aktivni MMF krediti', value: activeLoanCount, hint: 'Otvorene obaveze clanica' }
+    { key: 'available', label: 'Raspoloživo', value: formatRoundedCurrency(unOrganization.treasuryBudget ?? 0), hint: 'Stanje trezora', tone: 'primary' },
+    { key: 'tax', label: 'Očekivana taksa', value: formatRoundedCurrency(expectedTaxIncome), hint: 'Sljedeći potez' },
+    { key: 'loans', label: 'Aktivni MMF krediti', value: activeLoanCount, hint: 'Otvorene obaveze članica' }
   ];
 
   return <UnMetricsBar metrics={metrics} />;

@@ -10,8 +10,8 @@ import {
 
 const MODES = Object.freeze([
   { value: 'default', label: 'Podrazumijevano', hint: 'Pri kreiranju partije dobija jednu vojsku "Vojska <ime>".' },
-  { value: 'none', label: 'Bez vojske', hint: 'Drzava pocinje bez vojske (npr. republika u konfederaciji).' },
-  { value: 'custom', label: 'Zadate vojske', hint: 'Tacan spisak vojski sa imenima i opcionim udjelom budzeta.' }
+  { value: 'none', label: 'Bez vojske', hint: 'Država počinje bez vojske (npr. republika u konfederaciji).' },
+  { value: 'custom', label: 'Zadate vojske', hint: 'Tačan spisak vojski sa imenima i opcionim udjelom budžeta.' }
 ]);
 
 // Jedna drzava/clanica: rezim vojski i lista imena (REQ-SW-607).
@@ -24,7 +24,7 @@ function MapEditorScenarioArmyCard({ target, scenario, onScenarioChange }) {
         <div>
           <h3>{target.name}</h3>
           <p className="muted-text">
-            {target.kind === 'confederation' ? 'Konfederacija' : target.kind === 'member' ? `Clanica · ${target.confederationName}` : 'Drzava'}
+            {target.kind === 'confederation' ? 'Konfederacija' : target.kind === 'member' ? `Članica · ${target.confederationName}` : 'Država'}
           </p>
         </div>
         <label className="me-field me-scenario-mode">
@@ -53,7 +53,7 @@ function MapEditorScenarioArmyCard({ target, scenario, onScenarioChange }) {
                 />
               </label>
               <label className="me-field">
-                Udio budzeta %
+                Udio budžeta %
                 <input
                   type="number"
                   min="0"

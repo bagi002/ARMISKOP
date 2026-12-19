@@ -13,18 +13,18 @@ function GeneralBudgetCard({ budget, request }) {
   return (
     <GamePanel chamfered={false} className="army-card general-card">
       <header className="army-card-head">
-        <h2>Zahtjev za budzet</h2>
+        <h2>Zahtjev za budžet</h2>
         <strong className="army-card-head-value">{formatRoundedNumber(request.total)} EUR / potez</strong>
       </header>
       <p className="dir-hint">
-        Kasa vojske: {formatRoundedNumber(budget?.balance ?? 0)} EUR, raspolozivo posle obaveza {formatRoundedNumber(budget?.spendable ?? 0)} EUR.
-        Zahtjev se samo prikazuje; budzet raspodjeljuje vlada.
+        Kasa vojske: {formatRoundedNumber(budget?.balance ?? 0)} EUR, raspoloživo poslije obaveza {formatRoundedNumber(budget?.spendable ?? 0)} EUR.
+        Zahtjev se samo prikazuje; budžet raspodjeljuje vlada.
       </p>
       <dl className="general-budget">
         <div>
           <dt>Obavezno</dt>
           <dd>{formatRoundedNumber(request.mandatory)} EUR</dd>
-          <small>plate {formatRoundedNumber(parts.salaries ?? 0)}, odrzavanje {formatRoundedNumber(parts.upkeep ?? 0)}, rate {formatRoundedNumber(parts.installments ?? 0)}</small>
+          <small>plate {formatRoundedNumber(parts.salaries ?? 0)}, održavanje {formatRoundedNumber(parts.upkeep ?? 0)}, rate {formatRoundedNumber(parts.installments ?? 0)}</small>
         </div>
         <div>
           <dt>Popuna</dt>

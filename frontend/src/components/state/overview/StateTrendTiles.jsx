@@ -18,7 +18,7 @@ function Sparkline({ values, direction }) {
 // klik otvara sekciju pokazatelja.
 function StateTrendTiles({ trends, onOpenSection }) {
   return (
-    <section className="so-trends" aria-label="Pokazatelji drzave">
+    <section className="so-trends" aria-label="Pokazatelji države">
       {trends.map((trend) => (
         <button key={trend.key} type="button" className={`so-trend${trend.direction ? ` is-${trend.direction}` : ''}`}
           onClick={() => onOpenSection(trend.section)} title={`Otvori: ${trend.label}`}>

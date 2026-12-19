@@ -18,7 +18,7 @@ function ArmyWeaponMarketPicker({ unPurchasePolicy, selectedCategory, sortKey, w
   const start = currentPage * PAGE_SIZE;
 
   return (
-    <section className="army-purchase-catalog" aria-label="Katalog naoruzanja">
+    <section className="army-purchase-catalog" aria-label="Katalog naoružanja">
       <div className="army-purchase-filters">
         <label className="army-purchase-search"><span>Pretraga</span>
           <input ref={searchRef} type="search" value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Model ili kompanija" />
@@ -39,17 +39,17 @@ function ArmyWeaponMarketPicker({ unPurchasePolicy, selectedCategory, sortKey, w
           : visible.length ? visible.slice(start, start + PAGE_SIZE).map((weapon) => <ArmyPurchaseOfferRow key={weapon.id} weapon={weapon} timeline={timeline}
             isSelected={Number(weapon.id) === selectedWeaponId} onSelect={onSelect} />)
           : <div className="army-purchase-empty"><p>{weapons.length ? 'Nema modela za ovu pretragu.' : 'Nema ponuda u izabranoj kategoriji.'}</p>
-            {search ? <GameButton variant="ghost" onClick={() => { setSearch(''); setPage(0); }}>Ocisti pretragu</GameButton> : null}</div>}
+            {search ? <GameButton variant="ghost" onClick={() => { setSearch(''); setPage(0); }}>Očisti pretragu</GameButton> : null}</div>}
       </div>
       {!isLoading && !loadError && visible.length > 0 ? <div className="army-purchase-pagination">
         <span>{start + 1}–{Math.min(start + PAGE_SIZE, visible.length)} od {visible.length}</span>
         {pages > 1 ? <nav aria-label="Stranice modela">
           <button type="button" aria-label="Prethodna stranica modela" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>←</button>
           <span>{currentPage + 1} / {pages}</span>
-          <button type="button" aria-label="Sljedeca stranica modela" disabled={currentPage + 1 >= pages} onClick={() => setPage(currentPage + 1)}>→</button>
+          <button type="button" aria-label="Sljedeća stranica modela" disabled={currentPage + 1 >= pages} onClick={() => setPage(currentPage + 1)}>→</button>
         </nav> : null}
       </div> : null}
-      <p className="army-purchase-list-note">Cijena po komadu sa stanja, ako ga ima; inace iz proizvodnje. Klikni red za izbor.</p>
+      <p className="army-purchase-list-note">Cijena po komadu sa stanja, ako ga ima; inače iz proizvodnje. Klikni red za izbor.</p>
     </section>
   );
 }

@@ -8,7 +8,7 @@ import PeaceTerritoryMap from './map/PeaceTerritoryMap';
 import { GameButton } from './ui';
 
 
-const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomeri mapu']];
+const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomjeri mapu']];
 
 // Obnova drzave (REQ-SW-221): cetkom se biraju celije davaoca koje cine jednu povezanu celinu.
 function PeaceRestorationMapPicker({ draft, update, territoryMap, donorStateId, isBusy }) {
@@ -32,14 +32,14 @@ function PeaceRestorationMapPicker({ draft, update, territoryMap, donorStateId, 
     <div className="peace-transfer-picker">
       <PeaceMapToolbar
         groups={[
-          { label: 'Cetka', options: BRUSH_MODES, value: brushMode, onChange: setBrushMode, disabled: isBusy },
-          { label: 'Velicina', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: isBusy || brushMode === 'pan' }
+          { label: 'Četka', options: BRUSH_MODES, value: brushMode, onChange: setBrushMode, disabled: isBusy },
+          { label: 'Veličina', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: isBusy || brushMode === 'pan' }
         ]}
         canUndo={stroke.canUndo && !isBusy}
         onUndo={stroke.undo}
       >
         <GameButton variant="ghost" onClick={() => stroke.recordChange([])} disabled={isBusy || selection.length === 0}>
-          Ocisti izbor
+          Očisti izbor
         </GameButton>
       </PeaceMapToolbar>
       {!donorStateId ? <p className="so-note">Izaberi davaoca da bi birao teritoriju na mapi.</p> : null}
@@ -54,11 +54,11 @@ function PeaceRestorationMapPicker({ draft, update, territoryMap, donorStateId, 
         paint={stroke.paint}
         brushPolygons={brushOutlinePolygons(context, stroke.hoverLocals)}
         brushTone={brushMode}
-        ariaLabel="Izbor teritorije obnovljene drzave"
+        ariaLabel="Izbor teritorije obnovljene države"
       />
       <p className={`map-panel-status ${error ? 'warn' : ''}`}>
-        {error || `Izabrano ${selection.length} celija = ${formatTerritory(selection.length * context.map.cellKm2)}. `
-          + 'Prevuci preko teritorije davaoca; celije moraju ciniti jednu celinu. Shift + prevlacenje pomera mapu.'}
+        {error || `Izabrano ${selection.length} ćelija = ${formatTerritory(selection.length * context.map.cellKm2)}. `
+          + 'Prevuci preko teritorije davaoca; ćelije moraju ciniti jednu cjelinu. Shift + prevlačenje pomjera mapu.'}
       </p>
     </div>
   );

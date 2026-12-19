@@ -33,7 +33,7 @@ function StateManageTab({
           />
         ) : (
           <DashCard title="Konfederacija">
-            <p className="ui-muted">Gradove i fabrike vode republike clanice; konfederacija bira samo svoj glavni grad.</p>
+            <p className="ui-muted">Gradove i fabrike vode republike članice; konfederacija bira samo svoj glavni grad.</p>
           </DashCard>
         )}
         {canFoundCity ? (
@@ -71,18 +71,18 @@ function StateManageTab({
         ) : null}
       </div>
       <div className="state-manage-side">
-        <DashCard title={state.isConfederation ? 'Glavni grad konfederacije' : 'Glavni grad'} meta="bez troska">
+        <DashCard title={state.isConfederation ? 'Glavni grad konfederacije' : 'Glavni grad'} meta="bez troška">
           {cities.length > 1 ? (
             <StateCapitalPicker cities={cities} isBusy={busyAction === 'capital'} onChange={onChangeCapital} />
           ) : (
-            <p className="ui-muted">Drzava ima samo jedan grad, pa je on glavni grad.</p>
+            <p className="ui-muted">Država ima samo jedan grad, pa je on glavni grad.</p>
           )}
         </DashCard>
         {onEdit ? (
-          <DashCard title="Podaci drzave">
-            <p className="ui-muted">Ime, boja na mapi, tip drzave i clanice konfederacije.</p>
+          <DashCard title="Podaci države">
+            <p className="ui-muted">Ime, boja na mapi, tip države i članice konfederacije.</p>
             <GameButton onClick={onEdit} disabled={isOpeningEditor}>
-              {isOpeningEditor ? 'Učitavanje…' : '✎ Uredi drzavu'}
+              {isOpeningEditor ? 'Učitavanje…' : '✎ Uredi državu'}
             </GameButton>
           </DashCard>
         ) : null}

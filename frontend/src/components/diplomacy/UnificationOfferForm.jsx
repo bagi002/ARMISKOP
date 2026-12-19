@@ -9,19 +9,19 @@ function UnificationOfferForm({ hostName, targetName, busy, onSubmit, onCancel }
       onSubmit();
     }}>
       <p>
-        <strong>{targetName}</strong> bi se trajno spojila u drzavu <strong>{hostName}</strong>, koja je domacin.
+        <strong>{targetName}</strong> bi se trajno spojila u državu <strong>{hostName}</strong>, koja je domaćin.
       </p>
       <p className="ui-muted">
-        Prelaze teritorija, gradovi, vojske, novac, dugovi i ugovori. Stanovnici i sheme rodjenih ostaju isti.
-        Ovo nije konfederacija ni savez i ne moze se opozvati.
+        Prelaze teritorija, gradovi, vojske, novac, dugovi i ugovori. Stanovnici i sheme rođenih ostaju isti.
+        Ovo nije konfederacija ni savez i ne može se opozvati.
       </p>
       <p className="ui-muted">
         Uslovi se provjeravaju i pri prihvatanju: ista titularna nacionalnost, odnos najmanje +{UNIFICATION_MIN_RELATION},
-        bez medjusobnog rata, a drzava koja se pripaja ne smije biti u ratu. Clanica konfederacije mora prvo
-        steci nezavisnost pa tek onda ujedinjenje. Ponuda vazi {UNIFICATION_OFFER_TURNS} poteza.
+        bez međusobnog rata, a država koja se pripaja ne smije biti u ratu. Članica konfederacije mora prvo
+        steci nezavisnost pa tek onda ujedinjenje. Ponuda važi {UNIFICATION_OFFER_TURNS} poteza.
       </p>
       <div className="diplomacy-form-actions">
-        <GameButton type="submit" variant="primary" disabled={busy}>Posalji ponudu</GameButton>
+        <GameButton type="submit" variant="primary" disabled={busy}>Pošalji ponudu</GameButton>
         <GameButton onClick={onCancel}>Odustani</GameButton>
       </div>
     </form>

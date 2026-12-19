@@ -46,16 +46,16 @@ function UnMemberCard({ member, complianceRow, isBusy, onEndMembership }) {
       <div className="un-member-restrictions">
         {restrictionChips.length > 0
           ? restrictionChips.map((chip) => <span key={chip} className="un-restriction-chip">{chip}</span>)
-          : <span className="un-restriction-chip is-clear">Bez ogranicenja</span>}
+          : <span className="un-restriction-chip is-clear">Bez ograničenja</span>}
       </div>
 
       <footer className="un-member-card-actions">
         {ownsState(member.stateId) ? (
-          <UnConfirmAction label="Istupanje" confirmLabel="Potvrdi" question={`${member.stateName} napusta UN?`}
+          <UnConfirmAction label="Istupanje" confirmLabel="Potvrdi" question={`${member.stateName} napušta UN?`}
             tone="ghost" isBusy={isBusy} onConfirm={() => onEndMembership(member, 'withdrawal')} />
         ) : null}
-        <UnConfirmAction label="Iskljucenje" confirmLabel="Potvrdi"
-          question="Iskljucenje trazi vazecu rezoluciju ciljanu na clanicu."
+        <UnConfirmAction label="Isključenje" confirmLabel="Potvrdi"
+          question="Isključenje traži vazecu rezoluciju ciljanu na članicu."
           isBusy={isBusy} onConfirm={() => onEndMembership(member, 'expulsion')} />
       </footer>
     </article>

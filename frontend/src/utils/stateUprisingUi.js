@@ -3,7 +3,7 @@ import { formatPopulation } from './cityEconomyUi';
 function describeRadiusRule(rule) {
   if (!rule) return '';
   const steps = rule.steps.map((step) => `do ${formatPopulation(step.maxPopulation)} sunarodnika ${step.radius} prsten${step.radius === 1 ? '' : 'a'}`);
-  return `${steps.join(', ')}, preko toga ${rule.maxRadius} prstena (najvise ${3 * rule.maxRadius * (rule.maxRadius + 1) + 1} celija po gradu).`;
+  return `${steps.join(', ')}, preko toga ${rule.maxRadius} prstena (najviše ${3 * rule.maxRadius * (rule.maxRadius + 1) + 1} ćelija po gradu).`;
 }
 
 function summarizeTarget(target) {

@@ -4,7 +4,7 @@ import { formatTurn } from '../../utils/procurementUi';
 import { Chip, GameButton } from '../ui';
 
 function describeChange(parameter, timeline) {
-  if (parameter.source === 'initial') return 'nije menjan';
+  if (parameter.source === 'initial') return 'nije mijenjan';
   const parts = [SOURCE_LABELS[parameter.source] ?? parameter.source, formatTurn(parameter.updatedTurn, timeline)];
   if (parameter.cooldownUntil && parameter.cooldownUntil > (timeline?.turn ?? 0)) parts.push(`pauza do ${formatTurn(parameter.cooldownUntil, timeline)}`);
   return parts.join(' · ');
@@ -31,16 +31,16 @@ function buildParameterColumns({ drafts, setDraft, tiltKeys, timeline, isBusy, o
       )
     },
     {
-      key: 'value', label: 'Vrednost',
+      key: 'value', label: 'Vrijednost',
       render: (parameter) => {
         const draft = drafts[parameter.key];
         return draft ? (
           <input type="number" step={parameter.step || 'any'} min={parameter.min} max={parameter.max} value={draft.value}
-            aria-label={`Nova vrednost: ${parameter.label}`} onChange={(event) => setDraft(parameter.key, { ...draft, value: event.target.value })} />
+            aria-label={`Nova vrijednost: ${parameter.label}`} onChange={(event) => setDraft(parameter.key, { ...draft, value: event.target.value })} />
         ) : (
           <>
             <strong>{formatParameterValue(parameter.value)}</strong>
-            <span className="ui-muted procurement-subline">pocetno {formatParameterValue(parameter.initial)}</span>
+            <span className="ui-muted procurement-subline">početno {formatParameterValue(parameter.initial)}</span>
           </>
         );
       }
@@ -54,9 +54,9 @@ function buildParameterColumns({ drafts, setDraft, tiltKeys, timeline, isBusy, o
         </>
       )
     },
-    { key: 'changedBy', label: 'Menja', render: (parameter) => PARAMETER_OWNER_LABELS[parameter.changedBy] ?? parameter.changedBy },
+    { key: 'changedBy', label: 'Mijenja', render: (parameter) => PARAMETER_OWNER_LABELS[parameter.changedBy] ?? parameter.changedBy },
     {
-      key: 'lastChange', label: 'Poslednja promena',
+      key: 'lastChange', label: 'Posljednja promjena',
       render: (parameter) => {
         const draft = drafts[parameter.key];
         return draft ? (
@@ -81,7 +81,7 @@ function buildParameterColumns({ drafts, setDraft, tiltKeys, timeline, isBusy, o
       }
       return (
         <>
-          <GameButton variant="primary" onClick={() => onSave(parameter, { ...draft, value: Number(draft.value) })} disabled={isBusy || isInvalid(parameter, draft)}>Sacuvaj</GameButton>
+          <GameButton variant="primary" onClick={() => onSave(parameter, { ...draft, value: Number(draft.value) })} disabled={isBusy || isInvalid(parameter, draft)}>Sačuvaj</GameButton>
           <GameButton variant="ghost" onClick={() => setDraft(parameter.key, null)} disabled={isBusy}>Odustani</GameButton>
         </>
       );

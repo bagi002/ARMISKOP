@@ -6,7 +6,7 @@ import { DataTable } from '../ui';
 
 function formatChange(value) {
   if (value === null || value === undefined) return '-';
-  if (Math.abs(value) < 0.5) return 'bez promene';
+  if (Math.abs(value) < 0.5) return 'bez promjene';
   return `${value > 0 ? '+' : '-'}${formatEur(Math.abs(value))}`;
 }
 
@@ -33,16 +33,16 @@ function buildColumns({ ledger, kind, comparisonLabel }) {
       ) : (
         <>
           {row.label}
-          {isEstimatedItem(ledger, row.key) ? <em className="state-estimate-tag">procena</em> : null}
+          {isEstimatedItem(ledger, row.key) ? <em className="state-estimate-tag">procjena</em> : null}
         </>
       ))
     },
     { key: 'amount', label: 'Iznos', render: (row) => formatEur(row.amount) },
-    { key: 'percent', label: 'Udeo', render: (row) => formatShare(row.percent) },
+    { key: 'percent', label: 'Udio', render: (row) => formatShare(row.percent) },
     { key: 'previousAmount', label: comparisonLabel, render: (row) => (row.previousAmount === null ? '-' : formatEur(row.previousAmount)) },
     {
       key: 'change',
-      label: 'Promena',
+      label: 'Promjena',
       cellClassName: (row) => `is-${resolveChangeTone(row.change, kind)}`,
       render: (row) => formatChange(row.change)
     }

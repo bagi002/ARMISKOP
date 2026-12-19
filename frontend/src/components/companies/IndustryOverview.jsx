@@ -41,8 +41,8 @@ function IndustryOverview({ simulationId, industry, companyPath, onPolicyChanged
           {` · ${industry.companies.filter((company) => ['caution', 'crisis'].includes(company.status)).length} kompanija za praćenje`}
         </p>
         <p className="ui-muted">
-          {SIGNAL_LABELS.war}: {formatPercent(signals.war, 0)} drzava u ratu · {SIGNAL_LABELS.budget}: {formatSignedPercent(signals.budget)} ·
-          ucenje agenata {industry.policy?.learningEnabled ? 'ukljuceno' : 'iskljuceno'}
+          {SIGNAL_LABELS.war}: {formatPercent(signals.war, 0)} država u ratu · {SIGNAL_LABELS.budget}: {formatSignedPercent(signals.budget)} ·
+          učenje agenata {industry.policy?.learningEnabled ? 'uključeno' : 'isključeno'}
         </p>
       </GamePanel>
       <GamePanel title="Registar kompanija" chamfered={false}>

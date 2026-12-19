@@ -34,7 +34,7 @@ function MapEditorGoalRow({ goal, stateNames, cityHint, onChange, onRemove }) {
           onChange={(event) => onChange({ priority: Number(event.target.value) || 1 })} />
       </label>
       {goal.kind === 'unify_with' || goal.kind === 'alliance_with' ? (
-        <StateSelect label="Ciljna drzava" value={params.stateName} stateNames={stateNames} onChange={(stateName) => onChange({ params: { stateName } })} />
+        <StateSelect label="Ciljna država" value={params.stateName} stateNames={stateNames} onChange={(stateName) => onChange({ params: { stateName } })} />
       ) : null}
       {goal.kind === 'independence' ? (
         <StateSelect label="Iz konfederacije" value={params.confederationName} stateNames={stateNames} onChange={(confederationName) => setParams({ confederationName })} />
@@ -42,10 +42,10 @@ function MapEditorGoalRow({ goal, stateNames, cityHint, onChange, onRemove }) {
       {goal.kind === 'form_state' ? (
         <>
           <label className="me-field">
-            Ime nove drzave
+            Ime nove države
             <input type="text" value={params.formedStateName ?? ''} placeholder="npr. Herceg Bosna" onChange={(event) => setParams({ formedStateName: event.target.value })} />
           </label>
-          <StateSelect label="Drzava domacin" value={params.hostStateName} stateNames={stateNames} onChange={(hostStateName) => setParams({ hostStateName })} />
+          <StateSelect label="Država domaćin" value={params.hostStateName} stateNames={stateNames} onChange={(hostStateName) => setParams({ hostStateName })} />
         </>
       ) : null}
       {goal.kind === 'form_state' || goal.kind === 'control_cities' ? (

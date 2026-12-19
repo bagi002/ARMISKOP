@@ -10,9 +10,9 @@ function UnImfLoanForm({ draft, states, isBusy, onDraftChange, onSubmit }) {
   return (
     <div className="un-inline-form">
       <label>
-        Predlaze
+        Predlaže
         <select value={draft.proposerStateId} onChange={(event) => updateDraft({ proposerStateId: event.target.value })}>
-          <option value="">Izaberi drzavu</option>
+          <option value="">Izaberi državu</option>
           {states.filter((state) => ownsState(state.id)).map((state) => (
             <option key={state.id} value={state.id}>{state.name}</option>
           ))}
@@ -22,7 +22,7 @@ function UnImfLoanForm({ draft, states, isBusy, onDraftChange, onSubmit }) {
       <label>
         Korisnik kredita
         <select value={draft.toStateId} onChange={(event) => updateDraft({ toStateId: event.target.value })}>
-          <option value="">Izaberi drzavu</option>
+          <option value="">Izaberi državu</option>
           {states.map((state) => (
             <option key={state.id} value={state.id}>{state.name}</option>
           ))}
@@ -48,7 +48,7 @@ function UnImfLoanForm({ draft, states, isBusy, onDraftChange, onSubmit }) {
       </label>
 
       <GameButton variant="primary" disabled={isBusy || !draft.proposerStateId || !draft.toStateId || !draft.principalAmount} onClick={onSubmit}>
-        Sacuvaj predlog
+        Sačuvaj predlog
       </GameButton>
     </div>
   );

@@ -48,7 +48,7 @@ function StateLoansCard({ simulationId, stateId, debts, onChanged }) {
       </GamePanel>
       <GamePanel className="se-debt-panel" eyebrow="Potraživanja" title="Šta drugi otplaćuju nama" accent={receivable.length ? 'green' : 'none'} chamfered={false}>
         {receivable.length > 0
-          ? <StateDebtTable rows={receivable} counterpartLabel="Duznik" />
+          ? <StateDebtTable rows={receivable} counterpartLabel="Dužnik" />
           : <EmptyState title="Nema potraživanja" message="Niko ne duguje ovoj državi." />}
       </GamePanel>
     </div>

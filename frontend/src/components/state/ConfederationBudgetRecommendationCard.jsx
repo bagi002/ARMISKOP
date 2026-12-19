@@ -36,7 +36,7 @@ function ConfederationBudgetRecommendationCard({ simulationId, stateId }) {
   const cuts = describeKfCutChips(recommendation.kfCuts);
   const compliance = describeCompliance(recommendation);
   const meta = recommendation.active
-    ? `potez ${recommendation.createdTurn} · vazi do poteza ${recommendation.validUntilTurn}`
+    ? `potez ${recommendation.createdTurn} · važi do poteza ${recommendation.validUntilTurn}`
     : `potez ${recommendation.createdTurn} · istekla`;
 
   return (
@@ -50,11 +50,11 @@ function ConfederationBudgetRecommendationCard({ simulationId, stateId }) {
         {cuts.length
           ? cuts.map((cut) => <Chip key={cut.key} tone="gold">{cut.label}</Chip>)
           : <span className="ui-muted">ne smanjuje</span>}
-        {cuts.length ? <span className="ui-muted">vojsku zadrzava</span> : null}
+        {cuts.length ? <span className="ui-muted">vojsku zadržava</span> : null}
       </div>
       <DataTable
         className="state-econ-table budget-recommendation-table"
-        label="Preporucena raspodjela budzeta republike"
+        label="Preporučena raspodjela budžeta republike"
         columns={COLUMNS}
         rows={recommendation.rows}
         rowKey="key"

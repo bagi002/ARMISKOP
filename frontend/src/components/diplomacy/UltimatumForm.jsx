@@ -38,7 +38,7 @@ function UltimatumForm({ initialTargetId, stateId, states, options, limits, busy
   return (
     <form className="diplomacy-form" onSubmit={submit}>
       <label>
-        Drzava kojoj se salje
+        Država kojoj se šalje
         <select value={toStateId} onChange={(event) => {
           setToStateId(event.target.value);
           setCityId('');
@@ -62,9 +62,9 @@ function UltimatumForm({ initialTargetId, stateId, states, options, limits, busy
       </label>
       {demand === 'cells' ? (
         <label>
-          Broj granicnih celija (1-40)
+          Broj graničnih ćelija (1-40)
           <input type="number" min={1} max={40} value={cellCount} onChange={(event) => setCellCount(event.target.value)} />
-          {!isNeighbor ? <span className="form-message error">Drzave nemaju zajednicku granicu.</span> : null}
+          {!isNeighbor ? <span className="form-message error">Države nemaju zajedničku granicu.</span> : null}
         </label>
       ) : null}
       {demand === 'money' ? (
@@ -79,7 +79,7 @@ function UltimatumForm({ initialTargetId, stateId, states, options, limits, busy
           <select value={cityId} onChange={(event) => setCityId(event.target.value)}>
             {cities.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}
           </select>
-          {cities.length === 0 ? <span className="ui-muted">Drzava nema grad koji se moze traziti.</span> : null}
+          {cities.length === 0 ? <span className="ui-muted">Država nema grad koji se može tražiti.</span> : null}
         </label>
       ) : null}
       {demand === 'leave_alliance' ? (
@@ -88,7 +88,7 @@ function UltimatumForm({ initialTargetId, stateId, states, options, limits, busy
           <select value={allyStateId} onChange={(event) => setAllyStateId(event.target.value)}>
             {allies.map((id) => <option key={id} value={id}>{nameOf(id)}</option>)}
           </select>
-          {allies.length === 0 ? <span className="ui-muted">Drzava nema aktivan savez.</span> : null}
+          {allies.length === 0 ? <span className="ui-muted">Država nema aktivan savez.</span> : null}
         </label>
       ) : null}
       <label>
@@ -96,9 +96,9 @@ function UltimatumForm({ initialTargetId, stateId, states, options, limits, busy
         <textarea rows={2} maxLength={400} value={text} onChange={(event) => setText(event.target.value)} />
       </label>
       {denial ? <p className="form-message error" role="alert">{denial}</p> : null}
-      <p className="ui-muted">Prihvatanje izvrsava zahtjev (odnos -10); odbijanje ili istek roka daje -25 i povod za rat.</p>
+      <p className="ui-muted">Prihvatanje izvršava zahtjev (odnos -10); odbijanje ili istek roka daje -25 i povod za rat.</p>
       <div className="diplomacy-form-actions">
-        <GameButton variant="danger" type="submit" disabled={busy || !toStateId || Boolean(denial)}>Posalji ultimatum</GameButton>
+        <GameButton variant="danger" type="submit" disabled={busy || !toStateId || Boolean(denial)}>Pošalji ultimatum</GameButton>
         <GameButton onClick={onCancel}>Odustani</GameButton>
       </div>
     </form>

@@ -27,24 +27,24 @@ function MemberStanceRow({ simulationId, member, isCurrent }) {
         </Link>
         <span className="stance-member-chips">
           {control ? <Chip tone={control.tone} title={control.hint}>{control.label}</Chip> : null}
-          {member.stanceLocked ? <Chip tone="neutral" title="Stav se ne mijenja dok je clanica">Stalan stav</Chip> : null}
-          {member.seats ? <Chip tone="neutral" title="Broj glasova u konfederaciji prema snazi clanice">{describeSeats(member.seats)}</Chip> : null}
+          {member.stanceLocked ? <Chip tone="neutral" title="Stav se ne mijenja dok je članica">Stalan stav</Chip> : null}
+          {member.seats ? <Chip tone="neutral" title="Broj glasova u konfederaciji prema snazi članice">{describeSeats(member.seats)}</Chip> : null}
           {member.veto ? (
             <Chip tone={member.veto.available ? 'green' : 'neutral'}
-              title="Svaka republika jednom u dvije godine moze vetom oboriti jednu odluku konfederacije">
-              {member.veto.available ? 'Veto raspoloziv' : `Veto od poteza ${member.veto.availableFromTurn}`}
+              title="Svaka republika jednom u dvije godine može vetom oboriti jednu odluku konfederacije">
+              {member.veto.available ? 'Veto raspoloživ' : `Veto od poteza ${member.veto.availableFromTurn}`}
             </Chip>
           ) : null}
-          {isCurrent ? <Chip tone="gold">Ova drzava</Chip> : null}
+          {isCurrent ? <Chip tone="gold">Ova država</Chip> : null}
         </span>
       </div>
       <MemberStanceGauges powerBias={member.powerBias} independenceDesire={member.independenceDesire} compact />
       <dl className="stance-member-facts">
-        <div title={describeStrengthFactors(member) || 'Stanovnistvo, vojnici, prihod, teritorija, BDP i univerziteti prema ostalim clanicama'}>
+        <div title={describeStrengthFactors(member) || 'Stanovništvo, vojnici, prihod, teritorija, BDP i univerziteti prema ostalim članicama'}>
           <dt>Snaga</dt>
           <dd>
             <span>{member.strength} <small>{strength.label}</small></span>
-            <FillBar ratio={member.strength / 100} label="Snaga clanice" className="stance-strength-bar" />
+            <FillBar ratio={member.strength / 100} label="Snaga članice" className="stance-strength-bar" />
           </dd>
         </div>
         <div>
@@ -59,7 +59,7 @@ function MemberStanceRow({ simulationId, member, isCurrent }) {
         </div>
       </dl>
       {member.rights ? (
-        <ul className="stance-member-rights" aria-label={`Ogranicenja KF prema ${member.name}`}>
+        <ul className="stance-member-rights" aria-label={`Ograničenja KF prema ${member.name}`}>
           {memberRightsRows(member.rights).map((row) => (
             <li key={row.key} className={`tone-text-${row.tone}`} title={`${row.label}: ${row.value}`}>{row.short}</li>
           ))}
@@ -69,18 +69,18 @@ function MemberStanceRow({ simulationId, member, isCurrent }) {
   );
 }
 
-function ConfederationMembersStanceCard({ simulationId, stateId, record, title = 'Stav clanica' }) {
+function ConfederationMembersStanceCard({ simulationId, stateId, record, title = 'Stav članica' }) {
   if (!record?.members?.length) return null;
   const separatists = record.members.filter((member) => member.independenceDesire >= 70).length;
   return (
     <DashCard
       title={title}
-      meta={`${record.members.length} clanica · ${separatists} separatistickih · ${record.year}`}
+      meta={`${record.members.length} članica · ${separatists} separatističkih · ${record.year}`}
       className="confederation-members-stance-card"
     >
       <p className="stance-intro">
-        Poredano od najvece sklonosti odcjepljenju. Jaka separatisticka clanica dobija ustupke i mir,
-        slaba separatisticka cvrst stav, slaba lojalna stroza prava.
+        Poredano od najveće sklonosti odcjepljenju. Jaka separatistička članica dobija ustupke i mir,
+        slaba separatistička čvrst stav, slaba lojalna stroža prava.
       </p>
       <ul className="stance-member-list">
         {record.members.map((member) => (

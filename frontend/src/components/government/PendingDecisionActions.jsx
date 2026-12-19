@@ -20,7 +20,7 @@ function NumberField({ label, min, max, value, busy, onChange }) {
 
 function DeferButton({ show, busy, onDefer }) {
   if (!show || typeof onDefer !== 'function') return null;
-  return <GameButton variant="ghost" disabled={busy} onClick={onDefer}>Cekaj sljedeci potez</GameButton>;
+  return <GameButton variant="ghost" disabled={busy} onClick={onDefer}>Čekaj sljedeći potez</GameButton>;
 }
 
 // Nezavisnost republike: rat ili mirno rjesenje (prolaz i raspad jedinica su obavezni).
@@ -69,7 +69,7 @@ function RightsDemandActions({ decision, busy, onAnswer, deferButton }) {
           </>
         ) : (
           <>
-            <GameButton variant="primary" disabled={busy || !counterValid} onClick={() => onAnswer('confirm', { contributionPercent: Number(counter) })}>Posalji kontru</GameButton>
+            <GameButton variant="primary" disabled={busy || !counterValid} onClick={() => onAnswer('confirm', { contributionPercent: Number(counter) })}>Pošalji kontru</GameButton>
             <GameButton variant="ghost" disabled={busy} onClick={() => setCounter(null)}>Nazad</GameButton>
           </>
         )}
@@ -89,7 +89,7 @@ function PendingDecisionActions({ decision, busy, canEdit, onAnswer, onDefer = n
     return (
       <div className="gov-decision-actions">
         <div className="gov-decision-buttons">
-          <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>Procitano</GameButton>
+          <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>Pročitano</GameButton>
           {deferButton}
         </div>
       </div>
@@ -109,9 +109,9 @@ function PendingDecisionActions({ decision, busy, canEdit, onAnswer, onDefer = n
         <div className="gov-decision-buttons">
           <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>Glasaj za mirni razlaz</GameButton>
           <GameButton variant="danger" disabled={busy} onClick={() => onAnswer('reject')}>Glasaj za rat</GameButton>
-          <GameButton variant="ghost" disabled={busy} title="Obara mirni razlaz bez obzira na glasanje; vazi rat. Jednom u dvije godine."
+          <GameButton variant="ghost" disabled={busy} title="Obara mirni razlaz bez obzira na glasanje; važi rat. Jednom u dvije godine."
             onClick={() => onAnswer('veto', { vetoOutcome: 'peaceful' })}>Veto na mirni razlaz</GameButton>
-          <GameButton variant="ghost" disabled={busy} title="Obara rat bez obzira na glasanje; vazi mirni razlaz. Jednom u dvije godine."
+          <GameButton variant="ghost" disabled={busy} title="Obara rat bez obzira na glasanje; važi mirni razlaz. Jednom u dvije godine."
             onClick={() => onAnswer('veto', { vetoOutcome: 'war' })}>Veto na rat</GameButton>
         </div>
       </div>

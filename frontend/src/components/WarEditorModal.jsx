@@ -46,7 +46,7 @@ function WarEditorModal({ isOpen, participantOptions, isSaving, errorMessage, on
             type="text"
             value={draft.name}
             onChange={(event) => updateDraft({ name: event.target.value })}
-            placeholder="npr. Severni granicni rat"
+            placeholder="npr. Sjeverni granični rat"
             maxLength={120}
             autoFocus
             disabled={isSaving}

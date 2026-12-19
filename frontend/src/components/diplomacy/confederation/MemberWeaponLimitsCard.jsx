@@ -7,12 +7,12 @@ function MemberWeaponLimitsCard({ simulationId, stateId, members }) {
   const overview = buildWeaponLimitOverview(members, stateId);
   if (!overview.rows.length && !overview.withoutArmy.length) return null;
   return (
-    <DashCard title="Limiti po tipu naoruzanja" meta="dozvoljeno / trenutno" className="conf-card">
+    <DashCard title="Limiti po tipu naoružanja" meta="dozvoljeno / trenutno" className="conf-card">
       {overview.rows.length ? (
         <table className="conf-weapon-limits">
           <thead>
             <tr>
-              <th scope="col">Clanica</th>
+              <th scope="col">Članica</th>
               {overview.columns.map((column) => <th key={column.category} scope="col">{column.label}</th>)}
             </tr>
           </thead>
@@ -21,7 +21,7 @@ function MemberWeaponLimitsCard({ simulationId, stateId, members }) {
               <tr key={row.stateId} className={row.isCurrent ? 'is-current' : undefined}>
                 <th scope="row">
                   <Link to={`/simulations/${simulationId}/states/${row.stateId}?tab=relations&panel=confederation`}>{row.name}</Link>
-                  {row.isCurrent ? <small>Ova drzava</small> : null}
+                  {row.isCurrent ? <small>Ova država</small> : null}
                 </th>
                 {row.cells.map((cell) => (
                   <td key={cell.category} title={`${cell.label}: ${cell.hint}`}>
@@ -35,7 +35,7 @@ function MemberWeaponLimitsCard({ simulationId, stateId, members }) {
         </table>
       ) : null}
       {overview.withoutArmy.length ? (
-        <p className="conf-hint">Bez prava na vojsku i tesko naoruzanje: {overview.withoutArmy.join(', ')}.</p>
+        <p className="conf-hint">Bez prava na vojsku i teško naoružanje: {overview.withoutArmy.join(', ')}.</p>
       ) : null}
     </DashCard>
   );

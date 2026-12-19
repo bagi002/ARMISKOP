@@ -21,7 +21,7 @@ function CandidateRow({ row, post, busy, onPick }) {
       </span>
       <GameButton variant={row.isBest ? 'primary' : 'secondary'} size="small" disabled={busy} onClick={() => onPick(candidate)}>Imenuj</GameButton>
       <span className="gov-candidate-gives">
-        {post.isPremier && row.coordination ? <>Jaca sve ministre za {formatStrength(row.coordination - 1)} · </> : null}
+        {post.isPremier && row.coordination ? <>Jača sve ministre za {formatStrength(row.coordination - 1)} · </> : null}
         {row.effectText || 'ne daje bonus'}
         {!row.matching && !post.isPremier
           ? <small> Perk je za {ministryShortLabel(candidate.perkMinistry)}, ovdje daje 1/3 bonusa (u svom resoru: {perkEffectText(candidate)}).</small>
@@ -47,11 +47,11 @@ function CandidatePicker({ record, post, busy, onPick, onBack }) {
     <section className="gov-picker">
       <div className="gov-picker-head">
         <GameButton variant="ghost" size="small" onClick={onBack}>← Nazad</GameButton>
-        <input type="search" placeholder="Trazi po imenu" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Trazi kandidata" />
+        <input type="search" placeholder="Traži po imenu" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Traži kandidata" />
       </div>
-      <p className="so-note">Inzenjeri koji rade u drzavi, najjaci za ovu funkciju prvi. Bonus je pun od drugog poteza na funkciji.</p>
+      <p className="so-note">Inženjeri koji rade u državi, najjači za ovu funkciju prvi. Bonus je pun od drugog poteza na funkciji.</p>
       <ul className="gov-candidates">
-        {visible.length === 0 ? <li className="so-note">Nema kandidata: inzenjeri dolaze sa univerziteta i iz fabrika.</li> : null}
+        {visible.length === 0 ? <li className="so-note">Nema kandidata: inženjeri dolaze sa univerziteta i iz fabrika.</li> : null}
         {visible.map((row) => <CandidateRow key={row.candidate.id} row={row} post={post} busy={busy} onPick={onPick} />)}
       </ul>
     </section>

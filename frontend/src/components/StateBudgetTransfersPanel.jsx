@@ -45,9 +45,9 @@ function resolveDebtLabel(summary) {
 
 const transferColumns = [
   { key: 'createdAt', label: 'Datum', render: (transfer) => formatTransferDate(transfer.createdAt) },
-  { key: 'fromStateName', label: 'Posiljalac' },
+  { key: 'fromStateName', label: 'Pošiljalac' },
   { key: 'toStateName', label: 'Primalac' },
-  { key: 'mode', label: 'Rezim', render: (transfer) => (transfer.mode === 'credit' ? 'Kredit' : 'Bespovratno') },
+  { key: 'mode', label: 'Režim', render: (transfer) => (transfer.mode === 'credit' ? 'Kredit' : 'Bespovratno') },
   { key: 'principalAmount', label: 'Iznos', render: (transfer) => formatMoney(transfer.principalAmount) },
   {
     key: 'interestPercent',
@@ -62,7 +62,7 @@ function buildSummaryColumns(onDebtStateSelect) {
   return [
     {
       key: 'stateName',
-      label: 'Drzava',
+      label: 'Država',
       render: (summary) => (
         <button
           type="button"
@@ -76,8 +76,8 @@ function buildSummaryColumns(onDebtStateSelect) {
     },
     { key: 'totalDebt', label: 'Ukupan dug', render: (summary) => formatMoney(summary.totalDebt) },
     { key: 'activeCreditCount', label: 'Aktivni krediti', render: (summary) => Number(summary.activeCreditCount ?? 0).toLocaleString('sr-RS') },
-    { key: 'creditorCount', label: 'Broj poverilaca', render: (summary) => Number(summary.creditorCount ?? 0).toLocaleString('sr-RS') },
-    { key: 'topCreditorName', label: 'Najveci poverilac', render: resolveDebtLabel }
+    { key: 'creditorCount', label: 'Broj povjerilaca', render: (summary) => Number(summary.creditorCount ?? 0).toLocaleString('sr-RS') },
+    { key: 'topCreditorName', label: 'Najveći povjerilac', render: resolveDebtLabel }
   ];
 }
 
@@ -89,21 +89,21 @@ function StateBudgetTransfersPanel({ transfers, debtSummaries, onDebtStateSelect
   return (
     <section className="panel-card states-transfers-card">
       <div className="states-transfers-header">
-        <h3>Zaduzenja, transferi i krediti</h3>
+        <h3>Zaduženja, transferi i krediti</h3>
         <p className="ui-muted">
-          Drzave sa aktivnim dugom: <strong>{statesWithDebtCount}</strong>
+          Države sa aktivnim dugom: <strong>{statesWithDebtCount}</strong>
         </p>
       </div>
 
       {summaryRows.length === 0 ? (
-        <EmptyState title="Nema drzava" message="Nema drzava za prikaz zaduzenja." />
+        <EmptyState title="Nema država" message="Nema država za prikaz zaduženja." />
       ) : (
         <>
-          <h4 className="states-transfers-subtitle">Pregled zaduzenja po drzavama</h4>
+          <h4 className="states-transfers-subtitle">Pregled zaduženja po državama</h4>
           <DataTable
             className="states-transfers-table states-debt-summary-table"
             wrapClassName="states-transfers-table-wrap"
-            label="Pregled zaduzenja po drzavama"
+            label="Pregled zaduženja po državama"
             columns={buildSummaryColumns(onDebtStateSelect)}
             rows={summaryRows}
             rowKey="stateId"
@@ -112,7 +112,7 @@ function StateBudgetTransfersPanel({ transfers, debtSummaries, onDebtStateSelect
       )}
 
       {transferRows.length === 0 ? (
-        <EmptyState title="Nema transfera" message="Nema zabelezenih transfera budzeta." />
+        <EmptyState title="Nema transfera" message="Nema zabilježenih transfera budžeta." />
       ) : (
         <>
           <h4 className="states-transfers-subtitle">Istorija transfera i kredita</h4>

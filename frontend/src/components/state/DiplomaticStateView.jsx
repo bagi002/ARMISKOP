@@ -110,12 +110,12 @@ function DiplomaticStateView() {
             <div className="diplomatic-state-badges">
               <StateOwnerChip stateId={target.id} />
               {target.isConfederation ? <Chip tone="gold">Konfederacija</Chip> : null}
-              {target.confederationName ? <Chip tone="neutral">Clanica · {target.confederationName}</Chip> : null}
+              {target.confederationName ? <Chip tone="neutral">Članica · {target.confederationName}</Chip> : null}
               {dipState ? <span className="diplomatic-state-rep">reputacija {Math.round(Number(dipState.reputation ?? 0))}</span> : null}
             </div>
             {target.confederationId ? (
               <p className="ui-muted">
-                Clanica konfederacije{' '}
+                Članica konfederacije{' '}
                 <Link to={`/simulations/${simulationId}/states/${target.confederationId}`}>
                   {target.confederationName ?? 'konfederacija'}
                 </Link>
@@ -136,7 +136,7 @@ function DiplomaticStateView() {
       <NationalityCard
         variant="tile"
         nationalities={stateDiplomacy?.nationalities}
-        homeLabel="domaci"
+        homeLabel="domaći"
         footnote={target.isConfederation ? 'Zbir stanovništva republika članica.' : undefined}
       />
 

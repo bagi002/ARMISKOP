@@ -26,7 +26,7 @@ function BattleSurroundingsMap({ simulationId, centerCell, engagedGroupIds }) {
   if (!scene) return null;
   return (
     <GamePanel className="br-map" eyebrow="Okolina bitke" title="Mapa fronta" chamfered={false}>
-      <p className="so-note">Ucesnici su oznaceni svijetlim okvirom; crveni krug je radijus bitke.</p>
+      <p className="so-note">Učesnici su označeni svijetlim okvirom; crveni krug je radijus bitke.</p>
       <CanvasMapFrame
         scene={scene}
         fitKey={`${record.map.seed}|battle`}

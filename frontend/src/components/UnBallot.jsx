@@ -19,7 +19,7 @@ function UnBallot({ members, votes, excludedStateId = null, isBusy, onVote }) {
   const eligibleMembers = (members ?? []).filter((member) => Number(member.stateId) !== Number(excludedStateId));
 
   if (eligibleMembers.length === 0) {
-    return <p className="ui-muted">Nema clanica koje mogu glasati o ovoj odluci.</p>;
+    return <p className="ui-muted">Nema članica koje mogu glasati o ovoj odluči.</p>;
   }
 
   return (
@@ -33,7 +33,7 @@ function UnBallot({ members, votes, excludedStateId = null, isBusy, onVote }) {
               <UnAvatar name={member.stateName} size="sm" />
               <strong title={member.stateName}>{member.stateName}</strong>
             </span>
-            <span className="un-segmented" role="group" aria-label={`Glas clanice ${member.stateName}`}>
+            <span className="un-segmented" role="group" aria-label={`Glas članice ${member.stateName}`}>
               {ballotChoices.map((choice) => (
                 <button
                   key={choice.value}

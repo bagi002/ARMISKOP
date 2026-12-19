@@ -40,19 +40,19 @@ function collectAncestorIds(groups, groupId) {
 
 function resolveGroupAvailability(group, groups) {
   if (group.engagedBattleId !== null) {
-    return { selectable: false, reason: `Vec angazovana u bitci "${group.engagedBattleName}"` };
+    return { selectable: false, reason: `Već angazovana u bitci "${group.engagedBattleName}"` };
   }
 
   if (group.hasEngagedDescendant) {
-    return { selectable: false, reason: 'Sadrzi jedinicu koja je vec angazovana' };
+    return { selectable: false, reason: 'Sadrži jedinicu koja je već angazovana' };
   }
 
   if (group.totalQuantity === 0) {
-    return { selectable: false, reason: 'Nema naoruzanja' };
+    return { selectable: false, reason: 'Nema naoružanja' };
   }
 
   if (group.type === 'holding' && collectDescendantIds(groups, group.id).length === 0) {
-    return { selectable: false, reason: 'Holding bez podredjenih jedinica' };
+    return { selectable: false, reason: 'Holding bez podređenih jedinica' };
   }
 
   return { selectable: true, reason: '' };
@@ -129,7 +129,7 @@ function validateSelection(summary) {
   }
 
   if (summary.quantity === 0) {
-    return 'Izabrane jedinice nemaju nijedno sredstvo naoruzanja.';
+    return 'Izabrane jedinice nemaju nijedno sredstvo naoružanja.';
   }
 
   if (summary.groundOccupationQuantity === 0) {

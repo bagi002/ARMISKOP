@@ -17,7 +17,7 @@ function ArmyPurchaseWeaponStats({ weapon, quantity }) {
       </dl>
       {showTotal ? <p className="army-purchase-total-points">
         Za {formatRoundedNumber(quantity)} komada: <strong>{display(points * quantity)} poena</strong>
-        <span>Po specifikaciji modela. Oprema ulazi u vojsku pri isporuci.</span>
+        <span>Po specifikaciji modela. Oprema ulazi u vojsku pri isporuči.</span>
       </p> : null}
     </div>
   );

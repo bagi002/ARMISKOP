@@ -37,7 +37,7 @@ function BiasGauge({ value, compact }) {
         <Marker x={position} />
       </svg>
       {compact ? null : (
-        <div className="stance-gauge-scale is-three"><span>−50 jaca republika</span><span>0</span><span>+50 jaca KF</span></div>
+        <div className="stance-gauge-scale is-three"><span>−50 jača republika</span><span>0</span><span>+50 jača KF</span></div>
       )}
     </div>
   );
@@ -49,11 +49,11 @@ function DesireGauge({ value, compact }) {
   return (
     <div className={`stance-gauge${compact ? ' is-compact' : ''}`}>
       <div className="stance-gauge-head">
-        <span>Zelja za nezavisnoscu</span>
+        <span>Želja za nezavisnošću</span>
         <strong className={`tone-text-${info.tone}`}>{Math.round(position)}% · {info.label}</strong>
       </div>
       <svg viewBox="0 0 100 10" preserveAspectRatio="none" role="img"
-        aria-label={`Zelja za nezavisnoscu: ${Math.round(position)}% (${info.label})`}>
+        aria-label={`Želja za nezavisnošću: ${Math.round(position)}% (${info.label})`}>
         <rect className="stance-zone tone-zone-green" x="0" width={LOYAL_MAX} height="10" />
         <rect className="stance-zone tone-zone-gold" x={LOYAL_MAX} width={SEPARATIST_MIN - LOYAL_MAX} height="10" />
         <rect className="stance-zone tone-zone-red" x={SEPARATIST_MIN} width={100 - SEPARATIST_MIN} height="10" />

@@ -42,7 +42,7 @@ function TreatyOfferForm({ initialTargetId, stateId, states, limits, busy, onSub
         </select>
       </label>
       <label>
-        Druga drzava
+        Druga država
         <select value={toStateId} onChange={(event) => setToStateId(event.target.value)}>
           {targets.map((state) => <option key={state.id} value={state.id}>{state.name}</option>)}
         </select>
@@ -64,9 +64,9 @@ function TreatyOfferForm({ initialTargetId, stateId, states, limits, busy, onSub
       ) : null}
       {limits?.summary ? <p className="ui-muted">{limits.summary}</p> : null}
       {denial ? <p className="form-message error" role="alert">{denial}</p> : null}
-      <p className="ui-muted">Ponuda vazi 2 poteza; odgovor daje GM na stranici Diplomatija ili u kartici Odnosi.</p>
+      <p className="ui-muted">Ponuda važi 2 poteza; odgovor daje GM na stranici Diplomatija ili u kartici Odnosi.</p>
       <div className="diplomacy-form-actions">
-        <GameButton type="submit" disabled={busy || !toStateId || Boolean(denial)}>Posalji ponudu</GameButton>
+        <GameButton type="submit" disabled={busy || !toStateId || Boolean(denial)}>Pošalji ponudu</GameButton>
         <GameButton onClick={onCancel}>Odustani</GameButton>
       </div>
     </form>

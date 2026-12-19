@@ -12,8 +12,8 @@ function ArmyTenderAllocation({ simulationId, tender, groups, onDone, onLater, v
     quantity: tender.quantity
   };
   const lead = isDevelopment
-    ? 'Ugovor sa tendera je zakljucen; kompanija razvija model. Izaberi gdje ide naoruzanje, raspored vazi za sve isporuke.'
-    : 'Ugovor sa tendera je potpisan. Izaberi gdje ide naoruzanje; bez izbora isporuka ide u Rezervu.';
+    ? 'Ugovor sa tendera je zaključen; kompanija razvija model. Izaberi gdje ide naoružanje, raspored važi za sve isporuke.'
+    : 'Ugovor sa tendera je potpisan. Izaberi gdje ide naoružanje; bez izbora isporuka ide u Rezervu.';
 
   return (
     <ArmyContractAllocation simulationId={simulationId} contract={contract} groups={groups} variant={variant} lead={lead}

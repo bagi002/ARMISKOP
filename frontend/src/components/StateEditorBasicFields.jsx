@@ -8,7 +8,7 @@ function StateEditorBasicFields({
   return (
     <div className="form-grid modal-form-grid">
       <label>
-        Naziv drzave
+        Naziv države
         <input
           type="text"
           value={name}
@@ -20,18 +20,18 @@ function StateEditorBasicFields({
 
       {mode === 'create' ? (
         <label>
-          Tip drzave
+          Tip države
           <select value={type} onChange={(event) => onTypeChange(event.target.value)}>
-            <option value="standard">Obicna drzava</option>
+            <option value="standard">Obična država</option>
             <option value="confederation">Konfederacija</option>
           </select>
         </label>
       ) : (
         <label>
-          Tip drzave
-          <input type="text" value={isExistingConfederation ? 'Konfederacija' : 'Obicna drzava'} readOnly />
+          Tip države
+          <input type="text" value={isExistingConfederation ? 'Konfederacija' : 'Obična država'} readOnly />
           {canConvertToConfederation ? (
-            <span className="ui-muted">Pretvaranje u KF: dugme „Pretvori u konfederaciju“ na stranici drzave (rucna podjela celija).</span>
+            <span className="ui-muted">Pretvaranje u KF: dugme „Pretvori u konfederaciju“ na stranici države (ručna podjela ćelija).</span>
           ) : null}
         </label>
       )}

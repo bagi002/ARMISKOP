@@ -12,7 +12,7 @@ function AssignTerritoryCard({ simulationId, confederationStateId, members = [],
       <section className="panel-card state-assign-territory-card">
         <h3>Raspodjela teritorije</h3>
         <p className="muted-text">
-          Predaj federalne celije republici ili oduzmi teritoriju republici u federalnu kontrolu — i van
+          Predaj federalne ćelije republici ili oduzmi teritoriju republici u federalnu kontrolu — i van
           mirovnog sporazuma.
         </p>
         <GameButton variant="primary" disabled={!members.length} onClick={() => setOpen(true)}
@@ -20,7 +20,7 @@ function AssignTerritoryCard({ simulationId, confederationStateId, members = [],
           Raspodijeli teritoriju...
         </GameButton>
         {!members.length ? (
-          <p className="muted-text">Nema clanica kojima se moze dodijeliti teritorija.</p>
+          <p className="muted-text">Nema članica kojima se može dodijeliti teritorija.</p>
         ) : null}
       </section>
       {open ? (

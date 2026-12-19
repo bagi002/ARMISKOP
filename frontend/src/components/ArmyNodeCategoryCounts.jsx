@@ -13,7 +13,7 @@ function ArmyNodeCategoryCounts({ node, nodeKey, incoming }) {
         const points = Number(node.categoryPoints?.[category.value] ?? 0);
         const title = pending > 0
           ? `${category.label}: ima ${formatRoundedNumber(current)}, planirano ${formatRoundedNumber(planned)} (na putu ${formatRoundedNumber(pending)})`
-          : `${category.label}: ima ${formatRoundedNumber(current)}, nista nije naruceno`;
+          : `${category.label}: ima ${formatRoundedNumber(current)}, ništa nije naručeno`;
         const pointsTitle = `${title}; poeni ${formatRoundedNumber(points)}`;
 
         return (

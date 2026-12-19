@@ -47,7 +47,7 @@ function describeSymbol(spec) {
   const parts = [resolveUnitTypeLabel(spec.unitType), spec.level === null || spec.isReserveGroup ? null : resolveLevelNoun(spec.level, spec.unitType)];
   if (spec.states.reserve) parts.push('rezervni sastav');
   if (spec.states.battle) parts.push('u bici');
-  if (spec.states.retreat) parts.push('povlacenje');
+  if (spec.states.retreat) parts.push('povlačenje');
   if (spec.states.ai) parts.push('AI upravlja');
   if (spec.fill !== null && spec.fill !== undefined) parts.push(`popunjenost ${Math.round(spec.fill * 100)}%`);
   return parts.filter(Boolean).join(' · ');

@@ -14,13 +14,13 @@ function PeaceZoneList({ zones, nameOf, cellKm2, onShareChange, isBusy }) {
         return (
           <li key={zone.key} className={`peace-zone-item ${zone.unassignedLocals?.length ? 'unassigned' : zone.returnLocals.length > 0 ? 'return' : 'annex'}`}>
             <div>
-              <strong>{nameOf(zone.holderStateId)} drzi zemlju drzave {nameOf(zone.officialStateId)}</strong>
+              <strong>{nameOf(zone.holderStateId)} drži zemlju države {nameOf(zone.officialStateId)}</strong>
               <span className="ui-muted">
-                {formatTerritory(zone.settledLocals.length * cellKm2)}: vraca se {formatTerritory(zone.returnLocals.length * cellKm2)},
-                {' '}zadrzava {formatTerritory(zone.annexLocals.length * cellKm2)}
-                {zone.unassignedLocals?.length ? `, nerasporedjeno ${formatTerritory(zone.unassignedLocals.length * cellKm2)}` : ''}
-                {zone.isManual ? ' (rucno na mapi)' : zone.isUnassigned ? ' (ceka raspored)' : zone.isOverride ? ' (udeo zadat)' : ' (po principu)'}
-                {skipped > 0 ? ` · ${skipped} celija u bitci koja nastavlja ostaje okupirano` : ''}
+                {formatTerritory(zone.settledLocals.length * cellKm2)}: vraća se {formatTerritory(zone.returnLocals.length * cellKm2)},
+                {' '}zadržava {formatTerritory(zone.annexLocals.length * cellKm2)}
+                {zone.unassignedLocals?.length ? `, neraspoređeno ${formatTerritory(zone.unassignedLocals.length * cellKm2)}` : ''}
+                {zone.isManual ? ' (ručno na mapi)' : zone.isUnassigned ? ' (čeka raspored)' : zone.isOverride ? ' (udio zadat)' : ' (po principu)'}
+                {skipped > 0 ? ` · ${skipped} ćelija u bitci koja nastavlja ostaje okupirano` : ''}
               </span>
             </div>
             <div className="peace-zone-actions">
@@ -30,7 +30,7 @@ function PeaceZoneList({ zones, nameOf, cellKm2, onShareChange, isBusy }) {
                 max="100"
                 step="5"
                 value={percent}
-                aria-label={`Udeo vracanja zone ${nameOf(zone.holderStateId)} / ${nameOf(zone.officialStateId)}`}
+                aria-label={`Udio vraćanja zone ${nameOf(zone.holderStateId)} / ${nameOf(zone.officialStateId)}`}
                 onChange={(event) => onShareChange(zone, Number(event.target.value) / 100)}
                 disabled={isBusy}
               />

@@ -34,7 +34,7 @@ function resolveNodeChildGroups(index, node) {
 
 function resolveGroupDeleteError(group, childCount) {
   if (group.isDefault) {
-    return 'Default grupa se ne brise';
+    return 'Default grupa se ne briše';
   }
 
   if (group.type === 'holding' && childCount > 0) {
@@ -42,7 +42,7 @@ function resolveGroupDeleteError(group, childCount) {
   }
 
   if (Number(group.directTotalWeaponCount ?? 0) > 0) {
-    return group.type === 'unit' ? 'Jedinica ima naoruzanje' : 'Holding ima direktno naoruzanje';
+    return group.type === 'unit' ? 'Jedinica ima naoružanje' : 'Holding ima direktno naoružanje';
   }
 
   return '';
@@ -139,14 +139,14 @@ function resolveArmyTreeDropError(index, sourceGroupId, targetParentGroupId) {
   const sourceGroup = index.groupsById.get(Number(sourceGroupId));
 
   if (!sourceGroup) {
-    return 'Grupa ili jedinica za premestanje nije pronadjena.';
+    return 'Grupa ili jedinica za premještanje nije pronađena.';
   }
 
   const currentParentId = sourceGroup.parentGroupId === null ? null : Number(sourceGroup.parentGroupId);
   const normalizedTargetId = targetParentGroupId === null ? null : Number(targetParentGroupId);
 
   if (currentParentId === normalizedTargetId) {
-    return 'Cvor se vec nalazi na izabranom mestu.';
+    return 'Čvor se već nalazi na izabranom mjestu.';
   }
 
   if (normalizedTargetId === null) {
@@ -156,13 +156,13 @@ function resolveArmyTreeDropError(index, sourceGroupId, targetParentGroupId) {
   const targetGroup = index.groupsById.get(normalizedTargetId);
 
   if (!targetGroup) {
-    return 'Ciljna grupa nije pronadjena.';
+    return 'Ciljna grupa nije pronađena.';
   }
 
   const sourceSubtreeIds = resolveSubtreeGroupIds(index.childrenByParent, sourceGroup.id);
 
   if (sourceSubtreeIds.has(normalizedTargetId)) {
-    return 'Cvor se ne moze premestiti u sopstveno podstablo.';
+    return 'Čvor se ne može premjestiti u sopstveno podstablo.';
   }
 
   if (targetGroup.type !== 'holding') {

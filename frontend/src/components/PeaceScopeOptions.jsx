@@ -1,18 +1,18 @@
 const scopeOptions = [
   {
     key: 'partial',
-    title: 'Delimicni sporazum',
-    detail: 'Iz rata izlaze samo izabrani ucesnici. Rat se nastavlja ako obe strane i dalje imaju snage.'
+    title: 'Djelimični sporazum',
+    detail: 'Iz rata izlaze samo izabrani učesnici. Rat se nastavlja ako obe strane i dalje imaju snage.'
   },
   {
     key: 'comprehensive',
     title: 'Sveobuhvatni sporazum',
-    detail: 'Svi aktivni ucesnici izlaze i rat se odmah zavrsava mirom.'
+    detail: 'Svi aktivni učesnici izlaze i rat se odmah završava mirom.'
   },
   {
     key: 'ceasefire',
     title: 'Privremeni prekid vatre',
-    detail: 'Rat ostaje aktivan, nove bitke su blokirane, a postojeci frontovi zamrznuti do isteka.'
+    detail: 'Rat ostaje aktivan, nove bitke su blokirane, a postojeći frontovi zamrznuti do isteka.'
   }
 ];
 

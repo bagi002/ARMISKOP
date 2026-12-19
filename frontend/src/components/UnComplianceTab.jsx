@@ -16,8 +16,8 @@ function UnComplianceTab({ unOrganization }) {
     <div className="un-tab-panel un-workspace">
       <UnWorkspaceHead
         eyebrow="Nadzor"
-        title="Sprovodjenje rezolucija"
-        description="Stvarno dejstvo svih rezolucija na snazi, po svakoj aktivnoj clanici."
+        title="Sprovođenje rezolucija"
+        description="Stvarno dejstvo svih rezolucija na snazi, po svakoj aktivnoj članici."
       />
       <UnMetricsBar metrics={summarizeCompliance(complianceBoard, unOrganization.totalViolationCount)} />
 
