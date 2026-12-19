@@ -11364,7 +11364,12 @@
     je ispod. Globalne top liste (top 3 po budzetu, teritoriji, snazi i
     znanju) prikazuju se samo u GM-u. Otvorene stavke i ratovi su zajednicka
     komponenta OpenItemsList za Srediste i ekran Moja drzava. GM izgled
-    Sredista je nepromijenjen.
+    Sredista je nepromijenjen. Na Sredistu SP/MP prikaz otvorenih stavki i
+    broja aktivnih ratova razlikuje ucitavanje, uspjesan sazetak i neuspjeh.
+    Tek uspjesan sazetak bez otvorenih stavki prikazuje "Nista ne ceka".
+    Ucitavanje i neuspjeh nemaju broj nula, a greska nudi ponovno ucitavanje.
+    Osvjezavanje koristi postojeci API i dogadjaje poteza i odluka. Odgovori
+    prethodne partije, sjedista ili zahtjeva ne mogu zamijeniti trenutni prikaz.
 
 - id: REQ-SW-603
   name: Kompanije samo za pregled u SP/MP

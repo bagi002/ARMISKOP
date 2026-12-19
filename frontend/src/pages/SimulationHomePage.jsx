@@ -57,9 +57,11 @@ function SimulationHomePage() {
   }
 
   const ownedIds = isPlayer ? (multiplayer.ownedStates ?? []).map((state) => Number(state.id)) : null;
+  const { summary, summaryError, summaryLoading, reloadSummary } = headquarters;
+  const visibleSummary = summaryLoading || summaryError ? null : summary;
   const tiles = buildHeadquartersTiles(simulation.states, {
     ownedIds,
-    warCount: isPlayer ? headquarters.summary?.wars.length ?? 0 : null
+    warCount: visibleSummary ? visibleSummary.wars?.length ?? 0 : null
   });
 
   // Igrac (REQ-SW-602): prvo moja drzava, otvorene odluke, moji ratovi i Ready (u hero-u); globalne top liste
@@ -73,7 +75,8 @@ function SimulationHomePage() {
       {isPlayer ? null : <ModeGuide mode={simulation.mode} />}
       <div className={`hq-columns${isPlayer ? ' is-player' : ''}`}>
         {isPlayer ? (
-          <MyStatePanel simulation={simulation} simulationId={simulationId} summary={headquarters.summary} error={headquarters.summaryError} />
+          <MyStatePanel simulation={simulation} simulationId={simulationId} summary={visibleSummary}
+            isLoading={summaryLoading} error={summaryError} onRetry={reloadSummary} />
         ) : null}
         <DispatchFeed feed={headquarters.feed} simulationId={simulationId} />
       </div>

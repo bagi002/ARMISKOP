@@ -3,40 +3,42 @@ import { fetchLatestChronicle } from '../api/simulationChronicleApi';
 import { fetchCommandSummary } from '../api/simulationMultiplayerApi';
 import { TURN_ADVANCED_EVENT } from '../utils/chronicleUi';
 import { OPEN_ITEMS_CHANGED_EVENT } from '../utils/dispatchUi';
-import { buildDispatchFeed } from '../utils/headquartersUi';
+import { buildDispatchFeed, readCommandSummary } from '../utils/headquartersUi';
 import { readSeat } from '../utils/multiplayerSeat';
 
 // Podaci Staba (REQ-SW-584): otvorene stavke igraca i depese posljednjeg poteza.
 // Osvjezava se posle poteza i posle odgovora na depesu (da broj odluka ne ostane lazan).
 function useHeadquarters(simulationId, { withSummary }) {
-  const [summary, setSummary] = useState(null);
-  const [summaryError, setSummaryError] = useState('');
+  const [result, setResult] = useState(null);
+  const [version, setVersion] = useState(0);
   const [feed, setFeed] = useState([]);
+  const seat = withSummary && simulationId ? readSeat(simulationId) : null;
+  const scope = seat ? `${simulationId}:${seat}` : null;
 
-  const reloadSummary = useCallback(async () => {
-    if (!simulationId || !withSummary || !readSeat(simulationId)) return;
-    try {
-      const data = await fetchCommandSummary(simulationId);
-      setSummary(data);
-      setSummaryError('');
-    } catch (error) {
-      if (error?.status === 403 || error?.status === 400) {
-        setSummary(null);
-        setSummaryError('');
-        return;
-      }
-      setSummaryError(error.message);
-    }
-  }, [simulationId, withSummary]);
+  const reloadSummary = useCallback(() => setVersion((current) => current + 1), []);
 
   useEffect(() => {
-    setSummary(null);
-    setSummaryError('');
-    reloadSummary();
-  }, [reloadSummary]);
+    if (!scope) return undefined;
+    let active = true;
+    fetchCommandSummary(simulationId)
+      .then((summary) => {
+        if (active) setResult({ scope, version, summary, error: '' });
+      })
+      .catch((error) => {
+        if (!active) return;
+        const accessDenied = error?.status === 400 || error?.status === 403;
+        setResult((previous) => ({
+          scope,
+          version,
+          summary: !accessDenied && previous?.scope === scope ? previous.summary : null,
+          error: error?.message || 'Otvorene stavke trenutno nisu dostupne.'
+        }));
+      });
+    return () => { active = false; };
+  }, [scope, simulationId, version]);
 
   useEffect(() => {
-    if (!simulationId || !withSummary) return undefined;
+    if (!scope) return undefined;
     const onRefresh = (event) => {
       if (Number(event.detail?.simulationId) === Number(simulationId)) reloadSummary();
     };
@@ -46,7 +48,7 @@ function useHeadquarters(simulationId, { withSummary }) {
       globalThis.removeEventListener(TURN_ADVANCED_EVENT, onRefresh);
       globalThis.removeEventListener(OPEN_ITEMS_CHANGED_EVENT, onRefresh);
     };
-  }, [reloadSummary, simulationId, withSummary]);
+  }, [reloadSummary, scope, simulationId]);
 
   useEffect(() => {
     if (!simulationId) return undefined;
@@ -61,7 +63,7 @@ function useHeadquarters(simulationId, { withSummary }) {
     };
   }, [simulationId]);
 
-  return { summary, summaryError, feed, reloadSummary };
+  return { ...readCommandSummary(result, scope, version), feed, reloadSummary };
 }
 
 export default useHeadquarters;

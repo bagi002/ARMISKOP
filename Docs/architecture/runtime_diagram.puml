@@ -3885,7 +3885,16 @@ B584 --> F584 : partije po lastPlayedAt (mapName, players)
 F584 -> F584 : readSeat -> "Nastavi kao Ana"
 P584 -> F584 : Enter
 F584 -> B584 : GET /simulations/:id + GET multiplayer/command-summary + chronicle latest
-B584 --> F584 : drzave, counts, ratovi, depese
+F584 --> P584 : Ucitavanje otvorenih stavki; broj ratova jos nije poznat
+alt Uspjesan sazetak za trenutnu partiju i sjediste
+  B584 --> F584 : drzave, counts, ratovi, depese
+  F584 --> P584 : Stavke ili stvarno prazno stanje; prikazi broj ratova
+else Neuspjeh ucitavanja
+  B584 --> F584 : Greska
+  F584 --> P584 : Sazetak nije dostupan; Ponovi ucitavanje
+  P584 -> F584 : Ponovi ucitavanje
+  F584 -> B584 : GET multiplayer/command-summary
+end
 note over B584 : GM (bez sjedista): command-summary = prazan sazetak 200; bez igraca u seats modu = 403
 F584 --> P584 : Srediste: plocice, Moja drzava, objasnjenje moda (dok se ne zatvori)
 P584 -> F584 : dugme za potez u hero-u (HUD ga na Sredistu ne prikazuje)

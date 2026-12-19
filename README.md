@@ -106,7 +106,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ucitava, Delete brise uz potvrdu; "Nastavi kao <igrac>" kada ovaj racunar ima zapamceno sjediste), sortiran po
   posljednjem potezu; pocetna partije je "Srediste" (neutralan naziv umjesto Stab) sa dugmetom za potez u hero-u,
   panelom "Moja drzava" (odluke, predlozi, ponude, ratovi), objasnjenjem pravila moda (zatvara se jednom), depesama
-  posljednjeg poteza i top listama; igrac prvo vidi svoje drzave, a top liste su samo u GM-u (REQ-SW-602)
+  posljednjeg poteza i top listama; igrac prvo vidi svoje drzave, a top liste su samo u GM-u (REQ-SW-602).
+  Otvorene stavke na Središtu imaju posebna stanja učitavanja i greške s ponovnim pokušajem. Nakon uspješnog učitavanja, prazan red prikazuje „Ništa ne čeka“.
 - Okvir "Moje drzave" (REQ-SW-621): zaglavlje u boji drzave sa riznicom (trend prema proslom potezu), budzetom poslije
   obracuna, teritorijom i gradovima, prekidacem mojih drzava; lijeva navigacija sekcija u grupama Komanda / Drzava /
   Teritorija / Sila sa bedzevima i upozorenjima i novcem uvijek na vidiku. Precice: [ ] prethodna/sljedeca sekcija,

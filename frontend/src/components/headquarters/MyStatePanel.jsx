@@ -7,7 +7,7 @@ import OpenItemsList from './OpenItemsList';
 
 // Panel "Moja drzava" na Sredistu (REQ-SW-584, REQ-SW-613): drzave igraca vode na stranicu svoje drzave,
 // zatim otvorene stavke sa linkovima i aktivni ratovi.
-function MyStatePanel({ simulation, simulationId, summary, error }) {
+function MyStatePanel({ simulation, simulationId, summary, isLoading, error, onRetry }) {
   const multiplayer = useMultiplayer();
   const ownedIds = (multiplayer.ownedStates ?? []).map((state) => Number(state.id));
   const rows = buildOwnedStateRows(simulation.states, ownedIds, simulationId);
@@ -15,7 +15,6 @@ function MyStatePanel({ simulation, simulationId, summary, error }) {
 
   return (
     <GamePanel className="hq-my-state" data-tour={TOUR.hqMyState} eyebrow={summary ? `${openCount} otvorenih stavki` : 'Moja drzava'} title={rows.length > 1 ? 'Moje drzave' : 'Moja drzava'} accent="gold">
-      {error ? <p className="form-message error" role="alert">{error}</p> : null}
       {rows.length === 0 ? <EmptyState title="Bez drzave" message="Ovaj igrac jos ne vodi nijednu drzavu." /> : (
         <ul className="hq-state-list">
           {rows.map((row) => (
@@ -31,7 +30,7 @@ function MyStatePanel({ simulation, simulationId, summary, error }) {
           ))}
         </ul>
       )}
-      <OpenItemsList summary={summary} simulationId={simulationId} />
+      <OpenItemsList summary={summary} isLoading={isLoading} error={error} onRetry={onRetry} simulationId={simulationId} />
     </GamePanel>
   );
 }
