@@ -1544,7 +1544,7 @@ component "shared/movement\n(unitSpeedPolicy, hexPathfinding A*, territoryAccess
 component "Backend kretanje\n(movement/: movementRelationsRepository, unitPositionRepository,\norderTargetResolver, unitOrderRepository, movementTurnRepository;\nmodels/movementTurnModel + auto-povratak sa zabranjene teritorije)" as Movement349
 component "Servisi i API\n(mapUnitsService.buildVisibleMapUnits, movementActionService,\nsimulationMovementController: order, base-city)" as MovementApi347
 component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, mapAirSelectionUi REQ-SW-1000,\nMapUnitPanel, MapUnitContextMenu, unitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
-component "Zona odgovornosti REQ-SW-1246\n(shared/map zoneGrowth + responsibilityZones,\nmapResponsibilityZoneUi, useResponsibilityZone, responsibilityZonePainter;\nKF: celije clanica, Issue #660;\nblaga sjenka, bez samostalnih bataljona, Issue #665;\nnezavisne zone kopnenih i vazdusnih, Issue #672)" as ResponsibilityZone1246
+component "Zona odgovornosti REQ-SW-1246\n(shared/map zoneGrowth + responsibilityZones,\nmapResponsibilityZoneUi, useResponsibilityZone, responsibilityZonePainter;\nKF: celije clanica, Issue #660;\nblaga sjenka, bez samostalnih bataljona, Issue #665;\nnezavisne zone kopnenih, vazdusnih i samostalnih PVO, Issue #672/#678)" as ResponsibilityZone1246
 component "MapCityMobilizeActions\n(panel grada: bataljon u izabranom gradu;\nREQ-SW-1280, REQ-SW-1281, Issue #659)" as MapMobilize659
 MovementUi351 ..> ResponsibilityZone1246
 ResponsibilityZone1246 ..> Renderer335 : options.zone
