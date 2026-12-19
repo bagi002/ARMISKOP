@@ -17270,5 +17270,6 @@
     Issue #515. U modu mape Nacionalnosti (REQ-SW-691) legenda uz svaku nacionalnost prikazuje površinu u km²
     izračunatu kao broj ćelija te nacionalnosti puta površina ćelije mape (map.cellKm2), a ne sam broj ćelija.
     buildLegendEntries prima cellKm2 (useMapScene prosljeđuje record.map.cellKm2), pa je mjera ista kao u
-    prikazu Države, gdje km² dolazi iz territoryKm2. Nacionalnosti bez ćelija se ne prikazuju. Prikazi Države i
-    Konfederacije se ne mijenjaju.
+    prikazu Države, gdje km² dolazi iz territoryKm2. Ako cellKm2 nedostaje ili nije pozitivan broj (stare mape),
+    koristi se podrazumijevana površina ćelije MAP_CELL_KM2, bez NaN i bez pražnjenja legende. Nacionalnosti bez
+    ćelija se ne prikazuju. Prikazi Države i Konfederacije se ne mijenjaju.

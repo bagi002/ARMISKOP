@@ -10,6 +10,15 @@ test('legenda Nacionalnosti mnozi broj celija povrsinom celije', () => {
   assert.deepEqual(entries.map((entry) => [entry.key, entry.name, entry.km2]), [['n1', 'Srbi', 95700], ['n2', 'Hrvati', 300]]);
 });
 
+test('legenda Nacionalnosti bez cellKm2 (stara mapa) koristi podrazumijevanu povrsinu celije, bez NaN', () => {
+  const nationalities = [{ id: 1, name: 'Srbi', color: '#aa0000' }];
+  const counts = new Map([['n1', 4]]);
+  for (const cellKm2 of [undefined, null, 0, 'x']) {
+    const entries = buildLegendEntries([], 'nationalities', nationalities, counts, cellKm2);
+    assert.deepEqual(entries.map((entry) => entry.km2), [400]);
+  }
+});
+
 test('prikaz Drzave i dalje uzima territoryKm2', () => {
   const states = [
     { id: 1, name: 'Alfa', color: '#111111', territoryKm2: 95700, isConfederation: false, confederationName: null },

@@ -1,3 +1,4 @@
+import { MAP_CELL_KM2 } from '../../../shared/map/constants.js';
 import { applyBattleProgress, createDomainContext, createHexGrid } from './mapEngine.js';
 import { buildNationalityAndCityOwners } from './mapNationalityOwners.js';
 import { buildOwnerGeometry, buildSilhouettePath, resolveCellsViewBox } from './mapRenderGeometry.js';
@@ -60,12 +61,14 @@ function buildSimulationMapModel({
 }
 
 // U modu Nacionalnosti km2 = broj celija x povrsina celije, ista mjera kao territoryKm2 drzava (REQ-SW-1020).
-function buildLegendEntries(states, mode, nationalities = [], cellCountByOwner = null, cellKm2 = 0) {
+// Bez validnog cellKm2 koristi se MAP_CELL_KM2, inace bi filter km2 > 0 ispraznio legendu.
+function buildLegendEntries(states, mode, nationalities = [], cellCountByOwner = null, cellKm2 = MAP_CELL_KM2) {
   if (mode === 'nationalities') {
+    const areaPerCell = Number(cellKm2) > 0 ? Number(cellKm2) : MAP_CELL_KM2;
     return (nationalities ?? [])
       .map((entry, index) => {
         const key = `n${entry.id}`;
-        const km2 = (cellCountByOwner?.get(key) ?? 0) * (Number(cellKm2) || 0);
+        const km2 = (cellCountByOwner?.get(key) ?? 0) * areaPerCell;
         return {
           key,
           name: entry.name,
