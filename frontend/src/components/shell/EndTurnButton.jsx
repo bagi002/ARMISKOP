@@ -2,8 +2,7 @@ import { useEffect } from 'react';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import useReadyToggle from '../../hooks/useReadyToggle';
 import useShortcutMode from '../../hooks/useShortcutMode';
-import { isEndTurnKey } from '../../utils/gameShellUi';
-import { isTypingEvent } from '../../utils/keyboardTargetUi';
+import { isEndTurnEvent } from '../../utils/gameShellUi';
 import { GAME_DRAWER_SELECTOR, MODAL_DIALOG_SELECTOR } from '../../utils/drawerFocusUi';
 import { resolveTurnControl } from '../../utils/turnControlUi';
 import { GameButton } from '../ui';
@@ -21,16 +20,8 @@ function EndTurnButton() {
 
   useEffect(() => {
     const onKey = (event) => {
-      const target = event.target;
-      if (!isEndTurnKey({
-        key: event.key,
-        targetTag: target?.tagName,
-        isEditable: isTypingEvent(event),
-        hasOpenDialog: Boolean(document.querySelector(`${MODAL_DIALOG_SELECTOR}, ${GAME_DRAWER_SELECTOR}`)),
-        hasModifier: event.ctrlKey || event.altKey || event.metaKey,
-        isRepeat: event.repeat,
-        allowSpace: shortcutMode === 'single'
-      })) return;
+      const hasOpenDialog = Boolean(document.querySelector(`${MODAL_DIALOG_SELECTOR}, ${GAME_DRAWER_SELECTOR}`));
+      if (!isEndTurnEvent(event, { hasOpenDialog, allowSpace: shortcutMode === 'single' })) return;
       event.preventDefault();
       if (canEnd) ready.markReady();
     };

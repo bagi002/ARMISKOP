@@ -3862,7 +3862,10 @@ participant "POST /multiplayer/ready" as Ready580
 participant "multiplayerTurnService" as Turn580
 Player580 -> Provider580 : otvara SP partiju
 Provider580 -> Provider580 : resolveAutoSeat -> claimSeat(force) -> writeSeat (bez pickera; greska: REQ-SW-962)
-Player580 -> End580 : klik ili Enter / razmak
+opt fokus je na redu tabele ili drugoj kontroli (REQ-SW-1184)
+  Player580 -> Player580 : Enter bira ili otvara red (preventDefault); isEndTurnEvent = false, potez se ne salje
+end
+Player580 -> End580 : klik ili Enter / razmak na praznoj radnoj povrsini
 End580 -> Ready580 : ready jedinog igraca
 Ready580 -> Turn580 : svi spremni -> loadDefaultBattleRounds -> executeSimulationNextTurnRecord
 Turn580 --> End580 : status sa novim potezom

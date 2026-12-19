@@ -10914,6 +10914,17 @@
     Dopuna REQ-SW-583: automatsko sjediste se zauzima i na backendu (force).
     Greška zauzimanja i mjesto koje je preuzeo drugi računar: REQ-SW-962.
 
+- id: REQ-SW-1184
+  name: Prečica poteza ne reaguje na taster koji je obradila kontrola
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #557. Enter ili razmak koji je već obradila fokusirana kontrola (red tabele koji se bira ili otvara, pločica
+    grada, kartica inženjera) ne završava potez i ne šalje spremnost. Isto važi za kontrole koje nisu nativno dugme ili
+    link, a imaju ulogu kontrole (npr. grad na mapi). Provjera je zajednička (isEndTurnEvent): događaj sa
+    preventDefault, uloga cilja, kucanje u polje, otvoren prozor, modifikator i zadržan taster isključuju prečicu.
+    Enter ili razmak na praznoj radnoj površini i dugme "Završi potez" rade kao ranije (REQ-SW-580).
+
 - id: REQ-SW-581
   name: GM multiplayer - regresija i oznaka igraca uz drzavu
   status: In Review

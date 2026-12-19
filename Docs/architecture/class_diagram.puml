@@ -10410,6 +10410,7 @@ class SinglePlayerUi580 <<module>> {
   +listOwnedStates(ownership, player)
   +isForeignArmy(armyId)
   +isEndTurnKey({ key, targetTag, ... })
+  +isEndTurnEvent(event, { hasOpenDialog, allowSpace }): obradjen dogadjaj i uloga kontrole ne zavrsavaju potez (REQ-SW-1184)
 }
 class MultiplayerReadyButton <<React>>
 TurnControl572 --> EndTurnButton580 : autoSeat
@@ -10420,6 +10421,8 @@ OwnedEntityRoute229 --> SinglePlayerUi580 : tudja vojska
 MultiplayerReadyButton --> ReadinessSummary953
 MultiplayerReadyButton --> TurnControlUi953
 EndTurnButton580 --> TurnControlUi953
+EndTurnButton580 --> SinglePlayerUi580 : isEndTurnEvent
+DataTableRow620 ..> EndTurnButton580 : preventDefault na redu (REQ-SW-1184)
 
 
 ' REQ-SW-581: GM multiplayer - oznaka igraca uz drzavu
