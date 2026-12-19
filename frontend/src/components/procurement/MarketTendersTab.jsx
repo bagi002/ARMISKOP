@@ -13,8 +13,8 @@ const FORM_ID = 'market-tender-form';
 // Kartica „Tenderi“ na vojnom marketu (REQ-SW-292) kao lista i detalj (REQ-SW-1050, REQ-SW-1052): filter U toku /
 // Završeni sa brojem, lista tendera, izabrani tender ispod liste i forma "Raspiši tender" na zahtjev. Poslije
 // raspisivanja, otkaza i rasporeda fokus ide na naslov detalja, jer dugme sa kojeg je radnja krenula nestaje.
-function MarketTendersTab({ simulationId, buyerStateId, armies, timeline, onChanged }) {
-  const { tenders, isLoading, loadError, error, failedKey, busyKey, reload, create, award, cancel } = useTenders(simulationId, buyerStateId, onChanged);
+function TenderWorkspace({ simulationId, buyerStateId, armies, timeline, tenderRecord }) {
+  const { tenders, isLoading, loadError, error, failedKey, busyKey, reload, create, award, cancel } = tenderRecord;
   const [filter, setFilter] = useState('active');
   const [selectedId, setSelectedId] = useState(null);
   const [isFormOpen, setFormOpen] = useState(false);
@@ -99,6 +99,13 @@ function MarketTendersTab({ simulationId, buyerStateId, armies, timeline, onChan
       <TenderAllocationModal simulationId={simulationId} contract={allocationContract} onClose={closeAllocation} />
     </section>
   );
+}
+
+// REQ-SW-1203: forma, nacrt, vojska i izabrani tender važe za jednog kupca, pa promjena kupca otvara čist prikaz. Podaci i
+// radnje su iznad njega: ishod radnje započete za prethodnog kupca ne dira novi prikaz, a povratak na njega je vidi.
+function MarketTendersTab({ onChanged, ...props }) {
+  const tenderRecord = useTenders(props.simulationId, props.buyerStateId, onChanged);
+  return <TenderWorkspace key={props.buyerStateId} {...props} tenderRecord={tenderRecord} />;
 }
 
 export default MarketTendersTab;

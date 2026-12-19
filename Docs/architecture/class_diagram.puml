@@ -14015,6 +14015,18 @@ MarketCommandHead --> MarketScreenUi1050 : cinjenice kupca
 MarketScreenUi1050 --> TenderScreenUi1050 : statusi, filteri, izbor
 MarketTendersTab --> TenderList1050
 MarketTendersTab --> UseTenders1052
+class UseOwnedRecord1203 <<hook>> {
+  +useOwnedRecord(load, key, refreshKey) : data, isLoading, error, reload
+  +key : vlasnik podatka (partija + kupac ili vojska)
+  +reload : uvijek trenutni vlasnik, vazi samo posljednji odgovor
+}
+class TenderWorkspace1203 <<React>> {
+  +key = buyerStateId : forma, nacrt, vojska i izabrani tender jednog kupca
+}
+MarketTendersTab *-- TenderWorkspace1203
+UseTenders1052 --> UseOwnedRecord1203 : tenderi; stanje radnje po kupcu
+useProcurementMarket ..> UseOwnedRecord1203 : ponude, pregovori, pregled
+useArmyContracts ..> UseOwnedRecord1203 : ugovori vojske
 MarketTendersTab --> MarketScreenUi1050 : filter, izbor tendera
 TenderCard --> ProcurementDetailHead1050
 NegotiationPanel --> ProcurementDetailHead1050

@@ -1,28 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
 import { fetchContracts } from '../api/simulationProcurementApi';
+import useOwnedRecord from './useOwnedRecord';
 
-// Ugovori jedne vojske (REQ-SW-180); reloadKey osvezava listu kada se vojska ponovo ucita (npr. posle potpisa).
+const NO_CONTRACTS = Object.freeze([]);
+
+// Ugovori jedne vojske (REQ-SW-180, REQ-SW-1203); reloadKey osvezava listu kada se vojska ponovo ucita (npr. posle potpisa).
 function useArmyContracts(simulationId, armyId, reloadKey) {
-  const [contracts, setContracts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  const reload = useCallback(async () => {
-    try {
-      setError('');
-      setContracts((await fetchContracts(simulationId, { armyId })) ?? []);
-    } catch (loadError) {
-      setError(loadError.message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [simulationId, armyId]);
-
-  useEffect(() => {
-    reload();
-  }, [reload, reloadKey]);
-
-  return { contracts, isLoading, error, reload };
+  const { data, isLoading, error, reload } = useOwnedRecord(
+    () => fetchContracts(simulationId, { armyId }), `${simulationId}:${armyId}`, reloadKey
+  );
+  return { contracts: data ?? NO_CONTRACTS, isLoading, error, reload };
 }
 
 export default useArmyContracts;
