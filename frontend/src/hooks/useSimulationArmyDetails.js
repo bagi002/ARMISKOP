@@ -11,7 +11,7 @@ import useWeaponModernizationPresets from './useWeaponModernizationPresets';
 const CLOSED_GROUP_MODAL = Object.freeze({ isOpen: false, mode: 'create', targetGroup: null });
 
 function useSimulationArmyDetails(simulationId, armyId) {
-  const { army, error, isLoading, setArmy, setSimulation, simulation } = useArmyDetailsLoader(simulationId, armyId);
+  const { army, error, isLoading, reload, setArmy, setSimulation, simulation } = useArmyDetailsLoader(simulationId, armyId);
   const { clearNotice, notice, showNotice } = useArmyNotice();
   const [isSaving, setIsSaving] = useState(false);
   const [modalError, setModalError] = useState('');
@@ -138,6 +138,7 @@ function useSimulationArmyDetails(simulationId, armyId) {
     modernizeStack,
     notice,
     parentGroupOptions,
+    reload,
     retireStack,
     setArmyTransferStack,
     setGroupArmyTransferGroup,

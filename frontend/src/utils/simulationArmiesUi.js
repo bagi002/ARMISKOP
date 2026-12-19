@@ -38,19 +38,19 @@ function validateArmyDraft(draft, existingArmies = []) {
   return '';
 }
 
-// Kolone liste vojski (REQ-SW-588) za DataTable: sve se sortiraju, brojevi desno.
+// Kolone liste vojski (REQ-SW-588, REQ-SW-957) za DataTable: sve se sortiraju, ime je zaglavlje reda, brojevi tabularno desno.
 const ARMY_TABLE_COLUMNS = Object.freeze([
-  { key: 'name', label: 'Vojska', sortable: true },
-  { key: 'stateName', label: 'Drzava', sortable: true, sortValue: (army) => resolveArmiesSortableValue(army, 'stateName') },
-  { key: 'points', label: 'Poeni', sortable: true, align: 'right' },
-  { key: 'activeSoldiers', label: 'Aktivni vojnici', sortable: true, align: 'right' },
-  { key: 'formationSoldiers', label: 'Rez. sastav', sortable: true, align: 'right' },
-  { key: 'armoredVehicleCount', label: 'Oklopna', sortable: true, align: 'right' },
-  { key: 'artilleryCount', label: 'Artiljerija', sortable: true, align: 'right' },
-  { key: 'tankCount', label: 'Tenkovi', sortable: true, align: 'right' },
-  { key: 'pvoCount', label: 'PVO', sortable: true, align: 'right' },
-  { key: 'helicopterCount', label: 'Helikopteri', sortable: true, align: 'right' },
-  { key: 'airplaneCount', label: 'Avioni', sortable: true, align: 'right' }
+  { key: 'name', label: 'Vojska', sortable: true, rowHeader: true, longText: true },
+  { key: 'stateName', label: 'Država', sortable: true, longText: true, sortValue: (army) => resolveArmiesSortableValue(army, 'stateName') },
+  { key: 'points', label: 'Poeni', sortable: true, numeric: true },
+  { key: 'activeSoldiers', label: 'Aktivni vojnici', sortable: true, numeric: true },
+  { key: 'formationSoldiers', label: 'Rez. sastav', sortable: true, numeric: true, title: 'Vojnici jedinica u rezervnom sastavu' },
+  { key: 'armoredVehicleCount', label: 'Oklopna', sortable: true, numeric: true },
+  { key: 'artilleryCount', label: 'Artiljerija', sortable: true, numeric: true },
+  { key: 'tankCount', label: 'Tenkovi', sortable: true, numeric: true },
+  { key: 'pvoCount', label: 'PVO', sortable: true, numeric: true },
+  { key: 'helicopterCount', label: 'Helikopteri', sortable: true, numeric: true },
+  { key: 'airplaneCount', label: 'Avioni', sortable: true, numeric: true }
 ]);
 
 function summarizeArmies(armies) {

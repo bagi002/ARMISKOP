@@ -10,13 +10,13 @@ const VISIBLE_UNITS = 6;
 function ArmyUnitsCard({ units, onOpenUnit, onOpenStructure }) {
   const action = <GameButton variant="ghost" onClick={onOpenStructure}>Raspored →</GameButton>;
   return (
-    <GamePanel chamfered={false} className="army-card">
+    <GamePanel className="army-card">
       <header className="army-card-head">
         <h2>Jedinice</h2>
         <span className="ui-muted">{units.length} ukupno · po poenima</span>
         <div className="army-card-head-action">{action}</div>
       </header>
-      {units.length === 0 ? <p className="ui-muted">Vojska jos nema jedinica.</p> : (
+      {units.length === 0 ? <p className="ui-muted">Vojska još nema jedinica.</p> : (
         <ul className="army-unit-list">
           {units.slice(0, VISIBLE_UNITS).map((unit) => {
             const badge = resolveFormationBadge(unit);

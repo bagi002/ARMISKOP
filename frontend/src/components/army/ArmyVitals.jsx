@@ -36,23 +36,23 @@ function ArmyVitals({ army, commandCenter, incoming, onOpenView }) {
   return (
     <section className="army-vitals" aria-label="Glavni pokazatelji vojske">
       <Vital icon="armies" label="Borbeni poeni" value={formatRoundedNumber(army.points ?? 0)}
-        hint={strongest ? `najvise ${strongest.label.toLowerCase()} (${formatRoundedNumber(strongest.share)}%)` : 'bez naoruzanja u jedinicama'}
-        title="Otvori naoruzanje cele vojske, sve kategorije" onClick={() => onOpenView('weapons', { node: ARMY_ROOT_NODE_ID, cat: ALL_CATEGORIES })} />
-      <Vital icon="list" label="Naoruzanje" value={`${formatRoundedNumber(army.totalWeaponCount ?? 0)} kom`}
+        hint={strongest ? `najviše ${strongest.label.toLowerCase()} (${formatRoundedNumber(strongest.share)}%)` : 'bez naoružanja u jedinicama'}
+        title="Otvori naoružanje cijele vojske, sve kategorije" onClick={() => onOpenView('weapons', { node: ARMY_ROOT_NODE_ID, cat: ALL_CATEGORIES })} />
+      <Vital icon="list" label="Naoružanje" value={`${formatRoundedNumber(army.totalWeaponCount ?? 0)} kom`}
         hint={`${formatRoundedNumber(typeCount)} tipova${incomingTotal > 0 ? ` · +${formatRoundedNumber(incomingTotal)} na putu` : ''}`}
         hintTone={incomingTotal > 0 ? 'positive' : ''}
-        title="Otvori naoruzanje cele vojske" onClick={() => openRoot('weapons')} />
+        title="Otvori naoružanje cijele vojske" onClick={() => openRoot('weapons')} />
       <Vital icon="statistics" label="Popunjenost jedinica" value={formatFillPercent(formation?.fillRatio ?? null)}
         hint={resolveFillHint(formation)} hintTone={formation && formation.missing > 0 ? 'negative' : ''}
         tone={formation && formation.fillRatio !== null && formation.fillRatio < 0.6 ? 'warn' : ''}
         gauge={formation && formation.fillRatio !== null ? <ArmyFillRing fillRatio={formation.fillRatio} /> : null}
-        title="Otvori formaciju cele vojske" onClick={() => openRoot('weapons')} />
+        title="Otvori formaciju cijele vojske" onClick={() => openRoot('weapons')} />
       <Vital icon="people" label="Ljudstvo" value={formatRoundedNumber(army.personnel ?? 0)}
-        hint={`${formatRoundedNumber(army.soldiers ?? 0)} sa puskom`}
+        hint={`${formatRoundedNumber(army.soldiers ?? 0)} sa puškom`}
         title="Otvori raspored" onClick={() => openRoot('structure')} />
-      <Vital icon="coins" label="Troskovi / potez" value={`${formatRoundedNumber(costs.total)} EUR`}
+      <Vital icon="coins" label="Troškovi / potez" value={`${formatRoundedNumber(costs.total)} EUR`}
         hint={describeTurnCosts(costs)}
-        title="Plate, odrzavanje i rate; detalji su u kartici Troskovi po potezu ispod" />
+        title="Plate, održavanje i rate; detalji su u kartici Troškovi po potezu ispod" />
     </section>
   );
 }

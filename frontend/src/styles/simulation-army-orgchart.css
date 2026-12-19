@@ -1,9 +1,6 @@
 .armyv3-chart-card {
   display: grid;
   gap: 0.75rem;
-  background:
-    radial-gradient(circle at top right, color-mix(in srgb, var(--ui-moss) 16%, transparent), transparent 48%),
-    linear-gradient(145deg, color-mix(in srgb, var(--ui-bg-raised) 94%, transparent), color-mix(in srgb, var(--ui-bg-raised) 95%, transparent));
 }
 
 .armyv3-chart-head {
@@ -42,11 +39,8 @@
 }
 
 .armyv3-chart-scroll {
-  border: 1px solid color-mix(in srgb, var(--ui-moss) 40%, transparent);
-  border-radius: 0.75rem;
-  background:
-    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--ui-moss) 18%, transparent), transparent 60%),
-    linear-gradient(160deg, color-mix(in srgb, var(--ui-bg-raised) 90%, transparent), color-mix(in srgb, var(--ui-bg-raised) 86%, transparent));
+  border: 1px solid var(--ui-line);
+  background: var(--ui-bg-raised);
   padding: 0.8rem 0.6rem 5.5rem;
   overflow: auto;
   min-height: 300px;

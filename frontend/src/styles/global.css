@@ -48,6 +48,7 @@
 @import './army-page-overview.css';
 @import './army-page-weapons.css';
 @import './army-page-node.css';
+@import './army-command.css';
 @import './simulation-army-conversion.css';
 @import './simulation-army-purchase.css';
 @import './simulation-market.css';

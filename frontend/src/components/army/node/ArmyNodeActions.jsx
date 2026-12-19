@@ -34,14 +34,14 @@ function ArmyNodeActions({
       key: 'convert',
       icon: '⇅',
       label: isHolding ? 'Pretvori u jedinicu' : 'Pretvori u holding',
-      description: isHolding ? 'Naoruzanje podstabla se upija, podcvorovi se brisu' : 'Naoruzanje se rasporedjuje u nove jedinice',
+      description: isHolding ? 'Naoružanje podstabla se upija, podčvorovi se brišu' : 'Naoružanje se raspoređuje u nove jedinice',
       onClick: () => onConvertGroup(node)
     },
     {
       key: 'army',
       icon: '➜',
       label: 'Prebaci u drugu vojsku',
-      description: 'Ceo cvor sa podstablom i naoruzanjem',
+      description: 'Cijeli čvor sa podstablom i naoružanjem',
       disabledReason: resolveGroupTransferBlockReason(node, index.groups),
       onClick: () => onGroupArmyTransfer(node)
     },
@@ -53,7 +53,7 @@ function ArmyNodeActions({
         key: 'disband',
         icon: '⚑',
         label: 'Raspusti jedinicu',
-        description: 'Ljudstvo se demobilise, naoruzanje ide u Rezervu',
+        description: 'Ljudstvo se demobiliše, naoružanje ide u Rezervu',
         tone: 'is-danger',
         onClick: () => onDisbandUnit?.(node)
       }
@@ -61,8 +61,8 @@ function ArmyNodeActions({
     {
       key: 'delete',
       icon: '✕',
-      label: 'Obrisi cvor',
-      description: 'Brise se samo prazan cvor',
+      label: 'Obriši čvor',
+      description: 'Briše se samo prazan čvor',
       tone: 'is-danger',
       disabledReason: resolveGroupDeleteError(node, childGroups.length),
       onClick: () => onDeleteGroup(node)
@@ -72,7 +72,7 @@ function ArmyNodeActions({
   return (
     <div className="army-node-actions">
       {extraAction}
-      <GameButton variant="ghost" title="Naziv (sablon), nadredjena grupa, tip i ljudstvo" onClick={() => onEditGroup(node)}>✎ Izmeni</GameButton>
+      <GameButton variant="ghost" title="Naziv (šablon), nadređena grupa, tip i ljudstvo" onClick={() => onEditGroup(node)}>✎ Izmijeni</GameButton>
       {isHolding ? (
         <GameButton variant="ghost" disabled={!canAddChild} title={canAddChild ? 'Nova grupa ili jedinica ispod ove' : 'Najvise 4 nivoa ispod vojske'} onClick={() => onCreateChild(node)}>
           + Podgrupa
@@ -84,7 +84,7 @@ function ArmyNodeActions({
         </GameButton>
       ) : null}
       <ArmyConsolidateWeaponsButton node={node} isSaving={isSaving} onConsolidateWeapons={onConsolidateWeapons} />
-      <ArmyActionMenu label="Jos" items={menuItems} />
+      <ArmyActionMenu label="Još" items={menuItems} />
       {node.locationName ? <GameButton variant="ghost" to={`/simulations/${simulationId}/map?unit=${node.id}`}>Na mapi</GameButton> : null}
       {isUnit && onTransferFromReserve ? (
         <ArmyNodeReserveTransfer unit={node} reserveStacks={commandCenter.reserveStacks ?? []} onPick={onTransferFromReserve} />

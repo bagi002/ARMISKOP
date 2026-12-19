@@ -89,8 +89,13 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Vojska u stilu igre (REQ-SW-588, REQ-SW-626): lista vojski kao sortabilna tabela sa sazetkom; dosije vojske
   (ArmyBanner) u boji drzave sa popunom, bitkom i GameTabs. Pregled ima pokazatelje i listu "Sta fali" (jedinice
   ispod 70% popune, istroseno/zastarjelo oruzje). Sema cuva NATO oznake uz traku popune i oznake U bitci / Na mapi;
-  detalj cvora i oruzja je bocni GameModal. Tabela oruzja ima jedan meni Akcije po redu; modali transfera, MOD,
+  detalj oruzja je bocni GameModal. Tabela oruzja ima jedan meni Akcije po redu; modali transfera, MOD,
   povlacenja i konverzije imaju pregled posljedice. Kupovina/tenderi nisu dirani. Potvrde idu kroz ConfirmDialog.
+- **Vojske u varijanti Štab** (REQ-SW-957): spisak „Moje vojske“ / „Sve vojske“ sa filterom Moje/Sve i brojem,
+  tabelom kao glavnim panelom i stanjima učitavanja, greške (Pokušaj ponovo) i praznog spiska. Detalj ima putanju
+  „Moje vojske › ime“, „Nazad na mapu“ kada se došlo sa mape i „Naruči naoružanje“. Na kartici Raspored je desno
+  stalni panel „Izabrana jedinica“ (desni klik ili „Detalji“ ga fokusira); „Otvori u rasporedu vojske“ sa mape
+  otvara baš tu jedinicu. Nabavke imaju filter Aktivne / Završene i otkazane i ponovni pokušaj.
 - Dosije drzave i grada (REQ-SW-587): zaglavlje sa trakom u boji drzave i StatTile plocicama, GameTabs; tabele Gradovi
   i Fabrike sortiraju klikom na zaglavlje, prvi klik bira red, a drugi (ili Enter) otvara grad
 - Mapa kao glavni ekran (REQ-SW-586): mapa puni prostor partije; traka alata, legenda i paneli (jedinica, drzava, grad)

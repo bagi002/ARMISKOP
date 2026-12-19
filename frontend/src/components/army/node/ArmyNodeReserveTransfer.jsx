@@ -14,7 +14,7 @@ function ArmyNodeReserveTransfer({ unit, reserveStacks, onPick }) {
 
   return (
     <>
-      <GameButton variant="primary" disabled={!hasStacks} title={hasStacks ? 'Prebaci naoruzanje iz Rezerve u ovu jedinicu' : 'Rezerva je prazna'} onClick={() => setIsOpen(true)}>
+      <GameButton variant="primary" disabled={!hasStacks} title={hasStacks ? 'Prebaci naoružanje iz Rezerve u ovu jedinicu' : 'Rezerva je prazna'} onClick={() => setIsOpen(true)}>
         Prebaci iz Rezerve
       </GameButton>
       {isOpen ? (

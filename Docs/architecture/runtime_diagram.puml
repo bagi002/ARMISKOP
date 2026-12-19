@@ -3410,7 +3410,7 @@ end
 ' REQ-SW-502: Raspored preko celog prostora, upravljanje cvorom desnim klikom
 group REQ-SW-502 upravljanje cvorom
   Frontend -> Frontend : ArmyOrgChart onContextMenu -> onNodeMenu(nodeId)
-  Frontend -> Frontend : ArmyStructureView: selectNode + ArmyNodePopup (GameModal side)
+  Frontend -> Frontend : ArmyStructureView: selectNode + fokus na ArmySelectedUnitPanel (REQ-SW-957; ranije GameModal side)
   Frontend -> Frontend : side backdrop pointer-events none -> pod-kartice klikabilne
   Frontend -> Frontend : useDragScroll pan; window pointerup/cancel/blur cisti capture
   Frontend -> Frontend : army action modali zadrzavaju onClose i dok isSaving
@@ -6239,5 +6239,29 @@ View457 -> Panel457 : otvori sazetak, fokus na panel
 Player457 -> Panel457 : Esc
 Panel457 --> Toolbar457 : zatvori panel, fokus nazad na "Pronađi"
 Player457 -> Finder457 : Esc (dok je lista otvorena) zatvara samo pretragu
+
+
+== REQ-SW-957: spisak i detalj vojske u varijanti Stab ==
+actor "Igrac" as P957
+participant "SimulationArmiesPage" as List957
+participant "SimulationArmyDetailsPage" as Detail957
+participant "ArmyStructureView" as Struct957
+P957 -> List957 : Moje vojske (/armies?mine=1)
+alt greska ucitavanja
+  List957 --> P957 : ViewState greska + "Pokusaj ponovo"
+  P957 -> List957 : reload()
+end
+List957 --> P957 : naslov, filter Moje/Sve sa brojem, pokazatelji, tabela (glavni panel)
+P957 -> List957 : klik bira, drugi klik / Enter otvara (samo svoju vojsku u SP/MP)
+List957 -> Detail957 : /armies/:armyId
+Detail957 --> P957 : putanja "Moje vojske > ime", zaglavlje, pod-kartice
+P957 -> Detail957 : /armies/:id?view=structure&node=N (i "Otvori u rasporedu vojske" sa mape)
+Detail957 -> Struct957 : dijagram + panel Izabrana jedinica (cvor N)
+P957 -> Struct957 : desni klik / Detalji
+Struct957 -> Struct957 : selectNode + fokus na panel
+P957 -> Struct957 : Naoruzanje jedinice / plocica kategorije
+Struct957 -> Detail957 : ?view=weapons&node=N(&cat=) (cuva ?from=)
+P957 -> Detail957 : Nazad na mapu
+Detail957 --> P957 : /map?selection=... (resolveMapReturnPath, #456)
 
 @enduml

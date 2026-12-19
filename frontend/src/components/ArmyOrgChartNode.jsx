@@ -58,7 +58,7 @@ function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop, o
           type="button"
           className="armyv3-node-select"
           aria-pressed={isSelected}
-          title="Klik bira cvor, desni klik otvara upravljanje cvorom, dvoklik otvara naoruzanje, prevlacenje premesta"
+          title="Klik bira čvor, desni klik ga otvara u panelu izabrane jedinice, dvoklik otvara naoružanje, prevlačenje premješta"
           onClick={() => selectNode(groupId)}
           onDoubleClick={onOpenNode ? () => onOpenNode(groupId) : undefined}
           onContextMenu={onNodeMenu ? (event) => {
@@ -119,7 +119,7 @@ function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop, o
             aria-expanded={isExpanded}
             onClick={() => toggleGroup(groupId)}
           >
-            {isExpanded ? `− Skupi (${childGroups.length})` : `+ Prikazi podredjene (${childGroups.length})`}
+            {isExpanded ? `− Skupi (${childGroups.length})` : `+ Prikaži podređene (${childGroups.length})`}
           </button>
         ) : null}
       </article>

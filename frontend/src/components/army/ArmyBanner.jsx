@@ -1,55 +1,68 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useMultiplayer } from '../../context/MultiplayerContext';
 import ArmyDeleteAction from '../ArmyDeleteAction';
 import ArmyNameEditor from '../ArmyNameEditor';
-import DossierHeader from '../dossier/DossierHeader';
 import StateOwnerChip from '../StateOwnerChip';
 import ArmyBaseCitySelect from './ArmyBaseCitySelect';
-import { GameButton, Chip } from '../ui';
 import ArmyFillBar from './ArmyFillBar';
+import { Chip, GameButton } from '../ui';
 import { buildNodeFormation } from '../../utils/armyNodeFormationUi';
 import { resolveArmyEngagements } from '../../utils/armyReviewUi';
 import { statePath } from '../../utils/cityEconomyUi';
 import { buildArmyHeaderTiles } from '../../utils/armyDossierUi';
-import { DEFAULT_STATE_COLOR, resolveStateInitials } from '../../utils/stateOverviewUi';
+import { resolveArmyCrumb, resolveArmyMapLink } from '../../utils/armyScreenUi';
+import { DEFAULT_STATE_COLOR } from '../../utils/stateOverviewUi';
 
-// Dosije vojske u boji drzave vlasnika (REQ-SW-482, REQ-SW-588): ime (promjena imena), drzava, baza,
-// novac, sastav i ljudstvo kao StatTile, brisanje prazne vojske i glavna akcija "Naruci naoruzanje".
-function ArmyBanner({ army, simulation, simulationId, holdingCount, unitCount, commandCenter, onOpenAddWeapon }) {
+// Zaglavlje vojske u varijanti Štab (REQ-SW-482, REQ-SW-588, REQ-SW-957): putanja "Moje vojske › ime", ime sa
+// promjenom (REQ-SW-460), država vlasnik, stanje bitke, popunjenost i bazni grad, povratak na mapu (?from=, #456),
+// glavna radnja "Naruči naoružanje" i sažeti pokazatelji vojske. Partija, datum i budžet države su u HUD-u.
+function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter, onOpenAddWeapon }) {
+  const [searchParams] = useSearchParams();
+  const { usesSeats } = useMultiplayer();
+  const [name, setName] = useState(army.name);
+  const crumb = resolveArmyCrumb(simulationId, { usesSeats });
+  const mapLink = resolveArmyMapLink(searchParams, simulationId, army.hasMap);
   const formation = buildNodeFormation(commandCenter?.index, commandCenter?.rootNode);
   const battles = resolveArmyEngagements(army.groups);
-  const links = (
-    <>
-      <Link to={`/simulations/${simulationId}/armies`}>Vojske</Link>
-      <Link to={statePath(simulationId, army.stateId)}>Drzava</Link>
-      {army.hasMap ? <Link to={`/simulations/${simulationId}/map`}>Mapa</Link> : null}
-    </>
-  );
-  const relation = (
-    <>
-      <span>Vojska drzave <Link to={statePath(simulationId, army.stateId)}>{army.stateName}</Link></span>
-      <StateOwnerChip stateId={army.stateId} />
-      <Chip tone={battles ? 'red' : 'green'}>{battles ? `U bitci · ${battles}` : 'Van bitke'}</Chip>
-      <ArmyFillBar ratio={formation?.fillRatio} className="army-banner-fill" />
-      <ArmyBaseCitySelect army={army} simulationId={simulationId} />
-    </>
-  );
-  const actions = (
-    <>
-      <ArmyDeleteAction army={army} simulationId={simulationId} />
-      <GameButton variant="primary" onClick={onOpenAddWeapon}>Naruci naoruzanje</GameButton>
-    </>
-  );
+  const facts = buildArmyHeaderTiles(army, { holdingCount, unitCount });
+
   return (
-    <DossierHeader
-      color={army.stateColor || DEFAULT_STATE_COLOR}
-      emblem={resolveStateInitials(army.name)}
-      eyebrow={`${simulation?.name ?? ''} · Dosije vojske`}
-      titleSlot={<ArmyNameEditor key={army.id} army={army} simulationId={simulationId} />}
-      relation={relation}
-      links={links}
-      actions={actions}
-      tiles={buildArmyHeaderTiles(army, { holdingCount, unitCount })}
-    />
+    <header className="army-head" style={{ '--army-state-color': army.stateColor || DEFAULT_STATE_COLOR }}>
+      <nav className="army-crumbs" aria-label="Putanja">
+        <Link to={crumb.to}>{crumb.label}</Link>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">{name}</span>
+      </nav>
+      <div className="army-head-identity">
+        <div className="army-head-title">
+          <ArmyNameEditor key={army.id} army={army} simulationId={simulationId} onRenamed={setName} />
+          <div className="army-head-relation">
+            <span className="army-head-state">
+              <span className="army-head-state-mark" aria-hidden="true" />
+              Država <Link to={statePath(simulationId, army.stateId)}>{army.stateName}</Link>
+            </span>
+            <StateOwnerChip stateId={army.stateId} />
+            <Chip tone={battles ? 'red' : 'green'}>{battles ? `U bitci · ${battles}` : 'Van bitke'}</Chip>
+            <ArmyFillBar ratio={formation?.fillRatio} className="army-banner-fill" />
+            <ArmyBaseCitySelect army={army} simulationId={simulationId} />
+          </div>
+        </div>
+        <div className="army-head-actions">
+          {mapLink ? <GameButton size="small" variant="secondary" to={mapLink.to}>{mapLink.label}</GameButton> : null}
+          <ArmyDeleteAction army={army} simulationId={simulationId} />
+          <GameButton variant="primary" onClick={onOpenAddWeapon}>Naruči naoružanje</GameButton>
+        </div>
+      </div>
+      <dl className="army-head-facts">
+        {facts.map((fact) => (
+          <div key={fact.key} className={fact.tone === 'red' ? 'is-negative' : undefined}>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}{fact.hint ? <small>{fact.hint}</small> : null}</dd>
+          </div>
+        ))}
+      </dl>
+    </header>
   );
 }
 

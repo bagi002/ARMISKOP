@@ -1,47 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { EmptyState, LoadingState, GameButton } from '../components/ui';
-import { createSimulationArmy, fetchSimulationById } from '../api/simulationsApi';
+import { ViewState } from '../components/ui';
+import { createSimulationArmy } from '../api/simulationsApi';
 import SimulationArmiesView from '../components/SimulationArmiesView';
+import useSimulationArmies from '../hooks/useSimulationArmies';
 import { validateArmyDraft } from '../utils/simulationArmiesUi';
 
+// Spisak vojski (REQ-SW-588, REQ-SW-957): učitavanje i greška sa ponovnim pokušajem kroz ViewState;
+// prazan spisak je u tabeli, jer i tada ostaje "Kreiraj vojsku".
 function SimulationArmiesPage() {
   const navigate = useNavigate();
   const { simulationId } = useParams();
-  const [simulation, setSimulation] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { simulation, setSimulation, isLoading, error, reload } = useSimulationArmies(simulationId);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [modalError, setModalError] = useState('');
-
-  useEffect(() => {
-    let isActive = true;
-
-    async function loadSimulation() {
-      try {
-        const response = await fetchSimulationById(simulationId);
-
-        if (isActive) {
-          setSimulation(response);
-        }
-      } catch (loadError) {
-        if (isActive) {
-          setError(loadError.message);
-        }
-      } finally {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadSimulation();
-
-    return () => {
-      isActive = false;
-    };
-  }, [simulationId]);
 
   // Boja drzave za kolonu "Drzava"; sortiranje radi DataTable (REQ-SW-588).
   const armies = useMemo(() => {
@@ -74,30 +47,26 @@ function SimulationArmiesPage() {
     }
   };
 
-  if (isLoading) return <LoadingState message="Ucitavanje vojski..." />;
-
-  if (error || !simulation) {
-    return (
-      <EmptyState title="Vojske nisu dostupne" message={error || 'Doslo je do greske prilikom ucitavanja podataka.'}
-        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
-    );
-  }
-
   return (
-    <SimulationArmiesView
-      simulation={simulation}
-      armies={armies}
-      isCreateModalOpen={isCreateModalOpen}
-      isSaving={isSaving}
-      modalError={modalError}
-      onArmyOpen={(army) => navigate(`/simulations/${simulationId}/armies/${army.id}`)}
-      onOpenCreate={() => {
-        setModalError('');
-        setIsCreateModalOpen(true);
-      }}
-      onCloseCreate={closeCreateModal}
-      onCreateSubmit={handleCreateSubmit}
-    />
+    <ViewState isLoading={isLoading} error={error} hasData={Boolean(simulation)} isEmpty={!simulation} onRetry={reload}
+      loadingMessage="Učitavanje vojski…" errorTitle="Vojske nisu dostupne">
+      {() => (
+        <SimulationArmiesView
+          simulation={simulation}
+          armies={armies}
+          isCreateModalOpen={isCreateModalOpen}
+          isSaving={isSaving}
+          modalError={modalError}
+          onArmyOpen={(army) => navigate(`/simulations/${simulationId}/armies/${army.id}`)}
+          onOpenCreate={() => {
+            setModalError('');
+            setIsCreateModalOpen(true);
+          }}
+          onCloseCreate={closeCreateModal}
+          onCreateSubmit={handleCreateSubmit}
+        />
+      )}
+    </ViewState>
   );
 }
 

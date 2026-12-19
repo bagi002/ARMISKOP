@@ -9,14 +9,14 @@ import { sortRows } from '../../frontend/src/utils/uiKit.js';
 test('zaglavlje vojske: budzet (crveno u minusu) ili troskovi po potezu, sastav, ljudstvo i moc', () => {
   const withBudget = Object.fromEntries(buildArmyHeaderTiles({ budget: { balance: -500, spendable: 0 }, personnel: 1200, points: 340 }, { holdingCount: 2, unitCount: 5 })
     .map((tile) => [tile.key, tile]));
-  assert.equal(withBudget.money.label, 'Budzet vojske');
+  assert.equal(withBudget.money.label, 'Budžet vojske');
   assert.equal(withBudget.money.tone, 'red');
   assert.equal(withBudget.money.trend, 'down');
   assert.equal(withBudget.structure.value, '5 jedinica');
   assert.equal(withBudget.structure.hint, '2 grupa');
   assert.match(withBudget.points.value, /BP$/);
   const noBudget = buildArmyHeaderTiles({ budget: null, groups: [], weaponStacks: [] });
-  assert.equal(noBudget[0].label, 'Troskovi / potez');
+  assert.equal(noBudget[0].label, 'Troškovi / potez');
   assert.match(noBudget[0].value, /EUR$/);
 });
 

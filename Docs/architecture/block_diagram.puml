@@ -2672,7 +2672,7 @@ StatsKit631 --> ChronArchive631
 
 ' REQ-SW-626: stranica armije
 component "ArmyBanner / ArmyVitals / ArmyAttentionCard\n(popuna, bitke, Sta fali; UI kit)" as ArmyReview626
-component "ArmyOrgChart / ArmyNodePopup\n(NATO, popuna; GameModal side uvijek zatvoriv)" as ArmyStructure626
+component "ArmyOrgChart / ArmySelectedUnitPanel\n(NATO, popuna; izabrana jedinica uz dijagram, REQ-SW-957)" as ArmyStructure626
 component "ArmyWeaponStackTable / ArmyActionMenu\n(jedan meni reda; zabrane akcija)" as ArmyWeapons626
 component "ArmyModalFooter\n(potvrda forme, odustajanje, busy)" as ArmyFooter626
 Army588 --> ArmyReview626
@@ -3763,4 +3763,18 @@ AlliedUi936 --> AlliedService936 : izbor saveznika, slanje i povratak
 AlliedService936 --> AlliedRepo936 : jedinica, primalac i komandant
 AlliedService936 --> AlliedReturn939 : ručni povratak
 AlliedReturn939 --> AlliedRepo936 : povratak i ishod
+
+' REQ-SW-957: spisak i detalj vojske u varijanti Stab (#477)
+component "SimulationArmiesPage + useSimulationArmies\n(ViewState: ucitavanje, greska + Pokusaj ponovo)" as ArmiesPage957
+component "SimulationArmiesView\n(Oruzane snage: Moje vojske / Sve vojske / Vojske,\nfilter Moje/Sve sa brojem, tabela kao glavni panel)" as ArmiesView957
+component "ArmyBanner\n(putanja Moje vojske > ime, drzava, bitka, popuna, bazni grad,\nNazad na mapu (?from=) / Otvori mapu, Naruci naoruzanje, sazeti pokazatelji)" as ArmyHead957
+component "ArmyStructureView\n(dijagram = glavni panel + ArmySelectedUnitPanel)" as ArmyStructure957
+component "armyScreenUi\n(naslov spiska, filter, putanja, povratak na mapu)" as ArmyScreenUi957
+ArmiesPage957 --> ArmiesView957
+ArmiesView957 --> ArmyScreenUi957
+ArmyHead957 --> ArmyScreenUi957
+component "mapReturnContext" as MapReturn957
+ArmyHead957 ..> MapReturn957 : resolveMapReturnPath (#456)
+ArmyStructure957 ..> ArmyHead957 : ?view=structure&node= (i sa mape, REQ-SW-955)
+
 @enduml

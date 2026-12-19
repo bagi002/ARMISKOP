@@ -30,7 +30,7 @@ function ArmyWeaponStackTable({ categoryStacks, groupNameById, hideReadiness = f
     <DataTable
       className="armies-table armyv3-stack-table"
       wrapClassName="armies-table-wrap armyv3-stack-table-wrap"
-      label="Tipovi naoruzanja"
+      label="Tipovi naoružanja"
       columns={columns}
       rows={categoryStacks}
       selectedKey={selectedStackId}

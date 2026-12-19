@@ -19,9 +19,9 @@ import { summarizeArmyContracts } from '../utils/armyProcurementUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { timelineFromSimulation } from '../utils/procurementUi';
 
-// Stranica vojske: baner, lepljiva navigacija i pod-kartice Pregled / Raspored / Naoruzanje / Nabavke /
-// General. Pod-kartica, kategorija i izabrani cvor su u URL-u (?view=, ?cat=, ?node=)
-// (REQ-SW-271, REQ-SW-401, REQ-SW-482, REQ-SW-485).
+// Stranica vojske u varijanti Štab: zaglavlje sa putanjom, lepljiva navigacija i pod-kartice Pregled / Raspored /
+// Naoruzanje / Nabavke / General. Pod-kartica, kategorija i izabrani cvor su u URL-u (?view=, ?cat=, ?node=), a ostali
+// parametri (npr. ?from= povratak na mapu) ostaju (REQ-SW-271, REQ-SW-401, REQ-SW-482, REQ-SW-485, REQ-SW-957).
 function SimulationArmyDetailsView(props) {
   const { army, simulation, simulationId, groupNameById, conversionGroup, isSaving } = props;
   const [searchParams, setSearchParams] = useSearchParams();
@@ -78,16 +78,16 @@ function SimulationArmyDetailsView(props) {
     onRetire: props.onOpenRetire
   };
   const badges = {
-    weapons: { text: formatRoundedNumber(army.totalWeaponCount ?? 0), title: 'Komada naoruzanja' },
+    weapons: { text: formatRoundedNumber(army.totalWeaponCount ?? 0), title: 'Komada naoružanja' },
     procurement: contractSummary.openCount > 0
-      ? { text: String(contractSummary.openCount), title: 'Aktivni ugovori', alert: contractSummary.overdue > 0 ? 'Ima dospelih neplacenih rata' : '' }
+      ? { text: String(contractSummary.openCount), title: 'Aktivni ugovori', alert: contractSummary.overdue > 0 ? 'Ima dospjelih neplaćenih rata' : '' }
       : null
   };
 
   return (
     <div className="simulation-home-layout">
       <div className="simulation-main-content armyv3-page">
-        <ArmyBanner commandCenter={commandCenter} army={army} simulation={simulation} simulationId={simulationId} holdingCount={holdingCount} unitCount={army.groups.length - holdingCount} onOpenAddWeapon={props.onOpenAddWeapon} />
+        <ArmyBanner commandCenter={commandCenter} army={army} simulationId={simulationId} holdingCount={holdingCount} unitCount={army.groups.length - holdingCount} onOpenAddWeapon={props.onOpenAddWeapon} />
         <ArmyViewNav view={view} badges={badges} onChange={openView} />
 
         {view === 'overview' ? (

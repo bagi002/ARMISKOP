@@ -15,7 +15,7 @@ function turnsFrom(turn, currentTurn) {
 function describeTender(tender, currentTurn) {
   if (tender.status === 'open') {
     const offered = tender.bids.filter((bid) => bid.status === 'offered').length;
-    return `Ceka izbor ponude (${offered} ponuda): Naruci naoruzanje -> Raspisi tender. Bez izbora, posle poteza se bira najbolja.`;
+    return `Čeka izbor ponude (${offered} ponuda): Naruči naoružanje -> Raspiši tender. Bez izbora, poslije poteza se bira najbolja.`;
   }
   const bid = tender.bids.find((entry) => entry.id === tender.awardedBidId);
   if (!bid) return 'Kompanija razvija model.';
