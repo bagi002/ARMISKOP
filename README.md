@@ -145,6 +145,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Pregled "Moje drzave" (REQ-SW-622): komandni pult poteza - jedna lista "Odluke i upozorenja" (hitno prvo, svaka
   stavka sa jednom akcijom), "Novac ovog obracuna" (budzet + stize - placa se = poslije, trake po kategoriji), pet
   pokazatelja sa trendom i linijom posljednjih poteza, mini mapa moje teritorije i ratovi i odnosi.
+- Registri država i gradova pamte pretragu, filtere i sortiranje u adresi. Link iz dosijea vraća na prethodni spisak,
+  a iz grada otvorenog preko sekcije **Narod** vraća na izabrani grad za univerzitet.
 - Ekonomija "Moje drzave" (REQ-SW-623): pokazatelji obracuna, upozorenje o manjku i cetiri teme - Tok novca (sta stize
   i sta se placa po kategoriji, prihodi i rashodi po godinama, knjiga), Budzeti (klizaci, pregled izmjena prije
   cuvanja, prenos u modalu), Dugovi i krediti, Obaveze; konfederacija ima i temu Konfederacija.

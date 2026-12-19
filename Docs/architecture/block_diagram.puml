@@ -3808,4 +3808,13 @@ Library960 --> LibraryDetail960
 LibraryDetail960 --> LibraryUi960
 LibraryUi960 --> DB : GET /simulations, GET /maps, GET /maps/:id
 
+
+package "Atlas registri država i gradova (#475)" {
+  component "Registri /states i /cities" as AtlasRegisters475
+  component "DataTable i oznake pristupa" as AtlasTable475
+  component "URL pretraga, filteri, redoslijed i povratak" as AtlasUrl475
+  AtlasRegisters475 --> AtlasTable475
+  AtlasRegisters475 --> AtlasUrl475
+  AtlasUrl475 --> AtlasTable475
+}
 @enduml

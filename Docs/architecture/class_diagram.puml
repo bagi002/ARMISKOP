@@ -13628,4 +13628,18 @@ UseSavedGames960 ..> SimulationsApi : fetchSimulations(), deleteSimulation(id)
 UseSavedGames960 ..> MapController578 : GET /api/maps (poslije spiska)
 UseScenarioCatalog960 ..> MapController578 : GET /api/maps, duplicate, delete
 
+
+class AtlasDirectoryUi475 <<UI module>> {
+  +matchesDirectoryQuery(query, names)
+  +readDirectoryOrder(params, columns, fallback)
+  +updateDirectoryOrder(params, current, key)
+}
+class AtlasReturnPath475 <<UI module>> {
+  +resolveDirectoryReturnPath(params, simulationId, directory)
+  +resolvePeopleReturnPath(params, simulationId, stateId)
+}
+class AtlasTables475 <<React>>
+class AtlasDetails475 <<React>>
+AtlasTables475 --> AtlasDirectoryUi475
+AtlasDetails475 --> AtlasReturnPath475
 @enduml

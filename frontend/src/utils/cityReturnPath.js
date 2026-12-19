@@ -20,9 +20,23 @@ function resolveStateReturnPath(searchParams, simulationId, stateId, cityId) {
   const prefix = `/simulations/${simulationId}/states/${stateId}?`;
   if (!value || !value.startsWith(prefix)) return null;
   const params = new URLSearchParams(value.slice(prefix.length));
+  if (params.get('tab') === 'people') return null;
   params.set('tab', 'cities');
   params.set('city', String(cityId));
   return `${prefix}${params.toString()}`;
 }
 
-export { RETURN_PARAM, buildCitiesReturnPath, resolveStateReturnPath, withReturnPath };
+// Registar iz iste partije. Zadrzava cijeli upit s filterima i sortiranjem.
+function resolveDirectoryReturnPath(searchParams, simulationId, directory) {
+  const value = searchParams.get(RETURN_PARAM);
+  const path = `/simulations/${simulationId}/${directory}`;
+  return value === path || value?.startsWith(`${path}?`) ? value : null;
+}
+
+function resolvePeopleReturnPath(searchParams, simulationId, stateId) {
+  const value = searchParams.get(RETURN_PARAM);
+  const prefix = `/simulations/${simulationId}/states/${stateId}?`;
+  return value?.startsWith(prefix) && new URLSearchParams(value.slice(prefix.length)).get('tab') === 'people' ? value : null;
+}
+
+export { resolvePeopleReturnPath, resolveDirectoryReturnPath, RETURN_PARAM, buildCitiesReturnPath, resolveStateReturnPath, withReturnPath };

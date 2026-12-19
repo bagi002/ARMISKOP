@@ -60,7 +60,10 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
       <div className="education-toolbar">
         <input type="search" className="education-search" value={query} placeholder="Trazi grad" aria-label="Pretraga gradova"
           onChange={(event) => setParam('q', event.target.value)} />
-        <select value={directory.sort} aria-label="Sortiranje" onChange={(event) => setParam('sort', event.target.value === 'population' ? '' : event.target.value)}>
+        <select value={directory.sort} aria-label="Sortiranje" onChange={(event) => {
+          const sort = event.target.value;
+          setSearchParams((current) => withParam(withParam(current, 'order', ''), 'sort', sort === 'population' ? '' : sort), { replace: true });
+        }}>
           {Object.entries(CITY_SORTS).map(([key, option]) => <option key={key} value={key}>Sortiraj: {option.label}</option>)}
         </select>
         <span className="education-count">{rows.length === cities.length ? cities.length : `${rows.length} / ${cities.length}`}</span>
@@ -68,7 +71,7 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
       </div>
       {rows.length === 0 ? <EmptyState title="Nema rezultata" message="Nijedan grad ne odgovara filterima." /> : null}
       {rows.length > 0 && directory.view === 'table' ? (
-        <SimulationCitiesTable simulationId={simulationId} cities={rows} showState={showState} highlightId={directory.highlightId} />
+        <SimulationCitiesTable simulationId={simulationId} cities={rows} showState={showState} highlightId={directory.highlightId} rememberOrder defaultOrder={null} />
       ) : null}
       {rows.length > 0 && directory.view === 'cards' ? (
         <div className="state-city-tiles">

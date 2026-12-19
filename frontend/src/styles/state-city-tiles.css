@@ -44,7 +44,7 @@
 
 .state-city-tile-head { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
 .state-city-tile-name { display: flex; align-items: center; gap: 0.35rem; min-width: 0; margin-right: auto; }
-.state-city-tile-name strong { overflow: hidden; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
+.state-city-tile-name strong { font-size: 1rem; overflow-wrap: anywhere; }
 .state-city-star { color: var(--ui-gold-bright); }
 
 .state-city-flag {

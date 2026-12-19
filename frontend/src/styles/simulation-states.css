@@ -144,6 +144,13 @@
   flex-wrap: wrap;
 }
 
+.state-name-main a {
+  color: var(--ui-ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-underline-offset: 0.18em;
+}
+
 .modal-form-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }

@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { readDirectoryOrder, updateDirectoryOrder } from '../utils/atlasDirectoryUi';
+import { sortRows } from '../utils/uiKit';
+import StateOwnerChip from './StateOwnerChip';
 import OwnedLink from './multiplayer/OwnedLink';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { useCityLink } from '../context/ConfederationViewContext';
@@ -8,13 +11,15 @@ import { OCCUPATION_PENALTY_PERCENT, occupationBadgeLabel, occupationTitle } fro
 import { CITY_TABLE_COLUMNS, resolveRowActivation, selectColumns } from '../utils/dossierUi';
 import { Chip, DataTable } from './ui';
 
+const CITY_DEFAULT_ORDER = { key: 'population', direction: 'desc' };
 const TONE_CLASS = { positive: 'is-positive', negative: 'is-negative' };
 
 function CityName({ city, simulationId, canOpen, cityHref }) {
   const stop = (event) => event.stopPropagation();
   return (
     <span className="dossier-cell-name">
-      <OwnedLink owned={canOpen} to={cityHref(simulationId, city.id)} onClick={stop}>{city.name}</OwnedLink>
+      <OwnedLink owned={canOpen} to={cityHref(simulationId, city.id)} onClick={stop}><span>{city.name}</span></OwnedLink>
+      {!canOpen ? <Chip>Samo pregled</Chip> : null}
       {city.isCapital ? <Chip tone="gold">Glavni</Chip> : null}
       {city.isOccupied ? <Chip tone="red" title={occupationTitle(city)}>{occupationBadgeLabel(city, { short: true })}</Chip> : null}
       {city.decliningFactoryCount > 0 ? <Chip tone="red" title="Fabrike koje bez ulaganja sledeceg poteza padaju nivo">{city.decliningFactoryCount} pada</Chip> : null}
@@ -24,8 +29,9 @@ function CityName({ city, simulationId, canOpen, cityHref }) {
 
 // Tabela gradova (REQ-SW-587): DataTable sa sortiranjem; klik bira red, drugi klik (ili Enter) otvara grad.
 // showState = false sakriva kolonu drzave (stranica drzave); highlightId je grad iz ?city=.
-function SimulationCitiesTable({ simulationId, cities, showState = true, emptyText = 'Nema gradova za prikaz.', highlightId = '' }) {
+function SimulationCitiesTable({ simulationId, cities, showState = true, emptyText = 'Nema gradova za prikaz.', highlightId = '', rememberOrder = false, defaultOrder = CITY_DEFAULT_ORDER }) {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { ownsState } = useMultiplayer();
   const { cityHref, canOpenCity } = useCityLink();
   const [selectedKey, setSelectedKey] = useState(highlightId ? Number(highlightId) : null);
@@ -35,10 +41,13 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
     const renderers = {
       name: (city) => <CityName city={city} simulationId={simulationId} canOpen={canOpenCity(city.stateId)} cityHref={cityHref} />,
       stateName: (city) => (
-        <OwnedLink owned={ownsState(city.stateId)} to={statePath(simulationId, city.stateId)} className="dossier-cell-name" onClick={stop}>
-          <span className="map-legend-swatch" style={{ background: city.stateColor ?? 'var(--ui-dim)' }} />
-          {city.stateName}
-        </OwnedLink>
+        <span className="dossier-cell-name">
+          <OwnedLink owned={ownsState(city.stateId)} to={statePath(simulationId, city.stateId)} onClick={stop}>
+            <span className="map-legend-swatch" style={{ background: city.stateColor ?? 'var(--ui-dim)' }} />
+            {city.stateName}
+          </OwnedLink>
+          <StateOwnerChip stateId={city.stateId} />
+        </span>
       ),
       population: (city) => formatPopulation(city.population),
       infrastructure: (city) => formatInfrastructure(city.infrastructure),
@@ -60,7 +69,7 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
         </span>
       )
     };
-    return selectColumns(CITY_TABLE_COLUMNS, { showState }).map((column) => ({ ...column, render: renderers[column.key] }));
+    return selectColumns(CITY_TABLE_COLUMNS, { showState }).map((column) => ({ ...column, longText: column.key === 'name' || column.key === 'stateName', render: renderers[column.key] }));
   }, [showState, simulationId, ownsState, canOpenCity, cityHref]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onSelect = (city) => {
@@ -69,8 +78,15 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
     else setSelectedKey(city.id);
   };
 
+  const order = readDirectoryOrder(searchParams, columns, defaultOrder);
+  const ordered = rememberOrder ? sortRows(cities, columns, order) : cities;
+  const onSortChange = rememberOrder
+    ? (key) => setSearchParams((current) => updateDirectoryOrder(current, order, key), { replace: true })
+    : undefined;
+
   return (
-    <DataTable columns={columns} rows={cities} initialSort={{ key: 'population', direction: 'desc' }} selectedKey={selectedKey}
+    <DataTable columns={columns} rows={ordered} initialSort={defaultOrder} sort={order}
+      onSortChange={onSortChange} selectedKey={selectedKey}
       onSelect={onSelect} emptyTitle="Nema gradova" emptyMessage={emptyText} label="Gradovi" />
   );
 }
