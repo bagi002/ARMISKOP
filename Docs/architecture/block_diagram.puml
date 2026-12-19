@@ -2112,7 +2112,9 @@ component "Movement Turn\n(zona rezervnog sastava zadrzava samo formationMarch n
 FormationMarch494 --> MovementTurn494
 
 ' REQ-SW-495: kretanje formacije sa jedinicama u rezervnom sastavu
-component "Unit Order Repository\n(loadOrderGroup izostavlja jedinice u rezervnom sastavu; REQ-SW-495)" as OrderGroup495
+component "Unit Order Repository\n(orderGroupLoader odvaja aktivne i rezervni sastav; REQ-SW-495)" as OrderGroup495
+component "Reserve Follow Model\n(rezervni sastav uz Kreni/Garnizon u svoj grad najblizi cilju; REQ-SW-949)" as ReserveFollow949
+OrderGroup495 --> ReserveFollow949
 
 ' REQ-SW-496: general i rezervni sastav van grada
 component "General Planners\n(planReserveMoves: svoja teritorija umjesto radijusa grada;\nbuildBudgetRequest: snaga samo aktivnog sastava; REQ-SW-496)" as GeneralPlanners496

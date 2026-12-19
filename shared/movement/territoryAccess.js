@@ -46,4 +46,16 @@ function createCellAccess(holderByCell, relations, armyStateId) {
   };
 }
 
-export { createCellAccess, resolveAllowedHolders, resolveEnemyStates, resolveOwnStates };
+// Rezervni sastav na putu (REQ-SW-949): svoja, saveznicka i teritorija sa pravom prolaza, nikad neprijateljska.
+function createReserveAccess(holderByCell, relations, armyStateId) {
+  if (hasFreeMap(relations, armyStateId)) return createCellAccess(holderByCell, relations, armyStateId);
+  const allowed = resolveAllowedHolders({ ...relations, enemies: {} }, armyStateId);
+  listOf(relations.allies, armyStateId).forEach((stateId) => allowed.add(stateId));
+  resolveEnemyStates(relations, armyStateId).forEach((stateId) => allowed.delete(stateId));
+  return (cell) => {
+    const holder = holderByCell.get(cell);
+    return holder !== undefined && holder !== null && allowed.has(Number(holder));
+  };
+}
+
+export { createCellAccess, createReserveAccess, resolveAllowedHolders, resolveEnemyStates, resolveOwnStates };

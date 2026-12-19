@@ -3349,7 +3349,11 @@ end
 group REQ-SW-495 formacija sa rezervnim sastavom
   Frontend -> Backend : POST /armies/:armyId/groups/:groupId/order (holding)
   Backend -> Backend : loadOrderGroup: jedinice van rezervnog sastava (sve u sastavu -> greska)
-  Backend -> Backend : putanje i naredjenja samo za te jedinice
+  Backend -> Backend : putanje i naredjenja za te jedinice
+  alt REQ-SW-949: igrac, Kreni ili Garnizon
+    Backend -> Backend : planReserveFollow: rezervni sastav -> Garnizon u svoj grad najblizi cilju (pola brzine)
+    Backend --> Frontend : skipped.reserveCities (grad, broj jedinica)
+  end
 end
 
 ' REQ-SW-496: general i rezervni sastav van grada

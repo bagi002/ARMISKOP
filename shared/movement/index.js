@@ -3,7 +3,7 @@ export {
   isBaseBound, resolveArrivalTurns, resolveFormationSpeed, resolveUnitSpeed
 } from './unitSpeedPolicy.js';
 export { findHexPath, findNearestAllowedCell, hexDistance } from './hexPathfinding.js';
-export { createCellAccess, resolveAllowedHolders, resolveEnemyStates, resolveOwnStates } from './territoryAccess.js';
+export { createCellAccess, createReserveAccess, resolveAllowedHolders, resolveEnemyStates, resolveOwnStates } from './territoryAccess.js';
 export { resolveZoneOfControl } from './zoneOfControl.js';
 export { resolvePockets } from './pocketPolicy.js';
 export { advanceUnitStep } from './movementStep.js';

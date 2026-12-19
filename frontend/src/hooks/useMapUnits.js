@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { cancelUnitOrder, issueUnitOrder } from '../api/simulationMovementApi';
 import { resolveCommandStateId } from '../utils/alliedDeploymentUi';
 import { buildMapUnitNodes, expandSelection, resolvePendingPatrolPoint, resolveUnitRoute } from '../utils/mapUnitsUi';
-import { buildAttackUnitPayload, cellOf, runForGroups } from '../utils/mapOrderUi';
+import { buildAttackUnitPayload, cellOf, isReserveNode, resolveOrderRoots, runForGroups } from '../utils/mapOrderUi';
 import { createUnitRouteOverlay } from '../utils/mapRenderer/unitRouteOverlay.js';
 
 // Izbor jedinica i naredjenja na mapi (REQ-SW-347, REQ-SW-351). pendingOrder ceka klik na cilj:
@@ -50,14 +50,9 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     .filter((node) => node?.isBaseBound && node.x !== undefined).map((node) => ({ x: node.x, y: node.y })), [highlightIds, nodeById]);
   const isAirOnly = commandable.length > 0 && commandable.every((node) => node.isBaseBound);
 
-  // Naredjenje ide svakoj izabranoj grupi koja nije ispod druge izabrane (formacija ostaje zajedno);
-  // jedinice u rezervnom sastavu stoje, pa ih backend izostavlja iz formacije (REQ-SW-495); izbor samo
-  // od rezervnog sastava se premjesta u svoj grad (REQ-SW-501).
-  const isReserveOnly = commandable.length > 0 && commandable.every((node) => node.zone === 'formation');
-  const orderRoots = () => commandable.filter((node) => isReserveOnly || node.zone !== 'formation').filter((node) => {
-    for (let parent = nodeById.get(node.parentId); parent; parent = nodeById.get(parent.parentId)) if (selectedIds.has(parent.id)) return false;
-    return true;
-  });
+  // Izbor samo od rezervnog sastava se premjesta u svoj grad (REQ-SW-501, REQ-SW-949).
+  const isReserveOnly = commandable.length > 0 && commandable.every((node) => isReserveNode(nodes, node));
+  const orderRoots = (type) => resolveOrderRoots({ nodes, nodeById, selectedIds, commandable, type });
 
   const runTask = async (task) => {
     setIsBusy(true);
@@ -76,9 +71,9 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     }
   };
 
-  const run = (work) => runTask(() => runForGroups(orderRoots(), work));
+  const run = (work, type = null) => runTask(() => runForGroups(orderRoots(type), work));
 
-  const issue = (payload) => run((node) => issueUnitOrder(simulationId, node.armyId, node.id, payload));
+  const issue = (payload) => run((node) => issueUnitOrder(simulationId, node.armyId, node.id, payload), payload.type);
   const startOrder = (type) => {
     if (type === 'hold') return issue({ type });
     setPending({ type });
@@ -106,7 +101,9 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     if (pending) {
       if (!target) return true;
       const resolved = resolvePendingTarget(target);
-      const payload = buildPayload(pending.type, resolved, pending);
+      // Rezervni sastav: klik van grada salje ga u svoj grad najblizi tom mjestu (REQ-SW-949).
+      const nearCity = isReserveOnly && pending.type === 'garrison' && resolved?.kind !== 'city';
+      const payload = buildPayload(nearCity ? 'move' : pending.type, resolved, pending);
       if (pending.type === 'patrol' && pending.firstCell === undefined && cellOf(resolved) !== undefined) {
         setPending({ ...pending, firstCell: cellOf(resolved) });
         return true;

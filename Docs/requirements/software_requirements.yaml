@@ -9408,7 +9408,8 @@
     ostaju gdje jesu (i zadrzavaju eventualni pokret ka gradu iz REQ-SW-494). Otkazivanje naredjenja
     formaciji takodje vazi samo za te jedinice. Naredjenje se odbija samo kada su sve jedinice izabrane
     grupe u rezervnom sastavu. Na mapi se dugmad naredjenja prikazuju kad god je izabrana bar jedna
-    grupa van rezervnog sastava; grupe u rezervnom sastavu se pri slanju naredjenja preskacu.
+    grupa van rezervnog sastava; grupe u rezervnom sastavu se pri slanju naredjenja preskacu. Izuzetak su
+    naredjenja igraca Kreni, Garnizon i Premjesti u bazu, uz koja ide i rezervni sastav (REQ-SW-949).
 
 - id: REQ-SW-496
   name: Uskladjivanje generala sa rezervnim sastavom van grada
@@ -9492,13 +9493,14 @@
     Jedinica (ili formacija cije su sve jedinice) u rezervnom sastavu moze dobiti samo naredjenje
     premjestanja u grad koji drzi njena drzava ili saveznik u njenoj konfederaciji: kopnena "Garnizon",
     avijacija "Premjesti u bazu"; ostala naredjenja i otkazivanje se odbijaju. Naredjenje se oznacava
-    kao reserveMove i ide samo preko svoje i saveznicke teritorije. Jedinica rezervnog sastava se krece
+    kao reserveMove i ide samo preko svoje, saveznicke i teritorije sa pravom prolaza (REQ-SW-949). Jedinica rezervnog sastava se krece
     duplo sporije (brzina x 0,5, i pri pokretu ka gradu iz REQ-SW-494) i ne zauzima teritoriju niti
     ulazi u bitke. Dok je na putu (pokretno naredjenje, a stvarna celija nije cilj) na mapi se
     prikazuje u celiji/gradu polaska (originCell u naredjenju), ne nestaje; vidi se na cilju kada
     stigne, a pri aktivaciji (faza leaving) na stvarnoj celiji. Na mapi panel jedinice u rezervnom
     sastavu nudi samo dugme "Premjesti u grad". Pokret ka gradu iz REQ-SW-494 se moze preusmjeriti
-    u drugi svoj grad. Formacija sa jedinicama u oba sastava i dalje postupa po REQ-SW-495.
+    u drugi svoj grad. Formacija sa jedinicama u oba sastava postupa po REQ-SW-495 i REQ-SW-949, a Kreni
+    igraca za rezervni sastav znaci premjestaj u svoj grad najblizi cilju (REQ-SW-949).
 
 - id: REQ-SW-502
   name: Raspored preko celog prostora i upravljanje cvorom desnim klikom
@@ -16853,6 +16855,22 @@
     koje primaju naredjenje idu na istu izabranu celiju, bez pomaka od tezista. Jedinica u prinudnom
     povlacenju i jedinica bez puta do cilja ne zaustavljaju ostale; naredjenje se odbija samo kada nijedna ne
     moze krenuti. Odgovor (skipped: reserve, forced, air, noPath) nosi broj jedinica koje nisu krenule, a
-    panel na mapi ga prikazuje sa razlogom. Rezervni sastav i dalje ostaje na mjestu (REQ-SW-495). Kod vise
+    panel na mapi ga prikazuje sa razlogom. Rezervni sastav ide po svom pravilu (REQ-SW-949). Kod vise
     izabranih grupa greska jedne ne prekida naredjenje ostalima. Klik na oznaku formacije, koja nema svoju
     celiju, kao cilj uzima celiju ispod misa. Naredjenja generala (AI) zadrzavaju dosadasnji raspored.
+
+- id: REQ-SW-949
+  name: Formacija krece i kada su joj jedinice u rezervnom sastavu
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #455. Igracevo naredjenje Kreni ili Garnizon holdingu vazi za sve njegove jedinice, svaku po pravilu
+    njenog sastava: aktivne idu na izabranu celiju, a kopnene u rezervnom sastavu duplo sporije u svoj grad
+    najblizi cilju (ili u sam cilj ako je njihov grad). Put rezervnog sastava (reserveMove), i pri naredjenju i u
+    obracunu poteza, ide preko svoje, saveznicke i teritorije sa pravom prolaza, nikad preko neprijateljske. Ako
+    do najblizeg grada nema puta, uzima se sledeci od najvise sest. Isto vazi kada su sve jedinice holdinga u
+    rezervnom sastavu, pa se Kreni vise ne odbija. Izricit Garnizon samog rezervnog sastava ide tacno u
+    izabrani grad. Premjesti u bazu obuhvata i avijaciju u rezervnom sastavu. Ostala naredjenja ne vaze za
+    rezervni sastav. Na mapi se holding cije su sve jedinice u sastavu prikazuje kao rezervni sastav ("Premjesti
+    u grad", klik i van grada). Odgovor (reserveCities) nosi gradove, a panel ih prikazuje. General (AI) radi
+    kao do sada.

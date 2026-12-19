@@ -47,7 +47,7 @@ test('igracevo naredjenje formaciji salje sve jedinice na istu celiju, general c
     assert.equal(order.path.at(-1), target);
     assert.equal(order.formationId, holdingId);
   });
-  assert.deepEqual(result.skipped, { reserve: 0, forced: 0, air: 0, noPath: 0 });
+  assert.deepEqual(result.skipped, { reserve: 0, forced: 0, air: 0, noPath: 0, reserveCities: [] });
 
   await issueGroupOrder(simulationId, armyId, holdingId, payload, { issuedBy: 'general' });
   const { units } = await getSimulationMapRecord(simulationId);
@@ -62,9 +62,11 @@ test('prinudno povlacenje i rezervni sastav ne zaustavljaju ostatak formacije', 
   const result = await issueGroupOrderRecord(simulationId, armyId, holdingId, { type: 'move', targetCell: target });
   const orders = ordersOf(result.units, unitIds);
   assert.equal(orders[0].forced, true);
-  assert.equal(orders[1], null);
+  assert.equal(orders[1].type, 'garrison');
+  assert.equal(orders[1].reserveMove, true);
   assert.equal(orders[2].unitTarget, target);
-  assert.deepEqual(result.skipped, { reserve: 1, forced: 1, air: 0, noPath: 0 });
+  assert.equal(result.skipped.forced, 1);
+  assert.equal(result.skipped.reserveCities[0].count, 1);
   await assert.rejects(() => issueGroupOrderRecord(simulationId, armyId, unitIds[0], { type: 'hold' }), /prinudnom povlacenju/);
 });
 
@@ -98,6 +100,6 @@ test('cilj na oznaci formacije je celija ispod misa, a greska jedne grupe ne pre
   });
   assert.deepEqual(result.units, ['b']);
   assert.equal(result.error, 'A: Nema puta.');
-  assert.match(result.notice, /2 u rezervnom sastavu, 1 avijacija/);
+  assert.match(result.notice, /2 u rezervnom sastavu .*, 1 avijacija/);
   assert.equal(describeSkippedUnits([undefined]), '');
 });
