@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { React, click, findButton, holdFetch, loadFrontendModule, mount } from './frontendDomHarness.js';
+import { requireFrontend } from './frontendRenderHarness.js';
+
+// Kartica Države statistike (REQ-SW-1080, #568): pokazatelj i država za prikaz po kategorijama žive u adresi.
+const load = (file) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${file}`, import.meta.url)));
+const { Route, Routes } = requireFrontend('react-router-dom');
+const Page = load('pages/SimulationStatisticsPage.jsx').default;
+const { readSavedStateIds, writeSavedStateIds } = load('utils/statisticsStatesSelectionUi.js');
+
+const state = (id, name, armyPoints) => ({
+  id, name, color: '#3987e5', isConfederation: false,
+  series: [{ turnNumber: 1, armyPoints, budget: 10 * id, categories: { tanks: { points: 1000 + id, quantity: 1 } }, nationalities: [] }]
+});
+const RECORD = {
+  simulation: { name: 'Partija' }, turns: [{ turnNumber: 1, month: 1, year: 1990 }], categories: [{ key: 'tanks', label: 'Tenkovi' }], nationalities: [], armies: [],
+  militarySpending: null, states: [state(1, 'Alfa', 10), state(2, 'Beta', 90), state(3, 'Gama', 50)]
+};
+const PATH = '/simulations/7/statistics';
+
+async function open(search) {
+  const answer = holdFetch();
+  const element = React.createElement(Routes, null, React.createElement(Route, { path: '/simulations/:simulationId/statistics', element: React.createElement(Page) }));
+  const view = await mount(element, { path: `${PATH}${search}` });
+  await answer('GET', '/simulations/7/statistics', { data: RECORD });
+  return view;
+}
+const params = (view) => new URLSearchParams(view.location.search);
+const focusSelect = (view) => view.container.querySelectorAll('select').at(-1);
+// Prikaz po kategorijama nosi 1000 + ID države, pa se vidi čije podatke crta.
+const showsCategoriesOf = (view, id) => view.container.querySelectorAll('.stats-card').at(-1).textContent.replace(/\D/g, '').includes(String(1000 + id));
+const activeMetric = (view) => view.container.querySelector('.stats-metric-tab[aria-pressed="true"]').textContent;
+
+async function chooseState(view, id) {
+  const select = focusSelect(view);
+  await React.act(async () => {
+    select.value = String(id);
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+
+test('promjena pokazatelja i države ostaje u adresi, a ista adresa otvara isti prikaz bez izmjene liste država', async () => {
+  writeSavedStateIds(7, [2]);
+  const view = await open('?tab=states&state=1&metric=armyPoints&period=12');
+  await click(findButton(view.container, 'Stanje kase'));
+  await chooseState(view, 3);
+  assert.equal(params(view).get('metric'), 'budget');
+  assert.equal(params(view).get('state'), '3');
+  assert.equal(params(view).get('period'), '12');
+  const { search } = view.location;
+  await view.unmount();
+
+  const reopened = await open(search);
+  assert.equal(activeMetric(reopened), 'Stanje kase');
+  assert.ok(showsCategoriesOf(reopened, 3));
+  assert.deepEqual(readSavedStateIds(7), [2]);
+  await reopened.unmount();
+});
+
+test('nepoznat pokazatelj i izbačena država daju poene vojske i najjaču državu, a lista ne dobija nepostojeći ID', async () => {
+  writeSavedStateIds(7, []);
+  const view = await open('?tab=states&state=99&metric=nema');
+  assert.ok(showsCategoriesOf(view, 2));
+  assert.equal(activeMetric(view), 'Poeni vojske');
+  assert.deepEqual(readSavedStateIds(7), [2, 3, 1]);
+  await view.unmount();
+});
+
+test('država otvorena iz Pregleda i dalje ulazi u sačuvan izbor na grafikonu', async () => {
+  writeSavedStateIds(7, [2]);
+  const view = await open('');
+  await click(view.container.querySelectorAll('.stats-overview-row').find((row) => row.textContent.includes('Alfa')));
+  assert.equal(params(view).get('state'), '1');
+  assert.deepEqual(readSavedStateIds(7), [1, 2]);
+  await view.unmount();
+});

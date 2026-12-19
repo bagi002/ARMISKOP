@@ -177,6 +177,11 @@
 
 .chronicle-reader-title { margin: 0; color: var(--ui-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .chronicle-reader-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.chronicle-outside-filter {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-2);
+  padding: 0.4rem 0.6rem; color: var(--ui-ink); background: var(--ui-surface-raised); border-left: 3px solid var(--ui-gold);
+}
+.chronicle-outside-filter p { margin: 0; }
 .paper-section-link:focus-visible { outline: 2px solid var(--paper-info); outline-offset: 2px; }
 
 @media (max-width: 860px) {

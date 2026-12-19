@@ -1064,6 +1064,8 @@ component "Bazne UI komponente (components/ui: panel, GameButton, cip, plocica, 
 component "Pregled komponenti (/dev/ui, samo dev)" as UiKitPage571
 UiKit571 --> UiTokens571
 UiKitPage571 --> UiKit571
+component "frontend/index.html\n(<html lang=\"sr-Latn\">; portali u document.body nasljeđuju jezik; REQ-SW-1199, #572)" as DocLang1199
+DocLang1199 --> UiKit571 : jezik za čitače ekrana
 HomePage569 --> UiTokens571 : glavni meni na tokenima
 ' REQ-SW-572: ljuska partije
 component "GameShell (HUD + komandna traka + meni pauze; REQ-SW-572;\nHUD u dva reda pri uvecanju, fokus ispod HUD-a; REQ-SW-1189)" as GameShell572
@@ -1499,6 +1501,9 @@ component "Army: Raspusti jedinicu\n(disband -> Rezerva + demobilizacija)" as Di
 component "SimulationMapView (glavna mapa)" as MapView335
 component "mapReturnContext.js (izbor, sloj, kamera i provjera povratne adrese)" as MapReturn586
 MapView335 --> MapReturn586
+component "MapSelectionPanel.resolveReturnTo\n(posljednja kamera pri fokusu, mišu i kliku; REQ-SW-1204, #577)" as MapReturnCamera1204
+MapView335 --> MapReturnCamera1204 : ref kamere
+MapReturnCamera1204 --> MapReturn586 : writeMapContext + mapReturnHref
 CityPage635 --> MapReturn586
 MyStateHub601 --> MapReturn586
 component "Mali uredjivaci (SVG)\n(MapLayoutEditor, PeaceTerritoryMap, BattleMapPlacement, CreationCitiesMap)" as SvgEditors335
@@ -3922,6 +3927,10 @@ Headquarters584 --> ModeGuide1040
 component "SimulationStatisticsPage + StatisticsChartView\n(jedinice, stalna legenda, tastatura, tabela po potezima, URL; REQ-SW-1080)" as StatsAtlas1080
 component "SimulationChroniclePage + useChronicleArchive + ChronicleReaderBar\n(traka citaca, URL ?turn= i filteri, novinski kontrast; REQ-SW-1081)" as ChronicleAtlas1081
 Headquarters584 --> ChronicleAtlas1081 : Otvori hroniku (?turn=)
+component "ChronicleOutsideFilterNote\n(izdanje van filtera, prvi rezultat; REQ-SW-1196, #569)" as ChronicleFilter1196
+ChronicleAtlas1081 --> ChronicleFilter1196 : isOutsideFilter / isArchiveRefreshing
+component "StatisticsStatesPanel\n(pokazatelj i država iz adrese ?metric=, ?state=; REQ-SW-1195, #568)" as StatsStatesAddress1195
+StatsAtlas1080 --> StatsStatesAddress1195 : kartica Države, link reproducira izbor
 
 ' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
 package "Editor mapa u Atlasu (#487)" {

@@ -124,7 +124,8 @@ function SimulationMapView({
 
   let detail = <MapSelectionPanel selection={selection} record={record} legend={legend} simulationId={simulationId}
     focusRequest={panelFocus}
-    returnTo={selection ? mapReturnHref(simulationId, writeMapContext(params, { selection, view, camera: cameraRef.current })) : null} onClose={() => setSelection(null)} />;
+    resolveReturnTo={() => (selection ? mapReturnHref(simulationId, writeMapContext(params, { selection, view, camera: cameraRef.current })) : null)}
+    onClose={() => setSelection(null)} />;
   if (airBaseBuilder.isActive) detail = <MapAirBasePanel builder={airBaseBuilder} />;
   else if (hasUnitSelection) detail = <MapUnitPanel units={mapUnits} simulationId={simulationId} onClose={mapUnits.clearSelection} />;
 

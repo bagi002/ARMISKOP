@@ -10646,6 +10646,17 @@
     nove tokene bez promjene izgleda. Ruta /dev/ui ("Pregled komponenti") sa
     svim komponentama i prekidacima teme i varijante postoji samo u dev rezimu.
 
+- id: REQ-SW-1199
+  name: Jezik dokumenta za čitače ekrana
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #572 (dopuna REQ-SW-571). frontend/index.html deklariše <html lang="sr-Latn">, pa čitač ekrana
+    izgovara meni, HUD, upozorenja, datume i kontrole kao srpski tekst latinicom (č, ć, š, ž, đ). Portali
+    dijaloga i ladica (GameModal, DispatchTray, TutorialSpotlight) iscrtavaju se u document.body i nasljeđuju
+    istu oznaku; nijedan dio interfejsa ne postavlja engleski kao jezik. Test:
+    backend/test/documentLanguage.test.js.
+
 - id: REQ-SW-572
   name: Ljuska partije (HUD, komandna traka i meni pauze)
   status: In Review
@@ -11145,6 +11156,18 @@
     Esc zatvara najvisi sloj (pretragu, pa panel) i vraca fokus na dugme
     "Pronađi"; prazan rezultat ima poruku, a canvas i lista imaju nazive za
     citace ekrana.
+
+- id: REQ-SW-1204
+  name: Povratak na mapu nosi posljednju kameru
+  status: In Review
+  refines: REQ-040
+  description: >
+    Issue #577 (dopuna REQ-SW-586). Povratna adresa dugmeta "Otvori grad" / "Otvori državu" /
+    "Diplomatski pregled" u panelu izbora na mapi (MapSelectionPanel) pravi se iz posljednje kamere
+    (resolveReturnTo čita ref kamere SimulationMapView), uz postojeći izbor, sloj i vidljivost gradova i
+    jedinica. Pomjeranje i zum ne iscrtavaju panel ponovo, zato se link osvježava kad miš ili fokus dođu na
+    dugme, a klik uvijek otvara dosije sa trenutnom kamerom. Povratak radi poslije pomjeranja bez zuma,
+    poslije zuma i poslije promjene sloja. Test: backend/test/mapReturnCamera.test.js.
 
 - id: REQ-SW-587
   name: Drzava, grad, gradovi i fabrike u stilu dosijea (UI-06)
@@ -17736,6 +17759,21 @@
     poteza tastaturom (strelice, Home, End, Escape; statisticsChartUi.js). StatisticsChartView nudi
     prekidač između grafikona i tabele po potezima (StatisticsSeriesTable) za preciznu usporedbu.
 
+- id: REQ-SW-1195
+  name: Statistika — pokazatelj i država kartice Države u adresi
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #568 (dopuna REQ-SW-1080). Na kartici Države stranice Statistika izbor pokazatelja (i grupe
+    koja ga mijenja) i države za prikaz po kategorijama upisuje se u adresu (?metric=, ?state=) kroz
+    statisticsMetricSearch / statisticsFocusSearch, bez novog unosa u istoriji i bez diranja kartice i
+    perioda; StatisticsStatesPanel ih čita iz adrese (resolveStatisticsMetric, resolveFocusedStateId)
+    umjesto iz lokalnog stanja, pa kopiran link i osvježavanje otvaraju isti prikaz. Nepoznat pokazatelj
+    daje "Poeni vojske", a nepoznata ili izbačena država državu sa najviše poena vojske. Država iz adrese
+    ulazi u sačuvanu listu država na grafikonu (REQ-SW-714) samo kad je otvorena klikom iz Pregleda ili
+    kad sačuvane liste nema; nepostojeći ID nikad ne ulazi u listu, a imenovane konfiguracije se ne
+    mijenjaju. Test: backend/test/statisticsStatesAddress.test.js.
+
 - id: REQ-SW-1081
   name: Hronika u Atlasu — traka čitača, URL izdanje/filteri i novinski kontrast
   status: In Review
@@ -17749,6 +17787,19 @@
     adresi (chronicleArchiveUi.js), pa Središte (DispatchFeed) i ChroniclePopup otvaraju tačno
     izdanje. Oznake rubrika u novinama koriste lokalni --ui-font-body umjesto Arial-a. Testovi:
     backend/test/statisticsChronicleAtlas.test.js.
+
+- id: REQ-SW-1196
+  name: Hronika — automatski i izričit izbor izdanja pri filterima arhive
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #569 (dopuna REQ-SW-1081). useChronicleArchive razlikuje izdanje iz adrese (?turn=, izričit izbor)
+    od automatskog izbora. Automatski izbor ostaje dok je među rezultatima filtera; kad nestane, otvara se
+    prvi rezultat, a kad rezultata nema, čitač prikazuje prazno stanje "Nijedno izdanje ne odgovara
+    filterima" umjesto starog izdanja. Izričito izdanje van rezultata ostaje otvoreno uz napomenu
+    (ChronicleOutsideFilterNote) da nije među rezultatima i dugme "Otvori prvi rezultat". Dok se čekaju
+    rezultati novog filtera, panel arhive ima aria-busy i poruku "Osvježavanje rezultata za izabrane
+    filtere…". Test: backend/test/chronicleArchiveFilters.test.js.
 
 - id: REQ-SW-1060
   name: Okvir, alatna traka i paneli editora mapa u Atlasu
