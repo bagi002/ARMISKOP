@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARMISKOP — Radni dosije</title>
+<style>
+@font-face {font-family: Source;src:url("../frontend/src/assets/fonts/SourceSans3VF-Upright.ttf.woff2");font-weight:200 900;font-display:swap}
+@font-face {font-family: Source Serif;src:url("../frontend/src/assets/fonts/SourceSerif4-Semibold.ttf.woff2");font-weight:600;font-display:swap}
+:root {--nav:#172c43;--nav2:#213a52;--paper:#f3eee3;--sheet:#fcf8ee;--ink:#202e3c;--dim:#495b6b;--blue:#244e73;--rust:#9e472c;--line:#cdc6b9;--good:#245d4b;--bad:#8f3033}
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 Source,"Segoe UI",sans-serif}
+a {color:var(--blue);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible {outline:3px solid var(--rust);outline-offset:3px}
+button,input {font:inherit} button {cursor:pointer}
+h1,h2,h3,p {margin:0}
+h1,h2 {font-family:"Source Serif",Georgia,serif;font-weight:600;line-height:1.12}
+h1 {font-size:clamp(34px,4vw,57px);letter-spacing:-.055em}
+h2 {font-size:clamp(25px,2.7vw,38px);letter-spacing:-.04em}
+h3 {font-size:17px}
+[hidden] {display:none!important}
+.top {min-height:62px;background:var(--nav);color:#fcf8ee;display:flex;gap:24px;align-items:center;padding:12px 24px;flex-wrap:wrap}
+.brand {font-weight:760;letter-spacing:.15em;font-size:16px}
+.top-context {display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:14px}
+.top-context span + span {padding-left:16px;border-left:1px solid #566779}
+.top-state {margin-left:auto;font-size:14px;color:#f1c1a7}
+.frame {display:grid;grid-template-columns:190px minmax(0,1fr);min-height:calc(100vh - 62px)}
+.rail {background:var(--nav);color:#fcf8ee;padding:30px 0}
+.rail h2 {font:650 14px Source,sans-serif;color:#cfdae4;padding:0 22px 15px}
+.rail a {display:flex;align-items:center;gap:12px;padding:12px 22px;color:inherit;text-decoration:none;border-inline-start:4px solid transparent}
+.rail a:hover {background:var(--nav2)}
+.rail a[aria-current] {border-inline-start-color:#e6a884;background:var(--nav2);font-weight:700}
+.rail a:focus-visible {outline-color:#e6a884;outline-offset:-4px}
+.rail hr {border:0;border-top:1px solid #506376;margin:26px 22px 20px}
+main {min-width:0;padding:28px clamp(24px,4vw,65px) 45px}
+.crumb {color:var(--dim);font-size:14px;margin-bottom:12px}
+.crumb a {color:inherit}
+.head {display:flex;align-items:end;justify-content:space-between;gap:12px;padding-bottom:18px}
+.tabs {display:flex;align-items:center;gap:22px;flex-wrap:wrap;border-block:1px solid var(--line);padding:0 0 0 1px;margin-bottom:26px}
+.tabs button,.tabs a {display:block;border:0;background:none;color:var(--dim);text-decoration:none;padding:10px 1px 9px;border-bottom:3px solid transparent}
+.tabs [aria-current],.tabs [aria-pressed="true"] {border-bottom-color:var(--rust);color:var(--ink);font-weight:750}
+.button {display:inline-flex;align-items:center;justify-content:center;min-height:41px;padding:8px 14px;border:1px solid var(--blue);color:var(--blue);background:transparent;text-decoration:none;font-weight:690}
+.primary {background:var(--blue);color:var(--sheet)}
+.workspace {display:grid;grid-template-columns:minmax(240px, .85fr) minmax(320px,1.4fr);border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.list {padding:18px 19px 20px 0}
+.list label {font-size:14px;color:var(--dim)}
+.list input {width:100%;min-height:40px;padding:7px 9px;background:var(--sheet);border:1px solid #857b6e;margin-top:4px;color:var(--ink)}
+.rows {padding:0;margin:14px 0 0;list-style:none}
+.rows button {display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;text-align:left;border:0;border-bottom:1px solid var(--line);border-left:3px solid transparent;background:none;color:var(--ink);padding:11px 10px}
+.rows button:hover {background:var(--sheet)}
+.rows button[aria-pressed="true"] {background:var(--sheet);border-left-color:var(--rust)}
+.rows small {color:var(--dim);font-size:14px}
+.rows b {font-variant-numeric:tabular-nums}
+.sheet {min-width:0;background:var(--sheet);padding:23px 27px 29px;border-left:1px solid var(--line)}
+.sheet-head {display:flex;gap:12px;justify-content:space-between;align-items:start}
+.status {font-size:13px;font-weight:720;border:1px solid currentColor;color:var(--rust);padding:3px 8px}
+.status.good {color:var(--good)} .status.bad {color:var(--bad)}
+.summary {font-size:18px;margin:14px 0 18px;max-width:55ch}
+.facts {padding:0;margin:15px 0 20px}
+.facts div {display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:7px 0}
+.facts dt {color:var(--dim)} .facts dd {margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.archive {margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+.archive summary {cursor:pointer;font-weight:700}
+.archive p {margin-top:7px;color:var(--dim)}
+.balance {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:2px solid var(--ink);margin-bottom:28px}
+.balance div {padding:14px 14px 14px 0}
+.balance div + div {border-left:1px solid var(--line);padding-left:14px}
+.balance small {display:block;color:var(--dim)}
+.balance b {font-size:clamp(21px,2.8vw,37px);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.balance .negative {color:var(--bad);background:#f1ded7}
+.command-summary {display:flex;gap:18px 28px;flex-wrap:wrap;border-top:2px solid var(--ink);padding:9px 0 12px;color:var(--dim);font-size:14px}
+.command-summary strong {display:block;color:var(--ink);font-size:17px}
+.policy-compare {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 12px}
+.policy-compare div {border-top:2px solid var(--line);padding:9px 11px}
+.policy-compare div:last-child {background:#e8edf0;border-top-color:var(--blue)}
+.policy-compare small {display:block;color:var(--dim)}
+.policy-compare b {font-size:22px;font-variant-numeric:tabular-nums}
+.note {margin-top:12px;color:var(--dim);font-size:14px;max-width:62ch}
+.index {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 34px;margin-top:24px}
+.index section {border-top:2px solid var(--ink);padding:13px 0 18px}
+.index h2 {margin-bottom:9px}
+.index p {max-width:45ch;color:var(--dim)}
+.index a {display:inline-block;margin:10px 12px 0 0}
+.foot {color:var(--dim);font-size:13px;margin-top:28px}
+@media(max-width:980px) {.frame{grid-template-columns:148px minmax(0,1fr)} .rail a{padding-left:14px} main{padding:22px} .tabs{gap:15px}.sheet{padding-inline:17px}}
+@media(max-width:700px) {.frame{display:block}.rail{padding:10px 12px;display:flex;flex-wrap:wrap}.rail h2,.rail hr{display:none}.rail a{padding:7px 9px}.workspace{grid-template-columns:1fr}.sheet{border-left:0;border-top:1px solid var(--line)}.balance{grid-template-columns:repeat(2,1fr)}.top-state{margin-left:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">ARMISKOP</span>
+  <div class="top-context"><span>Balkanika</span><span>Jugoslavija</span><span>Septembar 1945 · Potez 10</span></div>
+  <span class="top-state">Vizuelni prototip · probni podaci</span>
+</header>
+<div class="frame">
+  <nav class="rail" aria-label="Predloženi meni">
+    <h2>Partija</h2>
+    <a href="#meni">Središte</a><a href="#meni">Mapa</a><a href="#odnosi" aria-current="page">Država</a><a href="#odbrana">Vojska</a><a href="#meni">Svijet</a>
+    <hr><a href="#meni">Pregled menija</a>
+  </nav>
+  <main>
+    <nav class="tabs" aria-label="Ekrani prototipa">
+      <a href="#odnosi" aria-current="page">Odnosi</a><a href="#ekonomija">Ekonomija</a><a href="#odbrana">Ministarstvo odbrane</a><a href="#meni">Meni igre</a>
+    </nav>
+    <article data-page="odnosi">
+      <p class="crumb">Jugoslavija / Država</p>
+      <header class="head"><h1>Odnosi</h1><button class="button primary" data-message="Nova ponuda otvara sastavljanje sa izabranim sagovornikom.">Nova ponuda</button></header>
+      <div class="tabs" aria-label="Pregledi odnosa"><button aria-pressed="true" data-rel="registry">Države</button><button aria-pressed="false" data-rel="pending">Čeka odgovor</button><button aria-pressed="false" data-rel="archive">Arhiva</button></div>
+      <div class="workspace" id="registry">
+        <section class="list" aria-label="Registar država">
+          <label for="search">Pronađi državu</label><input id="search" type="search" placeholder="Naziv države">
+          <ul class="rows" id="relations">
+            <li><button aria-pressed="true" data-country="rum"><b>Rumunija</b><b>+24</b><small>Ponuda čeka odgovor</small></button></li>
+            <li><button aria-pressed="false" data-country="mad"><b>Mađarska</b><b>−12</b><small>Diplomatski pregled</small></button></li>
+            <li><button aria-pressed="false" data-country="bug"><b>Bugarska</b><b>+46</b><small>Aktivan sporazum</small></button></li>
+          </ul>
+        </section>
+        <section class="sheet" aria-labelledby="country">
+          <div class="sheet-head"><h2 id="country">Rumunija</h2><span class="status" id="rel-status">Čeka odgovor</span></div>
+          <p class="summary" id="rel-summary">Trgovinski sporazum. Prije odgovora pregledaj obaveze i rokove obje države.</p>
+          <dl class="facts"><div><dt>Odnos</dt><dd id="rel-score">+24</dd></div><div><dt>Predmet</dt><dd id="rel-case">Trgovinska ponuda</dd></div><div><dt>Rok za odgovor</dt><dd id="rel-deadline">Potez 11</dd></div></dl>
+          <button class="button primary" id="rel-action" data-message="U punom dosijeu ovdje slijede uslovi, izbor odgovora i potvrda.">Pregledaj i odgovori</button>
+          <p class="note" id="rel-note">Završeni sporazumi i raspodjele dostupni su u Arhivi.</p>
+        </section>
+      </div>
+      <section class="sheet" id="rel-archive" hidden><h2>Završeni predmeti</h2><details class="archive"><summary>Mirno raspuštanje konfederacije · Primijenjeno</summary><p>Potez 8 · Predlagač, uslovi, glasovi i raspodjela ostali su u spisu tog predmeta.</p></details></section>
+    </article>
+    <article data-page="ekonomija" hidden>
+      <p class="crumb">Jugoslavija / Država</p>
+      <header class="head"><h1>Ekonomija</h1><button class="button primary" data-message="Radni prikaz raspodjele poredi sačuvane iznose, nacrt i procjenu sljedećeg obračuna.">Raspodjela budžeta</button></header>
+      <div class="tabs"><button aria-pressed="true">Obračun</button><button data-message="Knjiga otvara odabranu godinu i vrstu obračuna.">Knjiga</button><button data-message="Dugovi prikazuju dospijeće i odgovarajući ugovor.">Dugovi</button></div>
+      <div class="balance" aria-label="Procjena sljedećeg obračuna">
+        <div><small>Riznica</small><b>28,4 mil.</b></div><div><small>Očekivani prilivi</small><b>+6,1 mil.</b></div><div><small>Dospjela plaćanja</small><b>−36,0 mil.</b></div><div class="negative"><small>Procjena poslije obračuna</small><b>−1,5 mil.</b></div>
+      </div>
+      <div class="workspace">
+        <section class="list"><h3>Dospijeva na sljedećem potezu</h3><ul class="rows">
+          <li><button aria-pressed="true" data-budget="Ugovor"><b>Ugovor</b><b>18,0 mil.</b><small>Dospjela ugovorna obaveza</small></button></li>
+          <li><button aria-pressed="false" data-budget="Održavanje"><b>Održavanje</b><b>9,3 mil.</b><small>Automatska obaveza</small></button></li>
+          <li><button aria-pressed="false" data-budget="Rata kredita"><b>Rata kredita</b><b>8,7 mil.</b><small>Spoljne obaveze</small></button></li>
+        </ul></section>
+        <section class="sheet"><div class="sheet-head"><h2 id="budget-title">Ugovor</h2><span class="status bad">Procijenjeni manjak</span></div><p class="summary">Očekivano stanje poslije obračuna je 1,5 miliona EUR ispod nule.</p><dl class="facts"><div><dt>Valuta prikaza</dt><dd>EUR</dd></div><div><dt>Obračun</dt><dd>Sljedeći potez</dd></div></dl><button class="button" data-message="Ovdje se otvara detalj stavke, izvor novca i povezani obračun.">Pregledaj stavku</button></section>
+      </div>
+    </article>
+    <article data-page="odbrana" hidden>
+      <p class="crumb">Jugoslavija / Vlada</p>
+      <header class="head"><h1>Ministarstvo odbrane</h1><span class="status good">Mandat aktivan</span></header>
+      <div class="command-summary" aria-label="Stanje resora"><span>Nosilac resora<strong>Vršilac dužnosti</strong></span><span>Raspoloživa kasa<strong>8,2 mil. EUR</strong></span><span>Čeka odgovor<strong>1 odluka</strong></span></div>
+      <div class="tabs"><button aria-pressed="true">Mandat</button><button data-message="Pregled sažima ko vodi resor i odluke koje čekaju.">Pregled</button><button data-message="Izvještaj odvojeno prikazuje izvršene odluke i rezultate.">Izvještaj</button></div>
+      <div class="workspace">
+        <section class="list"><h3>Smjernice resora</h3><ul class="rows">
+          <li><button aria-pressed="true" data-policy="Spremnost i popuna"><b>Spremnost i popuna</b><small>Aktivno</small></button></li>
+          <li><button aria-pressed="false" data-policy="Nabavka i zalihe"><b>Nabavka i zalihe</b><small>Nacrt izmjena</small></button></li>
+          <li><button aria-pressed="false" data-policy="Organizacija vojske"><b>Organizacija vojske</b><small>Čeka odluku</small></button></li>
+        </ul></section>
+        <section class="sheet"><div class="sheet-head"><h2 id="policy-title">Spremnost i popuna</h2><span class="status">Mandat ministra</span></div><p class="summary">Sačuvano pravilo i nacrt su zajedno, uz pregled budžetskog ograničenja.</p><div class="policy-compare"><div><small>Sačuvano</small><b>20% kase</b></div><div><small>Nacrt</small><b>25% kase</b></div></div><p class="note">Dodatni raspoloživi limit po potezu +410.000 EUR.</p><button class="button primary" data-message="Ovdje slijedi pregled razlike i potvrda nacrta.">Pregledaj izmjene</button><p class="note">Primjer koristi probne budžetske podatke.</p></section>
+      </div>
+    </article>
+    <article data-page="meni" hidden>
+      <p class="crumb">Samostalna igra / Odredišta</p>
+      <header class="head"><h1>Meni igre</h1></header>
+      <div class="index">
+        <section><h2>Središte</h2><p>Odluke koje čekaju, vijesti od prošlog poteza i nastavak zadnje radnje.</p></section>
+        <section><h2>Mapa</h2><p>Svijet na karti, sa slojevima i detaljem odabrane države, grada ili jedinice.</p></section>
+        <section><h2>Država</h2><p>Upravljanje izabranom državom, od kase i Vlade do teritorije.</p><a href="#ekonomija">Ekonomija</a><a href="#odnosi">Odnosi</a></section>
+        <section><h2>Vojska</h2><p>Vojske, ratovi, bitke, nabavka i mandat odbrane.</p><a href="#odbrana">Ministarstvo odbrane</a></section>
+        <section><h2>Svijet</h2><p>Registri država i gradova, obrazovanje, diplomatija, UN, statistika i Hronika.</p></section>
+      </div>
+    </article>
+    <p class="foot" role="status" id="screen-note" aria-live="polite">Izaberi ekran u gornjoj traci.</p>
+  </main>
+</div>
+<script>
+const examples = {
+  rum: ['Rumunija','+24','Čeka odgovor','Trgovinska ponuda','Potez 11','Trgovinski sporazum. Prije odgovora pregledaj obaveze i rokove obje države.','Pregledaj i odgovori'],
+  mad: ['Mađarska','−12','Pregled','Bez otvorene ponude','—','Pregled odnosa i dosadašnjih kontakata.','Otvori diplomatski pregled'],
+  bug: ['Bugarska','+46','Aktivan sporazum','Sporazum na snazi','—','Važeći sporazum i zajedničke obaveze dostupni su u dosijeu.','Otvori sporazum']
+};
+const note = document.getElementById('screen-note');
+const routes = ['odnosi','ekonomija','odbrana','meni'];
+function showPage() {
+  const requested = location.hash.slice(1);
+  const current = routes.includes(requested) ? requested : 'odnosi';
+  for (const panel of document.querySelectorAll('[data-page]')) panel.hidden = panel.dataset.page !== current;
+  for (const link of document.querySelectorAll('main > nav a')) {
+    if (link.hash === '#' + current) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  for (const link of document.querySelectorAll('.rail a')) link.removeAttribute('aria-current');
+  if (current === 'odnosi' || current === 'ekonomija') document.querySelector('.rail a[href="#odnosi"]').setAttribute('aria-current','page');
+  if (current === 'odbrana') document.querySelector('.rail a[href="#odbrana"]').setAttribute('aria-current','page');
+  note.textContent = 'Prikaz koristi probne podatke.';
+  window.scrollTo(0, 0);
+}
+function choose(button, selector) {
+  for (const entry of document.querySelectorAll(selector)) entry.setAttribute('aria-pressed', String(entry === button));
+}
+function filterRecords() {
+  const query = document.getElementById('search').value.toLocaleLowerCase('sr');
+  const pending = document.querySelector('[data-rel="pending"]').getAttribute('aria-pressed') === 'true';
+  for (const button of document.querySelectorAll('[data-country]')) {
+    button.closest('li').hidden = !button.textContent.toLocaleLowerCase('sr').includes(query) || (pending && button.dataset.country !== 'rum');
+  }
+}
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const { country, rel, policy, budget, message } = button.dataset;
+  if (country) {
+    choose(button, '[data-country]');
+    ['country','rel-score','rel-status','rel-case','rel-deadline','rel-summary','rel-action'].forEach((id,index) => {
+      document.getElementById(id).textContent = examples[country][index];
+    });
+  }
+  if (rel) {
+    choose(button, '[data-rel]');
+    document.getElementById('registry').hidden = rel === 'archive';
+    document.getElementById('rel-archive').hidden = rel !== 'archive';
+    filterRecords();
+    if (rel === 'pending') document.querySelector('[data-country="rum"]').click();
+  }
+  if (policy) { choose(button, '[data-policy]'); document.getElementById('policy-title').textContent = policy; }
+  if (budget) { choose(button, '[data-budget]'); document.getElementById('budget-title').textContent = budget; }
+  if (message) note.textContent = message;
+});
+document.getElementById('search').addEventListener('input', filterRecords);
+window.addEventListener('hashchange', showPage);
+showPage();
+</script>
+</body>
+</html>
