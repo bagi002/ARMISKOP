@@ -5,10 +5,12 @@ import { buildLeaders, buildOverviewRows, sortOverviewRows } from '../../utils/s
 import { GamePanel } from '../ui';
 import StatisticsSegmented from '../StatisticsSegmented';
 import StatisticsLeaderCards from './StatisticsLeaderCards';
+import StatisticsMilitarySpendingPanel from './StatisticsMilitarySpendingPanel';
 import StatisticsOverviewTable from './StatisticsOverviewTable';
 
-// Kartica "Pregled" (REQ-SW-500, REQ-SW-631): lideri kao StatTile i rang lista na DataTable.
-function StatisticsOverviewPanel({ states, onOpenState }) {
+// Kartica "Pregled" (REQ-SW-500, REQ-SW-631, REQ-SW-1103): lideri kao StatTile, rang lista na DataTable i
+// izdvajanja za vojsku prethodne završene godine (ne zavisi od izabranog perioda).
+function StatisticsOverviewPanel({ states, militarySpending, onOpenState }) {
   const [sort, setSort] = useState({ key: 'armyPoints', direction: 'desc' });
   const [groupKey, setGroupKey] = useState('all');
   const [withConfederations, setWithConfederations] = useState(true);
@@ -50,6 +52,7 @@ function StatisticsOverviewPanel({ states, onOpenState }) {
           onOpenState={onOpenState}
         />
       </GamePanel>
+      <StatisticsMilitarySpendingPanel spending={militarySpending} />
     </>
   );
 }

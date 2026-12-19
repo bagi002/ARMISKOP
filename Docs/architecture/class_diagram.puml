@@ -4612,7 +4612,7 @@ class SimulationStatisticsRepository {
   +findSimulationTurn(simulationId)
 }
 class SimulationStatisticsService {
-  +getSimulationStatisticsRecord(simulationId): {simulation, turns, categories, nationalities, states, armies}
+  +getSimulationStatisticsRecord(simulationId): {simulation, turns, categories, nationalities, militarySpending, states, armies}
 }
 class SimulationNationalityStatisticsRepository {
   +recordStateNationalitySnapshot(simulationId, turnNumber) (REQ-SW-213)
@@ -13892,6 +13892,32 @@ UseMapEditorKeys1061 ..> MapEditorUi1060
 UseMapDraft585 ..> MapDraftObstacle1061 : problem, problemTarget
 UseMapEditorSave1061 ..> MapLibraryService585 : POST/PUT /api/maps
 
+' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
+class MilitarySpendingYearModel1100 <<model>> {
+  +MILITARY_EXPENSE_CATEGORIES
+  +buildMilitarySpendingYear({ currentYear, turnsInYear, stateRows, militaryByTurn, ledgerSince })
+  +resolveMilitaryGdpPercent(amount, gdp)
+}
+class SimulationMilitarySpendingRepository1101 <<repository>> {
+  +loadMilitaryExpenseTotals(simulationId, fromTurn, toTurn): Map
+}
+class MilitarySpendingStatisticsService1102 <<service>> {
+  +loadMilitarySpendingYear(simulationId, turn, stateRows)
+}
+class StatisticsMilitarySpendingPanel1103 <<React>>
+class MilitarySpendingUi1104 <<UI module>> {
+  +buildMilitarySpendingRows(spending)
+  +formatCompactMoney(value)
+  +formatGdpShare(percent)
+  +resolveShareScale(rows)
+  +describeMilitarySpendingYear(spending)
+}
+SimulationStatisticsService --> MilitarySpendingStatisticsService1102 : militarySpending
+MilitarySpendingStatisticsService1102 --> SimulationMilitarySpendingRepository1101
+MilitarySpendingStatisticsService1102 --> MilitarySpendingYearModel1100
+SimulationMilitarySpendingRepository1101 ..> MilitarySpendingYearModel1100 : kategorije grupe Vojska
+StatisticsMilitarySpendingPanel1103 ..> MilitarySpendingUi1104
+StatisticsOverviewPanel500 --> StatisticsMilitarySpendingPanel1103 : militarySpending
 ' REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)
 class MarketScreenUi1050 <<module>> {
   +buildBuyerFacts(buyer)
