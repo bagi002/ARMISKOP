@@ -67,13 +67,13 @@ test('validacije drzava po modu', () => {
   }), '');
   assert.match(validateWizardStep('states', {
     mode: 'single_player', template, players: [players[0]], control: { s0: 0, s1: 0, s2: 'ai' }
-  }), /tacno 1/);
+  }), /tačno 1/);
   assert.match(validateWizardStep('states', {
     mode: 'multiplayer', template, players, control: { s0: 0, s1: 'ai', s2: 'ai' }
-  }), /Igrac 2 nema/);
+  }), /Igrač 2 nema/);
   assert.match(validateWizardStep('states', {
     mode: 'gm_multiplayer', template, players, control: { s0: 0, s1: 1, s2: 'ai' }
-  }), /mora imati igraca/);
+  }), /mora imati igrača/);
   assert.match(validateWizardStep('states', {
     mode: 'multiplayer', template, players: [players[0], { name: 'ana', color: '#333333' }], control: { s0: 0, s1: 1, s2: 'ai' }
   }), /različita/);
@@ -105,7 +105,7 @@ test('payload za POST /api/simulations i brifing', () => {
   });
   assert.equal(buildWizardPayload({ ...wizard, mode: 'gm', control: { s0: 'manual', s1: 'ai', s2: 'manual' } }).players, undefined);
   assert.deepEqual(summarizeControl(wizard).map((row) => row.owner), ['Ana', 'Boris']);
-  assert.match(validateWizardStep('briefing', { startYear: '0' }), /1 i 2500/);
+  assert.equal(validateWizardStep('briefing', { startYear: '0' }), 'Početna godina mora biti cijeli broj između 1 i 2500.');
   assert.equal(validateWizardStep('briefing', { startYear: '298' }), '');
 });
 
@@ -115,5 +115,5 @@ test('KF i republika se ne smiju dati istom igracu', () => {
     template: confederationTemplate,
     players,
     control: { s0: 0, s0m0: 0, s0m1: 'ai', s1: 1 }
-  }), /republike vodi AI/i);
+  }), /njenim republikama upravljaju njihove vlade/);
 });

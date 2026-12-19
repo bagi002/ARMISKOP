@@ -17308,6 +17308,20 @@
     mjesto". Partija koja se ne učita ima grešku sa "Pokušaj ponovo" i put do "Učitaj drugu partiju". "Promijeni
     igrača" iz pauze i čekaonice oslobađa mjesto i vodi na izbor. Pravila zauzimanja i API na backendu se ne mijenjaju.
 
+- id: REQ-SW-1030
+  name: Poruke čarobnjaka iz zajedničkog koda na ijekavici sa dijakriticima i bez AI
+  status: In Review
+  refines: REQ-002
+  description: >
+    Poruke i savjeti čarobnjaka nove igre iz zajedničkog koda (shared/game/confederationPlay.js,
+    shared/game/startYear.js, shared/game/stateControl.js) koriste srpski jezik na ijekavici sa
+    dijakriticima i ne pominju "AI" za računarske države (govore o vladama država). Obuhvata savjete za izbor konfederacije i republike, poruku
+    validacije početne godine
+    (START_YEAR_MESSAGE) i poruke validacije dodjele država (validateOwnershipControl i
+    validateStateControl), kao i poruke backend provjere igrača i dodjele pri kreiranju partije
+    (backend/src/services/multiplayer/multiplayerCreationPayload.js). Izuzetak su poruke GM moda: GM vidi AI (REQ-SW-604), pa poruka navodi
+    iste opcije kao izbor u čarobnjaku ("Ručno (GM)" ili "Full AI"). Issue #520.
+
 - id: REQ-SW-1040
   name: Usklađeni nazivi modova u vodiču za način igre
   status: In Review
