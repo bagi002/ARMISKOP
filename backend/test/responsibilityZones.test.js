@@ -134,6 +134,23 @@ test('vazdušne (avioni/helikopteri) i kopnene formacije imaju nezavisne zone (I
   const zones = buildStateZones({ grid, landCells, holderKeys, nodes: withHeli, stateId: 1 });
   assertPartition(stateCells, [zones.get(1), zones.get(2)]);
   assertPartition(stateCells, [zones.get(3), zones.get(4)]);
+
+  // Mješoviti vazduhoplovni puk (unitType: 'mixed' sa avijacijom i helikopterima) je vazdušna formacija (Issue #675).
+  const mixedAirRegiment = [
+    { ...formation(1, null, 1, 2000), unitType: 'infantry' },
+    { ...unit(11, 1, cellAt(1, 2), 2000), unitType: 'infantry' },
+    { ...formation(2, null, 1, 2000), unitType: 'armored' },
+    { ...unit(21, 2, cellAt(8, 9), 2000), unitType: 'armored' },
+    { ...formation(5, null, 1, 600), unitType: 'mixed' },
+    { ...unit(51, 5, cellAt(5, 5), 300), unitType: 'aviation' },
+    { ...unit(52, 5, cellAt(5, 5), 300), unitType: 'helicopter' }
+  ];
+  const regZone = resolveResponsibilityZone({ grid, landCells, holderKeys, nodes: mixedAirRegiment, unitId: 5 });
+  assert.deepEqual(regZone, sorted(stateCells), 'mješoviti vazduhoplovni puk pokriva cijelu državu');
+  assertPartition(stateCells, [
+    resolveResponsibilityZone({ grid, landCells, holderKeys, nodes: mixedAirRegiment, unitId: 1 }),
+    resolveResponsibilityZone({ grid, landCells, holderKeys, nodes: mixedAirRegiment, unitId: 2 })
+  ]);
 });
 
 test('izvori na istoj ćeliji i bez položaja: podjela ostaje potpuna', () => {
