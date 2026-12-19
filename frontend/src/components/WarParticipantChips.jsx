@@ -1,4 +1,4 @@
-function WarParticipantChips({ participants, emptyLabel = 'Nema aktivnih ucesnika.' }) {
+function WarParticipantChips({ participants, emptyLabel = 'Nema aktivnih učesnika.' }) {
   if (participants.length === 0) {
     return <p className="ui-muted war-participants-empty">{emptyLabel}</p>;
   }
@@ -11,11 +11,11 @@ function WarParticipantChips({ participants, emptyLabel = 'Nema aktivnih ucesnik
           className={`war-participant-chip ${participant.participantType === 'confederation' ? 'confederation' : ''} ${
             participant.status === 'exited' ? 'exited' : ''
           }`}
-          title={participant.status === 'exited' ? participant.exitReasonLabel ?? 'Izasao iz rata' : undefined}
+          title={participant.status === 'exited' ? participant.exitReasonLabel ?? 'Izašao iz rata' : undefined}
         >
           {participant.stateColor ? <span className="map-legend-swatch" style={{ background: participant.stateColor }} aria-hidden="true" /> : null}
           {participant.stateName}
-          {participant.status === 'exited' ? <span className="war-chip-mark">izasao</span> : null}
+          {participant.status === 'exited' ? <span className="war-chip-mark">izašao</span> : null}
         </span>
       ))}
     </div>

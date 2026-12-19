@@ -32,7 +32,7 @@ function ContactSides({ sides, colors }) {
           </svg>
         </div>
       ))}
-      <p className="so-note">Radijus bitke {sides.radiusKm} km · bitka susreta ne mijenja teritoriju; zavrsava se padom strane na prag ili povlacenjem.</p>
+      <p className="so-note">Radijus bitke {sides.radiusKm} km · bitka susreta ne mijenja teritoriju; završava se padom strane na prag ili povlačenjem.</p>
     </div>
   );
 }
@@ -56,7 +56,7 @@ function DuelRow({ row, colors }) {
 // pa odnos snaga po domenu kao suprotstavljeni stubici u bojama strana.
 function BattleFrontBand({ scale, contactSides, duel, colors, footnote }) {
   return (
-    <GamePanel className="br-band" eyebrow={contactSides ? 'Snaga strana' : 'Front'} title={contactSides ? 'Ko ce prvi pasti na prag' : 'Linija fronta i odnos snaga'} accent="red" chamfered={false}>
+    <GamePanel className="br-band" eyebrow={contactSides ? 'Snaga strana' : 'Front'} title={contactSides ? 'Ko će prvi pasti na prag' : 'Linija fronta i odnos snaga'} accent="red">
       {contactSides ? <ContactSides sides={contactSides} colors={colors} /> : <FrontScale scale={scale} colors={colors} />}
       {duel ? (
         <div className="br-duel">

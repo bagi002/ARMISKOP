@@ -43,8 +43,8 @@
 
 .battle-card {
   border: 1px solid color-mix(in srgb, var(--ui-moss) 55%, transparent);
-  border-radius: 0.75rem;
-  background: linear-gradient(140deg, color-mix(in srgb, var(--ui-panel) 86%, transparent), color-mix(in srgb, var(--ui-bg-raised) 95%, transparent));
+  border-radius: 0;
+  background: var(--ui-surface);
   padding: 1rem;
   display: grid;
   gap: 0.8rem;
@@ -52,7 +52,6 @@
 
 .battle-card.status-completed {
   border-color: color-mix(in srgb, var(--ui-muted) 50%, transparent);
-  background: linear-gradient(140deg, color-mix(in srgb, var(--ui-panel) 86%, transparent), color-mix(in srgb, var(--ui-bg-raised) 95%, transparent));
 }
 
 .battle-card-actors {

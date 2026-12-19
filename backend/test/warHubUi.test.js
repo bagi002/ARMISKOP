@@ -37,7 +37,7 @@ test('oznaka pregovora na kartici i status posljednje runde bitke', () => {
   assert.deepEqual(describeWarPeace(WARS[0], 7), { label: 'Pregovor o miru u toku', awaitingMe: true });
   assert.equal(describeWarPeace(WARS[0], 8).awaitingMe, false);
   assert.equal(describeWarPeace(WARS[1], 7), null);
-  assert.equal(describeLastRound({ status: 'active', lastRound: null }), 'Prva runda jos nije odigrana');
+  assert.equal(describeLastRound({ status: 'active', lastRound: null }), 'Prva runda još nije odigrana');
   assert.equal(describeLastRound({ lastRound: { roundNumber: 3, frontShift: -20 } }), 'Runda 3 odigrana');
   assert.equal(describeLastRound({ lastRound: { roundNumber: 2, frontShift: 0 } }), 'Runda 2 odigrana');
   const ordered = orderWarBattles(

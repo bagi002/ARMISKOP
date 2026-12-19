@@ -56,7 +56,7 @@ test('bez vazdusnih snaga i sa jednakim fondovima presuda je jasna', () => {
 });
 
 test('UI presuda je citljive', () => {
-  assert.equal(resolveDomainVerdict(300, 100, 'attacker', 'na kopnu'), 'Napad nadjacava na kopnu 3,0x.');
+  assert.equal(resolveDomainVerdict(300, 100, 'attacker', 'na kopnu'), 'Napad nadjačava na kopnu 3,0x.');
   assert.equal(resolveDomainVerdict(0, 50, 'defender', 'u vazduhu'), 'Samo odbrana ima snage u vazduhu.');
   assert.equal(resolveDomainVerdict(0, 0, 'none', 'u vazduhu'), 'Nijedna strana nema snage u vazduhu.');
   assert.equal(resolveDomainVerdict(100, 98, 'even', 'na kopnu'), 'Snage su priblizno izjednacene na kopnu.');

@@ -27,7 +27,7 @@ test('koraci pregovora, opis uslova i ko jos odgovara', () => {
     ]
   };
   const steps = buildRoundSteps(negotiation, (id) => ({ 2: 'Beta' }[id]));
-  assert.deepEqual(steps.map((step) => step.title), ['Runda 1: Alfa nudi', 'Runda 2: Beta salje kontra-ponudu']);
+  assert.deepEqual(steps.map((step) => step.title), ['Runda 1: Alfa nudi', 'Runda 2: Beta šalje kontra-ponudu']);
   assert.equal(steps[1].isCurrent, true);
   assert.equal(steps[0].statusLabel, 'Kontra-ponuda');
   assert.match(describeRoundTerms(BODY, (id) => ({ 2: 'Beta' }[id])), /iz rata izlazi: Beta/);

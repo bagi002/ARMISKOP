@@ -187,5 +187,5 @@ test('blokirana akcija zavrsetka prikazuje tacan neispunjen uslov', () => {
 
   assert.match(resolveConclusionHint(battle, 'attacker'), /najmanje 50 km2/);
   assert.match(resolveConclusionHint(battle, 'defender'), /bar 1 km2/);
-  assert.match(resolveConclusionHint({ ...battle, status: 'completed' }, 'attacker'), /samo za citanje/);
+  assert.match(resolveConclusionHint({ ...battle, status: 'completed' }, 'attacker'), /samo za čitanje/);
 });

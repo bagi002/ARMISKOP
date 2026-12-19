@@ -30,12 +30,12 @@ function buildBattleTiles(battle, rounds) {
   const isActive = battle.status === 'active';
   const roundText = describeLastRound({ ...battle, lastRound: lastRoundOf(rounds) }, formatTerritory);
   return [
-    { key: 'status', label: 'Status', value: isActive ? 'U toku' : 'Zavrsena', hint: isActive ? 'krug pri sljedecem potezu' : `${battle.outcomeLabel ?? ''}${battle.completionReasonLabel ? ` · ${battle.completionReasonLabel}` : ''}`, tone: isActive ? 'red' : 'neutral' },
+    { key: 'status', label: 'Status', value: isActive ? 'U toku' : 'Završena', hint: isActive ? 'krug pri sljedećem potezu' : `${battle.outcomeLabel ?? ''}${battle.completionReasonLabel ? ` · ${battle.completionReasonLabel}` : ''}`, tone: isActive ? 'red' : 'neutral' },
     { key: 'rounds', label: 'Runde', value: String(battle.roundsPlayed), hint: roundText ?? '', tone: 'gold' },
     battle.isContact
       ? { key: 'territory', label: 'Teritorija u igri', value: 'Nema', hint: 'bitka susreta ne mijenja teritoriju', tone: 'neutral' }
-      : { key: 'territory', label: 'Teritorija u igri', value: `${battle.targetTerritory} km²`, hint: `zaledje napadaca ${battle.backlineTerritory} km²`, tone: 'blue' },
-    { key: 'start', label: 'Pocetak', value: formatWarDate(battle.createdYear, battle.createdMonth), tone: 'neutral' }
+      : { key: 'territory', label: 'Teritorija u igri', value: `${battle.targetTerritory} km²`, hint: `zaleđe napadača ${battle.backlineTerritory} km²`, tone: 'blue' },
+    { key: 'start', label: 'Početak', value: formatWarDate(battle.createdYear, battle.createdMonth), tone: 'neutral' }
   ];
 }
 
@@ -74,7 +74,7 @@ function buildStrengthDuel(comparison) {
     rows: [
       duelRow('ground', rebalanced ? 'Napad na kopnene ciljeve' : 'Kopno', ground.attacker.fund, ground.defender.fund, ground.attackerShare, ground.leader,
         resolveDomainVerdict(ground.attacker.fund, ground.defender.fund, ground.leader, 'na kopnu')),
-      duelRow('air', rebalanced ? 'Protivvazdusna borba' : 'Vazduh', air.attacker.fund, air.defender.fund, air.attackerShare, air.leader, resolveAirVerdict(air)),
+      duelRow('air', rebalanced ? 'Protivvazdušna borba' : 'Vazduh', air.attacker.fund, air.defender.fund, air.attackerShare, air.leader, resolveAirVerdict(air)),
       duelRow('push', rebalanced ? 'Prodor manevarskih snaga' : 'Prodor', push.attacker, push.defender, push.attackerShare, push.leader,
         resolveDomainVerdict(push.attacker, push.defender, push.leader, 'u prodoru'))
     ]
@@ -106,7 +106,7 @@ function buildRoundTimeline(rounds, casualties, { isContact = false } = {}) {
       title: `Runda ${round.roundNumber}`,
       date: formatWarDate(round.resolvedYear, round.resolvedMonth),
       tone: losses.attacker === losses.defender ? 'neutral' : losses.attacker < losses.defender ? 'attacker' : 'defender',
-      headline: losses.attacker === losses.defender ? 'izjednaceni gubici' : losses.attacker < losses.defender ? 'napad nanosi vece gubitke' : 'odbrana nanosi vece gubitke',
+      headline: losses.attacker === losses.defender ? 'izjednačeni gubici' : losses.attacker < losses.defender ? 'napad nanosi veće gubitke' : 'odbrana nanosi veće gubitke',
       losses,
       lossText: `gubici: napad ${losses.attacker} kom. · odbrana ${losses.defender} kom.`,
       adjusted: Boolean(round.balance?.manuallyAdjusted)
@@ -127,19 +127,19 @@ function buildBattleDecisions({ detail, canAct }) {
     const engaged = activeCount(side);
     const canConclude = role === 'attacker' ? battle.canAttackerConclude : battle.canDefenderConclude;
     const decisions = [
-      { key: 'reinforce', kind: 'link', label: 'Pojacaj', to: `/simulations/${simulation.id}/map`, variant: 'primary',
+      { key: 'reinforce', kind: 'link', label: 'Pojačaj', to: `/simulations/${simulation.id}/map`, variant: 'primary',
         consequence: battle.isContact ? 'Jedinica ulazi u bitku kada na mapi stigne u njen radijus.' : 'Jedinica ulazi u bitku dolaskom na front na mapi.' },
       { key: 'withdraw', kind: 'withdraw', label: 'Povuci se', variant: 'danger', disabled: engaged === 0,
-        consequence: engaged === 0 ? 'Nema angazovanih jedinica.' : `Biras koje od angazovanih jedinica (${engaged}) izlaze iz bitke; povucene vise ne gube u ovoj bici.` }
+        consequence: engaged === 0 ? 'Nema angažovanih jedinica.' : `Biraš koje od angažovanih jedinica (${engaged}) izlaze iz bitke; povučene više ne gube u ovoj bici.` }
     ];
     if (!battle.isContact) {
-      decisions.push({ key: 'conclude', kind: 'conclude', label: 'Zavrsi bitku', variant: 'secondary', disabled: !canConclude,
-        consequence: canConclude ? `Trajno prenosi ${formatTerritory(battle.frontPosition)} i oslobadja sve jedinice. ${resolveConclusionHint(battle, role)}` : resolveConclusionHint(battle, role) });
+      decisions.push({ key: 'conclude', kind: 'conclude', label: 'Završi bitku', variant: 'secondary', disabled: !canConclude,
+        consequence: canConclude ? `Trajno prenosi ${formatTerritory(battle.frontPosition)} i oslobađa sve jedinice. ${resolveConclusionHint(battle, role)}` : resolveConclusionHint(battle, role) });
     }
     return { role, label: role === 'attacker' ? `Napad · ${battle.attackerStateName}` : `Odbrana · ${battle.defenderStateName}`, decisions };
   });
   const peace = roles.length && war.status === 'active'
-    ? { to: `/simulations/${simulation.id}/wars/${war.id}?peace=1`, consequence: 'Otvara mirovni sporazum rata; potpisan mir zavrsava bitke i oslobadja jedinice.' }
+    ? { to: `/simulations/${simulation.id}/wars/${war.id}?peace=1`, consequence: 'Otvara mirovni sporazum rata; potpisan mir završava bitke i oslobađa jedinice.' }
     : null;
   return { roles, peace };
 }

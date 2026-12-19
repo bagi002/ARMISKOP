@@ -70,8 +70,8 @@ function BattleWithdrawalModal({ battle, side, engagements, canWithdraw = () => 
     >
       <form className="war-kit-form" onSubmit={handleSubmit}>
         <p className="so-note">
-          Povucene jedinice odmah izlaze iz borbe i vise ne ulaze u sledeci krug. Njihovo naoruzanje i prethodni
-          gubici ostaju nepromenjeni, a rezervacija jedinice za ovu bitku se oslobadja.
+          Povučene jedinice odmah izlaze iz borbe i više ne ulaze u sljedeći krug. Njihovo naoružanje i prethodni
+          gubici ostaju nepromijenjeni, a rezervacija jedinice za ovu bitku se oslobađa.
         </p>
 
         <div className="battle-withdrawal-toolbar">
@@ -115,22 +115,22 @@ function BattleWithdrawalModal({ battle, side, engagements, canWithdraw = () => 
 
         <div className="battle-reinforcement-summary">
           <span>Izabrano: <strong>{selectedGroupIds.length}</strong> jedinica</span>
-          <span>Naoruzanje: <strong>{selectedSummary.quantity}</strong> kom.</span>
+          <span>Naoružanje: <strong>{selectedSummary.quantity}</strong> kom.</span>
           <span>Poena: <strong>{formatPoints(selectedSummary.points)}</strong></span>
         </div>
 
         {willEndBattle ? (
           <p className="so-note is-error" role="alert">
-            Ovim se povlace poslednje operativne snage strane. Bitka ce se odmah zavrsiti.
-            Dobitak teritorije ove strane se ponistava; njen eventualni gubitak ostaje.
+            Ovim se povlače posljednje operativne snage strane. Bitka će se odmah završiti.
+            Dobitak teritorije ove strane se poništava; njen eventualni gubitak ostaje.
           </p>
         ) : null}
         {localError ? <p className="so-note is-error" role="alert">{localError}</p> : null}
         {errorMessage ? <p className="so-note is-error" role="alert">{errorMessage}</p> : null}
 
         <div className="ui-modal-actions">
-          <GameButton variant="danger" type="submit" disabled={isSaving || selectedGroupIds.length === 0}>
-            {isSaving ? 'Povlacenje...' : 'Potvrdi povlacenje'}
+          <GameButton variant="danger" type="submit" busy={isSaving} busyLabel="Povlačenje…" disabled={selectedGroupIds.length === 0}>
+            Potvrdi povlačenje
           </GameButton>
           <GameButton variant="ghost" onClick={onClose} disabled={isSaving}>Odustani</GameButton>
         </div>

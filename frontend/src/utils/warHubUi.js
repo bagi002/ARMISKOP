@@ -63,7 +63,7 @@ function describeWarPeace(war, playerId = null) {
 // Status posljednje runde bitke; pomeraj fronta se ne prikazuje jer bitka (dodir jedinica) front ne pomera.
 function describeLastRound(battle, formatTerritory = (value) => `${value} km2`) {
   const round = battle?.lastRound;
-  if (!round) return battle?.status === 'active' ? 'Prva runda jos nije odigrana' : null;
+  if (!round) return battle?.status === 'active' ? 'Prva runda još nije odigrana' : null;
   return `Runda ${round.roundNumber} odigrana`;
 }
 

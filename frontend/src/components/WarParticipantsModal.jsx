@@ -20,8 +20,8 @@ function WarParticipantsModal({ war, availableParticipantOptions, isSaving, erro
 
   return (
     <WarModalShell
-      kicker="Prosirenje sukoba"
-      title="Dodaj ucesnike u rat"
+      kicker="Proširenje sukoba"
+      title="Dodaj učesnike u rat"
       isBusy={isSaving}
       onClose={onClose}
       className="war-participants-modal"
@@ -59,14 +59,14 @@ function WarParticipantsModal({ war, availableParticipantOptions, isSaving, erro
         />
 
         <p className="so-note">
-          Novi ucesnici ulaze u rat na trenutni datum simulacije. Clanice konfederacije ne ulaze automatski, niti konfederacija ulazi
-          zbog clanice. Postojeci ucesnici se ne mogu prebaciti na suprotnu stranu.
+          Novi učesnici ulaze u rat na trenutni datum simulacije. Članice konfederacije ne ulaze automatski, niti konfederacija ulazi
+          zbog članice. Postojeći učesnici se ne mogu prebaciti na suprotnu stranu.
         </p>
         {errorMessage ? <p className="so-note is-error" role="alert">{errorMessage}</p> : null}
 
         <div className="ui-modal-actions">
-          <GameButton variant="primary" type="submit" disabled={isSaving || participantIds.length === 0}>
-            {isSaving ? 'Dodavanje...' : `Dodaj na stranu ${side}`}
+          <GameButton variant="primary" type="submit" busy={isSaving} busyLabel="Dodavanje…" disabled={participantIds.length === 0}>
+            {`Dodaj na stranu ${side}`}
           </GameButton>
           <GameButton variant="ghost" onClick={onClose} disabled={isSaving}>
             Odustani

@@ -7,8 +7,8 @@ function ParticipantRow({ participant }) {
       <div className="war-side-participant-identity">
         <strong>{participant.stateName}</strong>
         <span className="war-side-participant-type">
-          {participant.participantType === 'confederation' ? 'Konfederacija' : 'Drzava'}
-          {participant.armyCount ? ` - ${participant.armyCount} vojski` : ''}
+          {participant.participantType === 'confederation' ? 'Konfederacija' : 'Država'}
+          {participant.armyCount ? ` · vojski: ${participant.armyCount}` : ''}
         </span>
       </div>
       <div className="war-side-participant-dates">
@@ -19,7 +19,7 @@ function ParticipantRow({ participant }) {
             {participant.exitReasonLabel ? ` (${participant.exitReasonLabel})` : ''}
           </span>
         ) : (
-          <span className="war-side-participant-active">Aktivan ucesnik</span>
+          <span className="war-side-participant-active">Aktivan učesnik</span>
         )}
       </div>
       <div className="war-side-participant-losses">
@@ -56,14 +56,14 @@ function WarSideColumn({ side, sideKey, isLeading }) {
       {side.unMandate ? (
         <p className="war-side-un-mandate">
           UN mandat: rezolucija #{side.unMandate.resolutionNumber} · {side.unMandate.title} dozvoljava UN vojskama da
-          podrzavaju ovu stranu.
+          podržavaju ovu stranu.
         </p>
       ) : null}
 
       {side.unContingentLosses?.quantity > 0 ? (
         <p className="war-side-un-losses">
-          UN kontingent u podrsci ove strane izgubio je {side.unContingentLosses.quantity} kom. /{' '}
-          {formatPoints(side.unContingentLosses.points)} poena (ukljuceno u gubitke strane).
+          UN kontingent u podršci ove strane izgubio je {side.unContingentLosses.quantity} kom. /{' '}
+          {formatPoints(side.unContingentLosses.points)} poena (uključeno u gubitke strane).
         </p>
       ) : null}
 
@@ -74,7 +74,7 @@ function WarSideColumn({ side, sideKey, isLeading }) {
         rows={Object.values(side.losses.byCategory)}
         rowKey="category"
         emptyTitle="Nema gubitaka"
-        emptyMessage="Strana jos nema evidentiranih gubitaka."
+        emptyMessage="Strana još nema evidentiranih gubitaka."
       />
     </section>
   );
