@@ -1552,8 +1552,9 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   (blago zasjencena i sa obrisom), a panel pise "Zona odgovornosti: <naziv>". Najvise formacije drzave dijele svu
   teritoriju koju drzava drzi; svaka formacija dijeli svoju zonu medju podredjenima bez preklapanja, srazmjerno
   snazi i prema njihovom polozaju na mapi. Bataljon nema zonu, a samostalni bataljon pored formacija ne pokriva
-  teritoriju (Issue #665). Vazdusne formacije (avioni i helikopteri) i kopnene formacije imaju nezavisna
-  pokrivanja teritorije — ne dijele zonu jedne sa drugima (Issue #672). Vojska konfederacije dijeli celije koje drze clanice (Issue #660), jer mapa teritoriju
+  teritoriju (Issue #665). Vazdusne formacije (avioni i helikopteri), samostalne PVO formacije i kopnene
+  formacije imaju nezavisna pokrivanja teritorije — ne dijele zonu jedne sa drugima, dok PVO unutar kopnene
+  formacije ostaje u njenoj zoni (Issue #672, #678). Vojska konfederacije dijeli celije koje drze clanice (Issue #660), jer mapa teritoriju
   vodi po clanicama, ne po federaciji.
 - Kada grad padne a u njemu je jedinica u **rezervnom sastavu**, ona gubi 50% ljudstva i naoruzanja,
   odmah se aktivira i premjesta u najblizi neokupirani grad svoje strane (REQ-SW-536).

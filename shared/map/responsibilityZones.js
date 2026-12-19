@@ -52,10 +52,7 @@ function isZoneFormation(node) {
 
 const AIR_ZONE_TYPES = new Set(['aviation', 'helicopter', 'air_mixed']);
 
-// Vazdusne formacije/jedinice (avioni i helikopteri) imaju nezavisnu zonu od kopnenih (Issue #672).
-function isAirZoneNode(node, children) {
-  if (AIR_ZONE_TYPES.has(node?.unitType)) return true;
-  if (node?.unitType && node.unitType !== 'mixed') return false;
+function collectTypedLeafTypes(node, children) {
   const leaves = [];
   const visit = (entry) => {
     const next = children.get(entry.id) ?? [];
@@ -63,8 +60,24 @@ function isAirZoneNode(node, children) {
     else next.forEach(visit);
   };
   visit(node);
-  const typed = leaves.filter((leaf) => leaf.unitType);
-  return typed.length > 0 && typed.every((leaf) => AIR_ZONE_TYPES.has(leaf.unitType));
+  return leaves.map((leaf) => leaf.unitType).filter(Boolean);
+}
+
+// Domen zone na vrhu drzave: 'air' (avioni/helikopteri, Issue #672), 'air_defense' (samostalna PVO
+// formacija, Issue #678) i 'ground' (kopnene). PVO unutar kopnene formacije ostaje u njenoj zoni.
+function resolveZoneDomain(node, children) {
+  if (AIR_ZONE_TYPES.has(node?.unitType)) return 'air';
+  if (isZoneFormation(node) && node?.unitType === 'air_defense') return 'air_defense';
+  if (node?.unitType && node.unitType !== 'mixed') return 'ground';
+  const types = collectTypedLeafTypes(node, children);
+  if (!types.length) return 'ground';
+  if (types.every((type) => AIR_ZONE_TYPES.has(type))) return 'air';
+  if (isZoneFormation(node) && types.every((type) => type === 'air_defense')) return 'air_defense';
+  return 'ground';
+}
+
+function isAirZoneNode(node, children) {
+  return resolveZoneDomain(node, children) === 'air';
 }
 
 // Samostalni bataljon ne pokriva teritoriju kad su na istom nivou formacije (Issue #665);
@@ -103,11 +116,13 @@ function buildStateZones({ grid, landCells, holderKeys, nodes, stateId, states =
     });
   };
   const stateCells = listStateCells(landCells, holderKeys, stateId, states);
-  const topNodes = topNodesOf(nodes, stateId);
-  const groundTop = topNodes.filter((node) => !isAirZoneNode(node, children));
-  const airTop = topNodes.filter((node) => isAirZoneNode(node, children));
-  if (groundTop.length) descend(stateCells, groundTop);
-  if (airTop.length) descend(stateCells, airTop);
+  const byDomain = new Map();
+  topNodesOf(nodes, stateId).forEach((node) => {
+    const domain = resolveZoneDomain(node, children);
+    if (!byDomain.has(domain)) byDomain.set(domain, []);
+    byDomain.get(domain).push(node);
+  });
+  byDomain.forEach((group) => descend(stateCells, group));
   return zones;
 }
 
@@ -119,9 +134,9 @@ function resolveResponsibilityZone({ grid, landCells, holderKeys, nodes, unitId,
   const chain = [];
   for (let node = target; node; node = byId.get(node.parentId)) chain.unshift(node);
   const children = childrenIndex(nodes);
-  const domainAir = isAirZoneNode(chain[0], children);
+  const domain = resolveZoneDomain(chain[0], children);
   let cells = listStateCells(landCells, holderKeys, chain[0].stateId, states);
-  let members = topNodesOf(nodes, chain[0].stateId).filter((node) => isAirZoneNode(node, children) === domainAir);
+  let members = topNodesOf(nodes, chain[0].stateId).filter((node) => resolveZoneDomain(node, children) === domain);
   for (const node of chain) {
     cells = splitAmong(grid, children, cells, members).get(node.id) ?? [];
     if (!cells.length) return [];
@@ -130,4 +145,4 @@ function resolveResponsibilityZone({ grid, landCells, holderKeys, nodes, unitId,
   return cells;
 }
 
-export { buildStateZones, isAirZoneNode, isZoneFormation, resolveResponsibilityZone };
+export { buildStateZones, isAirZoneNode, isZoneFormation, resolveResponsibilityZone, resolveZoneDomain };
