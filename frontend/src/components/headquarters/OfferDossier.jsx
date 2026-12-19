@@ -4,11 +4,11 @@ import { GameButton, GameModal } from '../ui';
 
 // Dosije dolazne ponude na Sredistu (REQ-SW-661): prihvati / odbij bez odlaska na Diplomatiju.
 function OfferDossier({ simulationId, item, position, total, onResolved, onClose }) {
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(''); // 'accept' | 'reject' dok se odgovor salje
   const [error, setError] = useState('');
 
   const run = async (answer) => {
-    setBusy(true);
+    setBusy(answer);
     setError('');
     try {
       if (item.type === 'unification') await answerUnificationOffer(simulationId, item.unificationId, answer);
@@ -17,20 +17,20 @@ function OfferDossier({ simulationId, item, position, total, onResolved, onClose
     } catch (actionError) {
       setError(actionError.message);
     } finally {
-      setBusy(false);
+      setBusy('');
     }
   };
 
   return (
     <GameModal
       isOpen
-      eyebrow={`Posta · ${item.toName}${total > 1 ? ` · ${position}/${total}` : ''}`}
+      eyebrow={`Pošta · ${item.toName}${total > 1 ? ` · ${position}/${total}` : ''}`}
       title={item.title}
       onClose={busy ? undefined : onClose}
       footer={(
         <div className="hq-offer-actions">
-          <GameButton variant="primary" disabled={busy} onClick={() => run('accept')}>Prihvati</GameButton>
-          <GameButton disabled={busy} onClick={() => run('reject')}>Odbij</GameButton>
+          <GameButton variant="primary" disabled={busy === 'reject'} busy={busy === 'accept'} busyLabel="Šaljem…" onClick={() => run('accept')}>Prihvati</GameButton>
+          <GameButton disabled={busy === 'accept'} busy={busy === 'reject'} busyLabel="Šaljem…" onClick={() => run('reject')}>Odbij</GameButton>
         </div>
       )}
     >
@@ -40,7 +40,7 @@ function OfferDossier({ simulationId, item, position, total, onResolved, onClose
         <div><dt>Rok</dt><dd>potez {item.deadlineTurn}</dd></div>
       </dl>
       {item.summary ? <p className="dispatch-dossier-consequence">{item.summary}</p> : (
-        <p className="dispatch-dossier-consequence">Predlog ceka tvoj odgovor na Sredistu.</p>
+        <p className="dispatch-dossier-consequence">Predlog čeka tvoj odgovor.</p>
       )}
       {error ? <p className="so-note is-error" role="alert">{error}</p> : null}
     </GameModal>

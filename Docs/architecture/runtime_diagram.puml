@@ -3909,10 +3909,11 @@ B584 --> F584 : partije po lastPlayedAt (mapName, players)
 F584 -> F584 : readSeat -> "Nastavi kao Ana"
 P584 -> F584 : Enter
 F584 -> B584 : GET /simulations/:id + GET multiplayer/command-summary + chronicle latest
-F584 --> P584 : Ucitavanje otvorenih stavki; broj ratova jos nije poznat
+F584 -> B584 : uz sazetak: GET pending-decisions/open + wars (bez njih ostaju brojevi, REQ-SW-954)
+F584 --> P584 : Ucitavanje odluka i ponuda; vijesti se ucitavaju nezavisno
 alt Uspjesan sazetak za trenutnu partiju i sjediste
   B584 --> F584 : drzave, counts, ratovi, depese
-  F584 --> P584 : Stavke ili stvarno prazno stanje; prikazi broj ratova
+  F584 --> P584 : Za ovaj potez: redovi sa drzavom i rokom ili stvarno prazno stanje
 else Neuspjeh ucitavanja
   B584 --> F584 : Greska
   F584 --> P584 : Sazetak nije dostupan; Ponovi ucitavanje
@@ -3920,10 +3921,17 @@ else Neuspjeh ucitavanja
   F584 -> B584 : GET multiplayer/command-summary
 end
 note over B584 : GM (bez sjedista): command-summary = prazan sazetak 200; bez igraca u seats modu = 403
-F584 --> P584 : Srediste: plocice, Moja drzava, objasnjenje moda (dok se ne zatvori)
+opt poslije reda zadataka (uspjeh ili greska)
+  F584 -> B584 : GET /map (ako nema zapisa mladjeg od 1 min) + GET finances izabrane drzave
+  B584 --> F584 : zapis mape sa maglom rata, budzet poslije obracuna
+  F584 --> P584 : sazeta karta i budzet uz naslov
+end
+P584 -> F584 : red zadatka
+F584 --> P584 : dosije odluke ili ponude, bocni panel predloga, /wars/:id?tab=negotiations ili /wars/:id
+F584 --> P584 : objasnjenje moda ispod (dok se ne zatvori)
 P584 -> F584 : kontrola poteza u HUD-u, kao na svim ekranima (REQ-SW-953)
 F584 -> B584 : ready / next-turn -> last_turn_at = sada
-note over F584 : Igrac: plocice i panel mojih drzava prvi, top liste samo u GM-u (REQ-SW-602)
+note over F584 : Igrac: izabrana drzava i zadaci prvi; plocice svijeta i top liste samo u GM-u (REQ-SW-602, REQ-SW-954)
 P584 -> F584 : "Moja drzava" (meni ili drzava na panelu Sredista) (REQ-SW-613)
 F584 -> F584 : /states/<prva moja drzava> (/my-state samo preusmjerava)
 F584 -> B584 : GET ekonomija drzave + command-summary (traka igraca)
@@ -4062,7 +4070,7 @@ note over Ui651 : chip "Samo pregled"; ownsState gate na edit
 
 == REQ-SW-656 / REQ-SW-660 / REQ-SW-663: potrosnja KF za clanicu ==
 actor "Igrac clanice" as Mem656
-participant "Stab OpenItemsList" as Stab656
+participant "Srediste ConfederationSpend" as Stab656
 participant "GET command-summary" as Cmd656
 participant "parentConfederationSpend" as Spend656
 participant "StateLastTurnSpendCard (kompaktan red)" as Flow656

@@ -2461,22 +2461,26 @@ SeatClaim583 --> DB
 
 ' REQ-SW-584: Ucitaj partiju i Stab
 component "Ucitaj partiju (ekran glavnog menija; lista po posljednjem potezu,\nNastavi kao <igrac>, Delete + ConfirmDialog; REQ-SW-584)" as LoadGame584
-component "Srediste (hero, plocice, objasnjenje moda,\nMoja drzava, depese, top liste; REQ-SW-584, REQ-SW-600)" as Headquarters584
+component "Srediste (PlayerHeadquarters: drzava, Za ovaj potez, Od proslog poteza, karta;\nGmHeadquarters: svijet, vijesti, top liste, karta; REQ-SW-954)" as Headquarters584
 component "command-summary (ratovi, ponude, predlozi, odluke igraca)" as CommandSummary584
 LoadGame584 --> SeatClaim583 : zapamceno sjediste
 LoadGame584 --> DB : GET /simulations (mapName, lastPlayedAt, players)
 Headquarters584 --> HeadquartersData584
-HeadquartersData584 --> CommandSummary584 : HTTP
+HeadquartersData584 --> CommandSummary584 : HTTP (+ pending-decisions/open, wars)
 component "useHeadquarters (sazetak po partiji i sjedistu; ucitavanje, uspjeh, greska, ponovi)" as HeadquartersData584
 Headquarters584 --> MpProvider228
 CommandSummary584 --> DB
 ' REQ-SW-602 / REQ-SW-613: Srediste igraca (top liste samo GM); Moja drzava = stranica drzave (hub REQ-SW-601 uklonjen)
 component "Stranica drzave igraca (/states/:id; PlayerStateBar: Moje drzave,\nCeka me, preuzimanje republike; Uredi samo GM; REQ-SW-613)" as MyStateHub601
-component "OpenItemsList (otvorene stavke + ratovi; Srediste i traka igraca)" as OpenItems602
+component "TaskQueue + headquartersTasksUi\n(grupe zadataka, rokovi, drzave, 7 redova; REQ-SW-954)" as Tasks954
+component "useMapPreview + StateMiniMap\n(GET /map poslije zadataka, zapis do 1 min, magla; REQ-SW-954)" as MapPreview954
+component "MultiplayerBar (nov potez, predlozi koji cekaju) +\nbocni panel predloga; Promijeni igraca u pauzi (REQ-SW-954)" as PartyNotices954
 component "MyStateRedirect (/my-state -> /states/:id)" as MyStateRedirect613
 MyStateHub601 --> CommandSummary584 : HTTP
-MyStateHub601 --> OpenItems602
-Headquarters584 --> OpenItems602
+Headquarters584 --> Tasks954
+Headquarters584 --> MapPreview954
+Tasks954 --> PartyNotices954 : otvori predloge
+PartyNotices954 --> MpProvider228
 Headquarters584 --> MyStateHub601 : drzava igraca
 MyStateRedirect613 --> MyStateHub601
 

@@ -29,12 +29,13 @@ function InboundMailQueue({ simulationId, summary, turnNumber }) {
   }, [summary, simulationId, turnNumber]);
 
   useEffect(() => {
-    const onOpen = () => {
+    const onOpen = (event) => {
       const mail = summary?.incomingMail ?? items;
       if (!mail.length) return;
       setItems(mail);
-      setOpenId(mail[0].id);
-      setQueueMode(true);
+      const selected = mail.find((item) => item.id === event.detail?.itemId);
+      setOpenId((selected ?? mail[0]).id);
+      setQueueMode(!selected);
     };
     globalThis.addEventListener(OPEN_INBOUND_MAIL_EVENT, onOpen);
     return () => globalThis.removeEventListener(OPEN_INBOUND_MAIL_EVENT, onOpen);

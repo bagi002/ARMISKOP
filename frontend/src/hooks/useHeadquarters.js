@@ -1,17 +1,27 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchLatestChronicle } from '../api/simulationChronicleApi';
+import { fetchOpenPendingDecisions } from '../api/simulationGovernmentApi';
 import { fetchCommandSummary } from '../api/simulationMultiplayerApi';
+import { fetchSimulationWars } from '../api/simulationWarsApi';
 import { TURN_ADVANCED_EVENT } from '../utils/chronicleUi';
 import { OPEN_ITEMS_CHANGED_EVENT } from '../utils/dispatchUi';
-import { buildDispatchFeed, readCommandSummary } from '../utils/headquartersUi';
+import { readCommandSummary } from '../utils/headquartersUi';
 import { readSeat } from '../utils/multiplayerSeat';
 
-// Podaci Staba (REQ-SW-584): otvorene stavke igraca i depese posljednjeg poteza.
+// Sazetak je obavezan. Spiskovi odluka i ratova daju naslov, drzavu i rok (REQ-SW-954); bez njih ostaju brojevi.
+async function loadTasks(simulationId) {
+  const [summary, decisions, wars] = await Promise.all([
+    fetchCommandSummary(simulationId),
+    fetchOpenPendingDecisions(simulationId).then((record) => record.pending).catch(() => null),
+    fetchSimulationWars(simulationId).then((snapshot) => snapshot.wars).catch(() => null)
+  ]);
+  return { ...summary, decisions, warRecords: wars };
+}
+
+// Zadaci igraca na Sredistu (REQ-SW-584, REQ-SW-954).
 // Osvjezava se posle poteza i posle odgovora na depesu (da broj odluka ne ostane lazan).
 function useHeadquarters(simulationId, { withSummary }) {
   const [result, setResult] = useState(null);
   const [version, setVersion] = useState(0);
-  const [feed, setFeed] = useState([]);
   const seat = withSummary && simulationId ? readSeat(simulationId) : null;
   const scope = seat ? `${simulationId}:${seat}` : null;
 
@@ -20,7 +30,7 @@ function useHeadquarters(simulationId, { withSummary }) {
   useEffect(() => {
     if (!scope) return undefined;
     let active = true;
-    fetchCommandSummary(simulationId)
+    loadTasks(simulationId)
       .then((summary) => {
         if (active) setResult({ scope, version, summary, error: '' });
       })
@@ -50,20 +60,7 @@ function useHeadquarters(simulationId, { withSummary }) {
     };
   }, [reloadSummary, scope, simulationId]);
 
-  useEffect(() => {
-    if (!simulationId) return undefined;
-    let isActive = true;
-    fetchLatestChronicle(simulationId)
-      .then((edition) => {
-        if (isActive) setFeed(buildDispatchFeed(edition));
-      })
-      .catch(() => null);
-    return () => {
-      isActive = false;
-    };
-  }, [simulationId]);
-
-  return { ...readCommandSummary(result, scope, version), feed, reloadSummary };
+  return { ...readCommandSummary(result, scope, version), reloadSummary };
 }
 
 export default useHeadquarters;

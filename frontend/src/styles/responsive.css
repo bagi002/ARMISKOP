@@ -84,8 +84,6 @@
 
   .form-grid {
     grid-template-columns: 1fr;
-  }.summary-stat-grid {
-    grid-template-columns: 1fr;
   }
 
   .member-budget-row {

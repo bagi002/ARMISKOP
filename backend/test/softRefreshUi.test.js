@@ -66,7 +66,7 @@ test('wiring: status poll, soft refresh, banner Osvezi odmah, remount sadrzaja',
 
   const bar = readFileSync(join(FRONTEND, 'components/multiplayer/MultiplayerBar.jsx'), 'utf8');
   assert.match(bar, /requestTurnRefresh/);
-  assert.match(bar, /Osvezi odmah/);
+  assert.match(bar, /Osvježi odmah/);
   assert.match(bar, /turnChanged/);
 
   const ready = readFileSync(join(FRONTEND, 'hooks/useReadyToggle.js'), 'utf8');

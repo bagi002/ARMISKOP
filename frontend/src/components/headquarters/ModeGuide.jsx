@@ -14,7 +14,7 @@ function ModeGuide({ mode }) {
   };
 
   return (
-    <GamePanel className="hq-guide" data-tour="hq-guide" eyebrow="Brifing" title={guide.title} accent="blue">
+    <GamePanel className="hq-guide" data-tour="hq-guide" eyebrow="Brifing" title={guide.title}>
       <dl className="hq-guide-list">
         {guide.items.map((item) => (
           <div key={item.key}>
@@ -23,7 +23,7 @@ function ModeGuide({ mode }) {
           </div>
         ))}
       </dl>
-      <GameButton variant="ghost" size="small" onClick={close}>Razumijem, ne prikazuj vise</GameButton>
+      <GameButton variant="ghost" size="small" onClick={close}>Razumijem, ne prikazuj više</GameButton>
     </GamePanel>
   );
 }

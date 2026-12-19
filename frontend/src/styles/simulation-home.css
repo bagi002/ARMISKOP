@@ -11,31 +11,3 @@
   gap: 1rem;
   min-width: 0;
 }
-
-.summary-panel h2 {
-  margin-top: 0;
-}
-
-.summary-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.8rem;
-}
-
-.summary-stat {
-  border: 1px solid var(--ui-moss);
-  border-radius: 0.6rem;
-  background: color-mix(in srgb, var(--ui-forest) 20%, transparent);
-  padding: 0.75rem;
-  display: grid;
-  gap: 0.3rem;
-}
-
-.summary-stat span {
-  color: var(--ui-dim);
-  font-size: 0.9rem;
-}
-
-.summary-stat strong {
-  font-size: 1.02rem;
-}

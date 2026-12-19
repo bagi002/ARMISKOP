@@ -20,12 +20,16 @@ function DispatchTray({ simulationId }) {
   const count = queue.decisions.length;
   const drawerRef = useDrawerFocus(isOpen && enabled, () => setIsOpen(false));
 
-  // Panel "Moja drzava" na Stabu otvara ladicu (REQ-SW-584).
+  // Srediste otvara ladicu ili odmah dosije izabrane odluke (REQ-SW-584, REQ-SW-954).
   useEffect(() => {
-    const onOpen = () => setIsOpen(true);
+    const onOpen = (event) => {
+      const decisionId = event.detail?.decisionId;
+      if (queue.decisions.some((decision) => decision.id === decisionId)) queue.open(decisionId);
+      else setIsOpen(true);
+    };
     globalThis.addEventListener(OPEN_DISPATCH_EVENT, onOpen);
     return () => globalThis.removeEventListener(OPEN_DISPATCH_EVENT, onOpen);
-  }, []);
+  }, [queue.decisions, queue.open]);
 
   if (!enabled) return null;
   const position = queue.current ? queue.decisions.indexOf(queue.current) + 1 : 0;
