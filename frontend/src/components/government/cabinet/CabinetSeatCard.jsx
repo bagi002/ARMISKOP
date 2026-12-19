@@ -5,9 +5,10 @@ import { Chip } from '../../ui';
 function CabinetSeatCard({ seat, canEdit, onOpen }) {
   const classes = ['gov-seat', seat.isPremier ? 'is-premier' : '', seat.vacant ? 'is-vacant' : ''].filter(Boolean).join(' ');
   const tooltip = [seat.label, seat.vacant ? 'prazno' : seat.name, seat.style, seat.effect, seat.retirement?.text].filter(Boolean).join(' · ');
+  const ariaLabel = [`${seat.label}: ${seat.vacant ? 'prazno' : seat.name}`, seat.retirement?.text].filter(Boolean).join('. ');
   return (
     <button type="button" className={classes} style={{ '--gov-color': seat.color }} title={tooltip}
-      onClick={() => onOpen(seat.key, { pick: seat.vacant && canEdit })} aria-label={`${seat.label}: ${seat.vacant ? 'prazno' : seat.name}`}>
+      onClick={() => onOpen(seat.key, { pick: seat.vacant && canEdit })} aria-label={ariaLabel}>
       <span className="gov-seat-avatar" aria-hidden="true">
         {seat.vacant ? '+' : seat.initials}
         <i>{seat.icon}</i>
