@@ -100,6 +100,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Imenici univerziteta i inženjera u Atlasu (REQ-SW-1070..1074): pretraga, filteri i sortiranje su u adresi, red stanja pokazuje
   broj i aktivne filtere uz „Poništi filtere“, a tabela i kartice dijele isto sortiranje. Univerzitet otvoren iz imenika
   ima „Nazad na univerzitete“ u dosijeu grada.
+- **Statistika i hronika u Atlasu** (REQ-SW-1080, REQ-SW-1081): kartica, period, država i pokazatelj statistike su u
+  adresi (`?tab=`, `?period=`, `?state=`, `?metric=`). Svaki grafikon ima jedinicu, stalnu legendu sa vrijednostima, izbor
+  poteza strelicama (Home/End, Esc briše izbor) i prekidač „Tabela po potezima“ za preciznu usporedbu. Hronika čuva
+  izabrano izdanje (`?turn=`) i filtere u adresi; traka čitača nudi „Novije / Starije izdanje“, a „Otvori hroniku“ u
+  Središtu i „Arhiva hronike“ poslije poteza otvaraju baš to izdanje. Samo izdanje ostaje novinska strana.
 - Stranica grada (REQ-SW-635): DossierHeader + GameTabs (Pregled, Fabrike, Univerziteti, Infrastruktura), liste fabrika i univerziteta kao DataTable sa izborom reda,
   GamePanel paneli sa odlukama (gradnja, nivo, ulaganje sa cijenom) i SVG trake zaposlenosti i XP-a
 - Vojska u stilu igre (REQ-SW-588, REQ-SW-626): lista vojski kao sortabilna tabela sa sazetkom; dosije vojske

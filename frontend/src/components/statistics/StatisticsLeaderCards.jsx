@@ -7,8 +7,8 @@ function StatisticsLeaderCards({ leaders, onOpenState }) {
     <div className="stats-leaders">
       {leaders.map(({ metric, leader, mover }) => {
         const hint = mover
-          ? `${metric.lowerIsBetter ? 'Najveci pad' : 'Najveci rast'}: ${mover.label} ${formatPercent(mover.values[metric.key].changePct)}`
-          : `${metric.lowerIsBetter ? 'Bez pada' : 'Bez rasta'} u poslednjem potezu`;
+          ? `${metric.lowerIsBetter ? 'Najveći pad' : 'Najveći rast'}: ${mover.label} ${formatPercent(mover.values[metric.key].changePct)}`
+          : `${metric.lowerIsBetter ? 'Bez pada' : 'Bez rasta'} u posljednjem potezu`;
         if (!leader) {
           return <StatTile key={metric.key} label={metric.label} value="—" hint="Nema podataka" />;
         }

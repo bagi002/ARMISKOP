@@ -8,7 +8,7 @@ import {
 } from '../utils/statisticsStatesSelectionUi';
 import { GameButton, GamePanel } from './ui';
 import StatisticsCategoryChart from './StatisticsCategoryChart';
-import StatisticsLineChart from './StatisticsLineChart';
+import StatisticsChartView from './StatisticsChartView';
 import StatisticsMetricTabs from './StatisticsMetricTabs';
 import StatisticsNationalityView from './StatisticsNationalityView';
 import StatisticsSegmented from './StatisticsSegmented';
@@ -19,7 +19,7 @@ import StatisticsSummaryTable from './StatisticsSummaryTable';
 const DEFAULT_SELECTION = 8;
 const DEFAULT_COLOR = '#6b7a74';
 const BREAKDOWNS = [
-  { key: 'states', label: 'Po drzavama' },
+  { key: 'states', label: 'Po državama' },
   { key: 'nationality', label: 'Po nacionalnosti' }
 ];
 
@@ -79,36 +79,36 @@ function StatisticsStatesPanel({
 
   return (
     <>
-      <GamePanel chamfered={false} className="economy-card stats-card stats-workspace" title="Drzave kroz vreme">
+      <GamePanel className="economy-card stats-card stats-workspace" title="Države kroz vrijeme">
         <header className="stats-workspace-head">
           <StatisticsSegmented options={METRIC_GROUPS} activeKey={groupKey} onChange={changeGroup} label="Grupa pokazatelja" />
           <StatisticsMetricTabs metrics={groupMetrics} activeKey={metricKey} onChange={setMetricKey} />
           {metric.note ? <p className="so-note stats-metric-note">{metric.note}</p> : null}
         </header>
         <div className="stats-controls">
-          {isPopulation ? <StatisticsSegmented options={BREAKDOWNS} activeKey={breakdown} onChange={setBreakdown} label="Raspodela stanovnistva" /> : null}
+          {isPopulation ? <StatisticsSegmented options={BREAKDOWNS} activeKey={breakdown} onChange={setBreakdown} label="Raspodjela stanovništva" /> : null}
           {byNationality ? (
             <>
               <label className="stats-select">
                 <span className="stats-control-label">Za</span>
                 <select value={scope} onChange={(event) => setScope(event.target.value)}>
-                  <option value={WORLD_KEY}>Ceo svet</option>
+                  <option value={WORLD_KEY}>Cijeli svijet</option>
                   {states.map((state) => (
                     <option key={state.id} value={String(state.id)}>{state.name}{state.isConfederation ? ' (konfederacija)' : ''}</option>
                   ))}
                 </select>
               </label>
-              <StatisticsSegmented options={NATIONALITY_MODES} activeKey={shareMode} onChange={setShareMode} label="Broj ili udeo" />
+              <StatisticsSegmented options={NATIONALITY_MODES} activeKey={shareMode} onChange={setShareMode} label="Broj ili udio" />
             </>
           ) : (
             <>
               <StatisticsSeriesPicker
-                label="Drzave na grafikonu"
+                label="Države na grafikonu"
                 items={states.map((state) => ({
                   id: state.id,
                   label: state.name,
                   color: state.color ?? DEFAULT_COLOR,
-                  hint: state.isConfederation ? 'Konfederacija (zbir clanica)' : undefined
+                  hint: state.isConfederation ? 'Konfederacija (zbir članica)' : undefined
                 }))}
                 selectedIds={selectedIds}
                 onChange={setSelectedIds}
@@ -122,12 +122,12 @@ function StatisticsStatesPanel({
               />
               <p className="stats-selection-persist ui-muted">
                 {hasSavedSelection
-                  ? 'Poslednji izbor se pamti za ovu partiju (ostaje posle osvjezavanja).'
-                  : 'Oznaci drzave — poslednji izbor se automatski cuva za ovu partiju.'}
+                  ? 'Posljednji izbor se pamti za ovu partiju (ostaje poslije osvježavanja).'
+                  : 'Označi države. Posljednji izbor se automatski čuva za ovu partiju.'}
                 {hasSavedSelection ? (
                   <>
                     {' '}
-                    <GameButton variant="ghost" onClick={forgetSavedSelection}>Zaboravi poslednji</GameButton>
+                    <GameButton variant="ghost" onClick={forgetSavedSelection}>Zaboravi posljednji</GameButton>
                   </>
                 ) : null}
               </p>
@@ -138,16 +138,18 @@ function StatisticsStatesPanel({
           <StatisticsNationalityView turns={turns} states={states} nationalities={nationalities} scope={scope} modeKey={shareMode} />
         ) : (
           <>
-            <StatisticsLineChart
+            <StatisticsChartView
               turns={turns}
               lines={selected.map((state) => ({ key: state.id, label: state.name, color: state.color ?? DEFAULT_COLOR, values: seriesValues(state.series, readValue) }))}
               formatValue={metric.format}
-              emptyText="Izaberi bar jednu drzavu."
+              unit={metric.unit}
+              label={metric.label}
+              emptyText="Izaberi bar jednu državu."
             />
             {selected.length > 0 ? (
               <div className="stats-insights">
                 <StatisticsSummaryTable
-                  nameLabel="Drzava"
+                  nameLabel="Država"
                   format={metric.format}
                   rows={selected.map((state) => ({ id: state.id, label: state.name, color: state.color ?? DEFAULT_COLOR, summary: summarizeValues(state.series, readValue) }))}
                 />
@@ -156,16 +158,16 @@ function StatisticsStatesPanel({
           </>
         )}
       </GamePanel>
-      <GamePanel chamfered={false} className="economy-card stats-card" title="Vojska drzave po kategorijama">
+      <GamePanel className="economy-card stats-card" title="Vojska države po kategorijama">
         <header className="stats-workspace-head is-row">
           <label className="stats-select">
-            <span className="stats-control-label">Drzava</span>
+            <span className="stats-control-label">Država</span>
             <select value={focusedId ?? ''} onChange={(event) => setFocusedId(Number(event.target.value))}>
               {states.map((state) => <option key={state.id} value={state.id}>{state.name}</option>)}
             </select>
           </label>
         </header>
-        <StatisticsCategoryChart turns={turns} series={focused?.series} categories={categories} emptyText="Drzava nema snimaka." />
+        <StatisticsCategoryChart turns={turns} series={focused?.series} categories={categories} emptyText="Država nema snimaka." />
       </GamePanel>
     </>
   );

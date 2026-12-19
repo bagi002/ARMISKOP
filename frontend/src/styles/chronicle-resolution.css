@@ -26,7 +26,7 @@
   border: 2px solid var(--ui-blue-deep);
   border-radius: 50%;
   color: var(--paper-info);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--ui-font-body);
   font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -34,7 +34,7 @@
 
 .paper-resolution-head p {
   margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--ui-font-body);
   font-size: 0.64rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -66,7 +66,7 @@
 
 .paper-resolution-section h5 {
   margin: 0.6rem 0 0.25rem;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--ui-font-body);
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -99,7 +99,7 @@
   margin-top: 0.7rem;
   padding-top: 0.45rem;
   border-top: 1px solid var(--ui-slate);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--ui-font-body);
   font-size: 0.72rem;
   color: var(--paper-muted);
 }
@@ -126,7 +126,7 @@
 
 .paper-cabinet h4 {
   margin-bottom: 0.35rem;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--ui-font-body);
   font-size: 0.7rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -153,7 +153,7 @@
 }
 
 .paper-cabinet-post {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--ui-font-body);
   font-size: 0.66rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -172,7 +172,7 @@
   margin-left: 0.4rem;
   padding: 0 0.3rem;
   border: 1px solid var(--paper-accent);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--ui-font-body);
   font-size: 0.6rem;
   font-style: normal;
   font-weight: 700;

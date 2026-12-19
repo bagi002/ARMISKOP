@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { CATEGORY_MODES, categoryLines } from '../utils/statisticsUi';
-import StatisticsLineChart from './StatisticsLineChart';
+import StatisticsChartView from './StatisticsChartView';
 import StatisticsSegmented from './StatisticsSegmented';
 
-// Kretanje poena ili broja komada po kategorijama naoruzanja za jednu drzavu ili vojsku.
+// Kretanje poena ili broja komada po kategorijama naoružanja za jednu državu ili vojsku (REQ-SW-1080: grafikon ili tabela).
 function StatisticsCategoryChart({ turns, series, categories, emptyText }) {
   const [modeKey, setModeKey] = useState('points');
   const mode = CATEGORY_MODES.find((item) => item.key === modeKey);
@@ -12,10 +12,12 @@ function StatisticsCategoryChart({ turns, series, categories, emptyText }) {
       <div className="stats-controls">
         <StatisticsSegmented options={CATEGORY_MODES} activeKey={modeKey} onChange={setModeKey} label="Prikaz po kategorijama" />
       </div>
-      <StatisticsLineChart
+      <StatisticsChartView
         turns={turns}
         lines={series ? categoryLines(series, categories, modeKey) : []}
         formatValue={mode.format}
+        unit={mode.unit}
+        label={`Kategorije naoružanja: ${mode.label.toLowerCase()}`}
         emptyText={emptyText}
       />
     </>

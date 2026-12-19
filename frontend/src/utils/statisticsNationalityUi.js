@@ -7,10 +7,11 @@ const OTHERS_KEY = 'others';
 const OTHERS_COLOR = '#6b7a90';
 
 const NATIONALITY_MODES = [
-  { key: 'count', label: 'Broj stanovnika', format: (value) => formatRoundedNumber(value) },
+  { key: 'count', label: 'Broj stanovnika', unit: 'stanovnika', format: (value) => formatRoundedNumber(value) },
   {
     key: 'share',
-    label: 'Udeo %',
+    label: 'Udio %',
+    unit: '% stanovnika',
     format: (value) => `${Number(value ?? 0).toLocaleString('sr-RS', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
   }
 ];

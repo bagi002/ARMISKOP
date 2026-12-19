@@ -11,54 +11,61 @@ const STATE_METRICS = [
     key: 'territory',
     group: 'society',
     label: 'Teritorija',
-    format: (value) => `${formatRoundedNumber(value)} km2`,
-    note: 'Povrsina koju drzava drzi na kraju poteza (konfederacija: zbir clanica).'
+    unit: 'km²',
+    format: (value) => `${formatRoundedNumber(value)} km²`,
+    note: 'Površina koju država drži na kraju poteza (konfederacija: zbir članica).'
   },
   {
     key: 'population',
     group: 'society',
-    label: 'Stanovnistvo',
+    label: 'Stanovništvo',
+    unit: 'stanovnika',
     format: (value) => formatRoundedNumber(value),
-    note: 'Stanovnici svih gradova drzave. "Po nacionalnosti" prikazuje sastav drzave ili celog sveta na istom grafikonu.'
+    note: 'Stanovnici svih gradova države. „Po nacionalnosti“ prikazuje sastav države ili cijelog svijeta na istom grafikonu.'
   },
   {
     key: 'armyPoints',
     group: 'military',
     label: 'Poeni vojske',
+    unit: 'poena',
     format: (value) => formatRoundedNumber(value),
-    note: 'Zbir poena naoruzanja svih vojski drzave.'
+    note: 'Zbir poena naoružanja svih vojski države.'
   },
   {
     key: 'budget',
     group: 'economy',
     label: 'Stanje kase',
+    unit: 'EUR',
     format: (value) => formatRoundedCurrency(value),
-    note: 'Novac drzave na kraju poteza. Pad znaci da drzava trosi vise nego sto zaradjuje.'
+    note: 'Novac države na kraju poteza. Pad znači da država troši više nego što zarađuje.'
   },
   {
     key: 'income',
     group: 'economy',
     label: 'Prihod po potezu',
+    unit: 'EUR',
     format: (value) => formatRoundedCurrency(value),
     note: 'Bruto prihod ostvaren u potezu: teritorija, porez gradova i profit fabrika. Konfederacija prikazuje doprinose '
-      + 'koje je primila od clanica. Potezi pre uvodjenja ovog pokazatelja nemaju vrednost.'
+      + 'koje je primila od članica. Potezi prije uvođenja ovog pokazatelja nemaju vrijednost.'
   },
   {
     key: 'gdpPerCapita',
     group: 'economy',
     label: 'BDP po stanovniku',
+    unit: 'EUR po stanovniku',
     format: (value) => formatGdpPerCapita(value),
-    note: 'Prihod po potezu podeljen brojem stanovnika drzave u tom potezu (konfederacija: doprinosi / stanovnici clanica). '
-      + 'Potezi bez prihoda ili bez stanovnika nemaju vrednost.'
+    note: 'Prihod po potezu podijeljen brojem stanovnika države u tom potezu (konfederacija: doprinosi / stanovnici članica). '
+      + 'Potezi bez prihoda ili bez stanovnika nemaju vrijednost.'
   },
   {
     key: 'knowledgeIndex',
     group: 'society',
     label: 'Indeks znanja',
+    unit: 'bodova',
     format: (value) => formatRoundedNumber(value),
-    note: 'Univerziteti (10 + 5 po nivou, samo neokupirani gradovi) i inzenjeri koji rade u drzavi (2 + nivo). '
-      + 'Konfederacija: zbir clanica. Visok indeks privlaci inzenjere, a nizak (ispod 50% svetskog proseka) ih tera da odu. '
-      + 'Potezi pre uvodjenja ovog pokazatelja nemaju vrednost.'
+    note: 'Univerziteti (10 + 5 po nivou, samo neokupirani gradovi) i inženjeri koji rade u državi (2 + nivo). '
+      + 'Konfederacija: zbir članica. Visok indeks privlači inženjere, a nizak (ispod 50% svjetskog prosjeka) ih tjera da odu. '
+      + 'Potezi prije uvođenja ovog pokazatelja nemaju vrijednost.'
   },
   ...EXTRA_STATE_METRICS
 ];
@@ -68,8 +75,8 @@ function hasValue(value) {
 }
 
 const CATEGORY_MODES = [
-  { key: 'points', label: 'Poeni', format: (value) => formatRoundedNumber(value) },
-  { key: 'quantity', label: 'Broj komada', format: (value) => formatRoundedNumber(value) }
+  { key: 'points', label: 'Poeni', unit: 'poena', format: (value) => formatRoundedNumber(value) },
+  { key: 'quantity', label: 'Broj komada', unit: 'komada', format: (value) => formatRoundedNumber(value) }
 ];
 
 function paletteColor(index) {

@@ -1,19 +1,21 @@
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { resolveCurrentMonthName } from '../../utils/simulationDate';
+import { chronicleEditionPath } from '../../utils/chronicleArchiveUi';
 import { buildDispatchFeed } from '../../utils/headquartersUi';
 import { GameButton, GamePanel, ViewState } from '../ui';
 import PanelHead from './PanelHead';
 
 const CATEGORY_LABELS = { war: 'Rat', economy: 'Ekonomija', industry: 'Industrija', politics: 'Politika', un: 'UN', record: 'Rekord' };
 
-// "Od proslog poteza" (REQ-SW-584, REQ-SW-954): naslovi posljednjeg izdanja hronike sa njegovim datumom i potezom.
+// "Od proslog poteza" (REQ-SW-584, REQ-SW-954): naslovi posljednjeg izdanja hronike sa njegovim datumom i potezom;
+// "Otvori hroniku" otvara bas to izdanje (REQ-SW-1081).
 function DispatchFeed({ chronicle, simulationId, limit = 4 }) {
   const { edition, isLoading, error, reload } = chronicle;
   const feed = buildDispatchFeed(edition, limit);
   const date = edition ? `${resolveCurrentMonthName(edition.month)} ${edition.year} · potez ${edition.turnNumber}` : null;
   return (
     <GamePanel className="hq-feed" data-tour={TOUR.hqFeed}>
-      <PanelHead title="Od prošlog poteza" note={date} action={<GameButton size="small" to={`/simulations/${simulationId}/chronicle`}>Otvori hroniku</GameButton>} />
+      <PanelHead title="Od prošlog poteza" note={date} action={<GameButton size="small" to={chronicleEditionPath(simulationId, edition?.turnNumber)}>Otvori hroniku</GameButton>} />
       <ViewState isLoading={isLoading} error={error} hasData={edition !== undefined} isEmpty={!feed.length} onRetry={reload}
         errorTitle="Vijesti nisu učitane" loadingMessage="Učitavanje vijesti…"
         empty={{ title: 'Još nema vijesti', message: 'Vijesti stižu poslije prvog obračunatog poteza.' }}>

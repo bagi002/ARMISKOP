@@ -74,7 +74,7 @@ test('arhiva hronike: strelice, Home i End biraju izdanje', () => {
   assert.equal(moveEditionSelection(editions, 7, 'Home'), 9);
   assert.equal(moveEditionSelection(editions, 42, 'ArrowDown'), 9);
   assert.equal(moveEditionSelection(editions, 8, 'Enter'), 8);
-  assert.equal(describeArchiveCount(null), 'ucitavanje');
+  assert.equal(describeArchiveCount(null), 'učitavanje');
   assert.equal(describeArchiveCount(editions), '3 izdanja');
 });
 
