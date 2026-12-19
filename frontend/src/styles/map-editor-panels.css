@@ -1,0 +1,62 @@
+/* Alatna traka koraka, zaglavlje platna i panel svojstava editora mapa (REQ-SW-1060, REQ-SW-1061).
+   Izbor koraka ima punu ivicu, podlogu i popunjen broj (oblik + stanje), fokus je --ui-focus. */
+.me-tools {
+  display: grid; align-content: start; gap: var(--ui-space-3); padding: var(--ui-space-3) var(--ui-space-2);
+  border-right: 1px solid var(--ui-line); background: var(--ui-surface);
+}
+.me-tool-group { display: grid; gap: 2px; }
+.me-tool-group-title { margin: 0 0 0.2rem; padding: 0 0.5rem; color: var(--ui-dim); font: 600 0.8rem/1.3 var(--ui-font-body); }
+.me-tool {
+  display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); align-items: center; gap: 0.55rem; min-height: 2.5rem;
+  padding: 0.35rem 0.5rem; border: 1px solid transparent; background: transparent; color: var(--ui-ink-soft);
+  font: 600 0.95rem/1.2 var(--ui-font-body); text-align: left; cursor: pointer;
+  transition: background-color var(--ui-dur-fast) var(--ui-ease), border-color var(--ui-dur-fast) var(--ui-ease);
+}
+.me-tool:hover:not(:disabled) { background: var(--ui-surface-raised); color: var(--ui-ink); }
+.me-tool:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.me-tool.is-active { border-color: var(--ui-selection); background: var(--ui-selection-soft); color: var(--ui-ink); }
+.me-tool:disabled { color: var(--ui-muted); cursor: not-allowed; }
+.me-tool-index {
+  display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid var(--ui-control-line); border-radius: 50%;
+  color: var(--ui-dim); font: 600 0.78rem var(--ui-font-body); font-variant-numeric: tabular-nums;
+}
+.me-tool.is-active .me-tool-index { border-color: var(--ui-selection); background: var(--ui-selection); color: var(--ui-on-primary); }
+.me-tool.is-locked .me-tool-index { border-style: dashed; }
+.me-tool-label { min-width: 0; overflow-wrap: anywhere; }
+.me-tools-locked { display: flex; gap: 0.4rem; margin: 0; padding: 0 0.5rem; color: var(--ui-ink-soft); font-size: 0.82rem; line-height: 1.4; }
+.me-tools-locked .ui-alert-mark { color: var(--ui-status-warn); }
+
+.me-canvas-head { display: grid; gap: 0.2rem; margin-bottom: var(--ui-space-3); }
+.me-canvas-head h2 {
+  margin: 0; font: var(--ui-title-weight) 1.3rem/1.2 var(--ui-font-display); letter-spacing: var(--ui-title-tracking);
+  text-transform: var(--ui-title-case); text-wrap: balance; scroll-margin-top: 5rem;
+}
+.me-canvas-head h2:focus { outline: none; }
+.me-canvas-head h2:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.me-canvas-head p { max-width: 75ch; margin: 0; color: var(--ui-dim); line-height: 1.45; }
+
+.me-props { display: grid; align-content: start; gap: var(--ui-space-3); padding: var(--ui-space-3); border-left: 1px solid var(--ui-line); background: var(--ui-surface); }
+.me-props-panel { display: grid; gap: var(--ui-space-3); }
+.me-props-panel :is(input, textarea) { width: 100%; }
+.me-props-panel textarea { resize: vertical; }
+.me-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); margin: 0; padding-top: var(--ui-space-2); border-top: 1px solid var(--ui-line); }
+.me-stats dt { color: var(--ui-dim); font-size: 0.8rem; }
+.me-stats dd { margin: 0.1rem 0 0; font: 600 1rem var(--ui-font-body); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.me-ready { display: grid; gap: var(--ui-space-2); margin: 0; padding: 0.6rem 0.75rem; border: 1px solid var(--ui-line); line-height: 1.45; }
+.me-ready p { display: flex; gap: 0.45rem; margin: 0; }
+.me-ready.is-ok { display: flex; align-items: center; gap: 0.55rem; color: var(--ui-ink-soft); }
+.me-ready-mark { flex: none; width: 0.65rem; height: 0.65rem; border: 2px solid var(--ui-status-good); transform: rotate(45deg); }
+.me-ready.is-blocked { border-color: color-mix(in srgb, var(--ui-status-warn) 55%, var(--ui-line)); background: var(--ui-gold-soft); color: var(--ui-ink); }
+.me-ready.is-blocked .ui-alert-mark { color: var(--ui-status-warn); }
+.me-ready .ui-button { justify-self: start; }
+
+@media (max-width: 900px) {
+  .me-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2) var(--ui-space-4); border-right: 0; border-bottom: 1px solid var(--ui-line); }
+  .me-tool-group { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+  .me-tool-group-title { margin: 0 0.25rem 0 0; padding: 0; }
+  .me-tools-locked { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .me-tool { transition: none; }
+}

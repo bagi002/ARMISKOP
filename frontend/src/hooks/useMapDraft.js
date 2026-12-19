@@ -4,7 +4,7 @@ import { describeNationalityStartProblem } from '../../../shared/game/scenarioNa
 import { citiesToSlots, citySlot, describeNationalityDraftProblem, slotsToCities, slotsToCityWeights } from '../utils/mapNationalityDraftUi';
 import useDecorEditorState from './useDecorEditorState';
 import useMapLayoutEditor from './useMapLayoutEditor';
-import { buildMapSavePayload, describeDraftProblem, isDraftDirty } from '../utils/mapDraftUi';
+import { buildMapSavePayload, describeDraftProblem, isDraftDirty, resolveDraftObstacle } from '../utils/mapDraftUi';
 import {
   emptyScenario,
   listScenarioStateNames,
@@ -125,11 +125,13 @@ function useMapDraft(initial, { stepKey }) {
   };
 
   const facts = { name, statesForSubmit, detailsComplete, hasTerritory, duplicateCityName, mapReady };
+  const obstacle = resolveDraftObstacle(facts);
   return {
     name, setName, description, setDescription, startYear, setStartYear,
     states, entries, groups, statesForSubmit, editor, decorEditor, cityPlans, cityMarkers, cityNames, payload,
     scenario, setScenario, cityNationalities, setCityNationalities, nationalityProblem, startProblem,
-    problem: describeDraftProblem(facts) || nationalityProblem,
+    problem: obstacle.message || nationalityProblem,
+    problemTarget: obstacle.message ? obstacle.target : (nationalityProblem ? 'nationalities' : null),
     layoutProblem: describeDraftProblem({ ...facts, forStep: 'layout' }),
     isDirty: isDraftDirty({ signature, baseline, name, states }),
     markSaved: () => setBaseline(signature),

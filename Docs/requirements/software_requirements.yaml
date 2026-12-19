@@ -17470,3 +17470,52 @@
     i kroz podformacije), isAirOnly/hasAir izbora, stavke desnog klika na svom gradu i vazduhoplovnoj
     bazi za brigadu avijacije, mješovitu i kopnenu formaciju, da rebase formacije pomjera samo
     avijaciju (pickMovers) i dugmad panela za brigadu avijacije i mješovitu formaciju.
+
+- id: REQ-SW-1060
+  name: Okvir, alatna traka i paneli editora mapa u Atlasu
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #487 (epik #466). Dopuna REQ-SW-585 i REQ-SW-594 za varijantu Atlas; kod razlike važi ovaj zahtjev. Novi i
+    postojeći scenario se otvaraju iz kataloga "Scenariji" kroz postojeće rute /maps/new i /maps/:mapId/edit, a editor
+    je uvijek u varijanti Atlas, preko cijelog ekrana i bez okvira partije. Gornja traka ima putanju "Scenariji / Editor
+    mapa" (link nazad u katalog prolazi istu provjeru nesačuvanih izmjena kao "Izađi"), ime mape kao jedini naslov h1
+    (dugo ime se skraćuje, puno je u title), napomenu "Zasnovano na „…“" za ugrađenu osnovu, status čuvanja tekstom
+    ("Još nije sačuvana", "Nesačuvane izmjene", "Čuvanje…", "Čuvanje nije uspjelo", "Sačuvano"), "Sačuvaj" (Ctrl+S) kao
+    jedinu primarnu radnju ekrana, "Sačuvaj kao novu" za moju mapu i "Izađi" (Esc). Lijeva alatna traka grupiše
+    postojećih sedam koraka: "Slojevi mape" (Države, Raspored, Gradovi, Dekor), "Scenario" (Nacionalnosti, Scenario) i
+    "Provjera" (Pregled). Izabrani korak ima punu ivicu, podlogu i popunjen broj, uz aria-current. Dok države nisu
+    ispravne ostali koraci su zaključani, a razlog piše ispod trake, ne samo u title. Platno ima naslov izabranog koraka
+    (h2) i kratko objašnjenje; korak "Države" više ne ponavlja svoj naslov. Desni panel "Svojstva mape" ima ime, opis i
+    predloženu godinu (FormField), brojke mape i stanje spremnosti za čuvanje. Panel ručne geografije ima grupe "Alat
+    četke" i "Veličina četke" kao radio grupe, teritoriju četke i istoriju ("Poništi" Ctrl+Z, "Ponovi" Ctrl+Y, "Vrati
+    generator"); traka rasporeda ima iste radnje istorije i status računanja granica. Tekst okvira, koraka i panela ima
+    dijakritike. Boje samo kroz --ui-* tokene (boje država ostaju iz podataka), pa Standardna i Roza tema rade bez
+    posebnih pravila; izbor nema bočnu traku nego punu ivicu. Uzak desktop: do 1440 px uže kolone, do 1200 px panel
+    svojstava ide ispod platna, do 1000 px panel četke i spisak država idu ispod mape, do 900 px alatna traka je red
+    iznad platna; ništa se ne sakriva. Format sačuvane mape (MapTemplate v1), API /api/maps i mapne operacije koraka se
+    ne mijenjaju.
+
+- id: REQ-SW-1061
+  name: Stanja forme, čuvanje, greške, tastatura i potvrde editora mapa
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #487 (epik #466). Dopuna REQ-SW-585; kod razlike važi ovaj zahtjev. "Sačuvaj" ostaje dostupno i kad mapa ima
+    prepreku: pritisak (ili Ctrl+S) ne šalje zahtjev nego ispod gornje trake prikazuje prvu prepreku sa radnjom koja vodi
+    na mjesto ispravke ("Otvori korak „Države“", „Gradovi“ ili „Nacionalnosti“, ili fokus na polje imena ili godine).
+    Poruka prati nacrt: kad se prepreka ispravi poruka nestaje, a ako ostane druga prepreka prikazuje nju.
+    Prepreke idu redom: najmanje dvije države, popunjene države, teritorija, isto ime dva grada, raspored koji se još
+    računa, ime mape, zatim nacionalnosti; upisana predložena početna godina mora biti cijeli broj od 1 do 2500 (ista
+    granica kao na backendu; prazno polje je dozvoljeno i backend uzima podrazumijevanu godinu). Polje imena dobija grešku i aria-invalid tek poslije pokušaja čuvanja bez imena; godina pokazuje
+    grešku uz polje čim je neispravna. Ime i opis pokazuju broj znakova prema granici (80 i 400). Panel svojstava stalno
+    piše "Mapa je spremna za čuvanje." ili "Prije čuvanja: …" sa istom radnjom. Dok čuvanje traje dugme je zauzeto
+    ("Čuvanje…"), a drugi zahtjev se ne šalje. Uspjeh se najavljuje kao status ("Mapa „…“ je sačuvana."), a greška
+    servera kao upozorenje koje kaže da su izmjene i dalje u editoru i nudi ponovni pokušaj; poruka se može zatvoriti.
+    Mapa koja se ne učita ima "Pokušaj ponovo" i "Nazad na scenarije". Tastatura: Tab ulazi na izabrani korak alatne
+    trake, strelice, Home i End pomjeraju fokus po dostupnim koracima, Enter ili razmak otvara korak; radnja iz poruke
+    koja otvara korak premješta fokus na naslov platna. Esc u polju samo skida fokus, sljedeći Esc traži izlaz, držana
+    tipka ne izlazi, a otvoren dijalog ima prednost. Potvrde: izlaz sa nesačuvanim izmjenama ("Izaći bez čuvanja?",
+    različit tekst za novu i sačuvanu mapu), brisanje popunjene države ("Obrisati državu „…“?", uz napomenu da ćelije
+    ručne geografije postaju more) i "Vratiti generisani kontinent?". Zatvaranje kartice sa nesačuvanim izmjenama traži
+    potvrdu pregledača. Backend i format sačuvane mape se ne mijenjaju.

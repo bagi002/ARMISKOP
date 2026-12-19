@@ -3881,4 +3881,22 @@ TutorialHost682 --> ShortcutPref490
 ' REQ-SW-1040: usklađeni nazivi modova u vodiču (#522)
 component "modeGuideUi (vodic po modu: Kako igrati: Samostalna igra / Mrezna igra / GM multiplayer; REQ-SW-1040)" as ModeGuide1040
 Headquarters584 --> ModeGuide1040
+
+' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
+package "Editor mapa u Atlasu (#487)" {
+  component "MapEditorTopBar\n(Scenariji / Editor mapa, h1, status tekstom,\nSačuvaj Ctrl+S, Sačuvaj kao novu, Izađi Esc)" as EditorTop1060
+  component "MapEditorNotice\n(prepreka sa radnjom, uspjeh, greška servera)" as EditorNotice1061
+  component "MapEditorToolRail\n(Slojevi mape / Scenario / Provjera,\nstrelice, razlog zaključavanja)" as EditorRail1060
+  component "MapEditorProperties\n(FormField ime, opis, godina; spremnost)" as EditorProps1060
+  component "useMapEditorSave + useMapEditorKeys\n(prepreka prije slanja, Esc blur/izlaz, beforeunload)" as EditorHooks1061
+  component "mapEditorUi.js\n(grupe, fokus, status, Esc, prepreke)" as EditorUi1060
+}
+MapEditor585 --> EditorTop1060
+MapEditor585 --> EditorNotice1061
+MapEditor585 --> EditorRail1060
+MapEditor585 --> EditorProps1060
+MapEditor585 --> EditorHooks1061
+EditorRail1060 --> EditorUi1060
+EditorHooks1061 --> EditorUi1060
+EditorHooks1061 --> MapLibrary585 : POST/PUT /api/maps (format se ne mijenja)
 @enduml

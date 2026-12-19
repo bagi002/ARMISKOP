@@ -6470,4 +6470,32 @@ participant "PlayerHeadquarters" as Hq1040
 participant "modeGuideUi" as Guide1040
 Hq1040 -> Guide1040 : resolveModeGuide(mode)
 Guide1040 --> Hq1040 : naslov "Kako igrati: Samostalna igra" / "Kako igrati: Mrezna igra" + stavke
+
+newpage Editor mapa u Atlasu (#487, REQ-SW-1060, REQ-SW-1061)
+actor "Igrač" as EditorPlayer1060
+participant "Katalog Scenariji" as Catalog1060
+participant "MapEditorWorkspace" as Workspace1060
+participant "useMapEditorSave" as Save1061
+participant "Backend /api/maps" as Api1060
+EditorPlayer1060 -> Catalog1060 : Nova mapa / Uredi
+Catalog1060 -> Workspace1060 : /maps/new ili /maps/:id/edit (Atlas)
+EditorPlayer1060 -> Workspace1060 : strelice u alatnoj traci, Enter otvara korak
+EditorPlayer1060 -> Workspace1060 : Sačuvaj (Ctrl+S)
+Workspace1060 -> Save1061 : save()
+alt prepreka (države, gradovi, ime, godina, nacionalnosti)
+  Save1061 --> Workspace1060 : poruka + radnja (korak ili polje), bez zahtjeva
+  EditorPlayer1060 -> Workspace1060 : Otvori korak -> fokus na naslov platna
+  Save1061 --> Workspace1060 : ispravljena prepreka -> poruka nestaje (ili prikazuje sljedeću)
+else nacrt je ispravan
+  Save1061 -> Api1060 : POST/PUT (isti MapTemplate v1)
+  alt uspjeh
+    Api1060 --> Save1061 : mapa
+    Save1061 --> Workspace1060 : status "Sačuvano", nova mapa -> /maps/:id/edit
+  else greška
+    Api1060 --> Save1061 : greška
+    Save1061 --> Workspace1060 : upozorenje, nacrt ostaje, ponovi Ctrl+S
+  end
+end
+EditorPlayer1060 -> Workspace1060 : Esc (u polju: skida fokus; inače izlaz)
+Workspace1060 -> EditorPlayer1060 : nesačuvane izmjene -> "Izaći bez čuvanja?"
 @enduml

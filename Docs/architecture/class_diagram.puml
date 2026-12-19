@@ -13822,4 +13822,40 @@ class MapUnitPanel1001 <<React>>
 UseMapUnits1000 --> MapAirSelectionUi1000
 MapUnitPanel1001 --> UseMapUnits1000 : isAirOnly, hasAir
 MapContextMenuUi1001 ..> UseMapUnits1000 : airborneOnly, hasAir
+
+' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
+class MapEditorUi1060 <<UI module>> {
+  +MAP_EDITOR_STEP_GROUPS
+  +buildToolRail(stepKey, lockedReason)
+  +moveToolFocus(currentKey, key, lockedReason)
+  +describeStartYearProblem(value)
+  +resolveSaveStatus({ isSaving, hasError, isDirty, hasRecord })
+  +resolveEditorEscape({ isDialogOpen, isField, isRepeat })
+  +resolveObstacleAction(target)
+  +describeSaveError(message)
+}
+class MapDraftObstacle1061 <<UI module>> {
+  +resolveDraftObstacle(facts): { message, target }
+  +describeDraftProblem(facts)
+}
+class UseMapEditorSave1061 <<hook>> {
+  +isSaving, notice, hasSaveError
+  +save(), saveAsNew(), clearNotice()
+}
+class UseMapEditorKeys1061 <<hook>> {
+  Ctrl+S, Esc (blur / exit), beforeunload
+}
+class MapEditorNotice1061 <<React>>
+class MapEditorToolRail1060 <<React>>
+class MapEditorProperties1060 <<React>>
+MapEditorWorkspace585 --> UseMapEditorSave1061
+MapEditorWorkspace585 --> UseMapEditorKeys1061
+MapEditorWorkspace585 --> MapEditorNotice1061
+MapEditorWorkspace585 --> MapEditorToolRail1060
+MapEditorWorkspace585 --> MapEditorProperties1060
+MapEditorToolRail1060 ..> MapEditorUi1060
+MapEditorNotice1061 ..> MapEditorUi1060
+UseMapEditorKeys1061 ..> MapEditorUi1060
+UseMapDraft585 ..> MapDraftObstacle1061 : problem, problemTarget
+UseMapEditorSave1061 ..> MapLibraryService585 : POST/PUT /api/maps
 @enduml
