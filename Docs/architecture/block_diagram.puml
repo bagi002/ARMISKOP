@@ -2643,6 +2643,9 @@ Economy623 --> DB : GET/PUT finances (budzeti, prenos, otplata)
 ' REQ-SW-624: Vlada Moje drzave
 component "StateGovernmentTab\n(pokazatelji kabineta, odluke premijera,\nkabinet, resor u bocnom panelu)" as Government624
 component "governmentCabinetUi\n(kabinet, odluke, vremenska linija,\nporedjenje kandidata)" as CabinetUi624
+component "StateTaskOverview (Atlas pokazatelji i precice)" as StateTaskOverview478
+Economy623 --> StateTaskOverview478
+Government624 --> StateTaskOverview478
 StateSection621 --> Government624
 Government624 --> CabinetUi624
 Government624 --> DB : GET government (+ recentDecisions),\nPOST odgovor na odluku, imenovanje, smjernice
@@ -2700,10 +2703,11 @@ FantasyBuild628 --> HandRaster628
 FantasyBuild628 --> SrebrnoMorePreset628
 SrebrnoMorePreset628 ..> MapCatalog578 : ugradjena mapa (katalog, nova igra, scenario)
 ' REQ-SW-633: kompanije na UI kit
-component "CompaniesView\n(GameTabs traka, ErrorState)" as CompaniesView633
+component "CompaniesView\n(Atlas registar, URL filteri, GameTabs i paneli)" as CompaniesView633
 component "CompanyDetailView\n(DossierHeader + GameTabs; sekcije DataTable)" as CompanyDetail633
 component "IndustryOverview\n(IndustryCompanyCard GamePanel, IndustryRankingTable DataTable)" as IndustryKit633
 component "CompanyGmForms / MarketPolicyEditor / CompanyGoalsEditor\n(GamePanel as=form)" as CompanyForms633
+component "Registar fabrika → dosije grada\n(URL filteri i izbor fabrike)" as AtlasFactories483
 CompaniesView633 --> CompanyDetail633
 CompaniesView633 --> IndustryKit633
 CompanyDetail633 --> CompanyForms633 : GM sekcije Agent / Uredi
@@ -3823,6 +3827,19 @@ Wizard961 --> WizardState961
 WizardScenario961 --> Library960 : isti raspored lista-pregled
 WizardState961 --> DB : GET /maps, GET /maps/:id, POST /simulations (bez novog API-ja)
 
+
+component "Atlas UN navigacija (#485)\n(lijeve oblasti, paneli, URL)" as UnNavigation485
+UnPage --> UnNavigation485
+UnNavigation485 --> UnResolutionsTab
+
+package "Atlas registri država i gradova (#475)" {
+  component "Registri /states i /cities" as AtlasRegisters475
+  component "DataTable i oznake pristupa" as AtlasTable475
+  component "URL pretraga, filteri, redoslijed i povratak" as AtlasUrl475
+  AtlasRegisters475 --> AtlasTable475
+  AtlasRegisters475 --> AtlasUrl475
+  AtlasUrl475 --> AtlasTable475
+}
 
 component "Diplomatska pošta i Atlas dosije (#484)" as DiplomacyNavigation484
 DiplomacyNavigation484 --> DiplomacyUi371 : fokus ponude i povratni URL

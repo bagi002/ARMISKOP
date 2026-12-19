@@ -17,9 +17,9 @@ const record = { state, cities: [city], factories: [factory], limits: { maxFacto
 const manage = { busyAction: '', onInvestFactories() {}, onInvestInfrastructure() {}, onChangeCapital() {}, onRefresh() {} };
 
 test('Narod ima pokazatelje i putanju za univerzitet; bez gradova prikazuje prazno stanje', () => {
-  const html = render('state/StatePeopleTab', { simulationId: 1, record });
+  const html = render('state/StatePeopleTab', { simulationId: 1, record }, '/simulations/1/states/1?tab=people&universityCity=1');
   for (const label of ['Stanovnici', 'Zaposlenost', 'Indeks znanja', 'BDP po stanovniku', 'Odluke', 'Otvori univerzitet']) assert.ok(html.includes(label), label);
-  assert.match(html, /href="\/simulations\/1\/cities\/1\?tab=universities"/);
+  assert.match(html, /href="\/simulations\/1\/cities\/1\?from=%2Fsimulations%2F1%2Fstates%2F1%3Ftab%3Dpeople%26universityCity%3D1&amp;tab=universities"/);
   const empty = render('state/StatePeopleTab', { simulationId: 1, record: { ...record, cities: [] } });
   assert.match(empty, /Nema dostupnog grada/);
   assert.doesNotMatch(empty, /href=.*tab=universities/);

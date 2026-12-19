@@ -133,6 +133,9 @@
     edit modalu mora imati posebnu opciju "Pretvori u konfederaciju", koja
     otvara meni za podelu njene postojece teritorije na novokreirane clanice
     (rucna podjela celija i titularna nacionalnost po clanici, REQ-SW-690).
+    Atlas registar drzava ima pretragu po nazivu drzave ili konfederacije i
+    sortiranje u URL-u. Link imena i red vode na dozvoljeni pregled drzave.
+    Vidljive su oznake vlasnistva i vrste pristupa; povratak iz detalja cuva upit.
 
 - id: REQ-SW-012
   name: Konfederacije i pravila clanstva drzava
@@ -2413,6 +2416,8 @@
     (REQ-SW-118). API: GET /simulations/:id/economy (gradovi dobijaju i
     factoryLevelTotal i decliningFactoryCount). Mapa (GET /simulations/:id/map) vraca i listu
     gradova (id, ime, drzava, celija, glavni grad, stanovnici).
+    Atlas registar gradova u URL-u cuva pretragu, drzavu, opseg i redoslijed.
+    Grad bez dozvoljenog pristupa ostaje u tabeli uz oznaku Samo pregled.
 
 - id: REQ-SW-118
   name: Stranica drzave sa gradovima i grupnim upravljanjem
@@ -4341,6 +4346,10 @@
     promenljivih jedne teme (frontend/src/styles/simulation-un-theme.css) vezane
     za koren .un-page, tako da se paleta menja izmenom nekoliko vrednosti;
     semanticke boje (upozorenje, prekrsaj) ostaju zasebne.
+    Atlas ima glavni izbor oblasti lijevo i precice iz Pregleda. Oblast i
+    potkartica su u URL-u i imaju vezu tab-panel; precica premjesta fokus
+    na otvorenu oblast. Filteri arhive ostaju u URL-u. Pocetno ucitavanje,
+    greska s ponovnim pokusajem i prazna arhiva imaju posebne prikaze.
 
 - id: REQ-SW-209
   name: Nacionalni sastav stanovnistva grada
@@ -9653,6 +9662,9 @@
     drugdje) oba linka vode na karticu Gradovi drzave odnosno konfederacije, a ne na pocetnu karticu.
     Povratna adresa vazi samo ako je interna adresa iste simulacije i te drzave; promjena kartice grada
     je ne brise.
+    Iz opsteg registra gradova isti parametar nosi filtere, pretragu i redoslijed.
+    URL povratka mora pripadati registru iste simulacije. Iz Naroda povratak
+    vodi na tu sekciju iste drzave ili konfederacije i pamti izabrani grad.
 
 - id: REQ-SW-512
   name: Trziste inzenjera i vlada na nivou konfederacije
@@ -11087,6 +11099,9 @@
     Fabrike imaju SectionHeader, sazetak kao StatTile i alatnu traku
     (pretraga, filter drzave, "Dosije drzave", broj redova) u GamePanel.
     Greske i ucitavanje koriste EmptyState. Mehanike se ne mijenjaju.
+    Atlas registar fabrika cuva pretragu i filter drzave u URL-u. Izbor
+    otvara konkretnu fabriku u gradu i omogucava povratak na filtrirani
+    registar; strana fabrika ostaje samo za pregled.
 
 - id: REQ-SW-588
   name: Vojska u stilu igre (UI-07)
@@ -11956,6 +11971,10 @@
     obligations; contributions -> confederation). Kartice DashCard dobijaju
     izgled panela igre. Podaci i API /finances se ne mijenjaju. Logika:
     stateEconomyViewUi (teme), stateMoneyFlowUi; stil state-economy.css.
+    Atlas pregled povezuje priliv i rashod s knjigom odgovarajuce vrste,
+    saldo s raspodjelom i dug s dugovima i kreditima kada je tema dostupna.
+    Precice i kartice cuvaju povratnu adresu. Clanicama u citanju ostaju
+    dozvoljene teme, a svaka kartica je povezana sa svojim panelom.
 - id: REQ-SW-624
   name: Moja drzava - Vlada (odluke premijera, kabinet, resor)
   status: In Review
@@ -11986,6 +12005,9 @@
     recentDecisions (do 30 rijesenih odluka drzave). government.css i
     government-directive.css koriste samo --ui-* tokene i boju resora iz
     podataka (--gov-color). Logika: governmentCabinetUi.
+    Atlas pregled kabineta vodi od pokazatelja do odluka ili sastava
+    vlade i premjesta tastaturni fokus na odabranu sekciju. Resor ostaje
+    nemodalna fioka, a greska akcije je vidljiva uz sadrzaj fioke.
 
 - id: REQ-SW-625
   name: Moja drzava - Narod, Gradovi, Fabrike, Vojska i Odnosi
@@ -12017,6 +12039,8 @@
     akcije ostaju u Gradovima, a mirovni kontingenti u Vojsci.
     components/state i components/diplomacy nemaju stare panel-card,
     panel-grid, muted-text ni button klase; stilovi koriste --ui-* tokene.
+    Tabela Gradovi pamti i redoslijed zaglavlja, a duga imena se prelamaju.
+    U Narodu izabrani grad ostaje izabran po povratku iz njegovog dosijea.
 
 - id: REQ-SW-626
   name: Stranica armije - vojni pregled, sema i naoruzanje
@@ -12189,6 +12213,10 @@
     empty-state, dash-subhead. CSS kompanija ima ravne ivice i podijeljen je
     u dva fajla do 200 linija. API i mehanike (REQ-SW-172, REQ-SW-173,
     REQ-SW-603, REQ-SW-182, REQ-SW-184) se ne mijenjaju.
+    Registar kompanija dijeli pretragu i filter statusa iz URL-a izmedju
+    kartica i rang liste. Dosije zadrzava filtere za povratak, a grupe
+    tabova su povezane s panelima. Proizvodne linije i razvojni projekti
+    imaju tekstualni status uz boju; GM sekcije ostaju zasticene.
 
 - id: REQ-SW-634
   name: Trziste oruzja, tenderi i ugovori u novom izgledu (UI kit)

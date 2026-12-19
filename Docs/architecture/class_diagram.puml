@@ -6917,6 +6917,17 @@ class IndustryRankingTable633 <<React>> {
 class CompanyParameterRow633 <<React>> {
   buildParameterColumns: kolone DataTable-a; nacrt izmjene drzi CompanyParametersTable
 }
+class AtlasIndustryRegistry483 <<React>> {
+  +query
+  +statusFilter
+  +companyPath(id, section)
+}
+class AtlasFactoriesRegistry483 <<React>> {
+  +stateFilter
+  +query
+  +factoryDetailPath(factory, returnTo)
+}
+CompaniesView633 --> AtlasIndustryRegistry483
 CompaniesView633 --> CompanyDetailView633
 CompaniesView633 --> IndustryRankingTable633
 CompanyDetailView633 --> DossierHeader587
@@ -10969,6 +10980,10 @@ class StateMoneyFlowView623 <<React>> {
   StateFlowPanel x2, StateYearChart, StateLedgerView
 }
 class StateObligationsView623 <<React>>
+class StateTaskOverview478 <<React>>
+StateEconomyTab623 --> StateTaskOverview478
+StateGovernmentTab624 --> StateTaskOverview478
+StateEconomyTab623 --> GameTabPanels571
 StateEconomyTab623 --> StateEconomyViewUi623
 StateEconomyTab623 --> StateMoneyFlowUi623
 StateEconomyTab623 --> StateMoneyFlowView623
@@ -13664,6 +13679,27 @@ WizardScenarioDetail961 --> LibraryPreview960
 WizardScenarioDetail961 --> LibraryFacts960
 MapsScreen578 --> ScenarioRow961
 
+
+class UnNavigation485 <<UI module>> {
+  +resolveUnTab(value)
+  +resolveUnSection(tab, value, fallback)
+  +unNavigationSearch(current, tab, section)
+}
+SimulationUnView --> UnNavigation485
+
+class AtlasDirectoryUi475 <<UI module>> {
+  +matchesDirectoryQuery(query, names)
+  +readDirectoryOrder(params, columns, fallback)
+  +updateDirectoryOrder(params, current, key)
+}
+class AtlasReturnPath475 <<UI module>> {
+  +resolveDirectoryReturnPath(params, simulationId, directory)
+  +resolvePeopleReturnPath(params, simulationId, stateId)
+}
+class AtlasTables475 <<React>>
+class AtlasDetails475 <<React>>
+AtlasTables475 --> AtlasDirectoryUi475
+AtlasDetails475 --> AtlasReturnPath475
 
 class DiplomacyNavigation484 <<UI module>> {
   +mailOfferHref(simulationId, item)

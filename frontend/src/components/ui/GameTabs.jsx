@@ -3,7 +3,7 @@ import { gameTabIds, moveTabIndex } from '../../utils/uiKit';
 
 // Tabovi po WAI-ARIA obrascu: strelice, Home i End mijenjaju tab i fokus (REQ-SW-571).
 // `alert` (REQ-SW-587): crveni "!" uz tab sa opisom upozorenja (npr. okupirani gradovi); `hint` je opis taba u tooltipu (REQ-SW-591).
-function GameTabs({ tabs, activeKey, onChange, label, groupId, asFilter = false }) {
+function GameTabs({ tabs, activeKey, onChange, label, groupId, asFilter = false, orientation = 'horizontal' }) {
   const tabRefs = useRef([]);
   const activeIndex = Math.max(0, tabs.findIndex((tab) => tab.key === activeKey));
 
@@ -18,7 +18,7 @@ function GameTabs({ tabs, activeKey, onChange, label, groupId, asFilter = false 
   }
 
   return (
-    <div className="ui-tabs" role={asFilter ? 'group' : 'tablist'} aria-label={label} onKeyDown={handleKeyDown}>
+    <div className="ui-tabs" role={asFilter ? 'group' : 'tablist'} aria-label={label} aria-orientation={!asFilter && orientation === 'vertical' ? orientation : undefined} onKeyDown={handleKeyDown}>
       {tabs.map((tab, index) => {
         const ids = groupId ? gameTabIds(groupId, tab.key) : null;
         return (

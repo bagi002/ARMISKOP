@@ -4,12 +4,12 @@ import { DataTable, GamePanel } from '../ui';
 import CompanyStatusChip from './CompanyStatusChip';
 
 // Rang lista kompanija u pregledu industrije (REQ-SW-633): DataTable sa sortiranjem po svakoj koloni.
-function buildColumns(simulationId) {
+function buildColumns(companyPath) {
   const money = (read) => ({ align: 'right', sortable: true, sortValue: read, render: (row) => formatMoney(read(row)) });
   return [
     {
-      key: 'name', label: 'Kompanija', sortable: true,
-      render: (row) => <Link to={`/simulations/${simulationId}/companies/${row.id}/overview`}>{row.name}</Link>
+      key: 'name', label: 'Kompanija', sortable: true, longText: true,
+      render: (row) => <Link to={companyPath(row.id)}>{row.name}</Link>
     },
     { key: 'specialty', label: 'Specijalnost', render: (row) => categoryLabel(row.primaryCategory) },
     { key: 'status', label: 'Status', render: (row) => <CompanyStatusChip status={row.status} /> },
@@ -21,11 +21,11 @@ function buildColumns(simulationId) {
   ];
 }
 
-function IndustryRankingTable({ simulationId, companies }) {
+function IndustryRankingTable({ companyPath, companies }) {
   return (
     <GamePanel eyebrow="Industrija" title="Rang lista kompanija" chamfered={false}>
       <DataTable
-        columns={buildColumns(simulationId)}
+        columns={buildColumns(companyPath)}
         rows={companies}
         initialSort={{ key: 'revenue4', direction: 'desc' }}
         label="Rang lista kompanija"

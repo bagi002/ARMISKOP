@@ -40,6 +40,18 @@ function resolveLedgerKind(ledgerParam, viewParam) {
   return LEGACY_ECONOMY_VIEWS[viewParam]?.ledger ?? 'expense';
 }
 
+function economyViewSearch(current, view, ledger) {
+  const next = new URLSearchParams(current);
+  next.delete('ledger');
+  if (view === 'flow') {
+    next.delete('view');
+    if (ledger) next.set('ledger', resolveLedgerKind(ledger));
+  } else {
+    next.set('view', view);
+  }
+  return next;
+}
+
 const COMPARISON_LABELS = Object.freeze({ same_period: 'Isti period lani', previous_year: 'Godina pre' });
 
 function resolveYearHint(ledger) {
@@ -123,6 +135,7 @@ export {
   ECONOMY_VIEWS,
   buildYearHistory,
   buildYearOptions,
+  economyViewSearch,
   formatSignedEur,
   isEstimatedItem,
   resolveComparisonLabel,
