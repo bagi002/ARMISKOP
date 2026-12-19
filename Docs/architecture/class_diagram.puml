@@ -13664,4 +13664,13 @@ WizardScenarioDetail961 --> LibraryPreview960
 WizardScenarioDetail961 --> LibraryFacts960
 MapsScreen578 --> ScenarioRow961
 
+
+class DiplomacyNavigation484 <<UI module>> {
+  +mailOfferHref(simulationId, item)
+  +ministryStateHref(simulationId, stateId, owned, returnTo)
+  +ministryReturnPath(searchParams, simulationId)
+}
+class MinistryOffers484 <<React>>
+SimulationDiplomacyPage371 --> MinistryOffers484
+SimulationDiplomacyPage371 --> DiplomacyNavigation484
 @enduml

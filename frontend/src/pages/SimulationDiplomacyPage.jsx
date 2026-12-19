@@ -1,16 +1,16 @@
-import { useMemo } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useId, useMemo } from 'react';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { fetchDiplomacy } from '../api/simulationDiplomacyApi';
 import CasusBelliList from '../components/diplomacy/CasusBelliList';
 import DiplomacyEventList from '../components/diplomacy/DiplomacyEventList';
 import MinistryStateCard from '../components/diplomacy/MinistryStateCard';
-import OfferList from '../components/diplomacy/OfferList';
+import MinistryOffers from '../components/diplomacy/MinistryOffers';
 import RelationMatrix from '../components/diplomacy/RelationMatrix';
-import UnificationOfferList from '../components/diplomacy/UnificationOfferList';
 import TreatyList from '../components/diplomacy/TreatyList';
-import { EmptyState, LoadingState, GameButton, GamePanel, GameTabs, SectionHeader, StatTile } from '../components/ui';
+import { EmptyState, LoadingState, GameButton, GamePanel, GameTabPanels, GameTabs, SectionHeader, StatTile } from '../components/ui';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import useDiplomacy from '../hooks/useDiplomacy';
+import { ministryStateHref } from '../utils/diplomacyNavigationUi';
 import { stateNameMap } from '../utils/diplomacyUi';
 import {
   buildMinistryTabs, buildMinistryTiles, buildStateCards, resolveFocusId, resolveFocusOptions, resolveMinistryTab
@@ -21,6 +21,8 @@ import useActionToasts from '../hooks/useActionToasts';
 // mreza kartica drzava sa odnosom u bojama i tabovi za matricu, ponude, sporazume, dogadjaje i povode za rat.
 function SimulationDiplomacyPage() {
   const { simulationId } = useParams();
+  const groupId = useId();
+  const { pathname, search } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const access = useMultiplayer();
   const diplomacy = useDiplomacy(() => fetchDiplomacy(simulationId), [simulationId], { onUnified: () => access?.reloadOwnership?.() });
@@ -34,16 +36,15 @@ function SimulationDiplomacyPage() {
     () => (record && focusId !== null ? buildStateCards({ focusId, states: record.states, relations: record.relations, treaties: record.treaties }) : []),
     [record, focusId]
   );
+  const tabs = buildMinistryTabs(record);
   const activeTab = resolveMinistryTab(searchParams.get('tab'));
   const updateParams = (changes) => setSearchParams({ ...Object.fromEntries(searchParams), ...changes });
   // Svoja → tab Odnosi; tudja u SP/MP → diplomatski pregled (REQ-SW-615).
   const stateLink = (stateId) => {
     const owned = !access.usesSeats || access.ownsState(stateId);
     return {
-      path: owned
-        ? `/simulations/${simulationId}/states/${stateId}?tab=relations`
-        : `/simulations/${simulationId}/states/${stateId}`,
-      label: owned ? 'Odnosi' : 'Pregled'
+      path: ministryStateHref(simulationId, stateId, owned, pathname + search),
+      label: owned ? 'Odnosi' : 'Diplomatski pregled'
     };
   };
 
@@ -53,7 +54,7 @@ function SimulationDiplomacyPage() {
   if (!record) return <LoadingState message="Ucitavanje diplomatije..." />;
 
   const actions = focusState && !readOnly ? (
-    <GameButton variant="primary" to={`/simulations/${simulationId}/states/${focusState.id}?tab=relations`}>Posalji ponudu</GameButton>
+    <GameButton variant="primary" to={stateLink(focusState.id).path}>Posalji ponudu</GameButton>
   ) : null;
 
   return (
@@ -80,37 +81,33 @@ function SimulationDiplomacyPage() {
         ))}
       </section>
       <div className="dossier-tabs">
-        <GameTabs label="Diplomatija" tabs={buildMinistryTabs(record)} activeKey={activeTab} onChange={(key) => updateParams({ tab: key })} />
+        <GameTabs label="Diplomatija" tabs={tabs} groupId={groupId} activeKey={activeTab} onChange={(key) => updateParams({ tab: key })} />
       </div>
-      <GamePanel className="ministry-panel">
-        {activeTab === 'states' ? (
-          cards.length === 0 ? <EmptyState title="Nema drugih drzava" message="U partiji nema drugih drzava za diplomatiju." /> : (
-            <ul className="ministry-grid">
-              {cards.map((card) => {
-                const link = stateLink(card.id);
-                return <MinistryStateCard key={card.id} card={card} dossierPath={link.path} linkLabel={link.label} />;
-              })}
-            </ul>
-          )
-        ) : null}
-        {activeTab === 'matrix' ? <RelationMatrix simulationId={simulationId} states={record.states} relations={record.relations} /> : null}
-        {activeTab === 'offers' ? (
-          <>
-          <OfferList offers={record.offers} names={names} access={access} busy={diplomacy.busy}
-            onAnswer={(offer, answer) => diplomacy.answerOffer(simulationId, offer, answer)} />
-          {record.unifications?.length ? (
-            <UnificationOfferList offers={record.unifications} access={access} busy={diplomacy.busy}
-              onAnswer={(offer, answer) => diplomacy.answerUnification(simulationId, offer, answer)} />
+      <GameTabPanels tabs={tabs} groupId={groupId} activeKey={activeTab}>
+        <GamePanel className="ministry-panel">
+          {activeTab === 'states' ? (
+            cards.length === 0 ? <EmptyState title="Nema drugih drzava" message="U partiji nema drugih drzava za diplomatiju." /> : (
+              <ul className="ministry-grid">
+                {cards.map((card) => {
+                  const link = stateLink(card.id);
+                  return <MinistryStateCard key={card.id} card={card} dossierPath={link.path} linkLabel={link.label} />;
+                })}
+              </ul>
+            )
           ) : null}
-          </>
-        ) : null}
-        {activeTab === 'treaties' ? (
-          <TreatyList treaties={record.treaties} names={names} access={access} busy={diplomacy.busy} emptyText="Nema aktivnih sporazuma."
-            onCancelAlliance={(treaty, stateId) => diplomacy.cancelAlliance(simulationId, treaty, stateId)} />
-        ) : null}
-        {activeTab === 'events' ? <DiplomacyEventList events={record.events} names={names} /> : null}
-        {activeTab === 'casus' ? <CasusBelliList entries={record.casusBelli} names={names} /> : null}
-      </GamePanel>
+          {activeTab === 'matrix' ? <RelationMatrix stateHref={(id) => stateLink(id).path} states={record.states} relations={record.relations} /> : null}
+          {activeTab === 'offers' ? (
+            <MinistryOffers simulationId={simulationId} record={record} params={searchParams}
+              names={names} access={access} diplomacy={diplomacy} />
+          ) : null}
+          {activeTab === 'treaties' ? (
+            <TreatyList treaties={record.treaties} names={names} access={access} busy={diplomacy.busy} emptyText="Nema aktivnih sporazuma."
+              onCancelAlliance={(treaty, stateId) => diplomacy.cancelAlliance(simulationId, treaty, stateId)} />
+          ) : null}
+          {activeTab === 'events' ? <DiplomacyEventList events={record.events} names={names} /> : null}
+          {activeTab === 'casus' ? <CasusBelliList entries={record.casusBelli} names={names} /> : null}
+        </GamePanel>
+      </GameTabPanels>
     </div>
   );
 }

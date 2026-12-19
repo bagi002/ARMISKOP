@@ -3823,4 +3823,7 @@ Wizard961 --> WizardState961
 WizardScenario961 --> Library960 : isti raspored lista-pregled
 WizardState961 --> DB : GET /maps, GET /maps/:id, POST /simulations (bez novog API-ja)
 
+
+component "Diplomatska pošta i Atlas dosije (#484)" as DiplomacyNavigation484
+DiplomacyNavigation484 --> DiplomacyUi371 : fokus ponude i povratni URL
 @enduml
