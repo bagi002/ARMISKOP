@@ -34,12 +34,14 @@ class LastGameBriefing569 <<component>> {
 }
 class GameModeIcon569 <<component>>
 class UseMenuKeyboard569 <<hook>> {
-  +useMenuKeyboard(items, {onActivate, onBack}) : [selectedIndex, setSelectedIndex]
+  +useMenuKeyboard(items, {onActivate, onBack, isPaused, initialKey}) : [selectedIndex, setSelectedIndex]
+  +isPaused : otvoren prozor preko menija (REQ-SW-1186)
 }
 class MainMenuUi569 <<module>> {
   +MENU_SCREENS
   +buildMainMenuItems(continueSimulation)
   +firstEnabledIndex(items)
+  +keepMenuSelection(items, index) : skracen spisak -> prethodna stavka (REQ-SW-1186)
   +moveMenuSelection(items, index, delta)
 }
 class UseContinueSimulation569 <<hook>> {
@@ -13611,9 +13613,11 @@ PeaceNegotiationPanel609 --> PeaceNegotiationUi958
 ' REQ-SW-960: biblioteka sacuvanih partija i katalog scenarija u rasporedu lista-pregled (#481)
 class LibraryLayout960 <<React>> {
   +id, title, intro, onBack, headAction, list, detail : spisak lijevo, GamePanel main desno
+  +isEmpty : fokus na radnju praznog spiska (REQ-SW-1186)
 }
 class LibraryList960 <<React>> {
   +items, selectedIndex, onSelect, onActivate, renderItem : klik bira, Enter/dvoklik otvara
+  +isPaused : ne uzima fokus dok je otvorena potvrda (REQ-SW-1186)
 }
 class LibraryPreview960 <<React>> {
   +mapId, version, caption, ribbon, neutralTitle : karta (MapPreview) ili neutralan pregled

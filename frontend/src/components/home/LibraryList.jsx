@@ -2,12 +2,16 @@ import { useEffect, useRef } from 'react';
 
 // Spisak biblioteke i kataloga (REQ-SW-960): klik bira stavku, Enter ili dvoklik je otvara; strelice i Esc
 // su u useMenuKeyboard. Izabrana stavka drži fokus, pa tastatura i miš dijele isti izbor.
-function LibraryList({ items, selectedIndex, onSelect, onActivate, label, renderItem }) {
+// `isPaused` (REQ-SW-1186): dok je otvorena potvrda, fokus ostaje u njoj; poslije zatvaranja red ga dobija samo ako su
+// se izbor ili stavke promijenili (brisanje), inače ga prozor vraća pokretaču.
+function LibraryList({ items, selectedIndex, onSelect, onActivate, label, renderItem, isPaused = false }) {
   const refs = useRef([]);
-
+  const focused = useRef({ index: -1, items: null });
   useEffect(() => {
+    if (isPaused || (focused.current.index === selectedIndex && focused.current.items === items)) return;
+    focused.current = { index: selectedIndex, items };
     refs.current[selectedIndex]?.focus({ preventScroll: false });
-  }, [selectedIndex, items]);
+  }, [selectedIndex, items, isPaused]);
 
   return (
     <ul className="mm-library-list" aria-label={label}>

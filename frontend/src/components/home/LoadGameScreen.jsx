@@ -37,7 +37,7 @@ function LoadGameScreen({ onBack }) {
     [simulations]
   );
   const onActivate = useCallback((entry) => navigate(entry.to), [navigate]);
-  const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate, onBack: pendingDelete ? undefined : onBack });
+  const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate, onBack, isPaused: Boolean(pendingDelete) });
   const selected = items[selectedIndex] ?? null;
   useDeleteKey(selected, { hasOpenDialog: Boolean(pendingDelete), onRequest: setPendingDelete });
 
@@ -59,7 +59,7 @@ function LoadGameScreen({ onBack }) {
     <>
       <LibraryLayout id="mm-load-title" title="Učitaj partiju" onBack={onBack}
         intro="SP, MP i sačuvane GM partije. Posljednje igrane su na vrhu."
-        detailLabel="Izabrana partija"
+        isEmpty={hasData && !items.length && !pendingDelete} detailLabel="Izabrana partija"
         list={(
           <ViewState isLoading={isLoading} error={error} hasData={hasData} isEmpty={!items.length} onRetry={reload}
             errorTitle="Partije nisu učitane" loadingMessage="Učitavanje partija…"
@@ -69,7 +69,7 @@ function LoadGameScreen({ onBack }) {
               action: <GameButton variant="primary" to="/simulations/new">Nova igra</GameButton>
             }}>
             {() => (
-              <LibraryList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={onActivate}
+              <LibraryList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={onActivate} isPaused={Boolean(pendingDelete)}
                 label="Sačuvane partije" renderItem={(entry) => <SavedGameRow entry={entry} />} />
             )}
           </ViewState>
