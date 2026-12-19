@@ -3823,4 +3823,8 @@ Wizard961 --> WizardState961
 WizardScenario961 --> Library960 : isti raspored lista-pregled
 WizardState961 --> DB : GET /maps, GET /maps/:id, POST /simulations (bez novog API-ja)
 
+
+component "Atlas UN navigacija (#485)\n(lijeve oblasti, paneli, URL)" as UnNavigation485
+UnPage --> UnNavigation485
+UnNavigation485 --> UnResolutionsTab
 @enduml
