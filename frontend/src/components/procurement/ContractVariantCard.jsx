@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { formatInteger, formatMoney, formatPercent, formatSignedPercent, formatTurn } from '../../utils/procurementUi';
 import { DataTable, GameButton, GamePanel } from '../ui';
 import ProcurementNotice from './ProcurementNotice';
@@ -21,8 +22,8 @@ function batchColumns(timeline) {
     { key: 'dueTurn', label: 'Rok', render: (batch) => formatTurn(batch.dueTurn, timeline) },
     { key: 'quantity', label: 'Kom', align: 'right', render: (batch) => formatInteger(batch.quantity) },
     { key: 'source', label: 'Izvor', render: describeBatchSource },
-    { key: 'unitPrice', label: 'Cena/kom', align: 'right', render: (batch) => formatMoney(batch.unitPrice) },
-    { key: 'marketAdjustment', label: 'Trziste', align: 'right', render: (batch) => formatSignedPercent(batch.marketAdjustment) },
+    { key: 'unitPrice', label: 'Cijena/kom', align: 'right', render: (batch) => formatMoney(batch.unitPrice) },
+    { key: 'marketAdjustment', label: 'Tržište', align: 'right', render: (batch) => formatSignedPercent(batch.marketAdjustment) },
     {
       key: 'termsAdjustment', label: 'Uslovi', align: 'right',
       render: (batch) => (
@@ -35,11 +36,14 @@ function batchColumns(timeline) {
 }
 
 // Jedna varijanta ugovora kao kartica kita: cijena, rok i dugme za potpis (REQ-SW-161). Interni EV vidi samo GM.
+// Busy stanje nosi samo dugme varijante koja se potpisuje (REQ-SW-1051).
 function ContractVariantCard({ variant, timeline, canSign, isBusy, onSign }) {
+  const [isSigning, setSigning] = useState(false);
+  useEffect(() => { if (!isBusy) setSigning(false); }, [isBusy]);
   const payNow = splitPayNow(variant);
   const advanceLabel = payNow.hasLaterBatches
     ? `avans ${formatPercent(variant.advanceShare, 0)} na kasnije serije`
-    : 'sve placeno pri potpisu';
+    : 'sve plaćeno pri potpisu';
   const isDeviation = variant.quantity < variant.requestedQuantity
     || (variant.requestedDeliveryTurn != null && variant.lastDeliveryTurn > variant.requestedDeliveryTurn);
   return (
@@ -57,18 +61,18 @@ function ContractVariantCard({ variant, timeline, canSign, isBusy, onSign }) {
 
       {isDeviation ? (
         <ProcurementNotice tone="gold">
-          Odstupanje od zahtjeva: {formatInteger(variant.quantity)} od trazenih {formatInteger(variant.requestedQuantity)} kom.
-          {variant.requestedDeliveryTurn != null ? ` Trazeni rok: ${formatTurn(variant.requestedDeliveryTurn, timeline)}; ponudjeni: ${formatTurn(variant.lastDeliveryTurn, timeline)}.` : ''}
+          Odstupanje od zahtjeva: {formatInteger(variant.quantity)} od traženih {formatInteger(variant.requestedQuantity)} kom.
+          {variant.requestedDeliveryTurn != null ? ` Traženi rok: ${formatTurn(variant.requestedDeliveryTurn, timeline)}; ponuđeni: ${formatTurn(variant.lastDeliveryTurn, timeline)}.` : ''}
         </ProcurementNotice>
       ) : null}
 
       {variant.quantity < variant.requestedQuantity ? <p className="ui-muted">
-        Potpisujete samo ponudjenu kolicinu. Ako je zadana rucna raspodela po jedinicama, smanjuje se proporcionalno.
+        Potpisuješ samo ponuđenu količinu. Ako je zadana ručna raspodjela po jedinicama, smanjuje se proporcionalno.
       </p> : null}
 
       <dl className="procurement-variant-facts">
         <div>
-          <dt>Placa se odmah</dt>
+          <dt>Plaća se odmah</dt>
           <dd>{formatMoney(variant.payNow)}</dd>
           {payNow.atSigning > 0 && payNow.advance > 0.5 ? (
             <small className="ui-muted">
@@ -77,26 +81,27 @@ function ContractVariantCard({ variant, timeline, canSign, isBusy, onSign }) {
           ) : null}
         </div>
         <div><dt>Prva isporuka</dt><dd>{formatTurn(variant.firstDeliveryTurn, timeline)}</dd></div>
-        <div><dt>Poslednja isporuka</dt><dd>{formatTurn(variant.lastDeliveryTurn, timeline)}</dd></div>
+        <div><dt>Posljednja isporuka</dt><dd>{formatTurn(variant.lastDeliveryTurn, timeline)}</dd></div>
       </dl>
 
       <DataTable label="Serije varijante" columns={batchColumns(timeline)} rows={variant.batches} rowKey="seq" emptyTitle="Nema serija" />
 
       <p className="ui-muted procurement-payments">
-        Placanja: {variant.payments.map((payment) => `${formatTurn(payment.dueTurn, timeline)} ${formatMoney(payment.amount)}`).join(' · ')}
+        Plaćanja: {variant.payments.map((payment) => `${formatTurn(payment.dueTurn, timeline)} ${formatMoney(payment.amount)}`).join(' · ')}
       </p>
 
       {variant.internal ? (
         <p className="procurement-internal ui-muted">
-          GM uvid: ocekivana vrednost {formatMoney(variant.internal.ev)}, marza {formatPercent(variant.internal.marginRate)},
-          procena prihvatanja {formatPercent(variant.internal.acceptance, 0)}
+          GM uvid: očekivana vrijednost {formatMoney(variant.internal.ev)}, marža {formatPercent(variant.internal.marginRate)},
+          procjena prihvatanja {formatPercent(variant.internal.acceptance, 0)}
         </p>
       ) : null}
 
       {canSign ? (
         <div className="co-actions">
-          <GameButton variant="primary" disabled={isBusy} onClick={() => onSign(variant)}>
-            {isBusy ? 'Potpisivanje...' : 'Potpisi ovu varijantu'}
+          <GameButton variant="primary" busy={isBusy && isSigning} busyLabel="Potpisivanje…" disabled={isBusy && !isSigning}
+            onClick={() => { setSigning(true); onSign(variant); }}>
+            Potpiši ovu varijantu
           </GameButton>
         </div>
       ) : null}

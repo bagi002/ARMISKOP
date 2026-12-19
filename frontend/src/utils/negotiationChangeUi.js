@@ -3,7 +3,7 @@ import { formatInteger, formatPercent, formatTurn } from './procurementUi';
 
 // „Šta se mijenja“ u zahtjevu za ugovor i kontraponudi (US-UX-5, REQ-SW-161, REQ-SW-178).
 const COUNTER_PARAMETERS = Object.freeze([
-  { value: 'quantity', label: 'Kolicina' },
+  { value: 'quantity', label: 'Količina' },
   { value: 'advanceShare', label: 'Avans' },
   { value: 'deliveryByTurn', label: 'Rok isporuke' },
   { value: 'requestedDiscount', label: 'Popust' },
@@ -61,14 +61,14 @@ function deadlineLabel(terms, timeline) {
 // Pregled zahtjeva za ugovor: samo ono sto je kupac zadao; sve ostalo odredjuje kompanija.
 function summarizeRequestTerms(terms, armyName, timeline) {
   const rows = [
-    { key: 'quantity', label: 'Kolicina', value: `${formatInteger(Number(terms.quantity) || 0)} kom` },
+    { key: 'quantity', label: 'Količina', value: `${formatInteger(Number(terms.quantity) || 0)} kom` },
     { key: 'army', label: 'Prima vojska', value: armyName || 'nije izabrana' }
   ];
   if (terms.advancePercent !== '' && terms.advancePercent !== undefined) rows.push({ key: 'advance', label: 'Avans', value: `${terms.advancePercent}%` });
   if (terms.scheduleKind) rows.push({ key: 'schedule', label: 'Dinamika isporuke', value: SCHEDULE_LABELS[terms.scheduleKind] ?? terms.scheduleKind });
   const deadline = deadlineLabel(terms, timeline);
   if (deadline) rows.push({ key: 'deadline', label: 'Isporuka najkasnije do', value: deadline });
-  if (terms.discountPercent !== '' && terms.discountPercent !== undefined && Number(terms.discountPercent) > 0) rows.push({ key: 'discount', label: 'Trazeni popust', value: `${terms.discountPercent}%` });
+  if (terms.discountPercent !== '' && terms.discountPercent !== undefined && Number(terms.discountPercent) > 0) rows.push({ key: 'discount', label: 'Traženi popust', value: `${terms.discountPercent}%` });
   return rows;
 }
 

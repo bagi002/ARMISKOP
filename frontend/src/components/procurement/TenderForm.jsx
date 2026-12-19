@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import useInvalidFocus from '../../hooks/useInvalidFocus';
+import { MARKET_FORM_LIMITS, validateTenderForm, withoutError } from '../../utils/marketFormValidation';
 import { armyCategoryLabels } from '../../utils/simulationArmyDetailsUi';
 import ArmyTargetFields from './ArmyTargetFields';
-import { GameButton } from '../ui';
-
+import { ErrorState, FormField, GameButton } from '../ui';
 
 // Raspisivanje tendera: kategorija, kolicina, vojska i opcioni kriterijumi (REQ-SW-287, REQ-SW-292).
+// REQ-SW-1051: pragovi kao na serveru, greška uz polje, fokus na prvo neispravno polje, busy dugme i greška servera u formi.
 const EMPTY_FORM = { category: 'aircraft', quantity: '10', deadlineInTurns: '', minAttack: '', minDefense: '', minHealth: '', minPoints: '' };
 const CRITERIA_FIELDS = [
   { key: 'minAttack', label: 'Min. napad' },
@@ -17,17 +19,35 @@ function optionalNumber(value) {
   return value === '' ? null : Number(value);
 }
 
-function TenderForm({ armies, buyerStateId, initialCategory = '', isBusy, onSubmit }) {
+function TenderForm({ armies, buyerStateId, initialCategory = '', isBusy, error = '', onSubmit, onCancel }) {
+  const formRef = useRef(null);
   const [target, setTarget] = useState({ armyId: '' });
   const [form, setForm] = useState(() => ({ ...EMPTY_FORM, category: initialCategory || EMPTY_FORM.category }));
-  const update = (key) => (event) => setForm((previous) => ({ ...previous, [key]: event.target.value }));
-  const quantity = Number(form.quantity);
-  const canSubmit = Boolean(target.armyId) && Number.isInteger(quantity) && quantity > 0;
+  const [errors, setErrors] = useState({});
+  const [attempt, setAttempt] = useState(0);
+  useInvalidFocus(formRef, attempt);
+  const hasArmies = armies.some((army) => Number(army.stateId) === Number(buyerStateId));
+  const update = (key) => (event) => {
+    const { value } = event.target;
+    setForm((previous) => ({ ...previous, [key]: value }));
+    setErrors((previous) => withoutError(previous, key));
+  };
+  const changeTarget = (next) => {
+    setTarget(next);
+    setErrors((previous) => withoutError(previous, 'armyId'));
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isBusy) return;
+    const found = validateTenderForm(form, target, { hasArmies });
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      setAttempt((count) => count + 1);
+      return;
+    }
     await onSubmit({
-      stateId: Number(buyerStateId), armyId: Number(target.armyId), category: form.category, quantity,
+      stateId: Number(buyerStateId), armyId: Number(target.armyId), category: form.category, quantity: Number(form.quantity),
       deadlineInTurns: optionalNumber(form.deadlineInTurns), minAttack: optionalNumber(form.minAttack),
       minDefense: optionalNumber(form.minDefense), minHealth: optionalNumber(form.minHealth),
       minPoints: optionalNumber(form.minPoints)
@@ -35,38 +55,34 @@ function TenderForm({ armies, buyerStateId, initialCategory = '', isBusy, onSubm
   };
 
   return (
-    <form className="procurement-form" onSubmit={handleSubmit}>
-      <ArmyTargetFields armies={armies} stateId={buyerStateId} value={target} onChange={setTarget} />
-      <div className="co-fields">
-        <label>
-          Kategorija
+    <form ref={formRef} className="procurement-form" noValidate onSubmit={handleSubmit}>
+      <ArmyTargetFields armies={armies} stateId={buyerStateId} value={target} onChange={changeTarget} error={errors.armyId} />
+      <div className="co-fields procurement-terms-grid">
+        <FormField label="Kategorija">
           <select value={form.category} onChange={update('category')}>
             {armyCategoryLabels.map((entry) => <option key={entry.value} value={entry.value}>{entry.label}</option>)}
           </select>
-        </label>
-        <label>
-          Kolicina
-          <input type="number" min="1" value={form.quantity} onChange={update('quantity')} />
-        </label>
-        <label>
-          Isporuka za najvise (poteza, opciono)
-          <input type="number" min="1" value={form.deadlineInTurns} placeholder="npr. 8" onChange={update('deadlineInTurns')} />
-        </label>
+        </FormField>
+        <FormField label="Količina" required help={`Od 1 do ${MARKET_FORM_LIMITS.maxQuantity} kom.`} error={errors.quantity}>
+          <input type="number" min="1" max={MARKET_FORM_LIMITS.maxQuantity} step="1" inputMode="numeric" value={form.quantity} onChange={update('quantity')} />
+        </FormField>
+        <FormField label="Isporuka za najviše (poteza)" help="Opciono, najmanje 1 potez." error={errors.deadlineInTurns}>
+          <input type="number" min="1" step="1" inputMode="numeric" value={form.deadlineInTurns} placeholder="npr. 8" onChange={update('deadlineInTurns')} />
+        </FormField>
         {CRITERIA_FIELDS.map((field) => (
-          <label key={field.key}>
-            {field.label} (opciono)
-            <input type="number" min="0" step="any" value={form[field.key]} onChange={update(field.key)} />
-          </label>
+          <FormField key={field.key} label={field.label} help="Opciono, 0 ili više." error={errors[field.key]}>
+            <input type="number" min="0" step="any" inputMode="decimal" value={form[field.key]} onChange={update(field.key)} />
+          </FormField>
         ))}
       </div>
       <p className="ui-muted">
-        Kompanije odmah salju ponude. Ako nijedna ne proizvodi trazenu kategoriju, firma moze ponuditi razvoj modela i nove linije uz vecu cenu i veci avans.
-        Ako ne izaberes ponudu do kraja poteza, automatski se bira najbolje ocenjena.
+        Kompanije odmah šalju ponude. Ako nijedna ne proizvodi traženu kategoriju, firma može ponuditi razvoj modela i nove linije uz veću cijenu i veći avans.
+        Ako ne izabereš ponudu do kraja poteza, automatski se bira najbolje ocijenjena.
       </p>
+      {error ? <ErrorState compact title="Tender nije raspisan" message={error} /> : null}
       <div className="co-actions">
-        <GameButton variant="primary" type="submit" disabled={isBusy || !canSubmit}>
-          {isBusy ? 'Kompanije pripremaju ponude...' : 'Raspisi tender'}
-        </GameButton>
+        {onCancel ? <GameButton variant="ghost" disabled={isBusy} onClick={onCancel}>Odustani</GameButton> : null}
+        <GameButton variant="primary" type="submit" busy={isBusy} busyLabel="Kompanije pripremaju ponude…">Raspiši tender</GameButton>
       </div>
     </form>
   );

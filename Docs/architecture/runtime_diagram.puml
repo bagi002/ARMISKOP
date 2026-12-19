@@ -6514,4 +6514,31 @@ else nacrt je ispravan
 end
 EditorPlayer1060 -> Workspace1060 : Esc (u polju: skida fokus; inače izlaz)
 Workspace1060 -> EditorPlayer1060 : nesačuvane izmjene -> "Izaći bez čuvanja?"
+
+== REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market i tenderi u varijanti Stab (#486) ==
+actor "Igrac" as P1050
+participant "SimulationMarketView" as Market1050
+participant "MarketTendersTab" as Tenders1050
+participant "TenderForm / ContractRequestForm" as Form1051
+participant "Backend /tenders, /procurement" as Api1050
+P1050 -> Market1050 : /market?state=&tab=
+Market1050 --> P1050 : zaglavlje (kupac, cinjenice), tabovi, glavni panel
+P1050 -> Tenders1050 : Raspisi tender
+Tenders1050 -> Form1051 : forma iznad liste (aria-expanded)
+P1050 -> Form1051 : posalji
+alt neispravno polje (isti pragovi kao server)
+  Form1051 --> P1050 : greska uz polje, fokus na prvo neispravno polje
+else ispravno
+  Form1051 -> Api1050 : POST (dugme zauzeto)
+  alt greska servera
+    Api1050 --> Form1051 : ErrorState u formi
+  else uspjeh
+    Api1050 --> Tenders1050 : novi tender
+    Tenders1050 --> P1050 : forma zatvorena, filter U toku, tender izabran, fokus na naslov detalja
+  end
+end
+P1050 -> Tenders1050 : Izaberi ponudu / Otkazi tender (potvrda igre)
+Tenders1050 -> Api1050 : award / cancel
+Api1050 --> Tenders1050 : tender (novi status)
+Tenders1050 --> P1050 : tender ostaje izabran, filter prati status; raspored isporuke (REQ-SW-301) ili fokus na naslov
 @enduml
