@@ -10504,8 +10504,19 @@ MapEditorBasedOn585 ..> MapEditorWorkspace585
 ' REQ-SW-586: mapa kao glavni ekran
 class MapScreenUi586 <<module>> {
   +resolveMapSelection(target)
-  +resolveEscapeAction({hasMenu, hasPendingOrder, isAirBaseActive, hasUnitSelection, hasSelection})
+  +resolveEscapeAction({hasFinder, hasMenu, hasPendingOrder, isAirBaseActive, hasUnitSelection, hasSelection})
   +buildStatePanel(...), buildCityPanel(...), formatMapInfo(map)
+}
+class MapEntityList457 <<util>> {
+  +buildMapEntityOptions({scene, showCities, states}) samo vidljive drzave i gradovi
+  +filterMapEntities(options, query), moveFinderIndex(index, key, count)
+}
+class UseMapEntityFinder457 <<hook>> {
+  isOpen, query, result; pick(option) -> isti handleSelect kao klik misem
+  restoreFocus() vraca fokus na dugme "Pronadji"
+}
+class MapEntityFinder457 <<React>> {
+  polje pretrage + lista (strelice, Enter, Esc), poruka za prazan rezultat
 }
 class UseMapEscape586 <<hook>> {
   keydown u capture fazi; zaustavlja Esc prije menija pauze
@@ -10514,8 +10525,11 @@ class UseMapViewPreferences586 <<hook>> {
   +areUnitsVisible, setUnitsVisible(visible)
 }
 class SimulationMapView586 <<React>> {
-  CanvasMapFrame + MapToolbar + MapLegend + MapSelectionPanel | MapUnitPanel | MapAirBasePanel
+  CanvasMapFrame + MapToolbar + MapLegend + MapEntityFinder + MapSelectionPanel | MapUnitPanel | MapAirBasePanel
 }
+SimulationMapView586 --> UseMapEntityFinder457
+UseMapEntityFinder457 --> MapEntityList457
+MapEntityFinder457 --> UseMapEntityFinder457
 SimulationMapView586 --> MapScreenUi586
 SimulationMapView586 --> UseMapEscape586
 SimulationMapView586 --> UseMapViewPreferences586

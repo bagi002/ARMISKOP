@@ -630,7 +630,7 @@ package "shared/map" {
 }
 package "Frontend mapa" {
   component "Map Layout Editor + Web Worker\n(prevlacenje, zamena, zakljucavanje, zelje, undo/redo)" as MapLayoutEditorBlock
-  component "Simulation Map Page\n(politicka mapa, srafura, legenda, Napravi mapu)" as SimulationMapPageBlock
+  component "Simulation Map Page\n(politicka mapa, srafura, legenda, Napravi mapu; tastaturna pretraga drzava i gradova \"Pronadji\", REQ-SW-586)" as SimulationMapPageBlock
   component "Battle Map Placement\n(deo granice, sirina fronta, pregled podrucja)" as BattleMapPlacementBlock
   component "Confederation Split Map\n(clanice unutar teritorije drzave)" as ConfederationSplitMapBlock
 }

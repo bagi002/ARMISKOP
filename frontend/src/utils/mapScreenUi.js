@@ -13,9 +13,10 @@ function resolveMapSelection(target) {
   return null;
 }
 
-// Esc zatvara jedno po jedno, od najuzeg: meni, izbor cilja, gradnja baze, jedinice, panel drzave/grada.
+// Esc zatvara jedno po jedno, od najuzeg: pretraga entiteta, meni, izbor cilja, gradnja baze, jedinice, panel drzave/grada.
 // null znaci da mapa nema sta da zatvori i Esc ide ljusci (meni pauze).
-function resolveEscapeAction({ hasMenu = false, hasPendingOrder = false, isAirBaseActive = false, hasUnitSelection = false, hasSelection = false }) {
+function resolveEscapeAction({ hasFinder = false, hasMenu = false, hasPendingOrder = false, isAirBaseActive = false, hasUnitSelection = false, hasSelection = false }) {
+  if (hasFinder) return 'finder';
   if (hasMenu) return 'menu';
   if (hasPendingOrder) return 'pending';
   if (isAirBaseActive) return 'airBase';

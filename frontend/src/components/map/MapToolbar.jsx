@@ -11,7 +11,7 @@ function ToolToggle({ isOn, onClick, title, children }) {
 // Traka alata mape (REQ-SW-586): plutajuca, u mono fontu; prikaz drzava/konfederacija/nacionalnosti i prekidaci slojeva.
 // Igrac (REQ-SW-616): "Moja drzava" centrira mapu na moju drzavu; oznaka magle rata kada je ukljucena (SP/MP).
 // REQ-SW-691 / REQ-SW-696: Nacionalnosti (tezinski etnicki sloj) i granice opstina.
-function MapToolbar({ record, view, cityCount, hasConfederations, onToggleUnits, airBaseBuilder, canBuildAirBase, fogLabel = null, onGoHome = null }) {
+function MapToolbar({ record, view, cityCount, hasConfederations, onToggleUnits, airBaseBuilder, canBuildAirBase, fogLabel = null, onGoHome = null, finder = null }) {
   const modes = [
     ['states', 'Drzave'],
     ...(hasConfederations ? [['confederations', 'Konfederacije']] : []),
@@ -21,6 +21,11 @@ function MapToolbar({ record, view, cityCount, hasConfederations, onToggleUnits,
     <div className="map-toolbar" role="toolbar" aria-label="Alati mape">
       {onGoHome ? (
         <button type="button" className="map-tool map-tool-home" onClick={onGoHome} title="Centriraj mapu na glavni grad moje drzave">Moja drzava</button>
+      ) : null}
+
+      {finder ? (
+        <button type="button" ref={finder.openerRef} className={`map-tool${finder.isOpen ? ' is-on' : ''}`} onClick={finder.toggle}
+          aria-expanded={finder.isOpen} title="Pretrazi drzave i gradove tastaturom i izaberi ih bez misa">Pronadji</button>
       ) : null}
 
       <div className="map-tool-group" role="radiogroup" aria-label="Prikaz">

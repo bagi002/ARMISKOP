@@ -117,3 +117,18 @@
 }
 .map-tool-info.map-tool-fog { border-left: 2px solid var(--ui-line-strong); color: var(--ui-ink-soft); }
 .map-legend-swatch.map-legend-fog { background: var(--ui-surface); border: 1px dashed var(--ui-line-strong); }
+
+/* Tastaturna pretraga drzava i gradova (REQ-SW-586): plutajuci panel ispod trake alata. */
+.map-entity-finder { top: 5rem; bottom: auto; display: flex; flex-direction: column; gap: 8px; }
+.map-entity-search {
+  width: 100%; padding: 6px 8px; border: 1px solid var(--ui-line); background: var(--ui-surface-raised); color: var(--ui-ink); font: 13px var(--ui-font-mono);
+}
+.map-entity-search:focus-visible { border-color: var(--ui-gold); outline: 2px solid var(--ui-gold); outline-offset: 1px; }
+.map-entity-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; overflow-y: auto; max-height: 40vh; }
+.map-entity-list button {
+  display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 6px 8px; border: 1px solid transparent;
+  background: transparent; color: var(--ui-ink); font: 13px var(--ui-font-mono); text-align: left; cursor: pointer;
+}
+.map-entity-list button small { color: var(--ui-dim); }
+.map-entity-list button:hover, .map-entity-list button:focus-visible { border-color: var(--ui-gold); background: var(--ui-gold-soft); outline: 2px solid var(--ui-gold); outline-offset: -2px; }
+.map-selection-panel:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }

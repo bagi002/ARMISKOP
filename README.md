@@ -2195,6 +2195,8 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
 
 Pri otvaranju grada ili države sa mape, povratak na mapu obnavlja izabrani entitet ako je i dalje vidljiv, sloj prikaza i položaj kamere iz trenutka izbora.
 
+Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme „Pronadji“ na traci alata otvara pretragu sa listom (strelice, Enter, Esc), a izbor otvara isti sažetak kao klik na mapi. Lista ne otkriva ništa što mapa ne prikazuje (magla rata, isključeni slojevi).
+
 ## Pokretanje
 1. Pokreni aplikaciju iz root foldera:
    `./start.sh`
