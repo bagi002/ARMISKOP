@@ -1,3 +1,4 @@
+import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
 import { resolveCurrentMonthName, resolveCurrentYear } from './simulationDate.js';
 
 // Posljednja otvorena partija za karticu "Nastavi" na pocetnoj stranici (REQ-SW-569).
@@ -12,7 +13,12 @@ function readLastSimulationId() {
   }
 }
 
-function rememberLastSimulation(simulationId) {
+function canContinueSimulation(mode) {
+  return resolveModeCapabilities(mode).navProfile === 'play';
+}
+
+function rememberLastSimulation(simulationId, mode) {
+  if (!canContinueSimulation(mode)) return;
   const value = Number(simulationId);
   if (!Number.isInteger(value) || value <= 0) return;
   try {
@@ -24,8 +30,9 @@ function rememberLastSimulation(simulationId) {
 
 // Zapamcena partija ako jos postoji, inace najnovija sa liste (lista stize od najnovije).
 function pickContinueSimulation(simulations, lastSimulationId) {
-  if (!Array.isArray(simulations) || simulations.length === 0) return null;
-  return simulations.find((entry) => Number(entry.id) === Number(lastSimulationId)) ?? simulations[0];
+  if (!Array.isArray(simulations)) return null;
+  const playable = simulations.filter((entry) => canContinueSimulation(entry.mode));
+  return playable.find((entry) => Number(entry.id) === Number(lastSimulationId)) ?? playable[0] ?? null;
 }
 
 // 1 drzava, 2-4 drzave, 5+ drzava (11-14 uvijek drzava).

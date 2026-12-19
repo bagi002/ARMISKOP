@@ -9,9 +9,9 @@ function LastGameBriefing({ simulation, isLoading }) {
   if (!simulation) {
     return (
       <aside className="mm-briefing" aria-label="Posljednja partija">
-        <span className="mm-briefing-eyebrow">Srediste · Nema aktivnih operacija</span>
-        <h3>Jos nema partija</h3>
-        <p>Izaberi „Nova igra”, odredi mod i preuzmi komandu nad svojom drzavom.</p>
+        <span className="mm-briefing-eyebrow">Nastavi</span>
+        <h3>Nema SP ili MP partije za nastavak</h3>
+        <p>Pokreni novu partiju ili otvori sačuvanu iz menija „Učitaj partiju”.</p>
       </aside>
     );
   }

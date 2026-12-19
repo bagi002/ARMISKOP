@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import SimulationMultiplayerGate from '../components/multiplayer/SimulationMultiplayerGate';
 import ChroniclePopup from '../components/chronicle/ChroniclePopup';
@@ -7,7 +6,6 @@ import TutorialHost from '../components/tutorial/TutorialHost';
 import { GameButton } from '../components/ui';
 import { MultiplayerProvider } from '../context/MultiplayerContext';
 import { TutorialProvider } from '../tutorial/TutorialContext';
-import { rememberLastSimulation } from '../utils/continueSimulationUi';
 
 // Rezervni okvir za ekrane van partije (lista i nova igra su ekrani glavnog menija, REQ-SW-579/584) (REQ-SW-572).
 function MenuPageFrame() {
@@ -30,11 +28,6 @@ function AppLayout() {
   const { pathname } = useLocation();
   const simulationMatch = /^\/simulations\/(\d+)(?:\/.*)?$/.exec(pathname);
   const simulationId = simulationMatch?.[1] ?? null;
-
-  // Pocetna nudi nastavak posljednje otvorene partije (REQ-SW-569).
-  useEffect(() => {
-    if (simulationId) rememberLastSimulation(simulationId);
-  }, [simulationId]);
 
   if (!simulationId) return <MenuPageFrame />;
 

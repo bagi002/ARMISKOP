@@ -30,6 +30,13 @@
   max-width: 1200px;
 }
 
+.mm-tiles.mm-mode-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mm-mode-tiles .mm-tile { text-align: left; }
+.mm-mode-tiles .mm-tile.is-disabled { min-height: 0; padding: 0.65rem 1rem; opacity: 1; filter: none; }
+.mm-mode-tiles .is-disabled :is(.mm-mode-icon, .mm-tile-players, .mm-tile-summary) { display: none; }
+.mm-mode-tiles .is-disabled .mm-tile-title { font-size: 1rem; }
+.mm-mode-status { color: var(--mm-dim); font-size: 0.8rem; }
+
 .mm-tile {
   position: relative;
   display: flex;
@@ -186,6 +193,6 @@
 }
 
 @media (max-width: 640px) {
-  .mm-tiles { grid-template-columns: 1fr; }
+  .mm-tiles, .mm-tiles.mm-mode-tiles { grid-template-columns: 1fr; }
   .mm-tile { min-height: 0; }
 }

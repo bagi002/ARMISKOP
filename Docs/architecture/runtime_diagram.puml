@@ -114,22 +114,22 @@ HomePage -> ApiClient: fetchSimulations()
 ApiClient -> Backend: GET /api/simulations
 Backend --> ApiClient: Lista (mode, currentYear, currentMonth, turnNumber, stateCount)
 ApiClient --> HomePage: Lista
-HomePage -> HomePage: pickContinueSimulation(lista, localStorage last-simulation-id)
+HomePage -> HomePage: pickContinueSimulation(SP/MP iz liste, localStorage last-simulation-id)
 HomePage -> HomePage: buildMainMenuItems(): Nastavi (ako postoji) / Nova igra / Ucitaj partiju / Editor mapa (uskoro) / Podesavanja
 HomePage --> User: Meni + brifing posljednje partije (ili "Jos nema partija")
 User -> HomePage: Strelice / mis biraju stavku (moveMenuSelection preskace neaktivne)
 User -> HomePage: Enter ili klik na "Nova igra"
-HomePage --> User: Ekran "Nova igra": 4 plocice modova (Single player i Multiplayer sa AI drzavama "Uskoro")
-User -> HomePage: Enter ili klik na plocicu GM / GM multiplayer (danasnji multiplayer)
+HomePage --> User: Ekran "Nova igra": SP i MP dostupni, GM modovi "Uskoro"
+User -> HomePage: Enter ili klik na plocicu Single player / Multiplayer
 HomePage -> Router: Navigacija ka /simulations/new?mode=<mod>
-Router -> CreatePage: useMultiplayerCreation preuzima ?mode= kao pocetni tip simulacije
+Router -> CreatePage: useNewGameWizard preuzima ?mode= samo za dostupan SP/MP
 User -> HomePage: Esc
 HomePage --> User: Povratak u glavni meni
 User -> HomePage: "Podesavanja" -> Tema
 HomePage -> HomePage: applyVisualTheme(standard | pink)
 User -> HomePage: "Nastavi"
 HomePage -> Router: Navigacija ka /simulations/{id}
-Router -> Router: AppLayout.rememberLastSimulation(id)
+Router -> Router: GameShell pamti id i mod poslije ucitavanja, samo SP ili obicni MP
 
 User -> HomePage: "Ucitaj partiju"
 HomePage -> Router: Navigacija ka /simulations
@@ -3773,6 +3773,9 @@ participant "templateCreationService" as Service579
 participant "createSimulationRecord" as Record579
 participant "vojske + bootstrapAiState" as Prepare579
 Player579 -> Wizard579 : Mod (ili ?mode= / ?map= sa kataloga)
+alt ?mode= pauziran, stari ili nepoznat
+  Wizard579 --> Player579 : Prikazi izbor SP/MP uz poruku, GM modovi Uskoro
+end
 alt ?map=<id> (REQ-SW-605)
   Wizard579 -> Maps579 : GET /api/maps/:id unaprijed
   alt dostupna mapa
@@ -3784,9 +3787,10 @@ else bez ?map=
   Wizard579 -> Maps579 : katalog + sablon izabrane mape
   Wizard579 -> Wizard579 : comingSoon -> isti prikaz kartice i trake kao u katalogu
 end
-Player579 -> Wizard579 : Drzave: KF ili republika (sN / sNmM) ili drzava; rucno/Full AI u GM (REQ-SW-612)
+Player579 -> Wizard579 : Drzave: KF ili republika (sN / sNmM) ili drzava u SP/MP (REQ-SW-612)
 Wizard579 -> Wizard579 : validateOwnershipControl (isto kao backend)
 Player579 -> Wizard579 : Brifing: ime, godina -> Kreiraj
+Wizard579 -> Wizard579 : potvrdi da je mode dostupan
 Wizard579 -> Create579 : { mode, mapTemplateId, players, stateControl: { s0, s0m2, ... } }
 Create579 -> Service579 : createSimulationFromTemplate
 Service579 -> Service579 : sablon (nepoznat -> 400), validateStateControl

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import MenuBackdrop from '../components/home/MenuBackdrop';
 import WizardBriefingStep from '../components/newgame/WizardBriefingStep';
 import WizardMapStep from '../components/newgame/WizardMapStep';
-import WizardModeStep from '../components/newgame/WizardModeStep';
+import GameModePicker from '../components/home/GameModePicker';
 import WizardStatesStep from '../components/newgame/WizardStatesStep';
 import useNewGameWizard from '../hooks/useNewGameWizard';
 import { GameButton, LoadingState } from '../components/ui';
@@ -19,11 +19,13 @@ const STEP_TITLES = Object.freeze({ mode: 'Izaberi mod', map: 'Izaberi mapu', st
 function CreateSimulationPage() {
   const [params] = useSearchParams();
   const queryMode = params.get('mode');
-  const queryMap = params.get('map');
-  const actions = useNewGameWizard(
-    queryMode ? resolveCreationModeFromQuery(queryMode) : null,
-    { mapId: queryMap || null }
-  );
+  const mapId = params.get('map') || null;
+  return <CreationWizard key={JSON.stringify([queryMode, mapId])} queryMode={queryMode} mapId={mapId} />;
+}
+
+function CreationWizard({ queryMode, mapId }) {
+  const initialMode = resolveCreationModeFromQuery(queryMode);
+  const actions = useNewGameWizard(initialMode, { mapId });
   const { wizard } = actions;
   const step = WIZARD_STEPS[wizard.stepIndex];
   const usesMenuKeys = step.key === 'mode' || step.key === 'map';
@@ -65,7 +67,10 @@ function CreateSimulationPage() {
           ) : null}
         </header>
         {wizard.error ? <p className="form-message error ng-error" role="alert">{wizard.error}</p> : null}
-        {step.key === 'mode' ? <WizardModeStep mode={wizard.mode} onChoose={(mode) => actions.setMode(mode, { advance: true })} onBack={actions.back} /> : null}
+        {step.key === 'mode' && queryMode !== null && !initialMode && !wizard.mode ? (
+          <p className="ng-map-preset" role="status">Traženi mod nije dostupan za novu igru. Izaberi Single player ili Multiplayer.</p>
+        ) : null}
+        {step.key === 'mode' ? <GameModePicker mode={wizard.mode} onChoose={(mode) => actions.setMode(mode, { advance: true })} onBack={actions.back} /> : null}
         {step.key === 'map' ? <WizardMapStep selectedId={wizard.template?.id} onChoose={(mapId) => actions.selectMap(mapId, { advance: true })} onBack={actions.back} /> : null}
         {step.key === 'states' ? (
           wizard.template ? <WizardStatesStep wizard={wizard} actions={actions} /> : <LoadingState message="Ucitavanje mape..." />
