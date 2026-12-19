@@ -5,7 +5,7 @@ import { requestOpenDispatch } from '../../utils/dispatchUi';
 import { describeParentConfederationSpend } from '../../utils/stateLastTurnSpendUi';
 import { formatRoundedCurrency } from '../../utils/displayNumber';
 import { requestOpenInboundMail } from '../../utils/inboundMailUi';
-import { Chip, EmptyState } from '../ui';
+import { Chip, EmptyState, ErrorState, GameButton, LoadingState } from '../ui';
 
 function OpenItem({ item, onAction }) {
   const content = (
@@ -23,8 +23,14 @@ function OpenItem({ item, onAction }) {
 // Otvorene stavke igraca i aktivni ratovi (REQ-SW-584, REQ-SW-601): dijele ih Srediste i ekran "Moja drzava".
 // Prikazuju se samo stavke sa brojem > 0 (nula "Odluke na cekanju" je zbunjivala).
 // Obavjestenje o potrosnji roditeljske KF (REQ-SW-656) vodi na Tok novca KF.
-function OpenItemsList({ summary, simulationId }) {
+function OpenItemsList({ summary, isLoading, error, onRetry, simulationId }) {
   const multiplayer = useMultiplayer();
+  if (isLoading) return <LoadingState message="Učitavanje otvorenih stavki…" />;
+  if (error || !summary) {
+    return <ErrorState title="Otvorene stavke nisu dostupne" message={error}
+      action={<GameButton size="small" onClick={onRetry}>Ponovi učitavanje</GameButton>} />;
+  }
+
   const items = buildOpenItems(summary, simulationId).filter((item) => item.count > 0);
   const parentConfederations = summary?.parentConfederations ?? [];
   const onAction = (action) => {
@@ -37,7 +43,7 @@ function OpenItemsList({ summary, simulationId }) {
       <div className="hq-open-items">
         {items.length
           ? items.map((item) => <OpenItem key={item.key} item={item} onAction={onAction} />)
-          : <EmptyState title="Nista ne ceka" message="Nema odluka, predloga ni ponuda za tebe." />}
+          : <EmptyState title="Ništa ne čeka" message="Nema odluka, predloga ni ponuda za tebe." />}
       </div>
       {parentConfederations.length ? (
         <div className="hq-kf-spend">

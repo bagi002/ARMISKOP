@@ -10391,7 +10391,16 @@ class PlayerStateBar613 <<React>> {
   Ceka me (OpenItemsList), ConfederationTakeoverPanel; prekidac je u zaglavlju (REQ-SW-621)
 }
 class MyStateRedirect613 <<React>>
-class OpenItemsList602 <<React>>
+class OpenItemsList602 <<React>> {
+  +render(summary, isLoading, error, onRetry)
+}
+class UseHeadquarters602 <<hook>> {
+  +useHeadquarters(simulationId, withSummary)
+  +reloadSummary()
+}
+SimulationHomePage584 --> UseHeadquarters602
+UseHeadquarters602 --> CommandSummaryService584 : HTTP
+UseHeadquarters602 --> HeadquartersUi584 : readCommandSummary(result, scope, version)
 PlayerStateBar613 --> PlayerStateUi613
 PlayerStateBar613 --> OpenItemsList602
 PlayerStateBar613 --> CommandSummaryService584 : GET command-summary

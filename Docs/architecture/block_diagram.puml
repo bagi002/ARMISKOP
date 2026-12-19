@@ -2455,7 +2455,9 @@ component "Srediste (hero sa dugmetom za potez, plocice, objasnjenje moda,\nMoja
 component "command-summary (ratovi, ponude, predlozi, odluke igraca)" as CommandSummary584
 LoadGame584 --> SeatClaim583 : zapamceno sjediste
 LoadGame584 --> DB : GET /simulations (mapName, lastPlayedAt, players)
-Headquarters584 --> CommandSummary584 : HTTP
+Headquarters584 --> HeadquartersData584
+HeadquartersData584 --> CommandSummary584 : HTTP
+component "useHeadquarters (sazetak po partiji i sjedistu; ucitavanje, uspjeh, greska, ponovi)" as HeadquartersData584
 Headquarters584 --> MpProvider228
 CommandSummary584 --> DB
 ' REQ-SW-602 / REQ-SW-613: Srediste igraca (top liste samo GM); Moja drzava = stranica drzave (hub REQ-SW-601 uklonjen)
