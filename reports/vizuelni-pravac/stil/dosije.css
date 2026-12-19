@@ -1,0 +1,107 @@
+/* Radni dosije: grafit i bakar, sadržaj spisa lijevo, serifni naslovi i linije štampanog izvještaja. */
+[data-pravac="dosije"] {
+  --okvir: #191816; --plocha: #25221f; --uzdignuto: #332c27; --tekst: #f1e7d9; --tih: #c5b9ac; --linija: #453c35; --ivica: #93806f;
+  --akcija: #e28c63; --akcija-jaca: #f0a77f; --na-akciji: #201610; --paznja: #e8bd78; --los: #ffa8a4; --dobar: #acd0a5; --fokus: #9fd0ea;
+}
+[data-pravac="dosije"] #igra { display: grid; grid-template-columns: 206px minmax(0, 1fr); }
+[data-pravac="dosije"] :is(h1, h2) { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; letter-spacing: -.01em; }
+.sadrzaj { background: #131211; border-right: 1px solid var(--linija); padding: 14px 0; overflow-y: auto; scrollbar-width: thin; }
+.sadrzaj .partija { padding: 0 20px 12px; border-bottom: 1px solid var(--linija); }
+.sadrzaj .partija strong { display: block; font: 600 19px/1.2 "Source Serif 4", Georgia, serif; }
+.sadrzaj .partija span { color: var(--tih); font-size: 14px; }
+.sadrzaj nav { padding-top: 8px; }
+.sadrzaj h2 { padding: 9px 20px 2px; font-size: 16px; }
+.sadrzaj .ulaz { display: block; width: 100%; padding: 4px 20px; font: 600 16px/1.4 "Source Serif 4", Georgia, serif; }
+.sadrzaj .stavka { display: block; width: 100%; padding: 2.5px 20px 2.5px 34px; color: var(--tih); }
+.sadrzaj button:hover { color: var(--tekst); background: var(--plocha); }
+.sadrzaj [aria-current] { background: var(--uzdignuto); color: var(--akcija-jaca); font-weight: 700; }
+.list { display: grid; grid-template-rows: 50px minmax(0, 1fr); min-height: 0; }
+.list > .traka { display: flex; align-items: center; gap: 22px; padding: 0 16px 0 28px; border-bottom: 1px solid var(--linija); white-space: nowrap; }
+.list .vlasnik { display: flex; align-items: center; gap: 8px; }
+.list .komande { margin-left: auto; display: flex; gap: 8px; }
+.list .komande button { min-height: 34px; }
+.list .komande .tiho { color: var(--tekst); }
+.list main { min-height: 0; }
+.list main > * { height: 100%; }
+
+[data-pravac="dosije"] .srediste { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 330px; }
+[data-pravac="dosije"] .srediste > div { padding: 22px 28px; }
+[data-pravac="dosije"] h1 { font-size: 33px; line-height: 1.15; }
+.predmeti { margin-top: 14px; border-top: 3px double var(--ivica); }
+.predmeti thead { display: none; }
+.predmeti td { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--linija); vertical-align: top; }
+.predmeti td:first-child { width: 104px; font-weight: 600; }
+.predmeti td:last-child { width: 170px; padding-right: 0; text-align: right; vertical-align: middle; }
+.predmeti strong { font: 600 18px/1.25 "Source Serif 4", Georgia, serif; }
+.predmeti p { color: var(--tih); max-width: 62ch; }
+[data-pravac="dosije"] .srediste aside { padding: 0 22px 20px; border-left: 1px solid var(--linija); overflow-y: auto; }
+[data-pravac="dosije"] aside h2 { font-size: 19px; margin-top: 18px; }
+.vijesti li { padding: 6px 0; border-bottom: 1px solid var(--linija); color: var(--tih); }
+.cinjenice div { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 6px 0; border-bottom: 1px solid var(--linija); }
+.cinjenice dt { color: var(--tih); }
+.cinjenice dd { font-weight: 650; text-align: right; }
+
+[data-pravac="dosije"] .odnosi { display: grid; grid-template: minmax(0, 1fr) / 396px minmax(0, 1fr); }
+[data-pravac="dosije"] .odnosi .lijevo { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 10px; padding: 18px 0 0 28px; border-right: 1px solid var(--linija); }
+[data-pravac="dosije"] .odnosi .lijevo > :not(.klizi) { margin-right: 18px; }
+[data-pravac="dosije"] .filter { padding: 4px 8px; }
+[data-pravac="dosije"] .odnosi .filter { padding-inline: 6px; font-size: 14px; }
+[data-pravac="dosije"] .filter[aria-pressed="true"] { background: none; box-shadow: inset 0 -2px var(--akcija); }
+ul.registar .red { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; width: 100%; padding: 7px 18px 7px 10px; border-bottom: 1px solid var(--linija); }
+ul.registar .ime { display: flex; align-items: baseline; gap: 9px; line-height: 1.25; }
+ul.registar small { grid-column: 1 / -1; padding-left: 21px; font-size: 14px; color: var(--tih); }
+ul.registar .red:hover { background: var(--plocha); }
+ul.registar .izabran .red { background: var(--uzdignuto); }
+[data-pravac="dosije"] .arhiva { padding-right: 18px; }
+[data-pravac="dosije"] .arhiva li { grid-template-columns: 1fr auto; }
+[data-pravac="dosije"] .arhiva li span:last-child { grid-column: 1 / -1; }
+.zapisnik { max-width: 780px; padding: 22px 34px; }
+.zapisnik h2 { font-size: 33px; line-height: 1.15; }
+.zapisnik .cinjenice { border-top: 3px double var(--ivica); }
+[data-pravac="dosije"] .ishodi { gap: 0; margin: 20px 0; border: 1px solid var(--ivica); }
+[data-pravac="dosije"] .ishodi section { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px 18px; }
+[data-pravac="dosije"] .ishodi section + section { border-left: 1px solid var(--ivica); }
+[data-pravac="dosije"] .ishodi p { color: var(--tih); }
+[data-pravac="dosije"] .ishodi button { align-self: flex-start; margin-top: auto; }
+.zapisnik > .uspjeh { margin: 12px 0 16px; font-size: 18px; }
+.zapisnik > .dva { margin-top: 24px; }
+
+[data-pravac="dosije"] .ekonomija { display: grid; grid-template-rows: auto auto minmax(0, 1fr); padding-top: 18px; }
+[data-pravac="dosije"] .ekonomija > header { display: flex; align-items: baseline; gap: 16px; padding: 0 28px; }
+[data-pravac="dosije"] .ekonomija > header .uvod { margin: 0; }
+.bilans { display: grid; grid-template-columns: repeat(4, 1fr); margin: 12px 28px 0; border-block: 3px double var(--ivica); }
+.bilans div { padding: 9px 0 11px; }
+.bilans dt { color: var(--tih); }
+.bilans dd { font: 600 30px/1.1 "Source Serif 4", Georgia, serif; }
+[data-pravac="dosije"] .ekonomija .radna { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 340px; margin-top: 16px; min-height: 0; border-top: 1px solid var(--linija); }
+[data-pravac="dosije"] .ekonomija .radna > .klizi:first-child { padding: 0 24px 0 28px; }
+[data-pravac="dosije"] .ekonomija aside h2 { margin: 0; }
+[data-pravac="dosije"] .kase td, [data-pravac="dosije"] .kase tbody th { height: 50px; }
+[data-pravac="dosije"] .ekonomija .dva { margin: 18px 0; }
+[data-pravac="dosije"] .ekonomija .dva h3 { display: flex; justify-content: space-between; }
+[data-pravac="dosije"] .kase tr.izabran { background: var(--uzdignuto); }
+.stupci { width: 190px; }
+.stupci span { display: block; height: 10px; margin: 3px 0; min-width: 1px; }
+.imaju { background: #b9a58f; }
+.duguju { background: var(--akcija); }
+.kljuc { display: inline-block; width: 10px; height: 10px; margin: 0 5px 0 0; }
+.kljuc.duguju { margin-left: 10px; }
+
+[data-pravac="dosije"] .odbrana { display: grid; grid-template-rows: auto auto minmax(0, 1fr); padding: 18px 28px 0; }
+[data-pravac="dosije"] .odbrana > .filteri { border-bottom: 1px solid var(--linija); margin: 0 -28px; padding: 0 20px; }
+[data-pravac="dosije"] .odbrana .radna { display: grid; grid-template: minmax(0, 1fr) / 250px minmax(0, 1fr); min-height: 0; margin: 0 -28px; }
+[data-pravac="dosije"] .smjernice { border-right: 1px solid var(--linija); }
+[data-pravac="dosije"] .smjernice .red { display: grid; gap: 2px; width: 100%; padding: 11px 14px 11px 28px; border-bottom: 1px solid var(--linija); line-height: 1.3; }
+[data-pravac="dosije"] .smjernice .red:hover { background: var(--plocha); }
+[data-pravac="dosije"] .smjernice .izabran .red { background: var(--uzdignuto); }
+[data-pravac="dosije"] .odbrana .radna > .klizi { padding: 16px 28px; }
+[data-pravac="dosije"] .odbrana .radna h2 { font-size: 24px; }
+.strane { display: grid; grid-template-columns: 1fr 1.08fr; border: 1px solid var(--ivica); }
+.strana { padding: 12px 16px 6px; }
+.strana + .strana { border-left: 1px solid var(--ivica); background: var(--plocha); }
+.strana h3 { font: 600 18px/1.3 "Source Serif 4", Georgia, serif; }
+.strana .cinjenice div { min-height: 40px; padding: 3px 0; line-height: 1.25; }
+.strana .izmijenjen output { color: var(--akcija-jaca); }
+.strana .izmijenjen dt { color: var(--tekst); font-weight: 650; }
+.strana .koraci output { min-width: 78px; }
+[data-pravac="dosije"] .odbrana .radnje { position: sticky; bottom: -16px; padding: 12px 0; background: var(--okvir); }
