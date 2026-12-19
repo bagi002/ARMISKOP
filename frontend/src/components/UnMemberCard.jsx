@@ -12,7 +12,7 @@ function UnMemberCard({ member, complianceRow, isBusy, onEndMembership }) {
   const restrictionChips = listRestrictionChips(complianceRow);
   const { ownsState } = useMultiplayer();
   const stats = [
-    { label: 'Budzet', value: formatRoundedCurrency(member.budget) },
+    { label: 'Budžet', value: formatRoundedCurrency(member.budget) },
     { label: 'Teritorije', value: Number(member.territories ?? 0).toLocaleString('sr-RS') },
     { label: 'Poeni vojski', value: Number(complianceRow?.armyPoints ?? 0).toLocaleString('sr-RS') },
     { label: 'UN taksa', value: `${Number(complianceRow?.unTaxPercent ?? 0).toLocaleString('sr-RS')}%` }
@@ -30,7 +30,7 @@ function UnMemberCard({ member, complianceRow, isBusy, onEndMembership }) {
           </span>
         </div>
         <span className={`un-status ${violationCount > 0 ? 'violation' : 'compliant'}`}>
-          {violationCount > 0 ? `${violationCount} prekrsaja` : 'Uskladjena'}
+          {violationCount > 0 ? `${violationCount} prekršaja` : 'Usklađena'}
         </span>
       </header>
 

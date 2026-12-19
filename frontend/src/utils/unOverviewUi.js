@@ -16,8 +16,8 @@ function buildUnAttentionItems(unOrganization) {
     target: { tab: 'resolutions', section: 'votes' }
   }));
   const violations = (unOrganization.complianceBoard ?? []).filter((row) => row.violationCount > 0).map((row) => ({
-    key: `violation-${row.stateId}`, kind: 'Prekrsaj obaveza', title: row.stateName, tone: 'alert',
-    detail: `${row.violationCount} prekrsaja${Number(row.budgetFine ?? 0) > 0 ? ` · kazna ${formatRoundedCurrency(row.budgetFine)} / potez` : ''}`,
+    key: `violation-${row.stateId}`, kind: 'Prekršaj obaveza', title: row.stateName, tone: 'alert',
+    detail: `${row.violationCount} prekršaja${Number(row.budgetFine ?? 0) > 0 ? ` · kazna ${formatRoundedCurrency(row.budgetFine)} / potez` : ''}`,
     action: 'Nadzor', target: { tab: 'compliance' }
   }));
   return [...memberships, ...resolutions, ...violations];
@@ -38,7 +38,7 @@ function buildUnOverview(unOrganization) {
     { key: 'votes', label: 'Otvorena glasanja', value: pendingMemberships + pendingResolutions,
       hint: 'Prijem i rezolucije', tone: pendingMemberships + pendingResolutions > 0 ? 'attention' : '' },
     { key: 'enforced', label: 'Rezolucije na snazi', value: enforcedCount, hint: 'Trajna pravila i mere' },
-    { key: 'violations', label: 'Prekrsaji', value: violationCount,
+    { key: 'violations', label: 'Prekršaji', value: violationCount,
       hint: violatingMembers > 0 ? `${violatingMembers} clanica krsi obaveze` : 'Sve clanice uskladjene', tone: violationCount > 0 ? 'alert' : '' },
     { key: 'treasury', label: 'Trezor', value: formatRoundedCurrency(unOrganization.treasuryBudget ?? 0),
       hint: activeLoans > 0 ? `${activeLoans} aktivnih MMF kredita` : 'Bez aktivnih kredita', tone: 'primary' }

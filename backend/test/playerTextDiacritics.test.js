@@ -39,3 +39,18 @@ test('nijedan od popravljenih fajlova nema stari tekst bez dijakritika', () => {
     assert.doesNotMatch(visible, stale, path);
   }
 });
+
+// REQ-SW-1226 (Issue #599): preostali tekstovi budžeta, kredita, UN-a i direktive ministra su sa dijakriticima.
+test('preostali fajlovi nemaju stari tekst bez dijakritika', () => {
+  const stale = /Budzet|budzet|sljedeceg|obracun|odrzavanj|Sta drzava|Sta drugi|otplacen|otplacuje|placamo|Tudja|Tudje|otvaras|vidis|Prekrsaj|prekrsaja|Clanstvo|trazi clanstvo|Uskladjena|Najvise|Cim stigne|trosi|Ukljuci|Prosli potez|ne potrosi|Sacuvaj|Ponisti/;
+  for (const path of [
+    'components/state/StateBudgetPotsCard.jsx', 'components/state/StateLoansCard.jsx', 'components/multiplayer/OwnedEntityRoute.jsx',
+    'components/UnMemberCard.jsx', 'components/companies/CompanyOverviewSection.jsx', 'components/ArmyWeaponModernizeModal.jsx',
+    'components/ArmyPurchaseDetailsPreview.jsx', 'utils/diplomaticStateUi.js', 'utils/turnTransitionUi.js', 'utils/unOverviewUi.js',
+    'utils/memberRightsUi.js', 'utils/ministryDirectiveUi.js', 'components/government/directive/MinistryManagementSection.jsx',
+    '../../shared/confederation/rightsAnswerDetail.js'
+  ]) {
+    const visible = readFileSync(source(path), 'utf8').split('\n').filter((line) => !line.trim().startsWith('//')).join('\n');
+    assert.doesNotMatch(visible, stale, path);
+  }
+});
