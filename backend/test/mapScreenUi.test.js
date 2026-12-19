@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mapReturnHref, readMapContext, resolveMapReturnPath, restoreMapSelection, writeMapContext } from '../../frontend/src/utils/mapReturnContext.js';
 import { buildCityPanel, buildStatePanel, formatMapInfo, resolveEscapeAction, resolveMapSelection } from '../../frontend/src/utils/mapScreenUi.js';
 
 // Mapa kao glavni ekran: paneli drzave i grada i Esc (REQ-SW-586).
@@ -53,4 +54,35 @@ test('panel grada: stanovnici i drzava; "Otvori grad" samo vlasniku', () => {
   assert.equal(buildCityPanel({ city: CITIES[1], states: STATES, simulationId: 5, ownsState: () => false }).to, null);
   assert.equal(buildCityPanel({ city: null }), null);
   assert.match(formatMapInfo({ landCells: [1, 2, 3], cellKm2: 100 }), /^3 celija · 100 km² po celiji$/);
+});
+
+test('povratak na mapu prenosi izbor, sloj, vidljivost i pribliznu kameru', () => {
+  const selection = { kind: 'city', key: 'city-13' };
+  const next = writeMapContext(new URLSearchParams('unit=7'), {
+    selection,
+    view: { mode: 'confederations', areCitiesVisible: true, areUnitsVisible: false },
+    camera: { cx: 12.6, cy: 19.8, zoomRatio: 3.2 }
+  });
+  const href = mapReturnHref(41, next);
+  const detailParams = new URLSearchParams({ from: href });
+  assert.equal(resolveMapReturnPath(detailParams, 41), href);
+  assert.equal(resolveMapReturnPath(detailParams, 42), null);
+  assert.equal(resolveMapReturnPath(new URLSearchParams({ from: '//example.org/simulations/41/map?selection=city-13' }), 41), null);
+  assert.equal(next.has('unit'), false);
+  assert.deepEqual(readMapContext(next), {
+    selection: { kind: 'city', id: '13' }, mode: 'confederations', areCitiesVisible: true, areUnitsVisible: false,
+    camera: { cx: 12.6, cy: 19.8, zoomRatio: 3.2 }
+  });
+  assert.equal(writeMapContext(next, { selection: null }).toString(), '');
+});
+
+test('mapa vraca samo entitet iz trenutno dostupne scene', () => {
+  const city = { id: 13, name: 'Grad' };
+  const scene = { cities: [city], states: [{ key: '4' }, { key: 'n4' }] };
+  assert.equal(restoreMapSelection({ kind: 'city', id: '13' }, scene, true).city, city);
+  assert.equal(restoreMapSelection({ kind: 'city', id: '13' }, scene, false), null);
+  assert.equal(restoreMapSelection({ kind: 'city', id: '12' }, scene, true), null);
+  assert.equal(restoreMapSelection({ kind: 'state', id: '4' }, scene, true).stateKey, '4');
+  assert.equal(restoreMapSelection({ kind: 'state', id: '5' }, scene, true), null);
+  assert.equal(readMapContext(new URLSearchParams('selection=state-n4&camera=1,1,-4')).camera, null);
 });

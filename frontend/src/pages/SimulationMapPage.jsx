@@ -51,6 +51,7 @@ function SimulationMapPage() {
   return (
     <div className="map-screen" data-tour="page-map">
       <SimulationMapView
+        key={simulationId}
         record={record}
         onBattleSelect={(battle) => navigate(`/simulations/${simulationId}/wars/${battle.warId}/battles/${battle.id}`)}
         simulationId={Number(simulationId)}

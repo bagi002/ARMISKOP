@@ -18,6 +18,8 @@ import DiplomaticStateView from '../components/state/DiplomaticStateView';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { ConfederationViewProvider } from '../context/ConfederationViewContext';
 import { isForeignDiplomaticView } from '../utils/diplomaticStateUi';
+import { RETURN_PARAM } from '../utils/cityReturnPath';
+import { resolveMapReturnPath } from '../utils/mapReturnContext';
 import { countOpenItems } from '../utils/headquartersUi';
 import { buildOwnedStateLinks } from '../utils/playerStateUi';
 import { resolveStateColor } from '../utils/stateOverviewUi';
@@ -64,8 +66,12 @@ function SimulationStatePage() {
   // params: dodatni parametri sekcije (npr. { view: 'budgets' } za Ekonomija -> Budzeti, REQ-SW-622).
   const selectSection = useCallback((key, params = undefined) => {
     const target = LEGACY_SECTION_ALIASES[key] ?? key;
-    setSearchParams(target === 'overview' ? {} : { tab: target, ...(params ?? {}) }, { replace: true });
-  }, [setSearchParams]);
+    setSearchParams((current) => {
+      const next = new URLSearchParams(target === 'overview' ? {} : { tab: target, ...(params ?? {}) });
+      if (resolveMapReturnPath(current, simulationId)) next.set(RETURN_PARAM, current.get(RETURN_PARAM));
+      return next;
+    }, { replace: true });
+  }, [setSearchParams, simulationId]);
   useStateSectionKeys(sections, activeKey, selectSection);
 
   if (loadError) {
@@ -87,7 +93,7 @@ function SimulationStatePage() {
     <ConfederationViewProvider confederationId={state.isConfederation ? state.id : null}>
       <div className="sc-page state-page state-command" style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
         <StateCommandHeader simulationId={simulationId} simulationName={simulation.name} state={state} isMine={isMine}
-          memberViewer={isMemberViewer}
+          memberViewer={isMemberViewer} mapReturnTo={resolveMapReturnPath(searchParams, simulationId)}
           ownedLinks={isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : []} tiles={tiles}
           onEdit={multiplayer.canUseGmTools ? editor.open : null} isOpeningEditor={editor.isOpening}
           onConvertToConfederation={canConvert ? () => setConvertOpen(true) : null} />

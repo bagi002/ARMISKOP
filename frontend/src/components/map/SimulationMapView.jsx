@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import useAirBaseBuilder from '../../hooks/useAirBaseBuilder';
 import useMapEscape from '../../hooks/useMapEscape';
 import useMapUnits from '../../hooks/useMapUnits';
 import useMapViewPreferences from '../../hooks/useMapViewPreferences';
 import { expandSelection } from '../../utils/mapUnitsUi';
+import { mapReturnHref, readMapContext, restoreMapSelection, writeMapContext } from '../../utils/mapReturnContext';
 import { resolveMapSelection } from '../../utils/mapScreenUi';
 import MapAirBasePanel from './MapAirBasePanel';
 import MapSelectionPanel from './MapSelectionPanel';
@@ -34,7 +36,11 @@ function SimulationMapView({
   record, onBattleSelect = null, simulationId = null, onUnitsChange = null, focusUnitId = null, onAirBasesChange = null
 }) {
   const { ownsState, usesSeats } = useMultiplayer();
-  const view = useMapViewPreferences();
+  const [params, setParams] = useSearchParams();
+  const context = readMapContext(params);
+  const view = useMapViewPreferences(context);
+  const cameraRef = useRef(context.camera);
+  const saveCamera = useCallback((camera) => { cameraRef.current = camera; }, []);
   const { areUnitsVisible, setUnitsVisible } = view;
   const ownStateIds = useMemo(() => new Set(record.states.filter((state) => ownsState(state.id)).map((state) => Number(state.id))), [record.states, ownsState]);
   // "Moja drzava" i moje drzave u legendi (REQ-SW-616) imaju smisla kada igrac vodi svoje drzave (SP/MP);
@@ -44,7 +50,7 @@ function SimulationMapView({
   const mapUnits = useMapUnits({ simulationId, record, canCommand: ownsState, onUnitsChange: onUnitsChange ?? (() => {}) });
   const airBaseBuilder = useAirBaseBuilder({ simulationId, record, canCommand: ownsState, onAirBasesChange: onAirBasesChange ?? (() => {}) });
   const [menu, setMenu] = useState(null);
-  const [selection, setSelection] = useState(null);
+
   const [highlightKey, setHighlightKey] = useState(null);
   const unitFocus = useMemo(() => (focusUnitId ? resolveFocus(mapUnits.nodes, Number(focusUnitId)) : null), [focusUnitId, mapUnits.nodes]);
   const focus = homeFocus ?? unitFocus;
@@ -76,6 +82,11 @@ function SimulationMapView({
     () => buildRecordScene({ record, model, decor, cityMarkers, units: mapUnits.nodes, showUnits: areUnitsVisible, mode: view.mode }),
     [record, model, decor, cityMarkers, mapUnits.nodes, areUnitsVisible, view.mode]
   );
+  const selection = restoreMapSelection(context.selection, scene, view.areCitiesVisible);
+  const setSelection = (nextSelection) => {
+    const next = writeMapContext(params, { selection: nextSelection, view, camera: cameraRef.current });
+    if (params.toString() !== next.toString()) setParams(next, { replace: true });
+  };
   const goHome = () => {
     const target = resolveHomeFocus({ states: record.states, ownIds: ownStateIds, cityMarkers, labels: model.labels });
     if (target) setHomeFocus({ ...target, key: `${target.key}-${Date.now()}` });
@@ -112,7 +123,8 @@ function SimulationMapView({
   const menuStateIds = new Set([...ownStateIds, ...mapUnits.commandable.map((node) => Number(node.stateId))]);
   const handleContextMenu = (target, point) => setMenu(mapUnits.commandable.length ? { target, x: point.x, y: point.y } : null);
 
-  let floatingPanel = <MapSelectionPanel selection={selection} record={record} legend={legend} simulationId={simulationId} onClose={() => setSelection(null)} />;
+  let floatingPanel = <MapSelectionPanel selection={selection} record={record} legend={legend} simulationId={simulationId}
+    returnTo={selection ? mapReturnHref(simulationId, writeMapContext(params, { selection, view, camera: cameraRef.current })) : null} onClose={() => setSelection(null)} />;
   if (airBaseBuilder.isActive) floatingPanel = <MapAirBasePanel builder={airBaseBuilder} />;
   else if (hasUnitSelection) floatingPanel = <MapUnitPanel units={mapUnits} simulationId={simulationId} onClose={mapUnits.clearSelection} />;
 
@@ -134,6 +146,8 @@ function SimulationMapView({
         onBoxSelect={areUnitsVisible ? mapUnits.selectInBox : null}
         onContextMenu={areUnitsVisible ? handleContextMenu : null}
         focus={focus}
+        initialCamera={context.camera}
+        onCameraChange={saveCamera}
         hint={airBaseBuilder.hint ?? (areUnitsVisible ? mapUnits.hint : null)}
         airRangePoints={areUnitsVisible ? mapUnits.airRangePoints : null}
         pickOptions={() => ({
