@@ -2643,6 +2643,9 @@ Economy623 --> DB : GET/PUT finances (budzeti, prenos, otplata)
 ' REQ-SW-624: Vlada Moje drzave
 component "StateGovernmentTab\n(pokazatelji kabineta, odluke premijera,\nkabinet, resor u bocnom panelu)" as Government624
 component "governmentCabinetUi\n(kabinet, odluke, vremenska linija,\nporedjenje kandidata)" as CabinetUi624
+component "StateTaskOverview (Atlas pokazatelji i precice)" as StateTaskOverview478
+Economy623 --> StateTaskOverview478
+Government624 --> StateTaskOverview478
 StateSection621 --> Government624
 Government624 --> CabinetUi624
 Government624 --> DB : GET government (+ recentDecisions),\nPOST odgovor na odluku, imenovanje, smjernice
