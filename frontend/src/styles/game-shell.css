@@ -1,4 +1,7 @@
-/* Ljuska partije: HUD, sadrzaj i okvir ekrana van partije (REQ-SW-572). */
+/* Ljuska partije: okvir, sadrzaj i ekrani van partije (REQ-SW-572). HUD je u game-shell-hud.css. */
+/* Bocni paneli pocinju ispod HUD-a, pa pauza i kontrola poteza ostaju dostupne (REQ-SW-953). */
+:root:has(.gs-root) { --ui-side-top: 64px; }
+
 .gs-root {
   --gs-hud-height: 64px;
   --gs-rail-width: 236px;
@@ -13,106 +16,10 @@
 
 .gs-root.rail-collapsed { --gs-rail-width: 64px; }
 
-.gs-hud {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-4);
-  min-height: var(--gs-hud-height);
-  padding: var(--ui-space-2) var(--ui-space-4);
-  border-bottom: 1px solid var(--ui-line);
-  background: color-mix(in srgb, var(--ui-bg) 92%, transparent);
-  backdrop-filter: blur(8px);
-}
-
-.gs-hud::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 180px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--ui-gold), transparent);
-}
-
-.gs-hud-menu {
-  display: none;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid var(--ui-line);
-  background: none;
-  color: var(--ui-ink);
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-
-.gs-hud-title {
-  display: grid;
-  min-width: 0;
-}
-
-.gs-hud-title strong {
-  overflow: hidden;
-  font-family: var(--ui-font-display);
-  font-size: 1.25rem;
-  font-weight: 500;
-  letter-spacing: var(--ui-title-tracking);
-  text-overflow: ellipsis;
-  text-transform: var(--ui-title-case);
-  white-space: nowrap;
-}
-
-.gs-hud-stats {
-  display: flex;
-  gap: var(--ui-space-1);
-  margin-left: auto;
-}
-
-.gs-hud-stat {
-  display: grid;
-  gap: 0.05rem;
-  padding: 0.25rem 0.9rem;
-  border-left: 1px solid var(--ui-line);
-}
-
-.gs-hud-stat span {
-  color: var(--ui-dim);
-  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.gs-hud-stat strong {
-  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
-  font-size: 1.05rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-
-.gs-hud-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-2);
-}
-
-.gs-turn { position: relative; display: flex; align-items: center; }
-.gs-turn .multiplayer-ready { display: flex; align-items: center; gap: var(--ui-space-2); }
-
-.gs-turn-error {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  width: max-content;
-  max-width: 320px;
-  padding: 0.35rem 0.6rem;
-  border: 1px solid var(--ui-red);
-  background: var(--ui-bg);
-  color: var(--ui-red);
-  font-size: 0.8rem;
-}
+/* Prvi Tab na ekranu partije; vidljiv samo dok ima fokus (REQ-SW-953). */
+.gs-skip { position: fixed; top: var(--ui-space-2); left: var(--ui-space-3); z-index: 38; }
+.gs-skip:not(:focus) { clip-path: inset(50%); pointer-events: none; }
+.gs-content:focus { outline: none; }
 
 .gs-body {
   display: grid;
@@ -144,20 +51,7 @@
 
 .gs-menu-page-content { padding: var(--ui-space-4) clamp(0.75rem, 2vw, 1.75rem) var(--ui-space-5); }
 
-@media (max-width: 1100px) {
-  .gs-hud-stat:nth-child(3) { display: none; }
-}
-
 @media (max-width: 920px) {
   .gs-root { --gs-rail-width: 0px; }
   .gs-body { grid-template-columns: minmax(0, 1fr); }
-  .gs-hud-menu { display: inline-flex; }
-  .gs-hud { flex-wrap: wrap; gap: var(--ui-space-2); }
-  .gs-hud-stats { order: 3; width: 100%; margin-left: 0; overflow-x: auto; }
-  .gs-hud-actions { margin-left: auto; }
-}
-
-@media (max-width: 640px) {
-  .gs-hud-actions .ui-chip { display: none; }
-  .gs-hud-title strong { font-size: 1rem; }
 }

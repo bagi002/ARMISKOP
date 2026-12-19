@@ -19,7 +19,7 @@ function TurnProcessingScreen() {
           <path className="gs-hourglass-bottom" d="M19 80c2-11 8-16 13-16s11 5 13 16z" />
         </svg>
         <h2>Obrada poteza</h2>
-        <p>Vlade, generali i hronika zavrsavaju potez.</p>
+        <p>Vlade, generali i hronika završavaju potez.</p>
       </div>
     </div>
   );

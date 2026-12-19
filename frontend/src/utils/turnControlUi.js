@@ -1,0 +1,41 @@
+// Kontrola poteza u HUD-u (REQ-SW-953): jedno mjesto, a radnja zavisi od moda i spremnosti igraca.
+const PROCESSING_LABEL = 'Obrada poteza…';
+const SENDING_LABEL = 'Šaljem…';
+
+// action: 'end' (SP), 'ready' / 'withdraw' (MP) ili 'none' kada igrac nema drzavu.
+// startsTurn: zahtjev ovog igraca upravo pokrece obracun, pa se ekran obrade prikazuje odmah (REQ-SW-666).
+function resolveTurnControl({
+  autoSeat = false, isReady = false, isBusy = false, isProcessing = false, readyCount = 0, total = 0, hasState = true
+} = {}) {
+  const startsTurn = isBusy && (autoSeat || (!isReady && total > 0 && readyCount + 1 >= total));
+  const processing = isProcessing || startsTurn;
+  const base = {
+    startsTurn,
+    isProcessing: processing,
+    isBusy: isBusy || isProcessing,
+    busyLabel: processing ? PROCESSING_LABEL : SENDING_LABEL,
+    summary: autoSeat || total === 0 ? null : `Spremni ${readyCount} od ${total}`,
+    note: null
+  };
+  // Igrac bez drzave je u MP-u posmatrac kog potez ne ceka (backend ga vodi kao spremnog, REQ-SW-643).
+  if (!hasState && (autoSeat || isReady)) {
+    return { ...base, action: 'none', label: '', note: autoSeat ? 'Nemaš državu za potez' : 'Posmatraš partiju' };
+  }
+  if (autoSeat) return { ...base, action: 'end', label: 'Završi potez' };
+  return isReady
+    ? { ...base, action: 'withdraw', label: 'Povuci spremnost' }
+    : { ...base, action: 'ready', label: 'Spreman za potez' };
+}
+
+function buildReadinessRows(players, currentPlayerId) {
+  return (players ?? []).map((player) => ({
+    id: player.id,
+    name: player.name,
+    color: player.color ?? null,
+    isMe: player.id === currentPlayerId,
+    isReady: Boolean(player.ready),
+    status: player.ready ? 'Spreman' : 'Još igra'
+  }));
+}
+
+export { PROCESSING_LABEL, buildReadinessRows, resolveTurnControl };

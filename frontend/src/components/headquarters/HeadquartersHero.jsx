@@ -1,11 +1,10 @@
 import { Chip } from '../ui';
-import TurnControl from '../shell/TurnControl';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { resolveGameMode } from '../../utils/gameModeUi';
 import { resolveCurrentMonthName, resolveCurrentYear } from '../../utils/simulationDate';
 
-// Hero Sredista (REQ-SW-584, REQ-SW-600): ime partije, mod, mapa, potez i datum; jedino dugme za potez na ovoj stranici.
-function HeadquartersHero({ simulation, simulationId }) {
+// Hero Sredista (REQ-SW-584, REQ-SW-600): ime partije, mod, mapa, potez i datum. Kontrola poteza je u HUD-u (REQ-SW-953).
+function HeadquartersHero({ simulation }) {
   const mode = resolveGameMode(simulation.mode);
   return (
     <header className="hq-hero ui-panel is-chamfered accent-gold" data-tour={TOUR.hqHero}>
@@ -17,9 +16,6 @@ function HeadquartersHero({ simulation, simulationId }) {
           {simulation.mapName ? <Chip>{simulation.mapName}</Chip> : null}
           <Chip>{resolveCurrentMonthName(simulation.currentMonth)} {resolveCurrentYear(simulation)}</Chip>
         </div>
-      </div>
-      <div className="hq-hero-turn">
-        <TurnControl simulationId={simulationId} />
       </div>
     </header>
   );

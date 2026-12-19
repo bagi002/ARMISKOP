@@ -15,7 +15,7 @@ const SHARED_INTRO = Object.freeze([
   {
     id: 'hud',
     title: 'Gornji HUD',
-    body: 'Ovdje su ime partije, mod, broj poteza, datum i budzet. Desno su uloga, depese i dugme Pauza (Esc).',
+    body: 'Ovdje su partija, država koju vodiš, datum, potez i budžet. Desno su depeše, Pauza (Esc) i kontrola poteza.',
     target: TOUR.hud,
     ...HOME,
     placement: 'bottom',
@@ -24,7 +24,7 @@ const SHARED_INTRO = Object.freeze([
   {
     id: 'rail',
     title: 'Komandna traka',
-    body: 'Lijevi meni vodi na sve ekrane partije. Brojevi 1–9 i tipka M su precice. Sklopljena traka pokazuje samo ikone.',
+    body: 'Lijevi meni vodi na sve ekrane partije, a najčešći su na vrhu. Brojevi 1–9 i tipka M su prečice. Sklopljena traka pokazuje samo ikone.',
     target: TOUR.rail,
     ...HOME,
     placement: 'right',
@@ -33,8 +33,8 @@ const SHARED_INTRO = Object.freeze([
   },
   {
     id: 'hq-hero',
-    title: 'Srediste',
-    body: 'Pocetna partije: pregled stanja i jedino mjesto na ovoj stranici gdje zavrsavas potez (ili oznacavas Spreman u multiplayeru).',
+    title: 'Središte',
+    body: 'Početna partije: pregled stanja, otvorenih odluka i vijesti posljednjeg poteza.',
     target: TOUR.hqHero,
     ...HOME,
     placement: 'bottom',
@@ -43,10 +43,10 @@ const SHARED_INTRO = Object.freeze([
   {
     id: 'end-turn',
     title: 'Potez',
-    body: 'Zavrsi potez / Spreman obracunava tri mjeseca: ekonomiju, kretanje, bitke i odluke. Dok ucis, ne moras ga pritiskati.',
+    body: 'Kontrola poteza je uvijek ovdje, na svakom ekranu. Potez obračunava tri mjeseca: ekonomiju, kretanje, bitke i odluke. Kad ima više igrača, kreće kad su svi spremni. Dok učiš, ne moraš je pritiskati.',
     target: TOUR.endTurn,
     ...HOME,
-    placement: 'left',
+    placement: 'bottom',
     profiles: 'any'
   },
   {

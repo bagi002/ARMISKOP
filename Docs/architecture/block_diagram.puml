@@ -83,7 +83,7 @@ node "Frontend (React SPA)" as Frontend {
   component "UN Treasury Work Panels\n(akcione forme na zahtev + prilivi + responzivne MMF kartice + UN vojske)" as UnTreasuryWorkPanels
   component "Market Withdrawn History Table\n(arhiva starog kataloga pre kompanija: prodati primerci + in-game datumi)" as MarketWithdrawnHistoryTable
   component "Market Weapon Modal\n(GM rucno dodavanje proizvoda kompaniji: slider unosi + backend procena cene + pocetna zaliha)" as MarketModal
-  component "Komandna traka ljuske partije\n(grupe: Pregled / Drzave i ekonomija / Vojska / Diplomatija, REQ-SW-252;\naktivna stavka po putanji, precice 1-9 i M, sklapanje, fioka na uskom ekranu; REQ-SW-572)" as Sidebar
+  component "Komandna traka ljuske partije\n(grupe: Moja igra u SP/MP, Pregled / Drzave / Vojska / Diplomatija, REQ-SW-252, REQ-SW-953;\naktivna stavka po putanji, precice 1-9 i M, sklapanje, fioka na uskom ekranu; REQ-SW-572)" as Sidebar
   component "UI Utilities\n(states sort + draft validacija + debt summary po drzavi)" as StatesUiUtils
   component "Army UI Utilities\n(army sort + draft validacija)" as ArmiesUiUtils
   component "Army Budget Owner UI Utilities\n(vlasnik budzeta vojske: UN vojska -> stanje UN trezora, ostale -> budzet drzave)" as ArmyBudgetOwnerUiUtils
@@ -1067,11 +1067,15 @@ UiKitPage571 --> UiKit571
 HomePage569 --> UiTokens571 : glavni meni na tokenima
 ' REQ-SW-572: ljuska partije
 component "GameShell (HUD + komandna traka + meni pauze; REQ-SW-572)" as GameShell572
-component "TurnControl (Sledeci potez sa svakog ekrana: GM predlog bitaka + red odluka / spremnost igraca)" as TurnControl572
+component "TurnControl (stalno mjesto desno u HUD-u: SP Zavrsi potez / MP spremnost i povlacenje /\nGM predlog bitaka; REQ-SW-572, REQ-SW-953)" as TurnControl572
 component "PauseMenu (Esc: Nastavi / Podesavanja / Ucitaj partiju / Glavni meni)" as PauseMenu572
 component "gameShellUi (aktivna stavka, precice, sazetak HUD-a)" as ShellUi572
 Routing --> GameShell572 : /simulations/:id/*
 GameShell572 --> Sidebar
+component "activeStateUi + turnControlUi\n(izabrana drzava igraca, stanje kontrole poteza; REQ-SW-953)" as FrameUi953
+GameShell572 --> FrameUi953
+TurnControl572 --> FrameUi953
+FrameUi953 ..> MpProvider228 : ownedStates, status.players
 GameShell572 --> TurnControl572
 GameShell572 --> PauseMenu572
 GameShell572 --> ShellUi572
@@ -2457,7 +2461,7 @@ SeatClaim583 --> DB
 
 ' REQ-SW-584: Ucitaj partiju i Stab
 component "Ucitaj partiju (ekran glavnog menija; lista po posljednjem potezu,\nNastavi kao <igrac>, Delete + ConfirmDialog; REQ-SW-584)" as LoadGame584
-component "Srediste (hero sa dugmetom za potez, plocice, objasnjenje moda,\nMoja drzava, depese, top liste; REQ-SW-584, REQ-SW-600)" as Headquarters584
+component "Srediste (hero, plocice, objasnjenje moda,\nMoja drzava, depese, top liste; REQ-SW-584, REQ-SW-600)" as Headquarters584
 component "command-summary (ratovi, ponude, predlozi, odluke igraca)" as CommandSummary584
 LoadGame584 --> SeatClaim583 : zapamceno sjediste
 LoadGame584 --> DB : GET /simulations (mapName, lastPlayedAt, players)

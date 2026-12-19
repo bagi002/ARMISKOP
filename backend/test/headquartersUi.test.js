@@ -11,7 +11,6 @@ import {
   readCommandSummary
 } from '../../frontend/src/utils/headquartersUi.js';
 import { dismissGuide, isGuideDismissed, resolveModeGuide } from '../../frontend/src/utils/modeGuideUi.js';
-import { isHeadquartersPath } from '../../frontend/src/utils/gameShellUi.js';
 import { MENU_SCREENS, buildMainMenuItems } from '../../frontend/src/utils/mainMenuUi.js';
 
 // Lista partija "Ucitaj partiju" i Stab (REQ-SW-584).
@@ -130,12 +129,6 @@ test('objasnjenje po modu: GM ga nema, SP i MP objasnjavaju potez, bitke, predlo
   }
 });
 
-test('Stab je jedino mjesto za potez: HUD ga skriva samo na pocetnoj partije', () => {
-  assert.equal(isHeadquartersPath('/simulations/5'), true);
-  assert.equal(isHeadquartersPath('/simulations/5/'), true);
-  assert.equal(isHeadquartersPath('/simulations/5/map'), false);
-  assert.equal(isHeadquartersPath('/simulations'), false);
-});
 
 
 test('sazetak otvorenih stavki razlikuje prvi ulazak, prazan rezultat, gresku i ponovno ucitavanje', () => {

@@ -7,9 +7,9 @@ import { resolveNavHref } from '../../utils/simulationNavigation';
 const RAIL_GROUPS = Object.freeze({ full: buildRailGroups('full'), play: buildRailGroups('play') });
 
 // Lijeva komandna traka umjesto bocnog menija sajta: grupe, ikone, nazivi i precice (REQ-SW-572).
-// Sklopljena traka prikazuje samo ikone; na uskom ekranu je fioka koju otvara HUD.
+// Sklopljena traka prikazuje ikone, a nazivi ostaju za citace ekrana i u opisu na hover (REQ-SW-953); na uskom ekranu je fioka koju otvara HUD.
 // navProfile (REQ-SW-598): 'full' u GM i GM-MP, 'play' (bez administracije svijeta) u SP i MP.
-// ownedStates (REQ-SW-599): "Moja drzava" vodi na prvu drzavu igraca.
+// ownedStates (REQ-SW-599): "Moja drzava" vodi na izabranu drzavu igraca, prvu u listi.
 function CommandRail({
   simulationId,
   navProfile = 'full',
@@ -56,8 +56,9 @@ function CommandRail({
           <span className="gs-rail-label">Meni pauze</span>
           <kbd className="gs-rail-key">Esc</kbd>
         </button>
-        <button type="button" className="gs-rail-collapse" onClick={onToggleCollapsed} aria-label={isCollapsed ? 'Rasiri komandni meni' : 'Skupi komandni meni'}>
-          {isCollapsed ? '»' : '«'}
+        <button type="button" className="gs-rail-collapse" onClick={onToggleCollapsed} aria-expanded={!isCollapsed} aria-controls="gs-rail"
+          aria-label="Puni nazivi menija" title={isCollapsed ? 'Proširi meni' : 'Sklopi meni'}>
+          <svg viewBox="0 0 12 10" width="12" height="10" aria-hidden="true"><path d={isCollapsed ? 'M1 1l4 4-4 4M7 1l4 4-4 4' : 'M5 1L1 5l4 4M11 1L7 5l4 4'} /></svg>
         </button>
       </div>
     </aside>

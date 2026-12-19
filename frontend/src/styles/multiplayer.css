@@ -26,18 +26,6 @@
   gap: 0.5rem;
 }
 
-.multiplayer-ready {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.multiplayer-ready .is-ready {
-  background: var(--ui-surface-raised);
-  border-color: var(--ui-green);
-  color: var(--ui-green);
-}
-
 .multiplayer-turn-banner {
   display: flex;
   align-items: center;
