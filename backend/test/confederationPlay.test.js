@@ -114,8 +114,8 @@ test('validacija: KF i republika istom igracu nije dozvoljeno', () => {
     ownership: { s0: 0, s0m0: 0, s0m1: 'ai', s1: 1 },
     playerCount: 2,
     template
-  }), /republike vodi Vlada države/i);
+  }), /njenim republikama upravljaju njihove vlade/);
   const slots = listPlayableSlots(template);
-  assert.equal(slots[0].hint, 'Vodiš konfederaciju; republike vodi Vlada države.');
-  assert.equal(slots[1].hint, 'Vodiš republiku; FNR i ostale članice vodi Vlada države.');
+  assert.equal(slots[0].hint, 'Vodiš konfederaciju; republikama upravljaju njihove vlade.');
+  assert.equal(slots[1].hint, 'Vodiš republiku; konfederacijom "FNR" i ostalim članicama upravljaju njihove vlade.');
 });

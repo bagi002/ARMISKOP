@@ -25,7 +25,7 @@ function validateStateControl(mode, { control, playerCount, names = [] }) {
   if (!Array.isArray(control) || control.length === 0) return 'Mapa nema država za dodjelu.';
   if (!capabilities.usesSeats) {
     const bad = control.findIndex((value) => value !== STATE_CONTROL.MANUAL && value !== STATE_CONTROL.AI);
-    return bad === -1 ? '' : `${label(bad)}: u GM modu država je ručna (GM) ili Vlada države.`;
+    return bad === -1 ? '' : `${label(bad)}: u GM modu izaberi Ručno (GM) ili Full AI.`;
   }
   if (playerCount < capabilities.minPlayers || playerCount > capabilities.maxPlayers) {
     const range = capabilities.minPlayers === capabilities.maxPlayers ? `tačno ${capabilities.minPlayers}` : `${capabilities.minPlayers}-${capabilities.maxPlayers}`;

@@ -80,7 +80,7 @@ test('kreiranje: Multiplayer i Single player dozvoljavaju AI drzave bez igraca',
   assert.equal(sp.mode, 'single_player');
   await assert.rejects(
     createSimulationRecord({ name: 'SP2', startYear: 2030, mode: 'single_player', players: TWO_PLAYERS, states: STATES }),
-    /tacno 1 igraca/
+    /tačno 1 igrača/
   );
 });
 

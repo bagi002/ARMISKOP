@@ -17278,5 +17278,6 @@
     dijakriticima i ne pominju "AI" za računarske države (koriste "Vlada države" ili odgovarajući
     opis). Obuhvata savjete za izbor konfederacije i republike, poruku validacije početne godine
     (START_YEAR_MESSAGE) i poruke validacije dodjele država (validateOwnershipControl i
-    validateStateControl). Issue #520.
+    validateStateControl). Izuzetak su poruke GM moda: GM vidi AI (REQ-SW-604), pa poruka navodi
+    iste opcije kao izbor u čarobnjaku ("Ručno (GM)" ili "Full AI"). Issue #520.
 

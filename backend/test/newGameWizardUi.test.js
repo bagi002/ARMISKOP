@@ -115,5 +115,5 @@ test('KF i republika se ne smiju dati istom igracu', () => {
     template: confederationTemplate,
     players,
     control: { s0: 0, s0m0: 0, s0m1: 'ai', s1: 1 }
-  }), /republike vodi Vlada države/i);
+  }), /njenim republikama upravljaju njihove vlade/);
 });

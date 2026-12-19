@@ -33,7 +33,7 @@ function listPlayableSlots(template) {
         territoryKm2: members.reduce((sum, member) => sum + (Number(member.territoryKm2) || 0), 0),
         startingBudgetEur: state.startingBudgetEur,
         memberCount: members.length,
-        hint: 'Vodiš konfederaciju; republike vodi Vlada države.'
+        hint: 'Vodiš konfederaciju; republikama upravljaju njihove vlade.'
       });
       members.forEach((member, memberIndex) => {
         slots.push({
@@ -47,7 +47,7 @@ function listPlayableSlots(template) {
           territoryKm2: member.territoryKm2,
           startingBudgetEur: member.startingBudgetEur,
           confederationName: state.name,
-          hint: `Vodiš republiku; ${state.name} i ostale članice vodi Vlada države.`
+          hint: `Vodiš republiku; konfederacijom "${state.name}" i ostalim članicama upravljaju njihove vlade.`
         });
       });
       return;
@@ -115,7 +115,7 @@ function validateOwnershipControl(mode, { ownership, playerCount, template }) {
       const value = ownership[slot.key];
       return value !== STATE_CONTROL.MANUAL && value !== STATE_CONTROL.AI;
     });
-    return bad ? `Država "${bad.name}": u GM modu je ručna (GM) ili Vlada države.` : '';
+    return bad ? `Država "${bad.name}": u GM modu izaberi Ručno (GM) ili Full AI.` : '';
   }
   if (playerCount < capabilities.minPlayers || playerCount > capabilities.maxPlayers) {
     const range = capabilities.minPlayers === capabilities.maxPlayers ? `tačno ${capabilities.minPlayers}` : `${capabilities.minPlayers}-${capabilities.maxPlayers}`;
@@ -129,7 +129,7 @@ function validateOwnershipControl(mode, { ownership, playerCount, template }) {
     const memberSlots = (state.memberStates ?? []).map((_member, memberIndex) => layoutKey(stateIndex, memberIndex));
     if (isPlayerIndex(topValue, playerCount)) {
       const taken = memberSlots.find((key) => isPlayerIndex(ownership[key], playerCount));
-      if (taken) return `Kada vodiš konfederaciju "${state.name}", republike vodi Vlada države (ne i igrač).`;
+      if (taken) return `Kada igrač vodi konfederaciju "${state.name}", njenim republikama upravljaju njihove vlade, a ne igrači.`;
     }
   }
   for (const slot of slots) {
