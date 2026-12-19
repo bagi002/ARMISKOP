@@ -4774,6 +4774,9 @@ group REQ-SW-691 nationality map mode
   Toolbar691 -> Model691 : mode=nationalities
   Model691 -> NatOwn691 : tezinski Voronoi po populaciji, clip na holder
   NatOwn691 --> Model691 : nationalityOwners + cityOwners
+  participant "useMapScene / buildLegendEntries" as Legend1020
+  Model691 -> Legend1020 : cellCountByOwner + map.cellKm2
+  Legend1020 --> Toolbar691 : legenda km2 = celije x cellKm2 (REQ-SW-1020)
   note right of Toolbar691
     REQ-SW-696: toggle Opstine crta cityBorders (isprekidano)
   end note
