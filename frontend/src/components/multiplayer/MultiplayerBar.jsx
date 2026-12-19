@@ -22,7 +22,7 @@ function useProposalToast() {
 // promjena igraca je u pauzi. Traka se zato vidi samo kada neki predlog ceka ili kada se ucitava nov potez;
 // Srediste predloge vec ima u "Za ovaj potez". Spisak je bocni panel dostupan sa svakog ekrana.
 function ProposalsBar() {
-  const { player, status, turnChanged, isInboxOpen, setInboxOpen } = useMultiplayer();
+  const { player, status, turnChanged, turnLoadFailed, isInboxOpen, setInboxOpen } = useMultiplayer();
   const { pathname } = useLocation();
   useProposalToast();
   const { awaitingMe, mine } = splitProposals(status?.proposals ?? [], player?.id);
@@ -35,7 +35,7 @@ function ProposalsBar() {
         <div className="multiplayer-bar">
           {turnChanged ? (
             <p className="multiplayer-notice" role="status">
-              <span>Novi potez je izvršen. Učitavam nove podatke…</span>
+              <span>{turnLoadFailed ? 'Novi potez je izvršen, ali podaci nisu učitani.' : 'Novi potez je izvršen. Učitavam nove podatke…'}</span>
               <GameButton size="small" onClick={requestTurnRefresh}>Osvježi odmah</GameButton>
             </p>
           ) : null}

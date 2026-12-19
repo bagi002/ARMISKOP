@@ -8,7 +8,7 @@ process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), '
 
 const { all, initializeDatabase, run } = await import('../src/config/database.js');
 const { findCompletedTurnNumber, parseExpectedTurnNumber, runTurnExclusive } = await import('../src/services/simulationTurnGuard.js');
-const { getMultiplayerStatus } = await import('../src/services/multiplayer/multiplayerTurnService.js');
+const { getMultiplayerStatus, markReady } = await import('../src/services/multiplayer/multiplayerTurnService.js');
 const { updateSimulationTimeline } = await import('../src/repositories/simulationTurnRepository.js');
 
 await initializeDatabase();
@@ -55,6 +55,13 @@ test('novi potez se objavljuje tek kada je cio obracun gotov (REQ-SW-665)', asyn
   assert.equal(finished.turnNumber, 5);
   assert.equal(finished.processing, false);
   await run('UPDATE simulations SET turn_number = 4 WHERE id = ?;', [simulationId]);
+});
+
+test('potvrda spremnosti za već obračunat potez se odbija i ne važi za naredni (REQ-SW-1213)', async () => {
+  const player = await run("INSERT INTO simulation_players (simulation_id, name, color) VALUES (?, 'Ana', '#aa0000');", [simulationId]);
+  await assert.rejects(markReady(simulationId, Number(player.lastID), 3), { code: 'turn_already_processed', statusCode: 409 });
+  const status = await getMultiplayerStatus(simulationId);
+  assert.deepEqual([status.turnNumber, status.players[0].ready], [4, false]);
 });
 
 test('CAS upis timeline odbija drugi pomak istog poteza', async () => {

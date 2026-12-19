@@ -1,5 +1,6 @@
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import useReadyToggle from '../../hooks/useReadyToggle';
+import { requestTurnRefresh } from '../../utils/multiplayerSeat';
 import { resolveTurnControl } from '../../utils/turnControlUi';
 import ReadinessSummary from '../shell/ReadinessSummary';
 import TurnProcessingOverlay from '../shell/TurnProcessingOverlay';
@@ -14,10 +15,12 @@ function MultiplayerReadyButton() {
   const control = resolveTurnControl({ ...ready, hasState: Boolean(ownedStates?.length) });
   // Drugi klik dvoklika ne smije odmah povuci spremnost.
   const onClick = (event) => {
-    if (event.detail <= 1) ready.toggle();
+    if (event.detail > 1) return;
+    if (control.action === 'reload') requestTurnRefresh();
+    else ready.toggle();
   };
   return (
-    <TurnSlot error={ready.error}>
+    <TurnSlot error={control.error || ready.error}>
       <TurnProcessingOverlay active={control.startsTurn} />
       <ReadinessSummary summary={control.summary} players={status?.players} playerId={player?.id} />
       {control.note ? <p className="gs-turn-note">{control.note}</p> : (

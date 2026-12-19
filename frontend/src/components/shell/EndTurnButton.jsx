@@ -4,6 +4,7 @@ import useReadyToggle from '../../hooks/useReadyToggle';
 import useShortcutMode from '../../hooks/useShortcutMode';
 import { isEndTurnEvent } from '../../utils/gameShellUi';
 import { GAME_DRAWER_SELECTOR, MODAL_DIALOG_SELECTOR } from '../../utils/drawerFocusUi';
+import { requestTurnRefresh } from '../../utils/multiplayerSeat';
 import { resolveTurnControl } from '../../utils/turnControlUi';
 import { GameButton } from '../ui';
 import TurnProcessingOverlay from './TurnProcessingOverlay';
@@ -16,24 +17,25 @@ function EndTurnButton() {
   const ready = useReadyToggle();
   const shortcutMode = useShortcutMode();
   const control = resolveTurnControl({ ...ready, autoSeat: true, hasState: Boolean(ownedStates?.length) });
-  const canEnd = control.action === 'end' && ready.canAct && !control.isBusy;
+  const actions = { end: ready.markReady, reload: requestTurnRefresh };
+  const act = ready.canAct && !control.isBusy ? actions[control.action] : null;
 
   useEffect(() => {
     const onKey = (event) => {
       const hasOpenDialog = Boolean(document.querySelector(`${MODAL_DIALOG_SELECTOR}, ${GAME_DRAWER_SELECTOR}`));
       if (!isEndTurnEvent(event, { hasOpenDialog, allowSpace: shortcutMode === 'single' })) return;
       event.preventDefault();
-      if (canEnd) ready.markReady();
+      act?.();
     };
     globalThis.addEventListener('keydown', onKey);
     return () => globalThis.removeEventListener('keydown', onKey);
   });
 
   return (
-    <TurnSlot error={ready.error}>
+    <TurnSlot error={control.error || ready.error}>
       <TurnProcessingOverlay active={control.startsTurn} />
       {control.note ? <p className="gs-turn-note">{control.note}</p> : (
-        <GameButton variant="primary" className="gs-turn-button" shortcut="Enter" onClick={ready.markReady}
+        <GameButton variant="primary" className="gs-turn-button" shortcut="Enter" onClick={() => act?.()}
           disabled={!ready.canAct} busy={control.isBusy} busyLabel={control.busyLabel}>
           {control.label}
         </GameButton>

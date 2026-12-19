@@ -5947,7 +5947,8 @@ class MultiplayerProposalService230 {
   +acceptProposal / rejectProposal / listProposals
 }
 class MultiplayerTurnService232 {
-  +markReady / markNotReady / getMultiplayerStatus
+  +markReady(simulationId, playerId, expectedTurnNumber?) : 409 turn_already_processed (REQ-SW-1213)
+  +markNotReady / getMultiplayerStatus
   ' potez ne zatvara otvorena UN glasanja (REQ-SW-231)
 }
 class DefaultBattleApprovals232 {
@@ -6012,7 +6013,8 @@ UseShellSimulation572 ..> SimulationsApi : fetchSimulationById()
 SimulationHomePage ..> TurnControl572 : kontrola poteza je samo u HUD-u
 ' REQ-SW-953: jedan okvir partije
 class TurnControlUi953 <<module>> {
-  +resolveTurnControl({ autoSeat, isReady, isBusy, isProcessing, readyCount, total, hasState })
+  +resolveTurnControl({ autoSeat, isReady, isBusy, isProcessing, readyCount, total, hasState, isTurnLoading, isTurnLoadFailed })
+  +action: end | ready | withdraw | reload | none (REQ-SW-1213)
   +buildReadinessRows(players, currentPlayerId)
 }
 class ActiveStateUi953 <<module>> {
@@ -10275,6 +10277,7 @@ DiplomacyAccessUi576 ..> MultiplayerProvider228 : canUseGmTools, ownsState
 class UseSeatTurnRefresh577 <<hook>> {
   +turnChanged -> reloadOwnership -> fetchSimulationById -> onAdvanced -> acknowledgeTurn -> announceTurnAdvanced
   +TURN_REFRESH_EVENT (ponovni pokusaj)
+  +rok 30 s i greska -> setTurnLoadFailed(true); potez stigao u medjuvremenu se ucitava odmah (REQ-SW-1213)
 }
 class UseTurnTransition577 <<hook>> {
   +show(transition), dismiss()
@@ -10303,7 +10306,7 @@ TurnTransition577 --> UseTurnDialogFocus1190
 TurnProcessingOverlay666 --> UseTurnDialogFocus1190
 UseTurnDialogFocus1190 --> TurnFocusUi1190
 TurnSlot953 --> TurnFocusUi1190 : blockRepeatedTurnKey
-UseSeatTurnRefresh577 --> MultiplayerProvider228 : turnChanged, acknowledgeTurn, reloadOwnership
+UseSeatTurnRefresh577 --> MultiplayerProvider228 : turnChanged, acknowledgeTurn, setTurnLoadFailed, reloadOwnership
 MultiplayerBar232 ..> UseSeatTurnRefresh577 : requestTurnRefresh
 ReadinessSummary953 ..> MultiplayerProvider228 : Spremni N od M (status.players)
 

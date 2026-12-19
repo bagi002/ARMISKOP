@@ -6,7 +6,7 @@ import {
   markPlayerReady
 } from '../../repositories/simulationTurnReadinessRepository.js';
 import { listPlayersWithoutState } from '../../repositories/unification/unificationRepository.js';
-import { findCompletedTurnNumber, isTurnProcessing } from '../simulationTurnGuard.js';
+import { ensureExpectedTurn, findCompletedTurnNumber, isTurnProcessing } from '../simulationTurnGuard.js';
 import { executeSimulationNextTurnRecord } from '../simulationNextTurnService.js';
 import { loadDefaultBattleRounds } from './defaultBattleApprovals.js';
 import { listProposals } from './multiplayerProposalService.js';
@@ -43,7 +43,10 @@ async function executeWhenAllReady(simulationId) {
 }
 
 // Svi spremni pokrecu jedan obracun; drugi konkurentni poziv dobija turn_in_progress / turn_already_processed.
-async function markReady(simulationId, playerId) {
+// Izmjene se izvršavaju redom, pa potvrda poslata tokom obračuna stiže tek poslije njega: `expectedTurnNumber` je potez
+// koji je igrač vidio, i ne smije pokrenuti naredni (REQ-SW-1213).
+async function markReady(simulationId, playerId, expectedTurnNumber = null) {
+  await ensureExpectedTurn(simulationId, expectedTurnNumber);
   const turnNumber = await findTurnNumber(simulationId);
   await markPlayerReady(simulationId, playerId, turnNumber);
   return executeWhenAllReady(simulationId);

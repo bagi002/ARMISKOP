@@ -2296,7 +2296,7 @@ component "Simulation Turn Guard\n(zakljucavanje + expectedTurnNumber; REQ-SW-52
 component "Simulation Next Turn Service\n(upis poteza + AI faze)" as NextTurn520
 component "Turn Timeline CAS\n(UPDATE ... WHERE turn_number = from)" as Cas520
 component "useNextTurnApproval\n(modul+ref, detail>1 ignore, expectedTurnNumber)" as Hook520
-component "Multiplayer Turn Service\n(expectedTurnNumber pri svi-spremni)" as Mp520
+component "Multiplayer Turn Service\n(expectedTurnNumber pri svi-spremni i u potvrdi igraca; REQ-SW-1213)" as Mp520
 Hook520 --> NextTurn520 : POST /next-turn
 Mp520 --> NextTurn520
 NextTurn520 --> Guard520
@@ -2394,7 +2394,8 @@ AiStates574 --> DiplomacyOwner576 : ponude AI drzavi
 
 
 ' REQ-SW-577: novi potez bez ponovnog ucitavanja
-component "Meko osvjezavanje poteza + prelazni ekran\n(useSeatTurnRefresh, softRefreshUi, withFetchRetry,\nuseTurnTransition; bez location.reload — REQ-SW-577;\nfokus i dugme Nastavi: turnFocusUi — REQ-SW-1190)" as TurnRefresh577
+component "Meko osvjezavanje poteza + prelazni ekran\n(useSeatTurnRefresh, softRefreshUi, withFetchRetry,\nuseTurnTransition; bez location.reload — REQ-SW-577;\nfokus i dugme Nastavi: turnFocusUi — REQ-SW-1190;\nrok 30 s i ponovni pokusaj — REQ-SW-1213)" as TurnRefresh577
+TurnControl572 ..> TurnRefresh577 : zakljucana dok se potez ucitava; ponovi ucitavanje (REQ-SW-1213)
 GameShell572 --> TurnRefresh577
 TurnRefresh577 --> MpProvider228 : turnChanged / reloadOwnership
 TurnRefresh577 --> Dispatch575 : TURN_ADVANCED -> red odluka

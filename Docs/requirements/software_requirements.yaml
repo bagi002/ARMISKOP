@@ -10831,6 +10831,20 @@
     hronika) čiji je otvarač nestao. Dosije ili hronika koji se otvore u međuvremenu zadržavaju svoj fokus; dok je
     hronika otvorena prelazni ekran se ne prikazuje (REQ-SW-665).
 
+- id: REQ-SW-1213
+  name: Kontrola poteza čeka da se novi potez učita
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #586. Dopuna REQ-SW-577 i REQ-SW-953. U SP-u i MP-u od objave novog poteza dok se on ne učita i potvrdi
+    kontrola poteza je zauzeta i piše "Učitavanje poteza…"; klik, Enter i razmak ne šalju ništa. Ako učitavanje ne uspije
+    ili za 30 s nema odgovora, kontrola prikazuje "Novi potez nije učitan." i radnju "Učitaj novi potez" (u SP-u i Enter),
+    a baner kaže da podaci nisu učitani; ponovni pokušaj ne šalje potez. Potez koji stigne tokom učitavanja učitava se
+    odmah poslije njega. Prije prvog statusa partije potez se ne može poslati. Potvrda spremnosti nosi broj poteza koji
+    igrač vidi (expectedTurnNumber, neobavezan): izmjene se na serveru izvršavaju redom, pa bi potvrda poslata tokom
+    obračuna inače važila za naredni potez i u SP-u ga odmah pokrenula. Ako je taj potez već obračunat, server vraća 409
+    turn_already_processed i ne bilježi spremnost, a igra učitava novo stanje.
+
 - id: REQ-SW-578
   name: Format mape (MapTemplate v1) i ugradjeni katalog mapa
   status: In Review

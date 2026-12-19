@@ -4,7 +4,7 @@ const RECORD_TIMEOUT_MS = 15000;
 const TIMEOUT_MESSAGE = 'Računar koji je pokrenuo igru ne odgovara.';
 
 // Završava se i kad `load` ne reaguje na prekid, pa niko ne čeka zauvijek.
-function loadWithDeadline(load, controller, timeoutMs) {
+function loadWithDeadline(load, { controller = new AbortController(), timeoutMs = RECORD_TIMEOUT_MS } = {}) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       reject(new Error(TIMEOUT_MESSAGE));
@@ -33,7 +33,7 @@ function createRecordPoller({ load, intervalMs, timeoutMs = RECORD_TIMEOUT_MS, o
     current = controller;
     let data = null;
     try {
-      data = await loadWithDeadline(load, controller, timeoutMs);
+      data = await loadWithDeadline(load, { controller, timeoutMs });
       if (current !== controller) return null;
       onData(data);
     } catch (error) {
@@ -54,4 +54,4 @@ function createRecordPoller({ load, intervalMs, timeoutMs = RECORD_TIMEOUT_MS, o
   return { refresh, stop };
 }
 
-export { RECORD_TIMEOUT_MS, createRecordPoller };
+export { RECORD_TIMEOUT_MS, createRecordPoller, loadWithDeadline };

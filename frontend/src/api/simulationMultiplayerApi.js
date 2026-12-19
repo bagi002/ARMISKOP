@@ -6,8 +6,9 @@ function fetchMultiplayerStatus(simulationId) {
   return requestWarApi(`${base(simulationId)}/status`, { fallbackMessage: 'Stanje igrača trenutno nije dostupno.' });
 }
 
-function markPlayerReady(simulationId) {
-  return requestWarApi(`${base(simulationId)}/ready`, { method: 'POST', body: {}, fallbackMessage: 'Spremnost nije zabilježena.' });
+// `turnNumber` je potez koji igrač vidi; ako je u međuvremenu obračunat, odgovor je 409 turn_already_processed (REQ-SW-1213).
+function markPlayerReady(simulationId, turnNumber) {
+  return requestWarApi(`${base(simulationId)}/ready`, { method: 'POST', body: { expectedTurnNumber: turnNumber }, fallbackMessage: 'Spremnost nije zabilježena.' });
 }
 
 function markPlayerNotReady(simulationId) {

@@ -2,29 +2,42 @@ import { useCallback, useEffect, useRef } from 'react';
 import { fetchSimulationById } from '../api/simulationsApi';
 import { announceTurnAdvanced } from '../utils/chronicleUi';
 import { TURN_REFRESH_EVENT } from '../utils/multiplayerSeat';
+import { loadWithDeadline } from '../utils/recordPoller';
+import { SIMULATION_TIMEOUT_MS } from '../utils/softRefreshUi';
 
 // Meko osvjezavanje posle poteza u partiji sa igracima (REQ-SW-577, REQ-SW-619), umjesto punog reload-a stranice:
 // vlasnistvo -> svjeza simulacija -> ponovo montiran sadrzaj -> potvrda poteza -> hronika i red odluka.
-// Ruta, sjediste i otvoren inbox predloga (u kontekstu) ostaju. Ako ucitavanje ne uspije, potez ostaje
-// nepotvrdjen i banner "Novi potez" nudi ponovni pokusaj (refresh).
+// Ruta, sjediste i otvoren inbox predloga (u kontekstu) ostaju. Dok potez nije potvrdjen kontrola poteza ne salje novi;
+// greska ili istek roka (turnLoadFailed) nude ponovni pokusaj na kontroli i u baneru "Novi potez" (REQ-SW-1213).
 function useSeatTurnRefresh(simulationId, multiplayer, onAdvanced) {
   const running = useRef(false);
-  const { turnChanged, acknowledgeTurn, reloadOwnership } = multiplayer;
+  const { turnChanged, acknowledgeTurn, reloadOwnership, setTurnLoadFailed } = multiplayer;
+  const latest = useRef(null);
+  latest.current = { turnNumber: multiplayer.status?.turnNumber ?? null, onAdvanced };
 
   const refresh = useCallback(async () => {
     if (running.current) return;
     running.current = true;
+    setTurnLoadFailed?.(false);
     try {
-      await reloadOwnership?.();
-      onAdvanced(await fetchSimulationById(simulationId));
-      acknowledgeTurn?.();
-      announceTurnAdvanced(simulationId);
+      let turnNumber;
+      // Potez koji stigne tokom ucitavanja (npr. odigran u drugom prozoru) ucitava se odmah poslije ovog.
+      do {
+        turnNumber = latest.current.turnNumber;
+        const simulation = await loadWithDeadline(async (signal) => {
+          await reloadOwnership?.();
+          return fetchSimulationById(simulationId, { signal });
+        }, { timeoutMs: SIMULATION_TIMEOUT_MS });
+        latest.current.onAdvanced(simulation);
+        acknowledgeTurn?.(turnNumber);
+        announceTurnAdvanced(simulationId);
+      } while (latest.current.turnNumber !== turnNumber);
     } catch {
-      // Banner ostaje sa dugmetom za ponovni pokusaj.
+      setTurnLoadFailed?.(true);
     } finally {
       running.current = false;
     }
-  }, [acknowledgeTurn, onAdvanced, reloadOwnership, simulationId]);
+  }, [acknowledgeTurn, reloadOwnership, setTurnLoadFailed, simulationId]);
 
   useEffect(() => {
     if (turnChanged) refresh();
