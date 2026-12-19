@@ -5907,6 +5907,13 @@ note over Service579, Prepare579
   Stara partija sa map_name "Balkan 1960" nalazi isti sablon preko aliasa.
 end note
 
+' REQ-SW-1245: nova partija Balkanika (Issue #618)
+note over Service579, Prepare579
+  REQ-SW-1245: carobnjak nove igre uzima suggestedStartYear 1945 kao podrazumijevanu godinu;
+  createSimulationFromTemplate upisuje map_name "Balkanika", rasporedi stava, ciljeva i politike
+  KF biraju raspon od 1945. Stare partije ("Balkan 1950"/"Balkan 1960") nalaze sablon preko aliasa.
+end note
+
 participant "applyCabinetTurns(foreign)" as Cabinet850
 participant "confederationPolicyGrantService" as Grant850
 participant "confederationPolicyService" as Policy849

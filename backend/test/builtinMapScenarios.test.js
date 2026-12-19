@@ -94,7 +94,7 @@ test('nova igra iz ugradjene mape: 0 vojski (osim BiH entiteta 1997), 0 fabrika,
   }
 });
 
-test('Balkan 1950 upisuje savezni doprinos 100%, univerzitete pod KF, UN 1950 i početne odnose bez novih sporazuma', async () => {
+test('Balkanika upisuje savezni doprinos 100%, univerzitete pod KF, UN 1945 i početne odnose 1945 bez novih sporazuma', async () => {
   const { id, states } = await createSimulationFromTemplate({
     mapTemplateId: 'balkan-1950',
     mode: 'single_player',
@@ -107,12 +107,12 @@ test('Balkan 1950 upisuje savezni doprinos 100%, univerzitete pod KF, UN 1950 i 
     'SELECT contribution_percent, university_control FROM simulation_confederation_members WHERE simulation_id = ? AND confederation_state_id = ?;',
     [id, federation]
   );
-  // Issue #327: start 1950 - republike daju sav budzet KF, a KF upravlja njihovim univerzitetima.
+  // Issue #327 / #618: start 1945 - republike daju sav budzet KF, a KF upravlja njihovim univerzitetima.
   assert.deepEqual(members.map((member) => member.contribution_percent), Array(6).fill(100));
   assert.deepEqual(members.map((member) => member.university_control), Array(6).fill('federal'));
   const [simulation] = await all('SELECT start_year, map_name FROM simulations WHERE id = ?;', [id]);
-  assert.deepEqual({ ...simulation }, { start_year: 1950, map_name: 'Balkan 1950' });
-  // U UN su 1950. samo FNRJ i Grcka; Albanija, Bugarska, Madjarska i Rumunija ulaze tek 1955.
+  assert.deepEqual({ ...simulation }, { start_year: 1945, map_name: 'Balkanika' });
+  // Osnivacice UN (1945) su FNRJ i Grcka; Albanija, Bugarska, Madjarska i Rumunija ulaze tek 1955.
   const unRows = await all('SELECT state_id FROM simulation_un_memberships WHERE simulation_id = ?;', [id]);
   const unNames = new Set(unRows.map((row) => states.find((state) => state.id === row.state_id)?.name));
   assert.ok(unNames.has('FNR Jugoslavija') && unNames.has('Kraljevina Grcka'));
@@ -126,7 +126,8 @@ test('Balkan 1950 upisuje savezni doprinos 100%, univerzitete pod KF, UN 1950 i 
   ]));
   assert.deepEqual(
     ['Kraljevina Grcka', 'NR Albanija', 'NR Bugarska', 'NR Rumunija', 'Madjarska'].map((name) => byPartner.get(byName.get(name))),
-    [20, -45, -25, -15, -20]
+    // Issue #618: odnosi 1945 (prije razlaza sa Informbiroom, gradjanski rat u Grckoj).
+    [-20, 45, 25, 15, -20]
   );
   const treaties = await all('SELECT id FROM simulation_treaties WHERE simulation_id = ?;', [id]);
   assert.deepEqual(treaties, []);

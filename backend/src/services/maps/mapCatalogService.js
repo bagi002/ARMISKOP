@@ -36,8 +36,11 @@ function createTemplateLoader(directory) {
 const loadBuiltinTemplates = createTemplateLoader(PRESET_DIR);
 
 const PLAYABLE_BUILTIN_SCENARIOS = new Set(['balkan-1950']);
-// Stari id / prikazno ime preimenovanih mapa (Issue #327): partije i skripte sa "Balkan 1960" nalaze Balkan 1950.
-const LEGACY_TEMPLATE_IDS = new Map([['balkan-1960', 'balkan-1950'], ['balkan 1960', 'balkan-1950']]);
+// Stari id / prikazno ime preimenovanih mapa (Issue #327, #618): partije i skripte sa "Balkan 1960" ili
+// "Balkan 1950" nalaze scenario Balkanika (id balkan-1950 ostaje zbog postojecih partija).
+const LEGACY_TEMPLATE_IDS = new Map([
+  ['balkan-1960', 'balkan-1950'], ['balkan 1960', 'balkan-1950'], ['balkan 1950', 'balkan-1950']
+]);
 
 function resolveTemplateId(mapId) {
   const id = String(mapId ?? '').trim();
