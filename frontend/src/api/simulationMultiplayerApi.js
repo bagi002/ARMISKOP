@@ -23,13 +23,13 @@ function answerProposal(simulationId, proposalId, answer) {
 }
 
 // Zauzimanje sjedista (REQ-SW-583); 409 seat_busy znaci da je sjediste aktivno na drugom racunaru.
-function fetchSeats(simulationId) {
-  return requestWarApi(`${base(simulationId)}/seats`, { fallbackMessage: 'Spisak igrača trenutno nije dostupan.' });
+function fetchSeats(simulationId, { signal } = {}) {
+  return requestWarApi(`${base(simulationId)}/seats`, { signal, fallbackMessage: 'Spisak igrača trenutno nije dostupan.' });
 }
 
 // Cekaonica (REQ-SW-617): ko je prisutan i da li partija moze da krene; poziv je i heartbeat mog sjedista.
-function fetchLobby(simulationId) {
-  return requestWarApi(`${base(simulationId)}/lobby`, { fallbackMessage: 'Čekaonica trenutno nije dostupna.' });
+function fetchLobby(simulationId, { signal } = {}) {
+  return requestWarApi(`${base(simulationId)}/lobby`, { signal, fallbackMessage: 'Čekaonica trenutno nije dostupna.' });
 }
 
 function claimSeat(simulationId, playerId, { force = false } = {}) {

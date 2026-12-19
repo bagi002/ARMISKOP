@@ -17361,12 +17361,25 @@
     "Čekaonica" piše koga igraš, "Prisutni 2 od 4", imena igrača koji se čekaju i za svakog "Na mreži" ili "Čeka se"
     (moj red ima "Ti"), zatim uputstvo za ulazak sa iste mreže sa adresom igre. Prisustvo se ne zove spremnost, a ekran
     kaže da se spremnost za potez potvrđuje u partiji (REQ-SW-953). Prekid veze zadržava posljednje stanje uz
-    upozorenje. Kad su svi prisutni, ulazak je automatski poslije postojeće provjere. Fokus ide na naslov ekrana koji
+    upozorenje (očitavanje: REQ-SW-1187). Kad su svi prisutni, ulazak je automatski poslije postojeće provjere. Fokus ide na naslov ekrana koji
     traži odluku, a poslije čekaonice ili oporavka na sadržaj partije; automatski ulazak ga ne pomjera.
     Samostalna igra sama zauzima jedino mjesto uz "Učitavamo tvoju državu…". Ako zauzimanje ne uspije, piše razlog i
     "Pokušaj ponovo". Ako partiju preuzme drugi računar, mjesto se ne otima nazad samo, nego igrač bira "Preuzmi
     mjesto". Partija koja se ne učita ima grešku sa "Pokušaj ponovo" i put do "Učitaj drugu partiju". "Promijeni
     igrača" iz pauze i čekaonice oslobađa mjesto i vodi na izbor. Pravila zauzimanja i API na backendu se ne mijenjaju.
+
+- id: REQ-SW-1187
+  name: Osvježavanje čekaonice i izbora igrača pod sporom vezom
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #560 (epik #466). Dopuna REQ-SW-583, REQ-SW-617 i REQ-SW-962; kod razlike važi ovaj zahtjev. U letu je
+    najviše jedan zahtjev za spisak mjesta, odnosno čekaonicu: naredni kreće 4 s, odnosno 2 s poslije završetka
+    prethodnog, pa se odgovor prikaže i kad stalno kasni više od tog razmaka. Zahtjev bez odgovora se prekida poslije
+    15 s i važi kao greška. Svaka greška se prikaže sa "Pokušaj ponovo", ne briše posljednje stanje i nestaje poslije
+    prvog uspješnog očitavanja; provjera se i bez igrača nastavlja. "Pokušaj ponovo" prekida zahtjev u letu i odmah
+    šalje novi. Promjena partije ili zatvaranje ekrana prekida zahtjev: stanje jedne partije se ne prikazuje u drugoj,
+    a zakašnjeli odgovor se ne računa. Logika: utils/recordPoller.js i hooks/usePolledRecord.js.
 
 - id: REQ-SW-1090
   name: Usklađen tutorijal sa novim rasporedom HUD-a, Središta, navigacije i mape

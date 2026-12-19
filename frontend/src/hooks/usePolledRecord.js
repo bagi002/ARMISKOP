@@ -1,41 +1,39 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { describeEntryError } from '../utils/partyEntryUi';
+import { createRecordPoller } from '../utils/recordPoller';
 
-// Podatak ulaza u partiju koji se stalno provjerava (REQ-SW-583, REQ-SW-617, REQ-SW-962). Greška ne briše posljednje
-// stanje, a zakašnjeli odgovor ne prepisuje noviji. `fetchRecord` mora biti stabilna funkcija (simulationId) => Promise.
+const EMPTY_RECORD = Object.freeze({ simulationId: null, data: null, error: '' });
+
+// Podatak ulaza u partiju koji se stalno provjerava (REQ-SW-583, REQ-SW-617, REQ-SW-962, REQ-SW-1187). Greška ne briše
+// posljednje stanje, a stanje pripada partiji iz koje je stiglo. `fetchRecord` mora biti stabilna funkcija
+// (simulationId, { signal }) => Promise.
 function usePolledRecord(fetchRecord, simulationId, intervalMs) {
-  const [data, setData] = useState(null);
-  const [error, setError] = useState('');
+  const [record, setRecord] = useState(EMPTY_RECORD);
   const [isRetrying, setRetrying] = useState(false);
-  const latest = useRef(0);
+  const poller = useRef(null);
 
-  const load = useCallback(async () => {
-    const request = ++latest.current;
-    try {
-      const next = await fetchRecord(simulationId);
-      if (request !== latest.current) return;
-      setData(next);
-      setError('');
-    } catch (loadError) {
-      if (request === latest.current) setError(describeEntryError(loadError));
-    }
-  }, [fetchRecord, simulationId]);
+  useEffect(() => {
+    const update = (changes) => setRecord((previous) => ({
+      ...(previous.simulationId === simulationId ? previous : EMPTY_RECORD), simulationId, ...changes
+    }));
+    const active = createRecordPoller({
+      load: (signal) => fetchRecord(simulationId, { signal }),
+      intervalMs,
+      onData: (data) => update({ data, error: '' }),
+      onError: (error) => update({ error: describeEntryError(error) })
+    });
+    poller.current = active;
+    active.refresh();
+    return active.stop;
+  }, [fetchRecord, intervalMs, simulationId]);
 
   const retry = useCallback(async () => {
     setRetrying(true);
-    await load();
+    await poller.current?.refresh();
     setRetrying(false);
-  }, [load]);
+  }, []);
 
-  useEffect(() => {
-    load();
-    const timer = setInterval(load, intervalMs);
-    return () => {
-      latest.current += 1;
-      clearInterval(timer);
-    };
-  }, [intervalMs, load]);
-
+  const { data, error } = record.simulationId === simulationId ? record : EMPTY_RECORD;
   return { data, error, isRetrying, retry };
 }
 

@@ -13736,6 +13736,10 @@ class UseSeatPicker962 <<hook>> {
 class UsePolledRecord962 <<hook>> {
   +data, error, isRetrying, retry()
 }
+class RecordPoller1187 <<module>> {
+  +createRecordPoller({load, intervalMs, timeoutMs, onData, onError}) : refresh(), stop()
+}
+UsePolledRecord962 --> RecordPoller1187
 class UseEntryFocus962 <<hook>>
 class UiVariant962 <<module>> {
   +holdUiVariant(variant) : pusti()
