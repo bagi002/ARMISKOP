@@ -3929,4 +3929,13 @@ Tenders1052 --> UseTenders1052
 MarketView1050 --> MarketUi1050
 Tenders1052 --> MarketUi1050
 UseTenders1052 --> MarketUi1050 : /api/simulations/:id/tenders (API se ne mijenja)
+' REQ-SW-1140..1142: vlada u egzilu skrivena iz tabele drzava i statistike za igraca (#547)
+component "shared/game/exileVisibility\n(hidesExileGovernments: samo fogOfWar modovi;\nresolveHiddenExileIds, isHiddenExileState)" as ExileVisibility1140
+component "exileVisibilityRepository\n(loadExileStateIdSet: drzave bez celije mape;\nloadHiddenExileIds: bez igraceve drzave)" as ExileVisibilityRepo1140
+component "exileVisibilityUi\n(listPlayerVisibleStates za tabelu Drzave)" as ExileVisibilityUi1142
+ExileVisibilityRepo1140 --> ExileVisibility1140
+ExileVisibilityUi1142 --> ExileVisibility1140
+StatisticsServiceBlock --> ExileVisibilityRepo1140 : skrivene vlade u egzilu (x-player-id)
+StatisticsPageBlock ..> StatisticsServiceBlock : bez tudjih vlada u egzilu (SP/MP)
+ExileVisibilityRepo1140 --> DB : simulation_maps.holders + simulation_states.player_id
 @enduml
