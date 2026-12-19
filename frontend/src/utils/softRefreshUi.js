@@ -3,6 +3,8 @@
 // (vlasnistvo + simulacija + remount sadrzaja). "Osvezi odmah" salje TURN_REFRESH_EVENT.
 
 const STATUS_POLL_MS = 4000;
+// Rok za vlasništvo i simulaciju: cijela partija je veća od statusa, pa dobija više vremena (REQ-SW-1213).
+const SIMULATION_TIMEOUT_MS = 30000;
 
 // Sastavljeno da ovaj fajl ne sadrzi zabranjene pozive kao gotov string (regresioni skener).
 const HARD_RELOAD_PATTERNS = Object.freeze([
@@ -29,4 +31,4 @@ function textContainsHardReload(source) {
   return HARD_RELOAD_PATTERNS.some((pattern) => String(source ?? '').includes(pattern));
 }
 
-export { HARD_RELOAD_PATTERNS, STATUS_POLL_MS, describeSoftRefreshPath, textContainsHardReload };
+export { HARD_RELOAD_PATTERNS, SIMULATION_TIMEOUT_MS, STATUS_POLL_MS, describeSoftRefreshPath, textContainsHardReload };

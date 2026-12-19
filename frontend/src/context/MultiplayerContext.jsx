@@ -55,6 +55,7 @@ function useSeat(simulationId) {
 function useMultiplayerStatus(simulationId, enabled) {
   const [status, setStatus] = useState(null);
   const [seenTurn, setSeenTurn] = useState(null);
+  const [turnLoadFailed, setTurnLoadFailed] = useState(false);
   const refresh = useCallback(async () => {
     if (!enabled) return;
     try {
@@ -78,7 +79,7 @@ function useMultiplayerStatus(simulationId, enabled) {
     };
   }, [enabled, refresh]);
   const turnChanged = status !== null && seenTurn !== null && status.turnNumber !== seenTurn;
-  return { status, setStatus, refresh, turnChanged, acknowledgeTurn: () => setSeenTurn(status?.turnNumber ?? null) };
+  return { status, setStatus, refresh, turnChanged, turnLoadFailed, setTurnLoadFailed, acknowledgeTurn: setSeenTurn };
 }
 
 function MultiplayerProvider({ simulationId, children }) {

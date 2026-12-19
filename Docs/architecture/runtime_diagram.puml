@@ -3772,6 +3772,7 @@ participant "Backend" as Api577
 participant "TurnTransition" as Transition577
 participant "Hronika + ladica depesa" as After577
 Provider577 -> Shell577 : turnChanged (novi turnNumber)
+note over Provider577, Shell577 : REQ-SW-1213: kontrola poteza je zauzeta ("Učitavanje poteza…") do acknowledgeTurn;\nklik, Enter i razmak ne salju potez
 Shell577 -> Provider577 : reloadOwnership()
 Shell577 -> Api577 : GET /api/simulations/{id}
 Api577 --> Shell577 : svjeza simulacija
@@ -3779,8 +3780,8 @@ Shell577 -> Transition577 : buildTurnTransition(stara, nova, moje drzave)
 Shell577 -> Shell577 : replace(simulacija), contentKey + 1 (ruta, sjediste, inbox ostaju)
 Shell577 -> Provider577 : acknowledgeTurn()
 Shell577 -> After577 : announceTurnAdvanced -> hronika i red odluka se otvaraju
-alt greska ucitavanja
-  Shell577 -> Shell577 : potez nepotvrdjen, banner "Osvezi odmah" -> TURN_REFRESH_EVENT -> ponovni pokusaj
+alt greska ucitavanja ili 30 s bez odgovora (REQ-SW-1213)
+  Shell577 -> Shell577 : potez nepotvrdjen, banner "Osvjezi odmah" ili kontrola "Ucitaj novi potez" -> TURN_REFRESH_EVENT -> ponovni pokusaj
 end
 Transition577 -> Transition577 : fokus na "Nastavi" (REQ-SW-1190)
 opt Tab, strelica ili druga tipka
@@ -3873,7 +3874,10 @@ opt fokus je na redu tabele ili drugoj kontroli (REQ-SW-1184)
   Player580 -> Player580 : Enter bira ili otvara red (preventDefault); isEndTurnEvent = false, potez se ne salje
 end
 Player580 -> End580 : klik ili Enter / razmak na praznoj radnoj povrsini
-End580 -> Ready580 : ready jedinog igraca
+End580 -> Ready580 : ready jedinog igraca { expectedTurnNumber }
+opt potez je vec obracunat (REQ-SW-1213)
+  Ready580 --> End580 : 409 turn_already_processed -> novi status -> ucitavanje, bez novog obracuna
+end
 Ready580 -> Turn580 : svi spremni -> loadDefaultBattleRounds -> executeSimulationNextTurnRecord
 Turn580 --> End580 : status sa novim potezom
 End580 -> Provider580 : setStatus -> turnChanged -> meko osvjezavanje (REQ-SW-577)

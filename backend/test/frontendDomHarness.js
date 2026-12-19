@@ -112,11 +112,12 @@ class FakeText extends FakeNode {
 const fakeDocument = new FakeNode(9, '#document');
 Object.assign(fakeDocument, {
   focused: null,
-  createElement: (name) => new FakeElement(name),
-  createElementNS: (namespace, name) => new FakeElement(name, namespace),
+  createElement: (name) => new FakeElement(name), createElementNS: (namespace, name) => new FakeElement(name, namespace),
   createTextNode: (data) => new FakeText(data),
   createComment: (data) => Object.assign(new FakeNode(8, '#comment'), { data }),
-  getElementById: (id) => fakeDocument.documentElement.querySelector(`[id="${id}"]`)
+  getElementById: (id) => fakeDocument.querySelector(`[id="${id}"]`),
+  querySelector: (selector) => fakeDocument.documentElement.querySelector(selector),
+  querySelectorAll: (selector) => fakeDocument.documentElement.querySelectorAll(selector)
 });
 Object.defineProperty(fakeDocument, 'activeElement', { get: () => fakeDocument.focused ?? fakeDocument.body });
 fakeDocument.documentElement = fakeDocument.appendChild(new FakeElement('html'));
@@ -162,7 +163,7 @@ async function press(key) {
   });
 }
 
-const clickEvent = () => Object.assign(new Event('click', { bubbles: true, cancelable: true }), { button: 0 });
+const clickEvent = () => Object.assign(new Event('click', { bubbles: true, cancelable: true }), { button: 0, detail: 1 });
 
 async function click(element) {
   await React.act(async () => {

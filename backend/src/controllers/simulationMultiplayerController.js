@@ -6,6 +6,7 @@ import {
   rejectProposal
 } from '../services/multiplayer/multiplayerProposalService.js';
 import { getMultiplayerStatus, markNotReady, markReady } from '../services/multiplayer/multiplayerTurnService.js';
+import { parseExpectedTurnNumber } from '../services/simulationTurnGuard.js';
 import { takeOverConfederationMember } from '../services/confederation/confederationTakeoverService.js';
 import { emptyCommandSummary, getCommandSummary } from '../services/multiplayer/commandSummaryService.js';
 import { claimSeat, heartbeatSeat, listSeats, releaseSeat } from '../services/multiplayer/seatClaimService.js';
@@ -62,7 +63,7 @@ async function getSummary(request, response) {
     sendError(response, error);
   }
 }
-const postReady = handle((context) => markReady(context.simulationId, context.playerId));
+const postReady = handle((context, request) => markReady(context.simulationId, context.playerId, parseExpectedTurnNumber(request.body)));
 const deleteReady = handle((context) => markNotReady(context.simulationId, context.playerId));
 const postAccept = handle((context, request) => acceptProposal(context.simulationId, context.playerId, Number(request.params.proposalId)));
 const postReject = handle((context, request) => rejectProposal(context.simulationId, context.playerId, Number(request.params.proposalId)));
