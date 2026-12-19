@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useUiStyle } from '../../context/UiStyleContext';
 import useTurnDialogFocus from '../../hooks/useTurnDialogFocus';
 import { Chip, GameButton } from '../ui';
 
@@ -6,7 +7,7 @@ function TurnTransitionDialog({ transition, isHeld, onDismiss }) {
   const dialogRef = useTurnDialogFocus();
   const id = useId();
   return (
-    <div ref={dialogRef} className="gs-turn-transition" role="dialog" aria-modal="true" data-turn-dialog="" tabIndex={-1}
+    <div ref={dialogRef} className="gs-turn-transition" data-ui-style={useUiStyle() ?? undefined} role="dialog" aria-modal="true" data-turn-dialog="" tabIndex={-1}
       aria-labelledby={`${id}-title`} aria-describedby={`${id}-changes`} onClick={onDismiss}>
       <div className="gs-turn-transition-card">
         <span className="ui-eyebrow">Novi potez</span>

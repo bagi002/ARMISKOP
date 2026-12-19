@@ -7,11 +7,15 @@ import useStateFinances from '../hooks/useStateFinances';
 import useStateStatistics from '../hooks/useStateStatistics';
 import useStateSectionKeys from '../hooks/useStateSectionKeys';
 import useStateManageActions from '../hooks/useStateManageActions';
+import useUiModule from '../hooks/useUiModule';
+import { usePublishDeskShell } from '../hooks/useShellStyle';
 import useHeadquarters from '../hooks/useHeadquarters';
 import useActionToasts from '../hooks/useActionToasts';
+import { StyleScope } from '../components/komanda';
 import StateEditorDialog from '../components/StateEditorDialog';
 import ConvertToConfederationModal from '../components/confederation/ConvertToConfederationModal';
 import StateCommandHeader from '../components/state/StateCommandHeader';
+import StateDeskBar from '../components/state/StateDeskBar';
 import StateSectionNav from '../components/state/StateSectionNav';
 import StateSectionView from '../components/state/StateSectionView';
 import DiplomaticStateView from '../components/state/DiplomaticStateView';
@@ -63,6 +67,10 @@ function SimulationStatePage() {
     memberOfConfederation: isMemberViewer
   }) : NO_SECTIONS), [record, isMine, isMemberViewer, headquarters.summary, settlement?.after, multiplayer.canUseGmTools]); // eslint-disable-line react-hooks/exhaustive-deps
   const activeKey = resolveActiveSection(searchParams.get('tab'), sections);
+  // Odnosi su prvi modul sa dva prikaza; izbor je u Podešavanjima (REQ-SW-1285).
+  const requested = LEGACY_SECTION_ALIASES[searchParams.get('tab')] ?? searchParams.get('tab');
+  const desk = useUiModule('relations') && (record ? activeKey : requested) === 'relations';
+  usePublishDeskShell(desk);
   // params: dodatni parametri sekcije (npr. { view: 'budgets' } za Ekonomija -> Budzeti, REQ-SW-622).
   const selectSection = useCallback((key, params = undefined) => {
     const target = LEGACY_SECTION_ALIASES[key] ?? key;
@@ -79,13 +87,15 @@ function SimulationStatePage() {
   // Greška prvog učitavanja: ponovni pokušaj i povratak odakle je igrač došao (mapa ili spisak država).
   if (loadError && !record) {
     return (
-      <ErrorState title="Država nije dostupna" message={loadError} onRetry={reload} isRetrying={isLoading}
-        action={<GameButton variant="ghost" to={mapReturnTo ?? directoryReturnTo ?? `/simulations/${simulationId}/states`}>
-          {mapReturnTo ? 'Nazad na mapu' : 'Nazad na države'}
-        </GameButton>} />
+      <StyleScope active={desk} className="ks-pending">
+        <ErrorState title="Država nije dostupna" message={loadError} onRetry={reload} isRetrying={isLoading}
+          action={<GameButton variant="ghost" to={mapReturnTo ?? directoryReturnTo ?? `/simulations/${simulationId}/states`}>
+            {mapReturnTo ? 'Nazad na mapu' : 'Nazad na države'}
+          </GameButton>} />
+      </StyleScope>
     );
   }
-  if (!record) return <LoadingState message="Učitavanje države…" />;
+  if (!record) return <StyleScope active={desk} className="ks-pending"><LoadingState message="Učitavanje države…" /></StyleScope>;
 
   const { state } = record;
   const series = findStateSeries(statistics, stateId);
@@ -93,24 +103,27 @@ function SimulationStatePage() {
     state, settlement, budgetTrend: resolveMetricTrend(series, 'budget'), territoryTrend: resolveMetricTrend(series, 'territory'), showBudget: !isMine
   });
   const section = findSection(sections, activeKey) ?? sections[0];
+  const header = {
+    simulationId, state, isMine, memberViewer: isMemberViewer, mapReturnTo, directoryReturnTo, tiles,
+    ownedLinks: isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : [],
+    onEdit: multiplayer.canUseGmTools ? editor.open : null, isOpeningEditor: editor.isOpening,
+    onConvertToConfederation: canConvert ? () => setConvertOpen(true) : null
+  };
+  const groups = groupStateSections(sections);
 
   return (
     <ConfederationViewProvider confederationId={state.isConfederation ? state.id : null}>
-      <div className="sc-page state-page state-command" style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
-        <StateCommandHeader simulationId={simulationId} state={state} isMine={isMine}
-          memberViewer={isMemberViewer} mapReturnTo={mapReturnTo} directoryReturnTo={directoryReturnTo}
-          ownedLinks={isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : []} tiles={tiles}
-          onEdit={multiplayer.canUseGmTools ? editor.open : null} isOpeningEditor={editor.isOpening}
-          onConvertToConfederation={canConvert ? () => setConvertOpen(true) : null} />
+      <StyleScope active={desk} className="sc-page state-page state-command" style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
+        {desk ? <StateDeskBar header={header} groups={groups} activeKey={activeKey} onSelect={selectSection} /> : <StateCommandHeader {...header} />}
         {editor.openError ? <ErrorState compact title="Uređivanje nije dostupno" message={editor.openError} /> : null}
         {/* Clanica ne gradi ambasadu u KF (REQ-SW-659); EmbassyCard se ne nudi na pregledu roditeljske KF. */}
-        <StateSectionNav groups={groupStateSections(sections)} activeKey={activeKey} onSelect={selectSection} data-tour="page-state-rail" />
+        {desk ? null : <StateSectionNav groups={groups} activeKey={activeKey} onSelect={selectSection} data-tour="page-state-rail" />}
         <div className="sc-content">
-          <StateSectionView key={section.key} section={section} simulationId={simulationId} stateId={stateId} record={record}
+          <StateSectionView key={section.key} section={section} desk={desk} simulationId={simulationId} stateId={stateId} record={record}
             finances={finances} statistics={statistics} summary={headquarters.summary} summaryError={headquarters.summaryError} isMine={isMine}
             manage={manage} canUseGmTools={multiplayer.canUseGmTools} canManage={sections.some((item) => item.key === 'manage')} onOpenSection={selectSection} />
         </div>
-      </div>
+      </StyleScope>
       <StateEditorDialog simulationId={simulationId} editor={editor} />
       {convertOpen ? (
         <ConvertToConfederationModal

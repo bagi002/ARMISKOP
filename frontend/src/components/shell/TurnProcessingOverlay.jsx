@@ -1,5 +1,6 @@
 import { useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
+import { useUiStyle } from '../../context/UiStyleContext';
 import useTurnDialogFocus from '../../hooks/useTurnDialogFocus';
 
 // Funkcijske tipke i precice pregledaca (F5, Ctrl+R) moraju raditi i dok potez traje.
@@ -14,7 +15,7 @@ function TurnProcessingScreen() {
   const dialogRef = useTurnDialogFocus();
   const id = useId();
   return (
-    <div ref={dialogRef} className="gs-turn-processing" role="dialog" aria-modal="true" data-turn-dialog="" tabIndex={-1}
+    <div ref={dialogRef} className="gs-turn-processing" data-ui-style={useUiStyle() ?? undefined} role="dialog" aria-modal="true" data-turn-dialog="" tabIndex={-1}
       aria-labelledby={`${id}-title`} aria-describedby={`${id}-text`}>
       <div className="gs-turn-processing-card">
         <svg className="gs-hourglass" viewBox="0 0 64 88" aria-hidden="true">

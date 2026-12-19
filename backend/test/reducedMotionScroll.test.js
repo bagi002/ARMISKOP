@@ -5,25 +5,20 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { React, loadFrontendModule, mount } from './frontendDomHarness.js';
 
-// REQ-SW-1192 (Issue #565): pomjeranje iz koda poštuje smanjeno kretanje iz Podešavanja i iz sistema.
+// REQ-SW-1192 (Issue #565): pomjeranje iz koda poštuje sistemsko smanjeno kretanje; stari izbor igre se ne čita.
 const SOURCE = fileURLToPath(new URL('../../frontend/src/', import.meta.url));
 const { scrollToElement } = loadFrontendModule(join(SOURCE, 'utils/scrollToElement.js'));
 const StateCitiesDirectory = loadFrontendModule(join(SOURCE, 'components/state/StateCitiesDirectory.jsx')).default;
 
-function setMotion(t, { system = false, chosen = null } = {}) {
+function setMotion(t, { system = false } = {}) {
   const originalMatchMedia = globalThis.matchMedia;
   globalThis.matchMedia = (query) => ({ matches: system && query === '(prefers-reduced-motion: reduce)' });
-  document.documentElement.dataset = chosen ? { motion: chosen } : {};
-  t.after(() => {
-    globalThis.matchMedia = originalMatchMedia;
-    delete document.documentElement.dataset;
-  });
+  t.after(() => { globalThis.matchMedia = originalMatchMedia; });
 }
 
 const CASES = [
   ['bez smanjenog kretanja', {}, 'smooth'],
-  ['sistemski izbor', { system: true }, 'instant'],
-  ['izbor iz Podešavanja', { chosen: 'reduced' }, 'instant']
+  ['sistemski izbor', { system: true }, 'instant']
 ];
 
 for (const [name, motion, behavior] of CASES) {

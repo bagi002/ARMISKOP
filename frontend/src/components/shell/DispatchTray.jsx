@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import { useUiStyle } from '../../context/UiStyleContext';
 import useDrawerFocus from '../../hooks/useDrawerFocus';
 import usePendingDecisionQueue from '../../hooks/usePendingDecisionQueue';
 import { TOUR } from '../../tutorial/tutorialTargets';
@@ -14,6 +15,7 @@ import { EmptyState } from '../ui';
 // U partiji sa igracima radi tek kada je izabrano sjediste; red se sam otvara posle novog poteza.
 function DispatchTray({ simulationId }) {
   const multiplayer = useMultiplayer();
+  const uiStyle = useUiStyle();
   const enabled = !multiplayer.isLoading && (!multiplayer.usesSeats || Boolean(multiplayer.player));
   const queue = usePendingDecisionQueue(simulationId, { enabled, turnKey: multiplayer.status?.turnNumber ?? null });
   const [isOpen, setIsOpen] = useState(false);
@@ -44,7 +46,7 @@ function DispatchTray({ simulationId }) {
       </button>
       {isOpen ? createPortal(
         <aside ref={drawerRef} id="gs-dispatch-drawer" className="gs-dispatch-drawer" role="dialog"
-          data-game-drawer="" aria-label="Depeše" tabIndex={-1}>
+          data-game-drawer="" data-ui-style={uiStyle ?? undefined} aria-label="Depeše" tabIndex={-1}>
           <header className="gs-dispatch-head">
             <span className="ui-eyebrow">Odluke na čekanju</span>
             <h2 className="ui-title">Depeše</h2>

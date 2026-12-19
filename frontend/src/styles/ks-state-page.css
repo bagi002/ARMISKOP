@@ -1,0 +1,72 @@
+/* Komandni sto: traka države i preneseni Odnosi (REQ-SW-1284, REQ-SW-1285). */
+.ks-strip { position: relative; z-index: 4; display: flex; align-items: stretch; gap: 18px; flex: none; height: 46px; }
+.ks-strip-state { display: flex; flex: 0 1 auto; min-width: 8rem; }
+.ks-strip-state > .gs-popover-trigger { gap: 8px; padding: 0 4px; font: 700 16px/1.2 var(--ui-font-body); }
+.ks-strip-state > .gs-popover-trigger:hover .ks-strip-name { text-decoration: underline; text-underline-offset: 4px; }
+.ks-strip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-strip-state > .gs-popover { width: min(46rem, calc(100vw - 2rem)); max-width: none; max-height: 70vh; padding: 16px 18px; }
+.ks-strip-back.ui-button { align-self: center; margin-left: auto; }
+.ks-strip .sc-nav { position: static; display: flex; flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; background: none; overflow: auto hidden; scrollbar-width: none; }
+.ks-strip .sc-nav-group { display: flex; margin: 0; padding: 0; border: 0; }
+.ks-strip .sc-nav-item { gap: 6px; min-height: 0; padding: 0 12px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ks-tih); font-size: 16px; font-weight: 400; }
+.ks-strip .sc-nav-item:hover { color: var(--ks-tekst); }
+.ks-strip .sc-nav-item.is-active { background: none; box-shadow: inset 0 -3px var(--ks-akcija); color: var(--ks-tekst); font-weight: 700; }
+.ks-strip .sc-nav-item::after { content: none; }
+.ks-strip .sc-nav-badge { min-width: 0; height: auto; padding: 0; border: 0; background: none; color: var(--ks-tekst); font: 600 15px/1 var(--ui-font-body); }
+.ks-strip .sc-nav-alert { width: auto; height: auto; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ks-los); font: 700 18px/1 var(--ks-naslovi); }
+.ks-strip .sc-nav-hint { display: none; }
+
+/* Puno zaglavlje države u spisku ispod imena. */
+.ks-strip .sc-header { display: grid; gap: 14px; margin: 0; padding: 0; border: 0; background: none; }
+.ks-strip .sc-header h1.ui-title { font-size: 30px; line-height: 1.05; }
+.ks-strip .sc-title > .ui-eyebrow { display: none; }
+.ks-strip .sc-state-dot { border-radius: var(--ks-oblina); }
+.ks-strip .sc-relation { font-size: 16px; }
+.ks-strip .sc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 8px; }
+.ks-strip .sc-tiles .ui-stat { padding: 9px 12px; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+.ks-strip .sc-tiles :is(.ui-stat-label, .ui-stat-hint) { font-size: 14px; letter-spacing: 0; text-transform: none; }
+.ks-strip .sc-tiles .ui-stat-hint { overflow: visible; white-space: normal; }
+.ks-strip .sc-tiles .ui-stat-value { font: 700 23px/1.1 var(--ks-naslovi); }
+
+.ks-screen .rel-meter { height: 10px; border-radius: 5px; background: var(--ks-dno); box-shadow: inset 0 1px 3px var(--ks-crna), 0 1px var(--ks-sjaj-ivice); overflow: hidden; }
+.ks-screen .rel-meter::after { top: 0; bottom: 0; background: var(--ks-ivica); }
+.ks-screen .rel-meter i { background: linear-gradient(var(--ks-sjaj-trake), transparent 55%, var(--ks-sjena-uzorka)), var(--ks-dobar); }
+.ks-screen .rel-meter.is-negative i { background: linear-gradient(var(--ks-sjaj-trake), transparent 55%, var(--ks-sjena-uzorka)), var(--ks-los); }
+.rel-desk-value { display: flex; align-items: center; gap: 10px; }
+.rel-desk-value .rel-meter { flex: none; width: 88px; }
+.rel-desk-value b { min-width: 2.2rem; margin-left: auto; font-weight: 500; text-align: right; }
+.rel-desk-status { display: flex; gap: 10px; white-space: nowrap; }
+.ks-registry .ui-table tbody .ks-name { white-space: nowrap; }
+.ks-registry .ui-table tbody .ks-name > span { overflow: hidden; max-width: 17rem; text-overflow: ellipsis; }
+.ks-screen .rel-actions { gap: 6px; }
+.ks-screen .rel-action-buttons { gap: 8px; }
+.ks-screen .rel-blocker { color: var(--ks-tih); font-size: 15px; }
+
+/* Postojeći sadržaj ostalih prikaza (Pregovori, Ambasade, Istorija…) na ploči. */
+.ks-screen .ui-panel { padding: 0; border: 0; background: none; animation: none; }
+.ks-screen .ui-panel .ui-eyebrow { display: none; }
+.ks-screen .ui-panel-head .ui-title { margin: 0; font-size: 25px; line-height: 1.1; }
+.ks-screen .rel-overview { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+.ks-screen :is(.rel-brief dt, .rel-sent h4, .rel-turn, .rel-calm, .diplomacy-event-turn) { font-size: 15px; letter-spacing: 0; text-transform: none; }
+.ks-screen :is(.rel-brief dd, .rel-task, .diplomacy-events, .diplomacy-item) { font-size: 16px; }
+[data-ui-style='komanda'].ks-screen .rel-brief dd :is(a, button) { color: var(--ks-tekst); }
+.ks-screen :is(.rel-task, .diplomacy-item) { flex-wrap: wrap; gap: 6px 12px; padding: 9px 12px; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+.ks-screen :is(.diplomacy-item strong, .diplomacy-event-kind) { font-size: 16px; letter-spacing: 0; text-transform: none; }
+.ks-screen .diplomacy-item > div:first-child { flex: 1 1 11rem; }
+.ks-screen .diplomacy-item-side { align-items: center; }
+
+[data-ui-style='komanda'] .diplomacy-form { max-width: none; gap: 12px; }
+[data-ui-style='komanda'] :is(.diplomacy-form label, .form-message) { font-size: 15px; }
+
+@container ks-screen (max-width: 1080px) {
+  .ks-strip { gap: 10px; }
+  .ks-strip .sc-nav-item { padding-inline: 8px; }
+  .rel-desk-value .rel-meter { display: none; }
+  .ks-registry .ui-table tbody .ks-name, .rel-desk-status { white-space: normal; }
+  .rel-desk-status { flex-wrap: wrap; gap: 0 10px; }
+}
+@container ks-screen (max-width: 960px) {
+  .ks-screen .rel-overview { grid-template-columns: minmax(0, 1fr); }
+  .ks-strip .sc-nav { gap: 0; }
+  .ks-strip .sc-nav-item { padding-inline: 6px; font-size: 15px; }
+}

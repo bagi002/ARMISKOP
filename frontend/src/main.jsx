@@ -7,9 +7,9 @@ import { ConfirmProvider, ToastProvider } from './components/ui';
 import './styles/global.css';
 import { installConsoleRingBuffer } from './utils/consoleRingBuffer';
 import { installHistoryExitGuard } from './utils/historyExitGuard';
-import { installMotionPreference } from './utils/motionPreference';
 import { installMultiplayerFetch } from './utils/multiplayerSeat';
 import { installShortcutPreference } from './utils/shortcutPreference';
+import { installUiModules } from './utils/uiModules';
 import { applyUiVariant } from './utils/uiVariant';
 import { installVisualTheme } from './utils/visualTheme';
 
@@ -18,8 +18,8 @@ installMultiplayerFetch();
 // Prije rutera, da Nazad pregledača ne odbaci nesačuvanu mapu (REQ-SW-1201).
 installHistoryExitGuard();
 installVisualTheme();
-installMotionPreference();
 installShortcutPreference();
+installUiModules();
 applyUiVariant(window.location.pathname);
 
 ReactDOM.createRoot(document.getElementById('root')).render(

@@ -1,0 +1,106 @@
+/* Komandni sto: dugmad, polja, tabovi, oznake, stanja i dijalog (REQ-SW-1284). Iste komponente iz components/ui
+   ovdje dobijaju slojeve stila; izvan data-ui-style='komanda' ostaju kakve jesu. */
+[data-ui-style='komanda'] { color: var(--ks-tekst); font-family: var(--ui-font-body); }
+[data-ui-style='komanda'] :is(a, button, input, select, textarea, summary, tr, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--ks-fokus);
+  outline-offset: 2px;
+}
+[data-ui-style='komanda'] :is(.ui-button, .ui-tab, .ui-chip, .ui-eyebrow, .ui-title, .ui-table th, .ui-toast strong) { text-transform: none; letter-spacing: 0; }
+
+[data-ui-style='komanda'] .ui-button {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--ks-ivica);
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha));
+  box-shadow: var(--ks-dubina-dugme);
+  color: var(--ks-tekst);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+[data-ui-style='komanda'] .ui-button.size-small { min-height: 34px; padding: 0 12px; font-size: 15px; }
+[data-ui-style='komanda'] .ui-button:hover:not(:disabled, [aria-disabled='true']) { border-color: var(--ks-tekst); color: var(--ks-tekst); }
+[data-ui-style='komanda'] .ui-button:active:not(:disabled, [aria-disabled='true']) { box-shadow: var(--ks-dubina-udubljeno); transform: translateY(1px); }
+
+/* Zasječen ugao crta ::before, pa obris fokusa ostaje cijel. */
+[data-ui-style='komanda'] .ui-button.variant-primary:not(:disabled, [aria-disabled='true']:not([aria-busy='true'])) {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--ks-na-akciji);
+  font-weight: 700;
+  filter: drop-shadow(0 3px 5px var(--ks-sjena));
+}
+[data-ui-style='komanda'] .ui-button.variant-primary:not(:disabled, [aria-disabled='true']:not([aria-busy='true']))::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  background:
+    linear-gradient(var(--ks-sjaj-dugmeta) 1px, transparent 1px),
+    linear-gradient(var(--ks-akcija-jaca), var(--ks-akcija) 45%, var(--ks-akcija-dno));
+}
+[data-ui-style='komanda'] .ui-button.variant-primary:hover::before { filter: brightness(1.1); }
+[data-ui-style='komanda'] .ui-button.variant-primary:not(.size-small) { min-height: 42px; padding: 0 22px 0 18px; }
+[data-ui-style='komanda'] .ui-button.variant-ghost { border-color: transparent; background: none; box-shadow: none; }
+[data-ui-style='komanda'] .ui-button.variant-danger { border-color: var(--ks-los); background: var(--ks-udubljeno); color: var(--ks-los); }
+[data-ui-style='komanda'] .ui-button:is(:disabled, [aria-disabled='true']):not([aria-busy='true']) { border: 1px dashed var(--ks-ivica); background: none; box-shadow: none; color: var(--ks-tih); }
+
+[data-ui-style='komanda'] :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--ks-ivica);
+  border-radius: var(--ks-oblina);
+  background-color: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+  color: var(--ks-tekst);
+  font-size: 16px;
+}
+[data-ui-style='komanda'] :is(input, select, textarea)[aria-invalid='true'] { border-color: var(--ks-los); }
+[data-ui-style='komanda'] :is(input, select, textarea):disabled { border-style: dashed; background-color: transparent; box-shadow: none; color: var(--ks-tekst); opacity: 1; }
+[data-ui-style='komanda'] .ui-field-label { font-size: 15px; }
+[data-ui-style='komanda'] :is(.ui-field-help, .ui-field-error) { font-size: 14px; }
+
+[data-ui-style='komanda'] .ui-tabs { gap: 2px; margin-bottom: 10px; border-bottom: 0; }
+[data-ui-style='komanda'] .ui-tab { padding: 7px 12px; border-radius: var(--ks-oblina); font-size: 16px; }
+[data-ui-style='komanda'] .ui-tab::after { bottom: 0; height: 3px; }
+[data-ui-style='komanda'] .ui-tab:is([aria-selected='true'], [aria-current='page'], [aria-pressed='true']) { background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); color: var(--ks-tekst); }
+[data-ui-style='komanda'] .ui-tab:focus-visible { outline-offset: -2px; }
+[data-ui-style='komanda'] [role='tabpanel']:focus-visible { outline-offset: -2px; }
+
+[data-ui-style='komanda'] .ui-chip { padding: 1px 7px; border-radius: var(--ks-oblina); background: var(--ks-udubljeno); font-size: 14px; white-space: normal; }
+[data-ui-style='komanda'] .ui-eyebrow { color: var(--ks-tih); font-size: 14px; }
+[data-ui-style='komanda'] .ui-shortcut { font-size: 13px; opacity: 1; }
+
+/* Podatak se čita iz udubljenja: prazno, učitavanje i greška stoje na istom mjestu gdje bi bila lista. */
+[data-ui-style='komanda'] :is(.ui-empty, .ui-loading, .ui-error) { border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+[data-ui-style='komanda'] .ui-error { border-left: 4px solid var(--ks-los); }
+[data-ui-style='komanda'] :is(.ui-empty, .ui-error) h3 { font-size: 23px; line-height: 1.1; }
+
+[data-ui-style='komanda'].ui-modal-backdrop { font-size: 16px; backdrop-filter: none; }
+[data-ui-style='komanda'] .ui-modal {
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
+  box-shadow: var(--ks-dubina-plocha);
+}
+[data-ui-style='komanda'] .ui-modal.tone-red { border-top: 3px solid var(--ks-los); }
+[data-ui-style='komanda'] .ui-modal-head { align-items: center; padding: 14px 20px; }
+[data-ui-style='komanda'] .ui-modal-head .ui-title { margin: 0; font-size: 28px; line-height: 1.1; }
+[data-ui-style='komanda'] .ui-modal-body { padding: 16px 20px; }
+[data-ui-style='komanda'] .ui-modal-foot { padding: 12px 20px; }
+[data-ui-style='komanda'] .ui-modal-close { min-height: 32px; padding: 0 10px; border-color: var(--ks-ivica); border-radius: var(--ks-oblina); color: var(--ks-tekst); font-size: 14px; letter-spacing: 0; }
+[data-ui-style='komanda'] :is(.ui-modal-subtitle, .ui-tooltip-bubble) { font-size: 14px; }
+
+/* Obrazac: polja u udubljenju, radnje ostaju na dnu i kad polja imaju skrol. */
+.ks-form { display: grid; gap: 14px; }
+.ks-form fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ks-form p { margin: 0; }
+.ks-form-actions { position: sticky; bottom: -16px; display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 0; border-top: 1px solid var(--ks-linija); background: var(--ks-plocha); }
+.ks-readonly { display: flex; align-items: center; gap: 10px; margin: 0; padding: 7px 10px; border: 1px dashed var(--ks-ivica); border-radius: var(--ks-oblina); color: var(--ks-tekst); font-size: 15px; }
+.ks-readonly svg { flex: none; width: 14px; height: 14px; fill: currentColor; }

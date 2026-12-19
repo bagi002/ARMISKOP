@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import { UiStyleProvider } from '../../context/UiStyleContext';
+import { useDeskShell } from '../../hooks/useShellStyle';
 import useShellKeyboard from '../../hooks/useShellKeyboard';
 import useActiveState from '../../hooks/useActiveState';
 import useSeatTurnRefresh from '../../hooks/useSeatTurnRefresh';
@@ -56,6 +58,7 @@ function GameShell({ simulationId, children, overlay }) {
   const [pauseContext, setPauseContext] = useState(null);
   const [isRailOpen, setRailOpen] = useState(false);
   const [isCollapsed, setCollapsed] = useState(readCollapsed);
+  const desk = useDeskShell();
   const loadedId = simulation?.id;
   const loadedMode = simulation?.mode;
 
@@ -107,41 +110,51 @@ function GameShell({ simulationId, children, overlay }) {
     setPauseContext(null);
   }, [pathname]);
 
+  const activeKey = resolveActiveNavKey(pathname, search, { navProfile, ownsState: multiplayer.ownsState, ownsArmy: multiplayer.ownsArmy });
+  // Depeše, pauza i obračun su dio okvira, pa prate stil otvorenog ekrana (REQ-SW-1285).
   return (
-    <div className={`gs-root${isCollapsed ? ' rail-collapsed' : ''}`} data-tour={TOUR.shell}>
-      <a href="#gs-content" className="gs-skip ui-button variant-primary" onClick={focusContent}>Preskoči na sadržaj</a>
-      <GameHud
-        summary={summarizeHud(simulation, { ...multiplayer, activeStateId: activeState?.id })}
-        loadFailed={loadFailed}
-        connectionError={multiplayer.connectionError}
-        stateSlot={buildStateSlot({ simulationId, multiplayer, activeState, states: simulation?.states })}
-        simulationId={simulationId}
-        onAdvanced={handleAdvanced}
-        onPause={openPause}
-        onToggleRail={() => setRailOpen((open) => !open)}
-        isRailOpen={isRailOpen}
-      />
-      <div className="gs-body">
-        <CommandRail
+    <UiStyleProvider value={desk ? 'komanda' : null}>
+      <div className={`gs-root${isCollapsed ? ' rail-collapsed' : ''}${desk ? ' is-desk' : ''}`} data-tour={TOUR.shell}>
+        <a href="#gs-content" className="gs-skip ui-button variant-primary" onClick={focusContent}>Preskoči na sadržaj</a>
+        <GameHud
+          summary={summarizeHud(simulation, { ...multiplayer, activeStateId: activeState?.id })}
+          loadFailed={loadFailed}
+          connectionError={multiplayer.connectionError}
+          stateSlot={buildStateSlot({ simulationId, multiplayer, activeState, states: simulation?.states })}
           simulationId={simulationId}
+          onAdvanced={handleAdvanced}
+          onPause={openPause}
+          onToggleRail={() => setRailOpen((open) => !open)}
+          isRailOpen={isRailOpen}
+          desk={desk}
           navProfile={navProfile}
           ownedStates={orderedStates}
-          activeKey={resolveActiveNavKey(pathname, search, { navProfile, ownsState: multiplayer.ownsState, ownsArmy: multiplayer.ownsArmy })}
-          isCollapsed={isCollapsed}
-          onToggleCollapsed={toggleCollapsed}
-          isOpen={isRailOpen}
-          onPause={openPause}
+          activeKey={activeKey}
+          activeStateId={activeState?.id}
         />
-        {isRailOpen ? <button type="button" className="gs-rail-scrim" aria-label="Zatvori komandni meni" onClick={() => setRailOpen(false)} /> : null}
-        <main id="gs-content" className="gs-content" tabIndex={-1} key={contentKey} data-tour={TOUR.content}>
-          {children}
-        </main>
+        <div className="gs-body">
+          {/* Komandni sto ima meni u gornjoj traci; sva odredišta lijevog menija su u DeskNav (REQ-SW-1285). */}
+          {desk ? null : <CommandRail
+            simulationId={simulationId}
+            navProfile={navProfile}
+            ownedStates={orderedStates}
+            activeKey={activeKey}
+            isCollapsed={isCollapsed}
+            onToggleCollapsed={toggleCollapsed}
+            isOpen={isRailOpen}
+            onPause={openPause}
+          />}
+          {isRailOpen && !desk ? <button type="button" className="gs-rail-scrim" aria-label="Zatvori komandni meni" onClick={() => setRailOpen(false)} /> : null}
+          <main id="gs-content" className="gs-content" tabIndex={-1} key={contentKey} data-tour={TOUR.content}>
+            {children}
+          </main>
+        </div>
+        {overlay}
+        {isPaused ? <PauseMenu onResume={closePause} pageContext={pauseContext} onStartTutorial={tutorial.restart} /> : null}
+        <TurnProcessingOverlay active={Boolean(multiplayer.status?.processing)} />
+        <TurnTransition transition={turnTransition.transition} isHeld={turnTransition.isHeld} onDismiss={turnTransition.dismiss} />
       </div>
-      {overlay}
-      {isPaused ? <PauseMenu onResume={closePause} pageContext={pauseContext} onStartTutorial={tutorial.restart} /> : null}
-      <TurnProcessingOverlay active={Boolean(multiplayer.status?.processing)} />
-      <TurnTransition transition={turnTransition.transition} isHeld={turnTransition.isHeld} onDismiss={turnTransition.dismiss} />
-    </div>
+    </UiStyleProvider>
   );
 }
 

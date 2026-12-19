@@ -33,14 +33,14 @@ test('stilovi ne animiraju "all": prelaz navodi svojstva koja se mijenjaju', () 
   assert.deepEqual(offenders.map((path) => path.slice(SRC.length)), []);
 });
 
-test('sistemsko smanjeno kretanje gasi animacije u cijeloj igri, kao i izbor iz Podešavanja', () => {
+test('sistemsko smanjeno kretanje gasi animacije u cijeloj igri', () => {
   const tokens = read('styles/ui-tokens.css');
   const block = tokens.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/)?.[1] ?? '';
   assert.match(block, /\*,\s*\*::before,\s*\*::after \{/);
   assert.match(block, /animation: none !important;/);
   assert.match(block, /transition: none !important;/);
   assert.match(block, /scroll-behavior: auto !important;/);
-  assert.match(tokens, /:root\[data-motion='reduced'\] \*/);
+  assert.doesNotMatch(tokens, /data-motion/);
 });
 
 test('učitavanje i ponovni pokušaj imaju dijakritiku u cijelom frontendu', () => {

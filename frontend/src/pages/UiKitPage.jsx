@@ -3,6 +3,8 @@ import { GameButton, SectionHeader } from '../components/ui';
 import ShowcaseBasics from '../components/ui/showcase/ShowcaseBasics';
 import ShowcaseData from '../components/ui/showcase/ShowcaseData';
 import ShowcaseForms from '../components/ui/showcase/ShowcaseForms';
+import ShowcaseKomanda from '../components/ui/showcase/ShowcaseKomanda';
+import ShowcaseModules from '../components/ui/showcase/ShowcaseModules';
 import ShowcaseOverlays from '../components/ui/showcase/ShowcaseOverlays';
 import ShowcaseStates from '../components/ui/showcase/ShowcaseStates';
 import { setUiVariant } from '../utils/uiVariant';
@@ -20,11 +22,11 @@ function UiKitPage() {
       <SectionHeader
         eyebrow="Dizajn sistem igre · UI-01"
         title="Pregled komponenti"
-        description="Sve bazne komponente i njihova stanja. Provjeri ih mišem i tastaturom (Tab, Enter, Esc, strelice) u obje varijante i obje teme."
+        description="Sve bazne komponente i njihova stanja. Provjeri ih mišem i tastaturom (Tab, Enter, Esc, strelice) u obje varijante i obje palete boja."
         actions={
           <>
             <GameButton onClick={toggleVariant}>Varijanta: {variant === 'stab' ? 'Štab' : 'Atlas'}</GameButton>
-            <GameButton onClick={toggleTheme}>Tema: {theme === 'pink' ? 'Roza' : 'Standardna'}</GameButton>
+            <GameButton onClick={toggleTheme}>Boje: {theme === 'pink' ? 'Roza' : 'Standardne'}</GameButton>
             <GameButton to="/" variant="ghost">‹ Glavni meni</GameButton>
           </>
         }
@@ -35,6 +37,8 @@ function UiKitPage() {
         <ShowcaseForms />
         <ShowcaseStates />
         <ShowcaseOverlays />
+        <ShowcaseKomanda />
+        <ShowcaseModules />
       </div>
     </div>
   );

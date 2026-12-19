@@ -23,7 +23,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   **Nova igra** nudi Samostalnu i Mrežnu igru (Beta). GM i GM multiplayer prikazani su kao „Uskoro“
   i privremeno nedostupni pri kreiranju. Prethodno sačuvane GM partije otvaraju se kroz **Učitaj partiju**
   i ne mijenjaju izbor za **Nastavi**. Ispod glavnih radnji je mirniji red **Scenariji**, **Editor mapa** i
-  **Podešavanja** (tema Standardna/Roza i **Kretanje: Puno/Smanjeno**, pamti se i važi u cijeloj igri).
+  **Podešavanja** (paleta boja Standardne/Roza i prečice, pamti se i važi u cijeloj igri).
   Desno je pregled posljednje partije (ime, mod, potez, datum; u MP-u kao koji igrač nastavljaš), a bez nje
   „Prva partija“, broj pauziranih GM partija ili greška sa „Pokušaj ponovo“ i putem do „Učitaj partiju“.
   Strelice ili W/S preskaču neaktivne stavke, Enter potvrđuje, Esc vraća nazad.
@@ -38,7 +38,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ili kaže zašto raniji izbor više ne važi. Pregled prikazuje naziv, početnu godinu i dodjelu kao u zahtjevu, a
   greška fokusira prvo neispravno polje.
 - **Varijante Atlas i Štab** (REQ-SW-951): vojske, ratovi, bitke i vojni market koriste maslinasti Štab, a svi ostali
-  ekrani zelenoplavi Atlas; na mapi su u Štabu samo vojni dijelovi. Teme Standardna i Roza rade u obje varijante. Fontovi Source Serif 4 i Source Sans 3 su
+  ekrani zelenoplavi Atlas; na mapi su u Štabu samo vojni dijelovi. Palete Standardne i Roza rade u obje varijante. Fontovi Source Serif 4 i Source Sans 3 su
   u `frontend/src/assets/fonts` (OFL licence uz njih), pa igra ispravno prikazuje slova i bez interneta.
 - Dizajn sistem igre (REQ-SW-571, REQ-SW-618, REQ-SW-620): tokeni samo `--ui-*` u `frontend/src/styles/ui-tokens.css`
   (stari aliasi `--text-*` / `--bg-*` / `--accent` uklonjeni; mapa u `Docs/analysis/ui_token_replacement_map.md`).
@@ -84,6 +84,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   diplomatije; UN u tokenima igre, hronika u ljusci (izdanja i strelicama), statistika sa provjerenom paletom grafikona
 - Modali, potvrde i obavjestenja (REQ-SW-592): svi modali su GameModal, potvrde su dijalog igre (bez potvrde pregledaca),
   ishod akcija stize kao Toast; polja formi, stara dugmad i tabele imaju zajednicki izgled na tokenima
+- **Komandni sto (REQ-SW-1283, REQ-SW-1284, REQ-SW-1285):** novi i jedini stil igre, pravila su u `Docs/stil/komandni-sto.md`. Ekrani prelaze
+  jedan po jedan; prvi su **Odnosi** (kartica države): registar država lijevo, dosije sa ponudom i posljedicama desno, a ostali
+  paneli u meniju **Još**. Na tim ekranima je glavni meni u gornjoj traci (Središte, Mapa, Država, Vojska, Svijet). Stil važi samo unutar
+  `data-ui-style="komanda"` (`ks-*.css`, `components/komanda/`). Na `/dev/ui` (samo razvojni režim) su sva stanja komponenti i dugme koje
+  pojedini ekran vraća na postojeći prikaz
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari
   tokeni nisu dozvoljeni van fajlova tokena (`stylesConsolidation.test.js`). Igra je namijenjena iskljucivo za PC.
@@ -282,7 +287,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       prečice ne reaguju dok kucaš u polje
     - **Esc** zatvara najviši otvoreni dijalog ili bočnu fioku. Kada nema otvorenog panela, otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i kreira **GitHub Issue** preko `POST /api/feedback`, REQ-SW-636/724; vidi `CONTRIBUTING.md`), Podešavanja (tema, kretanje i prečice), Promijeni igrača (MP), Učitaj partiju, Glavni meni; nacrt prijave ostaje dok je pauza otvorena, a fokus se po zatvaranju vraća otvaraču (REQ-SW-1092)
     - **First-play tutorijal** (REQ-SW-682..684): pri prvom ulasku u partiju (ovaj pregledac je jos nije otvarao) nudi se vođeni spotlight obilazak Sredista, HUD-a, komandne trake i glavnih ekrana; odabir se pamti u localStorage po partiji; ModeGuide (pravila moda) ostaje odvojen
-    - **Partije iz starijih verzija** (REQ-SW-1131): stari linkovi (`?tab=education`, stari `?view=` ekonomije, `/economy`, `/my-state`) i zapisi u localStorage (posljednja partija, tutorijal, tema, kretanje) padaju na važeće vrijednosti; oštećen zapis tutorijala znači da se tutorijal ponovo nudi. Sistemsko smanjeno kretanje gasi animacije u cijeloj igri, kao i izbor iz Podešavanja (REQ-SW-1132)
+    - **Partije iz starijih verzija** (REQ-SW-1131): stari linkovi (`?tab=education`, stari `?view=` ekonomije, `/economy`, `/my-state`) i zapisi u localStorage (posljednja partija, tutorijal, tema) padaju na važeće vrijednosti; oštećen zapis tutorijala znači da se tutorijal ponovo nudi. Sistemsko smanjeno kretanje gasi animacije u cijeloj igri (REQ-SW-1132); ranija opcija „Kretanje“ je uklonjena, a njen zapis se ne čita
     - **Feedback board** (REQ-SW-639): `http://localhost:3001/feedback-board/` (ispisuje `./start.sh`) — lista otvorenih GitHub Issues + legacy MD arhiva. Tiketi: https://github.com/bagi002/ARMISKOP/issues
     - posle poteza ekran sam ucitava nove podatke, bez osvjezavanja stranice
   - slojem **"igraj kao drzava"** (REQ-SW-573): u svakom modu sa igracima (GM multiplayer, Single player, Multiplayer)
