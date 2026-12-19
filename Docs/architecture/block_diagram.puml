@@ -2544,6 +2544,7 @@ component "ui-tokens.css (jedine boje) + ui-theme-pink.css\n(:root[data-theme='p
 component "global.css -> ~125 CSS fajlova po oblastima,\nsvi na tokenima, <= 200 linija (REQ-SW-593)" as Styles593
 Styles593 --> Tokens593
 Overlays592 --> Tokens593
+MyStateHub601 --> Tokens593 : informativne oznake i fokus u obje teme
 
 ' REQ-SW-594: rucna geografija mape
 component "MapTemplate.geography\n(celije + kljucevi; REQ-SW-594)" as Geo594

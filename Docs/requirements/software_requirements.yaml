@@ -11205,7 +11205,12 @@
     redosleda pravila. Grid kolone sa auto-fit/auto-fill ne prelaze sirinu
     roditelja. Igra je iskljucivo za PC, pa se raspored za uski ekran i
     telefon ne provjerava. Boje u canvas crtanju mape i paletama grafikona
-    u JS-u nisu dio ovog zahtjeva. Mehanike se ne mijenjaju.
+    u JS-u nisu dio ovog zahtjeva. Sitne informativne oznake na stranici
+    drzave (grupe i precice navigacije, budzet, odnosi i podaci o vojsci)
+    koriste citljivi sekundarni tekst. U Standardnoj i Roza temi odnos
+    kontrasta je najmanje 4,5:1 na pripadajucim povrsinama sa slojevima
+    pozadine. Tastaturni fokus u navigaciji drzave ima posebnu uocljivu
+    ivicu. Mehanike se ne mijenjaju.
 
 - id: REQ-SW-594
   name: Rucna (stvarna) geografija mape i cetka u editoru mapa
