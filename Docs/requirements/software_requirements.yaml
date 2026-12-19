@@ -5378,7 +5378,8 @@
     fabrika, grad, univerzitet; univerziteti: ime, grad, drzava), drzava,
     status (samo inzenjeri), sortiranje, broj prikazanih i prekidac
     "Tabela/Kartice". Filteri, sortiranje i prikaz se cuvaju u URL-u
-    (?skill|profile, state, status, sort, view); pretraga je lokalna.
+    (?skill|profile, state, status, sort, view); pretraga i smjer sortiranja
+    su takodje u URL-u (?q=, ?dir=; REQ-SW-1071).
     Tabele zauzimaju punu sirinu sa levo poravnatim zaglavljima i izborom
     reda (inzenjeri otvaraju bocni detalj). Tabela je dominantan prikaz:
     obe stranice je podrazumevano prikazuju, a kartice se biraju prekidacem
@@ -12165,6 +12166,65 @@
     dosije koristi DossierHeader (nivo, posao, perk) i perk sa nivoom. CSS
     obrazovanja/inzenjera/nacionalnosti ima ravne ivice. API i mehanike
     (REQ-SW-244..261, REQ-SW-211) se ne mijenjaju.
+
+- id: REQ-SW-1070
+  name: Atlas imenik univerziteta i inženjera
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #488 (epik #466). Dopuna REQ-SW-258, REQ-SW-589 i REQ-SW-630; kod razlike važi ovaj zahtjev. Stranice
+    "Univerziteti" (/simulations/:id/universities) i "Inženjeri" (/simulations/:id/engineers) ostaju na istim
+    rutama i stavkama menija, u varijanti Atlas. Raspored je: SectionHeader sa potezom i vezom na drugi imenik
+    (univerziteti <-> inženjeri, uz zadržan filter države), StatTile sažetak, zatim jedan GamePanel imenika sa
+    čipovima profila ili vještine, alatnom trakom (pretraga, država, perk i status kod inženjera, sortiranje,
+    "Tabela/Kartice") i redom stanja filtera. Tekst ekrana je latinica sa dijakriticima. Bez izmjena API-ja i
+    pravila obrazovanja.
+
+- id: REQ-SW-1071
+  name: Filteri imenika obrazovanja sa vidljivim stanjem i povratkom
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #488. Pretraga (?q=), država, profil ili vještina, perk, status, sortiranje (?sort=) i smjer (?dir=)
+    čuvaju se u URL-u, pa link, osvježavanje i povratak iz detalja vraćaju isti izbor. Promjena filtera ne pravi
+    novi unos u istoriji, a podrazumijevano sortiranje i smjer se ne pišu u adresu. Ispod alatne trake red stanja
+    najavljuje broj ("3 univerziteta", "2 od 15 inženjera", role="status"), navodi aktivne filtere kao oznake
+    ("Država: Srbija") i nudi "Poništi filtere", koje briše samo filtere i pretragu, a zadržava prikaz, sortiranje
+    i izabranog inženjera. Bez filtera piše "Bez filtera".
+
+- id: REQ-SW-1072
+  name: Tabele i kartice obrazovanja sa zajedničkim sortiranjem i jedinicama
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #488. Tabele univerziteta i inženjera su DataTable sa kontrolisanim sortiranjem: zaglavlje i padajuća
+    lista mijenjaju isti ?sort=&dir=, a kartice prikazuju isti redoslijed. Klik na isto zaglavlje obrće smjer,
+    druga kolona kreće od svog smjera (tekst raste, brojevi opadaju, "do penzije" raste). Sortiranje bez kolone
+    (perk, najnoviji diplomci) ne označava nijedno zaglavlje. Kolone navode jedinicu: "Diplomci po potezu",
+    "Održavanje (€ po potezu)", "Do penzije" (godine, 4 poteza = 1 godina), brojčane kolone su desno sa
+    tabularnim ciframa, a duga imena se prelamaju. Pločice sažetka imaju jedinicu u nazivu i kratko objašnjenje.
+    Zatvoren univerzitet ima tekstualnu oznaku "Zatvoren", a pad nivoa piše "pada" uz traku.
+
+- id: REQ-SW-1073
+  name: Prazna, nedostupna i neuspjela stanja imenika obrazovanja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #488. Učitavanje ima LoadingState sa nazivom imenika. Greška učitavanja je ErrorState sa porukom,
+    "Pokušaj ponovo" (ponovno učitavanje bez napuštanja stranice) i "Nazad na Središte". Partija bez univerziteta
+    objašnjava da se univerzitet gradi u dosijeu grada i nudi "Izaberi grad"; partija bez inženjera objašnjava da
+    ih školuju univerziteti i nudi "Otvori univerzitete". Prazan rezultat filtera je najavljen EmptyState
+    ("Nema pogodaka") sa "Poništi filtere". Neučitan dosije inženjera ima poruku i "Zatvori dosije".
+
+- id: REQ-SW-1074
+  name: Povratak iz grada na filtrirani imenik univerziteta
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #488. Ime univerziteta i grad u imeniku (tabela i kartice) otvaraju dosije grada sa ?from= adresom
+    imenika sa filterima. Kartica "Univerziteti" u dosijeu grada tada nudi "Nazad na univerzitete" na tu adresu,
+    samo ako je adresa imenika iste partije; inače nudi "Svi univerziteti". Parametar ostaje pri promjeni kartice
+    ili izbora univerziteta. Ostatak dosijea grada (zaglavlje, ostale kartice) se ovim zahtjevom ne mijenja.
 
 - id: REQ-SW-631
   name: Statistika i hronika u UI kitu

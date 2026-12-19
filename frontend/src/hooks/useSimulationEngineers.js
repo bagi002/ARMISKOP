@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { fetchSimulationEngineer, fetchSimulationEngineers } from '../api/simulationEducationApi';
 
+// Imenik inženjera; `reload` ponavlja neuspjelo učitavanje (REQ-SW-1073).
 function useSimulationEngineers(simulationId) {
+  const [attempt, setAttempt] = useState(0);
   const [record, setRecord] = useState(null);
   const [error, setError] = useState('');
 
@@ -15,9 +17,10 @@ function useSimulationEngineers(simulationId) {
     return () => {
       isActive = false;
     };
-  }, [simulationId]);
+  }, [simulationId, attempt]);
 
-  return { record, error };
+  const reload = useCallback(() => setAttempt((current) => current + 1), []);
+  return { record, error, reload };
 }
 
 // Detalj inzenjera (doprinos fabrici i projekcija nivoa); prazan id ne ucitava nista.

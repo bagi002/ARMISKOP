@@ -11,7 +11,7 @@ import { GameButton, SegmentFillBar } from '../ui';
 
 
 const PRESETS = [
-  { key: 'general', label: 'Ravnomerno' },
+  { key: 'general', label: 'Ravnomjerno' },
   ...ENGINEER_SKILLS.map((skill) => ({ key: skill.key, label: skill.label, icon: skillMeta(skill.key).icon }))
 ];
 
@@ -34,14 +34,14 @@ function UniversityFocusEditor({ university, isBusy, onSave, canEdit = true, gui
   const disabled = isBusy || !canEdit;
 
   return (
-    <section className="asset-detail-section university-focus" aria-label="Usmerenje diplomaca">
+    <section className="asset-detail-section university-focus" aria-label="Usmjerenje diplomaca">
       <header className="university-focus-head">
-        <h3>Usmerenje diplomaca</h3>
-        <small className="ui-muted">{canEdit ? 'vazi od sledeceg poteza, bez troska' : 'samo vlasnik moze mijenjati usmerenje'}</small>
+        <h3>Usmjerenje diplomaca</h3>
+        <small className="ui-muted">{canEdit ? 'važi od sljedećeg poteza, bez troška' : 'samo vlasnik može mijenjati usmjerenje'}</small>
       </header>
       <SegmentFillBar
         className="university-skill-bar tall"
-        label="Udeo vestina diplomaca"
+        label="Udio vještina diplomaca"
         segments={ENGINEER_SKILLS.map((skill) => ({
           key: skill.key,
           className: `skill-${skill.key}`,
@@ -54,7 +54,7 @@ function UniversityFocusEditor({ university, isBusy, onSave, canEdit = true, gui
           return (
             <button key={preset.key} type="button" className={`education-chip skill-${preset.key} ${sameWeights(draft, weights) ? 'active' : ''}`}
               disabled={disabled} onClick={() => setDraft(weights)}
-              title={preset.key === 'general' ? 'Sve vestine podjednako' : `Forsiraj ${preset.label.toLowerCase()} (50% diplomaca)`}>
+              title={preset.key === 'general' ? 'Sve vještine podjednako' : `Forsiraj ${preset.label.toLowerCase()} (50% diplomaca)`}>
               {preset.icon ? <span className="education-chip-icon" aria-hidden="true">{preset.icon}</span> : null}
               <span>{preset.label}</span>
             </button>
@@ -69,7 +69,7 @@ function UniversityFocusEditor({ university, isBusy, onSave, canEdit = true, gui
             </span>
             <input type="range" min={bounds?.[skill.key]?.min ?? 0} max={bounds?.[skill.key]?.max ?? UNIVERSITY_SKILL_WEIGHT_MAX} step="1"
               value={draft[skill.key] ?? 0} disabled={disabled}
-              aria-label={`Tezina: ${skill.label}`} onChange={(event) => setWeight(skill.key, event.target.value)} />
+              aria-label={`Težina: ${skill.label}`} onChange={(event) => setWeight(skill.key, event.target.value)} />
             <span className="university-focus-weight">{draft[skill.key] ?? 0}</span>
             <strong className="university-focus-share">{formatShare(shares[skill.key], 0)}</strong>
             {bounds?.[skill.key] ? (
@@ -81,15 +81,15 @@ function UniversityFocusEditor({ university, isBusy, onSave, canEdit = true, gui
         ))}
       </ul>
       {outsideGuidance ? (
-        <p className="so-note">Sadasnje usmjerenje je van smjernica KF; klizaci su vec vraceni u dozvoljeni opseg, sacuvaj ga.</p>
+        <p className="so-note">Sadašnje usmjerenje je van smjernica KF; klizači su već vraćeni u dozvoljeni opseg, sačuvaj ga.</p>
       ) : null}
-      {total === 0 ? <p className="so-note is-error">Bar jedna vestina mora imati tezinu vecu od nule.</p> : null}
+      {total === 0 ? <p className="so-note is-error">Bar jedna vještina mora imati težinu veću od nule.</p> : null}
       {canEdit ? (
         <div className="university-focus-actions">
           <GameButton variant="primary" disabled={!isDirty || total === 0 || isBusy} onClick={() => onSave(draft)}>
-            {isBusy ? 'Cuvanje...' : 'Sacuvaj usmerenje'}
+            {isBusy ? 'Čuvanje…' : 'Sačuvaj usmjerenje'}
           </GameButton>
-          {isDirty ? <GameButton variant="ghost" disabled={isBusy} onClick={() => setDraft(fit(university.skillWeights))}>Ponisti</GameButton> : null}
+          {isDirty ? <GameButton variant="ghost" disabled={isBusy} onClick={() => setDraft(fit(university.skillWeights))}>Poništi</GameButton> : null}
         </div>
       ) : null}
     </section>

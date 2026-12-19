@@ -4,8 +4,8 @@ import { stateFilterLabel } from '../../utils/stateFilterUi';
 import EducationSkillChips, { EducationViewToggle } from './EducationSkillChips';
 import EngineerPerkSelect from '../government/EngineerPerkSelect';
 
-// Filteri imenika inzenjera: vestine sa brojem, pretraga, drzava, perk, status, sortiranje i prikaz (REQ-SW-258, REQ-SW-308).
-function EngineerFiltersBar({ filters, skills, bySkill, states, perks = [], query, onQueryChange, onChange, shownCount, totalCount }) {
+// Filteri imenika inženjera: vještine sa brojem, pretraga, država, perk, status, sortiranje i prikaz (REQ-SW-258, REQ-SW-308, REQ-SW-1071).
+function EngineerFiltersBar({ filters, skills, bySkill, states, perks = [], totalCount, onChange, onSortChange }) {
   const skillItems = skills.map((skill) => ({
     key: skill.key,
     label: skill.label,
@@ -16,29 +16,28 @@ function EngineerFiltersBar({ filters, skills, bySkill, states, perks = [], quer
 
   return (
     <div className="education-filters">
-      <EducationSkillChips items={skillItems} value={filters.skill} totalCount={totalCount} allLabel="Sve vestine"
-        ariaLabel="Inzenjeri po vestini" onChange={(skill) => onChange('skill', skill)} />
+      <EducationSkillChips items={skillItems} value={filters.skill} totalCount={totalCount} allLabel="Sve vještine"
+        ariaLabel="Inženjeri po vještini" onChange={(skill) => onChange('skill', skill)} />
       <div className="education-toolbar">
         <input
           type="search"
           className="education-search"
-          value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Trazi ime, fabriku, grad ili univerzitet"
-          aria-label="Pretraga inzenjera"
+          value={filters.query}
+          onChange={(event) => onChange('q', event.target.value)}
+          placeholder="Traži ime, fabriku, grad ili univerzitet…"
+          aria-label="Pretraga inženjera"
         />
-        <select value={filters.stateId} aria-label="Filter po drzavi" onChange={(event) => onChange('state', event.target.value)}>
-          <option value="">Sve drzave</option>
-          {states.map((state) => <option key={state.id} value={state.id}>{stateFilterLabel(state)}</option>)}
+        <select value={filters.stateId} aria-label="Filter po državi" onChange={(event) => onChange('state', event.target.value)}>
+          <option value="">Sve države</option>
+          {states.map((state) => <option key={state.id} value={String(state.id)}>{stateFilterLabel(state)}</option>)}
         </select>
         <EngineerPerkSelect perks={perks} value={filters.perk} onChange={(perk) => onChange('perk', perk)} />
         <select value={filters.status} aria-label="Status" onChange={(event) => onChange('status', event.target.value)}>
           {STATUS_FILTERS.map((option) => <option key={option.value || 'all'} value={option.value}>{option.value ? option.label : 'Svi statusi'}</option>)}
         </select>
-        <select value={filters.sort} aria-label="Sortiranje" onChange={(event) => onChange('sort', event.target.value === 'level' ? '' : event.target.value)}>
-          {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        <select value={filters.sort} aria-label="Sortiranje" onChange={(event) => onSortChange(event.target.value)}>
+          {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>Sortiraj: {option.label}</option>)}
         </select>
-        <span className="education-count">{shownCount === totalCount ? totalCount : `${shownCount} / ${totalCount}`}</span>
         <EducationViewToggle view={filters.view} onChange={(view) => onChange('view', view === 'cards' ? 'cards' : '')} />
       </div>
     </div>

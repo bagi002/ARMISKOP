@@ -6698,6 +6698,32 @@ class UniversityWorldService254 <<backend service>> {
   +getSimulationUniversitiesRecord(simulationId)
 }
 class SimulationUniversitiesPage254 <<React>>
+' REQ-SW-1070..1074 (#488): Atlas imenik obrazovanja
+class EducationDirectoryUi488 <<UI module>> {
+  +withParam(params, key, value)
+  +withSort(params, sortKey, defaultSort)
+  +toggleSort(params, options)
+  +clearEducationFilters(params, kind)
+  +describeActiveFilters(entries)
+  +educationCountLabel(shown, total, nouns)
+  +universityCityPath(simulationId, university, returnTo)
+}
+class EducationFilterStatus488 <<React>> {
+  +countLabel
+  +activeFilters
+  +onClear()
+}
+class UseSimulationUniversities488 <<hook>> {
+  +record
+  +error
+  +reload()
+}
+SimulationUniversitiesPage254 --> EducationDirectoryUi488
+SimulationUniversitiesPage254 --> EducationFilterStatus488
+SimulationUniversitiesPage254 --> UseSimulationUniversities488
+SimulationEngineersPage250 --> EducationDirectoryUi488
+SimulationEngineersPage250 --> EducationFilterStatus488
+CityUniversitiesTab253 --> EducationDirectoryUi488 : povratak ?from=
 class UniversitiesWorldTable254 <<React>>
 class UniversityWorldFilters254 <<frontend util>> {
   +readUniversityFilters / filterUniversities

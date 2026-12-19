@@ -2084,6 +2084,19 @@ EduApi244 -> UniWorldSvc254 : getSimulationUniversitiesRecord
 UniWorldSvc254 -> Db244 : simulation_universities + gradovi + drzave + broj aktivnih diplomaca
 UniWorldSvc254 --> UniWorld254 : universities, states, summary (zatvoren: bez odrzavanja i diplomaca)
 User -> UniWorld254 : klik na univerzitet -> /cities/:cityId?tab=universities&university=:id
+' REQ-SW-1070..1074 (#488): Atlas imenik univerziteta i inženjera
+participant "educationDirectoryUi" as EduDir488
+participant "CityUniversitiesTab" as CityUni488
+User -> UniWorld254 : pretraga, filter ili klik na zaglavlje (?q=&state=&profile=&sort=&dir=)
+UniWorld254 -> EduDir488 : withParam / withSort / toggleSort (replace, ostali parametri ostaju)
+EduDir488 --> UniWorld254 : nova adresa; tabela i kartice dijele isto sortiranje
+UniWorld254 --> User : broj "N od M", aktivni filteri i "Poništi filtere"
+User -> UniWorld254 : otvara univerzitet
+UniWorld254 -> CityUni488 : /cities/:cityId?tab=universities&university=:id&from=<imenik sa filterima>
+CityUni488 -> CityUni488 : resolveDirectoryReturnPath (samo ista partija)
+User -> CityUni488 : "Nazad na univerzitete"
+CityUni488 -> UniWorld254 : obnova filtera i sortiranja iz adrese
+User -> UniWorld254 : greška učitavanja -> "Pokušaj ponovo" (reload)
 ' REQ-SW-255: stranica drzave
 participant "SimulationStatePage" as StatePage255
 participant "stateAlertsUi" as StateAlerts255
