@@ -6576,6 +6576,22 @@ StatesView547 -> Read547 : GET /simulations/:id
 Read547 --> StatesView547 : states[].isExile
 StatesView547 -> StatesView547 : listPlayerVisibleStates(states, {mode, ownsState})
 StatesView547 --> Player547 : tabela i pločice bez tuđih vlada u egzilu
+newpage Magla rata za gerilske jedinice (#544, REQ-SW-1150..1152)
+actor "Igrač (Samostalna / Mrežna igra)" as Player544
+participant "mapFogService / mapFogActionService" as FogApi544
+participant "fogOfWar (shared)" as Fog544
+participant "guerrillaFog (shared)" as Guerrilla544
+Player544 -> FogApi544 : GET /map ili naredba jedinici (x-player-id)
+FogApi544 -> FogApi544 : mod bez fogOfWar (GM / GM MP): pun zapis
+FogApi544 -> Fog544 : applyFogOfWar({ ownIds, sponsoredIds, units, battles })
+Fog544 -> Fog544 : vidokrug (teritorija, jedinice, baze, bitke)
+Fog544 -> Guerrilla544 : hideUnspottedGuerrillas({ isAllied, alliedBattleIds })
+Guerrilla544 -> Guerrilla544 : polja mojih jedinica + susjedi (1 korak)
+Guerrilla544 --> Fog544 : bez tuđe gerile van tih polja i van mojih bitaka
+Fog544 -> Fog544 : filterUnitsByVision (formacija samo uz vidljivu jedinicu)
+Fog544 --> FogApi544 : units, airBases, battles, fog
+FogApi544 --> Player544 : mapa bez skrivene gerile; matična država vidi svoju gerilu
+
 
 == REQ-SW-1131 / REQ-SW-1132: partija iz starije verzije i smanjeno kretanje (#491) ==
 actor "Igrac" as P1131

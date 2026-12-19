@@ -13994,6 +13994,20 @@ class SimulationReadRepository1142 {
 class SimulationStatesView1142 <<frontend>> {
   tabela Drzave bez tudjih vlada u egzilu (SP/MP)
 }
+' REQ-SW-1150..1152: magla rata za gerilske jedinice (#544)
+class GuerrillaFog1150 <<shared>> {
+  +GUERRILLA_DETECTION_RANGE = 1
+  +GUERRILLA_FOG_NOTE
+  +isGuerrillaUnit(unit): boolean
+  +isGuerrillaSpotted(unit, {spottingCells, alliedBattleIds}): boolean
+  +hideUnspottedGuerrillas({map, units, isAllied, alliedBattleIds}): units
+}
+class MapLegend1151 <<frontend>> {
+  objašnjenje magle rata sa GUERRILLA_FOG_NOTE
+}
+FogOfWar616 --> GuerrillaFog1150 : applyFogOfWar -> hideUnspottedGuerrillas
+MapLegend1151 --> GuerrillaFog1150
+
 
 ' REQ-SW-1130 / REQ-SW-1131: podjela API-ja vojske i normalizacija sacuvanog stanja (#491)
 class ArmyApiRequest1130 <<module armyApiRequest.js>> {

@@ -12,8 +12,8 @@ import { listActiveDeployments } from '../../repositories/alliedDeployment/allie
 import { ensureUnitPositions, listMovementGroupRows, parseOrder } from '../../repositories/movement/unitPositionRepository.js';
 
 // Jedinice za mapu (REQ-SW-351): sve grupe van zone Rezerve sa poljima NATO oznake, ljudima, vojnicima,
-// popunjenoscu, celijom (jedinice), naredjenjem sa putanjom i brzinom. viewer je priprema za maglu rata:
-// za sada svi vide sve jedinice.
+// popunjenoscu, celijom (jedinice), naredjenjem sa putanjom i brzinom. Ovdje su sve jedinice; maglu rata
+// (i skrivanje tudje gerile, REQ-SW-1150) primjenjuje mapFogService za igraca u SP/MP.
 async function listGroupCategoryCounts(simulationId) {
   const rows = await all(
     'SELECT group_id, category, SUM(quantity) AS quantity FROM simulation_army_weapon_stacks WHERE simulation_id = ? GROUP BY group_id, category;',

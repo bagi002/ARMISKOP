@@ -3944,6 +3944,14 @@ component "chronicleArmedGroupsTemplates\n(Primijecene naoruzane grupe / Zabilje
 ChronService238 --> ExileNews1160 : dogadjaji izdanja + snimak (controlledStateIds, cities)
 ChronEdition240 --> ArmedGroups1161 : armed_groups_sighted
 
+' REQ-SW-1150..1152: magla rata za gerilske jedinice (#544)
+component "shared/map/guerrillaFog\n(hideUnspottedGuerrillas: tuđa gerila samo na istom/susjednom polju\nmoje jedinice ili u mojoj bitki; GUERRILLA_FOG_NOTE)" as GuerrillaFog1150
+Fog616 --> GuerrillaFog1150 : applyFogOfWar prije filtera vidokruga
+FogApi803 ..> GuerrillaFog1150 : GET /map i odgovori naredbi (SP/MP)
+component "MapLegend\n(objašnjenje magle + GUERRILLA_FOG_NOTE)" as GuerrillaLegend1151
+GuerrillaLegend1151 --> GuerrillaFog1150
+
+
 ' REQ-SW-1130 / REQ-SW-1131 / REQ-SW-1132 / REQ-SW-1133: zavrsna provjera migracije na Politicki atlas (#491)
 component "armyStructureApi.js\n(radnje nad grupama; ponovo izvozi radnje nad naoruzanjem)" as ArmyApi1130
 component "armyWeaponStackApi.js\n(prebacivanje, modernizacija, povlacenje, predlozi)" as WeaponApi1130
