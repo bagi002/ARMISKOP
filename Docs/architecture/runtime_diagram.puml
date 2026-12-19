@@ -6438,6 +6438,7 @@ Workspace1060 -> Save1061 : save()
 alt prepreka (države, gradovi, ime, godina, nacionalnosti)
   Save1061 --> Workspace1060 : poruka + radnja (korak ili polje), bez zahtjeva
   EditorPlayer1060 -> Workspace1060 : Otvori korak -> fokus na naslov platna
+  Save1061 --> Workspace1060 : ispravljena prepreka -> poruka nestaje (ili prikazuje sljedeću)
 else nacrt je ispravan
   Save1061 -> Api1060 : POST/PUT (isti MapTemplate v1)
   alt uspjeh

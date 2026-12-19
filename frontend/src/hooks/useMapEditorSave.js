@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { saveMap } from '../api/mapsApi';
 import { deriveMapName } from '../utils/mapDraftUi';
@@ -12,6 +12,14 @@ function useMapEditorSave({ draft, mapId, obstacle, onBlocked }) {
   const navigate = useNavigate();
   const [isSaving, setSaving] = useState(false);
   const [notice, setNotice] = useState(NO_NOTICE);
+
+  // Poruka prepreke prati nacrt: ispravljena prepreka nestaje, a sljedeća zamjenjuje njen tekst i radnju.
+  useEffect(() => {
+    setNotice((current) => {
+      if (current.kind !== 'obstacle' || (current.text === obstacle.message && current.target === obstacle.target)) return current;
+      return obstacle.message ? { ...current, text: obstacle.message, target: obstacle.target } : NO_NOTICE;
+    });
+  }, [obstacle.message, obstacle.target]);
 
   // "Sačuvaj kao novu" ne dira otvorenu mapu: pravi novu i nastavlja rad na njoj.
   const persist = useCallback(async ({ asNew }) => {

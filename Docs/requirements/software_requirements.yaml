@@ -17329,6 +17329,7 @@
     Issue #487 (epik #466). Dopuna REQ-SW-585; kod razlike važi ovaj zahtjev. "Sačuvaj" ostaje dostupno i kad mapa ima
     prepreku: pritisak (ili Ctrl+S) ne šalje zahtjev nego ispod gornje trake prikazuje prvu prepreku sa radnjom koja vodi
     na mjesto ispravke ("Otvori korak „Države“", „Gradovi“ ili „Nacionalnosti“, ili fokus na polje imena ili godine).
+    Poruka prati nacrt: kad se prepreka ispravi poruka nestaje, a ako ostane druga prepreka prikazuje nju.
     Prepreke idu redom: najmanje dvije države, popunjene države, teritorija, isto ime dva grada, raspored koji se još
     računa, ime mape, zatim nacionalnosti; upisana predložena početna godina mora biti cijeli broj od 1 do 2500 (ista
     granica kao na backendu; prazno polje je dozvoljeno i backend uzima podrazumijevanu godinu). Polje imena dobija grešku i aria-invalid tek poslije pokušaja čuvanja bez imena; godina pokazuje
