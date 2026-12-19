@@ -1525,7 +1525,7 @@ database "simulation_army_groups\n(map_cell, move_progress, map_order)\nsimulati
 component "shared/movement\n(unitSpeedPolicy, hexPathfinding A*, territoryAccess,\nmovementStep, zoneOfControl, pocketPolicy, unitOrders,\nillegalStayReturnPolicy REQ-SW-568)" as MovementShared348
 component "Backend kretanje\n(movement/: movementRelationsRepository, unitPositionRepository,\norderTargetResolver, unitOrderRepository, movementTurnRepository;\nmodels/movementTurnModel + auto-povratak sa zabranjene teritorije)" as Movement349
 component "Servisi i API\n(mapUnitsService.buildVisibleMapUnits, movementActionService,\nsimulationMovementController: order, base-city)" as MovementApi347
-component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, MapUnitPanel, MapUnitContextMenu,\nunitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
+component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, mapAirSelectionUi REQ-SW-1000,\nMapUnitPanel, MapUnitContextMenu, unitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
 component "Frontend stranica vojske\n(ArmyBaseCitySelect, Lokacija, Prikazi na mapi)" as ArmyLocationUi352
 component "Bitke (postojece)\n(simulationBattleRepository, simulationBattleWithdrawalRepository)" as BattleReinforce349
 Movement349 --> MovementShared348
@@ -1536,6 +1536,7 @@ MovementUi351 --> MovementApi347 : POST/DELETE order, GET map (units)
 MovementUi351 --> MovementShared348 : putanja i potezi dolaska
 MovementUi351 --> Renderer335 : jedinice, izbor, overlay putanje
 MovementUi351 --> Symbols331 : NATO oznake
+MovementUi351 --> MovementApi347 : rebase formacije sa avijacijom (REQ-SW-1000, REQ-SW-1001)
 ArmyLocationUi352 --> MovementApi347 : PATCH base-city
 ' REQ-SW-353..360: Bitke susreta i vazduhoplovne baze (paket O)
 database "simulation_battles\n(origin, map_center_cell, ref_*_points, loser_role)\nsimulations.battle_rules\nsimulation_air_bases" as ContactDb353
