@@ -5,20 +5,29 @@ import WizardBriefingStep from '../components/newgame/WizardBriefingStep';
 import WizardMapStep from '../components/newgame/WizardMapStep';
 import GameModePicker from '../components/home/GameModePicker';
 import WizardStatesStep from '../components/newgame/WizardStatesStep';
+import useFieldFocus from '../hooks/useFieldFocus';
 import useNewGameWizard from '../hooks/useNewGameWizard';
 import { GameButton, LoadingState } from '../components/ui';
-import { resolveCreationModeFromQuery } from '../utils/gameModeUi';
+import { describeQueryModeNotice, resolveCreationModeFromQuery } from '../utils/gameModeUi';
 import { WIZARD_STEPS, formatStepLabel } from '../utils/newGameWizardUi';
+import { isInlineField } from '../utils/newGameWizardState';
+import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
 
 const FIELD_TAGS = new Set(['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'A']);
-const STEP_TITLES = Object.freeze({ mode: 'Izaberi mod', map: 'Izaberi mapu', states: 'Ko vodi koju drzavu', briefing: 'Brifing' });
+const STEP_TITLES = Object.freeze({ mode: 'Izaberi način igre', map: 'Izaberi scenarij', briefing: 'Pregled i potvrda' });
 
-// Nova igra kao niz ekrana glavnog menija (REQ-SW-579): Mod -> Mapa -> Drzave -> Brifing.
-// ?map=<id> (REQ-SW-605) unaprijed bira mapu i preskace korak mape.
+function resolveStepTitle(stepKey, mode) {
+  if (stepKey !== 'states') return STEP_TITLES[stepKey];
+  return resolveModeCapabilities(mode).maxPlayers === 1 ? 'Izaberi državu koju ćeš voditi' : 'Dodijeli države igračima';
+}
+
+// Nova igra kao niz ekrana glavnog menija (REQ-SW-579, REQ-SW-961): Način igre -> Scenarij -> Države -> Pregled.
+// ?map=<id> (REQ-SW-605) unaprijed bira scenarij i preskače njegov korak; ?mode= preskače izbor načina igre samo
+// za samostalnu ili mrežnu igru, a pauziran ili nepoznat mod otvara izbor uz poruku (nikad tihi GM).
 // Esc = korak nazad (sa prvog koraka u glavni meni), Enter = dalje; generator i dekor ovdje ne postoje.
 function CreateSimulationPage() {
   const [params] = useSearchParams();
-  const queryMode = params.get('mode');
+  const queryMode = params.get('mode') || null;
   const mapId = params.get('map') || null;
   return <CreationWizard key={JSON.stringify([queryMode, mapId])} queryMode={queryMode} mapId={mapId} />;
 }
@@ -29,6 +38,8 @@ function CreationWizard({ queryMode, mapId }) {
   const { wizard } = actions;
   const step = WIZARD_STEPS[wizard.stepIndex];
   const usesMenuKeys = step.key === 'mode' || step.key === 'map';
+  const queryNotice = step.key === 'mode' && !wizard.mode ? describeQueryModeNotice(queryMode) : '';
+  useFieldFocus(wizard.focusRequest);
 
   useEffect(() => {
     if (usesMenuKeys) return undefined;
@@ -53,7 +64,7 @@ function CreationWizard({ queryMode, mapId }) {
         <header className="mm-screen-head ng-head">
           <button type="button" className="mm-back" onClick={actions.back}>‹ {wizard.stepIndex === 0 ? 'Glavni meni' : 'Nazad'}</button>
           <span className="ng-step-label">{formatStepLabel(wizard.stepIndex)}</span>
-          <h2>{STEP_TITLES[step.key]}</h2>
+          <h2>{resolveStepTitle(step.key, wizard.mode)}</h2>
           <ol className="ng-step-track" aria-label="Koraci">
             {WIZARD_STEPS.map((entry, index) => {
               const isDone = index < wizard.stepIndex || (wizard.mapLocked && entry.key === 'map' && wizard.template);
@@ -63,17 +74,15 @@ function CreationWizard({ queryMode, mapId }) {
             })}
           </ol>
           {wizard.mapLocked && wizard.template ? (
-            <p className="muted-text ng-map-preset">Mapa: {wizard.template.name}</p>
+            <p className="ng-map-preset">Scenarij iz kataloga: <strong>{wizard.template.name}</strong></p>
           ) : null}
         </header>
-        {wizard.error ? <p className="form-message error ng-error" role="alert">{wizard.error}</p> : null}
-        {step.key === 'mode' && queryMode !== null && !initialMode && !wizard.mode ? (
-          <p className="ng-map-preset" role="status">Traženi mod nije dostupan za novu igru. Izaberi Single player ili Multiplayer.</p>
-        ) : null}
+        {wizard.error && !isInlineField(wizard.errorField) ? <p className="form-message error ng-error" role="alert">{wizard.error}</p> : null}
+        {queryNotice ? <p className="ng-notice" role="status">{queryNotice}</p> : null}
         {step.key === 'mode' ? <GameModePicker mode={wizard.mode} onChoose={(mode) => actions.setMode(mode, { advance: true })} onBack={actions.back} /> : null}
         {step.key === 'map' ? <WizardMapStep selectedId={wizard.template?.id} onChoose={(mapId) => actions.selectMap(mapId, { advance: true })} onBack={actions.back} /> : null}
         {step.key === 'states' ? (
-          wizard.template ? <WizardStatesStep wizard={wizard} actions={actions} /> : <LoadingState message="Ucitavanje mape..." />
+          wizard.template ? <WizardStatesStep wizard={wizard} actions={actions} /> : <LoadingState message="Učitavanje scenarija…" />
         ) : null}
         {step.key === 'briefing' ? <WizardBriefingStep wizard={wizard} actions={actions} /> : null}
         {step.key === 'states' && wizard.template ? <div className="ng-actions"><GameButton variant="primary" shortcut="Enter" onClick={actions.next}>Dalje</GameButton></div> : null}

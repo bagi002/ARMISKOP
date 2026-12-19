@@ -8,6 +8,15 @@ import { GameButton } from './ui';
 
 
 const MAX_MEMBER_AVATARS = 12;
+const WORKSPACES = [
+  { tab: 'assembly', section: 'admission', label: 'Prijem članica' },
+  { tab: 'resolutions', section: 'votes', label: 'Glasanja o rezolucijama' },
+  { tab: 'resolutions', section: 'composer', label: 'Novi prijedlog' },
+  { tab: 'resolutions', section: 'archive', label: 'Arhiva rezolucija' },
+  { tab: 'compliance', label: 'Nadzor' },
+  { tab: 'treasury', section: 'loans', label: 'MMF krediti' },
+  { tab: 'treasury', section: 'armies', label: 'UN vojske' }
+];
 
 // Pocetni tab UN stranice (REQ-SW-208): sta trazi paznju, trezor, clanice i najnoviji dogadjaji, sa precicama u celine.
 function UnOverviewTab({ unOrganization, attentionItems, complianceByStateId, onNavigate }) {
@@ -18,6 +27,11 @@ function UnOverviewTab({ unOrganization, attentionItems, complianceByStateId, on
 
   return (
     <div className="un-overview">
+      <nav className="un-overview-links" aria-label="Prečice iz pregleda UN-a">
+        {WORKSPACES.map(({ tab, section, label }) => (
+          <GameButton key={label} size="small" onClick={() => onNavigate(tab, section)}>{label}</GameButton>
+        ))}
+      </nav>
       <section className="un-card un-overview-attention">
         <header className="un-card-head">
           <h3>Trazi paznju <span className="un-count-pill">{attentionItems.length}</span></h3>

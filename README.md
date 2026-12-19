@@ -20,7 +20,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   tekst dodatnih odredbi čuva se u istoriji pregovora.
 - Pocetna stranica je **glavni meni igre** (REQ-SW-569, REQ-SW-959) preko cijelog ekrana, sa mirnom kartom u pozadini:
   **Nastavi** nudi posljednju otvorenu SP ili običnu MP partiju, odnosno najnoviju dostupnu partiju tih modova.
-  **Nova igra** nudi Single player i Multiplayer (Beta). GM i GM multiplayer prikazani su kao „Uskoro“
+  **Nova igra** nudi Samostalnu i Mrežnu igru (Beta). GM i GM multiplayer prikazani su kao „Uskoro“
   i privremeno nedostupni pri kreiranju. Prethodno sačuvane GM partije otvaraju se kroz **Učitaj partiju**
   i ne mijenjaju izbor za **Nastavi**. Ispod glavnih radnji je mirniji red **Scenariji**, **Editor mapa** i
   **Podešavanja** (tema Standardna/Roza i **Kretanje: Puno/Smanjeno**, pamti se i važi u cijeloj igri).
@@ -32,6 +32,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ulogu, a „Nastavi“ / „Uđi u partiju“ otvara partiju. U katalogu „Pokreni“ otvara čarobnjak sa tom mapom, nedostupan
   scenarij kaže zašto, a „Nova mapa“ i „Uredi“ vode u editor. Strelice biraju, Enter otvara, Del briše uz potvrdu,
   Esc vraća u meni.
+- **Čarobnjak nove igre** (REQ-SW-961): Način igre → Scenarij → Države → Pregled. „Samostalna igra“ bira jednu
+  državu, „Mrežna igra“ uređuje igrače i dodjeljuje im države; GM modovi su „Uskoro“, a pauziran ili nepoznat
+  `?mode=` ostaje na izboru uz poruku. Povratak kroz korake čuva unos; promjena scenarija prenosi državu po imenu
+  ili kaže zašto raniji izbor više ne važi. Pregled prikazuje naziv, početnu godinu i dodjelu kao u zahtjevu, a
+  greška fokusira prvo neispravno polje.
 - **Varijante Atlas i Štab** (REQ-SW-951): vojske, ratovi, bitke i vojni market koriste maslinasti Štab, a svi ostali
   ekrani zelenoplavi Atlas; na mapi su u Štabu samo vojni dijelovi. Teme Standardna i Roza rade u obje varijante. Fontovi Source Serif 4 i Source Sans 3 su
   u `frontend/src/assets/fonts` (OFL licence uz njih), pa igra ispravno prikazuje slova i bez interneta.
@@ -145,14 +150,18 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Pregled "Moje drzave" (REQ-SW-622): komandni pult poteza - jedna lista "Odluke i upozorenja" (hitno prvo, svaka
   stavka sa jednom akcijom), "Novac ovog obracuna" (budzet + stize - placa se = poslije, trake po kategoriji), pet
   pokazatelja sa trendom i linijom posljednjih poteza, mini mapa moje teritorije i ratovi i odnosi.
+- UN ima lijevu navigaciju i prečice iz Pregleda do glasanja, prijedloga, arhive, nadzora i trezora.
+  Adresa čuva izabranu oblast, potkarticu i filtere arhive.
 - Registri država i gradova pamte pretragu, filtere i sortiranje u adresi. Link iz dosijea vraća na prethodni spisak,
   a iz grada otvorenog preko sekcije **Narod** vraća na izabrani grad za univerzitet.
 - Ekonomija "Moje drzave" (REQ-SW-623): pokazatelji obracuna, upozorenje o manjku i cetiri teme - Tok novca (sta stize
   i sta se placa po kategoriji, prihodi i rashodi po godinama, knjiga), Budzeti (klizaci, pregled izmjena prije
-  cuvanja, prenos u modalu), Dugovi i krediti, Obaveze; konfederacija ima i temu Konfederacija.
+  cuvanja, prenos u modalu), Dugovi i krediti, Obaveze; konfederacija ima i temu Konfederacija. Pokazatelji vode
+  direktno u knjigu prihoda i rashoda, raspodjelu budžeta ili dugove i kredite.
 - Vlada "Moje drzave" (REQ-SW-624): odluke koje cekaju premijera kao kartice (ko predlaze, posljedica, rok) sa
   Prihvati / Odbij / Kontra na kartici, sema kabineta (premijer gore, ministri u redu, traka kompetencije, prazno mjesto "Imenuj";
   oznaka AI/igrac samo u GM) i resor u bocnom panelu: smjernice, vremenska linija resora i poredjenje kandidata.
+  Prečice iz pregleda kabineta premještaju fokus na odluke ili sastav vlade.
 - "Moja drzava" (REQ-SW-613): meni i Srediste vode na stranicu igraceve drzave (`/simulations/:id/states/:stateId`);
   igrac tamo vidi traku "Moja drzava" sa prekidacem izmedju svojih drzava (konfederacija / republika), "Ceka me"
   (ukljucujuci dvogodisnje zahtjeve AI republika za budzet/prava, REQ-SW-614: prihvati / odbij / kontra-doprinos),

@@ -41,7 +41,8 @@ test('stari single i nepoznat mod se citaju kao GM, a svaki od cetiri moda pod s
   assert.equal(resolveGameMode('single').key, 'gm');
   assert.equal(resolveGameMode(undefined).key, 'gm');
   assert.equal(resolveGameMode('gm_multiplayer').title, 'GM multiplayer');
-  assert.equal(resolveGameMode('multiplayer').title, 'Multiplayer');
+  assert.equal(resolveGameMode('multiplayer').title, 'Mrežna igra');
+  assert.equal(resolveGameMode('single_player').title, 'Samostalna igra');
 });
 
 test('samo dostupan mod iz direktnog URL-a preskače izbor u čarobnjaku', () => {

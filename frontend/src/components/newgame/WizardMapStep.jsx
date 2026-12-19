@@ -1,59 +1,47 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { fetchMapCatalog } from '../../api/mapsApi';
+import { useCallback, useEffect, useMemo } from 'react';
 import useMenuKeyboard from '../../hooks/useMenuKeyboard';
-import { formatMapSize, formatPlayers, formatStateCount } from '../../utils/mapCatalogUi';
-import ScenarioTilePreview from '../maps/ScenarioTilePreview';
-import { Chip, LoadingState } from '../ui';
+import useScenarioCatalog from '../../hooks/useScenarioCatalog';
+import { resolveScenarioStatus } from '../../utils/libraryUi';
+import LibraryList from '../home/LibraryList';
+import ScenarioRow from '../home/ScenarioRow';
+import { GamePanel, ViewState } from '../ui';
+import WizardScenarioDetail from './WizardScenarioDetail';
 
 const NO_MAPS = Object.freeze([]);
 
-// Korak 2: mapa iz kataloga (REQ-SW-578/579). Bez mape nova igra ne postoji; generator se ovdje ne otvara.
+// Korak 2 "Scenarij" (REQ-SW-578/579, REQ-SW-961): isti raspored lista–pregled kao katalog "Scenariji"
+// (REQ-SW-960). Nedostupan scenarij se može izabrati na spisku da bi se vidio razlog, ali ne vodi dalje.
 function WizardMapStep({ selectedId, onChoose, onBack }) {
-  const [maps, setMaps] = useState(null);
-  const [error, setError] = useState('');
-  const tileRefs = useRef([]);
-
+  const { maps, error, isLoading, reload } = useScenarioCatalog();
+  const items = useMemo(() => maps?.map((map) => ({ ...map, key: map.id, muted: !resolveScenarioStatus(map).canStart })) ?? NO_MAPS, [maps]);
+  const onActivate = useCallback((map) => {
+    if (resolveScenarioStatus(map).canStart) onChoose(map.id);
+  }, [onChoose]);
+  const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate, onBack });
   useEffect(() => {
-    fetchMapCatalog().then(setMaps).catch((loadError) => {
-      setError(loadError.message);
-      setMaps([]);
-    });
-  }, []);
-
-  const items = useMemo(() => maps?.map((map) => ({ ...map, disabled: map.comingSoon })) ?? NO_MAPS, [maps]);
-  const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate: (map) => (map.startProblem ? setError(map.startProblem) : onChoose(map.id)), onBack });
-  useEffect(() => {
-    const index = items.findIndex((map) => map.id === selectedId && !map.disabled);
+    const index = items.findIndex((map) => map.id === selectedId);
     if (index >= 0) setSelectedIndex(index);
   }, [items]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    tileRefs.current[selectedIndex]?.focus({ preventScroll: true });
-  }, [selectedIndex, items]);
+  const selected = items[selectedIndex] ?? null;
 
-  if (maps === null) return <LoadingState message="Ucitavanje kataloga..." />;
   return (
-    <>
-      {error ? <p className="form-message error" role="alert">{error}</p> : null}
-      <div className="mm-tiles mm-map-tiles">
-        {items.map((map, index) => (
-          <button key={map.id} type="button" ref={(element) => { tileRefs.current[index] = element; }}
-            className={`mm-tile mm-map-tile${index === selectedIndex ? ' is-selected' : ''}`} style={{ '--mm-delay': `${index * 70}ms` }}
-            disabled={map.disabled} onMouseEnter={map.disabled ? undefined : () => setSelectedIndex(index)}
-            title={!map.comingSoon ? map.startProblem || undefined : undefined}
-            onClick={() => (map.startProblem ? setError(map.startProblem) : onChoose(map.id))}>
-            <ScenarioTilePreview mapId={map.id} comingSoon={map.comingSoon} />
-            <span className="mm-tile-title">{map.name}</span>
-            <span className="mm-tile-players">{formatStateCount(map)} · {formatPlayers(map.recommendedPlayers)}</span>
-            <span className="mm-map-meta">
-              <span>{formatMapSize(map.totalKm2)}</span>
-              {!map.comingSoon && map.startProblem ? <Chip tone="red">Bez nacionalnosti</Chip> : null}
-              {map.outdated ? <Chip tone="red">Zastarjela</Chip> : null}
-              {map.fixedGeography ? <Chip tone="gold" title="Granice, gradovi i rijeke su sa stvarne karte; u editoru se uredjuju cetkom">Stvarna geografija</Chip> : null}
-            </span>
-          </button>
-        ))}
+    <div className="mm-library-grid ng-scenario-grid">
+      <div className="mm-library-column">
+        <ViewState isLoading={isLoading} error={error} hasData={Boolean(maps)} isEmpty={!items.length} onRetry={reload}
+          errorTitle="Katalog scenarija nije učitan" loadingMessage="Učitavanje kataloga…"
+          empty={{ title: 'Katalog je prazan', message: 'Napravi prvu mapu u editoru (Scenariji › Nova mapa).' }}>
+          {() => (
+            <LibraryList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={onActivate}
+              label="Scenariji" renderItem={(map) => <ScenarioRow map={map} isChosen={map.id === selectedId} />} />
+          )}
+        </ViewState>
       </div>
-    </>
+      {selected ? (
+        <GamePanel as="aside" main className="mm-library-detail" aria-label="Izabrani scenarij" aria-live="polite">
+          <WizardScenarioDetail map={selected} isChosen={selected.id === selectedId} onChoose={onActivate} />
+        </GamePanel>
+      ) : null}
+    </div>
   );
 }
 

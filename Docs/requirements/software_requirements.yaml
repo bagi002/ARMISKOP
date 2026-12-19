@@ -4346,6 +4346,10 @@
     promenljivih jedne teme (frontend/src/styles/simulation-un-theme.css) vezane
     za koren .un-page, tako da se paleta menja izmenom nekoliko vrednosti;
     semanticke boje (upozorenje, prekrsaj) ostaju zasebne.
+    Atlas ima glavni izbor oblasti lijevo i precice iz Pregleda. Oblast i
+    potkartica su u URL-u i imaju vezu tab-panel; precica premjesta fokus
+    na otvorenu oblast. Filteri arhive ostaju u URL-u. Pocetno ucitavanje,
+    greska s ponovnim pokusajem i prazna arhiva imaju posebne prikaze.
 
 - id: REQ-SW-209
   name: Nacionalni sastav stanovnistva grada
@@ -10847,6 +10851,7 @@
   status: In Review
   refines: REQ-036
   description: >
+    Izgled i tekst koraka u Atlasu, čuvanje unosa pri povratku i završni pregled uređuje REQ-SW-961.
     /simulations/new je niz ekrana glavnog menija (bez okvira aplikacije):
     1) Mod - iste plocice i dostupnost kao u glavnom meniju (REQ-SW-569).
     Samo izricito izabran SP ili obicni MP moze se poslati iz carobnjaka.
@@ -11960,6 +11965,10 @@
     obligations; contributions -> confederation). Kartice DashCard dobijaju
     izgled panela igre. Podaci i API /finances se ne mijenjaju. Logika:
     stateEconomyViewUi (teme), stateMoneyFlowUi; stil state-economy.css.
+    Atlas pregled povezuje priliv i rashod s knjigom odgovarajuce vrste,
+    saldo s raspodjelom i dug s dugovima i kreditima kada je tema dostupna.
+    Precice i kartice cuvaju povratnu adresu. Clanicama u citanju ostaju
+    dozvoljene teme, a svaka kartica je povezana sa svojim panelom.
 - id: REQ-SW-624
   name: Moja drzava - Vlada (odluke premijera, kabinet, resor)
   status: In Review
@@ -11990,6 +11999,9 @@
     recentDecisions (do 30 rijesenih odluka drzave). government.css i
     government-directive.css koriste samo --ui-* tokene i boju resora iz
     podataka (--gov-color). Logika: governmentCabinetUi.
+    Atlas pregled kabineta vodi od pokazatelja do odluka ili sastava
+    vlade i premjesta tastaturni fokus na odabranu sekciju. Resor ostaje
+    nemodalna fioka, a greska akcije je vidljiva uz sadrzaj fioke.
 
 - id: REQ-SW-625
   name: Moja drzava - Narod, Gradovi, Fabrike, Vojska i Odnosi
@@ -17210,3 +17222,35 @@
     biblioteke se traži poslije spiska partija i njegov pad ne smeta biblioteci. Bez novog API-ja i izmjena
     backenda. Boje samo kroz --ui-* tokene (političke boje karte ostaju iz scenarija), tekst ovih ekrana ima
     dijakritike. Rute /simulations i /maps, /maps/new i /maps/:id/edit se ne mijenjaju.
+
+- id: REQ-SW-961
+  name: Čarobnjak nove igre za samostalni i mrežni tok u Atlasu
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #479 (epik #466). Dopuna REQ-SW-579, REQ-SW-605 i REQ-SW-612 za varijantu Atlas; kod razlike važi ovaj
+    zahtjev. /simulations/new ima korake "Način igre → Scenarij → Države → Pregled" (oznaka koraka i traka sa
+    završenim koracima označenim kvačicom). Način igre: glavne kartice "Samostalna igra" (1 igrač) i "Mrežna igra"
+    (2–8 igrača), svaka sa jednom rečenicom o razlici i oznakom "Beta"; ispod su neaktivni "GM" i "GM multiplayer"
+    sa "Uskoro". Isti nazivi modova važe svuda gdje se mod prikazuje (glavni meni, biblioteka, HUD). ?mode= preskače
+    izbor samo za samostalnu ili mrežnu igru; pauziran GM ili nepoznata vrijednost otvaraju izbor uz poruku koja
+    kaže zašto ("je pauziran" / "ne postoji") i nikad ne biraju GM. Ulaz iz kataloga (?map=, REQ-SW-960) i obična
+    nova igra koriste isti izbor načina igre; izabrani scenarij iz kataloga je naveden ispod koraka i njegov korak
+    se preskače. Scenarij: raspored lista–pregled kao u katalogu (karta samo za izabranu stavku, opis, činjenice,
+    razlog za nedostupan scenarij), "Izaberi scenarij" (Enter ili dvoklik); scenarij u pripremi ili sa problemom
+    šablona ne vodi dalje. Države: samostalna igra ("Izaberi državu koju ćeš voditi") bira jednu državu,
+    konfederaciju ili republiku; mrežna igra ("Dodijeli države igračima") zadržava postojeće uređivanje igrača (ime
+    u FormField, boja, dodavanje i uklanjanje) i dodjelu država, gdje se država bez igrača zove "Vlada države".
+    Budžet države se na kartici prikazuje samo kad ga šablon zadaje. Važeći unos ostaje pri povratku kroz korake:
+    ponovni izbor istog načina igre ili istog scenarija ne briše igrače, dodjelu, ime ni godinu. Promjena scenarija
+    prenosi izbor po imenu države; kad raniji izbor ne postoji u novom scenariju, korak "Države" to objašnjava
+    poimence (i koju je državu igra izabrala umjesto nje). Ime partije i godina prate scenarij samo dok ih igrač nije
+    sam promijenio. Promjena načina igre zadržava igrače koliko mod dozvoljava, vraća dodjelu na početnu i to kaže.
+    Pregled: ime partije i početna godina u FormField-u, a sažetak (jedini glavni panel) prikazuje isti naziv
+    (prazno ime postaje ime scenarija), početnu godinu, način igre, scenarij i dodjelu (samostalna: "Tvoja država";
+    mrežna: igrač i njegove države) kao zahtjev POST /api/simulations. Postojeća validacija i poruke grešaka
+    ostaju; greška polja (ime igrača, početna godina) stoji uz polje, a neuspjelo "Dalje" ili "Kreiraj partiju"
+    fokusira prvo neispravno polje (za dodjelu država prvu kontrolu dodjele). "Kreiraj partiju" koristi busy
+    stanje. Bez novog API-ja i izmjena backenda. Boje samo kroz --ui-* tokene (boje država i igrača ostaju iz
+    podataka), tekst čarobnjaka ima dijakritike. Ruta, prečice (Enter dalje, Esc nazad, strelice na izboru) i
+    ovlašćenja SP/MP/GM se ne mijenjaju.
