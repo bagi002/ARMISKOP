@@ -2453,7 +2453,7 @@ OwnerLegend582 --> AiChip574
 
 ' REQ-SW-583: zauzimanje sjedista
 component "Zauzimanje sjedista (X-Client-Id, claimed_client_id + last_seen_at, 30 s;\nGET seats, POST/DELETE claim, heartbeat uz status; REQ-SW-583)" as SeatClaim583
-component "Izaberi komandanta (kartice igraca, Slobodno / Zauzeto / Ti, Ipak udji)" as SeatPicker583
+component "Izaberi igrača (Slobodno / Zauzeto / Tvoje mjesto, prisustvo,\nPreuzmi mjesto uz potvrdu; REQ-SW-962)" as SeatPicker583
 SeatPicker583 --> SeatClaim583 : HTTP
 MpProvider228 --> SeatClaim583 : heartbeat (status 4 s)
 SeatClaim583 --> DB
@@ -2613,7 +2613,7 @@ FogApi616 --> DB : jedinice, baze, bitke, vlasnici
 MapView335 --> FogUi616 : record.fog
 MapView335 --> MapFocus616
 ' REQ-SW-617: cekaonica partije sa vise igraca
-component "MultiplayerLobby\n(SimulationMultiplayerGate posle izbora sjedista)" as Lobby617
+component "MultiplayerLobby\n(PartyEntry posle izbora sjedista)" as Lobby617
 component "lobbyService + lobbyStatus\n(GET /multiplayer/lobby; svi prisutni,\nrazliciti racunari)" as LobbyApi617
 Lobby617 --> LobbyApi617 : svake 2 s (heartbeat)
 LobbyApi617 --> DB : simulation_players claimed_client_id, last_seen_at
@@ -3832,6 +3832,23 @@ component "Atlas UN navigacija (#485)\n(lijeve oblasti, paneli, URL)" as UnNavig
 UnPage --> UnNavigation485
 UnNavigation485 --> UnResolutionsTab
 
+' REQ-SW-962: izbor igraca i cekaonica prije okvira partije (#480)
+component "SimulationMultiplayerGate\n(iznad GameShell-a: ulaz ili partija)" as Gate962
+component "PartyEntry + PartyEntryFrame (uvijek Atlas)\nucitavanje, greska, SP zauzimanje, izbor igraca, cekaonica" as PartyEntry962
+component "partyEntryUi + useEntryFocus\n(faza ulaza, tekst mjesta i prisustva, fokus pri prelazu)" as EntryUi962
+component "useAutoSeat (SP: zauzmi jednom, greska, ponovi;\nizgubljeno mjesto ceka odluku igraca)" as AutoSeat962
+component "usePolledRecord (spisak mjesta 4 s, cekaonica 2 s;\ngreska zadrzava posljednje stanje)" as Polled962
+Gate962 --> MpProvider228 : ownership, player, lostSeat
+Gate962 --> EntryUi962
+Gate962 --> PartyEntry962 : prije partije
+Gate962 --> GameShell572 : partija
+PartyEntry962 --> SeatPicker583
+PartyEntry962 --> Lobby617
+SeatPicker583 --> Polled962
+Lobby617 --> Polled962
+MpProvider228 --> AutoSeat962
+AutoSeat962 --> SeatClaim583 : claim { force: true }
+
 package "Atlas registri država i gradova (#475)" {
   component "Registri /states i /cities" as AtlasRegisters475
   component "DataTable i oznake pristupa" as AtlasTable475
@@ -3840,4 +3857,7 @@ package "Atlas registri država i gradova (#475)" {
   AtlasRegisters475 --> AtlasUrl475
   AtlasUrl475 --> AtlasTable475
 }
+
+component "Diplomatska pošta i Atlas dosije (#484)" as DiplomacyNavigation484
+DiplomacyNavigation484 --> DiplomacyUi371 : fokus ponude i povratni URL
 @enduml

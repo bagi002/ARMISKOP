@@ -2,6 +2,8 @@
 // Obje varijante su skupovi istih --ui-* tokena; html[data-ui-variant] bira skup, pa je dijele i portali.
 // Na mapi ruta ostaje Atlas, a vojni dijelovi sami nose data-ui-variant="stab" (REQ-SW-955).
 const UI_VARIANTS = ['atlas', 'stab'];
+// Ekran prije okvira partije (REQ-SW-962) zadrzava svoju varijantu bez obzira na putanju.
+let heldVariant = null;
 const STAB_ROUTE = /^\/simulations\/[^/]+\/(?:armies|wars|market)(?:\/|$)/;
 
 function resolveUiVariant(pathname) {
@@ -15,7 +17,17 @@ function setUiVariant(variant, root = document.documentElement) {
 }
 
 function applyUiVariant(pathname, root = document.documentElement) {
-  return setUiVariant(resolveUiVariant(pathname), root);
+  return setUiVariant(heldVariant ?? resolveUiVariant(pathname), root);
 }
 
-export { UI_VARIANTS, applyUiVariant, resolveUiVariant, setUiVariant };
+// Vraca funkciju koja pusta varijantu i vraca onu po trenutnoj putanji.
+function holdUiVariant(variant, root = document.documentElement) {
+  heldVariant = variant;
+  setUiVariant(variant, root);
+  return () => {
+    heldVariant = null;
+    applyUiVariant(globalThis.location?.pathname, root);
+  };
+}
+
+export { UI_VARIANTS, applyUiVariant, holdUiVariant, resolveUiVariant, setUiVariant };

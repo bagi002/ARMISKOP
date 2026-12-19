@@ -7644,6 +7644,9 @@
     zahtjevom). U multiplayeru se dugmad ne prikazuju. Dopuna REQ-SW-576: u
     partiji sa igracima dugmad vidi vlasnik drzave (primalac odgovara,
     posiljalac povlaci, strana saveza najavljuje raskid); GM sve kao ranije.
+    Atlas tabovi diplomatije povezani su sa panelima. Dosije iz kartica
+    i matrice nosi povratak na prethodnu sekciju i izabranu drzavu. Savez
+    sa najavljenim raskidom prikazuje taj status dok je jos aktivan.
 
 - id: REQ-SW-372
   name: Vijesti hronike o diplomatiji
@@ -10908,6 +10911,7 @@
     kreiranju njegova drzava nema nijedan AI mandat. Dugme spremnosti u
     partijama sa vise igraca i "Zavrsi potez" dijele logiku (useReadyToggle).
     Dopuna REQ-SW-583: automatsko sjediste se zauzima i na backendu (force).
+    Greška zauzimanja i mjesto koje je preuzeo drugi računar: REQ-SW-962.
 
 - id: REQ-SW-581
   name: GM multiplayer - regresija i oznaka igraca uz drzavu
@@ -10945,7 +10949,7 @@
     ima (buildOwnerLegend); uz svaku drzavu stoji cip vlasnika (REQ-SW-581).
 
 - id: REQ-SW-583
-  name: Zauzimanje sjedista na LAN-u i ekran "Izaberi komandanta"
+  name: Zauzimanje sjedista na LAN-u i ekran "Izaberi igrača"
   status: In Review
   refines: REQ-036
   description: >
@@ -10962,10 +10966,9 @@
     stanja partije (svake 4 s) je heartbeat: obnavlja moje zauzimanje, zauzima
     slobodno sjediste izabranog igraca i javlja seat.state; kada je 'busy'
     (drugi racunar je preuzeo sjediste), klijent napusta sjediste i prikazuje
-    poruku. Izbor sjedista je ekran "Izaberi komandanta" u stilu glavnog menija:
-    kartice igraca (boja, ime, drzave) sa oznakom Slobodno / Zauzeto (aktivan
-    prije X s) / Ti, strelice biraju, Enter zauzima, a zauzeto sjediste trazi
-    potvrdu "Ipak udji" (ConfirmDialog). "Promijeni igrača" u
+    poruku. Izbor sjedista je ekran "Izaberi igrača" prije okvira partije
+    (izgled, stanja i poruke: REQ-SW-962): strelice biraju, Enter zauzima, a
+    zauzeto sjediste trazi potvrdu "Preuzmi mjesto" (ConfirmDialog). "Promijeni igrača" u
     meniju pauze oslobadja sjediste (REQ-SW-954). Mutacije igraca se i dalje ne vezuju za clientId (LAN povjerenje).
 
 - id: REQ-SW-584
@@ -11817,6 +11820,7 @@
     igraci posle kratke pauze (1,5 s) ulaze u simulaciju. Ulazak se pamti
     dok je stranica otvorena (navigacija unutar partije ne vraca u
     cekaonicu), a osvjezavanje ili "Nastavi" ponovo prolazi kroz cekaonicu.
+    Izgled, prisustvo i fokus pri prelazu: REQ-SW-962.
     Single player ulazi odmah. Iz cekaonice igrac moze promijeniti sjediste
     ili ucitati drugu partiju. Logika: shared/game/lobbyStatus.js,
     lobbyService.js, MultiplayerLobby.jsx. Spectator i host-GM alati
@@ -12741,6 +12745,9 @@
     vraca incomingMail[]. Stavka "Diplomatske ponude" otvara taj red, a
     pojedinacan red svoju ponudu (REQ-SW-954), umjesto odlaska na Diplomatiju. Depese/pisma (pending decisions) i dalje
     iskaču preko DispatchTray DecisionDossier (REQ-SW-575).
+    Odvojena akcija iz dosijea otvara Ponude u Diplomatiji i postavlja
+    fokus na odgovarajucu ponudu sporazuma ili ujedinjenja. Ako je ponuda
+    u medjuvremenu rijesena, panel prikazuje da vise nije na cekanju.
 
 - id: REQ-SW-662
   name: Igrac-clanica predlaze uslove KF svake 2 godine
@@ -17273,3 +17280,30 @@
     prikazu Države, gdje km² dolazi iz territoryKm2. Ako cellKm2 nedostaje ili nije pozitivan broj (stare mape),
     koristi se podrazumijevana površina ćelije MAP_CELL_KM2, bez NaN i bez pražnjenja legende. Nacionalnosti bez
     ćelija se ne prikazuju. Prikazi Države i Konfederacije se ne mijenjaju.
+
+- id: REQ-SW-962
+  name: Izbor igrača i čekaonica prije okvira partije u Atlasu
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #480 (epik #466). Dopuna REQ-SW-580, REQ-SW-583 i REQ-SW-617; kod razlike važi ovaj zahtjev. Okvir partije
+    (HUD, komandna traka, pauza, hronika, tutorijal) se montira tek kad igrač ima mjesto i kad je čekaonica prošla.
+    Prije toga se vidi samostalan ekran ulaza sa imenom partije i načinom igre, uvijek u varijanti Atlas, i kad link
+    vodi na vojske, ratove ili market; po ulasku važi varijanta putanje. Isti ulaz važi za običnu mrežnu igru i
+    sačuvane GM mrežne partije; GM partija bez mjesta ulazi čim se učita.
+    "Izaberi igrača" za svako mjesto odvojeno prikazuje ime i boju igrača, sve države koje vodi, stanje mjesta,
+    prisustvo na mreži i radnju: "Slobodno" (nije na mreži; "Uđi"), "Zauzeto" (na mreži na drugom računaru, vrijeme
+    posljednjeg javljanja; "Preuzmi mjesto" uz potvrdu) i "Tvoje mjesto" (na ovom računaru; "Nastavi"). Igrač bez
+    države ima objašnjenje i može ući kao posmatrač, jer partija čeka da sva mjesta budu popunjena. Kad drugi računar
+    preuzme mjesto, igrač se vraća na izbor sa porukom koje je mjesto izgubio. Neuspio ulazak i neučitan spisak
+    imaju poruku i "Pokušaj ponovo". Prvo je izabrano mjesto koje ovaj računar već drži, a periodična provjera ne
+    pomjera fokus.
+    "Čekaonica" piše koga igraš, "Prisutni 2 od 4", imena igrača koji se čekaju i za svakog "Na mreži" ili "Čeka se"
+    (moj red ima "Ti"), zatim uputstvo za ulazak sa iste mreže sa adresom igre. Prisustvo se ne zove spremnost, a ekran
+    kaže da se spremnost za potez potvrđuje u partiji (REQ-SW-953). Prekid veze zadržava posljednje stanje uz
+    upozorenje. Kad su svi prisutni, ulazak je automatski poslije postojeće provjere. Fokus ide na naslov ekrana koji
+    traži odluku, a poslije čekaonice ili oporavka na sadržaj partije; automatski ulazak ga ne pomjera.
+    Samostalna igra sama zauzima jedino mjesto uz "Učitavamo tvoju državu…". Ako zauzimanje ne uspije, piše razlog i
+    "Pokušaj ponovo". Ako partiju preuzme drugi računar, mjesto se ne otima nazad samo, nego igrač bira "Preuzmi
+    mjesto". Partija koja se ne učita ima grešku sa "Pokušaj ponovo" i put do "Učitaj drugu partiju". "Promijeni
+    igrača" iz pauze i čekaonice oslobađa mjesto i vodi na izbor. Pravila zauzimanja i API na backendu se ne mijenjaju.
