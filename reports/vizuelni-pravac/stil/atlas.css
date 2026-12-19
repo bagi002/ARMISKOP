@@ -1,0 +1,55 @@
+/* Terenski atlas: okvir, traka i Središte, u sadašnjim bojama igre. Državna marka (marka.css) mijenja boje, slova i crteže. */
+[data-pravac="atlas"] {
+  --okvir: #182422; --plocha: #233330; --uzdignuto: #2f433e; --tekst: #ede6d7; --tih: #b5c2b4; --linija: #3f524c; --ivica: #8b9c90;
+  --akcija: #d9b978; --akcija-jaca: #ebcf97; --na-akciji: #182422; --paznja: #e6b052; --los: #f09a8e; --dobar: #8fd0a4; --fokus: #abd3e4;
+}
+[data-pravac="atlas"] #igra { display: grid; grid-template-rows: 58px auto minmax(0, 1fr); }
+[data-pravac="atlas"] #igra:not(:has(.podtraka)) { grid-template-rows: 58px minmax(0, 1fr); }
+[data-pravac="atlas"] main { min-height: 0; }
+[data-pravac="atlas"] main > * { height: 100%; }
+[data-pravac="atlas"] .traka { display: flex; align-items: stretch; gap: 22px; padding: 0 16px 0 20px; background: var(--okvir); border-bottom: 1px solid var(--linija); }
+[data-pravac="atlas"] .partija { align-self: center; line-height: 1.25; white-space: nowrap; }
+[data-pravac="atlas"] .partija strong { display: block; font: 600 18px/1.2 "Source Serif 4", Georgia, serif; }
+[data-pravac="atlas"] .partija span, [data-pravac="atlas"] .stanje dt { color: var(--tih); font-size: 13px; }
+[data-pravac="atlas"] .ulazi { display: flex; }
+[data-pravac="atlas"] .ulaz-grupa { position: relative; display: flex; }
+[data-pravac="atlas"] .ulaz { display: flex; align-items: center; gap: 4px; padding: 0 14px; font-size: 16px; font-weight: 600; }
+[data-pravac="atlas"] .ulaz:hover, [data-pravac="atlas"] .ulaz[aria-expanded="true"] { background: var(--plocha); }
+[data-pravac="atlas"] .ulaz[aria-current] { color: var(--akcija); box-shadow: inset 0 -3px var(--akcija); }
+[data-pravac="atlas"] .ulaz .ikona { width: 15px; height: 15px; }
+[data-pravac="atlas"] .odredista { position: absolute; top: 100%; left: 0; z-index: 5; min-width: 210px; padding: 6px; background: var(--uzdignuto); border: 1px solid var(--ivica); box-shadow: 0 14px 30px rgb(0 0 0 / .45); }
+[data-pravac="atlas"] .stavka { display: block; width: 100%; padding: 8px 12px; font-size: 16px; }
+[data-pravac="atlas"] .stavka:hover { background: var(--plocha); }
+[data-pravac="atlas"] .stavka[aria-current] { color: var(--akcija); font-weight: 700; }
+[data-pravac="atlas"] .stanje { display: flex; gap: 22px; margin-left: auto; align-items: center; white-space: nowrap; line-height: 1.3; }
+[data-pravac="atlas"] .stanje dd { font-weight: 650; }
+[data-pravac="atlas"] .komande { display: flex; align-items: center; gap: 8px; }
+[data-pravac="atlas"] .depese { width: auto; padding: 0 9px; gap: 6px; }
+[data-pravac="atlas"] .podtraka { display: flex; align-items: center; gap: 18px; height: 42px; padding: 0 20px; background: var(--plocha); border-bottom: 1px solid var(--linija); }
+[data-pravac="atlas"] .vlasnik { display: flex; align-items: center; gap: 8px; font-weight: 700; white-space: nowrap; }
+[data-pravac="atlas"] .podtraka nav { display: flex; height: 100%; }
+[data-pravac="atlas"] .podulaz { padding: 0 12px; color: var(--tih); }
+[data-pravac="atlas"] .podulaz:hover { color: var(--tekst); }
+[data-pravac="atlas"] .podulaz[aria-current] { color: var(--tekst); font-weight: 700; box-shadow: inset 0 -3px var(--akcija); }
+[data-pravac="atlas"] .podtraka > .tiho { margin-left: auto; color: var(--tekst); }
+
+[data-pravac="atlas"] .srediste { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 408px; }
+[data-pravac="atlas"] .teren { min-height: 0; overflow: hidden; }
+[data-pravac="atlas"] .teren img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 55% 55%; }
+.red-odluka { display: flex; flex-direction: column; padding: 18px 22px 16px; background: var(--plocha); border-left: 1px solid var(--linija); overflow-y: auto; }
+.red-odluka h2 { display: flex; justify-content: space-between; align-items: baseline; font-size: 22px; line-height: 1.2; }
+.red-odluka h2 span { font-size: 15px; color: var(--tih); font-weight: 500; }
+.red-odluka h3 { margin-top: 14px; padding-bottom: 4px; font-size: 14px; font-weight: 600; color: var(--tih); border-bottom: 1px solid var(--linija); }
+.red-odluka h3.hitno { color: var(--los); }
+.red-odluka li { border-bottom: 1px solid var(--linija); }
+.prva { padding: 10px 0 14px; }
+.prva strong { font-size: 17px; }
+.prva p { color: var(--tih); margin: 2px 0 11px; }
+.predmet { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: calc(100% + 20px); margin: 0 -10px; padding: 8px 10px; line-height: 1.3; }
+.predmet strong { display: block; font-size: 16px; font-weight: 650; }
+.predmet small { font-size: 14px; color: var(--tih); }
+.predmet .ikona { color: var(--tih); }
+.predmet:hover { background: var(--uzdignuto); }
+[data-pravac="atlas"] .teren { position: relative; }
+.vijesti { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: 14px; padding: 9px 20px; background: var(--plocha); }
+.vijesti h3 { font-size: 15px; white-space: nowrap; }

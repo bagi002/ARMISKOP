@@ -2290,6 +2290,7 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
 - `shared/economy/` - zajednicka pravila gradova, stanovnistva, infrastrukture i fabrika (backend + frontend)
 - `Docs/requirements/` - high-level i softverski requirements
 - `Docs/architecture/` - block, runtime i class dijagrami (PUML)
+- `Docs/stil/komandni-sto.md` - usvojena pravila izgleda igre (Komandni sto)
 - `Automation/` - alati za dokumentaciju (AI ne menja)
 
 ## Setup

@@ -18494,3 +18494,14 @@
     Vojske, pa se pregled nalazi bez skrolovanja ispod rang liste. Period se
     na toj kartici ne prikazuje, jer pregled ne zavisi od izabranog perioda.
     Na Pregledu isti panel ostaje, odmah ispod "Ko vodi".
+
+- id: REQ-SW-1283
+  name: Pravila stila Komandni sto i postepeni prelazak ekrana
+  status: Draft
+  refines: REQ-002
+  description: >
+    Issue #624. Usvojeni stil je opisan u Docs/stil/komandni-sto.md: uloge boja, slojevi, slova, dijelovi, rasporedi
+    i provjera prije PR-a. Novi i preuređeni ekrani Samostalne i Mrežne igre rade se po tom dokumentu. Ekran na
+    1366 × 768 nema skrol cijele stranice, a glavna radnja je u prvom prikazu. Prenos tokena, fonta Barlow Condensed
+    i zajedničkih komponenti u frontend radi #625, a ekrane prenose tiketi iz #623. Ekran koji još nije prešao ostaje
+    na varijantama Atlas i Štab (REQ-SW-951), a stari i novi stil se ne miješaju na istom ekranu.
