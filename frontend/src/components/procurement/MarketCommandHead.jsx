@@ -4,7 +4,7 @@ import { FormField, GameButton } from '../ui';
 // Zaglavlje vojnog marketa u varijanti Štab (REQ-SW-1050, obrazac spiska vojski iz REQ-SW-957): naslov bez imena
 // partije (ono je u HUD-u), izbor države kupca i radnje desno, a činjenice kupca u jednom redu ispod
 // (budžet, obaveze narednih 8 poteza, slobodno, dospjelo i zabrana UN-a; REQ-SW-160, REQ-SW-163).
-function MarketCommandHead({ simulationId, buyers, buyerStateId, buyer, openNegotiations, onBuyerChange, onOpenNegotiations }) {
+function MarketCommandHead({ simulationId, buyers, buyerStateId, buyer, isLoading = false, openNegotiations, onBuyerChange, onOpenNegotiations }) {
   const facts = buildBuyerFacts(buyer);
   return (
     <header className="market-head">
@@ -34,7 +34,11 @@ function MarketCommandHead({ simulationId, buyers, buyerStateId, buyer, openNego
             </div>
           ))}
         </dl>
-      ) : <p className="ui-muted market-head-hint">Izaberi državu kupca da bi naručivao i raspisivao tendere. Bez kupca market je samo pregled.</p>}
+      ) : (
+        <p className="ui-muted market-head-hint">
+          {isLoading && buyerStateId ? 'Učitavanje podataka kupca…' : 'Izaberi državu kupca da bi naručivao i raspisivao tendere. Bez kupca market je samo pregled.'}
+        </p>
+      )}
     </header>
   );
 }

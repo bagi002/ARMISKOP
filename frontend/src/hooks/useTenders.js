@@ -1,50 +1,36 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { awardTender, cancelTender, createTender, fetchTenders } from '../api/simulationProcurementApi';
 import { useConfirm } from '../components/ui';
+import useOwnedRecord from './useOwnedRecord';
+
+const NO_TENDERS = Object.freeze([]);
+const IDLE_ACTION = Object.freeze({ busyKey: '', error: '', failedKey: '' });
 
 // Tenderi izabrane drzave: lista, raspisivanje, izbor ponude i otkaz (REQ-SW-287..289, REQ-SW-292).
 // REQ-SW-1052: učitavanje (isLoading, loadError) je odvojeno od greške radnje (error, failedKey: koja radnja nije
 // uspjela), pa greška raspisivanja stoji uz formu, a greška izbora ili otkaza uz detalj tendera. Otkaz traži potvrdu.
+// REQ-SW-1203: lista i stanje radnje pripadaju kupcu koji ih je pokrenuo; poslije promjene kupca se ne vide pod novim.
 function useTenders(simulationId, stateId, onChanged) {
   const confirm = useConfirm();
-  const [tenders, setTenders] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-  const [error, setError] = useState('');
-  const [failedKey, setFailedKey] = useState('');
-  const [busyKey, setBusyKey] = useState('');
-
-  const reload = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      setLoadError('');
-      setTenders((await fetchTenders(simulationId, stateId ? { stateId } : {})) ?? []);
-    } catch (fetchError) {
-      setLoadError(fetchError.message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [simulationId, stateId]);
-
-  useEffect(() => {
-    reload();
-  }, [reload]);
+  const owner = `${simulationId}:${stateId || ''}`;
+  const { data, isLoading, error: loadError, reload } = useOwnedRecord(
+    () => fetchTenders(simulationId, stateId ? { stateId } : {}), owner
+  );
+  const [actions, setActions] = useState({});
+  const { busyKey, error, failedKey } = actions[owner] ?? IDLE_ACTION;
 
   const run = async (key, action) => {
-    setBusyKey(key);
-    setError('');
-    setFailedKey('');
+    const setAction = (changes) => setActions((previous) => ({ ...previous, [owner]: { ...IDLE_ACTION, ...changes } }));
+    setAction({ busyKey: key });
     try {
       const result = await action();
       await reload();
       if (onChanged) await onChanged();
+      setAction({});
       return result ?? true;
     } catch (actionError) {
-      setError(actionError.message);
-      setFailedKey(key.split(':')[0]);
+      setAction({ error: actionError.message, failedKey: key.split(':')[0] });
       return null;
-    } finally {
-      setBusyKey('');
     }
   };
 
@@ -60,7 +46,7 @@ function useTenders(simulationId, stateId, onChanged) {
   };
 
   return {
-    tenders,
+    tenders: data ?? NO_TENDERS,
     isLoading,
     loadError,
     error,

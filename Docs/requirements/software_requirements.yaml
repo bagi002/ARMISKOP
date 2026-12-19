@@ -17801,6 +17801,19 @@
     koristi istu formu i detalj sa istim stanjima. Automatski izbor na kraju poteza, ocjena i rangiranje ponuda se
     ne mijenjaju.
 
+- id: REQ-SW-1203
+  name: Podaci i radnje marketa pripadaju kupcu za kojeg su nastali
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #576. Dopuna REQ-SW-1050 i REQ-SW-1052. Tenderi, ponude, pregovori, činjenice kupca i ugovori vojske vezani su za
+    partiju i kupca (odnosno vojsku) koji ih je učitao (useOwnedRecord): poslije promjene kupca stari podaci se odmah
+    sklanjaju i stoji stanje učitavanja, a važi samo odgovor na posljednji zahtjev. Osvježavanje istog kupca i dalje
+    ostavlja prikaz. Spisak kupaca ostaje dostupan i dok se novi kupac učitava ili kada učitavanje ne uspije. Promjena
+    kupca zatvara formu tendera, odbacuje njen nacrt, izbor vojske i izabrani tender i zatvara otvoren zahtjev ili
+    pregovor. Stanje radnje (u toku, greška) pamti se po kupcu: ishod radnje za prethodnog kupca ne mijenja prikaz novog,
+    a vidi se poslije povratka. Filteri i pretraga ponuda i pregovora preživljavaju promjenu kupca.
+
 - id: REQ-SW-1140
   name: Pravilo vidljivosti vlade u egzilu za igrača
   status: In Review

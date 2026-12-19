@@ -3936,6 +3936,9 @@ component "MarketNegotiationsTab + NegotiationPanel\n(filter Otvoreni / Zatvoren
 component "ProcurementDetailHead\n(zajednicko zaglavlje: ponuda, tender, pregovor)" as DetailHead1050
 component "marketScreenUi + marketFormValidation + useInvalidFocus\n(cinjenice, statusi, filteri; pragovi kao na serveru, fokus na gresku)" as MarketUi1050
 component "useTenders\n(ucitavanje odvojeno od greske radnje, otkaz uz potvrdu)" as UseTenders1052
+component "useOwnedRecord\n(podatak vezan za kupca ili vojsku, vazi samo\nposljednji odgovor; REQ-SW-1203)" as OwnedRecord1203
+UseTenders1052 --> OwnedRecord1203
+MarketPage1050 --> OwnedRecord1203 : useProcurementMarket
 MarketPage1050 --> MarketView1050
 MarketView1050 --> Tenders1052
 MarketView1050 --> Negotiations1050
