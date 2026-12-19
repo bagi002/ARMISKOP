@@ -6335,6 +6335,11 @@ View457 -> Panel457 : otvori sazetak, fokus na panel
 Player457 -> Panel457 : Esc
 Panel457 --> Toolbar457 : zatvori panel, fokus nazad na "Pronađi"
 Player457 -> Finder457 : Esc (dok je lista otvorena) zatvara samo pretragu
+== Povratak na mapu sa posljednjom kamerom (REQ-SW-1204, #577) ==
+Player457 -> View457 : pomjera ili zumira mapu (ref kamere, bez novog iscrtavanja panela)
+Player457 -> Panel457 : miš ili fokus na "Otvori grad" / "Otvori državu"
+Panel457 -> View457 : resolveReturnTo() -> writeMapContext(izbor, sloj, posljednja kamera)
+Panel457 --> Player457 : dosije sa ?from= koji vraća isti izbor, sloj i kameru
 
 
 == REQ-SW-957: spisak i detalj vojske u varijanti Stab ==

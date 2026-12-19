@@ -10722,6 +10722,11 @@ class UseMapViewPreferences586 <<hook>> {
 class SimulationMapView586 <<React>> {
   CanvasMapFrame + MapToolbar + MapLegend + MapEntityFinder + MapSelectionPanel | MapUnitPanel | MapAirBasePanel
 }
+class MapSelectionPanel1204 <<React>> {
+  +resolveReturnTo(): povratna adresa sa posljednjom kamerom
+  onPointerEnter / onFocus osvjezava link; onClick vodi sa trenutnom kamerom
+}
+SimulationMapView586 --> MapSelectionPanel1204 : REQ-SW-1204
 class MapDetailPanel955 <<React>> {
   zaglavlje (oznaka, naslov, vrsta, Esc) + sadrzaj; military -> data-ui-variant="stab"
   koriste MapSelectionPanel, MapUnitPanel, MapAirBasePanel
