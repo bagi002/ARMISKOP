@@ -2984,6 +2984,9 @@ component "simulation_state_goal_schedules" as StateGoalsSched704
 component "stateGoalScheduleService\n(godisnja zamjena AI)" as StateGoalsSchedSvc704
 component "formStateGoalService\n(found/fund/uprising; vise vlada u egzilu\npo prioritetu cilja, REQ-SW-950)" as FormStateKin705
 component "kinGovernmentService\n(REQ-SW-649)" as KinGov649
+component "scenarioExileAiGate + scenarioExileConsent\n(Balkanika AI pravila egzila, REQ-SW-1279)" as ScenarioExileGate1279
+FormStateKin705 --> ScenarioExileGate1279 : isActionAllowed
+ScenarioExileGate1279 ..> UnitFormation831 : odbija prerane zahtjeve (AI)
 component "nationalGoalPolicy\n(GOAL_LEAN bias)" as StateGoalsBias686
 component "foreign / premier / defense\n(soft lean; premier.war umanjuje napetost prema zasticenom bloku)" as StateGoalsAi686
 component "GM government panel\n(nationalGoals)" as StateGoalsGm686

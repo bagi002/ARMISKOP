@@ -16,6 +16,7 @@ import { assertHostCandidate, listHostCandidates } from '../kinSupport/kinHostCa
 import { listAiControlledStateIds, usesAiStates } from '../multiplayer/aiStateControl.js';
 import { loadUprisingContext } from '../simulationUprisingService.js';
 import { refreshCompletedGoals } from './nationalGoalBiasService.js';
+import { loadExileActionFilter } from '../exile/scenarioExileAiGate.js';
 
 // AI potjera form_state / protect_kin preko kin vlade u egzilu (REQ-SW-705).
 // Jedna akcija po drzavi po potezu; igrac-kontrolisane drzave se preskacu.
@@ -93,7 +94,13 @@ async function planForState(simulationId, stateId) {
   const foreignBalance = finance?.foreignBalance ?? 0;
   const foreignMandatory = finance?.foreignMandatory ?? 0;
   const movements = await loadExileMovements(simulationId, stateId, situation, goals);
+  // Scenarijska AI pravila (REQ-SW-1279): finansiranje i ustanak samo kada scenario dozvoljava.
+  const hostIds = [
+    ...goals.filter((goal) => goal.kind === 'form_state').map((goal) => goal.params?.hostStateId),
+    ...movements.flatMap((movement) => [movement.hostStateId, ...movement.uprisingTargets.map((target) => target.stateId)])
+  ];
   return planFormStateKinAction({
+    isActionAllowed: await loadExileActionFilter(simulationId, stateId, hostIds, ['fund', 'uprising']),
     goals,
     stateNameKeys: await loadStateNameKeys(simulationId),
     foundBlocker: situation.foundBlocker,

@@ -13747,6 +13747,34 @@
     (FORM_STATE_HOST_DESIRE); unutar mirne federacije AI ceka. Nizi prag
     ustanka prosljedjuje se servisu interno (ne iz API tijela).
 
+- id: REQ-SW-1279
+  name: Balkanika - scenarijska AI pravila za vlade u egzilu (Srbija, Hrvatska, Albanija)
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #652. U scenariju Balkanika (balkan-1950; prepoznaju se i stare
+    partije sa mapom Balkan 1950 / Balkan 1960) AI matična država poštuje
+    dodatne uslove za vlade u egzilu u drugoj republici. Uslovi važe samo kad
+    državom pokroviteljem upravlja AI; igrač nema ograničenja. Države se
+    prepoznaju po imenu sa starta (simulation_state_name_schedules), a
+    pravila su mala tabela u shared/government/scenarioExileAiRules.js.
+    Srbija (domaćini Hrvatska i BiH: RSK, RS) i Hrvatska (domaćin BiH:
+    Herceg-Bosna): (1) osnivanje, finansiranje i sponzorisani ustanak (koji
+    plaća vladu) tek kad je pokrovitelj sam izašao iz federacije; (2)
+    odobrenje formiranja jedinica tek kad je domaćin proglasio nezavisnost
+    (postoji zapis u simulation_independence_crises ili je već van
+    federacije); (3) odobrenje ustanka tek kad je domaćin van federacije i na
+    njegovoj teritoriji nema jedinica vojske federacije (JNA). Albanija
+    (domaćin Srbija ili federacija: Kosovo): (1) finansiranje i osnivanje tek
+    kad je počeo raspad federacije (neka republika je izašla ili proglasila
+    nezavisnost); (2) jedinice najmanje 3 godine, (3) ustanak najmanje 5
+    godina poslije formiranja krnje federacije (prva promjena imena federacije
+    u ime iz stavke federation_rump nameSchedule-a, npr. SR Jugoslavija; bez
+    tog zapisa uslov nije ispunjen). AI planer form_state preskače zabranjene
+    radnje i bira dozvoljenu; ministar spoljnih poslova AI matične države
+    odbija zahtjev za jedinicu ili ustanak sa razlogom "scenario: ...".
+    Ostali scenariji i ekonomska pravila se ne mijenjaju.
+
 - id: REQ-SW-706
   name: Ko vodi novu vladu u egzilu (AI ili prelazak igraca)
   status: In Review
