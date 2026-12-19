@@ -6714,8 +6714,13 @@ class EducationDirectoryUi488 <<UI module>> {
   +clearEducationFilters(params, kind)
   +describeActiveFilters(entries)
   +educationCountLabel(shown, total, nouns)
-  +universityCityPath(simulationId, university, returnTo)
+  +universityCityPath(simulationId, university, returnTo, selection)
 }
+class UseUniversityLinks1194 <<hook>> {
+  +canOpen(university) : ownsCityState
+  +cityHref(university), universityHref(university)
+}
+UseUniversityLinks1194 --> EducationDirectoryUi488
 class EducationFilterStatus488 <<React>> {
   +countLabel
   +activeFilters
@@ -6740,6 +6745,7 @@ SimulationEducationController244 --> UniversityWorldService254 : GET /universiti
 UniversityWorldService254 --> SimulationUniversityRepository244
 UniversityWorldService254 --> UniversityPolicy244
 SimulationUniversitiesPage254 --> UniversitiesWorldTable254
+UniversitiesWorldTable254 --> UseUniversityLinks1194
 SimulationUniversitiesPage254 --> UniversityWorldFilters254
 UniversitiesWorldTable254 ..> SimulationCityPage : ?tab=universities&university=id
 StateEducationCard250 ..> SimulationUniversitiesPage254 : ?state=id
@@ -9905,6 +9911,7 @@ class CityReturnPath511 <<module>> {
   +withReturnPath(href, returnTo)
   +buildCitiesReturnPath(pathname, searchParams)
   +resolveStateReturnPath(searchParams, simulationId, stateId, cityId)
+  +resolveDirectoryBackLink(searchParams, simulationId) : directory, to, label (REQ-SW-1194)
 }
 class ConfederationViewContext511 <<context>> {
   +CityReturnProvider({ returnTo })

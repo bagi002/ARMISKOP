@@ -57,9 +57,10 @@ function educationCountLabel(shown, total, nouns) {
   return shown === total ? `${total} ${countNoun(total, nouns)}` : `${shown} od ${total} ${countNoun(total, nouns)}`;
 }
 
-function universityCityPath(simulationId, university, returnTo) {
-  const selection = new URLSearchParams({ tab: 'universities', university: String(university.id) });
-  return withReturnPath(`/simulations/${simulationId}/cities/${university.cityId}?${selection}`, returnTo);
+// Dosije grada u kojem je univerzitet; bez `selection` otvara karticu i izbor tog univerziteta.
+function universityCityPath(simulationId, university, returnTo, selection = { tab: 'universities', university: String(university.id) }) {
+  const query = new URLSearchParams(selection).toString();
+  return withReturnPath(`/simulations/${simulationId}/cities/${university.cityId}${query ? `?${query}` : ''}`, returnTo);
 }
 
 export {

@@ -99,7 +99,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   EmptyState, FillBar/SegmentFillBar SVG trake, dosije inzenjera DossierHeader, indeks znanja StatTile+SVG, NationalityCard GamePanel)
 - Imenici univerziteta i inženjera u Atlasu (REQ-SW-1070..1074): pretraga, filteri i sortiranje su u adresi, red stanja pokazuje
   broj i aktivne filtere uz „Poništi filtere“, a tabela i kartice dijele isto sortiranje. Univerzitet otvoren iz imenika
-  ima „Nazad na univerzitete“ u dosijeu grada.
+  ima „Nazad na univerzitete“ u zaglavlju dosijea grada. Tuđi univerziteti su označeni sa „Samo pregled“ (REQ-SW-1194).
 - **Statistika i hronika u Atlasu** (REQ-SW-1080, REQ-SW-1081): kartica, period, država i pokazatelj statistike su u
   adresi (`?tab=`, `?period=`, `?state=`, `?metric=`). Svaki grafikon ima jedinicu, stalnu legendu sa vrijednostima, izbor
   poteza strelicama (Home/End, Esc briše izbor) i prekidač „Tabela po potezima“ za preciznu usporedbu. Hronika čuva

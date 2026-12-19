@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { citiesPath, statePath } from '../utils/cityEconomyUi';
 import { resolveMapReturnPath } from '../utils/mapReturnContext';
-import { resolveDirectoryReturnPath, resolvePeopleReturnPath, resolveStateReturnPath } from '../utils/cityReturnPath';
+import { resolveDirectoryBackLink, resolvePeopleReturnPath, resolveStateReturnPath } from '../utils/cityReturnPath';
 import { buildCityKpis } from '../utils/cityPageUi';
 import { occupationBadgeLabel, occupationTitle } from '../utils/cityOccupationUi';
 import { resolveStateColor, resolveStateInitials } from '../utils/stateOverviewUi';
@@ -78,12 +78,16 @@ function CityHeader({ simulationId, simulationName, city, confederation = null, 
   );
   const peoplePath = resolvePeopleReturnPath(searchParams, simulationId, city.stateId)
     ?? (confederation ? resolvePeopleReturnPath(searchParams, simulationId, confederation.id) : null);
+  // Registar iz kojeg je grad otvoren: gradovi na svom linku, univerziteti i fabrike kao zaseban povratak (REQ-SW-1194).
+  const backLink = resolveDirectoryBackLink(searchParams, simulationId);
+  const fromCities = backLink?.directory === 'cities';
   const links = (
     <>
+      {backLink && !fromCities ? <Link to={backLink.to}>{backLink.label}</Link> : null}
       {peoplePath ? <Link to={peoplePath}>Nazad na Narod</Link> : null}
       <Link to={stateCitiesPath}>Država</Link>
       {confederationPath ? <Link to={confederationPath}>Konfederacija</Link> : null}
-      <Link to={resolveDirectoryReturnPath(searchParams, simulationId, 'cities') ?? citiesPath(simulationId)}>Gradovi</Link>
+      <Link to={fromCities ? backLink.to : citiesPath(simulationId)}>Gradovi</Link>
       <Link to={resolveMapReturnPath(searchParams, simulationId) ?? `/simulations/${simulationId}/map`}>Mapa</Link>
     </>
   );

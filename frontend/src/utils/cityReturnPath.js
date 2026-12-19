@@ -33,10 +33,21 @@ function resolveDirectoryReturnPath(searchParams, simulationId, directory) {
   return value === path || value?.startsWith(`${path}?`) ? value : null;
 }
 
+const DIRECTORY_BACK_LABELS = { universities: 'Nazad na univerzitete', factories: 'Nazad na fabrike', cities: 'Nazad na gradove' };
+
+// Registar iz kojeg je grad otvoren, sa istim filterima: { directory, to, label } ili null (REQ-SW-1194).
+function resolveDirectoryBackLink(searchParams, simulationId) {
+  for (const [directory, label] of Object.entries(DIRECTORY_BACK_LABELS)) {
+    const to = resolveDirectoryReturnPath(searchParams, simulationId, directory);
+    if (to) return { directory, to, label };
+  }
+  return null;
+}
+
 function resolvePeopleReturnPath(searchParams, simulationId, stateId) {
   const value = searchParams.get(RETURN_PARAM);
   const prefix = `/simulations/${simulationId}/states/${stateId}?`;
   return value?.startsWith(prefix) && new URLSearchParams(value.slice(prefix.length)).get('tab') === 'people' ? value : null;
 }
 
-export { resolvePeopleReturnPath, resolveDirectoryReturnPath, RETURN_PARAM, buildCitiesReturnPath, resolveStateReturnPath, withReturnPath };
+export { resolvePeopleReturnPath, resolveDirectoryBackLink, resolveDirectoryReturnPath, RETURN_PARAM, buildCitiesReturnPath, resolveStateReturnPath, withReturnPath };

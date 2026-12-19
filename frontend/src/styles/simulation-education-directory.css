@@ -97,8 +97,8 @@
   transition: border-color 0.12s ease;
 }
 
-.university-world-card:hover,
-.university-world-card:focus-visible { border-color: var(--skill-color, var(--ui-green)); }
+a.university-world-card:hover,
+a.university-world-card:focus-visible { border-color: var(--skill-color, var(--ui-green)); }
 .university-world-card.closed { opacity: 0.6; border-top-color: var(--ui-red); }
 
 .university-card-head { display: flex; align-items: center; gap: 0.6rem; }

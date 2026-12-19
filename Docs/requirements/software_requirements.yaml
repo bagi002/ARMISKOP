@@ -12264,7 +12264,19 @@
     Issue #488. Ime univerziteta i grad u imeniku (tabela i kartice) otvaraju dosije grada sa ?from= adresom
     imenika sa filterima. Kartica "Univerziteti" u dosijeu grada tada nudi "Nazad na univerzitete" na tu adresu,
     samo ako je adresa imenika iste partije; inače nudi "Svi univerziteti". Parametar ostaje pri promjeni kartice
-    ili izbora univerziteta. Ostatak dosijea grada (zaglavlje, ostale kartice) se ovim zahtjevom ne mijenja.
+    ili izbora univerziteta. Povratak u zaglavlju grada i pri grešci učitavanja: REQ-SW-1194.
+
+- id: REQ-SW-1194
+  name: Otvoriv i informativan univerzitet u imeniku i povratak iz cijelog dosijea grada
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #567. Dopuna REQ-SW-1072 i REQ-SW-1074. U partiji sa igračima ime univerziteta i grad u imeniku (tabela i
+    kartice) su link samo kada server dozvoljava dosije grada: svoj grad ili grad članice konfederacije koju igrač
+    vodi. Grad članice se otvara kao grad konfederacije (?payer=confederation). Ostali univerziteti su informativan red
+    ili kartica bez linka, sa oznakom "Samo pregled". GM otvara sve. Dosije grada otvoren iz imenika univerziteta ili
+    fabrika u zaglavlju, na svakoj kartici, nudi "Nazad na univerzitete" odnosno "Nazad na fabrike" sa istim filterima,
+    a isti povratak nudi i greška učitavanja grada. Adresa druge partije se ne prihvata.
 
 - id: REQ-SW-631
   name: Statistika i hronika u UI kitu
