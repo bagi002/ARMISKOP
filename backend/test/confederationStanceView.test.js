@@ -118,7 +118,7 @@ test('UI: panel clanice bez klizaca i pregled KF', () => {
   assert.match(html, /moć u pregovorima 42%/);
   assert.match(html, /KF sada nudi: samo budžet/);
   assert.match(html, /Zabranjeno od KF/);
-  assert.match(html, /Najvise 500 vojnika/);
+  assert.match(html, /Najviše 500 vojnika/);
 
   const overview = renderInRouter(React.createElement(Overview, { simulationId: 1, stateId: 1, record: members }));
   assert.match(overview, /Najveci rizik/);

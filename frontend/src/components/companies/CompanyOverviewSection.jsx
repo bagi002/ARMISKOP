@@ -23,7 +23,7 @@ function buildGoalColumns(company) {
 
 const BUYER_COLUMNS = [
   { key: 'name', label: 'Drzava', render: (buyer) => `${buyer.name}${buyer.marketBan ? ' (UN zabrana)' : ''}` },
-  { key: 'budget', label: 'Budzet', render: (buyer) => formatMoney(buyer.budget) },
+  { key: 'budget', label: 'Budžet', render: (buyer) => formatMoney(buyer.budget) },
   { key: 'income', label: 'Prihod/pot.', render: (buyer) => formatMoney(buyer.income) },
   { key: 'atWar', label: 'U ratu', render: (buyer) => (buyer.atWar ? 'Da' : 'Ne') },
   { key: 'paymentProbability', label: 'Verovatnoca placanja', render: (buyer) => (buyer.paymentProbability === null ? 'nema istorije' : formatPercent(buyer.paymentProbability, 0)) },

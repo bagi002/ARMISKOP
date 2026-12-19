@@ -10,17 +10,17 @@ function memberRightsRows(rights) {
   const army = !rights.armyAllowed
     ? { value: 'Zabranjena', short: 'vojska zabranjena', tone: 'red' }
     : rights.armyLimit == null
-      ? { value: 'Bez ogranicenja', short: 'vojska bez ogranicenja', tone: 'green' }
+      ? { value: 'Bez ograničenja', short: 'vojska bez ograničenja', tone: 'green' }
       : {
-        value: `Najvise ${Number(rights.armyLimit).toLocaleString('sr-RS')} vojnika`,
+        value: `Najviše ${Number(rights.armyLimit).toLocaleString('sr-RS')} vojnika`,
         short: `vojska do ${Number(rights.armyLimit).toLocaleString('sr-RS')}`,
         tone: 'gold'
       };
   const un = !rights.unAllowed
     ? { value: 'Zabranjeno od KF', short: 'UN zabranjen', tone: 'red' }
     : rights.isUnMember
-      ? { value: 'Clanica UN', short: 'clanica UN', tone: 'green' }
-      : { value: 'Smije traziti clanstvo', short: 'UN dozvoljen', tone: 'green' };
+      ? { value: 'Članica UN', short: 'članica UN', tone: 'green' }
+      : { value: 'Smije tražiti članstvo', short: 'UN dozvoljen', tone: 'green' };
   const contribution = Number(rights.contributionPercent) || 0;
   // Autonomija u spoljnim poslovima (REQ-SW-909): nivo koji KF odobrava republici.
   const foreign = describeForeignAutonomy(rights.foreignAutonomy);
@@ -29,12 +29,12 @@ function memberRightsRows(rights) {
       key: 'contribution', label: 'Doprinos KF', value: `${contribution}${CONTRIBUTION_BASIS_LABEL}`, short: `doprinos ${contribution}%`,
       tone: contribution >= 75 ? 'red' : contribution >= 40 ? 'gold' : 'neutral'
     },
-    { key: 'un', label: 'Clanstvo u UN', ...un },
+    { key: 'un', label: 'Članstvo u UN', ...un },
     { key: 'army', label: 'Sopstvena vojska', ...army },
     { key: 'universities', label: 'Univerziteti', value: describeUniversityControl(rights.universityControl).label, short: describeUniversityControl(rights.universityControl).short, tone: describeUniversityControl(rights.universityControl).tone },
     { key: 'foreign', label: 'Spoljni poslovi', value: foreign.label, short: foreign.short, tone: foreign.tone },
     ...(rights.armyAllowed && rights.weaponLimits ? [{
-      key: 'weapons', label: 'Tesko naoruzanje', value: `Najvise: ${describeWeaponLimits(rights.weaponLimits)}`,
+      key: 'weapons', label: 'Teško naoružanje', value: `Najviše: ${describeWeaponLimits(rights.weaponLimits)}`,
       short: describeWeaponLimits(rights.weaponLimits), tone: 'gold'
     }] : [])
   ];

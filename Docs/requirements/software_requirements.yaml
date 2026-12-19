@@ -12366,6 +12366,17 @@
     (hronologija, nadzor, arhiva rezolucija, članice) i u porukama radnji nad ugovorom je ijekavica latinicom sa
     dijakriticima. Mijenja se samo prikazani tekst: ključevi, vrijednosti koje idu serveru i tekst sa servera ostaju.
 
+- id: REQ-SW-1226
+  name: Preostali tekst sa dijakriticima u budžetu, kreditima, UN-u i direktivi ministra
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #599 (dopuna REQ-SW-1222). Tekst za igrača na temi "Budžeti" i "Krediti" države, u oznaci tuđe države i
+    vojske (OwnedEntityRoute), kartici članice UN-a, pregledu UN-a, pravima članstva u UN-u (i zajedničkom opisu
+    odgovora konfederacije), nazivu budžeta u kupcima, modernizaciji i kupovini naoružanja, dosijeu države i u
+    mandatu ministra (pravila, polja novca, prekidač, prošli potez) je ijekavica latinicom sa dijakriticima.
+    Mijenja se samo prikazani tekst: ključevi, vrijednosti koje idu serveru i poređenja sa tekstom servera ostaju.
+
 - id: REQ-SW-631
   name: Statistika i hronika u UI kitu
   status: In Review

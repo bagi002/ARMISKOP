@@ -22,7 +22,7 @@ function weaponText(value) {
 function buildFields() {
   const fields = [
     { key: 'contribution', label: 'Doprinos KF', ask: 'doprinos', get: (rules) => rules.contributionPercent, show: (value) => `${value}%` },
-    { key: 'un', label: 'Clanstvo u UN', ask: 'UN', get: (rules) => Boolean(rules.unAllowed), show: (value) => (value ? 'dozvoljeno' : 'zabranjeno') },
+    { key: 'un', label: 'Članstvo u UN', ask: 'UN', get: (rules) => Boolean(rules.unAllowed), show: (value) => (value ? 'dozvoljeno' : 'zabranjeno') },
     { key: 'army', label: 'Vojska', ask: 'vojska', get: (rules) => (rules.armyAllowed ? (rules.armyLimit ?? null) : 'none'), show: (value, rules) => armyText(rules) }
   ];
   for (const { category, label } of WEAPON_LIMIT_CATEGORIES) {

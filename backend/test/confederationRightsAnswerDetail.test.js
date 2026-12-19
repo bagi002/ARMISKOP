@@ -14,7 +14,7 @@ test('djelimicno prihvacen predlog: dato prije -> poslije i odbijeno', () => {
     'Doprinos KF: 20% -> 17% (trazio si 15%)',
     'Univerziteti: Smjernice KF -> Autonomija univerziteta'
   ]);
-  assert.deepEqual(detail.declined.map(describeAnswerDecline), ['Clanstvo u UN: ostaje zabranjeno (trazio si dozvoljeno)']);
+  assert.deepEqual(detail.declined.map(describeAnswerDecline), ['Članstvo u UN: ostaje zabranjeno (trazio si dozvoljeno)']);
 });
 
 test('prihvacen u cjelini i odbijen predlog', () => {

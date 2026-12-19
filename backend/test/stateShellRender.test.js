@@ -119,7 +119,7 @@ test('Ekonomija (REQ-SW-623): svaka tema se renderuje sa stvarnim finansijama, s
     '': /Stiže pri obračunu[\s\S]*Prihodi i rashodi[\s\S]*Na sta drzava trosi/,
     '&view=income': /Od cega drzava zaradjuje/,
     '&view=budgets': /Raspodjela priliva/,
-    '&view=loans': /Sta drzava otplacuje/,
+    '&view=loans': /Šta država otplaćuje/,
     '&view=obligations': /Placanja UN/
   };
   for (const [search, pattern] of Object.entries(expectations)) {

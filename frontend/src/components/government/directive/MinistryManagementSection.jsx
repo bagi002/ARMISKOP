@@ -12,9 +12,9 @@ import DirectiveSwitch from './DirectiveSwitch';
 import { ErrorState, GameTabPanels, GameTabs, LoadingState } from '../../ui';
 
 const TOGGLE_TEXT = Object.freeze({
-  industry: 'Ministar sam ulaze u fabrike',
+  industry: 'Ministar sam ulaže u fabrike',
   infrastructure: 'Ministar sam gradi infrastrukturu',
-  education: 'Ministar sam ulaze u univerzitete'
+  education: 'Ministar sam ulaže u univerzitete'
 });
 
 function buildTabs(draft, plan, cityCount) {
@@ -49,7 +49,7 @@ function MinistryManagementSection({ simulationId, stateId, ministry, canEdit, r
   return (
     <section className="dir-card">
       <DirectiveSwitch checked={draft.enabled} disabled={!canEdit} onChange={(enabled) => directive.update({ enabled })}
-        title={TOGGLE_TEXT[ministry]} description={`Svakog poteza, cim stigne prihod, trosi samo kasu ${spec.potLabel} (sada ${formatEur(record.input.potNow ?? record.input.pot)}${record.input.potIncoming > 0 ? `, stize jos oko ${formatEur(record.input.potIncoming)}` : ''}).`} />
+        title={TOGGLE_TEXT[ministry]} description={`Svakog poteza, čim stigne prihod, troši samo kasu ${spec.potLabel} (sada ${formatEur(record.input.potNow ?? record.input.pot)}${record.input.potIncoming > 0 ? `, stiže još oko ${formatEur(record.input.potIncoming)}` : ''}).`} />
       {draft.enabled && !record.minister ? <p className="gov-note">Nema ministra: radi vrsilac duznosti, bez perka.</p> : null}
 
       {draft.enabled ? (
@@ -64,9 +64,9 @@ function MinistryManagementSection({ simulationId, stateId, ministry, canEdit, r
             return <DirectiveCitiesTab {...tabProps} cities={cities} />;
           }} />
         </>
-      ) : <p className="dir-hint">Ukljuci da bi ministar svakog poteza sam trosio kasu po tvojim pravilima.</p>}
+      ) : <p className="dir-hint">Uključi da bi ministar svakog poteza sam trošio kasu po tvojim pravilima.</p>}
 
-      {lastReport ? <p className="ind-last-turn">Prosli potez ({lastReport.turnNumber}): {formatEur(lastReport.spent)} u {lastReport.actions.length} ulaganja.</p> : null}
+      {lastReport ? <p className="ind-last-turn">Prošli potez ({lastReport.turnNumber}): {formatEur(lastReport.spent)} u {lastReport.actions.length} ulaganja.</p> : null}
       {directive.error ? <p className="so-note is-error" role="alert">{directive.error}</p> : null}
       <DirectiveFooter enabled={draft.enabled} plan={draftPlan} dirty={directive.dirty} busy={directive.busy} canEdit={canEdit}
         notice={directive.dirty ? '' : directive.notice} onReset={directive.reset} onSave={save} />

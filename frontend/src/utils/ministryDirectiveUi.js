@@ -5,14 +5,14 @@ import { GOAL_RULES, PLAN_TEXT } from './ministryDirectiveText';
 // Prikaz mandata ministra (REQ-SW-312..314): pravila recima, sazetak plana, akcije i polja po ministarstvu.
 const MONEY_FIELDS = Object.freeze({
   industry: [
-    { key: 'maxPerFactory', label: 'Najvise u jednu fabriku', description: 'Da ministar ne potrosi sve na jednu fabriku.', unlimitedAtZero: true },
-    { key: 'maxNewFactoryCost', label: 'Najvise za novu fabriku', description: 'Skuplju fabriku od ovoga nece graditi.' }
+    { key: 'maxPerFactory', label: 'Najviše u jednu fabriku', description: 'Da ministar ne potroši sve na jednu fabriku.', unlimitedAtZero: true },
+    { key: 'maxNewFactoryCost', label: 'Najviše za novu fabriku', description: 'Skuplju fabriku od ovoga neće graditi.' }
   ],
   infrastructure: [
-    { key: 'maxPerCity', label: 'Najvise u jedan grad', description: 'Da ministar rasporedi novac na vise gradova.', unlimitedAtZero: true }
+    { key: 'maxPerCity', label: 'Najviše u jedan grad', description: 'Da ministar rasporedi novac na više gradova.', unlimitedAtZero: true }
   ],
   education: [
-    { key: 'maxPerUniversity', label: 'Najvise u jedan univerzitet', description: 'Da ministar ne potrosi sve na jedan univerzitet.', unlimitedAtZero: true }
+    { key: 'maxPerUniversity', label: 'Najviše u jedan univerzitet', description: 'Da ministar ne potroši sve na jedan univerzitet.', unlimitedAtZero: true }
   ]
 });
 
@@ -36,7 +36,7 @@ function describeDirective(ministry, directive, input) {
   } else {
     doesNot.push('Ne ulaže višak poslije izvršavanja ciljeva');
   }
-  const money = `Cim stigne prihod poteza, trosi najvise ${normalized.budgetSharePercent}% budzeta ${potLabel} (ovog poteza oko ${formatEur(resolveMinisterBudget(normalized, input.pot))})`;
+  const money = `Čim stigne prihod poteza, troši najviše ${normalized.budgetSharePercent}% budžeta ${potLabel} (ovog poteza oko ${formatEur(resolveMinisterBudget(normalized, input.pot))})`;
   does.push(normalized.reserve > 0 ? `${money}, a ${formatEur(normalized.reserve)} ostavlja u rezervi` : money);
   if (ministry === 'education' && input.upkeep > 0) does.push(`Uvek ostavlja ${formatEur(input.upkeep)} za odrzavanje univerziteta`);
   if (input.nation) does.push(`Do ${Math.round(input.nation.potShare * 100)}% tog iznosa prvo ulaze u rodjene svoje nacije, dok nije vecina u gradovima drzave (sada ${input.nation.sharePercent.toFixed(1)}%)`);
