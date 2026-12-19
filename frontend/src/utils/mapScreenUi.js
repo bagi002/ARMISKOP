@@ -14,6 +14,7 @@ function resolveMapSelection(target) {
 }
 
 // Esc zatvara jedno po jedno, od najuzeg: pretraga entiteta, meni, izbor cilja, gradnja baze, jedinice, panel drzave/grada.
+// Isti redoslijed imaju i paneli u desnom detalju, pa Esc uvijek zatvara ono sto se vidi (REQ-SW-955).
 // null znaci da mapa nema sta da zatvori i Esc ide ljusci (meni pauze).
 function resolveEscapeAction({ hasFinder = false, hasMenu = false, hasPendingOrder = false, isAirBaseActive = false, hasUnitSelection = false, hasSelection = false }) {
   if (hasFinder) return 'finder';
@@ -23,6 +24,15 @@ function resolveEscapeAction({ hasFinder = false, hasMenu = false, hasPendingOrd
   if (hasUnitSelection) return 'units';
   if (hasSelection) return 'selection';
   return null;
+}
+
+// Odluka za jedan pritisak Esc (REQ-SW-955). 'pass': dogadjaj ide dalje (otvoren spisak u HUD-u ili meni pauze);
+// 'swallow': drzana tipka ne zatvara sljedeci sloj; 'blur': polje u panelu prvo gubi fokus; inace sloj koji se zatvara.
+function resolveMapEscape(layers, { isOtherLayerOpen = false, isRepeat = false, isPanelField = false } = {}) {
+  if (isOtherLayerOpen) return 'pass';
+  if (isRepeat) return 'swallow';
+  if (isPanelField && !layers.hasFinder) return 'blur';
+  return resolveEscapeAction(layers) ?? 'pass';
 }
 
 function findState(states, stateId) {
@@ -42,7 +52,7 @@ function buildStatePanel({ stateKey, states, legend, cities, ownsState = () => t
     title: state.name,
     stateId: Number(state.id),
     color: state.color ?? null,
-    eyebrow: state.isConfederation ? 'Konfederacija' : state.confederationName ? `Clanica · ${state.confederationName}` : 'Drzava',
+    eyebrow: state.isConfederation ? 'Konfederacija' : state.confederationName ? `Članica · ${state.confederationName}` : 'Država',
     facts: [
       { label: 'Teritorija', value: formatMapKm2(entry?.km2 ?? state.territoryKm2 ?? 0) },
       { label: 'Gradovi', value: String(own.length) },
@@ -65,7 +75,7 @@ function buildCityPanel({ city, states, ownsState = () => true, simulationId }) 
     eyebrow: city.isCapital ? 'Glavni grad' : 'Grad',
     facts: [
       { label: 'Stanovnici', value: formatPopulation(city.population ?? 0) },
-      { label: 'Drzava', value: state?.name ?? '—' }
+      { label: 'Država', value: state?.name ?? '—' }
     ],
     to: isOwned && simulationId ? cityPath(simulationId, city.id) : null,
     isOwned
@@ -74,7 +84,7 @@ function buildCityPanel({ city, states, ownsState = () => true, simulationId }) 
 
 function formatMapInfo(map) {
   const cells = (map?.landCells?.length ?? 0).toLocaleString('sr-RS');
-  return `${cells} celija · ${map?.cellKm2 ?? 0} km² po celiji`;
+  return `${cells} ćelija · ${map?.cellKm2 ?? 0} km² po ćeliji`;
 }
 
-export { buildCityPanel, buildStatePanel, formatMapInfo, resolveEscapeAction, resolveMapSelection };
+export { buildCityPanel, buildStatePanel, formatMapInfo, resolveEscapeAction, resolveMapEscape, resolveMapSelection };

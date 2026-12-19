@@ -10582,6 +10582,7 @@ MapEditorBasedOn585 ..> MapEditorWorkspace585
 class MapScreenUi586 <<module>> {
   +resolveMapSelection(target)
   +resolveEscapeAction({hasFinder, hasMenu, hasPendingOrder, isAirBaseActive, hasUnitSelection, hasSelection})
+  +resolveMapEscape(layers, {isOtherLayerOpen, isRepeat, isPanelField}) pass | swallow | blur | sloj
   +buildStatePanel(...), buildCityPanel(...), formatMapInfo(map)
 }
 class MapEntityList457 <<util>> {
@@ -10590,7 +10591,7 @@ class MapEntityList457 <<util>> {
 }
 class UseMapEntityFinder457 <<hook>> {
   isOpen, query, result; pick(option) -> isti handleSelect kao klik misem
-  restoreFocus() vraca fokus na dugme "Pronadji"
+  restoreFocus() vraca fokus na dugme "Pronađi"
 }
 class MapEntityFinder457 <<React>> {
   polje pretrage + lista (strelice, Enter, Esc), poruka za prazan rezultat
@@ -10604,6 +10605,19 @@ class UseMapViewPreferences586 <<hook>> {
 class SimulationMapView586 <<React>> {
   CanvasMapFrame + MapToolbar + MapLegend + MapEntityFinder + MapSelectionPanel | MapUnitPanel | MapAirBasePanel
 }
+class MapDetailPanel955 <<React>> {
+  zaglavlje (oznaka, naslov, vrsta, Esc) + sadrzaj; military -> data-ui-variant="stab"
+  koriste MapSelectionPanel, MapUnitPanel, MapAirBasePanel
+}
+class UseMapScene955 <<hook>> {
+  +{record, mode, units, showUnits, ownStateIds, isPlayerView} -> cityMarkers, model, legend, scene
+}
+class MapContextMenuUi955 <<util>> {
+  +buildContextMenuItems({target, ownStateIds, airborneOnly}) prazno = meni se ne otvara
+}
+SimulationMapView586 --> MapDetailPanel955
+SimulationMapView586 --> UseMapScene955
+SimulationMapView586 --> MapContextMenuUi955
 SimulationMapView586 --> UseMapEntityFinder457
 UseMapEntityFinder457 --> MapEntityList457
 MapEntityFinder457 --> UseMapEntityFinder457

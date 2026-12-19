@@ -4,8 +4,9 @@ import { withReturnPath } from '../../utils/cityReturnPath';
 import { buildCityPanel, buildStatePanel } from '../../utils/mapScreenUi';
 import StateOwnerChip from '../StateOwnerChip';
 import { GameButton } from '../ui';
+import MapDetailPanel from './MapDetailPanel';
 
-// Plutajuci panel izabrane drzave ili grada na mapi (REQ-SW-586); zatvara se sa Esc ili ✕.
+// Sazetak izabrane drzave ili grada sa glavnom radnjom (REQ-SW-586, REQ-SW-955); zatvara se sa Esc.
 function MapSelectionPanel({ selection, record, legend, simulationId, returnTo, focusRequest = 0, onClose }) {
   const panelRef = useRef(null);
   const { ownsState } = useMultiplayer();
@@ -18,15 +19,11 @@ function MapSelectionPanel({ selection, record, legend, simulationId, returnTo, 
   if (!panel) return null;
 
   return (
-    <aside ref={panelRef} tabIndex={-1} className="map-float-panel map-selection-panel ui-panel is-chamfered" aria-label={panel.title}>
-      <header className="map-float-head">
-        <span className="map-float-swatch" style={{ background: panel.color ?? 'var(--ui-dim)' }} aria-hidden="true" />
-        <div>
-          <span className="ui-eyebrow">{panel.eyebrow}</span>
-          <h3 className="ui-title">{panel.title} <StateOwnerChip stateId={panel.stateId} /></h3>
-        </div>
-        <button type="button" className="ui-modal-close" onClick={onClose} aria-label="Zatvori">ESC</button>
-      </header>
+    <MapDetailPanel
+      panelRef={panelRef} className="map-selection-panel" label={panel.title} eyebrow={panel.eyebrow} onClose={onClose}
+      title={<>{panel.title} <StateOwnerChip stateId={panel.stateId} /></>}
+      mark={<span className="map-float-swatch" style={{ background: panel.color ?? 'var(--ui-dim)' }} aria-hidden="true" />}
+    >
       <dl className="map-float-facts">
         {panel.facts.map((fact) => (
           <div key={fact.label}>
@@ -37,14 +34,14 @@ function MapSelectionPanel({ selection, record, legend, simulationId, returnTo, 
       </dl>
       {panel.to ? (
         <GameButton variant="primary" size="small" to={withReturnPath(panel.to, returnTo)}>
-          {selection.kind === 'city' ? 'Otvori grad' : (panel.isOwned ? 'Otvori drzavu' : 'Diplomatski pregled')}
+          {selection.kind === 'city' ? 'Otvori grad' : (panel.isOwned ? 'Otvori državu' : 'Diplomatski pregled')}
         </GameButton>
       ) : (
         <p className="map-float-note">
-          Tudja {selection.kind === 'city' ? 'teritorija' : 'drzava'}: detalje vodi njen vlasnik.
+          {selection.kind === 'city' ? 'Tuđa teritorija' : 'Tuđa država'}: detalje vodi njen vlasnik.
         </p>
       )}
-    </aside>
+    </MapDetailPanel>
   );
 }
 

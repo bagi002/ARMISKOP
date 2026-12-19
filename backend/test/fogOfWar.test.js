@@ -82,7 +82,7 @@ test('UI magle: celije pod maglom, putanja i oznaka; bez magle nista', () => {
   const fog = { visibleCells: [0, 1, 2, 3, 4] };
   assert.equal(listFoggedCells(MAP, fog).length, 15);
   assert.match(buildFogPath(MAP, fog), /^M/);
-  assert.equal(describeFog(MAP, fog), 'Magla rata · vidis 25% kopna');
+  assert.equal(describeFog(MAP, fog), 'Magla rata · vidiš 25% kopna');
   assert.equal(buildFogPath(MAP, null), null);
   assert.equal(buildFogPath(MAP, { visibleCells: MAP.landCells }), null, 'sve vidljivo');
   assert.equal(describeFog(MAP, null), null);

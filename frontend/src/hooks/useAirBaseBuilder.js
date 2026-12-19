@@ -48,7 +48,7 @@ function useAirBaseBuilder({ simulationId, record, canCommand, onAirBasesChange 
     site,
     message,
     isBusy,
-    hint: isActive && !site ? 'Klikni celiju svoje drzave van grada za novu vazduhoplovnu bazu.' : null,
+    hint: isActive && !site ? 'Klikni ćeliju svoje države van grada za novu vazduhoplovnu bazu.' : null,
     toggle: () => {
       reset();
       setIsActive((active) => !active);

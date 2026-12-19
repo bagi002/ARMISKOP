@@ -3,7 +3,7 @@ import { describeFinderResult, moveFinderIndex } from '../../utils/mapEntityList
 import { EmptyState } from '../ui';
 
 // Tastaturna lista i pretraga drzava i gradova na mapi (REQ-SW-586): isti izbor kao klik misem.
-// Strelice se krecu kroz listu, Enter bira, Esc zatvara pretragu i vraca fokus na dugme "Pronadji".
+// Strelice se krecu kroz listu, Enter bira, Esc zatvara pretragu i vraca fokus na dugme "Pronađi".
 function MapEntityFinder({ finder }) {
   const { query, setQuery, result, close, pick } = finder;
   const [active, setActive] = useState(-1);
@@ -27,14 +27,14 @@ function MapEntityFinder({ finder }) {
   };
 
   return (
-    <section className="map-float-panel map-entity-finder ui-panel is-chamfered" aria-label="Pretraga drzava i gradova na mapi" onKeyDown={onKeyDown}>
+    <section className="map-detail map-entity-finder ui-panel" aria-label="Pretraga država i gradova na mapi" onKeyDown={onKeyDown}>
       <header className="map-float-head">
-        <label className="ui-eyebrow" htmlFor="map-entity-search">Pronadji na mapi</label>
-        <button type="button" className="ui-modal-close" onClick={close} aria-label="Zatvori pretragu">ESC</button>
+        <div><h3 className="ui-title"><label htmlFor="map-entity-search">Pronađi na mapi</label></h3></div>
+        <button type="button" className="ui-modal-close" onClick={close} aria-label="Zatvori pretragu">Esc</button>
       </header>
       <input
         id="map-entity-search" ref={inputRef} type="search" className="map-entity-search" value={query} autoComplete="off"
-        placeholder="Naziv drzave ili grada" onChange={(event) => setQuery(event.target.value)}
+        placeholder="Naziv države ili grada" onChange={(event) => setQuery(event.target.value)}
         aria-describedby="map-entity-status"
         onKeyDown={(event) => { if (event.key === 'Enter' && result.items[0]) { event.preventDefault(); pick(result.items[0]); } }}
       />
@@ -51,7 +51,7 @@ function MapEntityFinder({ finder }) {
             </li>
           ))}
         </ul>
-      ) : <EmptyState title="Nema rezultata" message="Nijedna vidljiva drzava ili grad ne odgovara pretrazi." />}
+      ) : <EmptyState title="Nema rezultata" message="Nijedna vidljiva država ili grad ne odgovara pretrazi." />}
     </section>
   );
 }
