@@ -1,6 +1,11 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { useMultiplayer } from '../context/MultiplayerContext';
+import { readDirectoryOrder, updateDirectoryOrder } from '../utils/atlasDirectoryUi';
+import { initialStatesSortConfig } from '../utils/simulationStatesUi';
+import { sortRows } from '../utils/uiKit';
 import StateOwnerChip from './StateOwnerChip';
-import { DataTable } from './ui';
+import { Chip, DataTable } from './ui';
 import { formatRoundedCurrency, formatRoundedNumber } from '../utils/displayNumber';
 
 function formatBudget(value) {
@@ -63,15 +68,20 @@ function resolveConfederationTagStyle(state, confederationTagStyles) {
   return confederationTagStyles.get(String(key)) ?? null;
 }
 
-function StateNameCell({ state, confederationTagStyles }) {
+function StateNameCell({ state, confederationTagStyles, href }) {
+  const { usesSeats, ownsState, isMemberOfConfederation, canUseGmTools } = useMultiplayer();
+  const access = usesSeats && !canUseGmTools && !ownsState(state.id)
+    ? (isMemberOfConfederation?.(state.id) ? 'Samo pregled' : 'Diplomatski pregled')
+    : null;
   const tagStyle = resolveConfederationTagStyle(state, confederationTagStyles) ?? undefined;
 
   return (
     <div className="state-name-cell">
       <div className="state-name-main">
-        <strong>{state.name}</strong>
+        <Link to={href} onClick={(event) => event.stopPropagation()}>{state.name}</Link>
         <StateOwnerChip stateId={state.id} />
-        {state.aiGoverned ? (
+        {access ? <Chip>{access}</Chip> : null}
+        {state.aiGoverned && canUseGmTools ? (
           <span className="state-badge ai-governed" title="AI premijer i ministri: sve opcije upravljanja ukljucene">
             AI
           </span>
@@ -91,9 +101,9 @@ function countColumn(key, label) {
   return { key, label, sortable: true, render: (state) => state[key] ?? 0 };
 }
 
-function buildColumns(confederationTagStyles) {
+function buildColumns(confederationTagStyles, detailPath) {
   return [
-    { key: 'name', label: 'Naziv', sortable: true, render: (state) => <StateNameCell state={state} confederationTagStyles={confederationTagStyles} /> },
+    { key: 'name', label: 'Naziv', sortable: true, longText: true, rowHeader: true, render: (state) => <StateNameCell state={state} href={detailPath(state)} confederationTagStyles={confederationTagStyles} /> },
     { key: 'startingBudgetEur', label: 'Budzet', sortable: true, render: (state) => formatBudget(state.startingBudgetEur) },
     { key: 'territoryKm2', label: 'Teritorija', sortable: true, render: (state) => formatTerritory(state.territoryKm2) },
     { key: 'population', label: 'Stanovnistvo', sortable: true, render: (state) => formatRoundedNumber(state.population ?? 0) },
@@ -111,10 +121,10 @@ function buildColumns(confederationTagStyles) {
 
 const rowProps = () => ({ title: 'Otvori stranicu drzave' });
 
-// Klik na red otvara stranicu drzave (onStateOpen); redove sortira roditelj (sortConfig + onSortChange).
-function SimulationStatesTable({ states, sortConfig, onSortChange, onStateOpen }) {
-  const confederationTagStyles = useMemo(() => buildConfederationTagStyleMap(states), [states]);
-  const columns = useMemo(() => buildColumns(confederationTagStyles), [confederationTagStyles]);
+function SimulationStatesTable({ states, allStates, searchParams, setSearchParams, detailPath, onStateOpen }) {
+  const confederationTagStyles = useMemo(() => buildConfederationTagStyleMap(allStates), [allStates]);
+  const columns = buildColumns(confederationTagStyles, detailPath);
+  const sort = readDirectoryOrder(searchParams, columns, initialStatesSortConfig);
 
   return (
     <DataTable
@@ -122,14 +132,14 @@ function SimulationStatesTable({ states, sortConfig, onSortChange, onStateOpen }
       wrapClassName="states-table-wrap"
       label="Drzave u simulaciji"
       columns={columns}
-      rows={states}
-      sort={sortConfig}
-      onSortChange={onSortChange}
+      rows={sortRows(states, columns, sort)}
+      sort={sort}
+      onSortChange={(key) => setSearchParams((current) => updateDirectoryOrder(current, sort, key), { replace: true })}
       onSelect={onStateOpen}
       rowClassName={() => 'state-row'}
       rowProps={rowProps}
       emptyTitle="Nema drzava"
-      emptyMessage="Nema unetih drzava u simulaciji."
+      emptyMessage={allStates.length ? 'Nijedna država ne odgovara pretrazi.' : 'Partija još nema država.'}
     />
   );
 }

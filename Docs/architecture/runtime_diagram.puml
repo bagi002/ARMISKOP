@@ -6403,4 +6403,14 @@ opt "Promijeni igraca" iz pauze
   Prov962 --> Gate962 : bez igraca -> opet izbor igraca
 end
 
+newpage Povratak iz Atlas dosijea (#475)
+actor "Igrač" as AtlasPlayer475
+participant "Registar ili Narod" as AtlasListing475
+participant "Dosije države ili grada" as AtlasDetail475
+AtlasPlayer475 -> AtlasListing475 : traži, sortira ili bira grad
+AtlasListing475 -> AtlasListing475 : pamti izbor u URL-u
+AtlasPlayer475 -> AtlasListing475 : otvara dozvoljeni detalj
+AtlasListing475 -> AtlasDetail475 : navigacija sa ?from=
+AtlasPlayer475 -> AtlasDetail475 : povratak
+AtlasDetail475 -> AtlasListing475 : provjera putanje iste simulacije, obnova izbora iz URL-a
 @enduml

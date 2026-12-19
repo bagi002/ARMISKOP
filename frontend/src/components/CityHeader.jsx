@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { citiesPath, statePath } from '../utils/cityEconomyUi';
 import { resolveMapReturnPath } from '../utils/mapReturnContext';
-import { resolveStateReturnPath } from '../utils/cityReturnPath';
+import { resolveDirectoryReturnPath, resolvePeopleReturnPath, resolveStateReturnPath } from '../utils/cityReturnPath';
 import { buildCityKpis } from '../utils/cityPageUi';
 import { occupationBadgeLabel, occupationTitle } from '../utils/cityOccupationUi';
 import { resolveStateColor, resolveStateInitials } from '../utils/stateOverviewUi';
@@ -76,11 +76,14 @@ function CityHeader({ simulationId, simulationName, city, confederation = null, 
       ) : null}
     </>
   );
+  const peoplePath = resolvePeopleReturnPath(searchParams, simulationId, city.stateId)
+    ?? (confederation ? resolvePeopleReturnPath(searchParams, simulationId, confederation.id) : null);
   const links = (
     <>
+      {peoplePath ? <Link to={peoplePath}>Nazad na Narod</Link> : null}
       <Link to={stateCitiesPath}>Drzava</Link>
       {confederationPath ? <Link to={confederationPath}>Konfederacija</Link> : null}
-      <Link to={citiesPath(simulationId)}>Gradovi</Link>
+      <Link to={resolveDirectoryReturnPath(searchParams, simulationId, 'cities') ?? citiesPath(simulationId)}>Gradovi</Link>
       <Link to={resolveMapReturnPath(searchParams, simulationId) ?? `/simulations/${simulationId}/map`}>Mapa</Link>
     </>
   );
