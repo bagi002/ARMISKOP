@@ -17680,6 +17680,19 @@
     izdanje. Oznake rubrika u novinama koriste lokalni --ui-font-body umjesto Arial-a. Testovi:
     backend/test/statisticsChronicleAtlas.test.js.
 
+- id: REQ-SW-1196
+  name: Hronika — automatski i izričit izbor izdanja pri filterima arhive
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #569 (dopuna REQ-SW-1081). useChronicleArchive razlikuje izdanje iz adrese (?turn=, izričit izbor)
+    od automatskog izbora. Automatski izbor ostaje dok je među rezultatima filtera; kad nestane, otvara se
+    prvi rezultat, a kad rezultata nema, čitač prikazuje prazno stanje "Nijedno izdanje ne odgovara
+    filterima" umjesto starog izdanja. Izričito izdanje van rezultata ostaje otvoreno uz napomenu
+    (ChronicleOutsideFilterNote) da nije među rezultatima i dugme "Otvori prvi rezultat". Dok se čekaju
+    rezultati novog filtera, panel arhive ima aria-busy i poruku "Osvježavanje rezultata za izabrane
+    filtere…". Test: backend/test/chronicleArchiveFilters.test.js.
+
 - id: REQ-SW-1060
   name: Okvir, alatna traka i paneli editora mapa u Atlasu
   status: In Review

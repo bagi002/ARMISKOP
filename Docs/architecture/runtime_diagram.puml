@@ -6550,6 +6550,14 @@ Entry489 -> Chron489 : /simulations/:id/chronicle?turn=N
 Chron489 -> Chron489 : useChronicleArchive učitava izdanje N i filtere iz URL-a
 Player489 -> Chron489 : ChronicleReaderBar (Novije / Starije izdanje)
 Chron489 --> Player489 : ažurira ?turn= i prikazuje izabrano novinsko izdanje
+== REQ-SW-1196: filteri arhive hronike (#569) ==
+Player489 -> Chron489 : mijenja pretragu, kategoriju, državu ili godinu
+Chron489 --> Player489 : aria-busy + "Osvježavanje rezultata…" dok stižu rezultati
+alt bez ?turn= (automatski izbor)
+  Chron489 --> Player489 : izbor ostaje ako je u rezultatima, inače prvi rezultat ili prazno stanje
+else ?turn=N van rezultata
+  Chron489 --> Player489 : izdanje N ostaje + napomena i "Otvori prvi rezultat"
+end
 == REQ-SW-1195: kartica Države u adresi (#568) ==
 Player489 -> Stats489 : mijenja pokazatelj ili državu za prikaz po kategorijama
 Stats489 -> Stats489 : statisticsMetricSearch / statisticsFocusSearch (replace, bez novog unosa)
