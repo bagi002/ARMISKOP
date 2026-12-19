@@ -9,13 +9,12 @@ function UnResolutionArchiveToolbar({ filters, counts, total, typeOptions, onCha
 
   return (
     <div className="un-archive-toolbar">
-      <div className="un-archive-tabs" role="tablist" aria-label="Status rezolucija">
+      <div className="un-archive-tabs" role="group" aria-label="Status rezolucija">
         {groupTabs.map((tab) => (
           <button
             key={tab.key}
             type="button"
-            role="tab"
-            aria-selected={filters.group === tab.key}
+            aria-pressed={filters.group === tab.key}
             className={`un-archive-tab tab-${tab.key}${filters.group === tab.key ? ' is-active' : ''}`}
             disabled={tab.count === 0 && tab.key !== 'all'}
             onClick={() => onChange({ group: tab.key })}
@@ -30,6 +29,7 @@ function UnResolutionArchiveToolbar({ filters, counts, total, typeOptions, onCha
         <input
           type="search"
           className="un-archive-search"
+          aria-label="Pretraga rezolucija"
           placeholder="Pretraga: broj, naslov, drzava..."
           value={filters.query}
           onChange={(event) => onChange({ query: event.target.value })}

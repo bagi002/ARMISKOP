@@ -4341,6 +4341,10 @@
     promenljivih jedne teme (frontend/src/styles/simulation-un-theme.css) vezane
     za koren .un-page, tako da se paleta menja izmenom nekoliko vrednosti;
     semanticke boje (upozorenje, prekrsaj) ostaju zasebne.
+    Atlas ima glavni izbor oblasti lijevo i precice iz Pregleda. Oblast i
+    potkartica su u URL-u i imaju vezu tab-panel; precica premjesta fokus
+    na otvorenu oblast. Filteri arhive ostaju u URL-u. Pocetno ucitavanje,
+    greska s ponovnim pokusajem i prazna arhiva imaju posebne prikaze.
 
 - id: REQ-SW-209
   name: Nacionalni sastav stanovnistva grada

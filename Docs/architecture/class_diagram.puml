@@ -13668,4 +13668,11 @@ WizardScenarioDetail961 --> LibraryPreview960
 WizardScenarioDetail961 --> LibraryFacts960
 MapsScreen578 --> ScenarioRow961
 
+
+class UnNavigation485 <<UI module>> {
+  +resolveUnTab(value)
+  +resolveUnSection(tab, value, fallback)
+  +unNavigationSearch(current, tab, section)
+}
+SimulationUnView --> UnNavigation485
 @enduml

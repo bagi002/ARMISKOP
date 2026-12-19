@@ -6358,4 +6358,14 @@ else ispravno
   CreatePage -> Router: /simulations/:id
 end
 
+
+newpage UN Atlas navigacija i arhiva (#485)
+actor "Igrač" as UnPlayer485
+participant "UN pregled i navigacija" as UnNav485
+participant "UN panel" as UnPanel485
+UnPlayer485 -> UnNav485 : izabere oblast ili prečicu
+UnNav485 -> UnPanel485 : tab i sekcija iz URL-a
+UnPanel485 -> UnPanel485 : prikaz forme, glasanja ili arhive
+UnPlayer485 -> UnPanel485 : filtrira arhivu
+UnPanel485 -> UnNav485 : URL zadržava filtere pri povratku
 @enduml
