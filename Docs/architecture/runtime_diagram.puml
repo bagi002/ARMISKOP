@@ -739,7 +739,7 @@ UnComplianceRepository -> StateIncomeRepository: loadStateTurnIncomes (procena i
 UnComplianceRepository -> TerritoryIncomePolicy: Osnovica = bruto prihod poteza; procena = osnovica * zbirni procenat / 100
 UnComplianceRepository --> UnReadRepository: Efektivna ogranicenja, zbir redovnih/dodatnih taksi, bruto osnovica, pragovi i prekrsaji sa nazivom rezolucije
 UnReadRepository --> SimulationService: UN snapshot (trezor iz budzeta UN entiteta + prag vecine + tabla nadzora)
-note over UnPage: Hronologija UN se gradi na klijentu (buildUnTimeline) iz membershipEvents, membershipRequests, resolutions (created/decided/revoked datumi) i imfLoans; najnovije prvo, filteri Sve/Clanstvo/Rezolucije/MMF
+note over UnPage: Hronologija UN se gradi na klijentu (buildUnTimeline) iz membershipEvents, membershipRequests, resolutions (created/decided/revoked datumi) i imfLoans; najnovije prvo, filteri Sve/Članstvo/Rezolucije/MMF (tekst sa dijakriticima, REQ-SW-1222)
 SimulationService --> Backend: Simulacija + UN podaci
 Backend --> ApiClient: 200 OK + data
 ApiClient --> UnPage: UN snapshot

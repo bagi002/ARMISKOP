@@ -40,7 +40,7 @@ const StateCityTile = forwardRef(function StateCityTile({ simulationId, city, la
       ref={ref}
       className={classes.filter(Boolean).join(' ')}
       aria-label={`${city.name}, ${formatPopulation(city.population)} stanovnika`}
-      title={canOpen ? `Otvori ${city.name}` : 'Tudja drzava'}
+      title={canOpen ? `Otvori ${city.name}` : 'Tuđa država'}
       role={canOpen ? 'link' : undefined}
       tabIndex={canOpen ? 0 : undefined}
       onClick={canOpen ? openCity : undefined}
@@ -57,7 +57,7 @@ const StateCityTile = forwardRef(function StateCityTile({ simulationId, city, la
           {!city.isCapital && city.isMemberCapital ? <span className="state-city-star" aria-label="Glavni grad republike" title="Glavni grad republike">☆</span> : null}
           <strong>{canOpen ? <Link to={href} onClick={(event) => event.stopPropagation()}>{city.name}</Link> : city.name}</strong>
         </span>
-        {isHighlighted ? <span className="state-city-flag">odavde ste dosli</span> : null}
+        {isHighlighted ? <span className="state-city-flag">odavde ste došli</span> : null}
         {city.isOccupied ? <span className="state-city-flag bad">okupiran</span> : null}
       </header>
       {showState ? (
@@ -70,7 +70,7 @@ const StateCityTile = forwardRef(function StateCityTile({ simulationId, city, la
         <span className="state-city-tile-pop-value">{formatPopulation(city.population)}</span>
         <span className={`state-city-tile-change ${resolveChangeTone(city.lastChange)}`}>{formatSignedPopulation(city.lastChange)}</span>
       </div>
-      <span className="state-city-tile-size" title={`${Math.round(sizePercent)}% najveceg grada`}><span style={{ width: `${sizePercent}%` }} /></span>
+      <span className="state-city-tile-size" title={`${Math.round(sizePercent)}% najvećeg grada`}><span style={{ width: `${sizePercent}%` }} /></span>
 
       <div className="state-city-tile-bars">
         <label>

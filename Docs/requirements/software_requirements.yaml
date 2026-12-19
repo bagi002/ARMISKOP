@@ -12333,6 +12333,16 @@
     ?payer=confederation (kase i plaćanje konfederacije), a ostali gradovi su "Samo pregled". GM otvara sve. Na stranici
     konfederacije ostaje pravilo REQ-SW-461. Serverska pravila se ne mijenjaju.
 
+- id: REQ-SW-1222
+  name: Tekst sa dijakriticima na Toku novca, UN-u, gradovima i ugovorima
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #595. Tekst za igrača na temi "Tok novca" (pokazatelji, paneli priliva i plaćanja, manjak), u oznaci tuđe
+    države (OwnedLink, kartica grada), na kartici grada, u filterima, pokazateljima, sortiranju i pretrazi UN-a
+    (hronologija, nadzor, arhiva rezolucija, članice) i u porukama radnji nad ugovorom je ijekavica latinicom sa
+    dijakriticima. Mijenja se samo prikazani tekst: ključevi, vrijednosti koje idu serveru i tekst sa servera ostaju.
+
 - id: REQ-SW-631
   name: Statistika i hronika u UI kitu
   status: In Review

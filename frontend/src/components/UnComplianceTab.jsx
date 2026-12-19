@@ -26,8 +26,8 @@ function UnComplianceTab({ unOrganization }) {
           <div className="un-filter-toolbar">
             <GameTabs asFilter label="Filter članica" activeKey={filterKey} onChange={setFilterKey}
               tabs={UN_COMPLIANCE_FILTERS.map((filter) => ({ ...filter, badge: complianceBoard.filter((row) => matchesComplianceFilter(row, filter.key)).length }))} />
-            <input type="search" className="un-search" placeholder="Pretrazi clanicu" value={query}
-              onChange={(event) => setQuery(event.target.value)} aria-label="Pretrazi clanicu" />
+            <input type="search" className="un-search" placeholder="Pretraži članicu" value={query}
+              onChange={(event) => setQuery(event.target.value)} aria-label="Pretraži članicu" />
           </div>
           {visibleRows.length > 0 ? (
             <div className="un-compliance-grid">
