@@ -16840,6 +16840,10 @@
     jedno dodjeljivanje po republici. Igrac republike i KF koju vodi igrac se ne diraju. Poslije
     dodjele AI ministar odbrane (defense.createArmy) formira osnovnu formaciju (TO) u prvom potezu,
     po postojecem toku (REQ-SW-750).
+    Issue #663: automatska dodjela TO vise ne krece godinu dana poslije starta (1946. u Balkanici)
+    niti dok republika daje 100% budzeta federaciji. Puls vazi tek od startYear + 20 godina
+    (TERRITORIAL_DEFENSE_MIN_YEARS, npr. 1965. za start 1945) i samo za AI republike kojima KF
+    vec ostavlja dio budzeta (contribution_percent < 100).
 
 - id: REQ-SW-916
   name: Ukljucenje dodjele teritorijalne odbrane u potez i prikaz u istoriji odnosa

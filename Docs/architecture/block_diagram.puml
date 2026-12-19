@@ -3544,7 +3544,7 @@ KfPolicyGrant850 --> KfPolicy849 : selective (jake clanice) / broad (sve)
 KfPolicyGrant850 --> DB : contribution_percent, university_control, dogadjaj confederation_policy_grant
 RightsDemand851 --> DB : confederation_rights_demand svakog januara (3-5 p.p., 3 poslije odbijanja; mali zahtjev uz toleranciju politike)
 
-component "Mala teritorijalna odbrana republika (REQ-SW-915/916)" as TerritorialDefenseGrant915
+component "Mala teritorijalna odbrana republika (REQ-SW-915/916, Issue #663:\ntek od startYear + 20 i contribution_percent < 100)" as TerritorialDefenseGrant915
 TerritorialDefenseGrant915 --> RightsDemand851 : dalji limiti idu kroz zahtjeve republike
 TerritorialDefenseGrant915 --> DB : army_allowed=1, army_limit 800, weapon_limits (lako naoruzanje), dogadjaj confederation_territorial_defense_grant
 

@@ -5955,7 +5955,7 @@ KF849 -> KF849 : decideRightsDemand (otpor politike, najmanji korak, mali korak 
 ' REQ-SW-915/916: mala teritorijalna odbrana AI republika (Issue #395)
 participant "territorialDefenseGrantService" as TO915
 Cabinet850 -> TO915 : applyTerritorialDefenseGrants (poslije ustupaka po politici)
-alt januar poslije startne godine, AI republika u KF koju vodi AI, army_allowed = 0
+alt januar od startYear + 20 godina, AI republika u KF koju vodi AI, army_allowed = 0 i contribution_percent < 100 (Issue #663)
   TO915 -> TO915 : planTerritorialDefenseGrants (limit 800 vojnika, lako naoruzanje)
   TO915 --> Cabinet850 : army_allowed=1, dogadjaj confederation_territorial_defense_grant, jednom po republici
   note right: AI ministar odbrane u istom potezu formira TO (defense.createArmy)
