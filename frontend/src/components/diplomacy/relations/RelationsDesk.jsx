@@ -22,8 +22,11 @@ function RelationsDesk({ simulationId, stateId, view, canAct, handlers, dissolut
 
   if (active.key === 'states') {
     return (
-      <RelationsRegistry simulationId={simulationId} stateId={stateId} record={record} context={context} canAct={canAct} more={more}
-        onAction={handlers.openForm} onCancelAlliance={handlers.cancelAlliance} />
+      <div className="ks-relations-layout">
+        <div className="ks-relations-dissolution">{dissolution}</div>
+        <RelationsRegistry simulationId={simulationId} stateId={stateId} record={record} context={context} canAct={canAct} more={more}
+          onAction={handlers.openForm} onCancelAlliance={handlers.cancelAlliance} />
+      </div>
     );
   }
   return (

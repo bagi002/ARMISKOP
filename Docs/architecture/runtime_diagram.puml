@@ -6931,4 +6931,20 @@ Rollback641 --> Executor641 : provjera istog URL-a, izbora, podataka i radnje
 Executor641 -> Ticket641 : dostavi dokaze i opseg izdanja
 Reviewer641 -> App641 : ponovi glavnu radnju, povezane ulaze i povratak
 Reviewer641 -> Ticket641 : bilježi odobrenje ili ispravku za pregledani commit
+
+newpage Izvještaj raspuštanja u Odnosima (#627, REQ-SW-1287)
+actor "Igrač ili GM" as Member627
+participant "Odnosi" as Relations627
+participant "ConfederationDissolutionCard" as Summary627
+participant "GameModal / DissolutionRoundReport" as Report627
+Member627 -> Relations627 : otvara registar na istoj adresi
+Relations627 -> Summary627 : učitaj krugove prema postojećem pristupu
+Summary627 --> Member627 : sažetak s datumom ili ulaz u aktivno glasanje
+Member627 -> Summary627 : otvori detalj
+Summary627 -> Report627 : prikaži uslove i istoriju
+opt aktivno glasanje i ovlašćenje
+  Member627 -> Report627 : glas, veto ili kontra-ponuda po postojećim pravilima
+end
+Member627 -> Report627 : Esc ili Nazad na Odnose
+Report627 --> Member627 : isti URL, izabrani red i fokus na otvaraču
 @enduml

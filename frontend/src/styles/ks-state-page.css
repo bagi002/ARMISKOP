@@ -70,3 +70,6 @@
   .ks-strip .sc-nav { gap: 0; }
   .ks-strip .sc-nav-item { padding-inline: 6px; font-size: 15px; }
 }
+
+.ks-relations-layout { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
+.ks-relations-dissolution > .form-row { align-items: center; margin-bottom: 10px; }

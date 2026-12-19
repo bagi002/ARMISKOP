@@ -14434,4 +14434,13 @@ UiEvidence641 *-- UiTrialSetup641
 UiEvidence641 *-- "0..*" UiTrialResult641
 UiEvidence641 *-- UiRollback641
 UiRollback641 ..> UiModules625 : provjera izbora prikaza po modulu
+
+' Issue #627: prikaz raspuštanja (REQ-SW-1287)
+class DissolutionRoundReport627 <<frontend>> {
+  +describeDissolutionRound(round, timeline)
+  +render(round)
+}
+ConfederationDissolutionCard945 --> DissolutionRoundReport627 : detalj u GameModal
+DissolutionRoundReport627 ..> DissolutionRound945 : datum, status, glasovi i raspodjela
+DissolutionRound945 : outcome.appliedTurn (novi primijenjeni krugovi)
 @enduml
