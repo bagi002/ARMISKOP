@@ -3,7 +3,7 @@ import { cancelUnitOrder, issueUnitOrder } from '../api/simulationMovementApi';
 import { resolveCommandStateId } from '../utils/alliedDeploymentUi';
 import { buildMapUnitNodes, expandSelection, resolvePendingPatrolPoint, resolveUnitRoute } from '../utils/mapUnitsUi';
 import { buildAttackUnitPayload, cellOf, isReserveNode, resolveOrderRoots, runForGroups } from '../utils/mapOrderUi';
-import { summarizeAirSelection } from '../utils/mapAirSelectionUi';
+import { resolveAirComposition, summarizeAirSelection } from '../utils/mapAirSelectionUi';
 import { createUnitRouteOverlay } from '../utils/mapRenderer/unitRouteOverlay.js';
 
 // Izbor jedinica i naredjenja na mapi (REQ-SW-347, REQ-SW-351). pendingOrder ceka klik na cilj:
@@ -54,7 +54,9 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
 
   // Izbor samo od rezervnog sastava se premjesta u svoj grad (REQ-SW-501, REQ-SW-949).
   const isReserveOnly = commandable.length > 0 && commandable.every((node) => isReserveNode(nodes, node));
-  const orderRoots = (type) => resolveOrderRoots({ nodes, nodeById, selectedIds, commandable, type });
+  // Rebaziranje mjesovitog izbora ide samo formacijama sa avijacijom; kopnena formacija bi dobila gresku servera.
+  const orderRoots = (type) => resolveOrderRoots({ nodes, nodeById, selectedIds, commandable, type })
+    .filter((node) => type !== 'rebase' || !hasAir || resolveAirComposition(nodes, node) !== 'ground');
 
   const runTask = async (task) => {
     setIsBusy(true);

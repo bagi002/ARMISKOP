@@ -6,10 +6,10 @@ import { pickMovers } from '../src/repositories/movement/orderGroupLoader.js';
 import { React, loadFrontendModule, renderInRouter } from './frontendRenderHarness.js';
 
 // REQ-SW-1000..1002 (Issue #504): formacija sa avijacijom se rebazira kao jedinica avijacije.
-const unit = (id, parentId, isBaseBound) => ({ id, parentId, type: 'unit', isBaseBound });
-const holding = (id, parentId = null) => ({ id, parentId, type: 'holding', isBaseBound: false });
+const unit = (id, parentId, isBaseBound, cell = 5) => ({ id, parentId, type: 'unit', isBaseBound, cell });
+const holding = (id, parentId = null) => ({ id, parentId, type: 'holding', isBaseBound: false, cell: null });
 const NODES = [
-  holding(1), holding(2, 1), unit(3, 2, true), unit(4, 2, true), unit(5, 1, true),
+  holding(1), holding(2, 1), unit(3, 2, true), unit(4, 2, true), unit(5, 1, true), unit(6, 1, false, null),
   holding(10), unit(11, 10, true), unit(12, 10, false),
   holding(20), unit(21, 20, false),
   holding(30)
@@ -20,7 +20,7 @@ const ownCity = { kind: 'city', city: { id: 7, stateId: 1, cell: 40 } };
 const ownAirBase = { kind: 'airBase', airBase: { id: 8, stateId: 1, cell: 41 } };
 const keys = (options) => buildContextMenuItems({ ownStateIds, ...options }).map((item) => item.key);
 
-test('sastav formacije po avijaciji gleda sve njene jedinice, i u podformacijama', () => {
+test('sastav formacije po avijaciji gleda sve njene jedinice na mapi, i u podformacijama', () => {
   assert.equal(resolveAirComposition(NODES, byId(1)), 'air');
   assert.equal(resolveAirComposition(NODES, byId(10)), 'mixed');
   assert.equal(resolveAirComposition(NODES, byId(20)), 'ground');

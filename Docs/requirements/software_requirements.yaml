@@ -17291,7 +17291,9 @@
     kopnena naređenja pomjeraju samo kopnene jedinice, a avijacija ostaje u bazi uz postojeću
     napomenu o izostavljenim jedinicama. Panel izabrane mješovite formacije uz kopnena naređenja ima
     dugme "Rebaziraj avijaciju" (cilj: svoj grad ili vazduhoplovna baza). Izbor bez avijacije više ne
-    dobija stavku rebaziranja na vazduhoplovnoj bazi, jer je server odbija.
+    dobija stavku rebaziranja na vazduhoplovnoj bazi, jer je server odbija. U izboru više formacija
+    rebaziranje se šalje samo formacijama koje imaju avijaciju na mapi, pa kopnena formacija iz
+    istog izbora ne dobija grešku servera.
 
 - id: REQ-SW-1002
   name: Testovi rebaziranja formacija sa avijacijom
