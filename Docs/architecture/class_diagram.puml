@@ -4,7 +4,7 @@ title ARMISKOP - Class Diagram (postojeci moduli + Ratovi + planirane Bitke)
 class AppLayout {
   +resolveSimulationRouteContext()
   +MenuPageFrame : van partije samo "‹ Glavni meni" (REQ-SW-572)
-  +partija: MultiplayerProvider > GameShell > SimulationMultiplayerGate
+  +partija: MultiplayerProvider > SimulationMultiplayerGate > TutorialProvider > GameShell (REQ-SW-962)
 }
 
 class HomePage {
@@ -10410,7 +10410,6 @@ OwnerLegend582 --> Chip571
 class SeatClaimRules583 <<shared>> {
   +SEAT_TIMEOUT_MS = 30000
   +resolveSeatClaim(claim, clientId, now)
-  +describeSeatClaim(claim)
 }
 class SeatClaimService583 <<service>> {
   +listSeats(simulationId, clientId)
@@ -10420,16 +10419,15 @@ class SeatClaimService583 <<service>> {
 }
 class SeatClaimRepository583 <<repository>>
 class UseSeatActions583 <<hook>> {
-  +chooseSeat(playerId, {force}), leaveSeat(), seatNotice
+  +chooseSeat(playerId, {force}), leaveSeat(), lostSeat
 }
 class SeatPicker583 <<React>> {
-  +"Izaberi komandanta": kartice, strelice, Enter, "Ipak udji"
+  +"Izaberi igrača": SeatRow, strelice, Enter, "Preuzmi mjesto" (REQ-SW-962)
 }
 SeatClaimService583 --> SeatClaimRules583
 SeatClaimService583 --> SeatClaimRepository583
 MultiplayerProvider228 --> UseSeatActions583
 SeatPicker583 --> UseSeatActions583
-SeatPicker583 --> SeatClaimRules583
 SeatPicker583 --> Chip571
 AuthorizationRules229 ..> SeatClaimService583 : claim/release bez izabranog igraca
 
@@ -10884,7 +10882,6 @@ MapFogUi616 ..> MapMarkerPainter616 : scene.fogPath
 class LobbyStatus617 <<shared>> {
   +summarizeLobby(seats)
   +needsLobby({usesSeats, players})
-  +describeLobby(lobby)
 }
 class LobbyService617 <<service>> {
   +getLobby(simulationId, playerId, clientId)
@@ -10900,8 +10897,6 @@ class LobbyEntryUi617 <<module>> {
   +markLobbyEntered(simulationId, playerId)
 }
 LobbyService617 --> LobbyStatus617
-MultiplayerLobby617 --> LobbyStatus617
-MultiplayerLobby617 ..> LobbyEntryUi617
 
 ' REQ-SW-621: okvir Moje drzave
 class StateSectionsUi621 <<module>> {
@@ -13687,6 +13682,52 @@ class UnNavigation485 <<UI module>> {
 }
 SimulationUnView --> UnNavigation485
 
+' REQ-SW-962: izbor igraca i cekaonica prije okvira partije (#480)
+class SimulationMultiplayerGate962 <<React>> {
+  +faza "game" -> okvir partije, inace PartyEntry
+}
+class PartyEntry962 <<React>> {
+  +phase, onStart()
+}
+class PartyEntryFrame962 <<React>> {
+  +simulationName, mode, title, summary, hints
+}
+class SeatRow962 <<React>>
+class PartyEntryUi962 <<module>> {
+  +resolveEntryPhase(multiplayer, isEntered) : loading | load-failed | claim | claim-failed | seats | lobby | game
+  +resolveEntryFocus(previous, next)
+  +describeSeat(seat, states), describeLobby(lobby), describePresenceCount(lobby)
+  +describeLostSeat(lostSeat, autoSeat), describeEntryError(error)
+  +buildJoinAddress(location)
+}
+class UseAutoSeat962 <<hook>> {
+  +autoSeatError, isClaimingSeat, claimAutoSeat()
+}
+class UseSeatPicker962 <<hook>> {
+  +seats, selectedIndex, take(seat, force), failure, busySeat
+}
+class UsePolledRecord962 <<hook>> {
+  +data, error, isRetrying, retry()
+}
+class UseEntryFocus962 <<hook>>
+class UiVariant962 <<module>> {
+  +holdUiVariant(variant) : pusti()
+}
+SimulationMultiplayerGate962 --> PartyEntryUi962
+SimulationMultiplayerGate962 --> UseEntryFocus962
+SimulationMultiplayerGate962 --> LobbyEntryUi617
+SimulationMultiplayerGate962 --> PartyEntry962
+PartyEntryUi962 --> LobbyStatus617 : needsLobby
+PartyEntry962 --> PartyEntryFrame962
+PartyEntry962 --> SeatPicker583
+PartyEntry962 --> MultiplayerLobby617
+PartyEntry962 --> UiVariant962
+SeatPicker583 --> SeatRow962
+SeatPicker583 --> UseSeatPicker962
+UseSeatPicker962 --> UsePolledRecord962
+MultiplayerLobby617 --> UsePolledRecord962
+MultiplayerProvider228 --> UseAutoSeat962
+
 class AtlasDirectoryUi475 <<UI module>> {
   +matchesDirectoryQuery(query, names)
   +readDirectoryOrder(params, columns, fallback)
@@ -13700,4 +13741,13 @@ class AtlasTables475 <<React>>
 class AtlasDetails475 <<React>>
 AtlasTables475 --> AtlasDirectoryUi475
 AtlasDetails475 --> AtlasReturnPath475
+
+class DiplomacyNavigation484 <<UI module>> {
+  +mailOfferHref(simulationId, item)
+  +ministryStateHref(simulationId, stateId, owned, returnTo)
+  +ministryReturnPath(searchParams, simulationId)
+}
+class MinistryOffers484 <<React>>
+SimulationDiplomacyPage371 --> MinistryOffers484
+SimulationDiplomacyPage371 --> DiplomacyNavigation484
 @enduml

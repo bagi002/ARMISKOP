@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describeLobby, needsLobby, summarizeLobby } from '../../shared/game/lobbyStatus.js';
+import { needsLobby, summarizeLobby } from '../../shared/game/lobbyStatus.js';
 import { hasEnteredLobby, markLobbyEntered } from '../../frontend/src/utils/lobbyEntryUi.js';
 
 // Cekaonica partije sa vise igraca (REQ-SW-617).
@@ -47,8 +47,6 @@ test('pravila cekaonice: sva sjedista sa posebnih racunara; SP bez cekaonice', (
   assert.equal(full.isComplete, true);
   assert.equal('clientKey' in full.seats[0], false, 'oznaka racunara ne ide klijentu');
   assert.equal(summarizeLobby([]).isComplete, false);
-  assert.equal(describeLobby({ total: 3, presentCount: 1, isComplete: false }), 'Ceka se jos 2 igraca (1 od 3).');
-  assert.equal(describeLobby({ total: 2, presentCount: 1, isComplete: false }), 'Ceka se jos 1 igrac (1 od 2).');
   assert.equal(needsLobby({ usesSeats: true, players: [{}, {}] }), true);
   assert.equal(needsLobby({ usesSeats: true, players: [{}] }), false);
   assert.equal(needsLobby({ usesSeats: false, players: [{}, {}] }), false);

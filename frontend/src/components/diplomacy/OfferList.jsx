@@ -4,15 +4,16 @@ import { Chip, GameButton } from '../ui';
 
 // Ponude, ultimatumi i pozivi u rat kao depese (REQ-SW-371, REQ-SW-576): primalac bira Prihvati ili Odbij,
 // posiljalac Povuci; GM moze sve. Status je cip (ceka / prihvacena / odbijena).
-function OfferList({ offers, names, cityNames = null, access, busy, onAnswer, emptyText = 'Nema ponuda na cekanju.' }) {
+function OfferList({ offers, names, cityNames = null, access, busy, selectedId = null, onAnswer, emptyText = 'Nema ponuda na cekanju.' }) {
   if (!offers?.length) return <p className="ui-muted">{emptyText}</p>;
   return (
     <ul className="diplomacy-list">
       {offers.map((offer) => {
         const actions = resolveOfferActions(offer, access);
         const pending = offer.status === 'pending';
+        const selected = selectedId !== null && String(offer.id) === selectedId;
         return (
-          <li key={offer.id} className={`diplomacy-item kind-${offer.kind}`}>
+          <li key={offer.id} tabIndex={selected ? -1 : undefined} data-current-offer={selected ? '' : undefined} className={`diplomacy-item kind-${offer.kind}`}>
             <div>
               <strong>{OFFER_KIND_LABELS[offer.kind] ?? offer.kind}</strong>
               <span>{names.get(offer.fromStateId) ?? offer.fromStateId} &rarr; {names.get(offer.toStateId) ?? offer.toStateId}</span>

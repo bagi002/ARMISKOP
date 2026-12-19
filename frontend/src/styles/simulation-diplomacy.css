@@ -29,6 +29,11 @@
 .diplomacy-item .muted-text { color: var(--ui-dim); }
 .diplomacy-item.kind-ultimatum, .diplomacy-item.status-broken { border-left-color: var(--ui-red); }
 .diplomacy-item.kind-alliance_call { border-left-color: var(--ui-gold); }
+.diplomacy-item[data-current-offer]:focus {
+  outline: 2px solid var(--ui-gold);
+  outline-offset: 2px;
+  scroll-margin-block-start: var(--ui-space-4);
+}
 .diplomacy-item-side { display: flex; gap: .4rem; align-items: flex-start; flex-wrap: wrap; justify-content: flex-end; }
 .diplomacy-quote { font-style: italic; color: var(--ui-ink-soft); }
 

@@ -18,7 +18,7 @@ function useRelationsParams() {
 
   return {
     // Link "Ambasada" druge drzave nosi ?from= i mora otvoriti bas ambasade.
-    panel: params.get('panel') ?? (params.get('from') ? 'embassies' : 'states'),
+    panel: params.get('panel') ?? (/^\d+$/.test(params.get('from') ?? '') ? 'embassies' : 'states'),
     query: params.get('q') ?? '',
     filter: params.get('filter') ?? 'all',
     sort: params.get('sort') ?? 'priority',
