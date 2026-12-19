@@ -41,6 +41,15 @@ function isGuerrillaSpotted(unit, { spottingCells, alliedBattleIds }) {
   return hasCell(unit) && spottingCells.has(Number(unit.cell));
 }
 
+// Uočava li strana sa jedinicama spotters ovu gerilsku jedinicu (napad na uočenu gerilu, REQ-SW-1170).
+// map: { cols, rows } (mapa ili heks mreža).
+function canSpotGuerrilla({ map, guerrilla, spotters = [], alliedBattleIds = [] }) {
+  return isGuerrillaSpotted(guerrilla, {
+    spottingCells: resolveSpottingCells(map, spotters),
+    alliedBattleIds: new Set([...alliedBattleIds].map(Number))
+  });
+}
+
 // Uklanja tuđe neuočene gerilske jedinice; ostale jedinice dalje idu kroz običnu maglu rata.
 // isAllied(unit): jedinica moje strane (moje države, konfederacija, sponzorisane vlade, poslate savezniku).
 function hideUnspottedGuerrillas({ map, units = [], isAllied, alliedBattleIds = [] }) {
@@ -54,4 +63,4 @@ function hideUnspottedGuerrillas({ map, units = [], isAllied, alliedBattleIds = 
   return hidden.size ? units.filter((unit) => !hidden.has(unit.id)) : units;
 }
 
-export { GUERRILLA_DETECTION_RANGE, GUERRILLA_FOG_NOTE, hideUnspottedGuerrillas, isGuerrillaSpotted, isGuerrillaUnit };
+export { GUERRILLA_DETECTION_RANGE, GUERRILLA_FOG_NOTE, canSpotGuerrilla, hideUnspottedGuerrillas, isGuerrillaSpotted, isGuerrillaUnit };

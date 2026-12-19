@@ -3950,6 +3950,18 @@ Fog616 --> GuerrillaFog1150 : applyFogOfWar prije filtera vidokruga
 FogApi803 ..> GuerrillaFog1150 : GET /map i odgovori naredbi (SP/MP)
 component "MapLegend\n(objašnjenje magle + GUERRILLA_FOG_NOTE)" as GuerrillaLegend1151
 GuerrillaLegend1151 --> GuerrillaFog1150
+' REQ-SW-1170..1173: napad na uočenu gerilsku jedinicu (#545)
+component "shared/movement/guerrillaAttackPolicy\n(resolveGuerrillaAttackMode: bitka u ratu / okršaj jurisdikcije;\nisGuerrillaSpottedBy; resolveGuerrillaPursuitCell)" as GuerrillaAttack1170
+component "guerrillaAttackTargetResolver\n(Napadni gerilu: način napada + uočena meta u SP/MP)" as GuerrillaAttackTarget1170
+component "orderTargetResolver\n(attack na jedinicu sa is_guerrilla)" as OrderTarget1170
+component "movementUnitStep.refreshAttackTarget\n(prati gerilu samo dok je uočena)" as AttackPursuit1171
+component "mapContextMenuUi\n(stavka Napadni gerilu)" as GuerrillaMenu1172
+OrderTarget1170 --> GuerrillaAttackTarget1170
+GuerrillaAttackTarget1170 --> GuerrillaAttack1170
+GuerrillaAttackTarget1170 --> DB : mod partije + aktivne bitke mete
+AttackPursuit1171 --> GuerrillaAttack1170
+GuerrillaAttack1170 --> GuerrillaFog1150 : canSpotGuerrilla
+GuerrillaMenu1172 ..> OrderTarget1170 : POST naredba attack {targetGroupId}
 
 
 ' REQ-SW-1130 / REQ-SW-1131 / REQ-SW-1132 / REQ-SW-1133: zavrsna provjera migracije na Politicki atlas (#491)

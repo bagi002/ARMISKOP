@@ -90,7 +90,7 @@ function runMovementTurn(units, context) {
     unit.order = null;
   });
   applyFormationSpeeds(units);
-  const stepContext = { grid, unitsById, ...createAccessCaches(context.holderByCell, relations) };
+  const stepContext = { grid, unitsById, units, relations, ...createAccessCaches(context.holderByCell, relations) };
   // Jedinice zarobljene na teritoriji bez prava prolaza (npr. posle mira) same krecu kuci (REQ-SW-568).
   assignIllegalStayReturns(units, { grid, holderByCell: context.holderByCell, accessFor: stepContext.accessFor });
 
