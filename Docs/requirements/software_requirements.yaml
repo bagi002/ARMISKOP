@@ -17329,6 +17329,20 @@
     podataka), tekst čarobnjaka ima dijakritike. Ruta, prečice (Enter dalje, Esc nazad, strelice na izboru) i
     ovlašćenja SP/MP/GM se ne mijenjaju.
 
+- id: REQ-SW-1185
+  name: U čarobnjaku nove igre važi samo odgovor za trenutni izbor scenarija
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #558 (dopuna REQ-SW-579 i REQ-SW-961). Na koraku "Scenarij" šablon izabranog scenarija se učitava poslije
+    izbora. Samo odgovor za posljednji izabrani scenarij smije postaviti šablon i pomjeriti korak, i to jednom:
+    izbor drugog scenarija, "‹ Nazad" ili Esc poništavaju raniji izbor, pa se njegov zakašnjeli odgovor i njegova
+    greška odbacuju. Ponovni izbor scenarija koji se već otvara ne šalje novi zahtjev, a novi pokušaj sklanja raniju
+    grešku. Dok se scenarij otvara (openingId), njegov red na spisku ima oznaku "Otvara se…", pregled kaže "Otvara se
+    scenarij „<ime>“…" i kad je na spisku izabran drugi scenarij, a dugme izbora je u stanju "Otvaranje…". Spisak
+    ostaje upotrebljiv. Ulaz iz kataloga (?map=) nije izbor na ovom koraku: njegovo učitavanje ostaje važeće i kad se
+    igrač vrati na način igre. Bez izmjena API-ja i backenda.
+
 - id: REQ-SW-1020
   name: Legenda Nacionalnosti prikazuje površinu u km²
   status: In Review

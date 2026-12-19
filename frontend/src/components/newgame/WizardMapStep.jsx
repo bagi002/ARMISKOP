@@ -11,7 +11,8 @@ const NO_MAPS = Object.freeze([]);
 
 // Korak 2 "Scenarij" (REQ-SW-578/579, REQ-SW-961): isti raspored lista–pregled kao katalog "Scenariji"
 // (REQ-SW-960). Nedostupan scenarij se može izabrati na spisku da bi se vidio razlog, ali ne vodi dalje.
-function WizardMapStep({ selectedId, onChoose, onBack }) {
+// Dok se scenarij otvara (openingId, REQ-SW-1185), njegov red i pregled to kažu; spisak ostaje upotrebljiv.
+function WizardMapStep({ selectedId, openingId = null, onChoose, onBack }) {
   const { maps, error, isLoading, reload } = useScenarioCatalog();
   const items = useMemo(() => maps?.map((map) => ({ ...map, key: map.id, muted: !resolveScenarioStatus(map).canStart })) ?? NO_MAPS, [maps]);
   const onActivate = useCallback((map) => {
@@ -23,6 +24,7 @@ function WizardMapStep({ selectedId, onChoose, onBack }) {
     if (index >= 0) setSelectedIndex(index);
   }, [items]); // eslint-disable-line react-hooks/exhaustive-deps
   const selected = items[selectedIndex] ?? null;
+  const opening = openingId ? items.find((map) => map.id === openingId) ?? null : null;
 
   return (
     <div className="mm-library-grid ng-scenario-grid">
@@ -32,13 +34,13 @@ function WizardMapStep({ selectedId, onChoose, onBack }) {
           empty={{ title: 'Katalog je prazan', message: 'Napravi prvu mapu u editoru (Scenariji › Nova mapa).' }}>
           {() => (
             <LibraryList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={onActivate}
-              label="Scenariji" renderItem={(map) => <ScenarioRow map={map} isChosen={map.id === selectedId} />} />
+              label="Scenariji" renderItem={(map) => <ScenarioRow map={map} isChosen={map.id === selectedId} isOpening={map.id === openingId} />} />
           )}
         </ViewState>
       </div>
       {selected ? (
         <GamePanel as="aside" main className="mm-library-detail" aria-label="Izabrani scenarij" aria-live="polite">
-          <WizardScenarioDetail map={selected} isChosen={selected.id === selectedId} onChoose={onActivate} />
+          <WizardScenarioDetail map={selected} isChosen={selected.id === selectedId} opening={opening} onChoose={onActivate} />
         </GamePanel>
       ) : null}
     </div>

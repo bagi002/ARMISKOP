@@ -80,7 +80,7 @@ function CreationWizard({ queryMode, mapId }) {
         {wizard.error && !isInlineField(wizard.errorField) ? <p className="form-message error ng-error" role="alert">{wizard.error}</p> : null}
         {queryNotice ? <p className="ng-notice" role="status">{queryNotice}</p> : null}
         {step.key === 'mode' ? <GameModePicker mode={wizard.mode} onChoose={(mode) => actions.setMode(mode, { advance: true })} onBack={actions.back} /> : null}
-        {step.key === 'map' ? <WizardMapStep selectedId={wizard.template?.id} onChoose={(mapId) => actions.selectMap(mapId, { advance: true })} onBack={actions.back} /> : null}
+        {step.key === 'map' ? <WizardMapStep selectedId={wizard.template?.id} openingId={wizard.openingId} onChoose={(mapId) => actions.selectMap(mapId, { advance: true })} onBack={actions.back} /> : null}
         {step.key === 'states' ? (
           wizard.template ? <WizardStatesStep wizard={wizard} actions={actions} /> : <LoadingState message="Učitavanje scenarija…" />
         ) : null}

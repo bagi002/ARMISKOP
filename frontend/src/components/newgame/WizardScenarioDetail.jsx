@@ -5,7 +5,8 @@ import LibraryPreview from '../home/LibraryPreview';
 import { GameButton } from '../ui';
 
 // Pregled scenarija u čarobnjaku (REQ-SW-961): karta, opis i podaci kao u katalogu; jedina radnja je izbor.
-function WizardScenarioDetail({ map, isChosen, onChoose }) {
+// `opening` je scenarij čiji se šablon učitava (REQ-SW-1185): pregled ga imenuje i kad je na spisku izabran drugi.
+function WizardScenarioDetail({ map, isChosen, opening = null, onChoose }) {
   const status = useMemo(() => resolveScenarioStatus(map), [map]);
   const facts = useMemo(() => buildScenarioFacts(map), [map]);
   return (
@@ -21,8 +22,10 @@ function WizardScenarioDetail({ map, isChosen, onChoose }) {
             <strong>{status.label}.</strong> {status.reason}
           </p>
         ) : null}
+        {opening ? <p className="mm-library-status is-opening" role="status">Otvara se scenarij „{opening.name}“…</p> : null}
         <div className="mm-library-actions">
-          <GameButton variant="primary" shortcut={status.canStart ? 'Enter' : undefined} disabled={!status.canStart} onClick={() => onChoose(map)}>
+          <GameButton variant="primary" shortcut={status.canStart ? 'Enter' : undefined} disabled={!status.canStart}
+            busy={opening?.id === map.id} busyLabel="Otvaranje…" onClick={() => onChoose(map)}>
             {isChosen ? 'Dalje sa ovim scenarijem' : 'Izaberi scenarij'}
           </GameButton>
         </div>

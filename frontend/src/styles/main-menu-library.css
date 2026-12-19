@@ -112,6 +112,7 @@
   color: var(--ui-ink-soft);
   line-height: 1.45;
 }
+.mm-library-status.is-opening { border-left-color: var(--ui-selection); }
 .mm-library-status.is-blocked { border-left-color: var(--ui-status-bad); }
 
 /* Pregled: karta ili neutralan okvir iste veličine, pa duga imena i odsustvo karte ne ruše raspored. */
