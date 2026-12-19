@@ -1,6 +1,11 @@
 /* Sekcija "Ekonomija" Moje drzave (REQ-SW-623): pokazatelji, upozorenje o manjku, teme i Tok novca. */
 .se-tab, .se-flow-view, .se-debts, .budget-pots-view { display: grid; gap: var(--ui-space-4); }
 .se-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-3); }
+.state-task-overview { display: grid; gap: var(--ui-space-3); }
+.state-task-metric { display: grid; align-content: start; min-width: 0; }
+.state-task-metric .ui-button { justify-self: start; }
+.state-task-destination { scroll-margin-top: calc(var(--gs-hud-height, 64px) + var(--ui-space-3)); }
+.state-task-destination:focus { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
 .se-nav { border-bottom: 1px solid var(--ui-line); }
 
 /* Upozorenje: budzet ne pokriva obracun */

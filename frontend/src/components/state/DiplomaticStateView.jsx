@@ -9,6 +9,7 @@ import {
   resolveDiplomaticEyebrow,
   resolveViewerFocusState
 } from '../../utils/diplomaticStateUi';
+import { resolveDirectoryReturnPath } from '../../utils/cityReturnPath';
 import { resolveMapReturnPath } from '../../utils/mapReturnContext';
 import { resolveStateColor, resolveStateInitials } from '../../utils/stateOverviewUi';
 import EmbassyCard from '../embassy/EmbassyCard';
@@ -21,6 +22,7 @@ function DiplomaticStateView() {
   const { simulationId, stateId } = useParams();
   const [searchParams] = useSearchParams();
   const mapReturnTo = resolveMapReturnPath(searchParams, simulationId);
+  const statesPath = resolveDirectoryReturnPath(searchParams, simulationId, 'states') ?? `/simulations/${simulationId}/states`;
   const multiplayer = useMultiplayer();
   const [simulation, setSimulation] = useState(null);
   const [diplomacy, setDiplomacy] = useState(null);
@@ -75,7 +77,7 @@ function DiplomaticStateView() {
       <EmptyState
         title="Drzava nije dostupna"
         message={error}
-        action={<GameButton to={`/simulations/${simulationId}/states`}>Nazad na drzave</GameButton>}
+        action={<GameButton to={statesPath}>Nazad na drzave</GameButton>}
       />
     );
   }
@@ -87,7 +89,7 @@ function DiplomaticStateView() {
       <EmptyState
         title="Drzava nije nadjena"
         message="Ova drzava vise nije u partiji."
-        action={<GameButton to={`/simulations/${simulationId}/states`}>Nazad na drzave</GameButton>}
+        action={<GameButton to={statesPath}>Nazad na drzave</GameButton>}
       />
     );
   }
@@ -107,7 +109,7 @@ function DiplomaticStateView() {
         actions={(
           <div className="diplomatic-state-actions">
             {mapReturnTo ? <GameButton variant="ghost" to={mapReturnTo}>Nazad na mapu</GameButton> : null}
-            <GameButton variant="ghost" to={`/simulations/${simulationId}/states`}>Drzave</GameButton>
+            <GameButton variant="ghost" to={statesPath}>Drzave</GameButton>
             <GameButton variant="ghost" to={`/simulations/${simulationId}/diplomacy`}>Diplomatija</GameButton>
             {focus ? <GameButton variant="primary" to={myRelationsPath}>Odnosi sa mojom</GameButton> : null}
           </div>

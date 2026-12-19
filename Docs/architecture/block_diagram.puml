@@ -2643,6 +2643,9 @@ Economy623 --> DB : GET/PUT finances (budzeti, prenos, otplata)
 ' REQ-SW-624: Vlada Moje drzave
 component "StateGovernmentTab\n(pokazatelji kabineta, odluke premijera,\nkabinet, resor u bocnom panelu)" as Government624
 component "governmentCabinetUi\n(kabinet, odluke, vremenska linija,\nporedjenje kandidata)" as CabinetUi624
+component "StateTaskOverview (Atlas pokazatelji i precice)" as StateTaskOverview478
+Economy623 --> StateTaskOverview478
+Government624 --> StateTaskOverview478
 StateSection621 --> Government624
 Government624 --> CabinetUi624
 Government624 --> DB : GET government (+ recentDecisions),\nPOST odgovor na odluku, imenovanje, smjernice
@@ -3809,4 +3812,32 @@ Library960 --> LibraryDetail960
 LibraryDetail960 --> LibraryUi960
 LibraryUi960 --> DB : GET /simulations, GET /maps, GET /maps/:id
 
+
+' REQ-SW-961: carobnjak nove igre za samostalni i mrezni tok u Atlasu (#479)
+component "CreateSimulationPage (Nacin igre -> Scenarij -> Drzave -> Pregled)\nSamostalna / Mrezna igra + GM Uskoro; ?mode= bez tihog GM-a; ?map= isti izbor nacina igre" as Wizard961
+component "WizardMapStep + WizardScenarioDetail\n(lista-pregled kataloga, ScenarioRow, LibraryPreview)" as WizardScenario961
+component "WizardStatesStep + WizardStateCard + WizardPlayersEditor\n(SP jedna drzava; MP igraci i dodjela; poruka o ponistenom izboru)" as WizardStates961
+component "WizardBriefingStep (FormField ime i godina; sazetak = payload)" as WizardBriefing961
+component "newGameWizardState + newGameSummaryUi + useFieldFocus\n(cuvanje unosa, prenos po imenu drzave, fokus prvog neispravnog polja)" as WizardState961
+NewGame579 --> Wizard961
+Wizard961 --> WizardScenario961
+Wizard961 --> WizardStates961
+Wizard961 --> WizardBriefing961
+Wizard961 --> WizardState961
+WizardScenario961 --> Library960 : isti raspored lista-pregled
+WizardState961 --> DB : GET /maps, GET /maps/:id, POST /simulations (bez novog API-ja)
+
+
+component "Atlas UN navigacija (#485)\n(lijeve oblasti, paneli, URL)" as UnNavigation485
+UnPage --> UnNavigation485
+UnNavigation485 --> UnResolutionsTab
+
+package "Atlas registri država i gradova (#475)" {
+  component "Registri /states i /cities" as AtlasRegisters475
+  component "DataTable i oznake pristupa" as AtlasTable475
+  component "URL pretraga, filteri, redoslijed i povratak" as AtlasUrl475
+  AtlasRegisters475 --> AtlasTable475
+  AtlasRegisters475 --> AtlasUrl475
+  AtlasUrl475 --> AtlasTable475
+}
 @enduml

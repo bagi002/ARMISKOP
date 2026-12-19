@@ -34,9 +34,9 @@ const confederationTemplate = {
 };
 const players = [{ name: 'Ana', color: '#111111' }, { name: 'Boris', color: '#222222' }];
 
-test('koraci: mod -> mapa -> drzave -> brifing, bez generatora i dekora', () => {
+test('koraci: način igre -> scenarij -> države -> pregled, bez generatora i dekora', () => {
   assert.deepEqual(WIZARD_STEPS.map((step) => step.key), ['mode', 'map', 'states', 'briefing']);
-  assert.equal(formatStepLabel(1), 'KORAK 2/4 · MAPA');
+  assert.equal(formatStepLabel(1), 'KORAK 2/4 · SCENARIJ');
 });
 
 test('?map= preskace korak izbora mape naprijed i nazad', () => {
@@ -50,7 +50,7 @@ test('?map= preskace korak izbora mape naprijed i nazad', () => {
 });
 
 test('bez mape iz kataloga nema dalje', () => {
-  assert.match(validateWizardStep('map', { template: null }), /mapu iz kataloga/);
+  assert.match(validateWizardStep('map', { template: null }), /scenarij iz kataloga/);
   assert.equal(validateWizardStep('map', { template }), '');
   assert.match(validateWizardStep('map', { template: { ...template, scenario: undefined } }), /nema nacionalnosti/);
 });
@@ -76,7 +76,7 @@ test('validacije drzava po modu', () => {
   }), /mora imati igraca/);
   assert.match(validateWizardStep('states', {
     mode: 'multiplayer', template, players: [players[0], { name: 'ana', color: '#333333' }], control: { s0: 0, s1: 1, s2: 'ai' }
-  }), /razlicita/);
+  }), /različita/);
   assert.equal(validateWizardStep('states', {
     mode: 'gm', template, players: [], control: { s0: 'manual', s1: 'ai', s2: 'manual' }
   }), '');

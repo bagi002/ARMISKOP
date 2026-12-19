@@ -1,13 +1,15 @@
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import UnAdmissionPanel from './UnAdmissionPanel';
 import UnMembersGrid from './UnMembersGrid';
 import UnTimeline from './UnTimeline';
 import UnWorkspaceHead from './UnWorkspaceHead';
 import UnWorkspaceNav from './UnWorkspaceNav';
+import { GameTabPanels } from './ui';
 import { buildUnTimeline } from '../utils/unTimelineUi';
 
 // Skupstina (REQ-SW-208): clanice, prijem i hronologija kao odvojene radne celine.
 function UnAssemblyTab({ unOrganization, complianceByStateId, isBusy, actions, activeSection, onSectionChange }) {
+  const groupId = useId();
   const memberStates = unOrganization.memberStates;
   const pendingRequests = unOrganization.membershipRequests.filter((request) => request.status === 'pending');
   const eventCount = useMemo(() => buildUnTimeline(unOrganization).length, [unOrganization]);
@@ -24,10 +26,10 @@ function UnAssemblyTab({ unOrganization, complianceByStateId, isBusy, actions, a
         title="Clanice i prijem"
         description={`${memberStates.length} clanica · svaka odluka trazi najmanje ${unOrganization.majorityThreshold} glasova ZA`}
       >
-        <UnWorkspaceNav label="Radne celine skupstine" items={navigationItems} activeItem={activeSection} onSelect={onSectionChange} />
+        <UnWorkspaceNav label="Radne celine skupstine" items={navigationItems} activeItem={activeSection} groupId={groupId} onSelect={onSectionChange} />
       </UnWorkspaceHead>
 
-      <div className="un-workspace-panel" role="region" aria-live="polite">
+      <GameTabPanels tabs={navigationItems} groupId={groupId} activeKey={activeSection} className="un-workspace-panel">
         {activeSection === 'members' ? (
           <UnMembersGrid members={memberStates} complianceByStateId={complianceByStateId} isBusy={isBusy}
             onEndMembership={(member, mode) => actions.endMembership(member.stateId, mode)} />
@@ -45,7 +47,7 @@ function UnAssemblyTab({ unOrganization, complianceByStateId, isBusy, actions, a
           />
         ) : null}
         {activeSection === 'timeline' ? <UnTimeline unOrganization={unOrganization} /> : null}
-      </div>
+      </GameTabPanels>
     </div>
   );
 }

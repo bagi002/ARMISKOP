@@ -9,12 +9,12 @@ import { STATE_CONTROL } from '../../../shared/game/stateControl.js';
 import { describeNationalityStartProblem } from '../../../shared/game/scenarioNationalities.js';
 import { START_YEAR_MESSAGE, isValidStartYear } from '../../../shared/game/index.js';
 
-// Nova igra kao ekrani glavnog menija (REQ-SW-579, REQ-SW-612): Mod -> Mapa -> Drzave -> Brifing.
+// Nova igra kao ekrani glavnog menija (REQ-SW-579, REQ-SW-612, REQ-SW-961): Način igre -> Scenarij -> Države -> Pregled.
 const WIZARD_STEPS = Object.freeze([
-  { key: 'mode', label: 'Mod' },
-  { key: 'map', label: 'Mapa' },
-  { key: 'states', label: 'Drzave' },
-  { key: 'briefing', label: 'Brifing' }
+  { key: 'mode', label: 'Način igre' },
+  { key: 'map', label: 'Scenarij' },
+  { key: 'states', label: 'Države' },
+  { key: 'briefing', label: 'Pregled' }
 ]);
 
 function formatStepLabel(index) {
@@ -23,9 +23,9 @@ function formatStepLabel(index) {
 
 function listControlOptions(mode, players) {
   const capabilities = resolveModeCapabilities(mode);
-  if (!capabilities.usesSeats) return [{ value: STATE_CONTROL.MANUAL, label: 'Rucno (GM)' }, { value: STATE_CONTROL.AI, label: 'Full AI' }];
-  const options = players.map((player, index) => ({ value: index, label: player.name || `Igrac ${index + 1}`, color: player.color }));
-  return capabilities.aiStatesWithoutPlayer ? [...options, { value: STATE_CONTROL.AI, label: 'AI' }] : options;
+  if (!capabilities.usesSeats) return [{ value: STATE_CONTROL.MANUAL, label: 'Ručno (GM)' }, { value: STATE_CONTROL.AI, label: 'Full AI' }];
+  const options = players.map((player, index) => ({ value: index, label: player.name || `Igrač ${index + 1}`, color: player.color }));
+  return capabilities.aiStatesWithoutPlayer ? [...options, { value: STATE_CONTROL.AI, label: 'Vlada države' }] : options;
 }
 
 function remapControlAfterRemoval(ownership, removedIndex, mode) {
@@ -44,15 +44,15 @@ function describeMapStartProblem(template) {
 }
 
 function validateWizardStep(stepKey, wizard) {
-  if (stepKey === 'mode') return wizard.mode ? '' : 'Izaberi mod igre.';
-  if (stepKey === 'map') return wizard.template ? describeMapStartProblem(wizard.template) : 'Izaberi mapu iz kataloga.';
+  if (stepKey === 'mode') return wizard.mode ? '' : 'Izaberi način igre.';
+  if (stepKey === 'map') return wizard.template ? describeMapStartProblem(wizard.template) : 'Izaberi scenarij iz kataloga.';
   if (stepKey === 'states') {
     const startProblem = wizard.template?.id ? describeMapStartProblem(wizard.template) : '';
     if (startProblem) return startProblem;
     const usesSeats = resolveModeCapabilities(wizard.mode).usesSeats;
-    if (usesSeats && wizard.players.some((player) => !player.name.trim())) return 'Svaki igrac mora imati ime.';
+    if (usesSeats && wizard.players.some((player) => !player.name.trim())) return 'Svaki igrač mora imati ime.';
     const names = wizard.players.map((player) => player.name.trim().toLowerCase());
-    if (usesSeats && new Set(names).size !== names.length) return 'Imena igraca moraju biti razlicita.';
+    if (usesSeats && new Set(names).size !== names.length) return 'Imena igrača moraju biti različita.';
     return validateOwnershipControl(wizard.mode, {
       ownership: wizard.control,
       playerCount: usesSeats ? wizard.players.length : 0,
@@ -80,8 +80,9 @@ function summarizeControl(wizard) {
   const options = listControlOptions(wizard.mode, wizard.players);
   return listPlayableSlots(wizard.template).map((slot) => ({
     name: slot.kind === 'confederation' ? `${slot.name} (konfederacija)` : slot.kind === 'member' ? `${slot.name} · ${slot.confederationName}` : slot.name,
+    value: wizard.control?.[slot.key],
     owner: options.find((option) => option.value === wizard.control?.[slot.key])?.label ?? '—'
-  })).filter((row) => row.owner !== 'AI' && row.owner !== 'Full AI');
+  })).filter((row) => row.value !== STATE_CONTROL.AI).map(({ name, owner }) => ({ name, owner }));
 }
 
 function resetControl(mode, template, playerCount) {

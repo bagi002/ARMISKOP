@@ -7,6 +7,7 @@ import { useCityPageSelection } from '../hooks/useCityPageSelection';
 import CityHeader from '../components/CityHeader';
 import CityOccupationBanner from '../components/CityOccupationBanner';
 import { EmptyState, LoadingState, GameButton, GameTabPanels, GameTabs } from '../components/ui';
+import { resolveDirectoryReturnPath } from '../utils/cityReturnPath';
 import { toGameTabs } from '../utils/dossierUi';
 import CityOverviewTab from '../components/city/CityOverviewTab';
 import CityFactoriesTab from '../components/city/CityFactoriesTab';
@@ -61,7 +62,7 @@ function SimulationCityPage() {
   if (loadError) {
     return (
       <EmptyState title="Grad nije dostupan" message={loadError}
-        action={<GameButton to={`/simulations/${simulationId}/cities`}>Nazad na gradove</GameButton>} />
+        action={<GameButton to={resolveDirectoryReturnPath(searchParams, simulationId, 'cities') ?? `/simulations/${simulationId}/cities`}>Nazad na gradove</GameButton>} />
     );
   }
 
