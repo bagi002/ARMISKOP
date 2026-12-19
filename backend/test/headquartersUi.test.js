@@ -90,9 +90,9 @@ test('objasnjenje po modu: GM ga nema, SP i MP objasnjavaju potez, bitke, predlo
   assert.deepEqual(keys('single_player'), ['end-turn', 'battles', 'other-states', 'proposals']);
   assert.deepEqual(keys('multiplayer'), ['ready', 'battles', 'proposals', 'other-states']);
   assert.deepEqual(keys('gm_multiplayer'), ['ready', 'battles', 'proposals']);
-  assert.equal(resolveModeGuide('single_player').title, 'Kako se igra Samostalna igra');
-  assert.equal(resolveModeGuide('multiplayer').title, 'Kako se igra Mrežna igra');
-  assert.equal(resolveModeGuide('gm_multiplayer').title, 'Kako se igra GM multiplayer');
+  assert.equal(resolveModeGuide('single_player').title, 'Kako igrati: Samostalna igra');
+  assert.equal(resolveModeGuide('multiplayer').title, 'Kako igrati: Mrežna igra');
+  assert.equal(resolveModeGuide('gm_multiplayer').title, 'Kako igrati: GM multiplayer');
   assert.doesNotMatch(resolveModeGuide('single_player').title, /Single player|Multiplayer/);
   assert.doesNotMatch(resolveModeGuide('multiplayer').title, /Single player|Multiplayer/);
   assert.doesNotMatch(resolveModeGuide('single_player').items.map((item) => item.text).join(' '), /\bAI\b/);

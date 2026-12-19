@@ -17302,6 +17302,7 @@
   refines: REQ-036
   description: >
     Issue #522 (dopuna REQ-SW-584 i REQ-SW-961). Vodič za način igre na Središtu (frontend/src/utils/modeGuideUi.js)
-    koristi usklađene nazive modova „Samostalna igra“ i „Mrežna igra“ u naslovima („Kako se igra Samostalna igra“ i
-    „Kako se igra Mrežna igra“), bez starih naziva „Single player“ i „Multiplayer“. Interni ključevi modova
+    koristi usklađene nazive modova „Samostalna igra“ i „Mrežna igra“ u naslovima oblika „Kako igrati: <naziv moda>“
+    („Kako igrati: Samostalna igra“, „Kako igrati: Mrežna igra“, „Kako igrati: GM multiplayer“), bez starih naziva
+    „Single player“ i „Multiplayer“ i bez ponavljanja „igra … igra“ u naslovu. Interni ključevi modova
     (single_player, multiplayer, gm_multiplayer) i ponašanje zatvaranja vodiča ostaju nepromijenjeni.

@@ -6423,4 +6423,9 @@ IndustryRegistry483 -> IndustryDetail483 : URL filteri ili povratna adresa sa iz
 IndustryDetail483 -> IndustryDetail483 : postojeća provjera ovlašćenja i prikaz detalja
 IndustryPlayer483 -> IndustryDetail483 : povratak
 IndustryDetail483 -> IndustryRegistry483 : obnova filtera iz URL-a
+== REQ-SW-1040: Vodic za nacin igre (#522) ==
+participant "PlayerHeadquarters" as Hq1040
+participant "modeGuideUi" as Guide1040
+Hq1040 -> Guide1040 : resolveModeGuide(mode)
+Guide1040 --> Hq1040 : naslov "Kako igrati: Samostalna igra" / "Kako igrati: Mrezna igra" + stavke
 @enduml
