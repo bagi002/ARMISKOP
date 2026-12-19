@@ -80,10 +80,17 @@ async function answerPendingDecision(simulationId, stateId, decisionId, answer, 
   });
 }
 
-async function fetchOpenPendingDecisions(simulationId) {
-  return requestWarApi(`/simulations/${simulationId}/pending-decisions/open`, {
+// Istovremeni pozivi (ladica depesa, Središte, ponovno montiranje) dijele jedan zahtjev u letu (#608).
+const openDecisionRequests = new Map();
+
+function fetchOpenPendingDecisions(simulationId) {
+  const key = String(simulationId);
+  if (openDecisionRequests.has(key)) return openDecisionRequests.get(key);
+  const request = requestWarApi(`/simulations/${simulationId}/pending-decisions/open`, {
     fallbackMessage: 'Odluke na čekanju nisu dostupne.'
-  });
+  }).finally(() => openDecisionRequests.delete(key));
+  openDecisionRequests.set(key, request);
+  return request;
 }
 
 async function deferPendingDecision(simulationId, stateId, decisionId) {

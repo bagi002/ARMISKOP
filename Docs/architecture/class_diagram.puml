@@ -10261,7 +10261,7 @@ class MemberKfBudget651 <<feature>> {
   .. clanica: Tok novca + Budzeti read-only ..
 }
 class UsePendingDecisionQueue575 <<hook>> {
-  +load pri montiranju / TURN_ADVANCED / turnKey
+  +load pri montiranju / TURN_ADVANCED / turnKey (fetchOpenPendingDecisions: jedan zahtjev u letu, REQ-SW-1235)
   +auto-otvaranje jednom po potezu
   +open(id), close(), resolve(id)
 }

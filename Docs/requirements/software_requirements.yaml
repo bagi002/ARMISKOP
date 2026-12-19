@@ -10801,6 +10801,17 @@
     a pauza dolazi kada vise nema panela. Ako fokus ostane u ladici, pri
     zatvaranju se vraca na okidac kada je jos dostupan.
 
+
+- id: REQ-SW-1235
+  name: Otvorene odluke se čitaju bez pisanja i jednim zahtjevom
+  status: In Review
+  refines: REQ-036
+  description: >
+    GET /pending-decisions/open je čisto čitanje: servis provjerava samo da
+    partija postoji (bez sinhronizacije gradova koja piše u bazu), pa zahtjev na
+    ekranu tržišta više ne puca sa 400 u sudaru sa drugim zahtjevima. Frontend
+    (fetchOpenPendingDecisions) istovremene pozive za istu partiju (ladica
+    depesa, Središte, ponovno montiranje) svodi na jedan zahtjev u letu.
 - id: REQ-SW-576
   name: Diplomatija za vlasnika drzave
   status: In Review
