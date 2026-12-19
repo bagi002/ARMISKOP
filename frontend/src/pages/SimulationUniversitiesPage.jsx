@@ -6,6 +6,7 @@ import UniversitiesFiltersBar from '../components/education/UniversitiesFiltersB
 import UniversitiesWorldTable from '../components/education/UniversitiesWorldTable';
 import UniversityWorldCards from '../components/education/UniversityWorldCards';
 import { useSimulationUniversities } from '../hooks/useSimulationUniversities';
+import { useMultiplayer } from '../context/MultiplayerContext';
 import { buildUniversityTiles } from '../utils/educationTablesUi';
 import {
   clearEducationFilters, describeActiveFilters, educationCountLabel, toggleSort, withParam, withSort
@@ -30,6 +31,7 @@ function SimulationUniversitiesPage() {
   const { pathname, search } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { record, error, reload } = useSimulationUniversities(simulationId);
+  const { usesSeats } = useMultiplayer();
   const filters = readUniversityFilters(searchParams);
   const update = (change) => setSearchParams(change, { replace: true });
   const setParam = (key, value) => update((current) => withParam(current, key, value));
@@ -62,7 +64,9 @@ function SimulationUniversitiesPage() {
   return (
     <div className="dossier-page universities-world-page" data-tour="page-universities">
       <SectionHeader eyebrow={`Obrazovanje · potez ${record.turnNumber}`} title="Univerziteti" as="h1"
-        description="Svi univerziteti u partiji. Ime otvara univerzitet u dosijeu grada; povratak čuva filtere."
+        description={usesSeats
+          ? 'Svi univerziteti u partiji. Svoje otvaraš u dosijeu grada, a povratak čuva filtere; tuđi su u listi za pregled.'
+          : 'Svi univerziteti u partiji. Ime otvara univerzitet u dosijeu grada; povratak čuva filtere.'}
         actions={<GameButton variant="ghost" to={engineersPath}>Inženjeri</GameButton>} />
       <div className="dossier-tiles">
         {buildUniversityTiles(record.summary).map((tile) => <StatTile key={tile.key} label={tile.label} value={tile.value} hint={tile.hint} tone={tile.tone} />)}

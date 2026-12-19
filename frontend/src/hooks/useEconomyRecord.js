@@ -1,45 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { withFetchRetry } from '../utils/fetchRetry.js';
+import useRetryableRecord from './useRetryableRecord';
 
 const NOTICE_DURATION_MS = 4000;
 
 // Ucitava zapis (grad, drzava) i izvrsava akcije koje vracaju osvezen zapis, uz kratku potvrdu uspeha.
 // Prolazni 404 tokom obracuna poteza se retry-uje; stari zapis ostaje dok novi ne stigne (soft refresh).
 function useEconomyRecord(load, reloadKey) {
-  const [record, setRecord] = useState(null);
-  const [loadError, setLoadError] = useState('');
+  const { record, error, isLoading, reload: retry, setRecord } = useRetryableRecord(load, reloadKey, { keepPrevious: true });
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
   const [busyAction, setBusyAction] = useState('');
-  const [attempt, setAttempt] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
   const noticeTimer = useRef(null);
-  const loadRef = useRef(load);
-  loadRef.current = load;
 
-  useEffect(() => {
-    let isActive = true;
-    setLoadError('');
-    setActionError('');
-    setIsLoading(true);
-    withFetchRetry(() => loadRef.current())
-      .then((response) => {
-        if (!isActive) return;
-        setRecord(response);
-        setLoadError('');
-      })
-      .catch((error) => {
-        if (!isActive) return;
-        setLoadError(error.message);
-      })
-      .finally(() => {
-        if (isActive) setIsLoading(false);
-      });
-    return () => {
-      isActive = false;
-    };
-  }, [reloadKey, attempt]);
-
+  useEffect(() => setActionError(''), [reloadKey]);
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
 
   const runAction = useCallback(async (actionKey, request, successMessage = '') => {
@@ -60,12 +33,15 @@ function useEconomyRecord(load, reloadKey) {
     } finally {
       setBusyAction('');
     }
-  }, []);
+  }, [setRecord]);
 
-  // Ponovni pokušaj poslije greške učitavanja (REQ-SW-956); zapis koji već postoji ostaje dok novi ne stigne.
-  const reload = useCallback(() => setAttempt((value) => value + 1), []);
+  // Ponovni pokušaj poslije greške učitavanja (REQ-SW-956, REQ-SW-1205); zapis koji već postoji ostaje dok novi ne stigne.
+  const reload = useCallback(() => {
+    setActionError('');
+    retry();
+  }, [retry]);
 
-  return { record, loadError, actionError, notice, busyAction, runAction, reload, isLoading };
+  return { record, loadFailure: error, loadError: error?.message ?? '', actionError, notice, busyAction, runAction, reload, isLoading };
 }
 
 export default useEconomyRecord;

@@ -2,24 +2,29 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { formatEur, statePath } from '../../utils/cityEconomyUi';
 import { describeGraduateRate, profileIcon, profileLabel } from '../../utils/educationUi';
-import { universityCityPath } from '../../utils/educationDirectoryUi';
-import { withReturnPath } from '../../utils/cityReturnPath';
 import { UNIVERSITY_TABLE_COLUMNS, resolveTableSort, sortKeyOfColumn } from '../../utils/educationTablesUi';
+import useUniversityLinks from '../../hooks/useUniversityLinks';
+import OwnedLink from '../multiplayer/OwnedLink';
 import { Chip, DataTable, FillBar } from '../ui';
 
+const LOCKED_HINT = 'Grad druge države: samo pregled';
+
 // Univerziteti sveta kao DataTable (REQ-SW-589, REQ-SW-1072): redove sortira stranica iz ?sort=&dir=, a zaglavlje
-// mijenja isti parametar. Ime vodi na karticu "Univerziteti" grada i nosi povratak na filtrirani imenik.
+// mijenja isti parametar. Ime vodi na karticu "Univerziteti" grada i nosi povratak na filtrirani imenik;
+// univerzitet čiji grad igrač ne smije otvoriti je red bez linka, sa oznakom "Samo pregled" (REQ-SW-1194).
 function UniversitiesWorldTable({ simulationId, universities, sort, direction, returnTo, onSortChange }) {
+  const { canOpen, cityHref, universityHref } = useUniversityLinks(simulationId, returnTo);
   const columns = useMemo(() => {
     const renderers = {
       name: (university) => (
         <span className="dossier-cell-name">
-          <Link to={universityCityPath(simulationId, university, returnTo)}>{university.name}</Link>
+          <OwnedLink owned={canOpen(university)} to={universityHref(university)} title={canOpen(university) ? undefined : LOCKED_HINT}>{university.name}</OwnedLink>
+          {canOpen(university) ? null : <Chip>Samo pregled</Chip>}
           {university.isClosed ? <Chip tone="red">Zatvoren</Chip> : null}
         </span>
       ),
       cityName: (university) => (
-        <Link to={withReturnPath(`/simulations/${simulationId}/cities/${university.cityId}`, returnTo)}>{university.cityName}</Link>
+        <OwnedLink owned={canOpen(university)} to={cityHref(university)} title={canOpen(university) ? undefined : LOCKED_HINT}>{university.cityName}</OwnedLink>
       ),
       stateName: (university) => (
         <span className="dossier-cell-name">
@@ -44,7 +49,7 @@ function UniversitiesWorldTable({ simulationId, universities, sort, direction, r
       upkeep: (university) => (university.isClosed ? '—' : `−${formatEur(university.upkeep)}`)
     };
     return UNIVERSITY_TABLE_COLUMNS.map((column) => ({ ...column, render: renderers[column.key] }));
-  }, [simulationId, returnTo]);
+  }, [simulationId, canOpen, cityHref, universityHref]);
 
   return (
     <DataTable columns={columns} rows={universities} sort={resolveTableSort(UNIVERSITY_TABLE_COLUMNS, sort, direction)}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { resolveNavHref } from '../utils/simulationNavigation';
+import { scrollToElement } from '../utils/scrollToElement';
 import {
   acceptTutorial,
   completeTutorial,
@@ -122,7 +123,7 @@ function useTutorialController({
       const el = queryTourTarget(step.target);
       if (el) {
         try {
-          el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+          scrollToElement(el, { block: 'nearest', inline: 'nearest' });
         } catch {
           // scrollIntoView nije kritican.
         }

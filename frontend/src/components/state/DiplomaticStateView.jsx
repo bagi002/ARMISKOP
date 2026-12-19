@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { fetchDiplomacy, fetchStateRelations } from '../../api/simulationDiplomacyApi';
 import { fetchSimulationById } from '../../api/simulationsApi';
@@ -13,10 +13,18 @@ import { resolveDirectoryReturnPath } from '../../utils/cityReturnPath';
 import { resolveMapReturnPath } from '../../utils/mapReturnContext';
 import { ministryReturnPath } from '../../utils/diplomacyNavigationUi';
 import { resolveStateColor, resolveStateInitials } from '../../utils/stateOverviewUi';
+import useRetryableRecord from '../../hooks/useRetryableRecord';
 import EmbassyCard from '../embassy/EmbassyCard';
+import LoadFailureState from '../LoadFailureState';
 import NationalityCard from '../NationalityCard';
 import StateOwnerChip from '../StateOwnerChip';
 import { Chip, EmptyState, LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../ui';
+
+const FAILURE_TEXTS = {
+  failed: { title: 'Država nije učitana' },
+  missing: { title: 'Država nije nađena', message: 'Ova država više nije u partiji.' },
+  denied: { title: 'Država nije dostupna' }
+};
 
 // Diplomatski pregled tudje drzave (REQ-SW-615 / REQ-SW-647): odnosi, ugovori, snaga i etnicki sastav.
 function DiplomaticStateView() {
@@ -25,31 +33,12 @@ function DiplomaticStateView() {
   const mapReturnTo = resolveMapReturnPath(searchParams, simulationId);
   const statesPath = resolveDirectoryReturnPath(searchParams, simulationId, 'states') ?? `/simulations/${simulationId}/states`;
   const multiplayer = useMultiplayer();
-  const [simulation, setSimulation] = useState(null);
-  const [diplomacy, setDiplomacy] = useState(null);
-  const [stateDiplomacy, setStateDiplomacy] = useState(null);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      fetchSimulationById(simulationId),
-      fetchDiplomacy(simulationId),
-      fetchStateRelations(simulationId, stateId)
-    ])
-      .then(([sim, dip, stateDip]) => {
-        if (!active) return;
-        setSimulation(sim);
-        setDiplomacy(dip);
-        setStateDiplomacy(stateDip);
-      })
-      .catch((loadError) => {
-        if (active) setError(loadError.message);
-      });
-    return () => {
-      active = false;
-    };
-  }, [simulationId, stateId]);
+  const { record, error, isLoading, reload } = useRetryableRecord(() => Promise.all([
+    fetchSimulationById(simulationId),
+    fetchDiplomacy(simulationId),
+    fetchStateRelations(simulationId, stateId)
+  ]), `${simulationId}/${stateId}`);
+  const [simulation, diplomacy, stateDiplomacy] = record ?? [];
 
   const target = useMemo(
     () => (simulation?.states ?? []).find((state) => Number(state.id) === Number(stateId)) ?? null,
@@ -73,30 +62,26 @@ function DiplomaticStateView() {
   );
   const strengthTiles = useMemo(() => buildDiplomaticStrengthTiles(target), [target]);
 
+  // Povratak odakle je igrač došao, sa istim izborom: mapa, diplomatija ili spisak država.
+  const ministryBack = ministryReturnPath(searchParams, simulationId);
+  const backButton = (
+    <GameButton variant="ghost" to={mapReturnTo ?? ministryBack ?? statesPath}>
+      {mapReturnTo ? 'Nazad na mapu' : ministryBack ? 'Nazad na diplomatiju' : 'Nazad na države'}
+    </GameButton>
+  );
   if (error) {
-    return (
-      <EmptyState
-        title="Država nije dostupna"
-        message={error}
-        action={<GameButton to={statesPath}>Nazad na države</GameButton>}
-      />
-    );
+    return <LoadFailureState error={error} texts={FAILURE_TEXTS} onRetry={reload} isRetrying={isLoading} action={backButton} />;
   }
-  if (!simulation || !diplomacy) {
+  if (!record) {
     return <LoadingState message="Učitavanje diplomatskog pregleda…" />;
   }
   if (!target) {
     return (
-      <EmptyState
-        title="Država nije nađena"
-        message="Ova država više nije u partiji."
-        action={<GameButton to={statesPath}>Nazad na države</GameButton>}
-      />
+      <EmptyState {...FAILURE_TEXTS.missing} action={backButton} />
     );
   }
 
   const color = resolveStateColor(target);
-  const ministryBack = ministryReturnPath(searchParams, simulationId);
   const myRelationsPath = focus
     ? `/simulations/${simulationId}/states/${focus.id}?tab=relations`
     : `/simulations/${simulationId}/diplomacy`;

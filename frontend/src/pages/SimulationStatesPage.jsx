@@ -1,44 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { createSimulationState, deleteSimulationState, fetchSimulationById, updateSimulationState } from '../api/simulationsApi';
+import LoadFailureState from '../components/LoadFailureState';
 import SimulationStatesView from '../components/SimulationStatesView';
+import useRetryableRecord from '../hooks/useRetryableRecord';
 import { validateStateDraft } from '../utils/simulationStatesUi';
-import { GameButton, ErrorState, LoadingState } from '../components/ui';
+import { GameButton, LoadingState } from '../components/ui';
 
 function SimulationStatesPage() {
   const { simulationId } = useParams();
-  const [simulation, setSimulation] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { record: simulation, error, isLoading, reload, setRecord: setSimulation } = useRetryableRecord(() => fetchSimulationById(simulationId), simulationId);
   const [searchParams, setSearchParams] = useSearchParams();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [stateToEdit, setStateToEdit] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [modalError, setModalError] = useState('');
-  useEffect(() => {
-    let isActive = true;
-    async function loadSimulation() {
-      try {
-        const response = await fetchSimulationById(simulationId);
-        if (isActive) {
-          setSimulation(response);
-        }
-      } catch (loadError) {
-        if (isActive) {
-          setError(loadError.message);
-        }
-      } finally {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      }
-    }
-    loadSimulation();
-    return () => {
-      isActive = false;
-    };
-  }, [simulationId]);
   const createMemberOptions = useMemo(
     () => (simulation?.states ? simulation.states.filter((state) => !state.isConfederation && !state.confederationId) : []),
     [simulation]
@@ -121,12 +98,11 @@ function SimulationStatesPage() {
     }
   };
 
-  if (isLoading) return <LoadingState message="Učitavanje država…" />;
-
-  if (error || !simulation) {
-    return <ErrorState title="Države nisu dostupne" message={error}
-      action={<GameButton to={`/simulations/${simulationId}`}>Nazad na središte</GameButton>} />;
+  if (error) {
+    return <LoadFailureState error={error} texts={{ failed: { title: 'Države nisu učitane' } }} onRetry={reload} isRetrying={isLoading}
+      action={<GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />;
   }
+  if (!simulation) return <LoadingState message="Učitavanje država…" />;
 
   return (
     <SimulationStatesView

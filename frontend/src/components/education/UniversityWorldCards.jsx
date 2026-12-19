@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom';
 import { formatEur } from '../../utils/cityEconomyUi';
-import { universityCityPath } from '../../utils/educationDirectoryUi';
 import { describeGraduateRate, profileIcon, profileLabel } from '../../utils/educationUi';
+import useUniversityLinks from '../../hooks/useUniversityLinks';
 import { Chip, FillBar } from '../ui';
 
 // Kartica univerziteta sveta na UI panelu (REQ-SW-258, REQ-SW-630, REQ-SW-1072): iste jedinice kao tabela.
-function UniversityWorldCard({ simulationId, university, returnTo }) {
+// `to` je dosije grada; bez njega je kartica samo informativna (REQ-SW-1194).
+function UniversityWorldCard({ university, to }) {
+  const Tag = to ? Link : 'div';
   const progress = Math.max(0, Math.min(1, university.progressPercent / 100));
   return (
-    <Link
-      to={universityCityPath(simulationId, university, returnTo)}
+    <Tag
+      {...(to ? { to } : null)}
       className={`ui-panel university-world-card skill-${university.profile} ${university.isClosed ? 'closed' : ''}`}
     >
       <span className="university-card-head">
@@ -22,6 +24,7 @@ function UniversityWorldCard({ simulationId, university, returnTo }) {
           </small>
           <span className="university-card-profile">Profil: {profileLabel(university.profile)}</span>
         </span>
+        {to ? null : <Chip>Samo pregled</Chip>}
         {university.isClosed ? <Chip tone="red">Zatvoren</Chip> : null}
       </span>
       <span className="university-card-level">
@@ -36,15 +39,16 @@ function UniversityWorldCard({ simulationId, university, returnTo }) {
         <div><dt>Aktivni diplomci</dt><dd>{university.activeGraduates}</dd></div>
         <div><dt>Održavanje po potezu</dt><dd>{university.isClosed ? '—' : `−${formatEur(university.upkeep)}`}</dd></div>
       </dl>
-    </Link>
+    </Tag>
   );
 }
 
 function UniversityWorldCards({ simulationId, universities, returnTo }) {
+  const { canOpen, universityHref } = useUniversityLinks(simulationId, returnTo);
   return (
     <ul className="university-world-cards" aria-label="Univerziteti svijeta">
       {universities.map((university) => (
-        <li key={university.id}><UniversityWorldCard simulationId={simulationId} university={university} returnTo={returnTo} /></li>
+        <li key={university.id}><UniversityWorldCard university={university} to={canOpen(university) ? universityHref(university) : null} /></li>
       ))}
     </ul>
   );

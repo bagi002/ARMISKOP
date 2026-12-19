@@ -3,6 +3,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { CityReturnProvider, useCityLink } from '../../context/ConfederationViewContext';
 import { buildCitiesReturnPath } from '../../utils/cityReturnPath';
 import { withParam } from '../../utils/engineerFilters';
+import { scrollToElement } from '../../utils/scrollToElement';
 import { CITY_FILTERS, CITY_SORTS, countCityFilters, filterStateCities, readCityDirectory } from '../../utils/stateCityDirectory';
 import { EducationViewToggle } from '../education/EducationSkillChips';
 import SimulationCitiesTable from '../SimulationCitiesTable';
@@ -30,7 +31,7 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
 
   useEffect(() => {
     const target = highlightRef.current ?? sectionRef.current?.querySelector('tr.highlighted');
-    target?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    scrollToElement(target, { block: 'center' });
   }, [directory.highlightId, directory.view]);
 
   if (cities.length === 0) {
