@@ -17124,6 +17124,19 @@
     samo pozadinu, pa fokus i tooltip ostaju cijeli. Stranica /dev/ui prikazuje sva stanja u obje varijante i teme.
     Postojeći pozivi komponenti rade bez izmjene, pa ekrani prelaze na nove obrasce jedan po jedan.
 
+- id: REQ-SW-1205
+  name: Ponovni pokušaj učitavanja registara i dosijea na istom ekranu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #578. Dopuna REQ-SW-952. Gradovi, Fabrike, Države, dosije grada i diplomatski dosije države pri neuspjelom
+    prvom učitavanju prikazuju zajednički ErrorState i razlikuju tri slučaja. Prekid veze ili prolazna greška ("Gradovi
+    nisu učitani") nudi "Pokušaj ponovo" i povratak. Nepostojeći zapis ("Grad nije nađen", i država koja se ujedinila
+    sa drugom) i zapis koji igrač ne smije otvoriti ("Grad nije dostupan") nude samo povratak. Dok pokušaj traje, greška
+    ostaje, dugme je zauzeto i čuva fokus; u letu je najviše jedan zahtjev, pa dvoklik ne pravi trku. Uspjeh briše
+    grešku. Filteri, kartica i izbor ostaju u adresi, a povratak iz dosijea vodi na mapu, diplomatiju ili registar sa
+    istim filterima. Odgovor za raniju partiju, grad ili državu se odbacuje.
+
 - id: REQ-SW-953
   name: Jedan okvir partije sa stalnim mjestom kontrole poteza
   status: In Review

@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { fetchSimulationEconomy } from '../api/simulationEconomyApi';
 import { CityReturnProvider } from '../context/ConfederationViewContext';
 import { matchesDirectoryQuery } from '../utils/atlasDirectoryUi';
 import { withParam } from '../utils/engineerFilters';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import { EmptyState, ErrorState, LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../components/ui';
+import { EmptyState, LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../components/ui';
 import SimulationCitiesTable from '../components/SimulationCitiesTable';
+import LoadFailureState from '../components/LoadFailureState';
+import useRetryableRecord from '../hooks/useRetryableRecord';
 import { formatPercent, formatPopulation, statePath } from '../utils/cityEconomyUi';
 import { matchesStateFilter, resolveStateFilterIds, stateFilterLabel } from '../utils/stateFilterUi';
 
@@ -15,21 +17,10 @@ function SimulationCitiesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { pathname, search } = useLocation();
   const { ownsCityState, usesSeats } = useMultiplayer();
-  const [record, setRecord] = useState(null);
-  const [error, setError] = useState('');
+  const { record, error, isLoading, reload } = useRetryableRecord(() => fetchSimulationEconomy(simulationId), simulationId);
   const query = searchParams.get('q') ?? '';
   const stateFilter = searchParams.get('state') ?? '';
   const mineOnly = searchParams.get('mine') === '1';
-
-  useEffect(() => {
-    let isActive = true;
-    fetchSimulationEconomy(simulationId)
-      .then((response) => isActive && setRecord(response))
-      .catch((loadError) => isActive && setError(loadError.message));
-    return () => {
-      isActive = false;
-    };
-  }, [simulationId]);
 
   const cities = useMemo(() => {
     const stateIds = resolveStateFilterIds(record?.states, stateFilter);
@@ -42,8 +33,8 @@ function SimulationCitiesPage() {
 
   if (error) {
     return (
-      <ErrorState title="Gradovi nisu dostupni" message={error}
-        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
+      <LoadFailureState error={error} texts={{ failed: { title: 'Gradovi nisu učitani' } }} onRetry={reload} isRetrying={isLoading}
+        action={<GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
     );
   }
 

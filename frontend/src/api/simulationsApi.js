@@ -25,7 +25,8 @@ async function parseApiResponse(response, fallbackMessage, options = {}) {
       throw new Error(options.missingEndpointHint);
     }
 
-    throw new Error(responseBody?.message ?? `${fallbackMessage} (HTTP ${response.status})`);
+    const error = new Error(responseBody?.message ?? `${fallbackMessage} (HTTP ${response.status})`);
+    throw Object.assign(error, { status: response.status, code: responseBody?.code });
   }
   return responseBody?.data;
 }

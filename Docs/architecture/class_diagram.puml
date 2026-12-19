@@ -4430,8 +4430,25 @@ SimulationFactoriesPage --> SimulationFactoriesTable
 SimulationStatePage --> SimulationFactoriesTable
 SimulationFactoriesTable --> FactoryXpMeter
 SimulationStatePage --> QuickPointsForm : StateBulkActionsPanel
+class UseRetryableRecord1205 <<hook>> {
+  +useRetryableRecord(load, key, { keepPrevious })
+  +record / error / isLoading / setRecord
+  +reload() : najvise jedan zahtjev u letu
+}
+class LoadFailureUi1205 <<module>> {
+  +resolveLoadFailureKind(error) : denied | missing | failed
+  +describeLoadFailure(error, texts) : title, message, canRetry
+}
+class LoadFailureState1205 <<React>>
+LoadFailureState1205 --> LoadFailureUi1205
+UseEconomyRecord --> UseRetryableRecord1205
+SimulationCitiesPage --> UseRetryableRecord1205
+SimulationFactoriesPage --> UseRetryableRecord1205
+SimulationCitiesPage --> LoadFailureState1205
+SimulationFactoriesPage --> LoadFailureState1205
+SimulationCityPage --> LoadFailureState1205
 class UseEconomyRecord <<hook>> {
-  +record / loadError / actionError / notice / busyAction
+  +record / loadFailure / loadError / actionError / notice / busyAction
   +runAction(key, request, successMessage)
 }
 SimulationCitiesPage --> SimulationCitiesTable
@@ -10610,6 +10627,8 @@ class SimulationStateEntry615 <<React>>
 SimulationStateEntry615 --> DiplomaticStateView615 : usesSeats && !ownsState
 SimulationStateEntry615 --> SimulationStatePage : svoja ili GM
 DiplomaticStateView615 --> DiplomaticStateUi615
+DiplomaticStateView615 --> UseRetryableRecord1205
+DiplomaticStateView615 --> LoadFailureState1205
 DiplomaticStateView615 ..> SimulationService : GET simulacija + /diplomacy\n+ /diplomacy/states/:id (nationalities)
 DiplomaticStateView615 ..> StateNationalitySummary647
 

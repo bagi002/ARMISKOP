@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { withParam } from '../utils/engineerFilters';
 import { fetchSimulationFactories } from '../api/simulationEconomyApi';
-import { ErrorState, LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../components/ui';
+import { LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../components/ui';
 import SimulationFactoriesTable from '../components/SimulationFactoriesTable';
+import LoadFailureState from '../components/LoadFailureState';
+import useRetryableRecord from '../hooks/useRetryableRecord';
 import { formatEur, formatPopulation, formatXp, statePath } from '../utils/cityEconomyUi';
 import { matchesStateFilter, resolveStateFilterIds, stateFilterLabel } from '../utils/stateFilterUi';
 
@@ -28,21 +30,10 @@ function FactoriesSummary({ summary }) {
 function SimulationFactoriesPage() {
   const { simulationId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [record, setRecord] = useState(null);
-  const [error, setError] = useState('');
+  const { record, error, isLoading, reload } = useRetryableRecord(() => fetchSimulationFactories(simulationId), simulationId);
   const { pathname, search } = useLocation();
   const query = searchParams.get('q') ?? '';
   const stateFilter = searchParams.get('state') ?? '';
-
-  useEffect(() => {
-    let isActive = true;
-    fetchSimulationFactories(simulationId)
-      .then((response) => isActive && setRecord(response))
-      .catch((loadError) => isActive && setError(loadError.message));
-    return () => {
-      isActive = false;
-    };
-  }, [simulationId]);
 
   const factories = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase('sr');
@@ -54,8 +45,8 @@ function SimulationFactoriesPage() {
 
   if (error) {
     return (
-      <ErrorState title="Fabrike nisu dostupne" message={error}
-        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
+      <LoadFailureState error={error} texts={{ failed: { title: 'Fabrike nisu učitane' } }} onRetry={reload} isRetrying={isLoading}
+        action={<GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
     );
   }
 

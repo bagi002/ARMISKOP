@@ -5,9 +5,11 @@ import useSimulationCity from '../hooks/useSimulationCity';
 import useCityActions from '../hooks/useCityActions';
 import { useCityPageSelection } from '../hooks/useCityPageSelection';
 import CityHeader from '../components/CityHeader';
+import LoadFailureState from '../components/LoadFailureState';
 import CityOccupationBanner from '../components/CityOccupationBanner';
-import { EmptyState, LoadingState, GameButton, GameTabPanels, GameTabs } from '../components/ui';
+import { LoadingState, GameButton, GameTabPanels, GameTabs } from '../components/ui';
 import { resolveDirectoryBackLink } from '../utils/cityReturnPath';
+import { resolveMapReturnPath } from '../utils/mapReturnContext';
 import { toGameTabs } from '../utils/dossierUi';
 import CityOverviewTab from '../components/city/CityOverviewTab';
 import CityFactoriesTab from '../components/city/CityFactoriesTab';
@@ -18,6 +20,12 @@ import { summarizeCityFactories } from '../utils/cityFactoryPanelUi';
 import { resolveCityTabBudget, resolveSpendAmount } from '../utils/stateBudgetSpendUi';
 import useActionToasts from '../hooks/useActionToasts';
 import { resolveUniversityFocusLock } from '../utils/universityControlUi';
+
+const FAILURE_TEXTS = {
+  failed: { title: 'Grad nije učitan' },
+  missing: { title: 'Grad nije nađen', message: 'Ovaj grad više nije u partiji.' },
+  denied: { title: 'Grad nije dostupan', message: 'Grad pripada drugoj državi. U ovoj partiji otvaraš samo svoje gradove.' }
+};
 
 function describeWorldMigration(worldMigration) {
   if (worldMigration > 0) return `Prethodni potez svjetskom selidbom došlo je ${formatPopulation(worldMigration)} stanovnika (nezaposlenost ispod svjetskog prosjeka).`;
@@ -50,7 +58,7 @@ function cityTabs(city, universities) {
 function SimulationCityPage() {
   const { simulationId, cityId } = useParams();
   const groupId = useId();
-  const { record: loadedRecord, loadError, actionError, notice, busyAction, runAction } = useSimulationCity(simulationId, cityId);
+  const { record: loadedRecord, loadFailure, isLoading, reload, actionError, notice, busyAction, runAction } = useSimulationCity(simulationId, cityId);
   useActionToasts({ notice, error: actionError });
   const selection = useCityPageSelection();
   const [searchParams] = useSearchParams();
@@ -59,11 +67,13 @@ function SimulationCityPage() {
   const record = withPayer(loadedRecord, payer);
   const actions = useCityActions({ simulationId, cityId, record, runAction, selection, payer });
 
-  if (loadError) {
-    const back = resolveDirectoryBackLink(searchParams, simulationId) ?? { to: `/simulations/${simulationId}/cities`, label: 'Nazad na gradove' };
+  if (loadFailure) {
+    const mapPath = resolveMapReturnPath(searchParams, simulationId);
+    const back = resolveDirectoryBackLink(searchParams, simulationId)
+      ?? (mapPath ? { to: mapPath, label: 'Nazad na mapu' } : { to: `/simulations/${simulationId}/cities`, label: 'Nazad na gradove' });
     return (
-      <EmptyState title="Grad nije dostupan" message={loadError}
-        action={<GameButton to={back.to}>{back.label}</GameButton>} />
+      <LoadFailureState error={loadFailure} texts={FAILURE_TEXTS} onRetry={reload} isRetrying={isLoading}
+        action={<GameButton variant="ghost" to={back.to}>{back.label}</GameButton>} />
     );
   }
 

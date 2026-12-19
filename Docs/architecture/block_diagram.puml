@@ -2582,6 +2582,8 @@ component "ui-kit*.css\n(kontrole, tabela, stanja, forma, glavni panel;\nrazlike
 Styles593 --> KitStyles952
 KitStyles952 --> Tokens593 : --ui-chamfer, --ui-map-grid
 UiKit571 --> KitStyles952
+component "useRetryableRecord + LoadFailureState\n(Gradovi, Fabrike, Drzave, dosije grada i drzave:\nprolazno / nepostojece / nedostupno; REQ-SW-1205)" as Retry1205
+Retry1205 --> UiKit571 : ErrorState
 Styles593 --> Fonts951
 
 ' REQ-SW-594: rucna geografija mape

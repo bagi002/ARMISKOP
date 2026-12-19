@@ -4372,6 +4372,19 @@ E952 -> W952 : error + isLoading
 W952 --> P593 : dugme zauzeto, fokus ostaje na njemu
 E952 -> W952 : hasData
 W952 --> P593 : sadrzaj ili EmptyState; ostaje vidljiv i ako kasnije osvjezavanje ne uspije
+== REQ-SW-1205: ponovni pokusaj registara i dosijea ==
+participant "Gradovi / Fabrike / Drzave /\ndosije grada ili drzave" as E1205
+participant "useRetryableRecord" as H1205
+E1205 -> H1205 : load, kljuc (partija / zapis)
+H1205 --> E1205 : error
+alt prekid veze ili prolazna greska
+  E1205 --> P593 : "... nije ucitano" + Pokusaj ponovo + povratak
+  P593 -> H1205 : Pokusaj ponovo (dvoklik)
+  H1205 -> H1205 : zahtjev u letu -> drugi klik se preskace; greska i fokus ostaju
+  H1205 --> E1205 : record; greska obrisana, filteri iz adrese
+else 404 ili ujedinjena drzava / 403
+  E1205 --> P593 : nije nadjen / nije dostupan + samo povratak
+end
 
 
 == REQ-SW-594: cetka nad rucnom geografijom ==
