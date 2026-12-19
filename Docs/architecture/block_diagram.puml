@@ -3976,8 +3976,8 @@ EditorHooks1061 --> EditorLayout1217 : requestLayout(true), čeka layoutStatus
 ' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
 component "militarySpendingStatisticsService + militarySpendingYearModel\n(prethodna godina, vojni rashodi, % BDP-a; REQ-SW-1100..1102)" as MilitarySpending1100
 component "simulationMilitarySpendingRepository\n(simulation_state_turn_expenses, grupa Vojska)" as MilitarySpendingRepo1101
-component "StatisticsMilitarySpendingPanel + militarySpendingUi\n(Pregled: % BDP-a, mil./mlrd. EUR; REQ-SW-1103..1104)" as MilitarySpendingUi1103
-StatsAtlas1080 --> MilitarySpendingUi1103 : kartica Pregled
+component "StatisticsMilitarySpendingPanel + militarySpendingUi\n(Pregled i kartica Izdvajanja: % BDP-a, mil./mlrd. EUR;\nREQ-SW-1103..1104, REQ-SW-1282, Issue #662)" as MilitarySpendingUi1103
+StatsAtlas1080 --> MilitarySpendingUi1103 : kartica Pregled i Izdvajanja
 MilitarySpendingUi1103 --> MilitarySpending1100 : GET /simulations/:id/statistics (militarySpending)
 MilitarySpending1100 --> MilitarySpendingRepo1101
 ' REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)

@@ -6710,7 +6710,7 @@ participant "StatisticsMilitarySpendingPanel" as Panel526
 participant "simulationStatisticsService" as Service526
 participant "militarySpendingStatisticsService" as Military526
 participant "simulationMilitarySpendingRepository" as Repo526
-Player526 -> Stats526 : Statistika -> Pregled
+Player526 -> Stats526 : Statistika -> Izdvajanja (?tab=military) ili Pregled
 Stats526 -> Service526 : GET /simulations/:id/statistics
 Service526 -> Service526 : listStateTurnStats (samo zatvoreni potezi)
 Service526 -> Military526 : loadMilitarySpendingYear(simulationId, turn, stateRows)
@@ -6720,6 +6720,7 @@ Military526 --> Service526 : militarySpending { year, hasData, turnCount, states
 Service526 --> Stats526 : record + militarySpending
 Stats526 -> Panel526 : spending
 Panel526 --> Player526 : tabela % BDP-a, iznos (mil./mlrd. EUR), BDP;\nprazno stanje dok prva godina ne završi
+note right of Stats526 : Issue #662: kartica Izdvajanja;\nna Pregledu panel odmah ispod Ko vodi
 == REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market i tenderi u varijanti Stab (#486) ==
 actor "Igrac" as P1050
 participant "SimulationMarketView" as Market1050

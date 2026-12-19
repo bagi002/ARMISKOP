@@ -18465,3 +18465,15 @@
     Issue #659. Sa panela grada "Napredna mobilizacija" otvara Raspored vojske
     (?view=structure&cityId=). Forma nove jedinice unaprijed bira taj grad
     mobilizacije (REQ-SW-942). Poslije otvaranja cityId se skida iz adrese.
+
+- id: REQ-SW-1282
+  name: Izdvajanja za vojsku — kartica Statistike
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #662. Stranica Statistika ima karticu "Izdvajanja" (?tab=military) sa
+    panelom izdvajanja za vojsku prethodne zavrsene godine (REQ-SW-1103): iznos
+    i procenat BDP-a po drzavi. Kartica je u traci odmah uz Pregled, Drzave i
+    Vojske, pa se pregled nalazi bez skrolovanja ispod rang liste. Period se
+    na toj kartici ne prikazuje, jer pregled ne zavisi od izabranog perioda.
+    Na Pregledu isti panel ostaje, odmah ispod "Ko vodi".

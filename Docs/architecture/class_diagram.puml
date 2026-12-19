@@ -14179,6 +14179,10 @@ MilitarySpendingStatisticsService1102 --> MilitarySpendingYearModel1100
 SimulationMilitarySpendingRepository1101 ..> MilitarySpendingYearModel1100 : kategorije grupe Vojska
 StatisticsMilitarySpendingPanel1103 ..> MilitarySpendingUi1104
 StatisticsOverviewPanel500 --> StatisticsMilitarySpendingPanel1103 : militarySpending
+class SimulationStatisticsPage1282 <<frontend>> {
+  +kartica Izdvajanja (?tab=military)
+}
+SimulationStatisticsPage1282 --> StatisticsMilitarySpendingPanel1103 : Issue #662
 ' REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)
 class MarketScreenUi1050 <<module>> {
   +buildBuyerFacts(buyer)
