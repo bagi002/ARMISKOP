@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ORDER_LABELS } from '../../../../shared/movement/index.js';
 import { resolveUnitTypeLabel } from '../../../../shared/weapons/unitFormationPolicy.js';
 import { describeSymbol } from '../../utils/unitSymbolUi';
+import { describeResponsibilityZone } from '../../utils/mapResponsibilityZoneUi';
 import UnitSymbol from '../units/UnitSymbol';
 import { GameButton } from '../ui';
 import MapDetailPanel from './MapDetailPanel';
@@ -63,7 +64,7 @@ function resolveStructurePath(simulationId, node, commandable) {
   return `/simulations/${simulationId}/armies/${node.armyId}?view=structure&node=${node.id}`;
 }
 
-function MapUnitPanel({ units, simulationId = null, onClose }) {
+function MapUnitPanel({ units, zone = null, simulationId = null, onClose }) {
   const { selectedNodes, commandable, pending } = units;
   if (!selectedNodes.length) return null;
   const node = selectedNodes[0];
@@ -94,6 +95,7 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
           <div><dt>Naređenje</dt><dd>{node.type === 'unit' ? describeOrder(node) : 'Formacija'}</dd></div>
         </dl>
       )}
+      {zone ? <p className="muted-text map-unit-zone" role="status">{describeResponsibilityZone(zone)}</p> : null}
       {structurePath ? (
         <GameButton className="map-unit-structure-link" to={structurePath} title="Otvori ovu jedinicu na stranici vojske, kartica Raspored">
           Otvori u rasporedu vojske

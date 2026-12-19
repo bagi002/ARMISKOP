@@ -3266,6 +3266,14 @@ group REQ-SW-351 preferCity za Garnizon i Premjesti u bazu
   Frontend -> Frontend : useMapUnits resolvePendingTarget — unit/celija u gradu -> city
 end
 
+' REQ-SW-1246: zona odgovornosti izabrane formacije
+group REQ-SW-1246 zona odgovornosti
+  Frontend -> Frontend : klik na formaciju iznad bataljona -> useResponsibilityZone
+  Frontend -> Frontend : resolveResponsibilityZone: celije drzave (holderKeys) -> partitionCells po nivoima do izabrane
+  Frontend -> Frontend : buildOwnerGeometry -> Path2D; renderer options.zone -> paintResponsibilityZone ispod oznaka
+  Frontend -> Frontend : MapUnitPanel "Zona odgovornosti: <naziv>"
+end
+
 ' REQ-SW-536: rezervni sastav pri padu grada
 group REQ-SW-536 evakuacija rezervnog sastava
   Backend -> Backend : resolveCityFalls -> fallenCities

@@ -1542,6 +1542,10 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   puteve i naselja (pamti se). Panel izabrane jedinice ima dugmad naredjenja (Kreni, Napadni, Drzi
   poziciju, Pridruzi se bici, Povlacenje, Garnizon, Patrola; avijacija "Premjesti u bazu" i "Ukljuci
   u bitku") i pokazuje za koliko poteza stize; putanja se crta sa brojem poteza dolaska.
+- **Zona odgovornosti** (REQ-SW-1246, Issue #648): klik na brigadu, diviziju ili armiju/korpus iscrtava njenu zonu
+  (ispuna u boji drzave i obris), a panel pise "Zona odgovornosti: <naziv>". Najvise formacije drzave dijele svu
+  teritoriju koju drzava drzi; svaka formacija dijeli svoju zonu medju podredjenima bez preklapanja, srazmjerno
+  snazi i prema njihovom polozaju na mapi. Bataljon nema zonu.
 - Kada grad padne a u njemu je jedinica u **rezervnom sastavu**, ona gubi 50% ljudstva i naoruzanja,
   odmah se aktivira i premjesta u najblizi neokupirani grad svoje strane (REQ-SW-536).
 - **Avijacija i helikopteri** ne ostaju u okupiranom gradu ni na izgubljenoj vazduhoplovnoj bazi: gube 50%

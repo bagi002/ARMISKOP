@@ -4,6 +4,7 @@ import { paintCityLabels, paintRiverLabels, paintStateLabels } from './mapLabelP
 import { paintAirBases, paintAirRanges } from './mapAirBasePainter.js';
 import { paintBattles, paintCities, paintFog, paintHighlight, paintRadii } from './mapMarkerPainter.js';
 import { paintUnits } from './mapUnitPainter.js';
+import { paintResponsibilityZone } from './responsibilityZonePainter.js';
 import { whenMapFontReady } from './mapFonts.js';
 import { pickMapTarget } from './mapPick.js';
 import { clearUnitSprites } from './unitSpriteCache.js';
@@ -11,7 +12,7 @@ import { createStaticLayerCache, paintCityBorders, paintStaticLayers } from './m
 import { resolveMinUnitLevel, resolveZoomLevel } from './mapZoomLevels.js';
 
 // MapRenderer (REQ-SW-335): setScene, setCamera, setOptions, resize, render, pick, getView, destroy.
-// Scena moze nositi fogPath (magla rata, REQ-SW-616). Opcije: highlightKey, hover, showCities, minLayerRatio i overlay(ctx, view) za alate editora.
+// Scena moze nositi fogPath (magla rata, REQ-SW-616). Opcije: highlightKey, hover, showCities, minLayerRatio, overlay(ctx, view) za alate editora i zone (zona odgovornosti, REQ-SW-1246).
 // Ostatak aplikacije zna samo za ovaj interfejs, pa se Canvas 2D moze zamijeniti (npr. WebGL)
 // bez promjene drugih paketa. Crta se samo kada se nesto promijeni (requestAnimationFrame).
 function createCanvasMapRenderer(canvas) {
@@ -20,7 +21,7 @@ function createCanvasMapRenderer(canvas) {
   let scene = null;
   let camera = null;
   let viewport = { width: 0, height: 0, dpr: 1 };
-  let options = { highlightKey: null, hover: null, showCities: true, showDecor: true, showCityBorders: false, minLayerRatio: 0, overlay: null };
+  let options = { highlightKey: null, hover: null, showCities: true, showDecor: true, showCityBorders: false, minLayerRatio: 0, overlay: null, zone: null };
   let frame = 0;
   let destroyed = false;
 
@@ -59,6 +60,7 @@ function createCanvasMapRenderer(canvas) {
     if (view.showCityBorders) paintCityBorders(ctx, scene, camera.scale);
     paintFog(ctx, scene, camera.scale);
     paintHighlight(ctx, scene, view.highlightKey, camera.scale);
+    paintResponsibilityZone(ctx, view.zone, camera.scale);
     paintRadii(ctx, scene, view);
     paintAirRanges(ctx, scene, view);
   }

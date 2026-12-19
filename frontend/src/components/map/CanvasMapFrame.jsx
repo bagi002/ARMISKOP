@@ -38,7 +38,7 @@ function describeHover(hover) {
 function CanvasMapFrame({
   scene, fitKey, highlightKey = null, showCities = true, showDecor = true, showCityBorders = false, onSelect = null, onHoverChange = null, className = '', ariaLabel,
   tool = null, overlay = null, minLayerRatio = 0, hint = null, selectedUnitIds = null, onBoxSelect = null,
-  onContextMenu = null, focus = null, initialCamera = null, onCameraChange = null, airRangePoints = null, pickOptions = null, children = null
+  onContextMenu = null, focus = null, initialCamera = null, onCameraChange = null, airRangePoints = null, pickOptions = null, zone = null, children = null
 }) {
   const [unitDepth, setUnitDepth] = useState(readStoredUnitDepth);
   const changeUnitDepth = (value) => {
@@ -47,7 +47,7 @@ function CanvasMapFrame({
   };
   const map = useCanvasMap(scene, {
     fitKey, highlightKey, showCities, showDecor, showCityBorders, onSelect, onHoverChange, tool, overlay, minLayerRatio, selectedUnitIds, onBoxSelect, onContextMenu, focus,
-    airRangePoints, unitDepth, pickOptions, initialCamera, onCameraChange
+    airRangePoints, unitDepth, pickOptions, initialCamera, onCameraChange, zone
   });
   const hasUnits = (scene?.units?.length ?? 0) > 0;
   const level = resolveZoomLevel(map.zoomRatio);

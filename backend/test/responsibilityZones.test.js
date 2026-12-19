@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createHexGrid } from '../../shared/map/hexGrid.js';
+import { partitionCells } from '../../shared/map/zoneGrowth.js';
+import { buildStateZones, resolveResponsibilityZone } from '../../shared/map/responsibilityZones.js';
+
+// Zona odgovornosti (REQ-SW-1246): particija, bez izlaska van roditelja, determinizam, jaca dobija vise.
+const grid = createHexGrid(20, 12);
+const landCells = Array.from({ length: grid.size }, (_value, index) => index);
+// Lijeva polovina (kolone 0-9) je drzava 1, desna drzava 2; drzava 1 ima i ostrvo u desnom uglu.
+const ISLAND = [11 * 20 + 19];
+const holderKeys = landCells.map((cell) => (cell % 20 < 10 || ISLAND.includes(cell) ? '1' : '2'));
+const cellAt = (col, row) => row * 20 + col;
+
+const unit = (id, parentId, cell, soldiers, stateId = 1) => ({ id, parentId, stateId, type: 'unit', level: 0, cell, soldiers, personnel: soldiers });
+const formation = (id, parentId, level, soldiers, stateId = 1) => ({ id, parentId, stateId, type: 'holding', level, cell: null, soldiers, personnel: soldiers });
+
+const nodes = [
+  formation(1, null, 2, 3000), formation(2, null, 2, 1000),
+  formation(11, 1, 1, 2000), formation(12, 1, 1, 1000), formation(21, 2, 1, 1000),
+  unit(111, 11, cellAt(1, 1), 1000), unit(112, 11, cellAt(2, 3), 1000), unit(121, 12, cellAt(3, 9), 1000),
+  unit(211, 21, cellAt(8, 10), 1000), formation(13, 1, 1, 500),
+  unit(901, null, cellAt(15, 5), 4000, 2)
+];
+
+const sorted = (cells) => [...cells].sort((left, right) => left - right);
+
+function assertPartition(parent, parts) {
+  const seen = new Set();
+  parts.forEach((cells) => cells.forEach((cell) => {
+    assert.ok(!seen.has(cell), `ćelija ${cell} je u dvije zone`);
+    seen.add(cell);
+  }));
+  const parentSet = new Set(parent);
+  seen.forEach((cell) => assert.ok(parentSet.has(cell), `ćelija ${cell} je van roditelja`));
+  assert.equal(seen.size, parentSet.size);
+}
+
+test('najviše jedinice države pokrivaju tačno njenu teritoriju, i ostrvo', () => {
+  const zones = buildStateZones({ grid, landCells, holderKeys, nodes, stateId: 1 });
+  const stateCells = landCells.filter((_cell, local) => holderKeys[local] === '1');
+  assertPartition(stateCells, [zones.get(1), zones.get(2)]);
+  assert.ok([...zones.get(1), ...zones.get(2)].includes(ISLAND[0]));
+});
+
+test('djeca dijele zonu roditelja bez preklapanja i bez izlaska van nje, na svakom nivou', () => {
+  const zones = buildStateZones({ grid, landCells, holderKeys, nodes, stateId: 1 });
+  assertPartition(zones.get(1), [zones.get(11), zones.get(12), zones.get(13)]);
+  assertPartition(zones.get(11), [zones.get(111), zones.get(112)]);
+  assertPartition(zones.get(2), [zones.get(21)]);
+  assert.deepEqual(zones.get(13), [], 'formacija bez jedinica na mapi nema zonu');
+});
+
+test('zona jednog čvora je ista kao u punoj podjeli i ne zavisi od redoslijeda ulaza', () => {
+  const zones = buildStateZones({ grid, landCells, holderKeys, nodes, stateId: 1 });
+  const reversed = [...nodes].reverse();
+  for (const id of [1, 11, 12, 112]) {
+    assert.deepEqual(resolveResponsibilityZone({ grid, landCells, holderKeys, nodes: reversed, unitId: id }), sorted(zones.get(id)));
+  }
+  assert.deepEqual(resolveResponsibilityZone({ grid, landCells, holderKeys, nodes, unitId: 13 }), []);
+});
+
+test('jača jedinica dobija veći dio zone', () => {
+  const cells = landCells.filter((cell) => cell % 20 < 10);
+  const zones = partitionCells(grid, cells, [
+    { id: 'a', x: 3, y: 9, weight: 4000 },
+    { id: 'b', x: 14, y: 9, weight: 500 }
+  ]);
+  assert.ok(zones.get('a').length > zones.get('b').length * 2);
+  assertPartition(cells, [zones.get('a'), zones.get('b')]);
+});
+
+test('izvori na istoj ćeliji i bez položaja: podjela ostaje potpuna', () => {
+  const cells = landCells.slice(0, 40);
+  const zones = partitionCells(grid, cells, [
+    { id: 1, x: 2, y: 2, weight: 10 }, { id: 2, x: 2, y: 2, weight: 10 }, { id: 3, weight: 50 }
+  ]);
+  assert.deepEqual(zones.get(3), []);
+  assert.ok(zones.get(1).length > 0 && zones.get(2).length > 0);
+  assertPartition(cells, [zones.get(1), zones.get(2)]);
+});

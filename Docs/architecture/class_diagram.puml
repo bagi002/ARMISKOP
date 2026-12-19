@@ -8168,6 +8168,27 @@ class MapPick341 <<frontend>> {
   ' options.preferCity: Garnizon/Baza — grad ima prednost nad oznakom (REQ-SW-351)
 }
 class UseCanvasMap341 <<frontend>>
+' REQ-SW-1246: zona odgovornosti formacije
+class ZoneGrowth1246 <<shared>> {
+  +partitionCells(grid, cells, sources[{id, x, y, weight}]) : Map<id, cells>
+}
+class ResponsibilityZones1246 <<shared>> {
+  +buildStateZones({grid, landCells, holderKeys, nodes, stateId}) : Map<id, cells>
+  +resolveResponsibilityZone({grid, landCells, holderKeys, nodes, unitId}) : cells
+}
+class MapResponsibilityZoneUi1246 <<frontend>> {
+  +canShowResponsibilityZone(node)
+  +buildResponsibilityZone({map, holderKeys, nodes, selectedNodes}) : {unitId, name, color, cells, path} | null
+  +describeResponsibilityZone(zone)
+}
+class UseResponsibilityZone1246 <<frontend>>
+class ResponsibilityZonePainter1246 <<frontend>> {
+  +paintResponsibilityZone(ctx, zone, scale)
+}
+ResponsibilityZones1246 ..> ZoneGrowth1246
+MapResponsibilityZoneUi1246 ..> ResponsibilityZones1246
+UseResponsibilityZone1246 ..> MapResponsibilityZoneUi1246
+CanvasMapRenderer335 ..> ResponsibilityZonePainter1246 : options.zone
 class CanvasMapFrame341 <<frontend>>
 CanvasMapRenderer335 ..|> MapRenderer335
 CanvasMapRenderer335 ..> MapStaticLayer341
