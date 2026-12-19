@@ -18556,3 +18556,15 @@
     prve ispravne radnje, pogrešna otvaranja i uspješan povratak ili završetak. Ciljevi se upisuju poslije uporedivog
     mjerenja na v2.0.0. Povratak prve cjeline demonstrira se na istom URL-u i partiji, a izdanje za povratak isključuje
     pogođeni modul uz postojeću rutu i podatke. Pregledač bilježi ishod za tačan commit na tiketu.
+
+- id: REQ-SW-1287
+  name: Sažetak i izvještaj završenog raspuštanja u Odnosima
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #627. U oba prikaza Odnosa završeni krug raspuštanja prikazuje se kao sažetak sa statusom, datumom i
+    vezom do izvještaja. Izvještaj čuva predlagača, nasljednika, glasove, raspodjelu, odredbe i prethodne ponude.
+    Datum primjene koristi sačuvani potez primjene; kod starog zapisa bez tog podatka prikazuje se označeni datum
+    ponude. Aktivno glasanje ima vidljiv ulaz za pregled uslova i odluku uz postojeća ovlašćenja. Odbijeni,
+    istekli, otkazani, zamijenjeni i vetom oboreni krugovi nemaju radnje glasanja. Zatvaranje izvještaja vraća
+    fokus i isti izbor u registru, bez izmjene adrese ili podataka partije.

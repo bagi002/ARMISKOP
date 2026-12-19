@@ -4088,4 +4088,9 @@ UiChecks641 --> UiEvidence641 : rezultati i commit
 UiTrial641 --> UiEvidence641 : izgled, režimi, veza i mjerenja
 UiTrial641 --> UiKitPage571 : demonstracija povratka u razvoju
 UiEvidence641 ..> DeskModules625 : izdanje za povratak izostavlja pogođeni modul
+
+' Issue #627: sažetak raspuštanja i izvještaj (REQ-SW-1287)
+component "Izvještaj raspuštanja\nGameModal / DissolutionRoundReport" as DissolutionReport627
+DissolutionUi945 --> DissolutionReport627 : puni uslovi i prethodne ponude
+DeskState625 --> DissolutionUi945 : sažetak uz registar
 @enduml

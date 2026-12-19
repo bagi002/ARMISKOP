@@ -56,7 +56,7 @@ function renderContent(sectionKey, props) {
       return (
         <StateRelationsTab simulationId={simulationId} stateId={stateId}
           dissolution={(isMine || props.canUseGmTools) && state.canManage && !state.isConfederation && !state.isUnEntity ? (
-            <ConfederationDissolutionCard key={state.id} simulationId={simulationId} state={state} onDone={manage.onRefresh} />
+            <ConfederationDissolutionCard key={state.id} simulationId={simulationId} state={state} simulation={record.simulation} onDone={manage.onRefresh} />
           ) : null} />
       );
     default:
