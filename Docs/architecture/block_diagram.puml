@@ -3905,6 +3905,13 @@ EditorRail1060 --> EditorUi1060
 EditorHooks1061 --> EditorUi1060
 EditorHooks1061 --> MapLibrary585 : POST/PUT /api/maps (format se ne mijenja)
 
+' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
+component "militarySpendingStatisticsService + militarySpendingYearModel\n(prethodna godina, vojni rashodi, % BDP-a; REQ-SW-1100..1102)" as MilitarySpending1100
+component "simulationMilitarySpendingRepository\n(simulation_state_turn_expenses, grupa Vojska)" as MilitarySpendingRepo1101
+component "StatisticsMilitarySpendingPanel + militarySpendingUi\n(Pregled: % BDP-a, mil./mlrd. EUR; REQ-SW-1103..1104)" as MilitarySpendingUi1103
+StatsAtlas1080 --> MilitarySpendingUi1103 : kartica Pregled
+MilitarySpendingUi1103 --> MilitarySpending1100 : GET /simulations/:id/statistics (militarySpending)
+MilitarySpending1100 --> MilitarySpendingRepo1101
 ' REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)
 component "SimulationMarketPage\n(ucitavanje, greska + Pokusaj ponovo, Nazad na Srediste)" as MarketPage1050
 component "SimulationMarketView + MarketCommandHead\n(Nabavka: Vojni market, Kupujes za, cinjenice kupca;\nGameTabs iznad jednog glavnog panela)" as MarketView1050
@@ -3922,6 +3929,16 @@ Tenders1052 --> UseTenders1052
 MarketView1050 --> MarketUi1050
 Tenders1052 --> MarketUi1050
 UseTenders1052 --> MarketUi1050 : /api/simulations/:id/tenders (API se ne mijenja)
+' REQ-SW-1140..1142: vlada u egzilu skrivena iz tabele drzava i statistike za igraca (#547)
+component "shared/game/exileVisibility\n(hidesExileGovernments: samo fogOfWar modovi;\nresolveHiddenExileIds, isHiddenExileState)" as ExileVisibility1140
+component "exileVisibilityRepository\n(loadExileStateIdSet: drzave bez celije mape;\nloadHiddenExileIds: bez igraceve drzave)" as ExileVisibilityRepo1140
+component "exileVisibilityUi\n(listPlayerVisibleStates za tabelu Drzave)" as ExileVisibilityUi1142
+ExileVisibilityRepo1140 --> ExileVisibility1140
+ExileVisibilityUi1142 --> ExileVisibility1140
+StatisticsServiceBlock --> ExileVisibilityRepo1140 : skrivene vlade u egzilu (x-player-id)
+StatisticsPageBlock ..> StatisticsServiceBlock : bez tudjih vlada u egzilu (SP/MP)
+ExileVisibilityRepo1140 --> DB : simulation_maps.holders + simulation_states.player_id
+
 ' REQ-SW-1130 / REQ-SW-1131 / REQ-SW-1132 / REQ-SW-1133: zavrsna provjera migracije na Politicki atlas (#491)
 component "armyStructureApi.js\n(radnje nad grupama; ponovo izvozi radnje nad naoruzanjem)" as ArmyApi1130
 component "armyWeaponStackApi.js\n(prebacivanje, modernizacija, povlacenje, predlozi)" as WeaponApi1130

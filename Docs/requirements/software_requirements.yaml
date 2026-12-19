@@ -17550,6 +17550,71 @@
     ručne geografije postaju more) i "Vratiti generisani kontinent?". Zatvaranje kartice sa nesačuvanim izmjenama traži
     potvrdu pregledača. Backend i format sačuvane mape se ne mijenjaju.
 
+- id: REQ-SW-1100
+  name: Izdvajanja za vojsku — prethodna završena godina
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #526. Statistika prikazuje koliko je svaka država izdvojila za vojsku u prethodnoj završenoj
+    kalendarskoj godini (tekuća godina simulacije - 1). Ulaze samo obračunati potezi te godine (snimci
+    simulation_state_turn_stats prije poteza u toku), pa se godina prikazuje tek kada se njen posljednji
+    potez obračuna i simulacija pređe u sljedeću godinu. U prvoj godini partije pregleda nema
+    (hasData = false) i prikazuje se prazno stanje sa objašnjenjem.
+
+- id: REQ-SW-1101
+  name: Izdvajanja za vojsku — iznos i procenat BDP-a
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #526. Iznos za vojsku je zbir rashoda grupe "Vojska" iz knjige rashoda (REQ-SW-262: nabavka,
+    kupovina i modernizacija naoružanja, održavanje naoružanja, plate vojnika, izgradnja i održavanje
+    vazduhoplovnih baza) za poteze te godine. BDP godine je zbir bruto prihoda poteza (kolona income,
+    ista osnova kao BDP po stanovniku). Procenat BDP-a = iznos / BDP * 100; bez prihoda procenat je null.
+    Potezi prije početka knjige rashoda (expense_ledger_since_turn) ne daju iznos, a država sa potezima
+    bez evidencije prihoda ili rashoda označena je kao nepotpuna (isPartial).
+
+- id: REQ-SW-1102
+  name: Izdvajanja za vojsku — backend sloj
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #526. GET /simulations/:id/statistics vraća polje militarySpending { year, hasData, turnCount,
+    turnsInYear, firstTurn, lastTurn, states: [{ id, name, color, isConfederation, amount, gdp, gdpPercent,
+    isPartial }] }. Zbir računa čist model militarySpendingYearModel (buildMilitarySpendingYear), vojne
+    rashode po državi i potezu čita simulationMilitarySpendingRepository, a spaja ih
+    militarySpendingStatisticsService; nova tabela nije potrebna.
+
+- id: REQ-SW-1103
+  name: Izdvajanja za vojsku — panel u Pregledu statistike (Atlas)
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #526. Kartica "Pregled" stranice Statistika (REQ-SW-1080) dobija panel "Izdvajanja za vojsku u
+    N. godini" (StatisticsMilitarySpendingPanel) sa DataTable kolonama Država, % BDP-a (vrijednost i
+    traka srazmjerna najvećem procentu, traka je samo ukras uz tekst), Za vojsku i BDP (bruto prihod);
+    podrazumijevano sortiranje po % BDP-a opadajuće, sortiranje klikom na zaglavlje. Panel ne zavisi od
+    izabranog perioda. Napomena objašnjava šta ulazi u vojne rashode i BDP, a zvjezdica označava
+    nepotpunu evidenciju; koriste se isključivo --ui-* tokeni.
+
+- id: REQ-SW-1104
+  name: Izdvajanja za vojsku — format iznosa
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #526. militarySpendingUi.js prikazuje iznos u milijardama ("1,25 mlrd. EUR") ili milionima
+    ("12,4 mil. EUR"), a manje iznose punim brojem; puni iznos je u title. Procenat se prikazuje sa jednom
+    decimalom ("3,5 %"), a vrijednost koje nema kao "—". Opis navodi godinu i, kada partija ne pokriva
+    sve poteze te godine, "Partija pokriva X od Y poteza te godine".
+
+- id: REQ-SW-1105
+  name: Izdvajanja za vojsku — testovi
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #526. backend/test/militarySpendingStatistics.test.js provjerava: izbor prethodne godine i
+    izostavljanje godine u toku, zbir vojnih rashoda bez nevojnih kategorija, procenat BDP-a, prvu
+    godinu bez podataka, poteze prije knjige rashoda, polje militarySpending u
+    getSimulationStatisticsRecord i format milion/milijarda/procenat u militarySpendingUi.js.
 - id: REQ-SW-1050
   name: Vojni market, tenderi i pregovori u varijanti Štab (lista i detalj)
   status: In Review
@@ -17609,6 +17674,41 @@
     (vojska, raspisan, broj ponuda, rok isporuke i kriterijumi) su činjenice detalja. Panel tendera u nabavci vojske
     koristi istu formu i detalj sa istim stanjima. Automatski izbor na kraju poteza, ocjena i rangiranje ponuda se
     ne mijenjaju.
+
+- id: REQ-SW-1140
+  name: Pravilo vidljivosti vlade u egzilu za igrača
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #547 (podjela #506). Vlada u egzilu je država bez ijedne ćelije teritorije na mapi (resolveExileStateIds,
+    bez konfederacija, UN-a i pripojenih država). Čisto pravilo shared/game/exileVisibility.js: hidesExileGovernments(mode)
+    je tačno samo u modovima sa sposobnošću fogOfWar (Samostalna i Mrežna igra); resolveHiddenExileIds({ mode,
+    exileStateIds, ownIds }) vraća vlade u egzilu koje igrač ne vidi, a to su sve osim njegovih država;
+    isHiddenExileState(state, { mode, isOwn }) isto pravilo primjenjuje na zapis države sa poljem isExile. GM i GM
+    multiplayer vide sve države. Pravilo ne mijenja mehanike egzila (porez dijaspore, gerila, ustanak, jurisdikcija).
+
+- id: REQ-SW-1141
+  name: Statistika bez vlade u egzilu za igrača
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #547. GET /simulations/:id/statistics prima igrača iz zaglavlja x-player-id (request.multiplayer.playerId)
+    i preko exileVisibilityRepository.loadHiddenExileIds(simulationId, playerId) izostavlja skrivene vlade u egzilu iz
+    serija država, vojski (po stateId), nacionalnosti i izdvajanja za vojsku (militarySpending). Igračeva država u
+    egzilu ostaje vidljiva; bez igrača u Samostalnoj ili Mrežnoj igri skrivene su sve vlade u egzilu. Kartice
+    Pregled, Države i Vojske i brojači na karticama prikazuju samo vidljive države; GM dobija pun zapis.
+
+- id: REQ-SW-1142
+  name: Tabela država bez vlade u egzilu za igrača
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #547. Zapis simulacije (findSimulationById, GET /simulations/:id i odgovori izmjena) za svaku državu vraća
+    isExile (exileVisibilityRepository.loadExileStateIdSet). Stranica Države (SimulationStatesView) preko
+    listPlayerVisibleStates (frontend/src/utils/exileVisibilityUi.js) izostavlja tuđe vlade u egzilu iz tabele,
+    pretrage, brojača „X od Y država“ i pločica Države / Konfederacije / Članice u Samostalnoj i Mrežnoj igri;
+    svoja država u egzilu i dalje se vidi i otvara. Transfer budžeta i pregled dugova koriste sve države, pa se tok
+    igre ne mijenja.
 
 - id: REQ-SW-1130
   name: Završna provjera migracije na Politički atlas

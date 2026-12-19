@@ -6515,6 +6515,23 @@ end
 EditorPlayer1060 -> Workspace1060 : Esc (u polju: skida fokus; inače izlaz)
 Workspace1060 -> EditorPlayer1060 : nesačuvane izmjene -> "Izaći bez čuvanja?"
 
+newpage Izdvajanja za vojsku prethodne godine (#526, REQ-SW-1100..1105)
+actor "Igrač" as Player526
+participant "SimulationStatisticsPage\n/ StatisticsOverviewPanel" as Stats526
+participant "StatisticsMilitarySpendingPanel" as Panel526
+participant "simulationStatisticsService" as Service526
+participant "militarySpendingStatisticsService" as Military526
+participant "simulationMilitarySpendingRepository" as Repo526
+Player526 -> Stats526 : Statistika -> Pregled
+Stats526 -> Service526 : GET /simulations/:id/statistics
+Service526 -> Service526 : listStateTurnStats (samo zatvoreni potezi)
+Service526 -> Military526 : loadMilitarySpendingYear(simulationId, turn, stateRows)
+Military526 -> Repo526 : vojni rashodi (grupa Vojska) po državi i potezu godine
+Military526 -> Military526 : buildMilitarySpendingYear: godina = tekuća - 1,\niznos, BDP (zbir bruto prihoda), % BDP-a
+Military526 --> Service526 : militarySpending { year, hasData, turnCount, states }
+Service526 --> Stats526 : record + militarySpending
+Stats526 -> Panel526 : spending
+Panel526 --> Player526 : tabela % BDP-a, iznos (mil./mlrd. EUR), BDP;\nprazno stanje dok prva godina ne završi
 == REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market i tenderi u varijanti Stab (#486) ==
 actor "Igrac" as P1050
 participant "SimulationMarketView" as Market1050
@@ -6541,6 +6558,25 @@ P1050 -> Tenders1050 : Izaberi ponudu / Otkazi tender (potvrda igre)
 Tenders1050 -> Api1050 : award / cancel
 Api1050 --> Tenders1050 : tender (novi status)
 Tenders1050 --> P1050 : tender ostaje izabran, filter prati status; raspored isporuke (REQ-SW-301) ili fokus na naslov
+newpage Vlada u egzilu skrivena iz tabele država i statistike (#547, REQ-SW-1140..1142)
+actor "Igrač (Samostalna / Mrežna igra)" as Player547
+participant "SimulationStatisticsPage" as StatsPage547
+participant "simulationStatisticsService" as Stats547
+participant "exileVisibilityRepository" as Repo547
+participant "SimulationStatesView" as StatesView547
+participant "findSimulationById" as Read547
+Player547 -> StatsPage547 : Statistika
+StatsPage547 -> Stats547 : GET /simulations/:id/statistics (x-player-id)
+Stats547 -> Repo547 : loadHiddenExileIds(simulationId, playerId)
+Repo547 -> Repo547 : mod bez fogOfWar: prazan skup;\ninače vlade u egzilu bez igračevih država
+Repo547 --> Stats547 : skrivene države
+Stats547 --> StatsPage547 : države, vojske, nacionalnosti i izdvajanja bez skrivenih
+Player547 -> StatesView547 : Države
+StatesView547 -> Read547 : GET /simulations/:id
+Read547 --> StatesView547 : states[].isExile
+StatesView547 -> StatesView547 : listPlayerVisibleStates(states, {mode, ownsState})
+StatesView547 --> Player547 : tabela i pločice bez tuđih vlada u egzilu
+
 == REQ-SW-1131 / REQ-SW-1132: partija iz starije verzije i smanjeno kretanje (#491) ==
 actor "Igrac" as P1131
 participant "Glavni meni / Moje drzave" as Shell1131

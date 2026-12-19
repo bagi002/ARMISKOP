@@ -4,6 +4,7 @@ import { armyCategoryLabelByValue } from '../models/armyWeaponStackModel.js';
 import { parseCategoryStats } from '../models/simulationStatisticsModel.js';
 import { groupNationalityTurnRows, listSeriesNationalities } from '../models/simulationNationalityStatisticsModel.js';
 import { loadStateNationalityMap } from '../repositories/nationality/nationalityCatalogRepository.js';
+import { loadHiddenExileIds } from '../repositories/exile/exileVisibilityRepository.js';
 import { listStateNationalityTurnStats } from '../repositories/simulationNationalityStatisticsRepository.js';
 import { findSimulationEconomyHeader } from '../repositories/simulationEconomyReadRepository.js';
 import {
@@ -11,6 +12,7 @@ import {
   listArmyTurnStats,
   listStateTurnStats
 } from '../repositories/simulationStatisticsRepository.js';
+import { loadMilitarySpendingYear } from './militarySpendingStatisticsService.js';
 import { findExpenseLedgerSinceTurn } from '../repositories/simulationStateExpenseRepository.js';
 import { loadStateTurnExpenseTotals } from '../repositories/simulationStatisticsExtrasRepository.js';
 import { parsePositiveInteger } from './simulationEconomyValidation.js';
@@ -53,16 +55,20 @@ function collectTurns(rows) {
 }
 
 // Istorija drzava (teritorija, stanovnistvo, budzet, prihod poteza, BDP po stanovniku, poeni) i vojski (poeni po kategorijama) po zavrsenim
-// potezima; trenutni (nezavrseni) potez se ne prikazuje.
-async function getSimulationStatisticsRecord(simulationIdValue) {
+// potezima; trenutni (nezavrseni) potez se ne prikazuje. Vlade u egzilu koje igrac ne vidi (REQ-SW-1141) se
+// izostavljaju iz drzava, vojski, nacionalnosti i izdvajanja za vojsku.
+async function getSimulationStatisticsRecord(simulationIdValue, viewer = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const simulation = await findSimulationEconomyHeader(simulationId);
   if (!simulation) throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
-  const currentTurn = (await findSimulationTurn(simulationId))?.turnNumber ?? 0;
+  const turn = await findSimulationTurn(simulationId);
+  const currentTurn = turn?.turnNumber ?? 0;
 
-  const stateRows = await listStateTurnStats(simulationId, currentTurn);
-  const armyRows = await listArmyTurnStats(simulationId, currentTurn);
-  const nationalityRows = await listStateNationalityTurnStats(simulationId, currentTurn);
+  const hidden = await loadHiddenExileIds(simulationId, viewer.playerId ?? null);
+  const visible = (row) => !hidden.has(Number(row.state_id));
+  const stateRows = (await listStateTurnStats(simulationId, currentTurn)).filter(visible);
+  const armyRows = (await listArmyTurnStats(simulationId, currentTurn)).filter(visible);
+  const nationalityRows = (await listStateNationalityTurnStats(simulationId, currentTurn)).filter(visible);
   const nationalitiesByState = groupNationalityTurnRows(nationalityRows);
   const titular = await loadStateNationalityMap(simulationId);
   const expenseTotals = await loadStateTurnExpenseTotals(simulationId, currentTurn);
@@ -72,6 +78,7 @@ async function getSimulationStatisticsRecord(simulationIdValue) {
     turns: collectTurns([...stateRows, ...armyRows]),
     categories: combatCategories.map((key) => ({ key, label: armyCategoryLabelByValue[key] ?? key })),
     nationalities: listSeriesNationalities(nationalityRows),
+    militarySpending: await loadMilitarySpendingYear(simulationId, turn, stateRows),
     states: groupSeries(
       stateRows,
       (row) => Number(row.state_id),
