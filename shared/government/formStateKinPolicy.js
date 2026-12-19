@@ -61,12 +61,13 @@ function rankMovements(movements, goals, protect) {
 }
 
 // Ustanak nizeg cilja ne smije potrositi novac za ustanak viseg cilja.
-function planUprising(ranked, foreignBalance, isHostReady) {
+function planUprising(ranked, foreignBalance, isHostReady, isAllowed) {
   let reserved = 0;
   for (const movement of ranked) {
     const targetId = Number(movement.hostStateId ?? movement.goal?.params?.hostStateId);
     const target = (movement.uprisingTargets ?? []).find((entry) => Number(entry.stateId) === targetId && entry.cities?.length);
-    if (!target || !isHostReady(targetId)) continue;
+    // Ustanak koji pokreće sponzor plaća i vladu u egzilu: treba mu i dozvola finansiranja (REQ-SW-1279).
+    if (!target || !isHostReady(targetId) || !isAllowed('uprising', targetId) || !isAllowed('fund', targetId)) continue;
     const cost = resolveSponsoredUprisingCost(target.cities);
     if ((Number(foreignBalance) || 0) >= reserved + cost) {
       return {
@@ -85,9 +86,10 @@ function planUprising(ranked, foreignBalance, isHostReady) {
 }
 
 // Najprioritetniji cilj bez drzave i pokreta, sa spremnim domacinom u kome jos nema nase vlade.
-function planFounding({ forms, ranked, hostCandidates, isHostReady, surplusChunk }) {
+function planFounding({ forms, ranked, hostCandidates, isHostReady, isAllowed, surplusChunk }) {
   const takenHosts = new Set(ranked.map((movement) => Number(movement.hostStateId)));
-  const goal = forms.find((entry) => isHostReady(entry.params.hostStateId) && !takenHosts.has(Number(entry.params.hostStateId)));
+  const goal = forms.find((entry) => isHostReady(entry.params.hostStateId) && !takenHosts.has(Number(entry.params.hostStateId))
+    && isAllowed('fund', entry.params.hostStateId));
   const host = goal && (hostCandidates ?? []).find((entry) => Number(entry.stateId) === Number(goal.params.hostStateId));
   if (!host) return null;
   return {
@@ -103,6 +105,7 @@ function planFounding({ forms, ranked, hostCandidates, isHostReady, surplusChunk
 
 // Vraca jednu akciju po potezu: { type, ... } | null.
 // movements: [{ id, name, hostStateId, funded, uprisingTargets }] - vlade u egzilu koje drzava finansira.
+// isActionAllowed(action, hostStateId): scenarijska AI pravila ('fund' za osnivanje/finansiranje, 'uprising'), REQ-SW-1279.
 function planFormStateKinAction({
   goals = [],
   stateNameKeys = new Set(),
@@ -111,12 +114,13 @@ function planFormStateKinAction({
   foreignBalance = 0,
   foreignMandatory = 0,
   hostCandidates = [],
-  readyHostIds = null
+  readyHostIds = null,
+  isActionAllowed = () => true
 } = {}) {
   const allForms = formStateGoals(goals);
   const ranked = rankMovements(movements ?? [], allForms, hasProtectKin(goals));
   const isHostReady = (hostStateId) => !readyHostIds || readyHostIds.has(Number(hostStateId));
-  const uprising = planUprising(ranked, foreignBalance, isHostReady);
+  const uprising = planUprising(ranked, foreignBalance, isHostReady, isActionAllowed);
   if (uprising) return uprising;
 
   const chunk = pickFundAmount(foreignBalance, foreignMandatory);
@@ -124,8 +128,8 @@ function planFormStateKinAction({
   // Osniva se samo ime koje jos ne postoji; postojeci pokret i dalje pripada svom cilju.
   const forms = allForms.filter((goal) => !stateExists(goal.params.formedStateName, stateNameKeys)
     && !known.has(normalizeNameKey(goal.params.formedStateName)));
-  const founding = foundBlocker ? null : planFounding({ forms, ranked, hostCandidates, isHostReady, surplusChunk: chunk });
-  const options = ranked.map((movement) => ({
+  const founding = foundBlocker ? null : planFounding({ forms, ranked, hostCandidates, isHostReady, isAllowed: isActionAllowed, surplusChunk: chunk });
+  const options = ranked.filter((movement) => isActionAllowed('fund', movement.hostStateId)).map((movement) => ({
     type: 'fund',
     movementStateId: movement.id,
     amount: chunk,

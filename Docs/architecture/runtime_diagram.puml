@@ -5134,6 +5134,9 @@ note over NextTurnService
   (AI found/fund/uprising za form_state/protect_kin).
   REQ-SW-950: vise vlada u egzilu; uplata ide po prioritetu cilja i dosadasnjim uplatama (Kosovo 3 : Ilirida 1).
   REQ-SW-809: od 1990 raspored Hrvatske zadržava cilj Herceg Bosna i poslije 1995.
+  REQ-SW-1279 (Balkanika, samo AI pokrovitelj): loadExileActionFilter skida found/fund/uprising dok
+  Srbija/Hrvatska nisu van KF (ustanak: domacin nezavisan, bez JNA) ili Albanija prije raspada / 5 god. od SRJ;
+  foreignConsentService -> decideScenarioExileConsent odbija jedinice/ustanak prije uslova.
   Teznja independence != instant izlazak.
   AI faze citaju resolveGoalBias (GOAL_LEAN); GM vidi listu na Vladi.
   premier.war primjenjuje aggressionPenalty mete ili njene KF prije odabira mete.

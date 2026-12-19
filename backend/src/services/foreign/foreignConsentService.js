@@ -18,6 +18,7 @@ import { answerDiplomacyOffer } from '../diplomacy/diplomacyOfferService.js';
 import { loadFinanceState } from '../finance/financeContext.js';
 import { findPostHolder } from '../government/governmentHolder.js';
 import { answerPendingDecision } from '../government/pendingDecisionService.js';
+import { decideScenarioExileConsent } from '../exile/scenarioExileConsent.js';
 
 // Faza saglasnosti (REQ-SW-439): drzave sa ukljucenim foreign.consent odgovaraju na zahtjeve upucene njima;
 // ostale zahtjeve rjesava GM (u multiplayeru vlasnik) na traci odluka.
@@ -44,8 +45,9 @@ function relationLookup(rows) {
 // settle: stvarni odgovor (upisuje AI veto clanica, REQ-SW-897); pregled opcije ga samo procjenjuje.
 async function decideDecision(simulationId, decision, params, relationOf, settle = false) {
   const payload = decision.payload;
-  if (decision.kind === 'exile_uprising_approval') return { accept: true, reason: 'saglasnost matične države' };
-  if (decision.kind === 'exile_unit_formation') return { accept: true, reason: 'matična država odobrava formiranje jedinice' };
+  if (decision.kind === 'exile_uprising_approval' || decision.kind === 'exile_unit_formation') {
+    return decideScenarioExileConsent(simulationId, decision);
+  }
   if (decision.kind === 'credit_request') {
     const finance = await loadFinanceState(simulationId, decision.stateId);
     return decideCreditRequest({

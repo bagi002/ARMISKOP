@@ -91,6 +91,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   u editoru mapa korak Raspored ima cetku (dodijeli drzavi, dodaj kopno, napravi more), a svaka generisana mapa se moze zamrznuti
 - Ugradjene mape (REQ-SW-595, REQ-SW-640): Balkanika (start 1945; ranije Balkan 1960 / Balkan 1950), Balkan 1997 (bez Jugoslavije; BiH = RS+FBiH; +Madjarska),
   Srednja Evropa 2000, Zapadna Evropa 2000 i Skandinavija 2000 sa stvarnom geografijom, plus Westeros i Srebrno more.
+  U Balkanici AI Srbija, Hrvatska i Albanija vlade u egzilu (RSK, RS, Herceg-Bosna, Kosovo) finansiraju i odobravaju im
+  jedinice i ustanak tek po scenarijskim uslovima (izlazak iz KF, nezavisnost domacina, odlazak JNA, godine od SRJ;
+  REQ-SW-1279). Za igraca to nisu ogranicenja.
   Nova stvarna mapa se pravi iz Natural Earth GeoJSON-a (github.com/nvkelso/natural-earth-vector, folder geojson):
   `node backend/scripts/maps/buildRealMapPreset.js backend/scripts/maps/configs/<mapa>.json <folder-sa-geojson>`
   (konfederacije i lokalni geojson za clanice su podrzani). Pocetna godina partije je od 1 do 2500.
@@ -2312,7 +2315,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.1.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.1.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
