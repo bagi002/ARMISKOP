@@ -109,6 +109,33 @@ test('samostalni bataljon pored brigade ne pokriva teritoriju (Issue #665)', () 
   assert.deepEqual(sorted(zones.get(11)), sorted(stateCells), 'bataljoni u brigadi i dalje dijele njenu zonu');
 });
 
+test('vazdušne (avioni/helikopteri) i kopnene formacije imaju nezavisne zone (Issue #672)', () => {
+  const stateCells = landCells.filter((_cell, local) => holderKeys[local] === '1');
+  const mixed = [
+    { ...formation(1, null, 1, 2000), unitType: 'infantry' },
+    { ...unit(11, 1, cellAt(1, 2), 2000), unitType: 'infantry' },
+    { ...formation(2, null, 1, 2000), unitType: 'armored' },
+    { ...unit(21, 2, cellAt(8, 9), 2000), unitType: 'armored' },
+    { ...formation(3, null, 1, 600), unitType: 'aviation' },
+    { ...unit(31, 3, cellAt(5, 5), 600), unitType: 'aviation' }
+  ];
+  const g1 = resolveResponsibilityZone({ grid, landCells, holderKeys, nodes: mixed, unitId: 1 });
+  const g2 = resolveResponsibilityZone({ grid, landCells, holderKeys, nodes: mixed, unitId: 2 });
+  const air = resolveResponsibilityZone({ grid, landCells, holderKeys, nodes: mixed, unitId: 3 });
+  assertPartition(stateCells, [g1, g2]);
+  assert.deepEqual(air, sorted(stateCells), 'jedna vazdušna brigada pokriva cijelu teritoriju države');
+
+  // Sa dvije vazdušne brigade (avioni + helikopteri), one dijele cijelu teritoriju među sobom.
+  const withHeli = [
+    ...mixed,
+    { ...formation(4, null, 1, 600), unitType: 'helicopter' },
+    { ...unit(41, 4, cellAt(2, 10), 600), unitType: 'helicopter' }
+  ];
+  const zones = buildStateZones({ grid, landCells, holderKeys, nodes: withHeli, stateId: 1 });
+  assertPartition(stateCells, [zones.get(1), zones.get(2)]);
+  assertPartition(stateCells, [zones.get(3), zones.get(4)]);
+});
+
 test('izvori na istoj ćeliji i bez položaja: podjela ostaje potpuna', () => {
   const cells = landCells.slice(0, 40);
   const zones = partitionCells(grid, cells, [

@@ -7367,6 +7367,11 @@
     najvisim jedinicama drzave) postoji formacija, dijele samo formacije; bez
     formacija (npr. bataljoni u brigadi) dijele sve. Jedna brigada i jedan
     samostalni bataljon: brigada pokriva cijelu teritoriju.
+    Issue #672: vazdusne formacije (avioni i helikopteri; unitType aviation,
+    helicopter ili air_mixed) i kopnene formacije imaju dva nezavisna
+    pokrivanja teritorije drzave — kopnene formacije dijele teritoriju samo
+    medju sobom, a vazdusne samo medju sobom (npr. dvije kopnene brigade
+    dijele cijelu SFRJ, dok jedna vazdusna brigada sama pokriva cijelu SFRJ).
 
 - id: REQ-SW-352
   name: Lokacija jedinica na stranici vojske
