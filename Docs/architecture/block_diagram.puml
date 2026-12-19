@@ -2392,7 +2392,7 @@ AiStates574 --> DiplomacyOwner576 : ponude AI drzavi
 
 
 ' REQ-SW-577: novi potez bez ponovnog ucitavanja
-component "Meko osvjezavanje poteza + prelazni ekran\n(useSeatTurnRefresh, softRefreshUi, withFetchRetry,\nuseTurnTransition; bez location.reload — REQ-SW-577)" as TurnRefresh577
+component "Meko osvjezavanje poteza + prelazni ekran\n(useSeatTurnRefresh, softRefreshUi, withFetchRetry,\nuseTurnTransition; bez location.reload — REQ-SW-577;\nfokus i dugme Nastavi: turnFocusUi — REQ-SW-1190)" as TurnRefresh577
 GameShell572 --> TurnRefresh577
 TurnRefresh577 --> MpProvider228 : turnChanged / reloadOwnership
 TurnRefresh577 --> Dispatch575 : TURN_ADVANCED -> red odluka
@@ -2856,6 +2856,7 @@ Paper665 --> Status665
 ' REQ-SW-666: ekran obrade poteza
 component "TurnProcessingOverlay\n(pjescani sat; REQ-SW-666)" as Busy666
 Busy666 --> Status665 : processing
+Busy666 --> TurnRefresh577 : zajednicki fokus ekrana poteza (REQ-SW-1190)
 
 ' REQ-SW-697..703: jurisdikcija vlade u egzilu, gerila, okrsaj bez rata, utociste, AI gerile
 package "Vlada u egzilu: jurisdikcija i gerila (REQ-SW-697..703)" {

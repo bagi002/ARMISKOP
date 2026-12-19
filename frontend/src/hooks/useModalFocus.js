@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { GAME_DRAWER_SELECTOR } from '../utils/drawerFocusUi';
+import { CONTENT_ID } from '../utils/turnFocusUi';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -43,6 +44,8 @@ function useModalFocus(isOpen, onClose) {
       container?.removeEventListener('keydown', handleKeyDown);
       if (previous?.isConnected) previous.focus();
       else if (previousDrawer?.isConnected) previousDrawer.focus();
+      // Otvarač je nestao sa zamjenom sadržaja poslije poteza (REQ-SW-1190).
+      else if (document.activeElement === document.body) document.getElementById(CONTENT_ID)?.focus({ preventScroll: true });
     };
   }, [isOpen]);
 

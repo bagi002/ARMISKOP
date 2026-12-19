@@ -3780,7 +3780,12 @@ Shell577 -> After577 : announceTurnAdvanced -> hronika i red odluka se otvaraju
 alt greska ucitavanja
   Shell577 -> Shell577 : potez nepotvrdjen, banner "Osvezi odmah" -> TURN_REFRESH_EVENT -> ponovni pokusaj
 end
-Transition577 -> Transition577 : 2,6 s ili Enter/Esc/klik -> zatvori
+Transition577 -> Transition577 : fokus na "Nastavi" (REQ-SW-1190)
+opt Tab, strelica ili druga tipka
+  Transition577 -> Transition577 : zadrzi sazetak, bez automatskog zatvaranja
+end
+Transition577 -> Transition577 : 2,6 s ili Nastavi/Enter/Esc/klik -> zatvori (taster ne stize do kontrole poteza)
+Transition577 -> Shell577 : fokus otvaracu, a ako ga vise nema, sadrzaju partije
 
 
 == REQ-SW-578: katalog mapa ==
@@ -4689,7 +4694,8 @@ Paper665 -> Trans665 : chronicle-opened -> ugasi prelaz
 ' REQ-SW-666: ekran obrade poteza
 participant "TurnProcessingOverlay" as Busy666
 Status665 -> Busy666 : processing = true -> pjescani sat
-Status665 -> Busy666 : processing = false -> ukloni
+Busy666 -> Busy666 : preuzmi fokus, jedna najava (REQ-SW-1190)
+Status665 -> Busy666 : processing = false -> ukloni, vrati fokus
 
 ' REQ-SW-697..703: vlada u egzilu - gerila, okrsaj i ustanak
 participant "applyMovementTurn" as Move698
