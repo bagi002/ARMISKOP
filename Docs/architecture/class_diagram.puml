@@ -6917,6 +6917,17 @@ class IndustryRankingTable633 <<React>> {
 class CompanyParameterRow633 <<React>> {
   buildParameterColumns: kolone DataTable-a; nacrt izmjene drzi CompanyParametersTable
 }
+class AtlasIndustryRegistry483 <<React>> {
+  +query
+  +statusFilter
+  +companyPath(id, section)
+}
+class AtlasFactoriesRegistry483 <<React>> {
+  +stateFilter
+  +query
+  +factoryDetailPath(factory, returnTo)
+}
+CompaniesView633 --> AtlasIndustryRegistry483
 CompaniesView633 --> CompanyDetailView633
 CompaniesView633 --> IndustryRankingTable633
 CompanyDetailView633 --> DossierHeader587

@@ -6332,4 +6332,14 @@ else Nova mapa / Uredi / Uredi kao novu
   HomePage -> Router: /maps/new ili /maps/:id/edit
 end
 
+
+newpage Atlas industrija (#483)
+actor "Igrač" as IndustryPlayer483
+participant "Registar" as IndustryRegistry483
+participant "Dosije" as IndustryDetail483
+IndustryPlayer483 -> IndustryRegistry483 : bira filter i otvara fabriku ili kompaniju
+IndustryRegistry483 -> IndustryDetail483 : URL filteri ili povratna adresa sa izabranom fabrikom
+IndustryDetail483 -> IndustryDetail483 : postojeća provjera ovlašćenja i prikaz detalja
+IndustryPlayer483 -> IndustryDetail483 : povratak
+IndustryDetail483 -> IndustryRegistry483 : obnova filtera iz URL-a
 @enduml

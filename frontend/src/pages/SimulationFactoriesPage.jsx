@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { withParam } from '../utils/engineerFilters';
 import { fetchSimulationFactories } from '../api/simulationEconomyApi';
-import { EmptyState, LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../components/ui';
+import { ErrorState, LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../components/ui';
 import SimulationFactoriesTable from '../components/SimulationFactoriesTable';
 import { formatEur, formatPopulation, formatXp, statePath } from '../utils/cityEconomyUi';
 import { matchesStateFilter, resolveStateFilterIds, stateFilterLabel } from '../utils/stateFilterUi';
@@ -29,7 +30,8 @@ function SimulationFactoriesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [record, setRecord] = useState(null);
   const [error, setError] = useState('');
-  const [query, setQuery] = useState('');
+  const { pathname, search } = useLocation();
+  const query = searchParams.get('q') ?? '';
   const stateFilter = searchParams.get('state') ?? '';
 
   useEffect(() => {
@@ -52,7 +54,7 @@ function SimulationFactoriesPage() {
 
   if (error) {
     return (
-      <EmptyState title="Fabrike nisu dostupne" message={error}
+      <ErrorState title="Fabrike nisu dostupne" message={error}
         action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
     );
   }
@@ -72,19 +74,19 @@ function SimulationFactoriesPage() {
       <FactoriesSummary summary={record.summary} />
       <GamePanel chamfered={false} className="dossier-table-panel">
         <div className="dossier-toolbar">
-          <input type="search" className="dossier-search" value={query} onChange={(event) => setQuery(event.target.value)}
+          <input type="search" className="dossier-search" value={query} onChange={(event) => setSearchParams((current) => withParam(current, 'q', event.target.value), { replace: true })}
             placeholder="Pretrazi po fabrici, gradu ili drzavi" aria-label="Pretraga fabrika" />
           <select className="dossier-select" value={stateFilter} aria-label="Filter po drzavi"
-            onChange={(event) => setSearchParams(event.target.value ? { state: event.target.value } : {})}>
+            onChange={(event) => setSearchParams((current) => withParam(current, 'state', event.target.value))}>
             <option value="">Sve drzave</option>
             {record.states.map((state) => <option key={state.id} value={state.id}>{stateFilterLabel(state)}</option>)}
           </select>
           {selectedState ? <GameButton variant="ghost" size="small" to={statePath(simulationId, selectedState.id)}>Stranica drzave</GameButton> : null}
-          <span className="dossier-count">{countLabel}</span>
+          <span className="dossier-count" role="status">{countLabel}</span>
         </div>
         <SimulationFactoriesTable
           simulationId={simulationId}
-          factories={factories}
+          factories={factories} returnTo={pathname + search}
           emptyText={record.factories.length === 0 ? 'U partiji jos nema fabrika. Fabrike se grade na stranici grada.' : 'Nijedna fabrika ne odgovara pretrazi.'}
         />
       </GamePanel>

@@ -8,10 +8,9 @@ const STATUS_ACCENTS = { healthy: 'green', caution: 'gold', crisis: 'red' };
 const initialsOf = (name) => String(name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 
 // Kartica firme u pregledu industrije: inicijali, specijalnost, kapacitet, stanje, novac, udeli i sazetak poslednje sjednice (REQ-SW-633).
-function IndustryCompanyCard({ simulationId, company }) {
+function IndustryCompanyCard({ detailPath, company }) {
   const shares = Object.entries(company.shares ?? {}).filter(([, share]) => share > 0).sort((left, right) => right[1] - left[1]);
   const techLevels = Object.entries(company.techLevels ?? {}).filter(([, level]) => level > 0);
-  const detailPath = `/simulations/${simulationId}/companies/${company.id}/overview`;
 
   return (
     <GamePanel as="article" accent={STATUS_ACCENTS[company.status] ?? 'none'} className="companies-card">
