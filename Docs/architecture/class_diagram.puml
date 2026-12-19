@@ -8179,6 +8179,7 @@ class ResponsibilityZones1246 <<shared>> {
   +buildStateZones({grid, landCells, holderKeys, nodes, stateId, states}) : Map<id, cells>
   +resolveResponsibilityZone({grid, landCells, holderKeys, nodes, unitId, states}) : cells
   +isZoneFormation(node) : formacija iznad bataljona
+  +isAirZoneNode(node, children) : avioni/helikopteri nezavisno od kopnenih (Issue #672)
   -zoneMembers(members) : bez samostalnih bataljona uz formacije (Issue #665)
 }
 class MapResponsibilityZoneUi1246 <<frontend>> {
