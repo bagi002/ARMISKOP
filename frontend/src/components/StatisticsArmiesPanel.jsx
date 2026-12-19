@@ -4,7 +4,7 @@ import { paletteColor, seriesValues, summarizeValues } from '../utils/statistics
 import { topIds } from '../utils/statisticsOverviewUi';
 import { EmptyState, GamePanel } from './ui';
 import StatisticsCategoryChart from './StatisticsCategoryChart';
-import StatisticsLineChart from './StatisticsLineChart';
+import StatisticsChartView from './StatisticsChartView';
 import StatisticsSeriesPicker from './StatisticsSeriesPicker';
 import StatisticsSummaryTable from './StatisticsSummaryTable';
 
@@ -21,16 +21,16 @@ function StatisticsArmiesPanel({ turns, armies, categories }) {
 
   if (armies.length === 0) {
     return (
-      <GamePanel chamfered={false} className="economy-card" title="Vojske">
-        <EmptyState title="Nema vojski" message="U simulaciji jos nema vojski." />
+      <GamePanel className="economy-card" title="Vojske">
+        <EmptyState title="Nema vojski" message="U partiji još nema vojski." />
       </GamePanel>
     );
   }
 
   return (
     <>
-      <GamePanel chamfered={false} className="economy-card stats-card stats-workspace" title="Poeni vojski kroz vreme">
-        <p className="so-note stats-metric-note">Zbir poena naoruzanja svake vojske na kraju poteza.</p>
+      <GamePanel className="economy-card stats-card stats-workspace" title="Poeni vojski kroz vrijeme">
+        <p className="so-note stats-metric-note">Zbir poena naoružanja svake vojske na kraju poteza.</p>
         <div className="stats-controls">
           <StatisticsSeriesPicker
             label="Vojske na grafikonu"
@@ -40,10 +40,12 @@ function StatisticsArmiesPanel({ turns, armies, categories }) {
             presets={[{ key: 'top5', label: 'Top 5', ids: topIds(armies, readPoints, 5) }]}
           />
         </div>
-        <StatisticsLineChart
+        <StatisticsChartView
           turns={turns}
           lines={selected.map((army) => ({ key: army.id, label: army.label, color: army.color, values: seriesValues(army.series, readPoints) }))}
           formatValue={formatRoundedNumber}
+          unit="poena"
+          label="Poeni vojski"
           emptyText="Izaberi bar jednu vojsku."
         />
         {selected.length > 0 ? (
@@ -56,7 +58,7 @@ function StatisticsArmiesPanel({ turns, armies, categories }) {
           </div>
         ) : null}
       </GamePanel>
-      <GamePanel chamfered={false} className="economy-card stats-card" title="Vojska po kategorijama">
+      <GamePanel className="economy-card stats-card" title="Vojska po kategorijama">
         <header className="stats-workspace-head is-row">
           <label className="stats-select">
             <span className="stats-control-label">Vojska</span>

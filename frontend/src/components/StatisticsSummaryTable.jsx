@@ -38,17 +38,18 @@ function buildColumns({ format, nameLabel, total }) {
     {
       key: 'label',
       label: nameLabel,
-      render: (row) => <span className="economy-state-name"><span className="map-legend-swatch" style={{ background: row.color }} />{row.label}</span>
+      rowHeader: true,
+      render: (row) => <span className="economy-state-name"><span className="map-legend-swatch" style={{ background: row.color }} aria-hidden="true" />{row.label}</span>
     },
     { key: 'current', label: 'Sada', className: 'numeric', render: (row) => format(row.summary.current) },
     {
       key: 'share',
-      label: 'Udio medju izabranima',
+      label: 'Udio među izabranima',
       className: 'numeric',
       render: (row) => (total > 0 ? `${Math.round((Math.max(0, row.summary.current) / total) * 100)}%` : '—')
     },
     buildChangeColumn('sincePrevious', 'Od prethodnog poteza', format),
-    buildChangeColumn('sinceStart', 'Od pocetka perioda', format)
+    buildChangeColumn('sinceStart', 'Od početka perioda', format)
   ];
 }
 
@@ -62,7 +63,7 @@ function StatisticsSummaryTable({ rows, format, nameLabel }) {
     <DataTable
       className="states-table economy-table"
       wrapClassName="states-table-wrap"
-      label={`Pregled promena: ${nameLabel}`}
+      label={`Pregled promjena: ${nameLabel}`}
       columns={buildColumns({ format, nameLabel, total })}
       rows={sorted}
       emptyTitle="Nema izabranih serija"

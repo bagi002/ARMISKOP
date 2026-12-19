@@ -17471,6 +17471,36 @@
     bazi za brigadu avijacije, mješovitu i kopnenu formaciju, da rebase formacije pomjera samo
     avijaciju (pickMovers) i dugmad panela za brigadu avijacije i mješovitu formaciju.
 
+- id: REQ-SW-1080
+  name: Statistika u Atlasu — jedinice, stalna legenda, tastatura, tabela po potezima i URL stanje
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #489 (dio plana #466). Stranica Statistika (SimulationStatisticsPage) i njeni paneli
+    (StatisticsOverviewPanel, StatisticsStatesPanel, StatisticsArmiesPanel, StatisticsCategoryChart,
+    StatisticsNationalityView, StatisticsMetricPanel) usklađeni su sa okvirom Atlasa koristeći
+    isključivo --ui-* tokene (vidljivo u Standardnoj i Roza temi), bez zastarjelog chamfered={false},
+    sa srpskim tekstom na ijekavici i dijakriticima. Kartica (?tab=), period (?period=), izabrana
+    država (?state=) i pokazatelj (?metric=) čuvaju se u adresi (statisticsNavigationUi.js), a
+    GameTabs + GameTabPanels i ErrorState sa ponovnim pokušajem zamjenjuju stari prikaz. Svaki
+    pokazatelj ima jedinicu za osu, stalnu legendu sa vrijednostima (StatisticsChartLegend) i izbor
+    poteza tastaturom (strelice, Home, End, Escape; statisticsChartUi.js). StatisticsChartView nudi
+    prekidač između grafikona i tabele po potezima (StatisticsSeriesTable) za preciznu usporedbu.
+
+- id: REQ-SW-1081
+  name: Hronika u Atlasu — traka čitača, URL izdanje/filteri i novinski kontrast
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #489 (dio plana #466). Stranica Hronika (SimulationChroniclePage) uokvirena je u Atlas
+    sa izdvojenim hook-om useChronicleArchive (odvojena greška i ponovni pokušaj za arhivu i za
+    izdanje) i trakom čitača (ChronicleReaderBar) za prelaz na novije/starije izdanje iz arhive,
+    uz zadržan novinski karakter samog izdanja i postojeće iskakanje nakon poteza (ChroniclePopup).
+    Izabrano izdanje (?turn=) i filteri arhive (?q=, ?category=, ?state=, ?year=) čuvaju se u
+    adresi (chronicleArchiveUi.js), pa Središte (DispatchFeed) i ChroniclePopup otvaraju tačno
+    izdanje. Oznake rubrika u novinama koriste lokalni --ui-font-body umjesto Arial-a. Testovi:
+    backend/test/statisticsChronicleAtlas.test.js.
+
 - id: REQ-SW-1060
   name: Okvir, alatna traka i paneli editora mapa u Atlasu
   status: In Review

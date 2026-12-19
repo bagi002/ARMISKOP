@@ -7,10 +7,10 @@ function ChronicleMasthead({ edition }) {
       <div className="paper-masthead-meta">
         <span>Izdanje br. {edition.turnNumber}</span>
         <span>{editionMonthLabel(edition)}</span>
-        <span>Nezavisni svetski list</span>
+        <span>Nezavisni svjetski list</span>
       </div>
       <h1 className="paper-title">Hronika Sveta</h1>
-      <p className="paper-motto">Sve sto se desilo u svetu tokom proteklog poteza</p>
+      <p className="paper-motto">Sve što se desilo u svijetu tokom proteklog poteza</p>
     </header>
   );
 }

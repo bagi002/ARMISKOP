@@ -1,0 +1,72 @@
+import { useEffect, useState } from 'react';
+import { fetchChronicleArchive, fetchChronicleEdition } from '../api/simulationChronicleApi';
+import { fetchSimulationById } from '../api/simulationsApi';
+
+// Podaci arhive hronike (REQ-SW-242, REQ-SW-1081): države i godine za filtere, filtrirana izdanja i izabrano izdanje.
+// Greška arhive i greška izdanja su odvojene i imaju svoj ponovni pokušaj.
+function useChronicleArchive(simulationId, filters, requestedTurn) {
+  const [editions, setEditions] = useState(null);
+  const [years, setYears] = useState([]);
+  const [states, setStates] = useState([]);
+  const [fallbackTurn, setFallbackTurn] = useState(null);
+  const [edition, setEdition] = useState(null);
+  const [archiveError, setArchiveError] = useState('');
+  const [editionError, setEditionError] = useState('');
+  const [archiveAttempt, setArchiveAttempt] = useState(0);
+  const [editionAttempt, setEditionAttempt] = useState(0);
+  const selectedTurn = requestedTurn ?? fallbackTurn;
+  const { q, category, stateId, year } = filters;
+
+  useEffect(() => {
+    fetchSimulationById(simulationId)
+      .then((simulation) => setStates((simulation.states ?? []).filter((state) => !state.isUnEntity)))
+      .catch(() => setStates([]));
+    fetchChronicleArchive(simulationId)
+      .then((record) => setYears([...new Set(record.editions.map((entry) => entry.year))]))
+      .catch(() => setYears([]));
+  }, [simulationId]);
+
+  useEffect(() => {
+    let isActive = true;
+    const timer = setTimeout(() => {
+      fetchChronicleArchive(simulationId, { q, category, stateId, year })
+        .then((record) => {
+          if (!isActive) return;
+          setArchiveError('');
+          setEditions(record.editions);
+          setFallbackTurn((current) => current ?? record.editions[0]?.turnNumber ?? null);
+        })
+        .catch((loadError) => isActive && setArchiveError(loadError.message));
+    }, 250);
+    return () => {
+      isActive = false;
+      clearTimeout(timer);
+    };
+  }, [simulationId, q, category, stateId, year, archiveAttempt]);
+
+  useEffect(() => {
+    if (selectedTurn === null) return undefined;
+    let isActive = true;
+    setEditionError('');
+    fetchChronicleEdition(simulationId, selectedTurn)
+      .then((record) => isActive && setEdition(record))
+      .catch((loadError) => isActive && setEditionError(loadError.message));
+    return () => {
+      isActive = false;
+    };
+  }, [selectedTurn, simulationId, editionAttempt]);
+
+  return {
+    editions,
+    years,
+    states,
+    selectedTurn,
+    edition: edition?.turnNumber === selectedTurn ? edition : null,
+    archiveError,
+    editionError,
+    retryArchive: () => setArchiveAttempt((current) => current + 1),
+    retryEdition: () => setEditionAttempt((current) => current + 1)
+  };
+}
+
+export default useChronicleArchive;

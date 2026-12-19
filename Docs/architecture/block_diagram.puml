@@ -3882,6 +3882,11 @@ TutorialHost682 --> ShortcutPref490
 component "modeGuideUi (vodic po modu: Kako igrati: Samostalna igra / Mrezna igra / GM multiplayer; REQ-SW-1040)" as ModeGuide1040
 Headquarters584 --> ModeGuide1040
 
+' REQ-SW-1080, REQ-SW-1081: statistika i hronika u Atlasu (#489)
+component "SimulationStatisticsPage + StatisticsChartView\n(jedinice, stalna legenda, tastatura, tabela po potezima, URL; REQ-SW-1080)" as StatsAtlas1080
+component "SimulationChroniclePage + useChronicleArchive + ChronicleReaderBar\n(traka citaca, URL ?turn= i filteri, novinski kontrast; REQ-SW-1081)" as ChronicleAtlas1081
+Headquarters584 --> ChronicleAtlas1081 : Otvori hroniku (?turn=)
+
 ' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
 package "Editor mapa u Atlasu (#487)" {
   component "MapEditorTopBar\n(Scenariji / Editor mapa, h1, status tekstom,\nSačuvaj Ctrl+S, Sačuvaj kao novu, Izađi Esc)" as EditorTop1060

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { seriesValues, summarizeValues } from '../../utils/statisticsUi';
 import { GamePanel } from '../ui';
-import StatisticsLineChart from '../StatisticsLineChart';
+import StatisticsChartView from '../StatisticsChartView';
+import StatisticsSegmented from '../StatisticsSegmented';
 import StatisticsSeriesPicker from '../StatisticsSeriesPicker';
 import StatisticsSummaryTable from '../StatisticsSummaryTable';
 
-// Izbor pokazatelja + izbor serija + grafikon + tabela promena (REQ-SW-182, REQ-SW-631).
+// Izbor pokazatelja + izbor serija + grafikon ili tabela po potezima + tabela promjena (REQ-SW-182, REQ-SW-631, REQ-SW-1080).
 function StatisticsMetricPanel({ title, metrics, items, turns, nameLabel, emptyText, defaultSelectedIds, toolbarExtra }) {
   const [metricKey, setMetricKey] = useState(metrics[0].key);
   const [selectedIds, setSelectedIds] = useState(() => defaultSelectedIds ?? items.map((item) => item.id));
@@ -17,16 +18,10 @@ function StatisticsMetricPanel({ title, metrics, items, turns, nameLabel, emptyT
     .filter((item) => item.values.size > 0);
 
   return (
-    <GamePanel chamfered={false} className="economy-card stats-card" title={title}>
+    <GamePanel className="economy-card stats-card" title={title}>
       {toolbarExtra ? <div className="economy-toolbar">{toolbarExtra}</div> : null}
       {metrics.length > 1 ? (
-        <div className="stats-segmented is-wrapping" role="group" aria-label="Pokazatelj">
-          {metrics.map((item) => (
-            <button key={item.key} type="button" className={`stats-segment ${item.key === metric.key ? 'active' : ''}`} onClick={() => setMetricKey(item.key)}>
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <StatisticsSegmented options={metrics} activeKey={metric.key} onChange={setMetricKey} label="Pokazatelj" className="is-wrapping" />
       ) : null}
       {metric.note ? <p className="so-note">{metric.note}</p> : null}
       <StatisticsSeriesPicker
@@ -34,10 +29,12 @@ function StatisticsMetricPanel({ title, metrics, items, turns, nameLabel, emptyT
         selectedIds={selectedIds}
         onChange={setSelectedIds}
       />
-      <StatisticsLineChart
+      <StatisticsChartView
         turns={turns}
         lines={selected.map((item) => ({ key: item.id, label: item.label, color: item.color, values: item.values }))}
         formatValue={metric.format}
+        unit={metric.unit}
+        label={metric.label}
         emptyText={emptyText}
       />
       {selected.length > 0 ? (
