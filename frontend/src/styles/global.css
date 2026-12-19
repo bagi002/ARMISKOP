@@ -33,6 +33,7 @@
 @import './headquarters.css';
 @import './my-state.css';
 @import './map-editor.css';
+@import './map-editor-panels.css';
 @import './map-editor-geography.css';
 @import './map-editor-scenario.css';
 @import './dossier.css';

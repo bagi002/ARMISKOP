@@ -134,6 +134,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   "Mape" (/maps) nudi Nova mapa, Uredi, Dupliraj i Obrisi za moje mape; ugradjena mapa se otvara kao osnova nove
   ("Uredi kao novu") i ostaje netaknuta, a moja mapa ima i "Sacuvaj kao novu". API: GET/POST /api/maps,
   GET/PUT/DELETE /api/maps/:id, POST /api/maps/:id/duplicate; moja mapa odmah je u izboru mape nove igre
+- **Editor mapa u Atlasu** (REQ-SW-1060, REQ-SW-1061): otvara se iz kataloga „Scenariji“ („Nova mapa“, „Uredi“,
+  „Uredi kao novu“). Gore su putanja „Scenariji / Editor mapa“, ime mape, status čuvanja tekstom, „Sačuvaj“ (Ctrl+S) i
+  „Izađi“ (Esc). Lijevo su koraci u grupama „Slojevi mape“, „Scenario“ i „Provjera“ (strelice, Home i End biraju
+  korak, Enter ga otvara), a desno „Svojstva mape“ sa greškama uz polje. Ako mapa još ne može da se sačuva, „Sačuvaj“
+  pokazuje prvu prepreku i dugme koje vodi na korak ili polje gdje se ispravlja. Esc u polju samo skida fokus.
+  Izlazak sa nesačuvanim izmjenama, brisanje popunjene države i vraćanje generatora traže potvrdu.
 - Ucitaj partiju i Srediste (REQ-SW-584, REQ-SW-600): "Ucitaj partiju" je ekran glavnog menija (strelice, Enter
   ucitava, Delete brise uz potvrdu; "Nastavi kao <igrac>" kada ovaj racunar ima zapamceno sjediste), sortiran po
   posljednjem potezu; pocetna partije je "Srediste".
