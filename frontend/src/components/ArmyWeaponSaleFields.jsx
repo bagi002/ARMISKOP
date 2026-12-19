@@ -16,10 +16,10 @@ function ArmyWeaponSaleFields({ mode, draft, targets, quote, sellerBudget, buyer
             onTargetGroupChange={(value) => onFieldChange('buyerGroupId', value)}
             groupLabel="Grupa u vojsci kupca"
             rootOptionLabel="Podrazumevana grupa kupca (rezerva)"
-            groupEmptyMessage="Vojska kupca nema grupe; naoruzanje ide u njenu podrazumevanu grupu."
+            groupEmptyMessage="Vojska kupca nema grupe; naoružanje ide u njenu podrazumevanu grupu."
           />
           <label className="army-sale-factor">
-            Cena: {draft.factorPercent}% trzisne cene
+            Cijena: {draft.factorPercent}% tržišne cijene
             <input
               type="range"
               min={STATE_SALE_FACTOR_MIN_PERCENT}
@@ -29,7 +29,7 @@ function ArmyWeaponSaleFields({ mode, draft, targets, quote, sellerBudget, buyer
               onChange={(event) => onFieldChange('factorPercent', Number(event.target.value))}
             />
             <span className="ui-muted">
-              {STATE_SALE_FACTOR_MIN_PERCENT}% (popust) - 100% (trzisna cena) - {STATE_SALE_FACTOR_MAX_PERCENT}% (premija)
+              {STATE_SALE_FACTOR_MIN_PERCENT}% (popust) - 100% (tržišna cijena) - {STATE_SALE_FACTOR_MAX_PERCENT}% (premija)
             </span>
           </label>
         </>
@@ -37,7 +37,7 @@ function ArmyWeaponSaleFields({ mode, draft, targets, quote, sellerBudget, buyer
 
       <dl className="army-sale-quote">
         <div>
-          <dt>Trzisna vrednost</dt>
+          <dt>Tržišna vrijednost</dt>
           <dd>{formatSaleMoney(quote.marketValue)}</dd>
         </div>
         <div>

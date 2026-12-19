@@ -32,7 +32,7 @@ export async function sellSimulationArmyWeaponStack(simulationId, armyId, stackI
   }
 
   if (!response.ok) {
-    throw new Error(responseBody?.message ?? `Doslo je do greske prilikom prodaje naoruzanja. (HTTP ${response.status})`);
+    throw new Error(responseBody?.message ?? `Došlo je do greške prilikom prodaje naoružanja. (HTTP ${response.status})`);
   }
 
   return responseBody?.data;

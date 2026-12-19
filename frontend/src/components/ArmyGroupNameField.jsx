@@ -5,7 +5,7 @@ function ArmyGroupNameField({ name, nameIsAuto, templateName, isSaving, onChange
 
   return (
     <label>
-      Naziv {nameIsAuto ? <span className="army-name-auto-badge">po sablonu</span> : null}
+      Naziv {nameIsAuto ? <span className="army-name-auto-badge">po šablonu</span> : null}
       <input
         type="text"
         className="army-group-name-input"
@@ -17,11 +17,11 @@ function ArmyGroupNameField({ name, nameIsAuto, templateName, isSaving, onChange
       />
       {!nameIsAuto && templateName ? (
         <span className="army-name-template-hint">
-          Sablon: {templateName}
+          Šablon: {templateName}
           <GameButton variant="ghost" onClick={() => onChange({ name: templateName, nameIsAuto: true })}
             disabled={isSaving}
           >
-            Vrati na sablon
+            Vrati na šablon
           </GameButton>
         </span>
       ) : null}

@@ -20,11 +20,11 @@ function StateUnPaymentsCard({ un, lastTurn }) {
         {un.isMember ? (
           <>
             <Row label="UN taksa" value={formatPercent(un.taxPercent, 1)} hint="od bruto prihoda po potezu" />
-            <Row label="Taksa sljedećeg obračuna" value={formatEur(un.estimatedTax)} hint="procena" />
+            <Row label="Taksa sljedećeg obračuna" value={formatEur(un.estimatedTax)} hint="procjena" />
             {un.estimatedFine > 0 ? <Row label="Kazna sljedećeg obračuna" value={formatEur(un.estimatedFine)} hint={`kršenja: ${un.violationCount}`} /> : null}
           </>
         ) : null}
-        {lastTurnUn !== null ? <Row label="UN i MMF u poslednjem potezu" value={formatEur(lastTurnUn)} /> : null}
+        {lastTurnUn !== null ? <Row label="UN i MMF u posljednjem potezu" value={formatEur(lastTurnUn)} /> : null}
       </ul>
       <h3 className="state-loan-heading">Ukupno plaćeno od početka</h3>
       <ul className="state-finance-rows">

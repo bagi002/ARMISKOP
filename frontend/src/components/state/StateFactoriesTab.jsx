@@ -19,9 +19,9 @@ function StateFactoriesTab({ simulationId, record, manage }) {
         <StatTile label="Pada nivo" value={declining} tone={declining ? 'red' : 'green'} />
       </div>
       {canInvest ? <StateDevelopmentActions kind="factory" {...record} {...manage} /> : null}
-      <GamePanel chamfered={false} eyebrow="Izvjestaj" title="Fabrike drzave">
+      <GamePanel chamfered={false} eyebrow="Izvjestaj" title="Fabrike države">
         <SimulationFactoriesTable simulationId={simulationId} factories={factories} showState={state.isConfederation}
-          emptyText="Drzava jos nema fabrika." />
+          emptyText="Država još nema fabrika." />
       </GamePanel>
     </div>
   );

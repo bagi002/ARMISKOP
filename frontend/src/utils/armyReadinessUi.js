@@ -37,27 +37,27 @@ function resolveReadinessBadge(stack) {
     return {
       label: `${label} - potez ${stack.transitReadyTurn}`,
       tone: 'is-transit',
-      title: 'U prebacivanju: ne moze se premestati niti ulaziti u bitke, odrzava se kao aktivno.'
+      title: 'U prebacivanju: ne može se premještati niti ulaziti u bitke, održava se kao aktivno.'
     };
   }
   if (isFormationPhaseReadiness(readiness)) {
     return {
       label,
       tone: 'is-transit',
-      title: 'Jedinica menja rezervni sastav: naoruzanje se ne premesta, ne ide u bitke i odrzava se kao aktivno.'
+      title: 'Jedinica mijenja rezervni sastav: naoružanje se ne premješta, ne ide u bitke i održava se kao aktivno.'
     };
   }
   if (readiness === 'reserve') {
-    return { label, tone: READINESS_TONES.reserve, title: `Odrzavanje ${RESERVE_UPKEEP_DIVISOR}x manje, ali stari 50% brze.` };
+    return { label, tone: READINESS_TONES.reserve, title: `Održavanje ${RESERVE_UPKEEP_DIVISOR}x manje, ali stari 50% brze.` };
   }
   if (readiness === 'formation') {
     return {
       label,
       tone: READINESS_TONES.formation,
-      title: `Odrzavanje ${FORMATION_UPKEEP_DIVISOR}x manje, stari 10% brze, jedinica ne ide u bitke.`
+      title: `Održavanje ${FORMATION_UPKEEP_DIVISOR}x manje, stari 10% brze, jedinica ne ide u bitke.`
     };
   }
-  return { label, tone: READINESS_TONES.active, title: 'Puno odrzavanje, normalno starenje.' };
+  return { label, tone: READINESS_TONES.active, title: 'Puno održavanje, normalno starenje.' };
 }
 
 const SHORT_READINESS_LABELS = Object.freeze({
@@ -76,7 +76,7 @@ function resolveShortReadinessLabel(stack) {
 }
 
 function resolveTransferBlockReason(stack) {
-  if (isStackInTransit(stack)) return `Naoruzanje je u prebacivanju do poteza ${stack.transitReadyTurn}.`;
+  if (isStackInTransit(stack)) return `Naoružanje je u prebacivanju do poteza ${stack.transitReadyTurn}.`;
   if (isFormationPhaseReadiness(stack?.readiness)) return 'Jedinica je u prelazu rezervnog sastava.';
   return '';
 }
@@ -91,19 +91,19 @@ const TRANSIT_NOTES = Object.freeze({
 function resolveReserveMoveNote(stack, targetGroup) {
   if (!stack || !targetGroup) return '';
   if (targetGroup.zonePhase) {
-    return `Ciljna jedinica je u prelazu rezervnog sastava do poteza ${targetGroup.zoneReadyTurn}; premestanje nije moguce.`;
+    return `Ciljna jedinica je u prelazu rezervnog sastava do poteza ${targetGroup.zoneReadyTurn}; premještanje nije moguće.`;
   }
   const sourceZone = ZONE_BY_READINESS[stack.readiness ?? 'active'] ?? 'active';
   const targetZone = targetGroup.zone ?? (targetGroup.isReserve ? 'reserve' : 'active');
   if (sourceZone === targetZone) return '';
-  return `${TRANSIT_NOTES[targetZone]}: do tada se odrzava kao aktivno i ne moze u bitku.`;
+  return `${TRANSIT_NOTES[targetZone]}: do tada se održava kao aktivno i ne može u bitku.`;
 }
 
 function formatUpkeepRateLabel() {
   const activePercent = ARMY_UPKEEP_RATE_PER_TURN * 100;
   const reservePercent = activePercent / RESERVE_UPKEEP_DIVISOR;
   const formationPercent = Math.round((activePercent / FORMATION_UPKEEP_DIVISOR) * 100) / 100;
-  return `${activePercent.toLocaleString('sr-RS')}% cene po potezu (rezerva ${reservePercent.toLocaleString('sr-RS')}%, rezervni sastav ${formationPercent.toLocaleString('sr-RS')}%)`;
+  return `${activePercent.toLocaleString('sr-RS')}% cijene po potezu (rezerva ${reservePercent.toLocaleString('sr-RS')}%, rezervni sastav ${formationPercent.toLocaleString('sr-RS')}%)`;
 }
 
 export {

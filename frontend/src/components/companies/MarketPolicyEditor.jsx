@@ -5,13 +5,13 @@ import { ErrorState, GameButton, GamePanel } from '../ui';
 
 // Globalna politika trzista koju podesava GM (REQ-SW-175): granice cena, penali, kredit i ucenje agenata; velicina industrije je samo prikaz.
 const PERCENT_FIELDS = [
-  { key: 'marketLimit', label: 'Trzisna korekcija cene (±%)', min: 5, max: 15, step: 1 },
+  { key: 'marketLimit', label: 'Tržišna korekcija cijene (±%)', min: 5, max: 15, step: 1 },
   { key: 'contractLimit', label: 'Ugovorni uslovi (±%)', min: 5, max: 10, step: 1 },
-  { key: 'totalFloor', label: 'Donja granica cene (%)', min: -19, max: -5, step: 1 },
-  { key: 'totalCeiling', label: 'Gornja granica cene (%)', min: 5, max: 30, step: 1 },
-  { key: 'stepLimit', label: 'Pomak cene po potezu (%)', min: 1, max: 3, step: 0.5 },
+  { key: 'totalFloor', label: 'Donja granica cijene (%)', min: -19, max: -5, step: 1 },
+  { key: 'totalCeiling', label: 'Gornja granica cijene (%)', min: 5, max: 30, step: 1 },
+  { key: 'stepLimit', label: 'Pomak cijene po potezu (%)', min: 1, max: 3, step: 0.5 },
   { key: 'penaltyRate', label: 'Penal kasnjenja po potezu (%)', min: 0, max: 5, step: 0.5 },
-  { key: 'penaltyCap', label: 'Najveci penal (%)', min: 0, max: 20, step: 1 }
+  { key: 'penaltyCap', label: 'Najveći penal (%)', min: 0, max: 20, step: 1 }
 ];
 
 function toForm(policy) {
@@ -37,7 +37,7 @@ function MarketPolicyEditor({ simulationId, onSaved }) {
       const payload = Object.fromEntries(PERCENT_FIELDS.map((field) => [field.key, Number(form[field.key]) / 100]));
       const saved = await updateMarketPolicy(simulationId, { ...payload, creditEnabled: form.creditEnabled, learningEnabled: form.learningEnabled });
       setForm(toForm(saved));
-      setStatus({ isBusy: false, error: '', message: 'Politika trzista je sacuvana.' });
+      setStatus({ isBusy: false, error: '', message: 'Politika tržišta je sačuvana.' });
       onSaved?.();
     } catch (error) {
       setStatus({ isBusy: false, error: error.message, message: '' });
@@ -45,10 +45,10 @@ function MarketPolicyEditor({ simulationId, onSaved }) {
   };
 
   return (
-    <GamePanel as="form" eyebrow="GM" title="Politika trzista" chamfered={false} className="co-form companies-policy-form" onSubmit={handleSubmit}>
+    <GamePanel as="form" eyebrow="GM" title="Politika tržišta" chamfered={false} className="co-form companies-policy-form" onSubmit={handleSubmit}>
       <p className="so-note">
-        Velicina industrije: {Math.round(Number(form.industryFactor) * 100)}% prihoda drzava po potezu. Odredjena je pri prvoj inicijalizaciji
-        kompanija; kapacitet posle toga raste i opada samo odlukama firmi.
+        Veličina industrije: {Math.round(Number(form.industryFactor) * 100)}% prihoda država po potezu. Određena je pri prvoj inicijalizaciji
+        kompanija; kapacitet poslije toga raste i opada samo odlukama firmi.
       </p>
       <div className="co-fields">
         {PERCENT_FIELDS.map((field) => (
@@ -66,12 +66,12 @@ function MarketPolicyEditor({ simulationId, onSaved }) {
         </label>
         <label className="procurement-checkbox">
           <input type="checkbox" checked={form.learningEnabled} onChange={(event) => setForm({ ...form, learningEnabled: event.target.checked })} />
-          Ucenje agenata: parametri se korak po korak pomeraju prema trzistu i eksperimentima (iskljuceno = parametri miruju)
+          Učenje agenata: parametri se korak po korak pomjeraju prema tržištu i eksperimentima (isključeno = parametri miruju)
         </label>
       </div>
       {status.error ? <p className="so-note is-error" role="alert">{status.error}</p> : null}
       <div className="co-actions">
-        <GameButton variant="primary" type="submit" disabled={status.isBusy}>{status.isBusy ? 'Cuvanje...' : 'Sacuvaj politiku'}</GameButton>
+        <GameButton variant="primary" type="submit" disabled={status.isBusy}>{status.isBusy ? 'Čuvanje...' : 'Sačuvaj politiku'}</GameButton>
       </div>
     </GamePanel>
   );

@@ -9,7 +9,7 @@ import PeaceTerritoryMap from './map/PeaceTerritoryMap';
 import { GameButton } from './ui';
 
 
-const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomeri mapu']];
+const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomjeri mapu']];
 
 // Demilitarizovana zona (REQ-SW-145, REQ-SW-147): cetkom se oznacavaju celije kopna na mapi
 // posle sporazuma; vec aktivne zone iz ranijih sporazuma su prikazane radi orijentacije.
@@ -34,14 +34,14 @@ function PeaceZoneCellPicker({ draft, update, territoryMap, isBusy }) {
     <div className="peace-transfer-picker">
       <PeaceMapToolbar
         groups={[
-          { label: 'Cetka', options: BRUSH_MODES, value: brushMode, onChange: setBrushMode, disabled: isBusy },
-          { label: 'Velicina', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: isBusy || brushMode === 'pan' }
+          { label: 'Četka', options: BRUSH_MODES, value: brushMode, onChange: setBrushMode, disabled: isBusy },
+          { label: 'Veličina', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: isBusy || brushMode === 'pan' }
         ]}
         canUndo={stroke.canUndo && !isBusy}
         onUndo={stroke.undo}
       >
         <GameButton variant="ghost" onClick={() => stroke.recordChange([])} disabled={isBusy || selection.length === 0}>
-          Ocisti zonu
+          Očisti zonu
         </GameButton>
       </PeaceMapToolbar>
       <PeaceTerritoryMap
@@ -56,8 +56,8 @@ function PeaceZoneCellPicker({ draft, update, territoryMap, isBusy }) {
         ariaLabel="Izbor demilitarizovane zone"
       />
       <p className="map-panel-status">
-        {`Zona: ${selection.length} celija = ${formatTerritory(selection.length * context.map.cellKm2)} (najvise ${maxCells}). `}
-        Prevuci preko mape da oznacis zonu; Shift + prevlacenje pomera mapu.
+        {`Zona: ${selection.length} ćelija = ${formatTerritory(selection.length * context.map.cellKm2)} (najviše ${maxCells}). `}
+        Prevuci preko mape da označiš zonu; Shift + prevlačenje pomjera mapu.
       </p>
     </div>
   );

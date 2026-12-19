@@ -20,7 +20,7 @@ function UnClauseEditor({ ruleType, value, onChange }) {
 
   return (
     <label className="un-amount-field">
-      <span>Vrednost{definition.unit ? ` (${definition.unit})` : ''}</span>
+      <span>Vrijednost{definition.unit ? ` (${definition.unit})` : ''}</span>
       <input
         type="number"
         min={definition.minAmount ?? 0}

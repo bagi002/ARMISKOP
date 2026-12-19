@@ -24,17 +24,17 @@ export function buildArmyProcurementColumns({ timeline, expandedId, onToggle }) 
         : `${formatInteger(contract.quantity)} kom`)
     },
     {
-      key: 'nextBatch', label: 'Sledeca isporuka',
+      key: 'nextBatch', label: 'Sljedeća isporuka',
       render: (contract) => { const batch = summaryOf(contract).nextBatch; return batch ? formatTurn(batch.dueTurn, timeline) : '-'; }
     },
     {
-      key: 'nextInstallment', label: 'Sledeca rata',
+      key: 'nextInstallment', label: 'Sljedeća rata',
       render: (contract) => {
         const summary = summaryOf(contract);
         return (
           <>
             {summary.nextInstallment ? `${formatTurn(summary.nextInstallment.dueTurn, timeline)}: ${formatMoney(summary.nextInstallment.amount)}` : '-'}
-            {summary.overdue > 0 ? <span className="procurement-negative"> · dospelo {formatMoney(summary.overdue)}</span> : null}
+            {summary.overdue > 0 ? <span className="procurement-negative"> · dospjelo {formatMoney(summary.overdue)}</span> : null}
           </>
         );
       }
@@ -44,7 +44,7 @@ export function buildArmyProcurementColumns({ timeline, expandedId, onToggle }) 
       render: (contract) => (
         <>
           <span className={`procurement-status status-${contract.status}`}>{CONTRACT_STATUS_LABELS[contract.status] ?? contract.status}</span>
-          {isOpenContract(contract) && contract.allocationPending ? <span className="procurement-status status-allocation">Ceka raspored</span> : null}
+          {isOpenContract(contract) && contract.allocationPending ? <span className="procurement-status status-allocation">Čeka raspored</span> : null}
         </>
       )
     },

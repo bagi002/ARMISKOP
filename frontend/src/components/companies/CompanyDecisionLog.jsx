@@ -31,7 +31,7 @@ function CompanyDecisionLog({ decisions, timeline }) {
         </div>
         <label className="procurement-checkbox">
           <input type="checkbox" checked={hidePrices} onChange={(event) => setHidePrices(event.target.checked)} />
-          Sakrij rutinske korekcije cena
+          Sakrij rutinske korekcije cijena
         </label>
       </div>
       <div className="companies-scroll-box">

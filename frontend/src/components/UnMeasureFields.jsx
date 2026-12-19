@@ -17,7 +17,7 @@ function UnMeasureFields({ measure, memberStates, warOptions, onChange }) {
     <div className="un-measure-fields">
       {isUnWarMeasureType(measureType) ? (
         warOptions.length === 0 ? (
-          <p className="ui-muted">Trenutno nema aktivnih ratova na koje bi se mera odnosila.</p>
+          <p className="ui-muted">Trenutno nema aktivnih ratova na koje bi se mjera odnosila.</p>
         ) : (
           <div className="un-form-grid">
             <label>
@@ -31,7 +31,7 @@ function UnMeasureFields({ measure, memberStates, warOptions, onChange }) {
             </label>
             {measureType === 'war_entry' && selectedWar ? (
               <label>
-                Strana na koju clanice ulaze
+                Strana na koju članice ulaze
                 <select value={measure.warSide} onChange={(event) => onChange({ warSide: event.target.value })}>
                   <option value="">Izaberi stranu</option>
                   <option value="A">Strana A: {selectedWar.sideAName}</option>
@@ -46,7 +46,7 @@ function UnMeasureFields({ measure, memberStates, warOptions, onChange }) {
       {measureType === 'economic_aid' ? (
         <div className="un-form-grid">
           <label>
-            Iznos po drzavi (EUR)
+            Iznos po državi (EUR)
             <input type="number" min={1} value={measure.amountPerState} onChange={(event) => onChange({ amountPerState: event.target.value })} />
           </label>
           <label>
@@ -63,7 +63,7 @@ function UnMeasureFields({ measure, memberStates, warOptions, onChange }) {
       ) : null}
 
       <div className="un-measure-targets">
-        <span className="un-field-label">{measureType === 'economic_aid' ? 'Primaoci pomoci' : 'Clanice na koje se mera odnosi'}</span>
+        <span className="un-field-label">{measureType === 'economic_aid' ? 'Primaoci pomoći' : 'Članice na koje se mjera odnosi'}</span>
         <div className="un-state-chips">
           {memberStates.map((memberState) => {
             const isSelected = measure.stateIds.includes(String(memberState.stateId));

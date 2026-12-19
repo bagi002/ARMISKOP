@@ -14,7 +14,7 @@ function orderedColumn(key, label, pick) {
 }
 
 function categoryColumns(closedShare, orderedFor) {
-  const stateColumn = orderedFor ? [orderedColumn('orderedState', `Naruceno (${orderedFor.name})`, (stats) => stats.orderedState)] : [];
+  const stateColumn = orderedFor ? [orderedColumn('orderedState', `Naručeno (${orderedFor.name})`, (stats) => stats.orderedState)] : [];
   return [
     {
       key: 'category', label: 'Kategorija', sortable: true, sortValue: (stats) => categoryLabel(stats.category),
@@ -26,19 +26,19 @@ function categoryColumns(closedShare, orderedFor) {
       )
     },
     ...stateColumn,
-    orderedColumn('orderedMarket', 'Naruceno ukupno', (stats) => stats.orderedMarket),
+    orderedColumn('orderedMarket', 'Naručeno ukupno', (stats) => stats.orderedMarket),
     {
-      key: 'ordersLast4', label: 'Porudzbine (4 pot.)', align: 'right', sortable: true,
-      render: (stats) => <>{formatInteger(stats.ordersLast4)} <span className="ui-muted">(pre {formatInteger(stats.ordersPrev4)})</span></>
+      key: 'ordersLast4', label: 'Porudžbine (4 pot.)', align: 'right', sortable: true,
+      render: (stats) => <>{formatInteger(stats.ordersLast4)} <span className="ui-muted">(prije {formatInteger(stats.ordersPrev4)})</span></>
     },
-    { key: 'valueLast4', label: 'Vrednost', align: 'right', sortable: true, render: (stats) => formatMoney(stats.valueLast4) },
+    { key: 'valueLast4', label: 'Vrijednost', align: 'right', sortable: true, render: (stats) => formatMoney(stats.valueLast4) },
     { key: 'growth', label: 'Rast', align: 'right', sortable: true, render: (stats) => formatSignedPercent(stats.growth, 0) },
     { key: 'offersCount', label: 'Ponuda', render: (stats) => `${stats.offersCount} proizvoda · ${stats.companies} firmi` },
-    { key: 'averageAdjustment', label: 'Prosecna korekcija', align: 'right', render: (stats) => formatSignedPercent(stats.averageAdjustment) },
+    { key: 'averageAdjustment', label: 'Prosječna korekcija', align: 'right', render: (stats) => formatSignedPercent(stats.averageAdjustment) },
     { key: 'hhi', label: 'Koncentracija (HHI)', align: 'right', sortable: true, render: (stats) => Number(stats.hhi ?? 0).toFixed(2) },
     { key: 'closed', label: 'Zatvoreno UN', align: 'right', render: (stats) => formatPercent(closedShare[stats.category] ?? 0, 0) },
     {
-      key: 'shares', label: 'Vodece kompanije',
+      key: 'shares', label: 'Vodeće kompanije',
       render: (stats) => {
         const shares = (stats.shares ?? []).slice(0, 3);
         if (shares.length === 0) return <span className="ui-muted">bez prodaje</span>;
@@ -51,7 +51,7 @@ function categoryColumns(closedShare, orderedFor) {
 // Trziste po kategorijama: naruceno, porudzbine, rast, udjeli kompanija, koncentracija i nestasica (REQ-SW-171, REQ-SW-800).
 function MarketCategoryTable({ categories, closedShare = {}, orderedFor = null }) {
   return (
-    <DataTable label="Trziste po kategorijama" columns={categoryColumns(closedShare, orderedFor)} rows={categories} rowKey="category"
+    <DataTable label="Tržište po kategorijama" columns={categoryColumns(closedShare, orderedFor)} rows={categories} rowKey="category"
       emptyTitle="Nema podataka o kategorijama" />
   );
 }

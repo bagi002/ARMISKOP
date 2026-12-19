@@ -48,7 +48,7 @@ function UnResolutionComposer({ memberStates, resolutions, mandateWarOptions = [
       <section className="un-block">
         <header className="un-block-head">
           <h3>Predlog rezolucije</h3>
-          <p className="ui-muted">Rezoluciju moze predloziti samo aktivna clanica UN.</p>
+          <p className="ui-muted">Rezoluciju može predložiti samo aktivna članica UN.</p>
         </header>
       </section>
     );
@@ -59,14 +59,14 @@ function UnResolutionComposer({ memberStates, resolutions, mandateWarOptions = [
       <header className="un-block-head">
         <h3>Predlog rezolucije</h3>
         <p className="ui-muted">
-          Vrsta kaze da li je rezolucija nova, menja ili ukida postojece. Sadrzaj cine odredbe koje se slobodno kombinuju,
-          a svako pravilo moze vaziti za sve clanice ili samo za izabrane.
+          Vrsta kaže da li je rezolucija nova, mijenja ili ukida postojeće. Sadržaj cine odredbe koje se slobodno kombinuju,
+          a svako pravilo može važiti za sve članice ili samo za izabrane.
         </p>
       </header>
 
       <div className="un-composer-layout">
         <div className="un-composer-main">
-          <ComposerStep number="1" title="Osnovni podaci" hint="Naziv, predlagac, vrsta i obrazlozenje.">
+          <ComposerStep number="1" title="Osnovni podaci" hint="Naziv, predlagač, vrsta i obrazloženje.">
             <UnResolutionBasics
               draft={draft}
               memberStates={memberStates}

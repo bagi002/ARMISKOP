@@ -26,7 +26,7 @@ function describeBias(value) {
 function describeDesire(value) {
   const desire = clamp(value, 0, 100);
   if (desire <= LOYAL_MAX) return { label: 'Lojalna', tone: 'green' };
-  if (desire >= SEPARATIST_MIN) return { label: 'Separatisticka', tone: 'red' };
+  if (desire >= SEPARATIST_MIN) return { label: 'Separatistička', tone: 'red' };
   return { label: 'Otvorena', tone: 'gold' };
 }
 
@@ -65,7 +65,7 @@ function describeLeverageEffects(view) {
     `moć u pregovorima ${Math.round(Number(view.bargainingPower) || 0)}%`,
     `KF nudi: ${describeConcessionTier(view.concessionTier)}`,
     `prag rata ${signed(view.warThresholdShift)}`,
-    `odnos KF godisnje ${signed(view.yearlyRelationDrift)}`
+    `odnos KF godišnje ${signed(view.yearlyRelationDrift)}`
   ];
   return parts.join(' · ');
 }
@@ -74,7 +74,7 @@ function describeLeverageEffects(view) {
 function describeConcessionTier(tier) {
   if (tier === 'army') return 'budžet i vojsku u malom koraku';
   if (tier === 'budget') return 'samo budžet';
-  return 'nista';
+  return 'ništa';
 }
 
 function describeConcessionOutlook(view) {
@@ -101,14 +101,14 @@ function describeKfAttitude(view) {
   return [
     describeConcessionOutlook(view),
     war < 0
-      ? { tone: 'green', text: `Na proglasenje nezavisnosti sklonija je miru (prag rata ${signed(war)}).` }
+      ? { tone: 'green', text: `Na proglašenje nezavisnosti sklonija je miru (prag rata ${signed(war)}).` }
       : war > 0
-        ? { tone: 'red', text: `Na proglasenje nezavisnosti sklonija je ratu (prag rata ${signed(war)}).` }
-        : { tone: 'neutral', text: 'Na proglasenje nezavisnosti odlucuje samo po odnosu.' },
+        ? { tone: 'red', text: `Na proglašenje nezavisnosti sklonija je ratu (prag rata ${signed(war)}).` }
+        : { tone: 'neutral', text: 'Na proglašenje nezavisnosti odlučuje samo po odnosu.' },
     drift > 0
-      ? { tone: 'green', text: `Odnos KF prema tebi raste ${signed(drift)} godisnje.` }
+      ? { tone: 'green', text: `Odnos KF prema tebi raste ${signed(drift)} godišnje.` }
       : drift < 0
-        ? { tone: 'red', text: `Odnos KF prema tebi pada ${signed(drift)} godisnje.` }
+        ? { tone: 'red', text: `Odnos KF prema tebi pada ${signed(drift)} godišnje.` }
         : { tone: 'neutral', text: 'Odnos KF prema tebi se ne mijenja sam od sebe.' }
   ];
 }

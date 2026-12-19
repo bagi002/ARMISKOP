@@ -19,7 +19,7 @@ function DecisionCard({ decision, record, busy, canEdit, onAnswer }) {
       {card.answerDetail?.granted ? <RightsAnswerDetail detail={card.answerDetail} note={card.answerNote} /> : <p className="gov-decision-consequence">{card.consequence}</p>}
       {canEdit
         ? <PendingDecisionActions decision={decision} busy={busy} canEdit onAnswer={onAnswer} />
-        : <span className="so-note">Odgovara vlasnik drzave.</span>}
+        : <span className="so-note">Odgovara vlasnik države.</span>}
     </li>
   );
 }
@@ -49,12 +49,12 @@ function PendingDecisionsBar({ simulationId, stateId, record, canEdit, onAnswere
     return (
       <div className="so-calm gov-decisions-calm">
         <span className="so-calm-mark" aria-hidden="true">✓</span>
-        <p>Nijedna odluka ne ceka premijera. Ministri sa mandatom rade sami; odluke koje traze potvrdu stizu ovdje.</p>
+        <p>Nijedna odluka ne čeka premijera. Ministri sa mandatom rade sami; odluke koje traže potvrdu stižu ovdje.</p>
       </div>
     );
   }
   return (
-    <GamePanel className="gov-decisions" eyebrow={`Ceka tebe · ${decisions.length}`} title="Odluke koje cekaju premijera" accent="red" chamfered={false}>
+    <GamePanel className="gov-decisions" eyebrow={`Čeka tebe · ${decisions.length}`} title="Odluke koje čekaju premijera" accent="red" chamfered={false}>
       <ul className="gov-decision-list">
         {decisions.map((decision) => (
           <DecisionCard key={decision.id} decision={decision} record={record} busy={busyId !== null} canEdit={canEdit}

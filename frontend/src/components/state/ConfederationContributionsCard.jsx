@@ -93,8 +93,8 @@ function ConfederationContributionsCard({
   if (!members.length) {
     return (
       <div className="state-economy-view">
-        <DashCard title="Doprinosi clanica" meta="po potezu">
-          <EmptyState title="Nema clanica" message="Konfederacija nema clanice." />
+        <DashCard title="Doprinosi članica" meta="po potezu">
+          <EmptyState title="Nema članica" message="Konfederacija nema članice." />
         </DashCard>
       </div>
     );
@@ -133,33 +133,33 @@ function ConfederationContributionsCard({
     <div className="state-economy-view">
       <div className="state-loan-tiles confederation-contribution-tiles">
         <div className="state-loan-tile is-credit">
-          <span>Ocekivani priliv od clanica</span>
+          <span>Očekivani priliv od članica</span>
           <strong>{formatEur(draftTotal || contributionsTotal)}</strong>
         </div>
         <div className="state-loan-tile">
-          <span>Broj clanica</span>
+          <span>Broj članica</span>
           <strong>{rows.length}</strong>
         </div>
       </div>
 
       <DashCard
-        title="Doprinosi clanica"
+        title="Doprinosi članica"
         meta={canEdit ? undefined : 'samo pregled'}
         className="confederation-contributions-card"
       >
         <p className="ui-muted confederation-contributions-note">
-          Procena koristi trenutni bruto prihod republike (teritorija + porez + fabrike).
-          Stvarni transfer ide u obracunu sledeceg poteza.
+          Procjena koristi trenutni bruto prihod republike (teritorija + porez + fabrike).
+          Stvarni transfer ide u obračunu sljedećeg poteza.
         </p>
         <DataTable
           className="state-econ-table confederation-contributions-table"
-          label="Doprinosi clanica"
+          label="Doprinosi članica"
           columns={buildContributionColumns({ simulationId, canEdit, busy, onPercentChange: changePercent })}
           rows={rows}
           rowKey="stateId"
           footer={(
             <tr>
-              <th colSpan={3}>Ukupno od clanica</th>
+              <th colSpan={3}>Ukupno od članica</th>
               <th className="is-in">{formatEur(draftTotal)}</th>
             </tr>
           )}
@@ -167,11 +167,11 @@ function ConfederationContributionsCard({
         {canEdit ? (
           <div className="form-actions">
             <GameButton variant="primary" disabled={busy} onClick={save}>
-              {busy ? 'Cuvanje...' : 'Sacuvaj doprinose'}
+              {busy ? 'Čuvanje...' : 'Sačuvaj doprinose'}
             </GameButton>
           </div>
         ) : null}
-        {saved ? <p className="ui-muted">Doprinosi su sacuvani.</p> : null}
+        {saved ? <p className="ui-muted">Doprinosi su sačuvani.</p> : null}
         {error ? <p className="form-message error">{error}</p> : null}
       </DashCard>
       {/* Pravila republika (REQ-SW-611): UN, vojska i limit vojski uz doprinos. */}

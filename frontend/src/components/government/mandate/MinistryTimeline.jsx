@@ -4,7 +4,7 @@ import { Chip } from '../../ui';
 // Istorija resora kao vremenska linija (REQ-SW-624; ranije REQ-SW-375): izmjene smjernica i rijesene odluke, najnovije prvo.
 function MinistryTimeline({ changes, decisions, post }) {
   const entries = buildMinistryTimeline({ changes, decisions, post });
-  if (!entries.length) return <p className="so-note">Resor jos nema istoriju: smjernice nisu mijenjane i nije bilo odluka.</p>;
+  if (!entries.length) return <p className="so-note">Resor još nema istoriju: smjernice nisu mijenjane i nije bilo odluka.</p>;
   return (
     <ol className="gov-timeline">
       {entries.map((entry) => (

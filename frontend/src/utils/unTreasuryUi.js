@@ -1,6 +1,6 @@
 // Prikaz priliva u UN trezor (REQ-SW-208): oznaka vrste i zbir po vrsti.
 const UN_TRANSFER_TYPES = Object.freeze([
-  { key: 'manual', label: 'Rucni transferi' },
+  { key: 'manual', label: 'Ručni transferi' },
   { key: 'tax', label: 'Takse' },
   { key: 'fine', label: 'Kazne' }
 ]);
@@ -12,8 +12,8 @@ function normalizeTransferType(transferType) {
 function resolveTransferTypeLabel(transferType) {
   const type = normalizeTransferType(transferType);
   if (type === 'tax') return 'Taksa po rezoluciji';
-  if (type === 'fine') return 'Novcana kazna';
-  return 'Rucni transfer';
+  if (type === 'fine') return 'Novčana kazna';
+  return 'Ručni transfer';
 }
 
 function summarizeInflowsByType(transfers) {

@@ -12,7 +12,7 @@ function useMarketPricePreview(simulationId, isOpen, category, attack, defense, 
         const quote = await previewWeaponPrice(simulationId, {
           category, attack: Number(attack), defense: Number(defense), health: Number(health)
         });
-        if (!Number.isFinite(quote?.price) || quote.price <= 0) throw new Error('Cena trenutno nije dostupna.');
+        if (!Number.isFinite(quote?.price) || quote.price <= 0) throw new Error('Cijena trenutno nije dostupna.');
         if (active) setResult({ key, price: quote.price, error: '' });
       } catch (error) {
         if (active) setResult({ key, price: null, error: error.message });

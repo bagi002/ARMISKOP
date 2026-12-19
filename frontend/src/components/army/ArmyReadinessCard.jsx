@@ -20,9 +20,9 @@ function ArmyReadinessCard({ upkeep }) {
         <h2>Spremnost i održavanje</h2>
         <strong className="army-card-head-value negative">−{formatRoundedNumber(upkeep?.perTurn ?? 0)} EUR / potez</strong>
       </header>
-      <p className="ui-muted army-card-note">Odrzavanje: {formatUpkeepRateLabel()}</p>
+      <p className="ui-muted army-card-note">Održavanje: {formatUpkeepRateLabel()}</p>
       {total > 0 ? (
-        <svg className="army-readiness-bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="Podela naoružanja po spremnosti">
+        <svg className="army-readiness-bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="Podjela naoružanja po spremnosti">
           {buckets.map((bucket, index) => <rect key={bucket.key} className={bucket.tone} height="10"
             x={buckets.slice(0, index).reduce((sum, entry) => sum + entry.quantity, 0) / total * 100}
             width={bucket.quantity / total * 100} />)}

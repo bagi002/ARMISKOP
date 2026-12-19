@@ -12,7 +12,7 @@ function buildCityColumns({ simulationId, owned }) {
     { key: 'name', label: 'Grad', render: (city) => <OwnedLink owned={owned} to={`/simulations/${simulationId}/cities/${city.id}`}>{city.name}</OwnedLink> },
     { key: 'population', label: 'Stanovnici', className: 'numeric', render: (city) => formatPopulation(city.population) },
     { key: 'kinPopulation', label: 'Sunarodnika', className: 'numeric', render: (city) => formatPopulation(city.kinPopulation) },
-    { key: 'sharePercent', label: 'Udeo nacionalnosti', className: 'numeric', render: (city) => formatPercent(city.sharePercent) },
+    { key: 'sharePercent', label: 'Udio nacionalnosti', className: 'numeric', render: (city) => formatPercent(city.sharePercent) },
     { key: 'radius', label: 'Prstenovi', className: 'numeric' }
   ];
 }
@@ -69,20 +69,20 @@ function StateUprisingPanel({ simulationId, state }) {
       <header className="uprising-head">
         <h2>Ustanak</h2>
         <p className="ui-muted">
-          {state.name} nema teritoriju i deluje kao vlada u egzilu. Ustanak izbija istovremeno u svim gradovima drzave
-          jurisdikcije u kojima je vise od {record.nationalSharePercent}% stanovnika nacionalnosti {state.name}. Svaki takav grad sa
-          kruznom teritorijom oko sebe (veca sto je vise sunarodnika) prelazi vama kao okupiran, najveci postaje glavni grad i automatski pocinje rat.
+          {state.name} nema teritoriju i djeluje kao vlada u egzilu. Ustanak izbija istovremeno u svim gradovima države
+          jurisdikcije u kojima je više od {record.nationalSharePercent}% stanovnika nacionalnosti {state.name}. Svaki takav grad sa
+          kružnom teritorijom oko sebe (veća sto je više sunarodnika) prelazi vama kao okupiran, najveći postaje glavni grad i automatski počinje rat.
         </p>
-        <p className="muted-text uprising-rule">Velicina teritorije: {describeRadiusRule(record.radiusRule)}</p>
+        <p className="muted-text uprising-rule">Veličina teritorije: {describeRadiusRule(record.radiusRule)}</p>
         <p className="muted-text uprising-rule">
-          Jurisdikcija: {record.jurisdiction ? record.jurisdiction.name : 'nema'} — ustanak je moguc samo u ovoj drzavi.
+          Jurisdikcija: {record.jurisdiction ? record.jurisdiction.name : 'nema'} — ustanak je moguć samo u ovoj državi.
         </p>
       </header>
       {record.reason ? <p className="form-message uprising-warning">{record.reason}</p> : null}
       {error ? <p className="so-note is-error">{error}</p> : null}
 
       {record.targets.length > 0 ? (
-        <div className="uprising-targets" role="radiogroup" aria-label="Drzava u kojoj se dize ustanak">
+        <div className="uprising-targets" role="radiogroup" aria-label="Država u kojoj se diže ustanak">
           {record.targets.map((entry) => {
             const summary = summarizeTarget(entry);
             const isSelected = String(entry.stateId) === String(targetId);
@@ -112,7 +112,7 @@ function StateUprisingPanel({ simulationId, state }) {
           columns={buildCityColumns({ simulationId, owned: ownsCityState(target.stateId ?? target.id) })}
           rows={target.cities}
           emptyTitle="Nema gradova"
-          emptyMessage="Izabrana drzava nema gradova koji ispunjavaju uslov ustanka."
+          emptyMessage="Izabrana država nema gradova koji ispunjavaju uslov ustanka."
         />
       ) : null}
 
@@ -128,8 +128,8 @@ function StateUprisingPanel({ simulationId, state }) {
           <ul>
             {record.history.map((entry) => (
               <li key={entry.id}>
-                Potez {entry.turnNumber}: {entry.targetName} ({entry.cityCount} grad(ova), {entry.cellCount} celija)
-                {entry.warId ? <> · <Link to={`/simulations/${simulationId}/wars/${entry.warId}`}>{entry.warName}</Link>{entry.warStatus === 'active' ? ' (u toku)' : ' (zavrsen)'}</> : null}
+                Potez {entry.turnNumber}: {entry.targetName} ({entry.cityCount} grad(ova), {entry.cellCount} ćelija)
+                {entry.warId ? <> · <Link to={`/simulations/${simulationId}/wars/${entry.warId}`}>{entry.warName}</Link>{entry.warStatus === 'active' ? ' (u toku)' : ' (završen)'}</> : null}
               </li>
             ))}
           </ul>

@@ -1,7 +1,7 @@
 import { EVENT_KIND_LABELS, formatSigned } from '../../utils/diplomacyUi';
 
 // Istorija dogadjaja odnosa (REQ-SW-371): akter, druga strana, promjena odnosa i reputacije.
-function DiplomacyEventList({ events, names, emptyText = 'Jos nema diplomatskih dogadjaja.' }) {
+function DiplomacyEventList({ events, names, emptyText = 'Još nema diplomatskih događaja.' }) {
   if (!events?.length) return <p className="ui-muted">{emptyText}</p>;
   return (
     <ul className="diplomacy-events">

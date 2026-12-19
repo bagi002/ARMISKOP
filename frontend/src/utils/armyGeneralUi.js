@@ -1,5 +1,5 @@
 // Tekstovi kartice General (REQ-SW-401, REQ-SW-474).
-const SECTOR_MODE_LABELS = Object.freeze({ defend: 'Odbrana', attack: 'Napad', support: 'Pomoc' });
+const SECTOR_MODE_LABELS = Object.freeze({ defend: 'Odbrana', attack: 'Napad', support: 'Pomoć' });
 
 const GOAL_FIELDS = Object.freeze({
   defend_state: ['reserveSharePercent'],
@@ -35,11 +35,11 @@ function describeGoal(goal, choices) {
     case 'capture_cities':
       return (params.cityIds ?? []).map((id) => nameById(choices?.cities, id)).join(', ');
     case 'help_ally':
-      return `${nameById(choices?.states, params.allyStateId)}, najvise ${params.sharePercent}% snaga`;
+      return `${nameById(choices?.states, params.allyStateId)}, najviše ${params.sharePercent}% snaga`;
     case 'strategic_reserve':
-      return 'Rezerva pokriva najugrozenije gradove';
+      return 'Rezerva pokriva najugroženije gradove';
     case 'liberate':
-      return 'Vraca gradove koje drzi neprijatelj';
+      return 'Vraća gradove koje drži neprijatelj';
     case 'prepare_attack':
       return `Okuplja snage na granici prema ${nameById(choices?.states, params.targetStateId)}`;
     default:
@@ -68,7 +68,7 @@ function goalParamsFromDraft(draft) {
 }
 
 function describeReport(report) {
-  if (!report) return 'Jos nije radio ni jednog poteza.';
+  if (!report) return 'Još nije radio ni jednog poteza.';
   const spent = report.spent > 0 ? `, potrošeno ${Math.round(report.spent).toLocaleString('sr-RS')} EUR` : '';
   return `Potez ${report.turnNumber}: ${report.actions.length} radnji${spent}.`;
 }

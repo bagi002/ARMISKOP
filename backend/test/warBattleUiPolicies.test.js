@@ -35,23 +35,23 @@ function group(overrides) {
   };
 }
 
-test('vec angazovana jedinica i prazna jedinica nisu izborive', () => {
+test('već angazovana jedinica i prazna jedinica nisu izborive', () => {
   const engaged = group({ id: 2, engagedBattleId: 7, engagedBattleName: 'Bitka za prevoj' });
   const empty = group({ id: 3, totalQuantity: 0 });
 
   assert.equal(resolveGroupAvailability(engaged, [engaged]).selectable, false);
   assert.match(resolveGroupAvailability(engaged, [engaged]).reason, /Bitka za prevoj/);
   assert.equal(resolveGroupAvailability(empty, [empty]).selectable, false);
-  assert.match(resolveGroupAvailability(empty, [empty]).reason, /Nema naoruzanja/);
+  assert.match(resolveGroupAvailability(empty, [empty]).reason, /Nema naoružanja/);
 });
 
-test('holding koji sadrzi angazovanog potomka nije izboriv', () => {
+test('holding koji sadrži angazovanog potomka nije izboriv', () => {
   const holding = group({ id: 10, type: 'holding', hasEngagedDescendant: true });
 
   assert.equal(resolveGroupAvailability(holding, [holding]).selectable, false);
 });
 
-test('izbor roditelja uklanja vec izabrane potomke i obrnuto', () => {
+test('izbor roditelja uklanja već izabrane potomke i obrnuto', () => {
   const parent = group({ id: 20, type: 'holding' });
   const child = group({ id: 21, parentGroupId: 20 });
   const groups = [parent, child];
@@ -63,27 +63,27 @@ test('izbor roditelja uklanja vec izabrane potomke i obrnuto', () => {
 
 test('izbor bez kopnene komponente je odbijen lokalnom validacijom', () => {
   const airOnly = group({ id: 30, groundOccupationQuantity: 0 });
-  const forces = [{ participantId: 1, stateName: 'Drzava', armies: [{ id: 1, name: 'Vojska', groups: [airOnly] }] }];
+  const forces = [{ participantId: 1, stateName: 'Država', armies: [{ id: 1, name: 'Vojska', groups: [airOnly] }] }];
   const summary = summarizeSelection([30], forces);
 
   assert.equal(summary.unitCount, 1);
   assert.match(validateSelection(summary), /kopneno sredstvo/);
 });
 
-test('wizard odbija cilj veci od zaledja i od raspolozive teritorije', () => {
+test('wizard odbija cilj veći od zaleđa i od raspolozive teritorije', () => {
   const sides = {
     A: { participants: [{ id: 1, side: 'A', status: 'active', participantType: 'state', stateId: 11 }] },
     B: { participants: [{ id: 2, side: 'B', status: 'active', participantType: 'state', stateId: 22 }] }
   };
   const availabilityByStateId = new Map([
-    [11, { stateId: 11, name: 'Napadacka', territories: 100, reserved: 0, available: 100 }],
+    [11, { stateId: 11, name: 'Napadačka', territories: 100, reserved: 0, available: 100 }],
     [22, { stateId: 22, name: 'Odbrambena', territories: 100, reserved: 80, available: 20 }]
   ]);
   const baseDraft = { name: 'Bitka', attackerParticipantId: 1, defenderParticipantId: 2 };
 
   assert.match(
     validateBattleStep(2, { ...baseDraft, targetTerritory: '50', backlineTerritory: '10' }, { sides, availabilityByStateId }),
-    /ne sme biti veca od zaledja/
+    /ne smije biti veća od zaleđa/
   );
   assert.match(
     validateBattleStep(2, { ...baseDraft, targetTerritory: '50', backlineTerritory: '50' }, { sides, availabilityByStateId }),
@@ -95,7 +95,7 @@ test('wizard odbija cilj veci od zaledja i od raspolozive teritorije', () => {
   );
 });
 
-test('wizard trazi vodece aktere sa suprotnih strana', () => {
+test('wizard traži vodeće aktere sa suprotnih strana', () => {
   const sides = {
     A: {
       participants: [
@@ -113,7 +113,7 @@ test('wizard trazi vodece aktere sa suprotnih strana', () => {
   assert.equal(validateBattleStep(1, { name: 'Bitka', attackerParticipantId: 1, defenderParticipantId: 2 }, { sides }), '');
 });
 
-test('serverski konflikt vraca korisnika na odgovarajuci korak wizarda', () => {
+test('serverski konflikt vraća korisnika na odgovarajuci korak wizarda', () => {
   assert.equal(resolveConflictStep('battle_cooldown_active'), 1);
   assert.equal(resolveConflictStep('ceasefire_active'), 1);
   assert.equal(resolveConflictStep('target_territory_unavailable'), 2);
@@ -121,11 +121,11 @@ test('serverski konflikt vraca korisnika na odgovarajuci korak wizarda', () => {
   assert.equal(resolveConflictStep('nepoznat_kod'), null);
 });
 
-test('lista ratova odvaja aktivne i zavrsene i pretrazuje po ucesniku', () => {
+test('lista ratova odvaja aktivne i završene i pretrazuje po ucesniku', () => {
   const wars = [
     {
       id: 1,
-      name: 'Severni rat',
+      name: 'Sjeverni rat',
       status: 'active',
       sideAName: 'Sever',
       sideBName: 'Jug',
@@ -165,7 +165,7 @@ test('trajanje rata se prikazuje u godinama i mesecima', () => {
   assert.equal(formatWarDuration(27), '2 god. i 3 mes.');
 });
 
-test('skala fronta mapira zaledje, nulu i cilj na ispravne pozicije', () => {
+test('skala fronta mapira zaleđe, nulu i cilj na ispravne pozicije', () => {
   assert.equal(resolveFrontScalePercent(-100, 100, 100), 0);
   assert.equal(resolveFrontScalePercent(0, 100, 100), 50);
   assert.equal(resolveFrontScalePercent(100, 100, 100), 100);
@@ -176,7 +176,7 @@ test('skala fronta mapira zaledje, nulu i cilj na ispravne pozicije', () => {
   assert.equal(markers[2].percent, 75);
 });
 
-test('blokirana akcija zavrsetka prikazuje tacan neispunjen uslov', () => {
+test('blokirana akcija završetka prikazuje tačan neispunjen uslov', () => {
   const battle = {
     status: 'active',
     frontPosition: 3,

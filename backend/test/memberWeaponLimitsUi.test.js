@@ -11,7 +11,7 @@ process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), '
 const zero = { armored_vehicles: 0, artillery: 0, pvo: 0, tanks: 0, helicopters: 0, aircraft: 0 };
 const member = (stateId, name, rights, weaponCounts = {}) => ({ stateId, name, rights, weaponCounts });
 
-test('prva je otvorena drzava; limit, zabrana, bez limita i prekoracenje su jasni', () => {
+test('prva je otvorena država; limit, zabrana, bez limita i prekoračenje su jasni', () => {
   const overview = buildWeaponLimitOverview([
     member(1, 'SR Hrvatska', { armyAllowed: true, weaponLimits: { ...zero, pvo: 3, tanks: null } }, { pvo: 1, aircraft: 10 }),
     member(2, 'SR Srbija', { armyAllowed: true, weaponLimits: null }),
@@ -20,7 +20,7 @@ test('prva je otvorena drzava; limit, zabrana, bez limita i prekoracenje su jasn
   assert.deepEqual(overview.rows.map((row) => row.name), ['SR Srbija', 'SR Hrvatska']);
   assert.ok(overview.rows[0].isCurrent && overview.rows[0].cells.every((cell) => cell.text === 'Bez limita'));
   const cells = Object.fromEntries(overview.rows[1].cells.map((cell) => [cell.category, cell]));
-  assert.deepEqual([cells.pvo.text, cells.pvo.held, cells.pvo.hint], ['Do 3', 1, 'Moze jos 2']);
+  assert.deepEqual([cells.pvo.text, cells.pvo.held, cells.pvo.hint], ['Do 3', 1, 'Može još 2']);
   assert.equal(cells.tanks.text, 'Bez limita');
   assert.deepEqual([cells.helicopters.text, cells.helicopters.tone], ['Zabranjeno', 'neutral']);
   assert.deepEqual([cells.aircraft.text, cells.aircraft.tone, cells.aircraft.held], ['Zabranjeno', 'red', 10]);
@@ -28,7 +28,7 @@ test('prva je otvorena drzava; limit, zabrana, bez limita i prekoracenje su jasn
   assert.deepEqual(buildWeaponLimitOverview(null, 1).rows, []);
 });
 
-test('podaci o clanicama nose limite i trenutno naoruzanje', async () => {
+test('podaci o članicama nose limite i trenutno naoružanje', async () => {
   const { all, initializeDatabase, run } = await import('../src/config/database.js');
   const { createSimulationFromTemplate } = await import('../src/services/maps/templateCreationService.js');
   const { createSimulationArmy } = await import('../src/repositories/simulationArmyRepository.js');

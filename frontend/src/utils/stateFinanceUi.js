@@ -52,15 +52,15 @@ const GROUP_COLORS = Object.freeze({
 });
 
 const DEBT_STATUS_LABELS = Object.freeze({
-  active: 'Otplacuje se',
+  active: 'Otplaćuje se',
   proposed: 'Predlog u UN',
-  completed: 'Otplaceno',
-  unfunded: 'Bez pokrica'
+  completed: 'Otplaćeno',
+  unfunded: 'Bez pokrića'
 });
 
 const DEBT_KIND_LABELS = Object.freeze({
   imf: 'MMF kredit',
-  state_credit: 'Kredit drzave',
+  state_credit: 'Kredit države',
   reparation: 'Ratne reparacije'
 });
 

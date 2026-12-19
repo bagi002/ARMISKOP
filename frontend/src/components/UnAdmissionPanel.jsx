@@ -27,23 +27,23 @@ function UnAdmissionPanel({
   return (
     <div className="un-split">
       <aside className="un-card un-admission-request">
-        <h3>Novi zahtev za prijem</h3>
+        <h3>Novi zahtjev za prijem</h3>
         <p className={`un-rule-note${isAutomaticAdmission ? ' is-auto' : ''}`}>
           {isAutomaticAdmission
-            ? 'UN ima manje od tri clanice: zahtev se usvaja odmah, bez glasanja.'
-            : `Zahtev ide na glasanje; za prijem je potrebno najmanje ${majorityThreshold} glasova ZA.`}
+            ? 'UN ima manje od tri članice: zahtjev se usvaja odmah, bez glasanja.'
+            : `Zahtjev ide na glasanje; za prijem je potrebno najmanje ${majorityThreshold} glasova ZA.`}
         </p>
         <label>
           Kandidat
           <select value={candidateStateId} onChange={(event) => setCandidateStateId(event.target.value)}>
-            <option value="">Izaberi drzavu ili konfederaciju</option>
+            <option value="">Izaberi državu ili konfederaciju</option>
             {ownCandidates.map((candidate) => (
               <option key={candidate.stateId} value={candidate.stateId}>{formatUnEntityOptionLabel(candidate)}</option>
             ))}
           </select>
         </label>
         <GameButton variant="primary" disabled={!candidateStateId || isBusy} onClick={handleRequestMembership}>
-          Podnesi zahtev
+          Podnesi zahtjev
         </GameButton>
         <small className="ui-muted">{candidates.length} kandidata van UN-a</small>
       </aside>
@@ -58,7 +58,7 @@ function UnAdmissionPanel({
                 <strong>{request.stateName}</strong>
                 <span>
                   <UnEntityBadge isConfederation={request.stateIsConfederation} />
-                  <small>zahtev od {formatUnInGameDate(request.requestedYear, request.requestedMonth)}</small>
+                  <small>zahtjev od {formatUnInGameDate(request.requestedYear, request.requestedMonth)}</small>
                 </span>
               </div>
               <UnCloseVoteButton isBusy={isBusy} onClose={() => onCloseMembershipVote(request.id)} />
@@ -71,7 +71,7 @@ function UnAdmissionPanel({
         )) : (
           <div className="un-empty-state">
             <strong>Nema otvorenih glasanja</strong>
-            <p className="ui-muted">Kada drzava podnese zahtev, glasacki listic se pojavljuje ovde.</p>
+            <p className="ui-muted">Kada država podnese zahtjev, glasački listic se pojavljuje ovde.</p>
           </div>
         )}
       </section>

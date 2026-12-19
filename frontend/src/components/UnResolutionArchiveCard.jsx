@@ -9,21 +9,21 @@ import { formatVoteTooltip } from '../utils/unVoteTooltipUi';
 
 function resolveDecisionDate(resolution) {
   if (resolution.isRevoked) {
-    const label = resolution.revokedByResolutionKind === 'amendment' ? 'Izmenjena' : 'Van snage od';
+    const label = resolution.revokedByResolutionKind === 'amendment' ? 'Izmijenjena' : 'Van snage od';
     return `${label}: ${formatUnInGameDate(resolution.revokedYear, resolution.revokedMonth)}`;
   }
 
-  return `Odluceno: ${formatUnInGameDate(resolution.decidedYear, resolution.decidedMonth)}`;
+  return `Odlučeno: ${formatUnInGameDate(resolution.decidedYear, resolution.decidedMonth)}`;
 }
 
 function resolveLinkLabel(resolution) {
   if (resolution.revokedByResolutionNumber) {
-    const verb = resolution.revokedByResolutionKind === 'amendment' ? 'izmenjena rezolucijom' : 'ukinuta rezolucijom';
+    const verb = resolution.revokedByResolutionKind === 'amendment' ? 'izmijenjena rezolucijom' : 'ukinuta rezolucijom';
     return `${verb} #${resolution.revokedByResolutionNumber}`;
   }
   const targets = (resolution.supersedes ?? []).map((target) => `#${target.resolutionNumber}`).join(', ');
   if (!targets) return null;
-  return `${resolution.resolutionKind === 'repeal' ? 'ukida' : 'menja'} ${targets}`;
+  return `${resolution.resolutionKind === 'repeal' ? 'ukida' : 'mijenja'} ${targets}`;
 }
 
 function UnResolutionArchiveCard({ resolution }) {
@@ -45,7 +45,7 @@ function UnResolutionArchiveCard({ resolution }) {
           </span>
           <strong>{resolution.title}</strong>
           <small>
-            {resolveDecisionDate(resolution)} · Predlagac: {resolution.proposerStateName}
+            {resolveDecisionDate(resolution)} · Predlagač: {resolution.proposerStateName}
           </small>
         </span>
         <span className="un-disclosure-meta">

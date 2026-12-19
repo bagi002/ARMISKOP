@@ -36,7 +36,7 @@ function PairWars({ simulationId, row, wars }) {
 }
 
 function PairHistory({ history, names }) {
-  if (!history.length) return <p className="rel-dim">Jos nema dogadjaja izmedju ove dvije drzave.</p>;
+  if (!history.length) return <p className="rel-dim">Još nema događaja između ove dvije države.</p>;
   return (
     <ul className="rel-history">
       {history.map((group) => (
@@ -61,7 +61,7 @@ function RelationDetail({ simulationId, stateId, row, data, names, access, busy,
   const history = buildPairHistory(stateId, row.stateId, data.pairEvents ?? []);
 
   return (
-    <aside className={`rel-detail is-${row.tone}`} aria-label={`Odnos sa drzavom ${row.name}`}
+    <aside className={`rel-detail is-${row.tone}`} aria-label={`Odnos sa državom ${row.name}`}
       style={row.color ? { '--rel-color': row.color } : undefined}>
       <header className="rel-detail-head">
         <h3><Link to={`/simulations/${simulationId}/states/${row.stateId}?tab=relations`}>{row.name}</Link></h3>
@@ -69,7 +69,7 @@ function RelationDetail({ simulationId, stateId, row, data, names, access, busy,
         <Chip tone={row.tone}>{row.levelLabel}</Chip>
         {row.reputation !== null && row.reputation !== undefined ? <span className="rel-dim">reputacija {Math.round(row.reputation)}</span> : null}
       </header>
-      <RelationMeter value={row.value} label={`Odnos sa drzavom ${row.name}`} />
+      <RelationMeter value={row.value} label={`Odnos sa državom ${row.name}`} />
       <RelationForecast forecast={row.forecast} />
       {actions}
       <PairWars simulationId={simulationId} row={row} wars={[...(data.wars ?? []), ...(data.confederationWars ?? [])]} />
@@ -78,7 +78,7 @@ function RelationDetail({ simulationId, stateId, row, data, names, access, busy,
           onCancelAlliance={onCancelAlliance} emptyText="Nema aktivnih sporazuma." />
       </DetailSection>
       {belli.length ? <DetailSection title="Povod za rat"><CasusBelliList entries={belli} names={names} /></DetailSection> : null}
-      <DetailSection title="Zasto je odnos ovakav"><PairHistory history={history} names={names} /></DetailSection>
+      <DetailSection title="Zašto je odnos ovakav"><PairHistory history={history} names={names} /></DetailSection>
     </aside>
   );
 }

@@ -16,21 +16,21 @@ function validateWarDraft(draft) {
     return 'Naziv rata je obavezan.';
   }
   if (draft.name.trim().length > 120) {
-    return 'Naziv rata moze imati najvise 120 karaktera.';
+    return 'Naziv rata može imati najviše 120 karaktera.';
   }
   if (!draft.sideAName.trim() || !draft.sideBName.trim()) {
     return 'Nazivi obe strane su obavezni.';
   }
   if (draft.sideAName.trim().localeCompare(draft.sideBName.trim(), 'sr', { sensitivity: 'base' }) === 0) {
-    return 'Suprotstavljene strane moraju imati razlicite nazive.';
+    return 'Suprotstavljene strane moraju imati različite nazive.';
   }
   if (draft.sideAParticipantIds.length === 0 || draft.sideBParticipantIds.length === 0) {
-    return 'Svaka strana mora imati najmanje jednog ucesnika.';
+    return 'Svaka strana mora imati najmanje jednog učesnika.';
   }
 
   const sideAIds = new Set(draft.sideAParticipantIds.map(Number));
   if (draft.sideBParticipantIds.some((stateId) => sideAIds.has(Number(stateId)))) {
-    return 'Isti ucesnik ne moze biti na obe strane rata.';
+    return 'Isti učesnik ne može biti na obe strane rata.';
   }
 
   return '';
@@ -94,7 +94,7 @@ function formatWarDuration(durationMonthsValue) {
 
 function formatWarDate(year, month) {
   if (!year) {
-    return 'Nije zabelezeno';
+    return 'Nije zabilježeno';
   }
 
   return `${resolveCurrentMonthName(month)} ${year}.`;
@@ -106,7 +106,7 @@ function formatWarDateAfterMonths(yearValue, monthValue, durationMonthsValue) {
   const durationMonths = Math.max(0, Number(durationMonthsValue) || 0);
 
   if (!year || month < 1 || month > 12) {
-    return 'Nije zabelezeno';
+    return 'Nije zabilježeno';
   }
 
   const absoluteMonth = year * 12 + (month - 1) + durationMonths;
@@ -125,7 +125,7 @@ function formatPoints(value) {
 }
 
 function resolveWarStatusLabel(status) {
-  return status === 'active' ? 'Aktivan' : 'Zavrsen';
+  return status === 'active' ? 'Aktivan' : 'Završen';
 }
 
 export {

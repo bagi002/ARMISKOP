@@ -59,7 +59,7 @@ const COLUMNS = [
       );
     }
   },
-  { key: 'engineers', label: 'Inzenjeri', render: (factory) => <EngineerStack engineers={factory.engineers ?? []} /> }
+  { key: 'engineers', label: 'Inženjeri', render: (factory) => <EngineerStack engineers={factory.engineers ?? []} /> }
 ];
 
 function CityFactoryList({ factories, selectedId, onSelect }) {
@@ -73,7 +73,7 @@ function CityFactoryList({ factories, selectedId, onSelect }) {
       onSelect={(factory) => onSelect(String(factory.id))}
       rowClassName={(factory) => resolveFactoryStatus(factory).tone}
       emptyTitle="Nema fabrika"
-      emptyMessage="U gradu jos nema fabrika, pa su svi stanovnici nezaposleni."
+      emptyMessage="U gradu još nema fabrika, pa su svi stanovnici nezaposleni."
     />
   );
 }

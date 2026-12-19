@@ -10,8 +10,8 @@ function UnMembersGrid({ members, complianceByStateId, isBusy, onEndMembership }
   if (members.length === 0) {
     return (
       <div className="un-empty-state">
-        <strong>UN jos nema clanica</strong>
-        <p className="ui-muted">Prva drzava koja zatrazi prijem postaje clanica automatski (celina "Prijem").</p>
+        <strong>UN još nema članica</strong>
+        <p className="ui-muted">Prva država koja zatraži prijem postaje članica automatski (cjelina "Prijem").</p>
       </div>
     );
   }
@@ -38,7 +38,7 @@ function UnMembersGrid({ members, complianceByStateId, isBusy, onEndMembership }
               isBusy={isBusy} onEndMembership={onEndMembership} />
           ))}
         </div>
-      ) : <p className="ui-muted">Nijedna clanica ne odgovara pretrazi.</p>}
+      ) : <p className="ui-muted">Nijedna članica ne odgovara pretrazi.</p>}
     </div>
   );
 }

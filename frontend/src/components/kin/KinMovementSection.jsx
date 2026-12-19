@@ -72,7 +72,7 @@ function KinMovementSection({ simulationId, record, form, busy, onFound, onFund 
               <input type="text" maxLength={80} value={form.name} onChange={(event) => form.setName(event.target.value)} />
             </label>
             <label className="kin-field">
-              <span>Pocetna uplata (najmanje {formatEur(record.minFund)}, kasa Spoljne obaveze {formatEur(record.budgets.foreign)})</span>
+              <span>Početna uplata (najmanje {formatEur(record.minFund)}, kasa Spoljne obaveze {formatEur(record.budgets.foreign)})</span>
               <input type="number" min={record.minFund} step="1000" value={amount} onChange={(event) => setAmount(event.target.value)} />
             </label>
             <KinControlChoice value={form.control} onChange={form.setControl} disabled={busy} canSwitch={record.sponsorHasPlayer} />

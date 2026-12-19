@@ -70,7 +70,7 @@ function summarizePlan(ministry, plan) {
 function describeAction(ministry, action) {
   const level = action.levelAfter > action.levelBefore ? ` · nv. ${action.levelBefore} → ${action.levelAfter}` : '';
   if (action.type === 'birth_share') {
-    return { title: action.cityName, detail: `udio rodjenih ${action.levelBefore.toFixed(1)}% → ${action.levelAfter.toFixed(1)}%` };
+    return { title: action.cityName, detail: `udio rođenih ${action.levelBefore.toFixed(1)}% → ${action.levelAfter.toFixed(1)}%` };
   }
   if (ministry === 'infrastructure') {
     return { title: action.cityName, detail: `+${action.points.toFixed(1)} (${action.levelBefore.toFixed(1)} → ${action.levelAfter.toFixed(1)})` };
@@ -85,7 +85,7 @@ function describeAction(ministry, action) {
 
 // Kratak opis grada u listi filtera, prema onome sto ministar gleda.
 function describeCity(ministry, city) {
-  const own = `nasih ${Math.round(city.ownSharePercent)}%`;
+  const own = `naših ${Math.round(city.ownSharePercent)}%`;
   if (ministry === 'infrastructure') return `infrastruktura ${city.infrastructure.toFixed(1)} · ${own}`;
   if (ministry === 'education') return `${city.universities.length} univerziteta · ${own}`;
   return `nezaposlenost ${Number(city.unemploymentPercent ?? 0).toFixed(1)}% · ${city.factories.length} fabrika · ${own}`;

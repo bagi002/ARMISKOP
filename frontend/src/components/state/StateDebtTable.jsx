@@ -27,7 +27,7 @@ function buildColumns({ counterpartLabel, onRepay, busyKey }) {
       render: (row) => (
         <>
           {row.paidInstallments}/{row.installmentCount}
-          {row.remainingInstallments > 0 ? <small> (jos {row.remainingInstallments})</small> : null}
+          {row.remainingInstallments > 0 ? <small> (još {row.remainingInstallments})</small> : null}
         </>
       )
     },

@@ -8,16 +8,16 @@ import {
 import { isAggregatedStack, resolveStackSplitPlan } from './holdingAggregatedStackActions.js';
 
 const disposalModeOptions = [
-  { value: 'retire', label: 'Povuci iz upotrebe', hint: 'Naoruzanje se uklanja bez naknade.' },
+  { value: 'retire', label: 'Povuci iz upotrebe', hint: 'Naoružanje se uklanja bez naknade.' },
   {
     value: 'third_party',
     label: 'Prodaj trecoj strani',
-    hint: `Naoruzanje izlazi iz igre; drzava dobija fiksnih ${THIRD_PARTY_SALE_FACTOR_PERCENT}% trzisne cene po komadu.`
+    hint: `Naoružanje izlazi iz igre; država dobija fiksnih ${THIRD_PARTY_SALE_FACTOR_PERCENT}% tržišne cijene po komadu.`
   },
   {
     value: 'state',
-    label: 'Prodaj drugoj drzavi',
-    hint: `Naoruzanje prelazi u vojsku kupca sa svim karakteristikama; cena je ${STATE_SALE_FACTOR_MIN_PERCENT}-${STATE_SALE_FACTOR_MAX_PERCENT}% trzisne cene.`
+    label: 'Prodaj drugoj državi',
+    hint: `Naoružanje prelazi u vojsku kupca sa svim karakteristikama; cijena je ${STATE_SALE_FACTOR_MIN_PERCENT}-${STATE_SALE_FACTOR_MAX_PERCENT}% tržišne cijene.`
   }
 ];
 
@@ -42,12 +42,12 @@ function resolveSaleQuote(stack, quantity, mode, factorPercent) {
 
 function validateSaleDraft(draft, stack) {
   const quantity = Number(draft.quantity);
-  if (!Number.isInteger(quantity) || quantity <= 0) return 'Kolicina mora biti pozitivan ceo broj.';
-  if (quantity > Number(stack?.quantity ?? 0)) return 'Kolicina je veca od dostupne kolicine u stack-u.';
+  if (!Number.isInteger(quantity) || quantity <= 0) return 'Količina mora biti pozitivan cio broj.';
+  if (quantity > Number(stack?.quantity ?? 0)) return 'Količina je veća od dostupne količine u stack-u.';
   if (draft.mode !== 'state') return '';
-  if (!draft.buyerArmyId) return 'Izaberi vojsku drzave kupca.';
+  if (!draft.buyerArmyId) return 'Izaberi vojsku države kupca.';
   if (!isValidStateSaleFactor(draft.factorPercent)) {
-    return `Cena mora biti ceo procenat od ${STATE_SALE_FACTOR_MIN_PERCENT} do ${STATE_SALE_FACTOR_MAX_PERCENT}%.`;
+    return `Cijena mora biti cio procenat od ${STATE_SALE_FACTOR_MIN_PERCENT} do ${STATE_SALE_FACTOR_MAX_PERCENT}%.`;
   }
   return '';
 }

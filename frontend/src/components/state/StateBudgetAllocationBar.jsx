@@ -5,7 +5,7 @@ function StateBudgetAllocationBar({ categories, draft, total }) {
   const scale = Math.max(100, total);
   return (
     <div className="budget-allocation">
-      <div className="budget-allocation-bar" role="img" aria-label={`Raspodela priliva, zbir ${total}%`}>
+      <div className="budget-allocation-bar" role="img" aria-label={`Raspodjela priliva, zbir ${total}%`}>
         {categories.map((entry) => {
           const value = Number(draft[entry.key]) || 0;
           if (value <= 0) return null;

@@ -23,26 +23,26 @@ function StateRestorationFields({ draft, update, participants, sides, confederat
           }}
           isBusy={isBusy}
         />
-        <TerritorialCarrierSelect label="Clanica koja daje teritoriju" participantId={draft.fromParticipantId}
+        <TerritorialCarrierSelect label="Članica koja daje teritoriju" participantId={draft.fromParticipantId}
           value={draft.fromTerritorialStateId} field="fromTerritorialStateId" update={update} sides={sides}
           confederationMembers={confederationMembers} isBusy={isBusy} />
         <label>
-          Drzava koja se obnavlja
+          Država koja se obnavlja
           <select value={draft.restoredStateId} onChange={(event) => {
             update('restoredStateId', event.target.value);
             update('restoredStateName', candidates.find((state) => String(state.id) === event.target.value)?.name ?? '');
           }} disabled={isBusy}>
-            <option value="">Izaberi drzavu bez teritorije</option>
+            <option value="">Izaberi državu bez teritorije</option>
             {candidates.map((state) => <option key={state.id} value={state.id}>{state.name}</option>)}
           </select>
         </label>
       </div>
       {isReady && candidates.length === 0 ? (
-        <p className="so-note">Posle ovog sporazuma nijedna drzava nije bez teritorije.</p>
+        <p className="so-note">Poslije ovog sporazuma nijedna država nije bez teritorije.</p>
       ) : null}
       {isReady
         ? <PeaceRestorationMapPicker draft={draft} update={update} territoryMap={territoryMap} donorStateId={donorStateId} isBusy={isBusy} />
-        : <p className="so-note is-error" role="alert">Obnova drzave zahteva mapu simulacije.</p>}
+        : <p className="so-note is-error" role="alert">Obnova države zahtijeva mapu simulacije.</p>}
     </>
   );
 }

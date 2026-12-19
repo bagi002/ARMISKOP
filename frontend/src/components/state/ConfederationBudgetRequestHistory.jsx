@@ -7,11 +7,11 @@ const HISTORY_COLUMNS = [
   {
     key: 'pots',
     label: 'Kase',
-    render: (request) => <span>{describePots(request.pots)}{request.manual ? ' · rucno' : ''}</span>
+    render: (request) => <span>{describePots(request.pots)}{request.manual ? ' · ručno' : ''}</span>
   },
   {
     key: 'changes',
-    label: 'Preporucena raspodjela',
+    label: 'Preporučena raspodjela',
     cellClassName: () => 'ui-muted',
     render: (request) => (request.rows?.length ? describeRecommendationChanges(request.rows) : 'stari zahtjev')
   },
@@ -35,12 +35,12 @@ function ConfederationBudgetRequestHistory({ history }) {
   return (
     <DataTable
       className="state-econ-table budget-request-history"
-      label="Posljednje budzetske preporuke"
+      label="Posljednje budžetske preporuke"
       columns={HISTORY_COLUMNS}
       rows={history ?? []}
       rowKey="id"
       emptyTitle="Nema preporuka"
-      emptyMessage="KF jos nije slala budzetske preporuke republikama."
+      emptyMessage="KF još nije slala budžetske preporuke republikama."
     />
   );
 }

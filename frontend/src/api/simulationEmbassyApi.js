@@ -8,7 +8,7 @@ function fetchEmbassy(simulationId, stateId, hostId) {
 
 // action: invest | diplomats | diplomats/recall
 function sendEmbassyAction(simulationId, stateId, hostId, action, body) {
-  return requestWarApi(`${baseOf(simulationId, stateId, hostId)}/${action}`, { method: 'POST', body, fallbackMessage: 'Radnja ambasade nije izvrsena.' });
+  return requestWarApi(`${baseOf(simulationId, stateId, hostId)}/${action}`, { method: 'POST', body, fallbackMessage: 'Radnja ambasade nije izvršena.' });
 }
 
 export { fetchEmbassy, sendEmbassyAction };

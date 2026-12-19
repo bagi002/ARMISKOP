@@ -13,25 +13,25 @@ function ArmyWeaponModernizeNameField({ suggestions, value, isDisabled, onChange
     <>
       {hasSuggestions ? (
         <label>
-          Predlozena modernizacija
+          Predložena modernizacija
           <select value={selectedSuggestion} onChange={handleSuggestionChange} disabled={isDisabled}>
             {suggestions.map((suggestion) => (
               <option key={suggestion} value={suggestion}>
                 {suggestion}
               </option>
             ))}
-            <option value={CUSTOM_NAME_OPTION_VALUE}>Novi naziv (rucni unos)</option>
+            <option value={CUSTOM_NAME_OPTION_VALUE}>Novi naziv (ručni unos)</option>
           </select>
         </label>
       ) : null}
 
       <label>
-        Novi naziv naoruzanja
+        Novi naziv naoružanja
         <input
           type="text"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Unesi naziv modernizovanog naoruzanja"
+          placeholder="Unesi naziv modernizovanog naoružanja"
           disabled={isDisabled}
         />
       </label>

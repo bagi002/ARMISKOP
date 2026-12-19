@@ -3,7 +3,7 @@ import { resolvePricePerPoint, resolveWeaponPoints } from './marketWeaponMetrics
 const marketWeaponCategoryOptions = [
   {
     value: 'small_arms',
-    label: 'Puske',
+    label: 'Puške',
     step: 0.01,
     limits: {
       attack: { min: 0.3, max: 1.5 },
@@ -101,13 +101,13 @@ function validateRange(value, min, max, label) {
 
 function validateMarketWeaponDraft(draft) {
   if (!draft.name?.trim()) {
-    return 'Naziv naoruzanja je obavezan.';
+    return 'Naziv naoružanja je obavezan.';
   }
 
   const selectedCategory = marketWeaponCategoryByValue[draft.category];
 
   if (!selectedCategory) {
-    return 'Kategorija naoruzanja je obavezna.';
+    return 'Kategorija naoružanja je obavezna.';
   }
 
   const fields = [

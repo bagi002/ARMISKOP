@@ -76,23 +76,23 @@ function buildPlacementOverlay(context, preview) {
 }
 
 const placementErrorMessages = {
-  no_border: 'Teritorijalni nosioci napada i odbrane se ne granice na mapi. Bitka je moguca samo izmedju susednih drzava.',
-  border_reserved: 'Cela zajednicka granica je zauzeta drugim aktivnim bitkama ili demilitarizovanom zonom mirovnog sporazuma.',
-  missing_anchor: 'Klikni na mapi deo zajednicke granice na kojem se vodi bitka.'
+  no_border: 'Teritorijalni nosioci napada i odbrane se ne granice na mapi. Bitka je moguća samo između susjednih država.',
+  border_reserved: 'Cijela zajednička granica je zauzeta drugim aktivnim bitkama ili demilitarizovanom zonom mirovnog sporazuma.',
+  missing_anchor: 'Klikni na mapi dio zajedničke granice na kojem se vodi bitka.'
 };
 
 function validateMapPlacement(preview) {
   if (!preview) return '';
-  return preview.error ? placementErrorMessages[preview.error] ?? 'Polozaj bitke na mapi nije ispravan.' : '';
+  return preview.error ? placementErrorMessages[preview.error] ?? 'Položaj bitke na mapi nije ispravan.' : '';
 }
 
 function describeShortfall(preview, cellKm2) {
   if (!preview || preview.error) return '';
   const parts = [];
   if (preview.targetShortfall > 0) parts.push(`cilj ${preview.targetShortfall * cellKm2} km2`);
-  if (preview.backlineShortfall > 0) parts.push(`zaledje ${preview.backlineShortfall * cellKm2} km2`);
+  if (preview.backlineShortfall > 0) parts.push(`zaleđe ${preview.backlineShortfall * cellKm2} km2`);
   return parts.length > 0
-    ? `Na mapi nema dovoljno slobodnih celija uz ovaj deo granice (${parts.join(', ')} ostaje van prikaza). Bitka i dalje vazi po km2.`
+    ? `Na mapi nema dovoljno slobodnih ćelija uz ovaj dio granice (${parts.join(', ')} ostaje van prikaza). Bitka i dalje važi po km2.`
     : '';
 }
 

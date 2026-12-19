@@ -68,10 +68,10 @@ function ArmyBudgetsPanel({ simulationId, stateId }) {
 
       {view.armies.length === 0 ? <EmptyState title="Nema vojski" message="Neraspoređenom kasom upravlja ministarstvo odbrane." /> : (
         <>
-          <DashCard title="Raspodjela priliva kase Vojska" meta={canEdit ? null : 'samo vlasnik drzave mijenja procente'} className="budget-allocation-card">
+          <DashCard title="Raspodjela priliva kase Vojska" meta={canEdit ? null : 'samo vlasnik države mijenja procente'} className="budget-allocation-card">
             <ArmyBudgetAllocationBar armies={view.armies} draft={draft} total={total} />
             <div className="budget-allocation-actions">
-              <span className={`budget-pill ${total > 100 ? 'is-bad' : 'is-good'}`}>Vojskama {total}%{total > 100 ? ' (najvise 100%)' : ''}</span>
+              <span className={`budget-pill ${total > 100 ? 'is-bad' : 'is-good'}`}>Vojskama {total}%{total > 100 ? ' (najviše 100%)' : ''}</span>
               {dirty ? <span className="budget-pill is-warn">Nesačuvane izmjene</span> : null}
               {canEdit ? (
                 <div className="budget-allocation-buttons">

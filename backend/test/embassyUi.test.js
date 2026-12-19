@@ -13,12 +13,12 @@ test('ambasada: gradnja, mjesta i razlog promjene odnosa', () => {
   assert.match(render('embassy/EmbassyBuilding', { record }), /Izgradi ambasadu/);
   const person = { engineerId: 4, name: 'Ana Anic', level: 2, perkLabel: 'Diplomata', effect: 2.2, isEmployed: true };
   const html = render('embassy/EmbassyDiplomats', { record: { ...record, level: 2, capacity: 2, candidates: [person] } });
-  assert.match(html, /Posalji diplomatu/);
-  assert.match(html, /napusta fabriku/);
+  assert.match(html, /Pošalji diplomatu/);
+  assert.match(html, /napušta fabriku/);
   assert.match(render('embassy/RelationForecast', { forecast }), /blijedi ka nuli.*-2/);
 });
 
-test('kartica Odnosi vodi na ambasadu kod domacina', () => {
+test('kartica Odnosi vodi na ambasadu kod domaćina', () => {
   const html = render('diplomacy/StateRelationsDirectory', {
     simulationId: 1, stateId: 2, treaties: [], canAct: true, busy: false,
     relations: [{ stateId: 3, name: 'Srbija', value: 40, forecast, embassy: { level: 2, diplomats: 1 } }]
@@ -28,14 +28,14 @@ test('kartica Odnosi vodi na ambasadu kod domacina', () => {
   assert.equal(embassyPath(1, { hostId: 3, senderId: 2, hasFullPage: false }), '/simulations/1/states/3?from=2');
 });
 
-test('posiljalac je moja drzava, nikad domacin', () => {
+test('pošiljalac je moja država, nikad domaćin', () => {
   const senders = resolveEmbassySenders({ usesSeats: true, ownedStates: [{ id: 3, name: 'C' }, { id: 4, name: 'D' }, { id: 5, name: 'E' }], hostId: 3 });
   assert.deepEqual(senders.map((state) => state.id), [4, 5]);
   assert.equal(resolveSelectedSender(senders, '5').id, 5);
   assert.equal(resolveSelectedSender(senders, null).id, 4);
 });
 
-test('domacin vidi ko ima ambasadu i diplomate', () => {
+test('domaćin vidi ko ima ambasadu i diplomate', () => {
   const embassy = {
     id: 1, stateId: 3, stateName: 'Srbija', stateColor: null, level: 2, capacity: 2, builtTurn: 4, effect: 2.5,
     diplomats: [{ engineerId: 9, name: 'Ana Anic', level: 2, perkLabel: null, assignedTurn: 5, effect: 2.5 }]
@@ -43,6 +43,6 @@ test('domacin vidi ko ima ambasadu i diplomate', () => {
   const html = render('embassy/HostedEmbassiesCard', { simulationId: 1, embassies: [embassy] });
   assert.match(html, /Srbija/);
   assert.match(html, /Ana Anic/);
-  assert.match(html, /ucinak \+2,5 po potezu/);
+  assert.match(html, /učinak \+2,5 po potezu/);
   assert.match(render('embassy/HostedEmbassiesCard', { simulationId: 1, embassies: [] }), /Nema stranih ambasada/);
 });

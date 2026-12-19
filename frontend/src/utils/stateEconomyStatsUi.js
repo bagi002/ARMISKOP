@@ -3,7 +3,7 @@ const INCOME_SOURCES = [
   { key: 'taxIncome', label: 'Porez gradova', tone: 'tax' },
   { key: 'factoryIncome', label: 'Fabrike', tone: 'factory' },
   { key: 'diasporaIncome', label: 'Dijaspora', tone: 'diaspora' },
-  { key: 'confederationIncome', label: 'Doprinosi clanica', tone: 'confederation' }
+  { key: 'confederationIncome', label: 'Doprinosi članica', tone: 'confederation' }
 ];
 
 // Izvori prihoda po potezu sa udelom u ukupnom prihodu; izvori bez prihoda se ne prikazuju.

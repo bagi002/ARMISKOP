@@ -2,8 +2,8 @@ import { formatRoundedNumber } from './displayNumber.js';
 
 const TURN_COST_ROWS = [
   { key: 'salary', label: 'Plate vojnika', rule: '2 EUR po vojniku; rezervni sastav 5x manje, Rezerva bez plata' },
-  { key: 'upkeep', label: 'Odrzavanje naoruzanja', rule: 'po spremnosti naoruzanja, sa faktorom vlade' },
-  { key: 'installments', label: 'Rate ugovora', rule: 'rate nabavki koje dospjevaju do sledeceg poteza' }
+  { key: 'upkeep', label: 'Održavanje naoružanja', rule: 'po spremnosti naoružanja, sa faktorom vlade' },
+  { key: 'installments', label: 'Rate ugovora', rule: 'rate nabavki koje dospjevaju do sljedećeg poteza' }
 ];
 
 // Troskovi vojske po potezu (REQ-SW-486); bez podatka sa servera pada nazad na samo odrzavanje.
@@ -16,7 +16,7 @@ function resolveArmyTurnCosts(army) {
 }
 
 function describeTurnCosts(costs) {
-  const parts = [`plate ${formatRoundedNumber(costs.salary)}`, `odrzavanje ${formatRoundedNumber(costs.upkeep)}`];
+  const parts = [`plate ${formatRoundedNumber(costs.salary)}`, `održavanje ${formatRoundedNumber(costs.upkeep)}`];
   if (costs.installments > 0) parts.push(`rate ${formatRoundedNumber(costs.installments)}`);
   return parts.join(' · ');
 }

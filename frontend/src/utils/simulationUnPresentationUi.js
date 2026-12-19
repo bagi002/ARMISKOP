@@ -1,7 +1,7 @@
 import { resolveCurrentMonthName } from './simulationDate';
 
 const categoryLabelByValue = {
-  small_arms: 'Puske',
+  small_arms: 'Puške',
   armored_vehicles: 'Oklopna vozila',
   artillery: 'Artiljerija',
   tanks: 'Tenkovi',
@@ -16,7 +16,7 @@ const membershipEventLabelByType = {
   joined: 'Primljena u UN',
   admission_rejected: 'Odbijen prijem',
   withdrawal: 'Istupila iz UN',
-  expulsion: 'Iskljucena iz UN'
+  expulsion: 'Isključena iz UN'
 };
 
 function resolveUnMajorityVoteThreshold(memberCount) {
@@ -45,7 +45,7 @@ function formatUnInGameDate(year, month) {
 }
 
 function resolveUnEntityTypeLabel(isConfederation) {
-  return isConfederation ? 'Konfederacija' : 'Drzava';
+  return isConfederation ? 'Konfederacija' : 'Država';
 }
 
 function formatUnEntityOptionLabel(entity) {
@@ -63,15 +63,15 @@ function formatUnLimitLabel(limit) {
   const threshold = Number(limit?.threshold ?? 0).toLocaleString('sr-RS');
 
   if (limit?.limitType === 'army_points_limit') {
-    return `Najvise ${threshold} poena vojske`;
+    return `Najviše ${threshold} poena vojske`;
   }
 
   if (limit?.limitType === 'territory_limit') {
-    return `Najvise ${threshold} teritorija`;
+    return `Najviše ${threshold} teritorija`;
   }
 
   if (limit?.limitType === 'category_quantity_limit') {
-    return `${categoryLabel}: najvise ${threshold} komada`;
+    return `${categoryLabel}: najviše ${threshold} komada`;
   }
 
   return 'Nepoznata obaveza';
@@ -79,7 +79,7 @@ function formatUnLimitLabel(limit) {
 
 function resolveUnResolutionStatusLabel(resolution) {
   if (resolution?.isRevoked) {
-    return resolution.revokedByResolutionKind === 'amendment' ? 'Izmenjena' : 'Van snage';
+    return resolution.revokedByResolutionKind === 'amendment' ? 'Izmijenjena' : 'Van snage';
   }
 
   if (resolution?.status === 'adopted') {

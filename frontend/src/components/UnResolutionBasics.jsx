@@ -20,9 +20,9 @@ function UnResolutionBasics({ draft, memberStates, supersedableResolutions, onDr
         </label>
 
         <label>
-          Predlagac
+          Predlagač
           <select value={draft.proposerStateId} onChange={(event) => onDraftChange({ ...draft, proposerStateId: event.target.value })}>
-            <option value="">Izaberi clanicu</option>
+            <option value="">Izaberi članicu</option>
             {memberStates.filter((memberState) => ownsState(memberState.stateId)).map((memberState) => (
               <option key={memberState.stateId} value={memberState.stateId}>
                 {formatUnEntityOptionLabel(memberState)}
@@ -51,9 +51,9 @@ function UnResolutionBasics({ draft, memberStates, supersedableResolutions, onDr
       {draft.resolutionKind !== 'new' ? (
         <div className="un-supersede-list">
           <span className="un-field-label">
-            {draft.resolutionKind === 'repeal' ? 'Rezolucije koje se ukidaju' : 'Rezolucije koje se menjaju'}
+            {draft.resolutionKind === 'repeal' ? 'Rezolucije koje se ukidaju' : 'Rezolucije koje se mijenjaju'}
           </span>
-          {supersedableResolutions.length === 0 ? <p className="ui-muted">Nema rezolucija na snazi koje se mogu menjati.</p> : null}
+          {supersedableResolutions.length === 0 ? <p className="ui-muted">Nema rezolucija na snazi koje se mogu mijenjati.</p> : null}
           {supersedableResolutions.map((resolution) => {
             const isSelected = draft.supersedesResolutionIds.includes(String(resolution.id));
             return (
@@ -73,13 +73,13 @@ function UnResolutionBasics({ draft, memberStates, supersedableResolutions, onDr
       ) : null}
 
       <label>
-        Obrazlozenje
+        Obrazloženje
         <textarea
           className="un-textarea"
           rows={2}
           value={draft.description}
           onChange={(event) => onDraftChange({ ...draft, description: event.target.value })}
-          placeholder="Zbog cega se rezolucija predlaze i sta se njome postize."
+          placeholder="Zbog čega se rezolucija predlaže i šta se njome postiže."
         />
       </label>
     </div>

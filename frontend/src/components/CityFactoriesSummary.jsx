@@ -6,7 +6,7 @@ function CityFactoriesSummary({ summary }) {
   return (
     <dl className="city-factory-summary">
       <div>
-        <dt>Prosecan nivo</dt>
+        <dt>Prosječan nivo</dt>
         <dd>{summary.count > 0 ? averageLevel : '-'}</dd>
       </div>
       <div>

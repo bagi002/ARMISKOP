@@ -3,7 +3,7 @@ import { TREATY_KINDS } from './diplomacyUi.js';
 
 // Redovi, filteri i sortiranje kartice Odnosi (REQ-SW-680). Ciste funkcije.
 const LEVEL_TONES = Object.freeze({ friendly: 'green', warm: 'green', neutral: 'neutral', cold: 'gold', hostile: 'red' });
-const CONFEDERATION_LABELS = Object.freeze({ parent: 'Moja konfederacija', member: 'Clanica', sibling: 'Ista konfederacija' });
+const CONFEDERATION_LABELS = Object.freeze({ parent: 'Moja konfederacija', member: 'Članica', sibling: 'Ista konfederacija' });
 const EXPIRES_SOON_TURNS = 2;
 
 const RELATION_FILTERS = Object.freeze([
@@ -14,15 +14,15 @@ const RELATION_FILTERS = Object.freeze([
   { key: 'neighbors', label: 'Susjedi', match: (row) => row.isNeighbor },
   { key: 'hostile', label: 'Neprijateljski', match: (row) => row.level === 'hostile' || row.level === 'cold' },
   { key: 'confederation', label: 'Konfederacija', match: (row) => Boolean(row.confederationLink) },
-  { key: 'awaiting', label: 'Ceka odgovor', match: (row) => row.awaitingCount > 0 }
+  { key: 'awaiting', label: 'Čeka odgovor', match: (row) => row.awaitingCount > 0 }
 ]);
 
 const byName = (left, right) => left.name.localeCompare(right.name);
 const RELATION_SORTS = Object.freeze([
-  { key: 'priority', label: 'Vazno prvo', compare: (a, b) => a.priority - b.priority || Math.abs(b.value) - Math.abs(a.value) || byName(a, b) },
+  { key: 'priority', label: 'Važno prvo', compare: (a, b) => a.priority - b.priority || Math.abs(b.value) - Math.abs(a.value) || byName(a, b) },
   { key: 'best', label: 'Najbolji odnos', compare: (a, b) => b.value - a.value || byName(a, b) },
   { key: 'worst', label: 'Najgori odnos', compare: (a, b) => a.value - b.value || byName(a, b) },
-  { key: 'change', label: 'Najveca promjena', compare: (a, b) => Math.abs(b.change) - Math.abs(a.change) || byName(a, b) },
+  { key: 'change', label: 'Najveća promjena', compare: (a, b) => Math.abs(b.change) - Math.abs(a.change) || byName(a, b) },
   { key: 'name', label: 'Ime', compare: byName }
 ]);
 

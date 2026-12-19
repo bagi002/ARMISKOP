@@ -22,11 +22,11 @@ function hasAgreementMapChanges(agreement) {
 function describeZoneSettlement(zone) {
   const km2 = `${Number(zone.amountKm2).toLocaleString('sr-RS')} km2`;
   if (zone.kind === 'ally_return') {
-    return `${zone.holderStateName} vraca savezniku ${zone.officialStateName} ${km2} (${zone.cellCount} celija).`;
+    return `${zone.holderStateName} vraća savezniku ${zone.officialStateName} ${km2} (${zone.cellCount} ćelija).`;
   }
   return zone.decision === 'return'
-    ? `${zone.holderStateName} vraca ${km2} (${zone.cellCount} celija) drzavi ${zone.officialStateName}.`
-    : `${zone.holderStateName} zadrzava ${km2} (${zone.cellCount} celija) ranije zvanicne teritorije drzave ${zone.officialStateName}.`;
+    ? `${zone.holderStateName} vraća ${km2} (${zone.cellCount} ćelija) državi ${zone.officialStateName}.`
+    : `${zone.holderStateName} zadržava ${km2} (${zone.cellCount} ćelija) ranije zvanične teritorije države ${zone.officialStateName}.`;
 }
 
 export { collectAgreementCells, describeZoneSettlement, hasAgreementMapChanges };

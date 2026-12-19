@@ -24,9 +24,9 @@ function resolveStepCompletion(form) {
 
 // Natpisi po namjeni (REQ-SW-609): GM potpisuje, igrac salje ponudu ili kontra-ponudu u pregovoru.
 const PURPOSE_TEXT = Object.freeze({
-  sign: { title: 'Mirovni sporazum', submit: 'Potpisi sporazum', confirm: 'Potvrdi i potpisi', busy: 'Potpisivanje...', question: 'Potvrdi potpisivanje' },
-  propose: { title: 'Ponuda mira', submit: 'Posalji ponudu', confirm: 'Potvrdi i posalji', busy: 'Slanje...', question: 'Potvrdi ponudu' },
-  counter: { title: 'Kontra-ponuda mira', submit: 'Posalji kontra-ponudu', confirm: 'Potvrdi kontra-ponudu', busy: 'Slanje...', question: 'Potvrdi kontra-ponudu' }
+  sign: { title: 'Mirovni sporazum', submit: 'Potpiši sporazum', confirm: 'Potvrdi i potpiši', busy: 'Potpisivanje...', question: 'Potvrdi potpisivanje' },
+  propose: { title: 'Ponuda mira', submit: 'Pošalji ponudu', confirm: 'Potvrdi i pošalji', busy: 'Slanje...', question: 'Potvrdi ponudu' },
+  counter: { title: 'Kontra-ponuda mira', submit: 'Pošalji kontra-ponudu', confirm: 'Potvrdi kontra-ponudu', busy: 'Slanje...', question: 'Potvrdi kontra-ponudu' }
 });
 
 // Mirovni sporazum u koracima (REQ-SW-138); teritorija i mapa po REQ-SW-134..136.
@@ -100,7 +100,7 @@ function PeaceAgreementModal({
                 resetConfirm();
               }}
             />
-            {!consequences.clausesHaveSigningActors ? <p className="so-note is-error" role="alert">Svaki akter izvrsive odredbe mora biti potpisnik.</p> : null}
+            {!consequences.clausesHaveSigningActors ? <p className="so-note is-error" role="alert">Svaki akter izvršive odredbe mora biti potpisnik.</p> : null}
           </>
         ) : null}
         {isReview && form.crisis && !consequences.isCeasefire ? <p>{SECESSION_OUTCOMES[form.draft.secessionOutcome]}</p> : null}
@@ -129,8 +129,8 @@ function PeaceAgreementModal({
           {isConfirming ? (
             <span className="peace-confirm-question">
               {text.question}: {consequences.isCeasefire
-                ? `prekid vatre traje ${form.draft.ceasefireDurationMonths} meseci`
-                : `${consequences.effectiveExitingIds.length} ucesnika izlazi, ${consequences.affectedBattles.length} bitaka se zavrsava${consequences.willEndWar ? ', rat se zavrsava' : ''}, zona: ${form.projection.results.length}`}; odredbi: {clauses.length}.
+                ? `prekid vatre traje ${form.draft.ceasefireDurationMonths} mjeseci`
+                : `${consequences.effectiveExitingIds.length} učesnika izlazi, ${consequences.affectedBattles.length} bitaka se završava${consequences.willEndWar ? ', rat se završava' : ''}, zona: ${form.projection.results.length}`}; odredbi: {clauses.length}.
             </span>
           ) : null}
           <GameButton type="submit" variant={isConfirming ? 'danger' : 'primary'} disabled={isSaving || (isReview && !canSubmit)} shortcut="Enter">

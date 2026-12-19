@@ -11,17 +11,17 @@ function EmbassyBuilding({ record, busy, onInvest }) {
   const canAfford = upgradeCost !== null && upgradeCost <= budget;
   return (
     <div className="embassy-section">
-      <h4>{level ? `Ambasada nivoa ${level} / ${EMBASSY_MAX_LEVEL}` : 'Ambasada nije izgradjena'}</h4>
+      <h4>{level ? `Ambasada nivoa ${level} / ${EMBASSY_MAX_LEVEL}` : 'Ambasada nije izgrađena'}</h4>
       <span className="embassy-levels" aria-hidden="true">
         {Array.from({ length: EMBASSY_MAX_LEVEL }, (_, index) => <i key={index} className={index < level ? 'is-built' : ''} />)}
       </span>
       {level ? (
-        <p className="ui-muted">Ucinak svakog diplomate {percentBonus(record.multiplier)} · ulozeno {formatEur(record.invested)}</p>
+        <p className="ui-muted">Učinak svakog diplomate {percentBonus(record.multiplier)} · uloženo {formatEur(record.invested)}</p>
       ) : null}
-      {upgradeCost === null ? <p className="ui-muted">Ambasada je na najvecem nivou.</p> : (
+      {upgradeCost === null ? <p className="ui-muted">Ambasada je na najvećem nivou.</p> : (
         <>
           <p className="ui-muted">
-            Nivo {level + 1}: mjesta za diplomate {level + 1}, ucinak svakog {percentBonus(resolveEmbassyMultiplier(level + 1))}.
+            Nivo {level + 1}: mjesta za diplomate {level + 1}, učinak svakog {percentBonus(resolveEmbassyMultiplier(level + 1))}.
           </p>
           <GameButton variant={level ? 'secondary' : 'primary'} disabled={busy || !canAfford || Boolean(record.blocker)} onClick={onInvest}>
             {level ? 'Ulozi u ambasadu' : 'Izgradi ambasadu'} · {formatEur(upgradeCost)}

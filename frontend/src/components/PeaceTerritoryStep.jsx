@@ -8,23 +8,23 @@ import PeaceTerritoryMap from './map/PeaceTerritoryMap';
 const principleOptions = [
   {
     key: 'exchange',
-    title: 'Razgranicenje razmenom',
-    detail: 'Obe strane vracaju isti broj km2 okupirane zemlje (npr. Carstvo vraca Lakoniji koliko Konkordija vraca Carstvu); strana sa vecim zauzecem zadrzava razliku.'
+    title: 'Razgraničenje razmjenom',
+    detail: 'Obe strane vraćaju isti broj km2 okupirane zemlje (npr. Carstvo vraća Lakoniji koliko Konkordija vraća Carstvu); strana sa većim zauzećem zadržava razliku.'
   },
   {
     key: 'uti_possidetis',
-    title: 'Zadrzavanje osvojenog',
-    detail: 'Uti possidetis: svaka strana zadrzava teritoriju koju drzi i ona postaje zvanicna.'
+    title: 'Zadržavanje osvojenog',
+    detail: 'Uti possidetis: svaka strana zadržava teritoriju koju drži i ona postaje zvanična.'
   },
   {
     key: 'status_quo_ante',
     title: 'Povratak okupiranog',
-    detail: 'Status quo ante: okupirane zone se vracaju zvanicnoj drzavi zajedno sa km2 i gradovima.'
+    detail: 'Status quo ante: okupirane zone se vraćaju zvaničnoj državi zajedno sa km2 i gradovima.'
   },
   {
     key: 'manual',
-    title: 'Rucno razgranicenje',
-    detail: 'Sve sporne zone krecu srafirane; rasporedi ih klizacem ili cetkom na mapi. Potpis je moguc kad nista nije srafirano.'
+    title: 'Ručno razgraničenje',
+    detail: 'Sve sporne zone kreću srafirane; rasporedi ih klizačem ili četkom na mapi. Potpis je moguć kad ništa nije srafirano.'
   }
 ];
 
@@ -33,8 +33,8 @@ function ExchangeSummary({ exchange }) {
   const { sideNames } = exchange;
   return (
     <p className="so-note">
-      {sideNames.A} drzi {formatTerritory(exchange.heldA)} zemlje protivnika, {sideNames.B} drzi {formatTerritory(exchange.heldB)}.
-      {' '}Razmenjuje se po {formatTerritory(exchange.exchanged)}; ostaje {sideNames.A} {formatTerritory(exchange.keptA)}, {sideNames.B} {formatTerritory(exchange.keptB)}.
+      {sideNames.A} drži {formatTerritory(exchange.heldA)} zemlje protivnika, {sideNames.B} drži {formatTerritory(exchange.heldB)}.
+      {' '}Razmjenjuje se po {formatTerritory(exchange.exchanged)}; ostaje {sideNames.A} {formatTerritory(exchange.keptA)}, {sideNames.B} {formatTerritory(exchange.keptB)}.
     </p>
   );
 }
@@ -59,7 +59,7 @@ function AutomaticReturns({ projection, nameOf, cellKm2 }) {
       ))}
       {[...rows.values()].map((row) => (
         <li key={`${row.holder}>${row.official}`} className="peace-zone-item ally">
-          {nameOf(row.holder)} automatski vraca savezniku {nameOf(row.official)} {formatTerritory(row.cells * cellKm2)}.
+          {nameOf(row.holder)} automatski vraća savezniku {nameOf(row.official)} {formatTerritory(row.cells * cellKm2)}.
         </li>
       ))}
     </ul>
@@ -74,7 +74,7 @@ function PeaceTerritoryStep({ form, nameOf, isBusy }) {
     return (
       <section className="peace-step-body">
         <p className="so-note">
-          Prekid vatre ne menja granice: okupirane zone ostaju srafirane kao linija razgranicenja, a frontovi aktivnih
+          Prekid vatre ne mijenja granice: okupirane zone ostaju srafirane kao linija razgraničenja, a frontovi aktivnih
           bitaka se zamrzavaju do isteka prekida.
         </p>
         {map.status === 'ready' ? <PeaceTerritoryMap record={map.record} overlay={{}} /> : null}
@@ -106,21 +106,21 @@ function PeaceTerritoryStep({ form, nameOf, isBusy }) {
 
       <h5 className="peace-step-subtitle">Automatski: bitke koje se zatvaraju i povratak saveznicima</h5>
       <AutomaticReturns projection={projection} nameOf={nameOf} cellKm2={cellKm2} />
-      <h5 className="peace-step-subtitle">Okupacione zone (linija razgranicenja ide od granice zvanicne drzave)</h5>
+      <h5 className="peace-step-subtitle">Okupacione zone (linija razgraničenja ide od granice zvanične države)</h5>
       <PeaceZoneList zones={projection.results} nameOf={nameOf} cellKm2={cellKm2} onShareChange={changeShare} isBusy={isBusy || Boolean(form.crisis)} />
       {form.unassignedCells > 0 ? (
         <p className="so-note is-error" role="alert">
-          Nerasporedjeno: {formatTerritory(form.unassignedCells * cellKm2)}. Srafirane celije rasporedi pre potpisivanja.
+          Neraspoređeno: {formatTerritory(form.unassignedCells * cellKm2)}. Srafirane ćelije rasporedi prije potpisivanja.
         </p>
       ) : null}
       {map.status === 'ready' ? (
         <>
           {form.crisis ? <PeaceTerritoryMap record={map.record} overlay={{}} /> : <PeaceTerritoryMapEditor form={form} isBusy={isBusy} />}
-          <h5 className="peace-step-subtitle">Gradovi koji menjaju drzavu</h5>
+          <h5 className="peace-step-subtitle">Gradovi koji mijenjaju državu</h5>
           <PeaceCityChanges map={map} finalHolders={form.territoryMap.holders} nameOf={nameOf} />
         </>
       ) : null}
-      {map.status === 'none' ? <p className="ui-muted">Simulacija nema mapu; menja se samo zvanicni status km2.</p> : null}
+      {map.status === 'none' ? <p className="ui-muted">Simulacija nema mapu; mijenja se samo zvanični status km2.</p> : null}
     </section>
   );
 }

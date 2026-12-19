@@ -28,7 +28,7 @@ function KinRequestsSection({ simulationId, record, busy, onRequest }) {
                 className={`uprising-target ${entry.movementStateId === option?.movementStateId ? 'selected' : ''}`}
                 disabled={busy} onClick={() => setMovementId(entry.movementStateId)}>
                 <strong>{entry.name}</strong>
-                <span>{entry.isExile ? 'vlada u egzilu' : 'drzi teritoriju'} · odnos {entry.relation}</span>
+                <span>{entry.isExile ? 'vlada u egzilu' : 'drži teritoriju'} · odnos {entry.relation}</span>
                 <span>{entry.recentRequests ? `${entry.recentRequests} skorih zahtjeva` : 'bez skorih zahtjeva'}</span>
               </button>
             ))}

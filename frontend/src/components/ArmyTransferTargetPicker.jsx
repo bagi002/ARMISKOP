@@ -54,7 +54,7 @@ function ArmyTransferTargetPicker({
       </div>
 
       {targetArmyOptions.length === 0 ? (
-        <p className="ui-muted">U ovoj simulaciji ne postoji nijedna druga vojska u koju bi se transfer mogao izvrsiti.</p>
+        <p className="ui-muted">U ovoj simulaciji ne postoji nijedna druga vojska u koju bi se transfer mogao izvršiti.</p>
       ) : null}
 
       {isLoadingTargetArmy ? <LoadingState message="Učitavanje strukture ciljne vojske…" /> : null}

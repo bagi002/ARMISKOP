@@ -9,8 +9,8 @@ import PeaceTerritoryMap from './map/PeaceTerritoryMap';
 import { GameButton } from './ui';
 
 
-const MODES = [['border', 'Duz granice (km2)'], ['cells', 'Celije na mapi']];
-const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomeri mapu']];
+const MODES = [['border', 'Duz granice (km2)'], ['cells', 'Ćelije na mapi']];
+const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomjeri mapu']];
 
 // Korekcija teritorije na mapi (REQ-SW-135/136, REQ-SW-147): "duz granice" bira tacku za km2 iznos,
 // "celije na mapi" dodaje ili uklanja celije davaoca prevlacenjem cetke.
@@ -45,10 +45,10 @@ function PeaceTransferMapPicker({ draft, update, map, holders, officials, reserv
     <div className="peace-transfer-picker">
       <PeaceMapToolbar
         groups={[
-          { label: 'Nacin', options: MODES, value: draft.selectionMode, onChange: (mode) => update('selectionMode', mode), disabled: isBusy },
+          { label: 'Način', options: MODES, value: draft.selectionMode, onChange: (mode) => update('selectionMode', mode), disabled: isBusy },
           ...(isCells ? [
-            { label: 'Cetka', options: BRUSH_MODES, value: brushMode, onChange: setBrushMode, disabled: isBusy },
-            { label: 'Velicina', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: isBusy || brushMode === 'pan' }
+            { label: 'Četka', options: BRUSH_MODES, value: brushMode, onChange: setBrushMode, disabled: isBusy },
+            { label: 'Veličina', options: BRUSH_OPTIONS, value: brush, onChange: setBrush, disabled: isBusy || brushMode === 'pan' }
           ] : [])
         ]}
         canUndo={isCells && stroke.canUndo && !isBusy}
@@ -56,7 +56,7 @@ function PeaceTransferMapPicker({ draft, update, map, holders, officials, reserv
       >
         {isCells ? (
           <GameButton variant="ghost" onClick={() => stroke.recordChange([])} disabled={isBusy || selection.length === 0}>
-            Ocisti izbor
+            Očisti izbor
           </GameButton>
         ) : null}
       </PeaceMapToolbar>
@@ -78,10 +78,10 @@ function PeaceTransferMapPicker({ draft, update, map, holders, officials, reserv
       />
       <p className={`map-panel-status ${error ? 'warn' : ''}`}>
         {isCells
-          ? error || `Izabrano ${selection.length} celija = ${formatTerritory(selection.length * cellKm2)}. Prevuci preko teritorije davaoca; Shift + prevlacenje pomera mapu.`
+          ? error || `Izabrano ${selection.length} ćelija = ${formatTerritory(selection.length * cellKm2)}. Prevuci preko teritorije davaoca; Shift + prevlačenje pomjera mapu.`
           : preview.length > 0
-            ? `Prelazi ${preview.length} celija ${draft.mapAnchor ? 'od izabrane tacke granice' : 'duz zajednicke granice'} (isti izbor kao na serveru). Klik na mapi menja tacku.`
-            : 'Unesi km2 i opciono klikni blizu zajednicke granice da odredis odakle se teritorija prenosi.'}
+            ? `Prelazi ${preview.length} ćelija ${draft.mapAnchor ? 'od izabrane tačke granice' : 'duz zajedničke granice'} (isti izbor kao na serveru). Klik na mapi mijenja tačku.`
+            : 'Unesi km2 i opciono klikni blizu zajedničke granice da odrediš odakle se teritorija prenosi.'}
       </p>
     </div>
   );

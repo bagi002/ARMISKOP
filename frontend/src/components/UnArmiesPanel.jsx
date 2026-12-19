@@ -26,7 +26,7 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
         <div>
           <h3>UN vojske</h3>
           <p className="ui-muted">
-            Naoruzanje se placa iz trezora ({formatRoundedCurrency(treasuryBudget ?? 0)}) · ukupno {Math.round(totalPoints).toLocaleString('sr-RS')} poena
+            Naoružanje se plaća iz trezora ({formatRoundedCurrency(treasuryBudget ?? 0)}) · ukupno {Math.round(totalPoints).toLocaleString('sr-RS')} poena
           </p>
         </div>
         <GameButton variant="primary" aria-expanded={isCreateFormOpen} onClick={() => setIsCreateFormOpen((isOpen) => !isOpen)}>
@@ -63,8 +63,8 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
         </div>
       ) : (
         <div className="un-empty-state">
-          <strong>UN jos nema sopstvenih vojski</strong>
-          <p className="ui-muted">Kreiraj vojsku, pa joj kupi naoruzanje iz trezora na stranici vojske.</p>
+          <strong>UN još nema sopstvenih vojski</strong>
+          <p className="ui-muted">Kreiraj vojsku, pa joj kupi naoružanje iz trezora na stranici vojske.</p>
         </div>
       )}
 
@@ -90,7 +90,7 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
               ))}
             </ul>
           ) : (
-            <p className="ui-muted">Nema aktivnih kontingenata. Clanice salju bataljon sa stranice drzave.</p>
+            <p className="ui-muted">Nema aktivnih kontingenata. Članice šalju bataljon sa stranice države.</p>
           )}
         </div>
       ) : null}

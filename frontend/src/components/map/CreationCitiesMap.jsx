@@ -18,7 +18,7 @@ function CreationCitiesMap({ result, colorOf, nameOf, cityMarkers, onCityMove })
       viewport={viewport}
       className="creation-cities-map"
       ariaLabel="Polozaji gradova"
-      overlay={<p className="map-frame-hint">Prevuci grad na novu lokaciju unutar njegove drzave.</p>}
+      overlay={<p className="map-frame-hint">Prevuci grad na novu lokaciju unutar njegove države.</p>}
     >
       <MapPoliticalLayer
         unitsPerPixel={viewport.unitsPerPixel}

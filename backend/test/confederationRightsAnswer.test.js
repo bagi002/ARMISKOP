@@ -47,7 +47,7 @@ async function sendProposal() {
   return { id, memberId, confederationId, player, demand, negotiation, answers };
 }
 
-test('AI KF odgovara u sljedecem potezu: status, jedna depesa, Procitano', async () => {
+test('AI KF odgovara u sljedecem potezu: status, jedna depesa, Pročitano', async () => {
   const game = await sendProposal();
   const waiting = await game.negotiation();
   const [{ turn_number: turn }] = await all('SELECT turn_number FROM simulations WHERE id = ?;', [game.id]);
@@ -69,7 +69,7 @@ test('AI KF odgovara u sljedecem potezu: status, jedna depesa, Procitano', async
   const actions = renderInRouter(React.createElement(load('components/government/PendingDecisionActions.jsx').default, {
     decision: answer, canEdit: true, onAnswer() {}
   }));
-  assert.match(actions, /Procitano/);
+  assert.match(actions, /Pročitano/);
   assert.doesNotMatch(actions, /Odbij/);
   const status = renderInRouter(React.createElement(load('components/diplomacy/RightsNegotiationStatus.jsx').default, {
     negotiation: answered

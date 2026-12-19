@@ -33,7 +33,7 @@ function UnImfLoansPanel({ unOrganization, states, isBusy, onCreateImfLoan, onWi
         <div>
           <h3>MMF krediti</h3>
           <p className="ui-muted">
-            Kredit moze dobiti bilo koja drzava. Predlog se cuva, a novac se isplacuje iz UN trezora tek kada ga usvojena
+            Kredit može dobiti bilo koja država. Predlog se čuva, a novac se isplaćuje iz UN trezora tek kada ga usvojena
             rezolucija odobri (Rezolucije &gt; Predlog rezolucije &gt; Odobravanje MMF kredita).
           </p>
         </div>
@@ -48,7 +48,7 @@ function UnImfLoansPanel({ unOrganization, states, isBusy, onCreateImfLoan, onWi
         </div>
       ) : null}
 
-      <h4 className="un-section-title">Predlozi na cekanju ({proposals.length})</h4>
+      <h4 className="un-section-title">Predlozi na čekanju ({proposals.length})</h4>
       {proposals.length > 0 ? (
         <div className="un-loan-grid">
           {proposals.map((loan) => (
@@ -66,10 +66,10 @@ function UnImfLoansPanel({ unOrganization, states, isBusy, onCreateImfLoan, onWi
           {decided.map((loan) => <UnImfLoanCard key={loan.id} loan={loan} />)}
         </div>
       ) : (
-        <p className="ui-muted">Jos nijedan kredit nije odobren rezolucijom.</p>
+        <p className="ui-muted">Još nijedan kredit nije odobren rezolucijom.</p>
       )}
 
-      <h4 className="un-section-title">Poslednje otplate</h4>
+      <h4 className="un-section-title">Posljednje otplate</h4>
       {(unOrganization.recentImfInstallments ?? []).length > 0 ? (
         <ul className="un-ledger">
           {unOrganization.recentImfInstallments.map((installment) => (
@@ -84,7 +84,7 @@ function UnImfLoansPanel({ unOrganization, states, isBusy, onCreateImfLoan, onWi
           ))}
         </ul>
       ) : (
-        <p className="ui-muted">Nema zabelezenih otplata.</p>
+        <p className="ui-muted">Nema zabilježenih otplata.</p>
       )}
     </section>
   );

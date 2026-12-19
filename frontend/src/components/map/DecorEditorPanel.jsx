@@ -5,13 +5,13 @@ import { GameButton } from '../ui';
 
 // Lijevi panel koraka "Detalji mape" (REQ-SW-343, REQ-SW-344): parametri, alati i izabrana rijeka.
 const DECOR_TOOLS = [
-  { key: 'select', label: 'Uredi rijeku', hint: 'Klikni rijeku, pa prevuci tacke. Klik na liniju dodaje tacku.' },
-  { key: 'river', label: 'Nacrtaj rijeku', hint: 'Drzi lijevo dugme i crtaj od izvora ka usucu.' },
-  { key: 'lake', label: 'Jezero', hint: 'Klik dodaje jezero izabrane velicine.' },
-  { key: 'forestAdd', label: 'Suma +', hint: 'Prevlacenjem dodaj sumu.' },
-  { key: 'forestErase', label: 'Suma −', hint: 'Prevlacenjem obrisi sumu.' },
-  { key: 'road', label: 'Put', hint: 'Klikni prvi, pa drugi grad da ih povezes putem.' },
-  { key: 'erase', label: 'Gumica', hint: 'Klik brise rijeku, jezero ili put (crveno istaknut).' }
+  { key: 'select', label: 'Uredi rijeku', hint: 'Klikni rijeku, pa prevuci tačke. Klik na liniju dodaje tačku.' },
+  { key: 'river', label: 'Nacrtaj rijeku', hint: 'Drži lijevo dugme i crtaj od izvora ka usucu.' },
+  { key: 'lake', label: 'Jezero', hint: 'Klik dodaje jezero izabrane veličine.' },
+  { key: 'forestAdd', label: 'Suma +', hint: 'Prevlačenjem dodaj sumu.' },
+  { key: 'forestErase', label: 'Suma −', hint: 'Prevlačenjem obriši sumu.' },
+  { key: 'road', label: 'Put', hint: 'Klikni prvi, pa drugi grad da ih povežeš putem.' },
+  { key: 'erase', label: 'Gumica', hint: 'Klik briše rijeku, jezero ili put (crveno istaknut).' }
 ];
 
 function formatParam(key, value) {
@@ -27,8 +27,8 @@ function DecorEditorPanel({ editor, toolKey, onToolChange, brushSize, onBrushSiz
   return (
     <aside className="decor-editor-panel">
       <div className="decor-editor-actions">
-        <GameButton onClick={editor.newLook} title="Novi raspored rijeka i suma (rucne izmjene ostaju)">Novi izgled</GameButton>
-        <GameButton variant="ghost" onClick={editor.undo} disabled={!editor.canUndo} title="Ctrl+Z">Ponisti</GameButton>
+        <GameButton onClick={editor.newLook} title="Novi raspored rijeka i suma (ručne izmjene ostaju)">Novi izgled</GameButton>
+        <GameButton variant="ghost" onClick={editor.undo} disabled={!editor.canUndo} title="Ctrl+Z">Poništi</GameButton>
         <GameButton variant="ghost" onClick={editor.redo} disabled={!editor.canRedo} title="Ctrl+Y">Ponovi</GameButton>
         <GameButton variant="ghost" onClick={editor.reset}>Podrazumijevano</GameButton>
       </div>
@@ -51,7 +51,7 @@ function DecorEditorPanel({ editor, toolKey, onToolChange, brushSize, onBrushSiz
       </fieldset>
 
       <fieldset className="decor-editor-tools">
-        <legend>Alati (Shift + prevlacenje pomjera mapu)</legend>
+        <legend>Alati (Shift + prevlačenje pomjera mapu)</legend>
         <div className="decor-editor-tool-grid" role="radiogroup" aria-label="Alat">
           {DECOR_TOOLS.map((tool) => (
             <button key={tool.key} type="button" role="radio" aria-checked={toolKey === tool.key}
@@ -62,13 +62,13 @@ function DecorEditorPanel({ editor, toolKey, onToolChange, brushSize, onBrushSiz
         </div>
         {toolKey === 'forestAdd' || toolKey === 'forestErase' ? (
           <label>
-            <span>Velicina cetke: <strong>{brushSize}</strong></span>
+            <span>Veličina četke: <strong>{brushSize}</strong></span>
             <input type="range" min={1} max={5} step={1} value={brushSize} onChange={(event) => onBrushSizeChange(Number(event.target.value))} />
           </label>
         ) : null}
         {toolKey === 'lake' ? (
           <label>
-            <span>Velicina jezera: <strong>{lakeSize.toFixed(1)}</strong></span>
+            <span>Veličina jezera: <strong>{lakeSize.toFixed(1)}</strong></span>
             <input type="range" min={0.5} max={3} step={0.1} value={lakeSize} onChange={(event) => onLakeSizeChange(Number(event.target.value))} />
           </label>
         ) : null}
@@ -83,15 +83,15 @@ function DecorEditorPanel({ editor, toolKey, onToolChange, brushSize, onBrushSiz
               <input type="text" maxLength={40} value={selectedRiver.name}
                 onChange={(event) => editor.commit((current) => updateManualRiver(current, selectedRiver.key, { name: event.target.value }))} />
             </label>
-          ) : <p className="muted-text">Generisana rijeka: pomjeri bilo koju tacku i postaje rucna (onda joj mozes dati ime).</p>}
+          ) : <p className="muted-text">Generisana rijeka: pomjeri bilo koju tačku i postaje ručna (onda joj možeš dati ime).</p>}
           <GameButton onClick={() => {
             editor.commit((current) => removeFeature(current, { kind: 'river', item: selectedRiver }));
             onSelect(null);
-          }}>Obrisi rijeku</GameButton>
+          }}>Obriši rijeku</GameButton>
         </fieldset>
       ) : null}
 
-      <p className="muted-text">Rucnih izmjena: {editCount}. Detalji su samo izgled i ne uticu na igru.</p>
+      <p className="muted-text">Ručnih izmjena: {editCount}. Detalji su samo izgled i ne utiču na igru.</p>
     </aside>
   );
 }

@@ -50,16 +50,16 @@ function AdmitConfederationMemberCard({ simulationId, stateId, onDone }) {
   };
 
   return (
-    <DashCard title="Primi clanicu" meta="postojeća drzava">
+    <DashCard title="Primi članicu" meta="postojeća država">
       <p className="muted-text">
-        Nova republika se formira na mapi; ovdje se prima vec postojeca drzava koja nije clanica.
+        Nova republika se formira na mapi; ovdje se prima već postojeća država koja nije članica.
       </p>
       {eligible.length === 0 ? (
-        <p className="muted-text">Nema slobodnih drzava za prijem.</p>
+        <p className="muted-text">Nema slobodnih država za prijem.</p>
       ) : (
         <div className="admit-member-form">
           <label>
-            Drzava
+            Država
             <select value={memberStateId} disabled={busy} onChange={(event) => setMemberStateId(event.target.value)}>
               <option value="">Izaberi...</option>
               {eligible.map((state) => (
@@ -80,7 +80,7 @@ function AdmitConfederationMemberCard({ simulationId, stateId, onDone }) {
             />
           </label>
           <GameButton variant="primary" disabled={busy || !memberStateId} onClick={submit}>
-            {busy ? 'Prihvatanje...' : 'Primi clanicu'}
+            {busy ? 'Prihvatanje...' : 'Primi članicu'}
           </GameButton>
         </div>
       )}

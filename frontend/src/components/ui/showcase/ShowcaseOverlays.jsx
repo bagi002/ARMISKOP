@@ -25,7 +25,7 @@ function ShowcaseOverlays() {
       </div>
       <GameModal
         isOpen={isModalOpen}
-        eyebrow="Depesa · Potez 12"
+        eyebrow="Depeša · Potez 12"
         title="Ponuda primirja"
         onClose={() => setModalOpen(false)}
         footer={

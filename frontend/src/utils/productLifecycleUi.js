@@ -36,11 +36,11 @@ function formatListedDate(product, timeline) {
 }
 
 function describeListing(product) {
-  return product.listedBeforeStart ? 'od pocetka' : 'novi proizvod';
+  return product.listedBeforeStart ? 'od početka' : 'novi proizvod';
 }
 
 function formatWithdrawnDate(product, timeline) {
-  return formatDate(resolveProductTurnDate(resolveKnownWithdrawnTurn(product), timeline)) ?? 'pre evidencije';
+  return formatDate(resolveProductTurnDate(resolveKnownWithdrawnTurn(product), timeline)) ?? 'prije evidencije';
 }
 
 function formatMarketDuration(product, timeline) {

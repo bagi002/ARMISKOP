@@ -25,7 +25,7 @@ function UnificationOfferList({ offers, access, busy, selectedId = null, onAnswe
             <div>
               <strong>Ujedinjenje</strong>
               <span>{offer.absorbedName} &rarr; {offer.hostName}</span>
-              <span className="ui-muted">Domacin je {offer.hostName}: zadrzava ime, vladu i igraca.</span>
+              <span className="ui-muted">Domaćin je {offer.hostName}: zadržava ime, vladu i igrača.</span>
               <span className="ui-muted">{offer.status === 'pending' ? `Rok: potez ${offer.deadlineTurn}` : offer.resultNote ?? ''}</span>
             </div>
             <div className="diplomacy-item-side">

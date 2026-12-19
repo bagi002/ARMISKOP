@@ -27,11 +27,11 @@ function GeneralGoalsCard({ record, busy, onAdd, onUpdate, onMove, onDelete }) {
       </header>
       {mandateDriven ? (
         <p className="dir-hint">
-          UN vojska: ciljeve postavlja vazeci mandat rezolucije (napad samo na stranu naspram mandata).
-          Rucna izmjena nije dozvoljena.
+          UN vojska: ciljeve postavlja važeći mandat rezolucije (napad samo na stranu naspram mandata).
+          Ručna izmjena nije dozvoljena.
         </p>
       ) : null}
-      {goals.length === 0 ? <p className="dir-hint">Nema zadatih ciljeva - general brani cijelu drzavu (20% snaga u rezervi).</p> : null}
+      {goals.length === 0 ? <p className="dir-hint">Nema zadatih ciljeva - general brani cijelu državu (20% snaga u rezervi).</p> : null}
       <ol className="general-goals">
         {goals.map((goal, index) => (
           <li key={goal.id}>
@@ -43,7 +43,7 @@ function GeneralGoalsCard({ record, busy, onAdd, onUpdate, onMove, onDelete }) {
                   <strong>
                     {index + 1}. {goal.label}
                     {mandateDriven ? (
-                      <span className="mandate-chip" title="Iz vazecih UN rezolucija o mandatu">mandat UN</span>
+                      <span className="mandate-chip" title="Iz važećih UN rezolucija o mandatu">mandat UN</span>
                     ) : goal.setBy === 'minister' ? (
                       <span className="mandate-chip" title="Izmjena GM-a preuzima ciljeve od ministra">ministar odbrane</span>
                     ) : null}
@@ -52,10 +52,10 @@ function GeneralGoalsCard({ record, busy, onAdd, onUpdate, onMove, onDelete }) {
                 </span>
                 {mandateDriven ? null : (
                   <span className="general-goal-actions">
-                    <GameButton variant="ghost" title="Vise prioriteta" disabled={busy || index === 0} onClick={() => onMove(goal.id, 'up')}>↑</GameButton>
+                    <GameButton variant="ghost" title="Više prioriteta" disabled={busy || index === 0} onClick={() => onMove(goal.id, 'up')}>↑</GameButton>
                     <GameButton variant="ghost" title="Manje prioriteta" disabled={busy || index === goals.length - 1} onClick={() => onMove(goal.id, 'down')}>↓</GameButton>
                     <GameButton variant="ghost" disabled={busy || editing !== null} onClick={() => setEditing(goal.id)}>Izmijeni</GameButton>
-                    <GameButton variant="danger" disabled={busy} onClick={() => onDelete(goal.id)}>Obrisi</GameButton>
+                    <GameButton variant="danger" disabled={busy} onClick={() => onDelete(goal.id)}>Obriši</GameButton>
                   </span>
                 )}
               </>

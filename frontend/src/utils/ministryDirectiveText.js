@@ -8,7 +8,7 @@ const GOAL_RULES = Object.freeze({
     best_return: { on: (t) => `Ulaže gdje se novac vrati za najviše ${t} poteza`, off: 'Ne traži najisplativija ulaganja' },
     finish_level: { on: (t) => `Dovršava fabrike kojima fali do ${t}% nivoa`, off: 'Ne dovršava započete nivoe' },
     engineer_factories: { on: () => 'Diže fabrike u kojima rade inženjeri', off: 'Ne daje prednost fabrikama sa inženjerima' },
-    new_factory: { on: (t) => `Gradi novu fabriku gdje je nezaposlenost ${t}% ili vise`, off: 'Ne gradi nove fabrike' }
+    new_factory: { on: (t) => `Gradi novu fabriku gdje je nezaposlenost ${t}% ili više`, off: 'Ne gradi nove fabrike' }
   },
   infrastructure: {
     keep_level: { on: () => 'Čuva infrastrukturu gradova od propadanja', off: 'Ne sprječava propadanje infrastrukture' },

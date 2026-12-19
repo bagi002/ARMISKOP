@@ -51,7 +51,7 @@ function PeaceBasicsStep({ form, isBusy, onChanged }) {
       ) : null}
       {consequences.isCeasefire ? (
         <label className="peace-ceasefire-duration">
-          Trajanje prekida vatre (meseci)
+          Trajanje prekida vatre (mjeseci)
           <input
             type="number"
             min="3"

@@ -8,7 +8,7 @@ function UnAttentionList({ items, memberCount, majorityThreshold, onNavigate }) 
     return (
       <div className="un-empty-state is-calm">
         <strong>Sve je mirno</strong>
-        <p className="ui-muted">Nema otvorenih glasanja ni clanica u prekrsaju.</p>
+        <p className="ui-muted">Nema otvorenih glasanja ni članica u prekršaju.</p>
       </div>
     );
   }

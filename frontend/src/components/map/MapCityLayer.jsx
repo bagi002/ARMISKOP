@@ -40,7 +40,7 @@ function MapCityLayer({
           >
             <title>
               {`${marker.name}${marker.isCapital ? ' (glavni grad)' : ''} - ${formatPopulation(marker.population)} stanovnika`}
-              {getMarkerProps ? ' - prevuci za pomeranje unutar drzave' : ''}
+              {getMarkerProps ? ' - prevuci za pomjeranje unutar države' : ''}
             </title>
             {marker.isCapital ? <circle r={radius * 1.6} className="map-city-ring" /> : null}
             <circle r={radius} className="map-city-dot" />

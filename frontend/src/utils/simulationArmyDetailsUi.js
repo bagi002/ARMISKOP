@@ -1,7 +1,7 @@
 import { validateUnitStaffing } from './armyUnitStaffingUi';
 
 const armyCategoryLabels = [
-  { key: 'smallArmsCount', value: 'small_arms', label: 'Puske', short: 'PUS' },
+  { key: 'smallArmsCount', value: 'small_arms', label: 'Puške', short: 'PUS' },
   { key: 'armoredVehicleCount', value: 'armored_vehicles', label: 'Oklopna vozila', short: 'OV' },
   { key: 'artilleryCount', value: 'artillery', label: 'Artiljerija', short: 'ART' },
   { key: 'tankCount', value: 'tanks', label: 'Tenkovi', short: 'TNK' },
@@ -52,7 +52,7 @@ function validateTransferDraft(draft) {
   const quantity = Number(draft.quantity);
 
   if (!Number.isInteger(quantity) || quantity <= 0) {
-    return 'Kolicina za prebacivanje mora biti pozitivan ceo broj.';
+    return 'Količina za prebacivanje mora biti pozitivan cio broj.';
   }
 
   return '';
@@ -70,7 +70,7 @@ function validateRetireDraft(draft) {
   const quantity = Number(draft.quantity);
 
   if (!Number.isInteger(quantity) || quantity <= 0) {
-    return 'Kolicina za povlacenje mora biti pozitivan ceo broj.';
+    return 'Količina za povlačenje mora biti pozitivan cio broj.';
   }
 
   return '';
@@ -80,11 +80,11 @@ function validateModernizeDraft(draft) {
   const quantity = Number(draft.quantity);
 
   if (!Number.isInteger(quantity) || quantity <= 0) {
-    return 'Kolicina za modernizaciju mora biti pozitivan ceo broj.';
+    return 'Količina za modernizaciju mora biti pozitivan cio broj.';
   }
 
   if (!draft.name?.trim()) {
-    return 'Novi naziv modernizovanog naoruzanja je obavezan.';
+    return 'Novi naziv modernizovanog naoružanja je obavezan.';
   }
 
   return '';

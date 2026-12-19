@@ -3,14 +3,14 @@ import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js
 
 // Sortiranje ponuda kompanija u modalu vojske (REQ-SW-160).
 const weaponPurchaseSortOptions = [
-  { value: 'price_asc', label: 'Cena (od nize ka visoj)' },
-  { value: 'points_desc', label: 'Poeni po komadu (vece prvo)' },
+  { value: 'price_asc', label: 'Cijena (od niže ka visoj)' },
+  { value: 'points_desc', label: 'Poeni po komadu (veće prvo)' },
   { value: 'lead_asc', label: 'Rok (odmah sa stanja prvo)' },
-  { value: 'value_desc', label: 'Vrednost za novac' },
-  { value: 'attack_desc', label: 'ATK (vece prvo)' },
-  { value: 'defense_desc', label: 'DEF (vece prvo)' },
-  { value: 'health_desc', label: 'HP (vece prvo)' },
-  { value: 'listed_desc', label: 'Najnovije na trzistu' }
+  { value: 'value_desc', label: 'Vrijednost za novac' },
+  { value: 'attack_desc', label: 'ATK (veće prvo)' },
+  { value: 'defense_desc', label: 'DEF (veće prvo)' },
+  { value: 'health_desc', label: 'HP (veće prvo)' },
+  { value: 'listed_desc', label: 'Najnovije na tržištu' }
 ];
 
 function resolveLeadTurns(offer) {

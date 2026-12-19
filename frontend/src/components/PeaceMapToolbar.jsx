@@ -19,7 +19,7 @@ function PeaceMapToolbar({ groups, canUndo = false, onUndo = null, children = nu
       {children}
       {onUndo ? (
         <GameButton variant="ghost" className="peace-map-undo" onClick={onUndo} disabled={!canUndo} title="Ctrl+Z">
-          Ponisti
+          Poništi
         </GameButton>
       ) : null}
     </div>

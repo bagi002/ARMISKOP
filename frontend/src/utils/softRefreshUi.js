@@ -21,7 +21,7 @@ function describeSoftRefreshPath() {
     detect: 'MultiplayerContext.turnChanged (status.turnNumber !== seenTurn)',
     refresh: 'useSeatTurnRefresh: reloadOwnership -> fetchSimulationById -> onAdvanced -> acknowledgeTurn',
     remount: 'GameShell contentKey++ (Outlet + MultiplayerBar unutar main)',
-    preserve: 'ruta, sjediste (localStorage), inbox (MultiplayerProvider), hronika overlay',
+    preserve: 'ruta, sjedište (localStorage), inbox (MultiplayerProvider), hronika overlay',
     retry: 'requestTurnRefresh -> TURN_REFRESH_EVENT',
     pollMs: STATUS_POLL_MS
   });

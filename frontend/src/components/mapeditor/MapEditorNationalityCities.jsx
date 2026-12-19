@@ -3,8 +3,8 @@ import { citySlot, setCityPopulation, setCityShares } from '../../utils/mapNatio
 import MapEditorShareEditor from './MapEditorShareEditor';
 
 const FIELDS = [
-  ['nationalities', 'Stanovnistvo (ko zivi)'],
-  ['birthNationalities', 'Rodjeni (ko se radja)']
+  ['nationalities', 'Stanovništvo (ko živi)'],
+  ['birthNationalities', 'Rođeni (ko se rađa)']
 ];
 
 function describeSetup(setup) {
@@ -17,7 +17,7 @@ function MapEditorNationalityCities({ draft }) {
   const [openSlot, setOpenSlot] = useState(null);
   const { cityPlans, cityNationalities, setCityNationalities, scenario } = draft;
   const catalog = scenario.nationalities ?? [];
-  if (!cityPlans.length) return <p className="muted-text">Gradovi se pojavljuju kada drzave imaju teritoriju.</p>;
+  if (!cityPlans.length) return <p className="muted-text">Gradovi se pojavljuju kada države imaju teritoriju.</p>;
   return cityPlans.map((plan) => (
     <article key={plan.key} className="me-scenario-card me-nation-cities">
       <h3>{plan.name}</h3>
@@ -34,7 +34,7 @@ function MapEditorNationalityCities({ draft }) {
             {isOpen ? (
               <div className="me-nation-city-body">
                 <label className="me-nation-city-population">
-                  Istorijski broj stanovnika (tezina pri raspodjeli stanovnistva drzave)
+                  Istorijski broj stanovnika (težina pri raspodjeli stanovništva države)
                   <input type="number" min="0" step="1000" value={setup?.population ?? ''} placeholder="nije zadato"
                     onChange={(event) => setCityNationalities((current) => setCityPopulation(current, slot, event.target.value))} />
                 </label>

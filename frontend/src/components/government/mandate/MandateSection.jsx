@@ -9,8 +9,8 @@ import MinistryTimeline from './MinistryTimeline';
 
 function premierHint(record) {
   return record.premierTuneEnabled
-    ? 'Premijer moze ukljucivati, iskljucivati i podesavati smjernice ovog ministra.'
-    : 'Premijeru trenutno nije ukljucena opcija "Podesava mandate ministara", pa ova dozvola miruje.';
+    ? 'Premijer može uključivati, isključivati i podešavati smjernice ovog ministra.'
+    : 'Premijeru trenutno nije uključena opcija "Podešava mandate ministara", pa ova dozvola miruje.';
 }
 
 // Smjernice i istorija resora (REQ-SW-624; ranije REQ-SW-380): lista smjernica sa stanjem i uredjivacem,
@@ -31,13 +31,13 @@ function MandateSection({ simulationId, stateId, post, canEdit, decisions = [], 
   return (
     <>
       <GamePanel className="gov-directives" eyebrow="Smjernice → stanje → izmijeni" title="Kako resor radi sam" chamfered={false}>
-        {record.acting ? <p className="gov-note">Funkcija je prazna: ukljucene smjernice vodi vrsilac duznosti, bez perka.</p> : null}
+        {record.acting ? <p className="gov-note">Funkcija je prazna: uključene smjernice vodi vršilac dužnosti, bez perka.</p> : null}
         {record.isMinisterPost ? (
           <DirectiveSwitch checked={record.premierMayTune} disabled={!canEdit || mandate.busy}
             onChange={(value) => changed(() => mandate.setPremierMayTune(value))}
             title="Premijer smije mijenjati" description={premierHint(record)} />
         ) : null}
-        {record.options.length === 0 ? <p className="so-note">Ova funkcija jos nema smjernica.</p> : (
+        {record.options.length === 0 ? <p className="so-note">Ova funkcija još nema smjernica.</p> : (
           <ul className="gov-directive-list">
             {record.options.map((option) => (
               <MandateOptionCard key={option.key} option={option} canEdit={canEdit} busy={mandate.busy} expanded={expanded === option.key}

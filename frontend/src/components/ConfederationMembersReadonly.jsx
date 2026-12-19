@@ -3,14 +3,14 @@ function ConfederationMembersReadonly({ members = [] }) {
   return (
     <div className="members-editor-section">
       <div className="members-editor-header">
-        <h3>Clanice konfederacije</h3>
+        <h3>Članice konfederacije</h3>
       </div>
       <p className="ui-muted">
-        Procenat budzeta clanica ureduje se na kartici Ekonomija. Nova clanica se prima na
-        Upravljanju (Primi clanicu) ili formiranjem republike; izlazak ide preko nezavisnosti.
+        Procenat budžeta članica ureduje se na kartici Ekonomija. Nova članica se prima na
+        Upravljanju (Primi članicu) ili formiranjem republike; izlazak ide preko nezavisnosti.
       </p>
       {members.length === 0 ? (
-        <p className="ui-muted">Konfederacija trenutno nema clanice.</p>
+        <p className="ui-muted">Konfederacija trenutno nema članice.</p>
       ) : (
         <ul className="confederation-members-readonly">
           {members.map((member) => (

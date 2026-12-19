@@ -16,7 +16,7 @@ function BriefRow({ label, children }) {
 function WarLine({ simulationId, war, prefix = '' }) {
   return (
     <span className="rel-war">
-      {prefix}<strong>{war.enemyNames.join(', ') || 'Protivnik van spiska drzava'}</strong>{' '}
+      {prefix}<strong>{war.enemyNames.join(', ') || 'Protivnik van spiska država'}</strong>{' '}
       <Link to={`/simulations/${simulationId}/wars/${war.warId}`}>{war.name}</Link>
     </span>
   );

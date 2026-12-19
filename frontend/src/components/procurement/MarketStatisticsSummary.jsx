@@ -19,22 +19,22 @@ function summaryColumns(companies) {
   const state = (key, format) => (category) => show(lastValue(category.series, key), format);
   return [
     { key: 'label', label: 'Kategorija' },
-    { key: 'orders', label: 'Porudzbine', align: 'right', render: flow('orderUnits') },
-    { key: 'value', label: 'Vrednost', align: 'right', render: (category) => formatRoundedCurrency(sumLast(category.series, 'orderValue')) },
+    { key: 'orders', label: 'Porudžbine', align: 'right', render: flow('orderUnits') },
+    { key: 'value', label: 'Vrijednost', align: 'right', render: (category) => formatRoundedCurrency(sumLast(category.series, 'orderValue')) },
     {
-      key: 'unitPrice', label: 'Cena / kom', align: 'right',
+      key: 'unitPrice', label: 'Cijena / kom', align: 'right',
       render: (category) => {
         const units = sumLast(category.series, 'orderUnits');
         return category.key !== 'all' && units > 0 ? formatRoundedCurrency(sumLast(category.series, 'orderValue') / units) : '-';
       }
     },
-    { key: 'delivered', label: 'Isporuceno', align: 'right', render: flow('deliveredUnits') },
+    { key: 'delivered', label: 'Isporučeno', align: 'right', render: flow('deliveredUnits') },
     { key: 'offers', label: 'Ponude', align: 'right', render: state('offerCount', String) },
     { key: 'stock', label: 'Zaliha', align: 'right', render: state('stockUnits', formatUnits) },
     { key: 'backlog', label: 'Zaostalo', align: 'right', render: state('backlogUnits', formatUnits) },
     { key: 'hhi', label: 'HHI', align: 'right', render: state('hhi', formatIndex) },
     {
-      key: 'leader', label: 'Lider (udeo)',
+      key: 'leader', label: 'Lider (udio)',
       render: (category) => {
         const leader = resolveLeader(companies, category.key);
         return leader ? `${leader.name} (${formatPercent(leader.share)})` : '-';
@@ -46,9 +46,9 @@ function summaryColumns(companies) {
 // Presek trzista po kategoriji za poslednja 4 zavrsena poteza (REQ-SW-182).
 function MarketStatisticsSummary({ categories, companies }) {
   return (
-    <GamePanel title="Presek trzista - poslednja 4 poteza">
-      <p className="ui-muted">Tokovi su zbir poslednja 4 zavrsena poteza; ponuda, zaliha, zaostale narudzbine i HHI su stanje na kraju poslednjeg poteza.</p>
-      <DataTable label="Presek trzista" columns={summaryColumns(companies)} rows={categories} rowKey="key"
+    <GamePanel title="Presjek tržišta - posljednja 4 poteza">
+      <p className="ui-muted">Tokovi su zbir posljednja 4 završena poteza; ponuda, zaliha, zaostale narudžbine i HHI su stanje na kraju posljednjeg poteza.</p>
+      <DataTable label="Presjek tržišta" columns={summaryColumns(companies)} rows={categories} rowKey="key"
         rowClassName={(category) => (category.key === 'all' ? 'procurement-total-row' : undefined)} emptyTitle="Nema kategorija" />
     </GamePanel>
   );

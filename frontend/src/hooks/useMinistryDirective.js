@@ -39,7 +39,7 @@ function useMinistryDirective(simulationId, stateId, ministry, refreshKey) {
     try {
       accept(await saveMinistryDirective(simulationId, stateId, ministry, normalizeMinistryDirective(ministry, draft)));
       setError('');
-      setNotice('Upravljanje je sacuvano.');
+      setNotice('Upravljanje je sačuvano.');
       return true;
     } catch (saveError) {
       setError(saveError.message);

@@ -6,12 +6,12 @@ function KinRequestHistory({ history = [] }) {
   if (!history.length) return null;
   return (
     <>
-      <h4>Ranije trazeno</h4>
+      <h4>Ranije traženo</h4>
       <ul className="kin-list">
         {history.map((entry) => (
           <li key={entry.id}>
             <span>Potez {entry.turnNumber} · {KIN_REQUEST_LABELS[entry.kind] ?? entry.kind}: {entry.reason}</span>
-            <Chip tone={entry.accepted ? 'green' : 'red'}>{entry.accepted ? 'Prihvaceno' : 'Odbijeno'}</Chip>
+            <Chip tone={entry.accepted ? 'green' : 'red'}>{entry.accepted ? 'Prihvaćeno' : 'Odbijeno'}</Chip>
           </li>
         ))}
       </ul>

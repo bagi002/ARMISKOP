@@ -16,7 +16,7 @@ function KinMovementList({ simulationId, record, busy, onFund }) {
         <article key={movement.id} className="kin-movement">
           <header>
             <Link to={`/simulations/${simulationId}/states/${movement.id}`}><strong>{movement.name}</strong></Link>
-            <Chip tone={movement.isExile ? 'gold' : 'green'}>{movement.isExile ? 'U egzilu' : 'Drzi teritoriju'}</Chip>
+            <Chip tone={movement.isExile ? 'gold' : 'green'}>{movement.isExile ? 'U egzilu' : 'Drži teritoriju'}</Chip>
             <Chip>{describeController(movement.controlledBy)}</Chip>
           </header>
           <p className="ui-muted">

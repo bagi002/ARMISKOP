@@ -22,13 +22,13 @@ function ArmyGeneralView({ simulationId, armyId }) {
       <GamePanel chamfered={false} className="army-card general-card">
         <header className="army-card-head">
           <h2>General vojske {record.armyName}</h2>
-          <span className="mandate-chip">{enabledCount} / {record.options.length} ukljuceno</span>
+          <span className="mandate-chip">{enabledCount} / {record.options.length} uključeno</span>
         </header>
         <p className="dir-hint">
           {record.mandateDriven
-            ? 'UN vojska: AI general uvijek ukljucen; ciljevi i neprijatelji dolaze iskljucivo iz vazecih mandata rezolucija.'
-            : 'General radi posle obracuna poteza i samo sa jedinicama bez rucnog naredjenja; njegova naredjenja na mapi su oznacena sa AI.'}
-          Rucno naredjenje jedinici uvijek ima prednost.
+            ? 'UN vojska: AI general uvijek uključen; ciljevi i neprijatelji dolaze isključivo iz važećih mandata rezolucija.'
+            : 'General radi poslije obračuna poteza i samo sa jedinicama bez ručnog naređenja; njegova naređenja na mapi su označena sa AI.'}
+          Ručno naređenje jedinici uvijek ima prednost.
         </p>
         <div className="mandate-options">
           {record.options.map((option) => (

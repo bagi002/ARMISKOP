@@ -12,11 +12,11 @@ function CompanyBusinessHistory({ simulationId, companyId }) {
   if (!company || record.turns.length === 0) {
     return (
       <GamePanel>
-        <EmptyState title="Jos nema poslovanja" message="Poslovanje kroz vreme se prikazuje posle prvog zavrsenog poteza." />
+        <EmptyState title="Još nema poslovanja" message="Poslovanje kroz vrijeme se prikazuje poslije prvog završenog poteza." />
       </GamePanel>
     );
   }
-  return <CompanyBusinessPanel company={company} turns={record.turns} title="Poslovanje kroz vreme" />;
+  return <CompanyBusinessPanel company={company} turns={record.turns} title="Poslovanje kroz vrijeme" />;
 }
 
 export default CompanyBusinessHistory;

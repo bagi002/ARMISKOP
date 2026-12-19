@@ -18,7 +18,7 @@ function StateRelationsDirectory({
   const { query, filter, sort, selectedId, update } = useRelationsParams();
   const relations = data.relations ?? [];
   if (!relations.length) {
-    return <EmptyState title="Nema drugih drzava" message="Odnosi ce se prikazati kada postoje druge drzave." />;
+    return <EmptyState title="Nema drugih država" message="Odnosi će se prikazati kada postoje druge države." />;
   }
   const rows = buildRelationRows(stateId, data);
   const visible = selectRelationRows(rows, { query, filter, sort });
@@ -41,11 +41,11 @@ function StateRelationsDirectory({
       <div className="rel-list-pane">
         <RelationsToolbar query={query} filter={filter} sort={sort} options={buildFilterOptions(rows, filter)} onChange={update} />
         {visible.length ? (
-          <ul className="rel-list" aria-label="Drzave" onKeyDown={onListKey}>
+          <ul className="rel-list" aria-label="Države" onKeyDown={onListKey}>
             {visible.map((row) => <RelationRow key={row.stateId} row={row} selected={row === selected} onSelect={select} />)}
           </ul>
         ) : (
-          <EmptyState title="Nema drzava za ovaj izbor" message="Promijeni pretragu ili filter."
+          <EmptyState title="Nema država za ovaj izbor" message="Promijeni pretragu ili filter."
             action={<GameButton size="small" onClick={() => update({ q: null, filter: null })}>Prikazi sve</GameButton>} />
         )}
       </div>

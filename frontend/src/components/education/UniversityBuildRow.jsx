@@ -15,7 +15,7 @@ function UniversityBuildRow({ suggestedName, cityUniversityNames, costs, stateBu
   const isTaken = isNameTaken(name, cityUniversityNames);
 
   if (!costs.canBuild) {
-    return <p className="city-empty-note so-note">Grad je okupiran: univerzitet se ne moze graditi dok okupacija traje.</p>;
+    return <p className="city-empty-note so-note">Grad je okupiran: univerzitet se ne može graditi dok okupacija traje.</p>;
   }
 
   return (
@@ -37,10 +37,10 @@ function UniversityBuildRow({ suggestedName, cityUniversityNames, costs, stateBu
         onChange={(event) => setDraftName(event.target.value)}
       />
       <label className="university-build-profile">
-        <span>Usmerenje</span>
+        <span>Usmjerenje</span>
         <select
           value={profile}
-          aria-label="Usmerenje novog univerziteta"
+          aria-label="Usmjerenje novog univerziteta"
           title={PROFILE_OPTIONS.find((option) => option.value === profile)?.title ?? ''}
           onChange={(event) => setProfile(event.target.value)}
         >
@@ -53,7 +53,7 @@ function UniversityBuildRow({ suggestedName, cityUniversityNames, costs, stateBu
         {isBusy ? 'Izgradnja...' : canAfford ? 'Izgradi' : shortageText('university')}
       </GameButton>
       <span className={`city-action-cost ${canAfford ? '' : 'negative'}`}>{formatEur(costs.buildCost)}</span>
-      {isTaken ? <p className="so-note is-error">Univerzitet sa ovim imenom vec postoji u gradu.</p> : null}
+      {isTaken ? <p className="so-note is-error">Univerzitet sa ovim imenom već postoji u gradu.</p> : null}
     </form>
   );
 }

@@ -18,7 +18,7 @@ function toUnGameTabs(tabs) {
     label: tab.label,
     hint: tab.hint ?? null,
     badge: Number(tab.badge) > 0 ? tab.badge : null,
-    alert: tab.badgeTone === 'alert' && Number(tab.badge) > 0 ? `${tab.hint}: ${tab.badge} zahtijeva paznju` : null
+    alert: tab.badgeTone === 'alert' && Number(tab.badge) > 0 ? `${tab.hint}: ${tab.badge} zahtijeva pažnju` : null
   }));
 }
 

@@ -10,7 +10,7 @@ function RelationBadges({ row }) {
       {row.atWarThroughConfederation ? <Chip tone="red">Rat sa KF</Chip> : null}
       {row.isWarPartner ? <Chip tone="green">Ista strana u ratu</Chip> : null}
       {row.hasCasusBelli ? <Chip tone="red">Povod za rat</Chip> : null}
-      {row.awaitingCount ? <Chip tone="gold">Ceka odgovor{row.awaitingCount > 1 ? ` ×${row.awaitingCount}` : ''}</Chip> : null}
+      {row.awaitingCount ? <Chip tone="gold">Čeka odgovor{row.awaitingCount > 1 ? ` ×${row.awaitingCount}` : ''}</Chip> : null}
       {row.sentCount ? <Chip tone="neutral">Poslato {row.sentCount}</Chip> : null}
       {row.confederationLabel ? <Chip tone="gold">{row.confederationLabel}</Chip> : null}
       {row.badges.map((badge) => <Chip key={badge.id} tone={badge.tone}>{badge.text}</Chip>)}

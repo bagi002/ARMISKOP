@@ -5,7 +5,7 @@ async function buildCityUniversity(simulationId, cityId, { name, profile }, paye
   return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/universities`, {
     method: 'POST',
     body: { name, profile, payer: payerField(payer) },
-    fallbackMessage: 'Univerzitet nije izgradjen.'
+    fallbackMessage: 'Univerzitet nije izgrađen.'
   });
 }
 
@@ -13,7 +13,7 @@ async function investInUniversity(simulationId, cityId, universityId, points, pa
   return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/universities/${universityId}/invest`, {
     method: 'POST',
     body: { points, payer: payerField(payer) },
-    fallbackMessage: 'Ulaganje u univerzitet nije uspelo.'
+    fallbackMessage: 'Ulaganje u univerzitet nije uspjelo.'
   });
 }
 
@@ -21,19 +21,19 @@ async function updateUniversity(simulationId, cityId, universityId, changes) {
   return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/universities/${universityId}`, {
     method: 'PATCH',
     body: changes,
-    fallbackMessage: 'Univerzitet nije izmenjen.'
+    fallbackMessage: 'Univerzitet nije izmijenjen.'
   });
 }
 
 async function fetchSimulationEngineers(simulationId) {
   return requestWarApi(`/simulations/${simulationId}/engineers`, {
-    fallbackMessage: 'Inzenjeri trenutno nisu dostupni.'
+    fallbackMessage: 'Inženjeri trenutno nisu dostupni.'
   });
 }
 
 async function fetchSimulationEngineer(simulationId, engineerId) {
   return requestWarApi(`/simulations/${simulationId}/engineers/${engineerId}`, {
-    fallbackMessage: 'Inzenjer trenutno nije dostupan.'
+    fallbackMessage: 'Inženjer trenutno nije dostupan.'
   });
 }
 

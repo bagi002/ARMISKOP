@@ -37,7 +37,7 @@ function StateBudgetTransferForm({ simulationId, stateId, categories, onChanged,
     setBusy(true);
     try {
       await transferStateBudgetPot(simulationId, stateId, { from, to, amount: value });
-      setMessage({ tone: 'success', text: `Prebaceno ${formatEur(value)}.` });
+      setMessage({ tone: 'success', text: `Prebačeno ${formatEur(value)}.` });
       setAmount('');
       onChanged();
       onDone?.(value);
@@ -50,11 +50,11 @@ function StateBudgetTransferForm({ simulationId, stateId, categories, onChanged,
 
   return (
     <div className="budget-transfer-card">
-      <p className="so-note">Ukupan budzet drzave se ne mijenja; novac prelazi iz jednog namjenskog budzeta u drugi.</p>
+      <p className="so-note">Ukupan budžet države se ne mijenja; novac prelazi iz jednog namjenskog budžeta u drugi.</p>
       <form className="budget-transfer" onSubmit={submit}>
-        <PotSelect label="Iz budzeta" value={from} categories={categories} onChange={setFrom} />
-        <button type="button" className="budget-transfer-swap" aria-label="Zameni smer" onClick={() => { setFrom(to); setTo(from); }}>⇄</button>
-        <PotSelect label="U budzet" value={to} categories={categories} onChange={setTo} />
+        <PotSelect label="Iz budžeta" value={from} categories={categories} onChange={setFrom} />
+        <button type="button" className="budget-transfer-swap" aria-label="Zamijeni smjer" onClick={() => { setFrom(to); setTo(from); }}>⇄</button>
+        <PotSelect label="U budžet" value={to} categories={categories} onChange={setTo} />
         <label className="budget-transfer-amount">
           <span>Iznos (EUR)</span>
           <input type="number" min="0" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} />
@@ -68,8 +68,8 @@ function StateBudgetTransferForm({ simulationId, stateId, categories, onChanged,
         </label>
         <GameButton type="submit" disabled={!canSubmit}>Prebaci</GameButton>
       </form>
-      {from === to ? <p className="form-message error">Izaberi dva razlicita budzeta.</p> : null}
-      {tooMuch ? <p className="form-message error">U izvornom budzetu je dostupno najvise {formatEur(available)}.</p> : null}
+      {from === to ? <p className="form-message error">Izaberi dva različita budžeta.</p> : null}
+      {tooMuch ? <p className="form-message error">U izvornom budžetu je dostupno najviše {formatEur(available)}.</p> : null}
       {message ? <p className={`form-message ${message.tone}`}>{message.text}</p> : null}
     </div>
   );

@@ -13,8 +13,8 @@ function GdpFact({ gdp }) {
   if (!gdp || gdp.gdpPerCapita === null || !gdp.worldGdpPerCapita) return <Fact label="BDP po stanovniku">-</Fact>;
   const ratio = (gdp.gdpPerCapita / gdp.worldGdpPerCapita) * 100;
   return (
-    <Fact label="BDP po stanovniku" tone={ratio < 75 ? 'negative' : ''} title={`Svetski prosek ${formatGdpPerCapita(gdp.worldGdpPerCapita)}`}>
-      {formatGdpPerCapita(gdp.gdpPerCapita)} <small className="ui-muted">({formatShare(ratio)} sveta)</small>
+    <Fact label="BDP po stanovniku" tone={ratio < 75 ? 'negative' : ''} title={`Svjetski prosjek ${formatGdpPerCapita(gdp.worldGdpPerCapita)}`}>
+      {formatGdpPerCapita(gdp.gdpPerCapita)} <small className="ui-muted">({formatShare(ratio)} svijeta)</small>
     </Fact>
   );
 }
@@ -24,20 +24,20 @@ function StatePeoplePanel({ simulationId, state, nationalities, gdp }) {
   const employedShare = resolveEmploymentShare(state.employed, state.unemployed);
   const freeJobs = Math.max(0, Number(state.jobCapacity ?? 0) - Number(state.employed ?? 0));
   return (
-    <DashCard title="Stanovnistvo" meta={`${formatPopulation(state.population)} stanovnika`}>
+    <DashCard title="Stanovništvo" meta={`${formatPopulation(state.population)} stanovnika`}>
       <div className="state-stats-bar" role="img" aria-label={`Zaposleno ${formatPercent(employedShare)}`}>
         <span className="state-stats-bar-part employed" style={{ width: `${employedShare}%` }} />
       </div>
       <dl className="dash-facts">
         <Fact label="Zaposleni">{formatPopulation(state.employed)}</Fact>
         <Fact label="Bez posla" tone={state.unemploymentPercent > 25 ? 'negative' : ''}>{formatPopulation(state.unemployed)}</Fact>
-        <Fact label="Slobodna mesta" tone={freeJobs === 0 && state.unemployed > 0 ? 'negative' : ''}>{formatPopulation(freeJobs)}</Fact>
+        <Fact label="Slobodna mjesta" tone={freeJobs === 0 && state.unemployed > 0 ? 'negative' : ''}>{formatPopulation(freeJobs)}</Fact>
         <GdpFact gdp={gdp} />
         <Fact label="Glavni grad">
           {state.capital ? <Link to={cityPath(simulationId, state.capital.id)}>{state.capital.name}</Link> : '-'}
         </Fact>
       </dl>
-      <NationalityCard variant="embedded" nationalities={nationalities} homeLabel="domaci" />
+      <NationalityCard variant="embedded" nationalities={nationalities} homeLabel="domaći" />
     </DashCard>
   );
 }

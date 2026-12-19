@@ -20,10 +20,10 @@ function RightsAnswerDetail({ detail, note = null }) {
   return (
     <div className="rights-answer">
       <strong className={`rights-answer-headline ${TONES[detail.headline] ?? ''}`}>{detail.headline}</strong>
-      {detail.asked.length ? <p className="rights-answer-asked">Trazio si: {detail.asked.join(', ')}.</p> : null}
+      {detail.asked.length ? <p className="rights-answer-asked">Tražio si: {detail.asked.join(', ')}.</p> : null}
       <Section title="Dato (prije -> poslije)" items={granted} />
       <Section title="Odbijeno" items={declined} />
-      {noDetails && !detail.asked.length ? <p className="rights-answer-asked">Nista od trazenog nije dato.</p> : null}
+      {noDetails && !detail.asked.length ? <p className="rights-answer-asked">Ništa od traženog nije dato.</p> : null}
       {note ? <p className="rights-answer-note"><b>Posljedice:</b> {note}</p> : null}
     </div>
   );

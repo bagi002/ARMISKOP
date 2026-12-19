@@ -14,7 +14,7 @@ async function createSimulationWar(simulationId, payload) {
   return requestWarApi(warsPath(simulationId), {
     method: 'POST',
     body: payload,
-    fallbackMessage: 'Doslo je do greske prilikom kreiranja rata.'
+    fallbackMessage: 'Došlo je do greške prilikom kreiranja rata.'
   });
 }
 
@@ -28,7 +28,7 @@ async function updateSimulationWar(simulationId, warId, payload) {
   return requestWarApi(`${warsPath(simulationId)}/${warId}`, {
     method: 'PATCH',
     body: payload,
-    fallbackMessage: 'Doslo je do greske prilikom izmene rata.'
+    fallbackMessage: 'Došlo je do greške prilikom izmjene rata.'
   });
 }
 
@@ -36,7 +36,7 @@ async function addSimulationWarParticipants(simulationId, warId, payload) {
   return requestWarApi(`${warsPath(simulationId)}/${warId}/participants`, {
     method: 'POST',
     body: payload,
-    fallbackMessage: 'Doslo je do greske prilikom dodavanja ucesnika.'
+    fallbackMessage: 'Došlo je do greške prilikom dodavanja učesnika.'
   });
 }
 
@@ -44,7 +44,7 @@ async function createSimulationPeaceAgreement(simulationId, warId, payload) {
   return requestWarApi(`${warsPath(simulationId)}/${warId}/peace-agreements`, {
     method: 'POST',
     body: payload,
-    fallbackMessage: 'Doslo je do greske prilikom potpisivanja sporazuma.'
+    fallbackMessage: 'Došlo je do greške prilikom potpisivanja sporazuma.'
   });
 }
 

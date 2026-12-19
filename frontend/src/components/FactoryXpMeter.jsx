@@ -11,7 +11,7 @@ function FactoryXpMeter({ factory, compact = false }) {
         <FillBar ratio={factory.progressPercent / 100} tone={tone} label={`Napredak do nivoa ${factory.level + 1}`} />
         <small className="ui-muted">
           {formatXp(factory.xpIntoLevel)} / {formatXp(factory.xpForNextLevel)}
-          {compact ? '' : ` · jos ${formatXp(factory.xpToNextLevel)} do nivoa ${factory.level + 1}`}
+          {compact ? '' : ` · još ${formatXp(factory.xpToNextLevel)} do nivoa ${factory.level + 1}`}
         </small>
       </div>
     </div>

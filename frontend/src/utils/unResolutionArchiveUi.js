@@ -32,7 +32,7 @@ const ARCHIVE_SORT_OPTIONS = Object.freeze([
 // Oznake vrste rezolucije i vrsta odredbi; filter arhive radi po bilo kojoj od njih (REQ-SW-203).
 const RESOLUTION_TYPE_LABELS = Object.freeze({
   new: 'Nova',
-  amendment: 'Izmena',
+  amendment: 'Izmjena',
   repeal: 'Ukidanje',
   rules: 'Trajna pravila',
   war_mandate: 'Mandat UN vojske',

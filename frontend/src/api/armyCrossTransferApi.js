@@ -48,7 +48,7 @@ export async function transferSimulationArmyWeaponStackToArmy(simulationId, army
     }
   );
 
-  return parseApiResponse(response, 'Doslo je do greske prilikom prebacivanja naoruzanja u drugu vojsku.');
+  return parseApiResponse(response, 'Došlo je do greške prilikom prebacivanja naoružanja u drugu vojsku.');
 }
 
 export async function transferSimulationArmyWeaponStacksToArmy(simulationId, armyId, payload) {
@@ -72,7 +72,7 @@ export async function transferSimulationArmyWeaponStacksToArmy(simulationId, arm
     }
   );
 
-  return parseApiResponse(response, 'Doslo je do greske prilikom batch prebacivanja naoruzanja u drugu vojsku.');
+  return parseApiResponse(response, 'Došlo je do greške prilikom batch prebacivanja naoružanja u drugu vojsku.');
 }
 
 export async function transferSimulationArmyGroupToArmy(simulationId, armyId, groupId, payload) {
@@ -90,5 +90,5 @@ export async function transferSimulationArmyGroupToArmy(simulationId, armyId, gr
     }
   );
 
-  return parseApiResponse(response, 'Doslo je do greske prilikom prebacivanja grupe u drugu vojsku.');
+  return parseApiResponse(response, 'Došlo je do greške prilikom prebacivanja grupe u drugu vojsku.');
 }

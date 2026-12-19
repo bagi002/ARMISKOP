@@ -20,13 +20,13 @@ function resolveReserveSendState(stack, reserveGroupId) {
   const blockReason = resolveTransferBlockReason(stack);
   if (blockReason) return { quantity: 0, disabledReason: blockReason };
   const quantity = resolveReserveTransferPlan(stack, reserveGroupId).reduce((sum, chunk) => sum + chunk.quantity, 0);
-  return { quantity, disabledReason: quantity > 0 ? '' : 'Naoruzanje je vec u Rezervi.' };
+  return { quantity, disabledReason: quantity > 0 ? '' : 'Naoružanje je već u Rezervi.' };
 }
 
 // Opis i razlog zabrane akcije "Posalji u Rezervu" u bocnom panelu.
 function resolveQuickReserveLabel(stack, reserveGroupId) {
   const state = resolveReserveSendState(stack, reserveGroupId);
-  return { ...state, description: `Cela kolicina (${state.quantity.toLocaleString('sr-RS')} kom) ide u grupu Rezerva` };
+  return { ...state, description: `Cijela količina (${state.quantity.toLocaleString('sr-RS')} kom) ide u grupu Rezerva` };
 }
 
 // Grupe na koje se red tabele smije pustiti prevlacenjem; prazno kada je naoruzanje u prelazu.

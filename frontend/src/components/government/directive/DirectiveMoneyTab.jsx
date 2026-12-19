@@ -13,7 +13,7 @@ function MoneyRow({ label, description, value, unlimitedAtZero, disabled, onChan
       <span className="dir-money-input">
         <input type="number" min="0" step="1000" value={amount} disabled={disabled}
           onChange={(event) => onChange(Math.max(0, Number(event.target.value) || 0))} />
-        <em>{unlimitedAtZero && amount === 0 ? 'bez ogranicenja' : formatEur(amount)}</em>
+        <em>{unlimitedAtZero && amount === 0 ? 'bez ograničenja' : formatEur(amount)}</em>
       </span>
     </label>
   );
@@ -25,26 +25,26 @@ function DirectiveMoneyTab({ ministry, draft, plan, input, canEdit, onChange }) 
     <div className="dir-tab-body">
       <div className="dir-money-summary">
         <span>U kasi sada <strong>{formatEur(input.potNow ?? input.pot)}</strong></span>
-        {input.potIncoming > 0 ? <span>Stize ovog poteza <strong>+{formatEur(input.potIncoming)}</strong></span> : null}
-        <span>Sme ovog poteza <strong>{formatEur(plan?.available ?? 0)}</strong></span>
-        {ministry === 'education' && input.upkeep > 0 ? <span>Za odrzavanje <strong>{formatEur(input.upkeep)}</strong></span> : null}
+        {input.potIncoming > 0 ? <span>Stiže ovog poteza <strong>+{formatEur(input.potIncoming)}</strong></span> : null}
+        <span>Smije ovog poteza <strong>{formatEur(plan?.available ?? 0)}</strong></span>
+        {ministry === 'education' && input.upkeep > 0 ? <span>Za održavanje <strong>{formatEur(input.upkeep)}</strong></span> : null}
       </div>
       <p className="dir-hint">
-        Ministar ulaze na pocetku obracuna poteza, cim prihod (porez, fabrike, teritorija) stigne u kasu, pa racuna sa
-        kasom posle priliva. Iznos koji stize je procena.
+        Ministar ulaze na početku obračuna poteza, čim prihod (porez, fabrike, teritorija) stigne u kasu, pa računa sa
+        kasom poslije priliva. Iznos koji stiže je procjena.
       </p>
       <label className="dir-field">
-        <span className="dir-field-label">Najvise <strong>{draft.budgetSharePercent}%</strong> kase po potezu</span>
+        <span className="dir-field-label">Najviše <strong>{draft.budgetSharePercent}%</strong> kase po potezu</span>
         <input type="range" className="dir-range" min="0" max="100" step="5" value={draft.budgetSharePercent} disabled={!canEdit}
           onChange={(event) => onChange({ budgetSharePercent: Number(event.target.value), style: CUSTOM_STYLE })} />
       </label>
-      <MoneyRow label="Uvek ostavi u kasi" description="Ovaj iznos ministar nikad ne trosi." value={draft.reserve}
+      <MoneyRow label="Uvijek ostavi u kasi" description="Ovaj iznos ministar nikad ne troši." value={draft.reserve}
         disabled={!canEdit} onChange={(reserve) => onChange({ reserve })} />
       {MONEY_FIELDS[ministry].map((field) => (
         <MoneyRow key={field.key} label={field.label} description={field.description} value={draft[field.key]}
           unlimitedAtZero={field.unlimitedAtZero} disabled={!canEdit} onChange={(value) => onChange({ [field.key]: value })} />
       ))}
-      <p className="dir-hint">Ogranicenja vaze za jedan potez; 0 znaci bez ogranicenja gde je tako oznaceno.</p>
+      <p className="dir-hint">Ograničenja važe za jedan potez; 0 znači bez ograničenja gdje je tako označeno.</p>
     </div>
   );
 }

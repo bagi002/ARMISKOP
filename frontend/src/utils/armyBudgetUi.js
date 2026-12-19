@@ -46,7 +46,7 @@ function sumObligations(view) {
 
 const OBLIGATION_LABELS = [
   ['salary', 'Plate'],
-  ['upkeep', 'Odrzavanje'],
+  ['upkeep', 'Održavanje'],
   ['installments', 'Rate ugovora']
 ];
 

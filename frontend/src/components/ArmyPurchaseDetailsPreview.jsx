@@ -8,7 +8,7 @@ function ArmyPurchaseDetailsPreview({ purchase }) {
         <div><dt>{purchase.budgetOwner.budgetLabel ?? 'Budžet'} · {purchase.budgetOwner.name}</dt><dd>{formatRoundedCurrency(purchase.availableBudget)}</dd></div>
         <div><dt>Preostalo okvirno</dt><dd className={!purchase.hasEnoughBudget ? 'procurement-negative' : ''}>{formatRoundedCurrency(purchase.remainingBudget)}</dd></div>
       </dl>
-      <p>Konacnu cijenu i rate dobijas u ponudi kompanije.</p>
+      <p>Konačnu cijenu i rate dobijaš u ponudi kompanije.</p>
     </div>
   );
 }

@@ -27,7 +27,7 @@ function AlliedDeploymentsList({ simulationId, active, ended, busy, onReturn }) 
       ) : <p className="ui-muted">Trenutno nema poslatih jedinica.</p>}
       {ended.length ? (
         <p className="ui-muted">
-          Zavrseno: {ended.slice(0, 5).map((deployment) => `${deployment.unitName} (${deployment.recipientName}, potez ${deployment.endedTurn}: ${deployment.endReasonLabel})`).join('; ')}
+          Završeno: {ended.slice(0, 5).map((deployment) => `${deployment.unitName} (${deployment.recipientName}, potez ${deployment.endedTurn}: ${deployment.endReasonLabel})`).join('; ')}
         </p>
       ) : null}
     </>

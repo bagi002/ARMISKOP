@@ -5,11 +5,11 @@ import { GameButton } from '../ui';
 
 
 function CoverageLine({ coverage }) {
-  if (coverage.percent === null) return <p className="budget-pot-coverage is-none">Nema obaveza sledeceg obracuna</p>;
+  if (coverage.percent === null) return <p className="budget-pot-coverage is-none">Nema obaveza sljedećeg obračuna</p>;
   return (
     <div className={`budget-pot-coverage ${coverage.tone}`}>
       <div className="budget-pot-coverage-head">
-        <span>Obaveze sledeceg obracuna</span>
+        <span>Obaveze sljedećeg obračuna</span>
         <strong>{formatEur(coverage.mandatory)}</strong>
       </div>
       <div className="budget-meter"><span style={{ width: `${coverage.percent}%` }} /></div>
@@ -29,7 +29,7 @@ function UniversityReserve({ reserve }) {
         <strong>{formatEur(reserve.reserved)} od {formatEur(reserve.target)}</strong>
       </div>
       <div className="budget-meter"><span style={{ width: `${percent}%` }} /></div>
-      <small>{reserve.missing > 0 ? `Fali jos ${formatEur(reserve.missing)}` : 'Novac za gradnju je skupljen'}</small>
+      <small>{reserve.missing > 0 ? `Fali još ${formatEur(reserve.missing)}` : 'Novac za gradnju je skupljen'}</small>
       {reserve.reason ? <small>{reserve.reason}</small> : null}
     </div>
   );
@@ -62,11 +62,11 @@ function StateBudgetPotTile({ entry, share, expectedIncome, canEdit, onShareChan
               onChange={(event) => onShareChange(entry.key, event.target.value)} />%
           </span>
         </div>
-        {belowMinimum ? <small className="is-warn">Ispod minimuma; pri cuvanju bice podignuto na {entry.minimumShare}%.</small> : null}
+        {belowMinimum ? <small className="is-warn">Ispod minimuma; pri čuvanju biće podignuto na {entry.minimumShare}%.</small> : null}
       </div>
       <dl className="budget-pot-forecast">
         <div><dt>Priliv po potezu</dt><dd className="is-good">+{formatEur(inflow)}</dd></div>
-        <div><dt>Posle obracuna</dt><dd className={coverage.after < 0 ? 'is-bad' : ''}>{formatEur(coverage.after)}</dd></div>
+        <div><dt>Poslije obračuna</dt><dd className={coverage.after < 0 ? 'is-bad' : ''}>{formatEur(coverage.after)}</dd></div>
       </dl>
     </article>
   );

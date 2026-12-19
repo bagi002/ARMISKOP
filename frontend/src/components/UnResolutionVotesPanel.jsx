@@ -13,7 +13,7 @@ function UnResolutionVotesPanel({ resolutions, memberStates, majorityThreshold, 
     return (
       <div className="un-empty-state">
         <strong>Nema otvorenih glasanja</strong>
-        <p className="ui-muted">Kada clanica predlozi rezoluciju, glasanje se pojavljuje ovde.</p>
+        <p className="ui-muted">Kada članica predlozi rezoluciju, glasanje se pojavljuje ovde.</p>
         {onCompose ? <GameButton variant="primary" onClick={onCompose}>Pripremi novi predlog</GameButton> : null}
       </div>
     );
@@ -33,7 +33,7 @@ function UnResolutionVotesPanel({ resolutions, memberStates, majorityThreshold, 
               </span>
               <strong>#{resolution.resolutionNumber} · {resolution.title}</strong>
               <small>
-                Predlagac {resolution.proposerStateName} · {formatUnInGameDate(resolution.createdYear, resolution.createdMonth)}
+                Predlagač {resolution.proposerStateName} · {formatUnInGameDate(resolution.createdYear, resolution.createdMonth)}
               </small>
             </span>
             <span className="un-disclosure-meta">
@@ -46,7 +46,7 @@ function UnResolutionVotesPanel({ resolutions, memberStates, majorityThreshold, 
 
           <div className="un-disclosure-body un-vote-detail">
             <div className="un-vote-detail-summary">
-              <h4 className="un-section-title">Sadrzaj predloga</h4>
+              <h4 className="un-section-title">Sadržaj predloga</h4>
               <UnResolutionSummary resolution={resolution} />
             </div>
             <div className="un-vote-detail-ballot">

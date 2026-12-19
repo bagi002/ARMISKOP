@@ -9,7 +9,7 @@ function FactoryNameEditor({
   isBusy,
   onRename,
   entityLabel = 'fabriku',
-  takenMessage = 'Fabrika sa ovim imenom vec postoji u gradu.',
+  takenMessage = 'Fabrika sa ovim imenom već postoji u gradu.',
   maxLength = 60
 }) {
   const [draftName, setDraftName] = useState(null);
@@ -58,7 +58,7 @@ function FactoryNameEditor({
       />
       <div className="city-factory-rename-actions">
         <GameButton variant="primary" type="submit" disabled={isBusy || trimmedName === '' || isTaken}>
-          {isBusy ? 'Cuvanje...' : 'Sacuvaj'}
+          {isBusy ? 'Čuvanje...' : 'Sačuvaj'}
         </GameButton>
         <GameButton variant="ghost" onClick={() => setDraftName(null)}>Odustani</GameButton>
       </div>

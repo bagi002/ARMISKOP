@@ -1,7 +1,7 @@
 import { findNearestLocal } from './mapEngine.js';
 import { collectBrushLocals } from './peaceTerritorySelectionUi.js';
 
-const BRUSH_OPTIONS = [[0, '1 celija'], [1, '7 celija'], [2, '19 celija'], [3, '37 celija']];
+const BRUSH_OPTIONS = [[0, '1 ćelija'], [1, '7 ćelija'], [2, '19 ćelija'], [3, '37 ćelija']];
 const HEX_CORNERS = [[0.866, -0.5], [0.866, 0.5], [0, 1], [-0.866, 0.5], [-0.866, -0.5], [0, -1]];
 
 function brushLocalsAt(context, point, radius) {

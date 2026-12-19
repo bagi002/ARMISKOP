@@ -9,19 +9,19 @@ import { MINISTER_RETIRED_KIND, describeMinisterRetirement } from '../../../shar
 // vremenska linija resora i poredjenje kandidata. Sve funkcije su ciste (bez Reacta).
 
 const KIND_CONSEQUENCE = Object.freeze({
-  exile_unit_formation: 'Odobrenje formira jedinicu u vojsci vlade u egzilu (naoruzanje iz njene Rezerve).',
+  exile_unit_formation: 'Odobrenje formira jedinicu u vojsci vlade u egzilu (naoružanje iz njene Rezerve).',
   exile_uprising_approval: 'Odobrenje pokreće ustanak vlade u egzilu i otvara rat protiv države jurisdikcije.',
-  independence_response: 'Rat ili mir odlucuje glasanje clanica (prosta vecina, kod izjednacenja jace clanice); tvoj izbor vazi samo bez datih glasova. Mirno rjesenje trazi prolaz jedinica i procenat raspada.',
-  independence_vote: 'Odlucuje prosta vecina datih glasova clanica; kod izjednacenja prevladava strana jacih clanica (vojna snaga). Glas bez odgovora do sledeceg poteza se ne racuna.',
-  confederation_join: 'Prijem trazi 2/3 glasova clanica; drzava druge nacije u miru ulazi samo kad su sve clanice sa njom u dobrim odnosima.',
-  confederation_join_vote: 'Za prijem trebaju 2/3 svih clanica. Glas bez odgovora do sledeceg poteza racuna se kao da nema podrske.',
-  confederation_admission_offer: 'Prihvatanjem trazis pristup konfederaciji sa teritorijom koju drzis; o prijemu glasa polovina clanica bez napadnute. Odbijanje vodi do pritiska, a odbijen ultimatum daje konfederaciji povod za rat.',
-  secession_pact_offer: 'Prihvatanjem sklapas dogovor o zajednickom izlasku iz konfederacije: prva republika koja proglasi nezavisnost racuna na podrsku druge. Dogovor bez tvog prihvatanja ne nastaje; odbijanje nema posljedica, a ista republika ne nudi ponovo narednih 12 poteza.',
-  confederation_rights_demand: 'Prihvatanjem republika dobija trazena prava; kontrom mijenjas doprinos koji placa.',
-  confederation_budget_request: 'Preporuka KF za budzet republike (samo obavjestenje): KF javlja koliko smanjuje svoja ulaganja i koliko budzeta preporucuje po kasama. Ne prihvata se niti odbija i nema posljedica na odnos; potvrda samo zatvara stari zahtjev.',
-  confederation_rights_propose: 'Posalji premijeru KF trazeni doprinos i prava; odbijanjem preskaces ovaj godisnji ciklus. Odgovor stize kao depesa: AI premijer odgovara u sljedecem potezu, igrac ili GM do isteka roka. Stanje pratis na kartici Odnosi.'
+  independence_response: 'Rat ili mir odlučuje glasanje članica (prosta većina, kod izjednačenja jače članice); tvoj izbor važi samo bez datih glasova. Mirno rjesenje traži prolaz jedinica i procenat raspada.',
+  independence_vote: 'Odlučuje prosta većina datih glasova članica; kod izjednačenja prevladava strana jačih članica (vojna snaga). Glas bez odgovora do sljedećeg poteza se ne računa.',
+  confederation_join: 'Prijem traži 2/3 glasova članica; država druge nacije u miru ulazi samo kad su sve članice sa njom u dobrim odnosima.',
+  confederation_join_vote: 'Za prijem trebaju 2/3 svih članica. Glas bez odgovora do sljedećeg poteza računa se kao da nema podrške.',
+  confederation_admission_offer: 'Prihvatanjem tražiš pristup konfederaciji sa teritorijom koju držiš; o prijemu glasa polovina članica bez napadnute. Odbijanje vodi do pritiska, a odbijen ultimatum daje konfederaciji povod za rat.',
+  secession_pact_offer: 'Prihvatanjem sklapaš dogovor o zajedničkom izlasku iz konfederacije: prva republika koja proglasi nezavisnost računa na podršku druge. Dogovor bez tvog prihvatanja ne nastaje; odbijanje nema posljedica, a ista republika ne nudi ponovo narednih 12 poteza.',
+  confederation_rights_demand: 'Prihvatanjem republika dobija tražena prava; kontrom mijenjaš doprinos koji plaća.',
+  confederation_budget_request: 'Preporuka KF za budžet republike (samo obavještenje): KF javlja koliko smanjuje svoja ulaganja i koliko budžeta preporučuje po kasama. Ne prihvata se niti odbija i nema posljedica na odnos; potvrda samo zatvara stari zahtjev.',
+  confederation_rights_propose: 'Pošalji premijeru KF traženi doprinos i prava; odbijanjem preskačeš ovaj godišnji ciklus. Odgovor stiže kao depeša: AI premijer odgovara u sljedećem potezu, igrač ili GM do isteka roka. Stanje pratiš na kartici Odnosi.'
 });
-const DEFAULT_CONSEQUENCE = 'Prihvacena se izvrsava pri obracunu poteza; odbijena ili istekla se ne izvrsava.';
+const DEFAULT_CONSEQUENCE = 'Prihvaćena se izvršava pri obračunu poteza; odbijena ili istekla se ne izvršava.';
 const DECISION_TONES = Object.freeze({ confirmed: 'green', rejected: 'red', expired: 'neutral', failed: 'red', pending: 'gold' });
 
 function initialsOf(holder) {
@@ -49,7 +49,7 @@ function seatRetirement(holder) {
 }
 
 function seatEffect(post) {
-  if (post.isPremier && post.coordination) return `Jaca sve ministre za ${formatStrength(post.coordination - 1)}`;
+  if (post.isPremier && post.coordination) return `Jača sve ministre za ${formatStrength(post.coordination - 1)}`;
   return post.contribution?.effectText ?? '';
 }
 
@@ -72,7 +72,7 @@ function buildCabinetSeat(post, { managed = false, showControl = false } = {}) {
     effect: seatEffect(post),
     weak: Boolean(post.contribution && !post.contribution.matching && !post.isPremier),
     retirement: seatRetirement(holder),
-    control: showControl ? (managed ? { label: 'AI vodi', tone: 'blue' } : { label: 'Igrac', tone: 'neutral' }) : null
+    control: showControl ? (managed ? { label: 'AI vodi', tone: 'blue' } : { label: 'Igrač', tone: 'neutral' }) : null
   };
 }
 
@@ -91,8 +91,8 @@ function buildCabinetKpis(record) {
   const coordination = Number(record?.coordination) || 1;
   return [
     { key: 'filled', label: 'Popunjena mjesta', value: `${filled}/${posts.length}`, hint: filled < posts.length ? 'prazan resor ne daje bonus' : 'kabinet je pun', tone: filled < posts.length ? 'gold' : 'green' },
-    { key: 'coordination', label: 'Koordinacija premijera', value: coordination > 1 ? `+${formatStrength(coordination - 1)}` : '—', hint: 'jaca bonuse svih ministara', tone: coordination > 1 ? 'green' : 'neutral' },
-    { key: 'pending', label: 'Odluke na cekanju', value: pending ? String(pending) : 'Nema', hint: pending ? 'cekaju tvoj odgovor' : 'nista ne ceka', tone: pending ? 'red' : 'neutral' },
+    { key: 'coordination', label: 'Koordinacija premijera', value: coordination > 1 ? `+${formatStrength(coordination - 1)}` : '—', hint: 'jača bonuse svih ministara', tone: coordination > 1 ? 'green' : 'neutral' },
+    { key: 'pending', label: 'Odluke na čekanju', value: pending ? String(pending) : 'Nema', hint: pending ? 'čekaju tvoj odgovor' : 'ništa ne čeka', tone: pending ? 'red' : 'neutral' },
     { key: 'managed', label: 'Resori pod mandatom', value: `${managed}/${posts.length}`, hint: 'sami rade po smjernicama', tone: managed ? 'blue' : 'neutral' }
   ];
 }
@@ -100,7 +100,7 @@ function buildCabinetKpis(record) {
 function describeDeadline(expiresTurn, turnNumber) {
   const left = Number(expiresTurn) - Number(turnNumber ?? 0);
   if (left <= 0) return { text: 'Rok: ovaj potez', urgent: true };
-  return { text: `Rok: jos ${left} ${left === 1 ? 'potez' : 'poteza'} (potez ${expiresTurn})`, urgent: false };
+  return { text: `Rok: još ${left} ${left === 1 ? 'potez' : 'poteza'} (potez ${expiresTurn})`, urgent: false };
 }
 
 function describeConsequence(decision) {
@@ -163,7 +163,7 @@ function buildCandidateRows(ranked, post) {
       strengthPercent: Math.round(strength * 100),
       barPercent: best > 0 ? Math.round((strength / best) * 100) : 0,
       delta,
-      deltaText: post?.holder ? `${delta > 0 ? '+' : delta < 0 ? '−' : '±'}${Math.abs(delta)}% od sadasnjeg` : 'popunjava prazno mjesto',
+      deltaText: post?.holder ? `${delta > 0 ? '+' : delta < 0 ? '−' : '±'}${Math.abs(delta)}% od sadašnjeg` : 'popunjava prazno mjesto',
       isBest: strength > 0 && strength === best
     };
   });

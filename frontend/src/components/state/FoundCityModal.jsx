@@ -62,8 +62,8 @@ function FoundCityModal({ simulationId, stateId, onClose, onCreated }) {
     }
     if (!isAllowed(picked)) {
       setError(allowedHolders.size > 1
-        ? 'Celija mora biti prazna i pod kontrolom konfederacije ili clanice.'
-        : 'Celija mora biti prazna i pod kontrolom ove drzave.');
+        ? 'Ćelija mora biti prazna i pod kontrolom konfederacije ili članice.'
+        : 'Ćelija mora biti prazna i pod kontrolom ove države.');
       return;
     }
     setLocal(picked);
@@ -100,9 +100,9 @@ function FoundCityModal({ simulationId, stateId, onClose, onCreated }) {
       <div className="modal-body">
         <p className="ui-muted">
           {allowedHolders.size > 1
-            ? 'Unesi ime i klikni na praznu celiju koju drzi konfederacija ili clanica (svoja ili okupirana).'
-            : 'Unesi ime i klikni na praznu celiju koju drzi ova drzava (svoja ili okupirana).'}
-          {' '}Grad pocinje bez stanovnika i infrastrukture; nema cene.
+            ? 'Unesi ime i klikni na praznu ćeliju koju drži konfederacija ili članica (svoja ili okupirana).'
+            : 'Unesi ime i klikni na praznu ćeliju koju drži ova država (svoja ili okupirana).'}
+          {' '}Grad počinje bez stanovnika i infrastrukture; nema cijene.
         </p>
         <label className="field-block">
           <span>Naziv grada</span>
@@ -120,13 +120,13 @@ function FoundCityModal({ simulationId, stateId, onClose, onCreated }) {
             onMapClick={handleMapClick}
             brushPolygons={brushOutlinePolygons(context, selection)}
             brushTone="add"
-            ariaLabel="Izbor mesta za novi grad"
+            ariaLabel="Izbor mjesta za novi grad"
           />
         ) : (
           <LoadingState message="Učitavanje mape…" />
         )}
         <p className="map-panel-status">
-          {local === null ? 'Klikni celiju na mapi.' : `Izabrana celija #${context?.map.landCells[local]}.`}
+          {local === null ? 'Klikni ćeliju na mapi.' : `Izabrana ćelija #${context?.map.landCells[local]}.`}
         </p>
         {error ? <p className="form-message error">{error}</p> : null}
       </div>

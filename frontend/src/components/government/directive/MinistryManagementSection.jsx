@@ -50,7 +50,7 @@ function MinistryManagementSection({ simulationId, stateId, ministry, canEdit, r
     <section className="dir-card">
       <DirectiveSwitch checked={draft.enabled} disabled={!canEdit} onChange={(enabled) => directive.update({ enabled })}
         title={TOGGLE_TEXT[ministry]} description={`Svakog poteza, čim stigne prihod, troši samo kasu ${spec.potLabel} (sada ${formatEur(record.input.potNow ?? record.input.pot)}${record.input.potIncoming > 0 ? `, stiže još oko ${formatEur(record.input.potIncoming)}` : ''}).`} />
-      {draft.enabled && !record.minister ? <p className="gov-note">Nema ministra: radi vrsilac duznosti, bez perka.</p> : null}
+      {draft.enabled && !record.minister ? <p className="gov-note">Nema ministra: radi vršilac dužnosti, bez perka.</p> : null}
 
       {draft.enabled ? (
         <>

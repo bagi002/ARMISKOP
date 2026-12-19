@@ -4,7 +4,7 @@ function NationalitySelect({ nationalities, value, onChange, label = 'Titularna 
     <label>
       {label}
       <select value={value ?? ''} disabled={disabled} required={required} onChange={(event) => onChange(event.target.value)}>
-        <option value="">Izaberi postojecu...</option>
+        <option value="">Izaberi postojeću...</option>
         {(nationalities ?? []).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
       </select>
     </label>

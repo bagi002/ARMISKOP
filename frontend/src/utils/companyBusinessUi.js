@@ -9,7 +9,7 @@ const MONEY_LINES = [
 
 const EXPENSE_GROUP_LABELS = {
   production: 'Proizvodnja',
-  operations: 'Linije, skladiste, podrska',
+  operations: 'Linije, skladište, podrška',
   interest: 'Kamata',
   development: 'Razvoj i ulaganja',
   penalties: 'Penali',

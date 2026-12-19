@@ -9,7 +9,7 @@ function CityPopulationCard({ city }) {
   const attraction = Number(city.infrastructureAttraction ?? 0) * Number(city.employmentAttraction ?? 0);
 
   return (
-    <GamePanel className="city-panel city-population-card" eyebrow="Stanovnistvo" title={formatPopulation(city.population)}>
+    <GamePanel className="city-panel city-population-card" eyebrow="Stanovništvo" title={formatPopulation(city.population)}>
 
       <div className="city-employment">
         <SegmentFillBar
@@ -23,12 +23,12 @@ function CityPopulationCard({ city }) {
         <ul className="city-employment-legend">
           <li><i className="employed" />Zaposleni <strong>{formatPopulation(employment.employed)}</strong></li>
           <li><i className="unemployed" />Nezaposleni <strong>{formatPopulation(employment.unemployed)}</strong></li>
-          <li><i className="vacant" />Slobodna mesta <strong>{formatPopulation(employment.vacancies)}</strong></li>
+          <li><i className="vacant" />Slobodna mjesta <strong>{formatPopulation(employment.vacancies)}</strong></li>
         </ul>
       </div>
 
-      <div className="city-attraction" title="Udeo novorodjenih stanovnika sveta koji dolazi u grad zavisi od ovog mnozioca">
-        <span className="ui-muted">Privlacnost za nove stanovnike</span>
+      <div className="city-attraction" title="Udio novorođenih stanovnika svijeta koji dolazi u grad zavisi od ovog množioca">
+        <span className="ui-muted">Privlačnost za nove stanovnike</span>
         <strong className={city.employmentAttraction >= 0.8 ? 'positive' : ''}>{formatMultiplier(attraction)}</strong>
         <small className="ui-muted">
           infrastruktura {formatMultiplier(city.infrastructureAttraction)} × zaposlenost {formatMultiplier(city.employmentAttraction)}

@@ -14,7 +14,7 @@ async function answerPeaceNegotiation(simulationId, warId, negotiationId, action
   return requestWarApi(`${negotiationsPath(simulationId, warId)}/${negotiationId}/${action}`, {
     method: 'POST',
     body: body ? { body } : {},
-    fallbackMessage: 'Odgovor na ponudu mira nije sacuvan.'
+    fallbackMessage: 'Odgovor na ponudu mira nije sačuvan.'
   });
 }
 

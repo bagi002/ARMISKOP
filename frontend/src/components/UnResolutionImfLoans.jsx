@@ -11,10 +11,10 @@ function UnResolutionImfLoans({ draft, proposals, onDraftChange }) {
     <section className="un-imf-provision">
       <header>
         <h5>Odobravanje MMF kredita</h5>
-        <p className="ui-muted">Izabrani predlozi se isplacuju iz UN trezora kada rezolucija bude usvojena; odbijena ih vraca na cekanje.</p>
+        <p className="ui-muted">Izabrani predlozi se isplaćuju iz UN trezora kada rezolucija bude usvojena; odbijena ih vraća na čekanje.</p>
       </header>
       {proposals.length === 0 ? (
-        <p className="ui-muted">Nema predloga na cekanju. Kredit se predlaze u Trezor &gt; MMF krediti.</p>
+        <p className="ui-muted">Nema predloga na čekanju. Kredit se predlaže u Trezor &gt; MMF krediti.</p>
       ) : (
         <ul className="un-imf-provision-list">
           {proposals.map((loan) => (
