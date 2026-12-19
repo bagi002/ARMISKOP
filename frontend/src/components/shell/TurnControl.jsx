@@ -1,24 +1,24 @@
 import BattleRoundApprovalModal from '../BattleRoundApprovalModal';
 import MultiplayerReadyButton from '../multiplayer/MultiplayerReadyButton';
-import TurnProcessingOverlay from './TurnProcessingOverlay';
-import EndTurnButton from './EndTurnButton';
 import { GameButton } from '../ui';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import useNextTurnApproval from '../../hooks/useNextTurnApproval';
-import { useShellTurnAdvanced } from './shellTurnContext';
+import { PROCESSING_LABEL } from '../../utils/turnControlUi';
+import EndTurnButton from './EndTurnButton';
+import TurnProcessingOverlay from './TurnProcessingOverlay';
+import TurnSlot from './TurnSlot';
 
-// "Sledeci potez" u HUD-u, dostupan sa svakog ekrana partije (REQ-SW-572). GM: predlog obracuna bitaka
-// (red odluka je u ladici depesa, REQ-SW-575); mod sa sjedistima: dugme spremnosti igraca.
+// GM (REQ-SW-572): "Sljedeci potez" prvo nudi predlog obracuna bitaka; red odluka je u ladici depesa (REQ-SW-575).
 function GmTurnControl({ simulationId, onAdvanced }) {
   const nextTurn = useNextTurnApproval(simulationId, onAdvanced);
 
   return (
-    <div className="gs-turn" data-tour="end-turn">
+    <TurnSlot error={nextTurn.error}>
       <TurnProcessingOverlay active={nextTurn.isProcessing} />
-      <GameButton variant="primary" onClick={nextTurn.startNextTurn} disabled={nextTurn.isAdvancing}>
-        {nextTurn.isAdvancing ? 'Obrada poteza...' : 'Sledeci potez'}
+      <GameButton variant="primary" className="gs-turn-button" onClick={nextTurn.startNextTurn}
+        busy={nextTurn.isAdvancing} busyLabel={PROCESSING_LABEL}>
+        Sljedeći potez
       </GameButton>
-      {nextTurn.error ? <span className="gs-turn-error" role="alert">{nextTurn.error}</span> : null}
       {nextTurn.preview ? (
         <BattleRoundApprovalModal
           preview={nextTurn.preview}
@@ -30,20 +30,17 @@ function GmTurnControl({ simulationId, onAdvanced }) {
           onClose={nextTurn.cancel}
         />
       ) : null}
-    </div>
+    </TurnSlot>
   );
 }
 
-// Bez `onAdvanced` (dugme na Stabu) koristi se povratni poziv ljuske iz konteksta.
+// Jedina kontrola poteza u partiji, uvijek u HUD-u (REQ-SW-953). Mod bira radnju kroz sposobnosti partije.
 function TurnControl({ simulationId, onAdvanced }) {
   const multiplayer = useMultiplayer();
-  const shellAdvanced = useShellTurnAdvanced();
-  const advanced = onAdvanced ?? shellAdvanced;
-  if (multiplayer.isLoading) return null;
-  if (!multiplayer.usesReadyTurn) return <GmTurnControl simulationId={simulationId} onAdvanced={advanced} />;
-  if (!multiplayer.player) return null;
-  if (multiplayer.autoSeat) return <EndTurnButton />;
-  return <div className="gs-turn" data-tour="end-turn"><MultiplayerReadyButton className="ui-button variant-primary" /></div>;
+  if (multiplayer.isLoading) return <TurnSlot />;
+  if (!multiplayer.usesReadyTurn) return <GmTurnControl simulationId={simulationId} onAdvanced={onAdvanced} />;
+  if (!multiplayer.player) return <TurnSlot />;
+  return multiplayer.autoSeat ? <EndTurnButton /> : <MultiplayerReadyButton />;
 }
 
 export default TurnControl;

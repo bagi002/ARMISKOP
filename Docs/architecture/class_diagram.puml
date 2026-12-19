@@ -5927,7 +5927,7 @@ class GameShell572 <<React>> {
   -isPaused, pauseContext, isRailOpen, isCollapsed
 }
 class GameHud572 <<React>> {
-  +ime, mod, potez, datum, budzet, uloga, pauza
+  +partija, drzava, potez i datum, budzet, depese, pauza, kontrola poteza (REQ-SW-953)
 }
 class TurnControl572 <<React>> {
   +GM: useNextTurnApproval + BattleRoundApprovalModal (red odluka u DispatchTray575)
@@ -5937,7 +5937,7 @@ class PauseMenu572 <<React>> {
   +Nastavi / Podrska / Podesavanja / Ucitaj partiju / Glavni meni
 }
 class GameShellUi572 <<module>> {
-  +resolveActiveNavKey(pathname)
+  +resolveActiveNavKey(pathname, search, { navProfile, ownsState, ownsArmy })
   +buildRailGroups()
   +resolveShortcutItem(key)
   +shouldHandleShellKey({ isEditable, hasOpenDialog, hasModifier })
@@ -5947,7 +5947,7 @@ class UseShellKeyboard572 <<hook>> {
   +useShellKeyboard(simulationId, { isPaused, onPause })
 }
 class UseShellSimulation572 <<hook>> {
-  +useShellSimulation(simulationId): { simulation, replace, reload }
+  +useShellSimulation(simulationId): { simulation, loadFailed, replace, reload }
 }
 AppLayout --> GameShell572 : rute /simulations/:id/*
 GameShell572 --> GameHud572
@@ -5958,7 +5958,6 @@ GameShell572 --> UseShellSimulation572
 GameShell572 --> GameShellUi572
 GameShell572 --> MultiplayerProvider228
 GameHud572 --> TurnControl572
-GameHud572 --> Chip571
 GameHud572 --> GameButton571
 TurnControl572 --> MultiplayerProvider228
 UseShellKeyboard572 --> GameShellUi572
@@ -5966,7 +5965,36 @@ SimulationSidebar --> GameShellUi572
 PauseMenu572 --> SettingsScreen569
 PauseMenu572 --> MainMenuList569
 UseShellSimulation572 ..> SimulationsApi : fetchSimulationById()
-SimulationHomePage ..> TurnControl572 : Sledeci potez preseljen u HUD
+SimulationHomePage ..> TurnControl572 : kontrola poteza je samo u HUD-u
+' REQ-SW-953: jedan okvir partije
+class TurnControlUi953 <<module>> {
+  +resolveTurnControl({ autoSeat, isReady, isBusy, isProcessing, readyCount, total, hasState })
+  +buildReadinessRows(players, currentPlayerId)
+}
+class ActiveStateUi953 <<module>> {
+  +resolveActiveState({ pathname, storedId, ownedStates })
+  +orderActiveFirst(ownedStates, activeState)
+  +buildStateSlot({ simulationId, multiplayer, activeState, states })
+  +readActiveState / storeActiveState (localStorage po partiji)
+}
+class UseActiveState953 <<hook>> {
+  +useActiveState(simulationId, pathname, ownedStates): { activeState, orderedStates }
+}
+class HudStateSlot953 <<React>>
+class HudPopover953 <<React>> {
+  +Esc, klik van, izlazak fokusa i promjena ekrana zatvaraju
+}
+class ReadinessSummary953 <<React>>
+class TurnSlot953 <<React>> {
+  +stalna sirina, greska, data-tour end-turn
+}
+GameShell572 --> UseActiveState953
+UseActiveState953 --> ActiveStateUi953
+GameShell572 --> ActiveStateUi953 : buildStateSlot
+GameHud572 --> HudStateSlot953
+HudStateSlot953 --> HudPopover953
+ReadinessSummary953 --> HudPopover953
+TurnControl572 --> TurnSlot953
 
 ' REQ-SW-571 / REQ-SW-618 / REQ-SW-620: dizajn sistem igre (components/ui; jedan vizuelni jezik)
 package "components/ui (REQ-SW-571, REQ-SW-618, REQ-SW-620)" {
@@ -10169,7 +10197,7 @@ TurnTransitionUi577 --> GameShellUi572 : summarizeHud
 TurnTransition577 --> Chip571
 UseSeatTurnRefresh577 --> MultiplayerProvider228 : turnChanged, acknowledgeTurn, reloadOwnership
 MultiplayerBar232 ..> UseSeatTurnRefresh577 : requestTurnRefresh
-GameHud572 ..> MultiplayerProvider228 : cipovi spremnosti (status.players)
+ReadinessSummary953 ..> MultiplayerProvider228 : Spremni N od M (status.players)
 
 
 ' REQ-SW-578: format mape i ugradjeni katalog
@@ -10329,7 +10357,9 @@ EndTurnButton580 --> UseReadyToggle580
 MultiplayerReadyButton --> UseReadyToggle580
 MultiplayerProvider228 --> SinglePlayerUi580 : automatsko sjediste
 OwnedEntityRoute229 --> SinglePlayerUi580 : tudja vojska
-GameHud572 ..> MultiplayerProvider228 : "Moja drzava", bez cipova spremnosti u SP
+MultiplayerReadyButton --> ReadinessSummary953
+MultiplayerReadyButton --> TurnControlUi953
+EndTurnButton580 --> TurnControlUi953
 
 
 ' REQ-SW-581: GM multiplayer - oznaka igraca uz drzavu

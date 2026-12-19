@@ -6,7 +6,6 @@
 .hq-hero-text { display: grid; gap: 6px; min-width: 0; }
 .hq-hero .ui-title { margin: 0; font-size: clamp(1.6rem, 3vw, 2.4rem); overflow-wrap: anywhere; }
 .hq-hero-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.hq-hero-turn .gs-turn { display: grid; gap: 6px; justify-items: end; }
 .hq-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--ui-space-3); }
 .hq-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: var(--ui-space-4); align-items: start; }
 

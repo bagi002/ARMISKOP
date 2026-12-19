@@ -4854,7 +4854,7 @@
   status: In Review
   refines: REQ-036
   description: >
-    U multiplayeru dugme "Sledeci potez" oznacava igraca spremnim za trenutni
+    U multiplayeru dugme "Spreman za potez" (REQ-SW-953) oznacava igraca spremnim za trenutni
     potez (simulation_turn_readiness) i moze se povuci dok potez nije
     izvrsen; direktno pokretanje poteza je zabranjeno. Kada su svi igraci
     spremni, backend pod globalnim zakljucavanjem izmena izvrsava potez (otvorena
@@ -10631,9 +10631,8 @@
     Partija (/simulations/:id/...) se prikazuje u ljusci igre umjesto
     zaglavlja sajta i bocnog menija. Gore je HUD: ARMISKOP i mod partije, ime
     partije, potez, mjesec i godina, budzet (u GM-u zbir svih drzava bez UN-a,
-    u modu sa sjedistima zbir drzava igraca), uloga (GM ili cip igraca u
-    njegovoj boji), dugme "Sledeci potez" i "Pauza". "Sledeci potez" radi sa
-    svakog ekrana partije: u GM-u sa predlogom obracuna bitaka i redom odluka
+    u modu sa sjedistima zbir drzava igraca), uloga (GM ili cip igraca u njegovoj boji), kontrola poteza i "Pauza" (raspored i stanja: REQ-SW-953).
+    Kontrola poteza radi sa svakog ekrana partije: u GM-u sa predlogom obracuna bitaka i redom odluka
     na cekanju (ranije samo na pocetnoj simulacije), a u modu sa sjedistima
     kao dugme spremnosti igraca (multiplayer traka ga vise ne duplira). Posle
     poteza HUD dobija novu simulaciju, a sadrzaj ekrana se ponovo montira i
@@ -10790,8 +10789,8 @@
     (Oswald) i do 5 kljucnih promjena mojih drzava, u GM-u svih (budzet,
     teritorija, vojna snaga, vojnici, nestale drzave; bez promjena "bez
     vecih promjena"); traje 2,6 s, a preskace se klikom, Enter, Esc ili
-    razmakom (turnTransitionUi, useTurnTransition). HUD prikazuje spremnost
-    igraca kao cipove u boji igraca sa kvacicom; traka multiplayera vise
+    razmakom (turnTransitionUi, useTurnTransition). HUD prikazuje spremnost kao
+    "Spremni 2 od 4" sa spiskom igraca (REQ-SW-953); traka multiplayera vise
     nema svoje cipove spremnosti.
 
 - id: REQ-SW-578
@@ -10878,11 +10877,12 @@
     Traka partije prikazuje "Igras kao <drzava>" (drzave igraca iz
     listOwnedStates), bez promjene sjedista i bez dugmeta "Predlozi" dok nema
     predloga (predlozi prema AI drzavama se vide u istom panelu kada postoje).
-    HUD nema cipove spremnosti, a umjesto dugmeta spremnosti ima veliko zlatno
-    "Zavrsi potez" (precica Enter ili razmak kada fokus nije na kontroli, polju
+    HUD nema prikaz spremnosti, a umjesto dugmeta spremnosti ima
+    "Završi potez" (precica Enter ili razmak kada fokus nije na kontroli, polju
     ili prozoru, isEndTurnKey): to je POST /multiplayer/ready jedinog igraca,
     pa backend odmah izvrsava potez sa podrazumijevanim obracunom bitaka, bez
-    modala. HUD ima i dugme "Moja drzava". Posle poteza vazi meko osvjezavanje,
+    modala. Ime drzave u HUD-u vodi na
+    "Moju drzavu" (REQ-SW-953). Posle poteza vazi meko osvjezavanje,
     prelazni ekran, hronika i ladica depesa (REQ-SW-575, REQ-SW-577). GM alati
     nisu aktivni (REQ-SW-573). Tudje drzave i vojske se ne otvaraju u UI-u
     (OwnedEntityRoute za drzavu i vojsku; vojska iz tekuceg poteza koju UI jos
@@ -10967,8 +10967,8 @@
     lista je sortirana po lastPlayedAt; simulations dobija map_name (upisuje
     ga kreiranje iz kataloga mapa) i last_turn_at (upisuje ga obracun
     poteza). Pocetna partije je "Stab": hero sa imenom, modom, mapom,
-    potezom i datumom i jedinim dugmetom za potez na toj stranici (HUD ga
-    na Stabu ne prikazuje; na ostalim ekranima ostaje u HUD-u), StatTile
+    potezom i datumom (kontrola poteza je u HUD-u na svim ekranima,
+    REQ-SW-953), StatTile
     plocice (igrac: moj budzet, prihod, snaga vojske, teritorija, aktivni
     ratovi; GM: cijeli svijet), objasnjenje pravila po modu (Spreman /
     Zavrsi potez, bitke bez modala, predlozi, AI drzave; zatvara se jednom i
@@ -11350,7 +11350,7 @@
   refines: REQ-002
   description: >
     U profilu menija "play" (Single player i Multiplayer) stavka "Moja
-    drzava" (kljuc my-state) vodi na prvu drzavu koju igrac posjeduje
+    drzava" (kljuc my-state) vodi na izabranu drzavu igraca (REQ-SW-953)
     (/simulations/:id/states/:stateId); ako jos nema vlasnistva, pada na
     listu /states. Stavka "Moje vojske" (kljuc my-armies) vodi na
     /armies?mine=1. Pored toga play meni zadrzava "Drzave" (/states) i
@@ -11388,7 +11388,7 @@
   refines: REQ-036
   description: >
     Dopuna REQ-SW-584: kada je korisnik igrac (mod sa sjedistima i izabrano
-    sjediste), Srediste prvo prikazuje hero sa Ready dugmetom, plocice
+    sjediste), Srediste prvo prikazuje hero, plocice
     njegovih drzava i siri panel "Moja drzava" (drzave igraca vode na ekran
     Moja drzava, REQ-SW-601; zatim otvorene odluke, predlozi, ponude i
     njegovi aktivni ratovi) uz depese posljednjeg poteza; objasnjenje moda
@@ -16958,3 +16958,23 @@
     mirne panele, a ostali paneli, kartice, modali i dugmad nemaju zasječene uglove ni u jednoj varijanti. Ugao siječe
     samo pozadinu, pa fokus i tooltip ostaju cijeli. Stranica /dev/ui prikazuje sva stanja u obje varijante i teme.
     Postojeći pozivi komponenti rade bez izmjene, pa ekrani prelaze na nove obrasce jedan po jedan.
+
+- id: REQ-SW-953
+  name: Jedan okvir partije sa stalnim mjestom kontrole poteza
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #474. SP, obični MP i sačuvane GM partije imaju isti HUD na svim ekranima: partija, država, potez i datum,
+    budžet, depeše, pauza i krajnje desno kontrola poteza. Središte nema svoju kontrolu poteza. U SP-u je radnja
+    "Završi potez" (Enter ili razmak, ne i zadržan taster). U MP-u je "Spreman za potez", a poslije potvrde "Povuci
+    spremnost"; broj "Spremni 2 od 4" je zaseban status sa spiskom igrača. U oba moda obrada piše "Obrada poteza…" uz
+    postojeći ekran obrade. GM zadržava "Sljedeći potez" sa predlogom bitaka. Kada obračun u SP-u ne uspije, greška je
+    vidljiva i isto dugme ponavlja potez. Igrač bez države vidi poruku umjesto radnje.
+    Polje države pokazuje državu koju igrač vodi i vodi na njenu stranicu. Ko vodi više država bira samo među svojima:
+    izbor otvara stranicu te države, pamti se po partiji u pregledaču i određuje budžet u HUD-u i stavku "Moja država".
+    Spisak prikazuje budžet svake od tih država. Dok vlasništvo nije poznato ili igrač nema državu, budžet je "—".
+    U play meniju prva grupa ima Središte, Mapu, Moju državu, Moje gradove, Moje vojske i Ratove i bitke; ostale stavke
+    ostaju u svojim grupama, a GM meni i prečice 1-9 i M se ne mijenjaju. Aktivna stavka ima traku, podlogu i
+    aria-current, a stranica svoje države ili vojske označava "Moja država" odnosno "Moje vojske". Sklopljena traka
+    zadržava nazive za čitače ekrana. Prvi Tab nudi "Preskoči na sadržaj". Esc zatvara otvoren spisak HUD-a prije
+    pauze. Bočni paneli počinju ispod HUD-a. Duga imena se skraćuju u svom polju uz pun naziv na hover.

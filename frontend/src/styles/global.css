@@ -10,7 +10,10 @@
 @import './ui-kit-form.css';
 @import './ui-kit-overlay.css';
 @import './game-shell.css';
+@import './game-shell-hud.css';
+@import './game-shell-popover.css';
 @import './game-shell-rail.css';
+@import './game-shell-pause.css';
 @import './game-shell-dispatch.css';
 @import './tutorial.css';
 @import './turn-processing.css';

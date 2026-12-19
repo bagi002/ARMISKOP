@@ -2,14 +2,16 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import useShellKeyboard from '../../hooks/useShellKeyboard';
+import useActiveState from '../../hooks/useActiveState';
 import useSeatTurnRefresh from '../../hooks/useSeatTurnRefresh';
 import useShellSimulation from '../../hooks/useShellSimulation';
 import useTurnTransition from '../../hooks/useTurnTransition';
 import { useTutorial } from '../../tutorial/TutorialContext';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { rememberLastSimulation } from '../../utils/continueSimulationUi';
+import { buildStateSlot } from '../../utils/activeStateUi';
 import { capturePauseContext } from '../../utils/feedbackUi';
-import { isHeadquartersPath, resolveActiveNavKey, summarizeHud } from '../../utils/gameShellUi';
+import { resolveActiveNavKey, summarizeHud } from '../../utils/gameShellUi';
 import { resolveNavProfile } from '../../utils/simulationNavigation';
 import { buildTurnTransition } from '../../utils/turnTransitionUi';
 import CommandRail from './CommandRail';
@@ -17,7 +19,6 @@ import GameHud from './GameHud';
 import PauseMenu from './PauseMenu';
 import TurnProcessingOverlay from './TurnProcessingOverlay';
 import TurnTransition from './TurnTransition';
-import { ShellTurnContext } from './shellTurnContext';
 
 const RAIL_STORAGE_KEY = 'armiskop:rail-collapsed';
 
@@ -37,14 +38,19 @@ function storeCollapsed(value) {
   }
 }
 
-// Ljuska partije (REQ-SW-572): HUD gore, komandna traka lijevo, sadrzaj ekrana i meni pauze.
+function focusContent(event) {
+  event.preventDefault();
+  document.getElementById('gs-content')?.focus();
+}
+
+// Ljuska partije (REQ-SW-572, REQ-SW-953): HUD gore, komandna traka lijevo, sadrzaj ekrana i meni pauze.
 // Posle poteza se sadrzaj ponovo montira (svjezi podaci bez reload-a), a `overlay` (hronika) ostaje.
 // Isti put vazi za GM i za partije sa igracima (REQ-SW-577), uz prelazni ekran poteza.
 function GameShell({ simulationId, children, overlay }) {
   const { pathname, search } = useLocation();
   const multiplayer = useMultiplayer();
   const tutorial = useTutorial();
-  const { simulation, replace } = useShellSimulation(simulationId);
+  const { simulation, loadFailed, replace } = useShellSimulation(simulationId);
   const [contentKey, setContentKey] = useState(0);
   const [isPaused, setPaused] = useState(false);
   const [pauseContext, setPauseContext] = useState(null);
@@ -87,11 +93,12 @@ function GameShell({ simulationId, children, overlay }) {
     tutorial.registerRailExpand?.(ensureRailExpanded);
   }, [ensureRailExpanded, tutorial.registerRailExpand]);
 
+  const { activeState, orderedStates } = useActiveState(simulationId, pathname, multiplayer.ownedStates);
   const navProfile = resolveNavProfile(multiplayer.mode);
   useShellKeyboard(simulationId, {
     isPaused: isPaused || tutorial.isActive,
     onPause: openPause,
-    ownedStates: multiplayer.ownedStates,
+    ownedStates: orderedStates,
     navProfile
   });
   useEffect(() => {
@@ -102,29 +109,31 @@ function GameShell({ simulationId, children, overlay }) {
 
   return (
     <div className={`gs-root${isCollapsed ? ' rail-collapsed' : ''}`} data-tour={TOUR.shell}>
+      <a href="#gs-content" className="gs-skip ui-button variant-primary" onClick={focusContent}>Preskoči na sadržaj</a>
       <GameHud
-        summary={summarizeHud(simulation, multiplayer)}
+        summary={summarizeHud(simulation, { ...multiplayer, activeStateId: activeState?.id })}
+        loadFailed={loadFailed}
+        stateSlot={buildStateSlot({ simulationId, multiplayer, activeState, states: simulation?.states })}
         simulationId={simulationId}
         onAdvanced={handleAdvanced}
         onPause={openPause}
         onToggleRail={() => setRailOpen((open) => !open)}
         isRailOpen={isRailOpen}
-        showTurnControl={!isHeadquartersPath(pathname)}
       />
       <div className="gs-body">
         <CommandRail
           simulationId={simulationId}
           navProfile={navProfile}
-          ownedStates={multiplayer.ownedStates}
-          activeKey={resolveActiveNavKey(pathname, search)}
+          ownedStates={orderedStates}
+          activeKey={resolveActiveNavKey(pathname, search, { navProfile, ownsState: multiplayer.ownsState, ownsArmy: multiplayer.ownsArmy })}
           isCollapsed={isCollapsed}
           onToggleCollapsed={toggleCollapsed}
           isOpen={isRailOpen}
           onPause={openPause}
         />
         {isRailOpen ? <button type="button" className="gs-rail-scrim" aria-label="Zatvori komandni meni" onClick={() => setRailOpen(false)} /> : null}
-        <main className="gs-content" key={contentKey} data-tour={TOUR.content}>
-          <ShellTurnContext.Provider value={handleAdvanced}>{children}</ShellTurnContext.Provider>
+        <main id="gs-content" className="gs-content" tabIndex={-1} key={contentKey} data-tour={TOUR.content}>
+          {children}
         </main>
       </div>
       {overlay}

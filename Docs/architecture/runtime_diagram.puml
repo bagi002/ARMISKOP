@@ -3828,6 +3828,30 @@ Turn580 --> End580 : status sa novim potezom
 End580 -> Provider580 : setStatus -> turnChanged -> meko osvjezavanje (REQ-SW-577)
 
 
+== REQ-SW-953: okvir partije, izabrana drzava i spremnost ==
+actor "Igrac" as Player953
+participant "GameShell + GameHud" as Shell953
+participant "useActiveState" as Active953
+participant "MultiplayerReadyButton / EndTurnButton" as Turn953
+participant "Backend" as Api953
+Shell953 -> Active953 : pathname, ownedStates
+Active953 --> Shell953 : otvorena svoja drzava, zapamceni izbor ili prva
+Shell953 -> Shell953 : budzet izabrane drzave, "Moja drzava" vodi na nju
+Player953 -> Shell953 : izbor druge svoje drzave
+Shell953 -> Active953 : /states/:id -> zapamti izbor za partiju
+alt obicni MP
+  Player953 -> Turn953 : Spreman za potez
+  Turn953 -> Api953 : POST /multiplayer/ready
+  Api953 --> Turn953 : status -> "Spremni 2 od 4" i "Povuci spremnost"
+else SP
+  Player953 -> Turn953 : Zavrsi potez (klik, Enter, razmak)
+  Turn953 -> Api953 : POST /multiplayer/ready
+  opt obracun nije uspio
+    Api953 --> Turn953 : greska; isto dugme ponavlja zahtjev
+  end
+end
+Turn953 -> Turn953 : processing -> "Obrada poteza…" + ekran obrade
+
 == REQ-SW-581: GM multiplayer (regresija) ==
 actor "Ana" as Ana581
 actor "Boris" as Boris581
@@ -3897,7 +3921,7 @@ else Neuspjeh ucitavanja
 end
 note over B584 : GM (bez sjedista): command-summary = prazan sazetak 200; bez igraca u seats modu = 403
 F584 --> P584 : Srediste: plocice, Moja drzava, objasnjenje moda (dok se ne zatvori)
-P584 -> F584 : dugme za potez u hero-u (HUD ga na Sredistu ne prikazuje)
+P584 -> F584 : kontrola poteza u HUD-u, kao na svim ekranima (REQ-SW-953)
 F584 -> B584 : ready / next-turn -> last_turn_at = sada
 note over F584 : Igrac: plocice i panel mojih drzava prvi, top liste samo u GM-u (REQ-SW-602)
 P584 -> F584 : "Moja drzava" (meni ili drzava na panelu Sredista) (REQ-SW-613)

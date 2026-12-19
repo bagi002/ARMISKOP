@@ -12,8 +12,9 @@ const EXTRA_SHORTCUTS = Object.freeze({ m: 'map', M: 'map' });
 const SEGMENT_TO_NAV = Object.freeze({ economy: 'cities' });
 
 // search: "?mine=1" na /armies ili /cities oznacava Moje vojske / Moji gradovi (REQ-SW-599, REQ-SW-632).
-function resolveActiveNavKey(pathname, search = '') {
-  const match = /^\/simulations\/\d+(?:\/([^/]+))?/.exec(pathname ?? '');
+// U play meniju detalj moje drzave i moje vojske pripada stavkama "Moja drzava" i "Moje vojske" (REQ-SW-953).
+function resolveActiveNavKey(pathname, search = '', { navProfile = 'full', ownsState, ownsArmy } = {}) {
+  const match = /^\/simulations\/\d+(?:\/([^/]+))?(?:\/(\d+))?/.exec(pathname ?? '');
   if (!match) return null;
   const segment = match[1] ?? '';
   if (!segment) return 'home';
@@ -21,13 +22,12 @@ function resolveActiveNavKey(pathname, search = '') {
   const mine = new URLSearchParams(search).get('mine') === '1';
   if (segment === 'armies' && mine) return 'my-armies';
   if (segment === 'cities' && mine) return 'my-cities';
+  if (navProfile === 'play' && match[2]) {
+    if (segment === 'states' && ownsState?.(match[2])) return 'my-state';
+    if (segment === 'armies' && ownsArmy?.(match[2])) return 'my-armies';
+  }
   const known = SIMULATION_NAV_GROUPS.some((group) => group.items.some((item) => item.routeSuffix === `/${segment}`));
   return known ? segment : null;
-}
-
-// Srediste (pocetna partije) ima dugme za potez u hero-u, pa ga HUD na toj stranici ne duplira (REQ-SW-584, REQ-SW-600).
-function isHeadquartersPath(pathname) {
-  return /^\/simulations\/\d+\/?$/.test(pathname ?? '');
 }
 
 // Grupe trake za profil menija moda (REQ-SW-598); precice 1-9 postoje u oba profila.
@@ -61,25 +61,27 @@ function shouldHandleShellKey({ isEditable, hasOpenDialog, hasModifier }) {
 const END_TURN_KEYS = new Set(['Enter', ' ']);
 const CONTROL_TAGS = new Set(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY']);
 
-function isEndTurnKey({ key, targetTag, isEditable = false, hasOpenDialog = false, hasModifier = false }) {
-  if (!END_TURN_KEYS.has(key)) return false;
+function isEndTurnKey({ key, targetTag, isEditable = false, hasOpenDialog = false, hasModifier = false, isRepeat = false }) {
+  // Zadrzan taster ne smije zavrsiti jos jedan potez.
+  if (isRepeat || !END_TURN_KEYS.has(key)) return false;
   if (CONTROL_TAGS.has(String(targetTag ?? '').toUpperCase())) return false;
   return shouldHandleShellKey({ isEditable, hasOpenDialog, hasModifier });
 }
 
-// Sazetak za HUD: u modu sa sjedistima budzet su drzave igraca, u GM-u sve drzave (bez UN-a).
-function summarizeHud(simulation, { usesSeats = false, ownsState = () => true } = {}) {
+// Sazetak za HUD: u modu sa sjedistima budzet izabrane drzave igraca (bez izbora zbir njegovih), u GM-u sve drzave (bez UN-a).
+// Dok vlasnistvo nije poznato ili igrac nema drzavu, budzet je null, pa se tudji iznosi ne prikazuju (REQ-SW-953).
+function summarizeHud(simulation, { usesSeats = false, ownsState = () => true, isLoading = false, activeStateId = null } = {}) {
   if (!simulation) return null;
   const states = (simulation.states ?? []).filter((state) => !state.isUnEntity);
-  const counted = usesSeats ? states.filter((state) => ownsState(state.id)) : states;
+  const counted = usesSeats ? states.filter((state) => ownsState(state.id) && (!activeStateId || Number(state.id) === Number(activeStateId))) : states;
   const budget = counted.reduce((sum, state) => sum + (Number(state.startingBudgetEur) || 0), 0);
   return {
     name: simulation.name,
     mode: simulation.mode,
     turnNumber: Number(simulation.turnNumber) || 0,
     dateLabel: `${resolveCurrentMonthName(simulation.currentMonth)} ${resolveCurrentYear(simulation)}`,
-    budget,
-    budgetLabel: usesSeats ? 'Moj budzet' : 'Ukupan budzet',
+    budget: isLoading || (usesSeats && counted.length === 0) ? null : budget,
+    budgetLabel: usesSeats ? 'Budžet' : 'Ukupan budžet',
     stateCount: counted.length
   };
 }
@@ -88,7 +90,6 @@ export {
   NAV_SHORTCUTS,
   buildRailGroups,
   isEndTurnKey,
-  isHeadquartersPath,
   resolveActiveNavKey,
   resolveShortcutItem,
   shouldHandleShellKey,

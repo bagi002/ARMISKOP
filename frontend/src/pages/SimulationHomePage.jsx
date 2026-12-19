@@ -36,7 +36,7 @@ function useSimulationRecord(simulationId) {
   return record;
 }
 
-// Pocetna partije je "Srediste" (REQ-SW-584, REQ-SW-600): hero sa jedinim dugmetom za potez, plocice, objasnjenje moda,
+// Pocetna partije je "Srediste" (REQ-SW-584, REQ-SW-600): hero, plocice, objasnjenje moda,
 // panel "Moja drzava" za igraca, depese posljednjeg poteza i globalne top liste (samo GM, REQ-SW-602).
 function SimulationHomePage() {
   const { simulationId } = useParams();
@@ -64,11 +64,11 @@ function SimulationHomePage() {
     warCount: visibleSummary ? visibleSummary.wars?.length ?? 0 : null
   });
 
-  // Igrac (REQ-SW-602): prvo moja drzava, otvorene odluke, moji ratovi i Ready (u hero-u); globalne top liste
+  // Igrac (REQ-SW-602): prvo moja drzava, otvorene odluke, moji ratovi; globalne top liste
   // i objasnjenje moda ostaju ispod, a top liste samo u GM-u.
   return (
     <div className="hq-root" data-tour={TOUR.hq}>
-      <HeadquartersHero simulation={simulation} simulationId={simulationId} />
+      <HeadquartersHero simulation={simulation} />
       <section className="hq-tiles" aria-label={isPlayer ? 'Stanje mojih drzava' : 'Stanje svijeta'} data-tour={TOUR.hqTiles}>
         {tiles.map((tile) => <StatTile key={tile.key} label={tile.label} value={tile.value} tone={tile.tone} />)}
       </section>
