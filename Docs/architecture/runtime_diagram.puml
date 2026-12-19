@@ -4202,6 +4202,8 @@ P593 -> S593 : Tema: Roza (Enter)
 S593 -> V593 : applyVisualTheme('pink')
 V593 -> C593 : <html data-theme="pink">
 C593 --> P593 : :root[data-theme='pink'] mijenja tokene, sve komponente prate
+P593 -> C593 : Kretanje tastaturom po stranici drzave
+C593 --> P593 : Sekundarne oznake ostaju citljive, fokus ima vidljivu ivicu
 
 
 == REQ-SW-594: cetka nad rucnom geografijom ==

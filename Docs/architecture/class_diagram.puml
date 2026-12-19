@@ -10630,7 +10630,7 @@ class VisualTheme593 <<module>> {
   +applyVisualTheme(theme) : postavlja data-theme i pamti izbor
   +getVisualTheme(), installVisualTheme()
 }
-note right of VisualTheme593 : themeColorShift.js uklonjen;\nroza su tokeni u ui-theme-pink.css
+note right of VisualTheme593 : Roza koristi ui-theme-pink.css.\nStranica drzave koristi ui-dim ili ui-ink-soft za sitne informativne oznake i ui-gold za fokus.
 
 ' REQ-SW-594: rucna geografija
 class FixedGeography594 <<module>> {

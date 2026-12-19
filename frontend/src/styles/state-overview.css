@@ -43,11 +43,12 @@
 /* Novac ovog obracuna */
 .so-equation { display: grid; grid-template-columns: repeat(7, auto); align-items: end; justify-content: space-between; gap: 6px; }
 .so-equation span { display: grid; gap: 2px; }
-.so-equation small { color: var(--ui-muted); font: 10px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.12em; }
+.so-equation small { color: var(--ui-dim); font: 10px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.12em; }
 .so-equation b { font: 600 1.05rem var(--ui-font-display); color: var(--ui-ink); white-space: nowrap; }
-.so-equation i { color: var(--ui-muted); font: 600 1.1rem var(--ui-font-display); font-style: normal; padding-bottom: 1px; }
+.so-equation i { color: var(--ui-dim); font: 600 1.1rem var(--ui-font-display); font-style: normal; padding-bottom: 1px; }
 .so-equation .is-in b { color: var(--ui-green); }
 .so-equation .is-out b { color: var(--ui-red); }
+.so-equation .is-result small { color: var(--ui-ink-soft); }
 .so-equation .is-result { padding: 4px 8px; border: 1px solid var(--ui-line-strong); background: var(--ui-gold-soft); }
 .so-equation .is-result b { color: var(--ui-gold); font-size: 1.25rem; }
 .so-equation .is-result.is-negative { border-color: var(--ui-red); background: var(--ui-red-soft); }
@@ -109,7 +110,7 @@
 .so-war-front { grid-area: front; font: 600 0.95rem var(--ui-font-display); }
 .so-war-meta { grid-area: meta; color: var(--ui-dim); font: 11px var(--ui-font-mono); }
 .so-relation { display: grid; grid-template-columns: 116px minmax(0, 1fr) 90px 40px; align-items: center; gap: 8px; font-size: 0.88rem; }
-.so-relation-label { color: var(--ui-muted); font: 10px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.12em; }
+.so-relation-label { color: var(--ui-dim); font: 10px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.12em; }
 .so-relation-name { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .so-relation-name i { width: 10px; height: 10px; flex: none; }
 .so-relation-track { position: relative; height: 6px; background: linear-gradient(90deg, var(--ui-red), var(--ui-muted) 50%, var(--ui-green)); }

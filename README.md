@@ -112,7 +112,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Okvir "Moje drzave" (REQ-SW-621): zaglavlje u boji drzave sa riznicom (trend prema proslom potezu), budzetom poslije
   obracuna, teritorijom i gradovima, prekidacem mojih drzava; lijeva navigacija sekcija u grupama Komanda / Drzava /
   Teritorija / Sila sa bedzevima i upozorenjima i novcem uvijek na vidiku. Precice: [ ] prethodna/sljedeca sekcija,
-  Alt+1..9 direktno.
+  Alt+1..9 direktno. Sekundarne oznake i tastaturni fokus imaju jači kontrast u Standardnoj i Roza temi.
 - Pregled "Moje drzave" (REQ-SW-622): komandni pult poteza - jedna lista "Odluke i upozorenja" (hitno prvo, svaka
   stavka sa jednom akcijom), "Novac ovog obracuna" (budzet + stize - placa se = poslije, trake po kategoriji), pet
   pokazatelja sa trendom i linijom posljednjih poteza, mini mapa moje teritorije i ratovi i odnosi.
