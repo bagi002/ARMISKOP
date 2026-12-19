@@ -3,6 +3,7 @@ import { formatStrength, postColor, postIcon, postShortLabel } from './governmen
 import { RIGHTS_ANSWER_KIND, describeRightsAnswer } from '../../../shared/confederation/index.js';
 import { describeChangeActor, describeChangeLine } from './mandateUi.js';
 import { OFFER_ANSWER_KIND, describeOfferAnswer } from '../../../shared/diplomacy/index.js';
+import { MINISTER_RETIRED_KIND, describeMinisterRetirement } from '../../../shared/government/ministerRetirementPolicy.js';
 
 // Vlada "Moje drzave" (REQ-SW-624): kartice kabineta, kartice odluka koje cekaju premijera,
 // vremenska linija resora i poredjenje kandidata. Sve funkcije su ciste (bez Reacta).
@@ -32,9 +33,19 @@ function applyReshuffleDraft(cabinet, draft) {
   const mark = (seat) => {
     const candidate = draft[seat.key];
     if (!candidate) return seat;
-    return { ...seat, name: candidate.fullName, initials: initialsOf(candidate), control: { tone: 'gold', label: 'Nacrt' } };
+    return {
+      ...seat, name: candidate.fullName, initials: initialsOf(candidate), control: { tone: 'gold', label: 'Nacrt' },
+      retirement: seatRetirement(candidate)
+    };
   };
   return { ...cabinet, ministers: cabinet.ministers.map(mark) };
+}
+
+// Ministar blizu penzije (REQ-SW-1183): oznaka na kartici mjesta.
+function seatRetirement(holder) {
+  const retirement = holder?.retirement;
+  if (!retirement?.warning) return null;
+  return { label: `Penzija za ${retirement.remainingTurns}`, text: retirement.text };
 }
 
 function seatEffect(post) {
@@ -60,6 +71,7 @@ function buildCabinetSeat(post, { managed = false, showControl = false } = {}) {
     competence: holder ? { percent: level * 10, text: `${level}/10` } : null,
     effect: seatEffect(post),
     weak: Boolean(post.contribution && !post.contribution.matching && !post.isPremier),
+    retirement: seatRetirement(holder),
     control: showControl ? (managed ? { label: 'AI vodi', tone: 'blue' } : { label: 'Igrac', tone: 'neutral' }) : null
   };
 }
@@ -92,6 +104,7 @@ function describeDeadline(expiresTurn, turnNumber) {
 }
 
 function describeConsequence(decision) {
+  if (decision.kind === MINISTER_RETIRED_KIND) return describeMinisterRetirement(decision.payload);
   if (decision.kind === RIGHTS_ANSWER_KIND) return describeRightsAnswer(decision.payload);
   if (decision.kind === OFFER_ANSWER_KIND) return describeOfferAnswer(decision.payload);
   return KIND_CONSEQUENCE[decision.kind] ?? DEFAULT_CONSEQUENCE;

@@ -17874,3 +17874,57 @@
     vlada", a kompaniju "njena uprava" (memberStanceUi, kinSupportUi, stateCommandUi, simulationMarketHistoryUi,
     confederationBudgetRequestUi, paneli sunarodnika, konfederacije i kompanija). GM alati zadržavaju oznake
     "Full AI" i "Ručno (GM)" (Issue #520).
+
+- id: REQ-SW-1180
+  name: Penzija ministra - pravilo vijeka ostaje 40 poteza, mijenja se samo obavještavanje
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #554 (iz #551 i #552). Ministar (i premijer) odlazi u penziju po istom pravilu kao svaki inženjer:
+    kad potez minus graduatedTurn dostigne ENGINEER_CAREER_TURNS = 40 (shared/education/engineerPolicy.js,
+    isEngineerRetiring). Vijek se ne mijenja. U potezu obrazovanja (applyTurnEducationMutations)
+    vacateRetiringPosts prazni funkcije penzionisanih i vraća spisak upražnjenih mjesta
+    { stateId, post, engineer } (prepareGovernmentTurn daje i stateByEngineerId), koji ide u depešu
+    (REQ-SW-1181). Zajednička pravila prikaza su u shared/government/ministerRetirementPolicy.js:
+    MINISTER_RETIRED_KIND = 'minister_retired', MINISTER_RETIREMENT_WARNING_TURNS = 3,
+    describeRetirementOutlook, buildMinisterRetirementSummary i describeMinisterRetirement.
+
+- id: REQ-SW-1181
+  name: Depeša o penziji ministra u tabu Vlada
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #554. Za svaku funkciju upražnjenu penzijom upisuje se depeša (simulation_pending_decisions,
+    kind minister_retired, post = upražnjena funkcija, option_key <post>.retirement) sa payloadom
+    { engineerId, fullName, post, postLabel, reason: 'penzija', careerTurns: 40, turn } i sažetkom
+    "Ime Prezime (Funkcija) je otišao u penziju." (ministerRetirementRepository.insertMinisterRetirementNotices).
+    Primalac je država igrača u Samostalnoj i Mrežnoj igri (player_id nije prazan); države koje vodi
+    vlada države bez igrača ne dobijaju depešu. U GM partijama (gm, gm_multiplayer, bez država bez igrača)
+    depešu dobija svaka država, pa GM obavještenje vidi u istom toku odluka. Depeša se pojavljuje među
+    odlukama koje čekaju premijera u tabu Vlada i u ladici depeša; kartica navodi ime, funkciju i razlog
+    ("dostigao je 40 poteza karijere; funkcija je upražnjena"), a jedina akcija je "Procitano"
+    (izvršilac vraća "Obavještenje pročitano."). Rok je kao kod ostalih depeša (resolvePendingExpiry).
+
+- id: REQ-SW-1182
+  name: Potezi do penzije kandidata i upozorenje pri imenovanju (API)
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #554. GET vlade države (getStateGovernmentRecord) za svakog kandidata, kandidata rekonstrukcije
+    i nosioca funkcije vraća retirement = { remainingTurns, warning, text } (describeRetirementOutlook,
+    preostalo = 40 - (potez - graduatedTurn)); warning je true kad je preostalo najviše 3 poteza.
+    POST imenovanja vraća vladu i appointment = { engineerId, post, remainingTurns, warning, text };
+    rekonstrukcija vraća appointments sa istim poljima za nove ministre. Imenovanje se ne zabranjuje,
+    samo se upozorava.
+
+- id: REQ-SW-1183
+  name: Prikaz penzije u izboru kandidata, resoru i kabinetu (UI)
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #554. U izboru kandidata (CandidatePicker) svaki red prikazuje "Do penzije: N poteza"; kad je
+    preostalo najviše 3 poteza red ističe upozorenje (zlatna boja, znak ⚠, "Odlazi u penziju za N poteza;
+    funkcija će uskoro ostati upražnjena."). Isti zapis (RetirementNote) prikazuje nosilac u panelu resora,
+    a izmjena u nacrtu rekonstrukcije prikazuje upozorenje za kandidata pred penzijom. Kartica mjesta u
+    kabinetu ministra pred penzijom nosi oznaku "Penzija za N". Poruka posle imenovanja dodaje upozorenje,
+    a poruka posle rekonstrukcije broj novih ministara pred penzijom.

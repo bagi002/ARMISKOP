@@ -2,8 +2,12 @@ import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useState } from 'react';
 import { INDEPENDENCE_VOTE_KIND, JOIN_VOTE_KIND, PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SECESSION_SPLIT_BONUS_PERCENT, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
 import { OFFER_ANSWER_KIND } from '../../../../shared/diplomacy/index.js';
+import { MINISTER_RETIRED_KIND } from '../../../../shared/government/ministerRetirementPolicy.js';
 import { GameButton } from '../ui';
 import RightsProposeActions from './RightsProposeActions';
+
+// Depese koje se samo procitaju (REQ-SW-664, REQ-SW-681, REQ-SW-1181).
+const READ_ONLY_KINDS = new Set([RIGHTS_ANSWER_KIND, OFFER_ANSWER_KIND, MINISTER_RETIRED_KIND]);
 
 function NumberField({ label, min, max, value, busy, onChange }) {
   return (
@@ -81,7 +85,7 @@ function PendingDecisionActions({ decision, busy, canEdit, onAnswer, onDefer = n
   if (!canEdit) return null;
   const deferButton = <DeferButton show={showDefer} busy={busy} onDefer={onDefer} />;
   if (decision.kind === 'independence_response') return <IndependenceActions busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
-  if (decision.kind === RIGHTS_ANSWER_KIND || decision.kind === OFFER_ANSWER_KIND) {
+  if (READ_ONLY_KINDS.has(decision.kind)) {
     return (
       <div className="gov-decision-actions">
         <div className="gov-decision-buttons">

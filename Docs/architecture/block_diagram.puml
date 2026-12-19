@@ -3976,4 +3976,16 @@ ArmyApi1130 --> WeaponApi1130 : export { ... } from
 ArmyApi1130 --> ArmyRequest1130
 WeaponApi1130 --> ArmyRequest1130
 SavedState1131 --> UrlState1131 : partija iz starije verzije
+
+' REQ-SW-1180..1183: depesa o penziji ministra i upozorenje pri imenovanju (#554)
+component "ministerRetirementPolicy (shared)\n(minister_retired, upozorenje <= 3 poteza;\nvijek ostaje ENGINEER_CAREER_TURNS = 40)" as RetirePolicy1180
+component "ministerRetirementRepository\n(depesa drzavi igraca / svakoj drzavi u GM)" as RetireNotice1181
+component "governmentReadService / governmentActionService\n(retirement kandidata i nosilaca, appointment)" as RetireApi1182
+component "CandidatePicker / MinisterSection / CabinetSeatCard /\nCabinetReshuffle (RetirementNote, Penzija za N)" as RetireUi1183
+GovTurn308 --> RetireNotice1181 : upraznjena mjesta penzijom
+RetireNotice1181 --> RetirePolicy1180
+RetireNotice1181 --> OfferAnswer681 : isti obrazac depese (simulation_pending_decisions)
+RetireApi1182 --> RetirePolicy1180
+RetireUi1183 --> RetireApi1182 : GET vlade, POST imenovanja
+OfferUi681 --> RetireNotice1181 : Procitano
 @enduml

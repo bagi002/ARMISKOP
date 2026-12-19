@@ -6,6 +6,12 @@ import {
   reshuffleGovernment
 } from '../api/simulationGovernmentApi';
 
+// Poruka o imenovanju sa upozorenjem o skoroj penziji (REQ-SW-1182).
+function describeAppointmentNotice(engineer, label, appointment) {
+  const base = `${engineer.fullName} je imenovan: ${label}.`;
+  return appointment?.warning ? `${base} ${appointment.text}` : base;
+}
+
 // Vlada drzave (REQ-SW-308): ucitavanje, imenovanje i razresenje sa porukom o ishodu.
 function useStateGovernment(simulationId, stateId) {
   const [record, setRecord] = useState(null);
@@ -30,9 +36,10 @@ function useStateGovernment(simulationId, stateId) {
     setBusy(true);
     setNotice('');
     try {
-      setRecord(await action());
+      const next = await action();
+      setRecord(next);
       setError('');
-      setNotice(message);
+      setNotice(typeof message === 'function' ? message(next) : message);
       return true;
     } catch (actionError) {
       setError(actionError.message);
@@ -50,11 +57,14 @@ function useStateGovernment(simulationId, stateId) {
     reload: load,
     reshuffle: (assignments) => run(
       () => reshuffleGovernment(simulationId, stateId, assignments),
-      'Potvrđen je novi sastav vlade.'
+      (next) => {
+        const retiring = (next?.appointments ?? []).filter(({ warning }) => warning).length;
+        return `Potvrđen je novi sastav vlade.${retiring ? ` Novih ministara pred penzijom (do 3 poteza): ${retiring}.` : ''}`;
+      }
     ),
     appoint: (post, engineer, label) => run(
       () => appointGovernmentMember(simulationId, stateId, post, engineer.id),
-      `${engineer.fullName} je imenovan: ${label}.`
+      (next) => describeAppointmentNotice(engineer, label, next?.appointment)
     ),
     dismiss: (post, label) => run(() => dismissGovernmentMember(simulationId, stateId, post), `Funkcija "${label}" je ispraznjena.`)
   };

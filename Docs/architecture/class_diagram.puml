@@ -14067,4 +14067,27 @@ class ChronicleArmedGroupsTemplates1161 <<module>> {
 }
 SimulationChronicleService238 --> ChronicleExileNews1160 : prije serija i upisa
 ChronicleTemplates241 --> ChronicleArmedGroupsTemplates1161
+' REQ-SW-1180..1183: depesa o penziji ministra i upozorenje pri imenovanju (#554)
+class MinisterRetirementPolicy1180 <<module shared/government>> {
+  +MINISTER_RETIRED_KIND = 'minister_retired'
+  +MINISTER_RETIREMENT_WARNING_TURNS = 3
+  +describeRetirementOutlook(graduatedTurn, turnNumber): { remainingTurns, warning, text }
+  +buildMinisterRetirementSummary(payload)
+  +describeMinisterRetirement(payload)
+}
+class MinisterRetirementRepository1181 <<repository>> {
+  +insertMinisterRetirementNotices(simulationId, turnNumber, vacated): number
+  -listRecipientStateIds(simulationId, stateIds): država igrača ili svaka u GM partiji
+}
+class RetirementNote1183 <<frontend>> {
+  +RetirementNote({ retirement })
+}
+TurnGovernment308 : +vacateRetiringPosts(retiring, postByEngineerId, stateByEngineerId): Vacated[]
+MinisterRetirementRepository1181 ..> MinisterRetirementPolicy1180
+MinisterRetirementRepository1181 ..> PendingDecisionRepository378 : insertPendingDecision
+CabinetDecisionExecutors681 ..> MinisterRetirementPolicy1180 : minister_retired -> pročitano
+GovernmentReadService308 ..> MinisterRetirementPolicy1180 : retirement kandidata i nosilaca
+GovernmentActionService308 ..> MinisterRetirementPolicy1180 : appointment / appointments
+PendingDecisionActions534 ..> MinisterRetirementPolicy1180 : Procitano
+RetirementNote1183 ..> MinisterRetirementPolicy1180
 @enduml

@@ -3,6 +3,7 @@ import { engineerPath } from '../../utils/educationUi';
 import { formatStrength, ministryColor, perkEffectText } from '../../utils/governmentUi';
 import { EngineerAvatar } from '../education/EducationBadges';
 import { GameButton, GamePanel } from '../ui';
+import RetirementNote from './RetirementNote';
 
 function ContributionText({ post }) {
   const { contribution, isPremier, coordination } = post;
@@ -38,6 +39,7 @@ function MinisterSection({ simulationId, post, canEdit, busy, onAppoint, onDismi
           <span className="gov-seat-competence"><span className="gov-seat-bar"><span style={{ width: `${level * 10}%` }} /></span><small>kompetencija</small></span>
           <small className="gov-perk-meaning">{holder.perkLabel}: {perkEffectText(holder)}</small>
           <small className="so-note">na funkciji od poteza {post.appointedTurn}</small>
+          <RetirementNote retirement={holder.retirement} />
         </div>
       </div>
       <span className="ui-eyebrow">Daje drzavi</span>
