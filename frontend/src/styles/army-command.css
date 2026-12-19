@@ -3,7 +3,8 @@
    panela) dolazi iz ui-variant-stab.css. Prostor sadržaja na 1366 px je oko 1130 x 704 px. */
 
 /* Spisak vojski */
-.army-list-page { display: grid; gap: var(--ui-space-3); }
+.army-list-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3); }
+.army-list-page > * { min-width: 0; }
 .army-list-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ui-space-3) var(--ui-space-4); }
 .army-list-title { display: grid; gap: 4px; min-width: 0; }
 .army-list-title .ui-title { margin: 0; font-size: clamp(1.6rem, 2.4vw, 2.2rem); }

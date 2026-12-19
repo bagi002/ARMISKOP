@@ -18057,6 +18057,16 @@
     koristi istu formu i detalj sa istim stanjima. Automatski izbor na kraju poteza, ocjena i rangiranje ponuda se
     ne mijenjaju.
 
+- id: REQ-SW-1234
+  name: Bez vodoravnog prelivanja ekrana Države, Gradovi i Vojske
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #607. Stranice sa dosijeom (.dossier-page) i spiskom vojski (.army-list-page) imaju jednu kolonu
+    minmax(0, 1fr) i djecu sa min-width 0, pa široka tabela skroluje u svom omotaču (.ui-table-wrap), a ne cijela
+    stranica. Akcije u zaglavlju Država (.states-hero-actions) i jednačina kartice „Sljedeći obračun“
+    (.so-equation) se prelamaju (flex-wrap). Važi za obje varijante i obje teme; test provjerava ova pravila.
+
 - id: REQ-SW-1203
   name: Podaci i radnje marketa pripadaju kupcu za kojeg su nastali
   status: In Review

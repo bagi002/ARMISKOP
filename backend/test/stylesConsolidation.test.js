@@ -82,3 +82,13 @@ test('LoadingState i ErrorState postoje u UI kitu', () => {
   assert.match(read('ui-kit-states.css'), /\.ui-loading\b/);
   assert.match(read('ui-kit-states.css'), /\.ui-error\b/);
 });
+
+test('ekrani Države, Gradovi i Vojske ne prelijevaju vodoravno (REQ-SW-1234)', () => {
+  assert.match(read('dossier.css'), /\.dossier-page \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(read('dossier.css'), /\.dossier-page > \* \{ min-width: 0; \}/);
+  assert.match(read('army-command.css'), /\.army-list-page \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(read('army-command.css'), /\.army-list-page > \* \{ min-width: 0; \}/);
+  assert.match(read('simulation-state-transfers.css'), /\.states-hero-actions \{[^}]*flex-wrap: wrap/);
+  assert.match(read('state-overview.css'), /\.so-equation \{[^}]*flex-wrap: wrap/);
+  assert.match(read('ui-kit-data.css'), /\.ui-table-wrap \{[^}]*overflow-x: auto/);
+});
