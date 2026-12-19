@@ -131,7 +131,7 @@ User -> HomePage: "Nastavi"
 HomePage -> Router: Navigacija ka /simulations/{id}
 Router -> Router: GameShell pamti id i mod poslije ucitavanja, samo SP ili obicni MP
 
-' REQ-SW-959: glavni meni u Atlasu, pregled posljednje partije i smanjeno kretanje (#482)
+' REQ-SW-959: glavni meni u Atlasu i pregled posljednje partije (#482, #625)
 HomePage -> HomePage: summarizeContinueState(lista, last-simulation-id): simulation, pausedCount, totalCount
 HomePage -> HomePage: resolveMenuBriefing(): loading | error | first | paused | ready
 alt greska liste
@@ -143,8 +143,8 @@ else samo GM partije
 else posljednja SP/MP partija
   HomePage --> User: Ime, mod, mapa, potez, datum, drzave; MP: Nastavljas kao <igrac> (readSeat) ili izbor pri ulasku
 end
-User -> HomePage: Podesavanja -> Kretanje: Smanjeno (i u meniju pauze)
-HomePage -> HomePage: applyMotionPreference(reduced): html[data-motion], localStorage armiskop.motion
+User -> HomePage: Podešavanja -> Boje: Standardne / Roza (i u meniju pauze)
+HomePage -> HomePage: applyVisualTheme(paleta)
 note over HomePage : REQ-SW-1192: tutorijal, knjiga u Ekonomiji i istaknuti grad zovu scrollToElement ->\nisMotionReduced() ? 'instant' : 'smooth', isti krajnji polozaj
 
 User -> HomePage: "Ucitaj partiju"
@@ -6847,7 +6847,7 @@ P1131 -> Shell1131 : stari link (?tab=education, ?view=income, /economy, /my-sta
 Shell1131 -> Url1131 : normalizacija
 Url1131 --> Shell1131 : Narod, Tok novca + prihodi, Gradovi, Moja drzava
 P1131 -> Css1132 : sistem trazi smanjeno kretanje
-Css1132 --> P1131 : bez animacija i prelaza u cijeloj igri (isto kao data-motion=reduced)
+Css1132 --> P1131 : bez animacija, prelaza i glatkog pomjeranja
 newpage Neutralne vijesti o naoružavanju vlade u egzilu (#546, REQ-SW-1160, REQ-SW-1161)
 participant "simulationChronicleService\ngenerateChronicleEdition" as Chron546
 participant "chronicleExileNews" as Exile546
@@ -6880,4 +6880,37 @@ Ui554 --> Player554 : "Do penzije: N poteza" / upozorenje kad je N <= 3
 Player554 -> Act554 : POST /government/appoint
 Act554 --> Ui554 : vlada + appointment { remainingTurns, warning, text }
 Ui554 --> Player554 : poruka o imenovanju sa upozorenjem
+
+newpage Komandni sto u Odnosima (#625, REQ-SW-1284, REQ-SW-1285)
+actor "Igrač ili pregledač modula" as Player625
+participant "/dev/ui" as Preview625
+participant "uiModules" as Modules625
+database "localStorage" as Store625
+participant "SimulationStatePage" as State625
+participant "GameShell" as GameShell625
+participant "StateRelationsTab / RelationsWorkspace" as Workspace625
+participant "GameModal / ConfirmProvider" as Modal625
+Player625 -> State625 : otvara tab=relations sa postojećim parametrima
+State625 -> Modules625 : useUiModule(relations)
+Modules625 --> State625 : Komandni sto ili postojeći prikaz
+State625 -> Workspace625 : ista ruta, zapis države i dozvole
+alt Komandni sto
+  State625 -> GameShell625 : usePublishDeskShell(true)
+  GameShell625 --> Player625 : gornja traka sa pet ulaza
+  State625 -> Workspace625 : StyleScope postavlja data-ui-style=komanda
+  Workspace625 --> Player625 : registar, dosije i meni Još
+  opt dijalog ili potvrda
+    Workspace625 -> Modal625 : stil preko UiStyleContext / zahtjeva za potvrdu
+    Modal625 --> Player625 : portal sa data-ui-style=komanda
+  end
+else postojeći prikaz
+  GameShell625 --> Player625 : postojeći okvir
+  Workspace625 --> Player625 : postojeći sadržaj Odnosa
+end
+opt povratak po modulu u razvoju
+  Player625 -> Preview625 : mijenja prikaz Odnosa
+  Preview625 -> Modules625 : setModuleView(relations, view)
+  Modules625 -> Store625 : armiskop.uiModules
+  note over State625, Workspace625 : Izbor prikaza ne mijenja adresu ni podatke.
+end
 @enduml

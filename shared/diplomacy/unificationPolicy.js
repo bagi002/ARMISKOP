@@ -4,16 +4,16 @@ const UNIFICATION_OFFER_TURNS = 2;
 
 // host / absorbed: { id, isUnEntity, isConfederation, confederationId, nationalityId, inWar, territoryKm2 }
 function resolveUnificationBlocker({ host, absorbed, relation, atWar }) {
-  if (!host || !absorbed || host.isUnEntity || absorbed.isUnEntity) return 'Obje strane moraju biti postojece drzave.';
-  if (host.id === absorbed.id) return 'Drzava se ne moze ujediniti sama sa sobom.';
-  if (host.isConfederation || absorbed.isConfederation) return 'Konfederacija se ne moze ujediniti sa drugom drzavom.';
+  if (!host || !absorbed || host.isUnEntity || absorbed.isUnEntity) return 'Obje strane moraju biti postojeće države.';
+  if (host.id === absorbed.id) return 'Država se ne može ujediniti sama sa sobom.';
+  if (host.isConfederation || absorbed.isConfederation) return 'Konfederacija se ne može ujediniti sa drugom državom.';
   if (host.confederationId || absorbed.confederationId) {
-    return 'Clanica konfederacije mora prvo steci nezavisnost prije ujedinjenja.';
+    return 'Članica konfederacije mora prvo steći nezavisnost prije ujedinjenja.';
   }
-  if (!host.nationalityId || host.nationalityId !== absorbed.nationalityId) return 'Drzave nemaju istu titularnu nacionalnost.';
-  if (atWar) return 'Drzave ratuju jedna protiv druge.';
-  if (absorbed.inWar) return 'Drzava koja se pripaja mora prvo zavrsiti svoje ratove.';
-  if (!(host.territoryKm2 > 0)) return 'Domacin mora imati teritoriju.';
+  if (!host.nationalityId || host.nationalityId !== absorbed.nationalityId) return 'Države nemaju istu titularnu nacionalnost.';
+  if (atWar) return 'Države ratuju jedna protiv druge.';
+  if (absorbed.inWar) return 'Država koja se pripaja mora prvo završiti svoje ratove.';
+  if (!(host.territoryKm2 > 0)) return 'Domaćin mora imati teritoriju.';
   if (!(Number(relation) >= UNIFICATION_MIN_RELATION)) return `Odnos mora biti najmanje +${UNIFICATION_MIN_RELATION} (sada ${Math.round(Number(relation) || 0)}).`;
   return null;
 }

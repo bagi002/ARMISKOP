@@ -3828,10 +3828,10 @@ component "mapReturnContext" as MapReturn957
 ArmyHead957 ..> MapReturn957 : resolveMapReturnPath (#456)
 ArmyStructure957 ..> ArmyHead957 : ?view=structure&node= (i sa mape, REQ-SW-955)
 
-' REQ-SW-959: glavni meni u Atlasu i smanjeno kretanje (#482)
-component "mainMenuBriefing + settingsMenuUi + motionPreference\n(stanje desnog panela: greska / prva partija / samo GM / posljednja SP-MP;\nTema i Kretanje u Podesavanjima; html[data-motion])" as MenuUi959
+' REQ-SW-959: glavni meni u Atlasu i podešavanja (#482, #625)
+component "mainMenuBriefing + settingsMenuUi\n(stanje desnog panela: greska / prva partija / samo GM / posljednja SP-MP;\npaleta boja i prečice u Podešavanjima)" as MenuUi959
 HomePage569 --> MenuUi959
-MenuUi959 --> UiTokens571 : data-motion gasi animacije
+MenuUi959 --> UiTokens571 : paleta Standardne / Roza
 component "scrollToElement\n(pomjeranje iz koda: glatko ili odmah; REQ-SW-1192)" as Scroll1192
 Scroll1192 --> MenuUi959 : isMotionReduced
 
@@ -4042,7 +4042,7 @@ component "armyWeaponStackApi.js\n(prebacivanje, modernizacija, povlacenje, pred
 component "armyApiRequest.js\n(API_BASE_URL, parseApiResponse, postArmyAction)" as ArmyRequest1130
 component "continueSimulationUi + tutorialProgressUi\n(stari i ostecen zapis u localStorage -> vazeca vrijednost)" as SavedState1131
 component "resolveActiveSection / resolveEconomyView / resolveUnTab / ...\n(stari ?tab= i ?view= -> vazeci prikaz)" as UrlState1131
-component "ui-tokens.css\n(prefers-reduced-motion i data-motion=reduced za sve elemente)" as Motion1132
+component "ui-tokens.css\n(sistemski prefers-reduced-motion za sve elemente)" as Motion1132
 component "memberStanceUi / kinSupportUi / stateCommandUi\n(Vlada drzave umjesto AI u Samostalnoj i Mreznoj igri)" as Copy1133
 ArmyApi1130 --> WeaponApi1130 : export { ... } from
 ArmyApi1130 --> ArmyRequest1130
@@ -4060,4 +4060,23 @@ RetireNotice1181 --> OfferAnswer681 : isti obrazac depese (simulation_pending_de
 RetireApi1182 --> RetirePolicy1180
 RetireUi1183 --> RetireApi1182 : GET vlade, POST imenovanja
 OfferUi681 --> RetireNotice1181 : Procitano
+
+' REQ-SW-1283..1285: osnove Komandnog stola (#625)
+component "Izbor modula\nUI_MODULES / useUiModule" as DeskModules625
+component "Odnosi\nSimulationStatePage / StateRelationsTab" as DeskState625
+component "StyleScope / UiStyleContext\n[data-ui-style=komanda]" as DeskScope625
+component "Okvir partije\nGameShell / DeskNav" as DeskShell625
+component "Portali\nGameModal, potvrde, Depeše, pauza i obračun" as DeskPortals625
+component "Registar, dosije i radni obrazac" as DeskParts625
+component "ks-*.css / ui-fonts.css\nStandardne, Roza i lokalni fontovi" as DeskAssets625
+database "localStorage\narmiskop.uiModules" as DeskStorage625
+UiKitPage571 --> DeskModules625 : razvojni izbor prikaza
+DeskModules625 --> DeskStorage625 : pamti izbor po modulu
+DeskState625 --> DeskModules625 : čita izbor za Odnose
+DeskState625 --> DeskShell625 : usePublishDeskShell
+DeskState625 --> DeskScope625
+DeskState625 --> DeskParts625
+DeskShell625 --> DeskScope625 : stil okvira
+DeskScope625 --> DeskPortals625 : kontekst ili zahtjev za potvrdu
+DeskScope625 --> DeskAssets625 : tokeni unutar opsega
 @enduml

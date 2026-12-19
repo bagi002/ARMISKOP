@@ -1,0 +1,122 @@
+/* Komandni sto: gornja traka partije sa pet ulaza (REQ-SW-1285). Važi samo dok je otvoren ekran u novom stilu. */
+.gs-root.is-desk .gs-body { grid-template-columns: minmax(0, 1fr); }
+.ks-hud.gs-hud {
+  gap: 14px;
+  padding: 0 14px 0 18px;
+  border-bottom: 1px solid var(--ks-crna);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-okvir));
+  box-shadow: inset 0 1px var(--ks-sjaj-ivice), 0 6px 18px var(--ks-sjena);
+  font-size: 16px;
+  line-height: 1.35;
+}
+.ks-hud .gs-hud-title { flex: 0 1 auto; align-content: center; min-width: 6rem; max-width: 17rem; }
+.ks-hud .gs-hud-title strong { font: 700 25px/1.08 var(--ks-naslovi); }
+.ks-hud .gs-slot-label { font-size: 14px; }
+.ks-hud-who { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.ks-hud-who::before { content: '·'; }
+
+.ks-nav { display: flex; flex: none; align-self: stretch; }
+.ks-nav-entry,
+.ks-nav-menu > .gs-popover-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border-radius: var(--ks-oblina);
+  color: var(--ks-tekst);
+  font: 600 21px/1 var(--ks-naslovi);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ks-nav > * { margin: 10px 0; }
+.ks-nav-menu { display: flex; }
+.ks-nav-menu .gs-caret path { stroke-width: 1.8; }
+:is(.ks-nav-entry, .ks-nav-menu > .gs-popover-trigger):hover,
+.ks-nav-menu > .gs-popover-trigger[aria-expanded='true'] { background: var(--ks-plocha); }
+:is(.ks-nav-entry[aria-current], .ks-nav-menu.is-active > .gs-popover-trigger) {
+  background: var(--ks-udubljeno);
+  box-shadow: inset 0 2px 6px var(--ks-sjena), inset 0 -3px var(--ks-akcija), 0 1px var(--ks-sjaj-ivice);
+}
+
+.ks-hud .gs-hud-stats { margin-left: auto; }
+.ks-hud .gs-hud-stat { padding: 0 11px; border-left-color: var(--ks-linija); }
+.ks-hud .gs-hud-stat strong { font-size: 16px; font-weight: 650; }
+.ks-treasury-change { font-weight: 600; }
+
+.ks-hud .gs-hud-actions { gap: 8px; margin-left: 0; }
+.ks-hud :is(.gs-dispatch-button, .gs-pause-button).ui-button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 10px; font-size: 16px; font-weight: 500; }
+.ks-hud .gs-dispatch-button.has-items { border-color: var(--ks-ivica); color: var(--ks-tekst); }
+.ks-hud .gs-dispatch-count { min-width: 0; height: auto; padding: 0; background: none; color: var(--ks-tekst); font: 700 16px/1 var(--ui-font-body); }
+.ks-hud .ui-shortcut { display: none; }
+.ks-hud .gs-turn { min-width: 0; }
+.ks-hud .gs-turn-button.ui-button { min-width: 0; min-height: 46px; padding: 0 26px 0 20px; font: 700 21px/1 var(--ks-naslovi); }
+.ks-hud .gs-turn-note { width: auto; max-width: 11rem; font-size: 15px; }
+
+/* Spisak ispod ulaza, imena države i "Još": uzdignuta ploča sa jasnim izborom. */
+[data-ui-style='komanda'] .gs-popover {
+  top: calc(100% + 4px);
+  gap: 4px;
+  min-width: 13.5rem;
+  padding: 6px;
+  border: 1px solid var(--ks-ivica);
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha-vrh) 90px);
+  box-shadow: inset 0 1px var(--ks-sjaj-ivice), 0 18px 44px var(--ks-zastor);
+  z-index: 5;
+}
+[data-ui-style='komanda'] .gs-popover-title { padding: 8px 10px 2px; color: var(--ks-tih); font: 600 14px/1.2 var(--ui-font-body); }
+[data-ui-style='komanda'] .gs-popover-list :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: var(--ks-oblina);
+  background: none;
+  color: var(--ks-tekst);
+  font: 16px/1.25 var(--ui-font-body);
+  text-align: left;
+  cursor: pointer;
+}
+[data-ui-style='komanda'] .gs-popover-list :is(a, button):hover { background: var(--ks-plocha); }
+[data-ui-style='komanda'] .gs-popover-list :is(a, button):focus-visible { outline-offset: -2px; }
+[data-ui-style='komanda'] .gs-popover-list [aria-current] { background: var(--ks-udubljeno); box-shadow: inset 3px 0 var(--ks-akcija), var(--ks-dubina-udubljeno); }
+[data-ui-style='komanda'] .gs-popover-name { font-weight: 500; }
+[data-ui-style='komanda'] .gs-popover-value { color: var(--ks-tekst); }
+[data-ui-style='komanda'] .gs-popover-list kbd { color: var(--ks-tih); font: 14px var(--ui-font-body); }
+
+/* Depeše i pauza pripadaju okviru, pa dijele njegove slojeve. */
+[data-ui-style='komanda'].gs-dispatch-drawer {
+  border-left: 1px solid var(--ks-crna);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
+  box-shadow: inset 1px 0 var(--ks-sjaj-ivice), -14px 0 34px var(--ks-sjena);
+  font-size: 16px;
+}
+[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-head .ui-eyebrow { display: none; }
+[data-ui-style='komanda'].gs-dispatch-drawer .ui-title { margin: 0; font-size: 32px; line-height: 1.05; }
+[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list button { gap: 3px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha)); box-shadow: var(--ks-dubina-dugme); color: var(--ks-tekst); font: 16px/1.3 var(--ui-font-body); }
+[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list button:is(:hover, :focus-visible) { transform: none; border-color: var(--ks-tekst); }
+[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list span { color: var(--ks-tih); font: 15px/1.35 var(--ui-font-body); }
+
+/* Uvećanje 125% i 150% na 1366 px: prvo natpisi dugmadi, pa meni u svoj red. Ništa se ne sakriva bez zamjene. */
+@media (max-width: 1240px) {
+  :root:has(.gs-root.is-desk) { --gs-hud-height: 64px; }
+  .ks-hud.gs-hud { flex-wrap: nowrap; gap: 10px; padding-inline: 12px; }
+  .ks-hud.gs-hud::after { content: none; }
+  .ks-hud .gs-hud-title { order: 0; flex: 0 1 auto; min-width: 5rem; max-width: 11rem; }
+  .ks-hud .gs-hud-actions { order: 0; }
+  .ks-nav-entry, .ks-nav-menu > .gs-popover-trigger { padding-inline: 8px; font-size: 20px; }
+  .ks-hud :is(.gs-dispatch-button, .gs-pause-button) > span:not(.gs-dispatch-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ks-hud .gs-turn-button.ui-button { padding: 0 20px 0 14px; }
+}
+@media (max-width: 1020px) {
+  :root:has(.gs-root.is-desk) { --gs-hud-height: 100px; }
+  .ks-hud.gs-hud { flex-wrap: wrap; align-content: stretch; gap: 0 10px; }
+  .ks-hud .gs-hud-title { flex: 1 1 8rem; max-width: none; height: 60px; }
+  .ks-hud .gs-hud-title strong { font-size: 22px; }
+  .ks-hud .gs-hud-stats { margin-left: 0; }
+  .ks-nav { order: 2; flex: 0 0 100%; height: 40px; }
+  .ks-nav > * { margin: 0 0 6px; }
+}

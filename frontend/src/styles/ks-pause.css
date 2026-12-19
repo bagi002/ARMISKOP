@@ -1,0 +1,46 @@
+/* Komandni sto: pauza, podešavanja i podrška na ploči (REQ-SW-1285). Stavke i tastatura su iste kao u glavnom meniju. */
+[data-ui-style='komanda'].gs-pause { padding: 0 0 0 clamp(1rem, 5vw, 6rem); background: var(--ks-zastor); backdrop-filter: none; }
+[data-ui-style='komanda'] .gs-pause-panel {
+  width: min(460px, 100%);
+  max-height: calc(100dvh - 32px);
+  padding: 22px 20px 20px;
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
+  box-shadow: var(--ks-dubina-plocha);
+  overflow: hidden auto;
+}
+[data-ui-style='komanda'] .gs-pause-panel.is-support { width: min(620px, 100%); }
+[data-ui-style='komanda'] .gs-pause-panel :is(.gs-pause-title, .mm-screen-head h2) { margin: 2px 0 14px; color: var(--ks-tekst); font: 700 40px/1.05 var(--ks-naslovi); letter-spacing: -0.012em; text-shadow: none; }
+[data-ui-style='komanda'] .gs-pause-panel .mm-list { gap: 6px; }
+[data-ui-style='komanda'] .gs-pause-panel .mm-item {
+  min-height: 50px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--ks-oblina);
+  background: none;
+  color: var(--ks-tekst);
+  font: 600 25px/1.15 var(--ks-naslovi);
+  letter-spacing: 0;
+  text-transform: none;
+  text-shadow: none;
+  transform: none;
+}
+[data-ui-style='komanda'] .gs-pause-panel .mm-item.is-selected { border-color: var(--ks-crna); background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha-vrh)); box-shadow: inset 4px 0 var(--ks-akcija), var(--ks-dubina-dugme); }
+[data-ui-style='komanda'] .gs-pause-panel .mm-item-marker { display: none; }
+[data-ui-style='komanda'] .gs-pause-panel .mm-item-label { font: inherit; letter-spacing: 0; text-transform: none; }
+[data-ui-style='komanda'] .gs-pause-panel .mm-item-detail { color: var(--ks-tekst); font: 15px/1.3 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+
+/* Obračun i prelaz poteza na istoj ploči. */
+[data-ui-style='komanda'] :is(.gs-turn-transition-card, .gs-turn-processing-card) {
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
+  box-shadow: var(--ks-dubina-plocha);
+}
+[data-ui-style='komanda'] .gs-turn-transition-card :is(li, small) { font: 16px/1.4 var(--ui-font-body); }
+
+/* Odluka iz depeše: čitljive veličine umjesto sitnih mono natpisa. */
+[data-ui-style='komanda'] .dispatch-dossier-meta dt { font: 14px/1.3 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+[data-ui-style='komanda'] :is(.dispatch-dossier-meta dd, .dispatch-dossier-option, .dispatch-dossier-consequence) { color: var(--ks-tekst); font: 16px/1.45 var(--ui-font-body); }
+[data-ui-style='komanda'] .ui-mono-note { font: 14px/1.3 var(--ui-font-body); }

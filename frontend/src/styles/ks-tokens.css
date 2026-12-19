@@ -1,0 +1,136 @@
+/* Stil "Komandni sto" (REQ-SW-1284, Docs/stil/komandni-sto.md). Važi samo unutar elementa sa data-ui-style='komanda':
+   okvira modula i njegovih dijaloga iz portala. Imena prate vodič uz prefiks --ks-. Boje modula upisuju se samo ovdje. */
+[data-ui-style='komanda'] {
+  --ks-dno: #0f100d;
+  --ks-dno-svjetlo: #3d3c2e;
+  --ks-udubljeno: #151612;
+  --ks-okvir: #191a16;
+  --ks-plocha: #2a2b25;
+  --ks-plocha-vrh: #3c3d33;
+  --ks-uzdignuto: #4d4e41;
+  --ks-tekst: #f8f2e0;
+  --ks-tih: #c6c2ae;
+  --ks-linija: #44453a;
+  --ks-ivica: #8f8c76;
+  --ks-akcija: #f09a35;
+  --ks-akcija-jaca: #ffbd68;
+  --ks-akcija-dno: #c97315;
+  --ks-na-akciji: #1c1105;
+  --ks-los: #ff8468;
+  --ks-paznja: #ffcb5c;
+  --ks-dobar: #86d4c0;
+  --ks-fokus: #a9e6f5;
+  --ks-kasa-vojska: #e5623f;
+  --ks-kasa-obrazovanje: #e7b94b;
+  --ks-kasa-industrija: #58ab92;
+  --ks-kasa-infrastruktura: #7f9fcb;
+  --ks-kasa-spoljne: #c08db5;
+
+  --ks-crna: #000000;
+  --ks-mreza: rgba(255, 240, 200, 0.045);
+  --ks-sjaj-ivice: rgba(255, 246, 214, 0.2);
+  --ks-sjaj-dugmeta: rgba(255, 255, 255, 0.55);
+  --ks-sjaj-zetona: rgba(255, 255, 255, 0.14);
+  --ks-sjaj-zaglavlja: rgba(255, 255, 255, 0.1);
+  --ks-sjaj-trake: rgba(255, 255, 255, 0.42);
+  --ks-sjena-uzorka: rgba(0, 0, 0, 0.28);
+  --ks-red-paran: rgba(255, 255, 255, 0.028);
+  --ks-zastor: rgba(8, 8, 6, 0.74);
+  --ks-sjena: rgba(0, 0, 0, 0.5);
+
+  --ks-oblina: 3px;
+  --ks-naslovi: 'Barlow Condensed', 'Source Sans 3', sans-serif;
+  --ks-dubina-plocha: inset 0 1px var(--ks-sjaj-ivice), 0 2px 3px var(--ks-sjena), 0 14px 34px var(--ks-sjena);
+  --ks-dubina-dugme: inset 0 1px var(--ks-sjaj-ivice), 0 2px 5px var(--ks-sjena);
+  --ks-dubina-udubljeno: inset 0 2px 5px var(--ks-sjena), 0 1px var(--ks-sjaj-ivice);
+
+  /* Most: postojeće komponente unutar modula čitaju --ui-*, pa nijedna stara boja ne ulazi u novi ekran. */
+  --ui-bg: var(--ks-udubljeno);
+  --ui-bg-rgb: 21 22 18;
+  --ui-bg-raised: var(--ks-okvir);
+  --ui-panel: var(--ks-plocha);
+  --ui-surface: var(--ks-plocha);
+  --ui-surface-raised: var(--ks-udubljeno);
+  --ui-surface-selected: var(--ks-uzdignuto);
+  --ui-overlay: var(--ks-zastor);
+  --ui-shadow: var(--ks-sjena);
+  --ui-ink: var(--ks-tekst);
+  --ui-ink-soft: var(--ks-tekst);
+  --ui-dim: var(--ks-tih);
+  --ui-muted: var(--ks-tih);
+  --ui-gold: var(--ks-paznja);
+  --ui-gold-soft: color-mix(in srgb, var(--ks-paznja) 14%, transparent);
+  --ui-gold-bright: var(--ks-akcija-jaca);
+  --ui-gold-pale: var(--ks-tekst);
+  --ui-gold-deep: var(--ks-akcija-dno);
+  --ui-amber: var(--ks-paznja);
+  --ui-umber: var(--ks-linija);
+  --ui-green: var(--ks-dobar);
+  --ui-green-soft: color-mix(in srgb, var(--ks-dobar) 14%, transparent);
+  --ui-green-mid: var(--ks-dobar);
+  --ui-green-deep: #2f6f62;
+  --ui-moss: #6a6950;
+  --ui-forest: var(--ks-linija);
+  --ui-red: var(--ks-los);
+  --ui-red-soft: color-mix(in srgb, var(--ks-los) 14%, transparent);
+  --ui-red-bright: var(--ks-los);
+  --ui-red-deep: #8f3a28;
+  --ui-blush: var(--ks-los);
+  --ui-orange: var(--ks-akcija);
+  --ui-copper: var(--ks-akcija);
+  --ui-defender: var(--ks-akcija);
+  --ui-blue: var(--ks-fokus);
+  --ui-blue-soft: color-mix(in srgb, var(--ks-fokus) 14%, transparent);
+  --ui-blue-pale: var(--ks-fokus);
+  --ui-blue-deep: #2c5160;
+  --ui-steel: var(--ks-kasa-infrastruktura);
+  --ui-slate: var(--ks-tih);
+  --ui-cyan: var(--ks-fokus);
+  --ui-teal: var(--ks-kasa-industrija);
+  --ui-line: var(--ks-linija);
+  --ui-line-strong: var(--ks-ivica);
+  --ui-control-line: var(--ks-ivica);
+  --ui-glow: transparent;
+  --ui-primary: var(--ks-akcija);
+  --ui-primary-hover: var(--ks-akcija-jaca);
+  --ui-on-primary: var(--ks-na-akciji);
+  --ui-selection: var(--ks-akcija);
+  --ui-selection-soft: var(--ks-uzdignuto);
+  --ui-focus: var(--ks-fokus);
+  --ui-focus-on-primary: var(--ks-na-akciji);
+  --ui-status-good: var(--ks-dobar);
+  --ui-status-warn: var(--ks-paznja);
+  --ui-status-bad: var(--ks-los);
+  --ui-status-info: var(--ks-fokus);
+  --ui-font-display: var(--ks-naslovi);
+  --ui-title-weight: 700;
+  --ui-title-case: none;
+  --ui-title-tracking: 0;
+  --ui-chamfer: 0px;
+  --ui-map-grid: transparent;
+}
+
+/* Roza: iste uloge i ista svjetlina slojeva, u tonu tamne ruže. Kase, pažnja, dobro i fokus ostaju isti. */
+:root[data-theme='pink'] [data-ui-style='komanda'] {
+  --ks-dno: #120d10;
+  --ks-dno-svjetlo: #42303a;
+  --ks-udubljeno: #181115;
+  --ks-okvir: #1d151a;
+  --ks-plocha: #2f242a;
+  --ks-plocha-vrh: #42333c;
+  --ks-uzdignuto: #54434d;
+  --ks-tekst: #faedf0;
+  --ks-tih: #d2bec6;
+  --ks-linija: #4b3c45;
+  --ks-ivica: #9b858f;
+  --ks-akcija: #f293b4;
+  --ks-akcija-jaca: #ffbdd2;
+  --ks-akcija-dno: #cd668c;
+  --ks-na-akciji: #220a14;
+  --ks-los: #ff8a5c;
+  --ks-mreza: rgba(255, 214, 230, 0.045);
+  --ks-sjaj-ivice: rgba(255, 226, 238, 0.2);
+  --ks-zastor: rgba(11, 6, 9, 0.74);
+  --ui-bg-rgb: 24 17 21;
+  --ui-moss: #7a5569;
+}

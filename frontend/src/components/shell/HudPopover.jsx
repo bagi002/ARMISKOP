@@ -39,7 +39,7 @@ function HudPopover({ className = '', trigger, title, align = 'start', children,
         <svg className="gs-caret" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg>
       </button>
       <div id={panelId} className={`gs-popover align-${align}`} hidden={!isOpen}>
-        <h2 className="gs-popover-title">{title}</h2>
+        {title ? <h2 className="gs-popover-title">{title}</h2> : null}
         {children({ close: () => setOpen(false) })}
       </div>
     </div>

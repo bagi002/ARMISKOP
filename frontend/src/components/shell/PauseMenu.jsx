@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import MainMenuList from '../home/MainMenuList';
 import SettingsScreen from '../home/SettingsScreen';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import { useUiStyle } from '../../context/UiStyleContext';
 import useMenuKeyboard from '../../hooks/useMenuKeyboard';
 import usePauseFocus from '../../hooks/usePauseFocus';
 import { EMPTY_FEEDBACK } from '../../utils/feedbackUi';
@@ -12,7 +13,7 @@ const PAUSE_ITEMS = Object.freeze([
   { key: 'resume', label: 'Nastavi', detail: 'Povratak u partiju' },
   { key: 'tutorial', label: 'Tutorijal', detail: 'Obilazak HUD-a, Središta, navigacije i mape' },
   { key: 'support', label: 'Podrška', detail: 'Bug, unapređenje ili predlog' },
-  { key: 'settings', label: 'Podešavanja', detail: 'Tema, kretanje i prečice' },
+  { key: 'settings', label: 'Podešavanja', detail: 'Boje i prečice' },
   { key: 'seat', label: 'Promijeni igrača', detail: 'Napusti mjesto i izaberi drugog igrača' },
   { key: 'load', label: 'Učitaj partiju', detail: 'Sve sačuvane partije', to: '/simulations' },
   { key: 'menu', label: 'Glavni meni', detail: 'Izlazak iz partije', to: '/' }
@@ -57,7 +58,7 @@ function PauseMenu({ onResume, pageContext, onStartTutorial }) {
   }, []);
   const backToMain = useCallback(() => setScreen('main'), []);
   return (
-    <div className="gs-pause" role="dialog" aria-modal="true" aria-label="Pauza">
+    <div className="gs-pause" data-ui-style={useUiStyle() ?? undefined} role="dialog" aria-modal="true" aria-label="Pauza">
       <div ref={panelRef} className={`gs-pause-panel${screen === 'support' ? ' is-support' : ''}`}>
         <span className="ui-eyebrow">Partija je zaustavljena</span>
         {screen === 'main' ? (

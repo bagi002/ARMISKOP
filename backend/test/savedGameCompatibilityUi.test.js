@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { pickContinueSimulation, readLastSimulationId, summarizeContinueState } from '../../frontend/src/utils/continueSimulationUi.js';
 import { readProgress, shouldOfferTutorial } from '../../frontend/src/tutorial/tutorialProgressUi.js';
-import { normalizeMotion } from '../../frontend/src/utils/motionPreference.js';
+import { isMotionReduced } from '../../frontend/src/utils/motionPreference.js';
 import { resolveActiveSection } from '../../frontend/src/utils/stateSectionsUi.js';
 import { resolveEconomyView, resolveLedgerKind } from '../../frontend/src/utils/stateEconomyViewUi.js';
 import { resolveUnSection, resolveUnTab } from '../../frontend/src/utils/unNavigationUi.js';
@@ -56,9 +56,8 @@ test('tutorijal: oštećen zapis ili nepoznat status nudi tutorijal kao za novu 
   withStorage({ [key]: '{"status":"completed","stepId":null}' }, () => assert.equal(shouldOfferTutorial(4), false));
 });
 
-test('kretanje: nepoznata zapamćena vrijednost znači puno kretanje', () => {
-  assert.equal(normalizeMotion('reduced'), 'reduced');
-  for (const value of [null, '', 'none', 'REDUCED']) assert.equal(normalizeMotion(value), 'full');
+test('kretanje: stari zapis „Smanjeno“ više ne gasi animacije jer opcija ne postoji', () => {
+  withStorage({ 'armiskop.motion': 'reduced' }, () => assert.equal(isMotionReduced(), false));
 });
 
 test('stari ?tab= i ?view= parametri vode na novu sekciju ili podrazumijevani prikaz', () => {

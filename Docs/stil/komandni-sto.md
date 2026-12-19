@@ -1,19 +1,24 @@
 # Komandni sto: pravila izgleda igre
 
-Vlasnik je ovaj stil usvojio 19.12.2026. (#624). Svaki novi ili preuređeni ekran Samostalne i Mrežne igre radi se po ovom dokumentu. Zahtjevi su REQ-002 i REQ-SW-1283, a plan prelaska je #623.
+Vlasnik je ovaj stil usvojio 19.12.2026. (#624). Svaki novi ili preuređeni ekran Samostalne i Mrežne igre radi se po ovom dokumentu. Zahtjevi su REQ-002, REQ-SW-1283, REQ-SW-1284 i REQ-SW-1285, a plan prelaska je #623.
 
-**Živi primjer:** otvori [probne ekrane](../../reports/vizuelni-pravac/index.html) u pregledaču. Boje i slova su u [komanda.css](../../reports/vizuelni-pravac/stil/komanda.css), slojevi i sjenke u [dubina.css](../../reports/vizuelni-pravac/stil/dubina.css), simboli u [simboli.js](../../reports/vizuelni-pravac/skripte/simboli.js). Kad #625 prenese stil u `frontend/`, izvor vrijednosti postaje igra i ovdje treba promijeniti ove putanje.
+**Jedan stil.** Igra nema više tema. Igrač bira samo paletu boja: Standardne ili Roza. Izbor kretanja ne postoji; prelazi se gase samo sistemskim `prefers-reduced-motion`.
+
+**Živi primjer:** otvori [probne ekrane](../../reports/vizuelni-pravac/index.html) u pregledaču. Taj prikaz je donja granica izgleda: ekran u igri mora imati istu punoću i dubinu ili bolju.
+
+**U igri (izvor vrijednosti):** boje i slojevi su u [ks-tokens.css](../../frontend/src/styles/ks-tokens.css), ostali stilovi u `frontend/src/styles/ks-*.css`, komponente u [components/komanda](../../frontend/src/components/komanda/index.js), simboli u [komandaSymbols.js](../../frontend/src/utils/komandaSymbols.js). U kodu svaki token ima prefiks `--ks-` (`--dno` je `--ks-dno`). Sva stanja komponenti su na `/dev/ui`.
 
 Ekrani koji još nisu prešli zadržavaju varijante Atlas i Štab iz REQ-SW-951. Na jednom ekranu se stari i novi stil ne miješaju.
 
 ## Osnovna pravila
 
-1. **Ekran staje na 1366 × 768.** Stranica nema svoj skrol. Pomjera se samo lista kojoj podaci ne staju, a zaglavlje i glavna radnja ostaju vidljivi.
-2. **Prvo predmet koji traži odluku.** Rok, posljedica i glavna radnja su u prvom prikazu. Završeni poslovi idu u arhivu.
-3. **Svaki ekran ima raspored prema svom poslu.** Ne slažu se iste kartice jedna ispod druge.
-4. **Dubina ima značenje.** Udubljeno se čita, ploča drži cjelinu, izdignuto se pritiska ili je izabrano.
-5. **Izgled nije vezan za jednu mapu ili scenario.** Postojeće mape se ne preuređuju.
-6. **Isto za Samostalnu i Mrežnu igru.** Razlikuju se samo stanje igrača i dugme „Završi potez“ odnosno „Spreman za potez“.
+1. **Mjera je 1920 × 1080 preko cijelog ekrana.** Tako se igra igra. Veličine ispod su crtane za 1366 × 768, a na punom ekranu `ks-fullscreen.css` povećava okvir, ekran i dijaloge zajedno 1,2 puta. Ekran mora stati i na 1366 × 768. Stranica nema svoj skrol. Pomjera se samo lista kojoj podaci ne staju, a zaglavlje i glavna radnja ostaju vidljivi.
+2. **Ništa ne nestaje.** Svaki podatak i svaka radnja starog ekrana postoje i u novom. Mogu preći u dosije, meni „Još“ ili arhivu. Test poredi oba prikaza nad istim podacima (primjer: `uiModulesUi.test.js`).
+3. **Prvo predmet koji traži odluku.** Rok, posljedica i glavna radnja su u prvom prikazu. Završeni poslovi idu u arhivu.
+4. **Svaki ekran ima raspored prema svom poslu.** Ne slažu se iste kartice jedna ispod druge.
+5. **Dubina ima značenje.** Udubljeno se čita, ploča drži cjelinu, izdignuto se pritiska ili je izabrano.
+6. **Izgled nije vezan za jednu mapu ili scenario.** Postojeće mape se ne preuređuju.
+7. **Isto za Samostalnu i Mrežnu igru.** Razlikuju se samo stanje igrača i dugme „Završi potez“ odnosno „Spreman za potez“.
 
 ## Boje
 
@@ -34,6 +39,22 @@ Ekrani koji još nisu prešli zadržavaju varijante Atlas i Štab iz REQ-SW-951.
 | `--fokus` | `#a9e6f5` | samo tastaturni fokus |
 
 Kase uvijek nose istu boju: Vojska `#e5623f`, Obrazovanje `#e7b94b`, Industrija `#58ab92`, Infrastruktura `#7f9fcb`, Spoljne obaveze `#c08db5`.
+
+### Paleta Roza
+
+Uloge, kase, `--paznja`, `--dobar` i `--fokus` su isti. Mijenja se ovo:
+
+| Token | Vrijednost |
+| --- | --- |
+| `--dno`, `--dno-svjetlo` | `#120d10`, `#42303a` |
+| `--udubljeno`, `--okvir` | `#181115`, `#1d151a` |
+| `--plocha`, `--plocha-vrh`, `--uzdignuto` | `#2f242a`, `#42333c`, `#54434d` |
+| `--tekst`, `--tih` | `#faedf0`, `#d2bec6` |
+| `--linija`, `--ivica` | `#4b3c45`, `#9b858f` |
+| `--akcija`, `--akcija-jaca`, `--akcija-dno`, `--na-akciji` | `#f293b4`, `#ffbdd2`, `#cd668c`, `#220a14` |
+| `--los` | `#ff8a5c` |
+
+### Pravila
 
 - Narandžasta ima jednu glavnu radnju po ploči. Nije ukras.
 - `--los` ne stoji na `--uzdignuto` (kontrast je 3,53:1). U izabranom redu iznos u minusu dobija podlogu `--udubljeno`.
@@ -74,6 +95,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 
 ## Dijelovi
 
+- **Okvir prati ekran:** gornja traka, Depeše, pauza, obračun poteza i dijalozi koriste isti stil kao otvoreni ekran.
 - **Gornja traka (64 px):** partija, ulazi Središte, Mapa, Država, Vojska i Svijet, stanje kasa sa promjenom po potezu, Depeše, Pauza i kraj poteza. Druga traka (46 px) nosi odredišta izabranog ulaza.
 - **Glavno dugme:** narandžasto, donji desni ugao zasječen 12 px, visina najmanje 42 px. Ugao se crta na `::before`, da obris fokusa ostane cijel.
 - **Sporedno dugme:** `--uzdignuto` sa ivicom, bez zasječenog ugla. Opasna radnja mora u natpisu reći šta radi.
@@ -110,16 +132,20 @@ Piši kratko i konkretno, na ijekavici sa č, ć, š, ž i đ. Naslov kaže nala
 
 ## Provjera prije PR-a
 
-- [ ] 1366 × 768: nema skrola stranice, glavna radnja je vidljiva, i sa dugim imenima.
-- [ ] 1920 × 1080 i uvećanje 125%: nema vodoravnog pomjeranja.
+- [ ] 1920 × 1080 (glavna mjera) i 1366 × 768: nema skrola stranice, glavna radnja je vidljiva, i sa dugim imenima.
+- [ ] Uvećanje 125% i 150%: nema vodoravnog pomjeranja.
 - [ ] Popunjeno, prazno, učitavanje, greška i samo čitanje.
 - [ ] Samostalna i Mrežna igra.
+- [ ] Obje palete boja.
+- [ ] Svaki podatak i radnja starog ekrana postoje u novom.
 - [ ] Kontrast teksta najmanje 4,5:1, velikih naslova i ivica najmanje 3:1. Računa se nad najsvjetlijim dijelom ploče.
 - [ ] Tastatura: fokus je vidljiv, Esc zatvara meni i vraća fokus.
 - [ ] `prefers-reduced-motion` gasi prelaze.
 - [ ] Slike prije i poslije su u PR-u.
 
-## Još nije riješeno
+## Kako ekran prelazi na Komandni sto
 
-- Roza tema ostaje u igri, ali njene vrijednosti za ovaj stil još nisu određene (#625).
-- Na uvećanju 150% stranica se pomjera vodoravno 179 px (#625).
+1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).
+2. Na ekranu pozovi `useUiModule(ključ)`, sadržaj stavi u `StyleScope`, a okvir uključi sa `usePublishDeskShell`.
+3. Iskoristi postojeće učitavanje podataka i radnje. Mijenja se prikaz, ne pravila.
+4. Napiši test koji poredi stari i novi prikaz. Na `/dev/ui` ekran možeš vratiti na stari prikaz i uporediti ih.

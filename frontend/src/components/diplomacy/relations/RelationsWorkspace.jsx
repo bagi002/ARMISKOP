@@ -5,44 +5,18 @@ import useRelationsParams from '../../../hooks/useRelationsParams';
 import { stateNameMap } from '../../../utils/diplomacyUi';
 import { splitProposals } from '../../../utils/multiplayerOwnershipUi';
 import { buildAttention } from '../../../utils/relationsBriefUi';
-import KinSupportCard from '../../kin/KinSupportCard';
 import { GameButton, GameTabPanels, GameTabs } from '../../ui';
-import ConfederationOverviewPanel from '../confederation/ConfederationOverviewPanel';
-import MemberConfederationPanel from '../confederation/MemberConfederationPanel';
 import StateRelationsDirectory from '../StateRelationsDirectory';
-import RelationsArchive from './RelationsArchive';
 import RelationsAttention from './RelationsAttention';
 import RelationsBrief from './RelationsBrief';
-import RelationsEmbassies from './RelationsEmbassies';
+import RelationsDesk from './RelationsDesk';
+import RelationsPanel, { buildRelationsTabs } from './RelationsPanel';
 
-function buildTabs(record, canAct) {
-  return [
-    { key: 'states', label: 'Države' },
-    record.confederationMembership || record.confederationMembers
-      ? { key: 'confederation', label: record.confederationMembership ? 'Konfederacija' : 'Članice', badge: record.confederationMembership ? null : record.confederationMembers.members.length }
-      : null,
-    { key: 'embassies', label: 'Ambasade', badge: record.hostedEmbassies?.length || null, hint: 'Broj stranih ambasada u ovoj državi' },
-    canAct ? { key: 'kin', label: 'Sunarodnici' } : null,
-    { key: 'archive', label: 'Istorija' }
-  ].filter(Boolean);
-}
-
-// Raspored kartice Odnosi: stanje i sta ceka gore, ispod jedan tab odjednom (REQ-SW-680).
-function RelationsWorkspace({ simulationId, stateId, record, access, canAct, busy, handlers }) {
-  const { panel, update } = useRelationsParams();
-  const [params] = useSearchParams();
-  const returnTo = ministryReturnPath(params, simulationId);
+// Postojeći raspored kartice Odnosi: stanje i sta ceka gore, ispod jedan tab odjednom (REQ-SW-680).
+function RelationsClassic({ simulationId, stateId, view, canAct, busy, handlers }) {
+  const { record, names, context, attention, returnTo, panel, update, tabs } = view;
   const groupId = useId();
-  const names = useMemo(() => stateNameMap(record.states, record.formerStates), [record]);
-  const cityNames = useMemo(() => new Map((record.ultimatumOptions?.cities ?? []).map((city) => [city.id, city.name])), [record]);
-  const proposals = access.player ? splitProposals(access.status?.proposals ?? [], access.player.id).awaitingMe.length : 0;
-  const attention = buildAttention(stateId, record, { proposals, isOwn: canAct });
-  const tabs = buildTabs(record, canAct);
   const active = tabs.find((tab) => tab.key === panel)?.key ?? 'states';
-  const context = {
-    names, cityNames, access, busy, onAnswerOffer: handlers.answerOffer, onAnswerUnification: handlers.answerUnification
-  };
-
   return (
     <div className="sc-stack rel-page">
       {returnTo ? <div><GameButton to={returnTo}>Nazad na diplomatiju</GameButton></div> : null}
@@ -59,23 +33,29 @@ function RelationsWorkspace({ simulationId, stateId, record, access, canAct, bus
             awaiting={canAct ? record.awaiting : null} canAct={canAct} busy={busy}
             onAction={handlers.openForm} onCancelAlliance={handlers.cancelAlliance} />
         ) : null}
-        {active === 'confederation' && record.confederationMembership ? (
-          <MemberConfederationPanel simulationId={simulationId} stateId={stateId}
-            membership={record.confederationMembership} members={record.confederationMembers}
-            canAct={canAct} onChanged={handlers.reload} />
-        ) : null}
-        {active === 'confederation' && !record.confederationMembership ? (
-          <ConfederationOverviewPanel simulationId={simulationId} stateId={stateId} record={record.confederationMembers} />
-        ) : null}
-        {active === 'embassies' ? (
-          <RelationsEmbassies simulationId={simulationId} stateId={stateId} record={record} access={access} canAct={canAct}
-            onChanged={handlers.reload} />
-        ) : null}
-        {active === 'kin' ? <KinSupportCard simulationId={simulationId} stateId={stateId} /> : null}
-        {active === 'archive' ? <RelationsArchive record={record} names={names} cityNames={cityNames} access={access} /> : null}
+        <RelationsPanel panel={active} simulationId={simulationId} stateId={stateId} record={record} names={names}
+          cityNames={context.cityNames} access={context.access} canAct={canAct} onChanged={handlers.reload} />
       </GameTabPanels>
     </div>
   );
+}
+
+// Isti podaci, adresa i radnje za oba prikaza; `desk` bira Komandni sto (REQ-SW-1285).
+function RelationsWorkspace({ simulationId, stateId, record, access, canAct, busy, handlers, desk = false, dissolution = null }) {
+  const { panel, update } = useRelationsParams();
+  const [params] = useSearchParams();
+  const names = useMemo(() => stateNameMap(record.states, record.formerStates), [record]);
+  const cityNames = useMemo(() => new Map((record.ultimatumOptions?.cities ?? []).map((city) => [city.id, city.name])), [record]);
+  const proposals = access.player ? splitProposals(access.status?.proposals ?? [], access.player.id).awaitingMe.length : 0;
+  const view = {
+    record, names, panel, update,
+    attention: buildAttention(stateId, record, { proposals, isOwn: canAct }),
+    returnTo: ministryReturnPath(params, simulationId),
+    tabs: buildRelationsTabs(record, canAct),
+    context: { names, cityNames, access, busy, onAnswerOffer: handlers.answerOffer, onAnswerUnification: handlers.answerUnification }
+  };
+  const Layout = desk ? RelationsDesk : RelationsClassic;
+  return <Layout simulationId={simulationId} stateId={stateId} view={view} canAct={canAct} busy={busy} handlers={handlers} dissolution={dissolution} />;
 }
 
 export default RelationsWorkspace;

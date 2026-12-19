@@ -105,7 +105,7 @@ test('glavni panel: ugao i mreža dolaze iz Štaba i ne sijeku sam element', () 
 
 test('pregled komponenti prikazuje sva stanja i izbor varijante', () => {
   const showcase = (name) => loadFrontendModule(fileURLToPath(new URL(`components/ui/showcase/${name}.jsx`, SRC))).default;
-  const html = ['ShowcaseBasics', 'ShowcaseData', 'ShowcaseForms', 'ShowcaseStates', 'ShowcaseOverlays'].map((name) => render(showcase(name))).join('');
+  const html = ['ShowcaseBasics', 'ShowcaseData', 'ShowcaseForms', 'ShowcaseStates', 'ShowcaseOverlays', 'ShowcaseKomanda'].map((name) => render(showcase(name))).join('');
   for (const part of ['ui-main-panel', 'aria-busy="true"', 'disabled=""', 'is-sticky', 'aria-invalid="true"', 'ui-loading']) assert.ok(html.includes(part), part);
   assert.match(readFileSync(new URL('pages/UiKitPage.jsx', SRC), 'utf8'), /Varijanta: \{variant === 'stab' \? 'Štab' : 'Atlas'\}/);
 });
