@@ -5,7 +5,8 @@ import { holderKeySet } from './zoneTerritory.js';
 // Zona odgovornosti formacija (REQ-SW-1246): rekurzivna particija od vrha. Najvise jedinice jedne
 // drzave dijele sve celije koje ta drzava drzi; svaka formacija dijeli svoju zonu medju direktnom
 // djecom. Polozaj jedinice je njena celija, a formacije teziste celija njenih jedinica na mapi;
-// snaga je broj vojnika (ili ljudi). Dijete bez polozaja ne dobija zonu.
+// snaga je broj vojnika (ili ljudi). Dijete bez polozaja ne dobija zonu. Samostalni bataljon
+// (jedinica pored formacija istog roditelja) nema zonu (Issue #665).
 
 function childrenIndex(nodes) {
   const children = new Map();
@@ -43,7 +44,21 @@ function resolveStrength(node) {
   return soldiers > 0 ? soldiers : Number(node.personnel) || 0;
 }
 
-function splitAmong(grid, children, parentCells, members) {
+// Formacija iznad bataljona (holding sa nivoom >= 1 ili bez nivoa).
+function isZoneFormation(node) {
+  if (!node || node.type === 'unit') return false;
+  return node.level === null || node.level === undefined || Number(node.level) >= 1;
+}
+
+// Samostalni bataljon ne pokriva teritoriju kad su na istom nivou formacije (Issue #665);
+// bataljoni unutar brigade i dalje dijele njenu zonu medju sobom.
+function zoneMembers(members) {
+  const formations = members.filter(isZoneFormation);
+  return formations.length ? formations : members;
+}
+
+function splitAmong(grid, children, parentCells, allMembers) {
+  const members = zoneMembers(allMembers);
   const sources = members.map((node) => ({ id: node.id, weight: resolveStrength(node), ...resolvePosition(grid, children, node) }));
   return partitionCells(grid, parentCells, sources);
 }
@@ -91,4 +106,4 @@ function resolveResponsibilityZone({ grid, landCells, holderKeys, nodes, unitId,
   return cells;
 }
 
-export { buildStateZones, resolveResponsibilityZone };
+export { buildStateZones, isZoneFormation, resolveResponsibilityZone };

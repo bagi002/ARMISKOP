@@ -54,6 +54,7 @@ test('crtač zone ispunjava i ocrtava putanju, a bez zone ne crta', () => {
   assert.equal(calls.length, 0);
   paintResponsibilityZone(ctx, { path2d: {}, color: '#aa3322' }, 2);
   assert.deepEqual(calls.filter(([key]) => key === 'fill' || key === 'stroke').map(([key]) => key), ['fill', 'stroke', 'stroke']);
+  assert.match(ctx.fillStyle, /^rgba\(8, 12, 10, 0\.2\d\)$/, 'zona je blago zasjenčena');
 });
 
 test('panel izabrane jedinice prikazuje natpis zone', () => {
