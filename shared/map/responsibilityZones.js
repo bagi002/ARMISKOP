@@ -39,6 +39,17 @@ function resolvePosition(grid, children, node) {
   return count ? { x: sumX / count, y: sumY / count } : null;
 }
 
+// Celije svih jedinica u podstablu cvora: svaka jedinica mora biti u zoni svoje formacije (Issue #680).
+function collectUnitCells(children, node) {
+  const cells = [];
+  const visit = (entry) => {
+    if (hasCell(entry)) cells.push(Number(entry.cell));
+    (children.get(entry.id) ?? []).forEach(visit);
+  };
+  visit(node);
+  return cells;
+}
+
 function resolveStrength(node) {
   const soldiers = Number(node.soldiers) || 0;
   return soldiers > 0 ? soldiers : Number(node.personnel) || 0;
@@ -89,7 +100,9 @@ function zoneMembers(members) {
 
 function splitAmong(grid, children, parentCells, allMembers) {
   const members = zoneMembers(allMembers);
-  const sources = members.map((node) => ({ id: node.id, weight: resolveStrength(node), ...resolvePosition(grid, children, node) }));
+  const sources = members.map((node) => ({
+    id: node.id, weight: resolveStrength(node), cells: collectUnitCells(children, node), ...resolvePosition(grid, children, node)
+  }));
   return partitionCells(grid, parentCells, sources);
 }
 

@@ -8170,7 +8170,8 @@ class MapPick341 <<frontend>> {
 class UseCanvasMap341 <<frontend>>
 ' REQ-SW-1246: zona odgovornosti formacije
 class ZoneGrowth1246 <<shared>> {
-  +partitionCells(grid, cells, sources[{id, x, y, weight}]) : Map<id, cells>
+  +partitionCells(grid, cells, sources[{id, x, y, weight, cells}]) : Map<id, cells>
+  -placeSeeds: celije jedinica izvora, inace teziste (Issue #680)
 }
 class ZoneTerritory660 <<shared>> {
   +resolveZoneHolderIds(stateId, states) : Set clanica KF + KF
