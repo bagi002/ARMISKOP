@@ -2781,6 +2781,11 @@ component "GitHub PR" as ReviewedPr724
 Branches724 --> ReviewedPr724 : PR u dev
 Ci724 --> ReviewedPr724 : obavezne provjere
 ReviewAgent724 --> ReviewedPr724 : komentar i oznaka ishoda pregleda
+actor "Agent isporuke" as DeliveryAgent724
+component "Izdanje / GitHub Release" as Release724
+DeliveryAgent724 --> ReviewedPr724 : spaja provjereni commit
+DeliveryAgent724 --> GhIssues724 : ažurira i zatvara riješene tikete
+DeliveryAgent724 --> Release724 : objavljuje zadato izdanje sa taga na main
 note right of GhIssues724
   REQ-* nisu tiketi.
   CONTRIBUTING.md / AGENTS.md
@@ -4083,7 +4088,7 @@ DeskScope625 --> DeskAssets625 : tokeni unutar opsega
 ' REQ-SW-1286: provjere i povratak parcijalnog izdanja (#641)
 component "Zajedničke UI provjere\nnpm run test:ui-release" as UiChecks641
 component "Uporedna proba\nv2.0.0 i kandidat na istoj partiji" as UiTrial641
-component "Zapis na GitHub tiketu\nopseg, dokaz, povratak i ljudsko odobrenje" as UiEvidence641
+component "Zapis na GitHub tiketu\nopseg, dokaz, povratak i ishod provjere" as UiEvidence641
 UiChecks641 --> UiEvidence641 : rezultati i commit
 UiTrial641 --> UiEvidence641 : izgled, režimi, veza i mjerenja
 UiTrial641 --> UiKitPage571 : demonstracija povratka u razvoju

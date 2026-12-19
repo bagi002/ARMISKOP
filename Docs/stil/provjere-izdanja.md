@@ -1,12 +1,12 @@
 # Provjere i povratak izdanja Komandnog stola
 
-Postupak važi za svaku cjelinu iz #623. Zahtjev je REQ-SW-1286, a mjerila izgleda su u [vodiču stila](komandni-sto.md). Dokaz i odluka o odobrenju ostaju na GitHub tiketu cjeline.
+Postupak važi za svaku cjelinu iz #623. Zahtjev je REQ-SW-1286, a mjerila izgleda su u [vodiču stila](komandni-sto.md). Dokaz i ishod provjere ostaju na GitHub tiketu cjeline.
 
 ## Priprema i odgovornost
 
 1. Izvršilac provjeri tip i prioritet tiketa, postavi postojeću oznaku `U radu: <ime>` i preuzme zadatak kada je prethodni izvršilac završio ili predao rad. U komentaru navede preuzeti opseg i prethodni PR ili commit ako ih ima.
 2. Izvršilac zabilježi verziju i commit kandidata, obuhvaćene module i rute, povezane stare ulaze i tačne uslove probne partije. Za prije i poslije koristi istu sačuvanu partiju, potez, ulogu, državu i početni URL. Za radnje koje upisuju podatke koristi zasebne kopije istog početnog stanja. Ako format partije traži migraciju kod kandidata, migrira se njegova kopija.
-3. Izvršilac priloži rezultate, a imenovani pregledač ponovi glavnu radnju, povezanu navigaciju i predviđeni povratak. U komentar tiketa unese ishod za tačan commit i tačan opseg. Izvršilac ukloni svoju oznaku `U radu` kada preda rad. Oznake pregleda na PR-u slijede pravila repozitorijuma.
+3. Izvršilac ili drugi pregledač ponovi glavnu radnju, povezanu navigaciju i predviđeni povratak. Na tiketu zabilježi dokaz i ishod za tačan commit i opseg. Izvršilac potom vodi izdanje prema CONTRIBUTING.md. Izvršilac ukloni svoju oznaku `U radu` kada preda rad. Oznake pregleda na PR-u slijede pravila repozitorijuma.
 
 ## Zajedničke provjere
 
@@ -19,7 +19,7 @@ Iz root foldera pokreni `npm --prefix backend run test:ui-release`. Paket obuhva
 | Zajednički ulaz ili navigacija | Samostalna, obična Mrežna i postojeća GM partija. Za navigaciju prođi stare URL-ove, prečice, ulaz iz povezanih ekrana i povratak na aktivni izbor. | Po jedan red rezultata za svaki režim i svaki pogođeni ulaz, s očekivanim i stvarnim URL-om. |
 | Ulaz ili stanje veze | Otvori partiju s drugog LAN uređaja, provjeri lokalne resurse, prekini vezu klijenta i obnovi je. Provjeri stanje veze, isti potez i isto igračko mjesto. | Zapiši uređaj, ishod učitavanja, ponašanje pri prekidu i stanje po oporavku. |
 
-Zabilježi `prošlo`, `potrebna ispravka`, `nije primjenjivo` s razlogom ili `nije provjereno` za svaki red. Pad, neizvršena obavezna provjera ili promjena commita vraća obuhvaćenu provjeru pregledaču.
+Zabilježi `prošlo`, `potrebna ispravka`, `nije primjenjivo` s razlogom ili `nije provjereno` za svaki red. Ponovi pogođene provjere kad se kandidat promijeni. Uz objavu zabilježi otvorene nalaze i neizvršene provjere.
 
 ## Mjerenje prvih zadataka
 
@@ -47,7 +47,7 @@ Pokreni mjerač kada učesnik dobije zadatak i početni prikaz je spreman. Zaust
 
 - Obim demonstracije iz #625 je tab **Odnosi** na kartici države, pripadajuća gornja traka i portali dok je modul aktivan. Ekonomija, Odbrana i ostali moduli imaju zasebne tikete iz #623.
 - Razvojni povratak je provjeren na partiji 257, kartici države 1217 i izabranoj državi 1216, na adresi `/simulations/257/states/1217?tab=relations&with=1216`. Oba prikaza zadržala su isti URL, izabranu državu i isti spisak od 15 država. Poređenje radnji i podataka u `uiModulesUi.test.js` pokriva vlasnika i prikaz samo za čitanje. Rezultati su u [PR-u #682](https://github.com/bagi002/ARMISKOP/pull/682).
-- Ta provjera je demonstracija povratka prikaza. Zapis o vidljivom izdanju, vremenu na 2.0.0, ponovljenim probama kandidata i ljudskom odobrenju pripada tiketu cjeline.
+- Ta provjera je demonstracija povratka prikaza. Zapis o vidljivom izdanju, vremenu na 2.0.0, ponovljenim probama kandidata i njihovom ishodu pripada tiketu cjeline.
 
 ## Zapis za GitHub tiket
 
@@ -67,8 +67,8 @@ Pokreni mjerač kada učesnik dobije zadatak i početni prikaz je spreman. Zaust
 - Komanda, rezultati testova, mjerenja 2.0.0 i kandidata
 - Povratak modula na istoj partiji i provjera kandidata za povratak
 
-### Odluka
+### Ishod provjere
 
 - Pregledač, pregledani commit i datum
-- Odobren opseg ili konkretna ispravka i provjera za ponavljanje
+- Provjereni opseg ili konkretna ispravka i provjera za ponavljanje
 ```

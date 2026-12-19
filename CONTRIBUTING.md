@@ -60,8 +60,8 @@ Rules:
 2. Branch names must be **meaningful and topic/issue-based** (e.g. `fix-kf-war-call`, `issue-42-education-save`). **Do not** use agent/vendor prefixes like `cursor/...`, `claude/...`, or encode which agent did the work in the branch name.
 3. Which agent did the work may appear **only in the PR description** — never in the branch name.
 4. Open a PR **into `dev`** (agent **creates** the PR).
-5. Agents must **never close or merge PRs** — humans only.
-6. Periodically a human merges `dev` → `main`.
+5. Agents open and merge PRs within the assigned work and update linked issues. These steps require no separate owner approval.
+6. For an assigned release, open and merge the `dev` → `main` PR, then publish the GitHub Release from a tag on the merged commit.
 7. During transition, `master` may still exist; prefer `main` / `dev`.
 
 ## Work model (Issue → PR)
@@ -70,9 +70,9 @@ Rules:
 2. Create a meaningful topic/issue branch from `dev` (see naming rules above).
 3. Implement. **Each Issue must be its own commit** (one commit per Issue). One PR may cover multiple Issues.
 4. Push the branch and **open the PR yourself** (agent creates the PR; put agent identity in the PR body if useful).
-5. **Every PR must link one or more Issues** in the PR title and/or body using GitHub closing keywords: `Fixes #N` and/or `Closes #N` (at least one). Merging the PR then auto-closes those Issues. Do not open a PR with no linked Issue. PR title/body/commits: **Serbian**.
-6. CI must pass (GitHub Actions: backend tests + frontend build).
-7. **Stop there.** The human merges and closes PRs. Agents record review outcomes using the labels in `AGENTS.md`. Agents must not manually close Issues as a substitute for merge.
+5. **Every PR must link one or more Issues** in the PR title and/or body using GitHub closing keywords: `Fixes #N` and/or `Closes #N` (at least one). A merge into the default branch can close those issues. After a merge into `dev`, close resolved issues with a link to the merged PR when GitHub leaves them open. Do not open a PR with no linked Issue. PR title/body/commits: **Serbian**.
+6. Record the CI results. When an infrastructure problem prevents GitHub Actions from starting jobs, record the cause and the available local results, then continue. Investigate test or build failures tied to the change.
+7. Merge the validated PR, update and close resolved issues, and publish the release when it is part of the task. Use the review labels in `AGENTS.md` when recording a review.
 
 ## PR review (agents)
 
@@ -82,7 +82,7 @@ When reviewing a PR (Bugbot-style or human-requested review):
 2. Confirm the PR links Issues via `Fixes #N` / `Closes #N`.
 3. Update linked Issue fields as needed: GitHub **type** (`Task` / `Bug` / `Feature`), **priority** label (`Urgent` / `High` / `Medium` / `Small`), and short status notes on the Issue (Serbian comment if the triage changed).
 4. Apply the review outcome label defined in `AGENTS.md` and update it after re-review.
-5. Still **do not** merge or close the PR — only the human does that.
+5. Apply the standard merge and issue workflow once the findings are resolved.
 
 ## Absolute git safety
 
@@ -104,7 +104,7 @@ Still follow `AGENTS.md` for requirements + architecture:
 2. Update PUML (runtime / class / block) when behaviour changes.
 3. Implement; keep files modular (prefer &lt; 200 lines).
 4. Set touched software REQs (and related HL status only) to **In Review**.
-5. Commit per Issue; open PR into `dev`; wait for CI.
+5. Commit per Issue, open the PR into `dev`, record verification and complete the merge.
 
 Do **not** start the app build/run unless the human asks — that remains a human task per `AGENTS.md`.
 

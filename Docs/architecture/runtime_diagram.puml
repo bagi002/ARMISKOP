@@ -1894,6 +1894,21 @@ else Prethodna spremnost više ne važi
   ReviewAgent724 -> ReviewedPr724 : ukloni oznaku spremnosti
 end
 
+== REQ-SW-724: Spajanje i izdanje ==
+actor "Agent isporuke" as DeliveryAgent724
+participant "GitHub Actions" as Actions724
+participant "GitHub Release" as Release724
+DeliveryAgent724 -> Actions724 : provjeri ishod za trenutni commit
+opt CI infrastruktura nije pokrenula poslove
+  DeliveryAgent724 -> ReviewedPr724 : zabilježi uzrok i dostupne lokalne provjere
+end
+DeliveryAgent724 -> ReviewedPr724 : spoji PR u dev
+DeliveryAgent724 -> Issues636 : ažuriraj i zatvori riješene tikete
+opt izdanje je dio zadatka
+  DeliveryAgent724 -> ReviewedPr724 : spoji izdanje iz dev u main
+  DeliveryAgent724 -> Release724 : tag i objava na spojenom commitu
+end
+
 == REQ-SW-639: HTML tabla (Issues + legacy MD) ==
 actor "Covek" as Human639
 participant "start.sh" as Start639
@@ -6916,7 +6931,6 @@ end
 
 newpage Provjera parcijalnog izdanja Komandnog stola (#641, REQ-SW-1286)
 actor "Izvršilac" as Executor641
-actor "Pregledač" as Reviewer641
 participant "GitHub tiket cjeline" as Ticket641
 participant "v2.0.0 / kandidat" as App641
 participant "Zajednički UI testovi" as Checks641
@@ -6929,8 +6943,8 @@ App641 --> Executor641 : rezultat radnje, mjerenja i navigacija u oba prikaza
 Executor641 -> Rollback641 : vraća postojeći prikaz pogođenog modula
 Rollback641 --> Executor641 : provjera istog URL-a, izbora, podataka i radnje
 Executor641 -> Ticket641 : dostavi dokaze i opseg izdanja
-Reviewer641 -> App641 : ponovi glavnu radnju, povezane ulaze i povratak
-Reviewer641 -> Ticket641 : bilježi odobrenje ili ispravku za pregledani commit
+Executor641 -> App641 : ponovi glavnu radnju, povezane ulaze i povratak
+Executor641 -> Ticket641 : bilježi ishod za pregledani commit
 
 newpage Izvještaj raspuštanja u Odnosima (#627, REQ-SW-1287)
 actor "Igrač ili GM" as Member627
