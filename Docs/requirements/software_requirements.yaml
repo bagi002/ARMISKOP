@@ -18444,3 +18444,24 @@
     a izmjena u nacrtu rekonstrukcije prikazuje upozorenje za kandidata pred penzijom. Kartica mjesta u
     kabinetu ministra pred penzijom nosi oznaku "Penzija za N". Poruka posle imenovanja dodaje upozorenje,
     a poruka posle rekonstrukcije broj novih ministara pred penzijom.
+
+- id: REQ-SW-1280
+  name: Mobilizacija bataljona sa panela grada na mapi
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #659. Na mapi, panel svog grada (vlasnik ili konfederacija koja vodi
+    clanicu) nudi mobilizaciju pjesadijskog bataljona u tom gradu, ne samo u
+    glavnom. Bira se vojska igraca koja smije mobilisati u tom gradu
+    (REQ-SW-941: zvanicno njen i pod njenom kontrolom). POST groups salje
+    cityId; jedinica nastaje u celiji grada. Bez vojske ili bez dozvoljenog
+    grada panel kaze zasto. Tudji i okupirani grad nemaju tu radnju.
+
+- id: REQ-SW-1281
+  name: Forma nove jedinice unaprijed bira grad sa mape
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #659. Sa panela grada "Napredna mobilizacija" otvara Raspored vojske
+    (?view=structure&cityId=). Forma nove jedinice unaprijed bira taj grad
+    mobilizacije (REQ-SW-942). Poslije otvaranja cityId se skida iz adrese.

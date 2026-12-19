@@ -12,6 +12,7 @@
 .map-float-facts dt { color: var(--ui-dim); font-size: 0.8rem; }
 .map-float-facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .map-float-note { margin: 0; color: var(--ui-dim); font-size: 0.85rem; }
+.map-city-mobilize { display: flex; flex-direction: column; gap: 0.45rem; }
 
 /* Legenda: spisak drzava se lista, a vojne oznake i razmjera ostaju vidljive ispod njega. */
 .map-legend.map-float-legend {

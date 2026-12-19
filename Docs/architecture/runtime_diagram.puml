@@ -3275,6 +3275,16 @@ group REQ-SW-1246 zona odgovornosti
   Frontend -> Frontend : MapUnitPanel "Zona odgovornosti: <naziv>"
 end
 
+' Issue #659: mobilizacija bataljona sa panela grada (REQ-SW-1280, REQ-SW-1281)
+actor "Igrač mape" as MapMob659
+participant "MapCityMobilizeActions" as MapMobUi659
+participant "POST armies/:id/groups" as CreateUnit659
+MapMob659 -> MapMobUi659 : klik na svoj grad -> Mobilisi pjesadijski bataljon
+MapMobUi659 -> CreateUnit659 : cityId izabranog grada (REQ-SW-941)
+CreateUnit659 --> MapMobUi659 : jedinica u celiji grada; mapa osvjezava jedinice
+MapMob659 -> MapMobUi659 : Napredna mobilizacija -> Raspored ?cityId=
+MapMobUi659 --> MapMob659 : forma nove jedinice sa unaprijed izabranim gradom
+
 ' REQ-SW-536: rezervni sastav pri padu grada
 group REQ-SW-536 evakuacija rezervnog sastava
   Backend -> Backend : resolveCityFalls -> fallenCities

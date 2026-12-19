@@ -8184,6 +8184,10 @@ class MapResponsibilityZoneUi1246 <<frontend>> {
   +buildResponsibilityZone({map, holderKeys, nodes, selectedNodes, states}) : {unitId, name, color, cells, path} | null
   +describeResponsibilityZone(zone)
 }
+class MapCityMobilizeActions1280 <<frontend>> {
+  +Mobilisi pjesadijski bataljon u izabranom gradu
+  +Napredna mobilizacija -> army ?cityId=
+}
 class UseResponsibilityZone1246 <<frontend>>
 class ResponsibilityZonePainter1246 <<frontend>> {
   +paintResponsibilityZone(ctx, zone, scale)
@@ -8191,6 +8195,7 @@ class ResponsibilityZonePainter1246 <<frontend>> {
 ResponsibilityZones1246 ..> ZoneGrowth1246
 ResponsibilityZones1246 ..> ZoneTerritory660 : Issue #660 KF celije clanica
 MapResponsibilityZoneUi1246 ..> ResponsibilityZones1246
+MapCityMobilizeActions1280 ..> ArmyMobilizationCityField942 : isti cityId / REQ-SW-941
 UseResponsibilityZone1246 ..> MapResponsibilityZoneUi1246
 CanvasMapRenderer335 ..> ResponsibilityZonePainter1246 : options.zone
 class CanvasMapFrame341 <<frontend>>

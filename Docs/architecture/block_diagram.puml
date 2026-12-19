@@ -1545,6 +1545,7 @@ component "Backend kretanje\n(movement/: movementRelationsRepository, unitPositi
 component "Servisi i API\n(mapUnitsService.buildVisibleMapUnits, movementActionService,\nsimulationMovementController: order, base-city)" as MovementApi347
 component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, mapAirSelectionUi REQ-SW-1000,\nMapUnitPanel, MapUnitContextMenu, unitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
 component "Zona odgovornosti REQ-SW-1246\n(shared/map zoneGrowth + responsibilityZones,\nmapResponsibilityZoneUi, useResponsibilityZone, responsibilityZonePainter;\nKF: celije clanica, Issue #660)" as ResponsibilityZone1246
+component "MapCityMobilizeActions\n(panel grada: bataljon u izabranom gradu;\nREQ-SW-1280, REQ-SW-1281, Issue #659)" as MapMobilize659
 MovementUi351 ..> ResponsibilityZone1246
 ResponsibilityZone1246 ..> Renderer335 : options.zone
 component "Frontend stranica vojske\n(ArmyBaseCitySelect, Lokacija, Prikazi na mapi)" as ArmyLocationUi352

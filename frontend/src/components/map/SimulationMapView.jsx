@@ -34,7 +34,7 @@ function resolveFocus(nodes, unitId) {
 // Mapa je glavni ekran (REQ-SW-586): zauzima cijeli prostor ljuske, a preko nje su tri cjeline (REQ-SW-955): alati gore,
 // legenda lijevo i jedan desni detalj (pretraga, baza, jedinica ili drzava/grad). Esc zatvara samo najgornji sloj.
 function SimulationMapView({
-  record, onBattleSelect = null, simulationId = null, onUnitsChange = null, focusUnitId = null, onAirBasesChange = null
+  record, onBattleSelect = null, simulationId = null, onUnitsChange = null, focusUnitId = null, onAirBasesChange = null, onMobilized = null
 }) {
   const { ownsState, usesSeats } = useMultiplayer();
   const [params, setParams] = useSearchParams();
@@ -128,7 +128,7 @@ function SimulationMapView({
   let detail = <MapSelectionPanel selection={selection} record={record} legend={legend} simulationId={simulationId}
     focusRequest={panelFocus}
     resolveReturnTo={() => (selection ? mapReturnHref(simulationId, writeMapContext(params, { selection, view, camera: cameraRef.current })) : null)}
-    onClose={() => setSelection(null)} />;
+    onClose={() => setSelection(null)} onMobilized={onMobilized} />;
   if (airBaseBuilder.isActive) detail = <MapAirBasePanel builder={airBaseBuilder} />;
   else if (hasUnitSelection) detail = <MapUnitPanel units={mapUnits} zone={zone} simulationId={simulationId} onClose={mapUnits.clearSelection} />;
 
