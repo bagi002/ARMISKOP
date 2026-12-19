@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import ChronicleArchiveFilters from '../components/chronicle/ChronicleArchiveFilters';
 import ChronicleArchiveList from '../components/chronicle/ChronicleArchiveList';
+import ChronicleOutsideFilterNote from '../components/chronicle/ChronicleOutsideFilterNote';
 import ChronicleEditionView from '../components/chronicle/ChronicleEditionView';
 import ChronicleReaderBar from '../components/chronicle/ChronicleReaderBar';
 import { EmptyState, ErrorState, GameButton, LoadingState, GamePanel, SectionHeader } from '../components/ui';
@@ -34,12 +35,13 @@ function SimulationChroniclePage() {
         description="Novine poslije svakog poteza: ratovi, ekonomija, politika, UN i rekordi. Izaberi izdanje iz arhive (strelice gore i dolje) ili pretraži vijesti."
       />
       <div className="chronicle-archive-layout">
-        <GamePanel as="aside" title="Izdanja" className="chronicle-archive" aria-label="Arhiva izdanja">
+        <GamePanel as="aside" title="Izdanja" className="chronicle-archive" aria-label="Arhiva izdanja" aria-busy={archive.isArchiveRefreshing}>
           <ChronicleArchiveFilters filters={filters} onChange={changeFilters} states={sortedStates} years={archive.years} />
           {archive.archiveError ? (
             <ErrorState compact title="Arhiva nije učitana" message={archive.archiveError} onRetry={archive.retryArchive} />
           ) : null}
           {editions === null && !archive.archiveError ? <LoadingState message="Učitavanje arhive…" /> : null}
+          {archive.isArchiveRefreshing ? <LoadingState message="Osvježavanje rezultata za izabrane filtere…" /> : null}
           {editions?.length === 0 ? (
             <EmptyState
               title={isFiltered ? 'Nema izdanja za izabrane filtere' : 'Još nema izdanja'}
@@ -53,13 +55,19 @@ function SimulationChroniclePage() {
           {selectedTurn !== null ? (
             <ChronicleReaderBar edition={edition} selectedTurn={selectedTurn} newer={newer} older={older} onSelect={selectEdition} />
           ) : null}
+          {archive.isOutsideFilter ? (
+            <ChronicleOutsideFilterNote turnNumber={selectedTurn} firstTurn={editions[0]?.turnNumber ?? null} onSelect={selectEdition} />
+          ) : null}
           {archive.editionError ? (
             <ErrorState title="Izdanje nije učitano" message={archive.editionError} onRetry={archive.retryEdition} />
           ) : null}
           {!archive.editionError && edition ? <ChronicleEditionView key={edition.turnNumber} edition={edition} simulationId={simulationId} /> : null}
           {!archive.editionError && !edition && selectedTurn !== null ? <LoadingState message="Učitavanje izdanja…" /> : null}
           {selectedTurn === null && editions !== null ? (
-            <EmptyState title="Izaberi izdanje" message="Izdanje hronike izlazi poslije svakog obračunatog poteza." />
+            <EmptyState
+              title={isFiltered ? 'Nijedno izdanje ne odgovara filterima' : 'Izaberi izdanje'}
+              message={isFiltered ? 'Promijeni pretragu ili filtere u arhivi.' : 'Izdanje hronike izlazi poslije svakog obračunatog poteza.'}
+            />
           ) : null}
         </section>
       </div>

@@ -13960,6 +13960,14 @@ class UseChronicleArchive1081 <<React hook>>
 class ChronicleReaderBar1081 <<React>>
 UseChronicleArchive1081 --> ChronicleArchiveUi1081
 ChronicleReaderBar1081 --> ChronicleArchiveUi1081
+class UseChronicleArchive1196 <<React hook>> {
+  +selectedTurn: ?turn= ili automatski izbor iz rezultata
+  +isArchiveRefreshing
+  +isOutsideFilter
+}
+class ChronicleOutsideFilterNote1196 <<React>>
+UseChronicleArchive1196 ..> UseChronicleArchive1081 : REQ-SW-1196
+ChronicleOutsideFilterNote1196 ..> UseChronicleArchive1196 : isOutsideFilter
 
 ' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
 class MapEditorUi1060 <<UI module>> {

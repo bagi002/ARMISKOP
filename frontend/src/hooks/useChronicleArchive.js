@@ -4,11 +4,14 @@ import { fetchSimulationById } from '../api/simulationsApi';
 
 // Podaci arhive hronike (REQ-SW-242, REQ-SW-1081): države i godine za filtere, filtrirana izdanja i izabrano izdanje.
 // Greška arhive i greška izdanja su odvojene i imaju svoj ponovni pokušaj.
+// Izdanje iz adrese (?turn=) je izričit izbor i ostaje i van filtera (isOutsideFilter); automatski izbor prati
+// rezultate: ostaje dok je među njima, a inače prelazi na prvi rezultat ili nestaje (REQ-SW-1196).
 function useChronicleArchive(simulationId, filters, requestedTurn) {
   const [editions, setEditions] = useState(null);
   const [years, setYears] = useState([]);
   const [states, setStates] = useState([]);
   const [fallbackTurn, setFallbackTurn] = useState(null);
+  const [loadedKey, setLoadedKey] = useState(null);
   const [edition, setEdition] = useState(null);
   const [archiveError, setArchiveError] = useState('');
   const [editionError, setEditionError] = useState('');
@@ -16,6 +19,10 @@ function useChronicleArchive(simulationId, filters, requestedTurn) {
   const [editionAttempt, setEditionAttempt] = useState(0);
   const selectedTurn = requestedTurn ?? fallbackTurn;
   const { q, category, stateId, year } = filters;
+  const filterKey = JSON.stringify([q, category, stateId, year]);
+  const isArchiveRefreshing = editions !== null && loadedKey !== filterKey && !archiveError;
+  const isOutsideFilter = requestedTurn !== null && editions !== null && loadedKey === filterKey
+    && !editions.some((entry) => entry.turnNumber === requestedTurn);
 
   useEffect(() => {
     fetchSimulationById(simulationId)
@@ -34,7 +41,9 @@ function useChronicleArchive(simulationId, filters, requestedTurn) {
           if (!isActive) return;
           setArchiveError('');
           setEditions(record.editions);
-          setFallbackTurn((current) => current ?? record.editions[0]?.turnNumber ?? null);
+          setLoadedKey(JSON.stringify([q, category, stateId, year]));
+          setFallbackTurn((current) => (record.editions.some((entry) => entry.turnNumber === current)
+            ? current : record.editions[0]?.turnNumber ?? null));
         })
         .catch((loadError) => isActive && setArchiveError(loadError.message));
     }, 250);
@@ -61,6 +70,8 @@ function useChronicleArchive(simulationId, filters, requestedTurn) {
     years,
     states,
     selectedTurn,
+    isArchiveRefreshing,
+    isOutsideFilter,
     edition: edition?.turnNumber === selectedTurn ? edition : null,
     archiveError,
     editionError,
