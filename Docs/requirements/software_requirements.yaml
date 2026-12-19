@@ -10646,6 +10646,17 @@
     nove tokene bez promjene izgleda. Ruta /dev/ui ("Pregled komponenti") sa
     svim komponentama i prekidacima teme i varijante postoji samo u dev rezimu.
 
+- id: REQ-SW-1199
+  name: Jezik dokumenta za čitače ekrana
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #572 (dopuna REQ-SW-571). frontend/index.html deklariše <html lang="sr-Latn">, pa čitač ekrana
+    izgovara meni, HUD, upozorenja, datume i kontrole kao srpski tekst latinicom (č, ć, š, ž, đ). Portali
+    dijaloga i ladica (GameModal, DispatchTray, TutorialSpotlight) iscrtavaju se u document.body i nasljeđuju
+    istu oznaku; nijedan dio interfejsa ne postavlja engleski kao jezik. Test:
+    backend/test/documentLanguage.test.js.
+
 - id: REQ-SW-572
   name: Ljuska partije (HUD, komandna traka i meni pauze)
   status: In Review

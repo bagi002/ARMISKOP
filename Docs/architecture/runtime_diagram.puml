@@ -1886,6 +1886,14 @@ note over Board639
   Legacy move/note/resolve samo za staru MD arhivu.
 end note
 
+== REQ-SW-1199: jezik dokumenta za čitač ekrana (#572) ==
+actor "Čitač ekrana" as Reader1199
+participant "index.html (lang=sr-Latn)" as Html1199
+participant "Meni / HUD / portal dijaloga" as Ui1199
+Reader1199 -> Html1199 : čita jezik dokumenta
+Html1199 -> Ui1199 : portali u document.body nasljeđuju sr-Latn
+Ui1199 --> Reader1199 : srpski izgovor kontrola i poruka
+
 == REQ-SW-571 / REQ-SW-618 / REQ-SW-620: dizajn sistem (tokeni --ui-*, LoadingState/ErrorState, DataTable) ==
 actor "Igrac" as Player571
 participant "Ekran igre" as Screen571
