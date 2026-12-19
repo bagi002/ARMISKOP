@@ -45,11 +45,11 @@ async function createMultiplayer() {
 test('kreiranje multiplayer simulacije trazi igraca za svaku drzavu', async () => {
   await assert.rejects(
     createSimulationRecord({ name: 'X', startYear: 2030, mode: 'gm_multiplayer', players: [{ name: 'A' }, { name: 'B' }], states: STATES.map(({ playerIndex, ...rest }) => rest) }),
-    /mora biti dodeljena/
+    /mora biti dodijeljena/
   );
   await assert.rejects(
     createSimulationRecord({ name: 'X', startYear: 2030, mode: 'gm_multiplayer', players: [{ name: 'A' }, { name: 'B' }], states: STATES.map((state) => ({ ...state, playerIndex: 0 })) }),
-    /nema nijednu drzavu/
+    /nema nijednu državu/
   );
   const sim = await createMultiplayer();
   assert.equal(sim.byName.Alfa.playerId, sim.ana.id);

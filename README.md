@@ -97,6 +97,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Trziste, kompanije i obrazovanje (REQ-SW-589, REQ-SW-630, REQ-SW-633, REQ-SW-634): market sa GameTabs (Ponude, Pregovori, Tenderi, Pregled, Statistika, Arhiva), karticama oruzja/tendera/ugovora kao GamePanel, ugovorima vojske kao DataTable i kalendarom rata kao vremenskom linijom, kompanije
   na UI kitu (GameTabs traka, DossierHeader + GameTabs detalj, kartice firmi i rang lista DataTable, GM forme kao GamePanel); univerziteti i inzenjeri na UI kitu (DataTable, GamePanel kartice,
   EmptyState, FillBar/SegmentFillBar SVG trake, dosije inzenjera DossierHeader, indeks znanja StatTile+SVG, NationalityCard GamePanel)
+- Imenici univerziteta i inženjera u Atlasu (REQ-SW-1070..1074): pretraga, filteri i sortiranje su u adresi, red stanja pokazuje
+  broj i aktivne filtere uz „Poništi filtere“, a tabela i kartice dijele isto sortiranje. Univerzitet otvoren iz imenika
+  ima „Nazad na univerzitete“ u dosijeu grada.
 - Stranica grada (REQ-SW-635): DossierHeader + GameTabs (Pregled, Fabrike, Univerziteti, Infrastruktura), liste fabrika i univerziteta kao DataTable sa izborom reda,
   GamePanel paneli sa odlukama (gradnja, nivo, ulaganje sa cijenom) i SVG trake zaposlenosti i XP-a
 - Vojska u stilu igre (REQ-SW-588, REQ-SW-626): lista vojski kao sortabilna tabela sa sazetkom; dosije vojske

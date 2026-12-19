@@ -16,7 +16,7 @@ const QUICK_XP = [10, 50, 100, 250];
 
 function RecentGraduates({ simulationId, graduates }) {
   if (graduates.length === 0) {
-    return <EmptyState title="Jos nema diplomaca" message="Prvi stizu vec sledeceg poteza (uz malo srece)." />;
+    return <EmptyState title="Još nema diplomaca" message="Prvi stižu već sljedećeg poteza (uz malo sreće)." />;
   }
   return (
     <ul className="university-graduates">
@@ -49,26 +49,26 @@ function UniversityCard({ simulationId, university, otherNames, costs, stateBudg
           otherNames={otherNames}
           isBusy={isUpdating}
           entityLabel="univerzitet"
-          takenMessage="Univerzitet sa ovim imenom vec postoji u gradu."
+          takenMessage="Univerzitet sa ovim imenom već postoji u gradu."
           maxLength={80}
           onRename={(name) => onUpdate(university.id, { name }, `Univerzitet je preimenovan u "${name}".`)}
         />
-        <span className={`university-card-profile skill-${university.profile}`} title="Profil prema najvecoj tezini usmerenja">
+        <span className={`university-card-profile skill-${university.profile}`} title="Profil prema najvećoj težini usmjerenja">
           {profileIcon(university.profile)} {profileLabel(university.profile)}
         </span>
       </header>
 
       {university.isClosed ? (
-        <p className="university-closed-note">Zatvoren: grad je okupiran. Nema odrzavanja ni diplomaca, a XP i dalje opada.</p>
+        <p className="university-closed-note">Zatvoren: grad je okupiran. Nema održavanja ni diplomaca, a XP i dalje opada.</p>
       ) : null}
 
       <section className="asset-detail-primary">
         <FactoryXpMeter factory={university} />
         <GameButton variant="primary" disabled={!canReachNext || isInvesting} title={canReachNext ? '' : shortageText('university')} onClick={() => onInvest(university.id, university.xpToNextLevel, university.nextLevelCost)}
         >
-          {isInvesting ? 'Ulaganje...' : `Podigni na nivo ${university.level + 1} · ${formatEur(university.nextLevelCost)}`}
+          {isInvesting ? 'Ulaganje…' : `Podigni na nivo ${university.level + 1} · ${formatEur(university.nextLevelCost)}`}
         </GameButton>
-        <small className="ui-muted">jos {formatXp(university.xpToNextLevel)} · pad −{formatXp(university.xpDecay)} po potezu</small>
+        <small className="ui-muted">još {formatXp(university.xpToNextLevel)} · pad −{formatXp(university.xpDecay)} po potezu</small>
       </section>
 
       <UniversityOutput university={university} />
@@ -78,7 +78,7 @@ function UniversityCard({ simulationId, university, otherNames, costs, stateBudg
         isBusy={isUpdating}
         canEdit={canEdit && !focusLocked}
         guidance={guidance}
-        onSave={(skillWeights) => onUpdate(university.id, { skillWeights }, 'Usmerenje univerziteta je sacuvano.')}
+        onSave={(skillWeights) => onUpdate(university.id, { skillWeights }, 'Usmjerenje univerziteta je sačuvano.')}
       />
 
       <section className="asset-detail-section">
@@ -89,14 +89,14 @@ function UniversityCard({ simulationId, university, otherNames, costs, stateBudg
           budget={stateBudget}
           costOf={(points) => points * costs.xpPointCost}
           label="XP poeni"
-          submitLabel="Ulozi"
+          submitLabel="Uloži"
           isBusy={isInvesting}
           onSubmit={(points, cost) => onInvest(university.id, points, cost)}
         />
       </section>
 
       <section className="asset-detail-section">
-        <h3>Poslednji diplomci</h3>
+        <h3>Posljednji diplomci</h3>
         <RecentGraduates simulationId={simulationId} graduates={university.recentGraduates} />
       </section>
     </GamePanel>
