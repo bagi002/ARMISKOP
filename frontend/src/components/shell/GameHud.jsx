@@ -6,6 +6,8 @@ import DispatchTray from './DispatchTray';
 import HudStateSlot from './HudStateSlot';
 import TurnControl from './TurnControl';
 
+const CONNECTION_LOST = 'Veza je prekinuta';
+
 function HudStat({ label, value }) {
   return (
     <div className="gs-hud-stat">
@@ -16,8 +18,9 @@ function HudStat({ label, value }) {
 }
 
 // Gornji HUD partije (REQ-SW-572, REQ-SW-953): partija, drzava, datum i potez, budzet, depese, pauza i krajnje desno
-// kontrola poteza. Raspored je isti na svim ekranima i u svim modovima.
-function GameHud({ summary, loadFailed = false, stateSlot, simulationId, onAdvanced, onPause, onToggleRail, isRailOpen }) {
+// kontrola poteza. Raspored je isti na svim ekranima i u svim modovima. Prekid veze mijenja samo natpis iznad imena
+// partije, pa se ništa ne pomjera i ne prekriva (REQ-SW-1209).
+function GameHud({ summary, loadFailed = false, connectionError = '', stateSlot, simulationId, onAdvanced, onPause, onToggleRail, isRailOpen }) {
   const name = summary?.name ?? (loadFailed ? 'Partija nije učitana' : 'Učitavanje…');
   return (
     <header className="gs-hud" data-tour={TOUR.hud}>
@@ -25,7 +28,9 @@ function GameHud({ summary, loadFailed = false, stateSlot, simulationId, onAdvan
         <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true"><path d="M1 1h16M1 7h16M1 13h16" /></svg>
       </button>
       <div className="gs-hud-title">
-        <span className="gs-slot-label">ARMISKOP{summary ? ` · ${resolveGameMode(summary.mode).title}` : ''}</span>
+        {connectionError ? <span className="gs-slot-label is-offline" title={connectionError}>{CONNECTION_LOST}</span>
+          : <span className="gs-slot-label">ARMISKOP{summary ? ` · ${resolveGameMode(summary.mode).title}` : ''}</span>}
+        <span className="visually-hidden" role="status">{connectionError ? `${CONNECTION_LOST}. ${connectionError}` : ''}</span>
         <strong title={name}>{name}</strong>
       </div>
       <HudStateSlot slot={stateSlot} />

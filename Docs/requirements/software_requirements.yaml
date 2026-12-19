@@ -11901,6 +11901,20 @@
     softRefreshUi.js opisuje ugovor; regresija softRefreshUi.test.js.
     Mehanike se ne mijenjaju.
 
+- id: REQ-SW-1209
+  name: Stanje partije pod sporom ili prekinutom vezom
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #582. Dopuna REQ-SW-232 i REQ-SW-619. Za stanje partije (spremnost, potez, predlozi, mjesto) u letu je najviše
+    jedan zahtjev: naredni kreće 4 s poslije završetka prethodnog, a bez odgovora se prekida poslije 15 s. Osvježavanje
+    poslije radnje i događaj predloga prekidaju zahtjev u letu i odmah šalju novi; odgovor na radnju (npr. spremnost)
+    prekida zahtjev u letu, pa stariji odgovor ne može vratiti spremnost ili broj poteza unazad. Vlasništvo partije ima
+    rok od 30 s i isto pravilo zamjene. Odgovor druge partije ili drugog igrača se ne računa. Greška ne briše posljednje
+    stanje, ne izbacuje igrača i ne javlja novi potez; u HUD-u umjesto natpisa iznad imena partije piše "Veza je
+    prekinuta" (razlog na hover i za čitač ekrana), bez pomjeranja rasporeda, do prvog uspješnog očitavanja. Logika:
+    hooks/useMultiplayerStatus.js, hooks/useSimulationOwnership.js i utils/recordPoller.js.
+
 - id: REQ-SW-620
   name: Jedan vizuelni jezik (tokeni, tabele, ucitavanje)
   status: In Review

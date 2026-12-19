@@ -2,8 +2,8 @@ import { requestWarApi } from './simulationWarsApiClient';
 
 const base = (simulationId) => `/simulations/${simulationId}/multiplayer`;
 
-function fetchMultiplayerStatus(simulationId) {
-  return requestWarApi(`${base(simulationId)}/status`, { fallbackMessage: 'Stanje igrača trenutno nije dostupno.' });
+function fetchMultiplayerStatus(simulationId, { signal } = {}) {
+  return requestWarApi(`${base(simulationId)}/status`, { signal, fallbackMessage: 'Stanje igrača trenutno nije dostupno.' });
 }
 
 // `turnNumber` je potez koji igrač vidi; ako je u međuvremenu obračunat, odgovor je 409 turn_already_processed (REQ-SW-1213).
