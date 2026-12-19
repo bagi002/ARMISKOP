@@ -88,7 +88,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   jedan po jedan; prvi su **Odnosi** (kartica države): registar država lijevo, dosije sa ponudom i posljedicama desno, a ostali
   paneli u meniju **Još**. Na tim ekranima je glavni meni u gornjoj traci (Središte, Mapa, Država, Vojska, Svijet). Stil važi samo unutar
   `data-ui-style="komanda"` (`ks-*.css`, `components/komanda/`). Na `/dev/ui` (samo razvojni režim) su sva stanja komponenti i dugme koje
-  pojedini ekran vraća na postojeći prikaz
+  pojedini ekran vraća na postojeći prikaz. Za zajedničke testove prije parcijalnog izdanja pokreni
+  `npm --prefix backend run test:ui-release` iz root foldera. Prati [postupak provjere i povratka](Docs/stil/provjere-izdanja.md) (REQ-SW-1286).
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari
   tokeni nisu dozvoljeni van fajlova tokena (`stylesConsolidation.test.js`). Igra je namijenjena iskljucivo za PC.

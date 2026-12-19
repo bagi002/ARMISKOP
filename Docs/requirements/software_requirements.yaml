@@ -18541,3 +18541,18 @@
     otvara njeno puno zaglavlje. To provjerava test koji poredi oba prikaza nad istim podacima. Registar prvo pokazuje rat i šta
     čeka odgovor, a dosije ponudu sa rokom i posljedicama prihvatanja i odbijanja iz pravila igre. Poslije odgovora nudi
     sljedeću ponudu.
+
+- id: REQ-SW-1286
+  name: Zajedničke provjere, mjerenje i povratak parcijalnih izdanja Komandnog stola
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #641. Za svaku cjelinu postupak u Docs/stil/provjere-izdanja.md određuje odgovornog izvršioca i pregledača,
+    zajedničku komandu UI testova i zapis na GitHub tiketu. Zapis sadrži izdanje, commit, tačan opseg i poređenje
+    glavne radnje nad istom partijom i podacima, uključujući popunjeno, prazno i grešku gdje su primjenjivi.
+    Provjera na 1920 × 1080 uz zoom 100% pokriva obje palete, tastaturu i dostupnost radnje u prvom prikazu.
+    Zajednički ulaz provjerava SP, obični MP i postojeću GM partiju; navigacija zadržava stare adrese, prečice i
+    povratak; ulaz i status uključuju LAN, prekid i obnovu veze. Probe ponude, manjka i mandata mjere vrijeme do
+    prve ispravne radnje, pogrešna otvaranja i uspješan povratak ili završetak. Ciljevi se upisuju poslije uporedivog
+    mjerenja na v2.0.0. Povratak prve cjeline demonstrira se na istom URL-u i partiji, a izdanje za povratak isključuje
+    pogođeni modul uz postojeću rutu i podatke. Pregledač bilježi ishod za tačan commit na tiketu.

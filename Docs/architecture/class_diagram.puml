@@ -14410,4 +14410,28 @@ Shell625 --> UiStyleContext625 : stil portala okvira
 PortalModal625 --> UiStyleContext625 : atribut na korijenu portala
 Confirm625 --> UiStyleContext625 : snima stil pri zahtjevu
 Confirm625 --> PortalModal625 : prosljeđuje snimljeni stil
+
+' REQ-SW-1286: struktura zapisa na GitHub tiketu (#641)
+class "Zapis provjere cjeline" as UiEvidence641 <<record>> {
+  +tiket, opseg, kandidatCommit, izdanje
+  +izvršilac, pregledač
+  +ishod, pregledaniCommit
+}
+class "Uslovi uporedne probe" as UiTrialSetup641 <<record>> {
+  +partija, potez, država, uloga, početniUrl
+  +režim, paleta, dimenzije i zoom
+}
+class "Mjerenje zadatka" as UiTrialResult641 <<record>> {
+  +zadatak, verzija, pokušaj
+  +sekundeDoRadnje, pogrešnaOtvaranja
+  +ishodPovratkaIliZavršetka
+}
+class "Dokaz povratka" as UiRollback641 <<record>> {
+  +modul, istiUrl, istiIzbor, istiPodaci
+  +povratniCommit, povratniTag
+}
+UiEvidence641 *-- UiTrialSetup641
+UiEvidence641 *-- "0..*" UiTrialResult641
+UiEvidence641 *-- UiRollback641
+UiRollback641 ..> UiModules625 : provjera izbora prikaza po modulu
 @enduml

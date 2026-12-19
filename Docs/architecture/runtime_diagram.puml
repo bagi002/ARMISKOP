@@ -6913,4 +6913,22 @@ opt povratak po modulu u razvoju
   Modules625 -> Store625 : armiskop.uiModules
   note over State625, Workspace625 : Izbor prikaza ne mijenja adresu ni podatke.
 end
+
+newpage Provjera parcijalnog izdanja Komandnog stola (#641, REQ-SW-1286)
+actor "Izvršilac" as Executor641
+actor "Pregledač" as Reviewer641
+participant "GitHub tiket cjeline" as Ticket641
+participant "v2.0.0 / kandidat" as App641
+participant "Zajednički UI testovi" as Checks641
+participant "/dev/ui ili kandidat za povratak" as Rollback641
+Executor641 -> Ticket641 : označi preuzimanje i upiše obuhvaćene module i commit
+Executor641 -> Checks641 : npm run test:ui-release
+Checks641 --> Executor641 : rezultati zajedničkih provjera
+Executor641 -> App641 : ista partija, uloga, podaci i početna adresa
+App641 --> Executor641 : rezultat radnje, mjerenja i navigacija u oba prikaza
+Executor641 -> Rollback641 : vraća postojeći prikaz pogođenog modula
+Rollback641 --> Executor641 : provjera istog URL-a, izbora, podataka i radnje
+Executor641 -> Ticket641 : dostavi dokaze i opseg izdanja
+Reviewer641 -> App641 : ponovi glavnu radnju, povezane ulaze i povratak
+Reviewer641 -> Ticket641 : bilježi odobrenje ili ispravku za pregledani commit
 @enduml
