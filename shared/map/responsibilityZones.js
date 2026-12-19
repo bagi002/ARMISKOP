@@ -55,7 +55,7 @@ const AIR_ZONE_TYPES = new Set(['aviation', 'helicopter', 'air_mixed']);
 // Vazdusne formacije/jedinice (avioni i helikopteri) imaju nezavisnu zonu od kopnenih (Issue #672).
 function isAirZoneNode(node, children) {
   if (AIR_ZONE_TYPES.has(node?.unitType)) return true;
-  if (node?.unitType) return false;
+  if (node?.unitType && node.unitType !== 'mixed') return false;
   const leaves = [];
   const visit = (entry) => {
     const next = children.get(entry.id) ?? [];
