@@ -17519,3 +17519,63 @@
     različit tekst za novu i sačuvanu mapu), brisanje popunjene države ("Obrisati državu „…“?", uz napomenu da ćelije
     ručne geografije postaju more) i "Vratiti generisani kontinent?". Zatvaranje kartice sa nesačuvanim izmjenama traži
     potvrdu pregledača. Backend i format sačuvane mape se ne mijenjaju.
+
+- id: REQ-SW-1050
+  name: Vojni market, tenderi i pregovori u varijanti Štab (lista i detalj)
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #486 (epik #466). Dopuna REQ-SW-256, REQ-SW-292 i REQ-SW-634; kod razlike važi ovaj zahtjev. Vojni market
+    (/simulations/:id/market) koristi raspored Štab kao spisak vojski (REQ-SW-957): zaglavlje sa nadnaslovom
+    "Nabavka", naslovom "Vojni market" i kratkim opisom (ime partije je u HUD-u i ne ponavlja se), desno izbor
+    "Kupuješ za" (FormField, "Samo pregled" bez kupca), "Otvoreni pregovori: N" i "Vojske države", a ispod jedan red
+    činjenica kupca (budžet, obaveze narednih 8 poteza, slobodno, dospjelo i zabrana UN-a); negativno slobodno,
+    dospjelo i zabrana imaju crveni ton i tekst. Bez kupca red činjenica zamjenjuje uputa. Tabovi (GameTabs sa
+    groupId) stoje iznad jednog glavnog panela (GamePanel main, role tabpanel vezan za aktivni tab). Kartice
+    Pregled, Ponude, Tenderi, Pregovori, Arhiva i Statistika i parametri ?state= i ?tab= ostaju.
+    Ponude: filter kategorija je grupa dugmadi sa aria-pressed, pretraga ima ime, broj je "Prikazano X od Y" (živa
+    najava), a prazan rezultat filtera nudi "Poništi filtere"; dugmad "Naruči" i "Zatraži ponudu" nose ime
+    naoružanja. Kartice ponuda nemaju pomjeranje na hover ni gradijente mimo tokena.
+    Pregovori i tenderi su lista sa zaglavljem (naslov, opis, filter Otvoreni / Zatvoreni odnosno U toku /
+    Završeni kao GameTabs asFilter sa brojem, glavna radnja desno) i prazno stanje sa porukom za filter. Tender se
+    bira klikom ili Enterom u tabeli (DataTable selectedKey), a izabrani tender je detalj ispod liste; bez izbora je
+    izabran prvi otvoren, pa prvi u listi. Ponuda (u prozoru zahtjeva), tender i pregovor dijele isto zaglavlje
+    detalja (ProcurementDetailHead): naslov, red porijekla, status kao tekst uz ton (Chip), radnje desno i jedan red
+    činjenica. Tender sa potpisanim ugovorom vodi linkom "Otvori nabavke vojske" na ugovore vojske. Market koji se
+    ne učita ima "Pokušaj ponovo" i "Nazad na Središte"; neuspjelo osvježavanje ostavlja podatke i nudi ponovni
+    pokušaj. Tekst marketa je ijekavica sa dijakriticima. Pravila kupovine, vidljivosti i API se ne mijenjaju.
+
+- id: REQ-SW-1051
+  name: Pragovi, učitavanje, greške i fokus u formama vojnog marketa
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #486. Zahtjev za ponudu ugovora, kontraponuda i raspisivanje tendera koriste FormField (oznaka, pomoć sa
+    pragom, greška uz polje, aria-invalid) i provjeravaju iste pragove kao server (procurementValidation.js,
+    tenderValidation.js) prije slanja: količina je cijeli broj od 1 do 5000, avans 0 do 100 %, traženi popust 0 do
+    20 %, rok tendera cijeli broj poteza najmanje 1, minimalni napad, odbrana, zdravlje i poeni 0 ili više, a vojska
+    kupca je obavezna (bez vojske poruka upućuje na stranicu vojski). Kontraponuda traži novu vrijednost izabranog
+    uslova u istim granicama. Dugme slanja ostaje dostupno: neispravno slanje ne ide na server nego prikazuje greške
+    i vraća fokus na prvo neispravno polje; ispravka polja briše njegovu grešku. Dok zahtjev traje, dugme koje ga je
+    poslalo je zauzeto (GameButton busy sa natpisom, npr. "Kompanija razmatra…", "Potpisivanje…") i drugi zahtjev
+    se ne šalje, a ostala dugmad iste radnje su onemogućena. Greška servera stoji u formi ili detalju iz kojeg je
+    radnja krenula (ErrorState compact). Odustajanje od pregovora i otkaz tendera traže potvrdu igre (useConfirm)
+    sa posljedicom. Kada radnja skloni dugme sa kojeg je krenula (potpis, odustajanje, raspisivanje, izbor ponude,
+    otkaz, zatvaranje rasporeda isporuke), fokus ide na naslov detalja; prozor zahtjeva vraća fokus dugmetu koje ga
+    je otvorilo, a dok radnja traje ne zatvara se.
+
+- id: REQ-SW-1052
+  name: Tok tendera na marketu i u nabavci vojske
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #486. Dopuna REQ-SW-292 i REQ-SW-293. Kartica Tenderi: "Raspiši tender" otvara formu iznad liste
+    (aria-expanded, "Odustani" je zatvara); poslije raspisivanja forma se zatvara, filter prelazi na U toku i novi
+    tender je izabran. Poslije izbora ponude ili otkaza tender ostaje izabran, a filter prati njegov novi status;
+    kada izbor ponude traži raspored isporuke, otvara se isti prozor rasporeda kao poslije potpisa ugovora
+    (REQ-SW-301). Učitavanje liste (Učitavanje tendera…, greška sa "Pokušaj ponovo") je odvojeno od greške radnje:
+    greška raspisivanja stoji uz formu, a greška izbora ili otkaza uz detalj tendera. Status tendera je tekst uz ton
+    (Otvoren · izaberi ponudu, Kompanija razvija model, Ugovor potpisan, Istekao bez ponude, Otkazan), a uslovi
+    (vojska, raspisan, broj ponuda, rok isporuke i kriterijumi) su činjenice detalja. Panel tendera u nabavci vojske
+    koristi istu formu i detalj sa istim stanjima. Automatski izbor na kraju poteza, ocjena i rangiranje ponuda se
+    ne mijenjaju.

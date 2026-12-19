@@ -68,7 +68,6 @@
 .procurement-variant-list,
 .procurement-contracts { display: grid; gap: var(--ui-space-3); }
 
-.procurement-negotiation-head,
 .procurement-variant-head {
   display: flex;
   justify-content: space-between;
@@ -76,7 +75,6 @@
   gap: var(--ui-space-3);
 }
 
-.procurement-negotiation-head h3,
 .procurement-variant-head h4 { margin: 0 0 var(--ui-space-1); }
 
 .procurement-company-message {

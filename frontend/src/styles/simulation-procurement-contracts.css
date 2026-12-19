@@ -81,7 +81,6 @@
 .army-procurement-detail p { margin: 0; }
 
 @media (max-width: 640px) {
-  .procurement-negotiation-head,
   .procurement-variant-head { flex-direction: column; }
   .procurement-variant-total { justify-items: start; }
 }

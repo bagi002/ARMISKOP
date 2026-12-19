@@ -1,0 +1,59 @@
+/* Vojni market u varijanti Štab (REQ-SW-1050): zaglavlje sa kupcem, liste (pregovori, tenderi) sa filterom i
+   zajedničko zaglavlje detalja nabavke (ponuda, tender, pregovor). Raspored prati spisak vojski (army-command.css);
+   boje samo kroz --ui-* tokene, vojni karakter glavnog panela dolazi iz ui-variant-stab.css. */
+
+.market-command-page { display: grid; gap: var(--ui-space-3); }
+.market-command-page .dossier-tabs { margin: 0; }
+.market-command-panel { display: grid; gap: var(--ui-space-3); padding: var(--ui-space-3); min-width: 0; }
+
+/* Zaglavlje marketa: naslov lijevo, kupac i radnje desno, činjenice kupca u jednom redu ispod */
+.market-head { display: grid; gap: var(--ui-space-2); }
+.market-head-identity { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ui-space-3) var(--ui-space-4); }
+.market-head-title { display: grid; gap: 4px; min-width: 0; }
+.market-head-title .ui-title { margin: 0; font-size: clamp(1.6rem, 2.4vw, 2.2rem); }
+.market-head-title p { margin: 0; max-width: 62ch; }
+.market-head-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ui-space-2) var(--ui-space-3); }
+.market-buyer-field { min-width: 220px; margin: 0; }
+.market-buyer-field select { font-weight: 600; }
+.market-head-hint { margin: 0; }
+
+.market-head-facts,
+.procurement-detail-facts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0; }
+.market-head-facts > div,
+.procurement-detail-facts > div { display: grid; gap: 1px; }
+.market-head-facts dt,
+.procurement-detail-facts dt {
+  color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums;
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.market-head-facts dd,
+.procurement-detail-facts dd { margin: 0; color: var(--ui-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.market-head-facts .is-alert dd,
+.procurement-detail-facts .is-alert dd { color: var(--ui-red); }
+
+/* Lista unutar glavnog panela: naslov i opis lijevo, filter sa brojem i glavna radnja desno */
+.market-list { display: grid; gap: var(--ui-space-3); min-width: 0; }
+.market-list-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ui-space-2) var(--ui-space-4); }
+.market-list-title { display: grid; gap: 4px; min-width: 0; }
+.market-list-title .ui-title { margin: 0; font-size: 1.2rem; }
+.market-list-title p { margin: 0; max-width: 62ch; }
+.market-list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
+.market-list-head .ui-tabs { border-bottom: 0; }
+.tender-list-table tbody tr { cursor: pointer; }
+
+/* Zaglavlje detalja nabavke: naslov i porijeklo lijevo, status i radnje desno, činjenice ispod */
+.procurement-detail-head { display: grid; gap: var(--ui-space-2); }
+.procurement-detail-identity { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--ui-space-2) var(--ui-space-4); }
+.procurement-detail-title { display: grid; gap: 4px; min-width: 0; }
+.procurement-detail-title .ui-title { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+.procurement-detail-title .ui-title:focus-visible { outline: 2px solid var(--ui-focus, var(--ui-gold-bright)); outline-offset: 3px; }
+.procurement-detail-title .ui-title:focus:not(:focus-visible) { outline: none; }
+.procurement-detail-meta { margin: 0; color: var(--ui-dim); font-size: 0.9rem; }
+.procurement-detail-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ui-space-2); }
+
+@media (max-width: 640px) {
+  .market-head-actions,
+  .market-list-actions,
+  .procurement-detail-actions { justify-content: flex-start; width: 100%; }
+  .market-buyer-field { flex: 1 1 100%; }
+}
