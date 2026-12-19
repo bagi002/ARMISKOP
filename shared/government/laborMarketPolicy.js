@@ -1,4 +1,4 @@
-// Trziste rada drzave (REQ-SW-522, REQ-SW-532). Racionalizacija smanjuje radna mjesta za isti ucinak: dok ima
+// Trziste rada drzave (REQ-SW-522, REQ-SW-1121). Racionalizacija smanjuje radna mjesta za isti ucinak: dok ima
 // nezaposlenih fabrike su popunjene, pa ona ne dize profit i samo pravi nezaposlene; vrijedi tek kada radnika fali.
 const SHORTAGE_FULL_BOOST_PERCENT = 20;
 const MAX_RATIONALIZATION_BOOST = 1;
@@ -52,7 +52,7 @@ function describeLabor(labor) {
   return labor.shortagePercent > 0 ? `${base}, nepopunjeno ${labor.shortagePercent.toFixed(1)}% radnih mjesta` : base;
 }
 
-// Trziste je zategnuto: nema smisla siriti fabrike; treba inzenjeri / racionalizacija (REQ-SW-532).
+// Trziste je zategnuto: nema smisla siriti fabrike; treba inzenjeri / racionalizacija (REQ-SW-1121).
 function isLaborTight(labor, thresholdPercent = DEFAULT_LABOR_TIGHT_PERCENT) {
   const threshold = Number(thresholdPercent);
   if (!labor || labor.residents <= 0 || !Number.isFinite(threshold)) return false;

@@ -46,7 +46,7 @@ function spareBalance(balance, mandatoryNext, cycleTurns) {
   return Math.max(0, (Number(balance) || 0) - Math.max(0, Number(mandatoryNext) || 0) * cycleTurns);
 }
 
-// Kasa sa vecim viskom od 2x zelje ne prima priliv preko zelja — ide ministarstvima koja jos trose (REQ-SW-532).
+// Kasa sa vecim viskom od 2x zelje ne prima priliv preko zelja — ide ministarstvima koja jos trose (REQ-SW-1121).
 function potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns) {
   return spareBalance(balance, mandatoryNext, cycleTurns) > Math.max(desired, 1) * 2;
 }

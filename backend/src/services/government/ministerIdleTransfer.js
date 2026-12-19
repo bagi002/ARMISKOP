@@ -17,7 +17,7 @@ async function stateIsAtWar(simulationId, stateId) {
 }
 
 // Samo industrija: pri zategnutom trzistu rada nema smisla siriti fabrike, pa zaglavljeni visak
-// ide obrazovanju (REQ-SW-532). U ratu dio ide i Vojsci (REQ-SW-548).
+// ide obrazovanju (REQ-SW-1121). U ratu dio ide i Vojsci (REQ-SW-548).
 async function redistributeIdleMinistryCash(stateId, ministry, plan, report, options = {}) {
   const { simulationId = null } = options;
   if (ministry !== 'industry') return;

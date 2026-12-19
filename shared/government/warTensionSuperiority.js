@@ -1,7 +1,7 @@
 import { clusterSectors, resolveFrontCells, sumStrengthNear } from '../military/generalGeometry.js';
 import { resolveBlocStateIds, sameConfederationBloc } from './warTensionBloc.js';
 
-// Nadmoc prema meti: front + koalicija, ukljucujuci blok konfederacije mete (REQ-SW-418, REQ-SW-715).
+// Nadmoc prema meti: front + koalicija, ukljucujuci blok konfederacije mete (REQ-SW-418, REQ-SW-1122).
 
 function ratioOf(own, their) {
   return their > 0 ? own / their : (own > 0 ? 2 : 1);

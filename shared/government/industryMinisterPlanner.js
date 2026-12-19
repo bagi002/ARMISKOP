@@ -10,7 +10,7 @@ import { runEmployment } from './industryPlannerEmployment.js';
 import { runIndustrySurplus } from './industryPlannerSurplus.js';
 import { applyXp, investmentCost } from './industryPlannerMath.js';
 
-// Planer ministra industrije (REQ-SW-312, REQ-SW-532): od gradova drzave, kase Industrija i mandata pravi listu ulaganja.
+// Planer ministra industrije (REQ-SW-312, REQ-SW-1121): od gradova drzave, kase Industrija i mandata pravi listu ulaganja.
 // cities: [{ id, name, population, isOccupied, ownSharePercent, factories: [{ id, name, xp, level, engineerEffects,
 // xpPointCost, decayReduction }] }]. Isti planer koriste potez (izvrsenje) i pregled u UI-u.
 const GOAL_RUNNERS = Object.freeze({

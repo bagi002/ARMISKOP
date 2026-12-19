@@ -8332,7 +8332,7 @@
   description: >
     Za drzavu i svaku mogucu metu (drzava sa kojom ona ili njen saveznik
     granici, koja nije njena, nije UN i nije vec neprijatelj; clanice iste
-    konfederacije i par KF↔clanica nisu mete dok traje clanstvo, REQ-SW-715)
+    konfederacije i par KF↔clanica nisu mete dok traje clanstvo, REQ-SW-1122)
     napetost je 0.35 x max(0, -odnos) + 15 x povod (0..2) + 20 x min(1,
     max(0, nadmoc - 1)) - 30 x min(1, 2 x max(0, 1 - nadmoc)) + 10
     (Militaristicki profil) - 25 (pakt o nenapadanju iz diplomatije ili mira)
@@ -8347,7 +8347,7 @@
     (bez granice odnos ukupnih vojnih poena) i nasi vojni poeni kroz zbir
     poena mete, njenog konfederacijskog bloka i njenih saveznika (savez iz
     diplomatije, bez nas i nasih saveznika), jer napad na clanicu je rat sa
-    cijelim blokom (REQ-SW-715). Stavka nadmoci navodi broj branitelja mete
+    cijelim blokom (REQ-SW-1122). Stavka nadmoci navodi broj branitelja mete
     (blok + saveznici).
 
 - id: REQ-SW-419
@@ -9870,7 +9870,7 @@
     Pri mirnom odgovoru na nezavisnost automatski se upisuje aktivni sporazum
     prava prolaza na N poteza (obavezan unos, 4-12), jednosmjerno u korist
     konfederacije (i njenih preostalih clanica) preko teritorije republike.
-    Po isteku N poteza primjenjuje se REQ-SW-530.
+    Po isteku N poteza primjenjuje se REQ-SW-1120.
 
 - id: REQ-SW-526
   name: Raspad federalnih jedinica na teritoriji nove republike
@@ -9929,7 +9929,7 @@
     kataloga partije (REQ-SW-641). Formiranje je administrativna cjelina, ne
     etnicka podjela.
 
-- id: REQ-SW-530
+- id: REQ-SW-1120
   name: Prisilno povlacenje po isteku prolaza nezavisnosti
   status: In Review
   refines: REQ-043
@@ -10028,7 +10028,7 @@
     kao dosije (GameModal), a red se sam otvara jednom po potezu u svim modovima.
 
 
-- id: REQ-SW-532
+- id: REQ-SW-1121
   name: AI ministri i premijer prema zategnutom trzistu rada
   status: In Review
   refines: REQ-003
@@ -13650,7 +13650,7 @@
   status: In Review
   refines: REQ-003
   description: >
-    Dopuna REQ-SW-532 za labavo trziste rada. Kada je nezaposlenost drzave
+    Dopuna REQ-SW-1121 za labavo trziste rada. Kada je nezaposlenost drzave
     (ukljucujuci gradove clanica konfederacije koje ministri KF pokrivaju,
     REQ-SW-461) na ili iznad praga labavosti (podrazumijevano 10%), premijer
     pri premier.tuneMinisters postavlja industriju na stil Zaposljavac
@@ -13661,7 +13661,7 @@
     (invests=false), a zelja industrije kao Zaposljavac — priliv preko zelja
     ide industriji dok ima nezaposlenih. Ne mijenja se zivi budzet partije
     rucno; AI ispravlja raspored na sledecem premier.budget ciklusu.
-    Zategnuto trziste (REQ-SW-532) ima prednost nad labavim.
+    Zategnuto trziste (REQ-SW-1121) ima prednost nad labavim.
     Izmjena REQ-SW-715: prekidac je pravio obrnutu krajnost (85-97% industriji),
     pa infrastruktura pri labavom trzistu vise nije Cuvar (Graditelj se ublazava
     na Uravnotezenu), zelja infrastrukture se ne gasi, a odnos kasa odmjerava
@@ -13679,7 +13679,7 @@
     izbor. Dugme "Zaboravi sacuvano" brise snimak i vraca Top 8 dok korisnik
     ponovo ne izmijeni izbor. Vojske kartica nije u obimu.
 
-- id: REQ-SW-715
+- id: REQ-SW-1122
   name: Ratna napetost racuna snagu konfederacije mete
   status: In Review
   refines: REQ-049
@@ -14343,7 +14343,7 @@
   status: In Review
   refines: REQ-003
   description: >
-    Issue #19. Dopuna REQ-SW-532: posle poteza ministra infrastrukture
+    Issue #19. Dopuna REQ-SW-1121: posle poteza ministra infrastrukture
     (redoslijed industrija, infrastruktura, obrazovanje) neiskoriscen saldo
     kase Infrastruktura prenosi se samo iznad rezerve. Rezerva = (obaveze +
     potroseno na cuvanje nivoa ovog poteza) x 2 poteza (resolveIdleReserve) +
@@ -14610,7 +14610,7 @@
   status: In Review
   refines: REQ-003
   description: >
-    Issue #111. Dopuna REQ-SW-313, REQ-SW-506 i REQ-SW-532
+    Issue #111. Dopuna REQ-SW-313, REQ-SW-506 i REQ-SW-1121
     (shared/government/infrastructureCeilingPolicy). Premijerov cilj
     podizanja zaostalih racunao se od prosjeka gradova, pa je svako ulaganje
     dizalo i sam cilj (prosjek 50 na 200 za 100 poteza). Sada cilj podizanja
@@ -14779,7 +14779,7 @@
     protiv svog saveznika. Kada posiljalac nudi prolaz AI drzavi
     (to_receiver), prihvata se ako je prolaz njoj potreban. Isto vazi za
     ponude igraca. Postojeci sporazumi traju do isteka, a prolaz iz mirnog
-    izlaska iz konfederacije (REQ-SW-530) se ne mijenja.
+    izlaska iz konfederacije (REQ-SW-1120) se ne mijenja.
 
 - id: REQ-SW-774
   name: Hitno naoruzavanje u ratu i ulazak u kategoriju sa nestasicom
@@ -15157,7 +15157,7 @@
   status: In Review
   refines: REQ-027
   description: >
-    Issue #181. Dopunjava REQ-SW-770, REQ-SW-715 i REQ-SW-753. Kada je rat iz
+    Issue #181. Dopunjava REQ-SW-770, REQ-SW-1122 i REQ-SW-753. Kada je rat iz
     ustanka zavrsen (simulation_uprisings.war_id sa statusom completed), a
     ustanicka drzava i dalje drzi bar jedan grad, obje strane imaju trajan cilj
     jedna prema drugoj, izveden iz evidencije ustanaka (bez upisa u bazu, vazi i
@@ -15179,7 +15179,7 @@
     Prag napetosti, sansa i priprema vojske premijera ostaju isti, pa AI objavljuje
     rat prvom pogodnom prilikom; igrac odlucuje sam. Kada su obje drzave clanice
     iste konfederacije, protivnik iz ustanka je izuzetak od pravila da clanice
-    nisu mete (REQ-SW-715); u procjeni snage tada se ne racuna blok KF, jer KF ne
+    nisu mete (REQ-SW-1122); u procjeni snage tada se ne racuna blok KF, jer KF ne
     ulazi u rat izmedju svojih clanica (REQ-SW-735), a ostale clanice ne ulaze po
     stavu (REQ-SW-694). Formacija clanice KF i dalje ne napada (REQ-SW-753), ali
     kada bi inace napala neprijatelja, prvo zauzima njegove gradove sa prednoscu
@@ -15593,7 +15593,7 @@
   status: In Review
   refines: REQ-011
   description: >
-    Issue #322 (potvrda vlasnika). Dopuna REQ-SW-526 i REQ-SW-530. Pri
+    Issue #322 (potvrda vlasnika). Dopuna REQ-SW-526 i REQ-SW-1120. Pri
     svakom raspadu jedinica na teritoriji republike koja se otcjepljuje
     republici prelazi 10 procentnih poena vise ljudstva i naoruzanja nego
     ranije (apsolutno, najvise 100%). Mirno rjesenje: uneseni procenat
