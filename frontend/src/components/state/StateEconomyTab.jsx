@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react';
+import { useCallback, useId, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { economyViewSearch, resolveEconomyView, resolveEconomyViews, resolveLedgerKind } from '../../utils/stateEconomyViewUi';
@@ -16,7 +16,7 @@ import StateMoneyFlowView from './economy/StateMoneyFlowView';
 import StateObligationsView from './economy/StateObligationsView';
 
 function renderView(view, record, props) {
-  const { simulationId, stateId, onChanged, ledgerKind, hideLastTurn } = props;
+  const { simulationId, stateId, onChanged, hideLastTurn, ledger } = props;
   if (view === 'budgets') {
     return (
       <>
@@ -39,12 +39,13 @@ function renderView(view, record, props) {
         )} />
     );
   }
-  return <StateMoneyFlowView key={ledgerKind} record={record} initialLedgerKind={ledgerKind} hideLastTurn={hideLastTurn} />;
+  return <StateMoneyFlowView record={record} hideLastTurn={hideLastTurn} {...ledger} />;
 }
 
 // Sekcija "Ekonomija" (REQ-SW-623; ranije REQ-SW-263..265, 269, 533): pokazatelji obracuna, upozorenje o manjku
 // sa akcijama i cetiri teme (Tok novca, Budzeti, Dugovi i krediti, Obaveze; za konfederaciju i Konfederacija).
 // Clanica KF (REQ-SW-651): samo Tok novca i Budzeti, sve read-only. Republika u Budzetima vidi preporuku KF (REQ-SW-880).
+// Vrstu knjige odredjuje samo URL (?ledger=); precica uz to trazi da se knjiga pokaze i dobije fokus (REQ-SW-1193).
 // Finansije ucitava stranica drzave (REQ-SW-621, useStateFinances).
 function StateEconomyTab({ simulationId, stateId, finances }) {
   const { record, error, reload } = finances;
@@ -68,6 +69,13 @@ function StateEconomyTab({ simulationId, stateId, finances }) {
   const openView = (key, ledger) => setSearchParams(
     (current) => economyViewSearch(current, key, ledger), { replace: true }
   );
+  // Zahtjev traje dok ga knjiga ne ispuni, pa radi i kad je adresa vec ista i kad je otvorena druga tema.
+  const [isLedgerRequested, setLedgerRequested] = useState(false);
+  const clearLedgerRequest = useCallback(() => setLedgerRequested(false), []);
+  const openLedger = (kind) => {
+    setLedgerRequested(true);
+    openView('flow', kind);
+  };
 
   if (!record) {
     return error
@@ -78,8 +86,8 @@ function StateEconomyTab({ simulationId, stateId, finances }) {
   const openBudgets = () => openView('budgets');
   const openDebts = () => openView('debts');
   const actions = {
-    inflow: { label: 'Knjiga prihoda', open: () => openView('flow', 'income') },
-    outflow: { label: 'Knjiga rashoda', open: () => openView('flow', 'expense') },
+    inflow: { label: 'Knjiga prihoda', open: () => openLedger('income') },
+    outflow: { label: 'Knjiga rashoda', open: () => openLedger('expense') },
     balance: { label: 'Raspodjela budžeta', open: openBudgets },
     debt: memberReadOnly ? null : { label: 'Dugovi i krediti', open: openDebts }
   };
@@ -109,8 +117,14 @@ function StateEconomyTab({ simulationId, stateId, finances }) {
           simulationId,
           stateId,
           onChanged: reload,
-          ledgerKind,
-          hideLastTurn: isConfederation
+          hideLastTurn: isConfederation,
+          ledger: {
+            ledgerKind,
+            onLedgerKindChange: (kind) => openView('flow', kind),
+            onOpenLedger: openLedger,
+            isLedgerRequested,
+            onLedgerShown: clearLedgerRequest
+          }
         })}
       </GameTabPanels>
     </div>

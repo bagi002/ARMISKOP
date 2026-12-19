@@ -2646,6 +2646,8 @@ Overview622 --> CommandSummary584 : otvorene stavke igraca
 component "StateEconomyTab\n(pokazatelji, manjak, teme: Tok novca,\nBudzeti, Dugovi i krediti, Obaveze, Konfederacija)" as Economy623
 StateSection621 --> Economy623
 Economy623 --> DB : GET/PUT finances (budzeti, prenos, otplata)
+component "Adresa Ekonomije (?view=, ?ledger=)\n(jedini izvor vrste knjige; precice + fokus; REQ-SW-1193)" as LedgerUrl1193
+Economy623 --> LedgerUrl1193
 
 
 ' REQ-SW-624: Vlada Moje drzave

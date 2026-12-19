@@ -12004,6 +12004,19 @@
     saldo s raspodjelom i dug s dugovima i kreditima kada je tema dostupna.
     Precice i kartice cuvaju povratnu adresu. Clanicama u citanju ostaju
     dozvoljene teme, a svaka kartica je povezana sa svojim panelom.
+
+- id: REQ-SW-1193
+  name: Prečice ka knjizi prihoda i rashoda i adresa kao jedini izvor vrste knjige
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #566. Dopuna REQ-SW-623. Prečice "Knjiga prihoda" i "Knjiga rashoda" (uz pokazatelje obračuna i u panelima
+    toka) svaki put otvaraju Tok novca sa knjigom te vrste, pomjeraju ekran do nje i daju joj fokus, i kada je adresa
+    već ista ili je otvorena druga tema. Vrstu knjige određuje samo adresa (?ledger=income|expense, odnosno stari
+    ?view=income|expense), pa ručna promjena vrste u knjizi mijenja adresu, a povratak u istoriji vraća prikaz.
+    Izabrana godina ostaje pri promjeni vrste. Sam ulazak u Ekonomiju ili povratak na temu Tok novca ne pomjera ekran
+    i ne mijenja fokus.
+
 - id: REQ-SW-624
   name: Moja drzava - Vlada (odluke premijera, kabinet, resor)
   status: In Review

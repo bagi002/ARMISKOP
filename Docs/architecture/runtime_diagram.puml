@@ -4497,6 +4497,10 @@ E623 -> E623 : resolveEconomyView (stari kljucevi -> nove teme)
 E623 --> P623 : Atlas pokazatelji uz precice, manjak, aktivni panel teme
 P623 -> E623 : Iz pokazatelja otvori knjigu, budzete ili dugove
 E623 -> E623 : Zadrzi ostale parametre i otvori odabrani prikaz
+P623 -> E623 : Knjiga prihoda / Knjiga rashoda (REQ-SW-1193)
+E623 -> E623 : ?ledger=income|expense + zahtjev (i kad je adresa ista)
+E623 --> P623 : Tok novca, knjiga te vrste na ekranu i u fokusu; zahtjev se gasi
+P623 -> E623 : Prihodi / Rashodi u knjizi ili povratak u istoriji -> vrsta iz adrese, bez pomjeranja
 P623 -> E623 : Budzeti: pomjeri klizac
 E623 --> P623 : "Sta se mijenja pri cuvanju"
 P623 -> B623 : PUT budget-shares / POST transfer (modal)

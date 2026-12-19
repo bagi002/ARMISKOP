@@ -11014,9 +11014,14 @@ class StateEconomyViewUi623 <<module>> {
   +resolveEconomyView(view, isConfederation)
   +resolveLedgerKind(ledger, view)
 }
-class StateEconomyTab623 <<React>>
+class StateEconomyTab623 <<React>> {
+  +openView(key, ledger) : ?view=, ?ledger= (REQ-SW-1193)
+  +openLedger(kind) : adresa + zahtjev za fokus
+}
 class StateMoneyFlowView623 <<React>> {
   StateFlowPanel x2, StateYearChart, StateLedgerView
+  +ledgerKind iz adrese, onLedgerKindChange (REQ-SW-1193)
+  +isLedgerRequested, onLedgerShown : pomjeranje i fokus
 }
 class StateObligationsView623 <<React>>
 class StateTaskOverview478 <<React>>
