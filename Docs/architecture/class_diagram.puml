@@ -4459,7 +4459,7 @@ class SimulationCityPage {
   CityHeader (entity-hero: amblem, oznake, Preimenuj, Glavni grad, HeroKpiStrip) (REQ-SW-214)
   CityOccupationBanner (okupiran grad)
   leva kolona: CityPopulationCard + NationalityCard compact
-  EconomyTabs: Pregled / Fabrike / Univerziteti (REQ-SW-253)
+  GameTabs: Pregled / Fabrike / Univerziteti (REQ-SW-253)
   kartica i izbor u URL-u (useCityPageSelection), akcije u useCityActions
 }
 class CityPopulationCard <<frontend>> {
@@ -4681,7 +4681,7 @@ class SimulationStatisticsController {
   +getIndustryStatistics(request, response): GET /statistics/industry
 }
 class SimulationStatisticsPage {
-  EconomyTabs (?tab= states | armies)
+  GameTabs (?tab= states | armies)
 }
 class StatisticsStatesPanel {
   pokazatelj (StatisticsMetricTabs), red kontrola, jedan grafikon, tabela promena
@@ -6118,6 +6118,8 @@ KinSupportPanel ..> GameTabPanels571
 UnTimeline ..> GameTabs571 : asFilter
 UnComplianceTab ..> GameTabs571 : asFilter
 ArmyWeaponStackModal ..> GameTabs571 : asFilter (nacin nabavke)
+MinistryManagementSection312 --> GameTabs571 : groupId + GameTabPanels renderPanel (REQ-SW-1220)
+SimulationMarketView ..> GameTabPanels571 : panel za svaku karticu (REQ-SW-1220)
 GameButton571 --> UiKit571
 Chip571 --> UiKit571
 StatTile571 --> UiKit571
@@ -6707,7 +6709,7 @@ class CityRules253 <<React>> {
 }
 SimulationCityPage --> UseCityPageSelection253
 SimulationCityPage --> UseCityActions253
-SimulationCityPage --> EconomyTabs
+SimulationCityPage --> GameTabs571
 SimulationCityPage --> CityOverviewTab253
 SimulationCityPage --> CityFactoriesTab253
 SimulationCityPage --> CityUniversitiesTab253
@@ -7865,7 +7867,7 @@ class MinisterTurnExecutors312 <<service>> {
 }
 class MinistryManagementSection312 <<frontend>> {
   +DirectiveSwitch (ukljuceno)
-  +DirectiveTabs: Pregled / Ciljevi / Novac / Gradovi
+  +GameTabs + GameTabPanels (svi paneli montirani): Pregled / Ciljevi / Novac / Gradovi (REQ-SW-1220)
   +DirectiveOverviewTab (stil, %, DirectiveRuleList, DirectivePlanSummary / DirectiveActionList)
   +DirectiveGoalsTab (kartice ciljeva po prioritetu, prag klizac, "+ dodaj")
   +DirectiveMoneyTab (rezerva, ogranicenja po ulaganju)

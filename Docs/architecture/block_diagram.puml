@@ -1423,7 +1423,7 @@ database "simulation_mandates (opcije industry.invest,\ninfrastructure.build, ed
 component "shared/government\n(ministryDirectiveCore, ministryDirectiveRegistry,\nindustry / infrastructure / education DirectivePolicy + MinisterPlanner;\nindustryPlannerMath: cuvanje drzi fabriku van faze pada nivoa;\nindustrija prvo izvrsava ukljuceno cuvanje nivoa)" as MinPlanner312
 component "Mandat backend\n(ministryDirectiveService, ministryPlannerInput, SimulationMinistryDirectiveRepository)" as MinService312
 component "Potez ministara\n(ministerTurnService + ministerTurnExecutors: u ekonomskom koraku cim porez i profit fabrika\nstignu u kase, pre pada XP-a i odrzavanja; ministryPotForecast za pregled kase posle priliva)" as MinTurn312
-component "Frontend: kartica Upravljanje u panelu ministarstva\n(MinistryManagementSection: prekidac; kartice Pregled, Ciljevi, Novac, Gradovi;\ntraka sa sledecim potezom i Sacuvaj)" as MinUi312
+component "Frontend: kartica Upravljanje u panelu ministarstva\n(MinistryManagementSection: prekidac; kartice Pregled, Ciljevi, Novac, Gradovi\n(GameTabs + GameTabPanels, svi paneli montirani; REQ-SW-1220);\ntraka sa sledecim potezom i Sacuvaj)" as MinUi312
 GovUi308 *-- MinUi312 : MinistryDrawer (industrija, infrastruktura, obrazovanje)
 GovService308 --> MinDb312 : managed[ministry]
 MinService312 --> MinDb312

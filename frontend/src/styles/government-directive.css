@@ -18,14 +18,6 @@
 .dir-inline-number { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ui-dim); font-size: 0.8rem; }
 .dir-inline-number input { width: 3.6rem; }
 
-.dir-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--ui-line); background: var(--ui-surface); }
-.dir-tabs button { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border: 0; background: transparent; color: var(--ui-ink-soft); cursor: pointer; font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
-.dir-tabs button + button { border-left: 1px solid var(--ui-line); }
-.dir-tabs button small { color: var(--ui-dim); font-size: 10px; }
-.dir-tabs button:focus-visible { outline-offset: -2px; }
-.dir-tabs button:hover, .dir-tabs button:focus-visible { color: var(--ui-ink); background: var(--ui-surface-raised); }
-.dir-tabs button.active { color: var(--ui-gold); background: var(--ui-gold-soft); box-shadow: inset 0 -2px 0 var(--ui-gold); }
-.dir-tabs button.active small { color: var(--ui-gold); }
 .dir-tab-body { display: grid; gap: var(--ui-space-3); }
 
 .dir-field { display: grid; gap: 6px; }
