@@ -3,6 +3,7 @@ import { buildCandidateRows } from '../../utils/governmentCabinetUi';
 import { appointmentWarning, formatStrength, ministryColor, ministryShortLabel, perkEffectText, rankCandidates } from '../../utils/governmentUi';
 import { EngineerAvatar } from '../education/EducationBadges';
 import { GameButton } from '../ui';
+import RetirementNote from './RetirementNote';
 
 function CandidateRow({ row, post, busy, onPick }) {
   const { candidate } = row;
@@ -26,6 +27,7 @@ function CandidateRow({ row, post, busy, onPick }) {
           ? <small> Perk je za {ministryShortLabel(candidate.perkMinistry)}, ovdje daje 1/3 bonusa (u svom resoru: {perkEffectText(candidate)}).</small>
           : null}
       </span>
+      <RetirementNote retirement={candidate.retirement} />
       {warning ? <small className="gov-warning">{warning}</small> : null}
     </li>
   );

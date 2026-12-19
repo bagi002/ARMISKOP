@@ -133,6 +133,9 @@
 .gov-candidate-gives { grid-column: 1 / -1; color: var(--ui-ink-soft); font-size: 0.84rem; }
 .gov-candidate-gives small { color: var(--ui-dim); }
 .gov-warning { grid-column: 1 / -1; color: var(--ui-red-bright); font-size: 0.78rem; }
+/* Penzija kandidata i ministra (REQ-SW-1183) */
+.gov-retirement { grid-column: 1 / -1; color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.gov-retirement.is-warning { color: var(--ui-gold); font-weight: 600; }
 
 @media (max-width: 1280px) {
   .gov-chart-ministries { grid-template-columns: repeat(4, minmax(0, 1fr)); }

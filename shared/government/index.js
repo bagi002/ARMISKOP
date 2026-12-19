@@ -20,6 +20,7 @@ export * from './ministryDirectiveRegistry.js';
 export * from './mandateRegistry.js';
 export * from './mandateChangePolicy.js';
 export * from './pendingDecisionPolicy.js';
+export * from './ministerRetirementPolicy.js';
 export * from './premierOptions.js';
 export * from './strategyProfiles.js';
 export * from './budgetCyclePlanner.js';

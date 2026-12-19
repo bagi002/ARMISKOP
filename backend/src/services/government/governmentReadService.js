@@ -5,6 +5,7 @@ import {
   PREMIER_POST,
   describePerk,
   describePerkAtStrength,
+  describeRetirementOutlook,
   findPerk,
   listBonusTexts,
   listMandateOptions,
@@ -63,20 +64,25 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue, { playe
   const state = await loadStateOrThrow(simulation.id, stateIdValue);
   const government = await loadStateGovernment(state.id);
   const context = await loadEngineerContext(simulation.id);
+  // Svaki kandidat i ministar nosi poteze do penzije i upozorenje (REQ-SW-1182).
+  const present = (engineer) => ({
+    ...presentEngineer(engineer, context),
+    retirement: describeRetirementOutlook(engineer.graduatedTurn, government.turnNumber)
+  });
   const pool = await loadCabinetCandidatePool(simulation.id, state.id);
   const freeLocal = pool.candidates.filter((engineer) => !pool.governmentIds.has(engineer.id));
   // Rezervu konfederacije u pickeru pokazujemo tek kad nema slobodnog lokalnog kandidata (REQ-SW-725).
   const candidateEngineers = freeLocal.length > 0
     ? pool.candidates
     : [...pool.candidates, ...pool.fallbackCandidates];
-  const candidates = candidateEngineers.map((engineer) => presentEngineer(engineer, context));
+  const candidates = candidateEngineers.map(present);
   // Lokalni kandidati imaju prednost i ovdje; rezerva ulazi kad ih nema dovoljno za rekonstrukciju (REQ-SW-777).
   const reshuffleCandidates = (freeLocal.length >= CABINET_RESHUFFLE_MIN_REPLACEMENTS ? freeLocal : [...freeLocal, ...pool.fallbackCandidates])
-    .map((engineer) => presentEngineer(engineer, context));
+    .map(present);
   const presented = new Map(candidates.map((engineer) => [engineer.id, engineer]));
   for (const entry of government.posts) {
     if (!presented.has(entry.engineer.id)) {
-      presented.set(entry.engineer.id, presentEngineer(entry.engineer, context));
+      presented.set(entry.engineer.id, present(entry.engineer));
     }
   }
   const decisions = state.isUnEntity ? { pending: [], recent: [] } : await listStatePendingDecisions(state.id, { limit: 30 });

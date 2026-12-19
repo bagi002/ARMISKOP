@@ -11,6 +11,7 @@ import {
   updateEngineerState
 } from '../../repositories/simulationEngineerRepository.js';
 import { releaseDiplomat } from '../../repositories/embassy/embassyLifecycleRepository.js';
+import { insertMinisterRetirementNotices } from '../../repositories/government/ministerRetirementRepository.js';
 import { listDiplomats, loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepository.js';
 import { loadStateNationalityMap } from '../../repositories/nationality/nationalityCatalogRepository.js';
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
@@ -80,12 +81,13 @@ async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes
   const cityById = new Map(cities.map((city) => [city.id, city]));
   const random = createRandom(`education:${simulationId}:${turnNumber}`);
   const stats = createEducationStats();
-  const { postByEngineerId, bonusMap } = await prepareGovernmentTurn(simulationId);
+  const { postByEngineerId, stateByEngineerId, bonusMap } = await prepareGovernmentTurn(simulationId);
 
   const operating = await chargeAndDecayUniversities(universities, cityById, map, stats, bonusMap);
   const retiring = existing.filter((engineer) => isEngineerRetiring(engineer.graduatedTurn, turnNumber));
   retiring.forEach((engineer) => stats.add(engineer.workStateId, 'retirements'));
-  await vacateRetiringPosts(retiring, postByEngineerId);
+  const vacated = await vacateRetiringPosts(retiring, postByEngineerId, stateByEngineerId);
+  await insertMinisterRetirementNotices(simulationId, turnNumber, vacated);
   await retireDiplomats(simulationId, retiring, turnNumber);
   await deleteEngineers(retiring.map((engineer) => engineer.id));
   const retiringIds = new Set(retiring.map((engineer) => engineer.id));

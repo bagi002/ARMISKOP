@@ -6620,4 +6620,23 @@ Exile546 --> Chron546 : javni događaji bez vlade u egzilu
 Chron546 -> Chron546 : serije, upis događaja, sklapanje izdanja
 Chron546 -> Tpl546 : renderChronicleStory(armed_groups_sighted)
 Tpl546 --> Chron546 : "Primijećene naoružane grupe" / "Zabilježen šverc naoružanja"
+newpage Penzija ministra: depeša i upozorenje pri imenovanju (#554, REQ-SW-1180..1183)
+actor "Igrač" as Player554
+participant "applyTurnEducationMutations" as Edu554
+participant "turnGovernment\nvacateRetiringPosts" as Gov554
+participant "ministerRetirementRepository" as Notice554
+participant "pendingDecision" as Pend554
+participant "Vlada (CandidatePicker)" as Ui554
+participant "governmentActionService" as Act554
+Edu554 -> Gov554 : penzionisani (potez - graduatedTurn >= 40)
+Gov554 --> Edu554 : upražnjena mjesta { stateId, post, engineer }
+Edu554 -> Notice554 : insertMinisterRetirementNotices
+Notice554 -> Notice554 : primalac = država igrača (SP/MP) ili svaka država (GM)
+Notice554 -> Pend554 : minister_retired (ime, funkcija, razlog)
+Pend554 --> Player554 : depeša u tabu Vlada i ladici -> Procitano
+Player554 -> Ui554 : Imenuj (izbor kandidata)
+Ui554 --> Player554 : "Do penzije: N poteza" / upozorenje kad je N <= 3
+Player554 -> Act554 : POST /government/appoint
+Act554 --> Ui554 : vlada + appointment { remainingTurns, warning, text }
+Ui554 --> Player554 : poruka o imenovanju sa upozorenjem
 @enduml

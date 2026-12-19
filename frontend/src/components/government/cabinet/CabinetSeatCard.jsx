@@ -4,7 +4,7 @@ import { Chip } from '../../ui';
 // i tanka traka kompetencije; oznaka AI/igrac samo u GM. Prazno mjesto je isprekidan krug sa "+" i "Imenuj".
 function CabinetSeatCard({ seat, canEdit, onOpen }) {
   const classes = ['gov-seat', seat.isPremier ? 'is-premier' : '', seat.vacant ? 'is-vacant' : ''].filter(Boolean).join(' ');
-  const tooltip = [seat.label, seat.vacant ? 'prazno' : seat.name, seat.style, seat.effect].filter(Boolean).join(' · ');
+  const tooltip = [seat.label, seat.vacant ? 'prazno' : seat.name, seat.style, seat.effect, seat.retirement?.text].filter(Boolean).join(' · ');
   return (
     <button type="button" className={classes} style={{ '--gov-color': seat.color }} title={tooltip}
       onClick={() => onOpen(seat.key, { pick: seat.vacant && canEdit })} aria-label={`${seat.label}: ${seat.vacant ? 'prazno' : seat.name}`}>
@@ -17,6 +17,7 @@ function CabinetSeatCard({ seat, canEdit, onOpen }) {
       {seat.competence ? (
         <span className="gov-seat-bar" title={`Kompetencija ${seat.competence.text}`}><span style={{ width: `${seat.competence.percent}%` }} /></span>
       ) : null}
+      {seat.retirement ? <Chip tone="gold">{seat.retirement.label}</Chip> : null}
       {seat.control ? <Chip tone={seat.control.tone}>{seat.control.label}</Chip> : null}
     </button>
   );

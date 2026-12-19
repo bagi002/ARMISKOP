@@ -22,14 +22,20 @@ async function prepareGovernmentTurn(simulationId) {
   const posts = await listSimulationGovernmentPosts(simulationId);
   return {
     postByEngineerId: new Map(posts.map((entry) => [entry.engineer.id, entry.post])),
+    stateByEngineerId: new Map(posts.map((entry) => [entry.engineer.id, entry.stateId])),
     bonusMap: await loadSimulationGovernmentBonuses(simulationId)
   };
 }
 
-async function vacateRetiringPosts(retiring, postByEngineerId) {
-  const ids = retiring.map((engineer) => engineer.id).filter((id) => postByEngineerId.has(id));
-  await deleteGovernmentPostsByEngineers(ids);
-  ids.forEach((id) => postByEngineerId.delete(id));
+// Penzija ministra prazni funkciju (pravilo ostaje ENGINEER_CAREER_TURNS); vraca upraznjena mjesta
+// za depesu igracu (REQ-SW-1181).
+async function vacateRetiringPosts(retiring, postByEngineerId, stateByEngineerId = new Map()) {
+  const vacated = retiring
+    .filter((engineer) => postByEngineerId.has(engineer.id))
+    .map((engineer) => ({ stateId: stateByEngineerId.get(engineer.id) ?? null, post: postByEngineerId.get(engineer.id), engineer }));
+  await deleteGovernmentPostsByEngineers(vacated.map(({ engineer }) => engineer.id));
+  vacated.forEach(({ engineer }) => postByEngineerId.delete(engineer.id));
+  return vacated.filter(({ stateId }) => stateId !== null);
 }
 
 function buildEmigrationFactors(bonusMap) {
