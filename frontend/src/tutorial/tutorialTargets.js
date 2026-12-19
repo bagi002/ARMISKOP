@@ -3,6 +3,7 @@
 const TOUR = Object.freeze({
   shell: 'shell',
   hud: 'hud',
+  hudState: 'hud-state',
   rail: 'command-rail',
   railPause: 'rail-pause',
   content: 'content',
@@ -17,6 +18,8 @@ const TOUR = Object.freeze({
   hqMap: 'hq-map',
   hqGuide: 'hq-guide',
   pageMap: 'page-map',
+  mapTools: 'map-tools',
+  mapLegend: 'map-legend',
   pageChronicle: 'page-chronicle',
   pageStatistics: 'page-statistics',
   pageState: 'page-state',

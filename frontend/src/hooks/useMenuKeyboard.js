@@ -6,8 +6,12 @@ const PREVIOUS_KEYS = new Set(['ArrowUp', 'ArrowLeft', 'w', 'W']);
 
 // Navigacija menija kao u igrama: strelice/WS biraju, Enter potvrdjuje, Esc vraca nazad (REQ-SW-569).
 // `isPaused` iskljucuje tastaturu dok je preko menija otvoren prozor, bez gubitka izbora.
-function useMenuKeyboard(items, { onActivate, onBack, isPaused = false }) {
-  const [selectedIndex, setSelectedIndex] = useState(() => firstEnabledIndex(items));
+// `initialKey` bira stavku pri povratku iz podekrana, npr. "Podrška" u meniju pauze (REQ-SW-1092).
+function useMenuKeyboard(items, { onActivate, onBack, isPaused = false, initialKey = null }) {
+  const [selectedIndex, setSelectedIndex] = useState(() => {
+    const index = initialKey ? items.findIndex((item) => item.key === initialKey && !item.disabled) : -1;
+    return index >= 0 ? index : firstEnabledIndex(items);
+  });
 
   useEffect(() => {
     setSelectedIndex((current) => (items[current] && !items[current].disabled ? current : firstEnabledIndex(items)));
