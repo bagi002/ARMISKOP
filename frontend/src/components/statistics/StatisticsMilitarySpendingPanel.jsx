@@ -3,7 +3,7 @@ import {
   buildMilitarySpendingRows, describeMilitarySpendingYear, formatCompactMoney, formatGdpShare, resolveShareScale
 } from '../../utils/militarySpendingUi';
 import { formatRoundedCurrency } from '../../utils/displayNumber';
-import { DataTable, EmptyState, GamePanel } from '../ui';
+import { DataTable, EmptyState, FillBar, GamePanel } from '../ui';
 
 function StateName({ row }) {
   return (
@@ -17,11 +17,11 @@ function StateName({ row }) {
 }
 
 function ShareCell({ row, scale }) {
-  const width = scale > 0 && row.gdpPercent !== null ? Math.min(100, (row.gdpPercent / scale) * 100) : 0;
+  const ratio = scale > 0 && row.gdpPercent !== null ? row.gdpPercent / scale : null;
   return (
     <span className="stats-military-share">
       <span className="stats-cell-value">{formatGdpShare(row.gdpPercent)}</span>
-      <span className="stats-military-bar" aria-hidden="true"><span style={{ width: `${width}%` }} /></span>
+      <FillBar ratio={ratio} className="stats-military-bar" label={`Udio u odnosu na najveći procenat (${row.label})`} />
     </span>
   );
 }
