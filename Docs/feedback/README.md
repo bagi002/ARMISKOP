@@ -43,7 +43,7 @@ Ažurira se automatski pri novoj prijavi i pri premještanju tiketa. Stanja: `op
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
-| [`2026-12-14_21-52-00-878_bug_konzola-uz-bug.md`](./open/2026-12-14_21-52-00-878_bug_konzola-uz-bug.md) | bug | Konzola uz bug | `/simulations/1/armies/2` |
+| [`2026-12-19_14-30-22-113_bug_konzola-uz-bug.md`](./open/2026-12-19_14-30-22-113_bug_konzola-uz-bug.md) | bug | Konzola uz bug | `/simulations/1/armies/2` |
 | [`2026-12-13_13-23-21-316_bug_rumunija-spotala-clanica-sfrj.md`](./open/2026-12-13_13-23-21-316_bug_rumunija-spotala-clanica-sfrj.md) | bug | Rumunija spotala clanica SFRJ | `/simulations/253/map` |
 
 ### In progress (0)

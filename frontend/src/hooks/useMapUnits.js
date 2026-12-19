@@ -3,6 +3,7 @@ import { cancelUnitOrder, issueUnitOrder } from '../api/simulationMovementApi';
 import { resolveCommandStateId } from '../utils/alliedDeploymentUi';
 import { buildMapUnitNodes, expandSelection, resolvePendingPatrolPoint, resolveUnitRoute } from '../utils/mapUnitsUi';
 import { buildAttackUnitPayload, cellOf, isReserveNode, resolveOrderRoots, runForGroups } from '../utils/mapOrderUi';
+import { summarizeAirSelection } from '../utils/mapAirSelectionUi';
 import { createUnitRouteOverlay } from '../utils/mapRenderer/unitRouteOverlay.js';
 
 // Izbor jedinica i naredjenja na mapi (REQ-SW-347, REQ-SW-351). pendingOrder ceka klik na cilj:
@@ -48,7 +49,8 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
   const commandable = selectedNodes.filter((node) => canCommand(resolveCommandStateId(node)));
   const airRangePoints = useMemo(() => [...highlightIds].map((id) => nodeById.get(id))
     .filter((node) => node?.isBaseBound && node.x !== undefined).map((node) => ({ x: node.x, y: node.y })), [highlightIds, nodeById]);
-  const isAirOnly = commandable.length > 0 && commandable.every((node) => node.isBaseBound);
+  // Formacija sa avijacijom (npr. vazduhoplovna brigada) se rebazira kao i jedinica avijacije (REQ-SW-1000).
+  const { isAirOnly, hasAir } = summarizeAirSelection(nodes, commandable);
 
   // Izbor samo od rezervnog sastava se premjesta u svoj grad (REQ-SW-501, REQ-SW-949).
   const isReserveOnly = commandable.length > 0 && commandable.every((node) => isReserveNode(nodes, node));
@@ -128,6 +130,7 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     selectedNodes,
     commandable,
     isAirOnly,
+    hasAir,
     isReserveOnly,
     highlightIds,
     overlay,
