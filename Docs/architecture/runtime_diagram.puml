@@ -2715,6 +2715,7 @@ Pending378 -> Pending378 : izvrsilac vrste (SAVEPOINT); greska -> failed sa razl
 Turn349 -> Pending378 : expirePendingDecisions (expires_turn < novi potez; REQ-SW-534)
 participant "DecisionDossier (ladica depesa, REQ-SW-575)" as PendingQueue534
 Turn349 -> PendingQueue534 : posle poteza GET pending-decisions/open
+note right of PendingQueue534: Istovremeni pozivi dijele jedan zahtjev u letu, a servis samo čita bez sinhronizacije gradova (REQ-SW-1235)
 PendingQueue534 -> Pending378 : confirm|reject|war|peaceful | defer (expires = turn+1)
 PendingQueue534 -> PendingQueue534 : jedna odluka po modalu dok red nije prazan
 MinTurn312 -> MinTurn312 : ukljucena opcija radi i bez ministra (v.d.), izvjestaj bez nosioca
