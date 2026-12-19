@@ -131,6 +131,21 @@ User -> HomePage: "Nastavi"
 HomePage -> Router: Navigacija ka /simulations/{id}
 Router -> Router: GameShell pamti id i mod poslije ucitavanja, samo SP ili obicni MP
 
+' REQ-SW-959: glavni meni u Atlasu, pregled posljednje partije i smanjeno kretanje (#482)
+HomePage -> HomePage: summarizeContinueState(lista, last-simulation-id): simulation, pausedCount, totalCount
+HomePage -> HomePage: resolveMenuBriefing(): loading | error | first | paused | ready
+alt greska liste
+  HomePage --> User: "Spisak partija nije ucitan" + Pokusaj ponovo (meni ostaje) + Ucitaj partiju
+else prvi ulazak (nema partija)
+  HomePage --> User: "Prva partija", izabrana stavka Nova igra
+else samo GM partije
+  HomePage --> User: Bez Nastavi; broj pauziranih GM partija i put do Ucitaj partiju
+else posljednja SP/MP partija
+  HomePage --> User: Ime, mod, mapa, potez, datum, drzave; MP: Nastavljas kao <igrac> (readSeat) ili izbor pri ulasku
+end
+User -> HomePage: Podesavanja -> Kretanje: Smanjeno (i u meniju pauze)
+HomePage -> HomePage: applyMotionPreference(reduced): html[data-motion], localStorage armiskop.motion
+
 User -> HomePage: "Ucitaj partiju"
 HomePage -> Router: Navigacija ka /simulations
 Router -> ListPage: Render liste simulacija

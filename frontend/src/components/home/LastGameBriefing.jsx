@@ -1,42 +1,62 @@
-import { Link } from 'react-router-dom';
-import { resolveCurrentMonthName, resolveCurrentYear } from '../../utils/simulationDate';
-import { resolveGameMode } from '../../utils/gameModeUi';
+import { useMemo } from 'react';
+import { resolveMenuBriefing } from '../../utils/mainMenuBriefing';
+import { readSeat } from '../../utils/multiplayerSeat';
+import { Chip, ErrorState, GameButton, GamePanel } from '../ui';
 
-// Desni panel glavnog menija: brifing posljednje partije ili poziv na prvu partiju (REQ-SW-569).
-function LastGameBriefing({ simulation, isLoading }) {
-  if (isLoading) return <aside className="mm-briefing is-loading" aria-hidden="true" />;
+// Desni panel glavnog menija (REQ-SW-569, REQ-SW-959): pregled posljednje SP/MP partije sa imenom, modom i
+// potezom, ili jasan sljedeći korak kada partije nema, kada su sačuvane samo GM partije ili kada spisak nije učitan.
+function LastGameBriefing({ state, onNewGame, onOpenLibrary }) {
+  const briefing = useMemo(() => resolveMenuBriefing(state, { readSeat }), [state]);
 
-  if (!simulation) {
+  if (briefing.kind === 'loading') return <aside className="mm-briefing mm-home-briefing is-loading" aria-hidden="true" />;
+
+  if (briefing.kind === 'error') {
     return (
-      <aside className="mm-briefing" aria-label="Posljednja partija">
-        <span className="mm-briefing-eyebrow">Nastavi</span>
-        <h3>Nema SP ili MP partije za nastavak</h3>
-        <p>Pokreni novu partiju ili otvori sačuvanu iz menija „Učitaj partiju”.</p>
-      </aside>
+      <GamePanel as="aside" main className="mm-briefing mm-home-briefing" aria-label="Posljednja partija">
+        <ErrorState title={briefing.title} message={briefing.message} onRetry={state.reload} isRetrying={state.isRetrying}
+          action={<GameButton variant="ghost" onClick={onOpenLibrary}>Učitaj partiju</GameButton>} />
+      </GamePanel>
     );
   }
 
-  const stats = [
-    { label: 'Potez', value: Number(simulation.turnNumber) || 0 },
-    { label: 'Datum', value: `${resolveCurrentMonthName(simulation.currentMonth)} ${resolveCurrentYear(simulation)}` },
-    { label: 'Drzave', value: Number(simulation.stateCount) || 0 }
-  ];
+  if (briefing.kind !== 'ready') {
+    const isFirst = briefing.kind === 'first';
+    return (
+      <GamePanel as="aside" main className="mm-briefing mm-home-briefing" aria-label="Posljednja partija">
+        <h2 className="mm-home-title">{briefing.title}</h2>
+        <p>{briefing.message}</p>
+        <div className="mm-home-actions">
+          {isFirst
+            ? <GameButton variant="primary" onClick={onNewGame}>Nova igra</GameButton>
+            : <GameButton variant="primary" onClick={onOpenLibrary}>Učitaj partiju</GameButton>}
+          {isFirst ? null : <GameButton variant="ghost" onClick={onNewGame}>Nova igra</GameButton>}
+        </div>
+      </GamePanel>
+    );
+  }
 
+  const { entry, facts, seatNote, playedNote } = briefing;
   return (
-    <aside className="mm-briefing" aria-label="Posljednja partija">
-      <span className="mm-briefing-eyebrow">Posljednja operacija</span>
-      <h3>{simulation.name}</h3>
-      <span className="mm-briefing-mode">{resolveGameMode(simulation.mode).title}</span>
+    <GamePanel as="aside" main className="mm-briefing mm-home-briefing is-ready" aria-labelledby="mm-last-title">
+      <span className="mm-home-label">{playedNote ? `Posljednja partija · ${playedNote}` : 'Posljednja partija'}</span>
+      <h2 className="mm-home-title" id="mm-last-title">{entry.name}</h2>
+      <div className="mm-home-chips">
+        <Chip tone={entry.mode.tone}>{entry.mode.title}</Chip>
+        <Chip>{entry.mapLabel}</Chip>
+      </div>
       <dl className="mm-briefing-stats">
-        {stats.map((stat) => (
-          <div key={stat.label}>
-            <dt>{stat.label}</dt>
-            <dd>{stat.value}</dd>
+        {facts.map((fact) => (
+          <div key={fact.label}>
+            <dt>{fact.label}</dt>
+            <dd className={fact.numeric ? 'is-numeric' : undefined}>{fact.value}</dd>
           </div>
         ))}
       </dl>
-      <Link to={`/simulations/${simulation.id}`} className="mm-briefing-action" tabIndex={-1}>Preuzmi komandu ›</Link>
-    </aside>
+      {seatNote ? <p className="mm-home-seat">{seatNote}</p> : null}
+      <div className="mm-home-actions">
+        <GameButton variant="primary" to={entry.to}>Nastavi partiju</GameButton>
+      </div>
+    </GamePanel>
   );
 }
 

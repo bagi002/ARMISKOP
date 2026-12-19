@@ -1,4 +1,4 @@
-/* Glavni meni: animirana takticka mapa u pozadini (REQ-SW-569). */
+/* Glavni meni: mirna karta u pozadini (REQ-SW-569, REQ-SW-959). Bez animacije, pa nema sta da gasi smanjeno kretanje. */
 .mm-backdrop {
   position: absolute;
   inset: 0;
@@ -9,135 +9,46 @@
 
 .mm-map {
   position: absolute;
-  inset: -6%;
-  width: 112%;
-  height: 112%;
-  animation: mm-drift 70s ease-in-out infinite alternate;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .mm-map pattern path {
   fill: none;
-  stroke: color-mix(in srgb, var(--ui-green-mid) 13%, transparent);
+  stroke: color-mix(in srgb, var(--ui-green-mid) 10%, transparent);
   stroke-width: 1;
 }
 
 .mm-territory {
   fill: color-mix(in srgb, var(--ui-green-deep) 10%, transparent);
-  stroke: color-mix(in srgb, var(--ui-green) 35%, transparent);
+  stroke: color-mix(in srgb, var(--ui-green) 30%, transparent);
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
 
 .mm-territory-west { fill: color-mix(in srgb, var(--ui-green-deep) 6%, transparent); }
 .mm-territory-north { fill: color-mix(in srgb, var(--ui-green-deep) 16%, transparent); }
-.mm-territory-south { fill: color-mix(in srgb, var(--ui-gold) 7%, transparent); stroke: color-mix(in srgb, var(--ui-gold) 30%, transparent); }
-.mm-territory-east { fill: color-mix(in srgb, var(--ui-copper) 13%, transparent); stroke: color-mix(in srgb, var(--ui-red) 38%, transparent); }
-.mm-territory-coast { fill: color-mix(in srgb, var(--ui-copper) 7%, transparent); stroke: color-mix(in srgb, var(--ui-red) 28%, transparent); }
+.mm-territory-south { fill: color-mix(in srgb, var(--ui-gold) 7%, transparent); stroke: color-mix(in srgb, var(--ui-gold) 28%, transparent); }
+.mm-territory-east { fill: color-mix(in srgb, var(--ui-copper) 12%, transparent); stroke: color-mix(in srgb, var(--ui-copper) 32%, transparent); }
+.mm-territory-coast { fill: color-mix(in srgb, var(--ui-copper) 7%, transparent); stroke: color-mix(in srgb, var(--ui-copper) 24%, transparent); }
 
+/* Granica kao na politickoj karti: isprekidana, bez sjaja i marsa. */
 .mm-front {
   fill: none;
-  stroke: var(--ui-amber);
-  stroke-width: 3;
-  stroke-dasharray: 14 10;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ui-amber) 60%, transparent));
-  animation: mm-march 2.5s linear infinite;
-}
-
-.mm-attack {
-  fill: none;
-  stroke: color-mix(in srgb, var(--ui-red) 75%, transparent);
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-dasharray: 600;
-  stroke-dashoffset: 600;
-  animation: mm-draw 7s ease-in-out infinite;
-}
-
-.mm-attack-own {
-  stroke: color-mix(in srgb, var(--ui-green) 75%, transparent);
-  animation-delay: 3.5s;
-}
-
-.mm-arrow-head { fill: color-mix(in srgb, var(--ui-gold-pale) 85%, transparent); }
-.mm-city { fill: var(--ui-ink); opacity: 0.65; }
-
-.mm-unit { color: var(--ui-green); }
-.mm-unit-enemy { color: var(--ui-red); }
-
-.mm-unit rect {
-  fill: color-mix(in srgb, var(--ui-bg) 85%, transparent);
-  stroke: currentColor;
+  stroke: color-mix(in srgb, var(--ui-gold) 55%, transparent);
   stroke-width: 2;
+  stroke-dasharray: 10 8;
 }
 
-.mm-unit path {
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-
-.mm-unit-pulse {
-  fill: none;
-  stroke: currentColor;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: mm-pulse 3s ease-out infinite;
-}
-
-.mm-unit:nth-of-type(2n) .mm-unit-pulse { animation-delay: 1.5s; }
-
-.mm-radar {
-  position: absolute;
-  right: 6%;
-  top: 10%;
-  width: min(46vw, 620px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--ui-green) 12%, transparent);
-  background:
-    conic-gradient(from 0deg, color-mix(in srgb, var(--ui-green) 20%, transparent), transparent 70deg, transparent),
-    repeating-radial-gradient(circle closest-side, transparent 0 calc(25% - 1px), color-mix(in srgb, var(--ui-green) 10%, transparent) calc(25% - 1px) 25%);
-  animation: mm-sweep 9s linear infinite;
-}
-
-.mm-scanlines {
-  position: absolute;
-  inset: 0;
-  opacity: 0.45;
-  background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--ui-black) 20%, transparent) 0 1px, transparent 1px 3px);
-}
+.mm-city { fill: var(--ui-ink); opacity: 0.55; }
 
 .mm-vignette {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--ui-bg) 96%, transparent) 0%, color-mix(in srgb, var(--ui-bg) 80%, transparent) 32%, color-mix(in srgb, var(--ui-bg) 20%, transparent) 62%, color-mix(in srgb, var(--ui-bg) 50%, transparent) 100%),
-    radial-gradient(ellipse at center, transparent 45%, color-mix(in srgb, var(--ui-black) 70%, transparent) 100%);
-}
-
-@keyframes mm-drift {
-  from { transform: translate(0, 0) scale(1); }
-  to { transform: translate(-3%, -2%) scale(1.06); }
-}
-
-@keyframes mm-march { to { stroke-dashoffset: -48; } }
-@keyframes mm-sweep { to { transform: rotate(360deg); } }
-
-@keyframes mm-draw {
-  0% { stroke-dashoffset: 600; opacity: 0; }
-  15% { opacity: 1; }
-  60% { stroke-dashoffset: 0; opacity: 1; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
-}
-
-@keyframes mm-pulse {
-  from { transform: scale(0.6); opacity: 0.8; }
-  to { transform: scale(2.2); opacity: 0; }
-}
-
-@media (max-width: 900px) {
-  .mm-vignette {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--ui-bg) 75%, transparent) 0%, color-mix(in srgb, var(--ui-bg) 88%, transparent) 100%);
-  }
+    linear-gradient(90deg, color-mix(in srgb, var(--ui-bg) 97%, transparent) 0%, color-mix(in srgb, var(--ui-bg) 86%, transparent) 34%, color-mix(in srgb, var(--ui-bg) 45%, transparent) 64%, color-mix(in srgb, var(--ui-bg) 62%, transparent) 100%),
+    radial-gradient(ellipse at center, transparent 50%, color-mix(in srgb, var(--ui-black) 55%, transparent) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -146,6 +57,4 @@
     animation: none !important;
     transition: none !important;
   }
-
-  .mm-attack { stroke-dashoffset: 0; }
 }

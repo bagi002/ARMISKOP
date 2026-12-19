@@ -125,3 +125,12 @@
     transition: none !important;
   }
 }
+
+/* Smanjeno kretanje iz Podešavanja (REQ-SW-959): isto kao sistemski izbor, za cijelu igru. */
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

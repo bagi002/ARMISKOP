@@ -1,0 +1,118 @@
+/* Glavni meni: brifing partije (REQ-SW-569, ekran Učitaj partiju i čarobnjak ga dijele) i pregled
+   posljednje partije u Atlasu sa sekundarnim alatima (REQ-SW-959). */
+.mm-briefing {
+  justify-self: end;
+  align-self: end;
+  width: min(360px, 100%);
+  margin-bottom: 2rem;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--ui-line);
+  border-left: 3px solid var(--mm-gold);
+  background: color-mix(in srgb, var(--ui-bg) 78%, transparent);
+  animation: mm-item-in 0.6s 0.2s ease-out backwards;
+}
+
+.mm-briefing.is-loading { min-height: 180px; opacity: 0.4; }
+
+.mm-briefing-eyebrow,
+.mm-briefing dt {
+  font-family: var(--mm-mono); font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+
+.mm-briefing-eyebrow { color: var(--mm-gold); font-size: 0.72rem; letter-spacing: 0.2em; }
+
+.mm-briefing h3 {
+  margin: 0.4rem 0 0.4rem;
+  font-family: var(--mm-display);
+  font-size: 1.5rem;
+  letter-spacing: var(--ui-title-tracking);
+  overflow-wrap: anywhere;
+}
+
+.mm-briefing p { margin: 0; color: var(--mm-dim); line-height: 1.5; }
+
+.mm-briefing-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 1.1rem 0;
+}
+
+.mm-briefing dt { color: var(--mm-dim); font-size: 0.68rem; }
+.mm-briefing dd { margin: 0.15rem 0 0; font-family: var(--mm-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.15rem; }
+
+/* Pregled posljednje partije: jedan glavni panel ekrana (ui-main-panel), bez trake sa strane. */
+.mm-home-briefing {
+  align-self: center;
+  display: grid;
+  gap: 0.9rem;
+  width: min(460px, 100%);
+  margin-bottom: 0;
+  padding: 1.6rem 1.75rem;
+}
+
+.mm-home-briefing.ui-main-panel { border: 1px solid transparent; background: none; }
+.mm-home-briefing.is-loading { min-height: 240px; border: 1px solid var(--ui-line); }
+.mm-home-briefing dd:not(.is-numeric) { font-family: var(--ui-font-body); }
+.mm-home-briefing .mm-briefing-stats { margin: 0.2rem 0; padding: 0.9rem 0; border-block: 1px solid var(--ui-line); }
+
+.mm-home-label {
+  color: var(--ui-dim);
+  font-family: var(--ui-font-body);
+  font-size: 0.9rem;
+}
+
+.mm-home-title {
+  margin: 0;
+  font-family: var(--mm-display);
+  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+  font-weight: var(--ui-title-weight, 700);
+  line-height: 1.1;
+  letter-spacing: var(--ui-title-tracking);
+  text-transform: var(--ui-title-case);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.mm-home-chips,
+.mm-home-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.mm-home-actions { margin-top: 0.3rem; }
+.mm-home-seat { color: var(--ui-ink-soft); }
+.mm-home-briefing .ui-error { padding: 0; border: 0; background: none; }
+
+/* Sekundarni alati (REQ-SW-959): mirniji red ispod glavnih radnji, isti izbor i fokus kao ostale stavke. */
+.mm-list-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin-top: 1.75rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--ui-line);
+}
+
+.mm-item.is-secondary {
+  width: auto;
+  padding: 0.35rem 0.7rem;
+  color: var(--ui-dim);
+}
+
+.mm-item.is-secondary .mm-item-marker,
+.mm-item.is-secondary .mm-item-detail { display: none; }
+
+.mm-item.is-secondary .mm-item-label {
+  font-size: 0.98rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.mm-item.is-secondary.is-selected {
+  color: var(--ui-ink);
+  background: var(--ui-selection-soft);
+  transform: none;
+}
+
+@media (max-width: 900px) {
+  .mm-briefing, .mm-home-briefing { justify-self: stretch; width: 100%; margin-bottom: 0; }
+}

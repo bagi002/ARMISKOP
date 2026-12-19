@@ -14,10 +14,11 @@ class HomePage {
 }
 
 class MenuBackdrop569 <<component>> {
-  +render() : animirana takticka mapa (aria-hidden)
+  +render() : mirna karta bez animacije (aria-hidden, REQ-SW-959)
 }
 class MainMenuList569 <<component>> {
   +render(items, selectedIndex) : fokus prati izbor
+  +tier 'secondary' : mirniji red alata u istom navu (REQ-SW-959)
 }
 class NewGameScreen569 <<component>> {
   +render() : dostupni modovi vode na /simulations/new?mode=
@@ -26,10 +27,10 @@ class GameModePicker569 <<component>> {
   +render(onChoose, onBack, mode) : SP/MP i neaktivne GM plocice
 }
 class SettingsScreen569 <<component>> {
-  +render() : tema (applyVisualTheme)
+  +render() : tema (applyVisualTheme), kretanje (applyMotionPreference)
 }
 class LastGameBriefing569 <<component>> {
-  +render(simulation, isLoading)
+  +render(state, onNewGame, onOpenLibrary) : GamePanel main po stanju (REQ-SW-959)
 }
 class GameModeIcon569 <<component>>
 class UseMenuKeyboard569 <<hook>> {
@@ -42,13 +43,14 @@ class MainMenuUi569 <<module>> {
   +moveMenuSelection(items, index, delta)
 }
 class UseContinueSimulation569 <<hook>> {
-  +useContinueSimulation() : {simulation, isLoading}
+  +useContinueSimulation() : {simulation, pausedCount, totalCount, isLoading, isRetrying, error, reload}
 }
 class ContinueSimulationUi569 <<module>> {
   +readLastSimulationId()
   +rememberLastSimulation(simulationId, mode)
   +pickContinueSimulation(simulations, lastSimulationId)
   +formatContinueSummary(simulation)
+  +summarizeContinueState(simulations, lastSimulationId)
 }
 class GameModeUi569 <<module>> {
   +GAME_MODES : single_player | multiplayer | gm | gm_multiplayer
@@ -73,6 +75,23 @@ GameModePicker569 --> GameModeIcon569
 SettingsScreen569 --> UseMenuKeyboard569
 SettingsScreen569 --> MainMenuList569
 LastGameBriefing569 --> GameModeUi569
+' REQ-SW-959: glavni meni u Atlasu, pregled posljednje partije i smanjeno kretanje (#482)
+class MainMenuBriefing959 <<module>> {
+  +resolveMenuBriefing(state, {readSeat, now}) : loading | error | first | paused | ready
+  +formatGmCount(count)
+}
+class SettingsMenuUi959 <<module>> {
+  +buildSettingsItems({theme, motion})
+}
+class MotionPreference959 <<module>> {
+  +installMotionPreference()
+  +applyMotionPreference(value, root) : html[data-motion]
+  +getMotionPreference()
+}
+LastGameBriefing569 --> MainMenuBriefing959
+MainMenuBriefing959 --> LoadGameUi584 : buildLoadGameEntry
+SettingsScreen569 --> SettingsMenuUi959
+SettingsScreen569 --> MotionPreference959
 UseMenuKeyboard569 --> MainMenuUi569
 MainMenuUi569 --> ContinueSimulationUi569
 UseContinueSimulation569 --> ContinueSimulationUi569

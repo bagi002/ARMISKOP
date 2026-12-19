@@ -10560,7 +10560,8 @@
     "Nastavi" ili poruka da nastavak nije dostupan. U podnozju su verzija i
     precice tastature. Stare GM partije i njihove oznake ostaju u redovnom
     spisku sacuvanih partija. GET /api/simulations vraca i
-    currentYear, currentMonth i turnNumber. Na uskom ekranu meni i brifing
+    currentYear, currentMonth i turnNumber. Raspored u Atlasu, mirnu pozadinu,
+    pregled posljednje partije i smanjeno kretanje uredjuje REQ-SW-959. Na uskom ekranu meni i brifing
     idu jedan ispod drugog, a plocice modova u 2 pa 1 kolonu. Dopuna
     REQ-SW-003.
 
@@ -17134,3 +17135,28 @@
     dijakritike (zajedničke oznake u shared/ i tekst sa servera se ne mijenjaju). Pravila obračuna, mira i bitaka,
     API, rute, prečice, data-tour cilj page-wars i ovlašćenja SP/MP/GM se ne mijenjaju. Logika prikaza:
     utils/warScreenUi.js; stil styles/war-command.css.
+
+- id: REQ-SW-959
+  name: Glavni meni, podešavanja i pregled posljednje partije u Atlasu
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #482 (epik #466). Dopuna REQ-SW-569 za varijantu Atlas; kod razlike važi ovaj zahtjev. Lijevo je
+    naslov ARMISKOP sa podnaslovom "Vojno-politička strategija", zatim glavne radnje "Nastavi" (samo kada
+    postoji dostupna SP ili obična MP partija, pravilo iz REQ-SW-569 i pauziranja GM-a), "Nova igra" i "Učitaj
+    partiju". Ispod linije je mirniji red sekundarnih alata "Scenariji" (ekran kataloga mapa, REQ-SW-578),
+    "Editor mapa" i "Podešavanja" (stavke sa tier 'secondary' u istom navu i istom redoslijedu tastature:
+    strelice/W/S, Enter, Esc). Desno je jedan glavni panel (GamePanel main) po stanju liste partija iz postojećeg
+    GET /api/simulations, bez novog API-ja (utils/mainMenuBriefing.js): učitavanje; greška ("Spisak partija nije
+    učitan" sa "Pokušaj ponovo" bez sklanjanja menija i putem do "Učitaj partiju"); prvi ulazak bez partija
+    ("Prva partija" i "Nova igra" kao prva izabrana stavka); samo GM partije (broj pauziranih GM partija i put do
+    "Učitaj partiju", bez "Nastavi"); posljednja SP/MP partija sa stvarnim imenom, modom, mapom, potezom, datumom,
+    brojem država i vremenom igranja, u MP-u "Nastavljaš kao <igrač>" (zapamćeno sjedište) ili "Igrača biraš pri
+    ulasku", i radnjom "Nastavi partiju". Pozadina je mirna karta (heks mreža, teritorije, granica, gradovi) bez
+    animacija, jedinica, radara i linija skeniranja. Podešavanja (glavni meni i meni pauze, ista komponenta
+    SettingsScreen) nude "Tema: Standardna/Roza" i "Kretanje: Puno/Smanjeno"; smanjeno kretanje se pamti
+    (localStorage armiskop.motion), postavlja html[data-motion="reduced"] i gasi animacije i prelaze u cijeloj
+    igri, uz postojeće prefers-reduced-motion. Meni pauze zadržava stavke i "Promijeni igrača" (REQ-SW-954).
+    Pločice menija (.mm-tile) više nemaju zasječen ugao (clip-path): miran okvir --ui-line i površina
+    --ui-surface, izabrana --ui-selection i --ui-surface-selected. Boje samo kroz --ui-* tokene; tekst menija,
+    podešavanja i menija pauze ima dijakritike. Rute, data-tour ciljevi i ovlašćenja SP/MP/GM se ne mijenjaju.

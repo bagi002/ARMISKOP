@@ -5,6 +5,7 @@ import App from './App';
 import { ConfirmProvider, ToastProvider } from './components/ui';
 import './styles/global.css';
 import { installConsoleRingBuffer } from './utils/consoleRingBuffer';
+import { installMotionPreference } from './utils/motionPreference';
 import { installMultiplayerFetch } from './utils/multiplayerSeat';
 import { applyUiVariant } from './utils/uiVariant';
 import { installVisualTheme } from './utils/visualTheme';
@@ -12,6 +13,7 @@ import { installVisualTheme } from './utils/visualTheme';
 installConsoleRingBuffer();
 installMultiplayerFetch();
 installVisualTheme();
+installMotionPreference();
 applyUiVariant(window.location.pathname);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
