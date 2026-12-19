@@ -3,7 +3,7 @@ import { resolveOfferTone, resolveUnificationActions } from '../../utils/diploma
 import { Chip, GameButton, useConfirm } from '../ui';
 
 // Ponude ujedinjenja (REQ-SW-643): pripajana drzava prihvata, domacin povlaci.
-function UnificationOfferList({ offers, access, busy, onAnswer }) {
+function UnificationOfferList({ offers, access, busy, selectedId = null, onAnswer }) {
   const confirm = useConfirm();
   if (!offers?.length) return <p className="ui-muted">Nema ponuda ujedinjenja.</p>;
   const accept = async (offer) => {
@@ -19,8 +19,9 @@ function UnificationOfferList({ offers, access, busy, onAnswer }) {
     <ul className="diplomacy-list">
       {offers.map((offer) => {
         const actions = resolveUnificationActions(offer, access);
+        const selected = selectedId !== null && String(offer.id) === selectedId;
         return (
-          <li key={offer.id} className="diplomacy-item kind-unification">
+          <li key={offer.id} tabIndex={selected ? -1 : undefined} data-current-offer={selected ? '' : undefined} className="diplomacy-item kind-unification">
             <div>
               <strong>Ujedinjenje</strong>
               <span>{offer.absorbedName} &rarr; {offer.hostName}</span>

@@ -8,6 +8,7 @@ function buildOwnership(simulation) {
     }
   }
   return {
+    name: simulation.name ?? '',
     mode: normalizeGameMode(simulation.mode),
     stateNames: new Map((simulation.states ?? []).map((state) => [Number(state.id), state.name])),
     players: simulation.players ?? [],

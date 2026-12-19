@@ -3,14 +3,14 @@ import { claimSeat, releaseSeat } from '../api/simulationMultiplayerApi';
 import { writeSeat } from '../utils/multiplayerSeat';
 
 // Zauzimanje sjedista u provideru (REQ-SW-583): izbor zauzima sjediste na backendu (aktivno tudje -> greska
-// seat_busy, pa "Ipak udji" salje force), "Promeni" ga oslobadja, a kada heartbeat javi da je drugi racunar
-// preuzeo sjediste, igrac se vraca na izbor sa porukom.
+// seat_busy, pa "Preuzmi mjesto" salje force), "Promijeni igrača" ga oslobadja, a kada heartbeat javi da je drugi racunar
+// preuzeo sjediste, igrac se vraca na izbor, a `lostSeat` ({ id, name }) kaze koje je mjesto izgubio.
 function useSeatActions(simulationId, { player, seatState }) {
-  const [seatNotice, setSeatNotice] = useState('');
+  const [lostSeat, setLostSeat] = useState(null);
 
   const chooseSeat = useCallback(async (playerId, { force = false } = {}) => {
     await claimSeat(simulationId, playerId, { force });
-    setSeatNotice('');
+    setLostSeat(null);
     writeSeat(simulationId, playerId);
   }, [simulationId]);
 
@@ -21,11 +21,11 @@ function useSeatActions(simulationId, { player, seatState }) {
 
   useEffect(() => {
     if (seatState !== 'busy' || !player) return;
-    setSeatNotice(`Sjediste "${player.name}" je preuzeo drugi racunar.`);
+    setLostSeat({ id: player.id, name: player.name });
     writeSeat(simulationId, null);
   }, [player, seatState, simulationId]);
 
-  return useMemo(() => ({ chooseSeat, leaveSeat, seatNotice }), [chooseSeat, leaveSeat, seatNotice]);
+  return useMemo(() => ({ chooseSeat, leaveSeat, lostSeat }), [chooseSeat, leaveSeat, lostSeat]);
 }
 
 export default useSeatActions;

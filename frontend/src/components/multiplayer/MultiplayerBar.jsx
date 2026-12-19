@@ -21,7 +21,7 @@ function useProposalToast() {
 // Predlozi i poruke partije iznad sadrzaja (REQ-SW-577, REQ-SW-954). Ko igra i koju drzavu vodi pise u HUD-u, a
 // promjena igraca je u pauzi. Traka se zato vidi samo kada neki predlog ceka ili kada se ucitava nov potez;
 // Srediste predloge vec ima u "Za ovaj potez". Spisak je bocni panel dostupan sa svakog ekrana.
-function MultiplayerBar() {
+function ProposalsBar() {
   const { player, status, turnChanged, isInboxOpen, setInboxOpen } = useMultiplayer();
   const { pathname } = useLocation();
   useProposalToast();
@@ -52,6 +52,11 @@ function MultiplayerBar() {
       </GameModal>
     </>
   );
+}
+
+// GM partija nema predloge ni sjedista, pa nema ni traku.
+function MultiplayerBar() {
+  return useMultiplayer().usesSeats ? <ProposalsBar /> : null;
 }
 
 export default MultiplayerBar;

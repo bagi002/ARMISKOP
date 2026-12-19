@@ -1,14 +1,12 @@
 import { useCallback, useState } from 'react';
-import { needsLobby } from '../../../../shared/game/lobbyStatus.js';
 import { useMultiplayer } from '../../context/MultiplayerContext';
-import { hasEnteredLobby, markLobbyEntered } from '../../utils/lobbyEntryUi';
-import MultiplayerBar from './MultiplayerBar';
-import MultiplayerLobby from './MultiplayerLobby';
-import MultiplayerSeatPicker from './MultiplayerSeatPicker';
-import LoadingState from '../ui/LoadingState';
+import useEntryFocus from '../../hooks/useEntryFocus';
+import { markLobbyEntered } from '../../utils/lobbyEntryUi';
+import { resolveEntryPhase } from '../../utils/partyEntryUi';
+import PartyEntry from './PartyEntry';
 
-// Obicna simulacija se prikazuje bez izmena; multiplayer prvo trazi izbor igraca, a partija sa vise igraca
-// i cekaonicu dok svi ne zauzmu svoja sjedista (REQ-SW-617).
+// Okvir partije (HUD, traka, hronika, tutorijal) se montira tek kad igrač ima mjesto i kad je čekaonica prošla
+// (REQ-SW-617, REQ-SW-962). GM partija prolazi čim se učita, a samostalna igra kad se mjesto samo zauzme.
 function SimulationMultiplayerGate({ children }) {
   const multiplayer = useMultiplayer();
   const { simulationId, player } = multiplayer;
@@ -18,27 +16,10 @@ function SimulationMultiplayerGate({ children }) {
     markLobbyEntered(simulationId, player.id);
     setEnteredVersion((version) => version + 1);
   }, [simulationId, player]);
+  const phase = resolveEntryPhase(multiplayer);
+  useEntryFocus(phase);
 
-  if (multiplayer.isLoading) {
-    return (
-      <section className="panel-card">
-        <LoadingState message="Ucitavanje simulacije..." />
-      </section>
-    );
-  }
-  if (!multiplayer.usesSeats) return children;
-  // Single player nema izbor sjedista: provider ga zauzima sam (REQ-SW-580).
-  if (!player && multiplayer.autoSeat) {
-    return <section className="panel-card"><p className="muted-text">Preuzimanje komande...</p></section>;
-  }
-  if (!player) return <MultiplayerSeatPicker />;
-  if (needsLobby(multiplayer) && !hasEnteredLobby(simulationId, player.id)) return <MultiplayerLobby onStart={enter} />;
-  return (
-    <>
-      <MultiplayerBar />
-      {children}
-    </>
-  );
+  return phase === 'game' ? children : <PartyEntry phase={phase} onStart={enter} />;
 }
 
 export default SimulationMultiplayerGate;

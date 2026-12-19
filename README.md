@@ -156,6 +156,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   a iz grada otvorenog preko sekcije **Narod** vraća na izabrani grad za univerzitet.
 - Registar fabrika otvara izabranu fabriku u dosijeu grada i pamti pretragu i filter za povratak.
   Registar kompanija primjenjuje isti filter statusa na kartice i rang listu.
+- Iz diplomatske ponude u Središtu dugme **Otvori u diplomatiji** vodi na tu ponudu.
+  Povratak iz dosijea države čuva prethodnu sekciju diplomatije i perspektivu izabrane države.
 - Ekonomija "Moje drzave" (REQ-SW-623): pokazatelji obracuna, upozorenje o manjku i cetiri teme - Tok novca (sta stize
   i sta se placa po kategoriji, prihodi i rashodi po godinama, knjiga), Budzeti (klizaci, pregled izmjena prije
   cuvanja, prenos u modalu), Dugovi i krediti, Obaveze; konfederacija ima i temu Konfederacija. Pokazatelji vode
@@ -183,8 +185,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Cekaonica (REQ-SW-617): partija sa vise igraca nema host/join; svaki igrac na svom racunaru ucita istu partiju
   (nova igra ili "Nastavi") i izabere svoje sjediste. Partija krece za sve tek kada su sva sjedista (koliko je kreator
   zadao) zauzeta sa razlicitih racunara; jedan racunar drzi jedno sjediste. API: GET /multiplayer/lobby.
-- Zauzimanje sjedista (REQ-SW-583): ulaz u partiju sa igracima je ekran "Izaberi komandanta" (kartice igraca sa
-  oznakom Slobodno / Zauzeto / Ti); zauzeto sjediste (aktivno u posljednjih 30 s na drugom racunaru) trazi "Ipak udji",
+- Ulaz u partiju (REQ-SW-962): izbor igrača i čekaonica su samostalan ekran u Atlasu prije HUD-a, i kad link vodi na
+  vojsku, rat ili market. Mjesto ima stanje, prisustvo na mreži i radnju; čekaonica imenuje ko nedostaje. Samostalna
+  igra ulazi sama, a neuspjelo zauzimanje mjesta ima "Pokušaj ponovo"
+- Zauzimanje sjedista (REQ-SW-583): ulaz u partiju sa igracima je ekran "Izaberi igrača" (Slobodno / Zauzeto /
+  Tvoje mjesto); zauzeto sjediste (aktivno u posljednjih 30 s na drugom racunaru) trazi potvrdu "Preuzmi mjesto",
   a racunar koji izgubi sjediste dobija poruku; bez naloga, svaki pregledac ima svoju nasumicnu oznaku
 - Multiplayer (REQ-SW-582, Beta): 2-8 igraca na mrezi, a drzave bez igraca vodi AI; mapa partije ima legendu vlasnika
   (igraci u svojim bojama; stavka "AI drzave" samo u GM, REQ-SW-604)
@@ -2178,8 +2183,8 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
   clanice pripadaju istom igracu. Kreiranje nije moguce dok neka drzava nema igraca ili neki igrac nema drzavu.
 - Igra se na istoj mrezi (LAN): jedan racunar pokrece `./start.sh`, a ostali otvaraju
   `http://<IP-tog-racunara>:5173`. Frontend sam salje zahteve na backend na istoj adresi (port 3001).
-- Pri ulasku u multiplayer simulaciju bira se "Kao koji igrac ulazis?"; izbor se pamti na tom racunaru
-  (dugme "Promeni" u traci igraca). PIN ne postoji.
+- Pri ulasku u multiplayer simulaciju bira se igrac na ekranu "Izaberi igrača"; izbor se pamti na tom racunaru
+  ("Promijeni igrača" u meniju pauze). PIN ne postoji.
 - Igrac otvara i menja samo svoje drzave, vojske i gradove (okupirani grad pripada okupatoru). Tudje drzave,
   gradovi i vojske vide se u tabelama, statistici, na mapi i u ratovima, ali bez linka ka stranici.
 - U UN-u igrac predlaze, glasa, salje u trezor i istupa samo za svoje drzave. Glasanje o rezoluciji i prijemu

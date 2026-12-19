@@ -1,0 +1,50 @@
+/* Ulaz u partiju prije HUD-a: izbor igrača, čekaonica i greške ulaska (REQ-SW-962). Boje samo kroz --ui-* tokene;
+   --pe-player je boja igrača iz partije. */
+.pe-layout { position: relative; z-index: 1; flex: 1; width: min(1240px, 100%); margin: 0 auto; padding: 40px 24px 32px; display: grid; align-content: start; gap: 20px; }
+.pe-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; padding-bottom: 16px; border-bottom: 1px solid var(--ui-line); }
+.pe-head-main { display: grid; gap: 6px; flex: 1 1 32rem; min-width: 0; }
+.pe-head h1 {
+  margin: 0; color: var(--ui-ink); font-family: var(--ui-font-display); font-size: 2.1rem; font-weight: var(--ui-title-weight, 700);
+  line-height: 1.15; letter-spacing: var(--ui-title-tracking); text-transform: var(--ui-title-case);
+}
+.pe-head p { margin: 0; color: var(--ui-ink-soft); line-height: 1.45; overflow-wrap: anywhere; }
+.pe-head strong { color: var(--ui-ink); }
+.pe-head .pe-party { display: flex; align-items: center; gap: 10px; max-width: 28rem; }
+.pe-party-name { color: var(--ui-ink); font-weight: 600; }
+.pe-party .ui-chip { flex: none; }
+
+/* Stanja stoje preko karte, pa imaju svoju podlogu. */
+.pe-layout :is(.ui-error, .ui-loading, .ui-empty) { background: var(--ui-surface); }
+.pe-notice { margin: 0; padding: 0.7rem 0.9rem; border-left: 3px solid var(--ui-status-warn); background: var(--ui-surface); color: var(--ui-ink); line-height: 1.45; }
+
+.pe-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pe-row {
+  --pe-player: var(--ui-line-strong);
+  display: grid; grid-template-columns: minmax(0, 1fr) 18rem 9rem; align-items: center; gap: 6px 24px; width: 100%; padding: 14px 18px;
+  background: var(--ui-surface); color: var(--ui-ink); border: 1px solid var(--ui-line); border-left: 4px solid var(--pe-player); font-family: var(--ui-font-body); text-align: left;
+}
+.pe-seat { cursor: pointer; }
+.pe-seat:hover { background: var(--ui-surface-raised); }
+.pe-seat.is-selected { border-color: var(--ui-selection); border-left-color: var(--pe-player); background: var(--ui-surface-selected); }
+.pe-player { display: grid; gap: 3px; min-width: 0; }
+.pe-player-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+.pe-player-states { color: var(--ui-ink-soft); font-size: 0.95rem; line-height: 1.4; overflow-wrap: anywhere; }
+.pe-presence { display: grid; justify-items: start; gap: 5px; color: var(--ui-ink-soft); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.pe-action { justify-self: end; padding: 7px 14px; border: 1px solid var(--ui-control-line); color: var(--ui-ink); font-size: 0.95rem; font-weight: 600; white-space: nowrap; }
+.pe-seat.is-selected .pe-action { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-on-primary); }
+.pe-seat.is-busy.is-selected .pe-action { border-color: var(--ui-status-bad); background: transparent; color: var(--ui-ink); }
+.pe-note { grid-column: 1 / -1; color: var(--ui-ink-soft); font-size: 0.9rem; line-height: 1.4; }
+
+.pe-columns { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: start; gap: 20px; }
+.pe-lobby { display: grid; gap: 14px; }
+.pe-lobby .pe-row { grid-template-columns: minmax(0, 1fr) auto; }
+.pe-lobby .pe-row.is-missing { border-style: dashed; border-left-style: solid; }
+.pe-status { display: grid; gap: 3px; }
+.pe-status strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.pe-status p { margin: 0; color: var(--ui-ink-soft); line-height: 1.45; overflow-wrap: anywhere; }
+.pe-status.is-complete p { color: var(--ui-status-good); font-weight: 600; }
+.pe-help ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 8px; color: var(--ui-ink-soft); line-height: 1.45; overflow-wrap: anywhere; }
+.pe-help code { color: var(--ui-ink); font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.pe-help p { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--ui-line); color: var(--ui-ink-soft); font-size: 0.9rem; line-height: 1.45; }
+.pe-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.pe-actions > .variant-ghost:first-child { margin-left: -18px; }

@@ -1,25 +1,16 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { needsLobby } from '../../../shared/game/lobbyStatus.js';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { resolveNavProfile } from '../utils/simulationNavigation';
-import { hasEnteredLobby } from '../utils/lobbyEntryUi';
+import { resolveEntryPhase } from '../utils/partyEntryUi';
 import useTutorialController from './useTutorialController';
 
 const TutorialContext = createContext(null);
 
-function useTutorialGateReady(multiplayer) {
-  if (!multiplayer || multiplayer.isLoading) return false;
-  if (!multiplayer.usesSeats) return true;
-  if (!multiplayer.player) return false;
-  if (needsLobby(multiplayer) && !hasEnteredLobby(multiplayer.simulationId, multiplayer.player.id)) return false;
-  return true;
-}
-
 function TutorialProvider({ simulationId, children }) {
   const multiplayer = useMultiplayer();
   const { pathname, search } = useLocation();
-  const enabled = useTutorialGateReady(multiplayer);
+  const enabled = resolveEntryPhase(multiplayer) === 'game';
   const navProfile = resolveNavProfile(multiplayer.mode);
   const railExpandRef = useRef(null);
   const [railEpoch, setRailEpoch] = useState(0);
