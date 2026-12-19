@@ -3938,4 +3938,10 @@ ExileVisibilityUi1142 --> ExileVisibility1140
 StatisticsServiceBlock --> ExileVisibilityRepo1140 : skrivene vlade u egzilu (x-player-id)
 StatisticsPageBlock ..> StatisticsServiceBlock : bez tudjih vlada u egzilu (SP/MP)
 ExileVisibilityRepo1140 --> DB : simulation_maps.holders + simulation_states.player_id
+' REQ-SW-1150..1152: magla rata za gerilske jedinice (#544)
+component "shared/map/guerrillaFog\n(hideUnspottedGuerrillas: tuđa gerila samo na istom/susjednom polju\nmoje jedinice ili u mojoj bitki; GUERRILLA_FOG_NOTE)" as GuerrillaFog1150
+Fog616 --> GuerrillaFog1150 : applyFogOfWar prije filtera vidokruga
+FogApi803 ..> GuerrillaFog1150 : GET /map i odgovori naredbi (SP/MP)
+component "MapLegend\n(objašnjenje magle + GUERRILLA_FOG_NOTE)" as GuerrillaLegend1151
+GuerrillaLegend1151 --> GuerrillaFog1150
 @enduml
