@@ -33,7 +33,7 @@ function listPlayableSlots(template) {
         territoryKm2: members.reduce((sum, member) => sum + (Number(member.territoryKm2) || 0), 0),
         startingBudgetEur: state.startingBudgetEur,
         memberCount: members.length,
-        hint: 'Vodis konfederaciju; republike vodi AI'
+        hint: 'Vodiš konfederaciju; republike vodi Vlada države.'
       });
       members.forEach((member, memberIndex) => {
         slots.push({
@@ -47,7 +47,7 @@ function listPlayableSlots(template) {
           territoryKm2: member.territoryKm2,
           startingBudgetEur: member.startingBudgetEur,
           confederationName: state.name,
-          hint: `Vodis republiku; ${state.name} i ostale clanice vodi AI`
+          hint: `Vodiš republiku; ${state.name} i ostale članice vodi Vlada države.`
         });
       });
       return;
@@ -103,9 +103,9 @@ function validateOwnershipControl(mode, { ownership, playerCount, template }) {
   const capabilities = resolveModeCapabilities(mode);
   const slots = listPlayableSlots(template);
   const keys = new Set(slots.map((slot) => slot.key));
-  if (!ownership || typeof ownership !== 'object') return 'Dodjela drzava je neispravna.';
+  if (!ownership || typeof ownership !== 'object') return 'Dodjela država je neispravna.';
   for (const key of Object.keys(ownership)) {
-    if (!keys.has(key)) return `Nepoznat slot drzave "${key}".`;
+    if (!keys.has(key)) return `Nepoznat slot države "${key}".`;
   }
   for (const key of keys) {
     if (!Object.prototype.hasOwnProperty.call(ownership, key)) return `Nedostaje dodjela za "${key}".`;
@@ -115,11 +115,11 @@ function validateOwnershipControl(mode, { ownership, playerCount, template }) {
       const value = ownership[slot.key];
       return value !== STATE_CONTROL.MANUAL && value !== STATE_CONTROL.AI;
     });
-    return bad ? `Drzava "${bad.name}": u GM modu je rucna (GM) ili Full AI.` : '';
+    return bad ? `Država "${bad.name}": u GM modu je ručna (GM) ili Vlada države.` : '';
   }
   if (playerCount < capabilities.minPlayers || playerCount > capabilities.maxPlayers) {
-    const range = capabilities.minPlayers === capabilities.maxPlayers ? `tacno ${capabilities.minPlayers}` : `${capabilities.minPlayers}-${capabilities.maxPlayers}`;
-    return `Ovaj mod igre trazi ${range} igraca.`;
+    const range = capabilities.minPlayers === capabilities.maxPlayers ? `tačno ${capabilities.minPlayers}` : `${capabilities.minPlayers}-${capabilities.maxPlayers}`;
+    return `Ovaj mod igre traži ${range} igrača.`;
   }
   // Isti igrac ne smije voditi i KF i republiku; KF i clanica se ne daju istom bloku kao "oba igracu".
   for (const [stateIndex, state] of (template.states ?? []).entries()) {
@@ -129,28 +129,28 @@ function validateOwnershipControl(mode, { ownership, playerCount, template }) {
     const memberSlots = (state.memberStates ?? []).map((_member, memberIndex) => layoutKey(stateIndex, memberIndex));
     if (isPlayerIndex(topValue, playerCount)) {
       const taken = memberSlots.find((key) => isPlayerIndex(ownership[key], playerCount));
-      if (taken) return `Kada vodis konfederaciju "${state.name}", republike vodi AI (ne i igrac).`;
+      if (taken) return `Kada vodiš konfederaciju "${state.name}", republike vodi Vlada države (ne i igrač).`;
     }
   }
   for (const slot of slots) {
     const value = ownership[slot.key];
     if (value === STATE_CONTROL.AI) {
       if (slot.kind === 'state' && capabilities.everyStateNeedsPlayer) {
-        return `Drzava "${slot.name}" mora imati igraca (u ovom modu nema AI drzava).`;
+        return `Država "${slot.name}" mora imati igrača (u ovom modu sve države vode igrači).`;
       }
       if (slot.kind === 'confederation' && capabilities.everyStateNeedsPlayer) {
-        return `Konfederacija "${slot.name}" mora imati igraca (u ovom modu nema AI drzava).`;
+        return `Konfederacija "${slot.name}" mora imati igrača (u ovom modu sve države vode igrači).`;
       }
       continue;
     }
-    if (value === STATE_CONTROL.MANUAL) return `Drzava "${slot.name}" nema ispravnog vlasnika.`;
-    if (!isPlayerIndex(value, playerCount)) return `Drzava "${slot.name}" nema ispravnog vlasnika.`;
+    if (value === STATE_CONTROL.MANUAL) return `Država "${slot.name}" nema ispravnog vlasnika.`;
+    if (!isPlayerIndex(value, playerCount)) return `Država "${slot.name}" nema ispravnog vlasnika.`;
   }
   for (let player = 0; player < playerCount; player += 1) {
     const owned = slots.filter((slot) => ownership[slot.key] === player);
-    if (owned.length === 0) return `Igrac ${player + 1} nema nijednu drzavu.`;
+    if (owned.length === 0) return `Igrač ${player + 1} nema nijednu državu.`;
     if (capabilities.maxStatesPerPlayer && owned.length > capabilities.maxStatesPerPlayer) {
-      return `U ovom modu igrac vodi tacno ${capabilities.maxStatesPerPlayer} drzavu.`;
+      return `U ovom modu igrač vodi tačno ${capabilities.maxStatesPerPlayer} državu.`;
     }
   }
   return '';

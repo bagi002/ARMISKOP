@@ -61,7 +61,7 @@ test('GM: rucne drzave bez AI, Full AI drzava dobija vojsku i mandate; podrazumi
 test('Single player: tacno jedna igracka drzava; AI drzave imaju vojsku i mandate, igracka nijedan mandat', async () => {
   const tooMany = await create({ mapTemplateId: 'westeros', mode: 'single_player', players: players(1), stateControl: { s0: 0, s1: 0 } });
   assert.equal(tooMany.status, 400);
-  assert.match(tooMany.json.message, /tacno 1 drzavu/);
+  assert.match(tooMany.json.message, /tačno 1 državu/);
   const result = await create({ mapTemplateId: 'westeros', mode: 'single_player', players: players(1), stateControl: { s0: 0 } });
   assert.equal(result.status, 201, JSON.stringify(result.json));
   const setup = await stateSetup(Number(result.json.data.id));
@@ -76,7 +76,7 @@ test('Single player: tacno jedna igracka drzava; AI drzave imaju vojsku i mandat
 
 test('Multiplayer: 2-8 igraca, svaki sa drzavom; AI drzave dobijaju vojske i mandate', async () => {
   const idle = await create({ mapTemplateId: 'balkan-1950', mode: 'multiplayer', players: players(2), stateControl: { s0: 0, s1: 0 } });
-  assert.match(idle.json.message, /Igrac 2 nema nijednu drzavu/);
+  assert.match(idle.json.message, /Igrač 2 nema nijednu državu/);
   assert.equal((await create({ mapTemplateId: 'balkan-1950', mode: 'multiplayer', players: players(1), stateControl: { s0: 0 } })).status, 400);
   const result = await create({ mapTemplateId: 'balkan-1950', mode: 'multiplayer', players: players(2), stateControl: { s0: 0, s1: 1 } });
   assert.equal(result.status, 201, JSON.stringify(result.json));

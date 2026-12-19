@@ -17267,3 +17267,16 @@
     stanje. Bez novog API-ja i izmjena backenda. Boje samo kroz --ui-* tokene (boje država i igrača ostaju iz
     podataka), tekst čarobnjaka ima dijakritike. Ruta, prečice (Enter dalje, Esc nazad, strelice na izboru) i
     ovlašćenja SP/MP/GM se ne mijenjaju.
+
+- id: REQ-SW-1030
+  name: Poruke čarobnjaka iz zajedničkog koda na ijekavici sa dijakriticima i bez AI
+  status: In Review
+  refines: REQ-002
+  description: >
+    Poruke i savjeti čarobnjaka nove igre iz zajedničkog koda (shared/game/confederationPlay.js,
+    shared/game/startYear.js, shared/game/stateControl.js) koriste srpski jezik na ijekavici sa
+    dijakriticima i ne pominju "AI" za računarske države (koriste "Vlada države" ili odgovarajući
+    opis). Obuhvata savjete za izbor konfederacije i republike, poruku validacije početne godine
+    (START_YEAR_MESSAGE) i poruke validacije dodjele država (validateOwnershipControl i
+    validateStateControl). Issue #520.
+
