@@ -2447,7 +2447,7 @@ BuiltinScenarios608 --> MapScenario606
 
 
 ' REQ-SW-580: Single player
-component "Single player (automatsko sjediste, \"Igras kao <drzava>\", \"Zavrsi potez\" Enter/razmak,\nMoja drzava u HUD-u, zastita tudjih vojski; REQ-SW-580)" as SinglePlayer580
+component "Single player (automatsko sjediste, \"Igras kao <drzava>\", \"Zavrsi potez\" Enter/razmak,\nMoja drzava u HUD-u, zastita tudjih vojski; REQ-SW-580;\nprecica ne reaguje na taster koji je obradila kontrola; REQ-SW-1184)" as SinglePlayer580
 SinglePlayer580 --> MpProvider228
 SinglePlayer580 --> GameShell572
 SinglePlayer580 --> TurnRefresh577
