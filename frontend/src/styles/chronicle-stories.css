@@ -22,12 +22,12 @@
 }
 
 .paper-kicker.economy {
-  color: var(--ui-green-deep);
+  color: var(--paper-good);
 }
 
 .paper-kicker.politics,
 .paper-kicker.un {
-  color: var(--ui-blue-deep);
+  color: var(--paper-info);
 }
 
 .paper-kicker.record {
@@ -35,7 +35,7 @@
 }
 
 .paper-kicker.industry {
-  color: var(--ui-blue-deep);
+  color: var(--paper-info);
 }
 
 .paper-editorial {

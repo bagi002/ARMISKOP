@@ -20,7 +20,7 @@ function MyStatePanel({ simulation, simulationId, summary, isLoading, error, onR
           {rows.map((row) => (
             <li key={row.id}>
               <Link to={row.to} className="hq-state-name">
-                <span className="hq-state-dot" style={{ background: row.color ?? 'var(--ui-gold, #d8b25a)' }} aria-hidden="true" />
+                <span className="hq-state-dot" style={{ background: row.color ?? 'var(--ui-gold)' }} aria-hidden="true" />
                 {row.name}
               </Link>
               <span>{row.budget}</span>

@@ -4247,6 +4247,19 @@ C593 --> P593 : :root[data-theme='pink'] mijenja tokene, sve komponente prate
 P593 -> C593 : Kretanje tastaturom po stranici drzave
 C593 --> P593 : Sekundarne oznake ostaju citljive, fokus ima vidljivu ivicu
 
+== REQ-SW-951: varijanta po ruti i lokalni fontovi ==
+participant "App" as A951
+participant "uiVariant" as U951
+participant "Canvas mapa" as M951
+P593 -> A951 : Otvori Moje vojske
+A951 -> U951 : applyUiVariant(pathname)
+U951 -> C593 : <html data-ui-variant="stab">
+C593 --> P593 : Stranica, modali i fioke u Stabu; Roza tema ostaje izabrana
+P593 -> A951 : Otvori Srediste ili mapu
+U951 -> C593 : <html data-ui-variant="atlas">
+M951 -> C593 : whenMapFontReady (lokalni Source Sans 3)
+C593 --> M951 : font spreman, natpisi se crtaju ponovo
+
 
 == REQ-SW-594: cetka nad rucnom geografijom ==
 actor "Igrac" as P594

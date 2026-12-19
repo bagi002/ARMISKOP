@@ -3,8 +3,8 @@
   margin: 0.5rem 0 0.2rem;
   font-family: var(--mm-display);
   font-size: 1.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: var(--ui-title-tracking);
+  text-transform: var(--ui-title-case);
 }
 
 .mm-screen-head p {
@@ -17,8 +17,8 @@
   border: 0;
   background: none;
   color: var(--mm-gold);
-  font-family: var(--mm-mono);
-  letter-spacing: 0.12em;
+  font-family: var(--mm-mono); font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
 }
@@ -49,7 +49,6 @@
   background: linear-gradient(180deg, color-mix(in srgb, var(--ui-bg-raised) 88%, transparent), color-mix(in srgb, var(--ui-bg) 92%, transparent));
   color: var(--ui-ink-soft);
   text-decoration: none;
-  outline: none;
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
   backdrop-filter: blur(4px);
   transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
@@ -57,6 +56,7 @@
   animation-delay: var(--mm-delay, 0ms);
 }
 
+.mm-tile:focus-visible { outline-offset: -6px; }
 .mm-tile::after {
   content: '';
   position: absolute;
@@ -106,13 +106,13 @@
 .mm-tile-title {
   font-family: var(--mm-display);
   font-size: 1.5rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: var(--ui-title-tracking);
+  text-transform: var(--ui-title-case);
 }
 
 .mm-tile-players {
   color: var(--mm-gold);
-  font-family: var(--mm-mono);
+  font-family: var(--mm-mono); font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
 }
 
@@ -141,7 +141,7 @@
 .mm-briefing-mode,
 .mm-briefing dt,
 .mm-briefing-action {
-  font-family: var(--mm-mono);
+  font-family: var(--mm-mono); font-variant-numeric: tabular-nums;
   text-transform: uppercase;
 }
 
@@ -151,7 +151,7 @@
   margin: 0.4rem 0 0.4rem;
   font-family: var(--mm-display);
   font-size: 1.5rem;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--ui-title-tracking);
   overflow-wrap: anywhere;
 }
 
@@ -173,7 +173,7 @@
 }
 
 .mm-briefing dt { color: var(--mm-dim); font-size: 0.68rem; }
-.mm-briefing dd { margin: 0.15rem 0 0; font-family: var(--mm-display); font-size: 1.15rem; }
+.mm-briefing dd { margin: 0.15rem 0 0; font-family: var(--mm-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.15rem; }
 
 .mm-briefing-action {
   color: var(--mm-gold);

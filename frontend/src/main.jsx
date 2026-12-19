@@ -6,11 +6,13 @@ import { ConfirmProvider, ToastProvider } from './components/ui';
 import './styles/global.css';
 import { installConsoleRingBuffer } from './utils/consoleRingBuffer';
 import { installMultiplayerFetch } from './utils/multiplayerSeat';
+import { applyUiVariant } from './utils/uiVariant';
 import { installVisualTheme } from './utils/visualTheme';
 
 installConsoleRingBuffer();
 installMultiplayerFetch();
 installVisualTheme();
+applyUiVariant(window.location.pathname);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

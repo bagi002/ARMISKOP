@@ -80,8 +80,8 @@
 .war-versus {
   align-self: center;
   color: var(--ui-gold);
-  font: 600 1.1rem var(--ui-font-display);
-  letter-spacing: 0.14em;
+  font: 600 1.1rem var(--ui-font-body);
+  letter-spacing: 0.02em;
 }
 
 .war-card-footnote,

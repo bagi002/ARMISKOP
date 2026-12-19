@@ -4907,6 +4907,7 @@
     menjaju. Povratak na "Standardna" vraca originalne boje bez osvezavanja
     stranice. Dopuna REQ-SW-572: zaglavlje aplikacije vise ne postoji, pa se
     tema bira u "Podesavanja" glavnog menija i menija pauze u partiji.
+    Dopuna REQ-SW-951: Roza ima svoje vrijednosti za varijante Atlas i Štab.
 
 - id: REQ-SW-235
   name: Otvoreni pregovori rezervisu robu i kapacitet kompanije
@@ -10600,8 +10601,8 @@
     Vizuelni jezik glavnog menija (REQ-SW-569) postaje dizajn sistem cijele
     igre. styles/ui-tokens.css definise tokene --ui-*: pozadine i povrsine,
     tekst (ink, soft, dim, muted), akcente (zlatna za izbor i primarnu akciju,
-    zelena za svoje, crvena za neprijatelja, plava), linije, fontove (Oswald za
-    naslove, Share Tech Mono za podatke, Open Sans za tekst), zasjecene uglove,
+    zelena za svoje, crvena za neprijatelja, plava), linije, uloge (primarna radnja,
+    izbor, fokus, status) i lokalne fontove (REQ-SW-951), zasjecene uglove,
     razmake i trajanja animacija; uz prefers-reduced-motion ui-* animacije su
     iskljucene. Stari aliasi (--accent, --bg-*, --text-*) uklonjeni su u
     REQ-SW-620; svi ekrani koriste --ui-* direktno. Bazne komponente u
@@ -11214,7 +11215,8 @@
   status: In Review
   refines: REQ-002
   description: >
-    Jedino mjesto sa bojama u CSS-u su ui-tokens.css i ui-theme-pink.css.
+    Jedino mjesto sa bojama u CSS-u su ui-tokens.css, ui-variant-stab.css
+    (REQ-SW-951) i ui-theme-pink.css.
     Paleta tokena je prosirena (neutralne, zlatne, zelene, crvene, plave,
     ljubicaste nijanse, --ui-defender za branioca u bitkama i --paper-* za
     novine hronike), a svaka ranije tvrdo upisana boja u stilovima je
@@ -16920,3 +16922,20 @@
     nizeg cilja ceka dok kasa pokriva i ustanak viseg. Dok takav cilj ima svoju vladu u egzilu, zelja kase Spoljne
     obaveze AI drzave raste za 5% gornje granice ciklusa. Postojeca partija dobija ciljeve skriptom
     backend/scripts/addAlbanianGoals463.js.
+
+- id: REQ-SW-951
+  name: Varijante Atlas i Štab, uloge tokena i lokalni fontovi
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #468. Atlas (podrazumijevana varijanta) i Štab su dva skupa vrijednosti istih --ui-* tokena. Varijanta je
+    atribut data-ui-variant na korijenu stranice, pa je dijele stranica, modali, fioke i pauza. Bira je putanja
+    (utils/uiVariant.js): vojske, ratovi, bitke i vojni market partije su Štab, sve ostalo je Atlas. Vojni slojevi
+    mape ostaju u Atlasu do Issue-a #471. Tokeni imaju odvojene uloge: --ui-primary za primarnu radnju, --ui-selection
+    za izbor (uz oznaku oblikom), --ui-focus za tastaturni fokus i --ui-status-good/warn/bad/info za status, uz tekst
+    ili ikonu. Standardna i Roza tema imaju vrijednosti za obje varijante, u svim modovima i sačuvanim GM partijama.
+    Na ravnim površinama tekst, primarna radnja i statusi imaju kontrast najmanje 4,5:1, a fokus, izbor i ivice polja
+    i dugmadi najmanje 3:1. Boje država i grafikona iz podataka se ne mijenjaju, a hronika zadržava novinski format
+    i svoje --paper-* boje. Fontovi Source Serif 4 (naslovi Atlasa) i Source Sans 3 (naslovi Štaba, kontrole, tekst,
+    brojevi i natpisi mape) su neizmijenjeni WOFF2 fajlovi u frontend/src/assets/fonts sa OFL licencama. Igra ne
+    traži nijedan font sa interneta, a fontovi imaju slova č, ć, š, ž i đ. Brojevi koriste tabularne cifre.

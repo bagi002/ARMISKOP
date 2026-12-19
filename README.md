@@ -24,7 +24,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   i privremeno nedostupni pri kreiranju. Prethodno sačuvane GM partije otvaraju se kroz **Učitaj partiju**
   i ne mijenjaju izbor za **Nastavi**. Meni još nudi **Mape**, **Editor mapa** i **Podešavanja** (vizuelna tema).
   Desno je brifing partije za nastavak. Strelice ili W/S preskaču neaktivne stavke, Enter potvrđuje, Esc vraća nazad.
-  Fontovi Oswald i Share Tech Mono se ucitavaju sa Google Fonts; bez interneta meni koristi sistemske fontove.
+- **Varijante Atlas i Štab** (REQ-SW-951): vojske, ratovi, bitke i vojni market koriste maslinasti Štab, a svi ostali
+  ekrani zelenoplavi Atlas. Teme Standardna i Roza rade u obje varijante. Fontovi Source Serif 4 i Source Sans 3 su
+  u `frontend/src/assets/fonts` (OFL licence uz njih), pa igra ispravno prikazuje slova i bez interneta.
 - Dizajn sistem igre (REQ-SW-571, REQ-SW-618, REQ-SW-620): tokeni samo `--ui-*` u `frontend/src/styles/ui-tokens.css`
   (stari aliasi `--text-*` / `--bg-*` / `--accent` uklonjeni; mapa u `Docs/analysis/ui_token_replacement_map.md`).
   Bazne komponente u `frontend/src/components/ui` (GamePanel, SectionHeader, GameButton, Chip, StatTile, GameTabs,

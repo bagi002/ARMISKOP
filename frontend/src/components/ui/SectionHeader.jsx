@@ -1,4 +1,4 @@
-// Naslov ekrana ili sekcije: nadnaslov u mono fontu, naslov u Oswald fontu i akcije desno (REQ-SW-571).
+// Naslov ekrana ili sekcije: nadnaslov, naslov u fontu naslova varijante i akcije desno (REQ-SW-571).
 function SectionHeader({ eyebrow, title, description, actions, as: Heading = 'h2' }) {
   return (
     <header className="ui-section-header">

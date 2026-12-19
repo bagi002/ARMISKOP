@@ -18,7 +18,7 @@
 .rules-popover > summary::-webkit-details-marker { display: none; }
 .rules-popover > summary:hover,
 .rules-popover[open] > summary { border-color: var(--ui-green-deep); color: var(--ui-ink); }
-.rules-popover > summary:focus-visible { outline: 2px solid var(--ui-green-deep); outline-offset: 2px; }
+.rules-popover > summary:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 
 .rules-popover-body {
   position: absolute;

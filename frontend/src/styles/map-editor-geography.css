@@ -2,7 +2,7 @@
 .geo-editor { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--ui-space-3); min-height: 0; height: 100%; outline: none; }
 .geo-main { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; min-height: 0; }
 .geo-frame { min-height: 420px; }
-.geo-status { margin: 0; color: var(--ui-dim); font: 12px var(--ui-font-mono); }
+.geo-status { margin: 0; color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 
 .geo-stroke polygon { fill: var(--geo-stroke-fill); fill-opacity: 0.75; stroke: var(--ui-ink); stroke-width: 0.08; pointer-events: none; }
 .geo-hover polygon { fill: none; stroke: var(--ui-gold); stroke-width: 0.14; pointer-events: none; }
@@ -31,7 +31,7 @@
 .geo-territory.is-active { border-color: var(--ui-line); border-left-color: var(--ui-gold); background: var(--ui-surface-selected); }
 .geo-swatch { width: 12px; height: 12px; transform: rotate(45deg); }
 .geo-territory-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.geo-territory-km2 { color: var(--ui-dim); font: 11px var(--ui-font-mono); }
+.geo-territory-km2 { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .geo-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .geo-layout-wrap { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--ui-space-2); min-height: 0; height: 100%; }

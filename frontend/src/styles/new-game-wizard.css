@@ -1,11 +1,11 @@
 /* Nova igra kao ekrani glavnog menija (REQ-SW-579). */
 .ng-layout { position: relative; z-index: 2; flex: 1; width: min(1180px, 100%); margin: 0 auto; padding: 32px 16px 96px; display: grid; gap: 20px; }
 .ng-head { display: grid; gap: 6px; }
-.ng-step-label { color: var(--ui-gold); font: 13px var(--ui-font-mono); letter-spacing: 0.14em; }
+.ng-step-label { color: var(--ui-gold); font: 13px var(--ui-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.07em; }
 .ng-step-track { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.ng-step-track li { padding: 3px 10px; border: 1px solid var(--ui-line); color: var(--ui-dim); font: 12px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.1em; }
+.ng-step-track li { padding: 3px 10px; border: 1px solid var(--ui-line); color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
 .ng-step-track li.is-done { color: var(--ui-ink-soft); }
-.ng-step-track li.is-current { color: var(--ui-bg); background: var(--ui-gold); border-color: var(--ui-gold); }
+.ng-step-track li.is-current { color: var(--ui-on-primary); background: var(--ui-primary); border-color: var(--ui-gold); }
 .ng-error { margin: 0; }
 .ng-hint { margin: 0; color: var(--ui-ink-soft); }
 .ng-actions { display: flex; justify-content: flex-end; }
@@ -23,19 +23,19 @@
 .ng-state-card.is-selected { border-color: var(--ui-gold); background: var(--ui-surface-selected); }
 .ng-state-card.is-member { opacity: 0.95; }
 .ng-state-head { display: grid; gap: 2px; }
-.ng-state-head strong { font-family: var(--ui-font-display); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ui-ink); }
-.ng-state-head span { color: var(--ui-dim); font: 12px var(--ui-font-mono); }
-.ng-slot-hint { margin: 4px 0 0; color: var(--ui-gold); font: 12px var(--ui-font-mono); font-style: normal; }
-.ng-state-pick { justify-self: start; padding: 6px 12px; cursor: pointer; background: transparent; color: var(--ui-ink-soft); border: 1px solid var(--ui-line); font-family: var(--ui-font-mono); }
-.ng-state-pick[aria-pressed='true'] { color: var(--ui-bg); background: var(--ui-gold); border-color: var(--ui-gold); }
+.ng-state-head strong { font-family: var(--ui-font-body); font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ui-ink); }
+.ng-state-head span { color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.ng-slot-hint { margin: 4px 0 0; color: var(--ui-gold); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; font-style: normal; }
+.ng-state-pick { justify-self: start; padding: 6px 12px; cursor: pointer; background: transparent; color: var(--ui-ink-soft); border: 1px solid var(--ui-line); font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.ng-state-pick[aria-pressed='true'] { color: var(--ui-on-primary); background: var(--ui-primary); border-color: var(--ui-gold); }
 .ng-player input, .ng-state-card select, .ng-briefing-form input {
-  background: var(--ui-bg); color: var(--ui-ink); border: 1px solid var(--ui-line); padding: 6px 8px; font-family: var(--ui-font-mono);
+  background: var(--ui-bg); color: var(--ui-ink); border: 1px solid var(--ui-line); padding: 6px 8px; font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
 }
-.ng-player input:focus-visible, .ng-state-card select:focus-visible, .ng-briefing-form input:focus-visible, .ng-state-pick:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 1px; }
+.ng-player input:focus-visible, .ng-state-card select:focus-visible, .ng-briefing-form input:focus-visible, .ng-state-pick:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px; }
 .ng-briefing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .ng-briefing-form { display: grid; gap: 14px; }
 .ng-briefing-form label { display: grid; gap: 4px; }
 .ng-briefing-summary ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
-.ng-briefing-summary li { display: flex; justify-content: space-between; gap: 12px; font: 13px var(--ui-font-mono); color: var(--ui-ink-soft); }
+.ng-briefing-summary li { display: flex; justify-content: space-between; gap: 12px; font: 13px var(--ui-font-mono); font-variant-numeric: tabular-nums; color: var(--ui-ink-soft); }
 .ng-briefing-summary li strong { color: var(--ui-gold); font-weight: 400; }
 @media (max-width: 920px) { .ng-briefing { grid-template-columns: 1fr; } }

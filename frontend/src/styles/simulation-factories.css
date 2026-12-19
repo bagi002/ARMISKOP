@@ -112,7 +112,7 @@
   height: 1.1rem;
   border-radius: 50%;
   background: var(--ui-red);
-  color: var(--ui-white);
+  color: var(--ui-on-primary);
   font-size: 0.72rem;
 }
 

@@ -3,12 +3,12 @@
  * iz tokena (ui-tokens.css); RGB trojke prate --ui-blue i --ui-surface i koriste se kao rgb(var(--un-...-rgb) / alfa).
  */
 .un-page {
-  --un-accent-rgb: 110 168 255;
-  --un-accent-deep-rgb: 58 104 170;
+  --un-accent-rgb: 147 189 245;
+  --un-accent-deep-rgb: 48 92 152;
   --un-tint-rgb: 34 56 90;
-  --un-line-rgb: 110 168 255;
-  --un-surface-rgb: 8 12 11;
-  --un-neutral-rgb: 143 163 150;
+  --un-line-rgb: 147 189 245;
+  --un-surface-rgb: var(--ui-bg-rgb);
+  --un-neutral-rgb: 154 170 159;
 
   --un-accent: var(--ui-blue);
   --un-accent-deep: rgb(var(--un-accent-deep-rgb));
@@ -34,7 +34,7 @@
   background: var(--ui-surface);
 }
 
-.un-page .ui-button.variant-primary { color: var(--ui-bg); }
+.un-page .ui-button.variant-primary { color: var(--ui-on-primary); }
 .un-page .ui-button.variant-secondary { background-color: var(--un-accent-deep); }
 .un-page .ui-button.variant-secondary:hover:not(:disabled) { background-color: rgb(var(--un-accent-rgb) / 0.6); }
 .un-page .ui-button.variant-ghost:hover:not(:disabled) { background-color: rgb(var(--un-tint-rgb) / 0.35); }

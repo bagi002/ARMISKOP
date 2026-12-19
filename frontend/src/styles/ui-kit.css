@@ -22,18 +22,18 @@
 .ui-eyebrow {
   display: block;
   color: var(--ui-gold);
-  font-family: var(--ui-font-mono);
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.72rem;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .ui-title {
   margin: 0.2rem 0 0;
   font-family: var(--ui-font-display);
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-weight: var(--ui-title-weight);
+  letter-spacing: var(--ui-title-tracking);
+  text-transform: var(--ui-title-case);
 }
 
 h2.ui-title { font-size: clamp(1.4rem, 2.6vw, 2rem); }
@@ -60,27 +60,30 @@ h3.ui-title { font-size: 1.2rem; }
   gap: var(--ui-space-2);
   min-height: 2.4rem;
   padding: 0.45rem 1.1rem;
-  border: 1px solid var(--ui-line);
+  border: 1px solid var(--ui-control-line);
   background: var(--ui-surface-raised);
   color: var(--ui-ink-soft);
-  font-family: var(--ui-font-display);
+  font-family: var(--ui-font-body); font-weight: 600;
   font-size: 0.95rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
+  /* ugao sijece spoljni prsten, pa je fokus dugmeta unutra */
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
   transition: background var(--ui-dur-fast), border-color var(--ui-dur-fast), color var(--ui-dur-fast);
 }
 
 .ui-button:hover:not(:disabled),
-.ui-button:focus-visible { border-color: var(--ui-line-strong); color: var(--ui-white); outline: none; }
+.ui-button:focus-visible { border-color: var(--ui-line-strong); color: var(--ui-white); }
+.ui-button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -4px; }
 .ui-button:disabled,
 .ui-button[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
 
-.ui-button.variant-primary { border-color: var(--ui-gold); background: var(--ui-gold); color: var(--ui-bg-raised); }
+.ui-button.variant-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-on-primary); }
 .ui-button.variant-primary:hover:not(:disabled),
-.ui-button.variant-primary:focus-visible { background: var(--ui-gold-bright); color: var(--ui-bg-raised); }
+.ui-button.variant-primary:focus-visible { background: var(--ui-primary-hover); color: var(--ui-on-primary); }
+.ui-button.variant-primary:focus-visible { outline-color: var(--ui-focus-on-primary); }
 .ui-button.variant-ghost { border-color: transparent; background: transparent; }
 .ui-button.variant-danger { border-color: color-mix(in srgb, var(--ui-red) 50%, transparent); background: var(--ui-red-soft); color: var(--ui-red); }
 .ui-button.size-small { min-height: 1.9rem; padding: 0.25rem 0.75rem; font-size: 0.8rem; }
@@ -89,7 +92,7 @@ h3.ui-title { font-size: 1.2rem; }
   padding: 0 0.35rem;
   border: 1px solid currentColor;
   border-radius: 2px;
-  font-family: var(--ui-font-mono);
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.68rem;
   letter-spacing: 0.05em;
   opacity: 0.75;
@@ -103,18 +106,18 @@ h3.ui-title { font-size: 1.2rem; }
   padding: 0.1rem 0.5rem;
   border: 1px solid currentColor;
   border-radius: 2px;
-  font-family: var(--ui-font-mono);
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.7rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .ui-chip.tone-neutral { color: var(--ui-dim); }
 .ui-chip.tone-gold { color: var(--ui-gold); }
-.ui-chip.tone-green { color: var(--ui-green); }
-.ui-chip.tone-red { color: var(--ui-red); }
-.ui-chip.tone-blue { color: var(--ui-blue); }
+.ui-chip.tone-green { color: var(--ui-status-good); }
+.ui-chip.tone-red { color: var(--ui-status-bad); }
+.ui-chip.tone-blue { color: var(--ui-status-info); }
 .ui-chip.tone-ai { color: var(--ui-ink-soft); border-style: dashed; }
 .ui-chip-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
 
@@ -132,17 +135,17 @@ h3.ui-title { font-size: 1.2rem; }
 .ui-stat.tone-red { border-bottom-color: var(--ui-red); }
 .ui-stat.tone-blue { border-bottom-color: var(--ui-blue); }
 
-.ui-stat-label { color: var(--ui-dim); font-family: var(--ui-font-mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; }
-.ui-stat-value { font-family: var(--ui-font-display); font-size: 1.5rem; letter-spacing: 0.04em; color: var(--ui-ink); }
-.ui-stat-hint { color: var(--ui-dim); font-family: var(--ui-font-mono); font-size: 0.75rem; }
-.ui-stat-hint.is-up { color: var(--ui-green); }
-.ui-stat-hint.is-down { color: var(--ui-red); }
+.ui-stat-label { color: var(--ui-dim); font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase; }
+.ui-stat-value { font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.5rem; letter-spacing: 0; color: var(--ui-ink); }
+.ui-stat-hint { color: var(--ui-dim); font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; font-size: 0.75rem; }
+.ui-stat-hint.is-up { color: var(--ui-status-good); }
+.ui-stat-hint.is-down { color: var(--ui-status-bad); }
 
 /* PageHero na tokenima (REQ-SW-572). */
 h1.ui-title { font-size: clamp(1.6rem, 3vw, 2.3rem); }
 .page-hero-crumbs a { color: inherit; text-decoration: none; }
 .page-hero-crumbs a:hover { text-decoration: underline; }
-.page-breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.3rem; padding: 0; list-style: none; color: var(--ui-gold); font-family: var(--ui-font-mono); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; }
+.page-breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.3rem; padding: 0; list-style: none; color: var(--ui-gold); font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .page-breadcrumbs li + li::before { content: '›'; margin-right: 0.35rem; color: var(--ui-dim); }
 .page-breadcrumbs a { color: inherit; text-decoration: none; }
 
@@ -153,6 +156,6 @@ h1.ui-title { font-size: clamp(1.6rem, 3vw, 2.3rem); }
 .ui-fill-bar svg, .ui-segment-bar svg { display: block; width: 100%; height: 6px; }
 .ui-fill-track { fill: var(--ui-surface-raised); }
 .ui-fill-value { fill: var(--ui-green); }
-.ui-fill-bar.warn .ui-fill-value { fill: var(--ui-amber); }
-.ui-fill-bar.bad .ui-fill-value { fill: var(--ui-red); }
+.ui-fill-bar.warn .ui-fill-value { fill: var(--ui-status-warn); }
+.ui-fill-bar.bad .ui-fill-value { fill: var(--ui-status-bad); }
 .ui-segment-value { fill: var(--ui-green); }

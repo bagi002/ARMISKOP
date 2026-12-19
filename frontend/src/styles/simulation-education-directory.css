@@ -17,17 +17,17 @@
   transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
 }
 
-.education-chip:hover:not(:disabled) { border-color: var(--skill-color, var(--ui-green-deep)); color: var(--ui-ink); }
+.education-chip:hover:not(:disabled) { border-color: var(--skill-color, var(--ui-green)); color: var(--ui-ink); }
 .education-chip:disabled { opacity: 0.45; cursor: default; }
-.education-chip:focus-visible { outline: 2px solid var(--ui-green-deep); outline-offset: 2px; }
+.education-chip:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 
 .education-chip.active {
-  border-color: var(--skill-color, var(--ui-green-deep));
+  border-color: var(--skill-color, var(--ui-green));
   background: color-mix(in srgb, var(--skill-color, var(--ui-green-deep)) 20%, transparent);
   color: var(--ui-ink);
 }
 
-.education-chip-icon { color: var(--skill-color, var(--ui-green-deep)); font-size: 0.95rem; line-height: 1; }
+.education-chip-icon { color: var(--skill-color, var(--ui-green)); font-size: 0.95rem; line-height: 1; }
 
 .education-chip-count {
   min-width: 1.4rem;
@@ -92,7 +92,7 @@
 }
 
 .university-world-card:hover,
-.university-world-card:focus-visible { border-color: var(--skill-color, var(--ui-green-deep)); outline: none; }
+.university-world-card:focus-visible { border-color: var(--skill-color, var(--ui-green)); }
 .university-world-card.closed { opacity: 0.6; border-top-color: var(--ui-red); }
 
 .university-card-head { display: flex; align-items: center; gap: 0.6rem; }
@@ -104,14 +104,14 @@
   width: 2.4rem;
   height: 2.4rem;
   background: color-mix(in srgb, var(--skill-color, var(--ui-green-deep)) 20%, transparent);
-  color: var(--skill-color, var(--ui-green-deep));
+  color: var(--skill-color, var(--ui-green));
   font-size: 1.25rem;
 }
 
 .university-card-title { display: grid; min-width: 0; gap: 0.15rem; }
 .university-card-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .university-card-title small { display: flex; align-items: center; gap: 0.35rem; color: var(--ui-dim); font-size: 0.75rem; }
-.university-card-profile { color: var(--skill-color, var(--ui-green-deep)); font-size: 0.75rem; font-weight: 600; }
+.university-card-profile { color: var(--skill-color, var(--ui-green)); font-size: 0.75rem; font-weight: 600; }
 
 .university-card-level { display: grid; gap: 0.25rem; font-size: 0.78rem; }
 .university-card-level > span { display: flex; justify-content: space-between; color: var(--ui-dim); }

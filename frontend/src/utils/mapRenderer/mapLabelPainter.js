@@ -2,14 +2,14 @@ import { readableTextColor } from '../mapEngine.js';
 import { resolveLabelFontSize } from '../mapLabelSizing.js';
 import { buildCityLabelObstacles, resolveStateLabelPosition } from '../mapLabelAvoidance.js';
 import { worldToScreen } from './mapCamera.js';
+import { MAP_FONT_FAMILY } from './mapFonts.js';
 import { layerAlpha } from './mapZoomLevels.js';
 
 // Imena drzava, gradova i rijeka u pikselima ekrana (REQ-SW-340); imena drzava zaobilaze gradove.
-const FONT_FAMILY = '"Open Sans", "Segoe UI", sans-serif';
 const CITY_LABEL_PX = 11;
 
 function paintText(ctx, text, x, y, { size, weight = 600, fill, halo, italic = false }) {
-  ctx.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${FONT_FAMILY}`;
+  ctx.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${MAP_FONT_FAMILY}`;
   ctx.lineJoin = 'round';
   ctx.lineWidth = 2.5;
   ctx.strokeStyle = halo;

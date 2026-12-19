@@ -20,9 +20,9 @@
   border: 0;
   background: transparent;
   color: var(--ui-dim);
-  font-family: var(--ui-font-display);
+  font-family: var(--ui-font-body); font-weight: 600;
   font-size: 0.95rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
@@ -36,14 +36,14 @@
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: var(--ui-gold);
+  background: var(--ui-selection);
   transform: scaleX(0);
   transition: transform var(--ui-dur-fast) var(--ui-ease);
 }
 
 .ui-tab:hover,
 .ui-tab:focus-visible { color: var(--ui-ink); }
-.ui-tab:focus-visible, [role='tabpanel'][tabindex='0']:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: -2px; }
+.ui-tab:focus-visible, [role='tabpanel'][tabindex='0']:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
 .ui-tab:is([aria-selected='true'], [aria-current='page'], [aria-pressed='true']) { color: var(--ui-white); }
 .ui-tab:is([aria-selected='true'], [aria-current='page'], [aria-pressed='true'])::after { transform: scaleX(1); }
 /* Tab kao link (navigacija u URL-u, npr. kompanije, REQ-SW-589). */
@@ -67,10 +67,10 @@ a.ui-tab { text-decoration: none; }
   border-bottom: 1px solid var(--ui-line);
   background: color-mix(in srgb, var(--ui-bg-raised) 60%, transparent);
   color: var(--ui-dim);
-  font-family: var(--ui-font-mono);
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.7rem;
   font-weight: 400;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.07em;
   text-align: left;
   text-transform: uppercase;
   white-space: nowrap;
@@ -78,7 +78,7 @@ a.ui-tab { text-decoration: none; }
 
 .ui-table th.align-right,
 .ui-table td.align-right { text-align: right; }
-.ui-table td.align-right { font-family: var(--ui-font-mono); }
+.ui-table td.align-right { font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 
 .ui-table-sort {
   display: inline-flex;
@@ -97,7 +97,7 @@ a.ui-tab { text-decoration: none; }
 .ui-table-sort:hover,
 .ui-table-sort:focus-visible,
 .ui-table th[aria-sort='ascending'] .ui-table-sort,
-.ui-table th[aria-sort='descending'] .ui-table-sort { color: var(--ui-gold); outline: none; }
+.ui-table th[aria-sort='descending'] .ui-table-sort { color: var(--ui-gold); }
 
 .ui-table td {
   padding: 0.55rem 0.8rem;
@@ -107,8 +107,8 @@ a.ui-tab { text-decoration: none; }
 .ui-table tbody tr { transition: background var(--ui-dur-fast); }
 .ui-table tbody tr:hover { background: color-mix(in srgb, var(--ui-gold) 6%, transparent); }
 .ui-table tbody tr.is-selectable { cursor: pointer; }
-.ui-table tbody tr.is-selected { background: var(--ui-gold-soft); box-shadow: inset 3px 0 0 var(--ui-gold); color: var(--ui-white); }
-.ui-table tbody tr:focus-visible { outline: 1px solid var(--ui-line-strong); outline-offset: -1px; }
+.ui-table tbody tr.is-selected { background: var(--ui-selection-soft); box-shadow: inset 3px 0 0 var(--ui-selection); color: var(--ui-white); }
+.ui-table tbody tr:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -1px; }
 
 .ui-empty {
   display: grid;
@@ -132,8 +132,8 @@ a.ui-tab { text-decoration: none; }
   color: var(--ui-ink);
   font-family: var(--ui-font-display);
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: var(--ui-title-tracking);
+  text-transform: var(--ui-title-case);
 }
 
 .ui-empty p { margin: 0; max-width: 42ch; line-height: 1.5; }
@@ -158,7 +158,7 @@ a.ui-tab { text-decoration: none; }
   transform: rotate(45deg);
 }
 
-.ui-loading p { margin: 0; font-family: var(--ui-font-mono); letter-spacing: 0.04em; }
+.ui-loading p { margin: 0; font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 
 .ui-error { border-color: color-mix(in srgb, var(--ui-red) 45%, var(--ui-line)); color: var(--ui-blush); }
 .ui-error-mark { border-color: var(--ui-red); }
@@ -167,7 +167,7 @@ a.ui-tab { text-decoration: none; }
   color: var(--ui-ink);
   font-family: var(--ui-font-display);
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: var(--ui-title-tracking);
+  text-transform: var(--ui-title-case);
 }
 .ui-error p { margin: 0; max-width: 42ch; line-height: 1.5; }

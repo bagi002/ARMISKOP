@@ -95,7 +95,7 @@
 }
 
 .paper-delta.up {
-  color: var(--ui-green-deep);
+  color: var(--paper-good);
 }
 
 .paper-delta.down {

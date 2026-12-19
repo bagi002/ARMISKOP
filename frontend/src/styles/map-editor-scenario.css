@@ -1,7 +1,7 @@
 /* Korak Scenario u editoru mapa (REQ-SW-607). */
 .me-scenario { display: grid; gap: 18px; max-width: 920px; }
 .me-scenario-intro h3, .me-scenario-armies-list h4, .me-scenario-kf h4 {
-  margin: 0 0 6px; font: 600 1.1rem var(--ui-font-display); letter-spacing: 0.06em; text-transform: uppercase;
+  margin: 0 0 6px; font: 600 1.1rem var(--ui-font-display); letter-spacing: var(--ui-title-tracking); text-transform: var(--ui-title-case);
 }
 .me-scenario-intro p { margin: 0; line-height: 1.5; }
 .me-scenario-card {
@@ -28,12 +28,12 @@
 }
 
 .me-scenario-goals-list { margin-top: 1.5rem; }
-.me-scenario-goals-list > h4 { margin: 0 0 6px; font: 600 1.1rem var(--ui-font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+.me-scenario-goals-list > h4 { margin: 0 0 6px; font: 600 1.1rem var(--ui-font-display); letter-spacing: var(--ui-title-tracking); text-transform: var(--ui-title-case); }
 
 /* Nacionalni ciljevi i raspored po godinama (REQ-SW-687, REQ-SW-704). */
 .me-goals-card .me-scenario-card-head p { margin: 2px 0 0; }
 .me-goal-section { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--ui-line); }
-.me-goal-section h4 { margin: 0; color: var(--ui-gold); font: 600 0.9rem var(--ui-font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+.me-goal-section h4 { margin: 0; color: var(--ui-gold); font: 600 0.9rem var(--ui-font-display); letter-spacing: var(--ui-title-tracking); text-transform: var(--ui-title-case); }
 .me-goal-section p { margin: 0; }
 .me-goal-section > .ui-button, .me-goal-list > .ui-button { justify-self: start; }
 .me-goal-list { display: grid; gap: 8px; }
@@ -47,9 +47,9 @@
   width: 100%; padding: 7px 9px; background: var(--ui-bg); color: var(--ui-ink); border: 1px solid var(--ui-line);
   font: 14px var(--ui-font-body); text-transform: none; letter-spacing: 0;
 }
-.me-field select:focus { border-color: var(--ui-gold); outline: none; }
+.me-field select:focus { border-color: var(--ui-focus); }
 .me-goal-band { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--ui-line); border-left: 3px solid var(--ui-gold); }
 .me-goal-band-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
-.me-goal-band-head strong { align-self: center; min-width: 6rem; color: var(--ui-gold); font: 600 1rem var(--ui-font-display); }
+.me-goal-band-head strong { align-self: center; min-width: 6rem; color: var(--ui-gold); font: 600 1rem var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .me-name-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .me-names-card > .ui-button { justify-self: start; }

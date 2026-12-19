@@ -57,9 +57,9 @@
   font-family: var(--ui-font-display);
   font-size: 1.25rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ui-title-tracking);
   text-overflow: ellipsis;
-  text-transform: uppercase;
+  text-transform: var(--ui-title-case);
   white-space: nowrap;
 }
 
@@ -78,17 +78,17 @@
 
 .gs-hud-stat span {
   color: var(--ui-dim);
-  font-family: var(--ui-font-mono);
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.66rem;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .gs-hud-stat strong {
-  font-family: var(--ui-font-display);
+  font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
   font-size: 1.05rem;
   font-weight: 500;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 

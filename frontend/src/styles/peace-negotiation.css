@@ -11,9 +11,9 @@
   color: var(--ui-ink-soft);
 }
 .peace-negotiation-step.is-current { border-color: var(--ui-gold); }
-.peace-negotiation-step-title { color: var(--ui-ink); font: 600 14px var(--ui-font-display); letter-spacing: 0.04em; }
+.peace-negotiation-step-title { color: var(--ui-ink); font: 600 14px var(--ui-font-body); letter-spacing: 0.02em; }
 .peace-negotiation-step-name { font-size: 13px; }
-.peace-negotiation-step-status { color: var(--ui-dim); font: 12px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+.peace-negotiation-step-status { color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; }
 .peace-negotiation-step.status-countered .peace-negotiation-step-status { color: var(--ui-blue); }
 .peace-negotiation-step.status-accepted .peace-negotiation-step-status { color: var(--ui-green); }
 .peace-negotiation-step.status-rejected .peace-negotiation-step-status { color: var(--ui-red); }
@@ -22,6 +22,6 @@
 
 /* Ratni hub (REQ-SW-610): oznaka pregovora na kartici rata i status posljednje runde bitke. */
 .war-card-peace { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.battle-card-round { margin: 0; color: var(--ui-ink-soft); font: 13px var(--ui-font-mono); }
+.battle-card-round { margin: 0; color: var(--ui-ink-soft); font: 13px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .wars-overview-card .dossier-tabs { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ui-space-2); }
 .battle-rules-toolbar { display: flex; justify-content: flex-end; margin-bottom: var(--ui-space-2); }

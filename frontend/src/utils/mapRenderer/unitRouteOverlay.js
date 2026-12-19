@@ -1,4 +1,5 @@
 import { worldToScreen } from './mapCamera.js';
+import { MAP_FONT_FAMILY } from './mapFonts.js';
 
 const PATROL_COLOR = '#f2b84b';
 
@@ -11,7 +12,7 @@ function paintBadge(ctx, point, text, fill, stroke) {
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.fillStyle = '#ffffff';
-  ctx.font = '700 10px "Open Sans", "Segoe UI", sans-serif';
+  ctx.font = `700 10px ${MAP_FONT_FAMILY}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, point.x, point.y + 0.5);
@@ -76,7 +77,7 @@ function createUnitRouteOverlay(routes) {
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.fillStyle = '#ffffff';
-        ctx.font = '600 10px "Open Sans", "Segoe UI", sans-serif';
+        ctx.font = `600 10px ${MAP_FONT_FAMILY}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(String(mark.turn), point.x, point.y + 0.5);

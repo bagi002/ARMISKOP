@@ -9,9 +9,9 @@
 .war-card-kicker,
 .war-side-tag {
   color: var(--ui-dim);
-  font: 11px var(--ui-font-mono);
+  font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
 }
 
 /* Strana rata u zaglavlju ratne sobe: oznaka u boji vodece drzave. */

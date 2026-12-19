@@ -10,7 +10,7 @@
 
 .rel-brief dl { display: grid; margin: 0; }
 .rel-brief-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: var(--ui-space-2); padding: 5px 0; border-top: 1px solid var(--ui-line); }
-.rel-brief dt { color: var(--ui-dim); font: 12px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.08em; padding-top: 2px; }
+.rel-brief dt { color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.08em; padding-top: 2px; }
 .rel-brief dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; margin: 0; color: var(--ui-ink); font-size: 0.85rem; }
 .rel-brief dd a, .rel-detail a { color: var(--ui-gold); }
 .rel-war { color: var(--ui-red); }
@@ -30,10 +30,10 @@
   border-left: 3px solid var(--ui-gold); background: var(--ui-surface-raised); color: var(--ui-ink); font-size: 0.82rem;
 }
 .rel-task-detail { grid-column: 1 / -1; display: grid; gap: 2px; min-width: 0; }
-.rel-calm { margin: 0; color: var(--ui-green); font: 13px var(--ui-font-mono); }
+.rel-calm { margin: 0; color: var(--ui-green); font: 13px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .rel-sent { display: grid; gap: 6px; }
 .rel-sent h4, .rel-detail-section h4 {
-  margin: 0; color: var(--ui-dim); font: 12px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.12em;
+  margin: 0; color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.06em;
 }
 
 .rel-plain { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }

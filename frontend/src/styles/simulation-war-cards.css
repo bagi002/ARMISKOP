@@ -99,9 +99,9 @@
 .battle-card-meta dt,
 .war-detail-facts dt {
   color: var(--ui-dim);
-  font: 11px var(--ui-font-mono);
+  font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.05em;
 }
 
 .war-card-meta dd,

@@ -10673,7 +10673,18 @@ class VisualTheme593 <<module>> {
   +applyVisualTheme(theme) : postavlja data-theme i pamti izbor
   +getVisualTheme(), installVisualTheme()
 }
-note right of VisualTheme593 : Roza koristi ui-theme-pink.css.\nStranica drzave koristi ui-dim ili ui-ink-soft za sitne informativne oznake i ui-gold za fokus.
+note right of VisualTheme593 : Roza koristi ui-theme-pink.css.\nStranica drzave koristi ui-dim ili ui-ink-soft za sitne informativne oznake i ui-focus za fokus.
+' REQ-SW-951: varijante Atlas i Stab
+class UiVariant951 <<module>> {
+  +resolveUiVariant(pathname) : 'atlas' | 'stab'
+  +applyUiVariant(pathname, root), setUiVariant(variant, root)
+}
+class MapFonts951 <<module>> {
+  +MAP_FONT_FAMILY
+  +whenMapFontReady(onReady, fonts)
+}
+note right of UiVariant951 : App poziva pri svakoj promjeni putanje.\nui-variant-stab.css mijenja iste --ui-* tokene;\nui-theme-pink.css ima vrijednosti za obje varijante.
+note right of MapFonts951 : createCanvasMapRenderer se ponovo crta\nkada lokalni font stigne.
 
 ' REQ-SW-594: rucna geografija
 class FixedGeography594 <<module>> {
