@@ -46,7 +46,7 @@ function StateBudgetPotTile({ entry, share, expectedIncome, canEdit, onShareChan
       <header>
         <h3><i aria-hidden="true" />{entry.label}</h3>
         {entry.minimumShare > 0 ? <span className="budget-pill is-warn">min {entry.minimumShare}%</span> : null}
-        {entry.key === 'military' ? <GameButton variant="ghost" className="budget-pot-armies" to={{ search: '?tab=armies' }}>Budzeti vojski</GameButton> : null}
+        {entry.key === 'military' ? <GameButton variant="ghost" className="budget-pot-armies" to={{ search: '?tab=armies' }}>Budžeti vojski</GameButton> : null}
       </header>
       <strong className={`budget-pot-balance ${entry.balance < 0 ? 'is-bad' : ''}`}>{formatEur(entry.balance)}</strong>
       <p className="budget-pot-pays">{meta.pays}</p>

@@ -18,7 +18,7 @@ function buildCityKpis(city, budget) {
   const atRisk = countFactoriesAtRisk(city);
   const income = Number(city.projectedTaxIncome ?? 0) + Number(city.projectedFactoryIncome ?? 0);
   return [
-    { key: 'budget', label: budget?.label ?? 'Budzet drzave', value: formatEur(budget?.amount ?? 0), tone: 'accent', hint: 'raspolozivo za ulaganja na ovoj kartici' },
+    { key: 'budget', label: budget?.label ?? 'Budžet države', value: formatEur(budget?.amount ?? 0), tone: 'accent', hint: 'raspoloživo za ulaganja na ovoj kartici' },
     {
       key: 'population',
       label: 'Stanovnici',

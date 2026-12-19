@@ -11113,6 +11113,7 @@ class StateMoneyFlowView623 <<React>> {
   +isLedgerRequested, onLedgerShown : pomjeranje i fokus
   +naslovi "Stiže pri obračunu" / "Plaća se pri obračunu" (dijakritici, REQ-SW-1222)
   +tekst budžeta i kredita, UN-a i direktive ministra sa dijakriticima (REQ-SW-1226)
+  +Knjiga države, vojni budžeti, mandat ministra i UN sa dijakriticima; provjera cijelog frontend/src (REQ-SW-1230)
 }
 class StateObligationsView623 <<React>>
 class StateTaskOverview478 <<React>>

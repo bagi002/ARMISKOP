@@ -11,7 +11,7 @@ function resolveArmyBudgetOwner(simulation, army) {
   const armyStateId = Number(army?.stateId);
 
   if (!Number.isInteger(armyStateId) || armyStateId <= 0) {
-    return { name: army?.stateName ?? 'Drzava vojske', budget: 0, isUn: false, state: null };
+    return { name: army?.stateName ?? 'Država vojske', budget: 0, isUn: false, state: null };
   }
 
   const unOrganization = simulation?.unOrganization ?? null;
@@ -32,16 +32,16 @@ function resolveArmyBudgetOwner(simulation, army) {
     return {
       name: army.name ?? state?.name ?? 'Vojska',
       budget: toFiniteNumber(army.budget.spendable),
-      budgetLabel: 'Budzet vojske (posle obaveza)',
+      budgetLabel: 'Budžet vojske (poslije obaveza)',
       isUn: false,
       state
     };
   }
 
   return {
-    name: state?.name ?? army?.stateName ?? 'Drzava vojske',
+    name: state?.name ?? army?.stateName ?? 'Država vojske',
     budget: toFiniteNumber(resolveSpendAmount(state?.budgetPots, 'weapons', state?.startingBudgetEur ?? state?.startingBudget ?? 0)),
-    budgetLabel: state?.budgetPots ? 'Budzet Vojska' : 'Budzet drzave',
+    budgetLabel: state?.budgetPots ? 'Budžet Vojska' : 'Budžet države',
     isUn: false,
     state
   };

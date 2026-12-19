@@ -7,7 +7,7 @@ import StateLastTurnSpendDetail from './StateLastTurnSpendDetail';
 function StateLastTurnSpendCard({ expenses, isConfederation = false, compact = true }) {
   const [open, setOpen] = useState(false);
   const spend = buildLastTurnSpend(expenses?.last);
-  const title = isConfederation ? 'KF — prosli potez' : 'Prosli potez';
+  const title = isConfederation ? 'KF — prošli potez' : 'Prošli potez';
 
   if (!spend) {
     return (

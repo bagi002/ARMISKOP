@@ -38,7 +38,7 @@ function buildBuyerContext(context, buyer, contracts) {
     .reduce((sum, entry) => sum + entry.amount, 0);
   // Kupac placa naoruzanje iz budzeta Vojska (REQ-SW-307); UN entitet nema kase pa vazi ukupan trezor.
   const budget = buyer.militaryBudget ?? buyer.budget;
-  return { ...buyer, budget, budgetLabel: buyer.militaryBudget === null ? 'Budzet' : 'Budzet Vojska', obligations, overdue, obligationsTotal: obligations.reduce((sum, entry) => sum + entry.amount, 0) + overdue };
+  return { ...buyer, budget, budgetLabel: buyer.militaryBudget === null ? 'Budžet' : 'Budžet Vojska', obligations, overdue, obligationsTotal: obligations.reduce((sum, entry) => sum + entry.amount, 0) + overdue };
 }
 
 async function getMarketOffers(simulationIdValue, query = {}) {

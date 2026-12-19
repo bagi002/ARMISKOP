@@ -69,7 +69,7 @@ function goalParamsFromDraft(draft) {
 
 function describeReport(report) {
   if (!report) return 'Jos nije radio ni jednog poteza.';
-  const spent = report.spent > 0 ? `, potroseno ${Math.round(report.spent).toLocaleString('sr-RS')} EUR` : '';
+  const spent = report.spent > 0 ? `, potrošeno ${Math.round(report.spent).toLocaleString('sr-RS')} EUR` : '';
   return `Potez ${report.turnNumber}: ${report.actions.length} radnji${spent}.`;
 }
 

@@ -12417,6 +12417,18 @@
     mandatu ministra (pravila, polja novca, prekidač, prošli potez) je ijekavica latinicom sa dijakriticima.
     Mijenja se samo prikazani tekst: ključevi, vrijednosti koje idu serveru i poređenja sa tekstom servera ostaju.
 
+- id: REQ-SW-1230
+  name: Dijakritici u Knjizi države, vojnom budžetu, direktivi ministra i UN-u
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #603 (dopuna REQ-SW-1226). Tekst za igrača u Knjizi države (prihodi i rashodi), kartici i panelu budžeta
+    vojski, prošlom potezu, detaljima opcije generala i mandata, pravilima i planu direktive ministra, nazivima
+    namjenskih budžeta, plaćanjima UN-a i nadzoru UN-a je ijekavica latinicom sa dijakriticima; oznaka budžeta
+    kupca na tržištu dolazi ispravna sa servera, bez zaobilaznog zamjenjivanja na klijentu. Test pregleda sve
+    .js/.jsx fajlove u frontend/src (bez komentara) i traži česte oblike bez dijakritika. Mijenja se samo prikazani
+    tekst: ključevi, vrijednosti koje idu serveru i poređenja sa tekstom servera ostaju.
+
 - id: REQ-SW-631
   name: Statistika i hronika u UI kitu
   status: In Review

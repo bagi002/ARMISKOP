@@ -31,7 +31,7 @@ function ArmyBudgetsPanel({ simulationId, stateId }) {
 
   if (!view) {
     return (
-      <DashCard title="Budzeti vojski">
+      <DashCard title="Budžeti vojski">
         <>{error ? <ErrorState message={error} /> : <LoadingState message="Učitavanje budžeta vojski…" />}</>
       </DashCard>
     );
@@ -46,7 +46,7 @@ function ArmyBudgetsPanel({ simulationId, stateId }) {
     setSaving(true);
     try {
       await saveShares(parseSharesDraft(draft));
-      setMessage({ tone: 'success', text: 'Procenti vojski su sacuvani.' });
+      setMessage({ tone: 'success', text: 'Procenti vojski su sačuvani.' });
     } catch (saveError) {
       setMessage({ tone: 'error', text: saveError.message });
     } finally {
@@ -57,27 +57,27 @@ function ArmyBudgetsPanel({ simulationId, stateId }) {
   return (
     <div className="army-budgets-view">
       <section className="budget-summary">
-        <StatTile label="Kasa Vojska" value={formatEur(view.military)} hint="budzeti vojski + nerasporedjeno" />
-        <StatTile label="Nerasporedjeno" value={formatEur(view.unassigned.balance)} hint={`ministarstvo odbrane, ${view.unassigned.percent}% priliva`}
+        <StatTile label="Kasa Vojska" value={formatEur(view.military)} hint="budžeti vojski + neraspoređeno" />
+        <StatTile label="Neraspoređeno" value={formatEur(view.unassigned.balance)} hint={`ministarstvo odbrane, ${view.unassigned.percent}% priliva`}
           tone={view.unassigned.balance < 0 ? 'red' : 'neutral'} />
-        <StatTile label="Obaveze vojski / potez" value={`-${formatEur(obligations)}`} hint="plate, odrzavanje, rate" tone="red" />
+        <StatTile label="Obaveze vojski / potez" value={`-${formatEur(obligations)}`} hint="plate, održavanje, rate" tone="red" />
         <StatTile label="Upozorenja" value={negative.length ? `${negative.length}` : 'Nema'}
           hint={negative.length ? `u minusu: ${negative.map((army) => army.name).join(', ')}` : 'nijedna vojska nije u minusu'}
           tone={negative.length ? 'red' : 'neutral'} />
       </section>
 
-      {view.armies.length === 0 ? <EmptyState title="Nema vojski" message="Nerasporedjenom kasom upravlja ministarstvo odbrane." /> : (
+      {view.armies.length === 0 ? <EmptyState title="Nema vojski" message="Neraspoređenom kasom upravlja ministarstvo odbrane." /> : (
         <>
           <DashCard title="Raspodjela priliva kase Vojska" meta={canEdit ? null : 'samo vlasnik drzave mijenja procente'} className="budget-allocation-card">
             <ArmyBudgetAllocationBar armies={view.armies} draft={draft} total={total} />
             <div className="budget-allocation-actions">
               <span className={`budget-pill ${total > 100 ? 'is-bad' : 'is-good'}`}>Vojskama {total}%{total > 100 ? ' (najvise 100%)' : ''}</span>
-              {dirty ? <span className="budget-pill is-warn">Nesacuvane izmjene</span> : null}
+              {dirty ? <span className="budget-pill is-warn">Nesačuvane izmjene</span> : null}
               {canEdit ? (
                 <div className="budget-allocation-buttons">
                   <GameButton variant="ghost" onClick={() => setDraft(equalSharesDraft(view))}>Jednako svima</GameButton>
-                  <GameButton variant="ghost" onClick={() => setDraft(sharesDraftFromView(view))} disabled={!dirty}>Ponisti</GameButton>
-                  <GameButton variant="primary" onClick={save} disabled={!dirty || total > 100 || saving}>{saving ? 'Cuvanje...' : 'Sacuvaj procente'}</GameButton>
+                  <GameButton variant="ghost" onClick={() => setDraft(sharesDraftFromView(view))} disabled={!dirty}>Poništi</GameButton>
+                  <GameButton variant="primary" onClick={save} disabled={!dirty || total > 100 || saving}>{saving ? 'Čuvanje...' : 'Sačuvaj procente'}</GameButton>
                 </div>
               ) : null}
             </div>
@@ -100,12 +100,12 @@ function ArmyBudgetsPanel({ simulationId, stateId }) {
       )}
 
       <details className="budget-rules">
-        <summary>Kako rade budzeti vojski</summary>
+        <summary>Kako rade budžeti vojski</summary>
         <ul>
-          <li>Priliv kase Vojska dijeli se vojskama po procentima; ostatak ostaje ministarstvu odbrane (nerasporedjeno).</li>
-          <li>Plate i odrzavanje vojske placaju se iz njenog budzeta i kada ode u minus; rata ugovora ceka ako budzet ne pokriva ratu.</li>
-          <li>Kupovina, modernizacija, potpis ugovora i ranija uplata smiju potrositi samo ono sto ostane posle obaveza sledeceg obracuna.</li>
-          <li>Vazduhoplovne baze i ugovori bez vojske placaju se iz nerasporedjenog dijela.</li>
+          <li>Priliv kase Vojska dijeli se vojskama po procentima; ostatak ostaje ministarstvu odbrane (neraspoređeno).</li>
+          <li>Plate i održavanje vojske plaćaju se iz njenog budžeta i kada ode u minus; rata ugovora čeka ako budžet ne pokriva ratu.</li>
+          <li>Kupovina, modernizacija, potpis ugovora i ranija uplata smiju potrošiti samo ono što ostane poslije obaveza sljedećeg obračuna.</li>
+          <li>Vazduhoplovne baze i ugovori bez vojske plaćaju se iz neraspoređenog dijela.</li>
         </ul>
       </details>
     </div>

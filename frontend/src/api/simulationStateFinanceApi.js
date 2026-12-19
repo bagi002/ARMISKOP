@@ -25,7 +25,7 @@ async function transferStateBudgetPot(simulationId, stateId, transfer) {
 // Budzeti vojski unutar kase Vojska (REQ-SW-387).
 async function fetchArmyBudgets(simulationId, stateId) {
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/army-budgets`, {
-    fallbackMessage: 'Budzeti vojski trenutno nisu dostupni.'
+    fallbackMessage: 'Budžeti vojski trenutno nisu dostupni.'
   });
 }
 
