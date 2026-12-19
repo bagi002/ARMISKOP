@@ -4,7 +4,7 @@ import { describeUnMeasure } from './simulationUnMeasureUi';
 
 const UN_TIMELINE_FILTERS = [
   { key: 'all', label: 'Sve' },
-  { key: 'membership', label: 'Clanstvo' },
+  { key: 'membership', label: 'Članstvo' },
   { key: 'resolutions', label: 'Rezolucije' },
   { key: 'imf', label: 'MMF' }
 ];

@@ -4,22 +4,22 @@ const ARCHIVE_GROUPS = Object.freeze([
   {
     key: 'enforced',
     label: 'Na snazi',
-    hint: 'Trajne mere, mandati i mere koje trenutno vaze.'
+    hint: 'Trajne mjere, mandati i mjere koje trenutno važe.'
   },
   {
     key: 'completed',
-    label: 'Zavrsene',
-    hint: 'Usvojene odluke cije je dejstvo iskorisceno: ukidanja, isplacena pomoc, mere za zavrsene ratove.'
+    label: 'Završene',
+    hint: 'Usvojene odluke čije je dejstvo iskorišćeno: ukidanja, isplaćena pomoć, mjere za završene ratove.'
   },
   {
     key: 'revoked',
-    label: 'Zamenjene i ukinute',
-    hint: 'Odluke koje je kasnija rezolucija zamenila ili stavila van snage.'
+    label: 'Zamijenjene i ukinute',
+    hint: 'Odluke koje je kasnija rezolucija zamijenila ili stavila van snage.'
   },
   {
     key: 'rejected',
     label: 'Odbijene',
-    hint: 'Predlozi koji nisu dobili potrebnu vecinu.'
+    hint: 'Prijedlozi koji nisu dobili potrebnu većinu.'
   }
 ]);
 

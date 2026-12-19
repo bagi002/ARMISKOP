@@ -21,8 +21,8 @@ function UnMembersGrid({ members, complianceByStateId, isBusy, onEndMembership }
   return (
     <div className="un-members">
       <div className="un-filter-toolbar">
-        <input type="search" className="un-search" placeholder="Pretrazi clanicu" value={query}
-          onChange={(event) => setQuery(event.target.value)} aria-label="Pretrazi clanicu" />
+        <input type="search" className="un-search" placeholder="Pretraži članicu" value={query}
+          onChange={(event) => setQuery(event.target.value)} aria-label="Pretraži članicu" />
         <label className="un-sort">
           Sortiraj
           <select value={sortKey} onChange={(event) => setSortKey(event.target.value)}>

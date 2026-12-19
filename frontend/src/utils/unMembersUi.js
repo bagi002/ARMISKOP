@@ -3,9 +3,9 @@ import { categoryLabelByValue } from './simulationUnUi';
 // Prikaz clanica UN (REQ-SW-208): inicijali, oznake ogranicenja, sortiranje i pretraga.
 const UN_MEMBER_SORTS = Object.freeze([
   { key: 'name', label: 'Naziv' },
-  { key: 'budget', label: 'Budzet' },
+  { key: 'budget', label: 'Budžet' },
   { key: 'armyPoints', label: 'Poeni vojski' },
-  { key: 'violations', label: 'Prekrsaji' }
+  { key: 'violations', label: 'Prekršaji' }
 ]);
 
 function resolveInitials(name) {

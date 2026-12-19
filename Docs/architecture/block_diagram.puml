@@ -77,7 +77,7 @@ node "Frontend (React SPA)" as Frontend {
   component "UN Resolution Votes Panel\n(sazete stavke koje na zahtev otvaraju mere, rezultat i glasacki listic)" as UnResolutionVotesPanel
   component "UN Resolution Composer\n(vrsta kao kartice: nova / izmena / ukidanje 1-5 rezolucija; paleta odredbi po temama + kartice;\npravilo sa ciljem sve / izabrane clanice, sankcija bez cilja; bocni pregled sa spremnoscu i slanjem,\nREQ-SW-203, REQ-SW-204)" as UnResolutionComposer
   component "UN Confirm Action\n(dvostepena potvrda u interfejsu umesto sistemskog confirm dijaloga)" as UnConfirmAction
-  component "UN Compliance Tab\n(sazetak u karticama + filteri Sve / Sa prekrsajima / Sa ogranicenjima / Uskladjene + pretraga;\ntabla nadzora: efektivna ogranicenja, taksa na bruto prihod poteza, pragovi i prekrsaji sa nazivom rezolucije)" as UnComplianceTab
+  component "UN Compliance Tab\n(sazetak u karticama + filteri Sve / Sa prekršajima / Sa ograničenjima / Usklađene + pretraga (REQ-SW-1222);\ntabla nadzora: efektivna ogranicenja, taksa na bruto prihod poteza, pragovi i prekrsaji sa nazivom rezolucije)" as UnComplianceTab
   component "UN Treasury Tab\n(stalni sazetak + Prilivi / MMF krediti / UN vojske; jedna celina u fokusu)" as UnTreasuryTab
   component "UN Treasury Summary\n(raspolozivo + ocekivana taksa + aktivni MMF krediti)" as UnTreasurySummary
   component "UN Treasury Work Panels\n(akcione forme na zahtev + prilivi + responzivne MMF kartice + UN vojske)" as UnTreasuryWorkPanels
