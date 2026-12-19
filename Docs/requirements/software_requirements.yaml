@@ -7375,6 +7375,11 @@
     Issue #678: samostalna PVO formacija (holding sa unitType air_defense na
     vrhu drzave) ima svoj nezavisan domen pokrivanja, odvojen i od kopnenih
     i od vazdusnih formacija; PVO unutar kopnene formacije ostaje u njenoj zoni.
+    Issue #680: svaka jedinica je u svojoj zoni i u zoni svake nadredjene
+    formacije (npr. svi bataljoni brigade su u zoni brigade). Rast zone
+    formacije polazi iz svih celija na kojima stoje njene jedinice, ne samo
+    iz tezista; celiju koju dijele jedinice dvije formacije dobija jaca.
+    Jedinica van teritorije drzave ostaje van zone.
 
 - id: REQ-SW-352
   name: Lokacija jedinica na stranici vojske

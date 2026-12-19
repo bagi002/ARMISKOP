@@ -1554,7 +1554,8 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   snazi i prema njihovom polozaju na mapi. Bataljon nema zonu, a samostalni bataljon pored formacija ne pokriva
   teritoriju (Issue #665). Vazdusne formacije (avioni i helikopteri), samostalne PVO formacije i kopnene
   formacije imaju nezavisna pokrivanja teritorije — ne dijele zonu jedne sa drugima, dok PVO unutar kopnene
-  formacije ostaje u njenoj zoni (Issue #672, #678). Vojska konfederacije dijeli celije koje drze clanice (Issue #660), jer mapa teritoriju
+  formacije ostaje u njenoj zoni (Issue #672, #678). Svaka jedinica je u svojoj zoni i u zoni svoje brigade,
+  divizije i armije (Issue #680). Vojska konfederacije dijeli celije koje drze clanice (Issue #660), jer mapa teritoriju
   vodi po clanicama, ne po federaciji.
 - Kada grad padne a u njemu je jedinica u **rezervnom sastavu**, ona gubi 50% ljudstva i naoruzanja,
   odmah se aktivira i premjesta u najblizi neokupirani grad svoje strane (REQ-SW-536).
