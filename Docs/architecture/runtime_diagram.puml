@@ -6568,8 +6568,7 @@ participant "findSimulationById" as Read547
 Player547 -> StatsPage547 : Statistika
 StatsPage547 -> Stats547 : GET /simulations/:id/statistics (x-player-id)
 Stats547 -> Repo547 : loadHiddenExileIds(simulationId, playerId)
-Repo547 -> Repo547 : mod bez fogOfWar -> prazan skup;
-inače vlade u egzilu bez igračevih država
+Repo547 -> Repo547 : mod bez fogOfWar: prazan skup;\ninače vlade u egzilu bez igračevih država
 Repo547 --> Stats547 : skrivene države
 Stats547 --> StatsPage547 : države, vojske, nacionalnosti i izdvajanja bez skrivenih
 Player547 -> StatesView547 : Države
