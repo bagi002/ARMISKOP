@@ -12917,6 +12917,22 @@ class FormStateGoalService950 <<service>> {
 }
 FormStateGoalService950 --> FormStateKinPolicy950
 FormStateGoalService950 --> KinSupportContext821
+class ScenarioExileAiRules1279 <<shared>> {
+  +SCENARIO_EXILE_AI_RULES
+  +findExileAiRule(rules, sponsorBase, hostBase)
+  +decideExileAiAction(rule, action, facts)
+}
+class ScenarioExileAiGate1279 <<service>> {
+  +checkScenarioExileAction(simulationId, sponsorId, hostId, action)
+  +loadExileActionFilter(simulationId, sponsorId, hostIds, actions)
+}
+class ScenarioExileConsent1279 <<service>> {
+  +decideScenarioExileConsent(simulationId, decision)
+}
+ScenarioExileAiGate1279 --> ScenarioExileAiRules1279
+ScenarioExileConsent1279 --> ScenarioExileAiGate1279
+FormStateGoalService950 --> ScenarioExileAiGate1279
+ForeignConsentService439 --> ScenarioExileConsent1279
 
 class GuerrillaMarkPainter830 <<frontend>> {
   +isEntryGuerrilla(entry, byId)
