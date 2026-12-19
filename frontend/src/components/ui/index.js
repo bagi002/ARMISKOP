@@ -10,6 +10,7 @@ export { default as GameModal } from './GameModal';
 export { default as GamePanel } from './GamePanel';
 export { default as LoadingState } from './LoadingState';
 export { default as LockedAction } from './LockedAction';
+export { default as GameTabPanels } from './GameTabPanels';
 export { default as GameTabs } from './GameTabs';
 export { default as SectionHeader } from './SectionHeader';
 export { default as SegmentFillBar } from './SegmentFillBar';

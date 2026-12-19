@@ -4169,6 +4169,15 @@ P590 -> W590 : Esc na koraku 1
 W590 --> P590 : carobnjak se zatvara
 
 
+== REQ-SW-571: kartice i paneli ==
+actor "Igrac" as TabPlayer571
+participant "GameTabs" as TabList571
+participant "GameTabPanels" as TabPanels571
+TabPlayer571 -> TabList571 : Strelice / Home / End
+TabList571 -> TabList571 : Aktiviraj karticu i prebaci fokus
+TabList571 -> TabPanels571 : Prikazi aktivni panel; ostale sakrij
+TabPlayer571 -> TabPanels571 : Tab ulazi u panel nazvan njegovom karticom
+
 == REQ-SW-591: Ministarstvo spoljnih poslova ==
 actor "Igrac" as P591
 participant "Ministarstvo" as M591

@@ -32,6 +32,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Bazne komponente u `frontend/src/components/ui` (GamePanel, SectionHeader, GameButton, Chip, StatTile, GameTabs,
   DataTable, GameModal, ConfirmDialog, Tooltip, EmptyState, LoadingState, ErrorState, `useToast`). Igraciki
   ekrani (drzava, vojska, bitke, rat, mir, statistika) koriste DataTable; ucitavanje ide preko LoadingState.
+  Kartice grada, UN-a i odnosa povezuju tastaturni izbor s pripadajućim sadržajem. Filteri ratova označavaju izabranu opciju.
   U dev rezimu (`npm run dev`) stranica **http://localhost:5173/dev/ui** prikazuje sve komponente.
 - Cetiri moda igre (REQ-SW-570): `gm` (GM sandbox), `gm_multiplayer` (igraci dijele sve drzave),
   `single_player` i `multiplayer` (igraci + AI drzave). Pravila modova su u `shared/game/gameModes.js`.

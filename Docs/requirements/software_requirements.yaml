@@ -10615,7 +10615,10 @@
     SectionHeader, GameButton (primary, secondary, ghost, danger, malo, prikaz
     precice, link sa `to`), Chip (tonovi neutral, gold, green, red, blue, ai i
     boja igraca), StatTile (oznaka, vrijednost, trend), GameTabs (WAI-ARIA
-    tabovi: strelice, Home, End), DataTable (sortiranje klikom na zaglavlje uz
+    tabovi: strelice, Home, End; povezani tab i panel imaju jedinstvene
+    identifikatore i uzajamne ARIA veze. Grad, UN i odnosi izlažu samo aktivni
+    panel za citace ekrana i kretanje tastaturom. Kontrole koje samo suzavaju
+    spisak, poput filtera ratova, koriste stanje pritisnutog dugmeta), DataTable (sortiranje klikom na zaglavlje uz
     aria-sort, prazne vrijednosti uvijek na kraju, izabran red mis/Enter,
     prazno stanje), GameModal (portal, Esc i klik van zatvaraju, fokus ostaje
     u modalu i vraca se pri zatvaranju), ConfirmDialog (zamjena za
