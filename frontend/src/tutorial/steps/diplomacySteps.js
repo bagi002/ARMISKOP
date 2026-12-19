@@ -15,7 +15,7 @@ const DIPLOMACY = Object.freeze([
   {
     id: 'page-diplomacy',
     title: 'Ministarstvo spoljnih poslova',
-    body: 'Pregled odnosa i ponuda. Detaljne akcije prema drugoj drzavi rade se i sa kartice Odnosi na stranici drzave.',
+    body: 'Pregled odnosa i ponuda. Radnje prema drugoj državi rade se i sa sekcije Odnosi na stranici države.',
     target: TOUR.pageDiplomacy,
     routeSuffix: '/diplomacy',
     placement: 'top',
@@ -24,7 +24,7 @@ const DIPLOMACY = Object.freeze([
   {
     id: 'nav-un',
     title: 'UN',
-    body: 'Generalna skupstina, rezolucije, sankcije i UN misije.',
+    body: 'Generalna skupština, rezolucije, sankcije i UN misije.',
     target: TOUR.nav('un'),
     routeSuffix: '/un',
     placement: 'right',
@@ -34,7 +34,7 @@ const DIPLOMACY = Object.freeze([
   {
     id: 'page-un',
     title: 'Ekran UN',
-    body: 'Predlaganje i glasanje rezolucija, finansije i arhiva. Utice na rat, trgovinu i reputaciju.',
+    body: 'Predlaganje i glasanje rezolucija, finansije i arhiva. Utiče na rat, trgovinu i ugled.',
     target: TOUR.pageUn,
     routeSuffix: '/un',
     placement: 'top',
@@ -45,8 +45,8 @@ const DIPLOMACY = Object.freeze([
 const CLOSING = Object.freeze([
   {
     id: 'dispatch',
-    title: 'Depese u HUD-u',
-    body: 'Hitne odluke i pisma. Zlatni brojac pokazuje koliko ceka odgovor; otvara ladicu desno.',
+    title: 'Depeše u HUD-u',
+    body: 'Hitne odluke i pisma. Broj pokazuje koliko čeka odgovor; klik otvara fioku desno, a Esc je zatvara.',
     target: TOUR.dispatch,
     ...HOME,
     placement: 'bottom',
@@ -55,7 +55,7 @@ const CLOSING = Object.freeze([
   {
     id: 'pause',
     title: 'Meni pauze',
-    body: 'Esc otvara Pauzu: nastavi, podrska, podesavanja, ucitaj partiju, glavni meni. Tutorijal mozes ponovo pokrenuti iz Pauza → Tutorijal.',
+    body: 'Esc ili dugme Pauza otvara meni: Nastavi, Tutorijal, Podrška (prijava problema), Podešavanja (tema, kretanje i prečice), Učitaj partiju i Glavni meni. Poslije zatvaranja fokus se vraća tamo gdje je bio.',
     target: TOUR.pause,
     ...HOME,
     placement: 'bottom',
@@ -64,7 +64,7 @@ const CLOSING = Object.freeze([
   {
     id: 'done',
     title: 'Spreman za komandu',
-    body: 'To je cijeli obilazak. Vrati se na Srediste, pregledaj Moju drzavu i kada budes spreman — zavrsi potez. Sretno.',
+    body: 'To je cijeli obilazak. Pregledaj „Za ovaj potez“ i Moju državu, pa kada budeš spreman, završi potez. Tutorijal ponovo otvaraš iz Pauza → Tutorijal.',
     target: TOUR.hq,
     ...HOME,
     placement: 'bottom',

@@ -1,3 +1,5 @@
+import { TOUR } from '../../tutorial/tutorialTargets';
+
 function ToolToggle({ isOn, onClick, title, children, ...rest }) {
   return (
     <button type="button" className={`map-tool${isOn ? ' is-on' : ''}`} onClick={onClick} aria-pressed={isOn} title={title} {...rest}>
@@ -16,7 +18,7 @@ function MapToolbar({ record, view, cityCount, hasConfederations, onToggleUnits,
     ['nationalities', 'Nacionalnosti']
   ];
   return (
-    <div className="map-toolbar" role="toolbar" aria-label="Alati mape">
+    <div className="map-toolbar" role="toolbar" aria-label="Alati mape" data-tour={TOUR.mapTools}>
       {onGoHome || finder ? (
         <div className="map-tool-group" role="group" aria-label="Snalaženje">
           {onGoHome ? (

@@ -17368,6 +17368,41 @@
     mjesto". Partija koja se ne učita ima grešku sa "Pokušaj ponovo" i put do "Učitaj drugu partiju". "Promijeni
     igrača" iz pauze i čekaonice oslobađa mjesto i vodi na izbor. Pravila zauzimanja i API na backendu se ne mijenjaju.
 
+- id: REQ-SW-1090
+  name: Usklađen tutorijal sa novim rasporedom HUD-a, Središta, navigacije i mape
+  status: In Review
+  refines: REQ-006
+  description: >
+    Issue #490 (epik #466). Dopuna REQ-SW-682, REQ-SW-683 i REQ-SW-684. Katalog koraka tutorijala prati novi raspored
+    partije: polje države u HUD-u (data-tour="hud-state"), lijevu navigaciju i Središte (odvojeno za play i GM profil),
+    alati mape (data-tour="map-tools") i opciona legenda mape (data-tour="map-legend", kratko čekanje i preskok u smjeru
+    kretanja ako je sakrivena). Spotlight mjeri cilj preko ResizeObserver-a i transitionend-a, sklanja se dok je otvoren
+    drugi modalni dijalog (depeša, hronika, prelaz poteza, potvrda), drži fokus i Tab u kartici, a po zatvaranju vraća
+    fokus na prethodni element. Tekst koraka o prečicama prati izabrani režim prečica iz Podešavanja. Vizuelni prikaz
+    koristi Atlas tokene (--ui-surface-raised, --ui-line-strong, --ui-selection).
+
+- id: REQ-SW-1091
+  name: Kontrola jednokarakternih prečica u Podešavanjima
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #490 (epik #466). Dopuna REQ-SW-572, REQ-SW-580, REQ-SW-621 i REQ-SW-959. Ekran Podešavanja nudi izbor
+    jednokarakternih prečica partije: "Jednim tasterom" (1–9, M, [, ] i razmak za kraj poteza), "Uz Shift" (Shift+1–9,
+    Shift+M, Shift+[ / ], čitano iz event.code, bez razmaka za kraj poteza) ili "Isključene". Izbor se pamti u
+    localStorage (armiskop.shortcuts) i odmah osvježava oznake u lijevoj navigaciji, tekst tutorijala i slušaoce
+    tastature. Esc, Enter, strelice i Alt+broj ostaju aktivni u svakom izboru. Globalne prečice ne reaguju tokom unosa
+    u polja, contenteditable, tekstualne ARIA uloge (textbox, searchbox, combobox, spinbutton) ni tokom IME sastavljanja.
+
+- id: REQ-SW-1092
+  name: Fokus menija pauze i čuvanje nacrta prijave podrške
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #490 (epik #466). Dopuna REQ-SW-572, REQ-SW-636 i REQ-SW-724. Meni pauze drži Tab fokus unutar otvorenog
+    panela i podekrana, a po zatvaranju vraća fokus elementu koji ga je otvorio (ili sadržaju partije). Povratak iz
+    Podešavanja ili Podrške vraća izbor na istu stavku u meniju pauze. Forma podrške čuva nacrt prijave u meniju pauze
+    dok je pauza otvorena, koristi postojeći POST /api/feedback tok i obavještava korisnika preko status/alert uloge.
+
 - id: REQ-SW-1030
   name: Poruke čarobnjaka iz zajedničkog koda na ijekavici sa dijakriticima i bez AI
   status: In Review

@@ -13777,6 +13777,29 @@ class DiplomacyNavigation484 <<UI module>> {
 class MinistryOffers484 <<React>>
 SimulationDiplomacyPage371 --> MinistryOffers484
 SimulationDiplomacyPage371 --> DiplomacyNavigation484
+
+class ShortcutPreference490 <<module>> {
+  +getShortcutMode()
+  +applyShortcutMode(mode)
+  +resolveCharacterShortcut(event, mode)
+  +formatShortcut(shortcut, mode)
+}
+class KeyboardTargetUi490 <<module>> {
+  +isEditableTarget(target)
+  +isTypingEvent(event)
+}
+class UsePauseFocus490 <<hook>>
+class UseSpotlightHole490 <<hook>>
+class UseForeignDialogOpen490 <<hook>>
+class TutorialCopy490 <<module>> {
+  +resolveStepBody(step, context)
+}
+SettingsScreen569 --> ShortcutPreference490
+PauseMenu572 --> UsePauseFocus490
+TutorialHost682 --> UseForeignDialogOpen490
+TutorialHost682 --> UseSpotlightHole490
+TutorialHost682 --> TutorialCopy490
+
 ' REQ-SW-1040: usklađeni nazivi modova u vodiču (#522)
 class ModeGuideUi1040 <<module>> {
   +resolveModeGuide(mode) : naslov "Kako igrati: <naziv moda>" + stavke

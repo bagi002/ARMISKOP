@@ -43,6 +43,6 @@ test('PauseFeedbackForm prikazuje zapamtenu stranicu i polja', () => {
   assert.match(html, /\/simulations\/5\/wars/);
   assert.match(html, /Naslov/);
   assert.match(html, /Opis problema/);
-  assert.match(html, /Predlog resenja/);
+  assert.match(html, /Predlog rješenja/);
   assert.match(html, /name="feedback-type"/);
 });

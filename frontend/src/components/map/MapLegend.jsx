@@ -4,6 +4,7 @@ import { useMultiplayer } from '../../context/MultiplayerContext';
 import { buildOwnerLegend } from '../../utils/multiplayerOwnershipUi';
 import { formatMapInfo } from '../../utils/mapScreenUi';
 import { Chip } from '../ui';
+import { TOUR } from '../../tutorial/tutorialTargets';
 
 // Vlasnici u partiji sa igracima (REQ-SW-582): igraci u svojim bojama; AI stavka samo u GM (REQ-SW-604).
 function OwnerLegend({ entries }) {
@@ -42,7 +43,7 @@ function buildMilitaryNotes({ hasHatch, hasFog, hasBattles, hasGuerrilla }) {
 function MapLegend({ entries, highlightKey, onHover, map = null, hasHatch, hasBattles = false, hasFog = false, hasGuerrilla = false, onClose = null }) {
   const notes = buildMilitaryNotes({ hasHatch, hasFog, hasBattles, hasGuerrilla });
   return (
-    <aside className="map-legend map-float-legend ui-panel" aria-label="Legenda mape">
+    <aside className="map-legend map-float-legend ui-panel" aria-label="Legenda mape" data-tour={TOUR.mapLegend}>
       <header className="map-float-head">
         <h3 className="ui-title">Legenda</h3>
         {onClose ? <button type="button" className="ui-modal-close" onClick={onClose}>Sakrij</button> : null}
