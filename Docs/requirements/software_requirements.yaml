@@ -7244,9 +7244,10 @@
     i helikopterske jedinice samo "Premjesti u bazu" (grad, izvrsava se na
     kraju poteza). Naredjenje se cuva kao JSON (map_order) sa ciljem,
     putanjom i formationId. Naredjenje holdingu dobijaju sve njegove jedinice
-    na mapi sa istim formationId; svaka cilja tacku cilja plus svoj pomak od
-    tezista formacije (najbliza dozvoljena celija), pa formacija zadrzava
-    raspored. Posebno naredjenje jedinici je izdvaja iz formacije. Putanje se
+    na mapi sa istim formationId. Po naredjenju igraca sve idu na istu
+    izabranu celiju (REQ-SW-948); po naredjenju generala svaka cilja tacku
+    cilja plus svoj pomak od tezista formacije (najbliza dozvoljena celija),
+    pa formacija zadrzava raspored. Posebno naredjenje jedinici je izdvaja iz formacije. Putanje se
     racunaju pri davanju naredjenja; nedozvoljen cilj ili cilj bez puta se
     odbija porukom. API: POST i DELETE
     /simulations/:id/armies/:armyId/groups/:groupId/order; u multiplayeru
@@ -16842,3 +16843,16 @@
     prenose se pojedinačne obaveze, ukida se savezno članstvo i evidentira pravni nasljednik. Članice
     zadržavaju svoj identitet. Raspodjela naoružanja ne može preći raspoloživu količinu, a dodijeljena
     jedinica zadržava ljudstvo i opremu koja nije posebno raspoređena.
+
+- id: REQ-SW-948
+  name: Formacija se po naredjenju igraca okuplja na izabranoj celiji
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #447. Kada igrac izabere formaciju (holding) i da naredjenje sa ciljem na mapi, sve njene jedinice
+    koje primaju naredjenje idu na istu izabranu celiju, bez pomaka od tezista. Jedinica u prinudnom
+    povlacenju i jedinica bez puta do cilja ne zaustavljaju ostale; naredjenje se odbija samo kada nijedna ne
+    moze krenuti. Odgovor (skipped: reserve, forced, air, noPath) nosi broj jedinica koje nisu krenule, a
+    panel na mapi ga prikazuje sa razlogom. Rezervni sastav i dalje ostaje na mjestu (REQ-SW-495). Kod vise
+    izabranih grupa greska jedne ne prekida naredjenje ostalima. Klik na oznaku formacije, koja nema svoju
+    celiju, kao cilj uzima celiju ispod misa. Naredjenja generala (AI) zadrzavaju dosadasnji raspored.

@@ -8144,7 +8144,7 @@ class UnitPositionRepository346 {
   +resolveArmyBaseCell(army, cities, ownStates, holderByCell)
 }
 class UnitOrderRepository347 {
-  +issueGroupOrder(simulationId, armyId, groupId, payload)
+  +issueGroupOrder(simulationId, armyId, groupId, payload) : {reserve, forced, air, noPath}
   +cancelGroupOrder(simulationId, armyId, groupId)
 }
 class OrderTargetResolver347 {
@@ -8161,6 +8161,11 @@ class ArmyLocationModel352 {
 }
 class UseMapUnits351 <<frontend>>
 class MapUnitPanel351 <<frontend>>
+class MapOrderUi948 <<frontend>> {
+  +cellOf(target) / buildAttackUnitPayload(target)
+  +runForGroups(groups, work) / describeSkippedUnits(results)
+}
+UseMapUnits351 ..> MapOrderUi948 : cilj i ishod naredjenja
 class MapUnitsUi351 <<frontend>> {
   +buildMapUnitNodes(map, units, states)
   +expandSelection(nodes, ids) / resolveUnitRoute(map, unit)

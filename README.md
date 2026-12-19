@@ -1444,8 +1444,9 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   odmah se aktivira i premjesta u najblizi neokupirani grad svoje strane (REQ-SW-536).
 - **Avijacija i helikopteri** ne ostaju u okupiranom gradu ni na izgubljenoj vazduhoplovnoj bazi: gube 50%
   ljudstva/naoruzanja i premjestaju se u najblizi grad ili bazu koje jos drzi njihova strana (REQ-SW-567).
-- Naredjenje formaciji dobijaju sve njene jedinice i idu brzinom najsporije, cuvajuci raspored; posebno
-  naredjenje izdvaja jedinicu. Brzine (celija/potez): pjesadija 6, motorizovana 12, mehanizovana i oklopna 10,
+- Naredjenje igraca formaciji salje sve njene jedinice na **istu izabranu celiju**, brzinom najsporije
+  (REQ-SW-948); general (AI) cuva raspored formacije. Jedinice koje ne mogu krenuti (rezervni sastav, avijacija,
+  prinudno povlacenje, nema puta) panel navodi sa razlogom. Posebno naredjenje izdvaja jedinicu. Brzine (celija/potez): pjesadija 6, motorizovana 12, mehanizovana i oklopna 10,
   artiljerija, PVO i specijalna 8.
 - U miru vojska smije samo po svojoj teritoriji (i prolazu/savezu), u ratu i po neprijateljskoj i saveznickoj (ista strana rata).
 - **Automatski povratak** (REQ-SW-568): ako kopnena jedinica stoji na teritoriji na koju nema pravo (npr. posle

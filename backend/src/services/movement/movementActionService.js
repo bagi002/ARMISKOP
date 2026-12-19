@@ -14,14 +14,14 @@ function toId(value, label) {
 async function issueGroupOrderRecord(simulationIdValue, armyIdValue, groupIdValue, payload) {
   const simulationId = toId(simulationIdValue, 'Id simulacije');
   // Igraceva naredjenja se oznacavaju da ih AI general ne pregazi (REQ-SW-560).
-  await issueGroupOrder(
+  const skipped = await issueGroupOrder(
     simulationId,
     toId(armyIdValue, 'Id vojske'),
     toId(groupIdValue, 'Id grupe'),
     payload ?? {},
     { issuedBy: 'player' }
   );
-  return { units: await buildVisibleMapUnits(simulationId) };
+  return { units: await buildVisibleMapUnits(simulationId), skipped };
 }
 
 async function cancelGroupOrderRecord(simulationIdValue, armyIdValue, groupIdValue) {
