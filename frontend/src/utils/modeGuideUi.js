@@ -14,7 +14,7 @@ const MODE_GUIDES = Object.freeze({
   gm: null,
   gm_multiplayer: { title: 'Kako se igra GM multiplayer', items: [READY, BATTLES, PROPOSALS] },
   single_player: {
-    title: 'Kako se igra Single player',
+    title: 'Kako se igra Samostalna igra',
     items: [
       END_TURN,
       BATTLES,
@@ -22,7 +22,7 @@ const MODE_GUIDES = Object.freeze({
       { ...PROPOSALS, text: 'Radnja koja traži pristanak druge države postaje predlog; odgovor stiže na kraju poteza.' }
     ]
   },
-  multiplayer: { title: 'Kako se igra Multiplayer', items: [READY, BATTLES, PROPOSALS, OTHER_STATES] }
+  multiplayer: { title: 'Kako se igra Mrežna igra', items: [READY, BATTLES, PROPOSALS, OTHER_STATES] }
 });
 
 function resolveModeGuide(mode) {
