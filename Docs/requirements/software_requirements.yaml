@@ -11045,6 +11045,14 @@
     postojece uslove prikaza i pristupa detaljima.
     Skrivanjem se poništava izbor i nedovršen unos cilja. Otvaranje određene
     jedinice preko ?unit= ponovo uključuje prikaz.
+    Drzavu ili grad moguce je izabrati i tastaturom (#457): dugme "Pronadji" na
+    traci alata otvara pretragu sa listom (strelice, Enter, Esc) koja nudi samo
+    drzave i gradove koje mapa u tom trenutku prikazuje (isti sloj gradova i ista
+    vidljivost, bez otkrivanja magle rata ili nedostupnih entiteta); izbor ide
+    kroz istu funkciju kao klik misem, pa otvara isti sazetak i povratni kontekst.
+    Esc zatvara najvisi sloj (pretragu, pa panel) i vraca fokus na dugme
+    "Pronadji"; prazan rezultat ima poruku, a canvas i lista imaju nazive za
+    citace ekrana.
 
 - id: REQ-SW-587
   name: Drzava, grad, gradovi i fabrike u stilu dosijea (UI-06)

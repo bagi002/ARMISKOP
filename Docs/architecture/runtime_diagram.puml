@@ -6093,4 +6093,23 @@ AlliedService936 -> AlliedRepo936 : premjesti jedinicu i upiši pošiljaoca
 AlliedPlayer936 -> AlliedService936 : zatraži povratak
 AlliedService936 -> AlliedReturn939 : vrati jedinicu
 AlliedReturn939 -> AlliedRepo936 : u transakciji oslobodi angažovanje, vrati jedinicu i upiši ishod
+== Izbor drzave ili grada na mapi tastaturom (REQ-SW-586, #457) ==
+actor Player457
+participant "MapToolbar (Pronadji)" as Toolbar457
+participant "MapEntityFinder" as Finder457
+participant "mapEntityList (samo vidljivo)" as List457
+participant "SimulationMapView.handleSelect" as View457
+participant "MapSelectionPanel" as Panel457
+Player457 -> Toolbar457 : Enter na "Pronadji"
+Toolbar457 -> Finder457 : otvori, fokus u polje pretrage
+Player457 -> Finder457 : kuca naziv, strelice dole/gore
+Finder457 -> List457 : filterMapEntities(scene.states, scene.cities)
+List457 --> Finder457 : stavke ili poruka "Nema rezultata"
+Player457 -> Finder457 : Enter ili klik na stavku
+Finder457 -> View457 : isti target kao klik misem
+View457 -> Panel457 : otvori sazetak, fokus na panel
+Player457 -> Panel457 : Esc
+Panel457 --> Toolbar457 : zatvori panel, fokus nazad na "Pronadji"
+Player457 -> Finder457 : Esc (dok je lista otvorena) zatvara samo pretragu
+
 @enduml
