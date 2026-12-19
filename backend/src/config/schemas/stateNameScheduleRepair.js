@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 // Issue #327: preset je preimenovan u Balkan 1950; prepoznaju se partije sa starim i novim imenom mape.
 const REPAIR_ID = 'state-name-schedule-army-eras-balkan-1960-v1';
 const PRESET = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../presets/maps/balkan-1950.json');
-const LEGACY_MAP_NAMES = ['Balkan 1960'];
+const LEGACY_MAP_NAMES = ['Balkan 1960', 'Balkan 1950']; // Issue #618: preset se sada zove Balkanika
 
 function readPreset() {
   try {

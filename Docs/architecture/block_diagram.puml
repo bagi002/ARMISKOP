@@ -3522,6 +3522,11 @@ component "mapCatalogService\n(LEGACY_TEMPLATE_IDS: balkan-1960 / Balkan 1960 ->
 LegacyAlias848 --> Balkan1950Preset848 : getMapTemplate / findMapTemplateByName (stare partije)
 Balkan1950Preset848 --> DB : contribution_percent 100, university_control federal (nova partija)
 Repair750 --> DB : map_name IN (Balkan 1960, Balkan 1950), isti marker
+' REQ-SW-1245: scenario Balkanika (Issue #618)
+component "presets/maps/balkan-1950.json = Balkanika\n(id isti, start 1945, rasporedi od 1945, odnosi FNRJ 1945)" as Balkanika1245
+component "LEGACY_TEMPLATE_IDS + Balkan 1950 -> balkan-1950\nmemberWeaponLimitSchema / stateNameScheduleRepair: i Balkanika" as BalkanikaAlias1245
+BalkanikaAlias1245 --> Balkanika1245 : stare partije (map_name Balkan 1960 / Balkan 1950)
+Balkanika1245 --> DB : start_year 1945, map_name Balkanika (nova partija)
 
 component "Politika ustupaka KF iz scenarija (REQ-SW-849)" as KfPolicy849
 component "Samoinicijativni ustupci KF (REQ-SW-850)" as KfPolicyGrant850

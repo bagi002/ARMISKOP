@@ -21,7 +21,7 @@ const { loadConfederationPolicy } = await import('../src/services/confederation/
 await initializeDatabase();
 
 const SFRJ = [
-  { fromYear: 1950, toYear: 1962, policy: 'central' },
+  { fromYear: 1945, toYear: 1962, policy: 'central' },
   { fromYear: 1963, toYear: 1973, policy: 'selective' },
   { fromYear: 1974, toYear: 1989, policy: 'broad' },
   { fromYear: 1990, policy: 'central' }
@@ -136,7 +136,7 @@ test('mali zahtjev: i centralizam daje minimalan korak; republika ne trazi unive
   assert.equal(big.accept, false);
 });
 
-test('Balkan 1950: AI SFRJ na pulsu 1976 daje svim clanicama, jednom po pulsu; staro ime mape radi', async () => {
+test('Balkanika: AI SFRJ na pulsu 1977 daje svim clanicama, jednom po pulsu; staro ime mape radi', async () => {
   const simulation = await createSimulationFromTemplate({
     mapTemplateId: 'balkan-1950', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s1: 0 }
   });
@@ -147,10 +147,10 @@ test('Balkan 1950: AI SFRJ na pulsu 1976 daje svim clanicama, jednom po pulsu; s
     [simulationId]
   );
 
-  await run('UPDATE simulations SET current_year = 1962, current_month = 1 WHERE id = ?;', [simulationId]);
+  await run('UPDATE simulations SET current_year = 1961, current_month = 1 WHERE id = ?;', [simulationId]);
   assert.deepEqual(await applyConfederationPolicyGrants(simulationId), []);
 
-  await run("UPDATE simulations SET current_year = 1976, current_month = 1, map_name = 'Balkan 1960' WHERE id = ?;", [simulationId]);
+  await run("UPDATE simulations SET current_year = 1977, current_month = 1, map_name = 'Balkan 1960' WHERE id = ?;", [simulationId]);
   assert.equal((await loadConfederationPolicy(simulationId, kfId)).key, 'broad');
   const granted = await applyConfederationPolicyGrants(simulationId);
   assert.equal(granted.length, 6);

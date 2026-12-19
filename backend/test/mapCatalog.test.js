@@ -71,13 +71,15 @@ test('svaka mapa prolazi validaciju i kreira simulaciju; isti sablon daje identi
   }
 });
 
-test('Balkan 1950 pocinje 1950; stari id i ime Balkan 1960 vode na isti scenario (Issue #327)', async () => {
+test('Balkanika pocinje 1945; stari id i imena Balkan 1960 / Balkan 1950 vode na isti scenario (Issue #327, #618)', async () => {
   const { template } = getMapTemplate('balkan-1950');
-  assert.equal(template.name, 'Balkan 1950');
-  assert.equal(template.suggestedStartYear, 1950);
+  assert.equal(template.name, 'Balkanika');
+  assert.equal(template.suggestedStartYear, 1945);
   assert.equal(getMapTemplate('balkan-1960').template, template);
   assert.equal(findMapTemplateByName('Balkan 1960'), template);
   assert.equal(findMapTemplateByName('Balkan 1950'), template);
+  assert.equal(findMapTemplateByName('Balkanika'), template);
+  assert.equal(getMapTemplate('Balkan 1950').template, template);
   assert.equal((await fetch(`${baseUrl}/balkan-1960`)).status, 200);
 });
 

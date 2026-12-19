@@ -5,7 +5,7 @@ import { WEAPON_LIMIT_CATEGORIES } from '../../../../shared/confederation/weapon
 // pa svaki dalji tip moraju ispregovarati. Ostale partije ostaju bez limita po tipu.
 // Issue #327: scenario je preimenovan u Balkan 1950; popravka prepoznaje i staro i novo ime, a id markera ostaje isti.
 const REPAIR_ID = 'confederation-weapon-limits-balkan-1960-v1';
-const MAP_NAMES = ['balkan 1960', 'balkan-1960', 'balkan 1950', 'balkan-1950'];
+const MAP_NAMES = ['balkan 1960', 'balkan-1960', 'balkan 1950', 'balkan-1950', 'balkanika']; // Issue #618
 
 async function ensureMemberWeaponLimitSchema(run, all) {
   const columns = await all('PRAGMA table_info(simulation_confederation_members);');

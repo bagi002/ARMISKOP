@@ -15927,6 +15927,29 @@
     partije se ne mijenjaju. Imena drzava (npr. Madjarska) ostaju ista da se
     ne promijeni planiranje vojski AI u postojecim partijama.
 
+- id: REQ-SW-1245
+  name: Scenario Balkanika - podrazumijevani start 1945
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #618. Ugradjeni scenario "Balkan 1950" se prikazuje kao "Balkanika"
+    (id balkan-1950 i fajl presets/maps/balkan-1950.json ostaju zbog postojecih
+    partija i jednokratnih popravki), suggestedStartYear je 1945 pa carobnjak
+    nove igre podrazumijevano nudi 1945. (1) Rasporedi koji su pocinjali 1950
+    (stanceSchedule clanica KF, goalSchedule drzava i confederationPolicy
+    FNRJ) pocinju 1945; kasnije istorijske godine se ne pomjeraju. (2)
+    Pocetni odnosi FNRJ odgovaraju 1945: prije razlaza sa Informbiroom
+    (Albanija +45, Bugarska +25, Rumunija +15) i uz gradjanski rat u Grckoj
+    (Grcka -20); Madjarska ostaje -20. Clanice UN na startu su osnivacice
+    FNRJ i Grcka. (3) Imena drzava i kljucevi scenarija (FNR Jugoslavija,
+    NR republike, NR Bugarska, NR Albanija, NR Rumunija) ostaju isti.
+    (4) simulations.map_name "Balkan 1950" i "Balkan 1960" starih partija
+    vodi na isti scenario (LEGACY_TEMPLATE_IDS u mapCatalogService);
+    memberWeaponLimitSchema i stateNameScheduleRepair prepoznaju i ime
+    "Balkanika", a postojece partije u bazi se ne mijenjaju. Pravila igre
+    vezana za godinu starta (npr. TO godinu dana poslije starta, puls
+    ustupaka KF svake druge godine od starta) se ne mijenjaju.
+
 - id: REQ-SW-849
   name: Politika ustupaka konfederacije kroz vrijeme iz scenarija
   status: In Review

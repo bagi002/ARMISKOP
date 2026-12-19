@@ -18,7 +18,7 @@ function ShowcaseForms() {
           <input value={name} onChange={(event) => setName(event.target.value)} placeholder="npr. Balkan 1960" />
         </FormField>
         <FormField label="Scenario">
-          <select defaultValue="1950"><option value="1950">Balkan 1950</option><option value="1997">Balkan 1997</option></select>
+          <select defaultValue="1945"><option value="1945">Balkanika</option><option value="1997">Balkan 1997</option></select>
         </FormField>
         <FormField label="Početna godina" error="Godina mora biti između 1 i 2500.">
           <input type="number" defaultValue={9999} />
