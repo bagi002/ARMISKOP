@@ -10686,6 +10686,31 @@
     globalni meni, nego traku sa "‹ Glavni meni". Uklonjeni su
     SimulationSidebar, VisualThemeToggle i njihovi stilovi.
 
+- id: REQ-SW-1197
+  name: Nepoznata adresa prikazuje razumljivo stanje umjesto tihog povratka u meni
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #570. Dopuna REQ-SW-572. Adresa koja ne vodi ni na jedan ekran više ne preusmjerava tiho na glavni meni.
+    Nepoznat ekran unutar partije (/simulations/:id/<nepoznato>) ostaje u ljusci igre (HUD, komandna traka, meni
+    pauze) i prikazuje "Ova stranica ne postoji" sa adresom, napomenom da je partija u redu i dugmetom "Nazad na
+    Središte" te partije. Nepoznata adresa izvan partije ostaje u okviru menija sa "‹ Glavni meni" i prikazuje isto
+    stanje sa dugmetom "Glavni meni". Adresa se ne mijenja. Stari linkovi (/economy, /my-state) i dalje se
+    normalizuju kao ranije.
+
+- id: REQ-SW-1206
+  name: Oporavak kada greška prikaza sruši ekran
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #579. Dopuna REQ-SW-572. Izuzetak tokom renderovanja ekrana partije (dosije, grafikon, mapa...) ne uklanja
+    cijeli prikaz: granica greške oko sadržaja ljuske (GameContentBoundary) ostavlja HUD, komandnu traku, meni pauze i
+    Podršku, a umjesto ekrana prikazuje "Ovaj ekran se nije prikazao" sa objašnjenjem da greška prikaza ne mijenja
+    partiju, savjetom da se ponovljena greška prijavi kroz Esc → Podrška, dugmetom "Pokušaj ponovo" i "Nazad na
+    Središte". Prelazak na drugi ekran (promjena adrese) sam sklanja grešku. Posebna granica oko cijele aplikacije
+    (AppCrashBoundary, izvan rutera) pokriva grešku izvan partije ili u samoj ljusci: "Prikaz igre nije uspio" sa
+    "Pokušaj ponovo" (bez ponovnog učitavanja stranice, REQ-SW-619) i linkom "Glavni meni". Greška se upisuje u konzolu, pa ide u bafer prijave (REQ-SW-636).
+
 - id: REQ-SW-573
   name: Sloj "igraj kao drzava" - sposobnosti partije umjesto zastavice multiplayera
   status: In Review
@@ -11195,6 +11220,21 @@
     preko useConfirm (ConfirmProvider u korijenu aplikacije) umjesto
     window.confirm. Mehanike se ne mijenjaju.
     Spisak i zaglavlje vojske u varijanti Štab preuredio je REQ-SW-957; kod razlike vazi REQ-SW-957.
+
+- id: REQ-SW-1198
+  name: Otkaz ugovora i brisanje države kroz potvrdu igre
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #571. Dopuna REQ-SW-588 i REQ-SW-164. Otkaz ostatka ugovora u detalju vojske i brisanje države (lista
+    država i stranica države) koriste zajedničku potvrdu igre (ConfirmProvider, crveni ton) umjesto potvrde
+    pregledača. Otkaz ugovora: naslov "Otkazati ostatak ugovora #N?", broj nepredatih serija i komada, da predata
+    oprema ostaje, povrat plaćenog a nepredatog umanjen za naknadu (10% nepredate vrijednosti, oko X EUR, najviše
+    koliko je plaćeno) i da se otkaz ne može poništiti; dugme "Otkaži ostatak". Brisanje države: naslov "Obrisati
+    državu „<ime>“?", trajno uklanjanje i uslov bez vojske i teritorije; dugme "Obriši državu". Odustajanje (dugme
+    ili Esc) ne šalje zahtjev i vraća fokus na dugme koje je otvorilo potvrdu. Potvrda šalje jedan zahtjev: dok traje
+    dugmad radnje su zauzeta ("Brisanje..."), a greška servera se prikazuje (obavještenje ugovora, poruka u modalu
+    države). Dozvole i izračun naknade se ne mijenjaju.
 
 - id: REQ-SW-589
   name: Trziste, kompanije i obrazovanje u stilu igre (UI-08)
@@ -17534,6 +17574,17 @@
     ostaje upotrebljiv. Ulaz iz kataloga (?map=) nije izbor na ovom koraku: njegovo učitavanje ostaje važeće i kad se
     igrač vrati na način igre. Bez izmjena API-ja i backenda.
 
+- id: REQ-SW-1210
+  name: Povratak je onemogućen dok se nova partija kreira
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #583 (dopuna REQ-SW-579 i REQ-SW-961). Kreiranje partije se ne može opozvati, pa dok zahtjev "Kreiraj partiju"
+    traje (dugme "Kreiranje…") dugme "‹ Nazad" je onemogućeno uz objašnjenje "Partija se kreira; povratak nije moguć dok
+    se ne završi.", a Esc ne vraća korak. Uspjeh vodi u novu partiju (/simulations/:id). Neuspjeh prikazuje grešku i
+    vraća mogućnost povratka. Ako igrač ipak napusti čarobnjak (npr. Nazad pregledača), kasni odgovor ga ne prebacuje
+    u partiju. Bez izmjena API-ja i backenda.
+
 - id: REQ-SW-1020
   name: Legenda Nacionalnosti prikazuje površinu u km²
   status: In Review
@@ -17840,6 +17891,21 @@
     i otvorenu mapu. Dok zahtjev traje drugi se ne šalje. Ako igrač potvrdi izlaz dok čuvanje traje, kasni odgovor ga ne
     vraća u editor. Sadržaj mape se ne drži u historiji pregledača, pa osvježena stranica čita posljednju sačuvanu
     verziju sa servera. Backend i format sačuvane mape se ne mijenjaju.
+
+- id: REQ-SW-1217
+  name: Mapa se čuva i sa koraka Države, a čuvanje sačeka raspored
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #590. Dopuna REQ-SW-1061 i REQ-SW-1202; kod razlike važi ovaj zahtjev. Raspored koji se još računa nije
+    prepreka za čuvanje. Na koraku "Države" raspored se i dalje ne računa pri svakoj izmjeni; "Sačuvaj" (i "Sačuvaj kao
+    novu", Ctrl+S) ga tada zatraži, dugme pokazuje "Čuvanje…", a zahtjev se šalje tek kad je raspored izračunat i
+    dopunjeni položaji država upisani u nacrt, sa nacrtom kakav je u tom trenutku (i unosom tokom čekanja). Za novu,
+    ugrađenu i postojeću mapu važi isto, i dok čekanje traje drugi zahtjev se ne šalje. Stvarna prepreka (ime, države,
+    gradovi, nacionalnosti) javlja se odmah, i kad nastane tokom čekanja, bez slanja. Greška računanja ili pad
+    pozadinskog radnika završava čekanje porukom "Mapa nije sačuvana. …" i nacrt ostaje; ispravljena mapa se može
+    sačuvati. Panel svojstava, kad prepreke nema a raspored nije izračunat, kaže "Mapa je spremna za čuvanje. Raspored se
+    izračuna pri čuvanju." Poslije čuvanja korak "Države" opet ne računa raspored pri svakoj izmjeni.
 
 - id: REQ-SW-1100
   name: Izdvajanja za vojsku — prethodna završena godina

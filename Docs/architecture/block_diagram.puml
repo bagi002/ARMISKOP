@@ -1073,6 +1073,12 @@ component "TurnControl (stalno mjesto desno u HUD-u: SP Zavrsi potez / MP spremn
 component "PauseMenu (Esc: Nastavi / Podesavanja / Ucitaj partiju / Glavni meni)" as PauseMenu572
 component "gameShellUi (aktivna stavka, precice, sazetak HUD-a)" as ShellUi572
 Routing --> GameShell572 : /simulations/:id/*
+' REQ-SW-1197: nepoznata adresa (#570)
+component "RouteNotFound\n(u ljusci partije -> Središte; izvan partije -> Glavni meni;\nbez tihog preusmjeravanja; REQ-SW-1197)" as RouteNotFound1197
+Routing --> RouteNotFound1197 : nepoznata ruta
+' REQ-SW-1206: oporavak od greške prikaza (#579)
+component "RenderErrorBoundary: GameContentBoundary (sadržaj ljuske)\n+ AppCrashBoundary (cijela aplikacija; REQ-SW-1206)" as RenderRecovery1206
+GameShell572 --> RenderRecovery1206 : ekran partije
 GameShell572 --> Sidebar
 component "activeStateUi + turnControlUi\n(izabrana drzava igraca, stanje kontrole poteza; REQ-SW-953)" as FrameUi953
 GameShell572 --> FrameUi953
@@ -2545,6 +2551,11 @@ component "Vojska (lista kao DataTable, dosije vojske, GameTabs sa povezanim pan
 component "ConfirmProvider (useConfirm -> ConfirmDialog)" as Confirm588
 Army588 --> Dossier587
 Army588 --> Confirm588
+' REQ-SW-1198: otkaz ugovora i brisanje države kroz potvrdu igre (#571)
+component "destructiveConfirmUi\n(describeContractCancel, describeStateDelete; REQ-SW-1198)" as DestructiveConfirm1198
+component "useContractActions.cancel + useStateEditor.remove +\nSimulationStatesPage brisanje (REQ-SW-1198)" as DestructiveActions1198
+DestructiveActions1198 --> DestructiveConfirm1198
+DestructiveActions1198 --> Confirm588 : await confirm(...)
 
 
 ' REQ-SW-589: trziste, kompanije i obrazovanje
@@ -3856,6 +3867,8 @@ WizardState961 --> DB : GET /maps, GET /maps/:id, POST /simulations (bez novog A
 component "useNewGameWizard: openingId\n(REQ-SW-1185: vazi samo odgovor za posljednji izbor scenarija)" as WizardOpening1185
 WizardScenario961 --> WizardOpening1185 : izbor / Nazad ponistava raniji zahtjev
 WizardOpening1185 --> WizardState961 : applyScenario + korak Drzave
+component "useNewGameWizard: isSaving\n(REQ-SW-1210: back() i Nazad onemoguceni dok se partija kreira)" as WizardCreate1210
+WizardCreate1210 --> WizardState961 : neuspjeh vraca povratak
 
 
 component "Atlas UN navigacija (#485)\n(lijeve oblasti, paneli, URL)" as UnNavigation485
@@ -3944,6 +3957,9 @@ component "useMapEditorSession\n(oznaka rada u historiji: poslije POST nova adre
 MapEditor585 --> EditorSession1202
 EditorHooks1061 --> EditorSession1202 : navigate(replace, editorSession)
 EditorSession1202 --> MapLibrary585 : GET /api/maps/:id (samo novo otvaranje)
+' REQ-SW-1217: čuvanje sa koraka Države sačeka raspored (#590)
+component "useMapDraft.requestLayout + useMapLayoutEditor.layoutStatus\n(ready / computing / failed; radnik javlja i pad;\nčuvanje čeka 'ready'; REQ-SW-1217)" as EditorLayout1217
+EditorHooks1061 --> EditorLayout1217 : requestLayout(true), čeka layoutStatus
 
 ' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
 component "militarySpendingStatisticsService + militarySpendingYearModel\n(prethodna godina, vojni rashodi, % BDP-a; REQ-SW-1100..1102)" as MilitarySpending1100

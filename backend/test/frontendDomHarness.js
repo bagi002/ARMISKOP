@@ -199,4 +199,4 @@ function assertSameNode(actual, expected, message = '') {
 
 const findButton = (container, text) => container.querySelectorAll('button, a').find((element) => element.textContent.includes(text)) ?? null;
 
-export { React, assertSameNode, click, findButton, holdFetch, loadFrontendModule, mount, press };
+export { React, assertSameNode, click, findButton, holdFetch, loadFrontendModule, mount, press, requireFrontend };

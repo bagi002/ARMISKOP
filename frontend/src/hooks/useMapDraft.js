@@ -43,6 +43,9 @@ function useMapDraft(initial, { stepKey }) {
   const [scenario, setScenario] = useState(() => initial.scenario ?? emptyScenario());
   const [cityNationalities, setCityNationalities] = useState(() => citiesToSlots(initial.scenario, initial.cityNames));
 
+  // Na koraku "Države" raspored se ne računa pri svakoj izmjeni, nego tek kad ga čuvanje zatraži (REQ-SW-1217).
+  const [isLayoutRequested, requestLayout] = useState(false);
+
   const draftStates = useMemo(() => resolveCreationStateDraftsForSubmit(states), [states]);
   const draftModel = useMemo(() => buildCreationMapModel(draftStates), [draftStates]);
   const defaultColors = useMemo(() => buildDefaultCreationColors(draftStates), [draftStates]);
@@ -52,7 +55,7 @@ function useMapDraft(initial, { stepKey }) {
     initialColors: { ...defaultColors, ...initial.colors },
     initialSeed: initial.seed,
     initialAnchors: initial.anchors,
-    enabled: stepKey !== 'states'
+    enabled: stepKey !== 'states' || isLayoutRequested
   });
   const geography = editor.state.geography;
   const statesForSubmit = useMemo(
@@ -88,7 +91,6 @@ function useMapDraft(initial, { stepKey }) {
 
   const detailsComplete = statesForSubmit.length > 0 && statesForSubmit.every(isCreationStateDraftComplete);
   const hasTerritory = entries.some((entry) => entry.km2 > 0);
-  const mapReady = Boolean(editor.result) && editor.isResultCurrent && !editor.isComputing;
   const duplicateCityName = findDuplicateCityName(cityPlans);
   const payload = useMemo(() => buildMapSavePayload({
     name, description, startYear, statesForSubmit, colors: editor.state.colors, seed: editor.state.seed,
@@ -127,7 +129,7 @@ function useMapDraft(initial, { stepKey }) {
     });
   };
 
-  const facts = { name, statesForSubmit, detailsComplete, hasTerritory, duplicateCityName, mapReady };
+  const facts = { name, statesForSubmit, detailsComplete, hasTerritory, duplicateCityName };
   const obstacle = resolveDraftObstacle(facts);
   return {
     name, setName, description, setDescription, startYear, setStartYear,
@@ -136,6 +138,7 @@ function useMapDraft(initial, { stepKey }) {
     problem: obstacle.message || nationalityProblem,
     problemTarget: obstacle.message ? obstacle.target : (nationalityProblem ? 'nationalities' : null),
     layoutProblem: describeDraftProblem({ ...facts, forStep: 'layout' }),
+    layoutStatus: editor.layoutStatus, layoutError: editor.error, requestLayout,
     isDirty: signature !== baseline,
     signature,
     // Poziva se nad nacrtom koji je poslat (REQ-SW-1202): kasniji unos ostaje nesačuvana izmjena. Kopija nosi novo

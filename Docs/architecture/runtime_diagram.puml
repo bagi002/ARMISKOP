@@ -1761,6 +1761,31 @@ Board225 -> Bottle225 : market.categories[c].supply
 Bottle225 --> Board225 : nestasica -> usko grlo odmah, pokrivenost 0.5 / 0.75
 Board225 -> Board225 : REQ-SW-236 privlacnost ulaska: nestasica = max(cene, supply); producers = 0 -> konkurencija 1
 Board225 -> Board225 : REQ-SW-237 ispraznjena kategorija -> ENTER_CATEGORY korist +0,1 rast, +0,1 profit
+== REQ-SW-1197: nepoznata adresa (#570) ==
+actor "Igrac" as Player1197
+participant "Router (App)" as Router1197
+participant "RouteNotFound" as Missing1197
+Player1197 -> Router1197 : otvara /simulations/{id}/<nepoznato> ili /<nepoznato>
+Router1197 -> Missing1197 : rezervna ruta u AppLayout (adresa ostaje)
+alt u partiji
+  Missing1197 --> Player1197 : ljuska igre + "Ova stranica ne postoji" + Nazad na Središte
+else izvan partije
+  Missing1197 --> Player1197 : okvir menija + "Ova stranica ne postoji" + Glavni meni
+end
+== REQ-SW-1206: greška prikaza (#579) ==
+actor "Igrac" as Player1206
+participant "GameContentBoundary" as Boundary1206
+participant "Ekran (Outlet)" as Screen1206
+Player1206 -> Screen1206 : otvara ekran partije
+Screen1206 -> Boundary1206 : izuzetak tokom renderovanja
+Boundary1206 --> Player1206 : "Ovaj ekran se nije prikazao" (HUD, traka i Podrška ostaju)
+alt Pokušaj ponovo
+  Boundary1206 -> Screen1206 : ponovni prikaz
+else drugi ekran ili Nazad na Središte
+  Boundary1206 -> Boundary1206 : nova adresa (resetKey) briše grešku
+  Boundary1206 -> Screen1206 : novi ekran
+end
+note over Boundary1206 : izvan partije: AppCrashBoundary -> "Prikaz igre nije uspio", Pokušaj ponovo / Glavni meni
 == REQ-SW-572: ljuska partije ==
 actor "Igrac" as Player572
 participant "GameShell" as Shell572
@@ -4110,6 +4135,16 @@ C588 --> P588 : ConfirmDialog (Enter potvrdi / Esc odustani)
 P588 -> C588 : Potvrdi
 C588 --> V588 : true
 V588 -> B588 : raspustanje jedinice
+== REQ-SW-1198: otkaz ugovora i brisanje države (#571) ==
+P588 -> V588 : Otkaži ostatak (ugovor) / Obriši državu
+V588 -> C588 : await confirm(describeContractCancel | describeStateDelete)
+C588 --> P588 : posljedica i naknada, crveni ton
+alt Odustani / Esc
+  C588 --> V588 : false -> bez zahtjeva, fokus na dugme
+else potvrda
+  V588 -> B588 : POST /contracts/:id/cancel ili DELETE /states/:id (dugmad zauzeta)
+  B588 --> V588 : rezultat ili greška (obavještenje / poruka u modalu)
+end
 
 
 
@@ -6453,7 +6488,13 @@ else ispravno
   CreatePage --> User: Pregled: naziv, pocetna godina, nacin igre, scenarij, dodjela
   User -> CreatePage: Kreiraj partiju (busy)
   CreatePage -> ApiClient: createSimulationFromMap(payload) -> POST /api/simulations
-  CreatePage -> Router: /simulations/:id
+  User -> CreatePage: Esc / Nazad dok zahtjev traje
+  CreatePage --> User: bez povratka, Nazad onemogucen (REQ-SW-1210)
+  alt uspjeh
+    CreatePage -> Router: /simulations/:id (ne ako je igrac napustio carobnjak)
+  else greska
+    CreatePage --> User: greska, povratak ponovo moguc
+  end
 end
 
 
@@ -6676,6 +6717,22 @@ P1050 -> Tenders1050 : Izaberi ponudu / Otkazi tender (potvrda igre)
 Tenders1050 -> Api1050 : award / cancel
 Api1050 --> Tenders1050 : tender (novi status)
 Tenders1050 --> P1050 : tender ostaje izabran, filter prati status; raspored isporuke (REQ-SW-301) ili fokus na naslov
+== REQ-SW-1217: čuvanje sa koraka Države (#590) ==
+EditorPlayer1060 -> Save1061 : Sačuvaj (korak Države, raspored nije izračunat)
+alt stvarna prepreka
+  Save1061 --> EditorPlayer1060 : poruka i put do mjesta ispravke, bez slanja
+else
+  Save1061 -> Workspace1060 : requestLayout(true); dugme "Čuvanje…"
+  Workspace1060 -> Workspace1060 : radnik računa raspored, položaji država u nacrt
+  alt layoutStatus = ready
+    Save1061 -> Api1060 : POST/PUT (nacrt u tom trenutku)
+    Save1061 -> Workspace1060 : requestLayout(false)
+  else greška ili pad radnika
+    Save1061 --> EditorPlayer1060 : "Mapa nije sačuvana. …", nacrt ostaje
+  else prepreka nastala tokom čekanja
+    Save1061 --> EditorPlayer1060 : poruka prepreke, bez slanja
+  end
+end
 == REQ-SW-1203: promjena kupca dok zahtjev traje (#576) ==
 P1050 -> Market1050 : Kupujes za: drugi kupac
 Market1050 -> Tenders1050 : novi kupac (forma, nacrt i izbor se zatvaraju)
