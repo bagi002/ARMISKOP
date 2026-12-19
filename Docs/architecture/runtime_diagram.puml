@@ -6375,6 +6375,10 @@ User -> CreatePage: Samostalna igra / Mrezna igra (GM i GM multiplayer: Uskoro)
 CreatePage -> ApiClient: fetchMapCatalog() (korak "Scenarij", preskace se uz ?map=)
 User -> CreatePage: izbor scenarija (lista-pregled)
 CreatePage -> ApiClient: fetchMapTemplate(id) (isti scenarij se ne ucitava ponovo)
+CreatePage --> User: "Otvara se scenarij ..." (openingId, REQ-SW-1185)
+alt drugi izbor, Nazad ili Esc prije odgovora
+  ApiClient --> CreatePage: zakasnjeli odgovor ili greska -> odbacuje se, korak se ne mijenja
+end
 CreatePage -> CreatePage: applyScenario: prenos drzave po imenu, notice ako raniji izbor ne vazi
 CreatePage --> User: "Izaberi drzavu koju ces voditi" (SP) / "Dodijeli drzave igracima" (MP)
 User -> CreatePage: Dalje

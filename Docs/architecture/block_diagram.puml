@@ -3834,6 +3834,9 @@ Wizard961 --> WizardBriefing961
 Wizard961 --> WizardState961
 WizardScenario961 --> Library960 : isti raspored lista-pregled
 WizardState961 --> DB : GET /maps, GET /maps/:id, POST /simulations (bez novog API-ja)
+component "useNewGameWizard: openingId\n(REQ-SW-1185: vazi samo odgovor za posljednji izbor scenarija)" as WizardOpening1185
+WizardScenario961 --> WizardOpening1185 : izbor / Nazad ponistava raniji zahtjev
+WizardOpening1185 --> WizardState961 : applyScenario + korak Drzave
 
 
 component "Atlas UN navigacija (#485)\n(lijeve oblasti, paneli, URL)" as UnNavigation485

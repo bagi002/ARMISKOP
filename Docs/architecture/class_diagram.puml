@@ -13687,6 +13687,13 @@ class UseFieldFocus961 <<hook>> {
 class WizardScenarioDetail961 <<React>>
 class WizardStateCard961 <<React>>
 class ScenarioRow961 <<React>>
+class WizardScenarioRequest1185 <<state>> {
+  +openingRef : zahtjev za posljednji izbor; novi izbor i back() ga ponistavaju
+  +openingId : scenarij koji se otvara (red, pregled, dugme)
+}
+UseNewGameWizard579 *-- WizardScenarioRequest1185 : REQ-SW-1185 (#558)
+WizardScenarioDetail961 ..> WizardScenarioRequest1185 : "Otvara se scenarij ..."
+ScenarioRow961 ..> WizardScenarioRequest1185 : isOpening
 NewGamePage579 --> GameModeUi961
 NewGamePage579 --> UseFieldFocus961
 UseNewGameWizard579 --> NewGameWizardState961

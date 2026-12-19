@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createSimulationFromMap, fetchMapTemplate } from '../api/mapsApi';
 import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
@@ -25,14 +25,17 @@ import {
 const CLEAR_ERROR = Object.freeze({ error: '', errorField: '' });
 
 // Stanje nove igre (REQ-SW-579, REQ-SW-961): način igre, scenario iz kataloga, igrači, dodjela država, ime i godina.
-// ?map=<id> (REQ-SW-605) unaprijed učitava scenario i preskače njegov korak. Neuspjeh koraka postavlja grešku i
-// polje (errorField); focusRequest je nov objekat pri svakom neuspjehu, pa ekran ponovo fokusira prvo neispravno polje.
+// ?map=<id> (REQ-SW-605) unaprijed učitava scenario i preskače njegov korak.
+// Važi samo odgovor za posljednji izabrani scenarij (REQ-SW-1185): openingId je scenarij koji se upravo otvara, a
+// novi izbor ili povratak poništava raniji zahtjev. Neuspjeh koraka postavlja grešku i polje (errorField);
+// focusRequest je nov objekat pri svakom neuspjehu, pa ekran ponovo fokusira prvo neispravno polje.
 function useNewGameWizard(initialMode, { mapId = null } = {}) {
   const navigate = useNavigate();
   const [wizard, setWizard] = useState(() => ({
     stepIndex: resolveInitialWizardStep({ mode: initialMode, mapId }),
     mode: initialMode,
     template: null,
+    openingId: null,
     players: initialMode ? initialPlayers(initialMode) : [],
     control: {},
     name: '',
@@ -44,6 +47,7 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     isSaving: false,
     mapLocked: Boolean(mapId)
   }));
+  const openingRef = useRef(null);
   const update = useCallback((patch) => setWizard((current) => ({ ...current, ...(typeof patch === 'function' ? patch(current) : patch) })), []);
   const fail = useCallback((message, field = '') => update({ error: message, errorField: field, focusRequest: field ? { field } : null }), [update]);
 
@@ -80,20 +84,31 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
   // Izbor scenarija učitava pun šablon (isti scenario se ne učitava ponovo); sa advance odmah prelazi na "Države".
   const selectMap = useCallback(async (chosenMapId, { advance = false } = {}) => {
     const step = (current) => (advance ? { stepIndex: resolveWizardStepIndex(current.stepIndex, 1, { skipMap: false }) } : {});
+    if (openingRef.current?.mapId === chosenMapId) return false;
     if (wizard.template?.id === chosenMapId) {
-      update((current) => ({ ...CLEAR_ERROR, ...step(current) }));
+      openingRef.current = null;
+      update((current) => ({ openingId: null, ...CLEAR_ERROR, ...step(current) }));
       return true;
     }
+    const request = { mapId: chosenMapId };
+    openingRef.current = request;
+    update({ openingId: chosenMapId, ...CLEAR_ERROR });
     try {
       const map = await fetchMapTemplate(chosenMapId);
+      if (openingRef.current !== request) return false;
+      openingRef.current = null;
       const startProblem = describeMapAvailability(map) || describeMapStartProblem(map.template);
       if (startProblem) {
+        update({ openingId: null });
         fail(startProblem);
         return false;
       }
-      update((current) => ({ ...applyScenario(current, map.template), ...step(current) }));
+      update((current) => ({ openingId: null, ...applyScenario(current, map.template), ...step(current) }));
       return true;
     } catch (error) {
+      if (openingRef.current !== request) return false;
+      openingRef.current = null;
+      update({ openingId: null });
       fail(error.message);
       return false;
     }
@@ -123,10 +138,12 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
   })), [update]);
 
   const back = useCallback(() => {
+    openingRef.current = null;
     if (wizard.stepIndex === 0) navigate('/');
     else {
       update((current) => ({
         stepIndex: resolveWizardStepIndex(current.stepIndex, -1, { skipMap: current.mapLocked }),
+        openingId: null,
         ...CLEAR_ERROR
       }));
     }

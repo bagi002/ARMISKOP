@@ -36,4 +36,4 @@ function renderInRouter(element, location = '/') {
   return renderToStaticMarkup(React.createElement(StaticRouter, { location }, element));
 }
 
-export { React, loadFrontendModule, renderInRouter };
+export { React, loadFrontendModule, renderInRouter, requireFrontend };
