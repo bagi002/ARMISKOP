@@ -13750,6 +13750,12 @@ class DiplomacyNavigation484 <<UI module>> {
 class MinistryOffers484 <<React>>
 SimulationDiplomacyPage371 --> MinistryOffers484
 SimulationDiplomacyPage371 --> DiplomacyNavigation484
+' REQ-SW-1040: usklađeni nazivi modova u vodiču (#522)
+class ModeGuideUi1040 <<module>> {
+  +resolveModeGuide(mode) : naslov "Kako igrati: <naziv moda>" + stavke
+  +isGuideDismissed(mode)
+  +dismissGuide(mode)
+}
 
 class MapAirSelectionUi1000 <<UI module>> {
   +resolveAirComposition(nodes, node) : air | mixed | ground

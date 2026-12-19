@@ -3861,4 +3861,7 @@ package "Atlas registri država i gradova (#475)" {
 
 component "Diplomatska pošta i Atlas dosije (#484)" as DiplomacyNavigation484
 DiplomacyNavigation484 --> DiplomacyUi371 : fokus ponude i povratni URL
+' REQ-SW-1040: usklađeni nazivi modova u vodiču (#522)
+component "modeGuideUi (vodic po modu: Kako igrati: Samostalna igra / Mrezna igra / GM multiplayer; REQ-SW-1040)" as ModeGuide1040
+Headquarters584 --> ModeGuide1040
 @enduml
