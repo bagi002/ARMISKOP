@@ -1,41 +1,74 @@
-/* Nova igra kao ekrani glavnog menija (REQ-SW-579). */
-.ng-layout { position: relative; z-index: 2; flex: 1; width: min(1180px, 100%); margin: 0 auto; padding: 32px 16px 96px; display: grid; gap: 20px; }
+/* Nova igra kao ekrani glavnog menija (REQ-SW-579), čarobnjak u Atlasu (REQ-SW-961). Boje samo kroz --ui-* tokene. */
+.ng-layout { position: relative; z-index: 2; flex: 1; width: min(1360px, 100%); margin: 0 auto; padding: 24px 24px 88px; display: grid; align-content: start; gap: 18px; }
 .ng-head { display: grid; gap: 6px; }
+.ng-head h2 { margin: 0; }
+.ng-head .mm-back { justify-self: start; }
 .ng-step-label { color: var(--ui-gold); font: 13px var(--ui-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.07em; }
 .ng-step-track { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.ng-step-track li { padding: 3px 10px; border: 1px solid var(--ui-line); color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
-.ng-step-track li.is-done { color: var(--ui-ink-soft); }
-.ng-step-track li.is-current { color: var(--ui-on-primary); background: var(--ui-primary); border-color: var(--ui-gold); }
+.ng-step-track li { padding: 3px 10px; border: 1px solid var(--ui-line); color: var(--ui-dim); font: 600 12px var(--ui-font-body); letter-spacing: 0.05em; text-transform: uppercase; }
+.ng-step-track li.is-done { color: var(--ui-ink-soft); border-color: var(--ui-line-strong); }
+.ng-step-track li.is-done::before { content: '✓ '; }
+.ng-step-track li.is-current { color: var(--ui-on-primary); background: var(--ui-primary); border-color: var(--ui-primary); }
+.ng-map-preset { margin: 0; color: var(--ui-ink-soft); }
+.ng-map-preset strong { color: var(--ui-ink); }
 .ng-error { margin: 0; }
-.ng-hint { margin: 0; color: var(--ui-ink-soft); }
-.ng-actions { display: flex; justify-content: flex-end; }
-.ng-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.ng-players ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
-.ng-player { display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--ui-surface); border: 1px solid var(--ui-line); }
-.ng-player input[type='text'] { flex: 1; min-width: 0; }
-.ng-player input[type='color'] { width: 34px; height: 30px; padding: 0; border: 0; background: transparent; }
-.ng-states { display: grid; gap: 16px; }
-.ng-state-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.ng-notice { margin: 0; padding: 0.6rem 0.8rem; border-left: 3px solid var(--ui-status-warn); background: var(--ui-surface); color: var(--ui-ink-soft); line-height: 1.45; }
+.ng-hint { margin: 0; color: var(--ui-ink-soft); line-height: 1.45; }
+.ng-actions { position: sticky; bottom: 0; z-index: 1; display: flex; justify-content: flex-end; padding: 10px 0; border-top: 1px solid var(--ui-line); background: var(--ui-bg); }
+
+/* Korak "Scenarij": raspored lista–pregled kataloga (main-menu-library.css). */
+.ng-scenario-grid .mm-library-list { max-height: calc(100dvh - 330px); }
+.ng-scenario-grid .mm-library-preview .map-preview { max-height: calc(100dvh - 420px); }
+
+/* Korak "Države". */
+.ng-states { display: grid; gap: 18px; }
+.ng-state-section { display: grid; gap: 10px; }
+.ng-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.ng-section-title { margin: 0; font: 600 1.05rem var(--ui-font-body); color: var(--ui-ink); }
+.ng-count { color: var(--ui-dim); font: 400 0.9rem var(--ui-font-mono); font-variant-numeric: tabular-nums; }
+.ng-players { display: grid; gap: 8px; }
+.ng-players ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.ng-player { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; background: var(--ui-surface); border: 1px solid var(--ui-line); }
+.ng-player-field { flex: 1; }
+.ng-player-field .ui-field-label { font-size: 0.82rem; color: var(--ui-ink-soft); }
+.ng-player > :is(input[type='color'], .ui-button) { margin-top: 1.55rem; }
+.ng-player input[type='color'] { flex: none; width: 34px; height: 32px; padding: 0; border: 0; background: transparent; }
+.ng-state-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
 .ng-state-card {
-  display: grid; gap: 10px; padding: 12px 14px; background: var(--ui-surface); border: 1px solid var(--ui-line);
+  --ng-state-color: var(--ui-line-strong);
+  --ng-owner-color: transparent;
+  display: grid; gap: 10px; align-content: space-between; padding: 12px 14px; background: var(--ui-surface); border: 1px solid var(--ui-line);
   border-left: 4px solid var(--ng-state-color); box-shadow: inset 0 -2px 0 var(--ng-owner-color);
 }
-.ng-state-card.is-selected { border-color: var(--ui-gold); background: var(--ui-surface-selected); }
-.ng-state-card.is-member { opacity: 0.95; }
+.ng-state-card.is-selected { border-color: var(--ui-selection); border-left-color: var(--ng-state-color); background: var(--ui-surface-selected); }
 .ng-state-head { display: grid; gap: 2px; }
-.ng-state-head strong { font-family: var(--ui-font-body); font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ui-ink); }
+.ng-state-head strong { font: 600 1rem var(--ui-font-body); color: var(--ui-ink); }
 .ng-state-head span { color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.ng-slot-hint { margin: 4px 0 0; color: var(--ui-gold); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; font-style: normal; }
-.ng-state-pick { justify-self: start; padding: 6px 12px; cursor: pointer; background: transparent; color: var(--ui-ink-soft); border: 1px solid var(--ui-line); font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.ng-state-pick[aria-pressed='true'] { color: var(--ui-on-primary); background: var(--ui-primary); border-color: var(--ui-gold); }
-.ng-player input, .ng-state-card select, .ng-briefing-form input {
-  background: var(--ui-bg); color: var(--ui-ink); border: 1px solid var(--ui-line); padding: 6px 8px; font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums;
+.ng-slot-hint { margin: 4px 0 0; color: var(--ui-ink-soft); font-size: 0.85rem; font-style: normal; }
+.ng-state-pick { justify-self: start; padding: 6px 12px; cursor: pointer; background: transparent; color: var(--ui-ink-soft); border: 1px solid var(--ui-control-line); font: 600 0.9rem var(--ui-font-body); }
+.ng-state-pick:hover { color: var(--ui-ink); border-color: var(--ui-selection); }
+.ng-state-pick[aria-pressed='true'] { color: var(--ui-on-primary); background: var(--ui-primary); border-color: var(--ui-primary); }
+.ng-player input[type='text'], .ng-state-card select, .ng-briefing-form input {
+  width: 100%; background: var(--ui-bg); color: var(--ui-ink); border: 1px solid var(--ui-control-line); padding: 6px 8px; font-family: var(--ui-font-body);
 }
-.ng-player input:focus-visible, .ng-state-card select:focus-visible, .ng-briefing-form input:focus-visible, .ng-state-pick:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px; }
-.ng-briefing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-.ng-briefing-form { display: grid; gap: 14px; }
-.ng-briefing-form label { display: grid; gap: 4px; }
-.ng-briefing-summary ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
-.ng-briefing-summary li { display: flex; justify-content: space-between; gap: 12px; font: 13px var(--ui-font-mono); font-variant-numeric: tabular-nums; color: var(--ui-ink-soft); }
-.ng-briefing-summary li strong { color: var(--ui-gold); font-weight: 400; }
+.ng-briefing-form input[type='number'] { font-family: var(--ui-font-mono); font-variant-numeric: tabular-nums; max-width: 12rem; }
+.ng-player input[aria-invalid='true'], .ng-briefing-form input[aria-invalid='true'] { border-color: var(--ui-status-bad); }
+
+/* Korak "Pregled": forma lijevo, sažetak (jedini glavni panel) desno. */
+.ng-briefing { display: grid; grid-template-columns: minmax(280px, 420px) minmax(0, 1fr); gap: clamp(1rem, 2.5vw, 2.5rem); align-items: start; }
+.ng-briefing-form { display: grid; gap: 16px; justify-items: start; }
+.ng-briefing-form .ui-field { width: 100%; }
+.ng-summary { display: grid; gap: 0.65rem; padding: clamp(1rem, 1.6vw, 1.5rem); }
+.ng-summary-eyebrow { color: var(--ui-dim); font-size: 0.9rem; }
+.ng-summary-title {
+  margin: 0; font-family: var(--ui-font-display); font-size: clamp(1.4rem, 2vw, 1.9rem); font-weight: var(--ui-title-weight, 700);
+  line-height: 1.15; letter-spacing: var(--ui-title-tracking); text-transform: var(--ui-title-case); overflow-wrap: anywhere;
+}
+.ng-summary-assign { display: grid; gap: 0.15rem; }
+.ng-summary-label { color: var(--ui-dim); font-size: 0.78rem; }
+.ng-summary-assign strong { font: 600 1.1rem var(--ui-font-body); }
+.ng-summary-players { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ng-summary-players li { display: grid; grid-template-columns: minmax(8rem, auto) minmax(0, 1fr); gap: 12px; padding-left: 10px; border-left: 3px solid var(--ng-owner-color, var(--ui-line)); color: var(--ui-ink-soft); }
+.ng-summary-player { color: var(--ui-ink); font-weight: 600; overflow-wrap: anywhere; }
+.ng-summary-note { margin: 0; color: var(--ui-dim); font-size: 0.9rem; }
 @media (max-width: 920px) { .ng-briefing { grid-template-columns: 1fr; } }

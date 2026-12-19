@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createSimulationFromMap, fetchMapTemplate } from '../api/mapsApi';
 import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
-import { STATE_CONTROL } from '../../../shared/game/stateControl.js';
-import { layoutKey } from '../../../shared/map/layoutEntries.js';
 import { resolveCreationModeFromQuery } from '../utils/gameModeUi';
 import { describeMapAvailability } from '../utils/mapCatalogUi';
 import { createPlayerDraft } from '../utils/multiplayerCreationUi';
@@ -13,53 +11,41 @@ import {
   chooseSingleOwnership,
   describeMapStartProblem,
   remapControlAfterRemoval,
-  resetControl,
   resolveInitialWizardStep,
-  resolveWizardStepIndex,
-  validateWizardStep
+  resolveWizardStepIndex
 } from '../utils/newGameWizardUi';
+import {
+  applyConfederationExclusive,
+  applyModeChoice,
+  applyScenario,
+  describeWizardProblem,
+  initialPlayers
+} from '../utils/newGameWizardState';
 
-function applyConfederationExclusive(ownership, template, slotKey, value) {
-  const next = { ...ownership, [slotKey]: value };
-  if (!Number.isInteger(value) || !template) return next;
-  const match = /^s(\d+)(?:m(\d+))?$/.exec(slotKey);
-  if (!match) return next;
-  const stateIndex = Number(match[1]);
-  const state = template.states?.[stateIndex];
-  if (state?.type !== 'confederation') return next;
-  if (match[2] === undefined) {
-    (state.memberStates ?? []).forEach((_member, memberIndex) => {
-      next[layoutKey(stateIndex, memberIndex)] = STATE_CONTROL.AI;
-    });
-  } else {
-    next[layoutKey(stateIndex)] = STATE_CONTROL.AI;
-  }
-  return next;
-}
+const CLEAR_ERROR = Object.freeze({ error: '', errorField: '' });
 
-function initialPlayers(mode) {
-  const { minPlayers } = resolveModeCapabilities(mode);
-  return Array.from({ length: minPlayers }, (_value, index) => createPlayerDraft(index));
-}
-
-// Stanje nove igre (REQ-SW-579): mod, mapa iz kataloga, igraci, dodjela drzava, ime i godina.
-// ?map=<id> (REQ-SW-605) unaprijed ucitava mapu i preskace korak izbora mape.
+// Stanje nove igre (REQ-SW-579, REQ-SW-961): način igre, scenario iz kataloga, igrači, dodjela država, ime i godina.
+// ?map=<id> (REQ-SW-605) unaprijed učitava scenario i preskače njegov korak. Neuspjeh koraka postavlja grešku i
+// polje (errorField); focusRequest je nov objekat pri svakom neuspjehu, pa ekran ponovo fokusira prvo neispravno polje.
 function useNewGameWizard(initialMode, { mapId = null } = {}) {
   const navigate = useNavigate();
-  const skipMap = Boolean(mapId);
   const [wizard, setWizard] = useState(() => ({
     stepIndex: resolveInitialWizardStep({ mode: initialMode, mapId }),
     mode: initialMode,
     template: null,
     players: initialMode ? initialPlayers(initialMode) : [],
-    control: [],
+    control: {},
     name: '',
     startYear: '',
+    notice: '',
     error: '',
+    errorField: '',
+    focusRequest: null,
     isSaving: false,
-    mapLocked: skipMap
+    mapLocked: Boolean(mapId)
   }));
   const update = useCallback((patch) => setWizard((current) => ({ ...current, ...(typeof patch === 'function' ? patch(current) : patch) })), []);
+  const fail = useCallback((message, field = '') => update({ error: message, errorField: field, focusRequest: field ? { field } : null }), [update]);
 
   useEffect(() => {
     if (!mapId) return undefined;
@@ -67,20 +53,12 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     fetchMapTemplate(mapId)
       .then((map) => {
         if (!active) return;
-        const { template } = map;
-        const unavailable = describeMapAvailability(map) || describeMapStartProblem(template);
+        const unavailable = describeMapAvailability(map) || describeMapStartProblem(map.template);
         if (unavailable) {
           update((current) => ({ template: null, error: unavailable, mapLocked: false, stepIndex: Math.min(current.stepIndex, 1) }));
           return;
         }
-        update((current) => ({
-          template,
-          name: template.name,
-          startYear: String(template.suggestedStartYear ?? 2026),
-          control: current.mode ? resetControl(current.mode, template, current.players.length) : {},
-          mapLocked: true,
-          error: ''
-        }));
+        update((current) => ({ ...applyScenario(current, map.template), mapLocked: true }));
       })
       .catch((error) => {
         if (!active) return;
@@ -93,43 +71,33 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
 
   const setMode = useCallback((mode, { advance = false } = {}) => update((current) => {
     if (!resolveCreationModeFromQuery(mode)) return {};
-    const players = initialPlayers(mode);
-    const nextIndex = advance
-      ? resolveWizardStepIndex(current.stepIndex, 1, { skipMap: current.mapLocked })
-      : current.stepIndex;
     return {
-      mode,
-      players,
-      control: resetControl(mode, current.template, players.length),
-      error: '',
-      ...(advance ? { stepIndex: nextIndex } : {})
+      ...applyModeChoice(current, mode),
+      ...(advance ? { stepIndex: resolveWizardStepIndex(current.stepIndex, 1, { skipMap: current.mapLocked }) } : {})
     };
   }), [update]);
 
-  // Izbor mape ucitava pun sablon; sa advance odmah prelazi na korak "Drzave".
+  // Izbor scenarija učitava pun šablon (isti scenario se ne učitava ponovo); sa advance odmah prelazi na "Države".
   const selectMap = useCallback(async (chosenMapId, { advance = false } = {}) => {
+    const step = (current) => (advance ? { stepIndex: resolveWizardStepIndex(current.stepIndex, 1, { skipMap: false }) } : {});
+    if (wizard.template?.id === chosenMapId) {
+      update((current) => ({ ...CLEAR_ERROR, ...step(current) }));
+      return true;
+    }
     try {
       const map = await fetchMapTemplate(chosenMapId);
-      const { template } = map;
-      const startProblem = describeMapAvailability(map) || describeMapStartProblem(template);
+      const startProblem = describeMapAvailability(map) || describeMapStartProblem(map.template);
       if (startProblem) {
-        update({ error: startProblem });
+        fail(startProblem);
         return false;
       }
-      update((current) => ({
-        template,
-        name: template.name,
-        startYear: String(template.suggestedStartYear ?? 2026),
-        control: resetControl(current.mode, template, current.players.length),
-        error: '',
-        ...(advance ? { stepIndex: resolveWizardStepIndex(current.stepIndex, 1, { skipMap: false }) } : {})
-      }));
+      update((current) => ({ ...applyScenario(current, map.template), ...step(current) }));
       return true;
     } catch (error) {
-      update({ error: error.message });
+      fail(error.message);
       return false;
     }
-  }, [update]);
+  }, [fail, update, wizard.template?.id]);
 
   const setControl = useCallback((slotKey, value) => update((current) => {
     const singlePick = resolveModeCapabilities(current.mode).maxStatesPerPlayer === 1 && value === 0;
@@ -137,7 +105,8 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
       control: singlePick
         ? chooseSingleOwnership(current.template, slotKey)
         : applyConfederationExclusive(current.control, current.template, slotKey, value),
-      error: ''
+      notice: '',
+      ...CLEAR_ERROR
     };
   }), [update]);
 
@@ -145,10 +114,12 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     ? {} : { players: [...current.players, createPlayerDraft(current.players.length)] })), [update]);
   const removePlayer = useCallback((index) => update((current) => ({
     players: current.players.filter((_player, position) => position !== index),
-    control: remapControlAfterRemoval(current.control, index, current.mode)
+    control: remapControlAfterRemoval(current.control, index, current.mode),
+    ...CLEAR_ERROR
   })), [update]);
   const changePlayer = useCallback((index, field, value) => update((current) => ({
-    players: current.players.map((player, position) => (position === index ? { ...player, [field]: value } : player))
+    players: current.players.map((player, position) => (position === index ? { ...player, [field]: value } : player)),
+    ...(current.errorField === `player-${index}` ? CLEAR_ERROR : {})
   })), [update]);
 
   const back = useCallback(() => {
@@ -156,7 +127,7 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     else {
       update((current) => ({
         stepIndex: resolveWizardStepIndex(current.stepIndex, -1, { skipMap: current.mapLocked }),
-        error: ''
+        ...CLEAR_ERROR
       }));
     }
   }, [navigate, update, wizard.stepIndex]);
@@ -165,29 +136,30 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     const stepKey = WIZARD_STEPS[wizard.stepIndex].key;
     if (wizard.isSaving || (stepKey === 'states' && !wizard.template)) return undefined;
     if (!resolveCreationModeFromQuery(wizard.mode)) {
-      return update({ stepIndex: 0, error: 'Izaberi dostupan mod igre.' });
+      return update({ stepIndex: 0, error: 'Izaberi dostupan način igre.', errorField: '' });
     }
-    const error = validateWizardStep(stepKey, wizard);
-    if (error) return update({ error });
+    const problem = describeWizardProblem(stepKey, wizard);
+    if (problem) return fail(problem.message, problem.field);
     if (wizard.stepIndex < WIZARD_STEPS.length - 1) {
       return update((current) => ({
         stepIndex: resolveWizardStepIndex(current.stepIndex, 1, { skipMap: current.mapLocked && Boolean(current.template) }),
-        error: ''
+        ...CLEAR_ERROR
       }));
     }
-    update({ isSaving: true, error: '' });
+    update({ isSaving: true, ...CLEAR_ERROR });
     try {
       const simulation = await createSimulationFromMap(buildWizardPayload(wizard));
       navigate(`/simulations/${simulation.id}`);
     } catch (createError) {
-      update({ isSaving: false, error: createError.message });
+      update({ isSaving: false, error: createError.message, errorField: '' });
     }
     return undefined;
-  }, [navigate, update, wizard]);
+  }, [fail, navigate, update, wizard]);
 
   return {
     wizard, back, next, setMode, selectMap, setControl, addPlayer, removePlayer, changePlayer,
-    setName: (name) => update({ name }), setStartYear: (startYear) => update({ startYear })
+    setName: (name) => update({ name }),
+    setStartYear: (startYear) => update((current) => ({ startYear, ...(current.errorField === 'startYear' ? CLEAR_ERROR : {}) }))
   };
 }
 
