@@ -96,6 +96,19 @@ test('vojska konfederacije dijeli ćelije koje drže članice (Issue #660)', () 
   assert.ok(memberOnly.every((cell) => kfHolders[cell] === '1'));
 });
 
+test('samostalni bataljon pored brigade ne pokriva teritoriju (Issue #665)', () => {
+  const stateCells = landCells.filter((_cell, local) => holderKeys[local] === '1');
+  const balkanika = [
+    formation(1, null, 1, 2000), unit(11, 1, cellAt(2, 2), 2000),
+    unit(50, null, cellAt(8, 10), 5000)
+  ];
+  const zone = resolveResponsibilityZone({ grid, landCells, holderKeys, nodes: balkanika, unitId: 1 });
+  assert.deepEqual(zone, sorted(stateCells));
+  const zones = buildStateZones({ grid, landCells, holderKeys, nodes: balkanika, stateId: 1 });
+  assert.equal(zones.has(50), false);
+  assert.deepEqual(sorted(zones.get(11)), sorted(stateCells), 'bataljoni u brigadi i dalje dijele njenu zonu');
+});
+
 test('izvori na istoj ćeliji i bez položaja: podjela ostaje potpuna', () => {
   const cells = landCells.slice(0, 40);
   const zones = partitionCells(grid, cells, [

@@ -7360,6 +7360,13 @@
     KF ako ih drzi), jer holderKeys na mapi nose id clanice, ne federacije.
     Zona brigade, divizije ili armije KF zato pokriva teritoriju clanica.
     Clanica i dalje dijeli samo celije koje sama drzi.
+    Issue #665: zona je blago zasjencena (tamna poluprozirna ispuna, ne boja
+    drzave, jer je teritorija vec u toj boji) sa obrisom. Samostalni bataljon
+    (jedinica ili bataljon-holding na istom nivou sa formacijom iznad
+    bataljona) ne ulazi u podjelu: ako medju djecom istog roditelja (ili medju
+    najvisim jedinicama drzave) postoji formacija, dijele samo formacije; bez
+    formacija (npr. bataljoni u brigadi) dijele sve. Jedna brigada i jedan
+    samostalni bataljon: brigada pokriva cijelu teritoriju.
 
 - id: REQ-SW-352
   name: Lokacija jedinica na stranici vojske
