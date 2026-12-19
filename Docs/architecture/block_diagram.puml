@@ -3830,4 +3830,13 @@ WizardState961 --> DB : GET /maps, GET /maps/:id, POST /simulations (bez novog A
 component "Atlas UN navigacija (#485)\n(lijeve oblasti, paneli, URL)" as UnNavigation485
 UnPage --> UnNavigation485
 UnNavigation485 --> UnResolutionsTab
+
+package "Atlas registri država i gradova (#475)" {
+  component "Registri /states i /cities" as AtlasRegisters475
+  component "DataTable i oznake pristupa" as AtlasTable475
+  component "URL pretraga, filteri, redoslijed i povratak" as AtlasUrl475
+  AtlasRegisters475 --> AtlasTable475
+  AtlasRegisters475 --> AtlasUrl475
+  AtlasUrl475 --> AtlasTable475
+}
 @enduml

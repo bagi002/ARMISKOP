@@ -133,6 +133,9 @@
     edit modalu mora imati posebnu opciju "Pretvori u konfederaciju", koja
     otvara meni za podelu njene postojece teritorije na novokreirane clanice
     (rucna podjela celija i titularna nacionalnost po clanici, REQ-SW-690).
+    Atlas registar drzava ima pretragu po nazivu drzave ili konfederacije i
+    sortiranje u URL-u. Link imena i red vode na dozvoljeni pregled drzave.
+    Vidljive su oznake vlasnistva i vrste pristupa; povratak iz detalja cuva upit.
 
 - id: REQ-SW-012
   name: Konfederacije i pravila clanstva drzava
@@ -2413,6 +2416,8 @@
     (REQ-SW-118). API: GET /simulations/:id/economy (gradovi dobijaju i
     factoryLevelTotal i decliningFactoryCount). Mapa (GET /simulations/:id/map) vraca i listu
     gradova (id, ime, drzava, celija, glavni grad, stanovnici).
+    Atlas registar gradova u URL-u cuva pretragu, drzavu, opseg i redoslijed.
+    Grad bez dozvoljenog pristupa ostaje u tabeli uz oznaku Samo pregled.
 
 - id: REQ-SW-118
   name: Stranica drzave sa gradovima i grupnim upravljanjem
@@ -9654,6 +9659,9 @@
     drugdje) oba linka vode na karticu Gradovi drzave odnosno konfederacije, a ne na pocetnu karticu.
     Povratna adresa vazi samo ako je interna adresa iste simulacije i te drzave; promjena kartice grada
     je ne brise.
+    Iz opsteg registra gradova isti parametar nosi filtere, pretragu i redoslijed.
+    URL povratka mora pripadati registru iste simulacije. Iz Naroda povratak
+    vodi na tu sekciju iste drzave ili konfederacije i pamti izabrani grad.
 
 - id: REQ-SW-512
   name: Trziste inzenjera i vlada na nivou konfederacije
@@ -12025,6 +12033,8 @@
     akcije ostaju u Gradovima, a mirovni kontingenti u Vojsci.
     components/state i components/diplomacy nemaju stare panel-card,
     panel-grid, muted-text ni button klase; stilovi koriste --ui-* tokene.
+    Tabela Gradovi pamti i redoslijed zaglavlja, a duga imena se prelamaju.
+    U Narodu izabrani grad ostaje izabran po povratku iz njegovog dosijea.
 
 - id: REQ-SW-626
   name: Stranica armije - vojni pregled, sema i naoruzanje

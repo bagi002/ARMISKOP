@@ -6368,4 +6368,15 @@ UnNav485 -> UnPanel485 : tab i sekcija iz URL-a
 UnPanel485 -> UnPanel485 : prikaz forme, glasanja ili arhive
 UnPlayer485 -> UnPanel485 : filtrira arhivu
 UnPanel485 -> UnNav485 : URL zadržava filtere pri povratku
+
+newpage Povratak iz Atlas dosijea (#475)
+actor "Igrač" as AtlasPlayer475
+participant "Registar ili Narod" as AtlasListing475
+participant "Dosije države ili grada" as AtlasDetail475
+AtlasPlayer475 -> AtlasListing475 : traži, sortira ili bira grad
+AtlasListing475 -> AtlasListing475 : pamti izbor u URL-u
+AtlasPlayer475 -> AtlasListing475 : otvara dozvoljeni detalj
+AtlasListing475 -> AtlasDetail475 : navigacija sa ?from=
+AtlasPlayer475 -> AtlasDetail475 : povratak
+AtlasDetail475 -> AtlasListing475 : provjera putanje iste simulacije, obnova izbora iz URL-a
 @enduml

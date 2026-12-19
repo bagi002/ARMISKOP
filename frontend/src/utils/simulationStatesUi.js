@@ -10,10 +10,6 @@ const initialStatesSortConfig = {
   direction: 'desc'
 };
 
-function resolveStatesSortableValue(state, key) {
-  return state[key];
-}
-
 function createEmptyStateDraft() {
   return {
     name: '',
@@ -189,6 +185,5 @@ export {
   initialStatesSortConfig,
   resolveInitialConversionMembers,
   resolveInitialMemberBudgets,
-  resolveStatesSortableValue,
   validateStateDraft
 };

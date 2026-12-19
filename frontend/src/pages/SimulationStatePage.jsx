@@ -18,7 +18,7 @@ import DiplomaticStateView from '../components/state/DiplomaticStateView';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { ConfederationViewProvider } from '../context/ConfederationViewContext';
 import { isForeignDiplomaticView } from '../utils/diplomaticStateUi';
-import { RETURN_PARAM } from '../utils/cityReturnPath';
+import { RETURN_PARAM, resolveDirectoryReturnPath } from '../utils/cityReturnPath';
 import { resolveMapReturnPath } from '../utils/mapReturnContext';
 import { buildOwnedStateLinks } from '../utils/playerStateUi';
 import { countOpenItems } from '../utils/stateCommandUi';
@@ -68,18 +68,19 @@ function SimulationStatePage() {
     const target = LEGACY_SECTION_ALIASES[key] ?? key;
     setSearchParams((current) => {
       const next = new URLSearchParams(target === 'overview' ? {} : { tab: target, ...(params ?? {}) });
-      if (resolveMapReturnPath(current, simulationId)) next.set(RETURN_PARAM, current.get(RETURN_PARAM));
+      if (resolveMapReturnPath(current, simulationId) || resolveDirectoryReturnPath(current, simulationId, 'states')) next.set(RETURN_PARAM, current.get(RETURN_PARAM));
       return next;
     }, { replace: true });
   }, [setSearchParams, simulationId]);
   useStateSectionKeys(sections, activeKey, selectSection);
   const mapReturnTo = resolveMapReturnPath(searchParams, simulationId);
+  const directoryReturnTo = resolveDirectoryReturnPath(searchParams, simulationId, 'states');
 
   // Greška prvog učitavanja: ponovni pokušaj i povratak odakle je igrač došao (mapa ili spisak država).
   if (loadError && !record) {
     return (
       <ErrorState title="Država nije dostupna" message={loadError} onRetry={reload} isRetrying={isLoading}
-        action={<GameButton variant="ghost" to={mapReturnTo ?? `/simulations/${simulationId}/states`}>
+        action={<GameButton variant="ghost" to={mapReturnTo ?? directoryReturnTo ?? `/simulations/${simulationId}/states`}>
           {mapReturnTo ? 'Nazad na mapu' : 'Nazad na države'}
         </GameButton>} />
     );
@@ -97,7 +98,7 @@ function SimulationStatePage() {
     <ConfederationViewProvider confederationId={state.isConfederation ? state.id : null}>
       <div className="sc-page state-page state-command" style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
         <StateCommandHeader simulationId={simulationId} state={state} isMine={isMine}
-          memberViewer={isMemberViewer} mapReturnTo={mapReturnTo}
+          memberViewer={isMemberViewer} mapReturnTo={mapReturnTo} directoryReturnTo={directoryReturnTo}
           ownedLinks={isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : []} tiles={tiles}
           onEdit={multiplayer.canUseGmTools ? editor.open : null} isOpeningEditor={editor.isOpening}
           onConvertToConfederation={canConvert ? () => setConvertOpen(true) : null} />
