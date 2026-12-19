@@ -115,7 +115,7 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
         <div className="map-unit-orders">
           {orders.map((type) => (
             <button key={type} type="button" className={pending?.type === type ? 'active' : ''}
-              disabled={units.isBusy} onClick={() => units.startOrder(type)} title={hintOf(type)}>
+              aria-pressed={pending?.type === type} disabled={units.isBusy} onClick={() => units.startOrder(type)} title={hintOf(type)}>
               {labelOf(type)}
             </button>
           ))}
