@@ -6416,6 +6416,7 @@ else samostalna igra
     P962 -> Prov962 : claimAutoSeat()
   end
 else mrezna igra ili sacuvana GM mrezna partija
+  note over Gate962, Api962 : REQ-SW-1187: najvise jedan zahtjev u letu; naredni krece poslije zavrsetka,\nbez odgovora 15 s = greska, promjena partije prekida zahtjev
   Gate962 -> Api962 : GET seats svake 4 s
   Gate962 --> P962 : ime, drzave, stanje mjesta, prisustvo, radnja
   P962 -> Api962 : Udji / Nastavi / Preuzmi mjesto (uz potvrdu)

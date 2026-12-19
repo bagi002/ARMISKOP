@@ -32,11 +32,12 @@ async function parseWarResponse(response, fallbackMessage) {
   return responseBody?.data;
 }
 
-async function requestWarApi(path, { method = 'GET', body = null, fallbackMessage }) {
+async function requestWarApi(path, { method = 'GET', body = null, signal, fallbackMessage }) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined
+    body: body ? JSON.stringify(body) : undefined,
+    signal
   });
 
   return parseWarResponse(response, fallbackMessage);

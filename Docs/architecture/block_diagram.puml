@@ -3846,6 +3846,8 @@ component "PartyEntry + PartyEntryFrame (uvijek Atlas)\nucitavanje, greska, SP z
 component "partyEntryUi + useEntryFocus\n(faza ulaza, tekst mjesta i prisustva, fokus pri prelazu)" as EntryUi962
 component "useAutoSeat (SP: zauzmi jednom, greska, ponovi;\nizgubljeno mjesto ceka odluku igraca)" as AutoSeat962
 component "usePolledRecord (spisak mjesta 4 s, cekaonica 2 s;\ngreska zadrzava posljednje stanje)" as Polled962
+component "recordPoller (REQ-SW-1187: jedan zahtjev u letu,\nrazmak poslije zavrsetka, istek 15 s, prekid)" as Poller1187
+Polled962 --> Poller1187
 Gate962 --> MpProvider228 : ownership, player, lostSeat
 Gate962 --> EntryUi962
 Gate962 --> PartyEntry962 : prije partije
