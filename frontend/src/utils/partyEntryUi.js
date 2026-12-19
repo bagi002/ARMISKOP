@@ -75,11 +75,19 @@ function describeLostSeat(lostSeat, autoSeat) {
     : `Mjesto „${lostSeat.name}“ je preuzeo drugi računar. Izaberi slobodno mjesto ili preuzmi svoje nazad.`;
 }
 
-function describePresenceCount(lobby) {
-  return `Prisutni ${lobby.presentCount} od ${lobby.total}`;
+// `isStale`: posljednje očitavanje nije uspjelo, pa je prisustvo samo posljednje poznato (REQ-SW-1188).
+function describePresenceCount(lobby, isStale = false) {
+  return `${isStale ? 'Posljednje poznato: prisutni' : 'Prisutni'} ${lobby.presentCount} od ${lobby.total}`;
 }
 
-function describeLobby(lobby) {
+function describeLobbySeat({ present }, isStale = false) {
+  if (isStale) return { label: present ? 'Posljednje poznato: na mreži' : 'Posljednje poznato: čeka se', tone: 'neutral' };
+  return present ? { label: 'Na mreži', tone: 'green' } : { label: 'Čeka se', tone: 'neutral' };
+}
+
+function describeLobby(lobby, { isStale = false, isLeaving = false } = {}) {
+  if (isLeaving) return 'Napuštaš čekaonicu…';
+  if (isStale) return lobby ? 'Ulazak u partiju čeka novu uspješnu provjeru prisustva.' : 'Prisustvo još nije poznato.';
   if (!lobby) return 'Provjeravamo ko je prisutan…';
   if (lobby.isComplete) return 'Svi igrači su prisutni. Partija počinje…';
   const missing = (lobby.seats ?? []).filter((seat) => !seat.present).map((seat) => seat.name);
@@ -98,6 +106,7 @@ export {
   buildJoinAddress,
   describeEntryError,
   describeLobby,
+  describeLobbySeat,
   describeLostSeat,
   describePresenceCount,
   describeSeat,

@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { claimSeat, releaseSeat } from '../api/simulationMultiplayerApi';
 import { writeSeat } from '../utils/multiplayerSeat';
 
+// Izlazak ne čeka vezu koja ne odgovara; mjesto se tada oslobađa istekom prisustva (REQ-SW-1188).
+const RELEASE_TIMEOUT_MS = 10000;
+
 // Zauzimanje sjedista u provideru (REQ-SW-583): izbor zauzima sjediste na backendu (aktivno tudje -> greska
 // seat_busy, pa "Preuzmi mjesto" salje force), "Promijeni igrača" ga oslobadja, a kada heartbeat javi da je drugi racunar
 // preuzeo sjediste, igrac se vraca na izbor, a `lostSeat` ({ id, name }) kaze koje je mjesto izgubio.
@@ -15,7 +18,7 @@ function useSeatActions(simulationId, { player, seatState }) {
   }, [simulationId]);
 
   const leaveSeat = useCallback(async () => {
-    if (player) await releaseSeat(simulationId, player.id).catch(() => null);
+    if (player) await releaseSeat(simulationId, player.id, { signal: AbortSignal.timeout(RELEASE_TIMEOUT_MS) }).catch(() => null);
     writeSeat(simulationId, null);
   }, [player, simulationId]);
 

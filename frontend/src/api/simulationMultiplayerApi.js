@@ -36,8 +36,8 @@ function claimSeat(simulationId, playerId, { force = false } = {}) {
   return requestWarApi(`${base(simulationId)}/seats/${playerId}/claim`, { method: 'POST', body: { force }, fallbackMessage: 'Mjesto nije zauzeto.' });
 }
 
-function releaseSeat(simulationId, playerId) {
-  return requestWarApi(`${base(simulationId)}/seats/${playerId}/claim`, { method: 'DELETE', fallbackMessage: 'Mjesto nije oslobođeno.' });
+function releaseSeat(simulationId, playerId, { signal } = {}) {
+  return requestWarApi(`${base(simulationId)}/seats/${playerId}/claim`, { method: 'DELETE', signal, fallbackMessage: 'Mjesto nije oslobođeno.' });
 }
 
 // Panel "Moja drzava" na Stabu (REQ-SW-584): otvorene stavke i ratovi drzava igraca.
