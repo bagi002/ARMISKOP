@@ -147,10 +147,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   pokazatelja sa trendom i linijom posljednjih poteza, mini mapa moje teritorije i ratovi i odnosi.
 - Ekonomija "Moje drzave" (REQ-SW-623): pokazatelji obracuna, upozorenje o manjku i cetiri teme - Tok novca (sta stize
   i sta se placa po kategoriji, prihodi i rashodi po godinama, knjiga), Budzeti (klizaci, pregled izmjena prije
-  cuvanja, prenos u modalu), Dugovi i krediti, Obaveze; konfederacija ima i temu Konfederacija.
+  cuvanja, prenos u modalu), Dugovi i krediti, Obaveze; konfederacija ima i temu Konfederacija. Pokazatelji vode
+  direktno u knjigu prihoda i rashoda, raspodjelu budžeta ili dugove i kredite.
 - Vlada "Moje drzave" (REQ-SW-624): odluke koje cekaju premijera kao kartice (ko predlaze, posljedica, rok) sa
   Prihvati / Odbij / Kontra na kartici, sema kabineta (premijer gore, ministri u redu, traka kompetencije, prazno mjesto "Imenuj";
   oznaka AI/igrac samo u GM) i resor u bocnom panelu: smjernice, vremenska linija resora i poredjenje kandidata.
+  Prečice iz pregleda kabineta premještaju fokus na odluke ili sastav vlade.
 - "Moja drzava" (REQ-SW-613): meni i Srediste vode na stranicu igraceve drzave (`/simulations/:id/states/:stateId`);
   igrac tamo vidi traku "Moja drzava" sa prekidacem izmedju svojih drzava (konfederacija / republika), "Ceka me"
   (ukljucujuci dvogodisnje zahtjeve AI republika za budzet/prava, REQ-SW-614: prihvati / odbij / kontra-doprinos),

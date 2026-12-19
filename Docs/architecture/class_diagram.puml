@@ -10969,6 +10969,10 @@ class StateMoneyFlowView623 <<React>> {
   StateFlowPanel x2, StateYearChart, StateLedgerView
 }
 class StateObligationsView623 <<React>>
+class StateTaskOverview478 <<React>>
+StateEconomyTab623 --> StateTaskOverview478
+StateGovernmentTab624 --> StateTaskOverview478
+StateEconomyTab623 --> GameTabPanels571
 StateEconomyTab623 --> StateEconomyViewUi623
 StateEconomyTab623 --> StateMoneyFlowUi623
 StateEconomyTab623 --> StateMoneyFlowView623

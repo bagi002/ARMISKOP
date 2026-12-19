@@ -11952,6 +11952,10 @@
     obligations; contributions -> confederation). Kartice DashCard dobijaju
     izgled panela igre. Podaci i API /finances se ne mijenjaju. Logika:
     stateEconomyViewUi (teme), stateMoneyFlowUi; stil state-economy.css.
+    Atlas pregled povezuje priliv i rashod s knjigom odgovarajuce vrste,
+    saldo s raspodjelom i dug s dugovima i kreditima kada je tema dostupna.
+    Precice i kartice cuvaju povratnu adresu. Clanicama u citanju ostaju
+    dozvoljene teme, a svaka kartica je povezana sa svojim panelom.
 - id: REQ-SW-624
   name: Moja drzava - Vlada (odluke premijera, kabinet, resor)
   status: In Review
@@ -11982,6 +11986,9 @@
     recentDecisions (do 30 rijesenih odluka drzave). government.css i
     government-directive.css koriste samo --ui-* tokene i boju resora iz
     podataka (--gov-color). Logika: governmentCabinetUi.
+    Atlas pregled kabineta vodi od pokazatelja do odluka ili sastava
+    vlade i premjesta tastaturni fokus na odabranu sekciju. Resor ostaje
+    nemodalna fioka, a greska akcije je vidljiva uz sadrzaj fioke.
 
 - id: REQ-SW-625
   name: Moja drzava - Narod, Gradovi, Fabrike, Vojska i Odnosi

@@ -4457,7 +4457,9 @@ participant "StateEconomyTab" as E623
 participant "Backend" as B623
 P623 -> E623 : ?tab=economy[&view=...]
 E623 -> E623 : resolveEconomyView (stari kljucevi -> nove teme)
-E623 --> P623 : pokazatelji, banner manjka, tema
+E623 --> P623 : Atlas pokazatelji uz precice, manjak, aktivni panel teme
+P623 -> E623 : Iz pokazatelja otvori knjigu, budzete ili dugove
+E623 -> E623 : Zadrzi ostale parametre i otvori odabrani prikaz
 P623 -> E623 : Budzeti: pomjeri klizac
 E623 --> P623 : "Sta se mijenja pri cuvanju"
 P623 -> B623 : PUT budget-shares / POST transfer (modal)
@@ -4470,7 +4472,9 @@ participant "StateGovernmentTab" as G624
 participant "Backend" as B624
 P624 -> G624 : ?tab=government
 G624 -> B624 : GET /government (posts, pendingDecisions, recentDecisions)
-G624 --> P624 : pokazatelji, kartice odluka (predlagac, posljedica, rok), kabinet
+G624 --> P624 : Atlas pokazatelji, kartice odluka i kabinet
+P624 -> G624 : Precica iz pokazatelja
+G624 --> P624 : Fokus na odlukama ili kabinetu
 P624 -> G624 : Prihvati / Odbij / Kontra na kartici
 G624 -> B624 : POST pending-decisions/:id/confirm|reject (kontra: contributionPercent)
 B624 --> G624 : reload vlade
