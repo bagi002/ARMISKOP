@@ -13571,4 +13571,61 @@ BattleRoomHeader627 --> WarScreenUi958
 SimulationWarDetailView --> WarDetailModals958 : izdvojeni modali
 PeaceNegotiationPanel609 --> PeaceNegotiationUi958
 
+' REQ-SW-960: biblioteka sacuvanih partija i katalog scenarija u rasporedu lista-pregled (#481)
+class LibraryLayout960 <<React>> {
+  +id, title, intro, onBack, headAction, list, detail : spisak lijevo, GamePanel main desno
+}
+class LibraryList960 <<React>> {
+  +items, selectedIndex, onSelect, onActivate, renderItem : klik bira, Enter/dvoklik otvara
+}
+class LibraryPreview960 <<React>> {
+  +mapId, version, caption, ribbon, neutralTitle : karta (MapPreview) ili neutralan pregled
+}
+class SavedGameDetail960 <<React>>
+class ScenarioDetail960 <<React>>
+class LibraryFacts960 <<React>>
+class LibraryUi960 <<module>> {
+  +resolveEntryRole(entry), buildSavedGameFacts(entry)
+  +findScenarioForGame(entry, catalog) : mapa po imenu ili id-u
+  +resolveScenarioStatus(map) : ready | soon | blocked
+  +resolveScenarioActions(map) : startPath (?map=), canEdit, canDelete
+  +buildScenarioFacts(map), sourceLabel(map), PREVIEW_DELAY_MS
+}
+class UseSavedGames960 <<hook>> {
+  +simulations, catalog, error, isLoading, reload(), remove(id)
+}
+class UseScenarioCatalog960 <<hook>> {
+  +maps, error, isLoading, isBusy, reload(), duplicate(map), remove(map)
+}
+class UseSettledValue960 <<hook>> {
+  +useSettledValue(value, delayMs) : karta tek kad se izbor zadrzi
+}
+class UseDeleteKey960 <<hook>> {
+  +useDeleteKey(target, {hasOpenDialog, onRequest})
+}
+LoadGameScreen584 --> LibraryLayout960
+LoadGameScreen584 --> LibraryList960
+LoadGameScreen584 --> SavedGameDetail960
+LoadGameScreen584 --> UseSavedGames960
+LoadGameScreen584 --> UseDeleteKey960
+LoadGameScreen584 --> UseMenuKeyboard569
+MapsScreen578 --> LibraryLayout960
+MapsScreen578 --> LibraryList960
+MapsScreen578 --> ScenarioDetail960
+MapsScreen578 --> UseScenarioCatalog960
+MapsScreen578 --> UseDeleteKey960
+SavedGameDetail960 --> LibraryPreview960
+SavedGameDetail960 --> LibraryFacts960
+SavedGameDetail960 --> LibraryUi960
+ScenarioDetail960 --> LibraryPreview960
+ScenarioDetail960 --> LibraryFacts960
+ScenarioDetail960 --> LibraryUi960
+LibraryPreview960 --> UseSettledValue960
+LibraryPreview960 --> MapPreview578
+LibraryUi960 --> MapCatalogUi578
+UseSavedGames960 --> LoadGameUi584
+UseSavedGames960 ..> SimulationsApi : fetchSimulations(), deleteSimulation(id)
+UseSavedGames960 ..> MapController578 : GET /api/maps (poslije spiska)
+UseScenarioCatalog960 ..> MapController578 : GET /api/maps, duplicate, delete
+
 @enduml

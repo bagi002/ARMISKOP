@@ -31,9 +31,9 @@ test('lista partija: najskorije igrana prva, sva cetiri moda i "Nastavi kao" za 
   assert.equal(entries[0].mapLabel, 'Balkan 1950');
   assert.equal(entries[1].continueAs.name, 'Ceca');
   // GM nema sjedista, pa zapamceni broj ne pravi "Nastavi kao".
-  assert.equal(entries[2].actionLabel, 'Ucitaj');
+  assert.equal(entries[2].actionLabel, 'Uđi u partiju');
   assert.equal(entries[2].mapLabel, 'Sopstvena mapa');
-  assert.equal(entries[3].actionLabel, 'Ucitaj');
+  assert.equal(entries[3].actionLabel, 'Uđi u partiju');
   assert.equal(entries[1].dateLabel, 'Jul 298');
 });
 

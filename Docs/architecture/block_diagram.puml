@@ -3798,4 +3798,14 @@ WarPages958 --> Peace958
 component "mapReturnContext" as MapReturn958
 WarScreenUi958 ..> MapReturn958 : resolveMapReturnPath (#456)
 
+' REQ-SW-960: biblioteka sacuvanih partija i katalog scenarija u rasporedu lista-pregled (#481)
+component "LibraryLayout + LibraryList + LibraryPreview\n(spisak lijevo, glavni panel desno; Enter/dvoklik otvara,\nDelete + potvrda, Esc u meni; karta samo za izabranu stavku)" as Library960
+component "SavedGameDetail / ScenarioDetail\n(naziv, mod, datum, uloga / izvor, drzave, igraci;\nNastavi / Uđi u partiju; Pokreni -> ?map=; Uredi u editoru)" as LibraryDetail960
+component "libraryUi + useSavedGames + useScenarioCatalog\n+ useSettledValue + useDeleteKey" as LibraryUi960
+LoadGame584 --> Library960
+HomePage569 --> Library960 : Ucitaj partiju / Scenariji
+Library960 --> LibraryDetail960
+LibraryDetail960 --> LibraryUi960
+LibraryUi960 --> DB : GET /simulations, GET /maps, GET /maps/:id
+
 @enduml

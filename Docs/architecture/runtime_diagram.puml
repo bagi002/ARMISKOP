@@ -6301,4 +6301,35 @@ P958 -> War958 : Ponudi mir (?peace=1) -> mirovni sporazum
 P958 -> Battle958 : Nazad na mapu
 Battle958 --> P958 : /map?selection=... (resolveMapReturnPath, #456)
 
+' REQ-SW-960: biblioteka sacuvanih partija i katalog scenarija u rasporedu lista-pregled (#481)
+User -> HomePage: "Ucitaj partiju" (ili /simulations)
+HomePage -> ApiClient: fetchSimulations()
+ApiClient -> Backend: GET /api/simulations
+Backend --> HomePage: partije (mod, mapName, potez, datum, players, lastPlayedAt)
+HomePage -> ApiClient: fetchMapCatalog() (poslije spiska; pad -> neutralan pregled)
+HomePage --> User: spisak SP/MP/GM lijevo, izabrana partija desno (naziv, mod, datum, uloga)
+User -> HomePage: strelice biraju stavku
+HomePage -> HomePage: useSettledValue(mapId, ~220 ms)
+HomePage -> ApiClient: fetchMapTemplate(id) samo za izabranu stavku -> worker rasporeda
+HomePage --> User: karta scenarija ili neutralan pregled / "Pregled karte nije dostupan"
+alt Enter / Nastavi / Uđi u partiju
+  HomePage -> Router: /simulations/:id (postojeci tok, izbor igraca u partiji)
+else Delete / Obrisi partiju
+  HomePage --> User: ConfirmDialog
+  User -> HomePage: potvrda
+  HomePage -> ApiClient: deleteSimulation(id)
+else Esc
+  HomePage --> User: glavni meni
+end
+User -> HomePage: "Scenariji" (ili /maps)
+HomePage -> ApiClient: fetchMapCatalog()
+HomePage --> User: spisak scenarija i mojih mapa, izabrani scenarij desno
+alt scenarij spreman: Enter / Pokreni
+  HomePage -> Router: /simulations/new?map=<id> (carobnjak sa odabranom mapom)
+else u pripremi ili startProblem
+  HomePage --> User: Pokreni neaktivno + razlog
+else Nova mapa / Uredi / Uredi kao novu
+  HomePage -> Router: /maps/new ili /maps/:id/edit
+end
+
 @enduml

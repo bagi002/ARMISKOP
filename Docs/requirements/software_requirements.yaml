@@ -10982,7 +10982,8 @@
     pendingDecisions, peaceOffers } samo za drzave igraca. U GM partiji
     (bez sjedista) isti endpoint vraca prazan sazetak (200), a bez izabranog
     igraca u partiji sa sjedistima vraca 403. Frontend zove endpoint samo kada
-    je sjediste zapamceno (X-Player-Id).
+    je sjediste zapamceno (X-Player-Id). Raspored lista–pregled biblioteke, natpise radnji ("Nastavi",
+    "Uđi u partiju") i ulogu u pregledu uređuje REQ-SW-960.
 
 - id: REQ-SW-585
   name: Editor mapa kao zasebna sekcija (moje mape)
@@ -11453,6 +11454,9 @@
     scenario vraća na izbor s porukom.
     Korisnicke mape, postojeci snimci i programski pristup sablonima
     mogu se koristiti kao i prije.
+    Katalog "Scenariji" u rasporedu lista–pregled (REQ-SW-960): CTA se zove
+    "Pokreni", nedostupni scenariji se mogu izabrati (radnja je neaktivna, uz
+    razlog), a u čarobnjaku se pločice i dalje preskaču.
 
 - id: REQ-SW-606
   name: Scenario mape (pocetne vojske, odnosi i sporazumi)
@@ -17160,3 +17164,39 @@
     Pločice menija (.mm-tile) više nemaju zasječen ugao (clip-path): miran okvir --ui-line i površina
     --ui-surface, izabrana --ui-selection i --ui-surface-selected. Boje samo kroz --ui-* tokene; tekst menija,
     podešavanja i menija pauze ima dijakritike. Rute, data-tour ciljevi i ovlašćenja SP/MP/GM se ne mijenjaju.
+
+- id: REQ-SW-960
+  name: Biblioteka sačuvanih partija i katalog scenarija u rasporedu lista–pregled
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #481 (epik #466). Dopuna REQ-SW-584 (ekran "Učitaj partiju"), REQ-SW-578, REQ-SW-585 i REQ-SW-605
+    (katalog "Scenariji") za varijantu Atlas; kod razlike važi ovaj zahtjev. Oba ekrana glavnog menija imaju isti
+    raspored (LibraryLayout): zaglavlje sa "‹ Nazad", naslovom i kratkim opisom, spisak lijevo i jedan glavni panel
+    (GamePanel main) desno sa izabranom stavkom. Na ekranima biblioteke naslov ARMISKOP je sveden u jedan red.
+    Biblioteka: SP, obična MP i sačuvane GM partije su na istom spisku (posljednje igrane na vrhu), svaka sa imenom
+    (dugo ime se skraćuje, puno je u title i u pregledu), oznakom moda (Chip u boji moda), potezom, datumom i
+    vremenom igranja. Pregled izabrane partije prikazuje kartu ili neutralan pregled iste veličine, naziv, mod,
+    mapu, potez, datum, broj država, ulogu kad je poznata ("Igrač <ime>" za SP i MP sa zapamćenim sjedištem,
+    "Igrača biraš pri ulasku" za MP bez sjedišta, "Game master · sve države" u GM-u) i igrače MP partije. Karta je
+    početna karta scenarija: partija pamti samo ime mape (mapName), pa se ona traži u katalogu GET /api/maps po
+    imenu ili id-u; bez pogotka (obrisana moja mapa, stari zapis) pregled je neutralan sa imenom mape. Glavna
+    radnja vodi u postojeći tok /simulations/:id: "Nastavi" (SP), "Nastavi kao <igrač>" (zapamćeno sjedište) ili
+    "Uđi u partiju" (MP bez sjedišta i GM; izbor igrača ostaje u partiji). GM partije imaju napomenu da je razvoj
+    GM modova pauziran, a otvaraju se kao i ranije. "Obriši partiju" je odvojena radnja sa potvrdom
+    (ConfirmDialog). Katalog "Scenariji": ugrađeni scenariji i moje mape na spisku (izvor "Ugrađena"/"Moja" i broj
+    država, oznake "Uskoro" i "Ne može u partiju"); pregled sa kartom (nedostupan scenarij je posivljen sa
+    oznakom "Uskoro"), opisom, brojem država i teritorija, igračima, početnom godinom i veličinom. "Pokreni" otvara
+    čarobnjak nove igre sa odabranom mapom (/simulations/new?map=<id>); scenarij u pripremi ili sa problemom
+    šablona (startProblem) ima neaktivno "Pokreni" i razlog u tekstu. Editor mapa ostaje dostupan iz kataloga
+    ("Nova mapa" u zaglavlju, "Uredi" / "Uredi kao novu" uz izabranu mapu), kao i "Dupliraj" i "Obriši mapu" (samo
+    moja, uz potvrdu). Nedostupni scenariji se mogu izabrati da bi se vidio razlog. Kada šablon mape ne stigne ili
+    nema podataka za crtanje, pregled kaže "Pregled karte nije dostupan" umjesto beskonačnog učitavanja (i u
+    čarobnjaku). Tastatura: strelice (i W/S) biraju stavku, Enter ili dvoklik otvara (partiju, odnosno čarobnjak),
+    Delete traži potvrdu brisanja izabrane partije ili moje mape, Esc vraća u glavni meni (ne dok je potvrda
+    otvorena). Učitavanje, greška sa "Pokušaj ponovo" i prazno stanje ("Još nema sačuvanih partija" sa "Nova
+    igra"; prazan katalog sa "Nova mapa") idu kroz ViewState. Brzina: karta pregleda (šablon i raspored u
+    workeru) se traži samo za izabranu stavku i tek kad se izbor zadrži (oko 220 ms), a katalog za kartu
+    biblioteke se traži poslije spiska partija i njegov pad ne smeta biblioteci. Bez novog API-ja i izmjena
+    backenda. Boje samo kroz --ui-* tokene (političke boje karte ostaju iz scenarija), tekst ovih ekrana ima
+    dijakritike. Rute /simulations i /maps, /maps/new i /maps/:id/edit se ne mijenjaju.

@@ -13,10 +13,10 @@ test('opisi plocica mape', () => {
   assert.match(formatMapSize(135000), /^Mala/);
   assert.match(formatMapSize(350000), /^Srednja/);
   assert.match(formatMapSize(600000), /^Velika/);
-  assert.equal(formatPlayers({ min: 2, max: 5 }), '2–5 igraca');
-  assert.equal(formatPlayers({ min: 1, max: 1 }), '1 igrac');
-  assert.equal(formatStateCount({ stateCount: 5, territoryCount: 6 }), '5 drzava (6 teritorija)');
-  assert.equal(formatStateCount({ stateCount: 3, territoryCount: 3 }), '3 drzava');
+  assert.equal(formatPlayers({ min: 2, max: 5 }), '2–5 igrača');
+  assert.equal(formatPlayers({ min: 1, max: 1 }), '1 igrač');
+  assert.equal(formatStateCount({ stateCount: 5, territoryCount: 6 }), '5 država (6 teritorija)');
+  assert.equal(formatStateCount({ stateCount: 3, territoryCount: 3 }), '3 država');
 });
 
 test('pregled koristi kljuceve rasporeda i boje kao kreiranje partije', () => {
