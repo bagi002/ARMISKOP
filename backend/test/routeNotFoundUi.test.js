@@ -25,7 +25,7 @@ test('nepoznat ekran u partiji ostaje na adresi i vodi u Središte iste partije'
   assert.equal(view.location.pathname, '/simulations/12/vojskee');
   assert.match(view.container.textContent, /Ova stranica ne postoji/);
   assert.match(view.container.textContent, /„\/simulations\/12\/vojskee“ ne vodi ni na jedan ekran ove partije/);
-  assert.equal(view.container.querySelector('[role="status"]') !== null, true);
+  assert.ok(view.container.querySelector('[role="status"]') !== null);
   await click(findButton(view.container, 'Nazad na Središte'));
   assert.equal(view.location.pathname, '/simulations/12');
   assert.match(view.container.textContent, /Središte partije/);
@@ -36,7 +36,7 @@ test('nepoznata adresa izvan partije nudi glavni meni', async (t) => {
   t.after(() => view.unmount());
   assert.equal(view.location.pathname, '/nesto/staro');
   assert.match(view.container.textContent, /ne vodi ni na jedan ekran igre/);
-  assert.equal(findButton(view.container, 'Nazad na Središte'), null);
+  assert.ok(findButton(view.container, 'Nazad na Središte') === null);
   await click(findButton(view.container, 'Glavni meni'));
   assert.equal(view.location.pathname, '/');
 });
