@@ -17660,6 +17660,22 @@
     raspored izračuna i izlazi bez potvrde, a izmjena unesena prije prvog računanja rasporeda ostaje nesačuvana. Položaji
     koje dopuni generator nisu izmjena. Rutiranje aplikacije (BrowserRouter) se ne mijenja.
 
+- id: REQ-SW-1202
+  name: Unos tokom čuvanja u editoru mapa se ne gubi
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #575. Dopuna REQ-SW-585 i REQ-SW-1061. Uređivanje je dozvoljeno i dok čuvanje traje, za novu mapu, "Sačuvaj kao
+    novu", ugrađenu osnovu i postojeću mapu. Sačuvano je samo ono što je poslato; kasniji unos ostaje u editoru kao
+    nesačuvana izmjena, a poruka o uspjehu tada dodaje "Izmjene unesene dok je čuvanje trajalo još nisu sačuvane
+    (Ctrl+S).". Kad nova mapa ili kopija dobije svoj ID, adresa prelazi na /maps/:mapId/edit zamjenom istog unosa
+    historije, bez ponovnog montiranja editora i bez učitavanja mape: ostaju unos, korak, fokus, poruka i istorija
+    poništavanja, potvrda izlaza (REQ-SW-1201) se ne otvara, a sljedeće "Sačuvaj" mijenja tu mapu (PUT). Kopija
+    preuzima ime "<ime> (izmjena)", osim ako je igrač u međuvremenu promijenio ime. Neuspješan zahtjev ostavlja sav unos
+    i otvorenu mapu. Dok zahtjev traje drugi se ne šalje. Ako igrač potvrdi izlaz dok čuvanje traje, kasni odgovor ga ne
+    vraća u editor. Sadržaj mape se ne drži u historiji pregledača, pa osvježena stranica čita posljednju sačuvanu
+    verziju sa servera. Backend i format sačuvane mape se ne mijenjaju.
+
 - id: REQ-SW-1100
   name: Izdvajanja za vojsku — prethodna završena godina
   status: In Review

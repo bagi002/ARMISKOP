@@ -6558,6 +6558,18 @@ else nesačuvane izmjene
     EditorPlayer1060 -> Exit1201 : confirmExit -> history.go(traženi korak)
   end
 end
+== REQ-SW-1202: unos dok čuvanje traje (#575) ==
+EditorPlayer1060 -> Save1061 : Sačuvaj / Sačuvaj kao novu
+Save1061 -> Api1060 : POST/PUT (nacrt u trenutku slanja)
+EditorPlayer1060 -> Workspace1060 : nastavlja unos
+alt uspjeh
+  Api1060 --> Save1061 : mapa
+  Save1061 -> Workspace1060 : markSaved(poslato); kasniji unos ostaje nesačuvan
+  Save1061 -> Workspace1060 : nova mapa: navigate(/maps/:id/edit, replace, editorSession)\nisti editor, bez učitavanja i bez potvrde izlaza
+  Save1061 --> EditorPlayer1060 : "Mapa „…“ je sačuvana." (+ napomena o kasnijem unosu)
+else greška
+  Save1061 --> EditorPlayer1060 : upozorenje, sav unos ostaje
+end
 
 newpage Izdvajanja za vojsku prethodne godine (#526, REQ-SW-1100..1105)
 actor "Igrač" as Player526

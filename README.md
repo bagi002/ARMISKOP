@@ -173,6 +173,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   pokazuje prvu prepreku i dugme koje vodi na korak ili polje gdje se ispravlja. Esc u polju samo skida fokus.
   Izlazak sa nesačuvanim izmjenama, brisanje popunjene države i vraćanje generatora traže potvrdu.
   Potvrdu za nesačuvane izmjene traže i Nazad i Naprijed pregledača (REQ-SW-1201).
+  Uređivati se može i dok čuvanje traje: kasniji unos ostaje kao nesačuvana izmjena, a poruka to kaže (REQ-SW-1202).
 - Ucitaj partiju i Srediste (REQ-SW-584, REQ-SW-600): "Ucitaj partiju" je ekran glavnog menija (strelice, Enter
   ucitava, Delete brise uz potvrdu; "Nastavi kao <igrac>" kada ovaj racunar ima zapamceno sjediste), sortiran po
   posljednjem potezu; pocetna partije je "Srediste".

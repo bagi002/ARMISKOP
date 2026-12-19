@@ -16,7 +16,7 @@ import MapEditorTopBar from './MapEditorTopBar';
 // Editor mapa preko cijelog ekrana u Atlasu (REQ-SW-585, REQ-SW-1060): gore naslov, status i čuvanje, lijevo
 // alatna traka koraka, u sredini platno sa naslovom koraka, desno svojstva. Izlaz sa nesačuvanim izmjenama traži potvrdu,
 // i kad ga pokrene Nazad ili Naprijed pregledača (REQ-SW-1201).
-function MapEditorWorkspace({ mapId, initial, basedOn = null }) {
+function MapEditorWorkspace({ mapId, sessionKey, initial, basedOn = null }) {
   const navigate = useNavigate();
   const [stepKey, setStepKey] = useState('states');
   const draft = useMapDraft(initial, { stepKey });
@@ -39,7 +39,7 @@ function MapEditorWorkspace({ mapId, initial, basedOn = null }) {
     if (target === 'name' || target === 'startYear') focusField(target);
   }, [focusField]);
 
-  const saving = useMapEditorSave({ draft, mapId, obstacle, onBlocked });
+  const saving = useMapEditorSave({ draft, mapId, sessionKey, obstacle, onBlocked });
   const leave = useCallback(() => navigate('/maps'), [navigate]);
   const { isExitOpen, requestExit, confirmExit, cancelExit } = useMapExitGuard({ isDirty: draft.isDirty, onLeave: leave });
   useMapEditorKeys({ save: saving.save, requestExit, isDirty: draft.isDirty });
