@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { React, click, findButton, holdFetch, loadFrontendModule, mount, press } from './frontendDomHarness.js';
+import { React, assertSameNode, click, findButton, holdFetch, loadFrontendModule, mount, press } from './frontendDomHarness.js';
 
 // REQ-SW-1186 (#559): potvrda brisanja zaustavlja prečice biblioteke, a fokus se po zatvaranju vraća na pravo mjesto.
 
@@ -56,7 +56,7 @@ for (const config of SCREENS) {
     for (const key of ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'w', 'W', 's', 'S', 'Delete']) {
       await press(key);
       assert.equal(library.selected(), 'Druga', key);
-      assert.equal(document.activeElement, confirmButton, key);
+      assertSameNode(document.activeElement, confirmButton, key);
       assert.match(library.dialog().textContent, /„Druga“/, key);
     }
     // Enter van dugmeta (fokus na body) ne smije otvoriti stavku ispod potvrde.
@@ -67,7 +67,7 @@ for (const config of SCREENS) {
     // Tab kruži u potvrdi: sa posljednje kontrole na prvu.
     await press('Tab');
     assert.ok(library.dialog().contains(document.activeElement));
-    assert.notEqual(document.activeElement, confirmButton);
+    assert.ok(document.activeElement !== confirmButton);
     await press('Escape');
     assert.equal(library.dialog(), null);
     assert.equal(library.backs(), 0, 'Esc zatvara samo potvrdu');
@@ -84,7 +84,7 @@ for (const config of SCREENS) {
     await click(launcher);
     await click(findButton(library.dialog(), 'Odustani'));
     assert.equal(library.dialog(), null);
-    assert.equal(document.activeElement, launcher);
+    assertSameNode(document.activeElement, launcher);
   });
 
   test(`${config.title}: poslije brisanja fokus ide na susjedni red, a iz praznog spiska na njegovu radnju`, async (t) => {
@@ -114,7 +114,7 @@ for (const config of SCREENS) {
     await library.answer('DELETE', config.id('Prva'), { message: 'Brisanje nije uspjelo' }, 500);
     assert.match(library.view.container.textContent, /Brisanje nije uspjelo/);
     assert.equal(library.selected(), 'Prva');
-    assert.equal(document.activeElement, launcher);
+    assertSameNode(document.activeElement, launcher);
   });
 }
 
