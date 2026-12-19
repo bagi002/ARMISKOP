@@ -62,7 +62,8 @@ function CreationWizard({ queryMode, mapId }) {
       <MenuBackdrop />
       <div className="ng-layout">
         <header className="mm-screen-head ng-head">
-          <button type="button" className="mm-back" onClick={actions.back}>‹ {wizard.stepIndex === 0 ? 'Glavni meni' : 'Nazad'}</button>
+          <button type="button" className="mm-back" onClick={actions.back} disabled={wizard.isSaving}
+            title={wizard.isSaving ? 'Partija se kreira; povratak nije moguć dok se ne završi.' : undefined}>‹ {wizard.stepIndex === 0 ? 'Glavni meni' : 'Nazad'}</button>
           <span className="ng-step-label">{formatStepLabel(wizard.stepIndex)}</span>
           <h2>{resolveStepTitle(step.key, wizard.mode)}</h2>
           <ol className="ng-step-track" aria-label="Koraci">

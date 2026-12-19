@@ -6453,7 +6453,13 @@ else ispravno
   CreatePage --> User: Pregled: naziv, pocetna godina, nacin igre, scenarij, dodjela
   User -> CreatePage: Kreiraj partiju (busy)
   CreatePage -> ApiClient: createSimulationFromMap(payload) -> POST /api/simulations
-  CreatePage -> Router: /simulations/:id
+  User -> CreatePage: Esc / Nazad dok zahtjev traje
+  CreatePage --> User: bez povratka, Nazad onemogucen (REQ-SW-1210)
+  alt uspjeh
+    CreatePage -> Router: /simulations/:id (ne ako je igrac napustio carobnjak)
+  else greska
+    CreatePage --> User: greska, povratak ponovo moguc
+  end
 end
 
 

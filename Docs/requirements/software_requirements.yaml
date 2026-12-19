@@ -17523,6 +17523,17 @@
     ostaje upotrebljiv. Ulaz iz kataloga (?map=) nije izbor na ovom koraku: njegovo učitavanje ostaje važeće i kad se
     igrač vrati na način igre. Bez izmjena API-ja i backenda.
 
+- id: REQ-SW-1210
+  name: Povratak je onemogućen dok se nova partija kreira
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #583 (dopuna REQ-SW-579 i REQ-SW-961). Kreiranje partije se ne može opozvati, pa dok zahtjev "Kreiraj partiju"
+    traje (dugme "Kreiranje…") dugme "‹ Nazad" je onemogućeno uz objašnjenje "Partija se kreira; povratak nije moguć dok
+    se ne završi.", a Esc ne vraća korak. Uspjeh vodi u novu partiju (/simulations/:id). Neuspjeh prikazuje grešku i
+    vraća mogućnost povratka. Ako igrač ipak napusti čarobnjak (npr. Nazad pregledača), kasni odgovor ga ne prebacuje
+    u partiju. Bez izmjena API-ja i backenda.
+
 - id: REQ-SW-1020
   name: Legenda Nacionalnosti prikazuje površinu u km²
   status: In Review
