@@ -42,7 +42,7 @@ test('desni panel ima jasan slijed: učitavanje, greška, prva partija, samo GM,
   const ready = resolveMenuBriefing({ isLoading: false, simulation: SP, totalCount: 1 }, { now: NOW });
   assert.equal(ready.kind, 'ready');
   assert.equal(ready.entry.name, 'Balkan 1950');
-  assert.equal(ready.entry.mode.title, 'Single player');
+  assert.equal(ready.entry.mode.title, 'Samostalna igra');
   assert.deepEqual(ready.facts.map((fact) => fact.value), [12, 'Mart 1951', 6]);
   assert.equal(ready.seatNote, null);
   assert.equal(ready.playedNote, 'igrano prije 30 min');
@@ -95,7 +95,7 @@ test('meni iscrtava sekundarni red u istom navu, a pregled pravo ime, mod i pote
   const ready = renderInRouter(React.createElement(LastGameBriefing, { state: { isLoading: false, simulation: SP, totalCount: 1 }, onNewGame() {}, onOpenLibrary() {} }));
   assert.match(ready, /ui-main-panel/);
   assert.match(ready, /Balkan 1950/);
-  assert.match(ready, /Single player/);
+  assert.match(ready, /Samostalna igra/);
   assert.match(ready, /href="\/simulations\/4"/);
   const failed = renderInRouter(React.createElement(LastGameBriefing, { state: { isLoading: false, error: 'pad', reload() {} }, onNewGame() {}, onOpenLibrary() {} }));
   assert.match(failed, /Pokušaj ponovo/);

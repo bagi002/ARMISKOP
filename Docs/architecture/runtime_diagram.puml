@@ -6332,4 +6332,26 @@ else Nova mapa / Uredi / Uredi kao novu
   HomePage -> Router: /maps/new ili /maps/:id/edit
 end
 
+
+' REQ-SW-961: carobnjak nove igre za samostalni i mrezni tok u Atlasu (#479)
+User -> Router: Nova igra (meni, ?mode=) ili Pokreni iz kataloga (?map=)
+alt ?mode= pauziran GM ili nepoznat
+  Router --> User: korak "Nacin igre" + poruka (pauziran / ne postoji), bez tihog GM-a
+end
+User -> CreatePage: Samostalna igra / Mrezna igra (GM i GM multiplayer: Uskoro)
+CreatePage -> ApiClient: fetchMapCatalog() (korak "Scenarij", preskace se uz ?map=)
+User -> CreatePage: izbor scenarija (lista-pregled)
+CreatePage -> ApiClient: fetchMapTemplate(id) (isti scenarij se ne ucitava ponovo)
+CreatePage -> CreatePage: applyScenario: prenos drzave po imenu, notice ako raniji izbor ne vazi
+CreatePage --> User: "Izaberi drzavu koju ces voditi" (SP) / "Dodijeli drzave igracima" (MP)
+User -> CreatePage: Dalje
+alt neispravno (ime igraca, dodjela, godina)
+  CreatePage --> User: greska uz polje (FormField), fokus na prvo neispravno polje
+else ispravno
+  CreatePage --> User: Pregled: naziv, pocetna godina, nacin igre, scenarij, dodjela
+  User -> CreatePage: Kreiraj partiju (busy)
+  CreatePage -> ApiClient: createSimulationFromMap(payload) -> POST /api/simulations
+  CreatePage -> Router: /simulations/:id
+end
+
 @enduml

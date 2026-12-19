@@ -5,7 +5,7 @@ const MAX_PLAYERS = 8;
 const PLAYER_COLORS = ['#4f8cff', '#e5534b', '#57ab5a', '#d29922', '#a371f7', '#39c5cf', '#db61a2', '#c69026'];
 
 function createPlayerDraft(index) {
-  return { name: `Igrac ${index + 1}`, color: PLAYER_COLORS[index % PLAYER_COLORS.length] };
+  return { name: `Igrač ${index + 1}`, color: PLAYER_COLORS[index % PLAYER_COLORS.length] };
 }
 
 function createInitialPlayers() {

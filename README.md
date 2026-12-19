@@ -20,7 +20,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   tekst dodatnih odredbi čuva se u istoriji pregovora.
 - Pocetna stranica je **glavni meni igre** (REQ-SW-569, REQ-SW-959) preko cijelog ekrana, sa mirnom kartom u pozadini:
   **Nastavi** nudi posljednju otvorenu SP ili običnu MP partiju, odnosno najnoviju dostupnu partiju tih modova.
-  **Nova igra** nudi Single player i Multiplayer (Beta). GM i GM multiplayer prikazani su kao „Uskoro“
+  **Nova igra** nudi Samostalnu i Mrežnu igru (Beta). GM i GM multiplayer prikazani su kao „Uskoro“
   i privremeno nedostupni pri kreiranju. Prethodno sačuvane GM partije otvaraju se kroz **Učitaj partiju**
   i ne mijenjaju izbor za **Nastavi**. Ispod glavnih radnji je mirniji red **Scenariji**, **Editor mapa** i
   **Podešavanja** (tema Standardna/Roza i **Kretanje: Puno/Smanjeno**, pamti se i važi u cijeloj igri).
@@ -32,6 +32,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ulogu, a „Nastavi“ / „Uđi u partiju“ otvara partiju. U katalogu „Pokreni“ otvara čarobnjak sa tom mapom, nedostupan
   scenarij kaže zašto, a „Nova mapa“ i „Uredi“ vode u editor. Strelice biraju, Enter otvara, Del briše uz potvrdu,
   Esc vraća u meni.
+- **Čarobnjak nove igre** (REQ-SW-961): Način igre → Scenarij → Države → Pregled. „Samostalna igra“ bira jednu
+  državu, „Mrežna igra“ uređuje igrače i dodjeljuje im države; GM modovi su „Uskoro“, a pauziran ili nepoznat
+  `?mode=` ostaje na izboru uz poruku. Povratak kroz korake čuva unos; promjena scenarija prenosi državu po imenu
+  ili kaže zašto raniji izbor više ne važi. Pregled prikazuje naziv, početnu godinu i dodjelu kao u zahtjevu, a
+  greška fokusira prvo neispravno polje.
 - **Varijante Atlas i Štab** (REQ-SW-951): vojske, ratovi, bitke i vojni market koriste maslinasti Štab, a svi ostali
   ekrani zelenoplavi Atlas; na mapi su u Štabu samo vojni dijelovi. Teme Standardna i Roza rade u obje varijante. Fontovi Source Serif 4 i Source Sans 3 su
   u `frontend/src/assets/fonts` (OFL licence uz njih), pa igra ispravno prikazuje slova i bez interneta.

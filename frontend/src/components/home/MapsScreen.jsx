@@ -3,27 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import useDeleteKey from '../../hooks/useDeleteKey';
 import useMenuKeyboard from '../../hooks/useMenuKeyboard';
 import useScenarioCatalog from '../../hooks/useScenarioCatalog';
-import { formatStateCount } from '../../utils/mapCatalogUi';
-import { resolveScenarioActions, resolveScenarioStatus, sourceLabel } from '../../utils/libraryUi';
-import { Chip, ConfirmDialog, GameButton, ViewState } from '../ui';
+import { resolveScenarioActions, resolveScenarioStatus } from '../../utils/libraryUi';
+import { ConfirmDialog, GameButton, ViewState } from '../ui';
 import LibraryLayout from './LibraryLayout';
 import LibraryList from './LibraryList';
 import ScenarioDetail from './ScenarioDetail';
+import ScenarioRow from './ScenarioRow';
 
 const NO_MAPS = Object.freeze([]);
-
-function ScenarioRow({ map }) {
-  const status = resolveScenarioStatus(map);
-  return (
-    <>
-      <span className="mm-library-row">
-        <span className="mm-library-name" title={map.name}>{map.name}</span>
-        {status.label ? <Chip tone={status.kind === 'blocked' ? 'red' : 'neutral'}>{status.label}</Chip> : null}
-      </span>
-      <span className="mm-library-meta">{sourceLabel(map)} · {formatStateCount(map)}</span>
-    </>
-  );
-}
 
 // Katalog "Scenariji" glavnog menija (REQ-SW-578, REQ-SW-585, REQ-SW-605, REQ-SW-960): spisak lijevo, izabrani
 // scenarij desno. Enter / "Pokreni" otvara čarobnjak sa ovom mapom; editor mapa ("Nova mapa", "Uredi") ostaje ovdje.

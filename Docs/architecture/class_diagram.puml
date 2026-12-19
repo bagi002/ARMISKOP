@@ -13628,4 +13628,40 @@ UseSavedGames960 ..> SimulationsApi : fetchSimulations(), deleteSimulation(id)
 UseSavedGames960 ..> MapController578 : GET /api/maps (poslije spiska)
 UseScenarioCatalog960 ..> MapController578 : GET /api/maps, duplicate, delete
 
+
+' REQ-SW-961: carobnjak nove igre za samostalni i mrezni tok u Atlasu (#479)
+class NewGameWizardState961 <<module>> {
+  +applyModeChoice(current, mode) : isti mod cuva unos, drugi vraca dodjelu uz notice
+  +applyScenario(current, template) : isti scenarij cuva unos; prenos dodjele po imenu drzave + notice
+  +fitPlayersToMode(players, mode), initialPlayers(mode), applyConfederationExclusive(...)
+  +describeWizardProblem(stepKey, wizard) : {message, field}
+  +isInlineField(field), fieldElementId(field)
+}
+class NewGameSummaryUi961 <<module>> {
+  +buildWizardSummary(wizard) : modeTitle, scenarioName, name, startYear, players[states]
+}
+class GameModeUi961 <<module>> {
+  +GAME_MODES : Samostalna igra, Mrezna igra, GM, GM multiplayer
+  +describeQueryModeNotice(value) : pauziran / ne postoji
+}
+class UseFieldFocus961 <<hook>> {
+  +useFieldFocus(focusRequest) : fokus prvog neispravnog polja
+}
+class WizardScenarioDetail961 <<React>>
+class WizardStateCard961 <<React>>
+class ScenarioRow961 <<React>>
+NewGamePage579 --> GameModeUi961
+NewGamePage579 --> UseFieldFocus961
+UseNewGameWizard579 --> NewGameWizardState961
+NewGameWizardState961 --> NewGameWizardUi579
+WizardSteps579 --> WizardScenarioDetail961
+WizardSteps579 --> WizardStateCard961
+WizardSteps579 --> NewGameSummaryUi961
+WizardSteps579 --> ScenarioRow961
+WizardSteps579 --> UseScenarioCatalog960
+WizardSteps579 --> LibraryList960
+WizardScenarioDetail961 --> LibraryPreview960
+WizardScenarioDetail961 --> LibraryFacts960
+MapsScreen578 --> ScenarioRow961
+
 @enduml
