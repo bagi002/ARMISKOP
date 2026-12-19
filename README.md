@@ -1962,6 +1962,9 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - Dok je republika u SFRJ, njena osnovna formacija nosi istorijski naziv perioda, ne "vojska": do 1969 Narodna
   milicija, od 1969 Teritorijalna odbrana SR ..., od 1990-92 TO Republike ... Formacija se sama preimenuje kada
   pocne novi period (ime koje je igrac dao ostaje).
+- AI federacija sama daje AI republikama malu teritorijalnu odbranu (800 vojnika, lako naoruzanje) samo kada
+  njena politika iz scenarija to dozvoljava: pod Centralizmom (Balkanika 1945-1962) republike nemaju vojsku,
+  a od decentralizacije 1963. je dobijaju (REQ-SW-915, Issue #669).
 - Kada SFRJ republici poveca limit vojnika, AI formira dodatne formacije (scenario `memberFormations`): od 1000
   vojnika specijalnu jedinicu MUP-a, od 1500 Zbor narodne garde (Hrvatska), Patriotsku ligu (BiH) ili Manevarsku
   strukturu narodne zastite (Slovenija). Najvise jedna nova formacija po potezu.
@@ -2320,7 +2323,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.1.3** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.1.4** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

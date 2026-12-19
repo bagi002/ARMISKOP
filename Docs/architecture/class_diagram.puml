@@ -13062,7 +13062,7 @@ note right of MapCatalogService578
 end note
 
 class ConfederationPolicy849 <<shared>> {
-  +CONFEDERATION_POLICY {balanced, central, selective, broad}
+  +CONFEDERATION_POLICY {balanced, central, selective, broad; territorialDefense}
   +normalizeConfederationPolicySchedule(raw)
   +resolveConfederationPolicy(schedule, year)
   +planConfederationPolicyGrants(policy, members)
@@ -13091,12 +13091,15 @@ ConfederationPolicyGrantService850 --> ConfederationPolicyService849
 class TerritorialDefenseGrant915 <<shared>> {
   +TERRITORIAL_DEFENSE_RIGHT {armyLimit 800, weaponLimits}
   +isTerritorialDefensePulse(calendar)
-  +planTerritorialDefenseGrants(members)
+  +planTerritorialDefenseGrants(members, policy)
+  +policyAllowsTerritorialDefense(policy) : central -> false (Issue #669)
 }
 class TerritorialDefenseGrantService915 <<service>> {
   +applyTerritorialDefenseGrants(simulationId)
 }
 TerritorialDefenseGrantService915 --> TerritorialDefenseGrant915
+TerritorialDefenseGrantService915 --> ConfederationPolicyService849 : aktivna politika KF (Issue #669)
+TerritorialDefenseGrant915 ..> ConfederationPolicy849 : policy.territorialDefense
 ForeignRightsDemandConsent849 --> ConfederationPolicyService849 : policy -> decideRightsDemand
 ConcessionPolicy833 ..> ConfederationPolicy849 : contributionStepMin, universityMax, bar pola ostvarivog zahtjeva
 note bottom of ConfederationPolicy849
