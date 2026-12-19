@@ -1,5 +1,6 @@
 import { cellCenterX, cellCenterY } from './hexGrid.js';
 import { partitionCells } from './zoneGrowth.js';
+import { holderKeySet } from './zoneTerritory.js';
 
 // Zona odgovornosti formacija (REQ-SW-1246): rekurzivna particija od vrha. Najvise jedinice jedne
 // drzave dijele sve celije koje ta drzava drzi; svaka formacija dijeli svoju zonu medju direktnom
@@ -47,10 +48,10 @@ function splitAmong(grid, children, parentCells, members) {
   return partitionCells(grid, parentCells, sources);
 }
 
-// Celije koje drzava drzi (holderKeys poravnat sa landCells).
-function listStateCells(landCells, holderKeys, stateId) {
-  const key = String(stateId);
-  return landCells.filter((_cell, local) => String(holderKeys[local]) === key).map(Number);
+// Celije koje drzava drzi (holderKeys poravnat sa landCells). KF uzima i celije clanica (Issue #660).
+function listStateCells(landCells, holderKeys, stateId, states) {
+  const keys = holderKeySet(stateId, states);
+  return landCells.filter((_cell, local) => keys.has(String(holderKeys[local]))).map(Number);
 }
 
 function topNodesOf(nodes, stateId) {
@@ -58,7 +59,7 @@ function topNodesOf(nodes, stateId) {
 }
 
 // Sve zone jedne drzave: Map id -> celije (za svaki cvor drzave).
-function buildStateZones({ grid, landCells, holderKeys, nodes, stateId }) {
+function buildStateZones({ grid, landCells, holderKeys, nodes, stateId, states = [] }) {
   const children = childrenIndex(nodes);
   const zones = new Map();
   const descend = (parentCells, members) => {
@@ -68,19 +69,19 @@ function buildStateZones({ grid, landCells, holderKeys, nodes, stateId }) {
       if (next.length) descend(cells, next);
     });
   };
-  descend(listStateCells(landCells, holderKeys, stateId), topNodesOf(nodes, stateId));
+  descend(listStateCells(landCells, holderKeys, stateId, states), topNodesOf(nodes, stateId));
   return zones;
 }
 
 // Zona jednog cvora: dijeli se samo duz lanca od vrha do njega (isti rezultat kao buildStateZones).
-function resolveResponsibilityZone({ grid, landCells, holderKeys, nodes, unitId }) {
+function resolveResponsibilityZone({ grid, landCells, holderKeys, nodes, unitId, states = [] }) {
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const target = byId.get(unitId);
   if (!target) return [];
   const chain = [];
   for (let node = target; node; node = byId.get(node.parentId)) chain.unshift(node);
   const children = childrenIndex(nodes);
-  let cells = listStateCells(landCells, holderKeys, chain[0].stateId);
+  let cells = listStateCells(landCells, holderKeys, chain[0].stateId, states);
   let members = topNodesOf(nodes, chain[0].stateId);
   for (const node of chain) {
     cells = splitAmong(grid, children, cells, members).get(node.id) ?? [];

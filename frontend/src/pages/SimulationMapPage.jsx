@@ -72,6 +72,7 @@ function SimulationMapPage() {
         onUnitsChange={(units) => setRecord((current) => ({ ...current, units }))}
         onAirBasesChange={(airBases, fog) => setRecord((current) => ({ ...current, airBases, ...(fog !== undefined ? { fog } : {}) }))}
         focusUnitId={searchParams.get('unit')}
+        onMobilized={() => fetchSimulationMap(simulationId).then(setRecord)}
       />
     </div>
   );

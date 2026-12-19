@@ -68,6 +68,14 @@ test('nepoznat pokazatelj i izbačena država daju poene vojske i najjaču drža
   await view.unmount();
 });
 
+test('kartica Izdvajanja otvara izdvajanja za vojsku bez izbora perioda (Issue #662)', async () => {
+  const view = await open('?tab=military');
+  assert.match(view.container.textContent, /Izdvajanja za vojsku/);
+  assert.equal(view.container.querySelector('.stats-period'), null);
+  assert.equal(params(view).get('tab'), 'military');
+  await view.unmount();
+});
+
 test('država otvorena iz Pregleda i dalje ulazi u sačuvan izbor na grafikonu', async () => {
   writeSavedStateIds(7, [2]);
   const view = await open('');

@@ -30,6 +30,8 @@ test('adresa statistike čuva period, a nepoznate vrijednosti vraća na Pregled 
   assert.equal(overview.toString(), 'period=12');
   assert.equal(statisticsPeriodSearch(overview, 'all').has('period'), false);
   assert.equal(resolveStatisticsTab('cities'), 'overview');
+  assert.equal(resolveStatisticsTab('military'), 'military');
+  assert.equal(statisticsTabSearch(opened, 'military').get('tab'), 'military');
   assert.equal(resolveStatisticsPeriod('99'), 'all');
 });
 

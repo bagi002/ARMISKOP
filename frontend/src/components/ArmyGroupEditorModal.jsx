@@ -43,13 +43,13 @@ function ArmyGroupEditorModal({
 
     setNaming({ name: initialDraft.name ?? '', nameIsAuto: mode === 'edit' ? Boolean(targetGroup?.nameIsAuto) : true });
     setCount('1');
-    setCityId('');
+    setCityId(initialDraft.cityId ? String(initialDraft.cityId) : '');
     setBranchKind(mode === 'edit' ? targetGroup?.branchKind ?? '' : '');
     setEliteLevel(String(DEFAULT_ELITE_LEVEL));
     setType(initialDraft.type ?? 'unit');
     setParentGroupId(initialDraft.parentGroupId ? String(initialDraft.parentGroupId) : '');
     setStaffing(createUnitStaffingDraft(mode === 'edit' ? targetGroup : null));
-  }, [initialDraft.name, initialDraft.parentGroupId, initialDraft.type, isOpen, mode, targetGroup]);
+  }, [initialDraft.cityId, initialDraft.name, initialDraft.parentGroupId, initialDraft.type, isOpen, mode, targetGroup]);
 
   if (!isOpen) {
     return null;

@@ -3270,9 +3270,20 @@ end
 group REQ-SW-1246 zona odgovornosti
   Frontend -> Frontend : klik na formaciju iznad bataljona -> useResponsibilityZone
   Frontend -> Frontend : resolveResponsibilityZone: celije drzave (holderKeys) -> partitionCells po nivoima do izabrane
+  Frontend -> Frontend : KF vojska: holderKeys clanica (i KF) ulaze u zonu (Issue #660)
   Frontend -> Frontend : buildOwnerGeometry -> Path2D; renderer options.zone -> paintResponsibilityZone ispod oznaka
   Frontend -> Frontend : MapUnitPanel "Zona odgovornosti: <naziv>"
 end
+
+' Issue #659: mobilizacija bataljona sa panela grada (REQ-SW-1280, REQ-SW-1281)
+actor "Igrač mape" as MapMob659
+participant "MapCityMobilizeActions" as MapMobUi659
+participant "POST armies/:id/groups" as CreateUnit659
+MapMob659 -> MapMobUi659 : klik na svoj grad -> Mobilisi pjesadijski bataljon
+MapMobUi659 -> CreateUnit659 : cityId izabranog grada (REQ-SW-941)
+CreateUnit659 --> MapMobUi659 : jedinica u celiji grada; mapa osvjezava jedinice
+MapMob659 -> MapMobUi659 : Napredna mobilizacija -> Raspored ?cityId=
+MapMobUi659 --> MapMob659 : forma nove jedinice sa unaprijed izabranim gradom
 
 ' REQ-SW-536: rezervni sastav pri padu grada
 group REQ-SW-536 evakuacija rezervnog sastava
@@ -5944,7 +5955,7 @@ KF849 -> KF849 : decideRightsDemand (otpor politike, najmanji korak, mali korak 
 ' REQ-SW-915/916: mala teritorijalna odbrana AI republika (Issue #395)
 participant "territorialDefenseGrantService" as TO915
 Cabinet850 -> TO915 : applyTerritorialDefenseGrants (poslije ustupaka po politici)
-alt januar poslije startne godine, AI republika u KF koju vodi AI, army_allowed = 0
+alt januar od startYear + 20 godina, AI republika u KF koju vodi AI, army_allowed = 0 i contribution_percent < 100 (Issue #663)
   TO915 -> TO915 : planTerritorialDefenseGrants (limit 800 vojnika, lako naoruzanje)
   TO915 --> Cabinet850 : army_allowed=1, dogadjaj confederation_territorial_defense_grant, jednom po republici
   note right: AI ministar odbrane u istom potezu formira TO (defense.createArmy)
@@ -6699,7 +6710,7 @@ participant "StatisticsMilitarySpendingPanel" as Panel526
 participant "simulationStatisticsService" as Service526
 participant "militarySpendingStatisticsService" as Military526
 participant "simulationMilitarySpendingRepository" as Repo526
-Player526 -> Stats526 : Statistika -> Pregled
+Player526 -> Stats526 : Statistika -> Izdvajanja (?tab=military) ili Pregled
 Stats526 -> Service526 : GET /simulations/:id/statistics
 Service526 -> Service526 : listStateTurnStats (samo zatvoreni potezi)
 Service526 -> Military526 : loadMilitarySpendingYear(simulationId, turn, stateRows)
@@ -6709,6 +6720,7 @@ Military526 --> Service526 : militarySpending { year, hasData, turnCount, states
 Service526 --> Stats526 : record + militarySpending
 Stats526 -> Panel526 : spending
 Panel526 --> Player526 : tabela % BDP-a, iznos (mil./mlrd. EUR), BDP;\nprazno stanje dok prva godina ne završi
+note right of Stats526 : Issue #662: kartica Izdvajanja;\nna Pregledu panel odmah ispod Ko vodi
 == REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market i tenderi u varijanti Stab (#486) ==
 actor "Igrac" as P1050
 participant "SimulationMarketView" as Market1050

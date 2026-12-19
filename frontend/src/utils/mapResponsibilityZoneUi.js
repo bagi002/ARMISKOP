@@ -11,12 +11,12 @@ function canShowResponsibilityZone(node) {
 }
 
 // Jedna izabrana formacija -> { unitId, name, color, cells, path } (path je SVG d u koordinatama mape); inace null.
-function buildResponsibilityZone({ map, holderKeys, nodes, selectedNodes }) {
+function buildResponsibilityZone({ map, holderKeys, nodes, selectedNodes, states = [] }) {
   if (!map || !holderKeys || selectedNodes?.length !== 1) return null;
   const node = selectedNodes[0];
   if (!canShowResponsibilityZone(node)) return null;
   const grid = createHexGrid(map.cols, map.rows);
-  const cells = resolveResponsibilityZone({ grid, landCells: map.landCells, holderKeys, nodes, unitId: node.id });
+  const cells = resolveResponsibilityZone({ grid, landCells: map.landCells, holderKeys, nodes, unitId: node.id, states });
   if (!cells.length) return null;
   const inZone = new Set(cells);
   const owners = map.landCells.map((cell) => (inZone.has(Number(cell)) ? ZONE_KEY : null));
