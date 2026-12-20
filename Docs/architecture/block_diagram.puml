@@ -4265,6 +4265,9 @@ component "Depeše otvorenih glasanja" as UnDispatch643
 UnDesk643 --> UnDossier643
 UnDispatch643 --> UnDossier643 : ID rezolucije i povratna adresa
 UnDossier643 --> UnReadRepository : postojeći status i rezultat
+component "Očitavanje stanja HUD-a (#743)" as HudSnapshot743
+UnDossier643 --> HudSnapshot743 : potvrđeno stanje nakon radnje
+HudSnapshot743 --> UnDispatch643 : osvježen red depeša
 
 component "Statistika na Komandnom stolu (#644, REQ-SW-1307)" as StatisticsDesk644
 component "Poređenje: grafikon, legenda i tabela po potezima" as SeriesComparison644

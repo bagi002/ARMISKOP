@@ -7282,6 +7282,8 @@ alt ima pravo glasa
   Player643 -> UnDossier643 : glasa za svoju članicu
   UnDossier643 -> UnApi643 : postojeći zahtjev za glas
   UnApi643 --> UnDossier643 : novi rezultat i status istog zapisa
+  UnDossier643 -> Dispatch643 : potvrđeno stanje za HUD
+  Dispatch643 -> Dispatch643 : prihvati snimak, prekini ranije čitanje
 else posmatrač ili zaključena odluka
   UnDossier643 --> Player643 : izvještaj za čitanje
 end

@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { React, assertSameNode, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
+import { React, assertSameNode, click, findButton, holdFetch, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
 import { resolveUnDispatchReturn } from '../../frontend/src/utils/unDeskUi.js';
 
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
 const Page = load('pages/SimulationUnPage.jsx').default;
 const Shell = load('components/shell/GameShell.jsx').default;
+const useShellSimulation = load('hooks/useShellSimulation.js').default;
+const useSimulationUnActions = load('hooks/useSimulationUnActions.js').default;
+const { buildUnDispatches } = load('utils/unDeskUi.js');
 const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
 const { Routes, Route } = requireFrontend('react-router-dom');
 const h = React.createElement;
@@ -118,6 +121,40 @@ test('depeša otvara tačan dosije, a povratak ponovo otvara ladicu na istom fil
   assert.equal(view.location.search, '?mine=1&q=grad');
   assert.ok(drawer());
   assert.equal(resolveUnDispatchReturn(new URLSearchParams({ from: '/simulations/9/cities?unDepese=1' }), 8), null);
+});
+
+test('potvrda glasa ostaje u HUD-u kad naknadno stigne stari odgovor', async (t) => {
+  const fetch = globalThis.fetch;
+  const dispatchEvent = globalThis.dispatchEvent;
+  globalThis.dispatchEvent = (event) => document.dispatchEvent(event);
+  const answer = holdFetch();
+  const snapshot = (votes) => ({ id: 8, turnNumber: 7, unOrganization: {
+    memberStates, resolutions: [resolution(43, 'Čeka odgovor', { votes })]
+  } });
+
+  function VoteAndDispatchCount() {
+    const { simulation } = useShellSimulation(8);
+    const actions = useSimulationUnActions(8, () => {});
+    const count = buildUnDispatches(simulation?.unOrganization, (id) => id === 1).length;
+    return h('div', null,
+      h('button', { onClick: () => actions.voteResolution(43, 1, 'yes') }, 'ZA'),
+      h('output', null, count)
+    );
+  }
+
+  const view = await mount(h(VoteAndDispatchCount));
+  t.after(async () => {
+    await view.unmount();
+    globalThis.fetch = fetch;
+    globalThis.dispatchEvent = dispatchEvent;
+  });
+  const count = () => view.container.querySelector('output').textContent;
+
+  await click(findButton(view.container, 'ZA'));
+  await answer('POST', `${root}/un/resolutions/43/votes`, { data: snapshot([{ voterStateId: 1, vote: 'yes' }]) });
+  assert.equal(count(), '0');
+  await answer('GET', root, { data: snapshot([]) });
+  assert.equal(count(), '0');
 });
 
 test('prazan UN zadržava pristup Trezoru i Nadzoru', async (t) => {

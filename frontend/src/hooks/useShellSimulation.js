@@ -1,39 +1,45 @@
-import { useCallback, useEffect, useState } from 'react';
-import { UN_SNAPSHOT_CHANGED } from '../utils/unDeskUi';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchSimulationById } from '../api/simulationsApi';
+import { createRecordPoller } from '../utils/recordPoller';
+import { SIMULATION_TIMEOUT_MS } from '../utils/softRefreshUi';
+import { UN_SNAPSHOT_CHANGED } from '../utils/unDeskUi';
 
-// Simulacija za HUD ljuske partije; `replace` postavlja simulaciju vracenu posle poteza (REQ-SW-572).
+// Potvrđeni potez ili radnja UN-a zamjenjuju ranije čitanje HUD-a (REQ-SW-572, REQ-SW-1306).
 function useShellSimulation(simulationId) {
   const [simulation, setSimulation] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const loader = useRef(null);
 
-  const reload = useCallback(async () => {
-    try {
-      setSimulation(await fetchSimulationById(simulationId));
-      setLoadFailed(false);
-    } catch {
-      setSimulation(null);
-      setLoadFailed(true);
-    }
+  const replace = useCallback((snapshot) => {
+    if (String(snapshot?.id) === String(simulationId)) loader.current?.accept(snapshot);
   }, [simulationId]);
 
   useEffect(() => {
     setSimulation(null);
     setLoadFailed(false);
-    reload();
-  }, [reload]);
-
-  useEffect(() => {
-    const report = (event) => {
-      if (String(event.detail?.id) !== String(simulationId)) return;
-      setSimulation(event.detail);
-      setLoadFailed(false);
-    };
+    const active = createRecordPoller({
+      load: (signal) => fetchSimulationById(simulationId, { signal }),
+      timeoutMs: SIMULATION_TIMEOUT_MS,
+      onData: (snapshot) => {
+        setSimulation(snapshot);
+        setLoadFailed(false);
+      },
+      onError: () => setLoadFailed(true)
+    });
+    const report = (event) => replace(event.detail);
+    loader.current = active;
     globalThis.addEventListener(UN_SNAPSHOT_CHANGED, report);
-    return () => globalThis.removeEventListener(UN_SNAPSHOT_CHANGED, report);
-  }, [simulationId]);
+    active.refresh();
 
-  return { simulation, loadFailed, replace: setSimulation, reload };
+    return () => {
+      active.stop();
+      loader.current = null;
+      globalThis.removeEventListener(UN_SNAPSHOT_CHANGED, report);
+    };
+  }, [replace, simulationId]);
+
+  const reload = useCallback(() => loader.current?.refresh(), []);
+  return { simulation, loadFailed, replace, reload };
 }
 
 export default useShellSimulation;
