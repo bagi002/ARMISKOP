@@ -33,7 +33,7 @@ function WarDetailHeader({ simulationId, war, sides, activeBattles, completedBat
   return (
     <WarCommandHead
       color={colorA}
-      crumbs={buildWarCrumbs(simulationId, war)}
+      crumbs={buildWarCrumbs(simulationId, war, null, searchParams)}
       title={war.name}
       sides={[
         { role: 'Strana A', name: war.sideA?.name ?? war.sideAName, color: colorA },

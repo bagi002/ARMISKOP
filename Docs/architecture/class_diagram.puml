@@ -14417,10 +14417,9 @@ Confirm625 --> PortalModal625 : prosljeđuje snimljeni stil
 
 ' REQ-SW-1292: pet stalnih odredišta (#629)
 class "playDeskNav" as PlayDesk629 <<module>> {
-  +buildPlayDestinations(simulationId, activeStateId)
-  +resolvePlayDeskEntry(pathname, search, ownsState)
-  +resolvePlayDestinationKey(pathname, search)
-  +PLAY_OLD_ITEM_MAP
+  +buildPlayDestinations(simulationId, activeStateId, location)
+  +resolvePlayDeskLocation(pathname, search, ownership)
+  +resolvePlayEntryHref(simulationId, entryKey, activeStateId)
 }
 class "DeskDestinations" as DeskBar629 <<component>> {
   +entry

@@ -1,4 +1,5 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { withReturnPath } from '../utils/cityReturnPath';
 import WarParticipantChips from './WarParticipantChips';
 import { formatPoints, formatTerritory, formatWarDate, formatWarDuration } from '../utils/simulationWarsUi';
 import { resolveWarSideColor } from '../utils/warRoomUi';
@@ -36,10 +37,16 @@ function WarPeaceChips({ war, playerId }) {
 // u jednom redu i strane sa učesnicima. Kada ponuda čeka moj odgovor, glavna radnja otvara tab Pregovori.
 function WarCard({ war, simulationId, playerId = null }) {
   const [searchParams] = useSearchParams();
+  const { pathname, search } = useLocation();
   const status = describeWarStatus(war);
   const peace = describeWarPeace(war, playerId);
-  const href = carryMapReturn(`/simulations/${simulationId}/wars/${war.id}`, searchParams);
-  const answerHref = carryMapReturn(`/simulations/${simulationId}/wars/${war.id}?tab=negotiations`, searchParams);
+  const registry = `/simulations/${simulationId}/wars`;
+  const detail = `${registry}/${war.id}`;
+  const linkToWar = (href) => search && pathname.replace(/\/$/, '') === registry
+    ? withReturnPath(href, registry + search)
+    : carryMapReturn(href, searchParams);
+  const href = linkToWar(detail);
+  const answerHref = linkToWar(`${detail}?tab=negotiations`);
 
   return (
     <article className={`war-card status-${war.status}`}>

@@ -39,8 +39,7 @@ const SHARED_INTRO = Object.freeze([
     target: TOUR.rail,
     ...HOME,
     placement: 'bottom',
-    profiles: 'play',
-    ensureRail: true
+    profiles: 'play'
   },
   {
     id: 'rail-gm',

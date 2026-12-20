@@ -142,24 +142,12 @@ test('posljedice odgovora prate pravila igre, a zaglavlja kolona pokrivaju svako
   assert.deepEqual(resolveColumnSort('worst'), { key: 'value', direction: 'asc' });
 });
 
-test('gornja traka ima svako odredište lijevog menija u oba profila', () => {
-  for (const profile of ['play', 'full']) {
-    const keys = buildDeskEntries(profile).flatMap((entry) => entry.items.map((item) => item.key));
-    const rail = buildRailGroups(profile).flatMap((group) => group.items.map((item) => item.key));
-    assert.deepEqual([...keys].sort(), [...rail].sort(), profile);
-    assert.equal(buildDeskEntries(profile).length, 5);
-  }
-});
-
-test('SP/MP druga traka pokriva stara odredišta play menija', async () => {
-  const { PLAY_OLD_ITEM_MAP, buildPlayDestinations } = await import('../../frontend/src/utils/playDeskNav.js');
-  const destinations = buildPlayDestinations(1, 7);
-  const labels = Object.values(destinations).flat().map((item) => item.label);
-  for (const label of ['Pregled', 'Ekonomija', 'Vlada', 'Odnosi', 'Teritorija', 'Moje vojske', 'Ratovi i bitke', 'Nabavka', 'Odbrana', 'Države', 'Gradovi', 'Univerziteti', 'Inženjeri', 'Odnosi i sporazumi', 'UN', 'Statistika', 'Hronika']) {
-    assert.ok(labels.includes(label), label);
-  }
-  assert.equal(PLAY_OLD_ITEM_MAP.market.entry, 'military');
-  assert.equal(PLAY_OLD_ITEM_MAP.chronicle.entry, 'world');
+test('GM gornja traka ima svako odredište punog lijevog menija', () => {
+  const entries = buildDeskEntries('full');
+  const keys = entries.flatMap((entry) => entry.items.map((item) => item.key));
+  const rail = buildRailGroups('full').flatMap((group) => group.items.map((item) => item.key));
+  assert.deepEqual([...keys].sort(), [...rail].sort());
+  assert.equal(entries.length, 5);
 });
 
 test('okvir se vraća tek kad nijedan ekran ne traži Komandni sto', () => {

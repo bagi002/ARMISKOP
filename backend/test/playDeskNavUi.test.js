@@ -1,120 +1,146 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { React, click, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
-import { resolveShortcutItem } from '../../frontend/src/utils/gameShellUi.js';
-import { resolveNavProfile, simulationPath } from '../../frontend/src/utils/simulationNavigation.js';
+import { React, click, holdFetch, loadFrontendModule, mount, press } from './frontendDomHarness.js';
+import { buildNavGroups, resolveNavHref, resolveNavProfile } from '../../frontend/src/utils/simulationNavigation.js';
 import {
-  PLAY_OLD_ITEM_MAP, PLAY_SHORTCUT_MAP, buildPlayDestinations, resolvePlayDeskEntry,
-  resolvePlayDeskNote, resolvePlayDestinationKey, resolvePlayEntryHref
+  buildPlayDestinations, resolvePlayDeskLocation, resolvePlayEntryHref
 } from '../../frontend/src/utils/playDeskNav.js';
+import { resolveArmyCrumb } from '../../frontend/src/utils/armyScreenUi.js';
+import { buildWarCrumbs, carryMapReturn } from '../../frontend/src/utils/warScreenUi.js';
+import { resolveTutorialSteps } from '../../frontend/src/tutorial/tutorialSteps.js';
 
-// REQ-SW-1292: pet ulaza SP/MP, mapa starih stavki, glavni tok odredišta i povratak.
 const src = (path) => fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url));
-const DeskNav = loadFrontendModule(src('components/shell/DeskNav.jsx')).default;
-const DeskDestinations = loadFrontendModule(src('components/shell/DeskDestinations.jsx')).default;
-const { useLocation } = requireFrontend('react-router-dom');
-const OWNS = (id) => Number(id) === 7;
+const GameShell = loadFrontendModule(src('components/shell/GameShell.jsx')).default;
+const { MultiplayerProvider } = loadFrontendModule(src('context/MultiplayerContext.jsx'));
+const { useUiStyle } = loadFrontendModule(src('context/UiStyleContext.jsx'));
+const OWNER = { activeStateId: 7, ownsState: (id) => Number(id) === 7 };
 const h = React.createElement;
 
 function findLink(container, label) {
-  const links = [];
-  const walk = (node) => {
-    if (node.tagName === 'A' && node.textContent.trim() === label) links.push(node);
-    (node.childNodes ?? []).forEach(walk);
-  };
-  walk(container);
-  return links[0] ?? null;
+  return container.querySelectorAll('a').find((link) => link.textContent.trim() === label) ?? null;
 }
 
-function PlayDeskFrame() {
-  const location = useLocation();
-  const entry = resolvePlayDeskEntry(location.pathname, location.search, { ownsState: OWNS });
-  const destinations = buildPlayDestinations(4, 7)[entry] ?? [];
-  return h(React.Fragment, null,
-    h(DeskNav, { simulationId: 4, navProfile: 'play', ownedStates: [{ id: 7 }], activeStateId: 7, activeEntry: entry }),
-    h(DeskDestinations, {
-      entryLabel: entry === 'military' ? 'Vojska' : entry === 'state' ? 'Država' : 'Svijet',
-      destinations,
-      activeKey: resolvePlayDestinationKey(location.pathname, location.search, { ownsState: OWNS }),
-      note: resolvePlayDeskNote(entry, 7)
-    }),
-    h('p', { 'data-path': `${location.pathname}${location.search}` }, `${location.pathname}${location.search}`)
-  );
+function StyleProbe() {
+  return h('p', { 'data-content-style': useUiStyle() ?? 'postojeci' });
 }
 
-test('mapa starih stavki vodi na novo odredište, a prečice 1–9 i M ostaju', () => {
-  for (const [key, mapped] of Object.entries(PLAY_OLD_ITEM_MAP)) {
-    assert.ok(mapped.entry, key);
-    if (mapped.href !== 'ownedState') {
-      const path = `/simulations/4${mapped.href}`;
-      const [pathname, search = ''] = path.split('?');
-      assert.equal(resolvePlayDeskEntry(pathname, search ? `?${search}` : '', { ownsState: OWNS }), mapped.entry, key);
-    }
+async function mountShell(t, { mode, states = [], pathname = '/simulations/4' }) {
+  const fetchBefore = globalThis.fetch;
+  const answer = holdFetch();
+  const seatKey = 'armiskop.multiplayer.seat.4';
+  globalThis.localStorage.setItem(seatKey, '2');
+  const view = await mount(h(MultiplayerProvider, { simulationId: 4 },
+    h(GameShell, { simulationId: 4 }, h(StyleProbe))), { path: pathname });
+  t.after(async () => {
+    await view.unmount();
+    globalThis.fetch = fetchBefore;
+    globalThis.localStorage.removeItem(seatKey);
+  });
+  await answer('GET', '/simulations/4', {
+    data: { id: 4, name: 'Duga partija', mode, turnNumber: 7, players: [{ id: 2, name: 'Igrač' }], states }
+  });
+  return view;
+}
+
+test('stare stavke i kontekst podstranica imaju stvarna odredišta', () => {
+  const ownedStates = [{ id: 7 }];
+  const destinations = buildPlayDestinations(4, 7);
+  const legacy = buildNavGroups('play').flatMap((group) => group.items);
+  assert.ok(legacy.some((item) => item.key === 'my-cities'));
+  for (const item of legacy) {
+    const url = new URL(resolveNavHref(4, item, { ownedStates }), 'http://local');
+    const { entry, destinationKey } = resolvePlayDeskLocation(url.pathname, url.search, OWNER);
+    assert.ok(destinationKey
+      ? destinations[entry].some(({ key }) => key === destinationKey)
+      : ['home', 'map'].includes(entry), item.key);
   }
-  assert.equal(resolvePlayEntryHref(4, 'state', 7), '/simulations/4/states/7');
-  assert.equal(resolvePlayDeskEntry('/simulations/4/states/7', '?tab=relations', { ownsState: OWNS }), 'state');
-  assert.equal(resolvePlayDestinationKey('/simulations/4/states/7', '?tab=relations', { ownsState: OWNS }), 'relations');
-  assert.equal(resolvePlayDeskEntry('/simulations/4/states/7', '?tab=armies', { ownsState: OWNS }), 'military');
-  assert.equal(resolvePlayDeskEntry('/simulations/4/states/9', '', { ownsState: OWNS }), 'world');
-  assert.deepEqual(Object.keys(PLAY_SHORTCUT_MAP), ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'M']);
-  assert.equal(resolveShortcutItem('1').key, 'home');
-  assert.equal(resolveShortcutItem('M').key, 'map');
-  assert.equal(simulationPath(4, PLAY_SHORTCUT_MAP['3']), '/simulations/4/states');
-  assert.equal(resolveNavProfile('single_player'), 'play');
-  assert.equal(resolveNavProfile('multiplayer'), 'play');
-  assert.equal(resolveNavProfile('gm'), 'full');
+  assert.deepEqual(resolvePlayDeskLocation('/simulations/4/states/7', '?tab=armies', OWNER),
+    { entry: 'military', destinationKey: 'defense' });
+  assert.deepEqual(resolvePlayDeskLocation('/simulations/4/states/9', '', OWNER),
+    { entry: 'world', destinationKey: 'states' });
+  const url = '/simulations/4/cities?mine=1&q=Most';
+  const origin = new URLSearchParams({ from: url });
+  assert.equal(resolvePlayDeskLocation('/simulations/4/cities/12', origin, OWNER).entry, 'state');
+  origin.set('from', url + '&desk=world');
+  assert.equal(resolvePlayDeskLocation('/simulations/4/cities/12', origin, OWNER).entry, 'world');
   assert.equal(resolveNavProfile('gm_multiplayer'), 'full');
 });
 
-test('posmatrač bez države ne dobija lažnu svoju državu', () => {
-  assert.deepEqual(buildPlayDestinations(4, null).state, []);
-  assert.equal(resolvePlayDeskNote('state', null), 'Nemaš državu. Pregled svijeta je u Svijetu.');
-  assert.equal(resolvePlayEntryHref(4, 'state', null), '/simulations/4/states');
-  assert.equal(buildPlayDestinations(4, 7).military.some((item) => item.key === 'defense'), true);
-  assert.equal(buildPlayDestinations(4, null).military.some((item) => item.key === 'defense'), false);
-});
+test('SP u pravom okviru otvara Nabavku, Odnose i povratak bez promjene stila postojećeg sadržaja', async (t) => {
+  const view = await mountShell(t, { mode: 'single_player', states: [{ id: 7, name: 'Izabrana država', playerId: 2 }] });
+  const link = (label) => findLink(view.container, label);
+  assert.equal(link('Središte').getAttribute('aria-current'), 'location');
+  assert.equal(view.container.querySelector('.ks-hud').getAttribute('data-ui-style'), 'komanda');
+  assert.equal(view.container.querySelector('[data-content-style]').getAttribute('data-content-style'), 'postojeci');
+  assert.equal(view.container.querySelector('[id="gs-rail"]'), null);
+  await click(link('Vojska'));
+  assert.equal(view.location.pathname + view.location.search, '/simulations/4/armies?mine=1');
+  assert.equal(link('Vojske').getAttribute('aria-current'), 'page');
+  await click(link('Nabavka'));
+  assert.equal(view.location.pathname, '/simulations/4/market');
+  assert.equal(link('Nabavka').getAttribute('aria-current'), 'page');
+  assert.equal(link('Vojska').getAttribute('aria-current'), 'location');
+  await click(link('Država'));
+  await click(link('Odnosi'));
+  assert.equal(view.location.pathname + view.location.search, '/simulations/4/states/7?tab=relations');
+  await click(link('Središte'));
+  assert.equal(view.location.pathname, '/simulations/4');
+  assert.equal(link('Nabavka'), null);
 
-test('glavni tok: Vojska, Nabavka, rezultat i povratak u Središte', async () => {
-  const view = await mount(h(PlayDeskFrame), { path: '/simulations/4' });
-  try {
-    assert.equal(findLink(view.container, 'Središte')?.getAttribute('aria-current'), 'page');
-    await click(findLink(view.container, 'Vojska'));
-    assert.equal(view.location.pathname + view.location.search, '/simulations/4/armies?mine=1');
-    assert.ok(findLink(view.container, 'Nabavka'));
-    assert.equal(findLink(view.container, 'Moje vojske')?.getAttribute('aria-current'), 'page');
-    await click(findLink(view.container, 'Nabavka'));
-    assert.equal(view.location.pathname, '/simulations/4/market');
-    assert.equal(findLink(view.container, 'Nabavka')?.getAttribute('aria-current'), 'page');
-    assert.equal(findLink(view.container, 'Vojska')?.getAttribute('aria-current'), 'page');
-    await click(findLink(view.container, 'Središte'));
-    assert.equal(view.location.pathname, '/simulations/4');
-    assert.equal(findLink(view.container, 'Nabavka'), null);
-  } finally {
-    await view.unmount();
+  const shortcuts = ['','/map','/states','/armies','/wars','/diplomacy','/un','/chronicle','/statistics'];
+  for (const [index, suffix] of shortcuts.entries()) {
+    await press(String(index + 1));
+    assert.equal(view.location.pathname + view.location.search, '/simulations/4' + suffix);
   }
+  await press('m');
+  assert.equal(view.location.pathname, '/simulations/4/map');
 });
 
-test('Država otvara Odnose, a povratak čuva isti okvir', async () => {
-  const view = await mount(h(PlayDeskFrame), { path: '/simulations/4/states/7' });
-  try {
-    assert.equal(findLink(view.container, 'Pregled')?.getAttribute('aria-current'), 'page');
-    await click(findLink(view.container, 'Odnosi'));
-    assert.equal(view.location.pathname + view.location.search, '/simulations/4/states/7?tab=relations');
-    assert.equal(findLink(view.container, 'Odnosi')?.getAttribute('aria-current'), 'page');
-    await click(findLink(view.container, 'Središte'));
-    assert.equal(view.location.pathname, '/simulations/4');
-    assert.ok(findLink(view.container, 'Država'));
-  } finally {
-    await view.unmount();
-  }
+test('mrežni igrač mijenja izabranu državu i zadržava povratak u registar kad otvori drugu sekciju', async (t) => {
+  const returnTo = '/simulations/4/states?q=Prva';
+  const view = await mountShell(t, {
+    mode: 'multiplayer',
+    states: [{ id: 7, name: 'Prva država', playerId: 2 }, { id: 8, name: 'Druga država', playerId: 2 }],
+    pathname: '/simulations/4/states/7?' + new URLSearchParams({ from: returnTo })
+  });
+  await click(findLink(view.container, 'Ekonomija'));
+  assert.equal(new URLSearchParams(view.location.search).get('from'), returnTo);
+  await click(view.container.querySelector('.gs-hud-state').querySelector('button'));
+  await click(view.container.querySelector('.gs-hud-state').querySelector('[href="/simulations/4/states/8"]'));
+  await click(findLink(view.container, 'Teritorija'));
+  assert.equal(view.location.pathname + view.location.search, '/simulations/4/states/8?tab=cities');
 });
 
-test('opseg ratova ostaje u adresi, a SP/MP okvir nema lijevi meni', () => {
-  const wars = readFileSync(src('hooks/useSimulationWars.js'), 'utf8');
-  const shell = readFileSync(src('components/shell/GameShell.jsx'), 'utf8');
-  assert.match(wars, /searchParams\.get\('mine'\) === '1'/);
-  assert.match(shell, /navProfile === 'play' \|\| publishedDesk/);
-  assert.match(shell, /desk \? null : <CommandRail/);
+test('posmatrač dobija objašnjenje u Državi i otvoren registar vojski', async (t) => {
+  const view = await mountShell(t, { mode: 'multiplayer' });
+  const state = findLink(view.container, 'Država');
+  await click(state);
+  assert.equal(view.location.pathname + view.location.search, resolvePlayEntryHref(4, 'state'));
+  assert.equal(state.getAttribute('aria-current'), 'location');
+  assert.match(view.container.querySelector('.ks-destinations').textContent, /Nemaš državu/);
+  await click(findLink(view.container, 'Vojska'));
+  assert.equal(view.location.pathname + view.location.search, '/simulations/4/armies');
+  assert.equal(findLink(view.container, 'Odbrana'), null);
+  assert.ok(!resolveTutorialSteps('play', { hasState: false }).some(({ id }) => id === 'nav-my-cities'));
+});
+
+test('sačuvani GM otvara fabrike iz punog profila', async (t) => {
+  const view = await mountShell(t, { mode: 'gm' });
+  const rail = view.container.querySelector('[id="gs-rail"]');
+  assert.ok(rail);
+  await click(findLink(rail, 'Fabrike'));
+  assert.equal(view.location.pathname, '/simulations/4/factories');
+});
+
+test('povratak iz vojske, rata i bitke zadržava opseg i tab registra', () => {
+  const oldArmies = '/simulations/4/armies';
+  const wars = '/simulations/4/wars?tab=peace&mine=1';
+  assert.deepEqual(resolveArmyCrumb(4, { usesSeats: true, searchParams: new URLSearchParams({ from: oldArmies }) }),
+    { label: 'Vojske', to: oldArmies });
+  const searchParams = new URLSearchParams({ from: wars });
+  const war = { id: 21, name: 'Rat' };
+  const crumbs = buildWarCrumbs(4, war, { name: 'Bitka' }, searchParams);
+  assert.equal(crumbs[0].to, wars);
+  assert.equal(crumbs[1].to, carryMapReturn('/simulations/4/wars/21', searchParams));
 });

@@ -50,8 +50,13 @@ function SimulationCitiesPage() {
 
   const setMineFilter = (onlyMine) => {
     const next = new URLSearchParams(searchParams);
-    if (onlyMine) next.set('mine', '1');
-    else next.delete('mine');
+    if (onlyMine) {
+      next.set('mine', '1');
+      if (!mineOnly) next.set('desk', 'world');
+    } else {
+      next.delete('mine');
+      next.delete('desk');
+    }
     setSearchParams(next, { replace: true });
   };
 

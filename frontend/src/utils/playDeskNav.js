@@ -1,3 +1,5 @@
+import { resolveDirectoryReturnPath, resolveStateReturnPath, RETURN_PARAM } from './cityReturnPath.js';
+import { resolveMapReturnPath } from './mapReturnContext.js';
 import { simulationPath } from './simulationNavigation.js';
 
 // Pet stalnih ulaza SP i običnog MP (REQ-SW-1292). Stari ekrani se otvaraju iz odredišta druge trake.
@@ -5,79 +7,52 @@ const PLAY_DESK_ENTRIES = Object.freeze([
   { key: 'home', label: 'Središte', tour: 'home' },
   { key: 'map', label: 'Mapa', tour: 'map' },
   { key: 'state', label: 'Država', tour: 'my-state' },
-  { key: 'military', label: 'Vojska', tour: 'my-armies' },
+  { key: 'military', label: 'Vojska', tour: 'military' },
   { key: 'world', label: 'Svijet', tour: 'states' }
 ]);
-
-const PLAY_OLD_ITEM_MAP = Object.freeze({
-  home: { entry: 'home', dest: null, href: '' },
-  map: { entry: 'map', dest: null, href: '/map' },
-  'my-state': { entry: 'state', dest: 'overview', href: 'ownedState' },
-  'my-cities': { entry: 'state', dest: 'territory', href: '/cities?mine=1' },
-  cities: { entry: 'world', dest: 'cities', href: '/cities' },
-  universities: { entry: 'world', dest: 'universities', href: '/universities' },
-  engineers: { entry: 'world', dest: 'engineers', href: '/engineers' },
-  'my-armies': { entry: 'military', dest: 'armies', href: '/armies?mine=1' },
-  armies: { entry: 'military', dest: 'armies', href: '/armies' },
-  wars: { entry: 'military', dest: 'wars', href: '/wars' },
-  market: { entry: 'military', dest: 'market', href: '/market' },
-  states: { entry: 'world', dest: 'states', href: '/states' },
-  diplomacy: { entry: 'world', dest: 'diplomacy', href: '/diplomacy' },
-  un: { entry: 'world', dest: 'un', href: '/un' },
-  statistics: { entry: 'world', dest: 'statistics', href: '/statistics' },
-  chronicle: { entry: 'world', dest: 'chronicle', href: '/chronicle' },
-  factories: { entry: 'world', dest: 'states', href: '/factories' },
-  companies: { entry: 'world', dest: 'states', href: '/companies' }
-});
-
-const PLAY_SHORTCUT_MAP = Object.freeze({
-  1: '',
-  2: '/map',
-  3: '/states',
-  4: '/armies',
-  5: '/wars',
-  6: '/diplomacy',
-  7: '/un',
-  8: '/chronicle',
-  9: '/statistics',
-  M: '/map'
-});
 
 function ownedId(activeStateId) {
   const id = Number(activeStateId);
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-function stateHref(simulationId, stateId, tab) {
+function stateHref(simulationId, stateId, tab, from) {
   const path = simulationPath(simulationId, `/states/${stateId}`);
-  return tab && tab !== 'overview' ? `${path}?tab=${tab}` : path;
+  const params = new URLSearchParams();
+  if (tab && tab !== 'overview') params.set('tab', tab);
+  if (from) params.set(RETURN_PARAM, from);
+  return params.size ? `${path}?${params}` : path;
 }
 
 function dest(key, label, to, tour = null) {
   return { key, label, to, tour };
 }
 
-function buildPlayDestinations(simulationId, activeStateId = null) {
+function buildPlayDestinations(simulationId, activeStateId = null, { pathname, search } = {}) {
   const stateId = ownedId(activeStateId);
+  const current = new URLSearchParams(search);
+  const from = stateId && pathname?.replace(/\/$/, '') === stateHref(simulationId, stateId)
+    ? resolveDirectoryReturnPath(current, simulationId, 'states') ?? resolveMapReturnPath(current, simulationId)
+    : null;
   const state = stateId ? [
-    dest('overview', 'Pregled', stateHref(simulationId, stateId), 'my-state'),
-    dest('economy', 'Ekonomija', stateHref(simulationId, stateId, 'economy')),
-    dest('government', 'Vlada', stateHref(simulationId, stateId, 'government')),
-    dest('relations', 'Odnosi', stateHref(simulationId, stateId, 'relations')),
-    dest('territory', 'Teritorija', stateHref(simulationId, stateId, 'cities'), 'my-cities')
+    dest('overview', 'Pregled', stateHref(simulationId, stateId, 'overview', from)),
+    dest('economy', 'Ekonomija', stateHref(simulationId, stateId, 'economy', from)),
+    dest('government', 'Vlada', stateHref(simulationId, stateId, 'government', from)),
+    dest('relations', 'Odnosi', stateHref(simulationId, stateId, 'relations', from)),
+    dest('territory', 'Teritorija', stateHref(simulationId, stateId, 'cities', from), 'my-cities')
   ] : [];
   return {
     home: [],
     map: [],
     state,
     military: [
-      dest('armies', 'Moje vojske', simulationPath(simulationId, '/armies?mine=1'), 'my-armies'),
+      dest('armies', 'Vojske', armiesHref(simulationId, stateId), 'my-armies'),
       dest('wars', 'Ratovi i bitke', simulationPath(simulationId, '/wars'), 'wars'),
       dest('market', 'Nabavka', simulationPath(simulationId, '/market'), 'market'),
-      ...(stateId ? [dest('defense', 'Odbrana', stateHref(simulationId, stateId, 'armies'))] : [])
+      ...(stateId ? [dest('defense', 'Odbrana', stateHref(simulationId, stateId, 'armies', from))] : [])
     ],
     world: [
-      dest('states', 'Države', simulationPath(simulationId, '/states'), 'states'),
+      dest('states', 'Države', simulationPath(simulationId, '/states')),
       dest('cities', 'Gradovi', simulationPath(simulationId, '/cities'), 'cities'),
       dest('universities', 'Univerziteti', simulationPath(simulationId, '/universities'), 'universities'),
       dest('engineers', 'Inženjeri', simulationPath(simulationId, '/engineers'), 'engineers'),
@@ -89,51 +64,47 @@ function buildPlayDestinations(simulationId, activeStateId = null) {
   };
 }
 
-function parsePlayPath(pathname) {
-  const match = /^\/simulations\/\d+(?:\/([^/?]+))?(?:\/(\d+))?/.exec(pathname ?? '');
-  return { segment: match?.[1] ?? '', id: match?.[2] ?? null };
+const WORLD_DESTINATIONS = new Set(['states', 'cities', 'universities', 'engineers', 'diplomacy', 'un', 'statistics', 'chronicle']);
+const STATE_DESTINATIONS = new Map([
+  ['economy', 'economy'], ['government', 'government'], ['relations', 'relations'],
+  ['cities', 'territory'], ['factories', 'territory'], ['manage', 'territory']
+]);
+
+function resolvePlayDeskLocation(pathname, search = '', { ownsState, activeStateId } = {}) {
+  const match = /^\/simulations\/(\d+)(?:\/([^/]+))?(?:\/(\d+))?/.exec(pathname ?? '');
+  const [, simulationId, segment, id] = match ?? [];
+  const params = new URLSearchParams(search);
+  const tab = params.get('tab');
+  if (!segment) return { entry: 'home' };
+  if (segment === 'map') return { entry: 'map' };
+  if (segment === 'states' && id && ownsState?.(id)) {
+    if (tab === 'armies') return { entry: 'military', destinationKey: 'defense' };
+    return { entry: 'state', destinationKey: STATE_DESTINATIONS.get(tab) ?? 'overview' };
+  }
+  if (segment === 'states' && !id && !ownedId(activeStateId) && params.get('desk') === 'state') return { entry: 'state' };
+  if (segment === 'cities' && ownedId(activeStateId)) {
+    const registry = resolveDirectoryReturnPath(params, simulationId, 'cities');
+    const originParams = registry ? new URLSearchParams(registry.split('?')[1]) : params;
+    const isStateDirectory = id && resolveStateReturnPath(params, simulationId, activeStateId, id);
+    if (isStateDirectory || (originParams.get('mine') === '1' && originParams.get('desk') !== 'world')) {
+      return { entry: 'state', destinationKey: 'territory' };
+    }
+  }
+  if (segment === 'armies' || segment === 'wars' || segment === 'market') {
+    return { entry: 'military', destinationKey: segment };
+  }
+  return { entry: 'world', destinationKey: WORLD_DESTINATIONS.has(segment) ? segment : 'states' };
 }
 
-function resolvePlayDeskEntry(pathname, search = '', { ownsState } = {}) {
-  const { segment, id } = parsePlayPath(pathname);
-  const tab = new URLSearchParams(search).get('tab');
-  const mine = new URLSearchParams(search).get('mine') === '1';
-  if (!segment) return 'home';
-  if (segment === 'map') return 'map';
-  if (segment === 'states' && id && ownsState?.(id)) return tab === 'armies' ? 'military' : 'state';
-  if (segment === 'cities' && mine) return 'state';
-  if (segment === 'armies' || segment === 'wars' || segment === 'market') return 'military';
-  return 'world';
-}
-
-function resolvePlayDestinationKey(pathname, search = '', { ownsState } = {}) {
-  const entry = resolvePlayDeskEntry(pathname, search, { ownsState });
-  const { segment, id } = parsePlayPath(pathname);
-  const tab = new URLSearchParams(search).get('tab') || 'overview';
-  if (entry === 'state') {
-    if (segment === 'cities') return 'territory';
-    if (tab === 'economy' || tab === 'government' || tab === 'relations') return tab;
-    if (tab === 'cities' || tab === 'factories' || tab === 'manage') return 'territory';
-    return 'overview';
-  }
-  if (entry === 'military') {
-    if (segment === 'states' && id) return 'defense';
-    if (segment === 'wars' || segment === 'market') return segment;
-    return 'armies';
-  }
-  if (entry === 'world') {
-    if (segment === 'states' || !segment) return 'states';
-    if (['cities', 'universities', 'engineers', 'diplomacy', 'un', 'statistics', 'chronicle'].includes(segment)) return segment;
-    return 'states';
-  }
-  return null;
+function armiesHref(simulationId, stateId) {
+  return simulationPath(simulationId, stateId ? '/armies?mine=1' : '/armies');
 }
 
 function resolvePlayEntryHref(simulationId, entryKey, activeStateId = null) {
   const stateId = ownedId(activeStateId);
   if (entryKey === 'map') return simulationPath(simulationId, '/map');
-  if (entryKey === 'state') return stateId ? stateHref(simulationId, stateId) : simulationPath(simulationId, '/states');
-  if (entryKey === 'military') return simulationPath(simulationId, '/armies?mine=1');
+  if (entryKey === 'state') return stateId ? stateHref(simulationId, stateId) : simulationPath(simulationId, '/states?desk=state');
+  if (entryKey === 'military') return armiesHref(simulationId, stateId);
   if (entryKey === 'world') return simulationPath(simulationId, '/states');
   return simulationPath(simulationId);
 }
@@ -147,11 +118,8 @@ function resolvePlayDeskNote(entryKey, activeStateId) {
 
 export {
   PLAY_DESK_ENTRIES,
-  PLAY_OLD_ITEM_MAP,
-  PLAY_SHORTCUT_MAP,
   buildPlayDestinations,
-  resolvePlayDeskEntry,
+  resolvePlayDeskLocation,
   resolvePlayDeskNote,
-  resolvePlayDestinationKey,
   resolvePlayEntryHref
 };

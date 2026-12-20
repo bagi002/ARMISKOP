@@ -41,7 +41,7 @@ function HudTitle({ name, summary, connectionError }) {
 
 // Ime partije, mod i ko igra. Poruka polja države (GM, bez države, izbor igrača) ostaje vidljiva i bez lijevog menija.
 function DeskTitle({ name, summary, connectionError, slot }) {
-  const who = slot.kind === 'message' ? `${slot.label}: ${slot.value}` : slot.color ? slot.label : null;
+  const who = slot?.kind === 'message' ? `${slot.label}: ${slot.value}` : slot?.color ? slot.label : null;
   return (
     <div className="gs-hud-title">
       <ConnectionStatus error={connectionError} />
@@ -67,22 +67,15 @@ function GameHud({
 }) {
   const name = summary?.name ?? (loadFailed ? 'Partija nije učitana' : 'Učitavanje…');
   const turn = <HudStat label={summary ? `Potez ${summary.turnNumber}` : 'Potez'} value={summary?.dateLabel ?? '—'} />;
-  const showDestinations = desk && navProfile === 'play' && (deskDestinations.length > 0 || Boolean(deskNote));
+  const play = desk && navProfile === 'play';
+  const showDestinations = play && (deskDestinations.length > 0 || Boolean(deskNote));
   return (
-    <header className={`gs-hud${desk ? ' ks-hud' : ''}${showDestinations ? ' has-destinations' : ''}`} data-ui-style={desk ? 'komanda' : undefined} data-tour={TOUR.hud}>
+    <header className={`gs-hud${desk ? ' ks-hud' : ''}${play ? ' is-play' : ''}${showDestinations ? ' has-destinations' : ''}`} data-ui-style={desk ? 'komanda' : undefined} data-tour={TOUR.hud}>
       {desk ? (
         <>
-          <DeskTitle name={name} summary={summary} connectionError={connectionError} slot={stateSlot} />
-          {navProfile === 'play' ? <HudStateSlot slot={stateSlot} /> : null}
+          <DeskTitle name={name} summary={summary} connectionError={connectionError} slot={play ? null : stateSlot} />
+          {play ? <HudStateSlot slot={stateSlot} /> : null}
           <DeskNav simulationId={simulationId} navProfile={navProfile} ownedStates={ownedStates} activeKey={activeKey} stateSlot={stateSlot} activeStateId={activeStateId} activeEntry={deskEntry} />
-          {showDestinations ? (
-            <DeskDestinations
-              entryLabel={deskEntry === 'state' ? 'Država' : deskEntry === 'military' ? 'Vojska' : 'Svijet'}
-              destinations={deskDestinations}
-              activeKey={deskDestinationKey}
-              note={deskNote}
-            />
-          ) : null}
         </>
       ) : (
         <>
@@ -107,6 +100,14 @@ function GameHud({
         </GameButton>
         <TurnControl simulationId={simulationId} onAdvanced={onAdvanced} />
       </div>
+      {showDestinations ? (
+        <DeskDestinations
+          entryLabel={deskEntry === 'state' ? 'Država' : deskEntry === 'military' ? 'Vojska' : 'Svijet'}
+          destinations={deskDestinations}
+          activeKey={deskDestinationKey}
+          note={deskNote}
+        />
+      ) : null}
     </header>
   );
 }

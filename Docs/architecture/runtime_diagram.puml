@@ -6938,14 +6938,14 @@ Player629 -> Shell629 : otvara bilo koju stranicu partije
 Shell629 -> Dest629 : profil play, izabrana država, putanja
 Dest629 --> Shell629 : ulaz i odredišta druge trake
 Shell629 -> Menu629 : Središte, Mapa, Država, Vojska, Svijet
-Menu629 --> Player629 : druga traka izabranog ulaza
+Menu629 --> Player629 : druga traka izabranog ulaza ispod komandi poteza
 Player629 -> Menu629 : bira odredište, npr. Vojska → Nabavka
 Menu629 -> Screen629 : postojeća ruta /market
 Screen629 --> Player629 : stari prikaz, isti ulaz ostaje označen
 Player629 -> Menu629 : Središte ili povratak iz podstranice
 Menu629 --> Player629 : isti okvir i sačuvani kontekst
 alt posmatrač bez države
-  Dest629 --> Menu629 : Država bez lažne svoje države, Svijet ostaje čitljiv
+  Dest629 --> Menu629 : Država prikazuje poruku, Vojska otvara puni registar
 else sačuvani GM
   Shell629 --> Player629 : lijevi meni i GM alati
 end

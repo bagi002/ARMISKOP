@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import ArmyEditorModal from './ArmyEditorModal';
 import SimulationArmiesTable from './SimulationArmiesTable';
 import { createEmptyArmyDraft, summarizeArmies } from '../utils/simulationArmiesUi';
-import { resolveArmyListHeading } from '../utils/armyScreenUi';
+import { buildArmyFilterTabs, resolveArmyListHeading } from '../utils/armyScreenUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { GameButton, GamePanel, ScopeSwitch, StatTile } from './ui';
@@ -17,7 +17,13 @@ function SimulationArmiesView({ simulation, armies, isCreateModalOpen, isSaving,
   const ownStates = simulation.states.filter((state) => ownsState(state.id));
   const summary = summarizeArmies(visibleArmies);
   const heading = resolveArmyListHeading({ mineOnly, usesSeats });
-  const setMineFilter = (key) => setSearchParams(key === 'mine' ? { mine: '1' } : {}, { replace: true });
+  const [mine, all] = buildArmyFilterTabs(armies, ownsState);
+  const setMineFilter = (onlyMine) => setSearchParams((current) => {
+    const next = new URLSearchParams(current);
+    if (onlyMine) next.set('mine', '1');
+    else next.delete('mine');
+    return next;
+  }, { replace: true });
   const createAction = ownStates.length ? <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj vojsku</GameButton> : null;
 
   return (
@@ -33,11 +39,11 @@ function SimulationArmiesView({ simulation, armies, isCreateModalOpen, isSaving,
             <ScopeSwitch
               label="Opseg vojski"
               mineOnly={mineOnly}
-              onChange={(onlyMine) => setMineFilter(onlyMine ? 'mine' : 'all')}
-              mineLabel="Moje"
-              allLabel="Sve"
-              mineCount={String(armies.filter((army) => ownsState(army.stateId)).length)}
-              allCount={String(armies.length)}
+              onChange={setMineFilter}
+              mineLabel={mine.label}
+              allLabel={all.label}
+              mineCount={mine.badge}
+              allCount={all.badge}
             />
           ) : null}
           {createAction}

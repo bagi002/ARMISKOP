@@ -12,9 +12,9 @@ function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = ne
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = resolveWarHubTab(searchParams.get('tab'));
   const setActiveTab = useCallback((tab) => setSearchParams((current) => {
-    const next = new URLSearchParams();
-    if (tab !== 'active') next.set('tab', tab);
-    if (current.get('mine') === '1') next.set('mine', '1');
+    const next = new URLSearchParams(current);
+    if (tab === 'active') next.delete('tab');
+    else next.set('tab', tab);
     return next;
   }, { replace: true }), [setSearchParams]);
   const mineOnly = usesSeats && searchParams.get('mine') === '1';

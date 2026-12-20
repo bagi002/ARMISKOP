@@ -4093,7 +4093,8 @@ component "Opseg registra\nScopeSwitch" as Scope629
 component "GM lijevi meni\nCommandRail" as GmRail629
 PlayProfile629 --> DeskShell625 : SP/MP uvijek pet ulaza
 PlayDest629 --> PlayBar629 : odredišta izabranog ulaza
-DeskShell625 --> PlayBar629
+DeskShell625 --> PlayBar629 : odredišta ispod stalnih komandi
+DeskShell625 --> DeskScope625 : sadržaj zadržava stil aktivnog modula
 PlayBar629 --> Scope629 : Moji/Svi u registru
 PlayProfile629 --> GmRail629 : GM zadržava svoj profil
 
