@@ -1,4 +1,4 @@
-/* Pregled i Teritorija (REQ-SW-1294): svaka ploča ima svoje radnje i pomjeranje sadržaja. */
+/* Pregled i Teritorija (REQ-SW-1295): svaka ploča ima svoje radnje i pomjeranje sadržaja. */
 .gs-content:has(> .ks-state-desk) { min-height: 0; }
 .ks-state-desk .ks-strip { --ks-drzava: var(--state-color); }
 .ks-state-desk .ks-strip-state { max-width: 55%; flex: 0 1 auto; }
