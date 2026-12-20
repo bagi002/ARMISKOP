@@ -94,4 +94,5 @@ function DossierOffers({ row, data, context, answered, next, children }) {
   );
 }
 
+export { DossierOffer };
 export default DossierOffers;

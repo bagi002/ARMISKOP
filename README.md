@@ -85,8 +85,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Modali, potvrde i obavjestenja (REQ-SW-592): svi modali su GameModal, potvrde su dijalog igre (bez potvrde pregledaca),
   ishod akcija stize kao Toast; polja formi, stara dugmad i tabele imaju zajednicki izgled na tokenima
 - **Komandni sto (REQ-SW-1283, REQ-SW-1284, REQ-SW-1285):** novi i jedini stil igre, pravila su u `Docs/stil/komandni-sto.md`. Ekrani prelaze
-  jedan po jedan; prvi su **Odnosi** (kartica države): registar država lijevo, dosije sa ponudom i posljedicama desno, a ostali
-  paneli u meniju **Još**. Na tim ekranima je glavni meni u gornjoj traci (Središte, Mapa, Država, Vojska, Svijet). Stil važi samo unutar
+  jedan po jedan. **Odnosi** na kartici države imaju stalnu traku kartica, registar lijevo i dosije ponude desno.
+  Sunarodnici, Konfederacija, Ambasade i Arhiva imaju zasebne radne prikaze (REQ-SW-1288). Na tim ekranima je glavni meni u gornjoj traci (Središte, Mapa, Država, Vojska, Svijet). Stil važi samo unutar
   `data-ui-style="komanda"` (`ks-*.css`, `components/komanda/`). Na `/dev/ui` (samo razvojni režim) su sva stanja komponenti i dugme koje
   pojedini ekran vraća na postojeći prikaz. U Odnosima su glasovi, raspodjela i odredbe raspuštanja u izvještaju.
   Zatvaranje izvještaja čuva izbor u registru (REQ-SW-1287).

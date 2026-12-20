@@ -9,6 +9,7 @@ import {
   describeStrength,
   signed
 } from '../../../utils/memberStanceUi';
+import { Dossier, DossierSection, ReadOnlyNote } from '../../komanda';
 import { Chip, StatTile } from '../../ui';
 import DashCard from '../../state/DashCard';
 import ConfederationMembersStanceCard from '../ConfederationMembersStanceCard';
@@ -93,9 +94,45 @@ function RightsCard({ membership, children }) {
   );
 }
 
-function MemberConfederationPanel({ simulationId, stateId, membership, members, canAct, onChanged }) {
+function MemberConfederationPanel({ simulationId, stateId, membership, members, canAct, onChanged, desk = false }) {
   if (!membership) return null;
   const own = members?.members?.find((entry) => Number(entry.stateId) === Number(stateId)) ?? null;
+  if (desk) {
+    const relation = Math.round(Number(membership.relationToConfederation) || 0);
+    const proposal = canAct ? <MemberRightsProposal key={stateId} simulationId={simulationId} stateId={stateId}
+      pending={membership.negotiation?.status === 'pending'} onChanged={onChanged} /> : <ReadOnlyNote>Prava članice mijenja igrač koji je vodi.</ReadOnlyNote>;
+    return (
+      <div className="ks-split ks-conf-work">
+        <Dossier title={membership.confederationName} score={signed(relation)} scoreNote="Odnos prema KF" subtitle="Prava i doprinos članice" actions={proposal}>
+          <div className="ks-kin-detail">
+            <dl className="ks-kin-facts">
+              <div><dt>Doprinos KF</dt><dd>{membership.contributionPercent}%</dd></div>
+              <div><dt>Politika KF</dt><dd title={membership.confederationPolicy?.description}>{membership.confederationPolicy?.label ?? '—'}</dd></div>
+              <div><dt>Sljedeći pregovor</dt><dd>{membership.nextRightsDemand?.label ?? membership.nextRightsDemand?.year ?? '—'}</dd></div>
+            </dl>
+            <DossierSection title="Prava u konfederaciji">
+              <MemberRightsList membership={membership} />
+              <RightsNegotiationStatus negotiation={membership.negotiation} />
+              <p>Redovni pregovor je u januaru svake godine.</p>
+            </DossierSection>
+            <p>{CONTRIBUTION_BASIS_LABEL}</p>
+            <Link to={`/simulations/${simulationId}/states/${membership.confederationId}?tab=economy&view=budgets`}>Budžet KF</Link>
+          </div>
+        </Dossier>
+        <Dossier title="Stavovi i članice" subtitle={own ? describeStrength(own.strength).label : null}>
+          <div className="ks-kin-detail">
+            <StanceCard membership={membership} own={own} />
+            <AttitudeCard own={own} />
+            {own ? <p>Snaga {own.strength} · {describeControl(own)?.label} · {describeDesire(membership.independenceDesire).label}</p> : null}
+            <Link to={`/simulations/${simulationId}/states/${membership.confederationId}?tab=relations&panel=confederation`}>Otvori konfederaciju</Link>
+            <MemberWeaponLimitsCard simulationId={simulationId} stateId={stateId} members={members?.members} />
+            <ConfederationMembersStanceCard simulationId={simulationId} stateId={stateId} record={members}
+              title={`Sve članice — ${membership.confederationName}`} />
+          </div>
+        </Dossier>
+      </div>
+    );
+  }
   return (
     <div className="conf-panel">
       <MemberHero simulationId={simulationId} membership={membership} own={own} />

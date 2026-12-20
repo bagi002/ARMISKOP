@@ -4098,4 +4098,12 @@ UiEvidence641 ..> DeskModules625 : izdanje za povratak izostavlja pogođeni modu
 component "Izvještaj raspuštanja\nGameModal / DissolutionRoundReport" as DissolutionReport627
 DissolutionUi945 --> DissolutionReport627 : puni uslovi i prethodne ponude
 DeskState625 --> DissolutionUi945 : sažetak uz registar
+
+' REQ-SW-1288: vidljiva navigacija radnog prostora (#626)
+component "Stalna traka Odnosa / GameTabs" as RelationsTabs626
+component "Registar i dosije pregovora" as Talks626
+component "Ploče Sunarodnika, KF, Ambasada i Arhive" as WorkPanels626
+DeskState625 --> RelationsTabs626
+RelationsTabs626 --> Talks626
+RelationsTabs626 --> WorkPanels626
 @enduml

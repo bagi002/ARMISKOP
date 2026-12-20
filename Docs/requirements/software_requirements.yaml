@@ -18526,7 +18526,7 @@
     (detalj), WorkForm (obrazac), KomandaSymbol i ReadOnlyNote. Registar i detalj imaju stanja popunjeno, učitavanje,
     prazno, bez rezultata i greška, a obrazac učitavanje, grešku uz radnju i samo čitanje sa razlogom. Fokus i izabrani red
     su vidljivi i bez boje. Paleta Roza ima iste uloge i isti kontrast (tekst 4,5:1, ivice 3:1). Na 1920 × 1080 i većem
-    okvir, ekran i dijalozi se povećavaju zajedno 1,2 puta. Na 1366 × 768 i pri uvećanju 125% i 150% nema vodoravnog
+    okvir, ekran i dijalozi se povećavaju zajedno 1,12 puta (Issue #626). Na 1366 × 768 i pri uvećanju 125% i 150% nema vodoravnog
     pomjeranja stranice. Barlow Condensed 600 i 700 je lokalni font i radi za goste preko LAN-a bez interneta.
 
 - id: REQ-SW-1285
@@ -18570,3 +18570,15 @@
     ponude. Aktivno glasanje ima vidljiv ulaz za pregled uslova i odluku uz postojeća ovlašćenja. Odbijeni,
     istekli, otkazani, zamijenjeni i vetom oboreni krugovi nemaju radnje glasanja. Zatvaranje izvještaja vraća
     fokus i isti izbor u registru, bez izmjene adrese ili podataka partije.
+
+- id: REQ-SW-1288
+  name: Vidljiva navigacija i radni prikazi Odnosa
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #626. Odnosi u Komandnom stolu imaju stalnu traku odredišta Države, Pregovori, Sporazumi, Ambasade,
+    Konfederacija ili Članice, Sunarodnici, Arhiva i Raspuštanje kada su dostupna. Registar čuva izbor, pretragu,
+    sortiranje i filter pri prelasku i povratku. Pregovori razdvajaju primljene, poslate i završene predmete.
+    Dosije prikazuje strane, rok, uslove, posljedice i dostupne radnje. Sunarodnici, Konfederacija, Ambasade i Arhiva
+    koriste radne ploče, registre i dosijee Komandnog stola te zadržavaju postojeće podatke, prava i radnje.
+    Parametri panel, with i from i raniji direktni ulazi ostaju važeći.

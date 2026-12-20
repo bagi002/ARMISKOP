@@ -6961,4 +6961,14 @@ opt aktivno glasanje i ovlašćenje
 end
 Member627 -> Report627 : Esc ili Nazad na Odnose
 Report627 --> Member627 : isti URL, izabrani red i fokus na otvaraču
+
+newpage Radni prikazi Odnosa (#626, REQ-SW-1288)
+actor "Igrač" as Player626
+participant "Stalna traka Odnosa" as Tabs626
+participant "Radni panel ili registar" as Panel626
+Player626 -> Tabs626 : izabere karticu mišem ili tastaturom
+Tabs626 -> Panel626 : ažurira panel, zadržava with, filter i from
+Panel626 --> Player626 : podaci i radnje prema državi i ovlašćenjima
+Player626 -> Tabs626 : vrati se na Države ili otvori drugi predmet
+Tabs626 --> Player626 : izabrani red i filter registra
 @enduml

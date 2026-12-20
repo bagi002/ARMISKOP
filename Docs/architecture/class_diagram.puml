@@ -14449,4 +14449,12 @@ class DissolutionRoundReport627 <<frontend>> {
 ConfederationDissolutionCard945 --> DissolutionRoundReport627 : detalj u GameModal
 DissolutionRoundReport627 ..> DissolutionRound945 : datum, status, glasovi i raspodjela
 DissolutionRound945 : outcome.appliedTurn (novi primijenjeni krugovi)
+
+' REQ-SW-1288: Odnosi u Komandnom stolu (#626)
+class RelationsTalkDesk626 <<frontend>>
+class KinSupportPanel626 <<frontend>>
+class MemberConfederationPanel626 <<frontend>>
+RelationsDesk625 --> RelationsTalkDesk626 : red i izabrani dosije
+RelationsDesk625 --> KinSupportPanel626 : registar, dosije i radni obrazac
+RelationsDesk625 --> MemberConfederationPanel626 : prava i sastav
 @enduml

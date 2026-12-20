@@ -12,7 +12,6 @@ const ACCEPT_LABELS = Object.freeze({
 });
 const CASUS_BELLI_TURNS = 12;
 // Filteri koji stoje u redu; ostali su u spisku "Još" zajedno sa ostalim prikazima Odnosa.
-const MAIN_FILTERS = Object.freeze(['all', 'awaiting', 'treaties', 'neighbors', 'war']);
 // Zaglavlje kolone zamjenjuje spisak "Sortiraj": [sortiranje, smjer, opis]; drugi klik na Odnos okreće redoslijed.
 const COLUMN_SORTS = Object.freeze({
   name: { name: 'asc' }, status: { priority: 'asc' }, value: { best: 'desc', worst: 'asc' }, change: { change: 'desc' }
@@ -67,12 +66,6 @@ function pendingBetween(otherId, { offers = [], unifications = [] }) {
     offers: offers.filter((offer) => open(offer) && [offer.fromStateId, offer.toStateId].includes(otherId)),
     unifications: unifications.filter((offer) => open(offer) && [offer.hostStateId, offer.absorbedStateId].includes(otherId))
   };
-}
-
-function splitFilters(options, activeKey) {
-  const inRow = (option) => MAIN_FILTERS.includes(option.key) || option.key === activeKey;
-  const order = (option) => (MAIN_FILTERS.indexOf(option.key) + 1) || MAIN_FILTERS.length + 1;
-  return { main: options.filter(inRow).sort((a, b) => order(a) - order(b)), more: options.filter((option) => !inRow(option)) };
 }
 
 function resolveColumnSort(sort) {
@@ -135,5 +128,5 @@ function describeAnswer({ offer, answer, turnNumber }) {
 
 export {
   ACCEPT_LABELS, describeAnswer, describeDossierFacts, describeOfferOutcome, describeRelationStatus, nextColumnSort, offerTitle, pendingBetween,
-  resolveColumnSort, signedEffect, signedRelation, splitFilters
+  resolveColumnSort, signedEffect, signedRelation
 };
