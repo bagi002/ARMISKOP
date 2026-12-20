@@ -7072,7 +7072,7 @@ class CityInfrastructureTab635 <<React>> {
   CityInfrastructurePanel: StatTile + GamePanel "Odluke"
 }
 class CityDeskHeader774 <<React>> {
-  nezaposlenost uz kasu kartice (REQ-SW-1326)
+  nezaposlenost uz kasu kartice (REQ-SW-1327)
 }
 class CityDeskOverview774 <<React>>
 class CityAssetRegister774 <<React>>
@@ -14828,13 +14828,33 @@ RegistryRow736 --> ScrollToElement1192
 WarDetailHeader --> WarDeskUi642
 SimulationWarDetailView --> PeaceNegotiationPanel642
 
-class MarketOffersDesk638 <<React>>
+class MarketOffersDesk638 <<React>> {
+  +DataTable sort = offerTableSort(sort), onSortChange -> nextOfferSortKey (REQ-SW-1326)
+}
+class MarketCategoryFilter1326 <<React>> {
+  prekidaci kategorija sa brojem, prelamanje bez skrola
+}
+class MarketOfferFilters1326 <<React>> {
+  pretraga | Kompanija | Sortiraj | Samo dostupno | Ponisti filtere
+}
+class MarketOfferColumns1326 <<module>> {
+  Artikl | Dostupnost | Napad | Odbrana | Zdravlje | BP | Cijena / kom | Rok
+}
 class MarketOfferDetail638 <<React>>
 class MarketDeskUi638 <<module>> {
   +readOfferFilters()
   +describeMarketOffer()
   +marketContractLink()
+  +offerTableSort(sortKey) / nextOfferSortKey(sortKey, column) / hasOfferFilters()
 }
+class MarketOffersUi1326 <<module>> {
+  +filterAndSortOffers(offers, filters) : kljuc polje_smjer
+  +offerSortOptions(sortKey)
+}
+MarketOffersDesk638 --> MarketCategoryFilter1326
+MarketOffersDesk638 --> MarketOfferFilters1326
+MarketOffersDesk638 --> MarketOfferColumns1326
+MarketOffersDesk638 ..> MarketOffersUi1326
 class MarketArmyContext800 <<module>> {
   +resolveMarketArmy(armies, buyer, requestedArmy)
   +armyMarketLink(simulation, army, returnPath)

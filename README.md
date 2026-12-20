@@ -185,6 +185,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Nabavka na Komandnom stolu** (REQ-SW-1304): u Vojska → Nabavka izaberi državu i vojsku, pa filtriraj ponude
   po kategoriji ili kompaniji. Iz dosijea modela zatraži ponudu ili raspiši tender za njegovu kategoriju.
   „Naruči naoružanje“ iz dosijea državne vojske otvara isti ekran sa tom vojskom već izabranom.
+  Kategorije su prekidači sa brojem ponuda koji se prelamaju u novi red (bez vodoravnog skrola). Registar u svakom
+  redu pokazuje napad, odbranu i zdravlje po jedinici (sa trakom prema najjačem u kategoriji) i borbene poene; klik
+  na zaglavlje kolone sortira, drugi klik okreće smjer, a izbor „Sortiraj“ prati istu vrijednost (REQ-SW-1326).
 - **Vojni market u varijanti Štab** (REQ-SW-1050..1052): zaglavlje „Vojni market“ sa izborom „Kupuješ za“ i
   činjenicama kupca, tabovi iznad jednog glavnog panela. Tenderi i pregovori su lista sa filterom (U toku / Završeni,
   Otvoreni / Zatvoreni) i detaljem; ponuda, tender i pregovor dijele isto zaglavlje detalja. Forme provjeravaju iste
@@ -1306,7 +1309,7 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
     "Nacionalnosti", panel infrastrukture (pokazatelji, brzi izbor poena, pregled novog nivoa) i zbirne
     kartice fabrika i univerziteta sa dugmetom koje otvara njihovu karticu;
   - "Fabrike" i "Univerziteti": traka sa zbirom (kod Fabrika prva stavka je nezaposlenost grada: krupan procenat i
-    broj ljudi bez posla, vidljivo i uz ulaganje i uz gradnju; REQ-SW-1324, REQ-SW-1326), pravilima u "?" oblacicu
+    broj ljudi bez posla, vidljivo i uz ulaganje i uz gradnju; REQ-SW-1324, REQ-SW-1327), pravilima u "?" oblacicu
     i dugmetom za gradnju sa cenom,
     tabela levo (red se bira misem ili tastaturom) i detalj izabranog objekta desno (dugme "Podigni na nivo
     L+1" kao glavna akcija, cinjenice, proizvoljno ulaganje, inzenjeri ili diplomci); posle gradnje se bira

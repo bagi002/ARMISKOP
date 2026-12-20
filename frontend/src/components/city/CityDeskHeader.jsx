@@ -1,5 +1,5 @@
 // Zaglavlje grada na Komandnom stolu (REQ-SW-635). Nezaposlenost stoji uz kasu na svakoj kartici, da je igrač
-// vidi bez traženja po Pregledu (REQ-SW-1326, Issue #807).
+// vidi bez traženja po Pregledu (REQ-SW-1327, Issue #807).
 function CityDeskHeader({ name, color, budget, unemployment, badges, relation, links, actions, nameEditor }) {
   return (
     <header className="ks-city-head" style={{ '--ks-drzava': color }}>

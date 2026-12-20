@@ -204,7 +204,9 @@ Povratak iz bitke koristi kameru mape ili prikaz vojske iz kojeg je bitka otvore
 
 ### Nabavka
 
-Kupac i kasa su iznad registra. U istom redu ponude stoje dostupnost, jedinična cijena i rok.
+Kupac i kasa su iznad registra. U istom redu ponude stoje dostupnost, karakteristike po jedinici (napad, odbrana,
+zdravlje, borbeni poeni), jedinična cijena i rok. Kategorije su prekidači registra koji se prelamaju, bez vodoravnog
+skrola, a svaka kolona se sortira klikom na zaglavlje.
 Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju.
 Tender, pregovor i ugovor prikazuju stanje, rok i iznos uz naziv. Radnja ostaje uz predmet kojem pripada.
 Ciljna vojska je uz kupca i kasu. Nacrt zahtjeva prikazuje količinu i uslove uz sažetak za kompaniju i
