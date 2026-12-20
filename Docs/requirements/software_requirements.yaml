@@ -13078,15 +13078,14 @@
   status: In Review
   refines: REQ-043
   description: >
-    Na Sredistu (SimulationHomePage) dolazni predlozi sporazuma i ujedinjenja
-    za drzave igraca iskaču kao dosije (OfferDossier), jedan po jedan, jednom
-    po potezu; Prihvati/Odbij zovu postojece diplomacy API-je. command-summary
-    vraca incomingMail[]. Stavka "Diplomatske ponude" otvara taj red, a
-    pojedinacan red svoju ponudu (REQ-SW-954), umjesto odlaska na Diplomatiju. Depese/pisma (pending decisions) i dalje
-    iskaču preko DispatchTray DecisionDossier (REQ-SW-575).
-    Odvojena akcija iz dosijea otvara Ponude u Diplomatiji i postavlja
-    fokus na odgovarajucu ponudu sporazuma ili ujedinjenja. Ako je ponuda
-    u medjuvremenu rijesena, panel prikazuje da vise nije na cekanju.
+    Na Središtu (SimulationHomePage) dolazni predlozi sporazuma i ujedinjenja
+    za države igrača iskaču kao red pošte, jednom po potezu. command-summary
+    vraća incomingMail[]. Stavka "Diplomatske ponude" otvara taj red, a
+    pojedinačan red otvara isti dosije ponude u Odnosima (REQ-SW-1291).
+    Odgovor se ne šalje iz reda pošte. Povratak iz dosijea vraća poštu i
+    prethodno izabranu poruku ako je još dostupna. Depeše/pisma (pending
+    decisions) i dalje iskaču preko DispatchTray DecisionDossier (REQ-SW-575).
+    Ako je ponuda u međuvremenu riješena, dosije prikazuje stanje i povratak.
 
 - id: REQ-SW-662
   name: Igrac-clanica predlaze uslove KF svake 2 godine
@@ -18588,6 +18587,7 @@
     Dosije prikazuje strane, rok, uslove, posljedice i dostupne radnje. Sunarodnici, Konfederacija, Ambasade i Arhiva
     koriste radne ploče, registre i dosijee Komandnog stola te zadržavaju postojeće podatke, prava i radnje.
     Parametri panel, with i from i raniji direktni ulazi ostaju važeći.
+    Otvaranje dosijea ponude iz registra čuva with, filter, pretragu i sortiranje za povratak.
 
 - id: REQ-SW-1289
   name: Javna matrica odnosa i važeći sporazumi u Svijetu
@@ -18619,3 +18619,18 @@
     fronta dobijaju isti teritorijalni garnizon pozadine. Pregled poteza navodi
     broj povezanih sektora brigada. Prikaz zone (REQ-SW-1246) ostaje; poslije
     rasporeda zona formacije je povezana.
+
+- id: REQ-SW-1291
+  name: Isti dosije ponude iz pošte, Pregovora i registra
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #628. Primljena ili poslata ponuda i ujedinjenje iz pošte, Pregovora i registra otvaraju isti
+    dosije: strane, uslovi, rok, status, posljedice prihvatanja i odbijanja, ovlašćenja i potvrde.
+    Odgovor se daje tek poslije tog pregleda. Ujedinjenje iz pošte koristi istu potvrdu kao Odnosi.
+    Povratak iz pošte vraća poštu i izabranu poruku ako je još dostupna. Povratak sa registra ili
+    matrice vraća izbor i primjenjivi filter. Direktna adresa i osvježavanje zadržavaju državu i ID
+    predmeta. Poslije prihvaćenog ujedinjenja pripajana država prelazi na dosije istog predmeta kod nasljednice
+    sa sačuvanim povratkom, ako izvorni ekran i dalje postoji. Nevažeći, završeni ili nedostupan predmet
+    prikazuje stanje i smislen povratak. Primalac vidi Prihvati i Odbij, pošiljalac Povuci, a igrač druge države nijednu od tih radnji.
+    Svijet ostaje pregled samo za čitanje.

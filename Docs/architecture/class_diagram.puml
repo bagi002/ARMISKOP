@@ -13983,8 +13983,10 @@ AtlasDetails475 --> AtlasReturnPath475
 
 class DiplomacyNavigation484 <<UI module>> {
   +mailOfferHref(simulationId, item)
+  +mailReturnHref(simulationId, itemId)
   +ministryStateHref(simulationId, stateId, owned, returnTo)
   +ministryReturnPath(searchParams, simulationId)
+  +dossierReturnLabel(path)
 }
 SimulationDiplomacyPage371 --> DiplomacyNavigation484
 
@@ -14461,6 +14463,15 @@ class PublicDiplomacy688 <<record>> {
 }
 WorldDiplomacy688 --> PublicDiplomacy688 : filtrira države igrača
 WorldDiplomacy688 ..> RelationsTalkDesk626 : stari direktni link
+
+' REQ-SW-1291: isti dosije ponude iz pošte i Odnosa (#628)
+class OfferDossier628 <<frontend>>
+class DossierUnification628 <<frontend>>
+class RelationsTalkDesk628 <<frontend>>
+OfferDossier628 --> DiplomacyNavigation484 : otvara isti predmet
+RelationsTalkDesk628 --> DossierUnification628 : uslovi, posljedice i potvrda
+RelationsTalkDesk626 --> RelationsTalkDesk628
+StateRelationsTab371 ..> DiplomacyNavigation484 : dosije kod pravne nasljednice i povratak
 
 ' REQ-SW-1290: teritorijalni raspored formacija AI generala (Issue #690)
 class GeneralFormationTree690 <<shared>> {

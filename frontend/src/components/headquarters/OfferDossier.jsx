@@ -1,50 +1,45 @@
-import { useState } from 'react';
-import { answerDiplomacyOffer, answerUnificationOffer } from '../../api/simulationDiplomacyApi';
 import { mailOfferHref } from '../../utils/diplomacyNavigationUi';
 import { GameButton, GameModal } from '../ui';
 
-// Dosije dolazne ponude na Sredistu (REQ-SW-661): prihvati / odbij bez odlaska na Diplomatiju.
-function OfferDossier({ simulationId, item, position, total, onResolved, onClose }) {
-  const [busy, setBusy] = useState(''); // 'accept' | 'reject' dok se odgovor salje
-  const [error, setError] = useState('');
-
-  const run = async (answer) => {
-    setBusy(answer);
-    setError('');
-    try {
-      if (item.type === 'unification') await answerUnificationOffer(simulationId, item.unificationId, answer);
-      else await answerDiplomacyOffer(simulationId, item.offerId, answer);
-      onResolved(item.id);
-    } catch (actionError) {
-      setError(actionError.message);
-    } finally {
-      setBusy('');
-    }
-  };
-
+// Red pošte na Središtu: izbor poruke, bez odgovora. Odgovor je u istom dosijeu kao Pregovori (REQ-SW-1291).
+function OfferDossier({ simulationId, items, selectedId, missingId, onSelect, onClose }) {
+  const selected = items.find((item) => item.id === selectedId) ?? null;
   return (
     <GameModal
       isOpen
-      eyebrow={`Pošta · ${item.toName}${total > 1 ? ` · ${position}/${total}` : ''}`}
-      title={item.title}
-      onClose={busy ? undefined : onClose}
-      footer={(
+      eyebrow="Pošta"
+      title="Dolazne ponude"
+      onClose={onClose}
+      footer={selected ? (
         <div className="hq-offer-actions">
-          {busy ? null : <GameButton variant="ghost" to={mailOfferHref(simulationId, item)} onClick={onClose}>Otvori u Odnosima</GameButton>}
-          <GameButton variant="primary" disabled={busy === 'reject'} busy={busy === 'accept'} busyLabel="Šaljem…" onClick={() => run('accept')}>Prihvati</GameButton>
-          <GameButton disabled={busy === 'accept'} busy={busy === 'reject'} busyLabel="Šaljem…" onClick={() => run('reject')}>Odbij</GameButton>
+          <GameButton variant="primary" to={mailOfferHref(simulationId, selected)}>Otvori dosije</GameButton>
         </div>
-      )}
+      ) : null}
     >
-      <dl className="dispatch-dossier-meta">
-        <div><dt>Od</dt><dd>{item.fromName}</dd></div>
-        <div><dt>Za</dt><dd>{item.toName}</dd></div>
-        <div><dt>Rok</dt><dd>potez {item.deadlineTurn}</dd></div>
-      </dl>
-      {item.summary ? <p className="dispatch-dossier-consequence">{item.summary}</p> : (
-        <p className="dispatch-dossier-consequence">Predlog čeka tvoj odgovor.</p>
-      )}
-      {error ? <p className="so-note is-error" role="alert">{error}</p> : null}
+      {missingId && !selected ? <p className="dispatch-dossier-consequence">Poruka više nije dostupna. Izaberi drugu ponudu ili zatvori poštu.</p> : null}
+      {!items.length && !missingId ? <p className="dispatch-dossier-consequence">Nema dolaznih ponuda. Završeni predmeti su u Odnosima.</p> : null}
+      {items.length ? (
+        <ul className="hq-mail-list">
+          {items.map((item) => (
+            <li key={item.id}>
+              <button type="button" aria-current={item.id === selectedId ? 'true' : undefined} onClick={() => onSelect(item.id)}>
+                <strong>{item.title}</strong>
+                <span>{item.fromName} → {item.toName}</span>
+                <small>Rok: potez {item.deadlineTurn}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {selected ? (
+        <dl className="dispatch-dossier-meta">
+          <div><dt>Od</dt><dd>{selected.fromName}</dd></div>
+          <div><dt>Za</dt><dd>{selected.toName}</dd></div>
+          <div><dt>Rok</dt><dd>potez {selected.deadlineTurn}</dd></div>
+        </dl>
+      ) : null}
+      {selected?.summary ? <p className="dispatch-dossier-consequence">{selected.summary}</p> : null}
+      {selected ? <p className="dispatch-dossier-consequence">Uslovi i posljedice vide se u dosijeu prije odgovora.</p> : null}
     </GameModal>
   );
 }

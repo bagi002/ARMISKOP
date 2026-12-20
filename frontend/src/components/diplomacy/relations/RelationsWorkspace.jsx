@@ -1,6 +1,6 @@
 import { useId, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ministryReturnPath } from '../../../utils/diplomacyNavigationUi';
+import { dossierReturnLabel, ministryReturnPath } from '../../../utils/diplomacyNavigationUi';
 import useRelationsParams from '../../../hooks/useRelationsParams';
 import { stateNameMap } from '../../../utils/diplomacyUi';
 import { splitProposals } from '../../../utils/multiplayerOwnershipUi';
@@ -27,12 +27,12 @@ function RelationsClassic({ simulationId, stateId, view, canAct, busy, handlers 
   const active = visibleTabs.find((tab) => tab.key === panel)?.key ?? 'states';
   return (
     <div className="sc-stack rel-page">
-      {returnTo ? <div><GameButton to={returnTo}>Nazad na diplomatiju</GameButton></div> : null}
+      {returnTo ? <div><GameButton to={returnTo}>{dossierReturnLabel(returnTo)}</GameButton></div> : null}
       <div className="rel-overview">
         <RelationsBrief simulationId={simulationId} stateId={stateId} record={record} names={names}
           onSelectState={(id) => update({ panel: 'states', with: id, filter: null, q: null })}
           onOpenConfederation={() => update({ panel: 'confederation' })} />
-        <RelationsAttention simulationId={simulationId} attention={attention} isOwn={canAct} context={context} />
+        <RelationsAttention simulationId={simulationId} attention={attention} isOwn={canAct} context={canAct ? context : { ...context, access: null }} />
       </div>
       <GameTabs groupId={groupId} label="Odnosi" tabs={visibleTabs} activeKey={active} onChange={(key) => update({ panel: key })} />
       <GameTabPanels tabs={visibleTabs} groupId={groupId} activeKey={active}>

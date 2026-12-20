@@ -1,22 +1,36 @@
 import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { mailOfferHref } from '../../utils/diplomacyNavigationUi';
 import {
+  MAIL_PARAM,
   OPEN_INBOUND_MAIL_EVENT,
   readLastOffersOpenedTurn,
+  readMailSelection,
   shouldAutoOpenMail,
   writeLastOffersOpenedTurn
 } from '../../utils/inboundMailUi';
-import { announceOpenItemsChanged } from '../../utils/dispatchUi';
 import OfferDossier from './OfferDossier';
 
-// Red dolaznih predloga sporazuma / ujedinjenja na Sredistu (REQ-SW-661).
+// Red dolaznih predloga na Središtu (REQ-SW-661, REQ-SW-1291). Odgovor ide kroz dosije Odnosa.
 function InboundMailQueue({ simulationId, summary, turnNumber }) {
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const posta = readMailSelection(params);
   const [items, setItems] = useState([]);
   const [openId, setOpenId] = useState(null);
-  const [queueMode, setQueueMode] = useState(false);
+  const [missingId, setMissingId] = useState(null);
 
   useEffect(() => {
     const mail = summary?.incomingMail ?? [];
     setItems(mail);
+    if (posta) {
+      if (!summary) return;
+      if (Number.isFinite(turnNumber)) writeLastOffersOpenedTurn(simulationId, turnNumber);
+      const selected = mail.find((item) => item.id === posta);
+      setOpenId(selected?.id ?? null);
+      setMissingId(selected ? null : posta);
+      return;
+    }
     if (shouldAutoOpenMail({
       turnNumber,
       lastOpenedTurn: readLastOffersOpenedTurn(simulationId),
@@ -24,9 +38,9 @@ function InboundMailQueue({ simulationId, summary, turnNumber }) {
     })) {
       writeLastOffersOpenedTurn(simulationId, turnNumber);
       setOpenId(mail[0]?.id ?? null);
-      setQueueMode(true);
+      setMissingId(null);
     }
-  }, [summary, simulationId, turnNumber]);
+  }, [summary, simulationId, turnNumber, posta]);
 
   useEffect(() => {
     const onOpen = (event) => {
@@ -34,33 +48,48 @@ function InboundMailQueue({ simulationId, summary, turnNumber }) {
       if (!mail.length) return;
       setItems(mail);
       const selected = mail.find((item) => item.id === event.detail?.itemId);
-      setOpenId((selected ?? mail[0]).id);
-      setQueueMode(!selected);
+      if (selected) {
+        navigate(mailOfferHref(simulationId, selected));
+        return;
+      }
+      setOpenId(mail[0].id);
+      setMissingId(null);
     };
     globalThis.addEventListener(OPEN_INBOUND_MAIL_EVENT, onOpen);
     return () => globalThis.removeEventListener(OPEN_INBOUND_MAIL_EVENT, onOpen);
-  }, [summary, items]);
+  }, [summary, items, navigate, simulationId]);
 
-  const current = items.find((item) => item.id === openId) ?? null;
-  const position = current ? items.indexOf(current) + 1 : 0;
-
-  const resolve = (itemId) => {
-    const remaining = items.filter((item) => item.id !== itemId);
-    setItems(remaining);
-    setOpenId(queueMode && remaining.length ? remaining[0].id : null);
-    if (!remaining.length) setQueueMode(false);
-    announceOpenItemsChanged(simulationId);
+  const close = () => {
+    setOpenId(null);
+    setMissingId(null);
+    if (!posta) return;
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete(MAIL_PARAM);
+      return next;
+    }, { replace: true });
   };
 
-  if (!current) return null;
+  const select = (id) => {
+    setOpenId(id);
+    setMissingId(null);
+    if (!posta) return;
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set(MAIL_PARAM, id);
+      return next;
+    }, { replace: true });
+  };
+
+  if (!openId && !missingId) return null;
   return (
     <OfferDossier
       simulationId={simulationId}
-      item={current}
-      position={position}
-      total={items.length}
-      onResolved={resolve}
-      onClose={() => { setOpenId(null); setQueueMode(false); }}
+      items={items}
+      selectedId={openId}
+      missingId={missingId}
+      onSelect={select}
+      onClose={close}
     />
   );
 }
