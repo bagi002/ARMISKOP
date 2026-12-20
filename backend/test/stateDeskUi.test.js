@@ -147,20 +147,20 @@ test('povratna adresa fabrika radi za konfederaciju i ostaje u istoj partiji', (
 
 test('tuđa država ne otvara privatni registar', async (t) => {
   const view = await openState(t, 'multiplayer', { path: '/states/7?tab=factories' });
-  assert.equal(view.container.querySelector('.ks-state-territory'), null);
+  assertSameNode(view.container.querySelector('.ks-state-territory'), null);
   assert.doesNotMatch(view.container.textContent, /Ulaganje u sve fabrike|Osnuj grad/);
 });
 
 test('stari direktni link za članicu konfederacije ostaje samo pregled', async (t) => {
   const { container } = await openState(t, 'multiplayer', { path: '/states/8?tab=cities' });
-  assert.equal(container.querySelector('.ks-state-territory'), null);
+  assertSameNode(container.querySelector('.ks-state-territory'), null);
   assert.match(container.textContent, /Pregled budžeta konfederacije|Samo pregled/);
 });
 
 test('razvojni povratak čuva stari prikaz, gradove i adresu', async (t) => {
   setModuleView('state', 'postojeci');
   const view = await openState(t, 'single_player', { path: '/states/5?tab=cities&filter=capital&view=cards' });
-  assert.equal(view.container.querySelector('.ks-state-territory'), null);
+  assertSameNode(view.container.querySelector('.ks-state-territory'), null);
   assert.ok(view.container.querySelector('.state-city-tiles'));
   assert.equal(view.location.search, '?tab=cities&filter=capital&view=cards');
 });
@@ -168,7 +168,7 @@ test('razvojni povratak čuva stari prikaz, gradove i adresu', async (t) => {
 test('greška prvog učitavanja ima ponovni pokušaj i ne prikazuje raniji zapis', async (t) => {
   let fail = true;
   const { container } = await openState(t, 'single_player', { fail: () => fail });
-  assert.equal(container.querySelector('.ks-state-work'), null);
+  assertSameNode(container.querySelector('.ks-state-work'), null);
   assert.match(container.textContent, /Država nije dostupna/);
   fail = false;
   await click(button(container, 'Pokušaj ponovo'));
