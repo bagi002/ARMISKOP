@@ -19147,3 +19147,15 @@
     stara stranica više ne prikazuje. "Budžeti vojski" u Potrošnji Odbrane i u Ekonomiji → Budžeti vode na istu
     karticu. GM i UN zadržavaju dosadašnju karticu Vojska.
 
+- id: REQ-SW-1321
+  name: Konfederacija upravlja univerzitetima u gradu članice
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #788. Dopuna REQ-SW-461. Igrač koji vodi konfederaciju u gradu članice otvorenom kao grad konfederacije
+    (?payer=confederation) upravlja univerzitetima kao vlasnik grada: gradi i ulaže iz kasa konfederacije, a
+    preimenuje i usmjerava univerzitet (PATCH /cities/:cityId/universities/:universityId sa payer=confederation,
+    pravilo pristupa paramCityOrPayer). Usmjerenje prati kontrolu univerziteta republike: autonomne univerzitete
+    konfederacija ne usmjerava (forma zaključana, server odbija skillWeights sa university_autonomous), a ime i
+    dalje može promijeniti. Kartica univerziteta daje pravo uređivanja i kada igrač ne vodi samu republiku.
+

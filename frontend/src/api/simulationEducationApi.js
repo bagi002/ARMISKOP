@@ -17,10 +17,10 @@ async function investInUniversity(simulationId, cityId, universityId, points, pa
   });
 }
 
-async function updateUniversity(simulationId, cityId, universityId, changes) {
+async function updateUniversity(simulationId, cityId, universityId, changes, payer) {
   return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/universities/${universityId}`, {
     method: 'PATCH',
-    body: changes,
+    body: { ...changes, payer: payerField(payer) },
     fallbackMessage: 'Univerzitet nije izmijenjen.'
   });
 }

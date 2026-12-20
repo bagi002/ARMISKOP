@@ -29,7 +29,7 @@ const COLUMNS = [
 
 // Kartica "Univerziteti": lista lijevo i detalj izabranog univerziteta desno (ili forma za gradnju).
 // Dolazak iz imenika univerziteta nosi ?from= pa "Nazad na univerzitete" vraća iste filtere (REQ-SW-1074).
-function CityUniversitiesTab({ desk = false, simulationId, universities, costs, suggestedName, stateBudget, busyAction, selectedId, onSelect, onBuild, onInvest, onUpdate, stateId, focusLock }) {
+function CityUniversitiesTab({ desk = false, simulationId, universities, costs, suggestedName, stateBudget, busyAction, selectedId, onSelect, onBuild, onInvest, onUpdate, stateId, focusLock, managedByConfederation = false }) {
   const [searchParams] = useSearchParams();
   const returnTo = resolveDirectoryReturnPath(searchParams, simulationId, 'universities');
   const names = universities.map((university) => university.name);
@@ -107,6 +107,7 @@ function CityUniversitiesTab({ desk = false, simulationId, universities, costs, 
               stateId={stateId ?? selection.item.stateId}
               focusLocked={Boolean(focusLock?.locked)}
               guidance={focusLock?.guidance ?? null}
+              managedByConfederation={managedByConfederation}
             />
           )}
         </div>

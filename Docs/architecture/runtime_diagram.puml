@@ -2979,6 +2979,8 @@ CityPage461 -> CityAction461 : POST /cities/:cityId/... { points, payer: 'confed
 CityAction461 -> Payer461 : resolveInvestmentPayer(simulationId, city, payload)
 Payer461 --> CityAction461 : id konfederacije (ili payer_not_confederation)
 CityAction461 -> CityRepo461 : debitStateBudget(konfederacija, cena * popust vlade konfederacije)
+CityPage461 -> CityAction461 : PATCH /cities/:cityId/universities/:id { name?, skillWeights?, payer: 'confederation' } (REQ-SW-1321)
+CityAction461 -> Payer461 : resolveInvestmentPayer; autonomni univerziteti -> university_autonomous za skillWeights
 MinisterTurn461 -> PlannerInput461 : buildMinistryInput(ministry, context, konfederacija)
 PlannerInput461 --> MinisterTurn461 : gradovi svih clanica + kasa konfederacije
 MinisterTurn461 -> CityRepo461 : executeMinistryPlan -> debitStateBudget(konfederacija)

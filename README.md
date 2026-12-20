@@ -1894,6 +1894,7 @@ Konfederacija gradove svojih clanica vidi kao svoje i ulaze u njih iz svojih kas
 - **Raspodjela teritorije** (REQ-SW-544): predaja federalnih celija republici ili oduzimanje republici u federalnu kontrolu, cetkom na mapi, bez mirovnog sporazuma.
 - **Ministri konfederacije** (industrija, infrastruktura, obrazovanje) sa ukljucenim mandatom ulazu svaki potez u gradove svih clanica. Odrzavanje univerziteta i dalje placaju republike.
 - U multiplayeru grad clanice moze otvoriti i igrac konfederacije; ulaganje koje placa konfederacija pokrece samo on.
+- **Univerziteti grada clanice** (REQ-SW-1321, Issue #788): igrac konfederacije u gradu otvorenom kao grad KF gradi, ulaze, preimenuje i usmjerava univerzitete; usmjerenje autonomnih univerziteta republike ne mijenja.
 
 ## Ministar finansija, unutrasnjih i spoljnih poslova (REQ-050, REQ-051, REQ-SW-424..442)
 

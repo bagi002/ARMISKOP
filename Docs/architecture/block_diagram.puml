@@ -1959,6 +1959,7 @@ component "Confederation View Context\n(linkovi gradova clanica ?payer=confedera
 component "Confederation Investment Payer\n(resolveInvestmentPayer, loadConfederationPayer)" as InvestmentPayer461
 component "Ministry Planner Input\n(gradovi clanica za ministre konfederacije)" as MinistryInput461
 ConfederationView461 --> InvestmentPayer461 : ulaganja u grad sa payer=confederation
+ConfederationView461 --> InvestmentPayer461 : izmjena univerziteta clanice (ime, usmjerenje osim autonomnih; REQ-SW-1321)
 InvestmentPayer461 --> StateBudgetPots461 : debitStateBudget(konfederacija)
 MinistryInput461 --> StateBudgetPots461 : mandat ministra konfederacije
 component "State Budget Pots\n(kase konfederacije)" as StateBudgetPots461
