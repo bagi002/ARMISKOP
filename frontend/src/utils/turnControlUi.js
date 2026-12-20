@@ -10,7 +10,8 @@ function resolveTurnControl({
   autoSeat = false, isReady = false, isBusy = false, isProcessing = false, readyCount = 0, total = 0, hasState = true,
   isTurnLoading = false, isTurnLoadFailed = false
 } = {}) {
-  const startsTurn = isBusy && (autoSeat || (!isReady && total > 0 && readyCount + 1 >= total));
+  const startsTurn = isBusy && !isTurnLoading && !isTurnLoadFailed
+    && (autoSeat || (!isReady && total > 0 && readyCount + 1 >= total));
   const processing = isProcessing || startsTurn;
   const base = {
     startsTurn,

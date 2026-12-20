@@ -9,12 +9,12 @@ import TurnProcessingOverlay from './TurnProcessingOverlay';
 import TurnSlot from './TurnSlot';
 
 // GM (REQ-SW-572): "Sljedeci potez" prvo nudi predlog obracuna bitaka; red odluka je u ladici depesa (REQ-SW-575).
-function GmTurnControl({ simulationId, onAdvanced }) {
+function GmTurnControl({ simulationId, onAdvanced, turnNumber }) {
   const nextTurn = useNextTurnApproval(simulationId, onAdvanced);
 
   return (
     <TurnSlot error={nextTurn.error}>
-      <TurnProcessingOverlay active={nextTurn.isProcessing} />
+      <TurnProcessingOverlay active={nextTurn.isProcessing} turnNumber={turnNumber} />
       <GameButton variant="primary" className="gs-turn-button" onClick={nextTurn.startNextTurn}
         busy={nextTurn.isAdvancing} busyLabel={PROCESSING_LABEL}>
         Sljedeći potez
@@ -35,10 +35,10 @@ function GmTurnControl({ simulationId, onAdvanced }) {
 }
 
 // Jedina kontrola poteza u partiji, uvijek u HUD-u (REQ-SW-953). Mod bira radnju kroz sposobnosti partije.
-function TurnControl({ simulationId, onAdvanced }) {
+function TurnControl({ simulationId, onAdvanced, turnNumber }) {
   const multiplayer = useMultiplayer();
   if (multiplayer.isLoading) return <TurnSlot />;
-  if (!multiplayer.usesReadyTurn) return <GmTurnControl simulationId={simulationId} onAdvanced={onAdvanced} />;
+  if (!multiplayer.usesReadyTurn) return <GmTurnControl simulationId={simulationId} onAdvanced={onAdvanced} turnNumber={turnNumber} />;
   if (!multiplayer.player) return <TurnSlot />;
   return multiplayer.autoSeat ? <EndTurnButton /> : <MultiplayerReadyButton />;
 }

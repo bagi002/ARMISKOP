@@ -1,17 +1,37 @@
 import { stateLink } from './chronicleFormat.js';
 
 // Sabloni vijesti o sporazumima, ultimatumima i savezima (REQ-SW-372). first je akter dogadjaja.
+function treatyNote(note) {
+  const text = note?.trim();
+  return text ? ` ${text}${/[.!?]$/.test(text) ? '' : '.'}` : '';
+}
+
 const treatyTemplates = {
   diplo_treaty_signed: [
-    (p) => ({ title: `${p.first.name} i ${p.second.name} potpisali sporazum`, body: `Sklopljen je sporazum: ${p.note}.` }),
-    (p) => ({ title: `Novi sporazum: ${p.first.name} - ${p.second.name}`, body: `Diplomate dvije drzave dogovorile su: ${p.note}.` })
+    (p) => ({
+      title: `Potpisan sporazum između država ${p.first.name} i ${p.second.name}`,
+      body: treatyNote(p.note).trim() || 'Dvije države potvrdile su dogovor.'
+    }),
+    (p) => ({
+      title: `${p.first.name} i ${p.second.name} postigle dogovor`,
+      body: treatyNote(p.note).trim() || 'Predstavnici dvije države potpisali su sporazum.'
+    })
   ],
   diplo_treaty_broken: [
-    (p) => ({ title: `${p.first.name} prekrsila sporazum sa drzavom ${p.second.name}`, body: `${p.note}. Ugled drzave ${p.first.name} u svijetu je pao.` }),
-    (p) => ({ title: `Izdaja: ${p.first.name} napala ${p.second.name}`, body: `${p.note}. Ostale drzave ce to pamtiti.` })
+    (p) => ({
+      title: `${p.first.name} prekršila sporazum s državom ${p.second.name}`,
+      body: `Državi ${p.first.name} pao je međunarodni ugled.${treatyNote(p.note)}`
+    }),
+    (p) => ({
+      title: `Prekršen sporazum između država ${p.first.name} i ${p.second.name}`,
+      body: `Za kršenje dogovora odgovorna je država ${p.first.name}.${treatyNote(p.note)}`
+    })
   ],
   diplo_treaty_expired: [
-    (p) => ({ title: `Zavrsen sporazum ${p.first.name} - ${p.second.name}`, body: `${p.note}.` })
+    (p) => ({
+      title: `Istekao sporazum između država ${p.first.name} i ${p.second.name}`,
+      body: treatyNote(p.note).trim() || 'Sporazum više nije na snazi.'
+    })
   ],
   diplo_alliance_notice: [
     (p) => ({ title: `${p.first.name} raskida savez sa drzavom ${p.second.name}`, body: `${p.note}.` }),

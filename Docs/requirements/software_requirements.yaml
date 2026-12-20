@@ -2418,7 +2418,7 @@
     factoryLevelTotal i decliningFactoryCount). Mapa (GET /simulations/:id/map) vraca i listu
     gradova (id, ime, drzava, celija, glavni grad, stanovnici).
     Atlas registar gradova u URL-u cuva pretragu, drzavu, opseg i redoslijed.
-    Grad bez dozvoljenog pristupa ostaje u tabeli uz oznaku Samo pregled.
+    Grad bez dozvoljenog pristupa ostaje u tabeli kao red bez linka; oznake pored imena opisuje REQ-SW-1316.
 
 - id: REQ-SW-118
   name: Stranica drzave sa gradovima i grupnim upravljanjem
@@ -5041,12 +5041,13 @@
     Tekst vesti nastaje iz sablona po tipu dogadjaja, bez jezickog modela;
     svaki tip ima vise varijanti, a varijanta se bira deterministicki iz
     simulacije, poteza i kljuca dogadjaja. Procenti (nezaposlenost, udeo
-    cilja, kamata) se ispisuju zaokruzeni na jednu decimalu. Vest ima naslov (glavna vest
-    velikim slovima), kratak tekst i veze na stranice entiteta (drzava, grad,
+    cilja, kamata) se ispisuju zaokruzeni na jednu decimalu. Vest ima naslov
+    u rečeničnom slogu, kratak tekst i veze na stranice entiteta (drzava, grad,
     rat, bitka, UN). Ton je neutralan (svetska stampa). Svaki novcani iznos
     (budzet, prihod, BDP po stanovniku, krediti, ulaganja, ugovori, cene,
     reparacije, trezor UN) ispisuje se sa oznakom valute "EUR", kao u
-    korisnickom interfejsu; kategorije naoruzanja se ispisuju srpskim
+    korisnickom interfejsu. Naslovi i uvodne rečenice navode aktera, događaj i
+    poznatu posljedicu kada je ima (#759). Kategorije naoruzanja se ispisuju srpskim
     nazivima (npr. "Oklopna vozila"), nikad internim kljucem.
 
 - id: REQ-SW-242
@@ -5066,14 +5067,12 @@
     po kategoriji, drzavi i godini, i prikaz izabranog izdanja. U
     multiplayeru veze ka tudjim drzavama ostaju tekst bez linka.
     Izdanje izgleda kao novinska strana na papiru: zaglavlje lista (broj
-    izdanja, mesec i godina, naziv "Hronika Sveta", moto), berzanska traka
-    statistika, rubrike (Naslovna, Ratovi, Ekonomija, Industrija, Politika
-    i UN, Rekordi) sa brojem vesti, uvodnik iznad glavne vesti (REQ-SW-280),
-    naslovna vest sa velikim naslovom, inicijalom i
-    tekstom u stupcima uz okvir "U brojkama", sporedne vesti u stupcima
-    odvojenim linijama, bocna kolona "Ukratko" i podnozje strane; rubrike
-    prikazuju vesti u novinskim stupcima, a na uskom ekranu sve ide u jednu
-    kolonu.
+    izdanja, mesec i godina, naziv "Hronika Svijeta"), traka statistika i
+    rubrike sa brojem vesti. Izdvojena naslovna vest čita se uz kratke vesti
+    u koloni "Ukratko" i pregled činjenica kada postoji. Kratka vijest može se
+    otvoriti tastaturom i mišem za cijeli tekst i izvore. Ostale vijesti slijede
+    ispod glavne, uz kratak pregled obuhvaćenih tema (REQ-SW-280). Na uskom
+    papiru sve ide u jednu kolonu (#759).
 
 - id: REQ-SW-243
   name: Hronika - ratni izvestaji sa fronta
@@ -5987,9 +5986,8 @@
     vest istog tipa za istu drzavu ili kompaniju (i istu metriku) koja se
     ponavlja treci ili vise poteza zaredom dobija +10 vaznosti i recenicu
     "Ovo je N. potez zaredom" (bez izvestaja sa bojista, pregleda rata,
-    godisnjica rata i najkrvavije bitke); (5) uvodnik: jedna recenica iznad
-    glavne vesti o glavnoj temi poteza (rubrika sa najvise vesti medju
-    glavnom i sporednim vestima, naslov glavne vesti i ostale rubrike).
+    godisnjica rata i najkrvavije bitke); (5) uvodnik navodi druge teme
+    zastupljene među glavnim člancima i izostavlja se kad ih nema (#759).
     Nova rubrika "Industrija" sadrzi vesti o kompanijama, proizvodima,
     ugovorima, fabrikama, kreditima kompanija i trzistu naoruzanja.
 
@@ -9569,6 +9567,8 @@
     drzave na kraju poteza. Grafikoni drzava i vojski podrazumijevano prikazuju najjacih 8 po trenutnoj
     vrijednosti (ne prve po redu), uz brzi izbor "Top 5". Tabela uz grafikon ima rang, udio medju
     izabranima i promjene apsolutno i u procentima.
+    Zamijenjeno REQ-SW-1318 (Issue #758): kartica Pregled (Ko vodi i rang lista) je uklonjena, a Drzave
+    su prva kartica; period i ostalo iz ovog zahtjeva vaze.
 
 - id: REQ-SW-501
   name: Premjestanje jedinica rezervnog sastava u svoj grad
@@ -10249,6 +10249,8 @@
     opcije upravljanja (pun AI mandat). Generali nisu uslov. Oznaka je
     informativna; klik na red i ostali podaci liste ostaju nepromijenjeni.
     Payload simulacije nosi polje aiGoverned po drzavi.
+    Issue #749 (REQ-SW-1317): umjesto oznake pored naziva, GM vidi "Vodi AI" u
+    prigusenom redu ispod naziva.
 
 - id: REQ-SW-544
   name: Raspodjela federalne teritorije van mira
@@ -12444,7 +12446,7 @@
     Issue #567. Dopuna REQ-SW-1072 i REQ-SW-1074. U partiji sa igračima ime univerziteta i grad u imeniku (tabela i
     kartice) su link samo kada server dozvoljava dosije grada: svoj grad ili grad članice konfederacije koju igrač
     vodi. Grad članice se otvara kao grad konfederacije (?payer=confederation). Ostali univerziteti su informativan red
-    ili kartica bez linka, sa oznakom "Samo pregled". GM otvara sve. Dosije grada otvoren iz imenika univerziteta ili
+    ili kartica bez linka; oznaka "Samo pregled" pored imena je uklonjena (REQ-SW-1315). GM otvara sve. Dosije grada otvoren iz imenika univerziteta ili
     fabrika u zaglavlju, na svakoj kartici, nudi "Nazad na univerzitete" odnosno "Nazad na fabrike" sa istim filterima,
     a isti povratak nudi i greška učitavanja grada. Adresa druge partije se ne prihvata.
     Prikaz registara i povratak na Komandnom stolu prate REQ-SW-1305.
@@ -12470,7 +12472,7 @@
     Gradovi države (tabela i kartice) i izbor grada za univerzitet koriste isto pravilo kao server (GET dosijea grada:
     vlasnik grada ili igrač konfederacije čija je država članica; ulaganje igrača konfederacije prima se samo uz
     payer=confederation). Svoj grad je link na dosije, grad članice konfederacije koju igrač vodi je link sa
-    ?payer=confederation (kase i plaćanje konfederacije), a ostali gradovi su "Samo pregled". GM otvara sve. Na stranici
+    ?payer=confederation (kase i plaćanje konfederacije), a ostali gradovi su red bez linka (REQ-SW-1316). GM otvara sve. Na stranici
     konfederacije ostaje pravilo REQ-SW-461. Serverska pravila se ne mijenjaju.
 
 - id: REQ-SW-1222
@@ -12628,6 +12630,13 @@
     form-grid, empty-state, dash-subhead i bez rucnih tabela. CSS simulation-city*
     ima ravne ivice (bez pilula) i --ui-line umjesto --ui-forest, fajlovi do 200
     linija. API i mehanike (REQ-SW-214, REQ-SW-587) se ne mijenjaju.
+    Komandni sto (#774) ima stalno zaglavlje grada sa kasom kartice i izvornim povratnim vezama.
+    Pregled raspoređuje pokazatelje iznad ploče o stanovništvu i radnim mjestima te registra dostupnih
+    gradskih radnji. Na karticama Fabrike i Univerziteti registar i izabrani detalj imaju zasebno
+    pomjeranje i pretragu po nazivu. Pregled vodi direktno u fabriku koja gubi nivo sljedećeg
+    poteza. Infrastruktura i udio rođenih koriste dvije ploče sa vlastitim pomjeranjem.
+    Kartice, kasa i alatna traka ostaju vidljive dok se pomjera sadržaj ploče na desktopu.
+    Na užem prikazu ploče prelaze u jedan stupac unutar radnog prostora.
 
 - id: REQ-SW-636
   name: Korisnicka podrska iz menija pauze (prijava bugova)
@@ -13165,9 +13174,12 @@
   status: In Review
   refines: REQ-036
   description: >
-    Dok traje obracun poteza, preko cijele igre stoji ekran "Obrada poteza" sa
-    animiranim pjescanim satom u bojama teme (bez animacije uz
-    prefers-reduced-motion). Pojavljuje se odmah igracu koji je pokrenuo
+    Dok traje obračun poteza, preko cijele igre stoji otvoren ekran "Obrada poteza"
+    bez okvira oko pješčanog sata (#760). Pijesak i okret čine neprekidan ciklus,
+    a prigušene siluete aviona prolaze iza teksta. Brojevi prikazuju potvrđeni potez
+    i očekivani sljedeći potez. Fazu prikazuje samo kad je potvrđena statusom servera.
+    Prikaz ne procjenjuje trajanje ili procenat. Uz prefers-reduced-motion sve
+    dekoracije miruju. Ekran se pojavljuje odmah igraču koji je pokrenuo
     obracun (GM, Single player, poslednji spreman u Multiplayeru), a ostalima
     i posle osvjezavanja stranice iz polja processing u statusu partije.
     Blokira klik i precice igre (ne i F5 / Ctrl+R), a nestaje kada obracun
@@ -17435,6 +17447,7 @@
     i svoje --paper-* boje. Fontovi Source Serif 4 (naslovi Atlasa) i Source Sans 3 (naslovi Štaba, kontrole, tekst,
     brojevi i natpisi mape) su neizmijenjeni WOFF2 fajlovi u frontend/src/assets/fonts sa OFL licencama. Igra ne
     traži nijedan font sa interneta, a fontovi imaju slova č, ć, š, ž i đ. Brojevi koriste tabularne cifre.
+    Novinski list koristi lokalni Newsreader u latiničnim podskupovima sa OFL licencom (#771).
 
 - id: REQ-SW-952
   name: Zajedničke kontrole, tabele i stanja prikaza u Atlasu i Štabu
@@ -18749,8 +18762,8 @@
     punog prozora (početak partije, potezi prije knjige rashoda, potez bez prihoda) nema vrijednost; bez
     prihoda procenat nema vrijednost. GET /simulations/:id/statistics vraća vrijednosti u tačkama serije
     države (militarySpendingSeriesModel.buildMilitarySpendingByTurn, militarySpendingStatisticsService);
-    posebno polje militarySpending se ne vraća. Pokazatelji ulaze u "Ko vodi", rang listu Pregleda i
-    grafikon Države kao ostali; magla i skrivene vlade u egzilu važe kao za ostatak statistike. Stara
+    posebno polje militarySpending se ne vraća. Pokazatelji ulaze u grafikon i tabelu kartice Države kao
+    ostali (Pregled je uklonjen, REQ-SW-1318); magla i skrivene vlade u egzilu važe kao za ostatak statistike. Stara
     adresa ?tab=military otvara karticu Države sa udjelom u BDP-u i zadržava period.
 
 - id: REQ-SW-1295
@@ -18964,6 +18977,8 @@
     za prelaz na susjedna izdanja. Tastatura bira izdanje i prelazi između arhive i čitača.
     Filteri i izričito izdanje ostaju u adresi po REQ-SW-1081 i REQ-SW-1196. Pamti se primjenjiva
     automatska selekcija pri povratku pregledačem. Središte i prozor po završetku poteza otvaraju tačno izdanje.
+    Arhiva i prozor poslije poteza dijele novinski slog, papir i raspored koji zavisi od širine čitača (#759).
+    Masthead, naslovi i tekst vijesti koriste Newsreader, dok oznake i komande zadržavaju Source Sans 3 (#771).
 
 - id: REQ-SW-1309
   name: Početni meni, nova igra, biblioteka i čekaonica na Komandnom stolu
@@ -19021,3 +19036,100 @@
     lošije, i unaprijed upisuje X%. Kada KF ne bi popustio ni za 1 p.p., forma navodi razlog odluke
     (spremnost KF) i šta je povećava, a doprinos ostaje trenutni. Stariji predlog bez pregleda radi kao
     ranije.
+
+- id: REQ-SW-1313
+  name: Filteri izbora kandidata za funkciju u vladi
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #748. Izgled penzije kandidata i ministra (describeRetirementOutlook) nosi i staž: broj poteza
+    od diplome (servedTurns). Izbor kandidata (CandidatePicker) uz pretragu po imenu ima filter "Staž
+    najviše N poteza" (prazno = bez ograničenja, 0..40, karijera traje 40 poteza) koji krije kandidate
+    sa dužim stažem, odnosno one koji ranije idu u penziju, i, osim za premijera, "Samo perk ovog
+    resora". Svaki red prikazuje "U službi N poteza" uz poteze do penzije (REQ-SW-1183); stariji zapis
+    bez staža ga izvodi iz poteza do penzije, a kandidat bez podatka ostaje vidljiv. Pored filtera stoji
+    "Prikazano X od Y", a "Poništi filtere" vraća sve kandidate. Kad filteri sakriju sve kandidate,
+    lista to kaže. Izbor filtera se pamti u pregledaču (localStorage armiskop.candidateFilter) i važi pri
+    sljedećem imenovanju; pravila imenovanja i rang kandidata se ne mijenjaju.
+
+- id: REQ-SW-1314
+  name: Vojska države po kategorijama na posebnoj kartici Statistike
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #757. Kartica Države na stranici Statistika prikazuje samo poređenje država (pokazatelj,
+    izbor država, grafikon ili tabela i promjene), bez drugog panela ispod, pa se ne skroluje zbog
+    njega. Panel "Vojska države po kategorijama" (izbor države i grafikon poena ili broja komada po
+    kategoriji naoružanja) je na novoj kartici "Vojska po kategorijama" (?tab=categories), između
+    kartica Države i Vojske. Država je u adresi (?state=, statisticsFocusSearch, replace); bez nje
+    ili sa nepoznatim ID-jem prikazuje se država sa najviše poena vojske. Period i ostale kartice se
+    ne mijenjaju; država otvorena iz Pregleda i dalje ulazi u poređenje na kartici Države.
+
+- id: REQ-SW-1315
+  name: Imenik univerziteta bez oznake "Samo pregled" pored imena
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #751. U imeniku univerziteta (tabela UniversitiesWorldTable i kartice UniversityWorldCards) pored
+    imena univerziteta više nema oznake "Samo pregled". Univerzitet čiji grad igrač ne smije otvoriti ostaje
+    red ili kartica bez linka, sa objašnjenjem u title linka, a pristup ("Samo pregled" / "Dosije dostupan")
+    i dalje prikazuje panel detalja Komandnog stola (WorldUniversitiesDesk). Oznaka "Zatvoren" ostaje, jer je
+    stanje univerziteta, ne pristup.
+
+- id: REQ-SW-1316
+  name: Tabela gradova bez oznaka pored imena, osim glavnog grada
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #750. U tabeli gradova (SimulationCitiesTable: registar Gradovi / Moji gradovi, kartica Gradovi
+    države) pored imena grada više nema oznaka "Samo pregled", "Glavni", "Okupiran" ni "N pada". Glavni
+    grad nosi samo mali zlatni znak ★ sa tekstom "Glavni grad" za čitače ekrana i na prelazu mišem.
+    Grad bez dozvoljenog pristupa ostaje red bez linka, a pristup i dalje pokazuje panel detalja
+    Komandnog stola. Okupacija je u koloni prihoda ("· Okupiran", objašnjenje na prelazu mišem, uz
+    postojeće -X% kazne), a fabrike koje sljedećeg poteza padaju nivo u koloni fabrika ("· N pada").
+
+- id: REQ-SW-1317
+  name: Tabela država bez oznaka pored imena, sa redom pripadnosti ispod
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #749. U tabeli država (SimulationStatesTable: Svijet → Države i stari spisak država) pored imena
+    države više nema oznaka: igrača ("Ti" / ime), pristupa ("Samo pregled" / "Diplomatski pregled"),
+    "AI" ni obojenih oznaka konfederacije. Ispod imena je jedan prigušen red teksta (stateNameMetaUi):
+    za konfederaciju "Konfederacija · N članica" (broj članica u spisku, padež po broju), za članicu
+    "Članica: <ime KF>", a zatim "Tvoja država", "Igrač <ime>" za državu drugog igrača ili, samo za GM,
+    "Vodi AI" (pun AI mandat iz REQ-SW-543 ili AI država u partiji sa igračima). Država bez toga nema red.
+    Pristup tuđoj državi i dalje pokazuje panel detalja Komandnog stola; klik na red i sortiranje se ne
+    mijenjaju.
+
+- id: REQ-SW-1318
+  name: Statistika bez kartice Pregled
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #758. Kartica Pregled stranice Statistika (lideri "Ko vodi" i rang lista svih država, REQ-SW-500 i
+    REQ-SW-631) je uklonjena, jer je kartica Države sa grafikonom i tabelom ispod dovoljna za isti pregled.
+    Kartice su Države (prva i podrazumijevana, bez ?tab=), Vojska po kategorijama (REQ-SW-1314) i Vojske.
+    Sačuvana adresa ?tab=overview, nepoznata kartica i stara ?tab=military vode na Države; period i
+    pokazatelj ostaju. Država iz ?state= na kartici Države ulazi u početni izbor samo kada nema sačuvanog
+    izbora. Komponente Pregleda (StatisticsOverviewPanel, StatisticsLeaderCards, StatisticsOverviewTable),
+    pomoćne funkcije rang liste i lidera i njihovi stilovi su uklonjeni; period, topIds i formatPercent ostaju.
+
+- id: REQ-SW-1319
+  name: Igrač koji vodi KF bira republiku poslije mirnog raspuštanja
+  status: In Review
+  refines: REQ-011
+  description: >
+    Dopuna REQ-SW-612 i REQ-SW-947. U SP i MP igrač koji vodi konfederaciju ne ostaje bez države kada ona
+    prestane. Raspad na posljednju članicu (REQ-SW-667) ostaje kao ranije: igrač automatski vodi tu članicu.
+    Poslije mirnog raspuštanja (usvojen sporazum) igrač i dalje prelazi na pravnog nasljednika, a ako
+    nasljednika vodi drugi igrač, dobija bivšu članicu bez igrača sa najvećom teritorijom. Zatim 4 poteza
+    (DISSOLUTION_CHOICE_TURNS) jednom bira drugu bivšu republiku bez igrača ili "Ostajem". Prelaskom država
+    koju ostavlja prelazi na svoju vladu (bootstrapAiState), kao kod preuzimanja republike. Izbor se čuva na
+    igraču (simulation_players.dissolution_choice_json), sažetak igrača ga vraća kao dissolutionChoice
+    { available, confederationName, currentStateIds, options, expiresTurn }, a POST
+    /simulations/:id/multiplayer/dissolution-choice { stateId | null } ga izvršava. Panel "Izaberi
+    republiku" je na pregledu države koju igrač sada vodi. Igrač koji pri raspuštanju već vodi drugu
+    državu ne dobija izbor. AI članice danas same ne pokreću mirno raspuštanje (REQ-SW-945), pa je ovo
+    podrška za raspuštanje koje pokrene igrač članice, GM ili budući AI.
+

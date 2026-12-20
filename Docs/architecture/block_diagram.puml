@@ -2177,13 +2177,11 @@ World499 --> ForceTarget499
 Pending499 --> Refill499
 
 ' REQ-SW-500 / REQ-SW-714: preuredjena stranica Statistika + pamcenje izbora drzava
-component "Simulation Statistics Page\n(Pregled / Drzave / Vojske, period; REQ-SW-500)" as StatsPage500
-component "Statistics Overview Panel\n(Ko vodi + rang lista drzava; REQ-SW-500)" as StatsOverview500
-component "statisticsOverviewUi\n(applyPeriod, buildOverviewRows, buildLeaders, topIds; REQ-SW-500)" as StatsOverviewUi500
+component "Simulation Statistics Page\n(Drzave / Vojska po kategorijama / Vojske, period;\nREQ-SW-500, bez Pregleda REQ-SW-1318)" as StatsPage500
+component "statisticsOverviewUi\n(applyPeriod, topIds; REQ-SW-500, REQ-SW-1318)" as StatsOverviewUi500
 component "statisticsStatesSelectionUi\n(localStorage izbor drzava; REQ-SW-714)" as StatsSelection714
 component "statisticsStatesPresetsUi\n(imenovane konfiguracije; REQ-SW-716)" as StatsPresets716
-StatsPage500 --> StatsOverview500
-StatsOverview500 --> StatsOverviewUi500
+StatsPage500 --> StatsOverviewUi500
 StatsPage500 --> StatsSelection714
 StatsPage500 --> StatsPresets716
 
@@ -2235,9 +2233,10 @@ component "State Cities Directory\n(filteri i pretraga u URL-u, CityReturnProvid
 component "City Header\n(Drzava/Konfederacija -> povratna adresa; REQ-SW-511)" as CityHeader511
 CitiesDirectory511 --> CityReturn511
 CityHeader511 --> CityReturn511
-component "Imenik univerziteta\n(useUniversityLinks: otvoriv dosije ili Samo pregled; REQ-SW-1194)" as UniLinks1194
+component "Imenik univerziteta\n(useUniversityLinks: otvoriv dosije ili red bez linka; REQ-SW-1194;\nbez oznake pored imena, REQ-SW-1315)" as UniLinks1194
 UniLinks1194 --> CityReturn511 : ?from= imenik sa filterima
-component "Registar gradova\n(useCityLink: ownsCityState, grad clanice ?payer=confederation; REQ-SW-1221)" as CityLinks1221
+component "Tabela država\n(SimulationStatesTable + stateNameMetaUi: bez oznaka pored imena,\nred ispod: konfederacija, članica, ko vodi; REQ-SW-1317, Issue #749)" as StatesMeta1317
+component "Registar gradova\n(useCityLink: ownsCityState, grad clanice ?payer=confederation; REQ-SW-1221;\npored imena samo znak glavnog grada, REQ-SW-1316)" as CityLinks1221
 CityLinks1221 --> CityReturn511 : ?from= registar sa filterima
 
 ' REQ-SW-512: trziste inzenjera i vlada na nivou konfederacije
@@ -2450,6 +2449,8 @@ component "confederationTakeoverService\n(jednokratni KF->republika, SP/MP)\nREQ
 TemplateCreate579 --> ConfederationPlay612
 ConfederationTakeover612 --> ConfederationPlay612
 ConfederationTakeover612 --> AiStates574 : bootstrapAiState(KF)
+component "dissolutionChoiceService + DissolutionChoicePanel\n(poslije mirnog raspuštanja KF igrač jednom bira\nbivšu republiku, 4 poteza; REQ-SW-1319)" as DissolutionChoice1319
+DissolutionChoice1319 --> AiStates574 : bootstrapAiState(ostavljena država)
 TemplateCreate579 --> MapCatalog578
 TemplateCreate579 --> AiStates574 : bootstrapAiState
 
@@ -2680,6 +2681,8 @@ Economy623 --> LedgerUrl1193
 ' REQ-SW-624: Vlada Moje drzave
 component "StateGovernmentTab\n(pokazatelji kabineta, odluke premijera,\nkabinet, resor u bocnom panelu)" as Government624
 component "governmentCabinetUi\n(kabinet, odluke, vremenska linija,\nporedjenje kandidata)" as CabinetUi624
+component "CandidatePicker + candidateFilterUi\n(staz, filteri staza i perka resora,\npamte se u pregledacu; REQ-SW-1313, Issue #748)" as CandidateFilter1313
+CabinetUi624 --> CandidateFilter1313
 component "StateTaskOverview (Atlas pokazatelji i precice)" as StateTaskOverview478
 Economy623 --> StateTaskOverview478
 Government624 --> StateTaskOverview478
@@ -2755,10 +2758,12 @@ component "ArmyProcurementPanel\n(DataTable + ArmyProcurementDetail GamePanel)" 
 component "ObligationsCalendar\n(GamePanel + vremenska linija)" as Calendar634
 MarketView634 --> Calendar634
 ' REQ-SW-635: stranica grada na UI kit
-component "SimulationCityPage\n(DossierHeader + GameTabs i povezani paneli 4 kartice)" as CityPage635
+component "SimulationCityPage\n(zaglavlje s kasom, kartice i radni prostor #774)" as CityPage635
+component "Pregled grada\n(stanovništvo i registar dostupnih radnji)" as CityOverview774
+CityPage635 --> CityOverview774 : pokazatelji i ulazi u kartice
 component "CityFactoriesTab / CityUniversitiesTab\n(DataTable + GamePanel Odluke)" as CityTabs635
 component "CityInfrastructureTab\n(StatTile + GamePanel Odluke)" as CityInfra635
-CityPage635 --> CityTabs635
+CityPage635 --> CityTabs635 : pretraga u registru i zasebne oblasti skrola
 CityPage635 --> CityInfra635
 ArmyProc634 --> Calendar634
 MarketView634 --> DB : postojeci market/procurement API (bez izmjena)
@@ -2888,8 +2893,8 @@ Status665 --> Guard665
 Paper665 --> Status665
 
 ' REQ-SW-666: ekran obrade poteza
-component "TurnProcessingOverlay\n(pjescani sat; REQ-SW-666)" as Busy666
-Busy666 --> Status665 : processing
+component "TurnProcessingOverlay\n(pješčani sat, preleti, brojevi poteza; #760)" as Busy666
+Busy666 --> Status665 : potvrđeni potez i faza obrade
 Busy666 --> TurnRefresh577 : zajednicki fokus ekrana poteza (REQ-SW-1190)
 
 ' REQ-SW-697..703: jurisdikcija vlade u egzilu, gerila, okrsaj bez rata, utociste, AI gerile
@@ -3949,6 +3954,8 @@ component "ChronicleOutsideFilterNote\n(izdanje van filtera, prvi rezultat; REQ-
 ChronicleAtlas1081 --> ChronicleFilter1196 : isOutsideFilter / isArchiveRefreshing
 component "StatisticsStatesPanel\n(pokazatelj i država iz adrese ?metric=, ?state=; REQ-SW-1195, #568)" as StatsStatesAddress1195
 StatsAtlas1080 --> StatsStatesAddress1195 : kartica Države, link reproducira izbor
+component "StatisticsCategoriesPanel\n(vojska države po kategorijama na svojoj kartici,\n?tab=categories&state=; REQ-SW-1314, #757)" as StatsCategories1314
+StatsAtlas1080 --> StatsCategories1314 : kartica Vojska po kategorijama
 
 ' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
 package "Editor mapa u Atlasu (#487)" {
@@ -3982,7 +3989,7 @@ EditorHooks1061 --> EditorLayout1217 : requestLayout(true), čeka layoutStatus
 ' REQ-SW-1294: izdvajanja za vojsku kao pokazatelji statistike država (zamjenjuje REQ-SW-1100..1105, REQ-SW-1282)
 component "militarySpendingStatisticsService + militarySpendingSeriesModel\n(12 mjeseci po zatvorenom potezu, vojni rashodi, % BDP-a; REQ-SW-1294)" as MilitarySpending1100
 component "simulationMilitarySpendingRepository\n(simulation_state_turn_expenses, grupa Vojska)" as MilitarySpendingRepo1101
-component "statisticsExtraMetrics + militarySpendingUi\n(pokazatelji grupe Vojska: % BDP-a i 12 mjeseci, mil./mlrd. EUR;\nPregled, rang lista i grafikon Države; REQ-SW-1294)" as MilitarySpendingUi1103
+component "statisticsExtraMetrics + militarySpendingUi\n(pokazatelji grupe Vojska: % BDP-a i 12 mjeseci, mil./mlrd. EUR;\ngrafikon i tabela kartice Države; REQ-SW-1294)" as MilitarySpendingUi1103
 StatsAtlas1080 --> MilitarySpendingUi1103 : grupa Vojska (?tab=military -> Države)
 MilitarySpendingUi1103 --> MilitarySpending1100 : GET /simulations/:id/statistics (serija države)
 MilitarySpending1100 --> MilitarySpendingRepo1101
@@ -4292,6 +4299,11 @@ component "Čitač / novinsko izdanje" as ChronicleReader1308
 ChronicleDesk1308 --> ChronicleAtlas1081 : iste adrese i upiti arhive
 ChronicleDesk1308 --> ChronicleRegister1308 : aktivni filteri, izbor
 ChronicleDesk1308 --> ChronicleReader1308 : izdanje i redoslijed
+component "Zajednički novinski list
+(naslovna vijest, rubrike, kratke vijesti)" as ChroniclePaper759
+ChronicleReader1308 --> ChroniclePaper759 : arhivsko izdanje
+ChroniclePaper759 --> Fonts951 : lokalni Newsreader za naslove i prozu (#771)
+ChroniclePaper759 --> ChronicleAtlas1081 : javni članci i pregled tema
 
 ' REQ-SW-1309: ulaz u igru (#640)
 component "Početni meni / početna karta scenarija" as EntryMenu1309

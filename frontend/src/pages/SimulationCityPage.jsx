@@ -1,5 +1,6 @@
 import useUiModule from '../hooks/useUiModule';
-import WorldDirectoryScope from '../components/world/WorldDirectoryScope';
+import { StyleScope } from '../components/komanda';
+import { usePublishDeskShell } from '../hooks/useShellStyle';
 import { useId } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { CONFEDERATION_PAYER, CONFEDERATION_PAYER_PARAM } from '../context/ConfederationViewContext';
@@ -59,12 +60,12 @@ function cityTabs(city, universities) {
   ];
 }
 
-function CityRecord({ simulationId, cityId }) {
+function CityRecord({ simulationId, cityId, desk }) {
   const groupId = useId();
   const { ownedStates } = useMultiplayer();
   const { record: loadedRecord, loadFailure, isLoading, reload, actionError, notice, busyAction, runAction } = useSimulationCity(simulationId, cityId);
   useActionToasts({ notice, error: actionError });
-  const selection = useCityPageSelection();
+  const selection = useCityPageSelection(groupId);
   const [searchParams] = useSearchParams();
   const asConfederation = searchParams.get(CONFEDERATION_PAYER_PARAM) === CONFEDERATION_PAYER && Boolean(loadedRecord?.confederationPayer);
   const payer = asConfederation ? CONFEDERATION_PAYER : 'state';
@@ -92,7 +93,7 @@ function CityRecord({ simulationId, cityId }) {
   const tabs = toGameTabs(cityTabs(city, universities));
 
   return (
-    <div className="simulation-home-layout">
+    <div className={desk ? "ks-city-frame" : "simulation-home-layout"}>
       <div className="simulation-main-content city-page city-page-v2">
         <CityHeader
           key={city.id}
@@ -105,24 +106,27 @@ function CityRecord({ simulationId, cityId }) {
           onRename={actions.renameCity}
           isSettingCapital={busyAction === 'capital'}
           onSetCapital={actions.setCapital}
+          desk={desk}
         />
         <CityOccupationBanner city={city} />
         <div className="dossier-tabs"><GameTabs tabs={tabs} groupId={groupId} activeKey={selection.tab} onChange={selection.selectTab} label="Sekcije grada" /></div>
 
-        <GameTabPanels tabs={tabs} groupId={groupId} activeKey={selection.tab}>
+        <GameTabPanels tabs={tabs} groupId={groupId} activeKey={selection.tab} className={desk ? "ks-city-tab-panel" : undefined}>
           {selection.tab === 'overview' ? (
             <CityOverviewTab
+              desk={desk}
               city={city}
               nationalities={record.nationalities}
               birthScheme={record.birthScheme}
               universities={universities}
               populationFootnote={describeWorldMigration(city.lastWorldMigration)}
-              onOpenTab={selection.selectTab}
+              onOpenTab={selection.openOverviewTab}
             />
           ) : null}
 
           {selection.tab === 'factories' ? (
             <CityFactoriesTab
+              desk={desk}
               city={city}
               costs={costs}
               stateBudget={spend('factory')}
@@ -138,6 +142,7 @@ function CityRecord({ simulationId, cityId }) {
 
           {selection.tab === 'universities' ? (
             <CityUniversitiesTab
+              desk={desk}
               simulationId={simulationId}
               universities={universities}
               costs={record.universityCosts}
@@ -155,6 +160,7 @@ function CityRecord({ simulationId, cityId }) {
           ) : null}
           {selection.tab === 'infrastructure' ? (
             <CityInfrastructureTab
+              desk={desk}
               city={city}
               costs={costs}
               stateBudget={spend('infrastructure')}
@@ -175,7 +181,12 @@ function CityRecord({ simulationId, cityId }) {
 function SimulationCityPage() {
   const { simulationId, cityId } = useParams();
   const desk = useUiModule('worldDirectories');
-  return <WorldDirectoryScope desk={desk} record><CityRecord key={`${simulationId}/${cityId}`} simulationId={simulationId} cityId={cityId} /></WorldDirectoryScope>;
+  usePublishDeskShell(desk);
+  return (
+    <StyleScope active={desk} className={desk ? 'ks-city-screen' : ''}>
+      <CityRecord key={`${simulationId}/${cityId}`} simulationId={simulationId} cityId={cityId} desk={desk} />
+    </StyleScope>
+  );
 }
 
 export default SimulationCityPage;

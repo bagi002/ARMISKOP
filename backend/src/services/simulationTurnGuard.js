@@ -2,7 +2,7 @@ import { findTurnNumber } from '../repositories/simulationTurnReadinessRepositor
 import { conflictError, validationError } from './warErrors.js';
 
 // Obracun poteza (commit + sve AI faze) se izvrsava najvise jednom istovremeno po simulaciji.
-// Vrijednost je potez od kojeg je obracun poceo: expectedTurnNumber pozivaoca (REQ-SW-665).
+// Čuva potvrđeni potez i grubu fazu obrade dok je zaključavanje aktivno (REQ-SW-665, REQ-SW-666).
 const activeTurns = new Map();
 
 function parseExpectedTurnNumber(payloadValue) {
@@ -30,11 +30,12 @@ async function runTurnExclusive(simulationId, expectedTurnNumber, execute) {
   if (activeTurns.has(simulationId)) {
     throw conflictError('Potez se vec obracunava; sacekaj da se zavrsi.', 'turn_in_progress');
   }
-  activeTurns.set(simulationId, null);
+  const activity = { turnNumber: null, phase: 'calculation' };
+  activeTurns.set(simulationId, activity);
   try {
     await ensureExpectedTurn(simulationId, expectedTurnNumber);
-    activeTurns.set(simulationId, expectedTurnNumber);
-    return await execute();
+    activity.turnNumber = expectedTurnNumber ?? await findTurnNumber(simulationId);
+    return await execute((phase) => { activity.phase = phase; });
   } finally {
     activeTurns.delete(simulationId);
   }
@@ -42,13 +43,14 @@ async function runTurnExclusive(simulationId, expectedTurnNumber, execute) {
 
 // Novi broj je upisan odmah posle osnovnog obracuna, a AI faze i hronika tek slijede:
 // igracima se objavljuje tek kada je cio obracun gotov (REQ-SW-665).
-async function findCompletedTurnNumber(simulationId) {
+async function readTurnActivity(simulationId) {
   const current = await findTurnNumber(simulationId);
-  return activeTurns.get(Number(simulationId)) ?? current;
+  const active = activeTurns.get(Number(simulationId));
+  return {
+    turnNumber: active?.turnNumber ?? current,
+    processing: Boolean(active),
+    processingPhase: active?.phase ?? null
+  };
 }
 
-function isTurnProcessing(simulationId) {
-  return activeTurns.has(Number(simulationId));
-}
-
-export { ensureExpectedTurn, findCompletedTurnNumber, isTurnProcessing, parseExpectedTurnNumber, runTurnExclusive };
+export { ensureExpectedTurn, parseExpectedTurnNumber, readTurnActivity, runTurnExclusive };

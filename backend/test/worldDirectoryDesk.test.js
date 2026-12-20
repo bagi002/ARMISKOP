@@ -46,7 +46,7 @@ const emptyCity = (city, simulation) => ({ city, simulation, costs: {}, universi
   skillWeights: {}, recentGraduates: []
 })) });
 
-async function open(t, path, { mode = 'multiplayer', player = 1, Shell = null } = {}) {
+async function open(t, path, { mode = 'multiplayer', player = 1, Shell = null, cityRecord = emptyCity } = {}) {
   const fetch = globalThis.fetch;
   const simulation = { id: 7, mode, name: 'Partija', hasMap: true, states, players, armies: [], turnNumber: 6 };
   localStorage.setItem('armiskop.multiplayer.seat.7', String(player));
@@ -59,7 +59,7 @@ async function open(t, path, { mode = 'multiplayer', player = 1, Shell = null } 
       : address === `${root}/economy` ? { simulation, cities, states, world: { population: 9000 } }
         : address === `${root}/universities` ? { universities, states, turnNumber: 6, summary: {} }
           : address === `${root}/engineers` ? { engineers, states, skills: [], perks: [], turnNumber: 6, summary: { bySkill: {} }, flows: {} }
-            : engineer ? { engineer } : city ? emptyCity(city, simulation)
+            : engineer ? { engineer } : city ? cityRecord(city, simulation)
               : address.endsWith('/status') ? { players, proposals: [] }
                 : address.endsWith('/finances') ? { state: { ...states[0], budget: 2080 }, simulation, incomeForecast: { total: 200 }, obligations: { total: 20 } }
                   : address.endsWith('/diplomacy') ? { relations: [], treaties: [], states } : {};
@@ -130,6 +130,48 @@ test('grad iz mape zadržava kameru i otvara tačan stari URL', async (t) => {
   const { container } = await open(t, `${root}/cities/11?tab=overview&from=${encodeURIComponent(from)}`);
   assert.match(container.querySelector('.city-page').textContent, /Grad slobode/);
   assert.equal(findButton(container, 'Mapa').getAttribute('href'), from);
+});
+
+test('pregled grada otvara radni panel s fokusom i čuva kontekst povratka na mapu', async (t) => {
+  const from = `${root}/map?selection=city-11&camera=2%2C3%2C1.4`;
+  const view = await open(t, `${root}/cities/11?from=${encodeURIComponent(from)}`);
+  const { container } = view;
+  assert.ok(container.querySelector('.ks-city-head'));
+  assert.ok(container.querySelector('.ks-city-metrics'));
+  await click(findButton(container, 'Otvori gradnju fabrike'));
+  assert.equal(new URLSearchParams(view.location.search).get('tab'), 'factories');
+  assert.equal(new URLSearchParams(view.location.search).get('from'), from);
+  const panel = container.querySelector('.ks-city-tab-panel');
+  assertSameNode(document.activeElement, panel);
+  assert.ok(panel.querySelector('.asset-detail-slot'));
+  assert.match(panel.textContent, /Nova fabrika/);
+});
+
+test('brza odluka iz pregleda bira ugroženu fabriku i otvara njene komande', async (t) => {
+  const factory = { id: 9, name: 'Čeličana', level: 3, capacity: 200, workers: 160, profit: 650, plannedProfit: 800,
+    progressPercent: 10, xpIntoLevel: 8, xpDecay: 10, xpToNextLevel: 50, nextLevelCost: 1200, dropsNextTurn: true };
+  const other = { ...factory, id: 8, name: 'Drvna industrija', xpIntoLevel: 40, dropsNextTurn: false };
+  const view = await open(t, `${root}/cities/11`, {
+    cityRecord: (city, simulation) => ({
+      ...emptyCity({ ...city, factories: [other, factory], factoryCount: 2 }, simulation),
+      costs: { factoryBuildCost: 2000, maxFactoryXpPerAction: 1000 },
+      stateBudget: 5000
+    })
+  });
+  await click(findButton(view.container, 'Otvori fabriku'));
+  assert.equal(new URLSearchParams(view.location.search).get('factory'), '9');
+  const detail = view.container.querySelector('.asset-detail-slot');
+  assert.match(detail.textContent, /Čeličana/);
+  assert.match(detail.textContent, /Podigni na nivo 4/);
+  const search = view.container.querySelector('input[type="search"]');
+  await React.act(async () => {
+    search.value = 'celicana';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const table = view.container.querySelector('.asset-master table');
+  assert.match(table.textContent, /Čeličana/);
+  assert.doesNotMatch(table.textContent, /Drvna industrija/);
+  assert.match(detail.textContent, /Podigni na nivo 4/);
 });
 
 test('univerzitet u gradu članice otvara isti univerzitet uz plaćanje konfederacije', async (t) => {

@@ -68,7 +68,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Nova igra (REQ-SW-579, REQ-SW-612): glavni meni -> "Nova igra" vodi kroz ekrane Mod -> Mapa -> Drzave -> Brifing
   (Esc nazad, Enter dalje). Na koraku Drzave biras **konfederaciju** (republike vodi AI), **jednu republiku**
   (KF i ostale AI) ili obicnu drzavu; default u SP je konfederacija. U SP/MP igrac koji vodi KF moze **jednom**
-  u partiji (panel na "Moja drzava") preuzeti AI republiku — KF tada preuzima AI. Partija se pravi samo iz mape
+  u partiji (panel na "Moja drzava") preuzeti AI republiku — KF tada preuzima AI. Kada se KF raspadne na
+  posljednju clanicu, igrac automatski vodi tu clanicu; poslije mirnog raspustanja vodi pravnog nasljednika i
+  4 poteza moze **jednom** preci na drugu bivsu republiku bez igraca ili izabrati „Ostajem“ (REQ-SW-1319,
+  `POST /api/simulations/:id/multiplayer/dissolution-choice`). Partija se pravi samo iz mape
   kataloga. SP/MP dodjeljuju slotove igračima. Nedostupan ili nepoznat `?mode=` vraća na izbor moda uz očuvanje dostupne unaprijed izabrane mape. API: `POST /api/simulations` sa
   `{ name, startYear, mode, mapTemplateId, players, stateControl }` (kljucevi `s0`, `s0m2`, …)
 - GM multiplayer (REQ-SW-581): igraci dijele sve drzave mape; uz ime drzave (tabela, legenda mape, diplomatija) stoji
@@ -126,7 +129,13 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   EmptyState, FillBar/SegmentFillBar SVG trake, dosije inzenjera DossierHeader, indeks znanja StatTile+SVG, NationalityCard GamePanel)
 - Imenici univerziteta i inženjera u Atlasu (REQ-SW-1070..1074): pretraga, filteri i sortiranje su u adresi, red stanja pokazuje
   broj i aktivne filtere uz „Poništi filtere“, a tabela i kartice dijele isto sortiranje. Univerzitet otvoren iz imenika
-  ima „Nazad na univerzitete“ u zaglavlju dosijea grada. Tuđi univerziteti su označeni sa „Samo pregled“ (REQ-SW-1194).
+  ima „Nazad na univerzitete“ u zaglavlju dosijea grada. Tuđi univerziteti su red bez linka (REQ-SW-1194), bez oznake pored
+  imena; pristup kaže panel detalja (REQ-SW-1315, Issue #751).
+- Tabela država (REQ-SW-1317, Issue #749): pored imena države nema oznaka; prigušen red ispod imena kaže
+  „Konfederacija · N članica“ ili „Članica: ime KF“ i „Tvoja država“ / „Igrač X“ (GM: „Vodi AI“). Pristup tuđoj
+  državi pokazuje panel detalja.
+- Tabela gradova (REQ-SW-1316, Issue #750): pored imena grada je samo zlatni znak ★ glavnog grada; okupacija je u koloni
+  prihoda, a fabrike koje padaju nivo u koloni fabrika. Tuđi grad je red bez linka.
 - **Statistika i hronika u Atlasu** (REQ-SW-1080, REQ-SW-1081): kartica, period, država i pokazatelj statistike su u
   adresi (`?tab=`, `?period=`, `?state=`, `?metric=`). Svaki grafikon ima jedinicu, stalnu legendu sa vrijednostima, izbor
   poteza strelicama (Home/End, Esc briše izbor) i prekidač „Tabela po potezima“ za preciznu usporedbu. Hronika čuva
@@ -138,7 +147,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   posljednja godina, a grafikon i tabela kartice Države daju istoriju. Stara adresa `?tab=military` otvara taj
   pokazatelj na kartici Države.
 - **Vlada u egzilu skrivena** (REQ-SW-1140..1142): u Samostalnoj i Mrežnoj igri tuđa vlada u egzilu (država bez
-  teritorije) ne pojavljuje se u tabeli Države ni u Statistici (Pregled, Države, Vojske). Svoju
+  teritorije) ne pojavljuje se u tabeli Države ni u Statistici (Države, Vojske). Svoju
   državu u egzilu igrač i dalje vidi; GM i GM multiplayer vide sve države. Mehanike egzila se ne mijenjaju.
 - **Neutralne vijesti o naoružavanju u egzilu** (REQ-SW-1160, REQ-SW-1161): hronika ne pominje vladu u egzilu (ni
   ustaničku) kad jača njena vojska. Umjesto toga objavljuje „Primijećene naoružane grupe“ ili „Zabilježen šverc
@@ -239,6 +248,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Prihvati / Odbij / Kontra na kartici, sema kabineta (premijer gore, ministri u redu, traka kompetencije, prazno mjesto "Imenuj";
   oznaka AI/igrac samo u GM) i resor u bocnom panelu: smjernice, vremenska linija resora i poredjenje kandidata.
   Prečice iz pregleda kabineta premještaju fokus na odluke ili sastav vlade.
+  Izbor kandidata za funkciju (REQ-SW-1313) pokazuje staž svakog inženjera i ima filtere „Staž najviše N poteza“
+  (karijera traje 40 poteza, pa krije one koji uskoro idu u penziju) i „Samo perk ovog resora“; filter se pamti
+  za sljedeće imenovanje, a „Poništi filtere“ vraća sve kandidate.
 - **Mapa** (REQ-SW-1301) koristi sažetu traku komandi, zasebnu legendu i jedan desni inspektor. Izaberi sloj
   ili otvori Prikaz za gradove, opštine i detalje. Povratak iz dosijea zadržava kameru i vidljivu selekciju.
 - **Vojska → Vojske** (REQ-SW-1302) čuva izbor, opseg i filter pri povratku iz detalja. Raspored i inventar
@@ -2189,8 +2201,11 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
 - Kartica "Statistika" (`/simulations/:id/statistics`) prikazuje kretanje kroz poteze na linijskim grafikonima.
   - "Drzave": izbor pokazatelja (teritorija, stanovnistvo, poeni vojske, prihod po potezu, BDP po stanovniku,
     indeks znanja) i drzava; tabela sa
-    trenutnom vrednoscu i promenom od prethodnog poteza i od prvog snimka; grafikon vojske drzave po kategorijama
-    naoruzanja (poeni ili broj komada). Konfederacija prikazuje zbir clanica, a prihod je njen sopstveni.
+    trenutnom vrednoscu i promenom od prethodnog poteza i od prvog snimka. Konfederacija prikazuje zbir clanica,
+    a prihod je njen sopstveni.
+  - "Vojska po kategorijama" (REQ-SW-1314, Issue #757): grafikon vojske jedne drzave po kategorijama naoruzanja
+    (poeni ili broj komada) je na svojoj kartici, pa kartica "Drzave" nema drugi panel ni skrol; drzava je u adresi
+    (`?tab=categories&state=`).
   - "Prihod po potezu" zamenjuje raniji prikaz stanja budzeta: to je bruto prihod ostvaren u tom potezu
     (teritorija + porez gradova + profit fabrika; konfederacija: doprinosi clanica). Upisuje se u snimak poteza
     tokom obracuna sledeceg poteza; potezi pre ove verzije nemaju vrednost i preskacu se na grafikonu.
@@ -2216,12 +2231,12 @@ pretragom, kartom scenarija i poznatom ulogom. U mrežnoj čekaonici otvori adre
 mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava prisustvo (REQ-SW-1309).
 
 ## Hronika: vesti posle svakog poteza (REQ-SW-238..243, REQ-SW-272, REQ-SW-274..284, REQ-SW-302)
-- Posle svakog "Sledeceg poteza" iskace izdanje **Hronike sveta**: glavna vest (naslov velikim slovima),
+- Posle svakog "Sledeceg poteza" iskace izdanje **Hronike sveta**: glavna vijest,
   do 8 sporednih vesti, do 16 kratkih vesti (ostale vesti poteza su u rubrikama i pretrazi arhive) i traka svetske statistike (stanovnistvo, nezaposlenost,
   aktivni ratovi, ukupna vojna moc, trezor UN) sa promenom od prethodnog izdanja.
-- Izdanje izgleda kao novinska strana: zaglavlje lista (broj izdanja, datum, "Hronika Sveta"), berzanska traka
-  statistika, rubrike, naslovna vest sa inicijalom i tekstom u stupcima uz okvir "U brojkama", sporedne vesti
-  u stupcima i bocna kolona "Ukratko"; na uskom ekranu sve ide u jednu kolonu.
+- Hronika Svijeta ima isto novinsko izdanje u arhivi i prozoru poslije poteza. Ispod zaglavlja su pokazatelji i
+  rubrike. Glavna vijest dobija najveći naslov i pregled činjenica, a kratke vijesti u koloni „Ukratko“ mogu se
+  otvoriti za cijeli tekst. Na užem papiru sadržaj se slaže u jednu kolonu.
 - Rubrike: Naslovna, Ratovi, Ekonomija, Industrija, Politika i UN, Rekordi (sa brojem vesti); u multiplayeru i "Moje drzave".
   Linkovi vode na drzavu, grad, rat, bitku, kompaniju ili UN; drzave drugih igraca su u multiplayeru samo tekst.
 - Ratni izvestaji (REQ-SW-243): za svaku bitku sa krugom u potezu izvestaj sa bojista (pomeraj fronta u km2,
@@ -2267,7 +2282,7 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 - Uredjivacka pravila (REQ-SW-276, REQ-SW-280): naslovna ima glavnu vest, do 8 sporednih (najvise 3 iz iste
   rubrike) i 16 kratkih, ostalo je u rubrikama; pri istoj vaznosti prednost ima veca vrednost; najveci rast
   vojske se spaja sa vescu o jacanju vojske; vest koja se ponavlja 3+ poteza zaredom dobija +10 vaznosti i
-  oznaku "N. potez zaredom"; iznad glavne vesti je uvodnik. Nema stalnih pregleda.
+  oznaku "N. potez zaredom". Uz ostale vijesti stoji kratak pregled drugih tema izdanja.
 - Ratno vreme (REQ-SW-305): dok traje bar jedan aktivan rat, sve vesti rubrike Ratovi (bitke, front, mir,
   gubici, modernizacija, trgovina oruzjem, aktivirane jedinice) i vesti o ugovorima za nabavku naoruzanja
   dobijaju +15 vaznosti, pa cesce zavrse na naslovnoj nego u miru. Ogranicenje od 3 sporedne vesti iz iste
@@ -2292,6 +2307,8 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 - Izdanje nastaje posle upisa poteza; ako generisanje ne uspe, potez ostaje upisan, a izdanje se napravi
   pri prvom citanju. Procitano izdanje se pamti u pregledacu po simulaciji i igracu.
 - Na Komandnom stolu Hronika ima registar izdanja i zaseban novinski čitač. „Čitaj izdanje“ prebaci fokus u sadržaj, a „Na izdanja“ ga vrati na arhivu. Filteri i izabrano izdanje ostaju dostupni po povratku pregledačem (REQ-SW-1308).
+- Dosije grada na Komandnom stolu drži navigaciju i raspoloživu kasu iznad radnog prostora. Pregled otvara fabrike,
+  univerzitete i infrastrukturu, a dugački registri i detalji pomjeraju se unutar svojih ploča (REQ-SW-635).
 - Meni "Hronika" (`/simulations/:id/chronicle`) je arhiva svih izdanja sa pretragom teksta i filterima po
   kategoriji, drzavi i godini.
 - Implementacija: `backend/src/chronicle/`, `backend/src/services/chronicle/`,
@@ -2379,7 +2396,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.8.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.9.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
@@ -2566,7 +2583,8 @@ kao depesa, a stanje predloga je na Odnosima u „Obaveze ka konfederaciji“
 (REQ-SW-664).
 Novi potez se objavljuje tek kada se zavrse AI faze i hronika; novine se tada
 otvaraju odmah, bez cekanja prelaznog ekrana (REQ-SW-665). Dok obracun traje,
-preko igre stoji ekran „Obrada poteza“ sa pjescanim satom (REQ-SW-666).
+preko igre stoji ekran „Obrada poteza“ sa pješčanim satom, preletima i brojevima prelaza. Faze se označavaju
+kad ih potvrdi status partije. Uz smanjeno kretanje prikaz miruje (REQ-SW-666).
 Granicu mjesta uzeg od celije mijenjaj u `borderFixes` konfiguracije, ne u preset JSON-u.
 RS nema suzenja od jedne celije, a mapa nema zatvorenog mora (crtalo bi se kao krug).
 Poslije regeneracije samo osvjezi stranicu: katalog sam ucitava izmijenjen fajl.
@@ -3194,9 +3212,9 @@ U industriji, ukljuceno Cuvanje nivoa ima prednost nad gradnjom i ulaganjem u ra
 Ulaganje viska kase: posle ciljeva mandata ministri industrije, obrazovanja i infrastrukture ulazu ostatak budzeta (najvise 25% kase po potezu) u fazi "Ulaganje viska": prvo prva fabrika u gradu bez fabrike sa visokom nezaposlenoscu (REQ-SW-748), pa nivoi fabrika po povratu i nove fabrike gdje ima nezaposlenih, nivoi univerziteta i univerziteti u manjim gradovima, infrastruktura po rodjenima. Ogranicenje po fabrici/univerzitetu uvijek dozvoljava jedan pun nivo u potezu; u fazi viska se skidaju i limiti po gradu/fabrici/univerzitetu, da novac ne ostane zarobljen kad su obicni ciljevi vec ispunjeni (REQ-SW-506). Kada je trziste rada zategnuto (niska nezaposlenost), AI industrija samo cuva fabrike, premijer stavlja obrazovanje na Razvoj, industrija ne prima priliv viska, a zaglavljeni novac iz Industrije ide Obrazovanju. Neiskoriscen saldo Infrastrukture iznad rezerve (obaveze i cuvanje za 2 poteza + potrosnja ovog poteza, najmanje 10% kase) ide Industriji kada je nezaposlenost bar 10% i ministru industrije fali novca, inace Obrazovanju; novac se u istom potezu ne vraca kasi iz koje je stigao (REQ-SW-749). Infrastruktura i dalje raste: premijer svaki ciklus racuna raise_low/births po prosjeku (i najslabijem gradu) + razmak stila, nije fiksni prag (REQ-SW-1121). Premijer svakoj kasi daje samo njenu zelju umanjenu za visak koji vec ima, a priliv preko svih zelja ide ministarstvima koja ga ulazu (industrija, obrazovanje, infrastruktura); ako niko nema invests, fallback je na civilna ministarstva — nikad Vojska ni Spoljni (REQ-SW-507, REQ-SW-549). U ratu Vojska prima priliv preko zelja samo dok kasa nije vec prezasicena; obrazovanje u fazi viska ulaze i djelimicni XP kad pun nivo ne stane u 25% kase. Vojska sa viskom novca posle sustizanja drugih cilja da bude najjaca (1.1 x najjaci susjed), samo kada popuna staje u pola raspolozivog novca i bez povecanja trazenog budzeta (REQ-SW-508); ministar odbrane ostatak nerasporedjenog novca prenosi vojskama po tezini (REQ-SW-509).
 
 ## Statistika (REQ-003, REQ-SW-500, REQ-SW-631)
-Stranica Statistika pocinje karticom Pregled: ko vodi (StatTile) po svakom pokazatelju, ko najbrze raste i rang lista svih drzava sa svim pokazateljima (sortiranje klikom na zaglavlje, klik na red otvara drzavu). Paneli su GamePanel; prazna stanja EmptyState. Izbor perioda (6, 12 ili svi potezi) vazi za sve kartice; grafikoni podrazumijevano prikazuju najjace drzave i vojske, uz brzi izbor "Top 5". Hronika (REQ-SW-591/631): arhiva je vremenska linija u panelu igre, izdanje ostaje novinski izgled.
+Stranica Statistika pocinje karticom Drzave (grafikon i tabela promjena ispod); kartica Pregled sa „Ko vodi“ i rang listom je uklonjena (REQ-SW-1318, Issue #758), a stara adresa `?tab=overview` otvara Drzave. Paneli su GamePanel; prazna stanja EmptyState. Izbor perioda (6, 12 ili svi potezi) vazi za sve kartice; grafikoni podrazumijevano prikazuju najjace drzave i vojske, uz brzi izbor "Top 5". Hronika (REQ-SW-591/631): arhiva je vremenska linija u panelu igre, izdanje ostaje novinski izgled.
 
-Dodatni pokazatelji drzava (REQ-SW-510): nezaposlenost, broj fabrika, broj univerziteta, prosjecna infrastruktura, broj vojnika, rashodi po potezu i saldo poteza (prihod - rashodi). Pokazatelji su u grupama Drzava i drustvo, Ekonomija i Vojska, a Pregled i grafikon drzava imaju izbor grupe. Za nezaposlenost je manje bolje (lider je drzava sa najmanjom nezaposlenoscu). Nezaposlenost, fabrike, univerziteti, infrastruktura i vojnici se snimaju od prvog sledeceg poteza; rashodi i saldo postoje i za ranije poteze.
+Dodatni pokazatelji drzava (REQ-SW-510): nezaposlenost, broj fabrika, broj univerziteta, prosjecna infrastruktura, broj vojnika, rashodi po potezu i saldo poteza (prihod - rashodi). Pokazatelji su u grupama Drzava i drustvo, Ekonomija i Vojska, a grafikon drzava ima izbor grupe. Za nezaposlenost je manje bolje. Nezaposlenost, fabrike, univerziteti, infrastruktura i vojnici se snimaju od prvog sledeceg poteza; rashodi i saldo postoje i za ranije poteze.
 
 Povratak sa grada (REQ-SW-511): grad otvoren sa kartice Gradovi drzave ili konfederacije se linkovima "Drzava"/"Konfederacija" vraca na karticu Gradovi sa istim filterima, sortiranjem, prikazom i pretragom, uz istaknut grad.
 

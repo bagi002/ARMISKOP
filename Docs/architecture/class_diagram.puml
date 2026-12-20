@@ -936,8 +936,7 @@ class SimulationStatesTable {
   +renderStateRows()
   +formatRoundedPoints(value)
   +renderMilitaryCategoryColumns()
-  +buildConfederationTagStyleMap(states)
-  +resolveConfederationTagStyle(state)
+  StateNameCell: ime + prigušen red (stateNameMetaUi.describeStateMeta, REQ-SW-1317), bez oznaka pored imena
 }
 
 class SimulationArmiesTable {
@@ -4423,6 +4422,7 @@ class SimulationCitiesPage {
 }
 class SimulationCitiesTable {
   sortabilna tabela, showState, veze grad/drzava
+  CityName: ime + znak glavnog grada (★, REQ-SW-1316); okupacija u koloni prihoda, "N pada" u koloni fabrika
 }
 class SimulationStatePage {
   StateBanner259 + StateSectionNav259
@@ -4697,12 +4697,14 @@ class SimulationStatisticsController {
   +getIndustryStatistics(request, response): GET /statistics/industry
 }
 class SimulationStatisticsPage {
-  GameTabs (?tab= states | armies)
+  GameTabs (?tab= overview | states | categories | armies)
+}
+class StatisticsCategoriesPanel1314 <<React>> {
+  izbor drzave (?state=) + StatisticsCategoryChart (REQ-SW-1314, Issue #757)
 }
 class StatisticsStatesPanel {
   pokazatelj (StatisticsMetricTabs), red kontrola, jedan grafikon, tabela promena
   Stanovnistvo: raspodela Po drzavama | Po nacionalnosti (StatisticsNationalityView)
-  kartica vojske drzave po kategorijama
   pamti selectedIds po simulationId (REQ-SW-714)
 }
 class StatisticsStatesSelectionUi714 <<module>> {
@@ -4740,8 +4742,9 @@ SimulationStatisticsController --> SimulationStatisticsService
 SimulationTurnRepository --> SimulationStatisticsRepository : snimak pre obracuna poteza + prihod poteza posle obracuna
 SimulationStatisticsPage --> StatisticsStatesPanel
 SimulationStatisticsPage --> StatisticsArmiesPanel
+SimulationStatisticsPage --> StatisticsCategoriesPanel1314 : ?tab=categories
 StatisticsStatesPanel --> StatisticsLineChart
-StatisticsStatesPanel --> StatisticsCategoryChart
+StatisticsCategoriesPanel1314 --> StatisticsCategoryChart
 StatisticsStatesPanel --> StatisticsSeriesPicker
 StatisticsStatesPanel --> StatisticsSummaryTable
 StatisticsStatesPanel --> StatisticsStatesSelectionUi714
@@ -7049,6 +7052,13 @@ class CityFactoryDecisions635 <<React>> {
 class CityInfrastructureTab635 <<React>> {
   CityInfrastructurePanel: StatTile + GamePanel "Odluke"
 }
+class CityDeskHeader774 <<React>>
+class CityDeskOverview774 <<React>>
+class CityAssetRegister774 <<React>>
+SimulationCityPage635 --> CityDeskHeader774 : identitet, kasa kartice i povratne veze
+SimulationCityPage635 --> CityDeskOverview774 : pokazatelji, stanovništvo i radnje
+CityDeskOverview774 --> CityOverviewTab253 : zajednički podaci i izbor kartice
+SimulationCityPage635 --> CityAssetRegister774 : pretraga po nazivu unutar kartice
 SimulationCityPage635 --> CityFactoryList635
 SimulationCityPage635 --> CityInfrastructureTab635
 CityFactoryList635 --> FillBar630
@@ -9867,23 +9877,11 @@ GeneralForceTarget499 --> GeneralWorld499
 class StatisticsOverviewUi500 <<module>> {
   +PERIODS
   +applyPeriod(record, periodKey) : { turns, states, armies }
-  +buildOverviewRows(states, metrics, opts) : redovi sa rangom i promjenom
-  +sortOverviewRows(rows, key, direction)
-  +buildLeaders(rows, metrics) : lider i najveci rast
+  +latestChange(series, readValue)
   +topIds(items, readValue, count)
+  +formatPercent(value) : promjena u tabeli ispod grafikona
+  REQ-SW-1318: kartica Pregled (lideri, rang lista) uklonjena
 }
-class StatisticsOverviewPanel500 <<component>> {
-  +states
-  +onOpenState(stateId, metricKey)
-  REQ-SW-631: GamePanel + StatTile lideri
-}
-class StatisticsLeaderCards631 <<React>> {
-  StatTile po pokazatelju (REQ-SW-631)
-}
-StatisticsOverviewPanel500 --> StatisticsOverviewUi500
-StatisticsOverviewPanel500 --> GamePanel571
-StatisticsOverviewPanel500 --> StatisticsLeaderCards631
-StatisticsLeaderCards631 --> StatTile571
 
 
 ' REQ-SW-501: premjestanje rezervnog sastava u svoj grad
@@ -10486,6 +10484,22 @@ class ConfederationTakeoverService612 <<service>> {
   +resolveTakeoverStatus(simulationId, playerId)
   +takeOverConfederationMember(simulationId, playerId, memberStateId)
 }
+class DissolutionChoiceService1319 <<service>> {
+  +DISSOLUTION_CHOICE_TURNS = 4
+  +offerDissolutionChoice(simulationId, {playerId, confederationName, memberIds, turn}) : igrač bez države -> najveća slobodna bivša članica
+  +resolveDissolutionChoice(simulationId, playerId) : {available, confederationName, currentStateIds, options, expiresTurn}
+  +chooseDissolutionState(simulationId, playerId, stateId | null) : prelazak ili "Ostajem"
+}
+class DissolutionChoiceRepository1319 <<repository>> {
+  +findDissolutionChoice / saveDissolutionChoice : simulation_players.dissolution_choice_json
+  +listFreeFormerMembers(simulationId, memberIds)
+  +findPlayerStateIds(simulationId, playerId)
+}
+class DissolutionChoicePanel1319 <<React>> {
+  izbor bivše republike, "Preuzmi republiku" / "Ostajem" (StateOverviewTab, summary.dissolutionChoice)
+}
+DissolutionChoiceService1319 --> DissolutionChoiceRepository1319
+DissolutionChoicePanel1319 ..> DissolutionChoiceService1319 : POST /multiplayer/dissolution-choice
 class TemplateCreationService579 <<service>> {
   +createSimulationFromTemplate(payload)
   +parseOwnershipControl(template, raw, mode)
@@ -11186,6 +11200,14 @@ class GovernmentCabinetUi624 <<module>> {
   +buildMinistryTimeline({changes, decisions, post})
   +buildCandidateRows(ranked, post)
 }
+class CandidateFilterUi1313 <<module>> {
+  +resolveServedTurns(candidate) : retirement.servedTurns ili 40 - remainingTurns
+  +describeServedTurns(candidate)
+  +filterCandidateRows(rows, {query, maxServedTurns, onlyMatching}, {isPremier})
+  +normalizeCandidateFilter(value)
+  +readCandidateFilter() / writeCandidateFilter(filter) : localStorage armiskop.candidateFilter
+  +isCandidateFilterActive(filter, {isPremier})
+}
 class StateGovernmentTab624 <<React>>
 class CabinetBoard624 <<React>> {
   CabinetSeatCard x8
@@ -11197,6 +11219,7 @@ class MinistryDrawer624 <<React>> {
   GameModal size=side
   MinisterSection, MandateSection, MinistryTimeline, CandidatePicker
 }
+MinistryDrawer624 ..> CandidateFilterUi1313 : CandidatePicker filteri (Issue #748)
 class GovernmentReadService624 <<service>> {
   +getStateGovernmentRecord() : +recentDecisions
 }
@@ -11561,7 +11584,7 @@ RightsNegotiationStatus664 ..> RightsNegotiationRead664 : diplomacy API
 ' REQ-SW-665: hronika odmah po zavrsenom obracunu
 class SimulationTurnGuard665 <<module>> {
   +runTurnExclusive(simulationId, expectedTurn, execute)
-  +findCompletedTurnNumber(simulationId)
+  +readTurnActivity(simulationId)
 }
 class ChronicleAutoOpen665 <<frontend>>
 class TurnTransition665 <<frontend>>
@@ -11570,10 +11593,14 @@ ChronicleAutoOpen665 ..> TurnTransition665 : CHRONICLE_OPENED_EVENT
 
 ' REQ-SW-666: ekran obrade poteza
 class TurnProcessingOverlay666 <<frontend>> {
-  +active
+  +active, turnNumber, phase
   +TurnProcessingScreen()
 }
-TurnProcessingOverlay666 ..> SimulationTurnGuard665 : status.processing
+class TurnHourglass760 <<React>>
+class TurnFlyover760 <<React>>
+TurnProcessingOverlay666 --> TurnHourglass760 : ciklus pijeska i okreta
+TurnProcessingOverlay666 --> TurnFlyover760 : dekorativni preleti
+TurnProcessingOverlay666 ..> SimulationTurnGuard665 : status.processing i status.processingPhase
 
 ' REQ-SW-697..703: vlada u egzilu - jurisdikcija i gerila
 class ExileJurisdictionPolicy697 <<module>> {
@@ -11763,8 +11790,13 @@ class MandateRepository543 {
   +loadFullyAiGovernedByStateId(simulationId)
 }
 class SimulationStatesTable543 <<React>> {
-  state-badge.ai-governed "AI"
+  GM: "Vodi AI" u redu ispod imena (REQ-SW-1317)
 }
+class StateNameMetaUi1317 <<module>> {
+  +countConfederationMembers(states) : Map konfederacija -> broj članica
+  +describeStateMeta(state, {memberCount, isMine, owner, isAi}) : "Konfederacija · N članica" | "Članica: KF" · "Tvoja država" | "Igrač X" | "Vodi AI"
+}
+SimulationStatesTable543 ..> StateNameMetaUi1317 : Issue #749
 MandateRepository543 --> AiGovernancePolicy543
 SimulationStatesTable543 ..> MandateRepository543 : aiGoverned u payloadu simulacije
 
@@ -14802,6 +14834,15 @@ ChronicleWorkspace1308 --> ChronicleArchivePanel1308 : rezultati i operacije fil
 ChronicleArchivePanel1308 --> ScrollToElement1192 : izabrano izdanje
 ChronicleWorkspace1308 --> ChronicleReaderPanel1308 : otvoreno izdanje
 ChronicleReaderPanel1308 --> ChronicleReaderBar1081
+class ChronicleEditionView759 <<React>>
+class ChronicleStory759 <<React>>
+class ChronicleEditorial759 <<module>> {
+  +buildEditorial(lead, stories)
+}
+ChronicleReaderPanel1308 --> ChronicleEditionView759 : složeno izdanje
+note right of ChronicleEditionView759 : Naslovi i proza koriste lokalni Newsreader (#771).
+ChronicleEditionView759 --> ChronicleStory759 : glavna, ostale i proširive kratke vijesti
+ChronicleEditionView759 ..> ChronicleEditorial759 : teme iz javnih vijesti
 ChronicleWorkspace1308 --> UseChronicleArchive1081 : zadržavaju se pravila izbora
 
 ' REQ-SW-1309: prikazi ulaza u partiju

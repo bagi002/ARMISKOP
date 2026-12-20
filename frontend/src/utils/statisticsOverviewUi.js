@@ -1,4 +1,4 @@
-// Pregled statistike (REQ-SW-500): period, rang lista drzava po svim pokazateljima i lideri.
+// Statistika (REQ-SW-500, REQ-SW-1318): period i najjace drzave ili vojske za pocetni izbor na grafikonu.
 const PERIODS = [
   { key: '6', label: '6 poteza', count: 6 },
   { key: '12', label: '12 poteza', count: 12 },
@@ -27,53 +27,6 @@ function latestChange(series, readValue) {
   return { current, change: current - previous, changePct: previous > 0 ? (current - previous) / previous : null };
 }
 
-function metricReader(metric) {
-  return metric.read ?? ((point) => point[metric.key]);
-}
-
-// Bolji prvi: veca vrijednost, osim za pokazatelje gdje je manje bolje (npr. nezaposlenost, REQ-SW-510).
-function betterFirst(metric) {
-  const sign = metric.lowerIsBetter ? 1 : -1;
-  return (left, right) => sign * (left.values[metric.key].current - right.values[metric.key].current);
-}
-
-// Redovi tabele: vrijednost, promjena i rang po svakom pokazatelju medju prikazanim drzavama.
-function buildOverviewRows(states, metrics, { includeConfederations = false } = {}) {
-  const visible = states.filter((state) => includeConfederations || !state.isConfederation);
-  const rows = visible.map((state) => ({
-    id: state.id, label: state.name, color: state.color, isConfederation: state.isConfederation,
-    values: Object.fromEntries(metrics.map((metric) => [metric.key, latestChange(state.series, metricReader(metric))]))
-  }));
-  metrics.forEach((metric) => {
-    const ranked = rows.filter((row) => row.values[metric.key]).sort(betterFirst(metric));
-    ranked.forEach((row, index) => { row.values[metric.key].rank = index + 1; });
-  });
-  return rows;
-}
-
-function sortOverviewRows(rows, sortKey, direction = 'desc') {
-  const factor = direction === 'asc' ? 1 : -1;
-  const valueOf = (row) => row.values[sortKey]?.current ?? -Infinity;
-  return [...rows].sort((left, right) => {
-    if (sortKey === 'name') return factor * left.label.localeCompare(right.label);
-    const difference = valueOf(left) - valueOf(right);
-    return (difference === 0 || Number.isNaN(difference)) ? left.label.localeCompare(right.label) : factor * difference;
-  });
-}
-
-// Po pokazatelju: lider (najbolja vrijednost) i najveci napredak od prethodnog poteza u procentima
-// (rast, a za pokazatelje gdje je manje bolje - pad).
-function buildLeaders(rows, metrics) {
-  return metrics.map((metric) => {
-    const withValue = rows.filter((row) => row.values[metric.key]);
-    const leader = [...withValue].sort(betterFirst(metric))[0] ?? null;
-    const sign = metric.lowerIsBetter ? -1 : 1;
-    const gain = (row) => sign * (row.values[metric.key].changePct ?? 0);
-    const mover = withValue.filter((row) => gain(row) > 0).sort((left, right) => gain(right) - gain(left))[0] ?? null;
-    return { metric, leader, mover };
-  });
-}
-
 // Najjacih n po trenutnoj vrijednosti; konfederacija ulazi, jer clanice nemaju svoju vojsku.
 function topIds(items, readValue, count) {
   return items
@@ -81,10 +34,11 @@ function topIds(items, readValue, count) {
     .sort((left, right) => right.value - left.value).slice(0, count).map((item) => item.id);
 }
 
+// Promjena u procentima za tabelu ispod grafikona (StatisticsSummaryTable).
 function formatPercent(value) {
   if (!hasValue(value) || !Number.isFinite(value)) return '';
   const rounded = Math.round(value * 1000) / 10;
   return `${rounded > 0 ? '+' : ''}${rounded}%`;
 }
 
-export { PERIODS, applyPeriod, buildLeaders, buildOverviewRows, formatPercent, latestChange, sortOverviewRows, topIds };
+export { PERIODS, applyPeriod, formatPercent, latestChange, topIds };

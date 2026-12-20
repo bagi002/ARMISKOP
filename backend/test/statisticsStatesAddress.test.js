@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { React, click, holdFetch, loadFrontendModule, mount } from './frontendDomHarness.js';
 import { requireFrontend } from './frontendRenderHarness.js';
 
-// Kartica Države statistike (REQ-SW-1080, #568): pokazatelj i država za prikaz po kategorijama žive u adresi.
+// Kartice Države i Vojska po kategorijama (REQ-SW-1080, #568, #757): pokazatelj i država za prikaz po kategorijama žive u adresi.
 const load = (file) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${file}`, import.meta.url)));
 const { Route, Routes } = requireFrontend('react-router-dom');
 const Page = load('pages/SimulationStatisticsPage.jsx').default;
@@ -42,31 +42,54 @@ async function choose(select, id) {
   });
 }
 
-test('promjena pokazatelja i države ostaje u adresi, a ista adresa otvara isti prikaz bez izmjene liste država', async () => {
+test('promjena pokazatelja ostaje u adresi, a ista adresa otvara isti prikaz bez izmjene liste država', async () => {
   writeSavedStateIds(7, [2]);
-  const view = await open('?tab=states&state=1&metric=armyPoints&period=12');
+  const view = await open('?tab=states&metric=armyPoints&period=12');
   await choose(metricSelect(view), 'budget');
-  await choose(focusSelect(view), 3);
   assert.equal(params(view).get('metric'), 'budget');
-  assert.equal(params(view).get('state'), '3');
   assert.equal(params(view).get('period'), '12');
   const { search } = view.location;
   await view.unmount();
 
   const reopened = await open(search);
   assert.equal(activeMetric(reopened), 'Stanje kase');
-  assert.ok(showsCategoriesOf(reopened, 3));
   assert.deepEqual(readSavedStateIds(7), [2]);
+  await reopened.unmount();
+});
+
+test('kartica Države nema vojsku po kategorijama; ona je na svojoj kartici sa državom u adresi (Issue #757)', async () => {
+  writeSavedStateIds(7, [2]);
+  const states = await open('?tab=states');
+  assert.doesNotMatch(states.container.textContent, /Vojska države po kategorijama/);
+  const tabs = states.container.querySelectorAll('[role="tab"]').map((tab) => tab.textContent);
+  assert.ok(tabs.includes('Vojska po kategorijama'), tabs.join(', '));
+  await click(states.container.querySelectorAll('[role="tab"]').find((tab) => tab.textContent === 'Vojska po kategorijama'));
+  assert.equal(params(states).get('tab'), 'categories');
+  assert.ok(showsCategoriesOf(states, 2), 'bez izabrane države prikazuje najjaču');
+  await states.unmount();
+
+  const view = await open('?tab=categories&state=1&period=12');
+  assert.ok(showsCategoriesOf(view, 1));
+  await choose(focusSelect(view), 3);
+  assert.equal(params(view).get('state'), '3');
+  assert.equal(params(view).get('period'), '12');
+  const { search } = view.location;
+  await view.unmount();
+
+  const reopened = await open(search);
+  assert.ok(showsCategoriesOf(reopened, 3));
   await reopened.unmount();
 });
 
 test('nepoznat pokazatelj i izbačena država daju poene vojske i najjaču državu, a lista ne dobija nepostojeći ID', async () => {
   writeSavedStateIds(7, []);
   const view = await open('?tab=states&state=99&metric=nema');
-  assert.ok(showsCategoriesOf(view, 2));
   assert.equal(activeMetric(view), 'Poeni vojske');
   assert.deepEqual(readSavedStateIds(7), [2, 3, 1]);
   await view.unmount();
+  const categories = await open('?tab=categories&state=99');
+  assert.ok(showsCategoriesOf(categories, 2));
+  await categories.unmount();
 });
 
 test('izdvajanja za vojsku su pokazatelj grupe Vojska sa istorijom, a stara adresa Izdvajanja vodi na njih (REQ-SW-1294)', async () => {
@@ -85,11 +108,14 @@ test('izdvajanja za vojsku su pokazatelj grupe Vojska sa istorijom, a stara adre
   await view.unmount();
 });
 
-test('država otvorena iz Pregleda i dalje ulazi u sačuvan izbor na grafikonu', async () => {
-  writeSavedStateIds(7, [2]);
-  const view = await open('');
-  await click(view.container.querySelectorAll('.stats-overview-row').find((row) => row.textContent.includes('Alfa')));
-  assert.equal(params(view).get('state'), '1');
-  assert.deepEqual(readSavedStateIds(7), [1, 2]);
-  await view.unmount();
+test('Statistika nema karticu Pregled: bez kartice i sa starom adresom ?tab=overview otvara Države (Issue #758)', async () => {
+  for (const search of ['', '?tab=overview']) {
+    const view = await open(search);
+    const tabs = view.container.querySelectorAll('[role="tab"]').map((tab) => tab.textContent);
+    assert.equal(tabs.some((label) => label.startsWith('Pregled')), false, tabs.join(', '));
+    assert.equal(tabs[0].startsWith('Države'), true, tabs.join(', '));
+    assert.ok(view.container.querySelector('.ks-statistics-question'), 'otvorena je kartica Države sa izborom pokazatelja');
+    assert.doesNotMatch(view.container.textContent, /Ko vodi|Rang lista država/);
+    await view.unmount();
+  }
 });

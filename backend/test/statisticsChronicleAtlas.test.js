@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  resolveStatisticsPeriod, resolveStatisticsTab, statisticsPeriodSearch, statisticsStateSearch, statisticsTabSearch
+  resolveStatisticsPeriod, resolveStatisticsTab, statisticsPeriodSearch, statisticsTabSearch
 } from '../../frontend/src/utils/statisticsNavigationUi.js';
 import { buildSeriesTableRows, legendRows, moveChartIndex } from '../../frontend/src/utils/statisticsChartUi.js';
 import { STATE_METRICS } from '../../frontend/src/utils/statisticsUi.js';
@@ -19,19 +19,13 @@ const LINES = [
   { key: 2, label: 'Rumunija', color: '#d95926', values: new Map([[1, 90], [2, 120]]) }
 ];
 
-test('adresa statistike čuva period, a nepoznate vrijednosti vraća na Pregled i sve poteze', () => {
-  const start = new URLSearchParams('tab=armies&period=12');
-  const opened = statisticsStateSearch(start, 5, 'income');
-  assert.equal(opened.get('tab'), 'states');
-  assert.equal(opened.get('state'), '5');
-  assert.equal(opened.get('metric'), 'income');
-  assert.equal(opened.get('period'), '12');
-  const overview = statisticsTabSearch(opened, 'overview');
-  assert.equal(overview.toString(), 'period=12');
-  assert.equal(statisticsPeriodSearch(overview, 'all').has('period'), false);
-  assert.equal(resolveStatisticsTab('cities'), 'overview');
-  assert.equal(resolveStatisticsTab('military'), 'states');
-  assert.equal(statisticsTabSearch(opened, 'military').get('tab'), 'states');
+test('adresa statistike čuva period, a nepoznate i stare kartice vraća na Države i sve poteze (REQ-SW-1318)', () => {
+  const opened = new URLSearchParams('tab=armies&period=12&state=5&metric=income');
+  const states = statisticsTabSearch(opened, 'states');
+  assert.equal(states.toString(), 'period=12', 'Države su podrazumijevana kartica, bez ?tab=');
+  assert.equal(statisticsTabSearch(opened, 'categories').toString(), 'tab=categories&period=12');
+  assert.equal(statisticsPeriodSearch(states, 'all').has('period'), false);
+  for (const legacy of ['overview', 'military', 'cities', null]) assert.equal(resolveStatisticsTab(legacy), 'states');
   assert.equal(resolveStatisticsPeriod('99'), 'all');
 });
 

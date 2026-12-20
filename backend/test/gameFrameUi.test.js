@@ -25,6 +25,8 @@ test('SP: Završi potez, obrada i ponovni pokušaj poslije neuspjelog obračuna'
   const retry = resolveTurnControl({ autoSeat: true, isReady: true, readyCount: 1, total: 1 });
   assert.deepEqual([retry.action, retry.isBusy], ['end', false]);
   assert.equal(resolveTurnControl({ autoSeat: true, isReady: true, isBusy: true, total: 1 }).startsTurn, true);
+  const published = resolveTurnControl({ autoSeat: true, isBusy: true, isTurnLoading: true });
+  assert.deepEqual([published.isProcessing, published.busyLabel], [false, 'Učitavanje poteza…']);
 });
 
 test('MP: spremnost, povlačenje i obrada su različita stanja, a broj spremnih je zaseban', () => {

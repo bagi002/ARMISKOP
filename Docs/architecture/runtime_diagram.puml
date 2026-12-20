@@ -1830,7 +1830,7 @@ end note
 
 == REQ-SW-631: statistika i hronika na UI kit ==
 note over User, Backend
-  Statistika: GamePanel paneli, Ko vodi = StatTile, grafik EmptyState, boje entiteta.
+  Statistika: GamePanel paneli, grafik EmptyState, boje entiteta (Pregled uklonjen, REQ-SW-1318).
   Hronika: arhiva chronicle-timeline; izdanje ostaje novine; greska ErrorState.
 end note
 
@@ -1852,6 +1852,9 @@ end note
 note over User, Backend
   Grad: DossierHeader + GameTabs (Pregled, Fabrike, Univerziteti, Infrastruktura; ?tab=). Liste DataTable (klik/Enter bira red, ?factory= / ?university=).
   Panel "Odluke" (GamePanel): gradnja, podizanje nivoa i ulaganje sa cijenom; ulaganje u infrastrukturu na kartici Infrastruktura. API se ne mijenja.
+  Komandni sto (#774) ostavlja identitet, kasu kartice i navigaciju u zaglavlju.
+  Pregled vodi u kartice i direktno u fabriku pred padom nivoa. Registar ima pretragu po nazivu, a registar i detalj zasebno pomjeranje.
+  Izbor reda i povratne veze zadržavaju identifikatore, kasu konfederacije i postojeće parametre.
 end note
 
 == REQ-SW-636 / REQ-SW-724: Podrska → GitHub Issue ==
@@ -2145,9 +2148,9 @@ UniWorld254 -> CityUni488 : /cities/:cityId?tab=universities&university=:id&from
 CityUni488 -> CityUni488 : resolveDirectoryReturnPath (samo ista partija)
 User -> CityUni488 : "Nazad na univerzitete"
 CityUni488 -> UniWorld254 : obnova filtera i sortiranja iz adrese
-note over UniWorld254, CityUni488 : REQ-SW-1194: link samo za svoj grad ili grad članice moje konfederacije, ostalo "Samo pregled";\npovratak na imenik je i u zaglavlju grada (sve kartice) i na grešci učitavanja grada
+note over UniWorld254, CityUni488 : REQ-SW-1194: link samo za svoj grad ili grad članice moje konfederacije, ostalo red bez linka (bez oznake pored imena, REQ-SW-1315);\npovratak na imenik je i u zaglavlju grada (sve kartice) i na grešci učitavanja grada
 User -> UniWorld254 : greška učitavanja -> "Pokušaj ponovo" (reload)
-note over UniWorld254 : REQ-SW-1221: registar gradova (Moji gradovi, kartica Gradovi) koristi isto pravilo;\ngrad članice konfederacije koju igrač vodi otvara se sa ?payer=confederation
+note over UniWorld254 : REQ-SW-1221: registar gradova (Moji gradovi, kartica Gradovi) koristi isto pravilo;\ngrad članice konfederacije koju igrač vodi otvara se sa ?payer=confederation;\nREQ-SW-1316: pored imena samo znak glavnog grada, okupacija i fabrike koje padaju u svojim kolonama
 ' REQ-SW-255: stranica drzave
 participant "SimulationStatePage" as StatePage255
 participant "stateAlertsUi" as StateAlerts255
@@ -3374,7 +3377,8 @@ group REQ-SW-543 ai governed badge
   Frontend -> Backend : GET /simulations/:id
   Backend -> Backend : loadFullyAiGovernedByStateId\n(isFullyAiGoverned: sve opcije premijera+ministara)
   Backend -> Frontend : states[].aiGoverned
-  Frontend -> Frontend : SimulationStatesTable badge "AI"
+  Frontend -> Frontend : SimulationStatesTable: GM vidi "Vodi AI" u redu ispod imena (REQ-SW-1317)
+  Frontend -> Frontend : describeStateMeta: konfederacija i broj članica, članica, Tvoja država / igrač, bez oznaka pored imena (Issue #749)
 end
 
 ' REQ-SW-544: raspodjela federalne teritorije van mira
@@ -3507,8 +3511,7 @@ end
 group REQ-SW-500 statistika
   Frontend -> Backend : GET /simulations/:id/statistics
   Frontend -> Frontend : applyPeriod (6 / 12 / svi potezi)
-  Frontend -> Frontend : Pregled -> buildOverviewRows + buildLeaders
-  Frontend -> Frontend : klik na drzavu -> ?tab=states&state=&metric= (drzava na grafikonu i po kategorijama)
+  Frontend -> Frontend : Drzave su prva kartica; ?tab=overview (stara adresa) -> Drzave (REQ-SW-1318, Issue #758)
   Frontend -> Frontend : Drzave: load/save selectedIds u localStorage po simulationId (REQ-SW-714)
   Frontend -> Frontend : Drzave: imenovane konfiguracije load/apply/save/delete (REQ-SW-716)
 end
@@ -3923,6 +3926,7 @@ else bez ?map=
   Wizard579 -> Wizard579 : comingSoon -> isti prikaz kartice i trake kao u katalogu
 end
 Player579 -> Wizard579 : Drzave: KF ili republika (sN / sNmM) ili drzava u SP/MP (REQ-SW-612)
+note over Wizard579 : REQ-SW-1319: poslije mirnog raspuštanja KF (mergeConfederationIntoMember, negotiated)\nofferDissolutionChoice: igrač vodi nasljednika (ili najveću slobodnu bivšu članicu);\nsummary.dissolutionChoice -> DissolutionChoicePanel -> POST /multiplayer/dissolution-choice\n(stateId: prelazak, ostavljena država -> bootstrapAiState; null: Ostajem); rok 4 poteza
 Wizard579 -> Wizard579 : validateOwnershipControl (isto kao backend)
 Player579 -> Wizard579 : Brifing: ime, godina -> Kreiraj
 Wizard579 -> Wizard579 : potvrdi da je mode dostupan
@@ -4637,6 +4641,8 @@ B624 --> G624 : reload vlade
 P624 -> G624 : klik na kartu resora (prazno mjesto -> odmah kandidati)
 G624 --> P624 : bocni panel: nosilac, smjernice -> stanje -> izmijeni, vremenska linija
 P624 -> G624 : Imenuj (lista sa poredjenjem)
+P624 -> G624 : filter "Staz najviše N poteza" / "Samo perk ovog resora" (REQ-SW-1313, Issue #748)
+G624 --> P624 : lista bez kandidata pred penzijom; filter sacuvan za sljedece imenovanje
 G624 -> B624 : POST appoint
 
 == REQ-SW-625: Narod, Gradovi, Fabrike, Vojska i Odnosi ==
@@ -4804,7 +4810,7 @@ participant "simulationTurnGuard" as Guard665
 participant "multiplayer status" as Status665
 participant "useChronicleAutoOpen" as Paper665
 participant "useTurnTransition" as Trans665
-Status665 -> Guard665 : findCompletedTurnNumber
+Status665 -> Guard665 : readTurnActivity
 Guard665 --> Status665 : stari potez dok traju AI faze i hronika
 Guard665 --> Status665 : novi potez kada je sve gotovo
 Status665 -> Paper665 : novi potez
@@ -4812,8 +4818,9 @@ Paper665 -> Trans665 : chronicle-opened -> ugasi prelaz
 
 ' REQ-SW-666: ekran obrade poteza
 participant "TurnProcessingOverlay" as Busy666
-Status665 -> Busy666 : processing = true -> pjescani sat
-Busy666 -> Busy666 : preuzmi fokus, jedna najava (REQ-SW-1190)
+Guard665 --> Status665 : obračun, odluke ili hronika (#760)
+Status665 -> Busy666 : processing, potvrđena faza i prethodni broj poteza
+Busy666 -> Busy666 : animirani pijesak i preleti iza statusa, fokus uz jednu najavu (REQ-SW-1190)
 Status665 -> Busy666 : processing = false -> ukloni, vrati fokus
 
 ' REQ-SW-697..703: vlada u egzilu - gerila, okrsaj i ustanak
@@ -6670,6 +6677,10 @@ end
 Player489 -> Stats489 : mijenja pokazatelj ili državu za prikaz po kategorijama
 Stats489 -> Stats489 : statisticsMetricSearch / statisticsFocusSearch (replace, bez novog unosa)
 Stats489 --> Player489 : link i osvježavanje otvaraju isti pokazatelj i državu; nepoznat ID -> najjača država
+== REQ-SW-1314: vojska po kategorijama na svojoj kartici (#757) ==
+Player489 -> Stats489 : kartica "Vojska po kategorijama" (?tab=categories)
+Stats489 -> Stats489 : StatisticsCategoriesPanel: država iz ?state= (statisticsFocusSearch), inače najjača
+Stats489 --> Player489 : kartica Države ima samo poređenje država, bez drugog panela i skrola
 
 newpage Editor mapa u Atlasu (#487, REQ-SW-1060, REQ-SW-1061)
 actor "Igrač" as EditorPlayer1060
@@ -6739,7 +6750,7 @@ Military526 -> Repo526 : vojni rashodi (grupa Vojska) po državi i potezu
 Military526 -> Military526 : buildMilitarySpendingByTurn: za svaki potez zbir posljednja 4 poteza (12 mjeseci),\nBDP = zbir bruto prihoda, % BDP-a; nepun prozor -> prazno
 Military526 --> Service526 : Map "state:turn" -> { militarySpendingYear, militaryGdpShare }
 Service526 --> Stats526 : serija države sa izdvajanjima u svakoj tački
-Stats526 --> Player526 : grafikon i tabela po potezima (istorija), Ko vodi i rang lista na Pregledu
+Stats526 --> Player526 : grafikon i tabela po potezima (istorija) na kartici Države
 == REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market i tenderi u varijanti Stab (#486) ==
 actor "Igrac" as P1050
 participant "SimulationMarketView" as Market1050
@@ -7331,6 +7342,10 @@ Reader1308 -> Paper1308 : Čitaj izdanje, otvara rubriku ili vezu iz članka
 Reader1308 -> Workspace1308 : Nazad
 Workspace1308 --> Register1308 : isti filter, primjenjiv izbor
 Workspace1308 --> Paper1308 : ista putanja iz Središta ili prozora poslije poteza
+Paper1308 -> C593 : lokalni Newsreader za novinski slog (#771)
+Paper1308 --> Reader1308 : vodeća vijest, pregled ostalih tema i kolona kratkih vijesti (#759)
+Reader1308 -> Paper1308 : otvara kratku vijest mišem ili tastaturom
+Paper1308 --> Reader1308 : tekst, detalji i dozvoljene veze
 
 newpage Početni meni i ulaz u partiju (#640, REQ-SW-1309)
 actor "Igrač" as EntryPlayer1309

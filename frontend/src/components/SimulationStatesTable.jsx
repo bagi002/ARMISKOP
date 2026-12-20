@@ -4,8 +4,8 @@ import { useMultiplayer } from '../context/MultiplayerContext';
 import { readDirectoryOrder, updateDirectoryOrder } from '../utils/atlasDirectoryUi';
 import { initialStatesSortConfig } from '../utils/simulationStatesUi';
 import { sortRows } from '../utils/uiKit';
-import StateOwnerChip from './StateOwnerChip';
-import { Chip, DataTable } from './ui';
+import { countConfederationMembers, describeStateMeta } from '../utils/stateNameMetaUi';
+import { DataTable } from './ui';
 import { formatRoundedCurrency, formatRoundedNumber } from '../utils/displayNumber';
 
 function formatBudget(value) {
@@ -20,79 +20,21 @@ function formatPoints(value) {
   return formatRoundedNumber(value);
 }
 
-function resolveConfederationKey(state) {
-  if (state.isConfederation) {
-    return state.id;
-  }
-
-  if (state.confederationId) {
-    return state.confederationId;
-  }
-
-  return null;
-}
-
-function createConfederationTagStyle(hue) {
-  return {
-    '--state-badge-border': `hsl(${hue} 70% 55%)`,
-    '--state-badge-bg': `hsl(${hue} 66% 42% / 0.24)`,
-    '--state-badge-text': `hsl(${hue} 90% 85%)`
-  };
-}
-
-function buildConfederationTagStyleMap(states) {
-  const uniqueKeys = Array.from(
-    new Set(
-      states
-        .map((state) => resolveConfederationKey(state))
-        .filter((value) => value !== null && value !== undefined && value !== '')
-        .map((value) => String(value))
-    )
-  ).sort((left, right) => left.localeCompare(right, 'sr', { numeric: true, sensitivity: 'base' }));
-
-  const stylesByKey = new Map();
-  uniqueKeys.forEach((key, index) => {
-    const hue = (220 + index * 137) % 360;
-    stylesByKey.set(key, createConfederationTagStyle(hue));
-  });
-
-  return stylesByKey;
-}
-
-function resolveConfederationTagStyle(state, confederationTagStyles) {
-  const key = resolveConfederationKey(state);
-  if (key === null || key === undefined || key === '') {
-    return null;
-  }
-
-  return confederationTagStyles.get(String(key)) ?? null;
-}
-
-function StateNameCell({ state, confederationTagStyles, href }) {
-  const { usesSeats, ownsState, isMemberOfConfederation, canUseGmTools } = useMultiplayer();
-  const access = usesSeats && !canUseGmTools && !ownsState(state.id)
-    ? (isMemberOfConfederation?.(state.id) ? 'Samo pregled' : 'Diplomatski pregled')
-    : null;
-  const tagStyle = resolveConfederationTagStyle(state, confederationTagStyles) ?? undefined;
+// Pored imena nema oznaka (REQ-SW-1317, Issue #749): pripadnost konfederaciji i ko vodi državu su prigušen red ispod
+// imena, a pristup tuđoj državi pokazuje panel detalja.
+function StateNameCell({ state, memberCount, href }) {
+  const { usesSeats, canUseGmTools, isAiState, stateOwner, player } = useMultiplayer();
+  const owner = usesSeats ? stateOwner?.(state.id) ?? null : null;
+  const isMine = Boolean(owner && player && owner.id === player.id);
+  const isAi = canUseGmTools && (Boolean(state.aiGoverned) || Boolean(usesSeats && isAiState?.(state.id)));
+  const meta = describeStateMeta(state, { memberCount, isMine, owner: isMine ? null : owner, isAi });
 
   return (
     <div className="state-name-cell">
       <div className="state-name-main">
         <Link to={href} onClick={(event) => event.stopPropagation()}>{state.name}</Link>
-        <StateOwnerChip stateId={state.id} />
-        {access ? <Chip>{access}</Chip> : null}
-        {state.aiGoverned && canUseGmTools ? (
-          <span className="state-badge ai-governed" title="AI premijer i ministri: sve opcije upravljanja uključene">
-            AI
-          </span>
-        ) : null}
-        {state.isConfederation ? (
-          <span className="state-badge confederation-affiliation" style={tagStyle}>Konfederacija</span>
-        ) : null}
-        {!state.isConfederation && state.confederationId ? (
-          <span className="state-badge confederation-affiliation" style={tagStyle}>{state.confederationName ?? 'Konfederacija'}</span>
-        ) : null}
       </div>
+      {meta ? <small className="state-name-meta">{meta}</small> : null}
     </div>
   );
 }
@@ -101,9 +43,9 @@ function countColumn(key, label) {
   return { key, label, sortable: true, render: (state) => state[key] ?? 0 };
 }
 
-function buildColumns(confederationTagStyles, detailPath) {
+function buildColumns(memberCounts, detailPath) {
   return [
-    { key: 'name', label: 'Naziv', sortable: true, longText: true, rowHeader: true, render: (state) => <StateNameCell state={state} href={detailPath(state)} confederationTagStyles={confederationTagStyles} /> },
+    { key: 'name', label: 'Naziv', sortable: true, longText: true, rowHeader: true, render: (state) => <StateNameCell state={state} href={detailPath(state)} memberCount={memberCounts.get(String(state.id)) ?? 0} /> },
     { key: 'startingBudgetEur', label: 'Budžet', sortable: true, render: (state) => formatBudget(state.startingBudgetEur) },
     { key: 'territoryKm2', label: 'Teritorija', sortable: true, render: (state) => formatTerritory(state.territoryKm2) },
     { key: 'population', label: 'Stanovništvo', sortable: true, render: (state) => formatRoundedNumber(state.population ?? 0) },
@@ -127,8 +69,8 @@ function sortStateDirectoryRows(states, params) {
 const rowProps = () => ({ title: 'Otvori stranicu države' });
 
 function SimulationStatesTable({ states, allStates, searchParams, setSearchParams, detailPath, onStateOpen, desk = false, selectedId, emptyAction }) {
-  const confederationTagStyles = useMemo(() => buildConfederationTagStyleMap(allStates), [allStates]);
-  const columns = buildColumns(confederationTagStyles, detailPath);
+  const memberCounts = useMemo(() => countConfederationMembers(allStates), [allStates]);
+  const columns = buildColumns(memberCounts, detailPath);
   const sort = readDirectoryOrder(searchParams, columns, initialStatesSortConfig);
 
   return (

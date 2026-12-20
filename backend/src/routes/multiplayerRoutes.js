@@ -9,6 +9,7 @@ import {
   postAccept,
   postClaim,
   postConfederationTakeover,
+  postDissolutionChoice,
   postReady,
   postReject
 } from '../controllers/simulationMultiplayerController.js';
@@ -29,5 +30,7 @@ multiplayerRoutes.post('/proposals/:proposalId/accept', postAccept);
 multiplayerRoutes.post('/proposals/:proposalId/reject', postReject);
 // Jednokratni prelaz KF -> republika (REQ-SW-612).
 multiplayerRoutes.post('/confederation-takeover', postConfederationTakeover);
+// Izbor republike poslije mirnog raspuštanja KF (REQ-SW-1319).
+multiplayerRoutes.post('/dissolution-choice', postDissolutionChoice);
 
 export default multiplayerRoutes;

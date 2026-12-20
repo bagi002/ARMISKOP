@@ -114,6 +114,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno odluke po roku; ispod mape glavna vijest i kraći naslovi sa ulazom u izdanje Hronike |
 | Država → Pregled | mapa države i prečice do gradova i stanovništva, ispod trendovi, desno odluke s karticama za obračun te ratove i odnose |
 | Država → Narod | četiri pokazatelja iznad ploča; stanovništvo i nacionalni sastav lijevo; rizik odliva, izbor grada i izvještaj obrazovanja desno; radnje ostaju vidljive dok se pomjera sadržaj ploča |
+| Grad | stalno zaglavlje sa identitetom i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
 | Odnosi | stalna traka odredišta, registar država lijevo i dosije desno |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
@@ -230,13 +231,22 @@ vrijednosti. Tabela razlikuje nulu, nedostupan podatak i praznu seriju.
 
 Arhiva na lijevoj ploči nosi pretragu, filtere, broj rezultata i otvoreno izdanje.
 Desno su komande prelaza između izdanja i novinski papir koji se pomjera nezavisno od arhive.
-Tekst članka zadržava novinski slog i isti kontrast u obje palete. Tastatura prelazi direktno u čitač i nazad u arhivu.
+Novinski list ima lijevo poravnato zaglavlje i zaseban datum izdanja. Zaglavlje, naslovi i članci koriste lokalni Newsreader. Traka pokazatelja
+i rubrike koriste Source Sans 3. Naslovna vijest ima najveći slog i prostor za bitne činjenice. Ostale vijesti
+su ispod nje, a kratke vijesti se otvaraju u bočnoj koloni. Na užem papiru kolone se slažu jedna ispod druge.
+Topli ton i blago potamnjeli rubovi daju papiru izgled starog izdanja. Mastilo zadržava kontrast u obje palete. Tastatura prelazi direktno u čitač i nazad u arhivu.
 
 ### Ulaz u igru
 
 Početni meni koristi kartu scenarija kao glavni vizuelni kadar. Brifing nastavka prikazuje partiju i poznatu ulogu.
 U Biblioteci je karta glavni kadar izabrane partije. Naslov i nastavak ostaju iznad karte i podataka.
 Zastor učitavanja prikazuje stvarnu fazu bez procjene trajanja. Greška nudi ponovni pokušaj i Biblioteku.
+
+### Obrada poteza
+
+Pješčani sat stoji bez okolnog okvira na otvorenoj podlozi Komandnog stola. Prigušeni preleti aviona prolaze iza
+sata i teksta. Brojevi prikazuju prelaz između poteza, a radne faze prate potvrđeno stanje servera.
+Pijesak, okret i preleti miruju uz smanjeno kretanje.
 U čekaonici lijevo stoji stanje prisustva, desno adresa i način dolaska
 drugog igrača. Spremnost za potez pokazuje se u samoj partiji.
 

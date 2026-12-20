@@ -5,14 +5,14 @@ import { renderChronicleStory } from './chronicleTemplates.js';
 const STORY_LIMIT = 8;
 const BRIEF_LIMIT = 16;
 const CATEGORY_STORY_LIMIT = 3;
-const QUIET_HEADLINE = 'MIRAN POTEZ U SVETU';
+const QUIET_HEADLINE = 'Izdanje bez vijesti';
 
 const STAT_DEFINITIONS = [
-  { key: 'population', label: 'Stanovnistvo sveta' },
-  { key: 'unemploymentPercent', label: 'Nezaposlenost sveta (%)' },
+  { key: 'population', label: 'Stanovništvo' },
+  { key: 'unemploymentPercent', label: 'Nezaposlenost (%)' },
   { key: 'activeWars', label: 'Aktivni ratovi' },
-  { key: 'armyPoints', label: 'Ukupna vojna moc' },
-  { key: 'unTreasury', label: 'Trezor UN' }
+  { key: 'armyPoints', label: 'Vojna moć (poeni)' },
+  { key: 'unTreasury', label: 'Trezor UN (EUR)' }
 ];
 
 function attachReport(event, report) {
@@ -94,14 +94,14 @@ function buildChronicleEdition({ simulationId, turn, events, previousSnapshot, s
   const ranked = rankEvents(mergeDuplicates(mergeEvents(events)))
     .map((event) => renderChronicleStory(event, simulationId, turn.turnNumber))
     .filter(Boolean);
-  const lead = ranked[0] ? { ...ranked[0], title: ranked[0].title.toUpperCase() } : null;
+  const lead = ranked[0] ?? null;
   const { stories, rest } = pickStories(ranked.slice(1));
   return {
     turnNumber: turn.turnNumber,
     year: turn.year,
     month: turn.month,
     headline: lead?.title ?? QUIET_HEADLINE,
-    editorial: buildEditorial(ranked[0], stories),
+    editorial: buildEditorial(lead, stories),
     lead,
     stories,
     briefs: rest.slice(0, BRIEF_LIMIT),

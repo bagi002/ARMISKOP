@@ -1,133 +1,107 @@
-/* Hronika kao novinska strana: papir, zaglavlje lista, berzanska traka i rubrike. Oznake rubrika su u lokalnom Source Sans 3 (REQ-SW-1081). */
+/* Hronika (#759): isti novinski papir u arhivi i poslije poteza. */
 .paper {
+  container: chronicle-paper / inline-size;
   position: relative;
-  padding: 1.4rem 1.8rem 1rem;
+  padding: clamp(1rem, 2.25vw, 1.85rem);
   background:
-    radial-gradient(ellipse at top left, color-mix(in srgb, var(--ui-white) 55%, transparent), transparent 60%),
-    var(--paper-bg);
+    radial-gradient(ellipse at top left, var(--paper-age), transparent 42%),
+    radial-gradient(ellipse at bottom right, var(--paper-age), transparent 44%),
+    repeating-linear-gradient(7deg, transparent 0 7px, var(--paper-fibres) 7px 8px),
+    linear-gradient(100deg, var(--paper-edge), var(--paper-light) 18%, var(--paper-bg) 79%, var(--paper-edge));
   color: var(--paper-ink);
-  font-family: Georgia, 'Times New Roman', 'Liberation Serif', serif;
-  border-radius: 4px;
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--ui-black) 5%, transparent), 0 18px 40px color-mix(in srgb, var(--ui-black) 35%, transparent);
+  font-family: var(--paper-font);
+  border-top: 4px solid var(--paper-accent);
+  border-radius: 0;
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--paper-ink) 33%, transparent);
+  overflow-wrap: anywhere;
 }
 
-.paper h1,
-.paper h2,
-.paper h3,
-.paper h4 {
+.paper :is(h1, h2, h3, h4) {
   color: var(--paper-ink);
   margin: 0;
+  font-family: var(--paper-font);
 }
 
-.paper :is(h2, h3, h4) {
-  font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-}
-
-.paper ul {
-  color: var(--paper-ink);
-}
+.paper ul { color: var(--paper-ink); }
 
 .paper-masthead {
-  text-align: center;
-  padding-bottom: 0.5rem;
-  border-bottom: 4px double var(--paper-rule);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 0.45rem 1.5rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 5px double var(--paper-rule);
+}
+
+.paper .paper-title {
+  font-size: clamp(2rem, 5.75cqi, 4.1rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 }
 
 .paper-masthead-meta {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.25rem 0;
-  border-top: 1px solid var(--paper-rule);
-  border-bottom: 1px solid var(--paper-rule);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-inline-start: 0.8rem;
+  border-inline-start: 1px solid var(--paper-soft-rule);
   color: var(--paper-muted);
+  font: 600 0.92rem/1.2 var(--ui-font-body);
 }
 
-.paper-title {
-  margin: 0.45rem 0 0.1rem;
-  font-family: 'Old English Text MT', 'UnifrakturMaguntia', 'Source Serif 4', Georgia, serif;
-  font-size: clamp(2.4rem, 6vw, 4.2rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
-}
-
-.paper-motto {
-  margin: 0.2rem 0 0;
-  font-style: italic;
-  font-size: 0.85rem;
-  color: var(--paper-muted);
-}
+.paper-masthead-meta span:first-child { color: var(--paper-accent); font-weight: 700; }
 
 .paper-ticker {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   margin: 0;
-  border-bottom: 1px solid var(--paper-rule);
+  gap: 0.6rem 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--paper-soft-rule);
+  font-family: var(--ui-font-body);
 }
 
 .paper-ticker-item {
-  padding: 0.45rem 0.7rem;
-  border-right: 1px solid var(--paper-soft-rule);
-  text-align: center;
+  padding-inline-start: 0.65rem;
+  border-inline-start: 1px solid var(--paper-soft-rule);
 }
 
-.paper-ticker-item:last-child {
-  border-right: none;
-}
-
-.paper-ticker dt {
-  font-size: 0.66rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--paper-muted);
-}
+.paper-ticker dt { color: var(--paper-muted); font-size: 0.8rem; line-height: 1.1; }
 
 .paper-ticker dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.45rem;
   margin: 0.15rem 0 0;
-  font-size: 1rem;
+  font-size: 1.04rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.paper-delta {
-  display: block;
-  font-size: 0.7rem;
-  font-weight: 400;
-}
-
-.paper-delta.up {
-  color: var(--paper-good);
-}
-
-.paper-delta.down {
-  color: var(--paper-accent);
-}
+.paper-delta { font-size: 0.76rem; font-weight: 600; }
+.paper-delta.up { color: var(--paper-good); }
+.paper-delta.down { color: var(--paper-accent); }
 
 .paper-sections {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.2rem 1.2rem;
-  padding: 0.45rem 0;
-  margin-bottom: 1rem;
-  border-bottom: 2px solid var(--paper-rule);
+  align-items: center;
+  gap: 0 0.6rem;
+  margin: 0.15rem 0 1.5rem;
+  border-bottom: 1px solid var(--paper-rule);
 }
 
 .paper-section-link {
-  padding: 0.15rem 0;
-  border: none;
-  border-bottom: 2px solid transparent;
+  min-height: 38px;
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
   background: none;
   color: var(--paper-muted);
-  font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 700 0.92rem var(--ui-font-body);
   cursor: pointer;
 }
 
@@ -137,22 +111,11 @@
   border-bottom-color: var(--paper-accent);
 }
 
-.paper-section-count {
-  margin-left: 0.3rem;
-  font-weight: 400;
-  color: var(--paper-muted);
-}
+.paper-section-count { margin-left: 0.3rem; font-weight: 400; color: var(--paper-muted); }
 
-.paper-footer {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 1.2rem;
-  padding-top: 0.35rem;
-  border-top: 1px solid var(--paper-rule);
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--paper-muted);
+@container chronicle-paper (max-width: 36rem) {
+  .paper-masthead-meta { flex-direction: row; gap: 0.75rem; padding-inline-start: 0; border: 0; }
+  .paper-sections { margin-bottom: 1rem; }
 }
 
 /* Iznad prelaznog ekrana poteza (.gs-turn-transition z-index 90), da novine nisu sakrivene. */

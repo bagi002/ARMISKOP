@@ -6,7 +6,7 @@
   .ks-hud.gs-hud,
   .gs-content > .ks-screen,
   [data-ui-style='komanda'] .gs-pause-panel,
-  [data-ui-style='komanda'] :is(.gs-turn-transition-card, .gs-turn-processing-card),
+  [data-ui-style='komanda'] .gs-turn-transition-card,
   [data-ui-style='komanda'].gs-dispatch-drawer > *,
   [data-ui-style='komanda'].ui-modal-backdrop > .ui-modal { zoom: var(--ks-fullscreen-scale, 1.12); }
   [data-ui-style='komanda'].gs-dispatch-drawer { width: 460px; }

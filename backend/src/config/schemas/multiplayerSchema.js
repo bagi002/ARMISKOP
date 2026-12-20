@@ -30,6 +30,8 @@ async function ensureMultiplayerSchema(run, all) {
   await ensureColumn(run, all, 'simulation_players', 'last_seen_at', 'INTEGER');
   // Jednokratni prelaz sa KF na republiku (REQ-SW-612), samo SP/MP.
   await ensureColumn(run, all, 'simulation_players', 'confederation_takeover_used', 'INTEGER NOT NULL DEFAULT 0');
+  // Izbor republike poslije mirnog raspuštanja KF koju je igrač vodio (REQ-SW-1319): { confederationName, memberIds, expiresTurn }.
+  await ensureColumn(run, all, 'simulation_players', 'dissolution_choice_json', 'TEXT');
   await ensureColumn(run, all, 'simulation_states', 'player_id', 'INTEGER REFERENCES simulation_players(id) ON DELETE SET NULL');
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_turn_readiness (

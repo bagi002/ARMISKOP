@@ -41,6 +41,8 @@
 .dossier-search:focus, .dossier-select:focus { border-color: var(--ui-focus); }
 .dossier-count { margin-left: auto; color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .dossier-cell-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ui-ink); }
+/* Znak glavnog grada pored imena (REQ-SW-1316). */
+.city-capital-mark { color: var(--ui-gold); font-size: 0.85em; line-height: 1; }
 .dossier-table-panel .ui-table small { color: var(--ui-dim); }
 .is-positive { color: var(--ui-green); }
 .is-negative { color: var(--ui-red); }
