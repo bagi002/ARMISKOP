@@ -14011,6 +14011,7 @@
     snimka, ostaje Top 8 po pokazatelju. URL ?state= i dalje dodaje tu drzavu u
     izbor. Dugme "Zaboravi sacuvano" brise snimak i vraca Top 8 dok korisnik
     ponovo ne izmijeni izbor. Vojske kartica nije u obimu.
+    Radni prikaz na Komandnom stolu prati REQ-SW-1307.
 
 - id: REQ-SW-1122
   name: Ratna napetost racuna snagu konfederacije mete
@@ -14041,6 +14042,8 @@
     Primjena postavlja selectedIds (i time azurira poslednji snimak iz
     REQ-SW-714). Nestali ID-jevi se odbacuju; prazno ime i duplikat imena
     se odbijaju. Vojske kartica nije u obimu.
+    Radni prikaz na Komandnom stolu prati REQ-SW-1307.
+
 - id: REQ-SW-717
   name: AI ministar spoljnih poslova predlaze UN taksu (prihod UN)
   status: In Review
@@ -17950,6 +17953,7 @@
     pokazatelj ima jedinicu za osu, stalnu legendu sa vrijednostima (StatisticsChartLegend) i izbor
     poteza tastaturom (strelice, Home, End, Escape; statisticsChartUi.js). StatisticsChartView nudi
     prekidač između grafikona i tabele po potezima (StatisticsSeriesTable) za preciznu usporedbu.
+    Radni prikaz na Komandnom stolu prati REQ-SW-1307.
 
 - id: REQ-SW-1195
   name: Statistika — pokazatelj i država kartice Države u adresi
@@ -17965,6 +17969,7 @@
     ulazi u sačuvanu listu država na grafikonu (REQ-SW-714) samo kad je otvorena klikom iz Pregleda ili
     kad sačuvane liste nema; nepostojeći ID nikad ne ulazi u listu, a imenovane konfiguracije se ne
     mijenjaju. Test: backend/test/statisticsStatesAddress.test.js.
+    Radni prikaz na Komandnom stolu prati REQ-SW-1307.
 
 - id: REQ-SW-1081
   name: Hronika u Atlasu — traka čitača, URL izdanje/filteri i novinski kontrast
@@ -18907,3 +18912,15 @@
     ili razlog nedostupnosti. Predat glas i ishod se prikazuju na istoj rezoluciji. Depeša nosi ID rezolucije
     i povratak u izvorni ekran i ladicu. Trezor, Nadzor, Skupština, stari URL-ovi, članstvo, prava, potvrde i
     pravila prebrojavanja zadržavaju postojeće ponašanje.
+
+- id: REQ-SW-1307
+  name: Statistika i poređenje serija na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #644. Izbor pokazatelja, perioda i država određuje isti skup podataka u grafikonu i tabeli.
+    Prikaz uz vrijednost nosi jedinicu, raspon poteza i nazive serija. Legenda može naglasiti seriju
+    tastaturom, a na grafikonu se tastaturom bira potez. Prazna serija, nedostupan podatak u potezu
+    i stvarna nula imaju različite oznake. Grafikon ne spaja tačke preko nedostupnih poteza. Poređenje
+    i prikaz po potezima mogu se otvoriti direktnom adresom, uz postojeće adrese i imenovane konfiguracije.
+    Prikaz čuva podatke i formule po REQ-SW-121, REQ-SW-500, REQ-SW-714, REQ-SW-716 i REQ-SW-1195.

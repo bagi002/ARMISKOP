@@ -217,6 +217,12 @@ Na ulazu su glasanja, sa predmetima koji čekaju glas ispred već predatih glaso
 Rezolucije na snazi i arhiva imaju zasebne registre. Dosije uz rezultat pokazuje uslov zaključivanja i kome je glas dostupan.
 Depeša otvara odgovarajuću rezoluciju i ima povratak u isti prikaz iz kojeg je otvorena.
 
+### Statistika
+
+Pokazatelj, jedinica i period stoje uz grafikon i tabelu. Legenda čita vrijednosti iz označenog poteza,
+a klik ili Enter na seriji naglašava je i kad se linije preklapaju. Grafikon prekida liniju na nedostupnoj
+vrijednosti. Tabela razlikuje nulu, nedostupan podatak i praznu seriju.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).

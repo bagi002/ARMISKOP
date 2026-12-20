@@ -4264,4 +4264,10 @@ UnDesk643 --> UnDossier643
 UnDispatch643 --> UnDossier643 : ID rezolucije i povratna adresa
 UnDossier643 --> UnReadRepository : postojeći status i rezultat
 
+component "Statistika na Komandnom stolu (#644, REQ-SW-1307)" as StatisticsDesk644
+component "Poređenje: grafikon, legenda i tabela po potezima" as SeriesComparison644
+StatisticsDesk644 --> StatsStatesAddress1195 : pokazatelj, period i izabrane države
+StatisticsDesk644 --> StatsSelection714 : ranije konfiguracije
+StatisticsDesk644 --> SeriesComparison644 : iste serije i jedinica
+
 @enduml
