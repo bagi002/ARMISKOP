@@ -128,6 +128,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   broj i aktivne filtere uz „Poništi filtere“, a tabela i kartice dijele isto sortiranje. Univerzitet otvoren iz imenika
   ima „Nazad na univerzitete“ u zaglavlju dosijea grada. Tuđi univerziteti su red bez linka (REQ-SW-1194), bez oznake pored
   imena; pristup kaže panel detalja (REQ-SW-1315, Issue #751).
+- Tabela država (REQ-SW-1317, Issue #749): pored imena države nema oznaka; prigušen red ispod imena kaže
+  „Konfederacija · N članica“ ili „Članica: ime KF“ i „Tvoja država“ / „Igrač X“ (GM: „Vodi AI“). Pristup tuđoj
+  državi pokazuje panel detalja.
 - Tabela gradova (REQ-SW-1316, Issue #750): pored imena grada je samo zlatni znak ★ glavnog grada; okupacija je u koloni
   prihoda, a fabrike koje padaju nivo u koloni fabrika. Tuđi grad je red bez linka.
 - **Statistika i hronika u Atlasu** (REQ-SW-1080, REQ-SW-1081): kartica, period, država i pokazatelj statistike su u

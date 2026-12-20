@@ -37,23 +37,10 @@
   color: var(--ui-blue-pale);
 }
 
-.state-badge.confederation-affiliation {
-  border-color: var(--state-badge-border, var(--ui-steel));
-  background: var(--state-badge-bg, color-mix(in srgb, var(--ui-steel) 20%, transparent));
-  color: var(--state-badge-text, var(--ui-blue-pale));
-}
-
 .state-badge.member {
   border-color: var(--ui-gold-deep);
   background: color-mix(in srgb, var(--ui-muted) 20%, transparent);
   color: var(--ui-gold-pale);
-}
-
-.state-badge.ai-governed {
-  border-color: var(--ui-green-mid);
-  background: color-mix(in srgb, var(--ui-green-deep) 22%, transparent);
-  color: var(--ui-ink-soft);
-  letter-spacing: 0.06rem;
 }
 
 .states-table-wrap {
@@ -139,6 +126,13 @@
   align-items: center;
   gap: 0.4rem;
   flex-wrap: wrap;
+}
+
+/* Pripadnost konfederaciji i ko vodi državu, umjesto oznaka pored imena (REQ-SW-1317). */
+.state-name-meta {
+  color: var(--ui-dim);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
 }
 
 .state-name-main a {

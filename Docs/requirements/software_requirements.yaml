@@ -10249,6 +10249,8 @@
     opcije upravljanja (pun AI mandat). Generali nisu uslov. Oznaka je
     informativna; klik na red i ostali podaci liste ostaju nepromijenjeni.
     Payload simulacije nosi polje aiGoverned po drzavi.
+    Issue #749 (REQ-SW-1317): umjesto oznake pored naziva, GM vidi "Vodi AI" u
+    prigusenom redu ispod naziva.
 
 - id: REQ-SW-544
   name: Raspodjela federalne teritorije van mira
@@ -19072,4 +19074,18 @@
     Grad bez dozvoljenog pristupa ostaje red bez linka, a pristup i dalje pokazuje panel detalja
     Komandnog stola. Okupacija je u koloni prihoda ("· Okupiran", objašnjenje na prelazu mišem, uz
     postojeće -X% kazne), a fabrike koje sljedećeg poteza padaju nivo u koloni fabrika ("· N pada").
+
+- id: REQ-SW-1317
+  name: Tabela država bez oznaka pored imena, sa redom pripadnosti ispod
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #749. U tabeli država (SimulationStatesTable: Svijet → Države i stari spisak država) pored imena
+    države više nema oznaka: igrača ("Ti" / ime), pristupa ("Samo pregled" / "Diplomatski pregled"),
+    "AI" ni obojenih oznaka konfederacije. Ispod imena je jedan prigušen red teksta (stateNameMetaUi):
+    za konfederaciju "Konfederacija · N članica" (broj članica u spisku, padež po broju), za članicu
+    "Članica: <ime KF>", a zatim "Tvoja država", "Igrač <ime>" za državu drugog igrača ili, samo za GM,
+    "Vodi AI" (pun AI mandat iz REQ-SW-543 ili AI država u partiji sa igračima). Država bez toga nema red.
+    Pristup tuđoj državi i dalje pokazuje panel detalja Komandnog stola; klik na red i sortiranje se ne
+    mijenjaju.
 

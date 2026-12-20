@@ -2237,6 +2237,7 @@ CitiesDirectory511 --> CityReturn511
 CityHeader511 --> CityReturn511
 component "Imenik univerziteta\n(useUniversityLinks: otvoriv dosije ili red bez linka; REQ-SW-1194;\nbez oznake pored imena, REQ-SW-1315)" as UniLinks1194
 UniLinks1194 --> CityReturn511 : ?from= imenik sa filterima
+component "Tabela država\n(SimulationStatesTable + stateNameMetaUi: bez oznaka pored imena,\nred ispod: konfederacija, članica, ko vodi; REQ-SW-1317, Issue #749)" as StatesMeta1317
 component "Registar gradova\n(useCityLink: ownsCityState, grad clanice ?payer=confederation; REQ-SW-1221;\npored imena samo znak glavnog grada, REQ-SW-1316)" as CityLinks1221
 CityLinks1221 --> CityReturn511 : ?from= registar sa filterima
 
