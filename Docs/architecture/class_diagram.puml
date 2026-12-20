@@ -14581,4 +14581,25 @@ StateSectionView621 --> StateOverviewDesk653 : Pregled
 StateSectionView621 --> StateTerritoryDesk653 : Gradovi / Fabrike
 StateTerritoryDesk653 --> StateDeskUi653 : adresa registra i dosijea
 
+' REQ-SW-1296: sljedeći obračun izabrane države (#631)
+class StateSettlementDesk {
+  +finances
+  +state
+  +onOpenView()
+  +onOpenLedger()
+}
+class SettlementDeskModel {
+  +resolveDeskSettlement()
+  +resolveLastConfirmed()
+  +resolveEntryDestination()
+}
+class StateFinancesScope {
+  +simulationId
+  +stateId
+  +record, error, isLoading
+  +reload()
+}
+StateSettlementDesk --> SettlementDeskModel : procjena, potvrda i radnje
+StateSettlementDesk --> StateFinancesScope : zapis samo za izabranu državu
+
 @enduml

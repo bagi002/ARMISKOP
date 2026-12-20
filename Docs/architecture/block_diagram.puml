@@ -4174,4 +4174,15 @@ StateDesk653 --> StateOverview653 : izabrana država, postojeća mapa i pokazate
 StateDesk653 --> StateTerritory653 : gradovi, fabrike, postojeća prava
 StateTerritory653 <--> StateCity653 : tačan predmet, povratak sa izborom i opsegom
 
+' REQ-SW-1296: sljedeći obračun izabrane države (#631)
+component "Ekonomija Komandnog stola
+(obračun, raspodjela, Knjiga, dugovi, obaveze)" as EconomyDesk631
+component "Finansijski zapis izabrane države
+(useStateFinances, GET /finances)" as FinanceScope631
+component "Pregled obračuna i dosije stavke" as Settlement631
+EconomyDesk631 --> FinanceScope631 : ID simulacije i države
+EconomyDesk631 --> Settlement631 : riznica, prilivi, plaćanja, budžeti
+EconomyDesk631 --> LedgerUrl1193 : Knjiga i prečice
+Settlement631 --> EconomyDesk631 : odredište dostupno u opsegu
+
 @enduml

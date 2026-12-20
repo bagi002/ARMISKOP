@@ -55,7 +55,7 @@ function SimulationStatePage() {
     && !record.state.isUnEntity
     && (multiplayer.canUseGmTools || isMine)
   );
-  const finances = useStateFinances(simulationId, stateId, record?.state?.budget);
+  const finances = useStateFinances(simulationId, stateId, record?.state?.budget, record?.simulation?.turnNumber);
   const statistics = useStateStatistics(simulationId, record?.simulation?.turnNumber);
   const headquarters = useHeadquarters(simulationId, { withSummary: isMine });
   const manage = useStateManageActions({ simulationId, stateId, runAction, busyAction, editor, canEdit: Boolean(multiplayer.canUseGmTools) });
@@ -73,9 +73,12 @@ function SimulationStatePage() {
   const deskKey = record ? activeKey : requested ?? 'overview';
   const stateModule = useUiModule('state');
   const relationsModule = useUiModule('relations');
-  const ownPlayState = isMine && resolveNavProfile(multiplayer.mode) === 'play';
+  const economyModule = useUiModule('economy');
+  const isPlay = resolveNavProfile(multiplayer.mode) === 'play';
+  const ownPlayState = isMine && isPlay;
   const stateDesk = stateModule && ownPlayState && STATE_DESK_TABS.includes(deskKey);
-  const desk = stateDesk || (relationsModule && deskKey === 'relations');
+  const economyDesk = economyModule && isPlay && (isMine || isMemberViewer) && deskKey === 'economy';
+  const desk = stateDesk || economyDesk || (relationsModule && deskKey === 'relations');
   usePublishDeskShell(desk);
   // params: dodatni parametri sekcije (npr. { view: 'budgets' } za Ekonomija -> Budzeti, REQ-SW-622).
   const selectSection = useCallback((key, params = undefined) => {
@@ -110,7 +113,7 @@ function SimulationStatePage() {
   });
   const section = findSection(sections, activeKey) ?? sections[0];
   const ownedLinks = isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : [];
-  const scopedLinks = stateDesk ? ownedLinks.map((link) => ({ ...link, to: stateDeskSwitchPath(link.to, deskKey) })) : ownedLinks;
+  const scopedLinks = stateDesk || economyDesk ? ownedLinks.map((link) => ({ ...link, to: stateDeskSwitchPath(link.to, deskKey) })) : ownedLinks;
   const header = {
     simulationId, state, isMine, memberViewer: isMemberViewer, mapReturnTo, directoryReturnTo, tiles,
     ownedLinks: scopedLinks,
@@ -121,14 +124,14 @@ function SimulationStatePage() {
 
   return (
     <ConfederationViewProvider confederationId={state.isConfederation ? state.id : null}>
-      <StyleScope active={desk} className={`sc-page state-page state-command${stateDesk ? ' ks-state-desk' : ''}`} style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
-        {desk ? <StateDeskBar header={header} stateDesk={stateDesk} tour={ownPlayState ? undefined : 'page-state-rail'} groups={groups} activeKey={activeKey} onSelect={selectSection} /> : <StateCommandHeader {...header} />}
-        {stateDesk && loadError ? <ErrorState compact title="Prikazani su posljednji dostupni podaci" message={loadError} onRetry={reload} isRetrying={isLoading} /> : null}
+      <StyleScope active={desk} className={`sc-page state-page state-command${stateDesk || economyDesk ? ' ks-state-desk' : ''}`} style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
+        {desk ? <StateDeskBar header={header} stateDesk={stateDesk || economyDesk} tour={ownPlayState ? undefined : 'page-state-rail'} groups={groups} activeKey={activeKey} onSelect={selectSection} /> : <StateCommandHeader {...header} />}
+        {(stateDesk || economyDesk) && loadError ? <ErrorState compact title="Prikazani su posljednji dostupni podaci" message={loadError} onRetry={reload} isRetrying={isLoading} /> : null}
         {editor.openError ? <ErrorState compact title="Uređivanje nije dostupno" message={editor.openError} /> : null}
         {/* Clanica ne gradi ambasadu u KF (REQ-SW-659); EmbassyCard se ne nudi na pregledu roditeljske KF. */}
         {desk ? null : <StateSectionNav groups={groups} activeKey={activeKey} onSelect={selectSection} data-tour={ownPlayState ? undefined : 'page-state-rail'} />}
         <div className="sc-content">
-          <StateSectionView key={stateDesk && TERRITORY_TABS.includes(section.key) ? 'territory' : section.key} section={section} desk={desk} stateDesk={stateDesk} simulationId={simulationId} stateId={stateId} record={record}
+          <StateSectionView key={stateDesk && TERRITORY_TABS.includes(section.key) ? 'territory' : section.key} section={section} desk={desk} stateDesk={stateDesk} economyDesk={economyDesk} simulationId={simulationId} stateId={stateId} record={record}
             finances={finances} statistics={statistics} summary={headquarters.summary} summaryError={headquarters.summaryError} summaryLoading={headquarters.summaryLoading} isMine={isMine}
             manage={manage} canUseGmTools={multiplayer.canUseGmTools} canManage={sections.some((item) => item.key === 'manage')} onOpenSection={selectSection} />
         </div>

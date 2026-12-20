@@ -7098,4 +7098,21 @@ opt igrač vodi više država
   State653 -> Api653 : učitavanje po novom ID-u
 end
 
+newpage Sljedeći obračun izabrane države (#631, REQ-SW-1296)
+actor "Igrač / članica" as Player631
+participant "Ekonomija" as Economy631
+participant "Postojeći API za finansije" as Finance631
+Player631 -> Economy631 : Država → Ekonomija
+Economy631 -> Finance631 : finansije izabrane države
+alt potpuna procjena
+  Finance631 --> Economy631 : riznica, prilivi, obaveze i zatvorene knjige
+  Economy631 --> Player631 : računica, pokriće ili manjak i potvrda zadnjeg poteza
+else nedostaje procjena ili je zahtjev u grešci
+  Economy631 --> Player631 : poznati iznosi, oznaka nedostupnosti ili prethodne procjene
+end
+Player631 -> Economy631 : odabir priliva ili plaćanja
+Economy631 --> Player631 : dosije stavke i odredište prema pravima
+Player631 -> Economy631 : promjena države
+Economy631 -> Finance631 : novi opseg; raniji odgovor se odbacuje
+
 @enduml

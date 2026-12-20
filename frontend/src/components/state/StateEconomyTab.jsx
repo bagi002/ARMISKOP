@@ -1,8 +1,9 @@
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { economyViewSearch, resolveEconomyView, resolveEconomyViews, resolveLedgerKind } from '../../utils/stateEconomyViewUi';
 import { buildEconomyKpis, resolveShortage } from '../../utils/stateMoneyFlowUi';
+import { gameTabIds } from '../../utils/uiKit';
 import { ErrorState, GameButton, GameTabPanels, GameTabs, LoadingState } from '../ui';
 import ConfederationContributionsCard from './ConfederationContributionsCard';
 import ConfederationBudgetRecommendationCard from './ConfederationBudgetRecommendationCard';
@@ -14,9 +15,11 @@ import StateLoansCard from './StateLoansCard';
 import StateLastTurnSpendCard from './economy/StateLastTurnSpendCard';
 import StateMoneyFlowView from './economy/StateMoneyFlowView';
 import StateObligationsView from './economy/StateObligationsView';
+import StateSettlementDesk from './economy/StateSettlementDesk';
+import { StateConfirmedSettlement } from './economy/StateSettlementSheet';
 
 function renderView(view, record, props) {
-  const { simulationId, stateId, onChanged, hideLastTurn, ledger } = props;
+  const { simulationId, stateId, onChanged, hideLastTurn, ledger, desk } = props;
   if (view === 'budgets') {
     return (
       <>
@@ -39,7 +42,12 @@ function renderView(view, record, props) {
         )} />
     );
   }
-  return <StateMoneyFlowView record={record} hideLastTurn={hideLastTurn} {...ledger} />;
+  return (
+    <>
+      {desk ? <StateConfirmedSettlement record={record} showExpenseDetails /> : null}
+      <StateMoneyFlowView record={record} hideLastTurn={hideLastTurn} ledgerOnly={desk} {...ledger} />
+    </>
+  );
 }
 
 // Sekcija "Ekonomija" (REQ-SW-623; ranije REQ-SW-263..265, 269, 533): pokazatelji obracuna, upozorenje o manjku
@@ -47,41 +55,88 @@ function renderView(view, record, props) {
 // Clanica KF (REQ-SW-651): samo Tok novca i Budzeti, sve read-only. Republika u Budzetima vidi preporuku KF (REQ-SW-880).
 // Vrstu knjige odredjuje samo URL (?ledger=); precica uz to trazi da se knjiga pokaze i dobije fokus (REQ-SW-1193).
 // Finansije ucitava stranica drzave (REQ-SW-621, useStateFinances).
-function StateEconomyTab({ simulationId, stateId, finances }) {
+function StateEconomyTab({ simulationId, stateId, finances, state, simulation, desk = false }) {
   const { record, error, reload } = finances;
   const groupId = useId();
   const [searchParams, setSearchParams] = useSearchParams();
   const multiplayer = useMultiplayer();
-  const isConfederation = Boolean(record?.state?.isConfederation);
+  const isConfederation = Boolean(record?.state?.isConfederation ?? state?.isConfederation);
   const memberReadOnly = Boolean(
     multiplayer.usesSeats
     && !multiplayer.ownsState?.(Number(stateId))
     && multiplayer.isMemberOfConfederation?.(Number(stateId))
   );
   const viewOptions = useMemo(
-    () => ({ memberReadOnly }),
-    [memberReadOnly]
+    () => ({ memberReadOnly, desk }),
+    [memberReadOnly, desk]
   );
   const views = useMemo(() => resolveEconomyViews(isConfederation, viewOptions), [isConfederation, viewOptions]);
-  const view = resolveEconomyView(searchParams.get('view'), isConfederation, viewOptions);
-  const ledgerKind = resolveLedgerKind(searchParams.get('ledger'), searchParams.get('view'));
+  const ledgerParam = searchParams.get('ledger');
+  const view = resolveEconomyView(searchParams.get('view'), isConfederation, { ...viewOptions, ledgerParam });
+  const ledgerKind = resolveLedgerKind(ledgerParam, searchParams.get('view'));
+  const ledgerView = desk ? 'ledger' : 'flow';
 
   const openView = (key, ledger) => setSearchParams(
     (current) => economyViewSearch(current, key, ledger), { replace: true }
   );
   // Zahtjev traje dok ga knjiga ne ispuni, pa radi i kad je adresa vec ista i kad je otvorena druga tema.
+  const [destination, setDestination] = useState(null);
+  useEffect(() => {
+    if (destination !== view) return;
+    document.getElementById(gameTabIds(groupId, view).tabId)?.focus();
+    setDestination(null);
+  }, [destination, groupId, view]);
+  const openDeskView = (key) => {
+    setDestination(key);
+    openView(key);
+  };
+
   const [isLedgerRequested, setLedgerRequested] = useState(false);
   const clearLedgerRequest = useCallback(() => setLedgerRequested(false), []);
   const openLedger = (kind) => {
     setLedgerRequested(true);
-    openView('flow', kind);
+    openView(ledgerView, kind);
   };
 
-  if (!record) {
-    return error
-      ? <ErrorState message={error} action={<GameButton onClick={reload}>Pokušaj ponovo</GameButton>} />
-      : <LoadingState message="Učitavanje ekonomije…" />;
+  const pending = error
+    ? <ErrorState message={error} onRetry={reload} isRetrying={finances.isLoading} />
+    : <LoadingState message="Učitavanje ekonomije…" />;
+  const navigation = <GameTabs tabs={views} groupId={groupId} activeKey={view} onChange={openView} label="Teme ekonomije" />;
+  const viewProps = {
+    simulationId,
+    stateId,
+    onChanged: reload,
+    desk,
+    hideLastTurn: desk || isConfederation,
+    ledger: {
+      ledgerKind,
+      onLedgerKindChange: (kind) => openView(ledgerView, kind),
+      onOpenLedger: openLedger,
+      isLedgerRequested,
+      onLedgerShown: clearLedgerRequest
+    }
+  };
+
+  if (desk) {
+    const isSettlement = view === 'flow';
+    return (
+      <div className="ks-economy">
+        <div className="ks-economy-nav">{navigation}</div>
+        <GameTabPanels tabs={views} groupId={groupId} activeKey={view} className={isSettlement ? 'ks-economy-active' : 'ks-economy-report ks-plate ks-scroll'}>
+          {isSettlement
+            ? <StateSettlementDesk finances={finances} state={state} simulation={simulation} views={views} onOpenView={openDeskView} onOpenLedger={openLedger} />
+            : record ? (
+              <>
+                {error ? <ErrorState compact title="Prikazani su posljednji dostupni podaci"
+                  message={error} onRetry={reload} isRetrying={finances.isLoading} /> : null}
+                {renderView(view, record, viewProps)}
+              </>
+            ) : pending}
+        </GameTabPanels>
+      </div>
+    );
   }
+  if (!record) return pending;
   const shortage = resolveShortage(record);
   const openBudgets = () => openView('budgets');
   const openDebts = () => openView('debts');
@@ -108,24 +163,9 @@ function StateEconomyTab({ simulationId, stateId, finances }) {
       {isConfederation ? (
         <StateLastTurnSpendCard expenses={record.expenses} isConfederation />
       ) : null}
-      <div className="se-nav">
-        <GameTabs tabs={views} groupId={groupId}
-          activeKey={view} onChange={openView} label="Teme ekonomije" />
-      </div>
+      <div className="se-nav">{navigation}</div>
       <GameTabPanels tabs={views} groupId={groupId} activeKey={view}>
-        {renderView(view, record, {
-          simulationId,
-          stateId,
-          onChanged: reload,
-          hideLastTurn: isConfederation,
-          ledger: {
-            ledgerKind,
-            onLedgerKindChange: (kind) => openView('flow', kind),
-            onOpenLedger: openLedger,
-            isLedgerRequested,
-            onLedgerShown: clearLedgerRequest
-          }
-        })}
+        {renderView(view, record, viewProps)}
       </GameTabPanels>
     </div>
   );

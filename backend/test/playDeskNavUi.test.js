@@ -114,7 +114,8 @@ test('mrežni igrač mijenja izabranu državu i zadržava povratak u registar ka
   await click(findLink(view.container, 'Ekonomija'));
   assert.equal(new URLSearchParams(view.location.search).get('from'), returnTo);
   await click(view.container.querySelector('.gs-hud-state').querySelector('button'));
-  await click(view.container.querySelector('.gs-hud-state').querySelector('[href="/simulations/4/states/8"]'));
+  await click(view.container.querySelector('.gs-hud-state').querySelector('[href="/simulations/4/states/8?tab=economy"]'));
+  assert.equal(view.location.pathname + view.location.search, '/simulations/4/states/8?tab=economy');
   await click(findLink(view.container, 'Teritorija'));
   assert.equal(view.location.pathname + view.location.search, '/simulations/4/states/8?tab=cities');
 });

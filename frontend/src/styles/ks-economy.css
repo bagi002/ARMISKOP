@@ -1,0 +1,178 @@
+/* REQ-SW-1296: računica cijele države, dospjele stavke i povezani izvještaji. */
+.ks-economy {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.ks-economy-nav {
+  min-width: 0;
+  padding: 4px;
+  background: var(--ks-udubljeno);
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-economy-nav .ui-tabs { display: flex; flex-wrap: wrap; margin: 0; }
+.ks-economy-nav .ui-tab { color: var(--ks-tih); }
+.ks-economy-nav .ui-tab[aria-selected='true'] { background: var(--ks-uzdignuto); color: var(--ks-tekst); }
+.ks-economy-report { padding: 14px 16px; }
+.ks-economy-active { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
+.ks-economy-settlement {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.ks-economy-heading {
+  padding: 16px;
+  background:
+    radial-gradient(90% 120% at 0 0, color-mix(in srgb, var(--state-color, var(--ks-dno-svjetlo)) 20%, transparent), transparent 66%),
+    linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 158px);
+}
+.ks-economy-meta, .ks-economy-finding, .ks-economy-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.ks-economy-meta { font-size: 15px; color: var(--ks-tih); }
+.ks-economy-meta > strong { color: var(--ks-tekst); }
+.ks-economy-estimate { margin-left: auto; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); padding: 1px 8px; font-weight: 600; }
+.ks-economy-finding { justify-content: space-between; margin: 5px 0 12px; }
+.ks-economy-finding h3 { margin: 0; font: 700 clamp(32px, 2.5cqw, 42px)/1.05 var(--ks-naslovi); }
+.ks-economy-equation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 19px;
+  margin: 0;
+}
+.ks-economy-metric { min-width: 0; }
+.ks-economy-equation .ks-economy-metric {
+  display: grid;
+  align-content: center;
+  position: relative;
+  padding: 9px 11px;
+  background: var(--ks-udubljeno);
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-economy-equation .ks-economy-metric:nth-child(4) { border-color: currentColor; }
+.ks-economy-equation .ks-economy-metric:last-child { background: var(--ks-plocha); }
+.ks-economy-metric dt { color: var(--ks-tih); font-size: 15px; }
+.ks-economy-metric dd { margin: 0; font: 700 clamp(22px, 2.3cqw, 32px)/1.15 var(--ks-naslovi); overflow-wrap: anywhere; }
+.ks-economy-operator {
+  position: absolute;
+  inset-inline-start: calc(100% + 1px);
+  inset-block-start: 50%;
+  width: 19px;
+  translate: 0 -50%;
+  text-align: center;
+  font-weight: 700;
+  color: var(--ks-tih);
+}
+.ks-economy-work {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(19rem, 29%, 30rem);
+  gap: 12px;
+  min-height: 0;
+}
+.ks-economy-money, .ks-economy-side { padding: 12px 14px 16px; }
+.ks-economy-work h4, .ks-economy-confirmed h4 { margin: 0; font: 700 25px/1.1 var(--ks-naslovi); }
+.ks-economy-panel-head { justify-content: space-between; margin-bottom: 8px; }
+.ks-economy-ribbon {
+  display: flex;
+  height: 13px;
+  overflow: hidden;
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+}
+.ks-economy-allocation [data-pot='military'] { --ks-kasa: var(--ks-kasa-vojska); }
+.ks-economy-allocation [data-pot='education'] { --ks-kasa: var(--ks-kasa-obrazovanje); }
+.ks-economy-allocation [data-pot='industry'] { --ks-kasa: var(--ks-kasa-industrija); }
+.ks-economy-allocation [data-pot='infrastructure'] { --ks-kasa: var(--ks-kasa-infrastruktura); }
+.ks-economy-allocation [data-pot='foreign'] { --ks-kasa: var(--ks-kasa-spoljne); }
+.ks-economy-ribbon i { background: linear-gradient(var(--ks-sjaj-zetona), transparent 55%), var(--ks-kasa, var(--ks-ivica)); }
+.ks-economy-ribbon i + i { box-shadow: inset 1px 0 var(--ks-crna); }
+.ks-economy-pots, .ks-economy-entries { margin: 0; padding: 0; list-style: none; }
+.ks-economy-pots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.ks-economy-pots li {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: space-between;
+  gap: 2px 6px;
+  padding: 6px 8px;
+  border-top: 2px solid var(--ks-kasa, var(--ks-ivica));
+  background: var(--ks-okvir);
+  font-size: 14px;
+  line-height: 1.2;
+}
+.ks-economy-pots small { flex-basis: 100%; color: var(--ks-tih); font-size: 14px; }
+.ks-economy-flows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ks-economy-flows h4 { margin-bottom: 7px; }
+.ks-economy-entries, .ks-economy-detail, .ks-economy-empty, .ks-economy-confirmed {
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-economy-entries li + li { border-top: 1px solid var(--ks-linija); }
+.ks-economy-entries button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 39px;
+  padding: 5px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  color: var(--ks-tekst);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+.ks-economy-entries button strong { white-space: nowrap; }
+.ks-economy-entries button:hover { background: var(--ks-plocha); }
+.ks-economy-entries button[aria-pressed='true'] { border-left-color: var(--ks-akcija); background: var(--ks-uzdignuto); }
+.ks-economy-entries button:focus-visible { outline-offset: -3px; }
+.ks-economy-side h4 { margin-bottom: 7px; }
+.ks-economy-detail, .ks-economy-confirmed, .ks-economy-empty { padding: 10px 12px; }
+.ks-economy-detail h5 { margin: 3px 0; font: 700 25px/1.1 var(--ks-naslovi); }
+.ks-economy-detail p, .ks-economy-confirmed p { margin: 0; }
+.ks-economy-detail > .ui-button, .ks-economy-confirmed > .ui-button { margin-top: 10px; }
+.ks-economy-entry-amount { display: block; margin: 3px 0 8px; font: 700 31px/1.1 var(--ks-naslovi); }
+.ks-economy-confirmed dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
+.ks-economy-confirmed dd { font-size: 24px; }
+
+@container ks-screen (max-width: 1050px) {
+  .ks-economy-work { grid-template-columns: minmax(0, 1fr) minmax(16rem, 29%); }
+  .ks-economy-pots { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
+  .ks-economy-flows { grid-template-columns: minmax(0, 1fr); }
+  .ks-economy-equation .ks-economy-metric { padding: 5px 7px; }
+}
+@container ks-screen (max-width: 720px) {
+  .ks-economy-settlement { grid-template-rows: auto auto; overflow: auto; }
+  .ks-economy-work { grid-template: auto auto / minmax(0, 1fr); }
+  .ks-economy-equation { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .ks-economy-operator { display: none; }
+}
+@media (max-height: 690px) {
+  .ks-economy, .ks-economy-settlement { gap: 7px; }
+  .ks-economy-heading { padding: 8px 12px; }
+  .ks-economy-finding { margin: 3px 0 7px; }
+  .ks-economy-money, .ks-economy-side { padding-top: 8px; }
+  .ks-economy-work h4 { font-size: 21px; }
+  .ks-economy-detail h5 { font-size: 21px; }
+  .ks-economy-entry-amount { font-size: 25px; margin-bottom: 2px; }
+}
+
+.ks-economy-pots .ks-tone-bad { color: var(--ks-los); }
