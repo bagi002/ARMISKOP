@@ -15,10 +15,12 @@ import { validateStateBudgetTransferDraft } from '../utils/stateBudgetTransfersU
 import { createEditStateDraft, createEmptyStateDraft } from '../utils/simulationStatesUi';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { GameButton, GamePanel, LockedAction, SectionHeader, StatTile } from './ui';
+import { worldDirectoryReturn } from '../utils/worldDirectoryUi';
+import WorldStatesDesk from './world/WorldStatesDesk';
 import { announceProposal } from '../utils/multiplayerSeat';
 
 function SimulationStatesView({
-  simulation,
+  simulation, desk = false,
   simulationId,
   searchParams,
   setSearchParams,
@@ -44,7 +46,8 @@ function SimulationStatesView({
   const states = useMemo(() => listPlayerVisibleStates(simulation.states, { mode, ownsState }), [simulation.states, mode, ownsState]);
   const query = searchParams.get('q') ?? '';
   const visibleStates = useMemo(() => states.filter((state) => matchesDirectoryQuery(query, state.name, state.confederationName)), [states, query]);
-  const detailPath = (state) => withReturnPath(statePath(simulationId, state.id), pathname + search);
+  const detailPath = (state) => withReturnPath(statePath(simulationId, state.id),
+    desk ? worldDirectoryReturn(pathname, searchParams, state.id) : pathname + search);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [isTransferSubmitting, setIsTransferSubmitting] = useState(false);
   const [transferError, setTransferError] = useState('');
@@ -80,8 +83,32 @@ function SimulationStatesView({
     }
   };
 
-  return (
-    <div className="dossier-page">
+  const ledger = (
+    <StateBudgetTransfersPanel
+      transfers={transferRows}
+      debtSummaries={stateDebtSummaries}
+      onDebtStateSelect={(stateId) => {
+        const selectedState = allStates.find((state) => Number(state.id) === Number(stateId));
+        if (selectedState && multiplayer.canUseGmTools) onStateSelect(selectedState);
+      }}
+    />
+  );
+  const actions = (
+    <div className="states-hero-actions">
+      <GameButton onClick={() => {
+        setTransferError('');
+        setIsTransferModalOpen(true);
+      }}>Transfer budžeta</GameButton>
+      {multiplayer.canUseGmTools ? (
+        <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj državu</GameButton>
+      ) : <LockedAction size="normal">Kreiraj državu</LockedAction>}
+    </div>
+  );
+  const registry = desk ? (
+    <WorldStatesDesk states={states} visibleStates={visibleStates} query={query} params={searchParams} setParams={setSearchParams}
+      detailPath={detailPath} actions={actions} ledger={ledger} />
+  ) : (
+    <>
       <SectionHeader as="h1"
         title="Države"
         description={
@@ -89,20 +116,7 @@ function SimulationStatesView({
             ? 'Svoje države otvaraš za upravljanje. Za ostale je dostupan diplomatski pregled.'
             : 'Pregled država i konfederacija u partiji.'
         }
-        actions={
-          <div className="states-hero-actions">
-            <GameButton onClick={() => {
-                setTransferError('');
-                setIsTransferModalOpen(true);
-              }}
-            >
-              Transfer budžeta
-            </GameButton>
-            {multiplayer.canUseGmTools ? (
-              <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj državu</GameButton>
-            ) : <LockedAction size="normal">Kreiraj državu</LockedAction>}
-          </div>
-        }
+        actions={actions}
       />
 
       <div className="dossier-tiles">
@@ -123,17 +137,13 @@ function SimulationStatesView({
         />
       </GamePanel>
 
-      <StateBudgetTransfersPanel
-        transfers={transferRows}
-        debtSummaries={stateDebtSummaries}
-        onDebtStateSelect={(stateId) => {
-          const selectedState = allStates.find((state) => Number(state.id) === Number(stateId));
+      {ledger}
+    </>
+  );
 
-          if (selectedState && multiplayer.canUseGmTools) {
-            onStateSelect(selectedState);
-          }
-        }}
-      />
+  return (
+    <div className={desk ? 'ks-world-directory-content' : 'dossier-page'}>
+      {registry}
 
       <StateEditorModal
         isOpen={isCreateModalOpen}

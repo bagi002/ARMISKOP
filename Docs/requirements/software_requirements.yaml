@@ -136,6 +136,7 @@
     Atlas registar drzava ima pretragu po nazivu drzave ili konfederacije i
     sortiranje u URL-u. Link imena i red vode na dozvoljeni pregled drzave.
     Vidljive su oznake vlasnistva i vrste pristupa; povratak iz detalja cuva upit.
+    Prikaz registara i povratak na Komandnom stolu prate REQ-SW-1305.
 
 - id: REQ-SW-012
   name: Konfederacije i pravila clanstva drzava
@@ -11265,6 +11266,7 @@
     Atlas registar fabrika cuva pretragu i filter drzave u URL-u. Izbor
     otvara konkretnu fabriku u gradu i omogucava povratak na filtrirani
     registar; strana fabrika ostaje samo za pregled.
+    Prikaz registara i povratak na Komandnom stolu prate REQ-SW-1305.
 
 - id: REQ-SW-588
   name: Vojska u stilu igre (UI-07)
@@ -12375,6 +12377,7 @@
     čipovima profila ili vještine, alatnom trakom (pretraga, država, perk i status kod inženjera, sortiranje,
     "Tabela/Kartice") i redom stanja filtera. Tekst ekrana je latinica sa dijakriticima. Bez izmjena API-ja i
     pravila obrazovanja.
+    Prikaz registara i povratak na Komandnom stolu prate REQ-SW-1305.
 
 - id: REQ-SW-1071
   name: Filteri imenika obrazovanja sa vidljivim stanjem i povratkom
@@ -12433,6 +12436,7 @@
     ili kartica bez linka, sa oznakom "Samo pregled". GM otvara sve. Dosije grada otvoren iz imenika univerziteta ili
     fabrika u zaglavlju, na svakoj kartici, nudi "Nazad na univerzitete" odnosno "Nazad na fabrike" sa istim filterima,
     a isti povratak nudi i greška učitavanja grada. Adresa druge partije se ne prihvata.
+    Prikaz registara i povratak na Komandnom stolu prate REQ-SW-1305.
 
 - id: REQ-SW-1220
   name: Kartice direktive ministra i marketa povezane sa panelima
@@ -18875,3 +18879,16 @@
     varijante iz postojećeg pregovora; provjere prava i raspoložive kase ostaju po postojećim pravilima.
     Tender, pregovor i ugovor ističu cijenu, rok i stanje. Direktan ulaz u ugovor i povratak čuvaju filter
     i izabrani predmet. Pri promjeni kupca prethodna kasa, ponude i radnje odmah se sklanjaju po REQ-SW-1203.
+
+- id: REQ-SW-1305
+  name: Registri Svijeta na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #639. Svijet ima zasebne registre država, gradova, univerziteta i inženjera. Registar ima jasno
+    vidljiv opseg i filtere, nezavisno pomjeranje velike liste i panel izabranog zapisa. Prazan rezultat
+    nudi izlaz iz filtera. Duboka adresa nosi izbor, filter i sortiranje. Povratak iz povezanog detalja
+    vraća spisak, izbor i položaj izabranog reda. Stare adrese države, grada i univerziteta i ulazi s mape
+    rade poslije osvježavanja, uz postojeću vidljivost egzila i dozvole vlasnika, konfederacije, GM-a
+    i posmatrača. Javni zapis pruža dozvoljen pregled; privatni grad i fabrika otvaraju se po postojećim
+    pravima. Kompanije i fabrike, UN, Statistika i Hronika ostaju u postojećoj navigaciji.

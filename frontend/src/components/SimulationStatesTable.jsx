@@ -119,9 +119,14 @@ function buildColumns(confederationTagStyles, detailPath) {
   ];
 }
 
+function sortStateDirectoryRows(states, params) {
+  const columns = buildColumns();
+  return sortRows(states, columns, readDirectoryOrder(params, columns, initialStatesSortConfig));
+}
+
 const rowProps = () => ({ title: 'Otvori stranicu države' });
 
-function SimulationStatesTable({ states, allStates, searchParams, setSearchParams, detailPath, onStateOpen }) {
+function SimulationStatesTable({ states, allStates, searchParams, setSearchParams, detailPath, onStateOpen, desk = false, selectedId, emptyAction }) {
   const confederationTagStyles = useMemo(() => buildConfederationTagStyleMap(allStates), [allStates]);
   const columns = buildColumns(confederationTagStyles, detailPath);
   const sort = readDirectoryOrder(searchParams, columns, initialStatesSortConfig);
@@ -137,11 +142,13 @@ function SimulationStatesTable({ states, allStates, searchParams, setSearchParam
       onSortChange={(key) => setSearchParams((current) => updateDirectoryOrder(current, sort, key), { replace: true })}
       onSelect={onStateOpen}
       rowClassName={() => 'state-row'}
-      rowProps={rowProps}
+      rowProps={desk ? (state) => ({ 'data-world-entry': state.id }) : rowProps}
+      stickyHeader={desk} selectedKey={selectedId} emptyAction={emptyAction}
       emptyTitle="Nema država"
       emptyMessage={allStates.length ? 'Nijedna država ne odgovara pretrazi.' : 'Partija još nema država.'}
     />
   );
 }
 
+export { sortStateDirectoryRows };
 export default SimulationStatesTable;

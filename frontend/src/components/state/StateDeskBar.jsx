@@ -10,9 +10,9 @@ import StateSectionNav from './StateSectionNav';
 // zaglavlje (pokazatelji, vlasnik, glavni grad, članice, uređivanje, konfederacija), pa ništa iz njega ne nestaje.
 function StateDeskBar({ header, groups, activeKey, onSelect, stateDesk = false, tour }) {
   const [params] = useSearchParams();
-  const { state, simulationId, mapReturnTo, directoryReturnTo, memberViewer } = header;
+  const { state, simulationId, mapReturnTo, directoryReturnTo, directoryBackLabel = 'Nazad na države', memberViewer } = header;
   const ministry = ministryReturnPath(params, simulationId);
-  const back = ministry ? [ministry, dossierReturnLabel(ministry)] : mapReturnTo ? [mapReturnTo, 'Nazad na mapu'] : directoryReturnTo ? [directoryReturnTo, 'Nazad na države'] : null;
+  const back = ministry ? [ministry, dossierReturnLabel(ministry)] : mapReturnTo ? [mapReturnTo, 'Nazad na mapu'] : directoryReturnTo ? [directoryReturnTo, directoryBackLabel] : null;
   const localGroups = stateDesk
     ? groups.map((group) => ({ ...group, items: group.items.filter(({ key }) => key === 'uprising') })).filter(({ items }) => items.length)
     : groups;

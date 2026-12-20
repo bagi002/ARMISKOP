@@ -1,3 +1,4 @@
+import { resolveWorldDirectoryReturn } from './worldDirectoryUi.js';
 import { resolveDirectoryReturnPath, resolveStateReturnPath, RETURN_PARAM } from './cityReturnPath.js';
 import { resolveMapReturnPath } from './mapReturnContext.js';
 import { defenseDeskHref, defenseOriginHref, resolveDefenseReturn } from './defenseDeskUi.js';
@@ -34,7 +35,7 @@ function buildPlayDestinations(simulationId, activeStateId = null, { pathname, s
   const stateId = ownedId(activeStateId);
   const current = new URLSearchParams(search);
   const from = stateId && pathname?.replace(/\/$/, '') === stateHref(simulationId, stateId)
-    ? resolveDirectoryReturnPath(current, simulationId, 'states') ?? resolveMapReturnPath(current, simulationId)
+    ? resolveWorldDirectoryReturn(current, simulationId)?.to ?? resolveMapReturnPath(current, simulationId)
     : null;
   const lastDefenseOrigin = current.get('tab') === 'defense' && resolveDefenseReturn(current, simulationId, stateId)
     ? current.get(RETURN_PARAM) : null;
@@ -91,6 +92,10 @@ function resolvePlayDeskLocation(pathname, search = '', { ownsState, activeState
     return { entry: 'state', destinationKey: STATE_DESTINATIONS.get(tab) ?? 'overview' };
   }
   if (segment === 'states' && !id && !ownedId(activeStateId) && params.get('desk') === 'state') return { entry: 'state' };
+  if (segment === 'cities' && id) {
+    const origin = resolveWorldDirectoryReturn(params, simulationId);
+    if (origin?.directory === 'universities' || origin?.directory === 'engineers') return { entry: 'world', destinationKey: origin.directory };
+  }
   if (segment === 'cities' && ownedId(activeStateId)) {
     const registry = resolveDirectoryReturnPath(params, simulationId, 'cities');
     const originParams = registry ? new URLSearchParams(registry.split('?')[1]) : params;

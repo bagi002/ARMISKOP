@@ -23,7 +23,8 @@ import { useMultiplayer } from '../context/MultiplayerContext';
 import { ConfederationViewProvider } from '../context/ConfederationViewContext';
 import { defenseDeskHref } from '../utils/defenseDeskUi';
 import { isForeignDiplomaticView } from '../utils/diplomaticStateUi';
-import { RETURN_PARAM, resolveDirectoryReturnPath } from '../utils/cityReturnPath';
+import { resolveWorldDirectoryReturn } from '../utils/worldDirectoryUi';
+import { RETURN_PARAM } from '../utils/cityReturnPath';
 import { resolveMapReturnPath } from '../utils/mapReturnContext';
 import { buildOwnedStateLinks } from '../utils/playerStateUi';
 import { countOpenItems } from '../utils/stateCommandUi';
@@ -92,13 +93,15 @@ function SimulationStatePage() {
     const target = LEGACY_SECTION_ALIASES[key] ?? key;
     setSearchParams((current) => {
       const next = new URLSearchParams({ ...(target === 'overview' ? {} : { tab: target }), ...(params ?? {}) });
-      if (resolveMapReturnPath(current, simulationId) || resolveDirectoryReturnPath(current, simulationId, 'states')) next.set(RETURN_PARAM, current.get(RETURN_PARAM));
+      if (resolveMapReturnPath(current, simulationId) || resolveWorldDirectoryReturn(current, simulationId)) next.set(RETURN_PARAM, current.get(RETURN_PARAM));
       return next;
     }, { replace: true });
   }, [setSearchParams, simulationId]);
   useStateSectionKeys(sections, activeKey, selectSection);
   const mapReturnTo = resolveMapReturnPath(searchParams, simulationId);
-  const directoryReturnTo = resolveDirectoryReturnPath(searchParams, simulationId, 'states');
+  const directoryBack = resolveWorldDirectoryReturn(searchParams, simulationId);
+  const directoryReturnTo = directoryBack?.to;
+  const directoryBackLabel = directoryBack?.label ?? 'Nazad na države';
 
   // Greška prvog učitavanja: ponovni pokušaj i povratak odakle je igrač došao (mapa ili spisak država).
   if (loadError && !record) {
@@ -106,7 +109,7 @@ function SimulationStatePage() {
       <StyleScope active={desk} className="ks-pending">
         <ErrorState title="Država nije dostupna" message={loadError} onRetry={reload} isRetrying={isLoading}
           action={<GameButton variant="ghost" to={mapReturnTo ?? directoryReturnTo ?? `/simulations/${simulationId}/states`}>
-            {mapReturnTo ? 'Nazad na mapu' : 'Nazad na države'}
+            {mapReturnTo ? 'Nazad na mapu' : directoryBackLabel}
           </GameButton>} />
       </StyleScope>
     );
@@ -125,7 +128,7 @@ function SimulationStatePage() {
   const ownedLinks = isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : [];
   const scopedLinks = compactDesk ? ownedLinks.map((link) => ({ ...link, to: stateDeskSwitchPath(link.to, defenseDesk ? 'defense' : deskKey) })) : ownedLinks;
   const header = {
-    simulationId, state, isMine, memberViewer: isMemberViewer, mapReturnTo, directoryReturnTo, tiles,
+    simulationId, state, isMine, memberViewer: isMemberViewer, mapReturnTo, directoryReturnTo, directoryBackLabel, tiles,
     ownedLinks: scopedLinks,
     onEdit: multiplayer.canUseGmTools ? editor.open : null, isOpeningEditor: editor.isOpening,
     onConvertToConfederation: canConvert ? () => setConvertOpen(true) : null

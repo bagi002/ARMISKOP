@@ -205,6 +205,12 @@ Kupac i kasa su iznad registra. U istom redu ponude stoje dostupnost, jedinična
 Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju.
 Tender, pregovor i ugovor prikazuju stanje, rok i iznos uz naziv. Radnja ostaje uz predmet kojem pripada.
 
+### Registri Svijeta
+
+Pretraga i opseg stoje iznad liste. Izabrani red je označen i sažetak se prikazuje na susjednoj ploči.
+Povratak u registar koristi sačuvani filter i postavlja izabrani red u vidljivo područje.
+Samo dozvoljeni zapisi imaju radnju otvaranja privatnog dosijea.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).

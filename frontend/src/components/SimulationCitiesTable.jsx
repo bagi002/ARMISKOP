@@ -29,12 +29,13 @@ function CityName({ city, simulationId, canOpen, cityHref }) {
 
 // Tabela gradova (REQ-SW-587): DataTable sa sortiranjem; klik bira red, drugi klik (ili Enter) otvara grad.
 // showState = false sakriva kolonu drzave (stranica drzave); highlightId je grad iz ?city=.
-function SimulationCitiesTable({ simulationId, cities, showState = true, emptyText = 'Nema gradova za prikaz.', highlightId = '', rememberOrder = false, defaultOrder = CITY_DEFAULT_ORDER, stickyHeader = false }) {
+function SimulationCitiesTable({ simulationId, cities, showState = true, emptyText = 'Nema gradova za prikaz.', highlightId = '', rememberOrder = false, defaultOrder = CITY_DEFAULT_ORDER, stickyHeader = false, selection, emptyAction }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { ownsState } = useMultiplayer();
   const { cityHref, canOpenCity } = useCityLink();
-  const [selectedKey, setSelectedKey] = useState(highlightId ? Number(highlightId) : null);
+  const [localSelected, setLocalSelected] = useState(highlightId ? Number(highlightId) : null);
+  const selectedKey = selection ? selection.id : localSelected;
   const stop = (event) => event.stopPropagation();
 
   const columns = useMemo(() => {
@@ -75,7 +76,8 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
   const onSelect = (city) => {
     const action = resolveRowActivation({ selectedKey, rowKey: city.id, canOpen: canOpenCity(city.stateId) });
     if (action === 'open') navigate(cityHref(simulationId, city.id, city.stateId));
-    else setSelectedKey(city.id);
+    else if (selection) selection.onChange(city.id);
+    else setLocalSelected(city.id);
   };
 
   const order = readDirectoryOrder(searchParams, columns, defaultOrder);
@@ -87,8 +89,10 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
   return (
     <DataTable columns={columns} rows={ordered} initialSort={defaultOrder} sort={order}
       onSortChange={onSortChange} selectedKey={selectedKey}
-      stickyHeader={stickyHeader} onSelect={onSelect} emptyTitle="Nema gradova" emptyMessage={emptyText} label="Gradovi" />
+      stickyHeader={stickyHeader} onSelect={onSelect} rowProps={selection ? (city) => ({ 'data-world-entry': city.id }) : undefined}
+      emptyAction={emptyAction} emptyTitle="Nema gradova" emptyMessage={emptyText} label="Gradovi" />
   );
 }
 
+export { CITY_DEFAULT_ORDER };
 export default SimulationCitiesTable;
