@@ -2216,12 +2216,12 @@ pretragom, kartom scenarija i poznatom ulogom. U mrežnoj čekaonici otvori adre
 mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava prisustvo (REQ-SW-1309).
 
 ## Hronika: vesti posle svakog poteza (REQ-SW-238..243, REQ-SW-272, REQ-SW-274..284, REQ-SW-302)
-- Posle svakog "Sledeceg poteza" iskace izdanje **Hronike sveta**: glavna vest (naslov velikim slovima),
+- Posle svakog "Sledeceg poteza" iskace izdanje **Hronike sveta**: glavna vijest,
   do 8 sporednih vesti, do 16 kratkih vesti (ostale vesti poteza su u rubrikama i pretrazi arhive) i traka svetske statistike (stanovnistvo, nezaposlenost,
   aktivni ratovi, ukupna vojna moc, trezor UN) sa promenom od prethodnog izdanja.
-- Izdanje izgleda kao novinska strana: zaglavlje lista (broj izdanja, datum, "Hronika Sveta"), berzanska traka
-  statistika, rubrike, naslovna vest sa inicijalom i tekstom u stupcima uz okvir "U brojkama", sporedne vesti
-  u stupcima i bocna kolona "Ukratko"; na uskom ekranu sve ide u jednu kolonu.
+- Hronika Svijeta ima isto novinsko izdanje u arhivi i prozoru poslije poteza. Ispod zaglavlja su pokazatelji i
+  rubrike. Glavna vijest dobija najveći naslov i pregled činjenica, a kratke vijesti u koloni „Ukratko“ mogu se
+  otvoriti za cijeli tekst. Na užem papiru sadržaj se slaže u jednu kolonu.
 - Rubrike: Naslovna, Ratovi, Ekonomija, Industrija, Politika i UN, Rekordi (sa brojem vesti); u multiplayeru i "Moje drzave".
   Linkovi vode na drzavu, grad, rat, bitku, kompaniju ili UN; drzave drugih igraca su u multiplayeru samo tekst.
 - Ratni izvestaji (REQ-SW-243): za svaku bitku sa krugom u potezu izvestaj sa bojista (pomeraj fronta u km2,
@@ -2267,7 +2267,7 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 - Uredjivacka pravila (REQ-SW-276, REQ-SW-280): naslovna ima glavnu vest, do 8 sporednih (najvise 3 iz iste
   rubrike) i 16 kratkih, ostalo je u rubrikama; pri istoj vaznosti prednost ima veca vrednost; najveci rast
   vojske se spaja sa vescu o jacanju vojske; vest koja se ponavlja 3+ poteza zaredom dobija +10 vaznosti i
-  oznaku "N. potez zaredom"; iznad glavne vesti je uvodnik. Nema stalnih pregleda.
+  oznaku "N. potez zaredom". Uz ostale vijesti stoji kratak pregled drugih tema izdanja.
 - Ratno vreme (REQ-SW-305): dok traje bar jedan aktivan rat, sve vesti rubrike Ratovi (bitke, front, mir,
   gubici, modernizacija, trgovina oruzjem, aktivirane jedinice) i vesti o ugovorima za nabavku naoruzanja
   dobijaju +15 vaznosti, pa cesce zavrse na naslovnoj nego u miru. Ogranicenje od 3 sporedne vesti iz iste

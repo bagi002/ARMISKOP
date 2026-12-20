@@ -6,12 +6,24 @@ const RECORD_UNITS = { armyPoints: ' poena', budget: ' EUR', income: ' EUR' };
 
 const economyTemplates = {
   budget_crisis: [
-    (p) => ({ title: `Finansijska kriza: ${p.state.name}`, body: `Budzet je vec ${p.turns} poteza zaredom u minusu (${formatMoney(p.value)}). Drzava ne moze da pokrije obaveze.` }),
-    (p) => ({ title: `${p.state.name} tone u dugove`, body: `Treci potez zaredom kasa je prazna; manjak iznosi ${formatMoney(Math.abs(p.value))}.` })
+    (p) => ({
+      title: `Budžet države ${p.state.name} i dalje je u minusu`,
+      body: `Kasa bilježi manjak od ${formatMoney(Math.abs(p.value))}. Saldo je ispod nule ${p.turns} poteza zaredom.`
+    }),
+    (p) => ({
+      title: `${p.state.name} završava potez s budžetskim manjkom`,
+      body: `Državna kasa je ${p.turns}. potez zaredom u minusu. Trenutni saldo je ${formatMoney(p.value)}.`
+    })
   ],
   income_decline: [
-    (p) => ({ title: `${p.state.name}: prihod pada ${p.turns} poteza zaredom`, body: `Ekonomija slabi bez prekida; prihod poteza je sada ${formatMoney(p.value)}.` }),
-    (p) => ({ title: `Ekonomski pad: ${p.state.name}`, body: `Vec ${p.turns} poteza drzava zaradjuje manje nego ranije (sada ${formatMoney(p.value)}).` })
+    (p) => ({
+      title: `Prihod države ${p.state.name} pada ${p.turns} poteza zaredom`,
+      body: `U posljednjem obračunu država je zabilježila prihod od ${formatMoney(p.value)}.`
+    }),
+    (p) => ({
+      title: `${p.state.name} bilježi novi pad prihoda`,
+      body: `Prihod se spustio na ${formatMoney(p.value)}. Pad traje ${p.turns} poteza zaredom.`
+    })
   ],
   overindebted: [
     (p) => ({

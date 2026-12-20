@@ -56,17 +56,4 @@ function ChronicleResolutionDocument({ document }) {
   );
 }
 
-// U kratkim vestima tekst je sklopljen da ne razvlaci bocnu kolonu.
-function ChronicleResolutionToggle({ document }) {
-  if (!document) return null;
-  const count = (document.sections ?? []).reduce((sum, section) => sum + section.articles.length, 0);
-  return (
-    <details className="paper-resolution-toggle">
-      <summary>Tekst rezolucije{count ? ` (${count} cl.)` : ''}</summary>
-      <ChronicleResolutionDocument document={document} />
-    </details>
-  );
-}
-
-export { ChronicleResolutionToggle };
 export default ChronicleResolutionDocument;

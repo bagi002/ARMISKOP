@@ -8,7 +8,7 @@ const { buildChronicleEdition, mergeEvents } = await import('../src/chronicle/ch
 const { renderChronicleStory } = await import('../src/chronicle/chronicleTemplates.js');
 const { buildFrontEvents } = await import('../src/chronicle/chronicleFrontReports.js');
 const frontRepository = await import('../src/repositories/simulationChronicleFrontRepository.js');
-const { filterChronicleEditions } = await import('../src/services/chronicle/chronicleEditionFilters.js');
+const { filterChronicleEditions, presentChronicleEdition } = await import('../src/services/chronicle/chronicleEditionFilters.js');
 const { executeSimulationNextTurnRecord } = await import('../src/services/simulationNextTurnService.js');
 const {
   getChronicleEdition,
@@ -149,10 +149,32 @@ test('hronika: izvestaj se pripaja vesti o zavrsetku, tekst je deterministicki',
   });
   assert.equal(edition.lead.key, 'war_end:7');
   assert.equal(edition.headline, edition.lead.title);
-  assert.equal(edition.headline, edition.headline.toUpperCase());
+  assert.equal(edition.headline, first.title);
   assert.equal(edition.stories.length, 1);
   assert.deepEqual(edition.frontline.map((story) => story.key), ['war_end:7', 'battle_report:3:4']);
   assert.equal(edition.stats.find((stat) => stat.key === 'population').delta, 50);
+});
+
+test('hronika: arhivsko izdanje prikazuje ostale teme bez ponavljanja glavnog naslova', () => {
+  const lead = { title: 'Staro izdanje', category: 'war' };
+  const content = {
+    lead,
+    editorial: 'Stari uvodnik: "Staro izdanje".',
+    stories: [{ category: 'war' }, { category: 'economy' }, { category: 'economy' }, { category: 'un' }]
+  };
+  const edition = presentChronicleEdition({ content });
+  assert.equal(edition.lead, lead);
+  assert.equal(edition.editorial, 'U ovom broju pratimo i promjene u privredi i odluke u Ujedinjenim nacijama.');
+  assert.equal(presentChronicleEdition({ content: { lead, stories: [{ category: 'war' }] } }).editorial, null);
+});
+
+test('hronika: vijest o sporazumu zadržava podatke iz događaja bez dvostruke interpunkcije', () => {
+  const note = 'Sporazum o trgovini važi do kraja godine.';
+  const payload = { first: { id: 1, name: 'Alfa' }, second: { id: 2, name: 'Beta' }, note };
+  const event = { key: 'sporazum:1', type: 'diplo_treaty_signed', category: 'politics', importance: 50, payload };
+  const story = renderChronicleStory(event, 1, 3);
+  assert.equal(story.body, note);
+  assert.deepEqual(story.links.map(({ id }) => id), [1, 2]);
 });
 
 test('hronika: filteri arhive po tekstu, kategoriji, drzavi i godini', () => {

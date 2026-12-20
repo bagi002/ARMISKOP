@@ -1,3 +1,5 @@
+import { buildEditorial } from '../../chronicle/chronicleEditorial.js';
+
 // Prikaz i filtriranje arhive hronike: tekst, kategorija, drzava i godina (REQ-SW-240).
 function presentChronicleEdition(edition) {
   if (!edition) return null;
@@ -7,7 +9,7 @@ function presentChronicleEdition(edition) {
     year: edition.year,
     month: edition.month,
     headline: edition.headline,
-    editorial: content.editorial ?? null,
+    editorial: buildEditorial(content.lead, content.stories ?? []),
     lead: content.lead ?? null,
     stories: content.stories ?? [],
     briefs: content.briefs ?? [],

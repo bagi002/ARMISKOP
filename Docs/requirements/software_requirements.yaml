@@ -5041,12 +5041,13 @@
     Tekst vesti nastaje iz sablona po tipu dogadjaja, bez jezickog modela;
     svaki tip ima vise varijanti, a varijanta se bira deterministicki iz
     simulacije, poteza i kljuca dogadjaja. Procenti (nezaposlenost, udeo
-    cilja, kamata) se ispisuju zaokruzeni na jednu decimalu. Vest ima naslov (glavna vest
-    velikim slovima), kratak tekst i veze na stranice entiteta (drzava, grad,
+    cilja, kamata) se ispisuju zaokruzeni na jednu decimalu. Vest ima naslov
+    u rečeničnom slogu, kratak tekst i veze na stranice entiteta (drzava, grad,
     rat, bitka, UN). Ton je neutralan (svetska stampa). Svaki novcani iznos
     (budzet, prihod, BDP po stanovniku, krediti, ulaganja, ugovori, cene,
     reparacije, trezor UN) ispisuje se sa oznakom valute "EUR", kao u
-    korisnickom interfejsu; kategorije naoruzanja se ispisuju srpskim
+    korisnickom interfejsu. Naslovi i uvodne rečenice navode aktera, događaj i
+    poznatu posljedicu kada je ima (#759). Kategorije naoruzanja se ispisuju srpskim
     nazivima (npr. "Oklopna vozila"), nikad internim kljucem.
 
 - id: REQ-SW-242
@@ -5066,14 +5067,12 @@
     po kategoriji, drzavi i godini, i prikaz izabranog izdanja. U
     multiplayeru veze ka tudjim drzavama ostaju tekst bez linka.
     Izdanje izgleda kao novinska strana na papiru: zaglavlje lista (broj
-    izdanja, mesec i godina, naziv "Hronika Sveta", moto), berzanska traka
-    statistika, rubrike (Naslovna, Ratovi, Ekonomija, Industrija, Politika
-    i UN, Rekordi) sa brojem vesti, uvodnik iznad glavne vesti (REQ-SW-280),
-    naslovna vest sa velikim naslovom, inicijalom i
-    tekstom u stupcima uz okvir "U brojkama", sporedne vesti u stupcima
-    odvojenim linijama, bocna kolona "Ukratko" i podnozje strane; rubrike
-    prikazuju vesti u novinskim stupcima, a na uskom ekranu sve ide u jednu
-    kolonu.
+    izdanja, mesec i godina, naziv "Hronika Svijeta"), traka statistika i
+    rubrike sa brojem vesti. Izdvojena naslovna vest čita se uz kratke vesti
+    u koloni "Ukratko" i pregled činjenica kada postoji. Kratka vijest može se
+    otvoriti tastaturom i mišem za cijeli tekst i izvore. Ostale vijesti slijede
+    ispod glavne, uz kratak pregled obuhvaćenih tema (REQ-SW-280). Na uskom
+    papiru sve ide u jednu kolonu (#759).
 
 - id: REQ-SW-243
   name: Hronika - ratni izvestaji sa fronta
@@ -5987,9 +5986,8 @@
     vest istog tipa za istu drzavu ili kompaniju (i istu metriku) koja se
     ponavlja treci ili vise poteza zaredom dobija +10 vaznosti i recenicu
     "Ovo je N. potez zaredom" (bez izvestaja sa bojista, pregleda rata,
-    godisnjica rata i najkrvavije bitke); (5) uvodnik: jedna recenica iznad
-    glavne vesti o glavnoj temi poteza (rubrika sa najvise vesti medju
-    glavnom i sporednim vestima, naslov glavne vesti i ostale rubrike).
+    godisnjica rata i najkrvavije bitke); (5) uvodnik navodi druge teme
+    zastupljene među glavnim člancima i izostavlja se kad ih nema (#759).
     Nova rubrika "Industrija" sadrzi vesti o kompanijama, proizvodima,
     ugovorima, fabrikama, kreditima kompanija i trzistu naoruzanja.
 
@@ -18964,6 +18962,7 @@
     za prelaz na susjedna izdanja. Tastatura bira izdanje i prelazi između arhive i čitača.
     Filteri i izričito izdanje ostaju u adresi po REQ-SW-1081 i REQ-SW-1196. Pamti se primjenjiva
     automatska selekcija pri povratku pregledačem. Središte i prozor po završetku poteza otvaraju tačno izdanje.
+    Arhiva i prozor poslije poteza dijele novinski slog, papir i raspored koji zavisi od širine čitača (#759).
 
 - id: REQ-SW-1309
   name: Početni meni, nova igra, biblioteka i čekaonica na Komandnom stolu

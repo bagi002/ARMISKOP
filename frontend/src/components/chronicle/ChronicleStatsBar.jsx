@@ -4,7 +4,7 @@ import { formatChronicleDelta, formatChronicleNumber } from '../../utils/chronic
 function ChronicleStatsBar({ stats }) {
   if (!stats?.length) return null;
   return (
-    <dl className="paper-ticker">
+    <dl className="paper-ticker" aria-label="Svijet u brojkama">
       {stats.map((stat) => {
         const delta = formatChronicleDelta(stat.delta);
         return (

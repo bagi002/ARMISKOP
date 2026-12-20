@@ -4292,6 +4292,10 @@ component "Čitač / novinsko izdanje" as ChronicleReader1308
 ChronicleDesk1308 --> ChronicleAtlas1081 : iste adrese i upiti arhive
 ChronicleDesk1308 --> ChronicleRegister1308 : aktivni filteri, izbor
 ChronicleDesk1308 --> ChronicleReader1308 : izdanje i redoslijed
+component "Zajednički novinski list
+(naslovna vijest, rubrike, kratke vijesti)" as ChroniclePaper759
+ChronicleReader1308 --> ChroniclePaper759 : arhivsko izdanje
+ChroniclePaper759 --> ChronicleAtlas1081 : javni članci i pregled tema
 
 ' REQ-SW-1309: ulaz u igru (#640)
 component "Početni meni / početna karta scenarija" as EntryMenu1309

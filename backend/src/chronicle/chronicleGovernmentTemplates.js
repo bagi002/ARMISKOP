@@ -4,8 +4,8 @@ import { countNoun, listNames, stateLink } from './chronicleFormat.js';
 const ministerTitle = (entry) => entry.label.replace(/^Ministarstvo /, 'ministar ');
 
 function profile(entry) {
-  const perk = entry.perk ? `, perk ${entry.perk} (nivo ${entry.perkLevel})` : '';
-  return `inzenjer nivoa ${entry.level}${perk}`;
+  const perk = entry.perk ? `, osobina ${entry.perk} (nivo ${entry.perkLevel})` : '';
+  return `inženjer nivoa ${entry.level}${perk}`;
 }
 
 function replaced(entry) {
@@ -34,13 +34,13 @@ const dismissedLine = (entry) => `${entry.label}: odlazi ${entry.name}`;
 const governmentTemplates = {
   government_formed: [
     (p) => ({
-      title: `${p.premier.name} - novi mandatar u drzavi ${p.state.name}`,
-      body: `Novi premijer i mandatar vlade drzave ${p.state.name} je ${p.premier.name} (${profile(p.premier)})${replaced(p.premier)}. U vladi je ${countNoun(filledCount(p), 'ministar', 'ministra', 'ministara')} od ${p.cabinet.length}.`,
+      title: `${p.premier.name} preuzima vladu države ${p.state.name}`,
+      body: `Novi mandatar je ${p.premier.name} (${profile(p.premier)})${replaced(p.premier)}. Popunjena su ${filledCount(p)} od ${p.cabinet.length} ministarskih mjesta.`,
       cabinet: cabinetList(p)
     }),
     (p) => ({
-      title: `Nova vlada: ${p.state.name} dobija premijera`,
-      body: `${p.premier.name} preuzima mesto premijera${replaced(p.premier)} i kao mandatar predvodi vladu sa ${countNoun(filledCount(p), 'ministrom', 'ministra', 'ministara')}.`,
+      title: `${p.state.name} dobija novog mandatara`,
+      body: `Na čelo vlade dolazi ${p.premier.name}${replaced(p.premier)}. U sastavu kabineta je ${countNoun(filledCount(p), 'ministar', 'ministra', 'ministara')}.`,
       cabinet: cabinetList(p)
     })
   ],
