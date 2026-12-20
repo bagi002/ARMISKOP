@@ -1566,7 +1566,9 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   snazi i prema njihovom polozaju na mapi. Bataljon nema zonu, a samostalni bataljon pored formacija ne pokriva
   teritoriju (Issue #665). Vazdusne formacije (avioni i helikopteri), samostalne PVO formacije i kopnene
   formacije imaju nezavisna pokrivanja teritorije — ne dijele zonu jedne sa drugima, dok PVO unutar kopnene
-  formacije ostaje u njenoj zoni (Issue #672, #678). Svaka jedinica je u svojoj zoni i u zoni svoje brigade,
+  formacije ostaje u njenoj zoni (Issue #672, #678). Isto vazi i u mjesovitoj vazduhoplovnoj diviziji RV i PVO
+  (helikopterski puk i PVO brigada): puk ostaje u vazdusnom, a brigada u PVO pokrivanju, dok je zona divizije
+  unija zona njenih podredjenih. Svaka jedinica je u svojoj zoni i u zoni svoje brigade,
   divizije i armije (Issue #680). Vojska konfederacije dijeli celije koje drze clanice (Issue #660), jer mapa teritoriju
   vodi po clanicama, ne po federaciji. Poslije mirnodopskog rasporeda AI generala jedinice brigade
   stoje u povezanom sektoru, pa zona brigade, divizije i armije na povezanoj teritoriji nije rascjepkana

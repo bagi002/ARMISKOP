@@ -174,6 +174,43 @@ test('samostalna PVO formacija ima svoju nezavisnu zonu, a PVO u kopnenoj formac
   assert.deepEqual(resolveResponsibilityZone({ grid, landCells, holderKeys, nodes: withPvo, unitId: 4 }), sorted(stateCells));
 });
 
+test('helikopterski puk i PVO brigada u mješovitoj RV i PVO diviziji ostaju u svojim domenima', () => {
+  const stateCells = landCells.filter((_cell, local) => holderKeys[local] === '1');
+  const ground = [
+    { ...formation(1, null, 1, 2000), unitType: 'infantry' },
+    { ...unit(11, 1, cellAt(1, 2), 2000), unitType: 'infantry' },
+    { ...formation(2, null, 1, 2000), unitType: 'armored' },
+    { ...unit(21, 2, cellAt(8, 9), 2000), unitType: 'armored' }
+  ];
+  // Efektivni tip divizije je helikopterski (većina ljudi), ali u njoj je i PVO brigada.
+  const division = [
+    { ...formation(6, null, 2, 1500), unitType: 'helicopter' },
+    { ...formation(61, 6, 1, 900), unitType: 'helicopter' },
+    { ...unit(611, 61, cellAt(3, 3), 900), unitType: 'helicopter' },
+    { ...formation(62, 6, 1, 600), unitType: 'air_defense' },
+    { ...unit(621, 62, cellAt(4, 8), 600), unitType: 'air_defense' }
+  ];
+  const nodesWithDivision = [...ground, ...division];
+  const zoneOf = (list, unitId) => resolveResponsibilityZone({ grid, landCells, holderKeys, nodes: list, unitId });
+  assertPartition(stateCells, [zoneOf(nodesWithDivision, 1), zoneOf(nodesWithDivision, 2)]);
+  assert.deepEqual(zoneOf(nodesWithDivision, 61), sorted(stateCells), 'helikopterski puk sam pokriva državu');
+  assert.deepEqual(zoneOf(nodesWithDivision, 62), sorted(stateCells), 'PVO brigada sama pokriva državu');
+  assert.deepEqual(zoneOf(nodesWithDivision, 6), sorted(stateCells), 'mješovita divizija je unija zona svoje djece');
+
+  const zones = buildStateZones({ grid, landCells, holderKeys, nodes: nodesWithDivision, stateId: 1 });
+  [1, 2, 6, 61, 62].forEach((id) => assert.deepEqual(sorted(zones.get(id)), zoneOf(nodesWithDivision, id)));
+
+  // Vazduhoplovna brigada van divizije dijeli vazdušni domen sa pukom; PVO ostaje sama.
+  const withAviation = [
+    ...nodesWithDivision,
+    { ...formation(3, null, 1, 600), unitType: 'aviation' },
+    { ...unit(31, 3, cellAt(7, 2), 600), unitType: 'aviation' }
+  ];
+  assertPartition(stateCells, [zoneOf(withAviation, 3), zoneOf(withAviation, 61)]);
+  assert.deepEqual(zoneOf(withAviation, 62), sorted(stateCells));
+  assertPartition(stateCells, [zoneOf(withAviation, 1), zoneOf(withAviation, 2)]);
+});
+
 test('svaka jedinica je u zoni svoje formacije i u svojoj zoni, i kad je jača brigada između', () => {
   const scattered = [
     formation(1, null, 1, 600),

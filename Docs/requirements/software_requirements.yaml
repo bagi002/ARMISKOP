@@ -7384,6 +7384,13 @@
     zona te brigade, divizije ili armije na povezanoj teritoriji je jedan komad
     (ostrva drzave smiju dati dodatne komade). Prikaz i dalje raste iz celija
     jedinica, pa razbacane jedinice ostaju u svojoj zoni dok ih general ne skupi.
+    Mjesovita formacija RV i PVO (dopuna Issue #672/#678): domen se odredjuje po
+    jedinicama u podstablu, ne po efektivnom tipu formacije. Formacija bez kopnenih
+    jedinica koja ima i avijaciju/helikoptere i PVO (vazduhoplovna divizija sa PVO,
+    REQ-SW-816) nema svoj domen: njena djeca ulaze svako u svoj domen kao da su na
+    vrhu drzave (helikopterski puk u vazdusni, PVO brigada i PVO bataljon u PVO
+    domen), a zona te formacije je unija zona njene djece. Formacija sa bar jednom
+    kopnenom jedinicom ostaje kopnena.
 
 - id: REQ-SW-352
   name: Lokacija jedinica na stranici vojske

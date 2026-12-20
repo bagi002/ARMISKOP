@@ -3289,6 +3289,7 @@ group REQ-SW-1246 zona odgovornosti
   Frontend -> Frontend : KF vojska: holderKeys clanica (i KF) ulaze u zonu (Issue #660)
   Frontend -> Frontend : zoneMembers: uz formacije samostalni bataljoni ne dijele zonu (Issue #665)
   Frontend -> Frontend : resolveZoneDomain: kopnene, vazdusne (avioni/helikopteri) i samostalne PVO formacije nezavisno pokrivaju teritoriju (Issue #672, #678)
+  Frontend -> Frontend : collectDomainRoots: mjesovita RV i PVO divizija (avijacija + PVO, bez kopnenih) nema domen; djeca idu svako u svoj domen, zona divizije = unija zona djece
   Frontend -> Frontend : partitionCells: rast iz svih celija jedinica formacije, pa je svaka jedinica u zoni svoje formacije (Issue #680)
   Frontend -> Frontend : buildOwnerGeometry -> Path2D; renderer options.zone -> paintResponsibilityZone (blaga sjenka) ispod oznaka
   Frontend -> Frontend : MapUnitPanel "Zona odgovornosti: <naziv>"
