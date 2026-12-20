@@ -2418,7 +2418,7 @@
     factoryLevelTotal i decliningFactoryCount). Mapa (GET /simulations/:id/map) vraca i listu
     gradova (id, ime, drzava, celija, glavni grad, stanovnici).
     Atlas registar gradova u URL-u cuva pretragu, drzavu, opseg i redoslijed.
-    Grad bez dozvoljenog pristupa ostaje u tabeli uz oznaku Samo pregled.
+    Grad bez dozvoljenog pristupa ostaje u tabeli kao red bez linka; oznake pored imena opisuje REQ-SW-1316.
 
 - id: REQ-SW-118
   name: Stranica drzave sa gradovima i grupnim upravljanjem
@@ -12444,7 +12444,7 @@
     Issue #567. Dopuna REQ-SW-1072 i REQ-SW-1074. U partiji sa igračima ime univerziteta i grad u imeniku (tabela i
     kartice) su link samo kada server dozvoljava dosije grada: svoj grad ili grad članice konfederacije koju igrač
     vodi. Grad članice se otvara kao grad konfederacije (?payer=confederation). Ostali univerziteti su informativan red
-    ili kartica bez linka, sa oznakom "Samo pregled". GM otvara sve. Dosije grada otvoren iz imenika univerziteta ili
+    ili kartica bez linka; oznaka "Samo pregled" pored imena je uklonjena (REQ-SW-1315). GM otvara sve. Dosije grada otvoren iz imenika univerziteta ili
     fabrika u zaglavlju, na svakoj kartici, nudi "Nazad na univerzitete" odnosno "Nazad na fabrike" sa istim filterima,
     a isti povratak nudi i greška učitavanja grada. Adresa druge partije se ne prihvata.
     Prikaz registara i povratak na Komandnom stolu prate REQ-SW-1305.
@@ -12470,7 +12470,7 @@
     Gradovi države (tabela i kartice) i izbor grada za univerzitet koriste isto pravilo kao server (GET dosijea grada:
     vlasnik grada ili igrač konfederacije čija je država članica; ulaganje igrača konfederacije prima se samo uz
     payer=confederation). Svoj grad je link na dosije, grad članice konfederacije koju igrač vodi je link sa
-    ?payer=confederation (kase i plaćanje konfederacije), a ostali gradovi su "Samo pregled". GM otvara sve. Na stranici
+    ?payer=confederation (kase i plaćanje konfederacije), a ostali gradovi su red bez linka (REQ-SW-1316). GM otvara sve. Na stranici
     konfederacije ostaje pravilo REQ-SW-461. Serverska pravila se ne mijenjaju.
 
 - id: REQ-SW-1222
@@ -19021,3 +19021,40 @@
     lošije, i unaprijed upisuje X%. Kada KF ne bi popustio ni za 1 p.p., forma navodi razlog odluke
     (spremnost KF) i šta je povećava, a doprinos ostaje trenutni. Stariji predlog bez pregleda radi kao
     ranije.
+
+- id: REQ-SW-1314
+  name: Vojska države po kategorijama na posebnoj kartici Statistike
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #757. Kartica Države na stranici Statistika prikazuje samo poređenje država (pokazatelj,
+    izbor država, grafikon ili tabela i promjene), bez drugog panela ispod, pa se ne skroluje zbog
+    njega. Panel "Vojska države po kategorijama" (izbor države i grafikon poena ili broja komada po
+    kategoriji naoružanja) je na novoj kartici "Vojska po kategorijama" (?tab=categories), između
+    kartica Države i Vojske. Država je u adresi (?state=, statisticsFocusSearch, replace); bez nje
+    ili sa nepoznatim ID-jem prikazuje se država sa najviše poena vojske. Period i ostale kartice se
+    ne mijenjaju; država otvorena iz Pregleda i dalje ulazi u poređenje na kartici Države.
+
+- id: REQ-SW-1315
+  name: Imenik univerziteta bez oznake "Samo pregled" pored imena
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #751. U imeniku univerziteta (tabela UniversitiesWorldTable i kartice UniversityWorldCards) pored
+    imena univerziteta više nema oznake "Samo pregled". Univerzitet čiji grad igrač ne smije otvoriti ostaje
+    red ili kartica bez linka, sa objašnjenjem u title linka, a pristup ("Samo pregled" / "Dosije dostupan")
+    i dalje prikazuje panel detalja Komandnog stola (WorldUniversitiesDesk). Oznaka "Zatvoren" ostaje, jer je
+    stanje univerziteta, ne pristup.
+
+- id: REQ-SW-1316
+  name: Tabela gradova bez oznaka pored imena, osim glavnog grada
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #750. U tabeli gradova (SimulationCitiesTable: registar Gradovi / Moji gradovi, kartica Gradovi
+    države) pored imena grada više nema oznaka "Samo pregled", "Glavni", "Okupiran" ni "N pada". Glavni
+    grad nosi samo mali zlatni znak ★ sa tekstom "Glavni grad" za čitače ekrana i na prelazu mišem.
+    Grad bez dozvoljenog pristupa ostaje red bez linka, a pristup i dalje pokazuje panel detalja
+    Komandnog stola. Okupacija je u koloni prihoda ("· Okupiran", objašnjenje na prelazu mišem, uz
+    postojeće -X% kazne), a fabrike koje sljedećeg poteza padaju nivo u koloni fabrika ("· N pada").
+

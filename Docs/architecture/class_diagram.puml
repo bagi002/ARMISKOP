@@ -4423,6 +4423,7 @@ class SimulationCitiesPage {
 }
 class SimulationCitiesTable {
   sortabilna tabela, showState, veze grad/drzava
+  CityName: ime + znak glavnog grada (★, REQ-SW-1316); okupacija u koloni prihoda, "N pada" u koloni fabrika
 }
 class SimulationStatePage {
   StateBanner259 + StateSectionNav259
@@ -4697,12 +4698,14 @@ class SimulationStatisticsController {
   +getIndustryStatistics(request, response): GET /statistics/industry
 }
 class SimulationStatisticsPage {
-  GameTabs (?tab= states | armies)
+  GameTabs (?tab= overview | states | categories | armies)
+}
+class StatisticsCategoriesPanel1314 <<React>> {
+  izbor drzave (?state=) + StatisticsCategoryChart (REQ-SW-1314, Issue #757)
 }
 class StatisticsStatesPanel {
   pokazatelj (StatisticsMetricTabs), red kontrola, jedan grafikon, tabela promena
   Stanovnistvo: raspodela Po drzavama | Po nacionalnosti (StatisticsNationalityView)
-  kartica vojske drzave po kategorijama
   pamti selectedIds po simulationId (REQ-SW-714)
 }
 class StatisticsStatesSelectionUi714 <<module>> {
@@ -4740,8 +4743,9 @@ SimulationStatisticsController --> SimulationStatisticsService
 SimulationTurnRepository --> SimulationStatisticsRepository : snimak pre obracuna poteza + prihod poteza posle obracuna
 SimulationStatisticsPage --> StatisticsStatesPanel
 SimulationStatisticsPage --> StatisticsArmiesPanel
+SimulationStatisticsPage --> StatisticsCategoriesPanel1314 : ?tab=categories
 StatisticsStatesPanel --> StatisticsLineChart
-StatisticsStatesPanel --> StatisticsCategoryChart
+StatisticsCategoriesPanel1314 --> StatisticsCategoryChart
 StatisticsStatesPanel --> StatisticsSeriesPicker
 StatisticsStatesPanel --> StatisticsSummaryTable
 StatisticsStatesPanel --> StatisticsStatesSelectionUi714

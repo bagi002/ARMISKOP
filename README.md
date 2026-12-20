@@ -126,7 +126,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   EmptyState, FillBar/SegmentFillBar SVG trake, dosije inzenjera DossierHeader, indeks znanja StatTile+SVG, NationalityCard GamePanel)
 - Imenici univerziteta i inženjera u Atlasu (REQ-SW-1070..1074): pretraga, filteri i sortiranje su u adresi, red stanja pokazuje
   broj i aktivne filtere uz „Poništi filtere“, a tabela i kartice dijele isto sortiranje. Univerzitet otvoren iz imenika
-  ima „Nazad na univerzitete“ u zaglavlju dosijea grada. Tuđi univerziteti su označeni sa „Samo pregled“ (REQ-SW-1194).
+  ima „Nazad na univerzitete“ u zaglavlju dosijea grada. Tuđi univerziteti su red bez linka (REQ-SW-1194), bez oznake pored
+  imena; pristup kaže panel detalja (REQ-SW-1315, Issue #751).
+- Tabela gradova (REQ-SW-1316, Issue #750): pored imena grada je samo zlatni znak ★ glavnog grada; okupacija je u koloni
+  prihoda, a fabrike koje padaju nivo u koloni fabrika. Tuđi grad je red bez linka.
 - **Statistika i hronika u Atlasu** (REQ-SW-1080, REQ-SW-1081): kartica, period, država i pokazatelj statistike su u
   adresi (`?tab=`, `?period=`, `?state=`, `?metric=`). Svaki grafikon ima jedinicu, stalnu legendu sa vrijednostima, izbor
   poteza strelicama (Home/End, Esc briše izbor) i prekidač „Tabela po potezima“ za preciznu usporedbu. Hronika čuva
@@ -2189,8 +2192,11 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
 - Kartica "Statistika" (`/simulations/:id/statistics`) prikazuje kretanje kroz poteze na linijskim grafikonima.
   - "Drzave": izbor pokazatelja (teritorija, stanovnistvo, poeni vojske, prihod po potezu, BDP po stanovniku,
     indeks znanja) i drzava; tabela sa
-    trenutnom vrednoscu i promenom od prethodnog poteza i od prvog snimka; grafikon vojske drzave po kategorijama
-    naoruzanja (poeni ili broj komada). Konfederacija prikazuje zbir clanica, a prihod je njen sopstveni.
+    trenutnom vrednoscu i promenom od prethodnog poteza i od prvog snimka. Konfederacija prikazuje zbir clanica,
+    a prihod je njen sopstveni.
+  - "Vojska po kategorijama" (REQ-SW-1314, Issue #757): grafikon vojske jedne drzave po kategorijama naoruzanja
+    (poeni ili broj komada) je na svojoj kartici, pa kartica "Drzave" nema drugi panel ni skrol; drzava je u adresi
+    (`?tab=categories&state=`).
   - "Prihod po potezu" zamenjuje raniji prikaz stanja budzeta: to je bruto prihod ostvaren u tom potezu
     (teritorija + porez gradova + profit fabrika; konfederacija: doprinosi clanica). Upisuje se u snimak poteza
     tokom obracuna sledeceg poteza; potezi pre ove verzije nemaju vrednost i preskacu se na grafikonu.

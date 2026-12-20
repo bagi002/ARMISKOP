@@ -2235,9 +2235,9 @@ component "State Cities Directory\n(filteri i pretraga u URL-u, CityReturnProvid
 component "City Header\n(Drzava/Konfederacija -> povratna adresa; REQ-SW-511)" as CityHeader511
 CitiesDirectory511 --> CityReturn511
 CityHeader511 --> CityReturn511
-component "Imenik univerziteta\n(useUniversityLinks: otvoriv dosije ili Samo pregled; REQ-SW-1194)" as UniLinks1194
+component "Imenik univerziteta\n(useUniversityLinks: otvoriv dosije ili red bez linka; REQ-SW-1194;\nbez oznake pored imena, REQ-SW-1315)" as UniLinks1194
 UniLinks1194 --> CityReturn511 : ?from= imenik sa filterima
-component "Registar gradova\n(useCityLink: ownsCityState, grad clanice ?payer=confederation; REQ-SW-1221)" as CityLinks1221
+component "Registar gradova\n(useCityLink: ownsCityState, grad clanice ?payer=confederation; REQ-SW-1221;\npored imena samo znak glavnog grada, REQ-SW-1316)" as CityLinks1221
 CityLinks1221 --> CityReturn511 : ?from= registar sa filterima
 
 ' REQ-SW-512: trziste inzenjera i vlada na nivou konfederacije
@@ -3949,6 +3949,8 @@ component "ChronicleOutsideFilterNote\n(izdanje van filtera, prvi rezultat; REQ-
 ChronicleAtlas1081 --> ChronicleFilter1196 : isOutsideFilter / isArchiveRefreshing
 component "StatisticsStatesPanel\n(pokazatelj i država iz adrese ?metric=, ?state=; REQ-SW-1195, #568)" as StatsStatesAddress1195
 StatsAtlas1080 --> StatsStatesAddress1195 : kartica Države, link reproducira izbor
+component "StatisticsCategoriesPanel\n(vojska države po kategorijama na svojoj kartici,\n?tab=categories&state=; REQ-SW-1314, #757)" as StatsCategories1314
+StatsAtlas1080 --> StatsCategories1314 : kartica Vojska po kategorijama
 
 ' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
 package "Editor mapa u Atlasu (#487)" {
