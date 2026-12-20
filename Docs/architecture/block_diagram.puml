@@ -2891,8 +2891,8 @@ Status665 --> Guard665
 Paper665 --> Status665
 
 ' REQ-SW-666: ekran obrade poteza
-component "TurnProcessingOverlay\n(pjescani sat; REQ-SW-666)" as Busy666
-Busy666 --> Status665 : processing
+component "TurnProcessingOverlay\n(pješčani sat, preleti, brojevi poteza; #760)" as Busy666
+Busy666 --> Status665 : potvrđeni potez i faza obrade
 Busy666 --> TurnRefresh577 : zajednicki fokus ekrana poteza (REQ-SW-1190)
 
 ' REQ-SW-697..703: jurisdikcija vlade u egzilu, gerila, okrsaj bez rata, utociste, AI gerile

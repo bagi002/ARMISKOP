@@ -98,7 +98,7 @@ function GameHud({
           {desk ? <svg viewBox="0 0 14 16" width="12" height="14" aria-hidden="true"><path d="M3 2v12M11 2v12" fill="none" stroke="currentColor" strokeWidth="2" /></svg> : null}
           <span data-tour={desk ? TOUR.railPause : undefined}>Pauza</span>
         </GameButton>
-        <TurnControl simulationId={simulationId} onAdvanced={onAdvanced} />
+        <TurnControl simulationId={simulationId} onAdvanced={onAdvanced} turnNumber={summary?.turnNumber} />
       </div>
       {showDestinations ? (
         <DeskDestinations

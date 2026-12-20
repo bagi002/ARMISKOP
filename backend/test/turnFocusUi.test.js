@@ -132,3 +132,18 @@ test('ekrani imaju naziv i opis, vidljivo dugme Nastavi i samo jednu najavu obra
     assert.doesNotMatch(markup, /role="status"|aria-live/);
   }
 });
+
+test('obrada prikazuje stvarni prelaz i označava samo potvrđenu fazu', () => {
+  const Screen = load('components/shell/TurnProcessingOverlay.jsx').TurnProcessingScreen;
+  const show = (phase) => renderInRouter(React.createElement(Screen, { turnNumber: 64, phase }));
+  const pending = show(null);
+  assert.match(pending, /Tekući potez<\/dt><dd>64/);
+  assert.match(pending, /Sljedeći potez<\/dt><dd>65/);
+  assert.match(pending, /class="gs-turn-sky" aria-hidden="true"/);
+  assert.doesNotMatch(pending, /aria-current|role="progressbar"/);
+  const decisions = show('decisions');
+  assert.equal((decisions.match(/aria-current="step"/g) ?? []).length, 1);
+  assert.match(decisions, /Na redu su odluke vlada/);
+  assert.match(decisions, /data-complete="true"[^>]*><span[^>]*>✓/);
+  assert.doesNotMatch(decisions, /%|aria-valuenow/);
+});

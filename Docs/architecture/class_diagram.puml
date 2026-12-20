@@ -11568,7 +11568,7 @@ RightsNegotiationStatus664 ..> RightsNegotiationRead664 : diplomacy API
 ' REQ-SW-665: hronika odmah po zavrsenom obracunu
 class SimulationTurnGuard665 <<module>> {
   +runTurnExclusive(simulationId, expectedTurn, execute)
-  +findCompletedTurnNumber(simulationId)
+  +readTurnActivity(simulationId)
 }
 class ChronicleAutoOpen665 <<frontend>>
 class TurnTransition665 <<frontend>>
@@ -11577,10 +11577,14 @@ ChronicleAutoOpen665 ..> TurnTransition665 : CHRONICLE_OPENED_EVENT
 
 ' REQ-SW-666: ekran obrade poteza
 class TurnProcessingOverlay666 <<frontend>> {
-  +active
+  +active, turnNumber, phase
   +TurnProcessingScreen()
 }
-TurnProcessingOverlay666 ..> SimulationTurnGuard665 : status.processing
+class TurnHourglass760 <<React>>
+class TurnFlyover760 <<React>>
+TurnProcessingOverlay666 --> TurnHourglass760 : ciklus pijeska i okreta
+TurnProcessingOverlay666 --> TurnFlyover760 : dekorativni preleti
+TurnProcessingOverlay666 ..> SimulationTurnGuard665 : status.processing i status.processingPhase
 
 ' REQ-SW-697..703: vlada u egzilu - jurisdikcija i gerila
 class ExileJurisdictionPolicy697 <<module>> {

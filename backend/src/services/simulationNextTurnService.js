@@ -97,12 +97,12 @@ async function executeSimulationNextTurnRecord(simulationIdValue, payloadValue) 
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const battleApprovals = normalizeBattleApprovals(payloadValue);
   const expectedTurnNumber = parseExpectedTurnNumber(payloadValue);
-  return runTurnExclusive(simulationId, expectedTurnNumber, () =>
-    withTurnReadCache(() => runNextTurn(simulationId, battleApprovals))
+  return runTurnExclusive(simulationId, expectedTurnNumber, (reportPhase) =>
+    withTurnReadCache(() => runNextTurn(simulationId, battleApprovals, reportPhase))
   );
 }
 
-async function runNextTurn(simulationId, battleApprovals) {
+async function runNextTurn(simulationId, battleApprovals, reportPhase) {
   // Prekinut prethodni obracun (npr. restart servera posle commit-a): AI faze tog poteza se dovrse prvo (REQ-SW-723).
   await catchUpAiTurnPhases(simulationId);
   // Treca drzava izlazi prije obracuna bitaka, ne tek u AI fazama poslije njega (REQ-SW-906, Issue #409).
@@ -127,7 +127,8 @@ async function runNextTurn(simulationId, battleApprovals) {
     await executeSimulationNextTurn(simulationId, { battleApprovals: battleApprovals ?? new Map() });
     if (timing) console.info(`[turn-timing] Osnovni obracun poteza: ${Date.now() - started}ms`);
   }
-  await runAiTurnPhases(simulationId);
+  reportPhase('decisions');
+  await runAiTurnPhases(simulationId, reportPhase);
   return findSimulationById(simulationId);
 }
 

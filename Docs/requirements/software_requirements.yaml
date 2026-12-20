@@ -13174,9 +13174,12 @@
   status: In Review
   refines: REQ-036
   description: >
-    Dok traje obracun poteza, preko cijele igre stoji ekran "Obrada poteza" sa
-    animiranim pjescanim satom u bojama teme (bez animacije uz
-    prefers-reduced-motion). Pojavljuje se odmah igracu koji je pokrenuo
+    Dok traje obračun poteza, preko cijele igre stoji otvoren ekran "Obrada poteza"
+    bez okvira oko pješčanog sata (#760). Pijesak i okret čine neprekidan ciklus,
+    a prigušene siluete aviona prolaze iza teksta. Brojevi prikazuju potvrđeni potez
+    i očekivani sljedeći potez. Fazu prikazuje samo kad je potvrđena statusom servera.
+    Prikaz ne procjenjuje trajanje ili procenat. Uz prefers-reduced-motion sve
+    dekoracije miruju. Ekran se pojavljuje odmah igraču koji je pokrenuo
     obracun (GM, Single player, poslednji spreman u Multiplayeru), a ostalima
     i posle osvjezavanja stranice iz polja processing u statusu partije.
     Blokira klik i precice igre (ne i F5 / Ctrl+R), a nestaje kada obracun

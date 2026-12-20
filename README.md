@@ -2580,7 +2580,8 @@ kao depesa, a stanje predloga je na Odnosima u „Obaveze ka konfederaciji“
 (REQ-SW-664).
 Novi potez se objavljuje tek kada se zavrse AI faze i hronika; novine se tada
 otvaraju odmah, bez cekanja prelaznog ekrana (REQ-SW-665). Dok obracun traje,
-preko igre stoji ekran „Obrada poteza“ sa pjescanim satom (REQ-SW-666).
+preko igre stoji ekran „Obrada poteza“ sa pješčanim satom, preletima i brojevima prelaza. Faze se označavaju
+kad ih potvrdi status partije. Uz smanjeno kretanje prikaz miruje (REQ-SW-666).
 Granicu mjesta uzeg od celije mijenjaj u `borderFixes` konfiguracije, ne u preset JSON-u.
 RS nema suzenja od jedne celije, a mapa nema zatvorenog mora (crtalo bi se kao krug).
 Poslije regeneracije samo osvjezi stranicu: katalog sam ucitava izmijenjen fajl.
