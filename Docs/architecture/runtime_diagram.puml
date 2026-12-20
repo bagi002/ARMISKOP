@@ -7190,6 +7190,8 @@ Player633 -> Defense633 : otvori izvještaj
 Defense633 --> Player633 : izvršeno, planirano ili nedostupan podatak
 Player633 -> Defense633 : povratak
 Defense633 -> Entry633 : prethodno odredište, filteri i ulaz
+Player633 -> Defense633 : stara adresa ?tab=armies svoje države (SP/MP) ili "Budžeti vojski"
+Defense633 --> Player633 : legacyArmiesSearch -> ?tab=defense&defenseView=budgets: budžeti vojski, mirovne snage, slanje savezniku (REQ-SW-1320, #787)
 
 newpage Uređivač mandata Odbrane (#634, REQ-SW-1299)
 actor "Igrač" as Player634

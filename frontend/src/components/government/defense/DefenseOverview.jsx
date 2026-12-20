@@ -48,7 +48,7 @@ function DefenseOverview({ government, mandate, overview, simulationId, stateId,
   );
 }
 
-function DefenseSpending({ finances, simulationId, stateId, onReport }) {
+function DefenseSpending({ finances, simulationId, stateId, onReport, onBudgets }) {
   const record = finances.record;
   const pot = record?.budgets?.categories?.find(({ key }) => key === 'military');
   const income = Number.isFinite(record?.budgets?.expectedIncome) && pot
@@ -65,7 +65,7 @@ function DefenseSpending({ finances, simulationId, stateId, onReport }) {
           <div><dt>Obaveze sljedećeg obračuna</dt><dd>{formatSettlementAmount(pot?.mandatory)}</dd></div>
         </dl>
         {finances.error ? <ErrorState compact message={finances.error} onRetry={finances.reload} /> : null}
-        <GameButton size="small" to={`/simulations/${simulationId}/states/${stateId}?tab=armies`}>Budžeti vojski</GameButton>
+        <GameButton size="small" onClick={onBudgets}>Budžeti vojski</GameButton>
         <GameButton size="small" to={`/simulations/${simulationId}/states/${stateId}?tab=economy&view=budgets`}>Raspodjela</GameButton>
       </section>
       <section className="ks-plate ks-scroll ks-defense-work">

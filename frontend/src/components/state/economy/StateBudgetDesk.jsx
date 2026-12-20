@@ -52,7 +52,7 @@ function BudgetPotDetail({ pot, canEdit, onTransfer }) {
         </tbody>
       </table>
       <div className="ks-finance-actions">
-        {pot.key === 'military' && canEdit ? <GameButton size="small" to={{ search: '?tab=armies' }}>Budžeti vojski</GameButton> : null}
+        {pot.key === 'military' && canEdit ? <GameButton size="small" to={{ search: '?tab=defense&defenseView=budgets' }}>Budžeti vojski</GameButton> : null}
         {canEdit ? <GameButton size="small" onClick={() => onTransfer(pot.key)}>Prenesi između kasa</GameButton> : null}
       </div>
     </section>

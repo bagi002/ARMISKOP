@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { fetchSimulationStateEconomy } from '../api/simulationEconomyApi';
 import useSimulationStateEconomy from '../hooks/useSimulationStateEconomy';
@@ -21,7 +21,7 @@ import StateSectionView from '../components/state/StateSectionView';
 import DiplomaticStateView from '../components/state/DiplomaticStateView';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { ConfederationViewProvider } from '../context/ConfederationViewContext';
-import { defenseDeskHref } from '../utils/defenseDeskUi';
+import { defenseDeskHref, legacyArmiesSearch } from '../utils/defenseDeskUi';
 import { isForeignDiplomaticView } from '../utils/diplomaticStateUi';
 import { resolveWorldDirectoryReturn } from '../utils/worldDirectoryUi';
 import { RETURN_PARAM } from '../utils/cityReturnPath';
@@ -86,6 +86,11 @@ function SimulationStatePage() {
   const canOpenDefense = defenseModule && (isMine || multiplayer.canUseGmTools) && !record?.state?.isUnEntity;
   const defenseDesk = canOpenDefense && requested === 'defense';
   const governmentDesk = governmentModule && (isMine || multiplayer.canUseGmTools) && deskKey === 'government';
+  // Stara kartica Vojska svoje države u SP/MP vodi na Odbranu → Budžeti vojski (REQ-SW-1320, Issue #787); GM je zadržava.
+  const legacyArmies = Boolean(record) && canOpenDefense && ownPlayState && requestedTab === 'armies';
+  useEffect(() => {
+    if (legacyArmies) setSearchParams((current) => legacyArmiesSearch(current), { replace: true });
+  }, [legacyArmies, setSearchParams]);
   const desk = stateDesk || economyDesk || defenseDesk || governmentDesk || (relationsModule && deskKey === 'relations');
   usePublishDeskShell(desk);
   // params: dodatni parametri sekcije (npr. { view: 'budgets' } za Ekonomija -> Budzeti, REQ-SW-622).

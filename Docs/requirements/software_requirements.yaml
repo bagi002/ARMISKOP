@@ -19136,6 +19136,18 @@
     podrška za raspuštanje koje pokrene igrač članice, GM ili budući AI.
 
 - id: REQ-SW-1320
+  name: Budžeti vojski u Odbrani umjesto stare kartice Vojska
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #787. Dopuna REQ-SW-1298. Radna stranica Odbrane ima karticu "Budžeti vojski"
+    (?tab=defense&defenseView=budgets) sa raspodjelom budžeta po vojskama (ArmyBudgetsPanel) i, za državu kojom
+    igrač upravlja, doprinosom mirovnim snagama i slanjem jedinica savezniku sa stare kartice Vojska. Stara adresa
+    ?tab=armies svoje države u SP i MP preusmjerava se (replace) na tu karticu uz zadržan povratni parametar, pa se
+    stara stranica više ne prikazuje. "Budžeti vojski" u Potrošnji Odbrane i u Ekonomiji → Budžeti vode na istu
+    karticu. GM i UN zadržavaju dosadašnju karticu Vojska.
+
+- id: REQ-SW-1321
   name: Zahtjevi članica i finansije konfederacije na Komandnom stolu
   status: In Review
   refines: REQ-011
