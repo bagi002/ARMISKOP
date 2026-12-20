@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import useLobby from '../../hooks/useLobby';
-import { buildJoinAddress, describeLobby, describeLobbySeat, describePresenceCount, describeStates } from '../../utils/partyEntryUi';
+import { describeLobby, describeLobbySeat, describePresenceCount, describeStates } from '../../utils/partyEntryUi';
 import { Chip, GameButton, GamePanel, ViewState } from '../ui';
 import PartyEntryFrame from './PartyEntryFrame';
+import LobbyJoinPanel from './LobbyJoinPanel';
 
 const START_DELAY_MS = 1500;
 
@@ -17,21 +18,6 @@ function LobbyRow({ seat, states, isStale }) {
       </span>
       <span className="pe-presence"><Chip tone={presence.tone}>{presence.label}</Chip></span>
     </li>
-  );
-}
-
-// Uputstvo za ostale igrače na istoj mreži i razlika između prisustva i spremnosti za potez.
-function JoinHelp({ simulationName }) {
-  const address = buildJoinAddress();
-  return (
-    <GamePanel className="pe-help" title="Kako ulaze ostali">
-      <ol>
-        <li>Na svom računaru, na istoj mreži, otvore {address ? <code>{address.url}</code> : 'adresu ove igre'}.</li>
-        <li>U „Učitaj partiju“ izaberu „{simulationName}“.</li>
-        <li>Izaberu svog igrača.</li>
-      </ol>
-      <p>Ovdje se vidi samo ko je na mreži. Spremnost za potez svako potvrđuje kasnije, u partiji.</p>
-    </GamePanel>
   );
 }
 
@@ -75,7 +61,7 @@ function MultiplayerLobby({ onStart }) {
             )}
           </ViewState>
         </GamePanel>
-        <JoinHelp simulationName={simulationName} />
+        <LobbyJoinPanel simulationName={simulationName} simulationId={simulationId} />
       </div>
       <div className="pe-actions">
         <GameButton busy={isLeaving} busyLabel="Napuštanje mjesta…" onClick={() => { setLeaving(true); leaveSeat(); }}>Promijeni igrača</GameButton>

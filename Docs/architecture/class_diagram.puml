@@ -14748,4 +14748,12 @@ ChronicleWorkspace1308 --> ChronicleReaderPanel1308 : otvoreno izdanje
 ChronicleReaderPanel1308 --> ChronicleReaderBar1081
 ChronicleWorkspace1308 --> UseChronicleArchive1081 : zadržavaju se pravila izbora
 
+' REQ-SW-1309: prikazi ulaza u partiju
+class MenuScenarioMap1309 <<React>>
+class LobbyJoinPanel1309 <<React>>
+HomePage --> MenuScenarioMap1309 : naziv mape sačuvane partije
+MenuScenarioMap1309 --> MapPreview578 : zahtjev za šablon / raspored
+LobbyJoinPanel1309 --> PartyEntryUi962 : direktna adresa partije
+PartyEntryFrame962 --> LobbyJoinPanel1309 : uputstvo za ulazak
+
 @enduml

@@ -21,7 +21,7 @@ function buildMainMenuItems(continueSimulation) {
     { key: 'load', label: 'Učitaj partiju', detail: 'Sve sačuvane partije', screen: MENU_SCREENS.LOAD },
     { key: 'maps', label: 'Scenariji', detail: 'Ugrađene i moje mape', screen: MENU_SCREENS.MAPS, tier: 'secondary' },
     { key: 'editor', label: 'Editor mapa', detail: 'Nova mapa: države, raspored, gradovi i dekor', to: '/maps/new', tier: 'secondary' },
-    { key: 'settings', label: 'Podešavanja', detail: 'Tema i kretanje', screen: MENU_SCREENS.SETTINGS, tier: 'secondary' }
+    { key: 'settings', label: 'Podešavanja', detail: 'Boje i prečice', screen: MENU_SCREENS.SETTINGS, tier: 'secondary' }
   );
   return items;
 }

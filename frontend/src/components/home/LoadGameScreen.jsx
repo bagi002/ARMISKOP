@@ -26,16 +26,21 @@ function SavedGameRow({ entry }) {
 
 // Biblioteka "Učitaj partiju" (REQ-SW-584, REQ-SW-960): SP, MP i sačuvane GM partije na jednom spisku lijevo,
 // izabrana partija desno. Strelice biraju, Enter otvara, Delete traži potvrdu brisanja, Esc vraća u meni.
-function LoadGameScreen({ onBack }) {
+function LoadGameScreen({ onBack, desk = false }) {
   const navigate = useNavigate();
   const { simulations, catalog, error, setError, isLoading, reload, remove } = useSavedGames();
   const [pendingDelete, setPendingDelete] = useState(null);
   const [isDeleting, setDeleting] = useState(false);
+  const [query, setQuery] = useState('');
 
-  const items = useMemo(
+  const allItems = useMemo(
     () => (simulations ? buildLoadGameEntries(simulations, { readSeat }) : NO_ENTRIES),
     [simulations]
   );
+  const items = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase('sr');
+    return term ? allItems.filter((entry) => `${entry.name} ${entry.mapLabel} ${entry.mode.title}`.toLocaleLowerCase('sr').includes(term)) : allItems;
+  }, [allItems, query]);
   const onActivate = useCallback((entry) => navigate(entry.to), [navigate]);
   const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate, onBack, isPaused: Boolean(pendingDelete) });
   const selected = items[selectedIndex] ?? null;
@@ -57,25 +62,37 @@ function LoadGameScreen({ onBack }) {
   const hasData = Boolean(simulations);
   return (
     <>
-      <LibraryLayout id="mm-load-title" title="Učitaj partiju" onBack={onBack}
-        intro="SP, MP i sačuvane GM partije. Posljednje igrane su na vrhu."
-        isEmpty={hasData && !items.length && !pendingDelete} detailLabel="Izabrana partija"
+      <LibraryLayout id="mm-load-title" title={desk ? 'Biblioteka partija' : 'Učitaj partiju'} onBack={onBack}
+        intro={desk ? 'Posljednje igrane su na vrhu.' : 'SP, MP i sačuvane GM partije. Posljednje igrane su na vrhu.'}
+        isEmpty={hasData && !allItems.length && !pendingDelete} detailLabel="Izabrana partija"
         list={(
-          <ViewState isLoading={isLoading} error={error} hasData={hasData} isEmpty={!items.length} onRetry={reload}
-            errorTitle="Partije nisu učitane" loadingMessage="Učitavanje partija…"
-            empty={{
-              title: 'Još nema sačuvanih partija',
-              message: 'Nova partija počinje izborom scenarija i države.',
-              action: <GameButton variant="primary" to="/simulations/new">Nova igra</GameButton>
-            }}>
-            {() => (
-              <LibraryList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={onActivate} isPaused={Boolean(pendingDelete)}
-                label="Sačuvane partije" renderItem={(entry) => <SavedGameRow entry={entry} />} />
-            )}
-          </ViewState>
+          <>
+            {desk && allItems.length > 0 ? <label className="ks-library-search">
+              <span>Pretraži partije</span>
+              <input type="search" value={query} placeholder="Naziv, mapa ili način igre" onChange={(event) => {
+                setQuery(event.target.value);
+                setSelectedIndex(0);
+              }} />
+            </label> : null}
+            <ViewState isLoading={isLoading} error={error} hasData={hasData} isEmpty={!items.length} onRetry={reload}
+              errorTitle="Partije nisu učitane" loadingMessage="Učitavanje partija…"
+              empty={allItems.length ? {
+                title: 'Nema partija za ovu pretragu',
+                action: <GameButton variant="ghost" onClick={() => setQuery('')}>Očisti pretragu</GameButton>
+              } : {
+                title: 'Još nema sačuvanih partija',
+                message: 'Nova partija počinje izborom scenarija i države.',
+                action: <GameButton variant="primary" to="/simulations/new">Nova igra</GameButton>
+              }}>
+              {() => (
+                <LibraryList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={onActivate} isPaused={Boolean(pendingDelete)}
+                  preserveTypingFocus={desk} label="Sačuvane partije" renderItem={(entry) => <SavedGameRow entry={entry} />} />
+              )}
+            </ViewState>
+          </>
         )}
         detail={selected ? (
-          <SavedGameDetail entry={selected} catalog={catalog} isDeleting={isDeleting} onDelete={() => setPendingDelete(selected)} />
+          <SavedGameDetail desk={desk} entry={selected} catalog={catalog} isDeleting={isDeleting} onDelete={() => setPendingDelete(selected)} />
         ) : null} />
       <ConfirmDialog
         isOpen={Boolean(pendingDelete)}

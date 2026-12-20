@@ -1,0 +1,102 @@
+/* Čarobnjak i ulaz: kontrole zadržavaju položaj i kad registar ima mnogo redova. */
+.ks-entry-wizard .ng-layout, .ks-entry-party .pe-layout {
+  width: min(100%, 1480px);
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(10px, 2vh, 22px) clamp(12px, 2.5vw, 35px);
+  gap: 8px;
+}
+.ks-entry-wizard .ng-layout { display: flex; flex-direction: column; }
+.ks-entry-wizard .ng-head, .ks-entry-party .pe-head {
+  padding: 7px 10px;
+  border: 1px solid var(--ks-crna);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha));
+  box-shadow: var(--ks-dubina-plocha);
+}
+.ks-entry-wizard .ng-head { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.ks-entry-wizard .ng-head h1, .ks-entry-party .pe-head h1 { margin: 0; font: 700 clamp(24px, 3vw, 38px)/1.08 var(--ks-naslovi); }
+.ks-entry-wizard .ng-head :is(.ng-step-track, .ng-map-preset) { grid-column: 1 / -1; margin: 0; }
+.ks-entry-wizard .ng-step-track { gap: 5px; }
+.ks-entry-wizard .ng-step-track li { min-width: 0; }
+.ks-wizard-work { display: grid; flex: 1; min-height: 0; min-width: 0; overflow: auto; }
+.ks-wizard-work.is-map { overflow: hidden; }
+.ks-wizard-work.is-mode { align-content: start; }
+.ks-entry-home .mm-mode-tiles, .ks-entry-wizard .mm-mode-tiles { gap: 8px; }
+.ks-entry-home .mm-mode-tiles .mm-tile, .ks-entry-wizard .mm-mode-tiles .mm-tile {
+  border-radius: var(--ks-oblina);
+  padding: 12px;
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha));
+}
+.ks-entry-home .mm-mode-tiles .mm-tile:not(.is-disabled), .ks-entry-wizard .mm-mode-tiles .mm-tile:not(.is-disabled) {
+  min-height: 140px;
+  box-shadow: var(--ks-dubina-plocha);
+}
+.ks-entry-home .mm-mode-tiles .mm-tile.is-disabled, .ks-entry-wizard .mm-mode-tiles .mm-tile.is-disabled {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: var(--ks-udubljeno);
+}
+.ks-entry-home .mm-mode-tiles .mm-tile.is-selected, .ks-entry-wizard .mm-mode-tiles .mm-tile.is-selected {
+  border-color: var(--ks-akcija);
+  background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha));
+}
+.ks-entry-home .mm-mode-tiles .mm-tile-title, .ks-entry-wizard .mm-mode-tiles .mm-tile-title { font: 700 clamp(1.4rem, 2vw, 2rem)/1 var(--ks-naslovi); }
+.ks-entry-home .mm-mode-tiles .is-disabled .mm-tile-title, .ks-entry-wizard .mm-mode-tiles .is-disabled .mm-tile-title { font-size: 1rem; }
+.ks-entry-wizard .ng-briefing { grid-template-columns: minmax(14rem, 0.35fr) minmax(0, 0.65fr); gap: 10px; }
+.ks-entry-wizard .ng-briefing-form, .ks-entry-wizard .ng-states {
+  padding: 10px;
+  border: 1px solid var(--ks-crna);
+  background: var(--ks-plocha);
+}
+.ks-entry-wizard .ng-summary .map-preview { min-height: 95px; max-height: 26vh; }
+.ks-entry-wizard .ng-actions { position: static; padding: 5px 0 0; background: transparent; }
+.ks-entry-home .mm-footer, .ks-entry-wizard .mm-footer, .ks-entry-party .mm-footer {
+  padding: 5px clamp(12px, 2vw, 34px);
+  background: var(--ks-okvir);
+  color: var(--ks-tih);
+}
+.ks-entry-party .pe-layout { display: flex; flex-direction: column; }
+.ks-entry-party .pe-head { align-items: center; }
+.ks-entry-party .pe-head-main { flex-basis: 20rem; }
+.ks-entry-party .pe-columns {
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.47fr);
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  gap: 8px;
+}
+.ks-entry-party .pe-lobby, .ks-entry-party .pe-help {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  padding: 9px;
+  overflow: auto;
+}
+.ks-entry-party .pe-list { gap: 4px; overflow: auto; min-height: 0; flex: 0 1 auto; scrollbar-gutter: stable; }
+.ks-entry-party .pe-row { padding: 7px 9px; gap: 4px 10px; background: var(--ks-udubljeno); }
+.ks-entry-party .pe-seat { grid-template-columns: minmax(0, 1fr) minmax(8rem, 0.47fr) minmax(5rem, auto); }
+.ks-entry-party .pe-seat.is-selected { background: var(--ks-plocha); }
+.ks-entry-party .pe-presence .ui-chip { white-space: normal; }
+.ks-entry-party .pe-action { padding: 5px 8px; white-space: normal; }
+.ks-entry-party .pe-status {
+  padding: 7px 9px;
+  border-left: 3px solid var(--ks-akcija);
+  background: var(--ks-udubljeno);
+}
+.ks-entry-party .pe-status.is-complete { border-color: var(--ks-dobar); }
+.ks-entry-party .pe-actions { flex: none; gap: 6px; }
+.ks-entry-party .pe-actions > .variant-ghost:first-child { margin: 0; }
+.ks-lobby-join, .ks-lobby-join label { display: grid; gap: 5px; }
+.ks-entry-party .ks-lobby-join p { margin: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+.ks-lobby-join label { color: var(--ks-tih); font-weight: 600; }
+.ks-lobby-join .ui-button { justify-self: start; }
+.ks-lobby-join [role="status"]:empty { display: none; }
+
+@media (max-width: 710px) {
+  .ks-entry-wizard .ng-briefing { grid-template-columns: minmax(0, 1fr); }
+  .ks-entry-party .pe-columns { grid-template: auto auto / minmax(0, 1fr); overflow: auto; }
+}

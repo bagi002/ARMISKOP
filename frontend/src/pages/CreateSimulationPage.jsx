@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { StyleScope } from '../components/komanda';
+import useUiModule from '../hooks/useUiModule';
 import MenuBackdrop from '../components/home/MenuBackdrop';
 import WizardBriefingStep from '../components/newgame/WizardBriefingStep';
 import WizardMapStep from '../components/newgame/WizardMapStep';
@@ -33,6 +35,7 @@ function CreateSimulationPage() {
 }
 
 function CreationWizard({ queryMode, mapId }) {
+  const desk = useUiModule('entry');
   const initialMode = resolveCreationModeFromQuery(queryMode);
   const actions = useNewGameWizard(initialMode, { mapId });
   const { wizard } = actions;
@@ -58,19 +61,19 @@ function CreationWizard({ queryMode, mapId }) {
   }, [actions, usesMenuKeys]);
 
   return (
-    <div className="mm-root ng-root">
-      <MenuBackdrop />
+    <StyleScope active={desk} className={`mm-root ng-root${desk ? ' ks-entry-wizard' : ''}`}>
+      {!desk ? <MenuBackdrop /> : null}
       <div className="ng-layout">
         <header className="mm-screen-head ng-head">
           <button type="button" className="mm-back" onClick={actions.back} disabled={wizard.isSaving}
             title={wizard.isSaving ? 'Partija se kreira; povratak nije moguć dok se ne završi.' : undefined}>‹ {wizard.stepIndex === 0 ? 'Glavni meni' : 'Nazad'}</button>
-          <span className="ng-step-label">{formatStepLabel(wizard.stepIndex)}</span>
-          <h2>{resolveStepTitle(step.key, wizard.mode)}</h2>
+          {!desk ? <span className="ng-step-label">{formatStepLabel(wizard.stepIndex)}</span> : null}
+          {desk ? <h1>{resolveStepTitle(step.key, wizard.mode)}</h1> : <h2>{resolveStepTitle(step.key, wizard.mode)}</h2>}
           <ol className="ng-step-track" aria-label="Koraci">
             {WIZARD_STEPS.map((entry, index) => {
               const isDone = index < wizard.stepIndex || (wizard.mapLocked && entry.key === 'map' && wizard.template);
               return (
-                <li key={entry.key} className={index === wizard.stepIndex ? 'is-current' : isDone ? 'is-done' : ''}>{entry.label}</li>
+                <li key={entry.key} aria-current={index === wizard.stepIndex ? 'step' : undefined} className={index === wizard.stepIndex ? 'is-current' : isDone ? 'is-done' : ''}>{entry.label}</li>
               );
             })}
           </ol>
@@ -80,19 +83,29 @@ function CreationWizard({ queryMode, mapId }) {
         </header>
         {wizard.error && !isInlineField(wizard.errorField) ? <p className="form-message error ng-error" role="alert">{wizard.error}</p> : null}
         {queryNotice ? <p className="ng-notice" role="status">{queryNotice}</p> : null}
-        {step.key === 'mode' ? <GameModePicker mode={wizard.mode} onChoose={(mode) => actions.setMode(mode, { advance: true })} onBack={actions.back} /> : null}
-        {step.key === 'map' ? <WizardMapStep selectedId={wizard.template?.id} openingId={wizard.openingId} onChoose={(mapId) => actions.selectMap(mapId, { advance: true })} onBack={actions.back} /> : null}
-        {step.key === 'states' ? (
-          wizard.template ? <WizardStatesStep wizard={wizard} actions={actions} /> : <LoadingState message="Učitavanje scenarija…" />
-        ) : null}
-        {step.key === 'briefing' ? <WizardBriefingStep wizard={wizard} actions={actions} /> : null}
+        {desk ? (
+          <div className={`ks-wizard-work is-${step.key}`}><WizardStep step={step} wizard={wizard} actions={actions} /></div>
+        ) : <WizardStep step={step} wizard={wizard} actions={actions} />}
         {step.key === 'states' && wizard.template ? <div className="ng-actions"><GameButton variant="primary" shortcut="Enter" onClick={actions.next}>Dalje</GameButton></div> : null}
       </div>
       <footer className="mm-footer">
         <span>Nova igra</span>
         <span className="mm-hints">{usesMenuKeys ? '↑ ↓ izbor · Enter dalje · Esc nazad' : 'Enter dalje · Esc nazad'}</span>
       </footer>
-    </div>
+    </StyleScope>
+  );
+}
+
+function WizardStep({ step, wizard, actions }) {
+  return (
+    <>
+      {step.key === 'mode' ? <GameModePicker mode={wizard.mode} onChoose={(mode) => actions.setMode(mode, { advance: true })} onBack={actions.back} /> : null}
+      {step.key === 'map' ? <WizardMapStep selectedId={wizard.template?.id} openingId={wizard.openingId} onChoose={(mapId) => actions.selectMap(mapId, { advance: true })} onBack={actions.back} /> : null}
+      {step.key === 'states' ? (
+        wizard.template ? <WizardStatesStep wizard={wizard} actions={actions} /> : <LoadingState message="Učitavanje scenarija…" />
+      ) : null}
+      {step.key === 'briefing' ? <WizardBriefingStep wizard={wizard} actions={actions} /> : null}
+    </>
   );
 }
 

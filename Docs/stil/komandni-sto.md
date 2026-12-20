@@ -229,6 +229,12 @@ Arhiva na lijevoj ploči nosi pretragu, filtere, broj rezultata i otvoreno izdan
 Desno su komande prelaza između izdanja i novinski papir koji se pomjera nezavisno od arhive.
 Tekst članka zadržava novinski slog i isti kontrast u obje palete. Tastatura prelazi direktno u čitač i nazad u arhivu.
 
+### Ulaz u igru
+
+Početni meni koristi kartu scenarija kao glavni vizuelni kadar. Brifing nastavka prikazuje partiju i poznatu ulogu.
+U Biblioteci karta pripada izabranom redu. U čekaonici lijevo stoji stanje prisustva, desno adresa i način dolaska
+drugog igrača. Spremnost za potez pokazuje se u samoj partiji.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).

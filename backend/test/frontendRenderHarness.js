@@ -18,7 +18,7 @@ function loadFrontendModule(filename) {
   cache.set(absolute, module);
   const source = fs.readFileSync(absolute, 'utf8');
   const code = transformSync(source, {
-    loader: absolute.endsWith('.jsx') ? 'jsx' : 'js', format: 'cjs', jsx: 'automatic', define: { 'import.meta.env': '{}', 'import.meta.url': '"file:///frontend/src/modul.js"' }
+    loader: absolute.endsWith('.json') ? 'json' : absolute.endsWith('.jsx') ? 'jsx' : 'js', format: 'cjs', jsx: 'automatic', define: { 'import.meta.env': '{}', 'import.meta.url': '"file:///frontend/src/modul.js"' }
   }).code;
   const localRequire = (specifier) => {
     if (!specifier.startsWith('.')) return requireFrontend(specifier);

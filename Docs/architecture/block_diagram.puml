@@ -4278,4 +4278,14 @@ ChronicleDesk1308 --> ChronicleAtlas1081 : iste adrese i upiti arhive
 ChronicleDesk1308 --> ChronicleRegister1308 : aktivni filteri, izbor
 ChronicleDesk1308 --> ChronicleReader1308 : izdanje i redoslijed
 
+' REQ-SW-1309: ulaz u igru (#640)
+component "Početni meni / početna karta scenarija" as EntryMenu1309
+component "Biblioteka partija / registar i pregled" as EntryLibrary1309
+component "Čekaonica / prisustvo i LAN uputstvo" as EntryLobby1309
+EntryMenu1309 --> MapsUi578 : postojeća karta scenarija
+EntryMenu1309 --> NewGame579 : SP / MP
+EntryMenu1309 --> EntryLibrary1309 : sačuvane partije
+EntryLibrary1309 --> Gate962 : postojeće rute i uloge
+EntryLobby1309 --> Lobby617 : postojeće potvrde prisustva
+
 @enduml
