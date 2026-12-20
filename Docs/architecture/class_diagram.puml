@@ -14681,4 +14681,17 @@ class ArmyDeskNavigation {
 }
 ArmyRegistryDesk --> ArmyDeskNavigation : detalj i povratak
 
+class WarRegistryDesk642 <<React>>
+class PeaceNegotiationPanel642 <<React>> {
+  +pregovor iz adrese
+  +tekući uslovi i rok
+}
+class WarDeskUi642 <<module>> {
+  +resolveWarDetailTab()
+  +resolveArmyBattleReturn()
+}
+WarRegistryDesk642 --> WarDeskUi642
+WarDetailHeader --> WarDeskUi642
+SimulationWarDetailView --> PeaceNegotiationPanel642
+
 @enduml

@@ -193,6 +193,12 @@ pripadnost i stanje su uz ime. Nad rasporedom i inventarom stoji putanja do izab
 Dijagram i detalj imaju vlastito pomjeranje. Prošireni dijagram privremeno oslobađa prostor sa strane.
 U niskom prozoru raspored zadržava radnu visinu, a pomjera se unutar sadržaja kartice.
 
+### Ratovi i bitke
+
+U registru su aktivni ratovi, pregovori i arhiva odvojeni. Izabrani predmet ima strane, stanje i direktnu radnju.
+Odluke bitke i uslovi tekuće ponude su iznad toka rundi. Završeni dokumenti se otvaraju iz arhive.
+Povratak iz bitke koristi kameru mape ili prikaz vojske iz kojeg je bitka otvorena.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).

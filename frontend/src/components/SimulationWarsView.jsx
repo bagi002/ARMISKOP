@@ -1,3 +1,5 @@
+import WarRegistryDesk from './war/WarRegistryDesk';
+import { WAR_SORT_OPTIONS } from '../utils/warDeskUi';
 import BattleRulesPanel from './BattleRulesPanel';
 import WarCard from './WarCard';
 import WarEditorModal from './WarEditorModal';
@@ -7,21 +9,10 @@ import { buildWarHubTabs, summarizeWarHub } from '../utils/warHubUi';
 import { describeEmptyWarList, resolveWarListHeading } from '../utils/warScreenUi';
 import { EmptyState, GameButton, GamePanel, GameTabs, ScopeSwitch } from './ui';
 
-const sortOptions = [
-  { value: 'start:desc', label: 'Najnoviji početak' },
-  { value: 'start:asc', label: 'Najstariji početak' },
-  { value: 'name:asc', label: 'Naziv A–Z' },
-  { value: 'name:desc', label: 'Naziv Z–A' },
-  { value: 'duration:desc', label: 'Najduže trajanje' },
-  { value: 'participants:desc', label: 'Najviše učesnika' },
-  { value: 'battles:desc', label: 'Najviše bitaka' },
-  { value: 'losses:desc', label: 'Najveći gubici' }
-];
-
 // Spisak ratova u varijanti Štab (REQ-SW-590, REQ-SW-610, REQ-SW-958): naslov bez imena partije (ono je u HUD-u),
 // sažetak, filter statusa Aktivni / Mir u toku / Istorija sa brojem (?tab=, i /wars?tab=peace sa Središta),
 // u SP/MP i Svi / Moji, pretraga i redoslijed, kartice ratova u glavnom panelu i pravila bitaka ispod.
-function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars, playerId = null, controls, modal, actions }) {
+function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars, playerId = null, desk = false, controls, modal, actions }) {
   const { simulation, metrics, participantOptions } = snapshot;
   const hub = summarizeWarHub(scopedWars);
   const mine = controls.mineOnly;
@@ -30,6 +21,24 @@ function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars,
   const empty = describeEmptyWarList({ activeTab: controls.activeTab, searchTerm: controls.searchTerm, mineOnly: mine, canCreateWar });
   const mineCount = scopedWars.filter((war) => war.isMine).length;
   const createAction = <GameButton variant="primary" onClick={actions.openCreate} disabled={!canCreateWar}>Kreiraj rat</GameButton>;
+
+  const editor = (
+      <WarEditorModal
+        isOpen={modal.isOpen}
+        participantOptions={participantOptions}
+        isSaving={modal.isSaving}
+        errorMessage={modal.error}
+        onClose={actions.closeCreate}
+        onSubmit={actions.createWar}
+      />
+  );
+  if (desk) return (
+    <>
+      <WarRegistryDesk snapshot={snapshot} scopedWars={scopedWars} visibleWars={visibleWars} controls={controls} actions={actions}
+        playerId={playerId} title={heading.title} empty={empty} createAction={createAction} />
+      {editor}
+    </>
+  );
 
   return (
     <div className="war-list-page" data-tour="page-wars">
@@ -67,7 +76,7 @@ function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars,
             onChange={(event) => actions.setSearchTerm(event.target.value)} placeholder="Naziv rata, strane ili učesnika" />
           <select className="dossier-select" aria-label="Redoslijed" value={`${controls.sortKey}:${controls.sortDirection}`}
             onChange={(event) => actions.setSort(event.target.value)}>
-            {sortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            {WAR_SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </div>
         {visibleWars.length ? (
@@ -82,14 +91,7 @@ function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars,
 
       <BattleRulesPanel simulationId={simulation.id} />
 
-      <WarEditorModal
-        isOpen={modal.isOpen}
-        participantOptions={participantOptions}
-        isSaving={modal.isSaving}
-        errorMessage={modal.error}
-        onClose={actions.closeCreate}
-        onSubmit={actions.createWar}
-      />
+      {editor}
     </div>
   );
 }

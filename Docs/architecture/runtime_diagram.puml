@@ -7212,4 +7212,18 @@ else tuđa vidljiva vojska
   Registry637 --> Player637 : samo pregled reda
 end
 
+newpage Ratovi, bitke i pregovori (#642, REQ-SW-1303)
+actor "Igrač" as Player642
+participant "Registar" as WarRegister642
+participant "Rat" as War642
+participant "Bitka" as Battle642
+participant "Mapa ili vojska" as Origin642
+Player642 -> WarRegister642 : bira aktivni, pregovore ili arhivu
+WarRegister642 -> War642 : rat i sačuvani kontekst registra
+War642 --> Player642 : odluka, završeni dokument ili prikaz za posmatrača
+Player642 -> Origin642 : otvara tačno izabranu bitku
+Origin642 -> Battle642 : ID rata i bitke + kontekst
+Battle642 -> War642 : ponuda mira za taj rat
+Battle642 -> Origin642 : izabrani čvor ili kamera i izbor
+
 @enduml

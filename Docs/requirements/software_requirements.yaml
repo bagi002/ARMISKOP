@@ -17624,6 +17624,7 @@
     dijakritike (zajedničke oznake u shared/ i tekst sa servera se ne mijenjaju). Pravila obračuna, mira i bitaka,
     API, rute, prečice, data-tour cilj page-wars i ovlašćenja SP/MP/GM se ne mijenjaju. Logika prikaza:
     utils/warScreenUi.js; stil styles/war-command.css.
+    Komandni sto razdvaja aktivne predmete i završene dokumente po REQ-SW-1303.
 
 - id: REQ-SW-959
   name: Glavni meni, podešavanja i pregled posljednje partije u Atlasu
@@ -18846,3 +18847,16 @@
     čvor nije dostupan. Raspored i inventar dijele putanju izabrane jedinice, a prikaz se može proširiti
     za širok dijagram. Važeći čvor, filter inventara i put povratka ostaju pri prelasku kartica.
     Stari URL-ovi, odabir s mape, dozvole i radnje zadržavaju ponašanje po REQ-SW-493 i REQ-SW-957.
+
+- id: REQ-SW-1303
+  name: Ratovi, bitke, mirovni pregovori i arhiva na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #642. Registar pokazuje strane, status i dostupnu radnju, s odvojenim aktivnim ratovima,
+    mirovnim pregovorima i arhivom. Detalj rata razdvaja aktivne i završene bitke, pregovore i potpisane
+    dokumente. Pregovor pokazuje tekuće uslove, ko odgovara, rok i postojeće radnje prije istorije rundi.
+    U bitki su dostupne odluke strane uz odnos snaga. Završen rat i bitka otvaraju dokument za čitanje.
+    Adresa nosi izabrani rat, bitku, pregovor ili potpisani sporazum i odgovarajući prikaz. Ulaz s mape čuva
+    selekciju i kameru. Svaka aktivna bitka vojske ima direktan ulaz i povratak u odabrani čvor ili opseg
+    registra. Vidljivost, dozvole i potvrde koriste postojeća pravila REQ-SW-609, REQ-SW-610 i REQ-SW-627.

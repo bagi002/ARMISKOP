@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { resolveWarDetailTab } from '../utils/warDeskUi';
 import { answerPeaceNegotiation, proposeUprisingMediation } from '../api/simulationPeaceNegotiationApi';
 import {
   addSimulationWarParticipants,
@@ -10,11 +12,17 @@ import { announceProposal } from '../utils/multiplayerSeat';
 
 const closedModalState = { name: null, error: '', conflictCode: null };
 
-function useSimulationWarDetails(simulationId, warId) {
+function useSimulationWarDetails(simulationId, warId, { usesSeats, desk }) {
   const [detail, setDetail] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState('overview');
+  const [params, setParams] = useSearchParams();
+  const activeTab = resolveWarDetailTab(params.get('tab'), { usesSeats, completed: desk && detail?.war?.status === 'completed' });
+  const setActiveTab = useCallback((tab) => setParams((current) => {
+    const next = new URLSearchParams(current);
+    next.set('tab', tab);
+    return next;
+  }, { replace: true }), [setParams]);
   const [modal, setModal] = useState(closedModalState);
   const [isSaving, setIsSaving] = useState(false);
   // Pregovori o miru (REQ-SW-609): nova ponuda ili kontra-ponuda osvjezava tab "Pregovori".
@@ -68,7 +76,7 @@ function useSimulationWarDetails(simulationId, warId) {
     } finally {
       setIsSaving(false);
     }
-  }, []);
+  }, [setActiveTab]);
 
   const actions = {
     reload: loadDetail,

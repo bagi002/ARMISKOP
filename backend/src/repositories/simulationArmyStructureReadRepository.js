@@ -46,7 +46,7 @@ function resolveArmyTotalsFromStacks(stacks) {
 async function listActiveArmyEngagementRows(simulationId, armyId) {
   return all(
     `
-      SELECT e.group_id, e.battle_id, b.name AS battle_name
+      SELECT e.group_id, e.battle_id, b.war_id, b.name AS battle_name
       FROM simulation_battle_engagements e
       INNER JOIN simulation_battles b ON b.id = e.battle_id
       WHERE e.simulation_id = ? AND e.army_id = ? AND e.status = 'active' AND e.group_id IS NOT NULL;
