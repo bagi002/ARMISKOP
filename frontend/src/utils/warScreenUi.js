@@ -1,3 +1,4 @@
+import { resolveHeadquartersReturn } from './headquartersReturnUi.js';
 import { resolveMapReturnPath } from './mapReturnContext.js';
 import { resolveDirectoryReturnPath, RETURN_PARAM, withReturnPath } from './cityReturnPath.js';
 import { formatPoints, formatTerritory, formatWarDate, formatWarDuration } from './simulationWarsUi.js';
@@ -52,7 +53,8 @@ function resolveWarMapLink(searchParams, simulationId) {
 // Putanja: spisak ratova › rat › bitka; zadnja karika je trenutni ekran (bez linka).
 function buildWarCrumbs(simulationId, war, battle = null, searchParams = null) {
   const from = searchParams && resolveDirectoryReturnPath(searchParams, simulationId, 'wars');
-  const crumbs = [{ key: 'wars', label: 'Ratovi i bitke', to: from ?? `/simulations/${simulationId}/wars` }];
+  const home = resolveHeadquartersReturn(searchParams, simulationId);
+  const crumbs = [{ key: 'wars', label: home ? 'Središte' : 'Ratovi i bitke', to: home ?? from ?? `/simulations/${simulationId}/wars` }];
   if (!war) return crumbs;
   crumbs.push({ key: 'war', label: war.name, to: battle ? carryMapReturn(`/simulations/${simulationId}/wars/${war.id}`, searchParams) : null });
   if (battle) crumbs.push({ key: 'battle', label: battle.name, to: null });

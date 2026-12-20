@@ -14526,4 +14526,22 @@ GeneralFormationGarrison690 --> GeneralFormationSectors690
 GeneralFormationSectors690 --> ZoneGrowth1246 : jedan seed po formaciji
 GeneralMoveFightPlanner393 --> GeneralWarRearDeploy690 : rat, jedinice van fronta
 GeneralWarRearDeploy690 --> GeneralPeacePlanner811
+
+' REQ-SW-1293: Središte Komandnog stola (#630)
+class HeadquartersDesk630 <<React>>
+class HeadquartersDecisionQueue630 <<React>>
+class HeadquartersDecisionUi630 <<module>> {
+  +buildHeadquartersDecisions(groups, turnNumber, location)
+}
+class HeadquartersReturnUi630 <<module>> {
+  +headquartersReturnHref(location, key)
+  +resolveHeadquartersReturn(searchParams, simulationId)
+}
+PlayerHeadquarters954 --> HeadquartersDesk630 : aktivan modul headquarters
+HeadquartersDesk630 --> HeadquartersDecisionQueue630
+HeadquartersDesk630 --> StateMiniMap954 : ista mapa i vidljivost
+HeadquartersDecisionQueue630 --> HeadquartersReturnUi630 : ključ stavke
+HeadquartersDesk630 --> HeadquartersDecisionUi630 : red po roku
+HeadquartersDecisionUi630 --> HeadquartersReturnUi630 : povratna adresa
+
 @enduml

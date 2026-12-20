@@ -111,7 +111,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 
 | Ekran | Raspored |
 | --- | --- |
-| Središte | mapa preko cijelog ekrana, desno ploča od 428 px sa odlukama po roku, dolje vijesti od prošlog poteza |
+| Središte | mapa partije u glavnoj radnoj površini, desno ploča do 428 px sa odlukama po roku, dolje vijesti od prošlog poteza i ulaz u Hroniku |
 | Odnosi | stalna traka odredišta, registar država lijevo i dosije desno |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
 | Sunarodnici | rad po zadatku, uključujući registar vlada i njihovo finansiranje te grad i obračun ulaganja prije potvrde |

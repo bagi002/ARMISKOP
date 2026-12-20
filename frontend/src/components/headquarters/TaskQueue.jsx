@@ -7,10 +7,10 @@ import { GameButton, GamePanel, ViewState } from '../ui';
 import PanelHead from './PanelHead';
 
 // Stavka vodi na stranicu (`to`) ili otvara dosije u ljusci (`action`).
-function TaskTarget({ to, action, onOpenInbox, className, children, ...rest }) {
+export function TaskTarget({ to, action, onOpenInbox, className, children, ...rest }) {
   if (to) return <Link className={className} to={to} {...rest}>{children}</Link>;
   const open = () => {
-    if (action.type === 'inbox') onOpenInbox();
+    if (action.type === 'inbox') onOpenInbox(action.id);
     else if (action.type === 'inbound-mail') requestOpenInboundMail(action.id ?? null);
     else if (action.id) requestOpenDecision(action.id);
     else requestOpenDispatch();
@@ -60,7 +60,7 @@ function TaskQueue({ summary, groups, isLoading, error, onRetry, hasStates = tru
   return (
     <GamePanel main className={`hq-tasks${showState ? ' has-states' : ''}`} data-tour={TOUR.hqMyState}>
       <PanelHead title="Za ovaj potez" note={summary && awaiting ? `čeka odgovor: ${awaiting}` : null}
-        action={hasProposals ? <GameButton size="small" variant="ghost" onClick={onOpenInbox}>Svi predlozi</GameButton> : null} />
+        action={hasProposals ? <GameButton size="small" variant="ghost" onClick={() => onOpenInbox()}>Svi predlozi</GameButton> : null} />
       <ViewState isLoading={isLoading} error={error} hasData={Boolean(summary)} isEmpty={!groups.length} onRetry={onRetry}
         errorTitle="Odluke i ponude nisu učitane" loadingMessage="Učitavanje odluka i ponuda…" empty={nothing}>
         {() => (

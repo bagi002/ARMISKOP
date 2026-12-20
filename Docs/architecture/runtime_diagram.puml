@@ -7049,4 +7049,23 @@ else rat sa frontom
   Rear690 --> Move690 : garrison, razlog "teritorijalni raspored u ratu"
   Move690 -> Idle690 : visak bez garnizona: hold ili povratak
 end
+
+newpage Središte Komandnog stola (#630, REQ-SW-1293)
+actor "Igrač SP ili MP" as Player630
+participant "Središte" as Home630
+participant "Postojeći sažeci" as Data630
+participant "Dosije predmeta" as Detail630
+Player630 -> Home630 : ulaz u partiju
+Home630 -> Data630 : zadaci, mapa i posljednje izdanje
+Data630 --> Home630 : rokovi i poznati podaci
+Home630 --> Player630 : mapa, odluke po roku, vijesti
+Player630 -> Home630 : otvori tačan predmet
+Home630 -> Detail630 : postojeći dosije s povratom na red
+Player630 -> Detail630 : Nazad u Središte
+Detail630 --> Home630 : adresa i ključ reda
+Home630 --> Player630 : fokus vraćen na predmet ili na naslov
+opt izgubljena veza ili osvježavanje nije uspjelo
+  Home630 --> Player630 : zadržava zadnji prikaz i označava zastarjelo stanje
+end
+
 @enduml

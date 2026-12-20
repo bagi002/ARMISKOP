@@ -1,3 +1,5 @@
+import { HQ_DECISION_PARAM } from './headquartersReturnUi.js';
+
 const RETURN_ORIGIN = 'https://armiskop.invalid';
 
 function ministryReturnPath(searchParams, simulationId) {
@@ -22,7 +24,7 @@ function dossierReturnLabel(path) {
   const [, , , section] = path.split(/[?#]/, 1)[0].split('/');
   if (section === 'diplomacy') return 'Nazad na diplomatiju';
   if (section === 'states') return 'Nazad na registar';
-  return 'Nazad na poštu';
+  return new URL(path, RETURN_ORIGIN).searchParams.has(HQ_DECISION_PARAM) ? 'Nazad u Središte' : 'Nazad na poštu';
 }
 
 function ministryStateHref(simulationId, stateId, owned, returnTo) {

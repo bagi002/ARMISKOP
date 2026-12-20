@@ -9,6 +9,7 @@ import { buildOtherStates, buildTaskGroups } from '../../utils/headquartersTasks
 import { splitProposals } from '../../utils/multiplayerOwnershipUi';
 import ConfederationSpend from './ConfederationSpend';
 import DispatchFeed from './DispatchFeed';
+import HeadquartersDesk from './HeadquartersDesk';
 import InboundMailQueue from './InboundMailQueue';
 import MapPreview from './MapPreview';
 import ModeGuide from './ModeGuide';
@@ -23,7 +24,7 @@ function findMapState(states, stateId) {
 
 // Srediste igraca u SP i MP (REQ-SW-602, REQ-SW-954): drzava kao naslov, lijevo zadaci i vijesti, desno karta.
 // Red zadataka se ucitava prvi; karta i budzet poslije obracuna su veci zahtjevi i cekaju njega.
-function PlayerHeadquarters({ simulation, simulationId, chronicle }) {
+function PlayerHeadquarters({ simulation, simulationId, chronicle, desk = false }) {
   const { pathname } = useLocation();
   const multiplayer = useMultiplayer();
   const { player, players, ownedStates, status } = multiplayer;
@@ -39,25 +40,42 @@ function PlayerHeadquarters({ simulation, simulationId, chronicle }) {
   });
   const state = useMemo(() => findMapState(simulation.states, activeState?.id), [activeState?.id, simulation.states]);
 
+  const heading = (
+    <StateHeading title={activeState?.name ?? player.name} color={state?.color} settlement={settlement}
+      otherStates={buildOtherStates({ ownedStates, activeState, groups, states: simulation.states, simulationId })}
+      economyTo={activeState ? `/simulations/${simulationId}/states/${activeState.id}?tab=economy` : null} />
+  );
+  const queue = {
+    summary, groups, isLoading: summaryLoading || !isSettled, error: summaryError, onRetry: reloadSummary,
+    hasStates: Boolean(activeState), showState: (ownedStates?.length ?? 0) > 1,
+    hasProposals: Boolean(status?.proposals?.length),
+    onOpenInbox: (id) => multiplayer.setInboxOpen(true, id)
+  };
+  const turnNumber = status?.turnNumber ?? simulation.turnNumber;
+  const stale = Boolean(multiplayer.connectionError || multiplayer.turnChanged || summaryError);
+
   return (
     <>
-      <StateHeading title={activeState?.name ?? player.name} color={state?.color} settlement={settlement}
-        otherStates={buildOtherStates({ ownedStates, activeState, groups, states: simulation.states, simulationId })}
-        economyTo={activeState ? `/simulations/${simulationId}/states/${activeState.id}?tab=economy` : null} />
-      <div className="hq-columns">
-        <div className="hq-column">
-          <TaskQueue summary={summary} groups={groups} isLoading={summaryLoading || !isSettled} error={summaryError} onRetry={reloadSummary}
-            hasStates={Boolean(activeState)} showState={(ownedStates?.length ?? 0) > 1}
-            hasProposals={Boolean(status?.proposals?.length)} onOpenInbox={() => multiplayer.setInboxOpen(true)} />
-          <DispatchFeed chronicle={chronicle} simulationId={simulationId} />
-        </div>
-        <div className="hq-column">
-          <MapPreview simulationId={simulationId} state={state} preview={preview} />
-          <ConfederationSpend notices={summary?.parentConfederations} simulationId={simulationId} />
-        </div>
-      </div>
-      <ModeGuide mode={simulation.mode} />
-      <InboundMailQueue simulationId={simulationId} summary={summary} turnNumber={status?.turnNumber ?? simulation.turnNumber} />
+      {desk ? (
+        <HeadquartersDesk {...queue} heading={heading} simulationId={simulationId} mode={simulation.mode}
+          turnNumber={turnNumber} stale={stale} state={state} preview={preview} chronicle={chronicle} />
+      ) : (
+        <>
+          {heading}
+          <div className="hq-columns">
+            <div className="hq-column">
+              <TaskQueue {...queue} />
+              <DispatchFeed chronicle={chronicle} simulationId={simulationId} />
+            </div>
+            <div className="hq-column">
+              <MapPreview simulationId={simulationId} state={state} preview={preview} />
+              <ConfederationSpend notices={summary?.parentConfederations} simulationId={simulationId} />
+            </div>
+          </div>
+          <ModeGuide mode={simulation.mode} />
+        </>
+      )}
+      <InboundMailQueue simulationId={simulationId} summary={summary} turnNumber={turnNumber} />
     </>
   );
 }
