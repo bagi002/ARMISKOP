@@ -11,6 +11,7 @@ function resolveFactoryStatus(factory) {
   return { tone, label: STATUS_LABEL_BY_TONE[tone] };
 }
 
+// Nezaposlenost grada stoji uz fabrike, jer slobodni radnici popunjavaju nova radna mjesta (REQ-SW-1324).
 function summarizeCityFactories(city) {
   const atRisk = city.factories.filter((factory) => resolveFactoryTone(factory) !== 'good').length;
   const levelTotal = city.factories.reduce((sum, factory) => sum + factory.level, 0);
@@ -22,7 +23,9 @@ function summarizeCityFactories(city) {
     staffingPercent: city.jobCapacity > 0 ? Math.min(100, (city.employed / city.jobCapacity) * 100) : 0,
     income: city.projectedFactoryIncome,
     xpDecay: city.factoryXpDecay,
-    atRisk
+    atRisk,
+    unemployed: Math.max(Number(city.unemployed ?? 0), 0),
+    unemploymentPercent: Number(city.unemploymentPercent ?? 0)
   };
 }
 

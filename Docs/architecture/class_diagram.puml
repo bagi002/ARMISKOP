@@ -5051,7 +5051,9 @@ class SimulationCityRepositoryFactoryNames <<repository>> {
 class CityFactoryPanelUi {
   +resolveFactoryStatus(factory) / summarizeCityFactories(city)
 }
-class CityFactoriesSummary
+class CityFactoriesSummary {
+  Nezaposlenost u gradu (unemploymentPercent, unemployed; REQ-SW-1324) | Prosjecan nivo | Zaposleni | Profit | XP
+}
 class CityFactoryBuildRow
 class FactoryNameEditor {
   -draftName
