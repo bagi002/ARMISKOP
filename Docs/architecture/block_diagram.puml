@@ -4286,6 +4286,9 @@ EntryMenu1309 --> MapsUi578 : postojeća karta scenarija
 EntryMenu1309 --> NewGame579 : SP / MP
 EntryMenu1309 --> EntryLibrary1309 : sačuvane partije
 EntryLibrary1309 --> Gate962 : postojeće rute i uloge
+component "Stanje učitavanja partije i Središta (#739)" as EntryLoading739
+Gate962 --> EntryLoading739 : čitanje partije ili zauzimanje mjesta
+EntryLibrary1309 --> EntryLoading739 : ili ulaz na sačuvanu adresu
 EntryLobby1309 --> Lobby617 : postojeće potvrde prisustva
 
 ' Povratak u registre i sistemsko smanjeno kretanje (#736)

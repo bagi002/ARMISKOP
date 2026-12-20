@@ -62,8 +62,8 @@ function LoadGameScreen({ onBack, desk = false }) {
   const hasData = Boolean(simulations);
   return (
     <>
-      <LibraryLayout id="mm-load-title" title={desk ? 'Biblioteka partija' : 'Učitaj partiju'} onBack={onBack}
-        intro={desk ? 'Posljednje igrane su na vrhu.' : 'SP, MP i sačuvane GM partije. Posljednje igrane su na vrhu.'}
+      <LibraryLayout id="mm-load-title" title={desk ? 'Biblioteka partija' : 'Učitaj partiju'} onBack={onBack} desk={desk}
+        intro={desk ? undefined : 'SP, MP i sačuvane GM partije. Posljednje igrane su na vrhu.'}
         isEmpty={hasData && !allItems.length && !pendingDelete} detailLabel="Izabrana partija"
         list={(
           <>

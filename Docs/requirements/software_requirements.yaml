@@ -18715,6 +18715,7 @@
     jezera i čitljive oznake naselja, a magla zaklanja sadržaj izvan vidokruga. Bez teritorije se kadar prilagođava
     cijeloj mapi uz istu vidljivost. Dugme Mapa otvara puni prikaz. Ispod mape je pregled izdanja Hronike sa
     istaknutom glavnom viješću, kraćim naslovima i vezom na tačno izdanje.
+    Učitavanje i greška Središta zadržavaju okvir i boje Komandnog stola (#739).
     Za 1920 × 1080 pri 100% i 1366 × 768 ploča prikazuje prvu odluku, rok, poznatu posljedicu i radnju u prvom
     prikazu. Ostali redovi se pomjeraju unutar ploče. Odgovori su ispred informacija, sa najbližim rokom na vrhu.
     Rok ovog ili sljedećeg poteza dodatno je označen tekstom. Nepoznat rok se navodi kao nenaveden.
@@ -18956,7 +18957,9 @@
     Issue #640. Početni meni prikazuje početnu kartu scenarija iz kataloga. Nastavak prikazuje partiju i igrača
     kad je poznat. Nova igra odvaja Samostalnu i Mrežnu igru, izbor scenarija i država te brifing. GM partije
     ostaju dostupne za učitavanje iz Biblioteke, a stvaranje GM partija prati postojeća ograničenja.
-    Biblioteka ima registar s pretragom i pregled u kojem su mapa, uloga i radnja nastavka. Čekaonica razdvaja
+    Biblioteka drži pretragu i spisak na lijevoj ploči. Desno su stalno zaglavlje s nazivom izabrane partije i nastavkom,
+    velika početna karta scenarija te podaci o ulozi i potezu. Kad se podaci partije još učitavaju, ulaz u istom stilu
+    prikazuje trenutnu fazu, a pri grešci ostavlja ponovni pokušaj i povratak u Biblioteku (#739). Čekaonica razdvaja
     prisustvo igrača i uputstvo za direktni LAN ulaz. Prekid veze i ponovno spajanje koriste postojeću provjeru
     prisustva. Pravila iz REQ-SW-959, REQ-SW-960, REQ-SW-961, REQ-SW-962 i REQ-SW-1188 i dalje važe.
 

@@ -14764,6 +14764,15 @@ HomePage --> MenuScenarioMap1309 : naziv mape sačuvane partije
 MenuScenarioMap1309 --> MapPreview578 : zahtjev za šablon / raspored
 LobbyJoinPanel1309 --> PartyEntryUi962 : direktna adresa partije
 PartyEntryFrame962 --> LobbyJoinPanel1309 : uputstvo za ulazak
+class EntryLoadingStatus739 <<React>> {
+  +message
+}
+class SavedGameDeskDetail739 <<React>> {
+  +zaglavlje partije i radnja nastavka
+  +početna karta i uloga
+}
+PartyEntryFrame962 --> EntryLoadingStatus739
+HomePage --> SavedGameDeskDetail739
 
 ' REQ-SW-1310: odabir prikaza koraka i fokus pauze
 class TutorialPresentation1310 <<module>> {

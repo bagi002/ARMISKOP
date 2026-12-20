@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom';
+import EntryLoadingStatus from '../components/home/EntryLoadingStatus';
 import StyleScope from '../components/komanda/StyleScope';
 import useUiModule from '../hooks/useUiModule';
 import { usePublishDeskShell } from '../hooks/useShellStyle';
@@ -22,11 +23,15 @@ function SimulationHomePage() {
 
   if (!simulation && error) {
     return (
-      <ErrorState title="Partija nije učitana" message={error} onRetry={reload} isRetrying={isLoading}
-        action={<GameButton variant="ghost" to="/simulations">Učitaj drugu partiju</GameButton>} />
+      <StyleScope active={desk} className={desk ? 'ks-pending' : undefined}>
+        <ErrorState title="Partija nije učitana" message={error} onRetry={reload} isRetrying={isLoading}
+          action={<GameButton variant="ghost" to="/simulations">Učitaj drugu partiju</GameButton>} />
+      </StyleScope>
     );
   }
-  if (!simulation) return <LoadingState message="Učitavanje središta…" />;
+  if (!simulation) return desk ? (
+    <StyleScope className="ks-pending"><EntryLoadingStatus message="Učitavanje Središta…" /></StyleScope>
+  ) : <LoadingState message="Učitavanje središta…" />;
 
   const Headquarters = usesSeats && player ? PlayerHeadquarters : GmHeadquarters;
   return (

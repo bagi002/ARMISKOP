@@ -40,7 +40,7 @@ function Entry({ id }) {
   return h(MultiplayerProvider, { simulationId: id }, h(Gate, null, h('main', { id: 'gs-content', tabIndex: -1 }, 'Otvorena partija', h(Link, { to: '/simulations' }, 'Nazad u Biblioteku'))));
 }
 
-async function open(t, path = '/', { simulations = [mp, sp, gm], last = null, seat = null, lobby = { result: present([1]) } } = {}) {
+async function open(t, path = '/', { simulations = [mp, sp, gm], last = null, seat = null, readOwnership, lobby = { result: present([1]) } } = {}) {
   const before = globalThis.fetch;
   let liveView;
   const claims = new Set();
@@ -49,6 +49,7 @@ async function open(t, path = '/', { simulations = [mp, sp, gm], last = null, se
   if (seat) localStorage.setItem('armiskop.multiplayer.seat.642', String(seat));
   globalThis.fetch = async (url, request = {}) => {
     const part = new URL(url).pathname.slice(4);
+    if (part === '/simulations/643' && readOwnership) return readOwnership();
     if (part.endsWith('/lobby') && lobby.error) return new Response(JSON.stringify({ message: 'Prekinuta veza' }), { status: 503 });
     if (part.endsWith('/claim')) {
       const id = Number(part.split('/').at(-2));
@@ -102,8 +103,29 @@ test('stara GM partija ostaje otvoriva iz Biblioteke i preko direktne adrese', a
   assert.match(view.container.querySelector('.mm-home-briefing').textContent, /GM partija/);
   await click(findButton(view.container, 'Biblioteka partija'));
   assert.match(view.container.querySelector('.mm-library-detail').textContent, /Game master · sve države/);
-  await click(findButton(view.container, 'Uđi u partiju'));
+  assert.ok(view.container.querySelector('.ks-saved-game-body').querySelector('.mm-library-preview'));
+  await click(findButton(view.container.querySelector('.ks-saved-game-head'), 'Uđi u partiju'));
   assert.equal(view.location.pathname, '/simulations/643');
+  assert.match(view.container.textContent, /Otvorena partija/);
+});
+
+test('učitavanje partije, greška i ponovni pokušaj ostaju na Komandnom stolu', async (t) => {
+  let answer;
+  const first = new Promise((resolve) => { answer = resolve; });
+  let reads = 0;
+  const readOwnership = async () => reads++ === 0 ? first : new Response(JSON.stringify({ data: { ...gm, states } }));
+  const { view } = await open(t, '/simulations/643', { readOwnership });
+  const screen = view.container.querySelector('[data-ui-style="komanda"]');
+  const loading = screen.querySelector('.ks-entry-loading');
+  assert.equal(loading.querySelector('[role="status"]').textContent, 'Učitavanje partije…');
+  assert.equal(findButton(loading, 'Učitaj drugu partiju').getAttribute('href'), '/simulations');
+  assert.doesNotMatch(screen.textContent, /Otvorena partija/);
+
+  await React.act(async () => answer(new Response(JSON.stringify({ message: 'Podaci nisu dostupni' }), { status: 503 })));
+  const error = view.container.querySelector('[data-ui-style="komanda"]').querySelector('[role="alert"]');
+  assert.match(error.textContent, /Podaci nisu dostupni/);
+  assert.equal(findButton(error, 'Učitaj drugu partiju').getAttribute('href'), '/simulations');
+  await click(findButton(error, 'Pokušaj ponovo'));
   assert.match(view.container.textContent, /Otvorena partija/);
 });
 
