@@ -3926,6 +3926,7 @@ else bez ?map=
   Wizard579 -> Wizard579 : comingSoon -> isti prikaz kartice i trake kao u katalogu
 end
 Player579 -> Wizard579 : Drzave: KF ili republika (sN / sNmM) ili drzava u SP/MP (REQ-SW-612)
+note over Wizard579 : REQ-SW-1319: poslije mirnog raspuštanja KF (mergeConfederationIntoMember, negotiated)\nofferDissolutionChoice: igrač vodi nasljednika (ili najveću slobodnu bivšu članicu);\nsummary.dissolutionChoice -> DissolutionChoicePanel -> POST /multiplayer/dissolution-choice\n(stateId: prelazak, ostavljena država -> bootstrapAiState; null: Ostajem); rok 4 poteza
 Wizard579 -> Wizard579 : validateOwnershipControl (isto kao backend)
 Player579 -> Wizard579 : Brifing: ime, godina -> Kreiraj
 Wizard579 -> Wizard579 : potvrdi da je mode dostupan

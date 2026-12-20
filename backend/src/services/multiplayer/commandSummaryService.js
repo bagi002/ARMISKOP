@@ -1,6 +1,7 @@
 import { all } from '../../config/database.js';
 import { listRecentProposals } from '../../repositories/simulationMultiplayerProposalRepository.js';
 import { resolveTakeoverStatus } from '../confederation/confederationTakeoverService.js';
+import { resolveDissolutionChoice } from '../confederation/dissolutionChoiceService.js';
 import { getOpenPendingDecisionsForSimulation } from '../government/pendingDecisionService.js';
 import { countNegotiationsAwaitingPlayer } from '../peace/peaceNegotiationReadService.js';
 import { listParentConfederationSpendNotices } from './parentConfederationSpend.js';
@@ -66,6 +67,7 @@ function emptyCommandSummary(playerId = null) {
     parentConfederations: [],
     incomingMail: [],
     confederationTakeover: { available: false, used: false, confederationStateId: null, members: [] },
+    dissolutionChoice: { available: false, confederationName: null, currentStateIds: [], options: [], expiresTurn: null },
     counts: { incomingOffers: 0, proposalsAwaiting: 0, pendingDecisions: 0, peaceOffers: 0 }
   };
 }
@@ -76,7 +78,7 @@ async function getCommandSummary(simulationId, playerId) {
   }
   const states = await listOwnedStates(simulationId, playerId);
   const stateIds = states.map((state) => state.id);
-  const [wars, incomingOffers, proposalsAwaiting, decisions, peaceOffers, confederationTakeover, parentConfederations, incomingMail] = await Promise.all([
+  const [wars, incomingOffers, proposalsAwaiting, decisions, peaceOffers, confederationTakeover, parentConfederations, incomingMail, dissolutionChoice] = await Promise.all([
     listActiveWars(simulationId, stateIds),
     countIncomingOffers(simulationId, stateIds),
     countProposalsAwaiting(simulationId, playerId),
@@ -84,7 +86,8 @@ async function getCommandSummary(simulationId, playerId) {
     countNegotiationsAwaitingPlayer(simulationId, playerId),
     resolveTakeoverStatus(simulationId, playerId),
     listParentConfederationSpendNotices(simulationId, stateIds),
-    listIncomingMail(simulationId, stateIds)
+    listIncomingMail(simulationId, stateIds),
+    resolveDissolutionChoice(simulationId, playerId)
   ]);
   return {
     playerId: Number(playerId),
@@ -93,6 +96,7 @@ async function getCommandSummary(simulationId, playerId) {
     parentConfederations,
     incomingMail,
     confederationTakeover,
+    dissolutionChoice,
     counts: { incomingOffers, proposalsAwaiting, pendingDecisions: decisions.pending.length, peaceOffers }
   };
 }

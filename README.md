@@ -68,7 +68,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Nova igra (REQ-SW-579, REQ-SW-612): glavni meni -> "Nova igra" vodi kroz ekrane Mod -> Mapa -> Drzave -> Brifing
   (Esc nazad, Enter dalje). Na koraku Drzave biras **konfederaciju** (republike vodi AI), **jednu republiku**
   (KF i ostale AI) ili obicnu drzavu; default u SP je konfederacija. U SP/MP igrac koji vodi KF moze **jednom**
-  u partiji (panel na "Moja drzava") preuzeti AI republiku — KF tada preuzima AI. Partija se pravi samo iz mape
+  u partiji (panel na "Moja drzava") preuzeti AI republiku — KF tada preuzima AI. Kada se KF raspadne na
+  posljednju clanicu, igrac automatski vodi tu clanicu; poslije mirnog raspustanja vodi pravnog nasljednika i
+  4 poteza moze **jednom** preci na drugu bivsu republiku bez igraca ili izabrati „Ostajem“ (REQ-SW-1319,
+  `POST /api/simulations/:id/multiplayer/dissolution-choice`). Partija se pravi samo iz mape
   kataloga. SP/MP dodjeljuju slotove igračima. Nedostupan ili nepoznat `?mode=` vraća na izbor moda uz očuvanje dostupne unaprijed izabrane mape. API: `POST /api/simulations` sa
   `{ name, startYear, mode, mapTemplateId, players, stateControl }` (kljucevi `s0`, `s0m2`, …)
 - GM multiplayer (REQ-SW-581): igraci dijele sve drzave mape; uz ime drzave (tabela, legenda mape, diplomatija) stoji
