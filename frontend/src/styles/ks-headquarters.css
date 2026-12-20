@@ -186,7 +186,8 @@
 .ks-hq .hq-feed-tag { color: var(--ks-tih); }
 @media (min-width: 741px) and (max-height: 590px) {
   .ks-hq { grid-template-rows: minmax(0, 1fr) 80px; gap: 8px; padding-block: 8px; }
-  .ks-hq-queue { gap: 4px; padding: 7px 8px 5px; }
+  .ks-hq-queue { gap: 4px; padding: 7px 8px 5px; overflow: auto; scrollbar-width: thin; }
+  .ks-hq-queue-scroll { flex: none; overflow: visible; }
   .ks-hq-stale { padding-block: 3px; }
   .ks-hq-lead { gap: 4px; padding: 6px 8px; }
   .ks-hq-lead h3 { font-size: 22px; }
