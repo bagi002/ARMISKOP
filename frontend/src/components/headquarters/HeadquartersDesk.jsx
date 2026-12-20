@@ -11,12 +11,12 @@ function HeadquartersDesk({ simulationId, mode, turnNumber, groups, state, previ
   const rows = buildHeadquartersDecisions(groups, turnNumber, { simulationId, search });
   return (
     <>
-      <div className="ks-hq-map">{heading}<MapPreview simulationId={simulationId} state={state} preview={preview} frameWorld /></div>
+      <div className="ks-hq-map">{heading}<MapPreview simulationId={simulationId} state={state} preview={preview} focused /></div>
       <HeadquartersDecisionQueue {...queue} groups={groups} rows={rows}>
         <ConfederationSpend notices={queue.summary?.parentConfederations} simulationId={simulationId} />
         <ModeGuide mode={mode} />
       </HeadquartersDecisionQueue>
-      <DispatchFeed chronicle={chronicle} simulationId={simulationId} />
+      <DispatchFeed chronicle={chronicle} simulationId={simulationId} featured />
     </>
   );
 }

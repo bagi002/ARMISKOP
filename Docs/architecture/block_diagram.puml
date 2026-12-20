@@ -4154,7 +4154,11 @@ component "Red odluka\nHeadquartersDecisionQueue / headquartersDecisionUi" as De
 component "Postojeći dosijei\nOdnosi, rat, depeše, predlozi" as DecisionTarget630
 Headquarters584 --> HeadquartersDesk630 : SP/MP, modul headquarters
 HeadquartersDesk630 --> HeadquartersData584 : posljednji poznati podaci
+component "Kadar izabrane države\nHeadquartersMap" as HeadquartersMap707
+component "Pregled posljednjeg izdanja\nDispatchFeed" as HeadquartersEdition707
 HeadquartersDesk630 --> MapPreview954 : postojeća mapa i vidljivost
+MapPreview954 --> HeadquartersMap707 : fokus, rijeke, jezera i vidljivi gradovi
+HeadquartersDesk630 --> HeadquartersEdition707 : glavna i ostale vijesti
 HeadquartersDesk630 --> DecisionQueue630
 DecisionQueue630 --> DecisionTarget630 : konkretan predmet i povratna adresa
 
