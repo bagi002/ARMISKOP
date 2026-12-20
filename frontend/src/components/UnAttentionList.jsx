@@ -27,7 +27,7 @@ function UnAttentionList({ items, memberCount, majorityThreshold, onNavigate }) 
             {item.votes ? <span className="ui-muted">ZA {item.votes.yes} · PROTIV {item.votes.no} · prag {majorityThreshold}</span> : null}
             {item.detail ? <span className="ui-muted">{item.detail}</span> : null}
           </div>
-          <GameButton onClick={() => onNavigate(item.target.tab, item.target.section)}>
+          <GameButton onClick={() => onNavigate(item.target.tab, item.target.section, item.target.resolutionId)}>
             {item.action}
           </GameButton>
         </li>

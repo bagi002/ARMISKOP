@@ -14718,4 +14718,16 @@ class WorldDirectoryUi639 <<module>> {
 WorldDirectoryScope639 --> WorldDirectoryDesk639
 WorldDirectoryDesk639 --> WorldDirectoryUi639
 
+class UnDesk643 <<React>>
+class UnResolutionDesk643 <<React>> {
+  +scope
+  +resolutionId
+}
+class UnDeskUi643 <<module>> {
+  +buildUnDispatches()
+  +resolveUnVoteAccess()
+}
+UnDesk643 --> UnResolutionDesk643
+UnResolutionDesk643 --> UnDeskUi643
+
 @enduml

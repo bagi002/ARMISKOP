@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { useUiStyle } from '../../context/UiStyleContext';
@@ -6,20 +7,23 @@ import useDrawerFocus from '../../hooks/useDrawerFocus';
 import usePendingDecisionQueue from '../../hooks/usePendingDecisionQueue';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { OPEN_DISPATCH_EVENT, formatDispatchCount } from '../../utils/dispatchUi';
+import { UN_DISPATCH_PARAM, unDispatchOrigin, unResolutionHref } from '../../utils/unDeskUi';
 import { resolveMandatePostLabel } from '../../utils/governmentEngine';
 import DecisionDossier from '../government/DecisionDossier';
-import { EmptyState } from '../ui';
+import { EmptyState, GameButton } from '../ui';
 
 // Ladica depesa u HUD-u (REQ-SW-575): zlatni brojac, lista odluka mojih drzava desno, odluka kao dosije.
 // Portal na document.body: ladica ide ispod HUD-a, preko sadrzaja i trake.
 // U partiji sa igracima radi tek kada je izabrano sjediste; red se sam otvara posle novog poteza.
-function DispatchTray({ simulationId }) {
+function DispatchTray({ simulationId, unDecisions = [] }) {
   const multiplayer = useMultiplayer();
   const uiStyle = useUiStyle();
+  const { pathname, search } = useLocation();
+  const [params, setParams] = useSearchParams();
   const enabled = !multiplayer.isLoading && (!multiplayer.usesSeats || Boolean(multiplayer.player));
   const queue = usePendingDecisionQueue(simulationId, { enabled, turnKey: multiplayer.status?.turnNumber ?? null });
   const [isOpen, setIsOpen] = useState(false);
-  const count = queue.decisions.length;
+  const count = queue.decisions.length + unDecisions.length;
   const drawerRef = useDrawerFocus(isOpen && enabled, () => setIsOpen(false));
 
   // Srediste otvara ladicu ili odmah dosije izabrane odluke (REQ-SW-584, REQ-SW-954).
@@ -32,6 +36,17 @@ function DispatchTray({ simulationId }) {
     globalThis.addEventListener(OPEN_DISPATCH_EVENT, onOpen);
     return () => globalThis.removeEventListener(OPEN_DISPATCH_EVENT, onOpen);
   }, [queue.decisions, queue.open]);
+
+  const returnsToDrawer = params.get(UN_DISPATCH_PARAM) === '1';
+  useEffect(() => {
+    if (!returnsToDrawer || !enabled) return;
+    setIsOpen(true);
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete(UN_DISPATCH_PARAM);
+      return next;
+    }, { replace: true });
+  }, [enabled, returnsToDrawer, setParams]);
 
   if (!enabled) return null;
   const position = queue.current ? queue.decisions.indexOf(queue.current) + 1 : 0;
@@ -55,6 +70,15 @@ function DispatchTray({ simulationId }) {
           {queue.error ? <p className="form-message error" role="alert">{queue.error}</p> : null}
           {count === 0 ? <EmptyState title="Nema depeša" message="Sve odluke tvojih država su riješene." /> : (
             <ul className="gs-dispatch-list">
+              {unDecisions.map((resolution) => (
+                <li key={`un-${resolution.id}`}>
+                  <GameButton className="gs-dispatch-un" variant="ghost" onClick={() => setIsOpen(false)}
+                    to={unResolutionHref(simulationId, resolution, unDispatchOrigin(pathname, search))}>
+                    <strong>#{resolution.resolutionNumber} · {resolution.title}</strong>
+                    <span>UN · čeka glas</span>
+                  </GameButton>
+                </li>
+              ))}
               {queue.decisions.map((decision) => (
                 <li key={decision.id}>
                   <button type="button" onClick={() => queue.open(decision.id)}>
@@ -69,7 +93,7 @@ function DispatchTray({ simulationId }) {
         document.body
       ) : null}
       {queue.current ? (
-        <DecisionDossier simulationId={simulationId} decision={queue.current} position={position} total={count}
+        <DecisionDossier simulationId={simulationId} decision={queue.current} position={position} total={queue.decisions.length}
           onResolved={queue.resolve} onClose={queue.close} />
       ) : null}
     </>

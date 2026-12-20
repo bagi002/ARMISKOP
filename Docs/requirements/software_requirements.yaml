@@ -3242,6 +3242,7 @@
     datum odluke, predlagaca, status i traku odnosa glasova ZA/PROTIV, a
     kompletan sadrzaj se vidi tek posle prosirenja. Kada filteri nemaju
     rezultat, prikazuje se poruka i akcija za povratak na celu arhivu.
+    Prikaz na Komandnom stolu prati REQ-SW-1306.
 
 - id: REQ-SW-155
   name: Preimenovanje fabrike i pregledan panel fabrika na stranici grada
@@ -4352,6 +4353,7 @@
     potkartica su u URL-u i imaju vezu tab-panel; precica premjesta fokus
     na otvorenu oblast. Filteri arhive ostaju u URL-u. Pocetno ucitavanje,
     greska s ponovnim pokusajem i prazna arhiva imaju posebne prikaze.
+    Prikaz na Komandnom stolu prati REQ-SW-1306.
 
 - id: REQ-SW-209
   name: Nacionalni sastav stanovnistva grada
@@ -11371,6 +11373,7 @@
     fiksnom redu, provjerena na tamnoj podlozi (svjetlina, hroma, razlikovanje
     za daltoniste, kontrast >= 3:1); drzave i dalje nose svoju boju.
     Mehanike se ne mijenjaju.
+    Prikaz na Komandnom stolu prati REQ-SW-1306.
 
 - id: REQ-SW-592
   name: Modali, potvrde, obavjestenja, forme i tabele u stilu igre (UI-11)
@@ -18892,3 +18895,15 @@
     rade poslije osvježavanja, uz postojeću vidljivost egzila i dozvole vlasnika, konfederacije, GM-a
     i posmatrača. Javni zapis pruža dozvoljen pregled; privatni grad i fabrika otvaraju se po postojećim
     pravima. Kompanije i fabrike, UN, Statistika i Hronika ostaju u postojećoj navigaciji.
+
+- id: REQ-SW-1306
+  name: Glasanja i dosije rezolucije UN-a na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #643. Osnovni prikaz UN-a počinje otvorenim rezolucijama, sa glasanjem koje čeka glas igračevih
+    članica ispred već predatih glasova i pregleda za posmatrača. Registar razdvaja glasanja, rezolucije na
+    snazi i arhivu. Dosije prikazuje status, datum, postojeći uslov zaključivanja, rezultat i ovlašćenu radnju
+    ili razlog nedostupnosti. Predat glas i ishod se prikazuju na istoj rezoluciji. Depeša nosi ID rezolucije
+    i povratak u izvorni ekran i ladicu. Trezor, Nadzor, Skupština, stari URL-ovi, članstvo, prava, potvrde i
+    pravila prebrojavanja zadržavaju postojeće ponašanje.

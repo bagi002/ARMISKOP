@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { UN_SNAPSHOT_CHANGED } from '../utils/unDeskUi';
 import {
   closeSimulationUnMembershipRequest,
   createSimulationUnMembershipRequest,
@@ -44,6 +45,7 @@ function useSimulationUnActions(simulationId, setSimulation) {
         setFeedback(emptyFeedback);
         const simulation = await executeAction();
         setSimulation(simulation);
+        globalThis.dispatchEvent?.(new CustomEvent(UN_SNAPSHOT_CHANGED, { detail: simulation }));
         setFeedback({ tone: 'success', message: successMessage });
         return true;
       } catch (actionError) {

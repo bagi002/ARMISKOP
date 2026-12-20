@@ -13,7 +13,7 @@ function buildUnAttentionItems(unOrganization) {
   const resolutions = (unOrganization.resolutions ?? []).filter((resolution) => resolution.status === 'pending').map((resolution) => ({
     key: `resolution-${resolution.id}`, kind: 'Rezolucija na glasanju', title: `#${resolution.resolutionNumber} · ${resolution.title}`,
     tone: 'attention', votes: { yes: resolution.yesVotes, no: resolution.noVotes }, action: 'Glasaj',
-    target: { tab: 'resolutions', section: 'votes' }
+    target: { tab: 'resolutions', section: 'votes', resolutionId: resolution.id }
   }));
   const violations = (unOrganization.complianceBoard ?? []).filter((row) => row.violationCount > 0).map((row) => ({
     key: `violation-${row.stateId}`, kind: 'Prekršaj obaveza', title: row.stateName, tone: 'alert',

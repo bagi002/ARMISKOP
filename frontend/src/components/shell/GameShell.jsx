@@ -19,6 +19,7 @@ import {
   buildPlayDestinations, resolvePlayDeskLocation, resolvePlayDeskNote
 } from '../../utils/playDeskNav';
 import { resolveNavProfile } from '../../utils/simulationNavigation';
+import { buildUnDispatches } from '../../utils/unDeskUi';
 import { buildTurnTransition } from '../../utils/turnTransitionUi';
 import CommandRail from './CommandRail';
 import GameHud from './GameHud';
@@ -64,6 +65,7 @@ function GameShell({ simulationId, children, overlay }) {
   const [isCollapsed, setCollapsed] = useState(readCollapsed);
   const publishedDesk = useDeskShell();
   const stateDesk = useUiModule('state');
+  const unDesk = useUiModule('un');
   const loadedId = simulation?.id;
   const loadedMode = simulation?.mode;
 
@@ -136,6 +138,8 @@ function GameShell({ simulationId, children, overlay }) {
           connectionError={multiplayer.connectionError}
           stateSlot={buildStateSlot({ simulationId, multiplayer, activeState, states: simulation?.states, stateTab })}
           simulationId={simulationId}
+          unDecisions={unDesk && !multiplayer.isLoading && String(loadedId) === String(simulationId)
+            ? buildUnDispatches(simulation.unOrganization, multiplayer.ownsState) : []}
           onAdvanced={handleAdvanced}
           onPause={openPause}
           onToggleRail={() => setRailOpen((open) => !open)}
