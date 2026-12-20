@@ -14,4 +14,8 @@ function markLobbyEntered(simulationId, playerId) {
   entered.add(entryKey(simulationId, playerId));
 }
 
-export { hasEnteredLobby, markLobbyEntered };
+function clearLobbyEntered(simulationId, playerId) {
+  entered.delete(entryKey(simulationId, playerId));
+}
+
+export { clearLobbyEntered, hasEnteredLobby, markLobbyEntered };

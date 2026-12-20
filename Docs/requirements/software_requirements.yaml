@@ -17661,6 +17661,7 @@
     Pločice menija (.mm-tile) više nemaju zasječen ugao (clip-path): miran okvir --ui-line i površina
     --ui-surface, izabrana --ui-selection i --ui-surface-selected. Boje samo kroz --ui-* tokene; tekst menija,
     podešavanja i menija pauze ima dijakritike. Rute, data-tour ciljevi i ovlašćenja SP/MP/GM se ne mijenjaju.
+    Prikaz na Komandnom stolu prati REQ-SW-1309.
 
 - id: REQ-SW-960
   name: Biblioteka sačuvanih partija i katalog scenarija u rasporedu lista–pregled
@@ -17697,6 +17698,7 @@
     biblioteke se traži poslije spiska partija i njegov pad ne smeta biblioteci. Bez novog API-ja i izmjena
     backenda. Boje samo kroz --ui-* tokene (političke boje karte ostaju iz scenarija), tekst ovih ekrana ima
     dijakritike. Rute /simulations i /maps, /maps/new i /maps/:id/edit se ne mijenjaju.
+    Prikaz na Komandnom stolu prati REQ-SW-1309.
 
 - id: REQ-SW-1186
   name: Potvrda brisanja zaustavlja prečice biblioteke i vraća fokus na pravo mjesto
@@ -17743,6 +17745,7 @@
     stanje. Bez novog API-ja i izmjena backenda. Boje samo kroz --ui-* tokene (boje država i igrača ostaju iz
     podataka), tekst čarobnjaka ima dijakritike. Ruta, prečice (Enter dalje, Esc nazad, strelice na izboru) i
     ovlašćenja SP/MP/GM se ne mijenjaju.
+    Prikaz na Komandnom stolu prati REQ-SW-1309.
 
 - id: REQ-SW-1185
   name: U čarobnjaku nove igre važi samo odgovor za trenutni izbor scenarija
@@ -17807,6 +17810,7 @@
     "Pokušaj ponovo". Ako partiju preuzme drugi računar, mjesto se ne otima nazad samo, nego igrač bira "Preuzmi
     mjesto". Partija koja se ne učita ima grešku sa "Pokušaj ponovo" i put do "Učitaj drugu partiju". "Promijeni
     igrača" iz pauze i čekaonice oslobađa mjesto i vodi na izbor. Pravila zauzimanja i API na backendu se ne mijenjaju.
+    Prikaz na Komandnom stolu prati REQ-SW-1309.
 
 - id: REQ-SW-1187
   name: Osvježavanje čekaonice i izbora igrača pod sporom vezom
@@ -18937,3 +18941,15 @@
     za prelaz na susjedna izdanja. Tastatura bira izdanje i prelazi između arhive i čitača.
     Filteri i izričito izdanje ostaju u adresi po REQ-SW-1081 i REQ-SW-1196. Pamti se primjenjiva
     automatska selekcija pri povratku pregledačem. Središte i prozor po završetku poteza otvaraju tačno izdanje.
+
+- id: REQ-SW-1309
+  name: Početni meni, nova igra, biblioteka i čekaonica na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #640. Početni meni prikazuje početnu kartu scenarija iz kataloga. Nastavak prikazuje partiju i igrača
+    kad je poznat. Nova igra odvaja Samostalnu i Mrežnu igru, izbor scenarija i država te brifing. GM partije
+    ostaju dostupne za učitavanje iz Biblioteke, a stvaranje GM partija prati postojeća ograničenja.
+    Biblioteka ima registar s pretragom i pregled u kojem su mapa, uloga i radnja nastavka. Čekaonica razdvaja
+    prisustvo igrača i uputstvo za direktni LAN ulaz. Prekid veze i ponovno spajanje koriste postojeću provjeru
+    prisustva. Pravila iz REQ-SW-959, REQ-SW-960, REQ-SW-961, REQ-SW-962 i REQ-SW-1188 i dalje važe.

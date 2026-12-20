@@ -1,5 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import MenuScenarioMap from '../components/home/MenuScenarioMap';
+import { StyleScope } from '../components/komanda';
+import useUiModule from '../hooks/useUiModule';
 import MenuBackdrop from '../components/home/MenuBackdrop';
 import MainMenuList from '../components/home/MainMenuList';
 import LoadGameScreen from '../components/home/LoadGameScreen';
@@ -27,41 +30,59 @@ function MainScreen({ items, onActivate }) {
 // /simulations otvara isti meni na ekranu "Učitaj partiju" (REQ-SW-584). Raspored u Atlasu: REQ-SW-959;
 // biblioteka i katalog scenarija u rasporedu lista–pregled: REQ-SW-960.
 function HomePage({ initialScreen = MENU_SCREENS.MAIN }) {
+  return <HomeWorkspace key={initialScreen} initialScreen={initialScreen} />;
+}
+
+function HomeWorkspace({ initialScreen }) {
   const navigate = useNavigate();
+  const desk = useUiModule('entry');
   const [screen, setScreen] = useState(initialScreen);
   const continueState = useContinueSimulation();
   const { simulation, isLoading } = continueState;
-  const items = useMemo(() => buildMainMenuItems(simulation), [simulation]);
-  const backToMain = useCallback(() => setScreen(MENU_SCREENS.MAIN), []);
+  const items = useMemo(() => buildMainMenuItems(simulation).map((item) => {
+    if (!desk) return item;
+    if (item.key === 'load') return { ...item, label: 'Biblioteka partija', to: '/simulations' };
+    if (item.key === 'maps') return { ...item, to: '/maps' };
+    return item;
+  }), [desk, simulation]);
+  const backToMain = useCallback(() => {
+    if (desk && LIBRARY_SCREENS.has(initialScreen)) navigate('/');
+    else setScreen(MENU_SCREENS.MAIN);
+  }, [desk, initialScreen, navigate]);
   const openNewGame = useCallback(() => setScreen(MENU_SCREENS.NEW_GAME), []);
-  const openLibrary = useCallback(() => setScreen(MENU_SCREENS.LOAD), []);
+  const openLibrary = useCallback(() => desk ? navigate('/simulations') : setScreen(MENU_SCREENS.LOAD), [desk, navigate]);
   const activate = useCallback((item) => {
-    if (item.screen) setScreen(item.screen);
-    else if (item.to) navigate(item.to);
+    if (item.to) navigate(item.to);
+    else if (item.screen) setScreen(item.screen);
   }, [navigate]);
 
   return (
-    <div className="mm-root">
-      <MenuBackdrop />
+    <StyleScope active={desk} className={`mm-root${desk ? ' ks-entry-home' : ''}`}>
+      {!desk ? <MenuBackdrop /> : null}
       <div className={`mm-layout is-${screen}`}>
         <div className="mm-column">
           <header className="mm-brand">
             <h1 className="mm-title">ARMISKOP</h1>
             <p className="mm-brand-tagline">Vojno-politička strategija</p>
           </header>
-          {screen === MENU_SCREENS.MAIN && !isLoading ? <MainScreen key="main" items={items} onActivate={activate} /> : null}
+          {screen === MENU_SCREENS.MAIN && (desk || !isLoading) ? <MainScreen key="main" items={items} onActivate={activate} /> : null}
           {screen === MENU_SCREENS.NEW_GAME ? <NewGameScreen onBack={backToMain} /> : null}
-          {screen === MENU_SCREENS.LOAD ? <LoadGameScreen onBack={backToMain} /> : null}
+          {screen === MENU_SCREENS.LOAD ? <LoadGameScreen desk={desk} onBack={backToMain} /> : null}
           {screen === MENU_SCREENS.MAPS ? <MapsScreen onBack={backToMain} /> : null}
           {screen === MENU_SCREENS.SETTINGS ? <SettingsScreen onBack={backToMain} /> : null}
         </div>
-        {screen === MENU_SCREENS.MAIN ? <LastGameBriefing state={continueState} onNewGame={openNewGame} onOpenLibrary={openLibrary} /> : null}
+        {screen === MENU_SCREENS.MAIN ? (
+          desk ? <section className="ks-entry-briefing">
+            <MenuScenarioMap simulation={simulation} />
+            <LastGameBriefing desk state={continueState} onNewGame={openNewGame} onOpenLibrary={openLibrary} />
+          </section> : <LastGameBriefing state={continueState} onNewGame={openNewGame} onOpenLibrary={openLibrary} />
+        ) : null}
       </div>
       <footer className="mm-footer">
         <span>v{packageInfo.version}</span>
         <span className="mm-hints">↑ ↓ izbor · Enter {LIBRARY_SCREENS.has(screen) ? 'otvori · Del obriši' : 'potvrdi'} · Esc nazad</span>
       </footer>
-    </div>
+    </StyleScope>
   );
 }
 

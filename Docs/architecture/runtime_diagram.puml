@@ -7295,4 +7295,22 @@ Reader1308 -> Workspace1308 : Nazad
 Workspace1308 --> Register1308 : isti filter, primjenjiv izbor
 Workspace1308 --> Paper1308 : ista putanja iz Središta ili prozora poslije poteza
 
+newpage Početni meni i ulaz u partiju (#640, REQ-SW-1309)
+actor "Igrač" as EntryPlayer1309
+participant "Početni meni i biblioteka" as EntryMenu1309
+participant "Katalog scenarija" as EntryMaps1309
+participant "Čarobnjak" as EntryWizard1309
+participant "Ulaz u partiju" as EntryGate1309
+EntryPlayer1309 -> EntryMenu1309 : otvara igru ili biblioteku
+EntryMenu1309 -> EntryMaps1309 : početna karta izabranog scenarija
+EntryMenu1309 --> EntryPlayer1309 : partija, uloga i put za nastavak
+alt nova partija
+  EntryPlayer1309 -> EntryWizard1309 : vrsta, scenarij, države, brifing
+  EntryWizard1309 -> EntryGate1309 : uspješno kreirana SP ili MP
+else učitavanje
+  EntryPlayer1309 -> EntryGate1309 : otvori izabranu SP / MP / GM
+end
+EntryGate1309 --> EntryPlayer1309 : postojeća uloga ili izbor mjesta
+EntryGate1309 --> EntryPlayer1309 : prisustvo i LAN adresa, ulazak nakon potvrde
+
 @enduml

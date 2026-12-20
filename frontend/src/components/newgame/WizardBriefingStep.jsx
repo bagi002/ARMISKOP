@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { buildWizardSummary } from '../../utils/newGameSummaryUi';
 import { fieldElementId } from '../../utils/newGameWizardState';
+import { useUiStyle } from '../../context/UiStyleContext';
+import LibraryPreview from '../home/LibraryPreview';
 import { FormField, GameButton, GamePanel } from '../ui';
 import { START_YEAR_MAX, START_YEAR_MIN } from '../../../../shared/game/index.js';
 
@@ -31,6 +33,7 @@ function SummaryAssignments({ summary }) {
 // Korak 4 "Pregled" (REQ-SW-579, REQ-SW-961): ime partije (podrazumijevano ime scenarija), početna godina i
 // sažetak koji prikazuje tačno ono što se šalje: naziv, godinu, način igre, scenario i dodjelu država.
 function WizardBriefingStep({ wizard, actions }) {
+  const desk = useUiStyle() === 'komanda';
   const summary = useMemo(() => buildWizardSummary(wizard), [wizard]);
   return (
     <div className="ng-briefing">
@@ -53,6 +56,7 @@ function WizardBriefingStep({ wizard, actions }) {
           <div><dt>Scenarij</dt><dd>{summary.scenarioName}</dd></div>
         </dl>
         <SummaryAssignments summary={summary} />
+        {desk && wizard.template.id ? <LibraryPreview mapId={wizard.template.id} caption="Početna karta scenarija" /> : null}
         <p className="ng-summary-note">Ostale države vode njihove vlade.</p>
       </GamePanel>
     </div>

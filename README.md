@@ -2208,6 +2208,12 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
   poslednja tacka se osvezava trenutnim stanjem. Postojece simulacije nemaju istoriju pre ove verzije -
   prvi snimak nastaje pri prvom otvaranju statistike ili sledecem potezu.
 
+## Ulaz u igru na Komandnom stolu
+
+„Nova igra“ vodi od načina igre i scenarija do izbora država i brifinga. „Učitaj partiju“ otvara Biblioteku sa
+pretragom, kartom scenarija i poznatom ulogom. U mrežnoj čekaonici otvori adresu partije na drugom računaru iste
+mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava prisustvo (REQ-SW-1309).
+
 ## Hronika: vesti posle svakog poteza (REQ-SW-238..243, REQ-SW-272, REQ-SW-274..284, REQ-SW-302)
 - Posle svakog "Sledeceg poteza" iskace izdanje **Hronike sveta**: glavna vest (naslov velikim slovima),
   do 8 sporednih vesti, do 16 kratkih vesti (ostale vesti poteza su u rubrikama i pretrazi arhive) i traka svetske statistike (stanovnistvo, nezaposlenost,
