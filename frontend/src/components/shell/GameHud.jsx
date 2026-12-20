@@ -2,6 +2,7 @@ import { GameButton } from '../ui';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { formatRoundedCurrency } from '../../utils/displayNumber';
 import { resolveGameMode } from '../../utils/gameModeUi';
+import DeskDestinations from './DeskDestinations';
 import DeskNav from './DeskNav';
 import DeskTreasury from './DeskTreasury';
 import DispatchTray from './DispatchTray';
@@ -40,7 +41,7 @@ function HudTitle({ name, summary, connectionError }) {
 
 // Ime partije, mod i ko igra. Poruka polja države (GM, bez države, izbor igrača) ostaje vidljiva i bez lijevog menija.
 function DeskTitle({ name, summary, connectionError, slot }) {
-  const who = slot.kind === 'message' ? `${slot.label}: ${slot.value}` : slot.color ? slot.label : null;
+  const who = slot?.kind === 'message' ? `${slot.label}: ${slot.value}` : slot?.color ? slot.label : null;
   return (
     <div className="gs-hud-title">
       <ConnectionStatus error={connectionError} />
@@ -61,16 +62,20 @@ function DeskTitle({ name, summary, connectionError, slot }) {
 // meni je u traci, a depeše i kontrola poteza ostaju isti elementi, pa promjena prikaza ne gubi njihovo stanje.
 function GameHud({
   summary, loadFailed = false, connectionError = '', stateSlot, simulationId, onAdvanced, onPause, onToggleRail, isRailOpen,
-  desk = false, navProfile = 'full', ownedStates = [], activeKey = null, activeStateId = null
+  desk = false, navProfile = 'full', ownedStates = [], activeKey = null, activeStateId = null,
+  deskEntry = null, deskDestinations = [], deskNote = '', deskDestinationKey = null
 }) {
   const name = summary?.name ?? (loadFailed ? 'Partija nije učitana' : 'Učitavanje…');
   const turn = <HudStat label={summary ? `Potez ${summary.turnNumber}` : 'Potez'} value={summary?.dateLabel ?? '—'} />;
+  const play = desk && navProfile === 'play';
+  const showDestinations = play && (deskDestinations.length > 0 || Boolean(deskNote));
   return (
-    <header className={`gs-hud${desk ? ' ks-hud' : ''}`} data-ui-style={desk ? 'komanda' : undefined} data-tour={TOUR.hud}>
+    <header className={`gs-hud${desk ? ' ks-hud' : ''}${play ? ' is-play' : ''}${showDestinations ? ' has-destinations' : ''}`} data-ui-style={desk ? 'komanda' : undefined} data-tour={TOUR.hud}>
       {desk ? (
         <>
-          <DeskTitle name={name} summary={summary} connectionError={connectionError} slot={stateSlot} />
-          <DeskNav simulationId={simulationId} navProfile={navProfile} ownedStates={ownedStates} activeKey={activeKey} stateSlot={stateSlot} />
+          <DeskTitle name={name} summary={summary} connectionError={connectionError} slot={play ? null : stateSlot} />
+          {play ? <HudStateSlot slot={stateSlot} /> : null}
+          <DeskNav simulationId={simulationId} navProfile={navProfile} ownedStates={ownedStates} activeKey={activeKey} stateSlot={stateSlot} activeStateId={activeStateId} activeEntry={deskEntry} />
         </>
       ) : (
         <>
@@ -95,6 +100,14 @@ function GameHud({
         </GameButton>
         <TurnControl simulationId={simulationId} onAdvanced={onAdvanced} />
       </div>
+      {showDestinations ? (
+        <DeskDestinations
+          entryLabel={deskEntry === 'state' ? 'Država' : deskEntry === 'military' ? 'Vojska' : 'Svijet'}
+          destinations={deskDestinations}
+          activeKey={deskDestinationKey}
+          note={deskNote}
+        />
+      ) : null}
     </header>
   );
 }

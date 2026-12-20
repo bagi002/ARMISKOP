@@ -1,4 +1,5 @@
 import { resolveMapReturnPath } from './mapReturnContext.js';
+import { resolveDirectoryReturnPath } from './cityReturnPath.js';
 
 // Ekrani vojski u varijanti Štab (REQ-SW-957): naslov spiska, filter Moje/Sve, putanja detalja i povratak na mapu.
 // Ovlašćenja ostaju ista: SP/MP otvara samo svoje vojske (REQ-SW-599, REQ-SW-615), GM sve.
@@ -23,7 +24,12 @@ function buildArmyFilterTabs(armies = [], ownsState = () => false) {
 }
 
 // Prva karika putanje detalja vodi na spisak odakle igrač otvara svoje vojske.
-function resolveArmyCrumb(simulationId, { usesSeats = false } = {}) {
+function resolveArmyCrumb(simulationId, { usesSeats = false, searchParams } = {}) {
+  const origin = searchParams && resolveDirectoryReturnPath(searchParams, simulationId, 'armies');
+  if (origin) {
+    const mine = new URLSearchParams(origin.split('?')[1]).get('mine') === '1';
+    return { label: mine ? 'Moje vojske' : 'Vojske', to: origin };
+  }
   return usesSeats
     ? { label: 'Moje vojske', to: `/simulations/${simulationId}/armies?mine=1` }
     : { label: 'Vojske', to: `/simulations/${simulationId}/armies` };

@@ -1,4 +1,4 @@
-/* Komandni sto: gornja traka partije sa pet ulaza (REQ-SW-1285). Važi samo dok je otvoren ekran u novom stilu. */
+/* Komandni sto: gornja traka partije sa pet ulaza (REQ-SW-1285, REQ-SW-1292). */
 .gs-root.is-desk .gs-body { grid-template-columns: minmax(0, 1fr); }
 .ks-hud.gs-hud {
   gap: 14px;

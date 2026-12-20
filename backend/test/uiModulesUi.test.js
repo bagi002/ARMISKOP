@@ -142,13 +142,12 @@ test('posljedice odgovora prate pravila igre, a zaglavlja kolona pokrivaju svako
   assert.deepEqual(resolveColumnSort('worst'), { key: 'value', direction: 'asc' });
 });
 
-test('gornja traka ima svako odredište lijevog menija u oba profila', () => {
-  for (const profile of ['play', 'full']) {
-    const keys = buildDeskEntries(profile).flatMap((entry) => entry.items.map((item) => item.key));
-    const rail = buildRailGroups(profile).flatMap((group) => group.items.map((item) => item.key));
-    assert.deepEqual([...keys].sort(), [...rail].sort(), profile);
-    assert.equal(buildDeskEntries(profile).length, 5);
-  }
+test('GM gornja traka ima svako odredište punog lijevog menija', () => {
+  const entries = buildDeskEntries('full');
+  const keys = entries.flatMap((entry) => entry.items.map((item) => item.key));
+  const rail = buildRailGroups('full').flatMap((group) => group.items.map((item) => item.key));
+  assert.deepEqual([...keys].sort(), [...rail].sort());
+  assert.equal(entries.length, 5);
 });
 
 test('okvir se vraća tek kad nijedan ekran ne traži Komandni sto', () => {

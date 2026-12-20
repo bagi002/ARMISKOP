@@ -54,7 +54,7 @@ test('modul preuzima svaku boju igre, pa stara paleta ne ulazi u njega', () => {
 
 test('svako pravilo stila je ograničeno na modul', () => {
   const files = readdirSync(new URL('styles/', SRC)).filter((name) => name.startsWith('ks-'));
-  assert.equal(files.length, 9);
+  assert.equal(files.length, 10);
   const scoped = /\[data-ui-style='komanda'\]|\.ks-|\.rel-desk-|\.ui-showcase-komanda|\.gs-root\.is-desk/;
   for (const file of files) {
     const selectors = [...styles(file).matchAll(/([^{};]+)\{/g)].map((match) => match[1].trim()).filter((text) => text && !text.startsWith('@'));

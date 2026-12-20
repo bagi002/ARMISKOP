@@ -1,0 +1,95 @@
+/* Okvir SP/MP (REQ-SW-1292). Dimenzije redova određuju i početak sadržaja, depeša i bočnih panela. */
+:root:has(.ks-hud.is-play.has-destinations) { --gs-hud-height: 110px; }
+
+.ks-hud.gs-hud.is-play {
+  display: grid;
+  grid-template-areas: 'partija drzava meni stanje komande';
+  grid-template-columns: clamp(92px, 14vw, 240px) minmax(0, 1fr) max-content max-content max-content;
+  grid-template-rows: 64px;
+  grid-auto-rows: 46px;
+  column-gap: 12px;
+  row-gap: 0;
+  height: auto;
+  border-bottom: 0;
+}
+.ks-hud.is-play .gs-hud-title { grid-area: partija; min-width: 0; }
+.ks-hud.is-play .gs-hud-state { grid-area: drzava; min-width: 0; }
+.ks-hud.is-play :is(.gs-slot-label, .gs-slot-text) { min-width: 0; }
+.ks-hud.is-play .gs-slot-label { display: block; overflow: hidden; text-overflow: ellipsis; }
+.ks-hud.is-play .gs-player-dot { display: inline-block; margin-inline-end: 5px; }
+.ks-hud.is-play .ks-nav { grid-area: meni; height: auto; }
+.ks-hud.is-play .gs-hud-stats { grid-area: stanje; }
+.ks-hud.is-play .gs-hud-actions { grid-area: komande; justify-self: end; }
+
+.ks-destinations {
+  display: flex;
+  grid-column: 1 / -1;
+  align-self: stretch;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 0 6px;
+  overflow-x: auto;
+  border-top: 1px solid var(--ks-linija);
+}
+.ks-destination {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: var(--ks-oblina);
+  color: var(--ks-tekst);
+  font: 600 16px/1 var(--ui-font-body);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ks-destination:hover { background: var(--ks-plocha); }
+.ks-destination:focus-visible { outline-offset: -2px; }
+.ks-destination[aria-current] {
+  background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha-vrh));
+  box-shadow: inset 0 1px var(--ks-sjaj-ivice), inset 0 -3px var(--ks-akcija), 0 4px 10px var(--ks-sjena);
+}
+.ks-destinations-note { margin: 0; align-self: center; color: var(--ks-tih); font: 15px/1.3 var(--ui-font-body); }
+
+@media (min-width: 1700px) and (min-height: 940px) {
+  :root:has(.ks-hud.is-play.has-destinations) { --gs-hud-height: 123.2px; }
+}
+@media (max-width: 1240px) {
+  .ks-hud.gs-hud.is-play {
+    column-gap: 8px;
+  }
+}
+@media (max-width: 1180px) {
+  :root:has(.ks-hud.is-play.has-destinations) { --gs-hud-height: 146px; }
+  .ks-hud.gs-hud.is-play {
+    grid-template-areas: 'partija drzava stanje komande' 'meni meni meni meni';
+    grid-template-columns: 112px minmax(0, 1fr) max-content max-content;
+    grid-template-rows: 54px 46px;
+  }
+  :root:has(.ks-hud.gs-hud.is-play:not(.has-destinations)) { --gs-hud-height: 100px; }
+  .ks-hud.is-play .gs-hud-title { height: auto; }
+  .ks-hud.is-play .gs-hud-stats { margin-left: 0; }
+  .ks-hud.is-play .ks-nav-entry { padding-inline: 7px; }
+  .ks-hud.is-play .gs-hud-stat strong { font-size: 14px; }
+  .ks-hud.is-play .ks-nav { min-width: 0; overflow-x: auto; }
+  .ks-hud.is-play .ks-nav > * { margin: 5px 0; }
+  .ks-hud.is-play .ks-nav-entry:focus-visible { outline-offset: -2px; }
+  .ks-hud.is-play .gs-hud-stat { padding-inline: 7px; }
+}
+
+@media (min-width: 1181px) and (max-width: 1450px) {
+  .ks-hud.gs-hud.is-play {
+    grid-template-columns: 120px minmax(0, 1fr) max-content max-content max-content;
+  }
+  .ks-hud.is-play .ks-nav-entry { padding-inline: 8px; }
+  .ks-hud.is-play .gs-hud-stat { padding-inline: 8px; }
+}
+
+@media (max-width: 1450px) {
+  .ks-hud.is-play :is(.gs-dispatch-button, .gs-pause-button) > span:not(.gs-dispatch-count) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
