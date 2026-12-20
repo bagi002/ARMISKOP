@@ -1,5 +1,5 @@
 import { useId, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import ArmyProcurementPanel from './ArmyProcurementPanel';
 import SimulationArmyModals from './SimulationArmyModals';
 import ArmyBanner from './army/ArmyBanner';
@@ -21,6 +21,7 @@ import { buildIncomingByNode } from '../utils/armyPlannedWeaponsUi';
 import { summarizeArmyContracts } from '../utils/armyProcurementUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { timelineFromSimulation } from '../utils/procurementUi';
+import { armyMarketLink } from '../utils/marketArmyContext';
 
 // Stranica vojske u varijanti Štab: zaglavlje sa putanjom, lepljiva navigacija i pod-kartice Pregled / Raspored /
 // Naoruzanje / Nabavke / General. Pod-kartica, kategorija i izabrani cvor su u URL-u (?view=, ?cat=, ?node=), a ostali
@@ -28,6 +29,9 @@ import { timelineFromSimulation } from '../utils/procurementUi';
 function SimulationArmyDetailsView(props) {
   const { army, simulation, simulationId, groupNameById, conversionGroup, isSaving, desk = false } = props;
   const [searchParams, setSearchParams] = useSearchParams();
+  const { pathname, search } = useLocation();
+  const isUnArmy = Number(simulation?.unOrganization?.armyStateId) === Number(army.stateId);
+  const marketLink = desk && !isUnArmy ? armyMarketLink(simulationId, army, pathname + search) : null;
   const groupId = useId();
   const view = resolveArmyView(searchParams.get('view'));
   useArmyMobilizeCityParam({ army, searchParams, setSearchParams, onOpenCreateGroup: props.onOpenCreateGroup });
@@ -95,7 +99,8 @@ function SimulationArmyDetailsView(props) {
   return (
     <div className={desk ? 'ks-army-detail-page' : 'simulation-home-layout'}>
       <div className={desk ? 'ks-army-detail' : 'simulation-main-content armyv3-page'}>
-        <ArmyBanner commandCenter={commandCenter} army={army} simulationId={simulationId} holdingCount={holdingCount} unitCount={army.groups.length - holdingCount} compact={desk} onOpenAddWeapon={props.onOpenAddWeapon} />
+        <ArmyBanner commandCenter={commandCenter} army={army} simulationId={simulationId} holdingCount={holdingCount} unitCount={army.groups.length - holdingCount} compact={desk}
+          marketLink={marketLink} onOpenAddWeapon={props.onOpenAddWeapon} />
         <ArmyViewNav groupId={groupId} view={view} badges={badges} onChange={openView} />
 
         <GameTabPanels tabs={ARMY_VIEWS} groupId={groupId} activeKey={view} className={desk ? `ks-army-panel ks-army-panel-${view}` : undefined}>

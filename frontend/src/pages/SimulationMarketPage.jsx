@@ -9,8 +9,10 @@ import { fetchSimulationById } from '../api/simulationsApi';
 import SimulationMarketView from '../components/SimulationMarketView';
 import useMarketBuyer from '../hooks/useMarketBuyer';
 import useProcurementMarket from '../hooks/useProcurementMarket';
+import { marketArmyReturn, resolveMarketArmy } from '../utils/marketArmyContext';
 
 const CLOSED_MODAL = Object.freeze({ offer: null, negotiation: null });
+const NO_ARMIES = Object.freeze([]);
 
 // Vojni market ugovora (REQ-SW-160..164, REQ-SW-171, REQ-SW-256): kupac i kartica se cuvaju u URL-u (?state=&tab=).
 // Učitavanje i greška sa "Pokušaj ponovo" i povratkom na Središte (REQ-SW-1050).
@@ -24,7 +26,9 @@ function MarketWorkspace({ simulationId, desk }) {
   const selectBuyer = useCallback((value) => setSearchParams((previous) => {
     const next = new URLSearchParams(previous);
     next.set('state', value);
+    if (previous.has('state')) next.delete('army');
     next.delete('tender');
+    next.delete('newTender');
     next.delete('tenderScope');
     next.delete('negotiationScope');
     return next;
@@ -33,7 +37,10 @@ function MarketWorkspace({ simulationId, desk }) {
   const canUseBuyer = /^[1-9]\d*$/.test(requestedState) && !seatLoading && (!usesSeats || ownsState(Number(requestedState)));
   const effectiveState = canUseBuyer ? requestedState : requestedState ? 'none' : '';
   const market = useProcurementMarket(simulationId, canUseBuyer ? requestedState : '');
-  const { buyers, buyerStateId, chooseBuyer } = useMarketBuyer(simulationId, effectiveState, market.buyers, selectBuyer);
+  const requestedArmy = searchParams.get('army');
+  const armies = simulation ? simulation.armies ?? NO_ARMIES : null;
+  const { buyers, buyerStateId, chooseBuyer } = useMarketBuyer(simulationId, effectiveState, market.buyers, selectBuyer, armies, requestedArmy);
+  const armyTarget = resolveMarketArmy(armies ?? NO_ARMIES, buyerStateId, requestedArmy);
 
   const loadSimulation = useCallback(() => {
     let isActive = true;
@@ -86,10 +93,14 @@ function MarketWorkspace({ simulationId, desk }) {
       market={market} desk={desk}
       buyers={buyers}
       buyerStateId={buyerStateId}
+      armyTarget={armyTarget}
+      armyReturn={desk ? marketArmyReturn(searchParams, simulationId) : null}
       activeTab={activeTab}
       modal={modal.buyerStateId === buyerStateId ? modal : CLOSED_MODAL}
       onBuyerChange={chooseBuyer}
+      onArmyChange={(army) => updateParams({ army })}
       onTabChange={(tab) => updateParams({ tab })}
+      onStartTender={(category) => updateParams({ tab: 'tenders', newTender: category || '1' })}
       onRequestOffer={(offer) => setModal({ offer, negotiation: null, buyerStateId })}
       onOpenNegotiation={(negotiation) => setModal({ offer: null, negotiation, buyerStateId })}
       onCloseModal={() => setModal(CLOSED_MODAL)}

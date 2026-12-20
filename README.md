@@ -182,6 +182,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Istorija (i Svi / Moji) u glavnom panelu; kartica čija ponuda čeka tebe vodi pravo na „Odgovori na ponudu“. Rat i
   bitka imaju sažeto zaglavlje sa putanjom „Ratovi i bitke › rat › bitka“, statusom kao tekstom i „Nazad na mapu“
   kada se došlo sa mape. Pregovori pokazuju „Runda N od 6“; učitavanje i greška imaju „Pokušaj ponovo“.
+- **Nabavka na Komandnom stolu** (REQ-SW-1304): u Vojska → Nabavka izaberi državu i vojsku, pa filtriraj ponude
+  po kategoriji ili kompaniji. Iz dosijea modela zatraži ponudu ili raspiši tender za njegovu kategoriju.
+  „Naruči naoružanje“ iz dosijea državne vojske otvara isti ekran sa tom vojskom već izabranom.
 - **Vojni market u varijanti Štab** (REQ-SW-1050..1052): zaglavlje „Vojni market“ sa izborom „Kupuješ za“ i
   činjenicama kupca, tabovi iznad jednog glavnog panela. Tenderi i pregovori su lista sa filterom (U toku / Završeni,
   Otvoreni / Zatvoreni) i detaljem; ponuda, tender i pregovor dijele isto zaglavlje detalja. Forme provjeravaju iste

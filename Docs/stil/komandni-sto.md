@@ -207,6 +207,8 @@ Povratak iz bitke koristi kameru mape ili prikaz vojske iz kojeg je bitka otvore
 Kupac i kasa su iznad registra. U istom redu ponude stoje dostupnost, jedinična cijena i rok.
 Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju.
 Tender, pregovor i ugovor prikazuju stanje, rok i iznos uz naziv. Radnja ostaje uz predmet kojem pripada.
+Ciljna vojska je uz kupca i kasu. Nacrt zahtjeva prikazuje količinu i uslove uz sažetak za kompaniju i
+orijentacioni iznos. Iz ponude se može otvoriti tender za istu kategoriju ili registar iste kompanije.
 
 ### Registri Svijeta
 

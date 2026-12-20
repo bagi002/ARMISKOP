@@ -18929,6 +18929,11 @@
     varijante iz postojećeg pregovora; provjere prava i raspoložive kase ostaju po postojećim pravilima.
     Tender, pregovor i ugovor ističu cijenu, rok i stanje. Direktan ulaz u ugovor i povratak čuvaju filter
     i izabrani predmet. Pri promjeni kupca prethodna kasa, ponude i radnje odmah se sklanjaju po REQ-SW-1203.
+    Issue #800. Market je radno mjesto za izbor vojske, upit kompaniji, pregovor i tender. Država koja vodi
+    konfederaciju bira se kao kupac za vlastitu vojsku. Filtriranje po kategoriji i kompaniji čuva se u adresi,
+    a izabrani model otvara nacrt sa vojskom, količinom, uslovima i procjenom prije slanja zahtjeva. Tender
+    može preuzeti kategoriju i vojsku iz registra. Dugme „Naruči naoružanje“ u dosijeu državne vojske otvara
+    isti Market sa unaprijed izabranom državom i vojskom, uz povratak u dosije.
 
 - id: REQ-SW-1305
   name: Registri Svijeta na Komandnom stolu

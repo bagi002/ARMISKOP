@@ -19,9 +19,10 @@ function optionalNumber(value) {
   return value === '' ? null : Number(value);
 }
 
-function TenderForm({ armies, buyerStateId, initialCategory = '', isBusy, error = '', onSubmit, onCancel }) {
+function TenderForm({ armies, buyerStateId, initialArmyId = '', initialCategory = '', isBusy, error = '', onSubmit, onCancel, desk }) {
   const formRef = useRef(null);
-  const [target, setTarget] = useState({ armyId: '' });
+  const criteriaRef = useRef(null);
+  const [target, setTarget] = useState({ armyId: initialArmyId });
   const [form, setForm] = useState(() => ({ ...EMPTY_FORM, category: initialCategory || EMPTY_FORM.category }));
   const [errors, setErrors] = useState({});
   const [attempt, setAttempt] = useState(0);
@@ -43,6 +44,7 @@ function TenderForm({ armies, buyerStateId, initialCategory = '', isBusy, error 
     const found = validateTenderForm(form, target, { hasArmies });
     setErrors(found);
     if (Object.keys(found).length > 0) {
+      if (criteriaRef.current && CRITERIA_FIELDS.some(({ key }) => found[key])) criteriaRef.current.open = true;
       setAttempt((count) => count + 1);
       return;
     }
@@ -53,9 +55,14 @@ function TenderForm({ armies, buyerStateId, initialCategory = '', isBusy, error 
       minPoints: optionalNumber(form.minPoints)
     });
   };
+  const criteria = CRITERIA_FIELDS.map((field) => (
+    <FormField key={field.key} label={field.label} help="Opciono, 0 ili više." error={errors[field.key]}>
+      <input type="number" min="0" step="any" inputMode="decimal" value={form[field.key]} onChange={update(field.key)} />
+    </FormField>
+  ));
 
   return (
-    <form ref={formRef} className="procurement-form" noValidate onSubmit={handleSubmit}>
+    <form ref={formRef} className={desk ? 'procurement-form ks-market-tender-form' : 'procurement-form'} noValidate onSubmit={handleSubmit}>
       <ArmyTargetFields armies={armies} stateId={buyerStateId} value={target} onChange={changeTarget} error={errors.armyId} />
       <div className="co-fields procurement-terms-grid">
         <FormField label="Kategorija">
@@ -69,12 +76,12 @@ function TenderForm({ armies, buyerStateId, initialCategory = '', isBusy, error 
         <FormField label="Isporuka za najviše (poteza)" help="Opciono, najmanje 1 potez." error={errors.deadlineInTurns}>
           <input type="number" min="1" step="1" inputMode="numeric" value={form.deadlineInTurns} placeholder="npr. 8" onChange={update('deadlineInTurns')} />
         </FormField>
-        {CRITERIA_FIELDS.map((field) => (
-          <FormField key={field.key} label={field.label} help="Opciono, 0 ili više." error={errors[field.key]}>
-            <input type="number" min="0" step="any" inputMode="decimal" value={form[field.key]} onChange={update(field.key)} />
-          </FormField>
-        ))}
+        {!desk ? criteria : null}
       </div>
+      {desk ? <details ref={criteriaRef}>
+        <summary>Tehnički kriterijumi</summary>
+        <div className="co-fields procurement-terms-grid">{criteria}</div>
+      </details> : null}
       <p className="ui-muted">
         Kompanije odmah šalju ponude. Ako nijedna ne proizvodi traženu kategoriju, firma može ponuditi razvoj modela i nove linije uz veću cijenu i veći avans.
         Ako ne izabereš ponudu do kraja poteza, automatski se bira najbolje ocijenjena.

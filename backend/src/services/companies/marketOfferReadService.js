@@ -3,7 +3,6 @@ import { listContracts } from '../../repositories/simulationProcurementContractR
 import { emptyOrdered, loadOrderedWeaponsByCategory } from '../../repositories/procurement/orderedWeaponsRepository.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
 import { loadContextFor } from './companyReadService.js';
-import { isMarketBuyer } from './marketIntelService.js';
 import { isProductWithdrawn } from '../../companies/productionPlanPolicy.js';
 
 // Ponude marketa u kontekstu kupca i javni pregled trzista (REQ-SW-160, REQ-SW-171).
@@ -65,7 +64,7 @@ async function getMarketOffers(simulationIdValue, query = {}) {
 
   return {
     timeline: context.timeline,
-    buyers: context.buyers.filter(isMarketBuyer).map((entry) => ({ id: entry.id, name: entry.name })),
+    buyers: context.buyers.filter((entry) => !entry.isUnEntity).map((entry) => ({ id: entry.id, name: entry.name })),
     buyer: buildBuyerContext(context, buyer, contracts),
     companies: context.companies.map((company) => ({ id: company.id, code: company.code, name: company.name, status: company.status })),
     offers
