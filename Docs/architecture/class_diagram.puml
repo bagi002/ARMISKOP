@@ -8401,6 +8401,7 @@ class MovementTurnRepository349 {
 }
 class MapUnitsService351 {
   +buildVisibleMapUnits(simulationId, viewer)
+  +indexUnitsByAncestor(rows, units) : Map holding -> jedinice ispod (Issue #619)
 }
 class ArmyLocationModel352 {
   +attachGroupLocations(groups, groupRows, map, cities)

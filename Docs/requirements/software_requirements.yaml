@@ -7323,7 +7323,11 @@
   description: >
     Odgovor mape ima jedinice (buildVisibleMapUnits; za sada svi vide sve) sa
     poljima NATO oznake, ljudima, vojnicima, popunjenoscu, celijom,
-    naredjenjem sa putanjom, brzinom i angazovanjem. Mapa crta oznake u boji
+    naredjenjem sa putanjom, brzinom i angazovanjem.
+    Issue #619: ljudi, vojnici i popunjenost formacije racunaju se iz indeksa
+    "formacija -> jedinice ispod" (indexUnitsByAncestor) koji svaka jedinica
+    gradi jednim prolazom kroz pretke, pa vrijeme odgovora mape i naredjenja
+    raste linearno sa brojem grupa (1000 grupa ispod jedne milisekunde). Mapa crta oznake u boji
     drzave (vise jedinica u celiji se rasporedi oko centra) i grupise ih po
     nivou zuma.     Klik na oznaku bira jedinicu ili formaciju (pogodak prati istu podlogu
     oznake kao crtanje, ne mali fiksni okvir), Shift + prevlacenje bira
