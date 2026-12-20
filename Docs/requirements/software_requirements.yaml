@@ -18995,3 +18995,22 @@
     Zaglavlja, izbor grada i radnje ostaju vidljivi na 1920 × 1080 i 1366 × 768. Sadržaj ploča se pomjera
     nezavisno. Povratak iz univerziteta čuva izabrani grad, uključujući početni izbor. Stari URL-ovi
     people i education, ovlašćenja i plaćanje gradova konfederacije ostaju dostupni.
+
+- id: REQ-SW-1312
+  name: Pregled ponude KF u predlogu igrača-članice
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #697. Igrač-članica (npr. lojalna NR Srbija) nije znala koliko KF realno daje, pa je tražila
+    više od jednog koraka po pregovoru (REQ-SW-744), a KF je zbog pravila "manje od pola traženog je
+    odbijanje" (REQ-SW-833) svaki takav zahtjev odbijao, dok AI republike traže po 3-5 p.p. (REQ-SW-851)
+    i dobijaju. Pravila odluke se ne mijenjaju i ostaju ista za AI i igrača. Pri otvaranju depeše
+    "Predloži uslove" (confederation_rights_propose) backend istom odlukom KF (decideRightsDemand sa
+    ulazom loadRightsDemandInput, parametrima foreign.consent KF i odnosom KF-članica) proba smanjenje
+    doprinosa od 8 do 1 p.p., bez novih prava, i u payload upisuje offerPreview { maxCut, askPercent,
+    offeredPercent, reason }: najveći prihvaćen korak, traženi doprinos i doprinos koji KF tada daje.
+    Forma predloga prikazuje trenutni doprinos, "KF sada prihvata smanjenje doprinosa do N p.p.: ako
+    tražiš X%, daje Y%" uz upozorenje da veći zahtjev ili nova vojska u istom paketu obično prolaze
+    lošije, i unaprijed upisuje X%. Kada KF ne bi popustio ni za 1 p.p., forma navodi razlog odluke
+    (spremnost KF) i šta je povećava, a doprinos ostaje trenutni. Stariji predlog bez pregleda radi kao
+    ranije.

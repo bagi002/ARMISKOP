@@ -3685,7 +3685,7 @@ RestrictionSvc910 --> Restriction908
 RestrictionUi910 --> RestrictionSvc910 : diplomacyLimits na kartici Odnosi
 AutonomyUi909 --> Autonomy909 : PUT pravila republika (foreignAutonomy)
 ' REQ-SW-931: visi nivo kroz zahtjev republike za prava
-component "RightsProposeActions / AI republika\n(zahtjev za visi nivo)" as AutonomyAsk931
+component "RightsProposeActions / AI republika\n(zahtjev za visi nivo; pregled ponude KF\npreviewBudgetConcession, REQ-SW-1312)" as AutonomyAsk931
 component "decideRightsDemand + buildConcessionCounter\n(spremnost KF, najvise jedan nivo)" as AutonomyGrant931
 AutonomyAsk931 --> AutonomyGrant931 : confederation_rights_demand (rules.foreignAutonomy)
 AutonomyGrant931 --> Autonomy909 : grantForeignAutonomy

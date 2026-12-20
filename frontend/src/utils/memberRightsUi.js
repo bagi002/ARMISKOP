@@ -40,4 +40,26 @@ function memberRightsRows(rights) {
   ];
 }
 
-export { CONTRIBUTION_BASIS_LABEL, memberRightsRows };
+const formatPercent = (value) => `${Number(value).toLocaleString('sr-RS', { maximumFractionDigits: 1 })}%`;
+
+// Pregled ponude KF u predlogu igrača-članice (REQ-SW-1312): koliko KF sada prihvata i šta tada daje.
+// suggestedPercent je doprinos koji forma unaprijed upisuje; bez pregleda (stariji predlog) ostaje trenutni.
+function describeOfferPreview(preview, currentPercent) {
+  if (!preview) return { text: null, suggestedPercent: currentPercent, canConcede: null };
+  if (preview.maxCut > 0) {
+    return {
+      text: `KF sada prihvata smanjenje doprinosa do ${preview.maxCut} p.p.: ako tražiš ${formatPercent(preview.askPercent)}, `
+        + `daje ${formatPercent(preview.offeredPercent)}. Ako KF ponudi manje od pola traženog, zahtjev se računa kao odbijanje; `
+        + 'zato veći zahtjev ili nova vojska u istom predlogu obično prolaze lošije.',
+      suggestedPercent: preview.askPercent,
+      canConcede: true
+    };
+  }
+  return {
+    text: `KF sada ne bi popustio ni za 1 p.p. (${preview.reason}). Spremnost KF raste sa boljim odnosom, snagom republike i njenom težnjom ka samostalnosti.`,
+    suggestedPercent: currentPercent,
+    canConcede: false
+  };
+}
+
+export { CONTRIBUTION_BASIS_LABEL, describeOfferPreview, memberRightsRows };

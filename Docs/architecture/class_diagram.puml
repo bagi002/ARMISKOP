@@ -13100,7 +13100,21 @@ class RightsDemandRequest851 <<shared>> {
 }
 class ForeignRightsDemandConsent849 <<service>> {
   +decideRightsDemandConsent(simulationId, decision, params, relationOf)
+  +loadRightsDemandInput(simulationId, confederationId, memberId, relationOf) : ulaz odluke bez zahtjeva (REQ-SW-1312)
 }
+class ConcessionPreview1312 <<shared>> {
+  +previewBudgetConcession(input, params) : { maxCut, askPercent, offeredPercent, reason }
+}
+class RightsDemandPreview1312 <<service>> {
+  +previewMemberConcession(simulationId, { confederationId, memberId, relation })
+  -loadConfederationConsentParams(simulationId, confederationId)
+}
+class MemberRightsUi1312 <<UI module>> {
+  +describeOfferPreview(preview, currentPercent) : { text, suggestedPercent, canConcede }
+}
+RightsDemandPreview1312 --> ForeignRightsDemandConsent849 : loadRightsDemandInput
+RightsDemandPreview1312 --> ConcessionPreview1312
+ConcessionPreview1312 ..> ConcessionPolicy833 : decideRightsDemand po koraku 8..1 p.p.
 ConfederationPolicyService849 --> ConfederationPolicy849
 ConfederationPolicyGrantService850 --> ConfederationPolicyService849
 class TerritorialDefenseGrant915 <<shared>> {
