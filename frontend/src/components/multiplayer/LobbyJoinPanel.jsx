@@ -31,7 +31,7 @@ function LobbyJoinPanel({ simulationId = null }) {
 
   return (
     <GamePanel className="pe-help pe-join-panel" title="Ulaz sa drugog računara">
-      <div className="ks-lobby-join">
+      <div className="pe-join-body">
         <p>{simulationId ? 'Otvori ovu adresu na drugom računaru iste mreže i izaberi igrača.'
           : 'Otvori ovu adresu na drugom računaru iste mreže. Partija će biti u Biblioteci čim je kreiraš.'}</p>
         {hosts.length > 1 ? (

@@ -48,3 +48,22 @@
 .pe-help p { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--ui-line); color: var(--ui-ink-soft); font-size: 0.9rem; line-height: 1.45; }
 .pe-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .pe-actions > .variant-ghost:first-child { margin-left: -18px; }
+
+.pe-join-body, .pe-join-body label { display: grid; gap: 5px; }
+.pe-join-panel .pe-join-body p { margin: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+.pe-join-body label { color: var(--ui-dim); font-weight: 600; }
+.pe-join-body .ui-button { justify-self: start; }
+.pe-join-body [role="status"]:empty { display: none; }
+.pe-join-address { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; }
+.pe-join-address > label { flex: 1 1 12rem; min-width: 0; }
+.pe-join-body :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.pe-join-unavailable { display: grid; gap: 6px; }

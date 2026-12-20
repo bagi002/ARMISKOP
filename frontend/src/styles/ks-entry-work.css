@@ -90,24 +90,6 @@
 .ks-entry-party .pe-status.is-complete { border-color: var(--ks-dobar); }
 .ks-entry-party .pe-actions { flex: none; gap: 6px; }
 .ks-entry-party .pe-actions > .variant-ghost:first-child { margin: 0; }
-.ks-lobby-join, .ks-lobby-join label { display: grid; gap: 5px; }
-.pe-join-panel .ks-lobby-join p { margin: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
-.ks-lobby-join label { color: var(--ui-dim); font-weight: 600; }
-.ks-lobby-join .ui-button { justify-self: start; }
-.ks-lobby-join [role="status"]:empty { display: none; }
-.pe-join-address { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; }
-.pe-join-address > label { flex: 1 1 12rem; min-width: 0; }
-.ks-lobby-join :is(input, select) {
-  width: 100%;
-  min-width: 0;
-  padding: 7px 8px;
-  border: 1px solid var(--ui-line);
-  background: var(--ui-bg);
-  color: var(--ui-ink);
-  font: inherit;
-  text-overflow: ellipsis;
-}
-.pe-join-unavailable { display: grid; gap: 6px; }
 .ks-entry-wizard .pe-join-panel { padding: 7px 10px; }
 .ks-entry-wizard .pe-join-panel .ui-panel-head { margin-bottom: 3px; }
 
