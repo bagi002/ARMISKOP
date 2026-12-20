@@ -1798,6 +1798,9 @@ Player572 -> Shell572 : otvara /simulations/{id}/...
 Shell572 -> Api572 : GET /api/simulations/{id} (useShellSimulation)
 Api572 --> Shell572 : simulacija
 Shell572 -> Hud572 : summarizeHud: potez, datum, budzet (GM svi / igrac svoje)
+Player572 -> Api572 : izmjena tokom poteza (npr. POST ulaganje) kroz installMultiplayerFetch
+Api572 --> Shell572 : uspjeh -> announceSimulationChange -> useShellSimulation.refresh (REQ-SW-1323)
+Shell572 -> Hud572 : novi budzet -> DeskTreasury ponovo cita finansije: iznos i promjena iz istog zapisa
 Player572 -> Hud572 : "Sledeci potez" (GM, sa bilo kog ekrana)
 Hud572 -> Next572 : startNextTurn
 Next572 -> Api572 : preview bitaka -> (modal odobrenja) -> POST next-turn

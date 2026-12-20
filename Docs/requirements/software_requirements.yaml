@@ -19172,3 +19172,16 @@
     konfederacija ne usmjerava (forma zaključana, server odbija skillWeights sa university_autonomous), a ime i
     dalje može promijeniti. Kartica univerziteta daje pravo uređivanja i kada igrač ne vodi samu republiku.
 
+- id: REQ-SW-1323
+  name: Novac u gornjoj traci prati izmjene tokom poteza
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #790. Dopuna REQ-SW-572 i REQ-SW-1285. "U kasama" u gornjoj traci više ne ostaje na stanju s
+    početka poteza. Globalni omotač fetch-a (installMultiplayerFetch) poslije svakog uspješnog POST, PUT,
+    PATCH ili DELETE zahtjeva ka partiji javlja SIMULATION_CHANGED_EVENT; zahtjevi /multiplayer/* i
+    /next-turn ne javljaju, jer ne mijenjaju novac ili ih okvir već osvježava. Okvir igre (useShellSimulation)
+    tada ponovo čita zapis partije, a više izmjena u 400 ms daje jedno očitavanje. Novi budžet osvježava i
+    zapis finansija države, pa DeskTreasury prikazuje iznos i promjenu do kraja poteza iz istog zapisa
+    (settlement.budget i after - budget); bez zapisa finansija ostaje budžet iz zapisa partije.
+

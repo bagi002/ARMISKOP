@@ -6019,6 +6019,16 @@ class UseShellKeyboard572 <<hook>> {
 }
 class UseShellSimulation572 <<hook>> {
   +useShellSimulation(simulationId): { simulation, loadFailed, replace, reload }
+  .. SIMULATION_CHANGED_EVENT -> refresh (400 ms, REQ-SW-1323) ..
+}
+class SimulationChangeEvents1323 <<module>> {
+  +SIMULATION_CHANGED_EVENT
+  +isSimulationChange(method, url) : POST/PUT/PATCH/DELETE, bez multiplayer/* i next-turn
+  +announceSimulationChange(simulationId)
+}
+UseShellSimulation572 ..> SimulationChangeEvents1323 : osluškuje
+class DeskTreasury1323 <<React>> {
+  iznos = settlement.budget (zapis finansija), promjena = after - budget
 }
 AppLayout --> GameShell572 : rute /simulations/:id/*
 GameShell572 --> GameHud572

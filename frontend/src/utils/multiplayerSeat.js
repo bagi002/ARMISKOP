@@ -1,3 +1,5 @@
+import { announceSimulationChange, isSimulationChange } from './simulationChangeEvents.js';
+
 const SEAT_KEY_PREFIX = 'armiskop.multiplayer.seat.';
 const SEAT_EVENT = 'armiskop:multiplayer-seat';
 const PROPOSAL_EVENT = 'armiskop:multiplayer-proposal';
@@ -49,17 +51,23 @@ function resolveRequestUrl(input) {
 }
 
 // Svaki zahtev ka simulaciji nosi izabranog igraca; backend ga ignorise u obicnoj simulaciji.
+// Uspjesna izmjena partije javlja signal da okvir igre osvjezi HUD (REQ-SW-1323).
 function installMultiplayerFetch() {
   if (!globalThis.fetch || globalThis.fetch.armiskopMultiplayer) return;
   const originalFetch = globalThis.fetch.bind(globalThis);
   const wrappedFetch = (input, init = {}) => {
-    const match = SIMULATION_URL_PATTERN.exec(resolveRequestUrl(input));
+    const url = resolveRequestUrl(input);
+    const match = SIMULATION_URL_PATTERN.exec(url);
     if (!match) return originalFetch(input, init);
     const playerId = readSeat(match[1]);
     const headers = new Headers(init.headers ?? (typeof input === 'object' ? input.headers : undefined));
     headers.set('X-Client-Id', readClientId());
     if (playerId) headers.set('X-Player-Id', String(playerId));
-    return originalFetch(input, { ...init, headers });
+    const method = init.method ?? (typeof input === 'object' ? input.method : 'GET');
+    return originalFetch(input, { ...init, headers }).then((response) => {
+      if (response?.ok && isSimulationChange(method, url)) announceSimulationChange(match[1]);
+      return response;
+    });
   };
   wrappedFetch.armiskopMultiplayer = true;
   globalThis.fetch = wrappedFetch;
