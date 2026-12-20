@@ -880,7 +880,7 @@ UnMeasureComposerBlock ..> UnResolutionArchiveBlock : isti UN snapshot (resoluti
 UnResolutionArchiveBlock --> UnMeasureCatalogBlock : nazivi vrsta mera
 
 ' ===== Preimenovanje fabrike i panel fabrika (REQ-SW-155) =====
-component "City Factories Tab (REQ-SW-253)\n(traka sazetka sa nezaposlenoscu grada (REQ-SW-1324), tabela fabrika u redosledu izgradnje sa izborom reda,\ndetalj izabrane fabrike: ulaganje, uredjivanje imena u mestu; forma za novu fabriku)" as CityFactoriesPanelBlock
+component "City Factories Tab (REQ-SW-253)\n(traka sazetka sa krupnom nezaposlenoscu grada (REQ-SW-1324, REQ-SW-1326), tabela fabrika u redosledu izgradnje sa izborom reda,\ndetalj izabrane fabrike: ulaganje, uredjivanje imena u mestu; forma za novu fabriku)" as CityFactoriesPanelBlock
 component "City Factory Rename\n(PATCH /cities/:cityId/factories/:factoryId;\nobavezno i jedinstveno ime, bez troska)" as CityFactoryRenameBlock
 CityFactoriesPanelBlock --> Routes : PATCH ime fabrike
 Routes --> CityFactoryRenameBlock
@@ -2761,7 +2761,7 @@ component "ArmyProcurementPanel\n(DataTable + ArmyProcurementDetail GamePanel)" 
 component "ObligationsCalendar\n(GamePanel + vremenska linija)" as Calendar634
 MarketView634 --> Calendar634
 ' REQ-SW-635: stranica grada na UI kit
-component "SimulationCityPage\n(zaglavlje s kasom, kartice i radni prostor #774)" as CityPage635
+component "SimulationCityPage\n(zaglavlje s nezaposlenoscu i kasom, kartice i radni prostor #774; REQ-SW-1326)" as CityPage635
 component "Pregled grada\n(stanovništvo i registar dostupnih radnji)" as CityOverview774
 CityPage635 --> CityOverview774 : pokazatelji i ulazi u kartice
 component "CityFactoriesTab / CityUniversitiesTab\n(DataTable + GamePanel Odluke)" as CityTabs635

@@ -19223,3 +19223,14 @@
     Mirovna misija UN i jedinice kod saveznika prelaze na zasebnu karticu "Izvan države", koja postoji samo
     kada država njima upravlja. Svi podaci i radnje starog panela ostaju dostupni.
 
+- id: REQ-SW-1326
+  name: Uočljiva nezaposlenost grada
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #807. Dopuna REQ-SW-1324. Na Komandnom stolu nezaposlenost grada stoji u stalnom zaglavlju,
+    uz kasu kartice, na svakoj kartici grada: veliki procenat i broj ljudi bez posla. Visoka
+    nezaposlenost je crvena, niska zelena. Na kartici Fabrike isti podatak je prvi i krupniji od
+    ostalih stavki zbira, i dok se ulaže i dok se gradi nova fabrika. Običan prikaz zadržava
+    pokazatelje u zaglavlju dosijea.
+

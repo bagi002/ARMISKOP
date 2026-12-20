@@ -49,5 +49,21 @@ for (const [label, selectedId] of [['uz ulaganje u fabriku', '5'], ['uz gradnju 
     assert.match(cell.textContent, /80,0%/);
     assert.match(cell.textContent, /2\.400 bez posla/);
     assert.ok(cell.querySelector('.negative'), 'visoka nezaposlenost je istaknuta');
+    assert.ok(cell.querySelector('strong'), 'procenat je glavni broj, ne sitni tekst');
   });
 }
+
+test('zaglavlje grada na Komandnom stolu drži nezaposlenost uz kasu na svakoj kartici', async (t) => {
+  const CityHeader = load('components/CityHeader.jsx').default;
+  const view = await mount(h(CityHeader, {
+    simulationId: '4', simulationName: 'Proba', desk: true, budget: { label: 'Kasa', amount: 900000 },
+    city: { id: 9, name: 'Novi Grad', stateId: 1, stateName: 'Srbija', unemploymentPercent: 80, unemployed: 2400, population: 3000, factories: [] }
+  }), { path: '/simulations/4/cities/9?tab=factories' });
+  t.after(() => view.unmount());
+  const head = view.container.querySelector('.ks-city-unemployment');
+  assert.ok(head, 'nezaposlenost je u stalnom zaglavlju grada');
+  assert.match(head.textContent, /Nezaposlenost/);
+  assert.match(head.textContent, /80,0%/);
+  assert.match(head.textContent, /2\.400 bez posla/);
+  assert.match(head.getAttribute('class'), /tone-red/, 'visoka nezaposlenost je istaknuta i u zaglavlju');
+});

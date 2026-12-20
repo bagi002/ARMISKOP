@@ -1533,7 +1533,7 @@ Router -> Router: Filtriranje i sortiranje bez poziva backend-a; u prikazu Sve o
 User -> Router: Prosirenje kartice -> kompletan sadrzaj, veze i glasovi
 
 == Preimenovanje fabrike i panel fabrika (REQ-SW-155) ==
-User -> Router: Stranica grada -> panel Fabrike (traka sazetka sa nezaposlenoscu grada - REQ-SW-1324, lista fabrika u stalnom redosledu izgradnje)
+User -> Router: Stranica grada -> panel Fabrike (nezaposlenost u zaglavlju i u traci sazetka - REQ-SW-1324, REQ-SW-1326, lista fabrika u stalnom redosledu izgradnje)
 User -> Router: Strelica na kraju reda -> detalji i proizvoljno ulaganje (red ostaje na istom mestu)
 User -> Router: ✎ pored imena -> novo ime -> Sacuvaj (Esc odustaje)
 Router -> Router: Lokalna provera: ime nije prazno i nije zauzeto u gradu
