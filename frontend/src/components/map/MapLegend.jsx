@@ -41,7 +41,7 @@ function buildMilitaryNotes({ hasHatch, hasFog, hasBattles, hasGuerrilla }) {
 
 // Legenda lijevo ispod alata (REQ-SW-586, REQ-SW-955): drzave u Atlasu se listaju zasebno, a vojne oznake u Stabu
 // ostaju vidljive ispod njih. Moje drzave su na vrhu sa zlatnom oznakom (REQ-SW-616).
-function MapLegend({ entries, highlightKey, onHover, map = null, hasHatch, hasBattles = false, hasFog = false, hasGuerrilla = false, onClose = null }) {
+function MapLegend({ entries, highlightKey, onHover, map = null, hasHatch, hasBattles = false, hasFog = false, hasGuerrilla = false, onClose = null, expandMilitary = true }) {
   const notes = buildMilitaryNotes({ hasHatch, hasFog, hasBattles, hasGuerrilla });
   return (
     <aside className="map-legend map-float-legend ui-panel" aria-label="Legenda mape" data-tour={TOUR.mapLegend}>
@@ -68,7 +68,7 @@ function MapLegend({ entries, highlightKey, onHover, map = null, hasHatch, hasBa
         ))}
       </ul>
       {notes.length ? (
-        <details className="map-legend-military" data-ui-variant="stab" open>
+        <details className="map-legend-military" data-ui-variant="stab" open={expandMilitary}>
           <summary>Vojne oznake ({notes.length})</summary>
           {notes.map((note) => <div key={note.key} className="map-legend-hatch">{note.mark}<p>{note.text}</p></div>)}
         </details>

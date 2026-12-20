@@ -1,16 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useUiStyle } from '../../context/UiStyleContext';
 import useMenuKeyboard from '../../hooks/useMenuKeyboard';
 import { GAME_MODES, isGameModeAvailable } from '../../utils/gameModeUi';
 import GameModeIcon from './GameModeIcon';
 
 const ITEMS = GAME_MODES.map((mode) => ({ key: mode.key, mode, disabled: !isGameModeAvailable(mode) }));
 
-function ModeTileBody({ item }) {
+function ModeTileBody({ item, desk }) {
   const { mode, disabled } = item;
   return (
     <>
-      {disabled ? <span className="mm-mode-status">Uskoro</span> : mode.isBeta ? <span className="mm-tile-ribbon">Beta</span> : null}
+      {disabled ? <span className="mm-mode-status">{desk ? 'Kreiranje pauzirano' : 'Uskoro'}</span> : mode.isBeta ? <span className="mm-tile-ribbon">Beta</span> : null}
       <GameModeIcon modeKey={mode.key} />
       <span className="mm-tile-title">{mode.title}</span>
       <span className="mm-tile-players">{mode.players}</span>
@@ -21,6 +22,7 @@ function ModeTileBody({ item }) {
 
 // Zajednicki izbor moda za glavni meni i carobnjak (REQ-SW-569/579).
 function GameModePicker({ mode, onChoose, onBack, linkTo }) {
+  const desk = useUiStyle() === 'komanda';
   const tileRefs = useRef([]);
   const [selectedIndex, setSelectedIndex] = useMenuKeyboard(ITEMS, {
     onActivate: (item) => onChoose(item.key),
@@ -39,7 +41,7 @@ function GameModePicker({ mode, onChoose, onBack, linkTo }) {
   return (
     <div className="mm-tiles mm-mode-tiles">
       {ITEMS.map((item, index) => {
-        const body = <ModeTileBody item={item} />;
+        const body = <ModeTileBody item={item} desk={desk} />;
         if (item.disabled) {
           return <div key={item.key} className="mm-tile is-disabled" aria-disabled="true">{body}</div>;
         }

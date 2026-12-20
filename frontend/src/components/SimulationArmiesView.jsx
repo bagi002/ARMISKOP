@@ -1,4 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
+import ArmyRegistryDesk from './army/ArmyRegistryDesk';
+import { filterVisibleArmies } from '../utils/armyRegistryDeskUi';
 import ArmyEditorModal from './ArmyEditorModal';
 import SimulationArmiesTable from './SimulationArmiesTable';
 import { createEmptyArmyDraft, summarizeArmies } from '../utils/simulationArmiesUi';
@@ -9,9 +11,10 @@ import { GameButton, GamePanel, ScopeSwitch, StatTile } from './ui';
 
 // Spisak vojski u varijanti Štab (REQ-SW-588, REQ-SW-957): naslov, filter Moje/Sve sa brojem, sažetak i tabela
 // kao glavni panel. ?mine=1 (REQ-SW-599) je prečica "Moje vojske"; bez filtera SP/MP vidi i tuđe (samo čitanje, REQ-SW-615).
-function SimulationArmiesView({ simulation, armies, isCreateModalOpen, isSaving, modalError, onArmyOpen, onOpenCreate, onCloseCreate, onCreateSubmit }) {
+function SimulationArmiesView({ simulation, armies: records, desk = false, isCreateModalOpen, isSaving, modalError, onArmyOpen, onOpenCreate, onCloseCreate, onCreateSubmit }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { ownsState, usesSeats } = useMultiplayer();
+  const armies = filterVisibleArmies(records, simulation.states, { usesSeats, ownsState });
   const mineOnly = searchParams.get('mine') === '1';
   const visibleArmies = mineOnly ? armies.filter((army) => ownsState(army.stateId)) : armies;
   const ownStates = simulation.states.filter((state) => ownsState(state.id));
@@ -25,6 +28,24 @@ function SimulationArmiesView({ simulation, armies, isCreateModalOpen, isSaving,
     return next;
   }, { replace: true });
   const createAction = ownStates.length ? <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj vojsku</GameButton> : null;
+
+  const empty = {
+    title: mineOnly ? 'Nemaš nijednu vojsku' : 'Nema vojski',
+    message: mineOnly
+      ? (ownStates.length ? 'Tvoje države još nemaju vojsku. Prvu napravi dugmetom „Kreiraj vojsku“.' : 'Nijedna tvoja država još nema vojsku.')
+      : 'U ovoj partiji još nema vojski.'
+  };
+  const editor = (
+    <ArmyEditorModal isOpen={isCreateModalOpen} initialDraft={createEmptyArmyDraft()} states={ownStates}
+      isSaving={isSaving} errorMessage={modalError} onClose={onCloseCreate} onSubmit={onCreateSubmit} />
+  );
+  if (desk) return (
+    <>
+      <ArmyRegistryDesk simulation={simulation} armies={armies} visibleArmies={visibleArmies} summary={summary} mineOnly={mineOnly}
+        usesSeats={usesSeats} ownsState={ownsState} setMineFilter={setMineFilter} createAction={createAction} onArmyOpen={onArmyOpen} empty={empty} />
+      {editor}
+    </>
+  );
 
   return (
     <div className="army-list-page" data-tour="page-armies">
@@ -60,22 +81,11 @@ function SimulationArmiesView({ simulation, armies, isCreateModalOpen, isSaving,
           armies={visibleArmies}
           canOpen={(army) => ownsState(army.stateId)}
           onArmyOpen={onArmyOpen}
-          emptyTitle={mineOnly ? 'Nemaš nijednu vojsku' : 'Nema vojski'}
-          emptyMessage={mineOnly
-            ? (ownStates.length ? 'Tvoje države još nemaju vojsku. Prvu napravi dugmetom „Kreiraj vojsku“.' : 'Nijedna tvoja država još nema vojsku.')
-            : 'U ovoj partiji još nema vojski.'}
+          emptyTitle={empty.title} emptyMessage={empty.message}
           emptyAction={createAction}
         />
       </GamePanel>
-      <ArmyEditorModal
-        isOpen={isCreateModalOpen}
-        initialDraft={createEmptyArmyDraft()}
-        states={ownStates}
-        isSaving={isSaving}
-        errorMessage={modalError}
-        onClose={onCloseCreate}
-        onSubmit={onCreateSubmit}
-      />
+      {editor}
     </div>
   );
 }

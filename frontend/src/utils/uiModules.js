@@ -5,10 +5,21 @@ const UI_MODULES_STORAGE_KEY = 'armiskop.uiModules';
 const CLASSIC_VIEW = 'postojeci';
 const KOMANDA_VIEW = 'komanda';
 const UI_MODULES = Object.freeze([
+  Object.freeze({ key: 'map', label: 'Mapa', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'headquarters', label: 'Središte', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'state', label: 'Država · Pregled i Teritorija', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'economy', label: 'Država · Ekonomija', defaultView: KOMANDA_VIEW }),
+  Object.freeze({ key: 'market', label: 'Vojska · Nabavka', defaultView: KOMANDA_VIEW }),
+  Object.freeze({ key: 'wars', label: 'Vojska · Ratovi i bitke', defaultView: KOMANDA_VIEW }),
+  Object.freeze({ key: 'armies', label: 'Vojska · Vojske', defaultView: KOMANDA_VIEW }),
+  Object.freeze({ key: 'government', label: 'Država · Vlada', defaultView: KOMANDA_VIEW }),
+  Object.freeze({ key: 'defense', label: 'Vojska · Odbrana', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'relations', label: 'Odnosi', defaultView: KOMANDA_VIEW }),
+  Object.freeze({ key: 'entry', label: 'Ulaz · Nova igra, Biblioteka i Čekaonica', defaultView: KOMANDA_VIEW }),
+  Object.freeze({ key: 'chronicle', label: 'Svijet · Hronika', defaultView: KOMANDA_VIEW }),
+  Object.freeze({ key: 'statistics', label: 'Svijet · Statistika', defaultView: KOMANDA_VIEW }),
+  Object.freeze({ key: 'un', label: 'Svijet · UN', defaultView: KOMANDA_VIEW }),
+  Object.freeze({ key: 'worldDirectories', label: 'Svijet · Registri', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'worldDiplomacy', label: 'Svijet · Odnosi i sporazumi', defaultView: KOMANDA_VIEW })
 ]);
 

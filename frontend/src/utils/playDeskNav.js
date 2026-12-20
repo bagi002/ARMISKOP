@@ -1,5 +1,7 @@
+import { resolveWorldDirectoryReturn } from './worldDirectoryUi.js';
 import { resolveDirectoryReturnPath, resolveStateReturnPath, RETURN_PARAM } from './cityReturnPath.js';
 import { resolveMapReturnPath } from './mapReturnContext.js';
+import { defenseDeskHref, defenseOriginHref, resolveDefenseReturn } from './defenseDeskUi.js';
 import { resolveStateDeskBackLink } from './stateDeskUi.js';
 import { simulationPath } from './simulationNavigation.js';
 
@@ -33,8 +35,11 @@ function buildPlayDestinations(simulationId, activeStateId = null, { pathname, s
   const stateId = ownedId(activeStateId);
   const current = new URLSearchParams(search);
   const from = stateId && pathname?.replace(/\/$/, '') === stateHref(simulationId, stateId)
-    ? resolveDirectoryReturnPath(current, simulationId, 'states') ?? resolveMapReturnPath(current, simulationId)
+    ? resolveWorldDirectoryReturn(current, simulationId)?.to ?? resolveMapReturnPath(current, simulationId)
     : null;
+  const lastDefenseOrigin = current.get('tab') === 'defense' && resolveDefenseReturn(current, simulationId, stateId)
+    ? current.get(RETURN_PARAM) : null;
+  const defenseBack = defenseOriginHref(pathname, search, simulationId) ?? lastDefenseOrigin ?? from;
   const cityId = /\/cities\/(\d+)\/?$/.exec(pathname ?? '')?.[1];
   const stateBack = cityId ? resolveStateDeskBackLink(current, simulationId, [stateId], cityId) : null;
   const territoryBack = stateBack?.tab !== 'people' ? stateBack?.to : null;
@@ -54,7 +59,7 @@ function buildPlayDestinations(simulationId, activeStateId = null, { pathname, s
       dest('armies', 'Vojske', armiesHref(simulationId, stateId), 'my-armies'),
       dest('wars', 'Ratovi i bitke', simulationPath(simulationId, '/wars'), 'wars'),
       dest('market', 'Nabavka', simulationPath(simulationId, '/market'), 'market'),
-      ...(stateId ? [dest('defense', 'Odbrana', stateHref(simulationId, stateId, 'armies', from))] : [])
+      ...(stateId ? [dest('defense', 'Odbrana', defenseDeskHref(simulationId, stateId, defenseBack))] : [])
     ],
     world: [
       dest('states', 'Države', simulationPath(simulationId, '/states')),
@@ -83,10 +88,14 @@ function resolvePlayDeskLocation(pathname, search = '', { ownsState, activeState
   if (!segment) return { entry: 'home' };
   if (segment === 'map') return { entry: 'map' };
   if (segment === 'states' && id && ownsState?.(id)) {
-    if (tab === 'armies') return { entry: 'military', destinationKey: 'defense' };
+    if (tab === 'armies' || tab === 'defense') return { entry: 'military', destinationKey: 'defense' };
     return { entry: 'state', destinationKey: STATE_DESTINATIONS.get(tab) ?? 'overview' };
   }
   if (segment === 'states' && !id && !ownedId(activeStateId) && params.get('desk') === 'state') return { entry: 'state' };
+  if (segment === 'cities' && id) {
+    const origin = resolveWorldDirectoryReturn(params, simulationId);
+    if (origin?.directory === 'universities' || origin?.directory === 'engineers') return { entry: 'world', destinationKey: origin.directory };
+  }
   if (segment === 'cities' && ownedId(activeStateId)) {
     const registry = resolveDirectoryReturnPath(params, simulationId, 'cities');
     const originParams = registry ? new URLSearchParams(registry.split('?')[1]) : params;

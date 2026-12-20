@@ -4,6 +4,7 @@ import { GameButton } from '../ui';
 import useShortcutMode from '../../hooks/useShortcutMode';
 import useSpotlightHole from '../../hooks/useSpotlightHole';
 import { placeCard } from '../../tutorial/spotlightLayout';
+import { tutorialUnavailableMessage } from '../../tutorial/tutorialPresentation';
 import { resolveStepBody } from '../../tutorial/tutorialCopy';
 
 const FOCUSABLE = 'button:not([disabled]), a[href]';
@@ -16,11 +17,13 @@ function restoreFocus(opener) {
 // Spotlight cutout + kartica koraka (REQ-SW-683). Kartica dobija fokus na "Dalje" pri svakom koraku, Tab ostaje u
 // kartici, a po zatvaranju fokus se vraća na raniji element; tekst prati izbor prečica (REQ-SW-1090).
 function TutorialSpotlight({
+  uiStyle,
   step,
   index,
   total,
   targetEl,
   targetReady,
+  targetMissing,
   onNext,
   onBack,
   onSkip
@@ -31,9 +34,19 @@ function TutorialSpotlight({
   const [cardEl, setCardEl] = useState(null);
 
   useLayoutEffect(() => {
-    const size = cardEl ? { width: cardEl.offsetWidth, height: cardEl.offsetHeight } : null;
-    setCardPos(placeCard(hole, step?.placement, size));
-  }, [cardEl, hole, step?.placement, step?.id]);
+    const place = () => {
+      const size = cardEl ? { width: cardEl.offsetWidth, height: cardEl.offsetHeight } : null;
+      setCardPos(placeCard(hole, step?.placement, size));
+    };
+    place();
+    const observer = cardEl && typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null;
+    observer?.observe(cardEl);
+    globalThis.addEventListener('resize', place);
+    return () => {
+      observer?.disconnect();
+      globalThis.removeEventListener('resize', place);
+    };
+  }, [cardEl, hole, step?.placement, step?.id, targetMissing]);
 
   useEffect(() => {
     const opener = document.activeElement;
@@ -46,7 +59,7 @@ function TutorialSpotlight({
 
   useEffect(() => {
     const onKey = (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !event.repeat && !event.defaultPrevented) {
         event.preventDefault();
         event.stopPropagation();
         onSkip();
@@ -76,14 +89,17 @@ function TutorialSpotlight({
 
   return createPortal(
     <div className="tutorial-root" role="dialog" aria-modal="true" aria-labelledby="tutorial-card-title" aria-describedby="tutorial-card-body"
-      data-tutorial-layer="">
+      data-tutorial-layer="" data-ui-style={uiStyle ?? undefined}>
       <div className={`tutorial-dim${hole ? '' : ' is-waiting'}`} aria-hidden="true" />
       <div className={`tutorial-hole${hole ? ' is-visible' : ''}`} style={holeStyle} aria-hidden="true" />
 
       <div ref={setCardEl} className="tutorial-card" style={{ top: cardPos.top, left: cardPos.left }}>
         <span className="ui-eyebrow">Tutorijal · {index + 1} / {total}</span>
         <h2 id="tutorial-card-title" className="tutorial-card-title">{step.title}</h2>
-        <p id="tutorial-card-body" className="tutorial-card-body" aria-live="polite">{resolveStepBody(step, { shortcutMode })}</p>
+        <div id="tutorial-card-body" className="tutorial-card-body" aria-live="polite">
+          <p>{resolveStepBody(step, { shortcutMode })}</p>
+          {targetMissing ? <p className="tutorial-target-note">{tutorialUnavailableMessage(step)}</p> : null}
+        </div>
         <div className="tutorial-card-actions">
           <GameButton variant="ghost" size="small" onClick={onSkip} shortcut="Esc">Preskoči</GameButton>
           <div className="tutorial-card-nav">

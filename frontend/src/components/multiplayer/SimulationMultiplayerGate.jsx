@@ -1,7 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import useEntryFocus from '../../hooks/useEntryFocus';
-import { markLobbyEntered } from '../../utils/lobbyEntryUi';
+import { clearLobbyEntered, markLobbyEntered } from '../../utils/lobbyEntryUi';
 import { resolveEntryPhase } from '../../utils/partyEntryUi';
 import PartyEntry from './PartyEntry';
 
@@ -16,6 +16,10 @@ function SimulationMultiplayerGate({ children }) {
     markLobbyEntered(simulationId, player.id);
     setEnteredVersion((version) => version + 1);
   }, [simulationId, player]);
+  const playerId = player?.id ?? null;
+  useEffect(() => () => {
+    if (playerId !== null) clearLobbyEntered(simulationId, playerId);
+  }, [simulationId, playerId]);
   const phase = resolveEntryPhase(multiplayer);
   useEntryFocus(phase);
 

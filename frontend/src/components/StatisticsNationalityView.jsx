@@ -16,7 +16,7 @@ import StatisticsSummaryTable from './StatisticsSummaryTable';
 const readValue = (point) => point.value;
 
 // Stanovništvo po nacionalnosti na glavnom grafikonu država (REQ-SW-213, REQ-SW-1080).
-function StatisticsNationalityView({ turns, states, nationalities, scope, modeKey }) {
+function StatisticsNationalityView({ turns, states, nationalities, scope, modeKey, desk = false, viewState }) {
   const mode = NATIONALITY_MODES.find((item) => item.key === modeKey);
   const isWorld = scope === WORLD_KEY;
   const series = resolveNationalitySeries(states, scope);
@@ -31,11 +31,13 @@ function StatisticsNationalityView({ turns, states, nationalities, scope, modeKe
   return (
     <>
       <StatisticsChartView
+        desk={desk}
+        viewState={viewState}
         turns={turns}
         lines={lines.map((line) => ({ key: line.key, label: line.label, color: line.color, values: seriesValues(line.points, readValue) }))}
         formatValue={mode.format}
         unit={mode.unit}
-        label="Stanovništvo po nacionalnosti"
+        label={desk ? `Stanovništvo po nacionalnosti · ${isWorld ? 'Cijeli svijet' : states.find((state) => String(state.id) === scope)?.name ?? ''}` : 'Stanovništvo po nacionalnosti'}
       />
       <div className="stats-insights has-aside">
         <figure className="stats-insights-aside">

@@ -20,11 +20,13 @@ const PAUSE_ITEMS = Object.freeze([
 ]);
 
 // Promjena sjedista (REQ-SW-583, REQ-SW-954) postoji samo u partiji sa izborom igraca.
-function PauseMain({ onResume, onSettings, onSupport, onTutorial, initialKey }) {
+function PauseMain({ onResume, onSettings, onSupport, onTutorial, initialKey, desk }) {
   const navigate = useNavigate();
   const { player, autoSeat, leaveSeat } = useMultiplayer();
   const canLeaveSeat = Boolean(player) && !autoSeat;
-  const items = useMemo(() => PAUSE_ITEMS.filter((item) => item.key !== 'seat' || canLeaveSeat), [canLeaveSeat]);
+  const items = useMemo(() => PAUSE_ITEMS
+    .filter((item) => item.key !== 'seat' || canLeaveSeat)
+    .map((item) => desk && item.to ? { ...item, tier: 'secondary' } : item), [canLeaveSeat, desk]);
   const activate = useCallback((item) => {
     if (item.key === 'resume') onResume();
     else if (item.key === 'tutorial') onTutorial();
@@ -43,11 +45,14 @@ function PauseMain({ onResume, onSettings, onSupport, onTutorial, initialKey }) 
 // Tutorijal (REQ-SW-682): ponovni first-play obilazak.
 // Povratak iz Podešavanja ili Podrške bira istu stavku, nacrt prijave ostaje do zatvaranja pauze, a fokus se po
 // zatvaranju vraća na element koji je pauzu otvorio (REQ-SW-1092).
-function PauseMenu({ onResume, pageContext, onStartTutorial }) {
+function PauseMenu({ onResume, pageContext, opener, onStartTutorial }) {
   const [screen, setScreen] = useState('main');
   const [returnKey, setReturnKey] = useState(null);
   const [feedbackDraft, setFeedbackDraft] = useState(EMPTY_FEEDBACK);
-  const panelRef = usePauseFocus();
+  const uiStyle = useUiStyle();
+  const desk = uiStyle === 'komanda';
+  const { usesReadyTurn } = useMultiplayer();
+  const panelRef = usePauseFocus(opener);
   const startTutorial = useCallback(() => {
     onResume();
     onStartTutorial?.();
@@ -58,24 +63,28 @@ function PauseMenu({ onResume, pageContext, onStartTutorial }) {
   }, []);
   const backToMain = useCallback(() => setScreen('main'), []);
   return (
-    <div className="gs-pause" data-ui-style={useUiStyle() ?? undefined} role="dialog" aria-modal="true" aria-label="Pauza">
+    <div className="gs-pause" data-ui-style={uiStyle ?? undefined} role="dialog" aria-modal="true" aria-label="Pauza">
       <div ref={panelRef} className={`gs-pause-panel${screen === 'support' ? ' is-support' : ''}`}>
-        <span className="ui-eyebrow">Partija je zaustavljena</span>
+        {!desk && !usesReadyTurn ? <span className="ui-eyebrow">Partija je zaustavljena</span> : null}
         {screen === 'main' ? (
           <>
-            <h2 className="gs-pause-title">Pauza</h2>
+            <header className="ks-pause-heading">
+              <h2 className="gs-pause-title">Pauza</h2>
+              {usesReadyTurn ? <p>Mrežna partija ostaje aktivna dok je meni otvoren.</p> : null}
+            </header>
             <PauseMain
               onResume={onResume}
               onTutorial={startTutorial}
               onSettings={() => openScreen('settings')}
               onSupport={() => openScreen('support')}
               initialKey={returnKey}
+              desk={desk}
             />
           </>
         ) : null}
         {screen === 'settings' ? <SettingsScreen onBack={backToMain} /> : null}
         {screen === 'support' ? (
-          <PauseFeedbackForm pageContext={pageContext} draft={feedbackDraft} onDraftChange={setFeedbackDraft} onBack={backToMain} />
+          <PauseFeedbackForm desk={desk} pageContext={pageContext} draft={feedbackDraft} onDraftChange={setFeedbackDraft} onBack={backToMain} />
         ) : null}
       </div>
     </div>

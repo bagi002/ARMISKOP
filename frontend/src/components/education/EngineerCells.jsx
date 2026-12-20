@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom';
 import { ENGINEER_CAREER_TURNS } from '../../../../shared/education/index.js';
-import { cityPath, statePath } from '../../utils/cityEconomyUi';
+import useEngineerDirectoryLinks from '../../hooks/useEngineerDirectoryLinks';
+import OwnedLink from '../multiplayer/OwnedLink';
 import { RETIRING_TURNS } from '../../utils/engineerFilters';
 import { turnsToYears } from '../../utils/educationUi';
 import { FillBar } from '../ui';
 
 function EngineerWorkplace({ simulationId, engineer }) {
+  const { stateHref, canOpenFactory, factoryHref } = useEngineerDirectoryLinks(simulationId, engineer);
   if (engineer.status === 'government') {
     return (
       <span className="engineer-workplace">
-        <Link to={`${statePath(simulationId, engineer.governmentStateId ?? engineer.workStateId)}?tab=government`} onClick={(event) => event.stopPropagation()}>
+        <Link to={stateHref(engineer.governmentStateId ?? engineer.workStateId, 'government')} onClick={(event) => event.stopPropagation()}>
           {engineer.governmentPostLabel}
         </Link>
         <small className="ui-muted">Vlada države {engineer.governmentStateName ?? engineer.workStateName}</small>
@@ -19,7 +21,7 @@ function EngineerWorkplace({ simulationId, engineer }) {
   if (engineer.status === 'diplomat') {
     return (
       <span className="engineer-workplace">
-        <Link to={statePath(simulationId, engineer.embassyHostStateId)} onClick={(event) => event.stopPropagation()}>Diplomata</Link>
+        <Link to={stateHref(engineer.embassyHostStateId)} onClick={(event) => event.stopPropagation()}>Diplomata</Link>
         <small className="ui-muted">Ambasada u državi {engineer.embassyHostStateName}</small>
       </span>
     );
@@ -29,7 +31,7 @@ function EngineerWorkplace({ simulationId, engineer }) {
   }
   return (
     <span className="engineer-workplace">
-      <Link to={cityPath(simulationId, engineer.cityId)} onClick={(event) => event.stopPropagation()}>{engineer.factoryName}</Link>
+      <OwnedLink owned={canOpenFactory} to={factoryHref} onClick={(event) => event.stopPropagation()}>{engineer.factoryName}</OwnedLink>
       <small className="ui-muted">{engineer.cityName} · fabrika nv. {engineer.factoryLevel}</small>
     </span>
   );

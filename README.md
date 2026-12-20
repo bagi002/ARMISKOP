@@ -73,6 +73,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   `{ name, startYear, mode, mapTemplateId, players, stateControl }` (kljucevi `s0`, `s0m2`, …)
 - GM multiplayer (REQ-SW-581): igraci dijele sve drzave mape; uz ime drzave (tabela, legenda mape, diplomatija) stoji
   cip vlasnika u boji igraca ("Ti" za tvoje drzave); u SP/MP nema cipa "AI" (REQ-SW-604), a u GM-u AI drzave i dalje nose cip "AI"
+- Ratovi i bitke (REQ-SW-1303) odvajaju aktivne predmete, pregovore i arhivu, s povratkom na mapu ili vojsku.
+- Statistika (REQ-SW-1307) povezuje pokazatelj, period, izabrane države i iste podatke u grafikonu i tabeli.
+- UN (REQ-SW-1306) otvara glasanja i dosije odabrane rezolucije. Aktivne i završene rezolucije su odvojene.
+- Registri Svijeta (REQ-SW-1305) čuvaju izbor, filtre i povratak iz detalja države, grada, univerziteta ili inženjera.
+- Nabavka (REQ-SW-1304) povezuje kasu kupca, dostupnost, cijenu i rok ponude. Povratak iz ugovora vodi na prethodni filter.
 - Ratna soba (REQ-SW-590, REQ-SW-629): kartice ratova sa stranama u bojama drzava, dosije rata i takticki pregled
   bitke; carobnjak mira, uredi rat/ucesnike, odobravanje kruga i povlacenje su GameModal (UI kit, so-note,
   ui-modal-actions); pregovori su GamePanel kartice sa Prihvati / Odbij / Kontra; Esc u carobnjaku mira vraca korak
@@ -234,6 +239,17 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Prihvati / Odbij / Kontra na kartici, sema kabineta (premijer gore, ministri u redu, traka kompetencije, prazno mjesto "Imenuj";
   oznaka AI/igrac samo u GM) i resor u bocnom panelu: smjernice, vremenska linija resora i poredjenje kandidata.
   Prečice iz pregleda kabineta premještaju fokus na odluke ili sastav vlade.
+- **Mapa** (REQ-SW-1301) koristi sažetu traku komandi, zasebnu legendu i jedan desni inspektor. Izaberi sloj
+  ili otvori Prikaz za gradove, opštine i detalje. Povratak iz dosijea zadržava kameru i vidljivu selekciju.
+- **Vojska → Vojske** (REQ-SW-1302) čuva izbor, opseg i filter pri povratku iz detalja. Raspored i inventar
+  zadržavaju izabranu jedinicu. Širok raspored se proširuje, a iz putanje se direktno bira nadređena grupa.
+- **Ministarstvo odbrane** (REQ-SW-1298) otvori iz kartice Odbrana u Vojsci ili izborom resora u Vladi.
+  Pregled ističe nosioca, mandat, vojnu kasu i odluke. Mandat, Potrošnja, Izvještaj i Istorija dostupni su
+  iz iste trake. Izvještaj razdvaja zaključeni potez i plan za sljedeći; povratak vodi na prethodno odredište.
+  U Mandatu su uporedo važeća smjernica, nacrt i granice. Potvrda prikazuje izmjene prije čuvanja, a poslije uspjeha je dostupan izvještaj te smjernice (REQ-SW-1299).
+- **Država → Vlada** (REQ-SW-1300) prikazuje resore po roku odluke, nosioce, prazna mjesta i skoru penziju.
+  Izaberi resor za nosioca, smjernice, izvještaj ili istoriju. Imenovanje i rekonstrukcija koriste postojeće
+  kandidate, ograničenja i potvrdu. Odbrana otvara svoju radnu stranicu i vraća se u isti kabinet.
 - "Moja drzava" (REQ-SW-613): meni i Srediste vode na stranicu igraceve drzave (`/simulations/:id/states/:stateId`);
   igrac tamo vidi traku "Moja drzava" sa prekidacem izmedju svojih drzava (konfederacija / republika), "Ceka me"
   (ukljucujuci dvogodisnje zahtjeve AI republika za budzet/prava, REQ-SW-614: prihvati / odbij / kontra-doprinos),
@@ -306,6 +322,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       prečice ne reaguju dok kucaš u polje
     - **Esc** zatvara najviši otvoreni dijalog ili bočnu fioku. Kada nema otvorenog panela, otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i kreira **GitHub Issue** preko `POST /api/feedback`, REQ-SW-636/724; vidi `CONTRIBUTING.md`), Podešavanja (tema, kretanje i prečice), Promijeni igrača (MP), Učitaj partiju, Glavni meni; nacrt prijave ostaje dok je pauza otvorena, a fokus se po zatvaranju vraća otvaraču (REQ-SW-1092)
     - **First-play tutorijal** (REQ-SW-682..684): pri prvom ulasku u partiju (ovaj pregledac je jos nije otvarao) nudi se vođeni spotlight obilazak Sredista, HUD-a, komandne trake i glavnih ekrana; odabir se pamti u localStorage po partiji; ModeGuide (pravila moda) ostaje odvojen
+    - **Pauza i Podrška** (REQ-SW-1310): otvori Pauzu tipkom Esc ili dugmetom u gornjoj traci. „Podrška“ pamti stranicu i nacrt dok je pauza otvorena. „Tutorijal“ ponavlja obilazak, a korak bez vidljive kontrole prikazuje objašnjenje i dugme za nastavak.
     - **Partije iz starijih verzija** (REQ-SW-1131): stari linkovi (`?tab=education`, stari `?view=` ekonomije, `/economy`, `/my-state`) i zapisi u localStorage (posljednja partija, tutorijal, tema) padaju na važeće vrijednosti; oštećen zapis tutorijala znači da se tutorijal ponovo nudi. Sistemsko smanjeno kretanje gasi animacije u cijeloj igri (REQ-SW-1132); ranija opcija „Kretanje“ je uklonjena, a njen zapis se ne čita
     - **Feedback board** (REQ-SW-639): `http://localhost:3001/feedback-board/` (ispisuje `./start.sh`) — lista otvorenih GitHub Issues + legacy MD arhiva. Tiketi: https://github.com/bagi002/ARMISKOP/issues
     - posle poteza ekran sam ucitava nove podatke, bez osvjezavanja stranice
@@ -2192,6 +2209,12 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
   poslednja tacka se osvezava trenutnim stanjem. Postojece simulacije nemaju istoriju pre ove verzije -
   prvi snimak nastaje pri prvom otvaranju statistike ili sledecem potezu.
 
+## Ulaz u igru na Komandnom stolu
+
+„Nova igra“ vodi od načina igre i scenarija do izbora država i brifinga. „Učitaj partiju“ otvara Biblioteku sa
+pretragom, kartom scenarija i poznatom ulogom. U mrežnoj čekaonici otvori adresu partije na drugom računaru iste
+mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava prisustvo (REQ-SW-1309).
+
 ## Hronika: vesti posle svakog poteza (REQ-SW-238..243, REQ-SW-272, REQ-SW-274..284, REQ-SW-302)
 - Posle svakog "Sledeceg poteza" iskace izdanje **Hronike sveta**: glavna vest (naslov velikim slovima),
   do 8 sporednih vesti, do 16 kratkih vesti (ostale vesti poteza su u rubrikama i pretrazi arhive) i traka svetske statistike (stanovnistvo, nezaposlenost,
@@ -2268,6 +2291,7 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
   (jedinstven kljuc), a tekst svake vesti je stalan (varijanta se bira iz simulacije, poteza i dogadjaja).
 - Izdanje nastaje posle upisa poteza; ako generisanje ne uspe, potez ostaje upisan, a izdanje se napravi
   pri prvom citanju. Procitano izdanje se pamti u pregledacu po simulaciji i igracu.
+- Na Komandnom stolu Hronika ima registar izdanja i zaseban novinski čitač. „Čitaj izdanje“ prebaci fokus u sadržaj, a „Na izdanja“ ga vrati na arhivu. Filteri i izabrano izdanje ostaju dostupni po povratku pregledačem (REQ-SW-1308).
 - Meni "Hronika" (`/simulations/:id/chronicle`) je arhiva svih izdanja sa pretragom teksta i filterima po
   kategoriji, drzavi i godini.
 - Implementacija: `backend/src/chronicle/`, `backend/src/services/chronicle/`,
@@ -2355,7 +2379,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.6.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.7.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

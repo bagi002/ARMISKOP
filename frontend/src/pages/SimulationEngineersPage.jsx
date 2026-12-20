@@ -1,3 +1,6 @@
+import useUiModule from '../hooks/useUiModule';
+import WorldDirectoryScope from '../components/world/WorldDirectoryScope';
+import { WorldDirectoryDesk } from '../components/world/WorldDirectoryDesk';
 import { useCallback, useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState, GameButton, GamePanel, SectionHeader } from '../components/ui';
@@ -38,8 +41,7 @@ function EngineersEmptyState({ simulationId }) {
   );
 }
 
-function SimulationEngineersPage() {
-  const { simulationId } = useParams();
+function EngineersWorkspace({ simulationId, desk }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { record, error, reload } = useSimulationEngineers(simulationId);
   const filters = readEngineerFilters(searchParams);
@@ -77,6 +79,37 @@ function SimulationEngineersPage() {
   }));
   const universitiesPath = `/simulations/${simulationId}/universities${filters.stateId ? `?state=${filters.stateId}` : ''}`;
 
+  const toolbar = (
+    <>
+      <EngineerFiltersBar filters={filters} skills={record.skills} bySkill={record.summary.bySkill} states={record.states}
+        perks={record.perks ?? []} totalCount={record.engineers.length} onChange={setParam}
+        onSortChange={(sort) => update((current) => withSort(current, sort, 'level'))} />
+      <EducationFilterStatus countLabel={educationCountLabel(engineers.length, record.engineers.length, ENGINEER_NOUNS)}
+        activeFilters={engineerFilterLabels(filters, record)} onClear={clearFilters} />
+    </>
+  );
+  const list = engineers.length > 0 ? (
+    <List desk={desk} simulationId={simulationId} engineers={engineers} selectedId={filters.engineerId}
+      onSelect={(id) => setParam('engineer', id)} sort={filters.sort} direction={filters.direction} onSortChange={sortBy} />
+  ) : (
+    <EmptyState title="Nema pogodaka" announce
+      message="Nijedan inženjer ne odgovara izabranim filterima. Poništi filtere ili promijeni pretragu."
+      action={<GameButton onClick={clearFilters}>Poništi filtere</GameButton>} />
+  );
+  const preview = filters.engineerId ? (
+    <EngineerDetailPanel simulationId={simulationId} engineer={detail.engineer} error={detail.error}
+      isLoading={detail.isLoading} onClose={closeDetail} />
+  ) : null;
+
+  if (desk) return (
+    <WorldDirectoryDesk title="Inženjeri" scope={`Obrazovanje · potez ${record.turnNumber}`}
+      actions={<GameButton size="small" to={universitiesPath}>Univerziteti</GameButton>} tour="page-engineers" restoreKey={filters.engineerId}
+      toolbar={record.engineers.length ? toolbar : null} list={record.engineers.length ? list : <EngineersEmptyState simulationId={simulationId} />}
+      detail={preview} footer={<details className="ks-world-directory-extra"><summary>Pregled karijera</summary>
+        <EngineersOverview summary={record.summary} flows={record.flows} />
+      </details>} />
+  );
+
   return (
     <div className={`dossier-page engineers-page ${filters.engineerId ? 'with-detail' : ''}`} data-tour="page-engineers">
       <SectionHeader eyebrow={`Obrazovanje · potez ${record.turnNumber}`} title="Inženjeri" as="h1"
@@ -87,29 +120,21 @@ function SimulationEngineersPage() {
         <GamePanel chamfered={false} className="education-directory">
           {record.engineers.length === 0 ? <EngineersEmptyState simulationId={simulationId} /> : (
             <>
-              <EngineerFiltersBar filters={filters} skills={record.skills} bySkill={record.summary.bySkill} states={record.states}
-                perks={record.perks ?? []} totalCount={record.engineers.length} onChange={setParam}
-                onSortChange={(sort) => update((current) => withSort(current, sort, 'level'))} />
-              <EducationFilterStatus countLabel={educationCountLabel(engineers.length, record.engineers.length, ENGINEER_NOUNS)}
-                activeFilters={engineerFilterLabels(filters, record)} onClear={clearFilters} />
-              {engineers.length > 0 ? (
-                <List simulationId={simulationId} engineers={engineers} selectedId={filters.engineerId}
-                  onSelect={(id) => setParam('engineer', id)} sort={filters.sort} direction={filters.direction} onSortChange={sortBy} />
-              ) : (
-                <EmptyState title="Nema pogodaka" announce
-                  message="Nijedan inženjer ne odgovara izabranim filterima. Poništi filtere ili promijeni pretragu."
-                  action={<GameButton onClick={clearFilters}>Poništi filtere</GameButton>} />
-              )}
+              {toolbar}
+              {list}
             </>
           )}
         </GamePanel>
-        {filters.engineerId ? (
-          <EngineerDetailPanel simulationId={simulationId} engineer={detail.engineer} error={detail.error}
-            isLoading={detail.isLoading} onClose={closeDetail} />
-        ) : null}
+        {preview}
       </div>
     </div>
   );
+}
+
+function SimulationEngineersPage() {
+  const { simulationId } = useParams();
+  const desk = useUiModule('worldDirectories');
+  return <WorldDirectoryScope desk={desk}><EngineersWorkspace key={simulationId} simulationId={simulationId} desk={desk} /></WorldDirectoryScope>;
 }
 
 export default SimulationEngineersPage;

@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { StyleScope } from '../components/komanda';
+import { useMultiplayer } from '../context/MultiplayerContext';
+import useUiModule from '../hooks/useUiModule';
+import { usePublishDeskShell } from '../hooks/useShellStyle';
 import { ErrorState, LoadingState, GameButton } from '../components/ui';
 import { fetchSimulationById } from '../api/simulationsApi';
 import SimulationMarketView from '../components/SimulationMarketView';
@@ -10,8 +14,8 @@ const CLOSED_MODAL = Object.freeze({ offer: null, negotiation: null });
 
 // Vojni market ugovora (REQ-SW-160..164, REQ-SW-171, REQ-SW-256): kupac i kartica se cuvaju u URL-u (?state=&tab=).
 // Učitavanje i greška sa "Pokušaj ponovo" i povratkom na Središte (REQ-SW-1050).
-function SimulationMarketPage() {
-  const { simulationId } = useParams();
+function MarketWorkspace({ simulationId, desk }) {
+  const { isLoading: seatLoading, loadError, reloadOwnership, usesSeats, ownsState } = useMultiplayer();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get('tab') ?? 'offers';
   const [simulation, setSimulation] = useState(null);
@@ -20,11 +24,16 @@ function SimulationMarketPage() {
   const selectBuyer = useCallback((value) => setSearchParams((previous) => {
     const next = new URLSearchParams(previous);
     next.set('state', value);
+    next.delete('tender');
+    next.delete('tenderScope');
+    next.delete('negotiationScope');
     return next;
   }, { replace: true }), [setSearchParams]);
   const requestedState = searchParams.get('state') ?? '';
-  const market = useProcurementMarket(simulationId, requestedState === 'none' ? '' : requestedState);
-  const { buyers, buyerStateId, chooseBuyer } = useMarketBuyer(simulationId, requestedState, market.buyers, selectBuyer);
+  const canUseBuyer = /^[1-9]\d*$/.test(requestedState) && !seatLoading && (!usesSeats || ownsState(Number(requestedState)));
+  const effectiveState = canUseBuyer ? requestedState : requestedState ? 'none' : '';
+  const market = useProcurementMarket(simulationId, canUseBuyer ? requestedState : '');
+  const { buyers, buyerStateId, chooseBuyer } = useMarketBuyer(simulationId, effectiveState, market.buyers, selectBuyer);
 
   const loadSimulation = useCallback(() => {
     let isActive = true;
@@ -37,7 +46,7 @@ function SimulationMarketPage() {
 
   useEffect(() => loadSimulation(), [loadSimulation]);
   // Zahtjev i pregovor pripadaju kupcu za kojeg su otvoreni (REQ-SW-1203).
-  useEffect(() => setModal(CLOSED_MODAL), [requestedState]);
+  useEffect(() => setModal(CLOSED_MODAL), [buyerStateId]);
 
   const updateParams = (changes) => {
     const next = new URLSearchParams(searchParams);
@@ -52,17 +61,18 @@ function SimulationMarketPage() {
 
   const retry = () => {
     loadSimulation();
+    if (loadError) reloadOwnership();
     return market.reload();
   };
 
-  if (market.isLoading && !market.buyers) {
-    return <LoadingState message="Učitavanje vojnog marketa…" />;
+  if ((market.isLoading && !market.buyers) || (seatLoading && !loadError)) {
+    return <LoadingState message={desk ? 'Učitavanje nabavke…' : 'Učitavanje vojnog marketa…'} />;
   }
 
-  if (!market.buyers || simulationError) {
+  if (!market.buyers || simulationError || loadError) {
     return (
       <div className="market-command-page">
-        <ErrorState title="Vojni market nije učitan" message={market.error || simulationError || 'Podaci marketa nisu stigli sa servera.'}
+        <ErrorState title={desk ? 'Nabavka nije učitana' : 'Vojni market nije učitan'} message={loadError || market.error || simulationError || 'Podaci marketa nisu stigli sa servera.'}
           onRetry={retry} isRetrying={market.isLoading}
           action={<GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
       </div>
@@ -73,18 +83,29 @@ function SimulationMarketPage() {
     <SimulationMarketView
       simulationId={simulationId}
       simulation={simulation}
-      market={market}
+      market={market} desk={desk}
       buyers={buyers}
       buyerStateId={buyerStateId}
       activeTab={activeTab}
-      modal={modal}
+      modal={modal.buyerStateId === buyerStateId ? modal : CLOSED_MODAL}
       onBuyerChange={chooseBuyer}
       onTabChange={(tab) => updateParams({ tab })}
-      onRequestOffer={(offer) => setModal({ offer, negotiation: null })}
-      onOpenNegotiation={(negotiation) => setModal({ offer: null, negotiation })}
+      onRequestOffer={(offer) => setModal({ offer, negotiation: null, buyerStateId })}
+      onOpenNegotiation={(negotiation) => setModal({ offer: null, negotiation, buyerStateId })}
       onCloseModal={() => setModal(CLOSED_MODAL)}
       onChanged={handleChanged}
     />
+  );
+}
+
+function SimulationMarketPage() {
+  const { simulationId } = useParams();
+  const desk = useUiModule('market');
+  usePublishDeskShell(desk);
+  return (
+    <StyleScope active={desk} className={desk ? 'ks-market-screen' : ''}>
+      <MarketWorkspace key={simulationId} simulationId={simulationId} desk={desk} />
+    </StyleScope>
   );
 }
 

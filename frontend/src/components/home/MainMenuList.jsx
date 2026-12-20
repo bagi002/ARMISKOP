@@ -29,6 +29,7 @@ function MainMenuList({ items, selectedIndex, onSelect, onActivate, label }) {
     const className = `mm-item${index === selectedIndex ? ' is-selected' : ''}${item.disabled ? ' is-disabled' : ''}${item.tier === 'secondary' ? ' is-secondary' : ''}`;
     const shared = {
       className,
+      'data-menu-key': item.key,
       ref: (element) => { itemRefs.current[index] = element; },
       onMouseEnter: () => !item.disabled && onSelect(index),
       style: { '--mm-delay': `${index * 60}ms` }

@@ -88,3 +88,18 @@
   color: var(--ui-ink-soft);
   line-height: 1.45;
 }
+
+.tutorial-card { max-height: calc(100dvh - 32px); overflow: auto; }
+.tutorial-card-body p { margin: 0; }
+.tutorial-card-body .tutorial-target-note { margin-top: 8px; border-left: 2px solid var(--ui-status-warn); padding-left: 8px; }
+.tutorial-card-actions, .tutorial-card-nav { flex-wrap: wrap; }
+
+[data-ui-style='komanda'].tutorial-root .tutorial-card {
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  box-shadow: var(--ks-dubina-plocha);
+}
+[data-ui-style='komanda'].tutorial-root .tutorial-card-title { font: 700 28px/1.1 var(--ks-naslovi); }
+[data-ui-style='komanda'].tutorial-root .tutorial-card-body { color: var(--ks-tekst); }
+[data-ui-style='komanda'].tutorial-root .tutorial-hole { outline-color: var(--ks-akcija); }

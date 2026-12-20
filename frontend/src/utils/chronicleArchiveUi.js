@@ -36,15 +36,23 @@ function archiveFilterSearch(current, filters) {
   return next;
 }
 
-function resolveEditionTurn(params) {
-  const value = Number(params.get('turn'));
+function resolveEditionTurn(params, key = 'turn') {
+  const value = Number(params.get(key));
   return Number.isInteger(value) && value > 0 ? value : null;
 }
 
 function editionSearch(current, turnNumber) {
+  return editionSearchFor(current, turnNumber, 'turn');
+}
+
+function autoEditionSearch(current, turnNumber) {
+  return editionSearchFor(current, turnNumber, 'autoTurn');
+}
+
+function editionSearchFor(current, turnNumber, key) {
   const next = new URLSearchParams(current);
-  if (turnNumber === null || turnNumber === undefined) next.delete('turn');
-  else next.set('turn', String(turnNumber));
+  if (turnNumber === null || turnNumber === undefined) next.delete(key);
+  else next.set(key, String(turnNumber));
   return next;
 }
 
@@ -66,6 +74,7 @@ export {
   EMPTY_FILTERS,
   adjacentEditions,
   archiveFilterSearch,
+  autoEditionSearch,
   chronicleEditionPath,
   describeArchiveCount,
   editionSearch,

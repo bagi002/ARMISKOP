@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fetchChronicleArchive, fetchChronicleEdition } from '../api/simulationChronicleApi';
 import { fetchSimulationById } from '../api/simulationsApi';
 
@@ -6,11 +6,12 @@ import { fetchSimulationById } from '../api/simulationsApi';
 // Greška arhive i greška izdanja su odvojene i imaju svoj ponovni pokušaj.
 // Izdanje iz adrese (?turn=) je izričit izbor i ostaje i van filtera (isOutsideFilter); automatski izbor prati
 // rezultate: ostaje dok je među njima, a inače prelazi na prvi rezultat ili nestaje (REQ-SW-1196).
-function useChronicleArchive(simulationId, filters, requestedTurn) {
+function useChronicleArchive(simulationId, filters, requestedTurn, rememberedTurn = null) {
   const [editions, setEditions] = useState(null);
   const [years, setYears] = useState([]);
   const [states, setStates] = useState([]);
   const [fallbackTurn, setFallbackTurn] = useState(null);
+  const initialAutoTurn = useRef(rememberedTurn);
   const [loadedKey, setLoadedKey] = useState(null);
   const [edition, setEdition] = useState(null);
   const [archiveError, setArchiveError] = useState('');
@@ -42,8 +43,12 @@ function useChronicleArchive(simulationId, filters, requestedTurn) {
           setArchiveError('');
           setEditions(record.editions);
           setLoadedKey(JSON.stringify([q, category, stateId, year]));
-          setFallbackTurn((current) => (record.editions.some((entry) => entry.turnNumber === current)
-            ? current : record.editions[0]?.turnNumber ?? null));
+          const candidate = initialAutoTurn.current;
+          initialAutoTurn.current = null;
+          setFallbackTurn((current) => {
+            const preferred = current ?? candidate;
+            return record.editions.some((entry) => entry.turnNumber === preferred) ? preferred : record.editions[0]?.turnNumber ?? null;
+          });
         })
         .catch((loadError) => isActive && setArchiveError(loadError.message));
     }, 250);

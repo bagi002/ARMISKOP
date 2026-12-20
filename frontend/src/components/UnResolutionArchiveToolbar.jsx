@@ -1,7 +1,7 @@
 import { ARCHIVE_GROUPS, ARCHIVE_SORT_OPTIONS } from '../utils/unResolutionArchiveUi';
 
-function UnResolutionArchiveToolbar({ filters, counts, total, typeOptions, onChange }) {
-  const groupTabs = [{ key: 'all', label: 'Sve', count: total }, ...ARCHIVE_GROUPS.map((group) => ({
+function UnResolutionArchiveToolbar({ filters, counts, total, typeOptions, onChange, groups = ARCHIVE_GROUPS }) {
+  const groupTabs = [{ key: 'all', label: 'Sve', count: total }, ...groups.map((group) => ({
     key: group.key,
     label: group.label,
     count: counts[group.key]

@@ -11,6 +11,7 @@ function MapUnitDepthControl({ value, onChange }) {
           type="button"
           className={option.value === value ? 'is-active' : ''}
           aria-pressed={option.value === value}
+          aria-label={option.label}
           title={option.value === 'auto' ? 'Nivo jedinica prati zum mape' : `Prikaži ${option.label.toLowerCase()} (manje jedinice se spajaju u njih)`}
           onClick={() => onChange(option.value)}
         >

@@ -1,10 +1,14 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import useUiModule from '../../hooks/useUiModule';
+import { DEFENSE_POST, defenseDeskHref } from '../../utils/defenseDeskUi';
 import useStateGovernment from '../../hooks/useStateGovernment';
 import { applyReshuffleDraft, buildCabinet, buildCabinetKpis } from '../../utils/governmentCabinetUi';
 import { EmptyState, ErrorState, GameButton, LoadingState } from '../ui';
 import StateTaskOverview from '../state/StateTaskOverview';
 import CabinetBoard from './cabinet/CabinetBoard';
+import CabinetDesk from './cabinet/CabinetDesk';
 import MinistryDrawer from './MinistryDrawer';
 import PendingDecisionsBar from './PendingDecisionsBar';
 import CabinetReshuffle from './cabinet/CabinetReshuffle';
@@ -13,14 +17,16 @@ import useCabinetReshuffleDraft from '../../hooks/useCabinetReshuffleDraft';
 // Sekcija "Vlada" (REQ-SW-624; ranije REQ-SW-308, REQ-SW-311, REQ-SW-312): pokazatelji, odluke koje cekaju
 // premijera kao kartice sa akcijama, kabinet kao kartice i resor u bocnom panelu kita.
 // Oznaka AI/igrac na karticama postoji samo u GM partiji.
-function StateGovernmentTab({ simulationId, stateId }) {
+function StateGovernmentTab({ simulationId, stateId, desk = false }) {
   const { ownsState, canUseGmTools } = useMultiplayer();
   const government = useStateGovernment(simulationId, stateId);
   const [open, setOpen] = useState(null);
   const decisionsRef = useRef(null);
   const cabinetRef = useRef(null);
   const close = useCallback(() => setOpen(null), []);
-  const openPost = useCallback((postKey, { pick = false } = {}) => setOpen({ postKey, pick }), []);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const defenseDesk = useUiModule('defense');
   const { record } = government;
   const reshuffle = useCabinetReshuffleDraft({ record, government });
   const cabinet = useMemo(() => {
@@ -30,12 +36,29 @@ function StateGovernmentTab({ simulationId, stateId }) {
   }, [record, canUseGmTools, reshuffle.active, reshuffle.draft]);
   const canEdit = ownsState(Number(stateId));
 
+  const openPost = (postKey, { pick = false } = {}) => {
+    if (postKey === DEFENSE_POST && defenseDesk && !reshuffle.active) {
+      navigate(defenseDeskHref(simulationId, stateId, location.pathname + location.search, { pick }));
+    } else {
+      setOpen({ postKey, pick });
+    }
+  };
+  const hasGovernment = record?.canHaveGovernment;
+  useEffect(() => {
+    if (hasGovernment && new URLSearchParams(location.search).get('focusPost') === DEFENSE_POST) {
+      cabinetRef.current?.querySelector('[data-post="defense"]')?.focus();
+    }
+  }, [hasGovernment, location.search]);
+
   if (!record) {
     return government.error
       ? <ErrorState message={government.error} action={<GameButton onClick={government.reload}>Pokušaj ponovo</GameButton>} />
       : <LoadingState message="Učitavanje vlade…" />;
   }
   if (!record.canHaveGovernment) return <EmptyState title="UN nema vladu" message="Ujedinjene nacije nemaju premijera ni ministre." />;
+
+  if (desk) return <CabinetDesk government={government} cabinet={cabinet} reshuffle={reshuffle} simulationId={simulationId}
+    stateId={stateId} canEdit={canEdit} canUseGmTools={canUseGmTools} defenseDesk={defenseDesk} />;
 
   const openCabinet = () => cabinetRef.current?.focus();
   const summaryActions = {

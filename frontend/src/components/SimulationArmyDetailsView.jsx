@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import ArmyProcurementPanel from './ArmyProcurementPanel';
 import SimulationArmyModals from './SimulationArmyModals';
 import ArmyBanner from './army/ArmyBanner';
+import ArmyNodeTrail from './army/ArmyNodeTrail';
 import ArmyNoticeToast from './army/ArmyNoticeToast';
 import ArmyOverviewView from './army/ArmyOverviewView';
 import ArmyStructureView from './army/ArmyStructureView';
@@ -25,7 +26,7 @@ import { timelineFromSimulation } from '../utils/procurementUi';
 // Naoruzanje / Nabavke / General. Pod-kartica, kategorija i izabrani cvor su u URL-u (?view=, ?cat=, ?node=), a ostali
 // parametri (npr. ?from= povratak na mapu) ostaju (REQ-SW-271, REQ-SW-401, REQ-SW-482, REQ-SW-485, REQ-SW-957).
 function SimulationArmyDetailsView(props) {
-  const { army, simulation, simulationId, groupNameById, conversionGroup, isSaving } = props;
+  const { army, simulation, simulationId, groupNameById, conversionGroup, isSaving, desk = false } = props;
   const [searchParams, setSearchParams] = useSearchParams();
   const groupId = useId();
   const view = resolveArmyView(searchParams.get('view'));
@@ -36,13 +37,14 @@ function SimulationArmyDetailsView(props) {
   const openView = (key, extra = {}) => {
     const next = new URLSearchParams(searchParams);
     if (key === 'overview') next.delete('view'); else next.set('view', key);
-    if ('cat' in extra) next.set('cat', extra.cat); else if (key !== 'weapons') next.delete('cat');
+    if ('cat' in extra) next.set('cat', extra.cat); else if (!desk && key !== 'weapons') next.delete('cat');
     if ('node' in extra) {
       if (extra.node === ARMY_ROOT_NODE_ID) next.delete('node'); else next.set('node', String(extra.node));
     }
     setSearchParams(next, { replace: true });
   };
   const commandCenter = useArmyCommandCenter(army, searchParams.get('node'), (nodeId) => openView(view, { node: nodeId }));
+  const missingNode = Boolean(searchParams.get('node')) && commandCenter.selectedNodeId === ARMY_ROOT_NODE_ID;
   const armyContracts = useArmyContracts(simulationId, army.id, army);
   const incomingByNode = useMemo(
     () => buildIncomingByNode(armyContracts.contracts, army.groups, army.defaultGroupId, ARMY_ROOT_NODE_ID),
@@ -89,26 +91,29 @@ function SimulationArmyDetailsView(props) {
   };
 
   return (
-    <div className="simulation-home-layout">
-      <div className="simulation-main-content armyv3-page">
-        <ArmyBanner commandCenter={commandCenter} army={army} simulationId={simulationId} holdingCount={holdingCount} unitCount={army.groups.length - holdingCount} onOpenAddWeapon={props.onOpenAddWeapon} />
+    <div className={desk ? 'ks-army-detail-page' : 'simulation-home-layout'}>
+      <div className={desk ? 'ks-army-detail' : 'simulation-main-content armyv3-page'}>
+        <ArmyBanner commandCenter={commandCenter} army={army} simulationId={simulationId} holdingCount={holdingCount} unitCount={army.groups.length - holdingCount} compact={desk && view !== 'overview'} onOpenAddWeapon={props.onOpenAddWeapon} />
         <ArmyViewNav groupId={groupId} view={view} badges={badges} onChange={openView} />
 
-        <GameTabPanels tabs={ARMY_VIEWS} groupId={groupId} activeKey={view}>
+        <GameTabPanels tabs={ARMY_VIEWS} groupId={groupId} activeKey={view} className={desk ? `ks-army-panel ks-army-panel-${view}` : undefined}>
           {view === 'overview' ? (
             <ArmyOverviewView army={army} simulation={simulation} commandCenter={commandCenter} armyContracts={armyContracts} incomingByNode={incomingByNode} onOpenView={openView} isSaving={isSaving} onModernize={stackActions.onModernize} onRetire={stackActions.onRetire} />
           ) : null}
           {view === 'structure' ? (
-            <ArmyStructureView commandCenter={commandCenter} incomingByNode={incomingByNode} isSaving={isSaving} nodeActions={nodeActions}
+            <ArmyStructureView desk={desk} missingNode={missingNode} commandCenter={commandCenter} incomingByNode={incomingByNode} isSaving={isSaving} nodeActions={nodeActions}
               onMoveGroup={props.onMoveGroup} onOpenWeapons={(extra = {}) => openView('weapons', extra)} />
           ) : null}
           {view === 'weapons' ? (
-            <ArmyWeaponsView commandCenter={commandCenter} groupNameById={groupNameById} requestedCategory={requestedCategory}
-              reserveGroupId={army.defaultGroupId} isSaving={isSaving} onCategoryChange={(cat) => openView('weapons', { cat })}
-              onCreateNode={props.onOpenCreateGroup} nodeActions={nodeActions} stackActions={stackActions} />
+            <>
+              {desk ? <ArmyNodeTrail commandCenter={commandCenter} missingNode={missingNode} /> : null}
+              <ArmyWeaponsView commandCenter={commandCenter} groupNameById={groupNameById} requestedCategory={requestedCategory}
+                reserveGroupId={army.defaultGroupId} isSaving={isSaving} onCategoryChange={(cat) => openView('weapons', { cat })}
+                onCreateNode={props.onOpenCreateGroup} nodeActions={nodeActions} stackActions={stackActions} />
+            </>
           ) : null}
           {view === 'procurement' ? (
-            <ArmyProcurementPanel simulationId={simulationId} simulation={simulation} army={army} armyContracts={armyContracts} groupNameById={groupNameById} groups={army.groups} />
+            <ArmyProcurementPanel desk={desk} simulationId={simulationId} simulation={simulation} army={army} armyContracts={armyContracts} groupNameById={groupNameById} groups={army.groups} />
           ) : null}
           {view === 'general' ? <ArmyGeneralView simulationId={simulationId} armyId={army.id} /> : null}
         </GameTabPanels>

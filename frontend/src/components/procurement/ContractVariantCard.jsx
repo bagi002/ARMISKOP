@@ -37,13 +37,14 @@ function batchColumns(timeline) {
 
 // Jedna varijanta ugovora kao kartica kita: cijena, rok i dugme za potpis (REQ-SW-161). Interni EV vidi samo GM.
 // Busy stanje nosi samo dugme varijante koja se potpisuje (REQ-SW-1051).
-function ContractVariantCard({ variant, timeline, canSign, isBusy, onSign }) {
+function ContractVariantCard({ variant, timeline, canSign, isBusy, onSign, buyerBudget }) {
   const [isSigning, setSigning] = useState(false);
   useEffect(() => { if (!isBusy) setSigning(false); }, [isBusy]);
   const payNow = splitPayNow(variant);
   const advanceLabel = payNow.hasLaterBatches
     ? `avans ${formatPercent(variant.advanceShare, 0)} na kasnije serije`
     : 'sve plaćeno pri potpisu';
+  const exceedsBudget = buyerBudget != null && Number(variant.payNow) > Number(buyerBudget);
   const isDeviation = variant.quantity < variant.requestedQuantity
     || (variant.requestedDeliveryTurn != null && variant.lastDeliveryTurn > variant.requestedDeliveryTurn);
   return (
@@ -73,7 +74,7 @@ function ContractVariantCard({ variant, timeline, canSign, isBusy, onSign }) {
       <dl className="procurement-variant-facts">
         <div>
           <dt>Plaća se odmah</dt>
-          <dd>{formatMoney(variant.payNow)}</dd>
+          <dd className={exceedsBudget ? 'procurement-negative' : undefined}>{formatMoney(variant.payNow)}</dd>
           {payNow.atSigning > 0 && payNow.advance > 0.5 ? (
             <small className="ui-muted">
               {formatMoney(payNow.atSigning)} roba sa stanja + {formatMoney(payNow.advance)} avans {formatPercent(variant.advanceShare, 0)} na kasnije serije
@@ -97,6 +98,7 @@ function ContractVariantCard({ variant, timeline, canSign, isBusy, onSign }) {
         </p>
       ) : null}
 
+      {exceedsBudget ? <ProcurementNotice tone="red">Za ovu uplatu prikazana kasa kupca ima {formatMoney(buyerBudget)}.</ProcurementNotice> : null}
       {canSign ? (
         <div className="co-actions">
           <GameButton variant="primary" busy={isBusy && isSigning} busyLabel="Potpisivanje…" disabled={isBusy && !isSigning}

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { statisticsLineDash, statisticsPointsRuns } from '../utils/statisticsDeskUi';
 import { moveChartIndex } from '../utils/statisticsChartUi';
 import { formatTurnLabel } from '../utils/statisticsUi';
 import { EmptyState } from './ui';
@@ -10,17 +11,26 @@ const PAD = { left: 84, right: 18, top: 14, bottom: 34 };
 const TICKS = 4;
 
 function resolveRange(lines, turns) {
-  const values = lines.flatMap((line) => turns.map((turn) => line.values.get(turn.turnNumber)).filter((value) => value !== undefined));
-  const max = Math.max(0, ...values);
-  const min = Math.min(0, ...values);
+  let max = 0;
+  let min = 0;
+  for (const line of lines) {
+    for (const turn of turns) {
+      const value = line.values.get(turn.turnNumber);
+      if (!Number.isFinite(value)) continue;
+      max = Math.max(max, value);
+      min = Math.min(min, value);
+    }
+  }
   return max === min ? { min, max: min + 1 } : { min, max };
 }
 
 // Visesserijski linijski grafikon po potezima; lines: [{ key, label, color, values: Map(turn -> vrednost) }].
 // REQ-SW-1080: jedinica uz osu, stalna legenda sa vrijednostima i izbor poteza strelicama (fokus na grafikonu).
-function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafikon kroz vrijeme', emptyText = 'Nema podataka za prikaz.' }) {
+function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafikon kroz vrijeme', emptyText = 'Nema podataka za prikaz.', desk = false }) {
   const legendId = useId();
-  const [hoverIndex, setHoverIndex] = useState(null);
+  const [hoverTurnNumber, setHoverTurn] = useState(null);
+  const [highlight, setHighlight] = useState(null);
+  const selectedKey = lines.some(({ key }) => key === highlight) ? highlight : null;
   if (turns.length === 0 || lines.length === 0) return <EmptyState title="Nema serija" message={emptyText} />;
 
   const { min, max } = resolveRange(lines, turns);
@@ -30,7 +40,8 @@ function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafiko
   const yOf = (value) => PAD.top + plotHeight - ((value - min) / (max - min)) * plotHeight;
   const labelStep = Math.max(1, Math.ceil(turns.length / 8));
   const ticks = Array.from({ length: TICKS + 1 }, (_, index) => min + ((max - min) * index) / TICKS);
-  const activeIndex = hoverIndex !== null && hoverIndex < turns.length ? hoverIndex : null;
+  const index = hoverTurnNumber == null ? -1 : turns.findIndex((turn) => turn.turnNumber === hoverTurnNumber);
+  const activeIndex = index < 0 ? null : index;
   const hoverTurn = activeIndex === null ? null : turns[activeIndex];
   const hoverRows = hoverTurn
     ? lines
@@ -42,13 +53,13 @@ function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafiko
     const next = moveChartIndex(turns.length, activeIndex, event.key);
     if (next === activeIndex) return;
     event.preventDefault();
-    setHoverIndex(next);
+    setHoverTurn(next === null ? null : turns[next].turnNumber);
   };
   const title = unit ? `${label} (${unit})` : label;
 
   return (
     <figure className="stats-chart-figure">
-      {unit ? <p className="stats-chart-unit" aria-hidden="true">{unit}</p> : null}
+      {unit && !desk ? <p className="stats-chart-unit" aria-hidden="true">{unit}</p> : null}
       <div
         className="stats-chart"
         tabIndex={0}
@@ -56,8 +67,8 @@ function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafiko
         aria-label={`${title}. Strelice lijevo i desno biraju potez.`}
         aria-describedby={legendId}
         onKeyDown={handleKeyDown}
-        onMouseLeave={() => setHoverIndex(null)}
-        onBlur={() => setHoverIndex(null)}
+        onMouseLeave={() => setHoverTurn(null)}
+        onBlur={() => setHoverTurn(null)}
       >
         <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={title}>
           {ticks.map((tick) => (
@@ -72,17 +83,24 @@ function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafiko
             </text>
           ) : null))}
           {hoverTurn ? <line className="stats-hover-line" x1={xOf(activeIndex)} x2={xOf(activeIndex)} y1={PAD.top} y2={PAD.top + plotHeight} /> : null}
-          {lines.map((line) => {
-            const points = turns
-              .map((turn, index) => (line.values.has(turn.turnNumber) ? [xOf(index), yOf(line.values.get(turn.turnNumber))] : null))
-              .filter(Boolean);
-            return (
-              <g key={line.key}>
-                <polyline className="stats-line" points={points.map((point) => point.join(',')).join(' ')} stroke={line.color} />
-                {points.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={turns.length > 30 ? 1.5 : 3} fill={line.color} />)}
-              </g>
-            );
-          })}
+          {(selectedKey == null ? lines : [...lines.filter(({ key }) => key !== selectedKey), lines.find(({ key }) => key === selectedKey)])
+            .map((line) => {
+              const points = turns.map((turn, idx) => {
+                const value = line.values.get(turn.turnNumber);
+                return Number.isFinite(value) ? [xOf(idx), yOf(value)] : null;
+              });
+              const runs = desk ? statisticsPointsRuns(points) : [points.filter(Boolean)];
+              const dim = selectedKey !== null && line.key !== selectedKey;
+              return (
+                <g key={line.key} className={dim ? 'ks-series-dim' : undefined}>
+                  {runs.map((run, idx) => (
+                    <polyline key={idx} className="stats-line" points={run.map((point) => point.join(',')).join(' ')} stroke={line.color}
+                      strokeDasharray={desk ? statisticsLineDash(lines.indexOf(line)) : undefined} />
+                  ))}
+                  {points.filter(Boolean).map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={turns.length > 30 ? 1.5 : 3} fill={line.color} />)}
+                </g>
+              );
+            })}
           {turns.map((turn, index) => (
             <rect
               key={turn.turnNumber}
@@ -91,7 +109,7 @@ function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafiko
               y={PAD.top}
               width={plotWidth / Math.max(1, turns.length - 1)}
               height={plotHeight}
-              onMouseEnter={() => setHoverIndex(index)}
+              onMouseEnter={() => setHoverTurn(turn.turnNumber)}
             />
           ))}
         </svg>
@@ -106,7 +124,8 @@ function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafiko
           </div>
         ) : null}
       </div>
-      <StatisticsChartLegend id={legendId} turns={turns} lines={lines} formatValue={formatValue} turnIndex={activeIndex} />
+      <StatisticsChartLegend id={legendId} turns={turns} lines={lines} formatValue={formatValue} turnIndex={activeIndex} desk={desk}
+        selectedKey={selectedKey} onSelect={(key) => setHighlight((current) => current === key ? null : key)} />
     </figure>
   );
 }

@@ -1,75 +1,61 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import ChronicleArchiveFilters from '../components/chronicle/ChronicleArchiveFilters';
-import ChronicleArchiveList from '../components/chronicle/ChronicleArchiveList';
-import ChronicleOutsideFilterNote from '../components/chronicle/ChronicleOutsideFilterNote';
-import ChronicleEditionView from '../components/chronicle/ChronicleEditionView';
-import ChronicleReaderBar from '../components/chronicle/ChronicleReaderBar';
-import { EmptyState, ErrorState, GameButton, LoadingState, GamePanel, SectionHeader } from '../components/ui';
+import ChronicleArchivePanel from '../components/chronicle/ChronicleArchivePanel';
+import ChronicleReaderPanel from '../components/chronicle/ChronicleReaderPanel';
+import { StyleScope } from '../components/komanda';
+import { SectionHeader } from '../components/ui';
 import useChronicleArchive from '../hooks/useChronicleArchive';
+import { usePublishDeskShell } from '../hooks/useShellStyle';
+import useUiModule from '../hooks/useUiModule';
 import {
-  EMPTY_FILTERS, adjacentEditions, archiveFilterSearch, describeArchiveCount, editionSearch, readArchiveFilters, resolveEditionTurn
+  archiveFilterSearch, autoEditionSearch, describeArchiveCount, editionSearch, readArchiveFilters, resolveEditionTurn
 } from '../utils/chronicleArchiveUi';
 
-// Hronika (REQ-SW-242, REQ-SW-591, REQ-SW-1081): arhiva, filteri i traka čitača su u okviru Atlasa, a izdanje ostaje
-// novinska strana (namjeran kontrast). Izabrano izdanje (?turn=) i filteri su u adresi, pa Središte i hronika
-// poslije poteza otvaraju tačno izdanje.
 function SimulationChroniclePage() {
   const { simulationId } = useParams();
+  const desk = useUiModule('chronicle');
+  usePublishDeskShell(desk);
+  return <StyleScope active={desk} className={desk ? 'ks-chronicle-screen' : ''}>
+    <ChronicleWorkspace key={simulationId} simulationId={simulationId} desk={desk} />
+  </StyleScope>;
+}
+
+// Hronika čita iste adrese iz arhive, Središta i prozora poslije poteza.
+function ChronicleWorkspace({ simulationId, desk }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const readerRef = useRef(null);
+  const searchRef = useRef(null);
+  const listRef = useRef(null);
   const filters = readArchiveFilters(searchParams);
-  const archive = useChronicleArchive(simulationId, filters, resolveEditionTurn(searchParams));
-  const { editions, edition, selectedTurn } = archive;
+  const requestedTurn = resolveEditionTurn(searchParams);
+  const rememberedTurn = desk ? resolveEditionTurn(searchParams, 'autoTurn') : null;
+  const archive = useChronicleArchive(simulationId, filters, requestedTurn, rememberedTurn);
+  const { editions, selectedTurn } = archive;
   const sortedStates = useMemo(() => [...archive.states].sort((a, b) => a.name.localeCompare(b.name)), [archive.states]);
-  const { newer, older } = adjacentEditions(editions, selectedTurn);
   const isFiltered = Object.values(filters).some((value) => value !== '');
   const selectEdition = (turnNumber) => setSearchParams((current) => editionSearch(current, turnNumber), { replace: true });
   const changeFilters = (next) => setSearchParams((current) => archiveFilterSearch(current, next), { replace: true });
+  const focusArchive = () => {
+    const activeRow = listRef.current?.querySelector('.chronicle-timeline-item[aria-current="true"]');
+    (activeRow ?? searchRef.current)?.focus();
+  };
+
+  useEffect(() => {
+    if (!desk || !editions || archive.isArchiveRefreshing || archive.archiveError || requestedTurn !== null || selectedTurn === rememberedTurn) return;
+    setSearchParams((current) => autoEditionSearch(current, selectedTurn), { replace: true });
+  }, [desk, editions, archive.isArchiveRefreshing, archive.archiveError, requestedTurn, selectedTurn, rememberedTurn, setSearchParams]);
 
   return (
-    <div className="dossier-page chronicle-page" data-tour="page-chronicle">
-      <SectionHeader
-        as="h1"
-        eyebrow={`Arhiva · ${describeArchiveCount(editions)}`}
-        title="Hronika"
-        description="Novine poslije svakog poteza: ratovi, ekonomija, politika, UN i rekordi. Izaberi izdanje iz arhive (strelice gore i dolje) ili pretraži vijesti."
-      />
+    <div className={`dossier-page chronicle-page${desk ? ' ks-chronicle-page' : ''}`} data-tour="page-chronicle">
+      {desk ? <header className="ks-chronicle-heading ks-plate"><h1>Hronika</h1></header> : (
+        <SectionHeader as="h1" eyebrow={`Arhiva · ${describeArchiveCount(editions)}`} title="Hronika"
+          description="Novine poslije svakog poteza. Izaberi izdanje iz arhive ili pretraži vijesti." />
+      )}
       <div className="chronicle-archive-layout">
-        <GamePanel as="aside" title="Izdanja" className="chronicle-archive" aria-label="Arhiva izdanja" aria-busy={archive.isArchiveRefreshing}>
-          <ChronicleArchiveFilters filters={filters} onChange={changeFilters} states={sortedStates} years={archive.years} />
-          {archive.archiveError ? (
-            <ErrorState compact title="Arhiva nije učitana" message={archive.archiveError} onRetry={archive.retryArchive} />
-          ) : null}
-          {editions === null && !archive.archiveError ? <LoadingState message="Učitavanje arhive…" /> : null}
-          {archive.isArchiveRefreshing ? <LoadingState message="Osvježavanje rezultata za izabrane filtere…" /> : null}
-          {editions?.length === 0 ? (
-            <EmptyState
-              title={isFiltered ? 'Nema izdanja za izabrane filtere' : 'Još nema izdanja'}
-              message={isFiltered ? 'Promijeni pretragu ili filtere.' : 'Prvo izdanje izlazi poslije prvog obračunatog poteza.'}
-              action={isFiltered ? <GameButton size="small" variant="ghost" onClick={() => changeFilters(EMPTY_FILTERS)}>Prikaži sva izdanja</GameButton> : null}
-            />
-          ) : null}
-          {editions?.length ? <ChronicleArchiveList editions={editions} selectedTurn={selectedTurn} onSelect={selectEdition} /> : null}
-        </GamePanel>
-        <section className="chronicle-reader" aria-label="Izdanje hronike" aria-busy={selectedTurn !== null && !edition && !archive.editionError}>
-          {selectedTurn !== null ? (
-            <ChronicleReaderBar edition={edition} selectedTurn={selectedTurn} newer={newer} older={older} onSelect={selectEdition} />
-          ) : null}
-          {archive.isOutsideFilter ? (
-            <ChronicleOutsideFilterNote turnNumber={selectedTurn} firstTurn={editions[0]?.turnNumber ?? null} onSelect={selectEdition} />
-          ) : null}
-          {archive.editionError ? (
-            <ErrorState title="Izdanje nije učitano" message={archive.editionError} onRetry={archive.retryEdition} />
-          ) : null}
-          {!archive.editionError && edition ? <ChronicleEditionView key={edition.turnNumber} edition={edition} simulationId={simulationId} /> : null}
-          {!archive.editionError && !edition && selectedTurn !== null ? <LoadingState message="Učitavanje izdanja…" /> : null}
-          {selectedTurn === null && editions !== null ? (
-            <EmptyState
-              title={isFiltered ? 'Nijedno izdanje ne odgovara filterima' : 'Izaberi izdanje'}
-              message={isFiltered ? 'Promijeni pretragu ili filtere u arhivi.' : 'Izdanje hronike izlazi poslije svakog obračunatog poteza.'}
-            />
-          ) : null}
-        </section>
+        <ChronicleArchivePanel desk={desk} archive={archive} filters={filters} isFiltered={isFiltered} states={sortedStates}
+          onChange={changeFilters} onSelect={selectEdition} listRef={listRef} searchRef={searchRef} />
+        <ChronicleReaderPanel desk={desk} archive={archive} simulationId={simulationId} isFiltered={isFiltered} requestedTurn={requestedTurn}
+          onSelect={selectEdition} focusArchive={focusArchive} readerRef={readerRef} />
       </div>
     </div>
   );

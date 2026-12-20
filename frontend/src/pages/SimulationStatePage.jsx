@@ -21,8 +21,10 @@ import StateSectionView from '../components/state/StateSectionView';
 import DiplomaticStateView from '../components/state/DiplomaticStateView';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { ConfederationViewProvider } from '../context/ConfederationViewContext';
+import { defenseDeskHref } from '../utils/defenseDeskUi';
 import { isForeignDiplomaticView } from '../utils/diplomaticStateUi';
-import { RETURN_PARAM, resolveDirectoryReturnPath } from '../utils/cityReturnPath';
+import { resolveWorldDirectoryReturn } from '../utils/worldDirectoryUi';
+import { RETURN_PARAM } from '../utils/cityReturnPath';
 import { resolveMapReturnPath } from '../utils/mapReturnContext';
 import { buildOwnedStateLinks } from '../utils/playerStateUi';
 import { countOpenItems } from '../utils/stateCommandUi';
@@ -68,30 +70,38 @@ function SimulationStatePage() {
     settlementAfter: settlement ? settlement.after : null,
     memberOfConfederation: isMemberViewer
   }) : NO_SECTIONS), [record, isMine, isMemberViewer, headquarters.summary, settlement?.after, multiplayer.canUseGmTools]); // eslint-disable-line react-hooks/exhaustive-deps
-  const activeKey = resolveActiveSection(searchParams.get('tab'), sections);
-  const requested = LEGACY_SECTION_ALIASES[searchParams.get('tab')] ?? searchParams.get('tab');
+  const requestedTab = searchParams.get('tab');
+  const requested = LEGACY_SECTION_ALIASES[requestedTab] ?? requestedTab;
+  const activeKey = resolveActiveSection(requested === 'defense' ? 'armies' : requested, sections);
   const deskKey = record ? activeKey : requested ?? 'overview';
   const stateModule = useUiModule('state');
   const relationsModule = useUiModule('relations');
   const economyModule = useUiModule('economy');
+  const defenseModule = useUiModule('defense');
+  const governmentModule = useUiModule('government');
   const isPlay = resolveNavProfile(multiplayer.mode) === 'play';
   const ownPlayState = isMine && isPlay;
   const stateDesk = stateModule && ownPlayState && STATE_DESK_TABS.includes(deskKey);
   const economyDesk = economyModule && isPlay && (isMine || isMemberViewer) && deskKey === 'economy';
-  const desk = stateDesk || economyDesk || (relationsModule && deskKey === 'relations');
+  const canOpenDefense = defenseModule && (isMine || multiplayer.canUseGmTools) && !record?.state?.isUnEntity;
+  const defenseDesk = canOpenDefense && requested === 'defense';
+  const governmentDesk = governmentModule && (isMine || multiplayer.canUseGmTools) && deskKey === 'government';
+  const desk = stateDesk || economyDesk || defenseDesk || governmentDesk || (relationsModule && deskKey === 'relations');
   usePublishDeskShell(desk);
   // params: dodatni parametri sekcije (npr. { view: 'budgets' } za Ekonomija -> Budzeti, REQ-SW-622).
   const selectSection = useCallback((key, params = undefined) => {
     const target = LEGACY_SECTION_ALIASES[key] ?? key;
     setSearchParams((current) => {
       const next = new URLSearchParams({ ...(target === 'overview' ? {} : { tab: target }), ...(params ?? {}) });
-      if (resolveMapReturnPath(current, simulationId) || resolveDirectoryReturnPath(current, simulationId, 'states')) next.set(RETURN_PARAM, current.get(RETURN_PARAM));
+      if (resolveMapReturnPath(current, simulationId) || resolveWorldDirectoryReturn(current, simulationId)) next.set(RETURN_PARAM, current.get(RETURN_PARAM));
       return next;
     }, { replace: true });
   }, [setSearchParams, simulationId]);
   useStateSectionKeys(sections, activeKey, selectSection);
   const mapReturnTo = resolveMapReturnPath(searchParams, simulationId);
-  const directoryReturnTo = resolveDirectoryReturnPath(searchParams, simulationId, 'states');
+  const directoryBack = resolveWorldDirectoryReturn(searchParams, simulationId);
+  const directoryReturnTo = directoryBack?.to;
+  const directoryBackLabel = directoryBack?.label ?? 'Nazad na države';
 
   // Greška prvog učitavanja: ponovni pokušaj i povratak odakle je igrač došao (mapa ili spisak država).
   if (loadError && !record) {
@@ -99,7 +109,7 @@ function SimulationStatePage() {
       <StyleScope active={desk} className="ks-pending">
         <ErrorState title="Država nije dostupna" message={loadError} onRetry={reload} isRetrying={isLoading}
           action={<GameButton variant="ghost" to={mapReturnTo ?? directoryReturnTo ?? `/simulations/${simulationId}/states`}>
-            {mapReturnTo ? 'Nazad na mapu' : 'Nazad na države'}
+            {mapReturnTo ? 'Nazad na mapu' : directoryBackLabel}
           </GameButton>} />
       </StyleScope>
     );
@@ -111,11 +121,14 @@ function SimulationStatePage() {
   const tiles = buildCommandTiles({
     state, settlement, budgetTrend: resolveMetricTrend(series, 'budget'), territoryTrend: resolveMetricTrend(series, 'territory'), showBudget: !isMine
   });
-  const section = findSection(sections, activeKey) ?? sections[0];
+  const section = defenseDesk ? { key: 'defense', label: 'Ministarstvo odbrane' } : findSection(sections, activeKey) ?? sections[0];
+  const defenseLink = canOpenDefense
+    ? defenseDeskHref(simulationId, stateId, `/simulations/${simulationId}/states/${stateId}?${searchParams}`) : null;
+  const compactDesk = stateDesk || economyDesk || defenseDesk || governmentDesk;
   const ownedLinks = isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : [];
-  const scopedLinks = stateDesk || economyDesk ? ownedLinks.map((link) => ({ ...link, to: stateDeskSwitchPath(link.to, deskKey) })) : ownedLinks;
+  const scopedLinks = compactDesk ? ownedLinks.map((link) => ({ ...link, to: stateDeskSwitchPath(link.to, defenseDesk ? 'defense' : deskKey) })) : ownedLinks;
   const header = {
-    simulationId, state, isMine, memberViewer: isMemberViewer, mapReturnTo, directoryReturnTo, tiles,
+    simulationId, state, isMine, memberViewer: isMemberViewer, mapReturnTo, directoryReturnTo, directoryBackLabel, tiles,
     ownedLinks: scopedLinks,
     onEdit: multiplayer.canUseGmTools ? editor.open : null, isOpeningEditor: editor.isOpening,
     onConvertToConfederation: canConvert ? () => setConvertOpen(true) : null
@@ -124,14 +137,14 @@ function SimulationStatePage() {
 
   return (
     <ConfederationViewProvider confederationId={state.isConfederation ? state.id : null}>
-      <StyleScope active={desk} className={`sc-page state-page state-command${stateDesk || economyDesk ? ' ks-state-desk' : ''}`} style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
-        {desk ? <StateDeskBar header={header} stateDesk={stateDesk || economyDesk} tour={ownPlayState ? undefined : 'page-state-rail'} groups={groups} activeKey={activeKey} onSelect={selectSection} /> : <StateCommandHeader {...header} />}
-        {(stateDesk || economyDesk) && loadError ? <ErrorState compact title="Prikazani su posljednji dostupni podaci" message={loadError} onRetry={reload} isRetrying={isLoading} /> : null}
+      <StyleScope active={desk} className={`sc-page state-page state-command${compactDesk ? ' ks-state-desk' : ''}`} style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
+        {desk ? <StateDeskBar header={header} stateDesk={compactDesk} tour={ownPlayState ? undefined : 'page-state-rail'} groups={groups} activeKey={activeKey} onSelect={selectSection} /> : <StateCommandHeader {...header} />}
+        {compactDesk && loadError ? <ErrorState compact title="Prikazani su posljednji dostupni podaci" message={loadError} onRetry={reload} isRetrying={isLoading} /> : null}
         {editor.openError ? <ErrorState compact title="Uređivanje nije dostupno" message={editor.openError} /> : null}
         {/* Clanica ne gradi ambasadu u KF (REQ-SW-659); EmbassyCard se ne nudi na pregledu roditeljske KF. */}
         {desk ? null : <StateSectionNav groups={groups} activeKey={activeKey} onSelect={selectSection} data-tour={ownPlayState ? undefined : 'page-state-rail'} />}
         <div className="sc-content">
-          <StateSectionView key={stateDesk && TERRITORY_TABS.includes(section.key) ? 'territory' : section.key} section={section} desk={desk} stateDesk={stateDesk} economyDesk={economyDesk} simulationId={simulationId} stateId={stateId} record={record}
+          <StateSectionView key={stateDesk && TERRITORY_TABS.includes(section.key) ? 'territory' : section.key} section={section} desk={desk} stateDesk={stateDesk} economyDesk={economyDesk} governmentDesk={governmentDesk} defenseLink={defenseLink} simulationId={simulationId} stateId={stateId} record={record}
             finances={finances} statistics={statistics} summary={headquarters.summary} summaryError={headquarters.summaryError} summaryLoading={headquarters.summaryLoading} isMine={isMine}
             manage={manage} canUseGmTools={multiplayer.canUseGmTools} canManage={sections.some((item) => item.key === 'manage')} onOpenSection={selectSection} />
         </div>

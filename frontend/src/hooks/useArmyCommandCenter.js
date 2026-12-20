@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ARMY_ROOT_NODE_ID,
   buildArmyStructureIndex,
@@ -56,16 +56,18 @@ function useArmyCommandCenter(army, requestedNodeId = null, onSelectNode = () =>
   const requestedGroupId = requestedNodeId === null || requestedNodeId === '' ? NaN : Number(requestedNodeId);
   const selectedNodeId = index.groupsById.has(requestedGroupId) ? requestedGroupId : ARMY_ROOT_NODE_ID;
 
-  // Izabrani cvor mora biti vidljiv u stablu i dijagramu: sire se njegove nadredjene grupe.
-  useEffect(() => {
-    if (selectedNodeId === ARMY_ROOT_NODE_ID) return;
-    const ancestorIds = resolveAncestorGroupIds(index.groupsById, selectedNodeId);
+  // Izabrani čvor mora biti vidljiv u stablu i dijagramu.
+  const revealNode = useCallback((nodeId) => {
+    if (nodeId === ARMY_ROOT_NODE_ID) return;
+    const ancestorIds = resolveAncestorGroupIds(index.groupsById, nodeId);
     if (ancestorIds.length === 0) return;
     setExpandedGroupIds((previousIds) => {
       if (ancestorIds.every((ancestorId) => previousIds.has(ancestorId))) return previousIds;
       return new Set([...previousIds, ...ancestorIds]);
     });
-  }, [index, selectedNodeId]);
+  }, [index]);
+
+  useEffect(() => revealNode(selectedNodeId), [revealNode, selectedNodeId]);
 
   const searchResult = useMemo(() => resolveStructureSearchResult(index, structureSearchTerm), [index, structureSearchTerm]);
 
@@ -121,6 +123,7 @@ function useArmyCommandCenter(army, requestedNodeId = null, onSelectNode = () =>
     index,
     matchedGroupIds: searchResult ? searchResult.matchedIds : null,
     reserveStacks,
+    revealNode,
     rootNode,
     selectNode,
     selectedNode,

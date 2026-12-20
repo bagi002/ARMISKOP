@@ -1,0 +1,136 @@
+/* Nabavka (#638): za poređenje su kasa i registar stalni, a uslovi artikla su na susjednoj ploči. */
+.gs-content:has(> .ks-market-screen) { min-height: 0; }
+.ks-market-screen, .ks-market-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+  min-height: 0;
+}
+.ks-market-screen { padding: 10px 14px 14px; }
+.ks-market-page .market-head {
+  flex: none;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(160deg, var(--ks-plocha-vrh), var(--ks-plocha) 72%);
+  box-shadow: var(--ks-dubina-plocha);
+}
+.ks-market-page .market-head-actions { align-items: end; }
+.ks-market-page .market-buyer-field { min-width: min(15rem, 100%); }
+.ks-market-page .market-head-facts { gap: 4px 20px; }
+.ks-market-page .dossier-tabs {
+  position: static;
+  flex: none;
+  padding: 2px 4px;
+  overflow: auto;
+  background: var(--ks-udubljeno);
+}
+.ks-market-page .dossier-tabs .ui-tabs { min-width: max-content; }
+.ks-market-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-color: var(--ks-ivica) transparent;
+}
+.ks-market-panel > .market-command-panel { min-width: 0; }
+.ks-market-panel-offers > .market-command-panel {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ks-market-panel-offers > .market-command-panel > div:not([hidden]) { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.ks-market-offers {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1.38fr) minmax(17rem, 1fr);
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+}
+.ks-market-register { display: flex; flex-direction: column; gap: 7px; padding: 8px; }
+.ks-market-register .market-category-chips { flex-wrap: nowrap; margin: 0; overflow: auto; scrollbar-width: thin; }
+.ks-market-register .market-category-chip { flex: none; }
+.ks-market-search { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ks-market-search input[type='search'] { flex: 1; min-width: 9rem; }
+.ks-market-search select { max-width: 100%; }
+.ks-market-register-rows { min-width: 0; min-height: 0; overflow: hidden; flex: 1; }
+.ks-market-register-rows .ui-table-wrap.is-sticky { max-height: 100%; }
+.ks-market-register-rows .ui-table :is(th, td) { padding: 5px 8px; }
+.ks-market-row-product { display: flex; align-items: center; min-width: 0; gap: 8px; }
+.ks-market-row-product small { display: block; color: var(--ks-tih); font-weight: 400; }
+.ks-market-count { margin: 0 2px; color: var(--ks-tih); }
+.ks-market-detail { padding: 8px 12px 12px; }
+.ks-market-detail > * + * { margin-top: 8px; }
+.ks-market-detail .procurement-detail-identity { align-items: center; }
+.ks-market-detail .procurement-detail-facts { gap: 4px 12px; }
+.ks-market-reason { color: var(--ks-tih); }
+.ks-market-reason.tone-red { color: var(--ks-los); }
+.ks-market-reason.tone-gold { color: var(--ks-paznja); }
+.ks-market-thumb.weapon-card-art { display: grid; flex: none; width: 45px; height: 28px; padding: 0; border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); }
+.ks-market-thumb .weapon-art { width: 100%; height: 100%; }
+.ks-market-art.weapon-card-art {
+  height: clamp(82px, 16vh, 165px);
+  min-height: 0;
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  background:
+    linear-gradient(var(--ks-mreza) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--ks-mreza) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-market-art .weapon-art { width: min(80%, 17rem); height: 100%; }
+.ks-market-offer-facts { display: grid; gap: 4px; margin-bottom: 0; }
+.ks-market-offer-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--ks-linija);
+}
+.ks-market-offer-facts dt { color: var(--ks-tih); }
+.ks-market-offer-facts dd { margin: 0; text-align: right; }
+.ks-market-tender-work {
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.55fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.ks-market-tender-work > :only-child { grid-column: 1 / -1; }
+
+.ks-army-contracts { padding: 8px; }
+.ks-army-contract-schedule summary { color: var(--ks-tih); cursor: pointer; }
+.ks-army-contract-schedule > * + * { margin-top: 8px; }
+.ks-army-contract-work { display: grid; grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1fr); align-items: start; gap: 10px; }
+.ks-army-contract-work > :only-child { grid-column: 1 / -1; }
+.ks-army-contracts .army-procurement-detail { padding: 8px; }
+@media (max-width: 1050px) {
+  .ks-market-thumb.weapon-card-art { width: 34px; height: 24px; }
+  .ks-market-search select { min-width: 0; }
+}
+@media (max-height: 700px) {
+  .ks-market-screen { padding: 6px 10px 10px; }
+  .ks-market-screen, .ks-market-page { gap: 5px; }
+  .ks-market-page .market-head { padding-block: 4px; }
+}
+@container ks-screen (max-width: 715px) {
+  .ks-market-tender-work, .ks-army-contract-work { grid-template-columns: minmax(0, 1fr); }
+  .ks-market-panel-offers > .market-command-panel {
+    min-height: max-content;
+  }
+  .ks-market-offers { grid-template: minmax(15rem, 1fr) auto / minmax(0, 1fr); }
+}
+@media (max-height: 570px) {
+  .ks-market-offers { min-height: 16rem; }
+  .ks-market-register { overflow: auto; }
+  .ks-market-register-rows { min-height: 5rem; }
+}

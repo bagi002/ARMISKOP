@@ -45,7 +45,7 @@ function OtherOwnedStates({ links }) {
 // članstvo, ostale države igrača, radnje (povratak na mapu, GM "Uredi") i stalni pokazatelji. Partija, potez i
 // budžet moje države su u HUD-u, pa se ovdje ne ponavljaju.
 function StateCommandHeader({
-  simulationId, state, isMine, memberViewer = false, ownedLinks = [], tiles, mapReturnTo = null, directoryReturnTo = null,
+  simulationId, state, isMine, memberViewer = false, ownedLinks = [], tiles, mapReturnTo = null, directoryReturnTo = null, directoryBackLabel = 'Nazad na države',
   onEdit = null, isOpeningEditor = false, onConvertToConfederation = null
 }) {
   const color = resolveStateColor(state);
@@ -73,7 +73,7 @@ function StateCommandHeader({
         </div>
         <div className="sc-side">
           {mapReturnTo ? <GameButton size="small" variant="secondary" to={mapReturnTo}>Nazad na mapu</GameButton> : null}
-          {directoryReturnTo ? <GameButton size="small" variant="secondary" to={directoryReturnTo}>Nazad na države</GameButton> : null}
+          {directoryReturnTo ? <GameButton size="small" variant="secondary" to={directoryReturnTo}>{directoryBackLabel}</GameButton> : null}
           {canConvert ? (
             <GameButton size="small" variant="ghost" onClick={onConvertToConfederation}
               title="Podijeli teritoriju na republike i pretvori državu u konfederaciju">

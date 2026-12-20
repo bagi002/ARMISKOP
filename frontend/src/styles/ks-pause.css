@@ -44,3 +44,42 @@
 [data-ui-style='komanda'] .dispatch-dossier-meta dt { font: 14px/1.3 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
 [data-ui-style='komanda'] :is(.dispatch-dossier-meta dd, .dispatch-dossier-option, .dispatch-dossier-consequence) { color: var(--ks-tekst); font: 16px/1.45 var(--ui-font-body); }
 [data-ui-style='komanda'] .ui-mono-note { font: 14px/1.3 var(--ui-font-body); }
+
+/* Povratak u partiju je glavna radnja. Izlazi su izdvojeni pri dnu menija. */
+[data-ui-style='komanda'].gs-pause .ks-pause-heading p { margin: -7px 0 10px; color: var(--ks-tih); font-size: 0.95rem; }
+[data-ui-style='komanda'] .gs-pause-panel [data-menu-key='resume'] { min-height: 50px; background: var(--ks-plocha); border-color: var(--ks-ivica); }
+[data-ui-style='komanda'] .gs-pause-panel [data-menu-key='resume'].is-selected {
+  background: linear-gradient(var(--ks-akcija-jaca), var(--ks-akcija) 70%, var(--ks-akcija-dno));
+  color: var(--ks-na-akciji);
+  box-shadow: var(--ks-dubina-dugme);
+}
+[data-ui-style='komanda'] .gs-pause-panel [data-menu-key='resume'].is-selected .mm-item-detail { color: var(--ks-na-akciji); }
+[data-ui-style='komanda'] .gs-pause-panel .mm-list-secondary { margin-top: 5px; padding-top: 8px; gap: 4px; }
+[data-ui-style='komanda'] .gs-pause-panel .mm-item.is-secondary {
+  min-height: 38px;
+  padding: 5px 10px;
+  border-color: var(--ks-linija);
+  font: 600 18px/1.2 var(--ui-font-body);
+}
+[data-ui-style='komanda'] .gs-pause-panel .gs-feedback-head p { margin: 0; color: var(--ks-tih); }
+[data-ui-style='komanda'] .gs-pause-panel .gs-feedback-types { gap: 5px; padding: 4px; border-color: var(--ks-linija); }
+[data-ui-style='komanda'] .gs-pause-panel .gs-feedback-types legend { color: var(--ks-tih); }
+[data-ui-style='komanda'] .gs-pause-panel .gs-feedback-type { padding: 5px 7px; background: var(--ks-udubljeno); }
+[data-ui-style='komanda'] .gs-pause-panel .gs-feedback-type.is-on { background: var(--ks-plocha); border-color: var(--ks-akcija); }
+[data-ui-style='komanda'] .gs-pause-panel .gs-feedback-type span { text-transform: none; }
+[data-ui-style='komanda'] .gs-pause-panel .gs-feedback-type:has(input:focus-visible) { outline: 2px solid var(--ks-fokus); }
+@media (max-height: 600px) {
+  [data-ui-style='komanda'] .gs-pause-panel .mm-item { min-height: 37px; font-size: 21px; padding-block: 4px; }
+  [data-ui-style='komanda'] .gs-pause-panel .gs-feedback-fields textarea { min-height: 3rem; }
+}
+[data-ui-style='komanda'] .gs-pause-panel.is-support,
+[data-ui-style='komanda'] .gs-feedback,
+[data-ui-style='komanda'] .gs-feedback-form { display: flex; flex-direction: column; min-height: 0; }
+[data-ui-style='komanda'] .gs-feedback-body {
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 4px;
+  scrollbar-color: var(--ks-ivica) transparent;
+}
+[data-ui-style='komanda'] .gs-feedback-head,
+[data-ui-style='komanda'] .gs-feedback-form .co-actions { flex: none; }

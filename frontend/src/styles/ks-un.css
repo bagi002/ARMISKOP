@@ -1,0 +1,110 @@
+/* UN (#643): glasački listić i rezultat su odvojeni od sadržaja rezolucije. */
+.gs-content:has(> .ks-un-screen) { min-height: 0; }
+.ks-un-screen, .ks-un-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 8px;
+}
+.ks-un-screen { padding: 10px 14px 14px; }
+.ks-un-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  padding: 7px 12px;
+}
+.ks-un-heading h1 { margin: 0; font: 700 34px/1.1 var(--ks-naslovi); }
+.ks-un-heading p { flex: 1; margin: 0; color: var(--ks-tih); }
+.ks-un-page > .un-layout, .ks-un-page .un-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+  gap: 8px;
+}
+.ks-un-page .un-layout > .ui-tabs, .ks-un-resolutions > .ui-tabs {
+  flex: none;
+  margin: 0;
+  padding: 3px 5px;
+  overflow: auto;
+  background: var(--ks-udubljeno);
+}
+.ks-un-page .un-board {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-color: var(--ks-ivica) transparent;
+}
+.ks-un-page .ks-un-board, .ks-un-resolutions, .ks-un-resolution-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  min-width: 0;
+}
+.ks-un-page .ks-un-board { padding: 0; }
+.ks-un-composer { min-height: 0; padding: 8px; overflow: auto; }
+.ks-un-register-work {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(16rem, 0.78fr) minmax(0, 1.22fr);
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+.ks-un-register { display: flex; flex-direction: column; gap: 7px; padding: 8px; }
+.ks-un-register-search input { width: 100%; }
+.ks-un-register .un-archive-toolbar { margin: 0; min-width: 0; padding: 0; }
+.ks-un-register :is(.un-archive-tabs, .un-archive-controls) { gap: 4px; }
+.ks-un-register :is(.un-archive-search, select) { min-width: 0; max-width: 100%; }
+.ks-un-register-list { flex: 1; padding: 0; }
+.ks-un-register-list ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ks-un-resolution {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  width: 100%;
+  gap: 2px 7px;
+  padding: 7px 8px;
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+  color: var(--ks-tekst);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ks-un-resolution:hover, .ks-un-resolution[aria-pressed='true'] { background: var(--ks-uzdignuto); }
+.ks-un-resolution[aria-pressed='true'] { border-color: var(--ks-akcija); box-shadow: inset 3px 0 var(--ks-akcija); }
+.ks-un-resolution strong { overflow-wrap: anywhere; }
+.ks-un-resolution small { grid-column: 1 / -1; color: var(--ks-tih); }
+.ks-un-resolution-preview { padding: 9px 12px; }
+.ks-un-dossier { display: grid; gap: 9px; }
+.ks-un-dossier-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 4px 8px; }
+.ks-un-dossier-head h3 { margin: 0; font: 700 28px/1.07 var(--ks-naslovi); overflow-wrap: anywhere; }
+.ks-un-dossier-head p { margin: 3px 0 0; color: var(--ks-tih); }
+.ks-un-dossier-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.ks-un-voting {
+  display: grid;
+  justify-items: start;
+  width: 100%;
+  gap: 7px;
+  padding: 7px 9px;
+  border: 1px solid var(--ks-linija);
+  border-left: 3px solid var(--ks-akcija);
+  background: var(--ks-udubljeno);
+}
+.ks-un-voting p { margin: 0; }
+.ks-un-voting > :is(.un-ballot, .un-tally) { width: 100%; }
+.ks-un-voting .un-ballot { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+@media (max-height: 690px) {
+  .ks-un-screen { padding: 6px 10px 10px; }
+  .ks-un-screen, .ks-un-page, .ks-un-resolutions, .ks-un-page .un-layout { gap: 5px; }
+  .ks-un-heading { padding-block: 4px; }
+}
+@container ks-screen (max-width: 720px) {
+  .ks-un-register-work { grid-template: minmax(11rem, 1fr) auto / minmax(0, 1fr); overflow: auto; }
+}

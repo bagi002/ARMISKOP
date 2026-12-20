@@ -1,5 +1,6 @@
 import { SECESSION_OUTCOMES } from '../../../shared/confederation/index.js';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { formatWarDate } from '../utils/simulationWarsUi';
 import { describeZoneSettlement, hasAgreementMapChanges } from '../utils/peaceAgreementHistoryUi';
 import PeaceAgreementMapDialog from './PeaceAgreementMapDialog';
@@ -46,7 +47,19 @@ function PeaceZoneSummary({ agreement }) {
   );
 }
 
-function WarPeacePanel({ simulationId, peaceAgreements, secessionOutcome }) {
+function WarPeacePanel({ simulationId, peaceAgreements, secessionOutcome, desk = false }) {
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('agreement');
+  const selected = peaceAgreements.find((entry) => String(entry.id) === requested) ?? peaceAgreements[0];
+  const shown = desk && selected ? [selected] : peaceAgreements;
+  const select = (id) => {
+    setMapAgreement(null);
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set('agreement', id);
+      return next;
+    }, { replace: true });
+  };
   const [mapAgreement, setMapAgreement] = useState(null);
 
   if (peaceAgreements.length === 0) {
@@ -60,10 +73,16 @@ function WarPeacePanel({ simulationId, peaceAgreements, secessionOutcome }) {
 
   return (
     <div className="peace-agreement-list">
+      {desk ? <label className="ks-war-agreement-select">Potpisani sporazum
+        <select value={selected.id} onChange={(event) => select(event.target.value)}>
+          {peaceAgreements.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+        </select>
+      </label> : null}
+      {desk && requested && String(selected.id) !== requested ? <p role="status">Traženi sporazum više nije dostupan.</p> : null}
       {mapAgreement ? (
         <PeaceAgreementMapDialog simulationId={simulationId} agreement={mapAgreement} onClose={() => setMapAgreement(null)} />
       ) : null}
-      {peaceAgreements.map((agreement) => (
+      {shown.map((agreement) => (
         <article key={agreement.id} className={`peace-agreement-card scope-${agreement.scope}`}>
           <header>
             <div>

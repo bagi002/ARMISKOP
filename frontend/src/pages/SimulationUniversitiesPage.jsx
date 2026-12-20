@@ -1,3 +1,6 @@
+import useUiModule from '../hooks/useUiModule';
+import WorldDirectoryScope from '../components/world/WorldDirectoryScope';
+import WorldUniversitiesDesk from '../components/world/WorldUniversitiesDesk';
 import { useMemo } from 'react';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../components/ui';
@@ -26,12 +29,11 @@ function universityFilterLabels(filters, states) {
   ]);
 }
 
-function SimulationUniversitiesPage() {
-  const { simulationId } = useParams();
+function UniversitiesWorkspace({ simulationId, desk }) {
   const { pathname, search } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { record, error, reload } = useSimulationUniversities(simulationId);
-  const { usesSeats } = useMultiplayer();
+  const { usesSeats, isLoading: seatLoading, loadError, reloadOwnership } = useMultiplayer();
   const filters = readUniversityFilters(searchParams);
   const update = (change) => setSearchParams(change, { replace: true });
   const setParam = (key, value) => update((current) => withParam(current, key, value));
@@ -45,14 +47,14 @@ function SimulationUniversitiesPage() {
   const profileCounts = useMemo(() => countByProfile(all, { stateIds, query: filters.query }), [all, stateIds, filters.query]);
   const engineersPath = `/simulations/${simulationId}/engineers${filters.stateId ? `?state=${filters.stateId}` : ''}`;
 
-  if (error) {
+  if (error || loadError) {
     return (
-      <ErrorState title="Univerziteti nisu učitani" message={error} onRetry={reload}
+      <ErrorState title="Univerziteti nisu učitani" message={error || loadError} onRetry={error ? reload : reloadOwnership}
         action={<GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
     );
   }
 
-  if (!record) {
+  if (!record || seatLoading) {
     return <LoadingState message="Učitavanje univerziteta…" />;
   }
 
@@ -60,6 +62,21 @@ function SimulationUniversitiesPage() {
   const sortBy = (sortKey) => update((current) => toggleSort(current, {
     sortKey, currentSort: filters.sort, currentDirection: filters.direction, defaultSort: 'level', defaultDirectionOf: universitySortDirection
   }));
+
+  const toolbar = (
+    <>
+      <UniversitiesFiltersBar filters={filters} profileCounts={profileCounts} states={record.states}
+        onChange={setParam} onSortChange={(sort) => update((current) => withSort(current, sort, 'level'))} />
+      <EducationFilterStatus countLabel={educationCountLabel(universities.length, all.length, UNIVERSITY_NOUNS)}
+        activeFilters={activeFilters} onClear={clearFilters} />
+    </>
+  );
+  if (desk) return (
+    <WorldUniversitiesDesk simulationId={simulationId} universities={universities} total={all.length} filters={filters}
+      params={searchParams} setParam={setParam} sortBy={sortBy} toolbar={all.length ? toolbar : null}
+      scope={`Obrazovanje · potez ${record.turnNumber}`} onClear={clearFilters}
+      actions={<GameButton size="small" to={engineersPath}>Inženjeri</GameButton>} />
+  );
 
   return (
     <div className="dossier-page universities-world-page" data-tour="page-universities">
@@ -80,10 +97,7 @@ function SimulationUniversitiesPage() {
           />
         ) : (
           <>
-            <UniversitiesFiltersBar filters={filters} profileCounts={profileCounts} states={record.states}
-              onChange={setParam} onSortChange={(sort) => update((current) => withSort(current, sort, 'level'))} />
-            <EducationFilterStatus countLabel={educationCountLabel(universities.length, all.length, UNIVERSITY_NOUNS)}
-              activeFilters={activeFilters} onClear={clearFilters} />
+            {toolbar}
             {universities.length === 0 ? (
               <EmptyState title="Nema pogodaka" announce
                 message="Nijedan univerzitet ne odgovara izabranim filterima. Poništi filtere ili promijeni pretragu."
@@ -99,6 +113,12 @@ function SimulationUniversitiesPage() {
       </GamePanel>
     </div>
   );
+}
+
+function SimulationUniversitiesPage() {
+  const { simulationId } = useParams();
+  const desk = useUiModule('worldDirectories');
+  return <WorldDirectoryScope desk={desk}><UniversitiesWorkspace key={simulationId} simulationId={simulationId} desk={desk} /></WorldDirectoryScope>;
 }
 
 export default SimulationUniversitiesPage;

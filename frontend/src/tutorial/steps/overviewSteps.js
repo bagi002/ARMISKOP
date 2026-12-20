@@ -38,6 +38,7 @@ const OVERVIEW_NAV = Object.freeze([
     title: 'Legenda',
     body: 'Boje država, vojne oznake i razmjera mape. Uključuješ je i sklanjaš dugmetom „Legenda“, a izbor se pamti.',
     target: TOUR.mapLegend,
+    fallbackTarget: TOUR.mapTools,
     ...MAP,
     placement: 'right',
     profiles: 'any',

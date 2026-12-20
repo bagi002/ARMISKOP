@@ -7,7 +7,7 @@ import { DataTable } from '../ui';
 
 // Inženjeri kao DataTable (REQ-SW-258, REQ-SW-589, REQ-SW-1072): redove sortira stranica iz ?sort=&dir=, zaglavlje mijenja
 // isti parametar; izabrani red (klik ili Enter) otvara bočni dosije.
-function EngineersTable({ simulationId, engineers, selectedId, onSelect, sort, direction, onSortChange }) {
+function EngineersTable({ simulationId, engineers, selectedId, onSelect, sort, direction, onSortChange, desk = false }) {
   const columns = useMemo(() => {
     const renderers = {
       fullName: (engineer) => (
@@ -33,6 +33,7 @@ function EngineersTable({ simulationId, engineers, selectedId, onSelect, sort, d
     <DataTable columns={columns} rows={engineers} selectedKey={selectedId ? Number(selectedId) : undefined}
       sort={resolveTableSort(ENGINEER_TABLE_COLUMNS, sort, direction)}
       onSortChange={(columnKey) => onSortChange(sortKeyOfColumn(ENGINEER_TABLE_COLUMNS, columnKey))}
+      stickyHeader={desk} rowProps={desk ? (engineer) => ({ 'data-world-entry': engineer.id }) : undefined}
       onSelect={(engineer) => onSelect(String(engineer.id))} label="Inženjeri" emptyTitle="Nema inženjera" />
   );
 }

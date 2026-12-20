@@ -14620,4 +14620,149 @@ StateBudgetDesk --> BudgetDraft
 StateBudgetDesk --> StateFinancesScope
 StateLedgerDesk --> StateFinancesScope
 
+' REQ-SW-1298: puna radna stranica Odbrane (#633)
+class StateDefenseDesk {
+  +prikaz, izabrana smjernica
+  +nosilac, stanje vojne kase
+  +otvori izvještaj i povratak
+}
+class DefenseDeskUi {
+  +resolveDefenseReturn()
+  +buildDefenseOverview()
+  +resolveLatestDefenseReport()
+}
+StateDefenseDesk --> DefenseDeskUi : prikaz opsega i smjernica
+
+' REQ-SW-1299: uređivanje smjernica (#634)
+class DefenseMandateEditor {
+  +izaberi smjernicu
+  +promijeni nacrt ili dozvolu
+  +potvrdi i otvori izvještaj
+}
+class DefenseMandateDraft {
+  +valjani parametri i izmjene
+  +trenutno i nacrt
+}
+StateDefenseDesk --> DefenseMandateEditor
+DefenseMandateEditor --> DefenseMandateDraft
+
+' REQ-SW-1300: radni prostor Vlade (#635)
+class CabinetDesk {
+  +registar resora po roku
+  +odluke i rekonstrukcija
+  +izabrani resor i kontekst
+}
+class CabinetMinistryDetails {
+  +nosilac, smjernice, izvještaj, istorija
+}
+CabinetDesk --> CabinetMinistryDetails
+CabinetDesk --> GovernmentCabinetUi624
+
+' REQ-SW-1301: radna mapa Komandnog stola (#636)
+class MapDeskToolbar {
+  +sloj i postavke prikaza
+  +otvori pretragu i legendu
+}
+class MapDeskFocus {
+  +otvarač izabranog sloja
+  +prikazani otvarač ili komanda
+}
+SimulationMapView --> MapDeskToolbar
+SimulationMapView --> MapDeskFocus
+
+' REQ-SW-1302: Vojske na Komandnom stolu (#637)
+class ArmyRegistryDesk {
+  +opseg, upit, poredak, selekcija
+  +vidljivost vojske
+}
+class ArmyDeskNavigation {
+  +putanja čvora
+  +proširi raspored i otvori inventar
+}
+ArmyRegistryDesk --> ArmyDeskNavigation : detalj i povratak
+
+class WarRegistryDesk642 <<React>>
+class PeaceNegotiationPanel642 <<React>> {
+  +pregovor iz adrese
+  +tekući uslovi i rok
+}
+class WarDeskUi642 <<module>> {
+  +resolveWarDetailTab()
+  +resolveArmyBattleReturn()
+}
+WarRegistryDesk642 --> WarDeskUi642
+WarDetailHeader --> WarDeskUi642
+SimulationWarDetailView --> PeaceNegotiationPanel642
+
+class MarketOffersDesk638 <<React>>
+class MarketOfferDetail638 <<React>>
+class MarketDeskUi638 <<module>> {
+  +readOfferFilters()
+  +describeMarketOffer()
+  +marketContractLink()
+}
+MarketOffersDesk638 --> MarketOfferDetail638
+MarketOffersDesk638 --> MarketDeskUi638
+TenderCard --> MarketDeskUi638 : direktno otvara ugovor
+ArmyProcurementDetail --> ProcurementDetailHead
+
+class WorldDirectoryDesk639 <<React>> {
+  +lista
+  +panel izabranog zapisa
+  +restoreKey
+}
+class WorldDirectoryScope639 <<React>>
+class WorldDirectoryUi639 <<module>> {
+  +worldDirectoryReturn()
+}
+WorldDirectoryScope639 --> WorldDirectoryDesk639
+WorldDirectoryDesk639 --> WorldDirectoryUi639
+
+class UnDesk643 <<React>>
+class UnResolutionDesk643 <<React>> {
+  +scope
+  +resolutionId
+}
+class UnDeskUi643 <<module>> {
+  +buildUnDispatches()
+  +resolveUnVoteAccess()
+}
+UnDesk643 --> UnResolutionDesk643
+UnResolutionDesk643 --> UnDeskUi643
+
+class StatisticsDeskUi644 <<module>> {
+  +readStatisticsComparison()
+  +describeStatisticsPeriod()
+  +resolveSeriesValue()
+}
+StatisticsChartView1080 --> StatisticsDeskUi644
+StatisticsChartLegend1080 --> StatisticsDeskUi644
+StatisticsSeriesTable1080 --> StatisticsDeskUi644
+
+' REQ-SW-1308: odvojeno pomjeranje i fokus arhive i čitača
+class ChronicleWorkspace1308 <<React>>
+class ChronicleArchivePanel1308 <<React>>
+class ChronicleReaderPanel1308 <<React>>
+ChronicleWorkspace1308 --> ChronicleArchivePanel1308 : rezultati i operacije filtera
+ChronicleWorkspace1308 --> ChronicleReaderPanel1308 : otvoreno izdanje
+ChronicleReaderPanel1308 --> ChronicleReaderBar1081
+ChronicleWorkspace1308 --> UseChronicleArchive1081 : zadržavaju se pravila izbora
+
+' REQ-SW-1309: prikazi ulaza u partiju
+class MenuScenarioMap1309 <<React>>
+class LobbyJoinPanel1309 <<React>>
+HomePage --> MenuScenarioMap1309 : naziv mape sačuvane partije
+MenuScenarioMap1309 --> MapPreview578 : zahtjev za šablon / raspored
+LobbyJoinPanel1309 --> PartyEntryUi962 : direktna adresa partije
+PartyEntryFrame962 --> LobbyJoinPanel1309 : uputstvo za ulazak
+
+' REQ-SW-1310: odabir prikaza koraka i fokus pauze
+class TutorialPresentation1310 <<module>> {
+  +resolveTutorialPresentation(step, shellDesk, moduleView)
+  +findTutorialTarget(step)
+}
+TutorialHost682 --> TutorialPresentation1310
+UseTutorialController683 --> TutorialPresentation1310 : uskladi poslije promjene putanje
+PauseMenu572 --> UsePauseFocus490 : sačuvani otvarač
+
 @enduml

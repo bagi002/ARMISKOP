@@ -7136,4 +7136,199 @@ Economy632 --> Player632 : knjiženo, procjena i povezani podatak
 Player632 -> Economy632 : povratak iz povezanog prikaza
 Economy632 --> Player632 : ista vrsta, period i stavka
 
+newpage Puna radna stranica Odbrane (#633, REQ-SW-1298)
+actor "Igrač" as Player633
+participant "Vlada ili Vojska" as Entry633
+participant "Odbrana" as Defense633
+participant "Postojeći API države" as Api633
+Player633 -> Entry633 : otvori Ministarstvo odbrane
+Entry633 -> Defense633 : ista adresa resora i povratni kontekst
+Defense633 -> Api633 : nosilac, smjernice, odluke i vojna kasa
+Api633 --> Defense633 : stanje, plan i izvještaji
+Defense633 --> Player633 : pregled, novac i odluke
+Player633 -> Defense633 : otvori izvještaj
+Defense633 --> Player633 : izvršeno, planirano ili nedostupan podatak
+Player633 -> Defense633 : povratak
+Defense633 -> Entry633 : prethodno odredište, filteri i ulaz
+
+newpage Uređivač mandata Odbrane (#634, REQ-SW-1299)
+actor "Igrač" as Player634
+participant "Mandat Odbrane" as Editor634
+participant "Postojeći API mandata" as Api634
+Player634 -> Editor634 : odabere i promijeni smjernicu
+Editor634 --> Player634 : važeće pravilo, nacrt, granice i procjena
+Player634 -> Editor634 : potvrdi konkretne promjene
+Editor634 -> Api634 : stanje i parametri u jednom zahtjevu
+alt sačuvano
+  Api634 --> Editor634 : novi zapis mandata
+  Editor634 --> Player634 : ishod, fokus i izvještaj izabrane smjernice
+else odbijeno
+  Api634 --> Editor634 : razlog
+  Editor634 --> Player634 : nacrt za ispravku ili ponovni pokušaj
+end
+
+newpage Kabinet i resori Vlade (#635, REQ-SW-1300)
+actor "Igrač" as Player635
+participant "Kabinet" as Cabinet635
+participant "Dosije resora" as Ministry635
+participant "Postojeći API Vlade" as Api635
+Player635 -> Cabinet635 : Država → Vlada
+Cabinet635 -> Api635 : nosioci, odluke, penzija i rekonstrukcija
+Cabinet635 --> Player635 : resori po roku i dozvoljene radnje
+Player635 -> Cabinet635 : izaberi resor ili kandidata
+Cabinet635 -> Ministry635 : smjernice, izvještaj ili istorija izabranog resora
+Player635 -> Cabinet635 : potvrdi imenovanje, odluku ili rekonstrukciju
+Cabinet635 -> Api635 : postojeća mutacija
+Cabinet635 --> Player635 : ishod u kontekstu istog resora
+
+newpage Radna mapa Komandnog stola (#636, REQ-SW-1301)
+actor "Igrač" as Player636
+participant "Radna mapa" as Map636
+participant "Platno i inspektor" as Canvas636
+participant "Postojeći dosije" as Dossier636
+Player636 -> Map636 : promijeni sloj ili izaberi predmet
+Map636 -> Canvas636 : ista kamera i jedan vidljiv predmet
+Player636 -> Map636 : otvori dosije
+Map636 -> Dossier636 : kontekst vidljivosti, selekcija i posljednja kamera
+Player636 -> Dossier636 : Nazad na mapu
+Dossier636 -> Map636 : provjerena povratna adresa
+Player636 -> Map636 : Escape
+Map636 --> Player636 : zatvara najviši sloj i vraća fokus
+
+newpage Registar i detalj vojske (#637, REQ-SW-1302)
+actor "Igrač" as Player637
+participant "Registar vojski" as Registry637
+participant "Detalj vojske" as Army637
+Player637 -> Registry637 : filtrira i bira red
+Registry637 --> Player637 : trenutno stanje i dostupna radnja
+alt vlastita vojska ili GM
+  Player637 -> Registry637 : otvara detalj
+  Registry637 -> Army637 : vojska i povratni kontekst registra
+  Player637 -> Army637 : Raspored → Naoružanje
+  Army637 --> Player637 : isti važeći čvor i njegov inventar
+  Player637 -> Army637 : nazad u registar
+  Army637 -> Registry637 : opseg, filter, sortiranje i selekcija
+else tuđa vidljiva vojska
+  Registry637 --> Player637 : samo pregled reda
+end
+
+newpage Ratovi, bitke i pregovori (#642, REQ-SW-1303)
+actor "Igrač" as Player642
+participant "Registar" as WarRegister642
+participant "Rat" as War642
+participant "Bitka" as Battle642
+participant "Mapa ili vojska" as Origin642
+Player642 -> WarRegister642 : bira aktivni, pregovore ili arhivu
+WarRegister642 -> War642 : rat i sačuvani kontekst registra
+War642 --> Player642 : odluka, završeni dokument ili prikaz za posmatrača
+Player642 -> Origin642 : otvara tačno izabranu bitku
+Origin642 -> Battle642 : ID rata i bitke + kontekst
+Battle642 -> War642 : ponuda mira za taj rat
+Battle642 -> Origin642 : izabrani čvor ili kamera i izbor
+
+newpage Nabavka na Komandnom stolu (#638, REQ-SW-1304)
+actor "Igrač" as Player638
+participant "Registar ponuda" as Market638
+participant "Pregovor ili tender" as Terms638
+participant "Nabavke vojske" as ArmyContracts638
+Player638 -> Market638 : izabere kupca, poredi ponude i bira artikl
+Market638 --> Player638 : kasa, dostupnost, cijena, rok i sljedeća radnja
+Player638 -> Market638 : promijeni kupca
+Market638 --> Player638 : sklanja prethodnu kasu i radnje dok se novi kupac učitava
+Market638 -> Terms638 : odabrani artikl i važeći kupac
+Terms638 -> ArmyContracts638 : potpisani ugovor i izvor sa filterima
+ArmyContracts638 -> Terms638 : povratak na istu listu i izbor
+
+newpage Registri Svijeta (#639, REQ-SW-1305)
+actor "Igrač ili posmatrač" as Player639
+participant "Registar Svijeta" as World639
+participant "Grad, država ili fakultet" as Dossier639
+Player639 -> World639 : bira opseg, filter ili red
+World639 --> Player639 : sažetak i dostupna radnja
+alt detalj je dostupan po ulozi
+  Player639 -> World639 : otvori zapis
+  World639 -> Dossier639 : ista partija, ID zapisa i povratna adresa
+  Dossier639 -> World639 : vrati filter, sortiranje i izabrani red
+else zapis je samo javan
+  World639 --> Player639 : javni sažetak
+end
+
+newpage UN glasanja i dosije rezolucije (#643, REQ-SW-1306)
+actor "Igrač" as Player643
+participant "Depeše" as Dispatch643
+participant "Dosije rezolucije" as UnDossier643
+participant "UN API" as UnApi643
+Player643 -> Dispatch643 : izabere rezoluciju koja čeka glas
+Dispatch643 -> UnDossier643 : ID rezolucije i povratna adresa
+UnDossier643 --> Player643 : status, prag i dostupna radnja
+alt ima pravo glasa
+  Player643 -> UnDossier643 : glasa za svoju članicu
+  UnDossier643 -> UnApi643 : postojeći zahtjev za glas
+  UnApi643 --> UnDossier643 : novi rezultat i status istog zapisa
+else posmatrač ili zaključena odluka
+  UnDossier643 --> Player643 : izvještaj za čitanje
+end
+UnDossier643 -> Dispatch643 : povratak na izvorni ekran i otvorenu ladicu
+
+newpage Poređenje u Statistici (#644, REQ-SW-1307)
+actor "Igrač" as Player644
+participant "Statistika" as Statistics644
+participant "Grafikon i tabela" as Comparison644
+Player644 -> Statistics644 : otvori izabrani pokazatelj i period
+Statistics644 -> Comparison644 : iste serije, jedinica i period
+Player644 -> Comparison644 : pritisne strelicu ili istakne seriju iz legende
+Comparison644 --> Player644 : iznos, nedostupna vrijednost ili prazna serija
+Player644 -> Statistics644 : promijeni period ili otvori podijeljenu adresu
+Statistics644 --> Player644 : isti pokazatelj, izbor i prikaz
+
+newpage Arhiva i novinski čitač (#645, REQ-SW-1308)
+actor "Igrač" as Reader1308
+participant "Arhiva" as Register1308
+participant "Radni prostor" as Workspace1308
+participant "Čitač" as Paper1308
+Reader1308 -> Register1308 : bira filter ili izdanje tastaturom / mišem
+Register1308 -> Workspace1308 : izbor i filteri u adresi, automatski izbor u istoriji
+Workspace1308 --> Register1308 : rezultati od novijih ka starijim, tekuće izdanje
+Workspace1308 --> Paper1308 : izričito ili odgovarajuće automatsko izdanje
+Reader1308 -> Paper1308 : Čitaj izdanje, otvara rubriku ili vezu iz članka
+Reader1308 -> Workspace1308 : Nazad
+Workspace1308 --> Register1308 : isti filter, primjenjiv izbor
+Workspace1308 --> Paper1308 : ista putanja iz Središta ili prozora poslije poteza
+
+newpage Početni meni i ulaz u partiju (#640, REQ-SW-1309)
+actor "Igrač" as EntryPlayer1309
+participant "Početni meni i biblioteka" as EntryMenu1309
+participant "Katalog scenarija" as EntryMaps1309
+participant "Čarobnjak" as EntryWizard1309
+participant "Ulaz u partiju" as EntryGate1309
+EntryPlayer1309 -> EntryMenu1309 : otvara igru ili biblioteku
+EntryMenu1309 -> EntryMaps1309 : početna karta izabranog scenarija
+EntryMenu1309 --> EntryPlayer1309 : partija, uloga i put za nastavak
+alt nova partija
+  EntryPlayer1309 -> EntryWizard1309 : vrsta, scenarij, države, brifing
+  EntryWizard1309 -> EntryGate1309 : uspješno kreirana SP ili MP
+else učitavanje
+  EntryPlayer1309 -> EntryGate1309 : otvori izabranu SP / MP / GM
+end
+EntryGate1309 --> EntryPlayer1309 : postojeća uloga ili izbor mjesta
+EntryGate1309 --> EntryPlayer1309 : prisustvo i LAN adresa, ulazak nakon potvrde
+
+newpage Pauza, Podrška i izbor cilja tutorijala (#646, REQ-SW-1310)
+actor "Igrač" as Player1310
+participant "Mapa / dijalog" as Layer1310
+participant "GameShell / Pauza" as Pause1310
+participant "Tutorijal" as Tutorial1310
+Player1310 -> Layer1310 : Esc zatvara otvoreni detalj
+Player1310 -> Pause1310 : Esc ili Pauza, pamti otvarač
+Pause1310 --> Player1310 : Nastavi, Podrška, Tutorijal i izlaz
+Player1310 -> Pause1310 : Nastavi / Esc
+Pause1310 --> Player1310 : vrati fokus na otvarač ili sadržaj
+Player1310 -> Tutorial1310 : prvi ulaz ili Pauza → Tutorijal
+Tutorial1310 -> Tutorial1310 : putanja + varijanta modula + vidljiva kontrola
+alt cilj postoji
+  Tutorial1310 --> Player1310 : istakni otvoreni kontrolni element
+else cilj nije dostupan
+  Tutorial1310 --> Player1310 : zamjenski tekst i komande obilaska
+end
+
 @enduml

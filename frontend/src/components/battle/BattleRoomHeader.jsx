@@ -7,7 +7,7 @@ import { GameButton } from '../ui';
 // Zaglavlje bitke u varijanti Štab (REQ-SW-627, REQ-SW-958): putanja "Ratovi i bitke › rat › bitka", napadač i
 // branilac u bojama država, status kao tekst uz boju, povratak na mapu (?from=, #456) ili "Otvori mapu",
 // promjena imena i činjenice (runde, teritorija u igri, početak) u jednom redu.
-function BattleRoomHeader({ simulation, war, battle, colors, tiles, canRename, isBusy, onRename }) {
+function BattleRoomHeader({ simulation, war, battle, colors, tiles, canRename, isBusy, onRename, desk = false }) {
   const [searchParams] = useSearchParams();
   const mapLink = resolveWarMapLink(searchParams, simulation.id);
   const territorial = (isDelegated, name) => (isDelegated ? `teritorija: ${name}` : null);
@@ -15,7 +15,7 @@ function BattleRoomHeader({ simulation, war, battle, colors, tiles, canRename, i
   return (
     <WarCommandHead
       color={colors.attacker}
-      crumbs={buildWarCrumbs(simulation.id, war, battle, searchParams)}
+      crumbs={buildWarCrumbs(simulation.id, war, battle, searchParams, desk)}
       title={battle.name}
       sides={[
         { role: 'Napad', name: battle.attackerStateName, color: colors.attacker, note: territorial(battle.attackerIsDelegated, battle.attackerTerritorialStateName) },

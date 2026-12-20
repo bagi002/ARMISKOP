@@ -1,0 +1,74 @@
+/* Ministarstvo odbrane (#633): stalni opseg, kartice i dvije radne ploče. */
+.ks-defense {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.ks-defense-head { flex: none; padding: 12px 15px; }
+.ks-defense-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ks-defense-heading h3 { margin: 0; font: 700 36px/1.05 var(--ks-naslovi); }
+.ks-defense-head dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.15fr) minmax(0, .9fr);
+  gap: 10px;
+  margin: 10px 0 0;
+}
+.ks-defense-head dl > div {
+  padding: 7px 10px;
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-defense-head dt, .ks-defense-spending dt { color: var(--ks-tih); }
+.ks-defense-head dd { margin: 0; font: 700 25px/1.12 var(--ks-naslovi); overflow-wrap: anywhere; }
+.ks-defense-nav { flex: none; padding: 4px; background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+.ks-defense-nav .ui-tabs { display: flex; flex-wrap: wrap; margin: 0; }
+.ks-defense-nav .ui-tab[aria-selected='true'] { background: var(--ks-uzdignuto); color: var(--ks-tekst); }
+.ks-defense-content, .ks-defense-report-focus {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+}
+.ks-defense-content { flex: 1; }
+.ks-defense-overview, .ks-defense-report {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr);
+  gap: 12px;
+  min-height: 0;
+}
+.ks-defense-report { grid-template-columns: minmax(15rem, 27%) minmax(0, 1fr); }
+.ks-defense-work, .ks-defense-report-list, .ks-defense-report-main { padding: 13px 15px; }
+.ks-defense-work h4, .ks-defense-report h4 { margin: 0 0 8px; font: 700 27px/1.1 var(--ks-naslovi); }
+.ks-defense-work p, .ks-defense-report-pair p { margin: 5px 0 9px; }
+.ks-defense-work .ui-button + .ui-button, .ks-defense-links .ui-button + .ui-button { margin-left: 6px; }
+.ks-defense-report-list ul { margin: 0; padding: 0; list-style: none; }
+.ks-defense-report-list .ui-button { width: 100%; display: grid; justify-content: stretch; gap: 1px; min-height: 46px; text-align: left; }
+.ks-defense-report-list li + li { margin-top: 5px; }
+.ks-defense-report-list .ui-button[aria-pressed='true'] { border-color: var(--ks-akcija); box-shadow: inset 3px 0 var(--ks-akcija); }
+.ks-defense-report-list small { color: var(--ks-tih); }
+.ks-defense-report-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ks-defense-report-pair section {
+  padding: 9px 11px;
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-defense-report-pair h5 { margin: 0; font: 700 24px/1.1 var(--ks-naslovi); }
+.ks-defense-spending { display: grid; gap: 8px; margin: 8px 0 14px; }
+.ks-defense-spending > div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--ks-linija); padding-bottom: 6px; }
+.ks-defense-spending dd { margin: 0; font-weight: 700; }
+.ks-defense-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+
+@media (max-height: 690px) {
+  .ks-defense { gap: 6px; }
+  .ks-defense-head { padding: 7px 10px; }
+  .ks-defense-heading h3 { font-size: 30px; }
+  .ks-defense-head dl { margin-top: 6px; }
+}
+@container ks-screen (max-width: 780px) {
+  .ks-defense-overview, .ks-defense-report { grid-template: auto auto / minmax(0, 1fr); overflow: auto; }
+  .ks-defense-report-pair { grid-template-columns: minmax(0, 1fr); }
+}

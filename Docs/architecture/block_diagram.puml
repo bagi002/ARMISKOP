@@ -4195,4 +4195,106 @@ EconomyDesk631 --> LedgerDesk632 : adresa vrste, perioda i stavke
 BudgetDesk632 --> FinanceScope631 : postojeće mutacije i povrat budžeta
 LedgerDesk632 --> FinanceScope631 : knjiženi i procijenjeni iznosi, transakcije
 
+' REQ-SW-1298: puna radna stranica Odbrane (#633)
+component "Odbrana
+(Pregled, Mandat, Potrošnja, Izvještaj, Istorija)" as DefenseDesk633
+component "Vlada i Vojska
+(isti cilj, povratna adresa)" as DefenseEntries633
+component "Mandat, odluke i finansije države
+(postojeći zapisi i ovlašćenja)" as DefenseRecords633
+DefenseEntries633 --> DefenseDesk633 : izabrana država i povratak
+DefenseDesk633 --> DefenseRecords633 : mandate/defense, government, finances
+
+' REQ-SW-1299: uređivač mandata Odbrane (#634)
+component "Radni prostor mandata Odbrane
+(spisak, važi sada, nacrt i procjena)" as DefenseEditor634
+DefenseDesk633 --> DefenseEditor634 : izabrana smjernica
+DefenseEditor634 --> DefenseRecords633 : postojeći POST opcije i dozvole
+
+' REQ-SW-1300: radni prostor Vlade (#635)
+component "Kabinet Komandnog stola
+(registar resora, odluke i rekonstrukcija)" as CabinetDesk635
+component "Dosije resora
+(nosilac, smjernice, izvještaj i istorija)" as MinistryDesk635
+CabinetDesk635 --> Government624 : postojeći zapis, akcije i prava
+CabinetDesk635 --> MinistryDesk635 : izabrani resor
+CabinetDesk635 --> DefenseDesk633 : Odbrana i povratak
+
+' REQ-SW-1301: radna mapa Komandnog stola (#636)
+component "Radna mapa
+(komande, legenda i jedan inspektor)" as MapDesk636
+component "Postojeći CanvasMapFrame
+(vidljivost, kamera i odabir)" as MapCanvas636
+MapDesk636 --> MapCanvas636 : sloj, vidljivi predmet i fokus
+MapDesk636 --> StateSection621 : dosije i povratna adresa
+
+' REQ-SW-1302: registar i detalj vojske (#637)
+component "Registar vojski Komandnog stola
+(opseg, filter, sortiranje, izabrani red)" as ArmyRegistry637
+component "Detalj vojske
+(putanja čvora, raspored i inventar)" as ArmyDesk637
+ArmyRegistry637 --> ArmyDesk637 : ovlašćena vojska i kontekst povratka
+ArmyDesk637 --> MapDesk636 : povratak na mapu
+
+component "Registar ratova i dokumenata (#642, REQ-SW-1303)" as WarRegister642
+component "Radni prikazi rata, bitke i pregovora" as WarWork642
+component "Putanje sa mape, vojske i registra" as WarReturns642
+WarRegister642 --> WarWork642 : odabrani predmet i kartica
+WarWork642 --> WarReturns642 : provjeren izvor i povratak
+WarWork642 --> WarPages958 : postojeći podaci i dozvole
+
+component "Registar ponuda i izabrani artikl (#638, REQ-SW-1304)" as OfferDesk638
+component "Detalji pregovora, tendera i ugovora" as Procurement638
+MarketView1050 --> OfferDesk638 : filter, izbor i kupac
+OfferDesk638 --> OwnedRecord1203 : prikazuje odgovor trenutnog kupca
+OfferDesk638 --> Procurement638 : zahtjev i uslovi
+Procurement638 --> DetailHead1050 : stanje, iznos i rok
+
+component "Registri Svijeta (#639, REQ-SW-1305)" as WorldDirectories639
+component "Pregled izabranog zapisa" as WorldPreview639
+component "Adresa registra i povratak na izabrani red" as WorldReturn639
+WorldDirectories639 --> WorldPreview639
+WorldPreview639 --> WorldReturn639
+WorldReturn639 --> CityHeader511
+
+component "Radni prikaz UN-a (#643, REQ-SW-1306)" as UnDesk643
+component "Registar i dosije rezolucije" as UnDossier643
+component "Depeše otvorenih glasanja" as UnDispatch643
+UnDesk643 --> UnDossier643
+UnDispatch643 --> UnDossier643 : ID rezolucije i povratna adresa
+UnDossier643 --> UnReadRepository : postojeći status i rezultat
+
+component "Statistika na Komandnom stolu (#644, REQ-SW-1307)" as StatisticsDesk644
+component "Poređenje: grafikon, legenda i tabela po potezima" as SeriesComparison644
+StatisticsDesk644 --> StatsStatesAddress1195 : pokazatelj, period i izabrane države
+StatisticsDesk644 --> StatsSelection714 : ranije konfiguracije
+StatisticsDesk644 --> SeriesComparison644 : iste serije i jedinica
+
+' REQ-SW-1308: Hronika na Komandnom stolu
+component "Hronika / radni prostor" as ChronicleDesk1308
+component "Arhiva izdanja i filteri" as ChronicleRegister1308
+component "Čitač / novinsko izdanje" as ChronicleReader1308
+ChronicleDesk1308 --> ChronicleAtlas1081 : iste adrese i upiti arhive
+ChronicleDesk1308 --> ChronicleRegister1308 : aktivni filteri, izbor
+ChronicleDesk1308 --> ChronicleReader1308 : izdanje i redoslijed
+
+' REQ-SW-1309: ulaz u igru (#640)
+component "Početni meni / početna karta scenarija" as EntryMenu1309
+component "Biblioteka partija / registar i pregled" as EntryLibrary1309
+component "Čekaonica / prisustvo i LAN uputstvo" as EntryLobby1309
+EntryMenu1309 --> MapsUi578 : postojeća karta scenarija
+EntryMenu1309 --> NewGame579 : SP / MP
+EntryMenu1309 --> EntryLibrary1309 : sačuvane partije
+EntryLibrary1309 --> Gate962 : postojeće rute i uloge
+EntryLobby1309 --> Lobby617 : postojeće potvrde prisustva
+
+' REQ-SW-1310: Pauza, Podrška i tutorijal (#646)
+component "Pauza / povratak fokusa" as PauseDesk1310
+component "Tutorijal / korak prema prikazu" as TutorialDesk1310
+GameShell572 --> PauseDesk1310 : otvarač i kontekst partije
+PauseDesk1310 --> PauseFocus490 : zatvaranje i povratak
+PauseDesk1310 --> PauseSupport636 : postojeći obrazac
+TutorialDesk1310 --> TutorialAnchors683 : kontrola na aktivnom prikazu
+TutorialDesk1310 --> TutorialHost682 : korak, zamjena, status
+
 @enduml

@@ -7,29 +7,43 @@ import UnHeader from './UnHeader';
 import UnMainNav from './UnMainNav';
 import UnOverviewTab from './UnOverviewTab';
 import UnResolutionsTab from './UnResolutionsTab';
+import UnDeskResolutionsTab from './un/UnDeskResolutionsTab';
+import { toUnGameTabs } from '../utils/unScreenUi';
+import { resolveUnDispatchReturn, unResolutionSection } from '../utils/unDeskUi';
 import UnTreasuryTab from './UnTreasuryTab';
-import { GameTabPanels } from './ui';
+import { GameButton, GameTabPanels, GameTabs } from './ui';
 import { resolveUnSection, resolveUnTab, unNavigationSearch } from '../utils/unNavigationUi';
 import { buildUnOverview, resolveInitialSections } from '../utils/unOverviewUi';
 
 // UN stranica (REQ-SW-208, REQ-SW-591): dosije UN-a sa StatTile metrikama, GameTabs, Pregled kao pocetni tab i radne celine kojima se moze prici precicom.
-function SimulationUnView({ simulation, simulationId, unActions }) {
+function SimulationUnView({ simulation, simulationId, unActions, desk = false }) {
   const unOrganization = simulation.unOrganization;
   const groupId = useId();
   const contentRef = useRef(null);
   const focusContent = useRef(false);
   const [params, setParams] = useSearchParams();
-  const activeTab = resolveUnTab(params.get('tab'));
-  const [sections, setSections] = useState(() => resolveInitialSections(unOrganization));
+  const requestedId = params.get('resolution');
+  const requested = unOrganization.resolutions.find(({ id }) => String(id) === requestedId);
+  const activeTab = desk && !params.has('tab') ? 'resolutions' : resolveUnTab(params.get('tab'));
+  const back = resolveUnDispatchReturn(params, simulationId);
+  const [sections, setSections] = useState(() => ({
+    ...resolveInitialSections(unOrganization), ...(desk ? { resolutions: 'votes' } : {})
+  }));
   const overview = useMemo(() => buildUnOverview(unOrganization), [unOrganization]);
   const complianceByStateId = useMemo(
     () => new Map((unOrganization.complianceBoard ?? []).map((row) => [Number(row.stateId), row])),
     [unOrganization.complianceBoard]
   );
 
-  const navigate = (tabKey, sectionKey = sections[tabKey]) => {
+  const navigate = (tabKey, sectionKey = sections[tabKey], resolutionId = null) => {
     if (sectionKey) setSections((previous) => ({ ...previous, [tabKey]: sectionKey }));
-    setParams((current) => unNavigationSearch(current, tabKey, sectionKey));
+    setParams((current) => {
+      const next = unNavigationSearch(current, tabKey, sectionKey);
+      if (desk && tabKey === 'overview') next.set('tab', 'overview');
+      if (resolutionId) next.set('resolution', resolutionId);
+      else next.delete('resolution');
+      return next;
+    });
     if (tabKey !== activeTab) unActions.clearFeedback();
   };
   useEffect(() => {
@@ -37,24 +51,34 @@ function SimulationUnView({ simulation, simulationId, unActions }) {
     focusContent.current = false;
   }, [activeTab]);
 
-  const openFromOverview = (tabKey, sectionKey) => {
+  const openFromOverview = (tabKey, sectionKey, resolutionId) => {
     focusContent.current = true;
-    navigate(tabKey, sectionKey);
+    navigate(tabKey, sectionKey, resolutionId);
   };
 
   const sectionProps = (tabKey) => ({
-    activeSection: resolveUnSection(tabKey, params.get('section'), sections[tabKey]),
+    activeSection: tabKey === 'resolutions' && desk && requested ? unResolutionSection(requested)
+      : resolveUnSection(tabKey, tabKey === 'resolutions' && !desk && params.get('section') === 'active' ? 'archive' : params.get('section'),
+        tabKey === 'resolutions' && desk && !params.has('section') ? 'votes' : sections[tabKey]),
     onSectionChange: (sectionKey) => navigate(tabKey, sectionKey)
   });
 
+  const Resolutions = desk ? UnDeskResolutionsTab : UnResolutionsTab;
   return (
-    <div className="dossier-page un-page" data-tour="page-un">
-      <UnHeader simulationName={simulation.name} metrics={overview.metrics} />
+    <div className={desk ? 'un-page ks-un-page' : 'dossier-page un-page'} data-tour="page-un">
+      {desk ? (
+        <header className="ks-plate ks-un-heading">
+          <h1>Ujedinjene nacije</h1>
+          <p>{unOrganization.memberStates.length} članica · za usvajanje treba {unOrganization.majorityThreshold} glasova</p>
+          {back ? <GameButton size="small" to={back}>Nazad na depeše</GameButton> : null}
+        </header>
+      ) : <UnHeader simulationName={simulation.name} metrics={overview.metrics} />}
       <UnFeedbackBanner feedback={unActions.feedback} onDismiss={unActions.clearFeedback} />
       <div className="un-layout">
-        <UnMainNav groupId={groupId} tabs={overview.tabs} activeTab={activeTab} onSelect={navigate} />
+        {desk ? <GameTabs groupId={groupId} tabs={toUnGameTabs(overview.tabs)} activeKey={activeTab} label="UN oblasti rada" onChange={navigate} />
+          : <UnMainNav groupId={groupId} tabs={overview.tabs} activeTab={activeTab} onSelect={navigate} />}
         <div className="un-content" ref={contentRef}>
-          <GameTabPanels tabs={overview.tabs} groupId={groupId} activeKey={activeTab} className="un-board">
+          <GameTabPanels tabs={overview.tabs} groupId={groupId} activeKey={activeTab} className={desk && activeTab === 'resolutions' ? 'un-board ks-un-board' : 'un-board'}>
             {activeTab === 'overview' ? (
               <UnOverviewTab unOrganization={unOrganization} attentionItems={overview.attentionItems}
                 complianceByStateId={complianceByStateId} onNavigate={openFromOverview} />
@@ -64,7 +88,7 @@ function SimulationUnView({ simulation, simulationId, unActions }) {
                 isBusy={unActions.isBusy} actions={unActions} {...sectionProps('assembly')} />
             ) : null}
             {activeTab === 'resolutions' ? (
-              <UnResolutionsTab unOrganization={unOrganization} isBusy={unActions.isBusy} actions={unActions} {...sectionProps('resolutions')} />
+              <Resolutions requestedId={requestedId} unOrganization={unOrganization} isBusy={unActions.isBusy} actions={unActions} {...sectionProps('resolutions')} />
             ) : null}
             {activeTab === 'compliance' ? <UnComplianceTab unOrganization={unOrganization} /> : null}
             {activeTab === 'treasury' ? (

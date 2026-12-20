@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { React, click, findButton, holdFetch, loadFrontendModule, mount } from './frontendDomHarness.js';
+import { React, click, holdFetch, loadFrontendModule, mount } from './frontendDomHarness.js';
 import { requireFrontend } from './frontendRenderHarness.js';
 
 // Kartica Države statistike (REQ-SW-1080, #568): pokazatelj i država za prikaz po kategorijama žive u adresi.
@@ -31,12 +31,13 @@ const params = (view) => new URLSearchParams(view.location.search);
 const focusSelect = (view) => view.container.querySelectorAll('select').at(-1);
 // Prikaz po kategorijama nosi 1000 + ID države, pa se vidi čije podatke crta.
 const showsCategoriesOf = (view, id) => view.container.querySelectorAll('.stats-card').at(-1).textContent.replace(/\D/g, '').includes(String(1000 + id));
-const activeMetric = (view) => view.container.querySelector('.stats-metric-tab[aria-pressed="true"]').textContent;
+const metricSelect = (view) => view.container.querySelector('.ks-statistics-question').querySelector('select');
+const activeMetric = (view) => view.container.querySelector('.ks-statistics-context').querySelector('h3').textContent;
 
-async function chooseState(view, id) {
-  const select = focusSelect(view);
+async function choose(select, id) {
   await React.act(async () => {
-    select.value = String(id);
+    // Mali DOM ne čita ugniježđene <option> elemente unutar <optgroup>.
+    Object.defineProperty(select, 'value', { configurable: true, writable: true, value: String(id) });
     select.dispatchEvent(new Event('change', { bubbles: true }));
   });
 }
@@ -44,8 +45,8 @@ async function chooseState(view, id) {
 test('promjena pokazatelja i države ostaje u adresi, a ista adresa otvara isti prikaz bez izmjene liste država', async () => {
   writeSavedStateIds(7, [2]);
   const view = await open('?tab=states&state=1&metric=armyPoints&period=12');
-  await click(findButton(view.container, 'Stanje kase'));
-  await chooseState(view, 3);
+  await choose(metricSelect(view), 'budget');
+  await choose(focusSelect(view), 3);
   assert.equal(params(view).get('metric'), 'budget');
   assert.equal(params(view).get('state'), '3');
   assert.equal(params(view).get('period'), '12');
@@ -78,7 +79,7 @@ test('izdvajanja za vojsku su pokazatelj grupe Vojska sa istorijom, a stara adre
   const tabs = [...view.container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent);
   assert.equal(tabs.some((label) => label.startsWith('Izdvajanja')), false, 'posebne kartice Izdvajanja više nema');
 
-  await click(findButton(view.container, 'Izdvajanja za vojsku (12 mjeseci)'));
+  await choose(metricSelect(view), 'militarySpendingYear');
   assert.equal(params(view).get('metric'), 'militarySpendingYear');
   assert.equal(activeMetric(view), 'Izdvajanja za vojsku (12 mjeseci)');
   await view.unmount();

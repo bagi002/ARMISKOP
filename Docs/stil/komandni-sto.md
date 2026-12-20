@@ -166,6 +166,82 @@ Na Raspodjeli su važeće stanje i nacrt u susjednim kolonama. Sačuvaj i Prenes
 Izdvojena kasa objašnjava ograničenje i pokazuje stanje poslije obračuna. Knjiga ima stalni izbor vrste i perioda,
 registar stavki i desnu ploču s iznosom i povezanim podacima. Iz povezanog prikaza igrač se vraća na istu stavku.
 
+### Ministarstvo odbrane
+
+Nosilac, status mandata i kasa Vojska ostaju u zaglavlju iznad odredišta. Pregled počinje otvorenom odlukom i
+zadnjim izvještajem. Izvještaj ima izbor smjernice i odvojene ploče za potvrđenu radnju i plan sljedećeg poteza.
+Prazan resor prikazuje v.d. kada su smjernice uključene. I Vojska i Vlada vode u isti prikaz uz povratak.
+Spisak smjernica se pomjera zasebno od uređenja. Poređenje važećeg pravila i nacrta stoji uz granice parametara i
+procjenu po važećoj smjernici. Primarna komanda ostaje u dnu ploče, a potvrda navodi konkretne izmjene.
+
+### Vlada
+
+Registar resora stoji uz dosije izabranog resora. Najranija otvorena odluka ima prednost, zatim skora penzija
+i slobodno mjesto. Iz redova se čitaju nosilac i trenutno stanje. Radnje i uporedni izbor kandidata koriste
+iste komponente i pravila kao rekonstrukcija. Smjernice, izvještaj i istorija pripadaju izabranom resoru.
+
+### Radna mapa
+
+Glavna karta koristi cijelo radno platno. Sloj i Prikaz su u sažetoj gornjoj traci. Legenda se otvara odvojeno
+uz lijevu ivicu, a zum i dubina odabira su stalne komande. Desni inspektor ima jedan predmet i glavnu radnju.
+Pri otvaranju i zatvaranju platno zadržava istu kameru i dimenzije. Iz dosijea se vraća isti vidljivi predmet.
+
+### Vojske
+
+Registar vojski ima stalni opseg, pretragu i panel izabranog reda s pravom pristupa. U detalju vojske
+pripadnost i stanje su uz ime. Nad rasporedom i inventarom stoji putanja do izabrane jedinice.
+Dijagram i detalj imaju vlastito pomjeranje. Prošireni dijagram privremeno oslobađa prostor sa strane.
+U niskom prozoru raspored zadržava radnu visinu, a pomjera se unutar sadržaja kartice.
+
+### Ratovi i bitke
+
+U registru su aktivni ratovi, pregovori i arhiva odvojeni. Izabrani predmet ima strane, stanje i direktnu radnju.
+Odluke bitke i uslovi tekuće ponude su iznad toka rundi. Završeni dokumenti se otvaraju iz arhive.
+Povratak iz bitke koristi kameru mape ili prikaz vojske iz kojeg je bitka otvorena.
+
+### Nabavka
+
+Kupac i kasa su iznad registra. U istom redu ponude stoje dostupnost, jedinična cijena i rok.
+Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju.
+Tender, pregovor i ugovor prikazuju stanje, rok i iznos uz naziv. Radnja ostaje uz predmet kojem pripada.
+
+### Registri Svijeta
+
+Pretraga i opseg stoje iznad liste. Izabrani red je označen i sažetak se prikazuje na susjednoj ploči.
+Povratak u registar koristi sačuvani filter i postavlja izabrani red u vidljivo područje.
+Samo dozvoljeni zapisi imaju radnju otvaranja privatnog dosijea.
+
+### UN
+
+Na ulazu su glasanja, sa predmetima koji čekaju glas ispred već predatih glasova.
+Rezolucije na snazi i arhiva imaju zasebne registre. Dosije uz rezultat pokazuje uslov zaključivanja i kome je glas dostupan.
+Depeša otvara odgovarajuću rezoluciju i ima povratak u isti prikaz iz kojeg je otvorena.
+
+### Statistika
+
+Pokazatelj, jedinica i period stoje uz grafikon i tabelu. Legenda čita vrijednosti iz označenog poteza,
+a klik ili Enter na seriji naglašava je i kad se linije preklapaju. Grafikon prekida liniju na nedostupnoj
+vrijednosti. Tabela razlikuje nulu, nedostupan podatak i praznu seriju.
+
+### Hronika
+
+Arhiva na lijevoj ploči nosi pretragu, filtere, broj rezultata i otvoreno izdanje.
+Desno su komande prelaza između izdanja i novinski papir koji se pomjera nezavisno od arhive.
+Tekst članka zadržava novinski slog i isti kontrast u obje palete. Tastatura prelazi direktno u čitač i nazad u arhivu.
+
+### Ulaz u igru
+
+Početni meni koristi kartu scenarija kao glavni vizuelni kadar. Brifing nastavka prikazuje partiju i poznatu ulogu.
+U Biblioteci karta pripada izabranom redu. U čekaonici lijevo stoji stanje prisustva, desno adresa i način dolaska
+drugog igrača. Spremnost za potez pokazuje se u samoj partiji.
+
+### Pauza i tutorijal
+
+Pauza drži Nastavi iznad ostalih radnji, a izlaz iz partije ispod odvojene linije.
+Podrška prikazuje stranicu s koje je otvorena i čuva nacrt dok je meni otvoren.
+Tutorijal ističe kontrolu koja postoji na trenutnom ekranu. Kad kontrola nije dostupna, ostavlja korak s objašnjenjem
+i komandama za nastavak obilaska.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).
