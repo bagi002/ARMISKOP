@@ -17984,6 +17984,7 @@
     adresi (chronicleArchiveUi.js), pa Središte (DispatchFeed) i ChroniclePopup otvaraju tačno
     izdanje. Oznake rubrika u novinama koriste lokalni --ui-font-body umjesto Arial-a. Testovi:
     backend/test/statisticsChronicleAtlas.test.js.
+    Prikaz na Komandnom stolu prati REQ-SW-1308.
 
 - id: REQ-SW-1196
   name: Hronika — automatski i izričit izbor izdanja pri filterima arhive
@@ -17997,6 +17998,7 @@
     (ChronicleOutsideFilterNote) da nije među rezultatima i dugme "Otvori prvi rezultat". Dok se čekaju
     rezultati novog filtera, panel arhive ima aria-busy i poruku "Osvježavanje rezultata za izabrane
     filtere…". Test: backend/test/chronicleArchiveFilters.test.js.
+    Prikaz na Komandnom stolu prati REQ-SW-1308.
 
 - id: REQ-SW-1060
   name: Okvir, alatna traka i paneli editora mapa u Atlasu
@@ -18924,3 +18926,14 @@
     i stvarna nula imaju različite oznake. Grafikon ne spaja tačke preko nedostupnih poteza. Poređenje
     i prikaz po potezima mogu se otvoriti direktnom adresom, uz postojeće adrese i imenovane konfiguracije.
     Prikaz čuva podatke i formule po REQ-SW-121, REQ-SW-500, REQ-SW-714, REQ-SW-716 i REQ-SW-1195.
+
+- id: REQ-SW-1308
+  name: Arhiva izdanja i novinski čitač na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #645. Arhiva prikazuje aktivne filtere, broj rezultata i izdanje u redoslijedu od novijeg ka
+    starijem. Čitač zadržava novinske rubrike i ima zasebno pomjeranje sadržaja, sa dostupnom trakom
+    za prelaz na susjedna izdanja. Tastatura bira izdanje i prelazi između arhive i čitača.
+    Filteri i izričito izdanje ostaju u adresi po REQ-SW-1081 i REQ-SW-1196. Pamti se primjenjiva
+    automatska selekcija pri povratku pregledačem. Središte i prozor po završetku poteza otvaraju tačno izdanje.

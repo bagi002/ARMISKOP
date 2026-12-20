@@ -223,6 +223,12 @@ Pokazatelj, jedinica i period stoje uz grafikon i tabelu. Legenda čita vrijedno
 a klik ili Enter na seriji naglašava je i kad se linije preklapaju. Grafikon prekida liniju na nedostupnoj
 vrijednosti. Tabela razlikuje nulu, nedostupan podatak i praznu seriju.
 
+### Hronika
+
+Arhiva na lijevoj ploči nosi pretragu, filtere, broj rezultata i otvoreno izdanje.
+Desno su komande prelaza između izdanja i novinski papir koji se pomjera nezavisno od arhive.
+Tekst članka zadržava novinski slog i isti kontrast u obje palete. Tastatura prelazi direktno u čitač i nazad u arhivu.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).

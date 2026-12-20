@@ -7281,4 +7281,18 @@ Comparison644 --> Player644 : iznos, nedostupna vrijednost ili prazna serija
 Player644 -> Statistics644 : promijeni period ili otvori podijeljenu adresu
 Statistics644 --> Player644 : isti pokazatelj, izbor i prikaz
 
+newpage Arhiva i novinski čitač (#645, REQ-SW-1308)
+actor "Igrač" as Reader1308
+participant "Arhiva" as Register1308
+participant "Radni prostor" as Workspace1308
+participant "Čitač" as Paper1308
+Reader1308 -> Register1308 : bira filter ili izdanje tastaturom / mišem
+Register1308 -> Workspace1308 : izbor i filteri u adresi, automatski izbor u istoriji
+Workspace1308 --> Register1308 : rezultati od novijih ka starijim, tekuće izdanje
+Workspace1308 --> Paper1308 : izričito ili odgovarajuće automatsko izdanje
+Reader1308 -> Paper1308 : Čitaj izdanje, otvara rubriku ili vezu iz članka
+Reader1308 -> Workspace1308 : Nazad
+Workspace1308 --> Register1308 : isti filter, primjenjiv izbor
+Workspace1308 --> Paper1308 : ista putanja iz Središta ili prozora poslije poteza
+
 @enduml

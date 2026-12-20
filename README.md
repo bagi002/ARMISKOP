@@ -2284,6 +2284,7 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
   (jedinstven kljuc), a tekst svake vesti je stalan (varijanta se bira iz simulacije, poteza i dogadjaja).
 - Izdanje nastaje posle upisa poteza; ako generisanje ne uspe, potez ostaje upisan, a izdanje se napravi
   pri prvom citanju. Procitano izdanje se pamti u pregledacu po simulaciji i igracu.
+- Na Komandnom stolu Hronika ima registar izdanja i zaseban novinski čitač. „Čitaj izdanje“ prebaci fokus u sadržaj, a „Na izdanja“ ga vrati na arhivu. Filteri i izabrano izdanje ostaju dostupni po povratku pregledačem (REQ-SW-1308).
 - Meni "Hronika" (`/simulations/:id/chronicle`) je arhiva svih izdanja sa pretragom teksta i filterima po
   kategoriji, drzavi i godini.
 - Implementacija: `backend/src/chronicle/`, `backend/src/services/chronicle/`,

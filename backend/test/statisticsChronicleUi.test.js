@@ -19,6 +19,8 @@ const SCOPE = [
   'frontend/src/components/StatisticsSeriesPicker.jsx',
   'frontend/src/components/StatisticsSummaryTable.jsx',
   'frontend/src/components/chronicle/ChronicleArchiveList.jsx',
+  'frontend/src/components/chronicle/ChronicleArchivePanel.jsx',
+  'frontend/src/components/chronicle/ChronicleReaderPanel.jsx',
   'frontend/src/pages/SimulationChroniclePage.jsx'
 ];
 
@@ -40,6 +42,7 @@ test('paneli i lideri na GamePanel/StatTile; arhiva je vremenska linija', () => 
   assert.match(read('frontend/src/components/StatisticsArmiesPanel.jsx'), /EmptyState/);
   assert.match(read('frontend/src/components/statistics/StatisticsLeaderCards.jsx'), /StatTile/);
   assert.match(read('frontend/src/components/StatisticsLineChart.jsx'), /EmptyState/);
-  assert.match(read('frontend/src/pages/SimulationChroniclePage.jsx'), /ErrorState/);
+  assert.match(read('frontend/src/components/chronicle/ChronicleArchivePanel.jsx'), /ErrorState/);
+  assert.match(read('frontend/src/components/chronicle/ChronicleReaderPanel.jsx'), /ErrorState/);
   assert.match(read('frontend/src/components/chronicle/ChronicleArchiveList.jsx'), /chronicle-timeline/);
 });

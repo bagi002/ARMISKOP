@@ -4270,4 +4270,12 @@ StatisticsDesk644 --> StatsStatesAddress1195 : pokazatelj, period i izabrane dr�
 StatisticsDesk644 --> StatsSelection714 : ranije konfiguracije
 StatisticsDesk644 --> SeriesComparison644 : iste serije i jedinica
 
+' REQ-SW-1308: Hronika na Komandnom stolu
+component "Hronika / radni prostor" as ChronicleDesk1308
+component "Arhiva izdanja i filteri" as ChronicleRegister1308
+component "Čitač / novinsko izdanje" as ChronicleReader1308
+ChronicleDesk1308 --> ChronicleAtlas1081 : iste adrese i upiti arhive
+ChronicleDesk1308 --> ChronicleRegister1308 : aktivni filteri, izbor
+ChronicleDesk1308 --> ChronicleReader1308 : izdanje i redoslijed
+
 @enduml
