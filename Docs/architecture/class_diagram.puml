@@ -8175,6 +8175,11 @@ class ZoneGrowth1246 <<shared>> {
   +partitionCells(grid, cells, sources[{id, x, y, weight, cells}]) : Map<id, cells>
   -placeSeeds: celije jedinica izvora, inace teziste (Issue #680)
 }
+class ZoneConnect690 <<shared>> {
+  +connectedComponents(grid, cells) : sizes
+  +countZoneComponents(grid, cells) : number
+  +isZoneContiguous(grid, zoneCells, territoryCells) : zona nema vise komada od teritorije
+}
 class ZoneTerritory660 <<shared>> {
   +resolveZoneHolderIds(stateId, states) : Set clanica KF + KF
 }
@@ -8200,6 +8205,7 @@ class ResponsibilityZonePainter1246 <<frontend>> {
   +paintResponsibilityZone(ctx, zone, scale)
 }
 ResponsibilityZones1246 ..> ZoneGrowth1246
+ResponsibilityZones1246 ..> ZoneConnect690 : Issue #690 cjelovitost poslije rasporeda
 ResponsibilityZones1246 ..> ZoneTerritory660 : Issue #660 KF celije clanica
 MapResponsibilityZoneUi1246 ..> ResponsibilityZones1246
 MapCityMobilizeActions1280 ..> ArmyMobilizationCityField942 : isti cityId / REQ-SW-941
@@ -13466,6 +13472,7 @@ class DefenseOffensivePolicy901 <<shared>> {
 }
 class GeneralWarIdle903 <<shared>> {
   +idleWarOrders(world, pool, actions) : hold | move u svoj grad
+  Issue #690: visak prvo dobija teritorijalni garnizon pozadine
 }
 GeneralSectorPlanner392 --> GeneralAttackReach900 : attack_state bez granice (detachedAttackSectors)
 DefenseGoalPlanner407 --> GeneralAttackReach900 : warGoal (napad samo dosezno)
@@ -14449,4 +14456,28 @@ class DissolutionRoundReport627 <<frontend>> {
 ConfederationDissolutionCard945 --> DissolutionRoundReport627 : detalj u GameModal
 DissolutionRoundReport627 ..> DissolutionRound945 : datum, status, glasovi i raspodjela
 DissolutionRound945 : outcome.appliedTurn (novi primijenjeni krugovi)
+
+' REQ-SW-1288: teritorijalni raspored formacija AI generala (Issue #690)
+class GeneralFormationTree690 <<shared>> {
+  +buildGroundFormationTree(world) : {nodes, roots, formations, loose}
+  +leafFormationId(world, unit) : brigada | null
+}
+class GeneralFormationSectors690 <<shared>> {
+  +listOwnCells(world) : cells
+  +partitionMembers(world, cells, members) : Map<id, cells>
+  +planFormationSectors(world) : {territory, sectors, tree}
+  +sectorCities(posts, cells) : posts
+}
+class GeneralFormationGarrison690 <<shared>> {
+  +planDistrictFormationGarrisons(world, model, component, district, blocks, occupants, units)
+}
+class GeneralWarRearDeploy690 <<shared>> {
+  +warRearOrders(world, pool, goals, notes) : garrison pozadine
+}
+GeneralPeacePlanner811 --> GeneralFormationGarrison690 : okrug pa sektor brigade
+GeneralFormationGarrison690 --> GeneralFormationTree690
+GeneralFormationGarrison690 --> GeneralFormationSectors690
+GeneralFormationSectors690 --> ZoneGrowth1246 : jedan seed po formaciji
+GeneralMoveFightPlanner393 --> GeneralWarRearDeploy690 : rat, jedinice van fronta
+GeneralWarRearDeploy690 --> GeneralPeacePlanner811
 @enduml

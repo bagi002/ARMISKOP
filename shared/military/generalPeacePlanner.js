@@ -4,6 +4,7 @@ import { firstPost, resolvePeaceDistricts } from './generalPeaceDistricts.js';
 import { buildCityPosts } from './generalPeacePosts.js';
 import { isAirDefenseUnit, planAirDefenseDeployment, splitAirDefenseBlocks } from './generalPeaceAirDefense.js';
 import { applyMemberUnrest } from './generalMemberUnrest.js';
+import { planDistrictFormationGarrisons } from './generalFormationGarrison.js';
 
 export { borderCellsByNeighbor, friendlyStates } from './generalPeacePosts.js';
 
@@ -78,6 +79,20 @@ function seatOccupants(occupants, posts) {
   }
 }
 
+function assignDistrict(world, model, component, district, blocks, occupants, units) {
+  const formed = planDistrictFormationGarrisons(world, model, component, district, blocks, occupants, units);
+  const assignments = [...formed.assignments];
+  const restBlocks = formed.formations ? formed.loose : blocks;
+  const restPosts = formed.formations ? formed.remainingPosts : district.posts;
+  const own = occupants.filter(({ post }) => restPosts.includes(post));
+  if (restBlocks.length && restPosts.length) {
+    allocateQuotas(world, restPosts, restBlocks.length + own.length, district.hq);
+    seatOccupants(own, restPosts);
+    assignments.push(...assignGarrisons(world, restPosts, restBlocks, units));
+  }
+  return { assignments, formations: formed.formations };
+}
+
 // KoV po vojnim okruzima; PVO (vid RV i PVO) nezavisno po cijeloj zemlji (REQ-SW-817).
 function planPeaceDeployment(world, pool, goals = []) {
   const sectors = buildCityPosts(world, goals);
@@ -95,6 +110,7 @@ function planPeaceDeployment(world, pool, goals = []) {
   const districts = [];
   const occupants = fixedOccupants(world, pool, sectors);
   const rebalance = [];
+  let formationSectors = 0;
   for (const [component, componentDistricts] of model.byComponent) {
     const posts = sectors.filter(({ center }) => components.get(center) === component);
     const blocks = ground.filter(({ cell }) => components.get(Number(cell)) === component);
@@ -105,13 +121,16 @@ function planPeaceDeployment(world, pool, goals = []) {
       const own = seated.filter(({ post }) => district.posts.includes(post));
       districts.push({ ...district, units: split[index].length + own.length });
       if (!split[index].length) return;
-      allocateQuotas(world, district.posts, split[index].length + own.length, district.hq);
-      seatOccupants(own, district.posts);
-      assignments.push(...assignGarrisons(world, district.posts, split[index], units));
+      const planned = assignDistrict(world, model, component, district, split[index], own, units);
+      formationSectors += planned.formations;
+      assignments.push(...planned.assignments);
     });
   }
   const unassigned = ground.length - assignments.length + airDefense.unassigned;
-  return { assignments: [...assignments, ...airDefense.assignments], sectors, districts, airDefense, unrest, unassigned, rebalance };
+  return {
+    assignments: [...assignments, ...airDefense.assignments], sectors, districts, airDefense, unrest, unassigned, rebalance,
+    formationSectors
+  };
 }
 
 export { planPeaceDeployment };

@@ -13,6 +13,7 @@ import { rebalanceNote } from './generalDistrictRebalance.js';
 import { ARRIVED_KM, assignSectors, moveAction } from './generalSectorAssign.js';
 import { unPeaceOrders } from './unPeacePlanner.js';
 import { idleWarOrders } from './generalWarIdle.js';
+import { warRearOrders } from './generalWarRearDeploy.js';
 
 // general.moveFight (REQ-SW-392..394, REQ-SW-559): bitke, rezerva, dodjela sektorima i avijacija.
 
@@ -44,7 +45,7 @@ function peaceOrders(world, pool, goals, notes) {
   const formationExtra = resolveFreeBlocks(world, { includeFormation: true })
     .filter((block) => block.zone === 'formation' && !block.unitIds.some((id) => activeIds.has(id)));
   const combined = toUnitBlocks(world, pool.concat(formationExtra));
-  const { assignments, sectors, districts = [], airDefense, unrest = [], unassigned, rebalance = [] } = planPeaceDeployment(world, combined, goals);
+  const { assignments, sectors, districts = [], airDefense, unrest = [], unassigned, rebalance = [], formationSectors = 0 } = planPeaceDeployment(world, combined, goals);
   const units = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
   const actions = assignments.flatMap(({ block, sector }) => {
     const payload = { type: 'garrison', targetCityId: sector.cityId };
@@ -68,6 +69,9 @@ function peaceOrders(world, pool, goals, notes) {
   if (districts.length) {
     const hqs = districts.map(({ hq, units: count }) => `${hq.label} (${count})`).join(', ');
     notes.push(`Vojni okruzi: ${districts.length}; sjedišta i broj jedinica: ${hqs}.`);
+  }
+  if (formationSectors) {
+    notes.push(`Teritorijalne zone formacija: ${formationSectors} povezanih sektora brigada.`);
   }
   const unrestLine = unrestNote(unrest);
   if (unrestLine) notes.push(unrestLine);
@@ -124,6 +128,11 @@ function planMoveFight(world, params) {
   if (noFront) {
     notes.push('Rat bez fronta: nema zajednicke granice ni dosezne mete, jedinice drze garnizone svoje teritorije.');
     actions.push(...peaceOrders(world, pool, goals, notes));
+  }
+  // U ratu pozadina drzi teritorijalne sektore formacija (Issue #690), pa tek onda staje bez zadatka.
+  if (atWar && !world.isUn && !noFront) {
+    const leftover = pool.filter((block) => !actions.some((action) => (action.unitIds ?? []).includes(block.unitIds[0])));
+    actions.push(...warRearOrders(world, leftover, goals, notes));
   }
   // Preostali slobodni blokovi (bez rezerve i unutrasnje sigurnosti) sa zastarjelim nalogom (REQ-SW-903).
   if (atWar && !world.isUn) actions.push(...idleWarOrders(world, pool, actions));

@@ -106,9 +106,11 @@ test('visak bez zadatka staje ili se vraca na svoju teritoriju (REQ-SW-903)', ()
   ];
   const plan = planMoveFight(generalWorld(10, { units, goals: [{ id: 1, kind: 'defend_state', priority: 1, params: { reserveSharePercent: 0 } }] }), { ...params, reserveSharePercent: 0 });
   const byUnit = new Map(plan.actions.map((action) => [action.unitIds[0], action]));
-  assert.equal(byUnit.get(2)?.payload.type, 'hold', JSON.stringify(plan.actions));
-  assert.equal(byUnit.get(3)?.payload.type, 'move');
-  assert.ok(byUnit.get(3).reason.includes('povratak na svoju teritoriju'));
+  // Issue #690: visak u ratu dobija teritorijalni garnizon umjesto starog puta; hold ostaje rezerva.
+  assert.ok(['garrison', 'hold'].includes(byUnit.get(2)?.payload.type), JSON.stringify(plan.actions));
+  assert.ok(byUnit.get(2).reason.includes('teritorijalni raspored u ratu') || byUnit.get(2).payload.type === 'hold');
+  assert.ok(['garrison', 'move'].includes(byUnit.get(3)?.payload.type), JSON.stringify(plan.actions));
+  assert.notEqual(byUnit.get(3)?.payload.targetCell, cellOf(40, 10), 'stari daleki put se ne nastavlja');
 });
 
 function defenseWorld({ gap = 10, enemies = [2], points = {}, armies, confederationOf = null }) {

@@ -3049,6 +3049,7 @@ participant "unitOrderRepository" as Orders469
 Turn469 -> MoveFight469 : planMoveFight(svijet, parametri)
 MoveFight469 -> MoveFight469 : u miru bez rezerve u bazi; nema neprijatelja ni sektora
 MoveFight469 -> Peace469 : planPeaceDeployment(svijet, slobodni blokovi, priprema)
+Peace469 -> Peace469 : Issue #690: unutar okruga brigade dobijaju povezane sektore (REQ-SW-1288)
 Peace469 --> MoveFight469 : dostupni gradovi, pokrice i razlozi pojacanja
 MoveFight469 --> Turn469 : novi garnizoni + broj zadrzanih i novih
 Turn469 -> Orders469 : issueGroupOrder(garrison, issuedBy general) osim istog naredjenja
@@ -6246,7 +6247,8 @@ Assign900 -> Assign900 : odlozen napad na grad van nase teritorije -> preskoci (
 alt rat bez ijednog sektora
   General900 -> General900 : rezerva 0, peaceOrders (garnizoni teritorije, REQ-SW-811/812)
 end
-General900 -> Idle900 : preostali slobodni blokovi
+General900 -> General900 : Issue #690: preostale jedinice van fronta -> teritorijalni garnizon pozadine
+General900 -> Idle900 : preostali slobodni blokovi bez garnizona
 Idle900 --> General900 : stari move/attack generala -> hold (na svojoj) / move u najblizi svoj grad
 ' REQ-SW-912..914: zahtjev maticne drzave stvorenoj drzavi (Issue #397)
 actor "Igrac sponzora" as KinReqPlayer912
@@ -6961,4 +6963,30 @@ opt aktivno glasanje i ovlašćenje
 end
 Member627 -> Report627 : Esc ili Nazad na Odnose
 Report627 --> Member627 : isti URL, izabrani red i fokus na otvaraču
+
+newpage Teritorijalni raspored formacija (#690, REQ-SW-1288)
+participant "generalTurnService" as Turn690
+participant "generalMoveFightPlanner" as Move690
+participant "generalPeacePlanner" as Peace690
+participant "generalFormationGarrison" as Form690
+participant "generalFormationSectors" as Sect690
+participant "generalWarRearDeploy" as Rear690
+participant "generalWarIdle" as Idle690
+Turn690 -> Move690 : planMoveFight(svijet, parametri)
+alt mir ili rat bez fronta
+  Move690 -> Peace690 : planPeaceDeployment
+  Peace690 -> Peace690 : vojni okruzi (REQ-SW-812/898)
+  Peace690 -> Form690 : planDistrictFormationGarrisons(okrug, brigade)
+  Form690 -> Sect690 : partitionMembers(celije okruga, brigade)
+  Sect690 --> Form690 : povezani sektori
+  Form690 --> Peace690 : garnizoni samo u sektoru brigade
+  Peace690 --> Move690 : assignments + formationSectors
+  Move690 --> Turn690 : beleska "Teritorijalne zone formacija"
+else rat sa frontom
+  Move690 -> Move690 : sektori fronta, rezerva, unutrasnja sigurnost
+  Move690 -> Rear690 : warRearOrders(preostale jedinice van fronta)
+  Rear690 -> Peace690 : isti teritorijalni garnizon pozadine
+  Rear690 --> Move690 : garrison, razlog "teritorijalni raspored u ratu"
+  Move690 -> Idle690 : visak bez garnizona: hold ili povratak
+end
 @enduml
