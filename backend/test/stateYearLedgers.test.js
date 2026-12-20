@@ -45,3 +45,20 @@ test('ekonomija po godinama: tekuca godina prema istom periodu prosle, prethodna
   assert.equal(previousExpense.total, 300);
   assert.equal(previousExpense.groups[0].items[0].key, 'factory_investment');
 });
+
+test('evidencija finansija prikazuje samo transfere izabrane države', async () => {
+  const simulationId = await createEconomySimulation();
+  const severId = await stateIdByName(simulationId, 'Sever');
+  const { all } = await import('../src/config/database.js');
+  const rivals = await all('SELECT id FROM simulation_states WHERE simulation_id = ? AND id != ? LIMIT 2;', [simulationId, severId]);
+  assert.equal(rivals.length, 2);
+  const pairs = [[severId, rivals[0].id, 40], [rivals[0].id, severId, 15], [rivals[0].id, rivals[1].id, 99]];
+  for (const [from, to, amount] of pairs) {
+    await run(
+      'INSERT INTO simulation_state_budget_transfers (simulation_id, from_state_id, to_state_id, transfer_mode, principal_amount) VALUES (?, ?, ?, ?, ?);',
+      [simulationId, from, to, 'grant', amount]
+    );
+  }
+  const { transfers } = await getStateFinanceRecord(simulationId, severId);
+  assert.deepEqual(transfers.map((row) => row.principalAmount).sort((a, b) => a - b), [15, 40]);
+});

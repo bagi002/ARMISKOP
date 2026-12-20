@@ -4,7 +4,7 @@ import { publicDiplomacyForViewer, resolveWorldDiplomacyTab } from '../../fronte
 import { toUnGameTabs, toUnStatTiles } from '../../frontend/src/utils/unScreenUi.js';
 import { describeArchiveCount, moveEditionSelection } from '../../frontend/src/utils/chronicleArchiveUi.js';
 
-test('Svijet prikazuje odnose i važeće javne sporazume samo između drugih država', () => {
+test('Karta uključuje odnose svih država, a javni sporazumi čuvaju isti opseg', () => {
   const states = [{ id: 1 }, { id: 2 }, { id: 3 }];
   const ownPair = { stateAId: 1, stateBId: 2, value: 60 };
   const publicPair = { stateAId: 2, stateBId: 3, value: -15 };
@@ -15,9 +15,9 @@ test('Svijet prikazuje odnose i važeće javne sporazume samo između drugih dr�
     offers: [{ fromStateId: 2, toStateId: 3 }], events: []
   };
   const viewer = publicDiplomacyForViewer(record, { ownsState: (id) => id === 1 });
-  assert.deepEqual(viewer, { states: states.slice(1), relations: [publicPair], treaties: [publicTreaty] });
+  assert.deepEqual(viewer, { states, relations: [ownPair, publicPair], treaties: [publicTreaty] });
   assert.equal(publicDiplomacyForViewer(record, { canUseGmTools: true }).treaties.length, 2);
-  assert.equal(resolveWorldDiplomacyTab('states'), 'matrix');
+  assert.equal(resolveWorldDiplomacyTab('states'), 'map');
   assert.equal(resolveWorldDiplomacyTab('treaties'), 'treaties');
 });
 
@@ -73,6 +73,6 @@ test('stari URL ponude vodi u isti dosije samo igraču koji vodi državu', async
   const href = legacyDiplomacyHref(8, query, { ownsState: (id) => id === 9 });
   const params = new URLSearchParams(href.split('?')[1]);
   assert.deepEqual([params.get('panel'), params.get('offer')], ['talks', '4']);
-  assert.equal(ministryReturnPath(params, 8), '/simulations/8/diplomacy?tab=matrix');
+  assert.equal(ministryReturnPath(params, 8), '/simulations/8/diplomacy?tab=map');
   assert.equal(legacyDiplomacyHref(8, query, { ownsState: () => false }), null);
 });

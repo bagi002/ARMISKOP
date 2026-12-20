@@ -61,7 +61,7 @@ function legacyDiplomacyHref(simulationId, params, access) {
   return stateRelationsHref(simulationId, stateId, {
     panel: tab === 'offers' ? 'talks' : 'archive',
     offer: params.get('offer'), unification: params.get('unification'),
-    returnTo: `/simulations/${simulationId}/diplomacy?tab=matrix`
+    returnTo: `/simulations/${simulationId}/diplomacy?tab=map`
   });
 }
 

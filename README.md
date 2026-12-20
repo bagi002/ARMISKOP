@@ -94,8 +94,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Iz pregovora se vraća na izabranu odluku, a pri prekidu veze označava posljednje dostupne podatke (REQ-SW-1293). Stil važi samo unutar
   `data-ui-style="komanda"` (`ks-*.css`, `components/komanda/`). Na `/dev/ui` (samo razvojni režim) su sva stanja komponenti i dugme koje
   pojedini ekran vraća na postojeći prikaz. U Odnosima su glasovi, raspodjela i odredbe raspuštanja u izvještaju.
-  Zatvaranje izvještaja čuva izbor u registru (REQ-SW-1287). **Svijet → Odnosi i sporazumi** prikazuje javne odnose drugih država na karti i u matrici, uz važeće sporazume.
-  Klik na teritoriju bira državu čije odnose čitaš. Ponude i odgovori su u Odnosima države (REQ-SW-1289).
+  Zatvaranje izvještaja čuva izbor u registru (REQ-SW-1287). **Svijet → Odnosi i sporazumi** prikazuje javne odnose svih država na karti, uz zasebnu karticu važećih sporazuma.
+  Klik na teritoriju bira državu, a jačina crvene ili zelene nijanse prati vrijednost odnosa. Ponude i odgovori su u Odnosima države (REQ-SW-1289).
   Pošta i registar otvaraju isti dosije ponude u Pregovorima. Povratak čuva izabranu poruku, registar ili matricu.
   U pošti su strane i rok u redu ponude, a sažetak izabranog predmeta je uz listu kad postoji.
   Poslije prihvaćenog ujedinjenja dosije ostaje dostupan kod države nasljednice (REQ-SW-1291).
@@ -222,10 +222,14 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Registar kompanija primjenjuje isti filter statusa na kartice i rang listu.
 - Iz diplomatske ponude u Središtu dugme **Otvori u diplomatiji** vodi na tu ponudu.
   Povratak iz dosijea države čuva prethodnu sekciju diplomatije i perspektivu izabrane države.
-- Ekonomija "Moje drzave" (REQ-SW-623): pokazatelji obracuna, upozorenje o manjku i cetiri teme - Tok novca (sta stize
-  i sta se placa po kategoriji, prihodi i rashodi po godinama, knjiga), Budzeti (klizaci, pregled izmjena prije
-  cuvanja, prenos u modalu), Dugovi i krediti, Obaveze; konfederacija ima i temu Konfederacija. Pokazatelji vode
-  direktno u knjigu prihoda i rashoda, raspodjelu budžeta ili dugove i kredite.
+- **Država → Ekonomija** (REQ-SW-1296) u Samostalnoj i običnoj Mrežnoj igri počinje sljedećim obračunom izabrane
+  države. Riznica, prilivi i plaćanja daju procjenu stanja poslije obračuna. Izaberi stavku za objašnjenje i pristup
+  povezanim podacima. Boje i procenti prikazuju raspodjelu priliva po kasama. Knjiga prikazuje potvrđene iznose
+  zadnjeg zatvorenog poteza i godišnju evidenciju; druge kartice otvaraju raspodjelu, dugove, obaveze i, kad je
+  dostupna, konfederaciju. Članica može pregledati obračun, raspodjelu i knjigu zajedničke kase.
+  U Raspodjeli se važeći procenti porede s nacrtom i stanjem poslije obračuna. Prenos prikazuje obje kase prije
+  potvrde. Nacrt ostaje pri prelasku između kartica iste države. U Knjizi izaberi vrstu, period i stavku za detalje
+  i povezane obaveze, kredite ili transakcije (REQ-SW-1297).
 - Vlada "Moje drzave" (REQ-SW-624): odluke koje cekaju premijera kao kartice (ko predlaze, posljedica, rok) sa
   Prihvati / Odbij / Kontra na kartici, sema kabineta (premijer gore, ministri u redu, traka kompetencije, prazno mjesto "Imenuj";
   oznaka AI/igrac samo u GM) i resor u bocnom panelu: smjernice, vremenska linija resora i poredjenje kandidata.
@@ -2351,7 +2355,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.5.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.6.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

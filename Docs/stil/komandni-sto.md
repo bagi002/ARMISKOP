@@ -119,7 +119,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Sunarodnici | rad po zadatku, uključujući registar vlada i njihovo finansiranje te grad i obračun ulaganja prije potvrde |
 | Konfederacija | prava i rok pregovora s jedne strane, stavovi, naoružanje i članice s druge |
 | Ambasade i arhiva | vlastite i strane ambasade na odvojenim pločama, odnosno hronologija i završeni predmeti |
-| Svijet → Odnosi i sporazumi | karta javnih odnosa stranih država i spisak tačnih vrijednosti za izabranu državu; matrica i važeći sporazumi u svojim karticama |
+| Svijet → Odnosi i sporazumi | karta javnih odnosa svih država sa skalom crvenih i zelenih nijansi i spiskom tačnih vrijednosti; zasebna kartica važećih sporazuma |
 | Ekonomija | nalaz u naslovu, traka podjele priliva, obračun po kasama; desno uzrok i sljedeći korak |
 | Odbrana | nosilac i kasa gore, smjernice lijevo, pravila „Važi sada / Nacrt“ desno |
 
@@ -153,6 +153,18 @@ Za parcijalno izdanje upotrijebi [postupak provjere i povratka](provjere-izdanja
 - [ ] Tastatura: fokus je vidljiv, Esc zatvara meni i vraća fokus.
 - [ ] `prefers-reduced-motion` gasi prelaze.
 - [ ] Slike prije i poslije su u PR-u.
+
+### Ekonomija
+
+Nalaz za sljedeći obračun stoji iznad računice: riznica + očekivani prilivi − dospjela plaćanja = stanje poslije
+obračuna. Saldo priliva i plaćanja je zasebno označen. Ime države i period određuju opseg cijelog prikaza. Uz stanje
+uvijek stoji tekst koji razlikuje procjenu, nedostupnu procjenu i potvrđeni zatvoreni potez. Traka raspodjele priliva
+koristi boje namjenskih kasa i ima legendu sa procentima. Lijeva ploča daje stavke priliva i plaćanja, desna detalj
+izabrane stavke s dostupnim odredištem. Ploče se pomjeraju unutar ekrana. Knjiga je stalna kartica Ekonomije.
+
+Na Raspodjeli su važeće stanje i nacrt u susjednim kolonama. Sačuvaj i Prenesi postaju dostupni nakon validacije.
+Izdvojena kasa objašnjava ograničenje i pokazuje stanje poslije obračuna. Knjiga ima stalni izbor vrste i perioda,
+registar stavki i desnu ploču s iznosom i povezanim podacima. Iz povezanog prikaza igrač se vraća na istu stavku.
 
 ## Kako ekran prelazi na Komandni sto
 

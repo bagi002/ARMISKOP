@@ -76,7 +76,7 @@ test('stari ?tab= i ?view= parametri vode na novu sekciju ili podrazumijevani pr
   assert.equal(resolveWarHubTab('x'), 'active');
   assert.equal(resolveStatisticsTab('x'), 'overview');
   assert.equal(typeof resolveStatisticsPeriod('x'), 'string');
-  assert.equal(resolveWorldDiplomacyTab('x'), 'matrix');
+  assert.equal(resolveWorldDiplomacyTab('x'), 'map');
   const armyViews = readFileSync(new URL('../../frontend/src/utils/armyPageViewsUi.js', import.meta.url), 'utf8');
   assert.match(armyViews, /some\(\(view\) => view\.key === value\) \? value : 'overview'/);
 });

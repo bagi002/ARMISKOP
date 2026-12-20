@@ -4125,7 +4125,7 @@ component "Svijet / Odnosi i sporazumi" as WorldDiplomacy688
 component "GET /diplomacy?view=public" as PublicDiplomacy688
 component "Karta javnih odnosa" as WorldRelations709
 WorldDiplomacy688 --> PublicDiplomacy688 : države, odnosi i važeći sporazumi
-WorldDiplomacy688 --> WorldRelations709 : javni odnosi i izabrana država
+WorldDiplomacy688 --> WorldRelations709 : javni odnosi svih država i izbor iz HUD-a ili adrese (#714)
 WorldRelations709 --> MapPreview954 : zvanične granice postojeće mape (#709)
 WorldDiplomacy688 ..> Talks626 : stari URL ponude, uz pravo pristupa
 
@@ -4173,5 +4173,26 @@ component "Grad i fabrika / SimulationCityPage" as StateCity653
 StateDesk653 --> StateOverview653 : izabrana država, postojeća mapa i pokazatelji
 StateDesk653 --> StateTerritory653 : gradovi, fabrike, postojeća prava
 StateTerritory653 <--> StateCity653 : tačan predmet, povratak sa izborom i opsegom
+
+' REQ-SW-1296: sljedeći obračun izabrane države (#631)
+component "Ekonomija Komandnog stola
+(obračun, raspodjela, Knjiga, dugovi, obaveze)" as EconomyDesk631
+component "Finansijski zapis izabrane države
+(useStateFinances, GET /finances)" as FinanceScope631
+component "Pregled obračuna i dosije stavke" as Settlement631
+EconomyDesk631 --> FinanceScope631 : ID simulacije i države
+EconomyDesk631 --> Settlement631 : riznica, prilivi, plaćanja, budžeti
+EconomyDesk631 --> LedgerUrl1193 : Knjiga i prečice
+Settlement631 --> EconomyDesk631 : odredište dostupno u opsegu
+
+' REQ-SW-1297: tokovi Ekonomije na Komandnom stolu (#632)
+component "Raspodjela i prenos
+(stanje, nacrt, posljedice, potvrda)" as BudgetDesk632
+component "Dosije stavke Knjige
+(vrsta, period, zapis i povezani podaci)" as LedgerDesk632
+EconomyDesk631 --> BudgetDesk632 : nacrt u opsegu države
+EconomyDesk631 --> LedgerDesk632 : adresa vrste, perioda i stavke
+BudgetDesk632 --> FinanceScope631 : postojeće mutacije i povrat budžeta
+LedgerDesk632 --> FinanceScope631 : knjiženi i procijenjeni iznosi, transakcije
 
 @enduml

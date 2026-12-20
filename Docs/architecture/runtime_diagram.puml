@@ -6995,15 +6995,18 @@ newpage Javni odnosi i sporazumi u Svijetu (#688, REQ-SW-1289)
 actor "Igrač, GM ili posmatrač" as Viewer688
 participant "Svijet → Odnosi i sporazumi" as World688
 participant "Javni pregled diplomatije" as Public688
-Viewer688 -> World688 : otvori kartu odnosa, matricu ili važeće sporazume
+Viewer688 -> World688 : otvori kartu odnosa ili važeće sporazume
 World688 -> Public688 : GET /diplomacy?view=public
 Public688 --> World688 : države, javni odnosi i važeći sporazumi
-World688 --> Viewer688 : pregled stranih država
+World688 --> Viewer688 : karta javnih odnosa svih država ili sporazumi u vlastitom opsegu
 opt karta odnosa (#709)
   World688 -> Public688 : GET /map
   Public688 --> World688 : zvanične granice
   Viewer688 -> World688 : izbor države na karti ili spisku
-  World688 --> Viewer688 : ista država u adresi, obojene teritorije i tačne vrijednosti
+  World688 --> Viewer688 : izbor iz adrese ili HUD-a, skala odnosa i tačne vrijednosti
+end
+opt ranija adresa matrice (#714)
+  World688 --> Viewer688 : karta sa istim izborom
 end
 opt stari URL ponude uz postojeće pravo pristupa
   World688 --> Viewer688 : Odnosi ovlašćene države, isti predmet
@@ -7094,5 +7097,43 @@ opt igrač vodi više država
   Player653 -> State653 : druga država u istom prikazu
   State653 -> Api653 : učitavanje po novom ID-u
 end
+
+newpage Sljedeći obračun izabrane države (#631, REQ-SW-1296)
+actor "Igrač / članica" as Player631
+participant "Ekonomija" as Economy631
+participant "Postojeći API za finansije" as Finance631
+Player631 -> Economy631 : Država → Ekonomija
+Economy631 -> Finance631 : finansije izabrane države
+alt potpuna procjena
+  Finance631 --> Economy631 : riznica, prilivi, obaveze i zatvorene knjige
+  Economy631 --> Player631 : računica, pokriće ili manjak i potvrda zadnjeg poteza
+else nedostaje procjena ili je zahtjev u grešci
+  Economy631 --> Player631 : poznati iznosi, oznaka nedostupnosti ili prethodne procjene
+end
+Player631 -> Economy631 : odabir priliva ili plaćanja
+Economy631 --> Player631 : dosije stavke i odredište prema pravima
+Player631 -> Economy631 : promjena države
+Economy631 -> Finance631 : novi opseg; raniji odgovor se odbacuje
+
+newpage Raspodjela, prenos i Knjiga (#632, REQ-SW-1297)
+actor "Igrač" as Player632
+participant "Ekonomija izabrane države" as Economy632
+participant "Finansijski API" as Finance632
+Player632 -> Economy632 : Raspodjela, izmjena procenata
+Economy632 --> Player632 : sadašnje stanje, nacrt, minimum i prognoza
+Player632 -> Economy632 : Obračun pa povratak u Raspodjelu
+Economy632 --> Player632 : isti nacrt u istoj državi
+Player632 -> Economy632 : potvrda raspodjele ili prenosa
+Economy632 -> Finance632 : postojeći zahtjev
+alt potvrđeno
+  Finance632 --> Economy632 : primijenjeni budžeti
+else odbijeno
+  Finance632 --> Economy632 : razlog odbijanja
+  Economy632 --> Player632 : unos pažljivo zadržan za ispravku
+end
+Player632 -> Economy632 : Knjiga, izbor perioda i stavke
+Economy632 --> Player632 : knjiženo, procjena i povezani podatak
+Player632 -> Economy632 : povratak iz povezanog prikaza
+Economy632 --> Player632 : ista vrsta, period i stavka
 
 @enduml

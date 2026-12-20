@@ -89,7 +89,7 @@ function GameHud({
       <div className="gs-hud-stats" role="group" aria-label="Stanje partije">
         {turn}
         {desk && activeStateId ? (
-          <DeskTreasury simulationId={simulationId} stateId={activeStateId} budget={summary?.budget} label="U kasama" />
+          <DeskTreasury simulationId={simulationId} stateId={activeStateId} budget={summary?.budget} turnNumber={summary?.turnNumber} label="U kasama" />
         ) : <HudStat label={summary?.budgetLabel ?? 'Budžet'} value={Number.isFinite(summary?.budget) ? formatRoundedCurrency(summary.budget) : '—'} />}
       </div>
       <div className="gs-hud-actions">

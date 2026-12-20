@@ -14500,9 +14500,9 @@ class WorldRelationsMapUi709 <<module>> {
   +buildWorldRelationsMap(map)
   +listWorldRelations(states, relations, stateId)
 }
-WorldDiplomacy688 --> PublicDiplomacy688 : filtrira države igrača
+WorldDiplomacy688 --> PublicDiplomacy688 : svi odnosi na karti, sporazumi u odvojenom opsegu
 WorldDiplomacy688 --> WorldRelationsMap709 : izbor u adresi
-WorldRelationsMap709 --> WorldRelationsMapUi709 : geometrija zvaničnih granica i javne vrijednosti
+WorldRelationsMap709 --> WorldRelationsMapUi709 : zvanične granice, vrijednost i jačina nijanse
 WorldDiplomacy688 ..> RelationsTalkDesk626 : stari direktni link
 
 ' REQ-SW-1291: isti dosije ponude iz pošte i Odnosa (#628)
@@ -14580,5 +14580,44 @@ StateDeskBar653 --> StateCommandHeader621 : pokazatelji i postojeće radnje
 StateSectionView621 --> StateOverviewDesk653 : Pregled
 StateSectionView621 --> StateTerritoryDesk653 : Gradovi / Fabrike
 StateTerritoryDesk653 --> StateDeskUi653 : adresa registra i dosijea
+
+' REQ-SW-1296: sljedeći obračun izabrane države (#631)
+class StateSettlementDesk {
+  +finances
+  +state
+  +onOpenView()
+  +onOpenLedger()
+}
+class SettlementDeskModel {
+  +resolveDeskSettlement()
+  +resolveLastConfirmed()
+  +resolveEntryDestination()
+}
+class StateFinancesScope {
+  +simulationId
+  +stateId
+  +record, error, isLoading
+  +reload()
+}
+StateSettlementDesk --> SettlementDeskModel : procjena, potvrda i radnje
+StateSettlementDesk --> StateFinancesScope : zapis samo za izabranu državu
+
+' REQ-SW-1297: raspodjela, prenos i Knjiga (#632)
+class StateBudgetDesk {
+  +važeće stanje, nacrt, prognoza
+  +izaberi kasu, čuvaj, prenesi
+}
+class StateLedgerDesk {
+  +vrsta, godina ili potez
+  +izaberi stavku, otvori povezani podatak
+}
+class BudgetDraft {
+  +nacrt po kasama
+  +provjeri zbir i minimum
+  +potvrdi napuštanje opsega
+}
+StateBudgetDesk --> BudgetDraft
+StateBudgetDesk --> StateFinancesScope
+StateLedgerDesk --> StateFinancesScope
 
 @enduml
