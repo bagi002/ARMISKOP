@@ -1,3 +1,5 @@
+import useUiModule from '../../hooks/useUiModule';
+import WorldDirectoryScope from '../world/WorldDirectoryScope';
 import { useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { fetchDiplomacy, fetchStateRelations } from '../../api/simulationDiplomacyApi';
@@ -9,7 +11,7 @@ import {
   resolveDiplomaticEyebrow,
   resolveViewerFocusState
 } from '../../utils/diplomaticStateUi';
-import { resolveDirectoryReturnPath } from '../../utils/cityReturnPath';
+import { resolveWorldDirectoryReturn } from '../../utils/worldDirectoryUi';
 import { resolveMapReturnPath } from '../../utils/mapReturnContext';
 import { dossierReturnLabel, ministryReturnPath } from '../../utils/diplomacyNavigationUi';
 import { resolveStateColor, resolveStateInitials } from '../../utils/stateOverviewUi';
@@ -27,11 +29,11 @@ const FAILURE_TEXTS = {
 };
 
 // Diplomatski pregled tudje drzave (REQ-SW-615 / REQ-SW-647): odnosi, ugovori, snaga i etnicki sastav.
-function DiplomaticStateView() {
-  const { simulationId, stateId } = useParams();
+function DiplomaticStateRecord({ simulationId, stateId }) {
   const [searchParams] = useSearchParams();
   const mapReturnTo = resolveMapReturnPath(searchParams, simulationId);
-  const statesPath = resolveDirectoryReturnPath(searchParams, simulationId, 'states') ?? `/simulations/${simulationId}/states`;
+  const directory = resolveWorldDirectoryReturn(searchParams, simulationId);
+  const statesPath = directory?.to ?? `/simulations/${simulationId}/states`;
   const multiplayer = useMultiplayer();
   const { record, error, isLoading, reload } = useRetryableRecord(() => Promise.all([
     fetchSimulationById(simulationId),
@@ -66,7 +68,7 @@ function DiplomaticStateView() {
   const ministryBack = ministryReturnPath(searchParams, simulationId);
   const backButton = (
     <GameButton variant="ghost" to={mapReturnTo ?? ministryBack ?? statesPath}>
-      {mapReturnTo ? 'Nazad na mapu' : ministryBack ? dossierReturnLabel(ministryBack) : 'Nazad na države'}
+      {mapReturnTo ? 'Nazad na mapu' : ministryBack ? dossierReturnLabel(ministryBack) : directory?.label ?? 'Nazad na države'}
     </GameButton>
   );
   if (error) {
@@ -96,7 +98,7 @@ function DiplomaticStateView() {
         actions={(
           <div className="diplomatic-state-actions">
             {mapReturnTo ? <GameButton variant="ghost" to={mapReturnTo}>Nazad na mapu</GameButton> : null}
-            <GameButton variant="ghost" to={statesPath}>Države</GameButton>
+            <GameButton variant="ghost" to={statesPath}>{directory?.label ?? 'Države'}</GameButton>
             <GameButton variant="ghost" to={ministryBack ?? `/simulations/${simulationId}/diplomacy`}>{ministryBack ? dossierReturnLabel(ministryBack) : 'Diplomatija'}</GameButton>
             {focus ? <GameButton variant="primary" to={myRelationsPath}>Odnosi sa mojom</GameButton> : null}
           </div>
@@ -169,6 +171,12 @@ function DiplomaticStateView() {
       )}
     </div>
   );
+}
+
+function DiplomaticStateView() {
+  const { simulationId, stateId } = useParams();
+  const desk = useUiModule('worldDirectories');
+  return <WorldDirectoryScope desk={desk} record><DiplomaticStateRecord key={`${simulationId}/${stateId}`} simulationId={simulationId} stateId={stateId} /></WorldDirectoryScope>;
 }
 
 export default DiplomaticStateView;

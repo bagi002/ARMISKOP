@@ -6,13 +6,14 @@ import { Chip, FillBar } from '../ui';
 
 // Kartica univerziteta sveta na UI panelu (REQ-SW-258, REQ-SW-630, REQ-SW-1072): iste jedinice kao tabela.
 // `to` je dosije grada; bez njega je kartica samo informativna (REQ-SW-1194).
-function UniversityWorldCard({ university, to }) {
-  const Tag = to ? Link : 'div';
+function UniversityWorldCard({ university, to, isSelected, onSelect }) {
+  const Tag = onSelect ? 'button' : to ? Link : 'div';
   const progress = Math.max(0, Math.min(1, university.progressPercent / 100));
   return (
     <Tag
-      {...(to ? { to } : null)}
-      className={`ui-panel university-world-card skill-${university.profile} ${university.isClosed ? 'closed' : ''}`}
+      {...(onSelect ? { type: 'button', 'aria-pressed': isSelected, 'data-world-entry': university.id, onClick: () => onSelect(university.id) }
+        : to ? { to } : null)}
+      className={`ui-panel university-world-card skill-${university.profile} ${university.isClosed ? 'closed' : ''}${isSelected ? ' is-selected' : ''}`}
     >
       <span className="university-card-head">
         <span className="university-card-icon" aria-hidden="true">{profileIcon(university.profile)}</span>
@@ -43,12 +44,13 @@ function UniversityWorldCard({ university, to }) {
   );
 }
 
-function UniversityWorldCards({ simulationId, universities, returnTo }) {
+function UniversityWorldCards({ simulationId, universities, returnTo, selection }) {
   const { canOpen, universityHref } = useUniversityLinks(simulationId, returnTo);
   return (
     <ul className="university-world-cards" aria-label="Univerziteti svijeta">
       {universities.map((university) => (
-        <li key={university.id}><UniversityWorldCard university={university} to={canOpen(university) ? universityHref(university) : null} /></li>
+        <li key={university.id}><UniversityWorldCard university={university} to={canOpen(university) ? universityHref(university) : null}
+          isSelected={selection?.id === university.id} onSelect={selection?.onChange} /></li>
       ))}
     </ul>
   );

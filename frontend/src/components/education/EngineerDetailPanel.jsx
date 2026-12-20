@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { cityPath, statePath } from '../../utils/cityEconomyUi';
+import useEngineerDirectoryLinks from '../../hooks/useEngineerDirectoryLinks';
+import OwnedLink from '../multiplayer/OwnedLink';
 import { formatSkillEffect, skillMeta, turnsToYears } from '../../utils/educationUi';
 import { EngineerAvatar, SkillChip } from './EducationBadges';
 import { CareerMeter, EngineerLevelCell } from './EngineerCells';
@@ -14,28 +15,29 @@ const CAREER_ICONS = Object.freeze({
 });
 
 function EngineerFacts({ simulationId, engineer }) {
+  const { stateHref, canOpenFactory, factoryHref } = useEngineerDirectoryLinks(simulationId, engineer);
   return (
     <dl className="engineer-detail-facts">
       <div><dt>Univerzitet</dt><dd>{engineer.universityName || '-'} <small className="ui-muted">(potez {engineer.graduatedTurn})</small></dd></div>
       <div><dt>Nacionalnost</dt><dd>{engineer.nationalityName}</dd></div>
-      <div><dt>Državljanstvo</dt><dd><Link to={statePath(simulationId, engineer.homeStateId)}>{engineer.homeStateName}</Link></dd></div>
-      <div><dt>Radi u državi</dt><dd><Link to={statePath(simulationId, engineer.workStateId)}>{engineer.workStateName}</Link></dd></div>
+      <div><dt>Državljanstvo</dt><dd><Link to={stateHref(engineer.homeStateId)}>{engineer.homeStateName}</Link></dd></div>
+      <div><dt>Radi u državi</dt><dd><Link to={stateHref(engineer.workStateId)}>{engineer.workStateName}</Link></dd></div>
       {engineer.confederationId ? (
-        <div><dt>Konfederacija</dt><dd><Link to={statePath(simulationId, engineer.confederationId)}>{engineer.confederationName}</Link></dd></div>
+        <div><dt>Konfederacija</dt><dd><Link to={stateHref(engineer.confederationId)}>{engineer.confederationName}</Link></dd></div>
       ) : null}
       <div>
         <dt>Posao</dt>
         <dd>
           {engineer.status === 'government' ? (
-            <Link to={`${statePath(simulationId, engineer.governmentStateId ?? engineer.workStateId)}?tab=government`}>
+            <Link to={stateHref(engineer.governmentStateId ?? engineer.workStateId, 'government')}>
               {engineer.governmentPostLabel} (vlada {engineer.governmentStateName ?? engineer.workStateName})
             </Link>
           ) : null}
           {engineer.status === 'diplomat' ? (
-            <Link to={statePath(simulationId, engineer.embassyHostStateId)}>Diplomata (ambasada u državi {engineer.embassyHostStateName})</Link>
+            <Link to={stateHref(engineer.embassyHostStateId)}>Diplomata (ambasada u državi {engineer.embassyHostStateName})</Link>
           ) : null}
           {engineer.status === 'employed'
-            ? <Link to={cityPath(simulationId, engineer.cityId)}>{engineer.factoryName} ({engineer.cityName})</Link>
+            ? <OwnedLink owned={canOpenFactory} to={factoryHref}>{engineer.factoryName} ({engineer.cityName})</OwnedLink>
             : null}
           {engineer.status === 'unemployed' ? 'Nezaposlen, traži posao svakog poteza' : null}
         </dd>

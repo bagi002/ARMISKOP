@@ -25,17 +25,18 @@ export function useCityLink() {
   const confederationId = useContext(ConfederationViewContext);
   const returnTo = useContext(CityReturnContext);
   const { ownsState, ownsCityState } = useMultiplayer();
+  const returnForCity = (cityId) => typeof returnTo === 'function' ? returnTo(cityId) : returnTo;
   const asConfederation = (simulationId, cityId) => `${cityPath(simulationId, cityId)}?${CONFEDERATION_PAYER_PARAM}=${CONFEDERATION_PAYER}`;
   if (!confederationId) {
     return {
       cityHref: (simulationId, cityId, stateId) => withReturnPath(
-        ownsState(stateId) ? cityPath(simulationId, cityId) : asConfederation(simulationId, cityId), returnTo
+        ownsState(stateId) ? cityPath(simulationId, cityId) : asConfederation(simulationId, cityId), returnForCity(cityId)
       ),
       canOpenCity: ownsCityState
     };
   }
   return {
-    cityHref: (simulationId, cityId) => withReturnPath(asConfederation(simulationId, cityId), returnTo),
+    cityHref: (simulationId, cityId) => withReturnPath(asConfederation(simulationId, cityId), returnForCity(cityId)),
     canOpenCity: (stateId) => ownsState(confederationId) || ownsState(stateId)
   };
 }

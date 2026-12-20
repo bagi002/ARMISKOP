@@ -7239,4 +7239,18 @@ Market638 -> Terms638 : odabrani artikl i važeći kupac
 Terms638 -> ArmyContracts638 : potpisani ugovor i izvor sa filterima
 ArmyContracts638 -> Terms638 : povratak na istu listu i izbor
 
+newpage Registri Svijeta (#639, REQ-SW-1305)
+actor "Igrač ili posmatrač" as Player639
+participant "Registar Svijeta" as World639
+participant "Grad, država ili fakultet" as Dossier639
+Player639 -> World639 : bira opseg, filter ili red
+World639 --> Player639 : sažetak i dostupna radnja
+alt detalj je dostupan po ulozi
+  Player639 -> World639 : otvori zapis
+  World639 -> Dossier639 : ista partija, ID zapisa i povratna adresa
+  Dossier639 -> World639 : vrati filter, sortiranje i izabrani red
+else zapis je samo javan
+  World639 --> Player639 : javni sažetak
+end
+
 @enduml

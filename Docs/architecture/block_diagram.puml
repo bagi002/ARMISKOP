@@ -4250,4 +4250,11 @@ OfferDesk638 --> OwnedRecord1203 : prikazuje odgovor trenutnog kupca
 OfferDesk638 --> Procurement638 : zahtjev i uslovi
 Procurement638 --> DetailHead1050 : stanje, iznos i rok
 
+component "Registri Svijeta (#639, REQ-SW-1305)" as WorldDirectories639
+component "Pregled izabranog zapisa" as WorldPreview639
+component "Adresa registra i povratak na izabrani red" as WorldReturn639
+WorldDirectories639 --> WorldPreview639
+WorldPreview639 --> WorldReturn639
+WorldReturn639 --> CityHeader511
+
 @enduml

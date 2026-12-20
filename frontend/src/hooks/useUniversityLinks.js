@@ -10,7 +10,7 @@ const CONFEDERATION_PARAMS = { [CONFEDERATION_PAYER_PARAM]: CONFEDERATION_PAYER 
 function useUniversityLinks(simulationId, returnTo) {
   const { ownsState, ownsCityState } = useMultiplayer();
   return useMemo(() => {
-    const href = (university, selection) => universityCityPath(simulationId, university, returnTo, {
+    const href = (university, selection) => universityCityPath(simulationId, university, typeof returnTo === 'function' ? returnTo(university.id) : returnTo, {
       ...selection, ...(ownsState(university.stateId) ? null : CONFEDERATION_PARAMS)
     });
     return {

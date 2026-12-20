@@ -1,3 +1,6 @@
+import useUiModule from '../hooks/useUiModule';
+import WorldDirectoryScope from '../components/world/WorldDirectoryScope';
+import WorldCitiesDesk from '../components/world/WorldCitiesDesk';
 import { useMemo } from 'react';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { fetchSimulationEconomy } from '../api/simulationEconomyApi';
@@ -12,15 +15,14 @@ import useRetryableRecord from '../hooks/useRetryableRecord';
 import { formatPercent, formatPopulation, statePath } from '../utils/cityEconomyUi';
 import { matchesStateFilter, resolveStateFilterIds, stateFilterLabel } from '../utils/stateFilterUi';
 
-function SimulationCitiesPage() {
-  const { simulationId } = useParams();
+function CitiesWorkspace({ simulationId, desk }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { pathname, search } = useLocation();
-  const { ownsCityState, usesSeats } = useMultiplayer();
+  const { ownsCityState, usesSeats, isLoading: seatLoading, loadError, reloadOwnership } = useMultiplayer();
   const { record, error, isLoading, reload } = useRetryableRecord(() => fetchSimulationEconomy(simulationId), simulationId);
   const query = searchParams.get('q') ?? '';
   const stateFilter = searchParams.get('state') ?? '';
-  const mineOnly = searchParams.get('mine') === '1';
+  const mineOnly = searchParams.get('mine') === '1' && usesSeats;
 
   const cities = useMemo(() => {
     const stateIds = resolveStateFilterIds(record?.states, stateFilter);
@@ -31,14 +33,14 @@ function SimulationCitiesPage() {
     ));
   }, [record, query, stateFilter, mineOnly, ownsCityState]);
 
-  if (error) {
+  if (error || loadError) {
     return (
-      <LoadFailureState error={error} texts={{ failed: { title: 'Gradovi nisu učitani' } }} onRetry={reload} isRetrying={isLoading}
+      <LoadFailureState error={error || loadError} texts={{ failed: { title: 'Gradovi nisu učitani' } }} onRetry={error ? reload : reloadOwnership} isRetrying={isLoading}
         action={<GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
     );
   }
 
-  if (!record) {
+  if (!record || seatLoading) {
     return <LoadingState message="Učitavanje gradova…" />;
   }
 
@@ -59,6 +61,11 @@ function SimulationCitiesPage() {
     }
     setSearchParams(next, { replace: true });
   };
+
+  if (desk) return (
+    <WorldCitiesDesk simulationId={simulationId} record={record} cities={cities} params={searchParams} setParams={setSearchParams}
+      usesSeats={usesSeats} mineOnly={mineOnly} setMineFilter={setMineFilter} countLabel={countLabel} />
+  );
 
   // Gradovi (REQ-SW-587, REQ-SW-632): StatTile + DataTable; ?mine=1 = Moji gradovi.
   return (
@@ -112,6 +119,12 @@ function SimulationCitiesPage() {
       )}
     </div>
   );
+}
+
+function SimulationCitiesPage() {
+  const { simulationId } = useParams();
+  const desk = useUiModule('worldDirectories');
+  return <WorldDirectoryScope desk={desk}><CitiesWorkspace key={simulationId} simulationId={simulationId} desk={desk} /></WorldDirectoryScope>;
 }
 
 export default SimulationCitiesPage;

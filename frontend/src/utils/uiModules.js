@@ -15,6 +15,7 @@ const UI_MODULES = Object.freeze([
   Object.freeze({ key: 'government', label: 'Država · Vlada', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'defense', label: 'Vojska · Odbrana', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'relations', label: 'Odnosi', defaultView: KOMANDA_VIEW }),
+  Object.freeze({ key: 'worldDirectories', label: 'Svijet · Registri', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'worldDiplomacy', label: 'Svijet · Odnosi i sporazumi', defaultView: KOMANDA_VIEW })
 ]);
 

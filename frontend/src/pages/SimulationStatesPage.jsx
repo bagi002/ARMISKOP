@@ -6,10 +6,13 @@ import SimulationStatesView from '../components/SimulationStatesView';
 import useRetryableRecord from '../hooks/useRetryableRecord';
 import { validateStateDraft } from '../utils/simulationStatesUi';
 import { GameButton, LoadingState, useConfirm } from '../components/ui';
+import { useMultiplayer } from '../context/MultiplayerContext';
+import useUiModule from '../hooks/useUiModule';
+import WorldDirectoryScope from '../components/world/WorldDirectoryScope';
 import { describeStateDelete } from '../utils/destructiveConfirmUi';
 
-function SimulationStatesPage() {
-  const { simulationId } = useParams();
+function StatesWorkspace({ simulationId, desk }) {
+  const { isLoading: seatLoading, loadError, reloadOwnership } = useMultiplayer();
   const { record: simulation, error, isLoading, reload, setRecord: setSimulation } = useRetryableRecord(() => fetchSimulationById(simulationId), simulationId);
   const [searchParams, setSearchParams] = useSearchParams();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -99,15 +102,15 @@ function SimulationStatesPage() {
     }
   };
 
-  if (error) {
-    return <LoadFailureState error={error} texts={{ failed: { title: 'Države nisu učitane' } }} onRetry={reload} isRetrying={isLoading}
+  if (error || loadError) {
+    return <LoadFailureState error={error || loadError} texts={{ failed: { title: 'Države nisu učitane' } }} onRetry={error ? reload : reloadOwnership} isRetrying={isLoading}
       action={<GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />;
   }
-  if (!simulation) return <LoadingState message="Učitavanje država…" />;
+  if (!simulation || seatLoading) return <LoadingState message="Učitavanje država…" />;
 
   return (
     <SimulationStatesView
-      simulation={simulation}
+      simulation={simulation} desk={desk}
       simulationId={simulationId}
       searchParams={searchParams}
       setSearchParams={setSearchParams}
@@ -135,6 +138,12 @@ function SimulationStatesPage() {
       onSimulationChange={setSimulation}
     />
   );
+}
+
+function SimulationStatesPage() {
+  const { simulationId } = useParams();
+  const desk = useUiModule('worldDirectories');
+  return <WorldDirectoryScope desk={desk}><StatesWorkspace key={simulationId} simulationId={simulationId} desk={desk} /></WorldDirectoryScope>;
 }
 
 export default SimulationStatesPage;

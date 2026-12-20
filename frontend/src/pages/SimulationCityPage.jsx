@@ -1,3 +1,5 @@
+import useUiModule from '../hooks/useUiModule';
+import WorldDirectoryScope from '../components/world/WorldDirectoryScope';
 import { useId } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { CONFEDERATION_PAYER, CONFEDERATION_PAYER_PARAM } from '../context/ConfederationViewContext';
@@ -57,8 +59,7 @@ function cityTabs(city, universities) {
   ];
 }
 
-function SimulationCityPage() {
-  const { simulationId, cityId } = useParams();
+function CityRecord({ simulationId, cityId }) {
   const groupId = useId();
   const { ownedStates } = useMultiplayer();
   const { record: loadedRecord, loadFailure, isLoading, reload, actionError, notice, busyAction, runAction } = useSimulationCity(simulationId, cityId);
@@ -169,6 +170,12 @@ function SimulationCityPage() {
       </div>
     </div>
   );
+}
+
+function SimulationCityPage() {
+  const { simulationId, cityId } = useParams();
+  const desk = useUiModule('worldDirectories');
+  return <WorldDirectoryScope desk={desk} record><CityRecord key={`${simulationId}/${cityId}`} simulationId={simulationId} cityId={cityId} /></WorldDirectoryScope>;
 }
 
 export default SimulationCityPage;

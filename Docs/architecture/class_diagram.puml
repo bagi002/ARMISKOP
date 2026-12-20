@@ -14706,4 +14706,16 @@ MarketOffersDesk638 --> MarketDeskUi638
 TenderCard --> MarketDeskUi638 : direktno otvara ugovor
 ArmyProcurementDetail --> ProcurementDetailHead
 
+class WorldDirectoryDesk639 <<React>> {
+  +lista
+  +panel izabranog zapisa
+  +restoreKey
+}
+class WorldDirectoryScope639 <<React>>
+class WorldDirectoryUi639 <<module>> {
+  +worldDirectoryReturn()
+}
+WorldDirectoryScope639 --> WorldDirectoryDesk639
+WorldDirectoryDesk639 --> WorldDirectoryUi639
+
 @enduml
