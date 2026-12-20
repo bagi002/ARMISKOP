@@ -68,7 +68,6 @@
 }
 .ks-hq .hq-map .so-minimap-other { opacity: 0.74; }
 .ks-hq .hq-map-note { margin: 0; }
-
 .ks-hq-queue {
   display: flex;
   flex-direction: column;
