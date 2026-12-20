@@ -1,3 +1,7 @@
+import { useMultiplayer } from '../context/MultiplayerContext';
+import { StyleScope } from '../components/komanda';
+import useUiModule from '../hooks/useUiModule';
+import { usePublishDeskShell } from '../hooks/useShellStyle';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchSimulationById } from '../api/simulationsApi';
@@ -6,8 +10,8 @@ import { EmptyState, ErrorState, LoadingState, GameButton } from '../components/
 import useSimulationUnActions from '../hooks/useSimulationUnActions';
 
 // UN stranica (REQ-SW-208, REQ-SW-591): ucitavanje i prazno stanje u stilu igre.
-function SimulationUnPage() {
-  const { simulationId } = useParams();
+function UnWorkspace({ simulationId, desk }) {
+  const multiplayer = useMultiplayer();
   const [simulation, setSimulation] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -27,7 +31,8 @@ function SimulationUnPage() {
     };
   }, [simulationId, attempt]);
 
-  if (isLoading) return <LoadingState message="Učitavanje UN modula…" />;
+  if (desk && multiplayer.loadError) return <ErrorState title="UN uloga nije učitana" message={multiplayer.loadError} onRetry={multiplayer.reloadOwnership} />;
+  if (isLoading || (desk && multiplayer.isLoading)) return <LoadingState message="Učitavanje UN modula…" />;
   if (error) return <ErrorState title="UN modul nije dostupan" message={error}
     onRetry={() => setAttempt((current) => current + 1)} />;
   if (!simulation?.unOrganization) {
@@ -40,7 +45,14 @@ function SimulationUnPage() {
     );
   }
 
-  return <SimulationUnView simulation={simulation} simulationId={simulationId} unActions={unActions} />;
+  return <SimulationUnView desk={desk} simulation={simulation} simulationId={simulationId} unActions={unActions} />;
+}
+
+function SimulationUnPage() {
+  const { simulationId } = useParams();
+  const desk = useUiModule('un');
+  usePublishDeskShell(desk);
+  return <StyleScope active={desk} className={desk ? 'ks-un-screen' : ''}><UnWorkspace key={simulationId} simulationId={simulationId} desk={desk} /></StyleScope>;
 }
 
 export default SimulationUnPage;

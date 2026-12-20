@@ -4257,4 +4257,11 @@ WorldDirectories639 --> WorldPreview639
 WorldPreview639 --> WorldReturn639
 WorldReturn639 --> CityHeader511
 
+component "Radni prikaz UN-a (#643, REQ-SW-1306)" as UnDesk643
+component "Registar i dosije rezolucije" as UnDossier643
+component "Depeše otvorenih glasanja" as UnDispatch643
+UnDesk643 --> UnDossier643
+UnDispatch643 --> UnDossier643 : ID rezolucije i povratna adresa
+UnDossier643 --> UnReadRepository : postojeći status i rezultat
+
 @enduml

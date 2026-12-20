@@ -1,7 +1,7 @@
 const UN_SECTIONS = {
   overview: [],
   assembly: ['members', 'admission', 'timeline'],
-  resolutions: ['votes', 'composer', 'archive'],
+  resolutions: ['votes', 'active', 'composer', 'archive'],
   compliance: [],
   treasury: ['inflows', 'loans', 'armies']
 };

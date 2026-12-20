@@ -17,6 +17,7 @@
   width: 100%; display: grid; gap: 4px; padding: 10px 12px; text-align: left; cursor: pointer;
   background: var(--ui-surface); color: var(--ui-ink); border: 1px solid var(--ui-line); border-left: 3px solid var(--ui-gold);
 }
+.gs-dispatch-list .gs-dispatch-un { display: grid; width: 100%; justify-content: stretch; justify-items: start; text-align: left; }
 .gs-dispatch-list button:hover, .gs-dispatch-list button:focus-visible { border-color: var(--ui-gold); transform: translateX(-4px); }
 .gs-dispatch-list span { color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .dispatch-dossier-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }

@@ -7253,4 +7253,21 @@ else zapis je samo javan
   World639 --> Player639 : javni sažetak
 end
 
+newpage UN glasanja i dosije rezolucije (#643, REQ-SW-1306)
+actor "Igrač" as Player643
+participant "Depeše" as Dispatch643
+participant "Dosije rezolucije" as UnDossier643
+participant "UN API" as UnApi643
+Player643 -> Dispatch643 : izabere rezoluciju koja čeka glas
+Dispatch643 -> UnDossier643 : ID rezolucije i povratna adresa
+UnDossier643 --> Player643 : status, prag i dostupna radnja
+alt ima pravo glasa
+  Player643 -> UnDossier643 : glasa za svoju članicu
+  UnDossier643 -> UnApi643 : postojeći zahtjev za glas
+  UnApi643 --> UnDossier643 : novi rezultat i status istog zapisa
+else posmatrač ili zaključena odluka
+  UnDossier643 --> Player643 : izvještaj za čitanje
+end
+UnDossier643 -> Dispatch643 : povratak na izvorni ekran i otvorenu ladicu
+
 @enduml
