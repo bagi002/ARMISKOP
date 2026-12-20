@@ -1,3 +1,4 @@
+import { resolveMapPickOptions } from '../../utils/mapScreenUi';
 import CanvasMapFrame from './CanvasMapFrame';
 import MapUnitContextMenu from './MapUnitContextMenu';
 
@@ -25,7 +26,7 @@ function LiveMapCanvas({ record, scene, view, selection, highlightKey, selectedF
       onCameraChange={saveCamera}
       airRangePoints={showUnits ? mapUnits.airRangePoints : null}
       zone={zone}
-      pickOptions={() => ({ preferCity: ['garrison', 'rebase'].includes(mapUnits.pending?.type) || mapUnits.isAirOnly })}
+      pickOptions={(interaction) => resolveMapPickOptions(mapUnits, interaction)}
     >
       {children}
       {showUnits ? <MapUnitContextMenu menu={menu} ownStateIds={menuStateIds} airborneOnly={mapUnits.isAirOnly}

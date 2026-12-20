@@ -35,6 +35,10 @@ function resolveMapEscape(layers, { isOtherLayerOpen = false, isRepeat = false, 
   return resolveEscapeAction(layers) ?? 'pass';
 }
 
+function resolveMapPickOptions({ pending, isAirOnly }, { contextMenu }) {
+  return { preferCity: ['garrison', 'rebase'].includes(pending?.type) || (contextMenu && isAirOnly) };
+}
+
 function findState(states, stateId) {
   return (states ?? []).find((state) => String(state.id) === String(stateId)) ?? null;
 }
@@ -87,4 +91,4 @@ function formatMapInfo(map) {
   return `${cells} ćelija · ${map?.cellKm2 ?? 0} km² po ćeliji`;
 }
 
-export { buildCityPanel, buildStatePanel, formatMapInfo, resolveEscapeAction, resolveMapEscape, resolveMapSelection };
+export { buildCityPanel, buildStatePanel, formatMapInfo, resolveEscapeAction, resolveMapEscape, resolveMapPickOptions, resolveMapSelection };
