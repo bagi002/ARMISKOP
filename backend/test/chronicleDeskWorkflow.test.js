@@ -19,7 +19,10 @@ const storyBody = 'Izvještaj o napretku proizvodnje i promjenama u privredi. '.
 const makeEdition = (turn) => {
   const item = archive.find(({ turnNumber }) => turnNumber === turn);
   return {
-    ...item, stats: [], briefs: [], stories: [], editorial: 'Iz arhive svjetskog lista',
+    ...item, stats: [],
+    briefs: [{ key: 'brief-city', category: 'politics', title: 'Sporazum o obnovi grada',
+      body: 'Dogovor predviđa obnovu stanice.', links: [{ kind: 'city', id: 1, label: 'Otvori grad' }] }],
+    stories: [], editorial: null,
     lead: { key: `story-${turn}`, category: 'industry', title: item.headline, body: storyBody,
       links: [{ kind: 'city', id: 1, label: 'Otvori grad' }] }
   };
@@ -105,4 +108,13 @@ test('prozor poslije poteza vodi na tačno izdanje i potvrđuje čitanje', async
   assert.equal(query(view).get('turn'), '8');
   assert.match(paper(view).textContent, /Otvorena fabrika i povećana proizvodnja/);
   assert.equal(readChronicleMarker(645, null), 8);
+});
+
+test('kratka vijest ima čitljiv naslov, tekst i vezu i na naslovnoj strani', async (t) => {
+  const view = await open(t, '/chronicle?turn=8');
+  const brief = paper(view).querySelector('.paper-brief details');
+  assert.match(brief.querySelector('summary').textContent, /PolitikaSporazum o obnovi grada/);
+  assert.equal(brief.querySelector('.paper-story-body').textContent, 'Dogovor predviđa obnovu stanice.');
+  await click(brief.querySelector('a'));
+  assert.equal(view.location.pathname, `${root}/cities/1`);
 });

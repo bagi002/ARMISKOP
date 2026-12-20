@@ -230,7 +230,10 @@ vrijednosti. Tabela razlikuje nulu, nedostupan podatak i praznu seriju.
 
 Arhiva na lijevoj ploči nosi pretragu, filtere, broj rezultata i otvoreno izdanje.
 Desno su komande prelaza između izdanja i novinski papir koji se pomjera nezavisno od arhive.
-Tekst članka zadržava novinski slog i isti kontrast u obje palete. Tastatura prelazi direktno u čitač i nazad u arhivu.
+Novinski list ima lijevo poravnato zaglavlje u lokalnom Source Serif 4 i zaseban datum izdanja. Traka pokazatelja
+i rubrike koriste Source Sans 3. Naslovna vijest ima najveći slog i prostor za bitne činjenice. Ostale vijesti
+su ispod nje, a kratke vijesti se otvaraju u bočnoj koloni. Na užem papiru kolone se slažu jedna ispod druge.
+Topli ton i blago potamnjeli rubovi daju papiru izgled starog izdanja. Mastilo zadržava kontrast u obje palete. Tastatura prelazi direktno u čitač i nazad u arhivu.
 
 ### Ulaz u igru
 

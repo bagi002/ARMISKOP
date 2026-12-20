@@ -57,7 +57,7 @@ test('hronika UN: clanstvo je glavna vest, predlozi, glasanje i MMF krediti su v
   const warEnd = { key: 'war_end:1', type: 'war_end', category: 'war', importance: 85, payload: { warId: 1, warName: 'Rat', sideA: 'A', sideB: 'B', reason: 'side_destroyed' } };
   const edition = buildChronicleEdition({ simulationId, turn, events: [warEnd, ...events], previousSnapshot: null, snapshot: null });
   assert.equal(edition.lead.type, 'un_joined');
-  assert.match(edition.headline, /JUG/);
+  assert.match(edition.headline, /Jug/);
 
   const proposal = renderChronicleStory(events.find((event) => event.type === 'resolution_proposed'), simulationId, 1);
   assert.match(`${proposal.title} ${proposal.body}`, /2001|Embargo/);
@@ -72,6 +72,6 @@ test('hronika UN: vest o iskljucenju iz UN', () => {
   const left = { key: 'un_membership:9', type: 'un_left', category: 'un', importance: 100, payload: { state: { id: 3, name: 'Istok' }, mode: 'expulsion', memberCount: 4 } };
   const story = renderChronicleStory(left, 1, 2);
   assert.match(`${story.title} ${story.body}`, /iskljucen|Iskljucenje/);
-  assert.match(story.body, /4 clanice/);
+  assert.match(story.body, /4 članice/);
   assert.deepEqual(story.links[0], { kind: 'state', id: 3, label: 'Istok' });
 });

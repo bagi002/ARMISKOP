@@ -14815,6 +14815,14 @@ ChronicleWorkspace1308 --> ChronicleArchivePanel1308 : rezultati i operacije fil
 ChronicleArchivePanel1308 --> ScrollToElement1192 : izabrano izdanje
 ChronicleWorkspace1308 --> ChronicleReaderPanel1308 : otvoreno izdanje
 ChronicleReaderPanel1308 --> ChronicleReaderBar1081
+class ChronicleEditionView759 <<React>>
+class ChronicleStory759 <<React>>
+class ChronicleEditorial759 <<module>> {
+  +buildEditorial(lead, stories)
+}
+ChronicleReaderPanel1308 --> ChronicleEditionView759 : složeno izdanje
+ChronicleEditionView759 --> ChronicleStory759 : glavna, ostale i proširive kratke vijesti
+ChronicleEditionView759 ..> ChronicleEditorial759 : teme iz javnih vijesti
 ChronicleWorkspace1308 --> UseChronicleArchive1081 : zadržavaju se pravila izbora
 
 ' REQ-SW-1309: prikazi ulaza u partiju

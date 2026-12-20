@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import OwnedLink from '../multiplayer/OwnedLink';
-import ChronicleCabinet, { ChronicleCabinetToggle } from './ChronicleCabinet';
-import ChronicleResolutionDocument, { ChronicleResolutionToggle } from './ChronicleResolutionDocument';
+import ChronicleCabinet from './ChronicleCabinet';
+import ChronicleResolutionDocument from './ChronicleResolutionDocument';
 import { chronicleLinkTarget } from '../../utils/chronicleUi';
 
 const CATEGORY_LABELS = { war: 'Rat', economy: 'Ekonomija', industry: 'Industrija', politics: 'Politika', un: 'UN', record: 'Rekord' };
@@ -17,7 +17,7 @@ function ChronicleLinks({ links, simulationId, onNavigate }) {
   });
   return (
     <p className="paper-links">
-      <span className="paper-links-label">Vidi:</span>
+      <span className="paper-links-label">Povezano</span>
       {Array.from(uniqueLinks, ([key, link]) => {
         const to = chronicleLinkTarget(simulationId, link);
         if (link.kind === 'state') {
@@ -50,42 +50,44 @@ function ChronicleFacts({ details, title }) {
   );
 }
 
-// variant: lead (naslovna vest), story (clanak u stupcu) ili brief (kratka vest u bocnoj koloni).
-function ChronicleStory({ story, simulationId, variant = 'story', onNavigate }) {
-  if (variant === 'brief') {
-    return (
-      <li className="paper-brief">
-        <span className={`paper-brief-tag ${story.category}`}>{CATEGORY_LABELS[story.category] ?? story.category}</span>
-        <span>{story.title}</span>
-        <ChronicleResolutionToggle document={story.document} />
-        <ChronicleCabinetToggle cabinet={story.cabinet} />
-      </li>
-    );
-  }
-  if (variant === 'lead') {
-    return (
-      <article className="paper-lead">
-        <Kicker category={story.category} />
-        <h2 className="paper-lead-title">{story.title}</h2>
-        <div className="paper-lead-grid">
-          <p className="paper-lead-body">{story.body}</p>
-          <ChronicleFacts details={story.details} title={FACTS_TITLES[story.type] ?? 'U brojkama'} />
-        </div>
-        <ChronicleResolutionDocument document={story.document} />
-        <ChronicleCabinet cabinet={story.cabinet} />
-        <ChronicleLinks links={story.links} simulationId={simulationId} onNavigate={onNavigate} />
-      </article>
-    );
-  }
+function ChronicleStoryExtras({ story, simulationId, onNavigate }) {
   return (
-    <article className={`paper-story${story.document ? ' has-document' : ''}`}>
-      <Kicker category={story.category} />
-      <h3 className="paper-story-title">{story.title}</h3>
-      <p className="paper-story-body">{story.body}</p>
-      <ChronicleFacts details={story.details} title={FACTS_TITLES[story.type]} />
+    <>
       <ChronicleResolutionDocument document={story.document} />
       <ChronicleCabinet cabinet={story.cabinet} />
       <ChronicleLinks links={story.links} simulationId={simulationId} onNavigate={onNavigate} />
+    </>
+  );
+}
+
+// Na naslovnoj strani kratka vijest se može otvoriti bez prelaska u rubriku.
+function ChronicleStory({ story, simulationId, variant = 'story', onNavigate }) {
+  const lead = variant === 'lead';
+  const facts = <ChronicleFacts details={story.details} title={FACTS_TITLES[story.type] ?? (lead ? 'U brojkama' : null)} />;
+  const extras = <ChronicleStoryExtras story={story} simulationId={simulationId} onNavigate={onNavigate} />;
+  if (variant === 'brief') {
+    return (
+      <li className="paper-brief">
+        <details>
+          <summary>
+            <span className={`paper-kicker ${story.category}`}>{CATEGORY_LABELS[story.category] ?? story.category}</span>
+            <span className="paper-brief-title">{story.title}</span>
+          </summary>
+          {story.body ? <p className="paper-story-body">{story.body}</p> : null}
+          {facts}
+          {extras}
+        </details>
+      </li>
+    );
+  }
+  const Heading = lead ? 'h2' : 'h3';
+  const body = story.body ? <p className={lead ? 'paper-lead-body' : 'paper-story-body'}>{story.body}</p> : null;
+  return (
+    <article className={lead ? 'paper-lead' : `paper-story${story.document ? ' has-document' : ''}`}>
+      <Kicker category={story.category} />
+      <Heading className={lead ? 'paper-lead-title' : 'paper-story-title'}>{story.title}</Heading>
+      {lead ? <div className="paper-lead-grid">{body}{facts}</div> : <>{body}{facts}</>}
+      {extras}
     </article>
   );
 }

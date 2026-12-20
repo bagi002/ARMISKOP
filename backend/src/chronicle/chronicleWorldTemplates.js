@@ -62,8 +62,17 @@ const worldTemplates = {
     (p) => ({ title: `Rekord zaposlenosti: ${p.state.name}`, body: `Nijedna drzava nema manje nezaposlenih (${formatPercent(p.value)}).` })
   ],
   budget_negative: [
-    (p) => ({ title: `${p.state.name} u minusu`, body: `Budzet je pao ispod nule (${formatMoney(p.value)}).`, details: p.previous !== undefined ? beforeAfter(p) : [] }),
-    (p) => ({ title: `Prazna kasa: ${p.state.name}`, body: `Drzava ulazi u sledeci potez sa budzetom od ${formatMoney(p.value)}.` })
+    (p) => ({
+      title: `Budžet države ${p.state.name} pao ispod nule`,
+      body: `Obračun poteza završio je s manjkom od ${formatMoney(Math.abs(p.value))}.`,
+      details: p.previous != null ? beforeAfter(p) : []
+    }),
+    (p) => ({
+      title: `${p.state.name} ulazi u novi potez s deficitom`,
+      body: p.previous != null
+        ? `Saldo je pao sa ${formatMoney(p.previous)} na ${formatMoney(p.value)}.`
+        : `Na kraju obračuna stanje u državnoj kasi je ${formatMoney(p.value)}.`
+    })
   ],
   capital_moved: [
     (p) => ({ title: `${p.state.name} seli prestonicu`, body: `Nova prestonica je ${p.to.name}; dosadasnja je bila ${p.from.name}.` }),

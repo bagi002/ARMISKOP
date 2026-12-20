@@ -20,15 +20,4 @@ function ChronicleCabinet({ cabinet }) {
   );
 }
 
-function ChronicleCabinetToggle({ cabinet }) {
-  if (!cabinet?.length) return null;
-  return (
-    <details className="paper-resolution-toggle">
-      <summary>Sastav vlade</summary>
-      <ChronicleCabinet cabinet={cabinet} />
-    </details>
-  );
-}
-
-export { ChronicleCabinetToggle };
 export default ChronicleCabinet;

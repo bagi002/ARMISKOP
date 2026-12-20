@@ -7337,6 +7337,9 @@ Reader1308 -> Paper1308 : Čitaj izdanje, otvara rubriku ili vezu iz članka
 Reader1308 -> Workspace1308 : Nazad
 Workspace1308 --> Register1308 : isti filter, primjenjiv izbor
 Workspace1308 --> Paper1308 : ista putanja iz Središta ili prozora poslije poteza
+Paper1308 --> Reader1308 : vodeća vijest, pregled ostalih tema i kolona kratkih vijesti (#759)
+Reader1308 -> Paper1308 : otvara kratku vijest mišem ili tastaturom
+Paper1308 --> Reader1308 : tekst, detalji i dozvoljene veze
 
 newpage Početni meni i ulaz u partiju (#640, REQ-SW-1309)
 actor "Igrač" as EntryPlayer1309

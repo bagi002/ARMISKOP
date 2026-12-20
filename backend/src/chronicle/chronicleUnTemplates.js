@@ -36,12 +36,18 @@ function loanDetails(p) {
   ];
 }
 
-const membersLine = (p) => (p.memberCount ? ` UN sada broje ${countNoun(p.memberCount, 'clanicu', 'clanice', 'clanica')}.` : '');
+const membersLine = (p) => (p.memberCount ? ` UN sada broje ${countNoun(p.memberCount, 'članicu', 'članice', 'članica')}.` : '');
 
 const unTemplates = {
   un_joined: [
-    (p) => ({ title: `${p.state.name} postaje clanica UN`, body: `Generalna skupstina primila je drzavu ${p.state.name} u clanstvo.${membersLine(p)}` }),
-    (p) => ({ title: `UN dobijaju novu clanicu: ${p.state.name}`, body: `Zahtev za prijem je odobren; ${p.state.name} od sada glasa o rezolucijama.${membersLine(p)}` })
+    (p) => ({
+      title: `${p.state.name} postaje članica UN`,
+      body: `Generalna skupština odobrila je prijem. Nova članica može da glasa o rezolucijama.${membersLine(p)}`
+    }),
+    (p) => ({
+      title: `UN primile državu ${p.state.name}`,
+      body: `Usvojen je zahtjev za članstvo države ${p.state.name}.${membersLine(p)}`
+    })
   ],
   un_left: [
     (p) => ({
@@ -68,8 +74,16 @@ const unTemplates = {
     withDetails((p) => ({ title: `Pred UN: ${p.title}`, body: `Rezolucija ${p.number} je podneta clanicama na glasanje.` }))
   ],
   resolution_adopted: [
-    withDetails((p) => ({ title: `UN usvojile rezoluciju ${p.number}`, body: `"${p.title}"${p.target ? ` - odnosi se na drzavu ${p.target.name}` : ''}.` })),
-    withDetails((p) => ({ title: p.kind === 'mandate' && p.war ? `UN vojska dobija mandat u ratu "${p.war.name}"` : `Rezolucija ${p.number} prosla`, body: `Clanice UN glasale su za ${subjectOf(p)}.` }))
+    withDetails((p) => ({
+      title: `UN usvojile rezoluciju br. ${p.number}`,
+      body: p.target
+        ? `Rezolucija „${p.title}” odnosi se na državu ${p.target.name}.`
+        : `Generalna skupština usvojila je prijedlog „${p.title}”.`
+    })),
+    withDetails((p) => ({
+      title: p.kind === 'mandate' && p.war ? `UN vojska dobija mandat u ratu „${p.war.name}”` : `U Skupštini UN usvojena rezolucija br. ${p.number}`,
+      body: `Članice su glasale za ${subjectOf(p)}.`
+    }))
   ],
   resolution_rejected: [
     withDetails((p) => ({ title: `Odbijena rezolucija ${p.number}`, body: `Predlog "${p.title}" nije dobio potrebnu vecinu.` })),

@@ -67,32 +67,10 @@
 .ks-chronicle-reader .chronicle-outside-filter { margin: 0; padding: 5px 8px; }
 .ks-chronicle-reader .chronicle-outside-filter p { flex: 1 1 18rem; }
 .ks-chronicle-page :is(.chronicle-timeline-item, .ks-chronicle-paper-scroll):focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: -2px; }
-.ks-chronicle-paper-scroll { container: ks-paper / inline-size; }
-.ks-chronicle-paper-scroll .paper {
-  min-height: 100%;
-  box-sizing: border-box;
-  margin: 0 auto;
-  max-width: 79rem;
-  padding: clamp(0.75rem, 2vw, 1.6rem);
-  border-radius: 0;
-  overflow-wrap: anywhere;
-}
-.ks-chronicle-paper-scroll .paper-front { grid-template-columns: minmax(0, 1fr) minmax(9rem, 0.26fr); }
-.ks-chronicle-paper-scroll .paper-title { font-size: clamp(2.2rem, 4vw, 3.8rem); }
-.ks-chronicle-paper-scroll .paper-lead-title { font-size: clamp(1.55rem, 2.6vw, 2.45rem); }
-.ks-chronicle-paper-scroll .paper-lead-grid:not(:has(.paper-facts)) { grid-template-columns: minmax(0, 1fr); }
-.ks-chronicle-paper-scroll .paper-lead-grid { grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 0.45fr); }
-.ks-chronicle-paper-scroll .paper-lead-body { max-width: 80ch; white-space: pre-line; text-align: start; }
-.ks-chronicle-paper-scroll .paper-story-body { font-size: 1rem; white-space: pre-line; text-align: start; }
-.ks-chronicle-paper-scroll .paper-columns { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.ks-chronicle-paper-scroll .paper { min-height: 100%; margin: 0 auto; max-width: 79rem; }
 .ks-chronicle-paper-scroll .paper :is(img, video, svg) { max-width: 100%; height: auto; }
 .ks-chronicle-paper-scroll .paper figure { margin-inline: 0; }
 
-@container ks-paper (max-width: 650px) {
-  .ks-chronicle-paper-scroll .paper-front, .ks-chronicle-paper-scroll .paper-lead-grid { grid-template-columns: minmax(0, 1fr); }
-  .ks-chronicle-paper-scroll .paper-sidebar { margin-top: 12px; padding: 8px 0 0; border: 0; border-top: 2px solid var(--paper-rule); }
-  .ks-chronicle-paper-scroll .paper-masthead-meta { gap: 4px; font-size: 0.65rem; }
-}
 @container ks-screen (max-width: 740px) {
   .ks-chronicle-page .chronicle-archive-layout { grid-template: minmax(11rem, 0.4fr) minmax(0, 0.6fr) / minmax(0, 1fr); }
 }
@@ -102,8 +80,4 @@
   .ks-chronicle-heading h1 { font-size: 26px; }
   .ks-chronicle-reader .chronicle-reader-title { font-size: 19px; }
   .ks-chronicle-paper-scroll .paper { padding: 8px 12px; }
-  .ks-chronicle-paper-scroll .paper-title { margin-block: 3px; font-size: 28px; }
-  .ks-chronicle-paper-scroll .paper-sections { gap: 0 8px; padding: 3px 0; margin-bottom: 5px; }
-  .ks-chronicle-paper-scroll .paper-editorial { margin-bottom: 3px; padding: 3px 7px; }
-  .ks-chronicle-paper-scroll .paper-lead-title { font-size: 22px; }
 }

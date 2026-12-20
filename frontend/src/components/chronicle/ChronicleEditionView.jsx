@@ -7,30 +7,35 @@ import ChronicleStory from './ChronicleStory';
 import { CHRONICLE_CATEGORIES, storiesForTab } from '../../utils/chronicleUi';
 
 function ChronicleFrontPage({ edition, simulationId, onNavigate }) {
-  if (!edition.lead) {
-    return <p className="paper-empty">Ovog poteza nije bilo vijesti vrijednih naslovne strane. Svijet je mirno proveo tri mjeseca.</p>;
+  if (!edition.lead && !edition.stories.length && !edition.briefs.length) {
+    return <p className="paper-empty">Za ovo izdanje nema zabilježenih vijesti.</p>;
   }
   return (
     <div className="paper-front">
-      <div className="paper-main">
-        {edition.editorial ? <p className="paper-editorial">{edition.editorial}</p> : null}
+      {edition.lead ? (
         <ChronicleStory story={edition.lead} simulationId={simulationId} variant="lead" onNavigate={onNavigate} />
-        {edition.stories.length ? (
+      ) : null}
+      {edition.briefs.length ? (
+        <aside className="paper-sidebar" aria-label="Ukratko">
+          <h2 className="paper-sidebar-title">Ukratko</h2>
+          <ul className="paper-briefs">
+            {edition.briefs.map((story) => (
+              <ChronicleStory key={story.key} story={story} simulationId={simulationId} variant="brief" onNavigate={onNavigate} />
+            ))}
+          </ul>
+        </aside>
+      ) : null}
+      {edition.stories.length ? (
+        <section className="paper-support">
+          <h2 className="paper-section-title">Ostale vijesti</h2>
+          {edition.editorial ? <p className="paper-editorial">{edition.editorial}</p> : null}
           <div className="paper-columns">
             {edition.stories.map((story) => (
               <ChronicleStory key={story.key} story={story} simulationId={simulationId} onNavigate={onNavigate} />
             ))}
           </div>
-        ) : null}
-      </div>
-      <aside className="paper-sidebar">
-        <h3 className="paper-sidebar-title">Ukratko</h3>
-        {edition.briefs.length ? (
-          <ul className="paper-briefs">
-            {edition.briefs.map((story) => <ChronicleStory key={story.key} story={story} variant="brief" />)}
-          </ul>
-        ) : <p className="paper-empty small">Nema kratkih vijesti.</p>}
-      </aside>
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -50,7 +55,7 @@ function ChronicleSection({ title, stories, simulationId, onNavigate }) {
   );
 }
 
-// Izdanje hronike kao novinska strana: zaglavlje, berzanska traka, rubrike, naslovna strana i podnozje.
+// Zajednički novinski list za arhivu i prozor poslije poteza.
 function ChronicleEditionView({ edition, simulationId, onNavigate }) {
   const multiplayer = useMultiplayer();
   const [tab, setTab] = useState('all');
@@ -76,11 +81,6 @@ function ChronicleEditionView({ edition, simulationId, onNavigate }) {
       ) : (
         <ChronicleFrontPage edition={edition} simulationId={simulationId} onNavigate={onNavigate} />
       )}
-      <footer className="paper-footer">
-        <span>Hronika Svijeta</span>
-        <span>Izdanje br. {edition.turnNumber}</span>
-        <span>Strana 1</span>
-      </footer>
     </div>
   );
 }

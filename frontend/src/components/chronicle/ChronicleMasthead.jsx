@@ -4,13 +4,11 @@ import { editionMonthLabel } from '../../utils/chronicleUi';
 function ChronicleMasthead({ edition }) {
   return (
     <header className="paper-masthead">
-      <div className="paper-masthead-meta">
-        <span>Izdanje br. {edition.turnNumber}</span>
-        <span>{editionMonthLabel(edition)}</span>
-        <span>Nezavisni svjetski list</span>
-      </div>
       <h1 className="paper-title">Hronika Svijeta</h1>
-      <p className="paper-motto">Sve što se desilo u svijetu tokom proteklog poteza</p>
+      <div className="paper-masthead-meta">
+        <span>{editionMonthLabel(edition)}</span>
+        <span>Broj {edition.turnNumber}</span>
+      </div>
     </header>
   );
 }
