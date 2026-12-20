@@ -2,6 +2,12 @@
    ui-variant-stab.css (html[data-ui-variant='stab']) i ui-theme-pink.css mijenjaju samo vrijednosti istih tokena.
    Boje se upisuju jedino u ta tri fajla. Uloge (primarna radnja, izbor, fokus, status) su na kraju palete. */
 :root {
+  /* Akcenti prethodnog UN prikaza. */
+  --un-legacy-accent: #93bdf5;
+  --un-legacy-accent-deep: #305c98;
+  --un-legacy-tint: #22385a;
+  --un-legacy-neutral: #9aaa9f;
+
   --ui-bg: #182422;
   --ui-bg-rgb: 24 36 34; /* isto kao --ui-bg, za rgb(var(...) / alfa) */
   --ui-surface: #233330;

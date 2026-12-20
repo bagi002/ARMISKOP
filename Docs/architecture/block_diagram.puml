@@ -4270,6 +4270,8 @@ component "Radni prikaz UN-a (#643, REQ-SW-1306)" as UnDesk643
 component "Registar i dosije rezolucije" as UnDossier643
 component "Depeše otvorenih glasanja" as UnDispatch643
 UnDesk643 --> UnDossier643
+component "Pregled UN-a (#755)" as UnOverview755
+UnDesk643 --> UnOverview755 : stalne prečice, red odluka i stanje organizacije
 UnDispatch643 --> UnDossier643 : ID rezolucije i povratna adresa
 UnDossier643 --> UnReadRepository : postojeći status i rezultat
 component "Očitavanje stanja HUD-a (#743)" as HudSnapshot743

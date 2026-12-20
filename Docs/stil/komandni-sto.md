@@ -214,6 +214,8 @@ Samo dozvoljeni zapisi imaju radnju otvaranja privatnog dosijea.
 
 ### UN
 
+Pregled UN-a drži prečice iznad odvojenih ploča za odluke i stanje organizacije. Naslovi i kartice ostaju vidljivi pri pomjeranju sadržaja.
+
 Na ulazu su glasanja, sa predmetima koji čekaju glas ispred već predatih glasova.
 Rezolucije na snazi i arhiva imaju zasebne registre. Dosije uz rezultat pokazuje uslov zaključivanja i kome je glas dostupan.
 Depeša otvara odgovarajuću rezoluciju i ima povratak u isti prikaz iz kojeg je otvorena.

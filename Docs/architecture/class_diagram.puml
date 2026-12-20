@@ -14766,6 +14766,11 @@ WorldDirectoryScope639 --> WorldDirectoryDesk639
 WorldDirectoryDesk639 --> WorldDirectoryUi639
 
 class UnDesk643 <<React>>
+class UnOverview755 <<React>> {
+  +red odluka i pregled organizacije
+  +prečice iznad pomjerljivih ploča
+}
+UnDesk643 --> UnOverview755
 class UnResolutionDesk643 <<React>> {
   +scope
   +resolutionId

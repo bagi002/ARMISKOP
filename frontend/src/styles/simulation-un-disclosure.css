@@ -4,9 +4,9 @@
 }
 
 .un-disclosure-card {
-  border: 1px solid rgb(var(--un-line-rgb) / 0.4);
+  border: 1px solid color-mix(in srgb, var(--un-line-color) 40%, transparent);
   border-radius: 0.65rem;
-  background: rgb(var(--un-surface-rgb) / 0.58);
+  background: color-mix(in srgb, var(--un-surface-color) 58%, transparent);
   overflow: hidden;
 }
 
@@ -15,8 +15,8 @@
 }
 
 .un-disclosure-card.is-revoked {
-  border-color: rgb(var(--un-neutral-rgb) / 0.4);
-  background: rgb(var(--un-surface-rgb) / 0.5);
+  border-color: color-mix(in srgb, var(--un-neutral-color) 40%, transparent);
+  background: color-mix(in srgb, var(--un-surface-color) 50%, transparent);
 }
 
 .un-disclosure-card > summary {
@@ -42,7 +42,7 @@
 }
 
 .un-disclosure-card[open] > summary {
-  background: rgb(var(--un-tint-rgb) / 0.24);
+  background: color-mix(in srgb, var(--un-tint-color) 24%, transparent);
 }
 
 .un-disclosure-card[open] > summary::after {
@@ -75,14 +75,14 @@
 .un-disclosure-body {
   display: grid;
   gap: 0.75rem;
-  border-top: 1px solid rgb(var(--un-line-rgb) / 0.32);
+  border-top: 1px solid color-mix(in srgb, var(--un-line-color) 32%, transparent);
   padding: 0.8rem;
 }
 
 .un-empty-state {
-  border: 1px dashed rgb(var(--un-line-rgb) / 0.45);
+  border: 1px dashed color-mix(in srgb, var(--un-line-color) 45%, transparent);
   border-radius: 0.65rem;
-  background: rgb(var(--un-surface-rgb) / 0.35);
+  background: color-mix(in srgb, var(--un-surface-color) 35%, transparent);
   padding: 1rem;
   text-align: center;
 }

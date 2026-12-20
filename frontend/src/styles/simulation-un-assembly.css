@@ -32,12 +32,12 @@
   gap: 0.45rem;
   border: 1px solid var(--un-line);
   border-radius: 0.65rem;
-  background: rgb(var(--un-surface-rgb) / 0.7);
+  background: color-mix(in srgb, var(--un-surface-color) 70%, transparent);
   padding: 0.5rem 0.6rem;
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.un-ballot-tile.vote-yes { border-color: rgb(var(--un-accent-rgb) / 0.6); background: rgb(var(--un-accent-deep-rgb) / 0.22); }
+.un-ballot-tile.vote-yes { border-color: color-mix(in srgb, var(--un-accent-color) 60%, transparent); background: color-mix(in srgb, var(--un-accent-deep-color) 22%, transparent); }
 .un-ballot-tile.vote-no { border-color: color-mix(in srgb, var(--ui-red) 55%, transparent); background: var(--ui-red-soft); }
 
 .un-ballot-member { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
@@ -64,11 +64,11 @@
 }
 
 .un-segment:last-child { border-right: 0; }
-.un-segment:hover:not(:disabled) { background: rgb(var(--un-tint-rgb) / 0.45); color: var(--ui-ink); }
+.un-segment:hover:not(:disabled) { background: color-mix(in srgb, var(--un-tint-color) 45%, transparent); color: var(--ui-ink); }
 .un-segment:disabled { cursor: default; }
 .un-segment.yes.is-selected { background: var(--un-accent-deep); color: var(--un-accent-text); }
 .un-segment.no.is-selected { background: var(--ui-red-soft); color: var(--ui-ink); }
-.un-segment.none.is-selected { background: rgb(var(--un-neutral-rgb) / 0.45); color: var(--ui-ink); }
+.un-segment.none.is-selected { background: color-mix(in srgb, var(--un-neutral-color) 45%, transparent); color: var(--ui-ink); }
 
 .un-tally { display: grid; gap: 0.4rem; }
 .un-tally.is-compact { min-width: 150px; }
@@ -78,7 +78,7 @@
   display: flex;
   height: 10px;
   border-radius: 999px;
-  background: rgb(var(--un-neutral-rgb) / 0.25);
+  background: color-mix(in srgb, var(--un-neutral-color) 25%, transparent);
   overflow: visible;
 }
 
@@ -96,7 +96,7 @@
   margin-left: -1px;
   border-radius: 2px;
   background: var(--un-warning);
-  box-shadow: 0 0 0 2px rgb(var(--un-surface-rgb) / 0.9);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--un-surface-color) 90%, transparent);
 }
 
 .un-tally-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; font-size: 0.8rem; }

@@ -166,3 +166,19 @@ test('prazan UN zadržava pristup Trezoru i Nadzoru', async (t) => {
   await click(findButton(container, 'Nadzor'));
   assert.match(container.textContent, /Sprovođenje rezolucija/);
 });
+
+test('stara adresa Pregleda ima odvojene ploče i vodi na tačno glasanje', async (t) => {
+  const { view } = await open(t, `${root}/un?tab=overview`, { shell: true });
+  const { container } = view;
+  const attention = container.querySelector('.ks-un-attention-scroll');
+  const summary = container.querySelector('.ks-un-overview-summary');
+  assert.match(attention.textContent, /Čeka odgovor/);
+  assert.match(summary.textContent, /Trezor.*Članice.*Najnovije/);
+  assert.equal(attention.getAttribute('tabindex'), '0');
+  assert.equal(summary.getAttribute('tabindex'), '0');
+  await click(attention.querySelector('button'));
+  const params = new URLSearchParams(view.location.search);
+  assert.equal(params.get('tab'), 'resolutions');
+  assert.equal(params.get('resolution'), '43');
+  assert.match(container.querySelector('.ks-un-dossier').textContent, /#43 · Čeka odgovor/);
+});
