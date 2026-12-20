@@ -232,7 +232,9 @@ Tekst članka zadržava novinski slog i isti kontrast u obje palete. Tastatura p
 ### Ulaz u igru
 
 Početni meni koristi kartu scenarija kao glavni vizuelni kadar. Brifing nastavka prikazuje partiju i poznatu ulogu.
-U Biblioteci karta pripada izabranom redu. U čekaonici lijevo stoji stanje prisustva, desno adresa i način dolaska
+U Biblioteci je karta glavni kadar izabrane partije. Naslov i nastavak ostaju iznad karte i podataka.
+Zastor učitavanja prikazuje stvarnu fazu bez procjene trajanja. Greška nudi ponovni pokušaj i Biblioteku.
+U čekaonici lijevo stoji stanje prisustva, desno adresa i način dolaska
 drugog igrača. Spremnost za potez pokazuje se u samoj partiji.
 
 ### Pauza i tutorijal

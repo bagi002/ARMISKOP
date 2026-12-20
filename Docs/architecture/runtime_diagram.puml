@@ -7326,6 +7326,10 @@ else učitavanje
   EntryPlayer1309 -> EntryGate1309 : otvori izabranu SP / MP / GM
 end
 EntryGate1309 --> EntryPlayer1309 : postojeća uloga ili izbor mjesta
+EntryGate1309 --> EntryPlayer1309 : stanje učitavanja partije, zatim zauzimanje mjesta kada je potrebno
+opt podaci partije nisu učitani
+  EntryGate1309 --> EntryPlayer1309 : ponovni pokušaj ili povratak u Biblioteku
+end
 EntryGate1309 --> EntryPlayer1309 : prisustvo i LAN adresa, ulazak nakon potvrde
 
 newpage Pauza, Podrška i izbor cilja tutorijala (#646, REQ-SW-1310)
