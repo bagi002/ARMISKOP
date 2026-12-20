@@ -117,6 +117,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Sunarodnici | rad po zadatku, uključujući registar vlada i njihovo finansiranje te grad i obračun ulaganja prije potvrde |
 | Konfederacija | prava i rok pregovora s jedne strane, stavovi, naoružanje i članice s druge |
 | Ambasade i arhiva | vlastite i strane ambasade na odvojenim pločama, odnosno hronologija i završeni predmeti |
+| Svijet → Odnosi i sporazumi | dvije vidljive kartice za matricu i važeće javne sporazume stranih država, sa skrolom unutar ploče |
 | Ekonomija | nalaz u naslovu, traka podjele priliva, obračun po kasama; desno uzrok i sljedeći korak |
 | Odbrana | nosilac i kasa gore, smjernice lijevo, pravila „Važi sada / Nacrt“ desno |
 

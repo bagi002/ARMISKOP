@@ -93,3 +93,17 @@ test('GM partija radi sve diplomatske radnje kao ranije', async () => {
   assert.equal(sent.status, 200);
   assert.equal((await call('POST', `/${game.id}/diplomacy/offers/${await pendingOffer(game.id)}/accept`)).status, 200);
 });
+
+test('javni pregled izostavlja ponude i događaje i vraća sklopljene sporazume', async () => {
+  const game = await createGame('gm', [state('Alfa'), state('Beta'), state('Gama')], []);
+  const { Alfa, Beta, Gama } = game.ids;
+  await call('POST', `/${game.id}/diplomacy/offers`, { body: offerBody(Alfa, Beta) });
+  await call('POST', `/${game.id}/diplomacy/offers/${await pendingOffer(game.id)}/accept`);
+  await call('POST', `/${game.id}/diplomacy/offers`, { body: offerBody(Beta, Gama) });
+  const { status, json } = await call('GET', `/${game.id}/diplomacy?view=public`);
+  assert.equal(status, 200);
+  assert.deepEqual(Object.keys(json.data).sort(), ['relations', 'states', 'treaties', 'turnNumber']);
+  assert.deepEqual(json.data.treaties.map(({ stateAId, stateBId, status }) => [stateAId, stateBId, status]), [[Alfa, Beta, 'active']]);
+  const legacy = await call('GET', `/${game.id}/diplomacy`);
+  assert.equal(legacy.json.data.offers.length, 1);
+});

@@ -5,7 +5,7 @@ const DIPLOMACY = Object.freeze([
   {
     id: 'nav-diplomacy',
     title: 'Odnosi i sporazumi',
-    body: 'Diplomatija: odnosi -100 do +100, sporazumi, konfederacije, ambasade i sunarodnici.',
+    body: 'Javni odnosi između drugih država i njihovi važeći sporazumi.',
     target: TOUR.nav('diplomacy'),
     routeSuffix: '/diplomacy',
     placement: 'right',
@@ -14,8 +14,8 @@ const DIPLOMACY = Object.freeze([
   },
   {
     id: 'page-diplomacy',
-    title: 'Ministarstvo spoljnih poslova',
-    body: 'Pregled odnosa i ponuda. Radnje prema drugoj državi rade se i sa sekcije Odnosi na stranici države.',
+    title: 'Odnosi i sporazumi',
+    body: 'Svijet prikazuje matricu odnosa i važeće sporazume. Ponude i odgovori su u Moja država → Odnosi.',
     target: TOUR.pageDiplomacy,
     routeSuffix: '/diplomacy',
     placement: 'top',

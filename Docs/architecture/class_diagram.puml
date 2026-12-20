@@ -8578,6 +8578,7 @@ class DiplomacyOfferService370 {
 }
 class DiplomacyReadRepository370 {
   +loadDiplomacyOverview(simulationId) / loadStateRelations(simulationId, stateId)
+  +loadPublicDiplomacy(simulationId)
 }
 class SimulationDiplomacyPage371 <<frontend>>
 class StateRelationsTab371 <<frontend>>
@@ -8601,7 +8602,7 @@ DiplomacyOfferService370 ..> UltimatumPolicy368
 DiplomacyAccessRepository366 ..> TreatyPolicy364
 MovementTurnRepository349 ..> DiplomacyAccessRepository366
 UseDiplomacy371 ..> DiplomacyOfferService370
-SimulationDiplomacyPage371 ..> UseDiplomacy371
+SimulationDiplomacyPage371 ..> PublicDiplomacy688
 StateRelationsTab371 ..> UseDiplomacy371
 ' REQ-SW-373..380: Zajednicki okvir upravljanja (mandati v2, paket A)
 class MandateRegistry373 <<shared>> {
@@ -10332,7 +10333,6 @@ class DiplomacyAccessUi576 <<module>> {
 }
 AuthorizationRules229 --> DiplomacyAccessGuards576 : /diplomacy/offers*, /diplomacy/treaties/:id/cancel
 AiDecisionSettlement574 --> AiDiplomacyService576
-SimulationDiplomacyPage371 ..> DiplomacyAccessUi576
 StateRelationsTab371 ..> DiplomacyAccessUi576
 DiplomacyAccessUi576 ..> MultiplayerProvider228 : canUseGmTools, ownsState
 
@@ -10924,24 +10924,15 @@ PeaceNegotiationPanel629b --> EmptyState571
 PeaceNegotiationPanel629b --> GamePanel571
 
 ' REQ-SW-591: diplomatija, UN, hronika i statistika
-class ForeignMinistryUi591 <<module>> {
-  +resolveFocusOptions(states, access), resolveFocusId(options, requestedId)
-  +buildStateCards({focusId, states, relations, treaties})
-  +buildMinistryTiles({cards, focusState, offers, treaties}), buildMinistryTabs(record)
-}
 class UnScreenUi591 <<module>> {
   +toUnStatTiles(metrics), toUnGameTabs(tabs)
 }
 class ChronicleArchiveUi591 <<module>> {
   +moveEditionSelection(editions, selectedTurn, key), describeArchiveCount(editions)
 }
-class MinistryStateCard591 <<React>>
 class ChronicleArchiveList591 <<React>> {
   REQ-SW-631: chronicle-timeline (when + body)
 }
-class SimulationDiplomacyPage591 <<React>>
-SimulationDiplomacyPage591 --> ForeignMinistryUi591
-SimulationDiplomacyPage591 --> MinistryStateCard591
 ChronicleArchiveList591 --> ChronicleArchiveUi591
 
 ' REQ-SW-592: modali, potvrde, obavjestenja
@@ -13988,8 +13979,6 @@ class DiplomacyNavigation484 <<UI module>> {
   +ministryStateHref(simulationId, stateId, owned, returnTo)
   +ministryReturnPath(searchParams, simulationId)
 }
-class MinistryOffers484 <<React>>
-SimulationDiplomacyPage371 --> MinistryOffers484
 SimulationDiplomacyPage371 --> DiplomacyNavigation484
 
 class ShortcutPreference490 <<module>> {
@@ -14457,4 +14446,12 @@ class MemberConfederationPanel626 <<frontend>>
 RelationsDesk625 --> RelationsTalkDesk626 : red i izabrani dosije
 RelationsDesk625 --> KinSupportPanel626 : registar, dosije i radni obrazac
 RelationsDesk625 --> MemberConfederationPanel626 : prava i sastav
+
+' REQ-SW-1289: javni model Svijeta (#688)
+class WorldDiplomacy688 <<frontend>>
+class PublicDiplomacy688 <<record>> {
+  +turnNumber, states, relations, treaties
+}
+WorldDiplomacy688 --> PublicDiplomacy688 : filtrira države igrača
+WorldDiplomacy688 ..> RelationsTalkDesk626 : stari direktni link
 @enduml

@@ -11,7 +11,6 @@ const ACCEPT_LABELS = Object.freeze({
   ultimatum: 'Prihvati ultimatum', alliance_call: 'Uđi u rat'
 });
 const CASUS_BELLI_TURNS = 12;
-// Filteri koji stoje u redu; ostali su u spisku "Još" zajedno sa ostalim prikazima Odnosa.
 // Zaglavlje kolone zamjenjuje spisak "Sortiraj": [sortiranje, smjer, opis]; drugi klik na Odnos okreće redoslijed.
 const COLUMN_SORTS = Object.freeze({
   name: { name: 'asc' }, status: { priority: 'asc' }, value: { best: 'desc', worst: 'asc' }, change: { change: 'desc' }

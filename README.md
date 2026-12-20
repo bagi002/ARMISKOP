@@ -89,7 +89,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Sunarodnici, Konfederacija, Ambasade i Arhiva imaju zasebne radne prikaze (REQ-SW-1288). Na tim ekranima je glavni meni u gornjoj traci (Središte, Mapa, Država, Vojska, Svijet). Stil važi samo unutar
   `data-ui-style="komanda"` (`ks-*.css`, `components/komanda/`). Na `/dev/ui` (samo razvojni režim) su sva stanja komponenti i dugme koje
   pojedini ekran vraća na postojeći prikaz. U Odnosima su glasovi, raspodjela i odredbe raspuštanja u izvještaju.
-  Zatvaranje izvještaja čuva izbor u registru (REQ-SW-1287).
+  Zatvaranje izvještaja čuva izbor u registru (REQ-SW-1287). **Svijet → Odnosi i sporazumi** prikazuje matricu i javne sporazume
+  drugih država. Ponude i odgovori su u Odnosima države (REQ-SW-1289).
   Za zajedničke testove prije parcijalnog izdanja pokreni
   `npm --prefix backend run test:ui-release` iz root foldera. Prati [postupak provjere i povratka](Docs/stil/provjere-izdanja.md) (REQ-SW-1286).
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je

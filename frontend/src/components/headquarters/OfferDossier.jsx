@@ -30,7 +30,7 @@ function OfferDossier({ simulationId, item, position, total, onResolved, onClose
       onClose={busy ? undefined : onClose}
       footer={(
         <div className="hq-offer-actions">
-          {busy ? null : <GameButton variant="ghost" to={mailOfferHref(simulationId, item)} onClick={onClose}>Otvori u diplomatiji</GameButton>}
+          {busy ? null : <GameButton variant="ghost" to={mailOfferHref(simulationId, item)} onClick={onClose}>Otvori u Odnosima</GameButton>}
           <GameButton variant="primary" disabled={busy === 'reject'} busy={busy === 'accept'} busyLabel="Šaljem…" onClick={() => run('accept')}>Prihvati</GameButton>
           <GameButton disabled={busy === 'accept'} busy={busy === 'reject'} busyLabel="Šaljem…" onClick={() => run('reject')}>Odbij</GameButton>
         </div>

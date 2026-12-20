@@ -8,8 +8,6 @@ import { KomandaSymbol } from '../../komanda';
 import { GameButton } from '../../ui';
 import UnificationOfferList from '../UnificationOfferList';
 
-const DETAILED_KINDS = new Set(['ultimatum', 'alliance_call', 'passage']);
-
 function Outcome({ title, lines }) {
   return <div><h4>{title}</h4><ul>{lines.map((line) => <li key={line}>{line}</li>)}</ul></div>;
 }
@@ -26,7 +24,7 @@ function DossierOffer({ offer, row, turnNumber, context, isFirst }) {
         <h3>{offerTitle(offer)}</h3>
         <p className={actions.accept ? 'ks-tone-warn' : 'ks-tone-quiet'}>{actions.accept ? 'Odgovori' : 'Čeka odgovor'} do poteza {offer.deadlineTurn}</p>
       </div>
-      {DETAILED_KINDS.has(offer.kind) ? <p>{describeOffer(offer, names, cityNames)}</p> : null}
+      <p>{describeOffer(offer, names, cityNames)}</p>
       {offer.terms?.text ? <blockquote>{offer.terms.text}</blockquote> : null}
       {actions.accept ? (
         <div className="ks-outcomes">

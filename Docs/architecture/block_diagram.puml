@@ -1600,7 +1600,7 @@ Diplomacy361 --> DiplomacyDb361
 DiplomacyHooks362 --> Diplomacy361
 DiplomacyTurn369 --> Diplomacy361
 DiplomacyApi370 --> Diplomacy361
-DiplomacyUi371 --> DiplomacyApi370 : GET diplomacy, POST offers/accept/reject/withdraw, treaties/cancel
+DiplomacyUi371 --> DiplomacyApi370 : javni GET diplomacy, državni GET i radnje nad ponudama i sporazumima
 DiplomacyUi371 --> DiplomacyShared361 : oznake i uslovi
 DiplomacyChronicle372 --> DiplomacyDb361 : simulation_relation_events
 Movement349 --> Diplomacy361 : passage (pravo prolaza i savez)
@@ -4106,4 +4106,10 @@ component "Ploče Sunarodnika, KF, Ambasada i Arhive" as WorkPanels626
 DeskState625 --> RelationsTabs626
 RelationsTabs626 --> Talks626
 RelationsTabs626 --> WorkPanels626
+
+' REQ-SW-1289: javni pregled diplomatije (#688)
+component "Svijet / Odnosi i sporazumi" as WorldDiplomacy688
+component "GET /diplomacy?view=public" as PublicDiplomacy688
+WorldDiplomacy688 --> PublicDiplomacy688 : države, odnosi i važeći sporazumi
+WorldDiplomacy688 ..> Talks626 : stari URL ponude, uz pravo pristupa
 @enduml
