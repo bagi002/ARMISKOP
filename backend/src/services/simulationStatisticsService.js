@@ -12,7 +12,8 @@ import {
   listArmyTurnStats,
   listStateTurnStats
 } from '../repositories/simulationStatisticsRepository.js';
-import { loadMilitarySpendingYear } from './militarySpendingStatisticsService.js';
+import { EMPTY_POINT as NO_MILITARY_SPENDING } from '../models/militarySpendingSeriesModel.js';
+import { loadMilitarySpendingByTurn } from './militarySpendingStatisticsService.js';
 import { findExpenseLedgerSinceTurn } from '../repositories/simulationStateExpenseRepository.js';
 import { loadStateTurnExpenseTotals } from '../repositories/simulationStatisticsExtrasRepository.js';
 import { parsePositiveInteger } from './simulationEconomyValidation.js';
@@ -56,7 +57,7 @@ function collectTurns(rows) {
 
 // Istorija drzava (teritorija, stanovnistvo, budzet, prihod poteza, BDP po stanovniku, poeni) i vojski (poeni po kategorijama) po zavrsenim
 // potezima; trenutni (nezavrseni) potez se ne prikazuje. Vlade u egzilu koje igrac ne vidi (REQ-SW-1141) se
-// izostavljaju iz drzava, vojski, nacionalnosti i izdvajanja za vojsku.
+// izostavljaju iz drzava, vojski i nacionalnosti. Izdvajanja za vojsku (12 mjeseci, REQ-SW-1294) su pokazatelji drzave.
 async function getSimulationStatisticsRecord(simulationIdValue, viewer = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const simulation = await findSimulationEconomyHeader(simulationId);
@@ -73,12 +74,12 @@ async function getSimulationStatisticsRecord(simulationIdValue, viewer = {}) {
   const titular = await loadStateNationalityMap(simulationId);
   const expenseTotals = await loadStateTurnExpenseTotals(simulationId, currentTurn);
   const ledgerSince = await findExpenseLedgerSinceTurn(simulationId);
+  const militarySpending = await loadMilitarySpendingByTurn(simulationId, currentTurn, stateRows, ledgerSince);
   return {
     simulation,
     turns: collectTurns([...stateRows, ...armyRows]),
     categories: combatCategories.map((key) => ({ key, label: armyCategoryLabelByValue[key] ?? key })),
     nationalities: listSeriesNationalities(nationalityRows),
-    militarySpending: await loadMilitarySpendingYear(simulationId, turn, stateRows),
     states: groupSeries(
       stateRows,
       (row) => Number(row.state_id),
@@ -95,6 +96,7 @@ async function getSimulationStatisticsRecord(simulationIdValue, viewer = {}) {
           knowledgeIndex: row.knowledge_index === null || row.knowledge_index === undefined ? null : Number(row.knowledge_index),
           armyPoints: Number(row.army_points),
           ...mapStateExtras(row, income, expenseTotals, ledgerSince),
+          ...(militarySpending.get(`${Number(row.state_id)}:${Number(row.turn_number)}`) ?? NO_MILITARY_SPENDING),
           categories: parseCategoryStats(row.category_stats),
           nationalities: nationalitiesByState.get(Number(row.state_id))?.get(Number(row.turn_number)) ?? null
         };

@@ -6722,24 +6722,21 @@ else greška
   Save1061 --> EditorPlayer1060 : upozorenje, sav unos ostaje
 end
 
-newpage Izdvajanja za vojsku prethodne godine (#526, REQ-SW-1100..1105)
+newpage Izdvajanja za vojsku u statistici država (REQ-SW-1294, zamjenjuje REQ-SW-1100..1105 i REQ-SW-1282)
 actor "Igrač" as Player526
-participant "SimulationStatisticsPage\n/ StatisticsOverviewPanel" as Stats526
-participant "StatisticsMilitarySpendingPanel" as Panel526
+participant "SimulationStatisticsPage\n/ StatisticsStatesPanel" as Stats526
 participant "simulationStatisticsService" as Service526
 participant "militarySpendingStatisticsService" as Military526
 participant "simulationMilitarySpendingRepository" as Repo526
-Player526 -> Stats526 : Statistika -> Izdvajanja (?tab=military) ili Pregled
+Player526 -> Stats526 : Statistika -> Države, grupa Vojska\n(stara adresa ?tab=military -> ?tab=states&metric=militaryGdpShare)
 Stats526 -> Service526 : GET /simulations/:id/statistics
 Service526 -> Service526 : listStateTurnStats (samo zatvoreni potezi)
-Service526 -> Military526 : loadMilitarySpendingYear(simulationId, turn, stateRows)
-Military526 -> Repo526 : vojni rashodi (grupa Vojska) po državi i potezu godine
-Military526 -> Military526 : buildMilitarySpendingYear: godina = tekuća - 1,\niznos, BDP (zbir bruto prihoda), % BDP-a
-Military526 --> Service526 : militarySpending { year, hasData, turnCount, states }
-Service526 --> Stats526 : record + militarySpending
-Stats526 -> Panel526 : spending
-Panel526 --> Player526 : tabela % BDP-a, iznos (mil./mlrd. EUR), BDP;\nprazno stanje dok prva godina ne završi
-note right of Stats526 : Issue #662: kartica Izdvajanja;\nna Pregledu panel odmah ispod Ko vodi
+Service526 -> Military526 : loadMilitarySpendingByTurn(simulationId, currentTurn, stateRows, ledgerSince)
+Military526 -> Repo526 : vojni rashodi (grupa Vojska) po državi i potezu
+Military526 -> Military526 : buildMilitarySpendingByTurn: za svaki potez zbir posljednja 4 poteza (12 mjeseci),\nBDP = zbir bruto prihoda, % BDP-a; nepun prozor -> prazno
+Military526 --> Service526 : Map "state:turn" -> { militarySpendingYear, militaryGdpShare }
+Service526 --> Stats526 : serija države sa izdvajanjima u svakoj tački
+Stats526 --> Player526 : grafikon i tabela po potezima (istorija), Ko vodi i rang lista na Pregledu
 == REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market i tenderi u varijanti Stab (#486) ==
 actor "Igrac" as P1050
 participant "SimulationMarketView" as Market1050
@@ -7068,7 +7065,7 @@ opt izgubljena veza ili osvježavanje nije uspjelo
   Home630 --> Player630 : zadržava zadnji prikaz i označava zastarjelo stanje
 end
 
-newpage Pregled i Teritorija izabrane države (#653, REQ-SW-1294)
+newpage Pregled i Teritorija izabrane države (#653, REQ-SW-1295)
 actor "Igrač SP ili MP" as Player653
 participant "Stranica Države" as State653
 participant "Postojeći API" as Api653

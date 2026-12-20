@@ -135,9 +135,9 @@
 @media (max-height: 600px) {
   .ks-state-work { gap: 8px; }
   .ks-state-desk .ks-strip { height: 38px; }
-  .ks-state-overview .ks-state-map.ui-panel { padding: 8px; gap: 6px; }
+  .ks-state-overview .ks-state-map.ui-panel { padding: 8px; gap: 4px; }
   .ks-state-map.ui-panel .ui-panel-head .ui-title { font-size: 25px; }
-  .ks-state-map-column { gap: 6px; }
+  .ks-state-map-column { gap: 4px; }
   .ks-state-map-column .so-trends { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .ks-state-map-column .so-trend { padding: 4px; gap: 1px; }
   .ks-state-map-column .so-trend-value { font-size: 21px; }

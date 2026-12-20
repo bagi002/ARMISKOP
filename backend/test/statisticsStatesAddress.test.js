@@ -16,7 +16,7 @@ const state = (id, name, armyPoints) => ({
 });
 const RECORD = {
   simulation: { name: 'Partija' }, turns: [{ turnNumber: 1, month: 1, year: 1990 }], categories: [{ key: 'tanks', label: 'Tenkovi' }], nationalities: [], armies: [],
-  militarySpending: null, states: [state(1, 'Alfa', 10), state(2, 'Beta', 90), state(3, 'Gama', 50)]
+  states: [state(1, 'Alfa', 10), state(2, 'Beta', 90), state(3, 'Gama', 50)]
 };
 const PATH = '/simulations/7/statistics';
 
@@ -68,11 +68,19 @@ test('nepoznat pokazatelj i izbačena država daju poene vojske i najjaču drža
   await view.unmount();
 });
 
-test('kartica Izdvajanja otvara izdvajanja za vojsku bez izbora perioda (Issue #662)', async () => {
-  const view = await open('?tab=military');
-  assert.match(view.container.textContent, /Izdvajanja za vojsku/);
-  assert.equal(view.container.querySelector('.stats-period'), null);
-  assert.equal(params(view).get('tab'), 'military');
+test('izdvajanja za vojsku su pokazatelj grupe Vojska sa istorijom, a stara adresa Izdvajanja vodi na njih (REQ-SW-1294)', async () => {
+  const view = await open('?tab=military&period=12');
+  assert.equal(params(view).get('tab'), 'states');
+  assert.equal(params(view).get('metric'), 'militaryGdpShare');
+  assert.equal(params(view).get('period'), '12');
+  assert.equal(activeMetric(view), 'Izdvajanja za vojsku (% BDP-a)');
+  assert.ok(view.container.querySelector('.stats-period'), 'period i istorija važe kao za ostale pokazatelje');
+  const tabs = [...view.container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent);
+  assert.equal(tabs.some((label) => label.startsWith('Izdvajanja')), false, 'posebne kartice Izdvajanja više nema');
+
+  await click(findButton(view.container, 'Izdvajanja za vojsku (12 mjeseci)'));
+  assert.equal(params(view).get('metric'), 'militarySpendingYear');
+  assert.equal(activeMetric(view), 'Izdvajanja za vojsku (12 mjeseci)');
   await view.unmount();
 });
 

@@ -61,8 +61,6 @@ test('statistika: GM vidi vladu u egzilu, igrač je ne vidi osim kada je njegova
   const { simulationId, severId, jugId } = await exileSetup();
   const stateIds = (record) => record.states.map((state) => state.id);
   const armyStateIds = (record) => record.armies.map((army) => army.stateId);
-  const spendingIds = (record) => (record.militarySpending?.states ?? []).map((state) => state.id);
-
   assert.ok(stateIds(await getSimulationStatisticsRecord(simulationId)).includes(jugId));
 
   const severPlayer = await makeSinglePlayer(simulationId, severId);
@@ -70,7 +68,6 @@ test('statistika: GM vidi vladu u egzilu, igrač je ne vidi osim kada je njegova
   assert.ok(stateIds(forSever).includes(severId));
   assert.equal(stateIds(forSever).includes(jugId), false);
   assert.equal(armyStateIds(forSever).includes(jugId), false);
-  assert.equal(spendingIds(forSever).includes(jugId), false);
   assert.equal(stateIds(await getSimulationStatisticsRecord(simulationId, {})).includes(jugId), false);
 
   await run('UPDATE simulation_states SET player_id = ? WHERE id = ?;', [severPlayer, jugId]);

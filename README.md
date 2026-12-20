@@ -100,7 +100,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Poslije prihvaćenog ujedinjenja dosije ostaje dostupan kod države nasljednice (REQ-SW-1291).
   Za zajedničke testove prije parcijalnog izdanja pokreni
   `npm --prefix backend run test:ui-release` iz root foldera. Prati [postupak provjere i povratka](Docs/stil/provjere-izdanja.md) (REQ-SW-1286).
-- **Država → Pregled i Teritorija (REQ-SW-1294):** Pregled otvara gradove ili stanovništvo i obrazovanje izabrane države.
+- **Država → Pregled i Teritorija (REQ-SW-1295):** Pregled otvara gradove ili stanovništvo i obrazovanje izabrane države.
   U Teritoriji se biraju Gradovi ili Fabrike. Povratak iz dosijea zadržava državu, stavku i opseg registra.
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari
@@ -126,12 +126,13 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   poteza strelicama (Home/End, Esc briše izbor) i prekidač „Tabela po potezima“ za preciznu usporedbu. Hronika čuva
   izabrano izdanje (`?turn=`) i filtere u adresi; traka čitača nudi „Novije / Starije izdanje“, a „Otvori hroniku“ u
   Središtu i „Arhiva hronike“ poslije poteza otvaraju baš to izdanje. Samo izdanje ostaje novinska strana.
-- **Izdvajanja za vojsku** (REQ-SW-1100..1105, REQ-SW-1282, Issue #662): Statistika → **Izdvajanja** (i Pregled, odmah
-  ispod „Ko vodi“) prikazuje za prethodnu završenu godinu koliko je svaka država potrošila na vojsku (rashodi grupe
-  „Vojska“) u milionima/milijardama EUR i kao procenat BDP-a (zbir bruto prihoda poteza te godine). Godina ulazi u
-  pregled tek kada se njen posljednji potez obračuna.
+- **Izdvajanja za vojsku** (REQ-SW-1294): u Statistici su to dva pokazatelja grupe **Vojska**, kao i ostali:
+  „Izdvajanja za vojsku (% BDP-a)“ i „Izdvajanja za vojsku (12 mjeseci)“ (mil./mlrd. EUR). Svaki zatvoreni potez nosi
+  zbir posljednjih 12 mjeseci (rashodi grupe „Vojska“ i bruto prihod istih poteza), pa je najnovija vrijednost uvijek
+  posljednja godina, a grafikon i tabela kartice Države daju istoriju. Stara adresa `?tab=military` otvara taj
+  pokazatelj na kartici Države.
 - **Vlada u egzilu skrivena** (REQ-SW-1140..1142): u Samostalnoj i Mrežnoj igri tuđa vlada u egzilu (država bez
-  teritorije) ne pojavljuje se u tabeli Države ni u Statistici (Pregled, Države, Vojske, izdvajanja za vojsku). Svoju
+  teritorije) ne pojavljuje se u tabeli Države ni u Statistici (Pregled, Države, Vojske). Svoju
   državu u egzilu igrač i dalje vidi; GM i GM multiplayer vide sve države. Mehanike egzila se ne mijenjaju.
 - **Neutralne vijesti o naoružavanju u egzilu** (REQ-SW-1160, REQ-SW-1161): hronika ne pominje vladu u egzilu (ni
   ustaničku) kad jača njena vojska. Umjesto toga objavljuje „Primijećene naoružane grupe“ ili „Zabilježen šverc

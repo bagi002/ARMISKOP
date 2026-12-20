@@ -14167,36 +14167,42 @@ UseMapEditorSave1061 ..> UseMapDraft1217 : requestLayout, layoutStatus
 UseMapDraft585 ..> UseMapLayoutWorker : enabled = korak nije Države ili raspored zatražen
 UseMapLayoutWorker ..> UseMapDraft1217 : errorKey (greška i pad radnika vezani za zahtjev)
 
-' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
-class MilitarySpendingYearModel1100 <<model>> {
+' REQ-SW-1294: izdvajanja za vojsku kao pokazatelji statistike država (zamjenjuje REQ-SW-1100..1105, REQ-SW-1282)
+class MilitarySpendingSeriesModel1294 <<model>> {
   +MILITARY_EXPENSE_CATEGORIES
-  +buildMilitarySpendingYear({ currentYear, turnsInYear, stateRows, militaryByTurn, ledgerSince })
+  +EMPTY_POINT
+  +buildMilitarySpendingByTurn(stateRows, militaryByTurn, { turnsPerYear, ledgerSince }): Map "state:turn" -> { militarySpendingYear, militaryGdpShare }
   +resolveMilitaryGdpPercent(amount, gdp)
+  -resolveWindowPoint(byTurn, stateId, turn, militaryByTurn, options): pun prozor od 12 mjeseci ili prazno
 }
 class SimulationMilitarySpendingRepository1101 <<repository>> {
   +loadMilitaryExpenseTotals(simulationId, fromTurn, toTurn): Map
 }
 class MilitarySpendingStatisticsService1102 <<service>> {
-  +loadMilitarySpendingYear(simulationId, turn, stateRows)
+  +TURNS_PER_YEAR
+  +loadMilitarySpendingByTurn(simulationId, currentTurn, stateRows, ledgerSince): Map
 }
-class StatisticsMilitarySpendingPanel1103 <<React>>
 class MilitarySpendingUi1104 <<UI module>> {
-  +buildMilitarySpendingRows(spending)
   +formatCompactMoney(value)
   +formatGdpShare(percent)
-  +resolveShareScale(rows)
-  +describeMilitarySpendingYear(spending)
 }
-SimulationStatisticsService --> MilitarySpendingStatisticsService1102 : militarySpending
+class StatisticsExtraMetrics1294 <<UI module>> {
+  +EXTRA_STATE_METRICS: ... militaryGdpShare, militarySpendingYear (grupa Vojska)
+}
+class StatisticsNavigationUi1294 <<UI module>> {
+  +isLegacyMilitarySearch(params)
+  +legacyMilitarySearch(params): ?tab=states&metric=militaryGdpShare
+  +resolveRequestedMetric(params)
+}
+SimulationStatisticsService --> MilitarySpendingStatisticsService1102 : tačke serije države
 MilitarySpendingStatisticsService1102 --> SimulationMilitarySpendingRepository1101
-MilitarySpendingStatisticsService1102 --> MilitarySpendingYearModel1100
-SimulationMilitarySpendingRepository1101 ..> MilitarySpendingYearModel1100 : kategorije grupe Vojska
-StatisticsMilitarySpendingPanel1103 ..> MilitarySpendingUi1104
-StatisticsOverviewPanel500 --> StatisticsMilitarySpendingPanel1103 : militarySpending
+MilitarySpendingStatisticsService1102 --> MilitarySpendingSeriesModel1294
+SimulationMilitarySpendingRepository1101 ..> MilitarySpendingSeriesModel1294 : kategorije grupe Vojska
+StatisticsExtraMetrics1294 ..> MilitarySpendingUi1104 : format
 class SimulationStatisticsPage1282 <<frontend>> {
-  +kartica Izdvajanja (?tab=military)
+  +?tab=military -> kartica Države, udio u BDP-u
 }
-SimulationStatisticsPage1282 --> StatisticsMilitarySpendingPanel1103 : Issue #662
+SimulationStatisticsPage1282 ..> StatisticsNavigationUi1294
 ' REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)
 class MarketScreenUi1050 <<module>> {
   +buildBuyerFacts(buyer)
@@ -14544,7 +14550,7 @@ HeadquartersDecisionQueue630 --> HeadquartersReturnUi630 : ključ stavke
 HeadquartersDesk630 --> HeadquartersDecisionUi630 : red po roku
 HeadquartersDecisionUi630 --> HeadquartersReturnUi630 : povratna adresa
 
-' REQ-SW-1294: Pregled i Teritorija izabrane države (#653)
+' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
 class StateDeskBar653 <<React>>
 class StateOverviewDesk653 <<React>>
 class StateTerritoryDesk653 <<React>>

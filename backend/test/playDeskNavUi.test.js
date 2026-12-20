@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { React, click, holdFetch, loadFrontendModule, mount, press } from './frontendDomHarness.js';
+import { React, assertSameNode, click, holdFetch, loadFrontendModule, mount, press } from './frontendDomHarness.js';
 import { buildNavGroups, resolveNavHref, resolveNavProfile } from '../../frontend/src/utils/simulationNavigation.js';
 import {
   buildPlayDestinations, resolvePlayDeskLocation, resolvePlayEntryHref
@@ -73,7 +73,7 @@ test('SP u pravom okviru otvara Nabavku, Odnose i povratak bez promjene stila po
   assert.equal(link('Središte').getAttribute('aria-current'), 'location');
   assert.equal(view.container.querySelector('.ks-hud').getAttribute('data-ui-style'), 'komanda');
   assert.equal(view.container.querySelector('[data-content-style]').getAttribute('data-content-style'), 'postojeci');
-  assert.equal(view.container.querySelector('[id="gs-rail"]'), null);
+  assertSameNode(view.container.querySelector('[id="gs-rail"]'), null, 'lijevi meni');
   await click(link('Vojska'));
   assert.equal(view.location.pathname + view.location.search, '/simulations/4/armies?mine=1');
   assert.equal(link('Vojske').getAttribute('aria-current'), 'page');

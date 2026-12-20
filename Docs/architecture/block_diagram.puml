@@ -3979,12 +3979,12 @@ EditorSession1202 --> MapLibrary585 : GET /api/maps/:id (samo novo otvaranje)
 component "useMapDraft.requestLayout + useMapLayoutEditor.layoutStatus\n(ready / computing / failed; radnik javlja i pad;\nčuvanje čeka 'ready'; REQ-SW-1217)" as EditorLayout1217
 EditorHooks1061 --> EditorLayout1217 : requestLayout(true), čeka layoutStatus
 
-' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
-component "militarySpendingStatisticsService + militarySpendingYearModel\n(prethodna godina, vojni rashodi, % BDP-a; REQ-SW-1100..1102)" as MilitarySpending1100
+' REQ-SW-1294: izdvajanja za vojsku kao pokazatelji statistike država (zamjenjuje REQ-SW-1100..1105, REQ-SW-1282)
+component "militarySpendingStatisticsService + militarySpendingSeriesModel\n(12 mjeseci po zatvorenom potezu, vojni rashodi, % BDP-a; REQ-SW-1294)" as MilitarySpending1100
 component "simulationMilitarySpendingRepository\n(simulation_state_turn_expenses, grupa Vojska)" as MilitarySpendingRepo1101
-component "StatisticsMilitarySpendingPanel + militarySpendingUi\n(Pregled i kartica Izdvajanja: % BDP-a, mil./mlrd. EUR;\nREQ-SW-1103..1104, REQ-SW-1282, Issue #662)" as MilitarySpendingUi1103
-StatsAtlas1080 --> MilitarySpendingUi1103 : kartica Pregled i Izdvajanja
-MilitarySpendingUi1103 --> MilitarySpending1100 : GET /simulations/:id/statistics (militarySpending)
+component "statisticsExtraMetrics + militarySpendingUi\n(pokazatelji grupe Vojska: % BDP-a i 12 mjeseci, mil./mlrd. EUR;\nPregled, rang lista i grafikon Države; REQ-SW-1294)" as MilitarySpendingUi1103
+StatsAtlas1080 --> MilitarySpendingUi1103 : grupa Vojska (?tab=military -> Države)
+MilitarySpendingUi1103 --> MilitarySpending1100 : GET /simulations/:id/statistics (serija države)
 MilitarySpending1100 --> MilitarySpendingRepo1101
 ' REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)
 component "SimulationMarketPage\n(ucitavanje, greska + Pokusaj ponovo, Nazad na Srediste)" as MarketPage1050
@@ -4158,7 +4158,7 @@ HeadquartersDesk630 --> MapPreview954 : postojeća mapa i vidljivost
 HeadquartersDesk630 --> DecisionQueue630
 DecisionQueue630 --> DecisionTarget630 : konkretan predmet i povratna adresa
 
-' REQ-SW-1294: Pregled i Teritorija izabrane države (#653)
+' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
 component "Okvir Države / StateDeskBar" as StateDesk653
 component "Pregled / StateOverviewDesk" as StateOverview653
 component "Teritorija / StateTerritoryDesk" as StateTerritory653
