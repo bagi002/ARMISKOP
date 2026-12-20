@@ -18990,9 +18990,11 @@
     ostaju dostupne za učitavanje iz Biblioteke, a stvaranje GM partija prati postojeća ograničenja.
     Biblioteka drži pretragu i spisak na lijevoj ploči. Desno su stalno zaglavlje s nazivom izabrane partije i nastavkom,
     velika početna karta scenarija te podaci o ulozi i potezu. Kad se podaci partije još učitavaju, ulaz u istom stilu
-    prikazuje trenutnu fazu, a pri grešci ostavlja ponovni pokušaj i povratak u Biblioteku (#739). Čekaonica razdvaja
-    prisustvo igrača i uputstvo za direktni LAN ulaz. Prekid veze i ponovno spajanje koriste postojeću provjeru
-    prisustva. Pravila iz REQ-SW-959, REQ-SW-960, REQ-SW-961, REQ-SW-962 i REQ-SW-1188 i dalje važe.
+    prikazuje trenutnu fazu, a pri grešci ostavlja ponovni pokušaj i povratak u Biblioteku (#739). Mrežna igra
+    u čarobnjaku prikazuje adresu Biblioteke, a izbor igrača i čekaonica adresu konkretne partije (#782).
+    Ako je domaćin otvorio localhost, prikazuje lokalne IPv4 adrese dostupne preko GET /api/lan-join samo
+    sa domaćina, uz izbor adrese i radnju kopiranja ili označavanja. Prekid veze i ponovno spajanje
+    koriste postojeću provjeru prisustva. Pravila iz REQ-SW-959, REQ-SW-960, REQ-SW-961, REQ-SW-962 i REQ-SW-1188 i dalje važe.
 
 - id: REQ-SW-1310
   name: Pauza, Podrška i ciljevi tutorijala na Komandnom stolu

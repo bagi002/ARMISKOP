@@ -5,11 +5,12 @@ import { fileURLToPath } from 'node:url';
 import feedbackRoutes from './routes/feedbackRoutes.js';
 import simulationRoutes from './routes/simulationRoutes.js';
 import mapRoutes from './routes/mapRoutes.js';
+import { getLanJoinInfo } from './routes/lanJoinInfo.js';
 
 const app = express();
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../public');
 
-const allowedStaticOrigins = new Set(['http://localhost:5173', 'http://127.0.0.1:5173']);
+const allowedStaticOrigins = new Set(['http://localhost:5173', 'http://127.0.0.1:5173', 'http://[::1]:5173']);
 const lanOriginPattern =
   /^http:\/\/(localhost|127\.0\.0\.1|10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[0-1])(?:\.\d{1,3}){2})(:\d+)?$/;
 
@@ -48,6 +49,8 @@ app.get('/api/health', (_request, response) => {
     service: 'armiskop-backend'
   });
 });
+
+app.get('/api/lan-join', getLanJoinInfo);
 
 app.use('/api/simulations', simulationRoutes);
 app.use('/api/maps', mapRoutes);

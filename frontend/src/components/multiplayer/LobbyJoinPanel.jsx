@@ -1,55 +1,63 @@
 import { useRef, useState } from 'react';
-import { useUiStyle } from '../../context/UiStyleContext';
+import useLanJoinHosts from '../../hooks/useLanJoinHosts';
 import { buildJoinAddress } from '../../utils/partyEntryUi';
 import { GameButton, GamePanel } from '../ui';
 
-function LobbyJoinPanel({ simulationName, simulationId }) {
-  const desk = useUiStyle() === 'komanda';
-  const address = buildJoinAddress();
+function LobbyJoinPanel({ simulationId = null }) {
+  const local = buildJoinAddress()?.isLocal ?? false;
+  const { hosts, loading, retry } = useLanJoinHosts(local);
+  const [selected, setSelected] = useState('');
   const [feedback, setFeedback] = useState('');
   const inputRef = useRef(null);
   const clipboard = globalThis.navigator?.clipboard;
-  const directAddress = address ? `${address.url}/simulations/${Number(simulationId)}` : '';
+  const host = hosts.includes(selected) ? selected : hosts[0];
+  const address = buildJoinAddress(globalThis.location, host, simulationId)?.url;
+
+  const selectAddress = () => {
+    inputRef.current?.focus();
+    inputRef.current?.select?.();
+    setFeedback('Adresa je označena. Kopiraj je sa Ctrl+C.');
+  };
 
   const copyAddress = async () => {
+    if (!clipboard?.writeText) return selectAddress();
     try {
-      if (!clipboard?.writeText) {
-        inputRef.current?.focus();
-        setFeedback('Adresa je označena. Kopiraj je sa Ctrl+C.');
-        return;
-      }
-      await clipboard.writeText(directAddress);
+      await clipboard.writeText(address);
       setFeedback('Adresa je kopirana.');
     } catch {
-      inputRef.current?.focus();
-      setFeedback('Adresa je označena. Kopiraj je sa Ctrl+C.');
+      selectAddress();
     }
   };
 
   return (
-    <GamePanel className="pe-help" title={desk ? 'Ulaz sa drugog računara' : 'Kako ulaze ostali'}>
-      {desk ? (
-        <div className="ks-lobby-join">
-          <p>Na drugom računaru iste mreže otvori adresu i izaberi svoje mjesto u partiji.</p>
-          {directAddress ? (
+    <GamePanel className="pe-help pe-join-panel" title="Ulaz sa drugog računara">
+      <div className="pe-join-body">
+        <p>{simulationId ? 'Otvori ovu adresu na drugom računaru iste mreže i izaberi igrača.'
+          : 'Otvori ovu adresu na drugom računaru iste mreže. Partija će biti u Biblioteci čim je kreiraš.'}</p>
+        {hosts.length > 1 ? (
+          <label>
+            <span>Mrežna adresa domaćina</span>
+            <select value={host} onChange={(event) => { setSelected(event.target.value); setFeedback(''); }}>
+              {hosts.map((candidate) => <option key={candidate} value={candidate}>{candidate}</option>)}
+            </select>
+          </label>
+        ) : null}
+        {address ? (
+          <div className="pe-join-address">
             <label>
-              <span>Adresa partije</span>
-              <input ref={inputRef} type="text" readOnly value={directAddress} onFocus={(event) => event.target.select?.()} />
+              <span>{simulationId ? 'Adresa partije' : 'Adresa biblioteke'}</span>
+              <input ref={inputRef} type="text" readOnly value={address} onFocus={(event) => event.target.select?.()} />
             </label>
-          ) : null}
-          {address?.isLocal ? <p>Zamijeni „&lt;IP adresa ovog računara&gt;“ LAN adresom računara koji je pokrenuo igru.</p> : null}
-          {address && !address.isLocal ? <GameButton size="small" onClick={copyAddress}>{clipboard?.writeText ? 'Kopiraj adresu' : 'Označi adresu'}</GameButton> : null}
-          <span role="status">{feedback}</span>
-          <p>Iz Biblioteke možeš otvoriti „{simulationName}“ i izabrati igrača.</p>
-        </div>
-      ) : (
-        <ol>
-          <li>Na svom računaru, na istoj mreži, otvore {address ? <code>{address.url}</code> : 'adresu ove igre'}.</li>
-          <li>U „Učitaj partiju“ izaberu „{simulationName}“.</li>
-          <li>Izaberu svog igrača.</li>
-        </ol>
-      )}
-      <p>Spremnost za potez potvrđuje se u partiji.</p>
+            <GameButton size="small" onClick={copyAddress}>{clipboard?.writeText ? 'Kopiraj adresu' : 'Označi adresu'}</GameButton>
+          </div>
+        ) : loading ? <p role="status">Tražimo adresu ovog računara…</p> : (
+          <div className="pe-join-unavailable">
+            <p>Mrežna adresa nije pronađena. Provjeri da li je računar spojen na lokalnu mrežu.</p>
+            {local ? <GameButton size="small" onClick={retry}>Pokušaj ponovo</GameButton> : null}
+          </div>
+        )}
+        <span role="status">{feedback}</span>
+      </div>
     </GamePanel>
   );
 }

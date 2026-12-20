@@ -14850,7 +14850,9 @@ class MenuScenarioMap1309 <<React>>
 class LobbyJoinPanel1309 <<React>>
 HomePage --> MenuScenarioMap1309 : naziv mape sačuvane partije
 MenuScenarioMap1309 --> MapPreview578 : zahtjev za šablon / raspored
-LobbyJoinPanel1309 --> PartyEntryUi962 : direktna adresa partije
+class LanJoinInfo782 <<module>>
+LobbyJoinPanel1309 --> PartyEntryUi962 : adresa Biblioteke ili konkretne partije
+LobbyJoinPanel1309 --> LanJoinInfo782 : lokalne adrese za localhost (#782)
 PartyEntryFrame962 --> LobbyJoinPanel1309 : uputstvo za ulazak
 class EntryLoadingStatus739 <<React>> {
   +message

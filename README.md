@@ -2320,7 +2320,9 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
   (2-8 igraca). Za multiplayer se unose imena igraca i svakoj drzavi se bira igrac; konfederacija i njene
   clanice pripadaju istom igracu. Kreiranje nije moguce dok neka drzava nema igraca ili neki igrac nema drzavu.
 - Igra se na istoj mrezi (LAN): jedan racunar pokrece `./start.sh`, a ostali otvaraju
-  `http://<IP-tog-racunara>:5173`. Frontend sam salje zahteve na backend na istoj adresi (port 3001).
+  adresu prikazanu u Mrežnoj igri. Prije kreiranja partije veza otvara Biblioteku, a na izboru igrača i u čekaonici
+  otvara baš tu partiju. Na primjer, `http://192.168.1.5:5173/simulations/42`. Frontend šalje zahtjeve
+  na backend istog računara (port 3001).
 - Pri ulasku u multiplayer simulaciju bira se igrac na ekranu "Izaberi igrača"; izbor se pamti na tom racunaru
   ("Promijeni igrača" u meniju pauze). PIN ne postoji.
 - Igrac otvara i menja samo svoje drzave, vojske i gradove (okupirani grad pripada okupatoru). Tudje drzave,
@@ -2396,7 +2398,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.9.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.10.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

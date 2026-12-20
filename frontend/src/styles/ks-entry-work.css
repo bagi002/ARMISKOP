@@ -90,11 +90,8 @@
 .ks-entry-party .pe-status.is-complete { border-color: var(--ks-dobar); }
 .ks-entry-party .pe-actions { flex: none; gap: 6px; }
 .ks-entry-party .pe-actions > .variant-ghost:first-child { margin: 0; }
-.ks-lobby-join, .ks-lobby-join label { display: grid; gap: 5px; }
-.ks-entry-party .ks-lobby-join p { margin: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
-.ks-lobby-join label { color: var(--ks-tih); font-weight: 600; }
-.ks-lobby-join .ui-button { justify-self: start; }
-.ks-lobby-join [role="status"]:empty { display: none; }
+.ks-entry-wizard .pe-join-panel { padding: 7px 10px; }
+.ks-entry-wizard .pe-join-panel .ui-panel-head { margin-bottom: 3px; }
 
 @media (max-width: 710px) {
   .ks-entry-wizard .ng-briefing { grid-template-columns: minmax(0, 1fr); }

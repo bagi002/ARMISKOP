@@ -76,8 +76,11 @@ test('poruke: izgubljeno mjesto, veza i adresa za ostale igrače', () => {
   assert.equal(describeLostSeat(null, false), '');
   assert.match(describeEntryError(new TypeError('Failed to fetch')), /Nema veze/);
   assert.equal(describeEntryError(Object.assign(new Error('Igrac nije pronadjen.'), { status: 404 })), 'Ovo mjesto više ne postoji u partiji.');
-  assert.equal(buildJoinAddress({ protocol: 'http:', hostname: '192.168.1.5', port: '5173' }).url, 'http://192.168.1.5:5173');
-  assert.match(buildJoinAddress({ protocol: 'http:', hostname: 'localhost', port: '5173' }).url, /IP adresa ovog računara>:5173$/);
+  assert.equal(buildJoinAddress({ protocol: 'http:', hostname: '192.168.1.5', port: '5173' }).url, 'http://192.168.1.5:5173/simulations');
+  const local = { protocol: 'http:', hostname: 'localhost', port: '5173' };
+  assert.deepEqual(buildJoinAddress(local), { isLocal: true, url: null });
+  assert.equal(buildJoinAddress(local, '192.168.1.5', 42).url, 'http://192.168.1.5:5173/simulations/42');
+  assert.equal(buildJoinAddress({ protocol: 'https:', hostname: 'host.test' }, null, 8).url, 'https://host.test/simulations/8');
   assert.equal(buildJoinAddress(undefined), null);
 });
 
