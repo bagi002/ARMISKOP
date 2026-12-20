@@ -7297,7 +7297,9 @@ participant "Registar ponuda" as Market638
 participant "Pregovor ili tender" as Terms638
 participant "Nabavke vojske" as ArmyContracts638
 Player638 -> Market638 : izabere kupca, poredi ponude i bira artikl
-Market638 --> Player638 : kasa, dostupnost, cijena, rok i sljedeća radnja
+Market638 --> Player638 : kasa, dostupnost, karakteristike (napad, odbrana, zdravlje, BP), cijena, rok i sljedeća radnja
+Player638 -> Market638 : kategorija (prekidač) ili klik na zaglavlje kolone (REQ-SW-1326)
+Market638 --> Player638 : ?category= / ?sort=polje_smjer; drugi klik okreće smjer, "Sortiraj" prati isto
 Player638 -> Market638 : promijeni kupca
 Market638 --> Player638 : sklanja prethodnu kasu i radnje dok se novi kupac učitava
 Market638 -> Terms638 : odabrani artikl i važeći kupac

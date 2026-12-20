@@ -1,5 +1,5 @@
 import { resolveDirectoryReturnPath, withReturnPath } from './cityReturnPath.js';
-import { OFFER_SORT_OPTIONS } from './marketOffersUi.js';
+import { DEFAULT_SORT, isOfferSortKey, parseOfferSort } from './marketOffersUi.js';
 import { formatInteger, formatMoney } from './procurementUi.js';
 import { contractArmyLink } from './tenderScreenUi.js';
 
@@ -12,8 +12,31 @@ function readOfferFilters(params) {
     category: params.get(OFFER_QUERY.category) ?? 'all',
     companyId: params.get(OFFER_QUERY.companyId) ?? 'all',
     onlyAvailable: params.get(OFFER_QUERY.onlyAvailable) === '1',
-    sortKey: OFFER_SORT_OPTIONS.some(({ value }) => value === sort) ? sort : 'value_desc'
+    sortKey: isOfferSortKey(sort) ? sort : DEFAULT_SORT
   };
+}
+
+// Kolone registra ponuda koje se sortiraju klikom na zaglavlje (REQ-SW-1326). Karakteristike i dostupnost prvo
+// idu od najvećeg, a naziv, cijena i rok od najmanjeg.
+const OFFER_COLUMN_SORT = { name: 'name', stock: 'stock', attack: 'attack', defense: 'defense', health: 'health', power: 'power', price: 'price', lead: 'lead' };
+const ASCENDING_FIRST = new Set(['name', 'price', 'lead']);
+
+function offerTableSort(sortKey) {
+  const { field, direction } = parseOfferSort(sortKey);
+  const column = Object.keys(OFFER_COLUMN_SORT).find((key) => OFFER_COLUMN_SORT[key] === field);
+  return column ? { key: column, direction } : null;
+}
+
+function nextOfferSortKey(sortKey, column) {
+  const field = OFFER_COLUMN_SORT[column];
+  if (!field) return sortKey;
+  const current = parseOfferSort(sortKey);
+  if (current.field === field) return `${field}_${current.direction === 'asc' ? 'desc' : 'asc'}`;
+  return `${field}_${ASCENDING_FIRST.has(field) ? 'asc' : 'desc'}`;
+}
+
+function hasOfferFilters(filters) {
+  return Boolean(filters.search) || filters.category !== 'all' || filters.companyId !== 'all' || filters.onlyAvailable || filters.sortKey !== DEFAULT_SORT;
 }
 
 function describeMarketOffer(offer, buyer) {
@@ -41,4 +64,4 @@ function marketReturnPath(params, simulationId) {
   return resolveDirectoryReturnPath(params, simulationId, 'market');
 }
 
-export { describeMarketOffer, marketContractLink, marketReturnPath, OFFER_QUERY, readOfferFilters };
+export { describeMarketOffer, hasOfferFilters, marketContractLink, marketReturnPath, nextOfferSortKey, OFFER_QUERY, offerTableSort, readOfferFilters };
