@@ -1600,7 +1600,7 @@ Diplomacy361 --> DiplomacyDb361
 DiplomacyHooks362 --> Diplomacy361
 DiplomacyTurn369 --> Diplomacy361
 DiplomacyApi370 --> Diplomacy361
-DiplomacyUi371 --> DiplomacyApi370 : GET diplomacy, POST offers/accept/reject/withdraw, treaties/cancel
+DiplomacyUi371 --> DiplomacyApi370 : javni GET diplomacy, državni GET i radnje nad ponudama i sporazumima
 DiplomacyUi371 --> DiplomacyShared361 : oznake i uslovi
 DiplomacyChronicle372 --> DiplomacyDb361 : simulation_relation_events
 Movement349 --> Diplomacy361 : passage (pravo prolaza i savez)
@@ -4099,7 +4099,21 @@ component "Izvještaj raspuštanja\nGameModal / DissolutionRoundReport" as Disso
 DissolutionUi945 --> DissolutionReport627 : puni uslovi i prethodne ponude
 DeskState625 --> DissolutionUi945 : sažetak uz registar
 
-' REQ-SW-1288: teritorijalni raspored formacija AI generala (Issue #690)
+' REQ-SW-1288: vidljiva navigacija radnog prostora (#626)
+component "Stalna traka Odnosa / GameTabs" as RelationsTabs626
+component "Registar i dosije pregovora" as Talks626
+component "Ploče Sunarodnika, KF, Ambasada i Arhive" as WorkPanels626
+DeskState625 --> RelationsTabs626
+RelationsTabs626 --> Talks626
+RelationsTabs626 --> WorkPanels626
+
+' REQ-SW-1289: javni pregled diplomatije (#688)
+component "Svijet / Odnosi i sporazumi" as WorldDiplomacy688
+component "GET /diplomacy?view=public" as PublicDiplomacy688
+WorldDiplomacy688 --> PublicDiplomacy688 : države, odnosi i važeći sporazumi
+WorldDiplomacy688 ..> Talks626 : stari URL ponude, uz pravo pristupa
+
+' REQ-SW-1290: teritorijalni raspored formacija AI generala (Issue #690)
 component "generalFormationTree\n(stablo kopnenih formacija, list = brigada)" as FormTree690
 component "generalFormationSectors\n(povezani sektori rastom iz jednog sjedista)" as FormSect690
 component "generalFormationGarrison\n(garnizon brigade samo u njenom sektoru okruga)" as FormGarr690

@@ -88,6 +88,11 @@ function collect(desk, canAct) {
 
 // Isti podatak, drugačije napisan: [postojeći natpis, izraz koji ga nosi u novom prikazu].
 const SAME_FACT = new Map([
+  ['Čeka tvoj odgovor: 4', /role="tab"[^>]*>Pregovori<span[^>]*>4<\/span>/],
+  ['Poslato, čeka drugu stranu (2)', /Čeka drugu stranu\s*<span>2<\/span>/], ['Pregled', /Gdje stojimo/],
+  ['Ponude na čekanju: 4', /Ponude na čekanju\s*<span>4<\/span>/], ['Ukupno: 1', /ks-dossier-score">1</],
+  ['Odluke', /role="tab"[^>]*>Sunarodnici/], ['Sunarodnici u drugim državama', /role="tab"[^>]*>Sunarodnici/],
+  ['Izvjestaj', /Završeni predmeti/],
   ['Države', /Odnosi/], ['Saveznici 1', /Saveznici 1/], ['Važno prvo', /title="Važno prvo: rat, rokovi, pa sporazumi"/],
   ['Najbolji odnos', /title="Najbolji ili najgori odnos prvo"/], ['Najgori odnos', /title="Najbolji ili najgori odnos prvo"/],
   ['Najveća promjena', /title="Najveća promjena prvo"/], ['Ime', /title="Poredaj po imenu"/],
@@ -154,4 +159,27 @@ test('okvir se vraća tek kad nijedan ekran ne traži Komandni sto', () => {
   leaveSecond();
   stop();
   assert.deepEqual(seen, [true, true, true, false]);
+});
+
+test('stalna traka ima odredišta bez menija i čuva direktnu ponudu', () => {
+  const offer = RECORD.offers.find((entry) => entry.status === 'pending' && entry.toStateId === 1);
+  const html = renderInRouter(h(UiStyleProvider, { value: 'komanda' }, h(Workspace, {
+    simulationId: '1', stateId: 1, record: RECORD, access: ACCESS, canAct: true, handlers: HANDLERS,
+    desk: true, dissolution: 'RASPUŠTANJE'
+  })), `/simulations/1/states/1?tab=relations&panel=talks&offer=${offer.id}&with=2&filter=war`);
+  assert.match(html, /role="tablist" aria-label="Odnosi"/);
+  assert.match(html, /role="tab"[^>]*>Sunarodnici/);
+  assert.match(html, /role="tab"[^>]*>Sporazumi/);
+  assert.match(html, /role="tab"[^>]*aria-selected="true"[^>]*>Pregovori/);
+  assert.match(html, /Ako prihvatiš/);
+  assert.doesNotMatch(html, /class="ks-more/);
+});
+
+
+test('članica ima vidljivu Konfederaciju, a država bez članstva nema tu karticu', () => {
+  const state = (record) => renderInRouter(h(Workspace, {
+    simulationId: '1', stateId: 1, record, access: ACCESS, canAct: true, handlers: HANDLERS, desk: true
+  }), '/simulations/1/states/1?tab=relations');
+  assert.match(state({ ...RECORD, confederationMembership: { confederationId: 4 } }), /role="tab"[^>]*>Konfederacija/);
+  assert.doesNotMatch(state(RECORD), /role="tab"[^>]*>Konfederacija/);
 });

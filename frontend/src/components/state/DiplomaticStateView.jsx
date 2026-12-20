@@ -35,7 +35,7 @@ function DiplomaticStateView() {
   const multiplayer = useMultiplayer();
   const { record, error, isLoading, reload } = useRetryableRecord(() => Promise.all([
     fetchSimulationById(simulationId),
-    fetchDiplomacy(simulationId),
+    fetchDiplomacy(simulationId, { publicOnly: true }),
     fetchStateRelations(simulationId, stateId)
   ]), `${simulationId}/${stateId}`);
   const [simulation, diplomacy, stateDiplomacy] = record ?? [];

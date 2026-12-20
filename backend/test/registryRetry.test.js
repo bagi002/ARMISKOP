@@ -25,7 +25,7 @@ const SCREENS = [
     // Prazan dosije je dovoljan: provjerava se da uspjeh sklanja grešku.
     data: { '/cities/9': null }, loaded: 'Učitavanje grada' },
   { name: 'Diplomatski dosije', page: 'components/state/DiplomaticStateView.jsx', route: 'states/:stateId', path: 'states/2?from=%2Fsimulations%2F4%2Fstates%3Fq%3DGr', title: 'Država nije učitana',
-    data: { '/simulations/4': simulation, '/diplomacy': { states: [], relations: [], treaties: [] }, '/diplomacy/states/2': { nationalities: null } }, loaded: 'Javni pregled' }
+    data: { '/simulations/4': simulation, '/diplomacy?view=public': { states: [], relations: [], treaties: [] }, '/diplomacy/states/2': { nationalities: null } }, loaded: 'Javni pregled' }
 ];
 
 // Server koji se uključuje i isključuje; odgovori na ponovljene zahtjeve čekaju dok test ne pozove release().

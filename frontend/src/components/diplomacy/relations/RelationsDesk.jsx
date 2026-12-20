@@ -1,55 +1,48 @@
-import { GameButton } from '../../ui';
-import RelationsAttention from './RelationsAttention';
-import RelationsBrief from './RelationsBrief';
-import RelationsMore from './RelationsMore';
+import { useId } from 'react';
+import { GameTabPanels, GameTabs } from '../../ui';
 import RelationsPanel from './RelationsPanel';
 import RelationsRegistry from './RelationsRegistry';
+import RelationsTalkDesk from './RelationsTalkDesk';
 
-// Odnosi u Komandnom stolu (REQ-SW-1285): registar i dosije su prvi prikaz, a ostali su iza "Još" na istoj adresi
-// (?panel=). "Gdje stojimo" i "Čeka tvoj odgovor" su u Pregovorima; ništa iz postojećeg prikaza nije izostavljeno.
 function RelationsDesk({ simulationId, stateId, view, canAct, handlers, dissolution }) {
-  const { record, names, context, attention, panel, update } = view;
-  const [states, ...others] = view.tabs;
+  const groupId = useId();
+  const { panel, update, attention, record, names, context, tabs } = view;
+  const [states, ...others] = tabs;
   const panels = [
-    { ...states, label: 'Registar država' },
-    { key: 'talks', label: 'Pregovori', badge: attention.total || null, hint: 'Šta čeka odgovor i gdje stojimo' },
-    ...others,
+    states,
+    { key: 'talks', label: 'Pregovori', badge: attention.total || null },
+    { key: 'treaties', label: 'Sporazumi' },
+    ...others.map((tab) => tab.key === 'archive' ? { ...tab, label: 'Arhiva' } : tab),
     dissolution ? { key: 'dissolution', label: 'Raspuštanje KF' } : null
   ].filter(Boolean);
-  const active = panels.find((entry) => entry.key === panel) ?? panels[0];
-  const openPanel = (key) => update({ panel: key === 'states' ? null : key, from: null });
-  const more = { panels, activePanel: active.key, onPanel: openPanel };
+  const active = panels.find((entry) => entry.key === panel)?.key ?? states.key;
+  const openPanel = (key) => update({ panel: key });
 
-  if (active.key === 'states') {
-    return (
-      <div className="ks-relations-layout">
-        <div className="ks-relations-dissolution">{dissolution}</div>
-        <RelationsRegistry simulationId={simulationId} stateId={stateId} record={record} context={context} canAct={canAct} more={more}
-          onAction={handlers.openForm} onCancelAlliance={handlers.cancelAlliance} />
-      </div>
-    );
-  }
   return (
-    <section className="ks-plate ks-sheet" aria-labelledby="ks-sheet-title">
-      <header className="ks-registry-head">
-        <h2 id="ks-sheet-title">{active.label}</h2>
-        <RelationsMore {...more} />
-        <GameButton size="small" onClick={() => openPanel('states')}>Nazad na registar</GameButton>
-      </header>
-      <div className="ks-scroll">
-        {active.key === 'talks' ? (
-          <div className="rel-overview">
-            <RelationsAttention simulationId={simulationId} attention={attention} isOwn={canAct} context={context} />
-            <RelationsBrief simulationId={simulationId} stateId={stateId} record={record} names={names}
-              onSelectState={(id) => update({ panel: null, with: id, filter: null, q: null })}
-              onOpenConfederation={() => openPanel('confederation')} />
-          </div>
-        ) : null}
-        {active.key === 'dissolution' ? dissolution : null}
-        <RelationsPanel panel={active.key} simulationId={simulationId} stateId={stateId} record={record} names={names}
-          cityNames={context.cityNames} access={context.access} canAct={canAct} onChanged={handlers.reload} />
+    <div className="ks-relations-layout">
+      <div className="ks-relations-nav">
+        <GameTabs tabs={panels} activeKey={active} onChange={openPanel} label="Odnosi" groupId={groupId} />
       </div>
-    </section>
+      <GameTabPanels tabs={panels} activeKey={active} groupId={groupId} className="ks-relations-content">
+        {active === 'states' ? (
+          <div className="ks-relations-layout">
+            <div className="ks-relations-dissolution">{dissolution}</div>
+            <RelationsRegistry simulationId={simulationId} stateId={stateId} record={record} context={context} canAct={canAct}
+              onAction={handlers.openForm} onCancelAlliance={handlers.cancelAlliance} />
+          </div>
+        ) : active === 'talks' ? (
+          <RelationsTalkDesk simulationId={simulationId} stateId={stateId} view={view} canAct={canAct} />
+        ) : (
+          <div className={'ks-relations-sheet' + (active === 'dissolution' ? ' ks-plate ks-kin-detail' : '')}>
+            {active === 'dissolution' ? dissolution : (
+              <RelationsPanel desk panel={active} simulationId={simulationId} stateId={stateId} record={record}
+                names={names} cityNames={context.cityNames} access={context.access} canAct={canAct}
+                busy={context.busy} onCancelAlliance={handlers.cancelAlliance} onChanged={handlers.reload} />
+            )}
+          </div>
+        )}
+      </GameTabPanels>
+    </div>
   );
 }
 

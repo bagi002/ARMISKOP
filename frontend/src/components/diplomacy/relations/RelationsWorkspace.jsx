@@ -5,7 +5,9 @@ import useRelationsParams from '../../../hooks/useRelationsParams';
 import { stateNameMap } from '../../../utils/diplomacyUi';
 import { splitProposals } from '../../../utils/multiplayerOwnershipUi';
 import { buildAttention } from '../../../utils/relationsBriefUi';
-import { GameButton, GameTabPanels, GameTabs } from '../../ui';
+import { EmptyState, GameButton, GameTabPanels, GameTabs } from '../../ui';
+import OfferList from '../OfferList';
+import UnificationOfferList from '../UnificationOfferList';
 import StateRelationsDirectory from '../StateRelationsDirectory';
 import RelationsAttention from './RelationsAttention';
 import RelationsBrief from './RelationsBrief';
@@ -16,7 +18,13 @@ import RelationsPanel, { buildRelationsTabs } from './RelationsPanel';
 function RelationsClassic({ simulationId, stateId, view, canAct, busy, handlers }) {
   const { record, names, context, attention, returnTo, panel, update, tabs } = view;
   const groupId = useId();
-  const active = tabs.find((tab) => tab.key === panel)?.key ?? 'states';
+  const [params] = useSearchParams();
+  const offerId = params.get('offer');
+  const unificationId = params.get('unification');
+  const offer = (record.offers ?? []).find((entry) => String(entry.id) === offerId);
+  const unification = (record.unifications ?? []).find((entry) => String(entry.id) === unificationId);
+  const visibleTabs = panel === 'talks' ? [tabs[0], { key: 'talks', label: 'Pregovori' }, ...tabs.slice(1)] : tabs;
+  const active = visibleTabs.find((tab) => tab.key === panel)?.key ?? 'states';
   return (
     <div className="sc-stack rel-page">
       {returnTo ? <div><GameButton to={returnTo}>Nazad na diplomatiju</GameButton></div> : null}
@@ -26,12 +34,19 @@ function RelationsClassic({ simulationId, stateId, view, canAct, busy, handlers 
           onOpenConfederation={() => update({ panel: 'confederation' })} />
         <RelationsAttention simulationId={simulationId} attention={attention} isOwn={canAct} context={context} />
       </div>
-      <GameTabs groupId={groupId} label="Odnosi" tabs={tabs} activeKey={active} onChange={(key) => update({ panel: key })} />
-      <GameTabPanels tabs={tabs} groupId={groupId} activeKey={active}>
+      <GameTabs groupId={groupId} label="Odnosi" tabs={visibleTabs} activeKey={active} onChange={(key) => update({ panel: key })} />
+      <GameTabPanels tabs={visibleTabs} groupId={groupId} activeKey={active}>
         {active === 'states' ? (
           <StateRelationsDirectory {...record} simulationId={simulationId} stateId={stateId} names={names}
             awaiting={canAct ? record.awaiting : null} canAct={canAct} busy={busy}
             onAction={handlers.openForm} onCancelAlliance={handlers.cancelAlliance} />
+        ) : null}
+        {active === 'talks' ? (
+          offer ? <OfferList offers={[offer]} names={names} cityNames={context.cityNames} access={canAct ? context.access : null}
+            busy={busy} selectedId={offerId} onAnswer={context.onAnswerOffer} /> :
+            unification ? <UnificationOfferList offers={[unification]} access={canAct ? context.access : null}
+              busy={busy} selectedId={unificationId} onAnswer={context.onAnswerUnification} /> :
+              (offerId || unificationId) ? <EmptyState title="Ponuda nije dostupna" /> : null
         ) : null}
         <RelationsPanel panel={active} simulationId={simulationId} stateId={stateId} record={record} names={names}
           cityNames={context.cityNames} access={context.access} canAct={canAct} onChanged={handlers.reload} />

@@ -1,115 +1,66 @@
 import { useId, useMemo } from 'react';
-import { useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { fetchDiplomacy } from '../api/simulationDiplomacyApi';
-import CasusBelliList from '../components/diplomacy/CasusBelliList';
-import DiplomacyEventList from '../components/diplomacy/DiplomacyEventList';
-import MinistryStateCard from '../components/diplomacy/MinistryStateCard';
-import MinistryOffers from '../components/diplomacy/MinistryOffers';
+import { StyleScope } from '../components/komanda';
 import RelationMatrix from '../components/diplomacy/RelationMatrix';
 import TreatyList from '../components/diplomacy/TreatyList';
-import { EmptyState, LoadingState, GameButton, GamePanel, GameTabPanels, GameTabs, SectionHeader, StatTile } from '../components/ui';
+import { ErrorState, GameTabPanels, GameTabs, LoadingState } from '../components/ui';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import useDiplomacy from '../hooks/useDiplomacy';
-import { ministryStateHref } from '../utils/diplomacyNavigationUi';
+import useRetryableRecord from '../hooks/useRetryableRecord';
+import { usePublishDeskShell } from '../hooks/useShellStyle';
+import useUiModule from '../hooks/useUiModule';
+import { legacyDiplomacyHref, ministryStateHref } from '../utils/diplomacyNavigationUi';
 import { stateNameMap } from '../utils/diplomacyUi';
-import {
-  buildMinistryTabs, buildMinistryTiles, buildStateCards, resolveFocusId, resolveFocusOptions, resolveMinistryTab
-} from '../utils/foreignMinistryUi';
-import useActionToasts from '../hooks/useActionToasts';
+import { publicDiplomacyForViewer, resolveWorldDiplomacyTab } from '../utils/worldDiplomacyUi';
 
-// Ministarstvo spoljnih poslova (REQ-SW-371, REQ-SW-591, UI-10): izabrana drzava (moja ili GM bira), plocice,
-// mreza kartica drzava sa odnosom u bojama i tabovi za matricu, ponude, sporazume, dogadjaje i povode za rat.
-function SimulationDiplomacyPage() {
-  const { simulationId } = useParams();
+const TABS = [{ key: 'matrix', label: 'Matrica odnosa' }, { key: 'treaties', label: 'Važeći sporazumi' }];
+
+function WorldDiplomacy({ simulationId, access }) {
   const groupId = useId();
-  const { pathname, search } = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const access = useMultiplayer();
-  const diplomacy = useDiplomacy(() => fetchDiplomacy(simulationId), [simulationId], { onUnified: () => access?.reloadOwnership?.() });
-  const { record } = diplomacy;
-  useActionToasts({ notice: diplomacy.notice, error: record ? diplomacy.error : '' });
-  const names = useMemo(() => stateNameMap(record?.states, record?.formerStates), [record]);
-  const { options, readOnly } = useMemo(() => resolveFocusOptions(record?.states, access), [record, access]);
-  const focusId = resolveFocusId(options, searchParams.get('state'));
-  const focusState = record?.states.find((state) => state.id === focusId) ?? null;
-  const cards = useMemo(
-    () => (record && focusId !== null ? buildStateCards({ focusId, states: record.states, relations: record.relations, treaties: record.treaties }) : []),
-    [record, focusId]
+  const { pathname } = useLocation();
+  const [params, setParams] = useSearchParams();
+  const desk = useUiModule('worldDiplomacy');
+  usePublishDeskShell(desk);
+  const { record, error, isLoading, reload } = useRetryableRecord(
+    () => fetchDiplomacy(simulationId, { publicOnly: true }), simulationId
   );
-  const tabs = buildMinistryTabs(record);
-  const activeTab = resolveMinistryTab(searchParams.get('tab'));
-  const updateParams = (changes) => setSearchParams({ ...Object.fromEntries(searchParams), ...changes });
-  // Svoja → tab Odnosi; tudja u SP/MP → diplomatski pregled (REQ-SW-615).
-  const stateLink = (stateId) => {
-    const owned = !access.usesSeats || access.ownsState(stateId);
-    return {
-      path: ministryStateHref(simulationId, stateId, owned, pathname + search),
-      label: owned ? 'Odnosi' : 'Diplomatski pregled'
-    };
+  const { states, relations, treaties } = useMemo(() => publicDiplomacyForViewer(record, access), [record, access]);
+  const names = useMemo(() => stateNameMap(states), [states]);
+  const active = resolveWorldDiplomacyTab(params.get('tab'));
+  const stateHref = (id) => {
+    const from = new URLSearchParams(params);
+    from.set('tab', 'matrix');
+    from.set('state', id);
+    return ministryStateHref(simulationId, id, Boolean(access.canUseGmTools), `${pathname}?${from}`);
   };
-
-  if (diplomacy.error && !record) {
-    return <EmptyState title="Diplomatija nije dostupna" message={diplomacy.error} action={<GameButton to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />;
-  }
-  if (!record) return <LoadingState message="Učitavanje diplomatije…" />;
-
-  const actions = focusState && !readOnly ? (
-    <GameButton variant="primary" to={stateLink(focusState.id).path}>Pošalji ponudu</GameButton>
-  ) : null;
+  const openTab = (tab) => setParams((previous) => {
+    const next = new URLSearchParams(previous);
+    next.set('tab', tab);
+    return next;
+  }, { replace: true });
 
   return (
-    <div className="dossier-page ministry-page" data-tour="page-diplomacy">
-      <SectionHeader
-        as="h1"
-        eyebrow={`Diplomatija · potez ${record.turnNumber}`}
-        title="Ministarstvo spoljnih poslova"
-        description="Odnosi -100 do +100, reputacija, sporazumi i ponude. Na ponudu odgovara država kojoj je upućena, a povlači je pošiljalac; nove ponude se šalju iz kartice Odnosi na stranici države."
-        actions={actions}
-      />
-      <div className="dossier-toolbar">
-        <label className="ministry-focus">
-          <span>{readOnly ? 'Pogled iz države' : 'Moja država'}</span>
-          <select className="dossier-select" value={focusId ?? ''} onChange={(event) => updateParams({ state: event.target.value })}>
-            {options.map((state) => <option key={state.id} value={state.id}>{state.name}</option>)}
-          </select>
-        </label>
-        {readOnly ? <span className="dossier-count">samo za čitanje</span> : null}
+    <StyleScope active={desk} className={desk ? 'ks-world-diplomacy' : 'dossier-page'} data-tour="page-diplomacy">
+      <header><h1>Odnosi i sporazumi</h1></header>
+      <div className={desk ? 'ks-relations-nav' : undefined}>
+        <GameTabs groupId={groupId} tabs={TABS} activeKey={active} onChange={openTab} label="Javna diplomatija" />
       </div>
-      <section className="dossier-tiles" aria-label="Diplomatski pokazatelji">
-        {buildMinistryTiles({ cards, focusState, offers: record.offers, treaties: record.treaties }).map((tile) => (
-          <StatTile key={tile.key} label={tile.label} value={tile.value} hint={tile.hint} tone={tile.tone} />
-        ))}
-      </section>
-      <div className="dossier-tabs">
-        <GameTabs label="Diplomatija" tabs={tabs} groupId={groupId} activeKey={activeTab} onChange={(key) => updateParams({ tab: key })} />
-      </div>
-      <GameTabPanels tabs={tabs} groupId={groupId} activeKey={activeTab}>
-        <GamePanel className="ministry-panel">
-          {activeTab === 'states' ? (
-            cards.length === 0 ? <EmptyState title="Nema drugih država" message="U partiji nema drugih država za diplomatiju." /> : (
-              <ul className="ministry-grid">
-                {cards.map((card) => {
-                  const link = stateLink(card.id);
-                  return <MinistryStateCard key={card.id} card={card} dossierPath={link.path} linkLabel={link.label} />;
-                })}
-              </ul>
-            )
-          ) : null}
-          {activeTab === 'matrix' ? <RelationMatrix stateHref={(id) => stateLink(id).path} states={record.states} relations={record.relations} /> : null}
-          {activeTab === 'offers' ? (
-            <MinistryOffers simulationId={simulationId} record={record} params={searchParams}
-              names={names} access={access} diplomacy={diplomacy} />
-          ) : null}
-          {activeTab === 'treaties' ? (
-            <TreatyList treaties={record.treaties} names={names} access={access} busy={diplomacy.busy} emptyText="Nema aktivnih sporazuma."
-              onCancelAlliance={(treaty, stateId) => diplomacy.cancelAlliance(simulationId, treaty, stateId)} />
-          ) : null}
-          {activeTab === 'events' ? <DiplomacyEventList events={record.events} names={names} /> : null}
-          {activeTab === 'casus' ? <CasusBelliList entries={record.casusBelli} names={names} /> : null}
-        </GamePanel>
+      <GameTabPanels groupId={groupId} tabs={TABS} activeKey={active} className={desk ? 'ks-plate ks-world-diplomacy-body' : undefined}>
+        {error ? <ErrorState title="Javna diplomatija nije učitana" message={error.message} onRetry={reload} isRetrying={isLoading} /> :
+          !record ? <LoadingState message="Učitavanje javnih odnosa…" /> :
+            active === 'matrix' ? <RelationMatrix {...{ stateHref, states, relations }} selectedStateId={params.get('state')} /> :
+              <TreatyList treaties={treaties} names={names} emptyText="Nema važećih javnih sporazuma između drugih država." />}
       </GameTabPanels>
-    </div>
+    </StyleScope>
   );
+}
+
+function SimulationDiplomacyPage() {
+  const { simulationId } = useParams();
+  const [params] = useSearchParams();
+  const access = useMultiplayer();
+  const legacy = access.isLoading ? null : legacyDiplomacyHref(simulationId, params, access);
+  return legacy ? <Navigate to={legacy} replace /> : <WorldDiplomacy simulationId={simulationId} access={access} />;
 }
 
 export default SimulationDiplomacyPage;

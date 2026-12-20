@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import useRelationsParams from '../../../hooks/useRelationsParams';
-import { describeRelationStatus, nextColumnSort, resolveColumnSort, signedEffect, signedRelation, splitFilters } from '../../../utils/relationsDeskUi';
+import { describeRelationStatus, nextColumnSort, resolveColumnSort, signedEffect, signedRelation } from '../../../utils/relationsDeskUi';
 import { buildFilterOptions, buildRelationRows, resolveSelectedRow, selectRelationRows } from '../../../utils/relationsUi';
 import { Dossier, Registry } from '../../komanda';
 import RelationDossier from './RelationDossier';
 import RelationMeter from './RelationMeter';
-import RelationsMore from './RelationsMore';
 
 const columnsFor = (canAct) => [
   {
@@ -31,13 +30,13 @@ const columnsFor = (canAct) => [
 ];
 
 // Registar država sa dosijeom (REQ-SW-1285). Pretraga, filter, sortiranje i izbor su u istoj adresi kao postojeći prikaz.
-function RelationsRegistry({ simulationId, stateId, record, context, canAct, more, onAction, onCancelAlliance }) {
+function RelationsRegistry({ simulationId, stateId, record, context, canAct, onAction, onCancelAlliance }) {
   const { query, filter, sort, selectedId, update } = useRelationsParams();
   const data = { ...record, awaiting: canAct ? record.awaiting : null };
   const rows = buildRelationRows(stateId, data);
   const visible = selectRelationRows(rows, { query, filter, sort });
   const selected = resolveSelectedRow(visible, selectedId);
-  const filters = splitFilters(buildFilterOptions(rows, filter), filter);
+  const filters = buildFilterOptions(rows, filter);
   const [answered, setAnswered] = useState(null);
   // Izbor se upisuje prije odgovora, pa dosije ostaje na istoj državi i kad ona izgubi prvo mjesto u registru.
   const answerOffer = async (offer, answer) => {
@@ -56,8 +55,7 @@ function RelationsRegistry({ simulationId, stateId, record, context, canAct, mor
         onSelect={(row) => update({ with: row.stateId })}
         search={{ value: query, label: 'Pronađi državu', onChange: (value) => update({ q: value }) }}
         sort={{ ...resolveColumnSort(sort), onChange: (key) => update({ sort: nextColumnSort(key, sort) }) }}
-        filters={{ label: 'Filter država', options: filters.main, activeKey: filter, onChange: setFilter }}
-        extra={<RelationsMore {...more} filters={filters.more} onFilter={setFilter} />}
+        filters={{ label: 'Filter država', options: filters, activeKey: filter, onChange: setFilter }}
         isEmpty={!rows.length} empty={{ title: 'Nema drugih država', message: 'Odnosi će se prikazati kada postoje druge države.' }}
         noMatch={{ title: 'Nema država za ovaj izbor' }} onReset={() => update({ q: null, filter: null })} />
       {selected ? (
