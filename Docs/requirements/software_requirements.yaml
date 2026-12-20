@@ -18223,7 +18223,7 @@
   description: >
     Issue #486. Zahtjev za ponudu ugovora, kontraponuda i raspisivanje tendera koriste FormField (oznaka, pomoć sa
     pragom, greška uz polje, aria-invalid) i provjeravaju iste pragove kao server (procurementValidation.js,
-    tenderValidation.js) prije slanja: količina je cijeli broj od 1 do 5000, avans 0 do 100 %, traženi popust 0 do
+    tenderValidation.js) prije slanja: količina je cijeli broj od 1 naviše (bez fiksnog gornjeg limita, REQ-SW-1331), avans 0 do 100 %, traženi popust 0 do
     20 %, rok tendera cijeli broj poteza najmanje 1, minimalni napad, odbrana, zdravlje i poeni 0 ili više, a vojska
     kupca je obavezna (bez vojske poruka upućuje na stranicu vojski). Kontraponuda traži novu vrijednost izabranog
     uslova u istim granicama. Dugme slanja ostaje dostupno: neispravno slanje ne ide na server nego prikazuje greške
@@ -19222,4 +19222,81 @@
     Prenos je u dijalogu sa izabranom vojskom kao ciljem. Tuđa država je samo pregled, bez nacrta i radnji.
     Mirovna misija UN i jedinice kod saveznika prelaze na zasebnu karticu "Izvan države", koja postoji samo
     kada država njima upravlja. Svi podaci i radnje starog panela ostaju dostupni.
+
+- id: REQ-SW-1326
+  name: Registar ponuda Nabavke sa karakteristikama i sortiranjem po kolonama
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #806. Dopuna REQ-SW-1304. U Nabavci na Komandnom stolu kategorije naoružanja više nisu traka
+    šarenih kartica sa ikonicama i vodoravnim skrolom, nego mirni prekidači registra ("Sve", "Puške",
+    "Tenkovi"...) sa brojem ponuda, koji se prelamaju u novi red; kategorija bez ponuda je vidljiva i
+    nedostupna. Registar u svakom redu pokazuje napad, odbranu i zdravlje po jedinici, svaki sa tankom
+    trakom prema najjačoj vrijednosti iste kategorije, i borbene poene (BP), uz dostupnost, cijenu i rok.
+    Male vrijednosti pušaka (npr. 0,75) se ne zaokružuju na cijeli broj, ni u registru ni u dosijeu artikla.
+    Svaka kolona se sortira klikom na zaglavlje (karakteristike i dostupnost prvo od najvećeg, naziv,
+    cijena i rok od najmanjeg; drugi klik okreće smjer). Sortiranje je u adresi (?sort=polje_smjer), a izbor
+    "Sortiraj" ima i "Najjači napad", "Najjača odbrana" i "Najviše zdravlja" i prikazuje sortiranje zadato
+    kolonom. Filteri imaju vidljive nazive (Kompanija, Sortiraj, Samo dostupno) i "Poništi filtere".
+
+- id: REQ-SW-1327
+  name: Uočljiva nezaposlenost grada
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #807. Dopuna REQ-SW-1324. Na Komandnom stolu     nezaposlenost grada stoji u stalnom zaglavlju,
+    uz kasu kartice, na svakoj kartici grada: veliki procenat i broj ljudi bez posla. Visoka
+    nezaposlenost je crvena, niska zelena. Na kartici Fabrike isti podatak je prvi i krupniji od
+    ostalih stavki zbira, i dok se ulaže i dok se gradi nova fabrika. Običan prikaz zadržava
+    pokazatelje u zaglavlju dosijea.
+
+- id: REQ-SW-1328
+  name: Poeni pušaka se ne prikazuju kao nula
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #812. Puška ima borbene poene po komadu ispod 1 (formula dijeli indeks sa 3). Tabela
+    naoružanja, dosije tipa, pločice kategorija, zaglavlje čvora i hover na rasporedu prikazuju
+    te poene, kao i napad, odbranu i zdravlje ispod 10, sa do dvije decimale. Zaokruživanje na
+    cijeli broj ostaje za vrijednosti od 10 naviše. Isto važi za borbene poene puške u Nabavci.
+    Puška ne smije izgledati kao da vrijedi nula poena.
+
+- id: REQ-SW-1329
+  name: Poeni po jedinici u sažetoj tabeli naoružanja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #810. Na Komandnom stolu, kartica Naoružanje, sažeta tabela tipova pokazuje kolonu
+    "Poeni / kom" i bez uključivanja "Tehnički podaci". ATK, DEF i zdravlje ostaju u punom
+    prikazu. Ukupni poeni tipa ostaju vidljivi.
+
+- id: REQ-SW-1330
+  name: Brojevi ima i planirano staju u hover rasporeda
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #813. Na kartici Raspored, hover čvora pokazuje po kategoriji ima / planirano
+    (planirano = ima + naručeno) i poene. Okvir je širi, raspored je u dvije kolone, a brojevi
+    se prelamaju unutar ćelije umjesto da prelaze ivicu. Značenje brojeva se ne mijenja.
+
+- id: REQ-SW-1331
+  name: Najveća količina narudžbe uz artikl
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #811. Poslije izbora ponude u Nabavci, dosije artikla pokazuje koliko se najviše
+    jedinica može naručiti (zaliha plus raspoloživa proizvodnja). Forma narudžbe, tendera i
+    kontraponude prima svaki cijeli broj od 1 naviše. Fiksni limit od 1 do 5000 više ne važi
+    ni u formi ni na serveru. Količina iznad kapaciteta ponude ostaje upozorenje, jer upit
+    može biti signal potražnje.
+
+- id: REQ-SW-1332
+  name: Više silueta unutar kategorije naoružanja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #761. Dopuna REQ-SW-256. U Nabavci svaki artikl ima siluetu svoje kategorije, ali
+    unutar kategorije postoje tri varijante. Varijantu bira id artikla, pa isti artikl uvijek
+    izgleda isto, a dvije artiljerije ili dva aviona ne moraju biti ista slika. Prekidač
+    kategorije bez artikla zadržava osnovnu siluetu.
 

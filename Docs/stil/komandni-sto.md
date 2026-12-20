@@ -114,7 +114,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno odluke po roku; ispod mape glavna vijest i kraći naslovi sa ulazom u izdanje Hronike |
 | Država → Pregled | mapa države i prečice do gradova i stanovništva, ispod trendovi, desno odluke s karticama za obračun te ratove i odnose |
 | Država → Narod | četiri pokazatelja iznad ploča; stanovništvo i nacionalni sastav lijevo; rizik odliva, izbor grada i izvještaj obrazovanja desno; radnje ostaju vidljive dok se pomjera sadržaj ploča |
-| Grad | stalno zaglavlje sa identitetom i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
+| Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
 | Odnosi | stalna traka odredišta, registar država lijevo i dosije desno |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
@@ -204,7 +204,9 @@ Povratak iz bitke koristi kameru mape ili prikaz vojske iz kojeg je bitka otvore
 
 ### Nabavka
 
-Kupac i kasa su iznad registra. U istom redu ponude stoje dostupnost, jedinična cijena i rok.
+Kupac i kasa su iznad registra. U istom redu ponude stoje dostupnost, karakteristike po jedinici (napad, odbrana,
+zdravlje, borbeni poeni), jedinična cijena i rok. Kategorije su prekidači registra koji se prelamaju, bez vodoravnog
+skrola, a svaka kolona se sortira klikom na zaglavlje.
 Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju.
 Tender, pregovor i ugovor prikazuju stanje, rok i iznos uz naziv. Radnja ostaje uz predmet kojem pripada.
 Ciljna vojska je uz kupca i kasu. Nacrt zahtjeva prikazuje količinu i uslove uz sažetak za kompaniju i

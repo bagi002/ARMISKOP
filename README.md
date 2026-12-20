@@ -171,8 +171,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   detalj oruzja je bocni GameModal. Tabela oruzja ima jedan meni Akcije po redu; modali transfera, MOD,
   povlacenja i konverzije imaju pregled posljedice. Kupovina/tenderi nisu dirani. Potvrde idu kroz ConfirmDialog.
 - **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od potrebnih odluka i manjka do registra kategorija.
-  Naoružanje se filtrira po jedinici i kategoriji. „Tehnički podaci“ širi tabelu, klik na red otvara dosije tipa,
-  a „Formacija, popuna i ljudstvo“ otvara radnje izabranog čvora.
+  Naoružanje se filtrira po jedinici i kategoriji. Sažeta tabela već pokazuje poene po komadu (REQ-SW-1329).
+  „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,
+  a „Formacija, popuna i ljudstvo“ otvara radnje izabranog čvora. Poeni pušaka (ispod 1 po komadu) i male
+  karakteristike ostaju sa decimalama, pa puška ne izgleda kao da vrijedi nula poena (REQ-SW-1328).
 - **Vojske u varijanti Štab** (REQ-SW-957): spisak „Moje vojske“ / „Sve vojske“ sa filterom Moje/Sve i brojem,
   tabelom kao glavnim panelom i stanjima učitavanja, greške (Pokušaj ponovo) i praznog spiska. Detalj ima putanju
   „Moje vojske › ime“, „Nazad na mapu“ kada se došlo sa mape i „Naruči naoružanje“. Na kartici Raspored je desno
@@ -185,10 +187,15 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Nabavka na Komandnom stolu** (REQ-SW-1304): u Vojska → Nabavka izaberi državu i vojsku, pa filtriraj ponude
   po kategoriji ili kompaniji. Iz dosijea modela zatraži ponudu ili raspiši tender za njegovu kategoriju.
   „Naruči naoružanje“ iz dosijea državne vojske otvara isti ekran sa tom vojskom već izabranom.
+  Poslije izbora artikla dosije pokazuje koliko se najviše može naručiti. Forma narudžbe prima svaki cijeli broj od 1 naviše; kapacitet ponude je upozorenje, ne fiksni limit 5000 (REQ-SW-1331).
+  Kategorije su prekidači sa brojem ponuda koji se prelamaju u novi red (bez vodoravnog skrola). Registar u svakom
+  redu pokazuje napad, odbranu i zdravlje po jedinici (sa trakom prema najjačem u kategoriji) i borbene poene; klik
+  na zaglavlje kolone sortira, drugi klik okreće smjer, a izbor „Sortiraj“ prati istu vrijednost (REQ-SW-1326).
+  Silueta artikla ima tri varijante po kategoriji, pa npr. dvije artiljerije ne izgledaju isto (REQ-SW-1332).
 - **Vojni market u varijanti Štab** (REQ-SW-1050..1052): zaglavlje „Vojni market“ sa izborom „Kupuješ za“ i
   činjenicama kupca, tabovi iznad jednog glavnog panela. Tenderi i pregovori su lista sa filterom (U toku / Završeni,
   Otvoreni / Zatvoreni) i detaljem; ponuda, tender i pregovor dijele isto zaglavlje detalja. Forme provjeravaju iste
-  pragove kao server (količina 1–5000, avans 0–100 %, popust 0–20 %), greška stoji uz polje i fokus ide na nju; otkaz
+  pragove kao server (količina cijeli broj od 1, avans 0–100 %, popust 0–20 %), greška stoji uz polje i fokus ide na nju; otkaz
   tendera i odustajanje od pregovora traže potvrdu. Pravila kupovine i API se ne mijenjaju.
 - Dosije drzave i grada (REQ-SW-587): zaglavlje sa trakom u boji drzave i StatTile plocicama, GameTabs; tabele Gradovi
   i Fabrike sortiraju klikom na zaglavlje, prvi klik bira red, a drugi (ili Enter) otvara grad
@@ -710,7 +717,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - nazivi cvorova tipa jedinica i holding grupa prikazuju se velikim slovima u karticama, breadcrumb putanji, detaljima, lokacijama naoruzanja i svim modalima bez promene izvorno unetog naziva; nazivi vojski ostaju nepromenjeni
   - kartica cvora prikazuje naziv, tip, ukupnu i direktnu kolicinu naoruzanja i poene, a na hover kartice se za svaku od 6 kategorija prikazuje "ima / planirano"
     (planirano = ima + nepredate serije otvorenih ugovora vojske, raspodeljene po jedinicama kao pri isporuci;
-    kategorija u kojoj je nesto naruceno je istaknuta, isto vazi i za karticu "Cela vojska"); hover prikazuje i poene kategorije
+    kategorija u kojoj je nesto naruceno je istaknuta, isto vazi i za karticu "Cela vojska"); hover prikazuje i poene kategorije.
+    Okvir je dovoljno širok da brojevi ima / planirano stanu unutar ćelije (REQ-SW-1330)
   - zaglavlje izabranog cvora (cela vojska, holding ili jedinica) uvek prikazuje "Poeni po kategorijama": zbirne poene
     sa svim podcvorovima, broj komada i udeo u poenima cvora za svaku od 6 kategorija (REQ-SW-286)
   - dijagram je visine po sadrzaju (sa gornjom granicom) i pomera se prevlacenjem misa (drzi levi klik i vuci levo/desno/gore/dole)
@@ -725,7 +733,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - naoruzanje je podeljeno po kategorijama (kartice sa brojem komada; "Sve" prikazuje sve kategorije sa zbirom)
   - tabela tipova naoruzanja ima sortiranje po kolonama, sticky zaglavlje, desno poravnate brojeve, indikator udela kolicine i brze filtere po kategoriji
   - u jednom trenutku je prikazano naoruzanje samo jednog cvora (izbor cvora u stablu ili dijagramu)
-  - red naoruzanja prikazuje kolicinu, ATK/DEF/HELTH, poene po jedinici i ukupne poene po tipu u posmatranom cvoru (poeni su zaokruzeni na ceo broj)
+  - red naoruzanja prikazuje kolicinu, ATK/DEF/HELTH, poene po jedinici i ukupne poene po tipu u posmatranom cvoru (male vrijednosti, npr. poeni puške ispod 1, ostaju sa decimalama; REQ-SW-1328)
   - u svakom redu prikazuje se i godina kupovine (ako nije dostupna: "N/A") i nivo modernizacije (MOD 0-3)
   - za holding i korenski cvor, isti tip naoruzanja iz vise jedinica prikazuje se kao jedan objedinjeni red sa zbirnom kolicinom
   - i u cvoru tipa jedinica stackovi sa identicnim nazivom, karakteristikama, godinom kupovine i nivoom modernizacije prikazuju se kao jedan objedinjeni red
@@ -1305,8 +1313,9 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   - "Pregled": "Stanovnistvo" (zaposleni / nezaposleni / slobodna mesta, privlacnost, tok prethodnog poteza),
     "Nacionalnosti", panel infrastrukture (pokazatelji, brzi izbor poena, pregled novog nivoa) i zbirne
     kartice fabrika i univerziteta sa dugmetom koje otvara njihovu karticu;
-  - "Fabrike" i "Univerziteti": traka sa zbirom (kod Fabrika prva stavka je nezaposlenost grada: procenat i broj
-    ljudi bez posla, vidljivo i uz ulaganje i uz gradnju; REQ-SW-1324), pravilima u "?" oblacicu i dugmetom za gradnju sa cenom,
+  - "Fabrike" i "Univerziteti": traka sa zbirom (kod Fabrika prva stavka je nezaposlenost grada: krupan procenat i
+    broj ljudi bez posla, vidljivo i uz ulaganje i uz gradnju; REQ-SW-1324, REQ-SW-1327), pravilima u "?" oblacicu
+    i dugmetom za gradnju sa cenom,
     tabela levo (red se bira misem ili tastaturom) i detalj izabranog objekta desno (dugme "Podigni na nivo
     L+1" kao glavna akcija, cinjenice, proizvoljno ulaganje, inzenjeri ili diplomci); posle gradnje se bira
     novoizgradjeni objekat.
@@ -2413,7 +2422,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.12.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.13.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

@@ -20,17 +20,18 @@ const PROC = 'frontend/src/components/procurement';
 test('pragovi formi su isti kao na serveru', () => {
   const procurement = read('backend/src/services/companies/procurementValidation.js');
   const tender = read('backend/src/services/companies/tenderValidation.js');
-  assert.match(procurement, new RegExp(`MAX_QUANTITY = ${MARKET_FORM_LIMITS.maxQuantity}\\b`));
-  assert.match(tender, new RegExp(`MAX_TENDER_QUANTITY = ${MARKET_FORM_LIMITS.maxQuantity}\\b`));
+  assert.doesNotMatch(procurement, /MAX_QUANTITY/);
+  assert.doesNotMatch(tender, /MAX_TENDER_QUANTITY/);
   assert.match(procurement, new RegExp(`'Trazeni popust', ${MARKET_FORM_LIMITS.maxDiscountPercent / 100}\\)`));
 });
 
 test('zahtjev za ponudu: vojska, količina, avans i popust', () => {
   const ok = validateContractRequest({ quantity: '10', advancePercent: '', discountPercent: '5' }, { armyId: '3' });
   assert.deepEqual(ok, {});
-  const bad = validateContractRequest({ quantity: '5001', advancePercent: '120', discountPercent: '25' }, { armyId: '' });
+  assert.deepEqual(validateContractRequest({ quantity: '5001', advancePercent: '', discountPercent: '' }, { armyId: '3' }), {});
+  const bad = validateContractRequest({ quantity: '0', advancePercent: '120', discountPercent: '25' }, { armyId: '' });
   assert.deepEqual(Object.keys(bad).sort(), ['advancePercent', 'armyId', 'discountPercent', 'quantity']);
-  assert.match(bad.quantity, /najviše 5000/);
+  assert.match(bad.quantity, /cijeli broj/);
   assert.match(validateContractRequest({ quantity: '1.5' }, { armyId: '1' }).quantity, /cijeli broj/);
   assert.match(validateContractRequest({ quantity: '' }, { armyId: '1' }).quantity, /Upiši količinu/);
   assert.match(validateContractRequest({ quantity: '1' }, {}, { hasArmies: false }).armyId, /nema vojsku/);

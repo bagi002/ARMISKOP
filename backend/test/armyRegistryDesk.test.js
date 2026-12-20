@@ -159,6 +159,8 @@ test('Pregled otvara kategoriju iz registra, a inventar nudi tehničke podatke i
   const inventory = container.querySelector('.ks-army-inventory-record');
   assert.match(inventory.querySelector('tbody').textContent, /Testna puška/);
   assert.doesNotMatch(inventory.querySelector('thead').textContent, /ATK/);
+  assert.match(inventory.querySelector('thead').textContent, /Poeni \/ kom/);
+  assert.match(inventory.querySelector('tbody').textContent, /2,93/);
   await click(findButton(inventory, 'Tehnički podaci'));
   assert.match(inventory.querySelector('thead').textContent, /ATK/);
   await click(findButton(inventory, 'ATK'));

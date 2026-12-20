@@ -46,6 +46,14 @@
 }
 .ks-city-budget dt { color: var(--ks-tih); font-size: 0.85rem; }
 .ks-city-budget dd { margin: 0; font: 700 1.5rem/1.05 var(--ks-naslovi); }
+.ks-city-unemployment { min-width: 8.5rem; }
+.ks-city-unemployment.tone-red dd:not(.ks-city-unemployment-count) { color: var(--ks-los); }
+.ks-city-unemployment.tone-green dd:not(.ks-city-unemployment-count) { color: var(--ks-dobar); }
+.ks-city-unemployment-count { margin-top: 2px; color: var(--ks-tih); font: 600 0.85rem/1.2 var(--ui-font-body); }
+.ks-city-screen .city-factory-unemployment { min-width: 9rem; padding-right: 0.6rem; border-right: 1px solid var(--ks-linija); }
+.ks-city-screen .city-factory-unemployment dd { display: grid; gap: 1px; }
+.ks-city-screen .city-factory-unemployment strong { font: 700 1.55rem/1 var(--ks-naslovi); }
+.ks-city-screen .city-factory-unemployment span { color: var(--ks-tih); font-weight: 600; }
 
 .ks-city-screen .city-occupation-banner { display: flex; flex-wrap: wrap; gap: 3px 10px; padding: 5px 10px; }
 .ks-city-screen .dossier-tabs { position: static; margin: 0; padding: 0; border-bottom: 1px solid var(--ks-ivica); }

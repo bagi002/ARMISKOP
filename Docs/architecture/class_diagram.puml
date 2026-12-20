@@ -493,7 +493,7 @@ class ArmyOrgChartNode {
 
 class ArmyNodeCategoryCounts {
   +props: node, nodeKey, incoming
-  +po kategoriji: ima / planirano (ima + na putu), istaknuto kad je naruceno
+  +po kategoriji: ima / planirano (ima + na putu), istaknuto kad je naruceno; brojevi staju u okvir (REQ-SW-1330)
   +poeni kategorije iz node.categoryPoints (REQ-SW-286)
 }
 
@@ -5137,6 +5137,7 @@ package "frontend/procurement" {
     +buildArmyObligations(contracts, currentTurn)
   }
   class ProcurementUi {
+    +formatWeaponStat: male karakteristike i poeni sa decimalama (REQ-SW-1328)
     +formatMoney / formatPercent / formatSignedPercent
     +formatTurn(turn, timeline): "MM/GGGG (za N poteza)", bez broja poteza
     +formatTurnDistance(turn, timeline): za N poteza / ovaj potez / prije N poteza
@@ -7071,7 +7072,9 @@ class CityFactoryDecisions635 <<React>> {
 class CityInfrastructureTab635 <<React>> {
   CityInfrastructurePanel: StatTile + GamePanel "Odluke"
 }
-class CityDeskHeader774 <<React>>
+class CityDeskHeader774 <<React>> {
+  nezaposlenost uz kasu kartice (REQ-SW-1327)
+}
 class CityDeskOverview774 <<React>>
 class CityAssetRegister774 <<React>>
 SimulationCityPage635 --> CityDeskHeader774 : identitet, kasa kartice i povratne veze
@@ -14803,7 +14806,8 @@ class ArmyInventoryFilters794 <<React>> {
 }
 ArmyOverviewView271 --> ArmyOverviewDesk794 : Komandni sto
 ArmyNodeDetailPanel --> ArmyInventoryFilters794 : Komandni sto
-ArmyNodeDetailPanel --> ArmyWeaponStackTable : sažete ili pune kolone
+ArmyNodeDetailPanel --> ArmyWeaponStackTable : sažete kolone uključuju Poeni / kom (REQ-SW-1329)
+ArmyWeaponStackTable --> ProcurementUi : formatWeaponStat, poeni puške sa decimalama (REQ-SW-1328)
 
 class WarRegistryDesk642 <<React>>
 class PeaceNegotiationPanel642 <<React>> {
@@ -14826,13 +14830,38 @@ RegistryRow736 --> ScrollToElement1192
 WarDetailHeader --> WarDeskUi642
 SimulationWarDetailView --> PeaceNegotiationPanel642
 
-class MarketOffersDesk638 <<React>>
-class MarketOfferDetail638 <<React>>
+class MarketOffersDesk638 <<React>> {
+  +DataTable sort = offerTableSort(sort), onSortChange -> nextOfferSortKey (REQ-SW-1326)
+}
+class MarketCategoryFilter1326 <<React>> {
+  prekidaci kategorija sa brojem, prelamanje bez skrola
+}
+class MarketOfferFilters1326 <<React>> {
+  pretraga | Kompanija | Sortiraj | Samo dostupno | Ponisti filtere
+}
+class MarketOfferColumns1326 <<module>> {
+  Artikl | Dostupnost | Napad | Odbrana | Zdravlje | BP | Cijena / kom | Rok
+}
+class WeaponCategoryArt1332 <<React>> {
+  +tri siluete po kategoriji, izbor po id artikla
+}
+class MarketOfferDetail638 <<React>> {
+  +najveća količina narudžbe (REQ-SW-1331)
+}
 class MarketDeskUi638 <<module>> {
   +readOfferFilters()
   +describeMarketOffer()
   +marketContractLink()
+  +offerTableSort(sortKey) / nextOfferSortKey(sortKey, column) / hasOfferFilters()
 }
+class MarketOffersUi1326 <<module>> {
+  +filterAndSortOffers(offers, filters) : kljuc polje_smjer
+  +offerSortOptions(sortKey)
+}
+MarketOffersDesk638 --> MarketCategoryFilter1326
+MarketOffersDesk638 --> MarketOfferFilters1326
+MarketOffersDesk638 --> MarketOfferColumns1326
+MarketOffersDesk638 ..> MarketOffersUi1326
 class MarketArmyContext800 <<module>> {
   +resolveMarketArmy(armies, buyer, requestedArmy)
   +armyMarketLink(simulation, army, returnPath)

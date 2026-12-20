@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import useInvalidFocus from '../../hooks/useInvalidFocus';
-import { MARKET_FORM_LIMITS, validateTenderForm, withoutError } from '../../utils/marketFormValidation';
+import { validateTenderForm, withoutError } from '../../utils/marketFormValidation';
 import { armyCategoryLabels } from '../../utils/simulationArmyDetailsUi';
 import ArmyTargetFields from './ArmyTargetFields';
 import { ErrorState, FormField, GameButton } from '../ui';
@@ -70,8 +70,8 @@ function TenderForm({ armies, buyerStateId, initialArmyId = '', initialCategory 
             {armyCategoryLabels.map((entry) => <option key={entry.value} value={entry.value}>{entry.label}</option>)}
           </select>
         </FormField>
-        <FormField label="Količina" required help={`Od 1 do ${MARKET_FORM_LIMITS.maxQuantity} kom.`} error={errors.quantity}>
-          <input type="number" min="1" max={MARKET_FORM_LIMITS.maxQuantity} step="1" inputMode="numeric" value={form.quantity} onChange={update('quantity')} />
+        <FormField label="Količina" required help="Cijeli broj, najmanje 1 kom." error={errors.quantity}>
+          <input type="number" min="1" step="1" inputMode="numeric" value={form.quantity} onChange={update('quantity')} />
         </FormField>
         <FormField label="Isporuka za najviše (poteza)" help="Opciono, najmanje 1 potez." error={errors.deadlineInTurns}>
           <input type="number" min="1" step="1" inputMode="numeric" value={form.deadlineInTurns} placeholder="npr. 8" onChange={update('deadlineInTurns')} />

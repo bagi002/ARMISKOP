@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import useInvalidFocus from '../../hooks/useInvalidFocus';
 import { createEmptyTerms, toDesiredTerms, toTargetPayload } from '../../utils/contractTermsUi';
-import { MARKET_FORM_LIMITS, validateContractRequest, withoutError } from '../../utils/marketFormValidation';
+import { validateContractRequest, withoutError } from '../../utils/marketFormValidation';
 import { summarizeRequestTerms } from '../../utils/negotiationChangeUi';
 import { categoryLabel, formatInteger, formatLeadTime, formatMoney } from '../../utils/procurementUi';
 import { ErrorState, GameButton } from '../ui';
@@ -35,7 +35,7 @@ function ContractRequestForm({ offer, buyerStateId, armies, initialArmyId = '', 
   const quantity = Number(terms.quantity);
   const capacity = offer.maxOrderQuantity;
   const unitPrice = quantity <= Number(offer.freeStock) ? offer.stockPrice : offer.price;
-  const estimate = Number.isInteger(quantity) && quantity >= 1 && quantity <= MARKET_FORM_LIMITS.maxQuantity && unitPrice != null
+  const estimate = Number.isInteger(quantity) && quantity >= 1 && unitPrice != null
     ? Number(unitPrice) * quantity : null;
   const exceedsCapacity = capacity != null && quantity > Number(capacity);
 

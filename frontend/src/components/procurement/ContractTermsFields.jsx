@@ -11,8 +11,8 @@ function ContractTermsFields({ terms, onChange, timeline, showQuantity = false, 
   return (
     <div className="co-fields procurement-terms-grid">
       {showQuantity ? (
-        <FormField label="Količina" required help={`Od 1 do ${MARKET_FORM_LIMITS.maxQuantity} kom.`} error={errors.quantity}>
-          <input type="number" min={1} max={MARKET_FORM_LIMITS.maxQuantity} step={1} inputMode="numeric" value={terms.quantity ?? ''}
+        <FormField label="Količina" required help="Cijeli broj, najmanje 1 kom." error={errors.quantity}>
+          <input type="number" min={1} step={1} inputMode="numeric" value={terms.quantity ?? ''}
             onChange={(event) => update('quantity', event.target.value)} />
         </FormField>
       ) : null}

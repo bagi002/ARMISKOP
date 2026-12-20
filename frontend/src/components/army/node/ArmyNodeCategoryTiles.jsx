@@ -2,6 +2,7 @@ import ArmyFillBar from '../ArmyFillBar';
 import { buildNodeCategoryTiles } from '../../../utils/armyNodeFormationUi';
 import { ALL_CATEGORIES } from '../../../utils/armyPageViewsUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
+import { formatWeaponStat } from '../../../utils/procurementUi';
 
 function resolveTileTone(tile) {
   if (tile.excess > 0) return 'is-over';
@@ -31,7 +32,7 @@ function ArmyNodeCategoryTiles({ node, formation, activeCategory = null, onSelec
       >
         <span className="army-cat-label">Sve</span>
         <strong>{formatRoundedNumber(node.totalWeaponCount ?? 0)}</strong>
-        <span className="army-cat-meta">{formatRoundedNumber(node.points ?? 0)} p</span>
+        <span className="army-cat-meta">{formatWeaponStat(node.points ?? 0)} p</span>
       </button>
       {tiles.map((tile) => {
         const barWidth = tile.maximum > 0 ? Math.min(100, (tile.count / tile.maximum) * 100) : Math.min(100, tile.share);
@@ -51,7 +52,7 @@ function ArmyNodeCategoryTiles({ node, formation, activeCategory = null, onSelec
               {tile.maximum > 0 ? <small> / {formatRoundedNumber(tile.maximum)}</small> : null}
             </strong>
             <ArmyFillBar ratio={barWidth / 100} label={tile.maximum > 0 ? "Popuna kategorije" : "Udio u poenima"} showLabel={false} />
-            <span className="army-cat-meta">{formatRoundedNumber(tile.points)} p · <em>{resolveTileNote(tile)}</em></span>
+            <span className="army-cat-meta">{formatWeaponStat(tile.points)} p · <em>{resolveTileNote(tile)}</em></span>
           </button>
         );
       })}

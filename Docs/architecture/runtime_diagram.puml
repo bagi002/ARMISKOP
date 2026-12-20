@@ -556,7 +556,7 @@ note right of ArmyWeaponModal: Poeni/kom i ATK/DEF/HP ostaju vidljivi tokom preg
 ArmyWeaponModal -> ArmyDetailsPage: Posle potpisa "Zatvori i osvezi vojsku": fetchSimulationArmyById + osvezen budzet
 ArmyDetailsPage -> ProcApi: fetchContracts({ armyId }) -> panel "Nabavke vojske" (aktivne + zavrsene/otkazane)
 ArmyDetailsPage -> ArmyDetailsPage: buildIncomingByNode: nepredate serije po cvoru (jedinica / default / rucna raspodela po serijama / ravnomerno)
-ArmyDetailsPage --> User: Hover kartice cvora: po kategoriji "ima / planirano" (istaknuto kad je nesto naruceno)
+ArmyDetailsPage --> User: Hover kartice cvora: po kategoriji "ima / planirano" (istaknuto kad je nesto naruceno; brojevi staju u okvir, REQ-SW-1330)
 
 User -> ArmyDetailsPage: Klik na "Prebaci" u redu tabele naoruzanja
 ArmyDetailsPage -> ArmyTransferModal: Otvaranje transfer modala
@@ -1533,7 +1533,7 @@ Router -> Router: Filtriranje i sortiranje bez poziva backend-a; u prikazu Sve o
 User -> Router: Prosirenje kartice -> kompletan sadrzaj, veze i glasovi
 
 == Preimenovanje fabrike i panel fabrika (REQ-SW-155) ==
-User -> Router: Stranica grada -> panel Fabrike (traka sazetka sa nezaposlenoscu grada - REQ-SW-1324, lista fabrika u stalnom redosledu izgradnje)
+User -> Router: Stranica grada -> panel Fabrike (nezaposlenost u zaglavlju i u traci sazetka - REQ-SW-1324, REQ-SW-1327, lista fabrika u stalnom redosledu izgradnje)
 User -> Router: Strelica na kraju reda -> detalji i proizvoljno ulaganje (red ostaje na istom mestu)
 User -> Router: ✎ pored imena -> novo ime -> Sacuvaj (Esc odustaje)
 Router -> Router: Lokalna provera: ime nije prazno i nije zauzeto u gradu
@@ -7273,7 +7273,7 @@ Overview794 --> Player794 : pokazatelji, upozorenja, manjak i registar kategorij
 Player794 -> Overview794 : bira jedinicu ili kategoriju
 Overview794 -> Inventory794 : view=weapons, node ili cat
 Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike
-Inventory794 --> Player794 : kolone i redovi izabranog čvora
+Inventory794 --> Player794 : kolone i redovi izabranog čvora, uključujući Poeni / kom (REQ-SW-1329); poeni puške sa decimalama (REQ-SW-1328)
 Player794 -> Inventory794 : bira red, akciju ili cilj premještanja
 Inventory794 -> Action794 : postojeća radnja sa izabranim tipom
 
@@ -7297,7 +7297,9 @@ participant "Registar ponuda" as Market638
 participant "Pregovor ili tender" as Terms638
 participant "Nabavke vojske" as ArmyContracts638
 Player638 -> Market638 : izabere kupca, poredi ponude i bira artikl
-Market638 --> Player638 : kasa, dostupnost, cijena, rok i sljedeća radnja
+Market638 --> Player638 : kasa, dostupnost, karakteristike, cijena, rok, najveća količina narudžbe (REQ-SW-1331), silueta artikla (tri varijante po kategoriji, REQ-SW-1332) i sljedeća radnja
+Player638 -> Market638 : kategorija (prekidač) ili klik na zaglavlje kolone (REQ-SW-1326)
+Market638 --> Player638 : ?category= / ?sort=polje_smjer; drugi klik okreće smjer, "Sortiraj" prati isto
 Player638 -> Market638 : promijeni kupca
 Market638 --> Player638 : sklanja prethodnu kasu i radnje dok se novi kupac učitava
 Market638 -> Terms638 : odabrani artikl i važeći kupac

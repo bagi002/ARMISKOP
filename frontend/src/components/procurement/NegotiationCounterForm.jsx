@@ -8,7 +8,7 @@ import ProcurementNotice from './ProcurementNotice';
 
 const MAX_ROUNDS = 3;
 const COUNTER_HELP = {
-  quantity: ` · od 1 do ${LIMITS.maxQuantity} kom`,
+  quantity: ' · cijeli broj, najmanje 1 kom',
   advanceShare: ` · od 0 do ${LIMITS.maxAdvancePercent} %`,
   requestedDiscount: ` · od 0 do ${LIMITS.maxDiscountPercent} %`
 };
@@ -30,7 +30,7 @@ function CounterValueField({ parameter, value, onChange, timeline, ...fieldProps
     );
   }
   const limits = {
-    quantity: { min: 1, max: LIMITS.maxQuantity, step: 1 },
+    quantity: { min: 1, step: 1 },
     advanceShare: { min: 0, max: 100, step: 5 },
     requestedDiscount: { min: 0, max: 20, step: 0.5 }
   }[parameter];
