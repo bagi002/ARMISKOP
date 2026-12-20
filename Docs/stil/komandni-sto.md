@@ -230,7 +230,7 @@ vrijednosti. Tabela razlikuje nulu, nedostupan podatak i praznu seriju.
 
 Arhiva na lijevoj ploči nosi pretragu, filtere, broj rezultata i otvoreno izdanje.
 Desno su komande prelaza između izdanja i novinski papir koji se pomjera nezavisno od arhive.
-Novinski list ima lijevo poravnato zaglavlje u lokalnom Source Serif 4 i zaseban datum izdanja. Traka pokazatelja
+Novinski list ima lijevo poravnato zaglavlje i zaseban datum izdanja. Zaglavlje, naslovi i članci koriste lokalni Newsreader. Traka pokazatelja
 i rubrike koriste Source Sans 3. Naslovna vijest ima najveći slog i prostor za bitne činjenice. Ostale vijesti
 su ispod nje, a kratke vijesti se otvaraju u bočnoj koloni. Na užem papiru kolone se slažu jedna ispod druge.
 Topli ton i blago potamnjeli rubovi daju papiru izgled starog izdanja. Mastilo zadržava kontrast u obje palete. Tastatura prelazi direktno u čitač i nazad u arhivu.

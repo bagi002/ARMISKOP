@@ -64,7 +64,7 @@
 .paper-lead-body::first-letter {
   float: left;
   margin: 0.07em 0.12em 0 0;
-  font: 700 2.7em/0.8 var(--paper-font-display);
+  font: 700 2.7em/0.8 var(--paper-font);
   color: var(--paper-accent);
 }
 
@@ -131,7 +131,7 @@
 .paper :is(.paper-sidebar-title, .paper-section-title) {
   padding-bottom: 0.35rem;
   border-bottom: 3px double var(--paper-rule);
-  font: 700 1.2rem/1.15 var(--paper-font-display);
+  font: 700 1.2rem/1.15 var(--paper-font);
 }
 
 .paper .paper-briefs { display: grid; margin: 0; padding: 0; list-style: none; }
@@ -155,7 +155,7 @@
 }
 .paper-brief details[open] summary::after { content: '−'; }
 .paper-brief summary .paper-kicker { margin: 0; grid-column: 1 / -1; }
-.paper-brief-title { font: 600 1.08rem/1.24 var(--paper-font-display); text-wrap: pretty; }
+.paper-brief-title { font: 600 1.08rem/1.24 var(--paper-font); text-wrap: pretty; }
 .paper-brief summary:hover .paper-brief-title { text-decoration: underline; text-underline-offset: 0.15em; }
 .paper-brief details[open] { padding-bottom: 0.75rem; }
 

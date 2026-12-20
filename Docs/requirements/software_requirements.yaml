@@ -17433,6 +17433,7 @@
     i svoje --paper-* boje. Fontovi Source Serif 4 (naslovi Atlasa) i Source Sans 3 (naslovi Štaba, kontrole, tekst,
     brojevi i natpisi mape) su neizmijenjeni WOFF2 fajlovi u frontend/src/assets/fonts sa OFL licencama. Igra ne
     traži nijedan font sa interneta, a fontovi imaju slova č, ć, š, ž i đ. Brojevi koriste tabularne cifre.
+    Novinski list koristi lokalni Newsreader u latiničnim podskupovima sa OFL licencom (#771).
 
 - id: REQ-SW-952
   name: Zajedničke kontrole, tabele i stanja prikaza u Atlasu i Štabu
@@ -18963,6 +18964,7 @@
     Filteri i izričito izdanje ostaju u adresi po REQ-SW-1081 i REQ-SW-1196. Pamti se primjenjiva
     automatska selekcija pri povratku pregledačem. Središte i prozor po završetku poteza otvaraju tačno izdanje.
     Arhiva i prozor poslije poteza dijele novinski slog, papir i raspored koji zavisi od širine čitača (#759).
+    Masthead, naslovi i tekst vijesti koriste Newsreader, dok oznake i komande zadržavaju Source Sans 3 (#771).
 
 - id: REQ-SW-1309
   name: Početni meni, nova igra, biblioteka i čekaonica na Komandnom stolu

@@ -4299,6 +4299,7 @@ ChronicleDesk1308 --> ChronicleReader1308 : izdanje i redoslijed
 component "Zajednički novinski list
 (naslovna vijest, rubrike, kratke vijesti)" as ChroniclePaper759
 ChronicleReader1308 --> ChroniclePaper759 : arhivsko izdanje
+ChroniclePaper759 --> Fonts951 : lokalni Newsreader za naslove i prozu (#771)
 ChroniclePaper759 --> ChronicleAtlas1081 : javni članci i pregled tema
 
 ' REQ-SW-1309: ulaz u igru (#640)
