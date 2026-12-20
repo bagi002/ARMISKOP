@@ -4,11 +4,12 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 
 // Fokus menija pauze (REQ-SW-1092): Tab ostaje u meniju i njegovim podekranima, a poslije zatvaranja fokus se vraća
 // elementu koji je pauzu otvorio (dugme Pauza, stavka trake ili stranica), odnosno sadržaju partije ako ga više nema.
-function usePauseFocus() {
+function usePauseFocus(opener) {
   const panelRef = useRef(null);
 
   useEffect(() => {
-    const opener = document.activeElement;
+    const origin = opener ?? document.activeElement;
+    const openedPanel = panelRef.current;
     function onKeyDown(event) {
       const panel = panelRef.current;
       if (event.key !== 'Tab' || !panel) return;
@@ -28,10 +29,11 @@ function usePauseFocus() {
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      const target = opener?.isConnected && opener !== document.body ? opener : document.getElementById('gs-content');
+      if (openedPanel?.isConnected) return;
+      const target = origin?.isConnected && origin !== document.body ? origin : document.getElementById('gs-content');
       target?.focus?.({ preventScroll: true });
     };
-  }, []);
+  }, [opener]);
 
   return panelRef;
 }

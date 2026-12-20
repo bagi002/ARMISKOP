@@ -26,7 +26,7 @@ function useShellKeyboard(simulationId, { isPaused, onPause, ownedStates = [], n
   useEffect(() => {
     if (isPaused) return undefined;
     function handleKeyDown(event) {
-      if (event.defaultPrevented || event.target?.closest?.(GAME_DRAWER_SELECTOR)) return;
+      if (event.repeat || event.defaultPrevented || event.target?.closest?.(GAME_DRAWER_SELECTOR)) return;
       const allowed = shouldHandleShellKey({
         isEditable: isTypingEvent(event),
         hasOpenDialog: Boolean(document.querySelector(MODAL_DIALOG_SELECTOR)),
@@ -38,7 +38,6 @@ function useShellKeyboard(simulationId, { isPaused, onPause, ownedStates = [], n
         onPause();
         return;
       }
-      if (event.repeat) return;
       const item = resolveShortcutNavItem(resolveCharacterShortcut(event, shortcutMode), navProfile);
       if (!item) return;
       event.preventDefault();

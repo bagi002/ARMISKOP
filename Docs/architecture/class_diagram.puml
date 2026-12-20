@@ -14756,4 +14756,13 @@ MenuScenarioMap1309 --> MapPreview578 : zahtjev za šablon / raspored
 LobbyJoinPanel1309 --> PartyEntryUi962 : direktna adresa partije
 PartyEntryFrame962 --> LobbyJoinPanel1309 : uputstvo za ulazak
 
+' REQ-SW-1310: odabir prikaza koraka i fokus pauze
+class TutorialPresentation1310 <<module>> {
+  +resolveTutorialPresentation(step, shellDesk, moduleView)
+  +findTutorialTarget(step)
+}
+TutorialHost682 --> TutorialPresentation1310
+UseTutorialController683 --> TutorialPresentation1310 : uskladi poslije promjene putanje
+PauseMenu572 --> UsePauseFocus490 : sačuvani otvarač
+
 @enduml
