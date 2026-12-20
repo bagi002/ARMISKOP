@@ -2379,7 +2379,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.7.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.8.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
@@ -2559,6 +2559,8 @@ Detalji otvara modal akcija i grupa (REQ-SW-656, REQ-SW-660, REQ-SW-663).
 Dolazni predlozi sporazuma i ujedinjenja iskaču na Sredistu kao dosije
 (REQ-SW-661); depese/pisma i dalje preko ladice depesa. U januaru svake 2.
 godine igrac-clanica dobija depesu da predlozi uslove ka KF (REQ-SW-662).
+Depesa pokazuje koliko KF sada prihvata (najveci korak smanjenja doprinosa i sta KF tada daje, istom odlukom
+kao stvarni zahtjev) i unaprijed upisuje taj doprinos; veci zahtjev KF cesto racuna kao odbijanje (REQ-SW-1312).
 AI KF odgovara u sljedecem potezu, igrac ili GM do isteka roka; odgovor stize
 kao depesa, a stanje predloga je na Odnosima u „Obaveze ka konfederaciji“
 (REQ-SW-664).

@@ -8,9 +8,9 @@
 .un-archive-toolbar {
   display: grid;
   gap: 0.6rem;
-  border: 1px solid rgb(var(--un-line-rgb) / 0.35);
+  border: 1px solid color-mix(in srgb, var(--un-line-color) 35%, transparent);
   border-radius: 0.7rem;
-  background: rgb(var(--un-surface-rgb) / 0.45);
+  background: color-mix(in srgb, var(--un-surface-color) 45%, transparent);
   padding: 0.6rem;
 }
 
@@ -25,9 +25,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  border: 1px solid rgb(var(--un-line-rgb) / 0.4);
+  border: 1px solid color-mix(in srgb, var(--un-line-color) 40%, transparent);
   border-radius: 999px;
-  background: rgb(var(--un-surface-rgb) / 0.6);
+  background: color-mix(in srgb, var(--un-surface-color) 60%, transparent);
   color: var(--ui-dim);
   padding: 0.3rem 0.7rem;
   font-size: 0.82rem;

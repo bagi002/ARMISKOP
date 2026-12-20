@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { React, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
+import { React, assertSameNode, click, findButton, holdFetch, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
 import { resolveUnDispatchReturn } from '../../frontend/src/utils/unDeskUi.js';
 
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
 const Page = load('pages/SimulationUnPage.jsx').default;
 const Shell = load('components/shell/GameShell.jsx').default;
+const useShellSimulation = load('hooks/useShellSimulation.js').default;
+const useSimulationUnActions = load('hooks/useSimulationUnActions.js').default;
+const { buildUnDispatches } = load('utils/unDeskUi.js');
 const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
 const { Routes, Route } = requireFrontend('react-router-dom');
 const h = React.createElement;
@@ -73,7 +76,7 @@ test('UN prvo prikazuje neprijavljeni glas i čuva dosije sa predatim glasom', a
   const { view, writes } = await open(t, `${root}/un`);
   const { container } = view;
   assert.match(container.querySelector('.ks-un-dossier').textContent, /#43 · Čeka odgovor/);
-  assert.equal(container.querySelector('[data-resolution="45"]'), null);
+  assertSameNode(container.querySelector('[data-resolution="45"]'), null);
   await click(findButton(container.querySelector('.un-ballot'), 'ZA'));
   assert.deepEqual(writes, [{ pathname: `${root}/un/resolutions/43/votes`, body: { voterStateId: 1, vote: 'yes' } }]);
   assert.match(container.querySelector('.ks-un-dossier').textContent, /Glas je upisan/);
@@ -85,7 +88,7 @@ test('zatvaranje glasanjem otvara rezultat iste rezolucije i uklanja komande', a
   const { view } = await open(t, `${root}/un?tab=resolutions&section=votes&resolution=43`, { settle: true });
   await click(findButton(view.container.querySelector('.un-ballot'), 'ZA'));
   assert.match(view.container.querySelector('.ks-un-dossier').textContent, /#43 · Čeka odgovor.*Na snazi.*ZA 2/);
-  assert.equal(view.container.querySelector('.un-ballot'), null);
+  assertSameNode(view.container.querySelector('.un-ballot'), null);
   assert.equal(view.container.querySelector('[data-resolution="43"]').getAttribute('aria-pressed'), 'true');
 });
 
@@ -93,10 +96,10 @@ test('posmatrač vidi rezultat bez glasa, arhiva i važeće odluke su odvojene',
   const { view } = await open(t, `${root}/un`, { player: 3 });
   const { container } = view;
   assert.match(container.querySelector('.ks-un-dossier').textContent, /Posmatraš glasanje/);
-  assert.equal(container.querySelector('.un-ballot'), null);
+  assertSameNode(container.querySelector('.un-ballot'), null);
   await click(findButton(container, 'Arhiva'));
   assert.match(container.querySelector('.ks-un-dossier').textContent, /Završena odluka.*Odbijena/);
-  assert.equal(container.querySelector('[data-resolution="45"]'), null);
+  assertSameNode(container.querySelector('[data-resolution="45"]'), null);
   await click(findButton(container, 'Na snazi'));
   assert.match(container.querySelector('.ks-un-dossier').textContent, /Važeća odluka/);
 });
@@ -109,7 +112,7 @@ test('depeša otvara tačan dosije, a povratak ponovo otvara ladicu na istom fil
   assert.ok(drawer());
   const link = findButton(drawer(), 'Čeka odgovor');
   assert.ok(link);
-  assert.equal(findButton(drawer(), 'Već glasano'), null);
+  assertSameNode(findButton(drawer(), 'Već glasano'), null);
   await click(link);
   assert.equal(view.location.pathname, `${root}/un`);
   assert.match(view.container.querySelector('.ks-un-dossier').textContent, /#43 · Čeka odgovor/);
@@ -120,6 +123,40 @@ test('depeša otvara tačan dosije, a povratak ponovo otvara ladicu na istom fil
   assert.equal(resolveUnDispatchReturn(new URLSearchParams({ from: '/simulations/9/cities?unDepese=1' }), 8), null);
 });
 
+test('potvrda glasa ostaje u HUD-u kad naknadno stigne stari odgovor', async (t) => {
+  const fetch = globalThis.fetch;
+  const dispatchEvent = globalThis.dispatchEvent;
+  globalThis.dispatchEvent = (event) => document.dispatchEvent(event);
+  const answer = holdFetch();
+  const snapshot = (votes) => ({ id: 8, turnNumber: 7, unOrganization: {
+    memberStates, resolutions: [resolution(43, 'Čeka odgovor', { votes })]
+  } });
+
+  function VoteAndDispatchCount() {
+    const { simulation } = useShellSimulation(8);
+    const actions = useSimulationUnActions(8, () => {});
+    const count = buildUnDispatches(simulation?.unOrganization, (id) => id === 1).length;
+    return h('div', null,
+      h('button', { onClick: () => actions.voteResolution(43, 1, 'yes') }, 'ZA'),
+      h('output', null, count)
+    );
+  }
+
+  const view = await mount(h(VoteAndDispatchCount));
+  t.after(async () => {
+    await view.unmount();
+    globalThis.fetch = fetch;
+    globalThis.dispatchEvent = dispatchEvent;
+  });
+  const count = () => view.container.querySelector('output').textContent;
+
+  await click(findButton(view.container, 'ZA'));
+  await answer('POST', `${root}/un/resolutions/43/votes`, { data: snapshot([{ voterStateId: 1, vote: 'yes' }]) });
+  assert.equal(count(), '0');
+  await answer('GET', root, { data: snapshot([]) });
+  assert.equal(count(), '0');
+});
+
 test('prazan UN zadržava pristup Trezoru i Nadzoru', async (t) => {
   const { view } = await open(t, `${root}/un`, { resolutions: [] });
   const { container } = view;
@@ -128,4 +165,20 @@ test('prazan UN zadržava pristup Trezoru i Nadzoru', async (t) => {
   assert.match(container.textContent, /Finansije organizacije.*2\.340 EUR/);
   await click(findButton(container, 'Nadzor'));
   assert.match(container.textContent, /Sprovođenje rezolucija/);
+});
+
+test('stara adresa Pregleda ima odvojene ploče i vodi na tačno glasanje', async (t) => {
+  const { view } = await open(t, `${root}/un?tab=overview`, { shell: true });
+  const { container } = view;
+  const attention = container.querySelector('.ks-un-attention-scroll');
+  const summary = container.querySelector('.ks-un-overview-summary');
+  assert.match(attention.textContent, /Čeka odgovor/);
+  assert.match(summary.textContent, /Trezor.*Članice.*Najnovije/);
+  assert.equal(attention.getAttribute('tabindex'), '0');
+  assert.equal(summary.getAttribute('tabindex'), '0');
+  await click(attention.querySelector('button'));
+  const params = new URLSearchParams(view.location.search);
+  assert.equal(params.get('tab'), 'resolutions');
+  assert.equal(params.get('resolution'), '43');
+  assert.match(container.querySelector('.ks-un-dossier').textContent, /#43 · Čeka odgovor/);
 });

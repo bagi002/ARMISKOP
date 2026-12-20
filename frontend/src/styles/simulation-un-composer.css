@@ -20,10 +20,10 @@
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
-  border: 1px solid rgb(var(--un-line-rgb) / 0.32);
-  border-left: 3px solid rgb(var(--un-line-rgb) / 0.55);
+  border: 1px solid color-mix(in srgb, var(--un-line-color) 32%, transparent);
+  border-left: 3px solid color-mix(in srgb, var(--un-line-color) 55%, transparent);
   border-radius: 0 0.5rem 0.5rem 0;
-  background: rgb(var(--un-surface-rgb) / 0.45);
+  background: color-mix(in srgb, var(--un-surface-color) 45%, transparent);
   padding: 0.35rem 0.55rem;
   font-size: 0.86rem;
 }
@@ -37,9 +37,9 @@
 }
 
 .un-rule-kind {
-  border: 1px solid rgb(var(--un-line-rgb) / 0.45);
+  border: 1px solid color-mix(in srgb, var(--un-line-color) 45%, transparent);
   border-radius: 999px;
-  background: rgb(var(--un-tint-rgb) / 0.28);
+  background: color-mix(in srgb, var(--un-tint-color) 28%, transparent);
   color: var(--ui-dim);
   padding: 0.08rem 0.45rem;
   font-size: 0.68rem;
@@ -104,9 +104,9 @@
 }
 
 .un-state-chip {
-  border: 1px solid rgb(var(--un-line-rgb) / 0.45);
+  border: 1px solid color-mix(in srgb, var(--un-line-color) 45%, transparent);
   border-radius: 999px;
-  background: rgb(var(--un-surface-rgb) / 0.5);
+  background: color-mix(in srgb, var(--un-surface-color) 50%, transparent);
   color: var(--ui-dim);
   padding: 0.25rem 0.65rem;
   font: inherit;
@@ -117,19 +117,19 @@
 
 .un-state-chip:hover {
   color: var(--ui-ink);
-  border-color: rgb(var(--un-accent-rgb) / 0.6);
+  border-color: color-mix(in srgb, var(--un-accent-color) 60%, transparent);
 }
 
 .un-state-chip.is-selected {
-  border-color: rgb(var(--un-accent-rgb) / 0.8);
-  background: rgb(var(--un-accent-deep-rgb) / 0.38);
+  border-color: color-mix(in srgb, var(--un-accent-color) 80%, transparent);
+  background: color-mix(in srgb, var(--un-accent-deep-color) 38%, transparent);
   color: var(--ui-ink);
 }
 
 .un-segmented {
   display: inline-flex;
   width: fit-content;
-  border: 1px solid rgb(var(--un-line-rgb) / 0.45);
+  border: 1px solid color-mix(in srgb, var(--un-line-color) 45%, transparent);
   border-radius: 0.55rem;
   overflow: hidden;
 }
@@ -145,11 +145,11 @@
 }
 
 .un-segment + .un-segment {
-  border-left: 1px solid rgb(var(--un-line-rgb) / 0.45);
+  border-left: 1px solid color-mix(in srgb, var(--un-line-color) 45%, transparent);
 }
 
 .un-segment.is-active {
-  background: rgb(var(--un-accent-deep-rgb) / 0.42);
+  background: color-mix(in srgb, var(--un-accent-deep-color) 42%, transparent);
   color: var(--ui-ink);
   font-weight: 600;
 }

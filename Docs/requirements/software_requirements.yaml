@@ -7056,9 +7056,12 @@
     Glavna mapa simulacije se crta Canvas 2D rendererom
     (createCanvasMapRenderer) koji ispunjava interfejs MapRenderer: setScene,
     setCamera, resize, render, pick i destroy. Kamera je centar i razmjera
-    (piksela po jedinici mape) uz devicePixelRatio; zum tockicem oko kursora
+    (logičkih piksela po jedinici mape). Raster platna prati stvarnu veličinu
+    prikaza i gustinu piksela ekrana pri promjeni veličine ili CSS uvećanja (#764);
+    zum tockicem oko kursora
     (faktor 1,15), dugmad +, - i prikazi sve, pomjeranje prevlacenjem i zum
-    od cijele mape do 14x. Crta se samo kada se promijeni kamera, scena ili
+    od cijele mape do 14x. Klik, povlačenje, okvir izbora i točkić koriste koordinate platna
+    i kad je ekran uvećan preko CSS-a (#745). Crta se samo kada se promijeni kamera, scena ili
     isticanje (requestAnimationFrame). Zamjena renderera (npr. WebGL) ne
     mijenja ostatak koda. Mali uredjivaci (raspored drzava, mirovne mape,
     postavljanje bitke, podjela konfederacije) ostaju na SVG-u i dijele isti
@@ -7322,7 +7325,11 @@
   description: >
     Odgovor mape ima jedinice (buildVisibleMapUnits; za sada svi vide sve) sa
     poljima NATO oznake, ljudima, vojnicima, popunjenoscu, celijom,
-    naredjenjem sa putanjom, brzinom i angazovanjem. Mapa crta oznake u boji
+    naredjenjem sa putanjom, brzinom i angazovanjem.
+    Issue #619: ljudi, vojnici i popunjenost formacije racunaju se iz indeksa
+    "formacija -> jedinice ispod" (indexUnitsByAncestor) koji svaka jedinica
+    gradi jednim prolazom kroz pretke, pa vrijeme odgovora mape i naredjenja
+    raste linearno sa brojem grupa (1000 grupa ispod jedne milisekunde). Mapa crta oznake u boji
     drzave (vise jedinica u celiji se rasporedi oko centra) i grupise ih po
     nivou zuma.     Klik na oznaku bira jedinicu ili formaciju (pogodak prati istu podlogu
     oznake kao crtanje, ne mali fiksni okvir), Shift + prevlacenje bira
@@ -7332,6 +7339,7 @@
     "Rebaziraj ovdje" (REQ-SW-540), a grad ima prednost nad oznakom. Dok
     traje izbor cilja Garnizon ili Premjesti u bazu, klik na oznaku jedinice
     u gradu racuna se kao klik na taj grad (grad ima prednost nad oznakom).
+    Običan klik bira oznaku iznad grada i kada je avijacija već izabrana (#745).
     Panel izabrane jedinice pokazuje oznaku, naziv, tip, vojnike i ljude,
     popunjenost, naredjenje sa brojem poteza do cilja i dugmad naredjenja;
     dugme zapocinje izbor cilja klikom na mapi. Putanja izabranih jedinica
@@ -18446,7 +18454,7 @@
   refines: REQ-002
   description: >
     Issue #565. Dopuna REQ-SW-959 i REQ-SW-1132. Svako pomjeranje ekrana do elementa koje pokreće kod (cilj tutorijala,
-    knjiga prihoda i rashoda, istaknuti grad u spisku gradova) ide kroz scrollToElement. Kada je smanjeno kretanje
+    knjiga prihoda i rashoda, izabrani zapisi registara Svijeta, vojski, ratova i Hronike) ide kroz scrollToElement. Kada je smanjeno kretanje
     uključeno u sistemu (prefers-reduced-motion), ekran odmah prelazi na isti krajnji položaj; inače je pomjeranje glatko. Fokus se pri tome ne mijenja.
 
 - id: REQ-SW-1133
@@ -18596,7 +18604,8 @@
   refines: REQ-002
   description: >
     Issue #641. Za svaku cjelinu postupak u Docs/stil/provjere-izdanja.md određuje izvršioca provjere,
-    zajedničku komandu UI testova i zapis na GitHub tiketu. Zapis sadrži izdanje, commit, tačan opseg i poređenje
+    zajedničku komandu UI testova i zapis na GitHub tiketu. Zajednički paket uključuje provjere konkretnih tokova
+    migriranih cjelina i radi u istom Node.js okruženju kao CI (#738). Zapis sadrži izdanje, commit, tačan opseg i poređenje
     glavne radnje nad istom partijom i podacima, uključujući popunjeno, prazno i grešku gdje su primjenjivi.
     Provjera na 1920 × 1080 uz zoom 100% pokriva obje palete, tastaturu i dostupnost radnje u prvom prikazu.
     Zajednički ulaz provjerava SP, obični MP i postojeću GM partiju; navigacija zadržava stare adrese, prečice i
@@ -18641,7 +18650,8 @@
     adresi nije izabrana država, prvo se prikazuje država iz HUD-a kad je dostupna. Karta koristi zvanične
     granice, zasebnu boju polazne države i skalu od -100 do +100. Negativne vrijednosti prelaze u izraženiju
     crvenu, pozitivne u izraženiju zelenu, a nula je neutralna. Spisak uz kartu navodi tačnu vrijednost
-    i zadržava države bez zasebne teritorije. Spisak je dostupan kad nema mape ili ona nije učitana.
+    i zadržava države bez zasebne teritorije. Izbor mišem ističe granicu države bojom izbora, a fokus
+    tastature prati oblik države (#754). Spisak je dostupan kad nema mape ili ona nije učitana.
     Stara adresa matrice otvara kartu sa istim izborom. Povratak iz dosijea zadržava državu. Važeći javni
     sporazumi između drugih država imaju zasebnu karticu, uz postojeći opseg u GM prikazu.
     Pregled je samo za čitanje. Ponude i njihove radnje pripadaju Odnosima odgovarajuće države. Stare
@@ -18715,6 +18725,7 @@
     jezera i čitljive oznake naselja, a magla zaklanja sadržaj izvan vidokruga. Bez teritorije se kadar prilagođava
     cijeloj mapi uz istu vidljivost. Dugme Mapa otvara puni prikaz. Ispod mape je pregled izdanja Hronike sa
     istaknutom glavnom viješću, kraćim naslovima i vezom na tačno izdanje.
+    Učitavanje i greška Središta zadržavaju okvir i boje Komandnog stola (#739).
     Za 1920 × 1080 pri 100% i 1366 × 768 ploča prikazuje prvu odluku, rok, poznatu posljedicu i radnju u prvom
     prikazu. Ostali redovi se pomjeraju unutar ploče. Odgovori su ispred informacija, sa najbližim rokom na vrhu.
     Rok ovog ili sljedećeg poteza dodatno je označen tekstom. Nepoznat rok se navodi kao nenaveden.
@@ -18852,6 +18863,7 @@
     Issue #636. Glavna mapa na Komandnom stolu ima zasebnu komandu izbora sloja, postavke prikaza, pretragu,
     jedinice, radnje i legendu. Platno zadržava veličinu kada se otvori inspektor. U istom desnom inspektoru
     prikazuje se pretraga, gradnja baze, izabrana jedinica ili izabrana država ili grad, po postojećem prioritetu.
+    Prazan prostor inspektora i tekstualne upute propuštaju pokazivač do platna (#745).
     Legenda i zum dostupni su s otvorenim i zatvorenim inspektorom. Pri poređenju na 1920 × 1080 i 100% koristi
     se ista kamera, sloj i predmet, te se mjeri površina platna i dijelovi koje prekrivaju komande i paneli.
     Povratak iz grada, države, rasporeda vojske ili bitke koristi postojeći format povratne adrese i posljednju
@@ -18867,7 +18879,7 @@
     Issue #637. Registar razlikuje opseg Moje i Sve, izabranu vojsku, stanje sastava i pravo pristupa.
     Tuđa vojska je samo za pregled u SP-u i običnom MP-u; vojske tuđih vlada u egzilu ne pojavljuju se
     u tim režimima kao ni same tuđe vlade u egzilu (Issue #621). Vlasnik i GM zadržavaju postojeći
-    opseg rada. Filter, sortiranje i izbor registra ostaju u adresi i vraćaju se po povratku.
+    opseg rada. Filter, sortiranje i izbor registra ostaju u adresi i vraćaju se po povratku, uz fokus na izabranoj vojsci kada nema aktivne kontrole.
     Detalj otvorive vojske pokazuje pripadnost, stanje, postojeće radnje i razlog kada radnja ili odabrani
     čvor nije dostupan. Raspored i inventar dijele putanju izabrane jedinice, a prikaz se može proširiti
     za širok dijagram. Važeći čvor, filter inventara i put povratka ostaju pri prelasku kartica.
@@ -18882,7 +18894,8 @@
     mirovnim pregovorima i arhivom. Detalj rata razdvaja aktivne i završene bitke, pregovore i potpisane
     dokumente. Pregovor pokazuje tekuće uslove, ko odgovara, rok i postojeće radnje prije istorije rundi.
     U bitki su dostupne odluke strane uz odnos snaga. Završen rat i bitka otvaraju dokument za čitanje.
-    Adresa nosi izabrani rat, bitku, pregovor ili potpisani sporazum i odgovarajući prikaz. Ulaz s mape čuva
+    Adresa nosi izabrani rat, bitku, pregovor ili potpisani sporazum i odgovarajući prikaz. Pri povratku u registar
+    izabrani rat dobija fokus kada nema aktivne kontrole. Ulaz s mape čuva
     selekciju i kameru. Svaka aktivna bitka vojske ima direktan ulaz i povratak u odabrani čvor ili opseg
     registra. Vidljivost, dozvole i potvrde koriste postojeća pravila REQ-SW-609, REQ-SW-610 i REQ-SW-627.
 
@@ -18907,7 +18920,7 @@
     Issue #639. Svijet ima zasebne registre država, gradova, univerziteta i inženjera. Registar ima jasno
     vidljiv opseg i filtere, nezavisno pomjeranje velike liste i panel izabranog zapisa. Prazan rezultat
     nudi izlaz iz filtera. Duboka adresa nosi izbor, filter i sortiranje. Povratak iz povezanog detalja
-    vraća spisak, izbor i položaj izabranog reda. Stare adrese države, grada i univerziteta i ulazi s mape
+    vraća spisak, izbor i položaj izabranog reda. Ako je fokus izgubljen pri povratku, vraća se na taj red. Stare adrese države, grada i univerziteta i ulazi s mape
     rade poslije osvježavanja, uz postojeću vidljivost egzila i dozvole vlasnika, konfederacije, GM-a
     i posmatrača. Javni zapis pruža dozvoljen pregled; privatni grad i fabrika otvaraju se po postojećim
     pravima. Kompanije i fabrike, UN, Statistika i Hronika ostaju u postojećoj navigaciji.
@@ -18921,8 +18934,13 @@
     članica ispred već predatih glasova i pregleda za posmatrača. Registar razdvaja glasanja, rezolucije na
     snazi i arhivu. Dosije prikazuje status, datum, postojeći uslov zaključivanja, rezultat i ovlašćenu radnju
     ili razlog nedostupnosti. Predat glas i ishod se prikazuju na istoj rezoluciji. Depeša nosi ID rezolucije
-    i povratak u izvorni ekran i ladicu. Trezor, Nadzor, Skupština, stari URL-ovi, članstvo, prava, potvrde i
+    i povratak u izvorni ekran i ladicu. Potvrda radnje ili novog poteza zamjenjuje čitanje HUD-a u letu, tako da
+    zakašnjeli odgovor ne može vratiti riješenu depešu (#743). Trezor, Nadzor, Skupština, stari URL-ovi, članstvo, prava, potvrde i
     pravila prebrojavanja zadržavaju postojeće ponašanje.
+    Dorada #755 zadržava naslov i kartice UN-a unutar visine okvira partije. Pregled ima zaseban red
+    odluka i pregled trezora, članica i događaja, sa nezavisnim pomjeranjem. Skupština i Trezor zadržavaju
+    lokalne kartice vidljivim dok se pomjera sadržaj radne cjeline. Obje palete Komandnog stola koriste
+    iste tokene kao ostatak igre.
 
 - id: REQ-SW-1307
   name: Statistika i poređenje serija na Komandnom stolu
@@ -18955,7 +18973,9 @@
     Issue #640. Početni meni prikazuje početnu kartu scenarija iz kataloga. Nastavak prikazuje partiju i igrača
     kad je poznat. Nova igra odvaja Samostalnu i Mrežnu igru, izbor scenarija i država te brifing. GM partije
     ostaju dostupne za učitavanje iz Biblioteke, a stvaranje GM partija prati postojeća ograničenja.
-    Biblioteka ima registar s pretragom i pregled u kojem su mapa, uloga i radnja nastavka. Čekaonica razdvaja
+    Biblioteka drži pretragu i spisak na lijevoj ploči. Desno su stalno zaglavlje s nazivom izabrane partije i nastavkom,
+    velika početna karta scenarija te podaci o ulozi i potezu. Kad se podaci partije još učitavaju, ulaz u istom stilu
+    prikazuje trenutnu fazu, a pri grešci ostavlja ponovni pokušaj i povratak u Biblioteku (#739). Čekaonica razdvaja
     prisustvo igrača i uputstvo za direktni LAN ulaz. Prekid veze i ponovno spajanje koriste postojeću provjeru
     prisustva. Pravila iz REQ-SW-959, REQ-SW-960, REQ-SW-961, REQ-SW-962 i REQ-SW-1188 i dalje važe.
 
@@ -18970,3 +18990,34 @@
     navigaciju te ciljeve migriranih i postojećih ekrana. Korak bez dostupnog cilja daje zamjensko
     objašnjenje i radnje Nazad, Dalje i Preskoči. Ponuda pri prvom ulasku i status preskakanja važe za
     istu partiju po REQ-SW-682. Prečice i pravila napredovanja poteza ostaju prema izabranom načinu igre.
+
+- id: REQ-SW-1311
+  name: Narod sa pregledom stanovništva i obrazovanja na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #746. U kartici Država → Narod četiri pokazatelja ostaju iznad dvije ploče. Stanovništvo prikazuje
+    zaposlenost, slobodna radna mjesta, glavni grad i nacionalni sastav. Obrazovanje ističe rizik odliva,
+    izbor dostupnog grada i ulaz u njegove univerzitete, uz izvještaj o inženjerima, znanju i istoriji.
+    Zaglavlja, izbor grada i radnje ostaju vidljivi na 1920 × 1080 i 1366 × 768. Sadržaj ploča se pomjera
+    nezavisno. Povratak iz univerziteta čuva izabrani grad, uključujući početni izbor. Stari URL-ovi
+    people i education, ovlašćenja i plaćanje gradova konfederacije ostaju dostupni.
+
+- id: REQ-SW-1312
+  name: Pregled ponude KF u predlogu igrača-članice
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #697. Igrač-članica (npr. lojalna NR Srbija) nije znala koliko KF realno daje, pa je tražila
+    više od jednog koraka po pregovoru (REQ-SW-744), a KF je zbog pravila "manje od pola traženog je
+    odbijanje" (REQ-SW-833) svaki takav zahtjev odbijao, dok AI republike traže po 3-5 p.p. (REQ-SW-851)
+    i dobijaju. Pravila odluke se ne mijenjaju i ostaju ista za AI i igrača. Pri otvaranju depeše
+    "Predloži uslove" (confederation_rights_propose) backend istom odlukom KF (decideRightsDemand sa
+    ulazom loadRightsDemandInput, parametrima foreign.consent KF i odnosom KF-članica) proba smanjenje
+    doprinosa od 8 do 1 p.p., bez novih prava, i u payload upisuje offerPreview { maxCut, askPercent,
+    offeredPercent, reason }: najveći prihvaćen korak, traženi doprinos i doprinos koji KF tada daje.
+    Forma predloga prikazuje trenutni doprinos, "KF sada prihvata smanjenje doprinosa do N p.p.: ako
+    tražiš X%, daje Y%" uz upozorenje da veći zahtjev ili nova vojska u istom paketu obično prolaze
+    lošije, i unaprijed upisuje X%. Kada KF ne bi popustio ni za 1 p.p., forma navodi razlog odluke
+    (spremnost KF) i šta je povećava, a doprinos ostaje trenutni. Stariji predlog bez pregleda radi kao
+    ranije.

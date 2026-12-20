@@ -113,6 +113,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | --- | --- |
 | Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno odluke po roku; ispod mape glavna vijest i kraći naslovi sa ulazom u izdanje Hronike |
 | Država → Pregled | mapa države i prečice do gradova i stanovništva, ispod trendovi, desno odluke s karticama za obračun te ratove i odnose |
+| Država → Narod | četiri pokazatelja iznad ploča; stanovništvo i nacionalni sastav lijevo; rizik odliva, izbor grada i izvještaj obrazovanja desno; radnje ostaju vidljive dok se pomjera sadržaj ploča |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
 | Odnosi | stalna traka odredišta, registar država lijevo i dosije desno |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
@@ -213,6 +214,8 @@ Samo dozvoljeni zapisi imaju radnju otvaranja privatnog dosijea.
 
 ### UN
 
+Pregled UN-a drži prečice iznad odvojenih ploča za odluke i stanje organizacije. Naslovi i kartice ostaju vidljivi pri pomjeranju sadržaja.
+
 Na ulazu su glasanja, sa predmetima koji čekaju glas ispred već predatih glasova.
 Rezolucije na snazi i arhiva imaju zasebne registre. Dosije uz rezultat pokazuje uslov zaključivanja i kome je glas dostupan.
 Depeša otvara odgovarajuću rezoluciju i ima povratak u isti prikaz iz kojeg je otvorena.
@@ -232,7 +235,9 @@ Tekst članka zadržava novinski slog i isti kontrast u obje palete. Tastatura p
 ### Ulaz u igru
 
 Početni meni koristi kartu scenarija kao glavni vizuelni kadar. Brifing nastavka prikazuje partiju i poznatu ulogu.
-U Biblioteci karta pripada izabranom redu. U čekaonici lijevo stoji stanje prisustva, desno adresa i način dolaska
+U Biblioteci je karta glavni kadar izabrane partije. Naslov i nastavak ostaju iznad karte i podataka.
+Zastor učitavanja prikazuje stvarnu fazu bez procjene trajanja. Greška nudi ponovni pokušaj i Biblioteku.
+U čekaonici lijevo stoji stanje prisustva, desno adresa i način dolaska
 drugog igrača. Spremnost za potez pokazuje se u samoj partiji.
 
 ### Pauza i tutorijal

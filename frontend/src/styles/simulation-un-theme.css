@@ -1,50 +1,48 @@
-/*
- * Tema UN stranice (REQ-SW-208, REQ-SW-591): UN je plavi akcent dizajn sistema. Sve boje UN modula izvode se
- * iz tokena (ui-tokens.css); RGB trojke prate --ui-blue i --ui-surface i koriste se kao rgb(var(--un-...-rgb) / alfa).
- */
+/* Osnovne boje starog UN prikaza. Komandni sto ih preuzima iz ks-un.css. */
 .un-page {
-  --un-accent-rgb: 147 189 245;
-  --un-accent-deep-rgb: 48 92 152;
-  --un-tint-rgb: 34 56 90;
-  --un-line-rgb: 147 189 245;
-  --un-surface-rgb: var(--ui-bg-rgb);
-  --un-neutral-rgb: 154 170 159;
+  --un-accent-color: var(--un-legacy-accent);
+  --un-accent-deep-color: var(--un-legacy-accent-deep);
+  --un-tint-color: var(--un-legacy-tint);
+  --un-line-color: var(--un-accent-color);
+  --un-surface-color: var(--ui-bg);
+  --un-neutral-color: var(--un-legacy-neutral);
 
   --un-accent: var(--ui-blue);
-  --un-accent-deep: rgb(var(--un-accent-deep-rgb));
+  --un-accent-deep: var(--un-accent-deep-color);
   --un-accent-text: var(--ui-ink);
   --un-muted: var(--ui-dim);
   --un-surface: var(--ui-surface);
   --un-surface-raised: var(--ui-blue-soft);
-  --un-line: rgb(var(--un-line-rgb) / 0.24);
-  --un-line-strong: rgb(var(--un-line-rgb) / 0.55);
+  --un-line: color-mix(in srgb, var(--un-line-color) 24%, transparent);
+  --un-line-strong: color-mix(in srgb, var(--un-line-color) 55%, transparent);
   --un-warning: var(--ui-gold);
+}
 
+.un-page:not(.ks-un-page) {
   /* Globalne promenljive samo unutar UN stranice: stara dugmad, polja i poruke dobijaju plavi akcent tokena. */
   --ui-green-deep: var(--ui-blue);
   --ui-green-mid: color-mix(in srgb, var(--ui-blue) 80%, var(--ui-white));
   --ui-green: var(--ui-blue);
-  --ui-forest: rgb(var(--un-line-rgb) / 0.3);
-
+  --ui-forest: color-mix(in srgb, var(--un-line-color) 30%, transparent);
 }
 
-.un-page .panel-card {
+.un-page:not(.ks-un-page) .panel-card {
   border-color: var(--un-line);
   border-radius: 0;
   background: var(--ui-surface);
 }
 
-.un-page .ui-button.variant-primary { color: var(--ui-on-primary); }
-.un-page .ui-button.variant-secondary { background-color: var(--un-accent-deep); }
-.un-page .ui-button.variant-secondary:hover:not(:disabled) { background-color: rgb(var(--un-accent-rgb) / 0.6); }
-.un-page .ui-button.variant-ghost:hover:not(:disabled) { background-color: rgb(var(--un-tint-rgb) / 0.35); }
+.un-page:not(.ks-un-page) .ui-button.variant-primary { color: var(--ui-on-primary); }
+.un-page:not(.ks-un-page) .ui-button.variant-secondary { background-color: var(--un-accent-deep); }
+.un-page:not(.ks-un-page) .ui-button.variant-secondary:hover:not(:disabled) { background-color: color-mix(in srgb, var(--un-accent-color) 60%, transparent); }
+.un-page:not(.ks-un-page) .ui-button.variant-ghost:hover:not(:disabled) { background-color: color-mix(in srgb, var(--un-tint-color) 35%, transparent); }
 
-.un-page :is(input, select, textarea) { border-color: rgb(var(--un-line-rgb) / 0.45); }
-.un-page :is(input, select, textarea):focus { outline-color: rgb(var(--un-accent-rgb) / 0.55); }
+.un-page:not(.ks-un-page) :is(input, select, textarea) { border-color: color-mix(in srgb, var(--un-line-color) 45%, transparent); }
+.un-page:not(.ks-un-page) :is(input, select, textarea):focus { outline-color: color-mix(in srgb, var(--un-accent-color) 55%, transparent); }
 
 .un-page .form-message.success {
-  border-color: rgb(var(--un-accent-rgb) / 0.45);
-  background: rgb(var(--un-accent-deep-rgb) / 0.18);
+  border-color: color-mix(in srgb, var(--un-accent-color) 45%, transparent);
+  background: color-mix(in srgb, var(--un-accent-deep-color) 18%, transparent);
   color: var(--un-accent-text);
 }
 
@@ -66,7 +64,7 @@
   border: 1px solid var(--un-line-strong);
   border-left-width: 4px;
   border-radius: 0.6rem;
-  background: rgb(var(--un-accent-deep-rgb) / 0.2);
+  background: color-mix(in srgb, var(--un-accent-deep-color) 20%, transparent);
   color: var(--un-accent-text);
   padding: 0.6rem 0.85rem;
 }

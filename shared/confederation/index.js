@@ -11,6 +11,7 @@ export * from './foreignAutonomyPolicy.js';
 export * from './memberStanceDriftPolicy.js';
 export * from './rightsDemandPolicy.js';
 export * from './confederationBalancePolicy.js';
+export * from './concessionPreview.js';
 export * from './rightsAnswerPolicy.js';
 export * from './joinVotePolicy.js';
 export * from './memberSeatsPolicy.js';

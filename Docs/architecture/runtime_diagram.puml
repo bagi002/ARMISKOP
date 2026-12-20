@@ -3522,6 +3522,7 @@ group REQ-SW-501 rezervni sastav se premjesta
   Backend -> Backend : runMovementTurn -> buildUnits (speedFactor 0.5) -> applyFormationSpeeds
   Frontend -> Backend : GET map units
   Backend -> Backend : buildVisibleMapUnits -> resolveReserveDisplayCell (prikaz u originCell dok je na putu)
+  Backend -> Backend : indexUnitsByAncestor: jedinice ispod formacija jednim prolazom kroz pretke (Issue #619)
 end
 
 
@@ -4279,7 +4280,9 @@ note over Foreign614, SyncRights199 : Vanredni zahtjev i cekanje odgovora imaju 
 Mem662 -> Pulse662 : Odnosi / Konfederacija / Predloži uslove
 Pulse662 -> Window776 : koristi otvoreni predlog ili provjeri termin
 Foreign614 -> Pend614 : confederation_rights_demand (AI)
-Pulse662 -> Pend614 : confederation_rights_propose (igrac)
+Pulse662 -> Pulse662 : previewMemberConcession: ista odluka KF za smanjenje 8..1 p.p. (REQ-SW-1312, Issue #697)
+Pulse662 -> Pend614 : confederation_rights_propose (igrac, payload.offerPreview)
+Pend614 --> Mem662 : forma prikazuje koliko KF sada prihvata i upisuje ostvariv doprinos
 Mem662 -> Pend614 : POST confirm {contributionPercent, rules}
 Pend614 -> Pend614 : applyRightsDemandCounter(payload, body) -> demand na KF
 
@@ -6956,6 +6959,8 @@ participant "Zajednički UI testovi" as Checks641
 participant "/dev/ui ili kandidat za povratak" as Rollback641
 Executor641 -> Ticket641 : označi preuzimanje i upiše obuhvaćene module i commit
 Executor641 -> Checks641 : npm run test:ui-release
+Checks641 -> Checks641 : zajedničke provjere i tokovi migriranih ekrana
+Checks641 -> Checks641 : testni DOM postavlja navigator po potrebi
 Checks641 --> Executor641 : rezultati zajedničkih provjera
 Executor641 -> App641 : ista partija, uloga, podaci i početna adresa
 App641 --> Executor641 : rezultat radnje, mjerenja i navigacija u oba prikaza
@@ -7004,6 +7009,7 @@ opt karta odnosa (#709)
   Public688 --> World688 : zvanične granice
   Viewer688 -> World688 : izbor države na karti ili spisku
   World688 --> Viewer688 : izbor iz adrese ili HUD-a, skala odnosa i tačne vrijednosti
+  World688 --> Viewer688 : izabrana granica i fokus tastature prate oblik države (#754)
 end
 opt ranija adresa matrice (#714)
   World688 --> Viewer688 : karta sa istim izborom
@@ -7098,6 +7104,16 @@ opt igrač vodi više država
   State653 -> Api653 : učitavanje po novom ID-u
 end
 
+newpage Narod na Komandnom stolu (#746, REQ-SW-1311)
+actor "Igrač" as Player746
+participant "Narod" as People746
+participant "Univerziteti grada" as City746
+Player746 -> People746 : otvori tab people ili education
+People746 --> Player746 : pokazatelji, nacionalnosti i obrazovanje
+Player746 -> People746 : bira dostupan grad
+People746 -> City746 : tab universities, postojeći način plaćanja i povratna adresa
+City746 --> People746 : povratak na isti grad u kartici Narod
+
 newpage Sljedeći obračun izabrane države (#631, REQ-SW-1296)
 actor "Igrač / članica" as Player631
 participant "Ekonomija" as Economy631
@@ -7188,6 +7204,8 @@ participant "Platno i inspektor" as Canvas636
 participant "Postojeći dosije" as Dossier636
 Player636 -> Map636 : promijeni sloj ili izaberi predmet
 Map636 -> Canvas636 : ista kamera i jedan vidljiv predmet
+Canvas636 -> Canvas636 : koordinate pokazivača iz prikaza u logičku veličinu platna (#745)
+Canvas636 -> Canvas636 : pri promjeni prikaza izmjeri logičku i stvarnu veličinu za raster (#764)
 Player636 -> Map636 : otvori dosije
 Map636 -> Dossier636 : kontekst vidljivosti, selekcija i posljednja kamera
 Player636 -> Dossier636 : Nazad na mapu
@@ -7253,6 +7271,21 @@ else zapis je samo javan
   World639 --> Player639 : javni sažetak
 end
 
+newpage Povratak na red registra i smanjeno kretanje (#736, REQ-SW-1192)
+actor "Igrač" as Player736
+participant "Registar / arhiva" as List736
+participant "RestoreRegistryRow" as Row736
+participant "scrollToElement" as Scroll736
+Player736 -> List736 : vraća se na sačuvani rat, vojsku ili zapis Svijeta
+List736 -> Row736 : pronađeni red iz adrese
+opt nema aktivne komande
+  Row736 -> Row736 : vrati fokus bez pomjeranja
+end
+Row736 -> Scroll736 : pomjeri red do najbliže vidljive ivice
+Player736 -> List736 : bira izdanje Hronike
+List736 -> Scroll736 : pomjeri označeno izdanje
+Scroll736 --> Player736 : glatko, odnosno odmah uz smanjeno kretanje
+
 newpage UN glasanja i dosije rezolucije (#643, REQ-SW-1306)
 actor "Igrač" as Player643
 participant "Depeše" as Dispatch643
@@ -7265,10 +7298,14 @@ alt ima pravo glasa
   Player643 -> UnDossier643 : glasa za svoju članicu
   UnDossier643 -> UnApi643 : postojeći zahtjev za glas
   UnApi643 --> UnDossier643 : novi rezultat i status istog zapisa
+  UnDossier643 -> Dispatch643 : potvrđeno stanje za HUD
+  Dispatch643 -> Dispatch643 : prihvati snimak, prekini ranije čitanje
 else posmatrač ili zaključena odluka
   UnDossier643 --> Player643 : izvještaj za čitanje
 end
 UnDossier643 -> Dispatch643 : povratak na izvorni ekran i otvorenu ladicu
+Player643 -> UnDossier643 : Pregled ili druga radna cjelina
+UnDossier643 --> Player643 : naslov i kartice ostaju, pomjera se sadržaj ploče (#755)
 
 newpage Poređenje u Statistici (#644, REQ-SW-1307)
 actor "Igrač" as Player644
@@ -7311,6 +7348,10 @@ else učitavanje
   EntryPlayer1309 -> EntryGate1309 : otvori izabranu SP / MP / GM
 end
 EntryGate1309 --> EntryPlayer1309 : postojeća uloga ili izbor mjesta
+EntryGate1309 --> EntryPlayer1309 : stanje učitavanja partije, zatim zauzimanje mjesta kada je potrebno
+opt podaci partije nisu učitani
+  EntryGate1309 --> EntryPlayer1309 : ponovni pokušaj ili povratak u Biblioteku
+end
 EntryGate1309 --> EntryPlayer1309 : prisustvo i LAN adresa, ulazak nakon potvrde
 
 newpage Pauza, Podrška i izbor cilja tutorijala (#646, REQ-SW-1310)

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { React, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
+import { React, assertSameNode, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
 import { resolvePlayDeskLocation } from '../../frontend/src/utils/playDeskNav.js';
 
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
@@ -12,6 +12,7 @@ const City = load('pages/SimulationCityPage.jsx').default;
 const Universities = load('pages/SimulationUniversitiesPage.jsx').default;
 const Engineers = load('pages/SimulationEngineersPage.jsx').default;
 const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
+const { getModuleView, setModuleView } = load('utils/uiModules.js');
 const { Routes, Route } = requireFrontend('react-router-dom');
 const h = React.createElement;
 const states = [
@@ -79,7 +80,7 @@ async function open(t, path, { mode = 'multiplayer', player = 1, Shell = null } 
 test('države skrivaju tuđi egzil, a javni pregled vraća isti označeni red', async (t) => {
   const view = await open(t, `${root}/states?order=name:asc`);
   const { container } = view;
-  assert.equal(container.querySelector('[data-world-entry="3"]'), null);
+  assertSameNode(container.querySelector('[data-world-entry="3"]'), null);
   assert.ok(container.querySelector('[data-world-entry="4"]'));
   await click(container.querySelector('[data-world-entry="2"]'));
   const preview = container.querySelector('.ks-world-directory-preview');
@@ -90,7 +91,22 @@ test('države skrivaju tuđi egzil, a javni pregled vraća isti označeni red', 
   const back = findButton(container, 'Nazad na države');
   assert.equal(back.getAttribute('href'), returnTo);
   await click(back);
-  assert.equal(container.querySelector('[data-world-entry="2"]').getAttribute('aria-current'), 'true');
+  const row = container.querySelector('[data-world-entry="2"]');
+  assert.equal(row.getAttribute('aria-current'), 'true');
+  assertSameNode(document.activeElement, row, 'povratak iz diplomatskog pregleda');
+});
+
+test('postojeći prikaz registra otvara javni dosije i čuva adresu spiska', async (t) => {
+  const module = 'worldDirectories';
+  const previous = getModuleView(module);
+  setModuleView(module, 'postojeci');
+  try {
+    const { container, location } = await open(t, `${root}/states?q=Kraljevina&order=name:asc`);
+    await click(findButton(container, 'Kraljevina'));
+    assert.equal(findButton(container, 'Nazad na države').getAttribute('href'), location.pathname + location.search);
+  } finally {
+    await React.act(() => setModuleView(module, previous));
+  }
 });
 
 test('veliki registar gradova čuva filter, sortiranje i tačan red pri povratku', async (t) => {
@@ -104,7 +120,9 @@ test('veliki registar gradova čuva filter, sortiranje i tačan red pri povratku
   const query = new URL(back.getAttribute('href'), 'https://armiskop.test').searchParams;
   assert.deepEqual(Object.fromEntries(query), { mine: '1', desk: 'world', order: 'population:desc', entry: '201' });
   await click(back);
-  assert.equal(container.querySelector('[data-world-entry="201"]').getAttribute('aria-current'), 'true');
+  const row = container.querySelector('[data-world-entry="201"]');
+  assert.equal(row.getAttribute('aria-current'), 'true');
+  assertSameNode(document.activeElement, row, 'povratak iz dosijea grada');
 });
 
 test('grad iz mape zadržava kameru i otvara tačan stari URL', async (t) => {
@@ -133,13 +151,13 @@ test('posmatrač vidi javni zapis i podatke inženjera bez putanje do tuđe fabr
     const { container } = await open(t, `${root}/cities?entry=12`, { player: 3 });
     const preview = container.querySelector('.ks-world-directory-preview');
     assert.match(preview.textContent, /Strani grad.*Samo pregled/);
-    assert.equal(findButton(preview, 'Otvori grad'), null);
+    assertSameNode(findButton(preview, 'Otvori grad'), null);
   });
   await t.test('inženjer', async (t) => {
     const { container } = await open(t, `${root}/engineers?engineer=312`, { player: 3 });
     const preview = container.querySelector('.engineer-detail-panel');
     assert.match(preview.textContent, /Ivo Ivić.*Strani pogon/);
-    assert.equal(findButton(preview, 'Strani pogon'), null);
+    assertSameNode(findButton(preview, 'Strani pogon'), null);
   });
 });
 

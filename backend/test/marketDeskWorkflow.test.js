@@ -101,7 +101,8 @@ test('kupac, kasa i ponude prelaze zajedno, a strani state parametar ne traži n
   await t.test('tuđi kupac u MP-u', async (t) => {
     const { container, requests } = await open(t, '/simulations/9/market?state=2', { mode: 'multiplayer' });
     assert.equal(requests.some((url) => url.searchParams.get('stateId') === '2'), false);
-    assert.equal(findButton(container.querySelector('.ks-market-detail'), 'Zatraži ponudu').hasAttribute('disabled'), true);
+    const requestOffer = findButton(container.querySelector('.ks-market-detail'), 'Zatraži ponudu');
+    assert.ok(requestOffer?.hasAttribute('disabled'));
   });
 });
 

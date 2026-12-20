@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react';
+import useUiModule from '../../hooks/useUiModule';
+import EntryLoadingStatus from '../home/EntryLoadingStatus';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { rememberLastSimulation } from '../../utils/continueSimulationUi';
 import { describeLostSeat } from '../../utils/partyEntryUi';
@@ -36,9 +38,10 @@ function ClaimFailed({ multiplayer }) {
   );
 }
 
-// Samostalan ulaz u partiju prije HUD-a (REQ-SW-962), uvijek u Atlasu, i kad link vodi na vojsku, rat ili market.
+// Samostalan ulaz u partiju prije HUD-a (REQ-SW-962, REQ-SW-1309), uključujući direktne linkove.
 function PartyEntry({ phase, onStart }) {
   const multiplayer = useMultiplayer();
+  const desk = useUiModule('entry');
   const { mode, simulationId, simulationName } = multiplayer;
   useLayoutEffect(() => holdUiVariant('atlas'), []);
   // "Nastavi" pamti partiju čim je otvorena, i kad igrač izađe iz čekaonice.
@@ -50,9 +53,11 @@ function PartyEntry({ phase, onStart }) {
   if (phase === 'claim-failed') return <ClaimFailed multiplayer={multiplayer} />;
   if (phase === 'seats') return <MultiplayerSeatPicker />;
   if (phase === 'lobby') return <MultiplayerLobby onStart={onStart} />;
+  const claiming = phase === 'claim';
+  const message = claiming ? 'Učitavamo tvoju državu…' : 'Učitavanje partije…';
   return (
     <PartyEntryFrame simulationName={simulationName} mode={mode} title="Ulazak u partiju">
-      <LoadingState message={phase === 'claim' ? 'Učitavamo tvoju državu…' : 'Učitavanje partije…'} />
+      {desk ? <EntryLoadingStatus message={message}>{claiming ? null : LIBRARY_LINK}</EntryLoadingStatus> : <LoadingState message={message} />}
     </PartyEntryFrame>
   );
 }

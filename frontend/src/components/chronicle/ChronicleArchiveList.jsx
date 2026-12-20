@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { ARCHIVE_KEYS, moveEditionSelection } from '../../utils/chronicleArchiveUi';
 import { editionDateLabel, editionMonthLabel } from '../../utils/chronicleUi';
+import { scrollToElement } from '../../utils/scrollToElement';
 
 // Arhiva hronike kao vremenska linija (REQ-SW-591, REQ-SW-631): datum + naslov, aktivno izdanje, strelice.
 function ChronicleArchiveList({ editions, selectedTurn, onSelect, desk = false }) {
   const buttons = useRef(new Map());
 
   useEffect(() => {
-    if (desk) buttons.current.get(selectedTurn)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    if (desk) scrollToElement(buttons.current.get(selectedTurn), { block: 'nearest', inline: 'nearest' });
   }, [desk, editions, selectedTurn]);
 
   function handleKeyDown(event) {
@@ -15,7 +16,7 @@ function ChronicleArchiveList({ editions, selectedTurn, onSelect, desk = false }
     event.preventDefault();
     const next = moveEditionSelection(editions, selectedTurn, event.key);
     onSelect(next);
-    buttons.current.get(next)?.focus();
+    buttons.current.get(next)?.focus({ preventScroll: desk });
   }
 
   const hasActive = editions.some((entry) => entry.turnNumber === selectedTurn);

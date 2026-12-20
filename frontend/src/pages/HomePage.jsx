@@ -61,10 +61,10 @@ function HomeWorkspace({ initialScreen }) {
       {!desk ? <MenuBackdrop /> : null}
       <div className={`mm-layout is-${screen}`}>
         <div className="mm-column">
-          <header className="mm-brand">
+          {desk && screen === MENU_SCREENS.LOAD ? null : <header className="mm-brand">
             <h1 className="mm-title">ARMISKOP</h1>
             <p className="mm-brand-tagline">Vojno-politička strategija</p>
-          </header>
+          </header>}
           {screen === MENU_SCREENS.MAIN && (desk || !isLoading) ? <MainScreen key="main" items={items} onActivate={activate} /> : null}
           {screen === MENU_SCREENS.NEW_GAME ? <NewGameScreen onBack={backToMain} /> : null}
           {screen === MENU_SCREENS.LOAD ? <LoadGameScreen desk={desk} onBack={backToMain} /> : null}

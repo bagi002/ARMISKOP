@@ -6025,7 +6025,13 @@ UseShellKeyboard572 --> GameShellUi572
 SimulationSidebar --> GameShellUi572
 PauseMenu572 --> SettingsScreen569
 PauseMenu572 --> MainMenuList569
-UseShellSimulation572 ..> SimulationsApi : fetchSimulationById()
+UseShellSimulation572 ..> SimulationsApi : fetchSimulationById(signal)
+class HudRecordPoller743 <<module>> {
+  +refresh()
+  +accept(snapshot)
+  +stop()
+}
+UseShellSimulation572 --> HudRecordPoller743 : potvrda prekida ranije čitanje HUD-a
 SimulationHomePage ..> TurnControl572 : kontrola poteza je samo u HUD-u
 ' REQ-SW-953: jedan okvir partije
 class TurnControlUi953 <<module>> {
@@ -8395,6 +8401,7 @@ class MovementTurnRepository349 {
 }
 class MapUnitsService351 {
   +buildVisibleMapUnits(simulationId, viewer)
+  +indexUnitsByAncestor(rows, units) : Map holding -> jedinice ispod (Issue #619)
 }
 class ArmyLocationModel352 {
   +attachGroupLocations(groups, groupRows, map, cities)
@@ -13093,7 +13100,21 @@ class RightsDemandRequest851 <<shared>> {
 }
 class ForeignRightsDemandConsent849 <<service>> {
   +decideRightsDemandConsent(simulationId, decision, params, relationOf)
+  +loadRightsDemandInput(simulationId, confederationId, memberId, relationOf) : ulaz odluke bez zahtjeva (REQ-SW-1312)
 }
+class ConcessionPreview1312 <<shared>> {
+  +previewBudgetConcession(input, params) : { maxCut, askPercent, offeredPercent, reason }
+}
+class RightsDemandPreview1312 <<service>> {
+  +previewMemberConcession(simulationId, { confederationId, memberId, relation })
+  -loadConfederationConsentParams(simulationId, confederationId)
+}
+class MemberRightsUi1312 <<UI module>> {
+  +describeOfferPreview(preview, currentPercent) : { text, suggestedPercent, canConcede }
+}
+RightsDemandPreview1312 --> ForeignRightsDemandConsent849 : loadRightsDemandInput
+RightsDemandPreview1312 --> ConcessionPreview1312
+ConcessionPreview1312 ..> ConcessionPolicy833 : decideRightsDemand po koraku 8..1 p.p.
 ConfederationPolicyService849 --> ConfederationPolicy849
 ConfederationPolicyGrantService850 --> ConfederationPolicyService849
 class TerritorialDefenseGrant915 <<shared>> {
@@ -14472,6 +14493,14 @@ UiEvidence641 *-- UiTrialSetup641
 UiEvidence641 *-- "0..*" UiTrialResult641
 UiEvidence641 *-- UiRollback641
 UiRollback641 ..> UiModules625 : provjera izbora prikaza po modulu
+class UiReleaseSuites738 <<test>> {
+  +zajedničke i ciljane cjeline
+}
+class FrontendFakeDom738 <<test>> {
+  +navigator.userAgent
+}
+UiReleaseSuites738 --> FrontendFakeDom738 : React DOM u Node.js 20
+UiEvidence641 ..> UiReleaseSuites738 : rezultati
 
 ' Issue #627: prikaz raspuštanja (REQ-SW-1287)
 class DissolutionRoundReport627 <<frontend>> {
@@ -14495,7 +14524,9 @@ class WorldDiplomacy688 <<frontend>>
 class PublicDiplomacy688 <<record>> {
   +turnNumber, states, relations, treaties
 }
-class WorldRelationsMap709 <<React>>
+class WorldRelationsMap709 <<React>> {
+  granica izabrane države i fokus tastature (#754)
+}
 class WorldRelationsMapUi709 <<module>> {
   +buildWorldRelationsMap(map)
   +listWorldRelations(states, relations, stateId)
@@ -14566,6 +14597,13 @@ HeadquartersDesk630 --> HeadquartersEdition707 : pregled konkretnog izdanja
 HeadquartersDecisionQueue630 --> HeadquartersReturnUi630 : ključ stavke
 HeadquartersDesk630 --> HeadquartersDecisionUi630 : red po roku
 HeadquartersDecisionUi630 --> HeadquartersReturnUi630 : povratna adresa
+
+class StatePeopleDesk746 <<React>> {
+  +pokazatelji i dvije nezavisne ploče
+  +izbor grada i ulaz u univerzitete
+}
+StatePeopleDesk746 --> StatePeoplePanel
+StatePeopleDesk746 --> StateEducationCard250
 
 ' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
 class StateDeskBar653 <<React>>
@@ -14663,6 +14701,10 @@ class MapDeskToolbar {
   +sloj i postavke prikaza
   +otvori pretragu i legendu
 }
+class MapCanvasPoint745 <<module>> {
+  +canvasPoint(canvas, event)
+  +canvasViewport(canvas, devicePixelRatio)
+}
 class MapDeskFocus {
   +otvarač izabranog sloja
   +prikazani otvarač ili komanda
@@ -14691,6 +14733,14 @@ class WarDeskUi642 <<module>> {
   +resolveArmyBattleReturn()
 }
 WarRegistryDesk642 --> WarDeskUi642
+class RegistryRow736 <<module>> {
+  +restoreRegistryRow(row)
+}
+class WorldDirectoryDesk736 <<React>>
+WorldDirectoryDesk736 --> RegistryRow736
+ArmyRegistryDesk --> RegistryRow736
+WarRegistryDesk642 --> RegistryRow736
+RegistryRow736 --> ScrollToElement1192
 WarDetailHeader --> WarDeskUi642
 SimulationWarDetailView --> PeaceNegotiationPanel642
 
@@ -14719,6 +14769,11 @@ WorldDirectoryScope639 --> WorldDirectoryDesk639
 WorldDirectoryDesk639 --> WorldDirectoryUi639
 
 class UnDesk643 <<React>>
+class UnOverview755 <<React>> {
+  +red odluka i pregled organizacije
+  +prečice iznad pomjerljivih ploča
+}
+UnDesk643 --> UnOverview755
 class UnResolutionDesk643 <<React>> {
   +scope
   +resolutionId
@@ -14744,6 +14799,7 @@ class ChronicleWorkspace1308 <<React>>
 class ChronicleArchivePanel1308 <<React>>
 class ChronicleReaderPanel1308 <<React>>
 ChronicleWorkspace1308 --> ChronicleArchivePanel1308 : rezultati i operacije filtera
+ChronicleArchivePanel1308 --> ScrollToElement1192 : izabrano izdanje
 ChronicleWorkspace1308 --> ChronicleReaderPanel1308 : otvoreno izdanje
 ChronicleReaderPanel1308 --> ChronicleReaderBar1081
 ChronicleWorkspace1308 --> UseChronicleArchive1081 : zadržavaju se pravila izbora
@@ -14755,6 +14811,15 @@ HomePage --> MenuScenarioMap1309 : naziv mape sačuvane partije
 MenuScenarioMap1309 --> MapPreview578 : zahtjev za šablon / raspored
 LobbyJoinPanel1309 --> PartyEntryUi962 : direktna adresa partije
 PartyEntryFrame962 --> LobbyJoinPanel1309 : uputstvo za ulazak
+class EntryLoadingStatus739 <<React>> {
+  +message
+}
+class SavedGameDeskDetail739 <<React>> {
+  +zaglavlje partije i radnja nastavka
+  +početna karta i uloga
+}
+PartyEntryFrame962 --> EntryLoadingStatus739
+HomePage --> SavedGameDeskDetail739
 
 ' REQ-SW-1310: odabir prikaza koraka i fokus pauze
 class TutorialPresentation1310 <<module>> {

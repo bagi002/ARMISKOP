@@ -43,7 +43,7 @@ function renderContent(sectionKey, props) {
     case 'economy': return <StateEconomyTab simulationId={simulationId} stateId={stateId} finances={finances} desk={props.economyDesk} state={state} simulation={record.simulation} />;
     case 'defense': return <StateDefenseDesk simulationId={simulationId} stateId={stateId} finances={finances} />;
     case 'government': return <StateGovernmentTab simulationId={simulationId} stateId={stateId} desk={props.governmentDesk} />;
-    case 'people': return <StatePeopleTab simulationId={simulationId} record={record} statistics={statistics} />;
+    case 'people': return <StatePeopleTab simulationId={simulationId} record={record} statistics={statistics} desk={stateDesk} />;
     case 'cities': return <StateCitiesTab simulationId={simulationId} record={record} manage={manage} />;
     case 'factories': return <StateFactoriesTab simulationId={simulationId} record={record} manage={manage} />;
     case 'manage': return props.canManage ? <StateManageTab simulationId={simulationId} record={record} {...manage} /> : null;
@@ -88,7 +88,7 @@ function StateSectionView({ section, desk = false, stateDesk = false, economyDes
         )}
       </div>
       {territory ? <StateTerritoryDesk {...props} activeKey={section.key} />
-        : stateDesk && section.key !== 'overview'
+        : stateDesk && !['overview', 'people'].includes(section.key)
           ? <div className="ks-plate ks-state-report ks-scroll">{renderContent(section.key, props)}</div>
           : renderContent(section.key, { ...props, stateDesk, economyDesk })}
     </section>

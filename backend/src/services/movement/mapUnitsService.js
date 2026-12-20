@@ -77,7 +77,8 @@ async function buildVisibleMapUnits(simulationId, _viewer = null) {
   const baseSpeedOf = resolveSpeeds(visible.filter((row) => row.group_type === 'unit'));
   const speedOf = (row) => baseSpeedOf(row) * resolveReserveSpeedFactor(resolveGroupZone(zones, row.id));
   const staffing = new Map(visible.filter((row) => row.group_type === 'unit').map((row) => [Number(row.id), unitStaffing(row, countsByGroup.get(Number(row.id)) ?? {})]));
-  const unitsUnder = (id) => visible.filter((row) => row.group_type === 'unit' && isDescendant(rows, row, id));
+  const unitsByAncestor = indexUnitsByAncestor(rows, visible.filter((row) => row.group_type === 'unit'));
+  const unitsUnder = (id) => unitsByAncestor.get(id) ?? [];
 
   return visible.map((row) => {
     const id = Number(row.id);
@@ -117,14 +118,21 @@ async function buildVisibleMapUnits(simulationId, _viewer = null) {
   });
 }
 
-function isDescendant(rows, row, ancestorId) {
-  const byId = new Map(rows.map((entry) => [Number(entry.id), entry]));
-  let current = byId.get(Number(row.parent_group_id));
-  while (current) {
-    if (Number(current.id) === Number(ancestorId)) return true;
-    current = byId.get(Number(current.parent_group_id));
-  }
-  return false;
+// Map(id holdinga -> njegove jedinice na svim nivoima ispod), redom kojim su jedinice date (Issue #619).
+// Svaka jedinica jednom obilazi svoje pretke, pa trajanje raste linearno sa velicinom vojske.
+function indexUnitsByAncestor(rows, units) {
+  const byId = new Map(rows.map((row) => [Number(row.id), row]));
+  const unitsByAncestor = new Map();
+  units.forEach((unit) => {
+    const seen = new Set();
+    for (let parent = byId.get(Number(unit.parent_group_id)); parent && !seen.has(Number(parent.id)); parent = byId.get(Number(parent.parent_group_id))) {
+      const key = Number(parent.id);
+      seen.add(key);
+      if (!unitsByAncestor.has(key)) unitsByAncestor.set(key, []);
+      unitsByAncestor.get(key).push(unit);
+    }
+  });
+  return unitsByAncestor;
 }
 
-export { buildVisibleMapUnits };
+export { buildVisibleMapUnits, indexUnitsByAncestor };

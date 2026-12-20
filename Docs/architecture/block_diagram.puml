@@ -1542,7 +1542,7 @@ MapView335 --> DecorDb343 : record.map.decor
 database "simulation_army_groups\n(map_cell, move_progress, map_order)\nsimulation_armies.base_city_id" as MovementDb346
 component "shared/movement\n(unitSpeedPolicy, hexPathfinding A*, territoryAccess,\nmovementStep, zoneOfControl, pocketPolicy, unitOrders,\nillegalStayReturnPolicy REQ-SW-568)" as MovementShared348
 component "Backend kretanje\n(movement/: movementRelationsRepository, unitPositionRepository,\norderTargetResolver, unitOrderRepository, movementTurnRepository;\nmodels/movementTurnModel + auto-povratak sa zabranjene teritorije)" as Movement349
-component "Servisi i API\n(mapUnitsService.buildVisibleMapUnits, movementActionService,\nsimulationMovementController: order, base-city)" as MovementApi347
+component "Servisi i API\n(mapUnitsService.buildVisibleMapUnits + indexUnitsByAncestor (Issue #619), movementActionService,\nsimulationMovementController: order, base-city)" as MovementApi347
 component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, mapAirSelectionUi REQ-SW-1000,\nMapUnitPanel, MapUnitContextMenu, unitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
 component "Zona odgovornosti REQ-SW-1246\n(shared/map zoneGrowth + responsibilityZones + zoneDomains + zoneConnect,\nmapResponsibilityZoneUi, useResponsibilityZone, responsibilityZonePainter;\nKF: celije clanica, Issue #660;\nblaga sjenka, bez samostalnih bataljona, Issue #665;\nnezavisne zone kopnenih, vazdusnih i samostalnih PVO, Issue #672/#678;\nmjesovita RV i PVO divizija: djeca u svojim domenima, zona = unija;\njedinica uvijek u zoni svoje formacije, Issue #680;\nposlije rasporeda generala zona formacije je povezana, Issue #690)" as ResponsibilityZone1246
 component "MapCityMobilizeActions\n(panel grada: bataljon u izabranom gradu;\nREQ-SW-1280, REQ-SW-1281, Issue #659)" as MapMobilize659
@@ -3685,7 +3685,7 @@ RestrictionSvc910 --> Restriction908
 RestrictionUi910 --> RestrictionSvc910 : diplomacyLimits na kartici Odnosi
 AutonomyUi909 --> Autonomy909 : PUT pravila republika (foreignAutonomy)
 ' REQ-SW-931: visi nivo kroz zahtjev republike za prava
-component "RightsProposeActions / AI republika\n(zahtjev za visi nivo)" as AutonomyAsk931
+component "RightsProposeActions / AI republika\n(zahtjev za visi nivo; pregled ponude KF\npreviewBudgetConcession, REQ-SW-1312)" as AutonomyAsk931
 component "decideRightsDemand + buildConcessionCounter\n(spremnost KF, najvise jedan nivo)" as AutonomyGrant931
 AutonomyAsk931 --> AutonomyGrant931 : confederation_rights_demand (rules.foreignAutonomy)
 AutonomyGrant931 --> Autonomy909 : grantForeignAutonomy
@@ -4102,6 +4102,8 @@ PlayProfile629 --> GmRail629 : GM zadržava svoj profil
 component "Zajedničke UI provjere\nnpm run test:ui-release" as UiChecks641
 component "Uporedna proba\nv2.0.0 i kandidat na istoj partiji" as UiTrial641
 component "Zapis na GitHub tiketu\nopseg, dokaz, povratak i ishod provjere" as UiEvidence641
+component "Testni DOM / Node.js 20" as ReleaseUiHarness738
+UiChecks641 --> ReleaseUiHarness738 : testovi ponašanja migriranih cjelina
 UiChecks641 --> UiEvidence641 : rezultati i commit
 UiTrial641 --> UiEvidence641 : izgled, režimi, veza i mjerenja
 UiTrial641 --> UiKitPage571 : demonstracija povratka u razvoju
@@ -4123,7 +4125,8 @@ RelationsTabs626 --> WorkPanels626
 ' REQ-SW-1289: javni pregled diplomatije (#688)
 component "Svijet / Odnosi i sporazumi" as WorldDiplomacy688
 component "GET /diplomacy?view=public" as PublicDiplomacy688
-component "Karta javnih odnosa" as WorldRelations709
+component "Karta javnih odnosa
+(izbor i fokus prate granice država, #754)" as WorldRelations709
 WorldDiplomacy688 --> PublicDiplomacy688 : države, odnosi i važeći sporazumi
 WorldDiplomacy688 --> WorldRelations709 : javni odnosi svih država i izbor iz HUD-a ili adrese (#714)
 WorldRelations709 --> MapPreview954 : zvanične granice postojeće mape (#709)
@@ -4173,6 +4176,11 @@ component "Grad i fabrika / SimulationCityPage" as StateCity653
 StateDesk653 --> StateOverview653 : izabrana država, postojeća mapa i pokazatelji
 StateDesk653 --> StateTerritory653 : gradovi, fabrike, postojeća prava
 StateTerritory653 <--> StateCity653 : tačan predmet, povratak sa izborom i opsegom
+
+' REQ-SW-1311: prikaz Narod (#746)
+component "Narod / StatePeopleDesk" as StatePeople746
+StateDesk653 --> StatePeople746 : stanovništvo i obrazovanje iz zapisa države
+StatePeople746 <--> StateCity653 : grad, univerziteti i sačuvani izbor
 
 ' REQ-SW-1296: sljedeći obračun izabrane države (#631)
 component "Ekonomija Komandnog stola
@@ -4226,6 +4234,8 @@ component "Radna mapa
 component "Postojeći CanvasMapFrame
 (vidljivost, kamera i odabir)" as MapCanvas636
 MapDesk636 --> MapCanvas636 : sloj, vidljivi predmet i fokus
+component "Geometrija platna i gustina rastera (#745, #764)" as MapPointer745
+MapCanvas636 --> MapPointer745 : pokazivač u logičkim pikselima, raster u fizičkim
 MapDesk636 --> StateSection621 : dosije i povratna adresa
 
 ' REQ-SW-1302: registar i detalj vojske (#637)
@@ -4261,8 +4271,13 @@ component "Radni prikaz UN-a (#643, REQ-SW-1306)" as UnDesk643
 component "Registar i dosije rezolucije" as UnDossier643
 component "Depeše otvorenih glasanja" as UnDispatch643
 UnDesk643 --> UnDossier643
+component "Pregled UN-a (#755)" as UnOverview755
+UnDesk643 --> UnOverview755 : stalne prečice, red odluka i stanje organizacije
 UnDispatch643 --> UnDossier643 : ID rezolucije i povratna adresa
 UnDossier643 --> UnReadRepository : postojeći status i rezultat
+component "Očitavanje stanja HUD-a (#743)" as HudSnapshot743
+UnDossier643 --> HudSnapshot743 : potvrđeno stanje nakon radnje
+HudSnapshot743 --> UnDispatch643 : osvježen red depeša
 
 component "Statistika na Komandnom stolu (#644, REQ-SW-1307)" as StatisticsDesk644
 component "Poređenje: grafikon, legenda i tabela po potezima" as SeriesComparison644
@@ -4286,7 +4301,20 @@ EntryMenu1309 --> MapsUi578 : postojeća karta scenarija
 EntryMenu1309 --> NewGame579 : SP / MP
 EntryMenu1309 --> EntryLibrary1309 : sačuvane partije
 EntryLibrary1309 --> Gate962 : postojeće rute i uloge
+component "Stanje učitavanja partije i Središta (#739)" as EntryLoading739
+Gate962 --> EntryLoading739 : čitanje partije ili zauzimanje mjesta
+EntryLibrary1309 --> EntryLoading739 : ili ulaz na sačuvanu adresu
 EntryLobby1309 --> Lobby617 : postojeće potvrde prisustva
+
+' Povratak u registre i sistemsko smanjeno kretanje (#736)
+component "Povratak na red registra" as RegistryRow736
+component "scrollToElement / smanjeno kretanje" as RegistryScroll736
+ArmyRegistry637 --> RegistryRow736
+WarRegister642 --> RegistryRow736
+WorldDirectories639 --> RegistryRow736
+RegistryRow736 --> RegistryScroll736 : fokus bez pomjeranja, zatim otkrij red
+ChronicleRegister1308 --> RegistryScroll736 : otvori izdanje u vidljivom području
+RegistryScroll736 --> Motion1132 : sistemska postavka
 
 ' REQ-SW-1310: Pauza, Podrška i tutorijal (#646)
 component "Pauza / povratak fokusa" as PauseDesk1310

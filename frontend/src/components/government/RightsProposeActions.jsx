@@ -1,4 +1,4 @@
-import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
+import { CONTRIBUTION_BASIS_LABEL, describeOfferPreview } from '../../utils/memberRightsUi';
 import { useState } from 'react';
 import { normalizeWeaponLimits } from '../../../../shared/confederation/weaponLimitPolicy.js';
 import { weaponLimitFields } from '../../utils/confederationRulesUi';
@@ -8,13 +8,15 @@ import { resolveForeignAutonomy } from '../../../../shared/confederation/foreign
 import WeaponLimitFields from '../state/WeaponLimitFields';
 import { GameButton } from '../ui';
 
-// Predlog uslova clanice ka KF (REQ-SW-662): doprinos i prava, zatim salje premijeru.
+// Predlog uslova clanice ka KF (REQ-SW-662): doprinos i prava, zatim salje premijeru. Pregled ponude KF
+// (REQ-SW-1312) kaze koliko KF sada prihvata i unaprijed upisuje taj doprinos.
 function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
   const current = Number(decision.payload?.currentContributionPercent ?? decision.payload?.contributionPercent ?? 0);
   const currentRules = decision.payload?.currentRules ?? decision.payload?.rules ?? {
     unAllowed: true, armyAllowed: true, armyLimit: null
   };
-  const [contribution, setContribution] = useState(String(current));
+  const offer = describeOfferPreview(decision.payload?.offerPreview, current);
+  const [contribution, setContribution] = useState(String(offer.suggestedPercent));
   const [unAllowed, setUnAllowed] = useState(Boolean(currentRules.unAllowed));
   const [armyAllowed, setArmyAllowed] = useState(Boolean(currentRules.armyAllowed));
   const [armyLimit, setArmyLimit] = useState(
@@ -45,6 +47,11 @@ function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
 
   return (
     <div className="gov-decision-actions has-fields">
+      {offer.text ? (
+        <p className={`so-note rights-offer-preview${offer.canConcede ? '' : ' is-warning'}`} role="status">
+          Trenutni doprinos {current}%. {offer.text}
+        </p>
+      ) : null}
       <label className="gov-decision-field">
         <span>Doprinos KF ({CONTRIBUTION_BASIS_LABEL})</span>
         <input type="number" min={0} max={100} value={contribution} disabled={busy}
