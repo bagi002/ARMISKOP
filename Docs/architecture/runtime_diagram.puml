@@ -6928,6 +6928,28 @@ opt povratak po modulu u razvoju
   note over State625, Workspace625 : Izbor prikaza ne mijenja adresu ni podatke.
 end
 
+newpage Pet stalnih odredišta SP i običnog MP (#629, REQ-SW-1292)
+actor "Igrač SP ili MP" as Player629
+participant "GameShell" as Shell629
+participant "playDeskNav" as Dest629
+participant "DeskNav / DeskDestinations" as Menu629
+participant "Postojeći ekran" as Screen629
+Player629 -> Shell629 : otvara bilo koju stranicu partije
+Shell629 -> Dest629 : profil play, izabrana država, putanja
+Dest629 --> Shell629 : ulaz i odredišta druge trake
+Shell629 -> Menu629 : Središte, Mapa, Država, Vojska, Svijet
+Menu629 --> Player629 : druga traka izabranog ulaza
+Player629 -> Menu629 : bira odredište, npr. Vojska → Nabavka
+Menu629 -> Screen629 : postojeća ruta /market
+Screen629 --> Player629 : stari prikaz, isti ulaz ostaje označen
+Player629 -> Menu629 : Središte ili povratak iz podstranice
+Menu629 --> Player629 : isti okvir i sačuvani kontekst
+alt posmatrač bez države
+  Dest629 --> Menu629 : Država bez lažne svoje države, Svijet ostaje čitljiv
+else sačuvani GM
+  Shell629 --> Player629 : lijevi meni i GM alati
+end
+
 newpage Provjera parcijalnog izdanja Komandnog stola (#641, REQ-SW-1286)
 actor "Izvršilac" as Executor641
 participant "GitHub tiket cjeline" as Ticket641

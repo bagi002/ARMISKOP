@@ -11,9 +11,13 @@ function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = ne
   const [error, setError] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = resolveWarHubTab(searchParams.get('tab'));
-  const setActiveTab = useCallback((tab) => setSearchParams(tab === 'active' ? {} : { tab }, { replace: true }), [setSearchParams]);
-  const [mineChoice, setMineChoice] = useState(false);
-  const mineOnly = usesSeats && mineChoice;
+  const setActiveTab = useCallback((tab) => setSearchParams((current) => {
+    const next = new URLSearchParams();
+    if (tab !== 'active') next.set('tab', tab);
+    if (current.get('mine') === '1') next.set('mine', '1');
+    return next;
+  }, { replace: true }), [setSearchParams]);
+  const mineOnly = usesSeats && searchParams.get('mine') === '1';
   const [searchTerm, setSearchTerm] = useState('');
   const [sortKey, setSortKey] = useState('start');
   const [sortDirection, setSortDirection] = useState('desc');
@@ -108,7 +112,12 @@ function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = ne
       createWar,
       reload: () => setReloadKey((key) => key + 1),
       setActiveTab,
-      setMineOnly: (value) => setMineChoice(Boolean(value)),
+      setMineOnly: (value) => setSearchParams((current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set('mine', '1');
+        else next.delete('mine');
+        return next;
+      }, { replace: true }),
       setSearchTerm,
       setSort: (value) => {
         const [nextSortKey, nextSortDirection] = value.split(':');

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import useShortcutMode from '../../hooks/useShortcutMode';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { buildDeskEntries } from '../../utils/deskNavUi';
+import { PLAY_DESK_ENTRIES, resolvePlayEntryHref } from '../../utils/playDeskNav';
 import { formatShortcut } from '../../utils/shortcutPreference';
 import { resolveNavHref } from '../../utils/simulationNavigation';
 import HudPopover from './HudPopover';
@@ -30,9 +31,31 @@ function OwnedStates({ slot, close }) {
   );
 }
 
-// Glavni meni Komandnog stola (REQ-SW-1285): pet ulaza umjesto lijeve trake; spisak ispod ulaza sadrži sva odredišta.
-function DeskNav({ simulationId, navProfile, ownedStates, activeKey, stateSlot }) {
+function PlayDeskNav({ simulationId, activeStateId, activeEntry }) {
+  return (
+    <nav className="ks-nav" aria-label="Komandni meni" data-tour={TOUR.rail}>
+      {PLAY_DESK_ENTRIES.map((entry) => (
+        <Link
+          key={entry.key}
+          className={`ks-nav-entry${entry.key === activeEntry ? ' is-active' : ''}`}
+          to={resolvePlayEntryHref(simulationId, entry.key, activeStateId)}
+          aria-current={entry.key === activeEntry ? 'page' : undefined}
+          data-tour={TOUR.nav(entry.tour)}
+        >
+          {entry.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+// Glavni meni Komandnog stola (REQ-SW-1285, REQ-SW-1292): SP/MP ima pet direktnih ulaza; GM na ekranu
+// Komandnog stola i dalje otvara spisak sa svakim odredištem lijevog menija.
+function DeskNav({ simulationId, navProfile, ownedStates, activeKey, stateSlot, activeStateId = null, activeEntry = null }) {
   const shortcutMode = useShortcutMode();
+  if (navProfile === 'play') {
+    return <PlayDeskNav simulationId={simulationId} activeStateId={activeStateId} activeEntry={activeEntry} />;
+  }
   const linkProps = (item) => {
     const shortcut = formatShortcut(item.shortcut, shortcutMode);
     return {

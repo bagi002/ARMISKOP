@@ -14415,6 +14415,29 @@ PortalModal625 --> UiStyleContext625 : atribut na korijenu portala
 Confirm625 --> UiStyleContext625 : snima stil pri zahtjevu
 Confirm625 --> PortalModal625 : prosljeđuje snimljeni stil
 
+' REQ-SW-1292: pet stalnih odredišta (#629)
+class "playDeskNav" as PlayDesk629 <<module>> {
+  +buildPlayDestinations(simulationId, activeStateId)
+  +resolvePlayDeskEntry(pathname, search, ownsState)
+  +resolvePlayDestinationKey(pathname, search)
+  +PLAY_OLD_ITEM_MAP
+}
+class "DeskDestinations" as DeskBar629 <<component>> {
+  +entry
+  +destinations
+  +note
+}
+class "ScopeSwitch" as ScopeSwitch629 <<component>> {
+  +mineOnly
+  +mineLabel
+  +allLabel
+}
+class "GameShell" as Shell629 <<component>>
+Shell629 --> PlayDesk629 : play profil na svakoj stranici
+Shell629 --> DeskBar629 : druga traka
+DeskBar629 --> PlayDesk629
+ScopeSwitch629 --> Shell629 : isti opseg u registrima
+
 ' REQ-SW-1286: struktura zapisa na GitHub tiketu (#641)
 class "Zapis provjere cjeline" as UiEvidence641 <<record>> {
   +tiket, opseg, kandidatCommit, izdanje

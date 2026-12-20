@@ -2,10 +2,10 @@ import { useSearchParams } from 'react-router-dom';
 import ArmyEditorModal from './ArmyEditorModal';
 import SimulationArmiesTable from './SimulationArmiesTable';
 import { createEmptyArmyDraft, summarizeArmies } from '../utils/simulationArmiesUi';
-import { buildArmyFilterTabs, resolveArmyListHeading } from '../utils/armyScreenUi';
+import { resolveArmyListHeading } from '../utils/armyScreenUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import { GameButton, GamePanel, GameTabs, StatTile } from './ui';
+import { GameButton, GamePanel, ScopeSwitch, StatTile } from './ui';
 
 // Spisak vojski u varijanti Štab (REQ-SW-588, REQ-SW-957): naslov, filter Moje/Sve sa brojem, sažetak i tabela
 // kao glavni panel. ?mine=1 (REQ-SW-599) je prečica "Moje vojske"; bez filtera SP/MP vidi i tuđe (samo čitanje, REQ-SW-615).
@@ -30,8 +30,15 @@ function SimulationArmiesView({ simulation, armies, isCreateModalOpen, isSaving,
         </div>
         <div className="army-list-actions">
           {usesSeats ? (
-            <GameTabs asFilter label="Prikaz vojski" tabs={buildArmyFilterTabs(armies, ownsState)}
-              activeKey={mineOnly ? 'mine' : 'all'} onChange={setMineFilter} />
+            <ScopeSwitch
+              label="Opseg vojski"
+              mineOnly={mineOnly}
+              onChange={(onlyMine) => setMineFilter(onlyMine ? 'mine' : 'all')}
+              mineLabel="Moje"
+              allLabel="Sve"
+              mineCount={String(armies.filter((army) => ownsState(army.stateId)).length)}
+              allCount={String(armies.length)}
+            />
           ) : null}
           {createAction}
         </div>

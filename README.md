@@ -86,7 +86,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ishod akcija stize kao Toast; polja formi, stara dugmad i tabele imaju zajednicki izgled na tokenima
 - **Komandni sto (REQ-SW-1283, REQ-SW-1284, REQ-SW-1285):** novi i jedini stil igre, pravila su u `Docs/stil/komandni-sto.md`. Ekrani prelaze
   jedan po jedan. **Odnosi** na kartici države imaju stalnu traku kartica, registar lijevo i dosije ponude desno.
-  Sunarodnici, Konfederacija, Ambasade i Arhiva imaju zasebne radne prikaze (REQ-SW-1288). Na tim ekranima je glavni meni u gornjoj traci (Središte, Mapa, Država, Vojska, Svijet). Stil važi samo unutar
+  Sunarodnici, Konfederacija, Ambasade i Arhiva imaju zasebne radne prikaze (REQ-SW-1288). U Samostalnoj i običnoj
+  Mrežnoj igri je glavni meni na svakoj stranici u gornjoj traci: Središte, Mapa, Država, Vojska i Svijet, a druga
+  traka nosi odredišta izabranog ulaza (REQ-SW-1292). Stari prikazi se i dalje otvaraju iz tih odredišta. GM zadržava
+  lijevi meni. Stil važi samo unutar
   `data-ui-style="komanda"` (`ks-*.css`, `components/komanda/`). Na `/dev/ui` (samo razvojni režim) su sva stanja komponenti i dugme koje
   pojedini ekran vraća na postojeći prikaz. U Odnosima su glasovi, raspodjela i odredbe raspuštanja u izvještaju.
   Zatvaranje izvještaja čuva izbor u registru (REQ-SW-1287). **Svijet → Odnosi i sporazumi** prikazuje matricu i javne sporazume

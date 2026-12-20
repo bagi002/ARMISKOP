@@ -4085,6 +4085,18 @@ DeskShell625 --> DeskScope625 : stil okvira
 DeskScope625 --> DeskPortals625 : kontekst ili zahtjev za potvrdu
 DeskScope625 --> DeskAssets625 : tokeni unutar opsega
 
+' REQ-SW-1292: pet stalnih odredišta SP i običnog MP (#629)
+component "Profil play\nresolveNavProfile" as PlayProfile629
+component "Mapa odredišta\nplayDeskNav" as PlayDest629
+component "Druga traka\nDeskDestinations" as PlayBar629
+component "Opseg registra\nScopeSwitch" as Scope629
+component "GM lijevi meni\nCommandRail" as GmRail629
+PlayProfile629 --> DeskShell625 : SP/MP uvijek pet ulaza
+PlayDest629 --> PlayBar629 : odredišta izabranog ulaza
+DeskShell625 --> PlayBar629
+PlayBar629 --> Scope629 : Moji/Svi u registru
+PlayProfile629 --> GmRail629 : GM zadržava svoj profil
+
 ' REQ-SW-1286: provjere i povratak parcijalnog izdanja (#641)
 component "Zajedničke UI provjere\nnpm run test:ui-release" as UiChecks641
 component "Uporedna proba\nv2.0.0 i kandidat na istoj partiji" as UiTrial641

@@ -151,6 +151,17 @@ test('gornja traka ima svako odredište lijevog menija u oba profila', () => {
   }
 });
 
+test('SP/MP druga traka pokriva stara odredišta play menija', async () => {
+  const { PLAY_OLD_ITEM_MAP, buildPlayDestinations } = await import('../../frontend/src/utils/playDeskNav.js');
+  const destinations = buildPlayDestinations(1, 7);
+  const labels = Object.values(destinations).flat().map((item) => item.label);
+  for (const label of ['Pregled', 'Ekonomija', 'Vlada', 'Odnosi', 'Teritorija', 'Moje vojske', 'Ratovi i bitke', 'Nabavka', 'Odbrana', 'Države', 'Gradovi', 'Univerziteti', 'Inženjeri', 'Odnosi i sporazumi', 'UN', 'Statistika', 'Hronika']) {
+    assert.ok(labels.includes(label), label);
+  }
+  assert.equal(PLAY_OLD_ITEM_MAP.market.entry, 'military');
+  assert.equal(PLAY_OLD_ITEM_MAP.chronicle.entry, 'world');
+});
+
 test('okvir se vraća tek kad nijedan ekran ne traži Komandni sto', () => {
   const seen = [];
   const stop = shell.subscribeShellStyle(() => seen.push(shell.isDeskShell()));

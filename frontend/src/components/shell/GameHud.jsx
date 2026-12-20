@@ -2,6 +2,7 @@ import { GameButton } from '../ui';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { formatRoundedCurrency } from '../../utils/displayNumber';
 import { resolveGameMode } from '../../utils/gameModeUi';
+import DeskDestinations from './DeskDestinations';
 import DeskNav from './DeskNav';
 import DeskTreasury from './DeskTreasury';
 import DispatchTray from './DispatchTray';
@@ -61,16 +62,27 @@ function DeskTitle({ name, summary, connectionError, slot }) {
 // meni je u traci, a depeše i kontrola poteza ostaju isti elementi, pa promjena prikaza ne gubi njihovo stanje.
 function GameHud({
   summary, loadFailed = false, connectionError = '', stateSlot, simulationId, onAdvanced, onPause, onToggleRail, isRailOpen,
-  desk = false, navProfile = 'full', ownedStates = [], activeKey = null, activeStateId = null
+  desk = false, navProfile = 'full', ownedStates = [], activeKey = null, activeStateId = null,
+  deskEntry = null, deskDestinations = [], deskNote = '', deskDestinationKey = null
 }) {
   const name = summary?.name ?? (loadFailed ? 'Partija nije učitana' : 'Učitavanje…');
   const turn = <HudStat label={summary ? `Potez ${summary.turnNumber}` : 'Potez'} value={summary?.dateLabel ?? '—'} />;
+  const showDestinations = desk && navProfile === 'play' && (deskDestinations.length > 0 || Boolean(deskNote));
   return (
-    <header className={`gs-hud${desk ? ' ks-hud' : ''}`} data-ui-style={desk ? 'komanda' : undefined} data-tour={TOUR.hud}>
+    <header className={`gs-hud${desk ? ' ks-hud' : ''}${showDestinations ? ' has-destinations' : ''}`} data-ui-style={desk ? 'komanda' : undefined} data-tour={TOUR.hud}>
       {desk ? (
         <>
           <DeskTitle name={name} summary={summary} connectionError={connectionError} slot={stateSlot} />
-          <DeskNav simulationId={simulationId} navProfile={navProfile} ownedStates={ownedStates} activeKey={activeKey} stateSlot={stateSlot} />
+          {navProfile === 'play' ? <HudStateSlot slot={stateSlot} /> : null}
+          <DeskNav simulationId={simulationId} navProfile={navProfile} ownedStates={ownedStates} activeKey={activeKey} stateSlot={stateSlot} activeStateId={activeStateId} activeEntry={deskEntry} />
+          {showDestinations ? (
+            <DeskDestinations
+              entryLabel={deskEntry === 'state' ? 'Država' : deskEntry === 'military' ? 'Vojska' : 'Svijet'}
+              destinations={deskDestinations}
+              activeKey={deskDestinationKey}
+              note={deskNote}
+            />
+          ) : null}
         </>
       ) : (
         <>

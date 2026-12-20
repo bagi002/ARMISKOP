@@ -17450,11 +17450,11 @@
     Polje države pokazuje državu koju igrač vodi i vodi na njenu stranicu. Ko vodi više država bira samo među svojima:
     izbor otvara stranicu te države, pamti se po partiji u pregledaču i određuje budžet u HUD-u i stavku "Moja država".
     Spisak prikazuje budžet svake od tih država. Dok vlasništvo nije poznato ili igrač nema državu, budžet je "—".
-    U play meniju prva grupa ima Središte, Mapu, Moju državu, Moje gradove, Moje vojske i Ratove i bitke; ostale stavke
-    ostaju u svojim grupama, a GM meni i prečice 1-9 i M se ne mijenjaju. Aktivna stavka ima traku, podlogu i
-    aria-current, a stranica svoje države ili vojske označava "Moja država" odnosno "Moje vojske". Sklopljena traka
-    zadržava nazive za čitače ekrana. Prvi Tab nudi "Preskoči na sadržaj". Esc zatvara otvoren spisak HUD-a prije
-    pauze. Bočni paneli počinju ispod HUD-a. Duga imena se skraćuju u svom polju uz pun naziv na hover.
+    U SP-u i običnom MP-u okvir koristi pet ulaza iz REQ-SW-1292 umjesto lijevog menija. GM meni i prečice 1-9 i M
+    se ne mijenjaju. Aktivna stavka ima traku, podlogu i aria-current, a stranica svoje države ili vojske označava
+    odgovarajući ulaz. Sklopljena GM traka zadržava nazive za čitače ekrana. Prvi Tab nudi "Preskoči na sadržaj".
+    Esc zatvara otvoren spisak HUD-a prije pauze. Bočni paneli počinju ispod HUD-a. Duga imena se skraćuju u svom
+    polju uz pun naziv na hover.
 
 - id: REQ-SW-1189
   name: HUD zadržava podatke za potez pri uvećanju pregledača
@@ -18543,8 +18543,9 @@
   refines: REQ-002
   description: >
     Issue #625. Ekran koji pređe na Komandni sto upisuje se u UI_MODULES i od tada ga koristi; prvi je Odnosi na kartici
-    države. Dok je takav ekran otvoren, okvir partije umjesto lijevog menija ima gornju traku sa ulazima Središte,
-    Mapa, Država, Vojska i Svijet, koja sadrži svako odredište lijevog menija. Razvojni pregled /dev/ui vraća pojedini
+    države. U SP-u i običnom MP-u pet ulaza važi na svakoj stranici (REQ-SW-1292). U GM-u, dok je ekran Komandnog
+    stola otvoren, okvir umjesto lijevog menija ima gornju traku sa ulazima Središte, Mapa, Država, Vojska i Svijet,
+    koja sadrži svako odredište lijevog menija. Razvojni pregled /dev/ui vraća pojedini
     modul na postojeći prikaz (localStorage armiskop.uiModules), na istoj adresi i nad istim podacima. Nijedan podatak
     ni radnja postojećeg prikaza ne smije nestati: rjeđe radnje i arhiva su u meniju "Još", a klik na ime države
     otvara njeno puno zaglavlje. To provjerava test koji poredi oba prikaza nad istim podacima. Registar prvo pokazuje rat i šta
@@ -18637,3 +18638,22 @@
     sa sačuvanim povratkom, ako izvorni ekran i dalje postoji. Nevažeći, završeni ili nedostupan predmet
     prikazuje stanje i smislen povratak. Primalac vidi Prihvati i Odbij, pošiljalac Povuci, a igrač druge države nijednu od tih radnji.
     Svijet ostaje pregled samo za čitanje.
+
+- id: REQ-SW-1292
+  name: Pet stalnih odredišta Samostalne i obične Mrežne igre
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #629. Igrač u SP-u i običnom MP-u na svakoj stranici vidi Središte, Mapu, Državu, Vojsku i Svijet.
+    Partija, izabrana država, potez i Završi potez ili Spreman za potez ostaju na istom mjestu u gornjoj traci.
+    Druga traka nosi odredišta izabranog ulaza: Država ima Pregled, Ekonomiju, Vladu, Odnose i Teritoriju;
+    Vojska ima Moje vojske, Ratove i bitke, Nabavku i Odbranu; Svijet ima Države, Gradove, Univerzitete,
+    Inženjere, Odnose i sporazume, UN, Statistiku i Hroniku. Stari prikazi se otvaraju iz tih odredišta.
+    Moji/Svi, odnosno Moje/Sve, je jasan opseg u registrima gradova, vojski i ratova i ostaje u adresi.
+    Posmatrač bez države ostaje u čitljivom pregledu svijeta i ne dobija lažnu svoju državu. Sačuvani GM
+    zadržava lijevi meni i alate. Stari URL-ovi, prečice 1–9 i M, ciljevi tutorijala i povratak iz podstranica
+    i dalje rade. Mapa starih stavki: Središte i Mapa ostaju ulazi; Moja država je Država → Pregled;
+    Moji gradovi i Gradovi svoje države su Država → Teritorija, a javni spisak je Svijet → Gradovi;
+    Univerziteti i Inženjeri su u Svijetu; Moje vojske, Ratovi i Vojni market su u Vojsci; Odbrana je
+    Ministarstvo odbrane izabrane države; Države, Diplomatija, UN, Statistika i Hronika su u Svijetu;
+    prečica 1 Središte, 2 i M Mapa, 3 Države, 4 Vojske, 5 Ratovi, 6 Diplomatija, 7 UN, 8 Hronika, 9 Statistika.

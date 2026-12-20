@@ -14,6 +14,9 @@ import { rememberLastSimulation } from '../../utils/continueSimulationUi';
 import { buildStateSlot } from '../../utils/activeStateUi';
 import { capturePauseContext } from '../../utils/feedbackUi';
 import { resolveActiveNavKey, summarizeHud } from '../../utils/gameShellUi';
+import {
+  buildPlayDestinations, resolvePlayDeskEntry, resolvePlayDeskNote, resolvePlayDestinationKey
+} from '../../utils/playDeskNav';
 import { resolveNavProfile } from '../../utils/simulationNavigation';
 import { buildTurnTransition } from '../../utils/turnTransitionUi';
 import CommandRail from './CommandRail';
@@ -58,7 +61,7 @@ function GameShell({ simulationId, children, overlay }) {
   const [pauseContext, setPauseContext] = useState(null);
   const [isRailOpen, setRailOpen] = useState(false);
   const [isCollapsed, setCollapsed] = useState(readCollapsed);
-  const desk = useDeskShell();
+  const publishedDesk = useDeskShell();
   const loadedId = simulation?.id;
   const loadedMode = simulation?.mode;
 
@@ -98,6 +101,17 @@ function GameShell({ simulationId, children, overlay }) {
 
   const { activeState, orderedStates } = useActiveState(simulationId, pathname, multiplayer.ownedStates);
   const navProfile = resolveNavProfile(multiplayer.mode);
+  // SP i obični MP imaju pet ulaza na svakoj stranici; GM ostaje na lijevom meniju dok ekran ne zatraži Komandni sto.
+  const desk = navProfile === 'play' || publishedDesk;
+  const deskEntry = navProfile === 'play'
+    ? resolvePlayDeskEntry(pathname, search, { ownsState: multiplayer.ownsState })
+    : null;
+  const deskDestinations = deskEntry ? (buildPlayDestinations(simulationId, activeState?.id)[deskEntry] ?? []) : [];
+  const deskNote = deskEntry ? resolvePlayDeskNote(deskEntry, activeState?.id) : '';
+  const deskDestinationKey = deskEntry
+    ? resolvePlayDestinationKey(pathname, search, { ownsState: multiplayer.ownsState })
+    : null;
+  const hasDestinations = deskDestinations.length > 0 || Boolean(deskNote);
   useShellKeyboard(simulationId, {
     isPaused: isPaused || tutorial.isActive,
     onPause: openPause,
@@ -114,7 +128,7 @@ function GameShell({ simulationId, children, overlay }) {
   // Depeše, pauza i obračun su dio okvira, pa prate stil otvorenog ekrana (REQ-SW-1285).
   return (
     <UiStyleProvider value={desk ? 'komanda' : null}>
-      <div className={`gs-root${isCollapsed ? ' rail-collapsed' : ''}${desk ? ' is-desk' : ''}`} data-tour={TOUR.shell}>
+      <div className={`gs-root${isCollapsed ? ' rail-collapsed' : ''}${desk ? ' is-desk' : ''}${hasDestinations ? ' has-destinations' : ''}`} data-tour={TOUR.shell}>
         <a href="#gs-content" className="gs-skip ui-button variant-primary" onClick={focusContent}>Preskoči na sadržaj</a>
         <GameHud
           summary={summarizeHud(simulation, { ...multiplayer, activeStateId: activeState?.id })}
@@ -131,6 +145,10 @@ function GameShell({ simulationId, children, overlay }) {
           ownedStates={orderedStates}
           activeKey={activeKey}
           activeStateId={activeState?.id}
+          deskEntry={deskEntry}
+          deskDestinations={deskDestinations}
+          deskNote={deskNote}
+          deskDestinationKey={deskDestinationKey}
         />
         <div className="gs-body">
           {/* Komandni sto ima meni u gornjoj traci; sva odredišta lijevog menija su u DeskNav (REQ-SW-1285). */}

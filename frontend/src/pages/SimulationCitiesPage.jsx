@@ -5,7 +5,7 @@ import { CityReturnProvider } from '../context/ConfederationViewContext';
 import { matchesDirectoryQuery } from '../utils/atlasDirectoryUi';
 import { withParam } from '../utils/engineerFilters';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import { EmptyState, LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../components/ui';
+import { EmptyState, LoadingState, GameButton, GamePanel, ScopeSwitch, SectionHeader, StatTile } from '../components/ui';
 import SimulationCitiesTable from '../components/SimulationCitiesTable';
 import LoadFailureState from '../components/LoadFailureState';
 import useRetryableRecord from '../hooks/useRetryableRecord';
@@ -68,10 +68,7 @@ function SimulationCitiesPage() {
             ? 'Svi gradovi u partiji. Svoje otvaraš; tuđi su u listi za pregled.'
             : 'Klik bira grad, drugi klik (ili Enter) otvara upravljanje gradom; klik na državu otvara njenu stranicu.'}
         actions={usesSeats ? (
-          <div className="armies-filter" role="group" aria-label="Filter gradova">
-            <GameButton size="small" variant={mineOnly ? 'ghost' : 'secondary'} onClick={() => setMineFilter(false)}>Svi</GameButton>
-            <GameButton size="small" variant={mineOnly ? 'secondary' : 'ghost'} onClick={() => setMineFilter(true)}>Moji</GameButton>
-          </div>
+          <ScopeSwitch label="Opseg gradova" mineOnly={mineOnly} onChange={setMineFilter} />
         ) : null}
       />
       <div className="dossier-tiles">
