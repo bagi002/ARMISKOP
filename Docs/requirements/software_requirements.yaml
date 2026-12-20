@@ -17482,14 +17482,15 @@
   refines: REQ-036
   description: >
     Issue #473. Središte u SP-u i MP-u ima isti raspored: naslov je ime izabrane države (izbor iz REQ-SW-953), lijevo
-    "Za ovaj potez" i ispod "Od prošlog poteza", a desno sažeta karta sa "Otvori mapu". Na 1366x768 prvi prikaz bez
+    "Za ovaj potez" i ispod "Od prošlog poteza", a desno sažeta karta sa "Otvori mapu" u postojećem prikazu.
+    Komandni sto koristi raspored iz REQ-SW-1293. Na 1366x768 prvi prikaz bez
     skrolovanja vodi do odluka, ponuda, ratova, hronike i mape.
     "Za ovaj potez" je red zadataka po vrstama: odluke na čekanju, predlozi za moj pristanak, diplomatske ponude,
     ponude mira i aktivni ratovi. Svaka vrsta ima broj i put na zajednički prikaz, a svaki red naslov, rok ili drugu
     stranu i put na svoju stavku: dosije odluke, dosije ponude, spisak predloga, tab "Pregovori" rata ili stranicu
     rata. Igraču sa više država uz odluke, ponude, pregovore i ratove piše država; ostale države su uz naslov kao
     linkovi sa brojem stavki. Prvi prikaz ima najviše sedam redova: svaka vrsta bar jedan, a u vrsti prvo po jedan za
-    svaku državu. Broj skrivenih stavki i njihove države su navedeni. Podaci dolaze iz postojećih zahtjeva za tog
+    svaku državu u postojećem prikazu. Broj skrivenih stavki i njihove države su navedeni. Podaci dolaze iz postojećih zahtjeva za tog
     igrača (command-summary, otvorene odluke, ratovi, stanje partije). Kada spisak odluka ili ratova ne stigne, ostaju
     broj i zajednički put.
     Učitavanje, greška i prazan red su različita stanja u zadacima, vijestima i karti, svako sa svojim ponovnim
@@ -18665,3 +18666,19 @@
     Univerziteti i Inženjeri su u Svijetu; Moje vojske, Ratovi i Vojni market su u Vojsci; Odbrana je
     Ministarstvo odbrane izabrane države; Države, Diplomatija, UN, Statistika i Hronika su u Svijetu;
     prečica 1 Središte, 2 i M Mapa, 3 Države, 4 Vojske, 5 Ratovi, 6 Diplomatija, 7 UN, 8 Hronika, 9 Statistika.
+
+- id: REQ-SW-1293
+  name: Središte Komandnog stola s mapom, odlukama i sažetkom poteza
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #630. U SP-u i običnom MP-u Središte prikazuje mapu stvarne partije, desno red odluka i pri dnu sažetak
+    posljednjeg izdanja sa vezom na Hroniku. Mapa čuva boje država, vidljivost i oznake iz REQ-SW-954.
+    Za 1920 × 1080 pri 100% i 1366 × 768 ploča prikazuje prvu odluku, rok, poznatu posljedicu i radnju u prvom
+    prikazu. Ostali redovi se pomjeraju unutar ploče. Odgovori su ispred informacija, sa najbližim rokom na vrhu.
+    Rok ovog ili sljedećeg poteza dodatno je označen tekstom. Nepoznat rok se navodi kao nenaveden.
+    Diplomatija otvara isti dosije u Odnosima, a mir Pregovore pripadajućeg rata. Povratak vraća fokus na istu
+    stavku ili naslov reda ako je stavka završena. Prazan red, osvježavanje i greška imaju različite prikaze.
+    Pri gubitku veze ili neuspjelom osvježavanju prikazuje se posljednji poznati sadržaj uz oznaku zastarjelosti.
+    Komanda poteza i MP spremnost ostaju u HUD-u po REQ-SW-953. Sačuvani GM i razvojni povratak na postojeći prikaz
+    zadržavaju raniji raspored i postojeće ulaze.

@@ -5,6 +5,7 @@ const UI_MODULES_STORAGE_KEY = 'armiskop.uiModules';
 const CLASSIC_VIEW = 'postojeci';
 const KOMANDA_VIEW = 'komanda';
 const UI_MODULES = Object.freeze([
+  Object.freeze({ key: 'headquarters', label: 'Središte', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'relations', label: 'Odnosi', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'worldDiplomacy', label: 'Svijet · Odnosi i sporazumi', defaultView: KOMANDA_VIEW })
 ]);

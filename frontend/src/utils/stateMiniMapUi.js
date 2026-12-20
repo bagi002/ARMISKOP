@@ -29,7 +29,7 @@ function boundsOf(points) {
 // mapRecord je odgovor GET /map; null kada partija nema mapu ili drzava nema nijednu celiju.
 // `wholeMap` (REQ-SW-954) crta cijelu mapu kada nema drzave ili teritorije (GM, posmatrac): tada su oznaceni
 // samo glavni gradovi. `fog` je sjena magle rata iz istog zapisa; granice i gradovi su igracu vec poznati.
-function buildStateMiniMap(mapRecord, state, { wholeMap = false } = {}) {
+function buildStateMiniMap(mapRecord, state, { wholeMap = false, frameWorld = false } = {}) {
   const map = mapRecord?.map;
   if (!map || (!state && !wholeMap)) return null;
   const keys = state ? stateKeysOf(state) : new Set();
@@ -37,7 +37,7 @@ function buildStateMiniMap(mapRecord, state, { wholeMap = false } = {}) {
   const grid = createHexGrid(map.cols, map.rows);
   const mine = map.landCells.filter((cell, local) => keys.has(String(model.owners[local])));
   if (!mine.length && (!wholeMap || !map.landCells.length)) return null;
-  const framed = mine.length ? mine : map.landCells;
+  const framed = mine.length && !frameWorld ? mine : map.landCells;
   const showsCity = (city) => (mine.length ? keys.has(String(city.stateId)) : city.isCapital);
   const colorOf = new Map((mapRecord.states ?? []).map((item) => [String(item.id), item.color ?? null]));
   const hatchById = new Map(model.hatchPaths.map((hatch) => [hatch.id, hatch.d]));

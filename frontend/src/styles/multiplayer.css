@@ -41,6 +41,8 @@
   background: var(--ui-panel);
 }
 
+[data-ui-style='komanda'] .multiplayer-proposal[aria-current] { box-shadow: inset 3px 0 var(--ks-akcija); }
+
 .multiplayer-proposal > div {
   display: grid;
   gap: 0.15rem;

@@ -4147,4 +4147,15 @@ FormSect690 --> FormTree690
 MoveFight469 --> WarRear690 : rat sa frontom, jedinice van fronta
 WarRear690 --> Peace811 : planPeaceDeployment
 ResponsibilityZone1246 ..> ZoneConnect690 : provjera cjelovitosti zone
+
+' REQ-SW-1293: Središte Komandnog stola (#630)
+component "Središte Komandnog stola\nHeadquartersDesk" as HeadquartersDesk630
+component "Red odluka\nHeadquartersDecisionQueue / headquartersDecisionUi" as DecisionQueue630
+component "Postojeći dosijei\nOdnosi, rat, depeše, predlozi" as DecisionTarget630
+Headquarters584 --> HeadquartersDesk630 : SP/MP, modul headquarters
+HeadquartersDesk630 --> HeadquartersData584 : posljednji poznati podaci
+HeadquartersDesk630 --> MapPreview954 : postojeća mapa i vidljivost
+HeadquartersDesk630 --> DecisionQueue630
+DecisionQueue630 --> DecisionTarget630 : konkretan predmet i povratna adresa
+
 @enduml
