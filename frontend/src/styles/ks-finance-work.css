@@ -1,0 +1,75 @@
+/* Raspodjela i Knjiga. U oba prikaza naslov i radnje ostaju iznad ploča koje se mogu listati. */
+.ks-budget-desk, .ks-ledger-desk {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(20rem, 33%, 32rem);
+  gap: 12px;
+  min-height: 0;
+}
+.ks-budget-work, .ks-ledger-register {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.ks-finance-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px 14px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--ks-linija);
+}
+.ks-finance-header h3, .ks-budget-inspector h4, .ks-ledger-inspector h4 {
+  margin: 0;
+  font: 700 30px/1.1 var(--ks-naslovi);
+}
+.ks-finance-header p { margin: 4px 0 0; color: var(--ks-tih); }
+.ks-budget-scroll, .ks-ledger-scroll { flex: 1; padding: 9px 12px 12px; }
+.ks-budget-inspector, .ks-ledger-inspector { padding: 13px 14px; }
+.ks-budget-pot-detail p { margin: 7px 0; }
+.ks-budget-pot-detail dl { display: grid; gap: 4px; margin: 9px 0; }
+.ks-budget-pot-detail dl > div { display: flex; justify-content: space-between; gap: 8px; }
+.ks-budget-pot-detail dd { margin: 0; font-weight: 700; }
+.ks-budget-pot-detail dt { color: var(--ks-tih); }
+.ks-finance-row-button {
+  border: 0;
+  color: var(--ks-tekst);
+  background: transparent;
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+}
+.ks-finance-row-button:hover, .ks-finance-row-button[aria-pressed='true'] { color: var(--ks-akcija-jaca); }
+.ks-budget-draft-table input[type='number'] { width: 4.25rem; min-height: 33px; padding: 3px 6px; text-align: right; }
+.ks-finance-notice { margin: 8px 0; padding: 6px 8px; border-left: 2px solid var(--ks-ivica); color: var(--ks-tih); }
+.ks-finance-notice.ks-tone-good { color: var(--ks-dobar); border-color: currentColor; }
+.ks-finance-notice.ks-tone-bad { color: var(--ks-los); border-color: currentColor; }
+.ks-finance-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.ks-budget-footer { padding: 9px 12px; margin: 0; border-top: 1px solid var(--ks-linija); }
+.ks-budget-footer .variant-primary { margin-left: auto; }
+.ks-budget-transfer-preview { flex-basis: 100%; }
+.ks-budget-transfer-preview th, .ks-budget-pot-preview th { text-align: left; }
+.ks-budget-transfer-preview td, .ks-budget-pot-preview td { white-space: nowrap; }
+
+@container ks-screen (max-width: 1100px) {
+  .ks-budget-desk, .ks-ledger-desk { grid-template-columns: minmax(0, 1fr) minmax(17rem, 32%); }
+  .ks-budget-scroll, .ks-budget-inspector, .ks-ledger-scroll, .ks-ledger-inspector { padding-inline: 8px; }
+  .ks-budget-draft-table :is(th, td) { padding-inline: 6px; }
+}
+@container ks-screen (max-width: 760px) {
+  .ks-budget-desk, .ks-ledger-desk { grid-template: auto auto / minmax(0, 1fr); overflow: auto; }
+}
+
+.ks-ledger-filters { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.ks-ledger-filters label { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; color: var(--ks-tih); }
+.ks-ledger-detail p { margin: 0 0 7px; }
+.ks-ledger-detail dl { display: grid; gap: 4px; margin: 8px 0; }
+.ks-ledger-detail dl > div, .ks-ledger-actions li { display: flex; justify-content: space-between; gap: 8px; }
+.ks-ledger-detail dd, .ks-ledger-actions strong { margin: 0; font-weight: 700; white-space: nowrap; }
+.ks-ledger-transactions h5 { margin: 13px 0 5px; font: 700 23px/1.1 var(--ks-naslovi); }
+.ks-ledger-actions { margin: 8px 0; padding: 0; list-style: none; }
+.ks-ledger-actions li { padding: 5px; border-top: 1px solid var(--ks-linija); }
+.ks-ledger-chart summary { cursor: pointer; }
+.ks-ledger-chart[open] summary { margin-bottom: 6px; }

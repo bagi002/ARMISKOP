@@ -14602,4 +14602,22 @@ class StateFinancesScope {
 StateSettlementDesk --> SettlementDeskModel : procjena, potvrda i radnje
 StateSettlementDesk --> StateFinancesScope : zapis samo za izabranu državu
 
+' REQ-SW-1297: raspodjela, prenos i Knjiga (#632)
+class StateBudgetDesk {
+  +važeće stanje, nacrt, prognoza
+  +izaberi kasu, čuvaj, prenesi
+}
+class StateLedgerDesk {
+  +vrsta, godina ili potez
+  +izaberi stavku, otvori povezani podatak
+}
+class BudgetDraft {
+  +nacrt po kasama
+  +provjeri zbir i minimum
+  +potvrdi napuštanje opsega
+}
+StateBudgetDesk --> BudgetDraft
+StateBudgetDesk --> StateFinancesScope
+StateLedgerDesk --> StateFinancesScope
+
 @enduml

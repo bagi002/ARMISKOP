@@ -1,6 +1,6 @@
 import { all } from '../config/database.js';
 
-async function listSimulationStateBudgetTransferRows(simulationId) {
+async function listSimulationStateBudgetTransferRows(simulationId, stateId = null) {
   return all(
     `
       SELECT
@@ -25,9 +25,10 @@ async function listSimulationStateBudgetTransferRows(simulationId) {
       INNER JOIN simulation_states AS to_state
         ON to_state.id = sbt.to_state_id
       WHERE sbt.simulation_id = ?
+        ${stateId === null ? '' : 'AND (sbt.from_state_id = ? OR sbt.to_state_id = ?)'}
       ORDER BY datetime(sbt.created_at) DESC, sbt.id DESC;
     `,
-    [simulationId]
+    stateId === null ? [simulationId] : [simulationId, stateId, stateId]
   );
 }
 

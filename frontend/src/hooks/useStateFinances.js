@@ -26,7 +26,12 @@ function useStateFinances(simulationId, stateId, refreshKey, turnNumber) {
     return () => { request.current += 1; };
   }, [reload, refreshKey, turnNumber]);
 
-  return { ...(result.scope === scope ? result : PENDING), reload };
+  const updateBudgets = (budgets) => {
+    if (!budgets) return;
+    setResult((previous) => previous.scope === scope && previous.record
+      ? { ...previous, record: { ...previous.record, budgets } } : previous);
+  };
+  return { ...(result.scope === scope ? result : PENDING), reload, updateBudgets };
 }
 
 export default useStateFinances;

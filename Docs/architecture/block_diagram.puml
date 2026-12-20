@@ -4185,4 +4185,14 @@ EconomyDesk631 --> Settlement631 : riznica, prilivi, plaćanja, budžeti
 EconomyDesk631 --> LedgerUrl1193 : Knjiga i prečice
 Settlement631 --> EconomyDesk631 : odredište dostupno u opsegu
 
+' REQ-SW-1297: tokovi Ekonomije na Komandnom stolu (#632)
+component "Raspodjela i prenos
+(stanje, nacrt, posljedice, potvrda)" as BudgetDesk632
+component "Dosije stavke Knjige
+(vrsta, period, zapis i povezani podaci)" as LedgerDesk632
+EconomyDesk631 --> BudgetDesk632 : nacrt u opsegu države
+EconomyDesk631 --> LedgerDesk632 : adresa vrste, perioda i stavke
+BudgetDesk632 --> FinanceScope631 : postojeće mutacije i povrat budžeta
+LedgerDesk632 --> FinanceScope631 : knjiženi i procijenjeni iznosi, transakcije
+
 @enduml

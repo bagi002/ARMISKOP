@@ -162,6 +162,10 @@ uvijek stoji tekst koji razlikuje procjenu, nedostupnu procjenu i potvrđeni zat
 koristi boje namjenskih kasa i ima legendu sa procentima. Lijeva ploča daje stavke priliva i plaćanja, desna detalj
 izabrane stavke s dostupnim odredištem. Ploče se pomjeraju unutar ekrana. Knjiga je stalna kartica Ekonomije.
 
+Na Raspodjeli su važeće stanje i nacrt u susjednim kolonama. Sačuvaj i Prenesi postaju dostupni nakon validacije.
+Izdvojena kasa objašnjava ograničenje i pokazuje stanje poslije obračuna. Knjiga ima stalni izbor vrste i perioda,
+registar stavki i desnu ploču s iznosom i povezanim podacima. Iz povezanog prikaza igrač se vraća na istu stavku.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).
