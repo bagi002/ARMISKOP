@@ -14695,8 +14695,10 @@ class StateDefenseDesk {
   +prikaz, izabrana smjernica
   +nosilac, stanje vojne kase
   +otvori izvještaj i povratak
+  +budgets: ArmyBudgetsPanel + budgetExtras (mirovne snage, slanje savezniku; REQ-SW-1320)
 }
 class DefenseDeskUi {
+  +legacyArmiesSearch(params) : ?tab=armies -> ?tab=defense&defenseView=budgets (REQ-SW-1320)
   +resolveDefenseReturn()
   +buildDefenseOverview()
   +resolveLatestDefenseReport()

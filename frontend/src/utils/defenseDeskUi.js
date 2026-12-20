@@ -5,9 +5,18 @@ const DEFENSE_TABS = [
   { key: 'overview', label: 'Pregled' },
   { key: 'mandate', label: 'Mandat' },
   { key: 'spending', label: 'Potrošnja' },
+  // Raspodjela budžeta po vojskama, mirovne snage i slanje jedinica savezniku (REQ-SW-1320, Issue #787).
+  { key: 'budgets', label: 'Budžeti vojski' },
   { key: 'report', label: 'Izvještaj' },
   { key: 'history', label: 'Istorija' }
 ];
+
+// Stara kartica Vojska (?tab=armies) svoje države u SP/MP vodi na Odbranu → Budžeti vojski; povratak ostaje (REQ-SW-1320).
+function legacyArmiesSearch(current) {
+  const next = new URLSearchParams({ tab: DEFENSE_POST, defenseView: 'budgets' });
+  if (current.get(RETURN_PARAM)) next.set(RETURN_PARAM, current.get(RETURN_PARAM));
+  return next;
+}
 
 function defenseDeskHref(simulationId, stateId, returnTo, { pick = false, view } = {}) {
   const params = new URLSearchParams({ tab: DEFENSE_POST });
@@ -68,4 +77,6 @@ function buildDefenseOverview(government, mandate) {
   };
 }
 
-export { DEFENSE_POST, DEFENSE_TABS, buildDefenseOverview, defenseDeskHref, defenseOriginHref, resolveDefenseReturn, resolveLatestDefenseReport };
+export {
+  DEFENSE_POST, DEFENSE_TABS, buildDefenseOverview, defenseDeskHref, defenseOriginHref, legacyArmiesSearch, resolveDefenseReturn, resolveLatestDefenseReport
+};

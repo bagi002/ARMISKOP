@@ -4212,7 +4212,8 @@ LedgerDesk632 --> FinanceScope631 : knjiženi i procijenjeni iznosi, transakcije
 
 ' REQ-SW-1298: puna radna stranica Odbrane (#633)
 component "Odbrana
-(Pregled, Mandat, Potrošnja, Izvještaj, Istorija)" as DefenseDesk633
+(Pregled, Mandat, Potrošnja, Budžeti vojski, Izvještaj, Istorija;
+stara ?tab=armies -> Budžeti vojski, REQ-SW-1320)" as DefenseDesk633
 component "Vlada i Vojska
 (isti cilj, povratna adresa)" as DefenseEntries633
 component "Mandat, odluke i finansije države
