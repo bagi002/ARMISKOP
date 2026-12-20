@@ -117,6 +117,21 @@ function describeOfferOutcome(offer, { change = 0, turnNumber = 0, treatyCount =
   };
 }
 
+// Posljedice ujedinjenja: pripajana država prestaje, domaćin preuzima imovinu i obaveze.
+function describeUnificationOutcome(offer) {
+  return {
+    accept: [
+      `${offer.absorbedName} prestaje da postoji.`,
+      `Teritorija, gradovi, vojska, novac i obaveze prelaze državi ${offer.hostName}.`,
+      'Ovo se ne može opozvati.'
+    ],
+    reject: [
+      'Ponuda se zatvara bez ujedinjenja.',
+      `${offer.absorbedName} i ${offer.hostName} ostaju odvojene države.`
+    ]
+  };
+}
+
 // Potvrda poslije odgovora; ostaje u dosijeu dok igrač ne pređe dalje.
 function describeAnswer({ offer, answer, turnNumber }) {
   const label = OFFER_KIND_LABELS[offer.kind] ?? 'Ponuda';
@@ -126,6 +141,6 @@ function describeAnswer({ offer, answer, turnNumber }) {
 }
 
 export {
-  ACCEPT_LABELS, describeAnswer, describeDossierFacts, describeOfferOutcome, describeRelationStatus, nextColumnSort, offerTitle, pendingBetween,
+  ACCEPT_LABELS, describeAnswer, describeDossierFacts, describeOfferOutcome, describeRelationStatus, describeUnificationOutcome, nextColumnSort, offerTitle, pendingBetween,
   resolveColumnSort, signedEffect, signedRelation
 };

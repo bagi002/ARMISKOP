@@ -4113,6 +4113,13 @@ component "GET /diplomacy?view=public" as PublicDiplomacy688
 WorldDiplomacy688 --> PublicDiplomacy688 : države, odnosi i važeći sporazumi
 WorldDiplomacy688 ..> Talks626 : stari URL ponude, uz pravo pristupa
 
+' REQ-SW-1291: isti dosije ponude i povratak (#628)
+component "Pošta na Središtu" as Mail628
+component "Dosije ponude u Pregovorima" as OfferDossier628
+Mail628 --> OfferDossier628 : isti predmet i povratak na izabranu poruku
+Talks626 --> OfferDossier628 : uslovi, posljedice, ovlašćenja i potvrda
+WorldDiplomacy688 ..> OfferDossier628 : stari URL, uz pravo pristupa
+
 ' REQ-SW-1290: teritorijalni raspored formacija AI generala (Issue #690)
 component "generalFormationTree\n(stablo kopnenih formacija, list = brigada)" as FormTree690
 component "generalFormationSectors\n(povezani sektori rastom iz jednog sjedista)" as FormSect690

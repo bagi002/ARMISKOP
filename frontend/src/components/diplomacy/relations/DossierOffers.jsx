@@ -6,7 +6,7 @@ import { treatySymbol } from '../../../utils/komandaSymbols';
 import { ACCEPT_LABELS, describeAnswer, describeOfferOutcome, offerTitle, pendingBetween } from '../../../utils/relationsDeskUi';
 import { KomandaSymbol } from '../../komanda';
 import { GameButton } from '../../ui';
-import UnificationOfferList from '../UnificationOfferList';
+import DossierUnification from './DossierUnification';
 
 function Outcome({ title, lines }) {
   return <div><h4>{title}</h4><ul>{lines.map((line) => <li key={line}>{line}</li>)}</ul></div>;
@@ -83,11 +83,10 @@ function DossierOffers({ row, data, context, answered, next, children }) {
           <div className="ks-actions"><GameButton variant={!offers.length && index === 0 ? 'primary' : 'secondary'} onClick={requestOpenDispatch}>Otvori depeše</GameButton></div>
         </section>
       ))}
-      {unifications.length ? (
-        <section className="ks-offer">
-          <UnificationOfferList offers={unifications} access={context.access} busy={context.busy} onAnswer={context.onAnswerUnification} />
-        </section>
-      ) : null}
+      {unifications.map((offer, index) => (
+        <DossierUnification key={offer.id} offer={offer} access={context.access} busy={context.busy}
+          isFirst={!offers.length && index === 0} onAnswer={context.onAnswerUnification} />
+      ))}
     </>
   );
 }

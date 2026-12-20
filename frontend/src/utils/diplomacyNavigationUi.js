@@ -1,7 +1,17 @@
 function ministryReturnPath(searchParams, simulationId) {
   const value = searchParams.get('ministryFrom');
-  const path = `/simulations/${simulationId}/diplomacy`;
-  return value === path || value?.startsWith(`${path}?`) ? value : null;
+  if (!value || value.includes('://') || value.startsWith('//')) return null;
+  const home = `/simulations/${simulationId}`;
+  if (value === home || value.startsWith(`${home}?`)) return value;
+  if (value === `${home}/diplomacy` || value.startsWith(`${home}/diplomacy?`)) return value;
+  return new RegExp(`^${home}/states/\\d+\\?`).test(value) && /(?:\?|&)tab=relations(?:&|$)/.test(value) ? value : null;
+}
+
+function dossierReturnLabel(path) {
+  if (!path) return null;
+  if (path.includes('/diplomacy')) return 'Nazad na diplomatiju';
+  if (path.includes('/states/')) return 'Nazad na registar';
+  return 'Nazad na poštu';
 }
 
 function ministryStateHref(simulationId, stateId, owned, returnTo) {
@@ -18,10 +28,15 @@ function stateRelationsHref(simulationId, stateId, { panel = 'talks', offer, uni
   return `/simulations/${simulationId}/states/${stateId}?${params}`;
 }
 
+function mailReturnHref(simulationId, itemId) {
+  return itemId ? `/simulations/${simulationId}?posta=${encodeURIComponent(itemId)}` : `/simulations/${simulationId}`;
+}
+
 function mailOfferHref(simulationId, item) {
-  return stateRelationsHref(simulationId, item.toStateId, item.type === 'unification'
-    ? { unification: item.unificationId }
-    : { offer: item.offerId });
+  return stateRelationsHref(simulationId, item.toStateId, {
+    ...(item.type === 'unification' ? { unification: item.unificationId } : { offer: item.offerId }),
+    returnTo: mailReturnHref(simulationId, item.id)
+  });
 }
 
 function legacyDiplomacyHref(simulationId, params, access) {
@@ -37,4 +52,6 @@ function legacyDiplomacyHref(simulationId, params, access) {
   });
 }
 
-export { legacyDiplomacyHref, mailOfferHref, ministryReturnPath, ministryStateHref };
+export {
+  dossierReturnLabel, legacyDiplomacyHref, mailOfferHref, mailReturnHref, ministryReturnPath, ministryStateHref
+};

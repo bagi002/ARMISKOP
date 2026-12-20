@@ -1,11 +1,12 @@
 import { useSearchParams } from 'react-router-dom';
+import { dossierReturnLabel, ministryReturnPath } from '../../../utils/diplomacyNavigationUi';
 import { offerTitle } from '../../../utils/relationsDeskUi';
 import { buildRelationRows } from '../../../utils/relationsUi';
-import { Dossier } from '../../komanda';
+import { Dossier, ReadOnlyNote } from '../../komanda';
 import { EmptyState, GameButton } from '../../ui';
-import OfferList from '../OfferList';
-import UnificationOfferList from '../UnificationOfferList';
+import DossierClosedOffer from './DossierClosedOffer';
 import { DossierOffer } from './DossierOffers';
+import DossierUnification from './DossierUnification';
 import RelationsAttention from './RelationsAttention';
 import RelationsBrief from './RelationsBrief';
 
@@ -59,13 +60,17 @@ function RelationsTalkDesk({ simulationId, stateId, view, canAct }) {
     ['Završeno', closed]
   ];
   const offerAccess = canAct ? context.access : null;
+  const returnTo = ministryReturnPath(params, simulationId);
+  const returnLabel = dossierReturnLabel(returnTo);
+  const unavailable = Boolean(wanted) && !current;
   const renderOffer = () => {
-    if (current.key === 'unification') {
-      return <UnificationOfferList offers={[current.offer]} access={offerAccess} busy={context.busy} onAnswer={context.onAnswerUnification} />;
+    if (current.offer.status !== 'pending') {
+      return <DossierClosedOffer offer={current.offer} names={names} cityNames={context.cityNames} />;
     }
-    return current.offer.status === 'pending'
-      ? <DossierOffer offer={current.offer} row={relation} turnNumber={record.turnNumber} context={{ ...context, access: offerAccess }} isFirst />
-      : <OfferList offers={[current.offer]} names={names} cityNames={context.cityNames} access={offerAccess} />;
+    if (current.key === 'unification') {
+      return <DossierUnification offer={current.offer} access={offerAccess} busy={context.busy} onAnswer={context.onAnswerUnification} />;
+    }
+    return <DossierOffer offer={current.offer} row={relation} turnNumber={record.turnNumber} context={{ ...context, access: offerAccess }} isFirst />;
   };
 
   return (
@@ -84,13 +89,19 @@ function RelationsTalkDesk({ simulationId, stateId, view, canAct }) {
         </div>
       </section>
       {current ? (
-        <Dossier title={current.title} subtitle={`${names.get(current.from) ?? current.from} → ${names.get(current.to) ?? current.to}`}>
+        <Dossier title={current.title} subtitle={`${names.get(current.from) ?? current.from} → ${names.get(current.to) ?? current.to}`}
+          actions={(
+            <div className="ks-actions">
+              {returnTo ? <GameButton size="small" to={returnTo}>{returnLabel}</GameButton> : null}
+              <GameButton size="small" onClick={() => update({ panel: 'states', with: otherId, offer: null, unification: null })}>Prikaži državu u registru</GameButton>
+            </div>
+          )}>
           {renderOffer()}
-          <GameButton size="small" onClick={() => update({ panel: 'states', with: otherId })}>Prikaži državu u registru</GameButton>
+          {canAct ? null : <ReadOnlyNote>Ponude šalje samo vlasnik ove države.</ReadOnlyNote>}
         </Dossier>
       ) : (
-        <Dossier title="Pregovori">
-          {wanted ? <EmptyState title="Ponuda nije dostupna" message="Izaberi drugi predmet iz registra pregovora." /> : null}
+        <Dossier title="Pregovori" actions={returnTo ? <GameButton size="small" to={returnTo}>{returnLabel}</GameButton> : null}>
+          {unavailable ? <EmptyState title="Ponuda nije dostupna" message="Predmet nije nađen ili više nije dostupan u ovoj državi. Vrati se na prethodni prikaz ili izaberi drugi predmet." /> : null}
           {!wanted ? <EmptyState title="Nema otvorenih pregovora" message="Završene predmete možeš otvoriti iz reda pregovora." /> : null}
         </Dossier>
       )}

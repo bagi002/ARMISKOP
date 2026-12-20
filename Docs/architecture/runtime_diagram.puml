@@ -6983,6 +6983,20 @@ opt stari URL ponude uz postojeće pravo pristupa
   World688 --> Viewer688 : Odnosi ovlašćene države, isti predmet
 end
 
+newpage Isti dosije ponude i povratak (#628, REQ-SW-1291)
+actor "Igrač" as Player628
+participant "Pošta na Središtu" as Mail628
+participant "Pregovori ili registar" as Talks628
+participant "Dosije ponude" as Dossier628
+Player628 -> Mail628 : izabere dolaznu ponudu
+Mail628 -> Dossier628 : otvori isti predmet sa povratom na poštu
+Player628 -> Talks628 : izabere ponudu ili ujedinjenje
+Talks628 -> Dossier628 : isti uslovi, rok, status i posljedice
+Dossier628 --> Player628 : radnje primaoca, pošiljaoca ili samo pregled
+Player628 -> Dossier628 : prihvati, odbij ili povuci poslije pregleda
+Dossier628 --> Mail628 : povratak čuva izabranu poruku ako je još dostupna
+Dossier628 --> Talks628 : povratak čuva izbor registra ili matrice
+
 newpage Teritorijalni raspored formacija (#690, REQ-SW-1290)
 participant "generalTurnService" as Turn690
 participant "generalMoveFightPlanner" as Move690

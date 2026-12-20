@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { ministryReturnPath } from '../../utils/diplomacyNavigationUi';
+import { dossierReturnLabel, ministryReturnPath } from '../../utils/diplomacyNavigationUi';
 import { resolveStateColor } from '../../utils/stateOverviewUi';
 import HudPopover from '../shell/HudPopover';
 import { GameButton } from '../ui';
@@ -12,7 +12,7 @@ function StateDeskBar({ header, groups, activeKey, onSelect }) {
   const [params] = useSearchParams();
   const { state, simulationId, mapReturnTo, directoryReturnTo, memberViewer } = header;
   const ministry = ministryReturnPath(params, simulationId);
-  const back = ministry ? [ministry, 'Nazad na diplomatiju'] : mapReturnTo ? [mapReturnTo, 'Nazad na mapu'] : directoryReturnTo ? [directoryReturnTo, 'Nazad na države'] : null;
+  const back = ministry ? [ministry, dossierReturnLabel(ministry)] : mapReturnTo ? [mapReturnTo, 'Nazad na mapu'] : directoryReturnTo ? [directoryReturnTo, 'Nazad na države'] : null;
   return (
     <div className="ks-strip">
       <h1 className="visually-hidden">{state.name}</h1>
