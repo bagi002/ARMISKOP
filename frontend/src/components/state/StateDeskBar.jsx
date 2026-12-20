@@ -8,13 +8,13 @@ import StateSectionNav from './StateSectionNav';
 
 // Traka države u Komandnom stolu (REQ-SW-1285): ime, sekcije i povratak u jednom redu. Ime otvara cijelo postojeće
 // zaglavlje (pokazatelji, vlasnik, glavni grad, članice, uređivanje, konfederacija), pa ništa iz njega ne nestaje.
-function StateDeskBar({ header, groups, activeKey, onSelect, stateDesk = false }) {
+function StateDeskBar({ header, groups, activeKey, onSelect, stateDesk = false, tour }) {
   const [params] = useSearchParams();
   const { state, simulationId, mapReturnTo, directoryReturnTo, memberViewer } = header;
   const ministry = ministryReturnPath(params, simulationId);
   const back = ministry ? [ministry, dossierReturnLabel(ministry)] : mapReturnTo ? [mapReturnTo, 'Nazad na mapu'] : directoryReturnTo ? [directoryReturnTo, 'Nazad na države'] : null;
   const localGroups = stateDesk
-    ? groups.map((group) => ({ ...group, items: group.items.filter(({ key }) => ['people', 'uprising'].includes(key)) })).filter(({ items }) => items.length)
+    ? groups.map((group) => ({ ...group, items: group.items.filter(({ key }) => key === 'uprising') })).filter(({ items }) => items.length)
     : groups;
   return (
     <div className="ks-strip">
@@ -30,7 +30,7 @@ function StateDeskBar({ header, groups, activeKey, onSelect, stateDesk = false }
       )}>
         {() => <StateCommandHeader {...header} />}
       </HudPopover>
-      <StateSectionNav groups={localGroups} activeKey={activeKey} onSelect={onSelect} data-tour="page-state-rail" />
+      {localGroups.length ? <StateSectionNav groups={localGroups} activeKey={activeKey} onSelect={onSelect} data-tour={tour} /> : null}
       {back ? <GameButton size="small" className="ks-strip-back" to={back[0]}>{back[1]}</GameButton> : null}
     </div>
   );

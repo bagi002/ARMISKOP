@@ -4085,7 +4085,7 @@ DeskShell625 --> DeskScope625 : stil okvira
 DeskScope625 --> DeskPortals625 : kontekst ili zahtjev za potvrdu
 DeskScope625 --> DeskAssets625 : tokeni unutar opsega
 
-' REQ-SW-1292: pet stalnih odredišta SP i običnog MP (#629)
+' REQ-SW-1292: pet stalnih odredišta SP i običnog MP (#629), Narod u drugoj traci Države (#710)
 component "Profil play\nresolveNavProfile" as PlayProfile629
 component "Mapa odredišta\nplayDeskNav" as PlayDest629
 component "Druga traka\nDeskDestinations" as PlayBar629
@@ -4123,7 +4123,10 @@ RelationsTabs626 --> WorkPanels626
 ' REQ-SW-1289: javni pregled diplomatije (#688)
 component "Svijet / Odnosi i sporazumi" as WorldDiplomacy688
 component "GET /diplomacy?view=public" as PublicDiplomacy688
+component "Karta javnih odnosa" as WorldRelations709
 WorldDiplomacy688 --> PublicDiplomacy688 : države, odnosi i važeći sporazumi
+WorldDiplomacy688 --> WorldRelations709 : javni odnosi i izabrana država
+WorldRelations709 --> MapPreview954 : zvanične granice postojeće mape (#709)
 WorldDiplomacy688 ..> Talks626 : stari URL ponude, uz pravo pristupa
 
 ' REQ-SW-1291: isti dosije ponude i povratak (#628)

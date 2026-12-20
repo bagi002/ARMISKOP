@@ -101,6 +101,8 @@ for (const mode of ['single_player', 'multiplayer']) {
     const { container } = view;
     assert.ok(container.querySelector('.ks-state-map')?.querySelector('.so-minimap'));
     assert.match(container.querySelector('.ks-strip').textContent, /Republika Primorje/);
+    assert.doesNotMatch(container.querySelector('.ks-strip').textContent, /Narod/);
+    assert.ok(link(container.querySelector('.ks-destinations'), 'Narod'));
     assert.match(container.querySelector('.so-queue').textContent, /Sve države koje vodiš/);
     await click(button(container, 'Otvori gradove'));
     await click(button(container.querySelector('.ks-territory-registry'), 'Glavni grad'));

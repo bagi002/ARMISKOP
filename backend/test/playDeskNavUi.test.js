@@ -57,6 +57,10 @@ test('stare stavke i kontekst podstranica imaju stvarna odredišta', () => {
   }
   assert.deepEqual(resolvePlayDeskLocation('/simulations/4/states/7', '?tab=armies', OWNER),
     { entry: 'military', destinationKey: 'defense' });
+  assert.deepEqual(resolvePlayDeskLocation('/simulations/4/states/7', '?tab=education', OWNER),
+    { entry: 'state', destinationKey: 'people' });
+  assert.deepEqual(resolvePlayDeskLocation('/simulations/4/cities/12', '?from=%2Fsimulations%2F4%2Fstates%2F7%3Ftab%3Dpeople', OWNER),
+    { entry: 'state', destinationKey: 'people' });
   assert.deepEqual(resolvePlayDeskLocation('/simulations/4/states/9', '', OWNER),
     { entry: 'world', destinationKey: 'states' });
   const url = '/simulations/4/cities?mine=1&q=Most';
@@ -82,6 +86,9 @@ test('SP u pravom okviru otvara Nabavku, Odnose i povratak bez promjene stila po
   assert.equal(link('Nabavka').getAttribute('aria-current'), 'page');
   assert.equal(link('Vojska').getAttribute('aria-current'), 'location');
   await click(link('Država'));
+  await click(link('Narod'));
+  assert.equal(view.location.pathname + view.location.search, '/simulations/4/states/7?tab=people');
+  assert.equal(link('Narod').getAttribute('aria-current'), 'page');
   await click(link('Odnosi'));
   assert.equal(view.location.pathname + view.location.search, '/simulations/4/states/7?tab=relations');
   await click(link('Središte'));

@@ -9,7 +9,7 @@ function DeskDestinations({ entryLabel, destinations = [], activeKey = null, not
   const shortcutMode = useShortcutMode();
   if (!destinations.length && !note) return null;
   return (
-    <nav className="ks-destinations" aria-label={entryLabel ? `Odredišta: ${entryLabel}` : 'Odredišta'}>
+    <nav className="ks-destinations" data-tour={entryLabel === 'Država' ? TOUR.pageStateRail : undefined} aria-label={entryLabel ? `Odredišta: ${entryLabel}` : 'Odredišta'}>
       {note ? <p className="ks-destinations-note" role="status">{note}</p> : null}
       {destinations.map((item) => {
         const shortcut = formatShortcut(NAV_SHORTCUTS[item.tour], shortcutMode);

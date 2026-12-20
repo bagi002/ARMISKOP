@@ -94,14 +94,14 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Iz pregovora se vraća na izabranu odluku, a pri prekidu veze označava posljednje dostupne podatke (REQ-SW-1293). Stil važi samo unutar
   `data-ui-style="komanda"` (`ks-*.css`, `components/komanda/`). Na `/dev/ui` (samo razvojni režim) su sva stanja komponenti i dugme koje
   pojedini ekran vraća na postojeći prikaz. U Odnosima su glasovi, raspodjela i odredbe raspuštanja u izvještaju.
-  Zatvaranje izvještaja čuva izbor u registru (REQ-SW-1287). **Svijet → Odnosi i sporazumi** prikazuje matricu i javne sporazume
-  drugih država. Ponude i odgovori su u Odnosima države (REQ-SW-1289).
+  Zatvaranje izvještaja čuva izbor u registru (REQ-SW-1287). **Svijet → Odnosi i sporazumi** prikazuje javne odnose drugih država na karti i u matrici, uz važeće sporazume.
+  Klik na teritoriju bira državu čije odnose čitaš. Ponude i odgovori su u Odnosima države (REQ-SW-1289).
   Pošta i registar otvaraju isti dosije ponude u Pregovorima. Povratak čuva izabranu poruku, registar ili matricu.
   U pošti su strane i rok u redu ponude, a sažetak izabranog predmeta je uz listu kad postoji.
   Poslije prihvaćenog ujedinjenja dosije ostaje dostupan kod države nasljednice (REQ-SW-1291).
   Za zajedničke testove prije parcijalnog izdanja pokreni
   `npm --prefix backend run test:ui-release` iz root foldera. Prati [postupak provjere i povratka](Docs/stil/provjere-izdanja.md) (REQ-SW-1286).
-- **Država → Pregled i Teritorija (REQ-SW-1295):** Pregled otvara gradove ili stanovništvo i obrazovanje izabrane države.
+- **Država → Pregled i Teritorija (REQ-SW-1295):** Pregled otvara gradove, a kartica Narod prikazuje stanovništvo i obrazovanje izabrane države.
   U Teritoriji se biraju Gradovi ili Fabrike. Povratak iz dosijea zadržava državu, stavku i opseg registra.
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari

@@ -96,7 +96,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 ## Dijelovi
 
 - **Okvir prati ekran:** gornja traka, Depeše, pauza, obračun poteza i dijalozi koriste isti stil kao otvoreni ekran.
-- **Gornja traka (64 px):** partija, ulazi Središte, Mapa, Država, Vojska i Svijet, stanje kasa sa promjenom po potezu, Depeše, Pauza i kraj poteza. Druga traka (46 px) nosi odredišta izabranog ulaza.
+- **Gornja traka (64 px):** partija, ulazi Središte, Mapa, Država, Vojska i Svijet, stanje kasa sa promjenom po potezu, Depeše, Pauza i kraj poteza. Druga traka (46 px) nosi odredišta izabranog ulaza. U Državi su Pregled, Narod, Ekonomija, Vlada, Odnosi i Teritorija ravnopravne kartice.
 - **Glavno dugme:** narandžasto, donji desni ugao zasječen 12 px, visina najmanje 42 px. Ugao se crta na `::before`, da obris fokusa ostane cijel.
 - **Sporedno dugme:** `--uzdignuto` sa ivicom, bez zasječenog ugla. Opasna radnja mora u natpisu reći šta radi.
 - **Tabela:** udubljena, zaglavlje na ploči, brojevi desno. Red je 32 px u dugom registru i oko 44 px u obračunu. Klik na red otvara detalj pored njega.
@@ -119,7 +119,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Sunarodnici | rad po zadatku, uključujući registar vlada i njihovo finansiranje te grad i obračun ulaganja prije potvrde |
 | Konfederacija | prava i rok pregovora s jedne strane, stavovi, naoružanje i članice s druge |
 | Ambasade i arhiva | vlastite i strane ambasade na odvojenim pločama, odnosno hronologija i završeni predmeti |
-| Svijet → Odnosi i sporazumi | dvije vidljive kartice za matricu i važeće javne sporazume stranih država, sa skrolom unutar ploče |
+| Svijet → Odnosi i sporazumi | karta javnih odnosa stranih država i spisak tačnih vrijednosti za izabranu državu; matrica i važeći sporazumi u svojim karticama |
 | Ekonomija | nalaz u naslovu, traka podjele priliva, obračun po kasama; desno uzrok i sljedeći korak |
 | Odbrana | nosilac i kasa gore, smjernice lijevo, pravila „Važi sada / Nacrt“ desno |
 

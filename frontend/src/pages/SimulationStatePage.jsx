@@ -73,7 +73,8 @@ function SimulationStatePage() {
   const deskKey = record ? activeKey : requested ?? 'overview';
   const stateModule = useUiModule('state');
   const relationsModule = useUiModule('relations');
-  const stateDesk = stateModule && isMine && resolveNavProfile(multiplayer.mode) === 'play' && STATE_DESK_TABS.includes(deskKey);
+  const ownPlayState = isMine && resolveNavProfile(multiplayer.mode) === 'play';
+  const stateDesk = stateModule && ownPlayState && STATE_DESK_TABS.includes(deskKey);
   const desk = stateDesk || (relationsModule && deskKey === 'relations');
   usePublishDeskShell(desk);
   // params: dodatni parametri sekcije (npr. { view: 'budgets' } za Ekonomija -> Budzeti, REQ-SW-622).
@@ -116,16 +117,16 @@ function SimulationStatePage() {
     onEdit: multiplayer.canUseGmTools ? editor.open : null, isOpeningEditor: editor.isOpening,
     onConvertToConfederation: canConvert ? () => setConvertOpen(true) : null
   };
-  const groups = groupStateSections(sections);
+  const groups = groupStateSections(ownPlayState ? sections.filter(({ key }) => key !== 'people') : sections);
 
   return (
     <ConfederationViewProvider confederationId={state.isConfederation ? state.id : null}>
       <StyleScope active={desk} className={`sc-page state-page state-command${stateDesk ? ' ks-state-desk' : ''}`} style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
-        {desk ? <StateDeskBar header={header} stateDesk={stateDesk} groups={groups} activeKey={activeKey} onSelect={selectSection} /> : <StateCommandHeader {...header} />}
+        {desk ? <StateDeskBar header={header} stateDesk={stateDesk} tour={ownPlayState ? undefined : 'page-state-rail'} groups={groups} activeKey={activeKey} onSelect={selectSection} /> : <StateCommandHeader {...header} />}
         {stateDesk && loadError ? <ErrorState compact title="Prikazani su posljednji dostupni podaci" message={loadError} onRetry={reload} isRetrying={isLoading} /> : null}
         {editor.openError ? <ErrorState compact title="Uređivanje nije dostupno" message={editor.openError} /> : null}
         {/* Clanica ne gradi ambasadu u KF (REQ-SW-659); EmbassyCard se ne nudi na pregledu roditeljske KF. */}
-        {desk ? null : <StateSectionNav groups={groups} activeKey={activeKey} onSelect={selectSection} data-tour="page-state-rail" />}
+        {desk ? null : <StateSectionNav groups={groups} activeKey={activeKey} onSelect={selectSection} data-tour={ownPlayState ? undefined : 'page-state-rail'} />}
         <div className="sc-content">
           <StateSectionView key={stateDesk && TERRITORY_TABS.includes(section.key) ? 'territory' : section.key} section={section} desk={desk} stateDesk={stateDesk} simulationId={simulationId} stateId={stateId} record={record}
             finances={finances} statistics={statistics} summary={headquarters.summary} summaryError={headquarters.summaryError} summaryLoading={headquarters.summaryLoading} isMine={isMine}
