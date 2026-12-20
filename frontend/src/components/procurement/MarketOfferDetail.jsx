@@ -1,5 +1,5 @@
 import { formatListedDate } from '../../utils/productLifecycleUi';
-import { categoryLabel, formatInteger, formatMoney, formatSignedPercent, formatStats } from '../../utils/procurementUi';
+import { categoryLabel, formatInteger, formatMoney, formatSignedPercent, formatWeaponStat } from '../../utils/procurementUi';
 import { categoryTone } from '../../utils/weaponCategoryUi';
 import WeaponCategoryArt from '../market/WeaponCategoryArt';
 import { GameButton } from '../ui';
@@ -33,7 +33,10 @@ function MarketOfferDetail({ offer, timeline, status, needsArmy, onRequest, onFi
         <div><dt>Iz proizvodnje</dt><dd>{production ? `${formatMoney(offer.price)} / kom · ${offer.leadTimeTurns ?? '—'} pot.` : 'Nema raspoložive proizvodnje'}</dd></div>
         <div><dt>Korekcija cijene</dt><dd title={offer.adjustmentReason ?? undefined}>{formatSignedPercent(offer.marketAdjustment ?? 0)}</dd></div>
         <div><dt>Na tržištu od</dt><dd>{formatListedDate(offer, timeline)}</dd></div>
-        <div><dt>Napad / odbrana / zdravlje</dt><dd>{formatStats(offer)}</dd></div>
+        <div><dt>Napad po jedinici</dt><dd>{formatWeaponStat(offer.attack)}</dd></div>
+        <div><dt>Odbrana po jedinici</dt><dd>{formatWeaponStat(offer.defense)}</dd></div>
+        <div><dt>Zdravlje po jedinici</dt><dd>{formatWeaponStat(offer.health)}</dd></div>
+        <div><dt>Borbeni poeni po jedinici</dt><dd>{formatInteger(offer.combatPoints)}</dd></div>
         <div><dt>Porodica</dt><dd>{offer.family || '—'}</dd></div>
       </dl>
       {onFilterCompany ? <GameButton size="small" variant="ghost" onClick={onFilterCompany}>Ponude kompanije {offer.companyName}</GameButton> : null}

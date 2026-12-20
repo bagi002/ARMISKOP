@@ -1,33 +1,16 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { OFFER_SORT_OPTIONS, filterAndSortOffers } from '../../utils/marketOffersUi';
-import { describeMarketOffer, OFFER_QUERY, readOfferFilters } from '../../utils/marketDeskUi';
-import { categoryLabel } from '../../utils/procurementUi';
-import { categoryTone, countByCategory } from '../../utils/weaponCategoryUi';
-import MarketCategoryChips from '../market/MarketCategoryChips';
-import WeaponCategoryArt from '../market/WeaponCategoryArt';
-import { Chip, DataTable, GameButton } from '../ui';
+import { filterAndSortOffers } from '../../utils/marketOffersUi';
+import { describeMarketOffer, hasOfferFilters, nextOfferSortKey, OFFER_QUERY, offerTableSort, readOfferFilters } from '../../utils/marketDeskUi';
+import { countByCategory } from '../../utils/weaponCategoryUi';
+import { DataTable, GameButton } from '../ui';
+import MarketCategoryFilter from './MarketCategoryFilter';
 import MarketOfferDetail from './MarketOfferDetail';
+import MarketOfferFilters from './MarketOfferFilters';
+import offerColumns from './marketOfferColumns';
 
-function offerColumns(statusById) {
-  return [
-    { key: 'name', label: 'Artikl', longText: true, rowHeader: true, render: (offer) => (
-      <div className="ks-market-row-product">
-        <span className={`ks-market-thumb weapon-card-art tone-${categoryTone(offer.category)}`}>
-          <WeaponCategoryArt category={offer.category} className="chip" />
-        </span>
-        <span><strong>{offer.name}</strong><small>{offer.companyName} · {categoryLabel(offer.category)}</small></span>
-      </div>
-    ) },
-    { key: 'stock', label: 'Dostupnost', render: (offer) => {
-      const status = statusById.get(offer.id);
-      return <Chip tone={status.tone} title={status.reason}>{status.label}</Chip>;
-    } },
-    { key: 'price', label: 'Cijena / kom', numeric: true, render: (offer) => statusById.get(offer.id).price },
-    { key: 'lead', label: 'Rok', render: (offer) => statusById.get(offer.id).lead }
-  ];
-}
-
+// Registar ponuda Nabavke (REQ-SW-1326, Issue #806): kategorije se prelamaju bez skrola, karakteristike su u redu,
+// a zaglavlje kolone i izbor "Sortiraj" mijenjaju isto sortiranje.
 function MarketOffersDesk({ offers, companies, timeline, buyer, armyReady, onRequest, onStartTender }) {
   const [params, setParams] = useSearchParams();
   const filters = readOfferFilters(params);
@@ -53,22 +36,11 @@ function MarketOffersDesk({ offers, companies, timeline, buyer, armyReady, onReq
   return (
     <section className="ks-market-offers" aria-label="Ponude nabavke">
       <div className="ks-market-register ks-plate">
-        <MarketCategoryChips counts={counts} value={filters.category} onChange={(value) => update(OFFER_QUERY.category, value)} />
-        <div className="ks-market-search">
-          <input type="search" aria-label="Pretraga ponuda" value={filters.search} placeholder="Artikl ili kompanija"
-            onChange={(event) => update(OFFER_QUERY.search, event.target.value)} />
-          <select value={filters.companyId} aria-label="Kompanija proizvođač" onChange={(event) => update(OFFER_QUERY.companyId, event.target.value)}>
-            <option value="all">Sve kompanije</option>
-            {companies.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-          </select>
-          <select value={filters.sortKey} aria-label="Sortiranje" onChange={(event) => update(OFFER_QUERY.sortKey, event.target.value)}>
-            {OFFER_SORT_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-          </select>
-          <label className="market-offers-toggle"><input type="checkbox" checked={filters.onlyAvailable}
-            onChange={(event) => update(OFFER_QUERY.onlyAvailable, event.target.checked ? '1' : null)} /> Samo dostupno</label>
-        </div>
+        <MarketCategoryFilter counts={counts} value={filters.category} onChange={(value) => update(OFFER_QUERY.category, value)} />
+        <MarketOfferFilters filters={filters} companies={companies} canClear={hasOfferFilters(filters)} onChange={update} onClear={clear} />
         <div className="ks-market-register-rows">
           <DataTable label="Registar ponuda" rows={visible} columns={columns} stickyHeader selectedKey={selected?.id}
+            sort={offerTableSort(filters.sortKey)} onSortChange={(column) => update(OFFER_QUERY.sortKey, nextOfferSortKey(filters.sortKey, column))}
             rowProps={(offer) => ({ 'data-offer-id': offer.id })} onSelect={(offer) => update('offer', offer.id)}
             emptyTitle="Nema ponuda" emptyMessage={offers.length ? 'Nijedna ponuda ne odgovara izabranim filterima.' : 'Nema artikala na tržištu.'}
             emptyAction={offers.length ? <GameButton size="small" onClick={clear}>Poništi filtere</GameButton> : null} />
