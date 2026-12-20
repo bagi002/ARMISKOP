@@ -3,6 +3,7 @@ import { summarizeCityFactories } from '../../utils/cityFactoryPanelUi';
 import { describeGraduateRate } from '../../utils/educationUi';
 import CityPopulationCard from '../CityPopulationCard';
 import CityBirthSummary from './CityBirthSummary';
+import CityDeskOverview from './CityDeskOverview';
 import NationalityCard from '../NationalityCard';
 import { Chip, GameButton, GamePanel } from '../ui';
 
@@ -23,58 +24,70 @@ function AssetSummaryCard({ title, count, facts, warning, actionLabel, onOpen })
   );
 }
 
-// Kartica "Pregled": stanovnistvo i nacionalnosti levo; zbir infrastrukture, fabrika i univerziteta desno (ulaganja su po karticama).
-function CityOverviewTab({ city, nationalities, birthScheme, universities, populationFootnote, onOpenTab }) {
+function cityServices(city, universities) {
   const factories = summarizeCityFactories(city);
   const openUniversities = universities.filter((university) => !university.isClosed);
+  const graduates = openUniversities.reduce((sum, university) => sum + university.expectedGraduates, 0);
+  const upkeep = openUniversities.reduce((sum, university) => sum + university.upkeep, 0);
+  return [
+    {
+      key: 'factories',
+      title: 'Fabrike',
+      count: factories.count,
+      actionLabel: factories.count > 0 ? 'Upravljaj fabrikama' : 'Otvori gradnju fabrike',
+      facts: [
+        { label: 'Radnici / mjesta', value: `${formatPopulation(factories.employed)} / ${formatPopulation(factories.jobCapacity)}` },
+        { label: 'Profit / potez', value: formatEur(factories.income), tone: factories.income > 0 ? 'positive' : '' }
+      ],
+      warningCount: factories.atRisk,
+      warning: factories.atRisk > 0 ? `${factories.atRisk} fabrika blizu pada nivoa` : ''
+    },
+    {
+      key: 'universities',
+      title: 'Univerziteti',
+      count: universities.length,
+      actionLabel: universities.length > 0 ? 'Upravljaj univerzitetima' : 'Otvori univerzitete',
+      facts: [
+        { label: 'Diplomci', value: describeGraduateRate(graduates) },
+        { label: 'Održavanje / potez', value: upkeep ? `−${formatEur(upkeep)}` : formatEur(0), tone: upkeep > 0 ? 'negative' : '' }
+      ],
+      warning: universities.length > openUniversities.length ? 'Univerziteti su zatvoreni dok traje okupacija' : ''
+    },
+    {
+      key: 'infrastructure',
+      title: 'Infrastruktura',
+      count: null,
+      actionLabel: 'Otvori ulaganja',
+      facts: [
+        { label: 'Nivo', value: formatInfrastructure(city.infrastructure) },
+        { label: 'Privlačnost', value: formatMultiplier(city.infrastructureAttraction) }
+      ]
+    }
+  ];
+}
+
+function CityOverviewTab({ city, nationalities, birthScheme, universities, populationFootnote, onOpenTab, desk = false }) {
+  const services = cityServices(city, universities);
+  const population = (
+    <>
+      <CityPopulationCard city={city} desk={desk} />
+      <NationalityCard variant={desk ? 'embedded' : 'compact'} nationalities={nationalities} homeLabel="domaći" footnote={populationFootnote} />
+      <CityBirthSummary scheme={birthScheme} onOpen={() => onOpenTab('infrastructure')} />
+    </>
+  );
+
+  if (desk) {
+    return <CityDeskOverview city={city} population={population} services={services} onOpenTab={onOpenTab} />;
+  }
+
   return (
     <div className="city-layout">
-      <aside className="city-layout-aside">
-        <CityPopulationCard city={city} />
-        <NationalityCard variant="compact" nationalities={nationalities} homeLabel="domaći" footnote={populationFootnote} />
-        <CityBirthSummary scheme={birthScheme} onOpen={() => onOpenTab('infrastructure')} />
-      </aside>
+      <aside className="city-layout-aside">{population}</aside>
       <div className="city-layout-main">
         <div className="asset-summary-grid">
-          <AssetSummaryCard
-            title="Infrastruktura"
-            count={null}
-            actionLabel="Ulozi u infrastrukturu"
-            onOpen={() => onOpenTab('infrastructure')}
-            facts={[
-              { label: 'Nivo', value: formatInfrastructure(city.infrastructure) },
-              { label: 'Privlačnost', value: formatMultiplier(city.infrastructureAttraction) }
-            ]}
-          />
-          <AssetSummaryCard
-            title="Fabrike"
-            count={factories.count}
-            actionLabel={factories.count > 0 ? 'Upravljaj fabrikama' : 'Izgradi fabriku'}
-            onOpen={() => onOpenTab('factories')}
-            facts={[
-              { label: 'Zaposleni', value: `${formatPopulation(factories.employed)} / ${formatPopulation(factories.jobCapacity)}` },
-              { label: 'Profit / potez', value: formatEur(factories.income), tone: 'positive' }
-            ]}
-            warning={factories.atRisk > 0 ? `${factories.atRisk} fabrika blizu pada nivoa` : ''}
-          />
-          <AssetSummaryCard
-            title="Univerziteti"
-            count={universities.length}
-            actionLabel={universities.length > 0 ? 'Upravljaj univerzitetima' : 'Izgradi univerzitet'}
-            onOpen={() => onOpenTab('universities')}
-            facts={[
-              {
-                label: 'Diplomci',
-                value: describeGraduateRate(openUniversities.reduce((sum, university) => sum + university.expectedGraduates, 0))
-              },
-              {
-                label: 'Održavanje / potez',
-                value: `−${formatEur(openUniversities.reduce((sum, university) => sum + university.upkeep, 0))}`,
-                tone: openUniversities.length > 0 ? 'negative' : ''
-              }
-            ]}
-            warning={universities.length > openUniversities.length ? 'Univerziteti su zatvoreni dok traje okupacija' : ''}
-          />
+          {[services[2], services[0], services[1]].map((service) => (
+            <AssetSummaryCard key={service.key} {...service} onOpen={() => onOpenTab(service.key)} />
+          ))}
         </div>
       </div>
     </div>

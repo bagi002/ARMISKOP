@@ -114,6 +114,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno odluke po roku; ispod mape glavna vijest i kraći naslovi sa ulazom u izdanje Hronike |
 | Država → Pregled | mapa države i prečice do gradova i stanovništva, ispod trendovi, desno odluke s karticama za obračun te ratove i odnose |
 | Država → Narod | četiri pokazatelja iznad ploča; stanovništvo i nacionalni sastav lijevo; rizik odliva, izbor grada i izvještaj obrazovanja desno; radnje ostaju vidljive dok se pomjera sadržaj ploča |
+| Grad | stalno zaglavlje sa identitetom i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
 | Odnosi | stalna traka odredišta, registar država lijevo i dosije desno |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |

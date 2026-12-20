@@ -1852,6 +1852,9 @@ end note
 note over User, Backend
   Grad: DossierHeader + GameTabs (Pregled, Fabrike, Univerziteti, Infrastruktura; ?tab=). Liste DataTable (klik/Enter bira red, ?factory= / ?university=).
   Panel "Odluke" (GamePanel): gradnja, podizanje nivoa i ulaganje sa cijenom; ulaganje u infrastrukturu na kartici Infrastruktura. API se ne mijenja.
+  Komandni sto (#774) ostavlja identitet, kasu kartice i navigaciju u zaglavlju.
+  Pregled vodi u kartice i direktno u fabriku pred padom nivoa. Registar ima pretragu po nazivu, a registar i detalj zasebno pomjeranje.
+  Izbor reda i povratne veze zadržavaju identifikatore, kasu konfederacije i postojeće parametre.
 end note
 
 == REQ-SW-636 / REQ-SW-724: Podrska → GitHub Issue ==

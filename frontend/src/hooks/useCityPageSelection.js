@@ -1,15 +1,23 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { gameTabIds } from '../utils/uiKit';
 
 const CITY_TABS = ['overview', 'factories', 'universities', 'infrastructure'];
 const NEW_ITEM = 'new';
 const LATEST_ITEM = 'latest';
 
 // Kartica i izabrana fabrika/univerzitet stranice grada cuvaju se u URL-u (?tab=&factory=&university=).
-function useCityPageSelection() {
+function useCityPageSelection(groupId) {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
   const tab = CITY_TABS.includes(requestedTab) ? requestedTab : 'overview';
+  const overviewTarget = useRef(null);
+
+  useEffect(() => {
+    if (tab !== overviewTarget.current) return;
+    overviewTarget.current = null;
+    document.getElementById(gameTabIds(groupId, tab).panelId)?.focus();
+  }, [groupId, tab]);
 
   const update = useCallback((changes) => setSearchParams((current) => {
     const next = new URLSearchParams(current);
@@ -25,6 +33,10 @@ function useCityPageSelection() {
     factoryId: searchParams.get('factory') ?? '',
     universityId: searchParams.get('university') ?? '',
     selectTab: (key) => update({ tab: key }),
+    openOverviewTab: (key, factoryId) => {
+      overviewTarget.current = key;
+      update(factoryId == null ? { tab: key } : { tab: key, factory: factoryId });
+    },
     selectFactory: (id) => update({ tab: 'factories', factory: id }),
     selectUniversity: (id) => update({ tab: 'universities', university: id })
   };

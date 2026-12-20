@@ -12630,6 +12630,13 @@
     form-grid, empty-state, dash-subhead i bez rucnih tabela. CSS simulation-city*
     ima ravne ivice (bez pilula) i --ui-line umjesto --ui-forest, fajlovi do 200
     linija. API i mehanike (REQ-SW-214, REQ-SW-587) se ne mijenjaju.
+    Komandni sto (#774) ima stalno zaglavlje grada sa kasom kartice i izvornim povratnim vezama.
+    Pregled raspoređuje pokazatelje iznad ploče o stanovništvu i radnim mjestima te registra dostupnih
+    gradskih radnji. Na karticama Fabrike i Univerziteti registar i izabrani detalj imaju zasebno
+    pomjeranje i pretragu po nazivu. Pregled vodi direktno u fabriku koja gubi nivo sljedećeg
+    poteza. Infrastruktura i udio rođenih koriste dvije ploče sa vlastitim pomjeranjem.
+    Kartice, kasa i alatna traka ostaju vidljive dok se pomjera sadržaj ploče na desktopu.
+    Na užem prikazu ploče prelaze u jedan stupac unutar radnog prostora.
 
 - id: REQ-SW-636
   name: Korisnicka podrska iz menija pauze (prijava bugova)

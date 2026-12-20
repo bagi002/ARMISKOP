@@ -9,6 +9,7 @@ import { occupationBadgeLabel, occupationTitle } from '../utils/cityOccupationUi
 import { resolveStateColor, resolveStateInitials } from '../utils/stateOverviewUi';
 import { toStatTiles } from '../utils/dossierUi';
 import DossierHeader from './dossier/DossierHeader';
+import CityDeskHeader from './city/CityDeskHeader';
 import StateOwnerChip from './StateOwnerChip';
 import { Chip, GameButton } from './ui';
 
@@ -41,7 +42,7 @@ function CityRenameForm({ name, isRenaming, onRename, onCancel }) {
 
 // Dosije grada (REQ-SW-214, REQ-SW-587): traka u boji drzave, identitet, akcije i pokazatelji kao StatTile.
 // confederation (REQ-SW-481): konfederacija drzave grada; uz drzavu se prikazuje i link ka njoj.
-function CityHeader({ simulationId, simulationName, city, confederation = null, budget, isRenaming, onRename, isSettingCapital, onSetCapital }) {
+function CityHeader({ simulationId, simulationName, city, confederation = null, budget, isRenaming, onRename, isSettingCapital, onSetCapital, desk = false }) {
   const [isEditing, setIsEditing] = useState(false);
   const canBecomeCapital = !city.isCapital && !city.isOccupied;
   const stateColor = resolveStateColor({ color: city.stateColor });
@@ -105,6 +106,16 @@ function CityHeader({ simulationId, simulationName, city, confederation = null, 
     </>
   );
 
+  const tiles = toStatTiles(buildCityKpis(city, budget));
+  const nameEditor = isEditing
+    ? <CityRenameForm name={city.name} isRenaming={isRenaming} onRename={onRename} onCancel={() => setIsEditing(false)} />
+    : null;
+
+  if (desk) {
+    return <CityDeskHeader name={city.name} color={stateColor} budget={tiles[0]} badges={badges} relation={relation}
+      links={links} actions={actions} nameEditor={nameEditor} />;
+  }
+
   return (
     <DossierHeader
       color={stateColor}
@@ -112,11 +123,11 @@ function CityHeader({ simulationId, simulationName, city, confederation = null, 
       eyebrow={`${simulationName} · Dosije grada`}
       title={city.name}
       badges={badges}
-      titleSlot={isEditing ? <CityRenameForm name={city.name} isRenaming={isRenaming} onRename={onRename} onCancel={() => setIsEditing(false)} /> : null}
+      titleSlot={nameEditor}
       relation={relation}
       links={links}
       actions={actions}
-      tiles={toStatTiles(buildCityKpis(city, budget))}
+      tiles={tiles}
     />
   );
 }
