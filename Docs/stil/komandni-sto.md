@@ -119,7 +119,8 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Odnosi | stalna traka odredišta, registar država lijevo i dosije desno |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
 | Sunarodnici | rad po zadatku, uključujući registar vlada i njihovo finansiranje te grad i obračun ulaganja prije potvrde |
-| Konfederacija | prava i rok pregovora s jedne strane, stavovi, naoružanje i članice s druge |
+| Odnosi → Članice | registar prvo prikazuje članice čiji zahtjevi čekaju odgovor; dosije poredi važeće i tražene uslove pa nudi radnje |
+| Ekonomija → Konfederacija | doprinosi i procjena priliva, pravila republika i budžetske preporuke na posebnim karticama |
 | Ambasade i arhiva | vlastite i strane ambasade na odvojenim pločama, odnosno hronologija i završeni predmeti |
 | Svijet → Odnosi i sporazumi | karta javnih odnosa svih država sa skalom crvenih i zelenih nijansi i spiskom tačnih vrijednosti; zasebna kartica važećih sporazuma |
 | Ekonomija | nalaz u naslovu, traka podjele priliva, obračun po kasama; desno uzrok i sljedeći korak |

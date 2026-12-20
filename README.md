@@ -96,7 +96,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   jedan po jedan. **Odnosi** na kartici države imaju stalnu traku kartica, registar lijevo i dosije ponude desno.
   Sunarodnici, Konfederacija, Ambasade i Arhiva imaju zasebne radne prikaze (REQ-SW-1288). U Samostalnoj i običnoj
   Mrežnoj igri je glavni meni na svakoj stranici u gornjoj traci: Središte, Mapa, Država, Vojska i Svijet, a druga
-  traka nosi odredišta izabranog ulaza (REQ-SW-1292). Stari prikazi se i dalje otvaraju iz tih odredišta. Posmatrač bez države dobija objašnjenje pod Državom i puni registar pod Vojskom. GM zadržava
+  traka nosi odredišta izabranog ulaza (REQ-SW-1292). „U kasama“ u gornjoj traci prati svaku izmjenu tokom poteza
+  (gradnja, ulaganja), a iznos i promjena do kraja poteza dolaze iz istog zapisa finansija (REQ-SW-1323). Stari prikazi se i dalje otvaraju iz tih odredišta. Posmatrač bez države dobija objašnjenje pod Državom i puni registar pod Vojskom. GM zadržava
   lijevi meni. Središte u SP-u i običnom MP-u prikazuje kadar izabrane države i vidljivo susjedstvo,
   red odluka po roku i novinski pregled posljednjeg izdanja Hronike.
   Iz pregovora se vraća na izabranu odluku, a pri prekidu veze označava posljednje dostupne podatke (REQ-SW-1293). Stil važi samo unutar
@@ -256,8 +257,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Vojska → Vojske** (REQ-SW-1302) čuva izbor, opseg i filter pri povratku iz detalja. Raspored i inventar
   zadržavaju izabranu jedinicu. Širok raspored se proširuje, a iz putanje se direktno bira nadređena grupa.
 - **Ministarstvo odbrane** (REQ-SW-1298) otvori iz kartice Odbrana u Vojsci ili izborom resora u Vladi.
-  Pregled ističe nosioca, mandat, vojnu kasu i odluke. Mandat, Potrošnja, Izvještaj i Istorija dostupni su
-  iz iste trake. Izvještaj razdvaja zaključeni potez i plan za sljedeći; povratak vodi na prethodno odredište.
+  Pregled ističe nosioca, mandat, vojnu kasu i odluke. Mandat, Potrošnja, Budžeti vojski, Izvještaj i Istorija
+  dostupni su iz iste trake. Budžeti vojski (REQ-SW-1320) imaju raspodjelu budžeta po vojskama, mirovne snage i
+  slanje jedinica savezniku; stara adresa `?tab=armies` svoje države u SP/MP vodi tamo. Izvještaj razdvaja zaključeni potez i plan za sljedeći; povratak vodi na prethodno odredište.
   U Mandatu su uporedo važeća smjernica, nacrt i granice. Potvrda prikazuje izmjene prije čuvanja, a poslije uspjeha je dostupan izvještaj te smjernice (REQ-SW-1299).
 - **Država → Vlada** (REQ-SW-1300) prikazuje resore po roku odluke, nosioce, prazna mjesta i skoru penziju.
   Izaberi resor za nosioca, smjernice, izvještaj ili istoriju. Imenovanje i rekonstrukcija koriste postojeće
@@ -1893,6 +1895,7 @@ Konfederacija gradove svojih clanica vidi kao svoje i ulaze u njih iz svojih kas
 - **Raspodjela teritorije** (REQ-SW-544): predaja federalnih celija republici ili oduzimanje republici u federalnu kontrolu, cetkom na mapi, bez mirovnog sporazuma.
 - **Ministri konfederacije** (industrija, infrastruktura, obrazovanje) sa ukljucenim mandatom ulazu svaki potez u gradove svih clanica. Odrzavanje univerziteta i dalje placaju republike.
 - U multiplayeru grad clanice moze otvoriti i igrac konfederacije; ulaganje koje placa konfederacija pokrece samo on.
+- **Univerziteti grada clanice** (REQ-SW-1322, Issue #788): igrac konfederacije u gradu otvorenom kao grad KF gradi, ulaze, preimenuje i usmjerava univerzitete; usmjerenje autonomnih univerziteta republike ne mijenja.
 
 ## Ministar finansija, unutrasnjih i spoljnih poslova (REQ-050, REQ-051, REQ-SW-424..442)
 
@@ -2325,6 +2328,8 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
   na backend istog računara (port 3001).
 - Pri ulasku u multiplayer simulaciju bira se igrac na ekranu "Izaberi igrača"; izbor se pamti na tom racunaru
   ("Promijeni igrača" u meniju pauze). PIN ne postoji.
+- Ako vodiš konfederaciju, **Odnosi → Članice** prikazuje zahtjeve po roku, važeće i tražene uslove i komande
+  za odgovor. **Ekonomija → Konfederacija** ima odvojene kartice za doprinose, pravila i preporuke republikama.
 - Igrac otvara i menja samo svoje drzave, vojske i gradove (okupirani grad pripada okupatoru). Tudje drzave,
   gradovi i vojske vide se u tabelama, statistici, na mapi i u ratovima, ali bez linka ka stranici.
 - U UN-u igrac predlaze, glasa, salje u trezor i istupa samo za svoje drzave. Glasanje o rezoluciji i prijemu
@@ -2398,7 +2403,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.10.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.11.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

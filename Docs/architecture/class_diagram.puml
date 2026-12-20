@@ -3379,6 +3379,13 @@ class ConfederationStanceRead673 <<service>> {
 MemberConfederationPanel673 ..> ConfederationMembersStanceCard673
 MemberConfederationPanel673 ..> MemberStanceGauges673
 ConfederationOverviewPanel673 ..> ConfederationMembersStanceCard673
+class ConfederationMembersDesk786 <<React>>
+class ConfederationDemand786 <<React>>
+class ConfederationEconomyDesk786 <<React>>
+ConfederationOverviewPanel673 --> ConfederationMembersDesk786
+ConfederationMembersDesk786 --> ConfederationDemand786 : važeći uslovi, zahtjev, ishod
+ConfederationEconomyDesk786 --> ConfederationContributionsCard533
+ConfederationEconomyDesk786 --> ConfederationRulesCard611
 ConfederationMembersStanceCard673 ..> MemberStanceGauges673
 ConfederationStanceRead673 ..> MemberLeveragePolicy671
 ConfederationStanceRead673 ..> MemberStanceScheduleRepository670
@@ -6012,6 +6019,16 @@ class UseShellKeyboard572 <<hook>> {
 }
 class UseShellSimulation572 <<hook>> {
   +useShellSimulation(simulationId): { simulation, loadFailed, replace, reload }
+  .. SIMULATION_CHANGED_EVENT -> refresh (400 ms, REQ-SW-1323) ..
+}
+class SimulationChangeEvents1323 <<module>> {
+  +SIMULATION_CHANGED_EVENT
+  +isSimulationChange(method, url) : POST/PUT/PATCH/DELETE, bez multiplayer/* i next-turn
+  +announceSimulationChange(simulationId)
+}
+UseShellSimulation572 ..> SimulationChangeEvents1323 : osluškuje
+class DeskTreasury1323 <<React>> {
+  iznos = settlement.budget (zapis finansija), promjena = after - budget
 }
 AppLayout --> GameShell572 : rute /simulations/:id/*
 GameShell572 --> GameHud572
@@ -9342,7 +9359,7 @@ class ConfederationViewContext461 <<component>> {
   +useCityLink() : cityHref, canOpenCity
 }
 class AccessGuards461 <<service>> {
-  +paramCityOrPayer
+  +paramCityOrPayer : i PATCH /cities/:cityId/universities/:universityId (REQ-SW-1322)
   +paramCityOrConfederation
 }
 ConfederationInvestmentPayer461 ..> ConfederationMembershipRepository461
@@ -14695,8 +14712,10 @@ class StateDefenseDesk {
   +prikaz, izabrana smjernica
   +nosilac, stanje vojne kase
   +otvori izvještaj i povratak
+  +budgets: ArmyBudgetsPanel + budgetExtras (mirovne snage, slanje savezniku; REQ-SW-1320)
 }
 class DefenseDeskUi {
+  +legacyArmiesSearch(params) : ?tab=armies -> ?tab=defense&defenseView=budgets (REQ-SW-1320)
   +resolveDefenseReturn()
   +buildDefenseOverview()
   +resolveLatestDefenseReport()

@@ -156,6 +156,7 @@ function CityRecord({ simulationId, cityId, desk }) {
               onUpdate={actions.updateUniversity}
               stateId={city.stateId}
               focusLock={resolveUniversityFocusLock(loadedRecord?.confederationPayer?.universityControl ?? null, asConfederation, loadedRecord?.confederationPayer?.universityGuidance ?? null)}
+              managedByConfederation={asConfederation}
             />
           ) : null}
           {selection.tab === 'infrastructure' ? (

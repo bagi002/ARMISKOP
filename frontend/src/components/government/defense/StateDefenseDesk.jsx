@@ -11,6 +11,7 @@ import DefenseMandate from './DefenseMandate';
 import MinistryTimeline from '../mandate/MinistryTimeline';
 import { DefenseOverview, DefenseSpending } from './DefenseOverview';
 import DefenseReport from './DefenseReport';
+import ArmyBudgetsPanel from '../../state/armyBudget/ArmyBudgetsPanel';
 
 function DefenseHeadline({ overview, mandate, finances, back }) {
   const pot = finances.record?.budgets?.categories?.find(({ key }) => key === 'military');
@@ -32,7 +33,8 @@ function DefenseHeadline({ overview, mandate, finances, back }) {
   );
 }
 
-function StateDefenseDesk({ simulationId, stateId, finances }) {
+// budgetExtras: mirovne snage i slanje jedinica savezniku sa stare kartice Vojska (REQ-SW-1320).
+function StateDefenseDesk({ simulationId, stateId, finances, budgetExtras = null }) {
   const [params, setParams] = useSearchParams();
   const groupId = useId();
   const [drafts, setDrafts] = useState({});
@@ -85,7 +87,15 @@ function StateDefenseDesk({ simulationId, stateId, finances }) {
         selected={option} drafts={drafts} onSelect={(key) => update({ directive: key })} onDraft={changeDraft} finance={finances.record} />;
       break;
     case 'spending':
-      panel = <DefenseSpending finances={finances} simulationId={simulationId} stateId={stateId} onReport={openReport} />;
+      panel = <DefenseSpending finances={finances} simulationId={simulationId} stateId={stateId} onReport={openReport} onBudgets={() => openTab('budgets')} />;
+      break;
+    case 'budgets':
+      panel = (
+        <section className="ks-plate ks-scroll ks-defense-work ks-defense-budgets" aria-label="Budžeti vojski">
+          <ArmyBudgetsPanel simulationId={simulationId} stateId={Number(stateId)} />
+          {budgetExtras}
+        </section>
+      );
       break;
     case 'report':
       panel = (

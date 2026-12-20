@@ -69,7 +69,7 @@ function useCityActions({ simulationId, cityId, record, runAction, selection, pa
     ),
     updateUniversity: (universityId, changes, message) => runAction(
       `update-university-${universityId}`,
-      () => updateUniversity(simulationId, cityId, universityId, changes),
+      () => updateUniversity(simulationId, cityId, universityId, changes, payer),
       message
     )
   };

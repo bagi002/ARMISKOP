@@ -1072,6 +1072,8 @@ component "GameShell (HUD + komandna traka + meni pauze; REQ-SW-572;\nHUD u dva 
 component "TurnControl (stalno mjesto desno u HUD-u: SP Zavrsi potez / MP spremnost i povlacenje /\nGM predlog bitaka; REQ-SW-572, REQ-SW-953)" as TurnControl572
 component "PauseMenu (Esc: Nastavi / Podesavanja / Ucitaj partiju / Glavni meni)" as PauseMenu572
 component "gameShellUi (aktivna stavka, precice, sazetak HUD-a)" as ShellUi572
+component "simulationChangeEvents + installMultiplayerFetch\n(uspjesna izmjena partije -> osvjezi HUD; REQ-SW-1323)" as ShellChange1323
+ShellChange1323 --> GameShell572 : SIMULATION_CHANGED_EVENT
 Routing --> GameShell572 : /simulations/:id/*
 ' REQ-SW-1197: nepoznata adresa (#570)
 component "RouteNotFound\n(u ljusci partije -> Središte; izvan partije -> Glavni meni;\nbez tihog preusmjeravanja; REQ-SW-1197)" as RouteNotFound1197
@@ -1959,6 +1961,7 @@ component "Confederation View Context\n(linkovi gradova clanica ?payer=confedera
 component "Confederation Investment Payer\n(resolveInvestmentPayer, loadConfederationPayer)" as InvestmentPayer461
 component "Ministry Planner Input\n(gradovi clanica za ministre konfederacije)" as MinistryInput461
 ConfederationView461 --> InvestmentPayer461 : ulaganja u grad sa payer=confederation
+ConfederationView461 --> InvestmentPayer461 : izmjena univerziteta clanice (ime, usmjerenje osim autonomnih; REQ-SW-1322)
 InvestmentPayer461 --> StateBudgetPots461 : debitStateBudget(konfederacija)
 MinistryInput461 --> StateBudgetPots461 : mandat ministra konfederacije
 component "State Budget Pots\n(kase konfederacije)" as StateBudgetPots461
@@ -4121,6 +4124,12 @@ component "Izvještaj raspuštanja\nGameModal / DissolutionRoundReport" as Disso
 DissolutionUi945 --> DissolutionReport627 : puni uslovi i prethodne ponude
 DeskState625 --> DissolutionUi945 : sažetak uz registar
 
+component "Odnosi / registar i zahtjevi članica (#786)" as ConfederationRelations786
+component "Ekonomija / doprinosi, pravila i preporuke (#786)" as ConfederationEconomy786
+ConfederationRelations786 --> ObligationsUi646 : postojeći stav i važeća prava
+ConfederationRelations786 --> ConfederationEconomy786 : izabrana članica
+ConfederationEconomy786 --> ConfRulesUi611 : postojeća pravila
+
 ' REQ-SW-1288: vidljiva navigacija radnog prostora (#626)
 component "Stalna traka Odnosa / GameTabs" as RelationsTabs626
 component "Registar i dosije pregovora" as Talks626
@@ -4212,7 +4221,8 @@ LedgerDesk632 --> FinanceScope631 : knjiženi i procijenjeni iznosi, transakcije
 
 ' REQ-SW-1298: puna radna stranica Odbrane (#633)
 component "Odbrana
-(Pregled, Mandat, Potrošnja, Izvještaj, Istorija)" as DefenseDesk633
+(Pregled, Mandat, Potrošnja, Budžeti vojski, Izvještaj, Istorija;
+stara ?tab=armies -> Budžeti vojski, REQ-SW-1320)" as DefenseDesk633
 component "Vlada i Vojska
 (isti cilj, povratna adresa)" as DefenseEntries633
 component "Mandat, odluke i finansije države
