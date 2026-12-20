@@ -14840,7 +14840,9 @@ class MarketOfferFilters1326 <<React>> {
 class MarketOfferColumns1326 <<module>> {
   Artikl | Dostupnost | Napad | Odbrana | Zdravlje | BP | Cijena / kom | Rok
 }
-class MarketOfferDetail638 <<React>>
+class MarketOfferDetail638 <<React>> {
+  +najveća količina narudžbe (REQ-SW-1331)
+}
 class MarketDeskUi638 <<module>> {
   +readOfferFilters()
   +describeMarketOffer()

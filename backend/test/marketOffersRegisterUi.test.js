@@ -81,3 +81,10 @@ test('klik na zaglavlje Napad sortira registar i upisuje sortiranje u adresu', a
   assert.deepEqual(rowNames(view), ['Puška A', 'Puška B']);
   assert.ok(findButton(view.container, 'Poništi filtere'), 'izmijenjen filter se može poništiti');
 });
+
+test('izabrana ponuda pokazuje najveću količinu za narudžbu', async (t) => {
+  const view = await openDesk(t, '?offer=1');
+  const detail = view.container.querySelector('.ks-market-detail');
+  assert.match(detail.textContent, /Najviše se može naručiti/);
+  assert.match(detail.textContent, /30 kom/);
+});

@@ -3,8 +3,6 @@ import { ensureObjectPayload, parsePositiveInteger } from '../simulationWarValid
 
 // Validacija zahteva nabavke (REQ-SW-161..164).
 const SCHEDULE_KINDS = new Set(['standard', 'all_at_once']);
-const MAX_QUANTITY = 5000;
-
 function parseOptionalShare(value, label) {
   if (value === undefined || value === null || value === '') return undefined;
   const share = Number(value);
@@ -35,9 +33,7 @@ function parseDesired(source) {
 }
 
 function parseQuantity(value) {
-  const quantity = parsePositiveInteger(value, 'Kolicina');
-  if (quantity > MAX_QUANTITY) throw validationError(`Kolicina moze biti najvise ${MAX_QUANTITY}.`, 'quantity_out_of_range');
-  return quantity;
+  return parsePositiveInteger(value, 'Kolicina');
 }
 
 function parseHoldingDistribution(value) {

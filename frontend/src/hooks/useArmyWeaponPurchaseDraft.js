@@ -6,7 +6,7 @@ import { isCategoryEmbargoed } from '../utils/armyUnPurchaseLimitUi';
 // Jedinica i raspodela biraju se tek posle potpisa ugovora (REQ-SW-205).
 function resolveMaxOrderQuantity(offer) {
   if (!offer || offer.maxOrderQuantity === undefined || offer.maxOrderQuantity === null) return null;
-  return Math.min(5000, Math.max(0, Number(offer.maxOrderQuantity)));
+  return Math.max(0, Number(offer.maxOrderQuantity));
 }
 
 function useArmyWeaponPurchaseDraft(draft, offers, simulation, army) {
@@ -25,7 +25,7 @@ function useArmyWeaponPurchaseDraft(draft, offers, simulation, army) {
 
   const normalizedQuantity = useMemo(() => {
     const quantity = Number(draft.quantity);
-    return Number.isInteger(quantity) && quantity > 0 && quantity <= 5000 ? quantity : 0;
+    return Number.isInteger(quantity) && quantity > 0 ? quantity : 0;
   }, [draft.quantity]);
   const availableBudget = budgetOwner.budget;
   const indicativePrice = selectedMarketWeapon && selectedMarketWeapon.freeStock >= normalizedQuantity
@@ -51,7 +51,7 @@ function useArmyWeaponPurchaseDraft(draft, offers, simulation, army) {
 
   const submitHint = !selectedMarketWeapon ? 'Izaberi model iz liste.'
     : selectedMarketWeapon.unavailableReason || (isUnEmbargoed ? 'UN embargo onemogućava nabavku ovog modela.'
-      : !normalizedQuantity ? 'Unesi cijeli broj od 1 do 5000 komada.' : '');
+      : !normalizedQuantity ? 'Unesi cijeli broj od najmanje 1 komada.' : '');
 
   return {
     submitHint,

@@ -11,7 +11,8 @@ function MarketOfferDetail({ offer, timeline, status, needsArmy, onRequest, onFi
   const facts = [
     { key: 'price', label: 'Cijena / kom', value: status.price },
     { key: 'terms', label: 'Prva isporuka', value: status.lead },
-    { key: 'stock', label: 'Na stanju', value: formatInteger(offer.freeStock) }
+    { key: 'stock', label: 'Na stanju', value: formatInteger(offer.freeStock) },
+    { key: 'maxOrder', label: 'Najviše se može naručiti', value: `${formatInteger(offer.maxOrderQuantity ?? 0)} kom` }
   ];
   return (
     <>

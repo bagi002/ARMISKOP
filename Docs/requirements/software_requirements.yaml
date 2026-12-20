@@ -18223,7 +18223,7 @@
   description: >
     Issue #486. Zahtjev za ponudu ugovora, kontraponuda i raspisivanje tendera koriste FormField (oznaka, pomoć sa
     pragom, greška uz polje, aria-invalid) i provjeravaju iste pragove kao server (procurementValidation.js,
-    tenderValidation.js) prije slanja: količina je cijeli broj od 1 do 5000, avans 0 do 100 %, traženi popust 0 do
+    tenderValidation.js) prije slanja: količina je cijeli broj od 1 naviše (bez fiksnog gornjeg limita, REQ-SW-1331), avans 0 do 100 %, traženi popust 0 do
     20 %, rok tendera cijeli broj poteza najmanje 1, minimalni napad, odbrana, zdravlje i poeni 0 ili više, a vojska
     kupca je obavezna (bez vojske poruka upućuje na stranicu vojski). Kontraponuda traži novu vrijednost izabranog
     uslova u istim granicama. Dugme slanja ostaje dostupno: neispravno slanje ne ide na server nego prikazuje greške
@@ -19249,4 +19249,15 @@
     nezaposlenost je crvena, niska zelena. Na kartici Fabrike isti podatak je prvi i krupniji od
     ostalih stavki zbira, i dok se ulaže i dok se gradi nova fabrika. Običan prikaz zadržava
     pokazatelje u zaglavlju dosijea.
+
+- id: REQ-SW-1331
+  name: Najveća količina narudžbe uz artikl
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #811. Poslije izbora ponude u Nabavci, dosije artikla pokazuje koliko se najviše
+    jedinica može naručiti (zaliha plus raspoloživa proizvodnja). Forma narudžbe, tendera i
+    kontraponude prima svaki cijeli broj od 1 naviše. Fiksni limit od 1 do 5000 više ne važi
+    ni u formi ni na serveru. Količina iznad kapaciteta ponude ostaje upozorenje, jer upit
+    može biti signal potražnje.
 
