@@ -14427,7 +14427,7 @@ PortalModal625 --> UiStyleContext625 : atribut na korijenu portala
 Confirm625 --> UiStyleContext625 : snima stil pri zahtjevu
 Confirm625 --> PortalModal625 : prosljeđuje snimljeni stil
 
-' REQ-SW-1292: pet stalnih odredišta (#629)
+' REQ-SW-1292: pet stalnih odredišta (#629) i Narod u drugoj traci Države (#710)
 class "playDeskNav" as PlayDesk629 <<module>> {
   +buildPlayDestinations(simulationId, activeStateId, location)
   +resolvePlayDeskLocation(pathname, search, ownership)

@@ -14,7 +14,7 @@ const PLAY_STATE = Object.freeze([
   {
     id: 'page-state',
     title: 'Komanda države',
-    body: 'Zaglavlje sa imenom države i stalnim pokazateljima, ispod njega sekcije (Pregled, Ekonomija, Vlada, Narod, Gradovi, Odnosi…). Ovdje se vodi država iz poteza u potez.',
+    body: 'Ime izabrane države i njene pokazatelje vidiš u zaglavlju. Pregled, Narod i druge kartice su u drugom redu gornjeg menija.',
     target: TOUR.pageState,
     routeKind: 'ownedState',
     placement: 'top',
@@ -23,7 +23,7 @@ const PLAY_STATE = Object.freeze([
   {
     id: 'page-state-rail',
     title: 'Sekcije države',
-    body: 'Svaka sekcija je jedan posao. Bedž i uzvičnik označavaju šta čeka tvoju odluku. Alt+broj su prečice unutar države.',
+    body: 'U gornjem meniju ispod stavke Država biraj Pregled, Narod, Ekonomiju, Vladu, Odnose ili Teritoriju. Alt+broj su prečice unutar države.',
     target: TOUR.pageStateRail,
     routeKind: 'ownedState',
     placement: 'bottom',

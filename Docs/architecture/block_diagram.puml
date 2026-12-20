@@ -4085,7 +4085,7 @@ DeskShell625 --> DeskScope625 : stil okvira
 DeskScope625 --> DeskPortals625 : kontekst ili zahtjev za potvrdu
 DeskScope625 --> DeskAssets625 : tokeni unutar opsega
 
-' REQ-SW-1292: pet stalnih odredišta SP i običnog MP (#629)
+' REQ-SW-1292: pet stalnih odredišta SP i običnog MP (#629), Narod u drugoj traci Države (#710)
 component "Profil play\nresolveNavProfile" as PlayProfile629
 component "Mapa odredišta\nplayDeskNav" as PlayDest629
 component "Druga traka\nDeskDestinations" as PlayBar629

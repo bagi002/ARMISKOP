@@ -18655,7 +18655,7 @@
   description: >
     Issue #629. Igrač u SP-u i običnom MP-u na svakoj stranici vidi Središte, Mapu, Državu, Vojsku i Svijet.
     Partija, izabrana država, potez i Završi potez ili Spreman za potez ostaju na istom mjestu u gornjoj traci.
-    Druga traka nosi odredišta izabranog ulaza: Država ima Pregled, Ekonomiju, Vladu, Odnose i Teritoriju;
+    Druga traka nosi odredišta izabranog ulaza: Država ima Pregled, Narod, Ekonomiju, Vladu, Odnose i Teritoriju;
     Vojska ima Vojske, Ratove i bitke, Nabavku i Odbranu; Svijet ima Države, Gradove, Univerzitete,
     Inženjere, Odnose i sporazume, UN, Statistiku i Hroniku. Stari prikazi se otvaraju iz tih odredišta.
     Moji/Svi, odnosno Moje/Sve, je jasan opseg u registrima gradova, vojski i ratova i ostaje u adresi.
@@ -18663,6 +18663,7 @@
     alate punog profila. Stalni HUD zadržava položaj kontrola, a druga traka se prikazuje ispod njih.
     Pregled i Teritorija prelaze po REQ-SW-1295. Ostali prikazi prelaze po svojim zahtjevima. Povratak u registar
     čuva opseg i tab iz adrese. Stari URL-ovi, prečice 1–9 i M, ciljevi tutorijala i povratak iz podstranica i dalje rade. Mapa starih stavki: Središte i Mapa ostaju ulazi; Moja država je Država → Pregled;
+    Narod je stalna kartica (Issue #710). Stari ?tab=people i ?tab=education otvaraju istu karticu.
     Moji gradovi i Gradovi svoje države su Država → Teritorija, a javni spisak je Svijet → Gradovi;
     Univerziteti i Inženjeri su u Svijetu; Moje vojske, Ratovi i Vojni market su u Vojsci; Odbrana je
     Ministarstvo odbrane izabrane države; Države, Diplomatija, UN, Statistika i Hronika su u Svijetu;

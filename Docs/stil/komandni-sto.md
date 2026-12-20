@@ -96,7 +96,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 ## Dijelovi
 
 - **Okvir prati ekran:** gornja traka, Depeše, pauza, obračun poteza i dijalozi koriste isti stil kao otvoreni ekran.
-- **Gornja traka (64 px):** partija, ulazi Središte, Mapa, Država, Vojska i Svijet, stanje kasa sa promjenom po potezu, Depeše, Pauza i kraj poteza. Druga traka (46 px) nosi odredišta izabranog ulaza.
+- **Gornja traka (64 px):** partija, ulazi Središte, Mapa, Država, Vojska i Svijet, stanje kasa sa promjenom po potezu, Depeše, Pauza i kraj poteza. Druga traka (46 px) nosi odredišta izabranog ulaza. U Državi su Pregled, Narod, Ekonomija, Vlada, Odnosi i Teritorija ravnopravne kartice.
 - **Glavno dugme:** narandžasto, donji desni ugao zasječen 12 px, visina najmanje 42 px. Ugao se crta na `::before`, da obris fokusa ostane cijel.
 - **Sporedno dugme:** `--uzdignuto` sa ivicom, bez zasječenog ugla. Opasna radnja mora u natpisu reći šta radi.
 - **Tabela:** udubljena, zaglavlje na ploči, brojevi desno. Red je 32 px u dugom registru i oko 44 px u obračunu. Klik na red otvara detalj pored njega.

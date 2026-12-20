@@ -6926,7 +6926,7 @@ opt povratak po modulu u razvoju
   note over State625, Workspace625 : Izbor prikaza ne mijenja adresu ni podatke.
 end
 
-newpage Pet stalnih odredišta SP i običnog MP (#629, REQ-SW-1292)
+newpage Pet stalnih odredišta SP i običnog MP (#629, #710, REQ-SW-1292)
 actor "Igrač SP ili MP" as Player629
 participant "GameShell" as Shell629
 participant "playDeskNav" as Dest629
