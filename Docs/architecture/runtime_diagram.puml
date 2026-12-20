@@ -4394,17 +4394,14 @@ TabList571 -> TabPanels571 : Prikazi aktivni panel; ostale sakrij
 TabPlayer571 -> TabPanels571 : Tab ulazi u panel nazvan njegovom karticom
 note over TabList571, TabPanels571 : Isto za rat, bitku, vojsku i Sunarodnike (#564); asFilter (UN filteri, nacin nabavke)\nnema panel, samo stanje pritisnutog dugmeta
 
-== REQ-SW-591: Ministarstvo spoljnih poslova ==
-actor "Igrac" as P591
-participant "Ministarstvo" as M591
+== REQ-SW-591: Javna diplomatija i Odnosi ==
+actor "Igrač" as P591
+participant "Svijet" as M591
 participant "Backend" as B591
-P591 -> M591 : otvara Diplomatiju
-M591 -> B591 : GET /diplomacy
-B591 --> M591 : drzave, odnosi, sporazumi, ponude
-M591 -> M591 : resolveFocusOptions -> moja drzava; buildStateCards
-P591 -> M591 : "Posalji ponudu"
-M591 --> P591 : kartica Odnosi moje drzave
-
+P591 -> M591 : otvara Odnose i sporazume
+M591 -> B591 : GET /diplomacy?view=public
+B591 --> M591 : države, odnosi i važeći sporazumi (REQ-SW-1289)
+note over M591 : Ponude i odluke su u Odnosima države (REQ-SW-1288).
 
 == REQ-SW-592: fokus i Esc u bocnom panelu ==
 actor "Igrac" as DrawerPlayer592
@@ -6961,4 +6958,26 @@ opt aktivno glasanje i ovlašćenje
 end
 Member627 -> Report627 : Esc ili Nazad na Odnose
 Report627 --> Member627 : isti URL, izabrani red i fokus na otvaraču
+
+newpage Radni prikazi Odnosa (#626, REQ-SW-1288)
+actor "Igrač" as Player626
+participant "Stalna traka Odnosa" as Tabs626
+participant "Radni panel ili registar" as Panel626
+Player626 -> Tabs626 : izabere karticu mišem ili tastaturom
+Tabs626 -> Panel626 : ažurira panel, zadržava with, filter i from
+Panel626 --> Player626 : podaci i radnje prema državi i ovlašćenjima
+Player626 -> Tabs626 : vrati se na Države ili otvori drugi predmet
+Tabs626 --> Player626 : izabrani red i filter registra
+
+newpage Javni odnosi i sporazumi u Svijetu (#688, REQ-SW-1289)
+actor "Igrač, GM ili posmatrač" as Viewer688
+participant "Svijet → Odnosi i sporazumi" as World688
+participant "Javni pregled diplomatije" as Public688
+Viewer688 -> World688 : otvori matricu ili važeće sporazume
+World688 -> Public688 : GET /diplomacy?view=public
+Public688 --> World688 : države, javni odnosi i važeći sporazumi
+World688 --> Viewer688 : pregled stranih država
+opt stari URL ponude uz postojeće pravo pristupa
+  World688 --> Viewer688 : Odnosi ovlašćene države, isti predmet
+end
 @enduml

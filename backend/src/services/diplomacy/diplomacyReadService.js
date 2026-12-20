@@ -1,4 +1,4 @@
-import { loadDiplomacyOverview, loadStateRelations } from '../../repositories/diplomacy/diplomacyReadRepository.js';
+import { loadDiplomacyOverview, loadPublicDiplomacy, loadStateRelations } from '../../repositories/diplomacy/diplomacyReadRepository.js';
 import { listHostedEmbassies } from '../embassy/hostedEmbassyService.js';
 import { withRelationDetails } from '../embassy/embassyReadService.js';
 import { loadStateNationalitySummary } from '../nationality/stateNationalitySummary.js';
@@ -13,8 +13,9 @@ import { loadOverviewUnification, loadStateUnification } from './unificationRead
 import { notFoundError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
 
-async function getDiplomacyOverviewRecord(simulationIdValue) {
+async function getDiplomacyOverviewRecord(simulationIdValue, { publicOnly = false } = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  if (publicOnly) return loadPublicDiplomacy(simulationId);
   return { ...(await loadDiplomacyOverview(simulationId)), ...(await loadOverviewUnification(simulationId)) };
 }
 

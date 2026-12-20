@@ -28,7 +28,7 @@
 
   --ks-crna: #000000;
   --ks-mreza: rgba(255, 240, 200, 0.045);
-  --ks-sjaj-ivice: rgba(255, 246, 214, 0.2);
+  --ks-sjaj-ivice: rgba(255, 246, 214, 0.26);
   --ks-sjaj-dugmeta: rgba(255, 255, 255, 0.55);
   --ks-sjaj-zetona: rgba(255, 255, 255, 0.14);
   --ks-sjaj-zaglavlja: rgba(255, 255, 255, 0.1);
@@ -40,9 +40,9 @@
 
   --ks-oblina: 3px;
   --ks-naslovi: 'Barlow Condensed', 'Source Sans 3', sans-serif;
-  --ks-dubina-plocha: inset 0 1px var(--ks-sjaj-ivice), 0 2px 3px var(--ks-sjena), 0 14px 34px var(--ks-sjena);
+  --ks-dubina-plocha: inset 0 1px var(--ks-sjaj-ivice), 0 3px 6px var(--ks-sjena), 0 16px 32px var(--ks-sjena);
   --ks-dubina-dugme: inset 0 1px var(--ks-sjaj-ivice), 0 2px 5px var(--ks-sjena);
-  --ks-dubina-udubljeno: inset 0 2px 5px var(--ks-sjena), 0 1px var(--ks-sjaj-ivice);
+  --ks-dubina-udubljeno: inset 0 3px 7px var(--ks-sjena), 0 1px var(--ks-sjaj-ivice);
 
   /* Most: postojeće komponente unutar modula čitaju --ui-*, pa nijedna stara boja ne ulazi u novi ekran. */
   --ui-bg: var(--ks-udubljeno);
@@ -129,7 +129,7 @@
   --ks-na-akciji: #220a14;
   --ks-los: #ff8a5c;
   --ks-mreza: rgba(255, 214, 230, 0.045);
-  --ks-sjaj-ivice: rgba(255, 226, 238, 0.2);
+  --ks-sjaj-ivice: rgba(255, 226, 238, 0.26);
   --ks-zastor: rgba(11, 6, 9, 0.74);
   --ui-bg-rgb: 24 17 21;
   --ui-moss: #7a5569;

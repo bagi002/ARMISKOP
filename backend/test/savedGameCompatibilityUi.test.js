@@ -9,7 +9,7 @@ import { resolveEconomyView, resolveLedgerKind } from '../../frontend/src/utils/
 import { resolveUnSection, resolveUnTab } from '../../frontend/src/utils/unNavigationUi.js';
 import { resolveWarHubTab } from '../../frontend/src/utils/warHubUi.js';
 import { resolveStatisticsPeriod, resolveStatisticsTab } from '../../frontend/src/utils/statisticsNavigationUi.js';
-import { resolveMinistryTab } from '../../frontend/src/utils/foreignMinistryUi.js';
+import { resolveWorldDiplomacyTab } from '../../frontend/src/utils/worldDiplomacyUi.js';
 import { resolveUiVariant } from '../../frontend/src/utils/uiVariant.js';
 
 // REQ-SW-1131: partija sačuvana prije migracije na Politički atlas otvara se bez greške; stari ključevi
@@ -76,7 +76,7 @@ test('stari ?tab= i ?view= parametri vode na novu sekciju ili podrazumijevani pr
   assert.equal(resolveWarHubTab('x'), 'active');
   assert.equal(resolveStatisticsTab('x'), 'overview');
   assert.equal(typeof resolveStatisticsPeriod('x'), 'string');
-  assert.equal(resolveMinistryTab('x'), 'states');
+  assert.equal(resolveWorldDiplomacyTab('x'), 'matrix');
   const armyViews = readFileSync(new URL('../../frontend/src/utils/armyPageViewsUi.js', import.meta.url), 'utf8');
   assert.match(armyViews, /some\(\(view\) => view\.key === value\) \? value : 'overview'/);
 });

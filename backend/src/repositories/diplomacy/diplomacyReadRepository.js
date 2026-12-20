@@ -33,7 +33,7 @@ async function listCasusBelli(simulationId, turn, stateId = null) {
     .map((event) => ({ holderStateId: event.stateBId, againstStateId: event.stateAId, turnNumber: event.turnNumber, reason: event.note }));
 }
 
-async function loadDiplomacyOverview(simulationId) {
+async function loadPublicDiplomacy(simulationId) {
   await ensureDiplomacySeeded(simulationId);
   const turnNumber = await findTurnNumber(simulationId);
   const states = await loadStatesWithReputation(simulationId);
@@ -42,10 +42,18 @@ async function loadDiplomacyOverview(simulationId) {
     turnNumber,
     states,
     relations: keepKnown(await listRelationRows(simulationId), stateIds, ['stateAId', 'stateBId']),
-    treaties: keepKnown(await listActiveTreaties(simulationId), stateIds, ['stateAId', 'stateBId']),
+    treaties: keepKnown(await listActiveTreaties(simulationId), stateIds, ['stateAId', 'stateBId'])
+  };
+}
+
+async function loadDiplomacyOverview(simulationId) {
+  const publicRecord = await loadPublicDiplomacy(simulationId);
+  const stateIds = new Set(publicRecord.states.map((state) => state.id));
+  return {
+    ...publicRecord,
     offers: keepKnown(await listPendingOffers(simulationId), stateIds, ['fromStateId', 'toStateId']),
     events: keepKnown(await listRelationEvents(simulationId, { limit: 40, excludeKinds: PRIVATE_RELATION_KINDS }), stateIds, ['stateAId', 'stateBId']),
-    casusBelli: await listCasusBelli(simulationId, turnNumber)
+    casusBelli: await listCasusBelli(simulationId, publicRecord.turnNumber)
   };
 }
 
@@ -104,4 +112,4 @@ async function loadStateRelations(simulationId, stateId, { hidePrivate = false }
   };
 }
 
-export { listCasusBelli, loadDiplomacyOverview, loadStateRelations };
+export { listCasusBelli, loadDiplomacyOverview, loadPublicDiplomacy, loadStateRelations };

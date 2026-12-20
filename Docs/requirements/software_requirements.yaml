@@ -7683,9 +7683,8 @@
   refines: REQ-043
   description: >
     Meni Diplomatija dobija stavku "Odnosi i sporazumi" (stranica
-    /simulations/:id/diplomacy) sa matricom odnosa u boji, listom
-    reputacija, aktivnim sporazumima (najava raskida saveza), ponudama na
-    cekanju (Prihvati, Odbij, Povuci) i posljednjim dogadjajima. Stranica
+    /simulations/:id/diplomacy) sa matricom javnih odnosa, reputacijom država i važećim javnim
+    sporazumima između stranih država (REQ-SW-1289). Ponude i najave raskida su u Odnosima države. Stranica
     drzave dobija karticu "Odnosi" (raspored: REQ-SW-680) sa reputacijom,
     svim odnosima, sporazumima, ponudama, povodima, istorijom i dugmadima "Ponudi
     sporazum" i "Ultimatum" (forma sa vrstom, trajanjem ili rokom i
@@ -11344,20 +11343,8 @@
   status: In Review
   refines: REQ-043
   description: >
-    Stranica Diplomatija postaje "Ministarstvo spoljnih poslova": SectionHeader
-    sa potezom i dugmetom "Posalji ponudu" (vodi u karticu Odnosi izabrane
-    drzave, samo vlasniku), izbor drzave iz cije perspektive se gleda (igrac
-    bira samo svoje drzave, GM sve, posmatrac bez drzava gleda sve samo za
-    citanje), StatTile plocice (reputacija, prijatelji >= +15, neprijatelji
-    <= -15, aktivni sporazumi i ponude izabrane drzave sa brojem onih koje
-    cekaju njen odgovor) i GameTabs Drzave / Matrica / Ponude / Sporazumi /
-    Dogadjaji / Povodi za rat. Tab Drzave je mreza kartica drugih drzava:
-    traka u boji drzave, odnos prema izabranoj drzavi (vrijednost, nivo i
-    skala -100..+100; prijateljski/dobri zeleno, neutralni bez boje, hladni
-    zlatno, neprijateljski crveno), reputacija i aktivni sporazumi para, a
-    dugme "Dosije" samo kad je stranica drzave dozvoljena (GM ili moja).
-    Ponude i sporazumi ostaju depese sa cipovima statusa i GameButton
-    akcijama (REQ-SW-576). UN: boje UN teme se izvode iz tokena (plavi akcent
+    Svijet → Odnosi i sporazumi koristi Komandni sto za javnu matricu i važeće sporazume, u skladu sa
+    REQ-SW-1289. Dosije, ponude i odgovori su u Odnosima države (REQ-SW-1288). UN: boje UN teme se izvode iz tokena (plavi akcent
     --ui-blue), zaglavlje je DossierHeader sa UN amblemom, metrike (i u
     nadzoru i trezoru) su StatTile, glavni tabovi GameTabs sa brojem stavki i
     crvenim "!" za clanice koje krse rezolucije; GameTabs dobija opis taba
@@ -18526,7 +18513,7 @@
     (detalj), WorkForm (obrazac), KomandaSymbol i ReadOnlyNote. Registar i detalj imaju stanja popunjeno, učitavanje,
     prazno, bez rezultata i greška, a obrazac učitavanje, grešku uz radnju i samo čitanje sa razlogom. Fokus i izabrani red
     su vidljivi i bez boje. Paleta Roza ima iste uloge i isti kontrast (tekst 4,5:1, ivice 3:1). Na 1920 × 1080 i većem
-    okvir, ekran i dijalozi se povećavaju zajedno 1,2 puta. Na 1366 × 768 i pri uvećanju 125% i 150% nema vodoravnog
+    okvir, ekran i dijalozi se povećavaju zajedno 1,12 puta (Issue #626). Na 1366 × 768 i pri uvećanju 125% i 150% nema vodoravnog
     pomjeranja stranice. Barlow Condensed 600 i 700 je lokalni font i radi za goste preko LAN-a bez interneta.
 
 - id: REQ-SW-1285
@@ -18570,3 +18557,25 @@
     ponude. Aktivno glasanje ima vidljiv ulaz za pregled uslova i odluku uz postojeća ovlašćenja. Odbijeni,
     istekli, otkazani, zamijenjeni i vetom oboreni krugovi nemaju radnje glasanja. Zatvaranje izvještaja vraća
     fokus i isti izbor u registru, bez izmjene adrese ili podataka partije.
+
+- id: REQ-SW-1288
+  name: Vidljiva navigacija i radni prikazi Odnosa
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #626. Odnosi u Komandnom stolu imaju stalnu traku odredišta Države, Pregovori, Sporazumi, Ambasade,
+    Konfederacija ili Članice, Sunarodnici, Arhiva i Raspuštanje kada su dostupna. Registar čuva izbor, pretragu,
+    sortiranje i filter pri prelasku i povratku. Pregovori razdvajaju primljene, poslate i završene predmete.
+    Dosije prikazuje strane, rok, uslove, posljedice i dostupne radnje. Sunarodnici, Konfederacija, Ambasade i Arhiva
+    koriste radne ploče, registre i dosijee Komandnog stola te zadržavaju postojeće podatke, prava i radnje.
+    Parametri panel, with i from i raniji direktni ulazi ostaju važeći.
+
+- id: REQ-SW-1289
+  name: Javna matrica odnosa i važeći sporazumi u Svijetu
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #688. Svijet → Odnosi i sporazumi ima matricu odnosa i važeće javne sporazume između stranih
+    država, isključujući države igrača. Pregled je samo za čitanje. Ponude i njihove radnje pripadaju
+    Odnosima odgovarajuće države. Stare adrese diplomatske pošte preusmjeravaju na isti predmet kada
+    gledalac ima pristup toj državi. Postojeće odredište za povratak iz matrice se zadržava.

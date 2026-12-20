@@ -74,7 +74,7 @@ test('ljuske stranica Središta koriste ijekavicu sa dijakritikom', () => {
   const pages = {
     'pages/SimulationCitiesPage.jsx': ['Nazad na Središte', 'Učitavanje'],
     'pages/SimulationFactoriesPage.jsx': ['Nazad na Središte', 'Učitavanje'],
-    'pages/SimulationDiplomacyPage.jsx': ['Pošalji ponudu']
+    'pages/SimulationDiplomacyPage.jsx': ['Matrica odnosa', 'Važeći sporazumi']
   };
   for (const [file, phrases] of Object.entries(pages)) {
     const source = withoutComments(read(file));

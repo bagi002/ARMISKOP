@@ -17,7 +17,7 @@ const TABS = Object.freeze([
 ]);
 
 // Sunarodnici u drugim drzavama (REQ-SW-649, REQ-SW-650, REQ-SW-706, REQ-SW-708, REQ-SW-914): pregled pa tabovi.
-function KinSupportPanel({ simulationId, stateId }) {
+function KinSupportPanel({ simulationId, stateId, desk = false }) {
   const groupId = useId();
   const navigate = useNavigate();
   const confirm = useConfirm();
@@ -72,22 +72,31 @@ function KinSupportPanel({ simulationId, stateId }) {
     if (result?.warId) navigate(`/simulations/${simulationId}/wars/${result.warId}`);
   };
 
+  const facts = [
+    ['Nacija', record.nationality?.name ?? '—'],
+    ['Sunarodnici u inostranstvu', formatPopulation(sumKinAbroad(record.hosts))],
+    ['Vlade u egzilu', exileCount],
+    ['Spoljne obaveze', formatEur(record.budgets.foreign)],
+    ['Infrastruktura', formatEur(record.budgets.infrastructure)]
+  ];
   return (
-    <div className="kin-support">
-      <div className="kin-overview">
+    <div className={desk ? 'ks-kin' : 'kin-support'}>
+      {desk ? (
+        <dl className="ks-kin-facts">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      ) : <div className="kin-overview">
         <StatTile label="Nacija" value={record.nationality?.name ?? '-'} hint={`${formatPopulation(sumKinAbroad(record.hosts))} van tvoje države`} />
         <StatTile label={exileCount > 1 ? `Vlade u egzilu (${exileCount})` : 'Vlada u egzilu'} value={movement?.name ?? 'Nema'}
           hint={movement ? `${movement.hostName || 'bez jurisdikcije'} · ${describeController(movement.controlledBy)}` : 'Osnuj je u prvom tabu'}
           tone={movement ? 'gold' : 'neutral'} />
         <StatTile label="Spoljne obaveze" value={formatEur(record.budgets.foreign)} hint="egzil, ustanak i rast nacije" />
         <StatTile label="Infrastruktura" value={formatEur(record.budgets.infrastructure)} hint="rast nacije u svojoj državi" />
-      </div>
+      </div>}
       <GameTabs tabs={TABS} groupId={groupId} activeKey={tab} onChange={setTab} label="Sunarodnici" />
-      <GameTabPanels tabs={TABS} groupId={groupId} activeKey={tab}>
-        {tab === 'movement' ? <KinMovementSection simulationId={simulationId} record={record} form={form} busy={busy} onFound={found} onFund={fund} /> : null}
-        {tab === 'uprising' ? <KinUprisingSection record={record} form={form} busy={busy} onLaunch={launch} /> : null}
-        {tab === 'requests' ? <KinRequestsSection simulationId={simulationId} record={record} busy={busy} onRequest={request} /> : null}
-        {tab === 'birth' ? <KinBirthSection record={record} busy={busy} onInvest={invest} /> : null}
+      <GameTabPanels tabs={TABS} groupId={groupId} activeKey={tab} className={desk ? 'ks-kin-work' : undefined}>
+        {tab === 'movement' ? <KinMovementSection desk={desk} simulationId={simulationId} record={record} form={form} busy={busy} onFound={found} onFund={fund} /> : null}
+        {tab === 'uprising' ? <KinUprisingSection desk={desk} record={record} form={form} busy={busy} onLaunch={launch} /> : null}
+        {tab === 'requests' ? <KinRequestsSection desk={desk} simulationId={simulationId} record={record} busy={busy} onRequest={request} /> : null}
+        {tab === 'birth' ? <KinBirthSection desk={desk} record={record} busy={busy} onInvest={invest} /> : null}
       </GameTabPanels>
     </div>
   );
