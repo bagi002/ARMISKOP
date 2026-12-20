@@ -1,5 +1,6 @@
 import { armyCategoryLabels } from '../utils/simulationArmyDetailsUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { formatWeaponStat } from '../utils/procurementUi';
 
 // Po kategoriji: ima / planirano (ima + nepredato iz otvorenih ugovora) i zbirni poeni podstabla (REQ-SW-181, REQ-SW-286).
 function ArmyNodeCategoryCounts({ node, nodeKey, incoming }) {
@@ -14,7 +15,7 @@ function ArmyNodeCategoryCounts({ node, nodeKey, incoming }) {
         const title = pending > 0
           ? `${category.label}: ima ${formatRoundedNumber(current)}, planirano ${formatRoundedNumber(planned)} (na putu ${formatRoundedNumber(pending)})`
           : `${category.label}: ima ${formatRoundedNumber(current)}, ništa nije naručeno`;
-        const pointsTitle = `${title}; poeni ${formatRoundedNumber(points)}`;
+        const pointsTitle = `${title}; poeni ${formatWeaponStat(points)}`;
 
         return (
           <span key={`${nodeKey}-${category.key}`} className={`armyv3-node-category${pending > 0 ? ' has-planned' : ''}`} title={pointsTitle}>
@@ -23,7 +24,7 @@ function ArmyNodeCategoryCounts({ node, nodeKey, incoming }) {
               {formatRoundedNumber(current)}
               <small> / {formatRoundedNumber(planned)}</small>
             </strong>
-            <span className="armyv3-node-category-points">{formatRoundedNumber(points)} p</span>
+            <span className="armyv3-node-category-points">{formatWeaponStat(points)} p</span>
           </span>
         );
       })}

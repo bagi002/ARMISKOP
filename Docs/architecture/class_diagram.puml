@@ -5137,6 +5137,7 @@ package "frontend/procurement" {
     +buildArmyObligations(contracts, currentTurn)
   }
   class ProcurementUi {
+    +formatWeaponStat: male karakteristike i poeni sa decimalama (REQ-SW-1328)
     +formatMoney / formatPercent / formatSignedPercent
     +formatTurn(turn, timeline): "MM/GGGG (za N poteza)", bez broja poteza
     +formatTurnDistance(turn, timeline): za N poteza / ovaj potez / prije N poteza
@@ -14806,6 +14807,7 @@ class ArmyInventoryFilters794 <<React>> {
 ArmyOverviewView271 --> ArmyOverviewDesk794 : Komandni sto
 ArmyNodeDetailPanel --> ArmyInventoryFilters794 : Komandni sto
 ArmyNodeDetailPanel --> ArmyWeaponStackTable : sažete ili pune kolone
+ArmyWeaponStackTable --> ProcurementUi : formatWeaponStat, poeni puške sa decimalama (REQ-SW-1328)
 
 class WarRegistryDesk642 <<React>>
 class PeaceNegotiationPanel642 <<React>> {

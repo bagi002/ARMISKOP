@@ -94,7 +94,7 @@ function formatLeadTime(offer) {
   return `${offer.leadTimeTurns} poteza`;
 }
 
-// Puške imaju napad i odbranu ispod 1 (npr. 0,75), pa se male vrijednosti ne zaokružuju na cijeli broj (REQ-SW-1326).
+// Puške imaju napad, odbranu i poene ispod 1 (npr. 0,42 poena), pa se male vrijednosti ne zaokružuju na cijeli broj (REQ-SW-1326, REQ-SW-1328).
 function formatWeaponStat(value) {
   const number = Number(value ?? 0);
   if (Math.abs(number) >= 10 || Number.isInteger(number)) return formatInteger(number);

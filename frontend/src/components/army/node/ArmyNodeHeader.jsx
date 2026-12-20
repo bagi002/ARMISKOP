@@ -8,6 +8,7 @@ import { resolveFormationBadge } from '../../../utils/armyFormationUi';
 import { resolveArmyGroupDisplayName } from '../../../utils/armyGroupNameUi';
 import { buildNodeFormation } from '../../../utils/armyNodeFormationUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
+import { formatWeaponStat } from '../../../utils/procurementUi';
 import { describeSymbol, resolveGroupSymbolSpec } from '../../../utils/unitSymbolUi';
 
 function resolveNodeTypeLabel(node) {
@@ -22,7 +23,7 @@ function resolveFacts(node, childCount) {
   const personnel = Number(node.totalPersonnel ?? node.personnel ?? 0);
   return [
     { key: 'weapons', label: 'Naoružanje', value: `${formatRoundedNumber(node.totalWeaponCount ?? 0)} kom`, hint: isGrouping && direct > 0 ? `direktno ${formatRoundedNumber(direct)}` : '' },
-    { key: 'points', label: 'Poeni', value: formatRoundedNumber(node.points ?? 0) },
+    { key: 'points', label: 'Poeni', value: formatWeaponStat(node.points ?? 0) },
     { key: 'personnel', label: 'Ljudstvo', value: formatRoundedNumber(personnel), hint: personnel > 0 ? `${formatRoundedNumber(node.totalSoldiers ?? 0)} sa puškom` : '' },
     isGrouping ? { key: 'children', label: 'Podčvorova', value: formatRoundedNumber(childCount) } : null,
     // Lokacija (REQ-SW-352): najblizi grad jedinici ili tezistu holdinga.

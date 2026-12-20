@@ -1,6 +1,7 @@
 import GamePanel from '../ui/GamePanel';
 import { resolveFormationBadge } from '../../utils/armyFormationUi';
 import { formatRoundedNumber } from '../../utils/displayNumber';
+import { formatWeaponStat } from '../../utils/procurementUi';
 import { GameButton } from '../ui';
 
 
@@ -31,7 +32,7 @@ function ArmyUnitsCard({ units, onOpenUnit, onOpenStructure }) {
                     </small>
                   </span>
                   <span className="army-unit-num">{formatRoundedNumber(unit.totalWeaponCount ?? 0)} kom</span>
-                  <span className="army-unit-num"><b>{formatRoundedNumber(unit.points ?? 0)}</b> poena</span>
+                  <span className="army-unit-num"><b>{formatWeaponStat(unit.points ?? 0)}</b> poena</span>
                   <span className="army-unit-go" aria-hidden="true">›</span>
                 </button>
               </li>

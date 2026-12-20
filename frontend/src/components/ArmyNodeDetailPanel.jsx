@@ -11,6 +11,7 @@ import { formatRoundedNumber } from '../utils/displayNumber';
 import { EmptyState, GameButton } from './ui';
 import { SUMMARY_COLUMNS } from './ArmyWeaponStackColumns';
 import { ALL_CATEGORIES } from '../utils/armyPageViewsUi';
+import { formatWeaponStat } from '../utils/procurementUi';
 
 // Naoruzanje izabranog cvora: sazeto zaglavlje sa plocicama kategorija, pretraga i tabela; klik na red
 // otvara bocni panel, a brze akcije su u samom redu (REQ-SW-036, REQ-SW-271, REQ-SW-483, REQ-SW-484).
@@ -81,7 +82,7 @@ function ArmyNodeDetailPanel({ desk, openFormation, commandCenter, groupNameById
               <header className="armyv3-category-head">
                 <h3>{categoryLabel}</h3>
                 <span className="ui-muted">
-                  {formatRoundedNumber(totals.quantity)} kom · {formatRoundedNumber(totals.points)} poena · {categoryStacks.length} tipova
+                  {formatRoundedNumber(totals.quantity)} kom · {formatWeaponStat(totals.points)} poena · {categoryStacks.length} tipova
                 </span>
               </header>
             ) : null}

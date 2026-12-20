@@ -1,11 +1,12 @@
 import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { formatWeaponStat } from '../utils/procurementUi';
 
 // Ista formula kao u vojsci; prikaz modela, bez pretpostavke o stanju buduce serije.
 function ArmyPurchaseWeaponStats({ weapon, quantity }) {
   const points = resolveWeaponUnitPoints(weapon);
   const showTotal = Number.isInteger(quantity) && quantity > 0;
-  const display = (value) => Number.isFinite(Number(value)) ? formatRoundedNumber(value) : '—';
+  const display = (value) => Number.isFinite(Number(value)) ? formatWeaponStat(value) : '—';
 
   return (
     <div className="army-purchase-power">
