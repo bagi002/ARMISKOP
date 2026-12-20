@@ -7100,6 +7100,16 @@ opt igrač vodi više država
   State653 -> Api653 : učitavanje po novom ID-u
 end
 
+newpage Narod na Komandnom stolu (#746, REQ-SW-1311)
+actor "Igrač" as Player746
+participant "Narod" as People746
+participant "Univerziteti grada" as City746
+Player746 -> People746 : otvori tab people ili education
+People746 --> Player746 : pokazatelji, nacionalnosti i obrazovanje
+Player746 -> People746 : bira dostupan grad
+People746 -> City746 : tab universities, postojeći način plaćanja i povratna adresa
+City746 --> People746 : povratak na isti grad u kartici Narod
+
 newpage Sljedeći obračun izabrane države (#631, REQ-SW-1296)
 actor "Igrač / članica" as Player631
 participant "Ekonomija" as Economy631
