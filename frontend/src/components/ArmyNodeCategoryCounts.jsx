@@ -2,6 +2,7 @@ import { armyCategoryLabels } from '../utils/simulationArmyDetailsUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
 // Po kategoriji: ima / planirano (ima + nepredato iz otvorenih ugovora) i zbirni poeni podstabla (REQ-SW-181, REQ-SW-286).
+// Hover okvir je dovoljno širok da brojevi ima / planirano stanu unutar ćelije (REQ-SW-1330).
 function ArmyNodeCategoryCounts({ node, nodeKey, incoming }) {
   return (
     <span className="armyv3-node-categories" role="note">

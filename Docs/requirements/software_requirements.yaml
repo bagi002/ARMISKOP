@@ -19250,3 +19250,12 @@
     ostalih stavki zbira, i dok se ulaže i dok se gradi nova fabrika. Običan prikaz zadržava
     pokazatelje u zaglavlju dosijea.
 
+- id: REQ-SW-1330
+  name: Brojevi ima i planirano staju u hover rasporeda
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #813. Na kartici Raspored, hover čvora pokazuje po kategoriji ima / planirano
+    (planirano = ima + naručeno) i poene. Okvir je širi, raspored je u dvije kolone, a brojevi
+    se prelamaju unutar ćelije umjesto da prelaze ivicu. Značenje brojeva se ne mijenja.
+

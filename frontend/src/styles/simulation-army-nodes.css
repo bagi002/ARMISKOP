@@ -120,9 +120,9 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
-  width: 196px;
+  width: 280px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.18rem;
   border: 1px solid color-mix(in srgb, var(--ui-dim) 60%, transparent);
   border-radius: 0.5rem;
@@ -150,10 +150,11 @@
 }
 
 .armyv3-node-category {
+  min-width: 0;
   border: 1px solid color-mix(in srgb, var(--ui-moss) 40%, transparent);
   border-radius: 0.32rem;
   background: color-mix(in srgb, var(--ui-bg-raised) 85%, transparent);
-  padding: 0.14rem 0.16rem;
+  padding: 0.14rem 0.22rem;
   display: grid;
   gap: 0;
   text-align: center;
@@ -162,7 +163,9 @@
 .armyv3-node-categories strong {
   font-size: 0.74rem;
   line-height: 1.2;
-  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .armyv3-node-categories strong small {

@@ -42,7 +42,7 @@ node "Frontend (React SPA)" as Frontend {
   component "Army Delete Action\n(potpuno skrivena dok postoji naoruzanje + potvrda + povratak na listu posle brisanja)" as ArmyDeleteAction
   component "Army Org Chart\n(org-chart cele vojske sa korenom 'cela vojska' + pretraga cvorova + rasiri/skupi sve + drag-to-pan povrsine + drag-and-drop premestanje cvorova)" as ArmyOrgChart
   component "Army Node Category Tiles\n(jedan red plocica kategorija cvora: komadi / maksimum formacije, poeni, manjak;\nklik bira kategoriju tabele; REQ-SW-286, REQ-SW-483)" as ArmyNodeCategoryTiles483
-  component "Army Org Chart Node\n(kartica cvora: naziv, tip, metrike + po kategorijama na hover 'ima / planirano' i poeni\n(planirano = ima + nepredate serije otvorenih ugovora) + drag izvor/drop meta + sazimanje podredjenih)" as ArmyOrgChartNode
+  component "Army Org Chart Node\n(kartica cvora: naziv, tip, metrike + po kategorijama na hover 'ima / planirano' i poeni\n(planirano = ima + nepredate serije otvorenih ugovora; brojevi staju u okvir, REQ-SW-1330) + drag izvor/drop meta + sazimanje podredjenih)" as ArmyOrgChartNode
   component "Army Node Detail Panel\n(naoruzanje izabranog cvora: sazeto zaglavlje + pretraga + tabela jedne kategorije + bocni panel)" as ArmyNodeDetailPanel
   component "Army Node Header\n(breadcrumb + naslov sa akcijama (Izmeni, + Podgrupa, Jos, Naruci) + cinjenice u jednoj liniji\n+ traka formacije + plocice kategorija; REQ-SW-483)" as ArmyNodeHeader483
   component "Army Weapon Stack Table\n(sortabilna tabela tipova naoruzanja sa sticky zaglavljem i desno poravnatim brojcanim kolonama)" as ArmyWeaponStackTable

@@ -493,7 +493,7 @@ class ArmyOrgChartNode {
 
 class ArmyNodeCategoryCounts {
   +props: node, nodeKey, incoming
-  +po kategoriji: ima / planirano (ima + na putu), istaknuto kad je naruceno
+  +po kategoriji: ima / planirano (ima + na putu), istaknuto kad je naruceno; brojevi staju u okvir (REQ-SW-1330)
   +poeni kategorije iz node.categoryPoints (REQ-SW-286)
 }
 
