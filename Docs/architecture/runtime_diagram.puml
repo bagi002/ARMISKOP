@@ -7167,4 +7167,18 @@ else odbijeno
   Editor634 --> Player634 : nacrt za ispravku ili ponovni pokušaj
 end
 
+newpage Kabinet i resori Vlade (#635, REQ-SW-1300)
+actor "Igrač" as Player635
+participant "Kabinet" as Cabinet635
+participant "Dosije resora" as Ministry635
+participant "Postojeći API Vlade" as Api635
+Player635 -> Cabinet635 : Država → Vlada
+Cabinet635 -> Api635 : nosioci, odluke, penzija i rekonstrukcija
+Cabinet635 --> Player635 : resori po roku i dozvoljene radnje
+Player635 -> Cabinet635 : izaberi resor ili kandidata
+Cabinet635 -> Ministry635 : smjernice, izvještaj ili istorija izabranog resora
+Player635 -> Cabinet635 : potvrdi imenovanje, odluku ili rekonstrukciju
+Cabinet635 -> Api635 : postojeća mutacija
+Cabinet635 --> Player635 : ishod u kontekstu istog resora
+
 @enduml

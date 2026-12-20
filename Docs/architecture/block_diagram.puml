@@ -4211,4 +4211,13 @@ component "Radni prostor mandata Odbrane
 DefenseDesk633 --> DefenseEditor634 : izabrana smjernica
 DefenseEditor634 --> DefenseRecords633 : postojeći POST opcije i dozvole
 
+' REQ-SW-1300: radni prostor Vlade (#635)
+component "Kabinet Komandnog stola
+(registar resora, odluke i rekonstrukcija)" as CabinetDesk635
+component "Dosije resora
+(nosilac, smjernice, izvještaj i istorija)" as MinistryDesk635
+CabinetDesk635 --> Government624 : postojeći zapis, akcije i prava
+CabinetDesk635 --> MinistryDesk635 : izabrani resor
+CabinetDesk635 --> DefenseDesk633 : Odbrana i povratak
+
 @enduml

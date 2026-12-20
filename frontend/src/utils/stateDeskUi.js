@@ -3,7 +3,7 @@ const STATE_DESK_TABS = ['overview', 'people', 'uprising', ...TERRITORY_TABS];
 
 function stateDeskSwitchPath(path, tab) {
   if (tab === 'education') tab = 'people';
-  return (['economy', 'defense'].includes(tab) || STATE_DESK_TABS.includes(tab)) && tab !== 'overview' ? `${path}?tab=${tab}` : path;
+  return (['economy', 'government', 'defense'].includes(tab) || STATE_DESK_TABS.includes(tab)) && tab !== 'overview' ? `${path}?tab=${tab}` : path;
 }
 
 function stateTerritoryReturnPath(pathname, searchParams, tab, selection) {
