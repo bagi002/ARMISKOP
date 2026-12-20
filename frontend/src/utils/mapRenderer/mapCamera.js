@@ -23,6 +23,15 @@ function clampCamera(camera, worldBox, fitScale) {
   };
 }
 
+// DOM pravougaonik uključuje CSS zum. Kamera i renderer koriste piksele prije tog uvećanja.
+function canvasPoint(canvas, event) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) * (rect.width ? canvas.clientWidth / rect.width : 1),
+    y: (event.clientY - rect.top) * (rect.height ? canvas.clientHeight / rect.height : 1)
+  };
+}
+
 function screenToWorld(camera, viewport, screenX, screenY) {
   return {
     x: camera.cx + (screenX - viewport.width / 2) / camera.scale,
@@ -61,6 +70,7 @@ function visibleWorldBox(camera, viewport) {
 export {
   BUTTON_ZOOM_FACTOR,
   WHEEL_ZOOM_FACTOR,
+  canvasPoint,
   clampCamera,
   fitCamera,
   panCamera,

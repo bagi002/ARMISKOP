@@ -14677,6 +14677,9 @@ class MapDeskToolbar {
   +sloj i postavke prikaza
   +otvori pretragu i legendu
 }
+class MapCanvasPoint745 <<module>> {
+  +canvasPoint(canvas, event)
+}
 class MapDeskFocus {
   +otvarač izabranog sloja
   +prikazani otvarač ili komanda

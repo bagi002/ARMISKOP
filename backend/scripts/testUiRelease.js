@@ -27,6 +27,7 @@ const suites = [
   'stateDefenseDeskUi',
   'governmentCabinetDesk',
   'mapDeskWorkflow',
+  'mapCanvasPointer',
   'armyRegistryDesk',
   'warDeskWorkflow',
   'marketDeskWorkflow',

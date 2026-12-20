@@ -49,7 +49,9 @@
   inset-block-start: 63px;
   width: clamp(17rem, 23%, 20.5rem);
   max-height: calc(100% - 128px);
+  pointer-events: none;
 }
+.ks-map-screen .map-detail-slot .map-detail { pointer-events: auto; }
 .ks-map-screen .map-float-legend {
   position: absolute;
   inset-inline-start: 9px;

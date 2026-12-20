@@ -7190,6 +7190,7 @@ participant "Platno i inspektor" as Canvas636
 participant "Postojeći dosije" as Dossier636
 Player636 -> Map636 : promijeni sloj ili izaberi predmet
 Map636 -> Canvas636 : ista kamera i jedan vidljiv predmet
+Canvas636 -> Canvas636 : koordinate pokazivača iz prikaza u logičku veličinu platna (#745)
 Player636 -> Map636 : otvori dosije
 Map636 -> Dossier636 : kontekst vidljivosti, selekcija i posljednja kamera
 Player636 -> Dossier636 : Nazad na mapu
