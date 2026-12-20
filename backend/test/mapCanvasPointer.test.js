@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { canvasPoint, canvasViewport } from '../../frontend/src/utils/mapRenderer/mapCamera.js';
 import { resolveMapPickOptions } from '../../frontend/src/utils/mapScreenUi.js';
 import { createCanvasMapPointerHandlers } from '../../frontend/src/hooks/canvasMapPointerHandlers.js';
 
@@ -68,6 +69,21 @@ for (const zoom of [1, 1.12]) {
     assert.equal(calls.pick.at(-1).preferCity, true);
   });
 }
+
+test('raster mape prati uvećanje ekrana i gustinu piksela, a pogodak ostaje u logičkim koordinatama', () => {
+  const canvas = {
+    clientWidth: 1000,
+    clientHeight: 500,
+    getBoundingClientRect: () => ({ left: 20, top: 70, width: 1120, height: 560 })
+  };
+  assert.deepEqual(canvasViewport(canvas, 2), { width: 1000, height: 500, dpr: 2.24 });
+  assert.deepEqual(canvasViewport(canvas, 1), { width: 1000, height: 500, dpr: 1.12 });
+  const { x, y } = canvasPoint(canvas, { clientX: 580, clientY: 350 });
+  assert.equal(Math.round(x), 500);
+  assert.equal(Math.round(y), 250);
+  assert.deepEqual(canvasViewport({ ...canvas, clientWidth: 1120, clientHeight: 560 }, 2),
+    { width: 1120, height: 560, dpr: 2 });
+});
 
 test('grad ima prednost samo za izbor garnizona ili baze i desni klik izabrane avijacije', () => {
   const preferCity = (type, isAirOnly, contextMenu = false) =>
