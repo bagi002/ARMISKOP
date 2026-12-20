@@ -11,6 +11,7 @@ import {
   resolveStackUnitPoints
 } from '../utils/armyWeaponStackPresentationUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { formatWeaponStat } from '../utils/procurementUi';
 import { resolveReadinessBadge, resolveShortReadinessLabel } from '../utils/armyReadinessUi';
 
 function StackNameCell({ stack, hideReadiness }) {
@@ -65,11 +66,11 @@ function buildStackColumns({ groupNameById, hideReadiness, isSaving, maxQuantity
     { key: 'name', label: 'Naoružanje', sortable: true, render: (stack) => <StackNameCell stack={stack} hideReadiness={hideReadiness} /> },
     { key: 'location', label: 'Lokacija', cellClassName: () => 'armyv3-stack-location', render: (stack) => <StackLocationCell stack={stack} groupNameById={groupNameById} /> },
     numeric('quantity', 'Količina', (stack) => <StackQuantityCell stack={stack} maxQuantity={maxQuantity} />),
-    numeric('attack', 'ATK', (stack) => formatRoundedNumber(stack.attack ?? 0)),
-    numeric('defense', 'DEF', (stack) => formatRoundedNumber(stack.defense ?? 0)),
-    numeric('health', 'HELTH', (stack) => formatRoundedNumber(stack.health ?? 0)),
-    numeric('unitPoints', 'Poeni / kom', (stack) => formatRoundedNumber(resolveStackUnitPoints(stack))),
-    numeric('totalPoints', 'Ukupno poena', (stack) => <strong>{formatRoundedNumber(resolveStackTotalPoints(stack))}</strong>),
+    numeric('attack', 'ATK', (stack) => formatWeaponStat(stack.attack ?? 0)),
+    numeric('defense', 'DEF', (stack) => formatWeaponStat(stack.defense ?? 0)),
+    numeric('health', 'HELTH', (stack) => formatWeaponStat(stack.health ?? 0)),
+    numeric('unitPoints', 'Poeni / kom', (stack) => formatWeaponStat(resolveStackUnitPoints(stack))),
+    numeric('totalPoints', 'Ukupno poena', (stack) => <strong>{formatWeaponStat(resolveStackTotalPoints(stack))}</strong>),
     numeric('purchaseYear', 'Godina', (stack) => stack.purchaseYearLabel ?? resolvePurchaseYearLabel(stack.purchaseYear)),
     numeric('modernizationLevel', 'Modernizacija', (stack) => `MOD ${Number(stack.modernizationLevel ?? 0)}/3`),
     numeric('conditionPercent', 'Stanje', (stack) => resolveConditionLabel(stack.conditionPercent)),

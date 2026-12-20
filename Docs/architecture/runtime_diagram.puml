@@ -7273,7 +7273,7 @@ Overview794 --> Player794 : pokazatelji, upozorenja, manjak i registar kategorij
 Player794 -> Overview794 : bira jedinicu ili kategoriju
 Overview794 -> Inventory794 : view=weapons, node ili cat
 Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike
-Inventory794 --> Player794 : kolone i redovi izabranog čvora
+Inventory794 --> Player794 : kolone i redovi izabranog čvora; poeni puške sa decimalama, ne nula (REQ-SW-1328)
 Player794 -> Inventory794 : bira red, akciju ili cilj premještanja
 Inventory794 -> Action794 : postojeća radnja sa izabranim tipom
 

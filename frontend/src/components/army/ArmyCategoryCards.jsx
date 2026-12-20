@@ -1,6 +1,7 @@
 import ArmyFillBar from './ArmyFillBar';
 import GamePanel from '../ui/GamePanel';
 import { formatRoundedNumber } from '../../utils/displayNumber';
+import { formatWeaponStat } from '../../utils/procurementUi';
 
 // Sest kategorija cele vojske; klik otvara Naoruzanje filtrirano na kategoriju (REQ-SW-271).
 function ArmyCategoryCards({ categories, onOpenCategory }) {
@@ -23,7 +24,7 @@ function ArmyCategoryCards({ categories, onOpenCategory }) {
             <strong>{formatRoundedNumber(category.quantity)} <small>kom</small></strong>
             <ArmyFillBar ratio={category.share / 100} label="Udio u poenima" showLabel={false} />
             <span className="army-category-meta">
-              {formatRoundedNumber(category.points)} poena · {formatRoundedNumber(category.share)}%
+              {formatWeaponStat(category.points)} poena · {formatRoundedNumber(category.share)}%
             </span>
             <span className="army-category-meta">
               {category.typeCount} tipova{category.incoming > 0 ? <b className="is-incoming"> · +{formatRoundedNumber(category.incoming)} na putu</b> : null}

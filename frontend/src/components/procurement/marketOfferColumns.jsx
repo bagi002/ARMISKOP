@@ -1,5 +1,5 @@
 import { barPercent } from '../../utils/procurementTone';
-import { categoryLabel, formatInteger, formatWeaponStat } from '../../utils/procurementUi';
+import { categoryLabel, formatWeaponStat } from '../../utils/procurementUi';
 import { buildStatBars, categoryTone } from '../../utils/weaponCategoryUi';
 import WeaponCategoryArt from '../market/WeaponCategoryArt';
 import { Chip } from '../ui';
@@ -42,7 +42,7 @@ function offerColumns(statusById) {
     ...STAT_COLUMNS.map(({ key, label, title }) => ({
       key, label, title, numeric: true, sortable: true, render: (offer) => <StatCell offer={offer} statKey={key} />
     })),
-    { key: 'power', label: 'BP', title: 'Borbeni poeni po jedinici', numeric: true, sortable: true, render: (offer) => formatInteger(offer.combatPoints) },
+    { key: 'power', label: 'BP', title: 'Borbeni poeni po jedinici', numeric: true, sortable: true, render: (offer) => formatWeaponStat(offer.combatPoints) },
     { key: 'price', label: 'Cijena / kom', numeric: true, sortable: true, render: (offer) => statusById.get(offer.id).price },
     { key: 'lead', label: 'Rok', sortable: true, render: (offer) => statusById.get(offer.id).lead }
   ];

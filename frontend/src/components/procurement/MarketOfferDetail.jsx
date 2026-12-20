@@ -36,7 +36,7 @@ function MarketOfferDetail({ offer, timeline, status, needsArmy, onRequest, onFi
         <div><dt>Napad po jedinici</dt><dd>{formatWeaponStat(offer.attack)}</dd></div>
         <div><dt>Odbrana po jedinici</dt><dd>{formatWeaponStat(offer.defense)}</dd></div>
         <div><dt>Zdravlje po jedinici</dt><dd>{formatWeaponStat(offer.health)}</dd></div>
-        <div><dt>Borbeni poeni po jedinici</dt><dd>{formatInteger(offer.combatPoints)}</dd></div>
+        <div><dt>Borbeni poeni po jedinici</dt><dd>{formatWeaponStat(offer.combatPoints)}</dd></div>
         <div><dt>Porodica</dt><dd>{offer.family || '—'}</dd></div>
       </dl>
       {onFilterCompany ? <GameButton size="small" variant="ghost" onClick={onFilterCompany}>Ponude kompanije {offer.companyName}</GameButton> : null}

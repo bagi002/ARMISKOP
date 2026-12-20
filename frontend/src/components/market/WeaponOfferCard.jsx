@@ -1,4 +1,4 @@
-import { PHASE_LABELS, POSITION_LABELS, categoryLabel, formatInteger, formatMoney, formatSignedPercent } from '../../utils/procurementUi';
+import { PHASE_LABELS, POSITION_LABELS, categoryLabel, formatInteger, formatMoney, formatSignedPercent, formatWeaponStat } from '../../utils/procurementUi';
 import { barPercent } from '../../utils/procurementTone';
 import { buildStatBars, categoryTone, isNewListing } from '../../utils/weaponCategoryUi';
 import { Chip, GameButton, GamePanel } from '../ui';
@@ -78,7 +78,7 @@ function WeaponOfferCard({ offer, timeline, canRequest, onRequest }) {
         <div className="weapon-card-tags">
           <Chip>{POSITION_LABELS[offer.position] ?? offer.position}</Chip>
           <Chip>{PHASE_LABELS[offer.phase] ?? offer.phase}</Chip>
-          <Chip title="Borbeni poeni po jedinici">BP {formatInteger(offer.combatPoints)}</Chip>
+          <Chip title="Borbeni poeni po jedinici">BP {formatWeaponStat(offer.combatPoints)}</Chip>
           {held > 0 ? <Chip tone="red" title="Jedinice zadržane u otvorenim pregovorima">{formatInteger(held)} u pregovoru</Chip> : null}
         </div>
         <StatBars offer={offer} />

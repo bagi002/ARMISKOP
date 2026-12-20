@@ -19244,9 +19244,20 @@
   status: In Review
   refines: REQ-002
   description: >
-    Issue #807. Dopuna REQ-SW-1324. Na Komandnom stolu nezaposlenost grada stoji u stalnom zaglavlju,
+    Issue #807. Dopuna REQ-SW-1324. Na Komandnom stolu     nezaposlenost grada stoji u stalnom zaglavlju,
     uz kasu kartice, na svakoj kartici grada: veliki procenat i broj ljudi bez posla. Visoka
     nezaposlenost je crvena, niska zelena. Na kartici Fabrike isti podatak je prvi i krupniji od
     ostalih stavki zbira, i dok se ulaže i dok se gradi nova fabrika. Običan prikaz zadržava
     pokazatelje u zaglavlju dosijea.
+
+- id: REQ-SW-1328
+  name: Poeni pušaka se ne prikazuju kao nula
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #812. Puška ima borbene poene po komadu ispod 1 (formula dijeli indeks sa 3). Tabela
+    naoružanja, dosije tipa, pločice kategorija, zaglavlje čvora i hover na rasporedu prikazuju
+    te poene, kao i napad, odbranu i zdravlje ispod 10, sa do dvije decimale. Zaokruživanje na
+    cijeli broj ostaje za vrijednosti od 10 naviše. Isto važi za borbene poene puške u Nabavci.
+    Puška ne smije izgledati kao da vrijedi nula poena.
 

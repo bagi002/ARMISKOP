@@ -10,6 +10,7 @@ import {
 } from '../../utils/armyWeaponStackPresentationUi';
 import { resolveReadinessBadge } from '../../utils/armyReadinessUi';
 import { formatRoundedNumber } from '../../utils/displayNumber';
+import { formatWeaponStat } from '../../utils/procurementUi';
 import ArmyWeaponActions from './ArmyWeaponActions';
 
 function Stat({ label, value, strong = false }) {
@@ -37,11 +38,11 @@ function ArmyWeaponDrawer({ stack, groupNameById, reserveGroupId = null, onClose
         </p>
         <dl className="army-drawer-stats">
           <Stat label="Količina" value={`${formatRoundedNumber(stack.quantity ?? 0)} kom`} strong />
-          <Stat label="Ukupno poena" value={formatRoundedNumber(resolveStackTotalPoints(stack))} strong />
-          <Stat label="ATK" value={formatRoundedNumber(stack.attack ?? 0)} />
-          <Stat label="DEF" value={formatRoundedNumber(stack.defense ?? 0)} />
-          <Stat label="HELTH" value={formatRoundedNumber(stack.health ?? 0)} />
-          <Stat label="Poeni / kom" value={formatRoundedNumber(resolveStackUnitPoints(stack))} />
+          <Stat label="Ukupno poena" value={formatWeaponStat(resolveStackTotalPoints(stack))} strong />
+          <Stat label="ATK" value={formatWeaponStat(stack.attack ?? 0)} />
+          <Stat label="DEF" value={formatWeaponStat(stack.defense ?? 0)} />
+          <Stat label="HELTH" value={formatWeaponStat(stack.health ?? 0)} />
+          <Stat label="Poeni / kom" value={formatWeaponStat(resolveStackUnitPoints(stack))} />
           <Stat label="Godina" value={stack.purchaseYearLabel ?? resolvePurchaseYearLabel(stack.purchaseYear)} />
           <Stat label="Stanje" value={resolveConditionLabel(stack.conditionPercent)} />
         </dl>
