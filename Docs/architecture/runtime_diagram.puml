@@ -1533,7 +1533,7 @@ Router -> Router: Filtriranje i sortiranje bez poziva backend-a; u prikazu Sve o
 User -> Router: Prosirenje kartice -> kompletan sadrzaj, veze i glasovi
 
 == Preimenovanje fabrike i panel fabrika (REQ-SW-155) ==
-User -> Router: Stranica grada -> panel Fabrike (traka sazetka, lista fabrika u stalnom redosledu izgradnje)
+User -> Router: Stranica grada -> panel Fabrike (traka sazetka sa nezaposlenoscu grada - REQ-SW-1324, lista fabrika u stalnom redosledu izgradnje)
 User -> Router: Strelica na kraju reda -> detalji i proizvoljno ulaganje (red ostaje na istom mestu)
 User -> Router: ✎ pored imena -> novo ime -> Sacuvaj (Esc odustaje)
 Router -> Router: Lokalna provera: ime nije prazno i nije zauzeto u gradu
@@ -7197,6 +7197,9 @@ Player633 -> Defense633 : povratak
 Defense633 -> Entry633 : prethodno odredište, filteri i ulaz
 Player633 -> Defense633 : stara adresa ?tab=armies svoje države (SP/MP) ili "Budžeti vojski"
 Defense633 --> Player633 : legacyArmiesSearch -> ?tab=defense&defenseView=budgets: budžeti vojski, mirovne snage, slanje savezniku (REQ-SW-1320, #787)
+Player633 -> Defense633 : Budžeti vojski: nacrt procenata u tabeli, izbor reda -> dosije, Prenesi novac -> dijalog (REQ-SW-1325, #798)
+Defense633 -> Api633 : POST army-budgets/shares | POST army-budgets/transfer
+Player633 -> Defense633 : Izvan države: mirovna misija UN i jedinice kod saveznika
 
 newpage Uređivač mandata Odbrane (#634, REQ-SW-1299)
 actor "Igrač" as Player634
@@ -7261,6 +7264,19 @@ else tuđa vidljiva vojska
   Registry637 --> Player637 : samo pregled reda
 end
 
+newpage Pregled i naoružanje vojske (#794, REQ-SW-1302)
+actor "Igrač" as Player794
+participant "Pregled vojske" as Overview794
+participant "Inventar" as Inventory794
+participant "Dosije tipa ili postojeća radnja" as Action794
+Overview794 --> Player794 : pokazatelji, upozorenja, manjak i registar kategorija
+Player794 -> Overview794 : bira jedinicu ili kategoriju
+Overview794 -> Inventory794 : view=weapons, node ili cat
+Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike
+Inventory794 --> Player794 : kolone i redovi izabranog čvora
+Player794 -> Inventory794 : bira red, akciju ili cilj premještanja
+Inventory794 -> Action794 : postojeća radnja sa izabranim tipom
+
 newpage Ratovi, bitke i pregovori (#642, REQ-SW-1303)
 actor "Igrač" as Player642
 participant "Registar" as WarRegister642
@@ -7287,6 +7303,11 @@ Market638 --> Player638 : sklanja prethodnu kasu i radnje dok se novi kupac uči
 Market638 -> Terms638 : odabrani artikl i važeći kupac
 Terms638 -> ArmyContracts638 : potpisani ugovor i izvor sa filterima
 ArmyContracts638 -> Terms638 : povratak na istu listu i izbor
+Player638 -> ArmyContracts638 : Naruči naoružanje (#800)
+ArmyContracts638 -> Market638 : state, army i povratni URL
+Market638 --> Player638 : modeli po kompaniji i kategoriji, ciljna vojska
+Player638 -> Terms638 : nacrt za model ili tender za kategoriju
+Terms638 --> Market638 : odgovor kompanije ili ponude tendera
 
 newpage Registri Svijeta (#639, REQ-SW-1305)
 actor "Igrač ili posmatrač" as Player639

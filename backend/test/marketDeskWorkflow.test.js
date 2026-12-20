@@ -11,9 +11,12 @@ const { Link, Routes, Route } = requireFrontend('react-router-dom');
 const h = React.createElement;
 
 const timeline = { turn: 5, year: 1950, month: 4 };
-const buyers = [{ id: 1, name: 'Republika', playerId: 1 }, { id: 2, name: 'Kraljevina', playerId: 2 }];
+const buyers = [{ id: 1, name: 'Republika', playerId: 1, isConfederation: true }, { id: 2, name: 'Kraljevina', playerId: 2 }];
 const players = [{ id: 1, name: 'Ana' }, { id: 2, name: 'Marko' }];
-const armies = [{ id: 11, stateId: 1, name: 'Prva vojska', stateName: buyers[0].name, groups: [], weaponStacks: [] }];
+const armies = [
+  { id: 11, stateId: 1, name: 'Prva vojska', stateName: buyers[0].name, groups: [], weaponStacks: [] },
+  { id: 12, stateId: 1, name: 'Druga vojska', stateName: buyers[0].name, groups: [], weaponStacks: [] }
+];
 const artworkData = { companyName: 'Zavod', companyId: 10, family: 'Model', category: 'tanks', attack: 15, defense: 20, health: 10, combatPoints: 12 };
 const offer = (id, name, extra) => ({
   ...artworkData, id, name, freeStock: 16, stockPrice: 225, price: 250, maxOrderQuantity: 30,
@@ -38,15 +41,24 @@ const negotiation = { id: 61, stateId: 1, stateName: 'Republika', armyId: 11, or
 async function open(t, path, { mode = 'gm', Shell = null } = {}) {
   const previous = globalThis.fetch;
   const requests = [];
+  const mutations = [];
   let releaseBuyer;
   const holdBuyer = new Promise((resolve) => { releaseBuyer = resolve; });
   localStorage.setItem('armiskop.multiplayer.seat.9', '1');
   const record = { id: 9, name: 'Partija', mode, states: buyers, players, armies, turnNumber: 5, currentYear: 1950, currentMonth: 4 };
-  globalThis.fetch = async (url) => {
+  globalThis.fetch = async (url, options = {}) => {
     const address = new URL(url);
     requests.push(address);
     const id = Number(address.searchParams.get('stateId'));
     const pathname = address.pathname.slice(4);
+    if (options.method === 'POST') {
+      const body = JSON.parse(options.body);
+      mutations.push({ pathname, body });
+      const data = pathname.endsWith('/negotiations') ? { ...negotiation, armyId: body.armyId }
+        : pathname.endsWith('/sign') ? { ...contract, armyId: 12 }
+          : { ...tender, armyId: body.armyId, category: body.category, status: 'open', contractId: null };
+      return new Response(JSON.stringify({ data }));
+    }
     if (id === 2 && pathname.endsWith('/market/offers') && !Shell) await holdBuyer;
     const data = pathname === '/simulations/9' ? record : pathname.endsWith('/market/offers')
       ? { timeline, buyers, companies: [{ id: 10, name: 'Zavod' }], buyer: id ? { ...buyers[id - 1], budget: id === 1 ? 1500 : 7200 } : null,
@@ -55,6 +67,7 @@ async function open(t, path, { mode = 'gm', Shell = null } = {}) {
         : pathname.endsWith('/contracts') ? [contract]
           : pathname.endsWith('/tenders') ? [tender] : pathname.endsWith('/negotiations') ? [negotiation]
             : pathname.endsWith('/armies/11') ? armies[0]
+              : pathname.endsWith('/armies/12') ? armies[1]
               : pathname.endsWith('/status') ? { players, proposals: [] }
                 : pathname.endsWith('/finances') ? { state: { ...buyers[0], budget: 1500 }, simulation: record, incomeForecast: { total: 200 }, obligations: { total: 20 } } : [];
     return new Response(JSON.stringify({ data }));
@@ -70,7 +83,7 @@ async function open(t, path, { mode = 'gm', Shell = null } = {}) {
     localStorage.removeItem('armiskop.multiplayer.seat.9');
     globalThis.fetch = previous;
   });
-  return { ...view, requests, releaseBuyer };
+  return Object.assign(view, { requests, mutations, releaseBuyer });
 }
 
 test('dostupna, nedostupna i ponuda iznad kase pokazuju cijenu, rok i pravo na zahtjev', async (t) => {
@@ -125,4 +138,43 @@ test('pregovor prikazuje isti iznos varijante i upozorenje za iznos pri potpisu'
   const dialog = document.body.querySelector('[role="dialog"]');
   assert.match(dialog.textContent, /2\.100 EUR.*Plaća se odmah1\.700 EUR/);
   assert.match(dialog.textContent, /prikazana kasa kupca ima 1\.500 EUR/);
+});
+
+test('Market bez state parametra bira konfederaciju i kupuje za vojsku iz URL-a', async (t) => {
+  const view = await open(t, '/simulations/9/market?offer=1&army=12', { mode: 'multiplayer' });
+  const { container, mutations } = view;
+  assert.equal(new URLSearchParams(view.location.search).get('state'), '1');
+  await click(findButton(container.querySelector('.ks-market-detail'), 'Zatraži ponudu'));
+  let dialog = document.body.querySelector('[role="dialog"]');
+  assert.match(dialog.textContent, /Druga vojska.*Orijentaciona vrijednost225 EUR/);
+  await React.act(async () => {
+    dialog.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+  assert.deepEqual(mutations[0], { pathname: '/simulations/9/negotiations', body: {
+    productId: 1, quantity: 1, stateId: 1, armyId: 12, desired: {}
+  } });
+  dialog = document.body.querySelector('[role="dialog"]');
+  assert.match(dialog.textContent, /Ponuda otvorena/);
+});
+
+test('dosije vojske otvara Market za tu vojsku, a artikal priprema tender u istoj kategoriji', async (t) => {
+  const path = '/simulations/9/armies/12?view=weapons';
+  const view = await open(t, path, { mode: 'multiplayer' });
+  const { container, mutations } = view;
+  const order = findButton(container, 'Naruči naoružanje');
+  assert.match(order.getAttribute('href') ?? order.nodeName, /^\/simulations\/9\/market/);
+  await click(order);
+  assert.equal(view.location.pathname, '/simulations/9/market');
+  assert.equal(new URLSearchParams(view.location.search).get('army'), '12');
+  assert.equal(findButton(container, 'Nazad u dosije vojske').getAttribute('href'), path);
+  await click(container.querySelector('[data-offer-id="1"]'));
+  await click(findButton(container.querySelector('.ks-market-detail'), 'Tender za ovu kategoriju'));
+  const form = container.querySelector('[id="market-tender-form"]').querySelector('form');
+  await React.act(async () => {
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+  assert.equal(mutations[0].pathname, '/simulations/9/tenders');
+  assert.equal(mutations[0].body.armyId, 12);
+  assert.equal(mutations[0].body.category, 'tanks');
+  assert.equal(new URLSearchParams(view.location.search).has('newTender'), false);
 });

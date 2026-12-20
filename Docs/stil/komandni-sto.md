@@ -207,6 +207,8 @@ Povratak iz bitke koristi kameru mape ili prikaz vojske iz kojeg je bitka otvore
 Kupac i kasa su iznad registra. U istom redu ponude stoje dostupnost, jedinična cijena i rok.
 Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju.
 Tender, pregovor i ugovor prikazuju stanje, rok i iznos uz naziv. Radnja ostaje uz predmet kojem pripada.
+Ciljna vojska je uz kupca i kasu. Nacrt zahtjeva prikazuje količinu i uslove uz sažetak za kompaniju i
+orijentacioni iznos. Iz ponude se može otvoriti tender za istu kategoriju ili registar iste kompanije.
 
 ### Registri Svijeta
 
@@ -266,3 +268,11 @@ i komandama za nastavak obilaska.
 2. Na ekranu pozovi `useUiModule(ključ)`, sadržaj stavi u `StyleScope`, a okvir uključi sa `usePublishDeskShell`.
 3. Iskoristi postojeće učitavanje podataka i radnje. Mijenja se prikaz, ne pravila.
 4. Napiši test koji poredi stari i novi prikaz. Na `/dev/ui` ekran možeš vratiti na stari prikaz i uporediti ih.
+
+### Dosije vojske (REQ-SW-1302)
+
+Pregled koristi zajedničku traku pokazatelja iznad dvije kolone. Potrebne odluke i nedostajuće naoružanje
+su uz lijevu ivicu, a tabela kategorija otvara inventar za izabranu kategoriju. Spremnost i troškovi
+ostaju uz inventar. U Naoružanju stablo jedinica zadržava izbor, traka kategorija pokazuje količinu
+i manjak, a pretraga i preklopnik tehničkih podataka ostaju uz tabelu. Formacija i ljudstvo se otvaraju
+iz zaglavlja izabranog čvora.

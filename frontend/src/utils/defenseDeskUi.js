@@ -5,8 +5,10 @@ const DEFENSE_TABS = [
   { key: 'overview', label: 'Pregled' },
   { key: 'mandate', label: 'Mandat' },
   { key: 'spending', label: 'Potrošnja' },
-  // Raspodjela budžeta po vojskama, mirovne snage i slanje jedinica savezniku (REQ-SW-1320, Issue #787).
+  // Raspodjela budžeta po vojskama (REQ-SW-1320, REQ-SW-1325); mirovne snage i jedinice kod saveznika su
+  // u "Izvan države", koja postoji samo kada država njima upravlja.
   { key: 'budgets', label: 'Budžeti vojski' },
+  { key: 'abroad', label: 'Izvan države' },
   { key: 'report', label: 'Izvještaj' },
   { key: 'history', label: 'Istorija' }
 ];

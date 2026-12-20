@@ -18897,6 +18897,11 @@
     čvor nije dostupan. Raspored i inventar dijele putanju izabrane jedinice, a prikaz se može proširiti
     za širok dijagram. Važeći čvor, filter inventara i put povratka ostaju pri prelasku kartica.
     Stari URL-ovi, odabir s mape, dozvole i radnje zadržavaju ponašanje po REQ-SW-493 i REQ-SW-957.
+    Issue #794. Pregled stavlja pokazatelje, potrebne odluke i manjak uz registar naoružanja po kategorijama,
+    sa direktnim otvaranjem inventara izabranog čvora ili kategorije. Spremnost, sastav, troškovi i nabavke
+    ostaju u pregledu. Inventar prikazuje registar čvorova, traku kategorija i pretragu, sa sažetim kolonama
+    i preklopnikom za pune karakteristike. Formacija i popuna dostupne su iz zaglavlja istog čvora.
+    Izbor, sortiranje, premještanje, akcije iz reda i bočni dosije zadržavaju postojeći tok.
 
 - id: REQ-SW-1303
   name: Ratovi, bitke, mirovni pregovori i arhiva na Komandnom stolu
@@ -18924,6 +18929,11 @@
     varijante iz postojećeg pregovora; provjere prava i raspoložive kase ostaju po postojećim pravilima.
     Tender, pregovor i ugovor ističu cijenu, rok i stanje. Direktan ulaz u ugovor i povratak čuvaju filter
     i izabrani predmet. Pri promjeni kupca prethodna kasa, ponude i radnje odmah se sklanjaju po REQ-SW-1203.
+    Issue #800. Market je radno mjesto za izbor vojske, upit kompaniji, pregovor i tender. Država koja vodi
+    konfederaciju bira se kao kupac za vlastitu vojsku. Filtriranje po kategoriji i kompaniji čuva se u adresi,
+    a izabrani model otvara nacrt sa vojskom, količinom, uslovima i procjenom prije slanja zahtjeva. Tender
+    može preuzeti kategoriju i vojsku iz registra. Dugme „Naruči naoružanje“ u dosijeu državne vojske otvara
+    isti Market sa unaprijed izabranom državom i vojskom, uz povratak u dosije.
 
 - id: REQ-SW-1305
   name: Registri Svijeta na Komandnom stolu
@@ -19184,4 +19194,32 @@
     tada ponovo čita zapis partije, a više izmjena u 400 ms daje jedno očitavanje. Novi budžet osvježava i
     zapis finansija države, pa DeskTreasury prikazuje iznos i promjenu do kraja poteza iz istog zapisa
     (settlement.budget i after - budget); bez zapisa finansija ostaje budžet iz zapisa partije.
+
+- id: REQ-SW-1324
+  name: Nezaposlenost grada na kartici Fabrike
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #792. Dopuna REQ-SW-253. Na kartici Fabrike na stranici grada zbirna traka iznad liste i detalja
+    prvo prikazuje "Nezaposlenost u gradu": procenat (isti ton kao u pokazateljima grada; visoka je
+    istaknuta) i broj ljudi bez posla. Traka se vidi i dok igrač ulaže u izabranu fabriku i dok gradi novu,
+    u Komandnom stolu i u običnom prikazu, pa igrač ne mora da se vraća na Pregled da vidi koliko slobodnih
+    radnika može da popuni nova radna mjesta. Bez podatka prikazuje 0, ne NaN.
+
+- id: REQ-SW-1325
+  name: Budžeti vojski u Odbrani na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #798. Dopuna REQ-SW-1320 i REQ-SW-1298. Kartica Odbrana → Budžeti vojski više ne prikazuje stari
+    ArmyBudgetsPanel (DashCard, StatTile, kartice vojski), nego raspored Raspodjele iz Ekonomije po
+    Docs/stil/komandni-sto.md. Lijeva ploča: naslov "Raspodjela kase Vojska" sa stanjem kase, neraspoređenim
+    dijelom i obavezama vojski po potezu, nalaz (vojske u minusu ili "Nijedna vojska nije u minusu"), tabela
+    vojski i reda Neraspoređeno sa kolonama Važi sada, Nacrt, Razlika, Stanje, Obaveze / potez i Pokrivenost,
+    status nacrta (zbir, najviše 100%) i u dnu Jednako svima, Poništi nacrt i Sačuvaj procente kao jedina
+    glavna radnja. Desna ploča je dosije izabranog reda: stanje, pokrivenost, obaveze po vrsti, raspoloživo
+    za kupovinu, potrošeno prošli potez, udio Važi sada / Nacrt, Otvori vojsku, Prenesi novac i pravila.
+    Prenos je u dijalogu sa izabranom vojskom kao ciljem. Tuđa država je samo pregled, bez nacrta i radnji.
+    Mirovna misija UN i jedinice kod saveznika prelaze na zasebnu karticu "Izvan države", koja postoji samo
+    kada država njima upravlja. Svi podaci i radnje starog panela ostaju dostupni.
 

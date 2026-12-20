@@ -5,9 +5,9 @@ import WeaponCategoryArt from '../market/WeaponCategoryArt';
 import { GameButton } from '../ui';
 import ProcurementDetailHead from './ProcurementDetailHead';
 
-function MarketOfferDetail({ offer, timeline, status, onRequest }) {
+function MarketOfferDetail({ offer, timeline, status, needsArmy, onRequest, onFilterCompany, onStartTender }) {
   const hasStock = offer.freeStock > 0;
-  const production = offer.canProduce && Number(offer.maxOrderQuantity ?? offer.producibleUnits) > 0;
+  const production = offer.canProduce && Number(offer.producibleUnits ?? offer.maxOrderQuantity) > 0;
   const facts = [
     { key: 'price', label: 'Cijena / kom', value: status.price },
     { key: 'terms', label: 'Prva isporuka', value: status.lead },
@@ -17,10 +17,14 @@ function MarketOfferDetail({ offer, timeline, status, onRequest }) {
     <>
       <ProcurementDetailHead title={offer.name} meta={`${offer.companyName} · ${categoryLabel(offer.category)}`}
         status={status} facts={facts} actions={(
-          <GameButton size="small" variant="primary" disabled={status.blocked} onClick={() => onRequest(offer)}
-            aria-label={`Zatraži ponudu: ${offer.name}`}>Zatraži ponudu</GameButton>
+          <div className="ks-market-offer-actions">
+            <GameButton size="small" variant="primary" disabled={status.blocked || needsArmy} onClick={() => onRequest(offer)}
+              aria-label={`Zatraži ponudu: ${offer.name}`}>{offer.capacityFull && !status.blocked ? 'Pošalji upit' : 'Zatraži ponudu'}</GameButton>
+            {onStartTender ? <GameButton size="small" variant="ghost" onClick={onStartTender}>Tender za ovu kategoriju</GameButton> : null}
+          </div>
         )} />
       {status.reason ? <p className={`ks-market-reason tone-${status.tone}`}>{status.reason}</p> : null}
+      {needsArmy ? <p className="ks-market-reason">Kupac nema vojsku za prijem opreme. Otvori „Vojske“ i napravi vojsku.</p> : null}
       <div className={`weapon-card-art ks-market-art tone-${categoryTone(offer.category)}`}>
         <WeaponCategoryArt category={offer.category} />
       </div>
@@ -32,6 +36,7 @@ function MarketOfferDetail({ offer, timeline, status, onRequest }) {
         <div><dt>Napad / odbrana / zdravlje</dt><dd>{formatStats(offer)}</dd></div>
         <div><dt>Porodica</dt><dd>{offer.family || '—'}</dd></div>
       </dl>
+      {onFilterCompany ? <GameButton size="small" variant="ghost" onClick={onFilterCompany}>Ponude kompanije {offer.companyName}</GameButton> : null}
     </>
   );
 }

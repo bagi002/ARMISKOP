@@ -8,13 +8,14 @@ import TenderAllocationModal from './TenderAllocationModal';
 import TenderCard from './TenderCard';
 import TenderForm from './TenderForm';
 import TenderList from './TenderList';
+import { armyCategoryLabels } from '../../utils/simulationArmyDetailsUi';
 
 const FORM_ID = 'market-tender-form';
 
 // Kartica „Tenderi“ na vojnom marketu (REQ-SW-292) kao lista i detalj (REQ-SW-1050, REQ-SW-1052): filter U toku /
 // Završeni sa brojem, lista tendera, izabrani tender ispod liste i forma "Raspiši tender" na zahtjev. Poslije
 // raspisivanja, otkaza i rasporeda fokus ide na naslov detalja, jer dugme sa kojeg je radnja krenula nestaje.
-function TenderWorkspace({ simulationId, buyerStateId, armies, timeline, tenderRecord, desk = false }) {
+function TenderWorkspace({ simulationId, buyerStateId, armies, initialArmyId, timeline, tenderRecord, desk = false }) {
   const { tenders: records, isLoading, loadError, error, failedKey, busyKey, reload, create, award, cancel } = tenderRecord;
   const tenders = desk ? records.filter(({ stateId }) => Boolean(buyerStateId) && Number(stateId) === Number(buyerStateId)) : records;
   const mounted = useRef(true);
@@ -27,7 +28,7 @@ function TenderWorkspace({ simulationId, buyerStateId, armies, timeline, tenderR
   const [localSelected, setLocalSelected] = useState(null);
   const filter = desk ? (params.get('tenderScope') === 'closed' ? 'closed' : 'active') : localFilter;
   const selectedId = desk ? Number(params.get('tender')) : localSelected;
-  const select = (scope, id) => {
+  const select = (scope, id, closeForm = false) => {
     if (!desk) {
       setLocalFilter(scope);
       setLocalSelected(id);
@@ -38,10 +39,22 @@ function TenderWorkspace({ simulationId, buyerStateId, armies, timeline, tenderR
       next.set('tenderScope', scope);
       if (id) next.set('tender', id);
       else next.delete('tender');
+      if (closeForm) next.delete('newTender');
       return next;
     }, { replace: true });
   };
-  const [isFormOpen, setFormOpen] = useState(false);
+  const [localFormOpen, setFormOpen] = useState(false);
+  const request = desk ? params.get('newTender') : null;
+  const isFormOpen = localFormOpen || Boolean(request);
+  const initialCategory = armyCategoryLabels.find(({ value }) => value === request)?.value;
+  const closeForm = () => {
+    setFormOpen(false);
+    if (request) setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete('newTender');
+      return next;
+    }, { replace: true });
+  };
   const [allocationContract, setAllocationContract] = useState(null);
   const [focusRequest, setFocusRequest] = useState(0);
   const detailRef = useRef(null);
@@ -61,7 +74,7 @@ function TenderWorkspace({ simulationId, buyerStateId, armies, timeline, tenderR
     const tender = await create(payload);
     if (!tender || !mounted.current) return;
     setFormOpen(false);
-    select('active', tender.id ?? null);
+    select('active', tender.id ?? null, true);
     focusDetail();
   };
   const handleAward = async (tenderId, bidId) => {
@@ -82,7 +95,7 @@ function TenderWorkspace({ simulationId, buyerStateId, armies, timeline, tenderR
     focusDetail();
   };
   const openForm = buyerStateId ? (
-    <GameButton variant="primary" aria-expanded={isFormOpen} aria-controls={FORM_ID} onClick={() => setFormOpen((open) => !open)}>
+    <GameButton variant="primary" aria-expanded={isFormOpen} aria-controls={FORM_ID} onClick={isFormOpen ? closeForm : () => setFormOpen(true)}>
       {isFormOpen ? 'Zatvori formu' : 'Raspiši tender'}
     </GameButton>
   ) : null;
@@ -103,8 +116,9 @@ function TenderWorkspace({ simulationId, buyerStateId, armies, timeline, tenderR
       </div>
       {isFormOpen && buyerStateId ? (
         <section id={FORM_ID} className="market-form-section" aria-label="Novi tender">
-          <TenderForm armies={armies} buyerStateId={buyerStateId} timeline={timeline} isBusy={busyKey === 'create'}
-            error={failedKey === 'create' ? error : ''} onSubmit={handleCreate} onCancel={() => setFormOpen(false)} />
+          <TenderForm key={request ?? 'manual'} desk={desk} armies={armies} buyerStateId={buyerStateId} initialArmyId={initialArmyId}
+            initialCategory={initialCategory} timeline={timeline} isBusy={busyKey === 'create'}
+            error={failedKey === 'create' ? error : ''} onSubmit={handleCreate} onCancel={closeForm} />
         </section>
       ) : null}
       <div className={desk ? 'ks-market-tender-work' : undefined}>

@@ -5051,7 +5051,9 @@ class SimulationCityRepositoryFactoryNames <<repository>> {
 class CityFactoryPanelUi {
   +resolveFactoryStatus(factory) / summarizeCityFactories(city)
 }
-class CityFactoriesSummary
+class CityFactoriesSummary {
+  Nezaposlenost u gradu (unemploymentPercent, unemployed; REQ-SW-1324) | Prosjecan nivo | Zaposleni | Profit | XP
+}
 class CityFactoryBuildRow
 class FactoryNameEditor {
   -draftName
@@ -14712,8 +14714,27 @@ class StateDefenseDesk {
   +prikaz, izabrana smjernica
   +nosilac, stanje vojne kase
   +otvori izvještaj i povratak
-  +budgets: ArmyBudgetsPanel + budgetExtras (mirovne snage, slanje savezniku; REQ-SW-1320)
+  +budgets: DefenseArmyBudgets (REQ-SW-1325)
+  +abroad: mirovne snage, slanje savezniku; kartica "Izvan države" samo uz abroad (REQ-SW-1320, REQ-SW-1325)
 }
+class DefenseArmyBudgets {
+  ' REQ-SW-1325: Budzeti vojski na Komandnom stolu (#798)
+  +useArmyBudgets: view, saveShares, transfer
+  +tabela: Vojska | Vazi sada | Nacrt | Razlika | Stanje | Obaveze / potez | Pokrivenost (+ Nerasporedjeno)
+  +podnozje: Jednako svima, Ponisti nacrt, Sacuvaj procente
+  +GameModal: ArmyBudgetTransferForm(initialTo, onDone)
+}
+class DefenseArmyBudgetDetail {
+  +stanje, pokrivenost, obaveze po vrsti, raspolozivo, potroseno prosli potez
+  +udio Vazi sada / Nacrt, Otvori vojsku, Prenesi novac, pravila
+}
+class DefenseArmyBudgetsUi {
+  +buildArmyBudgetRows(view, draft)
+  +summarizeArmyBudgets(view, draft) : nalaz, status nacrta, valid
+}
+StateDefenseDesk --> DefenseArmyBudgets
+DefenseArmyBudgets --> DefenseArmyBudgetDetail
+DefenseArmyBudgets ..> DefenseArmyBudgetsUi
 class DefenseDeskUi {
   +legacyArmiesSearch(params) : ?tab=armies -> ?tab=defense&defenseView=budgets (REQ-SW-1320)
   +resolveDefenseReturn()
@@ -14774,6 +14795,16 @@ class ArmyDeskNavigation {
 }
 ArmyRegistryDesk --> ArmyDeskNavigation : detalj i povratak
 
+class ArmyOverviewDesk794 <<React>> {
+  +pokazatelji, odluke, manjak, registar kategorija
+}
+class ArmyInventoryFilters794 <<React>> {
+  +izbor kategorije čvora
+}
+ArmyOverviewView271 --> ArmyOverviewDesk794 : Komandni sto
+ArmyNodeDetailPanel --> ArmyInventoryFilters794 : Komandni sto
+ArmyNodeDetailPanel --> ArmyWeaponStackTable : sažete ili pune kolone
+
 class WarRegistryDesk642 <<React>>
 class PeaceNegotiationPanel642 <<React>> {
   +pregovor iz adrese
@@ -14802,6 +14833,13 @@ class MarketDeskUi638 <<module>> {
   +describeMarketOffer()
   +marketContractLink()
 }
+class MarketArmyContext800 <<module>> {
+  +resolveMarketArmy(armies, buyer, requestedArmy)
+  +armyMarketLink(simulation, army, returnPath)
+}
+MarketOffersDesk638 --> ContractRequestForm : izabrani model i ciljna vojska
+TenderForm ..> MarketArmyContext800 : početni izbor vojske
+ArmyBanner ..> MarketArmyContext800 : ulaz iz dosijea
 MarketOffersDesk638 --> MarketOfferDetail638
 MarketOffersDesk638 --> MarketDeskUi638
 TenderCard --> MarketDeskUi638 : direktno otvara ugovor

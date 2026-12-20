@@ -880,7 +880,7 @@ UnMeasureComposerBlock ..> UnResolutionArchiveBlock : isti UN snapshot (resoluti
 UnResolutionArchiveBlock --> UnMeasureCatalogBlock : nazivi vrsta mera
 
 ' ===== Preimenovanje fabrike i panel fabrika (REQ-SW-155) =====
-component "City Factories Tab (REQ-SW-253)\n(traka sazetka, tabela fabrika u redosledu izgradnje sa izborom reda,\ndetalj izabrane fabrike: ulaganje, uredjivanje imena u mestu; forma za novu fabriku)" as CityFactoriesPanelBlock
+component "City Factories Tab (REQ-SW-253)\n(traka sazetka sa nezaposlenoscu grada (REQ-SW-1324), tabela fabrika u redosledu izgradnje sa izborom reda,\ndetalj izabrane fabrike: ulaganje, uredjivanje imena u mestu; forma za novu fabriku)" as CityFactoriesPanelBlock
 component "City Factory Rename\n(PATCH /cities/:cityId/factories/:factoryId;\nobavezno i jedinstveno ime, bez troska)" as CityFactoryRenameBlock
 CityFactoriesPanelBlock --> Routes : PATCH ime fabrike
 Routes --> CityFactoryRenameBlock
@@ -4221,8 +4221,9 @@ LedgerDesk632 --> FinanceScope631 : knjiženi i procijenjeni iznosi, transakcije
 
 ' REQ-SW-1298: puna radna stranica Odbrane (#633)
 component "Odbrana
-(Pregled, Mandat, Potrošnja, Budžeti vojski, Izvještaj, Istorija;
-stara ?tab=armies -> Budžeti vojski, REQ-SW-1320)" as DefenseDesk633
+(Pregled, Mandat, Potrošnja, Budžeti vojski, Izvan države, Izvještaj, Istorija;
+stara ?tab=armies -> Budžeti vojski, REQ-SW-1320;
+Budžeti vojski: DefenseArmyBudgets u rasporedu Raspodjele, REQ-SW-1325)" as DefenseDesk633
 component "Vlada i Vojska
 (isti cilj, povratna adresa)" as DefenseEntries633
 component "Mandat, odluke i finansije države
@@ -4263,6 +4264,9 @@ component "Detalj vojske
 ArmyRegistry637 --> ArmyDesk637 : ovlašćena vojska i kontekst povratka
 ArmyDesk637 --> MapDesk636 : povratak na mapu
 
+component "Operativni pregled i inventar vojske (#794)" as ArmyWorkspace794
+ArmyDesk637 --> ArmyWorkspace794 : postojeći podaci, odabrani čvor i kategorija
+
 component "Registar ratova i dokumenata (#642, REQ-SW-1303)" as WarRegister642
 component "Radni prikazi rata, bitke i pregovora" as WarWork642
 component "Putanje sa mape, vojske i registra" as WarReturns642
@@ -4274,6 +4278,8 @@ component "Registar ponuda i izabrani artikl (#638, REQ-SW-1304)" as OfferDesk63
 component "Detalji pregovora, tendera i ugovora" as Procurement638
 MarketView1050 --> OfferDesk638 : filter, izbor i kupac
 OfferDesk638 --> OwnedRecord1203 : prikazuje odgovor trenutnog kupca
+ArmyDesk637 --> OfferDesk638 : kupac, ciljna vojska i povratak (#800)
+OfferDesk638 --> Procurement638 : nacrt zahtjeva ili tender kategorije za izabranu vojsku
 OfferDesk638 --> Procurement638 : zahtjev i uslovi
 Procurement638 --> DetailHead1050 : stanje, iznos i rok
 

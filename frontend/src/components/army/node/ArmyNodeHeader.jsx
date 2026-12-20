@@ -3,6 +3,7 @@ import UnitSymbol from '../../units/UnitSymbol';
 import ArmyNodeActions from './ArmyNodeActions';
 import ArmyNodeCategoryTiles from './ArmyNodeCategoryTiles';
 import ArmyNodeFormationStrip from './ArmyNodeFormationStrip';
+import ArmyInventoryFilters from './ArmyInventoryFilters';
 import { resolveFormationBadge } from '../../../utils/armyFormationUi';
 import { resolveArmyGroupDisplayName } from '../../../utils/armyGroupNameUi';
 import { buildNodeFormation } from '../../../utils/armyNodeFormationUi';
@@ -31,16 +32,31 @@ function resolveFacts(node, childCount) {
 
 // Sazeto zaglavlje izabranog cvora: putanja, naslov sa akcijama, cinjenice u jednoj liniji, traka
 // formacije i plocice kategorija (REQ-SW-483).
-function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCategory = null, onSelectCategory, extraAction = null }) {
+function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCategory = null, onSelectCategory, extraAction = null, desk, openFormation }) {
   const { breadcrumb, childGroups, index, selectNode, selectedNode } = commandCenter;
   const formation = useMemo(() => buildNodeFormation(index, selectedNode), [index, selectedNode]);
   const formationBadge = resolveFormationBadge(selectedNode);
   const symbolSpec = selectedNode.isArmyRoot ? null : resolveGroupSymbolSpec(selectedNode, commandCenter.stateColor);
   const isGrouping = selectedNode.isArmyRoot || selectedNode.type === 'holding';
+  const hasUnitControls = selectedNode.type === 'unit' && !selectedNode.isDefault
+    && (nodeActions.onSetGroupPersonnel || nodeActions.onSetGroupElite);
+  const formationStrip = (
+    <ArmyNodeFormationStrip
+      node={selectedNode}
+      index={index}
+      formation={formation}
+      isSaving={isSaving}
+      onRefillNode={nodeActions.onRefillNode}
+      onUpgradeNode={nodeActions.onUpgradeNode}
+      onSetGroupPersonnel={nodeActions.onSetGroupPersonnel}
+      onSetGroupElite={nodeActions.onSetGroupElite}
+      onPullFromLessElite={nodeActions.onPullFromLessElite}
+    />
+  );
 
   return (
     <header className="army-node-head">
-      {breadcrumb.length > 1 ? (
+      {!desk && breadcrumb.length > 1 ? (
         <nav className="armyv3-breadcrumb" aria-label="Putanja izabranog čvora">
           {breadcrumb.map((crumb, crumbIndex) => (
             <span key={crumb.id} className="armyv3-breadcrumb-item">
@@ -55,7 +71,7 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
 
       <div className="army-node-title-row">
         <div className="army-node-title">
-          {symbolSpec ? <UnitSymbol spec={symbolSpec} size="lg" title={describeSymbol(symbolSpec)} /> : null}
+          {symbolSpec ? <UnitSymbol spec={symbolSpec} size={desk ? 'sm' : 'lg'} title={describeSymbol(symbolSpec)} /> : null}
           <h2>{resolveArmyGroupDisplayName(selectedNode)}</h2>
           <span className={`state-badge ${isGrouping ? 'confederation' : 'member'}`}>{resolveNodeTypeLabel(selectedNode)}</span>
           {selectedNode.isDefault ? <span className="state-badge member">Rezerva</span> : null}
@@ -73,18 +89,22 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
         ))}
       </dl>
 
-      <ArmyNodeFormationStrip
-        node={selectedNode}
-        index={index}
-        formation={formation}
-        isSaving={isSaving}
-        onRefillNode={nodeActions.onRefillNode}
-        onUpgradeNode={nodeActions.onUpgradeNode}
-        onSetGroupPersonnel={nodeActions.onSetGroupPersonnel}
-        onSetGroupElite={nodeActions.onSetGroupElite}
-        onPullFromLessElite={nodeActions.onPullFromLessElite}
-      />
-      <ArmyNodeCategoryTiles node={selectedNode} formation={formation} activeCategory={activeCategory} onSelectCategory={onSelectCategory} />
+      {desk ? (
+        <>
+          {formation || hasUnitControls ? (
+            <details key={selectedNode.id} className="ks-army-inventory-formation" open={openFormation}>
+              <summary>Formacija, popuna i ljudstvo</summary>
+              {formationStrip}
+            </details>
+          ) : null}
+          <ArmyInventoryFilters node={selectedNode} formation={formation} activeCategory={activeCategory} onSelectCategory={onSelectCategory} />
+        </>
+      ) : (
+        <>
+          {formationStrip}
+          <ArmyNodeCategoryTiles node={selectedNode} formation={formation} activeCategory={activeCategory} onSelectCategory={onSelectCategory} />
+        </>
+      )}
     </header>
   );
 }

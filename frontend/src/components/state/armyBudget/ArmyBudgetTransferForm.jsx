@@ -24,9 +24,10 @@ function SourceSelect({ label, value, view, onChange }) {
 }
 
 // Prenos izmedju nerasporedjenog dijela i budzeta vojski (REQ-SW-386); kasa Vojska se ne mijenja.
-function ArmyBudgetTransferForm({ view, onTransfer }) {
-  const [from, setFrom] = useState(UNASSIGNED);
-  const [to, setTo] = useState(view.armies[0] ? String(view.armies[0].armyId) : UNASSIGNED);
+// Odbrana (REQ-SW-1325) bira cilj po izabranom redu i zatvara dijalog kroz `onDone`.
+function ArmyBudgetTransferForm({ view, onTransfer, initialFrom = UNASSIGNED, initialTo, onDone }) {
+  const [from, setFrom] = useState(initialFrom);
+  const [to, setTo] = useState(initialTo ?? (view.armies[0] ? String(view.armies[0].armyId) : UNASSIGNED));
   const [amount, setAmount] = useState('');
   const [message, setMessage] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -42,6 +43,7 @@ function ArmyBudgetTransferForm({ view, onTransfer }) {
       await onTransfer({ fromArmyId: from === UNASSIGNED ? null : Number(from), toArmyId: to === UNASSIGNED ? null : Number(to), amount: value });
       setMessage({ tone: 'success', text: `Prebačeno ${formatEur(value)}.` });
       setAmount('');
+      onDone?.(value);
     } catch (error) {
       setMessage({ tone: 'error', text: error.message });
     } finally {
