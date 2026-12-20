@@ -20,11 +20,11 @@ function GdpFact({ gdp }) {
 }
 
 // Zaposlenost, BDP po stanovniku, glavni grad i sastav stanovnistva po nacionalnosti.
-function StatePeoplePanel({ simulationId, state, nationalities, gdp }) {
+function StatePeoplePanel({ simulationId, state, nationalities, gdp, embedded = false }) {
   const employedShare = resolveEmploymentShare(state.employed, state.unemployed);
   const freeJobs = Math.max(0, Number(state.jobCapacity ?? 0) - Number(state.employed ?? 0));
-  return (
-    <DashCard title="Stanovništvo" meta={`${formatPopulation(state.population)} stanovnika`}>
+  const content = (
+    <>
       <div className="state-stats-bar" role="img" aria-label={`Zaposleno ${formatPercent(employedShare)}`}>
         <span className="state-stats-bar-part employed" style={{ width: `${employedShare}%` }} />
       </div>
@@ -38,8 +38,9 @@ function StatePeoplePanel({ simulationId, state, nationalities, gdp }) {
         </Fact>
       </dl>
       <NationalityCard variant="embedded" nationalities={nationalities} homeLabel="domaći" />
-    </DashCard>
+    </>
   );
+  return embedded ? content : <DashCard title="Stanovništvo" meta={`${formatPopulation(state.population)} stanovnika`}>{content}</DashCard>;
 }
 
 export { StatePeoplePanel };

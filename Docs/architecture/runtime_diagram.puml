@@ -4279,7 +4279,7 @@ note over Foreign614, SyncRights199 : Vanredni zahtjev i cekanje odgovora imaju 
 Mem662 -> Pulse662 : Odnosi / Konfederacija / Predloži uslove
 Pulse662 -> Window776 : koristi otvoreni predlog ili provjeri termin
 Foreign614 -> Pend614 : confederation_rights_demand (AI)
-Pulse662 -> Pulse662 : previewMemberConcession: ista odluka KF za smanjenje 8..1 p.p. (REQ-SW-1311, Issue #697)
+Pulse662 -> Pulse662 : previewMemberConcession: ista odluka KF za smanjenje 8..1 p.p. (REQ-SW-1312, Issue #697)
 Pulse662 -> Pend614 : confederation_rights_propose (igrac, payload.offerPreview)
 Pend614 --> Mem662 : forma prikazuje koliko KF sada prihvata i upisuje ostvariv doprinos
 Mem662 -> Pend614 : POST confirm {contributionPercent, rules}
@@ -7102,6 +7102,16 @@ opt igrač vodi više država
   State653 -> Api653 : učitavanje po novom ID-u
 end
 
+newpage Narod na Komandnom stolu (#746, REQ-SW-1311)
+actor "Igrač" as Player746
+participant "Narod" as People746
+participant "Univerziteti grada" as City746
+Player746 -> People746 : otvori tab people ili education
+People746 --> Player746 : pokazatelji, nacionalnosti i obrazovanje
+Player746 -> People746 : bira dostupan grad
+People746 -> City746 : tab universities, postojeći način plaćanja i povratna adresa
+City746 --> People746 : povratak na isti grad u kartici Narod
+
 newpage Sljedeći obračun izabrane države (#631, REQ-SW-1296)
 actor "Igrač / članica" as Player631
 participant "Ekonomija" as Economy631
@@ -7192,6 +7202,7 @@ participant "Platno i inspektor" as Canvas636
 participant "Postojeći dosije" as Dossier636
 Player636 -> Map636 : promijeni sloj ili izaberi predmet
 Map636 -> Canvas636 : ista kamera i jedan vidljiv predmet
+Canvas636 -> Canvas636 : koordinate pokazivača iz prikaza u logičku veličinu platna (#745)
 Player636 -> Map636 : otvori dosije
 Map636 -> Dossier636 : kontekst vidljivosti, selekcija i posljednja kamera
 Player636 -> Dossier636 : Nazad na mapu

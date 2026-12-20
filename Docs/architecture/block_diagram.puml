@@ -3685,7 +3685,7 @@ RestrictionSvc910 --> Restriction908
 RestrictionUi910 --> RestrictionSvc910 : diplomacyLimits na kartici Odnosi
 AutonomyUi909 --> Autonomy909 : PUT pravila republika (foreignAutonomy)
 ' REQ-SW-931: visi nivo kroz zahtjev republike za prava
-component "RightsProposeActions / AI republika\n(zahtjev za visi nivo; pregled ponude KF\npreviewBudgetConcession, REQ-SW-1311)" as AutonomyAsk931
+component "RightsProposeActions / AI republika\n(zahtjev za visi nivo; pregled ponude KF\npreviewBudgetConcession, REQ-SW-1312)" as AutonomyAsk931
 component "decideRightsDemand + buildConcessionCounter\n(spremnost KF, najvise jedan nivo)" as AutonomyGrant931
 AutonomyAsk931 --> AutonomyGrant931 : confederation_rights_demand (rules.foreignAutonomy)
 AutonomyGrant931 --> Autonomy909 : grantForeignAutonomy
@@ -4176,6 +4176,11 @@ StateDesk653 --> StateOverview653 : izabrana država, postojeća mapa i pokazate
 StateDesk653 --> StateTerritory653 : gradovi, fabrike, postojeća prava
 StateTerritory653 <--> StateCity653 : tačan predmet, povratak sa izborom i opsegom
 
+' REQ-SW-1311: prikaz Narod (#746)
+component "Narod / StatePeopleDesk" as StatePeople746
+StateDesk653 --> StatePeople746 : stanovništvo i obrazovanje iz zapisa države
+StatePeople746 <--> StateCity653 : grad, univerziteti i sačuvani izbor
+
 ' REQ-SW-1296: sljedeći obračun izabrane države (#631)
 component "Ekonomija Komandnog stola
 (obračun, raspodjela, Knjiga, dugovi, obaveze)" as EconomyDesk631
@@ -4228,6 +4233,8 @@ component "Radna mapa
 component "Postojeći CanvasMapFrame
 (vidljivost, kamera i odabir)" as MapCanvas636
 MapDesk636 --> MapCanvas636 : sloj, vidljivi predmet i fokus
+component "Koordinate pokazivača na platnu (#745)" as MapPointer745
+MapCanvas636 --> MapPointer745 : klik, povlačenje, okvir i točkić
 MapDesk636 --> StateSection621 : dosije i povratna adresa
 
 ' REQ-SW-1302: registar i detalj vojske (#637)

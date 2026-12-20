@@ -42,7 +42,7 @@ function memberRightsRows(rights) {
 
 const formatPercent = (value) => `${Number(value).toLocaleString('sr-RS', { maximumFractionDigits: 1 })}%`;
 
-// Pregled ponude KF u predlogu igrača-članice (REQ-SW-1311): koliko KF sada prihvata i šta tada daje.
+// Pregled ponude KF u predlogu igrača-članice (REQ-SW-1312): koliko KF sada prihvata i šta tada daje.
 // suggestedPercent je doprinos koji forma unaprijed upisuje; bez pregleda (stariji predlog) ostaje trenutni.
 function describeOfferPreview(preview, currentPercent) {
   if (!preview) return { text: null, suggestedPercent: currentPercent, canConcede: null };

@@ -7058,7 +7058,8 @@
     setCamera, resize, render, pick i destroy. Kamera je centar i razmjera
     (piksela po jedinici mape) uz devicePixelRatio; zum tockicem oko kursora
     (faktor 1,15), dugmad +, - i prikazi sve, pomjeranje prevlacenjem i zum
-    od cijele mape do 14x. Crta se samo kada se promijeni kamera, scena ili
+    od cijele mape do 14x. Klik, povlačenje, okvir izbora i točkić koriste koordinate platna
+    i kad je ekran uvećan preko CSS-a (#745). Crta se samo kada se promijeni kamera, scena ili
     isticanje (requestAnimationFrame). Zamjena renderera (npr. WebGL) ne
     mijenja ostatak koda. Mali uredjivaci (raspored drzava, mirovne mape,
     postavljanje bitke, podjela konfederacije) ostaju na SVG-u i dijele isti
@@ -7332,6 +7333,7 @@
     "Rebaziraj ovdje" (REQ-SW-540), a grad ima prednost nad oznakom. Dok
     traje izbor cilja Garnizon ili Premjesti u bazu, klik na oznaku jedinice
     u gradu racuna se kao klik na taj grad (grad ima prednost nad oznakom).
+    Običan klik bira oznaku iznad grada i kada je avijacija već izabrana (#745).
     Panel izabrane jedinice pokazuje oznaku, naziv, tip, vojnike i ljude,
     popunjenost, naredjenje sa brojem poteza do cilja i dugmad naredjenja;
     dugme zapocinje izbor cilja klikom na mapi. Putanja izabranih jedinica
@@ -18854,6 +18856,7 @@
     Issue #636. Glavna mapa na Komandnom stolu ima zasebnu komandu izbora sloja, postavke prikaza, pretragu,
     jedinice, radnje i legendu. Platno zadržava veličinu kada se otvori inspektor. U istom desnom inspektoru
     prikazuje se pretraga, gradnja baze, izabrana jedinica ili izabrana država ili grad, po postojećem prioritetu.
+    Prazan prostor inspektora i tekstualne upute propuštaju pokazivač do platna (#745).
     Legenda i zum dostupni su s otvorenim i zatvorenim inspektorom. Pri poređenju na 1920 × 1080 i 100% koristi
     se ista kamera, sloj i predmet, te se mjeri površina platna i dijelovi koje prekrivaju komande i paneli.
     Povratak iz grada, države, rasporeda vojske ili bitke koristi postojeći format povratne adrese i posljednju
@@ -18978,6 +18981,18 @@
     istu partiju po REQ-SW-682. Prečice i pravila napredovanja poteza ostaju prema izabranom načinu igre.
 
 - id: REQ-SW-1311
+  name: Narod sa pregledom stanovništva i obrazovanja na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #746. U kartici Država → Narod četiri pokazatelja ostaju iznad dvije ploče. Stanovništvo prikazuje
+    zaposlenost, slobodna radna mjesta, glavni grad i nacionalni sastav. Obrazovanje ističe rizik odliva,
+    izbor dostupnog grada i ulaz u njegove univerzitete, uz izvještaj o inženjerima, znanju i istoriji.
+    Zaglavlja, izbor grada i radnje ostaju vidljivi na 1920 × 1080 i 1366 × 768. Sadržaj ploča se pomjera
+    nezavisno. Povratak iz univerziteta čuva izabrani grad, uključujući početni izbor. Stari URL-ovi
+    people i education, ovlašćenja i plaćanje gradova konfederacije ostaju dostupni.
+
+- id: REQ-SW-1312
   name: Pregled ponude KF u predlogu igrača-članice
   status: In Review
   refines: REQ-011

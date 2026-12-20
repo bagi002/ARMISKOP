@@ -13099,21 +13099,21 @@ class RightsDemandRequest851 <<shared>> {
 }
 class ForeignRightsDemandConsent849 <<service>> {
   +decideRightsDemandConsent(simulationId, decision, params, relationOf)
-  +loadRightsDemandInput(simulationId, confederationId, memberId, relationOf) : ulaz odluke bez zahtjeva (REQ-SW-1311)
+  +loadRightsDemandInput(simulationId, confederationId, memberId, relationOf) : ulaz odluke bez zahtjeva (REQ-SW-1312)
 }
-class ConcessionPreview1311 <<shared>> {
+class ConcessionPreview1312 <<shared>> {
   +previewBudgetConcession(input, params) : { maxCut, askPercent, offeredPercent, reason }
 }
-class RightsDemandPreview1311 <<service>> {
+class RightsDemandPreview1312 <<service>> {
   +previewMemberConcession(simulationId, { confederationId, memberId, relation })
   -loadConfederationConsentParams(simulationId, confederationId)
 }
-class MemberRightsUi1311 <<UI module>> {
+class MemberRightsUi1312 <<UI module>> {
   +describeOfferPreview(preview, currentPercent) : { text, suggestedPercent, canConcede }
 }
-RightsDemandPreview1311 --> ForeignRightsDemandConsent849 : loadRightsDemandInput
-RightsDemandPreview1311 --> ConcessionPreview1311
-ConcessionPreview1311 ..> ConcessionPolicy833 : decideRightsDemand po koraku 8..1 p.p.
+RightsDemandPreview1312 --> ForeignRightsDemandConsent849 : loadRightsDemandInput
+RightsDemandPreview1312 --> ConcessionPreview1312
+ConcessionPreview1312 ..> ConcessionPolicy833 : decideRightsDemand po koraku 8..1 p.p.
 ConfederationPolicyService849 --> ConfederationPolicy849
 ConfederationPolicyGrantService850 --> ConfederationPolicyService849
 class TerritorialDefenseGrant915 <<shared>> {
@@ -14595,6 +14595,13 @@ HeadquartersDecisionQueue630 --> HeadquartersReturnUi630 : ključ stavke
 HeadquartersDesk630 --> HeadquartersDecisionUi630 : red po roku
 HeadquartersDecisionUi630 --> HeadquartersReturnUi630 : povratna adresa
 
+class StatePeopleDesk746 <<React>> {
+  +pokazatelji i dvije nezavisne ploče
+  +izbor grada i ulaz u univerzitete
+}
+StatePeopleDesk746 --> StatePeoplePanel
+StatePeopleDesk746 --> StateEducationCard250
+
 ' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
 class StateDeskBar653 <<React>>
 class StateOverviewDesk653 <<React>>
@@ -14690,6 +14697,9 @@ CabinetDesk --> GovernmentCabinetUi624
 class MapDeskToolbar {
   +sloj i postavke prikaza
   +otvori pretragu i legendu
+}
+class MapCanvasPoint745 <<module>> {
+  +canvasPoint(canvas, event)
 }
 class MapDeskFocus {
   +otvarač izabranog sloja

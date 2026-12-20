@@ -8,7 +8,7 @@ import { decideRightsDemand } from '../../shared/confederation/confederationBala
 import { previewBudgetConcession } from '../../shared/confederation/concessionPreview.js';
 import { describeOfferPreview } from '../../frontend/src/utils/memberRightsUi.js';
 
-// Issue #697 (REQ-SW-1311): igrač-članica vidi koliko KF sada prihvata, istom odlukom kao stvarni zahtjev.
+// Issue #697 (REQ-SW-1312): igrač-članica vidi koliko KF sada prihvata, istom odlukom kao stvarni zahtjev.
 process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'armiskop-kf-preview-')), 'kf.sqlite');
 
 const { all, initializeDatabase, run } = await import('../src/config/database.js');

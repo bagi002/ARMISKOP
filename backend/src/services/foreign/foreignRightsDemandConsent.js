@@ -29,7 +29,7 @@ function currentRulesOf(demander) {
   return { unAllowed, armyAllowed, armyLimit, weaponLimits, universityControl, foreignAutonomy };
 }
 
-// Ulaz odluke KF bez samog zahtjeva; isti za stvarni zahtjev i pregled ponude igracu (REQ-SW-1311).
+// Ulaz odluke KF bez samog zahtjeva; isti za stvarni zahtjev i pregled ponude igracu (REQ-SW-1312).
 async function loadRightsDemandInput(simulationId, confederationId, memberId, relationOf) {
   const members = await listConfederationRules(simulationId, confederationId);
   const demander = members.find((entry) => entry.stateId === Number(memberId));

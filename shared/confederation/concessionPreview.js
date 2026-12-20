@@ -1,7 +1,7 @@
 import { decideRightsDemand } from './confederationBalancePolicy.js';
 import { CONCESSION_LIMITS } from './concessionPolicy.js';
 
-// Pregled ustupka za predlog igrača-članice (REQ-SW-1311, Issue #697): ista odluka KF kao za stvarni zahtjev
+// Pregled ustupka za predlog igrača-članice (REQ-SW-1312, Issue #697): ista odluka KF kao za stvarni zahtjev
 // (REQ-SW-744 / REQ-SW-745 / REQ-SW-833 / REQ-SW-851), probana za smanjenje doprinosa od najvećeg koraka po
 // pregovoru naniže. input je ulaz decideRightsDemand bez zahtjeva.
 function previewBudgetConcession(input, params = {}) {

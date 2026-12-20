@@ -9,7 +9,7 @@ import WeaponLimitFields from '../state/WeaponLimitFields';
 import { GameButton } from '../ui';
 
 // Predlog uslova clanice ka KF (REQ-SW-662): doprinos i prava, zatim salje premijeru. Pregled ponude KF
-// (REQ-SW-1311) kaze koliko KF sada prihvata i unaprijed upisuje taj doprinos.
+// (REQ-SW-1312) kaze koliko KF sada prihvata i unaprijed upisuje taj doprinos.
 function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
   const current = Number(decision.payload?.currentContributionPercent ?? decision.payload?.contributionPercent ?? 0);
   const currentRules = decision.payload?.currentRules ?? decision.payload?.rules ?? {

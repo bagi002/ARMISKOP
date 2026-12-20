@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createCanvasMapRenderer } from '../utils/mapRenderer/canvasMapRenderer.js';
-import { BUTTON_ZOOM_FACTOR, WHEEL_ZOOM_FACTOR, clampCamera, fitCamera, zoomCameraAt } from '../utils/mapRenderer/mapCamera.js';
+import { BUTTON_ZOOM_FACTOR, WHEEL_ZOOM_FACTOR, canvasPoint, clampCamera, fitCamera, zoomCameraAt } from '../utils/mapRenderer/mapCamera.js';
 import { createCanvasMapPointerHandlers } from './canvasMapPointerHandlers.js';
 
 function resolveFit(sceneRef, viewportRef) {
@@ -112,9 +112,9 @@ function useCanvasMap(scene, {
       event.preventDefault();
       const camera = cameraRef.current;
       if (!camera) return;
-      const rect = canvasElement.getBoundingClientRect();
+      const { x, y } = canvasPoint(canvasElement, event);
       const factor = event.deltaY > 0 ? 1 / WHEEL_ZOOM_FACTOR : WHEEL_ZOOM_FACTOR;
-      applyCamera(zoomCameraAt(camera, viewportRef.current, factor, event.clientX - rect.left, event.clientY - rect.top));
+      applyCamera(zoomCameraAt(camera, viewportRef.current, factor, x, y));
     };
     canvasElement.addEventListener('wheel', handleWheel, { passive: false });
     return () => canvasElement.removeEventListener('wheel', handleWheel);

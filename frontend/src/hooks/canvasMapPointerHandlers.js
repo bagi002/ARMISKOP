@@ -1,4 +1,4 @@
-import { panCamera, screenToWorld } from '../utils/mapRenderer/mapCamera.js';
+import { canvasPoint, panCamera, screenToWorld } from '../utils/mapRenderer/mapCamera.js';
 
 const PAN_THRESHOLD_PX = 3;
 const BOX_MIN_PX = 5;
@@ -9,18 +9,17 @@ const BOX_MIN_PX = 5;
 function createCanvasMapPointerHandlers(ctx) {
   const { refs, tool, onSelect, onBoxSelect, onContextMenu, applyCamera, updateHover, setBox, pickOptions } = ctx;
 
-  const localPoint = (event) => {
-    const rect = refs.canvasRef.current.getBoundingClientRect();
-    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
-  };
+  const localPoint = (event) => canvasPoint(refs.canvasRef.current, event);
   const toWorld = (point) => {
     const view = refs.rendererRef.current?.getView();
     if (!view) return null;
     const world = screenToWorld(view.camera, view.viewport, point.x, point.y);
     return { x: world.x, y: world.y, screenX: point.x, screenY: point.y, scale: view.camera.scale };
   };
-  const resolvePickOptions = () => (typeof pickOptions === 'function' ? pickOptions() : (pickOptions ?? {}));
-  const pickAt = (point) => refs.rendererRef.current?.pick(point.x, point.y, resolvePickOptions()) ?? null;
+  const pickAt = (point, contextMenu = false) => {
+    const options = typeof pickOptions === 'function' ? pickOptions({ contextMenu }) : pickOptions;
+    return refs.rendererRef.current?.pick(point.x, point.y, options) ?? null;
+  };
 
   const finishBox = (event) => {
     const box = refs.boxRef.current;
@@ -53,7 +52,7 @@ function createCanvasMapPointerHandlers(ctx) {
         event.currentTarget.setPointerCapture?.(event.pointerId);
         return;
       }
-      refs.panRef.current = { startX: event.clientX, startY: event.clientY, origin: refs.cameraRef.current, moved: false };
+      refs.panRef.current = { start: localPoint(event), origin: refs.cameraRef.current, moved: false };
       event.currentTarget.setPointerCapture?.(event.pointerId);
     },
     onPointerMove(event) {
@@ -72,8 +71,9 @@ function createCanvasMapPointerHandlers(ctx) {
       }
       const pan = refs.panRef.current;
       if (pan) {
-        const dx = event.clientX - pan.startX;
-        const dy = event.clientY - pan.startY;
+        const point = localPoint(event);
+        const dx = point.x - pan.start.x;
+        const dy = point.y - pan.start.y;
         if (!pan.moved && Math.hypot(dx, dy) < PAN_THRESHOLD_PX) return;
         pan.moved = true;
         applyCamera(panCamera(pan.origin, dx, dy));
@@ -115,7 +115,7 @@ function createCanvasMapPointerHandlers(ctx) {
       if (!onContextMenu) return;
       event.preventDefault();
       const point = localPoint(event);
-      onContextMenu(pickAt(point), { ...point, world: toWorld(point) });
+      onContextMenu(pickAt(point, true), { ...point, world: toWorld(point) });
     }
   };
 }

@@ -12,7 +12,7 @@ async function loadConfederationConsentParams(simulationId, confederationId) {
   return normalizeMandateParams('foreign.consent', JSON.parse(row?.params_json || '{}'));
 }
 
-// Koliko KF sada prihvata smanjenje doprinosa igraca-clanice (REQ-SW-1311, Issue #697).
+// Koliko KF sada prihvata smanjenje doprinosa igraca-clanice (REQ-SW-1312, Issue #697).
 async function previewMemberConcession(simulationId, { confederationId, memberId, relation }) {
   const input = await loadRightsDemandInput(simulationId, confederationId, memberId, () => Number(relation) || 0);
   return previewBudgetConcession(input, await loadConfederationConsentParams(simulationId, confederationId));
