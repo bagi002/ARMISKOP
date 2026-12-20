@@ -19185,3 +19185,14 @@
     zapis finansija države, pa DeskTreasury prikazuje iznos i promjenu do kraja poteza iz istog zapisa
     (settlement.budget i after - budget); bez zapisa finansija ostaje budžet iz zapisa partije.
 
+- id: REQ-SW-1324
+  name: Nezaposlenost grada na kartici Fabrike
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #792. Dopuna REQ-SW-253. Na kartici Fabrike na stranici grada zbirna traka iznad liste i detalja
+    prvo prikazuje "Nezaposlenost u gradu": procenat (isti ton kao u pokazateljima grada; visoka je
+    istaknuta) i broj ljudi bez posla. Traka se vidi i dok igrač ulaže u izabranu fabriku i dok gradi novu,
+    u Komandnom stolu i u običnom prikazu, pa igrač ne mora da se vraća na Pregled da vidi koliko slobodnih
+    radnika može da popuni nova radna mjesta. Bez podatka prikazuje 0, ne NaN.
+

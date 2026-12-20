@@ -1296,7 +1296,8 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   - "Pregled": "Stanovnistvo" (zaposleni / nezaposleni / slobodna mesta, privlacnost, tok prethodnog poteza),
     "Nacionalnosti", panel infrastrukture (pokazatelji, brzi izbor poena, pregled novog nivoa) i zbirne
     kartice fabrika i univerziteta sa dugmetom koje otvara njihovu karticu;
-  - "Fabrike" i "Univerziteti": traka sa zbirom, pravilima u "?" oblacicu i dugmetom za gradnju sa cenom,
+  - "Fabrike" i "Univerziteti": traka sa zbirom (kod Fabrika prva stavka je nezaposlenost grada: procenat i broj
+    ljudi bez posla, vidljivo i uz ulaganje i uz gradnju; REQ-SW-1324), pravilima u "?" oblacicu i dugmetom za gradnju sa cenom,
     tabela levo (red se bira misem ili tastaturom) i detalj izabranog objekta desno (dugme "Podigni na nivo
     L+1" kao glavna akcija, cinjenice, proizvoljno ulaganje, inzenjeri ili diplomci); posle gradnje se bira
     novoizgradjeni objekat.

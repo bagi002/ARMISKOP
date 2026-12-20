@@ -880,7 +880,7 @@ UnMeasureComposerBlock ..> UnResolutionArchiveBlock : isti UN snapshot (resoluti
 UnResolutionArchiveBlock --> UnMeasureCatalogBlock : nazivi vrsta mera
 
 ' ===== Preimenovanje fabrike i panel fabrika (REQ-SW-155) =====
-component "City Factories Tab (REQ-SW-253)\n(traka sazetka, tabela fabrika u redosledu izgradnje sa izborom reda,\ndetalj izabrane fabrike: ulaganje, uredjivanje imena u mestu; forma za novu fabriku)" as CityFactoriesPanelBlock
+component "City Factories Tab (REQ-SW-253)\n(traka sazetka sa nezaposlenoscu grada (REQ-SW-1324), tabela fabrika u redosledu izgradnje sa izborom reda,\ndetalj izabrane fabrike: ulaganje, uredjivanje imena u mestu; forma za novu fabriku)" as CityFactoriesPanelBlock
 component "City Factory Rename\n(PATCH /cities/:cityId/factories/:factoryId;\nobavezno i jedinstveno ime, bez troska)" as CityFactoryRenameBlock
 CityFactoriesPanelBlock --> Routes : PATCH ime fabrike
 Routes --> CityFactoryRenameBlock
