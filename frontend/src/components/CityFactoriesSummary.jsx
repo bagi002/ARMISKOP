@@ -8,8 +8,8 @@ function CityFactoriesSummary({ summary }) {
       <div className="city-factory-unemployment">
         <dt>Nezaposlenost u gradu</dt>
         <dd>
-          <span className={resolveUnemploymentTone(summary.unemploymentPercent)}>{formatPercent(summary.unemploymentPercent)}</span>{' '}
-          <span className="ui-muted">({formatPopulation(summary.unemployed)} bez posla)</span>
+          <strong className={resolveUnemploymentTone(summary.unemploymentPercent)}>{formatPercent(summary.unemploymentPercent)}</strong>
+          <span>{formatPopulation(summary.unemployed)} bez posla</span>
         </dd>
       </div>
       <div>

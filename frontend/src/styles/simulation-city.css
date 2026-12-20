@@ -162,6 +162,9 @@
   font-weight: 700;
 }
 
+.city-factory-unemployment strong { display: block; font-size: 1.35rem; line-height: 1.1; }
+.city-factory-unemployment span { display: block; font-weight: 600; }
+
 .city-factory-summary .warn dd,
 .city-factory-summary .warn dt {
   color: var(--ui-gold);

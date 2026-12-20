@@ -7071,7 +7071,9 @@ class CityFactoryDecisions635 <<React>> {
 class CityInfrastructureTab635 <<React>> {
   CityInfrastructurePanel: StatTile + GamePanel "Odluke"
 }
-class CityDeskHeader774 <<React>>
+class CityDeskHeader774 <<React>> {
+  nezaposlenost uz kasu kartice (REQ-SW-1327)
+}
 class CityDeskOverview774 <<React>>
 class CityAssetRegister774 <<React>>
 SimulationCityPage635 --> CityDeskHeader774 : identitet, kasa kartice i povratne veze

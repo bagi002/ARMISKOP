@@ -19239,3 +19239,14 @@
     "Sortiraj" ima i "Najjači napad", "Najjača odbrana" i "Najviše zdravlja" i prikazuje sortiranje zadato
     kolonom. Filteri imaju vidljive nazive (Kompanija, Sortiraj, Samo dostupno) i "Poništi filtere".
 
+- id: REQ-SW-1327
+  name: Uočljiva nezaposlenost grada
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #807. Dopuna REQ-SW-1324. Na Komandnom stolu nezaposlenost grada stoji u stalnom zaglavlju,
+    uz kasu kartice, na svakoj kartici grada: veliki procenat i broj ljudi bez posla. Visoka
+    nezaposlenost je crvena, niska zelena. Na kartici Fabrike isti podatak je prvi i krupniji od
+    ostalih stavki zbira, i dok se ulaže i dok se gradi nova fabrika. Običan prikaz zadržava
+    pokazatelje u zaglavlju dosijea.
+

@@ -112,7 +112,8 @@ function CityHeader({ simulationId, simulationName, city, confederation = null, 
     : null;
 
   if (desk) {
-    return <CityDeskHeader name={city.name} color={stateColor} budget={tiles[0]} badges={badges} relation={relation}
+    return <CityDeskHeader name={city.name} color={stateColor} budget={tiles[0]}
+      unemployment={tiles.find(({ key }) => key === 'unemployment')} badges={badges} relation={relation}
       links={links} actions={actions} nameEditor={nameEditor} />;
   }
 
