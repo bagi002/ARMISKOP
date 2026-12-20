@@ -120,6 +120,11 @@
 .gov-picker { display: grid; gap: var(--ui-space-2); }
 .gov-picker-head { display: flex; gap: var(--ui-space-2); }
 .gov-picker-head input { flex: 1; }
+/* Filteri kandidata: staz i perk resora (REQ-SW-1313). */
+.gov-picker-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
+.gov-picker-filter { display: inline-flex; align-items: center; gap: 6px; color: var(--ui-dim); font-size: 0.84rem; }
+.gov-picker-filter input { width: 5.5rem; }
+.gov-picker-count { margin-left: auto; color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .gov-candidates { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .gov-candidate {
   display: grid; grid-template-columns: auto minmax(0, 1fr) 150px auto; align-items: center; gap: 6px var(--ui-space-3);
@@ -137,6 +142,7 @@
 .gov-candidate-gives small { color: var(--ui-dim); }
 .gov-warning { grid-column: 1 / -1; color: var(--ui-red-bright); font-size: 0.78rem; }
 /* Penzija kandidata i ministra (REQ-SW-1183) */
+.gov-candidate-service { grid-column: 1 / -1; color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .gov-retirement { grid-column: 1 / -1; color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .gov-retirement.is-warning { color: var(--ui-gold); font-weight: 600; }
 

@@ -4637,6 +4637,8 @@ B624 --> G624 : reload vlade
 P624 -> G624 : klik na kartu resora (prazno mjesto -> odmah kandidati)
 G624 --> P624 : bocni panel: nosilac, smjernice -> stanje -> izmijeni, vremenska linija
 P624 -> G624 : Imenuj (lista sa poredjenjem)
+P624 -> G624 : filter "Staz najviše N poteza" / "Samo perk ovog resora" (REQ-SW-1313, Issue #748)
+G624 --> P624 : lista bez kandidata pred penzijom; filter sacuvan za sljedece imenovanje
 G624 -> B624 : POST appoint
 
 == REQ-SW-625: Narod, Gradovi, Fabrike, Vojska i Odnosi ==

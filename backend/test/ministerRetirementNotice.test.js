@@ -48,7 +48,7 @@ const retirementNotices = async (stateId, simulationId) => (await decisions.getP
 
 test('izgled penzije: preostali potezi i upozorenje do 3 poteza', () => {
   assert.equal(ENGINEER_CAREER_TURNS, 40);
-  assert.deepEqual(describeRetirementOutlook(0, 30), { remainingTurns: 10, warning: false, text: 'Do penzije: 10 poteza.' });
+  assert.deepEqual(describeRetirementOutlook(0, 30), { remainingTurns: 10, servedTurns: 30, warning: false, text: 'Do penzije: 10 poteza.' });
   const near = describeRetirementOutlook(0, 37);
   assert.equal(near.remainingTurns, 3);
   assert.equal(near.warning, true);

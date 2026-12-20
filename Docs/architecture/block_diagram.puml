@@ -2680,6 +2680,8 @@ Economy623 --> LedgerUrl1193
 ' REQ-SW-624: Vlada Moje drzave
 component "StateGovernmentTab\n(pokazatelji kabineta, odluke premijera,\nkabinet, resor u bocnom panelu)" as Government624
 component "governmentCabinetUi\n(kabinet, odluke, vremenska linija,\nporedjenje kandidata)" as CabinetUi624
+component "CandidatePicker + candidateFilterUi\n(staz, filteri staza i perka resora,\npamte se u pregledacu; REQ-SW-1313, Issue #748)" as CandidateFilter1313
+CabinetUi624 --> CandidateFilter1313
 component "StateTaskOverview (Atlas pokazatelji i precice)" as StateTaskOverview478
 Economy623 --> StateTaskOverview478
 Government624 --> StateTaskOverview478
