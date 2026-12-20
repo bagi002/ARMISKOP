@@ -18924,7 +18924,8 @@
     članica ispred već predatih glasova i pregleda za posmatrača. Registar razdvaja glasanja, rezolucije na
     snazi i arhivu. Dosije prikazuje status, datum, postojeći uslov zaključivanja, rezultat i ovlašćenu radnju
     ili razlog nedostupnosti. Predat glas i ishod se prikazuju na istoj rezoluciji. Depeša nosi ID rezolucije
-    i povratak u izvorni ekran i ladicu. Trezor, Nadzor, Skupština, stari URL-ovi, članstvo, prava, potvrde i
+    i povratak u izvorni ekran i ladicu. Potvrda radnje ili novog poteza zamjenjuje čitanje HUD-a u letu, tako da
+    zakašnjeli odgovor ne može vratiti riješenu depešu (#743). Trezor, Nadzor, Skupština, stari URL-ovi, članstvo, prava, potvrde i
     pravila prebrojavanja zadržavaju postojeće ponašanje.
 
 - id: REQ-SW-1307

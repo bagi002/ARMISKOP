@@ -6025,7 +6025,13 @@ UseShellKeyboard572 --> GameShellUi572
 SimulationSidebar --> GameShellUi572
 PauseMenu572 --> SettingsScreen569
 PauseMenu572 --> MainMenuList569
-UseShellSimulation572 ..> SimulationsApi : fetchSimulationById()
+UseShellSimulation572 ..> SimulationsApi : fetchSimulationById(signal)
+class HudRecordPoller743 <<module>> {
+  +refresh()
+  +accept(snapshot)
+  +stop()
+}
+UseShellSimulation572 --> HudRecordPoller743 : potvrda prekida ranije čitanje HUD-a
 SimulationHomePage ..> TurnControl572 : kontrola poteza je samo u HUD-u
 ' REQ-SW-953: jedan okvir partije
 class TurnControlUi953 <<module>> {
