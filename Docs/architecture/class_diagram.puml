@@ -14620,4 +14620,17 @@ StateBudgetDesk --> BudgetDraft
 StateBudgetDesk --> StateFinancesScope
 StateLedgerDesk --> StateFinancesScope
 
+' REQ-SW-1298: puna radna stranica Odbrane (#633)
+class StateDefenseDesk {
+  +prikaz, izabrana smjernica
+  +nosilac, stanje vojne kase
+  +otvori izvještaj i povratak
+}
+class DefenseDeskUi {
+  +resolveDefenseReturn()
+  +buildDefenseOverview()
+  +resolveLatestDefenseReport()
+}
+StateDefenseDesk --> DefenseDeskUi : prikaz opsega i smjernica
+
 @enduml

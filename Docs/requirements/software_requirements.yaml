@@ -12202,7 +12202,8 @@
     podataka (--gov-color). Logika: governmentCabinetUi.
     Atlas pregled kabineta vodi od pokazatelja do odluka ili sastava
     vlade i premjesta tastaturni fokus na odabranu sekciju. Resor ostaje
-    nemodalna fioka, a greska akcije je vidljiva uz sadrzaj fioke.
+    nemodalna fioka, a greska akcije je vidljiva uz sadrzaj fioke. Ministarstvo odbrane na Komandnom stolu
+    koristi punu radnu stranicu po REQ-SW-1298. Nacrt rekonstrukcije kabineta i dalje se uređuje iz Vlade.
 
 - id: REQ-SW-625
   name: Moja drzava - Narod, Gradovi, Fabrike, Vojska i Odnosi
@@ -18770,3 +18771,19 @@
     dostupnih kredita, obaveza, transakcija i drugih povezanih podataka. Knjiženi zbir kategorije se ne pripisuje
     pojedinačnoj uplati bez njene evidencije. Povratak čuva godinu ili potez, vrstu i izabranu stavku.
     Postojeće adrese, obračun, pravila i prava se zadržavaju.
+
+- id: REQ-SW-1298
+  name: Puna radna stranica Ministarstva odbrane
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #633. Ministarstvo odbrane izabrane države se otvara iz Vlade i Vojske na istoj stranici.
+    Pregled, Mandat, Potrošnja, Izvještaj i Istorija imaju stalne kartice. Prvi prikaz na 1920 × 1080 pri
+    100% pokazuje nosioca ili v.d., status smjernica, stanje namjenske kase Vojska, prvu otvorenu odluku
+    i posljednju zabilježenu izvršenu radnju ili razlog odsustva podataka. Izvještaj po smjernici razdvaja
+    zaključeni potez, plan za sljedeći potez i nedostupne podatke. Izvorne podatke o mandatu, pravila
+    i izvještaje određuju REQ-SW-403 i REQ-SW-409. Postojeća prava vlasnika, uloge premijera i GM-a
+    i prikaz samo za čitanje ostaju u primjeni. Postojeće uređivanje smjernica, imenovanje i odluke
+    ostaju dostupni. Povratak čuva prethodno odredište, filtere i fokus ulaza iz Vlade kada je dostupan.
+    Postojeće adrese vojski i budžeta vojski nastavljaju raditi. Poseban uređivač mandata
+    pokriva #634. Razvojni prekidač na /dev/ui vraća postojeće prikaze.

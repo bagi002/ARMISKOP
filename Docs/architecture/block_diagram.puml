@@ -4195,4 +4195,14 @@ EconomyDesk631 --> LedgerDesk632 : adresa vrste, perioda i stavke
 BudgetDesk632 --> FinanceScope631 : postojeće mutacije i povrat budžeta
 LedgerDesk632 --> FinanceScope631 : knjiženi i procijenjeni iznosi, transakcije
 
+' REQ-SW-1298: puna radna stranica Odbrane (#633)
+component "Odbrana
+(Pregled, Mandat, Potrošnja, Izvještaj, Istorija)" as DefenseDesk633
+component "Vlada i Vojska
+(isti cilj, povratna adresa)" as DefenseEntries633
+component "Mandat, odluke i finansije države
+(postojeći zapisi i ovlašćenja)" as DefenseRecords633
+DefenseEntries633 --> DefenseDesk633 : izabrana država i povratak
+DefenseDesk633 --> DefenseRecords633 : mandate/defense, government, finances
+
 @enduml

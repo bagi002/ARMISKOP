@@ -1,0 +1,70 @@
+import { withReturnPath, RETURN_PARAM } from './cityReturnPath.js';
+
+const DEFENSE_POST = 'defense';
+const DEFENSE_TABS = [
+  { key: 'overview', label: 'Pregled' },
+  { key: 'mandate', label: 'Mandat' },
+  { key: 'spending', label: 'Potrošnja' },
+  { key: 'report', label: 'Izvještaj' },
+  { key: 'history', label: 'Istorija' }
+];
+
+function defenseDeskHref(simulationId, stateId, returnTo, { pick = false } = {}) {
+  const params = new URLSearchParams({ tab: DEFENSE_POST });
+  if (pick) {
+    params.set('defenseView', 'mandate');
+    params.set('candidate', '1');
+  }
+  return withReturnPath(`/simulations/${simulationId}/states/${stateId}?${params}`, returnTo);
+}
+
+function resolveDefenseReturn(params, simulationId, stateId) {
+  const path = params.get(RETURN_PARAM) ?? '';
+  const base = `/simulations/${simulationId}`;
+  if (!path.startsWith(`${base}/`)) return null;
+  const [route, query] = path.slice(base.length).split('?');
+  if (route === `/states/${stateId}`) {
+    const search = new URLSearchParams(query);
+    if (search.get('tab') === 'government') {
+      search.set('focusPost', DEFENSE_POST);
+      return { to: `${base}${route}?${search}`, label: 'Nazad u Vladu' };
+    }
+    if (search.get('tab') === 'armies') return { to: path, label: 'Nazad na budžete vojski' };
+  }
+  if (/^\/(armies|wars|market)(?:\/\d+(?:\/battles\/\d+)?)?\/?$/.test(route)) return { to: path, label: 'Nazad u Vojsku' };
+  return null;
+}
+
+function defenseOriginHref(pathname, search, simulationId) {
+  const parts = pathname?.split('/');
+  return parts?.[1] === 'simulations' && parts[2] === String(simulationId) && ['armies', 'wars', 'market'].includes(parts[3])
+    ? pathname + (search ?? '') : null;
+}
+
+function resolveLatestDefenseReport(options = [], { withActions = false } = {}) {
+  return options.reduce((latest, option) => {
+    const report = option.lastReport;
+    if (!report || (withActions && !report.actions?.length)) return latest;
+    return !latest || report.turnNumber > latest.lastReport.turnNumber ? option : latest;
+  }, null);
+}
+
+function buildDefenseOverview(government, mandate) {
+  const post = government?.posts?.find((entry) => entry.post === DEFENSE_POST);
+  const decisions = (government?.pendingDecisions ?? []).filter(({ post: key }) => key === DEFENSE_POST)
+    .sort((a, b) => a.expiresTurn - b.expiresTurn || a.id - b.id);
+  const latestDecision = (government?.recentDecisions ?? []).filter(({ post: key, status }) => key === DEFENSE_POST && status === 'confirmed')
+    .sort((a, b) => (b.resolvedTurn ?? b.createdTurn) - (a.resolvedTurn ?? a.createdTurn) || b.id - a.id)[0];
+  const active = mandate?.options?.filter(({ enabled }) => enabled).length;
+  return {
+    post,
+    decisions,
+    latestDecision,
+    holder: post?.holder ?? mandate?.holder ?? null,
+    acting: Boolean(mandate?.acting && active),
+    active,
+    latest: resolveLatestDefenseReport(mandate?.options, { withActions: true })
+  };
+}
+
+export { DEFENSE_POST, DEFENSE_TABS, buildDefenseOverview, defenseDeskHref, defenseOriginHref, resolveDefenseReturn, resolveLatestDefenseReport };

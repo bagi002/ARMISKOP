@@ -15,8 +15,7 @@ function premierHint(record) {
 
 // Smjernice i istorija resora (REQ-SW-624; ranije REQ-SW-380): lista smjernica sa stanjem i uredjivacem,
 // dozvola premijeru, v.d. i vremenska linija izmjena i odluka.
-function MandateSection({ simulationId, stateId, post, canEdit, decisions = [], refreshKey, onChanged }) {
-  const mandate = useMandate(simulationId, stateId, post, refreshKey);
+function MandateOptions({ mandate, simulationId, stateId, canEdit, refreshKey, onChanged }) {
   const [expanded, setExpanded] = useState(null);
   const { record } = mandate;
   if (!record) return mandate.error ? <ErrorState message={mandate.error} /> : <LoadingState message="Učitavanje smjernica…" />;
@@ -29,39 +28,50 @@ function MandateSection({ simulationId, stateId, post, canEdit, decisions = [], 
   };
 
   return (
+    <GamePanel className="gov-directives" eyebrow="Smjernice → stanje → izmijeni" title="Kako resor radi sam" chamfered={false}>
+      {record.acting ? <p className="gov-note">Funkcija je prazna: uključene smjernice vodi vršilac dužnosti, bez perka.</p> : null}
+      {record.isMinisterPost ? (
+        <DirectiveSwitch checked={record.premierMayTune} disabled={!canEdit || mandate.busy}
+          onChange={(value) => changed(() => mandate.setPremierMayTune(value))}
+          title="Premijer smije mijenjati" description={premierHint(record)} />
+      ) : null}
+      {record.options.length === 0 ? <p className="so-note">Ova funkcija još nema smjernica.</p> : (
+        <ul className="gov-directive-list">
+          {record.options.map((option) => (
+            <MandateOptionCard key={option.key} option={option} canEdit={canEdit} busy={mandate.busy} expanded={expanded === option.key}
+              onExpand={() => setExpanded((current) => (current === option.key ? null : option.key))}
+              onToggle={(enabled) => changed(() => mandate.toggleOption(option.key, enabled))}>
+              {option.directiveMinistry ? (
+                <MinistryManagementSection simulationId={simulationId} stateId={stateId} ministry={option.directiveMinistry}
+                  canEdit={canEdit} refreshKey={refreshKey} onSaved={directiveSaved} />
+              ) : null}
+              {!option.directiveMinistry && option.paramSpecs?.length ? (
+                <MandateOptionDetails option={option} canEdit={canEdit} busy={mandate.busy}
+                  onSaveParams={(params) => changed(() => mandate.saveParams(option.key, params))} />
+              ) : null}
+            </MandateOptionCard>
+          ))}
+        </ul>
+      )}
+      {mandate.error ? <p className="so-note is-error" role="alert">{mandate.error}</p> : null}
+    </GamePanel>
+  );
+}
+
+function MandateSection({ simulationId, stateId, post, canEdit, decisions = [], refreshKey, onChanged }) {
+  const mandate = useMandate(simulationId, stateId, post, refreshKey);
+  return (
     <>
-      <GamePanel className="gov-directives" eyebrow="Smjernice → stanje → izmijeni" title="Kako resor radi sam" chamfered={false}>
-        {record.acting ? <p className="gov-note">Funkcija je prazna: uključene smjernice vodi vršilac dužnosti, bez perka.</p> : null}
-        {record.isMinisterPost ? (
-          <DirectiveSwitch checked={record.premierMayTune} disabled={!canEdit || mandate.busy}
-            onChange={(value) => changed(() => mandate.setPremierMayTune(value))}
-            title="Premijer smije mijenjati" description={premierHint(record)} />
-        ) : null}
-        {record.options.length === 0 ? <p className="so-note">Ova funkcija još nema smjernica.</p> : (
-          <ul className="gov-directive-list">
-            {record.options.map((option) => (
-              <MandateOptionCard key={option.key} option={option} canEdit={canEdit} busy={mandate.busy} expanded={expanded === option.key}
-                onExpand={() => setExpanded((current) => (current === option.key ? null : option.key))}
-                onToggle={(enabled) => changed(() => mandate.toggleOption(option.key, enabled))}>
-                {option.directiveMinistry ? (
-                  <MinistryManagementSection simulationId={simulationId} stateId={stateId} ministry={option.directiveMinistry}
-                    canEdit={canEdit} refreshKey={refreshKey} onSaved={directiveSaved} />
-                ) : null}
-                {!option.directiveMinistry && option.paramSpecs?.length ? (
-                  <MandateOptionDetails option={option} canEdit={canEdit} busy={mandate.busy}
-                    onSaveParams={(params) => changed(() => mandate.saveParams(option.key, params))} />
-                ) : null}
-              </MandateOptionCard>
-            ))}
-          </ul>
-        )}
-        {mandate.error ? <p className="so-note is-error" role="alert">{mandate.error}</p> : null}
-      </GamePanel>
-      <GamePanel className="gov-history" eyebrow="Istorija resora" title="Vremenska linija" chamfered={false}>
-        <MinistryTimeline changes={record.changes} decisions={decisions} post={post} />
-      </GamePanel>
+      <MandateOptions mandate={mandate} simulationId={simulationId} stateId={stateId} canEdit={canEdit}
+        refreshKey={refreshKey} onChanged={onChanged} />
+      {mandate.record ? (
+        <GamePanel className="gov-history" eyebrow="Istorija resora" title="Vremenska linija" chamfered={false}>
+          <MinistryTimeline changes={mandate.record.changes} decisions={decisions} post={post} />
+        </GamePanel>
+      ) : null}
     </>
   );
 }
 
+export { MandateOptions };
 export default MandateSection;
