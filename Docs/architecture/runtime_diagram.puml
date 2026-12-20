@@ -3374,7 +3374,8 @@ group REQ-SW-543 ai governed badge
   Frontend -> Backend : GET /simulations/:id
   Backend -> Backend : loadFullyAiGovernedByStateId\n(isFullyAiGoverned: sve opcije premijera+ministara)
   Backend -> Frontend : states[].aiGoverned
-  Frontend -> Frontend : SimulationStatesTable badge "AI"
+  Frontend -> Frontend : SimulationStatesTable: GM vidi "Vodi AI" u redu ispod imena (REQ-SW-1317)
+  Frontend -> Frontend : describeStateMeta: konfederacija i broj članica, članica, Tvoja država / igrač, bez oznaka pored imena (Issue #749)
 end
 
 ' REQ-SW-544: raspodjela federalne teritorije van mira

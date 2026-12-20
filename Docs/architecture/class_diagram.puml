@@ -936,8 +936,7 @@ class SimulationStatesTable {
   +renderStateRows()
   +formatRoundedPoints(value)
   +renderMilitaryCategoryColumns()
-  +buildConfederationTagStyleMap(states)
-  +resolveConfederationTagStyle(state)
+  StateNameCell: ime + prigušen red (stateNameMetaUi.describeStateMeta, REQ-SW-1317), bez oznaka pored imena
 }
 
 class SimulationArmiesTable {
@@ -11776,8 +11775,13 @@ class MandateRepository543 {
   +loadFullyAiGovernedByStateId(simulationId)
 }
 class SimulationStatesTable543 <<React>> {
-  state-badge.ai-governed "AI"
+  GM: "Vodi AI" u redu ispod imena (REQ-SW-1317)
 }
+class StateNameMetaUi1317 <<module>> {
+  +countConfederationMembers(states) : Map konfederacija -> broj članica
+  +describeStateMeta(state, {memberCount, isMine, owner, isAi}) : "Konfederacija · N članica" | "Članica: KF" · "Tvoja država" | "Igrač X" | "Vodi AI"
+}
+SimulationStatesTable543 ..> StateNameMetaUi1317 : Issue #749
 MandateRepository543 --> AiGovernancePolicy543
 SimulationStatesTable543 ..> MandateRepository543 : aiGoverned u payloadu simulacije
 
