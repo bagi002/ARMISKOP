@@ -14532,12 +14532,16 @@ class HeadquartersDesk630 <<React>>
 class HeadquartersDecisionQueue630 <<React>>
 class HeadquartersDecisionUi630 <<module>> {
   +buildHeadquartersDecisions(groups, turnNumber, location)
+}
+class HeadquartersReturnUi630 <<module>> {
   +headquartersReturnHref(location, key)
   +resolveHeadquartersReturn(searchParams, simulationId)
 }
 PlayerHeadquarters954 --> HeadquartersDesk630 : aktivan modul headquarters
 HeadquartersDesk630 --> HeadquartersDecisionQueue630
 HeadquartersDesk630 --> StateMiniMap954 : ista mapa i vidljivost
-HeadquartersDecisionQueue630 --> HeadquartersDecisionUi630
+HeadquartersDecisionQueue630 --> HeadquartersReturnUi630 : ključ stavke
+HeadquartersDesk630 --> HeadquartersDecisionUi630 : red po roku
+HeadquartersDecisionUi630 --> HeadquartersReturnUi630 : povratna adresa
 
 @enduml
