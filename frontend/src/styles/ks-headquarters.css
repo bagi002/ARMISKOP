@@ -1,9 +1,10 @@
 /* Središte Komandnog stola (REQ-SW-1293). Samo registar i sažetak pomjeraju svoj sadržaj. */
 .ks-hq {
   display: grid;
-  grid-template: minmax(0, 1fr) minmax(112px, 17%) / minmax(0, 1fr) clamp(320px, 33%, 428px);
+  grid-template: minmax(0, 1fr) clamp(134px, 15vh, 164px) / minmax(0, 1fr) clamp(320px, 33%, 428px);
   gap: 14px;
   padding: 14px 16px;
+  grid-template-areas: "map queue" "chronicle queue";
 }
 .ks-hq :is(.hq-head, .hq-panel-head) { min-width: 0; }
 .ks-hq :is(.hq-panel-head .ui-title, .ks-hq-panel-head h2) {
@@ -28,6 +29,7 @@
 }
 .ks-hq .hq-settlement strong { font: 700 23px/1.1 var(--ks-naslovi); }
 .ks-hq-map {
+  grid-area: map;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   min-width: 0;
@@ -57,7 +59,7 @@
   height: 100%;
   min-height: 0;
   max-height: none;
-  padding: 8px;
+  padding: 0;
   border: 1px solid var(--ks-crna);
   border-radius: var(--ks-oblina);
   background:
@@ -69,6 +71,7 @@
 .ks-hq .hq-map .so-minimap-other { opacity: 0.74; }
 .ks-hq .hq-map-note { margin: 0; }
 .ks-hq-queue {
+  grid-area: queue;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -169,7 +172,7 @@
 .ks-hq .hq-guide .ui-eyebrow { display: none; }
 
 .ks-hq .hq-feed.ui-panel {
-  grid-column: 1 / -1;
+  grid-area: chronicle;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
@@ -179,12 +182,8 @@
   background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha));
   box-shadow: var(--ks-dubina-plocha);
 }
-.ks-hq .hq-feed > .ui-view { min-height: 0; overflow: auto; }
-.ks-hq .hq-feed-list { display: grid; align-self: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
-.ks-hq .hq-feed-list li { min-width: 0; background: var(--ks-udubljeno); }
-.ks-hq .hq-feed-tag { color: var(--ks-tih); }
 @media (min-width: 741px) and (max-height: 690px) {
-  .ks-hq { grid-template-rows: minmax(0, 1fr) 80px; gap: 8px; padding-block: 8px; }
+  .ks-hq { grid-template-rows: minmax(0, 1fr) 116px; gap: 8px; padding-block: 8px; }
   .ks-hq-queue { gap: 4px; padding: 7px 8px 5px; overflow: auto; scrollbar-width: thin; }
   .ks-hq-queue-scroll { flex: none; overflow: visible; }
   .ks-hq-stale { padding-block: 3px; }

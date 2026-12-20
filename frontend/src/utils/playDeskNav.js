@@ -40,6 +40,7 @@ function buildPlayDestinations(simulationId, activeStateId = null, { pathname, s
   const territoryBack = stateBack?.tab !== 'people' ? stateBack?.to : null;
   const state = stateId ? [
     dest('overview', 'Pregled', stateHref(simulationId, stateId, 'overview', from)),
+    dest('people', 'Narod', stateBack?.tab === 'people' ? stateBack.to : stateHref(simulationId, stateId, 'people', from)),
     dest('economy', 'Ekonomija', stateHref(simulationId, stateId, 'economy', from)),
     dest('government', 'Vlada', stateHref(simulationId, stateId, 'government', from)),
     dest('relations', 'Odnosi', stateHref(simulationId, stateId, 'relations', from)),
@@ -70,7 +71,7 @@ function buildPlayDestinations(simulationId, activeStateId = null, { pathname, s
 
 const WORLD_DESTINATIONS = new Set(['states', 'cities', 'universities', 'engineers', 'diplomacy', 'un', 'statistics', 'chronicle']);
 const STATE_DESTINATIONS = new Map([
-  ['economy', 'economy'], ['government', 'government'], ['relations', 'relations'],
+  ['people', 'people'], ['education', 'people'], ['economy', 'economy'], ['government', 'government'], ['relations', 'relations'],
   ['cities', 'territory'], ['factories', 'territory'], ['manage', 'territory']
 ]);
 
@@ -89,6 +90,8 @@ function resolvePlayDeskLocation(pathname, search = '', { ownsState, activeState
   if (segment === 'cities' && ownedId(activeStateId)) {
     const registry = resolveDirectoryReturnPath(params, simulationId, 'cities');
     const originParams = registry ? new URLSearchParams(registry.split('?')[1]) : params;
+    const stateBack = id && resolveStateDeskBackLink(params, simulationId, [activeStateId], id);
+    if (stateBack?.tab === 'people') return { entry: 'state', destinationKey: 'people' };
     const isStateDirectory = id && resolveStateReturnPath(params, simulationId, activeStateId, id);
     if (isStateDirectory || (originParams.get('mine') === '1' && originParams.get('desk') !== 'world')) {
       return { entry: 'state', destinationKey: 'territory' };

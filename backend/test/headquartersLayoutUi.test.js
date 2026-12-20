@@ -5,6 +5,7 @@ import test from 'node:test';
 import { buildOtherStates, buildTaskGroups, countAwaiting, limitTaskRows } from '../../frontend/src/utils/headquartersTasksUi.js';
 import { OPEN_DISPATCH_EVENT, requestOpenDecision } from '../../frontend/src/utils/dispatchUi.js';
 import { OPEN_INBOUND_MAIL_EVENT, requestOpenInboundMail } from '../../frontend/src/utils/inboundMailUi.js';
+import { fitHeadquartersMap, layoutHeadquartersCities } from '../../frontend/src/utils/headquartersMapUi.js';
 import { buildStateMiniMap } from '../../frontend/src/utils/stateMiniMapUi.js';
 import { createTimedRecordCache } from '../../frontend/src/utils/timedRecordCache.js';
 import { resolveTutorialSteps } from '../../frontend/src/tutorial/tutorialSteps.js';
@@ -188,4 +189,20 @@ test('tutorijal: koraci Središta imaju cilj na ekranu svog profila', () => {
   const ids = (profile) => [...new Set(resolveTutorialSteps(profile).map((step) => step.target).filter((target) => target.startsWith('hq')))];
   assert.deepEqual(ids('play'), ['hq', 'hq-hero', 'hq-my-state', 'hq-feed', 'hq-map']);
   assert.deepEqual(ids('full'), ['hq', 'hq-hero', 'hq-tiles', 'hq-feed', 'hq-map']);
+});
+
+test('karta Središta pokazuje samo vidljiva naselja i čuva izabranu državu u širokom kadru', () => {
+  const record = { ...RECORD, cities: [...RECORD.cities, { id: 4, name: 'Vidljivo susjedno naselje', stateId: 9, cell: 2 }] };
+  const focus = buildStateMiniMap(record, { id: 5 }, { wholeMap: true, focused: true });
+  assert.deepEqual(focus.cities.map((city) => city.name), ['Beograd', 'Niš', 'Vidljivo susjedno naselje']);
+  assert.ok(focus.fog);
+  assert.ok(focus.viewBox.width < buildStateMiniMap(record, null, { wholeMap: true, focused: true }).viewBox.width);
+  const wide = fitHeadquartersMap(focus.viewBox, 3);
+  assert.equal(wide.height, focus.viewBox.height);
+  const layout = layoutHeadquartersCities(focus.cities, wide, 0.02);
+  assert.ok(layout.labels.some(({ label }) => label === 'Beograd'));
+  assert.ok(!layout.labels.some(({ label }) => label === 'Vidljivo susjedno naselje'));
+  const close = { ...focus.cities[1], x: focus.cities[0].x + 0.1 };
+  const crowded = layoutHeadquartersCities([focus.cities[0], close], wide, 0.02);
+  assert.deepEqual(crowded.markers.map(({ name }) => name), ['Beograd']);
 });

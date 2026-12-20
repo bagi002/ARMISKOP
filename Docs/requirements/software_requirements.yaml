@@ -18603,12 +18603,17 @@
     Otvaranje dosijea ponude iz registra čuva with, filter, pretragu i sortiranje za povratak.
 
 - id: REQ-SW-1289
-  name: Javna matrica odnosa i važeći sporazumi u Svijetu
+  name: Javna karta i matrica odnosa i važeći sporazumi u Svijetu
   status: In Review
   refines: REQ-043
   description: >
-    Issue #688. Svijet → Odnosi i sporazumi ima matricu odnosa i važeće javne sporazume između stranih
-    država, isključujući države igrača. Pregled je samo za čitanje. Ponude i njihove radnje pripadaju
+    Issue #688 i #709. U Komandnom stolu Svijet → Odnosi i sporazumi počinje kartom odnosa. Odabir
+    strane države na teritoriji ili spisku prikazuje njene javne odnose prema drugim državama. Karta koristi
+    zvanične granice, boju prema znaku odnosa i istaknutu polaznu državu. Spisak navodi tačnu vrijednost,
+    uključuje države bez zasebne teritorije i dostupan je i kada nema mape ili mapa nije učitana.
+    Kartice matrice i važećih javnih sporazuma ostaju dostupne. Izbor ostaje u URL-u i pri povratku iz
+    dosijea. Javna karta, matrica i sporazumi između stranih država isključuju države igrača, osim u GM
+    prikazu prema njegovim postojećim pravima. Pregled je samo za čitanje. Ponude i njihove radnje pripadaju
     Odnosima odgovarajuće države. Stare adrese diplomatske pošte preusmjeravaju na isti predmet kada
     gledalac ima pristup toj državi. Postojeće odredište za povratak iz matrice se zadržava.
 
@@ -18655,7 +18660,7 @@
   description: >
     Issue #629. Igrač u SP-u i običnom MP-u na svakoj stranici vidi Središte, Mapu, Državu, Vojsku i Svijet.
     Partija, izabrana država, potez i Završi potez ili Spreman za potez ostaju na istom mjestu u gornjoj traci.
-    Druga traka nosi odredišta izabranog ulaza: Država ima Pregled, Ekonomiju, Vladu, Odnose i Teritoriju;
+    Druga traka nosi odredišta izabranog ulaza: Država ima Pregled, Narod, Ekonomiju, Vladu, Odnose i Teritoriju;
     Vojska ima Vojske, Ratove i bitke, Nabavku i Odbranu; Svijet ima Države, Gradove, Univerzitete,
     Inženjere, Odnose i sporazume, UN, Statistiku i Hroniku. Stari prikazi se otvaraju iz tih odredišta.
     Moji/Svi, odnosno Moje/Sve, je jasan opseg u registrima gradova, vojski i ratova i ostaje u adresi.
@@ -18663,6 +18668,7 @@
     alate punog profila. Stalni HUD zadržava položaj kontrola, a druga traka se prikazuje ispod njih.
     Pregled i Teritorija prelaze po REQ-SW-1295. Ostali prikazi prelaze po svojim zahtjevima. Povratak u registar
     čuva opseg i tab iz adrese. Stari URL-ovi, prečice 1–9 i M, ciljevi tutorijala i povratak iz podstranica i dalje rade. Mapa starih stavki: Središte i Mapa ostaju ulazi; Moja država je Država → Pregled;
+    Narod je stalna kartica (Issue #710). Stari ?tab=people i ?tab=education otvaraju istu karticu.
     Moji gradovi i Gradovi svoje države su Država → Teritorija, a javni spisak je Svijet → Gradovi;
     Univerziteti i Inženjeri su u Svijetu; Moje vojske, Ratovi i Vojni market su u Vojsci; Odbrana je
     Ministarstvo odbrane izabrane države; Države, Diplomatija, UN, Statistika i Hronika su u Svijetu;
@@ -18674,7 +18680,11 @@
   refines: REQ-002
   description: >
     Issue #630. U SP-u i običnom MP-u Središte prikazuje mapu stvarne partije, desno red odluka i pri dnu sažetak
-    posljednjeg izdanja sa vezom na Hroniku. Mapa čuva boje država, vidljivost i oznake iz REQ-SW-954.
+    posljednjeg izdanja sa vezom na Hroniku. Dorada #707 postavlja izabranu državu u kadar koji se prilagođava
+    proporcijama panela bez deformacije. Prikazuje vidljive djelove okolnih država, granice, okupaciju, rijeke,
+    jezera i čitljive oznake naselja, a magla zaklanja sadržaj izvan vidokruga. Bez teritorije se kadar prilagođava
+    cijeloj mapi uz istu vidljivost. Dugme Mapa otvara puni prikaz. Ispod mape je pregled izdanja Hronike sa
+    istaknutom glavnom viješću, kraćim naslovima i vezom na tačno izdanje.
     Za 1920 × 1080 pri 100% i 1366 × 768 ploča prikazuje prvu odluku, rok, poznatu posljedicu i radnju u prvom
     prikazu. Ostali redovi se pomjeraju unutar ploče. Odgovori su ispred informacija, sa najbližim rokom na vrhu.
     Rok ovog ili sljedećeg poteza dodatno je označen tekstom. Nepoznat rok se navodi kao nenaveden.

@@ -54,7 +54,8 @@ function buildDispatchFeed(edition, limit = 6) {
   return stories.slice(0, limit).map((story, index) => ({
     key: story.key ?? `story-${index}`,
     category: story.category ?? 'politics',
-    title: story.title ?? ''
+    title: story.title ?? '',
+    body: story.body ?? ''
   }));
 }
 
