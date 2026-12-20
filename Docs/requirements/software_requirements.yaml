@@ -19206,3 +19206,20 @@
     u Komandnom stolu i u običnom prikazu, pa igrač ne mora da se vraća na Pregled da vidi koliko slobodnih
     radnika može da popuni nova radna mjesta. Bez podatka prikazuje 0, ne NaN.
 
+- id: REQ-SW-1325
+  name: Budžeti vojski u Odbrani na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #798. Dopuna REQ-SW-1320 i REQ-SW-1298. Kartica Odbrana → Budžeti vojski više ne prikazuje stari
+    ArmyBudgetsPanel (DashCard, StatTile, kartice vojski), nego raspored Raspodjele iz Ekonomije po
+    Docs/stil/komandni-sto.md. Lijeva ploča: naslov "Raspodjela kase Vojska" sa stanjem kase, neraspoređenim
+    dijelom i obavezama vojski po potezu, nalaz (vojske u minusu ili "Nijedna vojska nije u minusu"), tabela
+    vojski i reda Neraspoređeno sa kolonama Važi sada, Nacrt, Razlika, Stanje, Obaveze / potez i Pokrivenost,
+    status nacrta (zbir, najviše 100%) i u dnu Jednako svima, Poništi nacrt i Sačuvaj procente kao jedina
+    glavna radnja. Desna ploča je dosije izabranog reda: stanje, pokrivenost, obaveze po vrsti, raspoloživo
+    za kupovinu, potrošeno prošli potez, udio Važi sada / Nacrt, Otvori vojsku, Prenesi novac i pravila.
+    Prenos je u dijalogu sa izabranom vojskom kao ciljem. Tuđa država je samo pregled, bez nacrta i radnji.
+    Mirovna misija UN i jedinice kod saveznika prelaze na zasebnu karticu "Izvan države", koja postoji samo
+    kada država njima upravlja. Svi podaci i radnje starog panela ostaju dostupni.
+

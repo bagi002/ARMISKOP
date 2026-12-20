@@ -72,3 +72,36 @@
   .ks-defense-overview, .ks-defense-report { grid-template: auto auto / minmax(0, 1fr); overflow: auto; }
   .ks-defense-report-pair { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Odbrana → Budžeti vojski i Izvan države (REQ-SW-1325, #798). Raspored je isti kao Raspodjela u Ekonomiji. */
+.ks-defense-budgets { min-height: 0; }
+.ks-defense-budgets .ks-finance-notice.ks-tone-warn { color: var(--ks-paznja); border-color: currentColor; }
+.ks-defense-budget-table td:last-child { white-space: nowrap; }
+.ks-defense-budget-balance {
+  display: block;
+  margin: 4px 0 2px;
+  font: 700 30px/1.1 var(--ks-naslovi);
+  font-variant-numeric: tabular-nums;
+}
+.ks-defense-budget-rules { margin-top: 12px; color: var(--ks-tih); }
+.ks-defense-budget-rules summary { cursor: pointer; color: var(--ks-tekst); font-weight: 600; }
+.ks-defense-budget-rules ul { margin: 6px 0 0; padding-left: 18px; }
+.ks-defense-budget-rules li + li { margin-top: 4px; }
+
+.ks-defense-abroad {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-content: start;
+  gap: 12px;
+}
+.ks-defense-abroad .dash-card {
+  padding: 11px 13px;
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-defense-abroad .dash-card-head h2 { color: var(--ks-tekst); font: 700 25px/1.1 var(--ks-naslovi); text-transform: none; letter-spacing: 0; }
+.ks-defense-abroad .dash-card-meta { color: var(--ks-tih); font-size: 14px; font-family: inherit; text-transform: none; letter-spacing: 0; }
+.ks-defense-abroad :is(.ui-muted, .so-note) { color: var(--ks-tih); font-size: 15px; }
+.ks-defense-abroad .so-note.is-error { color: var(--ks-los); }

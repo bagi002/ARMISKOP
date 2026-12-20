@@ -43,7 +43,7 @@ function renderContent(sectionKey, props) {
     case 'economy': return <StateEconomyTab simulationId={simulationId} stateId={stateId} finances={finances} desk={props.economyDesk} state={state} simulation={record.simulation} />;
     case 'defense':
       return (
-        <StateDefenseDesk simulationId={simulationId} stateId={stateId} finances={finances} budgetExtras={!state.isUnEntity && state.canManage ? (
+        <StateDefenseDesk simulationId={simulationId} stateId={stateId} finances={finances} abroad={!state.isUnEntity && state.canManage ? (
           <>
             <PeacekeepingContributeCard simulationId={simulationId} stateId={state.id} armies={armies} canManage={state.canManage} onDone={manage.onRefresh} />
             <AlliedDeploymentsCard simulationId={simulationId} stateId={state.id} onDone={manage.onRefresh} />

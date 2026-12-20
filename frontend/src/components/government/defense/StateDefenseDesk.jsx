@@ -11,7 +11,7 @@ import DefenseMandate from './DefenseMandate';
 import MinistryTimeline from '../mandate/MinistryTimeline';
 import { DefenseOverview, DefenseSpending } from './DefenseOverview';
 import DefenseReport from './DefenseReport';
-import ArmyBudgetsPanel from '../../state/armyBudget/ArmyBudgetsPanel';
+import DefenseArmyBudgets from './DefenseArmyBudgets';
 
 function DefenseHeadline({ overview, mandate, finances, back }) {
   const pot = finances.record?.budgets?.categories?.find(({ key }) => key === 'military');
@@ -33,8 +33,8 @@ function DefenseHeadline({ overview, mandate, finances, back }) {
   );
 }
 
-// budgetExtras: mirovne snage i slanje jedinica savezniku sa stare kartice Vojska (REQ-SW-1320).
-function StateDefenseDesk({ simulationId, stateId, finances, budgetExtras = null }) {
+// abroad: mirovne snage i slanje jedinica savezniku sa stare kartice Vojska (REQ-SW-1320, REQ-SW-1325).
+function StateDefenseDesk({ simulationId, stateId, finances, abroad = null }) {
   const [params, setParams] = useSearchParams();
   const groupId = useId();
   const [drafts, setDrafts] = useState({});
@@ -47,7 +47,8 @@ function StateDefenseDesk({ simulationId, stateId, finances, budgetExtras = null
   const mandate = useMandate(simulationId, stateId, DEFENSE_POST, defenseHolder);
   const overview = buildDefenseOverview(government.record, mandate.record);
   const options = mandate.record?.options ?? [];
-  const tab = DEFENSE_TABS.find(({ key }) => key === params.get('defenseView'))?.key ?? 'overview';
+  const tabs = abroad ? DEFENSE_TABS : DEFENSE_TABS.filter(({ key }) => key !== 'abroad');
+  const tab = tabs.find(({ key }) => key === params.get('defenseView'))?.key ?? 'overview';
   const option = options.find(({ key }) => key === params.get('directive')) ?? resolveLatestDefenseReport(options) ?? options[0];
   const back = resolveDefenseReturn(params, simulationId, stateId);
   const context = { overview, simulationId, stateId, canEdit };
@@ -90,12 +91,10 @@ function StateDefenseDesk({ simulationId, stateId, finances, budgetExtras = null
       panel = <DefenseSpending finances={finances} simulationId={simulationId} stateId={stateId} onReport={openReport} onBudgets={() => openTab('budgets')} />;
       break;
     case 'budgets':
-      panel = (
-        <section className="ks-plate ks-scroll ks-defense-work ks-defense-budgets" aria-label="Budžeti vojski">
-          <ArmyBudgetsPanel simulationId={simulationId} stateId={Number(stateId)} />
-          {budgetExtras}
-        </section>
-      );
+      panel = <DefenseArmyBudgets simulationId={simulationId} stateId={stateId} />;
+      break;
+    case 'abroad':
+      panel = <section className="ks-plate ks-scroll ks-defense-work ks-defense-abroad" aria-label="Jedinice izvan države">{abroad}</section>;
       break;
     case 'report':
       panel = (
@@ -119,9 +118,9 @@ function StateDefenseDesk({ simulationId, stateId, finances, budgetExtras = null
   return (
     <div className="ks-defense">
       <DefenseHeadline overview={overview} mandate={mandate} finances={finances} back={back} />
-      <div className="ks-defense-nav"><GameTabs groupId={groupId} tabs={DEFENSE_TABS} activeKey={tab} onChange={openTab} label="Ministarstvo odbrane" /></div>
+      <div className="ks-defense-nav"><GameTabs groupId={groupId} tabs={tabs} activeKey={tab} onChange={openTab} label="Ministarstvo odbrane" /></div>
       {mandate.error && (tab !== 'mandate' || !mandate.record) ? <ErrorState compact title="Smjernice nisu dostupne" message={mandate.error} onRetry={mandate.reload} /> : null}
-      <GameTabPanels groupId={groupId} tabs={DEFENSE_TABS} activeKey={tab} className="ks-defense-content">
+      <GameTabPanels groupId={groupId} tabs={tabs} activeKey={tab} className="ks-defense-content">
         {tab === 'report' && !mandate.record && !mandate.error ? <LoadingState message="Učitavanje izvještaja…" /> : panel}
       </GameTabPanels>
     </div>
