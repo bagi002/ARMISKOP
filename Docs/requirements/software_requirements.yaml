@@ -18674,7 +18674,11 @@
   refines: REQ-002
   description: >
     Issue #630. U SP-u i običnom MP-u Središte prikazuje mapu stvarne partije, desno red odluka i pri dnu sažetak
-    posljednjeg izdanja sa vezom na Hroniku. Mapa čuva boje država, vidljivost i oznake iz REQ-SW-954.
+    posljednjeg izdanja sa vezom na Hroniku. Dorada #707 postavlja izabranu državu u kadar koji se prilagođava
+    proporcijama panela bez deformacije. Prikazuje vidljive djelove okolnih država, granice, okupaciju, rijeke,
+    jezera i čitljive oznake naselja, a magla zaklanja sadržaj izvan vidokruga. Bez teritorije se kadar prilagođava
+    cijeloj mapi uz istu vidljivost. Dugme Mapa otvara puni prikaz. Ispod mape je pregled izdanja Hronike sa
+    istaknutom glavnom viješću, kraćim naslovima i vezom na tačno izdanje.
     Za 1920 × 1080 pri 100% i 1366 × 768 ploča prikazuje prvu odluku, rok, poznatu posljedicu i radnju u prvom
     prikazu. Ostali redovi se pomjeraju unutar ploče. Odgovori su ispred informacija, sa najbližim rokom na vrhu.
     Rok ovog ili sljedećeg poteza dodatno je označen tekstom. Nepoznat rok se navodi kao nenaveden.

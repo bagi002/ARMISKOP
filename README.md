@@ -89,7 +89,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Sunarodnici, Konfederacija, Ambasade i Arhiva imaju zasebne radne prikaze (REQ-SW-1288). U Samostalnoj i običnoj
   Mrežnoj igri je glavni meni na svakoj stranici u gornjoj traci: Središte, Mapa, Država, Vojska i Svijet, a druga
   traka nosi odredišta izabranog ulaza (REQ-SW-1292). Stari prikazi se i dalje otvaraju iz tih odredišta. Posmatrač bez države dobija objašnjenje pod Državom i puni registar pod Vojskom. GM zadržava
-  lijevi meni. Središte u SP-u i običnom MP-u koristi mapu partije, odluke po roku i sažetak Hronike.
+  lijevi meni. Središte u SP-u i običnom MP-u prikazuje kadar izabrane države i vidljivo susjedstvo,
+  red odluka po roku i novinski pregled posljednjeg izdanja Hronike.
   Iz pregovora se vraća na izabranu odluku, a pri prekidu veze označava posljednje dostupne podatke (REQ-SW-1293). Stil važi samo unutar
   `data-ui-style="komanda"` (`ks-*.css`, `components/komanda/`). Na `/dev/ui` (samo razvojni režim) su sva stanja komponenti i dugme koje
   pojedini ekran vraća na postojeći prikaz. U Odnosima su glasovi, raspodjela i odredbe raspuštanja u izvještaju.

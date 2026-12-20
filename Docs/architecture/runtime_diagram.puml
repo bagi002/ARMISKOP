@@ -7055,7 +7055,12 @@ participant "Dosije predmeta" as Detail630
 Player630 -> Home630 : ulaz u partiju
 Home630 -> Data630 : zadaci, mapa i posljednje izdanje
 Data630 --> Home630 : rokovi i poznati podaci
-Home630 --> Player630 : mapa, odluke po roku, vijesti
+Home630 -> Home630 : okvir izabrane države u proporcijama panela, vidljiva naselja i hidrogeografija (#707)
+Home630 --> Player630 : mapa, odluke po roku, naslovna vijest i kraći naslovi
+opt pregled posljednjeg izdanja
+  Player630 -> Home630 : Otvori hroniku
+  Home630 --> Player630 : konkretno izdanje po broju poteza
+end
 Player630 -> Home630 : otvori tačan predmet
 Home630 -> Detail630 : postojeći dosije s povratom na red
 Player630 -> Detail630 : Nazad u Središte

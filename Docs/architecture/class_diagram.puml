@@ -14545,7 +14545,17 @@ class HeadquartersReturnUi630 <<module>> {
 }
 PlayerHeadquarters954 --> HeadquartersDesk630 : aktivan modul headquarters
 HeadquartersDesk630 --> HeadquartersDecisionQueue630
-HeadquartersDesk630 --> StateMiniMap954 : ista mapa i vidljivost
+class HeadquartersMap707 <<React>>
+class HeadquartersEdition707 <<React>>
+class HeadquartersMapUi707 <<module>> {
+  +fitHeadquartersMap(bounds, aspect)
+  +layoutHeadquartersCities(cities, frame, units)
+  +waterPaths(map)
+}
+HeadquartersDesk630 --> HeadquartersMap707 : kadar izabrane države
+HeadquartersMap707 --> HeadquartersMapUi707 : proporcije prikaza i oznake
+HeadquartersMap707 --> StateMiniMap954 : rijeke i jezera ispod magle
+HeadquartersDesk630 --> HeadquartersEdition707 : pregled konkretnog izdanja
 HeadquartersDecisionQueue630 --> HeadquartersReturnUi630 : ključ stavke
 HeadquartersDesk630 --> HeadquartersDecisionUi630 : red po roku
 HeadquartersDecisionUi630 --> HeadquartersReturnUi630 : povratna adresa

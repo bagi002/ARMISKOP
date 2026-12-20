@@ -9,9 +9,10 @@ const CATEGORY_LABELS = { war: 'Rat', economy: 'Ekonomija', industry: 'Industrij
 
 // "Od proslog poteza" (REQ-SW-584, REQ-SW-954): naslovi posljednjeg izdanja hronike sa njegovim datumom i potezom;
 // "Otvori hroniku" otvara bas to izdanje (REQ-SW-1081).
-function DispatchFeed({ chronicle, simulationId, limit = 4 }) {
+function DispatchFeed({ chronicle, simulationId, limit = 4, featured = false }) {
   const { edition, isLoading, error, reload } = chronicle;
   const feed = buildDispatchFeed(edition, limit);
+  const [lead, ...other] = feed;
   const date = edition ? `${resolveCurrentMonthName(edition.month)} ${edition.year} · potez ${edition.turnNumber}` : null;
   return (
     <GamePanel className="hq-feed" data-tour={TOUR.hqFeed}>
@@ -19,7 +20,25 @@ function DispatchFeed({ chronicle, simulationId, limit = 4 }) {
       <ViewState isLoading={isLoading} error={error} hasData={edition !== undefined} isEmpty={!feed.length} onRetry={reload}
         errorTitle="Vijesti nisu učitane" loadingMessage="Učitavanje vijesti…"
         empty={{ title: 'Još nema vijesti', message: 'Vijesti stižu poslije prvog obračunatog poteza.' }}>
-        {() => (
+        {() => featured ? (
+          <div className="hq-edition">
+            <article className="hq-edition-lead">
+              <span className="hq-feed-tag">{CATEGORY_LABELS[lead.category] ?? lead.category}</span>
+              <h3>{lead.title}</h3>
+              {lead.body ? <p>{lead.body}</p> : null}
+            </article>
+            {other.length ? (
+              <ul className="hq-edition-other" aria-label="Ostale vijesti">
+                {other.map((entry) => (
+                  <li key={entry.key}>
+                    <span className="hq-feed-tag">{CATEGORY_LABELS[entry.category] ?? entry.category}</span>
+                    <span>{entry.title}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : (
           <ul className="hq-feed-list">
             {feed.map((entry) => (
               <li key={entry.key}>

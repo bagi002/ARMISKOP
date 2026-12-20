@@ -25,7 +25,8 @@ const pending = Array.from({ length: 26 }, (_, index) => ({
   id: index + 101, stateId: 5, stateName: states[0].name, summary: `Odluka ${index + 1}`, expiresTurn: 10 + index, kind: 'exile_unit_formation'
 }));
 pending.push({ id: 222, stateId: 5, stateName: states[0].name, summary: 'Preporuka KF za budžet', expiresTurn: 8, kind: 'confederation_budget_request' });
-const edition = { turnNumber: 7, month: 4, year: 1960, lead: { category: 'war', title: 'Vijest od posljednjeg poteza' } };
+const edition = { turnNumber: 7, month: 4, year: 1960, lead: { category: 'war', title: 'Vijest od posljednjeg poteza', body: 'Na granici je potpisan sporazum.' },
+  stories: [{ category: 'economy', title: 'Nova fabrika u gradu' }] };
 const map = {
   map: { cols: 4, rows: 2, landCells: [0, 1, 2, 3, 4, 5, 6, 7], holders: [5, 5, 5, 9, 5, 9, 9, 9],
     officials: [5, 5, 5, 9, 5, 9, 9, 9], anchors: {} },
@@ -110,6 +111,8 @@ test('SP otvara tačne pregovore iz prve odluke i vraća izbor, dug red i fokus'
   assert.match(find(container, '.ks-hq-queue-scroll').textContent, /Odluka 26/);
   assert.match(find(container, '[data-hq-row="decisions-222"]').textContent, /Informacija/);
   assert.ok(find(container, '.so-minimap-fog'));
+  assert.match(find(container, '.hq-edition-lead').textContent, /Vijest od posljednjeg potezaNa granici je potpisan sporazum/);
+  assert.match(find(container, '.hq-edition-other').textContent, /Nova fabrika u gradu/);
   assert.equal(findButton(container, 'Otvori hroniku').getAttribute('href'), PATH + '/chronicle?turn=7');
   const open = findButton(lead, 'Otvori pregovore');
   await click(open);
@@ -151,4 +154,28 @@ test('MP zadržava podatke pri prekidu, potvrđuje i povlači spremnost te vrać
   assert.ok(!container.querySelector('.ks-hq'));
   assert.ok(find(container, '.hq-tasks'));
   assert.ok(findButton(container, 'Otvori hroniku'));
+});
+
+test('kadar Središta prati širinu panela uz isti centar teritorije', async (t) => {
+  const previous = globalThis.ResizeObserver;
+  let measure;
+  globalThis.ResizeObserver = class ResizeObserver {
+    constructor(onResize) { measure = onResize; }
+    observe() {}
+    disconnect() {}
+  };
+  t.after(() => {
+    if (previous) globalThis.ResizeObserver = previous;
+    else delete globalThis.ResizeObserver;
+  });
+  const view = await openHeadquarters(t, { mode: 'single_player', status: status(), summary: {} });
+  const svg = find(view.container, '.so-minimap');
+  const readBox = () => svg.getAttribute('viewBox').split(' ').map(Number);
+  const [x, , width] = readBox();
+  await React.act(async () => measure([{ contentRect: { width: 1350, height: 500 } }]));
+  const [fittedX, , fittedWidth, fittedHeight] = readBox();
+  assert.ok(Math.abs(fittedWidth / fittedHeight - 2.7) < 1e-6);
+  assert.ok(Math.abs(x + width / 2 - fittedX - fittedWidth / 2) < 1e-6);
+  assert.ok(fittedWidth > width);
+  assert.ok(find(svg, '.hq-map-capital'));
 });
