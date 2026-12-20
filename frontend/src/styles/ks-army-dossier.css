@@ -50,7 +50,12 @@
 .ks-army-inventory .army-tree-row { border-radius: 0; }
 .ks-army-inventory .army-tree-row.is-selected { box-shadow: inset 3px 0 var(--ks-akcija); }
 .ks-army-inventory .army-tree-tools button { border-radius: var(--ks-oblina); }
-.ks-army-detail .ks-army-inventory-record { padding: 8px; gap: 8px; background: var(--ks-plocha); }
+.ks-army-detail .ks-army-inventory-record {
+  padding: 8px;
+  gap: 8px;
+  background: var(--ks-plocha);
+  animation: none;
+}
 .ks-army-inventory-record .army-node-head {
   gap: 8px;
   padding: 8px;

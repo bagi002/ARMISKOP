@@ -37,7 +37,7 @@ function ArmyNodeDetailPanel({ desk, openFormation, commandCenter, groupNameById
       : `U čvoru „${resolveArmyGroupDisplayName(selectedNode)}“ trenutno nema raspoređenog naoružanja.`;
 
   return (
-    <GamePanel main className={desk ? 'armyv3-detail-card ks-army-inventory-record' : 'armyv3-detail-card'}>
+    <GamePanel main={!desk} className={desk ? 'armyv3-detail-card ks-army-inventory-record' : 'armyv3-detail-card'}>
       <ArmyNodeHeader
         desk={desk}
         openFormation={openFormation}
