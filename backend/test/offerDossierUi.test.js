@@ -107,16 +107,51 @@ test('iz registra se otvara isti dosije i zadržava izabrana država, pretraga i
 test('odabrana poruka po povratku ostaje u adresi i kada igrač odabere drugu poruku', async (t) => {
   const Queue = load('components/headquarters/InboundMailQueue.jsx').default;
   const items = ['Prva', 'Druga'].map((title, index) => ({
-    id: `offer-${index + 1}`, title, type: 'treaty_offer', offerId: index + 1, toStateId: 1, deadlineTurn: 11
+    id: `offer-${index + 1}`, title, type: 'treaty_offer', offerId: index + 1, toStateId: 1,
+    fromName: `Pošiljalac ${index + 1}`, toName: 'Primalac', deadlineTurn: 11, summary: `Sažetak ponude ${index + 1}`
   }));
   const view = await mount(h(Queue, { simulationId: 1, summary: { incomingMail: items }, turnNumber: 10 }),
     { path: '/simulations/1?posta=offer-1' });
   t.after(view.unmount);
-  await click(findButton(document.body, 'Druga'));
+  const first = findButton(document.body, 'Prva');
+  const second = findButton(document.body, 'Druga');
+  assert.equal(first.getAttribute('aria-current'), 'true');
+  assert.match(document.body.textContent, /Sažetak ponude 1/);
+  assert.equal(document.body.textContent.match(/Pošiljalac 1/g)?.length, 1);
+  await click(second);
+  assert.equal(first.hasAttribute('aria-current'), false);
+  assert.equal(second.getAttribute('aria-current'), 'true');
+  assert.match(document.body.textContent, /Sažetak ponude 2/);
+  assert.doesNotMatch(document.body.textContent, /Sažetak ponude 1/);
   assert.equal(view.location.search, '?posta=offer-2');
   const link = findButton(document.body, 'Otvori dosije');
   const params = new URLSearchParams(link.getAttribute('href').split('?')[1]);
   assert.equal(params.get('ministryFrom'), '/simulations/1?posta=offer-2');
+});
+
+test('pošta dijeli stil reda s Pregovorima i prati povratak na postojeći prikaz', async (t) => {
+  const Queue = load('components/headquarters/InboundMailQueue.jsx').default;
+  const { setModuleView, CLASSIC_VIEW, KOMANDA_VIEW } = load('utils/uiModules.js');
+  const item = {
+    id: 'unification-4', title: 'Ujedinjenje', type: 'unification', unificationId: 4, toStateId: 1,
+    fromName: 'Država 2', toName: 'Država 1', deadlineTurn: 12, summary: 'Država 2 nudi ujedinjenje sa Država 1'
+  };
+  t.after(() => setModuleView('relations', KOMANDA_VIEW));
+
+  for (const [style, expected] of [[KOMANDA_VIEW, 'komanda'], [CLASSIC_VIEW, null]]) {
+    setModuleView('relations', style);
+    const view = await mount(h(Queue, { simulationId: 1, summary: { incomingMail: [item] }, turnNumber: 10 }),
+      { path: '/simulations/1?posta=unification-4' });
+    try {
+      const modal = document.body.querySelector('.ui-modal-backdrop');
+      assert.equal(modal.getAttribute('data-ui-style'), expected);
+      assert.equal(Boolean(modal.querySelector('.ks-talk-rows')), style === KOMANDA_VIEW);
+      assert.match(modal.textContent, /Država koja se pripaja prestaje da postoji/);
+      assert.doesNotMatch(modal.textContent, /nudi ujedinjenje sa/);
+    } finally {
+      await view.unmount();
+    }
+  }
 });
 
 test('potvrđeno ujedinjenje zadržava isti predmet i povratak u poštu na državi nasljednici', async (t) => {

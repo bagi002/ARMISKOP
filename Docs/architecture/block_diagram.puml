@@ -4114,7 +4114,7 @@ WorldDiplomacy688 --> PublicDiplomacy688 : države, odnosi i važeći sporazumi
 WorldDiplomacy688 ..> Talks626 : stari URL ponude, uz pravo pristupa
 
 ' REQ-SW-1291: isti dosije ponude i povratak (#628)
-component "Pošta na Središtu" as Mail628
+component "Pošta na Središtu\n(red, izbor i sažetak)" as Mail628
 component "Dosije ponude u Pregovorima" as OfferDossier628
 Mail628 --> OfferDossier628 : isti predmet i povratak na izabranu poruku
 Talks626 --> OfferDossier628 : uslovi, posljedice, ovlašćenja i potvrda
