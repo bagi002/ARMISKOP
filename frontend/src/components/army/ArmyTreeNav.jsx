@@ -7,13 +7,14 @@ import { GameButton } from '../ui';
 
 // Leva kolona pod-kartice Naoruzanje: pretraga, "+ Nova" i stablo grupa/jedinica sa izborom cvora;
 // redovi su ciljevi za prevlacenje naoruzanja iz tabele (REQ-SW-271, REQ-SW-484).
-function ArmyTreeNav({ commandCenter, stackDrag = null, onCreateNode }) {
+function ArmyTreeNav({ commandCenter, stackDrag = null, onCreateNode, desk }) {
   const { expandAll, collapseAll, index, matchedGroupIds, rootNode, selectNode, selectedNode, selectedNodeId, setStructureSearchTerm, structureSearchTerm } = commandCenter;
   const isRootSelected = selectedNodeId === ARMY_ROOT_NODE_ID;
   const createsChild = !selectedNode.isArmyRoot && selectedNode.type === 'holding' && selectedNode.canAddChild !== false;
 
   return (
     <aside className={`army-tree${stackDrag?.isDragging ? ' is-stack-dragging' : ''}`} aria-label="Struktura vojske">
+      {desk ? <h2>Jedinice i grupe</h2> : null}
       <div className="army-tree-top">
         <input
           type="search"

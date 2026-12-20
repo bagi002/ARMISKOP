@@ -7261,6 +7261,19 @@ else tuđa vidljiva vojska
   Registry637 --> Player637 : samo pregled reda
 end
 
+newpage Pregled i naoružanje vojske (#794, REQ-SW-1302)
+actor "Igrač" as Player794
+participant "Pregled vojske" as Overview794
+participant "Inventar" as Inventory794
+participant "Dosije tipa ili postojeća radnja" as Action794
+Overview794 --> Player794 : pokazatelji, upozorenja, manjak i registar kategorija
+Player794 -> Overview794 : bira jedinicu ili kategoriju
+Overview794 -> Inventory794 : view=weapons, node ili cat
+Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike
+Inventory794 --> Player794 : kolone i redovi izabranog čvora
+Player794 -> Inventory794 : bira red, akciju ili cilj premještanja
+Inventory794 -> Action794 : postojeća radnja sa izabranim tipom
+
 newpage Ratovi, bitke i pregovori (#642, REQ-SW-1303)
 actor "Igrač" as Player642
 participant "Registar" as WarRegister642

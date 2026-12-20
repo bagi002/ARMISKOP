@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { filterStacksBySearchTerm, resolveCategoryTotals, sortStacks } from '../utils/armyWeaponStackPresentationUi';
 import { groupStacksByCategory } from '../utils/armyWeaponTreeUi';
+import { resolveCategoryParam } from '../utils/armyPageViewsUi';
 
 const ALL_CATEGORIES = 'all';
 const DEFAULT_SORT_CONFIG = { direction: 'desc', key: 'totalPoints' };
@@ -18,7 +19,7 @@ function resolveActiveCategory(requestedCategory, options) {
   return strongest ? strongest.label : ALL_CATEGORIES;
 }
 
-function useArmyStackTableView(detailStacks, resetKey, requestedCategory) {
+function useArmyStackTableView(detailStacks, resetKey, requestedCategory, desk) {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortConfig, setSortConfig] = useState(DEFAULT_SORT_CONFIG);
 
@@ -27,7 +28,8 @@ function useArmyStackTableView(detailStacks, resetKey, requestedCategory) {
   }, [resetKey]);
 
   const categoryOptions = useMemo(() => resolveCategoryOptions(detailStacks), [detailStacks]);
-  const activeCategory = resolveActiveCategory(requestedCategory, categoryOptions);
+  const validCategory = resolveCategoryParam(requestedCategory);
+  const activeCategory = desk && validCategory !== ALL_CATEGORIES ? validCategory : resolveActiveCategory(requestedCategory, categoryOptions);
 
   const visibleStacks = useMemo(() => {
     const searchedStacks = filterStacksBySearchTerm(detailStacks, searchTerm);
@@ -57,6 +59,7 @@ function useArmyStackTableView(detailStacks, resetKey, requestedCategory) {
     searchTerm,
     setSearchTerm,
     sortConfig,
+    resetSort: () => setSortConfig(DEFAULT_SORT_CONFIG),
     toggleSort,
     totalStackCount: detailStacks.length,
     visibleStackCount: visibleStacks.length

@@ -9,10 +9,11 @@ import ArmyUnitsCard from './ArmyUnitsCard';
 import ArmyUnitShortageCard from './ArmyUnitShortageCard';
 import ArmyAttentionCard from './ArmyAttentionCard';
 import ArmyVitals from './ArmyVitals';
+import ArmyOverviewDesk from './ArmyOverviewDesk';
 import { buildUnitShortage } from '../../utils/armyUnitShortageUi';
 
 // Pod-kartica "Pregled": pokazatelji (REQ-SW-482), kategorije, spremnost, jedinice i nabavke (REQ-SW-271).
-function ArmyOverviewView({ army, simulation, commandCenter, armyContracts, incomingByNode, onOpenView, isSaving, onModernize, onRetire }) {
+function ArmyOverviewView({ desk, army, simulation, commandCenter, armyContracts, incomingByNode, onOpenView, isSaving, onModernize, onRetire }) {
   const categories = useMemo(() => buildCategorySummary(army, incomingByNode.get(ARMY_ROOT_NODE_ID)), [army, incomingByNode]);
   const units = useMemo(() => buildUnitRanking(commandCenter.index), [commandCenter.index]);
   const shortage = useMemo(() => buildUnitShortage(army, incomingByNode.get(ARMY_ROOT_NODE_ID)), [army, incomingByNode]);
@@ -21,9 +22,13 @@ function ArmyOverviewView({ army, simulation, commandCenter, armyContracts, inco
   const openCategory = (label) => onOpenView('weapons', { cat: label, node: ARMY_ROOT_NODE_ID });
   const openUnit = (unitId) => onOpenView('weapons', { node: unitId });
 
+  if (desk) {
+    return <ArmyOverviewDesk {...{ army, simulation, commandCenter, armyContracts, categories, units, shortage, unitCount, onOpenView, isSaving, onModernize, onRetire }}
+      onOpenUnit={openUnit} onOpenCategory={openCategory} />;
+  }
   return (
     <div className="army-overview">
-      <ArmyVitals army={army} commandCenter={commandCenter} incoming={incomingByNode.get(ARMY_ROOT_NODE_ID)} onOpenView={onOpenView} />
+      <ArmyVitals army={army} commandCenter={commandCenter} categories={categories} onOpenView={onOpenView} />
       <ArmyAttentionCard army={army} currentYear={simulation?.currentYear ?? simulation?.startYear} onOpenView={onOpenView}
         isSaving={isSaving} onModernize={onModernize} onRetire={onRetire} />
       <ArmyCategoryCards categories={categories} onOpenCategory={openCategory} />

@@ -18897,6 +18897,11 @@
     čvor nije dostupan. Raspored i inventar dijele putanju izabrane jedinice, a prikaz se može proširiti
     za širok dijagram. Važeći čvor, filter inventara i put povratka ostaju pri prelasku kartica.
     Stari URL-ovi, odabir s mape, dozvole i radnje zadržavaju ponašanje po REQ-SW-493 i REQ-SW-957.
+    Issue #794. Pregled stavlja pokazatelje, potrebne odluke i manjak uz registar naoružanja po kategorijama,
+    sa direktnim otvaranjem inventara izabranog čvora ili kategorije. Spremnost, sastav, troškovi i nabavke
+    ostaju u pregledu. Inventar prikazuje registar čvorova, traku kategorija i pretragu, sa sažetim kolonama
+    i preklopnikom za pune karakteristike. Formacija i popuna dostupne su iz zaglavlja istog čvora.
+    Izbor, sortiranje, premještanje, akcije iz reda i bočni dosije zadržavaju postojeći tok.
 
 - id: REQ-SW-1303
   name: Ratovi, bitke, mirovni pregovori i arhiva na Komandnom stolu
