@@ -1,4 +1,5 @@
 import { formatRoundedCurrency, formatRoundedNumber } from './displayNumber.js';
+import { formatCompactMoney, formatGdpShare } from './militarySpendingUi.js';
 
 // Dodatni pokazatelji drzave (REQ-SW-510) i grupe pokazatelja za Pregled i grafikon drzava.
 const METRIC_GROUPS = [
@@ -10,6 +11,9 @@ const METRIC_GROUPS = [
 
 const formatPercentValue = (value) => `${(Math.round(Number(value) * 10) / 10).toLocaleString('sr-RS')}%`;
 const LATER_NOTE = ' Potezi prije uvođenja ovog pokazatelja nemaju vrijednost.';
+// Izdvajanja za vojsku (REQ-SW-1294): svaki potez nosi zbir svojih posljednjih 12 mjeseci.
+const SPENDING_NOTE = 'Vojni rashodi su nabavka, kupovina i modernizacija naoružanja, održavanje, plate vojnika i vazduhoplovne baze. '
+  + 'Potez bez punih 12 mjeseci evidencije prihoda i rashoda nema vrijednost.';
 
 const EXTRA_STATE_METRICS = [
   {
@@ -68,6 +72,22 @@ const EXTRA_STATE_METRICS = [
     unit: 'vojnika',
     format: (value) => formatRoundedNumber(value),
     note: `Vojnici u jedinicama svih vojski države (čovjek sa puškom), i u rezervnom sastavu.${LATER_NOTE}`
+  },
+  {
+    key: 'militaryGdpShare',
+    group: 'military',
+    label: 'Izdvajanja za vojsku (% BDP-a)',
+    unit: '% BDP-a',
+    format: formatGdpShare,
+    note: `Izdvajanja za vojsku u 12 mjeseci do kraja poteza podijeljena BDP-om (bruto prihodom) države u istih 12 mjeseci. ${SPENDING_NOTE}`
+  },
+  {
+    key: 'militarySpendingYear',
+    group: 'military',
+    label: 'Izdvajanja za vojsku (12 mjeseci)',
+    unit: 'EUR za 12 mjeseci',
+    format: formatCompactMoney,
+    note: `Zbir vojnih rashoda u 12 mjeseci do kraja poteza. ${SPENDING_NOTE}`
   }
 ];
 

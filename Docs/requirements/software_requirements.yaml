@@ -18085,6 +18085,8 @@
     simulation_state_turn_stats prije poteza u toku), pa se godina prikazuje tek kada se njen posljednji
     potez obračuna i simulacija pređe u sljedeću godinu. U prvoj godini partije pregleda nema
     (hasData = false) i prikazuje se prazno stanje sa objašnjenjem.
+    Zamijenjeno REQ-SW-1294: izdvajanja su pokazatelji grupe Vojska u statistici država, sa istorijom. Umjesto
+    kalendarske godine svaki zatvoreni potez nosi zbir svojih posljednjih 12 mjeseci.
 
 - id: REQ-SW-1101
   name: Izdvajanja za vojsku — iznos i procenat BDP-a
@@ -18108,6 +18110,8 @@
     isPartial }] }. Zbir računa čist model militarySpendingYearModel (buildMilitarySpendingYear), vojne
     rashode po državi i potezu čita simulationMilitarySpendingRepository, a spaja ih
     militarySpendingStatisticsService; nova tabela nije potrebna.
+    Zamijenjeno REQ-SW-1294: izdvajanja su pokazatelji grupe Vojska u statistici država, sa istorijom. Polje
+    militarySpending više ne postoji; vrijednosti su u tačkama serije države.
 
 - id: REQ-SW-1103
   name: Izdvajanja za vojsku — panel u Pregledu statistike (Atlas)
@@ -18120,6 +18124,8 @@
     podrazumijevano sortiranje po % BDP-a opadajuće, sortiranje klikom na zaglavlje. Panel ne zavisi od
     izabranog perioda. Napomena objašnjava šta ulazi u vojne rashode i BDP, a zvjezdica označava
     nepotpunu evidenciju; koriste se isključivo --ui-* tokeni.
+    Zamijenjeno REQ-SW-1294: izdvajanja su pokazatelji grupe Vojska u statistici država, sa istorijom. Panel
+    StatisticsMilitarySpendingPanel je uklonjen sa Pregleda.
 
 - id: REQ-SW-1104
   name: Izdvajanja za vojsku — format iznosa
@@ -18517,6 +18523,8 @@
     Vojske, pa se pregled nalazi bez skrolovanja ispod rang liste. Period se
     na toj kartici ne prikazuje, jer pregled ne zavisi od izabranog perioda.
     Na Pregledu isti panel ostaje, odmah ispod "Ko vodi".
+    Zamijenjeno REQ-SW-1294: izdvajanja su pokazatelji grupe Vojska u statistici država, sa istorijom. Kartica
+    Izdvajanja je uklonjena; ?tab=military otvara karticu Države sa udjelom u BDP-u.
 
 - id: REQ-SW-1283
   name: Pravila stila Komandni sto i postepeni prelazak ekrana
@@ -18682,3 +18690,21 @@
     Pri gubitku veze ili neuspjelom osvježavanju prikazuje se posljednji poznati sadržaj uz oznaku zastarjelosti.
     Komanda poteza i MP spremnost ostaju u HUD-u po REQ-SW-953. Sačuvani GM i razvojni povratak na postojeći prikaz
     zadržavaju raniji raspored i postojeće ulaze.
+
+- id: REQ-SW-1294
+  name: Izdvajanja za vojsku u statistici država sa istorijom
+  status: In Review
+  refines: REQ-003
+  description: >
+    Izdvajanja za vojsku nisu posebna kartica, nego dva pokazatelja grupe "Vojska" u običnoj statistici
+    država: "Izdvajanja za vojsku (% BDP-a)" (militaryGdpShare) i "Izdvajanja za vojsku (12 mjeseci)"
+    (militarySpendingYear, prikaz u mil./mlrd. EUR). Svaki zatvoreni potez nosi zbir posljednjih 12 mjeseci
+    zaključno sa njim (4 poteza od po 3 mjeseca): iznos je zbir rashoda grupe "Vojska" (REQ-SW-262), a
+    procenat je iznos podijeljen zbirom bruto prihoda (BDP) istih poteza. Najnovija vrijednost je uvijek
+    posljednjih 12 mjeseci, a grafikon, tabela po potezima i period na kartici Države daju istoriju. Potez bez
+    punog prozora (početak partije, potezi prije knjige rashoda, potez bez prihoda) nema vrijednost; bez
+    prihoda procenat nema vrijednost. GET /simulations/:id/statistics vraća vrijednosti u tačkama serije
+    države (militarySpendingSeriesModel.buildMilitarySpendingByTurn, militarySpendingStatisticsService);
+    posebno polje militarySpending se ne vraća. Pokazatelji ulaze u "Ko vodi", rang listu Pregleda i
+    grafikon Države kao ostali; magla i skrivene vlade u egzilu važe kao za ostatak statistike. Stara
+    adresa ?tab=military otvara karticu Države sa udjelom u BDP-u i zadržava period.
