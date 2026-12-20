@@ -166,6 +166,12 @@ Na Raspodjeli su važeće stanje i nacrt u susjednim kolonama. Sačuvaj i Prenes
 Izdvojena kasa objašnjava ograničenje i pokazuje stanje poslije obračuna. Knjiga ima stalni izbor vrste i perioda,
 registar stavki i desnu ploču s iznosom i povezanim podacima. Iz povezanog prikaza igrač se vraća na istu stavku.
 
+### Ministarstvo odbrane
+
+Nosilac, status mandata i kasa Vojska ostaju u zaglavlju iznad odredišta. Pregled počinje otvorenom odlukom i
+zadnjim izvještajem. Izvještaj ima izbor smjernice i odvojene ploče za potvrđenu radnju i plan sljedećeg poteza.
+Prazan resor prikazuje v.d. kada su smjernice uključene. I Vojska i Vlada vode u isti prikaz uz povratak.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).

@@ -7136,4 +7136,19 @@ Economy632 --> Player632 : knjiženo, procjena i povezani podatak
 Player632 -> Economy632 : povratak iz povezanog prikaza
 Economy632 --> Player632 : ista vrsta, period i stavka
 
+newpage Puna radna stranica Odbrane (#633, REQ-SW-1298)
+actor "Igrač" as Player633
+participant "Vlada ili Vojska" as Entry633
+participant "Odbrana" as Defense633
+participant "Postojeći API države" as Api633
+Player633 -> Entry633 : otvori Ministarstvo odbrane
+Entry633 -> Defense633 : ista adresa resora i povratni kontekst
+Defense633 -> Api633 : nosilac, smjernice, odluke i vojna kasa
+Api633 --> Defense633 : stanje, plan i izvještaji
+Defense633 --> Player633 : pregled, novac i odluke
+Player633 -> Defense633 : otvori izvještaj
+Defense633 --> Player633 : izvršeno, planirano ili nedostupan podatak
+Player633 -> Defense633 : povratak
+Defense633 -> Entry633 : prethodno odredište, filteri i ulaz
+
 @enduml

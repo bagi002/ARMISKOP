@@ -110,8 +110,8 @@ function GameShell({ simulationId, children, overlay }) {
     : {};
   const deskDestinations = deskEntry ? buildPlayDestinations(simulationId, activeState?.id, { pathname, search })[deskEntry] : [];
   const deskNote = resolvePlayDeskNote(deskEntry, activeState?.id);
-  const stateTab = play && stateDesk && deskEntry === 'state' && pathname.startsWith(`/simulations/${simulationId}/states/`)
-    ? new URLSearchParams(search).get('tab') : undefined;
+  const stateTab = play && ((stateDesk && deskEntry === 'state') || deskDestinationKey === 'defense')
+    && pathname.startsWith(`/simulations/${simulationId}/states/`) ? new URLSearchParams(search).get('tab') : undefined;
   useShellKeyboard(simulationId, {
     isPaused: isPaused || tutorial.isActive,
     onPause: openPause,

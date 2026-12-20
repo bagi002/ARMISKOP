@@ -1,6 +1,8 @@
 import StateArmyPanel from '../StateArmyPanel';
 import StateUprisingPanel from '../StateUprisingPanel';
 import StateGuerrillaPanel from '../StateGuerrillaPanel';
+import StateDefenseDesk from '../government/defense/StateDefenseDesk';
+import { GameButton } from '../ui';
 import StateGovernmentTab from '../government/StateGovernmentTab';
 import StateRelationsTab from '../diplomacy/StateRelationsTab';
 import ConfederationDissolutionCard from '../confederation/ConfederationDissolutionCard';
@@ -39,6 +41,7 @@ function renderContent(sectionKey, props) {
         </>
       );
     case 'economy': return <StateEconomyTab simulationId={simulationId} stateId={stateId} finances={finances} desk={props.economyDesk} state={state} simulation={record.simulation} />;
+    case 'defense': return <StateDefenseDesk simulationId={simulationId} stateId={stateId} finances={finances} />;
     case 'government': return <StateGovernmentTab simulationId={simulationId} stateId={stateId} />;
     case 'people': return <StatePeopleTab simulationId={simulationId} record={record} statistics={statistics} />;
     case 'cities': return <StateCitiesTab simulationId={simulationId} record={record} manage={manage} />;
@@ -46,12 +49,15 @@ function renderContent(sectionKey, props) {
     case 'manage': return props.canManage ? <StateManageTab simulationId={simulationId} record={record} {...manage} /> : null;
     case 'armies':
       return (
-        <StateArmyPanel simulationId={simulationId} stateId={stateId} armies={armies} armyCategories={armyCategories} armyPoints={armyPoints}
-          armySoldiers={armySoldiers} armyFormationSoldiers={armyFormationSoldiers} showState={showMembers} showBudgets={!state.isUnEntity}>
-          {!state.isUnEntity && state.canManage ? <PeacekeepingContributeCard simulationId={simulationId} stateId={state.id}
-            armies={armies} canManage={state.canManage} onDone={manage.onRefresh} /> : null}
-          {!state.isUnEntity && state.canManage ? <AlliedDeploymentsCard simulationId={simulationId} stateId={state.id} onDone={manage.onRefresh} /> : null}
-        </StateArmyPanel>
+        <>
+          {props.defenseLink ? <GameButton size="small" to={props.defenseLink}>Otvori Ministarstvo odbrane</GameButton> : null}
+          <StateArmyPanel simulationId={simulationId} stateId={stateId} armies={armies} armyCategories={armyCategories} armyPoints={armyPoints}
+            armySoldiers={armySoldiers} armyFormationSoldiers={armyFormationSoldiers} showState={showMembers} showBudgets={!state.isUnEntity}>
+            {!state.isUnEntity && state.canManage ? <PeacekeepingContributeCard simulationId={simulationId} stateId={state.id}
+              armies={armies} canManage={state.canManage} onDone={manage.onRefresh} /> : null}
+            {!state.isUnEntity && state.canManage ? <AlliedDeploymentsCard simulationId={simulationId} stateId={state.id} onDone={manage.onRefresh} /> : null}
+          </StateArmyPanel>
+        </>
       );
     case 'relations':
       return (
