@@ -1418,36 +1418,150 @@
       "yu": 2,
       "ost": 1
     },
-    "Prijepolje": {
-      "srb": 66,
-      "mus": 25,
-      "cg": 1,
-      "yu": 1,
-      "ost": 7
+    "Ptuj": {
+      "slo": 98,
+      "hr": 2
     },
-    "Priboj": {
-      "srb": 70,
-      "mus": 26,
+    "Cakovec": {
+      "hr": 98,
+      "srb": 1,
+      "slo": 1
+    },
+    "Djakovo": {
+      "hr": 85,
+      "srb": 7,
+      "ost": 5,
+      "mad": 3
+    },
+    "Virovitica": {
+      "hr": 86,
+      "srb": 13,
+      "mad": 1
+    },
+    "Koprivnica": {
+      "hr": 95,
+      "srb": 4,
+      "slo": 1
+    },
+    "Cazin": {
+      "mus": 86,
+      "srb": 7,
+      "yu": 6,
+      "hr": 1
+    },
+    "Lukavac": {
+      "yu": 32,
+      "srb": 30,
+      "mus": 29,
+      "hr": 9
+    },
+    "Visoko": {
+      "mus": 68,
+      "srb": 24,
+      "hr": 6,
+      "yu": 2
+    },
+    "Loznica": {
+      "srb": 100
+    },
+    "Pozarevac": {
+      "srb": 96,
+      "hr": 1,
+      "slo": 1,
       "cg": 1,
+      "ost": 1
+    },
+    "Krusevac": {
+      "srb": 99,
+      "cg": 1
+    },
+    "Svetozarevo": {
+      "srb": 100
+    },
+    "Prokuplje": {
+      "srb": 98,
+      "mus": 1,
+      "cg": 1
+    },
+    "Bor": {
+      "srb": 93,
+      "ost": 2,
+      "hr": 1,
+      "mus": 1,
+      "slo": 1,
+      "mak": 1,
+      "alb": 1
+    },
+    "Paracin": {
+      "srb": 100
+    },
+    "Prijepolje": {
+      "srb": 67,
+      "mus": 25,
+      "ost": 6,
+      "cg": 1,
+      "yu": 1
+    },
+    "Kocani": {
+      "mak": 94,
+      "ost": 4,
+      "mus": 1,
+      "rom": 1
+    },
+    "Kavadarci": {
+      "mak": 95,
+      "ost": 3,
+      "srb": 2
+    },
+    "Pernik": {
+      "bug": 97,
       "ost": 3
     },
-    "Nova Varos": {
-      "srb": 96,
-      "mus": 2,
+    "Jambol": {
+      "bug": 92,
+      "tur": 4,
+      "rom": 2,
       "ost": 2
     },
-    "Sjenica": {
-      "srb": 47,
-      "mus": 47,
-      "yu": 2,
-      "cg": 1,
+    "Pazardzik": {
+      "bug": 88,
+      "tur": 6,
+      "rom": 4,
+      "ost": 2
+    },
+    "Gabrovo": {
+      "bug": 98,
+      "ost": 2
+    },
+    "Katerini": {
+      "gr": 96,
+      "ost": 4
+    },
+    "Veria": {
+      "gr": 97,
       "ost": 3
     },
-    "Tutin": {
-      "mus": 69,
-      "srb": 15,
-      "yu": 2,
-      "ost": 14
+    "Halkida": {
+      "gr": 99,
+      "ost": 1
+    },
+    "Braila": {
+      "rum": 96,
+      "jev": 1,
+      "ost": 3
+    },
+    "Buzau": {
+      "rum": 98,
+      "ost": 2
+    },
+    "Botosani": {
+      "rum": 94,
+      "jev": 4,
+      "ost": 2
+    },
+    "Piatra Neamt": {
+      "rum": 97,
+      "ost": 3
     }
   },
   "populations": {
@@ -1662,10 +1776,34 @@
     "Salgotarjan": 40000,
     "Nevesinje": 20287,
     "Konjic": 38333,
+    "Ptuj": 63731,
+    "Cakovec": 47696,
+    "Djakovo": 41912,
+    "Virovitica": 31597,
+    "Koprivnica": 29573,
+    "Cazin": 34672,
+    "Lukavac": 34151,
+    "Visoko": 29518,
+    "Loznica": 67531,
+    "Pozarevac": 66047,
+    "Krusevac": 62241,
+    "Svetozarevo": 52942,
+    "Prokuplje": 49988,
+    "Bor": 45987,
+    "Paracin": 44738,
     "Prijepolje": 38925,
-    "Priboj": 26147,
-    "Nova Varos": 24770,
-    "Sjenica": 36950,
-    "Tutin": 29959
+    "Kocani": 28400,
+    "Kavadarci": 22913,
+    "Pernik": 190000,
+    "Jambol": 110000,
+    "Pazardzik": 160000,
+    "Gabrovo": 155000,
+    "Katerini": 70000,
+    "Veria": 65000,
+    "Halkida": 65000,
+    "Braila": 290000,
+    "Buzau": 240000,
+    "Botosani": 200000,
+    "Piatra Neamt": 210000
   }
 }

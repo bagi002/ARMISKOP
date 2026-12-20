@@ -149,14 +149,14 @@ test('Balkan 1950: popisne težine raspoređuju istu populaciju i dodaju Nevesin
     stateControl: { s0: 0 }
   });
   const cities = await all('SELECT state_id, name, map_cell, population FROM simulation_cities WHERE simulation_id = ?;', [simulation.id]);
-  assert.equal(cities.length, 216);
+  assert.equal(cities.length, 240);
   for (const member of federation.memberStates) {
     const state = simulation.states.find(({ name }) => name === member.name);
     const total = cities.filter(({ state_id }) => state_id === state.id).reduce((sum, city) => sum + city.population, 0);
     assert.equal(total, member.territoryKm2 * 3, member.name);
   }
   const bosniaState = simulation.states.find(({ name }) => name === bosnia.name);
-  for (const [name, weight, population] of [['Nevesinje', 20287, 2430], ['Konjic', 38333, 4592]]) {
+  for (const [name, weight, population] of [['Nevesinje', 20287, 2258], ['Konjic', 38333, 4266]]) {
     const city = cities.find((entry) => entry.name === name);
     assert.equal(template.scenario.cities[name].population, weight, name);
     assert.equal(city.state_id, bosniaState.id, name);
@@ -165,8 +165,7 @@ test('Balkan 1950: popisne težine raspoređuju istu populaciju i dodaju Nevesin
   }
   const serbiaState = simulation.states.find(({ name }) => name === serbia.name);
   for (const [name, weight, population] of [
-    ['Prijepolje', 38925, 3552], ['Priboj', 26147, 2386], ['Nova Varos', 24770, 2260],
-    ['Sjenica', 36950, 3372], ['Tutin', 29959, 2734]
+    ['Prijepolje', 38925, 3245], ['Krusevac', 62241, 5189], ['Loznica', 67531, 5630]
   ]) {
     const city = cities.find((entry) => entry.name === name);
     assert.equal(template.scenario.cities[name].population, weight, name);
@@ -174,5 +173,6 @@ test('Balkan 1950: popisne težine raspoređuju istu populaciju i dodaju Nevesin
     assert.equal(owners.get(city.map_cell), serbiaHolder, name);
     assert.equal(city.population, population, name);
   }
-  assert.equal(cities.find(({ name }) => name === 'Banja Luka').population, 9092);
+  assert.equal(cities.some(({ name }) => name === 'Priboj' || name === 'Sjenica' || name === 'Tutin'), false);
+  assert.equal(cities.find(({ name }) => name === 'Banja Luka').population, 8447);
 });
