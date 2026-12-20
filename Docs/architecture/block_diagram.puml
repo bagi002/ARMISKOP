@@ -2235,9 +2235,9 @@ component "State Cities Directory\n(filteri i pretraga u URL-u, CityReturnProvid
 component "City Header\n(Drzava/Konfederacija -> povratna adresa; REQ-SW-511)" as CityHeader511
 CitiesDirectory511 --> CityReturn511
 CityHeader511 --> CityReturn511
-component "Imenik univerziteta\n(useUniversityLinks: otvoriv dosije ili Samo pregled; REQ-SW-1194)" as UniLinks1194
+component "Imenik univerziteta\n(useUniversityLinks: otvoriv dosije ili red bez linka; REQ-SW-1194;\nbez oznake pored imena, REQ-SW-1315)" as UniLinks1194
 UniLinks1194 --> CityReturn511 : ?from= imenik sa filterima
-component "Registar gradova\n(useCityLink: ownsCityState, grad clanice ?payer=confederation; REQ-SW-1221)" as CityLinks1221
+component "Registar gradova\n(useCityLink: ownsCityState, grad clanice ?payer=confederation; REQ-SW-1221;\npored imena samo znak glavnog grada, REQ-SW-1316)" as CityLinks1221
 CityLinks1221 --> CityReturn511 : ?from= registar sa filterima
 
 ' REQ-SW-512: trziste inzenjera i vlada na nivou konfederacije
@@ -3951,6 +3951,8 @@ component "ChronicleOutsideFilterNote\n(izdanje van filtera, prvi rezultat; REQ-
 ChronicleAtlas1081 --> ChronicleFilter1196 : isOutsideFilter / isArchiveRefreshing
 component "StatisticsStatesPanel\n(pokazatelj i država iz adrese ?metric=, ?state=; REQ-SW-1195, #568)" as StatsStatesAddress1195
 StatsAtlas1080 --> StatsStatesAddress1195 : kartica Države, link reproducira izbor
+component "StatisticsCategoriesPanel\n(vojska države po kategorijama na svojoj kartici,\n?tab=categories&state=; REQ-SW-1314, #757)" as StatsCategories1314
+StatsAtlas1080 --> StatsCategories1314 : kartica Vojska po kategorijama
 
 ' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
 package "Editor mapa u Atlasu (#487)" {
@@ -4127,7 +4129,8 @@ RelationsTabs626 --> WorkPanels626
 ' REQ-SW-1289: javni pregled diplomatije (#688)
 component "Svijet / Odnosi i sporazumi" as WorldDiplomacy688
 component "GET /diplomacy?view=public" as PublicDiplomacy688
-component "Karta javnih odnosa" as WorldRelations709
+component "Karta javnih odnosa
+(izbor i fokus prate granice država, #754)" as WorldRelations709
 WorldDiplomacy688 --> PublicDiplomacy688 : države, odnosi i važeći sporazumi
 WorldDiplomacy688 --> WorldRelations709 : javni odnosi svih država i izbor iz HUD-a ili adrese (#714)
 WorldRelations709 --> MapPreview954 : zvanične granice postojeće mape (#709)
@@ -4235,8 +4238,8 @@ component "Radna mapa
 component "Postojeći CanvasMapFrame
 (vidljivost, kamera i odabir)" as MapCanvas636
 MapDesk636 --> MapCanvas636 : sloj, vidljivi predmet i fokus
-component "Koordinate pokazivača na platnu (#745)" as MapPointer745
-MapCanvas636 --> MapPointer745 : klik, povlačenje, okvir i točkić
+component "Geometrija platna i gustina rastera (#745, #764)" as MapPointer745
+MapCanvas636 --> MapPointer745 : pokazivač u logičkim pikselima, raster u fizičkim
 MapDesk636 --> StateSection621 : dosije i povratna adresa
 
 ' REQ-SW-1302: registar i detalj vojske (#637)
@@ -4272,6 +4275,8 @@ component "Radni prikaz UN-a (#643, REQ-SW-1306)" as UnDesk643
 component "Registar i dosije rezolucije" as UnDossier643
 component "Depeše otvorenih glasanja" as UnDispatch643
 UnDesk643 --> UnDossier643
+component "Pregled UN-a (#755)" as UnOverview755
+UnDesk643 --> UnOverview755 : stalne prečice, red odluka i stanje organizacije
 UnDispatch643 --> UnDossier643 : ID rezolucije i povratna adresa
 UnDossier643 --> UnReadRepository : postojeći status i rezultat
 component "Očitavanje stanja HUD-a (#743)" as HudSnapshot743

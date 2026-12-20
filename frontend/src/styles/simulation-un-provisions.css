@@ -13,10 +13,10 @@
   display: grid;
   align-content: start;
   gap: 0.4rem;
-  border: 1px solid rgb(var(--un-line-rgb) / 0.32);
-  border-top: 3px solid rgb(var(--un-accent-rgb) / 0.6);
+  border: 1px solid color-mix(in srgb, var(--un-line-color) 32%, transparent);
+  border-top: 3px solid color-mix(in srgb, var(--un-accent-color) 60%, transparent);
   border-radius: 0.55rem;
-  background: rgb(var(--un-surface-rgb) / 0.45);
+  background: color-mix(in srgb, var(--un-surface-color) 45%, transparent);
   padding: 0.55rem 0.65rem;
 }
 
@@ -47,7 +47,7 @@
 }
 
 .un-palette-item {
-  border: 1px dashed rgb(var(--un-line-rgb) / 0.6);
+  border: 1px dashed color-mix(in srgb, var(--un-line-color) 60%, transparent);
   border-radius: 999px;
   background: transparent;
   color: var(--ui-ink);
@@ -60,7 +60,7 @@
 
 .un-palette-item:hover:not(:disabled) {
   border-style: solid;
-  background: rgb(var(--un-accent-deep-rgb) / 0.3);
+  background: color-mix(in srgb, var(--un-accent-deep-color) 30%, transparent);
 }
 
 .un-palette-item:disabled {
@@ -76,10 +76,10 @@
 .un-provision-card {
   display: grid;
   gap: 0.55rem;
-  border: 1px solid rgb(var(--un-line-rgb) / 0.38);
-  border-left: 4px solid rgb(var(--un-accent-rgb) / 0.7);
+  border: 1px solid color-mix(in srgb, var(--un-line-color) 38%, transparent);
+  border-left: 4px solid color-mix(in srgb, var(--un-accent-color) 70%, transparent);
   border-radius: 0 0.6rem 0.6rem 0;
-  background: rgb(var(--un-surface-rgb) / 0.55);
+  background: color-mix(in srgb, var(--un-surface-color) 55%, transparent);
   padding: 0.65rem 0.75rem;
 }
 
@@ -111,7 +111,7 @@
 
 .un-provision-badge {
   border-radius: 999px;
-  background: rgb(var(--un-accent-deep-rgb) / 0.3);
+  background: color-mix(in srgb, var(--un-accent-deep-color) 30%, transparent);
   color: var(--ui-ink);
   padding: 0.08rem 0.5rem;
   font-size: 0.68rem;

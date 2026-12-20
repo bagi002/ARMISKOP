@@ -52,7 +52,7 @@ test('tabela: link samo za svoj grad i grad članice konfederacije koju igrač v
     `/simulations/4/cities/30?payer=confederation&${FROM}`,
     `/simulations/4/cities/30?tab=universities&university=3&payer=confederation&${FROM}`
   ]);
-  assert.equal(container.textContent.split('Samo pregled').length - 1, 1);
+  assert.doesNotMatch(container.textContent, /Samo pregled/, 'pored imena nema oznake pristupa (Issue #751)');
 });
 
 test('kartice: tuđi univerzitet je informativan, bez linka', async (t) => {
@@ -61,8 +61,7 @@ test('kartice: tuđi univerzitet je informativan, bez linka', async (t) => {
     `/simulations/4/cities/10?tab=universities&university=1&${FROM}`,
     `/simulations/4/cities/30?tab=universities&university=3&payer=confederation&${FROM}`
   ]);
-  const items = container.querySelectorAll('li').map((item) => item.textContent.includes('Samo pregled'));
-  assert.deepEqual(items, [false, true, false]);
+  assert.doesNotMatch(container.textContent, /Samo pregled/, 'pored imena nema oznake pristupa (Issue #751)');
 });
 
 test('zaglavlje grada na svakoj kartici vraća na isti filtrirani imenik', () => {

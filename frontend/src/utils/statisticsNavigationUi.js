@@ -2,7 +2,8 @@ import { PERIODS, topIds } from './statisticsOverviewUi.js';
 import { STATE_METRICS } from './statisticsUi.js';
 
 // Adresa stranice Statistika (REQ-SW-500, REQ-SW-1080): kartica, period, država i pokazatelj.
-const STATISTICS_TABS = Object.freeze(['overview', 'states', 'armies']);
+// categories: vojska jedne države po kategorijama (REQ-SW-1314), odvojena od poređenja država.
+const STATISTICS_TABS = Object.freeze(['overview', 'states', 'categories', 'armies']);
 const DEFAULT_PERIOD = 'all';
 const DEFAULT_METRIC = 'armyPoints';
 // Stara kartica Izdvajanja (Issue #662) je pokazatelj na kartici Države (REQ-SW-1294); sačuvane adrese i dalje rade.

@@ -4,7 +4,7 @@ import test from 'node:test';
 import { React, holdFetch, loadFrontendModule, mount } from './frontendDomHarness.js';
 
 // REQ-SW-1221 (Issue #594): registar gradova otvara isto što i server: svoj grad i grad članice konfederacije koju
-// igrač vodi (kao grad konfederacije, ?payer=confederation); ostali gradovi su "Samo pregled".
+// igrač vodi (kao grad konfederacije, ?payer=confederation); ostali gradovi su red bez linka.
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
 const SimulationCitiesTable = load('components/SimulationCitiesTable.jsx').default;
 const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
@@ -26,7 +26,7 @@ const SIMULATION = {
   ]
 };
 
-test('registar gradova: link za svoj grad i grad članice moje konfederacije, ostalo Samo pregled', async (t) => {
+test('registar gradova: link za svoj grad i grad članice moje konfederacije, ostali gradovi bez linka', async (t) => {
   writeSeat(4, 7);
   const answer = holdFetch();
   const table = React.createElement(SimulationCitiesTable, { simulationId: '4', cities: CITIES, showState: false });
@@ -39,5 +39,33 @@ test('registar gradova: link za svoj grad i grad članice moje konfederacije, os
   await answer('GET', '/simulations/4', { data: SIMULATION });
   const links = view.container.querySelectorAll('a').map((link) => link.getAttribute('href')).filter((href) => href.includes('/cities/'));
   assert.deepEqual(links.sort(), [`/simulations/4/cities/1?${FROM}`, `/simulations/4/cities/3?payer=confederation&${FROM}`]);
-  assert.equal(view.container.textContent.split('Samo pregled').length - 1, 1);
+  assert.doesNotMatch(view.container.textContent, /Samo pregled/, 'pored imena grada nema oznake pristupa (Issue #750)');
+});
+
+test('pored imena grada je samo znak glavnog grada; okupacija i fabrike koje padaju su u svojim kolonama (Issue #750)', async (t) => {
+  writeSeat(4, 7);
+  const answer = holdFetch();
+  const cities = [
+    { ...city(1, 'Prijestonica', 1), isCapital: true, factoryCount: 2, factoryLevelTotal: 3, decliningFactoryCount: 1 },
+    { ...city(3, 'Zauzet', 3), isOccupied: true, occupiedFromStateName: 'Grčka', projectedTaxIncome: 1000 }
+  ];
+  const table = React.createElement(SimulationCitiesTable, { simulationId: '4', cities, showState: false });
+  const view = await mount(React.createElement(MultiplayerProvider, { simulationId: '4' },
+    React.createElement(CityReturnProvider, { returnTo: REGISTRY }, table)), { path: REGISTRY });
+  t.after(async () => {
+    await view.unmount();
+    writeSeat(4, null);
+  });
+  await answer('GET', '/simulations/4', { data: SIMULATION });
+  const names = view.container.querySelectorAll('.dossier-cell-name');
+  assert.equal(names.flatMap((cell) => cell.querySelectorAll('.ui-chip')).length, 0, 'pored imena nema oznaka');
+  const marks = view.container.querySelectorAll('.city-capital-mark');
+  assert.equal(marks.length, 1);
+  assert.equal(marks[0].getAttribute('aria-label'), 'Glavni grad');
+  const rows = view.container.querySelectorAll('tr').filter((row) => row.querySelector('.dossier-cell-name'));
+  const capitalRow = rows.find((row) => row.textContent.includes('Prijestonica'));
+  const occupiedRow = rows.find((row) => row.textContent.includes('Zauzet'));
+  assert.match(capitalRow.textContent, /1 pada/);
+  assert.match(occupiedRow.textContent, /Okupiran/);
+  assert.doesNotMatch(occupiedRow.querySelector('.dossier-cell-name').textContent, /Okupiran/);
 });
