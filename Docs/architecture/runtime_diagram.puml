@@ -7009,6 +7009,7 @@ opt karta odnosa (#709)
   Public688 --> World688 : zvanične granice
   Viewer688 -> World688 : izbor države na karti ili spisku
   World688 --> Viewer688 : izbor iz adrese ili HUD-a, skala odnosa i tačne vrijednosti
+  World688 --> Viewer688 : izabrana granica i fokus tastature prate oblik države (#754)
 end
 opt ranija adresa matrice (#714)
   World688 --> Viewer688 : karta sa istim izborom

@@ -18650,7 +18650,8 @@
     adresi nije izabrana država, prvo se prikazuje država iz HUD-a kad je dostupna. Karta koristi zvanične
     granice, zasebnu boju polazne države i skalu od -100 do +100. Negativne vrijednosti prelaze u izraženiju
     crvenu, pozitivne u izraženiju zelenu, a nula je neutralna. Spisak uz kartu navodi tačnu vrijednost
-    i zadržava države bez zasebne teritorije. Spisak je dostupan kad nema mape ili ona nije učitana.
+    i zadržava države bez zasebne teritorije. Izbor mišem ističe granicu države bojom izbora, a fokus
+    tastature prati oblik države (#754). Spisak je dostupan kad nema mape ili ona nije učitana.
     Stara adresa matrice otvara kartu sa istim izborom. Povratak iz dosijea zadržava državu. Važeći javni
     sporazumi između drugih država imaju zasebnu karticu, uz postojeći opseg u GM prikazu.
     Pregled je samo za čitanje. Ponude i njihove radnje pripadaju Odnosima odgovarajuće države. Stare

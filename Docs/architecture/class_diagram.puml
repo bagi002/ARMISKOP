@@ -14524,7 +14524,9 @@ class WorldDiplomacy688 <<frontend>>
 class PublicDiplomacy688 <<record>> {
   +turnNumber, states, relations, treaties
 }
-class WorldRelationsMap709 <<React>>
+class WorldRelationsMap709 <<React>> {
+  granica izabrane države i fokus tastature (#754)
+}
 class WorldRelationsMapUi709 <<module>> {
   +buildWorldRelationsMap(map)
   +listWorldRelations(states, relations, stateId)
