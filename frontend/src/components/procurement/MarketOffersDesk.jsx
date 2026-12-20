@@ -28,7 +28,7 @@ function offerColumns(statusById) {
   ];
 }
 
-function MarketOffersDesk({ offers, companies, timeline, buyer, onRequest }) {
+function MarketOffersDesk({ offers, companies, timeline, buyer, armyReady, onRequest, onStartTender }) {
   const [params, setParams] = useSearchParams();
   const filters = readOfferFilters(params);
   const counts = useMemo(() => countByCategory(offers), [offers]);
@@ -57,7 +57,7 @@ function MarketOffersDesk({ offers, companies, timeline, buyer, onRequest }) {
         <div className="ks-market-search">
           <input type="search" aria-label="Pretraga ponuda" value={filters.search} placeholder="Artikl ili kompanija"
             onChange={(event) => update(OFFER_QUERY.search, event.target.value)} />
-          <select value={filters.companyId} aria-label="Kompanija" onChange={(event) => update(OFFER_QUERY.companyId, event.target.value)}>
+          <select value={filters.companyId} aria-label="Kompanija proizvođač" onChange={(event) => update(OFFER_QUERY.companyId, event.target.value)}>
             <option value="all">Sve kompanije</option>
             {companies.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select>
@@ -73,10 +73,18 @@ function MarketOffersDesk({ offers, companies, timeline, buyer, onRequest }) {
             emptyTitle="Nema ponuda" emptyMessage={offers.length ? 'Nijedna ponuda ne odgovara izabranim filterima.' : 'Nema artikala na tržištu.'}
             emptyAction={offers.length ? <GameButton size="small" onClick={clear}>Poništi filtere</GameButton> : null} />
         </div>
-        <small className="ks-market-count" aria-live="polite">{visible.length} od {offers.length} ponuda</small>
+        <div className="ks-market-register-foot">
+          <small className="ks-market-count" aria-live="polite">{visible.length} od {offers.length} ponuda</small>
+          {buyer && armyReady && onStartTender ? (
+            <GameButton size="small" onClick={() => onStartTender(filters.category === 'all' ? null : filters.category)}>Raspiši tender</GameButton>
+          ) : null}
+        </div>
       </div>
       <aside className="ks-market-detail ks-plate ks-scroll" aria-label="Izabrana ponuda">
-        {selected ? <MarketOfferDetail offer={selected} timeline={timeline} status={statusById.get(selected.id)} onRequest={onRequest} />
+        {selected ? <MarketOfferDetail offer={selected} timeline={timeline} status={statusById.get(selected.id)} onRequest={onRequest}
+          needsArmy={Boolean(buyer) && armyReady === false}
+          onFilterCompany={String(selected.companyId) !== filters.companyId ? () => update(OFFER_QUERY.companyId, selected.companyId) : null}
+          onStartTender={buyer && armyReady && onStartTender ? () => onStartTender(selected.category) : null} />
           : <p className="ks-tone-quiet">Nema izabrane ponude.</p>}
       </aside>
     </section>

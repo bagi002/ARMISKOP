@@ -14814,6 +14814,13 @@ class MarketDeskUi638 <<module>> {
   +describeMarketOffer()
   +marketContractLink()
 }
+class MarketArmyContext800 <<module>> {
+  +resolveMarketArmy(armies, buyer, requestedArmy)
+  +armyMarketLink(simulation, army, returnPath)
+}
+MarketOffersDesk638 --> ContractRequestForm : izabrani model i ciljna vojska
+TenderForm ..> MarketArmyContext800 : početni izbor vojske
+ArmyBanner ..> MarketArmyContext800 : ulaz iz dosijea
 MarketOffersDesk638 --> MarketOfferDetail638
 MarketOffersDesk638 --> MarketDeskUi638
 TenderCard --> MarketDeskUi638 : direktno otvara ugovor

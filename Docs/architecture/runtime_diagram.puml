@@ -7300,6 +7300,11 @@ Market638 --> Player638 : sklanja prethodnu kasu i radnje dok se novi kupac uči
 Market638 -> Terms638 : odabrani artikl i važeći kupac
 Terms638 -> ArmyContracts638 : potpisani ugovor i izvor sa filterima
 ArmyContracts638 -> Terms638 : povratak na istu listu i izbor
+Player638 -> ArmyContracts638 : Naruči naoružanje (#800)
+ArmyContracts638 -> Market638 : state, army i povratni URL
+Market638 --> Player638 : modeli po kompaniji i kategoriji, ciljna vojska
+Player638 -> Terms638 : nacrt za model ili tender za kategoriju
+Terms638 --> Market638 : odgovor kompanije ili ponude tendera
 
 newpage Registri Svijeta (#639, REQ-SW-1305)
 actor "Igrač ili posmatrač" as Player639

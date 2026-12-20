@@ -12,7 +12,7 @@ function ArmyTargetFields({ armies, stateId, value, onChange, error = '' }) {
 
   return (
     <div className="co-fields procurement-army-target">
-      <FormField label="Vojska kupca" required error={error} help="Jedinice koje primaju naoružanje biraš poslije potpisa ugovora.">
+      <FormField label="Vojska kupca" required error={error} help="Isporuka ide u Rezervu vojske. Odatle je raspoređuješ jedinicama.">
         <select value={value.armyId} onChange={(event) => onChange({ armyId: event.target.value })}>
           <option value="">{stateArmies.length > 0 ? 'Izaberi vojsku' : 'Država nema vojsku'}</option>
           {stateArmies.map((army) => <option key={army.id} value={army.id}>{army.name}</option>)}

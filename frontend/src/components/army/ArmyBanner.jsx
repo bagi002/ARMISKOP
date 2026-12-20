@@ -19,7 +19,7 @@ import { DEFAULT_STATE_COLOR } from '../../utils/stateOverviewUi';
 // Zaglavlje vojske u varijanti Štab (REQ-SW-482, REQ-SW-588, REQ-SW-957): putanja "Moje vojske › ime", ime sa
 // promjenom (REQ-SW-460), država vlasnik, stanje bitke, popunjenost i bazni grad, povratak na mapu (?from=, #456),
 // glavna radnja "Naruči naoružanje" i sažeti pokazatelji vojske. Partija, datum i budžet države su u HUD-u.
-function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter, onOpenAddWeapon, compact }) {
+function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter, onOpenAddWeapon, marketLink, compact }) {
   const { pathname, search } = useLocation();
   const [searchParams] = useSearchParams();
   const { usesSeats, ownsState } = useMultiplayer();
@@ -73,7 +73,7 @@ function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter
           {marketBack ? <GameButton size="small" variant="secondary" to={marketBack}>Nazad na nabavku</GameButton> : null}
           {mapLink ? <GameButton size="small" variant="secondary" to={mapLink.to}>{mapLink.label}</GameButton> : null}
           <ArmyDeleteAction army={army} simulationId={simulationId} />
-          <GameButton variant="primary" onClick={onOpenAddWeapon}>Naruči naoružanje</GameButton>
+          <GameButton variant="primary" to={marketLink} onClick={marketLink ? undefined : onOpenAddWeapon}>Naruči naoružanje</GameButton>
         </div>
       </div>
       {compact ? <details className="ks-army-facts"><summary>Pokazatelji vojske</summary>{factList}</details> : factList}

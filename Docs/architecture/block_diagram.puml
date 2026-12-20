@@ -4277,6 +4277,8 @@ component "Registar ponuda i izabrani artikl (#638, REQ-SW-1304)" as OfferDesk63
 component "Detalji pregovora, tendera i ugovora" as Procurement638
 MarketView1050 --> OfferDesk638 : filter, izbor i kupac
 OfferDesk638 --> OwnedRecord1203 : prikazuje odgovor trenutnog kupca
+ArmyDesk637 --> OfferDesk638 : kupac, ciljna vojska i povratak (#800)
+OfferDesk638 --> Procurement638 : nacrt zahtjeva ili tender kategorije za izabranu vojsku
 OfferDesk638 --> Procurement638 : zahtjev i uslovi
 Procurement638 --> DetailHead1050 : stanje, iznos i rok
 

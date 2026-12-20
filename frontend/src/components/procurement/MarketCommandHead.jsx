@@ -4,7 +4,7 @@ import { FormField, GameButton } from '../ui';
 // Zaglavlje vojnog marketa u varijanti Štab (REQ-SW-1050, obrazac spiska vojski iz REQ-SW-957): naslov bez imena
 // partije (ono je u HUD-u), izbor države kupca i radnje desno, a činjenice kupca u jednom redu ispod
 // (budžet, obaveze narednih 8 poteza, slobodno, dospjelo i zabrana UN-a; REQ-SW-160, REQ-SW-163).
-function MarketCommandHead({ simulationId, buyers, buyerStateId, buyer, isLoading = false, openNegotiations, onBuyerChange, onOpenNegotiations, desk = false }) {
+function MarketCommandHead({ simulationId, buyers, buyerStateId, buyer, armyTarget, armyReturn, isLoading = false, openNegotiations, onBuyerChange, onArmyChange, onOpenNegotiations, desk = false }) {
   const facts = buildBuyerFacts(buyer);
   return (
     <header className="market-head">
@@ -15,12 +15,21 @@ function MarketCommandHead({ simulationId, buyers, buyerStateId, buyer, isLoadin
           {desk ? null : <p className="ui-muted">Izaberi naoružanje i klikni „Naruči“: kompanija šalje ponudu, a ti pregovaraš o cijeni, avansu i roku.</p>}
         </div>
         <div className="market-head-actions">
+          {armyReturn ? <GameButton size="small" to={armyReturn}>Nazad u dosije vojske</GameButton> : null}
           <FormField label="Kupuješ za" className="market-buyer-field">
             <select value={buyerStateId ?? ''} onChange={(event) => onBuyerChange(event.target.value)}>
               <option value="">Samo pregled</option>
               {buyers.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
             </select>
           </FormField>
+          {desk && buyerStateId && armyTarget ? (
+            <FormField label="Vojska za nabavku" className="market-buyer-field">
+              <select value={armyTarget.armyId} disabled={!armyTarget.armies.length} onChange={(event) => onArmyChange(event.target.value)}>
+                {armyTarget.armies.length === 0 ? <option value="">Nema vojske kupca</option> : null}
+                {armyTarget.armies.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            </FormField>
+          ) : null}
           {openNegotiations > 0 ? <GameButton onClick={onOpenNegotiations}>Otvoreni pregovori: {openNegotiations}</GameButton> : null}
           {buyer ? <GameButton variant="ghost" to={`/simulations/${simulationId}/states/${buyerStateId}?tab=armies`}>Vojske države</GameButton> : null}
         </div>

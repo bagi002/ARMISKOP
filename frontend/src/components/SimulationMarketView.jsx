@@ -19,8 +19,8 @@ const OWN_DATA_TABS = ['tenders', 'statistics'];
 // Varijanta Štab (REQ-SW-1050): zaglavlje sa kupcem, tabovi (GameTabs) iznad jednog glavnog panela; osvježavanje
 // koje ne uspije ostavlja prikaz i nudi "Pokušaj ponovo". Dok se novi kupac učitava, podaci prethodnog se ne vide (REQ-SW-1203).
 function SimulationMarketView({
-  simulationId, simulation, market, buyers, buyerStateId, activeTab: requestedTab, modal, desk = false,
-  onBuyerChange, onTabChange, onRequestOffer, onOpenNegotiation, onCloseModal, onChanged
+  simulationId, simulation, market, buyers, buyerStateId, armyTarget, armyReturn, activeTab: requestedTab, modal, desk = false,
+  onBuyerChange, onArmyChange, onTabChange, onStartTender, onRequestOffer, onOpenNegotiation, onCloseModal, onChanged
 }) {
   const { offersData, overview, timeline, companies } = market;
   // Ponude sa tendera se biraju na kartici Tenderi, ne pregovaraju se pojedinacno (REQ-SW-292).
@@ -43,6 +43,7 @@ function SimulationMarketView({
   return (
     <div className={desk ? 'market-command-page ks-market-page' : 'market-command-page'} data-tour="page-market">
       <MarketCommandHead desk={desk} simulationId={simulationId} buyers={buyers} buyerStateId={buyerStateId} buyer={offersData?.buyer}
+        armyTarget={armyTarget} armyReturn={armyReturn} onArmyChange={onArmyChange}
         isLoading={!offersData && market.isLoading} openNegotiations={openNegotiations} onBuyerChange={onBuyerChange} onOpenNegotiations={() => onTabChange('negotiations')} />
       {market.error ? (
         <ErrorState compact title="Market nije osvježen" message={market.error} onRetry={market.reload} isRetrying={market.isLoading} />
@@ -60,14 +61,15 @@ function SimulationMarketView({
           <div hidden={!hasTabData}>
             {activeTab === 'offers' && desk ? (
               <MarketOffersDesk offers={offersData?.offers ?? NO_OFFERS} timeline={timeline} companies={companies}
-                buyer={buyerStateId ? offersData?.buyer : null} onRequest={onRequestOffer} />
+                buyer={buyerStateId ? offersData?.buyer : null} armyReady={Boolean(armyTarget?.armyId)} onRequest={onRequestOffer} onStartTender={onStartTender} />
             ) : null}
             {activeTab === 'offers' && !desk ? (
               <MarketOffersTab offers={offersData?.offers ?? NO_OFFERS} timeline={timeline} companies={companies} canRequest={Boolean(buyerStateId)} onRequest={onRequestOffer} />
             ) : null}
             {activeTab === 'negotiations' ? <MarketNegotiationsTab negotiations={negotiations} timeline={timeline} onOpen={onOpenNegotiation} withFilter desk={desk} /> : null}
             {activeTab === 'tenders' ? (
-              <MarketTendersTab desk={desk} simulationId={simulationId} buyerStateId={buyerStateId} armies={simulation?.armies ?? []} timeline={timeline} onChanged={onChanged} />
+              <MarketTendersTab desk={desk} simulationId={simulationId} buyerStateId={buyerStateId} armies={simulation?.armies ?? []}
+                initialArmyId={armyTarget?.armyId} timeline={timeline} onChanged={onChanged} />
             ) : null}
             {activeTab === 'overview' ? <MarketOverviewTab overview={overview} /> : null}
             {activeTab === 'statistics' ? <MarketStatisticsTab simulationId={simulationId} /> : null}
@@ -82,6 +84,7 @@ function SimulationMarketView({
         offer={modal.offer}
         existingNegotiation={modal.negotiation}
         buyerStateId={buyerStateId || modal.negotiation?.stateId}
+        initialArmyId={armyTarget?.armyId}
         armies={simulation?.armies ?? []}
         timeline={timeline}
         onClose={onCloseModal}

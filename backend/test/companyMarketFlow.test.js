@@ -156,3 +156,26 @@ test('manual holding distribution is split across production lots without changi
   const chunks = splitManualDistribution([{ groupId: 1, quantity: 3 }, { groupId: 2, quantity: 2 }, { groupId: 3, quantity: 0 }], [{ quantity: 4 }, { quantity: 1 }]);
   assert.deepEqual(chunks, [[{ groupId: 1, quantity: 3 }, { groupId: 2, quantity: 1 }], [{ groupId: 2, quantity: 1 }]]);
 });
+
+test('konfederacija je kupac na Marketu i dobija ponudu za svoju vojsku', async () => {
+  const { simulationId, stateId, armyId, groupId } = await setup();
+  await run('UPDATE simulation_states SET is_confederation = 1 WHERE id = ?;', [stateId]);
+  await run("UPDATE simulation_army_groups SET name = 'Rezerva', is_default = 1 WHERE id = ?;", [groupId]);
+  const publicMarket = await getMarketOffers(simulationId);
+  assert.ok(publicMarket.buyers.some(({ id }) => id === stateId));
+  const market = await getMarketOffers(simulationId, { stateId });
+  assert.equal(market.buyer.id, stateId);
+  const product = market.offers.find(({ freeStock }) => freeStock > 0);
+  const negotiation = await requestContractOffer(simulationId, { productId: product.id, quantity: 1, stateId, armyId });
+  assert.equal(negotiation.status, 'offered', negotiation.message);
+  assert.equal(negotiation.armyId, armyId);
+  const stock = negotiation.variants.find(({ key }) => key === 'stock_now');
+  assert.ok(stock);
+  const contract = await signContractOffer(simulationId, negotiation.id, { variantId: stock.id, offerVersion: negotiation.offerVersion });
+  assert.equal(contract.status, 'completed');
+  assert.equal(contract.armyId, armyId);
+  const [delivery] = await all(`SELECT g.is_default, s.quantity FROM simulation_army_weapon_stacks s
+    JOIN simulation_army_groups g ON g.id = s.group_id WHERE s.army_id = ?`, [armyId]);
+  assert.equal(delivery.is_default, 1);
+  assert.equal(delivery.quantity, 1);
+});

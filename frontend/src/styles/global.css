@@ -162,7 +162,6 @@
 @import './army-general.css';
 @import './state-sections.css';
 @import './army-review.css';
-
 /* Komandni sto ide posljednji: pravila važe samo unutar data-ui-style='komanda' (REQ-SW-1284). */
 @import './ks-tokens.css';
 @import './ks-layout.css';
@@ -186,6 +185,7 @@
 @import './ks-army-dossier.css';
 @import './ks-wars.css';
 @import './ks-market.css';
+@import './ks-market-request.css';
 @import './ks-world-directories.css';
 @import './ks-city.css';
 @import './ks-un.css';

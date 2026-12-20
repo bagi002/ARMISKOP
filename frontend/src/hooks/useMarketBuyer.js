@@ -16,7 +16,7 @@ function storeBuyer(simulationId, value) {
 }
 
 // Kupac na marketu: ?state iz URL-a, inace poslednji izabrani ili prva drzava igraca (REQ-SW-256).
-function useMarketBuyer(simulationId, requestedState, allBuyers, onSelect) {
+function useMarketBuyer(simulationId, requestedState, allBuyers, onSelect, armies, requestedArmy) {
   const multiplayer = useMultiplayer();
   const buyers = useMemo(
     () => (multiplayer.usesSeats ? (allBuyers ?? []).filter((buyer) => multiplayer.ownsState(buyer.id)) : allBuyers ?? []),
@@ -25,11 +25,15 @@ function useMarketBuyer(simulationId, requestedState, allBuyers, onSelect) {
   const buyerStateId = requestedState === NO_BUYER ? '' : requestedState;
 
   useEffect(() => {
-    if (requestedState || !allBuyers || multiplayer.isLoading) return;
+    if (requestedState || !allBuyers || !armies || multiplayer.isLoading) return;
     const stored = readStoredBuyer(simulationId);
-    const preferred = buyers.find((buyer) => String(buyer.id) === stored) ?? buyers[0];
+    const armed = new Set(armies.map(({ stateId }) => Number(stateId)));
+    const target = armies.find(({ id }) => String(id) === requestedArmy);
+    const preferred = buyers.find((buyer) => Number(buyer.id) === Number(target?.stateId))
+      ?? buyers.find((buyer) => String(buyer.id) === stored)
+      ?? buyers.find((buyer) => armed.has(Number(buyer.id))) ?? buyers[0];
     if (preferred) onSelect(String(preferred.id));
-  }, [allBuyers, buyers, multiplayer.isLoading, onSelect, requestedState, simulationId]);
+  }, [allBuyers, armies, buyers, multiplayer.isLoading, onSelect, requestedArmy, requestedState, simulationId]);
 
   const chooseBuyer = (value) => {
     const next = value || NO_BUYER;
