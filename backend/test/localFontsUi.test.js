@@ -71,15 +71,15 @@ function hasGlyph(cmap, codePoint) {
 }
 
 test('lokalni fontovi postoje i imaju č, ć, š, ž, đ, velika slova i cifre', () => {
-  assert.equal(fontFiles.length, 7);
+  assert.equal(fontFiles.length, 9);
   assert.deepEqual(fontFiles.toSorted(), readdirSync(FONTS).filter((name) => name.endsWith('.woff2')).toSorted());
-  // Barlow Condensed dolazi u dva podskupa (latin i latin-ext), pa se slova traze u oba zajedno (REQ-SW-1284).
+  // Barlow Condensed i Newsreader dolaze u podskupovima latin i latin-ext.
   const faces = new Map();
   for (const file of fontFiles) {
     const face = file.replace(/-latin(-ext)?\.woff2$/, '');
     faces.set(face, [...(faces.get(face) ?? []), file]);
   }
-  assert.equal(faces.size, 5);
+  assert.equal(faces.size, 6);
   for (const [face, files] of faces) {
     const cmaps = files.map((file) => readCmap(readFileSync(new URL(file, FONTS))));
     assert.deepEqual([...REQUIRED].filter((letter) => !cmaps.some((cmap) => hasGlyph(cmap, letter.codePointAt(0)))), [], face);
@@ -88,9 +88,13 @@ test('lokalni fontovi postoje i imaju č, ć, š, ž, đ, velika slova i cifre',
 });
 
 test('ukupna veličina fontova ostaje razumna', () => {
-  const bytes = fontFiles.reduce((sum, file) => sum + readFileSync(new URL(file, FONTS)).length, 0);
-  // Granica je podignuta sa 400 na 450 kB zbog Barlow Condensed 600 i 700 (74 kB, REQ-SW-1284).
-  assert.ok(bytes < 450_000, `${bytes} B`);
+  const sizes = { ui: 0, paper: 0 };
+  for (const file of fontFiles) {
+    const group = file.startsWith('Newsreader-') ? 'paper' : 'ui';
+    sizes[group] += readFileSync(new URL(file, FONTS)).length;
+  }
+  assert.ok(sizes.ui < 450_000, `${sizes.ui} B`);
+  assert.ok(sizes.paper < 100_000, `${sizes.paper} B`);
 });
 
 test('OFL licence su isporučene uz sve fontove', () => {
@@ -99,7 +103,9 @@ test('OFL licence su isporučene uz sve fontove', () => {
     assert.match(text, /SIL OPEN FONT LICENSE/i);
     assert.match(text, /Adobe/);
   }
-  assert.match(readFileSync(new URL('BarlowCondensed-OFL.txt', FONTS), 'utf8'), /SIL OPEN FONT LICENSE/i);
+  for (const name of ['BarlowCondensed-OFL.txt', 'Newsreader-OFL.txt']) {
+    assert.match(readFileSync(new URL(name, FONTS), 'utf8'), /SIL OPEN FONT LICENSE/i);
+  }
 });
 
 test('index.html i CSS ne učitavaju ništa sa interneta', () => {

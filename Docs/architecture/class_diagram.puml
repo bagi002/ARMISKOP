@@ -14821,6 +14821,7 @@ class ChronicleEditorial759 <<module>> {
   +buildEditorial(lead, stories)
 }
 ChronicleReaderPanel1308 --> ChronicleEditionView759 : složeno izdanje
+note right of ChronicleEditionView759 : Naslovi i proza koriste lokalni Newsreader (#771).
 ChronicleEditionView759 --> ChronicleStory759 : glavna, ostale i proširive kratke vijesti
 ChronicleEditionView759 ..> ChronicleEditorial759 : teme iz javnih vijesti
 ChronicleWorkspace1308 --> UseChronicleArchive1081 : zadržavaju se pravila izbora

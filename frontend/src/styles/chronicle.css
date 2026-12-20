@@ -9,7 +9,7 @@
     repeating-linear-gradient(7deg, transparent 0 7px, var(--paper-fibres) 7px 8px),
     linear-gradient(100deg, var(--paper-edge), var(--paper-light) 18%, var(--paper-bg) 79%, var(--paper-edge));
   color: var(--paper-ink);
-  font-family: Georgia, 'Times New Roman', 'Liberation Serif', serif;
+  font-family: var(--paper-font);
   border-top: 4px solid var(--paper-accent);
   border-radius: 0;
   box-shadow: 0 14px 36px color-mix(in srgb, var(--paper-ink) 33%, transparent);
@@ -19,7 +19,7 @@
 .paper :is(h1, h2, h3, h4) {
   color: var(--paper-ink);
   margin: 0;
-  font-family: var(--paper-font-display);
+  font-family: var(--paper-font);
 }
 
 .paper ul { color: var(--paper-ink); }
@@ -38,7 +38,7 @@
   font-size: clamp(2rem, 5.75cqi, 4.1rem);
   font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
 }
 
 .paper-masthead-meta {
