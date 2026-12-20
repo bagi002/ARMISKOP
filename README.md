@@ -227,6 +227,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   povezanim podacima. Boje i procenti prikazuju raspodjelu priliva po kasama. Knjiga prikazuje potvrđene iznose
   zadnjeg zatvorenog poteza i godišnju evidenciju; druge kartice otvaraju raspodjelu, dugove, obaveze i, kad je
   dostupna, konfederaciju. Članica može pregledati obračun, raspodjelu i knjigu zajedničke kase.
+  U Raspodjeli se važeći procenti porede s nacrtom i stanjem poslije obračuna. Prenos prikazuje obje kase prije
+  potvrde. Nacrt ostaje pri prelasku između kartica iste države. U Knjizi izaberi vrstu, period i stavku za detalje
+  i povezane obaveze, kredite ili transakcije (REQ-SW-1297).
 - Vlada "Moje drzave" (REQ-SW-624): odluke koje cekaju premijera kao kartice (ko predlaze, posljedica, rok) sa
   Prihvati / Odbij / Kontra na kartici, sema kabineta (premijer gore, ministri u redu, traka kompetencije, prazno mjesto "Imenuj";
   oznaka AI/igrac samo u GM) i resor u bocnom panelu: smjernice, vremenska linija resora i poredjenje kandidata.

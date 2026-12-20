@@ -12,10 +12,10 @@ import StateYearChart from './StateYearChart';
 // obracunu po kategoriji, prihodi i rashodi po godinama i knjiga izabrane vrste i godine.
 // Kompaktan pregled proslog poteza (REQ-SW-663); detalji u modalu.
 // Vrsta knjige dolazi iz URL-a (REQ-SW-1193). Precica (isLedgerRequested) dovodi do knjige i daje joj fokus.
-function StateMoneyFlowView({ record, ledgerKind, onLedgerKindChange, onOpenLedger, isLedgerRequested = false, onLedgerShown, hideLastTurn = false, ledgerOnly = false }) {
+function StateMoneyFlowView({ record, ledgerKind, onLedgerKindChange, onOpenLedger, isLedgerRequested = false, onLedgerShown, hideLastTurn = false }) {
   const [yearIndex, setYearIndex] = useState(0);
   const ledgerRef = useRef(null);
-  const bars = ledgerOnly ? null : buildSettlementBars(record);
+  const bars = buildSettlementBars(record);
   const scrollToLedger = () => scrollToElement(ledgerRef.current, { block: 'start' });
   const selectYear = (index) => {
     setYearIndex(index);
@@ -32,12 +32,12 @@ function StateMoneyFlowView({ record, ledgerKind, onLedgerKindChange, onOpenLedg
       {hideLastTurn ? null : (
         <StateLastTurnSpendCard expenses={record.expenses} isConfederation={Boolean(record.state?.isConfederation)} />
       )}
-      {bars ? <div className="se-flow-pair">
+      <div className="se-flow-pair">
         <StateFlowPanel title="Stiže pri obračunu" tone="in" bar={bars.inflow} items={record.incomeForecast.items} colorOf={resolveIncomeColor}
           emptyText="Nema očekivanih priliva." onOpenLedger={() => onOpenLedger('income')} ledgerLabel="Knjiga prihoda" />
         <StateFlowPanel title="Plaća se pri obračunu" tone="out" bar={bars.outflow} items={record.obligations.items} colorOf={resolveExpenseColor}
           emptyText="Država nema automatskih plaćanja." onOpenLedger={() => onOpenLedger('expense')} ledgerLabel="Knjiga rashoda" />
-      </div> : null}
+      </div>
       <StateYearChart rows={buildYearChartRows(record)} selectedIndex={yearIndex} onSelectYear={selectYear} />
       <section ref={ledgerRef} tabIndex={-1} className="state-task-destination" aria-label={ledgerKind === 'income' ? 'Knjiga prihoda' : 'Knjiga rashoda'}>
         <StateLedgerView record={record} kind={ledgerKind} onKindChange={onLedgerKindChange} yearIndex={yearIndex} onYearChange={setYearIndex} />

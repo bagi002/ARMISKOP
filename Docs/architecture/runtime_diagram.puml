@@ -7115,4 +7115,25 @@ Economy631 --> Player631 : dosije stavke i odredište prema pravima
 Player631 -> Economy631 : promjena države
 Economy631 -> Finance631 : novi opseg; raniji odgovor se odbacuje
 
+newpage Raspodjela, prenos i Knjiga (#632, REQ-SW-1297)
+actor "Igrač" as Player632
+participant "Ekonomija izabrane države" as Economy632
+participant "Finansijski API" as Finance632
+Player632 -> Economy632 : Raspodjela, izmjena procenata
+Economy632 --> Player632 : sadašnje stanje, nacrt, minimum i prognoza
+Player632 -> Economy632 : Obračun pa povratak u Raspodjelu
+Economy632 --> Player632 : isti nacrt u istoj državi
+Player632 -> Economy632 : potvrda raspodjele ili prenosa
+Economy632 -> Finance632 : postojeći zahtjev
+alt potvrđeno
+  Finance632 --> Economy632 : primijenjeni budžeti
+else odbijeno
+  Finance632 --> Economy632 : razlog odbijanja
+  Economy632 --> Player632 : unos pažljivo zadržan za ispravku
+end
+Player632 -> Economy632 : Knjiga, izbor perioda i stavke
+Economy632 --> Player632 : knjiženo, procjena i povezani podatak
+Player632 -> Economy632 : povratak iz povezanog prikaza
+Economy632 --> Player632 : ista vrsta, period i stavka
+
 @enduml

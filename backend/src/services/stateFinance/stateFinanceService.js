@@ -1,5 +1,7 @@
 import { STATE_EXPENSE } from '../../../../shared/economy/stateExpensePolicy.js';
 import { runExclusive } from '../../middleware/writeMutex.js';
+import { normalizeStateBudgetTransferRow } from '../../models/stateBudgetTransferModel.js';
+import { listSimulationStateBudgetTransferRows } from '../../repositories/simulationStateBudgetTransferReadRepository.js';
 import { summarizeDebts } from '../../models/stateFinanceModel.js';
 import { syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { buildStateArmyUpkeepBreakdown } from '../../repositories/simulationArmyUpkeepBreakdownRepository.js';
@@ -64,6 +66,7 @@ async function getStateFinanceRecord(simulationIdValue, stateIdValue) {
       owedSummary: summarizeDebts(owed),
       receivableSummary: summarizeDebts([...debts.creditsGiven, ...debts.reparationsReceived])
     },
+    transfers: (await listSimulationStateBudgetTransferRows(simulation.id, state.id)).map(normalizeStateBudgetTransferRow),
     un: { ...unStatus, paid: await sumStateUnPayments(simulation.id, state.id) },
     obligations,
     incomeForecast,

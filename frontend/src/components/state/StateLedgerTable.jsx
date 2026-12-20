@@ -18,7 +18,7 @@ function flattenLedger(ledger) {
   ]);
 }
 
-function buildColumns({ ledger, kind, comparisonLabel }) {
+function buildColumns({ ledger, kind, comparisonLabel, onInspect, selectedEntry }) {
   return [
     {
       key: 'label',
@@ -32,7 +32,11 @@ function buildColumns({ ledger, kind, comparisonLabel }) {
         </>
       ) : (
         <>
-          {row.label}
+          {onInspect ? (
+            <button type="button" className="ks-finance-row-button" aria-pressed={row.key === selectedEntry} onClick={() => onInspect(row.key)}>
+              {row.label}
+            </button>
+          ) : row.label}
           {isEstimatedItem(ledger, row.key) ? <em className="state-estimate-tag">procjena</em> : null}
         </>
       ))
@@ -63,14 +67,16 @@ function LedgerFooter({ ledger, kind }) {
 }
 
 // Prihodi ili rashodi godine kao tabela: red grupe sa zbirom, ispod njega stavke grupe (REQ-SW-263, REQ-SW-265, REQ-SW-273).
-function StateLedgerTable({ ledger, kind, comparisonLabel }) {
+function StateLedgerTable({ ledger, kind, comparisonLabel, onInspect, selectedEntry }) {
+  const rows = flattenLedger(ledger);
   return (
     <DataTable
       className="state-econ-table state-ledger-table"
       label="Stavke po grupama"
-      columns={buildColumns({ ledger, kind, comparisonLabel })}
-      rows={flattenLedger(ledger)}
+      columns={buildColumns({ ledger, kind, comparisonLabel, onInspect, selectedEntry })}
+      rows={rows}
       rowKey="rowId"
+      selectedKey={selectedEntry ? rows.find(({ key, isGroup }) => key === selectedEntry && !isGroup)?.rowId : undefined}
       rowClassName={(row) => `${row.isGroup ? 'is-group ' : ''}${row.amount > 0 ? '' : 'is-zero'}`.trim() || undefined}
       footer={<LedgerFooter ledger={ledger} kind={kind} />}
       emptyTitle="Nema stavki"

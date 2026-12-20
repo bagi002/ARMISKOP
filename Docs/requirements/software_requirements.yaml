@@ -18751,3 +18751,22 @@
     obračun, raspodjelu i knjigu konfederacije samo za čitanje. Promjena izabrane države zadržava ulaz Ekonomija.
     Prekidač na /dev/ui vraća postojeći prikaz, sačuvani GM koristi postojeće odredište. Obračun, API, prava
     i uređivanje budžeta ostaju po REQ-SW-623 i REQ-SW-651. Uređivanje je obim #632.
+
+
+- id: REQ-SW-1297
+  name: Uređivanje raspodjele, prenos i pregled stavki knjige na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #632. U Ekonomiji izabrane države ili konfederacije Raspodjela prikazuje važeći procenat, uneseni
+    nacrt, razliku, stanje kase, ograničenje i procjenu stanja poslije obračuna za svaku kasu. Nacrt se provjerava
+    po REQ-SW-307. Za važeći nacrt prikazuje se ishod automatskog usklađivanja sa minimumima po postojećoj
+    računici. Prenos prikazuje stanje izvora i odredišta prije i poslije i razloge odbijanja prije potvrde.
+    Nakon potvrde prikaz koristi stanje koje vrati server; odbijanje ostavlja unos za ispravku. Povratak u
+    obračun iz detalja i povratak na Raspodjelu čuvaju nacrt u istoj državi. Promjena države ili izlazak s
+    nespremljenom raspodjelom traži potvrdu. Članica konfederacije dobija pregled sa razlogom i bez komandi za
+    izmjene (REQ-SW-651).
+    Knjiga omogućava izbor vrste i perioda, pregled knjiženog i procijenjenog iznosa stavke i otvaranje
+    dostupnih kredita, obaveza, transakcija i drugih povezanih podataka. Knjiženi zbir kategorije se ne pripisuje
+    pojedinačnoj uplati bez njene evidencije. Povratak čuva godinu ili potez, vrstu i izabranu stavku.
+    Postojeće adrese, obračun, pravila i prava se zadržavaju.
