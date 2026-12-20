@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { createSimulationWar, fetchSimulationWars } from '../api/simulationWarsApi';
 import { filterAndSortWars, validateWarDraft } from '../utils/simulationWarsUi';
-import { markMyWars, resolveWarHubTab, scopeWars } from '../utils/warHubUi';
+import { resolveWarSort } from '../utils/warDeskUi';
+import { isMyWar, markMyWars, resolveWarHubTab, scopeWars } from '../utils/warHubUi';
 
 // Ratni hub (REQ-SW-610): tab je u URL-u (?tab=active|peace|completed); podrazumijevano svi ratovi, "moji ratovi" je izbor igraca.
 function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = new Set() } = {}) {
@@ -18,9 +19,14 @@ function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = ne
     return next;
   }, { replace: true }), [setSearchParams]);
   const mineOnly = usesSeats && searchParams.get('mine') === '1';
-  const [searchTerm, setSearchTerm] = useState('');
-  const [sortKey, setSortKey] = useState('start');
-  const [sortDirection, setSortDirection] = useState('desc');
+  const searchTerm = searchParams.get('q') ?? '';
+  const { sortKey, sortDirection } = resolveWarSort(searchParams.get('sort'));
+  const updateFilter = (key, value) => setSearchParams((current) => {
+    const next = new URLSearchParams(current);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    return next;
+  }, { replace: true });
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [modalError, setModalError] = useState('');
@@ -97,7 +103,7 @@ function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = ne
     error,
     visibleWars,
     scopedWars,
-    controls: { activeTab, searchTerm, sortKey, sortDirection, mineOnly, usesSeats },
+    controls: { activeTab, searchTerm, sortKey, sortDirection, mineOnly, usesSeats, ownsWar: (war) => isMyWar(war, ownedStateIds) },
     modal: { isOpen: isCreateOpen, isSaving, error: modalError },
     actions: {
       openCreate: () => {
@@ -112,18 +118,9 @@ function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = ne
       createWar,
       reload: () => setReloadKey((key) => key + 1),
       setActiveTab,
-      setMineOnly: (value) => setSearchParams((current) => {
-        const next = new URLSearchParams(current);
-        if (value) next.set('mine', '1');
-        else next.delete('mine');
-        return next;
-      }, { replace: true }),
-      setSearchTerm,
-      setSort: (value) => {
-        const [nextSortKey, nextSortDirection] = value.split(':');
-        setSortKey(nextSortKey);
-        setSortDirection(nextSortDirection);
-      }
+      setMineOnly: (value) => updateFilter('mine', value ? '1' : null),
+      setSearchTerm: (value) => updateFilter('q', value),
+      setSort: (value) => updateFilter('sort', value)
     }
   };
 }

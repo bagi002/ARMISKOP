@@ -1,4 +1,6 @@
 import { useId, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { carryMapReturn, resolveWarMapLink } from '../utils/warScreenUi';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { buildBattleDecisions, buildBattleTiles, buildContactSides, buildFrontScale, buildRoundTimeline, buildStrengthDuel, resolveBattleColors } from '../utils/battleRoomUi';
 import { canActForBattleRole, ownsEngagement } from '../utils/multiplayerWarUi';
@@ -27,33 +29,46 @@ function frontFootnote(battle) {
 // Detalj bitke kao ratna soba u varijanti Štab (REQ-SW-627, REQ-SW-958: sažeto zaglavlje sa putanjom i povratkom na mapu; ranije REQ-SW-353, REQ-SW-360, REQ-SW-590): zaglavlje sa stranama u bojama
 // drzava, front i odnos snaga u jednoj traci, panel odluka, runde kao vremenska linija, gubici i mala mapa okoline;
 // tab Jedinice nosi naoruzanje i angazovane jedinice obje strane.
-function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionError, isSaving, actions }) {
+function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionError, isSaving, actions, desk = false }) {
   const groupId = useId();
+  const [searchParams] = useSearchParams();
   const multiplayer = useMultiplayer();
   const { simulation, war, battle, attacker, defender, rounds, casualties, contact } = detail;
-  const canAct = (role) => canActForBattleRole(war, battle, role, multiplayer);
+  const canAct = (role) => !multiplayer.isLoading && canActForBattleRole(war, battle, role, multiplayer);
   const colors = useMemo(() => resolveBattleColors(war, battle), [war, battle]);
   const isActive = battle.status === 'active';
   const engagedGroupIds = [...attacker.engagements, ...defender.engagements].filter((entry) => entry.status === 'active' && entry.groupId !== null).map((entry) => entry.groupId);
   const tab = activeTab === 'forces' ? 'forces' : 'overview';
   const tabs = [
-    { key: 'overview', label: 'Ratna soba', badge: null, alert: null },
+    { key: 'overview', label: desk && !isActive ? 'Izvještaj' : 'Ratna soba', badge: null, alert: null },
     { key: 'forces', label: 'Jedinice', badge: engagedGroupIds.length || null, alert: null }
   ];
 
+  const decisions = buildBattleDecisions({ detail, canAct });
+  if (decisions.peace) {
+    decisions.peace.to = carryMapReturn(`${decisions.peace.to}&battle=${battle.id}`, searchParams);
+  }
+  const mapLink = resolveWarMapLink(searchParams, simulation.id);
+  if (mapLink.label === 'Nazad na mapu') {
+    for (const { decisions: items } of decisions.roles) {
+      const reinforce = items.find(({ key }) => key === 'reinforce');
+      if (reinforce) reinforce.to = mapLink.to;
+    }
+  }
+
   return (
-    <div className="war-command-page br-page">
-      <BattleRoomHeader simulation={simulation} war={war} battle={battle} colors={colors} tiles={buildBattleTiles(battle, rounds)}
+    <div className={desk ? 'war-command-page br-page ks-war-command ks-battle-work' : 'war-command-page br-page'}>
+      <BattleRoomHeader desk={desk} simulation={simulation} war={war} battle={battle} colors={colors} tiles={buildBattleTiles(battle, rounds)}
         canRename={canAct('attacker') || canAct('defender')} isBusy={isSaving} onRename={actions.renameBattle} />
       {actionError ? <p role="alert" className="so-note is-error">{actionError}</p> : null}
-      <GameTabs tabs={tabs} groupId={groupId} activeKey={tab} onChange={actions.setActiveTab} label="Prikaži bitke" />
+      <GameTabs tabs={tabs} groupId={groupId} activeKey={tab} onChange={actions.setActiveTab} label="Prikaz bitke" />
 
-      <GameTabPanels tabs={tabs} groupId={groupId} activeKey={tab}>
+      <GameTabPanels tabs={tabs} groupId={groupId} activeKey={tab} className={desk ? 'ks-battle-content' : undefined}>
         {tab === 'overview' ? (
           <div className="br-grid">
             <BattleFrontBand scale={contact ? null : buildFrontScale(battle)} contactSides={buildContactSides(contact)}
               duel={buildStrengthDuel(detail.strengthComparison)} colors={colors} footnote={frontFootnote(battle)} />
-            <BattleDecisionsPanel decisions={buildBattleDecisions({ detail, canAct })} battle={battle} isBusy={isSaving}
+            <BattleDecisionsPanel decisions={decisions} battle={battle} isBusy={isSaving}
               onWithdraw={actions.openWithdrawal} onConclude={actions.concludeBattle} />
             <BattleRoundTimeline entries={buildRoundTimeline(rounds, casualties, { isContact: battle.isContact })} />
             <BattleLossesPanel attacker={attacker} defender={defender} battle={battle} casualties={casualties} />

@@ -8,6 +8,7 @@ import WarPeacePanel from './WarPeacePanel';
 import WarSidesPanel from './WarSidesPanel';
 import WarTimelinePanel from './WarTimelinePanel';
 import UprisingMediationPanel from './UprisingMediationPanel';
+import WarReports from './war/WarReports';
 import WarDetailModals from './war/WarDetailModals';
 import { formatWarDate } from '../utils/simulationWarsUi';
 import { orderWarBattles } from '../utils/warHubUi';
@@ -24,53 +25,59 @@ function battlesEmptyHint(war) {
 // Detalj rata u varijanti Štab (REQ-SW-590, REQ-SW-609, REQ-SW-958): sažeto zaglavlje sa putanjom i činjenicama,
 // zatim tabovi Pregled / Bitke / Pregovori / Mirovni sporazumi / Hronologija u jednom glavnom panelu.
 // ?tab=negotiations sa Središta i ?peace=1 iz ratne sobe bitke obrađuje SimulationWarDetailPage.
-function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions, negotiations }) {
+function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions, negotiations, desk = false }) {
   const { simulation, war, sides, activeBattles, completedBattles, peaceAgreements, timeline } = detail;
   const groupId = useId();
   const multiplayer = useMultiplayer();
   const participants = [...sides.A.participants, ...sides.B.participants];
   const ownedStateIds = new Set((multiplayer.ownedStates ?? []).map((state) => Number(state.id)));
   const awaitingMe = (negotiations?.negotiations ?? []).filter((entry) => entry.status === 'open' && entry.actions?.awaitingMe).length;
+  const orderedActiveBattles = orderWarBattles(activeBattles, [], multiplayer.usesSeats ? ownedStateIds : null);
+  const orderedReports = orderWarBattles([], completedBattles, multiplayer.usesSeats ? ownedStateIds : null);
+  const usesArchive = desk || activeTab === 'reports';
+  const reportTabs = usesArchive ? [{ key: 'reports', label: 'Arhiva', count: completedBattles.length + peaceAgreements.length }]
+    : [{ key: 'peace', label: 'Mirovni sporazumi', count: peaceAgreements.length }, { key: 'timeline', label: 'Hronologija', count: timeline.length }];
+  const tab = usesArchive && ['peace', 'timeline'].includes(activeTab) ? 'reports' : activeTab;
   const tabs = [
     { key: 'overview', label: 'Pregled' },
-    { key: 'battles', label: 'Bitke', count: activeBattles.length + completedBattles.length, alert: activeBattles.length ? `${activeBattles.length} u toku` : '' },
+    { key: 'battles', label: usesArchive ? 'Bitke u toku' : 'Bitke', count: activeBattles.length + (usesArchive ? 0 : completedBattles.length) },
     ...(multiplayer.usesSeats ? [{ key: 'negotiations', label: 'Pregovori', count: negotiations?.openCount ?? 0, alert: awaitingMe ? 'čeka tvoj odgovor' : '' }] : []),
-    { key: 'peace', label: 'Mirovni sporazumi', count: peaceAgreements.length },
-    { key: 'timeline', label: 'Hronologija', count: timeline.length }
+    ...reportTabs
   ];
 
   return (
-    <div className="war-command-page">
-      <WarDetailHeader simulationId={simulation.id} war={war} sides={sides} activeBattles={activeBattles}
+    <div className={desk ? 'war-command-page ks-war-command' : 'war-command-page'}>
+      <WarDetailHeader desk={desk} simulationId={simulation.id} war={war} sides={sides} activeBattles={activeBattles}
         completedBattles={completedBattles} onOpenModal={actions.openModal} />
 
-      <WarDetailTabs tabs={tabs} groupId={groupId} activeTab={activeTab} onSelect={actions.setActiveTab} />
+      <WarDetailTabs tabs={tabs} groupId={groupId} activeTab={tab} onSelect={actions.setActiveTab} />
 
       <GamePanel main className="war-command-panel">
-        <GameTabPanels tabs={tabs} groupId={groupId} activeKey={activeTab} className="war-command-tabpanel">
-          {activeTab === 'overview' ? (
+        <GameTabPanels tabs={tabs} groupId={groupId} activeKey={tab} className="war-command-tabpanel">
+          {tab === 'overview' ? (
             <>
               <WarSidesPanel sides={sides} leadingSide={war.leadingSide} />
               <UprisingMediationPanel mediation={detail.uprisingMediation} ownedStateIds={ownedStateIds}
                 isSaving={isSaving} error={modal.name ? '' : modal.error} onPropose={actions.mediateUprising} />
             </>
           ) : null}
-          {activeTab === 'battles' ? (
+          {tab === 'battles' ? (
             <WarBattlesPanel
-              battles={orderWarBattles(activeBattles, completedBattles, multiplayer.usesSeats ? ownedStateIds : null)}
+              battles={usesArchive ? orderedActiveBattles : [...orderedActiveBattles, ...orderedReports]}
               simulationId={simulation.id}
               warId={war.id}
-              emptyTitle="Nema bitaka"
+              emptyTitle={usesArchive ? 'Nema aktivnih bitaka' : 'Nema bitaka'}
               emptyHint={battlesEmptyHint(war)}
             />
           ) : null}
-          {activeTab === 'negotiations' && negotiations ? (
-            <PeaceNegotiationPanel negotiations={negotiations.negotiations} error={negotiations.error} participants={participants}
+          {tab === 'negotiations' && negotiations ? (
+            <PeaceNegotiationPanel desk={desk} negotiations={negotiations.negotiations} error={negotiations.error} participants={participants}
               players={multiplayer.players ?? []} busyId={negotiations.busyId} onAction={negotiations.act} onRetry={negotiations.reload}
               onCounter={(negotiation) => actions.openModal('counter', { negotiation })} />
           ) : null}
-          {activeTab === 'peace' ? <WarPeacePanel simulationId={simulation.id} peaceAgreements={peaceAgreements} secessionOutcome={war.independenceCrisis?.warOutcome} /> : null}
-          {activeTab === 'timeline' ? <WarTimelinePanel timeline={timeline} /> : null}
+          {tab === 'reports' ? <WarReports detail={detail} completedBattles={orderedReports} activeTab={activeTab} /> : null}
+          {tab === 'peace' ? <WarPeacePanel simulationId={simulation.id} peaceAgreements={peaceAgreements} secessionOutcome={war.independenceCrisis?.warOutcome} /> : null}
+          {tab === 'timeline' ? <WarTimelinePanel timeline={timeline} /> : null}
         </GameTabPanels>
       </GamePanel>
 

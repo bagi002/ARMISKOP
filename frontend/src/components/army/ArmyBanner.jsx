@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import ArmyDeleteAction from '../ArmyDeleteAction';
 import ArmyNameEditor from '../ArmyNameEditor';
@@ -12,12 +12,14 @@ import { resolveArmyEngagements } from '../../utils/armyReviewUi';
 import { statePath } from '../../utils/cityEconomyUi';
 import { buildArmyHeaderTiles } from '../../utils/armyDossierUi';
 import { resolveArmyCrumb, resolveArmyMapLink } from '../../utils/armyScreenUi';
+import { armyBattleLinks } from '../../utils/warDeskUi';
 import { DEFAULT_STATE_COLOR } from '../../utils/stateOverviewUi';
 
 // Zaglavlje vojske u varijanti Štab (REQ-SW-482, REQ-SW-588, REQ-SW-957): putanja "Moje vojske › ime", ime sa
 // promjenom (REQ-SW-460), država vlasnik, stanje bitke, popunjenost i bazni grad, povratak na mapu (?from=, #456),
 // glavna radnja "Naruči naoružanje" i sažeti pokazatelji vojske. Partija, datum i budžet države su u HUD-u.
 function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter, onOpenAddWeapon, compact }) {
+  const { pathname, search } = useLocation();
   const [searchParams] = useSearchParams();
   const { usesSeats, ownsState } = useMultiplayer();
   const [name, setName] = useState(army.name);
@@ -25,6 +27,7 @@ function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter
   const mapLink = resolveArmyMapLink(searchParams, simulationId, army.hasMap);
   const formation = buildNodeFormation(commandCenter?.index, commandCenter?.rootNode);
   const battles = resolveArmyEngagements(army.groups);
+  const battleLinks = armyBattleLinks(army.groups, simulationId, pathname + search);
   const facts = buildArmyHeaderTiles(army, { holdingCount, unitCount });
 
   const factList = (
@@ -54,7 +57,12 @@ function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter
               Država <Link to={statePath(simulationId, army.stateId)}>{army.stateName}</Link>
             </span>
             <StateOwnerChip stateId={army.stateId} />
-            <Chip tone={battles ? 'red' : 'green'}>{battles ? `U bitci · ${battles}` : 'Van bitke'}</Chip>
+            {battleLinks.length ? (
+              <details className="army-engagements">
+                <summary>Bitke u toku ({battles})</summary>
+                <ul>{battleLinks.map(({ id, name, to }) => <li key={id}><Link to={to}>{name}</Link></li>)}</ul>
+              </details>
+            ) : <Chip tone={battles ? 'red' : 'green'}>{battles ? `U bitci · ${battles}` : 'Van bitke'}</Chip>}
             <ArmyFillBar ratio={formation?.fillRatio} className="army-banner-fill" />
             <ArmyBaseCitySelect army={army} simulationId={simulationId} />
           </div>

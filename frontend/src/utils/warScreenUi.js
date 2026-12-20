@@ -1,6 +1,7 @@
 import { resolveHeadquartersReturn } from './headquartersReturnUi.js';
 import { resolveMapReturnPath } from './mapReturnContext.js';
 import { resolveDirectoryReturnPath, RETURN_PARAM, withReturnPath } from './cityReturnPath.js';
+import { resolveArmyBattleReturn } from './warDeskUi.js';
 import { formatPoints, formatTerritory, formatWarDate, formatWarDuration } from './simulationWarsUi.js';
 
 // Ratovi, bitke i pregovori u varijanti Štab (REQ-SW-958): naslov spiska, putanja "Ratovi i bitke › rat › bitka",
@@ -47,16 +48,20 @@ function carryMapReturn(href, searchParams) {
 
 function resolveWarMapLink(searchParams, simulationId) {
   const back = searchParams ? resolveMapReturnPath(searchParams, simulationId) : null;
-  return back ? { to: back, label: 'Nazad na mapu' } : { to: `/simulations/${simulationId}/map`, label: 'Otvori mapu' };
+  if (back) return { to: back, label: 'Nazad na mapu' };
+  return resolveArmyBattleReturn(searchParams, simulationId) ?? { to: `/simulations/${simulationId}/map`, label: 'Otvori mapu' };
 }
 
 // Putanja: spisak ratova › rat › bitka; zadnja karika je trenutni ekran (bez linka).
-function buildWarCrumbs(simulationId, war, battle = null, searchParams = null) {
+function buildWarCrumbs(simulationId, war, battle = null, searchParams = null, desk = false) {
   const from = searchParams && resolveDirectoryReturnPath(searchParams, simulationId, 'wars');
   const home = resolveHeadquartersReturn(searchParams, simulationId);
   const crumbs = [{ key: 'wars', label: home ? 'Središte' : 'Ratovi i bitke', to: home ?? from ?? `/simulations/${simulationId}/wars` }];
   if (!war) return crumbs;
-  crumbs.push({ key: 'war', label: war.name, to: battle ? carryMapReturn(`/simulations/${simulationId}/wars/${war.id}`, searchParams) : null });
+  const warPath = `/simulations/${simulationId}/wars/${war.id}`;
+  const warHref = !desk ? warPath : battle?.status === 'completed'
+    ? `${warPath}?tab=reports&report=battles` : `${warPath}?tab=battles`;
+  crumbs.push({ key: 'war', label: war.name, to: battle ? carryMapReturn(warHref, searchParams) : null });
   if (battle) crumbs.push({ key: 'battle', label: battle.name, to: null });
   return crumbs;
 }
