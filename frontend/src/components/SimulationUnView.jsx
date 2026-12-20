@@ -80,7 +80,7 @@ function SimulationUnView({ simulation, simulationId, unActions, desk = false })
         <div className="un-content" ref={contentRef}>
           <GameTabPanels tabs={overview.tabs} groupId={groupId} activeKey={activeTab} className={desk && activeTab === 'resolutions' ? 'un-board ks-un-board' : 'un-board'}>
             {activeTab === 'overview' ? (
-              <UnOverviewTab unOrganization={unOrganization} attentionItems={overview.attentionItems}
+              <UnOverviewTab desk={desk} unOrganization={unOrganization} attentionItems={overview.attentionItems}
                 complianceByStateId={complianceByStateId} onNavigate={openFromOverview} />
             ) : null}
             {activeTab === 'assembly' ? (

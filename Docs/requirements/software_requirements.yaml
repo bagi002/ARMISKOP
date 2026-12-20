@@ -18934,6 +18934,10 @@
     i povratak u izvorni ekran i ladicu. Potvrda radnje ili novog poteza zamjenjuje čitanje HUD-a u letu, tako da
     zakašnjeli odgovor ne može vratiti riješenu depešu (#743). Trezor, Nadzor, Skupština, stari URL-ovi, članstvo, prava, potvrde i
     pravila prebrojavanja zadržavaju postojeće ponašanje.
+    Dorada #755 zadržava naslov i kartice UN-a unutar visine okvira partije. Pregled ima zaseban red
+    odluka i pregled trezora, članica i događaja, sa nezavisnim pomjeranjem. Skupština i Trezor zadržavaju
+    lokalne kartice vidljivim dok se pomjera sadržaj radne cjeline. Obje palete Komandnog stola koriste
+    iste tokene kao ostatak igre.
 
 - id: REQ-SW-1307
   name: Statistika i poređenje serija na Komandnom stolu

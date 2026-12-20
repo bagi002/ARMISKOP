@@ -19,27 +19,16 @@ const WORKSPACES = [
 ];
 
 // Pocetni tab UN stranice (REQ-SW-208): sta trazi paznju, trezor, clanice i najnoviji dogadjaji, sa precicama u celine.
-function UnOverviewTab({ unOrganization, attentionItems, complianceByStateId, onNavigate }) {
+function UnOverviewTab({ unOrganization, attentionItems, complianceByStateId, onNavigate, desk = false }) {
   const memberStates = unOrganization.memberStates ?? [];
   const recentTransfers = (unOrganization.recentBudgetTransfers ?? []).slice(0, 4);
   const activeLoans = (unOrganization.imfLoans ?? []).filter((loan) => loan.status === 'active');
   const remainingDebt = activeLoans.reduce((total, loan) => total + Number(loan.remainingAmount ?? 0), 0);
 
-  return (
-    <div className="un-overview">
-      <nav className="un-overview-links" aria-label="Prečice iz pregleda UN-a">
-        {WORKSPACES.map(({ tab, section, label }) => (
-          <GameButton key={label} size="small" onClick={() => onNavigate(tab, section)}>{label}</GameButton>
-        ))}
-      </nav>
-      <section className="un-card un-overview-attention">
-        <header className="un-card-head">
-          <h3>Traži pažnju <span className="un-count-pill">{attentionItems.length}</span></h3>
-        </header>
-        <UnAttentionList items={attentionItems} memberCount={memberStates.length}
-          majorityThreshold={unOrganization.majorityThreshold} onNavigate={onNavigate} />
-      </section>
-
+  const attention = <UnAttentionList items={attentionItems} memberCount={memberStates.length}
+    majorityThreshold={unOrganization.majorityThreshold} onNavigate={onNavigate} />;
+  const summary = (
+    <>
       <section className="un-card un-overview-treasury">
         <header className="un-card-head">
           <h3>Trezor</h3>
@@ -92,6 +81,30 @@ function UnOverviewTab({ unOrganization, attentionItems, complianceByStateId, on
         </header>
         <UnTimeline unOrganization={unOrganization} limit={6} showFilters={false} />
       </section>
+    </>
+  );
+
+  return (
+    <div className={desk ? 'un-overview ks-un-overview' : 'un-overview'}>
+      <nav className="un-overview-links" aria-label="Prečice iz pregleda UN-a">
+        {WORKSPACES.map(({ tab, section, label }) => (
+          <GameButton key={label} size="small" onClick={() => onNavigate(tab, section)}>{label}</GameButton>
+        ))}
+      </nav>
+      <section className="un-card un-overview-attention">
+        <header className="un-card-head">
+          <h3>Traži pažnju <span className="un-count-pill">{attentionItems.length}</span></h3>
+        </header>
+        {desk ? (
+          <div className="ks-scroll ks-un-attention-scroll" role="region" aria-label="Odluke koje traže pažnju" tabIndex={0}>
+            {attention}
+          </div>
+        ) : attention}
+      </section>
+
+      {desk ? (
+        <aside className="ks-scroll ks-un-overview-summary" aria-label="Stanje organizacije" tabIndex={0}>{summary}</aside>
+      ) : summary}
     </div>
   );
 }

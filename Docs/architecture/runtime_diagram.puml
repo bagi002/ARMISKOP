@@ -7302,6 +7302,8 @@ else posmatrač ili zaključena odluka
   UnDossier643 --> Player643 : izvještaj za čitanje
 end
 UnDossier643 -> Dispatch643 : povratak na izvorni ekran i otvorenu ladicu
+Player643 -> UnDossier643 : Pregled ili druga radna cjelina
+UnDossier643 --> Player643 : naslov i kartice ostaju, pomjera se sadržaj ploče (#755)
 
 newpage Poređenje u Statistici (#644, REQ-SW-1307)
 actor "Igrač" as Player644
