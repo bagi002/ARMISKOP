@@ -1,3 +1,4 @@
+import { isLoopbackHost } from '../../../shared/game/lanAddress.js';
 import { needsLobby } from '../../../shared/game/lobbyStatus.js';
 import { hasEnteredLobby } from './lobbyEntryUi.js';
 
@@ -94,11 +95,15 @@ function describeLobby(lobby, { isStale = false, isLeaving = false } = {}) {
   return missing.length ? `Čekamo: ${missing.join(', ')}.` : 'Svaki igrač mora biti na svom računaru.';
 }
 
-// Adresa za ostale igrače; localhost važi samo na ovom računaru, pa se umjesto njega navodi njegova IP adresa.
-function buildJoinAddress(location = globalThis.location) {
+// Odredište se gradi od adrese klijenta ili lan adrese domaćina, uz port frontenda.
+function buildJoinAddress(location = globalThis.location, lanHost = null, simulationId = null) {
   if (!location?.hostname) return null;
-  const isLocal = /^(localhost|127\.|\[?::1)/.test(location.hostname);
-  return { isLocal, url: `${location.protocol}//${isLocal ? '<IP adresa ovog računara>' : location.hostname}${location.port ? `:${location.port}` : ''}` };
+  const isLocal = isLoopbackHost(location.hostname);
+  const host = isLocal ? lanHost : location.hostname;
+  const id = Number(simulationId);
+  const path = Number.isSafeInteger(id) && id > 0 ? `/simulations/${id}` : '/simulations';
+  const url = host ? `${location.protocol}//${host}${location.port ? `:${location.port}` : ''}${path}` : null;
+  return { isLocal, url };
 }
 
 export {

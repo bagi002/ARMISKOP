@@ -57,7 +57,8 @@ async function open(t, path = '/', { simulations = [mp, sp, gm], last = null, se
       if (request.method === 'POST') claims.add(id);
       if (request.method === 'DELETE') claims.delete(id);
     }
-    const data = part === '/simulations' ? simulations
+    const data = part === '/lan-join' ? { hosts: ['192.168.1.45', '10.1.0.21'] }
+      : part === '/simulations' ? simulations
       : part === '/simulations/642' ? ownership
         : part === '/simulations/643' ? { ...gm, states }
           : part === '/simulations/641' ? { ...sp, states }
@@ -174,4 +175,24 @@ test('domaćin dobija potvrdu prisustva, a gost oporavak veze i ponovni ulaz', a
   assert.match(view.container.textContent, /Čekaonica.*Igraš kao Marko.*Čekamo: Ana/);
   assert.doesNotMatch(view.container.textContent, /Otvorena partija/);
   assert.deepEqual(writes, [{ id: 1, method: 'POST' }, { id: 1, method: 'DELETE' }, { id: 2, method: 'POST' }]);
+});
+
+test('domaćin na localhostu dobija mrežnu adresu u čarobnjaku i tačnu vezu na izboru igrača', async (t) => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  Object.defineProperty(globalThis, 'location', { configurable: true, value: new URL('http://localhost:5173') });
+  t.after(() => original ? Object.defineProperty(globalThis, 'location', original) : delete globalThis.location);
+
+  await t.test('čarobnjak mrežne igre prikazuje adresu Biblioteke', async (part) => {
+    const { view } = await open(part, '/simulations/new?mode=multiplayer');
+    const panel = view.container.querySelector('.pe-join-panel');
+    assert.equal(panel.querySelector('input').value, 'http://192.168.1.45:5173/simulations');
+    assert.equal(panel.querySelector('select').querySelectorAll('option').length, 2);
+    await click(findButton(panel, 'Označi adresu'));
+    assert.match(panel.textContent, /Kopiraj je sa Ctrl\+C/);
+  });
+
+  await t.test('izbor igrača prikazuje adresu konkretne partije', async (part) => {
+    const { view } = await open(part, '/simulations/642');
+    assert.equal(view.container.querySelector('.pe-join-panel').querySelector('input').value, 'http://192.168.1.45:5173/simulations/642');
+  });
 });

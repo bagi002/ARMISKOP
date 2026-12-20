@@ -4317,6 +4317,10 @@ component "Stanje učitavanja partije i Središta (#739)" as EntryLoading739
 Gate962 --> EntryLoading739 : čitanje partije ili zauzimanje mjesta
 EntryLibrary1309 --> EntryLoading739 : ili ulaz na sačuvanu adresu
 EntryLobby1309 --> Lobby617 : postojeće potvrde prisustva
+component "Adresa za ulaz u Mrežnu igru (#782)" as LanJoin782
+NewGame579 --> LanJoin782 : veza do Biblioteke
+EntryLobby1309 --> LanJoin782 : veza do partije
+LanJoin782 --> Backend : lokalni GET /api/lan-join
 
 ' Povratak u registre i sistemsko smanjeno kretanje (#736)
 component "Povratak na red registra" as RegistryRow736

@@ -3,6 +3,7 @@ import useSeatPicker from '../../hooks/useSeatPicker';
 import { describeLostSeat } from '../../utils/partyEntryUi';
 import { ConfirmDialog, ErrorState, GameButton, ViewState } from '../ui';
 import PartyEntryFrame from './PartyEntryFrame';
+import LobbyJoinPanel from './LobbyJoinPanel';
 import SeatRow from './SeatRow';
 
 // Ekran "Izaberi igrača" (REQ-SW-583, REQ-SW-962): ko je igrač, koje države vodi, stanje mjesta i prisustvo na mreži.
@@ -33,6 +34,7 @@ function MultiplayerSeatPicker() {
           </ul>
         )}
       </ViewState>
+      <LobbyJoinPanel simulationId={simulationId} />
       <div className="pe-actions"><GameButton to="/simulations" variant="ghost">Učitaj drugu partiju</GameButton></div>
       <ConfirmDialog
         isOpen={Boolean(busySeat)}

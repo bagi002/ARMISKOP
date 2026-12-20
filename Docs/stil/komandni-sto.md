@@ -241,6 +241,8 @@ Topli ton i blago potamnjeli rubovi daju papiru izgled starog izdanja. Mastilo z
 Početni meni koristi kartu scenarija kao glavni vizuelni kadar. Brifing nastavka prikazuje partiju i poznatu ulogu.
 U Biblioteci je karta glavni kadar izabrane partije. Naslov i nastavak ostaju iznad karte i podataka.
 Zastor učitavanja prikazuje stvarnu fazu bez procjene trajanja. Greška nudi ponovni pokušaj i Biblioteku.
+U Mrežnoj igri adresa i komanda za kopiranje nalaze se zajedno. Čarobnjak nudi vezu do Biblioteke, a izbor
+igrača i čekaonica direktnu vezu do partije.
 
 ### Obrada poteza
 

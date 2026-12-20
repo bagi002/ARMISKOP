@@ -6,6 +6,7 @@ import MenuBackdrop from '../components/home/MenuBackdrop';
 import WizardBriefingStep from '../components/newgame/WizardBriefingStep';
 import WizardMapStep from '../components/newgame/WizardMapStep';
 import GameModePicker from '../components/home/GameModePicker';
+import LobbyJoinPanel from '../components/multiplayer/LobbyJoinPanel';
 import WizardStatesStep from '../components/newgame/WizardStatesStep';
 import useFieldFocus from '../hooks/useFieldFocus';
 import useNewGameWizard from '../hooks/useNewGameWizard';
@@ -81,6 +82,7 @@ function CreationWizard({ queryMode, mapId }) {
             <p className="ng-map-preset">Scenarij iz kataloga: <strong>{wizard.template.name}</strong></p>
           ) : null}
         </header>
+        {wizard.mode === 'multiplayer' ? <LobbyJoinPanel /> : null}
         {wizard.error && !isInlineField(wizard.errorField) ? <p className="form-message error ng-error" role="alert">{wizard.error}</p> : null}
         {queryNotice ? <p className="ng-notice" role="status">{queryNotice}</p> : null}
         {desk ? (

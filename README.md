@@ -2320,7 +2320,9 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
   (2-8 igraca). Za multiplayer se unose imena igraca i svakoj drzavi se bira igrac; konfederacija i njene
   clanice pripadaju istom igracu. Kreiranje nije moguce dok neka drzava nema igraca ili neki igrac nema drzavu.
 - Igra se na istoj mrezi (LAN): jedan racunar pokrece `./start.sh`, a ostali otvaraju
-  `http://<IP-tog-racunara>:5173`. Frontend sam salje zahteve na backend na istoj adresi (port 3001).
+  adresu prikazanu u Mrežnoj igri. Prije kreiranja partije veza otvara Biblioteku, a na izboru igrača i u čekaonici
+  otvara baš tu partiju. Na primjer, `http://192.168.1.5:5173/simulations/42`. Frontend šalje zahtjeve
+  na backend istog računara (port 3001).
 - Pri ulasku u multiplayer simulaciju bira se igrac na ekranu "Izaberi igrača"; izbor se pamti na tom racunaru
   ("Promijeni igrača" u meniju pauze). PIN ne postoji.
 - Igrac otvara i menja samo svoje drzave, vojske i gradove (okupirani grad pripada okupatoru). Tudje drzave,

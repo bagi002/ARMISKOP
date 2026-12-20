@@ -61,7 +61,7 @@ function MultiplayerLobby({ onStart }) {
             )}
           </ViewState>
         </GamePanel>
-        <LobbyJoinPanel simulationName={simulationName} simulationId={simulationId} />
+        <LobbyJoinPanel simulationId={simulationId} />
       </div>
       <div className="pe-actions">
         <GameButton busy={isLeaving} busyLabel="Napuštanje mjesta…" onClick={() => { setLeaving(true); leaveSeat(); }}>Promijeni igrača</GameButton>
