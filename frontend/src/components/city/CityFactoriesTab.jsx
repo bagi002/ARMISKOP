@@ -6,12 +6,13 @@ import { NEW_ITEM, resolveSelection } from '../../hooks/useCityPageSelection';
 import CityFactoriesSummary from '../CityFactoriesSummary';
 import CityFactoryBuildRow from '../CityFactoryBuildRow';
 import CityFactoryDetail from './CityFactoryDetail';
+import CityAssetRegister from './CityAssetRegister';
 import CityFactoryList from './CityFactoryList';
 import { FactoryRules } from './CityRules';
 import { GameButton, GamePanel } from '../ui';
 
 // Kartica "Fabrike": zbir, lista levo i detalj izabrane fabrike desno (ili forma za gradnju).
-function CityFactoriesTab({ city, costs, stateBudget, busyAction, suggestedName, selectedId, onSelect, onBuild, onInvest, onRename }) {
+function CityFactoriesTab({ desk = false, city, costs, stateBudget, busyAction, suggestedName, selectedId, onSelect, onBuild, onInvest, onRename }) {
   const { simulationId } = useParams();
   const [searchParams] = useSearchParams();
   const from = searchParams.get(RETURN_PARAM);
@@ -24,6 +25,7 @@ function CityFactoriesTab({ city, costs, stateBudget, busyAction, suggestedName,
   return (
     <GamePanel className="asset-workspace">
       <div className="asset-toolbar">
+        {desk ? <h2>Fabrike grada</h2> : null}
         <CityFactoriesSummary summary={summarizeCityFactories(city)} />
         <div className="asset-toolbar-actions">
           {returnTo ? <GameButton to={returnTo}>Nazad na fabrike</GameButton> : null}
@@ -36,10 +38,11 @@ function CityFactoriesTab({ city, costs, stateBudget, busyAction, suggestedName,
       </div>
 
       <div className="asset-master-detail">
-        <div className="asset-master">
-          <CityFactoryList factories={factories} selectedId={selection.item?.id ?? ''} onSelect={onSelect} />
-        </div>
-        <div className="asset-detail-slot">
+        <CityAssetRegister desk={desk} items={factories} label="Pretraži fabrike">
+          {(visible) => <CityFactoryList desk={desk} factories={visible} selectedId={selection.item?.id ?? ''} onSelect={onSelect} />}
+        </CityAssetRegister>
+        <div className="asset-detail-slot" key={desk ? selection.item?.id ?? NEW_ITEM : undefined}
+          tabIndex={desk ? 0 : undefined} role={desk ? 'region' : undefined} aria-label={desk ? 'Detalj fabrike' : undefined}>
           {selection.isNew ? (
             <GamePanel as="article" className="asset-detail" aria-label="Nova fabrika" title="Nova fabrika">
               <p className="ui-muted">
@@ -65,6 +68,7 @@ function CityFactoriesTab({ city, costs, stateBudget, busyAction, suggestedName,
               busyAction={busyAction}
               onInvest={onInvest}
               onRename={onRename}
+              desk={desk}
             />
           )}
         </div>

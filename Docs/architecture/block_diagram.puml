@@ -2757,10 +2757,12 @@ component "ArmyProcurementPanel\n(DataTable + ArmyProcurementDetail GamePanel)" 
 component "ObligationsCalendar\n(GamePanel + vremenska linija)" as Calendar634
 MarketView634 --> Calendar634
 ' REQ-SW-635: stranica grada na UI kit
-component "SimulationCityPage\n(DossierHeader + GameTabs i povezani paneli 4 kartice)" as CityPage635
+component "SimulationCityPage\n(zaglavlje s kasom, kartice i radni prostor #774)" as CityPage635
+component "Pregled grada\n(stanovništvo i registar dostupnih radnji)" as CityOverview774
+CityPage635 --> CityOverview774 : pokazatelji i ulazi u kartice
 component "CityFactoriesTab / CityUniversitiesTab\n(DataTable + GamePanel Odluke)" as CityTabs635
 component "CityInfrastructureTab\n(StatTile + GamePanel Odluke)" as CityInfra635
-CityPage635 --> CityTabs635
+CityPage635 --> CityTabs635 : pretraga u registru i zasebne oblasti skrola
 CityPage635 --> CityInfra635
 ArmyProc634 --> Calendar634
 MarketView634 --> DB : postojeci market/procurement API (bez izmjena)

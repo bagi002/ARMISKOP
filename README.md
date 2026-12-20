@@ -2301,6 +2301,8 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 - Izdanje nastaje posle upisa poteza; ako generisanje ne uspe, potez ostaje upisan, a izdanje se napravi
   pri prvom citanju. Procitano izdanje se pamti u pregledacu po simulaciji i igracu.
 - Na Komandnom stolu Hronika ima registar izdanja i zaseban novinski čitač. „Čitaj izdanje“ prebaci fokus u sadržaj, a „Na izdanja“ ga vrati na arhivu. Filteri i izabrano izdanje ostaju dostupni po povratku pregledačem (REQ-SW-1308).
+- Dosije grada na Komandnom stolu drži navigaciju i raspoloživu kasu iznad radnog prostora. Pregled otvara fabrike,
+  univerzitete i infrastrukturu, a dugački registri i detalji pomjeraju se unutar svojih ploča (REQ-SW-635).
 - Meni "Hronika" (`/simulations/:id/chronicle`) je arhiva svih izdanja sa pretragom teksta i filterima po
   kategoriji, drzavi i godini.
 - Implementacija: `backend/src/chronicle/`, `backend/src/services/chronicle/`,
