@@ -74,6 +74,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - GM multiplayer (REQ-SW-581): igraci dijele sve drzave mape; uz ime drzave (tabela, legenda mape, diplomatija) stoji
   cip vlasnika u boji igraca ("Ti" za tvoje drzave); u SP/MP nema cipa "AI" (REQ-SW-604), a u GM-u AI drzave i dalje nose cip "AI"
 - Ratovi i bitke (REQ-SW-1303) odvajaju aktivne predmete, pregovore i arhivu, s povratkom na mapu ili vojsku.
+- Nabavka (REQ-SW-1304) povezuje kasu kupca, dostupnost, cijenu i rok ponude. Povratak iz ugovora vodi na prethodni filter.
 - Ratna soba (REQ-SW-590, REQ-SW-629): kartice ratova sa stranama u bojama drzava, dosije rata i takticki pregled
   bitke; carobnjak mira, uredi rat/ucesnike, odobravanje kruga i povlacenje su GameModal (UI kit, so-note,
   ui-modal-actions); pregovori su GamePanel kartice sa Prihvati / Odbij / Kontra; Esc u carobnjaku mira vraca korak

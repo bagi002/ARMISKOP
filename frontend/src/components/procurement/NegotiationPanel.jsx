@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { marketContractLink } from '../../utils/marketDeskUi';
 import { toTargetPayload } from '../../utils/contractTermsUi';
 import { NEGOTIATION_STATUS_LABELS, formatInteger, formatMoney, formatTurn } from '../../utils/procurementUi';
 import { statusTone } from '../../utils/procurementTone';
@@ -23,7 +25,13 @@ function negotiationFacts(negotiation, isOpen, timeline) {
 // Pregovor sa jednom kompanijom: poruka kompanije, varijante, kontraponuda, potpis (REQ-SW-161, REQ-SW-162)
 // i raspored u jedinice posle potpisa (REQ-SW-205). REQ-SW-1050/1051: zajedničko zaglavlje detalja, odustajanje uz
 // potvrdu, a kad potpis ili odustajanje skloni dugme, fokus ide na naslov pregovora (`focusOnMount` i poslije zahtjeva).
-function NegotiationPanel({ armies = [], negotiation, signedContract, timeline, isBusy, error, onSign, onCounter, onCancel, focusOnMount = false, simulationId }) {
+function NegotiationPanel({ armies = [], negotiation, signedContract, timeline, isBusy, error, onSign, onCounter, onCancel, focusOnMount = false, simulationId, desk = false, buyerBudget }) {
+  const { pathname, search } = useLocation();
+  const origin = new URLSearchParams(search);
+  if (origin.get('tab') === 'negotiations') origin.set('negotiationScope', 'closed');
+  const contractId = signedContract?.id ?? negotiation.contractId;
+  const contractLink = desk && contractId ? marketContractLink(simulationId, signedContract?.armyId ?? negotiation.armyId,
+    contractId, `${pathname}?${origin}`) : null;
   const confirm = useConfirm();
   const headingRef = useRef(null);
   const stateKey = `${negotiation.id}:${negotiation.status}:${signedContract?.id ?? ''}`;
@@ -61,9 +69,10 @@ function NegotiationPanel({ armies = [], negotiation, signedContract, timeline, 
 
       {signedContract ? (
         <ProcurementNotice tone="green">
-          Ugovor #{signedContract.id} je potpisan ({formatMoney(signedContract.totalValue)}). Pregled, uplate, aneks i otkaz su na stranici vojske u panelu „Nabavke vojske“.
+          Ugovor #{signedContract.id} je potpisan ({formatMoney(signedContract.totalValue)}).
         </ProcurementNotice>
       ) : null}
+      {contractLink ? <GameButton size="small" to={contractLink}>Otvori ugovor</GameButton> : null}
       {signedContract?.allocationPending ? <ContractAllocationLoader simulationId={simulationId} contract={signedContract} /> : null}
       {error ? <ErrorState compact title="Radnja nije izvršena" message={error} /> : null}
 
@@ -79,7 +88,7 @@ function NegotiationPanel({ armies = [], negotiation, signedContract, timeline, 
           <ContractVariantCard
             key={variant.id}
             variant={variant}
-            timeline={timeline}
+            timeline={timeline} buyerBudget={desk && isOpen ? buyerBudget : undefined}
             canSign={isOpen && !signedContract && (!needsTarget || Boolean(target.armyId))}
             isBusy={isBusy}
             onSign={handleSign}

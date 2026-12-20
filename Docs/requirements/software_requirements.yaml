@@ -3858,6 +3858,7 @@
     osvezava i prikazuje poruku; posle potpisa novog ugovora sa stranice vojske
     ugovor se pojavljuje u panelu. Panel je prikazan i kada vojska nema
     ugovora, sa kratkim objasnjenjem.
+    Na Komandnom stolu izabrani ugovor i filter ostaju u adresi po REQ-SW-1304.
 
 - id: REQ-SW-181
   name: Kartice borbenog rasporeda - ima / planirano po kategoriji
@@ -18169,6 +18170,7 @@
     činjenica. Tender sa potpisanim ugovorom vodi linkom "Otvori nabavke vojske" na ugovore vojske. Market koji se
     ne učita ima "Pokušaj ponovo" i "Nazad na Središte"; neuspjelo osvježavanje ostavlja podatke i nudi ponovni
     pokušaj. Tekst marketa je ijekavica sa dijakriticima. Pravila kupovine, vidljivosti i API se ne mijenjaju.
+    Komandni sto koristi registar ponuda i izabrani detalj po REQ-SW-1304.
 
 - id: REQ-SW-1051
   name: Pragovi, učitavanje, greške i fokus u formama vojnog marketa
@@ -18860,3 +18862,16 @@
     Adresa nosi izabrani rat, bitku, pregovor ili potpisani sporazum i odgovarajući prikaz. Ulaz s mape čuva
     selekciju i kameru. Svaka aktivna bitka vojske ima direktan ulaz i povratak u odabrani čvor ili opseg
     registra. Vidljivost, dozvole i potvrde koriste postojeća pravila REQ-SW-609, REQ-SW-610 i REQ-SW-627.
+
+- id: REQ-SW-1304
+  name: Nabavka i poređenje ponuda na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #638. Nabavka na 1920 × 1080 u prvom prikazu povezuje izabranog kupca i njegov budžet sa
+    zalihom, jediničnom cijenom, rokom i radnjom ponude. Registar koristi male ilustracije, a detalj veću
+    ilustraciju i odvojene uslove za robu sa stanja i proizvodnju. Filter, redoslijed i izbor ostaju u adresi.
+    Zabrana, nedostupnost i cijena iznad budžeta prikazuju se uz ponudu. Uplata pri potpisu ostaje iznos
+    varijante iz postojećeg pregovora; provjere prava i raspoložive kase ostaju po postojećim pravilima.
+    Tender, pregovor i ugovor ističu cijenu, rok i stanje. Direktan ulaz u ugovor i povratak čuvaju filter
+    i izabrani predmet. Pri promjeni kupca prethodna kasa, ponude i radnje odmah se sklanjaju po REQ-SW-1203.

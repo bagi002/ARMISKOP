@@ -7,8 +7,8 @@ import {
 } from '../api/simulationProcurementApi';
 
 // Tok jednog pregovora (REQ-SW-161, REQ-SW-162): zahtev -> varijante -> kontraponuda -> potpis ili odustajanje.
-function useContractNegotiation(simulationId, { onChanged } = {}) {
-  const [negotiation, setNegotiation] = useState(null);
+function useContractNegotiation(simulationId, { onChanged, initialNegotiation = null } = {}) {
+  const [negotiation, setNegotiation] = useState(initialNegotiation);
   const [signedContract, setSignedContract] = useState(null);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState('');

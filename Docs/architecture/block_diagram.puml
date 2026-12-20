@@ -4243,4 +4243,11 @@ WarRegister642 --> WarWork642 : odabrani predmet i kartica
 WarWork642 --> WarReturns642 : provjeren izvor i povratak
 WarWork642 --> WarPages958 : postojeći podaci i dozvole
 
+component "Registar ponuda i izabrani artikl (#638, REQ-SW-1304)" as OfferDesk638
+component "Detalji pregovora, tendera i ugovora" as Procurement638
+MarketView1050 --> OfferDesk638 : filter, izbor i kupac
+OfferDesk638 --> OwnedRecord1203 : prikazuje odgovor trenutnog kupca
+OfferDesk638 --> Procurement638 : zahtjev i uslovi
+Procurement638 --> DetailHead1050 : stanje, iznos i rok
+
 @enduml
