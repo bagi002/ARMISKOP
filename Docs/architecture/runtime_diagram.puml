@@ -6995,10 +6995,16 @@ newpage Javni odnosi i sporazumi u Svijetu (#688, REQ-SW-1289)
 actor "Igrač, GM ili posmatrač" as Viewer688
 participant "Svijet → Odnosi i sporazumi" as World688
 participant "Javni pregled diplomatije" as Public688
-Viewer688 -> World688 : otvori matricu ili važeće sporazume
+Viewer688 -> World688 : otvori kartu odnosa, matricu ili važeće sporazume
 World688 -> Public688 : GET /diplomacy?view=public
 Public688 --> World688 : države, javni odnosi i važeći sporazumi
 World688 --> Viewer688 : pregled stranih država
+opt karta odnosa (#709)
+  World688 -> Public688 : GET /map
+  Public688 --> World688 : zvanične granice
+  Viewer688 -> World688 : izbor države na karti ili spisku
+  World688 --> Viewer688 : ista država u adresi, obojene teritorije i tačne vrijednosti
+end
 opt stari URL ponude uz postojeće pravo pristupa
   World688 --> Viewer688 : Odnosi ovlašćene države, isti predmet
 end

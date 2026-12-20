@@ -3,6 +3,7 @@ import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-
 import { fetchDiplomacy } from '../api/simulationDiplomacyApi';
 import { StyleScope } from '../components/komanda';
 import RelationMatrix from '../components/diplomacy/RelationMatrix';
+import WorldRelationsMap from '../components/diplomacy/WorldRelationsMap';
 import TreatyList from '../components/diplomacy/TreatyList';
 import { ErrorState, GameTabPanels, GameTabs, LoadingState } from '../components/ui';
 import { useMultiplayer } from '../context/MultiplayerContext';
@@ -14,6 +15,7 @@ import { stateNameMap } from '../utils/diplomacyUi';
 import { publicDiplomacyForViewer, resolveWorldDiplomacyTab } from '../utils/worldDiplomacyUi';
 
 const TABS = [{ key: 'matrix', label: 'Matrica odnosa' }, { key: 'treaties', label: 'Važeći sporazumi' }];
+const DESK_TABS = [{ key: 'map', label: 'Karta odnosa' }, ...TABS];
 
 function WorldDiplomacy({ simulationId, access }) {
   const groupId = useId();
@@ -26,28 +28,33 @@ function WorldDiplomacy({ simulationId, access }) {
   );
   const { states, relations, treaties } = useMemo(() => publicDiplomacyForViewer(record, access), [record, access]);
   const names = useMemo(() => stateNameMap(states), [states]);
-  const active = resolveWorldDiplomacyTab(params.get('tab'));
+  const tabs = desk ? DESK_TABS : TABS;
+  const active = resolveWorldDiplomacyTab(params.get('tab'), desk);
   const stateHref = (id) => {
     const from = new URLSearchParams(params);
-    from.set('tab', 'matrix');
+    from.set('tab', active === 'map' ? 'map' : 'matrix');
     from.set('state', id);
     return ministryStateHref(simulationId, id, Boolean(access.canUseGmTools), `${pathname}?${from}`);
   };
-  const openTab = (tab) => setParams((previous) => {
+  const updateView = (params) => setParams((previous) => {
     const next = new URLSearchParams(previous);
-    next.set('tab', tab);
+    for (const [key, value] of Object.entries(params)) next.set(key, value);
     return next;
   }, { replace: true });
+  const openTab = (tab) => updateView({ tab });
+  const selectState = (state) => updateView({ tab: 'map', state });
 
   return (
     <StyleScope active={desk} className={desk ? 'ks-world-diplomacy' : 'dossier-page'} data-tour="page-diplomacy">
       <header><h1>Odnosi i sporazumi</h1></header>
       <div className={desk ? 'ks-relations-nav' : undefined}>
-        <GameTabs groupId={groupId} tabs={TABS} activeKey={active} onChange={openTab} label="Javna diplomatija" />
+        <GameTabs groupId={groupId} tabs={tabs} activeKey={active} onChange={openTab} label="Javna diplomatija" />
       </div>
-      <GameTabPanels groupId={groupId} tabs={TABS} activeKey={active} className={desk ? 'ks-plate ks-world-diplomacy-body' : undefined}>
+      <GameTabPanels groupId={groupId} tabs={tabs} activeKey={active} className={active === 'map' ? 'ks-world-map-panel' : desk ? 'ks-plate ks-world-diplomacy-body' : undefined}>
         {error ? <ErrorState title="Javna diplomatija nije učitana" message={error.message} onRetry={reload} isRetrying={isLoading} /> :
           !record ? <LoadingState message="Učitavanje javnih odnosa…" /> :
+            active === 'map' ? <WorldRelationsMap simulationId={simulationId} turnNumber={record.turnNumber} seat={access.player?.id}
+              states={states} relations={relations} selectedId={params.get('state')} onSelect={selectState} stateHref={stateHref} /> :
             active === 'matrix' ? <RelationMatrix {...{ stateHref, states, relations }} selectedStateId={params.get('state')} /> :
               <TreatyList treaties={treaties} names={names} emptyText="Nema važećih javnih sporazuma između drugih država." />}
       </GameTabPanels>

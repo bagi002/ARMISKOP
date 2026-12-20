@@ -9,7 +9,8 @@ function publicDiplomacyForViewer(record, access) {
   };
 }
 
-function resolveWorldDiplomacyTab(tab) {
+function resolveWorldDiplomacyTab(tab, mapEnabled = false) {
+  if (mapEnabled && (tab === null || tab === 'map')) return 'map';
   return tab === 'treaties' ? 'treaties' : 'matrix';
 }
 

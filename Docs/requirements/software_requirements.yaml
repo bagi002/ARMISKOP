@@ -18603,12 +18603,17 @@
     Otvaranje dosijea ponude iz registra čuva with, filter, pretragu i sortiranje za povratak.
 
 - id: REQ-SW-1289
-  name: Javna matrica odnosa i važeći sporazumi u Svijetu
+  name: Javna karta i matrica odnosa i važeći sporazumi u Svijetu
   status: In Review
   refines: REQ-043
   description: >
-    Issue #688. Svijet → Odnosi i sporazumi ima matricu odnosa i važeće javne sporazume između stranih
-    država, isključujući države igrača. Pregled je samo za čitanje. Ponude i njihove radnje pripadaju
+    Issue #688 i #709. U Komandnom stolu Svijet → Odnosi i sporazumi počinje kartom odnosa. Odabir
+    strane države na teritoriji ili spisku prikazuje njene javne odnose prema drugim državama. Karta koristi
+    zvanične granice, boju prema znaku odnosa i istaknutu polaznu državu. Spisak navodi tačnu vrijednost,
+    uključuje države bez zasebne teritorije i dostupan je i kada nema mape ili mapa nije učitana.
+    Kartice matrice i važećih javnih sporazuma ostaju dostupne. Izbor ostaje u URL-u i pri povratku iz
+    dosijea. Javna karta, matrica i sporazumi između stranih država isključuju države igrača, osim u GM
+    prikazu prema njegovim postojećim pravima. Pregled je samo za čitanje. Ponude i njihove radnje pripadaju
     Odnosima odgovarajuće države. Stare adrese diplomatske pošte preusmjeravaju na isti predmet kada
     gledalac ima pristup toj državi. Postojeće odredište za povratak iz matrice se zadržava.
 

@@ -1,0 +1,94 @@
+/* Javna karta odnosa (#709, REQ-SW-1289). Boja predstavlja odnos prema izabranoj državi. */
+.ks-world-diplomacy .ks-world-map-panel { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
+.ks-world-diplomacy .ks-world-relations-map {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(19rem, 31%, 25rem);
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+.ks-world-diplomacy .ks-world-map-board, .ks-world-diplomacy .ks-world-map-report {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  gap: 10px;
+  padding: 13px 14px;
+}
+.ks-world-diplomacy .ks-world-map-board { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.ks-world-diplomacy .ks-world-map-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.ks-world-diplomacy :is(.ks-world-map-head, .ks-world-report-heading) h2 { font: 700 28px/1.1 var(--ks-naslovi); margin: 0; overflow-wrap: anywhere; }
+.ks-world-diplomacy .ks-world-map-head span, .ks-world-diplomacy .ks-world-report-heading p { color: var(--ks-tih); font-size: 15px; margin-block: 0; }
+.ks-world-diplomacy .ks-world-map-board > .ui-view { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
+.ks-world-diplomacy .ks-world-map-board > .ui-view:has(> .ui-error) { grid-template-rows: auto minmax(0, 1fr); }
+.ks-world-diplomacy .ks-world-map-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  background:
+    linear-gradient(var(--ks-mreza) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(90deg, var(--ks-mreza) 1px, transparent 1px) 0 0 / 34px 34px,
+    var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-world-diplomacy .tone-positive { --ks-rel-color: var(--ks-dobar); }
+.ks-world-diplomacy .tone-negative { --ks-rel-color: var(--ks-los); }
+.ks-world-diplomacy .tone-neutral { --ks-rel-color: var(--ks-ivica); }
+.ks-world-diplomacy .tone-selected { --ks-rel-color: var(--ks-akcija-jaca); }
+.ks-world-diplomacy .ks-world-region {
+  stroke: var(--ks-okvir);
+  stroke-width: 1px;
+  fill: color-mix(in srgb, var(--ks-rel-color, var(--ks-plocha-vrh)) 60%, var(--ks-udubljeno));
+}
+.ks-world-diplomacy .ks-world-region.tone-selected { stroke: var(--ks-akcija-jaca); stroke-width: 2px; }
+.ks-world-diplomacy .ks-world-region[role='button'] { cursor: pointer; }
+.ks-world-diplomacy .ks-world-region[role='button']:hover { stroke: var(--ks-tekst); stroke-width: 2px; }
+.ks-world-diplomacy .ks-world-region[role='button']:focus-visible { stroke: var(--ks-fokus); stroke-width: 3px; outline: none; }
+.ks-world-diplomacy .ks-world-map-label {
+  pointer-events: none;
+  fill: var(--ks-tekst);
+  stroke: var(--ks-okvir);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  font-weight: 700;
+}
+.ks-world-diplomacy .ks-world-relation-legend {
+  display: flex; flex-wrap: wrap; gap: 5px 15px; margin: 0; padding: 0; list-style: none; color: var(--ks-tih); font-size: 14px;
+}
+.ks-world-diplomacy .ks-world-relation-legend li { display: inline-flex; align-items: center; gap: 5px; }
+.ks-world-diplomacy .ks-world-relation-legend i { width: 10px; height: 10px; border: 1px solid var(--ks-crna); background: var(--ks-rel-color); }
+.ks-world-diplomacy .ks-world-map-report { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.ks-world-diplomacy .ks-world-map-selector { display: grid; gap: 4px; color: var(--ks-tih); }
+.ks-world-diplomacy .ks-world-map-selector select { min-width: 0; width: 100%; }
+.ks-world-diplomacy .ks-world-relation-rows {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ks-ivica) transparent;
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-world-diplomacy .ks-world-relation-rows li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 10px;
+  min-height: 42px; border-bottom: 1px solid var(--ks-linija);
+}
+.ks-world-diplomacy .ks-world-relation-rows strong { overflow-wrap: anywhere; }
+.ks-world-diplomacy .ks-world-relation-rows small { display: block; color: var(--ks-tih); font-size: 13px; }
+.ks-world-diplomacy .ks-world-relation-rows b { color: var(--ks-rel-color); font: 700 23px/1 var(--ks-naslovi); }
+.ks-world-diplomacy .ks-world-relation-rows:focus-visible { outline-offset: -2px; }
+.ks-world-diplomacy .ks-world-report-actions { padding-top: 4px; }
+@container ks-screen (max-width: 720px) {
+  .ks-world-diplomacy .ks-world-relations-map { grid-template: minmax(20rem, 1fr) minmax(16rem, 1fr) / minmax(0, 1fr); overflow: auto; }
+}
+@media (max-height: 600px) {
+  .gs-content:has(> .ks-world-diplomacy) { min-height: 0; }
+  .ks-world-diplomacy h1 { margin-block: 5px; font-size: 27px; }
+  .ks-world-diplomacy .ks-world-relations-map { gap: 8px; }
+  .ks-world-diplomacy :is(.ks-world-map-board, .ks-world-map-report) { gap: 6px; padding: 8px; }
+  .ks-world-diplomacy :is(.ks-world-map-head, .ks-world-report-heading) h2 { font-size: 23px; }
+}
