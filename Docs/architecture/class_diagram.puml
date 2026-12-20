@@ -12108,7 +12108,7 @@ class CityPlanPolicy710 <<module>> {
   +resolveCityCount(km2, cellCount, namedCount)
   +resolvePlanWeights(count, weights)
   +buildCityPlan({ km2, cellCount, names, weights })
-  .. Balkan 1960: popisne težine gradova šest republika ..
+  .. Balkan 1950: popisne težine 128 gradova šest republika, uključujući Prijepolje ..
 }
 class PresetCityProjection710 <<module>> {
   +createLearnedProjection(cols, rows, known)

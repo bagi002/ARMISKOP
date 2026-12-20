@@ -2390,7 +2390,8 @@ državama. Mjeri selidbe, pa se ista osoba može pojaviti više puta.
 - Mapa sa spiskom imena gradova stvara **svaki** imenovani grad (do 40 po teritoriji); broj po povrsini
   vazi samo bez imena. `population` u `scenario.cities` je istorijska velicina grada i odredjuje koliki
   dio stanovnistva drzave dobija grad.
-- Balkan 1950 ima 211 gradova, uključujući Nevesinje i Konjic. U šest jugoslovenskih republika
+- Balkan 1950 ima 240 gradova, uključujući Nevesinje, Konjic i Prijepolje, plus veće nedostajuće centre
+  kao što su Kruševac, Loznica, Požarevac, Ptuj, Čakovec, Pernik i Braila. U šest jugoslovenskih republika
   model raspoređuje isti ukupni broj stanovnika prema veličini opština i gradskih područja iz popisa 1961.
   Pojedina mjesta predstavljaju okolnu opštinu. Izmjene se primjenjuju pri kreiranju nove partije.
 - Geografski obuhvat uključuje Krajinu, Slavoniju, Bosnu, Vojvodinu, Sandžak, Kosovo i zapadnu Makedoniju,

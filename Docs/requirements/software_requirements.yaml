@@ -13898,10 +13898,16 @@
     koji vec postoje (najmanji kvadrati + lokalna korekcija), grad stavlja na
     najblizu slobodnu celiju svoje teritorije, a sastav i population upisuje u
     scripts/maps/nationalities/<id>.json (applyPresetNationalities prenosi
-    population u scenario). Balkan 1960 ima 211 gradova. Težine 110 gradova
-    šest jugoslovenskih republika zasnivaju se na popisu 1961. Novi gradovi
-    Nevesinje i Konjic nalaze se na zasebnim ćelijama NR BiH. Podaci važe
-    pri kreiranju nove partije. Krajina i Slavonija (Knin, Benkovac, Korenica,
+    population u scenario). Balkan 1950 / Balkanika ima 240 gradova. Težine 128
+    gradova šest jugoslovenskih republika zasnivaju se na popisu 1961. Novi
+    gradovi Nevesinje i Konjic nalaze se na zasebnim ćelijama NR BiH. Issue
+    #689: NR Srbija dobija Prijepolje. Umjesto gomile sandžačkih opština
+    dodaju se veći nedostajući centri: u Srbiji Loznica, Požarevac, Kruševac,
+    Svetozarevo, Prokuplje, Bor i Paraćin (Srbija staje na 40 gradova); zatim
+    Ptuj, Čakovec, Đakovo, Virovitica, Koprivnica, Cazin, Lukavac, Visoko,
+    Kočani, Kavadarci, Pernik, Jambol, Pazardžik, Gabrovo, Katerini, Veria,
+    Halkida, Braila, Buzau, Botošani i Piatra Neamț. Podaci važe pri
+    kreiranju nove partije. Krajina i Slavonija (Knin, Benkovac, Korenica,
     Vojnic, Glina, Pakrac, Vukovar, Beli Manastir), Bosna (Bijeljina, Zvornik,
     Doboj, Prijedor, Foca, Brcko, Livno, Siroki Brijeg ...), Vojvodina, Sandzak,
     Kosovo, Presevska dolina, zapadna Makedonija, Pirin, Egejska Makedonija i

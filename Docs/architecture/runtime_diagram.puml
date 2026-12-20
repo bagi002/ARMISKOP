@@ -5239,7 +5239,7 @@ participant "seedStateCities" as Seed710
 participant "buildCityPlan" as Plan710
 Create710 -> Seed710 : names + cells + weights (scenario.cities[ime].population)
 Seed710 -> Plan710 : resolveCityCount(km2, celije, broj imena) + resolvePlanWeights
-Plan710 --> Seed710 : ukupno km² × 3, raspoređeno po popisnim težinama u republikama Balkana 1960
+Plan710 --> Seed710 : ukupno km² × 3, raspoređeno po popisnim težinama; Balkan 1950 ima 240 gradova uključujući Prijepolje
 
 ' REQ-SW-711: teritorijalne pretenzije
 participant "warTensionService" as Tension711
