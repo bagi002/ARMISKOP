@@ -74,6 +74,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - GM multiplayer (REQ-SW-581): igraci dijele sve drzave mape; uz ime drzave (tabela, legenda mape, diplomatija) stoji
   cip vlasnika u boji igraca ("Ti" za tvoje drzave); u SP/MP nema cipa "AI" (REQ-SW-604), a u GM-u AI drzave i dalje nose cip "AI"
 - Ratovi i bitke (REQ-SW-1303) odvajaju aktivne predmete, pregovore i arhivu, s povratkom na mapu ili vojsku.
+- Statistika (REQ-SW-1307) povezuje pokazatelj, period, izabrane države i iste podatke u grafikonu i tabeli.
 - UN (REQ-SW-1306) otvara glasanja i dosije odabrane rezolucije. Aktivne i završene rezolucije su odvojene.
 - Registri Svijeta (REQ-SW-1305) čuvaju izbor, filtre i povratak iz detalja države, grada, univerziteta ili inženjera.
 - Nabavka (REQ-SW-1304) povezuje kasu kupca, dostupnost, cijenu i rok ponude. Povratak iz ugovora vodi na prethodni filter.

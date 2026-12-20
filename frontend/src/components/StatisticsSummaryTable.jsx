@@ -21,6 +21,7 @@ function buildChangeColumn(key, label, format) {
       return `${change > 0 ? 'positive' : ''} ${change < 0 ? 'negative' : ''}`.trim() || undefined;
     },
     render: (row) => {
+      if (row.missingLabel) return '—';
       const change = row.summary[key];
       return (
         <>
@@ -34,19 +35,19 @@ function buildChangeColumn(key, label, format) {
 
 function buildColumns({ format, nameLabel, total }) {
   return [
-    { key: 'rank', label: '#', className: 'numeric', cellClassName: () => 'ui-muted' },
+    { key: 'rank', label: '#', className: 'numeric', cellClassName: () => 'ui-muted', render: (row) => row.missingLabel ? '—' : row.rank },
     {
       key: 'label',
       label: nameLabel,
       rowHeader: true,
       render: (row) => <span className="economy-state-name"><span className="map-legend-swatch" style={{ background: row.color }} aria-hidden="true" />{row.label}</span>
     },
-    { key: 'current', label: 'Sada', className: 'numeric', render: (row) => format(row.summary.current) },
+    { key: 'current', label: 'Sada', className: 'numeric', render: (row) => row.missingLabel ?? format(row.summary.current) },
     {
       key: 'share',
       label: 'Udio među izabranima',
       className: 'numeric',
-      render: (row) => (total > 0 ? `${Math.round((Math.max(0, row.summary.current) / total) * 100)}%` : '—')
+      render: (row) => (!row.missingLabel && total > 0 ? `${Math.round((Math.max(0, row.summary.current) / total) * 100)}%` : '—')
     },
     buildChangeColumn('sincePrevious', 'Od prethodnog poteza', format),
     buildChangeColumn('sinceStart', 'Od početka perioda', format)
@@ -56,9 +57,9 @@ function buildColumns({ format, nameLabel, total }) {
 // Tabela uz grafikon: rang, trenutna vrijednost, udio medju izabranima i promjene (apsolutno i u %).
 function StatisticsSummaryTable({ rows, format, nameLabel }) {
   const sorted = [...rows]
-    .sort((left, right) => right.summary.current - left.summary.current)
+    .sort((left, right) => Number(Boolean(left.missingLabel)) - Number(Boolean(right.missingLabel)) || right.summary.current - left.summary.current)
     .map((row, index) => ({ ...row, rank: index + 1 }));
-  const total = sorted.reduce((sum, row) => sum + Math.max(0, row.summary.current), 0);
+  const total = sorted.reduce((sum, row) => sum + (row.missingLabel ? 0 : Math.max(0, row.summary.current)), 0);
   return (
     <DataTable
       className="states-table economy-table"

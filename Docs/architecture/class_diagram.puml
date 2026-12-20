@@ -14730,4 +14730,13 @@ class UnDeskUi643 <<module>> {
 UnDesk643 --> UnResolutionDesk643
 UnResolutionDesk643 --> UnDeskUi643
 
+class StatisticsDeskUi644 <<module>> {
+  +readStatisticsComparison()
+  +describeStatisticsPeriod()
+  +resolveSeriesValue()
+}
+StatisticsChartView1080 --> StatisticsDeskUi644
+StatisticsChartLegend1080 --> StatisticsDeskUi644
+StatisticsSeriesTable1080 --> StatisticsDeskUi644
+
 @enduml

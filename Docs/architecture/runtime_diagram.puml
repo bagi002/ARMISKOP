@@ -7270,4 +7270,15 @@ else posmatrač ili zaključena odluka
 end
 UnDossier643 -> Dispatch643 : povratak na izvorni ekran i otvorenu ladicu
 
+newpage Poređenje u Statistici (#644, REQ-SW-1307)
+actor "Igrač" as Player644
+participant "Statistika" as Statistics644
+participant "Grafikon i tabela" as Comparison644
+Player644 -> Statistics644 : otvori izabrani pokazatelj i period
+Statistics644 -> Comparison644 : iste serije, jedinica i period
+Player644 -> Comparison644 : pritisne strelicu ili istakne seriju iz legende
+Comparison644 --> Player644 : iznos, nedostupna vrijednost ili prazna serija
+Player644 -> Statistics644 : promijeni period ili otvori podijeljenu adresu
+Statistics644 --> Player644 : isti pokazatelj, izbor i prikaz
+
 @enduml
