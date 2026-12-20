@@ -261,8 +261,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   zadržavaju izabranu jedinicu. Širok raspored se proširuje, a iz putanje se direktno bira nadređena grupa.
 - **Ministarstvo odbrane** (REQ-SW-1298) otvori iz kartice Odbrana u Vojsci ili izborom resora u Vladi.
   Pregled ističe nosioca, mandat, vojnu kasu i odluke. Mandat, Potrošnja, Budžeti vojski, Izvještaj i Istorija
-  dostupni su iz iste trake. Budžeti vojski (REQ-SW-1320) imaju raspodjelu budžeta po vojskama, mirovne snage i
-  slanje jedinica savezniku; stara adresa `?tab=armies` svoje države u SP/MP vodi tamo. Izvještaj razdvaja zaključeni potez i plan za sljedeći; povratak vodi na prethodno odredište.
+  dostupni su iz iste trake. Budžeti vojski (REQ-SW-1320, REQ-SW-1325) su u stilu Komandnog stola, kao Raspodjela u
+  Ekonomiji: lijevo tabela vojski i neraspoređenog dijela sa „Važi sada / Nacrt / Razlika“, stanjem, obavezama i
+  pokrivenošću, nalaz o vojskama u minusu i čuvanje procenata na dnu; desno dosije izabrane vojske, pravila i prenos
+  novca u dijalogu. Mirovne snage i slanje jedinica savezniku su na kartici „Izvan države“ (samo kada država njima
+  upravlja). Stara adresa `?tab=armies` svoje države u SP/MP vodi na Budžete vojski. Izvještaj razdvaja zaključeni potez i plan za sljedeći; povratak vodi na prethodno odredište.
   U Mandatu su uporedo važeća smjernica, nacrt i granice. Potvrda prikazuje izmjene prije čuvanja, a poslije uspjeha je dostupan izvještaj te smjernice (REQ-SW-1299).
 - **Država → Vlada** (REQ-SW-1300) prikazuje resore po roku odluke, nosioce, prazna mjesta i skoru penziju.
   Izaberi resor za nosioca, smjernice, izvještaj ili istoriju. Imenovanje i rekonstrukcija koriste postojeće

@@ -14714,8 +14714,27 @@ class StateDefenseDesk {
   +prikaz, izabrana smjernica
   +nosilac, stanje vojne kase
   +otvori izvještaj i povratak
-  +budgets: ArmyBudgetsPanel + budgetExtras (mirovne snage, slanje savezniku; REQ-SW-1320)
+  +budgets: DefenseArmyBudgets (REQ-SW-1325)
+  +abroad: mirovne snage, slanje savezniku; kartica "Izvan države" samo uz abroad (REQ-SW-1320, REQ-SW-1325)
 }
+class DefenseArmyBudgets {
+  ' REQ-SW-1325: Budzeti vojski na Komandnom stolu (#798)
+  +useArmyBudgets: view, saveShares, transfer
+  +tabela: Vojska | Vazi sada | Nacrt | Razlika | Stanje | Obaveze / potez | Pokrivenost (+ Nerasporedjeno)
+  +podnozje: Jednako svima, Ponisti nacrt, Sacuvaj procente
+  +GameModal: ArmyBudgetTransferForm(initialTo, onDone)
+}
+class DefenseArmyBudgetDetail {
+  +stanje, pokrivenost, obaveze po vrsti, raspolozivo, potroseno prosli potez
+  +udio Vazi sada / Nacrt, Otvori vojsku, Prenesi novac, pravila
+}
+class DefenseArmyBudgetsUi {
+  +buildArmyBudgetRows(view, draft)
+  +summarizeArmyBudgets(view, draft) : nalaz, status nacrta, valid
+}
+StateDefenseDesk --> DefenseArmyBudgets
+DefenseArmyBudgets --> DefenseArmyBudgetDetail
+DefenseArmyBudgets ..> DefenseArmyBudgetsUi
 class DefenseDeskUi {
   +legacyArmiesSearch(params) : ?tab=armies -> ?tab=defense&defenseView=budgets (REQ-SW-1320)
   +resolveDefenseReturn()
