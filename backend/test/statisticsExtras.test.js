@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildStateStatisticsExtras } from '../src/models/simulationStatisticsExtrasModel.js';
-import { buildLeaders, buildOverviewRows } from '../../frontend/src/utils/statisticsOverviewUi.js';
 import { METRIC_GROUPS, metricsOfGroup } from '../../frontend/src/utils/statisticsExtraMetrics.js';
 import { STATE_METRICS } from '../../frontend/src/utils/statisticsUi.js';
 
@@ -26,16 +25,6 @@ test('nezaposlenost, fabrike, univerziteti, infrastruktura i vojnici po drzavi i
   assert.equal(confederation.unemploymentPercent, 30);
   assert.equal(confederation.factoryCount, 4);
   assert.equal(confederation.soldiers, 1300);
-});
-
-test('za nezaposlenost lider je najniza vrijednost, a napredak je pad', () => {
-  const metric = STATE_METRICS.find((item) => item.key === 'unemploymentPercent');
-  const state = (id, values) => ({ id, name: `D${id}`, color: '#fff', series: values.map((value, index) => ({ turnNumber: index + 1, unemploymentPercent: value })) });
-  const rows = buildOverviewRows([state(1, [30, 10]), state(2, [5, 8]), state(3, [40, 20])], [metric]);
-  assert.equal(rows.find((row) => row.id === 2).values.unemploymentPercent.rank, 1);
-  const [{ leader, mover }] = buildLeaders(rows, [metric]);
-  assert.equal(leader.id, 2);
-  assert.equal(mover.id, 1);
 });
 
 test('svaki pokazatelj ima grupu, a grupe pokrivaju sve pokazatelje', () => {

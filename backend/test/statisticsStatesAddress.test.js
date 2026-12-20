@@ -108,11 +108,14 @@ test('izdvajanja za vojsku su pokazatelj grupe Vojska sa istorijom, a stara adre
   await view.unmount();
 });
 
-test('država otvorena iz Pregleda i dalje ulazi u sačuvan izbor na grafikonu', async () => {
-  writeSavedStateIds(7, [2]);
-  const view = await open('');
-  await click(view.container.querySelectorAll('.stats-overview-row').find((row) => row.textContent.includes('Alfa')));
-  assert.equal(params(view).get('state'), '1');
-  assert.deepEqual(readSavedStateIds(7), [1, 2]);
-  await view.unmount();
+test('Statistika nema karticu Pregled: bez kartice i sa starom adresom ?tab=overview otvara Države (Issue #758)', async () => {
+  for (const search of ['', '?tab=overview']) {
+    const view = await open(search);
+    const tabs = view.container.querySelectorAll('[role="tab"]').map((tab) => tab.textContent);
+    assert.equal(tabs.some((label) => label.startsWith('Pregled')), false, tabs.join(', '));
+    assert.equal(tabs[0].startsWith('Države'), true, tabs.join(', '));
+    assert.ok(view.container.querySelector('.ks-statistics-question'), 'otvorena je kartica Države sa izborom pokazatelja');
+    assert.doesNotMatch(view.container.textContent, /Ko vodi|Rang lista država/);
+    await view.unmount();
+  }
 });

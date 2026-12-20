@@ -9567,6 +9567,8 @@
     drzave na kraju poteza. Grafikoni drzava i vojski podrazumijevano prikazuju najjacih 8 po trenutnoj
     vrijednosti (ne prve po redu), uz brzi izbor "Top 5". Tabela uz grafikon ima rang, udio medju
     izabranima i promjene apsolutno i u procentima.
+    Zamijenjeno REQ-SW-1318 (Issue #758): kartica Pregled (Ko vodi i rang lista) je uklonjena, a Drzave
+    su prva kartica; period i ostalo iz ovog zahtjeva vaze.
 
 - id: REQ-SW-501
   name: Premjestanje jedinica rezervnog sastava u svoj grad
@@ -18750,8 +18752,8 @@
     punog prozora (početak partije, potezi prije knjige rashoda, potez bez prihoda) nema vrijednost; bez
     prihoda procenat nema vrijednost. GET /simulations/:id/statistics vraća vrijednosti u tačkama serije
     države (militarySpendingSeriesModel.buildMilitarySpendingByTurn, militarySpendingStatisticsService);
-    posebno polje militarySpending se ne vraća. Pokazatelji ulaze u "Ko vodi", rang listu Pregleda i
-    grafikon Države kao ostali; magla i skrivene vlade u egzilu važe kao za ostatak statistike. Stara
+    posebno polje militarySpending se ne vraća. Pokazatelji ulaze u grafikon i tabelu kartice Države kao
+    ostali (Pregled je uklonjen, REQ-SW-1318); magla i skrivene vlade u egzilu važe kao za ostatak statistike. Stara
     adresa ?tab=military otvara karticu Države sa udjelom u BDP-u i zadržava period.
 
 - id: REQ-SW-1295
@@ -19089,4 +19091,17 @@
     "Vodi AI" (pun AI mandat iz REQ-SW-543 ili AI država u partiji sa igračima). Država bez toga nema red.
     Pristup tuđoj državi i dalje pokazuje panel detalja Komandnog stola; klik na red i sortiranje se ne
     mijenjaju.
+
+- id: REQ-SW-1318
+  name: Statistika bez kartice Pregled
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #758. Kartica Pregled stranice Statistika (lideri "Ko vodi" i rang lista svih država, REQ-SW-500 i
+    REQ-SW-631) je uklonjena, jer je kartica Države sa grafikonom i tabelom ispod dovoljna za isti pregled.
+    Kartice su Države (prva i podrazumijevana, bez ?tab=), Vojska po kategorijama (REQ-SW-1314) i Vojske.
+    Sačuvana adresa ?tab=overview, nepoznata kartica i stara ?tab=military vode na Države; period i
+    pokazatelj ostaju. Država iz ?state= na kartici Države ulazi u početni izbor samo kada nema sačuvanog
+    izbora. Komponente Pregleda (StatisticsOverviewPanel, StatisticsLeaderCards, StatisticsOverviewTable),
+    pomoćne funkcije rang liste i lidera i njihovi stilovi su uklonjeni; period, topIds i formatPercent ostaju.
 

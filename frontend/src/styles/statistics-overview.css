@@ -1,4 +1,4 @@
-/* Statistika: traka stranice, Pregled (StatTile lideri i rang lista) (REQ-SW-500, REQ-SW-631). */
+/* Statistika: traka stranice i period (REQ-SW-631, REQ-SW-1318). */
 .stats-page-bar {
   display: flex;
   flex-wrap: wrap;
@@ -10,68 +10,10 @@
 .stats-page-bar .ui-tabs { flex: 1 1 auto; min-width: 0; }
 .stats-period { display: inline-flex; align-items: center; gap: 0.5rem; }
 
-.stats-leaders {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 0.7rem;
-}
-
-.stats-leader-tile {
-  position: relative;
-  display: grid;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--ui-line);
-  background: color-mix(in srgb, var(--ui-bg) 45%, transparent);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.stats-leader-tile:hover { border-color: var(--ui-gold); }
-.stats-leader-tile:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px; }
-.stats-leader-tile .ui-stat { height: 100%; box-sizing: border-box; border: 0; background: transparent; }
-
-.stats-leader-swatch {
-  position: absolute;
-  top: 0.55rem;
-  right: 0.55rem;
-  width: 0.7rem;
-  height: 0.7rem;
-  z-index: 1;
-}
-
-.stats-sort {
-  border: none;
-  background: none;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.stats-sort.active { color: var(--ui-gold); }
-.stats-overview-row { cursor: pointer; }
-.stats-overview-row:hover td { background: color-mix(in srgb, var(--ui-gold) 8%, transparent); }
-.stats-overview-table .stats-cell-value { display: block; font-weight: 600; }
-.stats-overview-table .stats-cell-meta { display: flex; justify-content: flex-end; gap: 0.45rem; }
+/* Promjena u tabeli ispod grafikona (StatisticsSummaryTable). */
 .stats-cell-meta { font-size: 0.75rem; }
-.stats-rank { color: var(--ui-dim); }
 .stats-cell-meta .positive { color: var(--ui-green); }
 .stats-cell-meta .negative { color: var(--ui-red); }
-
-.stats-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--ui-dim);
-  font-size: 0.85rem;
-  cursor: pointer;
-}
 
 @media (max-width: 760px) {
   .stats-period { flex: 1 1 100%; }
