@@ -3,6 +3,7 @@ import { fetchOpenPendingDecisions } from '../api/simulationGovernmentApi';
 import { TURN_ADVANCED_EVENT } from '../utils/chronicleUi';
 import {
   announceOpenItemsChanged,
+  OPEN_ITEMS_CHANGED_EVENT,
   readLastOpenedTurn,
   shouldAutoOpen,
   sortDispatches,
@@ -45,8 +46,9 @@ function usePendingDecisionQueue(simulationId, { enabled = true, turnKey = null 
     const onAdvanced = (event) => {
       if (Number(event.detail?.simulationId) === Number(simulationId)) load();
     };
-    globalThis.addEventListener(TURN_ADVANCED_EVENT, onAdvanced);
-    return () => globalThis.removeEventListener(TURN_ADVANCED_EVENT, onAdvanced);
+    const events = [TURN_ADVANCED_EVENT, OPEN_ITEMS_CHANGED_EVENT];
+    events.forEach((event) => globalThis.addEventListener(event, onAdvanced));
+    return () => events.forEach((event) => globalThis.removeEventListener(event, onAdvanced));
   }, [load, simulationId]);
 
   const open = useCallback((decisionId) => {

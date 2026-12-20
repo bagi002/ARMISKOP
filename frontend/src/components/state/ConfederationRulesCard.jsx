@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchConfederationRules, saveConfederationRules } from '../../api/simulationStateFinanceApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { buildRuleDrafts, describeRuleRow, draftsToPayload, validateRuleDrafts } from '../../utils/confederationRulesUi';
-import { DataTable, GameButton, useToast } from '../ui';
+import { DataTable, GameButton, LoadingState, useToast } from '../ui';
 import DashCard from './DashCard';
 import WeaponLimitFields from './WeaponLimitFields';
 import MemberStanceGauges from '../diplomacy/MemberStanceGauges';
@@ -68,11 +68,11 @@ function buildRuleColumns({ disabled, change }) {
 }
 
 // Pravila republika (REQ-SW-611 / REQ-SW-669): UN i vojska; stav clanice je samo prikaz (postavlja se automatski).
-function ConfederationRulesCard({ simulationId, stateId }) {
+function ConfederationRulesCard({ simulationId, stateId, selectedMemberId = null }) {
   const { ownsState } = useMultiplayer();
   const { notify } = useToast();
   const canEdit = ownsState ? ownsState(Number(stateId)) : true;
-  const [drafts, setDrafts] = useState([]);
+  const [drafts, setDrafts] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -113,7 +113,7 @@ function ConfederationRulesCard({ simulationId, stateId }) {
     }
   };
 
-  if (!drafts.length && !error) return null;
+  if (drafts === null && !error) return <LoadingState message="Učitavanje pravila republika…" />;
   return (
     <DashCard title="Pravila republika" meta="UN · vojska · univerziteti · spoljni poslovi · stav članica" className="confederation-rules-card">
       <p className="ui-muted">
@@ -129,12 +129,13 @@ function ConfederationRulesCard({ simulationId, stateId }) {
         className="state-econ-table confederation-rules-table"
         label="Pravila republika"
         columns={buildRuleColumns({ disabled: !canEdit || busy, change })}
-        rows={drafts}
+        rows={drafts ?? []}
         rowKey="stateId"
+        selectedKey={selectedMemberId == null ? undefined : Number(selectedMemberId)}
         emptyTitle="Nema republika"
         emptyMessage="Konfederacija nema republika za pravila."
       />
-      {drafts.filter((draft) => draft.armyAllowed).map((draft) => (
+      {drafts?.filter((draft) => draft.armyAllowed).map((draft) => (
         <fieldset key={draft.stateId} className="member-weapon-limits">
           <legend>{draft.name}: najviše teškog naoružanja</legend>
           <WeaponLimitFields values={draft.weaponLimits} counts={draft.weaponCounts} ownerName={draft.name}
@@ -142,7 +143,7 @@ function ConfederationRulesCard({ simulationId, stateId }) {
         </fieldset>
       ))}
       {error ? <p className="form-message error" role="alert">{error}</p> : null}
-      {canEdit ? <div className="form-actions"><GameButton variant="primary" disabled={busy} onClick={save}>Sačuvaj pravila</GameButton></div> : null}
+      {canEdit && drafts?.length ? <div className="form-actions"><GameButton variant="primary" disabled={busy} onClick={save}>Sačuvaj pravila</GameButton></div> : null}
     </DashCard>
   );
 }

@@ -2325,6 +2325,8 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
   na backend istog računara (port 3001).
 - Pri ulasku u multiplayer simulaciju bira se igrac na ekranu "Izaberi igrača"; izbor se pamti na tom racunaru
   ("Promijeni igrača" u meniju pauze). PIN ne postoji.
+- Ako vodiš konfederaciju, **Odnosi → Članice** prikazuje zahtjeve po roku, važeće i tražene uslove i komande
+  za odgovor. **Ekonomija → Konfederacija** ima odvojene kartice za doprinose, pravila i preporuke republikama.
 - Igrac otvara i menja samo svoje drzave, vojske i gradove (okupirani grad pripada okupatoru). Tudje drzave,
   gradovi i vojske vide se u tabelama, statistici, na mapi i u ratovima, ali bez linka ka stranici.
 - U UN-u igrac predlaze, glasa, salje u trezor i istupa samo za svoje drzave. Glasanje o rezoluciji i prijemu
