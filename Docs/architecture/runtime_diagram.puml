@@ -7367,7 +7367,14 @@ EntryGate1309 --> EntryPlayer1309 : stanje učitavanja partije, zatim zauzimanje
 opt podaci partije nisu učitani
   EntryGate1309 --> EntryPlayer1309 : ponovni pokušaj ili povratak u Biblioteku
 end
-EntryGate1309 --> EntryPlayer1309 : prisustvo i LAN adresa, ulazak nakon potvrde
+participant "Lokalne mrežne adrese" as LanJoin782
+opt domaćin koristi localhost u Mrežnoj igri
+  EntryWizard1309 -> LanJoin782 : GET /api/lan-join
+  EntryGate1309 -> LanJoin782 : isti upit na izboru igrača ili u čekaonici
+  LanJoin782 --> EntryPlayer1309 : izbor lokalne IPv4 adrese
+end
+EntryWizard1309 --> EntryPlayer1309 : adresa Biblioteke za drugi računar
+EntryGate1309 --> EntryPlayer1309 : direktna adresa partije i prisustvo, ulazak nakon potvrde
 
 newpage Pauza, Podrška i izbor cilja tutorijala (#646, REQ-SW-1310)
 actor "Igrač" as Player1310

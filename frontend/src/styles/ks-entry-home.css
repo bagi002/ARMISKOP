@@ -165,7 +165,7 @@
 .ks-entry-home .mm-library-preview .mm-library-neutral { min-height: 100px; }
 .ks-entry-home .mm-library-actions, .ks-entry-wizard .mm-library-actions { align-items: start; }
 .ks-library-search { display: grid; gap: 3px; margin-bottom: 7px; color: var(--ks-tih); font-weight: 600; }
-.ks-library-search input, .ks-lobby-join input {
+.ks-library-search input {
   width: 100%;
   min-width: 0;
   padding: 7px 8px;
