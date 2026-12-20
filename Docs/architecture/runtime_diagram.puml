@@ -3522,6 +3522,7 @@ group REQ-SW-501 rezervni sastav se premjesta
   Backend -> Backend : runMovementTurn -> buildUnits (speedFactor 0.5) -> applyFormationSpeeds
   Frontend -> Backend : GET map units
   Backend -> Backend : buildVisibleMapUnits -> resolveReserveDisplayCell (prikaz u originCell dok je na putu)
+  Backend -> Backend : indexUnitsByAncestor: jedinice ispod formacija jednim prolazom kroz pretke (Issue #619)
 end
 
 
