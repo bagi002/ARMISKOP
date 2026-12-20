@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { restoreRegistryRow } from '../../utils/restoreRegistryRow';
 import { Chip, GameButton } from '../ui';
 
 function WorldDirectoryPreview({ title, subtitle, access, facts = [], children }) {
@@ -25,7 +26,7 @@ function WorldDirectoryDesk({ title, scope, actions, toolbar, list, detail, rest
   useEffect(() => {
     if (!restoreKey) return;
     const row = scroller.current?.querySelector(`[data-world-entry="${Number(restoreKey)}"]`);
-    row?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    restoreRegistryRow(row);
   }, [restoreKey]);
   return (
     <div className="ks-world-directory" data-tour={tour}>

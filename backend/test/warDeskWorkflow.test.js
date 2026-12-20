@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { React, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
+import { React, assertSameNode, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
 import {
   all, buildWarScenario, createStandardBattle, getBattleDetailRecord, getWarDetailRecord, removeTemporaryDatabase, strongTank, weakTank
 } from './warBattleTestHarness.js';
@@ -87,6 +87,10 @@ test('registar aktivnih ima direktnu ponudu i pamti opseg, pretragu, redoslijed 
   const back = findButton(container.querySelector('.war-crumbs'), 'Ratovi i bitke');
   const route = new URL(back.getAttribute('href'), 'https://armiskop.test');
   assert.deepEqual(Object.fromEntries(route.searchParams), { mine: '1', sort: 'name:asc', q: 'Granicni', war: String(warId) });
+  await click(back);
+  const restored = container.querySelector(`[data-war-id="${warId}"]`);
+  assert.ok(restored);
+  assertSameNode(document.activeElement, restored, 'povratak iz pregovora');
 });
 
 test('link na završeni sporazum otvara samo traženi dokument i arhivu bitaka', async (t) => {

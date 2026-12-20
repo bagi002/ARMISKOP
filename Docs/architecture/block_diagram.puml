@@ -4288,6 +4288,16 @@ EntryMenu1309 --> EntryLibrary1309 : sačuvane partije
 EntryLibrary1309 --> Gate962 : postojeće rute i uloge
 EntryLobby1309 --> Lobby617 : postojeće potvrde prisustva
 
+' Povratak u registre i sistemsko smanjeno kretanje (#736)
+component "Povratak na red registra" as RegistryRow736
+component "scrollToElement / smanjeno kretanje" as RegistryScroll736
+ArmyRegistry637 --> RegistryRow736
+WarRegister642 --> RegistryRow736
+WorldDirectories639 --> RegistryRow736
+RegistryRow736 --> RegistryScroll736 : fokus bez pomjeranja, zatim otkrij red
+ChronicleRegister1308 --> RegistryScroll736 : otvori izdanje u vidljivom području
+RegistryScroll736 --> Motion1132 : sistemska postavka
+
 ' REQ-SW-1310: Pauza, Podrška i tutorijal (#646)
 component "Pauza / povratak fokusa" as PauseDesk1310
 component "Tutorijal / korak prema prikazu" as TutorialDesk1310

@@ -7253,6 +7253,21 @@ else zapis je samo javan
   World639 --> Player639 : javni sažetak
 end
 
+newpage Povratak na red registra i smanjeno kretanje (#736, REQ-SW-1192)
+actor "Igrač" as Player736
+participant "Registar / arhiva" as List736
+participant "RestoreRegistryRow" as Row736
+participant "scrollToElement" as Scroll736
+Player736 -> List736 : vraća se na sačuvani rat, vojsku ili zapis Svijeta
+List736 -> Row736 : pronađeni red iz adrese
+opt nema aktivne komande
+  Row736 -> Row736 : vrati fokus bez pomjeranja
+end
+Row736 -> Scroll736 : pomjeri red do najbliže vidljive ivice
+Player736 -> List736 : bira izdanje Hronike
+List736 -> Scroll736 : pomjeri označeno izdanje
+Scroll736 --> Player736 : glatko, odnosno odmah uz smanjeno kretanje
+
 newpage UN glasanja i dosije rezolucije (#643, REQ-SW-1306)
 actor "Igrač" as Player643
 participant "Depeše" as Dispatch643

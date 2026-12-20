@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { restoreRegistryRow } from '../../utils/restoreRegistryRow';
 import { useSearchParams } from 'react-router-dom';
 import { buildArmyFilterTabs, resolveArmyListHeading } from '../../utils/armyScreenUi';
 import { describeArmyRegisterStatus, resolveArmyRegisterSort, searchArmyRows } from '../../utils/armyRegistryDeskUi';
@@ -47,8 +48,7 @@ function ArmyRegistryDesk({ simulation, armies, visibleArmies, summary, mineOnly
   useEffect(() => {
     if (!selectedId) return;
     const row = registry.current?.querySelector(`[data-army-row="${selectedId}"]`);
-    row?.focus({ preventScroll: true });
-    row?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    restoreRegistryRow(row);
   }, [selectedId]);
 
   return (
