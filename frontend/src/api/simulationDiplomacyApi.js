@@ -1,8 +1,8 @@
 import { requestWarApi } from './simulationWarsApiClient';
 
 // Diplomatija (REQ-SW-370): izmjene vracaju osvjezen pregled diplomatije.
-async function fetchDiplomacy(simulationId) {
-  return requestWarApi(`/simulations/${simulationId}/diplomacy`, { fallbackMessage: 'Diplomatija trenutno nije dostupna.' });
+async function fetchDiplomacy(simulationId, { publicOnly = false } = {}) {
+  return requestWarApi(`/simulations/${simulationId}/diplomacy${publicOnly ? '?view=public' : ''}`, { fallbackMessage: 'Diplomatija trenutno nije dostupna.' });
 }
 
 async function fetchStateRelations(simulationId, stateId) {

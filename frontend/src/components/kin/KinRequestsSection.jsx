@@ -2,14 +2,52 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatEur } from '../../utils/cityEconomyUi';
 import { KIN_REQUEST_ACTIONS } from '../../utils/kinRequestUi';
+import { Dossier, Registry } from '../komanda';
 import KinRequestAction from './KinRequestAction';
 import KinRequestHistory from './KinRequestHistory';
 
 // Zahtjevi stvorenim drzavama (REQ-SW-912..914, Issue #397): izbor drzave, pa unutrasnja i spoljna politika.
-function KinRequestsSection({ simulationId, record, busy, onRequest }) {
+function KinRequestsSection({ simulationId, record, busy, onRequest, desk = false }) {
   const requests = record.requests ?? { movements: [], thirdStates: [], history: [] };
   const [movementId, setMovementId] = useState(null);
   const option = requests.movements.find((entry) => entry.movementStateId === movementId) ?? requests.movements[0] ?? null;
+
+  const actions = option ? (
+            <>
+              <p className="ui-muted">
+                <Link to={`/simulations/${simulationId}/states/${option.movementStateId}`}>{option.name}</Link>
+                {` · civilne kase ${formatEur(option.civilBalance)}`}
+              </p>
+              <div className="kin-requests">
+                {KIN_REQUEST_ACTIONS.map((action) => (
+                  <KinRequestAction key={action.kind} action={action} option={option} thirdStates={requests.thirdStates}
+                    busy={busy} onRequest={onRequest} />
+                ))}
+              </div>
+            </>
+  ) : null;
+
+  if (desk) {
+    const columns = [
+      { key: 'name', label: 'Država', rowHeader: true },
+      { key: 'relation', label: 'Odnos', numeric: true },
+      { key: 'recentRequests', label: 'Skori zahtjevi', numeric: true, render: (entry) => entry.recentRequests || 0 }
+    ];
+    return (
+      <div className="ks-split">
+        <Registry title="Države kojima šalješ zahtjeve" columns={columns} rows={requests.movements} rowKey="movementStateId"
+          selectedKey={option?.movementStateId} onSelect={(entry) => setMovementId(entry.movementStateId)}
+          isEmpty={!option} empty={{ title: 'Nema dostupne države', message: 'Potrebna je stvorena država kojom upravlja njena vlada.' }} />
+        <Dossier title={option?.name ?? 'Istorija zahtjeva'} subtitle={option ? (option.isExile ? 'Vlada u egzilu' : 'Drži teritoriju') : null}>
+          <div className="ks-kin-detail">
+            {option ? <p>Država odlučuje prema odnosu, zavisnosti, trošku i dosadašnjim zahtjevima. Odbijanje kvari odnos.</p> : null}
+            {actions}
+            <KinRequestHistory history={requests.history} />
+          </div>
+        </Dossier>
+      </div>
+    );
+  }
 
   return (
     <div className="kin-section">
@@ -33,20 +71,7 @@ function KinRequestsSection({ simulationId, record, busy, onRequest }) {
               </button>
             ))}
           </div>
-          {option ? (
-            <>
-              <p className="ui-muted">
-                <Link to={`/simulations/${simulationId}/states/${option.movementStateId}`}>{option.name}</Link>
-                {` · civilne kase ${formatEur(option.civilBalance)}`}
-              </p>
-              <div className="kin-requests">
-                {KIN_REQUEST_ACTIONS.map((action) => (
-                  <KinRequestAction key={action.kind} action={action} option={option} thirdStates={requests.thirdStates}
-                    busy={busy} onRequest={onRequest} />
-                ))}
-              </div>
-            </>
-          ) : null}
+          {actions}
         </>
       )}
       <KinRequestHistory history={requests.history} />

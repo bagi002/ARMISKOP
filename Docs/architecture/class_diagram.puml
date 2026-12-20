@@ -8175,6 +8175,11 @@ class ZoneGrowth1246 <<shared>> {
   +partitionCells(grid, cells, sources[{id, x, y, weight, cells}]) : Map<id, cells>
   -placeSeeds: celije jedinica izvora, inace teziste (Issue #680)
 }
+class ZoneConnect690 <<shared>> {
+  +connectedComponents(grid, cells) : sizes
+  +countZoneComponents(grid, cells) : number
+  +isZoneContiguous(grid, zoneCells, territoryCells) : zona nema vise komada od teritorije
+}
 class ZoneTerritory660 <<shared>> {
   +resolveZoneHolderIds(stateId, states) : Set clanica KF + KF
 }
@@ -8200,6 +8205,7 @@ class ResponsibilityZonePainter1246 <<frontend>> {
   +paintResponsibilityZone(ctx, zone, scale)
 }
 ResponsibilityZones1246 ..> ZoneGrowth1246
+ResponsibilityZones1246 ..> ZoneConnect690 : Issue #690 cjelovitost poslije rasporeda
 ResponsibilityZones1246 ..> ZoneTerritory660 : Issue #660 KF celije clanica
 MapResponsibilityZoneUi1246 ..> ResponsibilityZones1246
 MapCityMobilizeActions1280 ..> ArmyMobilizationCityField942 : isti cityId / REQ-SW-941
@@ -8578,6 +8584,7 @@ class DiplomacyOfferService370 {
 }
 class DiplomacyReadRepository370 {
   +loadDiplomacyOverview(simulationId) / loadStateRelations(simulationId, stateId)
+  +loadPublicDiplomacy(simulationId)
 }
 class SimulationDiplomacyPage371 <<frontend>>
 class StateRelationsTab371 <<frontend>>
@@ -8601,7 +8608,7 @@ DiplomacyOfferService370 ..> UltimatumPolicy368
 DiplomacyAccessRepository366 ..> TreatyPolicy364
 MovementTurnRepository349 ..> DiplomacyAccessRepository366
 UseDiplomacy371 ..> DiplomacyOfferService370
-SimulationDiplomacyPage371 ..> UseDiplomacy371
+SimulationDiplomacyPage371 ..> PublicDiplomacy688
 StateRelationsTab371 ..> UseDiplomacy371
 ' REQ-SW-373..380: Zajednicki okvir upravljanja (mandati v2, paket A)
 class MandateRegistry373 <<shared>> {
@@ -10332,7 +10339,6 @@ class DiplomacyAccessUi576 <<module>> {
 }
 AuthorizationRules229 --> DiplomacyAccessGuards576 : /diplomacy/offers*, /diplomacy/treaties/:id/cancel
 AiDecisionSettlement574 --> AiDiplomacyService576
-SimulationDiplomacyPage371 ..> DiplomacyAccessUi576
 StateRelationsTab371 ..> DiplomacyAccessUi576
 DiplomacyAccessUi576 ..> MultiplayerProvider228 : canUseGmTools, ownsState
 
@@ -10924,24 +10930,15 @@ PeaceNegotiationPanel629b --> EmptyState571
 PeaceNegotiationPanel629b --> GamePanel571
 
 ' REQ-SW-591: diplomatija, UN, hronika i statistika
-class ForeignMinistryUi591 <<module>> {
-  +resolveFocusOptions(states, access), resolveFocusId(options, requestedId)
-  +buildStateCards({focusId, states, relations, treaties})
-  +buildMinistryTiles({cards, focusState, offers, treaties}), buildMinistryTabs(record)
-}
 class UnScreenUi591 <<module>> {
   +toUnStatTiles(metrics), toUnGameTabs(tabs)
 }
 class ChronicleArchiveUi591 <<module>> {
   +moveEditionSelection(editions, selectedTurn, key), describeArchiveCount(editions)
 }
-class MinistryStateCard591 <<React>>
 class ChronicleArchiveList591 <<React>> {
   REQ-SW-631: chronicle-timeline (when + body)
 }
-class SimulationDiplomacyPage591 <<React>>
-SimulationDiplomacyPage591 --> ForeignMinistryUi591
-SimulationDiplomacyPage591 --> MinistryStateCard591
 ChronicleArchiveList591 --> ChronicleArchiveUi591
 
 ' REQ-SW-592: modali, potvrde, obavjestenja
@@ -12111,7 +12108,7 @@ class CityPlanPolicy710 <<module>> {
   +resolveCityCount(km2, cellCount, namedCount)
   +resolvePlanWeights(count, weights)
   +buildCityPlan({ km2, cellCount, names, weights })
-  .. Balkan 1960: popisne težine gradova šest republika ..
+  .. Balkan 1950: popisne težine 128 gradova šest republika, uključujući Prijepolje ..
 }
 class PresetCityProjection710 <<module>> {
   +createLearnedProjection(cols, rows, known)
@@ -13466,6 +13463,7 @@ class DefenseOffensivePolicy901 <<shared>> {
 }
 class GeneralWarIdle903 <<shared>> {
   +idleWarOrders(world, pool, actions) : hold | move u svoj grad
+  Issue #690: visak prvo dobija teritorijalni garnizon pozadine
 }
 GeneralSectorPlanner392 --> GeneralAttackReach900 : attack_state bez granice (detachedAttackSectors)
 DefenseGoalPlanner407 --> GeneralAttackReach900 : warGoal (napad samo dosezno)
@@ -13988,8 +13986,6 @@ class DiplomacyNavigation484 <<UI module>> {
   +ministryStateHref(simulationId, stateId, owned, returnTo)
   +ministryReturnPath(searchParams, simulationId)
 }
-class MinistryOffers484 <<React>>
-SimulationDiplomacyPage371 --> MinistryOffers484
 SimulationDiplomacyPage371 --> DiplomacyNavigation484
 
 class ShortcutPreference490 <<module>> {
@@ -14449,4 +14445,44 @@ class DissolutionRoundReport627 <<frontend>> {
 ConfederationDissolutionCard945 --> DissolutionRoundReport627 : detalj u GameModal
 DissolutionRoundReport627 ..> DissolutionRound945 : datum, status, glasovi i raspodjela
 DissolutionRound945 : outcome.appliedTurn (novi primijenjeni krugovi)
+
+' REQ-SW-1288: Odnosi u Komandnom stolu (#626)
+class RelationsTalkDesk626 <<frontend>>
+class KinSupportPanel626 <<frontend>>
+class MemberConfederationPanel626 <<frontend>>
+RelationsDesk625 --> RelationsTalkDesk626 : red i izabrani dosije
+RelationsDesk625 --> KinSupportPanel626 : registar, dosije i radni obrazac
+RelationsDesk625 --> MemberConfederationPanel626 : prava i sastav
+
+' REQ-SW-1289: javni model Svijeta (#688)
+class WorldDiplomacy688 <<frontend>>
+class PublicDiplomacy688 <<record>> {
+  +turnNumber, states, relations, treaties
+}
+WorldDiplomacy688 --> PublicDiplomacy688 : filtrira države igrača
+WorldDiplomacy688 ..> RelationsTalkDesk626 : stari direktni link
+
+' REQ-SW-1290: teritorijalni raspored formacija AI generala (Issue #690)
+class GeneralFormationTree690 <<shared>> {
+  +buildGroundFormationTree(world) : {nodes, roots, formations, loose}
+  +leafFormationId(world, unit) : brigada | null
+}
+class GeneralFormationSectors690 <<shared>> {
+  +listOwnCells(world) : cells
+  +partitionMembers(world, cells, members) : Map<id, cells>
+  +planFormationSectors(world) : {territory, sectors, tree}
+  +sectorCities(posts, cells) : posts
+}
+class GeneralFormationGarrison690 <<shared>> {
+  +planDistrictFormationGarrisons(world, model, component, district, blocks, occupants, units)
+}
+class GeneralWarRearDeploy690 <<shared>> {
+  +warRearOrders(world, pool, goals, notes) : garrison pozadine
+}
+GeneralPeacePlanner811 --> GeneralFormationGarrison690 : okrug pa sektor brigade
+GeneralFormationGarrison690 --> GeneralFormationTree690
+GeneralFormationGarrison690 --> GeneralFormationSectors690
+GeneralFormationSectors690 --> ZoneGrowth1246 : jedan seed po formaciji
+GeneralMoveFightPlanner393 --> GeneralWarRearDeploy690 : rat, jedinice van fronta
+GeneralWarRearDeploy690 --> GeneralPeacePlanner811
 @enduml

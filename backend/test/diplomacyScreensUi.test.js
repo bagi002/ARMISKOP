@@ -1,55 +1,24 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildMinistryTabs, buildMinistryTiles, buildStateCards, resolveFocusId, resolveFocusOptions, resolveMinistryTab } from '../../frontend/src/utils/foreignMinistryUi.js';
+import { publicDiplomacyForViewer, resolveWorldDiplomacyTab } from '../../frontend/src/utils/worldDiplomacyUi.js';
 import { toUnGameTabs, toUnStatTiles } from '../../frontend/src/utils/unScreenUi.js';
 import { describeArchiveCount, moveEditionSelection } from '../../frontend/src/utils/chronicleArchiveUi.js';
 
-// UI-10 (REQ-SW-591): Ministarstvo spoljnih poslova, UN u tokenima i arhiva hronike.
-const states = [
-  { id: 1, name: 'Alfa', color: '#aa0000', reputation: 12.4 },
-  { id: 2, name: 'Beta', color: '#00aa00', reputation: -3 },
-  { id: 3, name: 'Gama', color: null, reputation: 0 }
-];
-const relations = [{ stateAId: 1, stateBId: 2, value: 60 }, { stateAId: 1, stateBId: 3, value: -55 }];
-const treaties = [{ id: 9, kind: 'alliance', stateAId: 2, stateBId: 1 }];
-
-test('kartice drzava nose odnos prema izabranoj drzavi, ton i sporazume para', () => {
-  const cards = buildStateCards({ focusId: 1, states, relations, treaties });
-  assert.deepEqual(cards.map((card) => card.id), [2, 3]);
-  assert.equal(cards[0].valueLabel, '+60');
-  assert.equal(cards[0].level, 'friendly');
-  assert.equal(cards[0].tone, 'green');
-  assert.equal(cards[0].treaties.length, 1);
-  assert.equal(cards[1].tone, 'red');
-  assert.equal(cards[1].levelLabel, 'Neprijateljski');
-  const fromGama = buildStateCards({ focusId: 3, states, relations: [], treaties });
-  assert.ok(fromGama.every((card) => card.value === 0 && card.tone === 'neutral' && card.treaties.length === 0));
-});
-
-test('igrac bira samo svoje drzave, posmatrac gleda sve samo za citanje', () => {
-  const player = resolveFocusOptions(states, { ownsState: (id) => id === 2 });
-  assert.deepEqual(player.options.map((state) => state.id), [2]);
-  assert.equal(player.readOnly, false);
-  assert.equal(resolveFocusId(player.options, '1'), 2);
-  const observer = resolveFocusOptions(states, { ownsState: () => false });
-  assert.equal(observer.readOnly, true);
-  assert.equal(resolveFocusId(observer.options, '3'), 3);
-  assert.equal(resolveFocusId([], null), null);
-});
-
-test('plocice i tabovi ministarstva broje ponude i sporazume izabrane drzave', () => {
-  const cards = buildStateCards({ focusId: 1, states, relations, treaties });
-  const offers = [{ fromStateId: 2, toStateId: 1 }, { fromStateId: 2, toStateId: 3 }];
-  const tiles = Object.fromEntries(buildMinistryTiles({ cards, focusState: states[0], offers, treaties }).map((tile) => [tile.key, tile]));
-  assert.equal(tiles.reputation.value, '12');
-  assert.equal(tiles.friends.value, '1');
-  assert.equal(tiles.enemies.tone, 'red');
-  assert.equal(tiles.offers.value, '1');
-  assert.equal(tiles.offers.tone, 'gold');
-  const tabs = buildMinistryTabs({ offers, treaties: [], casusBelli: [] });
-  assert.equal(tabs.find((tab) => tab.key === 'offers').badge, 2);
-  assert.equal(tabs.find((tab) => tab.key === 'treaties').badge, null);
-  assert.equal(resolveMinistryTab('nepoznat'), 'states');
+test('Svijet prikazuje odnose i važeće javne sporazume samo između drugih država', () => {
+  const states = [{ id: 1 }, { id: 2 }, { id: 3 }];
+  const ownPair = { stateAId: 1, stateBId: 2, value: 60 };
+  const publicPair = { stateAId: 2, stateBId: 3, value: -15 };
+  const publicTreaty = { ...publicPair, status: 'active', noticeTurn: 8 };
+  const expired = { ...publicPair, status: 'expired' };
+  const record = {
+    states, relations: [ownPair, publicPair], treaties: [{ ...ownPair, status: 'active' }, publicTreaty, expired],
+    offers: [{ fromStateId: 2, toStateId: 3 }], events: []
+  };
+  const viewer = publicDiplomacyForViewer(record, { ownsState: (id) => id === 1 });
+  assert.deepEqual(viewer, { states: states.slice(1), relations: [publicPair], treaties: [publicTreaty] });
+  assert.equal(publicDiplomacyForViewer(record, { canUseGmTools: true }).treaties.length, 2);
+  assert.equal(resolveWorldDiplomacyTab('states'), 'matrix');
+  assert.equal(resolveWorldDiplomacyTab('treaties'), 'treaties');
 });
 
 test('UN metrike i tabovi prelaze u tonove i oznake dizajn sistema', () => {
@@ -91,6 +60,16 @@ test('povratak iz dosijea vraća tab i državu iz iste partije', async () => {
 
 test('dosije pošte razlikuje običnu ponudu i ponudu ujedinjenja', async () => {
   const { mailOfferHref } = await import('../../frontend/src/utils/diplomacyNavigationUi.js');
-  assert.equal(mailOfferHref(8, { type: 'treaty_offer', offerId: 4, toStateId: 9 }), '/simulations/8/diplomacy?tab=offers&state=9&offer=4');
-  assert.equal(mailOfferHref(8, { type: 'unification', unificationId: 4, toStateId: 9 }), '/simulations/8/diplomacy?tab=offers&state=9&unification=4');
+  assert.equal(mailOfferHref(8, { type: 'treaty_offer', offerId: 4, toStateId: 9 }), '/simulations/8/states/9?tab=relations&panel=talks&offer=4');
+  assert.equal(mailOfferHref(8, { type: 'unification', unificationId: 4, toStateId: 9 }), '/simulations/8/states/9?tab=relations&panel=talks&unification=4');
+});
+
+test('stari URL ponude vodi u isti dosije samo igraču koji vodi državu', async () => {
+  const { legacyDiplomacyHref, ministryReturnPath } = await import('../../frontend/src/utils/diplomacyNavigationUi.js');
+  const query = new URLSearchParams('tab=offers&state=9&offer=4');
+  const href = legacyDiplomacyHref(8, query, { ownsState: (id) => id === 9 });
+  const params = new URLSearchParams(href.split('?')[1]);
+  assert.deepEqual([params.get('panel'), params.get('offer')], ['talks', '4']);
+  assert.equal(ministryReturnPath(params, 8), '/simulations/8/diplomacy?tab=matrix');
+  assert.equal(legacyDiplomacyHref(8, query, { ownsState: () => false }), null);
 });

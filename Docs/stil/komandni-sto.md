@@ -12,7 +12,7 @@ Ekrani koji još nisu prešli zadržavaju varijante Atlas i Štab iz REQ-SW-951.
 
 ## Osnovna pravila
 
-1. **Mjera je 1920 × 1080 preko cijelog ekrana.** Tako se igra igra. Veličine ispod su crtane za 1366 × 768, a na punom ekranu `ks-fullscreen.css` povećava okvir, ekran i dijaloge zajedno 1,2 puta. Ekran mora stati i na 1366 × 768. Stranica nema svoj skrol. Pomjera se samo lista kojoj podaci ne staju, a zaglavlje i glavna radnja ostaju vidljivi.
+1. **Mjera je 1920 × 1080 preko cijelog ekrana.** Tako se igra igra. Veličine ispod su crtane za 1366 × 768, a na punom ekranu `ks-fullscreen.css` povećava okvir, ekran i dijaloge zajedno 1,12 puta. Ekran mora stati i na 1366 × 768. Stranica nema svoj skrol. Pomjera se samo lista kojoj podaci ne staju, a zaglavlje i glavna radnja ostaju vidljivi.
 2. **Ništa ne nestaje.** Svaki podatak i svaka radnja starog ekrana postoje i u novom. Mogu preći u dosije, meni „Još“ ili arhivu. Test poredi oba prikaza nad istim podacima (primjer: `uiModulesUi.test.js`).
 3. **Prvo predmet koji traži odluku.** Rok, posljedica i glavna radnja su u prvom prikazu. Završeni poslovi idu u arhivu.
 4. **Svaki ekran ima raspored prema svom poslu.** Ne slažu se iste kartice jedna ispod druge.
@@ -63,7 +63,7 @@ Uloge, kase, `--paznja`, `--dobar` i `--fokus` su isti. Mijenja se ovo:
 
 ## Slojevi
 
-Svjetlo pada odozgo. Zato svaka izdignuta površina ima svijetlu gornju ivicu od 1 px (`--sjaj-ivice`).
+Svjetlo pada odozgo. Zato svaka izdignuta površina ima svijetlu gornju ivicu od 1 px (`--sjaj-ivice`). Dvije sjenke odvajaju ploču od stola, unutrašnja sjenka razlikuje udubljene redove i polja, a izabrani red ima i vidljivu akcentnu ivicu. Vrijednosti su zajedničke i važe u obje palete.
 
 | Sloj | Gdje | Kako |
 | --- | --- | --- |
@@ -112,9 +112,16 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Ekran | Raspored |
 | --- | --- |
 | Središte | mapa preko cijelog ekrana, desno ploča od 428 px sa odlukama po roku, dolje vijesti od prošlog poteza |
-| Odnosi | registar svih država lijevo, dosije izabrane desno |
+| Odnosi | stalna traka odredišta, registar država lijevo i dosije desno |
+| Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
+| Sunarodnici | rad po zadatku, uključujući registar vlada i njihovo finansiranje te grad i obračun ulaganja prije potvrde |
+| Konfederacija | prava i rok pregovora s jedne strane, stavovi, naoružanje i članice s druge |
+| Ambasade i arhiva | vlastite i strane ambasade na odvojenim pločama, odnosno hronologija i završeni predmeti |
+| Svijet → Odnosi i sporazumi | dvije vidljive kartice za matricu i važeće javne sporazume stranih država, sa skrolom unutar ploče |
 | Ekonomija | nalaz u naslovu, traka podjele priliva, obračun po kasama; desno uzrok i sljedeći korak |
 | Odbrana | nosilac i kasa gore, smjernice lijevo, pravila „Važi sada / Nacrt“ desno |
+
+Kartice su vidljive dok se mijenja sadržaj, a aktivna kartica ima akcentnu ivicu i tastaturni fokus. Registar zadržava URL, izbor i filter pri povratku.
 
 Za novi ekran prvo odredi odluku koju igrač tu donosi, pa izaberi raspored koji je najbliži tom poslu.
 

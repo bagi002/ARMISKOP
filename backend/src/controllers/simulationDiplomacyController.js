@@ -21,7 +21,9 @@ function respond(handler) {
 
 const overview = (request) => getDiplomacyOverviewRecord(request.params.simulationId);
 
-const getDiplomacy = respond(overview);
+const getDiplomacy = respond((request) => getDiplomacyOverviewRecord(request.params.simulationId, {
+  publicOnly: request.query.view === 'public'
+}));
 const getStateRelations = respond((request) => getStateRelationsRecord(
   request.params.simulationId,
   request.params.stateId,

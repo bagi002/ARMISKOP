@@ -1,3 +1,4 @@
+import RelationsTreatyDesk from './RelationsTreatyDesk';
 import KinSupportCard from '../../kin/KinSupportCard';
 import ConfederationOverviewPanel from '../confederation/ConfederationOverviewPanel';
 import MemberConfederationPanel from '../confederation/MemberConfederationPanel';
@@ -17,19 +18,22 @@ function buildRelationsTabs(record, canAct) {
 }
 
 // Tabovi Odnosa pored registra država, isti za postojeći prikaz i Komandni sto (REQ-SW-680, REQ-SW-1285).
-function RelationsPanel({ panel, simulationId, stateId, record, names, cityNames, access, canAct, onChanged }) {
+function RelationsPanel({ panel, simulationId, stateId, record, names, cityNames, access, canAct, onChanged, onCancelAlliance, busy, desk = false }) {
   if (panel === 'confederation' && record.confederationMembership) {
     return (
       <MemberConfederationPanel simulationId={simulationId} stateId={stateId}
-        membership={record.confederationMembership} members={record.confederationMembers} canAct={canAct} onChanged={onChanged} />
+        membership={record.confederationMembership} members={record.confederationMembers} desk={desk} canAct={canAct} onChanged={onChanged} />
     );
   }
-  if (panel === 'confederation') return <ConfederationOverviewPanel simulationId={simulationId} stateId={stateId} record={record.confederationMembers} />;
+  if (panel === 'confederation') return <ConfederationOverviewPanel simulationId={simulationId} stateId={stateId} record={record.confederationMembers} desk={desk} />;
   if (panel === 'embassies') {
-    return <RelationsEmbassies simulationId={simulationId} stateId={stateId} record={record} access={access} canAct={canAct} onChanged={onChanged} />;
+    return <RelationsEmbassies simulationId={simulationId} stateId={stateId} record={record} desk={desk} access={access} canAct={canAct} onChanged={onChanged} />;
   }
-  if (panel === 'kin') return <KinSupportCard simulationId={simulationId} stateId={stateId} />;
-  if (panel === 'archive') return <RelationsArchive record={record} names={names} cityNames={cityNames} access={access} />;
+  if (panel === 'kin') return <KinSupportCard simulationId={simulationId} stateId={stateId} desk={desk} />;
+  if (panel === 'treaties') {
+    return <RelationsTreatyDesk treaties={record.treaties} {...{ names, access, canAct, stateId, busy, onCancelAlliance }} />;
+  }
+  if (panel === 'archive') return <RelationsArchive record={record} names={names} cityNames={cityNames} access={access} desk={desk} />;
   return null;
 }
 
