@@ -1,0 +1,91 @@
+/* Narod: pokazatelji i radnje izvan pomjerljivih izvještaja. */
+.ks-people-desk {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.ks-people-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+.ks-people-metrics > div { min-width: 0; padding: 8px 12px; }
+.ks-people-metrics > div + div { border-left: 1px solid var(--ks-linija); }
+.ks-people-metrics dt, .ks-people-metrics small { color: var(--ks-tih); }
+.ks-people-metrics dd { margin: 0; }
+.ks-people-metrics strong { display: block; font: 700 28px/1.1 var(--ks-naslovi); }
+.ks-people-work {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+.ks-people-pane { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.ks-people-head, .ks-people-links { padding: 9px 12px; }
+.ks-people-head { border-bottom: 1px solid var(--ks-linija); }
+.ks-people-head h3 { margin: 0; font: 700 27px/1.05 var(--ks-naslovi); }
+.ks-people-title, .ks-people-university { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; }
+.ks-people-title { justify-content: space-between; }
+.ks-people-university { margin-top: 9px; }
+.ks-people-university label { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; flex: 1 1 15rem; min-width: 0; }
+.ks-people-university select { flex: 1 1 9rem; width: 0; }
+.ks-people-head > p { margin-bottom: 0; }
+.ks-people-university .ui-button { min-height: 40px; }
+.ks-people-scroll { padding: 10px 12px 14px; }
+.ks-people-scroll:focus-visible { outline-offset: -3px; }
+.ks-people-links { border-top: 1px solid var(--ks-linija); }
+.ks-people-links .ui-button { padding-inline: 8px; }
+
+.ks-people-desk .state-stats-bar { margin: 0 0 9px; }
+.ks-people-desk .dash-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.ks-people-desk .dash-facts > div { display: block; padding: 7px 9px; background: var(--ks-udubljeno); }
+.ks-people-desk .dash-facts dd { margin: 2px 0 0; overflow-wrap: anywhere; text-align: start; }
+.ks-people-desk .nationality-card.is-embedded { margin-top: 14px; }
+.ks-people-desk .nationality-card.is-embedded .nationality-card-body {
+  grid-template-columns: minmax(5rem, 26%) minmax(0, 1fr);
+  align-items: start;
+}
+.ks-people-desk .nationality-card.is-embedded .nationality-list {
+  max-height: none;
+  overflow: visible;
+  padding: 0 7px;
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-people-desk .nationality-card.is-embedded .nationality-list li {
+  grid-template-columns: .7rem minmax(0, 1fr) auto auto;
+  padding: 5px 0;
+}
+.ks-people-desk .nationality-card.is-embedded .nationality-count { display: inline; }
+.ks-people-desk .nationality-card.is-embedded .nationality-donut { width: 100%; max-width: 130px; height: auto; }
+.ks-people-desk .nationality-name { overflow-wrap: anywhere; }
+.ks-people-education-report { display: grid; gap: 9px; }
+.ks-people-history h4 { margin: 0 0 4px; font: 600 16px/1.3 var(--ui-font-body); }
+.ks-people-education-report .state-education-risk { margin-top: 0; }
+.ks-people-education-report .state-education-body { grid-template-columns: auto minmax(0, 1fr); }
+.ks-people-education-report .state-stats-facts { grid-column: -2 / -1; }
+
+@container ks-screen (max-width: 740px) {
+  .ks-people-metrics > div { padding: 5px; }
+  .ks-people-metrics strong { font-size: 22px; }
+  .ks-people-work { grid-template: repeat(2, minmax(15rem, 1fr)) / minmax(0, 1fr); overflow: auto; }
+}
+
+@media (max-height: 580px) {
+  .ks-people-desk, .ks-people-work { gap: 6px; }
+  .ks-people-metrics > div { padding: 4px 7px; }
+  .ks-people-metrics strong { font-size: 23px; }
+  .ks-people-metrics small { font-size: 13px; line-height: 1.1; }
+  .ks-people-head, .ks-people-links { padding: 5px 8px; }
+  .ks-people-head h3 { font-size: 23px; }
+  .ks-people-university { align-items: end; margin-top: 4px; }
+  .ks-people-university label { flex-basis: 8rem; display: grid; gap: 2px; }
+  .ks-people-university select { width: 100%; }
+  .ks-people-university .ui-button { min-height: 34px; }
+}

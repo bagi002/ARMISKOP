@@ -39,32 +39,46 @@ function EducationHistory({ history }) {
 
 function BrainDrainNote({ gdp, knowledge }) {
   const knowledgeRisk = Boolean(knowledge?.isRisk);
-  if (!knowledgeRisk && (gdp.gdpPerCapita === null || gdp.threshold === null)) return null;
-  if (!gdp.isRisk && !knowledgeRisk) {
+  if (!knowledgeRisk && (gdp?.gdpPerCapita == null || gdp.threshold == null)) return null;
+  if (!gdp?.isRisk && !knowledgeRisk) {
     return <p className="ui-muted state-education-safe">BDP po stanovniku i indeks znanja su iznad praga odliva mozgova.</p>;
   }
   return (
     <p className="state-education-risk">
-      {gdp.isRisk ? `BDP po stanovniku (${formatEur(gdp.gdpPerCapita)}) je ispod 75% svjetskog prosjeka (${formatEur(gdp.threshold)}). ` : ''}
+      {gdp?.isRisk ? `BDP po stanovniku (${formatEur(gdp.gdpPerCapita)}) je ispod 75% svjetskog prosjeka (${formatEur(gdp.threshold)}). ` : ''}
       {knowledgeRisk ? 'Indeks znanja je ispod 50% svjetskog prosjeka. ' : ''}
       Inženjeri mogu otići u bogatije ili obrazovanije države.
     </p>
   );
 }
 
-function StateEducationCard({ simulationId, stateId, education }) {
-  if (!education) return null;
-  const slices = buildSkillSlices(education.bySkill, education.engineerCount);
+function StateEducationLinks({ simulationId, stateId }) {
   return (
-    <GamePanel chamfered={false} eyebrow="Izvjestaj" className="state-education-card">
-      <header className="state-stats-card-head">
+    <div className="state-education-links">
+      <GameButton variant="ghost" className="state-education-link" to={`/simulations/${simulationId}/universities?state=${stateId}`}>
+        Univerziteti države
+      </GameButton>
+      <GameButton variant="ghost" className="state-education-link" to={`/simulations/${simulationId}/engineers?state=${stateId}`}>
+        Inženjeri države
+      </GameButton>
+    </div>
+  );
+}
+
+function StateEducationCard({ simulationId, stateId, education, embedded = false }) {
+  if (!education) return null;
+  const slices = buildSkillSlices(education.bySkill ?? {}, education.engineerCount);
+  const history = education.history ?? [];
+  const content = (
+    <>
+      {!embedded ? <header className="state-stats-card-head">
         <h3>Obrazovanje</h3>
-        {education.gdp.isRisk || education.knowledge?.isRisk ? <span className="city-rank-badge warning">odliv mozgova</span> : null}
-      </header>
+        {education.gdp?.isRisk || education.knowledge?.isRisk ? <span className="city-rank-badge warning">odliv mozgova</span> : null}
+      </header> : <BrainDrainNote gdp={education.gdp} knowledge={education.knowledge} />}
       <div className="state-education-body">
         {education.engineerCount > 0 ? (
           <NationalityDonut slices={slices} centerValue={String(education.engineerCount)} centerLabel="inženjera" />
-        ) : <span className="state-education-placeholder" aria-hidden="true">🎓</span>}
+        ) : !embedded ? <span className="state-education-placeholder" aria-hidden="true">🎓</span> : null}
         <dl className="state-stats-facts">
           <div>
             <dt>Univerziteti</dt>
@@ -81,18 +95,22 @@ function StateEducationCard({ simulationId, stateId, education }) {
         </ul>
       ) : null}
       <StateKnowledgeIndex knowledge={education.knowledge} />
-      <EducationHistory history={education.history} />
-      <BrainDrainNote gdp={education.gdp} knowledge={education.knowledge} />
-      <div className="state-education-links">
-        <GameButton variant="ghost" className="state-education-link" to={`/simulations/${simulationId}/universities?state=${stateId}`}>
-          Univerziteti države
-        </GameButton>
-        <GameButton variant="ghost" className="state-education-link" to={`/simulations/${simulationId}/engineers?state=${stateId}`}>
-          Inženjeri države
-        </GameButton>
-      </div>
+      {embedded && history.length ? (
+        <div className="ks-people-history">
+          <h4>Priliv i odliv inženjera po potezu</h4>
+          <EducationHistory history={history} />
+        </div>
+      ) : <EducationHistory history={history} />}
+      {!embedded ? <BrainDrainNote gdp={education.gdp} knowledge={education.knowledge} /> : null}
+    </>
+  );
+  return embedded ? <div className="ks-people-education-report">{content}</div> : (
+    <GamePanel chamfered={false} eyebrow="Izvjestaj" className="state-education-card">
+      {content}
+      <StateEducationLinks simulationId={simulationId} stateId={stateId} />
     </GamePanel>
   );
 }
 
+export { StateEducationLinks };
 export default StateEducationCard;

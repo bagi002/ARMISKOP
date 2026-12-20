@@ -4,10 +4,11 @@ import { useCityLink } from '../../context/ConfederationViewContext';
 import { buildStateTrends } from '../../utils/stateTrendsUi';
 import { GameButton, GamePanel, StatTile, EmptyState, Chip } from '../ui';
 import StateEducationCard from '../education/StateEducationCard';
+import StatePeopleDesk from './StatePeopleDesk';
 import { StatePeoplePanel } from './StateSidePanels';
 
 // Narod: pokazatelji, odluke o obrazovanju, stanovnistvo i obrazovni izvjestaj.
-function StatePeopleTab({ simulationId, record, statistics }) {
+function StatePeopleTab({ simulationId, record, statistics, desk = false }) {
   const { pathname } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { state, nationalities, education, cities = [] } = record;
@@ -19,7 +20,21 @@ function StatePeopleTab({ simulationId, record, statistics }) {
   const trends = buildStateTrends({ statistics, record }).filter((tile) => tile.key !== 'armyPoints');
   const returnSearch = new URLSearchParams(searchParams);
   returnSearch.set('tab', 'people');
+  if (selected) returnSearch.set('universityCity', selected.id);
   const path = selected ? withReturnPath(cityHref(simulationId, selected.id, selected.stateId), `${pathname}?${returnSearch}`) : '';
+  const universityAction = available.length ? <div className={desk ? 'ks-people-university' : 'state-section-actions'}>
+          <label>Grad za univerzitet <select value={selected.id} onChange={(event) => {
+            const next = new URLSearchParams(searchParams);
+            next.set('universityCity', event.target.value);
+            setSearchParams(next, { replace: true });
+          }}>
+            {available.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}
+          </select></label>
+          <GameButton variant={desk ? 'primary' : undefined} to={`${path}${path.includes('?') ? '&' : '?'}tab=universities`}>Otvori univerzitet</GameButton>
+        </div> : desk ? <p className="ks-tone-quiet">Nema dostupnog neokupiranog grada za univerzitet.</p>
+      : <EmptyState title="Nema dostupnog grada" message="Za univerzitet je potreban neokupiran grad kojem imaš pristup." />;
+  if (desk) return <StatePeopleDesk simulationId={simulationId} state={state} nationalities={nationalities}
+    education={education} trends={trends} risk={risk} universityAction={universityAction} />;
   return (
     <div className="sc-stack">
       <div className="state-section-metrics">
@@ -32,16 +47,7 @@ function StatePeopleTab({ simulationId, record, statistics }) {
         </div>
         <p className="ui-muted">{risk ? 'Inženjeri mogu otići u bogatije ili obrazovanije države. ' : ''}
           Univerzitet se gradi na stranici izabranog grada, gdje su prikazani cijena i budžet obrazovanja.</p>
-        {available.length ? <div className="state-section-actions">
-          <label>Grad za univerzitet <select value={selected.id} onChange={(event) => {
-            const next = new URLSearchParams(searchParams);
-            next.set('universityCity', event.target.value);
-            setSearchParams(next, { replace: true });
-          }}>
-            {available.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}
-          </select></label>
-          <GameButton to={`${path}${path.includes('?') ? '&' : '?'}tab=universities`}>Otvori univerzitet</GameButton>
-        </div> : <EmptyState title="Nema dostupnog grada" message="Za univerzitet je potreban neokupiran grad kojem imaš pristup." />}
+        {universityAction}
       </GamePanel>
       <div className="state-section-columns" aria-label="Izvještaj o narodu">
         <StatePeoplePanel simulationId={simulationId} state={state} nationalities={nationalities} gdp={education?.gdp} />

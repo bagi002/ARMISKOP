@@ -24,6 +24,8 @@ const suites = [
   'reducedMotionScroll',
   'frontendDomHarness',
   'stateEconomyDesk',
+  'stateSectionDetailsRender',
+  'stateDeskUi',
   'stateDefenseDeskUi',
   'governmentCabinetDesk',
   'mapDeskWorkflow',

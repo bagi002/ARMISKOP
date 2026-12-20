@@ -14581,6 +14581,13 @@ HeadquartersDecisionQueue630 --> HeadquartersReturnUi630 : ključ stavke
 HeadquartersDesk630 --> HeadquartersDecisionUi630 : red po roku
 HeadquartersDecisionUi630 --> HeadquartersReturnUi630 : povratna adresa
 
+class StatePeopleDesk746 <<React>> {
+  +pokazatelji i dvije nezavisne ploče
+  +izbor grada i ulaz u univerzitete
+}
+StatePeopleDesk746 --> StatePeoplePanel
+StatePeopleDesk746 --> StateEducationCard250
+
 ' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
 class StateDeskBar653 <<React>>
 class StateOverviewDesk653 <<React>>

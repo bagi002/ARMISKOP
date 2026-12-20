@@ -58,7 +58,7 @@ async function openState(t, mode, options = {}) {
     else if (path === '/statistics') data = { states: [] };
     else if (path === '/pending-decisions/open') data = { pending: [] };
     else if (path.startsWith('/diplomacy')) data = { states, relations: [], treaties: [], offers: [] };
-    else if (path === '/cities/13') data = { city, simulation, nationalities: { total: 0, entries: [] }, costs: { factoryBuildCost: 9000 } };
+    else if (path === '/cities/13') data = { city, simulation, universities: [], universityCosts: { canBuild: false }, nationalities: { total: 0, entries: [] }, costs: { factoryBuildCost: 9000 } };
     else if (section === 'government') data = government;
     else if (section === 'finances') data = { ...finance, state: states.find(({ id }) => String(id) === stateId) };
     else if (section === 'economy' && !(stateId === '5' && options.fail?.())) {
@@ -116,7 +116,15 @@ for (const mode of ['single_player', 'multiplayer']) {
     assertSameNode(document.activeElement, link(container.querySelector('.ks-territory-registry'), 'Lučki grad'));
     await click(button(container, 'Stanovništvo i obrazovanje'));
     assert.equal(new URLSearchParams(view.location.search).get('tab'), 'people');
-    assert.match(container.textContent, /Obrazovanje i odliv mozgova/);
+    const people = container.querySelector('.ks-people-desk');
+    assert.equal(people.querySelectorAll('.ks-people-scroll').length, 2);
+    assert.match(people.textContent, /Stanovništvo.*Obrazovanje.*Grad za univerzitet/);
+    await click(link(people, 'Otvori univerzitet'));
+    assert.equal(view.location.pathname, PARTIE + '/cities/13');
+    assert.equal(new URLSearchParams(view.location.search).get('tab'), 'universities');
+    await click(link(container, 'Nazad na Narod'));
+    assert.equal(new URLSearchParams(view.location.search).get('universityCity'), '13');
+    assert.ok(container.querySelector('.ks-people-desk'));
   });
 }
 

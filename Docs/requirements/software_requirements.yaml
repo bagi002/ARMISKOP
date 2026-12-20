@@ -18979,3 +18979,15 @@
     navigaciju te ciljeve migriranih i postojećih ekrana. Korak bez dostupnog cilja daje zamjensko
     objašnjenje i radnje Nazad, Dalje i Preskoči. Ponuda pri prvom ulasku i status preskakanja važe za
     istu partiju po REQ-SW-682. Prečice i pravila napredovanja poteza ostaju prema izabranom načinu igre.
+
+- id: REQ-SW-1311
+  name: Narod sa pregledom stanovništva i obrazovanja na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #746. U kartici Država → Narod četiri pokazatelja ostaju iznad dvije ploče. Stanovništvo prikazuje
+    zaposlenost, slobodna radna mjesta, glavni grad i nacionalni sastav. Obrazovanje ističe rizik odliva,
+    izbor dostupnog grada i ulaz u njegove univerzitete, uz izvještaj o inženjerima, znanju i istoriji.
+    Zaglavlja, izbor grada i radnje ostaju vidljivi na 1920 × 1080 i 1366 × 768. Sadržaj ploča se pomjera
+    nezavisno. Povratak iz univerziteta čuva izabrani grad, uključujući početni izbor. Stari URL-ovi
+    people i education, ovlašćenja i plaćanje gradova konfederacije ostaju dostupni.
