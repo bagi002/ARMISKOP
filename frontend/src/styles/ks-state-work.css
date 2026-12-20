@@ -1,0 +1,160 @@
+/* Pregled i Teritorija (REQ-SW-1294): svaka ploča ima svoje radnje i pomjeranje sadržaja. */
+.gs-content:has(> .ks-state-desk) { min-height: 0; }
+.ks-state-desk .ks-strip { --ks-drzava: var(--state-color); }
+.ks-state-desk .ks-strip-state { max-width: 55%; flex: 0 1 auto; }
+.ks-state-desk .ks-strip-state > .gs-popover-trigger { font: 700 27px/1 var(--ks-naslovi); }
+.ks-state-desk .ks-strip .sc-nav { flex: initial; }
+.ks-state-status { color: var(--ks-tih); font: 600 15px/1.15 var(--ui-font-body); }
+.ks-state-work {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(22rem, 34%, 28rem);
+  gap: 14px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.ks-state-map-column {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.ks-state-overview .ks-state-map.ui-panel {
+  grid-area: auto;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--ks-crna);
+  background: linear-gradient(color-mix(in srgb, var(--state-color) 26%, var(--ks-udubljeno)), var(--ks-plocha) 115px);
+}
+.ks-state-map.ui-panel .ui-panel-head .ui-eyebrow {
+  display: block;
+  color: var(--ks-tih);
+  font: 600 15px/1.3 var(--ui-font-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.ks-state-map.ui-panel .ui-panel-head { margin: 0; }
+.ks-state-map.ui-panel .ui-panel-head .ui-title { font-size: 30px; }
+.ks-state-map .so-minimap {
+  height: 100%;
+  min-height: 0;
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  background:
+    linear-gradient(var(--ks-mreza) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--ks-mreza) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-state-map .so-territory-foot { flex-wrap: wrap; gap: 8px; }
+.ks-state-map-actions { display: flex; flex-wrap: wrap; gap: 8px; order: -1; }
+.ks-state-map-column .so-trends { grid-area: auto; gap: 5px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ks-state-map-column .so-trend {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 8px 10px;
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha));
+  box-shadow: var(--ks-dubina-dugme);
+}
+.ks-state-map-column .so-trend:hover { background: var(--ks-uzdignuto); }
+.ks-state-map-column .so-trend-value { font: 700 23px/1 var(--ks-naslovi); }
+.ks-state-map-column :is(.so-trend-label, .so-trend-hint) { font: 600 14px/1.2 var(--ui-font-body); text-transform: none; letter-spacing: 0; }
+.ks-state-map-column .so-trend-hint { color: var(--ks-tih); }
+
+.ks-state-brief, .ks-territory-brief, .ks-territory-registry {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
+}
+.ks-state-brief > [role='tabpanel']:not([hidden]),
+.ks-territory-side-scroll, .ks-territory-city-cards, .ks-state-report {
+  overflow: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ks-ivica) transparent;
+  scrollbar-gutter: stable;
+  padding: 4px;
+}
+.ks-state-brief .ui-panel { display: grid; gap: 12px; }
+.ks-state-brief :is(.so-queue-item, .so-war, .so-calm) {
+  background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); border-radius: var(--ks-oblina);
+}
+.ks-state-brief .so-queue-item { grid-template-columns: auto minmax(0, 1fr); row-gap: 5px; align-items: start; }
+.ks-state-brief .so-queue-item .ui-button { grid-column: 2; justify-self: start; }
+.ks-state-brief .so-queue-tag, .ks-state-brief .so-link, .ks-state-brief .so-equation small,
+.ks-state-brief .so-flow-head, .ks-state-brief .so-relation-label, .ks-state-brief .so-war-meta {
+  font: 600 14px/1.3 var(--ui-font-body); letter-spacing: 0; text-transform: none;
+}
+.ks-state-brief .so-equation b { font: 700 19px/1.25 var(--ks-naslovi); }
+.ks-state-brief .so-queue-text span, .ks-state-brief .so-note { font-size: 15px; }
+.ks-state-brief .so-relation { grid-template-columns: auto minmax(0, 1fr) minmax(2.5rem, 20%) 2rem; }
+.ks-state-brief .so-link { display: inline-flex; min-height: 32px; align-items: center; }
+.ks-state-brief h4 { margin: 4px 0 8px; color: var(--ks-tih); }
+
+.ks-state-work .ui-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--ks-linija); }
+.ks-state-work .ui-tab[aria-pressed='true'] {
+  background: var(--ks-uzdignuto); color: var(--ks-tekst); box-shadow: inset 0 -3px var(--ks-akcija);
+}
+.ks-territory-registry > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.ks-territory-registry h2, .ks-territory-brief h2, .ks-territory-brief h3 { margin: 0; font: 700 27px/1.1 var(--ks-naslovi); }
+.ks-territory-brief h3 { margin-top: 12px; font-size: 23px; }
+.ks-territory-brief { grid-template-rows: auto minmax(0, 1fr) auto; }
+.ks-territory-indicators { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+.ks-territory-indicators .ui-stat {
+  padding: 8px 10px; overflow-wrap: anywhere; background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-territory-indicators .ui-stat-value { font: 700 23px/1.1 var(--ks-naslovi); }
+.ks-territory-indicators .ui-stat-label { font: 600 14px/1.25 var(--ui-font-body); text-transform: none; letter-spacing: 0; }
+.ks-territory-brief .state-cities-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.ks-territory-links { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--ks-linija); padding-top: 10px; }
+.ks-territory-cities {
+  display: grid; min-width: 0; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.ks-territory-cities .state-cities-directory {
+  display: grid; min-height: 0; gap: 8px; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+.ks-territory-cities :is(.education-toolbar, .education-chips) { display: flex; flex-wrap: wrap; gap: 6px; }
+.ks-territory-cities .education-chip { font: 600 14px/1.2 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+.ks-territory-cities .education-chip.active { background: var(--ks-uzdignuto); box-shadow: inset 0 -2px var(--ks-akcija); color: var(--ks-tekst); }
+.ks-territory-filter { display: none; }
+.ks-territory-cities .education-search { min-width: 10rem; }
+.ks-state-territory .ui-table-wrap { min-height: 0; background: var(--ks-udubljeno); }
+.ks-state-territory .ui-table :is(th, td) { font-size: 15px; overflow-wrap: anywhere; }
+.ks-state-territory .ui-table tbody :is(td, th) { border-bottom: 1px solid var(--ks-linija); }
+.ks-state-work :is(button, a, input, select, [tabindex]):focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: -2px; }
+.ks-state-report { padding: 16px; }
+
+@container ks-screen (max-width: 1000px) {
+  .ks-state-work { grid-template-columns: minmax(0, 1fr) minmax(18.5rem, 35%); gap: 10px; }
+  .ks-state-map-column .so-trends { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-height: 600px) {
+  .ks-state-work { gap: 8px; }
+  .ks-state-desk .ks-strip { height: 38px; }
+  .ks-state-overview .ks-state-map.ui-panel { padding: 8px; gap: 6px; }
+  .ks-state-map.ui-panel .ui-panel-head .ui-title { font-size: 25px; }
+  .ks-state-map-column { gap: 6px; }
+  .ks-state-map-column .so-trends { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ks-state-map-column .so-trend { padding: 4px; gap: 1px; }
+  .ks-state-map-column .so-trend-value { font-size: 21px; }
+  .ks-state-map-column :is(.so-trend-label, .so-trend-hint) { font-size: 13px; line-height: 1.15; }
+  .ks-state-map-column .so-spark { height: 13px; }
+  .ks-state-map-column .so-spark.is-empty { height: 7px; margin-bottom: 6px; }
+  .ks-state-map .so-territory-foot { gap: 4px; }
+  .ks-state-map-actions { gap: 4px; }
+  .ks-territory-filter { display: block; }
+  .ks-territory-cities .education-chips { display: none; }
+  .ks-territory-cities .state-cities-directory { grid-template-rows: auto minmax(0, 1fr); }
+  .ks-territory-cities :is(.education-toolbar input, .education-toolbar select) { min-height: 32px; padding: 3px 6px; }
+  .ks-territory-cities .education-search { width: 8rem; min-width: 0; }
+  .ks-territory-registry { padding: 8px; gap: 6px; }
+  .ks-territory-registry .ui-tabs { margin-bottom: 0; }
+}
+@container ks-screen (max-width: 740px) {
+  .ks-state-work { grid-template: minmax(24rem, 1fr) minmax(18rem, auto) / minmax(0, 1fr); overflow-y: auto; }
+  .ks-state-desk .ks-strip-state { max-width: 45%; }
+}

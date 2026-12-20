@@ -1,5 +1,6 @@
 import { resolveDirectoryReturnPath, resolveStateReturnPath, RETURN_PARAM } from './cityReturnPath.js';
 import { resolveMapReturnPath } from './mapReturnContext.js';
+import { resolveStateDeskBackLink } from './stateDeskUi.js';
 import { simulationPath } from './simulationNavigation.js';
 
 // Pet stalnih ulaza SP i običnog MP (REQ-SW-1292). Stari ekrani se otvaraju iz odredišta druge trake.
@@ -34,12 +35,15 @@ function buildPlayDestinations(simulationId, activeStateId = null, { pathname, s
   const from = stateId && pathname?.replace(/\/$/, '') === stateHref(simulationId, stateId)
     ? resolveDirectoryReturnPath(current, simulationId, 'states') ?? resolveMapReturnPath(current, simulationId)
     : null;
+  const cityId = /\/cities\/(\d+)\/?$/.exec(pathname ?? '')?.[1];
+  const stateBack = cityId ? resolveStateDeskBackLink(current, simulationId, [stateId], cityId) : null;
+  const territoryBack = stateBack?.tab !== 'people' ? stateBack?.to : null;
   const state = stateId ? [
     dest('overview', 'Pregled', stateHref(simulationId, stateId, 'overview', from)),
     dest('economy', 'Ekonomija', stateHref(simulationId, stateId, 'economy', from)),
     dest('government', 'Vlada', stateHref(simulationId, stateId, 'government', from)),
     dest('relations', 'Odnosi', stateHref(simulationId, stateId, 'relations', from)),
-    dest('territory', 'Teritorija', stateHref(simulationId, stateId, 'cities', from), 'my-cities')
+    dest('territory', 'Teritorija', territoryBack ?? stateHref(simulationId, stateId, 'cities', from), 'my-cities')
   ] : [];
   return {
     home: [],

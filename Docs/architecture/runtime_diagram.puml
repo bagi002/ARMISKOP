@@ -7068,4 +7068,23 @@ opt izgubljena veza ili osvježavanje nije uspjelo
   Home630 --> Player630 : zadržava zadnji prikaz i označava zastarjelo stanje
 end
 
+newpage Pregled i Teritorija izabrane države (#653, REQ-SW-1294)
+actor "Igrač SP ili MP" as Player653
+participant "Stranica Države" as State653
+participant "Postojeći API" as Api653
+participant "Dosije grada ili fabrike" as City653
+Player653 -> State653 : Država → Pregled
+State653 -> Api653 : stanje, finansije, pokazatelji, mapa i odluke
+Api653 --> State653 : zapis izabrane države
+State653 --> Player653 : mapa, pokazatelji i raspoloživi ulazi
+Player653 -> State653 : Teritorija → Gradovi ili Fabrike
+State653 -> City653 : grad ili ID fabrike, način plaćanja i adresa registra
+Player653 -> City653 : Nazad na gradove ili fabrike države
+City653 --> State653 : vraćen registar sa selekcijom i opsegom
+State653 --> Player653 : fokus na vraćenoj stavci
+opt igrač vodi više država
+  Player653 -> State653 : druga država u istom prikazu
+  State653 -> Api653 : učitavanje po novom ID-u
+end
+
 @enduml

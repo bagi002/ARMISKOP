@@ -30,6 +30,8 @@ import { resolveStateColor } from '../utils/stateOverviewUi';
 import { resolveSettlement } from '../utils/stateEconomyViewUi';
 import { buildCommandTiles, findStateSeries, resolveMetricTrend } from '../utils/stateCommandHeaderUi';
 import { LEGACY_SECTION_ALIASES, buildStateSections, findSection, groupStateSections, resolveActiveSection } from '../utils/stateSectionsUi';
+import { resolveNavProfile } from '../utils/simulationNavigation';
+import { STATE_DESK_TABS, stateDeskSwitchPath, TERRITORY_TABS } from '../utils/stateDeskUi';
 import { ErrorState, GameButton, LoadingState } from '../components/ui';
 
 const NO_SECTIONS = Object.freeze([]);
@@ -67,15 +69,18 @@ function SimulationStatePage() {
     memberOfConfederation: isMemberViewer
   }) : NO_SECTIONS), [record, isMine, isMemberViewer, headquarters.summary, settlement?.after, multiplayer.canUseGmTools]); // eslint-disable-line react-hooks/exhaustive-deps
   const activeKey = resolveActiveSection(searchParams.get('tab'), sections);
-  // Odnosi su prvi modul sa dva prikaza; izbor je u Podešavanjima (REQ-SW-1285).
   const requested = LEGACY_SECTION_ALIASES[searchParams.get('tab')] ?? searchParams.get('tab');
-  const desk = useUiModule('relations') && (record ? activeKey : requested) === 'relations';
+  const deskKey = record ? activeKey : requested ?? 'overview';
+  const stateModule = useUiModule('state');
+  const relationsModule = useUiModule('relations');
+  const stateDesk = stateModule && isMine && resolveNavProfile(multiplayer.mode) === 'play' && STATE_DESK_TABS.includes(deskKey);
+  const desk = stateDesk || (relationsModule && deskKey === 'relations');
   usePublishDeskShell(desk);
   // params: dodatni parametri sekcije (npr. { view: 'budgets' } za Ekonomija -> Budzeti, REQ-SW-622).
   const selectSection = useCallback((key, params = undefined) => {
     const target = LEGACY_SECTION_ALIASES[key] ?? key;
     setSearchParams((current) => {
-      const next = new URLSearchParams(target === 'overview' ? {} : { tab: target, ...(params ?? {}) });
+      const next = new URLSearchParams({ ...(target === 'overview' ? {} : { tab: target }), ...(params ?? {}) });
       if (resolveMapReturnPath(current, simulationId) || resolveDirectoryReturnPath(current, simulationId, 'states')) next.set(RETURN_PARAM, current.get(RETURN_PARAM));
       return next;
     }, { replace: true });
@@ -103,9 +108,11 @@ function SimulationStatePage() {
     state, settlement, budgetTrend: resolveMetricTrend(series, 'budget'), territoryTrend: resolveMetricTrend(series, 'territory'), showBudget: !isMine
   });
   const section = findSection(sections, activeKey) ?? sections[0];
+  const ownedLinks = isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : [];
+  const scopedLinks = stateDesk ? ownedLinks.map((link) => ({ ...link, to: stateDeskSwitchPath(link.to, deskKey) })) : ownedLinks;
   const header = {
     simulationId, state, isMine, memberViewer: isMemberViewer, mapReturnTo, directoryReturnTo, tiles,
-    ownedLinks: isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : [],
+    ownedLinks: scopedLinks,
     onEdit: multiplayer.canUseGmTools ? editor.open : null, isOpeningEditor: editor.isOpening,
     onConvertToConfederation: canConvert ? () => setConvertOpen(true) : null
   };
@@ -113,14 +120,15 @@ function SimulationStatePage() {
 
   return (
     <ConfederationViewProvider confederationId={state.isConfederation ? state.id : null}>
-      <StyleScope active={desk} className="sc-page state-page state-command" style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
-        {desk ? <StateDeskBar header={header} groups={groups} activeKey={activeKey} onSelect={selectSection} /> : <StateCommandHeader {...header} />}
+      <StyleScope active={desk} className={`sc-page state-page state-command${stateDesk ? ' ks-state-desk' : ''}`} style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
+        {desk ? <StateDeskBar header={header} stateDesk={stateDesk} groups={groups} activeKey={activeKey} onSelect={selectSection} /> : <StateCommandHeader {...header} />}
+        {stateDesk && loadError ? <ErrorState compact title="Prikazani su posljednji dostupni podaci" message={loadError} onRetry={reload} isRetrying={isLoading} /> : null}
         {editor.openError ? <ErrorState compact title="Uređivanje nije dostupno" message={editor.openError} /> : null}
         {/* Clanica ne gradi ambasadu u KF (REQ-SW-659); EmbassyCard se ne nudi na pregledu roditeljske KF. */}
         {desk ? null : <StateSectionNav groups={groups} activeKey={activeKey} onSelect={selectSection} data-tour="page-state-rail" />}
         <div className="sc-content">
-          <StateSectionView key={section.key} section={section} desk={desk} simulationId={simulationId} stateId={stateId} record={record}
-            finances={finances} statistics={statistics} summary={headquarters.summary} summaryError={headquarters.summaryError} isMine={isMine}
+          <StateSectionView key={stateDesk && TERRITORY_TABS.includes(section.key) ? 'territory' : section.key} section={section} desk={desk} stateDesk={stateDesk} simulationId={simulationId} stateId={stateId} record={record}
+            finances={finances} statistics={statistics} summary={headquarters.summary} summaryError={headquarters.summaryError} summaryLoading={headquarters.summaryLoading} isMine={isMine}
             manage={manage} canUseGmTools={multiplayer.canUseGmTools} canManage={sections.some((item) => item.key === 'manage')} onOpenSection={selectSection} />
         </div>
       </StyleScope>
@@ -146,7 +154,7 @@ function SimulationStatePage() {
 
 // SP/MP: tudja drzava = diplomatski pregled (REQ-SW-615); svoja, clan KF i GM = puna stranica (REQ-SW-613, 621, 651).
 function SimulationStateEntry() {
-  const { stateId } = useParams();
+  const { simulationId, stateId } = useParams();
   const multiplayer = useMultiplayer();
   if (isForeignDiplomaticView({
     usesSeats: multiplayer.usesSeats,
@@ -156,7 +164,7 @@ function SimulationStateEntry() {
   })) {
     return <DiplomaticStateView />;
   }
-  return <SimulationStatePage />;
+  return <SimulationStatePage key={`${simulationId}/${stateId}`} />;
 }
 
 export default SimulationStateEntry;

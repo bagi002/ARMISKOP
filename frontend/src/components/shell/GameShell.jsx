@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { UiStyleProvider } from '../../context/UiStyleContext';
+import useUiModule from '../../hooks/useUiModule';
 import { useDeskShell } from '../../hooks/useShellStyle';
 import useShellKeyboard from '../../hooks/useShellKeyboard';
 import useActiveState from '../../hooks/useActiveState';
@@ -62,6 +63,7 @@ function GameShell({ simulationId, children, overlay }) {
   const [isRailOpen, setRailOpen] = useState(false);
   const [isCollapsed, setCollapsed] = useState(readCollapsed);
   const publishedDesk = useDeskShell();
+  const stateDesk = useUiModule('state');
   const loadedId = simulation?.id;
   const loadedMode = simulation?.mode;
 
@@ -108,6 +110,8 @@ function GameShell({ simulationId, children, overlay }) {
     : {};
   const deskDestinations = deskEntry ? buildPlayDestinations(simulationId, activeState?.id, { pathname, search })[deskEntry] : [];
   const deskNote = resolvePlayDeskNote(deskEntry, activeState?.id);
+  const stateTab = play && stateDesk && deskEntry === 'state' && pathname.startsWith(`/simulations/${simulationId}/states/`)
+    ? new URLSearchParams(search).get('tab') : undefined;
   useShellKeyboard(simulationId, {
     isPaused: isPaused || tutorial.isActive,
     onPause: openPause,
@@ -130,7 +134,7 @@ function GameShell({ simulationId, children, overlay }) {
           summary={summarizeHud(simulation, { ...multiplayer, activeStateId: activeState?.id })}
           loadFailed={loadFailed}
           connectionError={multiplayer.connectionError}
-          stateSlot={buildStateSlot({ simulationId, multiplayer, activeState, states: simulation?.states })}
+          stateSlot={buildStateSlot({ simulationId, multiplayer, activeState, states: simulation?.states, stateTab })}
           simulationId={simulationId}
           onAdvanced={handleAdvanced}
           onPause={openPause}
