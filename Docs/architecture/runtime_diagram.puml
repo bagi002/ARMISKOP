@@ -6997,7 +6997,7 @@ end
 Member627 -> Report627 : Esc ili Nazad na Odnose
 Report627 --> Member627 : isti URL, izabrani red i fokus na otvaraču
 
-newpage Zahtjevi članica i finansije KF (#786, REQ-SW-1320)
+newpage Zahtjevi članica i finansije KF (#786, REQ-SW-1321)
 actor "Igrač konfederacije" as ConfederationOwner786
 participant "Odnosi / Članice" as ConfederationRelations786
 participant "Postojeće odluke vlade" as ConfederationDecisions786
