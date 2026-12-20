@@ -7694,7 +7694,7 @@
   refines: REQ-043
   description: >
     Meni Diplomatija dobija stavku "Odnosi i sporazumi" (stranica
-    /simulations/:id/diplomacy) sa matricom javnih odnosa, reputacijom država i važećim javnim
+    /simulations/:id/diplomacy) sa kartom javnih odnosa, reputacijom država i važećim javnim
     sporazumima između stranih država (REQ-SW-1289). Ponude i najave raskida su u Odnosima države. Stranica
     drzave dobija karticu "Odnosi" (raspored: REQ-SW-680) sa reputacijom,
     svim odnosima, sporazumima, ponudama, povodima, istorijom i dugmadima "Ponudi
@@ -7703,7 +7703,7 @@
     partiji sa igracima dugmad vidi vlasnik drzave (primalac odgovara,
     posiljalac povlaci, strana saveza najavljuje raskid); GM sve kao ranije.
     Atlas tabovi diplomatije povezani su sa panelima. Dosije iz kartica
-    i matrice nosi povratak na prethodnu sekciju i izabranu drzavu. Savez
+    i karte odnosa nosi povratak na prethodnu sekciju i izabranu drzavu. Savez
     sa najavljenim raskidom prikazuje taj status dok je jos aktivan.
 
 - id: REQ-SW-372
@@ -11356,7 +11356,7 @@
   status: In Review
   refines: REQ-043
   description: >
-    Svijet → Odnosi i sporazumi koristi Komandni sto za javnu matricu i važeće sporazume, u skladu sa
+    Svijet → Odnosi i sporazumi koristi Komandni sto za kartu javnih odnosa i važeće sporazume, u skladu sa
     REQ-SW-1289. Dosije, ponude i odgovori su u Odnosima države (REQ-SW-1288). UN: boje UN teme se izvode iz tokena (plavi akcent
     --ui-blue), zaglavlje je DossierHeader sa UN amblemom, metrike (i u
     nadzoru i trezoru) su StatTile, glavni tabovi GameTabs sa brojem stavki i
@@ -18603,19 +18603,20 @@
     Otvaranje dosijea ponude iz registra čuva with, filter, pretragu i sortiranje za povratak.
 
 - id: REQ-SW-1289
-  name: Javna karta i matrica odnosa i važeći sporazumi u Svijetu
+  name: Javna karta odnosa i važeći sporazumi u Svijetu
   status: In Review
   refines: REQ-043
   description: >
-    Issue #688 i #709. U Komandnom stolu Svijet → Odnosi i sporazumi počinje kartom odnosa. Odabir
-    strane države na teritoriji ili spisku prikazuje njene javne odnose prema drugim državama. Karta koristi
-    zvanične granice, boju prema znaku odnosa i istaknutu polaznu državu. Spisak navodi tačnu vrijednost,
-    uključuje države bez zasebne teritorije i dostupan je i kada nema mape ili mapa nije učitana.
-    Kartice matrice i važećih javnih sporazuma ostaju dostupne. Izbor ostaje u URL-u i pri povratku iz
-    dosijea. Javna karta, matrica i sporazumi između stranih država isključuju države igrača, osim u GM
-    prikazu prema njegovim postojećim pravima. Pregled je samo za čitanje. Ponude i njihove radnje pripadaju
-    Odnosima odgovarajuće države. Stare adrese diplomatske pošte preusmjeravaju na isti predmet kada
-    gledalac ima pristup toj državi. Postojeće odredište za povratak iz matrice se zadržava.
+    Issue #688, #709 i #714. U Komandnom stolu Svijet → Odnosi i sporazumi počinje kartom odnosa.
+    Karta i spisak obuhvataju sve države iz javnog zapisa, uključujući države koje igrač vodi. Ako u
+    adresi nije izabrana država, prvo se prikazuje država iz HUD-a kad je dostupna. Karta koristi zvanične
+    granice, zasebnu boju polazne države i skalu od -100 do +100. Negativne vrijednosti prelaze u izraženiju
+    crvenu, pozitivne u izraženiju zelenu, a nula je neutralna. Spisak uz kartu navodi tačnu vrijednost
+    i zadržava države bez zasebne teritorije. Spisak je dostupan kad nema mape ili ona nije učitana.
+    Stara adresa matrice otvara kartu sa istim izborom. Povratak iz dosijea zadržava državu. Važeći javni
+    sporazumi između drugih država imaju zasebnu karticu, uz postojeći opseg u GM prikazu.
+    Pregled je samo za čitanje. Ponude i njihove radnje pripadaju Odnosima odgovarajuće države. Stare
+    adrese diplomatske pošte preusmjeravaju na isti predmet kada gledalac ima pristup toj državi.
 
 - id: REQ-SW-1290
   name: Teritorijalni raspored formacija AI generala

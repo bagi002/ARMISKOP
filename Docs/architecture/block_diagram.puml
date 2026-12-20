@@ -4125,7 +4125,7 @@ component "Svijet / Odnosi i sporazumi" as WorldDiplomacy688
 component "GET /diplomacy?view=public" as PublicDiplomacy688
 component "Karta javnih odnosa" as WorldRelations709
 WorldDiplomacy688 --> PublicDiplomacy688 : države, odnosi i važeći sporazumi
-WorldDiplomacy688 --> WorldRelations709 : javni odnosi i izabrana država
+WorldDiplomacy688 --> WorldRelations709 : javni odnosi svih država i izbor iz HUD-a ili adrese (#714)
 WorldRelations709 --> MapPreview954 : zvanične granice postojeće mape (#709)
 WorldDiplomacy688 ..> Talks626 : stari URL ponude, uz pravo pristupa
 

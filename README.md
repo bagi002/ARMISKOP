@@ -94,8 +94,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Iz pregovora se vraća na izabranu odluku, a pri prekidu veze označava posljednje dostupne podatke (REQ-SW-1293). Stil važi samo unutar
   `data-ui-style="komanda"` (`ks-*.css`, `components/komanda/`). Na `/dev/ui` (samo razvojni režim) su sva stanja komponenti i dugme koje
   pojedini ekran vraća na postojeći prikaz. U Odnosima su glasovi, raspodjela i odredbe raspuštanja u izvještaju.
-  Zatvaranje izvještaja čuva izbor u registru (REQ-SW-1287). **Svijet → Odnosi i sporazumi** prikazuje javne odnose drugih država na karti i u matrici, uz važeće sporazume.
-  Klik na teritoriju bira državu čije odnose čitaš. Ponude i odgovori su u Odnosima države (REQ-SW-1289).
+  Zatvaranje izvještaja čuva izbor u registru (REQ-SW-1287). **Svijet → Odnosi i sporazumi** prikazuje javne odnose svih država na karti, uz zasebnu karticu važećih sporazuma.
+  Klik na teritoriju bira državu, a jačina crvene ili zelene nijanse prati vrijednost odnosa. Ponude i odgovori su u Odnosima države (REQ-SW-1289).
   Pošta i registar otvaraju isti dosije ponude u Pregovorima. Povratak čuva izabranu poruku, registar ili matricu.
   U pošti su strane i rok u redu ponude, a sažetak izabranog predmeta je uz listu kad postoji.
   Poslije prihvaćenog ujedinjenja dosije ostaje dostupan kod države nasljednice (REQ-SW-1291).

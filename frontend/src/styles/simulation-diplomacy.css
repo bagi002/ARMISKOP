@@ -1,22 +1,21 @@
-/* Diplomatija: Ministarstvo spoljnih poslova (REQ-SW-591), matrica odnosa, sporazumi, ponude i kartica Odnosi (REQ-SW-371). */
+/* Diplomatija: Ministarstvo spoljnih poslova (REQ-SW-591), javni odnosi, sporazumi, ponude i kartica Odnosi (REQ-SW-371). */
 .diplomacy-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1rem; }
 .diplomacy-columns h2, .diplomacy-columns h3 { margin-top: 0; }
 
-/* Matrica odnosa */
-.diplomacy-matrix-scroll { overflow: auto; max-height: 34rem; }
-.diplomacy-matrix { border-collapse: collapse; font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; color: var(--ui-ink); }
-.diplomacy-matrix th, .diplomacy-matrix td { border: 1px solid var(--ui-line); padding: .25rem .4rem; text-align: center; white-space: nowrap; }
-.diplomacy-matrix thead th { position: sticky; top: 0; background: var(--ui-surface-raised); color: var(--ui-dim); z-index: 1; }
-.diplomacy-matrix tbody th { position: sticky; left: 0; background: var(--ui-surface-raised); text-align: left; font-family: var(--ui-font-body); }
-.diplomacy-matrix-head { display: inline-block; max-width: 6rem; overflow: hidden; text-overflow: ellipsis; }
-.diplomacy-cell.self { color: var(--ui-dim); }
+/* Spisak javnih odnosa u razvojnom prikazu. */
+.world-relations-list { display: grid; gap: 12px; }
+.world-relations-list .ks-world-map-selector { display: grid; gap: 4px; max-width: 24rem; }
+.world-relations-list .ks-world-report-heading h2 { margin: 0; }
+.world-relations-list .ks-world-relation-rows { margin: 0; padding: 0; list-style: none; }
+.world-relations-list .ks-world-relation-rows li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--ui-line); }
+.world-relations-list .ks-world-relation-rows small { margin-left: 8px; color: var(--ui-dim); }
 
-/* Nivoi odnosa: prijateljski/dobri zeleno, neutralni bez boje, hladni zlatno, neprijateljski crveno. */
-.diplomacy-cell.tone-friendly, .diplomacy-pill.tone-friendly { background: var(--ui-green-soft); color: var(--ui-green); }
-.diplomacy-cell.tone-warm, .diplomacy-pill.tone-warm { background: color-mix(in srgb, var(--ui-green-soft) 55%, transparent); }
-.diplomacy-cell.tone-neutral, .diplomacy-pill.tone-neutral { background: transparent; }
-.diplomacy-cell.tone-cold, .diplomacy-pill.tone-cold { background: var(--ui-gold-soft); }
-.diplomacy-cell.tone-hostile, .diplomacy-pill.tone-hostile { background: var(--ui-red-soft); color: var(--ui-red); }
+/* Nivoi odnosa u dosijeu. */
+.diplomacy-pill.tone-friendly { background: var(--ui-green-soft); color: var(--ui-green); }
+.diplomacy-pill.tone-warm { background: color-mix(in srgb, var(--ui-green-soft) 55%, transparent); }
+.diplomacy-pill.tone-neutral { background: transparent; }
+.diplomacy-pill.tone-cold { background: var(--ui-gold-soft); }
+.diplomacy-pill.tone-hostile { background: var(--ui-red-soft); color: var(--ui-red); }
 
 /* Ponude, sporazumi i povodi kao depese */
 .diplomacy-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
