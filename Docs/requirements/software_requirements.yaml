@@ -19290,3 +19290,13 @@
     ni u formi ni na serveru. Količina iznad kapaciteta ponude ostaje upozorenje, jer upit
     može biti signal potražnje.
 
+- id: REQ-SW-1332
+  name: Više silueta unutar kategorije naoružanja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #761. Dopuna REQ-SW-256. U Nabavci svaki artikl ima siluetu svoje kategorije, ali
+    unutar kategorije postoje tri varijante. Varijantu bira id artikla, pa isti artikl uvijek
+    izgleda isto, a dvije artiljerije ili dva aviona ne moraju biti ista slika. Prekidač
+    kategorije bez artikla zadržava osnovnu siluetu.
+

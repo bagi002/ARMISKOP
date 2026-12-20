@@ -27,7 +27,7 @@ function MarketOfferDetail({ offer, timeline, status, needsArmy, onRequest, onFi
       {status.reason ? <p className={`ks-market-reason tone-${status.tone}`}>{status.reason}</p> : null}
       {needsArmy ? <p className="ks-market-reason">Kupac nema vojsku za prijem opreme. Otvori „Vojske“ i napravi vojsku.</p> : null}
       <div className={`weapon-card-art ks-market-art tone-${categoryTone(offer.category)}`}>
-        <WeaponCategoryArt category={offer.category} />
+        <WeaponCategoryArt category={offer.category} seed={offer.id} />
       </div>
       <dl className="ks-market-offer-facts">
         <div><dt>Sa stanja</dt><dd>{hasStock ? `${formatMoney(offer.stockPrice)} / kom · isporuka pri potpisu` : 'Nema robe na stanju'}</dd></div>

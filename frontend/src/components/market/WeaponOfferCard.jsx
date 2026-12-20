@@ -68,7 +68,7 @@ function WeaponOfferCard({ offer, timeline, canRequest, onRequest }) {
       <div className="weapon-card-art">
         <span className="weapon-card-category">{categoryLabel(offer.category)}</span>
         <OfferBadges offer={offer} timeline={timeline} />
-        <WeaponCategoryArt category={offer.category} />
+        <WeaponCategoryArt category={offer.category} seed={offer.id} />
       </div>
       <div className="weapon-card-body">
         <header>
