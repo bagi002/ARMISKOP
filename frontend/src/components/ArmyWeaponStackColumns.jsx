@@ -58,9 +58,10 @@ function StackQuantityCell({ stack, maxQuantity }) {
 }
 
 const numeric = (key, label, render) => ({ key, label, sortable: true, className: 'is-numeric', render });
-const SUMMARY_COLUMNS = new Set(['name', 'location', 'quantity', 'totalPoints', 'conditionPercent', 'open']);
+const SUMMARY_COLUMNS = new Set(['name', 'location', 'quantity', 'unitPoints', 'totalPoints', 'conditionPercent', 'open']);
 
 // Kolone tabele tipova naoruzanja jedne kategorije (REQ-SW-271, REQ-SW-484); sortira roditelj preko sort/onSortChange.
+// Sažeti prikaz na Komandnom stolu ostavlja i poene po komadu, bez otvaranja tehničkih podataka (REQ-SW-1329).
 function buildStackColumns({ groupNameById, hideReadiness, isSaving, maxQuantity, reserveGroupId, stackActions }) {
   return [
     { key: 'name', label: 'Naoružanje', sortable: true, render: (stack) => <StackNameCell stack={stack} hideReadiness={hideReadiness} /> },
