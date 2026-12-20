@@ -1,6 +1,6 @@
 // Pragovi formi vojnog marketa (REQ-SW-1051): isti kao na serveru (procurementValidation.js, tenderValidation.js),
 // pa igrač grešku vidi uz polje prije slanja. Validatori vraćaju { polje: poruka }; prazan objekat je ispravna forma.
-const MARKET_FORM_LIMITS = Object.freeze({ maxQuantity: 5000, maxAdvancePercent: 100, maxDiscountPercent: 20 });
+const MARKET_FORM_LIMITS = Object.freeze({ maxAdvancePercent: 100, maxDiscountPercent: 20 });
 
 const isBlank = (value) => value === '' || value === null || value === undefined;
 
@@ -8,7 +8,6 @@ function quantityError(value) {
   if (isBlank(value)) return 'Upiši količinu.';
   const number = Number(value);
   if (!Number.isInteger(number) || number < 1) return 'Količina mora biti cijeli broj veći od nule.';
-  if (number > MARKET_FORM_LIMITS.maxQuantity) return `Količina može biti najviše ${MARKET_FORM_LIMITS.maxQuantity} kom.`;
   return '';
 }
 
