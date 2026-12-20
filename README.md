@@ -715,7 +715,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - nazivi cvorova tipa jedinica i holding grupa prikazuju se velikim slovima u karticama, breadcrumb putanji, detaljima, lokacijama naoruzanja i svim modalima bez promene izvorno unetog naziva; nazivi vojski ostaju nepromenjeni
   - kartica cvora prikazuje naziv, tip, ukupnu i direktnu kolicinu naoruzanja i poene, a na hover kartice se za svaku od 6 kategorija prikazuje "ima / planirano"
     (planirano = ima + nepredate serije otvorenih ugovora vojske, raspodeljene po jedinicama kao pri isporuci;
-    kategorija u kojoj je nesto naruceno je istaknuta, isto vazi i za karticu "Cela vojska"); hover prikazuje i poene kategorije
+    kategorija u kojoj je nesto naruceno je istaknuta, isto vazi i za karticu "Cela vojska"); hover prikazuje i poene kategorije.
+    Okvir je dovoljno širok da brojevi ima / planirano stanu unutar ćelije (REQ-SW-1330)
   - zaglavlje izabranog cvora (cela vojska, holding ili jedinica) uvek prikazuje "Poeni po kategorijama": zbirne poene
     sa svim podcvorovima, broj komada i udeo u poenima cvora za svaku od 6 kategorija (REQ-SW-286)
   - dijagram je visine po sadrzaju (sa gornjom granicom) i pomera se prevlacenjem misa (drzi levi klik i vuci levo/desno/gore/dole)

@@ -556,7 +556,7 @@ note right of ArmyWeaponModal: Poeni/kom i ATK/DEF/HP ostaju vidljivi tokom preg
 ArmyWeaponModal -> ArmyDetailsPage: Posle potpisa "Zatvori i osvezi vojsku": fetchSimulationArmyById + osvezen budzet
 ArmyDetailsPage -> ProcApi: fetchContracts({ armyId }) -> panel "Nabavke vojske" (aktivne + zavrsene/otkazane)
 ArmyDetailsPage -> ArmyDetailsPage: buildIncomingByNode: nepredate serije po cvoru (jedinica / default / rucna raspodela po serijama / ravnomerno)
-ArmyDetailsPage --> User: Hover kartice cvora: po kategoriji "ima / planirano" (istaknuto kad je nesto naruceno)
+ArmyDetailsPage --> User: Hover kartice cvora: po kategoriji "ima / planirano" (istaknuto kad je nesto naruceno; brojevi staju u okvir, REQ-SW-1330)
 
 User -> ArmyDetailsPage: Klik na "Prebaci" u redu tabele naoruzanja
 ArmyDetailsPage -> ArmyTransferModal: Otvaranje transfer modala
