@@ -14500,9 +14500,9 @@ class WorldRelationsMapUi709 <<module>> {
   +buildWorldRelationsMap(map)
   +listWorldRelations(states, relations, stateId)
 }
-WorldDiplomacy688 --> PublicDiplomacy688 : filtrira države igrača
+WorldDiplomacy688 --> PublicDiplomacy688 : svi odnosi na karti, sporazumi u odvojenom opsegu
 WorldDiplomacy688 --> WorldRelationsMap709 : izbor u adresi
-WorldRelationsMap709 --> WorldRelationsMapUi709 : geometrija zvaničnih granica i javne vrijednosti
+WorldRelationsMap709 --> WorldRelationsMapUi709 : zvanične granice, vrijednost i jačina nijanse
 WorldDiplomacy688 ..> RelationsTalkDesk626 : stari direktni link
 
 ' REQ-SW-1291: isti dosije ponude iz pošte i Odnosa (#628)

@@ -125,5 +125,3 @@
 .ks-world-diplomacy { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); padding: 0 16px 16px; }
 .ks-world-diplomacy h1 { margin: 8px 0; font: 700 33px/1.1 var(--ks-naslovi); }
 .ks-world-diplomacy-body { min-height: 0; overflow: auto; padding: 12px; }
-.ks-world-diplomacy-body .diplomacy-matrix-scroll { max-height: 100%; }
-.ks-world-diplomacy-body .diplomacy-matrix tr[aria-current='true'] > th { box-shadow: inset 3px 0 var(--ks-akcija); }

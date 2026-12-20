@@ -19,15 +19,18 @@ function buildWorldRelationsMap(map) {
   return { paths, labels, viewBox: [minX - pad, minY - pad, width + 2 * pad, height + 2 * pad] };
 }
 
-function resolveWorldRelationState(states, requested, map) {
+function resolveWorldRelationState(states, requested, map, preferredId) {
   return states.find((state) => String(state.id) === requested)
+    ?? states.find((state) => state.id === preferredId)
     ?? states.find((state) => map?.paths[state.id])
     ?? states[0] ?? null;
 }
 
 function describeWorldRelation(value) {
   const tone = value === 0 ? 'neutral' : value < 0 ? 'negative' : 'positive';
-  return { value, tone, label: RELATION_SIGN_LABELS[tone], score: formatRelation(value) };
+  // I blagi odnos je prepoznatljive nijanse, dok se jači postepeno približava punoj boji.
+  const strength = value === 0 ? 0 : 24 + Math.min(100, Math.abs(value)) * 0.68;
+  return { value, tone, strength, label: RELATION_SIGN_LABELS[tone], score: formatRelation(value) };
 }
 
 function listWorldRelations(states, relations, stateId) {
