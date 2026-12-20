@@ -1,10 +1,14 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { ARCHIVE_KEYS, moveEditionSelection } from '../../utils/chronicleArchiveUi';
-import { editionDateLabel } from '../../utils/chronicleUi';
+import { editionDateLabel, editionMonthLabel } from '../../utils/chronicleUi';
 
 // Arhiva hronike kao vremenska linija (REQ-SW-591, REQ-SW-631): datum + naslov, aktivno izdanje, strelice.
-function ChronicleArchiveList({ editions, selectedTurn, onSelect }) {
+function ChronicleArchiveList({ editions, selectedTurn, onSelect, desk = false }) {
   const buttons = useRef(new Map());
+
+  useEffect(() => {
+    if (desk) buttons.current.get(selectedTurn)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [desk, editions, selectedTurn]);
 
   function handleKeyDown(event) {
     if (!ARCHIVE_KEYS.includes(event.key)) return;
@@ -30,8 +34,9 @@ function ChronicleArchiveList({ editions, selectedTurn, onSelect }) {
               onClick={() => onSelect(entry.turnNumber)}
             >
               <span className="chronicle-timeline-when">
-                <b>{editionDateLabel(entry)}</b>
+                <b>{desk ? editionMonthLabel(entry) : editionDateLabel(entry)}</b>
                 <small>potez {entry.turnNumber}</small>
+                {desk && isActive ? <small className="ks-chronicle-current">Otvoreno</small> : null}
               </span>
               <span className="chronicle-timeline-body">
                 <strong>{entry.headline}</strong>

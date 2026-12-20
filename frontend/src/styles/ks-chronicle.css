@@ -1,0 +1,109 @@
+/* Hronika (#645): komande ostaju na stolu, novine i lista imaju vlastito pomjeranje. */
+.gs-content:has(> .ks-chronicle-screen) { min-height: 0; }
+.ks-chronicle-screen, .ks-chronicle-page { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 8px; }
+.ks-chronicle-screen { padding: 10px 14px 14px; }
+.ks-chronicle-heading { padding: 7px 12px; }
+.ks-chronicle-heading h1 { margin: 0; font: 700 34px/1.1 var(--ks-naslovi); }
+.ks-chronicle-page .chronicle-archive-layout {
+  flex: 1;
+  grid-template: minmax(0, 1fr) / minmax(15rem, 0.26fr) minmax(0, 0.74fr);
+  align-items: stretch;
+  min-height: 0;
+  gap: 10px;
+}
+.ks-chronicle-archive, .ks-chronicle-reader {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+.ks-chronicle-register-head { display: flex; align-items: start; justify-content: space-between; gap: 6px; padding: 0 2px; }
+.ks-chronicle-register-head h2 { margin: 0; font: 700 25px/1.15 var(--ks-naslovi); }
+.ks-chronicle-register-head p, .ks-chronicle-filters-active { margin: 3px 0 0; color: var(--ks-tih); font-size: 0.85rem; }
+.ks-chronicle-archive .chronicle-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.ks-chronicle-archive .chronicle-filters input { grid-column: 1 / -1; }
+.ks-chronicle-archive .chronicle-filters select:last-child { grid-column: 1 / -1; }
+.ks-chronicle-archive .chronicle-filters :is(input, select) { min-width: 0; width: 100%; }
+.ks-chronicle-filters-active { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+.ks-chronicle-filters-active .ui-button { padding: 3px 7px; }
+.ks-chronicle-results, .ks-chronicle-paper-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--ks-ivica) transparent;
+  border-top: 1px solid var(--ks-crna);
+  background: var(--ks-udubljeno);
+}
+.ks-chronicle-results { padding: 4px; }
+.ks-chronicle-results .chronicle-timeline { max-height: none; overflow: visible; gap: 4px; }
+.ks-chronicle-results .chronicle-timeline li { padding: 0; }
+.ks-chronicle-results .chronicle-timeline li::before,
+.ks-chronicle-results .chronicle-timeline li::after { content: none; }
+.ks-chronicle-results .chronicle-timeline-item {
+  grid-template-columns: minmax(4rem, 0.27fr) minmax(0, 0.73fr);
+  gap: 6px;
+  border: 1px solid var(--ks-linija);
+  border-left: 3px solid transparent;
+  padding: 6px 5px;
+  background: var(--ks-okvir);
+}
+.ks-chronicle-results .chronicle-timeline-item:hover { background: var(--ks-plocha); border-color: var(--ks-ivica); }
+.ks-chronicle-results .chronicle-timeline-item[aria-current] {
+  border-color: var(--ks-akcija);
+  background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha));
+}
+.ks-chronicle-results .chronicle-timeline-body { padding: 0; overflow-wrap: anywhere; }
+.ks-chronicle-results .chronicle-timeline li.is-active .chronicle-timeline-body { background: none; }
+.ks-chronicle-results .chronicle-timeline-when b { font: 700 0.92rem/1.15 var(--ui-font-body); letter-spacing: normal; color: var(--ks-tekst); }
+.ks-chronicle-results .ks-chronicle-current { font: 700 0.76rem var(--ui-font-body); color: var(--ks-akcija-jaca); }
+
+.ks-chronicle-reader .chronicle-reader-bar { padding: 0; }
+.ks-chronicle-reader .chronicle-reader-title { font: 700 23px/1.1 var(--ks-naslovi); }
+.ks-chronicle-reader .chronicle-reader-actions { gap: 4px; }
+.ks-chronicle-reader .chronicle-outside-filter { margin: 0; padding: 5px 8px; }
+.ks-chronicle-reader .chronicle-outside-filter p { flex: 1 1 18rem; }
+.ks-chronicle-page :is(.chronicle-timeline-item, .ks-chronicle-paper-scroll):focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: -2px; }
+.ks-chronicle-paper-scroll { container: ks-paper / inline-size; }
+.ks-chronicle-paper-scroll .paper {
+  min-height: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 79rem;
+  padding: clamp(0.75rem, 2vw, 1.6rem);
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+.ks-chronicle-paper-scroll .paper-front { grid-template-columns: minmax(0, 1fr) minmax(9rem, 0.26fr); }
+.ks-chronicle-paper-scroll .paper-title { font-size: clamp(2.2rem, 4vw, 3.8rem); }
+.ks-chronicle-paper-scroll .paper-lead-title { font-size: clamp(1.55rem, 2.6vw, 2.45rem); }
+.ks-chronicle-paper-scroll .paper-lead-grid:not(:has(.paper-facts)) { grid-template-columns: minmax(0, 1fr); }
+.ks-chronicle-paper-scroll .paper-lead-grid { grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 0.45fr); }
+.ks-chronicle-paper-scroll .paper-lead-body { max-width: 80ch; white-space: pre-line; text-align: start; }
+.ks-chronicle-paper-scroll .paper-story-body { font-size: 1rem; white-space: pre-line; text-align: start; }
+.ks-chronicle-paper-scroll .paper-columns { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.ks-chronicle-paper-scroll .paper :is(img, video, svg) { max-width: 100%; height: auto; }
+.ks-chronicle-paper-scroll .paper figure { margin-inline: 0; }
+
+@container ks-paper (max-width: 650px) {
+  .ks-chronicle-paper-scroll .paper-front, .ks-chronicle-paper-scroll .paper-lead-grid { grid-template-columns: minmax(0, 1fr); }
+  .ks-chronicle-paper-scroll .paper-sidebar { margin-top: 12px; padding: 8px 0 0; border: 0; border-top: 2px solid var(--paper-rule); }
+  .ks-chronicle-paper-scroll .paper-masthead-meta { gap: 4px; font-size: 0.65rem; }
+}
+@container ks-screen (max-width: 740px) {
+  .ks-chronicle-page .chronicle-archive-layout { grid-template: minmax(11rem, 0.4fr) minmax(0, 0.6fr) / minmax(0, 1fr); }
+}
+@media (max-height: 570px) {
+  .ks-chronicle-screen { padding: 6px; gap: 5px; }
+  .ks-chronicle-heading { padding-block: 3px; }
+  .ks-chronicle-heading h1 { font-size: 26px; }
+  .ks-chronicle-reader .chronicle-reader-title { font-size: 19px; }
+  .ks-chronicle-paper-scroll .paper { padding: 8px 12px; }
+  .ks-chronicle-paper-scroll .paper-title { margin-block: 3px; font-size: 28px; }
+  .ks-chronicle-paper-scroll .paper-sections { gap: 0 8px; padding: 3px 0; margin-bottom: 5px; }
+  .ks-chronicle-paper-scroll .paper-editorial { margin-bottom: 3px; padding: 3px 7px; }
+  .ks-chronicle-paper-scroll .paper-lead-title { font-size: 22px; }
+}

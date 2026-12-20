@@ -14739,4 +14739,13 @@ StatisticsChartView1080 --> StatisticsDeskUi644
 StatisticsChartLegend1080 --> StatisticsDeskUi644
 StatisticsSeriesTable1080 --> StatisticsDeskUi644
 
+' REQ-SW-1308: odvojeno pomjeranje i fokus arhive i čitača
+class ChronicleWorkspace1308 <<React>>
+class ChronicleArchivePanel1308 <<React>>
+class ChronicleReaderPanel1308 <<React>>
+ChronicleWorkspace1308 --> ChronicleArchivePanel1308 : rezultati i operacije filtera
+ChronicleWorkspace1308 --> ChronicleReaderPanel1308 : otvoreno izdanje
+ChronicleReaderPanel1308 --> ChronicleReaderBar1081
+ChronicleWorkspace1308 --> UseChronicleArchive1081 : zadržavaju se pravila izbora
+
 @enduml
