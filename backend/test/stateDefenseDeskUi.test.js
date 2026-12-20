@@ -51,6 +51,10 @@ async function openDefense(t, { mode = 'single_player', scenario = 'filled', pat
       : request === '/states/16/finances' ? { ...finance, simulation }
       : request === '/states/16/government' ? cabinet
       : request === '/states/16/government/mandates/defense' ? mandate
+      : request === '/states/16/army-budgets' ? { military: 2700, unassigned: { balance: 700, percent: 30 }, armies: [
+        { armyId: 5, name: 'Prva armija', balance: 2000, percent: 70, spendable: 2000, coverageTurns: 20,
+          obligations: { total: 100 }, lastTurnExpenses: { total: 90 } }
+      ] }
       : request === '/multiplayer/status' ? { turnNumber: 8, players: [{ id: 1, ready: false }], proposals: [] } : {};
     return new Response(JSON.stringify({ data: payload }));
   };
@@ -133,4 +137,26 @@ test('povratna adresa dozvoljava samo očekivana odredišta iz iste partije', ()
   assert.deepEqual(resolveDefenseReturn(new URL(to, 'https://example.invalid').searchParams, 41, 16), { to: path, label: 'Nazad u Vojsku' });
   assert.equal(resolveDefenseReturn(new URLSearchParams({ from: 'https://example.invalid' + path }), 41, 16), null);
   assert.equal(resolveDefenseReturn(new URLSearchParams({ from: '/simulations/42/armies' }), 41, 16), null);
+});
+
+test('stara kartica Vojska svoje države vodi na Odbranu → Budžeti vojski i čuva povratak (Issue #787)', async (t) => {
+  const from = encodeURIComponent('/simulations/41/states?q=Rijeka');
+  const view = await openDefense(t, { path: `/states/16?tab=armies&from=${from}` });
+  const params = new URLSearchParams(view.location.search);
+  assert.equal(params.get('tab'), 'defense');
+  assert.equal(params.get('defenseView'), 'budgets');
+  assert.equal(params.get('from'), '/simulations/41/states?q=Rijeka');
+  const active = view.container.querySelector('[role="tab"][aria-selected="true"]');
+  assert.equal(active?.textContent, 'Budžeti vojski');
+  assert.match(view.container.textContent, /Prva armija/);
+  assert.doesNotMatch(view.container.textContent, /Otvori Ministarstvo odbrane/, 'nema stare stranice Vojska');
+});
+
+test('Potrošnja u Odbrani otvara Budžeti vojski unutar iste kartice', async (t) => {
+  const view = await openDefense(t, { path: '/states/16?tab=defense&defenseView=spending' });
+  await click(button(view.container, 'Budžeti vojski'));
+  const params = new URLSearchParams(view.location.search);
+  assert.equal(params.get('tab'), 'defense');
+  assert.equal(params.get('defenseView'), 'budgets');
+  assert.match(view.container.textContent, /Prva armija/);
 });
