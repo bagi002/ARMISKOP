@@ -1,16 +1,15 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { fetchSimulationStatistics } from '../api/simulationStatisticsApi';
 import StatisticsArmiesPanel from '../components/StatisticsArmiesPanel';
 import StatisticsSegmented from '../components/StatisticsSegmented';
 import StatisticsStatesPanel from '../components/StatisticsStatesPanel';
 import StatisticsCategoriesPanel from '../components/statistics/StatisticsCategoriesPanel';
-import StatisticsOverviewPanel from '../components/statistics/StatisticsOverviewPanel';
 import { EmptyState, ErrorState, LoadingState, GameButton, GameTabPanels, GameTabs, SectionHeader } from '../components/ui';
 import { PERIODS, applyPeriod } from '../utils/statisticsOverviewUi';
 import {
   isLegacyMilitarySearch, legacyMilitarySearch, resolveRequestedMetric, resolveStatisticsPeriod, resolveStatisticsTab, statisticsFocusSearch,
-  statisticsMetricSearch, statisticsPeriodSearch, statisticsStateSearch, statisticsTabSearch
+  statisticsMetricSearch, statisticsPeriodSearch, statisticsTabSearch
 } from '../utils/statisticsNavigationUi';
 import { StyleScope } from '../components/komanda';
 import useUiModule from '../hooks/useUiModule';
@@ -21,8 +20,8 @@ import {
 import { resolveChartView } from '../utils/statisticsChartUi';
 import { formatTurnLabel } from '../utils/statisticsUi';
 
-// Statistika (REQ-SW-121, REQ-SW-500, REQ-SW-1080, REQ-SW-1294, REQ-SW-1314): Pregled, Države, Vojska po kategorijama
-// i Vojske; izdvajanja za vojsku su pokazatelji grupe Vojska. Kartica, period, država i pokazatelj su u adresi, pa direktna ruta i povratak otvaraju isti prikaz.
+// Statistika (REQ-SW-121, REQ-SW-1080, REQ-SW-1294, REQ-SW-1314, REQ-SW-1318): Države, Vojska po kategorijama i Vojske;
+// izdvajanja za vojsku su pokazatelji grupe Vojska. Kartica, period, država i pokazatelj su u adresi, pa direktna ruta i povratak otvaraju isti prikaz.
 function SimulationStatisticsPage() {
   const { simulationId } = useParams();
   const desk = useUiModule('statistics');
@@ -34,9 +33,6 @@ function SimulationStatisticsPage() {
 
 function StatisticsWorkspace({ simulationId, desk }) {
   const groupId = useId();
-  const contentRef = useRef(null);
-  // Važi samo za prvo iscrtavanje kartice Države otvorene klikom u Pregledu: fokus i dodavanje države na grafikon.
-  const isOpenedFromOverview = useRef(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const [record, setRecord] = useState(null);
   const [error, setError] = useState('');
@@ -62,22 +58,9 @@ function StatisticsWorkspace({ simulationId, desk }) {
     setSearchParams((current) => carryStatisticsComparison(current, legacyMilitarySearch(current)), { replace: true });
   }, [searchParams, setSearchParams]);
 
-  useEffect(() => {
-    if (isOpenedFromOverview.current) contentRef.current?.querySelector('[role="tabpanel"]:not([hidden])')?.focus();
-    isOpenedFromOverview.current = false;
-  }, [activeTab, openedStateId, openedMetric]);
-
   const view = useMemo(() => (record ? applyPeriod(record, periodKey) : null), [record, periodKey]);
   // Puske se ne prikazuju u tabelama: vojnik je covjek sa puskom, pa se broje vojnici (REQ-SW-345).
   const tableCategories = (record?.categories ?? []).filter((category) => category.key !== 'small_arms');
-  const openState = (stateId, metricKey) => {
-    isOpenedFromOverview.current = true;
-    setSearchParams((current) => {
-      const next = carryStatisticsComparison(current, statisticsStateSearch(current, stateId, metricKey));
-      const compare = readStatisticsComparison(current, record.states);
-      return desk && compare && !compare.includes(stateId) ? statisticsComparisonSearch(next, [stateId, ...compare]) : next;
-    });
-  };
 
   if (error && !record) {
     return (
@@ -103,7 +86,6 @@ function StatisticsWorkspace({ simulationId, desk }) {
     </div>
   );
   const tabs = [
-    { key: 'overview', label: 'Pregled' },
     { key: 'states', label: 'Države', badge: record.states.length },
     { key: 'categories', label: 'Vojska po kategorijama' },
     { key: 'armies', label: 'Vojske', badge: record.armies.length }
@@ -138,9 +120,8 @@ function StatisticsWorkspace({ simulationId, desk }) {
             />
 {!desk ? periodControl : null}
           </div>
-          <div className="stats-content" ref={contentRef}>
+          <div className="stats-content">
             <GameTabPanels tabs={tabs} groupId={groupId} activeKey={activeTab} className="stats-tab-panel">
-              {activeTab === 'overview' ? <StatisticsOverviewPanel states={view.states} onOpenState={openState} /> : null}
               {activeTab === 'states' ? (
                 <StatisticsStatesPanel
                   key={simulationId}
@@ -155,7 +136,6 @@ function StatisticsWorkspace({ simulationId, desk }) {
                   nationalities={record.nationalities}
                   stateId={openedStateId}
                   metric={openedMetric}
-                  isOpenedFromOverview={isOpenedFromOverview.current}
                   onMetricChange={(key) => setSearchParams((current) => statisticsMetricSearch(current, key), { replace: true })}
                 />
               ) : null}

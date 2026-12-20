@@ -8,9 +8,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 
 const SCOPE = [
-  'frontend/src/components/statistics/StatisticsOverviewPanel.jsx',
-  'frontend/src/components/statistics/StatisticsLeaderCards.jsx',
-  'frontend/src/components/statistics/StatisticsOverviewTable.jsx',
   'frontend/src/components/statistics/StatisticsMetricPanel.jsx',
   'frontend/src/components/StatisticsStatesPanel.jsx',
   'frontend/src/components/StatisticsArmiesPanel.jsx',
@@ -36,11 +33,9 @@ test('scope 45 nema starih klasa ni inline width/height/left', () => {
   }
 });
 
-test('paneli i lideri na GamePanel/StatTile; arhiva je vremenska linija', () => {
-  assert.match(read('frontend/src/components/statistics/StatisticsOverviewPanel.jsx'), /GamePanel/);
+test('paneli na GamePanel; arhiva je vremenska linija', () => {
   assert.match(read('frontend/src/components/StatisticsStatesPanel.jsx'), /GamePanel/);
   assert.match(read('frontend/src/components/StatisticsArmiesPanel.jsx'), /EmptyState/);
-  assert.match(read('frontend/src/components/statistics/StatisticsLeaderCards.jsx'), /StatTile/);
   assert.match(read('frontend/src/components/StatisticsLineChart.jsx'), /EmptyState/);
   assert.match(read('frontend/src/components/chronicle/ChronicleArchivePanel.jsx'), /ErrorState/);
   assert.match(read('frontend/src/components/chronicle/ChronicleReaderPanel.jsx'), /ErrorState/);

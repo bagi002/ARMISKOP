@@ -9871,23 +9871,11 @@ GeneralForceTarget499 --> GeneralWorld499
 class StatisticsOverviewUi500 <<module>> {
   +PERIODS
   +applyPeriod(record, periodKey) : { turns, states, armies }
-  +buildOverviewRows(states, metrics, opts) : redovi sa rangom i promjenom
-  +sortOverviewRows(rows, key, direction)
-  +buildLeaders(rows, metrics) : lider i najveci rast
+  +latestChange(series, readValue)
   +topIds(items, readValue, count)
+  +formatPercent(value) : promjena u tabeli ispod grafikona
+  REQ-SW-1318: kartica Pregled (lideri, rang lista) uklonjena
 }
-class StatisticsOverviewPanel500 <<component>> {
-  +states
-  +onOpenState(stateId, metricKey)
-  REQ-SW-631: GamePanel + StatTile lideri
-}
-class StatisticsLeaderCards631 <<React>> {
-  StatTile po pokazatelju (REQ-SW-631)
-}
-StatisticsOverviewPanel500 --> StatisticsOverviewUi500
-StatisticsOverviewPanel500 --> GamePanel571
-StatisticsOverviewPanel500 --> StatisticsLeaderCards631
-StatisticsLeaderCards631 --> StatTile571
 
 
 ' REQ-SW-501: premjestanje rezervnog sastava u svoj grad

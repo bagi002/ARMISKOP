@@ -3,7 +3,9 @@ import { STATE_METRICS } from './statisticsUi.js';
 
 // Adresa stranice Statistika (REQ-SW-500, REQ-SW-1080): kartica, period, država i pokazatelj.
 // categories: vojska jedne države po kategorijama (REQ-SW-1314), odvojena od poređenja država.
-const STATISTICS_TABS = Object.freeze(['overview', 'states', 'categories', 'armies']);
+// Države su prva kartica (REQ-SW-1318); nepoznata ili stara kartica (npr. sačuvano ?tab=overview) vodi na njih.
+const STATISTICS_TABS = Object.freeze(['states', 'categories', 'armies']);
+const DEFAULT_TAB = 'states';
 const DEFAULT_PERIOD = 'all';
 const DEFAULT_METRIC = 'armyPoints';
 // Stara kartica Izdvajanja (Issue #662) je pokazatelj na kartici Države (REQ-SW-1294); sačuvane adrese i dalje rade.
@@ -11,8 +13,7 @@ const LEGACY_MILITARY_TAB = 'military';
 const MILITARY_SHARE_METRIC = 'militaryGdpShare';
 
 function resolveStatisticsTab(value) {
-  if (value === LEGACY_MILITARY_TAB) return 'states';
-  return STATISTICS_TABS.includes(value) ? value : 'overview';
+  return STATISTICS_TABS.includes(value) ? value : DEFAULT_TAB;
 }
 
 function resolveStatisticsPeriod(value) {
@@ -49,17 +50,11 @@ function resolveRequestedMetric(current) {
   return current.get('metric') ?? (isLegacyMilitarySearch(current) ? MILITARY_SHARE_METRIC : null);
 }
 
-// Promjena kartice zadržava period, a briše državu i pokazatelj otvorene iz Pregleda.
+// Promjena kartice zadržava period, a briše državu i pokazatelj.
 function statisticsTabSearch(current, tab) {
   const next = new URLSearchParams();
   const resolved = resolveStatisticsTab(tab);
-  if (resolved !== 'overview') next.set('tab', resolved);
-  return withPeriod(current, next);
-}
-
-function statisticsStateSearch(current, stateId, metricKey) {
-  const next = new URLSearchParams({ tab: 'states', state: String(stateId) });
-  if (metricKey) next.set('metric', metricKey);
+  if (resolved !== DEFAULT_TAB) next.set('tab', resolved);
   return withPeriod(current, next);
 }
 
@@ -97,6 +92,5 @@ export {
   statisticsFocusSearch,
   statisticsMetricSearch,
   statisticsPeriodSearch,
-  statisticsStateSearch,
   statisticsTabSearch
 };

@@ -25,11 +25,11 @@ const BREAKDOWNS = [
 
 const metricReader = (key) => (point) => point[key];
 
-// Država iz adrese ulazi u sačuvan izbor samo kada je otvorena iz Pregleda; osvježavanje i link ga ne mijenjaju.
-function initialSelectedIds(states, metricKey, simulationId, stateId, isOpenedFromOverview) {
+// Država iz adrese ulazi u početni izbor samo kada nema sačuvanog izbora; osvježavanje i link ga ne mijenjaju.
+function initialSelectedIds(states, metricKey, simulationId, stateId) {
   const saved = resolveSavedSelection(states, simulationId);
   const base = saved ?? topIds(states, metricReader(metricKey), DEFAULT_SELECTION);
-  const isAdded = (isOpenedFromOverview || !saved) && !base.includes(stateId) && states.some((state) => state.id === stateId);
+  const isAdded = !saved && !base.includes(stateId) && states.some((state) => state.id === stateId);
   return isAdded ? [stateId, ...base] : base;
 }
 
@@ -37,13 +37,13 @@ function initialSelectedIds(states, metricKey, simulationId, stateId, isOpenedFr
 // simulationId: cuva izbor i imenovane konfiguracije (REQ-SW-714, REQ-SW-716).
 function StatisticsStatesPanel({
   simulationId, turns, states, nationalities, stateId = null, metric: requestedMetric = null,
-  isOpenedFromOverview = false, onMetricChange, desk = false, compareIds = null, onCompareChange, viewState, populationOptions
+  onMetricChange, desk = false, compareIds = null, onCompareChange, viewState, populationOptions
 }) {
   const metricKey = resolveStatisticsMetric(requestedMetric);
   const [localBreakdown, setLocalBreakdown] = useState('states');
   const [localScope, setLocalScope] = useState(WORLD_KEY);
   const [localShareMode, setLocalShareMode] = useState('count');
-  const [localSelection, setLocalSelection] = useState(() => initialSelectedIds(states, metricKey, simulationId, stateId, isOpenedFromOverview));
+  const [localSelection, setLocalSelection] = useState(() => initialSelectedIds(states, metricKey, simulationId, stateId));
   const [hasSavedSelection, setHasSavedSelection] = useState(() => Boolean(resolveSavedSelection(states, simulationId)));
   const selectedIds = compareIds ?? localSelection;
   const breakdown = populationOptions ? (populationOptions.params.get('breakdown') === 'nationality' ? 'nationality' : 'states') : localBreakdown;

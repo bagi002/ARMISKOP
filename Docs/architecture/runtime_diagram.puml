@@ -1830,7 +1830,7 @@ end note
 
 == REQ-SW-631: statistika i hronika na UI kit ==
 note over User, Backend
-  Statistika: GamePanel paneli, Ko vodi = StatTile, grafik EmptyState, boje entiteta.
+  Statistika: GamePanel paneli, grafik EmptyState, boje entiteta (Pregled uklonjen, REQ-SW-1318).
   Hronika: arhiva chronicle-timeline; izdanje ostaje novine; greska ErrorState.
 end note
 
@@ -3507,8 +3507,7 @@ end
 group REQ-SW-500 statistika
   Frontend -> Backend : GET /simulations/:id/statistics
   Frontend -> Frontend : applyPeriod (6 / 12 / svi potezi)
-  Frontend -> Frontend : Pregled -> buildOverviewRows + buildLeaders
-  Frontend -> Frontend : klik na drzavu -> ?tab=states&state=&metric= (drzava na grafikonu i po kategorijama)
+  Frontend -> Frontend : Drzave su prva kartica; ?tab=overview (stara adresa) -> Drzave (REQ-SW-1318, Issue #758)
   Frontend -> Frontend : Drzave: load/save selectedIds u localStorage po simulationId (REQ-SW-714)
   Frontend -> Frontend : Drzave: imenovane konfiguracije load/apply/save/delete (REQ-SW-716)
 end
@@ -6745,7 +6744,7 @@ Military526 -> Repo526 : vojni rashodi (grupa Vojska) po državi i potezu
 Military526 -> Military526 : buildMilitarySpendingByTurn: za svaki potez zbir posljednja 4 poteza (12 mjeseci),\nBDP = zbir bruto prihoda, % BDP-a; nepun prozor -> prazno
 Military526 --> Service526 : Map "state:turn" -> { militarySpendingYear, militaryGdpShare }
 Service526 --> Stats526 : serija države sa izdvajanjima u svakoj tački
-Stats526 --> Player526 : grafikon i tabela po potezima (istorija), Ko vodi i rang lista na Pregledu
+Stats526 --> Player526 : grafikon i tabela po potezima (istorija) na kartici Države
 == REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market i tenderi u varijanti Stab (#486) ==
 actor "Igrac" as P1050
 participant "SimulationMarketView" as Market1050
