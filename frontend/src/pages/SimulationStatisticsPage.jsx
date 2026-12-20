@@ -4,18 +4,17 @@ import { fetchSimulationStatistics } from '../api/simulationStatisticsApi';
 import StatisticsArmiesPanel from '../components/StatisticsArmiesPanel';
 import StatisticsSegmented from '../components/StatisticsSegmented';
 import StatisticsStatesPanel from '../components/StatisticsStatesPanel';
-import StatisticsMilitarySpendingPanel from '../components/statistics/StatisticsMilitarySpendingPanel';
 import StatisticsOverviewPanel from '../components/statistics/StatisticsOverviewPanel';
 import { EmptyState, ErrorState, LoadingState, GameButton, GameTabPanels, GameTabs, SectionHeader } from '../components/ui';
 import { PERIODS, applyPeriod } from '../utils/statisticsOverviewUi';
 import {
-  resolveStatisticsPeriod, resolveStatisticsTab, statisticsFocusSearch, statisticsMetricSearch, statisticsPeriodSearch, statisticsStateSearch,
-  statisticsTabSearch
+  isLegacyMilitarySearch, legacyMilitarySearch, resolveRequestedMetric, resolveStatisticsPeriod, resolveStatisticsTab, statisticsFocusSearch,
+  statisticsMetricSearch, statisticsPeriodSearch, statisticsStateSearch, statisticsTabSearch
 } from '../utils/statisticsNavigationUi';
 import { formatTurnLabel } from '../utils/statisticsUi';
 
-// Statistika (REQ-SW-121, REQ-SW-500, REQ-SW-1080, REQ-SW-1282): Pregled, Države, Vojske i Izdvajanja u Atlasu;
-// kartica, period, država i pokazatelj su u adresi, pa direktna ruta i povratak otvaraju isti prikaz.
+// Statistika (REQ-SW-121, REQ-SW-500, REQ-SW-1080, REQ-SW-1294): Pregled, Države i Vojske u Atlasu; izdvajanja za vojsku
+// su pokazatelji grupe Vojska. Kartica, period, država i pokazatelj su u adresi, pa direktna ruta i povratak otvaraju isti prikaz.
 function SimulationStatisticsPage() {
   const { simulationId } = useParams();
   const groupId = useId();
@@ -29,7 +28,7 @@ function SimulationStatisticsPage() {
   const activeTab = resolveStatisticsTab(searchParams.get('tab'));
   const periodKey = resolveStatisticsPeriod(searchParams.get('period'));
   const openedStateId = Number(searchParams.get('state')) || null;
-  const openedMetric = searchParams.get('metric');
+  const openedMetric = resolveRequestedMetric(searchParams);
 
   useEffect(() => {
     let isActive = true;
@@ -41,6 +40,10 @@ function SimulationStatisticsPage() {
       isActive = false;
     };
   }, [simulationId, attempt]);
+
+  useEffect(() => {
+    if (isLegacyMilitarySearch(searchParams)) setSearchParams((current) => legacyMilitarySearch(current), { replace: true });
+  }, [searchParams, setSearchParams]);
 
   useEffect(() => {
     if (isOpenedFromOverview.current) contentRef.current?.querySelector('[role="tabpanel"]:not([hidden])')?.focus();
@@ -67,10 +70,8 @@ function SimulationStatisticsPage() {
   const tabs = [
     { key: 'overview', label: 'Pregled' },
     { key: 'states', label: 'Države', badge: record.states.length },
-    { key: 'armies', label: 'Vojske', badge: record.armies.length },
-    { key: 'military', label: 'Izdvajanja' }
+    { key: 'armies', label: 'Vojske', badge: record.armies.length }
   ];
-  const showPeriod = activeTab !== 'military';
   return (
     <div className="dossier-page stats-page" data-tour="page-statistics">
       <SectionHeader
@@ -78,7 +79,7 @@ function SimulationStatisticsPage() {
         eyebrow={record.simulation.name}
         title="Statistika"
         description={lastTurn
-          ? `Stanje na kraju poteza ${lastTurn.turnNumber} (${formatTurnLabel(lastTurn)}), ${record.turns.length} završenih poteza. Trenutni potez se prikazuje kada se obračuna. Izdvajanja za vojsku i udio BDP-a su na kartici Izdvajanja.`
+          ? `Stanje na kraju poteza ${lastTurn.turnNumber} (${formatTurnLabel(lastTurn)}), ${record.turns.length} završenih poteza. Trenutni potez se prikazuje kada se obračuna. Izdvajanja za vojsku (12 mjeseci i % BDP-a) su u grupi Vojska.`
           : 'Snimak se pravi na kraju svakog poteza.'}
       />
       {record.turns.length === 0 ? (
@@ -94,17 +95,15 @@ function SimulationStatisticsPage() {
               activeKey={activeTab}
               onChange={(key) => setSearchParams((current) => statisticsTabSearch(current, key))}
             />
-            {showPeriod ? (
-              <div className="stats-period">
-                <span className="stats-control-label" aria-hidden="true">Period</span>
-                <StatisticsSegmented options={PERIODS} activeKey={periodKey} label="Period"
-                  onChange={(key) => setSearchParams((current) => statisticsPeriodSearch(current, key), { replace: true })} />
-              </div>
-            ) : null}
+            <div className="stats-period">
+              <span className="stats-control-label" aria-hidden="true">Period</span>
+              <StatisticsSegmented options={PERIODS} activeKey={periodKey} label="Period"
+                onChange={(key) => setSearchParams((current) => statisticsPeriodSearch(current, key), { replace: true })} />
+            </div>
           </div>
           <div className="stats-content" ref={contentRef}>
             <GameTabPanels tabs={tabs} groupId={groupId} activeKey={activeTab} className="stats-tab-panel">
-              {activeTab === 'overview' ? <StatisticsOverviewPanel states={view.states} militarySpending={record.militarySpending} onOpenState={openState} /> : null}
+              {activeTab === 'overview' ? <StatisticsOverviewPanel states={view.states} onOpenState={openState} /> : null}
               {activeTab === 'states' ? (
                 <StatisticsStatesPanel
                   key={simulationId}
@@ -120,9 +119,7 @@ function SimulationStatisticsPage() {
                   onStateChange={(id) => setSearchParams((current) => statisticsFocusSearch(current, id), { replace: true })}
                 />
               ) : null}
-              {activeTab === 'armies' ? <StatisticsArmiesPanel turns={view.turns} armies={view.armies} categories={tableCategories} /> : null}
-              {activeTab === 'military' ? <StatisticsMilitarySpendingPanel spending={record.militarySpending} /> : null}
-            </GameTabPanels>
+              {activeTab === 'armies' ? <StatisticsArmiesPanel turns={view.turns} armies={view.armies} categories={tableCategories} /> : null}            </GameTabPanels>
           </div>
         </>
       )}
