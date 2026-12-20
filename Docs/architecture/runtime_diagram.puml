@@ -6989,6 +6989,7 @@ participant "Pošta na Središtu" as Mail628
 participant "Pregovori ili registar" as Talks628
 participant "Dosije ponude" as Dossier628
 Player628 -> Mail628 : izabere dolaznu ponudu
+Mail628 --> Player628 : označen red, dodatni sažetak i vidljiva radnja
 Mail628 -> Dossier628 : otvori isti predmet sa povratom na poštu
 Player628 -> Talks628 : izabere ponudu ili ujedinjenje
 Talks628 -> Dossier628 : isti uslovi, rok, status i posljedice

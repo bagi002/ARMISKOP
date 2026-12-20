@@ -14468,6 +14468,8 @@ WorldDiplomacy688 ..> RelationsTalkDesk626 : stari direktni link
 class OfferDossier628 <<frontend>>
 class DossierUnification628 <<frontend>>
 class RelationsTalkDesk628 <<frontend>>
+OfferDossier628 ..> UiModules625 : čita prikaz modula Odnosi
+OfferDossier628 --> PortalModal625 : lista, sažetak i radnja
 OfferDossier628 --> DiplomacyNavigation484 : otvara isti predmet
 RelationsTalkDesk628 --> DossierUnification628 : uslovi, posljedice i potvrda
 RelationsTalkDesk626 --> RelationsTalkDesk628

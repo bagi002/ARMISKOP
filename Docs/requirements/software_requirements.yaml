@@ -13086,6 +13086,9 @@
     prethodno izabranu poruku ako je još dostupna. Depeše/pisma (pending
     decisions) i dalje iskaču preko DispatchTray DecisionDossier (REQ-SW-575).
     Ako je ponuda u međuvremenu riješena, dosije prikazuje stanje i povratak.
+    Issue #698. Pošta prati aktivni prikaz Odnosa. Red pokazuje predmet, strane i rok jednom.
+    Izabrani red je vidljivo označen, a pregled pokazuje samo dodatni sažetak izabranog predmeta.
+    Duga lista se pomjera nezavisno od glavne radnje za otvaranje dosijea.
 
 - id: REQ-SW-662
   name: Igrac-clanica predlaze uslove KF svake 2 godine

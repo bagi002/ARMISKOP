@@ -92,6 +92,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Zatvaranje izvještaja čuva izbor u registru (REQ-SW-1287). **Svijet → Odnosi i sporazumi** prikazuje matricu i javne sporazume
   drugih država. Ponude i odgovori su u Odnosima države (REQ-SW-1289).
   Pošta i registar otvaraju isti dosije ponude u Pregovorima. Povratak čuva izabranu poruku, registar ili matricu.
+  U pošti su strane i rok u redu ponude, a sažetak izabranog predmeta je uz listu kad postoji.
   Poslije prihvaćenog ujedinjenja dosije ostaje dostupan kod države nasljednice (REQ-SW-1291).
   Za zajedničke testove prije parcijalnog izdanja pokreni
   `npm --prefix backend run test:ui-release` iz root foldera. Prati [postupak provjere i povratka](Docs/stil/provjere-izdanja.md) (REQ-SW-1286).
