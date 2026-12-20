@@ -133,12 +133,14 @@ test('Balkanika upisuje savezni doprinos 100%, univerzitete pod KF, UN 1945 i po
   assert.deepEqual(treaties, []);
 });
 
-test('Balkan 1950: popisne težine raspoređuju istu populaciju i dodaju Nevesinje i Konjic u NR BiH', async () => {
+test('Balkan 1950: popisne težine raspoređuju istu populaciju i dodaju Nevesinje, Konjic i Prijepolje', async () => {
   const { template } = getMapTemplate('balkan-1950');
   const federation = template.states.find(({ type }) => type === 'confederation');
   const bosnia = federation.memberStates.find(({ name }) => name === 'NR Bosna i Hercegovina');
+  const serbia = federation.memberStates.find(({ name }) => name === 'NR Srbija');
   const owners = new Map(template.geography.landCells.map((cell, index) => [cell, template.geography.holders[index]]));
   const bosniaHolder = `s0m${federation.memberStates.indexOf(bosnia)}`;
+  const serbiaHolder = `s0m${federation.memberStates.indexOf(serbia)}`;
 
   const simulation = await createSimulationFromTemplate({
     mapTemplateId: 'balkan-1950',
@@ -147,7 +149,7 @@ test('Balkan 1950: popisne težine raspoređuju istu populaciju i dodaju Nevesin
     stateControl: { s0: 0 }
   });
   const cities = await all('SELECT state_id, name, map_cell, population FROM simulation_cities WHERE simulation_id = ?;', [simulation.id]);
-  assert.equal(cities.length, 211);
+  assert.equal(cities.length, 216);
   for (const member of federation.memberStates) {
     const state = simulation.states.find(({ name }) => name === member.name);
     const total = cities.filter(({ state_id }) => state_id === state.id).reduce((sum, city) => sum + city.population, 0);
@@ -159,6 +161,17 @@ test('Balkan 1950: popisne težine raspoređuju istu populaciju i dodaju Nevesin
     assert.equal(template.scenario.cities[name].population, weight, name);
     assert.equal(city.state_id, bosniaState.id, name);
     assert.equal(owners.get(city.map_cell), bosniaHolder, name);
+    assert.equal(city.population, population, name);
+  }
+  const serbiaState = simulation.states.find(({ name }) => name === serbia.name);
+  for (const [name, weight, population] of [
+    ['Prijepolje', 38925, 3552], ['Priboj', 26147, 2386], ['Nova Varos', 24770, 2260],
+    ['Sjenica', 36950, 3372], ['Tutin', 29959, 2734]
+  ]) {
+    const city = cities.find((entry) => entry.name === name);
+    assert.equal(template.scenario.cities[name].population, weight, name);
+    assert.equal(city.state_id, serbiaState.id, name);
+    assert.equal(owners.get(city.map_cell), serbiaHolder, name);
     assert.equal(city.population, population, name);
   }
   assert.equal(cities.find(({ name }) => name === 'Banja Luka').population, 9092);

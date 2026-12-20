@@ -1417,6 +1417,37 @@
       "mus": 47,
       "yu": 2,
       "ost": 1
+    },
+    "Prijepolje": {
+      "srb": 66,
+      "mus": 25,
+      "cg": 1,
+      "yu": 1,
+      "ost": 7
+    },
+    "Priboj": {
+      "srb": 70,
+      "mus": 26,
+      "cg": 1,
+      "ost": 3
+    },
+    "Nova Varos": {
+      "srb": 96,
+      "mus": 2,
+      "ost": 2
+    },
+    "Sjenica": {
+      "srb": 47,
+      "mus": 47,
+      "yu": 2,
+      "cg": 1,
+      "ost": 3
+    },
+    "Tutin": {
+      "mus": 69,
+      "srb": 15,
+      "yu": 2,
+      "ost": 14
     }
   },
   "populations": {
@@ -1630,6 +1661,11 @@
     "Hodmezovasarhely": 50000,
     "Salgotarjan": 40000,
     "Nevesinje": 20287,
-    "Konjic": 38333
+    "Konjic": 38333,
+    "Prijepolje": 38925,
+    "Priboj": 26147,
+    "Nova Varos": 24770,
+    "Sjenica": 36950,
+    "Tutin": 29959
   }
 }
