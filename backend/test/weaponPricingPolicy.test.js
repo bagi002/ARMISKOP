@@ -34,6 +34,6 @@ test('holding UI costs follow the exact source allocation and fail closed on mis
   ] };
   assert.equal(resolveModernizationCost(stack, 3), 400);
   assert.equal(resolveModernizationCost({ modernizationUnitCost: 17.5 }, 4), 70);
-  assert.throws(() => resolveModernizationCost({ price: 100 }, 1), /Cena modernizacije/);
+  assert.throws(() => resolveModernizationCost({ price: 100 }, 1), /Cijena modernizacije/);
   assert.throws(() => resolveModernizationCost(stack, 8), /iznos/);
 });

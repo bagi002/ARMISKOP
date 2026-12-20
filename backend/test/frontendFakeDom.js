@@ -124,6 +124,9 @@ fakeDocument.documentElement = fakeDocument.appendChild(new FakeElement('html'))
 fakeDocument.body = fakeDocument.documentElement.appendChild(new FakeElement('body'));
 fakeDocument.defaultView = globalThis;
 
+// React DOM čita userAgent kad je document dostupan, i na Node.js bez ugrađenog navigatora.
+globalThis.navigator ??= { userAgent: '' };
+
 // window je globalThis, sa istim slušaocima kao čvorovi (document ga stavlja na kraj putanje događaja).
 for (const name of ['addEventListener', 'removeEventListener']) globalThis[name] = FakeNode.prototype[name];
 const storage = new Map();

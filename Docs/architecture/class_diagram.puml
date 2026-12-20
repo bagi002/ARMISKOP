@@ -14472,6 +14472,14 @@ UiEvidence641 *-- UiTrialSetup641
 UiEvidence641 *-- "0..*" UiTrialResult641
 UiEvidence641 *-- UiRollback641
 UiRollback641 ..> UiModules625 : provjera izbora prikaza po modulu
+class UiReleaseSuites738 <<test>> {
+  +zajedničke i ciljane cjeline
+}
+class FrontendFakeDom738 <<test>> {
+  +navigator.userAgent
+}
+UiReleaseSuites738 --> FrontendFakeDom738 : React DOM u Node.js 20
+UiEvidence641 ..> UiReleaseSuites738 : rezultati
 
 ' Issue #627: prikaz raspuštanja (REQ-SW-1287)
 class DissolutionRoundReport627 <<frontend>> {

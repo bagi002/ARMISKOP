@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { React, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
+import { React, assertSameNode, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
 import { resolveUnDispatchReturn } from '../../frontend/src/utils/unDeskUi.js';
 
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
@@ -73,7 +73,7 @@ test('UN prvo prikazuje neprijavljeni glas i čuva dosije sa predatim glasom', a
   const { view, writes } = await open(t, `${root}/un`);
   const { container } = view;
   assert.match(container.querySelector('.ks-un-dossier').textContent, /#43 · Čeka odgovor/);
-  assert.equal(container.querySelector('[data-resolution="45"]'), null);
+  assertSameNode(container.querySelector('[data-resolution="45"]'), null);
   await click(findButton(container.querySelector('.un-ballot'), 'ZA'));
   assert.deepEqual(writes, [{ pathname: `${root}/un/resolutions/43/votes`, body: { voterStateId: 1, vote: 'yes' } }]);
   assert.match(container.querySelector('.ks-un-dossier').textContent, /Glas je upisan/);
@@ -85,7 +85,7 @@ test('zatvaranje glasanjem otvara rezultat iste rezolucije i uklanja komande', a
   const { view } = await open(t, `${root}/un?tab=resolutions&section=votes&resolution=43`, { settle: true });
   await click(findButton(view.container.querySelector('.un-ballot'), 'ZA'));
   assert.match(view.container.querySelector('.ks-un-dossier').textContent, /#43 · Čeka odgovor.*Na snazi.*ZA 2/);
-  assert.equal(view.container.querySelector('.un-ballot'), null);
+  assertSameNode(view.container.querySelector('.un-ballot'), null);
   assert.equal(view.container.querySelector('[data-resolution="43"]').getAttribute('aria-pressed'), 'true');
 });
 
@@ -93,10 +93,10 @@ test('posmatrač vidi rezultat bez glasa, arhiva i važeće odluke su odvojene',
   const { view } = await open(t, `${root}/un`, { player: 3 });
   const { container } = view;
   assert.match(container.querySelector('.ks-un-dossier').textContent, /Posmatraš glasanje/);
-  assert.equal(container.querySelector('.un-ballot'), null);
+  assertSameNode(container.querySelector('.un-ballot'), null);
   await click(findButton(container, 'Arhiva'));
   assert.match(container.querySelector('.ks-un-dossier').textContent, /Završena odluka.*Odbijena/);
-  assert.equal(container.querySelector('[data-resolution="45"]'), null);
+  assertSameNode(container.querySelector('[data-resolution="45"]'), null);
   await click(findButton(container, 'Na snazi'));
   assert.match(container.querySelector('.ks-un-dossier').textContent, /Važeća odluka/);
 });
@@ -109,7 +109,7 @@ test('depeša otvara tačan dosije, a povratak ponovo otvara ladicu na istom fil
   assert.ok(drawer());
   const link = findButton(drawer(), 'Čeka odgovor');
   assert.ok(link);
-  assert.equal(findButton(drawer(), 'Već glasano'), null);
+  assertSameNode(findButton(drawer(), 'Već glasano'), null);
   await click(link);
   assert.equal(view.location.pathname, `${root}/un`);
   assert.match(view.container.querySelector('.ks-un-dossier').textContent, /#43 · Čeka odgovor/);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { React, click, findButton, loadFrontendModule, mount, press, requireFrontend } from './frontendDomHarness.js';
+import { React, assertSameNode, click, findButton, loadFrontendModule, mount, press, requireFrontend } from './frontendDomHarness.js';
 
 const load = (file) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${file}`, import.meta.url)));
 const Chronicle = load('pages/SimulationChroniclePage.jsx').default;
@@ -68,13 +68,13 @@ test('tastatura bira starije izdanje i prelazi sa arhive u dugi članak i nazad'
   currentRow(view).focus();
   await press('End');
   assert.equal(query(view).get('turn'), '6');
-  assert.equal(document.activeElement, currentRow(view));
+  assertSameNode(document.activeElement, currentRow(view));
   assert.match(paper(view).textContent, /Počela obnova radionica/);
   assert.equal(paper(view).querySelector('.paper-lead-body').textContent, storyBody);
   await click(findButton(view.container, 'Čitaj izdanje'));
-  assert.equal(document.activeElement, paper(view));
+  assertSameNode(document.activeElement, paper(view));
   await click(findButton(view.container, 'Na izdanja'));
-  assert.equal(document.activeElement, currentRow(view));
+  assertSameNode(document.activeElement, currentRow(view));
   await press('Home');
   assert.equal(query(view).get('turn'), '8');
 });

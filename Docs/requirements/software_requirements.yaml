@@ -18596,7 +18596,8 @@
   refines: REQ-002
   description: >
     Issue #641. Za svaku cjelinu postupak u Docs/stil/provjere-izdanja.md određuje izvršioca provjere,
-    zajedničku komandu UI testova i zapis na GitHub tiketu. Zapis sadrži izdanje, commit, tačan opseg i poređenje
+    zajedničku komandu UI testova i zapis na GitHub tiketu. Zajednički paket uključuje provjere konkretnih tokova
+    migriranih cjelina i radi u istom Node.js okruženju kao CI (#738). Zapis sadrži izdanje, commit, tačan opseg i poređenje
     glavne radnje nad istom partijom i podacima, uključujući popunjeno, prazno i grešku gdje su primjenjivi.
     Provjera na 1920 × 1080 uz zoom 100% pokriva obje palete, tastaturu i dostupnost radnje u prvom prikazu.
     Zajednički ulaz provjerava SP, obični MP i postojeću GM partiju; navigacija zadržava stare adrese, prečice i

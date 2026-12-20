@@ -10,7 +10,7 @@ Postupak važi za svaku cjelinu iz #623. Zahtjev je REQ-SW-1286, a mjerila izgle
 
 ## Zajedničke provjere
 
-Iz root foldera pokreni `npm --prefix backend run test:ui-release`. Paket obuhvata izolaciju stilova i portale, stanje i tastaturu zajedničkih komponenti, isti sadržaj Odnosa, nastavak partije, navigaciju, prečice i oporavak veze. Izmijenjeni modul dopuni njegovim postojećim testovima i zabilježi komandu i ishod.
+Iz root foldera pokreni `npm --prefix backend run test:ui-release`. Paket obuhvata izolaciju stilova i portale, stanje i tastaturu zajedničkih komponenti, isti sadržaj Odnosa, nastavak partije, navigaciju, prečice i oporavak veze. U paket su uključeni i uređivanje budžeta i mandata, kabinet, karta, vojni registri, nabavka, registri Svijeta, UN, Statistika, Hronika, ulaz i tutorijal. Testna provjera radi na Node.js 20 kao i na CI-ju. Dodatne provjere pogođenog modula i njihove ishode zabilježi na tiketu.
 
 | Opseg | Šta uporediti | Dokaz na tiketu |
 | --- | --- | --- |
