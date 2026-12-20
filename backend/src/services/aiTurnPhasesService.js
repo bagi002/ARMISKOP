@@ -44,7 +44,7 @@ async function markAiPhasesDone(simulationId, turnNumber) {
   await run('UPDATE simulations SET ai_phases_turn = ? WHERE id = ?;', [turnNumber, simulationId]);
 }
 
-async function runAiTurnPhases(simulationId) {
+async function runAiTurnPhases(simulationId, reportPhase) {
   const state = await readAiPhaseState(simulationId);
   // Potez je vec upisan: greska jedne AI faze ne preskace ostale (REQ-SW-455).
   // Neizabrani tenderi dobijaju najbolju ponudu pre sjednice uprave (REQ-SW-289).
@@ -91,6 +91,7 @@ async function runAiTurnPhases(simulationId) {
   // Odgovor ili istek roka svake ponude drzave igraca stize kao depesa (REQ-SW-681).
   await runPhase('Depeše o odgovorima na ponude nisu poslate', () => insertCurrentOfferAnswers(simulationId));
   // Izdanje hronike; greska ne obara vec upisan potez, izdanje se dopuni pri prvom citanju (REQ-SW-240).
+  reportPhase?.('chronicle');
   await runPhase('Hronika nije generisana', () => generateChronicleEdition(simulationId));
   if (state) await markAiPhasesDone(simulationId, state.turnNumber);
 }

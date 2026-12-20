@@ -1,25 +1,165 @@
-/* Obrada poteza preko cijele igre (REQ-SW-666): iznad hronike (100) i prelaznog ekrana (90). */
+/* Scena obrade (#760, REQ-SW-666): pješčani sat i preleti iza podataka o potezu. */
 .gs-turn-processing {
-  position: fixed; inset: 0; z-index: 110; display: grid; place-items: center;
-  background: var(--ui-overlay); cursor: progress;
+  --turn-light: var(--ui-gold);
+  --turn-glass: var(--ui-ink);
+  --turn-cycle: 4.8s;
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(12px, 4vw, 44px);
+  background: radial-gradient(ellipse at 45% 45%, color-mix(in srgb, var(--ui-gold-deep) 11%, var(--ui-bg)), var(--ui-bg) 78%);
+  cursor: progress;
+  color: var(--ui-ink);
 }
-/* Dugme i ljuska mogu traziti ekran istovremeno; vidi se samo jedan. */
-.gs-turn-processing ~ .gs-turn-processing { display: none; }
-.gs-turn-processing-card { display: grid; justify-items: center; gap: 18px; text-align: center; }
-.gs-turn-processing-card h2 {
-  margin: 0; font: 600 3rem/1 var(--ui-font-display); letter-spacing: var(--ui-title-tracking); text-transform: var(--ui-title-case); color: var(--ui-gold);
+
+.gs-turn-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    linear-gradient(color-mix(in srgb, var(--ui-line) 40%, transparent) 1px, transparent 1px) center / 52px 52px,
+    linear-gradient(90deg, color-mix(in srgb, var(--ui-line) 40%, transparent) 1px, transparent 1px) center / 52px 52px;
+  mask-image: radial-gradient(ellipse at center, transparent 15%, var(--ui-black) 72%);
 }
-.gs-turn-processing-card p { margin: 0; color: var(--ui-dim); font: 14px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
-.gs-hourglass { width: 112px; height: 154px; animation: gs-hourglass-flip 3s ease-in-out infinite; }
-.gs-hourglass-frame { fill: none; stroke: var(--ui-gold); stroke-width: 3; stroke-linecap: round; }
-.gs-hourglass-top, .gs-hourglass-bottom { fill: var(--ui-gold); transform-box: fill-box; transform-origin: bottom; }
-.gs-hourglass-top { animation: gs-sand-drain 3s linear infinite; }
-.gs-hourglass-bottom { animation: gs-sand-fill 3s linear infinite; }
-.gs-hourglass-stream { stroke: var(--ui-gold); stroke-width: 2; stroke-dasharray: 3 3; animation: gs-sand-flow 0.4s linear infinite; }
-@keyframes gs-hourglass-flip { 0%, 85% { transform: rotate(0deg); } 100% { transform: rotate(180deg); } }
-@keyframes gs-sand-drain { 0% { transform: scaleY(1); } 85%, 100% { transform: scaleY(0); } }
-@keyframes gs-sand-fill { 0% { transform: scaleY(0); } 85%, 100% { transform: scaleY(1); } }
-@keyframes gs-sand-flow { to { stroke-dashoffset: -6; } }
+
+.gs-turn-flight {
+  position: absolute;
+  color: var(--turn-light);
+  opacity: .62;
+  will-change: transform;
+}
+.gs-turn-flight svg { display: block; width: clamp(105px, 16vw, 205px); overflow: visible; }
+.gs-plane-trail { fill: none; stroke: currentColor; stroke-opacity: .56; stroke-dasharray: 16 4 4 6; stroke-width: .75; }
+.gs-plane-shape { fill: currentColor; fill-opacity: .54; stroke: currentColor; stroke-width: .6; }
+.gs-turn-flight-out { top: 23%; left: -36vw; animation: gs-turn-flight-out 13s linear -4s infinite; }
+.gs-turn-flight-out svg + svg { width: 76%; margin: -12px 0 0 -35%; opacity: .7; }
+.gs-turn-flight-back { top: 71%; right: -22vw; animation: gs-turn-flight-back 15s linear -7s infinite; }
+.gs-turn-flight-back svg { width: clamp(90px, 12vw, 170px); transform: scaleX(-1); opacity: .65; }
+
+.gs-turn-processing-scene {
+  position: relative;
+  width: min(51rem, 100%);
+  max-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  align-items: center;
+  gap: clamp(16px, 5vw, 68px);
+  animation: gs-turn-scene-in 380ms ease-out both;
+}
+
+.gs-turn-instrument {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 100%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--turn-light) 13%, transparent), transparent 72%);
+}
+
+.gs-hourglass {
+  display: block;
+  width: min(100%, clamp(146px, 18vw, 254px));
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 9px 18px color-mix(in srgb, var(--ui-black) 44%, transparent));
+}
+.gs-hourglass-body { transform-origin: 80px 110px; animation: gs-hourglass-turn var(--turn-cycle) infinite; }
+.gs-hourglass-glass-paint { color: var(--turn-glass); }
+.gs-hourglass-glass { color: var(--turn-glass); stroke: currentColor; stroke-width: 1.25; stroke-opacity: .67; }
+.gs-hourglass-shine { fill: none; stroke-width: 2; stroke-opacity: .43; stroke-linecap: round; }
+.gs-hourglass-metal, .gs-hourglass-metal-paint { color: var(--turn-light); }
+.gs-hourglass-rims { stroke: currentColor; stroke-width: 1; opacity: .62; }
+.gs-hourglass-top, .gs-hourglass-bottom { fill: var(--turn-light); }
+.gs-hourglass-top { animation: gs-hourglass-drain var(--turn-cycle) linear infinite; }
+.gs-hourglass-bottom { animation: gs-hourglass-fill var(--turn-cycle) linear infinite; }
+.gs-hourglass-stream {
+  stroke: var(--turn-light);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 1 6;
+  animation: gs-hourglass-stream 520ms linear infinite, gs-hourglass-stream-window var(--turn-cycle) infinite;
+}
+
+.gs-turn-processing-copy { display: grid; min-width: 0; gap: 12px; text-align: left; }
+.gs-turn-processing-copy h2 {
+  margin: 0;
+  color: var(--ui-ink);
+  font: 700 clamp(2.25rem, 5.4vw, 4.1rem)/1 var(--ui-font-display);
+  overflow-wrap: anywhere;
+}
+.gs-turn-processing-copy p { margin: 0; min-height: 1.5em; color: var(--ui-dim); font: 1.08rem/1.45 var(--ui-font-body); }
+.gs-turn-numbers {
+  display: flex;
+  align-items: end;
+  gap: clamp(8px, 2vw, 22px);
+  margin: 0 0 2px;
+  color: var(--ui-dim);
+  font-family: var(--ui-font-body);
+}
+.gs-turn-numbers dl { margin: 0; }
+.gs-turn-numbers dt { font-size: 0.86rem; }
+.gs-turn-numbers dd { margin: 2px 0 0; font: 700 clamp(1.6rem, 4vw, 3.1rem)/.98 var(--ui-font-display); font-variant-numeric: tabular-nums; }
+.gs-turn-number-next dd { color: var(--turn-light); animation: gs-turn-number-in 520ms ease-out both; }
+.gs-turn-arrow { font-size: 1.4rem; line-height: 1.45; }
+
+.gs-turn-signal { height: 2px; overflow: hidden; background: var(--ui-line); }
+.gs-turn-signal span {
+  display: block;
+  width: 28%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--turn-light), transparent);
+  animation: gs-turn-signal 2.8s ease-in-out infinite;
+}
+.gs-turn-phases { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; }
+.gs-turn-phases li { display: flex; gap: 5px; align-items: center; color: var(--ui-dim); font-size: .9rem; }
+.gs-turn-phase-mark { display: grid; place-items: center; width: 1em; height: 1em; }
+.gs-turn-phase-mark:empty::before { content: ''; width: .43em; height: .43em; border: 1px solid currentColor; border-radius: 50%; }
+.gs-turn-phases li[aria-current='step'] { color: var(--turn-light); font-weight: 700; }
+.gs-turn-phases li[aria-current='step'] .gs-turn-phase-mark::before { background: currentColor; }
+.gs-turn-phases li[data-complete] .gs-turn-phase-mark { color: var(--turn-light); }
+
+@keyframes gs-hourglass-turn {
+  0%, 73% { transform: rotate(0deg); }
+  93%, 100% { transform: rotate(180deg); }
+}
+@keyframes gs-hourglass-drain {
+  0% { transform: translateY(0); opacity: 0; }
+  4% { opacity: 1; }
+  73%, 100% { transform: translateY(51px); }
+}
+@keyframes gs-hourglass-fill {
+  0% { transform: translateY(20px); }
+  72% { transform: translateY(-27px); opacity: 1; }
+  94%, 100% { transform: translateY(-27px); opacity: 0; }
+}
+@keyframes gs-hourglass-stream { to { stroke-dashoffset: -7; } }
+@keyframes gs-hourglass-stream-window { 0%, 73% { opacity: 1; } 76%, 100% { opacity: 0; } }
+@keyframes gs-turn-flight-out { from { transform: translate(0, 7vh); } to { transform: translate(148vw, -13vh); } }
+@keyframes gs-turn-flight-back { from { transform: translate(0, 2vh); } to { transform: translate(-134vw, -11vh); } }
+@keyframes gs-turn-scene-in { from { opacity: 0; transform: translateY(9px); } }
+@keyframes gs-turn-number-in { from { opacity: 0; transform: translateY(7px); } }
+@keyframes gs-turn-signal { from { transform: translateX(-100%); } to { transform: translateX(360%); } }
+
+@media (max-width: 610px) {
+  .gs-turn-processing-scene { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .gs-hourglass { width: min(32vw, 144px); }
+  .gs-turn-processing-copy { text-align: center; }
+  .gs-turn-numbers, .gs-turn-phases { justify-content: center; }
+}
+@media (max-height: 500px) {
+  .gs-turn-processing { padding-block: 8px; }
+  .gs-hourglass { max-height: 36vh; }
+  .gs-turn-processing-copy { gap: 6px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .gs-hourglass, .gs-hourglass * { animation: none; }
+  .gs-turn-processing :is(.gs-turn-processing-scene, .gs-turn-number-next dd, .gs-turn-flight, .gs-hourglass-body, .gs-hourglass-top, .gs-hourglass-bottom, .gs-hourglass-stream, .gs-turn-signal span) { animation: none; }
+  .gs-turn-flight-out { left: 7%; }
+  .gs-turn-flight-back { right: 4%; }
+  .gs-hourglass-top { transform: translateY(22px); }
+  .gs-hourglass-bottom { transform: translateY(-12px); }
+  .gs-turn-signal span { margin-inline: auto; }
 }

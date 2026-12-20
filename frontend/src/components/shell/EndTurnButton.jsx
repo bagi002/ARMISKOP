@@ -13,7 +13,7 @@ import TurnSlot from './TurnSlot';
 // Single player (REQ-SW-580): "Zavrsi potez" (Enter / razmak). Jedini igrac je odmah "svi spremni", pa backend izvrsi
 // potez sa podrazumijevanim obracunom bitaka. Poslije neuspjelog obracuna isto dugme ponavlja zahtjev (REQ-SW-953).
 function EndTurnButton() {
-  const { ownedStates } = useMultiplayer();
+  const { ownedStates, status } = useMultiplayer();
   const ready = useReadyToggle();
   const shortcutMode = useShortcutMode();
   const control = resolveTurnControl({ ...ready, autoSeat: true, hasState: Boolean(ownedStates?.length) });
@@ -33,7 +33,7 @@ function EndTurnButton() {
 
   return (
     <TurnSlot error={control.error || ready.error}>
-      <TurnProcessingOverlay active={control.startsTurn} />
+      <TurnProcessingOverlay active={control.isProcessing} turnNumber={status?.turnNumber} phase={status?.processingPhase} />
       {control.note ? <p className="gs-turn-note">{control.note}</p> : (
         <GameButton variant="primary" className="gs-turn-button" shortcut="Enter" onClick={() => act?.()}
           disabled={!ready.canAct} busy={control.isBusy} busyLabel={control.busyLabel}>

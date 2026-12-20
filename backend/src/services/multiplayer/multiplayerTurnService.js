@@ -6,13 +6,14 @@ import {
   markPlayerReady
 } from '../../repositories/simulationTurnReadinessRepository.js';
 import { listPlayersWithoutState } from '../../repositories/unification/unificationRepository.js';
-import { ensureExpectedTurn, findCompletedTurnNumber, isTurnProcessing } from '../simulationTurnGuard.js';
+import { ensureExpectedTurn, readTurnActivity } from '../simulationTurnGuard.js';
 import { executeSimulationNextTurnRecord } from '../simulationNextTurnService.js';
 import { loadDefaultBattleRounds } from './defaultBattleApprovals.js';
 import { listProposals } from './multiplayerProposalService.js';
 
 async function getMultiplayerStatus(simulationId) {
-  const turnNumber = await findCompletedTurnNumber(simulationId);
+  const activity = await readTurnActivity(simulationId);
+  const { turnNumber } = activity;
   const [players, readyIds, proposals] = await Promise.all([
     listSimulationPlayers(simulationId),
     listReadyPlayerIds(simulationId, turnNumber),
@@ -22,8 +23,7 @@ async function getMultiplayerStatus(simulationId) {
   const observers = await listPlayersWithoutState(simulationId);
   const active = players.filter((player) => !observers.has(player.id));
   return {
-    turnNumber,
-    processing: isTurnProcessing(simulationId),
+    ...activity,
     players: players.map((player) => ({ ...player, ready: observers.has(player.id) || readyIds.includes(player.id) })),
     allReady: active.length > 0 && active.every((player) => readyIds.includes(player.id)),
     proposals

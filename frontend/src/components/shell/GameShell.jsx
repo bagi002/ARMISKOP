@@ -24,7 +24,6 @@ import { buildTurnTransition } from '../../utils/turnTransitionUi';
 import CommandRail from './CommandRail';
 import GameHud from './GameHud';
 import PauseMenu from './PauseMenu';
-import TurnProcessingOverlay from './TurnProcessingOverlay';
 import TurnTransition from './TurnTransition';
 
 const RAIL_STORAGE_KEY = 'armiskop:rail-collapsed';
@@ -175,7 +174,6 @@ function GameShell({ simulationId, children, overlay }) {
         </div>
         {overlay}
         {isPaused ? <PauseMenu onResume={closePause} pageContext={pauseContext} opener={pauseOpener.current} onStartTutorial={tutorial.restart} /> : null}
-        <TurnProcessingOverlay active={Boolean(multiplayer.status?.processing)} />
         <TurnTransition transition={turnTransition.transition} isHeld={turnTransition.isHeld} onDismiss={turnTransition.dismiss} />
       </div>
     </UiStyleProvider>

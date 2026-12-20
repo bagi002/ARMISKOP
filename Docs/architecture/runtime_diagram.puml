@@ -4809,7 +4809,7 @@ participant "simulationTurnGuard" as Guard665
 participant "multiplayer status" as Status665
 participant "useChronicleAutoOpen" as Paper665
 participant "useTurnTransition" as Trans665
-Status665 -> Guard665 : findCompletedTurnNumber
+Status665 -> Guard665 : readTurnActivity
 Guard665 --> Status665 : stari potez dok traju AI faze i hronika
 Guard665 --> Status665 : novi potez kada je sve gotovo
 Status665 -> Paper665 : novi potez
@@ -4817,8 +4817,9 @@ Paper665 -> Trans665 : chronicle-opened -> ugasi prelaz
 
 ' REQ-SW-666: ekran obrade poteza
 participant "TurnProcessingOverlay" as Busy666
-Status665 -> Busy666 : processing = true -> pjescani sat
-Busy666 -> Busy666 : preuzmi fokus, jedna najava (REQ-SW-1190)
+Guard665 --> Status665 : obračun, odluke ili hronika (#760)
+Status665 -> Busy666 : processing, potvrđena faza i prethodni broj poteza
+Busy666 -> Busy666 : animirani pijesak i preleti iza statusa, fokus uz jednu najavu (REQ-SW-1190)
 Status665 -> Busy666 : processing = false -> ukloni, vrati fokus
 
 ' REQ-SW-697..703: vlada u egzilu - gerila, okrsaj i ustanak
