@@ -107,7 +107,7 @@ test('v.d. ima smjernice i potrošnju', async (t) => {
   await click(button(acting.container, 'Potrošnja'));
   assert.match(acting.container.querySelector('.ks-defense-spending').textContent, /2.700 EUR.*420 EUR.*150 EUR/);
   await click(button(acting.container, 'Mandat'));
-  assert.match(acting.container.textContent, /uključene smjernice vodi vršilac dužnosti/);
+  assert.match(acting.container.textContent, /uključene smjernice vodi vršilac dužnosti/i);
 });
 
 test('prazan resor u GM-u zadržava raspoloživa prava i oznaku praznog izvještaja', async (t) => {

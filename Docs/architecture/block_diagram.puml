@@ -4205,4 +4205,10 @@ component "Mandat, odluke i finansije države
 DefenseEntries633 --> DefenseDesk633 : izabrana država i povratak
 DefenseDesk633 --> DefenseRecords633 : mandate/defense, government, finances
 
+' REQ-SW-1299: uređivač mandata Odbrane (#634)
+component "Radni prostor mandata Odbrane
+(spisak, važi sada, nacrt i procjena)" as DefenseEditor634
+DefenseDesk633 --> DefenseEditor634 : izabrana smjernica
+DefenseEditor634 --> DefenseRecords633 : postojeći POST opcije i dozvole
+
 @enduml

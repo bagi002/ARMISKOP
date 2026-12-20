@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMultiplayer } from '../../../context/MultiplayerContext';
 import useActionToasts from '../../../hooks/useActionToasts';
@@ -7,10 +7,8 @@ import useStateGovernment from '../../../hooks/useStateGovernment';
 import { DEFENSE_POST, DEFENSE_TABS, buildDefenseOverview, resolveDefenseReturn, resolveLatestDefenseReport } from '../../../utils/defenseDeskUi';
 import { formatSettlementAmount } from '../../../utils/stateSettlementDeskUi';
 import { ErrorState, GameButton, GameTabPanels, GameTabs, LoadingState } from '../../ui';
-import CandidatePicker from '../CandidatePicker';
-import { MandateOptions } from '../mandate/MandateSection';
+import DefenseMandate from './DefenseMandate';
 import MinistryTimeline from '../mandate/MinistryTimeline';
-import MinisterSection from '../MinisterSection';
 import { DefenseOverview, DefenseSpending } from './DefenseOverview';
 import DefenseReport from './DefenseReport';
 
@@ -34,38 +32,10 @@ function DefenseHeadline({ overview, mandate, finances, back }) {
   );
 }
 
-function DefenseMandate({ government, mandate, context, picking, onPick, onReport }) {
-  const { overview, simulationId, stateId, canEdit } = context;
-  const post = overview.post;
-  const reloadGovernment = () => government.reload();
-  const appoint = async (engineer) => {
-    if (await government.appoint(DEFENSE_POST, engineer, post.label)) onPick(false);
-  };
-  const refreshKey = post?.holder?.id ?? 'none';
-  return (
-    <div className="ks-defense-overview">
-      <div className="ks-plate ks-scroll ks-defense-work">
-        <MandateOptions mandate={mandate} simulationId={simulationId} stateId={stateId} canEdit={canEdit}
-          refreshKey={refreshKey} onChanged={reloadGovernment} />
-        <GameButton size="small" onClick={() => onReport()}>Otvori izvještaj</GameButton>
-      </div>
-      <aside className="ks-plate ks-scroll ks-defense-work">
-        {government.error ? <ErrorState compact message={government.error} onRetry={government.reload} /> : null}
-        {canEdit ? null : <p className="ks-tone-quiet">Samo pregled. Smjernice mijenja ovlašćeni igrač.</p>}
-        {post && canEdit && picking ? (
-          <CandidatePicker record={government.record} post={post} busy={government.busy} onPick={appoint} onBack={() => onPick(false)} />
-        ) : post ? (
-          <MinisterSection simulationId={simulationId} post={post} busy={government.busy} canEdit={canEdit}
-            onAppoint={() => onPick(true)} onDismiss={() => government.dismiss(post.post, post.label)} />
-        ) : <p>Podatak o nosiocu nije dostupan.</p>}
-      </aside>
-    </div>
-  );
-}
-
 function StateDefenseDesk({ simulationId, stateId, finances }) {
   const [params, setParams] = useSearchParams();
   const groupId = useId();
+  const [drafts, setDrafts] = useState({});
   const reportRef = useRef(null);
   const focusReport = useRef(false);
   const { ownsState } = useMultiplayer();
@@ -97,6 +67,12 @@ function StateDefenseDesk({ simulationId, stateId, finances }) {
     return next;
   }, { replace: true });
   const openTab = (key) => update({ defenseView: key === 'overview' ? null : key, candidate: null });
+  const changeDraft = (key, draft) => setDrafts((current) => {
+    const next = { ...current };
+    if (draft) next[key] = draft;
+    else delete next[key];
+    return next;
+  });
   const openReport = (key) => {
     focusReport.current = true;
     update({ defenseView: 'report', directive: key ?? option?.key, candidate: null });
@@ -105,7 +81,8 @@ function StateDefenseDesk({ simulationId, stateId, finances }) {
   switch (tab) {
     case 'mandate':
       panel = <DefenseMandate government={government} mandate={mandate} context={context} picking={params.get('candidate') === '1'}
-        onPick={(picking) => update({ candidate: picking ? '1' : null })} onReport={openReport} />;
+        onPick={(picking) => update({ candidate: picking ? '1' : null })} onReport={openReport}
+        selected={option} drafts={drafts} onSelect={(key) => update({ directive: key })} onDraft={changeDraft} finance={finances.record} />;
       break;
     case 'spending':
       panel = <DefenseSpending finances={finances} simulationId={simulationId} stateId={stateId} onReport={openReport} />;
@@ -133,7 +110,7 @@ function StateDefenseDesk({ simulationId, stateId, finances }) {
     <div className="ks-defense">
       <DefenseHeadline overview={overview} mandate={mandate} finances={finances} back={back} />
       <div className="ks-defense-nav"><GameTabs groupId={groupId} tabs={DEFENSE_TABS} activeKey={tab} onChange={openTab} label="Ministarstvo odbrane" /></div>
-      {mandate.error ? <ErrorState compact title="Smjernice nisu dostupne" message={mandate.error} onRetry={mandate.reload} /> : null}
+      {mandate.error && (tab !== 'mandate' || !mandate.record) ? <ErrorState compact title="Smjernice nisu dostupne" message={mandate.error} onRetry={mandate.reload} /> : null}
       <GameTabPanels groupId={groupId} tabs={DEFENSE_TABS} activeKey={tab} className="ks-defense-content">
         {tab === 'report' && !mandate.record && !mandate.error ? <LoadingState message="Učitavanje izvještaja…" /> : panel}
       </GameTabPanels>

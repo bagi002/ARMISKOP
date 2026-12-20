@@ -14633,4 +14633,17 @@ class DefenseDeskUi {
 }
 StateDefenseDesk --> DefenseDeskUi : prikaz opsega i smjernica
 
+' REQ-SW-1299: uređivanje smjernica (#634)
+class DefenseMandateEditor {
+  +izaberi smjernicu
+  +promijeni nacrt ili dozvolu
+  +potvrdi i otvori izvještaj
+}
+class DefenseMandateDraft {
+  +valjani parametri i izmjene
+  +trenutno i nacrt
+}
+StateDefenseDesk --> DefenseMandateEditor
+DefenseMandateEditor --> DefenseMandateDraft
+
 @enduml
