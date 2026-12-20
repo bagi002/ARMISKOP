@@ -9,6 +9,7 @@ const UI_MODULES = Object.freeze([
   Object.freeze({ key: 'headquarters', label: 'Središte', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'state', label: 'Država · Pregled i Teritorija', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'economy', label: 'Država · Ekonomija', defaultView: KOMANDA_VIEW }),
+  Object.freeze({ key: 'market', label: 'Vojska · Nabavka', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'wars', label: 'Vojska · Ratovi i bitke', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'armies', label: 'Vojska · Vojske', defaultView: KOMANDA_VIEW }),
   Object.freeze({ key: 'government', label: 'Država · Vlada', defaultView: KOMANDA_VIEW }),

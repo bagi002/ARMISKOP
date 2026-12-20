@@ -12,6 +12,7 @@ import { resolveArmyEngagements } from '../../utils/armyReviewUi';
 import { statePath } from '../../utils/cityEconomyUi';
 import { buildArmyHeaderTiles } from '../../utils/armyDossierUi';
 import { resolveArmyCrumb, resolveArmyMapLink } from '../../utils/armyScreenUi';
+import { marketReturnPath } from '../../utils/marketDeskUi';
 import { armyBattleLinks } from '../../utils/warDeskUi';
 import { DEFAULT_STATE_COLOR } from '../../utils/stateOverviewUi';
 
@@ -24,6 +25,7 @@ function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter
   const { usesSeats, ownsState } = useMultiplayer();
   const [name, setName] = useState(army.name);
   const crumb = resolveArmyCrumb(simulationId, { usesSeats: usesSeats && ownsState(army.stateId), searchParams });
+  const marketBack = marketReturnPath(searchParams, simulationId);
   const mapLink = resolveArmyMapLink(searchParams, simulationId, army.hasMap);
   const formation = buildNodeFormation(commandCenter?.index, commandCenter?.rootNode);
   const battles = resolveArmyEngagements(army.groups);
@@ -68,6 +70,7 @@ function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter
           </div>
         </div>
         <div className="army-head-actions">
+          {marketBack ? <GameButton size="small" variant="secondary" to={marketBack}>Nazad na nabavku</GameButton> : null}
           {mapLink ? <GameButton size="small" variant="secondary" to={mapLink.to}>{mapLink.label}</GameButton> : null}
           <ArmyDeleteAction army={army} simulationId={simulationId} />
           <GameButton variant="primary" onClick={onOpenAddWeapon}>Naruči naoružanje</GameButton>

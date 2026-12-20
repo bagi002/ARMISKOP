@@ -4,15 +4,15 @@ import { FormField, GameButton } from '../ui';
 // Zaglavlje vojnog marketa u varijanti Štab (REQ-SW-1050, obrazac spiska vojski iz REQ-SW-957): naslov bez imena
 // partije (ono je u HUD-u), izbor države kupca i radnje desno, a činjenice kupca u jednom redu ispod
 // (budžet, obaveze narednih 8 poteza, slobodno, dospjelo i zabrana UN-a; REQ-SW-160, REQ-SW-163).
-function MarketCommandHead({ simulationId, buyers, buyerStateId, buyer, isLoading = false, openNegotiations, onBuyerChange, onOpenNegotiations }) {
+function MarketCommandHead({ simulationId, buyers, buyerStateId, buyer, isLoading = false, openNegotiations, onBuyerChange, onOpenNegotiations, desk = false }) {
   const facts = buildBuyerFacts(buyer);
   return (
     <header className="market-head">
       <div className="market-head-identity">
         <div className="market-head-title">
-          <span className="ui-eyebrow">Nabavka</span>
-          <h1 className="ui-title">Vojni market</h1>
-          <p className="ui-muted">Izaberi naoružanje i klikni „Naruči“: kompanija šalje ponudu, a ti pregovaraš o cijeni, avansu i roku.</p>
+          {desk ? null : <span className="ui-eyebrow">Nabavka</span>}
+          <h1 className="ui-title">{desk ? 'Nabavka' : 'Vojni market'}</h1>
+          {desk ? null : <p className="ui-muted">Izaberi naoružanje i klikni „Naruči“: kompanija šalje ponudu, a ti pregovaraš o cijeni, avansu i roku.</p>}
         </div>
         <div className="market-head-actions">
           <FormField label="Kupuješ za" className="market-buyer-field">
@@ -36,7 +36,7 @@ function MarketCommandHead({ simulationId, buyers, buyerStateId, buyer, isLoadin
         </dl>
       ) : (
         <p className="ui-muted market-head-hint">
-          {isLoading && buyerStateId ? 'Učitavanje podataka kupca…' : 'Izaberi državu kupca da bi naručivao i raspisivao tendere. Bez kupca market je samo pregled.'}
+          {isLoading && buyerStateId ? 'Učitavanje podataka kupca…' : desk ? 'Bez izabranog kupca ponude služe za pregled.' : 'Izaberi državu kupca da bi naručivao i raspisivao tendere. Bez kupca market je samo pregled.'}
         </p>
       )}
     </header>

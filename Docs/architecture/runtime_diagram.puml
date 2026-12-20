@@ -7226,4 +7226,17 @@ Origin642 -> Battle642 : ID rata i bitke + kontekst
 Battle642 -> War642 : ponuda mira za taj rat
 Battle642 -> Origin642 : izabrani čvor ili kamera i izbor
 
+newpage Nabavka na Komandnom stolu (#638, REQ-SW-1304)
+actor "Igrač" as Player638
+participant "Registar ponuda" as Market638
+participant "Pregovor ili tender" as Terms638
+participant "Nabavke vojske" as ArmyContracts638
+Player638 -> Market638 : izabere kupca, poredi ponude i bira artikl
+Market638 --> Player638 : kasa, dostupnost, cijena, rok i sljedeća radnja
+Player638 -> Market638 : promijeni kupca
+Market638 --> Player638 : sklanja prethodnu kasu i radnje dok se novi kupac učitava
+Market638 -> Terms638 : odabrani artikl i važeći kupac
+Terms638 -> ArmyContracts638 : potpisani ugovor i izvor sa filterima
+ArmyContracts638 -> Terms638 : povratak na istu listu i izbor
+
 @enduml

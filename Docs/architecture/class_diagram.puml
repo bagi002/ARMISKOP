@@ -14694,4 +14694,16 @@ WarRegistryDesk642 --> WarDeskUi642
 WarDetailHeader --> WarDeskUi642
 SimulationWarDetailView --> PeaceNegotiationPanel642
 
+class MarketOffersDesk638 <<React>>
+class MarketOfferDetail638 <<React>>
+class MarketDeskUi638 <<module>> {
+  +readOfferFilters()
+  +describeMarketOffer()
+  +marketContractLink()
+}
+MarketOffersDesk638 --> MarketOfferDetail638
+MarketOffersDesk638 --> MarketDeskUi638
+TenderCard --> MarketDeskUi638 : direktno otvara ugovor
+ArmyProcurementDetail --> ProcurementDetailHead
+
 @enduml

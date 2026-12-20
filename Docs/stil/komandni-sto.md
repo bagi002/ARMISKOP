@@ -199,6 +199,12 @@ U registru su aktivni ratovi, pregovori i arhiva odvojeni. Izabrani predmet ima 
 Odluke bitke i uslovi tekuće ponude su iznad toka rundi. Završeni dokumenti se otvaraju iz arhive.
 Povratak iz bitke koristi kameru mape ili prikaz vojske iz kojeg je bitka otvorena.
 
+### Nabavka
+
+Kupac i kasa su iznad registra. U istom redu ponude stoje dostupnost, jedinična cijena i rok.
+Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju.
+Tender, pregovor i ugovor prikazuju stanje, rok i iznos uz naziv. Radnja ostaje uz predmet kojem pripada.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).

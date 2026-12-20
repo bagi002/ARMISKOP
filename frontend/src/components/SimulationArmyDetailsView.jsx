@@ -113,7 +113,7 @@ function SimulationArmyDetailsView(props) {
             </>
           ) : null}
           {view === 'procurement' ? (
-            <ArmyProcurementPanel simulationId={simulationId} simulation={simulation} army={army} armyContracts={armyContracts} groupNameById={groupNameById} groups={army.groups} />
+            <ArmyProcurementPanel desk={desk} simulationId={simulationId} simulation={simulation} army={army} armyContracts={armyContracts} groupNameById={groupNameById} groups={army.groups} />
           ) : null}
           {view === 'general' ? <ArmyGeneralView simulationId={simulationId} armyId={army.id} /> : null}
         </GameTabPanels>
