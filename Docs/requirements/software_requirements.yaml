@@ -17531,7 +17531,7 @@
     Učitavanje, greška i partija bez mape su zasebna stanja: greška ima ponovni pokušaj, a greška i partija bez mape
     put na Središte. Povratak iz grada ili države otvara isti izbor (REQ-SW-586). Otvaranje detalja, pretrage ili
     legende ne mijenja veličinu platna, ne gradi novu scenu i ne računa geometriju ponovo. Naredbe, vidljivost, magla
-    i ovlašćenja u SP-u, MP-u i GM-u se ne mijenjaju.
+    i ovlašćenja u SP-u, MP-u i GM-u se ne mijenjaju. Komandni sto raspored i povratak uređuje po REQ-SW-1301.
 
 - id: REQ-SW-956
   name: Okvir i Pregled ekrana Moja država
@@ -18817,3 +18817,18 @@
     kandidata, nacrt i jednu potvrdu prema REQ-SW-917. Odluke i dozvole premijera po REQ-SW-624 ostaju
     dostupne. Prikaz samo za čitanje ne nudi komande za izmjene. Adresa čuva resor i otvorenu karticu,
     a potvrda ili greška zadržava kontekst. Postojeće adrese i razvojni povratak na prethodni prikaz rade.
+
+- id: REQ-SW-1301
+  name: Radna mapa sa sažetim komandama i jednim kontekstualnim inspektorom
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #636. Glavna mapa na Komandnom stolu ima zasebnu komandu izbora sloja, postavke prikaza, pretragu,
+    jedinice, radnje i legendu. Platno zadržava veličinu kada se otvori inspektor. U istom desnom inspektoru
+    prikazuje se pretraga, gradnja baze, izabrana jedinica ili izabrana država ili grad, po postojećem prioritetu.
+    Legenda i zum dostupni su s otvorenim i zatvorenim inspektorom. Pri poređenju na 1920 × 1080 i 100% koristi
+    se ista kamera, sloj i predmet, te se mjeri površina platna i dijelovi koje prekrivaju komande i paneli.
+    Povratak iz grada, države, rasporeda vojske ili bitke koristi postojeći format povratne adrese i posljednju
+    kameru. Nepostojeći ili skriveni predmet ne prikazuje se nakon povratka. Esc zatvara najviši otvoreni sloj
+    po REQ-SW-955 i vraća fokus na njegov otvarač ili vidljivu komandu mape. Prikaz čuva model mape, osnovnu
+    geometriju, maglu rata, prava i postojeće prečice. Prekidač na /dev/ui omogućava poređenje s prethodnim prikazom.

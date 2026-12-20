@@ -234,6 +234,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Prihvati / Odbij / Kontra na kartici, sema kabineta (premijer gore, ministri u redu, traka kompetencije, prazno mjesto "Imenuj";
   oznaka AI/igrac samo u GM) i resor u bocnom panelu: smjernice, vremenska linija resora i poredjenje kandidata.
   Prečice iz pregleda kabineta premještaju fokus na odluke ili sastav vlade.
+- **Mapa** (REQ-SW-1301) koristi sažetu traku komandi, zasebnu legendu i jedan desni inspektor. Izaberi sloj
+  ili otvori Prikaz za gradove, opštine i detalje. Povratak iz dosijea zadržava kameru i vidljivu selekciju.
 - **Ministarstvo odbrane** (REQ-SW-1298) otvori iz kartice Odbrana u Vojsci ili izborom resora u Vladi.
   Pregled ističe nosioca, mandat, vojnu kasu i odluke. Mandat, Potrošnja, Izvještaj i Istorija dostupni su
   iz iste trake. Izvještaj razdvaja zaključeni potez i plan za sljedeći; povratak vodi na prethodno odredište.

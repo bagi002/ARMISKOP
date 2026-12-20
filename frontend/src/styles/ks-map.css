@@ -1,0 +1,114 @@
+/* Radna mapa (#636). Komande ne ulaze u prostor koji zauzimaju inspektor i legenda. */
+.gs-content:has(> .ks-map-screen) { min-height: 0; }
+
+.ks-map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 9px;
+  position: absolute;
+  inset: 8px auto auto 8px;
+  max-width: calc(100% - 16px);
+  z-index: 5;
+  padding: 5px 9px;
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha));
+  box-shadow: var(--ks-dubina-dugme);
+}
+.ks-map-control-group { display: flex; align-items: stretch; gap: 3px; min-width: 0; }
+.ks-map-legend-tools { align-items: center; }
+.ks-map-command, .ks-map-view-popover > .gs-popover-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 3px 9px;
+  border: 1px solid var(--ks-ivica);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-okvir);
+  color: var(--ks-tekst);
+  font: 600 15px/1.1 var(--ui-font-body);
+  white-space: nowrap;
+}
+.ks-map-command:hover, .ks-map-view-popover > .gs-popover-trigger:hover { background: var(--ks-uzdignuto); }
+.ks-map-command[aria-pressed='true'], .ks-map-command[aria-expanded='true'], .ks-map-view-popover > .gs-popover-trigger[aria-expanded='true'] {
+  background: var(--ks-udubljeno);
+  box-shadow: inset 0 -3px var(--ks-akcija), var(--ks-dubina-udubljeno);
+}
+.ks-map-layer-label { display: inline-flex; align-items: center; gap: 7px; color: var(--ks-tih); padding-left: 3px; }
+.ks-map-layer-label select { min-height: 34px; padding: 3px 6px; }
+.ks-map-view-popover .gs-popover { top: calc(100% + 5px); background: var(--ks-plocha); border-color: var(--ks-ivica); }
+.ks-map-view-options { display: grid; gap: 6px; padding: 7px; }
+.ks-map-view-options label { display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.ks-map-fog { color: var(--ks-tih); font-size: 14px; padding: 0 6px; }
+.ks-map-screen .map-hud { display: block; inset: 0; }
+.ks-map-screen .map-detail-slot {
+  position: absolute;
+  inset-inline-end: 9px;
+  inset-block-start: 63px;
+  width: clamp(17rem, 23%, 20.5rem);
+  max-height: calc(100% - 128px);
+}
+.ks-map-screen .map-float-legend {
+  position: absolute;
+  inset-inline-start: 9px;
+  inset-block-end: 9px;
+  width: clamp(14rem, 18%, 18rem);
+  max-height: min(400px, 58%);
+}
+.ks-map-screen :is(.map-float-legend, .map-detail) {
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  box-shadow: var(--ks-dubina-plocha);
+  color: var(--ks-tekst);
+}
+.ks-map-screen .map-float-head .ui-title { font: 700 24px/1.1 var(--ks-naslovi); }
+.ks-map-screen .map-detail { gap: .45rem; padding: .65rem; }
+.ks-map-screen :is(.map-float-kind, .map-float-facts dt) { color: var(--ks-tih); font-size: 15px; }
+.ks-map-screen .map-float-facts {
+  padding: 7px 8px;
+  background: var(--ks-udubljeno);
+  border-radius: var(--ks-oblina);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-map-screen .map-mode-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(32rem, 36%);
+  background: var(--ks-udubljeno);
+}
+.ks-map-screen .map-zoom-controls {
+  top: auto;
+  right: 9px;
+  bottom: 27px;
+  width: auto;
+  min-width: 108px;
+  background: var(--ks-plocha);
+  border-color: var(--ks-ivica);
+}
+.ks-map-screen .map-unit-depth {
+  top: auto;
+  right: 130px;
+  bottom: 9px;
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px 5px;
+  background: var(--ks-plocha);
+  border-color: var(--ks-ivica);
+}
+.ks-map-screen .map-unit-depth button { min-width: 32px; padding: 2px 5px; }
+.ks-map-screen .map-unit-depth button small { display: none; }
+.ks-map-screen .map-zoom-level { bottom: 7px; right: 9px; width: 108px; padding: 1px; background: var(--ks-udubljeno); }
+.ks-map-screen .map-context-menu { background: var(--ks-plocha); border-color: var(--ks-ivica); box-shadow: var(--ks-dubina-plocha); }
+
+@container ks-screen (max-width: 950px) {
+  .ks-map-toolbar { gap: 4px; padding: 4px; }
+  .ks-map-command, .ks-map-view-popover > .gs-popover-trigger { padding-inline: 6px; }
+  .ks-map-screen .map-detail-slot { width: min(20rem, 38%); }
+  .ks-map-screen .map-float-legend { width: min(16rem, 31%); }
+}

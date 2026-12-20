@@ -180,6 +180,12 @@ Registar resora stoji uz dosije izabranog resora. Najranija otvorena odluka ima 
 i slobodno mjesto. Iz redova se čitaju nosilac i trenutno stanje. Radnje i uporedni izbor kandidata koriste
 iste komponente i pravila kao rekonstrukcija. Smjernice, izvještaj i istorija pripadaju izabranom resoru.
 
+### Radna mapa
+
+Glavna karta koristi cijelo radno platno. Sloj i Prikaz su u sažetoj gornjoj traci. Legenda se otvara odvojeno
+uz lijevu ivicu, a zum i dubina odabira su stalne komande. Desni inspektor ima jedan predmet i glavnu radnju.
+Pri otvaranju i zatvaranju platno zadržava istu kameru i dimenzije. Iz dosijea se vraća isti vidljivi predmet.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).

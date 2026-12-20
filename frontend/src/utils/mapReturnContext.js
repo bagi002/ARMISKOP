@@ -5,7 +5,7 @@ const MAP_MODES = ['states', 'confederations', 'nationalities'];
 const CONTEXT_PARAMS = ['selection', 'mapMode', 'mapCities', 'mapUnits', 'camera'];
 
 function readMapContext(params) {
-  const match = /^(state|city)-(\d+)$/.exec(params.get('selection') ?? '');
+  const match = /^(state|city|unit)-(\d+)$/.exec(params.get('selection') ?? '');
   const mode = params.get('mapMode');
   const coordinates = params.get('camera')?.split(',').map(Number);
   const camera = coordinates?.length === 3 && coordinates.every(Number.isFinite) && coordinates[2] > 0
@@ -21,13 +21,12 @@ function readMapContext(params) {
   };
 }
 
-function writeMapContext(params, { selection, view, camera }) {
+function writeMapContext(params, { selection, view, camera, keepView = false }) {
   const next = new URLSearchParams(params);
   CONTEXT_PARAMS.forEach((key) => next.delete(key));
-  if (!selection) return next;
-
+  if (!selection && !keepView) return next;
   next.delete('unit');
-  next.set('selection', selection.key);
+  if (selection) next.set('selection', selection.key);
   if (view.mode !== 'states') next.set('mapMode', view.mode);
   if (!view.areCitiesVisible) next.set('mapCities', '0');
   if (!view.areUnitsVisible) next.set('mapUnits', '0');
@@ -48,11 +47,12 @@ function resolveMapReturnPath(params, simulationId) {
   const prefix = `/simulations/${simulationId}/map?`;
   if (!from?.startsWith(prefix)) return null;
   const source = new URLSearchParams(from.slice(prefix.length));
-  return readMapContext(source).selection ? mapReturnHref(simulationId, source) : null;
+  const context = readMapContext(source);
+  return context.selection || context.camera ? mapReturnHref(simulationId, source) : null;
 }
 
 function restoreMapSelection(selection, scene, showCities) {
-  if (!selection) return null;
+  if (!selection || selection.kind === 'unit') return null;
   if (selection.kind === 'city') {
     if (!showCities) return null;
     const city = scene.cities.find((entry) => String(entry.id) === selection.id);

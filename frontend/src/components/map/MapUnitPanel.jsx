@@ -1,10 +1,9 @@
-import { Link } from 'react-router-dom';
 import { ORDER_LABELS } from '../../../../shared/movement/index.js';
 import { resolveUnitTypeLabel } from '../../../../shared/weapons/unitFormationPolicy.js';
 import { describeSymbol } from '../../utils/unitSymbolUi';
 import { describeResponsibilityZone } from '../../utils/mapResponsibilityZoneUi';
 import UnitSymbol from '../units/UnitSymbol';
-import { GameButton } from '../ui';
+import MapDetailLink from './MapDetailLink';
 import MapDetailPanel from './MapDetailPanel';
 import MapUnitDeployment from './MapUnitDeployment';
 
@@ -64,7 +63,7 @@ function resolveStructurePath(simulationId, node, commandable) {
   return `/simulations/${simulationId}/armies/${node.armyId}?view=structure&node=${node.id}`;
 }
 
-function MapUnitPanel({ units, zone = null, simulationId = null, onClose }) {
+function MapUnitPanel({ units, zone = null, simulationId = null, onClose, resolveReturnTo, onStartOrder, onCancelPending }) {
   const { selectedNodes, commandable, pending } = units;
   if (!selectedNodes.length) return null;
   const node = selectedNodes[0];
@@ -97,9 +96,9 @@ function MapUnitPanel({ units, zone = null, simulationId = null, onClose }) {
       )}
       {zone ? <p className="muted-text map-unit-zone" role="status">{describeResponsibilityZone(zone)}</p> : null}
       {structurePath ? (
-        <GameButton className="map-unit-structure-link" to={structurePath} title="Otvori ovu jedinicu na stranici vojske, kartica Raspored">
+        <MapDetailLink className="map-unit-structure-link" to={structurePath} resolveReturnTo={resolveReturnTo} title="Otvori ovu jedinicu na stranici vojske, kartica Raspored">
           Otvori u rasporedu vojske
-        </GameButton>
+        </MapDetailLink>
       ) : null}
       {node.zone === 'formation' ? (
         <p className="muted-text">
@@ -117,7 +116,7 @@ function MapUnitPanel({ units, zone = null, simulationId = null, onClose }) {
         <div className="map-unit-orders">
           {orders.map((type) => (
             <button key={type} type="button" className={pending?.type === type ? 'active' : ''}
-              aria-pressed={pending?.type === type} disabled={units.isBusy} onClick={() => units.startOrder(type)} title={hintOf(type)}>
+              aria-pressed={pending?.type === type} disabled={units.isBusy} onClick={(event) => { onStartOrder?.(event.currentTarget); units.startOrder(type); }} title={hintOf(type)}>
               {labelOf(type)}
             </button>
           ))}
@@ -125,7 +124,7 @@ function MapUnitPanel({ units, zone = null, simulationId = null, onClose }) {
             <button type="button" disabled={units.isBusy} onClick={units.cancelOrders}
               title="Otkaži naređenje: jedinica staje i ostaje bez naređenja.">Otkaži naređenje</button>
           )}
-          {pending ? <button type="button" onClick={units.cancelPending} title="Prekini izbor cilja; naređenje se ne daje.">Odustani od cilja</button> : null}
+          {pending ? <button type="button" onClick={onCancelPending ?? units.cancelPending} title="Prekini izbor cilja; naređenje se ne daje.">Odustani od cilja</button> : null}
         </div>
       ) : commandable.length === 0 && !node.deployment ? <p className="muted-text">Tuđa jedinica: naređenja daje njen vlasnik.</p> : null}
       {isGroup || !simulationId ? null : (

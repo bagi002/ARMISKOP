@@ -4220,4 +4220,12 @@ CabinetDesk635 --> Government624 : postojeći zapis, akcije i prava
 CabinetDesk635 --> MinistryDesk635 : izabrani resor
 CabinetDesk635 --> DefenseDesk633 : Odbrana i povratak
 
+' REQ-SW-1301: radna mapa Komandnog stola (#636)
+component "Radna mapa
+(komande, legenda i jedan inspektor)" as MapDesk636
+component "Postojeći CanvasMapFrame
+(vidljivost, kamera i odabir)" as MapCanvas636
+MapDesk636 --> MapCanvas636 : sloj, vidljivi predmet i fokus
+MapDesk636 --> StateSection621 : dosije i povratna adresa
+
 @enduml
