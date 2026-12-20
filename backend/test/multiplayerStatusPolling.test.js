@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { React, loadFrontendModule, mount } from './frontendDomHarness.js';
+import { React, assertSameNode, loadFrontendModule, mount } from './frontendDomHarness.js';
 
 // REQ-SW-1209 (Issue #582): stanje i vlasništvo partije pod sporom ili prekinutom vezom.
 const load = (name) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${name}`, import.meta.url)));
@@ -133,9 +133,9 @@ test('status obrade osvježava fazu u istom ekranu i uklanja ga kada se potez ob
     view.multiplayer.setStatus(status(3, { processing: true, processingPhase: 'chronicle' }));
   });
   assert.equal(document.body.querySelectorAll('.gs-turn-processing').length, 1);
-  assert.equal(document.body.querySelector('.gs-turn-processing'), processing);
+  assertSameNode(document.body.querySelector('.gs-turn-processing'), processing);
   assert.equal(processing.querySelector('[aria-current="step"]').textContent, 'Hronika');
 
   await React.act(async () => view.multiplayer.setStatus(status(4)));
-  assert.equal(document.body.querySelector('.gs-turn-processing'), null);
+  assertSameNode(document.body.querySelector('.gs-turn-processing'), null);
 });
