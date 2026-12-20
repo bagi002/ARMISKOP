@@ -70,7 +70,7 @@ function investCityUniversity(simulationId, cityId, universityId, payload) {
   });
 }
 
-// Konfederacija (payer=confederation) mijenja univerzitet članice, ali ne usmjerenje autonomnih univerziteta (REQ-SW-1321).
+// Konfederacija (payer=confederation) mijenja univerzitet članice, ali ne usmjerenje autonomnih univerziteta (REQ-SW-1322).
 async function assertConfederationMayFocus(simulationId, city, payload) {
   if (payload?.payer !== 'confederation') return;
   await resolveInvestmentPayer(simulationId, city, payload);

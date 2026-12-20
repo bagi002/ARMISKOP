@@ -1959,7 +1959,7 @@ component "Confederation View Context\n(linkovi gradova clanica ?payer=confedera
 component "Confederation Investment Payer\n(resolveInvestmentPayer, loadConfederationPayer)" as InvestmentPayer461
 component "Ministry Planner Input\n(gradovi clanica za ministre konfederacije)" as MinistryInput461
 ConfederationView461 --> InvestmentPayer461 : ulaganja u grad sa payer=confederation
-ConfederationView461 --> InvestmentPayer461 : izmjena univerziteta clanice (ime, usmjerenje osim autonomnih; REQ-SW-1321)
+ConfederationView461 --> InvestmentPayer461 : izmjena univerziteta clanice (ime, usmjerenje osim autonomnih; REQ-SW-1322)
 InvestmentPayer461 --> StateBudgetPots461 : debitStateBudget(konfederacija)
 MinistryInput461 --> StateBudgetPots461 : mandat ministra konfederacije
 component "State Budget Pots\n(kase konfederacije)" as StateBudgetPots461
@@ -4121,6 +4121,12 @@ UiEvidence641 ..> DeskModules625 : izdanje za povratak izostavlja pogođeni modu
 component "Izvještaj raspuštanja\nGameModal / DissolutionRoundReport" as DissolutionReport627
 DissolutionUi945 --> DissolutionReport627 : puni uslovi i prethodne ponude
 DeskState625 --> DissolutionUi945 : sažetak uz registar
+
+component "Odnosi / registar i zahtjevi članica (#786)" as ConfederationRelations786
+component "Ekonomija / doprinosi, pravila i preporuke (#786)" as ConfederationEconomy786
+ConfederationRelations786 --> ObligationsUi646 : postojeći stav i važeća prava
+ConfederationRelations786 --> ConfederationEconomy786 : izabrana članica
+ConfederationEconomy786 --> ConfRulesUi611 : postojeća pravila
 
 ' REQ-SW-1288: vidljiva navigacija radnog prostora (#626)
 component "Stalna traka Odnosa / GameTabs" as RelationsTabs626

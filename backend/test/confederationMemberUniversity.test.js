@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { ENGINEER_SKILL_KEYS } from '../../shared/education/index.js';
 
-// Issue #788 (REQ-SW-1321): igrač koji vodi KF upravlja univerzitetima u gradu članice (payer=confederation),
+// Issue #788 (REQ-SW-1322): igrač koji vodi KF upravlja univerzitetima u gradu članice (payer=confederation),
 // osim usmjerenja autonomnih univerziteta.
 process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'armiskop-kf-university-')), 'kf.sqlite');
 

@@ -25,7 +25,7 @@ function RelationsPanel({ panel, simulationId, stateId, record, names, cityNames
         membership={record.confederationMembership} members={record.confederationMembers} desk={desk} canAct={canAct} onChanged={onChanged} />
     );
   }
-  if (panel === 'confederation') return <ConfederationOverviewPanel simulationId={simulationId} stateId={stateId} record={record.confederationMembers} desk={desk} />;
+  if (panel === 'confederation') return <ConfederationOverviewPanel simulationId={simulationId} stateId={stateId} record={record.confederationMembers} desk={desk} canAct={canAct} />;
   if (panel === 'embassies') {
     return <RelationsEmbassies simulationId={simulationId} stateId={stateId} record={record} desk={desk} access={access} canAct={canAct} onChanged={onChanged} />;
   }

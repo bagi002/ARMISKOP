@@ -68,6 +68,12 @@ async function saveMandateSettings(simulationId, stateId, post, settings) {
   });
 }
 
+function fetchStatePendingDecisions(simulationId, stateId, { signal } = {}) {
+  return requestWarApi(`${governmentPath(simulationId, stateId)}/pending-decisions`, {
+    signal, fallbackMessage: 'Zahtjevi članica trenutno nisu dostupni.'
+  });
+}
+
 async function answerPendingDecision(simulationId, stateId, decisionId, answer, extras = {}) {
   return requestWarApi(`${governmentPath(simulationId, stateId)}/pending-decisions/${decisionId}/${answer}`, {
     method: 'POST',
@@ -105,6 +111,7 @@ export {
   answerPendingDecision,
   deferPendingDecision,
   fetchOpenPendingDecisions,
+  fetchStatePendingDecisions,
   appointGovernmentMember,
   dismissGovernmentMember,
   fetchMandate,

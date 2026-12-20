@@ -19148,6 +19148,19 @@
     karticu. GM i UN zadržavaju dosadašnju karticu Vojska.
 
 - id: REQ-SW-1321
+  name: Zahtjevi članica i finansije konfederacije na Komandnom stolu
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #786. Odnosi → Članice prikazuju registar, važeća prava, odnos i rok zahtjeva izabrane članice.
+    Vlasnik konfederacije vidi zahtjeve koji čekaju odgovor, upoređuje tražene i važeće uslove te koristi
+    postojeće prihvatanje, odbijanje i protivponudu doprinosa (REQ-SW-614). Posljednji zabilježeni ishod
+    ostaje u dosijeu. Odgovor osvježava depeše i podatke o članici. Posmatrači imaju samo javni pregled.
+    Ekonomija → Konfederacija razdvaja doprinose, pravila republika i budžetske preporuke. Prikazuje
+    važeće iznose i iznos nacrta, uključujući nulu. Direktne veze između ekrana zadržavaju članicu.
+    Obračun, ovlašćenja, API i politika ustupaka ostaju postojeći.
+
+- id: REQ-SW-1322
   name: Konfederacija upravlja univerzitetima u gradu članice
   status: In Review
   refines: REQ-011

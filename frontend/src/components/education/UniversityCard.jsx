@@ -33,7 +33,7 @@ function RecentGraduates({ simulationId, graduates }) {
 }
 
 // Detalj univerziteta na kartici "Univerziteti" stranice grada.
-// managedByConfederation: grad članice otvoren kao grad konfederacije koju igrač vodi (REQ-SW-1321).
+// managedByConfederation: grad članice otvoren kao grad konfederacije koju igrač vodi (REQ-SW-1322).
 function UniversityCard({ simulationId, university, otherNames, costs, stateBudget, busyAction, onInvest, onUpdate, stateId, focusLocked = false, guidance = null, managedByConfederation = false }) {
   const { ownsState } = useMultiplayer();
   const canEdit = managedByConfederation || (ownsState ? ownsState(Number(stateId ?? university.stateId)) : true);

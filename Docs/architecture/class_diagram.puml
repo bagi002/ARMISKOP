@@ -3379,6 +3379,13 @@ class ConfederationStanceRead673 <<service>> {
 MemberConfederationPanel673 ..> ConfederationMembersStanceCard673
 MemberConfederationPanel673 ..> MemberStanceGauges673
 ConfederationOverviewPanel673 ..> ConfederationMembersStanceCard673
+class ConfederationMembersDesk786 <<React>>
+class ConfederationDemand786 <<React>>
+class ConfederationEconomyDesk786 <<React>>
+ConfederationOverviewPanel673 --> ConfederationMembersDesk786
+ConfederationMembersDesk786 --> ConfederationDemand786 : važeći uslovi, zahtjev, ishod
+ConfederationEconomyDesk786 --> ConfederationContributionsCard533
+ConfederationEconomyDesk786 --> ConfederationRulesCard611
 ConfederationMembersStanceCard673 ..> MemberStanceGauges673
 ConfederationStanceRead673 ..> MemberLeveragePolicy671
 ConfederationStanceRead673 ..> MemberStanceScheduleRepository670
@@ -9342,7 +9349,7 @@ class ConfederationViewContext461 <<component>> {
   +useCityLink() : cityHref, canOpenCity
 }
 class AccessGuards461 <<service>> {
-  +paramCityOrPayer : i PATCH /cities/:cityId/universities/:universityId (REQ-SW-1321)
+  +paramCityOrPayer : i PATCH /cities/:cityId/universities/:universityId (REQ-SW-1322)
   +paramCityOrConfederation
 }
 ConfederationInvestmentPayer461 ..> ConfederationMembershipRepository461
