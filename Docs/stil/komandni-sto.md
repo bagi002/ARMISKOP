@@ -186,6 +186,13 @@ Glavna karta koristi cijelo radno platno. Sloj i Prikaz su u sažetoj gornjoj tr
 uz lijevu ivicu, a zum i dubina odabira su stalne komande. Desni inspektor ima jedan predmet i glavnu radnju.
 Pri otvaranju i zatvaranju platno zadržava istu kameru i dimenzije. Iz dosijea se vraća isti vidljivi predmet.
 
+### Vojske
+
+Registar vojski ima stalni opseg, pretragu i panel izabranog reda s pravom pristupa. U detalju vojske
+pripadnost i stanje su uz ime. Nad rasporedom i inventarom stoji putanja do izabrane jedinice.
+Dijagram i detalj imaju vlastito pomjeranje. Prošireni dijagram privremeno oslobađa prostor sa strane.
+U niskom prozoru raspored zadržava radnu visinu, a pomjera se unutar sadržaja kartice.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).

@@ -7195,4 +7195,21 @@ Dossier636 -> Map636 : provjerena povratna adresa
 Player636 -> Map636 : Escape
 Map636 --> Player636 : zatvara najviši sloj i vraća fokus
 
+newpage Registar i detalj vojske (#637, REQ-SW-1302)
+actor "Igrač" as Player637
+participant "Registar vojski" as Registry637
+participant "Detalj vojske" as Army637
+Player637 -> Registry637 : filtrira i bira red
+Registry637 --> Player637 : trenutno stanje i dostupna radnja
+alt vlastita vojska ili GM
+  Player637 -> Registry637 : otvara detalj
+  Registry637 -> Army637 : vojska i povratni kontekst registra
+  Player637 -> Army637 : Raspored → Naoružanje
+  Army637 --> Player637 : isti važeći čvor i njegov inventar
+  Player637 -> Army637 : nazad u registar
+  Army637 -> Registry637 : opseg, filter, sortiranje i selekcija
+else tuđa vidljiva vojska
+  Registry637 --> Player637 : samo pregled reda
+end
+
 @enduml

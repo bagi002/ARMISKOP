@@ -17591,7 +17591,7 @@
     izabranog čvora kao glavni panel. Nabavke: glavni panel, filter Aktivne / Završene i otkazane kao GameTabs sa
     brojem, učitavanje i greška ugovora kroz ViewState sa ponovnim pokušajem. Učitavanje i greška stranice vojske
     imaju "Pokušaj ponovo". Tekst prerađenih ekrana ima dijakritike. Rute, prečice, data-tour cilj page-armies i
-    ovlašćenja SP/MP/GM se ne mijenjaju; mehanike vojske se ne mijenjaju.
+    ovlašćenja SP/MP/GM se ne mijenjaju; mehanike vojske se ne mijenjaju. Komandni sto koristi registar i detalj po REQ-SW-1302.
 
 - id: REQ-SW-958
   name: Ratovi, bitke i ponude mira u varijanti Štab
@@ -18832,3 +18832,17 @@
     kameru. Nepostojeći ili skriveni predmet ne prikazuje se nakon povratka. Esc zatvara najviši otvoreni sloj
     po REQ-SW-955 i vraća fokus na njegov otvarač ili vidljivu komandu mape. Prikaz čuva model mape, osnovnu
     geometriju, maglu rata, prava i postojeće prečice. Prekidač na /dev/ui omogućava poređenje s prethodnim prikazom.
+
+- id: REQ-SW-1302
+  name: Registar i detalj vojske na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #637. Registar razlikuje opseg Moje i Sve, izabranu vojsku, stanje sastava i pravo pristupa.
+    Tuđa vojska je samo za pregled u SP-u i običnom MP-u; vojske tuđih vlada u egzilu ne pojavljuju se
+    u tim režimima kao ni same tuđe vlade u egzilu (Issue #621). Vlasnik i GM zadržavaju postojeći
+    opseg rada. Filter, sortiranje i izbor registra ostaju u adresi i vraćaju se po povratku.
+    Detalj otvorive vojske pokazuje pripadnost, stanje, postojeće radnje i razlog kada radnja ili odabrani
+    čvor nije dostupan. Raspored i inventar dijele putanju izabrane jedinice, a prikaz se može proširiti
+    za širok dijagram. Važeći čvor, filter inventara i put povratka ostaju pri prelasku kartica.
+    Stari URL-ovi, odabir s mape, dozvole i radnje zadržavaju ponašanje po REQ-SW-493 i REQ-SW-957.

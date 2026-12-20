@@ -17,7 +17,7 @@ import { DEFAULT_STATE_COLOR } from '../../utils/stateOverviewUi';
 // Zaglavlje vojske u varijanti Štab (REQ-SW-482, REQ-SW-588, REQ-SW-957): putanja "Moje vojske › ime", ime sa
 // promjenom (REQ-SW-460), država vlasnik, stanje bitke, popunjenost i bazni grad, povratak na mapu (?from=, #456),
 // glavna radnja "Naruči naoružanje" i sažeti pokazatelji vojske. Partija, datum i budžet države su u HUD-u.
-function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter, onOpenAddWeapon }) {
+function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter, onOpenAddWeapon, compact }) {
   const [searchParams] = useSearchParams();
   const { usesSeats, ownsState } = useMultiplayer();
   const [name, setName] = useState(army.name);
@@ -26,6 +26,17 @@ function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter
   const formation = buildNodeFormation(commandCenter?.index, commandCenter?.rootNode);
   const battles = resolveArmyEngagements(army.groups);
   const facts = buildArmyHeaderTiles(army, { holdingCount, unitCount });
+
+  const factList = (
+    <dl className="army-head-facts">
+      {facts.map((fact) => (
+        <div key={fact.key} className={fact.tone === 'red' ? 'is-negative' : undefined}>
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}{fact.hint ? <small>{fact.hint}</small> : null}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 
   return (
     <header className="army-head" style={{ '--army-state-color': army.stateColor || DEFAULT_STATE_COLOR }}>
@@ -54,14 +65,7 @@ function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter
           <GameButton variant="primary" onClick={onOpenAddWeapon}>Naruči naoružanje</GameButton>
         </div>
       </div>
-      <dl className="army-head-facts">
-        {facts.map((fact) => (
-          <div key={fact.key} className={fact.tone === 'red' ? 'is-negative' : undefined}>
-            <dt>{fact.label}</dt>
-            <dd>{fact.value}{fact.hint ? <small>{fact.hint}</small> : null}</dd>
-          </div>
-        ))}
-      </dl>
+      {compact ? <details className="ks-army-facts"><summary>Pokazatelji vojske</summary>{factList}</details> : factList}
     </header>
   );
 }
