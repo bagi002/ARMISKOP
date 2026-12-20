@@ -19261,3 +19261,12 @@
     cijeli broj ostaje za vrijednosti od 10 naviše. Isto važi za borbene poene puške u Nabavci.
     Puška ne smije izgledati kao da vrijedi nula poena.
 
+- id: REQ-SW-1329
+  name: Poeni po jedinici u sažetoj tabeli naoružanja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #810. Na Komandnom stolu, kartica Naoružanje, sažeta tabela tipova pokazuje kolonu
+    "Poeni / kom" i bez uključivanja "Tehnički podaci". ATK, DEF i zdravlje ostaju u punom
+    prikazu. Ukupni poeni tipa ostaju vidljivi.
+

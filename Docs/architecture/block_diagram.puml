@@ -45,7 +45,7 @@ node "Frontend (React SPA)" as Frontend {
   component "Army Org Chart Node\n(kartica cvora: naziv, tip, metrike + po kategorijama na hover 'ima / planirano' i poeni\n(planirano = ima + nepredate serije otvorenih ugovora) + drag izvor/drop meta + sazimanje podredjenih)" as ArmyOrgChartNode
   component "Army Node Detail Panel\n(naoruzanje izabranog cvora: sazeto zaglavlje + pretraga + tabela jedne kategorije + bocni panel)" as ArmyNodeDetailPanel
   component "Army Node Header\n(breadcrumb + naslov sa akcijama (Izmeni, + Podgrupa, Jos, Naruci) + cinjenice u jednoj liniji\n+ traka formacije + plocice kategorija; REQ-SW-483)" as ArmyNodeHeader483
-  component "Army Weapon Stack Table\n(sortabilna tabela tipova naoruzanja sa sticky zaglavljem i desno poravnatim brojcanim kolonama)" as ArmyWeaponStackTable
+  component "Army Weapon Stack Table\n(sortabilna tabela tipova naoruzanja sa sticky zaglavljem i desno poravnatim brojcanim kolonama;\nsazeti prikaz pokazuje Poeni / kom, REQ-SW-1329)" as ArmyWeaponStackTable
   component "Army Weapon Stack Columns\n(DataTable kolone: naziv + MOD + lokacija + kolicina + ATK/DEF/HELTH + poeni + godina + stanje;\nklik otvara bocni panel, Prebaci / U Rezervu, prevlacenje; REQ-SW-484, REQ-SW-620;\nmale poene i karakteristike sa decimalama, REQ-SW-1328)" as ArmyWeaponStackRow
   component "Army Action Menu\n(meni Jos: ikonica, naslov, opis ili razlog zabrane)" as ArmyActionMenu270
   component "Army View Nav + Pregled / Raspored / Naoruzanje / Nabavke\n(?view=, ?cat=; REQ-SW-271)" as ArmyViews271

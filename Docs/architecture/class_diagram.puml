@@ -14806,7 +14806,7 @@ class ArmyInventoryFilters794 <<React>> {
 }
 ArmyOverviewView271 --> ArmyOverviewDesk794 : Komandni sto
 ArmyNodeDetailPanel --> ArmyInventoryFilters794 : Komandni sto
-ArmyNodeDetailPanel --> ArmyWeaponStackTable : sažete ili pune kolone
+ArmyNodeDetailPanel --> ArmyWeaponStackTable : sažete kolone uključuju Poeni / kom (REQ-SW-1329)
 ArmyWeaponStackTable --> ProcurementUi : formatWeaponStat, poeni puške sa decimalama (REQ-SW-1328)
 
 class WarRegistryDesk642 <<React>>
