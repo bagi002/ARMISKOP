@@ -17558,7 +17558,8 @@
     ekrana. Bedž Pregleda broji odluke, predloge, ponude i ponude mira iz command-summary (stateCommandUi).
     Greška prvog učitavanja države ima "Pokušaj ponovo" i povratak na mapu ili spisak država; greška obračuna i
     odluka je red u svom panelu. Tuđa država u SP/MP zadržava diplomatski prikaz (REQ-SW-615). Ovlašćenja SP/MP/GM
-    i sadržaj ostalih sekcija se ne mijenjaju. Boje samo kroz --ui-* tokene i boju države iz podataka.
+    i sadržaj ostalih sekcija se ne mijenjaju. Boje samo kroz --ui-* tokene i boju države iz podataka. U novom
+    prikazu Pregled i Teritorija prate REQ-SW-1295, uz postojeći prikaz dostupan preko /dev/ui.
 
 - id: REQ-SW-957
   name: Spisak i detalj vojske u varijanti Štab
@@ -18085,8 +18086,6 @@
     simulation_state_turn_stats prije poteza u toku), pa se godina prikazuje tek kada se njen posljednji
     potez obračuna i simulacija pređe u sljedeću godinu. U prvoj godini partije pregleda nema
     (hasData = false) i prikazuje se prazno stanje sa objašnjenjem.
-    Zamijenjeno REQ-SW-1294: izdvajanja su pokazatelji grupe Vojska u statistici država, sa istorijom. Umjesto
-    kalendarske godine svaki zatvoreni potez nosi zbir svojih posljednjih 12 mjeseci.
 
 - id: REQ-SW-1101
   name: Izdvajanja za vojsku — iznos i procenat BDP-a
@@ -18110,8 +18109,6 @@
     isPartial }] }. Zbir računa čist model militarySpendingYearModel (buildMilitarySpendingYear), vojne
     rashode po državi i potezu čita simulationMilitarySpendingRepository, a spaja ih
     militarySpendingStatisticsService; nova tabela nije potrebna.
-    Zamijenjeno REQ-SW-1294: izdvajanja su pokazatelji grupe Vojska u statistici država, sa istorijom. Polje
-    militarySpending više ne postoji; vrijednosti su u tačkama serije države.
 
 - id: REQ-SW-1103
   name: Izdvajanja za vojsku — panel u Pregledu statistike (Atlas)
@@ -18124,8 +18121,6 @@
     podrazumijevano sortiranje po % BDP-a opadajuće, sortiranje klikom na zaglavlje. Panel ne zavisi od
     izabranog perioda. Napomena objašnjava šta ulazi u vojne rashode i BDP, a zvjezdica označava
     nepotpunu evidenciju; koriste se isključivo --ui-* tokeni.
-    Zamijenjeno REQ-SW-1294: izdvajanja su pokazatelji grupe Vojska u statistici država, sa istorijom. Panel
-    StatisticsMilitarySpendingPanel je uklonjen sa Pregleda.
 
 - id: REQ-SW-1104
   name: Izdvajanja za vojsku — format iznosa
@@ -18523,8 +18518,6 @@
     Vojske, pa se pregled nalazi bez skrolovanja ispod rang liste. Period se
     na toj kartici ne prikazuje, jer pregled ne zavisi od izabranog perioda.
     Na Pregledu isti panel ostaje, odmah ispod "Ko vodi".
-    Zamijenjeno REQ-SW-1294: izdvajanja su pokazatelji grupe Vojska u statistici država, sa istorijom. Kartica
-    Izdvajanja je uklonjena; ?tab=military otvara karticu Države sa udjelom u BDP-u.
 
 - id: REQ-SW-1283
   name: Pravila stila Komandni sto i postepeni prelazak ekrana
@@ -18668,8 +18661,8 @@
     Moji/Svi, odnosno Moje/Sve, je jasan opseg u registrima gradova, vojski i ratova i ostaje u adresi.
     Posmatrač dobija poruku na odredištu Država i puni registar na odredištu Vojska. Sačuvani GM zadržava
     alate punog profila. Stalni HUD zadržava položaj kontrola, a druga traka se prikazuje ispod njih.
-    Postojeći prikazi zadržavaju svoj stil sadržaja i dijaloga. Povratak u registar čuva opseg i tab iz adrese. Stari URL-ovi, prečice 1–9 i M, ciljevi tutorijala i povratak iz podstranica
-    i dalje rade. Mapa starih stavki: Središte i Mapa ostaju ulazi; Moja država je Država → Pregled;
+    Pregled i Teritorija prelaze po REQ-SW-1295. Ostali prikazi prelaze po svojim zahtjevima. Povratak u registar
+    čuva opseg i tab iz adrese. Stari URL-ovi, prečice 1–9 i M, ciljevi tutorijala i povratak iz podstranica i dalje rade. Mapa starih stavki: Središte i Mapa ostaju ulazi; Moja država je Država → Pregled;
     Moji gradovi i Gradovi svoje države su Država → Teritorija, a javni spisak je Svijet → Gradovi;
     Univerziteti i Inženjeri su u Svijetu; Moje vojske, Ratovi i Vojni market su u Vojsci; Odbrana je
     Ministarstvo odbrane izabrane države; Države, Diplomatija, UN, Statistika i Hronika su u Svijetu;
@@ -18708,3 +18701,22 @@
     posebno polje militarySpending se ne vraća. Pokazatelji ulaze u "Ko vodi", rang listu Pregleda i
     grafikon Države kao ostali; magla i skrivene vlade u egzilu važe kao za ostatak statistike. Stara
     adresa ?tab=military otvara karticu Države sa udjelom u BDP-u i zadržava period.
+
+- id: REQ-SW-1295
+  name: Pregled i Teritorija izabrane države na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #653. U SP-u i običnom MP-u zaglavlje prikazuje izabranu državu, njenu boju, status i vezu do postojećih
+    pokazatelja i radnji. Pregled uz mapu i trendove nudi ulaz u gradove, stanovništvo i obrazovanje. Prva kartica
+    prikazuje odluke i upozorenja, a susjedne kartice obračun te ratove i odnose. Zbirne odluke igrača sa više država
+    imaju označen opseg. Ovo ne mijenja odredišta Ekonomija, Vlada, Odnosi i Odbrana iz REQ-SW-1292.
+    Teritorija prikazuje registar gradova ili fabrika i ploču pokazatelja i dostupnih odluka. Otvaranje vodi u tačan
+    dosije, uključujući način plaćanja konfederacije kad je primjenjiv. Povratak čuva državu, vrstu registra,
+    pretragu, filter i sortiranje kad su primjenjivi, ističe vraćenu stavku i vraća fokus ako je još u registru.
+    Promjena države zadržava otvoreni prikaz kad je dostupan, a podatke i izbore pojedinačnih stavki uzima iz
+    nove države. Stari URL-ovi Gradovi, Fabrike, Narod, Obrazovanje i Upravljanje zadržavaju odgovarajuće sadržaje.
+    Tuđa država u SP-u i MP-u vidi diplomatski pregled (REQ-SW-615), a članica na stranici konfederacije ima
+    pregled po REQ-SW-651. Država u egzilu ima vidljiv put u Ustanak. Prava, postojeći API i obračuni se ne mijenjaju.
+    Prikaz radi na 1920 × 1080 pri 100% i 1366 × 768 sa pomjeranjem unutar registra ili ploče. Razvojni prekidač
+    na /dev/ui vraća postojeći prikaz; sačuvani GM zadržava postojeće odredište i alate.

@@ -14550,4 +14550,18 @@ HeadquartersDecisionQueue630 --> HeadquartersReturnUi630 : ključ stavke
 HeadquartersDesk630 --> HeadquartersDecisionUi630 : red po roku
 HeadquartersDecisionUi630 --> HeadquartersReturnUi630 : povratna adresa
 
+' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
+class StateDeskBar653 <<React>>
+class StateOverviewDesk653 <<React>>
+class StateTerritoryDesk653 <<React>>
+class StateDeskUi653 <<module>> {
+  +stateDeskSwitchPath(path, tab)
+  +stateTerritoryReturnPath(path, params, tab, selection)
+  +resolveStateDeskBackLink(params, simulationId, allowedStateIds, cityId)
+}
+StateDeskBar653 --> StateCommandHeader621 : pokazatelji i postojeće radnje
+StateSectionView621 --> StateOverviewDesk653 : Pregled
+StateSectionView621 --> StateTerritoryDesk653 : Gradovi / Fabrike
+StateTerritoryDesk653 --> StateDeskUi653 : adresa registra i dosijea
+
 @enduml

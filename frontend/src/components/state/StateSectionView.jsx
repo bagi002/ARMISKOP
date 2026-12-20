@@ -12,6 +12,7 @@ import StateEconomyTab from './StateEconomyTab';
 import StateManageTab from './StateManageTab';
 import StateOverviewTab from './StateOverviewTab';
 import StatePeopleTab from './StatePeopleTab';
+import StateTerritoryDesk from './StateTerritoryDesk';
 
 const SECTION_DESCRIPTIONS = Object.freeze({
   uprising: 'Država nema teritoriju; gerila se sprema, a ustankom vraća gradove.',
@@ -26,7 +27,7 @@ const SECTION_DESCRIPTIONS = Object.freeze({
 });
 
 function renderContent(sectionKey, props) {
-  const { simulationId, stateId, record, finances, statistics, summary, summaryError, isMine, manage } = props;
+  const { simulationId, stateId, record, finances, statistics, summary, summaryError, summaryLoading, isMine, manage, stateDesk } = props;
   const { state, armies, armyCategories, armyPoints, armySoldiers, armyFormationSoldiers } = record;
   const showMembers = state.isConfederation;
   switch (sectionKey) {
@@ -62,7 +63,7 @@ function renderContent(sectionKey, props) {
     default:
       return (
         <StateOverviewTab simulationId={simulationId} record={record} finances={finances} statistics={statistics}
-          summary={summary} summaryError={summaryError} isMine={isMine} onOpenSection={props.onOpenSection} />
+          desk={stateDesk} summary={summary} summaryError={summaryError} summaryLoading={summaryLoading} isMine={isMine} onOpenSection={props.onOpenSection} />
       );
   }
 }
@@ -70,16 +71,20 @@ function renderContent(sectionKey, props) {
 // Sadržaj izabrane sekcije u zajedničkom okviru (REQ-SW-621, REQ-SW-956): opis ili upozorenje sekcije; Pregled ga
 // nema, jer odmah počinje listom odluka. Naslov sekcije je aktivna stavka navigacije, pa je h2 samo za čitač ekrana.
 // U Komandnom stolu (`desk`) opis ne zauzima prostor, a upozorenje sekcije ostaje (REQ-SW-1285).
-function StateSectionView({ section, desk = false, ...props }) {
+function StateSectionView({ section, desk = false, stateDesk = false, ...props }) {
+  const territory = stateDesk && ['cities', 'factories'].includes(section.key);
   return (
     <section className="sc-section" aria-labelledby={`sc-section-${section.key}`}>
       <div className="sc-section-head">
         <h2 id={`sc-section-${section.key}`} className="visually-hidden">{section.label}</h2>
-        {section.key === 'overview' || (desk && !section.alert) ? null : (
+        {stateDesk || section.key === 'overview' || (desk && !section.alert) ? null : (
           <p className={section.alert ? 'is-alert' : undefined}>{section.alert ? `! ${section.alert}` : SECTION_DESCRIPTIONS[section.key]}</p>
         )}
       </div>
-      {renderContent(section.key, props)}
+      {territory ? <StateTerritoryDesk {...props} activeKey={section.key} />
+        : stateDesk && section.key !== 'overview'
+          ? <div className="ks-plate ks-state-report ks-scroll">{renderContent(section.key, props)}</div>
+          : renderContent(section.key, { ...props, stateDesk })}
     </section>
   );
 }

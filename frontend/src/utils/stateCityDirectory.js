@@ -24,13 +24,13 @@ function withIncome(city) {
 }
 
 // ?filter=&sort=&view=cards&city=<id> (podrazumevano kartice) (city = grad sa cije stranice se doslo, istaknut u listi).
-function readCityDirectory(searchParams) {
+function readCityDirectory(searchParams, defaultView = 'cards') {
   const filter = searchParams.get('filter') ?? '';
   const sort = searchParams.get('sort') ?? 'population';
   return {
     filter: CITY_FILTERS.some((option) => option.key === filter) ? filter : '',
     sort: CITY_SORTS[sort] ? sort : 'population',
-    view: searchParams.get('view') === 'table' ? 'table' : 'cards',
+    view: ['cards', 'table'].includes(searchParams.get('view')) ? searchParams.get('view') : defaultView,
     highlightId: searchParams.get('city') ?? ''
   };
 }

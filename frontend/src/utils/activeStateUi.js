@@ -1,4 +1,5 @@
 import { formatRoundedCurrency } from './displayNumber.js';
+import { stateDeskSwitchPath } from './stateDeskUi.js';
 
 // Izabrana drzava igraca koji vodi vise drzava (REQ-SW-953). Izbor je samo prikaz: bira se medju drzavama
 // iz vlasnistva, pa ovlascenja ostaju ista. Pamti se po partiji u ovom pregledacu.
@@ -41,7 +42,7 @@ function orderActiveFirst(ownedStates, activeState) {
 }
 
 // Polje drzave u HUD-u: ko vodi, koju drzavu, i izbor samo medju svojim drzavama.
-function buildStateSlot({ simulationId, multiplayer = {}, activeState = null, states = [] }) {
+function buildStateSlot({ simulationId, multiplayer = {}, activeState = null, states = [], stateTab }) {
   if (multiplayer.isLoading) return { kind: 'message', label: 'Država', value: 'Učitavanje…' };
   if (!multiplayer.usesSeats) return { kind: 'message', label: 'GM', value: 'Sve države' };
   const { player, autoSeat, ownedStates = [] } = multiplayer;
@@ -59,7 +60,7 @@ function buildStateSlot({ simulationId, multiplayer = {}, activeState = null, st
     options: ownedStates.map((state) => ({
       id: state.id,
       name: state.name,
-      to: `/simulations/${simulationId}/states/${state.id}`,
+      to: stateDeskSwitchPath(`/simulations/${simulationId}/states/${state.id}`, stateTab),
       budget: budgets.has(Number(state.id)) ? formatRoundedCurrency(budgets.get(Number(state.id))) : null,
       isActive: state.id === activeState.id
     }))

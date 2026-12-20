@@ -9,6 +9,7 @@ import { resolveSettlement } from '../../utils/stateEconomyViewUi';
 import { resolveStateColor } from '../../utils/stateOverviewUi';
 import { buildStateStanding } from '../../utils/stateStandingUi';
 import { buildStateTrends } from '../../utils/stateTrendsUi';
+import StateOverviewDesk from './StateOverviewDesk';
 import ConfederationTakeoverPanel from './ConfederationTakeoverPanel';
 import StateActionQueue from './overview/StateActionQueue';
 import StateSettlementCard from './overview/StateSettlementCard';
@@ -18,13 +19,14 @@ import StateTrendTiles from './overview/StateTrendTiles';
 
 // Pregled "Moje države" (REQ-SW-622, REQ-SW-956): odluke koje čekaju i upozorenja, novac ovog obračuna, sažetak
 // države (pet pokazatelja sa trendom), mini mapa teritorije i ratovi i odnosi; svaka cjelina vodi do svoje sekcije.
-function StateOverviewTab({ simulationId, record, finances, statistics, summary = null, summaryError = '', isMine = false, onOpenSection }) {
+function StateOverviewTab({ simulationId, record, finances, statistics, summary = null, summaryError = '', summaryLoading = false, isMine = false, onOpenSection, desk = false }) {
   const multiplayer = useMultiplayer();
   const navigate = useNavigate();
   const { state, education } = record;
   const overview = useStateOverviewData(simulationId, state.id, state.budget);
   const settlement = finances.record ? resolveSettlement(finances.record) : null;
-  const queue = buildCommandQueue({ summary: isMine ? summary : null, alerts: buildStateAlerts(state, education), settlement, simulationId });
+  const sharedSummary = desk && summary?.stateIds?.length > 1;
+  const queue = buildCommandQueue({ summary: isMine && !sharedSummary ? summary : null, alerts: buildStateAlerts(state, education), settlement, simulationId });
   const trends = useMemo(() => buildStateTrends({ statistics, record }), [statistics, record]);
   const isStandingMissing = overview.wars === null && overview.relations === null;
   const standing = useMemo(() => (overview.wars === undefined || overview.relations === undefined || isStandingMissing ? null : buildStateStanding({
@@ -42,15 +44,32 @@ function StateOverviewTab({ simulationId, record, finances, statistics, summary 
     if (result?.memberStateId) navigate(`/simulations/${simulationId}/states/${result.memberStateId}`);
   };
 
+  const takeoverRecord = summary?.confederationTakeover;
+  const hasScopedTakeover = takeoverRecord?.available && takeoverRecord.members?.length
+    && Number(takeoverRecord.confederationStateId) === Number(state.id);
+  const takeover = isMine && (!desk || hasScopedTakeover)
+    ? <ConfederationTakeoverPanel simulationId={simulationId} takeover={takeoverRecord} onDone={onTakeover} /> : null;
+  const queueProps = {
+    items: queue, onAction, error: isMine ? summaryError : '', homeTo: isMine ? `/simulations/${simulationId}` : null
+  };
+  const moneyProps = { finances, settlement, onOpenSection };
+  const standingProps = { standing, isLoading: !standing && (overview.wars === undefined || overview.relations === undefined), onOpenSection };
+  const territoryProps = { simulationId, mapRecord: overview.map, state, stateColor: resolveStateColor(state) };
+  if (desk) return <StateOverviewDesk
+    queueProps={{
+      ...queueProps, loading: isMine && summaryLoading,
+      playerItems: sharedSummary ? buildCommandQueue({ summary, simulationId }) : []
+    }}
+    takeover={takeover} moneyProps={moneyProps} standingProps={standingProps}
+    territoryProps={territoryProps} trends={trends} onOpenSection={onOpenSection} />;
+
   return (
     <div className="so-grid">
-      <StateActionQueue items={queue} onAction={onAction} error={isMine ? summaryError : ''} homeTo={isMine ? `/simulations/${simulationId}` : null}>
-        {isMine ? <ConfederationTakeoverPanel simulationId={simulationId} takeover={summary?.confederationTakeover} onDone={onTakeover} /> : null}
-      </StateActionQueue>
-      <StateSettlementCard finances={finances} settlement={settlement} onOpenSection={onOpenSection} />
+      <StateActionQueue {...queueProps}>{takeover}</StateActionQueue>
+      <StateSettlementCard {...moneyProps} />
       <StateTrendTiles trends={trends} onOpenSection={onOpenSection} />
-      <StateTerritoryCard simulationId={simulationId} mapRecord={overview.map} state={state} stateColor={resolveStateColor(state)} />
-      <StateStandingCard standing={standing} isLoading={!standing && (overview.wars === undefined || overview.relations === undefined)} onOpenSection={onOpenSection} />
+      <StateTerritoryCard {...territoryProps} />
+      <StateStandingCard {...standingProps} />
     </div>
   );
 }
