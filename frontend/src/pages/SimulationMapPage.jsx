@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import useUiModule from '../hooks/useUiModule';
+import { usePublishDeskShell } from '../hooks/useShellStyle';
+import { StyleScope } from '../components/komanda';
+import { withReturnPath } from '../utils/cityReturnPath';
 import { fetchSimulationMap } from '../api/simulationMapApi';
 import LegacyMapCreator from '../components/map/LegacyMapCreator';
 import SimulationMapView from '../components/map/SimulationMapView';
@@ -8,10 +12,11 @@ import { ErrorState, GameButton, GamePanel, LoadingState } from '../components/u
 // Mapa kao glavni ekran (REQ-SW-586, UI-05): zauzima cijeli prostor ljuske; ime partije je u HUD-u.
 // Klik na grad ili drzavu otvara desni detalj (stranica grada je dugme "Otvori grad"). Ucitavanje, greska i partija bez mape su
 // zasebna stanja sa ponovnim pokusajem i putem na Srediste (REQ-SW-955).
-function SimulationMapPage() {
-  const { simulationId } = useParams();
+function SimulationMapWorkspace({ simulationId }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const desk = useUiModule('map');
+  usePublishDeskShell(desk);
   const [record, setRecord] = useState(null);
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState('');
@@ -63,19 +68,24 @@ function SimulationMapPage() {
   }
 
   return (
-    <div className="map-screen" data-tour="page-map">
+    <StyleScope active={desk} className={`map-screen${desk ? ' ks-map-screen' : ''}`} data-tour="page-map">
       <SimulationMapView
         key={simulationId}
-        record={record}
-        onBattleSelect={(battle) => navigate(`/simulations/${simulationId}/wars/${battle.warId}/battles/${battle.id}`)}
+        record={record} desk={desk}
+        onBattleSelect={(battle, returnTo) => navigate(withReturnPath(`/simulations/${simulationId}/wars/${battle.warId}/battles/${battle.id}`, returnTo))}
         simulationId={Number(simulationId)}
         onUnitsChange={(units) => setRecord((current) => ({ ...current, units }))}
         onAirBasesChange={(airBases, fog) => setRecord((current) => ({ ...current, airBases, ...(fog !== undefined ? { fog } : {}) }))}
         focusUnitId={searchParams.get('unit')}
         onMobilized={() => fetchSimulationMap(simulationId).then(setRecord)}
       />
-    </div>
+    </StyleScope>
   );
+}
+
+function SimulationMapPage() {
+  const { simulationId } = useParams();
+  return <SimulationMapWorkspace key={simulationId} simulationId={simulationId} />;
 }
 
 export default SimulationMapPage;

@@ -58,7 +58,7 @@ test('detalj države je u Atlasu, a detalj vojne radnje u Štabu', () => {
 });
 
 test('pretraga privremeno pokriva trenutni detalj, a ne skida ga', () => {
-  const view = source('components/map/SimulationMapView.jsx');
+  const view = source('components/map/MapHudLayer.jsx');
   assert.match(view, /className="map-detail-current" hidden=\{finder\.isOpen\}/);
   assert.match(source('styles/simulation-map-hud.css'), /\.map-detail-current\[hidden\] \{ display: none; \}/);
 });

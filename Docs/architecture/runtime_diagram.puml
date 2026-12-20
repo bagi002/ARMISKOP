@@ -7181,4 +7181,18 @@ Player635 -> Cabinet635 : potvrdi imenovanje, odluku ili rekonstrukciju
 Cabinet635 -> Api635 : postojeća mutacija
 Cabinet635 --> Player635 : ishod u kontekstu istog resora
 
+newpage Radna mapa Komandnog stola (#636, REQ-SW-1301)
+actor "Igrač" as Player636
+participant "Radna mapa" as Map636
+participant "Platno i inspektor" as Canvas636
+participant "Postojeći dosije" as Dossier636
+Player636 -> Map636 : promijeni sloj ili izaberi predmet
+Map636 -> Canvas636 : ista kamera i jedan vidljiv predmet
+Player636 -> Map636 : otvori dosije
+Map636 -> Dossier636 : kontekst vidljivosti, selekcija i posljednja kamera
+Player636 -> Dossier636 : Nazad na mapu
+Dossier636 -> Map636 : provjerena povratna adresa
+Player636 -> Map636 : Escape
+Map636 --> Player636 : zatvara najviši sloj i vraća fokus
+
 @enduml

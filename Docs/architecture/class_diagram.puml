@@ -14658,4 +14658,16 @@ class CabinetMinistryDetails {
 CabinetDesk --> CabinetMinistryDetails
 CabinetDesk --> GovernmentCabinetUi624
 
+' REQ-SW-1301: radna mapa Komandnog stola (#636)
+class MapDeskToolbar {
+  +sloj i postavke prikaza
+  +otvori pretragu i legendu
+}
+class MapDeskFocus {
+  +otvarač izabranog sloja
+  +prikazani otvarač ili komanda
+}
+SimulationMapView --> MapDeskToolbar
+SimulationMapView --> MapDeskFocus
+
 @enduml

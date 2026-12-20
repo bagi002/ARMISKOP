@@ -1,10 +1,8 @@
-import { useEffect, useMemo, useReducer, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef } from 'react';
 import { useMultiplayer } from '../../context/MultiplayerContext';
-import { withReturnPath } from '../../utils/cityReturnPath';
 import { buildCityPanel, buildStatePanel } from '../../utils/mapScreenUi';
 import StateOwnerChip from '../StateOwnerChip';
-import { GameButton } from '../ui';
+import MapDetailLink from './MapDetailLink';
 import MapCityMobilizeActions from './MapCityMobilizeActions';
 import MapDetailPanel from './MapDetailPanel';
 
@@ -13,8 +11,6 @@ import MapDetailPanel from './MapDetailPanel';
 // pa se link osvjezava kad mis ili fokus dodju na dugme, a klik uvijek vodi sa trenutnom kamerom.
 function MapSelectionPanel({ selection, record, legend, simulationId, resolveReturnTo = () => null, focusRequest = 0, onClose, onMobilized = null }) {
   const panelRef = useRef(null);
-  const navigate = useNavigate();
-  const [, refreshLink] = useReducer((value) => value + 1, 0);
   const { ownsState, ownsCityState } = useMultiplayer();
   const panel = useMemo(() => {
     if (!selection) return null;
@@ -23,15 +19,6 @@ function MapSelectionPanel({ selection, record, legend, simulationId, resolveRet
   }, [selection, record, legend, ownsState, ownsCityState, simulationId]);
   useEffect(() => { if (focusRequest) panelRef.current?.focus(); }, [focusRequest, panel?.title]);
   if (!panel) return null;
-  const linkTo = () => withReturnPath(panel.to, resolveReturnTo());
-  const href = panel.to ? linkTo() : null;
-  const openWithCurrentCamera = (event) => {
-    const current = linkTo();
-    if (current === href) return;
-    event.preventDefault();
-    navigate(current);
-  };
-
   return (
     <MapDetailPanel
       panelRef={panelRef} className="map-selection-panel" label={panel.title} eyebrow={panel.eyebrow} onClose={onClose}
@@ -47,9 +34,9 @@ function MapSelectionPanel({ selection, record, legend, simulationId, resolveRet
         ))}
       </dl>
       {panel.to ? (
-        <GameButton variant="primary" size="small" to={href} onPointerEnter={refreshLink} onFocus={refreshLink} onClick={openWithCurrentCamera}>
+        <MapDetailLink variant="primary" size="small" to={panel.to} resolveReturnTo={resolveReturnTo}>
           {selection.kind === 'city' ? 'Otvori grad' : (panel.isOwned ? 'Otvori državu' : 'Diplomatski pregled')}
-        </GameButton>
+        </MapDetailLink>
       ) : (
         <p className="map-float-note">
           {selection.kind === 'city' ? 'Tuđa teritorija' : 'Tuđa država'}: detalje vodi njen vlasnik.

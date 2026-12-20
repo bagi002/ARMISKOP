@@ -1,3 +1,4 @@
+import MapDeskToolbar from './MapDeskToolbar';
 import { TOUR } from '../../tutorial/tutorialTargets';
 
 function ToolToggle({ isOn, onClick, title, children, ...rest }) {
@@ -11,7 +12,9 @@ function ToolToggle({ isOn, onClick, title, children, ...rest }) {
 // Traka alata mape (REQ-SW-586, REQ-SW-955): snalazenje, prikaz, slojevi i legenda su u Atlasu, a vojna grupa u Stabu.
 // Igrac (REQ-SW-616): "Moja država" centrira mapu na moju drzavu; oznaka magle rata kada je ukljucena (SP/MP).
 // REQ-SW-691 / REQ-SW-696: Nacionalnosti (tezinski etnicki sloj) i granice opstina.
-function MapToolbar({ record, view, cityCount, hasConfederations, onToggleUnits, airBaseBuilder, canBuildAirBase, fogLabel = null, onGoHome = null, finder = null }) {
+function MapToolbar({ desk, ...props }) {
+  if (desk) return <MapDeskToolbar {...props} />;
+  const { record, view, cityCount, hasConfederations, onToggleUnits, airBaseBuilder, canBuildAirBase, fogLabel, onGoHome, finder } = props;
   const modes = [
     ['states', 'Države'],
     ...(hasConfederations ? [['confederations', 'Konfederacije']] : []),
