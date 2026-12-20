@@ -9,20 +9,19 @@ import { useCityLink } from '../context/ConfederationViewContext';
 import { formatEur, formatInfrastructure, formatPercent, formatPopulation, resolveUnemploymentTone, statePath } from '../utils/cityEconomyUi';
 import { OCCUPATION_PENALTY_PERCENT, occupationBadgeLabel, occupationTitle } from '../utils/cityOccupationUi';
 import { CITY_TABLE_COLUMNS, resolveRowActivation, selectColumns } from '../utils/dossierUi';
-import { Chip, DataTable } from './ui';
+import { DataTable } from './ui';
 
 const CITY_DEFAULT_ORDER = { key: 'population', direction: 'desc' };
 const TONE_CLASS = { positive: 'is-positive', negative: 'is-negative' };
 
+// Pored imena je samo znak glavnog grada (REQ-SW-1316, Issue #750); okupacija je u koloni prihoda,
+// a fabrike koje padaju u koloni fabrika, uz objašnjenje na prelazu mišem.
 function CityName({ city, simulationId, canOpen, cityHref }) {
   const stop = (event) => event.stopPropagation();
   return (
     <span className="dossier-cell-name">
       <OwnedLink owned={canOpen} to={cityHref(simulationId, city.id, city.stateId)} onClick={stop}><span>{city.name}</span></OwnedLink>
-      {!canOpen ? <Chip>Samo pregled</Chip> : null}
-      {city.isCapital ? <Chip tone="gold">Glavni</Chip> : null}
-      {city.isOccupied ? <Chip tone="red" title={occupationTitle(city)}>{occupationBadgeLabel(city, { short: true })}</Chip> : null}
-      {city.decliningFactoryCount > 0 ? <Chip tone="red" title="Fabrike koje bez ulaganja sljedećeg poteza padaju nivo">{city.decliningFactoryCount} pada</Chip> : null}
+      {city.isCapital ? <span className="city-capital-mark" role="img" aria-label="Glavni grad" title="Glavni grad">★</span> : null}
     </span>
   );
 }
@@ -53,13 +52,21 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
       population: (city) => formatPopulation(city.population),
       infrastructure: (city) => formatInfrastructure(city.infrastructure),
       unemploymentPercent: (city) => <span className={TONE_CLASS[resolveUnemploymentTone(city.unemploymentPercent)]}>{formatPercent(city.unemploymentPercent)}</span>,
-      factoryCount: (city) => <span title={`Ukupno ${city.factoryLevelTotal ?? 0} nivoa`}>{city.factoryCount}{city.factoryCount > 0 ? <small> · nv. {city.factoryLevelTotal}</small> : null}</span>,
+      factoryCount: (city) => (
+        <span title={`Ukupno ${city.factoryLevelTotal ?? 0} nivoa`}>
+          {city.factoryCount}{city.factoryCount > 0 ? <small> · nv. {city.factoryLevelTotal}</small> : null}
+          {city.decliningFactoryCount > 0
+            ? <small className="is-negative" title="Fabrike koje bez ulaganja sljedećeg poteza padaju nivo"> · {city.decliningFactoryCount} pada</small>
+            : null}
+        </span>
+      ),
       projectedIncome: (city) => {
         const penalized = city.isOccupied && !city.occupationPenaltyExempt;
         return (
           <span title={penalized ? `Kazna okupacije -${formatEur(city.occupationPenalty)}` : undefined}>
             {formatEur(Number(city.projectedTaxIncome ?? 0) + Number(city.projectedFactoryIncome ?? 0))}
             {penalized ? <span className="is-negative"> -{OCCUPATION_PENALTY_PERCENT}%</span> : null}
+            {city.isOccupied ? <small className="is-negative" title={occupationTitle(city)}> · {occupationBadgeLabel(city, { short: true })}</small> : null}
           </span>
         );
       },

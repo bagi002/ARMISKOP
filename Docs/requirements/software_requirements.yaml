@@ -2418,7 +2418,7 @@
     factoryLevelTotal i decliningFactoryCount). Mapa (GET /simulations/:id/map) vraca i listu
     gradova (id, ime, drzava, celija, glavni grad, stanovnici).
     Atlas registar gradova u URL-u cuva pretragu, drzavu, opseg i redoslijed.
-    Grad bez dozvoljenog pristupa ostaje u tabeli uz oznaku Samo pregled.
+    Grad bez dozvoljenog pristupa ostaje u tabeli kao red bez linka; oznake pored imena opisuje REQ-SW-1316.
 
 - id: REQ-SW-118
   name: Stranica drzave sa gradovima i grupnim upravljanjem
@@ -12470,7 +12470,7 @@
     Gradovi države (tabela i kartice) i izbor grada za univerzitet koriste isto pravilo kao server (GET dosijea grada:
     vlasnik grada ili igrač konfederacije čija je država članica; ulaganje igrača konfederacije prima se samo uz
     payer=confederation). Svoj grad je link na dosije, grad članice konfederacije koju igrač vodi je link sa
-    ?payer=confederation (kase i plaćanje konfederacije), a ostali gradovi su "Samo pregled". GM otvara sve. Na stranici
+    ?payer=confederation (kase i plaćanje konfederacije), a ostali gradovi su red bez linka (REQ-SW-1316). GM otvara sve. Na stranici
     konfederacije ostaje pravilo REQ-SW-461. Serverska pravila se ne mijenjaju.
 
 - id: REQ-SW-1222
@@ -19045,4 +19045,16 @@
     red ili kartica bez linka, sa objašnjenjem u title linka, a pristup ("Samo pregled" / "Dosije dostupan")
     i dalje prikazuje panel detalja Komandnog stola (WorldUniversitiesDesk). Oznaka "Zatvoren" ostaje, jer je
     stanje univerziteta, ne pristup.
+
+- id: REQ-SW-1316
+  name: Tabela gradova bez oznaka pored imena, osim glavnog grada
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #750. U tabeli gradova (SimulationCitiesTable: registar Gradovi / Moji gradovi, kartica Gradovi
+    države) pored imena grada više nema oznaka "Samo pregled", "Glavni", "Okupiran" ni "N pada". Glavni
+    grad nosi samo mali zlatni znak ★ sa tekstom "Glavni grad" za čitače ekrana i na prelazu mišem.
+    Grad bez dozvoljenog pristupa ostaje red bez linka, a pristup i dalje pokazuje panel detalja
+    Komandnog stola. Okupacija je u koloni prihoda ("· Okupiran", objašnjenje na prelazu mišem, uz
+    postojeće -X% kazne), a fabrike koje sljedećeg poteza padaju nivo u koloni fabrika ("· N pada").
 

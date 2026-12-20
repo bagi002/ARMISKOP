@@ -4423,6 +4423,7 @@ class SimulationCitiesPage {
 }
 class SimulationCitiesTable {
   sortabilna tabela, showState, veze grad/drzava
+  CityName: ime + znak glavnog grada (★, REQ-SW-1316); okupacija u koloni prihoda, "N pada" u koloni fabrika
 }
 class SimulationStatePage {
   StateBanner259 + StateSectionNav259
