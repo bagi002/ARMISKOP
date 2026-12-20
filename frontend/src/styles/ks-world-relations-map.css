@@ -47,8 +47,9 @@
 .ks-world-diplomacy .ks-world-region.tone-outside { fill: var(--ks-plocha); }
 .ks-world-diplomacy .ks-world-region.tone-selected { stroke: var(--ks-akcija-jaca); stroke-width: 2px; }
 .ks-world-diplomacy .ks-world-region[role='button'] { cursor: pointer; }
-.ks-world-diplomacy .ks-world-region[role='button']:hover { stroke: var(--ks-tekst); stroke-width: 2px; }
-.ks-world-diplomacy .ks-world-region[role='button']:focus-visible { stroke: var(--ks-fokus); stroke-width: 3px; outline: none; }
+.ks-world-diplomacy .ks-world-region[role='button']:hover:where(:not(.tone-selected)) { stroke: var(--ks-tekst); stroke-width: 2px; }
+.ks-world-diplomacy .ks-world-region[role='button']:focus { outline: none; }
+.ks-world-diplomacy .ks-world-region[role='button']:focus-visible { stroke: var(--ks-fokus); stroke-width: 2px; }
 .ks-world-diplomacy .ks-world-map-label {
   pointer-events: none;
   fill: var(--ks-tekst);
