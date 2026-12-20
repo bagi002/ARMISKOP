@@ -19014,3 +19014,19 @@
     lošije, i unaprijed upisuje X%. Kada KF ne bi popustio ni za 1 p.p., forma navodi razlog odluke
     (spremnost KF) i šta je povećava, a doprinos ostaje trenutni. Stariji predlog bez pregleda radi kao
     ranije.
+
+- id: REQ-SW-1313
+  name: Filteri izbora kandidata za funkciju u vladi
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #748. Izgled penzije kandidata i ministra (describeRetirementOutlook) nosi i staž: broj poteza
+    od diplome (servedTurns). Izbor kandidata (CandidatePicker) uz pretragu po imenu ima filter "Staž
+    najviše N poteza" (prazno = bez ograničenja, 0..40, karijera traje 40 poteza) koji krije kandidate
+    sa dužim stažem, odnosno one koji ranije idu u penziju, i, osim za premijera, "Samo perk ovog
+    resora". Svaki red prikazuje "U službi N poteza" uz poteze do penzije (REQ-SW-1183); stariji zapis
+    bez staža ga izvodi iz poteza do penzije, a kandidat bez podatka ostaje vidljiv. Pored filtera stoji
+    "Prikazano X od Y", a "Poništi filtere" vraća sve kandidate. Kad filteri sakriju sve kandidate,
+    lista to kaže. Izbor filtera se pamti u pregledaču (localStorage armiskop.candidateFilter) i važi pri
+    sljedećem imenovanju; pravila imenovanja i rang kandidata se ne mijenjaju.
+

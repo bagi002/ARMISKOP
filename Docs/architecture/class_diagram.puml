@@ -11186,6 +11186,14 @@ class GovernmentCabinetUi624 <<module>> {
   +buildMinistryTimeline({changes, decisions, post})
   +buildCandidateRows(ranked, post)
 }
+class CandidateFilterUi1313 <<module>> {
+  +resolveServedTurns(candidate) : retirement.servedTurns ili 40 - remainingTurns
+  +describeServedTurns(candidate)
+  +filterCandidateRows(rows, {query, maxServedTurns, onlyMatching}, {isPremier})
+  +normalizeCandidateFilter(value)
+  +readCandidateFilter() / writeCandidateFilter(filter) : localStorage armiskop.candidateFilter
+  +isCandidateFilterActive(filter, {isPremier})
+}
 class StateGovernmentTab624 <<React>>
 class CabinetBoard624 <<React>> {
   CabinetSeatCard x8
@@ -11197,6 +11205,7 @@ class MinistryDrawer624 <<React>> {
   GameModal size=side
   MinisterSection, MandateSection, MinistryTimeline, CandidatePicker
 }
+MinistryDrawer624 ..> CandidateFilterUi1313 : CandidatePicker filteri (Issue #748)
 class GovernmentReadService624 <<service>> {
   +getStateGovernmentRecord() : +recentDecisions
 }

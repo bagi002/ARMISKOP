@@ -239,6 +239,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Prihvati / Odbij / Kontra na kartici, sema kabineta (premijer gore, ministri u redu, traka kompetencije, prazno mjesto "Imenuj";
   oznaka AI/igrac samo u GM) i resor u bocnom panelu: smjernice, vremenska linija resora i poredjenje kandidata.
   Prečice iz pregleda kabineta premještaju fokus na odluke ili sastav vlade.
+  Izbor kandidata za funkciju (REQ-SW-1313) pokazuje staž svakog inženjera i ima filtere „Staž najviše N poteza“
+  (karijera traje 40 poteza, pa krije one koji uskoro idu u penziju) i „Samo perk ovog resora“; filter se pamti
+  za sljedeće imenovanje, a „Poništi filtere“ vraća sve kandidate.
 - **Mapa** (REQ-SW-1301) koristi sažetu traku komandi, zasebnu legendu i jedan desni inspektor. Izaberi sloj
   ili otvori Prikaz za gradove, opštine i detalje. Povratak iz dosijea zadržava kameru i vidljivu selekciju.
 - **Vojska → Vojske** (REQ-SW-1302) čuva izbor, opseg i filter pri povratku iz detalja. Raspored i inventar
