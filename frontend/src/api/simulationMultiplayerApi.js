@@ -55,8 +55,18 @@ function takeOverConfederationMember(simulationId, memberStateId) {
   });
 }
 
+// Izbor republike poslije mirnog raspuštanja KF (REQ-SW-1319); stateId null = ostajem u sadašnjoj državi.
+function chooseDissolutionState(simulationId, stateId) {
+  return requestWarApi(`${base(simulationId)}/dissolution-choice`, {
+    method: 'POST',
+    body: { stateId },
+    fallbackMessage: 'Izbor republike nije sačuvan.'
+  });
+}
+
 export {
   answerProposal,
+  chooseDissolutionState,
   claimSeat,
   fetchCommandSummary,
   fetchLobby,

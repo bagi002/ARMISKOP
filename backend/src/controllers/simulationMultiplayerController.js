@@ -8,6 +8,7 @@ import {
 import { getMultiplayerStatus, markNotReady, markReady } from '../services/multiplayer/multiplayerTurnService.js';
 import { parseExpectedTurnNumber } from '../services/simulationTurnGuard.js';
 import { takeOverConfederationMember } from '../services/confederation/confederationTakeoverService.js';
+import { chooseDissolutionState } from '../services/confederation/dissolutionChoiceService.js';
 import { emptyCommandSummary, getCommandSummary } from '../services/multiplayer/commandSummaryService.js';
 import { claimSeat, heartbeatSeat, listSeats, releaseSeat } from '../services/multiplayer/seatClaimService.js';
 import { getLobby } from '../services/multiplayer/lobbyService.js';
@@ -71,6 +72,12 @@ const postConfederationTakeover = handle((context, request) => (
   takeOverConfederationMember(context.simulationId, context.playerId, Number(request.body?.memberStateId))
 ));
 
+// Izbor republike poslije mirnog raspuštanja KF (REQ-SW-1319); stateId null = ostajem.
+const postDissolutionChoice = handle((context, request) => {
+  const value = request.body?.stateId;
+  return chooseDissolutionState(context.simulationId, context.playerId, value === null || value === undefined ? null : Number(value));
+});
+
 // U multiplayeru radnje koje traze pristanak drugog igraca postaju predlog; ostalo ide postojecem kontroleru.
 function consentInterceptor(kind) {
   return async (request, response, next) => {
@@ -110,6 +117,7 @@ export {
   postAccept,
   postClaim,
   postConfederationTakeover,
+  postDissolutionChoice,
   postReady,
   postReject
 };

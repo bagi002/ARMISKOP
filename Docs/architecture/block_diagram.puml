@@ -2449,6 +2449,8 @@ component "confederationTakeoverService\n(jednokratni KF->republika, SP/MP)\nREQ
 TemplateCreate579 --> ConfederationPlay612
 ConfederationTakeover612 --> ConfederationPlay612
 ConfederationTakeover612 --> AiStates574 : bootstrapAiState(KF)
+component "dissolutionChoiceService + DissolutionChoicePanel\n(poslije mirnog raspuštanja KF igrač jednom bira\nbivšu republiku, 4 poteza; REQ-SW-1319)" as DissolutionChoice1319
+DissolutionChoice1319 --> AiStates574 : bootstrapAiState(ostavljena država)
 TemplateCreate579 --> MapCatalog578
 TemplateCreate579 --> AiStates574 : bootstrapAiState
 

@@ -10484,6 +10484,22 @@ class ConfederationTakeoverService612 <<service>> {
   +resolveTakeoverStatus(simulationId, playerId)
   +takeOverConfederationMember(simulationId, playerId, memberStateId)
 }
+class DissolutionChoiceService1319 <<service>> {
+  +DISSOLUTION_CHOICE_TURNS = 4
+  +offerDissolutionChoice(simulationId, {playerId, confederationName, memberIds, turn}) : igrač bez države -> najveća slobodna bivša članica
+  +resolveDissolutionChoice(simulationId, playerId) : {available, confederationName, currentStateIds, options, expiresTurn}
+  +chooseDissolutionState(simulationId, playerId, stateId | null) : prelazak ili "Ostajem"
+}
+class DissolutionChoiceRepository1319 <<repository>> {
+  +findDissolutionChoice / saveDissolutionChoice : simulation_players.dissolution_choice_json
+  +listFreeFormerMembers(simulationId, memberIds)
+  +findPlayerStateIds(simulationId, playerId)
+}
+class DissolutionChoicePanel1319 <<React>> {
+  izbor bivše republike, "Preuzmi republiku" / "Ostajem" (StateOverviewTab, summary.dissolutionChoice)
+}
+DissolutionChoiceService1319 --> DissolutionChoiceRepository1319
+DissolutionChoicePanel1319 ..> DissolutionChoiceService1319 : POST /multiplayer/dissolution-choice
 class TemplateCreationService579 <<service>> {
   +createSimulationFromTemplate(payload)
   +parseOwnershipControl(template, raw, mode)

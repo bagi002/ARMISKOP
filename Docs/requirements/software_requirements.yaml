@@ -19115,3 +19115,21 @@
     izbora. Komponente Pregleda (StatisticsOverviewPanel, StatisticsLeaderCards, StatisticsOverviewTable),
     pomoćne funkcije rang liste i lidera i njihovi stilovi su uklonjeni; period, topIds i formatPercent ostaju.
 
+- id: REQ-SW-1319
+  name: Igrač koji vodi KF bira republiku poslije mirnog raspuštanja
+  status: In Review
+  refines: REQ-011
+  description: >
+    Dopuna REQ-SW-612 i REQ-SW-947. U SP i MP igrač koji vodi konfederaciju ne ostaje bez države kada ona
+    prestane. Raspad na posljednju članicu (REQ-SW-667) ostaje kao ranije: igrač automatski vodi tu članicu.
+    Poslije mirnog raspuštanja (usvojen sporazum) igrač i dalje prelazi na pravnog nasljednika, a ako
+    nasljednika vodi drugi igrač, dobija bivšu članicu bez igrača sa najvećom teritorijom. Zatim 4 poteza
+    (DISSOLUTION_CHOICE_TURNS) jednom bira drugu bivšu republiku bez igrača ili "Ostajem". Prelaskom država
+    koju ostavlja prelazi na svoju vladu (bootstrapAiState), kao kod preuzimanja republike. Izbor se čuva na
+    igraču (simulation_players.dissolution_choice_json), sažetak igrača ga vraća kao dissolutionChoice
+    { available, confederationName, currentStateIds, options, expiresTurn }, a POST
+    /simulations/:id/multiplayer/dissolution-choice { stateId | null } ga izvršava. Panel "Izaberi
+    republiku" je na pregledu države koju igrač sada vodi. Igrač koji pri raspuštanju već vodi drugu
+    državu ne dobija izbor. AI članice danas same ne pokreću mirno raspuštanje (REQ-SW-945), pa je ovo
+    podrška za raspuštanje koje pokrene igrač članice, GM ili budući AI.
+

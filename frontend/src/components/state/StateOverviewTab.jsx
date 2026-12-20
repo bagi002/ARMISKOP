@@ -11,6 +11,7 @@ import { buildStateStanding } from '../../utils/stateStandingUi';
 import { buildStateTrends } from '../../utils/stateTrendsUi';
 import StateOverviewDesk from './StateOverviewDesk';
 import ConfederationTakeoverPanel from './ConfederationTakeoverPanel';
+import DissolutionChoicePanel from './DissolutionChoicePanel';
 import StateActionQueue from './overview/StateActionQueue';
 import StateSettlementCard from './overview/StateSettlementCard';
 import StateStandingCard from './overview/StateStandingCard';
@@ -47,8 +48,21 @@ function StateOverviewTab({ simulationId, record, finances, statistics, summary 
   const takeoverRecord = summary?.confederationTakeover;
   const hasScopedTakeover = takeoverRecord?.available && takeoverRecord.members?.length
     && Number(takeoverRecord.confederationStateId) === Number(state.id);
-  const takeover = isMine && (!desk || hasScopedTakeover)
-    ? <ConfederationTakeoverPanel simulationId={simulationId} takeover={takeoverRecord} onDone={onTakeover} /> : null;
+  // Poslije mirnog raspuštanja KF (REQ-SW-1319) izbor je na stranici države koju igrač sada vodi.
+  const dissolutionChoice = summary?.dissolutionChoice;
+  const hasDissolutionChoice = isMine && dissolutionChoice?.available
+    && (dissolutionChoice.currentStateIds ?? []).map(Number).includes(Number(state.id));
+  const onDissolutionChoice = async (result) => {
+    await multiplayer.reloadOwnership?.();
+    if (result?.stateId && Number(result.stateId) !== Number(state.id)) navigate(`/simulations/${simulationId}/states/${result.stateId}`);
+  };
+  const takeover = (
+    <>
+      {isMine && (!desk || hasScopedTakeover)
+        ? <ConfederationTakeoverPanel simulationId={simulationId} takeover={takeoverRecord} onDone={onTakeover} /> : null}
+      {hasDissolutionChoice ? <DissolutionChoicePanel simulationId={simulationId} choice={dissolutionChoice} onDone={onDissolutionChoice} /> : null}
+    </>
+  );
   const queueProps = {
     items: queue, onAction, error: isMine ? summaryError : '', homeTo: isMine ? `/simulations/${simulationId}` : null
   };

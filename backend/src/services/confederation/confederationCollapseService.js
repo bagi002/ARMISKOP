@@ -8,8 +8,9 @@ import {
 } from '../../repositories/confederation/confederationCollapseScheduleRepository.js';
 import { retargetSecessionPassages } from '../../repositories/confederation/secessionPassageExpiryRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
-import { admitUnMember } from '../../repositories/simulationUnMembershipDecisionRepository.js';
 import { mergeStates } from '../../repositories/unification/stateMergeRepository.js';
+import { loadMergeParty, playerLeadsAnotherState, transferUnSeat } from './confederationMergeParties.js';
+import { offerDissolutionChoice } from './dissolutionChoiceService.js';
 
 async function listMemberIds(simulationId, confederationStateId) {
   const rows = await all(
@@ -19,32 +20,6 @@ async function listMemberIds(simulationId, confederationStateId) {
     [simulationId, confederationStateId]
   );
   return rows.map((row) => Number(row.id));
-}
-
-async function loadMergeParty(simulationId, stateId) {
-  const [row] = await all(
-    `SELECT id, name, territories, player_id, is_confederation,
-            COALESCE(absorbed_into_state_id, 0) AS absorbed_into_state_id
-       FROM simulation_states
-      WHERE simulation_id = ? AND id = ?;`,
-    [simulationId, stateId]
-  );
-  if (!row || Number(row.absorbed_into_state_id) > 0) return null;
-  return {
-    id: Number(row.id),
-    name: row.name,
-    territoryKm2: Number(row.territories ?? 0),
-    playerId: row.player_id == null ? null : Number(row.player_id),
-    isConfederation: Number(row.is_confederation) === 1
-  };
-}
-
-async function playerLeadsAnotherState(simulationId, confederation) {
-  const rows = await all(
-    'SELECT id FROM simulation_states WHERE simulation_id = ? AND player_id = ? AND id <> ? AND absorbed_into_state_id IS NULL LIMIT 1;',
-    [simulationId, confederation.playerId, confederation.id]
-  );
-  return rows.length > 0;
 }
 
 async function isConfederationAtWar(simulationId, confederationStateId) {
@@ -68,25 +43,6 @@ async function hasOpenIndependenceCrisis(simulationId, confederationStateId) {
     [simulationId, confederationStateId]
   );
   return Boolean(row);
-}
-
-async function transferUnSeat(simulationId, fromStateId, toStateId) {
-  const [seat] = await all(
-    'SELECT state_id FROM simulation_un_memberships WHERE simulation_id = ? AND state_id = ?;',
-    [simulationId, fromStateId]
-  );
-  if (!seat) return false;
-  const [already] = await all(
-    'SELECT state_id FROM simulation_un_memberships WHERE simulation_id = ? AND state_id = ?;',
-    [simulationId, toStateId]
-  );
-  if (already) return false;
-  const [timeline] = await all(
-    'SELECT current_year, current_month FROM simulations WHERE id = ?;',
-    [simulationId]
-  );
-  await admitUnMember(simulationId, toStateId, timeline ?? {});
-  return true;
 }
 
 // Zakazi raspad: 5 poteza mira sa tacno jednom clanicom. U ratu se ne zakazuje (REQ-SW-667).
@@ -135,6 +91,8 @@ async function mergeConfederationIntoMember(simulationId, confederationStateId, 
   if (!host || !absorbed?.isConfederation) return null;
   // Igrac KF koji vec vodi neku drzavu ne preuzima i nasljednicu.
   if (negotiated && absorbed.playerId != null && await playerLeadsAnotherState(simulationId, absorbed)) absorbed.playerId = null;
+  const kfPlayerId = absorbed.playerId;
+  const memberIds = negotiated ? await listMemberIds(simulationId, confederationStateId) : [];
 
   const turnNumber = await findSimulationTurnNumber(simulationId);
   await transferUnSeat(simulationId, absorbed.id, host.id);
@@ -151,6 +109,10 @@ async function mergeConfederationIntoMember(simulationId, confederationStateId, 
   await clearCollapseSchedule(simulationId, confederationStateId);
   if (negotiated) await retargetSecessionPassages(simulationId, absorbed.id, host.id);
   await mergeStates(simulationId, { host, absorbed, turn: turnNumber });
+  // Mirno raspuštanje: igrač KF jednom bira bivšu republiku i ne ostaje bez države (REQ-SW-1319).
+  if (negotiated) {
+    await offerDissolutionChoice(simulationId, { playerId: kfPlayerId, confederationName: absorbed.name, memberIds, turn: turnNumber });
+  }
 
   return {
     collapsed: true,
