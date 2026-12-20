@@ -1,5 +1,6 @@
 import { OFFER_STATUS_LABELS } from '../../utils/diplomacyUi';
 import { resolveOfferTone, resolveUnificationActions } from '../../utils/diplomacyAccessUi';
+import { describeUnificationOutcome } from '../../utils/relationsDeskUi';
 import { Chip, GameButton, useConfirm } from '../ui';
 
 // Ponude ujedinjenja (REQ-SW-643): pripajana drzava prihvata, domacin povlaci.
@@ -9,7 +10,7 @@ function UnificationOfferList({ offers, access, busy, selectedId = null, onAnswe
   const accept = async (offer) => {
     const confirmed = await confirm({
       title: 'Ujedinjenje je trajno',
-      message: `${offer.absorbedName} prestaje da postoji, a teritorija, gradovi, vojska, novac i obaveze prelaze državi ${offer.hostName}. Ovo se ne može opozvati.`,
+      message: describeUnificationOutcome(offer).accept.join(' '),
       confirmLabel: 'Ujedini',
       tone: 'red'
     });

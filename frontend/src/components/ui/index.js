@@ -13,6 +13,7 @@ export { default as LoadingState } from './LoadingState';
 export { default as LockedAction } from './LockedAction';
 export { default as GameTabPanels } from './GameTabPanels';
 export { default as GameTabs } from './GameTabs';
+export { default as ScopeSwitch } from './ScopeSwitch';
 export { default as SectionHeader } from './SectionHeader';
 export { default as SegmentFillBar } from './SegmentFillBar';
 export { default as StatTile } from './StatTile';

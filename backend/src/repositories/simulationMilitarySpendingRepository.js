@@ -1,7 +1,7 @@
 import { all } from '../config/database.js';
-import { MILITARY_EXPENSE_CATEGORIES } from '../models/militarySpendingYearModel.js';
+import { MILITARY_EXPENSE_CATEGORIES } from '../models/militarySpendingSeriesModel.js';
 
-// Map("stateId:turn" -> zbir vojnih rashoda poteza) za poteze fromTurn..toTurn (REQ-SW-1101).
+// Map("stateId:turn" -> zbir vojnih rashoda poteza) za poteze fromTurn..toTurn (REQ-SW-1101, REQ-SW-1294).
 async function loadMilitaryExpenseTotals(simulationId, fromTurn, toTurn) {
   const placeholders = MILITARY_EXPENSE_CATEGORIES.map(() => '?').join(', ');
   const rows = await all(

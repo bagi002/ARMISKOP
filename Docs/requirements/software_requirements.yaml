@@ -7384,6 +7384,13 @@
     zona te brigade, divizije ili armije na povezanoj teritoriji je jedan komad
     (ostrva drzave smiju dati dodatne komade). Prikaz i dalje raste iz celija
     jedinica, pa razbacane jedinice ostaju u svojoj zoni dok ih general ne skupi.
+    Mjesovita formacija RV i PVO (dopuna Issue #672/#678): domen se odredjuje po
+    jedinicama u podstablu, ne po efektivnom tipu formacije. Formacija bez kopnenih
+    jedinica koja ima i avijaciju/helikoptere i PVO (vazduhoplovna divizija sa PVO,
+    REQ-SW-816) nema svoj domen: njena djeca ulaze svako u svoj domen kao da su na
+    vrhu drzave (helikopterski puk u vazdusni, PVO brigada i PVO bataljon u PVO
+    domen), a zona te formacije je unija zona njene djece. Formacija sa bar jednom
+    kopnenom jedinicom ostaje kopnena.
 
 - id: REQ-SW-352
   name: Lokacija jedinica na stranici vojske
@@ -13078,15 +13085,17 @@
   status: In Review
   refines: REQ-043
   description: >
-    Na Sredistu (SimulationHomePage) dolazni predlozi sporazuma i ujedinjenja
-    za drzave igraca iskaču kao dosije (OfferDossier), jedan po jedan, jednom
-    po potezu; Prihvati/Odbij zovu postojece diplomacy API-je. command-summary
-    vraca incomingMail[]. Stavka "Diplomatske ponude" otvara taj red, a
-    pojedinacan red svoju ponudu (REQ-SW-954), umjesto odlaska na Diplomatiju. Depese/pisma (pending decisions) i dalje
-    iskaču preko DispatchTray DecisionDossier (REQ-SW-575).
-    Odvojena akcija iz dosijea otvara Ponude u Diplomatiji i postavlja
-    fokus na odgovarajucu ponudu sporazuma ili ujedinjenja. Ako je ponuda
-    u medjuvremenu rijesena, panel prikazuje da vise nije na cekanju.
+    Na Središtu (SimulationHomePage) dolazni predlozi sporazuma i ujedinjenja
+    za države igrača iskaču kao red pošte, jednom po potezu. command-summary
+    vraća incomingMail[]. Stavka "Diplomatske ponude" otvara taj red, a
+    pojedinačan red otvara isti dosije ponude u Odnosima (REQ-SW-1291).
+    Odgovor se ne šalje iz reda pošte. Povratak iz dosijea vraća poštu i
+    prethodno izabranu poruku ako je još dostupna. Depeše/pisma (pending
+    decisions) i dalje iskaču preko DispatchTray DecisionDossier (REQ-SW-575).
+    Ako je ponuda u međuvremenu riješena, dosije prikazuje stanje i povratak.
+    Issue #698. Pošta prati aktivni prikaz Odnosa. Red pokazuje predmet, strane i rok jednom.
+    Izabrani red je vidljivo označen, a pregled pokazuje samo dodatni sažetak izabranog predmeta.
+    Duga lista se pomjera nezavisno od glavne radnje za otvaranje dosijea.
 
 - id: REQ-SW-662
   name: Igrac-clanica predlaze uslove KF svake 2 godine
@@ -17448,11 +17457,11 @@
     Polje države pokazuje državu koju igrač vodi i vodi na njenu stranicu. Ko vodi više država bira samo među svojima:
     izbor otvara stranicu te države, pamti se po partiji u pregledaču i određuje budžet u HUD-u i stavku "Moja država".
     Spisak prikazuje budžet svake od tih država. Dok vlasništvo nije poznato ili igrač nema državu, budžet je "—".
-    U play meniju prva grupa ima Središte, Mapu, Moju državu, Moje gradove, Moje vojske i Ratove i bitke; ostale stavke
-    ostaju u svojim grupama, a GM meni i prečice 1-9 i M se ne mijenjaju. Aktivna stavka ima traku, podlogu i
-    aria-current, a stranica svoje države ili vojske označava "Moja država" odnosno "Moje vojske". Sklopljena traka
-    zadržava nazive za čitače ekrana. Prvi Tab nudi "Preskoči na sadržaj". Esc zatvara otvoren spisak HUD-a prije
-    pauze. Bočni paneli počinju ispod HUD-a. Duga imena se skraćuju u svom polju uz pun naziv na hover.
+    U SP-u i običnom MP-u okvir koristi pet ulaza iz REQ-SW-1292 umjesto lijevog menija. GM meni i prečice 1-9 i M
+    se ne mijenjaju. Aktivna stavka ima traku, podlogu i aria-current, a stranica svoje države ili vojske označava
+    odgovarajući ulaz. Sklopljena GM traka zadržava nazive za čitače ekrana. Prvi Tab nudi "Preskoči na sadržaj".
+    Esc zatvara otvoren spisak HUD-a prije pauze. Bočni paneli počinju ispod HUD-a. Duga imena se skraćuju u svom
+    polju uz pun naziv na hover.
 
 - id: REQ-SW-1189
   name: HUD zadržava podatke za potez pri uvećanju pregledača
@@ -17473,14 +17482,15 @@
   refines: REQ-036
   description: >
     Issue #473. Središte u SP-u i MP-u ima isti raspored: naslov je ime izabrane države (izbor iz REQ-SW-953), lijevo
-    "Za ovaj potez" i ispod "Od prošlog poteza", a desno sažeta karta sa "Otvori mapu". Na 1366x768 prvi prikaz bez
+    "Za ovaj potez" i ispod "Od prošlog poteza", a desno sažeta karta sa "Otvori mapu" u postojećem prikazu.
+    Komandni sto koristi raspored iz REQ-SW-1293. Na 1366x768 prvi prikaz bez
     skrolovanja vodi do odluka, ponuda, ratova, hronike i mape.
     "Za ovaj potez" je red zadataka po vrstama: odluke na čekanju, predlozi za moj pristanak, diplomatske ponude,
     ponude mira i aktivni ratovi. Svaka vrsta ima broj i put na zajednički prikaz, a svaki red naslov, rok ili drugu
     stranu i put na svoju stavku: dosije odluke, dosije ponude, spisak predloga, tab "Pregovori" rata ili stranicu
     rata. Igraču sa više država uz odluke, ponude, pregovore i ratove piše država; ostale države su uz naslov kao
     linkovi sa brojem stavki. Prvi prikaz ima najviše sedam redova: svaka vrsta bar jedan, a u vrsti prvo po jedan za
-    svaku državu. Broj skrivenih stavki i njihove države su navedeni. Podaci dolaze iz postojećih zahtjeva za tog
+    svaku državu u postojećem prikazu. Broj skrivenih stavki i njihove države su navedeni. Podaci dolaze iz postojećih zahtjeva za tog
     igrača (command-summary, otvorene odluke, ratovi, stanje partije). Kada spisak odluka ili ratova ne stigne, ostaju
     broj i zajednički put.
     Učitavanje, greška i prazan red su različita stanja u zadacima, vijestima i karti, svako sa svojim ponovnim
@@ -17548,7 +17558,8 @@
     ekrana. Bedž Pregleda broji odluke, predloge, ponude i ponude mira iz command-summary (stateCommandUi).
     Greška prvog učitavanja države ima "Pokušaj ponovo" i povratak na mapu ili spisak država; greška obračuna i
     odluka je red u svom panelu. Tuđa država u SP/MP zadržava diplomatski prikaz (REQ-SW-615). Ovlašćenja SP/MP/GM
-    i sadržaj ostalih sekcija se ne mijenjaju. Boje samo kroz --ui-* tokene i boju države iz podataka.
+    i sadržaj ostalih sekcija se ne mijenjaju. Boje samo kroz --ui-* tokene i boju države iz podataka. U novom
+    prikazu Pregled i Teritorija prate REQ-SW-1295, uz postojeći prikaz dostupan preko /dev/ui.
 
 - id: REQ-SW-957
   name: Spisak i detalj vojske u varijanti Štab
@@ -18541,8 +18552,9 @@
   refines: REQ-002
   description: >
     Issue #625. Ekran koji pređe na Komandni sto upisuje se u UI_MODULES i od tada ga koristi; prvi je Odnosi na kartici
-    države. Dok je takav ekran otvoren, okvir partije umjesto lijevog menija ima gornju traku sa ulazima Središte,
-    Mapa, Država, Vojska i Svijet, koja sadrži svako odredište lijevog menija. Razvojni pregled /dev/ui vraća pojedini
+    države. U SP-u i običnom MP-u pet ulaza važi na svakoj stranici (REQ-SW-1292). U GM-u, dok je ekran Komandnog
+    stola otvoren, okvir umjesto lijevog menija ima gornju traku sa ulazima Središte, Mapa, Država, Vojska i Svijet,
+    koja sadrži svako odredište lijevog menija. Razvojni pregled /dev/ui vraća pojedini
     modul na postojeći prikaz (localStorage armiskop.uiModules), na istoj adresi i nad istim podacima. Nijedan podatak
     ni radnja postojećeg prikaza ne smije nestati: rjeđe radnje i arhiva su u meniju "Još", a klik na ime države
     otvara njeno puno zaglavlje. To provjerava test koji poredi oba prikaza nad istim podacima. Registar prvo pokazuje rat i šta
@@ -18588,6 +18600,7 @@
     Dosije prikazuje strane, rok, uslove, posljedice i dostupne radnje. Sunarodnici, Konfederacija, Ambasade i Arhiva
     koriste radne ploče, registre i dosijee Komandnog stola te zadržavaju postojeće podatke, prava i radnje.
     Parametri panel, with i from i raniji direktni ulazi ostaju važeći.
+    Otvaranje dosijea ponude iz registra čuva with, filter, pretragu i sortiranje za povratak.
 
 - id: REQ-SW-1289
   name: Javna matrica odnosa i važeći sporazumi u Svijetu
@@ -18619,3 +18632,91 @@
     fronta dobijaju isti teritorijalni garnizon pozadine. Pregled poteza navodi
     broj povezanih sektora brigada. Prikaz zone (REQ-SW-1246) ostaje; poslije
     rasporeda zona formacije je povezana.
+
+- id: REQ-SW-1291
+  name: Isti dosije ponude iz pošte, Pregovora i registra
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #628. Primljena ili poslata ponuda i ujedinjenje iz pošte, Pregovora i registra otvaraju isti
+    dosije: strane, uslovi, rok, status, posljedice prihvatanja i odbijanja, ovlašćenja i potvrde.
+    Odgovor se daje tek poslije tog pregleda. Ujedinjenje iz pošte koristi istu potvrdu kao Odnosi.
+    Povratak iz pošte vraća poštu i izabranu poruku ako je još dostupna. Povratak sa registra ili
+    matrice vraća izbor i primjenjivi filter. Direktna adresa i osvježavanje zadržavaju državu i ID
+    predmeta. Poslije prihvaćenog ujedinjenja pripajana država prelazi na dosije istog predmeta kod nasljednice
+    sa sačuvanim povratkom, ako izvorni ekran i dalje postoji. Nevažeći, završeni ili nedostupan predmet
+    prikazuje stanje i smislen povratak. Primalac vidi Prihvati i Odbij, pošiljalac Povuci, a igrač druge države nijednu od tih radnji.
+    Svijet ostaje pregled samo za čitanje.
+
+- id: REQ-SW-1292
+  name: Pet stalnih odredišta Samostalne i obične Mrežne igre
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #629. Igrač u SP-u i običnom MP-u na svakoj stranici vidi Središte, Mapu, Državu, Vojsku i Svijet.
+    Partija, izabrana država, potez i Završi potez ili Spreman za potez ostaju na istom mjestu u gornjoj traci.
+    Druga traka nosi odredišta izabranog ulaza: Država ima Pregled, Ekonomiju, Vladu, Odnose i Teritoriju;
+    Vojska ima Vojske, Ratove i bitke, Nabavku i Odbranu; Svijet ima Države, Gradove, Univerzitete,
+    Inženjere, Odnose i sporazume, UN, Statistiku i Hroniku. Stari prikazi se otvaraju iz tih odredišta.
+    Moji/Svi, odnosno Moje/Sve, je jasan opseg u registrima gradova, vojski i ratova i ostaje u adresi.
+    Posmatrač dobija poruku na odredištu Država i puni registar na odredištu Vojska. Sačuvani GM zadržava
+    alate punog profila. Stalni HUD zadržava položaj kontrola, a druga traka se prikazuje ispod njih.
+    Pregled i Teritorija prelaze po REQ-SW-1295. Ostali prikazi prelaze po svojim zahtjevima. Povratak u registar
+    čuva opseg i tab iz adrese. Stari URL-ovi, prečice 1–9 i M, ciljevi tutorijala i povratak iz podstranica i dalje rade. Mapa starih stavki: Središte i Mapa ostaju ulazi; Moja država je Država → Pregled;
+    Moji gradovi i Gradovi svoje države su Država → Teritorija, a javni spisak je Svijet → Gradovi;
+    Univerziteti i Inženjeri su u Svijetu; Moje vojske, Ratovi i Vojni market su u Vojsci; Odbrana je
+    Ministarstvo odbrane izabrane države; Države, Diplomatija, UN, Statistika i Hronika su u Svijetu;
+    prečica 1 Središte, 2 i M Mapa, 3 Države, 4 Vojske, 5 Ratovi, 6 Diplomatija, 7 UN, 8 Hronika, 9 Statistika.
+
+- id: REQ-SW-1293
+  name: Središte Komandnog stola s mapom, odlukama i sažetkom poteza
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #630. U SP-u i običnom MP-u Središte prikazuje mapu stvarne partije, desno red odluka i pri dnu sažetak
+    posljednjeg izdanja sa vezom na Hroniku. Mapa čuva boje država, vidljivost i oznake iz REQ-SW-954.
+    Za 1920 × 1080 pri 100% i 1366 × 768 ploča prikazuje prvu odluku, rok, poznatu posljedicu i radnju u prvom
+    prikazu. Ostali redovi se pomjeraju unutar ploče. Odgovori su ispred informacija, sa najbližim rokom na vrhu.
+    Rok ovog ili sljedećeg poteza dodatno je označen tekstom. Nepoznat rok se navodi kao nenaveden.
+    Diplomatija otvara isti dosije u Odnosima, a mir Pregovore pripadajućeg rata. Povratak vraća fokus na istu
+    stavku ili naslov reda ako je stavka završena. Prazan red, osvježavanje i greška imaju različite prikaze.
+    Pri gubitku veze ili neuspjelom osvježavanju prikazuje se posljednji poznati sadržaj uz oznaku zastarjelosti.
+    Komanda poteza i MP spremnost ostaju u HUD-u po REQ-SW-953. Sačuvani GM i razvojni povratak na postojeći prikaz
+    zadržavaju raniji raspored i postojeće ulaze.
+
+- id: REQ-SW-1294
+  name: Izdvajanja za vojsku u statistici država sa istorijom
+  status: In Review
+  refines: REQ-003
+  description: >
+    Izdvajanja za vojsku nisu posebna kartica, nego dva pokazatelja grupe "Vojska" u običnoj statistici
+    država: "Izdvajanja za vojsku (% BDP-a)" (militaryGdpShare) i "Izdvajanja za vojsku (12 mjeseci)"
+    (militarySpendingYear, prikaz u mil./mlrd. EUR). Svaki zatvoreni potez nosi zbir posljednjih 12 mjeseci
+    zaključno sa njim (4 poteza od po 3 mjeseca): iznos je zbir rashoda grupe "Vojska" (REQ-SW-262), a
+    procenat je iznos podijeljen zbirom bruto prihoda (BDP) istih poteza. Najnovija vrijednost je uvijek
+    posljednjih 12 mjeseci, a grafikon, tabela po potezima i period na kartici Države daju istoriju. Potez bez
+    punog prozora (početak partije, potezi prije knjige rashoda, potez bez prihoda) nema vrijednost; bez
+    prihoda procenat nema vrijednost. GET /simulations/:id/statistics vraća vrijednosti u tačkama serije
+    države (militarySpendingSeriesModel.buildMilitarySpendingByTurn, militarySpendingStatisticsService);
+    posebno polje militarySpending se ne vraća. Pokazatelji ulaze u "Ko vodi", rang listu Pregleda i
+    grafikon Države kao ostali; magla i skrivene vlade u egzilu važe kao za ostatak statistike. Stara
+    adresa ?tab=military otvara karticu Države sa udjelom u BDP-u i zadržava period.
+
+- id: REQ-SW-1295
+  name: Pregled i Teritorija izabrane države na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #653. U SP-u i običnom MP-u zaglavlje prikazuje izabranu državu, njenu boju, status i vezu do postojećih
+    pokazatelja i radnji. Pregled uz mapu i trendove nudi ulaz u gradove, stanovništvo i obrazovanje. Prva kartica
+    prikazuje odluke i upozorenja, a susjedne kartice obračun te ratove i odnose. Zbirne odluke igrača sa više država
+    imaju označen opseg. Ovo ne mijenja odredišta Ekonomija, Vlada, Odnosi i Odbrana iz REQ-SW-1292.
+    Teritorija prikazuje registar gradova ili fabrika i ploču pokazatelja i dostupnih odluka. Otvaranje vodi u tačan
+    dosije, uključujući način plaćanja konfederacije kad je primjenjiv. Povratak čuva državu, vrstu registra,
+    pretragu, filter i sortiranje kad su primjenjivi, ističe vraćenu stavku i vraća fokus ako je još u registru.
+    Promjena države zadržava otvoreni prikaz kad je dostupan, a podatke i izbore pojedinačnih stavki uzima iz
+    nove države. Stari URL-ovi Gradovi, Fabrike, Narod, Obrazovanje i Upravljanje zadržavaju odgovarajuće sadržaje.
+    Tuđa država u SP-u i MP-u vidi diplomatski pregled (REQ-SW-615), a članica na stranici konfederacije ima
+    pregled po REQ-SW-651. Država u egzilu ima vidljiv put u Ustanak. Prava, postojeći API i obračuni se ne mijenjaju.
+    Prikaz radi na 1920 × 1080 pri 100% i 1366 × 768 sa pomjeranjem unutar registra ili ploče. Razvojni prekidač
+    na /dev/ui vraća postojeći prikaz; sačuvani GM zadržava postojeće odredište i alate.

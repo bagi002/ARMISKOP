@@ -5,9 +5,9 @@ import { announceOpenItemsChanged } from '../../utils/dispatchUi';
 import { PROPOSAL_STATUS_LABELS, describeProposalWaiting, playerName, splitProposals } from '../../utils/multiplayerOwnershipUi';
 import { GameButton } from '../ui';
 
-function ProposalRow({ proposal, players, actions, showAiLabels }) {
+function ProposalRow({ proposal, players, actions, showAiLabels, current }) {
   return (
-    <li className={`multiplayer-proposal status-${proposal.status}`}>
+    <li className={`multiplayer-proposal status-${proposal.status}`} aria-current={current || undefined}>
       <div>
         <strong>{proposal.summary}</strong>
         <span className="muted-text">
@@ -24,11 +24,12 @@ function ProposalRow({ proposal, players, actions, showAiLabels }) {
 }
 
 function MultiplayerProposalsPanel() {
-  const { simulationId, player, players, status, refresh, canUseGmTools } = useMultiplayer();
+  const { simulationId, player, players, status, refresh, canUseGmTools, inboxProposalId } = useMultiplayer();
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState('');
   const { awaitingMe, mine, recent } = splitProposals(status?.proposals ?? [], player?.id);
   const showAiLabels = Boolean(canUseGmTools);
+  const ordered = [...awaitingMe].sort((a, b) => Number(b.id === inboxProposalId) - Number(a.id === inboxProposalId));
 
   const answer = async (proposalId, decision) => {
     setBusyId(proposalId);
@@ -55,8 +56,8 @@ function MultiplayerProposalsPanel() {
       <h3>Čeka tvoj odgovor</h3>
       {awaitingMe.length === 0 ? <p className="muted-text">Nema predloga za tebe.</p> : (
         <ul>
-          {awaitingMe.map((proposal) => (
-            <ProposalRow key={proposal.id} proposal={proposal} players={players} showAiLabels={showAiLabels}
+          {ordered.map((proposal) => (
+            <ProposalRow key={proposal.id} proposal={proposal} players={players} showAiLabels={showAiLabels} current={proposal.id === inboxProposalId}
               actions={<span className="multiplayer-proposal-actions">{button(proposal.id, 'accept', 'Prihvati', 'primary')}{button(proposal.id, 'reject', 'Odbij', 'secondary')}</span>} />
           ))}
         </ul>

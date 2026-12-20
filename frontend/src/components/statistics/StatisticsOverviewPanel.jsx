@@ -5,12 +5,11 @@ import { buildLeaders, buildOverviewRows, sortOverviewRows } from '../../utils/s
 import { GamePanel } from '../ui';
 import StatisticsSegmented from '../StatisticsSegmented';
 import StatisticsLeaderCards from './StatisticsLeaderCards';
-import StatisticsMilitarySpendingPanel from './StatisticsMilitarySpendingPanel';
 import StatisticsOverviewTable from './StatisticsOverviewTable';
 
-// Kartica "Pregled" (REQ-SW-500, REQ-SW-631, REQ-SW-1103, REQ-SW-1282): lideri kao StatTile,
-// izdvajanja za vojsku odmah ispod njih, zatim rang lista na DataTable.
-function StatisticsOverviewPanel({ states, militarySpending, onOpenState }) {
+// Kartica "Pregled" (REQ-SW-500, REQ-SW-631, REQ-SW-1294): lideri kao StatTile, zatim rang lista na DataTable.
+// Izdvajanja za vojsku su pokazatelji grupe Vojska, kao i ostali.
+function StatisticsOverviewPanel({ states, onOpenState }) {
   const [sort, setSort] = useState({ key: 'armyPoints', direction: 'desc' });
   const [groupKey, setGroupKey] = useState('all');
   const [withConfederations, setWithConfederations] = useState(true);
@@ -34,7 +33,6 @@ function StatisticsOverviewPanel({ states, militarySpending, onOpenState }) {
         </header>
         <StatisticsLeaderCards leaders={leaders} onOpenState={onOpenState} />
       </GamePanel>
-      <StatisticsMilitarySpendingPanel spending={militarySpending} />
       <GamePanel className="economy-card stats-card" title="Rang lista država">
         <header className="stats-workspace-head is-row">
           {hasConfederations ? (

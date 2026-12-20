@@ -29,7 +29,7 @@ function CityName({ city, simulationId, canOpen, cityHref }) {
 
 // Tabela gradova (REQ-SW-587): DataTable sa sortiranjem; klik bira red, drugi klik (ili Enter) otvara grad.
 // showState = false sakriva kolonu drzave (stranica drzave); highlightId je grad iz ?city=.
-function SimulationCitiesTable({ simulationId, cities, showState = true, emptyText = 'Nema gradova za prikaz.', highlightId = '', rememberOrder = false, defaultOrder = CITY_DEFAULT_ORDER }) {
+function SimulationCitiesTable({ simulationId, cities, showState = true, emptyText = 'Nema gradova za prikaz.', highlightId = '', rememberOrder = false, defaultOrder = CITY_DEFAULT_ORDER, stickyHeader = false }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { ownsState } = useMultiplayer();
@@ -87,7 +87,7 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
   return (
     <DataTable columns={columns} rows={ordered} initialSort={defaultOrder} sort={order}
       onSortChange={onSortChange} selectedKey={selectedKey}
-      onSelect={onSelect} emptyTitle="Nema gradova" emptyMessage={emptyText} label="Gradovi" />
+      stickyHeader={stickyHeader} onSelect={onSelect} emptyTitle="Nema gradova" emptyMessage={emptyText} label="Gradovi" />
   );
 }
 

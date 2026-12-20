@@ -1,7 +1,30 @@
+import { HQ_DECISION_PARAM } from './headquartersReturnUi.js';
+
+const RETURN_ORIGIN = 'https://armiskop.invalid';
+
 function ministryReturnPath(searchParams, simulationId) {
   const value = searchParams.get('ministryFrom');
-  const path = `/simulations/${simulationId}/diplomacy`;
-  return value === path || value?.startsWith(`${path}?`) ? value : null;
+  if (!value?.startsWith('/')) return null;
+  try {
+    const target = new URL(value, RETURN_ORIGIN);
+    if (target.origin !== RETURN_ORIGIN) return null;
+    const segments = target.pathname.split('/');
+    const [, root, id, section, stateId] = segments;
+    if (root !== 'simulations' || id !== String(simulationId)) return null;
+    const publicOrHome = segments.length === 3 || (segments.length === 4 && section === 'diplomacy');
+    const registry = segments.length === 5 && section === 'states' && /^\d+$/.test(stateId) && target.searchParams.get('tab') === 'relations';
+    return publicOrHome || registry ? target.pathname + target.search + target.hash : null;
+  } catch {
+    return null;
+  }
+}
+
+function dossierReturnLabel(path) {
+  if (!path) return null;
+  const [, , , section] = path.split(/[?#]/, 1)[0].split('/');
+  if (section === 'diplomacy') return 'Nazad na diplomatiju';
+  if (section === 'states') return 'Nazad na registar';
+  return new URL(path, RETURN_ORIGIN).searchParams.has(HQ_DECISION_PARAM) ? 'Nazad u Središte' : 'Nazad na poštu';
 }
 
 function ministryStateHref(simulationId, stateId, owned, returnTo) {
@@ -18,10 +41,15 @@ function stateRelationsHref(simulationId, stateId, { panel = 'talks', offer, uni
   return `/simulations/${simulationId}/states/${stateId}?${params}`;
 }
 
+function mailReturnHref(simulationId, itemId) {
+  return itemId ? `/simulations/${simulationId}?posta=${encodeURIComponent(itemId)}` : `/simulations/${simulationId}`;
+}
+
 function mailOfferHref(simulationId, item) {
-  return stateRelationsHref(simulationId, item.toStateId, item.type === 'unification'
-    ? { unification: item.unificationId }
-    : { offer: item.offerId });
+  return stateRelationsHref(simulationId, item.toStateId, {
+    ...(item.type === 'unification' ? { unification: item.unificationId } : { offer: item.offerId }),
+    returnTo: mailReturnHref(simulationId, item.id)
+  });
 }
 
 function legacyDiplomacyHref(simulationId, params, access) {
@@ -37,4 +65,6 @@ function legacyDiplomacyHref(simulationId, params, access) {
   });
 }
 
-export { legacyDiplomacyHref, mailOfferHref, ministryReturnPath, ministryStateHref };
+export {
+  dossierReturnLabel, legacyDiplomacyHref, mailOfferHref, mailReturnHref, ministryReturnPath, ministryStateHref, stateRelationsHref
+};

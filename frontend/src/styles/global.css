@@ -168,8 +168,11 @@
 @import './ks-layout.css';
 @import './ks-controls.css';
 @import './ks-shell.css';
+@import './ks-destinations.css';
 @import './ks-pause.css';
 @import './ks-registry.css';
 @import './ks-dossier.css';
 @import './ks-state-page.css';
+@import './ks-state-work.css';
+@import './ks-headquarters.css';
 @import './ks-fullscreen.css';

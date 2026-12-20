@@ -1,3 +1,5 @@
+import { describeDecisionConsequence, isReadOnlyDecision } from './pendingDecisionUi.js';
+
 // "Za ovaj potez" na Sredistu igraca (REQ-SW-954): grupe odluka, predloga, ponuda, mirovnih pregovora i ratova.
 // Brojevi dolaze iz command-summary; spiskovi odluka, ratova i predloga dodaju naslov, drzavu i rok. Kada spisak
 // nije stigao, grupa ostaje sa brojem i vodi na zajednicki prikaz, pa se nijedna stavka ne gubi.
@@ -15,6 +17,8 @@ function decisionItems(decisions) {
     states: [{ id: number(decision.stateId), name: decision.stateName ?? `Država ${decision.stateId}` }],
     deadline: decision.expiresTurn ?? null,
     meta: deadlineLabel(decision.expiresTurn),
+    consequence: describeDecisionConsequence(decision),
+    readOnly: isReadOnlyDecision(decision.kind) || decision.kind === 'confederation_budget_request',
     action: { type: 'dispatch', id: decision.id }
   })).sort(byDeadline);
 }
@@ -26,6 +30,7 @@ function offerItems(mail) {
     states: [{ id: number(offer.toStateId), name: offer.toName }],
     deadline: offer.deadlineTurn ?? null,
     meta: deadlineLabel(offer.deadlineTurn),
+    offer,
     action: { type: 'inbound-mail', id: offer.id }
   })).sort(byDeadline);
 }
@@ -33,7 +38,7 @@ function offerItems(mail) {
 function proposalItems(proposals, players) {
   return (proposals ?? []).map((proposal) => {
     const proposer = (players ?? []).find((player) => player.id === proposal.proposerPlayerId)?.name;
-    return { id: proposal.id, title: proposal.summary, states: [], meta: proposer ? `predlaže ${proposer}` : null, action: { type: 'inbox' } };
+    return { id: proposal.id, title: proposal.summary, states: [], meta: proposer ? `predlaže ${proposer}` : null, action: { type: 'inbox', id: proposal.id } };
   });
 }
 

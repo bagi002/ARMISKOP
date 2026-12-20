@@ -3289,6 +3289,7 @@ group REQ-SW-1246 zona odgovornosti
   Frontend -> Frontend : KF vojska: holderKeys clanica (i KF) ulaze u zonu (Issue #660)
   Frontend -> Frontend : zoneMembers: uz formacije samostalni bataljoni ne dijele zonu (Issue #665)
   Frontend -> Frontend : resolveZoneDomain: kopnene, vazdusne (avioni/helikopteri) i samostalne PVO formacije nezavisno pokrivaju teritoriju (Issue #672, #678)
+  Frontend -> Frontend : collectDomainRoots: mjesovita RV i PVO divizija (avijacija + PVO, bez kopnenih) nema domen; djeca idu svako u svoj domen, zona divizije = unija zona djece
   Frontend -> Frontend : partitionCells: rast iz svih celija jedinica formacije, pa je svaka jedinica u zoni svoje formacije (Issue #680)
   Frontend -> Frontend : buildOwnerGeometry -> Path2D; renderer options.zone -> paintResponsibilityZone (blaga sjenka) ispod oznaka
   Frontend -> Frontend : MapUnitPanel "Zona odgovornosti: <naziv>"
@@ -6721,24 +6722,21 @@ else greška
   Save1061 --> EditorPlayer1060 : upozorenje, sav unos ostaje
 end
 
-newpage Izdvajanja za vojsku prethodne godine (#526, REQ-SW-1100..1105)
+newpage Izdvajanja za vojsku u statistici država (REQ-SW-1294, zamjenjuje REQ-SW-1100..1105 i REQ-SW-1282)
 actor "Igrač" as Player526
-participant "SimulationStatisticsPage\n/ StatisticsOverviewPanel" as Stats526
-participant "StatisticsMilitarySpendingPanel" as Panel526
+participant "SimulationStatisticsPage\n/ StatisticsStatesPanel" as Stats526
 participant "simulationStatisticsService" as Service526
 participant "militarySpendingStatisticsService" as Military526
 participant "simulationMilitarySpendingRepository" as Repo526
-Player526 -> Stats526 : Statistika -> Izdvajanja (?tab=military) ili Pregled
+Player526 -> Stats526 : Statistika -> Države, grupa Vojska\n(stara adresa ?tab=military -> ?tab=states&metric=militaryGdpShare)
 Stats526 -> Service526 : GET /simulations/:id/statistics
 Service526 -> Service526 : listStateTurnStats (samo zatvoreni potezi)
-Service526 -> Military526 : loadMilitarySpendingYear(simulationId, turn, stateRows)
-Military526 -> Repo526 : vojni rashodi (grupa Vojska) po državi i potezu godine
-Military526 -> Military526 : buildMilitarySpendingYear: godina = tekuća - 1,\niznos, BDP (zbir bruto prihoda), % BDP-a
-Military526 --> Service526 : militarySpending { year, hasData, turnCount, states }
-Service526 --> Stats526 : record + militarySpending
-Stats526 -> Panel526 : spending
-Panel526 --> Player526 : tabela % BDP-a, iznos (mil./mlrd. EUR), BDP;\nprazno stanje dok prva godina ne završi
-note right of Stats526 : Issue #662: kartica Izdvajanja;\nna Pregledu panel odmah ispod Ko vodi
+Service526 -> Military526 : loadMilitarySpendingByTurn(simulationId, currentTurn, stateRows, ledgerSince)
+Military526 -> Repo526 : vojni rashodi (grupa Vojska) po državi i potezu
+Military526 -> Military526 : buildMilitarySpendingByTurn: za svaki potez zbir posljednja 4 poteza (12 mjeseci),\nBDP = zbir bruto prihoda, % BDP-a; nepun prozor -> prazno
+Military526 --> Service526 : Map "state:turn" -> { militarySpendingYear, militaryGdpShare }
+Service526 --> Stats526 : serija države sa izdvajanjima u svakoj tački
+Stats526 --> Player526 : grafikon i tabela po potezima (istorija), Ko vodi i rang lista na Pregledu
 == REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market i tenderi u varijanti Stab (#486) ==
 actor "Igrac" as P1050
 participant "SimulationMarketView" as Market1050
@@ -6928,6 +6926,28 @@ opt povratak po modulu u razvoju
   note over State625, Workspace625 : Izbor prikaza ne mijenja adresu ni podatke.
 end
 
+newpage Pet stalnih odredišta SP i običnog MP (#629, REQ-SW-1292)
+actor "Igrač SP ili MP" as Player629
+participant "GameShell" as Shell629
+participant "playDeskNav" as Dest629
+participant "DeskNav / DeskDestinations" as Menu629
+participant "Postojeći ekran" as Screen629
+Player629 -> Shell629 : otvara bilo koju stranicu partije
+Shell629 -> Dest629 : profil play, izabrana država, putanja
+Dest629 --> Shell629 : ulaz i odredišta druge trake
+Shell629 -> Menu629 : Središte, Mapa, Država, Vojska, Svijet
+Menu629 --> Player629 : druga traka izabranog ulaza ispod komandi poteza
+Player629 -> Menu629 : bira odredište, npr. Vojska → Nabavka
+Menu629 -> Screen629 : postojeća ruta /market
+Screen629 --> Player629 : stari prikaz, isti ulaz ostaje označen
+Player629 -> Menu629 : Središte ili povratak iz podstranice
+Menu629 --> Player629 : isti okvir i sačuvani kontekst
+alt posmatrač bez države
+  Dest629 --> Menu629 : Država prikazuje poruku, Vojska otvara puni registar
+else sačuvani GM
+  Shell629 --> Player629 : lijevi meni i GM alati
+end
+
 newpage Provjera parcijalnog izdanja Komandnog stola (#641, REQ-SW-1286)
 actor "Izvršilac" as Executor641
 participant "GitHub tiket cjeline" as Ticket641
@@ -6983,6 +7003,24 @@ opt stari URL ponude uz postojeće pravo pristupa
   World688 --> Viewer688 : Odnosi ovlašćene države, isti predmet
 end
 
+newpage Isti dosije ponude i povratak (#628, REQ-SW-1291)
+actor "Igrač" as Player628
+participant "Pošta na Središtu" as Mail628
+participant "Pregovori ili registar" as Talks628
+participant "Dosije ponude" as Dossier628
+Player628 -> Mail628 : izabere dolaznu ponudu
+Mail628 --> Player628 : označen red, dodatni sažetak i vidljiva radnja
+Mail628 -> Dossier628 : otvori isti predmet sa povratom na poštu
+Player628 -> Talks628 : izabere ponudu ili ujedinjenje
+Talks628 -> Dossier628 : isti uslovi, rok, status i posljedice
+Dossier628 --> Player628 : radnje primaoca, pošiljaoca ili samo pregled
+Player628 -> Dossier628 : prihvati, odbij ili povuci poslije pregleda
+opt ujedinjenje prihvaćeno iz države koja se pripaja
+  Dossier628 -> Dossier628 : isti ID predmeta kod nasljednice, uz važeći povratak
+end
+Dossier628 --> Mail628 : povratak čuva izabranu poruku ako je još dostupna
+Dossier628 --> Talks628 : povratak čuva izbor registra ili matrice
+
 newpage Teritorijalni raspored formacija (#690, REQ-SW-1290)
 participant "generalTurnService" as Turn690
 participant "generalMoveFightPlanner" as Move690
@@ -7008,4 +7046,42 @@ else rat sa frontom
   Rear690 --> Move690 : garrison, razlog "teritorijalni raspored u ratu"
   Move690 -> Idle690 : visak bez garnizona: hold ili povratak
 end
+
+newpage Središte Komandnog stola (#630, REQ-SW-1293)
+actor "Igrač SP ili MP" as Player630
+participant "Središte" as Home630
+participant "Postojeći sažeci" as Data630
+participant "Dosije predmeta" as Detail630
+Player630 -> Home630 : ulaz u partiju
+Home630 -> Data630 : zadaci, mapa i posljednje izdanje
+Data630 --> Home630 : rokovi i poznati podaci
+Home630 --> Player630 : mapa, odluke po roku, vijesti
+Player630 -> Home630 : otvori tačan predmet
+Home630 -> Detail630 : postojeći dosije s povratom na red
+Player630 -> Detail630 : Nazad u Središte
+Detail630 --> Home630 : adresa i ključ reda
+Home630 --> Player630 : fokus vraćen na predmet ili na naslov
+opt izgubljena veza ili osvježavanje nije uspjelo
+  Home630 --> Player630 : zadržava zadnji prikaz i označava zastarjelo stanje
+end
+
+newpage Pregled i Teritorija izabrane države (#653, REQ-SW-1295)
+actor "Igrač SP ili MP" as Player653
+participant "Stranica Države" as State653
+participant "Postojeći API" as Api653
+participant "Dosije grada ili fabrike" as City653
+Player653 -> State653 : Država → Pregled
+State653 -> Api653 : stanje, finansije, pokazatelji, mapa i odluke
+Api653 --> State653 : zapis izabrane države
+State653 --> Player653 : mapa, pokazatelji i raspoloživi ulazi
+Player653 -> State653 : Teritorija → Gradovi ili Fabrike
+State653 -> City653 : grad ili ID fabrike, način plaćanja i adresa registra
+Player653 -> City653 : Nazad na gradove ili fabrike države
+City653 --> State653 : vraćen registar sa selekcijom i opsegom
+State653 --> Player653 : fokus na vraćenoj stavci
+opt igrač vodi više država
+  Player653 -> State653 : druga država u istom prikazu
+  State653 -> Api653 : učitavanje po novom ID-u
+end
+
 @enduml

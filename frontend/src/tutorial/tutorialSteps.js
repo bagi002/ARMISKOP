@@ -14,15 +14,16 @@ function matchesProfile(step, navProfile) {
   return profiles === navProfile;
 }
 
-function resolveTutorialSteps(navProfile = 'play') {
+function resolveTutorialSteps(navProfile = 'play', { hasState = true } = {}) {
   const profile = navProfile === 'full' ? 'full' : 'play';
+  const spectator = profile === 'play' && !hasState;
   const catalog = [
     ...SHARED_INTRO,
     ...(profile === 'play' ? PLAY_HQ : FULL_HQ),
     ...OVERVIEW_NAV,
-    ...(profile === 'play' ? PLAY_STATE : FULL_STATE),
+    ...(spectator ? [] : profile === 'play' ? PLAY_STATE : FULL_STATE),
     ...EDUCATION,
-    ...(profile === 'play' ? MILITARY_PLAY : MILITARY_FULL),
+    ...(spectator ? [] : profile === 'play' ? MILITARY_PLAY : MILITARY_FULL),
     ...MILITARY_SHARED,
     ...DIPLOMACY,
     ...CLOSING

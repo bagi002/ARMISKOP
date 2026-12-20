@@ -104,7 +104,9 @@ const SAME_FACT = new Map([
   ['Poslato 2', /Čeka odgovor<!-- --> do poteza|Čeka odgovor do poteza/], ['Aktivan', /Na snazi/], ['Nema aktivnih sporazuma.', /Nema sporazuma na snazi\./],
   ['Još nema događaja između ove dvije države.', /Još nema zapisa\./], ['Država 2 · Pomoć', /Pomoć<small>Grant · Država 2/], ['Država 1 - Država 3', /Odnos sa državom Država 3/],
   ['8 poteza, do poteza 12', /title="8 poteza, do poteza 12"/], ['8 poteza, bez roka, raskid uz najavu 2 poteza', /title="8 poteza, bez roka, raskid uz najavu 2 poteza"/],
-  ['Samo vlasnik države šalje ponude.', /Ponude šalje samo vlasnik ove države\./], ['Prihvati', /Prihvati/], ['Pretraži države', /Pronađi državu/]
+  ['Samo vlasnik države šalje ponude.', /Ponude šalje samo vlasnik ove države\./], ['Prihvati', /Prihvati/], ['Pretraži države', /Pronađi državu/],
+  ['Domaćin je Država 2: zadržava ime, vladu i igrača.', /Domaćin je Država 2: zadržava ime, vladu i igrača\./],
+  ['Domaćin je Država 1: zadržava ime, vladu i igrača.', /Domaćin je Država 1: zadržava ime, vladu i igrača\./]
 ]);
 
 for (const canAct of [true, false]) {
@@ -140,13 +142,12 @@ test('posljedice odgovora prate pravila igre, a zaglavlja kolona pokrivaju svako
   assert.deepEqual(resolveColumnSort('worst'), { key: 'value', direction: 'asc' });
 });
 
-test('gornja traka ima svako odredište lijevog menija u oba profila', () => {
-  for (const profile of ['play', 'full']) {
-    const keys = buildDeskEntries(profile).flatMap((entry) => entry.items.map((item) => item.key));
-    const rail = buildRailGroups(profile).flatMap((group) => group.items.map((item) => item.key));
-    assert.deepEqual([...keys].sort(), [...rail].sort(), profile);
-    assert.equal(buildDeskEntries(profile).length, 5);
-  }
+test('GM gornja traka ima svako odredište punog lijevog menija', () => {
+  const entries = buildDeskEntries('full');
+  const keys = entries.flatMap((entry) => entry.items.map((item) => item.key));
+  const rail = buildRailGroups('full').flatMap((group) => group.items.map((item) => item.key));
+  assert.deepEqual([...keys].sort(), [...rail].sort());
+  assert.equal(entries.length, 5);
 });
 
 test('okvir se vraća tek kad nijedan ekran ne traži Komandni sto', () => {

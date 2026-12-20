@@ -51,7 +51,7 @@ function StateRelationsDirectory({
       </div>
       {selected ? (
         <RelationDetail simulationId={simulationId} stateId={stateId} row={selected} data={data} names={labels}
-          access={access} busy={busy} onCancelAlliance={onCancelAlliance}
+          access={canAct ? access : null} busy={busy} onCancelAlliance={onCancelAlliance}
           actions={(
             <RelationActions simulationId={simulationId} stateId={stateId} row={selected} canAct={canAct} busy={busy}
               access={access} onAction={onAction} unification={unificationOptions.find((option) => option.stateId === selected.stateId)} />

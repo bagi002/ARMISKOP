@@ -5,7 +5,7 @@ import { createEmptyArmyDraft, summarizeArmies } from '../utils/simulationArmies
 import { buildArmyFilterTabs, resolveArmyListHeading } from '../utils/armyScreenUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import { GameButton, GamePanel, GameTabs, StatTile } from './ui';
+import { GameButton, GamePanel, ScopeSwitch, StatTile } from './ui';
 
 // Spisak vojski u varijanti Štab (REQ-SW-588, REQ-SW-957): naslov, filter Moje/Sve sa brojem, sažetak i tabela
 // kao glavni panel. ?mine=1 (REQ-SW-599) je prečica "Moje vojske"; bez filtera SP/MP vidi i tuđe (samo čitanje, REQ-SW-615).
@@ -17,7 +17,13 @@ function SimulationArmiesView({ simulation, armies, isCreateModalOpen, isSaving,
   const ownStates = simulation.states.filter((state) => ownsState(state.id));
   const summary = summarizeArmies(visibleArmies);
   const heading = resolveArmyListHeading({ mineOnly, usesSeats });
-  const setMineFilter = (key) => setSearchParams(key === 'mine' ? { mine: '1' } : {}, { replace: true });
+  const [mine, all] = buildArmyFilterTabs(armies, ownsState);
+  const setMineFilter = (onlyMine) => setSearchParams((current) => {
+    const next = new URLSearchParams(current);
+    if (onlyMine) next.set('mine', '1');
+    else next.delete('mine');
+    return next;
+  }, { replace: true });
   const createAction = ownStates.length ? <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj vojsku</GameButton> : null;
 
   return (
@@ -30,8 +36,15 @@ function SimulationArmiesView({ simulation, armies, isCreateModalOpen, isSaving,
         </div>
         <div className="army-list-actions">
           {usesSeats ? (
-            <GameTabs asFilter label="Prikaz vojski" tabs={buildArmyFilterTabs(armies, ownsState)}
-              activeKey={mineOnly ? 'mine' : 'all'} onChange={setMineFilter} />
+            <ScopeSwitch
+              label="Opseg vojski"
+              mineOnly={mineOnly}
+              onChange={setMineFilter}
+              mineLabel={mine.label}
+              allLabel={all.label}
+              mineCount={mine.badge}
+              allCount={all.badge}
+            />
           ) : null}
           {createAction}
         </div>

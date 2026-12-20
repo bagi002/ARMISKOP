@@ -19,9 +19,9 @@ import { DEFAULT_STATE_COLOR } from '../../utils/stateOverviewUi';
 // glavna radnja "Naruči naoružanje" i sažeti pokazatelji vojske. Partija, datum i budžet države su u HUD-u.
 function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter, onOpenAddWeapon }) {
   const [searchParams] = useSearchParams();
-  const { usesSeats } = useMultiplayer();
+  const { usesSeats, ownsState } = useMultiplayer();
   const [name, setName] = useState(army.name);
-  const crumb = resolveArmyCrumb(simulationId, { usesSeats });
+  const crumb = resolveArmyCrumb(simulationId, { usesSeats: usesSeats && ownsState(army.stateId), searchParams });
   const mapLink = resolveArmyMapLink(searchParams, simulationId, army.hasMap);
   const formation = buildNodeFormation(commandCenter?.index, commandCenter?.rootNode);
   const battles = resolveArmyEngagements(army.groups);

@@ -34,13 +34,12 @@ const SHARED_INTRO = Object.freeze([
   },
   {
     id: 'rail',
-    title: 'Lijeva navigacija',
-    body: ({ shortcutMode }) => `Prva grupa vodi na Središte, Mapu, Moju državu, Moje gradove, Moje vojske i Ratove i bitke; ostali ekrani su u grupama ispod. ${describeNavShortcuts(shortcutMode)}`,
+    title: 'Komandni meni',
+    body: ({ shortcutMode }) => `Gore su Središte, Mapa, Država, Vojska i Svijet. Druga traka pokazuje odredišta izabranog ulaza. ${describeNavShortcuts(shortcutMode)}`,
     target: TOUR.rail,
     ...HOME,
-    placement: 'right',
-    profiles: 'play',
-    ensureRail: true
+    placement: 'bottom',
+    profiles: 'play'
   },
   {
     id: 'rail-gm',

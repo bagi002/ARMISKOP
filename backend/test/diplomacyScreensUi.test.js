@@ -59,9 +59,12 @@ test('povratak iz dosijea vraća tab i državu iz iste partije', async () => {
 });
 
 test('dosije pošte razlikuje običnu ponudu i ponudu ujedinjenja', async () => {
-  const { mailOfferHref } = await import('../../frontend/src/utils/diplomacyNavigationUi.js');
-  assert.equal(mailOfferHref(8, { type: 'treaty_offer', offerId: 4, toStateId: 9 }), '/simulations/8/states/9?tab=relations&panel=talks&offer=4');
-  assert.equal(mailOfferHref(8, { type: 'unification', unificationId: 4, toStateId: 9 }), '/simulations/8/states/9?tab=relations&panel=talks&unification=4');
+  const { mailOfferHref, ministryReturnPath } = await import('../../frontend/src/utils/diplomacyNavigationUi.js');
+  const treaty = mailOfferHref(8, { id: 'offer-4', type: 'treaty_offer', offerId: 4, toStateId: 9 });
+  const unification = mailOfferHref(8, { id: 'unification-4', type: 'unification', unificationId: 4, toStateId: 9 });
+  assert.equal(treaty, '/simulations/8/states/9?tab=relations&panel=talks&offer=4&ministryFrom=%2Fsimulations%2F8%3Fposta%3Doffer-4');
+  assert.equal(unification, '/simulations/8/states/9?tab=relations&panel=talks&unification=4&ministryFrom=%2Fsimulations%2F8%3Fposta%3Dunification-4');
+  assert.equal(ministryReturnPath(new URLSearchParams(treaty.split('?')[1]), 8), '/simulations/8?posta=offer-4');
 });
 
 test('stari URL ponude vodi u isti dosije samo igraču koji vodi državu', async () => {

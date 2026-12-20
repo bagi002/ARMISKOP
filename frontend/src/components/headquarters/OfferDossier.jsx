@@ -1,50 +1,55 @@
-import { useState } from 'react';
-import { answerDiplomacyOffer, answerUnificationOffer } from '../../api/simulationDiplomacyApi';
+import useUiModule from '../../hooks/useUiModule';
 import { mailOfferHref } from '../../utils/diplomacyNavigationUi';
-import { GameButton, GameModal } from '../ui';
+import { EmptyState, GameButton, GameModal } from '../ui';
 
-// Dosije dolazne ponude na Sredistu (REQ-SW-661): prihvati / odbij bez odlaska na Diplomatiju.
-function OfferDossier({ simulationId, item, position, total, onResolved, onClose }) {
-  const [busy, setBusy] = useState(''); // 'accept' | 'reject' dok se odgovor salje
-  const [error, setError] = useState('');
-
-  const run = async (answer) => {
-    setBusy(answer);
-    setError('');
-    try {
-      if (item.type === 'unification') await answerUnificationOffer(simulationId, item.unificationId, answer);
-      else await answerDiplomacyOffer(simulationId, item.offerId, answer);
-      onResolved(item.id);
-    } catch (actionError) {
-      setError(actionError.message);
-    } finally {
-      setBusy('');
-    }
-  };
+// Red pošte na Središtu: izbor poruke, bez odgovora. Odgovor je u istom dosijeu kao Pregovori (REQ-SW-1291).
+function OfferDossier({ simulationId, items, selectedId, missingId, onSelect, onClose }) {
+  const desk = useUiModule('relations');
+  const selected = items.find((item) => item.id === selectedId) ?? null;
+  const preview = selected?.type === 'unification'
+    ? 'Država koja se pripaja prestaje da postoji.'
+    : selected?.summary;
 
   return (
     <GameModal
       isOpen
-      eyebrow={`Pošta · ${item.toName}${total > 1 ? ` · ${position}/${total}` : ''}`}
-      title={item.title}
-      onClose={busy ? undefined : onClose}
-      footer={(
-        <div className="hq-offer-actions">
-          {busy ? null : <GameButton variant="ghost" to={mailOfferHref(simulationId, item)} onClick={onClose}>Otvori u Odnosima</GameButton>}
-          <GameButton variant="primary" disabled={busy === 'reject'} busy={busy === 'accept'} busyLabel="Šaljem…" onClick={() => run('accept')}>Prihvati</GameButton>
-          <GameButton disabled={busy === 'accept'} busy={busy === 'reject'} busyLabel="Šaljem…" onClick={() => run('reject')}>Odbij</GameButton>
-        </div>
-      )}
+      eyebrow="Pošta"
+      title="Dolazne ponude"
+      size={items.length ? 'wide' : undefined}
+      uiStyle={desk ? 'komanda' : undefined}
+      onClose={onClose}
+      footer={selected ? (
+        <GameButton variant="primary" to={mailOfferHref(simulationId, selected)}>Otvori dosije</GameButton>
+      ) : null}
     >
-      <dl className="dispatch-dossier-meta">
-        <div><dt>Od</dt><dd>{item.fromName}</dd></div>
-        <div><dt>Za</dt><dd>{item.toName}</dd></div>
-        <div><dt>Rok</dt><dd>potez {item.deadlineTurn}</dd></div>
-      </dl>
-      {item.summary ? <p className="dispatch-dossier-consequence">{item.summary}</p> : (
-        <p className="dispatch-dossier-consequence">Predlog čeka tvoj odgovor.</p>
-      )}
-      {error ? <p className="so-note is-error" role="alert">{error}</p> : null}
+      {missingId && !selected ? (
+        <EmptyState title="Poruka više nije dostupna"
+          message={items.length ? 'Izaberi drugu ponudu.' : 'Završeni predmeti su u Odnosima.'} announce />
+      ) : null}
+      {!items.length && !missingId ? (
+        <EmptyState title="Nema dolaznih ponuda" message="Završeni predmeti su u Odnosima." />
+      ) : null}
+      {items.length ? (
+        <div className="hq-mail-workspace">
+          <ul className={desk ? 'hq-mail-list ks-talk-rows' : 'hq-mail-list'}>
+            {items.map((item) => (
+              <li key={item.id}>
+                <button type="button" aria-current={item.id === selectedId ? 'true' : undefined} onClick={() => onSelect(item.id)}>
+                  <strong>{item.title}</strong>
+                  <span>{item.fromName} → {item.toName}</span>
+                  <small>Rok: potez {item.deadlineTurn}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {preview ? (
+            <div className="hq-mail-preview">
+              <h3>Sažetak</h3>
+              <p>{preview}</p>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </GameModal>
   );
 }

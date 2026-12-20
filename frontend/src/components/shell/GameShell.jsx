@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { UiStyleProvider } from '../../context/UiStyleContext';
+import useUiModule from '../../hooks/useUiModule';
 import { useDeskShell } from '../../hooks/useShellStyle';
 import useShellKeyboard from '../../hooks/useShellKeyboard';
 import useActiveState from '../../hooks/useActiveState';
@@ -14,6 +15,9 @@ import { rememberLastSimulation } from '../../utils/continueSimulationUi';
 import { buildStateSlot } from '../../utils/activeStateUi';
 import { capturePauseContext } from '../../utils/feedbackUi';
 import { resolveActiveNavKey, summarizeHud } from '../../utils/gameShellUi';
+import {
+  buildPlayDestinations, resolvePlayDeskLocation, resolvePlayDeskNote
+} from '../../utils/playDeskNav';
 import { resolveNavProfile } from '../../utils/simulationNavigation';
 import { buildTurnTransition } from '../../utils/turnTransitionUi';
 import CommandRail from './CommandRail';
@@ -58,7 +62,8 @@ function GameShell({ simulationId, children, overlay }) {
   const [pauseContext, setPauseContext] = useState(null);
   const [isRailOpen, setRailOpen] = useState(false);
   const [isCollapsed, setCollapsed] = useState(readCollapsed);
-  const desk = useDeskShell();
+  const publishedDesk = useDeskShell();
+  const stateDesk = useUiModule('state');
   const loadedId = simulation?.id;
   const loadedMode = simulation?.mode;
 
@@ -98,6 +103,15 @@ function GameShell({ simulationId, children, overlay }) {
 
   const { activeState, orderedStates } = useActiveState(simulationId, pathname, multiplayer.ownedStates);
   const navProfile = resolveNavProfile(multiplayer.mode);
+  const play = navProfile === 'play';
+  const desk = play || publishedDesk;
+  const { entry: deskEntry, destinationKey: deskDestinationKey } = play
+    ? resolvePlayDeskLocation(pathname, search, { ownsState: multiplayer.ownsState, activeStateId: activeState?.id })
+    : {};
+  const deskDestinations = deskEntry ? buildPlayDestinations(simulationId, activeState?.id, { pathname, search })[deskEntry] : [];
+  const deskNote = resolvePlayDeskNote(deskEntry, activeState?.id);
+  const stateTab = play && stateDesk && deskEntry === 'state' && pathname.startsWith(`/simulations/${simulationId}/states/`)
+    ? new URLSearchParams(search).get('tab') : undefined;
   useShellKeyboard(simulationId, {
     isPaused: isPaused || tutorial.isActive,
     onPause: openPause,
@@ -111,7 +125,7 @@ function GameShell({ simulationId, children, overlay }) {
   }, [pathname]);
 
   const activeKey = resolveActiveNavKey(pathname, search, { navProfile, ownsState: multiplayer.ownsState, ownsArmy: multiplayer.ownsArmy });
-  // Depeše, pauza i obračun su dio okvira, pa prate stil otvorenog ekrana (REQ-SW-1285).
+  // Portali okvira koriste stalni meni, a portali sadržaja stil aktivnog modula (REQ-SW-1285, REQ-SW-1292).
   return (
     <UiStyleProvider value={desk ? 'komanda' : null}>
       <div className={`gs-root${isCollapsed ? ' rail-collapsed' : ''}${desk ? ' is-desk' : ''}`} data-tour={TOUR.shell}>
@@ -120,7 +134,7 @@ function GameShell({ simulationId, children, overlay }) {
           summary={summarizeHud(simulation, { ...multiplayer, activeStateId: activeState?.id })}
           loadFailed={loadFailed}
           connectionError={multiplayer.connectionError}
-          stateSlot={buildStateSlot({ simulationId, multiplayer, activeState, states: simulation?.states })}
+          stateSlot={buildStateSlot({ simulationId, multiplayer, activeState, states: simulation?.states, stateTab })}
           simulationId={simulationId}
           onAdvanced={handleAdvanced}
           onPause={openPause}
@@ -131,6 +145,10 @@ function GameShell({ simulationId, children, overlay }) {
           ownedStates={orderedStates}
           activeKey={activeKey}
           activeStateId={activeState?.id}
+          deskEntry={deskEntry}
+          deskDestinations={deskDestinations}
+          deskNote={deskNote}
+          deskDestinationKey={deskDestinationKey}
         />
         <div className="gs-body">
           {/* Komandni sto ima meni u gornjoj traci; sva odredišta lijevog menija su u DeskNav (REQ-SW-1285). */}
@@ -146,7 +164,7 @@ function GameShell({ simulationId, children, overlay }) {
           />}
           {isRailOpen && !desk ? <button type="button" className="gs-rail-scrim" aria-label="Zatvori komandni meni" onClick={() => setRailOpen(false)} /> : null}
           <main id="gs-content" className="gs-content" tabIndex={-1} key={contentKey} data-tour={TOUR.content}>
-            {children}
+            <UiStyleProvider value={publishedDesk ? 'komanda' : null}>{children}</UiStyleProvider>
           </main>
         </div>
         {overlay}

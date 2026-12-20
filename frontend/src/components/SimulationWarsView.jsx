@@ -5,7 +5,7 @@ import WarMetricTiles from './WarMetricTiles';
 import { formatPoints, formatTerritory } from '../utils/simulationWarsUi';
 import { buildWarHubTabs, summarizeWarHub } from '../utils/warHubUi';
 import { describeEmptyWarList, resolveWarListHeading } from '../utils/warScreenUi';
-import { EmptyState, GameButton, GamePanel, GameTabs } from './ui';
+import { EmptyState, GameButton, GamePanel, GameTabs, ScopeSwitch } from './ui';
 
 const sortOptions = [
   { value: 'start:desc', label: 'Najnoviji početak' },
@@ -17,10 +17,6 @@ const sortOptions = [
   { value: 'battles:desc', label: 'Najviše bitaka' },
   { value: 'losses:desc', label: 'Najveći gubici' }
 ];
-
-function buildMineTabs(allCount, mineCount) {
-  return [{ key: 'all', label: 'Svi', badge: allCount }, { key: 'mine', label: 'Moji', badge: mineCount }];
-}
 
 // Spisak ratova u varijanti Štab (REQ-SW-590, REQ-SW-610, REQ-SW-958): naslov bez imena partije (ono je u HUD-u),
 // sažetak, filter statusa Aktivni / Mir u toku / Istorija sa brojem (?tab=, i /wars?tab=peace sa Središta),
@@ -62,8 +58,8 @@ function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars,
         <div className="war-list-filters">
           <GameTabs asFilter tabs={buildWarHubTabs(scopedWars)} activeKey={controls.activeTab} onChange={actions.setActiveTab} label="Status rata" />
           {controls.usesSeats ? (
-            <GameTabs asFilter tabs={buildMineTabs(snapshot.wars.length, mineCount)} activeKey={mine ? 'mine' : 'all'}
-              onChange={(key) => actions.setMineOnly(key === 'mine')} label="Koji ratovi" />
+            <ScopeSwitch label="Opseg ratova" mineOnly={mine} onChange={actions.setMineOnly}
+              mineCount={mineCount} allCount={snapshot.wars.length} />
           ) : null}
         </div>
         <div className="war-list-toolbar">

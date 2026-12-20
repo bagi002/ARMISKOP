@@ -8,6 +8,8 @@ import CityHeader from '../components/CityHeader';
 import LoadFailureState from '../components/LoadFailureState';
 import CityOccupationBanner from '../components/CityOccupationBanner';
 import { LoadingState, GameButton, GameTabPanels, GameTabs } from '../components/ui';
+import { useMultiplayer } from '../context/MultiplayerContext';
+import { resolveStateDeskBackLink } from '../utils/stateDeskUi';
 import { resolveDirectoryBackLink } from '../utils/cityReturnPath';
 import { resolveMapReturnPath } from '../utils/mapReturnContext';
 import { toGameTabs } from '../utils/dossierUi';
@@ -58,6 +60,7 @@ function cityTabs(city, universities) {
 function SimulationCityPage() {
   const { simulationId, cityId } = useParams();
   const groupId = useId();
+  const { ownedStates } = useMultiplayer();
   const { record: loadedRecord, loadFailure, isLoading, reload, actionError, notice, busyAction, runAction } = useSimulationCity(simulationId, cityId);
   useActionToasts({ notice, error: actionError });
   const selection = useCityPageSelection();
@@ -69,7 +72,8 @@ function SimulationCityPage() {
 
   if (loadFailure) {
     const mapPath = resolveMapReturnPath(searchParams, simulationId);
-    const back = resolveDirectoryBackLink(searchParams, simulationId)
+    const back = resolveStateDeskBackLink(searchParams, simulationId, ownedStates?.map(({ id }) => id), cityId)
+      ?? resolveDirectoryBackLink(searchParams, simulationId)
       ?? (mapPath ? { to: mapPath, label: 'Nazad na mapu' } : { to: `/simulations/${simulationId}/cities`, label: 'Nazad na gradove' });
     return (
       <LoadFailureState error={loadFailure} texts={FAILURE_TEXTS} onRetry={reload} isRetrying={isLoading}

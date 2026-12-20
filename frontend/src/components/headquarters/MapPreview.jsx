@@ -8,9 +8,9 @@ import PanelHead from './PanelHead';
 
 // Sazeta karta (REQ-SW-954): izabrana drzava na istoj mini mapi kao na Pregledu drzave, sa maglom rata iz zapisa
 // mape. Bez drzave (GM, posmatrac) crta cijelu mapu. Puna mapa ostaje poseban ekran.
-function MapPreview({ simulationId, state = null, preview }) {
+function MapPreview({ simulationId, state = null, preview, frameWorld = false }) {
   const { record, isLoading, error, reload } = preview;
-  const mini = useMemo(() => (record ? buildStateMiniMap(record, state, { wholeMap: true }) : null), [record, state]);
+  const mini = useMemo(() => (record ? buildStateMiniMap(record, state, { wholeMap: true, frameWorld }) : null), [record, state, frameWorld]);
   const losses = mini?.occupied.filter((zone) => zone.isLoss).length ?? 0;
   return (
     <GamePanel className="hq-map" data-tour={TOUR.hqMap}>
@@ -20,7 +20,7 @@ function MapPreview({ simulationId, state = null, preview }) {
         empty={{ title: 'Partija nema mapu', message: 'Mapu možeš napraviti na ekranu Mapa.' }}>
         {() => (
           <>
-            <StateMiniMap mini={mini} stateColor={state?.color} label={state ? `Karta države ${state.name}` : 'Karta svih država'} />
+            <StateMiniMap mini={mini} stateColor={state?.color} label={frameWorld ? 'Karta partije' : state ? `Karta države ${state.name}` : 'Karta svih država'} />
             {state ? (
               <p className="hq-map-note">
                 <span>{formatRoundedNumber(state.territoryKm2 ?? 0)} km²</span>

@@ -1,15 +1,17 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ViewState } from '../components/ui';
 import { createSimulationArmy } from '../api/simulationsApi';
 import SimulationArmiesView from '../components/SimulationArmiesView';
 import useSimulationArmies from '../hooks/useSimulationArmies';
 import { validateArmyDraft } from '../utils/simulationArmiesUi';
+import { withReturnPath } from '../utils/cityReturnPath';
 
 // Spisak vojski (REQ-SW-588, REQ-SW-957): učitavanje i greška sa ponovnim pokušajem kroz ViewState;
 // prazan spisak je u tabeli, jer i tada ostaje "Kreiraj vojsku".
 function SimulationArmiesPage() {
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const { simulationId } = useParams();
   const { simulation, setSimulation, isLoading, error, reload } = useSimulationArmies(simulationId);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -57,7 +59,7 @@ function SimulationArmiesPage() {
           isCreateModalOpen={isCreateModalOpen}
           isSaving={isSaving}
           modalError={modalError}
-          onArmyOpen={(army) => navigate(`/simulations/${simulationId}/armies/${army.id}`)}
+          onArmyOpen={(army) => navigate(withReturnPath(`/simulations/${simulationId}/armies/${army.id}`, pathname + search))}
           onOpenCreate={() => {
             setModalError('');
             setIsCreateModalOpen(true);

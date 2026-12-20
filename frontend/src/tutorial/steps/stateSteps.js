@@ -32,7 +32,7 @@ const PLAY_STATE = Object.freeze([
   {
     id: 'nav-my-cities',
     title: 'Moji gradovi',
-    body: 'Gradovi pod tvojom kontrolom: izgradnja, stanovništvo i lokalna ekonomija.',
+    body: 'Država → Teritorija otvara gradove izabrane države. U registru Svijet → Gradovi možeš izabrati Moji ili Svi.',
     target: TOUR.nav('my-cities'),
     routeSuffix: '/cities?mine=1',
     placement: 'right',

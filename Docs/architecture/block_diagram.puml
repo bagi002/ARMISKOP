@@ -1544,7 +1544,7 @@ component "shared/movement\n(unitSpeedPolicy, hexPathfinding A*, territoryAccess
 component "Backend kretanje\n(movement/: movementRelationsRepository, unitPositionRepository,\norderTargetResolver, unitOrderRepository, movementTurnRepository;\nmodels/movementTurnModel + auto-povratak sa zabranjene teritorije)" as Movement349
 component "Servisi i API\n(mapUnitsService.buildVisibleMapUnits, movementActionService,\nsimulationMovementController: order, base-city)" as MovementApi347
 component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, mapAirSelectionUi REQ-SW-1000,\nMapUnitPanel, MapUnitContextMenu, unitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
-component "Zona odgovornosti REQ-SW-1246\n(shared/map zoneGrowth + responsibilityZones + zoneConnect,\nmapResponsibilityZoneUi, useResponsibilityZone, responsibilityZonePainter;\nKF: celije clanica, Issue #660;\nblaga sjenka, bez samostalnih bataljona, Issue #665;\nnezavisne zone kopnenih, vazdusnih i samostalnih PVO, Issue #672/#678;\njedinica uvijek u zoni svoje formacije, Issue #680;\nposlije rasporeda generala zona formacije je povezana, Issue #690)" as ResponsibilityZone1246
+component "Zona odgovornosti REQ-SW-1246\n(shared/map zoneGrowth + responsibilityZones + zoneDomains + zoneConnect,\nmapResponsibilityZoneUi, useResponsibilityZone, responsibilityZonePainter;\nKF: celije clanica, Issue #660;\nblaga sjenka, bez samostalnih bataljona, Issue #665;\nnezavisne zone kopnenih, vazdusnih i samostalnih PVO, Issue #672/#678;\nmjesovita RV i PVO divizija: djeca u svojim domenima, zona = unija;\njedinica uvijek u zoni svoje formacije, Issue #680;\nposlije rasporeda generala zona formacije je povezana, Issue #690)" as ResponsibilityZone1246
 component "MapCityMobilizeActions\n(panel grada: bataljon u izabranom gradu;\nREQ-SW-1280, REQ-SW-1281, Issue #659)" as MapMobilize659
 MovementUi351 ..> ResponsibilityZone1246
 ResponsibilityZone1246 ..> Renderer335 : options.zone
@@ -3979,12 +3979,12 @@ EditorSession1202 --> MapLibrary585 : GET /api/maps/:id (samo novo otvaranje)
 component "useMapDraft.requestLayout + useMapLayoutEditor.layoutStatus\n(ready / computing / failed; radnik javlja i pad;\nčuvanje čeka 'ready'; REQ-SW-1217)" as EditorLayout1217
 EditorHooks1061 --> EditorLayout1217 : requestLayout(true), čeka layoutStatus
 
-' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
-component "militarySpendingStatisticsService + militarySpendingYearModel\n(prethodna godina, vojni rashodi, % BDP-a; REQ-SW-1100..1102)" as MilitarySpending1100
+' REQ-SW-1294: izdvajanja za vojsku kao pokazatelji statistike država (zamjenjuje REQ-SW-1100..1105, REQ-SW-1282)
+component "militarySpendingStatisticsService + militarySpendingSeriesModel\n(12 mjeseci po zatvorenom potezu, vojni rashodi, % BDP-a; REQ-SW-1294)" as MilitarySpending1100
 component "simulationMilitarySpendingRepository\n(simulation_state_turn_expenses, grupa Vojska)" as MilitarySpendingRepo1101
-component "StatisticsMilitarySpendingPanel + militarySpendingUi\n(Pregled i kartica Izdvajanja: % BDP-a, mil./mlrd. EUR;\nREQ-SW-1103..1104, REQ-SW-1282, Issue #662)" as MilitarySpendingUi1103
-StatsAtlas1080 --> MilitarySpendingUi1103 : kartica Pregled i Izdvajanja
-MilitarySpendingUi1103 --> MilitarySpending1100 : GET /simulations/:id/statistics (militarySpending)
+component "statisticsExtraMetrics + militarySpendingUi\n(pokazatelji grupe Vojska: % BDP-a i 12 mjeseci, mil./mlrd. EUR;\nPregled, rang lista i grafikon Države; REQ-SW-1294)" as MilitarySpendingUi1103
+StatsAtlas1080 --> MilitarySpendingUi1103 : grupa Vojska (?tab=military -> Države)
+MilitarySpendingUi1103 --> MilitarySpending1100 : GET /simulations/:id/statistics (serija države)
 MilitarySpending1100 --> MilitarySpendingRepo1101
 ' REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)
 component "SimulationMarketPage\n(ucitavanje, greska + Pokusaj ponovo, Nazad na Srediste)" as MarketPage1050
@@ -4085,6 +4085,19 @@ DeskShell625 --> DeskScope625 : stil okvira
 DeskScope625 --> DeskPortals625 : kontekst ili zahtjev za potvrdu
 DeskScope625 --> DeskAssets625 : tokeni unutar opsega
 
+' REQ-SW-1292: pet stalnih odredišta SP i običnog MP (#629)
+component "Profil play\nresolveNavProfile" as PlayProfile629
+component "Mapa odredišta\nplayDeskNav" as PlayDest629
+component "Druga traka\nDeskDestinations" as PlayBar629
+component "Opseg registra\nScopeSwitch" as Scope629
+component "GM lijevi meni\nCommandRail" as GmRail629
+PlayProfile629 --> DeskShell625 : SP/MP uvijek pet ulaza
+PlayDest629 --> PlayBar629 : odredišta izabranog ulaza
+DeskShell625 --> PlayBar629 : odredišta ispod stalnih komandi
+DeskShell625 --> DeskScope625 : sadržaj zadržava stil aktivnog modula
+PlayBar629 --> Scope629 : Moji/Svi u registru
+PlayProfile629 --> GmRail629 : GM zadržava svoj profil
+
 ' REQ-SW-1286: provjere i povratak parcijalnog izdanja (#641)
 component "Zajedničke UI provjere\nnpm run test:ui-release" as UiChecks641
 component "Uporedna proba\nv2.0.0 i kandidat na istoj partiji" as UiTrial641
@@ -4113,6 +4126,14 @@ component "GET /diplomacy?view=public" as PublicDiplomacy688
 WorldDiplomacy688 --> PublicDiplomacy688 : države, odnosi i važeći sporazumi
 WorldDiplomacy688 ..> Talks626 : stari URL ponude, uz pravo pristupa
 
+' REQ-SW-1291: isti dosije ponude i povratak (#628)
+component "Pošta na Središtu\n(red, izbor i sažetak)" as Mail628
+component "Dosije ponude u Pregovorima" as OfferDossier628
+Mail628 --> OfferDossier628 : isti predmet i povratak na izabranu poruku
+Talks626 --> OfferDossier628 : uslovi, posljedice, ovlašćenja i potvrda
+WorldDiplomacy688 ..> OfferDossier628 : stari URL, uz pravo pristupa
+RelationsTabs626 --> OfferDossier628 : otvori ponudu iz registra i sačuvaj povratak
+
 ' REQ-SW-1290: teritorijalni raspored formacija AI generala (Issue #690)
 component "generalFormationTree\n(stablo kopnenih formacija, list = brigada)" as FormTree690
 component "generalFormationSectors\n(povezani sektori rastom iz jednog sjedista)" as FormSect690
@@ -4126,4 +4147,24 @@ FormSect690 --> FormTree690
 MoveFight469 --> WarRear690 : rat sa frontom, jedinice van fronta
 WarRear690 --> Peace811 : planPeaceDeployment
 ResponsibilityZone1246 ..> ZoneConnect690 : provjera cjelovitosti zone
+
+' REQ-SW-1293: Središte Komandnog stola (#630)
+component "Središte Komandnog stola\nHeadquartersDesk" as HeadquartersDesk630
+component "Red odluka\nHeadquartersDecisionQueue / headquartersDecisionUi" as DecisionQueue630
+component "Postojeći dosijei\nOdnosi, rat, depeše, predlozi" as DecisionTarget630
+Headquarters584 --> HeadquartersDesk630 : SP/MP, modul headquarters
+HeadquartersDesk630 --> HeadquartersData584 : posljednji poznati podaci
+HeadquartersDesk630 --> MapPreview954 : postojeća mapa i vidljivost
+HeadquartersDesk630 --> DecisionQueue630
+DecisionQueue630 --> DecisionTarget630 : konkretan predmet i povratna adresa
+
+' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
+component "Okvir Države / StateDeskBar" as StateDesk653
+component "Pregled / StateOverviewDesk" as StateOverview653
+component "Teritorija / StateTerritoryDesk" as StateTerritory653
+component "Grad i fabrika / SimulationCityPage" as StateCity653
+StateDesk653 --> StateOverview653 : izabrana država, postojeća mapa i pokazatelji
+StateDesk653 --> StateTerritory653 : gradovi, fabrike, postojeća prava
+StateTerritory653 <--> StateCity653 : tačan predmet, povratak sa izborom i opsegom
+
 @enduml

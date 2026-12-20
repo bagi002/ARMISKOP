@@ -11,7 +11,7 @@ import {
 } from '../../utils/diplomaticStateUi';
 import { resolveDirectoryReturnPath } from '../../utils/cityReturnPath';
 import { resolveMapReturnPath } from '../../utils/mapReturnContext';
-import { ministryReturnPath } from '../../utils/diplomacyNavigationUi';
+import { dossierReturnLabel, ministryReturnPath } from '../../utils/diplomacyNavigationUi';
 import { resolveStateColor, resolveStateInitials } from '../../utils/stateOverviewUi';
 import useRetryableRecord from '../../hooks/useRetryableRecord';
 import EmbassyCard from '../embassy/EmbassyCard';
@@ -66,7 +66,7 @@ function DiplomaticStateView() {
   const ministryBack = ministryReturnPath(searchParams, simulationId);
   const backButton = (
     <GameButton variant="ghost" to={mapReturnTo ?? ministryBack ?? statesPath}>
-      {mapReturnTo ? 'Nazad na mapu' : ministryBack ? 'Nazad na diplomatiju' : 'Nazad na države'}
+      {mapReturnTo ? 'Nazad na mapu' : ministryBack ? dossierReturnLabel(ministryBack) : 'Nazad na države'}
     </GameButton>
   );
   if (error) {
@@ -97,7 +97,7 @@ function DiplomaticStateView() {
           <div className="diplomatic-state-actions">
             {mapReturnTo ? <GameButton variant="ghost" to={mapReturnTo}>Nazad na mapu</GameButton> : null}
             <GameButton variant="ghost" to={statesPath}>Države</GameButton>
-            <GameButton variant="ghost" to={ministryBack ?? `/simulations/${simulationId}/diplomacy`}>{ministryBack ? 'Nazad na diplomatiju' : 'Diplomatija'}</GameButton>
+            <GameButton variant="ghost" to={ministryBack ?? `/simulations/${simulationId}/diplomacy`}>{ministryBack ? dossierReturnLabel(ministryBack) : 'Diplomatija'}</GameButton>
             {focus ? <GameButton variant="primary" to={myRelationsPath}>Odnosi sa mojom</GameButton> : null}
           </div>
         )}

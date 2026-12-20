@@ -1,7 +1,11 @@
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import OwnedLink from './multiplayer/OwnedLink';
 import { useMultiplayer } from '../context/MultiplayerContext';
+import { useCityLink } from '../context/ConfederationViewContext';
+import { readDirectoryOrder, updateDirectoryOrder } from '../utils/atlasDirectoryUi';
+import { sortRows } from '../utils/uiKit';
+import { scrollToElement } from '../utils/scrollToElement';
 import FactoryXpMeter from './FactoryXpMeter';
 import { withReturnPath } from '../utils/cityReturnPath';
 import { cityPath, formatEur, formatPopulation, formatXp, statePath } from '../utils/cityEconomyUi';
@@ -9,31 +13,47 @@ import { FACTORY_TABLE_COLUMNS, resolveRowActivation, selectColumns } from '../u
 import { Chip, DataTable } from './ui';
 
 // Tabela fabrika (REQ-SW-587): DataTable sa sortiranjem; klik bira red, drugi klik (ili Enter) otvara grad fabrike.
-function factoryDetailPath(simulationId, factory, returnTo) {
+const FACTORY_DEFAULT_ORDER = { key: 'xp', direction: 'desc' };
+
+function factoryDetailPath(href, factory, returnTo) {
   const selection = new URLSearchParams({ tab: 'factories', factory: factory.id });
-  return withReturnPath(`${cityPath(simulationId, factory.cityId)}?${selection}`, returnTo);
+  return withReturnPath(`${href}${href.includes('?') ? '&' : '?'}${selection}`, typeof returnTo === 'function' ? returnTo(factory) : returnTo);
 }
 
-function SimulationFactoriesTable({ simulationId, factories, showState = true, returnTo, emptyText = 'Nema fabrika za prikaz.' }) {
+function SimulationFactoriesTable({ simulationId, factories, showState = true, returnTo, scoped = false, highlightId = '', emptyText = 'Nema fabrika za prikaz.' }) {
   const navigate = useNavigate();
   const { ownsState } = useMultiplayer();
-  const [selectedKey, setSelectedKey] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const { cityHref, canOpenCity } = useCityLink();
+  const [selectedKey, setSelectedKey] = useState(highlightId ? Number(highlightId) : null);
+  const selectedRef = useRef(null);
+  const canOpen = scoped ? canOpenCity : ownsState;
+  const detailPath = (factory) => factoryDetailPath(
+    scoped ? cityHref(simulationId, factory.cityId, factory.stateId) : cityPath(simulationId, factory.cityId),
+    factory, returnTo
+  );
+
+  useEffect(() => {
+    if (!scoped || !highlightId) return;
+    selectedRef.current?.querySelector('a')?.focus({ preventScroll: true });
+    scrollToElement(selectedRef.current, { block: 'nearest' });
+  }, [scoped, highlightId]);
   const stop = (event) => event.stopPropagation();
 
   const columns = useMemo(() => {
     const renderers = {
       name: (factory) => (
         <span className="dossier-cell-name">
-          <OwnedLink owned={ownsState(factory.stateId)} to={factoryDetailPath(simulationId, factory, returnTo)} onClick={stop}>
+          <OwnedLink owned={canOpen(factory.stateId)} to={detailPath(factory)} onClick={stop}>
             {factory.name}
           </OwnedLink>
-          {!ownsState(factory.stateId) ? <Chip>Samo pregled</Chip> : null}
+          {!canOpen(factory.stateId) ? <Chip>Samo pregled</Chip> : null}
           {factory.dropsNextTurn ? <Chip tone="red">Pada nivo</Chip> : null}
         </span>
       ),
       cityName: (factory) => (
         <span>
-          <OwnedLink owned={ownsState(factory.stateId)} to={factoryDetailPath(simulationId, factory, returnTo)} onClick={stop}>{factory.cityName}</OwnedLink>
+          <OwnedLink owned={canOpen(factory.stateId)} to={detailPath(factory)} onClick={stop}>{factory.cityName}</OwnedLink>
           {factory.cityIsCapital ? ' ★' : null}
         </span>
       ),
@@ -54,16 +74,24 @@ function SimulationFactoriesTable({ simulationId, factories, showState = true, r
       xpDecay: (factory) => <span className="is-negative">-{formatXp(factory.xpDecay)}</span>
     };
     return selectColumns(FACTORY_TABLE_COLUMNS, { showState }).map((column) => ({ ...column, longText: ['name', 'cityName', 'stateName'].includes(column.key), render: renderers[column.key] }));
-  }, [showState, simulationId, ownsState, returnTo]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [showState, simulationId, ownsState, canOpen, cityHref, returnTo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onSelect = (factory) => {
-    const action = resolveRowActivation({ selectedKey, rowKey: factory.id, canOpen: ownsState(factory.stateId) });
-    if (action === 'open') navigate(factoryDetailPath(simulationId, factory, returnTo));
+    const action = resolveRowActivation({ selectedKey, rowKey: factory.id, canOpen: canOpen(factory.stateId) });
+    if (action === 'open') navigate(detailPath(factory));
     else setSelectedKey(factory.id);
   };
 
+  const order = readDirectoryOrder(params, columns, FACTORY_DEFAULT_ORDER);
+  const rows = scoped ? sortRows(factories, columns, order) : factories;
+  const onSortChange = scoped
+    ? (key) => setParams((current) => updateDirectoryOrder(current, order, key), { replace: true })
+    : undefined;
+
   return (
-    <DataTable columns={columns} rows={factories} initialSort={{ key: 'xp', direction: 'desc' }} selectedKey={selectedKey}
+    <DataTable columns={columns} rows={rows} initialSort={FACTORY_DEFAULT_ORDER} selectedKey={selectedKey}
+      sort={order} onSortChange={onSortChange} stickyHeader={scoped}
+      rowProps={(factory) => String(factory.id) === highlightId ? { ref: selectedRef } : undefined}
       onSelect={onSelect} emptyTitle="Nema fabrika" emptyMessage={emptyText} label="Fabrike" />
   );
 }

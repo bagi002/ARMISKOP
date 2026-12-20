@@ -14,14 +14,15 @@ import { canChangeCityCapital } from '../../utils/stateSectionDetailsUi';
 
 // Kartica "Gradovi": brzi filteri sa brojem, pretraga, sortiranje, kartice ili tabela; grad iz ?city= je istaknut (REQ-SW-259).
 // Filteri i pretraga (?q=) su u URL-u, a otvoreni grad nosi povratnu adresu ove kartice (REQ-SW-511).
-function StateCitiesDirectory({ simulationId, cities, showState, state, onChangeCapital, busyAction }) {
+function StateCitiesDirectory({ simulationId, cities, showState, state, onChangeCapital, busyAction, desk = false }) {
   const { ownsState } = useMultiplayer();
   const [searchParams, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
   const query = searchParams.get('q') ?? '';
   const { canOpenCity } = useCityLink();
   const returnTo = buildCitiesReturnPath(pathname, searchParams);
-  const directory = readCityDirectory(searchParams);
+  const defaultView = desk ? 'table' : 'cards';
+  const directory = readCityDirectory(searchParams, defaultView);
   const highlightRef = useRef(null);
   const sectionRef = useRef(null);
   const counts = useMemo(() => countCityFilters(cities), [cities]);
@@ -30,9 +31,10 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
   const setParam = (key, value) => setSearchParams((current) => withParam(current, key, value), { replace: true });
 
   useEffect(() => {
-    const target = highlightRef.current ?? sectionRef.current?.querySelector('tr.highlighted');
-    scrollToElement(target, { block: 'center' });
-  }, [directory.highlightId, directory.view]);
+    const target = highlightRef.current ?? sectionRef.current?.querySelector('tr[aria-current]');
+    if (desk) target?.querySelector('a')?.focus({ preventScroll: true });
+    scrollToElement(target, { block: desk ? 'nearest' : 'center' });
+  }, [directory.highlightId, directory.view, desk]);
 
   if (cities.length === 0) {
     return (
@@ -42,7 +44,7 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
 
   return (
     <CityReturnProvider returnTo={returnTo}>
-    <div ref={sectionRef}><GamePanel chamfered={false} className="state-cities-directory" eyebrow="Izvještaj" title="Gradovi države">
+    <div ref={sectionRef} className={desk ? "ks-territory-cities" : undefined}><GamePanel chamfered={false} className="state-cities-directory" eyebrow={desk ? undefined : "Izvještaj"} title={desk ? undefined : "Gradovi države"}>
       <div className="education-chips" role="group" aria-label="Brzi filteri gradova">
         {CITY_FILTERS.map((option) => (
           <button
@@ -59,6 +61,11 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
         ))}
       </div>
       <div className="education-toolbar">
+        {desk ? <div className="ks-territory-filter">
+          <select aria-label="Filter gradova" value={directory.filter} onChange={(event) => setParam('filter', event.target.value)}>
+            {CITY_FILTERS.map((option) => <option key={option.key} value={option.key}>{option.label} ({counts[option.key]})</option>)}
+          </select>
+        </div> : null}
         <input type="search" className="education-search" value={query} placeholder="Traži grad" aria-label="Pretraga gradova"
           onChange={(event) => setParam('q', event.target.value)} />
         <select value={directory.sort} aria-label="Sortiranje" onChange={(event) => {
@@ -68,14 +75,14 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
           {Object.entries(CITY_SORTS).map(([key, option]) => <option key={key} value={key}>Sortiraj: {option.label}</option>)}
         </select>
         <span className="education-count">{rows.length === cities.length ? cities.length : `${rows.length} / ${cities.length}`}</span>
-        <EducationViewToggle view={directory.view} onChange={(view) => setParam('view', view === 'table' ? 'table' : '')} />
+        <EducationViewToggle view={directory.view} onChange={(view) => setParam('view', view === defaultView ? '' : view)} />
       </div>
       {rows.length === 0 ? <EmptyState title="Nema rezultata" message="Nijedan grad ne odgovara filterima." /> : null}
       {rows.length > 0 && directory.view === 'table' ? (
-        <SimulationCitiesTable simulationId={simulationId} cities={rows} showState={showState} highlightId={directory.highlightId} rememberOrder defaultOrder={null} />
+        <SimulationCitiesTable simulationId={simulationId} cities={rows} showState={showState} highlightId={directory.highlightId} rememberOrder defaultOrder={null} stickyHeader={desk} />
       ) : null}
       {rows.length > 0 && directory.view === 'cards' ? (
-        <div className="state-city-tiles">
+        <div className={`state-city-tiles${desk ? " ks-territory-city-cards" : ""}`}>
           {rows.map((city) => {
             const isHighlighted = String(city.id) === directory.highlightId;
             return (

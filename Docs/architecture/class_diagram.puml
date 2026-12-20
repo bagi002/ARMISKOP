@@ -8187,10 +8187,16 @@ class ResponsibilityZones1246 <<shared>> {
   +buildStateZones({grid, landCells, holderKeys, nodes, stateId, states}) : Map<id, cells>
   +resolveResponsibilityZone({grid, landCells, holderKeys, nodes, unitId, states}) : cells
   +isZoneFormation(node) : formacija iznad bataljona
-  +resolveZoneDomain(node, children) : ground | air | air_defense (Issue #672, #678)
-  +isAirZoneNode(node, children) : avioni/helikopteri nezavisno od kopnenih (Issue #672)
   -zoneMembers(members) : bez samostalnih bataljona uz formacije (Issue #665)
+  -unionCells(lists) : zona mjesovite RV i PVO formacije
 }
+class ZoneDomains1246 <<shared>> {
+  +isZoneFormation(node) : formacija iznad bataljona
+  +resolveZoneDomain(node, children, {insideSplit}) : ground | air | air_defense | split (Issue #672, #678)
+  +isAirZoneNode(node, children) : avioni/helikopteri nezavisno od kopnenih (Issue #672)
+  +collectDomainRoots(starts, children) : Map domen -> korijeni; split formacija ide do djece
+}
+ResponsibilityZones1246 ..> ZoneDomains1246
 class MapResponsibilityZoneUi1246 <<frontend>> {
   +canShowResponsibilityZone(node)
   +buildResponsibilityZone({map, holderKeys, nodes, selectedNodes, states}) : {unitId, name, color, cells, path} | null
@@ -13983,8 +13989,10 @@ AtlasDetails475 --> AtlasReturnPath475
 
 class DiplomacyNavigation484 <<UI module>> {
   +mailOfferHref(simulationId, item)
+  +mailReturnHref(simulationId, itemId)
   +ministryStateHref(simulationId, stateId, owned, returnTo)
   +ministryReturnPath(searchParams, simulationId)
+  +dossierReturnLabel(path)
 }
 SimulationDiplomacyPage371 --> DiplomacyNavigation484
 
@@ -14159,36 +14167,42 @@ UseMapEditorSave1061 ..> UseMapDraft1217 : requestLayout, layoutStatus
 UseMapDraft585 ..> UseMapLayoutWorker : enabled = korak nije Države ili raspored zatražen
 UseMapLayoutWorker ..> UseMapDraft1217 : errorKey (greška i pad radnika vezani za zahtjev)
 
-' REQ-SW-1100..1105: izdvajanja za vojsku prethodne završene godine (#526)
-class MilitarySpendingYearModel1100 <<model>> {
+' REQ-SW-1294: izdvajanja za vojsku kao pokazatelji statistike država (zamjenjuje REQ-SW-1100..1105, REQ-SW-1282)
+class MilitarySpendingSeriesModel1294 <<model>> {
   +MILITARY_EXPENSE_CATEGORIES
-  +buildMilitarySpendingYear({ currentYear, turnsInYear, stateRows, militaryByTurn, ledgerSince })
+  +EMPTY_POINT
+  +buildMilitarySpendingByTurn(stateRows, militaryByTurn, { turnsPerYear, ledgerSince }): Map "state:turn" -> { militarySpendingYear, militaryGdpShare }
   +resolveMilitaryGdpPercent(amount, gdp)
+  -resolveWindowPoint(byTurn, stateId, turn, militaryByTurn, options): pun prozor od 12 mjeseci ili prazno
 }
 class SimulationMilitarySpendingRepository1101 <<repository>> {
   +loadMilitaryExpenseTotals(simulationId, fromTurn, toTurn): Map
 }
 class MilitarySpendingStatisticsService1102 <<service>> {
-  +loadMilitarySpendingYear(simulationId, turn, stateRows)
+  +TURNS_PER_YEAR
+  +loadMilitarySpendingByTurn(simulationId, currentTurn, stateRows, ledgerSince): Map
 }
-class StatisticsMilitarySpendingPanel1103 <<React>>
 class MilitarySpendingUi1104 <<UI module>> {
-  +buildMilitarySpendingRows(spending)
   +formatCompactMoney(value)
   +formatGdpShare(percent)
-  +resolveShareScale(rows)
-  +describeMilitarySpendingYear(spending)
 }
-SimulationStatisticsService --> MilitarySpendingStatisticsService1102 : militarySpending
+class StatisticsExtraMetrics1294 <<UI module>> {
+  +EXTRA_STATE_METRICS: ... militaryGdpShare, militarySpendingYear (grupa Vojska)
+}
+class StatisticsNavigationUi1294 <<UI module>> {
+  +isLegacyMilitarySearch(params)
+  +legacyMilitarySearch(params): ?tab=states&metric=militaryGdpShare
+  +resolveRequestedMetric(params)
+}
+SimulationStatisticsService --> MilitarySpendingStatisticsService1102 : tačke serije države
 MilitarySpendingStatisticsService1102 --> SimulationMilitarySpendingRepository1101
-MilitarySpendingStatisticsService1102 --> MilitarySpendingYearModel1100
-SimulationMilitarySpendingRepository1101 ..> MilitarySpendingYearModel1100 : kategorije grupe Vojska
-StatisticsMilitarySpendingPanel1103 ..> MilitarySpendingUi1104
-StatisticsOverviewPanel500 --> StatisticsMilitarySpendingPanel1103 : militarySpending
+MilitarySpendingStatisticsService1102 --> MilitarySpendingSeriesModel1294
+SimulationMilitarySpendingRepository1101 ..> MilitarySpendingSeriesModel1294 : kategorije grupe Vojska
+StatisticsExtraMetrics1294 ..> MilitarySpendingUi1104 : format
 class SimulationStatisticsPage1282 <<frontend>> {
-  +kartica Izdvajanja (?tab=military)
+  +?tab=military -> kartica Države, udio u BDP-u
 }
-SimulationStatisticsPage1282 --> StatisticsMilitarySpendingPanel1103 : Issue #662
+SimulationStatisticsPage1282 ..> StatisticsNavigationUi1294
 ' REQ-SW-1050 / REQ-SW-1051 / REQ-SW-1052: vojni market, tenderi i pregovori u varijanti Stab (#486)
 class MarketScreenUi1050 <<module>> {
   +buildBuyerFacts(buyer)
@@ -14413,6 +14427,28 @@ PortalModal625 --> UiStyleContext625 : atribut na korijenu portala
 Confirm625 --> UiStyleContext625 : snima stil pri zahtjevu
 Confirm625 --> PortalModal625 : prosljeđuje snimljeni stil
 
+' REQ-SW-1292: pet stalnih odredišta (#629)
+class "playDeskNav" as PlayDesk629 <<module>> {
+  +buildPlayDestinations(simulationId, activeStateId, location)
+  +resolvePlayDeskLocation(pathname, search, ownership)
+  +resolvePlayEntryHref(simulationId, entryKey, activeStateId)
+}
+class "DeskDestinations" as DeskBar629 <<component>> {
+  +entry
+  +destinations
+  +note
+}
+class "ScopeSwitch" as ScopeSwitch629 <<component>> {
+  +mineOnly
+  +mineLabel
+  +allLabel
+}
+class "GameShell" as Shell629 <<component>>
+Shell629 --> PlayDesk629 : play profil na svakoj stranici
+Shell629 --> DeskBar629 : druga traka
+DeskBar629 --> PlayDesk629
+ScopeSwitch629 --> Shell629 : isti opseg u registrima
+
 ' REQ-SW-1286: struktura zapisa na GitHub tiketu (#641)
 class "Zapis provjere cjeline" as UiEvidence641 <<record>> {
   +tiket, opseg, kandidatCommit, izdanje
@@ -14462,6 +14498,17 @@ class PublicDiplomacy688 <<record>> {
 WorldDiplomacy688 --> PublicDiplomacy688 : filtrira države igrača
 WorldDiplomacy688 ..> RelationsTalkDesk626 : stari direktni link
 
+' REQ-SW-1291: isti dosije ponude iz pošte i Odnosa (#628)
+class OfferDossier628 <<frontend>>
+class DossierUnification628 <<frontend>>
+class RelationsTalkDesk628 <<frontend>>
+OfferDossier628 ..> UiModules625 : čita prikaz modula Odnosi
+OfferDossier628 --> PortalModal625 : lista, sažetak i radnja
+OfferDossier628 --> DiplomacyNavigation484 : otvara isti predmet
+RelationsTalkDesk628 --> DossierUnification628 : uslovi, posljedice i potvrda
+RelationsTalkDesk626 --> RelationsTalkDesk628
+StateRelationsTab371 ..> DiplomacyNavigation484 : dosije kod pravne nasljednice i povratak
+
 ' REQ-SW-1290: teritorijalni raspored formacija AI generala (Issue #690)
 class GeneralFormationTree690 <<shared>> {
   +buildGroundFormationTree(world) : {nodes, roots, formations, loose}
@@ -14485,4 +14532,36 @@ GeneralFormationGarrison690 --> GeneralFormationSectors690
 GeneralFormationSectors690 --> ZoneGrowth1246 : jedan seed po formaciji
 GeneralMoveFightPlanner393 --> GeneralWarRearDeploy690 : rat, jedinice van fronta
 GeneralWarRearDeploy690 --> GeneralPeacePlanner811
+
+' REQ-SW-1293: Središte Komandnog stola (#630)
+class HeadquartersDesk630 <<React>>
+class HeadquartersDecisionQueue630 <<React>>
+class HeadquartersDecisionUi630 <<module>> {
+  +buildHeadquartersDecisions(groups, turnNumber, location)
+}
+class HeadquartersReturnUi630 <<module>> {
+  +headquartersReturnHref(location, key)
+  +resolveHeadquartersReturn(searchParams, simulationId)
+}
+PlayerHeadquarters954 --> HeadquartersDesk630 : aktivan modul headquarters
+HeadquartersDesk630 --> HeadquartersDecisionQueue630
+HeadquartersDesk630 --> StateMiniMap954 : ista mapa i vidljivost
+HeadquartersDecisionQueue630 --> HeadquartersReturnUi630 : ključ stavke
+HeadquartersDesk630 --> HeadquartersDecisionUi630 : red po roku
+HeadquartersDecisionUi630 --> HeadquartersReturnUi630 : povratna adresa
+
+' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
+class StateDeskBar653 <<React>>
+class StateOverviewDesk653 <<React>>
+class StateTerritoryDesk653 <<React>>
+class StateDeskUi653 <<module>> {
+  +stateDeskSwitchPath(path, tab)
+  +stateTerritoryReturnPath(path, params, tab, selection)
+  +resolveStateDeskBackLink(params, simulationId, allowedStateIds, cityId)
+}
+StateDeskBar653 --> StateCommandHeader621 : pokazatelji i postojeće radnje
+StateSectionView621 --> StateOverviewDesk653 : Pregled
+StateSectionView621 --> StateTerritoryDesk653 : Gradovi / Fabrike
+StateTerritoryDesk653 --> StateDeskUi653 : adresa registra i dosijea
+
 @enduml

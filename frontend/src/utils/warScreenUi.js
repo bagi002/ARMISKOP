@@ -1,5 +1,6 @@
+import { resolveHeadquartersReturn } from './headquartersReturnUi.js';
 import { resolveMapReturnPath } from './mapReturnContext.js';
-import { RETURN_PARAM } from './cityReturnPath.js';
+import { resolveDirectoryReturnPath, RETURN_PARAM, withReturnPath } from './cityReturnPath.js';
 import { formatPoints, formatTerritory, formatWarDate, formatWarDuration } from './simulationWarsUi.js';
 
 // Ratovi, bitke i pregovori u varijanti Štab (REQ-SW-958): naslov spiska, putanja "Ratovi i bitke › rat › bitka",
@@ -39,11 +40,9 @@ function describeBattleStatus(battle) {
   return { label: 'Završena', tone: 'neutral', hint: [battle?.outcomeLabel, battle?.completionReasonLabel].filter(Boolean).join(' · ') || null };
 }
 
-// ?from= sa mape (REQ-SW-956/#456) ide dalje sa rata na bitku, pa "Nazad na mapu" vrijedi na oba ekrana.
+// Izvor (mapa ili registar) ide s rata na bitku i nazad.
 function carryMapReturn(href, searchParams) {
-  const from = searchParams?.get?.(RETURN_PARAM);
-  if (!from) return href;
-  return `${href}${href.includes('?') ? '&' : '?'}${RETURN_PARAM}=${encodeURIComponent(from)}`;
+  return withReturnPath(href, searchParams?.get?.(RETURN_PARAM));
 }
 
 function resolveWarMapLink(searchParams, simulationId) {
@@ -53,7 +52,9 @@ function resolveWarMapLink(searchParams, simulationId) {
 
 // Putanja: spisak ratova › rat › bitka; zadnja karika je trenutni ekran (bez linka).
 function buildWarCrumbs(simulationId, war, battle = null, searchParams = null) {
-  const crumbs = [{ key: 'wars', label: 'Ratovi i bitke', to: `/simulations/${simulationId}/wars` }];
+  const from = searchParams && resolveDirectoryReturnPath(searchParams, simulationId, 'wars');
+  const home = resolveHeadquartersReturn(searchParams, simulationId);
+  const crumbs = [{ key: 'wars', label: home ? 'Središte' : 'Ratovi i bitke', to: home ?? from ?? `/simulations/${simulationId}/wars` }];
   if (!war) return crumbs;
   crumbs.push({ key: 'war', label: war.name, to: battle ? carryMapReturn(`/simulations/${simulationId}/wars/${war.id}`, searchParams) : null });
   if (battle) crumbs.push({ key: 'battle', label: battle.name, to: null });

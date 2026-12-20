@@ -2,11 +2,15 @@ import { PERIODS, topIds } from './statisticsOverviewUi.js';
 import { STATE_METRICS } from './statisticsUi.js';
 
 // Adresa stranice Statistika (REQ-SW-500, REQ-SW-1080): kartica, period, država i pokazatelj.
-const STATISTICS_TABS = Object.freeze(['overview', 'states', 'armies', 'military']);
+const STATISTICS_TABS = Object.freeze(['overview', 'states', 'armies']);
 const DEFAULT_PERIOD = 'all';
 const DEFAULT_METRIC = 'armyPoints';
+// Stara kartica Izdvajanja (Issue #662) je pokazatelj na kartici Države (REQ-SW-1294); sačuvane adrese i dalje rade.
+const LEGACY_MILITARY_TAB = 'military';
+const MILITARY_SHARE_METRIC = 'militaryGdpShare';
 
 function resolveStatisticsTab(value) {
+  if (value === LEGACY_MILITARY_TAB) return 'states';
   return STATISTICS_TABS.includes(value) ? value : 'overview';
 }
 
@@ -28,6 +32,20 @@ function withPeriod(current, next) {
   const period = resolveStatisticsPeriod(current.get('period'));
   if (period !== DEFAULT_PERIOD) next.set('period', period);
   return next;
+}
+
+function isLegacyMilitarySearch(current) {
+  return current.get('tab') === LEGACY_MILITARY_TAB;
+}
+
+// ?tab=military -> kartica Države sa udjelom izdvajanja za vojsku u BDP-u.
+function legacyMilitarySearch(current) {
+  return withPeriod(current, new URLSearchParams({ tab: 'states', metric: MILITARY_SHARE_METRIC }));
+}
+
+// Pokazatelj iz adrese; stara kartica Izdvajanja otvara udio u BDP-u.
+function resolveRequestedMetric(current) {
+  return current.get('metric') ?? (isLegacyMilitarySearch(current) ? MILITARY_SHARE_METRIC : null);
 }
 
 // Promjena kartice zadržava period, a briše državu i pokazatelj otvorene iz Pregleda.
@@ -66,8 +84,12 @@ function statisticsPeriodSearch(current, periodKey) {
 }
 
 export {
+  MILITARY_SHARE_METRIC,
   STATISTICS_TABS,
+  isLegacyMilitarySearch,
+  legacyMilitarySearch,
   resolveFocusedStateId,
+  resolveRequestedMetric,
   resolveStatisticsMetric,
   resolveStatisticsPeriod,
   resolveStatisticsTab,

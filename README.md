@@ -86,13 +86,22 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ishod akcija stize kao Toast; polja formi, stara dugmad i tabele imaju zajednicki izgled na tokenima
 - **Komandni sto (REQ-SW-1283, REQ-SW-1284, REQ-SW-1285):** novi i jedini stil igre, pravila su u `Docs/stil/komandni-sto.md`. Ekrani prelaze
   jedan po jedan. **Odnosi** na kartici države imaju stalnu traku kartica, registar lijevo i dosije ponude desno.
-  Sunarodnici, Konfederacija, Ambasade i Arhiva imaju zasebne radne prikaze (REQ-SW-1288). Na tim ekranima je glavni meni u gornjoj traci (Središte, Mapa, Država, Vojska, Svijet). Stil važi samo unutar
+  Sunarodnici, Konfederacija, Ambasade i Arhiva imaju zasebne radne prikaze (REQ-SW-1288). U Samostalnoj i običnoj
+  Mrežnoj igri je glavni meni na svakoj stranici u gornjoj traci: Središte, Mapa, Država, Vojska i Svijet, a druga
+  traka nosi odredišta izabranog ulaza (REQ-SW-1292). Stari prikazi se i dalje otvaraju iz tih odredišta. Posmatrač bez države dobija objašnjenje pod Državom i puni registar pod Vojskom. GM zadržava
+  lijevi meni. Središte u SP-u i običnom MP-u koristi mapu partije, odluke po roku i sažetak Hronike.
+  Iz pregovora se vraća na izabranu odluku, a pri prekidu veze označava posljednje dostupne podatke (REQ-SW-1293). Stil važi samo unutar
   `data-ui-style="komanda"` (`ks-*.css`, `components/komanda/`). Na `/dev/ui` (samo razvojni režim) su sva stanja komponenti i dugme koje
   pojedini ekran vraća na postojeći prikaz. U Odnosima su glasovi, raspodjela i odredbe raspuštanja u izvještaju.
   Zatvaranje izvještaja čuva izbor u registru (REQ-SW-1287). **Svijet → Odnosi i sporazumi** prikazuje matricu i javne sporazume
   drugih država. Ponude i odgovori su u Odnosima države (REQ-SW-1289).
+  Pošta i registar otvaraju isti dosije ponude u Pregovorima. Povratak čuva izabranu poruku, registar ili matricu.
+  U pošti su strane i rok u redu ponude, a sažetak izabranog predmeta je uz listu kad postoji.
+  Poslije prihvaćenog ujedinjenja dosije ostaje dostupan kod države nasljednice (REQ-SW-1291).
   Za zajedničke testove prije parcijalnog izdanja pokreni
   `npm --prefix backend run test:ui-release` iz root foldera. Prati [postupak provjere i povratka](Docs/stil/provjere-izdanja.md) (REQ-SW-1286).
+- **Država → Pregled i Teritorija (REQ-SW-1295):** Pregled otvara gradove ili stanovništvo i obrazovanje izabrane države.
+  U Teritoriji se biraju Gradovi ili Fabrike. Povratak iz dosijea zadržava državu, stavku i opseg registra.
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari
   tokeni nisu dozvoljeni van fajlova tokena (`stylesConsolidation.test.js`). Igra je namijenjena iskljucivo za PC.
@@ -117,12 +126,13 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   poteza strelicama (Home/End, Esc briše izbor) i prekidač „Tabela po potezima“ za preciznu usporedbu. Hronika čuva
   izabrano izdanje (`?turn=`) i filtere u adresi; traka čitača nudi „Novije / Starije izdanje“, a „Otvori hroniku“ u
   Središtu i „Arhiva hronike“ poslije poteza otvaraju baš to izdanje. Samo izdanje ostaje novinska strana.
-- **Izdvajanja za vojsku** (REQ-SW-1100..1105, REQ-SW-1282, Issue #662): Statistika → **Izdvajanja** (i Pregled, odmah
-  ispod „Ko vodi“) prikazuje za prethodnu završenu godinu koliko je svaka država potrošila na vojsku (rashodi grupe
-  „Vojska“) u milionima/milijardama EUR i kao procenat BDP-a (zbir bruto prihoda poteza te godine). Godina ulazi u
-  pregled tek kada se njen posljednji potez obračuna.
+- **Izdvajanja za vojsku** (REQ-SW-1294): u Statistici su to dva pokazatelja grupe **Vojska**, kao i ostali:
+  „Izdvajanja za vojsku (% BDP-a)“ i „Izdvajanja za vojsku (12 mjeseci)“ (mil./mlrd. EUR). Svaki zatvoreni potez nosi
+  zbir posljednjih 12 mjeseci (rashodi grupe „Vojska“ i bruto prihod istih poteza), pa je najnovija vrijednost uvijek
+  posljednja godina, a grafikon i tabela kartice Države daju istoriju. Stara adresa `?tab=military` otvara taj
+  pokazatelj na kartici Države.
 - **Vlada u egzilu skrivena** (REQ-SW-1140..1142): u Samostalnoj i Mrežnoj igri tuđa vlada u egzilu (država bez
-  teritorije) ne pojavljuje se u tabeli Države ni u Statistici (Pregled, Države, Vojske, izdvajanja za vojsku). Svoju
+  teritorije) ne pojavljuje se u tabeli Države ni u Statistici (Pregled, Države, Vojske). Svoju
   državu u egzilu igrač i dalje vidi; GM i GM multiplayer vide sve države. Mehanike egzila se ne mijenjaju.
 - **Neutralne vijesti o naoružavanju u egzilu** (REQ-SW-1160, REQ-SW-1161): hronika ne pominje vladu u egzilu (ni
   ustaničku) kad jača njena vojska. Umjesto toga objavljuje „Primijećene naoružane grupe“ ili „Zabilježen šverc
@@ -1563,7 +1573,9 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   snazi i prema njihovom polozaju na mapi. Bataljon nema zonu, a samostalni bataljon pored formacija ne pokriva
   teritoriju (Issue #665). Vazdusne formacije (avioni i helikopteri), samostalne PVO formacije i kopnene
   formacije imaju nezavisna pokrivanja teritorije — ne dijele zonu jedne sa drugima, dok PVO unutar kopnene
-  formacije ostaje u njenoj zoni (Issue #672, #678). Svaka jedinica je u svojoj zoni i u zoni svoje brigade,
+  formacije ostaje u njenoj zoni (Issue #672, #678). Isto vazi i u mjesovitoj vazduhoplovnoj diviziji RV i PVO
+  (helikopterski puk i PVO brigada): puk ostaje u vazdusnom, a brigada u PVO pokrivanju, dok je zona divizije
+  unija zona njenih podredjenih. Svaka jedinica je u svojoj zoni i u zoni svoje brigade,
   divizije i armije (Issue #680). Vojska konfederacije dijeli celije koje drze clanice (Issue #660), jer mapa teritoriju
   vodi po clanicama, ne po federaciji. Poslije mirnodopskog rasporeda AI generala jedinice brigade
   stoje u povezanom sektoru, pa zona brigade, divizije i armije na povezanoj teritoriji nije rascjepkana
@@ -2338,7 +2350,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.3.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.4.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

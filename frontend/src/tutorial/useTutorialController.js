@@ -56,7 +56,8 @@ function useTutorialController({
   onEnsureRail
 }) {
   const navigate = useNavigate();
-  const steps = useMemo(() => resolveTutorialSteps(navProfile), [navProfile]);
+  const hasState = ownedStates.length > 0;
+  const steps = useMemo(() => resolveTutorialSteps(navProfile, { hasState }), [navProfile, hasState]);
   const [phase, setPhase] = useState('idle');
   const [index, setIndex] = useState(0);
   const [targetEl, setTargetEl] = useState(null);

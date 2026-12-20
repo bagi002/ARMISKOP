@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import useAutoSeat from '../hooks/useAutoSeat';
 import useMultiplayerStatus from '../hooks/useMultiplayerStatus';
 import useSeatActions from '../hooks/useSeatActions';
@@ -37,7 +37,8 @@ function MultiplayerProvider({ simulationId, children }) {
   const autoSeatId = usesSeats ? resolveAutoSeat(resolvePlayCapabilities(ownership.mode), ownership.players, seat) : null;
   const { autoSeatError, isClaimingSeat, claimAutoSeat } = useAutoSeat(autoSeatId, { isLost: Boolean(seatActions.lostSeat), chooseSeat: seatActions.chooseSeat });
   // Inbox predloga zivi u provideru, pa ostaje otvoren i kada se sadrzaj ponovo montira posle poteza (REQ-SW-577).
-  const [isInboxOpen, setInboxOpen] = useState(false);
+  const [inbox, setInbox] = useState(null);
+  const setInboxOpen = useCallback((open, proposalId = null) => setInbox(open ? { proposalId } : null), []);
 
   const value = useMemo(() => {
     if (!ownership) return { ...GM_CONTEXT, isLoading: true, loadError, isReloading, reloadOwnership };
@@ -57,11 +58,12 @@ function MultiplayerProvider({ simulationId, children }) {
       isClaimingSeat,
       claimAutoSeat,
       reloadOwnership,
-      isInboxOpen,
+      isInboxOpen: Boolean(inbox),
+      inboxProposalId: inbox?.proposalId ?? null,
       setInboxOpen,
       ...live
     };
-  }, [autoSeatError, claimAutoSeat, isClaimingSeat, isInboxOpen, isReloading, live, loadError, ownership, player, reloadOwnership, seatActions, simulationId, usesSeats]);
+  }, [autoSeatError, claimAutoSeat, isClaimingSeat, inbox, isReloading, live, loadError, ownership, player, reloadOwnership, seatActions, setInboxOpen, simulationId, usesSeats]);
 
   return <MultiplayerContext.Provider value={value}>{children}</MultiplayerContext.Provider>;
 }
