@@ -22,6 +22,8 @@ import { conflictError, notFoundError } from '../warErrors.js';
 import { normalizeUniversityBuild, normalizeUniversityUpdate, normalizeUniversityXpPoints } from './universityValidation.js';
 import { budgetShortageMessage } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { resolveInvestmentPayer } from '../confederationInvestmentPayer.js';
+import { UNIVERSITY_CONTROL, resolveUniversityControl } from '../../../../shared/confederation/universityControlPolicy.js';
+import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 
 async function chargeState(stateId, amount, actionLabel) {
   if (!(await debitStateBudget(stateId, amount, STATE_EXPENSE.UNIVERSITY_INVESTMENT))) {
@@ -68,9 +70,21 @@ function investCityUniversity(simulationId, cityId, universityId, payload) {
   });
 }
 
+// Konfederacija (payer=confederation) mijenja univerzitet članice, ali ne usmjerenje autonomnih univerziteta (REQ-SW-1322).
+async function assertConfederationMayFocus(simulationId, city, payload) {
+  if (payload?.payer !== 'confederation') return;
+  await resolveInvestmentPayer(simulationId, city, payload);
+  if (payload.skillWeights === undefined) return;
+  const rules = await findMemberRules(simulationId, city.stateId);
+  if (resolveUniversityControl(rules) === UNIVERSITY_CONTROL.AUTONOMOUS) {
+    throw conflictError('Univerziteti republike su autonomni: konfederacija ne mijenja njihovo usmjerenje.', 'university_autonomous');
+  }
+}
+
 function updateCityUniversity(simulationId, cityId, universityId, payload) {
-  return runUniversityAction(simulationId, cityId, async (_simulation, city) => {
+  return runUniversityAction(simulationId, cityId, async (simulation, city) => {
     const university = await loadUniversityOrThrow(city, universityId);
+    await assertConfederationMayFocus(simulation.id, city, payload);
     await updateUniversityDetails(university.id, normalizeUniversityUpdate(payload, university));
   });
 }

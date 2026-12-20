@@ -9349,7 +9349,7 @@ class ConfederationViewContext461 <<component>> {
   +useCityLink() : cityHref, canOpenCity
 }
 class AccessGuards461 <<service>> {
-  +paramCityOrPayer
+  +paramCityOrPayer : i PATCH /cities/:cityId/universities/:universityId (REQ-SW-1322)
   +paramCityOrConfederation
 }
 ConfederationInvestmentPayer461 ..> ConfederationMembershipRepository461
