@@ -13,6 +13,7 @@ import StateBudgetDesk from './economy/StateBudgetDesk';
 import StateSettlementDesk from './economy/StateSettlementDesk';
 import StateLedgerDesk from './economy/StateLedgerDesk';
 import StateEconomyReport from './StateEconomyReport';
+import ConfederationEconomyDesk from './ConfederationEconomyDesk';
 
 // Sekcija "Ekonomija" (REQ-SW-623; ranije REQ-SW-263..265, 269, 533): pokazatelji obracuna, upozorenje o manjku
 // sa akcijama i cetiri teme (Tok novca, Budzeti, Dugovi i krediti, Obaveze; za konfederaciju i Konfederacija).
@@ -130,6 +131,11 @@ function StateEconomyTab({ simulationId, stateId, finances, state, simulation, d
       panel = <StateLedgerDesk record={record} kind={ledgerKind} views={views}
         selection={{ period: searchParams.get('period'), entry: searchParams.get('entry') }}
         updateSelection={editLedger} onOpenRelated={openRelated} needsFocus={isLedgerRequested} onFocused={clearLedgerRequest} refreshError={error} onRetry={reload} />;
+    } else if (record && view === 'confederation') {
+      full = true;
+      panel = <ConfederationEconomyDesk key={`${simulationId}/${stateId}`} simulationId={simulationId}
+        stateId={stateId} record={record} onChanged={reload} refreshError={error}
+        isLoading={finances.isLoading} onReturnToLedger={returnToLedger} />;
     } else if (record) {
       panel = (
         <>

@@ -1,0 +1,52 @@
+/* Konfederacija (#786): registar članica, zahtjevi i zasebna finansijska odredišta. */
+.ks-kf-register {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 8px;
+  overflow: hidden;
+}
+.ks-kf-register > header { padding: 10px 12px 0; }
+.ks-kf-register h2, .ks-kf-economy-head h2 { margin: 0 0 4px; font: 700 28px/1.1 var(--ks-naslovi); }
+.ks-kf-register p { margin: 0 0 6px; color: var(--ks-tih); }
+.ks-kf-register .ui-table-wrap.is-sticky { max-height: 100%; }
+.ks-kf-register .ui-table thead th { white-space: normal; }
+.ks-kf-members .ks-kin-detail { gap: 12px; }
+.ks-kf-members .ks-kf-no-demand { margin: 0; color: var(--ks-tih); }
+.ks-kf-members .conf-weapon-limits { overflow-wrap: anywhere; }
+
+.ks-kf-demand {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border-left: 3px solid var(--ks-akcija);
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-kf-demand > header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; }
+.ks-kf-demand > header h3 { margin: 0; }
+.ks-kf-demand > p { margin: 0; }
+.ks-kf-demand .ui-table-wrap { border: 1px solid var(--ks-linija); }
+.ks-kf-demand .ui-table td { overflow-wrap: anywhere; }
+.ks-kf-demand .gov-decision-buttons { display: flex; flex-wrap: wrap; }
+
+.ks-kf-economy { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.ks-kf-economy-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .6fr);
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px;
+}
+.ks-kf-economy-head > div:first-child { padding: 4px; }
+.ks-kf-economy-head .ui-stat { padding: 8px 12px; }
+.ks-kf-finance-panel { flex: 1; min-height: 0; padding: 10px; }
+.ks-kf-finance-panel .dash-card { background: var(--ks-udubljeno); }
+.ks-kf-finance-panel .state-economy-view { display: block; }
+.ks-kf-finance-panel .ui-table th { white-space: normal; }
+.ks-kf-finance-panel .confederation-contributions-table input { width: 7rem; max-width: 100%; }
+.ks-kf-finance-panel .confederation-rules-card > .ui-muted { max-width: 85ch; }
+@container ks-screen (max-width: 740px) {
+  .ks-kf-economy-head { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ks-kf-economy-head > div:first-child { grid-column: 1 / -1; }
+}

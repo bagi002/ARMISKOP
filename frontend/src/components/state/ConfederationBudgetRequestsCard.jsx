@@ -4,7 +4,7 @@ import { useMultiplayer } from '../../context/MultiplayerContext';
 import {
   BUDGET_REQUEST_RULES_NOTE, POT_OPTIONS, buildPotDrafts, describeCompliance, describeRecommendationChanges, describeShares, describeStatus, togglePot
 } from '../../utils/confederationBudgetRequestUi';
-import { Chip, DataTable, GameButton, useToast } from '../ui';
+import { Chip, DataTable, GameButton, LoadingState, useToast } from '../ui';
 import ConfederationBudgetRequestHistory from './ConfederationBudgetRequestHistory';
 import DashCard from './DashCard';
 
@@ -59,7 +59,7 @@ function buildColumns({ canEdit, busy, drafts, change, send }) {
 
 // Budzetske preporuke KF republikama (REQ-SW-874, REQ-SW-878, Issue #345/#351): igrac koji vodi KF bira kase kojima
 // republika treba da da vise budzeta (* = preporuka, ukljucujuci obrazovanje) i prati da li republika slijedi preporuku.
-function ConfederationBudgetRequestsCard({ simulationId, stateId }) {
+function ConfederationBudgetRequestsCard({ simulationId, stateId, selectedMemberId = null }) {
   const { ownsState } = useMultiplayer();
   const { notify } = useToast();
   const canEdit = ownsState ? ownsState(Number(stateId)) : true;
@@ -99,7 +99,7 @@ function ConfederationBudgetRequestsCard({ simulationId, stateId }) {
     }
   };
 
-  if (!record && !error) return null;
+  if (!record && !error) return <LoadingState message="Učitavanje budžetskih preporuka…" />;
   return (
     <DashCard title="Budžetske preporuke republikama" meta="smanjenja KF · preporučena raspodjela" className="confederation-budget-requests-card">
       <p className="ui-muted">{BUDGET_REQUEST_RULES_NOTE} Premijer KF šalje preporuke i sam uz svaki primijenjen budžet.</p>
@@ -110,6 +110,7 @@ function ConfederationBudgetRequestsCard({ simulationId, stateId }) {
           columns={buildColumns({ canEdit, busy, drafts, change, send })}
           rows={record.members}
           rowKey="stateId"
+          selectedKey={selectedMemberId == null ? undefined : Number(selectedMemberId)}
           emptyTitle="Nema republika"
           emptyMessage="Konfederacija nema republika kojima šalje preporuke."
         />

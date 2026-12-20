@@ -3379,6 +3379,13 @@ class ConfederationStanceRead673 <<service>> {
 MemberConfederationPanel673 ..> ConfederationMembersStanceCard673
 MemberConfederationPanel673 ..> MemberStanceGauges673
 ConfederationOverviewPanel673 ..> ConfederationMembersStanceCard673
+class ConfederationMembersDesk786 <<React>>
+class ConfederationDemand786 <<React>>
+class ConfederationEconomyDesk786 <<React>>
+ConfederationOverviewPanel673 --> ConfederationMembersDesk786
+ConfederationMembersDesk786 --> ConfederationDemand786 : važeći uslovi, zahtjev, ishod
+ConfederationEconomyDesk786 --> ConfederationContributionsCard533
+ConfederationEconomyDesk786 --> ConfederationRulesCard611
 ConfederationMembersStanceCard673 ..> MemberStanceGauges673
 ConfederationStanceRead673 ..> MemberLeveragePolicy671
 ConfederationStanceRead673 ..> MemberStanceScheduleRepository670

@@ -4121,6 +4121,12 @@ component "Izvještaj raspuštanja\nGameModal / DissolutionRoundReport" as Disso
 DissolutionUi945 --> DissolutionReport627 : puni uslovi i prethodne ponude
 DeskState625 --> DissolutionUi945 : sažetak uz registar
 
+component "Odnosi / registar i zahtjevi članica (#786)" as ConfederationRelations786
+component "Ekonomija / doprinosi, pravila i preporuke (#786)" as ConfederationEconomy786
+ConfederationRelations786 --> ObligationsUi646 : postojeći stav i važeća prava
+ConfederationRelations786 --> ConfederationEconomy786 : izabrana članica
+ConfederationEconomy786 --> ConfRulesUi611 : postojeća pravila
+
 ' REQ-SW-1288: vidljiva navigacija radnog prostora (#626)
 component "Stalna traka Odnosa / GameTabs" as RelationsTabs626
 component "Registar i dosije pregovora" as Talks626
