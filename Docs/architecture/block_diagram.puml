@@ -4102,6 +4102,8 @@ PlayProfile629 --> GmRail629 : GM zadržava svoj profil
 component "Zajedničke UI provjere\nnpm run test:ui-release" as UiChecks641
 component "Uporedna proba\nv2.0.0 i kandidat na istoj partiji" as UiTrial641
 component "Zapis na GitHub tiketu\nopseg, dokaz, povratak i ishod provjere" as UiEvidence641
+component "Testni DOM / Node.js 20" as ReleaseUiHarness738
+UiChecks641 --> ReleaseUiHarness738 : testovi ponašanja migriranih cjelina
 UiChecks641 --> UiEvidence641 : rezultati i commit
 UiTrial641 --> UiEvidence641 : izgled, režimi, veza i mjerenja
 UiTrial641 --> UiKitPage571 : demonstracija povratka u razvoju

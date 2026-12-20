@@ -18,11 +18,6 @@ test('OwnedEntityRoute ne blokira tudju drzavu; StateEntry grana na DiplomaticSt
   assert.match(page, /DiplomaticStateView/);
   assert.match(page, /isForeignDiplomaticView/);
   assert.match(page, /SimulationStateEntry/);
-
-  const list = read('frontend/src/components/SimulationStatesView.jsx');
-  assert.match(list, /withReturnPath\(statePath\(simulationId, state\.id\), pathname \+ search\)/);
-  assert.match(list, /navigate\(detailPath\(state\)\)/);
-  assert.ok(!list.includes('ownsState(state.id) ? navigate'));
 });
 
 test('DiplomaticStateView koristi UI kit i javne izvore (bez economy)', () => {

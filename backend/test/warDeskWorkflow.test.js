@@ -79,11 +79,11 @@ async function open(t, path, { player = 1, mode = 'multiplayer', shell: Shell = 
 
 test('registar aktivnih ima direktnu ponudu i pamti opseg, pretragu, redoslijed i rat', async (t) => {
   const { container } = await open(t, `${root}/wars?mine=1&sort=name:asc&q=Granicni`);
-  assert.equal(findButton(container, 'Završeni rat'), null);
+  assertSameNode(findButton(container, 'Završeni rat'), null);
   await click(findButton(container, 'Odgovori na ponudu'));
   assert.match(container.querySelector('.ks-negotiation-detail').textContent, /Ponuda za odgovor/);
   assert.ok(findButton(container, 'Prihvati'));
-  assert.equal(findButton(container.querySelector('.ks-negotiation-register'), 'Potpisani pregovor'), null);
+  assertSameNode(findButton(container.querySelector('.ks-negotiation-register'), 'Potpisani pregovor'), null);
   const back = findButton(container.querySelector('.war-crumbs'), 'Ratovi i bitke');
   const route = new URL(back.getAttribute('href'), 'https://armiskop.test');
   assert.deepEqual(Object.fromEntries(route.searchParams), { mine: '1', sort: 'name:asc', q: 'Granicni', war: String(warId) });
@@ -98,21 +98,21 @@ test('link na završeni sporazum otvara samo traženi dokument i arhivu bitaka',
   const { container } = view;
   assert.match(container.querySelector('.peace-agreement-card').textContent, /Traženi sporazum/);
   assert.equal(container.querySelectorAll('.peace-agreement-card').length, 1);
-  assert.equal(findButton(container, 'Ponudi mir'), null);
+  assertSameNode(findButton(container, 'Ponudi mir'), null);
   await click(findButton(container, 'Završene bitke'));
   assert.equal(new URLSearchParams(view.location.search).get('report'), 'battles');
   await click(findButton(container, 'Otvori bitku'));
   assert.equal(view.location.pathname, `${closedWar}/battles/92`);
   assert.match(container.querySelector('.br-decisions').textContent, /samo za čitanje/);
-  assert.equal(findButton(container, 'Povuci se'), null);
+  assertSameNode(findButton(container, 'Povuci se'), null);
 });
 
 test('posmatrač nema komande bitke, a stara adresa čuva selekciju i kameru mape', async (t) => {
   const map = `${root}/map?selection=unit-4&camera=2%2C3%2C1.4`;
   const { container } = await open(t, from(`${firstWar}/battles/${battleId}`, map), { player: 3 });
   assert.match(container.querySelector('.br-decisions').textContent, /Posmatraš bitku/);
-  assert.equal(findButton(container, 'Povuci se'), null);
-  assert.equal(findButton(container, 'Ponudi mir'), null);
+  assertSameNode(findButton(container, 'Povuci se'), null);
+  assertSameNode(findButton(container, 'Ponudi mir'), null);
   assert.equal(findButton(container, 'Nazad na mapu').getAttribute('href'), map);
 });
 
@@ -139,6 +139,6 @@ test('vojska ima tačan povratak iz svake bitke, a ponuda mira čuva kontekst', 
 
 test('stara direktna ponuda mira posmatraču ne otvara obrazac', async (t) => {
   const { container } = await open(t, `${firstWar}?peace=1`, { player: 3 });
-  assert.equal(document.body.querySelector('[role="dialog"]'), null);
-  assert.equal(findButton(container, 'Ponudi mir'), null);
+  assertSameNode(document.body.querySelector('[role="dialog"]'), null);
+  assertSameNode(findButton(container, 'Ponudi mir'), null);
 });

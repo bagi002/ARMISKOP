@@ -71,7 +71,7 @@ test('registar pokazuje javne vojske i vlastiti egzil u SP i MP, uz razlog za tu
       await click(row(2));
       const selected = container.querySelector('.ks-army-register-selection');
       assert.match(selected.textContent, /Detalj vojske otvara njen vlasnik/);
-      assert.equal(findButton(selected, 'Otvori vojsku'), null);
+      assertSameNode(findButton(selected, 'Otvori vojsku'), null);
       await click(row(2));
       assert.equal(view.location.pathname, '/simulations/7/armies');
       await click(findButton(container, 'Moje'));
@@ -92,7 +92,7 @@ test('povratak iz detalja vraća opseg, pretragu, sortiranje i izabranu vojsku',
   const { container } = view;
   const row = container.querySelector('[data-army-row="1"]');
   assert.ok(row);
-  assert.equal(container.querySelector('[data-army-row="4"]'), null);
+  assertSameNode(container.querySelector('[data-army-row="4"]'), null);
   await click(row);
   await click(findButton(container, 'Otvori vojsku'));
   assert.equal(view.location.pathname, '/simulations/7/armies/1');
@@ -134,7 +134,7 @@ test('stare adrese tuđe i nestale vojske imaju razlog i povratak bez komandi', 
       const { container } = await open(t, `/simulations/7/armies/${armyId}?view=structure`);
       assert.match(container.textContent, reason);
       assert.ok(findButton(container, 'Nazad na vojske'));
-      assert.equal(container.querySelector('.army-head'), null);
+      assertSameNode(container.querySelector('.army-head'), null);
     });
   }
 });

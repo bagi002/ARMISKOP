@@ -80,7 +80,7 @@ test('GM partija: penzija ministra prazni funkciju i šalje depešu koja se samo
   const actions = renderInRouter(React.createElement(load('components/government/PendingDecisionActions.jsx').default, {
     decision: notice, canEdit: true, onAnswer() {}
   }));
-  assert.match(actions, /Procitano/);
+  assert.match(actions, /Pročitano/);
   assert.doesNotMatch(actions, /Odbij/);
 
   await decisions.answerPendingDecision(simulationId, stateId, notice.id, 'confirm');

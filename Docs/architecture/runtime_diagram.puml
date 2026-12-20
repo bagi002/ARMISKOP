@@ -6956,6 +6956,8 @@ participant "Zajednički UI testovi" as Checks641
 participant "/dev/ui ili kandidat za povratak" as Rollback641
 Executor641 -> Ticket641 : označi preuzimanje i upiše obuhvaćene module i commit
 Executor641 -> Checks641 : npm run test:ui-release
+Checks641 -> Checks641 : zajedničke provjere i tokovi migriranih ekrana
+Checks641 -> Checks641 : testni DOM postavlja navigator po potrebi
 Checks641 --> Executor641 : rezultati zajedničkih provjera
 Executor641 -> App641 : ista partija, uloga, podaci i početna adresa
 App641 --> Executor641 : rezultat radnje, mjerenja i navigacija u oba prikaza

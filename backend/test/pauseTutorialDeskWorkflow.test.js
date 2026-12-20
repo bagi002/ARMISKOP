@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { React, click, findButton, loadFrontendModule, mount, press, requireFrontend } from './frontendDomHarness.js';
+import { React, assertSameNode, click, findButton, loadFrontendModule, mount, press, requireFrontend } from './frontendDomHarness.js';
 
 const load = (file) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${file}`, import.meta.url)));
 const Shell = load('components/shell/GameShell.jsx').default;
@@ -78,18 +78,18 @@ test('Esc zatvara detalj mape prije pauze i vraća fokus otvaraču', async (t) =
   await press('Escape');
   assert.doesNotMatch(view.container.textContent, /Otvoren detalj/);
   assert.equal(pausePanel(view), null);
-  assert.equal(document.activeElement, opener);
+  assertSameNode(document.activeElement, opener);
   await press('Escape');
   assert.ok(pausePanel(view));
   assert.equal(document.activeElement.getAttribute('data-menu-key'), 'resume');
   await press('Escape');
   assert.equal(pausePanel(view), null);
-  assert.equal(document.activeElement, opener);
+  assertSameNode(document.activeElement, opener);
 
   const toolbarPause = view.container.querySelector('.gs-pause-button');
   await click(toolbarPause);
   await click(findButton(pausePanel(view), 'Nastavi'));
-  assert.equal(document.activeElement, toolbarPause);
+  assertSameNode(document.activeElement, toolbarPause);
 });
 
 test('MP pauza čuva nacrt podrške i zadržava ulaz u Biblioteku', async (t) => {
@@ -138,7 +138,7 @@ test('prvi SP obilazak na Komandnom stolu ostavlja jasan korak kad cilj nedostaj
   assert.equal(pausePanel(view), null);
   await click(findButton(dialog('Preskočiti tutorijal?'), 'Preskoči'));
   assert.equal(readProgress(648).status, 'skipped');
-  assert.equal(document.body.querySelector('.tutorial-root'), null);
+  assertSameNode(document.body.querySelector('.tutorial-root'), null);
 });
 
 test('prvi MP ulaz nudi obilazak, a na nastavku se otvara iz pauze', async (t) => {

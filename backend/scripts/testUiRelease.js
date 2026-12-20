@@ -1,0 +1,47 @@
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const suites = [
+  'komandaStyleUi',
+  'uiModulesUi',
+  'uiKitStatesUi',
+  'uiMigrationAuditUi',
+  'stylesConsolidation',
+  'localFontsUi',
+  'gameFrameUi',
+  'savedGameCompatibilityUi',
+  'partyEntryUi',
+  'stateLedgerShortcuts',
+  'tutorialShortcutsPauseUi',
+  'multiplayerStatusPolling',
+  'relationsPage',
+  'worldDiplomacyUi',
+  'offerDossierUi',
+  'diplomacyScreensUi',
+  'playDeskNavUi',
+  'headquartersLayoutUi',
+  'headquartersDeskUi',
+  'reducedMotionScroll',
+  'frontendDomHarness',
+  'stateEconomyDesk',
+  'stateDefenseDeskUi',
+  'governmentCabinetDesk',
+  'mapDeskWorkflow',
+  'armyRegistryDesk',
+  'warDeskWorkflow',
+  'marketDeskWorkflow',
+  'worldDirectoryDesk',
+  'diplomaticStateViewUi',
+  'unDeskWorkflow',
+  'statisticsDeskWorkflow',
+  'chronicleDeskWorkflow',
+  'entryDeskWorkflow',
+  'pauseTutorialDeskWorkflow',
+];
+
+const run = spawnSync(process.execPath, ['--test', ...suites.map((name) => `test/${name}.test.js`)], {
+  cwd: fileURLToPath(new URL('..', import.meta.url)),
+  stdio: 'inherit'
+});
+if (run.error) throw run.error;
+process.exitCode = run.status ?? 1;
