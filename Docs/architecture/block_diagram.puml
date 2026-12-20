@@ -1544,7 +1544,7 @@ component "shared/movement\n(unitSpeedPolicy, hexPathfinding A*, territoryAccess
 component "Backend kretanje\n(movement/: movementRelationsRepository, unitPositionRepository,\norderTargetResolver, unitOrderRepository, movementTurnRepository;\nmodels/movementTurnModel + auto-povratak sa zabranjene teritorije)" as Movement349
 component "Servisi i API\n(mapUnitsService.buildVisibleMapUnits, movementActionService,\nsimulationMovementController: order, base-city)" as MovementApi347
 component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, mapOrderUi, mapAirSelectionUi REQ-SW-1000,\nMapUnitPanel, MapUnitContextMenu, unitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
-component "Zona odgovornosti REQ-SW-1246\n(shared/map zoneGrowth + responsibilityZones,\nmapResponsibilityZoneUi, useResponsibilityZone, responsibilityZonePainter;\nKF: celije clanica, Issue #660;\nblaga sjenka, bez samostalnih bataljona, Issue #665;\nnezavisne zone kopnenih, vazdusnih i samostalnih PVO, Issue #672/#678;\njedinica uvijek u zoni svoje formacije, Issue #680)" as ResponsibilityZone1246
+component "Zona odgovornosti REQ-SW-1246\n(shared/map zoneGrowth + responsibilityZones + zoneConnect,\nmapResponsibilityZoneUi, useResponsibilityZone, responsibilityZonePainter;\nKF: celije clanica, Issue #660;\nblaga sjenka, bez samostalnih bataljona, Issue #665;\nnezavisne zone kopnenih, vazdusnih i samostalnih PVO, Issue #672/#678;\njedinica uvijek u zoni svoje formacije, Issue #680;\nposlije rasporeda generala zona formacije je povezana, Issue #690)" as ResponsibilityZone1246
 component "MapCityMobilizeActions\n(panel grada: bataljon u izabranom gradu;\nREQ-SW-1280, REQ-SW-1281, Issue #659)" as MapMobilize659
 MovementUi351 ..> ResponsibilityZone1246
 ResponsibilityZone1246 ..> Renderer335 : options.zone
@@ -2002,7 +2002,7 @@ Powers468 --> Detectors468 : states + vojna moc sveta
 ' REQ-SW-469: Mirnodopski raspored jedinica generala
 component "generalWorldRepository\n(mapa, jedinice, stateNames)" as World469
 component "generalMoveFightPlanner\n(bez sektora -> mir)" as MoveFight469
-component "generalPeacePlanner\n(dostupni gradovi, plan garnizona, REQ-SW-530;\nprvi garnizon u baznom gradu, Issue #232)" as Peace469
+component "generalPeacePlanner\n(dostupni gradovi, plan garnizona, REQ-SW-530;\nprvi garnizon u baznom gradu, Issue #232;\npovezani sektori brigada unutar okruga, Issue #690)" as Peace469
 component "generalPeacePosts\n(granicni prioritet: odnos <= -60 ili priprema)" as Posts206
 Peace469 --> Posts206
 component "generalAirPlanner\n(rebase mir/rat; REQ-SW-535)" as Air535
@@ -3696,7 +3696,7 @@ Restr919 --> Ui920 : panel Ogranicenja u detalju cvora
 component "generalAttackReach\n(domet napada bez granice 120 km od nase teritorije)" as Reach900
 component "defenseOffensivePolicy\n(max 2 ofanzive po vojsci; odnos snaga prema clanici + KF)" as Offensive901
 component "generalSectorAssign\n(odlozen napad na grad van nase teritorije ne vuce jedinice)" as Postpone902
-component "generalWarIdle\n(rat bez fronta -> garnizoni; visak sa starim nalogom staje / vraca se)" as Idle903
+component "generalWarIdle\n(rat bez fronta -> garnizoni; visak sa starim nalogom: prvo teritorijalni garnizon pozadine, Issue #690; inace staje / vraca se)" as Idle903
 component "generalInsurgentPlanner\n(napad ustanika do 150 km)" as Insurgent904
 Sectors474 --> Reach900 : attack_state bez zajednicke granice
 DefenseGoals475 --> Reach900 : napad samo na dosezan neprijatelj
@@ -4112,4 +4112,18 @@ component "Svijet / Odnosi i sporazumi" as WorldDiplomacy688
 component "GET /diplomacy?view=public" as PublicDiplomacy688
 WorldDiplomacy688 --> PublicDiplomacy688 : države, odnosi i važeći sporazumi
 WorldDiplomacy688 ..> Talks626 : stari URL ponude, uz pravo pristupa
+
+' REQ-SW-1290: teritorijalni raspored formacija AI generala (Issue #690)
+component "generalFormationTree\n(stablo kopnenih formacija, list = brigada)" as FormTree690
+component "generalFormationSectors\n(povezani sektori rastom iz jednog sjedista)" as FormSect690
+component "generalFormationGarrison\n(garnizon brigade samo u njenom sektoru okruga)" as FormGarr690
+component "generalWarRearDeploy\n(rat: pozadina van fronta dobija isti garnizon)" as WarRear690
+component "zoneConnect\n(povezanost zone; ostrva smiju dati dodatne komade)" as ZoneConnect690
+Peace811 --> FormGarr690 : poslije dodele okrugu
+FormGarr690 --> FormTree690
+FormGarr690 --> FormSect690
+FormSect690 --> FormTree690
+MoveFight469 --> WarRear690 : rat sa frontom, jedinice van fronta
+WarRear690 --> Peace811 : planPeaceDeployment
+ResponsibilityZone1246 ..> ZoneConnect690 : provjera cjelovitosti zone
 @enduml

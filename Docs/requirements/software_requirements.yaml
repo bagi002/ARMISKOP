@@ -7380,6 +7380,10 @@
     formacije polazi iz svih celija na kojima stoje njene jedinice, ne samo
     iz tezista; celiju koju dijele jedinice dvije formacije dobija jaca.
     Jedinica van teritorije drzave ostaje van zone.
+    Issue #690: kada AI general rasporedi jedinice formacije u povezan sektor,
+    zona te brigade, divizije ili armije na povezanoj teritoriji je jedan komad
+    (ostrva drzave smiju dati dodatne komade). Prikaz i dalje raste iz celija
+    jedinica, pa razbacane jedinice ostaju u svojoj zoni dok ih general ne skupi.
 
 - id: REQ-SW-352
   name: Lokacija jedinica na stranici vojske
@@ -9076,6 +9080,8 @@
     ovo ponasanje. U ratu vazi sektorski raspored fronta, ne mirnodopski.
     Issue #206: u miru cilj pripreme napada utice na garnizone po REQ-SW-530,
     uz ocuvanje osnovnog pokrica teritorije.
+    Issue #690: u miru formacije dobijaju povezane teritorijalne sektore
+    (REQ-SW-1290); u ratu jedinice van fronta takodje, koliko borba dozvoljava.
 
 - id: REQ-SW-470
   name: Vidovi vojske (KoV, RV i PVO, RM)
@@ -15600,6 +15606,8 @@
     grupisanje brigada u miru idu po vojnim okruzima (REQ-SW-812) umjesto
     "najudaljeniji grad" i radijusa brigade; brigada se u miru ne
     rasformira zbog razmaka (drzi je okrug), divizije i armije i dalje da.
+    (8) Issue #690: unutar okruga brigada dobija povezan sektor; bataljoni
+    garnizoniraju gradove tog sektora (REQ-SW-1290).
 
 - id: REQ-SW-812
   name: Vojni okruzi AI generala u miru
@@ -15636,6 +15644,9 @@
     divizija i armija ne nastaju i ne primaju clana ako bi im garnizoni bili
     razmaknuti vise od dvostrukog radijusa nivoa (inace bi se iz poteza u
     potez formirale i rasformirale); avijacija vezana za baze je izuzeta.
+    (9) Issue #690: poslije dodele okrugu, brigade u istom okrugu dijele
+    celije okruga na povezane sektore; zona brigade, divizije i armije na
+    povezanoj teritoriji nije rascjepkana (REQ-SW-1290).
 - id: REQ-SW-816
   name: Organizovanija vojska - kompaktne divizije, armije i mjesoviti vazduhoplovni pukovi
   status: In Review
@@ -16914,8 +16925,10 @@
     u miru: garnizoni po teritoriji i vojnim okruzima (pojedinacni bataljoni, nikad cijela vojska u jednom
     gradu), bez strateske rezerve u baznom gradu; beleska "Rat bez fronta". (2) U ratu slobodna kopnena
     jedinica bez naredjenja u ovom potezu (nije dodijeljena sektoru, rezervi ni unutrasnjoj sigurnosti)
-    koja jos ima nedovrseno naredjenje generala move/attack iz ranijeg plana vise ne ide po starom putu: na
-    svojoj teritoriji dobija "drzi" (hold), van nje ide u najblizi svoj grad. Naredjenja igraca/GM-a,
+    koja jos ima nedovrseno naredjenje generala move/attack iz ranijeg plana vise ne ide po starom putu.
+    Issue #690: prvo dobija teritorijalni garnizon pozadine (povezani sektor svoje formacije); ako
+    garnizon nije moguc, na svojoj teritoriji dobija "drzi" (hold), van nje ide u najblizi svoj grad.
+    Naredjenja igraca/GM-a,
     garnizoni i izvrsena naredjenja se ne diraju. UN je izuzet. Issue #409: (2) vazi i za ustanicku vojsku
     (REQ-SW-882): blok bez garnizona, napada ni pojacanja dobija isto pravilo; kada drzava nema nijedan svoj
     grad, jedinica bez zadatka van svoje teritorije staje (hold). (3) Kada se jedinica pusti iz bitke (kraj
@@ -18579,3 +18592,24 @@
     država, isključujući države igrača. Pregled je samo za čitanje. Ponude i njihove radnje pripadaju
     Odnosima odgovarajuće države. Stare adrese diplomatske pošte preusmjeravaju na isti predmet kada
     gledalac ima pristup toj državi. Postojeće odredište za povratak iz matrice se zadržava.
+
+- id: REQ-SW-1290
+  name: Teritorijalni raspored formacija AI generala
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #690. Vojne jedinice su teritorijalne: zona odgovornosti brigade,
+    divizije i armije na povezanoj teritoriji nije rascjepkana. U miru AI
+    general, poslije vojnih okruga (REQ-SW-812), dijeli celije okruga medju
+    brigadama tog okruga ponderisanim rastom iz jednog sjedista (teziste
+    garnizona), pa svaka brigada dobija povezan sektor. Bataljoni brigade
+    garnizoniraju gradove samo u njenom sektoru; divizija i armija pokrivaju
+    uniju sektora svojih podredjenih i time cijelu dodijeljenu teritoriju.
+    Kriterijum podjele: jaca formacija dobija veci dio, sjediste prvog sektora
+    prati postojeci okrug i rebalans (REQ-SW-898). Samostalne jedinice bez
+    brigade i dalje idu po okruzima. RV i PVO zadrzava nezavisno pokrivanje
+    cijele zemlje (REQ-SW-817). U ratu jedinice na frontu, u rezervi i
+    unutrasnjoj sigurnosti ostaju na borbenim zadacima; slobodne jedinice van
+    fronta dobijaju isti teritorijalni garnizon pozadine. Pregled poteza navodi
+    broj povezanih sektora brigada. Prikaz zone (REQ-SW-1246) ostaje; poslije
+    rasporeda zona formacije je povezana.
