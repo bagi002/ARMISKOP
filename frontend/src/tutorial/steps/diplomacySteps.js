@@ -15,7 +15,7 @@ const DIPLOMACY = Object.freeze([
   {
     id: 'page-diplomacy',
     title: 'Odnosi i sporazumi',
-    body: 'Svijet prikazuje matricu odnosa i važeće sporazume. Ponude i odgovori su u Moja država → Odnosi.',
+    body: 'Pregledaj odnose izabrane države u spisku i javne sporazume u susjednoj kartici. Ponude i odgovori su u Država → Odnosi.',
     target: TOUR.pageDiplomacy,
     routeSuffix: '/diplomacy',
     placement: 'top',

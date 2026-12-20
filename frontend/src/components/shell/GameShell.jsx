@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { UiStyleProvider } from '../../context/UiStyleContext';
@@ -61,6 +61,7 @@ function GameShell({ simulationId, children, overlay }) {
   const [contentKey, setContentKey] = useState(0);
   const [isPaused, setPaused] = useState(false);
   const [pauseContext, setPauseContext] = useState(null);
+  const pauseOpener = useRef(null);
   const [isRailOpen, setRailOpen] = useState(false);
   const [isCollapsed, setCollapsed] = useState(readCollapsed);
   const publishedDesk = useDeskShell();
@@ -73,8 +74,9 @@ function GameShell({ simulationId, children, overlay }) {
     if (Number(loadedId) === Number(simulationId)) rememberLastSimulation(simulationId, loadedMode);
   }, [loadedId, loadedMode, simulationId]);
 
-  const openPause = useCallback(() => {
+  const openPause = useCallback((event) => {
     if (tutorial.isActive) return;
+    pauseOpener.current = event?.currentTarget ?? document.activeElement;
     setPauseContext(capturePauseContext(pathname, search));
     setPaused(true);
   }, [pathname, search, tutorial.isActive]);
@@ -172,7 +174,7 @@ function GameShell({ simulationId, children, overlay }) {
           </main>
         </div>
         {overlay}
-        {isPaused ? <PauseMenu onResume={closePause} pageContext={pauseContext} onStartTutorial={tutorial.restart} /> : null}
+        {isPaused ? <PauseMenu onResume={closePause} pageContext={pauseContext} opener={pauseOpener.current} onStartTutorial={tutorial.restart} /> : null}
         <TurnProcessingOverlay active={Boolean(multiplayer.status?.processing)} />
         <TurnTransition transition={turnTransition.transition} isHeld={turnTransition.isHeld} onDismiss={turnTransition.dismiss} />
       </div>

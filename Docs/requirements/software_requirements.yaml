@@ -13374,6 +13374,7 @@
     Ponuda se ne ponavlja za istu partiju; iz menija pauze stavka "Tutorijal"
     pokrece tour ponovo. ModeGuide (REQ-SW-584) ostaje odvojen brifing pravila
     moda. Nema server sync-a.
+    Prikaz na Komandnom stolu prati REQ-SW-1310.
 
 - id: REQ-SW-683
   name: First-play tutorijal - spotlight engine
@@ -13386,6 +13387,7 @@
     tour. Dok traje tour, Esc ne otvara meni pauze. Koraci sa rutom navigiraju
     na stranicu i cekaju mount targeta; nedostajuci target se soft-skipuje.
     Vizuelni jezik prati UI kit (--ui-* tokeni, vojni panel).
+    Prikaz na Komandnom stolu prati REQ-SW-1310.
 
 - id: REQ-SW-684
   name: First-play tutorijal - katalog koraka
@@ -13400,6 +13402,7 @@
     (GM) profil umjesto toga obilazi Fabrike i Kompanije gdje postoje.
     Nova stavka u simulationNavigation zahtijeva data-tour anchor i korak u
     katalogu. Tour ne forsira game akcije (kupovina, zavrsetak poteza).
+    Prikaz na Komandnom stolu prati REQ-SW-1310.
 
 - id: REQ-SW-685
   name: Snaga clanice KF iz ekonomskih, teritorijalnih i obrazovnih faktora
@@ -17851,6 +17854,7 @@
     drugi modalni dijalog (depeša, hronika, prelaz poteza, potvrda), drži fokus i Tab u kartici, a po zatvaranju vraća
     fokus na prethodni element. Tekst koraka o prečicama prati izabrani režim prečica iz Podešavanja. Vizuelni prikaz
     koristi Atlas tokene (--ui-surface-raised, --ui-line-strong, --ui-selection).
+    Prikaz na Komandnom stolu prati REQ-SW-1310.
 
 - id: REQ-SW-1091
   name: Kontrola jednokarakternih prečica u Podešavanjima
@@ -17873,6 +17877,7 @@
     panela i podekrana, a po zatvaranju vraća fokus elementu koji ga je otvorio (ili sadržaju partije). Povratak iz
     Podešavanja ili Podrške vraća izbor na istu stavku u meniju pauze. Forma podrške čuva nacrt prijave u meniju pauze
     dok je pauza otvorena, koristi postojeći POST /api/feedback tok i obavještava korisnika preko status/alert uloge.
+    Prikaz na Komandnom stolu prati REQ-SW-1310.
 
 - id: REQ-SW-1030
   name: Poruke čarobnjaka iz zajedničkog koda na ijekavici sa dijakriticima i bez AI
@@ -18953,3 +18958,15 @@
     Biblioteka ima registar s pretragom i pregled u kojem su mapa, uloga i radnja nastavka. Čekaonica razdvaja
     prisustvo igrača i uputstvo za direktni LAN ulaz. Prekid veze i ponovno spajanje koriste postojeću provjeru
     prisustva. Pravila iz REQ-SW-959, REQ-SW-960, REQ-SW-961, REQ-SW-962 i REQ-SW-1188 i dalje važe.
+
+- id: REQ-SW-1310
+  name: Pauza, Podrška i ciljevi tutorijala na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #646. Pauza otvara Nastavi, Tutorijal, Podršku, Podešavanja i izlaz prema postojećim pravima.
+    Esc zatvara najviši otvoreni sloj, a zatvaranje pauze vraća fokus otvaraču ili sadržaju partije.
+    Prijava podršci zadržava nacrt dok je meni otvoren. Tutorijal razlikuje komandni meni i lijevu
+    navigaciju te ciljeve migriranih i postojećih ekrana. Korak bez dostupnog cilja daje zamjensko
+    objašnjenje i radnje Nazad, Dalje i Preskoči. Ponuda pri prvom ulasku i status preskakanja važe za
+    istu partiju po REQ-SW-682. Prečice i pravila napredovanja poteza ostaju prema izabranom načinu igre.

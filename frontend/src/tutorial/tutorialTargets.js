@@ -43,9 +43,15 @@ function tourSelector(id) {
 }
 
 function queryTourTarget(id) {
-  const selector = tourSelector(id);
-  if (!selector) return null;
-  return document.querySelector(selector);
+  return queryVisibleTourTarget(tourSelector(id));
 }
 
-export { TOUR, tourSelector, queryTourTarget };
+function queryVisibleTourTarget(selector) {
+  if (!selector) return null;
+  return Array.from(document.querySelectorAll(selector)).find((element) =>
+    !element.closest?.('[hidden], [aria-hidden="true"]') &&
+    (!element.getClientRects || element.getClientRects().length > 0)
+  ) ?? null;
+}
+
+export { TOUR, tourSelector, queryTourTarget, queryVisibleTourTarget };

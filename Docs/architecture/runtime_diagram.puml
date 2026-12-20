@@ -7313,4 +7313,22 @@ end
 EntryGate1309 --> EntryPlayer1309 : postojeća uloga ili izbor mjesta
 EntryGate1309 --> EntryPlayer1309 : prisustvo i LAN adresa, ulazak nakon potvrde
 
+newpage Pauza, Podrška i izbor cilja tutorijala (#646, REQ-SW-1310)
+actor "Igrač" as Player1310
+participant "Mapa / dijalog" as Layer1310
+participant "GameShell / Pauza" as Pause1310
+participant "Tutorijal" as Tutorial1310
+Player1310 -> Layer1310 : Esc zatvara otvoreni detalj
+Player1310 -> Pause1310 : Esc ili Pauza, pamti otvarač
+Pause1310 --> Player1310 : Nastavi, Podrška, Tutorijal i izlaz
+Player1310 -> Pause1310 : Nastavi / Esc
+Pause1310 --> Player1310 : vrati fokus na otvarač ili sadržaj
+Player1310 -> Tutorial1310 : prvi ulaz ili Pauza → Tutorijal
+Tutorial1310 -> Tutorial1310 : putanja + varijanta modula + vidljiva kontrola
+alt cilj postoji
+  Tutorial1310 --> Player1310 : istakni otvoreni kontrolni element
+else cilj nije dostupan
+  Tutorial1310 --> Player1310 : zamjenski tekst i komande obilaska
+end
+
 @enduml

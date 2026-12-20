@@ -11,6 +11,7 @@ function TutorialHost() {
   const tutorial = useTutorial();
   const confirm = useConfirm();
   const [confirmingSkip, setConfirmingSkip] = useState(false);
+  const uiStyle = tutorial.shellDesk ? 'komanda' : undefined;
   const isRunning = tutorial.phase === 'running';
   const isCovered = useForeignDialogOpen(isRunning && !confirmingSkip);
 
@@ -20,28 +21,32 @@ function TutorialHost() {
       title: 'Preskočiti tutorijal?',
       message: 'Obilazak će se zatvoriti. Ponovo ga otvaraš iz menija pauze: Esc ili dugme Pauza, pa Tutorijal.',
       confirmLabel: 'Preskoči',
-      cancelLabel: 'Nastavi obilazak'
+      cancelLabel: 'Nastavi obilazak',
+      uiStyle
     });
     setConfirmingSkip(false);
     if (ok) tutorial.skipAll();
-  }, [confirm, tutorial]);
+  }, [confirm, tutorial, uiStyle]);
 
   if (!tutorial.enabled) return null;
 
   return (
     <>
       <TutorialOfferModal
+        uiStyle={uiStyle}
         isOpen={tutorial.phase === 'offer'}
         onAccept={tutorial.accept}
         onDecline={tutorial.decline}
       />
       {isRunning && !confirmingSkip && !isCovered ? (
         <TutorialSpotlight
+          uiStyle={uiStyle}
           step={tutorial.step}
           index={tutorial.index}
           total={tutorial.total}
           targetEl={tutorial.targetEl}
           targetReady={tutorial.targetReady}
+          targetMissing={tutorial.targetMissing}
           onNext={tutorial.next}
           onBack={tutorial.back}
           onSkip={requestSkip}

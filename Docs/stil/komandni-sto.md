@@ -235,6 +235,13 @@ Početni meni koristi kartu scenarija kao glavni vizuelni kadar. Brifing nastavk
 U Biblioteci karta pripada izabranom redu. U čekaonici lijevo stoji stanje prisustva, desno adresa i način dolaska
 drugog igrača. Spremnost za potez pokazuje se u samoj partiji.
 
+### Pauza i tutorijal
+
+Pauza drži Nastavi iznad ostalih radnji, a izlaz iz partije ispod odvojene linije.
+Podrška prikazuje stranicu s koje je otvorena i čuva nacrt dok je meni otvoren.
+Tutorijal ističe kontrolu koja postoji na trenutnom ekranu. Kad kontrola nije dostupna, ostavlja korak s objašnjenjem
+i komandama za nastavak obilaska.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).

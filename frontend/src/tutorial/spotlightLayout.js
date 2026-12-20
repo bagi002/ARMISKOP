@@ -2,8 +2,9 @@
 const PAD = 8;
 
 function measureRect(el) {
-  if (!el) return null;
+  if (!el?.getBoundingClientRect || el.isConnected === false) return null;
   const rect = el.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
   return {
     top: Math.max(0, rect.top - PAD),
     left: Math.max(0, rect.left - PAD),
@@ -24,29 +25,25 @@ function placeCard(hole, placement, cardSize, viewport = { width: globalThis.inn
   const gap = 14;
   const width = cardSize?.width || 360;
   const height = cardSize?.height || 200;
-  let top = 80;
-  let left = Math.max(16, (vw - width) / 2);
+  const fit = ({ top, left }) => ({
+    top: Math.max(16, Math.min(top, vh - height - 16)),
+    left: Math.max(16, Math.min(left, vw - width - 16))
+  });
 
-  if (!hole) return { top, left };
+  if (!hole) return fit({ top: 80, left: (vw - width) / 2 });
 
-  const prefer = placement || 'bottom';
-  if (prefer === 'right') {
-    top = hole.top;
-    left = hole.left + hole.width + gap;
-  } else if (prefer === 'left') {
-    top = hole.top;
-    left = hole.left - width - gap;
-  } else if (prefer === 'top') {
-    top = hole.top - height - gap;
-    left = hole.left + hole.width / 2 - width / 2;
-  } else {
-    top = hole.top + hole.height + gap;
-    left = hole.left + hole.width / 2 - width / 2;
-  }
-
-  left = Math.min(Math.max(16, left), vw - width - 16);
-  top = Math.min(Math.max(16, top), vh - height - 16);
-  return { top, left };
+  const center = hole.left + (hole.width - width) / 2;
+  const positions = {
+    right: { top: hole.top, left: hole.left + hole.width + gap },
+    left: { top: hole.top, left: hole.left - width - gap },
+    top: { top: hole.top - height - gap, left: center },
+    bottom: { top: hole.top + hole.height + gap, left: center }
+  };
+  const prefer = positions[placement] ?? positions.bottom;
+  const candidates = [prefer, positions.bottom, positions.top, positions.right, positions.left].map(fit);
+  return candidates.find(({ top, left }) =>
+    top + height <= hole.top || top >= hole.top + hole.height || left + width <= hole.left || left >= hole.left + hole.width
+  ) ?? fit(prefer);
 }
 
 export { measureRect, placeCard, sameRect };

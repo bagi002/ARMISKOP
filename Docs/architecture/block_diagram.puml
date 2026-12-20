@@ -4288,4 +4288,13 @@ EntryMenu1309 --> EntryLibrary1309 : sačuvane partije
 EntryLibrary1309 --> Gate962 : postojeće rute i uloge
 EntryLobby1309 --> Lobby617 : postojeće potvrde prisustva
 
+' REQ-SW-1310: Pauza, Podrška i tutorijal (#646)
+component "Pauza / povratak fokusa" as PauseDesk1310
+component "Tutorijal / korak prema prikazu" as TutorialDesk1310
+GameShell572 --> PauseDesk1310 : otvarač i kontekst partije
+PauseDesk1310 --> PauseFocus490 : zatvaranje i povratak
+PauseDesk1310 --> PauseSupport636 : postojeći obrazac
+TutorialDesk1310 --> TutorialAnchors683 : kontrola na aktivnom prikazu
+TutorialDesk1310 --> TutorialHost682 : korak, zamjena, status
+
 @enduml
