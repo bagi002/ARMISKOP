@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { fetchStateRelations } from '../../api/simulationDiplomacyApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { useUiStyle } from '../../context/UiStyleContext';
 import useActionToasts from '../../hooks/useActionToasts';
 import useDiplomacy from '../../hooks/useDiplomacy';
 import useRelationsRefresh from '../../hooks/useRelationsRefresh';
+import { ministryReturnPath, stateRelationsHref } from '../../utils/diplomacyNavigationUi';
 import { canSendFrom } from '../../utils/diplomacyAccessUi';
 import { stateNameMap } from '../../utils/diplomacyUi';
 import { announceOpenItemsChanged } from '../../utils/dispatchUi';
@@ -21,11 +22,18 @@ function StateRelationsTab({ simulationId, stateId, dissolution = null }) {
   const access = useMultiplayer();
   const desk = useUiStyle() === 'komanda';
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const diplomacy = useDiplomacy(() => fetchStateRelations(simulationId, stateId), [simulationId, stateId], {
     onUnified: async (offer) => {
       await access?.reloadOwnership?.();
       if (offer.absorbedStateId !== numericStateId) return true;
-      navigate(`/simulations/${simulationId}/states/${offer.hostStateId}?tab=relations`, { replace: true });
+      const source = ministryReturnPath(params, simulationId);
+      const absorbedPath = `/simulations/${simulationId}/states/${numericStateId}`;
+      const returnTo = source?.split(/[?#]/, 1)[0] === absorbedPath ? null : source;
+      const destination = params.get('panel') === 'talks'
+        ? stateRelationsHref(simulationId, offer.hostStateId, { unification: offer.id, returnTo })
+        : `/simulations/${simulationId}/states/${offer.hostStateId}?tab=relations`;
+      navigate(destination, { replace: true });
       return false;
     }
   });

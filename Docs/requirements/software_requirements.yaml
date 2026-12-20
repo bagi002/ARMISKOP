@@ -18630,6 +18630,7 @@
     Odgovor se daje tek poslije tog pregleda. Ujedinjenje iz pošte koristi istu potvrdu kao Odnosi.
     Povratak iz pošte vraća poštu i izabranu poruku ako je još dostupna. Povratak sa registra ili
     matrice vraća izbor i primjenjivi filter. Direktna adresa i osvježavanje zadržavaju državu i ID
-    predmeta. Nevažeći, završeni ili nedostupan predmet prikazuje stanje i smislen povratak.
-    Primalac vidi Prihvati i Odbij, pošiljalac Povuci, a igrač druge države nijednu od tih radnji.
+    predmeta. Poslije prihvaćenog ujedinjenja pripajana država prelazi na dosije istog predmeta kod nasljednice
+    sa sačuvanim povratkom, ako izvorni ekran i dalje postoji. Nevažeći, završeni ili nedostupan predmet
+    prikazuje stanje i smislen povratak. Primalac vidi Prihvati i Odbij, pošiljalac Povuci, a igrač druge države nijednu od tih radnji.
     Svijet ostaje pregled samo za čitanje.

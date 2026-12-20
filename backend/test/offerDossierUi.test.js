@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { React, loadFrontendModule, renderInRouter } from './frontendRenderHarness.js';
+import { renderInRouter } from './frontendRenderHarness.js';
+import { React, click, findButton, holdFetch, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
 
 const src = (path) => fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url));
 const load = (path) => loadFrontendModule(src(path));
@@ -88,4 +89,66 @@ test('red pošte više ne šalje odgovor iz zasebnog dijaloga', () => {
   const source = readFileSync(src('components/headquarters/OfferDossier.jsx'), 'utf8');
   assert.match(source, /Otvori dosije/);
   assert.doesNotMatch(source, /answerDiplomacyOffer|answerUnificationOffer|Prihvati|Odbij/);
+});
+
+test('iz registra se otvara isti dosije i zadržava izabrana država, pretraga i filter', () => {
+  const source = '/simulations/1/states/1?tab=relations&with=2&q=Država&filter=war';
+  const html = renderInRouter(h(UiStyleProvider, { value: 'komanda' }, h(Workspace, {
+    simulationId: '1', stateId: 1, record: { ...RECORD, relations: [{ ...RECORD.relations[0], warIds: [7] }, RECORD.relations[1]] },
+    access: ACCESS, canAct: true, handlers: HANDLERS, desk: true
+  })), source);
+  const link = [...html.matchAll(/href="([^"]+)"[^>]*>Otvori dosije ponude<\/a>/g)][0]?.[1];
+  assert.ok(link);
+  const params = new URLSearchParams(link.split('?')[1].replaceAll('&amp;', '&'));
+  assert.equal(params.get('offer'), '1');
+  assert.equal(params.get('ministryFrom'), source);
+});
+
+test('odabrana poruka po povratku ostaje u adresi i kada igrač odabere drugu poruku', async (t) => {
+  const Queue = load('components/headquarters/InboundMailQueue.jsx').default;
+  const items = ['Prva', 'Druga'].map((title, index) => ({
+    id: `offer-${index + 1}`, title, type: 'treaty_offer', offerId: index + 1, toStateId: 1, deadlineTurn: 11
+  }));
+  const view = await mount(h(Queue, { simulationId: 1, summary: { incomingMail: items }, turnNumber: 10 }),
+    { path: '/simulations/1?posta=offer-1' });
+  t.after(view.unmount);
+  await click(findButton(document.body, 'Druga'));
+  assert.equal(view.location.search, '?posta=offer-2');
+  const link = findButton(document.body, 'Otvori dosije');
+  const params = new URLSearchParams(link.getAttribute('href').split('?')[1]);
+  assert.equal(params.get('ministryFrom'), '/simulations/1?posta=offer-2');
+});
+
+test('potvrđeno ujedinjenje zadržava isti predmet i povratak u poštu na državi nasljednici', async (t) => {
+  const Tab = load('components/diplomacy/StateRelationsTab.jsx').default;
+  const { ConfirmProvider } = load('components/ui/ConfirmProvider.jsx');
+  const { Routes, Route, useParams } = requireFrontend('react-router-dom');
+  const originalFetch = globalThis.fetch;
+  const answer = holdFetch();
+  const Home = () => 'Pošta na Središtu';
+  const State = () => h(Tab, useParams());
+  const routes = h(Routes, null,
+    h(Route, { path: '/simulations/:simulationId', element: h(Home) }),
+    h(Route, { path: '/simulations/:simulationId/states/:stateId', element: h(State) })
+  );
+  const from = '/simulations/1?posta=unification-4';
+  const view = await mount(h(UiStyleProvider, { value: 'komanda' }, h(ConfirmProvider, null, routes)),
+    { path: '/simulations/1/states/1?tab=relations&panel=talks&unification=4&ministryFrom=' + encodeURIComponent(from) });
+  t.after(async () => { await view.unmount(); globalThis.fetch = originalFetch; });
+  await answer('GET', '/diplomacy/states/1', { data: RECORD });
+  await click(findButton(view.container, 'Prihvati ujedinjenje'));
+  assert.equal(view.location.pathname, '/simulations/1/states/1');
+  await click(findButton(document.body, 'Ujedini'));
+  await answer('POST', '/diplomacy/unifications/4/accept', { data: {} });
+  assert.equal(view.location.pathname, '/simulations/1/states/2');
+  const query = new URLSearchParams(view.location.search);
+  assert.equal(query.get('unification'), '4');
+  assert.equal(query.get('ministryFrom'), from);
+  await answer('GET', '/diplomacy/states/2', { data: {
+    ...RECORD, state: { id: 2, name: 'Država 2', reputation: 77 },
+    unifications: [{ ...RECORD.unifications[0], status: 'accepted' }]
+  } });
+  assert.match(view.container.textContent, /Prihvaćena/);
+  await click(findButton(view.container, 'Nazad na poštu'));
+  assert.equal(view.location.pathname + view.location.search, from);
 });

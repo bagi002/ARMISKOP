@@ -32,7 +32,7 @@ function RelationsClassic({ simulationId, stateId, view, canAct, busy, handlers 
         <RelationsBrief simulationId={simulationId} stateId={stateId} record={record} names={names}
           onSelectState={(id) => update({ panel: 'states', with: id, filter: null, q: null })}
           onOpenConfederation={() => update({ panel: 'confederation' })} />
-        <RelationsAttention simulationId={simulationId} attention={attention} isOwn={canAct} context={context} />
+        <RelationsAttention simulationId={simulationId} attention={attention} isOwn={canAct} context={canAct ? context : { ...context, access: null }} />
       </div>
       <GameTabs groupId={groupId} label="Odnosi" tabs={visibleTabs} activeKey={active} onChange={(key) => update({ panel: key })} />
       <GameTabPanels tabs={visibleTabs} groupId={groupId} activeKey={active}>

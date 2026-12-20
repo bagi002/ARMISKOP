@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { buildPairHistory } from '../../../utils/relationsBriefUi';
 import { describeDossierFacts, signedEffect, signedRelation } from '../../../utils/relationsDeskUi';
+import { stateRelationsHref } from '../../../utils/diplomacyNavigationUi';
 import { involvesPair } from '../../../utils/relationsUi';
 import { Dossier, DossierSection, ReadOnlyNote } from '../../komanda';
 import { GameButton } from '../../ui';
@@ -31,6 +32,10 @@ function ConflictSection({ simulationId, row, data, stateId, names }) {
 // Podaci i radnje su isti kao u RelationDetail i redu postojeće liste.
 function RelationDossier({ simulationId, stateId, row, data, context, canAct, answered, next, onAction, onCancelAlliance }) {
   const { names, access, busy } = context;
+  const { pathname, search } = useLocation();
+  const offerHref = (offer, kind) => stateRelationsHref(simulationId, stateId, {
+    [kind]: offer.id, returnTo: pathname + search
+  });
   const facts = describeDossierFacts(row);
   const isCalm = !row.awaitingCount && !row.sentCount;
   const offerButton = canAct && isCalm ? <GameButton disabled={busy} onClick={() => onAction('treaty', row.stateId)}>Ponudi sporazum</GameButton> : null;
@@ -43,10 +48,10 @@ function RelationDossier({ simulationId, stateId, row, data, context, canAct, an
     <Dossier title={row.name} label={`Odnos sa državom ${row.name}`} color={row.color} score={signedRelation(row.value)} scoreNote={row.change ? `${signedEffect(row.change)} po potezu` : null}
       heading={<Link to={`/simulations/${simulationId}/states/${row.stateId}?tab=relations`}>{row.name}</Link>}
       subtitle={<>{facts.level}{facts.tags.map((tag) => <span key={tag.text} className={`ks-tone-${tag.tone}`}> {tag.text}.</span>)}</>} actions={actions}>
-      <DossierOffers row={row} data={data} context={context} answered={answered} next={next}>{offerButton}</DossierOffers>
+      <DossierOffers row={row} data={data} context={canAct ? context : { ...context, access: null }} answered={answered} next={next} offerHref={offerHref}>{offerButton}</DossierOffers>
       <div className="ks-pair">
         <div>
-          <DossierTreaties treaties={row.treaties} names={names} access={access} busy={busy} stateId={stateId} onCancelAlliance={onCancelAlliance} />
+          <DossierTreaties treaties={row.treaties} names={names} access={canAct ? access : null} busy={busy} stateId={stateId} onCancelAlliance={onCancelAlliance} />
           <DossierForecast forecast={row.forecast} />
         </div>
         <div>

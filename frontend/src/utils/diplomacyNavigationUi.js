@@ -1,16 +1,27 @@
+const RETURN_ORIGIN = 'https://armiskop.invalid';
+
 function ministryReturnPath(searchParams, simulationId) {
   const value = searchParams.get('ministryFrom');
-  if (!value || value.includes('://') || value.startsWith('//')) return null;
-  const home = `/simulations/${simulationId}`;
-  if (value === home || value.startsWith(`${home}?`)) return value;
-  if (value === `${home}/diplomacy` || value.startsWith(`${home}/diplomacy?`)) return value;
-  return new RegExp(`^${home}/states/\\d+\\?`).test(value) && /(?:\?|&)tab=relations(?:&|$)/.test(value) ? value : null;
+  if (!value?.startsWith('/')) return null;
+  try {
+    const target = new URL(value, RETURN_ORIGIN);
+    if (target.origin !== RETURN_ORIGIN) return null;
+    const segments = target.pathname.split('/');
+    const [, root, id, section, stateId] = segments;
+    if (root !== 'simulations' || id !== String(simulationId)) return null;
+    const publicOrHome = segments.length === 3 || (segments.length === 4 && section === 'diplomacy');
+    const registry = segments.length === 5 && section === 'states' && /^\d+$/.test(stateId) && target.searchParams.get('tab') === 'relations';
+    return publicOrHome || registry ? target.pathname + target.search + target.hash : null;
+  } catch {
+    return null;
+  }
 }
 
 function dossierReturnLabel(path) {
   if (!path) return null;
-  if (path.includes('/diplomacy')) return 'Nazad na diplomatiju';
-  if (path.includes('/states/')) return 'Nazad na registar';
+  const [, , , section] = path.split(/[?#]/, 1)[0].split('/');
+  if (section === 'diplomacy') return 'Nazad na diplomatiju';
+  if (section === 'states') return 'Nazad na registar';
   return 'Nazad na poštu';
 }
 
@@ -53,5 +64,5 @@ function legacyDiplomacyHref(simulationId, params, access) {
 }
 
 export {
-  dossierReturnLabel, legacyDiplomacyHref, mailOfferHref, mailReturnHref, ministryReturnPath, ministryStateHref
+  dossierReturnLabel, legacyDiplomacyHref, mailOfferHref, mailReturnHref, ministryReturnPath, ministryStateHref, stateRelationsHref
 };

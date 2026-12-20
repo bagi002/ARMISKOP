@@ -24,6 +24,8 @@ function InboundMailQueue({ simulationId, summary, turnNumber }) {
     const mail = summary?.incomingMail ?? [];
     setItems(mail);
     if (posta) {
+      if (!summary) return;
+      if (Number.isFinite(turnNumber)) writeLastOffersOpenedTurn(simulationId, turnNumber);
       const selected = mail.find((item) => item.id === posta);
       setOpenId(selected?.id ?? null);
       setMissingId(selected ? null : posta);
@@ -68,6 +70,17 @@ function InboundMailQueue({ simulationId, summary, turnNumber }) {
     }, { replace: true });
   };
 
+  const select = (id) => {
+    setOpenId(id);
+    setMissingId(null);
+    if (!posta) return;
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set(MAIL_PARAM, id);
+      return next;
+    }, { replace: true });
+  };
+
   if (!openId && !missingId) return null;
   return (
     <OfferDossier
@@ -75,7 +88,7 @@ function InboundMailQueue({ simulationId, summary, turnNumber }) {
       items={items}
       selectedId={openId}
       missingId={missingId}
-      onSelect={(id) => { setOpenId(id); setMissingId(null); }}
+      onSelect={select}
       onClose={close}
     />
   );

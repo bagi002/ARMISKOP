@@ -4119,6 +4119,7 @@ component "Dosije ponude u Pregovorima" as OfferDossier628
 Mail628 --> OfferDossier628 : isti predmet i povratak na izabranu poruku
 Talks626 --> OfferDossier628 : uslovi, posljedice, ovlašćenja i potvrda
 WorldDiplomacy688 ..> OfferDossier628 : stari URL, uz pravo pristupa
+RelationsTabs626 --> OfferDossier628 : otvori ponudu iz registra i sačuvaj povratak
 
 ' REQ-SW-1290: teritorijalni raspored formacija AI generala (Issue #690)
 component "generalFormationTree\n(stablo kopnenih formacija, list = brigada)" as FormTree690

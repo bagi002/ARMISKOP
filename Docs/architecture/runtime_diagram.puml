@@ -6994,6 +6994,9 @@ Player628 -> Talks628 : izabere ponudu ili ujedinjenje
 Talks628 -> Dossier628 : isti uslovi, rok, status i posljedice
 Dossier628 --> Player628 : radnje primaoca, pošiljaoca ili samo pregled
 Player628 -> Dossier628 : prihvati, odbij ili povuci poslije pregleda
+opt ujedinjenje prihvaćeno iz države koja se pripaja
+  Dossier628 -> Dossier628 : isti ID predmeta kod nasljednice, uz važeći povratak
+end
 Dossier628 --> Mail628 : povratak čuva izabranu poruku ako je još dostupna
 Dossier628 --> Talks628 : povratak čuva izbor registra ili matrice
 

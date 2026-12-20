@@ -8,7 +8,7 @@ function Outcome({ title, lines }) {
 }
 
 // Dosije ujedinjenja: iste strane, rok, posljedice i potvrda u pošti, Pregovorima i registru (REQ-SW-1291).
-function DossierUnification({ offer, access, busy, isFirst = true, onAnswer }) {
+function DossierUnification({ offer, access, busy, isFirst = true, onAnswer, detailHref }) {
   const confirm = useConfirm();
   const actions = resolveUnificationActions(offer, access);
   const pending = offer.status === 'pending';
@@ -16,7 +16,7 @@ function DossierUnification({ offer, access, busy, isFirst = true, onAnswer }) {
   const accept = async () => {
     const confirmed = await confirm({
       title: 'Ujedinjenje je trajno',
-      message: `${offer.absorbedName} prestaje da postoji, a teritorija, gradovi, vojska, novac i obaveze prelaze državi ${offer.hostName}. Ovo se ne može opozvati.`,
+      message: outcome.accept.join(' '),
       confirmLabel: 'Ujedini',
       tone: 'red'
     });
@@ -38,8 +38,9 @@ function DossierUnification({ offer, access, busy, isFirst = true, onAnswer }) {
           <Outcome title="Ako odbiješ" lines={outcome.reject} />
         </div>
       ) : <p className="ks-tone-quiet">{pending ? `${offer.absorbedName} odgovara, ${offer.hostName} može povući ponudu.` : (offer.resultNote ?? 'Predmet je završen.')}</p>}
-      {actions.accept || actions.withdraw ? (
+      {actions.accept || actions.withdraw || detailHref ? (
         <div className="ks-actions">
+          {detailHref ? <GameButton size="small" to={detailHref}>Otvori dosije ujedinjenja</GameButton> : null}
           {actions.accept ? <GameButton variant={isFirst ? 'primary' : 'secondary'} disabled={busy} onClick={accept}>Prihvati ujedinjenje</GameButton> : null}
           {actions.reject ? <GameButton disabled={busy} onClick={() => onAnswer(offer, 'reject')}>Odbij</GameButton> : null}
           {actions.withdraw ? <GameButton disabled={busy} onClick={() => onAnswer(offer, 'withdraw')}>Povuci</GameButton> : null}

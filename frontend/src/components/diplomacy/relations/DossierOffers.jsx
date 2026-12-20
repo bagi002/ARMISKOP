@@ -13,7 +13,7 @@ function Outcome({ title, lines }) {
 }
 
 // Ponuda sa posljedicama oba odgovora (REQ-SW-1285). Posljedice vidi onaj ko odgovara; pošiljalac vidi rok i "Povuci".
-function DossierOffer({ offer, row, turnNumber, context, isFirst }) {
+function DossierOffer({ offer, row, turnNumber, context, isFirst, detailHref }) {
   const { names, cityNames, access, busy, onAnswerOffer } = context;
   const actions = resolveOfferActions(offer, access);
   const outcome = describeOfferOutcome(offer, { change: row.change, turnNumber, treatyCount: row.treaties.length });
@@ -32,8 +32,9 @@ function DossierOffer({ offer, row, turnNumber, context, isFirst }) {
           <Outcome title="Ako odbiješ" lines={outcome.reject} />
         </div>
       ) : <p className="ks-tone-quiet">{names.get(offer.fromStateId)} nudi, odgovara {names.get(offer.toStateId)}.</p>}
-      {actions.accept || actions.withdraw ? (
+      {actions.accept || actions.withdraw || detailHref ? (
         <div className="ks-actions">
+          {detailHref ? <GameButton size="small" to={detailHref}>Otvori dosije ponude</GameButton> : null}
           {actions.accept ? <GameButton variant={isFirst ? 'primary' : 'secondary'} disabled={busy} onClick={() => onAnswerOffer(offer, 'accept')}>{ACCEPT_LABELS[offer.kind] ?? 'Prihvati'}</GameButton> : null}
           {actions.reject ? <GameButton disabled={busy} onClick={() => onAnswerOffer(offer, 'reject')}>Odbij</GameButton> : null}
           {actions.withdraw ? <GameButton disabled={busy} onClick={() => onAnswerOffer(offer, 'withdraw')}>Povuci</GameButton> : null}
@@ -66,7 +67,7 @@ function DossierCalm({ answered, next, children }) {
 }
 
 // Sve što je otvoreno između dvije države: prvo ponude, pa odluke iz depeša i ujedinjenja.
-function DossierOffers({ row, data, context, answered, next, children }) {
+function DossierOffers({ row, data, context, answered, next, children, offerHref }) {
   const { offers, unifications } = pendingBetween(row.stateId, data);
   const decisions = (data.awaiting?.decisions ?? []).filter((entry) => entry.counterpartId === row.stateId);
   const isCalm = !offers.length && !unifications.length && !decisions.length;
@@ -75,7 +76,7 @@ function DossierOffers({ row, data, context, answered, next, children }) {
     <>
       {isCalm ? <DossierCalm answered={answered} next={next}>{children}</DossierCalm> : null}
       {incomingFirst.map((offer, index) => (
-        <DossierOffer key={offer.id} offer={offer} row={row} turnNumber={data.turnNumber} context={context} isFirst={index === 0} />
+        <DossierOffer key={offer.id} offer={offer} row={row} turnNumber={data.turnNumber} context={context} isFirst={index === 0} detailHref={offerHref?.(offer, 'offer')} />
       ))}
       {decisions.map((entry, index) => (
         <section key={entry.id} className="ks-offer">
@@ -85,7 +86,7 @@ function DossierOffers({ row, data, context, answered, next, children }) {
       ))}
       {unifications.map((offer, index) => (
         <DossierUnification key={offer.id} offer={offer} access={context.access} busy={context.busy}
-          isFirst={!offers.length && index === 0} onAnswer={context.onAnswerUnification} />
+          isFirst={!offers.length && index === 0} detailHref={offerHref?.(offer, 'unification')} onAnswer={context.onAnswerUnification} />
       ))}
     </>
   );
