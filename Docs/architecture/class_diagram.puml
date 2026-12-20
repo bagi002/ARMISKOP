@@ -14776,6 +14776,16 @@ class ArmyDeskNavigation {
 }
 ArmyRegistryDesk --> ArmyDeskNavigation : detalj i povratak
 
+class ArmyOverviewDesk794 <<React>> {
+  +pokazatelji, odluke, manjak, registar kategorija
+}
+class ArmyInventoryFilters794 <<React>> {
+  +izbor kategorije čvora
+}
+ArmyOverviewView271 --> ArmyOverviewDesk794 : Komandni sto
+ArmyNodeDetailPanel --> ArmyInventoryFilters794 : Komandni sto
+ArmyNodeDetailPanel --> ArmyWeaponStackTable : sažete ili pune kolone
+
 class WarRegistryDesk642 <<React>>
 class PeaceNegotiationPanel642 <<React>> {
   +pregovor iz adrese

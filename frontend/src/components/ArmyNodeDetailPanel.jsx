@@ -8,12 +8,16 @@ import useArmyStackTableView from '../hooks/useArmyStackTableView';
 import { resolveCategoryTotals } from '../utils/armyWeaponStackPresentationUi';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { EmptyState, GameButton } from './ui';
+import { SUMMARY_COLUMNS } from './ArmyWeaponStackColumns';
+import { ALL_CATEGORIES } from '../utils/armyPageViewsUi';
 
 // Naoruzanje izabranog cvora: sazeto zaglavlje sa plocicama kategorija, pretraga i tabela; klik na red
 // otvara bocni panel, a brze akcije su u samom redu (REQ-SW-036, REQ-SW-271, REQ-SW-483, REQ-SW-484).
-function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions }) {
+function ArmyNodeDetailPanel({ desk, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions }) {
   const { detailStacks, selectedNode } = commandCenter;
-  const tableView = useArmyStackTableView(detailStacks, selectedNode.id, requestedCategory);
+  const tableView = useArmyStackTableView(detailStacks, selectedNode.id, requestedCategory, desk);
+  const [showSpecs, setShowSpecs] = useState(false);
   const [selectedStackId, setSelectedStackId] = useState(null);
   const selectedStack = detailStacks.find((stack) => stack.id === selectedStackId) ?? null;
   const readinessKinds = new Set(detailStacks.map((stack) => stack.readiness ?? 'active'));
@@ -22,10 +26,21 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
     tableView.setSearchTerm('');
     onCategoryChange(category);
   };
+  const toggleSpecs = () => {
+    if (showSpecs && !SUMMARY_COLUMNS.has(tableView.sortConfig.key)) tableView.resetSort();
+    setShowSpecs(!showSpecs);
+  };
+  const emptyMessage = tableView.isSearching
+    ? 'Nijedan tip naoružanja u ovom čvoru ne odgovara pretrazi.'
+    : desk && tableView.activeCategory !== ALL_CATEGORIES
+      ? `U kategoriji „${tableView.activeCategory}“ nema raspoređenog naoružanja.`
+      : `U čvoru „${resolveArmyGroupDisplayName(selectedNode)}“ trenutno nema raspoređenog naoružanja.`;
 
   return (
-    <GamePanel main className="armyv3-detail-card">
+    <GamePanel main={!desk} className={desk ? 'armyv3-detail-card ks-army-inventory-record' : 'armyv3-detail-card'}>
       <ArmyNodeHeader
+        desk={desk}
+        openFormation={openFormation}
         commandCenter={commandCenter}
         nodeActions={nodeActions}
         isSaving={isSaving}
@@ -36,9 +51,9 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
       <ArmyCategoryRestrictions restrictions={commandCenter.categoryRestrictions} />
 
       <div className="armyv3-detail-toolbar">
-        <span className="ui-muted armyv3-detail-count">
+        <span className="ui-muted armyv3-detail-count" aria-live={desk ? 'polite' : undefined}>
           {formatRoundedNumber(tableView.visibleStackCount)} od {formatRoundedNumber(tableView.totalStackCount)} tipova
-          {stackDrag ? ' · red se može prevući na jedinicu u stablu' : ''}
+          {!desk && stackDrag ? ' · red se može prevući na jedinicu u stablu' : ''}
         </span>
         <input
           type="search"
@@ -48,14 +63,16 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
           aria-label="Pretraga naoružanja izabranog čvora"
           onChange={(event) => tableView.setSearchTerm(event.target.value)}
         />
+        {desk ? <GameButton size="small" variant="ghost" aria-pressed={showSpecs} onClick={toggleSpecs}>Tehnički podaci</GameButton> : null}
       </div>
 
       {tableView.categoryGroups.length === 0 ? (
-        <p className="ui-muted armyv3-empty-block">
-          {tableView.isSearching
-            ? 'Nijedan tip naoružanja u ovom čvoru ne odgovara pretrazi.'
-            : `U čvoru „${resolveArmyGroupDisplayName(selectedNode)}“ trenutno nema raspoređenog naoružanja.`}
-        </p>
+        desk ? <EmptyState announce title={tableView.isSearching ? 'Nema rezultata' : 'Nema naoružanja'} message={emptyMessage}
+          action={tableView.isSearching
+            ? <GameButton size="small" onClick={() => tableView.setSearchTerm('')}>Obriši pretragu</GameButton>
+            : tableView.activeCategory !== ALL_CATEGORIES && detailStacks.length > 0
+              ? <GameButton size="small" onClick={() => selectCategory(ALL_CATEGORIES)}>Sve kategorije</GameButton> : null} />
+          : <p className="ui-muted armyv3-empty-block">{emptyMessage}</p>
       ) : tableView.categoryGroups.map(([categoryLabel, categoryStacks]) => {
         const totals = resolveCategoryTotals(categoryStacks);
         return (
@@ -69,9 +86,10 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
               </header>
             ) : null}
             <ArmyWeaponStackTable
+              compact={desk && !showSpecs}
               categoryStacks={categoryStacks}
               groupNameById={groupNameById}
-              hideReadiness={readinessKinds.size === 1}
+              hideReadiness={!desk && readinessKinds.size === 1}
               isSaving={isSaving}
               reserveGroupId={reserveGroupId}
               selectedStackId={selectedStackId}

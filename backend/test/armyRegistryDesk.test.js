@@ -31,7 +31,7 @@ const groups = Array.from({ length: 65 }, (_, position) => {
 });
 const army = { ...summaries[0], defaultGroupId: 10, groups, weaponStacks: [], hasMap: true };
 
-async function open(t, path, mode = 'single_player') {
+async function open(t, path, mode = 'single_player', armyRecord = army) {
   const fetch = globalThis.fetch;
   const record = { id: 7, name: 'Partija', states, players, mode, armies: summaries };
   localStorage.setItem('armiskop.multiplayer.seat.7', '1');
@@ -43,7 +43,7 @@ async function open(t, path, mode = 'single_player') {
     if (pathname.endsWith('/armies/99')) {
       return new Response(JSON.stringify({ message: 'Vojska više ne postoji.' }), { status: 404 });
     }
-    const data = pathname.endsWith('/simulations/7') ? record : pathname.endsWith('/armies/1') ? army
+    const data = pathname.endsWith('/simulations/7') ? record : pathname.endsWith('/armies/1') ? armyRecord
       : pathname.endsWith('/status') ? { players, proposals: [] } : [];
     return new Response(JSON.stringify({ data }));
   };
@@ -137,4 +137,45 @@ test('stare adrese tuđe i nestale vojske imaju razlog i povratak bez komandi', 
       assertSameNode(container.querySelector('.army-head'), null);
     });
   }
+});
+
+test('Pregled otvara kategoriju iz registra, a inventar nudi tehničke podatke i dosije reda', async (t) => {
+  const record = { ...army, smallArmsCount: 12, totalWeaponCount: 12, weaponStacks: [
+    { id: 40, groupId: 22, name: 'Testna puška', quantity: 12, category: 'small_arms', categoryLabel: 'Puške',
+      attack: 4, defense: 3, health: 8, conditionPercent: 78 }
+  ] };
+  const back = '/simulations/7/armies?mine=1&army=1';
+  const view = await open(t, '/simulations/7/armies/1?from=' + encodeURIComponent(back), 'single_player', record);
+  const { container } = view;
+  const brief = container.querySelector('.ks-army-brief');
+  assert.match(brief.textContent, /Potrebna pažnja/);
+  const rows = brief.querySelector('.ks-army-category-ledger').querySelector('tbody').querySelectorAll('tr');
+  const category = rows[0].querySelector('th').textContent;
+  await click(rows[0]);
+  const params = new URLSearchParams(view.location.search);
+  assert.equal(params.get('view'), 'weapons');
+  assert.equal(params.get('cat'), category);
+  assert.equal(params.get('from'), back);
+  const inventory = container.querySelector('.ks-army-inventory-record');
+  assert.match(inventory.querySelector('tbody').textContent, /Testna puška/);
+  assert.doesNotMatch(inventory.querySelector('thead').textContent, /ATK/);
+  await click(findButton(inventory, 'Tehnički podaci'));
+  assert.match(inventory.querySelector('thead').textContent, /ATK/);
+  await click(findButton(inventory, 'ATK'));
+  await click(findButton(inventory, 'Tehnički podaci'));
+  assert.match(inventory.querySelector('[aria-sort="descending"]').textContent, /Ukupno poena/);
+  await click(inventory.querySelector('tbody').querySelector('tr'));
+  assert.match(globalThis.document.querySelector('[role="dialog"]').textContent, /Testna puška/);
+});
+
+test('odluka o popuni vodi direktno na formaciju izabrane jedinice', async (t) => {
+  const unit = { ...army.groups.find(({ id }) => id === 22), fillRatio: .4,
+    capacity: [{ category: 'small_arms', current: 4, maximum: 10 }] };
+  const record = { ...army, groups: army.groups.map((group) => group.id === unit.id ? unit : group) };
+  const view = await open(t, '/simulations/7/armies/1', 'multiplayer', record);
+  await click(findButton(view.container, 'Popuni jedinicu'));
+  const params = new URLSearchParams(view.location.search);
+  assert.equal(params.get('node'), '22');
+  assert.equal(params.get('formation'), '1');
+  assert.ok(view.container.querySelector('.ks-army-inventory-formation').hasAttribute('open'));
 });

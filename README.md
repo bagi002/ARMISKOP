@@ -170,6 +170,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ispod 70% popune, istroseno/zastarjelo oruzje). Sema cuva NATO oznake uz traku popune i oznake U bitci / Na mapi;
   detalj oruzja je bocni GameModal. Tabela oruzja ima jedan meni Akcije po redu; modali transfera, MOD,
   povlacenja i konverzije imaju pregled posljedice. Kupovina/tenderi nisu dirani. Potvrde idu kroz ConfirmDialog.
+- **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od potrebnih odluka i manjka do registra kategorija.
+  Naoružanje se filtrira po jedinici i kategoriji. „Tehnički podaci“ širi tabelu, klik na red otvara dosije tipa,
+  a „Formacija, popuna i ljudstvo“ otvara radnje izabranog čvora.
 - **Vojske u varijanti Štab** (REQ-SW-957): spisak „Moje vojske“ / „Sve vojske“ sa filterom Moje/Sve i brojem,
   tabelom kao glavnim panelom i stanjima učitavanja, greške (Pokušaj ponovo) i praznog spiska. Detalj ima putanju
   „Moje vojske › ime“, „Nazad na mapu“ kada se došlo sa mape i „Naruči naoružanje“. Na kartici Raspored je desno
