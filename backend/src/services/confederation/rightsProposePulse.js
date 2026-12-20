@@ -8,10 +8,12 @@ import { parsePositiveInteger } from '../simulationStatePayload.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { conflictError } from '../warErrors.js';
 import { loadRightsDemandAvailability } from './rightsDemandAvailability.js';
+import { previewMemberConcession } from './rightsDemandPreview.js';
 
 async function createProposal(simulationId, memberId, { member, window }) {
   const rules = await findMemberRules(simulationId, memberId);
   const { confederationId, confederationName, contributionPercent, memberName, turnNumber } = member;
+  const offerPreview = await previewMemberConcession(simulationId, { confederationId, memberId, relation: member.relation });
   const id = await createPendingDecision({
     simulationId,
     stateId: memberId,
@@ -21,7 +23,8 @@ async function createProposal(simulationId, memberId, { member, window }) {
     payload: {
       confederationId, confederationName, memberId, memberName, contributionPercent, rules, rightsWindow: window,
       currentContributionPercent: contributionPercent,
-      currentRules: rules
+      currentRules: rules,
+      offerPreview
     },
     summary: `Predloži uslove ka ${confederationName} (${window === 'regular' ? 'godišnji' : 'vanredni'} pregovor).`,
     visibleTurn: turnNumber

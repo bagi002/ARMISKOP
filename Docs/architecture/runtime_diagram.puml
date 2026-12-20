@@ -4279,7 +4279,9 @@ note over Foreign614, SyncRights199 : Vanredni zahtjev i cekanje odgovora imaju 
 Mem662 -> Pulse662 : Odnosi / Konfederacija / Predloži uslove
 Pulse662 -> Window776 : koristi otvoreni predlog ili provjeri termin
 Foreign614 -> Pend614 : confederation_rights_demand (AI)
-Pulse662 -> Pend614 : confederation_rights_propose (igrac)
+Pulse662 -> Pulse662 : previewMemberConcession: ista odluka KF za smanjenje 8..1 p.p. (REQ-SW-1311, Issue #697)
+Pulse662 -> Pend614 : confederation_rights_propose (igrac, payload.offerPreview)
+Pend614 --> Mem662 : forma prikazuje koliko KF sada prihvata i upisuje ostvariv doprinos
 Mem662 -> Pend614 : POST confirm {contributionPercent, rules}
 Pend614 -> Pend614 : applyRightsDemandCounter(payload, body) -> demand na KF
 

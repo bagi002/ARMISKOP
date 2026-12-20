@@ -2559,6 +2559,8 @@ Detalji otvara modal akcija i grupa (REQ-SW-656, REQ-SW-660, REQ-SW-663).
 Dolazni predlozi sporazuma i ujedinjenja iskaču na Sredistu kao dosije
 (REQ-SW-661); depese/pisma i dalje preko ladice depesa. U januaru svake 2.
 godine igrac-clanica dobija depesu da predlozi uslove ka KF (REQ-SW-662).
+Depesa pokazuje koliko KF sada prihvata (najveci korak smanjenja doprinosa i sta KF tada daje, istom odlukom
+kao stvarni zahtjev) i unaprijed upisuje taj doprinos; veci zahtjev KF cesto racuna kao odbijanje (REQ-SW-1311).
 AI KF odgovara u sljedecem potezu, igrac ili GM do isteka roka; odgovor stize
 kao depesa, a stanje predloga je na Odnosima u „Obaveze ka konfederaciji“
 (REQ-SW-664).

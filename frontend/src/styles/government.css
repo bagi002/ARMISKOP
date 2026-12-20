@@ -21,6 +21,9 @@
 .gov-decision-actions { display: grid; gap: var(--ui-space-2); margin-top: 4px; }
 .gov-decision-actions.has-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .gov-decision-actions.has-fields .gov-decision-buttons { grid-column: 1 / -1; }
+/* Pregled ponude KF u predlogu clanice (REQ-SW-1311). */
+.gov-decision-actions .rights-offer-preview { grid-column: 1 / -1; color: var(--ui-ink-soft); }
+.gov-decision-actions .rights-offer-preview.is-warning { color: var(--ui-gold); }
 .gov-decision-buttons { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 .gov-decision-field { display: grid; gap: 4px; color: var(--ui-dim); font: 10px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
 .gov-decision-field input { width: 100%; }

@@ -29,27 +29,36 @@ function currentRulesOf(demander) {
   return { unAllowed, armyAllowed, armyLimit, weaponLimits, universityControl, foreignAutonomy };
 }
 
-async function decideRightsDemandConsent(simulationId, decision, params, relationOf) {
-  const payload = decision.payload;
-  const members = await listConfederationRules(simulationId, decision.stateId);
-  const demander = members.find((entry) => entry.stateId === Number(payload.memberId));
-  const strengths = await loadMemberStrengths(simulationId, decision.stateId);
-  return decideRightsDemand({
-    relation: relationOf(decision.stateId, Number(payload.memberId)),
-    request: payload,
-    currentContribution: demander?.contributionPercent ?? payload.currentContributionPercent,
+// Ulaz odluke KF bez samog zahtjeva; isti za stvarni zahtjev i pregled ponude igracu (REQ-SW-1311).
+async function loadRightsDemandInput(simulationId, confederationId, memberId, relationOf) {
+  const members = await listConfederationRules(simulationId, confederationId);
+  const demander = members.find((entry) => entry.stateId === Number(memberId));
+  const strengths = await loadMemberStrengths(simulationId, confederationId);
+  return {
+    relation: relationOf(confederationId, Number(memberId)),
+    currentContribution: demander?.contributionPercent,
     memberIndependence: demander?.independence,
     memberIndependenceDesire: demander?.independenceDesire,
     memberPowerBias: demander?.powerBias,
-    memberStrength: strengths.get(Number(payload.memberId)),
+    memberStrength: strengths.get(Number(memberId)),
     // Velicina ustupka: trenutna prava clanice i vojska KF (REQ-SW-744).
     currentRules: currentRulesOf(demander),
-    confederationSoldiers: await countStateSoldiers(simulationId, decision.stateId),
-    confederationWeapons: await countStateWeapons(simulationId, decision.stateId),
+    confederationSoldiers: await countStateSoldiers(simulationId, confederationId),
+    confederationWeapons: await countStateWeapons(simulationId, confederationId),
     memberStances: members,
-    leaveRelation: await loadLeaveRelation(simulationId, decision.stateId),
-    policy: await loadConfederationPolicy(simulationId, decision.stateId)
+    leaveRelation: await loadLeaveRelation(simulationId, confederationId),
+    policy: await loadConfederationPolicy(simulationId, confederationId)
+  };
+}
+
+async function decideRightsDemandConsent(simulationId, decision, params, relationOf) {
+  const payload = decision.payload;
+  const input = await loadRightsDemandInput(simulationId, decision.stateId, payload.memberId, relationOf);
+  return decideRightsDemand({
+    ...input,
+    request: payload,
+    currentContribution: input.currentContribution ?? payload.currentContributionPercent
   }, params);
 }
 
-export { decideRightsDemandConsent };
+export { decideRightsDemandConsent, loadRightsDemandInput };
