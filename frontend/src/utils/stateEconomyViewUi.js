@@ -6,6 +6,13 @@ const ECONOMY_VIEWS_BASE = Object.freeze([
   { key: 'obligations', label: 'Obaveze' }
 ]);
 
+const DESK_VIEWS = Object.freeze([
+  { key: 'flow', label: 'Obračun' },
+  { key: 'budgets', label: 'Raspodjela' },
+  { key: 'ledger', label: 'Knjiga' },
+  ...ECONOMY_VIEWS_BASE.slice(2)
+]);
+
 const CONFEDERATION_VIEW = Object.freeze({ key: 'confederation', label: 'Konfederacija' });
 
 // Stari ?view= kljucevi (prije REQ-SW-623) vode na novu temu; income/expense otvaraju knjigu te vrste.
@@ -20,15 +27,19 @@ const LEGACY_ECONOMY_VIEWS = Object.freeze({
 });
 
 // memberReadOnly (REQ-SW-651): clanica vidi samo Tok novca i Budzete (gdje je novac / raspodjela).
-function resolveEconomyViews(isConfederation = false, { memberReadOnly = false } = {}) {
-  if (memberReadOnly) return ECONOMY_VIEWS_BASE.filter((view) => view.key === 'flow' || view.key === 'budgets');
-  return isConfederation ? [...ECONOMY_VIEWS_BASE, CONFEDERATION_VIEW] : ECONOMY_VIEWS_BASE;
+function resolveEconomyViews(isConfederation = false, { memberReadOnly = false, desk = false } = {}) {
+  const views = desk ? DESK_VIEWS : ECONOMY_VIEWS_BASE;
+  if (memberReadOnly) return views.filter(({ key }) => ['flow', 'budgets', 'ledger'].includes(key));
+  return isConfederation ? [...views, CONFEDERATION_VIEW] : views;
 }
 
 const ECONOMY_VIEWS = ECONOMY_VIEWS_BASE;
 
 function resolveEconomyView(value, isConfederation = false, options = {}) {
-  const key = LEGACY_ECONOMY_VIEWS[value]?.view ?? value;
+  let key = LEGACY_ECONOMY_VIEWS[value]?.view ?? value;
+  const opensLedger = LEGACY_ECONOMY_VIEWS[value]?.ledger || ['income', 'expense'].includes(options.ledgerParam);
+  if (options.desk && (key === 'flow' || key == null) && opensLedger) key = 'ledger';
+  if (!options.desk && key === 'ledger') key = 'flow';
   const views = resolveEconomyViews(isConfederation, options);
   // Clanica KF (REQ-SW-660): default Tok novca da vidi potrosnju proslih poteza.
   return views.some((view) => view.key === key) ? key : 'flow';
@@ -45,10 +56,10 @@ function economyViewSearch(current, view, ledger) {
   next.delete('ledger');
   if (view === 'flow') {
     next.delete('view');
-    if (ledger) next.set('ledger', resolveLedgerKind(ledger));
   } else {
     next.set('view', view);
   }
+  if (ledger && ['flow', 'ledger'].includes(view)) next.set('ledger', resolveLedgerKind(ledger));
   return next;
 }
 

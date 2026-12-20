@@ -38,7 +38,7 @@ function renderContent(sectionKey, props) {
           <StateGuerrillaPanel simulationId={simulationId} state={state} />
         </>
       );
-    case 'economy': return <StateEconomyTab simulationId={simulationId} stateId={stateId} finances={finances} />;
+    case 'economy': return <StateEconomyTab simulationId={simulationId} stateId={stateId} finances={finances} desk={props.economyDesk} state={state} simulation={record.simulation} />;
     case 'government': return <StateGovernmentTab simulationId={simulationId} stateId={stateId} />;
     case 'people': return <StatePeopleTab simulationId={simulationId} record={record} statistics={statistics} />;
     case 'cities': return <StateCitiesTab simulationId={simulationId} record={record} manage={manage} />;
@@ -71,20 +71,20 @@ function renderContent(sectionKey, props) {
 // Sadržaj izabrane sekcije u zajedničkom okviru (REQ-SW-621, REQ-SW-956): opis ili upozorenje sekcije; Pregled ga
 // nema, jer odmah počinje listom odluka. Naslov sekcije je aktivna stavka navigacije, pa je h2 samo za čitač ekrana.
 // U Komandnom stolu (`desk`) opis ne zauzima prostor, a upozorenje sekcije ostaje (REQ-SW-1285).
-function StateSectionView({ section, desk = false, stateDesk = false, ...props }) {
+function StateSectionView({ section, desk = false, stateDesk = false, economyDesk = false, ...props }) {
   const territory = stateDesk && ['cities', 'factories'].includes(section.key);
   return (
     <section className="sc-section" aria-labelledby={`sc-section-${section.key}`}>
       <div className="sc-section-head">
         <h2 id={`sc-section-${section.key}`} className="visually-hidden">{section.label}</h2>
-        {stateDesk || section.key === 'overview' || (desk && !section.alert) ? null : (
+        {stateDesk || economyDesk || section.key === 'overview' || (desk && !section.alert) ? null : (
           <p className={section.alert ? 'is-alert' : undefined}>{section.alert ? `! ${section.alert}` : SECTION_DESCRIPTIONS[section.key]}</p>
         )}
       </div>
       {territory ? <StateTerritoryDesk {...props} activeKey={section.key} />
         : stateDesk && section.key !== 'overview'
           ? <div className="ks-plate ks-state-report ks-scroll">{renderContent(section.key, props)}</div>
-          : renderContent(section.key, { ...props, stateDesk })}
+          : renderContent(section.key, { ...props, stateDesk, economyDesk })}
     </section>
   );
 }

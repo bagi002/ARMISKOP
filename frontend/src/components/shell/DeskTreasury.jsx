@@ -3,8 +3,8 @@ import { formatRoundedCurrency, formatRoundedNumber } from '../../utils/displayN
 import { resolveSettlement } from '../../utils/stateEconomyViewUi';
 
 // Novac izabrane države i koliko će se promijeniti na kraju poteza (REQ-SW-1285).
-function DeskTreasury({ simulationId, stateId, budget, label }) {
-  const { record } = useStateFinances(simulationId, stateId, budget);
+function DeskTreasury({ simulationId, stateId, budget, label, turnNumber }) {
+  const { record } = useStateFinances(simulationId, stateId, budget, turnNumber);
   const settlement = record ? resolveSettlement(record) : null;
   const change = settlement ? settlement.after - settlement.budget : null;
   return (

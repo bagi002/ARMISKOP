@@ -154,6 +154,14 @@ Za parcijalno izdanje upotrijebi [postupak provjere i povratka](provjere-izdanja
 - [ ] `prefers-reduced-motion` gasi prelaze.
 - [ ] Slike prije i poslije su u PR-u.
 
+### Ekonomija
+
+Nalaz za sljedeći obračun stoji iznad računice: riznica + očekivani prilivi − dospjela plaćanja = stanje poslije
+obračuna. Saldo priliva i plaćanja je zasebno označen. Ime države i period određuju opseg cijelog prikaza. Uz stanje
+uvijek stoji tekst koji razlikuje procjenu, nedostupnu procjenu i potvrđeni zatvoreni potez. Traka raspodjele priliva
+koristi boje namjenskih kasa i ima legendu sa procentima. Lijeva ploča daje stavke priliva i plaćanja, desna detalj
+izabrane stavke s dostupnim odredištem. Ploče se pomjeraju unutar ekrana. Knjiga je stalna kartica Ekonomije.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).

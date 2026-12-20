@@ -12155,7 +12155,8 @@
     Atlas pregled povezuje priliv i rashod s knjigom odgovarajuce vrste,
     saldo s raspodjelom i dug s dugovima i kreditima kada je tema dostupna.
     Precice i kartice cuvaju povratnu adresu. Clanicama u citanju ostaju
-    dozvoljene teme, a svaka kartica je povezana sa svojim panelom.
+    dozvoljene teme, a svaka kartica je povezana sa svojim panelom. U prikazu Komandnog stola početni pregled i pristup
+    ovim temama uređuje REQ-SW-1296.
 
 - id: REQ-SW-1193
   name: Prečice ka knjizi prihoda i rashoda i adresa kao jedini izvor vrste knjige
@@ -12167,7 +12168,7 @@
     već ista ili je otvorena druga tema. Vrstu knjige određuje samo adresa (?ledger=income|expense, odnosno stari
     ?view=income|expense), pa ručna promjena vrste u knjizi mijenja adresu, a povratak u istoriji vraća prikaz.
     Izabrana godina ostaje pri promjeni vrste. Sam ulazak u Ekonomiju ili povratak na temu Tok novca ne pomjera ekran
-    i ne mijenja fokus.
+    i ne mijenja fokus. Na Komandnom stolu iste prečice otvaraju zasebnu karticu Knjiga, a ranije adrese ostaju važeće.
 
 - id: REQ-SW-624
   name: Moja drzava - Vlada (odluke premijera, kabinet, resor)
@@ -18731,3 +18732,22 @@
     pregled po REQ-SW-651. Država u egzilu ima vidljiv put u Ustanak. Prava, postojeći API i obračuni se ne mijenjaju.
     Prikaz radi na 1920 × 1080 pri 100% i 1366 × 768 sa pomjeranjem unutar registra ili ploče. Razvojni prekidač
     na /dev/ui vraća postojeći prikaz; sačuvani GM zadržava postojeće odredište i alate.
+
+
+- id: REQ-SW-1296
+  name: Sljedeći obračun izabrane države na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #631. U SP-u i običnom MP-u Država → Ekonomija počinje obračunom izabrane države ili konfederacije.
+    Na 1920 × 1080 pri 100% prvi prikaz sadrži ime države, period, valutu, riznicu, očekivane prilive, dospjela
+    plaćanja, saldo priliva i plaćanja i procjenu stanja poslije obračuna. Nalaz u naslovu ističe manjak, pokriće
+    ili nedostupnu procjenu. Igrač vidi računicu i može otvoriti pojedinu stavku i dostupne radnje; najveća dospjela
+    stavka je početni izbor kad postoji manjak. Potvrđene knjižene vrijednosti zadnjeg zatvorenog poteza imaju
+    posebnu oznaku i ulaz u Knjigu. Nedostajući podaci se označavaju, a prethodna procjena iste države može
+    ostati vidljiva tokom osvježavanja ili greške uz odgovarajuću oznaku. Odgovori prethodno izabrane države
+    ne ulaze u novi prikaz. Raspodjela priliva po kasama ima pregled i ulaz u postojeće Budžete. Knjiga, Dugovi
+    i krediti, Obaveze i uslovna Konfederacija vode na postojeće podatke, radnje i pravila pristupa. Članica vidi
+    obračun, raspodjelu i knjigu konfederacije samo za čitanje. Promjena izabrane države zadržava ulaz Ekonomija.
+    Prekidač na /dev/ui vraća postojeći prikaz, sačuvani GM koristi postojeće odredište. Obračun, API, prava
+    i uređivanje budžeta ostaju po REQ-SW-623 i REQ-SW-651. Uređivanje je obim #632.

@@ -222,10 +222,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Registar kompanija primjenjuje isti filter statusa na kartice i rang listu.
 - Iz diplomatske ponude u Središtu dugme **Otvori u diplomatiji** vodi na tu ponudu.
   Povratak iz dosijea države čuva prethodnu sekciju diplomatije i perspektivu izabrane države.
-- Ekonomija "Moje drzave" (REQ-SW-623): pokazatelji obracuna, upozorenje o manjku i cetiri teme - Tok novca (sta stize
-  i sta se placa po kategoriji, prihodi i rashodi po godinama, knjiga), Budzeti (klizaci, pregled izmjena prije
-  cuvanja, prenos u modalu), Dugovi i krediti, Obaveze; konfederacija ima i temu Konfederacija. Pokazatelji vode
-  direktno u knjigu prihoda i rashoda, raspodjelu budžeta ili dugove i kredite.
+- **Država → Ekonomija** (REQ-SW-1296) u Samostalnoj i običnoj Mrežnoj igri počinje sljedećim obračunom izabrane
+  države. Riznica, prilivi i plaćanja daju procjenu stanja poslije obračuna. Izaberi stavku za objašnjenje i pristup
+  povezanim podacima. Boje i procenti prikazuju raspodjelu priliva po kasama. Knjiga prikazuje potvrđene iznose
+  zadnjeg zatvorenog poteza i godišnju evidenciju; druge kartice otvaraju raspodjelu, dugove, obaveze i, kad je
+  dostupna, konfederaciju. Članica može pregledati obračun, raspodjelu i knjigu zajedničke kase.
 - Vlada "Moje drzave" (REQ-SW-624): odluke koje cekaju premijera kao kartice (ko predlaze, posljedica, rok) sa
   Prihvati / Odbij / Kontra na kartici, sema kabineta (premijer gore, ministri u redu, traka kompetencije, prazno mjesto "Imenuj";
   oznaka AI/igrac samo u GM) i resor u bocnom panelu: smjernice, vremenska linija resora i poredjenje kandidata.
