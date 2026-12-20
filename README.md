@@ -96,7 +96,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   jedan po jedan. **Odnosi** na kartici države imaju stalnu traku kartica, registar lijevo i dosije ponude desno.
   Sunarodnici, Konfederacija, Ambasade i Arhiva imaju zasebne radne prikaze (REQ-SW-1288). U Samostalnoj i običnoj
   Mrežnoj igri je glavni meni na svakoj stranici u gornjoj traci: Središte, Mapa, Država, Vojska i Svijet, a druga
-  traka nosi odredišta izabranog ulaza (REQ-SW-1292). Stari prikazi se i dalje otvaraju iz tih odredišta. Posmatrač bez države dobija objašnjenje pod Državom i puni registar pod Vojskom. GM zadržava
+  traka nosi odredišta izabranog ulaza (REQ-SW-1292). „U kasama“ u gornjoj traci prati svaku izmjenu tokom poteza
+  (gradnja, ulaganja), a iznos i promjena do kraja poteza dolaze iz istog zapisa finansija (REQ-SW-1323). Stari prikazi se i dalje otvaraju iz tih odredišta. Posmatrač bez države dobija objašnjenje pod Državom i puni registar pod Vojskom. GM zadržava
   lijevi meni. Središte u SP-u i običnom MP-u prikazuje kadar izabrane države i vidljivo susjedstvo,
   red odluka po roku i novinski pregled posljednjeg izdanja Hronike.
   Iz pregovora se vraća na izabranu odluku, a pri prekidu veze označava posljednje dostupne podatke (REQ-SW-1293). Stil važi samo unutar
