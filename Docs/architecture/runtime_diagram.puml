@@ -7151,4 +7151,20 @@ Defense633 --> Player633 : izvršeno, planirano ili nedostupan podatak
 Player633 -> Defense633 : povratak
 Defense633 -> Entry633 : prethodno odredište, filteri i ulaz
 
+newpage Uređivač mandata Odbrane (#634, REQ-SW-1299)
+actor "Igrač" as Player634
+participant "Mandat Odbrane" as Editor634
+participant "Postojeći API mandata" as Api634
+Player634 -> Editor634 : odabere i promijeni smjernicu
+Editor634 --> Player634 : važeće pravilo, nacrt, granice i procjena
+Player634 -> Editor634 : potvrdi konkretne promjene
+Editor634 -> Api634 : stanje i parametri u jednom zahtjevu
+alt sačuvano
+  Api634 --> Editor634 : novi zapis mandata
+  Editor634 --> Player634 : ishod, fokus i izvještaj izabrane smjernice
+else odbijeno
+  Api634 --> Editor634 : razlog
+  Editor634 --> Player634 : nacrt za ispravku ili ponovni pokušaj
+end
+
 @enduml

@@ -1,0 +1,74 @@
+/* Spisak smjernica i uređivač sa zasebnim pomjeranjem (#634). */
+.ks-mandate-desk {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(14rem, 24%) minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.ks-mandate-rail, .ks-mandate-editor {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.ks-mandate-rail > h4, .ks-mandate-editor > header, .ks-mandate-editor > footer {
+  flex: none;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ks-linija);
+}
+.ks-mandate-rail > h4, .ks-mandate-editor h4 { margin: 0; font: 700 28px/1.1 var(--ks-naslovi); }
+.ks-mandate-editor > header > p, .ks-mandate-editor > footer > p { margin: 4px 0 0; }
+.ks-mandate-editor > footer { border-bottom: 0; border-top: 1px solid var(--ks-linija); }
+.ks-mandate-editor > footer .ks-finance-actions { margin-top: 0; }
+.ks-mandate-editor > footer p + .ks-finance-actions { margin-top: 5px; }
+.ks-mandate-editor > footer .variant-primary { margin-left: auto; }
+.ks-mandate-rail-scroll, .ks-mandate-editor-scroll { flex: 1; padding: 9px 12px 16px; }
+.ks-mandate-rail-scroll > p { margin: 0 0 8px; }
+.ks-mandate-rail ul { padding: 0; margin: 0; list-style: none; }
+.ks-mandate-rail li + li { margin-top: 5px; }
+.ks-mandate-rail ul .ui-button {
+  display: grid;
+  justify-content: stretch;
+  justify-items: start;
+  gap: 1px;
+  width: 100%;
+  padding: 5px 8px;
+  text-align: left;
+}
+.ks-mandate-rail .ui-button[aria-pressed='true'] { border-color: var(--ks-akcija); box-shadow: inset 3px 0 var(--ks-akcija); }
+.ks-mandate-rail small { color: var(--ks-tih); }
+.ks-mandate-permission { padding: 6px 4px; border-block: 1px solid var(--ks-linija); }
+.ks-mandate-editor-scroll {
+  display: grid;
+  grid-template: auto / minmax(0, 1fr) minmax(12rem, 32%);
+  align-content: start;
+  gap: 10px;
+}
+.ks-mandate-editor-scroll > * + * { margin-top: 0; }
+.ks-mandate-comparison > p { margin: 0 0 8px; }
+.ks-mandate-compare :is(th, td) { text-align: left; }
+.ks-mandate-compare thead th:nth-child(3) { color: var(--ks-akcija-jaca); }
+.ks-mandate-compare td:nth-child(3) { min-width: 6rem; background: var(--ks-plocha); }
+.ks-mandate-compare :is(input[type='number'], .dir-switch) { max-width: 100%; min-height: 32px; }
+.ks-mandate-compare input[type='number'] { width: 5rem; padding: 3px 6px; }
+.ks-mandate-compare .dir-switch { padding: 1px 3px; min-width: max-content; }
+.ks-mandate-compare .ks-tone-bad { display: block; }
+.ks-mandate-flag { display: flex; align-items: center; gap: 6px; }
+.ks-mandate-preview {
+  align-self: start;
+  padding: 9px 11px;
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-mandate-preview h5 { margin: 0; font: 700 23px/1.1 var(--ks-naslovi); }
+.ks-mandate-preview p { margin: 6px 0; }
+
+@container ks-screen (max-width: 1150px) {
+  .ks-mandate-editor-scroll { grid-template: auto auto / minmax(0, 1fr); }
+  .ks-mandate-desk { grid-template-columns: minmax(12rem, 25%) minmax(0, 1fr); }
+}
+@media (max-height: 670px) {
+  .ks-mandate-rail > h4, .ks-mandate-editor > header, .ks-mandate-editor > footer { padding: 6px 9px; }
+}

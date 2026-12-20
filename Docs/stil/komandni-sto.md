@@ -171,6 +171,8 @@ registar stavki i desnu ploču s iznosom i povezanim podacima. Iz povezanog prik
 Nosilac, status mandata i kasa Vojska ostaju u zaglavlju iznad odredišta. Pregled počinje otvorenom odlukom i
 zadnjim izvještajem. Izvještaj ima izbor smjernice i odvojene ploče za potvrđenu radnju i plan sljedećeg poteza.
 Prazan resor prikazuje v.d. kada su smjernice uključene. I Vojska i Vlada vode u isti prikaz uz povratak.
+Spisak smjernica se pomjera zasebno od uređenja. Poređenje važećeg pravila i nacrta stoji uz granice parametara i
+procjenu po važećoj smjernici. Primarna komanda ostaje u dnu ploče, a potvrda navodi konkretne izmjene.
 
 ## Kako ekran prelazi na Komandni sto
 

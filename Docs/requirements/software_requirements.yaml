@@ -8263,7 +8263,7 @@
     prikazuje za opcije sa opisom parametara formu parametara (broj ili
     prekidac), pregled i izvjestaj proslog poteza; raspodjela prikazuje
     zahtjev i predlozeni procenat svake vojske. Kartica General oznacava
-    ciljeve koje je postavio ministar.
+    ciljeve koje je postavio ministar. Na Komandnom stolu uređivanje koristi radnu stranicu po REQ-SW-1299.
 
 - id: REQ-SW-410
   name: Opcije mandata premijera i redoslijed
@@ -18787,3 +18787,18 @@
     ostaju dostupni. Povratak čuva prethodno odredište, filtere i fokus ulaza iz Vlade kada je dostupan.
     Postojeće adrese vojski i budžeta vojski nastavljaju raditi. Poseban uređivač mandata
     pokriva #634. Razvojni prekidač na /dev/ui vraća postojeće prikaze.
+
+- id: REQ-SW-1299
+  name: Uređivanje smjernica u Ministarstvu odbrane na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #634. Na kartici Mandat spisak smjernica i uređivač izabrane smjernice su istovremeno vidljivi.
+    Uređivač razlikuje važeće stanje, nacrt, granice parametara, raspoloživu kasu i posljednju dostupnu
+    procjenu po važećem pravilu. Procjena koja zavisi od sačuvanog pravila se tako označava dok je nacrt
+    otvoren. Kad nedostaje procjena prikazuje se razlog. Pomjeraju se spisak i tijelo uređivača, a potvrda
+    ostaje dostupna. Dijalog prije spremanja navodi konkretne promjene. Odbijanje, nevažeći parametar i
+    greška čuvaju nacrt. Uspjeh koristi odgovor servera, vraća fokus i nudi izvještaj iste smjernice.
+    Uključivanje ili isključivanje smjernice s parametrima čuva se jednim postojećim zahtjevom. Posebno
+    se prikazuje stanje dozvole premijeru po REQ-SW-375 i REQ-SW-409. Pravila nosioca, GM-a i prikaza samo
+    za čitanje ne mijenjaju se. Prethodni prikaz mandata ostaje dostupan kroz razvojni prekidač i druge resore.

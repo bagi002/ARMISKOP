@@ -73,5 +73,4 @@ function MandateSection({ simulationId, stateId, post, canEdit, decisions = [], 
   );
 }
 
-export { MandateOptions };
 export default MandateSection;
