@@ -5,7 +5,7 @@ import useUniversityLinks from '../../hooks/useUniversityLinks';
 import { Chip, FillBar } from '../ui';
 
 // Kartica univerziteta sveta na UI panelu (REQ-SW-258, REQ-SW-630, REQ-SW-1072): iste jedinice kao tabela.
-// `to` je dosije grada; bez njega je kartica samo informativna (REQ-SW-1194).
+// `to` je dosije grada; bez njega je kartica samo informativna (REQ-SW-1194), bez oznake pored imena (REQ-SW-1315).
 function UniversityWorldCard({ university, to, isSelected, onSelect }) {
   const Tag = onSelect ? 'button' : to ? Link : 'div';
   const progress = Math.max(0, Math.min(1, university.progressPercent / 100));
@@ -25,7 +25,6 @@ function UniversityWorldCard({ university, to, isSelected, onSelect }) {
           </small>
           <span className="university-card-profile">Profil: {profileLabel(university.profile)}</span>
         </span>
-        {to ? null : <Chip>Samo pregled</Chip>}
         {university.isClosed ? <Chip tone="red">Zatvoren</Chip> : null}
       </span>
       <span className="university-card-level">

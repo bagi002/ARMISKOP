@@ -2145,7 +2145,7 @@ UniWorld254 -> CityUni488 : /cities/:cityId?tab=universities&university=:id&from
 CityUni488 -> CityUni488 : resolveDirectoryReturnPath (samo ista partija)
 User -> CityUni488 : "Nazad na univerzitete"
 CityUni488 -> UniWorld254 : obnova filtera i sortiranja iz adrese
-note over UniWorld254, CityUni488 : REQ-SW-1194: link samo za svoj grad ili grad članice moje konfederacije, ostalo "Samo pregled";\npovratak na imenik je i u zaglavlju grada (sve kartice) i na grešci učitavanja grada
+note over UniWorld254, CityUni488 : REQ-SW-1194: link samo za svoj grad ili grad članice moje konfederacije, ostalo red bez linka (bez oznake pored imena, REQ-SW-1315);\npovratak na imenik je i u zaglavlju grada (sve kartice) i na grešci učitavanja grada
 User -> UniWorld254 : greška učitavanja -> "Pokušaj ponovo" (reload)
 note over UniWorld254 : REQ-SW-1221: registar gradova (Moji gradovi, kartica Gradovi) koristi isto pravilo;\ngrad članice konfederacije koju igrač vodi otvara se sa ?payer=confederation
 ' REQ-SW-255: stranica drzave

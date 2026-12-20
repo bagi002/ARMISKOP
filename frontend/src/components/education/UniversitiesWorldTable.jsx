@@ -12,7 +12,8 @@ const LOCKED_HINT = 'Grad druge države: samo pregled';
 
 // Univerziteti sveta kao DataTable (REQ-SW-589, REQ-SW-1072): redove sortira stranica iz ?sort=&dir=, a zaglavlje
 // mijenja isti parametar. Ime vodi na karticu "Univerziteti" grada i nosi povratak na filtrirani imenik;
-// univerzitet čiji grad igrač ne smije otvoriti je red bez linka, sa oznakom "Samo pregled" (REQ-SW-1194).
+// univerzitet čiji grad igrač ne smije otvoriti je red bez linka (REQ-SW-1194); pored imena nema oznake pristupa,
+// pristup kaže panel detalja (REQ-SW-1315).
 function UniversitiesWorldTable({ simulationId, universities, sort, direction, returnTo, onSortChange, selection }) {
   const { canOpen, cityHref, universityHref } = useUniversityLinks(simulationId, returnTo);
   const columns = useMemo(() => {
@@ -20,7 +21,6 @@ function UniversitiesWorldTable({ simulationId, universities, sort, direction, r
       name: (university) => (
         <span className="dossier-cell-name">
           <OwnedLink onClick={(event) => event.stopPropagation()} owned={canOpen(university)} to={universityHref(university)} title={canOpen(university) ? undefined : LOCKED_HINT}>{university.name}</OwnedLink>
-          {canOpen(university) ? null : <Chip>Samo pregled</Chip>}
           {university.isClosed ? <Chip tone="red">Zatvoren</Chip> : null}
         </span>
       ),

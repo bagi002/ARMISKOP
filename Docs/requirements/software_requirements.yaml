@@ -12444,7 +12444,7 @@
     Issue #567. Dopuna REQ-SW-1072 i REQ-SW-1074. U partiji sa igračima ime univerziteta i grad u imeniku (tabela i
     kartice) su link samo kada server dozvoljava dosije grada: svoj grad ili grad članice konfederacije koju igrač
     vodi. Grad članice se otvara kao grad konfederacije (?payer=confederation). Ostali univerziteti su informativan red
-    ili kartica bez linka, sa oznakom "Samo pregled". GM otvara sve. Dosije grada otvoren iz imenika univerziteta ili
+    ili kartica bez linka; oznaka "Samo pregled" pored imena je uklonjena (REQ-SW-1315). GM otvara sve. Dosije grada otvoren iz imenika univerziteta ili
     fabrika u zaglavlju, na svakoj kartici, nudi "Nazad na univerzitete" odnosno "Nazad na fabrike" sa istim filterima,
     a isti povratak nudi i greška učitavanja grada. Adresa druge partije se ne prihvata.
     Prikaz registara i povratak na Komandnom stolu prate REQ-SW-1305.
@@ -19034,4 +19034,15 @@
     kartica Države i Vojske. Država je u adresi (?state=, statisticsFocusSearch, replace); bez nje
     ili sa nepoznatim ID-jem prikazuje se država sa najviše poena vojske. Period i ostale kartice se
     ne mijenjaju; država otvorena iz Pregleda i dalje ulazi u poređenje na kartici Države.
+
+- id: REQ-SW-1315
+  name: Imenik univerziteta bez oznake "Samo pregled" pored imena
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #751. U imeniku univerziteta (tabela UniversitiesWorldTable i kartice UniversityWorldCards) pored
+    imena univerziteta više nema oznake "Samo pregled". Univerzitet čiji grad igrač ne smije otvoriti ostaje
+    red ili kartica bez linka, sa objašnjenjem u title linka, a pristup ("Samo pregled" / "Dosije dostupan")
+    i dalje prikazuje panel detalja Komandnog stola (WorldUniversitiesDesk). Oznaka "Zatvoren" ostaje, jer je
+    stanje univerziteta, ne pristup.
 
