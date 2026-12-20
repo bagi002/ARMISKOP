@@ -18446,7 +18446,7 @@
   refines: REQ-002
   description: >
     Issue #565. Dopuna REQ-SW-959 i REQ-SW-1132. Svako pomjeranje ekrana do elementa koje pokreće kod (cilj tutorijala,
-    knjiga prihoda i rashoda, istaknuti grad u spisku gradova) ide kroz scrollToElement. Kada je smanjeno kretanje
+    knjiga prihoda i rashoda, izabrani zapisi registara Svijeta, vojski, ratova i Hronike) ide kroz scrollToElement. Kada je smanjeno kretanje
     uključeno u sistemu (prefers-reduced-motion), ekran odmah prelazi na isti krajnji položaj; inače je pomjeranje glatko. Fokus se pri tome ne mijenja.
 
 - id: REQ-SW-1133
@@ -18867,7 +18867,7 @@
     Issue #637. Registar razlikuje opseg Moje i Sve, izabranu vojsku, stanje sastava i pravo pristupa.
     Tuđa vojska je samo za pregled u SP-u i običnom MP-u; vojske tuđih vlada u egzilu ne pojavljuju se
     u tim režimima kao ni same tuđe vlade u egzilu (Issue #621). Vlasnik i GM zadržavaju postojeći
-    opseg rada. Filter, sortiranje i izbor registra ostaju u adresi i vraćaju se po povratku.
+    opseg rada. Filter, sortiranje i izbor registra ostaju u adresi i vraćaju se po povratku, uz fokus na izabranoj vojsci kada nema aktivne kontrole.
     Detalj otvorive vojske pokazuje pripadnost, stanje, postojeće radnje i razlog kada radnja ili odabrani
     čvor nije dostupan. Raspored i inventar dijele putanju izabrane jedinice, a prikaz se može proširiti
     za širok dijagram. Važeći čvor, filter inventara i put povratka ostaju pri prelasku kartica.
@@ -18882,7 +18882,8 @@
     mirovnim pregovorima i arhivom. Detalj rata razdvaja aktivne i završene bitke, pregovore i potpisane
     dokumente. Pregovor pokazuje tekuće uslove, ko odgovara, rok i postojeće radnje prije istorije rundi.
     U bitki su dostupne odluke strane uz odnos snaga. Završen rat i bitka otvaraju dokument za čitanje.
-    Adresa nosi izabrani rat, bitku, pregovor ili potpisani sporazum i odgovarajući prikaz. Ulaz s mape čuva
+    Adresa nosi izabrani rat, bitku, pregovor ili potpisani sporazum i odgovarajući prikaz. Pri povratku u registar
+    izabrani rat dobija fokus kada nema aktivne kontrole. Ulaz s mape čuva
     selekciju i kameru. Svaka aktivna bitka vojske ima direktan ulaz i povratak u odabrani čvor ili opseg
     registra. Vidljivost, dozvole i potvrde koriste postojeća pravila REQ-SW-609, REQ-SW-610 i REQ-SW-627.
 
@@ -18907,7 +18908,7 @@
     Issue #639. Svijet ima zasebne registre država, gradova, univerziteta i inženjera. Registar ima jasno
     vidljiv opseg i filtere, nezavisno pomjeranje velike liste i panel izabranog zapisa. Prazan rezultat
     nudi izlaz iz filtera. Duboka adresa nosi izbor, filter i sortiranje. Povratak iz povezanog detalja
-    vraća spisak, izbor i položaj izabranog reda. Stare adrese države, grada i univerziteta i ulazi s mape
+    vraća spisak, izbor i položaj izabranog reda. Ako je fokus izgubljen pri povratku, vraća se na taj red. Stare adrese države, grada i univerziteta i ulazi s mape
     rade poslije osvježavanja, uz postojeću vidljivost egzila i dozvole vlasnika, konfederacije, GM-a
     i posmatrača. Javni zapis pruža dozvoljen pregled; privatni grad i fabrika otvaraju se po postojećim
     pravima. Kompanije i fabrike, UN, Statistika i Hronika ostaju u postojećoj navigaciji.

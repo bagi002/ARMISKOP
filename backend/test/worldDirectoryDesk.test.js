@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { React, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
+import { React, assertSameNode, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
 import { resolvePlayDeskLocation } from '../../frontend/src/utils/playDeskNav.js';
 
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
@@ -90,7 +90,9 @@ test('države skrivaju tuđi egzil, a javni pregled vraća isti označeni red', 
   const back = findButton(container, 'Nazad na države');
   assert.equal(back.getAttribute('href'), returnTo);
   await click(back);
-  assert.equal(container.querySelector('[data-world-entry="2"]').getAttribute('aria-current'), 'true');
+  const row = container.querySelector('[data-world-entry="2"]');
+  assert.equal(row.getAttribute('aria-current'), 'true');
+  assertSameNode(document.activeElement, row, 'povratak iz diplomatskog pregleda');
 });
 
 test('veliki registar gradova čuva filter, sortiranje i tačan red pri povratku', async (t) => {
@@ -104,7 +106,9 @@ test('veliki registar gradova čuva filter, sortiranje i tačan red pri povratku
   const query = new URL(back.getAttribute('href'), 'https://armiskop.test').searchParams;
   assert.deepEqual(Object.fromEntries(query), { mine: '1', desk: 'world', order: 'population:desc', entry: '201' });
   await click(back);
-  assert.equal(container.querySelector('[data-world-entry="201"]').getAttribute('aria-current'), 'true');
+  const row = container.querySelector('[data-world-entry="201"]');
+  assert.equal(row.getAttribute('aria-current'), 'true');
+  assertSameNode(document.activeElement, row, 'povratak iz dosijea grada');
 });
 
 test('grad iz mape zadržava kameru i otvara tačan stari URL', async (t) => {

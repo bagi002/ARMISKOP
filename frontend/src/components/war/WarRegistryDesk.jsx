@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { restoreRegistryRow } from '../../utils/restoreRegistryRow';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import BattleRulesPanel from '../BattleRulesPanel';
 import WarParticipantChips from '../WarParticipantChips';
@@ -69,7 +70,7 @@ function WarRegistryDesk({ snapshot, scopedWars, visibleWars, controls, actions,
   useEffect(() => {
     if (String(selectedId) !== requested) return;
     const row = registry.current?.querySelector(`[data-war-id="${selectedId}"]`);
-    row?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    restoreRegistryRow(row);
   }, [requested, selectedId]);
   const back = new URLSearchParams(params);
   if (selected) back.set('war', selected.id);

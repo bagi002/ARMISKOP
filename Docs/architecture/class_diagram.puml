@@ -14691,6 +14691,14 @@ class WarDeskUi642 <<module>> {
   +resolveArmyBattleReturn()
 }
 WarRegistryDesk642 --> WarDeskUi642
+class RegistryRow736 <<module>> {
+  +restoreRegistryRow(row)
+}
+class WorldDirectoryDesk736 <<React>>
+WorldDirectoryDesk736 --> RegistryRow736
+ArmyRegistryDesk --> RegistryRow736
+WarRegistryDesk642 --> RegistryRow736
+RegistryRow736 --> ScrollToElement1192
 WarDetailHeader --> WarDeskUi642
 SimulationWarDetailView --> PeaceNegotiationPanel642
 
@@ -14744,6 +14752,7 @@ class ChronicleWorkspace1308 <<React>>
 class ChronicleArchivePanel1308 <<React>>
 class ChronicleReaderPanel1308 <<React>>
 ChronicleWorkspace1308 --> ChronicleArchivePanel1308 : rezultati i operacije filtera
+ChronicleArchivePanel1308 --> ScrollToElement1192 : izabrano izdanje
 ChronicleWorkspace1308 --> ChronicleReaderPanel1308 : otvoreno izdanje
 ChronicleReaderPanel1308 --> ChronicleReaderBar1081
 ChronicleWorkspace1308 --> UseChronicleArchive1081 : zadržavaju se pravila izbora
