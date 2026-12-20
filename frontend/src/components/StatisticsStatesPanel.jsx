@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { METRIC_GROUPS, metricsOfGroup } from '../utils/statisticsExtraMetrics';
 import { STATE_METRICS, seriesValues } from '../utils/statisticsUi';
-import { resolveFocusedStateId, resolveStatisticsMetric } from '../utils/statisticsNavigationUi';
+import { resolveStatisticsMetric } from '../utils/statisticsNavigationUi';
 import { topIds } from '../utils/statisticsOverviewUi';
 import { NATIONALITY_MODES, WORLD_KEY } from '../utils/statisticsNationalityUi';
 import {
@@ -9,7 +9,6 @@ import {
 } from '../utils/statisticsStatesSelectionUi';
 import { statisticsSummaryRow } from '../utils/statisticsDeskUi';
 import { GamePanel } from './ui';
-import StatisticsCategoryChart from './StatisticsCategoryChart';
 import StatisticsChartView from './StatisticsChartView';
 import StatisticsMetricTabs from './StatisticsMetricTabs';
 import StatisticsNationalityView from './StatisticsNationalityView';
@@ -37,11 +36,10 @@ function initialSelectedIds(states, metricKey, simulationId, stateId, isOpenedFr
 // stateId/metric: država i pokazatelj iz adrese (REQ-SW-1080); izbor se vraća stranici, koja ga upisuje u adresu.
 // simulationId: cuva izbor i imenovane konfiguracije (REQ-SW-714, REQ-SW-716).
 function StatisticsStatesPanel({
-  simulationId, turns, states, categories, nationalities, stateId = null, metric: requestedMetric = null,
-  isOpenedFromOverview = false, onMetricChange, onStateChange, desk = false, compareIds = null, onCompareChange, viewState, populationOptions
+  simulationId, turns, states, nationalities, stateId = null, metric: requestedMetric = null,
+  isOpenedFromOverview = false, onMetricChange, desk = false, compareIds = null, onCompareChange, viewState, populationOptions
 }) {
   const metricKey = resolveStatisticsMetric(requestedMetric);
-  const focusedId = resolveFocusedStateId(states, stateId);
   const [localBreakdown, setLocalBreakdown] = useState('states');
   const [localScope, setLocalScope] = useState(WORLD_KEY);
   const [localShareMode, setLocalShareMode] = useState('count');
@@ -95,88 +93,74 @@ function StatisticsStatesPanel({
     hasSnapshots: state.series.length > 0, values: seriesValues(state.series, readValue)
   }));
   const presets = [{ key: 'top5', label: 'Top 5', ids: topIds(states, readValue, 5) }];
-  const focused = states.find((state) => state.id === focusedId) ?? null;
 
   return (
-    <>
-      <GamePanel className="economy-card stats-card stats-workspace" title={desk ? undefined : 'Države kroz vrijeme'} aria-label={desk ? 'Države kroz vrijeme' : undefined}>
-        {desk ? (
-          <label className="stats-select ks-statistics-question">
-            <span className="stats-control-label">Pokazatelj</span>
-            <select value={metricKey} onChange={(event) => onMetricChange(event.target.value)}>
-              {METRIC_GROUPS.filter((group) => group.key !== 'all').map((group) => (
-                <optgroup key={group.key} label={group.label}>
-                  {metricsOfGroup(STATE_METRICS, group.key).map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
-                </optgroup>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <header className="stats-workspace-head">
-            <StatisticsSegmented options={METRIC_GROUPS} activeKey={groupKey} onChange={changeGroup} label="Grupa pokazatelja" />
-            <StatisticsMetricTabs metrics={groupMetrics} activeKey={metricKey} onChange={onMetricChange} />
-            {metric.note ? <p className="so-note stats-metric-note">{metric.note}</p> : null}
-          </header>
-        )}
-        <div className="stats-controls">
-          {isPopulation ? <StatisticsSegmented options={BREAKDOWNS} activeKey={breakdown} onChange={(key) => setPopulationOption('breakdown', key, 'states', setLocalBreakdown)} label="Raspodjela stanovništva" /> : null}
-          {byNationality ? (
-            <>
-              <label className="stats-select">
-                <span className="stats-control-label">Za</span>
-                <select value={scope} onChange={(event) => setPopulationOption('scope', event.target.value, WORLD_KEY, setLocalScope)}>
-                  <option value={WORLD_KEY}>Cijeli svijet</option>
-                  {states.map((state) => (
-                    <option key={state.id} value={String(state.id)}>{state.name}{state.isConfederation ? ' (konfederacija)' : ''}</option>
-                  ))}
-                </select>
-              </label>
-              <StatisticsSegmented options={NATIONALITY_MODES} activeKey={shareMode} onChange={(key) => setPopulationOption('share', key, 'count', setLocalShareMode)} label="Broj ili udio" />
-            </>
-          ) : (
-            <StatisticsStateSelection desk={desk} simulationId={simulationId} states={states} selectedIds={selectedIds}
-              onChange={changeSelection} presets={presets} hasSavedSelection={hasSavedSelection} onForget={forgetSavedSelection} />
-          )}
-        </div>
-        {byNationality ? (
-          <StatisticsNationalityView desk={desk} viewState={viewState} turns={turns} states={states} nationalities={nationalities} scope={scope} modeKey={shareMode} />
-        ) : (
-          <>
-            <StatisticsChartView
-              turns={turns}
-              desk={desk}
-              viewState={viewState}
-              lines={lines}
-              formatValue={metric.format}
-              unit={metric.unit}
-              label={metric.label}
-              emptyText="Izaberi bar jednu državu."
-            />
-            {selected.length > 0 ? (
-              <div className="stats-insights">
-                <StatisticsSummaryTable
-                  nameLabel="Država"
-                  format={metric.format}
-                  rows={selected.map((state, index) => statisticsSummaryRow(state.series, lines[index], readValue, desk))}
-                />
-              </div>
-            ) : null}
-          </>
-        )}
-        {desk && metric.note ? <p className="so-note stats-metric-note">{metric.note}</p> : null}
-      </GamePanel>
-      <GamePanel className="economy-card stats-card" title="Vojska države po kategorijama">
-        <header className="stats-workspace-head is-row">
-          <label className="stats-select">
-            <span className="stats-control-label">Država</span>
-            <select value={focusedId ?? ''} onChange={(event) => onStateChange(Number(event.target.value))}>
-              {states.map((state) => <option key={state.id} value={state.id}>{state.name}</option>)}
-            </select>
-          </label>
+    <GamePanel className="economy-card stats-card stats-workspace" title={desk ? undefined : 'Države kroz vrijeme'} aria-label={desk ? 'Države kroz vrijeme' : undefined}>
+      {desk ? (
+        <label className="stats-select ks-statistics-question">
+          <span className="stats-control-label">Pokazatelj</span>
+          <select value={metricKey} onChange={(event) => onMetricChange(event.target.value)}>
+            {METRIC_GROUPS.filter((group) => group.key !== 'all').map((group) => (
+              <optgroup key={group.key} label={group.label}>
+                {metricsOfGroup(STATE_METRICS, group.key).map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <header className="stats-workspace-head">
+          <StatisticsSegmented options={METRIC_GROUPS} activeKey={groupKey} onChange={changeGroup} label="Grupa pokazatelja" />
+          <StatisticsMetricTabs metrics={groupMetrics} activeKey={metricKey} onChange={onMetricChange} />
+          {metric.note ? <p className="so-note stats-metric-note">{metric.note}</p> : null}
         </header>
-        <StatisticsCategoryChart desk={desk} turns={turns} series={focused?.series} subject={focused?.name} categories={categories} emptyText="Država nema snimaka." />
-      </GamePanel>
-    </>
+      )}
+      <div className="stats-controls">
+        {isPopulation ? <StatisticsSegmented options={BREAKDOWNS} activeKey={breakdown} onChange={(key) => setPopulationOption('breakdown', key, 'states', setLocalBreakdown)} label="Raspodjela stanovništva" /> : null}
+        {byNationality ? (
+          <>
+            <label className="stats-select">
+              <span className="stats-control-label">Za</span>
+              <select value={scope} onChange={(event) => setPopulationOption('scope', event.target.value, WORLD_KEY, setLocalScope)}>
+                <option value={WORLD_KEY}>Cijeli svijet</option>
+                {states.map((state) => (
+                  <option key={state.id} value={String(state.id)}>{state.name}{state.isConfederation ? ' (konfederacija)' : ''}</option>
+                ))}
+              </select>
+            </label>
+            <StatisticsSegmented options={NATIONALITY_MODES} activeKey={shareMode} onChange={(key) => setPopulationOption('share', key, 'count', setLocalShareMode)} label="Broj ili udio" />
+          </>
+        ) : (
+          <StatisticsStateSelection desk={desk} simulationId={simulationId} states={states} selectedIds={selectedIds}
+            onChange={changeSelection} presets={presets} hasSavedSelection={hasSavedSelection} onForget={forgetSavedSelection} />
+        )}
+      </div>
+      {byNationality ? (
+        <StatisticsNationalityView desk={desk} viewState={viewState} turns={turns} states={states} nationalities={nationalities} scope={scope} modeKey={shareMode} />
+      ) : (
+        <>
+          <StatisticsChartView
+            turns={turns}
+            desk={desk}
+            viewState={viewState}
+            lines={lines}
+            formatValue={metric.format}
+            unit={metric.unit}
+            label={metric.label}
+            emptyText="Izaberi bar jednu državu."
+          />
+          {selected.length > 0 ? (
+            <div className="stats-insights">
+              <StatisticsSummaryTable
+                nameLabel="Država"
+                format={metric.format}
+                rows={selected.map((state, index) => statisticsSummaryRow(state.series, lines[index], readValue, desk))}
+              />
+            </div>
+          ) : null}
+        </>
+      )}
+      {desk && metric.note ? <p className="so-note stats-metric-note">{metric.note}</p> : null}
+    </GamePanel>
   );
 }
 

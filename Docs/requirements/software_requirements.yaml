@@ -19021,3 +19021,17 @@
     lošije, i unaprijed upisuje X%. Kada KF ne bi popustio ni za 1 p.p., forma navodi razlog odluke
     (spremnost KF) i šta je povećava, a doprinos ostaje trenutni. Stariji predlog bez pregleda radi kao
     ranije.
+
+- id: REQ-SW-1314
+  name: Vojska države po kategorijama na posebnoj kartici Statistike
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #757. Kartica Države na stranici Statistika prikazuje samo poređenje država (pokazatelj,
+    izbor država, grafikon ili tabela i promjene), bez drugog panela ispod, pa se ne skroluje zbog
+    njega. Panel "Vojska države po kategorijama" (izbor države i grafikon poena ili broja komada po
+    kategoriji naoružanja) je na novoj kartici "Vojska po kategorijama" (?tab=categories), između
+    kartica Države i Vojske. Država je u adresi (?state=, statisticsFocusSearch, replace); bez nje
+    ili sa nepoznatim ID-jem prikazuje se država sa najviše poena vojske. Period i ostale kartice se
+    ne mijenjaju; država otvorena iz Pregleda i dalje ulazi u poređenje na kartici Države.
+

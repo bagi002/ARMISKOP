@@ -6670,6 +6670,10 @@ end
 Player489 -> Stats489 : mijenja pokazatelj ili državu za prikaz po kategorijama
 Stats489 -> Stats489 : statisticsMetricSearch / statisticsFocusSearch (replace, bez novog unosa)
 Stats489 --> Player489 : link i osvježavanje otvaraju isti pokazatelj i državu; nepoznat ID -> najjača država
+== REQ-SW-1314: vojska po kategorijama na svojoj kartici (#757) ==
+Player489 -> Stats489 : kartica "Vojska po kategorijama" (?tab=categories)
+Stats489 -> Stats489 : StatisticsCategoriesPanel: država iz ?state= (statisticsFocusSearch), inače najjača
+Stats489 --> Player489 : kartica Države ima samo poređenje država, bez drugog panela i skrola
 
 newpage Editor mapa u Atlasu (#487, REQ-SW-1060, REQ-SW-1061)
 actor "Igrač" as EditorPlayer1060

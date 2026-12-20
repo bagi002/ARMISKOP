@@ -4,6 +4,7 @@ import { fetchSimulationStatistics } from '../api/simulationStatisticsApi';
 import StatisticsArmiesPanel from '../components/StatisticsArmiesPanel';
 import StatisticsSegmented from '../components/StatisticsSegmented';
 import StatisticsStatesPanel from '../components/StatisticsStatesPanel';
+import StatisticsCategoriesPanel from '../components/statistics/StatisticsCategoriesPanel';
 import StatisticsOverviewPanel from '../components/statistics/StatisticsOverviewPanel';
 import { EmptyState, ErrorState, LoadingState, GameButton, GameTabPanels, GameTabs, SectionHeader } from '../components/ui';
 import { PERIODS, applyPeriod } from '../utils/statisticsOverviewUi';
@@ -20,8 +21,8 @@ import {
 import { resolveChartView } from '../utils/statisticsChartUi';
 import { formatTurnLabel } from '../utils/statisticsUi';
 
-// Statistika (REQ-SW-121, REQ-SW-500, REQ-SW-1080, REQ-SW-1294): Pregled, Države i Vojske u Atlasu; izdvajanja za vojsku
-// su pokazatelji grupe Vojska. Kartica, period, država i pokazatelj su u adresi, pa direktna ruta i povratak otvaraju isti prikaz.
+// Statistika (REQ-SW-121, REQ-SW-500, REQ-SW-1080, REQ-SW-1294, REQ-SW-1314): Pregled, Države, Vojska po kategorijama
+// i Vojske; izdvajanja za vojsku su pokazatelji grupe Vojska. Kartica, period, država i pokazatelj su u adresi, pa direktna ruta i povratak otvaraju isti prikaz.
 function SimulationStatisticsPage() {
   const { simulationId } = useParams();
   const desk = useUiModule('statistics');
@@ -104,6 +105,7 @@ function StatisticsWorkspace({ simulationId, desk }) {
   const tabs = [
     { key: 'overview', label: 'Pregled' },
     { key: 'states', label: 'Države', badge: record.states.length },
+    { key: 'categories', label: 'Vojska po kategorijama' },
     { key: 'armies', label: 'Vojske', badge: record.armies.length }
   ];
   return (
@@ -150,14 +152,17 @@ function StatisticsWorkspace({ simulationId, desk }) {
                   simulationId={simulationId}
                   turns={view.turns}
                   states={view.states}
-                  categories={tableCategories}
                   nationalities={record.nationalities}
                   stateId={openedStateId}
                   metric={openedMetric}
                   isOpenedFromOverview={isOpenedFromOverview.current}
                   onMetricChange={(key) => setSearchParams((current) => statisticsMetricSearch(current, key), { replace: true })}
-                  onStateChange={(id) => setSearchParams((current) => statisticsFocusSearch(current, id), { replace: true })}
                 />
+              ) : null}
+              {activeTab === 'categories' ? (
+                <StatisticsCategoriesPanel desk={desk} turns={view.turns} states={view.states} categories={tableCategories}
+                  stateId={openedStateId}
+                  onStateChange={(id) => setSearchParams((current) => statisticsFocusSearch(current, id), { replace: true })} />
               ) : null}
               {activeTab === 'armies' ? <StatisticsArmiesPanel desk={desk} viewState={viewState}
                 compareIds={desk ? readStatisticsComparison(searchParams, record.armies, 'armies') : null}

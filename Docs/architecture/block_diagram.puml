@@ -3949,6 +3949,8 @@ component "ChronicleOutsideFilterNote\n(izdanje van filtera, prvi rezultat; REQ-
 ChronicleAtlas1081 --> ChronicleFilter1196 : isOutsideFilter / isArchiveRefreshing
 component "StatisticsStatesPanel\n(pokazatelj i država iz adrese ?metric=, ?state=; REQ-SW-1195, #568)" as StatsStatesAddress1195
 StatsAtlas1080 --> StatsStatesAddress1195 : kartica Države, link reproducira izbor
+component "StatisticsCategoriesPanel\n(vojska države po kategorijama na svojoj kartici,\n?tab=categories&state=; REQ-SW-1314, #757)" as StatsCategories1314
+StatsAtlas1080 --> StatsCategories1314 : kartica Vojska po kategorijama
 
 ' REQ-SW-1060 / REQ-SW-1061: editor mapa u Atlasu (#487)
 package "Editor mapa u Atlasu (#487)" {

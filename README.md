@@ -2189,8 +2189,11 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
 - Kartica "Statistika" (`/simulations/:id/statistics`) prikazuje kretanje kroz poteze na linijskim grafikonima.
   - "Drzave": izbor pokazatelja (teritorija, stanovnistvo, poeni vojske, prihod po potezu, BDP po stanovniku,
     indeks znanja) i drzava; tabela sa
-    trenutnom vrednoscu i promenom od prethodnog poteza i od prvog snimka; grafikon vojske drzave po kategorijama
-    naoruzanja (poeni ili broj komada). Konfederacija prikazuje zbir clanica, a prihod je njen sopstveni.
+    trenutnom vrednoscu i promenom od prethodnog poteza i od prvog snimka. Konfederacija prikazuje zbir clanica,
+    a prihod je njen sopstveni.
+  - "Vojska po kategorijama" (REQ-SW-1314, Issue #757): grafikon vojske jedne drzave po kategorijama naoruzanja
+    (poeni ili broj komada) je na svojoj kartici, pa kartica "Drzave" nema drugi panel ni skrol; drzava je u adresi
+    (`?tab=categories&state=`).
   - "Prihod po potezu" zamenjuje raniji prikaz stanja budzeta: to je bruto prihod ostvaren u tom potezu
     (teritorija + porez gradova + profit fabrika; konfederacija: doprinosi clanica). Upisuje se u snimak poteza
     tokom obracuna sledeceg poteza; potezi pre ove verzije nemaju vrednost i preskacu se na grafikonu.
