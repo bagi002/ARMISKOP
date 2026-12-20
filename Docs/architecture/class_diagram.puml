@@ -14840,6 +14840,9 @@ class MarketOfferFilters1326 <<React>> {
 class MarketOfferColumns1326 <<module>> {
   Artikl | Dostupnost | Napad | Odbrana | Zdravlje | BP | Cijena / kom | Rok
 }
+class WeaponCategoryArt1332 <<React>> {
+  +tri siluete po kategoriji, izbor po id artikla
+}
 class MarketOfferDetail638 <<React>>
 class MarketDeskUi638 <<module>> {
   +readOfferFilters()

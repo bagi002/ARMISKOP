@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { React, loadFrontendModule, mount } from './frontendDomHarness.js';
+
+// Issue #761 (REQ-SW-1332): artiljerija i avioni iste kategorije nemaju svi istu siluetu.
+const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
+const WeaponCategoryArt = load('components/market/WeaponCategoryArt.jsx').default;
+const h = React.createElement;
+
+function silhouette(node) {
+  const own = `${node.tagName}:${node.getAttribute('d') ?? ''}:${node.getAttribute('x') ?? ''}`;
+  return [own, ...node.childNodes.map(silhouette)].join('|');
+}
+
+async function artMarkup(category, seed) {
+  const view = await mount(h(WeaponCategoryArt, { category, seed }));
+  const svg = view.container.querySelector('svg');
+  const markup = silhouette(svg);
+  const variant = svg.getAttribute('data-art-variant');
+  await view.unmount();
+  return { markup, variant };
+}
+
+test('ista kategorija dobija različite siluete, a isti artikl uvijek istu', async () => {
+  const first = await artMarkup('artillery', 1);
+  const second = await artMarkup('artillery', 2);
+  const again = await artMarkup('artillery', 1);
+  const planeA = await artMarkup('aircraft', 3);
+  const planeB = await artMarkup('aircraft', 4);
+
+  assert.equal(first.variant, '1');
+  assert.equal(second.variant, '2');
+  assert.notEqual(first.markup, second.markup);
+  assert.equal(first.markup, again.markup);
+  assert.notEqual(planeA.markup, planeB.markup);
+  assert.equal((await artMarkup('artillery')).variant, '0');
+});

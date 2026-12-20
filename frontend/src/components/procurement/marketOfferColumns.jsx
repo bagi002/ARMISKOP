@@ -30,7 +30,7 @@ function offerColumns(statusById) {
     { key: 'name', label: 'Artikl', longText: true, rowHeader: true, sortable: true, render: (offer) => (
       <div className="ks-market-row-product">
         <span className={`ks-market-thumb weapon-card-art tone-${categoryTone(offer.category)}`}>
-          <WeaponCategoryArt category={offer.category} className="chip" />
+          <WeaponCategoryArt category={offer.category} seed={offer.id} className="chip" />
         </span>
         <span><strong>{offer.name}</strong><small>{offer.companyName} · {categoryLabel(offer.category)}</small></span>
       </div>

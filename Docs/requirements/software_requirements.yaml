@@ -19250,3 +19250,13 @@
     ostalih stavki zbira, i dok se ulaže i dok se gradi nova fabrika. Običan prikaz zadržava
     pokazatelje u zaglavlju dosijea.
 
+- id: REQ-SW-1332
+  name: Više silueta unutar kategorije naoružanja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #761. Dopuna REQ-SW-256. U Nabavci svaki artikl ima siluetu svoje kategorije, ali
+    unutar kategorije postoje tri varijante. Varijantu bira id artikla, pa isti artikl uvijek
+    izgleda isto, a dvije artiljerije ili dva aviona ne moraju biti ista slika. Prekidač
+    kategorije bez artikla zadržava osnovnu siluetu.
+
