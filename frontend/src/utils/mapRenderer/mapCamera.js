@@ -32,6 +32,15 @@ function canvasPoint(canvas, event) {
   };
 }
 
+// Raster prati fizičke piksele prikaza; koordinate kamere ostaju u logičkim pikselima.
+function canvasViewport(canvas, devicePixelRatio) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const rect = canvas.getBoundingClientRect();
+  const displayScale = width && height ? Math.max(rect.width / width, rect.height / height) : 0;
+  return { width, height, dpr: devicePixelRatio * (displayScale || 1) };
+}
+
 function screenToWorld(camera, viewport, screenX, screenY) {
   return {
     x: camera.cx + (screenX - viewport.width / 2) / camera.scale,
@@ -71,6 +80,7 @@ export {
   BUTTON_ZOOM_FACTOR,
   WHEEL_ZOOM_FACTOR,
   canvasPoint,
+  canvasViewport,
   clampCamera,
   fitCamera,
   panCamera,

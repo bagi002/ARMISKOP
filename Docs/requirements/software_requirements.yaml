@@ -7056,7 +7056,9 @@
     Glavna mapa simulacije se crta Canvas 2D rendererom
     (createCanvasMapRenderer) koji ispunjava interfejs MapRenderer: setScene,
     setCamera, resize, render, pick i destroy. Kamera je centar i razmjera
-    (piksela po jedinici mape) uz devicePixelRatio; zum tockicem oko kursora
+    (logičkih piksela po jedinici mape). Raster platna prati stvarnu veličinu
+    prikaza i gustinu piksela ekrana pri promjeni veličine ili CSS uvećanja (#764);
+    zum tockicem oko kursora
     (faktor 1,15), dugmad +, - i prikazi sve, pomjeranje prevlacenjem i zum
     od cijele mape do 14x. Klik, povlačenje, okvir izbora i točkić koriste koordinate platna
     i kad je ekran uvećan preko CSS-a (#745). Crta se samo kada se promijeni kamera, scena ili

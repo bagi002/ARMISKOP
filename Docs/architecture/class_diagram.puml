@@ -14701,6 +14701,7 @@ class MapDeskToolbar {
 }
 class MapCanvasPoint745 <<module>> {
   +canvasPoint(canvas, event)
+  +canvasViewport(canvas, devicePixelRatio)
 }
 class MapDeskFocus {
   +otvarač izabranog sloja

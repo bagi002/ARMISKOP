@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createCanvasMapRenderer } from '../utils/mapRenderer/canvasMapRenderer.js';
-import { BUTTON_ZOOM_FACTOR, WHEEL_ZOOM_FACTOR, canvasPoint, clampCamera, fitCamera, zoomCameraAt } from '../utils/mapRenderer/mapCamera.js';
+import { BUTTON_ZOOM_FACTOR, WHEEL_ZOOM_FACTOR, canvasPoint, canvasViewport, clampCamera, fitCamera, zoomCameraAt } from '../utils/mapRenderer/mapCamera.js';
 import { createCanvasMapPointerHandlers } from './canvasMapPointerHandlers.js';
 
 function resolveFit(sceneRef, viewportRef) {
@@ -65,12 +65,22 @@ function useCanvasMap(scene, {
     rendererRef.current = renderer;
     renderer.setScene(sceneRef.current);
     renderer.setOptions(optionsRef.current ?? {});
-    const observer = new ResizeObserver(() => {
-      const width = canvasElement.clientWidth;
-      const height = canvasElement.clientHeight;
+    let rasterRatio;
+    const resize = () => {
+      const { width, height, dpr } = canvasViewport(canvasElement, window.devicePixelRatio || 1);
+      if (!width || !height) return;
+
+      const previous = viewportRef.current;
+      const sizeChanged = width !== previous.width || height !== previous.height;
+      if (!sizeChanged && rasterRatio === dpr) return;
+
+      renderer.resize(width, height, dpr);
+      const firstResize = rasterRatio === undefined;
+      rasterRatio = dpr;
+      if (!sizeChanged && !firstResize) return;
+
       const previousFit = resolveFit(sceneRef, viewportRef);
       viewportRef.current = { width, height };
-      renderer.resize(width, height, window.devicePixelRatio || 1);
       const nextFit = resolveFit(sceneRef, viewportRef);
       const camera = cameraRef.current;
       const saved = initialCameraRef.current;
@@ -80,10 +90,13 @@ function useCanvasMap(scene, {
       } else {
         applyCamera(camera && previousFit && nextFit ? { ...camera, scale: (camera.scale / previousFit.scale) * nextFit.scale } : nextFit);
       }
-    });
+    };
+    const observer = new ResizeObserver(resize);
     observer.observe(canvasElement);
+    window.addEventListener('resize', resize);
     return () => {
       observer.disconnect();
+      window.removeEventListener('resize', resize);
       renderer.destroy();
       rendererRef.current = null;
     };

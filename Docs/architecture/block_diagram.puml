@@ -4233,8 +4233,8 @@ component "Radna mapa
 component "Postojeći CanvasMapFrame
 (vidljivost, kamera i odabir)" as MapCanvas636
 MapDesk636 --> MapCanvas636 : sloj, vidljivi predmet i fokus
-component "Koordinate pokazivača na platnu (#745)" as MapPointer745
-MapCanvas636 --> MapPointer745 : klik, povlačenje, okvir i točkić
+component "Geometrija platna i gustina rastera (#745, #764)" as MapPointer745
+MapCanvas636 --> MapPointer745 : pokazivač u logičkim pikselima, raster u fizičkim
 MapDesk636 --> StateSection621 : dosije i povratna adresa
 
 ' REQ-SW-1302: registar i detalj vojske (#637)
