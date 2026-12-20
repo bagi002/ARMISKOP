@@ -1,0 +1,146 @@
+/* Registar i raspored vojski (REQ-SW-1302). Zaglavlja ostaju iznad nezavisnih radnih površina. */
+.gs-content:has(> .ks-army-screen) { min-height: 0; }
+.ks-army-screen {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 16px;
+}
+.ks-army-screen > .ui-view {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+.ks-army-registry-page, .ks-army-detail-page, .ks-army-detail {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.ks-army-registry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 14px;
+}
+.ks-army-registry-head h1 { margin: 0; font: 700 34px/1.05 var(--ks-naslovi); }
+.ks-army-registry-head p { margin: 4px 0 0; color: var(--ks-tih); }
+.ks-army-registry-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.ks-army-registry-actions .ui-tabs { margin: 0; }
+.ks-army-registry-work {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(15rem, 24%, 24rem);
+  flex: 1;
+  min-height: 0;
+  gap: 12px;
+}
+.ks-army-register { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.ks-army-register-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-weight: 600;
+}
+.ks-army-register-search input { width: min(100%, 24rem); }
+.ks-army-register-scroll { display: flex; flex: 1; flex-direction: column; padding: 0; overflow: hidden; }
+.ks-army-register-scroll .ui-table-wrap.is-sticky { max-height: 100%; }
+.ks-army-register-selection { padding: 12px 14px; }
+.ks-army-register-selection > * + * { margin-top: 8px; }
+.ks-army-register-selection h3 { margin: 0; color: var(--ks-tih); font: 600 22px/1.1 var(--ks-naslovi); }
+.ks-army-register-selection h4 { margin-bottom: 0; font: 700 28px/1.1 var(--ks-naslovi); overflow-wrap: anywhere; }
+.ks-army-register-selection p { margin-bottom: 0; color: var(--ks-tih); }
+.ks-army-register-selection dl { display: grid; gap: 6px; margin-bottom: 12px; }
+.ks-army-register-selection dl div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; background: var(--ks-udubljeno); }
+.ks-army-register-selection dd { margin: 0; color: var(--ks-tekst); font-weight: 700; }
+.ks-army-detail-back { margin-bottom: 8px; }
+
+.ks-army-detail .army-head {
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(165deg, var(--ks-plocha-vrh), var(--ks-plocha) 75%);
+  box-shadow: var(--ks-dubina-plocha);
+}
+.ks-army-detail .army-head-title { gap: 2px; }
+.ks-army-detail .army-name-heading { font-size: clamp(1.4rem, 2.2vw, 1.9rem); }
+.ks-army-detail .army-name-heading .ui-button { min-height: 28px; padding: 2px 6px; }
+.ks-army-detail .ks-army-facts { font-size: 0.85rem; }
+.ks-army-facts summary { width: fit-content; color: var(--ks-tih); cursor: pointer; }
+.ks-army-facts .army-head-facts { padding-top: 4px; }
+.ks-army-detail .army-head-facts { gap: 4px 24px; }
+.ks-army-detail .dossier-tabs { position: static; flex: none; padding: 2px 4px; background: var(--ks-udubljeno); }
+.ks-army-detail .dossier-tabs .ui-tabs { min-width: max-content; margin: 0; }
+.ks-army-panel { flex: 1; min-width: 0; min-height: 0; overflow: auto; scrollbar-color: var(--ks-ivica) transparent; }
+.ks-army-panel-structure, .ks-army-panel-weapons { display: flex; flex-direction: column; gap: 8px; }
+.ks-army-node-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 4px 8px;
+  border: 1px solid var(--ks-linija);
+  background: var(--ks-udubljeno);
+}
+.ks-army-node-bar p { width: 100%; margin: 0; color: var(--ks-paznja); }
+.ks-army-node-trail { flex: 1; min-width: 0; overflow: auto; scrollbar-width: thin; }
+.ks-army-node-trail ol { display: flex; gap: 5px; align-items: center; width: max-content; margin: 0; padding: 0; list-style: none; }
+.ks-army-node-trail li + li::before { content: "›"; margin-right: 5px; color: var(--ks-tih); }
+.ks-army-node-trail button { border: 0; padding: 3px 4px; background: transparent; color: var(--ks-tih); font: inherit; text-decoration: underline; cursor: pointer; }
+.ks-army-node-trail [aria-current] { color: var(--ks-tekst); font-weight: 700; }
+.ks-army-detail :is(.army-structure-view, .army-weapons-view) { flex: 1; min-height: 0; align-items: stretch; gap: 10px; }
+.ks-army-detail .army-structure-view { grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(16rem, 25%, 24rem); }
+.ks-army-detail .army-structure-view.is-wide { grid-template-columns: minmax(0, 1fr); }
+.ks-army-detail .army-selected-panel[hidden] { display: none; }
+.ks-army-detail .armyv3-chart-card { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 8px; }
+.ks-army-detail .armyv3-chart-tools { flex-wrap: nowrap; overflow: auto; padding: 2px; scrollbar-width: thin; }
+.ks-army-detail .armyv3-chart-tools .ui-button { flex: none; }
+.ks-army-detail .armyv3-chart-search { min-width: 8rem; }
+.ks-army-detail .armyv3-chart-hint { margin: 0; }
+.ks-army-detail .armyv3-chart-scroll {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  padding-bottom: 2rem;
+  background:
+    linear-gradient(var(--ks-mreza) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--ks-mreza) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-army-detail .army-weapons-view { grid-template: minmax(0, 1fr) / clamp(14rem, 24%, 22rem) minmax(0, 1fr); }
+.ks-army-detail :is(.army-selected-panel, .army-tree, .armyv3-detail-card) {
+  position: static;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  border-radius: var(--ks-oblina);
+  box-shadow: var(--ks-dubina-plocha);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ks-ivica) transparent;
+}
+.ks-army-detail :is(.army-selected-panel, .armyv3-detail-card) { overflow: auto; align-content: start; }
+.ks-army-detail :is(.armyv3-node, .armyv3-chart-scroll) { border-radius: var(--ks-oblina); }
+@media (max-height: 720px) {
+  .ks-army-screen { padding: 6px 10px 10px; }
+  .ks-army-detail-page, .ks-army-detail { gap: 6px; }
+  .ks-army-detail .army-head { gap: 4px; padding-block: 5px; }
+  .ks-army-detail .army-head-title { gap: 1px; }
+  .ks-army-detail .army-head-identity { gap: 4px 8px; }
+}
+@container ks-screen (max-width: 720px) {
+  .ks-army-registry-work { grid-template: minmax(16rem, 1fr) minmax(12rem, auto) / minmax(0, 1fr); overflow: auto; }
+  .ks-army-detail .army-structure-view, .ks-army-detail .army-weapons-view {
+    grid-template: minmax(18rem, 1fr) minmax(15rem, auto) / minmax(0, 1fr);
+    min-height: max-content;
+  }
+  .ks-army-detail .army-structure-view.is-wide { grid-template-rows: minmax(18rem, 1fr); }
+}
+@media (max-height: 650px) {
+  .ks-army-panel-structure .ks-army-node-bar { position: sticky; top: 0; z-index: 2; }
+  .ks-army-panel-structure .army-structure-view { flex: none; height: 17rem; }
+}

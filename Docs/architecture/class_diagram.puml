@@ -14670,4 +14670,15 @@ class MapDeskFocus {
 SimulationMapView --> MapDeskToolbar
 SimulationMapView --> MapDeskFocus
 
+' REQ-SW-1302: Vojske na Komandnom stolu (#637)
+class ArmyRegistryDesk {
+  +opseg, upit, poredak, selekcija
+  +vidljivost vojske
+}
+class ArmyDeskNavigation {
+  +putanja čvora
+  +proširi raspored i otvori inventar
+}
+ArmyRegistryDesk --> ArmyDeskNavigation : detalj i povratak
+
 @enduml

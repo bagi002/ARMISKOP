@@ -4228,4 +4228,12 @@ component "Postojeći CanvasMapFrame
 MapDesk636 --> MapCanvas636 : sloj, vidljivi predmet i fokus
 MapDesk636 --> StateSection621 : dosije i povratna adresa
 
+' REQ-SW-1302: registar i detalj vojske (#637)
+component "Registar vojski Komandnog stola
+(opseg, filter, sortiranje, izabrani red)" as ArmyRegistry637
+component "Detalj vojske
+(putanja čvora, raspored i inventar)" as ArmyDesk637
+ArmyRegistry637 --> ArmyDesk637 : ovlašćena vojska i kontekst povratka
+ArmyDesk637 --> MapDesk636 : povratak na mapu
+
 @enduml
