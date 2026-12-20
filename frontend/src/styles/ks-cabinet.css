@@ -1,0 +1,63 @@
+/* Vlada (#635): redoslijed resora i pregled u istoj radnoj površini. */
+.ks-cabinet-desk { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.ks-cabinet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 7px 14px;
+  padding: 10px 14px;
+}
+.ks-cabinet-head h3 { margin: 0; font: 700 34px/1 var(--ks-naslovi); }
+.ks-cabinet-head p { margin: 4px 0 0; color: var(--ks-tih); }
+.ks-cabinet-content { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); flex: 1; min-height: 0; }
+.ks-cabinet-work {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(18rem, 34%) minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.ks-cabinet-registry, .ks-cabinet-ministry { display: flex; flex-direction: column; min-height: 0; }
+.ks-cabinet-registry > h4, .ks-cabinet-ministry-head, .ks-cabinet-panel { padding: 10px 14px; }
+.ks-cabinet-registry > h4, .ks-cabinet-ministry h4, .ks-cabinet-panel > h4 { margin: 0; font: 700 28px/1.1 var(--ks-naslovi); }
+.ks-cabinet-registry > .ks-scroll, .ks-cabinet-ministry-scroll { flex: 1; padding: 6px 12px 14px; }
+.ks-cabinet-head .ui-tabs, .ks-cabinet-ministry > .ui-tabs { display: flex; flex-wrap: wrap; margin: 0; }
+.ks-cabinet-head .ui-tabs { background: var(--ks-udubljeno); padding: 3px; border-radius: var(--ks-oblina); }
+.ks-cabinet-ministry > .ui-tabs { padding-inline: 12px; border-bottom: 1px solid var(--ks-linija); }
+.ks-cabinet-desk .ui-tab[aria-selected='true'] { background: var(--ks-uzdignuto); color: var(--ks-tekst); }
+.ks-cabinet-ministry-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ks-cabinet-rows { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.ks-cabinet-rows li { display: flex; align-items: center; gap: 6px; }
+.ks-cabinet-rows li > [data-post] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  justify-content: start;
+  justify-items: start;
+  gap: 1px 8px;
+  flex: 1;
+  padding: 5px 8px;
+  min-width: 0;
+  min-height: 49px;
+  text-align: left;
+}
+.ks-cabinet-rows .ui-button[aria-pressed='true'] { border-color: var(--ks-akcija); box-shadow: inset 3px 0 var(--ks-akcija); }
+.ks-cabinet-role { font-weight: 600; }
+.ks-cabinet-rows small { color: var(--ks-tih); font-size: 14px; }
+.ks-cabinet-rows small.ks-tone-bad { color: var(--ks-los); }
+.ks-cabinet-rows small.ks-tone-warn { color: var(--ks-paznja); }
+.ks-cabinet-notes { margin-top: 10px; }
+.ks-cabinet-notes summary { cursor: pointer; }
+.ks-cabinet-notes ul { margin: 4px 0 7px; padding-left: 18px; }
+.ks-cabinet-report-filter { display: flex; align-items: center; gap: 7px; margin: 6px 0 10px; }
+.ks-cabinet-report-filter select { min-width: 0; max-width: 100%; }
+.ks-cabinet-ministry-scroll p.ks-tone-quiet { margin: 8px 0 0; }
+
+@container ks-screen (max-width: 1080px) {
+  .ks-cabinet-work { grid-template-columns: minmax(16rem, 33%) minmax(0, 1fr); }
+  .ks-cabinet-rows li > [data-post] { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-height: 690px) {
+  .ks-cabinet-head, .ks-cabinet-registry > h4, .ks-cabinet-ministry-head { padding: 7px 10px; }
+  .ks-cabinet-desk { gap: 6px; }
+}

@@ -46,7 +46,7 @@ function CandidatePicker({ record, post, busy, onPick, onBack }) {
   return (
     <section className="gov-picker">
       <div className="gov-picker-head">
-        <GameButton variant="ghost" size="small" onClick={onBack}>← Nazad</GameButton>
+        <GameButton variant="ghost" size="small" disabled={busy} onClick={onBack}>← Nazad</GameButton>
         <input type="search" placeholder="Traži po imenu" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Traži kandidata" />
       </div>
       <p className="so-note">Inženjeri koji rade u državi, najjači za ovu funkciju prvi. Bonus je pun od drugog poteza na funkciji.</p>

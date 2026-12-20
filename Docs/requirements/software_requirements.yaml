@@ -12203,7 +12203,8 @@
     Atlas pregled kabineta vodi od pokazatelja do odluka ili sastava
     vlade i premjesta tastaturni fokus na odabranu sekciju. Resor ostaje
     nemodalna fioka, a greska akcije je vidljiva uz sadrzaj fioke. Ministarstvo odbrane na Komandnom stolu
-    koristi punu radnu stranicu po REQ-SW-1298. Nacrt rekonstrukcije kabineta i dalje se uređuje iz Vlade.
+    koristi punu radnu stranicu po REQ-SW-1298. Komandni sto prikazuje kabinet, ostale resore i rekonstrukciju
+    prema REQ-SW-1300.
 
 - id: REQ-SW-625
   name: Moja drzava - Narod, Gradovi, Fabrike, Vojska i Odnosi
@@ -18802,3 +18803,17 @@
     Uključivanje ili isključivanje smjernice s parametrima čuva se jednim postojećim zahtjevom. Posebno
     se prikazuje stanje dozvole premijeru po REQ-SW-375 i REQ-SW-409. Pravila nosioca, GM-a i prikaza samo
     za čitanje ne mijenjaju se. Prethodni prikaz mandata ostaje dostupan kroz razvojni prekidač i druge resore.
+
+- id: REQ-SW-1300
+  name: Kabinet i resori kao radni prostor Vlade na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #635. Vlada prikazuje odgovornost, nosioca ili v.d., rok otvorene odluke i upozorenje o skoroj
+    penziji po resoru. Resori s odlukama su na vrhu, poredani po roku, prije upozorenja i ostalih resora.
+    Igrač bira resor, pregleda nosioca, smjernice, potvrđeni izvještaj, procjenu i istoriju. Odbrana ima
+    puno odredište prema REQ-SW-1298 i REQ-SW-1299. Brzi izbor kandidata za prazno mjesto zadržava poređenje,
+    upozorenje o penziji i direktno imenovanje. Rekonstrukcija zadržava postojeće uslove, izbor više
+    kandidata, nacrt i jednu potvrdu prema REQ-SW-917. Odluke i dozvole premijera po REQ-SW-624 ostaju
+    dostupne. Prikaz samo za čitanje ne nudi komande za izmjene. Adresa čuva resor i otvorenu karticu,
+    a potvrda ili greška zadržava kontekst. Postojeće adrese i razvojni povratak na prethodni prikaz rade.

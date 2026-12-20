@@ -238,6 +238,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Pregled ističe nosioca, mandat, vojnu kasu i odluke. Mandat, Potrošnja, Izvještaj i Istorija dostupni su
   iz iste trake. Izvještaj razdvaja zaključeni potez i plan za sljedeći; povratak vodi na prethodno odredište.
   U Mandatu su uporedo važeća smjernica, nacrt i granice. Potvrda prikazuje izmjene prije čuvanja, a poslije uspjeha je dostupan izvještaj te smjernice (REQ-SW-1299).
+- **Država → Vlada** (REQ-SW-1300) prikazuje resore po roku odluke, nosioce, prazna mjesta i skoru penziju.
+  Izaberi resor za nosioca, smjernice, izvještaj ili istoriju. Imenovanje i rekonstrukcija koriste postojeće
+  kandidate, ograničenja i potvrdu. Odbrana otvara svoju radnu stranicu i vraća se u isti kabinet.
 - "Moja drzava" (REQ-SW-613): meni i Srediste vode na stranicu igraceve drzave (`/simulations/:id/states/:stateId`);
   igrac tamo vidi traku "Moja drzava" sa prekidacem izmedju svojih drzava (konfederacija / republika), "Ceka me"
   (ukljucujuci dvogodisnje zahtjeve AI republika za budzet/prava, REQ-SW-614: prihvati / odbij / kontra-doprinos),

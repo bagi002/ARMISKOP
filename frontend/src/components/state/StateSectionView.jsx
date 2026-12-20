@@ -42,7 +42,7 @@ function renderContent(sectionKey, props) {
       );
     case 'economy': return <StateEconomyTab simulationId={simulationId} stateId={stateId} finances={finances} desk={props.economyDesk} state={state} simulation={record.simulation} />;
     case 'defense': return <StateDefenseDesk simulationId={simulationId} stateId={stateId} finances={finances} />;
-    case 'government': return <StateGovernmentTab simulationId={simulationId} stateId={stateId} />;
+    case 'government': return <StateGovernmentTab simulationId={simulationId} stateId={stateId} desk={props.governmentDesk} />;
     case 'people': return <StatePeopleTab simulationId={simulationId} record={record} statistics={statistics} />;
     case 'cities': return <StateCitiesTab simulationId={simulationId} record={record} manage={manage} />;
     case 'factories': return <StateFactoriesTab simulationId={simulationId} record={record} manage={manage} />;

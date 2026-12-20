@@ -9,8 +9,9 @@ const DEFENSE_TABS = [
   { key: 'history', label: 'Istorija' }
 ];
 
-function defenseDeskHref(simulationId, stateId, returnTo, { pick = false } = {}) {
+function defenseDeskHref(simulationId, stateId, returnTo, { pick = false, view } = {}) {
   const params = new URLSearchParams({ tab: DEFENSE_POST });
+  if (view) params.set('defenseView', view);
   if (pick) {
     params.set('defenseView', 'mandate');
     params.set('candidate', '1');

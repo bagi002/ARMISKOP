@@ -14646,4 +14646,16 @@ class DefenseMandateDraft {
 StateDefenseDesk --> DefenseMandateEditor
 DefenseMandateEditor --> DefenseMandateDraft
 
+' REQ-SW-1300: radni prostor Vlade (#635)
+class CabinetDesk {
+  +registar resora po roku
+  +odluke i rekonstrukcija
+  +izabrani resor i kontekst
+}
+class CabinetMinistryDetails {
+  +nosilac, smjernice, izvještaj, istorija
+}
+CabinetDesk --> CabinetMinistryDetails
+CabinetDesk --> GovernmentCabinetUi624
+
 @enduml

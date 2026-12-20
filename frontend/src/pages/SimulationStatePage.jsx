@@ -77,13 +77,15 @@ function SimulationStatePage() {
   const relationsModule = useUiModule('relations');
   const economyModule = useUiModule('economy');
   const defenseModule = useUiModule('defense');
+  const governmentModule = useUiModule('government');
   const isPlay = resolveNavProfile(multiplayer.mode) === 'play';
   const ownPlayState = isMine && isPlay;
   const stateDesk = stateModule && ownPlayState && STATE_DESK_TABS.includes(deskKey);
   const economyDesk = economyModule && isPlay && (isMine || isMemberViewer) && deskKey === 'economy';
   const canOpenDefense = defenseModule && (isMine || multiplayer.canUseGmTools) && !record?.state?.isUnEntity;
   const defenseDesk = canOpenDefense && requested === 'defense';
-  const desk = stateDesk || economyDesk || defenseDesk || (relationsModule && deskKey === 'relations');
+  const governmentDesk = governmentModule && (isMine || multiplayer.canUseGmTools) && deskKey === 'government';
+  const desk = stateDesk || economyDesk || defenseDesk || governmentDesk || (relationsModule && deskKey === 'relations');
   usePublishDeskShell(desk);
   // params: dodatni parametri sekcije (npr. { view: 'budgets' } za Ekonomija -> Budzeti, REQ-SW-622).
   const selectSection = useCallback((key, params = undefined) => {
@@ -119,7 +121,7 @@ function SimulationStatePage() {
   const section = defenseDesk ? { key: 'defense', label: 'Ministarstvo odbrane' } : findSection(sections, activeKey) ?? sections[0];
   const defenseLink = canOpenDefense
     ? defenseDeskHref(simulationId, stateId, `/simulations/${simulationId}/states/${stateId}?${searchParams}`) : null;
-  const compactDesk = stateDesk || economyDesk || defenseDesk;
+  const compactDesk = stateDesk || economyDesk || defenseDesk || governmentDesk;
   const ownedLinks = isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : [];
   const scopedLinks = compactDesk ? ownedLinks.map((link) => ({ ...link, to: stateDeskSwitchPath(link.to, defenseDesk ? 'defense' : deskKey) })) : ownedLinks;
   const header = {
@@ -139,7 +141,7 @@ function SimulationStatePage() {
         {/* Clanica ne gradi ambasadu u KF (REQ-SW-659); EmbassyCard se ne nudi na pregledu roditeljske KF. */}
         {desk ? null : <StateSectionNav groups={groups} activeKey={activeKey} onSelect={selectSection} data-tour={ownPlayState ? undefined : 'page-state-rail'} />}
         <div className="sc-content">
-          <StateSectionView key={stateDesk && TERRITORY_TABS.includes(section.key) ? 'territory' : section.key} section={section} desk={desk} stateDesk={stateDesk} economyDesk={economyDesk} defenseLink={defenseLink} simulationId={simulationId} stateId={stateId} record={record}
+          <StateSectionView key={stateDesk && TERRITORY_TABS.includes(section.key) ? 'territory' : section.key} section={section} desk={desk} stateDesk={stateDesk} economyDesk={economyDesk} governmentDesk={governmentDesk} defenseLink={defenseLink} simulationId={simulationId} stateId={stateId} record={record}
             finances={finances} statistics={statistics} summary={headquarters.summary} summaryError={headquarters.summaryError} summaryLoading={headquarters.summaryLoading} isMine={isMine}
             manage={manage} canUseGmTools={multiplayer.canUseGmTools} canManage={sections.some((item) => item.key === 'manage')} onOpenSection={selectSection} />
         </div>

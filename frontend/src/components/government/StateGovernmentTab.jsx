@@ -8,6 +8,7 @@ import { applyReshuffleDraft, buildCabinet, buildCabinetKpis } from '../../utils
 import { EmptyState, ErrorState, GameButton, LoadingState } from '../ui';
 import StateTaskOverview from '../state/StateTaskOverview';
 import CabinetBoard from './cabinet/CabinetBoard';
+import CabinetDesk from './cabinet/CabinetDesk';
 import MinistryDrawer from './MinistryDrawer';
 import PendingDecisionsBar from './PendingDecisionsBar';
 import CabinetReshuffle from './cabinet/CabinetReshuffle';
@@ -16,7 +17,7 @@ import useCabinetReshuffleDraft from '../../hooks/useCabinetReshuffleDraft';
 // Sekcija "Vlada" (REQ-SW-624; ranije REQ-SW-308, REQ-SW-311, REQ-SW-312): pokazatelji, odluke koje cekaju
 // premijera kao kartice sa akcijama, kabinet kao kartice i resor u bocnom panelu kita.
 // Oznaka AI/igrac na karticama postoji samo u GM partiji.
-function StateGovernmentTab({ simulationId, stateId }) {
+function StateGovernmentTab({ simulationId, stateId, desk = false }) {
   const { ownsState, canUseGmTools } = useMultiplayer();
   const government = useStateGovernment(simulationId, stateId);
   const [open, setOpen] = useState(null);
@@ -55,6 +56,9 @@ function StateGovernmentTab({ simulationId, stateId }) {
       : <LoadingState message="Učitavanje vlade…" />;
   }
   if (!record.canHaveGovernment) return <EmptyState title="UN nema vladu" message="Ujedinjene nacije nemaju premijera ni ministre." />;
+
+  if (desk) return <CabinetDesk government={government} cabinet={cabinet} reshuffle={reshuffle} simulationId={simulationId}
+    stateId={stateId} canEdit={canEdit} canUseGmTools={canUseGmTools} defenseDesk={defenseDesk} />;
 
   const openCabinet = () => cabinetRef.current?.focus();
   const summaryActions = {

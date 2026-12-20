@@ -174,6 +174,12 @@ Prazan resor prikazuje v.d. kada su smjernice uključene. I Vojska i Vlada vode 
 Spisak smjernica se pomjera zasebno od uređenja. Poređenje važećeg pravila i nacrta stoji uz granice parametara i
 procjenu po važećoj smjernici. Primarna komanda ostaje u dnu ploče, a potvrda navodi konkretne izmjene.
 
+### Vlada
+
+Registar resora stoji uz dosije izabranog resora. Najranija otvorena odluka ima prednost, zatim skora penzija
+i slobodno mjesto. Iz redova se čitaju nosilac i trenutno stanje. Radnje i uporedni izbor kandidata koriste
+iste komponente i pravila kao rekonstrukcija. Smjernice, izvještaj i istorija pripadaju izabranom resoru.
+
 ## Kako ekran prelazi na Komandni sto
 
 1. Dodaj modul u `UI_MODULES` ([uiModules.js](../../frontend/src/utils/uiModules.js)).
