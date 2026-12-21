@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { ARMY_ROOT_NODE_ID } from '../../utils/armyCommandCenterUi';
-import { buildCategorySummary, buildUnitRanking } from '../../utils/armyPageViewsUi';
+import { buildBranchBalance, buildCategorySummary, buildUnitRanking } from '../../utils/armyPageViewsUi';
+import { buildIncomingPointsByCategory } from '../../utils/armyPlannedWeaponsUi';
 import ArmyCategoryCards from './ArmyCategoryCards';
 import ArmyProcurementSummaryCard from './ArmyProcurementSummaryCard';
 import ArmyReadinessCard from './ArmyReadinessCard';
@@ -14,7 +15,9 @@ import { buildUnitShortage } from '../../utils/armyUnitShortageUi';
 
 // Pod-kartica "Pregled": pokazatelji (REQ-SW-482), kategorije, spremnost, jedinice i nabavke (REQ-SW-271).
 function ArmyOverviewView({ desk, army, simulation, commandCenter, armyContracts, incomingByNode, onOpenView, isSaving, onModernize, onRetire, onRefillNode }) {
-  const categories = useMemo(() => buildCategorySummary(army, incomingByNode.get(ARMY_ROOT_NODE_ID)), [army, incomingByNode]);
+  const incomingPoints = useMemo(() => buildIncomingPointsByCategory(armyContracts?.contracts), [armyContracts?.contracts]);
+  const categories = useMemo(() => buildCategorySummary(army, incomingByNode.get(ARMY_ROOT_NODE_ID), incomingPoints), [army, incomingByNode, incomingPoints]);
+  const branchBalance = useMemo(() => buildBranchBalance(categories), [categories]);
   const units = useMemo(() => buildUnitRanking(commandCenter.index), [commandCenter.index]);
   const shortage = useMemo(() => buildUnitShortage(army, incomingByNode.get(ARMY_ROOT_NODE_ID)), [army, incomingByNode]);
   const unitCount = units.filter((unit) => unit.type === 'unit' && !unit.isDefault).length;
@@ -23,7 +26,7 @@ function ArmyOverviewView({ desk, army, simulation, commandCenter, armyContracts
   const openUnit = (unitId) => onOpenView('weapons', { node: unitId });
 
   if (desk) {
-    return <ArmyOverviewDesk {...{ army, simulation, commandCenter, armyContracts, categories, units, shortage, unitCount, onOpenView, isSaving, onModernize, onRetire }}
+    return <ArmyOverviewDesk {...{ army, simulation, commandCenter, armyContracts, categories, branchBalance, units, shortage, unitCount, onOpenView, isSaving, onModernize, onRetire }}
       onOpenUnit={openUnit} onOpenCategory={openCategory} onRefill={onRefillNode ? () => onRefillNode(commandCenter.rootNode) : undefined} />;
   }
   return (

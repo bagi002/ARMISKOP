@@ -82,6 +82,7 @@ test('države skrivaju tuđi egzil, a javni pregled vraća isti označeni red', 
   const { container } = view;
   assertSameNode(container.querySelector('[data-world-entry="3"]'), null);
   assert.ok(container.querySelector('[data-world-entry="4"]'));
+  assert.ok(container.querySelector('.ks-world-directory').matches('.is-states'));
   await click(container.querySelector('[data-world-entry="2"]'));
   const preview = container.querySelector('.ks-world-directory-preview');
   assert.match(preview.textContent, /Kraljevina.*Diplomatski pregled/);

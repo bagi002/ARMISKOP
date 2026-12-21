@@ -88,4 +88,18 @@ function buildIncomingByNode(contracts, groups, defaultGroupId, rootNodeId) {
   return incomingByNode;
 }
 
-export { buildIncomingByNode };
+// Očekivani borbeni poeni iz otvorenih (nepredatih) ugovora po kategoriji (REQ-SW-1339, #834).
+function buildIncomingPointsByCategory(contracts) {
+  const totals = new Map();
+  for (const contract of (Array.isArray(contracts) ? contracts : []).filter(isOpenContract)) {
+    const unitPoints = Number(contract.unitPoints);
+    if (!contract.category || !Number.isFinite(unitPoints) || unitPoints <= 0) continue;
+    const openQty = (Array.isArray(contract.batches) ? contract.batches : [])
+      .filter((batch) => ['pending', 'ready'].includes(batch.status))
+      .reduce((sum, batch) => sum + Math.max(0, Number(batch.quantity) || 0), 0);
+    if (openQty > 0) totals.set(contract.category, (totals.get(contract.category) ?? 0) + openQty * unitPoints);
+  }
+  return totals;
+}
+
+export { buildIncomingByNode, buildIncomingPointsByCategory };

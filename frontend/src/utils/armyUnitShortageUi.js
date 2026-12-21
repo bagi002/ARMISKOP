@@ -75,14 +75,20 @@ function buildCategoryLedger(categories, shortage) {
     const short = byValue.get(category.value);
     return {
       ...category,
+      incomingPoints: Number(category.incomingPoints) || 0,
+      plannedPoints: Number(category.plannedPoints ?? category.points) || 0,
+      plannedShare: Number(category.plannedShare ?? category.share) || 0,
       missing: short?.missing ?? 0,
       shortUnits: short?.unitCount ?? 0,
       fromReserve: short?.fromReserve ?? 0,
       toBuy: short?.toBuy ?? 0
     };
   });
-  const sum = (key) => rows.reduce((total, row) => total + row[key], 0);
-  return { rows, total: Object.fromEntries(['quantity', 'points', 'missing', 'fromReserve', 'incoming', 'toBuy'].map((key) => [key, sum(key)])) };
+  const sum = (key) => rows.reduce((total, row) => total + (Number(row[key]) || 0), 0);
+  return {
+    rows,
+    total: Object.fromEntries(['quantity', 'points', 'incomingPoints', 'plannedPoints', 'missing', 'fromReserve', 'incoming', 'toBuy'].map((key) => [key, sum(key)]))
+  };
 }
 
 export { addShortageCover, buildCategoryLedger, buildHoldingShortage, buildUnitShortage, resolveNodeOrdered, resolveShortageCover };

@@ -99,7 +99,8 @@ for (const mode of ['single_player', 'multiplayer']) {
   test(`${mode}: Pregled vodi u grad i Narod, a povratak zadržava filter i fokus`, async (t) => {
     const view = await openState(t, mode);
     const { container } = view;
-    assert.ok(container.querySelector('.ks-state-map')?.querySelector('.so-minimap'));
+    assert.ok(container.querySelector('.ks-state-map')?.querySelector('.hq-map-frame')?.querySelector('.so-minimap'));
+    assert.ok(container.querySelector('.ks-state-map-legend'));
     assert.match(container.querySelector('.ks-strip').textContent, /Republika Primorje/);
     assert.doesNotMatch(container.querySelector('.ks-strip').textContent, /Narod/);
     assert.ok(link(container.querySelector('.ks-destinations'), 'Narod'));

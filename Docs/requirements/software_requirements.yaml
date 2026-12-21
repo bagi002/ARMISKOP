@@ -19357,3 +19357,40 @@
     Izabrana jedinica u Rasporedu stoji na ploči i ne ponavlja putanju. Svi podaci i radnje ranijeg
     Pregleda ostaju dostupni.
 
+- id: REQ-SW-1337
+  name: Registar država bez horizontalnog skrola
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #824. Dopuna REQ-SW-1305. Na Komandnom stolu registar Države (`/simulations/:id/states`)
+    prikazuje svih 13 kolona bez horizontalnog skrola na 1920 × 1080 i 1366 × 768. Desni panel
+    sažetka je sužen na `clamp(14rem, 17%, 18.5rem)`, uklonjen je fiksni `min-width: 1180px` na
+    tabeli država unutar registra, a zaglavlja kolona se prirodno prelamaju uz zbijeniji razmak ćelija
+    i minimalnu veličinu slova 13 px. Nijedna kolona ni radnja nije uklonjena.
+
+- id: REQ-SW-1338
+  name: Fokusirana karta sa rijekama i oznakama gradova na Pregledu države
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #822. Dopuna REQ-SW-1295. Karta „Moja teritorija“ na Pregledu države (Komandni sto) koristi
+    fokusirani kadar (`buildStateMiniMap` sa `focused: true`) i komponentu `HeadquartersMap`: jasnije
+    prilagođavanje proporcijama okvira, izražena granica države, čitljivije susjedne države, rijeke,
+    jezera, romb za glavni grad, čitljiva imena gradova sa tamnim obrisom i kratka legenda ispod karte
+    (glavni grad, grad, okupirano kad postoji). Stari prikaz izvan Komandnog stola ostaje nepromijenjen.
+
+- id: REQ-SW-1339
+  name: Udio kategorija sa naručenim i odnos snage KoV i RV i PVO
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #834. Dopuna REQ-SW-1335 i REQ-SW-1336. Na početnoj strani dosijea vojske (Pregled):
+    - Tabela „Naoružanje i manjak“ zadržava postojeću kolonu `Udio` (procenat trenutnih poena) i
+      dodatno prikazuje kolonu `Udio (sa nar.)` — procenat po kategoriji računat sa borbenim poenima
+      otvorenih (nepredatih) ugovora vojske.
+    - Ispod trake pokazatelja stoji pregled snage vidova: **KoV** (kopnene kategorije) i **RV i PVO**
+      (`pvo`, `helicopters`, `aircraft`) sa tačnim borbenim poenima, udjelima, vizuelnom trakom i
+      odnosom `KoV : RV i PVO` (uz vrijednosti sa naručenim kada postoje otvorene narudžbe).
+    - Server uz svaki ugovor isporučuje `unitPoints` izračunat iz karakteristika proizvoda po
+      postojećoj formuli `resolveWeaponUnitPoints`.
+

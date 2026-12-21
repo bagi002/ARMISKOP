@@ -14672,6 +14672,18 @@ StatePeopleDesk746 --> StatePeoplePanel
 StatePeoplePanel --> StatePeopleCitiesTable823
 StatePeopleDesk746 --> StateEducationDeskReport823
 StatePeopleDesk746 --> StateEducationCard250
+class StateTerritoryCard822 <<React>> {
+  +focused kadar, rijeke, jezera, imena gradova i legenda
+}
+StateTerritoryCard822 --> HeadquartersMap707
+class ArmyBranchBalanceBar834 <<React>> {
+  +KoV, RV i PVO poeni, udjeli i odnos (trenutno i sa naručenim)
+}
+ArmyBranchBalanceBar834 --> ArmyPageViewsUi834
+class ArmyPageViewsUi834 <<module>> {
+  +buildCategorySummary(army, incoming, incomingPoints)
+  +buildBranchBalance(categories)
+}
 
 ' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
 class StateDeskBar653 <<React>>
@@ -14902,6 +14914,7 @@ TenderCard --> MarketDeskUi638 : direktno otvara ugovor
 ArmyProcurementDetail --> ProcurementDetailHead
 
 class WorldDirectoryDesk639 <<React>> {
+  +className (is-states: uži pregled, tabela bez min-width)
   +lista
   +panel izabranog zapisa
   +restoreKey

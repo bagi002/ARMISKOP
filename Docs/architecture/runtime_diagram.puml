@@ -7114,7 +7114,7 @@ opt izgubljena veza ili osvježavanje nije uspjelo
   Home630 --> Player630 : zadržava zadnji prikaz i označava zastarjelo stanje
 end
 
-newpage Pregled i Teritorija izabrane države (#653, REQ-SW-1295)
+newpage Pregled i Teritorija izabrane države (#653, #822, REQ-SW-1295, REQ-SW-1338)
 actor "Igrač SP ili MP" as Player653
 participant "Stranica Države" as State653
 participant "Postojeći API" as Api653
@@ -7272,7 +7272,7 @@ participant "Pregled vojske" as Overview794
 participant "Inventar" as Inventory794
 participant "Dosije tipa ili postojeća radnja" as Action794
 Overview794 -> Overview794 : manjak - Rezerva - otvoreni ugovori = stvarno fali (REQ-SW-1335)
-Overview794 --> Player794 : pokazatelji, upozorenja, kategorije sa manjkom i sve jedinice (REQ-SW-1336)
+Overview794 --> Player794 : pokazatelji, odnos KoV : RV i PVO, kategorije sa udjelom i udjelom sa naručenim i sve jedinice (REQ-SW-1336, REQ-SW-1339)
 Player794 -> Overview794 : bira jedinicu ili kategoriju
 Overview794 -> Inventory794 : view=weapons, node ili cat
 Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike
@@ -7314,11 +7314,11 @@ Market638 --> Player638 : modeli po kompaniji i kategoriji, ciljna vojska
 Player638 -> Terms638 : nacrt za model ili tender za kategoriju
 Terms638 --> Market638 : odgovor kompanije ili ponude tendera
 
-newpage Registri Svijeta (#639, REQ-SW-1305)
+newpage Registri Svijeta (#639, REQ-SW-1305, #824, REQ-SW-1337)
 actor "Igrač ili posmatrač" as Player639
 participant "Registar Svijeta" as World639
 participant "Grad, država ili fakultet" as Dossier639
-Player639 -> World639 : bira opseg, filter ili red
+Player639 -> World639 : bira opseg, filter ili red (is-states bez horizontalnog skrola)
 World639 --> Player639 : sažetak i dostupna radnja
 alt detalj je dostupan po ulozi
   Player639 -> World639 : otvori zapis
