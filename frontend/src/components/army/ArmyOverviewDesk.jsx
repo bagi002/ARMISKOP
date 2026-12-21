@@ -1,4 +1,5 @@
 import ArmyAttentionCard from './ArmyAttentionCard';
+import ArmyBranchBalanceBar from './ArmyBranchBalanceBar';
 import ArmyCategoryLedger from './ArmyCategoryLedger';
 import ArmyProcurementSummaryCard from './ArmyProcurementSummaryCard';
 import ArmyReadinessCard from './ArmyReadinessCard';
@@ -8,10 +9,11 @@ import ArmyVitals from './ArmyVitals';
 
 // Pregled na Komandnom stolu (REQ-SW-1336): pokazatelji u jednoj traci, lijevo naoružanje sa manjkom i sve jedinice,
 // desno odluke pa spremnost, troškovi i nabavke. Stranica nema svoj skrol; pomjeraju se lista jedinica i desna kolona.
-function ArmyOverviewDesk({ army, simulation, commandCenter, armyContracts, categories, units, shortage, unitCount, onOpenView, onOpenUnit, onOpenCategory, isSaving, onModernize, onRetire, onRefill }) {
+function ArmyOverviewDesk({ army, simulation, commandCenter, armyContracts, categories, branchBalance, units, shortage, unitCount, onOpenView, onOpenUnit, onOpenCategory, isSaving, onModernize, onRetire, onRefill }) {
   return (
     <div className="ks-army-brief">
       <ArmyVitals desk army={army} commandCenter={commandCenter} categories={categories} onOpenView={onOpenView} />
+      <ArmyBranchBalanceBar balance={branchBalance} />
       <div className="ks-army-brief-grid">
         <div className="ks-army-brief-column">
           <ArmyCategoryLedger categories={categories} shortage={shortage} unitCount={unitCount} isSaving={isSaving} onOpenCategory={onOpenCategory} onRefill={onRefill} />

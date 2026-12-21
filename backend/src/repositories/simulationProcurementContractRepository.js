@@ -1,4 +1,5 @@
 import { all, run } from '../config/database.js';
+import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
 import { applyContractMoney, clearFundsPending, loadContractMoney } from './simulationProcurementMoneyRepository.js';
 
 // Ugovori, serije, rate i uplate (REQ-SW-164, REQ-SW-190).
@@ -12,9 +13,11 @@ function parseJson(value, fallback) {
 }
 
 function normalizeContractRow(row) {
+  const unitPoints = resolveWeaponUnitPoints({ attack: row.product_attack, defense: row.product_defense, health: row.product_health });
   return {
     id: Number(row.id), simulationId: Number(row.simulation_id), companyId: Number(row.company_id), companyName: row.company_name ?? null,
     productId: Number(row.product_id), productName: row.product_name ?? null, category: row.category ?? null,
+    unitPoints: Number.isFinite(unitPoints) ? unitPoints : null,
     negotiationId: Number(row.negotiation_id), stateId: Number(row.state_id), stateName: row.state_name ?? null,
     armyId: row.army_id === null ? null : Number(row.army_id), armyName: row.army_name ?? null, groupId: row.group_id === null ? null : Number(row.group_id),
     holdingDistribution: parseJson(row.holding_distribution, null), allocationPending: Number(row.allocation_pending ?? 0) === 1,
@@ -26,7 +29,7 @@ function normalizeContractRow(row) {
   };
 }
 
-const CONTRACT_SELECT = `SELECT k.*, c.name AS company_name, p.name AS product_name, p.category AS category, st.name AS state_name, a.name AS army_name
+const CONTRACT_SELECT = `SELECT k.*, c.name AS company_name, p.name AS product_name, p.category AS category, p.attack AS product_attack, p.defense AS product_defense, p.health AS product_health, st.name AS state_name, a.name AS army_name
   FROM simulation_procurement_contracts k
   INNER JOIN simulation_companies c ON c.id = k.company_id
   INNER JOIN simulation_company_products p ON p.id = k.product_id

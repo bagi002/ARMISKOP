@@ -7272,7 +7272,7 @@ participant "Pregled vojske" as Overview794
 participant "Inventar" as Inventory794
 participant "Dosije tipa ili postojeća radnja" as Action794
 Overview794 -> Overview794 : manjak - Rezerva - otvoreni ugovori = stvarno fali (REQ-SW-1335)
-Overview794 --> Player794 : pokazatelji, upozorenja, kategorije sa manjkom i sve jedinice (REQ-SW-1336)
+Overview794 --> Player794 : pokazatelji, odnos KoV : RV i PVO, kategorije sa udjelom i udjelom sa naručenim i sve jedinice (REQ-SW-1336, REQ-SW-1339)
 Player794 -> Overview794 : bira jedinicu ili kategoriju
 Overview794 -> Inventory794 : view=weapons, node ili cat
 Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike
