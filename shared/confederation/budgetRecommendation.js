@@ -5,6 +5,7 @@ import { CONFEDERATION_FUNDING, resolveFundingScales } from './confederationFund
 // i preporucuje raspodjelu republickog budzeta po kasama. Nema prihvatanja ni odbijanja, ni posljedica na odnos.
 const RECOMMENDATION_KEYS = Object.freeze(STATE_BUDGET_CATEGORIES.map((entry) => entry.key));
 const CUT_POTS = Object.freeze(['infrastructure', 'industry', 'education']);
+const MAX_RECOMMENDATION_NOTE = 280;
 
 const POT_NAMES = Object.freeze({
   military: 'vojska',
@@ -57,6 +58,31 @@ function resolveRecommendedShares(currentShares, factors, pots = []) {
   return roundToHundred(values) ?? base;
 }
 
+// Faktori za AI premijera republike kad igrac KF rucno zada ciljne procente po kasama (REQ-SW-1344, #851).
+function resolveTargetFactors(currentShares, targetShares) {
+  const current = completeShares(currentShares);
+  const target = completeShares(targetShares);
+  const factors = {};
+  RECOMMENDATION_KEYS.forEach((key) => {
+    const diff = target[key] - current[key];
+    if (diff > 0) factors[key] = round2(Math.min(2, 1 + diff / 40));
+    else if (diff < 0) factors[key] = round2(Math.max(0.4, 1 + diff / 60));
+    else factors[key] = 1;
+  });
+  return factors;
+}
+
+// Provjera i ciscenje kratke pismene smjernice KF republici (najvise 280 znakova, REQ-SW-1344).
+function normalizeRecommendationNote(input) {
+  if (input === undefined || input === null) return { note: '' };
+  if (typeof input !== 'string') return { error: 'Smjernica mora biti tekst.' };
+  const note = input.replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  if (note.length > MAX_RECOMMENDATION_NOTE) {
+    return { error: `Smjernica može imati najviše ${MAX_RECOMMENDATION_NOTE} znakova.` };
+  }
+  return { note };
+}
+
 // Redovi za prikaz: kasa, sada, preporuka, razlika.
 function buildRecommendationRows(currentShares, recommendedShares) {
   const current = completeShares(currentShares);
@@ -86,12 +112,14 @@ function describeRecommendedShares(currentShares, recommendedShares) {
 function describeBudgetRecommendation(payload) {
   const funding = payload.kfCuts?.contributionPercent === undefined ? '' : ` Clanice daju KF ${payload.kfCuts.contributionPercent}% punog doprinosa.`;
   const education = payload.educationNote ? ` Obrazovanje: ${payload.educationNote}.` : '';
+  const note = payload.note ? ` Smjernica KF: ${payload.note}.` : '';
   return `Preporuka KF ${payload.confederationName} republici ${payload.memberName} (republika daje ${payload.contributionPercent}% doprinosa).`
     + `${funding} ${describeKfCuts(payload.kfCuts)} ${describeRecommendedShares(payload.baselineShares ?? payload.currentShares, payload.recommendedShares)}`
-    + `${education} Vazi do poteza ${payload.validUntilTurn}; samo preporuka, bez obaveze.`;
+    + `${education}${note} Vazi do poteza ${payload.validUntilTurn}; samo preporuka, bez obaveze.`;
 }
 
 export {
-  CUT_POTS, POT_NAMES, RECOMMENDATION_KEYS, buildRecommendationRows, describeBudgetRecommendation, describeKfCuts,
-  describeRecommendedShares, resolveKfCuts, resolveRecommendedShares
+  CUT_POTS, MAX_RECOMMENDATION_NOTE, POT_NAMES, RECOMMENDATION_KEYS, buildRecommendationRows,
+  describeBudgetRecommendation, describeKfCuts, describeRecommendedShares, normalizeRecommendationNote,
+  resolveKfCuts, resolveRecommendedShares, resolveTargetFactors, roundToHundred
 };
