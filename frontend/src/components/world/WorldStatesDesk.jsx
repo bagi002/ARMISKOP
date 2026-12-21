@@ -26,7 +26,7 @@ function WorldStatesDesk({ states, visibleStates, query, params, setParams, deta
     : { label: isMember ? 'Samo pregled' : 'Diplomatski pregled' };
 
   return (
-    <WorldDirectoryDesk title={mine ? 'Moje države' : 'Države'} scope={mine ? 'Tvoje države u partiji' : 'Države i konfederacije u partiji'}
+    <WorldDirectoryDesk className="is-states" title={mine ? 'Moje države' : 'Države'} scope={mine ? 'Tvoje države u partiji' : 'Države i konfederacije u partiji'}
       actions={actions} restoreKey={params.get('entry')} toolbar={(
         <div className="ks-world-directory-filters">
           <input type="search" aria-label="Pretraga država" value={query} placeholder="Država ili konfederacija"

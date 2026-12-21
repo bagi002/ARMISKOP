@@ -21,7 +21,7 @@ function WorldDirectoryPreview({ title, subtitle, access, facts = [], children }
   );
 }
 
-function WorldDirectoryDesk({ title, scope, actions, toolbar, list, detail, restoreKey, footer, tour }) {
+function WorldDirectoryDesk({ title, scope, actions, toolbar, list, detail, restoreKey, footer, tour, className = '' }) {
   const scroller = useRef(null);
   useEffect(() => {
     if (!restoreKey) return;
@@ -29,7 +29,7 @@ function WorldDirectoryDesk({ title, scope, actions, toolbar, list, detail, rest
     restoreRegistryRow(row);
   }, [restoreKey]);
   return (
-    <div className="ks-world-directory" data-tour={tour}>
+    <div className={`ks-world-directory${className ? ` ${className}` : ''}`} data-tour={tour}>
       <header className="ks-plate ks-world-directory-head">
         <div>
           <h1>{title}</h1>

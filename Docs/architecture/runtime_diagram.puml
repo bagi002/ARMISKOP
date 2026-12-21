@@ -7314,11 +7314,11 @@ Market638 --> Player638 : modeli po kompaniji i kategoriji, ciljna vojska
 Player638 -> Terms638 : nacrt za model ili tender za kategoriju
 Terms638 --> Market638 : odgovor kompanije ili ponude tendera
 
-newpage Registri Svijeta (#639, REQ-SW-1305)
+newpage Registri Svijeta (#639, REQ-SW-1305, #824, REQ-SW-1337)
 actor "Igrač ili posmatrač" as Player639
 participant "Registar Svijeta" as World639
 participant "Grad, država ili fakultet" as Dossier639
-Player639 -> World639 : bira opseg, filter ili red
+Player639 -> World639 : bira opseg, filter ili red (is-states bez horizontalnog skrola)
 World639 --> Player639 : sažetak i dostupna radnja
 alt detalj je dostupan po ulozi
   Player639 -> World639 : otvori zapis
