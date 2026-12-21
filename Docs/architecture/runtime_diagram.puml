@@ -6842,6 +6842,7 @@ FogApi544 --> Player544 : mapa bez skrivene gerile; matična država vidi svoju 
 newpage Napad na uočenu gerilsku jedinicu (#545, REQ-SW-1170..1173)
 actor "Igrač" as Player545
 participant "Mapa (mapContextMenuUi)" as Menu545
+note over Menu545 : resolveMenuStateIds uključuje i članice konfederacije (#843, REQ-SW-1341)
 participant "orderTargetResolver" as Order545
 participant "guerrillaAttackTargetResolver" as Target545
 participant "guerrillaAttackPolicy (shared)" as Policy545

@@ -14106,6 +14106,7 @@ class MapAirSelectionUi1000 <<UI module>> {
 }
 class MapContextMenuUi1001 <<UI module>> {
   +buildContextMenuItems({ target, ownStateIds, airborneOnly, hasAir })
+  +resolveMenuStateIds({ states, ownStateIds, commandable }) ' uključuje članice konfederacije (#843, REQ-SW-1341)
 }
 class UseMapUnits1000 <<React hook>> {
   +isAirOnly
