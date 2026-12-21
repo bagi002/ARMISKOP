@@ -19394,3 +19394,16 @@
     - Server uz svaki ugovor isporučuje `unitPoints` izračunat iz karakteristika proizvoda po
       postojećoj formuli `resolveWeaponUnitPoints`.
 
+- id: REQ-SW-1340
+  name: Detaljnije vektorske ilustracije naoružanja u Nabavci
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #829. Dopuna REQ-SW-256 i REQ-SW-1332. Svih 7 kategorija × 3 varijante silueta naoružanja
+    (ukupno 21 profil) dobijaju slojevitiji tehnički prikaz unutar istog okvira `viewBox="0 0 120 60"`:
+    sjenka na tlu, tamniji donji dijelovi, svijetle gornje ivice, zatamnjena stakla kabina i optika,
+    linije panela, detalji gusjenica/točkova, cijevi sa kočnicom/evakuatorom, bojeve glave i rotori.
+    Sve boje ostaju izvedene iz tokena igre (`currentColor` i `--ui-*`, bez tvrdo upisanih boja) i
+    rade u obje palete (Standardna i Roza). Male ikonice u čipovima skrivaju najsitnije linije i sjenku
+    radi čitljivosti. Determinizam po `id` artikla i postojeće animacije ostaju očuvani.
+
