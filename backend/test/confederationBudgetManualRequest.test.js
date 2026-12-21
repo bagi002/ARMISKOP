@@ -122,3 +122,42 @@ test('zadati udjeli budzeta, smjernica i stvarno ulaganje po kasama (REQ-SW-1344
   assert.equal(republicView.recommendation.customShares, true);
   assert.equal(republicView.recommendation.note, 'Pojačati pruge i fabrike.');
 });
+
+test('slanje istovjetne preporuke svim spremnim republikama preskace blokirane (#856)', async () => {
+  const { id, states } = await createSimulationFromTemplate({
+    mapTemplateId: 'balkan-1950', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 }
+  });
+  const byName = (name) => states.find((state) => state.name === name).id;
+  const federation = byName('FNR Jugoslavija');
+  const first = byName('NR Crna Gora');
+  const second = byName('NR Makedonija');
+  const highContribution = byName('NR Slovenija');
+  await run('UPDATE simulation_confederation_members SET contribution_percent = 50 WHERE simulation_id = ? AND member_state_id IN (?, ?);', [id, first, second]);
+  await run('UPDATE simulation_confederation_members SET contribution_percent = 90 WHERE simulation_id = ? AND member_state_id = ?;', [id, highContribution]);
+  await run('UPDATE simulation_confederation_members SET contribution_percent = 90 WHERE simulation_id = ? AND member_state_id NOT IN (?, ?, ?);', [id, first, second, highContribution]);
+  const base = { military: 35, education: 15, industry: 20, infrastructure: 15, foreign: 15 };
+  for (const stateId of [first, second, highContribution]) await saveBudgetShares(stateId, base);
+
+  await sendManualBudgetRequestRecord(id, federation, { memberStateId: first, pots: ['infrastructure'] });
+  const sharedShares = { military: 20, education: 20, industry: 25, infrastructure: 25, foreign: 10 };
+  const bulk = await sendManualBudgetRequestRecord(id, federation, {
+    sendToAll: true,
+    pots: ['infrastructure', 'industry'],
+    targetShares: sharedShares,
+    note: 'Zajednički plan za sve republike.'
+  });
+  assert.equal(bulk.sentCount, 1);
+  assert.ok(bulk.skippedCount >= 2);
+  assert.ok(bulk.skipped.some((entry) => entry.stateId === first));
+  assert.ok(bulk.skipped.some((entry) => entry.stateId === highContribution));
+  assert.match(bulk.message, /NR Makedonija/);
+  const secondLatest = bulk.members.find((entry) => entry.stateId === second).latest;
+  assert.equal(secondLatest.customShares, true);
+  assert.equal(secondLatest.note, 'Zajednički plan za sve republike.');
+  assert.equal(secondLatest.rows.find((entry) => entry.key === 'industry').recommended, 25);
+
+  await assert.rejects(
+    sendManualBudgetRequestRecord(id, federation, { sendToAll: true, pots: ['infrastructure'] }),
+    /Nijedna republika/
+  );
+});

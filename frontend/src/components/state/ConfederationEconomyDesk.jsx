@@ -28,7 +28,7 @@ function ConfederationEconomyDesk({ simulationId, stateId, record, onChanged, re
 
   const renderPanel = (key) => {
     if (key === 'rules') return <ConfederationRulesCard simulationId={simulationId} stateId={stateId} selectedMemberId={memberId} />;
-    if (key === 'recommendations') return <ConfederationBudgetRequestsCard simulationId={simulationId} stateId={stateId} selectedMemberId={memberId} />;
+    if (key === 'recommendations') return <ConfederationBudgetRequestsCard desk simulationId={simulationId} stateId={stateId} selectedMemberId={memberId} />;
     return <ConfederationContributionsCard desk simulationId={simulationId} stateId={stateId} members={members}
       contributionsTotal={record.confederationContributionsTotal ?? 0} selectedMemberId={memberId} onChanged={onChanged} />;
   };
@@ -51,7 +51,8 @@ function ConfederationEconomyDesk({ simulationId, stateId, record, onChanged, re
       </div>
       {refreshError ? <ErrorState compact title="Prikazani su posljednji dostupni podaci" message={refreshError}
         onRetry={onChanged} isRetrying={isLoading} /> : null}
-      <GameTabPanels tabs={TABS} groupId={groupId} activeKey={active} renderPanel={renderPanel} className="ks-kf-finance-panel ks-plate ks-scroll" />
+      <GameTabPanels tabs={TABS} groupId={groupId} activeKey={active} renderPanel={renderPanel}
+        className={`ks-kf-finance-panel ks-plate ${active === 'recommendations' ? 'is-rec-desk' : 'ks-scroll'}`} />
     </div>
   );
 }

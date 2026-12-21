@@ -18,10 +18,26 @@ async function sendConfederationBudgetRequest(simulationId, stateId, memberState
   });
 }
 
+async function sendConfederationBudgetRequestToAll(simulationId, stateId, pots, { targetShares = null, note = '' } = {}) {
+  const body = { sendToAll: true, pots };
+  if (targetShares) body.targetShares = targetShares;
+  if (typeof note === 'string' && note.trim()) body.note = note.trim();
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/confederation-budget-requests`, {
+    method: 'POST',
+    body,
+    fallbackMessage: 'Budžetske preporuke nisu poslate republikama.'
+  });
+}
+
 async function fetchMemberBudgetRecommendation(simulationId, stateId) {
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/confederation-budget-recommendation`, {
     fallbackMessage: 'Preporuka KF za budžet nije dostupna.'
   });
 }
 
-export { fetchConfederationBudgetRequests, fetchMemberBudgetRecommendation, sendConfederationBudgetRequest };
+export {
+  fetchConfederationBudgetRequests,
+  fetchMemberBudgetRecommendation,
+  sendConfederationBudgetRequest,
+  sendConfederationBudgetRequestToAll
+};
