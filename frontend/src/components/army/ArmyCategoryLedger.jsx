@@ -23,7 +23,16 @@ const columns = [
   { key: 'incoming', label: 'Naručeno', title: 'Komadi iz otvorenih ugovora koji još nisu stigli', numeric: true, sortable: true, render: ({ incoming }) => (incoming > 0 ? `+${formatRoundedNumber(incoming)}` : dash) },
   { key: 'toBuy', label: 'Stvarno fali', title: 'Manjak poslije Rezerve i naručenog', numeric: true, sortable: true, className: 'ks-army-real', render: (row) => <RealShortage missing={row.missing} toBuy={row.toBuy} /> },
   { key: 'points', label: 'Poeni', numeric: true, sortable: true, render: ({ points }) => (points > 0 ? formatRoundedNumber(points) : dash) },
-  { key: 'share', label: 'Udio', title: 'Udio u poenima vojske', numeric: true, sortable: true, render: ({ share }) => (share > 0 ? `${formatRoundedNumber(share)}%` : dash) },
+  { key: 'share', label: 'Udio', title: 'Udio u trenutnim poenima vojske', numeric: true, sortable: true, render: ({ share }) => (share > 0 ? `${formatRoundedNumber(share)}%` : dash) },
+  {
+    key: 'plannedShare', label: 'Udio (sa nar.)', title: 'Udio kategorije u ukupnim poenima računato sa naručenim naoružanjem',
+    numeric: true, sortable: true,
+    render: ({ plannedShare, plannedPoints, incomingPoints }) => (plannedShare > 0
+      ? <span title={incomingPoints > 0 ? `Poeni sa naručenim: ${formatRoundedNumber(plannedPoints)} BP` : undefined}>
+          {formatRoundedNumber(plannedShare)}%
+        </span>
+      : dash)
+  },
   { key: 'typeCount', label: 'Tipova', numeric: true, sortable: true, render: ({ typeCount }) => count(typeCount) }
 ];
 
@@ -62,7 +71,11 @@ function ArmyCategoryLedger({ categories, shortage, unitCount, isSaving, onOpenC
             <td>{total.incoming > 0 ? `+${formatRoundedNumber(total.incoming)}` : dash}</td>
             <td className="ks-army-real"><RealShortage missing={total.missing} toBuy={total.toBuy} /></td>
             <td>{count(total.points)}</td>
-            <td colSpan="2" />
+            <td>{total.points > 0 ? '100%' : dash}</td>
+            <td title={total.incomingPoints > 0 ? `Ukupno sa naručenim: ${formatRoundedNumber(total.plannedPoints)} BP` : undefined}>
+              {total.plannedPoints > 0 ? '100%' : dash}
+            </td>
+            <td />
           </tr>
         )} />
       {riflesShort ? (

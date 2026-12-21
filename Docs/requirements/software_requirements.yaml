@@ -19379,3 +19379,18 @@
     jezera, romb za glavni grad, čitljiva imena gradova sa tamnim obrisom i kratka legenda ispod karte
     (glavni grad, grad, okupirano kad postoji). Stari prikaz izvan Komandnog stola ostaje nepromijenjen.
 
+- id: REQ-SW-1339
+  name: Udio kategorija sa naručenim i odnos snage KoV i RV i PVO
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #834. Dopuna REQ-SW-1335 i REQ-SW-1336. Na početnoj strani dosijea vojske (Pregled):
+    - Tabela „Naoružanje i manjak“ zadržava postojeću kolonu `Udio` (procenat trenutnih poena) i
+      dodatno prikazuje kolonu `Udio (sa nar.)` — procenat po kategoriji računat sa borbenim poenima
+      otvorenih (nepredatih) ugovora vojske.
+    - Ispod trake pokazatelja stoji pregled snage vidova: **KoV** (kopnene kategorije) i **RV i PVO**
+      (`pvo`, `helicopters`, `aircraft`) sa tačnim borbenim poenima, udjelima, vizuelnom trakom i
+      odnosom `KoV : RV i PVO` (uz vrijednosti sa naručenim kada postoje otvorene narudžbe).
+    - Server uz svaki ugovor isporučuje `unitPoints` izračunat iz karakteristika proizvoda po
+      postojećoj formuli `resolveWeaponUnitPoints`.
+

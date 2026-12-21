@@ -70,6 +70,36 @@
 .ks-army-none { color: var(--ks-tih); }
 .ks-army-finding.is-short { color: var(--ks-los); font-weight: 600; }
 
+/* Odnos snage KoV i RV i PVO (REQ-SW-1339, #834). */
+.ks-army-branch-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 14px;
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-army-branch-side { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.ks-army-branch-side.is-right { justify-content: flex-end; }
+.ks-army-branch-label { display: inline-flex; align-items: center; gap: 6px; color: var(--ks-tih); font-size: 14px; font-weight: 600; }
+.ks-army-branch-label i { width: 9px; height: 9px; border-radius: 2px; background: var(--ks-dobar); }
+.ks-army-branch-label i.is-air { background: var(--ks-fokus); }
+.ks-army-branch-side strong { font: 700 20px/1.1 var(--ks-naslovi); color: var(--ks-tekst); }
+.ks-army-branch-side small { color: var(--ks-tih); font-size: 13px; }
+.ks-army-branch-next { font-style: normal; font-size: 13px; color: var(--ks-paznja); }
+.ks-army-branch-center { display: grid; gap: 3px; min-width: 0; }
+.ks-army-branch-meter { display: flex; height: 8px; overflow: hidden; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-plocha); }
+.ks-army-branch-meter .is-ground { background: var(--ks-dobar); }
+.ks-army-branch-meter .is-air { background: var(--ks-fokus); }
+.ks-army-branch-meter .is-empty { width: 100%; background: var(--ks-linija); }
+.ks-army-branch-ratio { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 8px; font-size: 13px; color: var(--ks-tih); }
+.ks-army-branch-ratio strong { font: 700 17px/1.05 var(--ks-naslovi); color: var(--ks-tekst); }
+.ks-army-branch-ratio small b { color: var(--ks-paznja); }
+
 /* Pregled: jedinice, spremnost i troškovi (REQ-SW-1336). */
 .ks-army-brief .army-card-head { min-height: 0; }
 .ks-army-brief .ks-army-units { display: flex; flex: 1 1 11rem; flex-direction: column; gap: 6px; min-height: 11rem; }
@@ -93,6 +123,8 @@
   .ks-army-brief { height: auto; }
   .ks-army-brief-grid { grid-template: none / minmax(0, 1fr); }
   .ks-army-brief .army-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ks-army-branch-bar { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .ks-army-branch-side.is-right { justify-content: flex-start; }
   .ks-army-brief .ks-army-units { max-height: 24rem; }
 }
 @media (max-height: 800px) {
