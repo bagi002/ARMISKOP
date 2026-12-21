@@ -19300,3 +19300,25 @@
     izgleda isto, a dvije artiljerije ili dva aviona ne moraju biti ista slika. Prekidač
     kategorije bez artikla zadržava osnovnu siluetu.
 
+- id: REQ-SW-1333
+  name: Refaktorisanje kartice Narod na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #823. Dopuna REQ-SW-1311. Na Komandnom stolu kartica Država → Narod uklanja duplirane
+    kartice pokazatelja i pruža jasniji i korisniji radni pregled:
+    - Gornja traka od četiri pokazatelja dodaje mini grafikon trenda (sparkline), boju i znak
+      smjera promjene te oznaku upozorenja kada su nezaposlenost, indeks znanja ili BDP u rizičnoj zoni.
+    - Ploča Stanovništvo prikazuje traku zaposlenosti sa jasnim procentom, simetričnu 2×2 mrežu
+      ključnih činjenica (zaposleni, bez posla, slobodna mjesta, BDP po stanovniku), glavni grad
+      u zaglavlju, uređen nacionalni sastav i novu sortabilnu tabelu gradova po stanovništvu,
+      promjeni broja stanovnika, nezaposlenosti i univerzitetima (sa direktnim linkom na grad
+      uz povratak na Narod i brzim izborom grada za univerzitet).
+    - Ploča Obrazovanje u stalnom zaglavlju uz rizik odliva prikazuje obogaćeni izbor grada
+      (broj univerziteta i stanovnika) i glavnu radnju Otvori univerzitet. U izvještaju prikazuje
+      dijagnostiku oba praga odliva (BDP 75% i znanje 50%), 2×2 sažetak univerziteta i inženjera,
+      vještine inženjera sa udjelom, čistiji indeks znanja bez dupliranih pločica (pravilo bodova
+      u sklopivom detalju) i istoriju priliva/odliva inženjera sa legendom, rasponom poteza i zbirovima.
+    - Stari prikaz izvan Komandnog stola, stari URL-ovi people/education i sva prava konfederacije
+      ostaju nepromijenjeni.
+
