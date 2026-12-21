@@ -8,6 +8,7 @@ import { findSimulationTurnNumber } from '../../repositories/simulationCityRepos
 import { loadBudgetShares } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { notFoundError, validationError } from '../warErrors.js';
 import { loadUniversityStats, resolveMemberEducation } from './budgetRequestPayloadService.js';
+import { loadExpenseSinceTurn, loadMemberActualSpending } from './budgetRequestSpendingService.js';
 
 // Pregled budzetskih preporuka KF (REQ-SW-874, REQ-SW-878, REQ-SW-880, Issue #345/#351): za panel KF po republici
 // preporucene kase, preporuka za obrazovanje, raspodjela, posljednja preporuka i da li je republika slijedi;
@@ -40,6 +41,8 @@ function summarizeRequest(request) {
     confederationName: payload.confederationName ?? null,
     contributionPercent: payload.contributionPercent ?? null,
     educationNote: payload.educationNote ?? null,
+    note: payload.note ?? null,
+    customShares: Boolean(payload.customShares),
     validUntilTurn: payload.validUntilTurn ?? null,
     checkTurn: payload.checkTurn ?? null,
     manual: Boolean(payload.manual),
@@ -56,7 +59,7 @@ function resolveBlockedReason(own, memberDelegated, turnNumber) {
   return null;
 }
 
-async function describeMember(member, { confederationId, requests, universityStats, turnNumber }) {
+async function describeMember(member, { confederationId, requests, universityStats, turnNumber, expenseSinceTurn }) {
   const own = requests.filter((entry) => entry.stateId === member.stateId);
   const memberDelegated = resolveMemberDelegated(member.contributionPercent);
   const education = resolveMemberEducation(member, confederationId, universityStats);
@@ -66,9 +69,17 @@ async function describeMember(member, { confederationId, requests, universitySta
     contributionPercent: member.contributionPercent,
     memberDelegated,
     universityControl: member.universityControl,
+    rules: {
+      unAllowed: Boolean(member.unAllowed),
+      armyAllowed: Boolean(member.armyAllowed),
+      armyLimit: member.armyLimit ?? null,
+      universityControl: member.universityControl,
+      foreignAutonomy: member.foreignAutonomy
+    },
     education,
     recommendedPots: recommendRequestPots(education),
     shares: await loadBudgetShares(member.stateId),
+    spending: await loadMemberActualSpending(member.stateId, turnNumber, expenseSinceTurn),
     blockedReason: resolveBlockedReason(own, memberDelegated, turnNumber),
     latest: own.length ? summarizeRequest(own[own.length - 1]) : null
   };
@@ -78,7 +89,13 @@ async function getConfederationBudgetRequestsRecord(simulationIdValue, stateIdVa
   const { simulationId, confederation } = await loadConfederation(simulationIdValue, stateIdValue);
   const turnNumber = await findSimulationTurnNumber(simulationId);
   const requests = await listConfederationBudgetRequests(simulationId, confederation.id);
-  const context = { confederationId: confederation.id, requests, universityStats: await loadUniversityStats(simulationId), turnNumber };
+  const context = {
+    confederationId: confederation.id,
+    requests,
+    universityStats: await loadUniversityStats(simulationId),
+    turnNumber,
+    expenseSinceTurn: await loadExpenseSinceTurn(simulationId)
+  };
   const members = [];
   for (const member of await listConfederationRules(simulationId, confederation.id)) members.push(await describeMember(member, context));
   return {

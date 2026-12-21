@@ -12,8 +12,9 @@ const { createSimulationFromTemplate } = await import('../src/services/maps/temp
 const { saveMemberStance } = await import('../src/repositories/confederation/confederationRulesRepository.js');
 const { saveBudgetShares, loadBudgetShares } = await import('../src/repositories/simulationStateBudgetPotRepository.js');
 const { sendManualBudgetRequestRecord } = await import('../src/services/confederation/budgetRequestManualService.js');
-const { getConfederationBudgetRequestsRecord } = await import('../src/services/confederation/budgetRequestRecordService.js');
+const { getConfederationBudgetRequestsRecord, getMemberBudgetRecommendationRecord } = await import('../src/services/confederation/budgetRequestRecordService.js');
 const { checkBudgetRequestCompliance } = await import('../src/services/confederation/budgetRequestComplianceService.js');
+const { recordStateExpense } = await import('../src/repositories/simulationStateExpenseRepository.js');
 
 await initializeDatabase();
 
@@ -69,4 +70,55 @@ test('igrac KF rucno salje preporuku; provjera samo biljezi da li republika slij
   const after = await getConfederationBudgetRequestsRecord(id, federation);
   assert.equal(after.members.find((member) => member.stateId === lazy).latest.compliance.result, 'unfulfilled');
   assert.deepEqual(await loadBudgetShares(lazy), { ...base, infrastructure: 14, military: 36 }, 'provjera ne mijenja budzet republike');
+});
+
+test('zadati udjeli budzeta, smjernica i stvarno ulaganje po kasama (REQ-SW-1344, #851)', async () => {
+  const { id, states } = await createSimulationFromTemplate({
+    mapTemplateId: 'balkan-1950', mode: 'single_player', players: [{ name: 'Ana' }], stateControl: { s0: 0 }
+  });
+  const byName = (name) => states.find((state) => state.name === name).id;
+  const federation = byName('FNR Jugoslavija');
+  const member = byName('NR Slovenija');
+  await run('UPDATE simulation_confederation_members SET contribution_percent = 50 WHERE simulation_id = ? AND member_state_id = ?;', [id, member]);
+  await saveBudgetShares(member, { military: 35, education: 15, industry: 20, infrastructure: 15, foreign: 15 });
+  await recordStateExpense(member, 'infrastructure_investment', 500);
+  await recordStateExpense(member, 'factory_investment', 300);
+  await recordStateExpense(member, 'army_upkeep', 200);
+
+  const before = await getConfederationBudgetRequestsRecord(id, federation);
+  const row = before.members.find((entry) => entry.stateId === member);
+  assert.equal(row.spending.total, 1000);
+  assert.equal(row.spending.byPot.infrastructure, 500);
+  assert.equal(row.spending.byPot.industry, 300);
+  assert.equal(row.spending.byPot.military, 200);
+  assert.deepEqual([row.spending.shares.infrastructure, row.spending.shares.industry, row.spending.shares.military], [50, 30, 20]);
+  assert.ok(row.rules && typeof row.rules.universityControl === 'string');
+
+  await assert.rejects(
+    sendManualBudgetRequestRecord(id, federation, {
+      memberStateId: member, pots: ['infrastructure'],
+      targetShares: { military: 30, education: 20, industry: 20, infrastructure: 20, foreign: 20 }
+    }),
+    /Zbir procenata mora biti 100/
+  );
+  await assert.rejects(
+    sendManualBudgetRequestRecord(id, federation, {
+      memberStateId: member, pots: ['infrastructure'], note: 'x'.repeat(281)
+    }),
+    /najvi[sš]e 280/
+  );
+
+  const targetShares = { military: 15, education: 20, industry: 25, infrastructure: 30, foreign: 10 };
+  const sent = await sendManualBudgetRequestRecord(id, federation, {
+    memberStateId: member, pots: ['infrastructure', 'industry', 'education'],
+    targetShares, note: 'Pojačati pruge i fabrike.'
+  });
+  const latest = sent.members.find((entry) => entry.stateId === member).latest;
+  assert.equal(latest.customShares, true);
+  assert.equal(latest.note, 'Pojačati pruge i fabrike.');
+  assert.equal(latest.rows.find((entry) => entry.key === 'infrastructure').recommended, 30);
+
+  const republicView = await getMemberBudgetRecommendationRecord(id, member);
+  assert.equal(republicView.recommendation.customShares, true);
+  assert.equal(republicView.recommendation.note, 'Pojačati pruge i fabrike.');
 });

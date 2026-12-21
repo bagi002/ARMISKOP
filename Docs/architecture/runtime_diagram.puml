@@ -7441,4 +7441,23 @@ else cilj nije dostupan
   Tutorial1310 --> Player1310 : zamjenski tekst i komande obilaska
 end
 
+newpage Zadati udjeli budžeta, smjernice i stvarno ulaganje republika (#851, REQ-SW-1344)
+actor "Igrač KF" as Player1344
+participant "ConfederationBudgetRequestsCard / MemberPanel" as Panel1344
+participant "budgetRequestRecordService" as Record1344
+participant "budgetRequestSpendingService" as Spending1344
+participant "budgetRequestManualService" as Manual1344
+participant "budgetRequestPayloadService" as Payload1344
+Player1344 -> Panel1344 : otvori Ekonomija → Konfederacija → Budžetske preporuke
+Panel1344 -> Record1344 : GET /states/:kfId/confederation-budget-requests
+Record1344 -> Spending1344 : loadMemberActualSpending (zadnja 4 poteza, 5 kasa)
+Spending1344 --> Record1344 : byPot, shares, total, balances
+Record1344 --> Panel1344 : članice (rules, shares, spending, latest) + istorija
+Player1344 -> Panel1344 : izabere republiku, kase, unese targetShares (zbir 100%) i note
+Panel1344 -> Manual1344 : POST {memberStateId, pots, targetShares, note}
+Manual1344 -> Manual1344 : validateBudgetShares + normalizeRecommendationNote
+Manual1344 -> Payload1344 : buildMemberBudgetRequest (customShares, resolveTargetFactors, note)
+Payload1344 --> Manual1344 : payload sa recommendedShares i note
+Manual1344 --> Panel1344 : ažurirani pregled i istorija
+
 @enduml

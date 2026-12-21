@@ -7,10 +7,13 @@ async function fetchConfederationBudgetRequests(simulationId, stateId) {
   });
 }
 
-async function sendConfederationBudgetRequest(simulationId, stateId, memberStateId, pots) {
+async function sendConfederationBudgetRequest(simulationId, stateId, memberStateId, pots, { targetShares = null, note = '' } = {}) {
+  const body = { memberStateId, pots };
+  if (targetShares) body.targetShares = targetShares;
+  if (typeof note === 'string' && note.trim()) body.note = note.trim();
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/confederation-budget-requests`, {
     method: 'POST',
-    body: { memberStateId, pots },
+    body,
     fallbackMessage: 'Budžetska preporuka nije poslata.'
   });
 }

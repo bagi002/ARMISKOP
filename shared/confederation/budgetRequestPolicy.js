@@ -1,4 +1,7 @@
-import { describeBudgetRecommendation, resolveKfCuts, resolveRecommendedShares } from './budgetRecommendation.js';
+import { completeShares } from '../economy/stateBudgetPolicy.js';
+import {
+  describeBudgetRecommendation, normalizeRecommendationNote, resolveKfCuts, resolveRecommendedShares, resolveTargetFactors
+} from './budgetRecommendation.js';
 import { DEFAULT_REQUEST_POTS, recommendRequestPots } from './budgetRequestPots.js';
 
 // Budzetske preporuke KF republikama (REQ-SW-856, REQ-SW-879, Issue #337/#351; kase i obrazovanje REQ-SW-873/875, #345).
@@ -39,19 +42,29 @@ function describeFactors(factors) {
 // Payload preporuke ili null kada republika daje skoro sve (nema sta da preuzme).
 // pots: rucni izbor KF; bez njega infrastruktura i fabrike, plus obrazovanje kada ga preporuka trazi.
 // funding: doprinos clanica KF (REQ-SW-855) za iznos smanjenja ulaganja KF; currentShares: raspodjela republike.
+// targetShares/note: opcionalno rucno zadati procenti (zbir 100) i smjernica KF (REQ-SW-1344, #851).
 function buildBudgetRequest({
   confederationId, confederationName, memberId, memberName, contributionPercent, turnNumber, cycleTurns, pots = null, education = null,
-  funding = null, currentShares = null
+  funding = null, currentShares = null, targetShares = null, note = ''
 }) {
   const memberDelegated = resolveMemberDelegated(contributionPercent);
   if (memberDelegated < BUDGET_REQUEST.minMemberDelegated) return null;
   const chosen = pots ?? recommendRequestPots(education);
-  const factors = resolveMemberFactors(memberDelegated, chosen, education?.boost ?? 0);
+  const customShares = Boolean(targetShares);
+  const factors = customShares
+    ? resolveTargetFactors(currentShares, targetShares)
+    : resolveMemberFactors(memberDelegated, chosen, education?.boost ?? 0);
+  const recommendedShares = customShares
+    ? completeShares(targetShares)
+    : resolveRecommendedShares(currentShares, factors, chosen);
+  const cleanNote = normalizeRecommendationNote(note).note ?? '';
   return {
     confederationId: Number(confederationId), confederationName, memberId: Number(memberId), memberName,
     contributionPercent: Number(contributionPercent), memberDelegated, pots: chosen, factors,
     kfCuts: resolveKfCuts(funding ?? { delegated: memberDelegated }),
-    recommendedShares: resolveRecommendedShares(currentShares, factors, chosen),
+    recommendedShares,
+    ...(customShares ? { customShares: true } : {}),
+    ...(cleanNote ? { note: cleanNote } : {}),
     ...(education?.note && chosen.includes('education') ? { educationNote: education.note } : {}),
     validUntilTurn: Number(turnNumber) + Math.max(1, Number(cycleTurns) || 1) * BUDGET_REQUEST.validCycles
   };

@@ -19444,3 +19444,19 @@
     `RELATION_DELTAS.rightsDemandAccepted = +3`, `rightsDemandRejected = -6`), uz kratku bilješku za
     **„Kontra“** kada je dostupna. Obavještenja koja se samo čitaju zadržavaju dosadašnji prikaz.
 
+- id: REQ-SW-1344
+  name: Zadati udjeli budžeta, smjernice i pregled stvarnog ulaganja republika u KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #851. Dopuna REQ-SW-874, REQ-SW-878, REQ-SW-879 i REQ-SW-880. Na kartici
+    „Budžetske preporuke“ Ekonomije konfederacije (`/simulations/:id/states/:kfId?tab=economy&view=confederation&kfEconomy=recommendations`),
+    igrač koji vodi KF pored izbora civilnih kasa (`infrastructure`, `industry`, `education`) može:
+    (1) zadati očekivanu raspodjelu budžeta po svih 5 kasa (`targetShares`, cijeli procenti 0–100 sa zbirom 100),
+    (2) upisati kratku pismenu smjernicu/napomenu republici (`note`, najviše 280 znakova),
+    (3) pregledati koje resore republika trenutno vodi (`universityControl`, `foreignAutonomy`, `armyAllowed`, `armyLimit`, `unAllowed`) uz prečicu do kartice „Pravila republika“, i
+    (4) vidjeti stvarno ulaganje republike po svakoj od 5 kasa u posljednja 4 poteza (iznos EUR, udio u ukupnoj potrošnji i trenutno stanje kase) uporedo sa važećim procentima i očekivanjem KF.
+    Backend validira `targetShares` i `note`, bilježi ih u payload preporuke (`customShares: true`, `note`), prilagođava AI faktore republike prema razlici između zadanog i trenutnog procenta i prikazuje smjernicu i u istoriji KF i na kartici „Preporuka KF“ na Ekonomiji republike.
+    Preporuka ostaje informativna (bez prihvatanja/odbijanja i bez kazni na odnos).
+
+

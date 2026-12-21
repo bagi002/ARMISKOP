@@ -51,7 +51,11 @@ function ConfederationBudgetRecommendationCard({ simulationId, stateId }) {
           ? cuts.map((cut) => <Chip key={cut.key} tone="gold">{cut.label}</Chip>)
           : <span className="ui-muted">ne smanjuje</span>}
         {cuts.length ? <span className="ui-muted">vojsku zadržava</span> : null}
+        {recommendation.customShares ? <Chip tone="blue">Zadato ručno</Chip> : null}
       </div>
+      {recommendation.note ? (
+        <p className="budget-recommendation-note"><strong>Smjernica KF:</strong> {recommendation.note}</p>
+      ) : null}
       <DataTable
         className="state-econ-table budget-recommendation-table"
         label="Preporučena raspodjela budžeta republike"

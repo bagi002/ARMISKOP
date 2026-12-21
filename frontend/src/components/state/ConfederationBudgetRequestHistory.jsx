@@ -7,13 +7,23 @@ const HISTORY_COLUMNS = [
   {
     key: 'pots',
     label: 'Kase',
-    render: (request) => <span>{describePots(request.pots)}{request.manual ? ' · ručno' : ''}</span>
+    render: (request) => (
+      <span>
+        {describePots(request.pots)}
+        {request.customShares ? ' · zadato' : request.manual ? ' · ručno' : ''}
+      </span>
+    )
   },
   {
     key: 'changes',
     label: 'Preporučena raspodjela',
     cellClassName: () => 'ui-muted',
-    render: (request) => (request.rows?.length ? describeRecommendationChanges(request.rows) : 'stari zahtjev')
+    render: (request) => (
+      <span className="ks-kf-history-detail">
+        <span>{request.rows?.length ? describeRecommendationChanges(request.rows) : 'stari zahtjev'}</span>
+        {request.note ? <small>{request.note}</small> : null}
+      </span>
+    )
   },
   {
     key: 'compliance',

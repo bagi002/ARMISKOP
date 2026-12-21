@@ -4368,4 +4368,13 @@ PauseDesk1310 --> PauseSupport636 : postojeći obrazac
 TutorialDesk1310 --> TutorialAnchors683 : kontrola na aktivnom prikazu
 TutorialDesk1310 --> TutorialHost682 : korak, zamjena, status
 
+' REQ-SW-1344: zadati udjeli budzeta, smjernice KF i stvarno ulaganje republika (#851)
+component "budgetRequestSpendingService\n(backend: stvarna potrošnja 5 kasa, zadnja 4 poteza, stanja kasa)" as Spending1344
+component "ConfederationBudgetMemberPanel\n(frontend: resori, tabela 5 kasa, nacrt očekivanja i smjernica)" as MemberPanel1344
+Manual874 --> Spending1344 : loadMemberActualSpending / loadExpenseSinceTurn
+Spending1344 --> DB : simulation_state_turn_expenses / simulation_state_budget_pots
+Card878 --> MemberPanel1344 : izbor republike, targetShares, note
+MemberPanel1344 --> Manual874 : POST {memberStateId, pots, targetShares, note}
+Recommendation879 --> Recommendation879 : resolveTargetFactors / normalizeRecommendationNote
+
 @enduml

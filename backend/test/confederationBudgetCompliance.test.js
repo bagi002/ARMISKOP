@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BUDGET_COMPLIANCE_RESULT, buildBudgetRequest, buildRecommendationRows, describeBudgetRequest, evaluateBudgetCompliance,
-  normalizeRequestPots, recommendEducation, resolveKfCuts, resolveRecommendedShares
+  BUDGET_COMPLIANCE_RESULT, MAX_RECOMMENDATION_NOTE, buildBudgetRequest, buildRecommendationRows,
+  describeBudgetRequest, evaluateBudgetCompliance, normalizeRecommendationNote, normalizeRequestPots,
+  recommendEducation, resolveKfCuts, resolveRecommendedShares, resolveTargetFactors
 } from '../../shared/confederation/index.js';
 
 // Issue #345/#351: rucne preporuke, preporuka za obrazovanje i provjera da li republika slijedi preporuku (REQ-SW-873..879).
@@ -80,4 +81,26 @@ test('zahtjev sa preporukom ukljucuje obrazovanje; rucni izbor kasa se provjerav
   assert.deepEqual(normalizeRequestPots(['education', 'infrastructure']).pots, ['infrastructure', 'education']);
   assert.ok(normalizeRequestPots([]).error);
   assert.ok(normalizeRequestPots(['military']).error);
+});
+
+test('zadati udjeli (targetShares) i smjernica KF (REQ-SW-1344, #851)', () => {
+  const current = shares();
+  const target = { military: 20, education: 20, industry: 25, infrastructure: 25, foreign: 10 };
+  const factors = resolveTargetFactors(current, target);
+  assert.ok(factors.military < 1 && factors.foreign < 1);
+  assert.ok(factors.infrastructure > 1 && factors.industry > 1 && factors.education > 1);
+  assert.equal(resolveTargetFactors(current, current).military, 1);
+
+  assert.equal(normalizeRecommendationNote('  Prvi\n  prioritet  ').note, 'Prvi prioritet');
+  assert.ok(normalizeRecommendationNote('a'.repeat(MAX_RECOMMENDATION_NOTE + 1)).error);
+
+  const payload = buildBudgetRequest({
+    confederationId: 1, confederationName: 'KF', memberId: 2, memberName: 'NR Slovenija',
+    contributionPercent: 50, turnNumber: 8, cycleTurns: 4, pots: ['infrastructure', 'industry'],
+    currentShares: current, targetShares: target, note: 'Fokus na pruge.'
+  });
+  assert.equal(payload.customShares, true);
+  assert.deepEqual(payload.recommendedShares, target);
+  assert.equal(payload.note, 'Fokus na pruge.');
+  assert.match(describeBudgetRequest({ ...payload, baselineShares: current }), /Smjernica KF: Fokus na pruge\./);
 });

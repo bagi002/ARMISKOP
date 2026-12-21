@@ -15005,4 +15005,20 @@ TutorialHost682 --> TutorialPresentation1310
 UseTutorialController683 --> TutorialPresentation1310 : uskladi poslije promjene putanje
 PauseMenu572 --> UsePauseFocus490 : sačuvani otvarač
 
+' REQ-SW-1344: zadati udjeli, smjernice KF i stvarna potrošnja republika (#851)
+class BudgetRequestSpendingService1344 <<service>> {
+  +SPENDING_WINDOW_TURNS = 4
+  +loadExpenseSinceTurn(simulationId)
+  +loadMemberActualSpending(simulationId, stateId, turnNumber, sinceTurn)
+}
+class ConfederationBudgetMemberPanel1344 <<component>> {
+  +ConfederationBudgetMemberPanel({member, simulationId, stateId, draftPots, draftShares, draftNote, ...})
+}
+BudgetRequestRecordService878 --> BudgetRequestSpendingService1344 : stvarno ulaganje po kasi
+BudgetRecommendation879 : +normalizeRecommendationNote(note)
+BudgetRecommendation879 : +resolveTargetFactors(currentShares, targetShares)
+BudgetRecommendation879 : +roundToHundred(values)
+ConfederationBudgetRequestsCard878 --> ConfederationBudgetMemberPanel1344 : detalj izabrane republike
+ConfederationBudgetMemberPanel1344 ..> BudgetRequestManualService874 : POST targetShares + note
+
 @enduml
