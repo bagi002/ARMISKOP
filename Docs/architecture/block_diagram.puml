@@ -4387,4 +4387,11 @@ component "ConfederationBudgetBulkPanel\n(frontend: režim Svima isto, primaoci 
 Card878 --> BulkPanel1346 : izbor režima Svima isto
 BulkPanel1346 --> Manual874 : POST {sendToAll: true, pots, targetShares?, note?}
 
+' REQ-SW-1347: Komandni sto reorganizacija panela budžetskih preporuka (#857)
+component "ConfederationBudgetMemberList\n(frontend: udubljeni registar republika bez suvišnih kolona)" as MemberList1347
+component "Tooltip pravila (Informativno)\n(zamjenjuje pasus teksta u zaglavlju)" as RulesTip1347
+Card878 --> MemberList1347 : desk raspored bez ugniježdenih ploča
+Card878 --> RulesTip1347 : pravila i napomena o automatskom slanju
+MemberPanel1344 --> BulkPanel1346 : Kopiraj nacrt u Svima isto
+
 @enduml

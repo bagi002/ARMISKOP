@@ -19490,6 +19490,23 @@
     vidi ko prima a ko se preskače, opcionalno zadaje zajedničke procente po svih 5 kasa (ili
     preuzima od izabrane republike) i jednim klikom šalje preporuku svima.
 
+- id: REQ-SW-1347
+  name: Komandni sto reorganizacija ekrana budžetskih preporuka KF
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #857. Dopuna REQ-SW-878, REQ-SW-1283 i REQ-SW-1344. Na kartici „Budžetske preporuke“
+    Ekonomije konfederacije uklonjen je dugi opisni pasus pravila iz glavnog prikaza i premješten u
+    sažet `Tooltip` uz oznaku „Informativno“ u zaglavlju (nijedan podatak nije izgubljen). U okviru
+    `ConfederationEconomyDesk` ekran je složen bez ugniježdenih ploča i bez skrola cijele stranice:
+    kompaktno zaglavlje sa brojačima spremnih/poslatih republika i karticama **„Jednoj republici“**,
+    **„Svima isto“** i **„Istorija“** (sa aktivnim akcentnim okvirom umjesto narandžastog dugmeta),
+    lijevo udubljeni registar republika sa doprinosom, sažetkom raspodjele, potrošnjom i statusom,
+    a desno radni panel sa simbolima 5 kasa (`KomandaSymbol`), narandžastim tonom izmijenjenih polja,
+    dvokolonskim izborom civilnih kasa i smjernice, prečicom „Kopiraj u Svima isto“ i stalno
+    vidljivom donjom trakom sa jednom glavnom narandžastom radnjom. Svi kontrasti (uključujući
+    `--ks-los` na `--ks-udubljeno`) i obje palete boja (Standardna i Roza) prate `Docs/stil/komandni-sto.md`.
+
 
 
 

@@ -7488,4 +7488,16 @@ loop za svaku spremnu republiku
 end
 Manual1346 --> Bulk1346 : pregled + message, sentCount, skippedCount, skipped
 
+newpage Komandni sto reorganizacija panela budžetskih preporuka (#857, REQ-SW-1347)
+actor "Igrač KF" as Player1347
+participant "ConfederationEconomyDesk" as Desk1347
+participant "ConfederationBudgetRequestsCard" as Card1347
+participant "MemberList / MemberPanel / BulkPanel / History" as Views1347
+Player1347 -> Desk1347 : otvori Finansije konfederacije → Budžetske preporuke
+Desk1347 -> Card1347 : render sa desk = true (bez ugniježdenog DashCard-a)
+Card1347 -> Views1347 : zaglavlje (brojači + Tooltip pravila + kartice) i fiksna visina
+Player1347 -> Views1347 : bira republiku, uredi nacrt ili klikne „Kopiraj u Svima isto“
+Views1347 --> Card1347 : prebacuje na karticu „Svima isto“ sa preuzetim nacrtom
+Player1347 -> Card1347 : otvara karticu „Istorija“ bez skrolovanja cijele stranice
+
 @enduml

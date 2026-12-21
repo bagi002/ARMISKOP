@@ -2,6 +2,7 @@ import {
   EQUAL_BULK_SHARES, MAX_RECOMMENDATION_NOTE, POT_DISPLAY, POT_OPTIONS,
   shortBlockedLabel, summarizeBulkRecipients, validateTargetDraft
 } from '../../utils/confederationBudgetRequestUi';
+import { KomandaSymbol } from '../komanda';
 import { Chip, GameButton } from '../ui';
 
 // Radni panel za slanje istovjetne budzetske preporuke svim spremnim republikama (REQ-SW-1346, Issue #856).
@@ -99,7 +100,10 @@ function ConfederationBudgetBulkPanel({
                     {POT_DISPLAY.map((pot) => (
                       <tr key={pot.key}>
                         <td>
-                          <span className={`ks-kf-pot-name is-${pot.tone}`}>{pot.label}</span>
+                          <span className={`ks-kf-pot-name is-${pot.tone}`}>
+                            <KomandaSymbol name={pot.tone} />
+                            <span>{pot.label}</span>
+                          </span>
                         </td>
                         <td className="is-num">
                           <input

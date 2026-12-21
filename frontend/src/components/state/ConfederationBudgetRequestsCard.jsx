@@ -3,61 +3,22 @@ import {
   fetchConfederationBudgetRequests, sendConfederationBudgetRequest, sendConfederationBudgetRequestToAll
 } from '../../api/confederationBudgetRequestApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
-import { formatEur } from '../../utils/cityEconomyUi';
 import {
   BUDGET_REQUEST_RULES_NOTE, EQUAL_BULK_SHARES, buildNoteDrafts, buildPotDrafts, buildShareDrafts,
-  describeCompliance, describeShares, describeStatus, togglePot
+  summarizeBulkRecipients, togglePot
 } from '../../utils/confederationBudgetRequestUi';
-import { Chip, DataTable, GameButton, LoadingState, useToast } from '../ui';
+import { Chip, LoadingState, Tooltip, useToast } from '../ui';
 import ConfederationBudgetBulkPanel from './ConfederationBudgetBulkPanel';
+import ConfederationBudgetMemberList from './ConfederationBudgetMemberList';
 import ConfederationBudgetMemberPanel from './ConfederationBudgetMemberPanel';
 import ConfederationBudgetRequestHistory from './ConfederationBudgetRequestHistory';
 import DashCard from './DashCard';
 
-function buildMemberColumns() {
-  return [
-    {
-      key: 'name',
-      label: 'Republika',
-      render: (member) => (
-        <span className="ks-kf-member-cell">
-          <strong>{member.name}</strong>
-          <small className="ui-muted">doprinos {member.contributionPercent}%</small>
-        </span>
-      )
-    },
-    {
-      key: 'shares',
-      label: 'Važi sada',
-      cellClassName: () => 'ui-muted',
-      render: (member) => describeShares(member.shares)
-    },
-    {
-      key: 'spent',
-      label: 'Potrošnja (4 pot.)',
-      cellClassName: () => 'is-num',
-      render: (member) => formatEur(member.spending?.total ?? 0)
-    },
-    {
-      key: 'latest',
-      label: 'Status',
-      render: (member) => {
-        const status = describeStatus(member.latest);
-        const compliance = describeCompliance(member.latest);
-        return (
-          <span className="budget-request-compliance">
-            <Chip tone={status.tone}>{member.latest ? `Potez ${member.latest.createdTurn}` : status.label}</Chip>
-            {member.latest ? <Chip tone={compliance.tone} title={compliance.hint}>{compliance.label}</Chip> : null}
-          </span>
-        );
-      }
-    }
-  ];
-}
+const RULES_TOOLTIP = `${BUDGET_REQUEST_RULES_NOTE} Premijer KF šalje preporuke i sam uz svaki primijenjen budžet.`;
 
-// Budzetske preporuke KF republikama (REQ-SW-874, REQ-SW-878, REQ-SW-1344, Issue #851):
-// lijevo registar republika sa potrosnjom, desno detalj resora, ocekivanih procenata po 5 kasa i pismena smjernica.
-function ConfederationBudgetRequestsCard({ simulationId, stateId, selectedMemberId = null }) {
+// Budzetske preporuke KF republikama (REQ-SW-874, REQ-SW-878, REQ-SW-1344, REQ-SW-1346, REQ-SW-1347):
+// u desk rezimu bez ugnijezdenih ploca i bez skrola stranice, sa karticama Jednoj republici / Svima isto / Istorija.
+function ConfederationBudgetRequestsCard({ simulationId, stateId, selectedMemberId = null, desk = false }) {
   const { ownsState } = useMultiplayer();
   const { notify } = useToast();
   const canEdit = ownsState ? ownsState(Number(stateId)) : true;
@@ -103,139 +64,132 @@ function ConfederationBudgetRequestsCard({ simulationId, stateId, selectedMember
   }, [simulationId, stateId, apply]);
 
   const selectedMember = record?.members.find((member) => member.stateId === activeId) ?? record?.members[0] ?? null;
+  const counts = summarizeBulkRecipients(record?.members);
+  const historyCount = record?.history?.length ?? 0;
 
-  const changePot = (memberId, pot) => setPotDrafts((current) => ({
-    ...current,
-    [memberId]: togglePot(current[memberId] ?? [], pot)
-  }));
-
+  const changePot = (memberId, pot) => setPotDrafts((current) => ({ ...current, [memberId]: togglePot(current[memberId] ?? [], pot) }));
   const changeShare = (memberId, potKey, rawValue) => {
     const parsed = rawValue === '' ? 0 : Math.max(0, Math.min(100, Math.round(Number(rawValue) || 0)));
-    setShareDrafts((current) => ({
-      ...current,
-      [memberId]: { ...(current[memberId] ?? {}), [potKey]: parsed }
-    }));
+    setShareDrafts((current) => ({ ...current, [memberId]: { ...(current[memberId] ?? {}), [potKey]: parsed } }));
   };
-
-  const resetShares = (member) => setShareDrafts((current) => ({
-    ...current,
-    [member.stateId]: { ...member.shares }
-  }));
-
-  const changeNote = (memberId, value) => setNoteDrafts((current) => ({
-    ...current,
-    [memberId]: value
-  }));
-
-  const send = async (member) => {
-    setBusy(true);
-    setError('');
-    try {
-      const next = await sendConfederationBudgetRequest(
-        simulationId, stateId, member.stateId, potDrafts[member.stateId] ?? [],
-        { targetShares: shareDrafts[member.stateId], note: noteDrafts[member.stateId] ?? '' }
-      );
-      apply(next);
-      notify({ tone: 'green', title: `Preporuka za ${member.name}`, message: next.message });
-    } catch (sendError) {
-      setError(sendError.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const sendAll = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      const next = await sendConfederationBudgetRequestToAll(
-        simulationId, stateId, bulkPots,
-        { targetShares: bulkUseShares ? bulkShares : null, note: bulkNote }
-      );
-      apply(next);
-      notify({ tone: 'green', title: 'Preporuka za sve republike', message: next.message });
-    } catch (sendError) {
-      setError(sendError.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const changeBulkShare = (potKey, rawValue) => {
     const parsed = rawValue === '' ? 0 : Math.max(0, Math.min(100, Math.round(Number(rawValue) || 0)));
     setBulkShares((current) => ({ ...current, [potKey]: parsed }));
   };
 
+  const copySelectedToAll = () => {
+    if (!selectedMember) return;
+    setBulkPots([...(potDrafts[selectedMember.stateId] ?? ['infrastructure', 'industry'])]);
+    setBulkShares({ ...(shareDrafts[selectedMember.stateId] ?? selectedMember.shares) });
+    setBulkUseShares(true);
+    setBulkNote(noteDrafts[selectedMember.stateId] ?? '');
+    setMode('all');
+  };
+
+  const runAction = async (action, title) => {
+    setBusy(true);
+    setError('');
+    try {
+      const next = await action();
+      apply(next);
+      notify({ tone: 'green', title, message: next.message });
+    } catch (sendError) {
+      setError(sendError.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const send = (member) => runAction(
+    () => sendConfederationBudgetRequest(simulationId, stateId, member.stateId, potDrafts[member.stateId] ?? [], {
+      targetShares: shareDrafts[member.stateId], note: noteDrafts[member.stateId] ?? ''
+    }),
+    `Preporuka za ${member.name}`
+  );
+  const sendAll = () => runAction(
+    () => sendConfederationBudgetRequestToAll(simulationId, stateId, bulkPots, {
+      targetShares: bulkUseShares ? bulkShares : null, note: bulkNote
+    }),
+    'Preporuka za sve republike'
+  );
+
   if (!record && !error) return <LoadingState message="Učitavanje budžetskih preporuka…" />;
-  return (
-    <DashCard title="Budžetske preporuke republikama" meta="stvarno ulaganje · očekivanje KF · smjernice" className="confederation-budget-requests-card">
-      <p className="ui-muted">{BUDGET_REQUEST_RULES_NOTE} Premijer KF šalje preporuke i sam uz svaki primijenjen budžet.</p>
-      {record ? (
-        <div className="ks-kf-bulk-mode-bar" role="tablist" aria-label="Režim slanja preporuka">
-          <GameButton size="small" variant={mode === 'single' ? 'primary' : undefined} onClick={() => setMode('single')}>
-            Jednoj republici
-          </GameButton>
-          <GameButton size="small" variant={mode === 'all' ? 'primary' : undefined} onClick={() => setMode('all')}>
-            Svima isto
-          </GameButton>
+
+  const modeTabs = [
+    { key: 'single', label: 'Jednoj republici' },
+    { key: 'all', label: `Svima isto (${counts.eligible.length})` },
+    ...(desk ? [{ key: 'history', label: `Istorija (${historyCount})` }] : [])
+  ];
+
+  const body = (
+    <div className={desk ? 'ks-kf-rec-desk' : 'ks-kf-rec-legacy'}>
+      <div className="ks-kf-rec-toolbar">
+        <div className="ks-kf-rec-mode-tabs" role="tablist" aria-label="Prikaz budžetskih preporuka">
+          {modeTabs.map((tab) => (
+            <button key={tab.key} type="button" role="tab" aria-selected={mode === tab.key}
+              className={`ks-kf-rec-tab${mode === tab.key ? ' is-active' : ''}`}
+              onClick={() => setMode(tab.key)}>
+              {tab.label}
+            </button>
+          ))}
         </div>
-      ) : null}
-      {record ? (
+        <div className="ks-kf-rec-meta">
+          <Chip tone={counts.eligible.length ? 'green' : 'neutral'}>Spremne: {counts.eligible.length}</Chip>
+          {counts.skipped.length ? <Chip tone="neutral">Preskočene: {counts.skipped.length}</Chip> : null}
+          <Tooltip content={RULES_TOOLTIP}>
+            <button type="button" className="ks-kf-info-trigger" aria-label="Pravila budžetskih preporuka">
+              Informativno · pravila
+            </button>
+          </Tooltip>
+        </div>
+      </div>
+
+      {error ? <p className="form-message error ks-kf-rec-error" role="alert">{error}</p> : null}
+
+      {record && mode === 'history' && desk ? (
+        <div className="ks-kf-rec-history-pane">
+          <ConfederationBudgetRequestHistory history={record.history} />
+        </div>
+      ) : record ? (
         <div className="ks-kf-rec-split">
-          <div className="ks-kf-rec-list">
-            <DataTable
-              className="state-econ-table confederation-budget-requests-table"
-              label="Budžetske preporuke republikama"
-              columns={buildMemberColumns()}
-              rows={record.members}
-              rowKey="stateId"
-              selectedKey={mode === 'single' ? selectedMember?.stateId : undefined}
-              onSelect={(member) => {
-                setActiveId(member.stateId);
-                setMode('single');
-              }}
-              emptyTitle="Nema republika"
-              emptyMessage="Konfederacija nema republika kojima šalje preporuke."
-            />
-          </div>
+          <ConfederationBudgetMemberList
+            members={record.members}
+            selectedKey={mode === 'single' ? selectedMember?.stateId : undefined}
+            onSelect={(member) => { setActiveId(member.stateId); setMode('single'); }}
+          />
           {mode === 'all' ? (
             <ConfederationBudgetBulkPanel
-              members={record.members}
-              selectedMember={selectedMember}
-              canEdit={canEdit}
-              busy={busy}
-              draftPots={bulkPots}
-              useCustomShares={bulkUseShares}
-              draftShares={bulkShares}
-              draftNote={bulkNote}
+              members={record.members} selectedMember={selectedMember} canEdit={canEdit} busy={busy}
+              draftPots={bulkPots} useCustomShares={bulkUseShares} draftShares={bulkShares} draftNote={bulkNote}
               onTogglePot={(pot) => setBulkPots((current) => togglePot(current, pot))}
-              onToggleCustomShares={setBulkUseShares}
-              onShareChange={changeBulkShare}
-              onSetShares={setBulkShares}
-              onNoteChange={setBulkNote}
-              onSendAll={sendAll}
+              onToggleCustomShares={setBulkUseShares} onShareChange={changeBulkShare}
+              onSetShares={setBulkShares} onNoteChange={setBulkNote} onSendAll={sendAll}
             />
           ) : (
             <ConfederationBudgetMemberPanel
-              member={selectedMember}
-              simulationId={simulationId}
-              stateId={stateId}
-              canEdit={canEdit}
-              busy={busy}
+              member={selectedMember} simulationId={simulationId} stateId={stateId} canEdit={canEdit} busy={busy}
               draftPots={selectedMember ? (potDrafts[selectedMember.stateId] ?? []) : []}
               draftShares={selectedMember ? (shareDrafts[selectedMember.stateId] ?? selectedMember.shares) : {}}
               draftNote={selectedMember ? (noteDrafts[selectedMember.stateId] ?? '') : ''}
               onTogglePot={(pot) => selectedMember && changePot(selectedMember.stateId, pot)}
               onShareChange={(potKey, value) => selectedMember && changeShare(selectedMember.stateId, potKey, value)}
-              onResetShares={() => selectedMember && resetShares(selectedMember)}
-              onNoteChange={(value) => selectedMember && changeNote(selectedMember.stateId, value)}
+              onResetShares={() => selectedMember && setShareDrafts((c) => ({ ...c, [selectedMember.stateId]: { ...selectedMember.shares } }))}
+              onCopyToAll={copySelectedToAll}
+              onNoteChange={(value) => selectedMember && setNoteDrafts((c) => ({ ...c, [selectedMember.stateId]: value }))}
               onSend={() => selectedMember && send(selectedMember)}
             />
           )}
         </div>
       ) : null}
-      {error ? <p className="form-message error" role="alert">{error}</p> : null}
-      {record ? <ConfederationBudgetRequestHistory history={record.history} /> : null}
+
+      {record && !desk ? <ConfederationBudgetRequestHistory history={record.history} /> : null}
+    </div>
+  );
+
+  if (desk) return body;
+  return (
+    <DashCard title="Budžetske preporuke republikama" meta="stvarno ulaganje · očekivanje KF · smjernice" className="confederation-budget-requests-card">
+      {body}
     </DashCard>
   );
 }

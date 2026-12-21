@@ -15040,4 +15040,13 @@ BudgetRequestManualService874 : +sendManualBudgetRequestRecord(simId, stateId, b
 ConfederationBudgetRequestsCard878 --> ConfederationBudgetBulkPanel1346 : režim Svima isto
 ConfederationBudgetBulkPanel1346 ..> BudgetRequestManualService874 : POST sendToAll
 
+' REQ-SW-1347: modularni Komandni sto panel budžetskih preporuka (#857)
+class ConfederationBudgetMemberList1347 <<component>> {
+  +ConfederationBudgetMemberList({members, selectedKey, onSelect})
+}
+ConfederationBudgetRequestsCard878 --> ConfederationBudgetMemberList1347 : lijevi registar
+ConfederationBudgetRequestsCard878 : +desk = true (bez DashCard omotača, tabovi single/all/history)
+ConfederationBudgetMemberPanel1344 --> KomandaSymbol1284 : simboli 5 kasa
+ConfederationBudgetBulkPanel1346 --> KomandaSymbol1284 : simboli 5 kasa
+
 @enduml
