@@ -15021,4 +15021,15 @@ BudgetRecommendation879 : +roundToHundred(values)
 ConfederationBudgetRequestsCard878 --> ConfederationBudgetMemberPanel1344 : detalj izabrane republike
 ConfederationBudgetMemberPanel1344 ..> BudgetRequestManualService874 : POST targetShares + note
 
+' REQ-SW-1345: kolona Univerzitet i filteri u imeniku gradova države (#848)
+class StateCityDirectoryUtil1345 <<module>> {
+  +CITY_FILTERS (university, no_university)
+  +CITY_UNI_LEVEL_FILTERS (1+, 2+, 3+, 5+, 10+)
+  +CITY_SORTS (universities)
+  +filterStateCities(cities, {filter, uniLevel, sort, query})
+  +readCityDirectory(searchParams, defaultView)
+}
+StateCitiesDirectory259 --> StateCityDirectoryUtil1345
+StateCitiesDirectory259 --> SimulationCitiesTable : showUniversities = true
+
 @enduml

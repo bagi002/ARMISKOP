@@ -60,6 +60,35 @@ test('Gradovi: pločica ima zasebnu vezu i akciju glavnog grada; okupacija bloki
   assert.match(occupied, /okupiran/);
 });
 
+test('Gradovi: kolona Univerzitet, filteri i minimalni nivo univerziteta (REQ-SW-1345, #848)', () => {
+  const cities = [
+    { ...city, id: 1, name: 'Beograd', universityCount: 2, universityLevelTotal: 5 },
+    { ...city, id: 2, name: 'Niš', universityCount: 1, universityLevelTotal: 2 },
+    { ...city, id: 3, name: 'Subotica', universityCount: 0, universityLevelTotal: 0 }
+  ];
+  const tableHtml = render('state/StateCitiesDirectory', { simulationId: 1, cities, state, desk: true }, '/simulations/1/states/1?tab=cities');
+  assert.match(tableHtml, /Univerzitet/);
+  assert.match(tableHtml, /2 · nv\. 5/);
+  assert.match(tableHtml, /nv\. 2/);
+  assert.match(tableHtml, /Sa univerzitetom/);
+  assert.match(tableHtml, /Bez univerziteta/);
+  assert.match(tableHtml, /Minimalni nivo univerziteta/);
+
+  const withUni = render('state/StateCitiesDirectory', { simulationId: 1, cities, state, desk: true }, '/simulations/1/states/1?tab=cities&filter=university');
+  assert.match(withUni, /Beograd/);
+  assert.match(withUni, /Niš/);
+  assert.doesNotMatch(withUni, /Subotica/);
+
+  const withoutUni = render('state/StateCitiesDirectory', { simulationId: 1, cities, state, desk: true }, '/simulations/1/states/1?tab=cities&filter=no_university');
+  assert.match(withoutUni, /Subotica/);
+  assert.doesNotMatch(withoutUni, /Beograd/);
+
+  const minLevel = render('state/StateCitiesDirectory', { simulationId: 1, cities, state, desk: true }, '/simulations/1/states/1?tab=cities&uniLevel=3');
+  assert.match(minLevel, /Beograd/);
+  assert.doesNotMatch(minLevel, /Niš/);
+  assert.doesNotMatch(minLevel, /Subotica/);
+});
+
 test('Fabrike: cijena i namjenska kasa stoje iznad XP i pada; prazna kasa blokira ulaganje i uz bogatu riznicu', () => {
   const html = render('state/StateFactoriesTab', { simulationId: 1, record, manage });
   assert.ok(html.indexOf('Odluke') < html.indexOf('Izvjestaj'));
