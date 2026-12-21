@@ -19332,3 +19332,15 @@
     prikazuje njihove tipove. Natpis kategorije je svuda "Puške". Red ponude i ponude na tenderu
     prikazuju napad, odbranu, zdravlje i poene ispod 1 sa decimalama, po pravilu iz REQ-SW-1328.
 
+- id: REQ-SW-1335
+  name: Naručeno i stvarni manjak uz zbirni broj naoružanja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #826. Dopuna REQ-SW-465 i REQ-SW-477. Uz zbirni broj svake kategorije stoji koliko fali po
+    formaciji, koliko je naručeno a još nije stiglo i koliko stvarno fali. Stvarni manjak je manjak
+    umanjen za komade u Rezervi i za naručeno, najmanje 0; tada piše "pokriveno". Prikaz važi za tabelu
+    kategorija na Pregledu (sa zbirom za cijelu vojsku i popunom iz Rezerve), za kategorije izabranog
+    čvora u Naoružanju i Rasporedu i za manjak po tipu ispod čvora. Narudžbe stižu u Rezervu, pa se kod
+    grupe i jedinice sa manjkom računaju narudžbe cijele vojske; popunjena jedinica ih ne prikazuje.
+
