@@ -14902,6 +14902,7 @@ TenderCard --> MarketDeskUi638 : direktno otvara ugovor
 ArmyProcurementDetail --> ProcurementDetailHead
 
 class WorldDirectoryDesk639 <<React>> {
+  +className (is-states: uži pregled, tabela bez min-width)
   +lista
   +panel izabranog zapisa
   +restoreKey

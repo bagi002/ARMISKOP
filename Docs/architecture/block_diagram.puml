@@ -4291,8 +4291,8 @@ OfferDesk638 --> Procurement638 : nacrt zahtjeva ili tender kategorije za izabra
 OfferDesk638 --> Procurement638 : zahtjev i uslovi
 Procurement638 --> DetailHead1050 : stanje, iznos i rok
 
-component "Registri Svijeta (#639, REQ-SW-1305)" as WorldDirectories639
-component "Pregled izabranog zapisa" as WorldPreview639
+component "Registri Svijeta (#639, REQ-SW-1305, #824, REQ-SW-1337)" as WorldDirectories639
+component "Pregled izabranog zapisa (uži za is-states)" as WorldPreview639
 component "Adresa registra i povratak na izabrani red" as WorldReturn639
 WorldDirectories639 --> WorldPreview639
 WorldPreview639 --> WorldReturn639
