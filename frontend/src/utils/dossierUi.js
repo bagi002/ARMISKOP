@@ -64,6 +64,13 @@ const CITY_TABLE_COLUMNS = Object.freeze([
   { key: 'infrastructure', label: 'Infrastruktura', sortable: true, align: 'right' },
   { key: 'unemploymentPercent', label: 'Nezaposlenost', sortable: true, align: 'right' },
   { key: 'factoryCount', label: 'Fabrike', sortable: true, align: 'right' },
+  {
+    key: 'universityLevelTotal',
+    label: 'Univerzitet',
+    sortable: true,
+    align: 'right',
+    sortValue: (city) => (Number(city.universityLevelTotal ?? 0) * 100) + Number(city.universityCount ?? 0)
+  },
   { key: 'projectedIncome', label: 'Prihod / potez', sortable: true, align: 'right', sortValue: (city) => Number(city.projectedTaxIncome ?? 0) + Number(city.projectedFactoryIncome ?? 0) },
   { key: 'lastChange', label: 'Promjena', sortable: true, align: 'right' }
 ]);
@@ -79,8 +86,9 @@ const FACTORY_TABLE_COLUMNS = Object.freeze([
 ]);
 
 // Na stranici drzave kolona drzave se skriva (osim za konfederaciju, gdje su redovi clanica).
-function selectColumns(columns, { showState = true } = {}) {
-  return columns.filter((column) => showState || column.key !== 'stateName');
+// Kolona Univerzitet prikazuje se samo tamo gdje backend puni podatke o univerzitetima (REQ-SW-1345, #848).
+function selectColumns(columns, { showState = true, showUniversities = false } = {}) {
+  return columns.filter((column) => (showState || column.key !== 'stateName') && (showUniversities || column.key !== 'universityLevelTotal'));
 }
 
 export {

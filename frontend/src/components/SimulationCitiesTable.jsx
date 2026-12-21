@@ -28,7 +28,8 @@ function CityName({ city, simulationId, canOpen, cityHref }) {
 
 // Tabela gradova (REQ-SW-587): DataTable sa sortiranjem; klik bira red, drugi klik (ili Enter) otvara grad.
 // showState = false sakriva kolonu drzave (stranica drzave); highlightId je grad iz ?city=.
-function SimulationCitiesTable({ simulationId, cities, showState = true, emptyText = 'Nema gradova za prikaz.', highlightId = '', rememberOrder = false, defaultOrder = CITY_DEFAULT_ORDER, stickyHeader = false, selection, emptyAction }) {
+// showUniversities = true prikazuje kolonu Univerzitet sa brojem i ukupnim nivoom (REQ-SW-1345, #848).
+function SimulationCitiesTable({ simulationId, cities, showState = true, showUniversities = false, emptyText = 'Nema gradova za prikaz.', highlightId = '', rememberOrder = false, defaultOrder = CITY_DEFAULT_ORDER, stickyHeader = false, selection, emptyAction }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { ownsState } = useMultiplayer();
@@ -60,6 +61,16 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
             : null}
         </span>
       ),
+      universityLevelTotal: (city) => {
+        const count = Number(city.universityCount ?? 0);
+        const level = Number(city.universityLevelTotal ?? 0);
+        if (count === 0) return <span className="ui-muted">—</span>;
+        return (
+          <span title={`${count} ${count === 1 ? 'univerzitet' : 'univerziteta'}, ukupni nivo ${level}`}>
+            {count === 1 ? `nv. ${level}` : `${count} · nv. ${level}`}
+          </span>
+        );
+      },
       projectedIncome: (city) => {
         const penalized = city.isOccupied && !city.occupationPenaltyExempt;
         return (
@@ -77,8 +88,8 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
         </span>
       )
     };
-    return selectColumns(CITY_TABLE_COLUMNS, { showState }).map((column) => ({ ...column, longText: column.key === 'name' || column.key === 'stateName', render: renderers[column.key] }));
-  }, [showState, simulationId, ownsState, canOpenCity, cityHref]); // eslint-disable-line react-hooks/exhaustive-deps
+    return selectColumns(CITY_TABLE_COLUMNS, { showState, showUniversities }).map((column) => ({ ...column, longText: column.key === 'name' || column.key === 'stateName', render: renderers[column.key] }));
+  }, [showState, showUniversities, simulationId, ownsState, canOpenCity, cityHref]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onSelect = (city) => {
     const action = resolveRowActivation({ selectedKey, rowKey: city.id, canOpen: canOpenCity(city.stateId) });

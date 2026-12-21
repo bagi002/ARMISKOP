@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BUDGET_REQUEST_RULES_NOTE, describeCompliance, describeKfCutChips, describeRecommendationChanges, formatShareDelta
+  BUDGET_REQUEST_RULES_NOTE, buildNoteDrafts, buildShareDrafts, describeCompliance,
+  describeKfCutChips, describeMemberResors, describeRecommendationChanges, formatShareDelta, validateTargetDraft
 } from '../../frontend/src/utils/confederationBudgetRequestUi.js';
 
 // Issue #351: citljiv prikaz preporuke KF (REQ-SW-878, REQ-SW-880).
@@ -25,4 +26,21 @@ test('pravila panela: bez prihvatanja, odbijanja i posljedica na odnos', () => {
   const compliance = describeCompliance({ status: 'confirmed', compliance: { result: 'fulfilled', baseline: 35, current: 40, target: 41 } });
   assert.equal(compliance.label, 'Slijedi');
   assert.equal(compliance.hint, '35% → 40% (preporuka 41%)');
+});
+
+test('nacrt ocekivanih procenata, smjernice i sazetak resora republike (#851)', () => {
+  const members = [{
+    stateId: 10,
+    shares: { military: 35, education: 15, industry: 20, infrastructure: 15, foreign: 15 },
+    rules: { unAllowed: true, armyAllowed: true, armyLimit: 2000, universityControl: 'guided', foreignAutonomy: 'limited' },
+    latest: { note: 'Prioritet željeznica.', rows: [] }
+  }];
+  const shares = buildShareDrafts(members);
+  assert.equal(validateTargetDraft(shares[10]).valid, true);
+  assert.equal(validateTargetDraft({ ...shares[10], infrastructure: 25 }).valid, false);
+  assert.equal(buildNoteDrafts(members)[10], 'Prioritet željeznica.');
+  const resors = describeMemberResors(members[0]);
+  assert.equal(resors.length, 4);
+  assert.match(resors[0].label, /Univerziteti:/);
+  assert.match(resors[2].label, /do 2\.000/);
 });

@@ -987,7 +987,8 @@ class AdmitConfederationMemberCard532 <<frontend>> {
 }
 
 ' REQ-SW-575: red odluka je ladica depesa u HUD-u (nekadasnji PendingDecisionQueueModal)
-class "DecisionDossier (REQ-SW-575)" as PendingDecisionQueueModal534 <<frontend>> {
+class "DecisionDossier (REQ-SW-575, REQ-SW-1343)" as PendingDecisionQueueModal534 <<frontend>> {
+  +DecisionOutcomesPanel (poređenje, Ako prihvatiš / Ako odbiješ / Kontra)
   +GameModal dosije jedne odluke
   +Enter potvrdi / Esc zatvori
   +deferToNextTurn()
@@ -14889,6 +14890,9 @@ class WeaponCategoryArt1332 <<React>> {
 class MarketOfferDetail638 <<React>> {
   +najveća količina narudžbe (REQ-SW-1331)
 }
+class MarketCommandHead1342 <<React>> {
+  +kompaktna gornja traka na Komandnom stolu (#828, REQ-SW-1342)
+}
 class MarketDeskUi638 <<module>> {
   +readOfferFilters()
   +describeMarketOffer()
@@ -15000,5 +15004,32 @@ class TutorialPresentation1310 <<module>> {
 TutorialHost682 --> TutorialPresentation1310
 UseTutorialController683 --> TutorialPresentation1310 : uskladi poslije promjene putanje
 PauseMenu572 --> UsePauseFocus490 : sačuvani otvarač
+
+' REQ-SW-1344: zadati udjeli, smjernice KF i stvarna potrošnja republika (#851)
+class BudgetRequestSpendingService1344 <<service>> {
+  +SPENDING_WINDOW_TURNS = 4
+  +loadExpenseSinceTurn(simulationId)
+  +loadMemberActualSpending(simulationId, stateId, turnNumber, sinceTurn)
+}
+class ConfederationBudgetMemberPanel1344 <<component>> {
+  +ConfederationBudgetMemberPanel({member, simulationId, stateId, draftPots, draftShares, draftNote, ...})
+}
+BudgetRequestRecordService878 --> BudgetRequestSpendingService1344 : stvarno ulaganje po kasi
+BudgetRecommendation879 : +normalizeRecommendationNote(note)
+BudgetRecommendation879 : +resolveTargetFactors(currentShares, targetShares)
+BudgetRecommendation879 : +roundToHundred(values)
+ConfederationBudgetRequestsCard878 --> ConfederationBudgetMemberPanel1344 : detalj izabrane republike
+ConfederationBudgetMemberPanel1344 ..> BudgetRequestManualService874 : POST targetShares + note
+
+' REQ-SW-1345: kolona Univerzitet i filteri u imeniku gradova države (#848)
+class StateCityDirectoryUtil1345 <<module>> {
+  +CITY_FILTERS (university, no_university)
+  +CITY_UNI_LEVEL_FILTERS (1+, 2+, 3+, 5+, 10+)
+  +CITY_SORTS (universities)
+  +filterStateCities(cities, {filter, uniLevel, sort, query})
+  +readCityDirectory(searchParams, defaultView)
+}
+StateCitiesDirectory259 --> StateCityDirectoryUtil1345
+StateCitiesDirectory259 --> SimulationCitiesTable : showUniversities = true
 
 @enduml

@@ -2382,7 +2382,7 @@ AiChip574 --> UiKit571
 
 
 ' REQ-SW-575: ladica depesa
-component "Ladica depesa u HUD-u (DispatchTray portal na body +\nDecisionDossier sa posljedicom + usePendingDecisionQueue;\nsamo odluke mojih drzava; REQ-SW-575;\nzahtjev za otvorene odluke: jedan u letu, servis samo čita, REQ-SW-1235)" as Dispatch575
+component "Ladica depesa u HUD-u (DispatchTray portal na body +\nDecisionDossier sa DecisionOutcomesPanel + pendingDecisionOutcomesUi;\nsamo odluke mojih drzava; REQ-SW-575, REQ-SW-1343;\nzahtjev za otvorene odluke: jedan u letu, servis samo čita, REQ-SW-1235)" as Dispatch575
 
 ' REQ-SW-651: clanica cita budzet KF
 component "paramStateOrConfederationMember\n(GET economy/finances za vlasnika KF ili clanicu)" as MemberRead651
@@ -4285,7 +4285,7 @@ WarRegister642 --> WarWork642 : odabrani predmet i kartica
 WarWork642 --> WarReturns642 : provjeren izvor i povratak
 WarWork642 --> WarPages958 : postojeći podaci i dozvole
 
-component "Registar ponuda i izabrani artikl (#638, REQ-SW-1304;\nkategorije bez skrola, karakteristike u redu, sortiranje po koloni, REQ-SW-1326;\nnajveća količina narudžbe uz artikl, bez limita 5000, REQ-SW-1331;\ntri siluete po kategoriji, REQ-SW-1332; slojevite ilustracije naoružanja, #829, REQ-SW-1340)" as OfferDesk638
+component "Registar ponuda i izabrani artikl (#638, REQ-SW-1304;\nkategorije bez skrola, karakteristike u redu, sortiranje po koloni, REQ-SW-1326;\nnajveća količina narudžbe uz artikl, bez limita 5000, REQ-SW-1331;\ntri siluete po kategoriji, REQ-SW-1332; slojevite ilustracije naoružanja, #829, REQ-SW-1340; kompaktna gornja traka, #828, REQ-SW-1342)" as OfferDesk638
 component "Detalji pregovora, tendera i ugovora" as Procurement638
 MarketView1050 --> OfferDesk638 : filter, izbor i kupac
 OfferDesk638 --> OwnedRecord1203 : prikazuje odgovor trenutnog kupca
@@ -4367,5 +4367,19 @@ PauseDesk1310 --> PauseFocus490 : zatvaranje i povratak
 PauseDesk1310 --> PauseSupport636 : postojeći obrazac
 TutorialDesk1310 --> TutorialAnchors683 : kontrola na aktivnom prikazu
 TutorialDesk1310 --> TutorialHost682 : korak, zamjena, status
+
+' REQ-SW-1344: zadati udjeli budzeta, smjernice KF i stvarno ulaganje republika (#851)
+component "budgetRequestSpendingService\n(backend: stvarna potrošnja 5 kasa, zadnja 4 poteza, stanja kasa)" as Spending1344
+component "ConfederationBudgetMemberPanel\n(frontend: resori, tabela 5 kasa, nacrt očekivanja i smjernica)" as MemberPanel1344
+Manual874 --> Spending1344 : loadMemberActualSpending / loadExpenseSinceTurn
+Spending1344 --> DB : simulation_state_turn_expenses / simulation_state_budget_pots
+Card878 --> MemberPanel1344 : izbor republike, targetShares, note
+MemberPanel1344 --> Manual874 : POST {memberStateId, pots, targetShares, note}
+Recommendation879 --> Recommendation879 : resolveTargetFactors / normalizeRecommendationNote
+
+' REQ-SW-1345: univerziteti, nivo i filteri u imeniku gradova države (#848)
+component "SimulationCitiesTable\n(opcionalna kolona Univerzitet: showUniversities)" as CitiesUni1345
+CityDir259 --> CitiesUni1345 : ?tab=cities (universityCount, universityLevelTotal)
+CityDir259 --> CityDir259 : filteri university / no_university, ?uniLevel=, sort universities
 
 @enduml

@@ -30,13 +30,15 @@ function resolveMemberEducation(member, confederationId, universityStats) {
 
 // Payload ili null (republika daje skoro sve). pots = null znaci preporucene kase; funding = doprinos clanica KF.
 async function buildMemberBudgetRequest(simulationId, {
-  confederationId, confederationName, member, turnNumber, cycleTurns, pots = null, manual = false, universityStats, funding = null
+  confederationId, confederationName, member, turnNumber, cycleTurns, pots = null, manual = false,
+  universityStats, funding = null, targetShares = null, note = ''
 }) {
   const baselineShares = await loadBudgetShares(member.stateId);
   const payload = buildBudgetRequest({
     confederationId, confederationName, memberId: member.stateId, memberName: member.name,
     contributionPercent: member.contributionPercent, turnNumber, cycleTurns, pots,
-    education: resolveMemberEducation(member, confederationId, universityStats), funding, currentShares: baselineShares
+    education: resolveMemberEducation(member, confederationId, universityStats), funding,
+    currentShares: baselineShares, targetShares, note
   });
   if (!payload) return null;
   return {

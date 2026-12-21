@@ -4,7 +4,7 @@ import { CityReturnProvider, useCityLink } from '../../context/ConfederationView
 import { buildCitiesReturnPath } from '../../utils/cityReturnPath';
 import { withParam } from '../../utils/engineerFilters';
 import { scrollToElement } from '../../utils/scrollToElement';
-import { CITY_FILTERS, CITY_SORTS, countCityFilters, filterStateCities, readCityDirectory } from '../../utils/stateCityDirectory';
+import { CITY_FILTERS, CITY_SORTS, CITY_UNI_LEVEL_FILTERS, countCityFilters, filterStateCities, readCityDirectory } from '../../utils/stateCityDirectory';
 import { EducationViewToggle } from '../education/EducationSkillChips';
 import SimulationCitiesTable from '../SimulationCitiesTable';
 import StateCityTile from './StateCityTile';
@@ -26,7 +26,7 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
   const highlightRef = useRef(null);
   const sectionRef = useRef(null);
   const counts = useMemo(() => countCityFilters(cities), [cities]);
-  const rows = useMemo(() => filterStateCities(cities, { ...directory, query }), [cities, directory.filter, directory.sort, query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rows = useMemo(() => filterStateCities(cities, { ...directory, query }), [cities, directory.filter, directory.uniLevel, directory.sort, query]); // eslint-disable-line react-hooks/exhaustive-deps
   const largestPopulation = Math.max(0, ...cities.map((city) => city.population));
   const setParam = (key, value) => setSearchParams((current) => withParam(current, key, value), { replace: true });
 
@@ -68,6 +68,9 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
         </div> : null}
         <input type="search" className="education-search" value={query} placeholder="Traži grad" aria-label="Pretraga gradova"
           onChange={(event) => setParam('q', event.target.value)} />
+        <select value={directory.uniLevel} aria-label="Minimalni nivo univerziteta" onChange={(event) => setParam('uniLevel', event.target.value)}>
+          {CITY_UNI_LEVEL_FILTERS.map((option) => <option key={option.key || 'any'} value={option.key}>{option.label}</option>)}
+        </select>
         <select value={directory.sort} aria-label="Sortiranje" onChange={(event) => {
           const sort = event.target.value;
           setSearchParams((current) => withParam(withParam(current, 'order', ''), 'sort', sort === 'population' ? '' : sort), { replace: true });
@@ -79,7 +82,7 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
       </div>
       {rows.length === 0 ? <EmptyState title="Nema rezultata" message="Nijedan grad ne odgovara filterima." /> : null}
       {rows.length > 0 && directory.view === 'table' ? (
-        <SimulationCitiesTable simulationId={simulationId} cities={rows} showState={showState} highlightId={directory.highlightId} rememberOrder defaultOrder={null} stickyHeader={desk} />
+        <SimulationCitiesTable simulationId={simulationId} cities={rows} showState={showState} showUniversities highlightId={directory.highlightId} rememberOrder defaultOrder={null} stickyHeader={desk} />
       ) : null}
       {rows.length > 0 && directory.view === 'cards' ? (
         <div className={`state-city-tiles${desk ? " ks-territory-city-cards" : ""}`}>

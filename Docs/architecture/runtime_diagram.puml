@@ -2734,7 +2734,7 @@ end
 MandateUi380 -> Pending378 : POST pending-decisions/:id/confirm | reject
 Pending378 -> Pending378 : izvrsilac vrste (SAVEPOINT); greska -> failed sa razlogom
 Turn349 -> Pending378 : expirePendingDecisions (expires_turn < novi potez; REQ-SW-534)
-participant "DecisionDossier (ladica depesa, REQ-SW-575)" as PendingQueue534
+participant "DecisionDossier (poređenje + prednosti/mane, REQ-SW-575, REQ-SW-1343)" as PendingQueue534
 Turn349 -> PendingQueue534 : posle poteza GET pending-decisions/open
 note right of PendingQueue534: Istovremeni pozivi dijele jedan zahtjev u letu, a servis samo čita bez sinhronizacije gradova (REQ-SW-1235)
 PendingQueue534 -> Pending378 : confirm|reject|war|peaceful | defer (expires = turn+1)
@@ -7301,7 +7301,7 @@ participant "Registar ponuda" as Market638
 participant "Pregovor ili tender" as Terms638
 participant "Nabavke vojske" as ArmyContracts638
 Player638 -> Market638 : izabere kupca, poredi ponude i bira artikl
-Market638 --> Player638 : kasa, dostupnost, karakteristike, cijena, rok, najveća količina narudžbe (REQ-SW-1331), silueta artikla (tri detaljne varijante po kategoriji, REQ-SW-1332, REQ-SW-1340) i sljedeća radnja
+Market638 --> Player638 : kompaktna traka kupca i kase (REQ-SW-1342), dostupnost, karakteristike, cijena, rok, najveća količina narudžbe (REQ-SW-1331), silueta artikla (tri detaljne varijante po kategoriji, REQ-SW-1332, REQ-SW-1340) i sljedeća radnja
 Player638 -> Market638 : kategorija (prekidač) ili klik na zaglavlje kolone (REQ-SW-1326)
 Market638 --> Player638 : ?category= / ?sort=polje_smjer; drugi klik okreće smjer, "Sortiraj" prati isto
 Player638 -> Market638 : promijeni kupca
@@ -7440,5 +7440,36 @@ alt cilj postoji
 else cilj nije dostupan
   Tutorial1310 --> Player1310 : zamjenski tekst i komande obilaska
 end
+
+newpage Zadati udjeli budžeta, smjernice i stvarno ulaganje republika (#851, REQ-SW-1344)
+actor "Igrač KF" as Player1344
+participant "ConfederationBudgetRequestsCard / MemberPanel" as Panel1344
+participant "budgetRequestRecordService" as Record1344
+participant "budgetRequestSpendingService" as Spending1344
+participant "budgetRequestManualService" as Manual1344
+participant "budgetRequestPayloadService" as Payload1344
+Player1344 -> Panel1344 : otvori Ekonomija → Konfederacija → Budžetske preporuke
+Panel1344 -> Record1344 : GET /states/:kfId/confederation-budget-requests
+Record1344 -> Spending1344 : loadMemberActualSpending (zadnja 4 poteza, 5 kasa)
+Spending1344 --> Record1344 : byPot, shares, total, balances
+Record1344 --> Panel1344 : članice (rules, shares, spending, latest) + istorija
+Player1344 -> Panel1344 : izabere republiku, kase, unese targetShares (zbir 100%) i note
+Panel1344 -> Manual1344 : POST {memberStateId, pots, targetShares, note}
+Manual1344 -> Manual1344 : validateBudgetShares + normalizeRecommendationNote
+Manual1344 -> Payload1344 : buildMemberBudgetRequest (customShares, resolveTargetFactors, note)
+Payload1344 --> Manual1344 : payload sa recommendedShares i note
+Manual1344 --> Panel1344 : ažurirani pregled i istorija
+
+newpage Filteri i prikaz univerziteta u imeniku gradova države (#848, REQ-SW-1345)
+actor "Igrač" as Player1345
+participant "StateCitiesDirectory" as Dir1345
+participant "stateCityDirectory" as Util1345
+participant "SimulationCitiesTable" as Table1345
+Player1345 -> Dir1345 : otvori Država → Teritorija → Gradovi (?tab=cities)
+Dir1345 -> Util1345 : readCityDirectory (?filter=, ?uniLevel=, ?sort=, ?q=)
+Util1345 --> Dir1345 : filtrirani i sortirani gradovi (sa universityCount/universityLevelTotal)
+Dir1345 -> Table1345 : render sa showUniversities = true
+Player1345 -> Dir1345 : bira filter „Sa univerzitetom“ / „Bez univerziteta“ ili nivo univ.
+Dir1345 -> Util1345 : ažurira URL parametre i ponovo filtrira listu
 
 @enduml

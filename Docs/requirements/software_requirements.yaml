@@ -19419,3 +19419,60 @@
     prikazuje opciju „Rebaziraj ovdje“ (a mješovita formacija „Rebaziraj avijaciju ovdje“), dok
     gradovi drugih država ostaju strani.
 
+- id: REQ-SW-1342
+  name: Kompaktna gornja traka Nabavke na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #828. Dopuna REQ-SW-1304. Gornja traka ekrana Nabavka (`/simulations/:id/market`) na
+    Komandnom stolu sabijena je po visini: naslov, inline izbori „Kupuješ za“ i „Vojska za nabavku“
+    (natpis pored polja umjesto iznad), udubljena traka kase i obaveza (natpis i iznos u istom redu,
+    minimalno 13 px) i radnje stanu u jedan kompaktan pojas (na užem ekranu prelaze u dva zbijena
+    reda). Zbijena je i traka kartica ispod nje. Nijedan podatak ni radnja nisu uklonjeni, a stari
+    prikaz izvan Komandnog stola ostaje nepromijenjen.
+
+- id: REQ-SW-1343
+  name: Prednosti, mane i poređenje ishoda u depeši odluke
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #849. Dopuna REQ-SW-575 i Komandnog stola (`Docs/stil/komandni-sto.md`). Dosije depeše
+    (`DecisionDossier`) pored naslova, predlagača i roka prikazuje poređenje trenutnog i traženog
+    stanja (npr. doprinos `100% → 94% (−6 p.p.)` i tražena prava za `confederation_rights_demand`,
+    iznos/kamatu/rate za kredite) te dva uporedna bloka **„Ako prihvatiš“** i **„Ako odbiješ“** sa
+    jasnim prednostima (`+`) i manama (`−`) zasnovanim na stvarnim pravilima igre (npr.
+    `RELATION_DELTAS.rightsDemandAccepted = +3`, `rightsDemandRejected = -6`), uz kratku bilješku za
+    **„Kontra“** kada je dostupna. Obavještenja koja se samo čitaju zadržavaju dosadašnji prikaz.
+
+- id: REQ-SW-1344
+  name: Zadati udjeli budžeta, smjernice i pregled stvarnog ulaganja republika u KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #851. Dopuna REQ-SW-874, REQ-SW-878, REQ-SW-879 i REQ-SW-880. Na kartici
+    „Budžetske preporuke“ Ekonomije konfederacije (`/simulations/:id/states/:kfId?tab=economy&view=confederation&kfEconomy=recommendations`),
+    igrač koji vodi KF pored izbora civilnih kasa (`infrastructure`, `industry`, `education`) može:
+    (1) zadati očekivanu raspodjelu budžeta po svih 5 kasa (`targetShares`, cijeli procenti 0–100 sa zbirom 100),
+    (2) upisati kratku pismenu smjernicu/napomenu republici (`note`, najviše 280 znakova),
+    (3) pregledati koje resore republika trenutno vodi (`universityControl`, `foreignAutonomy`, `armyAllowed`, `armyLimit`, `unAllowed`) uz prečicu do kartice „Pravila republika“, i
+    (4) vidjeti stvarno ulaganje republike po svakoj od 5 kasa u posljednja 4 poteza (iznos EUR, udio u ukupnoj potrošnji i trenutno stanje kase) uporedo sa važećim procentima i očekivanjem KF.
+    Backend validira `targetShares` i `note`, bilježi ih u payload preporuke (`customShares: true`, `note`), prilagođava AI faktore republike prema razlici između zadanog i trenutnog procenta i prikazuje smjernicu i u istoriji KF i na kartici „Preporuka KF“ na Ekonomiji republike.
+    Preporuka ostaje informativna (bez prihvatanja/odbijanja i bez kazni na odnos).
+
+- id: REQ-SW-1345
+  name: Prikaz univerziteta, nivoa i filtera u imeniku gradova države
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #848. Dopuna REQ-SW-259 i REQ-SW-587. Na kartici „Gradovi“ / „Teritorija“ države
+    (`/simulations/:id/states/:stateId?tab=cities`), tabela gradova (`SimulationCitiesTable` sa
+    `showUniversities`) prikazuje novu sortabilnu kolonu **„Univerzitet“** sa postojećim podacima
+    iz `buildStateRecord` (`universityCount`, `universityLevelTotal`: `—` kada nema univerziteta,
+    `nv. X` za jedan univerzitet ili `N · nv. X` za više). Imenik (`StateCitiesDirectory` i
+    `stateCityDirectory.js`) dodaje brze filtere **„Sa univerzitetom“** i **„Bez univerziteta“**,
+    izbor minimalnog nivoa univerziteta (`?uniLevel=`, vrijednosti 1+, 2+, 3+, 5+, 10+) i opciju
+    sortiranja **„Univerziteti“**. Svi filteri i sortiranje čuvaju se u URL-u i pri povratku iz
+    dosijea grada. Ostale tabele gradova izvan stranice države zadržavaju dosadašnji skup kolona.
+
+
+
