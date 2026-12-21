@@ -19322,3 +19322,13 @@
     - Stari prikaz izvan Komandnog stola, stari URL-ovi people/education i sva prava konfederacije
       ostaju nepromijenjeni.
 
+- id: REQ-SW-1334
+  name: Poeni pušaka na stranici vojske i u nabavci
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #827. Kategorija naoružanja na stranici vojske prepoznaje se po ključu (small_arms), a ne po
+    natpisu, pa Puške na Pregledu imaju stvarne poene, udio i broj tipova, a filter Puške u Naoružanju
+    prikazuje njihove tipove. Natpis kategorije je svuda "Puške". Red ponude i ponude na tenderu
+    prikazuju napad, odbranu, zdravlje i poene ispod 1 sa decimalama, po pravilu iz REQ-SW-1328.
+

@@ -10,6 +10,12 @@ const armyCategoryLabels = [
   { key: 'airplaneCount', value: 'aircraft', label: 'Avioni', short: 'AVI' }
 ];
 
+// Naziv kategorije ide po ključu, ne po natpisu sa servera: razlika „Puske“/„Puške“ je davala 0 poena (REQ-SW-1334).
+function resolveStackCategoryLabel(stack) {
+  return armyCategoryLabels.find(({ value }) => value === stack?.category)?.label
+    ?? stack?.categoryLabel ?? stack?.category ?? 'Nedefinisano';
+}
+
 const armyGroupTypeOptions = [
   { value: 'holding', label: 'Holding grupa' },
   { value: 'unit', label: 'Jedinica' }
@@ -95,6 +101,7 @@ export {
   armyGroupTypeOptions,
   createArmyWeaponStackDraft,
   createEmptyArmyGroupDraft,
+  resolveStackCategoryLabel,
   validateArmyGroupDraft,
   validateArmyWeaponArmyTransferDraft,
   validateModernizeDraft,

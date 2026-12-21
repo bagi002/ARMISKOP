@@ -1,4 +1,4 @@
-import { armyCategoryLabels } from './simulationArmyDetailsUi';
+import { armyCategoryLabels, resolveStackCategoryLabel } from './simulationArmyDetailsUi';
 import { resolveStackTotalPoints } from './armyWeaponStackPresentationUi';
 import { resolveArmyGroupDisplayName } from './armyGroupNameUi';
 
@@ -26,7 +26,7 @@ function buildCategorySummary(army, incoming) {
   const stacks = Array.isArray(army?.weaponStacks) ? army.weaponStacks : [];
   const totalPoints = stacks.reduce((sum, stack) => sum + resolveStackTotalPoints(stack), 0);
   return armyCategoryLabels.map((category) => {
-    const categoryStacks = stacks.filter((stack) => (stack.categoryLabel ?? stack.category) === category.label);
+    const categoryStacks = stacks.filter((stack) => resolveStackCategoryLabel(stack) === category.label);
     const points = categoryStacks.reduce((sum, stack) => sum + resolveStackTotalPoints(stack), 0);
     return {
       ...category,

@@ -2,7 +2,7 @@ import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js
 import { resolveModernizationQuote, resolveWeaponPrice } from './weaponPricingPolicy.js';
 import { resolveBaseStats, resolveConditionPercent } from './weaponAgingPolicy.js';
 const armyCategoryLabelByValue = {
-  small_arms: 'Puske',
+  small_arms: 'Puške',
   armored_vehicles: 'Oklopna vozila',
   artillery: 'Artiljerija',
   tanks: 'Tenkovi',
