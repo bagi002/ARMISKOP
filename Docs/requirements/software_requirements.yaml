@@ -19474,5 +19474,22 @@
     sortiranja **„Univerziteti“**. Svi filteri i sortiranje čuvaju se u URL-u i pri povratku iz
     dosijea grada. Ostale tabele gradova izvan stranice države zadržavaju dosadašnji skup kolona.
 
+- id: REQ-SW-1346
+  name: Slanje istovjetne budžetske preporuke svim republikama konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #856. Dopuna REQ-SW-874 i REQ-SW-1344. Pored pojedinačnog slanja jednoj republici,
+    vlasnik konfederacije može jednim upitom (`POST /api/simulations/:id/states/:kfId/confederation-budget-requests`
+    sa `sendToAll: true`) poslati istovjetnu budžetsku preporuku (`pots`, opcionalni `targetShares`
+    sa zbirom 100 i opcionalna smjernica `note`) svim republikama koje u tom potezu ispunjavaju
+    uslove (`resolveBlockedReason === null`, tj. zadržavaju bar 15% prihoda i nisu već dobile
+    preporuku u istom potezu). Blokirane republike se preskaču i prikazuju u sažetku rezultata
+    (`sentCount`, `skippedCount`, `skipped`). Ako nijedna republika ne ispunjava uslove, server
+    vraća grešku konflikta `409`. Na panelu „Budžetske preporuke“ igrač bira režim „Svima isto“,
+    vidi ko prima a ko se preskače, opcionalno zadaje zajedničke procente po svih 5 kasa (ili
+    preuzima od izabrane republike) i jednim klikom šalje preporuku svima.
+
+
 
 

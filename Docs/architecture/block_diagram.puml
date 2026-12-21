@@ -4382,4 +4382,9 @@ component "SimulationCitiesTable\n(opcionalna kolona Univerzitet: showUniversiti
 CityDir259 --> CitiesUni1345 : ?tab=cities (universityCount, universityLevelTotal)
 CityDir259 --> CityDir259 : filteri university / no_university, ?uniLevel=, sort universities
 
+' REQ-SW-1346: istovjetna budžetska preporuka svim republikama (#856)
+component "ConfederationBudgetBulkPanel\n(frontend: režim Svima isto, primaoci i preskočene)" as BulkPanel1346
+Card878 --> BulkPanel1346 : izbor režima Svima isto
+BulkPanel1346 --> Manual874 : POST {sendToAll: true, pots, targetShares?, note?}
+
 @enduml

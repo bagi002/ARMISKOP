@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchConfederationBudgetRequests, sendConfederationBudgetRequest } from '../../api/confederationBudgetRequestApi';
+import {
+  fetchConfederationBudgetRequests, sendConfederationBudgetRequest, sendConfederationBudgetRequestToAll
+} from '../../api/confederationBudgetRequestApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { formatEur } from '../../utils/cityEconomyUi';
 import {
-  BUDGET_REQUEST_RULES_NOTE, buildNoteDrafts, buildPotDrafts, buildShareDrafts,
+  BUDGET_REQUEST_RULES_NOTE, EQUAL_BULK_SHARES, buildNoteDrafts, buildPotDrafts, buildShareDrafts,
   describeCompliance, describeShares, describeStatus, togglePot
 } from '../../utils/confederationBudgetRequestUi';
-import { Chip, DataTable, LoadingState, useToast } from '../ui';
+import { Chip, DataTable, GameButton, LoadingState, useToast } from '../ui';
+import ConfederationBudgetBulkPanel from './ConfederationBudgetBulkPanel';
 import ConfederationBudgetMemberPanel from './ConfederationBudgetMemberPanel';
 import ConfederationBudgetRequestHistory from './ConfederationBudgetRequestHistory';
 import DashCard from './DashCard';
@@ -60,9 +63,14 @@ function ConfederationBudgetRequestsCard({ simulationId, stateId, selectedMember
   const canEdit = ownsState ? ownsState(Number(stateId)) : true;
   const [record, setRecord] = useState(null);
   const [activeId, setActiveId] = useState(selectedMemberId == null ? null : Number(selectedMemberId));
+  const [mode, setMode] = useState('single');
   const [potDrafts, setPotDrafts] = useState({});
   const [shareDrafts, setShareDrafts] = useState({});
   const [noteDrafts, setNoteDrafts] = useState({});
+  const [bulkPots, setBulkPots] = useState(['infrastructure', 'industry']);
+  const [bulkUseShares, setBulkUseShares] = useState(false);
+  const [bulkShares, setBulkShares] = useState({ ...EQUAL_BULK_SHARES });
+  const [bulkNote, setBulkNote] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -136,10 +144,42 @@ function ConfederationBudgetRequestsCard({ simulationId, stateId, selectedMember
     }
   };
 
+  const sendAll = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const next = await sendConfederationBudgetRequestToAll(
+        simulationId, stateId, bulkPots,
+        { targetShares: bulkUseShares ? bulkShares : null, note: bulkNote }
+      );
+      apply(next);
+      notify({ tone: 'green', title: 'Preporuka za sve republike', message: next.message });
+    } catch (sendError) {
+      setError(sendError.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const changeBulkShare = (potKey, rawValue) => {
+    const parsed = rawValue === '' ? 0 : Math.max(0, Math.min(100, Math.round(Number(rawValue) || 0)));
+    setBulkShares((current) => ({ ...current, [potKey]: parsed }));
+  };
+
   if (!record && !error) return <LoadingState message="Učitavanje budžetskih preporuka…" />;
   return (
     <DashCard title="Budžetske preporuke republikama" meta="stvarno ulaganje · očekivanje KF · smjernice" className="confederation-budget-requests-card">
       <p className="ui-muted">{BUDGET_REQUEST_RULES_NOTE} Premijer KF šalje preporuke i sam uz svaki primijenjen budžet.</p>
+      {record ? (
+        <div className="ks-kf-bulk-mode-bar" role="tablist" aria-label="Režim slanja preporuka">
+          <GameButton size="small" variant={mode === 'single' ? 'primary' : undefined} onClick={() => setMode('single')}>
+            Jednoj republici
+          </GameButton>
+          <GameButton size="small" variant={mode === 'all' ? 'primary' : undefined} onClick={() => setMode('all')}>
+            Svima isto
+          </GameButton>
+        </div>
+      ) : null}
       {record ? (
         <div className="ks-kf-rec-split">
           <div className="ks-kf-rec-list">
@@ -149,27 +189,49 @@ function ConfederationBudgetRequestsCard({ simulationId, stateId, selectedMember
               columns={buildMemberColumns()}
               rows={record.members}
               rowKey="stateId"
-              selectedKey={selectedMember?.stateId}
-              onSelect={(member) => setActiveId(member.stateId)}
+              selectedKey={mode === 'single' ? selectedMember?.stateId : undefined}
+              onSelect={(member) => {
+                setActiveId(member.stateId);
+                setMode('single');
+              }}
               emptyTitle="Nema republika"
               emptyMessage="Konfederacija nema republika kojima šalje preporuke."
             />
           </div>
-          <ConfederationBudgetMemberPanel
-            member={selectedMember}
-            simulationId={simulationId}
-            stateId={stateId}
-            canEdit={canEdit}
-            busy={busy}
-            draftPots={selectedMember ? (potDrafts[selectedMember.stateId] ?? []) : []}
-            draftShares={selectedMember ? (shareDrafts[selectedMember.stateId] ?? selectedMember.shares) : {}}
-            draftNote={selectedMember ? (noteDrafts[selectedMember.stateId] ?? '') : ''}
-            onTogglePot={(pot) => selectedMember && changePot(selectedMember.stateId, pot)}
-            onShareChange={(potKey, value) => selectedMember && changeShare(selectedMember.stateId, potKey, value)}
-            onResetShares={() => selectedMember && resetShares(selectedMember)}
-            onNoteChange={(value) => selectedMember && changeNote(selectedMember.stateId, value)}
-            onSend={() => selectedMember && send(selectedMember)}
-          />
+          {mode === 'all' ? (
+            <ConfederationBudgetBulkPanel
+              members={record.members}
+              selectedMember={selectedMember}
+              canEdit={canEdit}
+              busy={busy}
+              draftPots={bulkPots}
+              useCustomShares={bulkUseShares}
+              draftShares={bulkShares}
+              draftNote={bulkNote}
+              onTogglePot={(pot) => setBulkPots((current) => togglePot(current, pot))}
+              onToggleCustomShares={setBulkUseShares}
+              onShareChange={changeBulkShare}
+              onSetShares={setBulkShares}
+              onNoteChange={setBulkNote}
+              onSendAll={sendAll}
+            />
+          ) : (
+            <ConfederationBudgetMemberPanel
+              member={selectedMember}
+              simulationId={simulationId}
+              stateId={stateId}
+              canEdit={canEdit}
+              busy={busy}
+              draftPots={selectedMember ? (potDrafts[selectedMember.stateId] ?? []) : []}
+              draftShares={selectedMember ? (shareDrafts[selectedMember.stateId] ?? selectedMember.shares) : {}}
+              draftNote={selectedMember ? (noteDrafts[selectedMember.stateId] ?? '') : ''}
+              onTogglePot={(pot) => selectedMember && changePot(selectedMember.stateId, pot)}
+              onShareChange={(potKey, value) => selectedMember && changeShare(selectedMember.stateId, potKey, value)}
+              onResetShares={() => selectedMember && resetShares(selectedMember)}
+              onNoteChange={(value) => selectedMember && changeNote(selectedMember.stateId, value)}
+              onSend={() => selectedMember && send(selectedMember)}
+            />
+          )}
         </div>
       ) : null}
       {error ? <p className="form-message error" role="alert">{error}</p> : null}

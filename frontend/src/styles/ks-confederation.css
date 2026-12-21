@@ -118,6 +118,11 @@
 .ks-kf-history-detail { display: grid; gap: 2px; }
 .ks-kf-history-detail small { font-size: 13px; color: var(--ks-tekst); }
 .ks-kf-finance-panel .budget-recommendation-note { margin: 6px 0; font-size: 14px; }
+.ks-kf-bulk-mode-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.ks-kf-bulk-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.ks-kf-bulk-recipients { display: flex; flex-wrap: wrap; gap: 6px; }
+.ks-kf-bulk-shares-box { display: grid; gap: 8px; padding: 8px 10px; border: 1px solid var(--ks-linija); background: var(--ks-udubljeno); }
+.ks-kf-bulk-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ks-tekst); }
 
 @container ks-screen (max-width: 960px) {
   .ks-kf-rec-split { grid-template-columns: minmax(0, 1fr); }

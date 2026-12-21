@@ -7472,4 +7472,20 @@ Dir1345 -> Table1345 : render sa showUniversities = true
 Player1345 -> Dir1345 : bira filter „Sa univerzitetom“ / „Bez univerziteta“ ili nivo univ.
 Dir1345 -> Util1345 : ažurira URL parametre i ponovo filtrira listu
 
+newpage Slanje istovjetne budžetske preporuke svim republikama (#856, REQ-SW-1346)
+actor "Igrač KF" as Player1346
+participant "ConfederationBudgetBulkPanel" as Bulk1346
+participant "budgetRequestManualService" as Manual1346
+participant "budgetRequestPayloadService" as Payload1346
+participant "confederationBudgetRequestService" as Dispatch1346
+Player1346 -> Bulk1346 : prebaci na „Svima isto“, izabere kase, opcionalne procente i smjernicu
+Bulk1346 -> Manual1346 : POST {sendToAll: true, pots, targetShares?, note?}
+Manual1346 -> Manual1346 : validacija kasa/procenata/napomene i podjela na spremne / preskočene
+loop za svaku spremnu republiku
+  Manual1346 -> Payload1346 : buildMemberBudgetRequest (isti pots, targetShares, note)
+  Payload1346 --> Manual1346 : payload
+  Manual1346 -> Dispatch1346 : dispatchBudgetRequest
+end
+Manual1346 --> Bulk1346 : pregled + message, sentCount, skippedCount, skipped
+
 @enduml

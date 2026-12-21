@@ -15032,4 +15032,12 @@ class StateCityDirectoryUtil1345 <<module>> {
 StateCitiesDirectory259 --> StateCityDirectoryUtil1345
 StateCitiesDirectory259 --> SimulationCitiesTable : showUniversities = true
 
+' REQ-SW-1346: masovno slanje istovjetne preporuke KF (#856)
+class ConfederationBudgetBulkPanel1346 <<component>> {
+  +ConfederationBudgetBulkPanel({members, selectedMember, draftPots, useCustomShares, draftShares, draftNote, ...})
+}
+BudgetRequestManualService874 : +sendManualBudgetRequestRecord(simId, stateId, body) [podržava sendToAll]
+ConfederationBudgetRequestsCard878 --> ConfederationBudgetBulkPanel1346 : režim Svima isto
+ConfederationBudgetBulkPanel1346 ..> BudgetRequestManualService874 : POST sendToAll
+
 @enduml
