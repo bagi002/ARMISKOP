@@ -4,29 +4,42 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 8px;
+  gap: 6px;
   min-height: 0;
 }
-.ks-market-screen { padding: 10px 14px 14px; }
+.ks-market-screen { padding: 6px 12px 10px; }
+/* Kompaktna gornja traka Nabavke (REQ-SW-1342, #828): naslov, izbori, kasa i radnje u niskom pojasu. */
 .ks-market-page .market-head {
   flex: none;
-  gap: 5px;
-  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 12px;
+  padding: 5px 10px;
   border-radius: var(--ks-oblina);
   background: linear-gradient(160deg, var(--ks-plocha-vrh), var(--ks-plocha) 72%);
   box-shadow: var(--ks-dubina-plocha);
 }
-.ks-market-page .market-head-actions { align-items: end; }
-.ks-market-page .market-buyer-field { min-width: min(15rem, 100%); }
-.ks-market-page .market-head-facts { gap: 4px 20px; }
-.ks-market-page .dossier-tabs {
-  position: static;
-  flex: none;
-  padding: 2px 4px;
-  overflow: auto;
-  background: var(--ks-udubljeno);
+.ks-market-page .market-head-identity { flex: 1 1 auto; align-items: center; gap: 5px 12px; min-width: 0; }
+.ks-market-page .market-head-title .ui-title { font: 700 24px/1 var(--ks-naslovi); white-space: nowrap; }
+.ks-market-page .market-head-actions { align-items: center; gap: 5px 10px; }
+.ks-market-page .market-buyer-field { display: flex; flex-direction: row; align-items: center; gap: 6px; min-width: 0; margin: 0; }
+.ks-market-page .market-buyer-field .ui-field-label { margin: 0; color: var(--ks-tih); font-size: 13px; white-space: nowrap; }
+.ks-market-page .market-buyer-field select { min-height: 30px; max-width: 13rem; padding: 2px 8px; font-size: 14px; }
+.ks-market-page .market-head-facts {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; padding: 3px 2px;
+  border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno);
 }
+.ks-market-page .market-head-facts > div { display: flex; align-items: baseline; gap: 6px; padding: 0 10px; }
+.ks-market-page .market-head-facts > div + div { border-left: 1px solid var(--ks-linija); }
+.ks-market-page .market-head-facts dt { font: 400 13px/1.1 var(--ui-font-body); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.ks-market-page .market-head-facts dd { font: 700 16px/1.1 var(--ks-naslovi); white-space: nowrap; }
+.ks-market-page .market-head-hint { font-size: 13px; }
+.ks-market-page .market-head .ui-button { min-height: 30px; padding: 3px 10px; font-size: 14px; }
+.ks-market-page .dossier-tabs { position: static; flex: none; padding: 0 4px; overflow: auto; background: var(--ks-udubljeno); }
 .ks-market-page .dossier-tabs .ui-tabs { min-width: max-content; }
+.ks-market-page .dossier-tabs .ui-tab { min-height: 34px; padding: 5px 10px; }
 .ks-market-panel {
   display: flex;
   flex: 1;
