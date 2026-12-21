@@ -4377,4 +4377,9 @@ Card878 --> MemberPanel1344 : izbor republike, targetShares, note
 MemberPanel1344 --> Manual874 : POST {memberStateId, pots, targetShares, note}
 Recommendation879 --> Recommendation879 : resolveTargetFactors / normalizeRecommendationNote
 
+' REQ-SW-1345: univerziteti, nivo i filteri u imeniku gradova države (#848)
+component "SimulationCitiesTable\n(opcionalna kolona Univerzitet: showUniversities)" as CitiesUni1345
+CityDir259 --> CitiesUni1345 : ?tab=cities (universityCount, universityLevelTotal)
+CityDir259 --> CityDir259 : filteri university / no_university, ?uniLevel=, sort universities
+
 @enduml

@@ -68,4 +68,5 @@ test('pored imena grada je samo znak glavnog grada; okupacija i fabrike koje pad
   assert.match(capitalRow.textContent, /1 pada/);
   assert.match(occupiedRow.textContent, /Okupiran/);
   assert.doesNotMatch(occupiedRow.querySelector('.dossier-cell-name').textContent, /Okupiran/);
+  assert.doesNotMatch(view.container.textContent, /Univerzitet/, 'bez showUniversities kolona ostaje skrivena');
 });

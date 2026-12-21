@@ -19459,4 +19459,20 @@
     Backend validira `targetShares` i `note`, bilježi ih u payload preporuke (`customShares: true`, `note`), prilagođava AI faktore republike prema razlici između zadanog i trenutnog procenta i prikazuje smjernicu i u istoriji KF i na kartici „Preporuka KF“ na Ekonomiji republike.
     Preporuka ostaje informativna (bez prihvatanja/odbijanja i bez kazni na odnos).
 
+- id: REQ-SW-1345
+  name: Prikaz univerziteta, nivoa i filtera u imeniku gradova države
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #848. Dopuna REQ-SW-259 i REQ-SW-587. Na kartici „Gradovi“ / „Teritorija“ države
+    (`/simulations/:id/states/:stateId?tab=cities`), tabela gradova (`SimulationCitiesTable` sa
+    `showUniversities`) prikazuje novu sortabilnu kolonu **„Univerzitet“** sa postojećim podacima
+    iz `buildStateRecord` (`universityCount`, `universityLevelTotal`: `—` kada nema univerziteta,
+    `nv. X` za jedan univerzitet ili `N · nv. X` za više). Imenik (`StateCitiesDirectory` i
+    `stateCityDirectory.js`) dodaje brze filtere **„Sa univerzitetom“** i **„Bez univerziteta“**,
+    izbor minimalnog nivoa univerziteta (`?uniLevel=`, vrijednosti 1+, 2+, 3+, 5+, 10+) i opciju
+    sortiranja **„Univerziteti“**. Svi filteri i sortiranje čuvaju se u URL-u i pri povratku iz
+    dosijea grada. Ostale tabele gradova izvan stranice države zadržavaju dosadašnji skup kolona.
+
+
 
