@@ -273,8 +273,8 @@ i komandama za nastavak obilaska.
 
 ### Dosije vojske (REQ-SW-1302)
 
-Pregled koristi zajedničku traku pokazatelja iznad dvije kolone. Potrebne odluke i nedostajuće naoružanje
-su uz lijevu ivicu, a tabela kategorija otvara inventar za izabranu kategoriju. Spremnost i troškovi
-ostaju uz inventar. U Naoružanju stablo jedinica zadržava izbor, traka kategorija pokazuje količinu
-i manjak, a pretraga i preklopnik tehničkih podataka ostaju uz tabelu. Formacija i ljudstvo se otvaraju
+Pregled staje na ekran bez skrola stranice. Zajednička traka pokazatelja je iznad dvije kolone. Lijevo su tabela
+„Naoružanje i manjak“ (ima, fali, iz Rezerve, naručeno, stvarno fali) i tabela svih jedinica, desno potrebna
+pažnja, spremnost, troškovi i nabavke. Red tabele otvara inventar kategorije ili jedinice. U Naoružanju stablo jedinica zadržava izbor, traka kategorija pokazuje količinu,
+manjak, naručeno i stvarni manjak, a pretraga i preklopnik tehničkih podataka ostaju uz tabelu. Formacija i ljudstvo se otvaraju
 iz zaglavlja izabranog čvora.

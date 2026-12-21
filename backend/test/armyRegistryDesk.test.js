@@ -181,3 +181,18 @@ test('odluka o popuni vodi direktno na formaciju izabrane jedinice', async (t) =
   assert.equal(params.get('formation'), '1');
   assert.ok(view.container.querySelector('.ks-army-inventory-formation').hasAttribute('open'));
 });
+
+// Issue #825 (REQ-SW-1336): Pregled zadržava sve cjeline ranijeg prikaza i pokazuje sve jedinice.
+test('Pregled na jednom ekranu ima sve cjeline, a tabela jedinica sortira i otvara jedinicu', async (t) => {
+  const view = await open(t, '/simulations/7/armies/1');
+  const brief = view.container.querySelector('.ks-army-brief');
+  for (const text of ['Borbeni poeni', 'Popunjenost jedinica', 'Ljudstvo', 'Naoružanje i manjak', 'Potrebna pažnja',
+    'Spremnost i održavanje', 'Troškovi po potezu', 'Nabavke']) assert.ok(brief.textContent.includes(text), text);
+  const units = brief.querySelector('.ks-army-units');
+  assert.equal(units.querySelector('tbody').querySelectorAll('tr').length, groups.filter(({ type }) => type === 'unit').length);
+  await click(findButton(units, 'Jedinica'));
+  await click(units.querySelector('tbody').querySelector('tr'));
+  const params = new URLSearchParams(view.location.search);
+  assert.equal(params.get('view'), 'weapons');
+  assert.ok(params.get('node'));
+});

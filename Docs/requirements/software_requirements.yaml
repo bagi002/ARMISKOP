@@ -19344,3 +19344,16 @@
     čvora u Naoružanju i Rasporedu i za manjak po tipu ispod čvora. Narudžbe stižu u Rezervu, pa se kod
     grupe i jedinice sa manjkom računaju narudžbe cijele vojske; popunjena jedinica ih ne prikazuje.
 
+- id: REQ-SW-1336
+  name: Pregled vojske na jednom ekranu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #825. Dopuna REQ-SW-1302. Zaglavlje vojske staje u dva reda, a pokazatelji se otvaraju uz putanju.
+    Pregled ne pomjera stranicu: pokazatelji su jedna traka, lijevo su tabela "Naoružanje i manjak"
+    (REQ-SW-1335) i tabela svih jedinica sa popunom, manjkom, komadima i poenima, a desno potrebna pažnja,
+    spremnost, troškovi i nabavke. Tabele se sortiraju klikom na zaglavlje, a red otvara naoružanje
+    kategorije ili jedinice. Kada prostor nije dovoljan, pomjeraju se lista jedinica i pojedina kolona.
+    Izabrana jedinica u Rasporedu stoji na ploči i ne ponavlja putanju. Svi podaci i radnje ranijeg
+    Pregleda ostaju dostupni.
+
