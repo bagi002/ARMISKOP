@@ -2734,7 +2734,7 @@ end
 MandateUi380 -> Pending378 : POST pending-decisions/:id/confirm | reject
 Pending378 -> Pending378 : izvrsilac vrste (SAVEPOINT); greska -> failed sa razlogom
 Turn349 -> Pending378 : expirePendingDecisions (expires_turn < novi potez; REQ-SW-534)
-participant "DecisionDossier (ladica depesa, REQ-SW-575)" as PendingQueue534
+participant "DecisionDossier (poređenje + prednosti/mane, REQ-SW-575, REQ-SW-1343)" as PendingQueue534
 Turn349 -> PendingQueue534 : posle poteza GET pending-decisions/open
 note right of PendingQueue534: Istovremeni pozivi dijele jedan zahtjev u letu, a servis samo čita bez sinhronizacije gradova (REQ-SW-1235)
 PendingQueue534 -> Pending378 : confirm|reject|war|peaceful | defer (expires = turn+1)

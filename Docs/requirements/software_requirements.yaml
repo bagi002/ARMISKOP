@@ -19431,3 +19431,16 @@
     reda). Zbijena je i traka kartica ispod nje. Nijedan podatak ni radnja nisu uklonjeni, a stari
     prikaz izvan Komandnog stola ostaje nepromijenjen.
 
+- id: REQ-SW-1343
+  name: Prednosti, mane i poređenje ishoda u depeši odluke
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #849. Dopuna REQ-SW-575 i Komandnog stola (`Docs/stil/komandni-sto.md`). Dosije depeše
+    (`DecisionDossier`) pored naslova, predlagača i roka prikazuje poređenje trenutnog i traženog
+    stanja (npr. doprinos `100% → 94% (−6 p.p.)` i tražena prava za `confederation_rights_demand`,
+    iznos/kamatu/rate za kredite) te dva uporedna bloka **„Ako prihvatiš“** i **„Ako odbiješ“** sa
+    jasnim prednostima (`+`) i manama (`−`) zasnovanim na stvarnim pravilima igre (npr.
+    `RELATION_DELTAS.rightsDemandAccepted = +3`, `rightsDemandRejected = -6`), uz kratku bilješku za
+    **„Kontra“** kada je dostupna. Obavještenja koja se samo čitaju zadržavaju dosadašnji prikaz.
+

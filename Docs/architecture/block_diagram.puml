@@ -2382,7 +2382,7 @@ AiChip574 --> UiKit571
 
 
 ' REQ-SW-575: ladica depesa
-component "Ladica depesa u HUD-u (DispatchTray portal na body +\nDecisionDossier sa posljedicom + usePendingDecisionQueue;\nsamo odluke mojih drzava; REQ-SW-575;\nzahtjev za otvorene odluke: jedan u letu, servis samo čita, REQ-SW-1235)" as Dispatch575
+component "Ladica depesa u HUD-u (DispatchTray portal na body +\nDecisionDossier sa DecisionOutcomesPanel + pendingDecisionOutcomesUi;\nsamo odluke mojih drzava; REQ-SW-575, REQ-SW-1343;\nzahtjev za otvorene odluke: jedan u letu, servis samo čita, REQ-SW-1235)" as Dispatch575
 
 ' REQ-SW-651: clanica cita budzet KF
 component "paramStateOrConfederationMember\n(GET economy/finances za vlasnika KF ili clanicu)" as MemberRead651
