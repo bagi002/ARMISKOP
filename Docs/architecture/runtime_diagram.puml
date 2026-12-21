@@ -7114,7 +7114,7 @@ opt izgubljena veza ili osvježavanje nije uspjelo
   Home630 --> Player630 : zadržava zadnji prikaz i označava zastarjelo stanje
 end
 
-newpage Pregled i Teritorija izabrane države (#653, REQ-SW-1295)
+newpage Pregled i Teritorija izabrane države (#653, #822, REQ-SW-1295, REQ-SW-1338)
 actor "Igrač SP ili MP" as Player653
 participant "Stranica Države" as State653
 participant "Postojeći API" as Api653
