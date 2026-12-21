@@ -27,15 +27,22 @@ test('Narod ima pokazatelje i putanju za univerzitet; bez gradova prikazuje praz
 
 test('Komandni Narod prikazuje izvještaje i čuva izbor na staroj adresi education', () => {
   const education = {
-    engineerCount: 2, employedCount: 1, universityCount: 1, upkeepPerTurn: 300, bySkill: {},
+    engineerCount: 2, employedCount: 1, universityCount: 1, upkeepPerTurn: 300, bySkill: { rationalization: 2 },
+    knowledge: { index: 10, worldAverage: 40, ratio: 0.25, rank: 4, rankedCount: 6, universityCount: 1, universityLevels: 1, engineerCount: 2, engineerLevels: 4, isRisk: true },
     gdp: { isRisk: true, gdpPerCapita: 20, threshold: 40, worldGdpPerCapita: 53 },
     history: [{ turnNumber: 2, graduates: 1, immigrants: 0, retirements: 0, emigrants: 1 }]
   };
-  const available = { ...city, id: 3, name: 'Drugi grad' };
+  const available = { ...city, id: 3, name: 'Drugi grad', universityCount: 2, universityLevelTotal: 5, unemploymentPercent: 32 };
   const props = { simulationId: 1, desk: true, record: { ...record, education, cities: [city, available] } };
   const html = render('state/StatePeopleTab', props, '/simulations/1/states/1?tab=education&universityCity=3');
   assert.match(html, /Rizik odliva mozgova/);
+  assert.match(html, /BDP prag \(75%\)/);
+  assert.match(html, /Znanje prag \(50%\)/);
+  assert.match(html, /Gradovi države \(2\)/);
+  assert.match(html, /Drugi grad \(2 univ\. · 200\)/);
   assert.match(html, /Priliv i odliv inženjera po potezu/);
+  assert.match(html, /Priliv \(diplomci \+ doselili\)/);
+  assert.match(html, /neto <strong>0<\/strong>/);
   assert.match(html, /Inženjeri države/);
   assert.match(html, /cities\/3\?from=[^"]+tab%3Dpeople%26universityCity%3D3&amp;tab=universities/);
   const occupied = render('state/StatePeopleTab', { ...props, record: { ...props.record, cities: [{ ...city, isOccupied: true }] } });

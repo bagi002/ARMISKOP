@@ -14656,7 +14656,21 @@ class StatePeopleDesk746 <<React>> {
   +pokazatelji i dvije nezavisne ploče
   +izbor grada i ulaz u univerzitete
 }
+class StatePeopleMetrics823 <<React>> {
+  +buildSparkline, ton rizika i smjer promjene
+}
+class StatePeopleCitiesTable823 <<React>> {
+  +sortiranje (nezaposlenost, stanovnici, grad, univ.)
+  +izbor grada za univerzitet i link na dosije grada
+}
+class StateEducationDeskReport823 <<React>> {
+  +dijagnostika oba praga odliva (BDP i znanje)
+  +sažetak inženjera, indeks znanja i istorija sa legendom
+}
+StatePeopleDesk746 --> StatePeopleMetrics823
 StatePeopleDesk746 --> StatePeoplePanel
+StatePeoplePanel --> StatePeopleCitiesTable823
+StatePeopleDesk746 --> StateEducationDeskReport823
 StatePeopleDesk746 --> StateEducationCard250
 
 ' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
