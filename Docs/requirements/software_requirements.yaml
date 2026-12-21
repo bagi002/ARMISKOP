@@ -19368,3 +19368,14 @@
     tabeli država unutar registra, a zaglavlja kolona se prirodno prelamaju uz zbijeniji razmak ćelija
     i minimalnu veličinu slova 13 px. Nijedna kolona ni radnja nije uklonjena.
 
+- id: REQ-SW-1338
+  name: Fokusirana karta sa rijekama i oznakama gradova na Pregledu države
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #822. Dopuna REQ-SW-1295. Karta „Moja teritorija“ na Pregledu države (Komandni sto) koristi
+    fokusirani kadar (`buildStateMiniMap` sa `focused: true`) i komponentu `HeadquartersMap`: jasnije
+    prilagođavanje proporcijama okvira, izražena granica države, čitljivije susjedne države, rijeke,
+    jezera, romb za glavni grad, čitljiva imena gradova sa tamnim obrisom i kratka legenda ispod karte
+    (glavni grad, grad, okupirano kad postoji). Stari prikaz izvan Komandnog stola ostaje nepromijenjen.
+
