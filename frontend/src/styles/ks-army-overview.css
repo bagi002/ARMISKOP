@@ -1,0 +1,103 @@
+/* Pregled vojske na Komandnom stolu (REQ-SW-1336): stranica bez skrola, pomjeraju se kolone i lista jedinica. */
+.ks-army-brief { display: flex; flex-direction: column; gap: 10px; height: 100%; min-width: 0; min-height: 0; }
+.ks-army-brief-grid {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1.62fr) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  gap: 12px;
+}
+.ks-army-brief-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ks-ivica) transparent;
+}
+.ks-army-brief-column > * { flex: none; }
+
+/* Pokazatelji su jedna udubljena traka instrumenata, ne pet kartica. */
+.ks-army-brief .army-vitals {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  flex: none;
+  gap: 0;
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-army-brief .army-vital { position: relative; min-width: 0; border-radius: 0; }
+.ks-army-brief .army-vital + .army-vital { border-inline-start: 1px solid var(--ks-linija); }
+.ks-army-brief .army-vital .ui-stat {
+  display: grid;
+  gap: 0;
+  height: 100%;
+  padding: 7px 14px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ks-army-brief .army-vital .ui-stat-label { color: var(--ks-tih); font-size: 14px; font-weight: 400; line-height: 1.2; letter-spacing: 0; text-transform: none; }
+.ks-army-brief .army-vital .ui-stat-value { font: 700 26px/1.15 var(--ks-naslovi); }
+.ks-army-brief .army-vital .ui-stat-hint { font-size: 13px; }
+.ks-army-brief button.army-vital:hover { background: color-mix(in srgb, var(--ks-uzdignuto) 45%, transparent); box-shadow: inset 0 -2px var(--ks-akcija); }
+
+.ks-army-brief :is(.army-card, .army-attention, .ks-army-category-ledger, .ks-army-units) {
+  min-width: 0;
+  padding: 10px 12px;
+  background: linear-gradient(165deg, var(--ks-plocha-vrh), var(--ks-plocha) 72%);
+  box-shadow: var(--ks-dubina-plocha);
+}
+.ks-army-brief :is(.army-card-head h2, .army-attention .ui-title) { margin: 0; font: 700 24px/1.1 var(--ks-naslovi); }
+.ks-army-brief .ks-army-calm { margin: 0; color: var(--ks-tih); }
+.ks-army-brief .army-attention-list { max-height: 13rem; }
+.ks-army-brief .army-attention-list li {
+  border: 0;
+  border-inline-start: 3px solid var(--ks-paznja);
+  background: var(--ks-udubljeno);
+}
+.ks-army-brief .army-attention-list .ui-button { flex: none; }
+.ks-army-category-ledger .ui-table-wrap { margin-top: 8px; }
+.ks-army-category-ledger .ui-table th { white-space: normal; }
+
+.ks-army-category-ledger .ui-table tfoot :is(th, td) { padding: 5px 8px; border-top: 1px solid var(--ks-ivica); font-weight: 700; }
+.ks-army-category-ledger .ui-table tfoot td { text-align: right; font-variant-numeric: tabular-nums; }
+.ks-army-missing small { margin-inline-start: 6px; color: var(--ks-tih); }
+.ks-army-none { color: var(--ks-tih); }
+.ks-army-finding.is-short { color: var(--ks-los); font-weight: 600; }
+
+/* Pregled: jedinice, spremnost i troškovi (REQ-SW-1336). */
+.ks-army-brief .army-card-head { min-height: 0; }
+.ks-army-brief .ks-army-units { display: flex; flex: 1 1 11rem; flex-direction: column; gap: 6px; min-height: 11rem; }
+.ks-army-units .ui-table-wrap.is-sticky { flex: 1; min-height: 0; max-height: none; }
+.ks-army-units .ui-table tbody :is(td, th) { height: 32px; padding-block: 3px; }
+.ks-army-unit-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; }
+.ks-army-unit-name small { color: var(--ks-tih); font-size: 14px; font-weight: 400; }
+.ks-army-unit-fill { width: 9rem; }
+.ks-army-units .army-fill-bar { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; gap: 6px; }
+.ks-army-brief .army-card { gap: 7px; }
+.ks-army-brief .army-card-note { margin: 0; font-size: 13px; }
+.ks-army-brief .army-readiness-list li { gap: 8px; padding: 3px 0; grid-template-columns: auto minmax(0, 1fr) auto 5.4rem; }
+.ks-army-brief :is(.army-readiness-list, .army-turn-costs-list) li.is-zero { color: var(--ks-tih); opacity: 1; }
+.ks-army-brief :is(.army-readiness-name, .army-turn-costs-list li > span) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.ks-army-brief .army-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; }
+.ks-army-brief .army-facts > div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border: 0; }
+.ks-army-brief :is(.army-readiness-name, .army-turn-costs-list) small { font-size: 13px; }
+.ks-army-brief .army-turn-costs-list li { padding-block: 3px; }
+
+@container ks-screen (max-width: 900px) {
+  .ks-army-brief { height: auto; }
+  .ks-army-brief-grid { grid-template: none / minmax(0, 1fr); }
+  .ks-army-brief .army-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ks-army-brief .ks-army-units { max-height: 24rem; }
+}
+@media (max-height: 800px) {
+  .ks-army-brief { gap: 8px; }
+  .ks-army-brief .army-vital .ui-stat { padding: 4px 12px; }
+  .ks-army-brief .army-vital .ui-stat-value { font-size: 23px; }
+  .ks-army-category-ledger .ui-table tbody :is(td, th) { height: 28px; padding-block: 2px; }
+}

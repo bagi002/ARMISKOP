@@ -37,7 +37,7 @@ function ArmyStructureView({ commandCenter, incomingByNode, isSaving, nodeAction
           hasLocate={desk}
         />
         <ArmySelectedUnitPanel ref={panelRef} commandCenter={commandCenter} nodeActions={nodeActions} isSaving={isSaving}
-          onOpenWeapons={onOpenWeapons} hidden={wide} />
+          onOpenWeapons={onOpenWeapons} hidden={wide} incomingByNode={incomingByNode} desk={desk} />
       </div>
     </>
   );

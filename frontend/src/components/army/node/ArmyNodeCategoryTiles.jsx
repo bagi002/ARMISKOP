@@ -1,6 +1,8 @@
 import ArmyFillBar from '../ArmyFillBar';
 import { buildNodeCategoryTiles } from '../../../utils/armyNodeFormationUi';
 import { ALL_CATEGORIES } from '../../../utils/armyPageViewsUi';
+import { addShortageCover } from '../../../utils/armyUnitShortageUi';
+import ArmyShortageNote from './ArmyShortageNote';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { formatWeaponStat } from '../../../utils/procurementUi';
 
@@ -11,15 +13,14 @@ function resolveTileTone(tile) {
 }
 
 function resolveTileNote(tile) {
-  if (tile.missing > 0) return `fali ${formatRoundedNumber(tile.missing)}`;
   if (tile.excess > 0) return `višak ${formatRoundedNumber(tile.excess)}`;
   return `${formatRoundedNumber(tile.share)}%`;
 }
 
 // Jedan red plocica kategorija cvora: komadi (uz maksimum formacije), poeni i manjak; klik bira
 // kategoriju tabele naoruzanja (REQ-SW-286, REQ-SW-318, REQ-SW-483).
-function ArmyNodeCategoryTiles({ node, formation, activeCategory = null, onSelectCategory }) {
-  const tiles = buildNodeCategoryTiles(node, formation);
+function ArmyNodeCategoryTiles({ node, formation, groups, incomingByNode, activeCategory = null, onSelectCategory }) {
+  const tiles = addShortageCover(buildNodeCategoryTiles(node, formation), { node, groups, incomingByNode });
   if (tiles.length === 0) return null;
 
   return (
@@ -52,7 +53,8 @@ function ArmyNodeCategoryTiles({ node, formation, activeCategory = null, onSelec
               {tile.maximum > 0 ? <small> / {formatRoundedNumber(tile.maximum)}</small> : null}
             </strong>
             <ArmyFillBar ratio={barWidth / 100} label={tile.maximum > 0 ? "Popuna kategorije" : "Udio u poenima"} showLabel={false} />
-            <span className="army-cat-meta">{formatWeaponStat(tile.points)} p · <em>{resolveTileNote(tile)}</em></span>
+            <span className="army-cat-meta">{formatWeaponStat(tile.points)} p{tile.missing > 0 ? null : <> · <em>{resolveTileNote(tile)}</em></>}</span>
+            <ArmyShortageNote row={tile} />
           </button>
         );
       })}

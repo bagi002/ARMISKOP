@@ -1,39 +1,5 @@
 /* Vojni dosije na Komandnom stolu (REQ-SW-1302). */
-.ks-army-brief, .ks-army-brief-column {
-  display: grid;
-  align-content: start;
-  gap: 10px;
-  min-width: 0;
-}
-.ks-army-brief-grid {
-  display: grid;
-  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
-  align-items: start;
-  gap: 10px;
-}
-.ks-army-brief .army-vitals { gap: 8px; }
-.ks-army-brief .army-vital { min-width: 0; }
-.ks-army-brief .army-vital .ui-stat { background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
-.ks-army-brief button.army-vital:hover .ui-stat { border-color: var(--ks-akcija); }
-.ks-army-brief :is(.army-card, .army-attention, .ks-army-category-ledger) {
-  min-width: 0;
-  padding: 10px 12px;
-  background: linear-gradient(165deg, var(--ks-plocha-vrh), var(--ks-plocha) 72%);
-  box-shadow: var(--ks-dubina-plocha);
-}
-.ks-army-brief :is(.army-card-head h2, .army-attention .ui-title),
 .ks-army-inventory .army-tree > h2 { margin: 0; font: 700 24px/1.1 var(--ks-naslovi); }
-.ks-army-brief .army-attention .ui-empty { padding-block: 9px; }
-.ks-army-brief .army-attention-list { max-height: 15rem; }
-.ks-army-brief .army-attention-list li {
-  border: 0;
-  border-inline-start: 3px solid var(--ks-paznja);
-  background: var(--ks-udubljeno);
-}
-.ks-army-brief .army-attention-list .ui-button { flex: none; }
-.ks-army-category-ledger .ui-table-wrap { margin-top: 8px; }
-.ks-army-category-ledger .ui-table th { white-space: normal; }
-
 .ks-army-inventory .army-tree {
   background: var(--ks-plocha);
   border-color: var(--ks-linija);
@@ -82,9 +48,8 @@
   background: var(--ks-udubljeno);
   box-shadow: var(--ks-dubina-udubljeno);
 }
-.ks-army-inventory-filters .ui-button { gap: 6px; white-space: normal; }
+.ks-army-inventory-filters .ui-button { flex: 1 1 auto; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; white-space: normal; text-align: start; }
 .ks-army-inventory-filters strong { font-variant-numeric: tabular-nums; }
-.ks-army-inventory-filters small { color: var(--ks-paznja); }
 .ks-army-inventory-filters [aria-pressed="true"] { border-bottom-color: var(--ks-akcija); box-shadow: inset 0 -2px var(--ks-akcija); }
 .ks-army-inventory-record .armyv3-detail-toolbar {
   position: sticky;
@@ -102,12 +67,39 @@
 .ks-army-inventory-record .armyv3-category-head { margin: 0; padding: 4px 8px; background: var(--ks-udubljeno); }
 .ks-army-inventory-record .armyv3-stack-name strong { white-space: normal; overflow-wrap: anywhere; }
 
-@container ks-screen (max-width: 900px) {
-  .ks-army-brief-grid { grid-template-columns: minmax(0, 1fr); }
-  .ks-army-brief .army-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 @container ks-screen (max-width: 720px) {
   .ks-army-detail .ks-army-inventory { height: auto; grid-template-rows: minmax(13rem, 20rem) auto; }
   .ks-army-inventory-record .armyv3-detail-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
   .ks-army-inventory-record .armyv3-detail-count { grid-column: 1; grid-row: 2; }
+}
+
+/* Fali / naručeno / stvarno fali uz zbirni broj (REQ-SW-1335). */
+.ks-army-detail .army-shortage-note { color: var(--ks-tih); }
+.ks-army-detail :is(.army-shortage-note, .ks-army-category-ledger) .is-short { color: var(--ks-los); }
+.ks-army-detail :is(.army-shortage-note, .ks-army-category-ledger) .is-covered { color: var(--ks-dobar); }
+.ks-army-inventory-filters [aria-pressed='true'] .is-short { padding: 0 5px; background: var(--ks-udubljeno); }
+/* Zaglavlje dosijea u dva reda; pokazatelji se otvaraju uz putanju. */
+.ks-army-detail .army-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.ks-army-detail .army-head-identity { grid-column: 1 / -1; grid-row: 2; align-items: center; }
+.ks-army-detail .ks-army-facts { grid-column: 2; grid-row: 1; }
+.ks-army-detail .ks-army-facts[open] { grid-column: 1 / -1; grid-row: 3; }
+.ks-army-detail .army-head-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; }
+
+/* Izabrana jedinica u Rasporedu: ista ploča kao inventar, zbijene radnje. */
+.ks-army-detail .army-selected-panel { padding: 10px 12px; background: linear-gradient(165deg, var(--ks-plocha-vrh), var(--ks-plocha) 60%); }
+.ks-army-detail .army-selected-panel .army-node-title h2 { font: 700 26px/1.1 var(--ks-naslovi); overflow-wrap: anywhere; }
+.ks-army-detail .army-selected-panel .army-node-actions { gap: 4px; }
+.ks-army-detail .army-selected-panel :is(.army-node-actions, .army-formation-actions) .ui-button { min-height: 30px; padding: 3px 8px; }
+.ks-army-detail .army-selected-panel :is(.army-node-facts, .army-formation-strip) {
+  padding: 7px 9px;
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+}
+.ks-army-detail .army-selected-panel .army-cat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.ks-army-detail .army-selected-panel .army-cat-tile { border-radius: var(--ks-oblina); background: var(--ks-udubljeno); }
+.ks-army-detail .army-selected-panel .army-cat-label { font-size: 13px; letter-spacing: 0; text-transform: none; }
+
+@media (min-width: 1000px) and (min-height: 721px) {
+  .ks-army-panel:is(.ks-army-panel-overview, .ks-army-panel-structure) { overflow: hidden; }
 }

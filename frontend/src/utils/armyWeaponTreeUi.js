@@ -1,3 +1,5 @@
+import { resolveStackCategoryLabel } from './simulationArmyDetailsUi';
+
 function sortByIdAscending(left, right) {
   return Number(left.id) - Number(right.id);
 }
@@ -63,7 +65,7 @@ function groupStacksByCategory(stacks) {
   const grouped = new Map();
 
   for (const stack of stacks) {
-    const category = stack.categoryLabel ?? stack.category ?? 'Nedefinisano';
+    const category = resolveStackCategoryLabel(stack);
 
     if (!grouped.has(category)) {
       grouped.set(category, []);

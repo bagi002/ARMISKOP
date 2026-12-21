@@ -3,8 +3,8 @@ import { formatRoundedNumber } from '../../utils/displayNumber';
 
 // Koliko cega fali u jedinicama ispod izabranog holdinga, po tipu naoruzanja (REQ-SW-477);
 // holdingId null prikazuje manjak cijele vojske (REQ-SW-483).
-function ArmyHoldingShortage({ index, holdingId }) {
-  const rows = buildHoldingShortage(index, holdingId);
+function ArmyHoldingShortage({ index, holdingId, incomingByNode }) {
+  const rows = buildHoldingShortage(index, holdingId, incomingByNode);
 
   if (rows.length === 0) {
     return <p className="ui-muted army-capacity-note">Jedinicama ispod ovog čvora ne nedostaje naoružanje.</p>;
@@ -20,8 +20,9 @@ function ArmyHoldingShortage({ index, holdingId }) {
           </span>
           <span className="army-shortage-missing">nedostaje <b>{formatRoundedNumber(row.missing)}</b></span>
           <span className="army-shortage-cover">
-            {row.inReserve > 0 ? <span className="is-reserve">u Rezervi {formatRoundedNumber(row.inReserve)}</span> : null}
-            {row.missing > row.inReserve ? <span className="is-buy">nabaviti {formatRoundedNumber(row.missing - row.inReserve)}</span> : <span className="is-ok">Rezerva pokriva</span>}
+            {row.fromReserve > 0 ? <span className="is-reserve">u Rezervi {formatRoundedNumber(row.fromReserve)}</span> : null}
+            {row.arriving > 0 ? <span className="is-arriving">naručeno {formatRoundedNumber(row.arriving)}</span> : null}
+            {row.toBuy > 0 ? <span className="is-buy">stvarno fali {formatRoundedNumber(row.toBuy)}</span> : <span className="is-ok">pokriveno</span>}
           </span>
         </li>
       ))}

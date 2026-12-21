@@ -4272,6 +4272,8 @@ ArmyDesk637 --> MapDesk636 : povratak na mapu
 
 component "Operativni pregled i inventar vojske (#794)" as ArmyWorkspace794
 ArmyDesk637 --> ArmyWorkspace794 : postojeći podaci, odabrani čvor i kategorija
+component "Pokriće manjka: Rezerva i otvoreni ugovori\n(#826, REQ-SW-1335; kategorija po ključu, #827, REQ-SW-1334)" as ArmyCover826
+ArmyWorkspace794 --> ArmyCover826 : fali, naručeno, stvarno fali
 
 component "Registar ratova i dokumenata (#642, REQ-SW-1303)" as WarRegister642
 component "Radni prikazi rata, bitke i pregovora" as WarWork642

@@ -24,7 +24,7 @@ function resolveSummary(node, formation) {
 // Traka formacije izabranog cvora: popunjenost, popuna i modernizacija iz Rezerve (REQ-SW-323, REQ-SW-478),
 // ljudstvo jedinice (REQ-SW-467) i manjak po tipu ispod holdinga ili cijele vojske (REQ-SW-477, REQ-SW-483).
 function ArmyNodeFormationStrip({
-  node, index, formation, isSaving = false, onRefillNode, onUpgradeNode, onSetGroupPersonnel, onSetGroupElite, onPullFromLessElite
+  node, index, formation, isSaving = false, onRefillNode, onUpgradeNode, onSetGroupPersonnel, onSetGroupElite, onPullFromLessElite, incomingByNode
 }) {
   const isUnit = node.type === 'unit';
   const unitControls = isUnit && !node.isDefault ? (
@@ -78,7 +78,7 @@ function ArmyNodeFormationStrip({
       {!isUnit && formation.missing > 0 ? (
         <details className="army-formation-shortage">
           <summary>Manjak po tipu naoružanja ispod ovog čvora</summary>
-          <ArmyHoldingShortage index={index} holdingId={node.isArmyRoot ? null : node.id} />
+          <ArmyHoldingShortage index={index} holdingId={node.isArmyRoot ? null : node.id} incomingByNode={incomingByNode} />
         </details>
       ) : null}
       {lacksRifles ? (
