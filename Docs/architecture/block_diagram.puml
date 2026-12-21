@@ -4285,7 +4285,7 @@ WarRegister642 --> WarWork642 : odabrani predmet i kartica
 WarWork642 --> WarReturns642 : provjeren izvor i povratak
 WarWork642 --> WarPages958 : postojeći podaci i dozvole
 
-component "Registar ponuda i izabrani artikl (#638, REQ-SW-1304;\nkategorije bez skrola, karakteristike u redu, sortiranje po koloni, REQ-SW-1326;\nnajveća količina narudžbe uz artikl, bez limita 5000, REQ-SW-1331;\ntri siluete po kategoriji, REQ-SW-1332; slojevite ilustracije naoružanja, #829, REQ-SW-1340)" as OfferDesk638
+component "Registar ponuda i izabrani artikl (#638, REQ-SW-1304;\nkategorije bez skrola, karakteristike u redu, sortiranje po koloni, REQ-SW-1326;\nnajveća količina narudžbe uz artikl, bez limita 5000, REQ-SW-1331;\ntri siluete po kategoriji, REQ-SW-1332; slojevite ilustracije naoružanja, #829, REQ-SW-1340; kompaktna gornja traka, #828, REQ-SW-1342)" as OfferDesk638
 component "Detalji pregovora, tendera i ugovora" as Procurement638
 MarketView1050 --> OfferDesk638 : filter, izbor i kupac
 OfferDesk638 --> OwnedRecord1203 : prikazuje odgovor trenutnog kupca

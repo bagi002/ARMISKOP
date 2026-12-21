@@ -19419,3 +19419,15 @@
     prikazuje opciju „Rebaziraj ovdje“ (a mješovita formacija „Rebaziraj avijaciju ovdje“), dok
     gradovi drugih država ostaju strani.
 
+- id: REQ-SW-1342
+  name: Kompaktna gornja traka Nabavke na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #828. Dopuna REQ-SW-1304. Gornja traka ekrana Nabavka (`/simulations/:id/market`) na
+    Komandnom stolu sabijena je po visini: naslov, inline izbori „Kupuješ za“ i „Vojska za nabavku“
+    (natpis pored polja umjesto iznad), udubljena traka kase i obaveza (natpis i iznos u istom redu,
+    minimalno 13 px) i radnje stanu u jedan kompaktan pojas (na užem ekranu prelaze u dva zbijena
+    reda). Zbijena je i traka kartica ispod nje. Nijedan podatak ni radnja nisu uklonjeni, a stari
+    prikaz izvan Komandnog stola ostaje nepromijenjen.
+

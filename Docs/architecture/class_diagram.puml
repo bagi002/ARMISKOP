@@ -14889,6 +14889,9 @@ class WeaponCategoryArt1332 <<React>> {
 class MarketOfferDetail638 <<React>> {
   +najveća količina narudžbe (REQ-SW-1331)
 }
+class MarketCommandHead1342 <<React>> {
+  +kompaktna gornja traka na Komandnom stolu (#828, REQ-SW-1342)
+}
 class MarketDeskUi638 <<module>> {
   +readOfferFilters()
   +describeMarketOffer()
