@@ -987,7 +987,8 @@ class AdmitConfederationMemberCard532 <<frontend>> {
 }
 
 ' REQ-SW-575: red odluka je ladica depesa u HUD-u (nekadasnji PendingDecisionQueueModal)
-class "DecisionDossier (REQ-SW-575)" as PendingDecisionQueueModal534 <<frontend>> {
+class "DecisionDossier (REQ-SW-575, REQ-SW-1343)" as PendingDecisionQueueModal534 <<frontend>> {
+  +DecisionOutcomesPanel (poređenje, Ako prihvatiš / Ako odbiješ / Kontra)
   +GameModal dosije jedne odluke
   +Enter potvrdi / Esc zatvori
   +deferToNextTurn()
