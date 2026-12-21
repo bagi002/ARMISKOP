@@ -20,7 +20,7 @@ const LEGACY_PEACE_CLAUSE_TYPES = ['general'];
 const PEACE_OBLIGATION_TYPES = ['income_tribute', 'arms_limitation', 'non_aggression', 'demilitarized_zone'];
 
 const PEACE_WEAPON_CATEGORIES = {
-  small_arms: 'Puske',
+  small_arms: 'Puške',
   armored_vehicles: 'Oklopna vozila',
   artillery: 'Artiljerija',
   tanks: 'Tenkovi',

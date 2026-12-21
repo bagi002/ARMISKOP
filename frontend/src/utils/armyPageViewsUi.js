@@ -1,6 +1,7 @@
-import { armyCategoryLabels } from './simulationArmyDetailsUi';
+import { armyCategoryLabels, resolveStackCategoryLabel } from './simulationArmyDetailsUi';
 import { resolveStackTotalPoints } from './armyWeaponStackPresentationUi';
 import { resolveArmyGroupDisplayName } from './armyGroupNameUi';
+import { resolveUnitFill } from './armyReviewUi';
 
 // Pod-kartice stranice vojske (?view=) (REQ-SW-271).
 const ARMY_VIEWS = Object.freeze([
@@ -26,7 +27,7 @@ function buildCategorySummary(army, incoming) {
   const stacks = Array.isArray(army?.weaponStacks) ? army.weaponStacks : [];
   const totalPoints = stacks.reduce((sum, stack) => sum + resolveStackTotalPoints(stack), 0);
   return armyCategoryLabels.map((category) => {
-    const categoryStacks = stacks.filter((stack) => (stack.categoryLabel ?? stack.category) === category.label);
+    const categoryStacks = stacks.filter((stack) => resolveStackCategoryLabel(stack) === category.label);
     const points = categoryStacks.reduce((sum, stack) => sum + resolveStackTotalPoints(stack), 0);
     return {
       ...category,
@@ -50,4 +51,14 @@ function buildUnitRanking(index) {
     .sort((left, right) => Number(right.points ?? 0) - Number(left.points ?? 0));
 }
 
-export { ALL_CATEGORIES, ARMY_VIEWS, buildCategorySummary, buildUnitRanking, resolveArmyView, resolveCategoryParam };
+// Redovi tabele jedinica: popuna i manjak iz formacijske tablice; Rezerva je nema (REQ-SW-1336).
+function buildUnitRows(units) {
+  return units.map((unit) => ({
+    ...unit,
+    fill: unit.isDefault ? null : resolveUnitFill(unit),
+    missing: unit.isDefault ? 0 : (unit.capacity ?? []).reduce((sum, entry) => sum + Math.max(0, Number(entry.missing) || 0), 0),
+    weaponCount: Number(unit.totalWeaponCount ?? 0)
+  }));
+}
+
+export { ALL_CATEGORIES, ARMY_VIEWS, buildCategorySummary, buildUnitRanking, buildUnitRows, resolveArmyView, resolveCategoryParam };

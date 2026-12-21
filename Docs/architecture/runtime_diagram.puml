@@ -7133,14 +7133,16 @@ opt igrač vodi više država
   State653 -> Api653 : učitavanje po novom ID-u
 end
 
-newpage Narod na Komandnom stolu (#746, REQ-SW-1311)
+newpage Narod na Komandnom stolu (#746, #823, REQ-SW-1311, REQ-SW-1333)
 actor "Igrač" as Player746
 participant "Narod" as People746
+participant "Gradovi / obrazovanje" as PeopleSub823
 participant "Univerziteti grada" as City746
 Player746 -> People746 : otvori tab people ili education
-People746 --> Player746 : pokazatelji, nacionalnosti i obrazovanje
-Player746 -> People746 : bira dostupan grad
-People746 -> City746 : tab universities, postojeći način plaćanja i povratna adresa
+People746 --> Player746 : pokazatelji sa trendom, nacionalnosti, gradovi i obrazovanje
+Player746 -> PeopleSub823 : sortira gradove ili bira grad za univerzitet
+PeopleSub823 --> Player746 : ažuriran izbor universityCity u adresi
+Player746 -> City746 : otvori grad ili tab universities (postojeći način plaćanja i povratna adresa)
 City746 --> People746 : povratak na isti grad u kartici Narod
 
 newpage Sljedeći obračun izabrane države (#631, REQ-SW-1296)
@@ -7269,7 +7271,8 @@ actor "Igrač" as Player794
 participant "Pregled vojske" as Overview794
 participant "Inventar" as Inventory794
 participant "Dosije tipa ili postojeća radnja" as Action794
-Overview794 --> Player794 : pokazatelji, upozorenja, manjak i registar kategorija
+Overview794 -> Overview794 : manjak - Rezerva - otvoreni ugovori = stvarno fali (REQ-SW-1335)
+Overview794 --> Player794 : pokazatelji, upozorenja, kategorije sa manjkom i sve jedinice (REQ-SW-1336)
 Player794 -> Overview794 : bira jedinicu ili kategoriju
 Overview794 -> Inventory794 : view=weapons, node ili cat
 Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike

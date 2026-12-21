@@ -113,7 +113,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | --- | --- |
 | Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno odluke po roku; ispod mape glavna vijest i kraći naslovi sa ulazom u izdanje Hronike |
 | Država → Pregled | mapa države i prečice do gradova i stanovništva, ispod trendovi, desno odluke s karticama za obračun te ratove i odnose |
-| Država → Narod | četiri pokazatelja iznad ploča; stanovništvo i nacionalni sastav lijevo; rizik odliva, izbor grada i izvještaj obrazovanja desno; radnje ostaju vidljive dok se pomjera sadržaj ploča |
+| Država → Narod | četiri pokazatelja sa trendom i znakom rizika iznad ploča; lijevo zaposlenost, 2×2 činjenice, nacionalnosti i sortabilna tabela gradova; desno rizik odliva, izbor grada sa brojem univerziteta i pročišćeni izvještaj obrazovanja sa dijagnostikom i istorijom |
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
 | Odnosi | stalna traka odredišta, registar država lijevo i dosije desno |
@@ -273,8 +273,8 @@ i komandama za nastavak obilaska.
 
 ### Dosije vojske (REQ-SW-1302)
 
-Pregled koristi zajedničku traku pokazatelja iznad dvije kolone. Potrebne odluke i nedostajuće naoružanje
-su uz lijevu ivicu, a tabela kategorija otvara inventar za izabranu kategoriju. Spremnost i troškovi
-ostaju uz inventar. U Naoružanju stablo jedinica zadržava izbor, traka kategorija pokazuje količinu
-i manjak, a pretraga i preklopnik tehničkih podataka ostaju uz tabelu. Formacija i ljudstvo se otvaraju
+Pregled staje na ekran bez skrola stranice. Zajednička traka pokazatelja je iznad dvije kolone. Lijevo su tabela
+„Naoružanje i manjak“ (ima, fali, iz Rezerve, naručeno, stvarno fali) i tabela svih jedinica, desno potrebna
+pažnja, spremnost, troškovi i nabavke. Red tabele otvara inventar kategorije ili jedinice. U Naoružanju stablo jedinica zadržava izbor, traka kategorija pokazuje količinu,
+manjak, naručeno i stvarni manjak, a pretraga i preklopnik tehničkih podataka ostaju uz tabelu. Formacija i ljudstvo se otvaraju
 iz zaglavlja izabranog čvora.

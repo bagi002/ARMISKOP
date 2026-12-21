@@ -13,7 +13,7 @@ import ArmyOverviewDesk from './ArmyOverviewDesk';
 import { buildUnitShortage } from '../../utils/armyUnitShortageUi';
 
 // Pod-kartica "Pregled": pokazatelji (REQ-SW-482), kategorije, spremnost, jedinice i nabavke (REQ-SW-271).
-function ArmyOverviewView({ desk, army, simulation, commandCenter, armyContracts, incomingByNode, onOpenView, isSaving, onModernize, onRetire }) {
+function ArmyOverviewView({ desk, army, simulation, commandCenter, armyContracts, incomingByNode, onOpenView, isSaving, onModernize, onRetire, onRefillNode }) {
   const categories = useMemo(() => buildCategorySummary(army, incomingByNode.get(ARMY_ROOT_NODE_ID)), [army, incomingByNode]);
   const units = useMemo(() => buildUnitRanking(commandCenter.index), [commandCenter.index]);
   const shortage = useMemo(() => buildUnitShortage(army, incomingByNode.get(ARMY_ROOT_NODE_ID)), [army, incomingByNode]);
@@ -24,7 +24,7 @@ function ArmyOverviewView({ desk, army, simulation, commandCenter, armyContracts
 
   if (desk) {
     return <ArmyOverviewDesk {...{ army, simulation, commandCenter, armyContracts, categories, units, shortage, unitCount, onOpenView, isSaving, onModernize, onRetire }}
-      onOpenUnit={openUnit} onOpenCategory={openCategory} />;
+      onOpenUnit={openUnit} onOpenCategory={openCategory} onRefill={onRefillNode ? () => onRefillNode(commandCenter.rootNode) : undefined} />;
   }
   return (
     <div className="army-overview">

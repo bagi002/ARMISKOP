@@ -19300,3 +19300,60 @@
     izgleda isto, a dvije artiljerije ili dva aviona ne moraju biti ista slika. Prekidač
     kategorije bez artikla zadržava osnovnu siluetu.
 
+- id: REQ-SW-1333
+  name: Refaktorisanje kartice Narod na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #823. Dopuna REQ-SW-1311. Na Komandnom stolu kartica Država → Narod uklanja duplirane
+    kartice pokazatelja i pruža jasniji i korisniji radni pregled:
+    - Gornja traka od četiri pokazatelja dodaje mini grafikon trenda (sparkline), boju i znak
+      smjera promjene te oznaku upozorenja kada su nezaposlenost, indeks znanja ili BDP u rizičnoj zoni.
+    - Ploča Stanovništvo prikazuje traku zaposlenosti sa jasnim procentom, simetričnu 2×2 mrežu
+      ključnih činjenica (zaposleni, bez posla, slobodna mjesta, BDP po stanovniku), glavni grad
+      u zaglavlju, uređen nacionalni sastav i novu sortabilnu tabelu gradova po stanovništvu,
+      promjeni broja stanovnika, nezaposlenosti i univerzitetima (sa direktnim linkom na grad
+      uz povratak na Narod i brzim izborom grada za univerzitet).
+    - Ploča Obrazovanje u stalnom zaglavlju uz rizik odliva prikazuje obogaćeni izbor grada
+      (broj univerziteta i stanovnika) i glavnu radnju Otvori univerzitet. U izvještaju prikazuje
+      dijagnostiku oba praga odliva (BDP 75% i znanje 50%), 2×2 sažetak univerziteta i inženjera,
+      vještine inženjera sa udjelom, čistiji indeks znanja bez dupliranih pločica (pravilo bodova
+      u sklopivom detalju) i istoriju priliva/odliva inženjera sa legendom, rasponom poteza i zbirovima.
+    - Stari prikaz izvan Komandnog stola, stari URL-ovi people/education i sva prava konfederacije
+      ostaju nepromijenjeni.
+
+- id: REQ-SW-1334
+  name: Poeni pušaka na stranici vojske i u nabavci
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #827. Kategorija naoružanja na stranici vojske prepoznaje se po ključu (small_arms), a ne po
+    natpisu, pa Puške na Pregledu imaju stvarne poene, udio i broj tipova, a filter Puške u Naoružanju
+    prikazuje njihove tipove. Natpis kategorije je svuda "Puške". Red ponude i ponude na tenderu
+    prikazuju napad, odbranu, zdravlje i poene ispod 1 sa decimalama, po pravilu iz REQ-SW-1328.
+
+- id: REQ-SW-1335
+  name: Naručeno i stvarni manjak uz zbirni broj naoružanja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #826. Dopuna REQ-SW-465 i REQ-SW-477. Uz zbirni broj svake kategorije stoji koliko fali po
+    formaciji, koliko je naručeno a još nije stiglo i koliko stvarno fali. Stvarni manjak je manjak
+    umanjen za komade u Rezervi i za naručeno, najmanje 0; tada piše "pokriveno". Prikaz važi za tabelu
+    kategorija na Pregledu (sa zbirom za cijelu vojsku i popunom iz Rezerve), za kategorije izabranog
+    čvora u Naoružanju i Rasporedu i za manjak po tipu ispod čvora. Narudžbe stižu u Rezervu, pa se kod
+    grupe i jedinice sa manjkom računaju narudžbe cijele vojske; popunjena jedinica ih ne prikazuje.
+
+- id: REQ-SW-1336
+  name: Pregled vojske na jednom ekranu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #825. Dopuna REQ-SW-1302. Zaglavlje vojske staje u dva reda, a pokazatelji se otvaraju uz putanju.
+    Pregled ne pomjera stranicu: pokazatelji su jedna traka, lijevo su tabela "Naoružanje i manjak"
+    (REQ-SW-1335) i tabela svih jedinica sa popunom, manjkom, komadima i poenima, a desno potrebna pažnja,
+    spremnost, troškovi i nabavke. Tabele se sortiraju klikom na zaglavlje, a red otvara naoružanje
+    kategorije ili jedinice. Kada prostor nije dovoljan, pomjeraju se lista jedinica i pojedina kolona.
+    Izabrana jedinica u Rasporedu stoji na ploči i ne ponavlja putanju. Svi podaci i radnje ranijeg
+    Pregleda ostaju dostupni.
+

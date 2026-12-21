@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { filterStacksBySearchTerm, resolveCategoryTotals, sortStacks } from '../utils/armyWeaponStackPresentationUi';
 import { groupStacksByCategory } from '../utils/armyWeaponTreeUi';
 import { resolveCategoryParam } from '../utils/armyPageViewsUi';
+import { resolveStackCategoryLabel } from '../utils/simulationArmyDetailsUi';
 
 const ALL_CATEGORIES = 'all';
 const DEFAULT_SORT_CONFIG = { direction: 'desc', key: 'totalPoints' };
@@ -34,7 +35,7 @@ function useArmyStackTableView(detailStacks, resetKey, requestedCategory, desk) 
   const visibleStacks = useMemo(() => {
     const searchedStacks = filterStacksBySearchTerm(detailStacks, searchTerm);
     if (activeCategory === ALL_CATEGORIES || searchTerm.trim()) return searchedStacks;
-    return searchedStacks.filter((stack) => (stack.categoryLabel ?? stack.category) === activeCategory);
+    return searchedStacks.filter((stack) => resolveStackCategoryLabel(stack) === activeCategory);
   }, [activeCategory, detailStacks, searchTerm]);
 
   const categoryGroups = useMemo(

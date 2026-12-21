@@ -1,5 +1,6 @@
 import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
 import { normalizeSearchTerm } from './armyCommandCenterUi';
+import { resolveStackCategoryLabel } from './simulationArmyDetailsUi';
 
 const MAX_MODERNIZATION_LEVEL = 3;
 
@@ -77,7 +78,7 @@ function filterStacksBySearchTerm(stacks, searchTerm) {
 
   return stacks.filter((stack) => {
     const nameMatch = normalizeSearchTerm(stack.name).includes(normalizedTerm);
-    const categoryMatch = normalizeSearchTerm(stack.categoryLabel ?? stack.category).includes(normalizedTerm);
+    const categoryMatch = normalizeSearchTerm(resolveStackCategoryLabel(stack)).includes(normalizedTerm);
     return nameMatch || categoryMatch;
   });
 }

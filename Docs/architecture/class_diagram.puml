@@ -14656,7 +14656,21 @@ class StatePeopleDesk746 <<React>> {
   +pokazatelji i dvije nezavisne ploče
   +izbor grada i ulaz u univerzitete
 }
+class StatePeopleMetrics823 <<React>> {
+  +buildSparkline, ton rizika i smjer promjene
+}
+class StatePeopleCitiesTable823 <<React>> {
+  +sortiranje (nezaposlenost, stanovnici, grad, univ.)
+  +izbor grada za univerzitet i link na dosije grada
+}
+class StateEducationDeskReport823 <<React>> {
+  +dijagnostika oba praga odliva (BDP i znanje)
+  +sažetak inženjera, indeks znanja i istorija sa legendom
+}
+StatePeopleDesk746 --> StatePeopleMetrics823
 StatePeopleDesk746 --> StatePeoplePanel
+StatePeoplePanel --> StatePeopleCitiesTable823
+StatePeopleDesk746 --> StateEducationDeskReport823
 StatePeopleDesk746 --> StateEducationCard250
 
 ' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
@@ -14799,8 +14813,21 @@ class ArmyDeskNavigation {
 ArmyRegistryDesk --> ArmyDeskNavigation : detalj i povratak
 
 class ArmyOverviewDesk794 <<React>> {
-  +pokazatelji, odluke, manjak, registar kategorija
+  +pokazatelji, odluke, spremnost, troškovi, nabavke
 }
+class ArmyCategoryLedger826 <<React>> {
+  +ima, fali, iz Rezerve, naručeno, stvarno fali, poeni
+  +popuna iz Rezerve
+}
+class ArmyUnitsTable825 <<React>> {
+  +sve jedinice: popuna, manjak, komadi, poeni
+}
+class ArmyShortageNote826 <<React>>
+ArmyOverviewDesk794 --> ArmyCategoryLedger826 : REQ-SW-1335
+ArmyOverviewDesk794 --> ArmyUnitsTable825 : REQ-SW-1336
+ArmyInventoryFilters794 --> ArmyShortageNote826
+ArmyShortageNote826 ..> ArmyUnitShortageUi465 : resolveShortageCover()
+ArmyCategoryLedger826 ..> ArmyUnitShortageUi465 : buildCategoryLedger()
 class ArmyInventoryFilters794 <<React>> {
   +izbor kategorije čvora
 }

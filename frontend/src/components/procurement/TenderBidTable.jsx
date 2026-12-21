@@ -1,4 +1,4 @@
-import { formatInteger, formatMoney } from '../../utils/procurementUi';
+import { formatInteger, formatMoney, formatWeaponStat } from '../../utils/procurementUi';
 import { DataTable, GameButton } from '../ui';
 import StatusChip from './StatusChip';
 
@@ -8,8 +8,8 @@ const BID_STATUS_LABELS = { offered: 'Ponuda', won: 'Izabrana', lost: 'Nije izab
 
 function formatStats(bid) {
   if (bid.attack === null) return '-';
-  const points = bid.points === null || bid.points === undefined ? '' : ` · ${bid.points.toFixed(1)} p/kom`;
-  return `${formatInteger(bid.attack)} / ${formatInteger(bid.defense)} / ${formatInteger(bid.health)}${points}`;
+  const points = bid.points === null || bid.points === undefined ? '' : ` · ${formatWeaponStat(bid.points)} p/kom`;
+  return `${formatWeaponStat(bid.attack)} / ${formatWeaponStat(bid.defense)} / ${formatWeaponStat(bid.health)}${points}`;
 }
 
 function formatDelivery(bid, fromTurn) {
