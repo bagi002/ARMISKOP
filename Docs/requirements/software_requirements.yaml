@@ -19407,3 +19407,15 @@
     rade u obje palete (Standardna i Roza). Male ikonice u čipovima skrivaju najsitnije linije i sjenku
     radi čitljivosti. Determinizam po `id` artikla i postojeće animacije ostaju očuvani.
 
+- id: REQ-SW-1341
+  name: Rebaziranje avijacije na gradove i baze članica konfederacije
+  status: In Review
+  refines: REQ-042
+  description: >
+    Issue #843. Dopuna REQ-SW-1001. U kontekstnom meniju mape (`resolveMenuStateIds` u
+    `mapContextMenuUi.js`) skup „svojih“ država proširuje se i na sve članice konfederacije koju
+    igrač vodi (ili kojoj pripada komandovana saveznička jedinica), usklađeno sa `resolveOwnStates`
+    na serveru. Desni klik vazduhoplovne jedinice ili holding grupe na grad ili bazu članice
+    prikazuje opciju „Rebaziraj ovdje“ (a mješovita formacija „Rebaziraj avijaciju ovdje“), dok
+    gradovi drugih država ostaju strani.
+

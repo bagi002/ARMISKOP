@@ -18,7 +18,7 @@ import MapSelectionPanel from './MapSelectionPanel';
 import MapToolbar from './MapToolbar';
 import MapUnitPanel from './MapUnitPanel';
 import LiveMapCanvas from './LiveMapCanvas';
-import { buildContextMenuItems } from '../../utils/mapContextMenuUi';
+import { buildContextMenuItems, resolveMenuStateIds } from '../../utils/mapContextMenuUi';
 import { resolveHomeFocus } from '../../utils/mapFocusUi';
 import { describeFog } from '../../utils/mapFogUi';
 
@@ -155,8 +155,8 @@ function SimulationMapView({
     mapUnits.selectInBox(rect);
   };
   const airBaseTools = { ...airBaseBuilder, toggle: () => { finder.forgetOpener(); finder.close(); airBaseBuilder.toggle(); } };
-  // Jedinici kod saveznika njegovi gradovi i baze vaze kao svoji (REQ-SW-937).
-  const menuStateIds = new Set([...ownStateIds, ...mapUnits.commandable.map((node) => Number(node.stateId))]);
+  // Jedinici kod saveznika njegovi gradovi i baze važe kao svoji (REQ-SW-937), a za konfederaciju sve njene članice (REQ-SW-1341).
+  const menuStateIds = resolveMenuStateIds({ states: record.states, ownStateIds, commandable: mapUnits.commandable });
   const handleContextMenu = (target, point) => {
     const items = buildContextMenuItems({ target, ownStateIds: menuStateIds, airborneOnly: mapUnits.isAirOnly, hasAir: mapUnits.hasAir });
     setMenu(mapUnits.commandable.length && items.length ? { target, x: point.x, y: point.y } : null);
