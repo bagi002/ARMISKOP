@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildContextMenuItems } from '../../frontend/src/utils/mapContextMenuUi.js';
+import { buildContextMenuItems, resolveMenuStateIds } from '../../frontend/src/utils/mapContextMenuUi.js';
 import { resolveAirComposition, summarizeAirSelection } from '../../frontend/src/utils/mapAirSelectionUi.js';
 import { pickMovers } from '../src/repositories/movement/orderGroupLoader.js';
 import { React, loadFrontendModule, renderInRouter } from './frontendRenderHarness.js';
@@ -78,4 +78,25 @@ test('panel formacije: brigada avijacije ima naredjenja avijacije, mjesovita i "
   assert.match(mixed, />Kreni</);
   assert.match(mixed, />Rebaziraj avijaciju</);
   assert.doesNotMatch(render({ isAirOnly: false, hasAir: false }), /Rebaziraj avijaciju/);
+});
+
+// Issue #843 (REQ-SW-1341): u konfederaciji gradovi pripadaju članicama, pa meni mora uključiti sve članice.
+test('konfederacija: desni klik na grad članice nudi "Rebaziraj ovdje" za avijaciju i holding grupu', () => {
+  const states = [
+    { id: 1270, confederationId: null },
+    { id: 1272, confederationId: 1270 },
+    { id: 1274, confederationId: 1270 },
+    { id: 1277, confederationId: null }
+  ];
+  const commandable = [{ id: 3084, stateId: 1270 }];
+  const menuStateIds = resolveMenuStateIds({ states, ownStateIds: new Set([1270]), commandable });
+  assert.deepEqual([...menuStateIds].sort((a, b) => a - b), [1270, 1272, 1274]);
+  const memberCity = { kind: 'city', city: { id: 50, stateId: 1272, cell: 99 } };
+  const foreignCity = { kind: 'city', city: { id: 60, stateId: 1277, cell: 100 } };
+  const airItems = buildContextMenuItems({ target: memberCity, ownStateIds: menuStateIds, airborneOnly: true, hasAir: true });
+  assert.deepEqual(airItems.map((item) => [item.key, item.label]), [['rebase-city', 'Rebaziraj ovdje']]);
+  const mixedItems = buildContextMenuItems({ target: memberCity, ownStateIds: menuStateIds, airborneOnly: false, hasAir: true });
+  assert.deepEqual(mixedItems.map((item) => item.key), ['move', 'rebase-air-city']);
+  const foreignItems = buildContextMenuItems({ target: foreignCity, ownStateIds: menuStateIds, airborneOnly: true, hasAir: true });
+  assert.deepEqual(foreignItems, []);
 });

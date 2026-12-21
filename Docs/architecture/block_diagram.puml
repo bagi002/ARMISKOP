@@ -1560,7 +1560,7 @@ MovementUi351 --> MovementApi347 : POST/DELETE order, GET map (units)
 MovementUi351 --> MovementShared348 : putanja i potezi dolaska
 MovementUi351 --> Renderer335 : jedinice, izbor, overlay putanje
 MovementUi351 --> Symbols331 : NATO oznake
-MovementUi351 --> MovementApi347 : rebase formacije sa avijacijom (REQ-SW-1000, REQ-SW-1001)
+MovementUi351 --> MovementApi347 : rebase formacije sa avijacijom (REQ-SW-1000, REQ-SW-1001; članice KF, #843, REQ-SW-1341)
 ArmyLocationUi352 --> MovementApi347 : PATCH base-city
 ' REQ-SW-353..360: Bitke susreta i vazduhoplovne baze (paket O)
 database "simulation_battles\n(origin, map_center_cell, ref_*_points, loser_role)\nsimulations.battle_rules\nsimulation_air_bases" as ContactDb353

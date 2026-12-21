@@ -72,4 +72,18 @@ function buildContextMenuItems({ target, ownStateIds, airborneOnly = false, hasA
   ].filter(Boolean);
 }
 
-export { buildContextMenuItems };
+// "Svoje" države za kontekstni meni mape: vlastite države, države komandovanih jedinica (saveznik, REQ-SW-937)
+// i sve članice tih konfederacija (REQ-SW-1341, Issue #843 — usklađeno sa resolveOwnStates na serveru).
+function resolveMenuStateIds({ states = [], ownStateIds = [], commandable = [] }) {
+  const result = new Set();
+  for (const id of ownStateIds) result.add(Number(id));
+  for (const node of commandable) result.add(Number(node.stateId));
+  for (const state of states) {
+    if (state.confederationId !== null && state.confederationId !== undefined && result.has(Number(state.confederationId))) {
+      result.add(Number(state.id));
+    }
+  }
+  return result;
+}
+
+export { buildContextMenuItems, resolveMenuStateIds };
