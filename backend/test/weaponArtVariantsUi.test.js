@@ -36,3 +36,16 @@ test('ista kategorija dobija različite siluete, a isti artikl uvijek istu', asy
   assert.notEqual(planeA.markup, planeB.markup);
   assert.equal((await artMarkup('artillery')).variant, '0');
 });
+
+test('svih sedam kategorija ima tri različite slojevite siluete (REQ-SW-1340)', async () => {
+  const categories = ['small_arms', 'tanks', 'armored_vehicles', 'artillery', 'pvo', 'helicopters', 'aircraft'];
+  for (const category of categories) {
+    const variants = [];
+    for (const seed of [0, 1, 2]) variants.push(await artMarkup(category, seed));
+    assert.equal(new Set(variants.map((entry) => entry.markup)).size, 3, category);
+    const view = await mount(h(WeaponCategoryArt, { category, seed: 0 }));
+    assert.ok(view.container.querySelector('.wa-light'), `${category}: wa-light`);
+    assert.ok(view.container.querySelector('.wa-shade'), `${category}: wa-shade`);
+    await view.unmount();
+  }
+});
