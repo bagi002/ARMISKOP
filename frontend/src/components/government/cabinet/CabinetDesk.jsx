@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import useActionToasts from '../../../hooks/useActionToasts';
 import { DEFENSE_POST, defenseDeskHref } from '../../../utils/defenseDeskUi';
-import { CABINET_VIEWS, MINISTRY_VIEWS, buildCabinetRows, cabinetSearch } from '../../../utils/governmentDeskUi';
+import { CABINET_VIEWS, CANDIDATE_PARAM, MINISTRY_VIEWS, buildCabinetRows, cabinetSearch } from '../../../utils/governmentDeskUi';
 import { groupBonusTexts } from '../../../utils/governmentUi';
 import { ModuleBar } from '../../komanda';
 import { ErrorState, GameButton, GameModal, GameTabPanels, GameTabs } from '../../ui';
@@ -66,9 +66,14 @@ function CabinetDesk({ government, cabinet, reshuffle, simulationId, stateId, ca
   const [candidatePost, setCandidatePost] = useState(null);
   const { record } = government;
   const rows = buildCabinetRows(cabinet, record);
-  const current = rows.find(({ key }) => key === (params.get('cabinetPost') ?? params.get('focusPost'))) ?? rows[0];
+  const requestedPost = params.get('cabinetPost') ?? params.get('focusPost');
+  const wantsCandidate = params.get(CANDIDATE_PARAM) === '1';
+  const current = rows.find(({ key }) => key === requestedPost) ?? rows[0];
   const post = record.posts.find(({ post: key }) => current?.key === key);
-  const actingPost = record.posts.find(({ post: key }) => candidatePost === key);
+  const urlCandidatePost = wantsCandidate && canEdit && !reshuffle.active
+    ? record.posts.find(({ post: key, holder, isPremier }) => key === requestedPost && (!holder || isPremier))?.post ?? null
+    : null;
+  const actingPost = record.posts.find(({ post: key }) => (candidatePost ?? urlCandidatePost) === key);
   const tabs = CABINET_VIEWS.filter(({ key }) => key !== 'reshuffle' || (canEdit && record.reshuffle));
   const view = tabs.find(({ key }) => key === params.get('cabinetView'))?.key ?? 'cabinet';
   const section = MINISTRY_VIEWS.find(({ key }) => key === params.get('ministryView'))?.key ?? 'office';
@@ -99,10 +104,14 @@ function CabinetDesk({ government, cabinet, reshuffle, simulationId, stateId, ca
   const drafting = Boolean(reshuffle.active && actingPost?.holder && !actingPost.isPremier);
   const otherChoices = new Set(reshuffle.entries.filter(({ post: key }) => key !== candidatePost).map(({ candidate }) => candidate.id));
   const pickerRecord = drafting ? { ...record, candidates: (record.reshuffle?.candidates ?? record.candidates).filter(({ id }) => !otherChoices.has(id)) } : record;
+  const closeCandidate = () => {
+    setCandidatePost(null);
+    if (wantsCandidate) setSearch({ [CANDIDATE_PARAM]: null });
+  };
   const pick = async (person) => {
     if (drafting) reshuffle.pick(actingPost.post, person);
     else if (!await government.appoint(actingPost.post, person, actingPost.label)) return;
-    setCandidatePost(null);
+    closeCandidate();
   };
 
   return (
@@ -142,9 +151,9 @@ function CabinetDesk({ government, cabinet, reshuffle, simulationId, stateId, ca
         )}
       </GameTabPanels>
       <GameModal isOpen={Boolean(canEdit && actingPost)} size="wide" title={actingPost ? `Kandidati · ${actingPost.label}` : 'Kandidati'}
-        onClose={government.busy ? undefined : () => setCandidatePost(null)}>
+        onClose={government.busy ? undefined : closeCandidate}>
         {government.error ? <ErrorState compact title="Imenovanje nije uspjelo" message={government.error} /> : null}
-        {actingPost ? <CandidatePicker record={pickerRecord} post={actingPost} busy={government.busy} onPick={pick} onBack={() => { if (!government.busy) setCandidatePost(null); }} /> : null}
+        {actingPost ? <CandidatePicker record={pickerRecord} post={actingPost} busy={government.busy} onPick={pick} onBack={() => { if (!government.busy) closeCandidate(); }} /> : null}
       </GameModal>
     </div>
   );

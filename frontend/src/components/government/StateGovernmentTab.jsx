@@ -5,6 +5,7 @@ import useUiModule from '../../hooks/useUiModule';
 import { DEFENSE_POST, defenseDeskHref } from '../../utils/defenseDeskUi';
 import useStateGovernment from '../../hooks/useStateGovernment';
 import { applyReshuffleDraft, buildCabinet, buildCabinetKpis } from '../../utils/governmentCabinetUi';
+import { CANDIDATE_PARAM } from '../../utils/governmentDeskUi';
 import { EmptyState, ErrorState, GameButton, LoadingState } from '../ui';
 import StateTaskOverview from '../state/StateTaskOverview';
 import CabinetBoard from './cabinet/CabinetBoard';
@@ -23,9 +24,17 @@ function StateGovernmentTab({ simulationId, stateId, desk = false }) {
   const [open, setOpen] = useState(null);
   const decisionsRef = useRef(null);
   const cabinetRef = useRef(null);
-  const close = useCallback(() => setOpen(null), []);
   const location = useLocation();
   const navigate = useNavigate();
+  const close = useCallback(() => {
+    setOpen(null);
+    const next = new URLSearchParams(location.search);
+    if (next.get(CANDIDATE_PARAM) === '1') {
+      next.delete(CANDIDATE_PARAM);
+      const query = next.toString();
+      navigate(query ? `${location.pathname}?${query}` : location.pathname, { replace: true });
+    }
+  }, [location.pathname, location.search, navigate]);
   const defenseDesk = useUiModule('defense');
   const { record } = government;
   const reshuffle = useCabinetReshuffleDraft({ record, government });
@@ -43,12 +52,21 @@ function StateGovernmentTab({ simulationId, stateId, desk = false }) {
       setOpen({ postKey, pick });
     }
   };
+  const searchParams = new URLSearchParams(location.search);
+  const requestedPost = searchParams.get('cabinetPost') ?? searchParams.get('focusPost');
+  const wantsCandidate = searchParams.get(CANDIDATE_PARAM) === '1';
   const hasGovernment = record?.canHaveGovernment;
   useEffect(() => {
-    if (hasGovernment && new URLSearchParams(location.search).get('focusPost') === DEFENSE_POST) {
+    if (!hasGovernment) return;
+    if (canEdit && wantsCandidate && requestedPost && !desk) {
+      const target = record?.posts?.find(({ post: key, holder, isPremier }) => key === requestedPost && (!holder || isPremier));
+      if (target) setOpen({ postKey: target.post, pick: true });
+      return;
+    }
+    if (requestedPost === DEFENSE_POST) {
       cabinetRef.current?.querySelector('[data-post="defense"]')?.focus();
     }
-  }, [hasGovernment, location.search]);
+  }, [canEdit, desk, hasGovernment, record?.posts, requestedPost, wantsCandidate]);
 
   if (!record) {
     return government.error

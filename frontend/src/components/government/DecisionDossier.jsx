@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MINISTER_RETIRED_KIND } from '../../../../shared/government/ministerRetirementPolicy.js';
 import { answerPendingDecision, deferPendingDecision } from '../../api/simulationGovernmentApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { describePendingDecision } from '../../utils/governmentCabinetUi';
@@ -10,13 +11,14 @@ import PendingDecisionActions from './PendingDecisionActions';
 import RightsAnswerDetail from './RightsAnswerDetail';
 
 // Jedna odluka na cekanju kao dosije (REQ-SW-575): Enter potvrdjuje, Esc zatvara, isti odgovori kao na traci vlade.
-function DecisionDossier({ simulationId, decision, position, total, onResolved, onClose }) {
+function DecisionDossier({ simulationId, decision, position, total, onResolved, onClose, onNavigate = onClose }) {
   const multiplayer = useMultiplayer();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const card = describePendingDecision(decision, { turnNumber: multiplayer.status?.turnNumber ?? 0 });
   const outcomes = card.answerDetail?.granted ? null : buildDecisionOutcomes(decision);
   const stateName = decision.stateName ?? `Država #${decision.stateId}`;
+  const needsAppointment = decision.kind === MINISTER_RETIRED_KIND && !decision.postFilled;
 
   const run = async (action) => {
     setBusy(true);
@@ -50,7 +52,7 @@ function DecisionDossier({ simulationId, decision, position, total, onResolved, 
       eyebrow={`Depeša · ${stateName}${total > 1 ? ` · ${position}/${total}` : ''}`}
       title={card.title}
       onClose={busy ? undefined : onClose}
-      footer={<span className="ui-mono-note">Enter potvrdi · Esc zatvori</span>}
+      footer={<span className="ui-mono-note">{needsAppointment ? 'Esc zatvori' : 'Enter potvrdi · Esc zatvori'}</span>}
     >
       <dl className="dispatch-dossier-meta">
         <div><dt>Država</dt><dd>{stateName}</dd></div>
@@ -62,7 +64,8 @@ function DecisionDossier({ simulationId, decision, position, total, onResolved, 
         ? <RightsAnswerDetail detail={card.answerDetail} note={card.answerNote} />
         : outcomes ? <DecisionOutcomesPanel outcomes={outcomes} />
           : <p className="dispatch-dossier-consequence">{card.consequence}</p>}
-      <PendingDecisionActions decision={decision} busy={busy} canEdit showDefer onAnswer={answer} onDefer={defer} />
+      <PendingDecisionActions decision={decision} simulationId={simulationId} busy={busy} canEdit showDefer
+        onAnswer={answer} onDefer={defer} onNavigate={onNavigate} />
       {error ? <p className="so-note is-error" role="alert">{error}</p> : null}
     </GameModal>
   );

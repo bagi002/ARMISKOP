@@ -6907,13 +6907,13 @@ Edu554 -> Gov554 : penzionisani (potez - graduatedTurn >= 40)
 Gov554 --> Edu554 : upražnjena mjesta { stateId, post, engineer }
 Edu554 -> Notice554 : insertMinisterRetirementNotices
 Notice554 -> Notice554 : primalac = država igrača (SP/MP) ili svaka država (GM)
-Notice554 -> Pend554 : minister_retired (ime, funkcija, razlog)
-Pend554 --> Player554 : depeša u tabu Vlada i ladici -> Procitano
-Player554 -> Ui554 : Imenuj (izbor kandidata)
+Notice554 -> Pend554 : minister_retired (ime, funkcija, razlog, postFilled)
+Pend554 --> Player554 : depeša (prazno: „Imenuj novog“ glavno + „Pročitano“ sporedno; REQ-SW-1368)
+Player554 -> Ui554 : klik „Imenuj novog“ (ne označava pročitano; candidate=1 za svih 8 resora)
 Ui554 --> Player554 : "Do penzije: N poteza" / upozorenje kad je N <= 3
 Player554 -> Act554 : POST /government/appoint
 Act554 --> Ui554 : vlada + appointment { remainingTurns, warning, text }
-Ui554 --> Player554 : poruka o imenovanju sa upozorenjem
+Ui554 --> Player554 : poruka o imenovanju; postFilled=true -> u depeši ostaje samo „Pročitano“
 
 newpage Komandni sto u Odnosima (#625, REQ-SW-1284, REQ-SW-1285)
 actor "Igrač ili pregledač modula" as Player625
