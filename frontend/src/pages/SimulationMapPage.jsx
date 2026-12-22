@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import useUiModule from '../hooks/useUiModule';
 import { usePublishDeskShell } from '../hooks/useShellStyle';
+import EntryLoadingStatus from '../components/home/EntryLoadingStatus';
 import { StyleScope } from '../components/komanda';
 import { withReturnPath } from '../utils/cityReturnPath';
 import { fetchSimulationMap } from '../api/simulationMapApi';
@@ -41,29 +42,37 @@ function SimulationMapWorkspace({ simulationId }) {
 
   if (error) {
     return (
-      <div className="map-page-state" data-tour="page-map">
+      <StyleScope active={desk} className={desk ? 'ks-pending' : 'map-page-state'} data-tour="page-map">
         <ErrorState title="Mapa nije učitana" message={error} onRetry={() => setAttempt((value) => value + 1)} isRetrying={isLoading}
           action={<GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
-      </div>
+      </StyleScope>
     );
   }
-  if (!record) return <div className="map-page-state" data-tour="page-map"><LoadingState message="Učitavanje mape…" /></div>;
+  if (!record) {
+    return (
+      <StyleScope active={desk} className={desk ? 'ks-pending' : 'map-page-state'} data-tour="page-map">
+        {desk ? <EntryLoadingStatus message="Učitavanje mape…" /> : <LoadingState message="Učitavanje mape…" />}
+      </StyleScope>
+    );
+  }
 
   if (!record.map) {
     return (
-      <GamePanel main title="Ova partija još nema mapu" className="map-empty-panel" data-tour="page-map">
-        {isCreating ? (
-          <LegacyMapCreator simulationId={simulationId} states={record.states} onCreated={setRecord} />
-        ) : (
-          <>
-            <p>Napravi mapu od trenutnih teritorija država. Države raspoređuješ istim alatom kao u editoru mapa.</p>
-            <div className="map-empty-actions">
-              <GameButton variant="primary" onClick={() => setIsCreating(true)}>Napravi mapu</GameButton>
-              <GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>
-            </div>
-          </>
-        )}
-      </GamePanel>
+      <StyleScope active={desk} className={desk ? 'ks-pending ks-map-empty' : 'map-page-state'} data-tour="page-map">
+        <GamePanel main title="Ova partija još nema mapu" className="map-empty-panel">
+          {isCreating ? (
+            <LegacyMapCreator simulationId={simulationId} states={record.states} onCreated={setRecord} />
+          ) : (
+            <>
+              <p>Napravi mapu od trenutnih teritorija država. Države raspoređuješ istim alatom kao u editoru mapa.</p>
+              <div className="map-empty-actions">
+                <GameButton variant="primary" onClick={() => setIsCreating(true)}>Napravi mapu</GameButton>
+                <GameButton variant="ghost" to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>
+              </div>
+            </>
+          )}
+        </GamePanel>
+      </StyleScope>
     );
   }
 

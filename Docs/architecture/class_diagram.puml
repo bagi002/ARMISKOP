@@ -15207,4 +15207,23 @@ class mapUnitOrdersUi863 <<util>> {
 MapUnitOrganization863 ..> simulationArmyGroupBatchService863 : move, createFormation
 FormationSelectionPanel863 --> mapUnitOrdersUi863 : ista naređenja kao na mapi
 
+' REQ-SW-1354: učitavanje, greška i prazno stanje stranice mape u stilu Komandnog stola (#864)
+SimulationMapPage --> EntryLoadingStatus : !record && desk (REQ-SW-1354)
+SimulationMapPage --> StyleScope : error / !record / !record.map / map (REQ-SW-1354)
+
+' REQ-SW-1355: efektivna površina konfederacije (#870)
+class stateTerritoryModel1355 <<model>> {
+  +effectiveTerritoryKm2Sql(stateAlias) : string
+  +resolveEffectiveTerritoryKm2(state, members) : number
+}
+class simulationEconomyReadRepository1355 <<repository>> {
+  +findEconomyState(simulationId, stateId)
+}
+class simulationUnTerritoryRepos1355 <<repository>> {
+  +listActiveUnMembershipRows(simulationId)
+  +loadUnMemberMetrics(simulationId, stateId)
+}
+simulationEconomyReadRepository1355 ..> stateTerritoryModel1355
+simulationUnTerritoryRepos1355 ..> stateTerritoryModel1355
+simulationModel ..> stateTerritoryModel1355
 @enduml

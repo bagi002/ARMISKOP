@@ -19691,3 +19691,36 @@
     (gradovi van vidokruga, tuđe jedinice, baze i bitke) ostaju skriveni na oba ekrana. Legenda na
     Pregledu države prikazuje stavku „Izvan vidokruga“ kada je magla aktivna. Klasični nefokusirani
     prikazi ostaju nepromijenjeni.
+
+- id: REQ-SW-1354
+  name: Učitavanje, greška i prazno stanje stranice mape u stilu Komandnog stola
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #864. Na stranici mape (`/simulations/:simulationId/map`, `SimulationMapPage`), kada je modul
+    `map` u prikazu Komandni sto (`desk = true`), sva prijelazna stanja prije prikaza same mape — prvo
+    učitavanje (`!record`), greška učitavanja (`error`) i partija bez mape (`!record.map`) — koriste
+    `StyleScope` sa klasom `ks-pending` (`data-ui-style="komanda"`), pa se stari stil više ne miješa sa
+    gornjim okvirom Komandnog stola. Stanje učitavanja prikazuje `EntryLoadingStatus` („Učitavanje mape…“)
+    bez procjene trajanja, sa `prefers-reduced-motion` podrškom i pravilom širine ograničenim na
+    `.ks-screen.ks-pending .ks-entry-loading`. Greška i prazno stanje (uključujući `LegacyMapCreator`)
+    koriste tokene i površine Komandnog stola u obje palete (Standardna i Roza), dok svi `data-tour="page-map"`
+    ciljevi, radnje (`Pokušaj ponovo`, `Napravi mapu`, `Nazad na Središte`) i klasični prikaz kada je
+    `desk = false` ostaju očuvani.
+
+- id: REQ-SW-1355
+  name: Prikaz zbira teritorija članica za konfederaciju na Pregledu, Teritoriji i u UN
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #870. Konfederacija u tabeli `simulation_states` ima `territories = 0` jer je holding čija se
+    stvarna površina računa kao zbir teritorija njenih aktivnih (neapsorbovanih) članica. Zajednički
+    pomoćni modul `backend/src/models/stateTerritoryModel.js` izdvaja SQL izraz `effectiveTerritoryKm2Sql`
+    i JS funkciju `resolveEffectiveTerritoryKm2`, čime se ista logika koristi bez dupliranja:
+    `simulationModel.js` (`enrichStatesWithConfederations`), `simulationEconomyReadRepository.js`
+    (`findEconomyState`, pa samim tim Država → Pregled / `StateTerritoryCard`, Država → Teritorija /
+    `StateTerritoryDesk`, zaglavlje države i dosije), `simulationUnSharedRepository.js`
+    (`listActiveUnMembershipRows`, pa UN → Skupština / `UnMemberCard`) i
+    `simulationUnMemberMetricsRepository.js` (`loadUnMemberMetrics`, pa UN tabla nadzora i uslov
+    `territory_max`). Za obične države vraća se njihova sopstvena kolona `territories`, a za konfederaciju
+    bez članica 0 km².

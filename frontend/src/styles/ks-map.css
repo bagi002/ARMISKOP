@@ -107,3 +107,17 @@
 .ks-map-screen .map-unit-depth button small { display: none; }
 .ks-map-screen .map-zoom-level { bottom: 7px; right: 9px; width: 108px; padding: 1px; background: var(--ks-udubljeno); }
 .ks-map-screen .map-context-menu { background: var(--ks-plocha); border-color: var(--ks-ivica); box-shadow: var(--ks-dubina-plocha); }
+.ks-screen.ks-map-empty .map-empty-panel {
+  max-width: 760px;
+  padding: 20px;
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
+  box-shadow: var(--ks-dubina-plocha);
+}
+.ks-screen.ks-map-empty .map-empty-panel:has(.legacy-map-creator) {
+  width: min(1200px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - var(--gs-hud-height, 64px) - 32px);
+  overflow: auto;
+}

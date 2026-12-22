@@ -7616,4 +7616,37 @@ Organization863 -> MapBatch863 : move | createFormation
 MapBatch863 --> Organization863 : ishod
 Organization863 -> Panel863 : ponovo učitane jedinice mape i poruka
 
+newpage Učitavanje, greška i prazno stanje stranice mape u Komandnom stolu (#864, REQ-SW-1354)
+actor "Igrač" as Player1354
+participant "SimulationMapPage" as MapPage1354
+participant "StyleScope" as Scope1354
+participant "EntryLoadingStatus" as Loading1354
+participant "ErrorState / GamePanel" as Fallback1354
+Player1354 -> MapPage1354 : otvara /simulations/:id/map
+MapPage1354 -> Scope1354 : desk = useUiModule('map') + usePublishDeskShell(desk)
+alt !record i desk = true
+  Scope1354 -> Loading1354 : ks-pending + data-ui-style="komanda" („Učitavanje mape…“)
+else error
+  Scope1354 -> Fallback1354 : ErrorState unutar StyleScope(active=desk, ks-pending)
+else !record.map
+  Scope1354 -> Fallback1354 : GamePanel (ks-map-empty) unutar StyleScope(active=desk)
+end
+
+newpage Efektivna površina konfederacije na Pregledu, Teritoriji i u UN (#870, REQ-SW-1355)
+actor "Igrač" as Player1355
+participant "StateTerritoryCard / StateTerritoryDesk" as StateUi1355
+participant "simulationEconomyReadRepository" as EconRepo1355
+participant "stateTerritoryModel" as TerrModel1355
+participant "UnMemberCard / UN Skupština" as UnUi1355
+participant "simulationUnSharedRepository / Metrics" as UnRepo1355
+Player1355 -> StateUi1355 : otvara Država → Pregled ili Teritorija
+StateUi1355 -> EconRepo1355 : GET /states/:stateId (findEconomyState)
+EconRepo1355 -> TerrModel1355 : resolveEffectiveTerritoryKm2(state, activeMembers)
+TerrModel1355 --> EconRepo1355 : zbir km² članica (ili sopstveno za običnu državu)
+EconRepo1355 --> StateUi1355 : state.territoryKm2 usklađen sa Središtem i registrom
+Player1355 -> UnUi1355 : otvara UN → Skupština
+UnUi1355 -> UnRepo1355 : getSimulationUnSnapshot / loadUnMemberMetrics
+UnRepo1355 -> TerrModel1355 : effectiveTerritoryKm2Sql(member_state)
+TerrModel1355 --> UnRepo1355 : SQL zbir territories aktivnih članica
+UnRepo1355 --> UnUi1355 : member.territories = 250.200 (umjesto 0)
 @enduml

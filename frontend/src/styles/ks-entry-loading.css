@@ -56,6 +56,7 @@
 
 /* Ulaz u partiju pokazuje rad u toku bez procjene trajanja. */
 .ks-entry-party .ks-entry-loading { width: min(100%, 34rem); margin: auto; }
+.ks-screen.ks-pending .ks-entry-loading { width: min(34rem, calc(100vw - 32px)); }
 .ks-entry-loading { display: grid; justify-items: start; gap: 16px; padding: clamp(16px, 4vw, 30px); }
 .ks-entry-loading [role='status'] { display: grid; gap: 12px; width: 100%; }
 .ks-entry-loading p { margin: 0; color: var(--ks-tekst); font: 700 clamp(24px, 3vw, 34px)/1.1 var(--ks-naslovi); }
