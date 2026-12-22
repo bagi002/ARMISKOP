@@ -43,6 +43,11 @@ function isOnScreen({ width, height }, rect) {
     && rect.x <= width + CULL_MARGIN_PX && rect.y <= height + CULL_MARGIN_PX;
 }
 
+// Vidljive oznake sa pravougaonikom na ekranu, za slojeve koji ih dopunjuju (REQ-SW-1375).
+function listUnitPlates(view) {
+  return resolveUnitEntries(view.scene, view).map((entry) => ({ entry, rect: resolveEntryRect(view, entry).rect })).filter(({ rect }) => isOnScreen(view.viewport, rect));
+}
+
 // Najgornja oznaka pod misem: redoslijed obrnut od crtanja, bez izmjene spiska.
 function findUnitEntryAt(view, screenX, screenY, padding) {
   const entries = resolveUnitEntries(view.scene, view);
@@ -75,4 +80,4 @@ function paintUnits(ctx, scene, view) {
   }
 }
 
-export { findUnitEntryAt, paintUnits };
+export { findUnitEntryAt, listUnitPlates, paintUnits };

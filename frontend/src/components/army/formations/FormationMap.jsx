@@ -6,7 +6,7 @@ const MESSAGES = Object.freeze({
   error: { title: 'Karta nije učitana', message: 'Sastav i naoružanje se uređuju i bez nje.' }
 });
 
-// Karta vojske uz spisak (REQ-SW-1361). Greška ili partija bez mape ne zaustavlja rad sa spiskom.
+// Karta vojske uz spisak (REQ-SW-1361) i na Karti (REQ-SW-1375). Greška ili partija bez mape ne zaustavlja rad sa spiskom.
 function FormationMap({ formations, ...props }) {
   const { status, record, error, reload } = formations.mapState;
   return (

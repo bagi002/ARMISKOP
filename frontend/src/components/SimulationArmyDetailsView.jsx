@@ -16,7 +16,7 @@ import useArmyMobilizeCityParam from '../hooks/useArmyMobilizeCityParam';
 import useArmyContracts from '../hooks/useArmyContracts';
 import { ARMY_ROOT_NODE_ID } from '../utils/armyCommandCenterUi';
 import { resolveGroupConversionContext } from '../utils/armyGroupConversionUi';
-import { ARMY_VIEWS, resolveArmyView } from '../utils/armyPageViewsUi';
+import { ARMY_VIEWS, resolveArmyLayout, resolveArmyView } from '../utils/armyPageViewsUi';
 import { buildIncomingByNode } from '../utils/armyPlannedWeaponsUi';
 import { summarizeArmyContracts } from '../utils/armyProcurementUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
@@ -47,7 +47,7 @@ function SimulationArmyDetailsView(props) {
       if (extra.node === ARMY_ROOT_NODE_ID) next.delete('node'); else next.set('node', String(extra.node));
     }
     if (extra.layout) {
-      if (extra.layout === 'list') next.set('layout', 'list'); else next.delete('layout');
+      if (extra.layout === 'tree') next.delete('layout'); else next.set('layout', extra.layout);
     }
     if (desk && extra.formation) next.set('formation', '1');
     else if (desk && (key !== view || 'node' in extra)) next.delete('formation');
@@ -115,7 +115,7 @@ function SimulationArmyDetailsView(props) {
               onRefillNode={props.onRefillNode} resolveOrderLink={resolveOrderLink} />
           ) : null}
           {view === 'structure' ? (
-            <ArmyStructureView desk={desk} army={army} layout={searchParams.get('layout') === 'list' ? 'list' : 'tree'} onLayoutChange={(layout) => openView('structure', { layout })}
+            <ArmyStructureView desk={desk} army={army} layout={resolveArmyLayout(searchParams.get('layout'))} onLayoutChange={(layout) => openView('structure', { layout })}
               onGroupBatch={props.onGroupBatch} onOpenProcurement={() => openView('procurement')} missingNode={missingNode} commandCenter={commandCenter} incomingByNode={incomingByNode} isSaving={isSaving} nodeActions={nodeActions}
               onMoveGroup={props.onMoveGroup} onOpenWeapons={(extra = {}) => openView('weapons', extra)} />
           ) : null}

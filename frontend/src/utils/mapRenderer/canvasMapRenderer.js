@@ -12,7 +12,7 @@ import { createStaticLayerCache, paintCityBorders, paintStaticLayers } from './m
 import { resolveMinUnitLevel, resolveZoomLevel } from './mapZoomLevels.js';
 
 // MapRenderer (REQ-SW-335): setScene, setCamera, setOptions, resize, render, pick, getView, destroy.
-// Scena moze nositi fogPath (magla rata, REQ-SW-616). Opcije: highlightKey, hover, showCities, minLayerRatio, overlay(ctx, view) za alate editora i zone (zona odgovornosti, REQ-SW-1246).
+// Scena moze nositi fogPath (magla rata, REQ-SW-616). Opcije: highlightKey, hover, showCities, minLayerRatio, overlay(ctx, view) za alate editora, underlay(ctx, view) ispod jedinica i zone (zona odgovornosti, REQ-SW-1246).
 // Ostatak aplikacije zna samo za ovaj interfejs, pa se Canvas 2D moze zamijeniti (npr. WebGL)
 // bez promjene drugih paketa. Crta se samo kada se nesto promijeni (requestAnimationFrame).
 function createCanvasMapRenderer(canvas) {
@@ -21,7 +21,7 @@ function createCanvasMapRenderer(canvas) {
   let scene = null;
   let camera = null;
   let viewport = { width: 0, height: 0, dpr: 1 };
-  let options = { highlightKey: null, hover: null, showCities: true, showDecor: true, showCityBorders: false, minLayerRatio: 0, overlay: null, zone: null };
+  let options = { highlightKey: null, hover: null, showCities: true, showDecor: true, showCityBorders: false, minLayerRatio: 0, overlay: null, underlay: null, zone: null };
   let frame = 0;
   let destroyed = false;
 
@@ -67,6 +67,8 @@ function createCanvasMapRenderer(canvas) {
 
   function paintScreen(view) {
     ctx.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0);
+    // Površine ispod gradova i jedinica (područja formacija, REQ-SW-1375).
+    view.underlay?.(ctx, view);
     paintCities(ctx, scene, view);
     paintAirBases(ctx, scene, view);
     if (view.showDecor !== false) paintRiverLabels(ctx, scene, view);
