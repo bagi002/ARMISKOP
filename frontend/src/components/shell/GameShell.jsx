@@ -12,6 +12,7 @@ import useShellSimulation from '../../hooks/useShellSimulation';
 import useTurnTransition from '../../hooks/useTurnTransition';
 import { useTutorial } from '../../tutorial/TutorialContext';
 import { TOUR } from '../../tutorial/tutorialTargets';
+import { resolveSingleArmyId } from '../../utils/armyRegistryDeskUi';
 import { rememberLastSimulation } from '../../utils/continueSimulationUi';
 import { buildStateSlot } from '../../utils/activeStateUi';
 import { capturePauseContext } from '../../utils/feedbackUi';
@@ -115,6 +116,9 @@ function GameShell({ simulationId, children, overlay }) {
     : {};
   const deskDestinations = deskEntry ? buildPlayDestinations(simulationId, activeState?.id, { pathname, search })[deskEntry] : [];
   const deskNote = resolvePlayDeskNote(deskEntry, activeState?.id);
+  const singleArmyId = play && !multiplayer.isLoading && simulation
+    ? resolveSingleArmyId(simulation.armies, { activeStateId: activeState?.id, ownsState: multiplayer.ownsState })
+    : null;
   const stateTab = play && ((stateDesk && deskEntry === 'state') || deskDestinationKey === 'defense')
     && pathname.startsWith(`/simulations/${simulationId}/states/`) ? new URLSearchParams(search).get('tab') : undefined;
   useShellKeyboard(simulationId, {
@@ -152,6 +156,7 @@ function GameShell({ simulationId, children, overlay }) {
           ownedStates={orderedStates}
           activeKey={activeKey}
           activeStateId={activeState?.id}
+          singleArmyId={singleArmyId}
           deskEntry={deskEntry}
           deskDestinations={deskDestinations}
           deskNote={deskNote}

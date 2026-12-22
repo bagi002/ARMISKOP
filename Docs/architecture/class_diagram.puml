@@ -14668,12 +14668,15 @@ class WorldRelationsMap709 <<React>> {
   granica izabrane države i fokus tastature (#754)
 }
 class WorldRelationsMapUi709 <<module>> {
+  +WORLD_RELATION_LEGEND
+  +WORLD_RELATION_TICKS
   +buildWorldRelationsMap(map)
   +listWorldRelations(states, relations, stateId)
 }
 WorldDiplomacy688 --> PublicDiplomacy688 : svi odnosi na karti, sporazumi u odvojenom opsegu
 WorldDiplomacy688 --> WorldRelationsMap709 : izbor u adresi
-WorldRelationsMap709 --> WorldRelationsMapUi709 : zvanične granice, vrijednost i jačina nijanse
+WorldRelationsMap709 --> WorldRelationsMapUi709 : zvanične granice, nivo, legenda i jačina nijanse
+WorldRelationsMapUi709 ..> RelationPolicy361 : resolveRelationLevel, RELATION_LEVELS (REQ-SW-1365)
 WorldDiplomacy688 ..> RelationsTalkDesk626 : stari direktni link
 
 ' REQ-SW-1291: isti dosije ponude iz pošte i Odnosa (#628)
@@ -14771,9 +14774,13 @@ class ArmyPageViewsUi834 <<module>> {
   +buildBranchBalance(categories)
 }
 
-' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
+' REQ-SW-1295, REQ-SW-1367: Pregled i Teritorija izabrane države (#653, #928)
 class StateDeskBar653 <<React>>
 class StateOverviewDesk653 <<React>>
+class ConfederationTakeoverPanel928 <<React>> {
+  details + secondary dugme + GameModal potvrda
+  (REQ-SW-1367, bez variant="primary")
+}
 class StateTerritoryDesk653 <<React>>
 class StateDeskUi653 <<module>> {
   +stateDeskSwitchPath(path, tab)
@@ -14783,6 +14790,8 @@ class StateDeskUi653 <<module>> {
 StateDeskBar653 --> StateCommandHeader621 : pokazatelji i postojeće radnje
 StateDeskBar653 --> DeskContext860 : ime i povratak u drugoj traci; sectionsInHud ostavlja samo Ustanak
 StateSectionView621 --> StateOverviewDesk653 : Pregled
+StateOverviewDesk653 --> ConfederationTakeoverPanel928 : footer (samo kad je dostupno)
+StateOverviewTab622 --> ConfederationTakeoverPanel928 : dno klasičnog Pregleda
 StateSectionView621 --> StateTerritoryDesk653 : Gradovi / Fabrike
 StateTerritoryDesk653 --> StateDeskUi653 : adresa registra i dosijea
 
@@ -15239,6 +15248,20 @@ class UiPolishFixes1356 <<styles>> {
 }
 PauseMenu572 ..> UiPolishFixes1356
 EndTurnButton580 ..> UiPolishFixes1356
+
+' REQ-SW-1366: automatski izbor prve vojske i direktan ulaz za jednu vojsku (#929)
+class armyRegistryDeskUi1366 <<util>> {
+  +ARMY_LIST_PARAM = 'list'
+  +sortArmyRows(armies, sort)
+  +withArmyRegistryList(href)
+  +resolveSingleArmyId(armies, {activeStateId, ownsState})
+  +shouldAutoOpenSingleArmy(visibleArmies, {ownsState, searchParams})
+  +buildSingleArmyTarget(simulationId, armyId, pathname, searchParams)
+}
+SimulationArmiesPage ..> armyRegistryDeskUi1366 : redirect bez ?list=1; čuva army=<id> pri otvaranju
+ArmyRegistryDesk ..> armyRegistryDeskUi1366 : sortArmyRows + selectedDirectoryEntry
+PlayDeskNav ..> armyRegistryDeskUi1366 : Vojska -> /armies/:id; Vojske -> ?mine=1&list=1
+ArmyBanner ..> armyRegistryDeskUi1366 : resolveArmyCrumb(explicitList)
 
 ' REQ-SW-1370: stablo organizacije vojske (#951, #892)
 class ArmyTree951 <<React>> {

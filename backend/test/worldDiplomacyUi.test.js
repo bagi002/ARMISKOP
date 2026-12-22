@@ -3,7 +3,9 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { React, click, findButton, holdFetch, loadFrontendModule, mount, press, requireFrontend } from './frontendDomHarness.js';
 
-import { listWorldRelations } from '../../frontend/src/utils/worldRelationsMapUi.js';
+import { RELATION_LEVELS, resolveRelationLevel } from '../../shared/diplomacy/relationPolicy.js';
+import { buildRelationRows } from '../../frontend/src/utils/relationsUi.js';
+import { WORLD_RELATION_LEGEND, listWorldRelations } from '../../frontend/src/utils/worldRelationsMapUi.js';
 
 const { Routes, Route } = requireFrontend('react-router-dom');
 const load = (name) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${name}`, import.meta.url)));
@@ -54,13 +56,13 @@ test('karta otvara javne odnose izabrane države i čuva izbor kroz kartice', as
   const container = view.container;
   const svg = container.querySelector('.ks-world-map-svg');
   const report = container.querySelector('.ks-world-map-report');
-  assert.match(report.textContent, /BetaPozitivan\+45/);
+  assert.match(report.textContent, /BetaDobri\+45/);
   const beta = svg.querySelectorAll('path[role="button"]').find((entry) => entry.getAttribute('aria-label').startsWith('Beta'));
   assert.ok(beta);
   await click(beta);
   assert.equal(view.location.search, '?tab=map&state=2');
   assert.equal(beta.getAttribute('aria-pressed'), 'true');
-  assert.match(report.textContent, /GamaNeutralan0/);
+  assert.match(report.textContent, /GamaNeutralni0/);
   const dossier = report.querySelector('a').getAttribute('href');
   assert.equal(new URL(dossier, 'https://local').searchParams.get('ministryFrom'), '/simulations/13/diplomacy?tab=map&state=2');
   await click(findButton(container, 'Važeći sporazumi'));
@@ -73,7 +75,12 @@ test('karta otvara javne odnose izabrane države i čuva izbor kroz kartice', as
   alfa.focus();
   await press('Enter');
   assert.equal(view.location.search, '?tab=map&state=1');
-  assert.match(container.querySelector('.ks-world-map-report').textContent, /GamaNegativan-20/);
+  assert.match(container.querySelector('.ks-world-map-report').textContent, /GamaHladni-20/);
+  const legend = container.querySelector('.ks-world-relation-legend');
+  const legendLabels = [...legend.querySelectorAll('.ks-world-relation-band')].map((node) => node.textContent);
+  assert.deepEqual(legendLabels, [...RELATION_LEVELS].reverse().map((level) => level.label));
+  assert.equal(legendLabels.length, 5);
+  assert.equal(legend.querySelector('.ks-world-relation-ticks').textContent, '−100−50−15+15+50+100');
 });
 
 test('poređenje država radi i kada partija nema mapu', async (t) => {
@@ -89,7 +96,7 @@ test('poređenje država radi i kada partija nema mapu', async (t) => {
   } });
   await answer('GET', '/simulations/14/map', { data: { map: null } });
   assert.match(view.container.textContent, /Partija nema mapu/);
-  assert.match(view.container.querySelector('.ks-world-map-report').textContent, /AlfaPozitivan\+70/);
+  assert.match(view.container.querySelector('.ks-world-map-report').textContent, /AlfaPrijateljski\+70/);
 });
 
 test('karta počinje državom iz HUD-a i zadržava javne ocjene prema drugim državama', async (t) => {
@@ -120,7 +127,7 @@ test('karta počinje državom iz HUD-a i zadržava javne ocjene prema drugim dr�
   const container = view.container;
   const selected = container.querySelector('path[aria-pressed="true"]');
   assert.match(selected.getAttribute('aria-label'), /Beta, izabrana država/);
-  assert.match(container.querySelector('.ks-world-map-report').textContent, /AlfaPozitivan\+40[\s\S]*GamaNegativan-70/);
+  assert.match(container.querySelector('.ks-world-map-report').textContent, /AlfaDobri\+40[\s\S]*GamaNeprijateljski-70/);
   const url = new URL(container.querySelector('.ks-world-report-actions').querySelector('a').getAttribute('href'), 'https://local');
   assert.equal(url.pathname, '/simulations/16/states/2');
   assert.equal(url.searchParams.get('tab'), 'relations');
@@ -141,7 +148,7 @@ test('razvojni prikaz koristi spisak javnih odnosa umjesto matrice', async (t) =
     relations: [{ stateAId: 1, stateBId: 2, value: -15 }], treaties: []
   } });
   assert.doesNotMatch(view.container.textContent, /Matrica odnosa/);
-  assert.match(view.container.querySelector('.world-relations-list').textContent, /AlfaNegativan-15/);
+  assert.match(view.container.querySelector('.world-relations-list').textContent, /AlfaNeutralni-15/);
 });
 
 test('intenzitet nijanse raste od slabe do jake vrijednosti za oba znaka', () => {
@@ -155,4 +162,30 @@ test('intenzitet nijanse raste od slabe do jake vrijednosti za oba znaka', () =>
     assert.ok(strengths.get(middle) < strengths.get(high));
     assert.equal(strengths.get(high), 92);
   }
+});
+
+test('karta Svijeta i ekran Odnosi daju iste nazive nivoa i legenda pokriva svih pet nivoa', () => {
+  const cases = [
+    [-51, 'Neprijateljski', 'negative'],
+    [-50, 'Hladni', 'negative'],
+    [-16, 'Hladni', 'negative'],
+    [-15, 'Neutralni', 'negative'],
+    [-8, 'Neutralni', 'negative'],
+    [0, 'Neutralni', 'neutral'],
+    [15, 'Dobri', 'positive'],
+    [16, 'Dobri', 'positive'],
+    [50, 'Prijateljski', 'positive']
+  ];
+  const states = [{ id: 1, name: 'Polazna' }, ...cases.map(([value], index) => ({ id: index + 2, name: `D${value}` }))];
+  const worldRows = listWorldRelations(states, cases.map(([value], index) => ({ stateAId: 1, stateBId: index + 2, value })), 1);
+  const relationRows = buildRelationRows(1, { relations: cases.map(([value], index) => ({ stateId: index + 2, name: `D${value}`, value })) });
+  const worldByValue = new Map(worldRows.map((row) => [row.value, row]));
+  const screenByValue = new Map(relationRows.map((row) => [row.value, row]));
+  for (const [value, expectedLabel, expectedTone] of cases) {
+    assert.equal(worldByValue.get(value).label, expectedLabel);
+    assert.equal(worldByValue.get(value).label, resolveRelationLevel(value).label);
+    assert.equal(worldByValue.get(value).label, screenByValue.get(value).levelLabel);
+    assert.equal(worldByValue.get(value).tone, expectedTone);
+  }
+  assert.deepEqual(WORLD_RELATION_LEGEND.map((item) => item.label), [...RELATION_LEVELS].reverse().map((level) => level.label));
 });

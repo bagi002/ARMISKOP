@@ -12,7 +12,7 @@ const BRIEF_TABS = [
   { key: 'standing', label: 'Ratovi i odnosi' }
 ];
 
-function StateOverviewDesk({ queueProps, takeover, moneyProps, standingProps, territoryProps, trends, onOpenSection }) {
+function StateOverviewDesk({ queueProps, takeover, footer = null, moneyProps, standingProps, territoryProps, trends, onOpenSection }) {
   const groupId = useId();
   const [active, setActive] = useState('decisions');
   const tabs = [
@@ -32,6 +32,7 @@ function StateOverviewDesk({ queueProps, takeover, moneyProps, standingProps, te
           {active === 'settlement' ? <StateSettlementCard {...moneyProps} /> : null}
           {active === 'standing' ? <StateStandingCard {...standingProps} /> : null}
         </GameTabPanels>
+        {footer}
       </aside>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useId, useMemo } from 'react';
 import useMapPreview from '../../hooks/useMapPreview';
 import {
+  WORLD_RELATION_LEGEND, WORLD_RELATION_TICKS,
   buildWorldRelationsMap, listWorldRelations, resolveWorldRelationState, worldRelationsMapLabels
 } from '../../utils/worldRelationsMapUi';
 import { EmptyState, GameButton, ViewState } from '../ui';
@@ -94,8 +95,25 @@ function WorldRelationsMap({ simulationId, turnNumber, seat, states, relations, 
         <div className="ks-world-relation-legend" role="group" aria-label="Skala odnosa">
           <span className="ks-world-legend-selected"><i aria-hidden="true" /> Izabrana država</span>
           <div className="ks-world-relation-scale">
-            <div aria-hidden="true" />
-            <span>−100 · Negativan</span><span>0 · Neutralan</span><span>+100 · Pozitivan</span>
+            <div className="ks-world-relation-bar" aria-hidden="true">
+              {WORLD_RELATION_LEGEND.slice(1).map((item) => (
+                <i key={item.key} style={{ left: `${item.percent}%` }} />
+              ))}
+            </div>
+            <div className="ks-world-relation-bands"
+              style={{ gridTemplateColumns: WORLD_RELATION_LEGEND.map((item) => `${item.weight}fr`).join(' ') }}>
+              {WORLD_RELATION_LEGEND.map((item) => (
+                <span key={item.key} className="ks-world-relation-band" title={`${item.label} (${item.rangeLabel})`}>
+                  {item.label}
+                </span>
+              ))}
+            </div>
+            <div className="ks-world-relation-ticks" aria-hidden="true">
+              {WORLD_RELATION_TICKS.map((tick) => (
+                <span key={tick.value} className={tick.edge ? `is-${tick.edge}` : undefined}
+                  style={tick.edge ? undefined : { left: `${tick.percent}%` }}>{tick.label}</span>
+              ))}
+            </div>
           </div>
         </div>
       </section> : null}

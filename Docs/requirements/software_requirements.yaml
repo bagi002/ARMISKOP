@@ -19753,6 +19753,59 @@
     Odnosi → Pregovori, Nabavka → Statistika, kartice grada, Nova igra) koriste lokalni `Source Sans 3`
     umjesto sistemskog Ariala, uz očuvane naslovne fontove tamo gdje su izričito zadati.
 
+- id: REQ-SW-1365
+  name: Jedinstveni nazivi nivoa odnosa na karti Svijeta i ekranu Odnosi
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #931. Dopuna REQ-SW-1289. Karta javnih odnosa u Svijetu (`worldRelationsMapUi.js`,
+    `WorldRelationsMap.jsx`) više ne imenuje odnose po predznaku (`Negativan`, `Neutralan`, `Pozitivan`),
+    već za naziv svakog odnosa koristi zajedničku funkciju `resolveRelationLevel` iz
+    `shared/diplomacy/relationPolicy.js` (`Neprijateljski`, `Hladni`, `Neutralni`, `Dobri`, `Prijateljski`),
+    tako da ista numerička vrijednost ima isti naziv na ekranu Odnosi, diplomatskom pregledu države i
+    karti Svijeta (uključujući i razvojni prikaz spiska). Predznak i jačina nijanse boje na karti
+    (`tone` i `strength`) i dalje prate tačnu vrijednost odnosa. Legenda skale ispod karte prikazuje
+    istih pet nivoa izvedenih iz `RELATION_LEVELS` sa graničnim vrijednostima (`−100`, `−50`, `−15`,
+    `+15`, `+50`, `+100`), uz poštovanje pravila iz `Docs/stil/komandni-sto.md` (1920 × 1080, obje palete,
+    minimalna slova 13 px, tekst uz boju).
+
+- id: REQ-SW-1366
+  name: Automatski izbor prve vojske u registru i direktan ulaz za jednu vojsku
+  status: In Review
+  refines: REQ-012
+  description: >
+    Issue #929. Dopuna REQ-SW-957 i REQ-SW-1292. U registru Vojski na Komandnom stolu (`ArmyRegistryDesk`),
+    kada adresa ne sadrži `?army=` (ili kada traženi ID nije u prikazanom spisku), automatski je izabrana
+    prva vojska po važećem sortiranju tabele (`sortArmyRows` + `selectedDirectoryEntry`, po uzoru na registre
+    Svijeta), pa bočni panel „Izabrana vojska“ više nije prazan dok postoje vojske. Kada igrač ima tačno jednu
+    vojsku u opsegu (jedna vlastita vojska za ulaz „Vojska“ u HUD-u preko `resolveSingleArmyId` /
+    `resolvePlayEntryHref`, odnosno jedna vidljiva vlastita vojska pri ulasku na registar bez eksplicitnih
+    parametara `list`, `army`, `q`, `sort`, `dir`), ulaz vodi pravo u njen dosije. Povratak iz dosijea na
+    registar (putanja „Moje vojske“ / „Vojske“ preko `resolveArmyCrumb(..., { explicitList })`, dugme
+    „Nazad na vojske“ i odredište „Vojske“ u drugoj traci HUD-a) dodaje parametar `?list=1` kada adresa nema
+    druge eksplicitne parametre registra, pa povratak nikada ne odbija igrača nazad u dosije i registar ostaje
+    dostupan. Pri otvaranju vojske iz registra `SimulationArmiesPage` čuva `army=<id>` u povratnom URL-u. Bez
+    ijedne vojske u opsegu ostaju prazna poruka i dugme „Kreiraj vojsku“ bez natpisa „Izaberi vojsku iz
+    registra.“.
+
+- id: REQ-SW-1367
+  name: Sklopljen red za jednokratno preuzimanje republike na Pregledu
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #928. Dopuna REQ-SW-612, REQ-SW-622 i REQ-SW-1295 po pravilima iz `Docs/stil/komandni-sto.md`
+    (1920 × 1080, obje palete Standardna i Roza, bez gubitka podataka i radnji). Jednokratno preuzimanje
+    republike iz konfederacije (`ConfederationTakeoverPanel`) premješteno je iz stalno vidljive ploče sa
+    narandžastim `variant="primary"` dugmetom u sklopljeni `<details>` red na dnu Pregleda
+    (`StateOverviewDesk` i klasični `StateOverviewTab`) pod tačnim naslovom „Preuzmi republiku (jednom u partiji)“.
+    Unutar reda nalaze se izbor republike i sekundarno dugme (`variant="secondary"`, bez `variant="primary"`).
+    Klik na dugme ne izvršava radnju odmah, već otvara potvrdu (`GameModal`) u kojoj su navedeni ime izabrane
+    republike, ime konfederacije, napomena da konfederaciju tada preuzima njena vlada i upozorenje da se radnja
+    ne može vratiti. Fokus pri otvaranju ide na „Odustani“, `Esc` zatvara potvrdu i vraća fokus na dugme koje
+    ju je otvorilo. Tek klik na „Potvrdi preuzimanje“ šalje `POST /multiplayer/confederation-takeover`.
+    Kada radnja nije moguća (`!takeover?.available` ili prazna lista članica), sklopljeni red se ne prikazuje.
+    Sva nova pravila u `ks-state-work.css` ograničena su na `.ks-`.
+
 - id: REQ-SW-1370
   name: Stablo organizacije vojske sa premještanjem i prikazom preko cijelog ekrana
   status: In Review
