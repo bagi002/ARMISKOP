@@ -5,7 +5,7 @@ import {
   clearEducationFilters, countEngineersBySkill, hasExplicitEducationFilter,
   resolveEducationScope, withEducationFilterParam
 } from '../../frontend/src/utils/educationDirectoryUi.js';
-import { React, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
+import { React, assertSameNode, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
 
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
 const Universities = load('pages/SimulationUniversitiesPage.jsx').default;
@@ -97,7 +97,7 @@ test('Univerziteti: bez filtera igrač kreće od Moji (sa članicom), a prekida�
   const { container } = view;
   assert.ok(container.querySelector('[data-world-entry="101"]'));
   assert.ok(container.querySelector('[data-world-entry="106"]'));
-  assert.equal(container.querySelector('[data-world-entry="102"]'), null);
+  assertSameNode(container.querySelector('[data-world-entry="102"]'), null);
   assert.equal(findButton(container, 'Moji').getAttribute('aria-pressed'), 'true');
   assert.equal(findButton(container, 'Svi').getAttribute('aria-pressed'), 'false');
   await click(findButton(container, 'Svi'));
@@ -110,11 +110,11 @@ test('Inženjeri: bez filtera igrač kreće od Moji (rad, državljanstvo, člani
   assert.ok(ownView.container.querySelector('[data-world-entry="201"]'));
   assert.ok(ownView.container.querySelector('[data-world-entry="203"]'));
   assert.ok(ownView.container.querySelector('[data-world-entry="206"]'));
-  assert.equal(ownView.container.querySelector('[data-world-entry="202"]'), null);
+  assertSameNode(ownView.container.querySelector('[data-world-entry="202"]'), null);
   assert.equal(findButton(ownView.container, 'Moji').getAttribute('aria-pressed'), 'true');
   await click(ownView.container.querySelector('[data-world-entry="201"]'));
   assert.equal(new URLSearchParams(ownView.location.search).get('scope'), 'mine');
-  assert.equal(ownView.container.querySelector('[data-world-entry="202"]'), null);
+  assertSameNode(ownView.container.querySelector('[data-world-entry="202"]'), null);
   await click(findButton(ownView.container, 'Svi'));
   assert.ok(ownView.container.querySelector('[data-world-entry="202"]'));
 });
@@ -141,12 +141,12 @@ test('GM kreće od svih univerziteta i inženjera bez ScopeSwitch prekidača', a
     const { container } = await open(t, `${root}/universities`, { mode: 'gm' });
     assert.ok(container.querySelector('[data-world-entry="101"]'));
     assert.ok(container.querySelector('[data-world-entry="102"]'));
-    assert.equal(findButton(container, 'Moji'), null);
+    assertSameNode(findButton(container, 'Moji'), null);
   });
   await t.test('inženjeri', async (t) => {
     const { container } = await open(t, `${root}/engineers`, { mode: 'gm' });
     assert.ok(container.querySelector('[data-world-entry="201"]'));
     assert.ok(container.querySelector('[data-world-entry="202"]'));
-    assert.equal(findButton(container, 'Moji'), null);
+    assertSameNode(findButton(container, 'Moji'), null);
   });
 });
