@@ -19595,3 +19595,21 @@
     ili izbor reda iz podrazumijevanog opsega „Moji“ upisuje `scope=mine` kako se opseg ne bi nenamjerno prebacio na
     „Svi“. Pravila iz `Docs/stil/komandni-sto.md` (1920 × 1080, obje palete, bez gubitka podataka i radnji) ostaju na
     snazi.
+
+- id: REQ-SW-1353
+  name: Isto pravilo vidljivosti susjeda na kartama Središta i Pregleda države
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #937. Dopuna REQ-SW-1293 i REQ-SW-1338. Obje fokusirane karte na Komandnom stolu
+    (Središte i Država → Pregled) koriste isto pravilo vidljivosti susjeda kroz zajedničku komponentu
+    `HeadquartersMap` / `StateMiniMap` i funkciju `buildStateMiniMap`. Opcija `focused: true` sada
+    uključuje isti sloj magle rata (`fog`) na oba ekrana (`wholeMap || focused`), uz isto filtriranje
+    gradova prema `fog.visibleCells`. Zajednička CSS pravila pod `.hq-map-frame` zamjenjuju neprozirno
+    zatamnjenje na Središtu (`fill-opacity: 1`) poluprovidnim zasjenjenjem (`fill: var(--ks-okvir);
+    fill-opacity: 0.42; fill-rule: evenodd`) i ujednačavaju prikaz susjednih država (`.so-minimap-other`)
+    i granice vlastite države (`.so-minimap-mine`) za obje palete (Standardna i Roza). Izabrana država
+    ostaje u punom krupnom kadru bez odsijecanja okolne mape koja staje u okvir, dok neotkriveni podaci
+    (gradovi van vidokruga, tuđe jedinice, baze i bitke) ostaju skriveni na oba ekrana. Legenda na
+    Pregledu države prikazuje stavku „Izvan vidokruga“ kada je magla aktivna. Klasični nefokusirani
+    prikazi ostaju nepromijenjeni.

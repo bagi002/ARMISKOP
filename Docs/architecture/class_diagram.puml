@@ -14698,7 +14698,7 @@ class HeadquartersMapUi707 <<module>> {
 }
 HeadquartersDesk630 --> HeadquartersMap707 : kadar izabrane države
 HeadquartersMap707 --> HeadquartersMapUi707 : proporcije prikaza i oznake
-HeadquartersMap707 --> StateMiniMap954 : rijeke i jezera ispod magle
+HeadquartersMap707 --> StateMiniMap954 : rijeke, jezera i zajednička poluprovidna magla (REQ-SW-1353)
 HeadquartersDesk630 --> HeadquartersEdition707 : pregled konkretnog izdanja
 HeadquartersDecisionQueue630 --> HeadquartersReturnUi630 : ključ stavke
 HeadquartersDesk630 --> HeadquartersDecisionUi630 : red po roku
@@ -14725,7 +14725,7 @@ StatePeoplePanel --> StatePeopleCitiesTable823
 StatePeopleDesk746 --> StateEducationDeskReport823
 StatePeopleDesk746 --> StateEducationCard250
 class StateTerritoryCard822 <<React>> {
-  +focused kadar, rijeke, jezera, imena gradova i legenda
+  +focused kadar, rijeke, jezera, imena gradova, magla i legenda (REQ-SW-1353)
 }
 StateTerritoryCard822 --> HeadquartersMap707
 class ArmyBranchBalanceBar834 <<React>> {
