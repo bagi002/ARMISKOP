@@ -107,6 +107,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 - **Izabrani red:** izdignut i označen kroz `aria-current`. U listi smjernica ima i narandžastu traku lijevo.
 - **Simbol:** okvir kao žeton jedinice na mapi, jednostavna linija, bez ispune. Koristi se za kase, smjernice, sporazume i vrste odluka. Uvijek stoji uz naziv.
 - **Dosije:** zaglavlje u boji države i velika ocjena desno. Ispod je predmet sa rokom, pa „Ako prihvatiš“ i „Ako odbiješ“ jedno pored drugog, pa radnje.
+- **Odjeljci dosijea:** kad predmet ima više cjelina, kartice (`nav`) stoje odmah ispod zaglavlja i ostaju vidljive dok se sadržaj pomjera. Broj uz karticu kaže koliko zapisa ima. Izabrani odjeljak je u adresi.
 - **Izmjena:** kolone „Važi sada“ i „Nacrt“ u istom redu. Izmijenjeno polje ima narandžast ton. Čuvanje ostaje vidljivo na dnu ploče.
 - **Potvrda:** pojavljuje se na mjestu radnje i nudi sljedeći korak ili povratak u Središte.
 - **Prazno stanje:** kaže da ništa ne čeka, koji je sljedeći rok i gdje se ide dalje. Ploča se skupi na svoj sadržaj.
@@ -120,15 +121,15 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Država → Narod | četiri pokazatelja sa trendom i znakom rizika iznad ploča; lijevo zaposlenost, 2×2 činjenice, nacionalnosti i sortabilna tabela gradova; desno rizik odliva, izbor grada sa brojem univerziteta i pročišćeni izvještaj obrazovanja sa dijagnostikom i istorijom |
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
-| Odnosi | jedna traka kartica, registar država lijevo i dosije desno |
+| Odnosi | kartice Države, Pregovori i Arhiva; registar država lijevo, desno dosije sa odjeljcima Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija |
 | Vojska → Raspored | spisak svih jedinica po formacijama lijevo, karta desno; ispod karte sastav, naoružanje i položaj izabranih jedinica, a bez izbora prostorna provjera. Šema čuva dijagram cijele vojske |
 | Bitka | odnos snaga i odluke lijevo, mapa fronta desno; ispod tok bitke i gubici |
 | Tuđa država | odnos i ambasada lijevo, nacionalnosti desno; javni podaci u traci |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
-| Sunarodnici | rad po zadatku, uključujući registar vlada i njihovo finansiranje te grad i obračun ulaganja prije potvrde |
-| Odnosi → Članice | registar prvo prikazuje članice čiji zahtjevi čekaju odgovor; dosije poredi važeće i tražene uslove pa nudi radnje |
+| Odnosi → Sunarodnici | odjeljak dosijea: položaj nacije u toj državi, pa vlada u egzilu, ustanak, rast nacije ili zahtjevi, uz obračun prije potvrde |
+| Odnosi → Članice | otvara se dugmetom u traci Odnosa; registar prvo prikazuje članice čiji zahtjevi čekaju odgovor; dosije poredi važeće i tražene uslove pa nudi radnje |
 | Ekonomija → Konfederacija | doprinosi i procjena priliva, pravila republika i budžetske preporuke na posebnim karticama |
-| Ambasade i arhiva | vlastite i strane ambasade na odvojenim pločama, odnosno hronologija i završeni predmeti |
+| Odnosi → Arhiva | hronologija i završeni predmeti svih država na odvojenim pločama |
 | Svijet → Odnosi i sporazumi | karta javnih odnosa svih država sa skalom crvenih i zelenih nijansi i spiskom tačnih vrijednosti; zasebna kartica važećih sporazuma |
 | Ekonomija | kartice, nalaz i računica u jednoj traci; ispod traka podjele priliva, obračun po kasama; desno uzrok i sljedeći korak |
 | Odbrana | nosilac i kasa u traci sa karticama, smjernice lijevo, pravila „Važi sada / Nacrt“ desno |

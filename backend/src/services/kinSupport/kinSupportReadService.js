@@ -67,6 +67,7 @@ async function getKinSupportRecord(simulationIdValue, stateIdValue) {
       .map((city) => ({
         id: city.id,
         name: city.name,
+        stateId: Number(city.stateId),
         stateName: names.get(Number(city.stateId)) ?? '',
         population: city.population,
         sharePercent: city.share * 100,

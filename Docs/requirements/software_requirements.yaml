@@ -18644,13 +18644,34 @@
   status: In Review
   refines: REQ-002
   description: >
-    Issue #626. Odnosi u Komandnom stolu imaju stalnu traku odredišta Države, Pregovori, Sporazumi, Ambasade,
-    Konfederacija ili Članice, Sunarodnici, Arhiva i Raspuštanje kada su dostupna. Registar čuva izbor, pretragu,
+    Issue #626. Odnosi u Komandnom stolu imaju stalnu traku kartica; od REQ-SW-1364 su to Države, Pregovori i Arhiva,
+    a ulaz u konfederaciju i Raspuštanje stoje desno u istoj traci kada su dostupni. Registar čuva izbor, pretragu,
     sortiranje i filter pri prelasku i povratku. Pregovori razdvajaju primljene, poslate i završene predmete.
-    Dosije prikazuje strane, rok, uslove, posljedice i dostupne radnje. Sunarodnici, Konfederacija, Ambasade i Arhiva
-    koriste radne ploče, registre i dosijee Komandnog stola te zadržavaju postojeće podatke, prava i radnje.
+    Dosije prikazuje strane, rok, uslove, posljedice i dostupne radnje. Konfederacija i Arhiva koriste radne ploče,
+    registre i dosijee Komandnog stola, a sporazumi, ambasada i sunarodnici odjeljke dosijea države (REQ-SW-1364), uz
+    postojeće podatke, prava i radnje.
     Parametri panel, with i from i raniji direktni ulazi ostaju važeći.
     Otvaranje dosijea ponude iz registra čuva with, filter, pretragu i sortiranje za povratak.
+
+- id: REQ-SW-1364
+  name: Tri kartice Odnosa i odjeljci dosijea države
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #883. Dopuna REQ-SW-1285 i REQ-SW-1288. Odnosi u Komandnom stolu imaju kartice Države, Pregovori i Arhiva.
+    Dosije izabrane države ima odjeljke Odnos (otvoreni predmeti, razlozi promjene, rat, posljednji događaji), Sporazumi
+    (važeći i još nesklopljeni), Ambasada (naša u toj državi i njena kod nas), Sunarodnici (samo onome ko vodi državu) i
+    Istorija (događaji i završeni predmeti para). Gradnja ambasade, slanje i opoziv diplomata, osnivanje i finansiranje vlade
+    u egzilu, ustanak, zahtjevi stvorenoj državi i rast nacije rade se u dosijeu, a poslije radnje se Odnosi osvježavaju.
+    Odjeljak je u adresi (?section=) i ostaje pri prelasku na drugu državu.
+    Registar uz postojeće filtere ima Ima sporazum, Ima ambasadu i Naši sunarodnici. Uz ta tri filtera kolona Stanje
+    pokazuje sve sporazume sa rokom, nivo i diplomate ambasada, odnosno broj sunarodnika, vladu i moguć ustanak.
+    Stare adrese ?panel=treaties, embassies i kin otvaraju registar sa odgovarajućim filterom i odjeljkom, a ?from=
+    ambasadu te države kod nas. Prva izmjena zamjenjuje stari parametar novim.
+    Registar članica, odnosno prava članice, otvara dugme u traci Odnosa i veza u dosijeu; adresa ?panel=confederation važi.
+    Dok nema nijednog sporazuma, ambasade, ponude, povoda ni rata, dosije nudi prve korake: ponudu sporazuma, ambasadu i
+    državu sa najviše sunarodnika. Prazan filter, prazni Pregovori i partija bez drugih država imaju poruku i sljedeću radnju.
+    Zapis o sunarodnicima se učitava jednom po registru; svaki grad u njemu nosi i stateId.
 
 - id: REQ-SW-1289
   name: Javna karta odnosa i važeći sporazumi u Svijetu

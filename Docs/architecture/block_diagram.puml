@@ -4148,10 +4148,12 @@ ConfederationEconomy786 --> ConfRulesUi611 : postojeća pravila
 ' REQ-SW-1288: vidljiva navigacija radnog prostora (#626)
 component "Stalna traka Odnosa / GameTabs" as RelationsTabs626
 component "Registar i dosije pregovora" as Talks626
-component "Ploče Sunarodnika, KF, Ambasada i Arhive" as WorkPanels626
+component "Ploče KF i Arhive" as WorkPanels626
+component "Dosije države\n(Odnos, Sporazumi, Ambasada, Sunarodnici, Istorija; REQ-SW-1364)" as StateDossier883
 DeskState625 --> RelationsTabs626
 RelationsTabs626 --> Talks626
 RelationsTabs626 --> WorkPanels626
+RelationsTabs626 --> StateDossier883 : registar, filter i stara adresa kartice
 
 ' REQ-SW-1289: javni pregled diplomatije (#688)
 component "Svijet / Odnosi i sporazumi" as WorldDiplomacy688

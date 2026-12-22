@@ -7053,6 +7053,29 @@ Panel626 --> Player626 : podaci i radnje prema državi i ovlašćenjima
 Player626 -> Tabs626 : vrati se na Države ili otvori drugi predmet
 Tabs626 --> Player626 : izabrani red i filter registra
 
+newpage Odjeljci dosijea države (#883, REQ-SW-1364)
+actor "Igrač" as Player883
+participant "RelationsDesk\n(useRelationsDeskParams)" as Desk883
+participant "RelationsRegistry" as Registry883
+participant "RelationDossier" as Dossier883
+participant "API ambasade i sunarodnika" as Api883
+Player883 -> Desk883 : ?panel=kin, embassies ili treaties, odnosno ?from=
+Desk883 -> Desk883 : resolveDeskAddress -> filter i odjeljak
+Desk883 -> Registry883 : kartica Države
+opt igrač vodi državu
+  Registry883 -> Api883 : GET national-support (jednom po registru)
+  Api883 --> Registry883 : domaćini, mete, vlade, zahtjevi, gradovi (stateId)
+end
+Registry883 --> Player883 : filtrirani redovi sa podatkom filtera
+Player883 -> Registry883 : izabere državu
+Registry883 -> Dossier883 : isti odjeljak za novu državu
+Player883 -> Dossier883 : gradi ambasadu, osniva vladu, ulaže ili traži
+Dossier883 -> Api883 : POST radnja (uz potvrdu gdje počinje rat)
+Api883 --> Dossier883 : novi zapis ili razlog odbijanja
+Dossier883 -> Desk883 : osvježi Odnose
+Player883 -> Desk883 : promijeni filter ili odjeljak
+Desk883 -> Desk883 : stari parametar zamijeni sa filter i section
+
 newpage Javni odnosi i sporazumi u Svijetu (#688, REQ-SW-1289)
 actor "Igrač, GM ili posmatrač" as Viewer688
 participant "Svijet → Odnosi i sporazumi" as World688
