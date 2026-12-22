@@ -19,7 +19,7 @@ function ArmyDetailsWorkspace({ simulationId, armyId }) {
   const confirm = useConfirm();
   const { army, error, isLoading, simulation } = details;
 
-  const registry = resolveArmyCrumb(simulationId, { usesSeats, searchParams });
+  const registry = resolveArmyCrumb(simulationId, { usesSeats, searchParams, explicitList: desk });
   const back = resolveArmyMapLink(searchParams, simulationId, false) ?? { to: registry.to, label: 'Nazad na vojske' };
   const backAction = <GameButton to={back.to}>{back.label}</GameButton>;
 

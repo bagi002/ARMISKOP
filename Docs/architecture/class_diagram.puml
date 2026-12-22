@@ -15242,4 +15242,18 @@ class UiPolishFixes1356 <<styles>> {
 }
 PauseMenu572 ..> UiPolishFixes1356
 EndTurnButton580 ..> UiPolishFixes1356
+
+' REQ-SW-1366: automatski izbor prve vojske i direktan ulaz za jednu vojsku (#929)
+class armyRegistryDeskUi1366 <<util>> {
+  +ARMY_LIST_PARAM = 'list'
+  +sortArmyRows(armies, sort)
+  +withArmyRegistryList(href)
+  +resolveSingleArmyId(armies, {activeStateId, ownsState})
+  +shouldAutoOpenSingleArmy(visibleArmies, {ownsState, searchParams})
+  +buildSingleArmyTarget(simulationId, armyId, pathname, searchParams)
+}
+SimulationArmiesPage ..> armyRegistryDeskUi1366 : redirect bez ?list=1; čuva army=<id> pri otvaranju
+ArmyRegistryDesk ..> armyRegistryDeskUi1366 : sortArmyRows + selectedDirectoryEntry
+PlayDeskNav ..> armyRegistryDeskUi1366 : Vojska -> /armies/:id; Vojske -> ?mine=1&list=1
+ArmyBanner ..> armyRegistryDeskUi1366 : resolveArmyCrumb(explicitList)
 @enduml

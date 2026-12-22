@@ -2,15 +2,18 @@ import { useEffect, useRef } from 'react';
 import { restoreRegistryRow } from '../../utils/restoreRegistryRow';
 import { useSearchParams } from 'react-router-dom';
 import { buildArmyFilterTabs, resolveArmyListHeading } from '../../utils/armyScreenUi';
-import { describeArmyRegisterStatus, resolveArmyRegisterSort, searchArmyRows } from '../../utils/armyRegistryDeskUi';
+import { describeArmyRegisterStatus, resolveArmyRegisterSort, searchArmyRows, sortArmyRows } from '../../utils/armyRegistryDeskUi';
+import { selectedDirectoryEntry } from '../../utils/worldDirectoryUi';
 import { formatRoundedNumber } from '../../utils/displayNumber';
 import { nextSortState } from '../../utils/uiKit';
 import SimulationArmiesTable from '../SimulationArmiesTable';
 import { ModuleBar } from '../komanda';
 import { GameButton, ScopeSwitch } from '../ui';
 
-function RegisterSelection({ army, allowed, onOpen }) {
-  if (!army) return <p className="ks-tone-quiet">Izaberi vojsku iz registra.</p>;
+function RegisterSelection({ army, allowed, onOpen, emptyMessage, query }) {
+  if (!army) {
+    return <p className="ks-tone-quiet">{query ? 'Nijedna vojska ne odgovara pretrazi.' : emptyMessage || 'Izaberi vojsku iz registra.'}</p>;
+  }
   return (
     <>
       <h4>{army.name}</h4>
@@ -33,8 +36,11 @@ function ArmyRegistryDesk({ simulation, armies, visibleArmies, summary, mineOnly
   const selectedId = Number(params.get('army'));
   const sort = resolveArmyRegisterSort(params);
   const states = new Map(simulation.states.map((state) => [Number(state.id), state]));
-  const rows = searchArmyRows(visibleArmies, query).map((army) => ({ ...army, armyStatus: describeArmyRegisterStatus(army, states.get(Number(army.stateId))) }));
-  const selected = rows.find(({ id }) => id === selectedId);
+  const rows = sortArmyRows(
+    searchArmyRows(visibleArmies, query).map((army) => ({ ...army, armyStatus: describeArmyRegisterStatus(army, states.get(Number(army.stateId))) })),
+    sort
+  );
+  const selected = selectedDirectoryEntry(rows, params.get('army'));
   const [mine, all] = buildArmyFilterTabs(armies, ownsState);
   const title = resolveArmyListHeading({ mineOnly, usesSeats }).title;
   const update = (updates) => setParams((current) => {
@@ -76,7 +82,7 @@ function ArmyRegistryDesk({ simulation, armies, visibleArmies, summary, mineOnly
         </section>
         <aside className="ks-plate ks-scroll ks-army-register-selection" aria-label="Izabrana vojska">
           <h3>Izabrana vojska</h3>
-          <RegisterSelection army={selected} allowed={Boolean(selected && ownsState(selected.stateId))} onOpen={onArmyOpen} />
+          <RegisterSelection army={selected} allowed={Boolean(selected && ownsState(selected.stateId))} onOpen={onArmyOpen} emptyMessage={empty.message} query={query} />
         </aside>
       </div>
     </div>

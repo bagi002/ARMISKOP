@@ -4453,4 +4453,9 @@ KnowledgeUi261 --> PeopleFixes1356 : km² i poravnanje reda
 
 ' REQ-SW-1365: jedinstveni nazivi nivoa odnosa (#931)
 WorldRelations709 --> DiplomacyShared361 : resolveRelationLevel i RELATION_LEVELS za nazive i legendu
+
+' REQ-SW-1366: automatski izbor prve vojske i direktan ulaz za jednu vojsku (#929)
+component "armyRegistryDeskUi\n(sortArmyRows, resolveSingleArmyId, shouldAutoOpenSingleArmy, withArmyRegistryList)" as ArmyAutoOpen1366
+ArmiesPage --> ArmyAutoOpen1366 : prvi red (selectedDirectoryEntry), ?list=1 čuva registar
+ArmyAutoOpen1366 --> ArmyDetailsPage : direktan ulaz kada je tačno jedna vlastita vojska
 @enduml

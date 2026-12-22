@@ -31,9 +31,9 @@ const groups = Array.from({ length: 65 }, (_, position) => {
 });
 const army = { ...summaries[0], defaultGroupId: 10, groups, weaponStacks: [], hasMap: true };
 
-async function open(t, path, mode = 'single_player', armyRecord = army) {
+async function open(t, path, mode = 'single_player', armyRecord = army, armySummaries = summaries) {
   const fetch = globalThis.fetch;
-  const record = { id: 7, name: 'Partija', states, players, mode, armies: summaries };
+  const record = { id: 7, name: 'Partija', states, players, mode, armies: armySummaries };
   localStorage.setItem('armiskop.multiplayer.seat.7', '1');
   globalThis.fetch = async (url) => {
     const pathname = new URL(url).pathname;
@@ -51,9 +51,12 @@ async function open(t, path, mode = 'single_player', armyRecord = army) {
     h(Route, { path: '/simulations/:simulationId/armies', element: h(Registry) }),
     h(Route, { path: '/simulations/:simulationId/armies/:armyId', element: h(Details) }))), { path });
   t.after(async () => {
-    await view.unmount();
-    localStorage.removeItem('armiskop.multiplayer.seat.7');
-    globalThis.fetch = fetch;
+    try {
+      await view.unmount();
+    } finally {
+      localStorage.removeItem('armiskop.multiplayer.seat.7');
+      globalThis.fetch = fetch;
+    }
   });
   return view;
 }
@@ -93,13 +96,46 @@ test('povratak iz detalja vraća opseg, pretragu, sortiranje i izabranu vojsku',
   const row = container.querySelector('[data-army-row="1"]');
   assert.ok(row);
   assertSameNode(container.querySelector('[data-army-row="4"]'), null);
-  await click(row);
+  assert.equal(row.getAttribute('aria-current'), 'true');
   await click(findButton(container, 'Otvori vojsku'));
   assert.equal(view.location.pathname, '/simulations/7/armies/1');
   await click(findButton(container.querySelector('.army-crumbs'), 'Moje vojske'));
   const params = new URLSearchParams(view.location.search);
   assert.deepEqual(Object.fromEntries(params), { mine: '1', q: 'Republika', sort: 'points', dir: 'asc', army: '1' });
   assert.equal(container.querySelector('[data-army-row="1"]').getAttribute('aria-current'), 'true');
+});
+
+test('više vojski bez ?army= odmah bira prvu vojsku po sortiranju', async (t) => {
+  const view = await open(t, '/simulations/7/armies', 'single_player');
+  const { container } = view;
+  const firstRow = container.querySelector('[data-army-row="4"]');
+  const selection = container.querySelector('.ks-army-register-selection');
+  assert.equal(firstRow.getAttribute('aria-current'), 'true');
+  assert.match(selection.textContent, /Vojska 4/);
+  assert.doesNotMatch(selection.textContent, /Izaberi vojsku iz registra/);
+  assert.ok(findButton(selection, 'Otvori vojsku'));
+});
+
+test('jedna vojska otvara dosije, a povratak na registar (?list=1) ne vraća nazad u dosije', async (t) => {
+  const single = [summaries[0]];
+  const view = await open(t, '/simulations/7/armies?mine=1', 'single_player', army, single);
+  assert.equal(view.location.pathname, '/simulations/7/armies/1');
+  await click(findButton(view.container.querySelector('.army-crumbs'), 'Moje vojske'));
+  assert.equal(view.location.pathname, '/simulations/7/armies');
+  assert.equal(new URLSearchParams(view.location.search).get('list'), '1');
+  assert.equal(view.container.querySelector('[data-army-row="1"]').getAttribute('aria-current'), 'true');
+  assert.match(view.container.querySelector('.ks-army-register-selection').textContent, /Vojska 1/);
+  assert.ok(findButton(view.container.querySelector('.ks-army-register-selection'), 'Otvori vojsku'));
+});
+
+test('bez ijedne vojske ostaju poruka i dugme za osnivanje', async (t) => {
+  const view = await open(t, '/simulations/7/armies?mine=1', 'single_player', army, []);
+  const { container } = view;
+  assert.equal(view.location.pathname, '/simulations/7/armies');
+  assert.match(container.textContent, /Nemaš nijednu vojsku/);
+  assert.ok(findButton(container.querySelector('.ks-army-register'), 'Kreiraj vojsku'));
+  assert.doesNotMatch(container.querySelector('.ks-army-register-selection').textContent, /Izaberi vojsku iz registra/);
+  assertSameNode(container.querySelector('[data-army-row="1"]'), null);
 });
 
 test('duboki čvor se čuva kroz široki raspored i naoružanje uz staru adresu i kategoriju', async (t) => {
