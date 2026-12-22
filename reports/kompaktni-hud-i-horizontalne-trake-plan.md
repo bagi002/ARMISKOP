@@ -1,36 +1,43 @@
 # Analiza problema i plan refaktorisanja: kompaktni HUD i uklanjanje duplih horizontalnih traka („Chrome tax“)
 
 - **Povezani Issue:** [#860](https://github.com/bagi002/ARMISKOP/issues/860)
+- **Ciljni prikaz (obavezno ograničenje):** **isključivo `1920 × 1080` preko cijelog ekrana (fullscreen)** — nikada manje.
 - **Bazna grana:** `dev` (`97504e2`)
 - **Grana rada:** `issue-860-kompaktni-hud-i-trake`
 - **Status dokumenta:** Predlog za pregled i nastavak implementacije (bez izmjena produkcionog koda u ovom PR-u)
-- **Povezani ugovori:** `REQ-002`, `REQ-SW-1284`, `REQ-SW-1285`, `REQ-SW-1292`, `REQ-SW-1295`, `REQ-SW-1296`, `REQ-SW-1342`
+- **Povezani ugovori:** `REQ-002`, `REQ-SW-1283`, `REQ-SW-1284`, `REQ-SW-1285`, `REQ-SW-1292`, `REQ-SW-1295`, `REQ-SW-1296`, `REQ-SW-1342`
+
+> **Važna promjena opsega:** Korisnik je potvrdio da će se aplikacija **uvijek i isključivo** koristiti na **`1920 × 1080` fullscreen**. Zbog toga `1366 × 768`, `1440 × 900`, `≤ 1180 px` i uvećanja 125% / 150% **nisu ciljni zahtjevi** u ovom planu. Postojeća `@media` / `@container` pravila za manje ekrane pominju se samo kao **naslijeđe za uklanjanje** kako bi kod postao čistiji i lakši za održavanje.
 
 ---
 
 ## 1. Sažetak problema
 
-Na standardnoj laptop rezoluciji **1366 × 768** (i užim prozorima do `1180 px`), aplikacija troši nesrazmjerno mnogo vertikalne visine na gornje trake, sekundarne trake, dupliranu navigaciju i uokvirena zaglavlja prije nego što igrač uopšte vidi glavni radni sadržaj (tabelu, listu odluka, predmete nabavke ili odnose).
+Iako aplikacija radi isključivo na velikom **1920 × 1080 fullscreen** ekranu, i dalje troši nesrazmjerno mnogo vertikalne visine (**28–40% ekrana!**) na gornje trake, sekundarne trake, dupliranu navigaciju i uokvirena zaglavlja prije nego što igrač uopšte vidi glavni radni sadržaj (tabelu, listu odluka, predmete nabavke ili odnose).
 
-### Izmjerena visina po ekranima (prije refaktorisanja)
+Ključni razlog je dvostruk:
+1. Naslagane horizontalne trake (HUD → `DeskDestinations` → `StateDeskBar` → pod-tabovi modula → uokvireno zaglavlje/jednačina).
+2. **`ks-fullscreen.css:3-15`** aktivira **`zoom: 1.12`** na `@media (min-width: 1700px) and (min-height: 940px)` (dakle **uvijek** na `1920 × 1080` fullscreen!), zato što su mjere stila istorijski crtane za `1366 × 768`. Time svaka traka automatski postaje **12% viša** i zauzima još više dragocjenog vertikalnog prostora.
 
-| Ekran | Red 1 (HUD) | Red 2 (`DeskDestinations`) | Red 3 (`StateDeskBar` / zaglavlje modula) | Red 4 (pod-tabovi / filteri) | Red 5 (blok sažetka) | Ukupno prije sadržaja |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Država → Ekonomija** (1366 × 768) | `64 px` | `46 px` (`--gs-hud-height: 110px`) | `46 px` (`.ks-strip`) | `~46–52 px` (`.ks-economy-nav`) + `12 px` gap | `~140–170 px` (`.ks-economy-heading`) | **~310–350 px (~45% ekrana)** |
-| **Država → Odnosi** (1366 × 768) | `64 px` | `46 px` | `46 px` (`.ks-strip` + **cijeli `StateSectionNav`**) | `~48 px` (`.ks-relations-nav`) + zaglavlje `~44 px` | `~38 px` filteri | **~290 px (~38% ekrana)** |
-| **Vojska → Nabavka** (1366 × 768) | `64 px` | `46 px` | `~44 px` (`.market-head`) | `~38 px` (`.dossier-tabs`) | `~34 px` kategorije + `~42 px` filteri | **~270 px (~35% ekrana)** |
-| **Širi ekran (1920 × 1080)** | `64 px` (`zoom: 1.12` → `72 px`) | `46 px` (`--gs-hud-height: 123.2px`) | isto, skalirano `1.12×` | isto, skalirano `1.12×` | isto | **~350–390 px efektivno** |
-| **Uži prozor (≤ 1180 px)** | `54 px` + `46 px` meni | `46 px` (`--gs-hud-height: 146px`) | `46 px` | `~46 px` | — | **sam okvir uzima 146–192 px** |
+### Izmjerena efektivna visina na `1920 × 1080` fullscreen (sa aktivnim `zoom: 1.12`)
+
+| Ekran | Red 1 (HUD) | Red 2 (`DeskDestinations`) | Red 3 (`StateDeskBar` / zaglavlje modula) | Red 4 (pod-tabovi / filteri) | Red 5 (blok sažetka) | Ukupno prije sadržaja | Preostaje od `1080 px` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Država → Ekonomija** | `64 × 1.12` = **`~72 px`** | `46 × 1.12` = **`~51.5 px`** (`--gs-hud-height: 123.2px`) | `46 × 1.12` = **`~51.5 px`** (`.ks-strip`) | `~58 × 1.12` = **`~65 px`** (`.ks-economy-nav` + `gap`) | `~140–170 × 1.12` = **`~157–190 px`** (`.ks-economy-heading`) | **`~397–430 px` (~37–40%)** | **`~650–683 px`** |
+| **Država → Odnosi** | **`~72 px`** | **`~51.5 px`** | **`~51.5 px`** (`.ks-strip` + **cijeli `StateSectionNav`**) | `~48 × 1.12` = **`~54 px`** (`.ks-relations-nav`) | `~82 × 1.12` = **`~92 px`** (zaglavlje + filteri) | **`~321 px` (~30%)** | **`~759 px`** |
+| **Vojska → Nabavka** | **`~72 px`** | **`~51.5 px`** | `~44 × 1.12` = **`~49 px`** (`.market-head`) | `~38 × 1.12` = **`~43 px`** (`.dossier-tabs`) | `~76 × 1.12` = **`~85 px`** (kategorije + filteri) | **`~300 px` (~28%)** | **`~780 px`** |
+
+> **Zašto je ovo važno i na `1920 × 1080`:** Umjesto da iskoristi punu `1080p` visinu za više redova tabela, pregledniju kartu i manje skrolovanja unutar panela, aplikacija baca skoro **400 px** na ponavljanje navigacije i kutija, uz dodatno skaliranje `zoom: 1.12` koje može blago zamutiti tekst i SVG linije.
 
 ---
 
 ## 2. Konkretni uzroci u kodu
 
-### 2.1. Dva stalna reda globalnog okvira u SP/MP
-- `frontend/src/styles/ks-destinations.css:2` postavlja `--gs-hud-height: 110px` za svaki SP/MP ekran koji ima odredišta (`Država`, `Vojska`, `Svijet`).
-- `frontend/src/styles/ks-destinations.css:54` povećava na `123.2px` na `1700 × 940+`.
-- `frontend/src/styles/ks-destinations.css:62` povećava na **`146px`** na `max-width: 1180px` jer se `ks-nav` prebacuje u drugi red, a `DeskDestinations` ostaje treći red.
-- `frontend/src/styles/ks-destinations.css:87-95` već na `max-width: 1450px` (obuhvata **1366 × 768** i **1440 × 900**) vizuelno sakriva tekstualne labele na dugmadima **`Depeše`** i **`Pauza`**, pa ostaju samo ikonice.
+### 2.1. Dva stalna reda globalnog okvira + `zoom: 1.12` uvećanje
+- `frontend/src/styles/ks-destinations.css:2` postavlja `--gs-hud-height: 110px` (osnova `64 px + 46 px`).
+- `frontend/src/styles/ks-fullscreen.css:3-15` na `@media (min-width: 1700px) and (min-height: 940px)` (uvijek aktivno na `1920 × 1080` fullscreen) uključuje `--ks-fullscreen-scale: 1.12` i primjenjuje `zoom: var(--ks-fullscreen-scale, 1.12)` na `.ks-hud.gs-hud`, `.gs-content > .ks-screen`, `.gs-pause-panel`, `.gs-turn-transition-card`, `.gs-dispatch-drawer > *` i `.ui-modal`.
+- `frontend/src/styles/ks-destinations.css:54` zato ručno podiže `--gs-hud-height` na **`123.2px`** (`110 × 1.12`).
+- **Korekcija za `Depeše` / `Pauza` natpise (`ks-destinations.css:87-95`):** Na nativnih `1920 × 1080` fullscreen (`1920 px > 1450 px`), pravilo `@media (max-width: 1450px)` se **ne aktivira**, pa su tekstualne labele na dugmadima `Depeše` i `Pauza` vidljive. Taj blok, kao i ostali breakpointi za male ekrane (`max-width: 1240px`, `1180px`, `1020px`, te `max-height: 600–690px`), predstavljaju **mrtav kod / višak za čišćenje** u režimu koji je isključivo `1920 × 1080` fullscreen.
 
 ### 2.2. Suvišna treća traka i **bug duple navigacije** na `Država → Odnosi`
 U `frontend/src/pages/SimulationStatePage.jsx:84-94,132,146`:
@@ -53,17 +60,17 @@ const localGroups = stateDesk
   : groups;
 ```
 Posljedice:
-1. **Kad je `compactDesk === true`** (`overview`, `people`, `cities`, `factories`, `economy`, `defense`, `government`): iscrtava se cijeli red `.ks-strip` od **`46 px`** (`frontend/src/styles/ks-state-page.css:2`) koji za državu koja nije u egzilu sadrži **samo** swatch boje + ime države (popover za puno zaglavlje) i opciono dugme „Nazad“.
-2. **Kad je `compactDesk === false`** (`relations` — **Država → Odnosi**!): `StateDeskBar` prima `stateDesk={false}`, pa iscrtava **kompletnu `StateSectionNav` listu** (`Pregled`, `Ekonomija`, `Vlada`, `Gradovi`, `Fabrike`, `MO`, `Odnosi`) **odmah ispod `DeskDestinations`** (`Pregled`, `Narod`, `Ekonomija`, `Vlada`, `Odnosi`, `Teritorija`). Igrač vidi dvije skoro iste navigacione trake jednu ispod druge.
+1. **Kad je `compactDesk === true`** (`overview`, `people`, `cities`, `factories`, `economy`, `defense`, `government`): iscrtava se cijeli red `.ks-strip` od **`46 px` (`~51.5 px` efektivno uz `zoom: 1.12`)** (`frontend/src/styles/ks-state-page.css:2`) koji za državu koja nije u egzilu sadrži **samo** swatch boje + ime države (popover za puno zaglavlje) i opciono dugme „Nazad“.
+2. **Kad je `compactDesk === false`** (`relations` — **Država → Odnosi**!): `StateDeskBar` prima `stateDesk={false}`, pa iscrtava **kompletnu `StateSectionNav` listu** (`Pregled`, `Ekonomija`, `Vlada`, `Gradovi`, `Fabrike`, `MO`, `Odnosi`) **odmah ispod `DeskDestinations`** (`Pregled`, `Narod`, `Ekonomija`, `Vlada`, `Odnosi`, `Teritorija`). Igrač na `1920 × 1080` vidi dvije skoro iste navigacione trake jednu ispod druge.
 
 ### 2.3. Četvrti red: uokvirene pod-navigacije modula
-- `Ekonomija`: `.ks-economy-nav` (`frontend/src/styles/ks-economy.css:8-18`) stoji kao zaseban boks iznad `.ks-economy-heading`.
+- `Ekonomija`: `.ks-economy-nav` (`frontend/src/styles/ks-economy.css:8-18`) stoji kao zaseban boks iznad `.ks-economy-heading`. Sa punih `1920 px` širine, pod-tabovi i sažeti obračun lako staju u jedan čist horizontalni red.
 - `Odnosi`: `.ks-relations-nav` (`frontend/src/styles/ks-state-page.css:77-92`) stoji kao zaseban uokvireni red iznad ploča.
 - `Nabavka`: `.dossier-tabs` (`frontend/src/styles/ks-market.css:40-42`) je zaseban red ispod `.market-head`, a ispod njega su odmah `.ks-market-categories` i `.ks-market-filters`.
 - `Odbrana`: `.ks-defense-head` + `.ks-defense-nav` (`frontend/src/styles/ks-defense.css:8-28`) zauzimaju dva puna reda iznad radne površine.
 
 ### 2.4. Krhko upravljanje visinom `--gs-hud-height`
-Promjenljiva `--gs-hud-height` je trenutno ručno pregažena na **5 različitih mjesta**:
+Promjenljiva `--gs-hud-height` je trenutno ručno pregažena na **5 različitih mjesta**:
 - `frontend/src/styles/game-shell.css:6` (`64px`)
 - `frontend/src/styles/game-shell-hud.css:104` (`100px`)
 - `frontend/src/styles/ks-shell.css:105` (`64px`), `:115` (`100px`)
@@ -79,97 +86,116 @@ A od nje direktno zavise:
 - `frontend/src/styles/simulation-map-view.css:4`
 - `frontend/src/styles/state-shell.css:31`
 
-Svaka promjena visine jedne trake zahtijeva ručno usklađivanje svih `@media` pravila da `Depeše` fioka, mapa i sticky zaglavlja ne ostanu pomjereni ili odsječeni.
+### 2.5. Usklađivanje dokumentacije i ugovora za 1366 × 768
+Na grani `dev` (`97504e2`), sljedeća mjesta i dalje traže podršku za `1366 × 768` ili `zoom: 1.12`:
+- `Docs/stil/komandni-sto.md:15` (*„Veličine ispod su crtane za 1366 × 768, a na punom ekranu `ks-fullscreen.css` povećava okvir, ekran i dijaloge zajedno 1,12 puta. Ekran mora stati i na 1366 × 768.“*)
+- `Docs/requirements/software_requirements.yaml`: `REQ-SW-1283`, `REQ-SW-1284` (`zoom 1.12` + `1366 × 768` / 125% / 150%), `REQ-SW-1295`, `REQ-SW-1337`.
+- Prilikom implementacije treba prvo ažurirati ova pravila na novi standard: **isključivo `1920 × 1080` fullscreen, nativna skala `1:1`**.
 
 ---
 
-## 3. Ciljana arhitektura („Prije vs. Poslije“)
+## 3. Ciljana arhitektura na `1920 × 1080` fullscreen („Prije vs. Poslije“)
 
-### Prije (Ekonomija na 1366 × 768 — ~330 px potrošeno)
+### Prije (`Država → Ekonomija` na `1920 × 1080` uz `zoom: 1.12` — **~397–430 px** potrošeno)
 ```text
-┌────────────────────────────────────────────────────────────────────────────┐ 64px
-│ Balkan 1950 | Srbija | Središte Mapa Država Vojska Svijet | Potez | Depeše │
-├────────────────────────────────────────────────────────────────────────────┤ 46px (110px)
-│ Pregled  Narod  [Ekonomija]  Vlada  Odnosi  Teritorija                     │
-├────────────────────────────────────────────────────────────────────────────┤ 46px (156px)
-│ ■ Republika Srbija (popover)                       [← Nazad ako postoji]   │
-├────────────────────────────────────────────────────────────────────────────┤ ~52px (208px)
-│ [Raspodjela]  Budžeti  Knjiga  Dugovi  Obaveze                             │
-├────────────────────────────────────────────────────────────────────────────┤ ~140px (348px)
-│ Kasi Vojska nedostaje 124.189 EUR                                          │
-│ [Riznica] + [Prilivi] - [Plaćanja] = [Poslije] | [Saldo]                   │
-└────────────────────────────────────────────────────────────────────────────┘
-  ↓ tek ovdje počinje stvarni sadržaj (~420 px preostalo na 768 px visine)
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────┐ ~72px (64×1.12)
+│ Balkan 1950 │ Srbija │ Središte Mapa Država Vojska Svijet │ Potez 210 · Kase │ [Depeše] [Pauza] [Kraj]   │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────┤ ~51.5px (46×1.12)
+│ Pregled  Narod  [Ekonomija]  Vlada  Odnosi  Teritorija                                                   │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────┤ ~51.5px (46×1.12)
+│ ■ Republika Srbija (popover)                                                        [← Nazad ako postoji]│
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────┤ ~65px (58×1.12)
+│ [Raspodjela]  Budžeti  Knjiga  Dugovi  Obaveze                                                           │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────┤ ~157–190px (140–170×1.12)
+│ Kasi Vojska nedostaje 124.189 EUR                                                                        │
+│ [Riznica] + [Prilivi] − [Plaćanja] = [Poslije] | [Saldo]                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  ↓ tek ovdje počinje stvarni radni sadržaj (~650–683 px preostalo od 1080 px)
 ```
 
-### Poslije (cilj: ≤ 140–150 px do sadržaja → **+120 do +180 px** prostora!)
+### Poslije (nativno `1:1`, bez `zoom: 1.12` — cilj: **≤ 150–166 px** do sadržaja → **+144 do +264 px** prostora!)
 ```text
-┌────────────────────────────────────────────────────────────────────────────┐ 56px
-│ Balkan 1950 · Središte Mapa [Država] Vojska Svijet │ Potez 210 · U kasama │ [Depeše 2] [Pauza] [Završi potez]
-├────────────────────────────────────────────────────────────────────────────┤ 38px (94px)
-│ ■ Srbija ▾ │ Pregled  Narod  [Ekonomija]  Vlada  Odnosi  Teritorija │ ← Nazad   (ili pod-tab desno)
-├────────────────────────────────────────────────────────────────────────────┤ ~42px (136px)
-│ [Raspodjela] Budžeti Knjiga Dugovi │ Kasi Vojska fali 124.189 EUR  [Riznica + Prilivi − Obaveze = Poslije]
-└────────────────────────────────────────────────────────────────────────────┘
-  ↓ radni sadržaj počinje već oko ~145 px (ostaje ~620 px na 768 px visine!)
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────┐ 60px
+│ Balkan 1950 · Središte Mapa [Država] Vojska Svijet │ Potez 210 · U kasama │ [Depeše 2] [Pauza] [Završi]  │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 42px (102px)
+│ ■ Srbija ▾ │ Pregled  Narod  [Ekonomija]  Vlada  Odnosi  Teritorija                 │ ← Nazad / Ustanak  │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 48–64px (150–166px)
+│ [Raspodjela] Budžeti Knjiga Dugovi │ Kasi Vojska fali 124.189 EUR  [Riznica + Prilivi − Obaveze = Poslije]│
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  ↓ radni sadržaj počinje već oko 150–166 px (ostaje 914–930 px od 1080 px!)
 ```
+
+### Ciljne brojke po ekranima (`1920 × 1080` fullscreen)
+
+| Ekran | Sada (`zoom: 1.12`) | Cilj (nativno `1:1`) | Dobitak | Preostaje za sadržaj |
+| --- | --- | --- | --- | --- |
+| **Država → Ekonomija** | `~397–430 px` (`~37–40%`) | **`166 px`** (`60 + 42 + 64`, `15%`) | **`+231 do +264 px`** | **`914 px`** |
+| **Država → Odnosi** | `~321 px` (`~30%`) | **`150 px`** (`60 + 42 + 48`, `14%`) | **`+171 px`** | **`930 px`** |
+| **Vojska → Nabavka** | `~300 px` (`~28%`) | **`156 px`** (`60 + 42 + 54`, `14%`) | **`+144 px`** | **`924 px`** |
 
 Ključni principi ciljanog rješenja:
-1. **Dva jasna reda maksimum u okviru (`94–100 px` ukupno)** umjesto 3–4 trake.
+1. **Dva jasna reda maksimum u okviru (`102 px` ukupno, `1:1` bez `zoom: 1.12`)** umjesto 3–4 trake.
 2. **Bez dupliranja navigacije** — ako su sekcije države već u `DeskDestinations`, `StateSectionNav` se u SP/MP ne iscrtava uopšte (čuva se samo specijalan link `Ustanak` kad je država u egzilu).
-3. **Ime države + popover + dugme „Nazad“ žive u drugom redu (`DeskDestinations`)** umjesto u zasebnom trećem redu `.ks-strip` od `46 px`.
-4. **Pod-tabovi modula i sažetak idu u zaglavlje same ploče** (kompaktan horizontalni red umjesto zasebne kutije iznad kutije).
-5. **Jedna dinamička istina za `--gs-hud-height`** putem `ResizeObserver`-a u `GameShell.jsx` / `useHudHeight` hook-u (uz postojeći CSS kao inicijalni fallback prije hidratacije).
+3. **Ime države + popover + dugme „Nazad“ žive u drugom redu (`DeskDestinations`)** umjesto u zasebnom trećem redu `.ks-strip`.
+4. **Pod-tabovi modula i sažetak idu u jedan horizontalni red** unutar zaglavlja same ploče — na punoj širini od `1920 px` nema potrebe za slaganjem u dva/tri reda.
+5. **Jedna dinamička istina za `--gs-hud-height`** putem `ResizeObserver`-a u `GameShell.jsx` / `useHudHeight` hook-u (uz jednostavan CSS fallback bez 5 konkurentskih `@media` blokova).
 
 ---
 
 ## 4. Detaljan plan refaktorisanja po fazama
 
-### Faza 1 — Brza pobjeda: ukloniti duplu navigaciju i suvišnu traku (nizak rizik)
-**Cilj:** odmah osloboditi **~46 px** svuda i popraviti bug na `Država → Odnosi`.
+### Faza 1 — Brza pobjeda: ukloniti duplu navigaciju na `Država → Odnosi` (nizak rizik)
+**Cilj:** odmah osloboditi **~51.5 px** na `Odnosi` i riješiti bug duple trake.
 
 - **`frontend/src/pages/SimulationStatePage.jsx`**
   - Uključiti `relationsModule && deskKey === 'relations'` u uslov za `compactDesk` (linija 132), odnosno uvesti eksplicitan `hideSectionNav={play && desk}` flag kad `DeskDestinations` već nosi sekcije države.
   - Ne mijenjati ponašanje za **GM** (`navProfile !== 'play'`) ni za **tuđu državu** (`DiplomaticStateView`).
+- **`frontend/src/utils/stateDeskUi.js`**
+  - Dodati `'relations'` u `stateDeskSwitchPath` (vidi zamku 8.1 ispod!).
 - **`frontend/src/components/state/StateDeskBar.jsx`**
-  - Kad je `stateDesk` aktivan i nema stavki u `localGroups` (npr. nema `uprising`), ne iscrtavati prazan prostor preko cijele širine; vratiti samo kontekstualni slot za premještanje u `DeskDestinations` (ili kompaktni badge + `Nazad` u gornjoj ivici prve ploče).
-  - Sačuvati `h1.visually-hidden` za pristupačnost ekranskog čitača i `StateCommandHeader` unutar popovera (`data-tour` i sve akcije: `Uredi`, `Konfederacija`, pokazatelji, vlasnik).
+  - Kad je `stateDesk` aktivan i nema stavki u `localGroups` (npr. nema `uprising`), ne iscrtavati prazan prostor preko cijele širine; pripremiti kontekstualni slot za premještanje u `DeskDestinations`.
+  - Sačuvati `h1.visually-hidden` za pristupačnost i `StateCommandHeader` unutar popovera (`data-tour` i sve akcije: `Uredi`, `Konfederacija`, pokazatelji, vlasnik).
 - **Sačuvati:** `Alt+1..9` i `[` / `]` prečice iz `useStateSectionKeys` (`SimulationStatePage.jsx:105`) i sve `data-tour` atribute.
 
-### Faza 2 — Centralizovano mjerenje `--gs-hud-height` (eliminacija CSS konflikata)
-**Cilj:** ukloniti 5 paralelnih, neusklađenih `@media` blokova koji ručno pogađaju visinu HUD-a.
+### Faza 2 — Uklanjanje `zoom: 1.12` i centralizovano mjerenje `--gs-hud-height`
+**Cilj:** nativni oštar `1920 × 1080` (`1:1`) prikaz i jedna jedina istina za visinu HUD-a.
 
+- **`frontend/src/styles/ks-fullscreen.css`**
+  - Ukloniti `zoom: var(--ks-fullscreen-scale, 1.12)` i sve povezane `calc(... / 1.12)` kompenzacije za modale i `gs-dispatch-drawer`.
+  - Umjesto uvećavanja 768p dizajna, tipografiju i prorede definisati direktno za `1920 × 1080` u `ks-tokens.css` (ili zadržati čiste `px` vrijednosti iz ovog plana: `60 px + 42 px`).
 - **Novi mali hook `frontend/src/hooks/useHudHeight.js`** (< 40 linija):
-  - Prati `<header class="gs-hud">` preko `ResizeObserver`-a.
-  - Upisuje `Math.round(entry.contentRect.height)` (tj. `offsetHeight` sa borderom) u `document.documentElement.style.setProperty('--gs-hud-height', `${height}px`)` samo kad se vrijednost promijeni.
+  - Prati `<header class="gs-hud">` preko `ResizeObserver`-a (uz guard `typeof globalThis.ResizeObserver === 'function'`).
+  - Upisuje stvarnu visinu (`Math.round(entry.borderBoxSize?.[0]?.blockSize ?? el.offsetHeight)`) u `--gs-hud-height` samo kad se vrijednost promijeni.
   - Pri unmount-u čisti varijablu da ekrani van partije ne naslijede staru visinu.
 - **`frontend/src/components/shell/GameHud.jsx` i `GameShell.jsx`**:
   - Proslediti `ref` na `<header>` i aktivirati `useHudHeight`.
 - **CSS čišćenje:**
-  - Zadržati osnovni fallback (`--gs-hud-height: 64px` / `96px`) u `game-shell.css` i ukloniti suvišne override-e (`110px`, `123.2px`, `146px`, `72px`) iz `ks-destinations.css`, `ks-shell.css` i `ks-fullscreen.css`.
-  - Provjeriti sve potrošače: `game-shell-dispatch.css:8`, `ks-layout.css:6`, `simulation-map-view.css:4`, `dossier.css:34`, `relations-directory.css:47,49`, `state-shell.css:31`.
+  - Zadržati osnovni fallback (`--gs-hud-height: 60px` / `102px`) u `game-shell.css` i ukloniti suvišne override-e (`110px`, `123.2px`, `146px`, `72px`) iz `ks-destinations.css`, `ks-shell.css` i `ks-fullscreen.css`.
+  - Provjeriti sve potrošače: `game-shell-dispatch.css:8`, `game-shell-rail.css:7,10`, `ks-layout.css:6`, `simulation-map-view.css:4`, `dossier.css:34`, `relations-directory.css:47,49`, `state-shell.css:31`.
 
-### Faza 3 — Spajanje `StateDeskBar` u `DeskDestinations` i sabijanje HUD-a
-**Cilj:** spustiti okvir na **~90–96 px** ukupno u SP/MP i vratiti vidljive natpise `Depeše` i `Pauza` na **1366 × 768**.
+### Faza 3 — Spajanje `StateDeskBar` u `DeskDestinations` i čišćenje mrtvih breakpointa
+**Cilj:** tačno **2 reda okvira (`60 px + 42 px = 102 px`)** na `1920 × 1080` fullscreen.
 
-- **`frontend/src/styles/ks-shell.css` i `frontend/src/styles/ks-destinations.css`**
-  - Smanjiti prvi red sa `64px` → **`56px`** i drugi red sa `46px` → **`38px`** (ukupno **`94px`** umjesto `110px`!).
-  - Na `max-width: 1180px` držati kompaktniji padding/font umjesto da `ks-nav` odmah skače u treći red (`146px`), i omogućiti kontrolisan horizontalni scroll ili overflow meni „Više“ za `ks-destinations` samo ako ne stane.
-  - Pomjeriti prag za skrivanje teksta `Depeše` / `Pauza` sa `max-width: 1450px` (`ks-destinations.css:87`) na `max-width: 1200px` tako da **1366 × 768** i **1440 × 900** zadrže čitljive labele.
 - **`frontend/src/components/shell/DeskDestinations.jsx` i `GameHud.jsx`**
-  - Dodati opcionalan lijevi/desni kontekstualni slot (`context` / `back`) u `DeskDestinations` (npr. swatch + ime države sa popoverom na lijevoj strani, `Nazad na mapu` / `Ustanak` na desnoj strani) koristeći postojeći `HudPopover`.
+  - Dodati opcionalan lijevi/desni kontekstualni slot (`context` / `back`) u `DeskDestinations` (swatch + ime države sa popoverom lijevo, `Nazad na mapu` / `Ustanak` desno) koristeći postojeći `HudPopover`.
   - Paziti da `playDeskNav` ostane čist (`frontend/src/utils/playDeskNav.js`) i da testovi koji provjeravaju `aria-current="page"` i `data-tour` nastave da prolaze.
+- **`frontend/src/styles/ks-shell.css` i `frontend/src/styles/ks-destinations.css`**
+  - Postaviti prvi red na **`60 px`** i drugi red na **`42 px`** (ukupno **`102 px`** na `1920 × 1080`).
+  - Kao opciono čišćenje, ukloniti mrtva pravila za male ekrane koja se na `1920 × 1080` fullscreen nikad ne aktiviraju:
+    - `ks-destinations.css:56-95` (`max-width: 1240px`, `1180px`, `1181–1450px`, `1450px` skrivanje labela `Depeše`/`Pauza`)
+    - `ks-shell.css:103-117` (`max-width: 1240px`, `1020px`)
+    - `ks-state-work.css:154-175` (`max-height: 600px`) i slične `max-height: 600–700px` blokove ako se potvrdi da nijedan test ne simulira mali viewport.
 
-### Faza 4 — Kompaktno zaglavlje unutar modula (`Ekonomija`, `Odnosi`, `Odbrana`, `Nabavka`)
-**Cilj:** ukinuti četvrti uokvireni red i svesti „header tax“ na minimum.
+### Faza 4 — Kompaktno jednoredno zaglavlje unutar modula (`Ekonomija`, `Odnosi`, `Odbrana`, `Nabavka`)
+**Cilj:** iskoristiti punu širinu od **`1920 px`** za horizontalni raspored umjesto gomilanja 2–3 reda iznad tabela.
 
 - **`Ekonomija` (`StateEconomyTab.jsx`, `StateSettlementSheet.jsx`, `ks-economy.css`)**
   - Spojiti `.ks-economy-nav` u gornju traku prve ploče (inline tab bar bez spoljnog bordera i inset sjenke).
-  - Na `max-height: 820px` (obuhvata **1366 × 768**!), prebaciti `.ks-economy-finding` + `.ks-economy-equation` u **kompaktan jednoredni strip** (`~72–84 px` umjesto `140–170 px`).
+  - Prebaciti `.ks-economy-finding` + `.ks-economy-equation` u **kompaktan jednoredni strip (`~64 px` ukupno)** umjesto `157–190 px` bloka na 1080p.
 - **`Odnosi` (`ks-state-page.css`)**
-  - Ukloniti spoljni okvir oko `.ks-relations-nav` i ugraditi tabove u vrh lijeve ploče (`ks-talk-list` / registar) kad je moguće.
+  - Ukloniti spoljni okvir oko `.ks-relations-nav` i ugraditi tabove + filtere u vrh lijeve ploče (`~48 px` ukupno).
 - **`Nabavka` (`ks-market.css`)**
-  - Spojiti `.market-head` i `.dossier-tabs` ili premjestiti kategorije + pretragu u jednu horizontalnu alatnu traku (`flex-wrap: nowrap` na desktopu sa fleksibilnom širinom polja pretrage), štedeći **~38–46 px**.
+  - Spojiti `.market-head`, `.dossier-tabs`, kategorije i pretragu u jednu horizontalnu alatnu traku (`~54 px` ukupno na širini `1920 px`).
 - **`Odbrana` (`ks-defense.css`)**
   - Prebaciti `Nosilac` / `Kasa Vojska` / `Premijer mijenja smjernice` u kompaktan inline red pored naslova (umjesto 3 visoke uokvirene `<dl>` kartice).
 
@@ -179,11 +205,11 @@ Ključni principi ciljanog rješenja:
 
 | Rizik | Ublažavanje |
 | --- | --- |
-| Gubitak `StateCommandHeader` informacija i akcija (`Uredi`, `Konfederacija`, pokazatelji) | Popover sa punim `StateCommandHeader`-om ostaje netaknut; samo se seli sa zasebne trake od `46 px` u kontekstualni slot `DeskDestinations` (ili header ploče). |
-| Pogrešan `top` za `Depeše` fioku ili odsječena visina mape | Centralizovani `useHudHeight` (`ResizeObserver`) eliminiše ručno računanje. |
-| Pad postojećih DOM testova koji traže `.ks-strip` ili specifičan redoslijed linkova | Prije promjene provjeriti `backend/test/playDeskNavUi.test.js` i `backend/test/stateDeskUi.test.js`; sačuvati iste `aria-label`, `aria-current`, `aria-keyshortcuts` i `data-tour` vrijednosti. |
-| Regresija na `1366 × 768` sa `zoom: 125% / 150%` | Testirati usku širinu (`~900–1090 px`) i nisku visinu (`max-height: 600–690px`) bez gubitka funkcija i bez skrola cijele stranice. |
-| Usklađivanje sa `REQ-*` i PUML dokumentacijom (`AGENTS.md`) | Tokom implementacije dopuniti `REQ-SW-1292` (i po potrebi `REQ-SW-1295`, `REQ-SW-1296`, `REQ-SW-1342`) te `Docs/architecture/*.puml` ako se mijenja odgovornost komponenti (`GameShell` / `StateDeskBar` / `DeskDestinations`). |
+| Gubitak `StateCommandHeader` informacija i akcija (`Uredi`, `Konfederacija`, pokazatelji) | Popover sa punim `StateCommandHeader`-om ostaje netaknut; samo se seli sa zasebne trake u kontekstualni slot `DeskDestinations`. |
+| Pogrešan `top` za `Depeše` fioku ili odsječena visina mape | Uklanjanje `zoom: 1.12` + centralizovani `useHudHeight` (`ResizeObserver`) eliminišu ručno računanje i vizuelna odstupanja. |
+| Pad postojećih DOM testova koji traže `.ks-strip` ili specifičan redoslijed linkova | Provjeriti `backend/test/playDeskNavUi.test.js` i `backend/test/stateDeskUi.test.js`; sačuvati iste `aria-label`, `aria-current`, `aria-keyshortcuts` i `data-tour` vrijednosti (detalji u 8.2). |
+| Vizuelno smanjenje teksta kad se ukloni `zoom: 1.12` | Pri uklanjanju `zoom: 1.12` svjesno uskladiti osnovne token veličine u `ks-tokens.css` (tj. `14–16 px` body, `21–28 px` naslovi) i potvrditi čitljivost na stvarnom `1920 × 1080` monitoru. |
+| Usklađivanje sa `REQ-*` i PUML dokumentacijom (`AGENTS.md`) | Tokom implementacije dopuniti `REQ-SW-1283`, `REQ-SW-1284`, `REQ-SW-1292` (i `REQ-SW-1295`, `REQ-SW-1337`), `Docs/stil/komandni-sto.md:15` te `Docs/architecture/*.puml` ako se mijenja odgovornost komponenti (`GameShell` / `StateDeskBar` / `DeskDestinations`). |
 
 ---
 
@@ -197,19 +223,22 @@ Ključni principi ciljanog rješenja:
 - `frontend/src/components/state/StateEconomyTab.jsx`
 - `frontend/src/components/state/economy/StateSettlementSheet.jsx`
 - `frontend/src/pages/SimulationStatePage.jsx`
+- `frontend/src/utils/stateDeskUi.js`
 - *(novo)* `frontend/src/hooks/useHudHeight.js`
 
 **Stilovi:**
+- `frontend/src/styles/ks-fullscreen.css`
 - `frontend/src/styles/ks-destinations.css`
 - `frontend/src/styles/ks-shell.css`
-- `frontend/src/styles/ks-fullscreen.css`
 - `frontend/src/styles/ks-state-page.css`
 - `frontend/src/styles/ks-state-work.css`
 - `frontend/src/styles/ks-economy.css`
 - `frontend/src/styles/ks-defense.css`
 - `frontend/src/styles/ks-market.css`
 
-**Postojeći testovi koji direktno dodiruju ove oblasti:**
+**Dokumentacija i testovi koji direktno dodiruju ove oblasti:**
+- `Docs/stil/komandni-sto.md` (linija 15 — ukloniti zahtjev za `1366 × 768` i `zoom: 1.12`)
+- `Docs/requirements/software_requirements.yaml` (`REQ-SW-1283`, `REQ-SW-1284`, `REQ-SW-1292`, `REQ-SW-1295`, `REQ-SW-1337`)
 - `backend/test/playDeskNavUi.test.js`
 - `backend/test/stateDeskUi.test.js`
 
@@ -217,13 +246,13 @@ Ključni principi ciljanog rješenja:
 
 ## 7. Plan verifikacije (kada implementacija krene)
 
-1. Automatski UI harness testovi: `playDeskNavUi.test.js`, `stateDeskUi.test.js` i povezani testovi za `Ekonomiju`, `Odnose`, `Odbranu` i `Nabavku`.
-2. Ručna vizuelna provjera u pregledaču na rezolucijama:
-   - **1366 × 768** (cilj: ≤ `150 px` do radnog sadržaja, vidljivi natpisi `Depeše` i `Pauza`, bez duple trake na `Odnosi`)
-   - **1440 × 900**
-   - **1920 × 1080**
-   - **≤ 1180 px** (i provjera pri uvećanju pregledača 125% / 150%)
-3. Provjera `Depeše` fioke, mape (`/simulations/:id/map`), `StateCommandHeader` popovera, dugmeta „Nazad“, tastaturnih prečica (`Alt+1..9`, `[` / `]`, `Esc`) i tutorijal markera (`data-tour`).
+1. Automatski UI harness testovi: `playDeskNavUi.test.js`, `stateDeskUi.test.js`, `stateEconomyDesk.test.js`, `stateDefenseDeskUi.test.js`, `marketDeskWorkflow.test.js`, `modularityLimits.test.js`.
+2. Ručna vizuelna provjera u pregledaču **isključivo na `1920 × 1080` fullscreen (zoom 100%)**:
+   - **Država → Ekonomija:** ≤ `166 px` do radnog sadržaja (`≥ 914 px` slobodno), bez skrola stranice.
+   - **Država → Odnosi:** ≤ `150 px` (`≥ 930 px` slobodno), bez duple navigacije ispod `DeskDestinations`.
+   - **Vojska → Nabavka:** ≤ `156 px` (`≥ 924 px` slobodno), jedna čista alatna traka.
+   - **Provjera oštrine i čitljivosti** nakon uklanjanja `zoom: 1.12` (tekst, SVG linije, ikonice, `Depeše` i `Pauza` labele).
+3. Provjera `Depeše` fioke, mape (`/simulations/:id/map`), `StateCommandHeader` popovera, dugmeta „Nazad“, prebacivanja između dvije države na tabu `Odnosi`, tastaturnih prečica (`Alt+1..9`, `[` / `]`, `Esc`) i tutorijal markera (`data-tour`).
 
 ---
 
@@ -248,31 +277,30 @@ Dodatna provjera koda na grani `dev` (`97504e2`) otkrila je nekoliko važnih det
   assert.ok(link(container.querySelector('.ks-destinations'), 'Narod'));
   ```
   - **Posljedica:** Ako se `.ks-strip` potpuno obriše iz DOM-a bez ažuriranja testa (ili bez očuvanja klase `.ks-strip` na kompaktnom elementu), `stateDeskUi.test.js` pada.
-  - **Preporuka:** U prvom koraku sabiti `.ks-strip` (`46 px → 28–32 px`, bez viška razmaka), ili pri potpunom spajanju u `DeskDestinations` istovremeno ažurirati aserciju u `stateDeskUi.test.js` i provjeriti pristupačnost (`h1.visually-hidden`).
+  - **Preporuka:** Pri potpunom spajanju u `DeskDestinations` istovremeno ažurirati aserciju u `stateDeskUi.test.js` i provjeriti pristupačnost (`h1.visually-hidden`).
 - `backend/test/playDeskNavUi.test.js:78-80,116-120,129`:
   - Provjerava `.ks-hud[data-ui-style="komanda"]`, `.gs-hud-state button`, prebacivanje države uz očuvanje `?from=` i tekst `.ks-destinations` (`/Nemaš državu/`) za posmatrača.
   - Sve te selektore i `aria-current="page"` / `aria-current="location"` atribute treba zadržati netaknutim.
 
-### 8.3. `ResizeObserver` ne postoji u Node DOM test harness-u
-- Pri uvođenju `useHudHeight` (`ResizeObserver`), obavezno provjeriti `typeof globalThis.ResizeObserver === 'function'` i imati bezbjedan cleanup (`root.style.removeProperty('--gs-hud-height')`) pri unmount-u da ekrani van partije (Glavni meni, Nova igra, Editor mapa) ne naslijede staru visinu.
-- **Dodatni detalj za 1920 × 1080:** `ks-fullscreen.css:11` koristi `zoom: var(--ks-fullscreen-scale, 1.12)`. Zbog toga `getBoundingClientRect().height` vraća skaliranu visinu u vizuelnim pikselima; prilikom implementacije provjeriti uživo u Chrome-u i Firefox-u kako `--gs-hud-height` u kombinaciji sa `zoom: 1.12` utiče na `top` za `.gs-dispatch-drawer` (`game-shell-dispatch.css:8`) i `height` za `.gs-content:has(> .ks-screen)` (`ks-layout.css:6`). Najčistije dugoročno rješenje je zamijeniti `zoom: 1.12` fluidnom skalom (`clamp()` / `rem`).
+### 8.3. `ResizeObserver` guard i interakcija sa `zoom: 1.12`
+- `ResizeObserver` ne postoji u Node DOM test harness-u — obavezno provjeriti `typeof globalThis.ResizeObserver === 'function'` i imati bezbjedan cleanup (`root.style.removeProperty('--gs-hud-height')`) pri unmount-u.
+- Dok `zoom: 1.12` postoji u `ks-fullscreen.css:11`, `getBoundingClientRect().height` vraća skaliranu visinu u vizuelnim pikselima (različito od ne-skaliranih CSS piksela u `offsetHeight`). Najčistije rješenje je **potpuno ukloniti `zoom: 1.12`** u Fazi 2 jer ciljni ekran više nikad nije manji od `1920 × 1080` fullscreen.
 
-### 8.4. Već postojeći override za niske ekrane u `ks-state-work.css`
-- `frontend/src/styles/ks-state-work.css:156` već ima:
+### 8.4. Mrtvo pravilo za niske ekrane u `ks-state-work.css`
+- `frontend/src/styles/ks-state-work.css:154-156` ima:
   ```css
   @media (max-height: 600px) {
     .ks-state-desk .ks-strip { height: 38px; }
   }
   ```
-- Prilikom smanjivanja desktop visine `.ks-strip` sa `46 px` na `32 px` (ili uklanjanja), obavezno ažurirati i ovo pravilo da niski ekrani ne dobiju **veću** traku od standardnih!
+- Pošto se ekran više nikad ne prikazuje ispod `1920 × 1080` fullscreen, ovo pravilo (kao i `@media (max-height: 600–700px)` i `@media (max-width: 1020–1450px)` u ostalim `ks-*.css` fajlovima) može biti uklonjeno u okviru čišćenja da ne unosi zabunu.
 
-### 8.5. Usklađivanje sa zahtjevima (`AGENTS.md`) pri implementaciji
+### 8.5. Usklađivanje sa zahtjevima (`AGENTS.md`) i limitom linija
 - Na grani `dev` (`97504e2`), posljednji upisani ID u `Docs/requirements/software_requirements.yaml` je `REQ-SW-1347` — prvi slobodan ID je **`REQ-SW-1348`** (ponovo provjeriti prije pisanja ako u međuvremenu uđu novi PR-ovi).
-- Ako se `StateDeskBar` spaja sa `DeskDestinations`, ažurirati i `Docs/architecture/` PUML dijagrame (block/class/runtime) te `REQ-SW-1292` (uz `status: In Review` i `refines: REQ-002`).
-- Sve izmijenjene `.js` / `.jsx` / `.css` fajlove držati modularnim (**< 200 linija**). Posebno paziti na `frontend/src/styles/ks-economy.css` (trenutno **178 linija**) i `frontend/src/pages/SimulationStatePage.jsx` (trenutno **192 linije**), da ne pređu limit pri dodavanju novih pravila.
-- **Testovi koje treba pokrenuti u CI / lokalno pri implementaciji:** `backend/test/playDeskNavUi.test.js`, `backend/test/stateDeskUi.test.js`, `backend/test/stateEconomyDesk.test.js`, `backend/test/stateDefenseDeskUi.test.js`, `backend/test/marketDeskWorkflow.test.js`, `backend/test/modularityLimits.test.js`.
+- Ako se `StateDeskBar` spaja sa `DeskDestinations`, ažurirati i `Docs/architecture/` PUML dijagrame (block/class/runtime), `Docs/stil/komandni-sto.md:15` te `REQ-SW-1284` / `REQ-SW-1292` (uz `status: In Review` i `refines: REQ-002`).
+- Sve izmijenjene `.js` / `.jsx` / `.css` fajlove držati modularnim (**< 200 linija**). Posebno paziti na `frontend/src/styles/ks-economy.css` (trenutno **178 linija**) i `frontend/src/pages/SimulationStatePage.jsx` (trenutno **192 linije**).
 
 ### 8.6. Preporučeni redoslijed PR-ova (ako se radi u koracima)
-1. **PR 1 (brza pobjeda, minimalan rizik):** uklanjanje duple navigacije na `Država → Odnosi` (`compactDesk` + `stateDeskSwitchPath`) i vraćanje natpisa `Depeše` / `Pauza` na **1366 × 768** / **1440 × 900**.
-2. **PR 2 (arhitektura visine):** `useHudHeight` + čišćenje rasutih `--gs-hud-height` override-a + sabijanje HUD-a na `54 px + 36 px`.
-3. **PR 3 (unutrašnje trake modula):** spajanje/sabijanje `.ks-strip`, `.ks-economy-nav`, `.ks-economy-heading`, `.ks-relations-nav`, `.ks-defense-head` i `.market-head`.
+1. **PR 1 (brza pobjeda, minimalan rizik):** uklanjanje duple navigacije na `Država → Odnosi` (`compactDesk` + `stateDeskSwitchPath`).
+2. **PR 2 (nativni `1920 × 1080` i arhitektura visine):** uklanjanje `zoom: 1.12` iz `ks-fullscreen.css`, uvođenje `useHudHeight`, čišćenje rasutih `--gs-hud-height` override-a i mrtvih `≤ 1450 px` / `max-height` pravila, sabijanje okvira na **`60 px + 42 px` (`102 px`)** + usklađivanje `Docs/stil/komandni-sto.md`.
+3. **PR 3 (unutrašnje trake modula):** spajanje/sabijanje `.ks-strip`, `.ks-economy-nav`, `.ks-economy-heading`, `.ks-relations-nav`, `.ks-defense-head` i `.market-head` u jednoredna zaglavlja za punu širinu od `1920 px`.
