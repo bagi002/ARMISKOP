@@ -19576,3 +19576,22 @@
     `endUnMembership` atomično u transakciji provjerava uslov preko
     `ensureExpulsionResolutionExists`. Tekst potvrde i serverske greške ispisani su na
     ijekavici sa kvačicama.
+
+- id: REQ-SW-1351
+  name: Početni opseg „Moji“ u registrima Univerziteta i Inženjera
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #934. Dopuna REQ-SW-1070, REQ-SW-1071 i REQ-SW-1292. Kada običan igrač (režim sa sjedištima bez GM alata)
+    otvori registar Univerziteti (`/simulations/:id/universities`) ili Inženjeri (`/simulations/:id/engineers`) bez
+    eksplicitnog opsega (`?scope=`), filtera (`q`, `state`, `stateId`, `profile` / `skill`, `perk`, `status`) ili
+    direktnog izbora stavke (`entry` / `engineer`) u adresi, početni opseg je „Moji“ (`mine`). „Moji“ za univerzitete
+    obuhvata univerzitete igračevih država i članica konfederacije koju vodi (`ownsCityState`), a za inženjere i one
+    koji rade u tim državama ili imaju njihovo državljanstvo. Prekidač `ScopeSwitch` („Svi / Moji“ sa brojevima)
+    koristi isti izgled kao u ostalim registrima (`Gradovi`, `Vojske`, `Ratovi`) u `ModuleBar` (Komandni sto) odnosno
+    `SectionHeader` (postojeći prikaz). Adresa koja već sadrži `?scope=all`, filter ili izbor stavke se poštuje bez
+    prepisivanja. Igrač bez ijednog svog univerziteta ili inženjera vidi jasnu poruku i dugme „Prikaži sve“ koje
+    postavlja `?scope=all`. GM (režim bez igračke države) kreće od svih zapisa bez prekidača opsega. Unos filtera
+    ili izbor reda iz podrazumijevanog opsega „Moji“ upisuje `scope=mine` kako se opseg ne bi nenamjerno prebacio na
+    „Svi“. Pravila iz `Docs/stil/komandni-sto.md` (1920 × 1080, obje palete, bez gubitka podataka i radnji) ostaju na
+    snazi.

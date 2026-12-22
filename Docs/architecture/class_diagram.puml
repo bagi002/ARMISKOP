@@ -6947,12 +6947,22 @@ class UniversityWorldFilters258 <<frontend util>> {
   +filterUniversities(list, filters + query)
   +countByProfile(list, { stateId, query })
 }
+class EducationScope934 <<frontend util>> {
+  +resolveEducationScope(searchParams, kind, { usesSeats, canUseGmTools })
+  +hasExplicitEducationFilter(searchParams, kind)
+  +withEducationFilterParam(searchParams, kind, key, value, mineOnly)
+  +countEngineersBySkill(engineers)
+}
 SimulationEngineersPage250 --> EngineersOverview258
 SimulationEngineersPage250 --> EngineerFiltersBar258
+SimulationEngineersPage250 --> EducationScope934
+SimulationEngineersPage250 --> ScopeSwitch : opseg Moji/Svi (#934)
 EngineerFiltersBar258 --> EducationSkillChips258
 SimulationUniversitiesPage254 --> UniversitiesFiltersBar258
 SimulationUniversitiesPage254 --> UniversityWorldCards258 : prikaz Kartice
 SimulationUniversitiesPage254 --> UniversityWorldFilters258
+SimulationUniversitiesPage254 --> EducationScope934
+SimulationUniversitiesPage254 --> ScopeSwitch : opseg Moji/Svi (#934)
 UniversitiesFiltersBar258 --> EducationSkillChips258
 UniversityWorldCards258 ..> SimulationCityPage : ?tab=universities&university=id
 ' REQ-SW-259: stranica drzave kao komandni centar

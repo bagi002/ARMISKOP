@@ -2133,7 +2133,9 @@ CitySel253 --> CityPage253 : resolveSelection: new = forma gradnje, latest = pos
 User -> CityPage253 : izbor reda u tabeli (mis ili Enter/razmak) -> detalj desno
 CityPage253 -> EduApi244 : gradnja fabrike/univerziteta (runAction)
 EduApi244 --> CityPage253 : zapis grada; uspeh -> izbor "latest"
-User -> UniWorld254 : meni "Univerziteti" (filteri ?state=&profile=&sort=)
+User -> UniWorld254 : meni "Univerziteti" (filteri ?scope=&state=&profile=&sort=)
+UniWorld254 -> EduDir488 : resolveEducationScope(params, kind, { usesSeats, canUseGmTools }) (REQ-SW-1351)\nbez filtera za igrača -> "mine"; GM ili filter/?scope= u URL-u -> traženi opseg
+note over UniWorld254 : Igrač bez ijednog univerziteta/inženjera vidi poruku i dugme "Prikaži sve" (?scope=all).\nPrekidač ScopeSwitch stoji u ModuleBar/SectionHeader kao u ostalim registrima.
 UniWorld254 -> EduApi244 : GET /simulations/:id/universities
 EduApi244 -> UniWorldSvc254 : getSimulationUniversitiesRecord
 UniWorldSvc254 -> Db244 : simulation_universities + gradovi + drzave + broj aktivnih diplomaca
