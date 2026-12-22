@@ -4434,4 +4434,7 @@ MovementUi351 --> MapOrganization863 : izabrane jedinice jedne vojske
 MapOrganization863 --> GroupBatch863 : move, createFormation
 GroupBatch863 --> DB : simulation_army_groups i naoružanje
 
+' REQ-SW-1354: učitavanje, greška i prazno stanje stranice mape u stilu Komandnog stola (#864)
+component "EntryLoadingStatus\n(ks-plate ks-entry-loading u ks-screen.ks-pending)" as MapLoading1354
+SimulationMapPageBlock --> MapLoading1354 : učitavanje mape dok je desk=true (REQ-SW-1354)
 @enduml

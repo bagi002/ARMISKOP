@@ -15207,4 +15207,7 @@ class mapUnitOrdersUi863 <<util>> {
 MapUnitOrganization863 ..> simulationArmyGroupBatchService863 : move, createFormation
 FormationSelectionPanel863 --> mapUnitOrdersUi863 : ista naređenja kao na mapi
 
+' REQ-SW-1354: učitavanje, greška i prazno stanje stranice mape u stilu Komandnog stola (#864)
+SimulationMapPage --> EntryLoadingStatus : !record && desk (REQ-SW-1354)
+SimulationMapPage --> StyleScope : error / !record / !record.map / map (REQ-SW-1354)
 @enduml
