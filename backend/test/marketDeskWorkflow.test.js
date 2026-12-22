@@ -89,7 +89,7 @@ async function open(t, path, { mode = 'gm', Shell = null } = {}) {
 test('dostupna, nedostupna i ponuda iznad kase pokazuju cijenu, rok i pravo na zahtjev', async (t) => {
   const { container } = await open(t, '/simulations/9/market?state=1&sort=price_asc');
   const detail = container.querySelector('.ks-market-detail');
-  assert.match(container.querySelector('.market-head-facts').textContent, /1\.500 EUR/);
+  assert.match(container.querySelector('.ks-bar-facts').textContent, /1\.500 EUR/);
   await click(container.querySelector('[data-offer-id="1"]'));
   assert.match(detail.textContent, /Artikl spreman.*225 EUR.*Pri potpisu/);
   assert.equal(findButton(detail, 'Zatraži ponudu').hasAttribute('disabled'), false);

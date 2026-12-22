@@ -3,7 +3,7 @@
 .ks-city-screen {
   display: flex;
   flex-direction: column;
-  padding: 10px 14px 14px;
+  padding: 0 var(--ks-rub) var(--ks-rub);
   overflow: hidden;
 }
 .ks-city-frame, .ks-city-frame > .city-page {
@@ -14,50 +14,18 @@
   min-width: 0;
   min-height: 0;
 }
-.ks-city-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 5px 16px;
-  padding: 8px 14px;
-  border: 1px solid var(--ks-crna);
-  border-left: 4px solid var(--ks-drzava);
-  border-radius: var(--ks-oblina);
-  background:
-    linear-gradient(100deg, color-mix(in srgb, var(--ks-drzava) 17%, var(--ks-plocha-vrh)), var(--ks-plocha) 68%);
-  box-shadow: var(--ks-dubina-plocha);
-}
-.ks-city-identity { flex: 1 1 20rem; display: grid; gap: 3px; min-width: 0; }
-.ks-city-head .dossier-links { gap: 3px 14px; }
-.ks-city-head .dossier-links a { border: 0; padding: 1px 0; color: var(--ks-tih); font: 600 0.88rem/1.2 var(--ui-font-body); text-transform: none; letter-spacing: normal; }
-.ks-city-head .dossier-links a:is(:hover, :focus-visible) { color: var(--ks-tekst); text-decoration: underline; }
-.ks-city-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.ks-city-name h1 { margin: 0; font: 700 clamp(1.85rem, 3.1vw, 2.65rem)/1 var(--ks-naslovi); overflow-wrap: anywhere; }
-.ks-city-head-side { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
-.ks-city-head-side .dossier-actions { justify-content: flex-start; }
-.ks-city-budget {
-  margin: 0;
-  padding: 5px 10px;
-  color: var(--ks-tekst);
-  background: var(--ks-udubljeno);
-  border: 1px solid var(--ks-ivica);
-  box-shadow: var(--ks-dubina-udubljeno);
-}
-.ks-city-budget dt { color: var(--ks-tih); font-size: 0.85rem; }
-.ks-city-budget dd { margin: 0; font: 700 1.5rem/1.05 var(--ks-naslovi); }
-.ks-city-unemployment { min-width: 8.5rem; }
-.ks-city-unemployment.tone-red dd:not(.ks-city-unemployment-count) { color: var(--ks-los); }
-.ks-city-unemployment.tone-green dd:not(.ks-city-unemployment-count) { color: var(--ks-dobar); }
-.ks-city-unemployment-count { margin-top: 2px; color: var(--ks-tih); font: 600 0.85rem/1.2 var(--ui-font-body); }
+.ks-city-head.ks-bar { margin-bottom: 0; box-shadow: inset 4px 0 var(--ks-drzava), inset 0 1px var(--ks-sjaj-ivice), 0 4px 12px var(--ks-sjena); }
+.ks-city-head .ks-bar-title { align-items: center; }
+.ks-city-head .ks-bar-title h1 { overflow: hidden; flex: 0 1 auto; max-width: 24rem; text-overflow: ellipsis; white-space: nowrap; }
+.ks-bar-facts dd small { margin-left: 7px; color: var(--ks-tih); font: 600 14px/1.2 var(--ui-font-body); }
+.ks-city-unemployment.tone-red dd { color: var(--ks-los); }
+.ks-city-unemployment.tone-green dd { color: var(--ks-dobar); }
 .ks-city-screen .city-factory-unemployment { min-width: 9rem; padding-right: 0.6rem; border-right: 1px solid var(--ks-linija); }
 .ks-city-screen .city-factory-unemployment dd { display: grid; gap: 1px; }
 .ks-city-screen .city-factory-unemployment strong { font: 700 1.55rem/1 var(--ks-naslovi); }
 .ks-city-screen .city-factory-unemployment span { color: var(--ks-tih); font-weight: 600; }
 
 .ks-city-screen .city-occupation-banner { display: flex; flex-wrap: wrap; gap: 3px 10px; padding: 5px 10px; }
-.ks-city-screen .dossier-tabs { position: static; margin: 0; padding: 0; border-bottom: 1px solid var(--ks-ivica); }
-.ks-city-screen .dossier-tabs .ui-tabs { margin: 0; }
 .ks-city-tab-panel {
   flex: 1;
   display: grid;
@@ -172,23 +140,3 @@
 
 .ks-city-screen .city-infra-tab { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); max-width: none; gap: 10px; }
 .ks-city-screen .city-infra-tab:not(:has(.ks-city-investment + .ks-city-investment)) { grid-template-columns: minmax(0, 1fr); }
-
-@container ks-screen (max-width: 1100px) {
-  .ks-city-services li { grid-template-columns: minmax(0, 1fr); }
-  .ks-city-services li > .ui-button { grid-area: auto; justify-self: start; }
-}
-@container ks-screen (max-width: 790px) {
-  .ks-city-tab-panel { display: block; overflow: auto; }
-  .ks-city-screen :is(.ks-city-overview-work, .asset-master-detail, .city-infra-tab, .city-population-card) {
-    grid-template: auto / minmax(0, 1fr);
-    grid-auto-rows: auto;
-  }
-  .ks-city-screen .city-flow { padding-inline-start: 0; border-inline-start: 0; }
-  .ks-city-screen .city-population-card :is(.city-flow, .city-attraction) { grid-area: auto; }
-  .ks-city-screen .asset-master .ui-table-wrap { max-height: 18rem; }
-  .ks-city-screen .asset-detail-slot { overflow: visible; }
-}
-@container ks-screen (max-width: 530px) {
-  .ks-city-metrics { grid-template-columns: minmax(0, 1fr); }
-  .ks-city-screen .city-factory-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}

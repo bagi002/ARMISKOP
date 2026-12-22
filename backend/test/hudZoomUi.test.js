@@ -21,8 +21,10 @@ test('država, potez, datum i budžet ostaju u HUD-u na 125, 150 i 200 %', () =>
   }
   for (const width of [1093, 911, 683]) {
     assert.match(rulesAt(hud, width), /flex-wrap: wrap/, `${width} px nema drugi red`);
-    assert.match(rulesAt(hud, width), /:root:has\(\.gs-root\) \{ --gs-hud-height: \d+px/, `${width} px nema svoju visinu HUD-a`);
+    assert.match(rulesAt(hud, width), /\.gs-hud \{[^}]*min-height: \d+px/, `${width} px nema visinu za dva reda`);
   }
+  // Visinu za sadržaj, depeše i bočne panele mjeri useHudHeight (REQ-SW-1348); širina ekrana je ne propisuje.
+  assert.doesNotMatch(hud, /--gs-hud-height:/);
 });
 
 test('visina HUD-a je na korijenu, a fokus i bočni paneli je poštuju', () => {

@@ -47,7 +47,7 @@ function ChronicleWorkspace({ simulationId, desk }) {
 
   return (
     <div className={`dossier-page chronicle-page${desk ? ' ks-chronicle-page' : ''}`} data-tour="page-chronicle">
-      {desk ? <header className="ks-chronicle-heading ks-plate"><h1>Hronika</h1></header> : (
+      {desk ? <h1 className="visually-hidden">Hronika</h1> : (
         <SectionHeader as="h1" eyebrow={`Arhiva · ${describeArchiveCount(editions)}`} title="Hronika"
           description="Novine poslije svakog poteza. Izaberi izdanje iz arhive ili pretraži vijesti." />
       )}

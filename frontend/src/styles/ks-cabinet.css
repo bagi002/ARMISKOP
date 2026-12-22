@@ -1,16 +1,5 @@
 /* Vlada (#635): redoslijed resora i pregled u istoj radnoj površini. */
-.ks-cabinet-desk { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-.ks-cabinet-head {
-  flex: none;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 7px 14px;
-  padding: 10px 14px;
-}
-.ks-cabinet-head h3 { margin: 0; font: 700 34px/1 var(--ks-naslovi); }
-.ks-cabinet-head p { margin: 4px 0 0; color: var(--ks-tih); }
+.ks-cabinet-desk { display: flex; flex-direction: column; min-height: 0; }
 .ks-cabinet-content { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); flex: 1; min-height: 0; }
 .ks-cabinet-work {
   display: grid;
@@ -20,12 +9,11 @@
 }
 .ks-cabinet-registry, .ks-cabinet-ministry { display: flex; flex-direction: column; min-height: 0; }
 .ks-cabinet-registry > h4, .ks-cabinet-ministry-head, .ks-cabinet-panel { padding: 10px 14px; }
-.ks-cabinet-registry > h4, .ks-cabinet-ministry h4, .ks-cabinet-panel > h4 { margin: 0; font: 700 28px/1.1 var(--ks-naslovi); }
+.ks-cabinet-registry > h4, .ks-cabinet-ministry h4, .ks-cabinet-panel > h4 { margin: 0; font: 700 30px/1.1 var(--ks-naslovi); }
 .ks-cabinet-registry > .ks-scroll, .ks-cabinet-ministry-scroll { flex: 1; padding: 6px 12px 14px; }
-.ks-cabinet-head .ui-tabs, .ks-cabinet-ministry > .ui-tabs { display: flex; flex-wrap: wrap; margin: 0; }
-.ks-cabinet-head .ui-tabs { background: var(--ks-udubljeno); padding: 3px; border-radius: var(--ks-oblina); }
+.ks-cabinet-ministry > .ui-tabs { display: flex; flex-wrap: wrap; margin: 0; }
 .ks-cabinet-ministry > .ui-tabs { padding-inline: 12px; border-bottom: 1px solid var(--ks-linija); }
-.ks-cabinet-desk .ui-tab[aria-selected='true'] { background: var(--ks-uzdignuto); color: var(--ks-tekst); }
+.ks-cabinet-ministry .ui-tab[aria-selected='true'] { background: var(--ks-uzdignuto); color: var(--ks-tekst); }
 .ks-cabinet-ministry-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ks-cabinet-rows { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
 .ks-cabinet-rows li { display: flex; align-items: center; gap: 6px; }
@@ -43,7 +31,7 @@
 }
 .ks-cabinet-rows .ui-button[aria-pressed='true'] { border-color: var(--ks-akcija); box-shadow: inset 3px 0 var(--ks-akcija); }
 .ks-cabinet-role { font-weight: 600; }
-.ks-cabinet-rows small { color: var(--ks-tih); font-size: 14px; }
+.ks-cabinet-rows small { color: var(--ks-tih); font-size: 15px; }
 .ks-cabinet-rows small.ks-tone-bad { color: var(--ks-los); }
 .ks-cabinet-rows small.ks-tone-warn { color: var(--ks-paznja); }
 .ks-cabinet-notes { margin-top: 10px; }
@@ -53,11 +41,13 @@
 .ks-cabinet-report-filter select { min-width: 0; max-width: 100%; }
 .ks-cabinet-ministry-scroll p.ks-tone-quiet { margin: 8px 0 0; }
 
-@container ks-screen (max-width: 1080px) {
-  .ks-cabinet-work { grid-template-columns: minmax(16rem, 33%) minmax(0, 1fr); }
-  .ks-cabinet-rows li > [data-post] { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-height: 690px) {
-  .ks-cabinet-head, .ks-cabinet-registry > h4, .ks-cabinet-ministry-head { padding: 7px 10px; }
-  .ks-cabinet-desk { gap: 6px; }
-}
+/* Odluka na čekanju: obrazac u jednom redu polja preko širine panela, bez sitnog verzala (REQ-SW-1348). */
+[data-ui-style='komanda'] .gov-decision-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr)); gap: 10px; }
+[data-ui-style='komanda'] .gov-decision { gap: 7px; padding: 10px 13px 12px; border-color: var(--ks-linija); border-top-color: var(--gov-color); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+[data-ui-style='komanda'] :is(.gov-decision-head, .gov-decision-field) { font: 15px/1.25 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+[data-ui-style='komanda'] .gov-decision-title { font: 700 24px/1.15 var(--ks-naslovi); letter-spacing: 0; }
+[data-ui-style='komanda'] :is(.gov-decision-option, .gov-decision-consequence) { font-size: 16px; }
+[data-ui-style='komanda'] .gov-decision-actions.has-fields { align-items: end; gap: 10px 14px; }
+[data-ui-style='komanda'] .gov-decision-field { align-content: end; min-width: 0; }
+[data-ui-style='komanda'] .gov-decision-field :is(input, select) { width: 100%; min-width: 0; }
+[data-ui-style='komanda'] .gov-decision-check { min-height: 38px; font-size: 16px; }

@@ -11,7 +11,7 @@ import {
   isLegacyMilitarySearch, legacyMilitarySearch, resolveRequestedMetric, resolveStatisticsPeriod, resolveStatisticsTab, statisticsFocusSearch,
   statisticsMetricSearch, statisticsPeriodSearch, statisticsTabSearch
 } from '../utils/statisticsNavigationUi';
-import { StyleScope } from '../components/komanda';
+import { ModuleBar, StyleScope } from '../components/komanda';
 import useUiModule from '../hooks/useUiModule';
 import { usePublishDeskShell } from '../hooks/useShellStyle';
 import {
@@ -90,13 +90,14 @@ function StatisticsWorkspace({ simulationId, desk }) {
     { key: 'categories', label: 'Vojska po kategorijama' },
     { key: 'armies', label: 'Vojske', badge: record.armies.length }
   ];
+  const navigation = <GameTabs label="Statistika" groupId={groupId} tabs={tabs} activeKey={activeTab}
+    onChange={(key) => setSearchParams((current) => carryStatisticsComparison(current, statisticsTabSearch(current, key)))} />;
   return (
     <div className={`dossier-page stats-page${desk ? ' ks-statistics-page' : ''}`} data-tour="page-statistics">
       {desk ? (
-        <header className="ks-plate ks-statistics-head">
-          <div><h1>Statistika</h1><p>{describeStatisticsPeriod(view.turns)}</p></div>
+        <ModuleBar title="Statistika" note={describeStatisticsPeriod(view.turns)} tabs={lastTurn ? navigation : null}>
           {lastTurn ? periodControl : null}
-        </header>
+        </ModuleBar>
       ) : <SectionHeader
         as="h1"
         eyebrow={record.simulation.name}
@@ -110,16 +111,7 @@ function StatisticsWorkspace({ simulationId, desk }) {
           action={<GameButton to={`/simulations/${simulationId}`}>Nazad na Središte</GameButton>} />
       ) : (
         <>
-          <div className="dossier-tabs stats-page-bar">
-            <GameTabs
-              label="Statistika"
-              groupId={groupId}
-              tabs={tabs}
-              activeKey={activeTab}
-              onChange={(key) => setSearchParams((current) => carryStatisticsComparison(current, statisticsTabSearch(current, key)))}
-            />
-{!desk ? periodControl : null}
-          </div>
+          {desk ? null : <div className="dossier-tabs stats-page-bar">{navigation}{periodControl}</div>}
           <div className="stats-content">
             <GameTabPanels tabs={tabs} groupId={groupId} activeKey={activeTab} className="stats-tab-panel">
               {activeTab === 'states' ? (

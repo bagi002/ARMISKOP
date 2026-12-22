@@ -62,7 +62,7 @@ function StatisticsSummaryTable({ rows, format, nameLabel }) {
   const total = sorted.reduce((sum, row) => sum + (row.missingLabel ? 0 : Math.max(0, row.summary.current)), 0);
   return (
     <DataTable
-      className="states-table economy-table"
+      className="states-table economy-table stats-summary-table"
       wrapClassName="states-table-wrap"
       label={`Pregled promjena: ${nameLabel}`}
       columns={buildColumns({ format, nameLabel, total })}

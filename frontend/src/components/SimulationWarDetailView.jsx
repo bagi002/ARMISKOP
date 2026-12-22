@@ -45,12 +45,14 @@ function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions, 
     ...reportTabs
   ];
 
+  const navigation = <WarDetailTabs inBar={desk} tabs={tabs} groupId={groupId} activeTab={tab} onSelect={actions.setActiveTab} />;
+
   return (
     <div className={desk ? 'war-command-page ks-war-command' : 'war-command-page'}>
       <WarDetailHeader desk={desk} simulationId={simulation.id} war={war} sides={sides} activeBattles={activeBattles}
-        completedBattles={completedBattles} onOpenModal={actions.openModal} />
+        completedBattles={completedBattles} onOpenModal={actions.openModal} tabs={desk ? navigation : null} />
 
-      <WarDetailTabs tabs={tabs} groupId={groupId} activeTab={tab} onSelect={actions.setActiveTab} />
+      {desk ? null : navigation}
 
       <GamePanel main className="war-command-panel">
         <GameTabPanels tabs={tabs} groupId={groupId} activeKey={tab} className="war-command-tabpanel">

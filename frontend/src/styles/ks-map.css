@@ -28,7 +28,7 @@
   border-radius: var(--ks-oblina);
   background: var(--ks-okvir);
   color: var(--ks-tekst);
-  font: 600 15px/1.1 var(--ui-font-body);
+  font: 600 16px/1.1 var(--ui-font-body);
   white-space: nowrap;
 }
 .ks-map-command:hover, .ks-map-view-popover > .gs-popover-trigger:hover { background: var(--ks-uzdignuto); }
@@ -41,7 +41,7 @@
 .ks-map-view-popover .gs-popover { top: calc(100% + 5px); background: var(--ks-plocha); border-color: var(--ks-ivica); }
 .ks-map-view-options { display: grid; gap: 6px; padding: 7px; }
 .ks-map-view-options label { display: flex; gap: 7px; align-items: center; white-space: nowrap; }
-.ks-map-fog { color: var(--ks-tih); font-size: 14px; padding: 0 6px; }
+.ks-map-fog { color: var(--ks-tih); font-size: 15px; padding: 0 6px; }
 .ks-map-screen .map-hud { display: block; inset: 0; }
 .ks-map-screen .map-detail-slot {
   position: absolute;
@@ -66,9 +66,9 @@
   box-shadow: var(--ks-dubina-plocha);
   color: var(--ks-tekst);
 }
-.ks-map-screen .map-float-head .ui-title { font: 700 24px/1.1 var(--ks-naslovi); }
+.ks-map-screen .map-float-head .ui-title { font: 700 26px/1.1 var(--ks-naslovi); }
 .ks-map-screen .map-detail { gap: .45rem; padding: .65rem; }
-.ks-map-screen :is(.map-float-kind, .map-float-facts dt) { color: var(--ks-tih); font-size: 15px; }
+.ks-map-screen :is(.map-float-kind, .map-float-facts dt) { color: var(--ks-tih); font-size: 16px; }
 .ks-map-screen .map-float-facts {
   padding: 7px 8px;
   background: var(--ks-udubljeno);
@@ -107,10 +107,3 @@
 .ks-map-screen .map-unit-depth button small { display: none; }
 .ks-map-screen .map-zoom-level { bottom: 7px; right: 9px; width: 108px; padding: 1px; background: var(--ks-udubljeno); }
 .ks-map-screen .map-context-menu { background: var(--ks-plocha); border-color: var(--ks-ivica); box-shadow: var(--ks-dubina-plocha); }
-
-@container ks-screen (max-width: 950px) {
-  .ks-map-toolbar { gap: 4px; padding: 4px; }
-  .ks-map-command, .ks-map-view-popover > .gs-popover-trigger { padding-inline: 6px; }
-  .ks-map-screen .map-detail-slot { width: min(20rem, 38%); }
-  .ks-map-screen .map-float-legend { width: min(16rem, 31%); }
-}

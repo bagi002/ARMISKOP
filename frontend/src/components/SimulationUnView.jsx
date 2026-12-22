@@ -11,6 +11,8 @@ import UnDeskResolutionsTab from './un/UnDeskResolutionsTab';
 import { toUnGameTabs } from '../utils/unScreenUi';
 import { resolveUnDispatchReturn, unResolutionSection } from '../utils/unDeskUi';
 import UnTreasuryTab from './UnTreasuryTab';
+import { DeskContext } from '../context/DeskContextSlot';
+import { ModuleBar } from './komanda';
 import { GameButton, GameTabPanels, GameTabs } from './ui';
 import { resolveUnSection, resolveUnTab, unNavigationSearch } from '../utils/unNavigationUi';
 import { buildUnOverview, resolveInitialSections } from '../utils/unOverviewUi';
@@ -67,16 +69,15 @@ function SimulationUnView({ simulation, simulationId, unActions, desk = false })
   return (
     <div className={desk ? 'un-page ks-un-page' : 'dossier-page un-page'} data-tour="page-un">
       {desk ? (
-        <header className="ks-plate ks-un-heading">
-          <h1>Ujedinjene nacije</h1>
-          <p>{unOrganization.memberStates.length} članica · za usvajanje treba {unOrganization.majorityThreshold} glasova</p>
-          {back ? <GameButton size="small" to={back}>Nazad na depeše</GameButton> : null}
-        </header>
+        <>
+          {back ? <DeskContext><GameButton size="small" to={back}>Nazad na depeše</GameButton></DeskContext> : null}
+          <ModuleBar title="Ujedinjene nacije" note={`${unOrganization.memberStates.length} članica · za usvajanje treba ${unOrganization.majorityThreshold} glasova`}
+            tabs={<GameTabs groupId={groupId} tabs={toUnGameTabs(overview.tabs)} activeKey={activeTab} label="UN oblasti rada" onChange={navigate} />} />
+        </>
       ) : <UnHeader simulationName={simulation.name} metrics={overview.metrics} />}
       <UnFeedbackBanner feedback={unActions.feedback} onDismiss={unActions.clearFeedback} />
       <div className="un-layout">
-        {desk ? <GameTabs groupId={groupId} tabs={toUnGameTabs(overview.tabs)} activeKey={activeTab} label="UN oblasti rada" onChange={navigate} />
-          : <UnMainNav groupId={groupId} tabs={overview.tabs} activeTab={activeTab} onSelect={navigate} />}
+        {desk ? null : <UnMainNav groupId={groupId} tabs={overview.tabs} activeTab={activeTab} onSelect={navigate} />}
         <div className="un-content" ref={contentRef}>
           <GameTabPanels tabs={overview.tabs} groupId={groupId} activeKey={activeTab} className={desk && activeTab === 'resolutions' ? 'un-board ks-un-board' : 'un-board'}>
             {activeTab === 'overview' ? (

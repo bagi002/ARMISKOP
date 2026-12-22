@@ -16,7 +16,7 @@
   padding: 10px 14px;
   border-bottom: 1px solid var(--ks-linija);
 }
-.ks-mandate-rail > h4, .ks-mandate-editor h4 { margin: 0; font: 700 28px/1.1 var(--ks-naslovi); }
+.ks-mandate-rail > h4, .ks-mandate-editor h4 { margin: 0; font: 700 30px/1.1 var(--ks-naslovi); }
 .ks-mandate-editor > header > p, .ks-mandate-editor > footer > p { margin: 4px 0 0; }
 .ks-mandate-editor > footer { border-bottom: 0; border-top: 1px solid var(--ks-linija); }
 .ks-mandate-editor > footer .ks-finance-actions { margin-top: 0; }
@@ -62,13 +62,5 @@
   background: var(--ks-udubljeno);
   box-shadow: var(--ks-dubina-udubljeno);
 }
-.ks-mandate-preview h5 { margin: 0; font: 700 23px/1.1 var(--ks-naslovi); }
+.ks-mandate-preview h5 { margin: 0; font: 700 25px/1.1 var(--ks-naslovi); }
 .ks-mandate-preview p { margin: 6px 0; }
-
-@container ks-screen (max-width: 1150px) {
-  .ks-mandate-editor-scroll { grid-template: auto auto / minmax(0, 1fr); }
-  .ks-mandate-desk { grid-template-columns: minmax(12rem, 25%) minmax(0, 1fr); }
-}
-@media (max-height: 670px) {
-  .ks-mandate-rail > h4, .ks-mandate-editor > header, .ks-mandate-editor > footer { padding: 6px 9px; }
-}

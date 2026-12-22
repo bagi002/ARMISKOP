@@ -1,6 +1,6 @@
 # Komandni sto: pravila izgleda igre
 
-Vlasnik je ovaj stil usvojio 19.12.2026. (#624). Svaki novi ili preuređeni ekran Samostalne i Mrežne igre radi se po ovom dokumentu. Zahtjevi su REQ-002, REQ-SW-1283, REQ-SW-1284 i REQ-SW-1285, a plan prelaska je #623.
+Vlasnik je ovaj stil usvojio 19.12.2026. (#624). Svaki novi ili preuređeni ekran Samostalne i Mrežne igre radi se po ovom dokumentu. Zahtjevi su REQ-002, REQ-SW-1283, REQ-SW-1284, REQ-SW-1285 i REQ-SW-1348, a plan prelaska je #623.
 
 **Jedan stil.** Igra nema više tema. Igrač bira samo paletu boja: Standardne ili Roza. Izbor kretanja ne postoji; prelazi se gase samo sistemskim `prefers-reduced-motion`.
 
@@ -12,13 +12,14 @@ Ekrani koji još nisu prešli zadržavaju varijante Atlas i Štab iz REQ-SW-951.
 
 ## Osnovna pravila
 
-1. **Mjera je 1920 × 1080 preko cijelog ekrana.** Tako se igra igra. Veličine ispod su crtane za 1366 × 768, a na punom ekranu `ks-fullscreen.css` povećava okvir, ekran i dijaloge zajedno 1,12 puta. Ekran mora stati i na 1366 × 768. Stranica nema svoj skrol. Pomjera se samo lista kojoj podaci ne staju, a zaglavlje i glavna radnja ostaju vidljivi.
+1. **Mjera je 1920 × 1080 preko cijelog ekrana.** Tako se igra igra i za taj ekran se pišu sve veličine; `zoom` se ne koristi, a posebna pravila za manje ekrane se ne dodaju. Stranica nema svoj skrol. Pomjera se samo lista kojoj podaci ne staju, a zaglavlje i glavna radnja ostaju vidljivi.
 2. **Ništa ne nestaje.** Svaki podatak i svaka radnja starog ekrana postoje i u novom. Mogu preći u dosije, meni „Još“ ili arhivu. Test poredi oba prikaza nad istim podacima (primjer: `uiModulesUi.test.js`).
 3. **Prvo predmet koji traži odluku.** Rok, posljedica i glavna radnja su u prvom prikazu. Završeni poslovi idu u arhivu.
 4. **Svaki ekran ima raspored prema svom poslu.** Ne slažu se iste kartice jedna ispod druge.
 5. **Dubina ima značenje.** Udubljeno se čita, ploča drži cjelinu, izdignuto se pritiska ili je izabrano.
 6. **Izgled nije vezan za jednu mapu ili scenario.** Postojeće mape se ne preuređuju.
-7. **Isto za Samostalnu i Mrežnu igru.** Razlikuju se samo stanje igrača i dugme „Završi potez“ odnosno „Spreman za potez“.
+7. **Visina pripada poslu, ne trakama.** Iznad radnog sadržaja su dvije trake okvira i najviše jedna traka modula. Sadržaj počinje oko 150 px od vrha, najkasnije na 166 px.
+8. **Isto za Samostalnu i Mrežnu igru.** Razlikuju se samo stanje igrača i dugme „Završi potez“ odnosno „Spreman za potez“.
 
 ## Boje
 
@@ -72,7 +73,7 @@ Svjetlo pada odozgo. Zato svaka izdignuta površina ima svijetlu gornju ivicu od
 | Udubljeno | tabela, polje, traka odnosa | `--udubljeno`, unutrašnja sjenka, svijetla linija ispod |
 | Izdignuto | izabrani red, dugme, meni | preliv `--uzdignuto`, sjenka ispod |
 
-Ploče su razmaknute 14 px, a od ivice ekrana 16 px. Ugao je zaobljen 3 px. Ploča se ne stavlja u ploču.
+Ploče su razmaknute 10–14 px, a od ivice ekrana 14 px (`--ks-rub`). Ugao je zaobljen 3 px. Ploča se ne stavlja u ploču.
 
 ## Slova
 
@@ -82,24 +83,27 @@ Ploče su razmaknute 14 px, a od ivice ekrana 16 px. Ugao je zaobljen 3 px. Plo�
 
 | Upotreba | Veličina |
 | --- | --- |
-| Nalaz u naslovu Ekonomije | 38 px |
-| Ime države u dosijeu | 36 px |
-| Naslov ekrana | 32–33 px |
-| Naslov ploče | 25–28 px |
-| Iznos koji nosi odluku | 23 px |
-| Glavni meni, kraj poteza | 21 px |
-| Tekst i redovi tabele | 15–16 px |
-| Zaglavlje tabele, oznaka uz broj | 13–14 px, ne manje |
+| Ime države u dosijeu | 39 px |
+| Naslov registra | 34 px |
+| Naslov ploče | 25–32 px |
+| Nalaz u traci Ekonomije, pokazatelj na ploči | 27 px |
+| Naslov u traci modula | 25 px |
+| Glavni meni, kraj poteza, iznos u računici | 22 px |
+| Odredište u drugoj traci, tekst i redovi tabele | 16–17 px |
+| Zaglavlje tabele, oznaka uz broj | 14–15 px |
+| Najmanje slovo | 13 px |
 
 Dugmad i natpisi nisu ispisani velikim slovima.
 
 ## Dijelovi
 
 - **Okvir prati ekran:** gornja traka, Depeše, pauza, obračun poteza i dijalozi koriste isti stil kao otvoreni ekran.
-- **Gornja traka (64 px):** partija, ulazi Središte, Mapa, Država, Vojska i Svijet, stanje kasa sa promjenom po potezu, Depeše, Pauza i kraj poteza. Druga traka (46 px) nosi odredišta izabranog ulaza. U Državi su Pregled, Narod, Ekonomija, Vlada, Odnosi i Teritorija ravnopravne kartice.
+- **Gornja traka (60 px):** partija, ulazi Središte, Mapa, Država, Vojska i Svijet, stanje kasa sa promjenom po potezu, Depeše, Pauza i kraj poteza. Druga traka (42 px) nosi lijevo odredišta izabranog ulaza, a desno kontekst otvorenog ekrana: ime države, povratak ili putanju dosijea (`DeskContext`). U Državi su Pregled, Narod, Ekonomija, Vlada, Odnosi i Teritorija ravnopravne kartice.
+- **Traka modula (40 px):** `ModuleBar` je jedini red između okvira i sadržaja: naslov, kartice, sažetak, pa radnje desno. Ekonomija ima 56 px, jer nosi računicu. Rat i bitka imaju dva reda. Naslov koji ponavlja izabrano odredište se ne ispisuje, ostaje samo za čitač ekrana. Isti spisak odredišta se na ekranu nikad ne pojavljuje dva puta.
+- **Visina okvira:** `useHudHeight` mjeri gornju traku i upisuje `--gs-hud-height`. Ekran, Depeše, mapa i ljepljivi dijelovi koriste taj token; visina se nigdje ne upisuje ručno.
 - **Glavno dugme:** narandžasto, donji desni ugao zasječen 12 px, visina najmanje 42 px. Ugao se crta na `::before`, da obris fokusa ostane cijel.
 - **Sporedno dugme:** `--uzdignuto` sa ivicom, bez zasječenog ugla. Opasna radnja mora u natpisu reći šta radi.
-- **Tabela:** udubljena, zaglavlje na ploči, brojevi desno. Red je 32 px u dugom registru i oko 44 px u obračunu. Klik na red otvara detalj pored njega.
+- **Tabela:** udubljena, zaglavlje na ploči, brojevi desno. Red je 34 px u dugom registru i oko 40 px u obračunu. Klik na red otvara detalj pored njega.
 - **Izabrani red:** izdignut i označen kroz `aria-current`. U listi smjernica ima i narandžastu traku lijevo.
 - **Simbol:** okvir kao žeton jedinice na mapi, jednostavna linija, bez ispune. Koristi se za kase, smjernice, sporazume i vrste odluka. Uvijek stoji uz naziv.
 - **Dosije:** zaglavlje u boji države i velika ocjena desno. Ispod je predmet sa rokom, pa „Ako prihvatiš“ i „Ako odbiješ“ jedno pored drugog, pa radnje.
@@ -116,15 +120,17 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Država → Narod | četiri pokazatelja sa trendom i znakom rizika iznad ploča; lijevo zaposlenost, 2×2 činjenice, nacionalnosti i sortabilna tabela gradova; desno rizik odliva, izbor grada sa brojem univerziteta i pročišćeni izvještaj obrazovanja sa dijagnostikom i istorijom |
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
-| Odnosi | stalna traka odredišta, registar država lijevo i dosije desno |
+| Odnosi | jedna traka kartica, registar država lijevo i dosije desno |
+| Bitka | odnos snaga i odluke lijevo, mapa fronta desno; ispod tok bitke i gubici |
+| Tuđa država | odnos i ambasada lijevo, nacionalnosti desno; javni podaci u traci |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
 | Sunarodnici | rad po zadatku, uključujući registar vlada i njihovo finansiranje te grad i obračun ulaganja prije potvrde |
 | Odnosi → Članice | registar prvo prikazuje članice čiji zahtjevi čekaju odgovor; dosije poredi važeće i tražene uslove pa nudi radnje |
 | Ekonomija → Konfederacija | doprinosi i procjena priliva, pravila republika i budžetske preporuke na posebnim karticama |
 | Ambasade i arhiva | vlastite i strane ambasade na odvojenim pločama, odnosno hronologija i završeni predmeti |
 | Svijet → Odnosi i sporazumi | karta javnih odnosa svih država sa skalom crvenih i zelenih nijansi i spiskom tačnih vrijednosti; zasebna kartica važećih sporazuma |
-| Ekonomija | nalaz u naslovu, traka podjele priliva, obračun po kasama; desno uzrok i sljedeći korak |
-| Odbrana | nosilac i kasa gore, smjernice lijevo, pravila „Važi sada / Nacrt“ desno |
+| Ekonomija | kartice, nalaz i računica u jednoj traci; ispod traka podjele priliva, obračun po kasama; desno uzrok i sljedeći korak |
+| Odbrana | nosilac i kasa u traci sa karticama, smjernice lijevo, pravila „Važi sada / Nacrt“ desno |
 
 Kartice su vidljive dok se mijenja sadržaj, a aktivna kartica ima akcentnu ivicu i tastaturni fokus. Registar zadržava URL, izbor i filter pri povratku.
 
@@ -146,8 +152,8 @@ Piši kratko i konkretno, na ijekavici sa č, ć, š, ž i đ. Naslov kaže nala
 
 Za parcijalno izdanje upotrijebi [postupak provjere i povratka](provjere-izdanja.md). On određuje zajedničke testove, način mjerenja i zapis rezultata na tiketu.
 
-- [ ] 1920 × 1080 (glavna mjera) i 1366 × 768: nema skrola stranice, glavna radnja je vidljiva, i sa dugim imenima.
-- [ ] Uvećanje 125% i 150%: nema vodoravnog pomjeranja.
+- [ ] 1920 × 1080: nema skrola stranice, glavna radnja je vidljiva, i sa dugim imenima.
+- [ ] Radni sadržaj počinje oko 150 px od vrha (najkasnije na 166 px), a nijedna navigacija se ne ponavlja.
 - [ ] Popunjeno, prazno, učitavanje, greška i samo čitanje.
 - [ ] Samostalna i Mrežna igra.
 - [ ] Obje palete boja.
@@ -159,7 +165,7 @@ Za parcijalno izdanje upotrijebi [postupak provjere i povratka](provjere-izdanja
 
 ### Ekonomija
 
-Nalaz za sljedeći obračun stoji iznad računice: riznica + očekivani prilivi − dospjela plaćanja = stanje poslije
+Nalaz za sljedeći obračun stoji u traci modula, uz kartice i računicu: riznica + očekivani prilivi − dospjela plaćanja = stanje poslije
 obračuna. Saldo priliva i plaćanja je zasebno označen. Ime države i period određuju opseg cijelog prikaza. Uz stanje
 uvijek stoji tekst koji razlikuje procjenu, nedostupnu procjenu i potvrđeni zatvoreni potez. Traka raspodjele priliva
 koristi boje namjenskih kasa i ima legendu sa procentima. Lijeva ploča daje stavke priliva i plaćanja, desna detalj
@@ -171,7 +177,7 @@ registar stavki i desnu ploču s iznosom i povezanim podacima. Iz povezanog prik
 
 ### Ministarstvo odbrane
 
-Nosilac, status mandata i kasa Vojska ostaju u zaglavlju iznad odredišta. Pregled počinje otvorenom odlukom i
+Nosilac, status mandata i kasa Vojska ostaju u traci modula, uz kartice. Pregled počinje otvorenom odlukom i
 zadnjim izvještajem. Izvještaj ima izbor smjernice i odvojene ploče za potvrđenu radnju i plan sljedećeg poteza.
 Prazan resor prikazuje v.d. kada su smjernice uključene. I Vojska i Vlada vode u isti prikaz uz povratak.
 Spisak smjernica se pomjera zasebno od uređenja. Poređenje važećeg pravila i nacrta stoji uz granice parametara i
@@ -194,17 +200,17 @@ Pri otvaranju i zatvaranju platno zadržava istu kameru i dimenzije. Iz dosijea 
 Registar vojski ima stalni opseg, pretragu i panel izabranog reda s pravom pristupa. U detalju vojske
 pripadnost i stanje su uz ime. Nad rasporedom i inventarom stoji putanja do izabrane jedinice.
 Dijagram i detalj imaju vlastito pomjeranje. Prošireni dijagram privremeno oslobađa prostor sa strane.
-U niskom prozoru raspored zadržava radnu visinu, a pomjera se unutar sadržaja kartice.
+Pripadnost, bazni grad i povratak su u drugoj traci, a rjeđi pokazatelji pod „Pokazatelji vojske“.
 
 ### Ratovi i bitke
 
 U registru su aktivni ratovi, pregovori i arhiva odvojeni. Izabrani predmet ima strane, stanje i direktnu radnju.
-Odluke bitke i uslovi tekuće ponude su iznad toka rundi. Završeni dokumenti se otvaraju iz arhive.
+Odluke bitke, odnos snaga i mapa fronta su u prvom prikazu, iznad toka rundi. Završeni dokumenti se otvaraju iz arhive.
 Povratak iz bitke koristi kameru mape ili prikaz vojske iz kojeg je bitka otvorena.
 
 ### Nabavka
 
-Kupac i kasa su iznad registra. U istom redu ponude stoje dostupnost, karakteristike po jedinici (napad, odbrana,
+Kupac, vojska i kasa su u istoj traci sa karticama. U istom redu ponude stoje dostupnost, karakteristike po jedinici (napad, odbrana,
 zdravlje, borbeni poeni), jedinična cijena i rok. Kategorije su prekidači registra koji se prelamaju, bez vodoravnog
 skrola, a svaka kolona se sortira klikom na zaglavlje.
 Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom detalju.

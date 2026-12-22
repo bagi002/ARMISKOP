@@ -46,7 +46,7 @@
 
 .ks-market-request .procurement-change-summary h4 {
   margin: 0 0 6px;
-  font: 700 22px/1.1 var(--ks-naslovi);
+  font: 700 24px/1.1 var(--ks-naslovi);
 }
 
 .ks-market-request .procurement-variant-facts {
@@ -74,8 +74,3 @@
 .ks-market-tender-form summary { cursor: pointer; font-weight: 600; }
 .ks-market-tender-form details .co-fields { margin-top: 8px; }
 .ks-market-tender-form > .ui-muted { margin: 0; }
-
-@media (max-width: 760px) {
-  .ks-market-request .market-request-work { grid-template-columns: minmax(0, 1fr); }
-  .ks-market-tender-form { grid-template-columns: minmax(0, 1fr); }
-}

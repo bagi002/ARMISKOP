@@ -37,8 +37,9 @@ const lossColumns = [
 ];
 
 function WarSideColumn({ side, sideKey, isLeading }) {
+  const color = side.participants[0]?.stateColor;
   return (
-    <section className={`war-detail-side side-${sideKey.toLowerCase()} ${isLeading ? 'leading' : ''}`}>
+    <section className={`war-detail-side side-${sideKey.toLowerCase()} ${isLeading ? 'leading' : ''}`} style={color ? { '--war-side-color': color } : undefined}>
       <header className="war-detail-side-header">
         <div>
           <span className="war-side-tag">Strana {sideKey}</span>

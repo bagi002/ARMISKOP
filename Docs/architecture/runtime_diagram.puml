@@ -6968,6 +6968,31 @@ else sačuvani GM
   Shell629 --> Player629 : lijevi meni i GM alati
 end
 
+newpage Kompaktan okvir i kontekst ekrana (#860, REQ-SW-1348)
+actor "Igrač" as Player860
+participant "GameHud" as Hud860
+participant "useHudHeight" as Height860
+participant "DeskDestinations" as Bar860
+participant "Ekran (npr. Država → Odnosi)" as Screen860
+participant "DeskContext" as Context860
+participant "ModuleBar" as Module860
+Player860 -> Hud860 : otvara ekran partije
+Hud860 -> Height860 : zaglavlje je iscrtano
+Height860 -> Height860 : offsetHeight u --gs-hud-height (102 px ili 60 px)
+Height860 --> Player860 : sadržaj, Depeše i mapa počinju ispod okvira
+Hud860 -> Bar860 : odredišta ulaza i prazno mjesto desno
+Screen860 -> Context860 : ime države, povratak ili putanja
+alt SP ili običan MP
+  Context860 -> Bar860 : portal desno od odredišta
+else GM ili zaseban prikaz
+  Context860 -> Screen860 : prvi red ekrana sa svim sekcijama
+end
+Screen860 -> Module860 : naslov, kartice, sažetak i radnje
+Module860 --> Player860 : jedna traka, sadržaj odmah ispod
+Player860 -> Context860 : ime države, prelazak na drugu svoju državu
+Context860 --> Player860 : ista sekcija, npr. ?tab=relations
+note over Height860 : Promjenu visine prati ResizeObserver, a pri izlasku iz partije vrijednost se briše.
+
 newpage Provjera parcijalnog izdanja Komandnog stola (#641, REQ-SW-1286)
 actor "Izvršilac" as Executor641
 participant "GitHub tiket cjeline" as Ticket641

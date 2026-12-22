@@ -23,7 +23,7 @@
 }
 .ks-finance-header h3, .ks-budget-inspector h4, .ks-ledger-inspector h4 {
   margin: 0;
-  font: 700 30px/1.1 var(--ks-naslovi);
+  font: 700 32px/1.1 var(--ks-naslovi);
 }
 .ks-finance-header p { margin: 4px 0 0; color: var(--ks-tih); }
 .ks-budget-scroll, .ks-ledger-scroll { flex: 1; padding: 9px 12px 12px; }
@@ -53,14 +53,7 @@
 .ks-budget-transfer-preview th, .ks-budget-pot-preview th { text-align: left; }
 .ks-budget-transfer-preview td, .ks-budget-pot-preview td { white-space: nowrap; }
 
-@container ks-screen (max-width: 1100px) {
-  .ks-budget-desk, .ks-ledger-desk { grid-template-columns: minmax(0, 1fr) minmax(17rem, 32%); }
-  .ks-budget-scroll, .ks-budget-inspector, .ks-ledger-scroll, .ks-ledger-inspector { padding-inline: 8px; }
-  .ks-budget-draft-table :is(th, td) { padding-inline: 6px; }
-}
-@container ks-screen (max-width: 760px) {
-  .ks-budget-desk, .ks-ledger-desk { grid-template: auto auto / minmax(0, 1fr); overflow: auto; }
-}
+
 
 .ks-ledger-filters { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
 .ks-ledger-filters label { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; color: var(--ks-tih); }
@@ -68,7 +61,7 @@
 .ks-ledger-detail dl { display: grid; gap: 4px; margin: 8px 0; }
 .ks-ledger-detail dl > div, .ks-ledger-actions li { display: flex; justify-content: space-between; gap: 8px; }
 .ks-ledger-detail dd, .ks-ledger-actions strong { margin: 0; font-weight: 700; white-space: nowrap; }
-.ks-ledger-transactions h5 { margin: 13px 0 5px; font: 700 23px/1.1 var(--ks-naslovi); }
+.ks-ledger-transactions h5 { margin: 13px 0 5px; font: 700 25px/1.1 var(--ks-naslovi); }
 .ks-ledger-actions { margin: 8px 0; padding: 0; list-style: none; }
 .ks-ledger-actions li { padding: 5px; border-top: 1px solid var(--ks-linija); }
 .ks-ledger-chart summary { cursor: pointer; }

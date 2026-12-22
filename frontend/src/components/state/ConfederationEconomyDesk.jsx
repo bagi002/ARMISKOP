@@ -2,7 +2,8 @@ import { useId } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { confederationDeskPath } from '../../utils/confederationDeskUi';
 import { formatEur } from '../../utils/cityEconomyUi';
-import { ErrorState, GameButton, GameTabPanels, GameTabs, StatTile } from '../ui';
+import { ModuleBar } from '../komanda';
+import { ErrorState, GameButton, GameTabPanels, GameTabs } from '../ui';
 import ConfederationBudgetRequestsCard from './ConfederationBudgetRequestsCard';
 import ConfederationContributionsCard from './ConfederationContributionsCard';
 import ConfederationRulesCard from './ConfederationRulesCard';
@@ -35,20 +36,17 @@ function ConfederationEconomyDesk({ simulationId, stateId, record, onChanged, re
 
   return (
     <div className="ks-kf-economy">
-      <header className="ks-kf-economy-head ks-plate">
-        <div>
-          <h2>Finansije konfederacije</h2>
-          {onReturnToLedger ? <GameButton size="small" onClick={onReturnToLedger}>Nazad na stavku u Knjizi</GameButton> : null}
-          <GameButton size="small" to={confederationDeskPath(simulationId, stateId, 'members', selected?.stateId)}>
-            {selected ? `Zahtjevi · ${selected.name}` : 'Zahtjevi članica'}
-          </GameButton>
-        </div>
-        <StatTile label="Procjena priliva od članica" value={formatEur(record.confederationContributionsTotal ?? 0)} />
-        <StatTile label="Članice" value={members.length} />
-      </header>
-      <div className="ks-economy-nav">
-        <GameTabs tabs={TABS} groupId={groupId} activeKey={active} onChange={select} label="Finansije konfederacije" />
-      </div>
+      <ModuleBar title="Finansije konfederacije" heading="h2" className="is-inner"
+        tabs={<GameTabs tabs={TABS} groupId={groupId} activeKey={active} onChange={select} label="Finansije konfederacije" />}
+        facts={[
+          { label: 'Procjena priliva od članica', value: formatEur(record.confederationContributionsTotal ?? 0) },
+          { label: 'Članice', value: members.length }
+        ]}>
+        {onReturnToLedger ? <GameButton size="small" onClick={onReturnToLedger}>Nazad na stavku u Knjizi</GameButton> : null}
+        <GameButton size="small" to={confederationDeskPath(simulationId, stateId, 'members', selected?.stateId)}>
+          {selected ? `Zahtjevi · ${selected.name}` : 'Zahtjevi članica'}
+        </GameButton>
+      </ModuleBar>
       {refreshError ? <ErrorState compact title="Prikazani su posljednji dostupni podaci" message={refreshError}
         onRetry={onChanged} isRetrying={isLoading} /> : null}
       <GameTabPanels tabs={TABS} groupId={groupId} activeKey={active} renderPanel={renderPanel}

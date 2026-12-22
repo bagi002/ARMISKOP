@@ -83,7 +83,7 @@ test('Odbrana ima isto odredište iz Vojske i Vlade, a povratak čuva kontekst',
   await click(view.container.querySelector('[data-post="defense"]'));
   const params = new URLSearchParams(view.location.search);
   assert.equal(params.get('tab'), 'defense');
-  const headline = view.container.querySelector('.ks-defense-head').textContent;
+  const headline = view.container.querySelector('.ks-bar').textContent;
   assert.match(headline, /Luka Vuković.*1 od 2 smjernica uključeno.*2.700 EUR/);
   assert.match(view.container.querySelector('.ks-defense-overview').textContent, /Potvrdi izdvajanje za vojske/);
   assert.doesNotMatch(view.container.querySelector('.ks-defense-overview').textContent, /Odluka obrazovanja/);
@@ -100,14 +100,14 @@ test('Odbrana ima isto odredište iz Vojske i Vlade, a povratak čuva kontekst',
 
   await click(button(view.container, 'Vojska'));
   await click(button(view.container, 'Odbrana'));
-  assert.match(view.container.querySelector('.ks-defense-heading').textContent, /Nazad u Vojsku/);
+  assert.match(view.container.querySelector('.ks-destinations-context').textContent, /Nazad u Vojsku/, 'povratak stoji uz odredišta');
   await click(button(view.container, 'Nazad u Vojsku'));
   assert.equal(view.location.pathname + view.location.search, root + '/armies?mine=1');
 });
 
 test('v.d. ima smjernice i potrošnju', async (t) => {
   const acting = await openDefense(t, { scenario: 'acting', mode: 'multiplayer', standalone: true });
-  assert.match(acting.container.querySelector('.ks-defense-head').textContent, /Vršilac dužnosti \(v.d.\).*1 od 2/);
+  assert.match(acting.container.querySelector('.ks-bar').textContent, /Vršilac dužnosti \(v.d.\).*1 od 2/);
   await click(button(acting.container, 'Potrošnja'));
   assert.match(acting.container.querySelector('.ks-defense-spending').textContent, /2.700 EUR.*420 EUR.*150 EUR/);
   await click(button(acting.container, 'Mandat'));
@@ -116,7 +116,7 @@ test('v.d. ima smjernice i potrošnju', async (t) => {
 
 test('prazan resor u GM-u zadržava raspoloživa prava i oznaku praznog izvještaja', async (t) => {
   const view = await openDefense(t, { scenario: 'vacant', mode: 'gm', path: '/states/16?tab=defense&defenseView=report' });
-  assert.match(view.container.querySelector('.ks-defense-head').textContent, /Upražnjeno.*Nema uključenih smjernica/);
+  assert.match(view.container.querySelector('.ks-bar').textContent, /Upražnjeno.*Nema uključenih smjernica/);
   assert.match(view.container.textContent, /Izvještaji i planovi smjernica nisu dostupni/);
   await click(button(view.container, 'Mandat'));
   assert.ok(findButton(view.container, 'Imenuj'));

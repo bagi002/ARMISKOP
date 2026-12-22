@@ -78,7 +78,7 @@ test('Budžeti vojski su ploča Komandnog stola bez starih kartica i sa svim pod
     assert.ok(text.includes(fact), `prikazano: ${fact}`);
   }
   for (const action of ['Jednako svima', 'Poništi nacrt', 'Sačuvaj procente', 'Otvori vojsku', 'Prenesi novac']) assert.ok(findButton(desk, action), action);
-  assert.equal(view.container.querySelector('.ks-defense-nav').textContent.includes('Izvan države'), false, 'bez mirovnih snaga nema kartice');
+  assert.equal(view.container.querySelector('.ks-bar-tabs').textContent.includes('Izvan države'), false, 'bez mirovnih snaga nema kartice');
 });
 
 test('nacrt procenata se čuva, a izbor reda otvara dosije i prenos ka toj vojsci', async (t) => {
@@ -110,7 +110,7 @@ test('samo pregled za tuđu državu i kartica Izvan države kada država šalje 
   assert.match(view.container.textContent, /Samo pregled\. Procente i prenose mijenja vlasnik države\./);
   assert.equal(findButton(view.container, 'Sačuvaj procente'), null);
   assert.equal(view.container.querySelector('input[aria-label^="Nacrt za"]'), null);
-  await click(findButton(view.container.querySelector('.ks-defense-nav'), 'Izvan države'));
+  await click(findButton(view.container.querySelector('.ks-bar-tabs'), 'Izvan države'));
   assert.match(view.container.querySelector('.ks-defense-abroad').textContent, /Jedinice kod saveznika/);
 });
 

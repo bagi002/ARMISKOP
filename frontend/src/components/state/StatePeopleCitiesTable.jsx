@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import { withReturnPath } from '../../utils/cityReturnPath';
 import { formatPercent, formatPopulation } from '../../utils/cityEconomyUi';
 
+// Redoslijed je isti kao redoslijed kolona u redovima tabele.
 const SORT_OPTIONS = Object.freeze([
-  { key: 'unemployment', label: 'Nezaposlenost', defaultDir: 'desc' },
+  { key: 'name', label: 'Grad', defaultDir: 'asc' },
   { key: 'population', label: 'Stanovnika', defaultDir: 'desc' },
-  { key: 'universities', label: 'Univ.', defaultDir: 'desc' },
-  { key: 'name', label: 'Grad', defaultDir: 'asc' }
+  { key: 'unemployment', label: 'Nezaposlenost', defaultDir: 'desc' },
+  { key: 'universities', label: 'Univ.', defaultDir: 'desc' }
 ]);
 
 function compareCities(left, right, key, dir) {

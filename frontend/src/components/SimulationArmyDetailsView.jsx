@@ -96,12 +96,14 @@ function SimulationArmyDetailsView(props) {
       : null
   };
 
+  const navigation = <ArmyViewNav inBar={desk} groupId={groupId} view={view} badges={badges} onChange={openView} />;
+
   return (
     <div className={desk ? 'ks-army-detail-page' : 'simulation-home-layout'}>
       <div className={desk ? 'ks-army-detail' : 'simulation-main-content armyv3-page'}>
-        <ArmyBanner commandCenter={commandCenter} army={army} simulationId={simulationId} holdingCount={holdingCount} unitCount={army.groups.length - holdingCount} compact={desk}
+        <ArmyBanner commandCenter={commandCenter} army={army} simulationId={simulationId} holdingCount={holdingCount} unitCount={army.groups.length - holdingCount} tabs={desk ? navigation : null}
           marketLink={marketLink} onOpenAddWeapon={props.onOpenAddWeapon} />
-        <ArmyViewNav groupId={groupId} view={view} badges={badges} onChange={openView} />
+        {desk ? null : navigation}
 
         <GameTabPanels tabs={ARMY_VIEWS} groupId={groupId} activeKey={view} className={desk ? `ks-army-panel ks-army-panel-${view}` : undefined}>
           {view === 'overview' ? (

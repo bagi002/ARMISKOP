@@ -3,19 +3,10 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  gap: 0;
   min-height: 0;
-  gap: 8px;
 }
-.ks-un-screen { padding: 10px 14px 14px; }
-.ks-un-heading {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px 12px;
-  padding: 7px 12px;
-}
-.ks-un-heading h1 { margin: 0; font: 700 34px/1.1 var(--ks-naslovi); }
-.ks-un-heading p { flex: 1; margin: 0; color: var(--ks-tih); }
+.ks-un-screen { padding: 0 var(--ks-rub) var(--ks-rub); }
 .ks-un-page > .un-layout, .ks-un-page .un-content {
   display: flex;
   flex: 1;
@@ -24,10 +15,10 @@
   min-height: 0;
   gap: 8px;
 }
-.ks-un-page .un-layout > .ui-tabs, .ks-un-resolutions > .ui-tabs {
+.ks-un-resolutions > .ui-tabs {
   flex: none;
   margin: 0;
-  padding: 3px 5px;
+  padding: 2px 4px;
   overflow: auto;
   background: var(--ks-udubljeno);
 }
@@ -83,7 +74,7 @@
 .ks-un-resolution-preview { padding: 9px 12px; }
 .ks-un-dossier { display: grid; gap: 9px; }
 .ks-un-dossier-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 4px 8px; }
-.ks-un-dossier-head h3 { margin: 0; font: 700 28px/1.07 var(--ks-naslovi); overflow-wrap: anywhere; }
+.ks-un-dossier-head h3 { margin: 0; font: 700 30px/1.07 var(--ks-naslovi); overflow-wrap: anywhere; }
 .ks-un-dossier-head p { margin: 3px 0 0; color: var(--ks-tih); }
 .ks-un-dossier-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .ks-un-voting {
@@ -99,14 +90,8 @@
 .ks-un-voting p { margin: 0; }
 .ks-un-voting > :is(.un-ballot, .un-tally) { width: 100%; }
 .ks-un-voting .un-ballot { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
-@media (max-height: 690px) {
-  .ks-un-screen { padding: 6px 10px 10px; }
-  .ks-un-screen, .ks-un-page, .ks-un-resolutions, .ks-un-page .un-layout { gap: 5px; }
-  .ks-un-heading { padding-block: 4px; }
-}
-@container ks-screen (max-width: 720px) {
-  .ks-un-register-work { grid-template: minmax(11rem, 1fr) auto / minmax(0, 1fr); overflow: auto; }
-}
+
+
 
 /* Stvarna visina HUD-a i trake veze odlučuju koliko mjesta ostaje pločama. */
 .gs-root.is-desk:has(.ks-un-screen) { display: flex; flex-direction: column; height: 100dvh; }
@@ -140,8 +125,8 @@
   background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
   box-shadow: var(--ks-dubina-plocha);
 }
-.ks-un-page :is(.un-card-head h3, .un-workspace-head h2) { font: 700 24px/1.1 var(--ks-naslovi); }
-.ks-un-page :is(.un-eyebrow, .un-attention-copy small) { font: 600 14px/1.2 var(--ui-font-body); text-transform: none; }
+.ks-un-page :is(.un-card-head h3, .un-workspace-head h2) { font: 700 26px/1.1 var(--ks-naslovi); }
+.ks-un-page :is(.un-eyebrow, .un-attention-copy small) { font: 600 15px/1.2 var(--ui-font-body); text-transform: none; }
 .ks-un-page .un-workspace {
   display: flex;
   flex-direction: column;
@@ -165,19 +150,3 @@
 .ks-un-overview-summary { grid-area: summary; padding: 0 4px 2px 0; }
 .ks-un-overview-summary > * + * { margin-top: 8px; }
 .ks-un-overview .un-attention-item { border-radius: var(--ks-oblina); padding: 7px 8px; }
-
-@container ks-screen (max-width: 720px) {
-  .ks-un-overview.un-overview {
-    grid-template: auto minmax(12rem, 1fr) minmax(12rem, 1fr) / minmax(0, 1fr);
-    grid-template-areas: 'links' 'attention' 'summary';
-    overflow: auto;
-  }
-}
-
-@media (max-height: 580px) {
-  .ks-un-heading h1 { font-size: 27px; }
-  .ks-un-dossier-head h3 { font-size: 23px; }
-  .ks-un-dossier, .ks-un-voting { gap: 4px; }
-  .ks-un-resolution-preview, .ks-un-voting { padding-block: 5px; }
-  .ks-un-voting .un-ballot-tile { padding-block: 4px; gap: 3px; }
-}

@@ -1,17 +1,22 @@
-/* Komandni sto: gornja traka partije sa pet ulaza (REQ-SW-1285, REQ-SW-1292). */
+/* Komandni sto: gornja traka partije sa pet ulaza (REQ-SW-1285, REQ-SW-1292). Visine ispod važe do prvog mjerenja
+   stvarnog zaglavlja (useHudHeight, REQ-SW-1348). Slova su crtana za 1920 × 1080, pa zoom nije potreban. */
+:root:has(.gs-root.is-desk) { --gs-hud-height: 60px; font-size: 17px; }
+:root:has(.ks-hud.has-destinations) { --gs-hud-height: 102px; }
 .gs-root.is-desk .gs-body { grid-template-columns: minmax(0, 1fr); }
 .ks-hud.gs-hud {
   gap: 14px;
+  height: auto;
+  min-height: 60px;
   padding: 0 14px 0 18px;
   border-bottom: 1px solid var(--ks-crna);
   background: linear-gradient(var(--ks-plocha-vrh), var(--ks-okvir));
   box-shadow: inset 0 1px var(--ks-sjaj-ivice), 0 6px 18px var(--ks-sjena);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.35;
 }
 .ks-hud .gs-hud-title { flex: 0 1 auto; align-content: center; min-width: 6rem; max-width: 17rem; }
-.ks-hud .gs-hud-title strong { font: 700 25px/1.08 var(--ks-naslovi); }
-.ks-hud .gs-slot-label { font-size: 14px; }
+.ks-hud .gs-hud-title strong { font: 700 27px/1.08 var(--ks-naslovi); }
+.ks-hud .gs-slot-label { font-size: 15px; }
 .ks-hud-who { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
 .ks-hud-who::before { content: '·'; }
 
@@ -24,11 +29,11 @@
   padding: 0 11px;
   border-radius: var(--ks-oblina);
   color: var(--ks-tekst);
-  font: 600 21px/1 var(--ks-naslovi);
+  font: 600 22px/1 var(--ks-naslovi);
   text-decoration: none;
   white-space: nowrap;
 }
-.ks-nav > * { margin: 10px 0; }
+.ks-nav > * { margin: 8px 0; }
 .ks-nav-menu { display: flex; }
 .ks-nav-menu .gs-caret path { stroke-width: 1.8; }
 :is(.ks-nav-entry, .ks-nav-menu > .gs-popover-trigger):hover,
@@ -40,17 +45,19 @@
 
 .ks-hud .gs-hud-stats { margin-left: auto; }
 .ks-hud .gs-hud-stat { padding: 0 11px; border-left-color: var(--ks-linija); }
-.ks-hud .gs-hud-stat strong { font-size: 16px; font-weight: 650; }
+.ks-hud .gs-hud-stat strong { font-size: 17px; font-weight: 650; }
+/* Mjesto za promjenu kase je uvijek zauzeto, pa se potez i datum ne pomjeraju kad procjena stigne. */
+.ks-hud .gs-hud-stat:last-child { min-width: 14.5rem; }
 .ks-treasury-change { font-weight: 600; }
 
 .ks-hud .gs-hud-actions { gap: 8px; margin-left: 0; }
-.ks-hud :is(.gs-dispatch-button, .gs-pause-button).ui-button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 10px; font-size: 16px; font-weight: 500; }
+.ks-hud :is(.gs-dispatch-button, .gs-pause-button).ui-button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 10px; font-size: 17px; font-weight: 500; }
 .ks-hud .gs-dispatch-button.has-items { border-color: var(--ks-ivica); color: var(--ks-tekst); }
-.ks-hud .gs-dispatch-count { min-width: 0; height: auto; padding: 0; background: none; color: var(--ks-tekst); font: 700 16px/1 var(--ui-font-body); }
+.ks-hud .gs-dispatch-count { min-width: 0; height: auto; padding: 0; background: none; color: var(--ks-tekst); font: 700 17px/1 var(--ui-font-body); }
 .ks-hud .ui-shortcut { display: none; }
 .ks-hud .gs-turn { min-width: 0; }
-.ks-hud .gs-turn-button.ui-button { min-width: 0; min-height: 46px; padding: 0 26px 0 20px; font: 700 21px/1 var(--ks-naslovi); }
-.ks-hud .gs-turn-note { width: auto; max-width: 11rem; font-size: 15px; }
+.ks-hud .gs-turn-button.ui-button { min-width: 0; min-height: 46px; padding: 0 26px 0 20px; font: 700 22px/1 var(--ks-naslovi); }
+.ks-hud .gs-turn-note { width: auto; max-width: 11rem; font-size: 16px; }
 
 /* Spisak ispod ulaza, imena države i "Još": uzdignuta ploča sa jasnim izborom. */
 [data-ui-style='komanda'] .gs-popover {
@@ -64,7 +71,7 @@
   box-shadow: inset 0 1px var(--ks-sjaj-ivice), 0 18px 44px var(--ks-zastor);
   z-index: 5;
 }
-[data-ui-style='komanda'] .gs-popover-title { padding: 8px 10px 2px; color: var(--ks-tih); font: 600 14px/1.2 var(--ui-font-body); }
+[data-ui-style='komanda'] .gs-popover-title { padding: 8px 10px 2px; color: var(--ks-tih); font: 600 15px/1.2 var(--ui-font-body); }
 [data-ui-style='komanda'] .gs-popover-list :is(a, button) {
   display: flex;
   align-items: center;
@@ -76,7 +83,7 @@
   border-radius: var(--ks-oblina);
   background: none;
   color: var(--ks-tekst);
-  font: 16px/1.25 var(--ui-font-body);
+  font: 17px/1.25 var(--ui-font-body);
   text-align: left;
   cursor: pointer;
 }
@@ -85,38 +92,18 @@
 [data-ui-style='komanda'] .gs-popover-list [aria-current] { background: var(--ks-udubljeno); box-shadow: inset 3px 0 var(--ks-akcija), var(--ks-dubina-udubljeno); }
 [data-ui-style='komanda'] .gs-popover-name { font-weight: 500; }
 [data-ui-style='komanda'] .gs-popover-value { color: var(--ks-tekst); }
-[data-ui-style='komanda'] .gs-popover-list kbd { color: var(--ks-tih); font: 14px var(--ui-font-body); }
+[data-ui-style='komanda'] .gs-popover-list kbd { color: var(--ks-tih); font: 15px var(--ui-font-body); }
 
 /* Depeše i pauza pripadaju okviru, pa dijele njegove slojeve. */
 [data-ui-style='komanda'].gs-dispatch-drawer {
+  width: 460px;
   border-left: 1px solid var(--ks-crna);
   background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
   box-shadow: inset 1px 0 var(--ks-sjaj-ivice), -14px 0 34px var(--ks-sjena);
-  font-size: 16px;
+  font-size: 17px;
 }
 [data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-head .ui-eyebrow { display: none; }
-[data-ui-style='komanda'].gs-dispatch-drawer .ui-title { margin: 0; font-size: 32px; line-height: 1.05; }
-[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list button { gap: 3px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha)); box-shadow: var(--ks-dubina-dugme); color: var(--ks-tekst); font: 16px/1.3 var(--ui-font-body); }
+[data-ui-style='komanda'].gs-dispatch-drawer .ui-title { margin: 0; font-size: 34px; line-height: 1.05; }
+[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list button { gap: 3px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha)); box-shadow: var(--ks-dubina-dugme); color: var(--ks-tekst); font: 17px/1.3 var(--ui-font-body); }
 [data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list button:is(:hover, :focus-visible) { transform: none; border-color: var(--ks-tekst); }
-[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list span { color: var(--ks-tih); font: 15px/1.35 var(--ui-font-body); }
-
-/* Uvećanje 125% i 150% na 1366 px: prvo natpisi dugmadi, pa meni u svoj red. Ništa se ne sakriva bez zamjene. */
-@media (max-width: 1240px) {
-  :root:has(.gs-root.is-desk) { --gs-hud-height: 64px; }
-  .ks-hud.gs-hud { flex-wrap: nowrap; gap: 10px; padding-inline: 12px; }
-  .ks-hud.gs-hud::after { content: none; }
-  .ks-hud .gs-hud-title { order: 0; flex: 0 1 auto; min-width: 5rem; max-width: 11rem; }
-  .ks-hud .gs-hud-actions { order: 0; }
-  .ks-nav-entry, .ks-nav-menu > .gs-popover-trigger { padding-inline: 8px; font-size: 20px; }
-  .ks-hud :is(.gs-dispatch-button, .gs-pause-button) > span:not(.gs-dispatch-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .ks-hud .gs-turn-button.ui-button { padding: 0 20px 0 14px; }
-}
-@media (max-width: 1020px) {
-  :root:has(.gs-root.is-desk) { --gs-hud-height: 100px; }
-  .ks-hud.gs-hud { flex-wrap: wrap; align-content: stretch; gap: 0 10px; }
-  .ks-hud .gs-hud-title { flex: 1 1 8rem; max-width: none; height: 60px; }
-  .ks-hud .gs-hud-title strong { font-size: 22px; }
-  .ks-hud .gs-hud-stats { margin-left: 0; }
-  .ks-nav { order: 2; flex: 0 0 100%; height: 40px; }
-  .ks-nav > * { margin: 0 0 6px; }
-}
+[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list span { color: var(--ks-tih); font: 16px/1.35 var(--ui-font-body); }

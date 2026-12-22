@@ -1,6 +1,0 @@
-/* Mir / bitka: zajednicki grid i opcije obima (REQ-SW-629); mrtva pravila starog carobnjaka uklonjena. */
-.peace-scope-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: 0.8rem;
-}

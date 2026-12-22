@@ -61,11 +61,6 @@ function StateCitiesDirectory({ simulationId, cities, showState, state, onChange
         ))}
       </div>
       <div className="education-toolbar">
-        {desk ? <div className="ks-territory-filter">
-          <select aria-label="Filter gradova" value={directory.filter} onChange={(event) => setParam('filter', event.target.value)}>
-            {CITY_FILTERS.map((option) => <option key={option.key} value={option.key}>{option.label} ({counts[option.key]})</option>)}
-          </select>
-        </div> : null}
         <input type="search" className="education-search" value={query} placeholder="Traži grad" aria-label="Pretraga gradova"
           onChange={(event) => setParam('q', event.target.value)} />
         <select value={directory.uniLevel} aria-label="Minimalni nivo univerziteta" onChange={(event) => setParam('uniLevel', event.target.value)}>

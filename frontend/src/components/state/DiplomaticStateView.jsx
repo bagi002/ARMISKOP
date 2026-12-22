@@ -20,6 +20,7 @@ import EmbassyCard from '../embassy/EmbassyCard';
 import LoadFailureState from '../LoadFailureState';
 import NationalityCard from '../NationalityCard';
 import StateOwnerChip from '../StateOwnerChip';
+import DiplomaticStateDesk from './DiplomaticStateDesk';
 import { Chip, EmptyState, LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../ui';
 
 const FAILURE_TEXTS = {
@@ -29,7 +30,7 @@ const FAILURE_TEXTS = {
 };
 
 // Diplomatski pregled tudje drzave (REQ-SW-615 / REQ-SW-647): odnosi, ugovori, snaga i etnicki sastav.
-function DiplomaticStateRecord({ simulationId, stateId }) {
+function DiplomaticStateRecord({ simulationId, stateId, desk }) {
   const [searchParams] = useSearchParams();
   const mapReturnTo = resolveMapReturnPath(searchParams, simulationId);
   const directory = resolveWorldDirectoryReturn(searchParams, simulationId);
@@ -88,6 +89,20 @@ function DiplomaticStateRecord({ simulationId, stateId }) {
     ? `/simulations/${simulationId}/states/${focus.id}?tab=relations`
     : `/simulations/${simulationId}/diplomacy`;
 
+  // Uz drugu traku „Države“ i „Diplomatija“ već stoje kao odredišta, pa se tu nudi samo stvaran povratak.
+  const back = (
+    <>
+      {mapReturnTo ? <GameButton size="small" variant="ghost" to={mapReturnTo}>Nazad na mapu</GameButton> : null}
+      {directory || !desk ? <GameButton size="small" variant="ghost" to={statesPath}>{directory?.label ?? 'Države'}</GameButton> : null}
+      {desk && !ministryBack ? null : <GameButton size="small" variant="ghost" to={ministryBack ?? `/simulations/${simulationId}/diplomacy`}>{ministryBack ? dossierReturnLabel(ministryBack) : 'Diplomatija'}</GameButton>}
+    </>
+  );
+  const ownRelations = focus ? <GameButton size={desk ? 'small' : undefined} variant="primary" to={myRelationsPath}>Odnosi sa mojom</GameButton> : null;
+  if (desk) {
+    return <DiplomaticStateDesk simulationId={simulationId} target={{ ...target, color }} relation={relation} strength={strengthTiles}
+      reputation={dipState ? Math.round(Number(dipState.reputation ?? 0)) : null} nationalities={stateDiplomacy?.nationalities} back={back} actions={ownRelations} />;
+  }
+
   return (
     <div className="dossier-page diplomatic-state-page">
       <SectionHeader
@@ -97,10 +112,8 @@ function DiplomaticStateRecord({ simulationId, stateId }) {
         description="Javni pregled: odnos prema tvojoj državi, sporazumi i snaga. Uredi i unutrašnji tabovi ostaju za tvoju državu i GM."
         actions={(
           <div className="diplomatic-state-actions">
-            {mapReturnTo ? <GameButton variant="ghost" to={mapReturnTo}>Nazad na mapu</GameButton> : null}
-            <GameButton variant="ghost" to={statesPath}>{directory?.label ?? 'Države'}</GameButton>
-            <GameButton variant="ghost" to={ministryBack ?? `/simulations/${simulationId}/diplomacy`}>{ministryBack ? dossierReturnLabel(ministryBack) : 'Diplomatija'}</GameButton>
-            {focus ? <GameButton variant="primary" to={myRelationsPath}>Odnosi sa mojom</GameButton> : null}
+            {back}
+            {ownRelations}
           </div>
         )}
       />
@@ -176,7 +189,7 @@ function DiplomaticStateRecord({ simulationId, stateId }) {
 function DiplomaticStateView() {
   const { simulationId, stateId } = useParams();
   const desk = useUiModule('worldDirectories');
-  return <WorldDirectoryScope desk={desk} record><DiplomaticStateRecord key={`${simulationId}/${stateId}`} simulationId={simulationId} stateId={stateId} /></WorldDirectoryScope>;
+  return <WorldDirectoryScope desk={desk} record><DiplomaticStateRecord key={`${simulationId}/${stateId}`} desk={desk} simulationId={simulationId} stateId={stateId} /></WorldDirectoryScope>;
 }
 
 export default DiplomaticStateView;

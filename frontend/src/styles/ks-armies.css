@@ -3,7 +3,7 @@
 .ks-army-screen {
   display: flex;
   flex-direction: column;
-  padding: 12px 16px 16px;
+  padding: 0 var(--ks-rub) var(--ks-rub);
 }
 .ks-army-screen > .ui-view {
   display: flex;
@@ -15,21 +15,8 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 10px;
   min-height: 0;
 }
-.ks-army-registry-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  padding: 10px 14px;
-}
-.ks-army-registry-head h1 { margin: 0; font: 700 34px/1.05 var(--ks-naslovi); }
-.ks-army-registry-head p { margin: 4px 0 0; color: var(--ks-tih); }
-.ks-army-registry-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.ks-army-registry-actions .ui-tabs { margin: 0; }
 .ks-army-registry-work {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(15rem, 24%, 24rem);
@@ -50,30 +37,36 @@
 .ks-army-register-scroll .ui-table-wrap.is-sticky { max-height: 100%; }
 .ks-army-register-selection { padding: 12px 14px; }
 .ks-army-register-selection > * + * { margin-top: 8px; }
-.ks-army-register-selection h3 { margin: 0; color: var(--ks-tih); font: 600 22px/1.1 var(--ks-naslovi); }
-.ks-army-register-selection h4 { margin-bottom: 0; font: 700 28px/1.1 var(--ks-naslovi); overflow-wrap: anywhere; }
+.ks-army-register-selection h3 { margin: 0; color: var(--ks-tih); font: 600 24px/1.1 var(--ks-naslovi); }
+.ks-army-register-selection h4 { margin-bottom: 0; font: 700 30px/1.1 var(--ks-naslovi); overflow-wrap: anywhere; }
 .ks-army-register-selection p { margin-bottom: 0; color: var(--ks-tih); }
 .ks-army-register-selection dl { display: grid; gap: 6px; margin-bottom: 12px; }
 .ks-army-register-selection dl div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; background: var(--ks-udubljeno); }
 .ks-army-register-selection dd { margin: 0; color: var(--ks-tekst); font-weight: 700; }
 .ks-army-detail-back { margin-bottom: 8px; }
 
-.ks-army-detail .army-head {
-  gap: 4px;
-  padding: 6px 10px;
+.ks-army-head.army-head { display: flex; border-left: 0; padding-left: var(--ks-rub); box-shadow: inset 4px 0 var(--army-state-color), inset 0 1px var(--ks-sjaj-ivice), 0 4px 12px var(--ks-sjena); }
+.ks-army-head .army-name-heading { display: flex; align-items: center; gap: 4px; max-width: 30rem; }
+.ks-army-head .army-name-heading .ui-button { min-height: 28px; padding: 2px 6px; font: 600 16px/1 var(--ui-font-body); }
+.ks-army-head .army-name-form { display: flex; align-items: center; gap: 8px; }
+.ks-army-facts { position: relative; }
+.ks-army-facts summary { width: fit-content; color: var(--ks-tih); font-size: 15px; white-space: nowrap; cursor: pointer; }
+.ks-army-facts summary:hover { color: var(--ks-tekst); }
+.ks-army-facts .army-head-facts {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 10px 28px;
+  padding: 14px 18px;
+  border: 1px solid var(--ks-ivica);
   border-radius: var(--ks-oblina);
-  background: linear-gradient(165deg, var(--ks-plocha-vrh), var(--ks-plocha) 75%);
-  box-shadow: var(--ks-dubina-plocha);
+  background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha-vrh) 90px);
+  box-shadow: inset 0 1px var(--ks-sjaj-ivice), 0 18px 44px var(--ks-zastor);
 }
-.ks-army-detail .army-head-title { gap: 2px; }
-.ks-army-detail .army-name-heading { font-size: clamp(1.4rem, 2.2vw, 1.9rem); }
-.ks-army-detail .army-name-heading .ui-button { min-height: 28px; padding: 2px 6px; }
-.ks-army-detail .ks-army-facts { font-size: 0.85rem; }
-.ks-army-facts summary { width: fit-content; color: var(--ks-tih); cursor: pointer; }
-.ks-army-facts .army-head-facts { padding-top: 4px; }
-.ks-army-detail .army-head-facts { gap: 4px 24px; }
-.ks-army-detail .dossier-tabs { position: static; flex: none; padding: 2px 4px; background: var(--ks-udubljeno); }
-.ks-army-detail .dossier-tabs .ui-tabs { min-width: max-content; margin: 0; }
+.ks-army-facts .army-head-facts dt { font: 14px/1.3 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
 .ks-army-panel { flex: 1; min-width: 0; min-height: 0; overflow: auto; scrollbar-color: var(--ks-ivica) transparent; }
 .ks-army-panel-structure, .ks-army-panel-weapons { display: flex; flex-direction: column; gap: 8px; }
 .ks-army-node-bar {
@@ -125,22 +118,3 @@
 }
 .ks-army-detail :is(.army-selected-panel, .armyv3-detail-card) { overflow: auto; align-content: start; }
 .ks-army-detail :is(.armyv3-node, .armyv3-chart-scroll) { border-radius: var(--ks-oblina); }
-@media (max-height: 720px) {
-  .ks-army-screen { padding: 6px 10px 10px; }
-  .ks-army-detail-page, .ks-army-detail { gap: 6px; }
-  .ks-army-detail .army-head { gap: 4px; padding-block: 5px; }
-  .ks-army-detail .army-head-title { gap: 1px; }
-  .ks-army-detail .army-head-identity { gap: 4px 8px; }
-}
-@container ks-screen (max-width: 720px) {
-  .ks-army-registry-work { grid-template: minmax(16rem, 1fr) minmax(12rem, auto) / minmax(0, 1fr); overflow: auto; }
-  .ks-army-detail .army-structure-view, .ks-army-detail .army-weapons-view {
-    grid-template: minmax(18rem, 1fr) minmax(15rem, auto) / minmax(0, 1fr);
-    min-height: max-content;
-  }
-  .ks-army-detail .army-structure-view.is-wide { grid-template-rows: minmax(18rem, 1fr); }
-}
-@media (max-height: 650px) {
-  .ks-army-panel-structure .ks-army-node-bar { position: sticky; top: 0; z-index: 2; }
-  .ks-army-panel-structure .army-structure-view { flex: none; height: 17rem; }
-}
