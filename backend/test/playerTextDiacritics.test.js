@@ -61,7 +61,8 @@ test('ispravljeni fajlovi nemaju stari tekst bez dijakritika ni ekavicu', () => 
   const stale = /Od cega|Na sta drzava|Prosli potez|prosli potez|Potroseno|potroseno|Raspolozivo|Sta bih uradio|Nista - stanje|cim UN|rodjene|iskljucena|Placanja UN|odrzavanje univerziteta|Nesacuvane|Ne ulaze gde|\.replace\('Budzet'/;
   for (const path of [
     'components/state/StateLedgerView.jsx', 'components/state/economy/StateLastTurnSpendCard.jsx', 'components/state/economy/StateLastTurnSpendDetail.jsx',
-    'components/army/general/GeneralOptionCard.jsx', 'components/government/mandate/MandateOptionDetails.jsx',
+    'components/army/general/GeneralOptionDetail.jsx', 'components/army/general/GeneralOptionList.jsx', 'components/government/mandate/MandateOptionDetails.jsx',
+    '../../shared/military/generalOptions.js', '../../shared/military/generalStyles.js', 'utils/armyGeneralUi.js',
     'components/state/armyBudget/ArmyBudgetCard.jsx', 'components/state/armyBudget/ArmyBudgetsPanel.jsx', 'components/UnComplianceTab.jsx',
     'components/state/StateUnPaymentsCard.jsx', 'utils/ministryDirectiveText.js', 'utils/ministryDirectiveUi.js', 'utils/stateBudgetPotsUi.js',
     'utils/armyBudgetOwnerUi.js', 'utils/stateBudgetSpendUi.js', 'utils/marketScreenUi.js'

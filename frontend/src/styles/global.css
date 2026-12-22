@@ -41,7 +41,6 @@
 @import './simulation-state-transfers.css';
 @import './simulation-armies.css';
 @import './simulation-army-tree.css';
-@import './army-page-banner.css';
 @import './simulation-army-readiness.css';
 @import './simulation-army-orgchart.css';
 @import './simulation-army-drag-drop.css';
@@ -156,7 +155,6 @@
 @import './chronicle-stories.css';
 @import './chronicle-resolution.css';
 @import './chronicle-sections.css';
-@import './army-general.css';
 @import './state-sections.css';
 @import './army-review.css';
 /* Komandni sto ide posljednji: pravila važe samo unutar data-ui-style='komanda' (REQ-SW-1284). */
@@ -184,6 +182,8 @@
 @import './ks-army-dossier.css';
 @import './ks-army-overview.css';
 @import './ks-army-formations.css';
+@import './ks-army-tree.css';
+@import './ks-army-tabs.css';
 @import './ks-wars.css';
 @import './ks-market.css';
 @import './ks-market-request.css';

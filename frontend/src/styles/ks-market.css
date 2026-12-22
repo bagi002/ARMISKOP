@@ -98,10 +98,3 @@ tr.is-selected .ks-market-stat .bar-fill { fill: var(--ks-tekst); }
   align-items: start;
 }
 .ks-market-tender-work > :only-child { grid-column: 1 / -1; }
-
-.ks-army-contracts { padding: 8px; }
-.ks-army-contract-schedule summary { color: var(--ks-tih); cursor: pointer; }
-.ks-army-contract-schedule > * + * { margin-top: 8px; }
-.ks-army-contract-work { display: grid; grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1fr); align-items: start; gap: 10px; }
-.ks-army-contract-work > :only-child { grid-column: 1 / -1; }
-.ks-army-contracts .army-procurement-detail { padding: 8px; }
