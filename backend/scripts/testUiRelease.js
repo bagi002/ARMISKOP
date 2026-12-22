@@ -32,6 +32,8 @@ const suites = [
   'mapDeskWorkflow',
   'mapCanvasPointer',
   'armyRegistryDesk',
+  'armyFormationsUi863',
+  'armyFormationsDesk863',
   'warDeskWorkflow',
   'marketDeskWorkflow',
   'worldDirectoryDesk',

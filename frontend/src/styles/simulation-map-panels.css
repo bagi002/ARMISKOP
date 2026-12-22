@@ -51,6 +51,13 @@
 .map-context-menu { position: absolute; margin: 0; padding: 0.3rem; list-style: none; border: 1px solid var(--ui-line-strong); background: var(--ui-surface-raised); z-index: 6; }
 .map-context-menu button { width: 100%; text-align: left; border: 0; }
 
+/* Sastav izbora sa mape (REQ-SW-1363). */
+.map-unit-organization { padding-top: 0.4rem; border-top: 1px solid var(--ui-line); }
+.map-unit-organization summary { font-weight: 600; cursor: pointer; }
+.map-unit-organization[open] summary { margin-bottom: 0.4rem; }
+.map-unit-organization select { width: 100%; min-height: 2rem; padding: 0.2rem 0.5rem; }
+.map-unit-organization p { margin: 0.35rem 0 0; }
+
 /* Slanje jedinice savezniku (REQ-SW-936) i spisak na stranici vojske (REQ-SW-937). */
 .map-unit-deployment { display: flex; flex-direction: column; gap: 0.4rem; padding-top: 0.5rem; border-top: 1px solid var(--ui-line); }
 .map-unit-deployment p { margin: 0; font-size: 0.8rem; }

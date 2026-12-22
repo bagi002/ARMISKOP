@@ -114,14 +114,14 @@ function resortSimulationArmyByElite(simulationId, armyId) {
   return runElitePull(simulationId, armyId, null);
 }
 
-async function setSimulationArmyGroupEliteLevel(simulationId, armyId, groupId, eliteLevel) {
+async function setSimulationArmyGroupEliteLevel(simulationId, armyId, groupId, eliteLevel, { present = true } = {}) {
   await ensureSimulationExists(simulationId);
   await ensureArmyInSimulation(simulationId, armyId);
   const groupRow = await ensureArmyGroupInSimulation(simulationId, armyId, groupId);
   if (groupRow.group_type !== 'unit' || Number(groupRow.is_default) === 1) throw new Error('Elitnost se postavlja samo jedinici van Rezerve.');
   if (!isEliteLevel(eliteLevel)) throw new Error('Elitnost mora biti nivo od 1 do 4.');
   await run('UPDATE simulation_army_groups SET elite_level = ? WHERE id = ?;', [Number(eliteLevel), Number(groupId)]);
-  return findSimulationArmyStructureById(simulationId, armyId);
+  return present ? findSimulationArmyStructureById(simulationId, armyId) : null;
 }
 
 export { pullFromLessEliteUnits, pullSimulationArmyGroupFromLessElite, resortSimulationArmyByElite, setSimulationArmyGroupEliteLevel };

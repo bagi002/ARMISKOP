@@ -176,6 +176,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,
   a „Formacija, popuna i ljudstvo“ otvara radnje izabranog čvora. Poeni pušaka (ispod 1 po komadu) i male
   karakteristike ostaju sa decimalama, pa puška ne izgleda kao da vrijedi nula poena (REQ-SW-1328).
+- **Formacije vojske** (REQ-SW-1360 do REQ-SW-1363): Vojska → Raspored otvara spisak svih jedinica po brigadama i
+  divizijama, kartu i radnje za izbor. Klik bira, Ctrl dodaje, Shift bira niz, a prevlačenje na formaciju premješta.
+  Izabrane jedinice jednim klikom prelaze u drugu ili novu formaciju, popunjavaju se iz Rezerve, dobijaju elitnost,
+  automatsku popunu i naređenja, ili se okupljaju u gradovima oko sredine izbora. „Prostorna provjera“ predlaže koje
+  jedinice da pređu u bližu formaciju. Dijagram je u prikazu Šema. Na glavnoj mapi isto radi „Promijeni sastav“.
 - **Vojske u varijanti Štab** (REQ-SW-957): spisak „Moje vojske“ / „Sve vojske“ sa filterom Moje/Sve i brojem,
   tabelom kao glavnim panelom i stanjima učitavanja, greške (Pokušaj ponovo) i praznog spiska. Detalj ima putanju
   „Moje vojske › ime“, „Nazad na mapu“ kada se došlo sa mape i „Naruči naoružanje“. Na kartici Raspored je desno

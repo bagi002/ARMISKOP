@@ -1,0 +1,151 @@
+/* Površina „Formacije“ (REQ-SW-1361): lijevo spisak jedinica, desno karta i radnje za izbor. Pomjeraju se samo spisak i ploča izbora. */
+.ks-formations {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 850px) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+.ks-formations .ks-panel {
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
+  box-shadow: var(--ks-dubina-plocha);
+}
+.ks-formation-tools { flex-wrap: nowrap; justify-content: flex-start; }
+.ks-formation-tools:has(> p) { flex-wrap: wrap; }
+.ks-formation-tools input[type='search'] { flex: 1; min-width: 9rem; min-height: 32px; padding: 3px 8px; }
+.ks-army-node-bar .ui-tabs { flex: none; margin: 0; }
+.ks-army-node-bar .ui-tab { min-height: 32px; padding: 3px 9px; font-size: 15px; white-space: nowrap; }
+.ks-army-node-bar .ui-tab .ui-chip { margin-left: 5px; padding: 0 5px; font-size: 13px; }
+.ks-formation-tools > .ui-button { flex: none; }
+
+.ks-formation-board { display: flex; flex-direction: column; padding: 8px; }
+.ks-formation-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+  scrollbar-color: var(--ks-ivica) transparent;
+}
+.ks-formation-empty { padding: 18px; color: var(--ks-tih); }
+.ks-formation-foot { display: flex; align-items: center; gap: 4px; padding-top: 6px; }
+.ks-formation-foot > span { flex: 1; font-size: 14px; }
+
+.ks-formation-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ks-formation-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 5px 6px;
+  background: var(--ks-plocha);
+  color: var(--ks-tih);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: right;
+  text-transform: none;
+  white-space: nowrap;
+}
+.ks-formation-table thead th:nth-child(2), .ks-formation-table .is-city { text-align: left; }
+.ks-formation-table tbody tr { border-top: 1px solid var(--ks-linija); cursor: pointer; }
+.ks-formation-table tbody tr:hover { background: var(--ks-plocha); }
+.ks-formation-table tbody :is(th, td) { height: 30px; padding: 0 6px; font-weight: 400; text-align: right; vertical-align: middle; white-space: nowrap; }
+.ks-formation-table tbody th { width: 100%; max-width: 0; text-align: left; }
+.ks-formation-table .is-check { width: 26px; padding: 0 0 0 8px; text-align: center; }
+.ks-formation-table .is-check input { display: block; width: 16px; height: 16px; min-height: 0; margin: 0; cursor: pointer; accent-color: var(--ks-akcija); }
+.ks-formation-table .is-city { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
+.ks-formation-table .is-branch { background: var(--ks-okvir); }
+.ks-formation-table :is(.is-branch, .is-formation) .ks-formation-pick { font-weight: 700; }
+.ks-formation-table .is-branch .ks-formation-pick { font: 700 19px/1 var(--ks-naslovi); }
+.ks-formation-table tbody tr.is-within { background: color-mix(in srgb, var(--ks-akcija) 10%, var(--ks-udubljeno)); }
+.ks-formation-table tbody tr.is-selected { background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha-vrh)); box-shadow: inset 3px 0 var(--ks-akcija); }
+.ks-formation-table tbody tr.is-drop { outline: 2px dashed var(--ks-akcija-jaca); outline-offset: -2px; }
+.ks-formation-table tbody tr.is-dragging { opacity: 0.55; }
+.ks-formation-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ks-formation-name.depth-1 { padding-left: 14px; }
+.ks-formation-name.depth-2 { padding-left: 32px; }
+.ks-formation-name.depth-3 { padding-left: 50px; }
+.ks-formation-name.depth-4 { padding-left: 68px; }
+.ks-formation-name > :is(svg, .ui-muted, .ks-formation-tag) { flex: none; }
+.ks-formation-name .ui-muted { font-size: 14px; }
+.ks-formation-toggle { flex: none; width: 20px; height: 24px; padding: 0; border: 0; background: none; color: var(--ks-tih); font-size: 14px; cursor: pointer; }
+.ks-formation-toggle:hover { color: var(--ks-tekst); }
+.ks-formation-pick { min-width: 0; padding: 2px 0; overflow: hidden; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-overflow: ellipsis; cursor: pointer; }
+.ks-formation-tag { padding: 0 5px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); color: var(--ks-tih); font-size: 13px; }
+.ks-formation-tag.is-battle { border-color: var(--ks-los); background: var(--ks-udubljeno); color: var(--ks-los); }
+.ks-formation-fill { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.ks-formation-fill .ui-fill-bar { width: 52px; min-width: 52px; }
+.ks-formation-fill > span:last-child { min-width: 2.7em; }
+.ks-formations .is-short { color: var(--ks-los); }
+.ks-formations :is(.is-far, .is-warn) { color: var(--ks-paznja); }
+.ks-formation-table .is-selected .is-short { padding: 0 4px; background: var(--ks-udubljeno); }
+
+.ks-formations-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 10px; }
+.ks-formation-map { position: relative; display: flex; flex: 1; flex-direction: column; padding: 4px; }
+.ks-formation-map-frame { flex: 1; height: auto; min-height: 0; border: 0; border-radius: 0; }
+.ks-formation-map .map-unit-depth small { font-size: 13px; }
+.ks-formation-map-cities { position: absolute; right: 12px; bottom: 12px; z-index: 2; }
+.ks-formation-map-cities[aria-pressed='true'] { box-shadow: inset 0 -2px var(--ks-akcija); }
+.ks-formation-map > .ui-empty { margin: auto; }
+
+/* Ploča izbora i prostorna provjera uz spisak formacija (REQ-SW-1361, REQ-SW-1362). */
+.ks-formation-selection { display: flex; flex: none; flex-direction: column; gap: 6px; height: 426px; padding: 8px 12px 10px; overflow: auto; scrollbar-width: thin; }
+.ks-formation-selection header { display: flex; align-items: center; gap: 6px 16px; }
+.ks-formation-selection h2 { min-width: 0; margin: 0; overflow: hidden; font: 700 26px/1.1 var(--ks-naslovi); text-overflow: ellipsis; white-space: nowrap; }
+.ks-formation-selection header > .ui-button { flex: none; margin-left: auto; }
+.ks-formation-selection header dl { display: flex; flex: none; gap: 14px; margin: 0; }
+.ks-formation-selection header dl > div { display: flex; align-items: baseline; gap: 5px; }
+.ks-formation-selection header dt { color: var(--ks-tih); font-size: 14px; }
+.ks-formation-selection header dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ks-formation-selection p { margin: 0; }
+.ks-formation-selection .army-node-actions { gap: 4px; }
+.ks-formations .ks-formation-selection .army-node-actions .ui-button { min-height: 28px; line-height: 1.3; padding: 2px 8px; font-size: 15px; }
+.ks-formation-columns { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.06fr) minmax(0, 0.94fr); gap: 14px; min-height: 0; }
+.ks-formation-columns.is-regroup { flex: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ks-formation-columns.is-overview { flex: 1; grid-template-columns: minmax(0, 1fr); }
+.ks-formation-columns > section { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ks-formation-columns h3 { margin: 0; color: var(--ks-tih); font: 600 20px/1.1 var(--ks-naslovi); }
+
+.ks-formation-targets, .ks-formation-moves { margin: 0; padding: 0; overflow: auto; background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); list-style: none; scrollbar-width: thin; }
+.ks-formation-targets { flex: 1; min-height: 150px; max-height: 190px; }
+.ks-formation-targets li { font-size: 15px; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 1px 4px 1px 8px; }
+.ks-formation-targets li + li, .ks-formation-moves li + li { border-top: 1px solid var(--ks-linija); }
+.ks-formation-targets li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-formation-targets small, .ks-formation-gather small { color: var(--ks-tih); font-size: 14px; font-variant-numeric: tabular-nums; }
+.ks-formation-targets .is-blocked > span { color: var(--ks-tih); }
+.ks-formation-selection .ks-formation-columns .ui-button.size-small { min-height: 28px; padding: 1px 9px; font-size: 15px; line-height: 1.3; }
+.ks-formation-create { display: flex; gap: 6px; }
+.ks-formation-create :is(input, select) { flex: 1; min-width: 0; min-height: 30px; padding: 2px 8px; font-size: 15px; }
+.ks-formation-create .ui-button { flex: none; }
+.ks-formation-check { display: flex; align-items: center; gap: 7px; font-size: 15px; cursor: pointer; }
+.ks-formation-check input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--ks-akcija); }
+.ks-formation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; }
+.ks-formation-actions label { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 400; }
+.ks-formation-actions select { width: auto; min-height: 28px; padding: 1px 6px; font-size: 15px; }
+.ks-formation-orders { display: block; color: var(--ks-tih); font-size: 14px; }
+.ks-formation-gather { display: flex; align-items: center; gap: 8px; }
+.ks-formation-gather .ui-button { flex: none; }
+.ks-formation-selection .map-unit-orders button { min-height: 28px; padding: 2px 8px; font-size: 14px; }
+
+.ks-formation-supply { width: 100%; border-collapse: collapse; background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); font-size: 15px; font-variant-numeric: tabular-nums; }
+.ks-formation-supply :is(th, td) { padding: 1px 8px; text-align: right; }
+.ks-formation-supply th:first-child { text-align: left; }
+.ks-formation-supply tbody th { font-weight: 400; }
+.ks-formation-supply thead th { background: var(--ks-plocha); color: var(--ks-tih); font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.ks-formation-regroup .ks-formation-supply :is(th, td) { height: 30px; white-space: nowrap; }
+.ks-formation-supply tbody tr { border-top: 1px solid var(--ks-linija); }
+
+.ks-formation-regroup header p { margin-left: auto; font-size: 14px; }
+.ks-formation-regroup .ui-tabs { margin: 0; }
+.ks-formation-moves { flex: 0 1 auto; min-height: 0; }
+.ks-formation-regroup section > .ui-button { flex: none; align-self: flex-start; }
+.ks-formation-regroup section > small { font-size: 14px; }
+.ks-formation-spread { min-height: 0; overflow: auto; scrollbar-width: thin; }
+.ks-formation-spread .ks-formation-pick:hover { text-decoration: underline; }
+.ks-formation-moves li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 5px 8px; font-size: 15px; }
+.ks-formation-moves li > span { grid-column: 1; padding-left: 23px; color: var(--ks-tih); }
+.ks-formation-moves li > .ui-button { grid-column: 2; grid-row: 1 / span 3; align-self: center; }

@@ -45,6 +45,9 @@ function SimulationArmyDetailsView(props) {
     if ('node' in extra) {
       if (extra.node === ARMY_ROOT_NODE_ID) next.delete('node'); else next.set('node', String(extra.node));
     }
+    if (extra.layout) {
+      if (extra.layout === 'chart') next.set('layout', 'chart'); else next.delete('layout');
+    }
     if (desk && extra.formation) next.set('formation', '1');
     else if (desk && (key !== view || 'node' in extra)) next.delete('formation');
     setSearchParams(next, { replace: true });
@@ -111,7 +114,8 @@ function SimulationArmyDetailsView(props) {
               onRefillNode={props.onRefillNode} />
           ) : null}
           {view === 'structure' ? (
-            <ArmyStructureView desk={desk} missingNode={missingNode} commandCenter={commandCenter} incomingByNode={incomingByNode} isSaving={isSaving} nodeActions={nodeActions}
+            <ArmyStructureView desk={desk} army={army} layout={desk && searchParams.get('layout') !== 'chart' ? 'formations' : 'chart'} onLayoutChange={(layout) => openView('structure', { layout })}
+              onGroupBatch={props.onGroupBatch} onOpenProcurement={() => openView('procurement')} missingNode={missingNode} commandCenter={commandCenter} incomingByNode={incomingByNode} isSaving={isSaving} nodeActions={nodeActions}
               onMoveGroup={props.onMoveGroup} onOpenWeapons={(extra = {}) => openView('weapons', extra)} />
           ) : null}
           {view === 'weapons' ? (

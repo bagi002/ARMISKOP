@@ -8,12 +8,12 @@ import MapZoomControls from './MapZoomControls';
 
 const UNIT_DEPTH_STORAGE_KEY = 'armiskop.map.unitDepth';
 
-function readStoredUnitDepth() {
+function readStoredUnitDepth(storageKey, fallback) {
   try {
-    const stored = window.localStorage.getItem(UNIT_DEPTH_STORAGE_KEY);
-    return stored === null ? normalizeUnitDepth(undefined) : normalizeUnitDepth(stored);
+    const stored = window.localStorage.getItem(storageKey);
+    return stored === null ? normalizeUnitDepth(fallback) : normalizeUnitDepth(stored);
   } catch (_error) {
-    return normalizeUnitDepth(undefined);
+    return normalizeUnitDepth(fallback);
   }
 }
 
@@ -34,16 +34,18 @@ function describeHover(hover) {
 
 // Okvir Canvas mape (REQ-SW-335, REQ-SW-341): platno, zum, nivo detalja i oblacic pri prelazu misem.
 // tool, overlay i minLayerRatio koristi editor detalja mape (REQ-SW-344); hint je kratko uputstvo.
+// unitDepthKey i defaultUnitDepth: karta vojske pamti svoj nivo jedinica odvojeno od glavne mape (REQ-SW-1361).
 // Jedinice (REQ-SW-351): selectedUnitIds, onBoxSelect, onContextMenu, focus; children su plutajuci paneli.
 function CanvasMapFrame({
   scene, fitKey, highlightKey = null, showCities = true, showDecor = true, showCityBorders = false, onSelect = null, onHoverChange = null, className = '', ariaLabel,
   tool = null, overlay = null, minLayerRatio = 0, hint = null, selectedUnitIds = null, onBoxSelect = null,
-  onContextMenu = null, focus = null, initialCamera = null, onCameraChange = null, airRangePoints = null, pickOptions = null, zone = null, children = null
+  onContextMenu = null, focus = null, initialCamera = null, onCameraChange = null, airRangePoints = null, pickOptions = null, zone = null,
+  unitDepthKey = UNIT_DEPTH_STORAGE_KEY, defaultUnitDepth, children = null
 }) {
-  const [unitDepth, setUnitDepth] = useState(readStoredUnitDepth);
+  const [unitDepth, setUnitDepth] = useState(() => readStoredUnitDepth(unitDepthKey, defaultUnitDepth));
   const changeUnitDepth = (value) => {
     setUnitDepth(value);
-    try { window.localStorage.setItem(UNIT_DEPTH_STORAGE_KEY, String(value)); } catch (_error) { /* izbor vazi do osvjezavanja */ }
+    try { window.localStorage.setItem(unitDepthKey, String(value)); } catch (_error) { /* izbor vazi do osvjezavanja */ }
   };
   const map = useCanvasMap(scene, {
     fitKey, highlightKey, showCities, showDecor, showCityBorders, onSelect, onHoverChange, tool, overlay, minLayerRatio, selectedUnitIds, onBoxSelect, onContextMenu, focus,
