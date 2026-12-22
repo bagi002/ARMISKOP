@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import { DeskContextProvider } from '../../context/DeskContextSlot';
 import { UiStyleProvider } from '../../context/UiStyleContext';
 import useUiModule from '../../hooks/useUiModule';
 import { useDeskShell } from '../../hooks/useShellStyle';
@@ -64,6 +65,7 @@ function GameShell({ simulationId, children, overlay }) {
   const [isRailOpen, setRailOpen] = useState(false);
   const [isCollapsed, setCollapsed] = useState(readCollapsed);
   const publishedDesk = useDeskShell();
+  const [contextSlot, setContextSlot] = useState(null);
   const stateDesk = useUiModule('state');
   const unDesk = useUiModule('un');
   const loadedId = simulation?.id;
@@ -154,6 +156,7 @@ function GameShell({ simulationId, children, overlay }) {
           deskDestinations={deskDestinations}
           deskNote={deskNote}
           deskDestinationKey={deskDestinationKey}
+          contextRef={setContextSlot}
         />
         <div className="gs-body">
           {/* Komandni sto ima meni u gornjoj traci; sva odredišta lijevog menija su u DeskNav (REQ-SW-1285). */}
@@ -169,7 +172,9 @@ function GameShell({ simulationId, children, overlay }) {
           />}
           {isRailOpen && !desk ? <button type="button" className="gs-rail-scrim" aria-label="Zatvori komandni meni" onClick={() => setRailOpen(false)} /> : null}
           <main id="gs-content" className="gs-content" tabIndex={-1} key={contentKey} data-tour={TOUR.content}>
-            <UiStyleProvider value={publishedDesk ? 'komanda' : null}>{children}</UiStyleProvider>
+            <DeskContextProvider value={contextSlot}>
+              <UiStyleProvider value={publishedDesk ? 'komanda' : null}>{children}</UiStyleProvider>
+            </DeskContextProvider>
           </main>
         </div>
         {overlay}

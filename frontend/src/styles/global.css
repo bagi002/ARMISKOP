@@ -99,7 +99,6 @@
 @import './simulation-battle-round-adjust.css';
 @import './simulation-battle-strength.css';
 @import './simulation-battle-round-strength.css';
-@import './simulation-battle-wizard.css';
 @import './simulation-contact-battle.css';
 @import './simulation-diplomacy.css';
 @import './relations-overview.css';
@@ -168,7 +167,9 @@
 @import './ks-shell.css';
 @import './ks-destinations.css';
 @import './ks-pause.css';
+@import './ks-bar.css';
 @import './ks-registry.css';
+@import './ks-cards.css';
 @import './ks-dossier.css';
 @import './ks-state-page.css';
 @import './ks-state-work.css';
@@ -197,4 +198,3 @@
 @import './ks-world-relations-map.css';
 @import './ks-headquarters.css';
 @import './ks-headquarters-preview.css';
-@import './ks-fullscreen.css';

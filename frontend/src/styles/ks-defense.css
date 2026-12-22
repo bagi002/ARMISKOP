@@ -2,30 +2,8 @@
 .ks-defense {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   min-height: 0;
 }
-.ks-defense-head { flex: none; padding: 12px 15px; }
-.ks-defense-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.ks-defense-heading h3 { margin: 0; font: 700 36px/1.05 var(--ks-naslovi); }
-.ks-defense-head dl {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.15fr) minmax(0, .9fr);
-  gap: 10px;
-  margin: 10px 0 0;
-}
-.ks-defense-head dl > div {
-  padding: 7px 10px;
-  border: 1px solid var(--ks-linija);
-  border-radius: var(--ks-oblina);
-  background: var(--ks-udubljeno);
-  box-shadow: var(--ks-dubina-udubljeno);
-}
-.ks-defense-head dt, .ks-defense-spending dt { color: var(--ks-tih); }
-.ks-defense-head dd { margin: 0; font: 700 25px/1.12 var(--ks-naslovi); overflow-wrap: anywhere; }
-.ks-defense-nav { flex: none; padding: 4px; background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
-.ks-defense-nav .ui-tabs { display: flex; flex-wrap: wrap; margin: 0; }
-.ks-defense-nav .ui-tab[aria-selected='true'] { background: var(--ks-uzdignuto); color: var(--ks-tekst); }
 .ks-defense-content, .ks-defense-report-focus {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -40,7 +18,7 @@
 }
 .ks-defense-report { grid-template-columns: minmax(15rem, 27%) minmax(0, 1fr); }
 .ks-defense-work, .ks-defense-report-list, .ks-defense-report-main { padding: 13px 15px; }
-.ks-defense-work h4, .ks-defense-report h4 { margin: 0 0 8px; font: 700 27px/1.1 var(--ks-naslovi); }
+.ks-defense-work h4, .ks-defense-report h4 { margin: 0 0 8px; font: 700 29px/1.1 var(--ks-naslovi); }
 .ks-defense-work p, .ks-defense-report-pair p { margin: 5px 0 9px; }
 .ks-defense-work .ui-button + .ui-button, .ks-defense-links .ui-button + .ui-button { margin-left: 6px; }
 .ks-defense-report-list ul { margin: 0; padding: 0; list-style: none; }
@@ -56,22 +34,13 @@
   background: var(--ks-udubljeno);
   box-shadow: var(--ks-dubina-udubljeno);
 }
-.ks-defense-report-pair h5 { margin: 0; font: 700 24px/1.1 var(--ks-naslovi); }
+.ks-defense-report-pair h5 { margin: 0; font: 700 26px/1.1 var(--ks-naslovi); }
 .ks-defense-spending { display: grid; gap: 8px; margin: 8px 0 14px; }
 .ks-defense-spending > div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--ks-linija); padding-bottom: 6px; }
 .ks-defense-spending dd { margin: 0; font-weight: 700; }
 .ks-defense-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
 
-@media (max-height: 690px) {
-  .ks-defense { gap: 6px; }
-  .ks-defense-head { padding: 7px 10px; }
-  .ks-defense-heading h3 { font-size: 30px; }
-  .ks-defense-head dl { margin-top: 6px; }
-}
-@container ks-screen (max-width: 780px) {
-  .ks-defense-overview, .ks-defense-report { grid-template: auto auto / minmax(0, 1fr); overflow: auto; }
-  .ks-defense-report-pair { grid-template-columns: minmax(0, 1fr); }
-}
+
 
 /* Odbrana → Budžeti vojski i Izvan države (REQ-SW-1325, #798). Raspored je isti kao Raspodjela u Ekonomiji. */
 .ks-defense-budgets { min-height: 0; }
@@ -80,7 +49,7 @@
 .ks-defense-budget-balance {
   display: block;
   margin: 4px 0 2px;
-  font: 700 30px/1.1 var(--ks-naslovi);
+  font: 700 32px/1.1 var(--ks-naslovi);
   font-variant-numeric: tabular-nums;
 }
 .ks-defense-budget-rules { margin-top: 12px; color: var(--ks-tih); }
@@ -94,14 +63,5 @@
   align-content: start;
   gap: 12px;
 }
-.ks-defense-abroad .dash-card {
-  padding: 11px 13px;
-  border: 1px solid var(--ks-linija);
-  border-radius: var(--ks-oblina);
-  background: var(--ks-udubljeno);
-  box-shadow: var(--ks-dubina-udubljeno);
-}
-.ks-defense-abroad .dash-card-head h2 { color: var(--ks-tekst); font: 700 25px/1.1 var(--ks-naslovi); text-transform: none; letter-spacing: 0; }
-.ks-defense-abroad .dash-card-meta { color: var(--ks-tih); font-size: 14px; font-family: inherit; text-transform: none; letter-spacing: 0; }
-.ks-defense-abroad :is(.ui-muted, .so-note) { color: var(--ks-tih); font-size: 15px; }
+.ks-defense-abroad :is(.ui-muted, .so-note) { color: var(--ks-tih); font-size: 16px; }
 .ks-defense-abroad .so-note.is-error { color: var(--ks-los); }

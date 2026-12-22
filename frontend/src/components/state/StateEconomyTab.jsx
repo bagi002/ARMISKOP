@@ -5,12 +5,15 @@ import useBudgetDraftExit from '../../hooks/useBudgetDraftExit';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { economyViewSearch, resolveEconomyView, resolveEconomyViews, resolveLedgerKind } from '../../utils/stateEconomyViewUi';
 import { buildEconomyKpis, resolveShortage } from '../../utils/stateMoneyFlowUi';
+import { resolveDeskSettlement } from '../../utils/stateSettlementDeskUi';
 import { gameTabIds } from '../../utils/uiKit';
+import { ModuleBar } from '../komanda';
 import { ConfirmDialog, ErrorState, GameButton, GameTabPanels, GameTabs, LoadingState } from '../ui';
 import StateTaskOverview from './StateTaskOverview';
 import StateLastTurnSpendCard from './economy/StateLastTurnSpendCard';
 import StateBudgetDesk from './economy/StateBudgetDesk';
 import StateSettlementDesk from './economy/StateSettlementDesk';
+import { StateSettlementStrip } from './economy/StateSettlementSheet';
 import StateLedgerDesk from './economy/StateLedgerDesk';
 import StateEconomyReport from './StateEconomyReport';
 import ConfederationEconomyDesk from './ConfederationEconomyDesk';
@@ -31,10 +34,7 @@ function StateEconomyTab({ simulationId, stateId, finances, state, simulation, d
     && !multiplayer.ownsState?.(Number(stateId))
     && multiplayer.isMemberOfConfederation?.(Number(stateId))
   );
-  const viewOptions = useMemo(
-    () => ({ memberReadOnly, desk }),
-    [memberReadOnly, desk]
-  );
+  const viewOptions = useMemo(() => ({ memberReadOnly, desk }), [memberReadOnly, desk]);
   const views = useMemo(() => resolveEconomyViews(isConfederation, viewOptions), [isConfederation, viewOptions]);
   const ledgerParam = searchParams.get('ledger');
   const view = resolveEconomyView(searchParams.get('view'), isConfederation, { ...viewOptions, ledgerParam });
@@ -115,29 +115,27 @@ function StateEconomyTab({ simulationId, stateId, finances, state, simulation, d
   if (desk) {
     const returnToLedger = searchParams.get('ledgerReturn') === '1' && view !== 'ledger'
       ? () => openLedger(ledgerKind) : null;
+    const settlement = resolveDeskSettlement(record, state?.budget);
     let panel = pending;
-    let full = false;
+    let full = true;
     if (view === 'flow') {
-      full = true;
-      panel = <StateSettlementDesk finances={finances} state={state} simulation={simulation} views={views}
+      panel = <StateSettlementDesk record={record} settlement={settlement} views={views}
         onOpenView={openDeskView} onOpenLedger={openLedger} />;
     } else if (record && view === 'budgets') {
-      full = true;
       panel = <StateBudgetDesk budgets={record.budgets} draft={draft} simulationId={simulationId} stateId={stateId}
         isConfederation={isConfederation} canEdit={canEditBudgets} onChanged={budgetsChanged}
         onSettlement={() => openDeskView('flow')} onReturnToLedger={returnToLedger} refreshError={error} onRetry={reload} />;
     } else if (record && view === 'ledger') {
-      full = true;
       panel = <StateLedgerDesk record={record} kind={ledgerKind} views={views}
         selection={{ period: searchParams.get('period'), entry: searchParams.get('entry') }}
         updateSelection={editLedger} onOpenRelated={openRelated} needsFocus={isLedgerRequested} onFocused={clearLedgerRequest} refreshError={error} onRetry={reload} />;
     } else if (record && view === 'confederation') {
-      full = true;
       panel = <ConfederationEconomyDesk key={`${simulationId}/${stateId}`} simulationId={simulationId}
         stateId={stateId} record={record} onChanged={reload} refreshError={error}
         isLoading={finances.isLoading} onReturnToLedger={returnToLedger} />;
-    } else if (record) {
-      panel = (
+    } else {
+      full = false;
+      if (record) panel = (
         <>
           {returnToLedger ? <GameButton size="small" onClick={returnToLedger}>Nazad na stavku u Knjizi</GameButton> : null}
           {error ? <ErrorState compact title="Prikazani su posljednji dostupni podaci"
@@ -148,7 +146,10 @@ function StateEconomyTab({ simulationId, stateId, finances, state, simulation, d
     }
     return (
       <div className="ks-economy">
-        <div className="ks-economy-nav">{navigation}</div>
+        <ModuleBar className="ks-economy-bar" tabs={navigation}>
+          <StateSettlementStrip settlement={settlement} simulation={record?.simulation ?? simulation}
+            stale={Boolean(record && (finances.isLoading || error))} isLoading={finances.isLoading} error={error} onRetry={reload} />
+        </ModuleBar>
         <GameTabPanels tabs={tabs} groupId={groupId} activeKey={view} className={full ? 'ks-economy-active' : 'ks-economy-report ks-plate ks-scroll'}>
           {panel}
         </GameTabPanels>

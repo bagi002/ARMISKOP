@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BUDGET_REQUEST_RULES_NOTE, buildNoteDrafts, buildShareDrafts, describeCompliance,
-  describeKfCutChips, describeMemberResors, describeRecommendationChanges, formatShareDelta, validateTargetDraft
+  BUDGET_REQUEST_RULES_NOTE, EQUAL_BULK_SHARES, buildNoteDrafts, buildShareDrafts, describeCompliance,
+  describeKfCutChips, describeMemberResors, describeRecommendationChanges, formatShareDelta,
+  shortBlockedLabel, summarizeBulkRecipients, validateTargetDraft
 } from '../../frontend/src/utils/confederationBudgetRequestUi.js';
 
 // Issue #351: citljiv prikaz preporuke KF (REQ-SW-878, REQ-SW-880).
@@ -43,4 +44,19 @@ test('nacrt ocekivanih procenata, smjernice i sazetak resora republike (#851)', 
   assert.equal(resors.length, 4);
   assert.match(resors[0].label, /Univerziteti:/);
   assert.match(resors[2].label, /do 2\.000/);
+});
+
+test('podjela clanica za masovno slanje istovjetne preporuke (#856)', () => {
+  const members = [
+    { stateId: 1, name: 'SR BiH', blockedReason: null },
+    { stateId: 2, name: 'SR CG', blockedReason: 'Republika je već dobila preporuku u ovom potezu.' },
+    { stateId: 3, name: 'SR Slo', blockedReason: 'Republika daje KF bar 85% prihoda, pa nema šta da preuzme.' }
+  ];
+  const summary = summarizeBulkRecipients(members);
+  assert.equal(summary.eligible.length, 1);
+  assert.equal(summary.skipped.length, 2);
+  assert.equal(shortBlockedLabel(members[0]), 'Spremna');
+  assert.equal(shortBlockedLabel(members[1]), 'Poslata ovaj potez');
+  assert.equal(shortBlockedLabel(members[2]), 'Doprinos ≥85%');
+  assert.equal(validateTargetDraft(EQUAL_BULK_SHARES).valid, true);
 });

@@ -40,7 +40,7 @@ const DESK_STEPS = Object.freeze({
     body: 'Izaberi polaznu državu na karti ili u izborniku. Boje i ocjene prikazuju njen odnos s ostalima. Važeći sporazumi su u susjednoj kartici.'
   },
   'page-un': {
-    module: 'un', selector: '.ks-un-heading',
+    module: 'un', selector: '.ks-un-page .ks-bar',
     body: 'Kartica Na glasanju pokazuje rezolucije koje čekaju glas. Usvojene odluke i završena glasanja imaju zasebne registre.'
   }
 });

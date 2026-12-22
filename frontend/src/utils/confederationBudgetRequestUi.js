@@ -96,6 +96,24 @@ function togglePot(selected, pot) {
   return REQUEST_POTS.filter((entry) => next.includes(entry));
 }
 
+// Podjela clanica na spremne i preskocene pri slanju istovjetne preporuke svima (REQ-SW-1346, Issue #856).
+function summarizeBulkRecipients(members) {
+  const list = members ?? [];
+  const eligible = list.filter((member) => !member.blockedReason);
+  const skipped = list.filter((member) => Boolean(member.blockedReason));
+  return { eligible, skipped };
+}
+
+const EQUAL_BULK_SHARES = Object.freeze({ military: 20, education: 20, industry: 20, infrastructure: 20, foreign: 20 });
+
+// Sazetak kratke oznake razloga blokade za chipove i listu clanica.
+function shortBlockedLabel(member) {
+  if (!member?.blockedReason) return 'Spremna';
+  if (/ve[cć] dobila/i.test(member.blockedReason)) return 'Poslata ovaj potez';
+  if (/85%/.test(member.blockedReason)) return 'Doprinos ≥85%';
+  return 'Blokirana';
+}
+
 // Sazetak resora koje republika trenutno vodi po pravilima KF (REQ-SW-1344).
 function describeMemberResors(member) {
   const rules = member?.rules;
@@ -136,8 +154,9 @@ function describeRecommendationChanges(rows) {
 }
 
 export {
-  BUDGET_REQUEST_RULES_NOTE, MAX_RECOMMENDATION_NOTE, POT_DISPLAY, POT_OPTIONS,
+  BUDGET_REQUEST_RULES_NOTE, EQUAL_BULK_SHARES, MAX_RECOMMENDATION_NOTE, POT_DISPLAY, POT_OPTIONS,
   buildNoteDrafts, buildPotDrafts, buildShareDrafts, describeCompliance, describeKfCutChips,
   describeMemberResors, describePots, describeRecommendationChanges, describeRequestFactors,
-  describeShares, describeStatus, formatShareDelta, memberSharesFromLatest, togglePot, validateTargetDraft
+  describeShares, describeStatus, formatShareDelta, memberSharesFromLatest, shortBlockedLabel,
+  summarizeBulkRecipients, togglePot, validateTargetDraft
 };

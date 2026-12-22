@@ -96,7 +96,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   jedan po jedan. **Odnosi** na kartici države imaju stalnu traku kartica, registar lijevo i dosije ponude desno.
   Sunarodnici, Konfederacija, Ambasade i Arhiva imaju zasebne radne prikaze (REQ-SW-1288). U Samostalnoj i običnoj
   Mrežnoj igri je glavni meni na svakoj stranici u gornjoj traci: Središte, Mapa, Država, Vojska i Svijet, a druga
-  traka nosi odredišta izabranog ulaza (REQ-SW-1292). „U kasama“ u gornjoj traci prati svaku izmjenu tokom poteza
+  traka nosi odredišta izabranog ulaza (REQ-SW-1292), a desno ime države i povratak. Ispod je najviše jedna traka modula sa karticama i
+  sažetkom, pa radni sadržaj počinje oko 150 px od vrha ekrana 1920 × 1080 (REQ-SW-1348). „U kasama“ u gornjoj traci prati svaku izmjenu tokom poteza
   (gradnja, ulaganja), a iznos i promjena do kraja poteza dolaze iz istog zapisa finansija (REQ-SW-1323). Stari prikazi se i dalje otvaraju iz tih odredišta. Posmatrač bez države dobija objašnjenje pod Državom i puni registar pod Vojskom. GM zadržava
   lijevi meni. Središte u SP-u i običnom MP-u prikazuje kadar izabrane države i vidljivo susjedstvo,
   red odluka po roku i novinski pregled posljednjeg izdanja Hronike.
@@ -2422,7 +2423,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.17.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.18.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

@@ -1,3 +1,4 @@
+import useHudHeight from '../../hooks/useHudHeight';
 import { GameButton } from '../ui';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { formatRoundedCurrency } from '../../utils/displayNumber';
@@ -63,14 +64,15 @@ function DeskTitle({ name, summary, connectionError, slot }) {
 function GameHud({
   summary, loadFailed = false, connectionError = '', stateSlot, simulationId, onAdvanced, onPause, onToggleRail, isRailOpen,
   desk = false, navProfile = 'full', ownedStates = [], activeKey = null, activeStateId = null,
-  deskEntry = null, deskDestinations = [], unDecisions = [], deskNote = '', deskDestinationKey = null
+  deskEntry = null, deskDestinations = [], unDecisions = [], deskNote = '', deskDestinationKey = null, contextRef
 }) {
   const name = summary?.name ?? (loadFailed ? 'Partija nije učitana' : 'Učitavanje…');
   const turn = <HudStat label={summary ? `Potez ${summary.turnNumber}` : 'Potez'} value={summary?.dateLabel ?? '—'} />;
   const play = desk && navProfile === 'play';
+  const headerRef = useHudHeight();
   const showDestinations = play && (deskDestinations.length > 0 || Boolean(deskNote));
   return (
-    <header className={`gs-hud${desk ? ' ks-hud' : ''}${play ? ' is-play' : ''}${showDestinations ? ' has-destinations' : ''}`} data-ui-style={desk ? 'komanda' : undefined} data-tour={TOUR.hud}>
+    <header ref={headerRef} className={`gs-hud${desk ? ' ks-hud' : ''}${play ? ' is-play' : ''}${showDestinations ? ' has-destinations' : ''}`} data-ui-style={desk ? 'komanda' : undefined} data-tour={TOUR.hud}>
       {desk ? (
         <>
           <DeskTitle name={name} summary={summary} connectionError={connectionError} slot={play ? null : stateSlot} />
@@ -106,6 +108,7 @@ function GameHud({
           destinations={deskDestinations}
           activeKey={deskDestinationKey}
           note={deskNote}
+          contextRef={contextRef}
         />
       ) : null}
     </header>

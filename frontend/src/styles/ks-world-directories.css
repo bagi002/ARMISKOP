@@ -3,7 +3,7 @@
 .ks-world-directory-screen {
   display: flex;
   flex-direction: column;
-  padding: 10px 14px 14px;
+  padding: 0 var(--ks-rub) var(--ks-rub);
 }
 .ks-world-directory-content, .ks-world-directory {
   display: flex;
@@ -11,23 +11,11 @@
   min-height: 0;
   min-width: 0;
   flex-direction: column;
-  gap: 9px;
 }
-.ks-world-directory-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  padding: 9px 12px;
-}
-.ks-world-directory-head h1 { margin: 0; font: 700 34px/1.1 var(--ks-naslovi); }
-.ks-world-directory-head p { margin: 2px 0 0; color: var(--ks-tih); }
-.ks-world-directory-actions, .ks-world-preview-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.ks-world-directory-actions .ui-tabs { margin: 0; }
+.ks-world-preview-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .ks-world-directory-work {
   display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1.55fr) minmax(16rem, 1fr);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(18rem, 27%, 31rem);
   flex: 1;
   min-height: 0;
   gap: 10px;
@@ -39,12 +27,12 @@
 .ks-world-directory.is-states .ks-world-directory-list .states-table { min-width: 0; table-layout: auto; }
 .ks-world-directory.is-states .ks-world-directory-list .ui-table th {
   padding: 5px 4px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.15;
   white-space: normal;
   overflow-wrap: break-word;
 }
-.ks-world-directory.is-states .ks-world-directory-list .ui-table td { padding: 5px 5px; font-size: 14px; }
+.ks-world-directory.is-states .ks-world-directory-list .ui-table td { padding: 5px 5px; font-size: 15px; }
 .ks-world-directory.is-states .ks-world-directory-list .ui-table :is(th, td):first-child { width: auto; min-width: 11ch; max-width: 24ch; }
 .ks-world-directory.is-states .ks-world-directory-list .ui-table-sort { gap: 2px; line-height: 1.15; }
 .ks-world-directory.is-states .ks-world-directory-list .ui-table-sort .ui-sort-mark { width: 7px; height: 10px; }
@@ -65,7 +53,7 @@
 .ks-world-directory-list .state-name-main { row-gap: 3px; }
 .ks-world-directory-register .education-filters { margin: 0; min-width: 0; }
 .ks-world-directory-register :is(.education-filters, .education-toolbar) { gap: 5px; }
-.ks-world-directory-register .education-toolbar select { max-width: 100%; }
+.ks-world-directory-register .education-toolbar select { max-width: 13.5rem; }
 .ks-world-directory-register .education-filter-status { margin: 0; }
 .ks-world-directory-extra { max-height: 37%; overflow: auto; }
 .ks-world-directory-extra summary { color: var(--ks-tih); cursor: pointer; }
@@ -73,7 +61,7 @@
 
 .ks-world-directory-preview { padding: 10px 12px; }
 .ks-world-directory-preview > * + * { margin-top: 8px; }
-.ks-world-preview-head h2 { margin: 0; font: 700 30px/1.08 var(--ks-naslovi); overflow-wrap: anywhere; }
+.ks-world-preview-head h2 { margin: 0; font: 700 32px/1.08 var(--ks-naslovi); overflow-wrap: anywhere; }
 .ks-world-preview-head p { margin: 2px 0 5px; color: var(--ks-tih); }
 .ks-world-preview-facts { display: grid; gap: 5px; margin-bottom: 0; }
 .ks-world-preview-facts > div {
@@ -94,26 +82,20 @@
 
 .ks-world-record-screen {
   overflow: auto;
-  padding: 10px 14px 14px;
+  padding: 0 var(--ks-rub) var(--ks-rub);
   scrollbar-color: var(--ks-ivica) transparent;
 }
 .ks-world-record-screen .simulation-home-layout { min-width: 0; }
 .ks-world-record-screen .city-page-navigation { z-index: 2; }
-@media (max-height: 700px) {
-  .ks-world-directory-screen, .ks-world-record-screen { padding: 6px 10px 10px; }
-  .ks-world-directory { gap: 5px; }
-  .ks-world-directory-head { padding-block: 5px; }
-}
-@container ks-screen (max-width: 740px) {
-  .ks-world-directory-work { grid-template: minmax(16rem, 1fr) auto / minmax(0, 1fr); overflow: auto; }
-}
-@media (max-height: 570px) {
-  .ks-world-directory-register :is(.education-toolbar, .education-chips) {
-    flex-wrap: nowrap;
-    overflow: auto;
-    scrollbar-width: thin;
-  }
-  .ks-world-directory-register .education-toolbar > * { flex-shrink: 0; }
-  .ks-world-directory-register .education-toolbar input[type='search'] { flex: 1 0 10rem; }
-  .ks-world-directory-register .education-toolbar select { min-width: 8rem; }
-}
+
+/* Tuđa država (REQ-SW-1348): odnos i ambasada lijevo, narod desno. */
+.ks-world-record-screen:has(> .ks-foreign-state) { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; }
+.ks-foreign-state { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ks-foreign-state .ks-bar-title h1 { display: flex; align-items: center; gap: 9px; }
+.ks-foreign-work { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 59fr) minmax(0, 41fr); flex: 1; gap: 10px; min-height: 0; }
+.ks-foreign-status { display: flex; align-items: center; margin: 0; }
+.ks-foreign-status:not(:empty) { padding: 12px 0 0; }
+.ks-foreign-state .embassy-card { padding-top: 14px; }
+.ks-foreign-state .embassy-section { padding: 12px 14px; border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+.ks-foreign-state .embassy-columns { gap: 12px; margin-top: 8px; }
+.ks-foreign-people { padding: 14px 18px; }

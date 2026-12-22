@@ -1,10 +1,10 @@
 import { useId, useState } from 'react';
 import { expectedInflow, resolvePotCoverage } from '../../../utils/stateBudgetPotsUi';
 import {
-  buildSettlementEntries, formatSettlementAmount, resolveDeskSettlement, resolveEntryDestination, resolveSettlementEntry
+  buildSettlementEntries, formatSettlementAmount, resolveEntryDestination, resolveSettlementEntry
 } from '../../../utils/stateSettlementDeskUi';
 import { GameButton } from '../../ui';
-import { StateConfirmedSettlement, StateSettlementHeading } from './StateSettlementSheet';
+import { StateConfirmedSettlement } from './StateSettlementSheet';
 
 function SettlementPot({ pot, income }) {
   const { key, label, share, balance, mandatory } = pot;
@@ -85,38 +85,32 @@ function SettlementEntryDetail({ entry, views, onOpenView, onOpenLedger }) {
   );
 }
 
-function StateSettlementDesk({ finances, state, simulation, views, onOpenView, onOpenLedger }) {
+function StateSettlementDesk({ record, settlement, views, onOpenView, onOpenLedger }) {
   const [selected, setSelected] = useState(null);
   const detailId = useId();
-  const { record, isLoading, error, reload } = finances;
-  const settlement = resolveDeskSettlement(record, state.budget);
   const entries = buildSettlementEntries(record);
   const entry = resolveSettlementEntry(entries, selected, settlement.after);
 
   return (
-    <div className="ks-economy-settlement">
-      <StateSettlementHeading settlement={settlement} simulation={record?.simulation ?? simulation}
-        stale={Boolean(record && (isLoading || error))} isLoading={isLoading} error={error} onRetry={reload} />
-      <div className="ks-economy-work">
-        <div className="ks-plate ks-scroll ks-economy-money">
-          <SettlementAllocation budgets={record?.budgets} onOpen={() => onOpenView('budgets')} />
-          <div className="ks-economy-flows">
-            <SettlementEntries title="Očekivani prilivi" entries={entries.income} available={settlement.inflow !== null}
-              selected={entry?.id} onSelect={setSelected} detailId={detailId} />
-            <SettlementEntries title="Dospjela plaćanja" entries={entries.expense} available={settlement.outflow !== null}
-              selected={entry?.id} onSelect={setSelected} detailId={detailId} />
-          </div>
+    <div className="ks-economy-work">
+      <div className="ks-plate ks-scroll ks-economy-money">
+        <SettlementAllocation budgets={record?.budgets} onOpen={() => onOpenView('budgets')} />
+        <div className="ks-economy-flows">
+          <SettlementEntries title="Očekivani prilivi" entries={entries.income} available={settlement.inflow !== null}
+            selected={entry?.id} onSelect={setSelected} detailId={detailId} />
+          <SettlementEntries title="Dospjela plaćanja" entries={entries.expense} available={settlement.outflow !== null}
+            selected={entry?.id} onSelect={setSelected} detailId={detailId} />
         </div>
-        <aside className="ks-plate ks-scroll ks-economy-side">
-          <section id={detailId}>
-            <h4>Detalj stavke</h4>
-            <div className="ks-economy-detail" aria-live="polite">
-              <SettlementEntryDetail entry={entry} views={views} onOpenView={onOpenView} onOpenLedger={onOpenLedger} />
-            </div>
-          </section>
-          <StateConfirmedSettlement record={record} onOpenLedger={onOpenLedger} />
-        </aside>
       </div>
+      <aside className="ks-plate ks-scroll ks-economy-side">
+        <section id={detailId}>
+          <h4>Detalj stavke</h4>
+          <div className="ks-economy-detail" aria-live="polite">
+            <SettlementEntryDetail entry={entry} views={views} onOpenView={onOpenView} onOpenLedger={onOpenLedger} />
+          </div>
+        </section>
+        <StateConfirmedSettlement record={record} onOpenLedger={onOpenLedger} />
+      </aside>
     </div>
   );
 }

@@ -1,0 +1,74 @@
+/* Kartice, pločice i filteri starijih pregleda u izgledu Komandnog stola (REQ-SW-1348): jedan izvor umjesto
+   prepravki po ekranima. Udubljen blok na ploči, naslov u fontu naslova, bez zaobljenih okvira i verzala. */
+.ks-screen .dash-card {
+  gap: 9px;
+  padding: 11px 13px;
+  border: 1px solid var(--ks-linija);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+}
+.ks-screen .dash-card-head { min-height: 0; }
+.ks-screen .dash-card-head h2 { color: var(--ks-tekst); font: 700 25px/1.1 var(--ks-naslovi); letter-spacing: 0; text-transform: none; }
+.ks-screen .dash-card-meta { color: var(--ks-tih); font: 15px/1.2 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+.ks-screen .dash-subhead { color: var(--ks-tih); font-size: 16px; letter-spacing: 0; text-transform: none; }
+
+.ks-screen .state-loan-tiles { display: flex; flex-wrap: wrap; gap: 8px 0; }
+.ks-screen .state-loan-tile { gap: 2px; padding: 1px 22px; border: 0; border-left: 1px solid var(--ks-linija); border-radius: 0; background: none; }
+.ks-screen .state-loan-tile:first-child { padding-left: 0; border-left: 0; }
+.ks-screen .state-loan-tile span { color: var(--ks-tih); font-size: 15px; }
+.ks-screen .state-loan-tile strong { font: 700 24px/1.1 var(--ks-naslovi); }
+
+.ks-screen .state-economy-toggle { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; border: 0; border-radius: 0; background: none; }
+.ks-screen .state-economy-toggle button {
+  min-height: 32px;
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--ks-oblina);
+  color: var(--ks-tih);
+  font-size: 15px;
+}
+.ks-screen .state-economy-toggle button:hover { background: var(--ks-plocha); color: var(--ks-tekst); }
+.ks-screen .state-economy-toggle button.active { border-color: var(--ks-crna); background: var(--ks-uzdignuto); box-shadow: inset 0 -2px var(--ks-akcija); color: var(--ks-tekst); }
+.ks-screen .state-economy-toggle button.active b { color: var(--ks-tekst); }
+
+/* Strane rata: dvije ploče u bojama strana iz zaglavlja. */
+.ks-war-command .war-detail-sides-grid { gap: 10px; }
+.ks-war-command .war-detail-side { gap: 10px; padding: 10px 12px 12px; border: 1px solid var(--ks-linija); border-top: 3px solid var(--war-side-color, var(--ks-ivica)); background: var(--ks-udubljeno); }
+.ks-war-command .war-side-tag { font: 15px/1.2 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+.ks-war-command .war-detail-side-header h3 { margin: 0; font: 700 30px/1.1 var(--ks-naslovi); }
+.ks-war-command .war-leading-flag { border-radius: var(--ks-oblina); font-size: 15px; text-transform: none; }
+.ks-war-command .war-side-participant { background: var(--ks-plocha); }
+.ks-war-command .war-side-participant :is(span, small) { font-size: 15px; }
+.ks-war-command .war-losses-table caption { padding: 2px 0 6px; font-size: 16px; }
+.ks-war-command .war-losses-table thead th:first-child { text-align: left; }
+
+/* Ratna soba: mapa fronta stoji uz odnos snaga i odluke, a tok i gubici ispod. */
+.ks-battle-work .br-grid {
+  gap: 10px;
+  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+  grid-template-areas: 'decisions band' 'rounds losses';
+  align-items: stretch;
+}
+.ks-battle-work .br-grid:has(> .br-map) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  grid-template-rows: auto auto auto;
+  grid-template-areas: 'band map' 'decisions map' 'rounds losses';
+}
+.ks-battle-work :is(.br-grid, .br-forces) > .ui-panel {
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
+  box-shadow: var(--ks-dubina-plocha);
+}
+.ks-battle-work .br-forces { gap: 10px; }
+.ks-battle-work .br-map { grid-template-rows: auto auto minmax(0, 1fr); }
+.ks-battle-work .battle-surroundings-frame { height: 100%; min-height: 420px; border-radius: var(--ks-oblina); }
+.ks-battle-work .br-duel-row { grid-template-columns: minmax(150px, 1.2fr) 52px minmax(0, 1.8fr) 52px; }
+.ks-battle-work .br-duel-label small { font-size: 14px; }
+.ks-battle-work :is(.br-force-funds dt, .br-timeline-when small, .br-timeline-body small, .br-released summary) { font: 14px/1.25 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+
+.ks-screen .state-debt-status { padding: 1px 7px; border-radius: var(--ks-oblina); font-size: 14px; }
+.ks-screen .state-loan-heading { color: var(--ks-tih); font: 600 16px/1.2 var(--ui-font-body); letter-spacing: 0; text-transform: none; }

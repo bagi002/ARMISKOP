@@ -3,6 +3,7 @@ import { toGameTabs } from '../utils/dossierUi';
 import ContractRequestModal from './procurement/ContractRequestModal';
 import MarketArchiveTab from './procurement/MarketArchiveTab';
 import MarketCommandHead from './procurement/MarketCommandHead';
+import MarketDeskBar from './procurement/MarketDeskBar';
 import MarketNegotiationsTab from './procurement/MarketNegotiationsTab';
 import MarketOffersDesk from './procurement/MarketOffersDesk';
 import MarketOffersTab from './procurement/MarketOffersTab';
@@ -39,18 +40,20 @@ function SimulationMarketView({
   const activeTab = tabs.some((tab) => tab.key === requestedTab) ? requestedTab : 'offers';
   const hasTabData = Boolean(offersData) || OWN_DATA_TABS.includes(activeTab);
   const gameTabs = toGameTabs(tabs);
+  const navigation = <GameTabs tabs={gameTabs} activeKey={activeTab} onChange={onTabChange} label={desk ? 'Kartice nabavke' : 'Kartice marketa'} groupId={TAB_GROUP} />;
+  const head = {
+    simulationId, buyers, buyerStateId, buyer: offersData?.buyer, isLoading: !offersData && market.isLoading, openNegotiations,
+    onBuyerChange, onOpenNegotiations: () => onTabChange('negotiations')
+  };
 
   return (
     <div className={desk ? 'market-command-page ks-market-page' : 'market-command-page'} data-tour="page-market">
-      <MarketCommandHead desk={desk} simulationId={simulationId} buyers={buyers} buyerStateId={buyerStateId} buyer={offersData?.buyer}
-        armyTarget={armyTarget} armyReturn={armyReturn} onArmyChange={onArmyChange}
-        isLoading={!offersData && market.isLoading} openNegotiations={openNegotiations} onBuyerChange={onBuyerChange} onOpenNegotiations={() => onTabChange('negotiations')} />
+      {desk ? <MarketDeskBar {...head} tabs={navigation} armyTarget={armyTarget} armyReturn={armyReturn} onArmyChange={onArmyChange} />
+        : <MarketCommandHead {...head} />}
       {market.error ? (
         <ErrorState compact title="Market nije osvježen" message={market.error} onRetry={market.reload} isRetrying={market.isLoading} />
       ) : null}
-      <div className="dossier-tabs">
-        <GameTabs tabs={gameTabs} activeKey={activeTab} onChange={onTabChange} label={desk ? 'Kartice nabavke' : 'Kartice marketa'} groupId={TAB_GROUP} />
-      </div>
+      {desk ? null : <div className="dossier-tabs">{navigation}</div>}
 
       {/* Svaka kartica ima svoj panel (REQ-SW-1220), pa aria-controls neaktivne kartice ne pokazuje na nepostojeći element. */}
       <GameTabPanels tabs={gameTabs} groupId={TAB_GROUP} activeKey={activeTab} className={desk ? `ks-market-panel ks-market-panel-${activeTab}` : undefined}>

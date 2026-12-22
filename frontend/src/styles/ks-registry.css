@@ -1,7 +1,7 @@
 /* Komandni sto: registar, udubljena tabela i red izbora (REQ-SW-1284). */
 .ks-registry { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); padding: 14px 20px 16px; }
 .ks-registry-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
-.ks-registry-head h2 { margin: 0; color: var(--ks-tekst); font: 700 32px/1.05 var(--ks-naslovi); letter-spacing: -0.012em; }
+.ks-registry-head h2 { margin: 0; color: var(--ks-tekst); font: 700 34px/1.05 var(--ks-naslovi); letter-spacing: -0.012em; }
 
 .ks-search {
   display: flex;
@@ -22,23 +22,20 @@
 .ks-search input::placeholder { color: var(--ks-tih); opacity: 1; }
 
 .ks-registry-filters { display: flex; align-items: center; gap: 4px; min-width: 0; margin: 10px 0 6px; }
-.ks-registry-filters > button,
-.ks-more > .gs-popover-trigger {
+.ks-registry-filters > button {
   flex: none;
   padding: 5px 10px;
   border: 0;
   border-radius: var(--ks-oblina);
   background: none;
   color: var(--ks-tih);
-  font: 16px/1.3 var(--ui-font-body);
+  font: 17px/1.3 var(--ui-font-body);
   white-space: nowrap;
   cursor: pointer;
 }
-:is(.ks-registry-filters > button, .ks-more > .gs-popover-trigger):hover { background: var(--ks-uzdignuto); color: var(--ks-tekst); }
+.ks-registry-filters > button:hover { background: var(--ks-uzdignuto); color: var(--ks-tekst); }
 .ks-registry-filters > button[aria-pressed='true'] { background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); color: var(--ks-tekst); font-weight: 700; }
 .ks-registry-filters b { color: var(--ks-tekst); font-weight: 600; }
-.ks-more { margin-left: auto; }
-.ks-sheet .ks-more { margin-left: 0; }
 
 .ks-registry-body { display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; }
 .ks-registry-body > .ui-view { grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
@@ -48,10 +45,10 @@
 /* Zaglavlje stoji na ploči, a redovi leže ispod nje; izabrani red je izdignut iznad ostalih. */
 [data-ui-style='komanda'] .ui-table-wrap { border: 0; background: none; }
 [data-ui-style='komanda'] .ks-registry .ui-table-wrap { align-self: start; max-height: 100%; padding-bottom: 2px; overflow: auto; }
-[data-ui-style='komanda'] .ui-table { color: var(--ks-tekst); font-size: 16px; }
-[data-ui-style='komanda'] .ui-table thead th { padding: 6px 7px; border-bottom: 1px solid var(--ks-crna); background: var(--ks-plocha); color: var(--ks-tih); font: 14px/1.3 var(--ui-font-body); }
+[data-ui-style='komanda'] .ui-table { color: var(--ks-tekst); font-size: 17px; }
+[data-ui-style='komanda'] .ui-table thead th { padding: 6px 7px; border-bottom: 1px solid var(--ks-crna); background: var(--ks-plocha); color: var(--ks-tih); font: 15px/1.3 var(--ui-font-body); }
 [data-ui-style='komanda'] .ui-table tbody { background: var(--ks-udubljeno); box-shadow: 0 0 0 1px var(--ks-crna), 0 1px 0 1px var(--ks-sjaj-ivice); }
-[data-ui-style='komanda'] .ui-table tbody :is(td, th) { height: 32px; padding: 3px 7px; border-bottom: 1px solid var(--ks-linija); font-family: var(--ui-font-body); line-height: 1.2; }
+[data-ui-style='komanda'] .ui-table tbody :is(td, th) { height: 34px; padding: 3px 7px; border-bottom: 1px solid var(--ks-linija); font-family: var(--ui-font-body); line-height: 1.2; }
 [data-ui-style='komanda'] .ui-table tbody tr { position: relative; background: none; }
 [data-ui-style='komanda'] .ui-table tbody tr:nth-child(even) { background: var(--ks-red-paran); }
 [data-ui-style='komanda'] .ui-table tbody tr:hover { background: var(--ks-plocha); }
@@ -74,11 +71,3 @@
 .ks-tone-quiet { color: var(--ks-tih); }
 /* Crvena nema dovoljan kontrast na uzdignutom redu, pa tu dobija udubljenu podlogu. */
 tr.is-selected .ks-tone-bad { padding: 1px 6px; border-radius: var(--ks-oblina); background: var(--ks-udubljeno); }
-
-@container ks-screen (max-width: 960px) {
-  .ks-registry { padding-inline: 12px; }
-  .ks-registry-head h2 { font-size: 28px; }
-  .ks-search { flex-basis: 190px; }
-  .ks-registry-filters { flex-wrap: wrap; gap: 0; }
-  .ks-registry-filters > button, .ks-more > .gs-popover-trigger { padding-inline: 6px; font-size: 15px; }
-}

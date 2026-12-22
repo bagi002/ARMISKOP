@@ -17512,7 +17512,7 @@
     skraćuju, a datum, broj poteza i budžet se ne skraćuju. Do 920 px komandna traka je i dalje fioka, a otvorena počinje
     ispod HUD-a. Visina HUD-a je jedan token (--gs-hud-height na korijenu), pa je koriste bočni paneli, ladica depeša,
     traka i ljepljive trake ekrana. Element koji dobije fokus ili cilj linka staje ispod HUD-a i trake sekcija
-    (scroll-padding-top), pa ga HUD ne pokriva.
+    (scroll-padding-top), pa ga HUD ne pokriva. Visinu mjeri useHudHeight (REQ-SW-1348).
 
 - id: REQ-SW-954
   name: Središte oko države igrača i odluka za potez
@@ -18576,7 +18576,7 @@
   description: >
     Issue #624. Usvojeni stil je opisan u Docs/stil/komandni-sto.md: uloge boja, slojevi, slova, dijelovi, rasporedi
     i provjera prije PR-a. Novi i preuređeni ekrani Samostalne i Mrežne igre rade se po tom dokumentu. Ekran na
-    1920 × 1080 preko cijelog ekrana i na 1366 × 768 nema skrol cijele stranice, a glavna radnja je u prvom prikazu.
+    1920 × 1080 preko cijelog ekrana nema skrol cijele stranice, a glavna radnja je u prvom prikazu (Issue #860).
     Komandni sto je jedini stil igre; igrač može birati samo paletu boja (Standardne, Roza). Prenos tokena, fonta
     Barlow Condensed i zajedničkih komponenti opisuje REQ-SW-1284, a ekrane prenose tiketi iz #623. Ekran koji još nije prešao ostaje
     na varijantama Atlas i Štab (REQ-SW-951), a stari i novi stil se ne miješaju na istom ekranu.
@@ -18592,9 +18592,8 @@
     ostaje nepromijenjen. Zajedničke komponente su Registry (registar sa sortiranjem zaglavljem i strelicama), Dossier
     (detalj), WorkForm (obrazac), KomandaSymbol i ReadOnlyNote. Registar i detalj imaju stanja popunjeno, učitavanje,
     prazno, bez rezultata i greška, a obrazac učitavanje, grešku uz radnju i samo čitanje sa razlogom. Fokus i izabrani red
-    su vidljivi i bez boje. Paleta Roza ima iste uloge i isti kontrast (tekst 4,5:1, ivice 3:1). Na 1920 × 1080 i većem
-    okvir, ekran i dijalozi se povećavaju zajedno 1,12 puta (Issue #626). Na 1366 × 768 i pri uvećanju 125% i 150% nema vodoravnog
-    pomjeranja stranice. Barlow Condensed 600 i 700 je lokalni font i radi za goste preko LAN-a bez interneta.
+    su vidljivi i bez boje. Paleta Roza ima iste uloge i isti kontrast (tekst 4,5:1, ivice 3:1). Mjera
+    je 1920 × 1080: veličine su pisane za taj ekran, bez uvećanja prikaza (zoom), po REQ-SW-1348 (Issue #860). Barlow Condensed 600 i 700 je lokalni font i radi za goste preko LAN-a bez interneta.
 
 - id: REQ-SW-1285
   name: Komandni sto po modulu, gornja traka sa pet ulaza i čuvanje svih funkcija
@@ -18718,7 +18717,8 @@
     Inženjere, Odnose i sporazume, UN, Statistiku i Hroniku. Stari prikazi se otvaraju iz tih odredišta.
     Moji/Svi, odnosno Moje/Sve, je jasan opseg u registrima gradova, vojski i ratova i ostaje u adresi.
     Posmatrač dobija poruku na odredištu Država i puni registar na odredištu Vojska. Sačuvani GM zadržava
-    alate punog profila. Stalni HUD zadržava položaj kontrola, a druga traka se prikazuje ispod njih.
+    alate punog profila. Stalni HUD zadržava položaj kontrola, a druga traka se prikazuje ispod njih. Desni dio druge trake nosi ime
+    države, povratak ili putanju dosijea otvorenog ekrana (REQ-SW-1348).
     Pregled i Teritorija prelaze po REQ-SW-1295. Ostali prikazi prelaze po svojim zahtjevima. Povratak u registar
     čuva opseg i tab iz adrese. Stari URL-ovi, prečice 1–9 i M, ciljevi tutorijala i povratak iz podstranica i dalje rade. Mapa starih stavki: Središte i Mapa ostaju ulazi; Moja država je Država → Pregled;
     Narod je stalna kartica (Issue #710). Stari ?tab=people i ?tab=education otvaraju istu karticu.
@@ -18782,7 +18782,8 @@
     nove države. Stari URL-ovi Gradovi, Fabrike, Narod, Obrazovanje i Upravljanje zadržavaju odgovarajuće sadržaje.
     Tuđa država u SP-u i MP-u vidi diplomatski pregled (REQ-SW-615), a članica na stranici konfederacije ima
     pregled po REQ-SW-651. Država u egzilu ima vidljiv put u Ustanak. Prava, postojeći API i obračuni se ne mijenjaju.
-    Prikaz radi na 1920 × 1080 pri 100% i 1366 × 768 sa pomjeranjem unutar registra ili ploče. Razvojni prekidač
+    Ime države, njen puni pregled i povratak stoje u drugoj traci (REQ-SW-1348). Prikaz radi na 1920 × 1080 pri 100% sa
+    pomjeranjem unutar registra ili ploče. Razvojni prekidač
     na /dev/ui vraća postojeći prikaz; sačuvani GM zadržava postojeće odredište i alate.
 
 
@@ -18792,7 +18793,7 @@
   refines: REQ-002
   description: >
     Issue #631. U SP-u i običnom MP-u Država → Ekonomija počinje obračunom izabrane države ili konfederacije.
-    Na 1920 × 1080 pri 100% prvi prikaz sadrži ime države, period, valutu, riznicu, očekivane prilive, dospjela
+    Nalaz, računica i kartice su u jednoj traci iznad ploča (REQ-SW-1348). Na 1920 × 1080 pri 100% prvi prikaz sadrži ime države, period, valutu, riznicu, očekivane prilive, dospjela
     plaćanja, saldo priliva i plaćanja i procjenu stanja poslije obračuna. Nalaz u naslovu ističe manjak, pokriće
     ili nedostupnu procjenu. Igrač vidi računicu i može otvoriti pojedinu stavku i dostupne radnje; najveća dospjela
     stavka je početni izbor kad postoji manjak. Potvrđene knjižene vrijednosti zadnjeg zatvorenog poteza imaju
@@ -19363,7 +19364,7 @@
   refines: REQ-002
   description: >
     Issue #824. Dopuna REQ-SW-1305. Na Komandnom stolu registar Države (`/simulations/:id/states`)
-    prikazuje svih 13 kolona bez horizontalnog skrola na 1920 × 1080 i 1366 × 768. Desni panel
+    prikazuje svih 13 kolona bez horizontalnog skrola na 1920 × 1080. Desni panel
     sažetka je sužen na `clamp(14rem, 17%, 18.5rem)`, uklonjen je fiksni `min-width: 1180px` na
     tabeli država unutar registra, a zaglavlja kolona se prirodno prelamaju uz zbijeniji razmak ćelija
     i minimalnu veličinu slova 13 px. Nijedna kolona ni radnja nije uklonjena.
@@ -19427,8 +19428,8 @@
     Issue #828. Dopuna REQ-SW-1304. Gornja traka ekrana Nabavka (`/simulations/:id/market`) na
     Komandnom stolu sabijena je po visini: naslov, inline izbori „Kupuješ za“ i „Vojska za nabavku“
     (natpis pored polja umjesto iznad), udubljena traka kase i obaveza (natpis i iznos u istom redu,
-    minimalno 13 px) i radnje stanu u jedan kompaktan pojas (na užem ekranu prelaze u dva zbijena
-    reda). Zbijena je i traka kartica ispod nje. Nijedan podatak ni radnja nisu uklonjeni, a stari
+    minimalno 13 px) i radnje stanu u jedan kompaktan pojas. Od REQ-SW-1348 su i kartice u istom redu, pa
+    ekran ima samo jednu traku iznad ponuda. Nijedan podatak ni radnja nisu uklonjeni, a stari
     prikaz izvan Komandnog stola ostaje nepromijenjen.
 
 - id: REQ-SW-1343
@@ -19473,6 +19474,60 @@
     izbor minimalnog nivoa univerziteta (`?uniLevel=`, vrijednosti 1+, 2+, 3+, 5+, 10+) i opciju
     sortiranja **„Univerziteti“**. Svi filteri i sortiranje čuvaju se u URL-u i pri povratku iz
     dosijea grada. Ostale tabele gradova izvan stranice države zadržavaju dosadašnji skup kolona.
+
+- id: REQ-SW-1346
+  name: Slanje istovjetne budžetske preporuke svim republikama konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #856. Dopuna REQ-SW-874 i REQ-SW-1344. Pored pojedinačnog slanja jednoj republici,
+    vlasnik konfederacije može jednim upitom (`POST /api/simulations/:id/states/:kfId/confederation-budget-requests`
+    sa `sendToAll: true`) poslati istovjetnu budžetsku preporuku (`pots`, opcionalni `targetShares`
+    sa zbirom 100 i opcionalna smjernica `note`) svim republikama koje u tom potezu ispunjavaju
+    uslove (`resolveBlockedReason === null`, tj. zadržavaju bar 15% prihoda i nisu već dobile
+    preporuku u istom potezu). Blokirane republike se preskaču i prikazuju u sažetku rezultata
+    (`sentCount`, `skippedCount`, `skipped`). Ako nijedna republika ne ispunjava uslove, server
+    vraća grešku konflikta `409`. Na panelu „Budžetske preporuke“ igrač bira režim „Svima isto“,
+    vidi ko prima a ko se preskače, opcionalno zadaje zajedničke procente po svih 5 kasa (ili
+    preuzima od izabrane republike) i jednim klikom šalje preporuku svima.
+
+- id: REQ-SW-1347
+  name: Komandni sto reorganizacija ekrana budžetskih preporuka KF
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #857. Dopuna REQ-SW-878, REQ-SW-1283 i REQ-SW-1344. Na kartici „Budžetske preporuke“
+    Ekonomije konfederacije uklonjen je dugi opisni pasus pravila iz glavnog prikaza i premješten u
+    sažet `Tooltip` uz oznaku „Informativno“ u zaglavlju (nijedan podatak nije izgubljen). U okviru
+    `ConfederationEconomyDesk` ekran je složen bez ugniježdenih ploča i bez skrola cijele stranice:
+    kompaktno zaglavlje sa brojačima spremnih/poslatih republika i karticama **„Jednoj republici“**,
+    **„Svima isto“** i **„Istorija“** (sa aktivnim akcentnim okvirom umjesto narandžastog dugmeta),
+    lijevo udubljeni registar republika sa doprinosom, sažetkom raspodjele, potrošnjom i statusom,
+    a desno radni panel sa simbolima 5 kasa (`KomandaSymbol`), narandžastim tonom izmijenjenih polja,
+    dvokolonskim izborom civilnih kasa i smjernice, prečicom „Kopiraj u Svima isto“ i stalno
+    vidljivom donjom trakom sa jednom glavnom narandžastom radnjom. Svi kontrasti (uključujući
+    `--ks-los` na `--ks-udubljeno`) i obje palete boja (Standardna i Roza) prate `Docs/stil/komandni-sto.md`.
+
+- id: REQ-SW-1348
+  name: Kompaktan okvir i jedna traka modula na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #860. Dopuna REQ-SW-1284, REQ-SW-1285 i REQ-SW-1292. Mjera je 1920 × 1080 preko cijelog ekrana. Okvir u SP-u i
+    običnom MP-u ima dvije trake: stalne komande (60 px) i odredišta izabranog ulaza (42 px). Desni dio druge trake
+    (DeskContext) nosi kontekst otvorenog ekrana: ime države sa punim zaglavljem, povratak, putanju dosijea i ulaz u
+    Ustanak. Ekran zato nema svoju praznu traku, a sekcije države se nigdje ne ispisuju dva puta. GM nema drugu traku,
+    pa isti sadržaj i sve sekcije ostaju u prvom redu ekrana.
+    Svaki modul ispod okvira ima najviše jednu traku (ModuleBar): naslov, kartice, sažetak i radnje u jednom redu.
+    Radni sadržaj počinje najkasnije na 166 px u Ekonomiji, 150 px na Odnosima i 156 px u Nabavci. Rat i bitka imaju
+    dva reda, jer nose strane, stanje i kartice. Raspuštanje konfederacije je u traci Odnosa umjesto reda i kartice.
+    Ratna soba drži mapu fronta uz odnos snaga i odluke. Kartice starijih pregleda imaju zajednički izgled.
+    Nema uvećanja prikaza (zoom): veličine su pisane za 1920 × 1080, a najmanje slovo je 13 px. Visinu gornje trake
+    mjeri useHudHeight i upisuje u --gs-hud-height, pa sadržaj, Depeše, mapa i bočni paneli počinju tačno ispod
+    nje; prije mjerenja važi početna vrijednost iz CSS-a. Pravila za uske i niske ekrane su uklonjena iz stilova
+    Komandnog stola, osim ulaznih ekrana. Prelazak na drugu svoju državu čuva sekciju i na Odnosima. Sve rute, podaci,
+    radnje, ciljevi tutorijala, prečice i aria oznake ostaju.
+
 
 
 

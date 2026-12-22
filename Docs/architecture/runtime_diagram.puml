@@ -6968,6 +6968,31 @@ else sačuvani GM
   Shell629 --> Player629 : lijevi meni i GM alati
 end
 
+newpage Kompaktan okvir i kontekst ekrana (#860, REQ-SW-1348)
+actor "Igrač" as Player860
+participant "GameHud" as Hud860
+participant "useHudHeight" as Height860
+participant "DeskDestinations" as Bar860
+participant "Ekran (npr. Država → Odnosi)" as Screen860
+participant "DeskContext" as Context860
+participant "ModuleBar" as Module860
+Player860 -> Hud860 : otvara ekran partije
+Hud860 -> Height860 : zaglavlje je iscrtano
+Height860 -> Height860 : offsetHeight u --gs-hud-height (102 px ili 60 px)
+Height860 --> Player860 : sadržaj, Depeše i mapa počinju ispod okvira
+Hud860 -> Bar860 : odredišta ulaza i prazno mjesto desno
+Screen860 -> Context860 : ime države, povratak ili putanja
+alt SP ili običan MP
+  Context860 -> Bar860 : portal desno od odredišta
+else GM ili zaseban prikaz
+  Context860 -> Screen860 : prvi red ekrana sa svim sekcijama
+end
+Screen860 -> Module860 : naslov, kartice, sažetak i radnje
+Module860 --> Player860 : jedna traka, sadržaj odmah ispod
+Player860 -> Context860 : ime države, prelazak na drugu svoju državu
+Context860 --> Player860 : ista sekcija, npr. ?tab=relations
+note over Height860 : Promjenu visine prati ResizeObserver, a pri izlasku iz partije vrijednost se briše.
+
 newpage Provjera parcijalnog izdanja Komandnog stola (#641, REQ-SW-1286)
 actor "Izvršilac" as Executor641
 participant "GitHub tiket cjeline" as Ticket641
@@ -7471,5 +7496,33 @@ Util1345 --> Dir1345 : filtrirani i sortirani gradovi (sa universityCount/univer
 Dir1345 -> Table1345 : render sa showUniversities = true
 Player1345 -> Dir1345 : bira filter „Sa univerzitetom“ / „Bez univerziteta“ ili nivo univ.
 Dir1345 -> Util1345 : ažurira URL parametre i ponovo filtrira listu
+
+newpage Slanje istovjetne budžetske preporuke svim republikama (#856, REQ-SW-1346)
+actor "Igrač KF" as Player1346
+participant "ConfederationBudgetBulkPanel" as Bulk1346
+participant "budgetRequestManualService" as Manual1346
+participant "budgetRequestPayloadService" as Payload1346
+participant "confederationBudgetRequestService" as Dispatch1346
+Player1346 -> Bulk1346 : prebaci na „Svima isto“, izabere kase, opcionalne procente i smjernicu
+Bulk1346 -> Manual1346 : POST {sendToAll: true, pots, targetShares?, note?}
+Manual1346 -> Manual1346 : validacija kasa/procenata/napomene i podjela na spremne / preskočene
+loop za svaku spremnu republiku
+  Manual1346 -> Payload1346 : buildMemberBudgetRequest (isti pots, targetShares, note)
+  Payload1346 --> Manual1346 : payload
+  Manual1346 -> Dispatch1346 : dispatchBudgetRequest
+end
+Manual1346 --> Bulk1346 : pregled + message, sentCount, skippedCount, skipped
+
+newpage Komandni sto reorganizacija panela budžetskih preporuka (#857, REQ-SW-1347)
+actor "Igrač KF" as Player1347
+participant "ConfederationEconomyDesk" as Desk1347
+participant "ConfederationBudgetRequestsCard" as Card1347
+participant "MemberList / MemberPanel / BulkPanel / History" as Views1347
+Player1347 -> Desk1347 : otvori Finansije konfederacije → Budžetske preporuke
+Desk1347 -> Card1347 : render sa desk = true (bez ugniježdenog DashCard-a)
+Card1347 -> Views1347 : zaglavlje (brojači + Tooltip pravila + kartice) i fiksna visina
+Player1347 -> Views1347 : bira republiku, uredi nacrt ili klikne „Kopiraj u Svima isto“
+Views1347 --> Card1347 : prebacuje na karticu „Svima isto“ sa preuzetim nacrtom
+Player1347 -> Card1347 : otvara karticu „Istorija“ bez skrolovanja cijele stranice
 
 @enduml
