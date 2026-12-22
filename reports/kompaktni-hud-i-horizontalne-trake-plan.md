@@ -4,10 +4,61 @@
 - **Ciljni prikaz (obavezno ograničenje):** **isključivo `1920 × 1080` preko cijelog ekrana (fullscreen)** — nikada manje.
 - **Bazna grana:** `dev` (`97504e2`)
 - **Grana rada:** `issue-860-kompaktni-hud-i-trake`
-- **Status dokumenta:** Predlog za pregled i nastavak implementacije (bez izmjena produkcionog koda u ovom PR-u)
+- **Status dokumenta:** Sprovedeno u ovom PR-u (REQ-SW-1348). Izmjereni rezultat je u odjeljku 0, a analiza ispod opisuje stanje prije izmjene.
 - **Povezani ugovori:** `REQ-002`, `REQ-SW-1283`, `REQ-SW-1284`, `REQ-SW-1285`, `REQ-SW-1292`, `REQ-SW-1295`, `REQ-SW-1296`, `REQ-SW-1342`
 
 > **Važna promjena opsega:** Korisnik je potvrdio da će se aplikacija **uvijek i isključivo** koristiti na **`1920 × 1080` fullscreen**. Zbog toga `1366 × 768`, `1440 × 900`, `≤ 1180 px` i uvećanja 125% / 150% **nisu ciljni zahtjevi** u ovom planu. Postojeća `@media` / `@container` pravila za manje ekrane pominju se samo kao **naslijeđe za uklanjanje** kako bi kod postao čistiji i lakši za održavanje.
+
+---
+
+## 0. Izmjereni rezultat (1920 × 1080, preko cijelog ekrana)
+
+Početak radnog sadržaja od vrha ekrana, u stvarnim pikselima, ista partija prije i poslije:
+
+| Ekran | Prije | Poslije | Razlika |
+| --- | --- | --- | --- |
+| Država → Ekonomija (Obračun) | 475 px | 166 px | −309 px |
+| Ekonomija → Knjiga | 240 px | 166 px | −74 px |
+| Ekonomija → Raspodjela | 240 px | 166 px | −74 px |
+| Država → Odnosi | 248 px | 150 px | −98 px |
+| Država → Vlada | 278 px | 150 px | −128 px |
+| Vojska → Odbrana | 404 px | 150 px | −254 px |
+| Vojska → Nabavka | 238 px | 150 px | −88 px |
+| Dosije vojske | 293 px | 150 px | −143 px |
+| Dosije grada | 320 px | 150 px | −170 px |
+| Ratovi i bitke | 217 px | 150 px | −67 px |
+| Vojske | 242 px | 150 px | −92 px |
+| UN | 316 px | 200 px | −116 px |
+| Statistika | 301 px | 150 px | −151 px |
+| Svijet → Odnosi i sporazumi | 255 px | 150 px | −105 px |
+| Registri Svijeta | 236 px | 150 px | −86 px |
+| Hronika | 203 px | 112 px | −91 px |
+| Država → Narod | 288 px | 209 px | −80 px |
+| Država → Pregled | 175 px | 102 px | −73 px |
+| Država → Teritorija | 175 px | 102 px | −73 px |
+| Tuđa država | 123 px | 102 px | −21 px |
+| Središte | 87 px | 74 px | −13 px |
+| Mapa | 72 px | 60 px | −12 px |
+
+- Okvir: 72 + 51 px prije, 60 + 42 px poslije. `zoom: 1.12` ne postoji; veličine su pisane za 1920 × 1080.
+- Nijedan ekran Komandnog stola nema skrol stranice, a najmanje slovo na izmjerenim ekranima je 13 px (prije je na 12 ekrana bilo ispod 13 px, najmanje 9 px).
+- `--gs-hud-height` je izmjerena visina gornje trake (`useHudHeight`).
+- Mrtva pravila za uske i niske ekrane su uklonjena iz `ks-*.css`, osim ulaznih ekrana.
+
+Šta je urađeno preko plana: ista traka modula na svim ekranima, a ne samo na četiri iz plana; dosijei grada, vojske, rata
+i bitke; radni prikaz tuđe države; mapa fronta uz odnos snaga u bitci; zajednički izgled kartica starijih pregleda; raspuštanje
+konfederacije jednom umjesto dva puta; obrazac odluke u Vladi koji je izlazio iz kartice; zamijenjena zaglavlja kolona
+u tabeli gradova na Narodu.
+
+| | |
+| --- | --- |
+| Ekonomija | ![Ekonomija](kompaktni-hud/drz-eko.webp) |
+| Odnosi | ![Odnosi](kompaktni-hud/drz-odnosi.webp) |
+| Nabavka | ![Nabavka](kompaktni-hud/nabavka.webp) |
+| Odbrana | ![Odbrana](kompaktni-hud/odbrana.webp) |
+| Dosije vojske | ![Dosije vojske](kompaktni-hud/vojska.webp) |
+| UN | ![UN](kompaktni-hud/un.webp) |
+| Bitka (poslije) | ![Bitka](kompaktni-hud/bitka.webp) |
 
 ---
 
