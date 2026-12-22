@@ -122,7 +122,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
 | Odnosi | kartice Države, Pregovori i Arhiva; registar država lijevo, desno dosije sa odjeljcima Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija |
-| Vojska → Raspored | spisak svih jedinica po formacijama lijevo, karta desno; ispod karte sastav, naoružanje i položaj izabranih jedinica, a bez izbora prostorna provjera. Šema čuva dijagram cijele vojske |
+| Vojska → Raspored | stablo organizacije preko cijele širine, ispod njega radnje za izbor i karta; jednim klikom stablo ide preko cijelog ekrana. Spisak: jedinice po formacijama lijevo, karta i radnje desno |
 | Bitka | odnos snaga i odluke lijevo, mapa fronta desno; ispod tok bitke i gubici |
 | Tuđa država | odnos i ambasada lijevo, nacionalnosti desno; javni podaci u traci |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
@@ -201,9 +201,16 @@ Pri otvaranju i zatvaranju platno zadržava istu kameru i dimenzije. Iz dosijea 
 
 Registar vojski ima stalni opseg, pretragu i panel izabranog reda s pravom pristupa. U detalju vojske
 pripadnost i stanje su uz ime. Nad rasporedom i inventarom stoji putanja do izabrane jedinice.
-Raspored prvo otvara Formacije (REQ-SW-1361): izbor je isti u spisku i na karti, a radnje važe za sve izabrane jedinice.
-Karta i ploča ispod nje imaju stalnu visinu, pa se ništa ne pomjera kada se izbor promijeni. U Šemi
-dijagram i detalj imaju vlastito pomjeranje. Prošireni dijagram privremeno oslobađa prostor sa strane.
+Raspored prvo otvara Stablo (REQ-SW-1370); Spisak je druga slika iste organizacije (REQ-SW-1361). Izbor je isti u oba i na
+karti, a radnje važe za sve izabrane jedinice. Karta i ploča radnji imaju stalnu visinu, pa se ništa ne pomjera kada se
+izbor promijeni.
+
+Kartica u stablu odgovara na dva pitanja: šta je ovo i da li nešto traži pažnju. Zato nosi simbol, naziv, popunu i
+najviše jednu oznaku. Novi broj ne ide na karticu, nego u okvir uz pokazivač ili u ploču izbora. Pripadnost se mijenja
+prevlačenjem, a mjesta koja ne mogu primiti izbor se ne ističu.
+
+Prikaz preko cijelog ekrana (`.ks-formation-desk.is-full`) je iznad trake igre, a ispod prozora i obavještenja. Otvara se i zatvara istim dugmetom,
+Esc ga zatvara prije menija pauze (`useEscapeLayer`), a radnje za izbor su u jednom redu na dnu.
 Pripadnost, bazni grad i povratak su u drugoj traci, a rjeđi pokazatelji pod „Pokazatelji vojske“.
 
 ### Ratovi i bitke
@@ -285,6 +292,10 @@ i komandama za nastavak obilaska.
 
 Pregled staje na ekran bez skrola stranice. Zajednička traka pokazatelja je iznad dvije kolone. Lijevo su tabela
 „Naoružanje i manjak“ (ima, fali, iz Rezerve, naručeno, stvarno fali) i tabela svih jedinica, desno potrebna
-pažnja, spremnost, troškovi i nabavke. Red tabele otvara inventar kategorije ili jedinice. U Naoružanju stablo jedinica zadržava izbor, traka kategorija pokazuje količinu,
+pažnja, spremnost, troškovi i nabavke. Stvarni manjak je odluka sa dugmetom „Naruči“ (REQ-SW-1374). Red tabele otvara inventar kategorije ili jedinice. U Naoružanju stablo jedinica zadržava izbor, traka kategorija pokazuje količinu,
 manjak, naručeno i stvarni manjak, a pretraga i preklopnik tehničkih podataka ostaju uz tabelu. Formacija i ljudstvo se otvaraju
-iz zaglavlja izabranog čvora.
+iz zaglavlja izabranog čvora. Putanja do čvora je naslov ploče, a stablo ima kolone Popuna i Komada (REQ-SW-1371).
+
+Nabavke (REQ-SW-1372): registar ugovora lijevo, desno naredni potezi; izabrani ugovor zauzima mjesto pregleda, bez nove
+stranice. General (REQ-SW-1373): stilovi su prvi red, a pojedinačne opcije ispod njih. Stil se ne primjenjuje dok se ne
+vidi šta mijenja. Popuna sa manjkom se nigdje ne prikazuje kao 100%.

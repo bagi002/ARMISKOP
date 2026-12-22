@@ -7,7 +7,7 @@ import {
 
 const clauseTypeOptions = [
   { value: 'territory_transfer', group: 'Teritorija', label: 'Korekcija teritorije',
-    effect: 'Davalac odmah predaje km2 ili izabrane ćelije primaocu; granica se priznaje.' },
+    effect: 'Davalac odmah predaje km² ili izabrane ćelije primaocu; granica se priznaje.' },
   { value: 'territory_restoration', group: 'Teritorija', label: 'Poništi sve teritorijalne promjene u ovom ratu (i već priznate)',
     effect: 'Neto dobitnici rata vraćaju teritoriju neto gubitnicima.' },
   { value: 'state_restoration', group: 'Teritorija', label: 'Obnova države bez teritorije',
@@ -69,7 +69,7 @@ function validateTerritoryDraft(clause, participants) {
   if (from?.participantType === 'confederation' && !clause.fromTerritorialStateId) return 'Izaberi članicu koja daje teritoriju za konfederaciju.';
   if (to?.participantType === 'confederation' && !clause.toTerritorialStateId) return 'Izaberi članicu koja prima teritoriju za konfederaciju.';
   if (clause.selectionMode === 'cells') return clause.mapLocals?.length > 0 ? '' : 'Izaberi ćelije davaoca na mapi.';
-  return Number(clause.amountKm2) > 0 ? '' : 'Unesi pozitivan broj km2.';
+  return Number(clause.amountKm2) > 0 ? '' : 'Unesi pozitivan broj km².';
 }
 
 function validateStateRestorationDraft(clause, participants, existing) {

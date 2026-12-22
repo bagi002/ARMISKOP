@@ -15,7 +15,7 @@ import { formatWeaponStat } from '../utils/procurementUi';
 
 // Naoruzanje izabranog cvora: sazeto zaglavlje sa plocicama kategorija, pretraga i tabela; klik na red
 // otvara bocni panel, a brze akcije su u samom redu (REQ-SW-036, REQ-SW-271, REQ-SW-483, REQ-SW-484).
-function ArmyNodeDetailPanel({ desk, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions, incomingByNode }) {
+function ArmyNodeDetailPanel({ desk, missingNode, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions, incomingByNode }) {
   const { detailStacks, selectedNode } = commandCenter;
   const tableView = useArmyStackTableView(detailStacks, selectedNode.id, requestedCategory, desk);
   const [showSpecs, setShowSpecs] = useState(false);
@@ -41,6 +41,7 @@ function ArmyNodeDetailPanel({ desk, openFormation, commandCenter, groupNameById
     <GamePanel main={!desk} className={desk ? 'armyv3-detail-card ks-army-inventory-record' : 'armyv3-detail-card'}>
       <ArmyNodeHeader
         desk={desk}
+        missingNode={missingNode}
         openFormation={openFormation}
         commandCenter={commandCenter}
         incomingByNode={incomingByNode}
@@ -61,13 +62,14 @@ function ArmyNodeDetailPanel({ desk, openFormation, commandCenter, groupNameById
           type="search"
           className="armyv3-detail-search"
           value={tableView.searchTerm}
-          placeholder="Traži naoružanje (sve kategorije)"
+          placeholder={desk ? 'Traži naoružanje u svim kategorijama' : 'Traži naoružanje (sve kategorije)'}
           aria-label="Pretraga naoružanja izabranog čvora"
           onChange={(event) => tableView.setSearchTerm(event.target.value)}
         />
         {desk ? <GameButton size="small" variant="ghost" aria-pressed={showSpecs} onClick={toggleSpecs}>Tehnički podaci</GameButton> : null}
       </div>
 
+      <div className={desk ? 'ks-inventory-rows' : undefined}>
       {tableView.categoryGroups.length === 0 ? (
         desk ? <EmptyState announce title={tableView.isSearching ? 'Nema rezultata' : 'Nema naoružanja'} message={emptyMessage}
           action={tableView.isSearching
@@ -104,6 +106,7 @@ function ArmyNodeDetailPanel({ desk, openFormation, commandCenter, groupNameById
           </section>
         );
       })}
+      </div>
 
       {selectedStack ? (
         <ArmyWeaponDrawer stack={selectedStack} groupNameById={groupNameById} reserveGroupId={reserveGroupId} onClose={() => setSelectedStackId(null)} {...stackActions} />

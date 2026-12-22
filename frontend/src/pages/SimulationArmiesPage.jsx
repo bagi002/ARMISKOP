@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { StyleScope } from '../components/komanda';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import useUiModule from '../hooks/useUiModule';
@@ -8,6 +8,7 @@ import { ViewState } from '../components/ui';
 import { createSimulationArmy } from '../api/simulationsApi';
 import SimulationArmiesView from '../components/SimulationArmiesView';
 import useSimulationArmies from '../hooks/useSimulationArmies';
+import { buildSingleArmyTarget, filterVisibleArmies, shouldAutoOpenSingleArmy } from '../utils/armyRegistryDeskUi';
 import { validateArmyDraft } from '../utils/simulationArmiesUi';
 import { withReturnPath } from '../utils/cityReturnPath';
 
@@ -16,7 +17,8 @@ import { withReturnPath } from '../utils/cityReturnPath';
 function ArmyRegistryPage({ simulationId }) {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  const { isLoading: isLoadingOwnership, loadError, isReloading, reloadOwnership } = useMultiplayer();
+  const [searchParams] = useSearchParams();
+  const { isLoading: isLoadingOwnership, loadError, isReloading, reloadOwnership, ownsState, usesSeats } = useMultiplayer();
   const desk = useUiModule('armies');
   usePublishDeskShell(desk);
   const { simulation, setSimulation, isLoading, error, reload } = useSimulationArmies(simulationId);
@@ -29,6 +31,24 @@ function ArmyRegistryPage({ simulationId }) {
     const colors = new Map((simulation?.states ?? []).map((state) => [Number(state.id), state.color]));
     return (simulation?.armies ?? []).map((army) => ({ ...army, stateColor: colors.get(Number(army.stateId)) ?? null }));
   }, [simulation]);
+  const visibleArmies = useMemo(() => {
+    if (!simulation) return [];
+    const filtered = filterVisibleArmies(armies, simulation.states, { usesSeats, ownsState });
+    return searchParams.get('mine') === '1' ? filtered.filter((army) => ownsState(army.stateId)) : filtered;
+  }, [armies, ownsState, searchParams, simulation, usesSeats]);
+  const autoOpenArmy = desk && simulation && !isLoadingOwnership && shouldAutoOpenSingleArmy(visibleArmies, { ownsState, searchParams })
+    ? visibleArmies[0] : null;
+
+  useEffect(() => {
+    if (!autoOpenArmy) return;
+    navigate(buildSingleArmyTarget(simulationId, autoOpenArmy.id, pathname, searchParams), { replace: true });
+  }, [autoOpenArmy, navigate, pathname, searchParams, simulationId]);
+
+  const openArmy = (army) => {
+    const returnParams = new URLSearchParams(search);
+    returnParams.set('army', String(army.id));
+    navigate(withReturnPath(`/simulations/${simulationId}/armies/${army.id}`, `${pathname}?${returnParams}`));
+  };
 
   const closeCreateModal = () => {
     setIsCreateModalOpen(false);
@@ -64,14 +84,14 @@ function ArmyRegistryPage({ simulationId }) {
     <StyleScope active={desk} className={desk ? 'ks-army-screen' : ''}>
       <ViewState isLoading={isLoading || (isLoadingOwnership && !loadError) || isReloading} error={error || loadError} hasData={Boolean(simulation && !isLoadingOwnership)}
         isEmpty={!simulation} onRetry={retry} loadingMessage="Učitavanje vojski…" errorTitle="Vojske nisu dostupne">
-        {() => (
+        {() => (autoOpenArmy ? null : (
           <SimulationArmiesView
             simulation={simulation}
             armies={armies} desk={desk}
             isCreateModalOpen={isCreateModalOpen}
             isSaving={isSaving}
             modalError={modalError}
-            onArmyOpen={(army) => navigate(withReturnPath(`/simulations/${simulationId}/armies/${army.id}`, pathname + search))}
+            onArmyOpen={openArmy}
             onOpenCreate={() => {
               setModalError('');
               setIsCreateModalOpen(true);
@@ -79,7 +99,7 @@ function ArmyRegistryPage({ simulationId }) {
             onCloseCreate={closeCreateModal}
             onCreateSubmit={handleCreateSubmit}
           />
-        )}
+        ))}
       </ViewState>
     </StyleScope>
   );

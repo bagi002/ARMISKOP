@@ -5,6 +5,7 @@ import {
   fetchStateGovernment,
   reshuffleGovernment
 } from '../api/simulationGovernmentApi';
+import { announceOpenItemsChanged } from '../utils/dispatchUi';
 
 // Poruka o imenovanju sa upozorenjem o skoroj penziji (REQ-SW-1182).
 function describeAppointmentNotice(engineer, label, appointment) {
@@ -40,6 +41,7 @@ function useStateGovernment(simulationId, stateId) {
       setRecord(next);
       setError('');
       setNotice(typeof message === 'function' ? message(next) : message);
+      announceOpenItemsChanged(simulationId);
       return true;
     } catch (actionError) {
       setError(actionError.message);

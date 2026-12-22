@@ -2,6 +2,9 @@
 export {
   GENERAL_OPTION_SPECS, GENERAL_PARAM_LABELS, GENERAL_RUN_ORDER, defaultGeneralParams, findGeneralOptionSpec, normalizeGeneralParams
 } from './generalOptions.js';
+export {
+  GENERAL_STYLES, buildStylePayload, describeStyleChange, findGeneralStyle, resolveGeneralStyle, resolveStyleOptions
+} from './generalStyles.js';
 export { DEFAULT_GOAL, GOAL_KINDS, isAttackGoal, normalizeGoalParams, resolveEffectiveGoals, resolveGoalLabel } from './generalGoals.js';
 export {
   isGeneralFree, isOrderFree, isPeaceFormationFree, isSameGeneralOrder, resolveFreeBlocks

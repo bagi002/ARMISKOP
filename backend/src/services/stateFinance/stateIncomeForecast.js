@@ -9,7 +9,7 @@ import { bonusFactor } from '../../../../shared/government/index.js';
 import { bonusesOf, loadSimulationGovernmentBonuses } from '../../repositories/simulationGovernmentBonusRepository.js';
 
 const REGULAR_DETAILS = Object.freeze({
-  [STATE_INCOME.TERRITORY_INCOME]: 'po km2 teritorije',
+  [STATE_INCOME.TERRITORY_INCOME]: 'po km² teritorije',
   [STATE_INCOME.CITY_TAX]: 'porez stanovnistva gradova',
   [STATE_INCOME.FACTORY_PROFIT]: 'profit drzavnih fabrika',
   [STATE_INCOME.DIASPORA_TAX]: 'nasa nacionalnost u drugim drzavama',

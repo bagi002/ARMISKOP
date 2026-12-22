@@ -1,5 +1,5 @@
 function formatMapKm2(value) {
-  return `${Math.round(Number(value) || 0).toLocaleString('sr-RS')} km2`;
+  return `${Math.round(Number(value) || 0).toLocaleString('sr-RS')} km²`;
 }
 
 // Status zeljenih suseda; null dok raspored za trenutno stanje nije izracunat.

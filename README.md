@@ -178,11 +178,17 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,
   a „Formacija, popuna i ljudstvo“ otvara radnje izabranog čvora. Poeni pušaka (ispod 1 po komadu) i male
   karakteristike ostaju sa decimalama, pa puška ne izgleda kao da vrijedi nula poena (REQ-SW-1328).
-- **Formacije vojske** (REQ-SW-1360 do REQ-SW-1363): Vojska → Raspored otvara spisak svih jedinica po brigadama i
-  divizijama, kartu i radnje za izbor. Klik bira, Ctrl dodaje, Shift bira niz, a prevlačenje na formaciju premješta.
+- **Stablo vojske** (REQ-SW-1370): Vojska → Raspored otvara organizaciju cijele vojske, ili samo Kopnene vojske odnosno
+  RV i PVO. Karticu prevuci na drugu formaciju da je premjestiš, na karticu vojske za vrh, ili na „+“ za novu formaciju.
+  Klik bira, Ctrl dodaje, Shift bira niz, dvoklik otvara naoružanje, a svi brojevi se vide kada pokazivač zastane na
+  kartici. „Cijeli ekran“ otvara stablo preko cijele igre, sa radnjama za izbor na dnu; Esc ga vraća.
+- **Formacije vojske** (REQ-SW-1360 do REQ-SW-1363): Raspored → Spisak daje iste jedinice u tabeli, uz kartu i radnje.
   Izabrane jedinice jednim klikom prelaze u drugu ili novu formaciju, popunjavaju se iz Rezerve, dobijaju elitnost,
   automatsku popunu i naređenja, ili se okupljaju u gradovima oko sredine izbora. „Prostorna provjera“ predlaže koje
-  jedinice da pređu u bližu formaciju. Dijagram je u prikazu Šema. Na glavnoj mapi isto radi „Promijeni sastav“.
+  jedinice da pređu u bližu formaciju. Na glavnoj mapi isto radi „Promijeni sastav“.
+- **Kartice vojske** (REQ-SW-1371 do REQ-SW-1374): Pregled u Potrebnoj pažnji nudi „Naruči“ za stvarni manjak. Nabavke
+  pokazuju ugovore i šta stiže i dospijeva u narednim potezima. General se uključuje jednim od tri stila (Štedljivo,
+  Uravnoteženo, Borbeno), uz pregled izmjena prije primjene; svaka opcija se i dalje podešava zasebno.
 - **Vojske u varijanti Štab** (REQ-SW-957): spisak „Moje vojske“ / „Sve vojske“ sa filterom Moje/Sve i brojem,
   tabelom kao glavnim panelom i stanjima učitavanja, greške (Pokušaj ponovo) i praznog spiska. Detalj ima putanju
   „Moje vojske › ime“, „Nazad na mapu“ kada se došlo sa mape i „Naruči naoružanje“. Na kartici Raspored je desno
@@ -276,7 +282,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Mapa** (REQ-SW-1301) koristi sažetu traku komandi, zasebnu legendu i jedan desni inspektor. Izaberi sloj
   ili otvori Prikaz za gradove, opštine i detalje. Povratak iz dosijea zadržava kameru i vidljivu selekciju.
 - **Vojska → Vojske** (REQ-SW-1302) čuva izbor, opseg i filter pri povratku iz detalja. Raspored i inventar
-  zadržavaju izabranu jedinicu. Širok raspored se proširuje, a iz putanje se direktno bira nadređena grupa.
+  zadržavaju izabranu jedinicu. Stablo se otvara preko cijelog ekrana, a iz putanje se direktno bira nadređena grupa.
 - **Ministarstvo odbrane** (REQ-SW-1298) otvori iz kartice Odbrana u Vojsci ili izborom resora u Vladi.
   Pregled ističe nosioca, mandat, vojnu kasu i odluke. Mandat, Potrošnja, Budžeti vojski, Izvještaj i Istorija
   dostupni su iz iste trake. Budžeti vojski (REQ-SW-1320, REQ-SW-1325) su u stilu Komandnog stola, kao Raspodjela u
@@ -2430,7 +2436,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.19.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.20.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

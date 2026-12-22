@@ -14,7 +14,7 @@ import ArmyOverviewDesk from './ArmyOverviewDesk';
 import { buildUnitShortage } from '../../utils/armyUnitShortageUi';
 
 // Pod-kartica "Pregled": pokazatelji (REQ-SW-482), kategorije, spremnost, jedinice i nabavke (REQ-SW-271).
-function ArmyOverviewView({ desk, army, simulation, commandCenter, armyContracts, incomingByNode, onOpenView, isSaving, onModernize, onRetire, onRefillNode }) {
+function ArmyOverviewView({ desk, army, simulation, commandCenter, armyContracts, incomingByNode, onOpenView, isSaving, onModernize, onRetire, onRefillNode, resolveOrderLink }) {
   const incomingPoints = useMemo(() => buildIncomingPointsByCategory(armyContracts?.contracts), [armyContracts?.contracts]);
   const categories = useMemo(() => buildCategorySummary(army, incomingByNode.get(ARMY_ROOT_NODE_ID), incomingPoints), [army, incomingByNode, incomingPoints]);
   const branchBalance = useMemo(() => buildBranchBalance(categories), [categories]);
@@ -26,7 +26,7 @@ function ArmyOverviewView({ desk, army, simulation, commandCenter, armyContracts
   const openUnit = (unitId) => onOpenView('weapons', { node: unitId });
 
   if (desk) {
-    return <ArmyOverviewDesk {...{ army, simulation, commandCenter, armyContracts, categories, branchBalance, units, shortage, unitCount, onOpenView, isSaving, onModernize, onRetire }}
+    return <ArmyOverviewDesk {...{ army, simulation, commandCenter, armyContracts, categories, branchBalance, units, shortage, unitCount, onOpenView, isSaving, onModernize, onRetire, resolveOrderLink }}
       onOpenUnit={openUnit} onOpenCategory={openCategory} onRefill={onRefillNode ? () => onRefillNode(commandCenter.rootNode) : undefined} />;
   }
   return (

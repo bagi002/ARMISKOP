@@ -1,4 +1,3 @@
-import { useLayoutEffect, useState } from 'react';
 import GamePanel from './ui/GamePanel';
 import ArmyNodeCategoryCounts from './ArmyNodeCategoryCounts';
 import ArmyOrgChartNode from './ArmyOrgChartNode';
@@ -32,14 +31,13 @@ function nodeMenuHandler(onNodeMenu, nodeId) {
   };
 }
 
-function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGroup, onMoveGroup, onOpenNode, onNodeMenu, hasLocate }) {
+function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGroup, onMoveGroup, onOpenNode, onNodeMenu }) {
   const {
     collapseAll,
     expandAll,
     index,
     matchedGroupIds,
     rootNode,
-    revealNode,
     selectNode,
     selectedNodeId,
     setStructureSearchTerm,
@@ -48,34 +46,21 @@ function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGro
 
   const { dragHandlers, isDragging, scrollRef } = useDragScroll();
   const dragAndDrop = useArmyTreeDragAndDrop({ disabled: isSaving, index, onMoveGroup });
-  const [locating, setLocating] = useState(false);
-  useLayoutEffect(() => {
-    if (!locating) return;
-    const chart = scrollRef.current;
-    const node = chart?.querySelector('[aria-pressed="true"].armyv3-node-select');
-    if (!node) return;
-    const area = chart.getBoundingClientRect();
-    const target = node.getBoundingClientRect();
-    chart.scrollBy(target.left - area.left - (area.width - target.width) / 2,
-      target.top - area.top - (area.height - target.height) / 2);
-    node.focus({ preventScroll: true });
-    setLocating(false);
-  }, [locating, commandCenter.expandedGroupIds, scrollRef]);
 
   const isRootSelected = selectedNodeId === ARMY_ROOT_NODE_ID;
   const rootDropTargetState = dragAndDrop.resolveDropTargetState(ARMY_ROOT_NODE_ID);
 
   return (
-    <GamePanel main className="armyv3-chart-card" aria-label={hasLocate ? 'Borbeni raspored' : undefined}>
+    <GamePanel main className="armyv3-chart-card">
       <header className="armyv3-chart-head">
-        {!hasLocate ? <div className="armyv3-chart-title">
+        <div className="armyv3-chart-title">
           <h2 className="ui-title">Borbeni raspored</h2>
           <p className="ui-muted armyv3-chart-hint">
             {matchedGroupIds
               ? `Pogodaka u strukturi: ${formatRoundedNumber(matchedGroupIds.size)} (označeni su u dijagramu)`
               : 'Klik bira jedinicu · dvoklik otvara naoružanje · prevlačenje kartice premješta grupu · prevlačenje pozadine pomjera dijagram'}
           </p>
-        </div> : null}
+        </div>
 
         <div className="armyv3-chart-tools">
           <input
@@ -92,15 +77,10 @@ function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGro
           <GameButton size="small" variant="ghost" onClick={collapseAll}>
             Skupi sve
           </GameButton>
-          {hasLocate ? <GameButton size="small" variant="ghost" onClick={() => {
-            revealNode(selectedNodeId);
-            setLocating(true);
-          }}>Pronađi izabranu</GameButton> : null}
           <GameButton size="small" variant="secondary" onClick={onCreateRootGroup}>
             Nova grupa/jedinica
           </GameButton>
         </div>
-        {hasLocate && matchedGroupIds ? <p className="armyv3-chart-hint" role="status">{formatRoundedNumber(matchedGroupIds.size)} pogodaka u rasporedu</p> : null}
       </header>
 
       <div

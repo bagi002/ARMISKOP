@@ -46,7 +46,10 @@ function SelectionPosition({ formations, simulationId, isSaving, isSingle, onBat
 
   return (
     <section aria-labelledby="formacije-polozaj">
-      <h3 id="formacije-polozaj">Položaj</h3>
+      <header>
+        <h3 id="formacije-polozaj">Položaj</h3>
+        {summary.center ? <GameButton size="small" variant="ghost" onClick={onCenter}>Prikaži na karti</GameButton> : null}
+      </header>
       <p>{describeCities(summary.cities)}{unitNodes.length ? <small className="ks-formation-orders">{describeSelectionOrders(unitNodes)}</small> : null}</p>
       {canCommand ? (
         <>
@@ -69,7 +72,6 @@ function SelectionPosition({ formations, simulationId, isSaving, isSingle, onBat
       <div className="ks-formation-actions">
         {!isSingle && actions.reserve > 0 ? <GameButton size="small" disabled={isBusy} onClick={() => setFormation('reserve')}>U rezervni sastav ({actions.reserve})</GameButton> : null}
         {!isSingle && actions.activate > 0 ? <GameButton size="small" disabled={isBusy} onClick={() => setFormation('activate')}>Aktiviraj ({actions.activate})</GameButton> : null}
-        {summary.center ? <GameButton size="small" variant="ghost" onClick={onCenter}>Prikaži na karti</GameButton> : null}
       </div>
       {mapUnits.notice ? <p className="is-warn" role="status">{mapUnits.notice}</p> : null}
       {mapUnits.message ? <p className="is-short" role="alert">{mapUnits.message}</p> : null}

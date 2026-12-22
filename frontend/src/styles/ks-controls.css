@@ -24,7 +24,7 @@
 [data-ui-style='komanda'] .ui-button:hover:not(:disabled, [aria-disabled='true']) { border-color: var(--ks-tekst); color: var(--ks-tekst); }
 [data-ui-style='komanda'] .ui-button:active:not(:disabled, [aria-disabled='true']) { box-shadow: var(--ks-dubina-udubljeno); transform: translateY(1px); }
 
-/* Zasječen ugao crta ::before, pa obris fokusa ostaje cijel. */
+/* Zasječen ugao crta ::before, pa obris fokusa ostaje cijel. Bez transition na boji da sivi tekst ne ostane na narandžastom pri učitavanju. */
 [data-ui-style='komanda'] .ui-button.variant-primary:not(:disabled, [aria-disabled='true']:not([aria-busy='true'])) {
   position: relative;
   isolation: isolate;
@@ -34,6 +34,7 @@
   color: var(--ks-na-akciji);
   font-weight: 700;
   filter: drop-shadow(0 3px 5px var(--ks-sjena));
+  transition: none;
 }
 [data-ui-style='komanda'] .ui-button.variant-primary:not(:disabled, [aria-disabled='true']:not([aria-busy='true']))::before {
   content: '';
@@ -45,8 +46,19 @@
     linear-gradient(var(--ks-sjaj-dugmeta) 1px, transparent 1px),
     linear-gradient(var(--ks-akcija-jaca), var(--ks-akcija) 45%, var(--ks-akcija-dno));
 }
-[data-ui-style='komanda'] .ui-button.variant-primary:hover::before { filter: brightness(1.1); }
+[data-ui-style='komanda'] .ui-button.variant-primary:not(:disabled, [aria-disabled='true']:not([aria-busy='true'])):hover::before { filter: brightness(1.1); }
 [data-ui-style='komanda'] .ui-button.variant-primary:not(.size-small) { min-height: 42px; padding: 0 22px 0 18px; }
+[data-ui-style='komanda'] .ui-button.variant-primary:is(:disabled, [aria-disabled='true']):not([aria-busy='true']),
+[data-ui-style='komanda'] .ui-button.variant-primary:disabled {
+  border: 1px dashed var(--ks-ivica);
+  background: var(--ks-udubljeno);
+  box-shadow: none;
+  color: var(--ks-tih);
+  filter: none;
+  transition: none;
+}
+[data-ui-style='komanda'] .ui-button.variant-primary:is(:disabled, [aria-disabled='true']):not([aria-busy='true'])::before,
+[data-ui-style='komanda'] .ui-button.variant-primary:disabled::before { content: none; }
 [data-ui-style='komanda'] .ui-button.variant-ghost { border-color: transparent; background: none; box-shadow: none; }
 [data-ui-style='komanda'] .ui-button.variant-danger { border-color: var(--ks-los); background: var(--ks-udubljeno); color: var(--ks-los); }
 [data-ui-style='komanda'] .ui-button:is(:disabled, [aria-disabled='true']):not([aria-busy='true']) { border: 1px dashed var(--ks-ivica); background: none; box-shadow: none; color: var(--ks-tih); }

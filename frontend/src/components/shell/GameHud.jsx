@@ -63,7 +63,7 @@ function DeskTitle({ name, summary, connectionError, slot }) {
 // meni je u traci, a depeše i kontrola poteza ostaju isti elementi, pa promjena prikaza ne gubi njihovo stanje.
 function GameHud({
   summary, loadFailed = false, connectionError = '', stateSlot, simulationId, onAdvanced, onPause, onToggleRail, isRailOpen,
-  desk = false, navProfile = 'full', ownedStates = [], activeKey = null, activeStateId = null,
+  desk = false, navProfile = 'full', ownedStates = [], activeKey = null, activeStateId = null, singleArmyId = null,
   deskEntry = null, deskDestinations = [], unDecisions = [], deskNote = '', deskDestinationKey = null, contextRef
 }) {
   const name = summary?.name ?? (loadFailed ? 'Partija nije učitana' : 'Učitavanje…');
@@ -77,7 +77,7 @@ function GameHud({
         <>
           <DeskTitle name={name} summary={summary} connectionError={connectionError} slot={play ? null : stateSlot} />
           {play ? <HudStateSlot slot={stateSlot} /> : null}
-          <DeskNav simulationId={simulationId} navProfile={navProfile} ownedStates={ownedStates} activeKey={activeKey} stateSlot={stateSlot} activeStateId={activeStateId} activeEntry={deskEntry} />
+          <DeskNav simulationId={simulationId} navProfile={navProfile} ownedStates={ownedStates} activeKey={activeKey} stateSlot={stateSlot} activeStateId={activeStateId} singleArmyId={singleArmyId} activeEntry={deskEntry} />
         </>
       ) : (
         <>

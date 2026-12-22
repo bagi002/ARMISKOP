@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { answerPendingDecision } from '../../api/simulationGovernmentApi';
 import { announceOpenItemsChanged } from '../../utils/dispatchUi';
 import { describePendingDecision } from '../../utils/governmentCabinetUi';
+import { isMinisterPostFilled } from '../../utils/governmentDeskUi';
 import { GamePanel } from '../ui';
 import PendingDecisionActions from './PendingDecisionActions';
 import RightsAnswerDetail from './RightsAnswerDetail';
 
-function DecisionCard({ decision, record, busy, canEdit, onAnswer }) {
+function DecisionCard({ decision, simulationId, record, busy, canEdit, onAnswer }) {
   const card = describePendingDecision(decision, record);
+  const postFilled = isMinisterPostFilled(decision, record);
   return (
     <li className={`gov-decision${card.deadline.urgent ? ' is-urgent' : ''}`} style={{ '--gov-color': card.color }}>
       <div className="gov-decision-head">
@@ -18,7 +20,7 @@ function DecisionCard({ decision, record, busy, canEdit, onAnswer }) {
       {card.option ? <span className="gov-decision-option">Opcija mandata: {card.option}</span> : null}
       {card.answerDetail?.granted ? <RightsAnswerDetail detail={card.answerDetail} note={card.answerNote} /> : <p className="gov-decision-consequence">{card.consequence}</p>}
       {canEdit
-        ? <PendingDecisionActions decision={decision} busy={busy} canEdit onAnswer={onAnswer} />
+        ? <PendingDecisionActions decision={decision} simulationId={simulationId} postFilled={postFilled} busy={busy} canEdit onAnswer={onAnswer} />
         : <span className="so-note">Odgovara vlasnik države.</span>}
     </li>
   );
@@ -57,7 +59,7 @@ function PendingDecisionsBar({ simulationId, stateId, record, canEdit, onAnswere
     <GamePanel className="gov-decisions" eyebrow={`Čeka tebe · ${decisions.length}`} title="Odluke koje čekaju premijera" accent="red" chamfered={false}>
       <ul className="gov-decision-list">
         {decisions.map((decision) => (
-          <DecisionCard key={decision.id} decision={decision} record={record} busy={busyId !== null} canEdit={canEdit}
+          <DecisionCard key={decision.id} decision={decision} simulationId={simulationId} record={record} busy={busyId !== null} canEdit={canEdit}
             onAnswer={(kind, extras) => answer(decision, kind, extras)} />
         ))}
       </ul>

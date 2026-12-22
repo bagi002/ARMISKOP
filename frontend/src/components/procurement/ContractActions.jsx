@@ -18,7 +18,7 @@ function ContractActions({ contract, isBusy, onPrepay, onAnnex, onCancel }) {
         </select>
       </label>
       <GameButton variant="ghost" disabled={isBusy} onClick={() => onAnnex(contract, shiftTurns)}>Potpiši aneks</GameButton>
-      <GameButton variant="danger" disabled={isBusy} onClick={() => onCancel(contract)}>Otkazi ostatak</GameButton>
+      <GameButton variant="danger" disabled={isBusy} onClick={() => onCancel(contract)}>Otkaži ostatak</GameButton>
     </div>
   );
 }

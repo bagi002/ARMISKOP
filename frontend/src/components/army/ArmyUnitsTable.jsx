@@ -21,7 +21,7 @@ const columns = [
   { key: 'displayName', label: 'Jedinica', rowHeader: true, sortable: true, render: (unit) => <UnitName unit={unit} /> },
   {
     key: 'fill', label: 'Popuna', sortable: true, className: 'ks-army-unit-fill',
-    render: ({ fill }) => (fill === null ? <span className="ks-army-none">—</span> : <ArmyFillBar ratio={fill} label="" />)
+    render: ({ fill, missing }) => (fill === null ? <span className="ks-army-none">—</span> : <ArmyFillBar ratio={fill} missing={missing} label="" />)
   },
   { key: 'missing', label: 'Fali', numeric: true, sortable: true, render: ({ missing }) => (missing > 0 ? formatRoundedNumber(missing) : <span className="ks-army-none">—</span>) },
   { key: 'weaponCount', label: 'Komada', numeric: true, sortable: true, render: ({ weaponCount }) => formatRoundedNumber(weaponCount) },

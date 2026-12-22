@@ -25,7 +25,7 @@ function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter
   const [searchParams] = useSearchParams();
   const { usesSeats, ownsState } = useMultiplayer();
   const [name, setName] = useState(army.name);
-  const crumb = resolveArmyCrumb(simulationId, { usesSeats: usesSeats && ownsState(army.stateId), searchParams });
+  const crumb = resolveArmyCrumb(simulationId, { usesSeats: usesSeats && ownsState(army.stateId), searchParams, explicitList: Boolean(tabs) });
   const marketBack = marketReturnPath(searchParams, simulationId);
   const mapLink = resolveArmyMapLink(searchParams, simulationId, army.hasMap);
   const formation = buildNodeFormation(commandCenter?.index, commandCenter?.rootNode);
@@ -59,7 +59,7 @@ function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter
           <ul>{battleLinks.map(({ id, name: battleName, to }) => <li key={id}><Link to={to}>{battleName}</Link></li>)}</ul>
         </details>
       ) : <Chip tone={battles ? 'red' : 'green'}>{battles ? `U bitci · ${battles}` : 'Van bitke'}</Chip>}
-      <ArmyFillBar ratio={formation?.fillRatio} className="army-banner-fill" />
+      <ArmyFillBar ratio={formation?.fillRatio} missing={formation?.missing} className="army-banner-fill" />
       <ArmyBaseCitySelect army={army} simulationId={simulationId} />
     </>
   );

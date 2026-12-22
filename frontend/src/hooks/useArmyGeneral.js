@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   addGeneralGoal, deleteGeneralGoal, fetchGeneral, moveGeneralGoal, updateGeneralGoal
 } from '../api/simulationGeneralApi';
-import { saveMandateOption } from '../api/simulationGovernmentApi';
+import { saveMandateOption, saveMandateOptions } from '../api/simulationGovernmentApi';
 
-// Kartica General (REQ-SW-401): zapis generala; izmjene ciljeva vracaju svjez zapis, opcije se cuvaju preko mandata.
+// Kartica General (REQ-SW-401, REQ-SW-1373): zapis generala; izmjene ciljeva vracaju svjez zapis, opcije se cuvaju preko mandata.
 function useArmyGeneral(simulationId, armyId) {
   const [record, setRecord] = useState(null);
   const [error, setError] = useState('');
@@ -49,6 +49,7 @@ function useArmyGeneral(simulationId, armyId) {
     busy,
     reload: load,
     toggleOption: (optionKey, enabled) => saveOption(optionKey, { enabled }),
+    applyOptions: (options) => apply(() => saveMandateOptions(simulationId, record.stateId, record.post, options), { reload: true }),
     saveParams: (optionKey, params) => saveOption(optionKey, { params }),
     addGoal: (goal) => apply(() => addGeneralGoal(simulationId, armyId, goal)),
     updateGoal: (goalId, params) => apply(() => updateGeneralGoal(simulationId, armyId, goalId, params)),

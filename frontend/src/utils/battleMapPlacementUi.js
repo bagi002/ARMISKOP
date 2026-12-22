@@ -89,10 +89,10 @@ function validateMapPlacement(preview) {
 function describeShortfall(preview, cellKm2) {
   if (!preview || preview.error) return '';
   const parts = [];
-  if (preview.targetShortfall > 0) parts.push(`cilj ${preview.targetShortfall * cellKm2} km2`);
-  if (preview.backlineShortfall > 0) parts.push(`zaleđe ${preview.backlineShortfall * cellKm2} km2`);
+  if (preview.targetShortfall > 0) parts.push(`cilj ${preview.targetShortfall * cellKm2} km²`);
+  if (preview.backlineShortfall > 0) parts.push(`zaleđe ${preview.backlineShortfall * cellKm2} km²`);
   return parts.length > 0
-    ? `Na mapi nema dovoljno slobodnih ćelija uz ovaj dio granice (${parts.join(', ')} ostaje van prikaza). Bitka i dalje važi po km2.`
+    ? `Na mapi nema dovoljno slobodnih ćelija uz ovaj dio granice (${parts.join(', ')} ostaje van prikaza). Bitka i dalje važi po km².`
     : '';
 }
 

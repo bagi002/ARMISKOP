@@ -21,7 +21,7 @@ function CreateSimulationPreviewStep({ simulationName, startYear, editor, entrie
         <div className="creation-preview-tile">
           <span className="ui-muted">Kontinent</span>
           <strong>{formatMapKm2(mapped.reduce((sum, entry) => sum + entry.km2, 0))}</strong>
-          <span className="ui-muted">{result ? `${result.cells.length.toLocaleString('sr-RS')} ćelija od 100 km2` : '...'}</span>
+          <span className="ui-muted">{result ? `${result.cells.length.toLocaleString('sr-RS')} ćelija od 100 km²` : '...'}</span>
         </div>
         <div className="creation-preview-tile">
           <span className="ui-muted">Države na mapi</span>

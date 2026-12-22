@@ -117,15 +117,19 @@
 .ks-people-skill-list i { width: 0.7rem; height: 0.7rem; border-radius: 2px; }
 .ks-people-skill-list small { color: var(--ks-tih); text-align: right; }
 
-.ks-people-knowledge { display: grid; gap: 7px; padding: 10px; border: 1px solid var(--ks-crna); border-left: 3px solid var(--ks-linija); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+.ks-people-knowledge { display: grid; gap: 7px; min-width: 0; padding: 10px 12px; border: 1px solid var(--ks-crna); border-left: 3px solid var(--ks-linija); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
 .ks-people-knowledge.is-good { border-left-color: var(--ks-dobar); }
 .ks-people-knowledge.is-warn { border-left-color: var(--ks-paznja); }
 .ks-people-knowledge.is-bad { border-left-color: var(--ks-los); }
+.ks-people-kscale { min-width: 0; }
+.ks-people-ktrack-wrap { position: relative; }
 .ks-people-kscale svg { display: block; width: 100%; height: 10px; }
 .ks-people-ktrack { fill: var(--ks-plocha); }
 .ks-people-kdrain { fill: color-mix(in srgb, var(--ks-los) 38%, transparent); }
-.ks-people-kpin { fill: var(--ks-akcija); stroke: var(--ks-tekst); stroke-width: 1.2; }
-.ks-people-kticks { display: flex; justify-content: space-between; margin-top: 2px; color: var(--ks-tih); font-size: 14px; }
+.ks-people-kpin { position: absolute; top: 50%; width: 10px; height: 10px; border: 1.5px solid var(--ks-tekst); border-radius: 50%; background: var(--ks-akcija); transform: translate(-50%, -50%); box-sizing: border-box; pointer-events: none; }
+.ks-people-kticks { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin-top: 2px; color: var(--ks-tih); font-size: 14px; }
+.ks-people-kticks span { white-space: nowrap; }
+.ks-people-kticks span:last-child { text-align: right; }
 .ks-people-ksources { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
 .ks-people-ksources li { display: grid; grid-template-columns: 0.65rem minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .ks-people-ksources i { width: 0.65rem; height: 0.65rem; border-radius: 2px; background: var(--ks-dobar); }

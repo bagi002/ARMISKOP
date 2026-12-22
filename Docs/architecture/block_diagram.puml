@@ -4077,7 +4077,11 @@ RetireNotice1181 --> RetirePolicy1180
 RetireNotice1181 --> OfferAnswer681 : isti obrazac depese (simulation_pending_decisions)
 RetireApi1182 --> RetirePolicy1180
 RetireUi1183 --> RetireApi1182 : GET vlade, POST imenovanja
-OfferUi681 --> RetireNotice1181 : Procitano
+OfferUi681 --> RetireNotice1181 : Procitano (REQ-SW-1368: sporedno kad je prazno, jedino kad je popunjeno)
+component "governmentDeskUi\n(ministryAppointHref, isMinisterPostFilled;\n8 resora vlade)" as RetireAppoint927
+OfferUi681 --> RetireAppoint927 : Imenuj novog -> candidate=1 (ne oznacava procitano)
+RetireAppoint927 --> CabinetDesk635 : 7 resora (cabinetPost + candidate=1)
+RetireAppoint927 --> DefenseDesk633 : Odbrana (defenseDeskHref pick=true)
 
 ' REQ-SW-1283..1285: osnove Komandnog stola (#625)
 component "Izbor modula\nUI_MODULES / useUiModule" as DeskModules625
@@ -4204,10 +4208,12 @@ DecisionQueue630 --> DecisionTarget630 : konkretan predmet i povratna adresa
 ' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
 component "Okvir Države / StateDeskBar" as StateDesk653
 component "Pregled / StateOverviewDesk" as StateOverview653
+component "Sklopljeni red preuzimanja\nConfederationTakeoverPanel\n(REQ-SW-1367)" as TakeoverRow928
 component "Teritorija / StateTerritoryDesk" as StateTerritory653
 component "Grad i fabrika / SimulationCityPage" as StateCity653
 StateDesk653 --> DeskContext860 : ime, puno zaglavlje, povratak i Ustanak (REQ-SW-1348)
 StateDesk653 --> StateOverview653 : izabrana država, fokusirana karta (HeadquartersMap, #822, #937) i pokazatelji
+StateOverview653 --> TakeoverRow928 : dno Pregleda kad je dostupno (details + GameModal)
 StateDesk653 --> StateTerritory653 : gradovi, fabrike, postojeća prava
 StateTerritory653 <--> StateCity653 : tačan predmet, povratak sa izborom i opsegom
 
@@ -4422,11 +4428,11 @@ component "ArmyNodeHeader / modal i util oznake\n(ujednačeni nazivi bez Holding
 ArmyTerms1349 --> ArmyLabels1349 : ista terminologija odvojena od Rezervnog sastava
 
 ' REQ-SW-1360, REQ-SW-1361, REQ-SW-1362, REQ-SW-1363: upravljanje sastavom vojske (#863)
-component "Formacije: spisak, karta i radnje za izbor\n(ArmyFormationsView, useArmyFormations)" as Formations863
+component "Raspored: Stablo ili Spisak, karta i radnje za izbor\n(ArmyFormationsView, useArmyFormations)" as Formations863
 component "Prostorna provjera\n(shared: territorialRegroupPlanner, armyRegroupUi)" as Regroup863
 component "Grupna radnja nad vojskom\n(backend: POST /groups/batch, jedna transakcija)" as GroupBatch863
 component "Promijeni sastav\n(MapUnitOrganization na glavnoj mapi)" as MapOrganization863
-ArmyDesk637 --> Formations863 : kartica Raspored; Šema zadržava dijagram
+ArmyDesk637 --> Formations863 : kartica Raspored
 Formations863 --> MovementUi351 : zajednički izbor i ista naređenja
 Formations863 --> Regroup863 : položaj jedinica i sastav
 Formations863 --> GroupBatch863 : move, createFormation, refill, upgrade, elite, autoRefill, formation
@@ -4444,4 +4450,37 @@ component "simulationEconomyReadRepository\n(findEconomyState)" as EconRead1355
 component "simulationUnSharedRepository / simulationUnMemberMetricsRepository\n(listActiveUnMembershipRows, loadUnMemberMetrics)" as UnTerr1355
 EconRead1355 --> StateTerritory1355 : zbir territoryKm2 aktivnih članica
 UnTerr1355 --> StateTerritory1355 : SQL zbir territories aktivnih članica
+
+' REQ-SW-1356: sitne ispravke prikaza (#876)
+component "PauseMenu / ks-controls / ks-registry / base.css\n(MP uslov, kontrast Završi potez, tfoot 7px, Source Sans 3)" as UiFixes1356
+component "StateKnowledgeDeskBlock / StatePeopleCitiesTable\n(neodsječen pokazivač skale, ispravljena linija reda grada)" as PeopleFixes1356
+PauseMenu572 --> UiFixes1356 : usesReadyTurn && !autoSeat
+KnowledgeUi261 --> PeopleFixes1356 : km² i poravnanje reda
+
+' REQ-SW-1365: jedinstveni nazivi nivoa odnosa (#931)
+WorldRelations709 --> DiplomacyShared361 : resolveRelationLevel i RELATION_LEVELS za nazive i legendu
+
+' REQ-SW-1366: automatski izbor prve vojske i direktan ulaz za jednu vojsku (#929)
+component "armyRegistryDeskUi\n(sortArmyRows, resolveSingleArmyId, shouldAutoOpenSingleArmy, withArmyRegistryList)" as ArmyAutoOpen1366
+ArmiesPage --> ArmyAutoOpen1366 : prvi red (selectedDirectoryEntry), ?list=1 čuva registar
+ArmyAutoOpen1366 --> ArmyDetailsPage : direktan ulaz kada je tačno jedna vlastita vojska
+
+' REQ-SW-1370 do REQ-SW-1374: stablo organizacije i kartice vojske (#951, #892, #916, #930)
+component "Stablo vojske\n(ArmyTree, okvir sa brojevima, prikaz preko cijelog ekrana)" as ArmyTree951
+component "Traka radnji preko cijelog ekrana\n(ArmyTreeActions)" as ArmyTreeActions951
+component "Naoružanje: putanja kao naslov, Popuna i Komada\n(ArmyNodeHeader, ArmyTreeNav)" as ArmyWeapons951
+component "Nabavke: ugovori i naredni potezi\n(ArmyContractsDesk, ContractCalendar)" as ArmyContracts951
+component "Stilovi generala\n(shared: generalStyles; GeneralStyleBar, GeneralStylePreview)" as GeneralStyles951
+component "Više opcija mandata u jednoj transakciji\n(backend: POST /mandates/:post/options)" as MandateBatch951
+component "Potrebna pažnja sa narudžbom\n(buildShortageAttention, ArmyAttentionCard)" as ArmyAttention951
+Formations863 --> ArmyTree951 : prvi prikaz; isti izbor kao Spisak i karta
+ArmyTree951 --> ArmyTreeActions951 : izbor dok je stablo preko cijelog ekrana
+ArmyTree951 --> GroupBatch863 : prevlačenje = move | createFormation
+ArmyTreeActions951 --> GroupBatch863 : move | createFormation
+ArmyDesk637 --> ArmyWeapons951 : kartica Naoružanje
+ArmyDesk637 --> ArmyContracts951 : kartica Nabavke
+ArmyDesk637 --> ArmyAttention951 : kartica Pregled; „Naruči“ otvara Nabavku sa vojskom i kategorijom
+ArmyDesk637 --> GeneralStyles951 : kartica General
+GeneralStyles951 --> MandateBatch951 : svih osam opcija odjednom
+MandateBatch951 --> DB : opcije mandata
 @enduml

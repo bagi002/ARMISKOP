@@ -19593,13 +19593,13 @@
     samo vlasnik vojske.
 
 - id: REQ-SW-1361
-  name: Površina Formacije na kartici Raspored
+  name: Spisak formacija, karta i radnje za izbor na kartici Raspored
   status: In Review
   refines: REQ-013
   description: >
-    Issue #863. Dopuna REQ-SW-957 i REQ-SW-1302. Raspored na Komandnom stolu otvara Formacije: lijevo spisak svih
-    jedinica po formacijama, desno karta partije, a ispod nje radnje za izbor. Dijagram cijele vojske sa svim
-    dosadašnjim radnjama ostaje u prikazu Šema (`?layout=chart`).
+    Issue-i #863 i #951. Dopuna REQ-SW-957 i REQ-SW-1302. Raspored na Komandnom stolu ima dva prikaza iste organizacije:
+    Stablo (REQ-SW-1370), koje se prvo otvara, i Spisak (`?layout=list`): lijevo spisak svih jedinica po formacijama,
+    desno karta partije, a ispod nje radnje za izbor. Karta i radnje su iste u oba prikaza.
     Spisak ima kolone Položaj (ljudi, popuna, manjak, grad, udaljenost jedinice od težišta formacije, raspon
     formacije) i Naoružanje (ima / treba po vrsti), pretragu po jedinici i gradu i filtere: fali oprema, 120 km ili
     više od formacije, rezervni sastav, u bici. Klik bira red, Ctrl i kvadratić dodaju, Shift bira niz, dvoklik otvara
@@ -19617,7 +19617,7 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue #863. Kada ništa nije izabrano, Formacije prikazuju raspon svake formacije i prijedlog pregrupisavanja:
+    Issue #863. Kada ništa nije izabrano, Raspored prikazuje raspon svake formacije i prijedlog pregrupisavanja:
     jedinice koje stoje bliže drugoj formaciji istog vida i roda. Prijedlog čuva 2–4 podređena po formaciji, traži
     dobitak od bar 25 km i ne predlaže prelazak poslije kojeg bi sama jedinica bila dalje od svoje formacije. Jedinice u
     bici, u prelazu rezervnog sastava i formacije sa nepoznatim položajem se izostavljaju. Svaka stavka se može skinuti;
@@ -19724,3 +19724,175 @@
     `simulationUnMemberMetricsRepository.js` (`loadUnMemberMetrics`, pa UN tabla nadzora i uslov
     `territory_max`). Za obične države vraća se njihova sopstvena kolona `territories`, a za konfederaciju
     bez članica 0 km².
+
+- id: REQ-SW-1356
+  name: Sitne ispravke prikaza (Pauza, Završi potez, Narod, Bitka, km², Source Sans 3)
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #876. Dopuna REQ-SW-1284, REQ-SW-1285 i REQ-SW-1333 po pravilima iz `Docs/stil/komandni-sto.md`
+    (obje palete Standardna i Roza, kontrast >= 4,5:1, 1920 × 1080):
+    (1) Meni pauze (`PauseMenu.jsx`) rečenicu „Mrežna partija ostaje aktivna dok je meni otvoren.“ prikazuje
+    samo u mrežnoj igri (`usesReadyTurn && !autoSeat`), a ne u samostalnoj igri.
+    (2) Glavno dugme (`.ui-button.variant-primary`, uključujući „Završi potez“ u `ks-controls.css`) u
+    onemogućenom stanju pri učitavanju dobija eksplicitnu udubljenu podlogu (`--ks-udubljeno`), čitljiv tekst
+    (`--ks-tih`, kontrast > 10:1 u obje palete), isključen `::before` sloj i bez tranzicije boje kako sivi tekst
+    nikada ne bi ostao preko narandžaste podloge.
+    (3) Na ekranu Država → Narod, pokazivač na skali „Indeks znanja“ (`StateKnowledgeDeskBlock.jsx`) prikazuje se
+    kao neistegnut kružni element ograničen unutar trake bez odsijecanja na desnom rubu, oznake skale se uredno
+    prelamaju bez prelivanja, a u `StateKnowledgeIndex.jsx` tačka ostaje u granicama skale. U tabeli gradova
+    (`StatePeopleCitiesTable.jsx`) flex raspored je premješten na unutrašnji `div.ks-people-city-cell` unutar
+    `td` tako da se donja linija reda crta u ravni cijelog reda umjesto ispod imena grada.
+    (4) U `ks-registry.css`, `tfoot` tabele `.ui-table` dobija isto vodoravno popunjavanje (`7px`) kao `thead` i
+    `tbody`, čime je red „Ukupno“ u tabeli gubitaka bitke poravnat sa kolonama bez pomaka od 7 px.
+    (5) Sve korisnički vidljive oznake površine `km^2` i `km2` u `frontend/src/` i `backend/src/` (hronika,
+    poruke validacije, prikazi država, bitaka i mira) ujednačene su na `km²`, bez izmjene API ključeva, imena
+    polja i kolona u bazi.
+    (6) U `base.css` kontrole formi (`button`, `input`, `optgroup`, `select`, `textarea`) nasljeđuju font
+    (`font-family: inherit`), pa dugmad i polja u cijeloj igri (Narod „Za univ.“, Univerziteti, Inženjeri,
+    Odnosi → Pregovori, Nabavka → Statistika, kartice grada, Nova igra) koriste lokalni `Source Sans 3`
+    umjesto sistemskog Ariala, uz očuvane naslovne fontove tamo gdje su izričito zadati.
+
+- id: REQ-SW-1365
+  name: Jedinstveni nazivi nivoa odnosa na karti Svijeta i ekranu Odnosi
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #931. Dopuna REQ-SW-1289. Karta javnih odnosa u Svijetu (`worldRelationsMapUi.js`,
+    `WorldRelationsMap.jsx`) više ne imenuje odnose po predznaku (`Negativan`, `Neutralan`, `Pozitivan`),
+    već za naziv svakog odnosa koristi zajedničku funkciju `resolveRelationLevel` iz
+    `shared/diplomacy/relationPolicy.js` (`Neprijateljski`, `Hladni`, `Neutralni`, `Dobri`, `Prijateljski`),
+    tako da ista numerička vrijednost ima isti naziv na ekranu Odnosi, diplomatskom pregledu države i
+    karti Svijeta (uključujući i razvojni prikaz spiska). Predznak i jačina nijanse boje na karti
+    (`tone` i `strength`) i dalje prate tačnu vrijednost odnosa. Legenda skale ispod karte prikazuje
+    istih pet nivoa izvedenih iz `RELATION_LEVELS` sa graničnim vrijednostima (`−100`, `−50`, `−15`,
+    `+15`, `+50`, `+100`), uz poštovanje pravila iz `Docs/stil/komandni-sto.md` (1920 × 1080, obje palete,
+    minimalna slova 13 px, tekst uz boju).
+
+- id: REQ-SW-1366
+  name: Automatski izbor prve vojske u registru i direktan ulaz za jednu vojsku
+  status: In Review
+  refines: REQ-012
+  description: >
+    Issue #929. Dopuna REQ-SW-957 i REQ-SW-1292. U registru Vojski na Komandnom stolu (`ArmyRegistryDesk`),
+    kada adresa ne sadrži `?army=` (ili kada traženi ID nije u prikazanom spisku), automatski je izabrana
+    prva vojska po važećem sortiranju tabele (`sortArmyRows` + `selectedDirectoryEntry`, po uzoru na registre
+    Svijeta), pa bočni panel „Izabrana vojska“ više nije prazan dok postoje vojske. Kada igrač ima tačno jednu
+    vojsku u opsegu (jedna vlastita vojska za ulaz „Vojska“ u HUD-u preko `resolveSingleArmyId` /
+    `resolvePlayEntryHref`, odnosno jedna vidljiva vlastita vojska pri ulasku na registar bez eksplicitnih
+    parametara `list`, `army`, `q`, `sort`, `dir`), ulaz vodi pravo u njen dosije. Povratak iz dosijea na
+    registar (putanja „Moje vojske“ / „Vojske“ preko `resolveArmyCrumb(..., { explicitList })`, dugme
+    „Nazad na vojske“ i odredište „Vojske“ u drugoj traci HUD-a) dodaje parametar `?list=1` kada adresa nema
+    druge eksplicitne parametre registra, pa povratak nikada ne odbija igrača nazad u dosije i registar ostaje
+    dostupan. Pri otvaranju vojske iz registra `SimulationArmiesPage` čuva `army=<id>` u povratnom URL-u. Bez
+    ijedne vojske u opsegu ostaju prazna poruka i dugme „Kreiraj vojsku“ bez natpisa „Izaberi vojsku iz
+    registra.“.
+
+- id: REQ-SW-1367
+  name: Sklopljen red za jednokratno preuzimanje republike na Pregledu
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #928. Dopuna REQ-SW-612, REQ-SW-622 i REQ-SW-1295 po pravilima iz `Docs/stil/komandni-sto.md`
+    (1920 × 1080, obje palete Standardna i Roza, bez gubitka podataka i radnji). Jednokratno preuzimanje
+    republike iz konfederacije (`ConfederationTakeoverPanel`) premješteno je iz stalno vidljive ploče sa
+    narandžastim `variant="primary"` dugmetom u sklopljeni `<details>` red na dnu Pregleda
+    (`StateOverviewDesk` i klasični `StateOverviewTab`) pod tačnim naslovom „Preuzmi republiku (jednom u partiji)“.
+    Unutar reda nalaze se izbor republike i sekundarno dugme (`variant="secondary"`, bez `variant="primary"`).
+    Klik na dugme ne izvršava radnju odmah, već otvara potvrdu (`GameModal`) u kojoj su navedeni ime izabrane
+    republike, ime konfederacije, napomena da konfederaciju tada preuzima njena vlada i upozorenje da se radnja
+    ne može vratiti. Fokus pri otvaranju ide na „Odustani“, `Esc` zatvara potvrdu i vraća fokus na dugme koje
+    ju je otvorilo. Tek klik na „Potvrdi preuzimanje“ šalje `POST /multiplayer/confederation-takeover`.
+    Kada radnja nije moguća (`!takeover?.available` ili prazna lista članica), sklopljeni red se ne prikazuje.
+    Sva nova pravila u `ks-state-work.css` ograničena su na `.ks-`.
+
+- id: REQ-SW-1368
+  name: Depeša o penziji ministra sa glavnim dugmetom „Imenuj novog“
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #927. Dopuna REQ-SW-1181 i REQ-SW-1283 po pravilima iz `Docs/stil/komandni-sto.md`
+    (1920 × 1080, Standardna i Roza paleta, bez gubitka podataka i radnji).
+    (1) `pendingDecisionRepository` u `SELECT_DECISIONS` kroz `LEFT JOIN simulation_government_posts`
+    dodaje polje `postFilled` (i `simulationId` u mapirani zapis), pa i ladica depeša (`DispatchTray` /
+    `DecisionDossier`) i traka u Vladi (`PendingDecisionsBar`) tačno znaju da li je resor u međuvremenu
+    popunjen; u `PendingDecisionsBar` prednost ima svjež `record.posts` preko `isMinisterPostFilled`.
+    (2) Kada je resor iz depeše `minister_retired` upražnjen, `PendingDecisionActions` prikazuje glavno
+    dugme (`variant="primary"`) „Imenuj novog“ koje otvara izbor kandidata za taj resor, a „Pročitano“
+    postaje sporedno dugme (`variant="secondary"`). Otvaranje izbora ne označava depešu kao pročitanu
+    (`onAnswer` se ne poziva, a `Enter` u dosijeu ne potvrđuje depešu dok je mjesto prazno). U
+    `DispatchTray`, klik na „Imenuj novog“ zatvara dosije i ladicu da ne prekrivaju izbor kandidata.
+    (3) Kada je mjesto u međuvremenu popunjeno (`postFilled === true`), ostaje samo glavno dugme
+    „Pročitano“. Nakon imenovanja, rekonstrukcije ili razrješenja, `useStateGovernment` emituje
+    `announceOpenItemsChanged` kako bi ladica depeša odmah osvježila `postFilled`.
+    (4) Zajednička funkcija `ministryAppointHref` u `governmentDeskUi.js` pokriva svih 8 resora vlade:
+    za Odbranu u prikazu Komandnog stola vraća `defenseDeskHref(..., { pick: true })`
+    (`?tab=defense&defenseView=mandate&candidate=1`), a za ostalih 7 resora (i Odbranu van tog prikaza)
+    `?tab=government&cabinetPost=<post>&candidate=1`. `CabinetDesk` i klasični `StateGovernmentTab`
+    otvaraju izbor kandidata na osnovu `candidate=1` za upražnjeno mjesto ili premijera i uklanjaju
+    parametar po zatvaranju.
+
+- id: REQ-SW-1370
+  name: Stablo organizacije vojske sa premještanjem i prikazom preko cijelog ekrana
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue-i #951 i #892. Dopuna REQ-SW-1361. Raspored prvo otvara Stablo: vojska i Rezerva na vrhu, ispod njih vidovi,
+    formacije i jedinice, složene ispod svoje formacije. Stara adresa šeme (`?layout=chart`) vodi na Stablo. Prekidač
+    vida prikazuje cijelu vojsku, samo Kopnenu vojsku ili samo RV i PVO; pretraga i filteri iz Spiska ističu pogotke.
+    Kartica nosi samo simbol, naziv, popunu, broj jedinica formacije i oznaku kada nešto traži pažnju (u bici, slaba
+    popuna, prazna formacija, istrošena oprema, na putu, 120 km ili više od formacije). Rezervni sastav pokazuje katanac
+    na simbolu. Svi ostali brojevi (naoružanje, manjak, poeni, ljudi, grad, udaljenost, raspon, elitnost i kategorije sa
+    naručenim) su u okviru koji se otvara kada pokazivač zastane na kartici, a pritisak na karticu ga zatvara.
+    Hijerarhija se mijenja u samom stablu. Prevlačenje kartice, ili cijelog izbora, na formaciju ga premješta; cijeli
+    stupac formacije je cilj. Kartica vojske prima na vrh vojske, a mjesto „+“ pravi novu formaciju od prevučenih ili
+    izabranih grupa. Tokom prevlačenja su istaknuta samo mjesta koja po pravilima REQ-SW-1360 mogu primiti izbor, a uz
+    ivicu vidnog polja stablo se samo pomjera. Klik bira, Ctrl dodaje, Shift bira niz, dvoklik otvara naoružanje, a desni
+    klik vodi na radnje. Grane se skupljaju pojedinačno ili sve odjednom; skupljena formacija pokazuje simbole jedinica.
+    Dugme „Cijeli ekran“ otvara alate i stablo preko cijele igre. Tada jedan red na dnu nosi izbor: premještanje u drugu
+    ili novu formaciju i sve radnje jednog čvora. Isto dugme ili Esc vraća stablo uz radnje i kartu, prije menija pauze;
+    otvoren prozor se zatvara prvi. Izbor, skupljene grane i položaj stabla se pri tome ne gube. Slova su najmanje 13 px,
+    a vojska koja ne staje u širinu pomjera se unutar stabla, bez skrola stranice.
+
+- id: REQ-SW-1371
+  name: Čitljiva kartica Naoružanje u dosijeu vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #951. Dopuna REQ-SW-1302. Putanja do izabranog čvora je naslov ploče: nadređene grupe su veze, a izabrani čvor
+    je naslov. Stablo jedinica ima kolone Popuna i Komada umjesto tačaka i legende. Tabela naoružanja se pomjera
+    unutar ploče, pa filteri i zaglavlje ostaju vidljivi. Popuna sa manjkom se ni ovdje ne zaokružuje na 100%, u stablu
+    i u traci formacije, pa je broj isti kao u Rasporedu i Pregledu.
+
+- id: REQ-SW-1372
+  name: Ugovori i naredni potezi na kartici Nabavke
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #951. Dopuna REQ-SW-1302. Nabavke imaju dvije ploče. Lijevo je registar ugovora (aktivni / završeni i otkazani)
+    sa zbirom, količinom koja stiže, sljedećom isporukom, ratom i stanjem. Desno je pregled narednih poteza: šta stiže i
+    koliko se plaća u svakom od njih. Izbor ugovora u registru ili u pregledu otvara njegov dosije na istom mjestu, sa
+    svim dosadašnjim radnjama (rate, aneks, otkazivanje), a „Zatvori“ vraća pregled. Izbor se čuva u adresi.
+
+- id: REQ-SW-1373
+  name: Tri gotova stila AI generala
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue-i #916 i #951. General ima tri stila: Štedljivo, Uravnoteženo i Borbeno. Svaki zadaje svih osam opcija i
+    njihove parametre u dozvoljenim granicama; Uravnoteženo su podrazumijevane vrijednosti. Prije primjene igrač vidi šta
+    se mijenja: koje se opcije uključuju ili isključuju i koji parametri dobijaju drugu vrijednost. Stanje koje ne
+    odgovara nijednom stilu piše „Prilagođeno“, a „Isključi sve“ gasi opcije i čuva njihove parametre. Opcije se i
+    dalje podešavaju pojedinačno: lista lijevo, a desno sljedeći potez, prošli potez i parametri izabrane opcije.
+    `POST /api/simulations/:id/states/:stateId/mandates/:post/options` čuva više opcija u jednoj transakciji; greška u
+    jednoj ne mijenja nijednu, a prazan spisak i ista opcija dva puta se odbijaju. Prava su ista kao za jednu opciju.
+
+- id: REQ-SW-1374
+  name: Stvarni manjak kao odluka u Potrebnoj pažnji
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue-i #930 i #951. Dopuna REQ-SW-1302. Potrebna pažnja na Pregledu navodi i svaku kategoriju u kojoj manjak ne
+    pokrivaju ni Rezerva ni naručeno, najveći prvi, sa brojem jedinica i već pokrivenim dijelom. Dugme „Naruči N …“
+    otvara Nabavku sa izabranom vojskom i kategorijom; samo prva stavka je glavna radnja ploče. Popuna vojske kojoj
+    nešto fali ne prikazuje se kao 100%.

@@ -25,7 +25,7 @@ function validateTerritorySplit(stateRow, conversionMembers) {
 
   if (memberTerritoryTotal !== sourceTerritory) {
     throw new Error(
-      `Zbir teritorija clanica (${memberTerritoryTotal} km^2) mora biti jednak teritoriji drzave "${stateRow.name}" (${sourceTerritory} km^2).`
+      `Zbir teritorija clanica (${memberTerritoryTotal} km²) mora biti jednak teritoriji drzave "${stateRow.name}" (${sourceTerritory} km²).`
     );
   }
 }

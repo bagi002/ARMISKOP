@@ -1,4 +1,4 @@
-/* Površina „Formacije“ (REQ-SW-1361): lijevo spisak jedinica, desno karta i radnje za izbor. Pomjeraju se samo spisak i ploča izbora. */
+/* Raspored kao Spisak (REQ-SW-1361): lijevo jedinice, desno karta i radnje za izbor. Stablo je u ks-army-tree.css. */
 .ks-formations {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 850px) minmax(0, 1fr);
@@ -14,12 +14,13 @@
   background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
   box-shadow: var(--ks-dubina-plocha);
 }
-.ks-formation-tools { flex-wrap: nowrap; justify-content: flex-start; }
+.ks-formation-tools { display: flex; align-items: center; gap: 4px 12px; padding: 4px 8px; border: 1px solid var(--ks-linija); background: var(--ks-udubljeno); }
 .ks-formation-tools:has(> p) { flex-wrap: wrap; }
+.ks-formation-tools > p { width: 100%; margin: 0; color: var(--ks-paznja); }
 .ks-formation-tools input[type='search'] { flex: 1; min-width: 9rem; min-height: 32px; padding: 3px 8px; }
-.ks-army-node-bar .ui-tabs { flex: none; margin: 0; }
-.ks-army-node-bar .ui-tab { min-height: 32px; padding: 3px 9px; font-size: 15px; white-space: nowrap; }
-.ks-army-node-bar .ui-tab .ui-chip { margin-left: 5px; padding: 0 5px; font-size: 13px; }
+.ks-formation-tools .ui-tabs { flex: none; margin: 0; }
+.ks-formation-tools .ui-tab { min-height: 32px; padding: 3px 9px; font-size: 15px; white-space: nowrap; }
+.ks-formation-tools .ui-tab .ui-chip { margin-left: 5px; padding: 0 5px; font-size: 13px; }
 .ks-formation-tools > .ui-button { flex: none; }
 
 .ks-formation-board { display: flex; flex-direction: column; padding: 8px; }
@@ -105,8 +106,6 @@
 .ks-formation-selection .army-node-actions { gap: 4px; }
 .ks-formations .ks-formation-selection .army-node-actions .ui-button { min-height: 28px; line-height: 1.3; padding: 2px 8px; font-size: 15px; }
 .ks-formation-columns { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.06fr) minmax(0, 0.94fr); gap: 14px; min-height: 0; }
-.ks-formation-columns.is-regroup { flex: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.ks-formation-columns.is-overview { flex: 1; grid-template-columns: minmax(0, 1fr); }
 .ks-formation-columns > section { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ks-formation-columns h3 { margin: 0; color: var(--ks-tih); font: 600 20px/1.1 var(--ks-naslovi); }
 
@@ -123,6 +122,8 @@
 .ks-formation-create .ui-button { flex: none; }
 .ks-formation-check { display: flex; align-items: center; gap: 7px; font-size: 15px; cursor: pointer; }
 .ks-formation-check input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--ks-akcija); }
+.ks-formation-selection > .ks-formation-actions .ui-button { min-height: 28px; padding: 2px 8px; font-size: 15px; line-height: 1.3; }
+.ks-formation-columns > section > header { justify-content: space-between; }
 .ks-formation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; }
 .ks-formation-actions label { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 400; }
 .ks-formation-actions select { width: auto; min-height: 28px; padding: 1px 6px; font-size: 15px; }
@@ -136,16 +137,22 @@
 .ks-formation-supply th:first-child { text-align: left; }
 .ks-formation-supply tbody th { font-weight: 400; }
 .ks-formation-supply thead th { background: var(--ks-plocha); color: var(--ks-tih); font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
-.ks-formation-regroup .ks-formation-supply :is(th, td) { height: 30px; white-space: nowrap; }
+.ks-formation-regroup .ks-formation-supply :is(th, td) { padding-inline: 6px; white-space: nowrap; }
 .ks-formation-supply tbody tr { border-top: 1px solid var(--ks-linija); }
 
-.ks-formation-regroup header p { margin-left: auto; font-size: 14px; }
+.ks-formation-army header p { margin-left: auto; font-size: 14px; }
+.ks-formation-army > .ks-formation-columns { flex: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.ks-formation-regroup { min-height: 0; }
+.ks-formation-regroup header { min-height: 28px; }
+.ks-formation-regroup :is(h3, .ui-tab) { white-space: nowrap; }
 .ks-formation-regroup .ui-tabs { margin: 0; }
-.ks-formation-moves { flex: 0 1 auto; min-height: 0; }
-.ks-formation-regroup section > .ui-button { flex: none; align-self: flex-start; }
-.ks-formation-regroup section > small { font-size: 14px; }
-.ks-formation-spread { min-height: 0; overflow: auto; scrollbar-width: thin; }
-.ks-formation-spread .ks-formation-pick:hover { text-decoration: underline; }
+.ks-formation-regroup-work { display: grid; flex: 1; min-height: 0; gap: 12px; }
+.ks-formation-regroup-work.has-moves { grid-template-columns: minmax(0, 1fr) minmax(0, 410px); }
+.ks-formations.is-list .ks-formation-regroup-work.has-moves { grid-template-columns: minmax(0, 1fr); align-content: start; overflow: auto; scrollbar-width: thin; }
+.ks-formation-regroup-work > div { min-height: 0; overflow: auto; scrollbar-width: thin; }
+.ks-formation-moves { min-height: 0; }
+.ks-formation-regroup small { display: block; margin-top: 5px; font-size: 14px; }
+.ks-formation-spread .ks-formation-pick:hover, .ks-formation-supply .ks-formation-pick:hover { text-decoration: underline; }
 .ks-formation-moves li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 5px 8px; font-size: 15px; }
 .ks-formation-moves li > span { grid-column: 1; padding-left: 23px; color: var(--ks-tih); }
 .ks-formation-moves li > .ui-button { grid-column: 2; grid-row: 1 / span 3; align-self: center; }

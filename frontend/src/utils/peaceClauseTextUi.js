@@ -1,7 +1,7 @@
 import { PEACE_WEAPON_CATEGORIES } from '../../../shared/peace/peaceClauseCatalog.js';
 
 const formatMoney = (value) => `${Number(value ?? 0).toLocaleString('sr-RS', { maximumFractionDigits: 2 })} EUR`;
-const formatKm2 = (value) => `${Number(value ?? 0).toLocaleString('sr-RS')} km2`;
+const formatKm2 = (value) => `${Number(value ?? 0).toLocaleString('sr-RS')} km²`;
 const categoryLabel = (category) => PEACE_WEAPON_CATEGORIES[category] ?? category;
 
 function participantName(participants, participantId) {

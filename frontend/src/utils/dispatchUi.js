@@ -1,3 +1,5 @@
+import { MINISTER_RETIRED_KIND } from '../../../shared/government/ministerRetirementPolicy.js';
+
 // Ladica depesa u HUD-u: odluke na cekanju mojih drzava (REQ-SW-575).
 const AUTO_OPEN_KEY = (simulationId) => `armiskop:dispatch-opened:${simulationId}`;
 // Stab (REQ-SW-584) otvara ladicu depesa iz panela "Moja drzava".
@@ -45,6 +47,7 @@ function resolveDossierKey({ key, targetTag, busy, decision }) {
   if (NON_ENTER_TARGETS.has(String(targetTag ?? '').toUpperCase())) return null;
   if (decision.kind === 'independence_response' || decision.kind === 'independence_vote') return null;
   if (decision.kind === 'confederation_rights_propose' || decision.kind === 'confederation_join_vote') return null;
+  if (decision.kind === MINISTER_RETIRED_KIND && !decision.postFilled) return null;
   return 'confirm';
 }
 

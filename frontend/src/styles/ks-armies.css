@@ -68,53 +68,23 @@
 }
 .ks-army-facts .army-head-facts dt { font: 14px/1.3 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
 .ks-army-panel { flex: 1; min-width: 0; min-height: 0; overflow: auto; scrollbar-color: var(--ks-ivica) transparent; }
-.ks-army-panel-structure, .ks-army-panel-weapons { display: flex; flex-direction: column; gap: 8px; }
-.ks-army-node-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  padding: 4px 8px;
-  border: 1px solid var(--ks-linija);
-  background: var(--ks-udubljeno);
-}
-.ks-army-node-bar p { width: 100%; margin: 0; color: var(--ks-paznja); }
-.ks-army-node-trail { flex: 1; min-width: 0; overflow: auto; scrollbar-width: thin; }
-.ks-army-node-trail ol { display: flex; gap: 5px; align-items: center; width: max-content; margin: 0; padding: 0; list-style: none; }
-.ks-army-node-trail li + li::before { content: "›"; margin-right: 5px; color: var(--ks-tih); }
-.ks-army-node-trail button { border: 0; padding: 3px 4px; background: transparent; color: var(--ks-tih); font: inherit; text-decoration: underline; cursor: pointer; }
-.ks-army-node-trail [aria-current] { color: var(--ks-tekst); font-weight: 700; }
-.ks-army-detail :is(.army-structure-view, .army-weapons-view) { flex: 1; min-height: 0; align-items: stretch; gap: 10px; }
-.ks-army-detail .army-structure-view { grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(16rem, 25%, 24rem); }
-.ks-army-detail .army-structure-view.is-wide { grid-template-columns: minmax(0, 1fr); }
-.ks-army-detail .army-selected-panel[hidden] { display: none; }
-.ks-army-detail .armyv3-chart-card { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 8px; }
-.ks-army-detail .armyv3-chart-tools { flex-wrap: nowrap; overflow: auto; padding: 2px; scrollbar-width: thin; }
-.ks-army-detail .armyv3-chart-tools .ui-button { flex: none; }
-.ks-army-detail .armyv3-chart-search { min-width: 8rem; }
-.ks-army-detail .armyv3-chart-hint { margin: 0; }
-.ks-army-detail .armyv3-chart-scroll {
-  flex: 1;
-  height: auto;
-  min-height: 0;
-  padding-bottom: 2rem;
-  background:
-    linear-gradient(var(--ks-mreza) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(90deg, var(--ks-mreza) 1px, transparent 1px) 0 0 / 32px 32px,
-    var(--ks-udubljeno);
-  box-shadow: var(--ks-dubina-udubljeno);
-}
-.ks-army-detail .army-weapons-view { grid-template: minmax(0, 1fr) / clamp(14rem, 24%, 22rem) minmax(0, 1fr); }
-.ks-army-detail :is(.army-selected-panel, .army-tree, .armyv3-detail-card) {
+.ks-army-panel:is(.ks-army-panel-structure, .ks-army-panel-weapons, .ks-army-panel-procurement, .ks-army-panel-general) { display: flex; flex-direction: column; gap: 8px; }
+.ks-army-node-bar { min-width: 0; }
+.ks-army-node-bar p { margin: 2px 0 0; color: var(--ks-paznja); }
+.ks-army-node-trail ol { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 0; padding: 0; list-style: none; }
+.ks-army-node-trail li { display: flex; align-items: baseline; }
+.ks-army-node-trail li + li::before { content: "›"; margin-right: 6px; color: var(--ks-tih); }
+.ks-army-node-trail button { padding: 3px 2px; border: 0; background: transparent; color: var(--ks-tih); font: inherit; text-decoration: underline; cursor: pointer; }
+.ks-army-node-trail button:hover { color: var(--ks-tekst); }
+.ks-army-detail .army-weapons-view { flex: 1; min-height: 0; align-items: stretch; gap: 10px; }
+.ks-army-detail .army-weapons-view { grid-template: minmax(0, 1fr) / 392px minmax(0, 1fr); }
+.ks-army-detail :is(.army-tree, .armyv3-detail-card) {
   position: static;
   min-width: 0;
   min-height: 0;
   max-height: none;
+  border: 1px solid var(--ks-crna);
   border-radius: var(--ks-oblina);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
   box-shadow: var(--ks-dubina-plocha);
-  scrollbar-width: thin;
-  scrollbar-color: var(--ks-ivica) transparent;
 }
-.ks-army-detail :is(.army-selected-panel, .armyv3-detail-card) { overflow: auto; align-content: start; }
-.ks-army-detail :is(.armyv3-node, .armyv3-chart-scroll) { border-radius: var(--ks-oblina); }

@@ -25,7 +25,7 @@ function StyleProbe() {
   return h('p', { 'data-content-style': useUiStyle() ?? 'postojeci' });
 }
 
-async function mountShell(t, { mode, states = [], pathname = '/simulations/4' }) {
+async function mountShell(t, { mode, states = [], armies = [], pathname = '/simulations/4' }) {
   const fetchBefore = globalThis.fetch;
   const answer = holdFetch();
   const seatKey = 'armiskop.multiplayer.seat.4';
@@ -33,12 +33,15 @@ async function mountShell(t, { mode, states = [], pathname = '/simulations/4' })
   const view = await mount(h(MultiplayerProvider, { simulationId: 4 },
     h(GameShell, { simulationId: 4 }, h(StyleProbe))), { path: pathname });
   t.after(async () => {
-    await view.unmount();
-    globalThis.fetch = fetchBefore;
-    globalThis.localStorage.removeItem(seatKey);
+    try {
+      await view.unmount();
+    } finally {
+      globalThis.fetch = fetchBefore;
+      globalThis.localStorage.removeItem(seatKey);
+    }
   });
   await answer('GET', '/simulations/4', {
-    data: { id: 4, name: 'Duga partija', mode, turnNumber: 7, players: [{ id: 2, name: 'Igrač' }], states }
+    data: { id: 4, name: 'Duga partija', mode, turnNumber: 7, players: [{ id: 2, name: 'Igrač' }], states, armies }
   });
   return view;
 }
@@ -146,9 +149,26 @@ test('povratak iz vojske, rata i bitke zadržava opseg i tab registra', () => {
   const wars = '/simulations/4/wars?tab=peace&mine=1';
   assert.deepEqual(resolveArmyCrumb(4, { usesSeats: true, searchParams: new URLSearchParams({ from: oldArmies }) }),
     { label: 'Vojske', to: oldArmies });
+  assert.deepEqual(resolveArmyCrumb(4, { usesSeats: true, explicitList: true }),
+    { label: 'Moje vojske', to: '/simulations/4/armies?mine=1&list=1' });
   const searchParams = new URLSearchParams({ from: wars });
   const war = { id: 21, name: 'Rat' };
   const crumbs = buildWarCrumbs(4, war, { name: 'Bitka' }, searchParams);
   assert.equal(crumbs[0].to, wars);
   assert.equal(crumbs[1].to, carryMapReturn('/simulations/4/wars/21', searchParams));
+});
+
+test('sa jednom vlastitom vojskom ulaz Vojska vodi u dosije, a Vojske otvara registar bez vraćanja', async (t) => {
+  const view = await mountShell(t, {
+    mode: 'single_player',
+    states: [{ id: 7, name: 'Izabrana država', playerId: 2 }, { id: 8, name: 'Tuđa država', playerId: 3 }],
+    armies: [{ id: 10, name: 'Moja vojska', stateId: 7 }, { id: 11, name: 'Tuđa vojska', stateId: 8 }]
+  });
+  const link = (label) => findLink(view.container, label);
+  await click(link('Vojska'));
+  assert.equal(view.location.pathname + view.location.search, '/simulations/4/armies/10');
+  assert.equal(link('Vojska').getAttribute('aria-current'), 'location');
+  await click(link('Vojske'));
+  assert.equal(view.location.pathname + view.location.search, '/simulations/4/armies?mine=1&list=1');
+  assert.equal(link('Vojske').getAttribute('aria-current'), 'page');
 });

@@ -14486,7 +14486,15 @@ MinisterRetirementRepository1181 ..> PendingDecisionRepository378 : insertPendin
 CabinetDecisionExecutors681 ..> MinisterRetirementPolicy1180 : minister_retired -> pročitano
 GovernmentReadService308 ..> MinisterRetirementPolicy1180 : retirement kandidata i nosilaca
 GovernmentActionService308 ..> MinisterRetirementPolicy1180 : appointment / appointments
-PendingDecisionActions534 ..> MinisterRetirementPolicy1180 : Procitano
+PendingDecisionRepository378 : +SELECT_DECISIONS : postFilled (LEFT JOIN simulation_government_posts, REQ-SW-1368)
+PendingDecisionActions534 ..> MinisterRetirementPolicy1180 : Imenuj novog / Procitano (REQ-SW-1368)
+PendingDecisionActions534 ..> GovernmentDeskUi927 : ministryAppointHref / isMinisterPostFilled
+class "governmentDeskUi (REQ-SW-1368)" as GovernmentDeskUi927 <<frontend>> {
+  +CANDIDATE_PARAM = 'candidate'
+  +ministryAppointHref(simId, stateId, post, options)
+  +isMinisterPostFilled(decision, record)
+}
+CabinetDesk --> GovernmentDeskUi927 : candidate=1 otvara CandidatePicker
 RetirementNote1183 ..> MinisterRetirementPolicy1180
 
 ' REQ-SW-1284 / REQ-SW-1285: opseg i izbor prikaza (#625)
@@ -14668,12 +14676,15 @@ class WorldRelationsMap709 <<React>> {
   granica izabrane države i fokus tastature (#754)
 }
 class WorldRelationsMapUi709 <<module>> {
+  +WORLD_RELATION_LEGEND
+  +WORLD_RELATION_TICKS
   +buildWorldRelationsMap(map)
   +listWorldRelations(states, relations, stateId)
 }
 WorldDiplomacy688 --> PublicDiplomacy688 : svi odnosi na karti, sporazumi u odvojenom opsegu
 WorldDiplomacy688 --> WorldRelationsMap709 : izbor u adresi
-WorldRelationsMap709 --> WorldRelationsMapUi709 : zvanične granice, vrijednost i jačina nijanse
+WorldRelationsMap709 --> WorldRelationsMapUi709 : zvanične granice, nivo, legenda i jačina nijanse
+WorldRelationsMapUi709 ..> RelationPolicy361 : resolveRelationLevel, RELATION_LEVELS (REQ-SW-1365)
 WorldDiplomacy688 ..> RelationsTalkDesk626 : stari direktni link
 
 ' REQ-SW-1291: isti dosije ponude iz pošte i Odnosa (#628)
@@ -14771,9 +14782,13 @@ class ArmyPageViewsUi834 <<module>> {
   +buildBranchBalance(categories)
 }
 
-' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
+' REQ-SW-1295, REQ-SW-1367: Pregled i Teritorija izabrane države (#653, #928)
 class StateDeskBar653 <<React>>
 class StateOverviewDesk653 <<React>>
+class ConfederationTakeoverPanel928 <<React>> {
+  details + secondary dugme + GameModal potvrda
+  (REQ-SW-1367, bez variant="primary")
+}
 class StateTerritoryDesk653 <<React>>
 class StateDeskUi653 <<module>> {
   +stateDeskSwitchPath(path, tab)
@@ -14783,6 +14798,8 @@ class StateDeskUi653 <<module>> {
 StateDeskBar653 --> StateCommandHeader621 : pokazatelji i postojeće radnje
 StateDeskBar653 --> DeskContext860 : ime i povratak u drugoj traci; sectionsInHud ostavlja samo Ustanak
 StateSectionView621 --> StateOverviewDesk653 : Pregled
+StateOverviewDesk653 --> ConfederationTakeoverPanel928 : footer (samo kad je dostupno)
+StateOverviewTab622 --> ConfederationTakeoverPanel928 : dno klasičnog Pregleda
 StateSectionView621 --> StateTerritoryDesk653 : Gradovi / Fabrike
 StateTerritoryDesk653 --> StateDeskUi653 : adresa registra i dosijea
 
@@ -15164,7 +15181,7 @@ class simulationArmyGroupBatchRepository863 <<repository>> {
 }
 simulationArmyGroupBatchService863 --> simulationArmyGroupBatchRepository863 : jedna transakcija, nazivi na kraju
 
-' REQ-SW-1361, REQ-SW-1362: površina Formacije i prostorna provjera (#863)
+' REQ-SW-1361, REQ-SW-1362: Spisak, karta i prostorna provjera (#863)
 class territorialRegroupPlanner863 <<shared>> {
   +REGROUP_LIMITS : 2–4 podređena, dobitak od 25 km
   +planTerritorialRegroup(members, formations, options) : {moves, formations}
@@ -15226,4 +15243,107 @@ class simulationUnTerritoryRepos1355 <<repository>> {
 simulationEconomyReadRepository1355 ..> stateTerritoryModel1355
 simulationUnTerritoryRepos1355 ..> stateTerritoryModel1355
 simulationModel ..> stateTerritoryModel1355
+
+' REQ-SW-1356: sitne ispravke prikaza (#876)
+class UiPolishFixes1356 <<styles>> {
+  +PauseMenu: isNetworkGame = usesReadyTurn && !autoSeat
+  +ks-controls: disabled variant-primary na --ks-udubljeno / --ks-tih bez ::before i bez tranzicije boje
+  +ks-registry: tfoot padding 4px 7px (0px pomak reda Ukupno)
+  +StateKnowledgeDeskBlock: HTML .ks-people-kpin unutar .ks-people-ktrack-wrap
+  +StatePeopleCitiesTable: div.ks-people-city-cell unutar td
+  +base.css: button/input/optgroup/select/textarea font-family inherit
+  +km² svuda u korisničkom tekstu (bez promjene ključeva polja)
+}
+PauseMenu572 ..> UiPolishFixes1356
+EndTurnButton580 ..> UiPolishFixes1356
+
+' REQ-SW-1366: automatski izbor prve vojske i direktan ulaz za jednu vojsku (#929)
+class armyRegistryDeskUi1366 <<util>> {
+  +ARMY_LIST_PARAM = 'list'
+  +sortArmyRows(armies, sort)
+  +withArmyRegistryList(href)
+  +resolveSingleArmyId(armies, {activeStateId, ownsState})
+  +shouldAutoOpenSingleArmy(visibleArmies, {ownsState, searchParams})
+  +buildSingleArmyTarget(simulationId, armyId, pathname, searchParams)
+}
+SimulationArmiesPage ..> armyRegistryDeskUi1366 : redirect bez ?list=1; čuva army=<id> pri otvaranju
+ArmyRegistryDesk ..> armyRegistryDeskUi1366 : sortArmyRows + selectedDirectoryEntry
+PlayDeskNav ..> armyRegistryDeskUi1366 : Vojska -> /armies/:id; Vojske -> ?mine=1&list=1
+ArmyBanner ..> armyRegistryDeskUi1366 : resolveArmyCrumb(explicitList)
+
+' REQ-SW-1370: stablo organizacije vojske (#951, #892)
+class ArmyTree951 <<React>> {
+  +vojska, Rezerva, vidovi, formacije i jedinice
+  +pomjeranje uz ivicu tokom prevlačenja
+}
+class ArmyTreeBranch951 <<React>>
+class ArmyTreeCard951 <<React>> {
+  +simbol, naziv, popuna, najviše jedna oznaka
+}
+class ArmyTreeHover951 <<React>> {
+  +svi brojevi kartice; resolvePlace(box, screen)
+}
+class ArmyTreeActions951 <<React>> {
+  +premještanje, nova formacija i radnje čvora u jednom redu
+}
+class armyTreeUi951 <<util>> {
+  +buildArmyTree(rows), measureTree(node, collapsed)
+  +listBranchViews(rows), filterRowsByBranch(rows, branch)
+  +resolveCardFlag(row, context), resolveEdgeStep(at, start, end)
+}
+class useFormationDrag951 <<hook>> {
+  +getSourceProps(row), getTargetProps(key, resolveError, onDrop), resolveTargetClass(...)
+}
+class useTreeHover951 <<hook>>
+class useEscapeLayer951 <<hook>> {
+  +Esc zatvara sloj prije menija pauze
+}
+ArmyFormationsView863 *-- ArmyTree951
+ArmyFormationsView863 *-- ArmyTreeActions951 : preko cijelog ekrana
+ArmyFormationsView863 ..> useEscapeLayer951
+ArmyTree951 *-- ArmyTreeBranch951
+ArmyTreeBranch951 *-- ArmyTreeCard951
+ArmyTree951 *-- ArmyTreeHover951
+ArmyTree951 ..> armyTreeUi951
+ArmyTree951 ..> useFormationDrag951
+ArmyTree951 ..> useTreeHover951
+FormationBoard863 ..> useFormationDrag951 : isto prevlačenje u Spisku
+
+' REQ-SW-1371, REQ-SW-1372, REQ-SW-1374: kartice Naoružanje, Nabavke i Pregled (#951, #930)
+class ArmyNodeTrail951 <<React>> {
+  +nadređene kao veze, izabrani čvor kao naslov
+}
+class ArmyContractsDesk951 <<React>>
+class ContractCalendar951 <<React>> {
+  +isporuke i rate po potezu
+}
+class armyProcurementUi951 <<util>> {
+  +buildArmyCalendar(...)
+}
+class armyReviewUi951 <<util>> {
+  +buildShortageAttention(shortage), buildArmyAttention(army, year, shortage)
+}
+ArmyContractsDesk951 *-- ContractCalendar951
+ContractCalendar951 ..> armyProcurementUi951
+
+' REQ-SW-1373: stilovi generala (#916)
+class generalStyles916 <<shared>> {
+  +GENERAL_STYLES : thrifty | balanced | combat
+  +resolveStyleOptions(key), resolveGeneralStyle(options)
+  +describeStyleChange(options, key), buildStylePayload(options, key)
+}
+class ArmyGeneralView916 <<React>>
+class GeneralStyleBar916 <<React>>
+class GeneralStylePreview916 <<React>>
+class GeneralOptionList916 <<React>>
+class GeneralOptionDetail916 <<React>>
+class mandateOptionsBatch916 <<service>> {
+  +saveMandateOptionsRecord(simulationId, stateId, post, {options}, actor)
+}
+ArmyGeneralView916 *-- GeneralStyleBar916
+ArmyGeneralView916 *-- GeneralStylePreview916
+ArmyGeneralView916 *-- GeneralOptionList916
+ArmyGeneralView916 *-- GeneralOptionDetail916
+ArmyGeneralView916 ..> generalStyles916
+ArmyGeneralView916 ..> mandateOptionsBatch916 : POST /mandates/:post/options
 @enduml

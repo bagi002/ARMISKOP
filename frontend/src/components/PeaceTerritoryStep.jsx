@@ -9,7 +9,7 @@ const principleOptions = [
   {
     key: 'exchange',
     title: 'Razgraničenje razmjenom',
-    detail: 'Obe strane vraćaju isti broj km2 okupirane zemlje (npr. Carstvo vraća Lakoniji koliko Konkordija vraća Carstvu); strana sa većim zauzećem zadržava razliku.'
+    detail: 'Obe strane vraćaju isti broj km² okupirane zemlje (npr. Carstvo vraća Lakoniji koliko Konkordija vraća Carstvu); strana sa većim zauzećem zadržava razliku.'
   },
   {
     key: 'uti_possidetis',
@@ -19,7 +19,7 @@ const principleOptions = [
   {
     key: 'status_quo_ante',
     title: 'Povratak okupiranog',
-    detail: 'Status quo ante: okupirane zone se vraćaju zvaničnoj državi zajedno sa km2 i gradovima.'
+    detail: 'Status quo ante: okupirane zone se vraćaju zvaničnoj državi zajedno sa km² i gradovima.'
   },
   {
     key: 'manual',
@@ -120,7 +120,7 @@ function PeaceTerritoryStep({ form, nameOf, isBusy }) {
           <PeaceCityChanges map={map} finalHolders={form.territoryMap.holders} nameOf={nameOf} />
         </>
       ) : null}
-      {map.status === 'none' ? <p className="ui-muted">Simulacija nema mapu; mijenja se samo zvanični status km2.</p> : null}
+      {map.status === 'none' ? <p className="ui-muted">Simulacija nema mapu; mijenja se samo zvanični status km².</p> : null}
     </section>
   );
 }

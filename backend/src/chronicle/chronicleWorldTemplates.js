@@ -7,7 +7,7 @@ function unemploymentDetails(p) {
   return [`Pre: ${formatPercent(p.previous)}`, `Sada: ${formatPercent(p.value)}`, `Svetski prosek: ${formatPercent(p.worldAverage)}`];
 }
 
-const METRIC_UNITS = { budget: ' EUR', income: ' EUR', gdpPerCapita: ' EUR', territory: ' km2', armyPoints: ' poena', population: ' stanovnika' };
+const METRIC_UNITS = { budget: ' EUR', income: ' EUR', gdpPerCapita: ' EUR', territory: ' km²', armyPoints: ' poena', population: ' stanovnika' };
 
 function metricValue(p) {
   return `${formatNumber(p.value)}${METRIC_UNITS[p.metric] ?? ''}`;

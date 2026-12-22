@@ -6907,13 +6907,13 @@ Edu554 -> Gov554 : penzionisani (potez - graduatedTurn >= 40)
 Gov554 --> Edu554 : upražnjena mjesta { stateId, post, engineer }
 Edu554 -> Notice554 : insertMinisterRetirementNotices
 Notice554 -> Notice554 : primalac = država igrača (SP/MP) ili svaka država (GM)
-Notice554 -> Pend554 : minister_retired (ime, funkcija, razlog)
-Pend554 --> Player554 : depeša u tabu Vlada i ladici -> Procitano
-Player554 -> Ui554 : Imenuj (izbor kandidata)
+Notice554 -> Pend554 : minister_retired (ime, funkcija, razlog, postFilled)
+Pend554 --> Player554 : depeša (prazno: „Imenuj novog“ glavno + „Pročitano“ sporedno; REQ-SW-1368)
+Player554 -> Ui554 : klik „Imenuj novog“ (ne označava pročitano; candidate=1 za svih 8 resora)
 Ui554 --> Player554 : "Do penzije: N poteza" / upozorenje kad je N <= 3
 Player554 -> Act554 : POST /government/appoint
 Act554 --> Ui554 : vlada + appointment { remainingTurns, warning, text }
-Ui554 --> Player554 : poruka o imenovanju sa upozorenjem
+Ui554 --> Player554 : poruka o imenovanju; postFilled=true -> u depeši ostaje samo „Pročitano“
 
 newpage Komandni sto u Odnosima (#625, REQ-SW-1284, REQ-SW-1285)
 actor "Igrač ili pregledač modula" as Player625
@@ -7165,7 +7165,7 @@ opt izgubljena veza ili osvježavanje nije uspjelo
   Home630 --> Player630 : zadržava zadnji prikaz i označava zastarjelo stanje
 end
 
-newpage Pregled i Teritorija izabrane države (#653, #822, #937, REQ-SW-1295, REQ-SW-1338, REQ-SW-1353)
+newpage Pregled i Teritorija izabrane države (#653, #822, #937, #928, REQ-SW-1295, REQ-SW-1338, REQ-SW-1353, REQ-SW-1367)
 actor "Igrač SP ili MP" as Player653
 participant "Stranica Države" as State653
 participant "Postojeći API" as Api653
@@ -7174,6 +7174,20 @@ Player653 -> State653 : Država → Pregled
 State653 -> Api653 : stanje, finansije, pokazatelji, mapa i odluke
 Api653 --> State653 : zapis izabrane države
 State653 --> Player653 : mapa sa istim pravilom vidljivosti susjeda i magle kao Središte, pokazatelji i ulazi
+opt dostupno jednokratno preuzimanje republike (REQ-SW-1367)
+  State653 --> Player653 : sklopljen red na dnu: „Preuzmi republiku (jednom u partiji)“
+  Player653 -> State653 : otvori red, izabere republiku, klikne sekundarno „Preuzmi republiku“
+  State653 --> Player653 : GameModal potvrda (ime republike, preuzima njena vlada, nepovratno)
+  alt odustajanje ili Esc
+    Player653 -> State653 : Esc / Odustani
+    State653 --> Player653 : zatvara potvrdu i vraća fokus na dugme
+  else potvrda
+    Player653 -> State653 : Potvrdi preuzimanje
+    State653 -> Api653 : POST /multiplayer/confederation-takeover
+    Api653 --> State653 : memberStateId
+    State653 --> Player653 : osvježava vlasništvo i prelazi na republiku
+  end
+end
 Player653 -> State653 : Teritorija → Gradovi ili Fabrike
 State653 -> City653 : grad ili ID fabrike, način plaćanja i adresa registra
 Player653 -> City653 : Nazad na gradove ili fabrike države
@@ -7585,12 +7599,12 @@ participant "territorialRegroupPlanner" as Planner863
 participant "POST /groups/batch" as Batch863
 database "SQLite" as Db863
 Player863 -> View863 : otvori vojsku → Raspored
-View863 -> View863 : spisak formacija i karta partije (bez mape rade sastav i naoružanje)
+View863 -> View863 : Stablo ili Spisak i karta partije (bez mape rade sastav i naoružanje)
 View863 -> Planner863 : jedinice sa položajem po formacijama istog vida i roda
 Planner863 --> View863 : predloženi prelasci i raspon prije / poslije
 alt Prostorna provjera
   Player863 -> View863 : skine stavke koje ne želi, Primijeni prijedlog
-else izbor u spisku ili na karti
+else izbor u stablu, spisku ili na karti
   Player863 -> Units863 : klik, Ctrl, Shift ili okvir
   Units863 --> View863 : isti izbor na oba mjesta
   Player863 -> View863 : prebaci, nova formacija, popuna, elitnost ili rezervni sastav
@@ -7649,4 +7663,108 @@ UnUi1355 -> UnRepo1355 : getSimulationUnSnapshot / loadUnMemberMetrics
 UnRepo1355 -> TerrModel1355 : effectiveTerritoryKm2Sql(member_state)
 TerrModel1355 --> UnRepo1355 : SQL zbir territories aktivnih članica
 UnRepo1355 --> UnUi1355 : member.territories = 250.200 (umjesto 0)
+
+newpage Sitne ispravke prikaza (#876, REQ-SW-1356)
+actor "Igrač" as Player1356
+participant "PauseMenu" as Pause1356
+participant "EndTurnButton / ks-controls" as Turn1356
+participant "Narod (skala i tabela gradova)" as People1356
+participant "BattleLossesPanel / ks-registry" as Battle1356
+Player1356 -> Pause1356 : otvara Pauzu u SP vs MP
+Pause1356 --> Player1356 : mrežna napomena samo kada usesReadyTurn && !autoSeat
+Player1356 -> Turn1356 : učitava ekran / prelazi iz disabled u aktivno
+Turn1356 --> Player1356 : čitljiv kontrast (>= 4,5:1) u obje palete bez sivog teksta na narandžastom
+Player1356 -> People1356 : gleda Indeks znanja i tabelu gradova
+People1356 --> Player1356 : pokazivač i oznake bez odsijecanja, linija reda na dnu tr
+Player1356 -> Battle1356 : gleda tabelu gubitaka
+Battle1356 --> Player1356 : red Ukupno poravnat sa kolonama (padding 7px) i Source Sans 3 na kontrolama
+
+newpage Jedinstveni nazivi nivoa odnosa na karti Svijeta (#931, REQ-SW-1365)
+actor "Igrač" as Player931
+participant "WorldRelationsMap" as Map931
+participant "worldRelationsMapUi" as MapUi931
+participant "relationPolicy (shared)" as Policy931
+Player931 -> Map931 : otvara Svijet → Karta odnosa
+Map931 -> MapUi931 : listWorldRelations(states, relations, stateId)
+MapUi931 -> Policy931 : resolveRelationLevel(value)
+Policy931 --> MapUi931 : { key, label } (5 nivoa)
+MapUi931 --> Map931 : tone/strength po vrijednosti + label iz RELATION_LEVELS
+Map931 --> Player931 : isti nazivi kao u Odnosima i legenda sa 5 nivoa (−100, −50, −15, +15, +50, +100)
+
+newpage Automatski izbor prve vojske i direktan ulaz (#929, REQ-SW-1366)
+actor "Igrač" as Player1366
+participant "DeskNav / GameShell" as Nav1366
+participant "SimulationArmiesPage" as RegPage1366
+participant "ArmyRegistryDesk" as RegDesk1366
+participant "ArmyBanner / ArmyDeskHead" as Banner1366
+alt tačno jedna vlastita vojska
+  Player1366 -> Nav1366 : klik na Vojska
+  Nav1366 -> Banner1366 : /simulations/:id/armies/:armyId
+  Player1366 -> RegPage1366 : direktan ulaz na /armies?mine=1 (bez list, army, q, sort, dir)
+  RegPage1366 --> Banner1366 : replace -> /armies/:armyId?from=...&list=1
+  Player1366 -> Banner1366 : klik na Moje vojske (ili Vojske u drugoj traci)
+  Banner1366 -> RegDesk1366 : /armies?mine=1&list=1 (ne vraća u dosije; prva vojska izabrana)
+else više vojski bez ?army=
+  Player1366 -> RegDesk1366 : otvara registar
+  RegDesk1366 --> Player1366 : sortArmyRows + selectedDirectoryEntry bira prvu vojsku
+else nula vojski
+  Player1366 -> RegDesk1366 : otvara registar
+  RegDesk1366 --> Player1366 : prazna poruka i dugme Kreiraj vojsku
+end
+
+newpage Stablo vojske i cijeli ekran (#951, #892, REQ-SW-1370)
+actor "Igrač" as Player951
+participant "ArmyTree" as Tree951
+participant "useFormationDrag" as Drag951
+participant "ArmyFormationsView" as View951
+participant "POST /groups/batch" as Batch951
+Player951 -> View951 : otvori vojsku → Raspored
+View951 -> Tree951 : redovi vojske, izbor, popuna i oznake
+Player951 -> Tree951 : pokazivač zastane na kartici
+Tree951 --> Player951 : okvir sa svim brojevima te kartice
+Player951 -> Drag951 : povuče karticu ili cijeli izbor
+Drag951 --> Tree951 : istakni samo mjesta koja mogu primiti izbor
+opt pokazivač uz ivicu
+  Tree951 -> Tree951 : pomjeri stablo prema ivici
+end
+alt puštanje na formaciju ili karticu vojske
+  Tree951 -> Batch951 : move (nadređena formacija ili vrh vojske)
+else puštanje na „+“
+  Tree951 -> Batch951 : createFormation od prevučenih grupa
+end
+Batch951 --> View951 : vojska sa novim nazivima; izbor ostaje
+Player951 -> View951 : Cijeli ekran
+View951 --> Player951 : alati, stablo i traka radnji iznad trake igre
+Player951 -> View951 : Esc
+View951 --> Player951 : stablo ponovo uz radnje i kartu; meni pauze se ne otvara
+
+newpage Stil generala (#916, REQ-SW-1373)
+actor "Igrač" as PlayerG916
+participant "ArmyGeneralView" as General916
+participant "generalStyles (shared)" as Styles916
+participant "POST /mandates/:post/options" as Options916
+database "SQLite" as Db916
+General916 -> Styles916 : resolveGeneralStyle(opcije)
+Styles916 --> General916 : stil | custom | off
+PlayerG916 -> General916 : izaberi stil
+General916 -> Styles916 : describeStyleChange(opcije, stil)
+Styles916 --> PlayerG916 : opcije i parametri koji se mijenjaju
+PlayerG916 -> General916 : Primijeni
+General916 -> Options916 : svih osam opcija
+Options916 -> Db916 : jedna transakcija; greška ne ostavlja pola stila
+Options916 --> General916 : novo stanje mandata
+
+newpage Manjak kao odluka i ugovori (#930, #951, REQ-SW-1372, REQ-SW-1374)
+actor "Igrač" as PlayerN951
+participant "Pregled: Potrebna pažnja" as Attention951
+participant "Nabavka" as Market951
+participant "Nabavke vojske" as Contracts951
+PlayerN951 -> Attention951 : otvori vojsku
+Attention951 -> Attention951 : manjak − Rezerva − naručeno po kategoriji
+PlayerN951 -> Attention951 : Naruči N …
+Attention951 -> Market951 : vojska i kategorija su izabrane
+PlayerN951 -> Contracts951 : otvori Nabavke
+Contracts951 --> PlayerN951 : ugovori i šta stiže i dospijeva po potezu
+PlayerN951 -> Contracts951 : izaberi ugovor
+Contracts951 --> PlayerN951 : dosije ugovora na mjestu pregleda; Zatvori vraća pregled
 @enduml

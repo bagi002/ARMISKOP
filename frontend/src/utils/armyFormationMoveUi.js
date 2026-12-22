@@ -5,6 +5,7 @@ import { listSubtree, listUnits } from './armyFormationBoardUi.js';
 
 // Gdje izabrane grupe mogu preći (REQ-SW-1361): ista pravila koja provjerava server, sa razlogom zabrane.
 const TOP_LEVEL = 'top';
+const NEW_FORMATION = 'nova';
 const toNode = (group) => ({
   id: Number(group.id), parentId: group.parentGroupId ?? null, type: group.type, isDefault: Boolean(group.isDefault), branchKind: group.branchKind ?? null
 });
@@ -26,6 +27,17 @@ function resolveMoveError(index, rootIds, targetId) {
   if (roots.every((group) => (group.parentGroupId ?? null) === targetId)) return 'Izbor je već ovdje.';
   const before = index.groups.map(toNode);
   const after = before.map((node) => (rootIds.includes(node.id) ? { ...node, parentId: targetId } : node));
+  return hasNewDepthViolation(before, after) ? `Najviše ${MAX_ARMY_DEPTH} nivoa ispod vojske.` : '';
+}
+
+// Nova formacija ispod parentId od izabranih grupa (REQ-SW-1370): isti razlozi zabrane kao kod premještanja.
+function resolveCreateError(index, rootIds, parentId) {
+  const roots = rootIds.map((id) => index.groupsById.get(id));
+  if (!roots.length) return 'Izaberi jedinicu ili formaciju.';
+  if (roots.some((group) => group.branchKind)) return 'Vid vojske ostaje na vrhu vojske.';
+  if (parentId !== null && rootIds.some((id) => listSubtree(index, id).includes(parentId))) return 'Formacija ne može preći sama u sebe.';
+  const before = index.groups.map(toNode);
+  const after = [...before.map((node) => (rootIds.includes(node.id) ? { ...node, parentId: NEW_FORMATION } : node)), { id: NEW_FORMATION, parentId, type: 'holding' }];
   return hasNewDepthViolation(before, after) ? `Najviše ${MAX_ARMY_DEPTH} nivoa ispod vojske.` : '';
 }
 
@@ -52,4 +64,4 @@ function listMoveTargets(index, rootIds, positions = null) {
 
 const toParentId = (targetId) => (targetId === TOP_LEVEL ? null : Number(targetId));
 
-export { TOP_LEVEL, listMoveTargets, resolveBranchId, resolveMoveError, toParentId };
+export { TOP_LEVEL, listMoveTargets, resolveBranchId, resolveCreateError, resolveMoveError, toParentId };

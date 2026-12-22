@@ -20,7 +20,7 @@ function hasAgreementMapChanges(agreement) {
 }
 
 function describeZoneSettlement(zone) {
-  const km2 = `${Number(zone.amountKm2).toLocaleString('sr-RS')} km2`;
+  const km2 = `${Number(zone.amountKm2).toLocaleString('sr-RS')} km²`;
   if (zone.kind === 'ally_return') {
     return `${zone.holderStateName} vraća savezniku ${zone.officialStateName} ${km2} (${zone.cellCount} ćelija).`;
   }

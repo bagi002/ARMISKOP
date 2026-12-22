@@ -109,6 +109,23 @@ async function saveMandateOptionRecord(simulationId, stateId, post, optionKey, p
   return buildMandateRecord(context);
 }
 
+// Više opcija iste funkcije u jednoj transakciji (REQ-SW-1373): greška u jednoj ne ostavlja pola stila.
+async function saveMandateOptionsRecord(simulationId, stateId, post, payload, actor) {
+  const context = await loadMandateContext(simulationId, stateId, post);
+  const options = Array.isArray(payload?.options) ? payload.options : [];
+  if (!options.length) throw validationError('Nema opcija za cuvanje.', 'mandate_options_empty');
+  if (new Set(options.map((option) => String(option?.key))).size !== options.length) throw validationError('Ista opcija je navedena vise puta.', 'mandate_options_duplicate');
+  await withTransaction(async () => {
+    for (const { key, enabled, params } of options) {
+      await writeMandateOption({
+        simulationId: context.simulation.id, stateId: context.state.id, post: context.post,
+        optionKey: String(key), enabled, params, actor, turnNumber: context.turnNumber
+      });
+    }
+  });
+  return buildMandateRecord(context);
+}
+
 async function saveMandateSettingsRecord(simulationId, stateId, post, payload, actor) {
   const context = await loadMandateContext(simulationId, stateId, post);
   if (!isMinisterPost(context.post)) {
@@ -125,4 +142,4 @@ async function saveMandateSettingsRecord(simulationId, stateId, post, payload, a
   return buildMandateRecord(context);
 }
 
-export { getMandateRecord, saveMandateOptionRecord, saveMandateSettingsRecord };
+export { getMandateRecord, saveMandateOptionRecord, saveMandateOptionsRecord, saveMandateSettingsRecord };
