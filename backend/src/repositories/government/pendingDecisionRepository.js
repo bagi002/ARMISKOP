@@ -13,9 +13,11 @@ function parseJson(value, fallback) {
 function mapDecisionRow(row) {
   return {
     id: Number(row.id),
+    simulationId: Number(row.simulation_id),
     stateId: Number(row.state_id),
     stateName: row.state_name ?? null,
     post: row.post,
+    postFilled: Boolean(row.post_filled),
     optionKey: row.option_key,
     kind: row.kind,
     payload: parseJson(row.payload_json, {}),
@@ -28,8 +30,11 @@ function mapDecisionRow(row) {
   };
 }
 
-const SELECT_DECISIONS = `SELECT d.*, s.name AS state_name FROM simulation_pending_decisions d
-  JOIN simulation_states s ON s.id = d.state_id`;
+const SELECT_DECISIONS = `SELECT d.*, s.name AS state_name,
+    CASE WHEN g.engineer_id IS NOT NULL THEN 1 ELSE 0 END AS post_filled
+  FROM simulation_pending_decisions d
+  JOIN simulation_states s ON s.id = d.state_id
+  LEFT JOIN simulation_government_posts g ON g.state_id = d.state_id AND g.post = d.post`;
 
 async function insertPendingDecision({ simulationId, stateId, post, optionKey, kind, payload, summary, createdTurn, expiresTurn }) {
   const result = await run(

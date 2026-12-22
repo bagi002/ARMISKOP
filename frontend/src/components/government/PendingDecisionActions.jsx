@@ -3,11 +3,41 @@ import { useState } from 'react';
 import { INDEPENDENCE_VOTE_KIND, JOIN_VOTE_KIND, PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SECESSION_SPLIT_BONUS_PERCENT, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
 import { OFFER_ANSWER_KIND } from '../../../../shared/diplomacy/index.js';
 import { MINISTER_RETIRED_KIND } from '../../../../shared/government/ministerRetirementPolicy.js';
+import useUiModule from '../../hooks/useUiModule';
+import { ministryAppointHref } from '../../utils/governmentDeskUi';
 import { GameButton } from '../ui';
 import RightsProposeActions from './RightsProposeActions';
 
-// Depese koje se samo procitaju (REQ-SW-664, REQ-SW-681, REQ-SW-1181).
-const READ_ONLY_KINDS = new Set([RIGHTS_ANSWER_KIND, OFFER_ANSWER_KIND, MINISTER_RETIRED_KIND]);
+// Depese koje se samo procitaju (REQ-SW-664, REQ-SW-681). Penzija ministra nudi i imenovanje (REQ-SW-1368).
+const READ_ONLY_KINDS = new Set([RIGHTS_ANSWER_KIND, OFFER_ANSWER_KIND]);
+
+function MinisterRetiredActions({ decision, simulationId, postFilled, busy, onAnswer, onNavigate, deferButton }) {
+  const defenseDesk = useUiModule('defense');
+  const resolvedPostFilled = postFilled ?? Boolean(decision.postFilled);
+  const postKey = decision.payload?.post ?? decision.post;
+  const appointTo = !resolvedPostFilled
+    ? ministryAppointHref(simulationId ?? decision.simulationId, decision.stateId, postKey, { defenseDesk })
+    : null;
+  if (appointTo) {
+    return (
+      <div className="gov-decision-actions">
+        <div className="gov-decision-buttons">
+          <GameButton variant="primary" disabled={busy} to={appointTo} onClick={onNavigate}>Imenuj novog</GameButton>
+          <GameButton variant="secondary" disabled={busy} onClick={() => onAnswer('confirm')}>Pročitano</GameButton>
+          {deferButton}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="gov-decision-actions">
+      <div className="gov-decision-buttons">
+        <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>Pročitano</GameButton>
+        {deferButton}
+      </div>
+    </div>
+  );
+}
 
 function NumberField({ label, min, max, value, busy, onChange }) {
   return (
@@ -81,10 +111,18 @@ function RightsDemandActions({ decision, busy, onAnswer, deferButton }) {
 }
 
 // Akcije na jednoj odluci na cekanju (kartica odluke u Vladi i dosije depese, REQ-SW-624, REQ-SW-575).
-function PendingDecisionActions({ decision, busy, canEdit, onAnswer, onDefer = null, showDefer = false }) {
+function PendingDecisionActions({
+  decision, busy, canEdit, onAnswer, onDefer = null, showDefer = false, simulationId = null, postFilled = undefined, onNavigate = undefined
+}) {
   if (!canEdit) return null;
   const deferButton = <DeferButton show={showDefer} busy={busy} onDefer={onDefer} />;
   if (decision.kind === 'independence_response') return <IndependenceActions busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
+  if (decision.kind === MINISTER_RETIRED_KIND) {
+    return (
+      <MinisterRetiredActions decision={decision} simulationId={simulationId} postFilled={postFilled}
+        busy={busy} onAnswer={onAnswer} onNavigate={onNavigate} deferButton={deferButton} />
+    );
+  }
   if (READ_ONLY_KINDS.has(decision.kind)) {
     return (
       <div className="gov-decision-actions">
