@@ -18,7 +18,7 @@ function ArmyPurchaseDistribution({ group, distribution, quantity, category }) {
         introMessage={distribution.isAutomatic
           ? 'Po slobodnom mjestu u formacijskim tablicama; tačna raspodjela računa se pri isporuči. Ručna izmjena važi kako je upisana.'
           : 'Ručna raspodjela. Jedinica bez mjesta pri isporuči šalje višak u Rezervu.'}
-        emptyMessage="Holding nema jedinice. Izaberi drugo odrediste ili dodaj jedinice." />
+        emptyMessage="Grupa nema jedinice. Izaberi drugo odredište ili dodaj jedinice." />
       {overflow > 0 ? (
         <p className="form-message warning">
           Jedinice ispod ovog čvora nemaju mjesta za {overflow.toLocaleString('sr-RS')} kom ({categoryLabel(category)}); to ide u Rezervu.

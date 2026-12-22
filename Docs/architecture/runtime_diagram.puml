@@ -7540,4 +7540,15 @@ loop za svaki tick
 end
 Chart1352 -> Legend1352 : formatValue (tačne nezaokružene vrijednosti serija)
 
+newpage Vojna terminologija u rasporedu vojske (#932, REQ-SW-1349)
+actor "Igrač" as Player1349
+participant "ArmyOrgChartNode" as Node1349
+participant "ArmyGroupTargetOptions" as Options1349
+participant "ArmyNodeHeader / ArmyUnitsTable / modali" as Windows1349
+Player1349 -> Node1349 : otvara raspored vojske
+Node1349 --> Player1349 : prikazuje Grupa, Glavna rezerva, Bez podređenih (bez velikih slova)
+Player1349 -> Options1349 : bira ciljnu grupu za prebacivanje naoružanja
+Options1349 --> Player1349 : prikazuje sekcije „Grupe“ i „Jedinice“
+Player1349 -> Windows1349 : otvara detalj, pregled jedinica i modale pretvaranja/prebacivanja
+Windows1349 --> Player1349 : isti vojni nazivi, API/DB ključevi nepromijenjeni
 @enduml

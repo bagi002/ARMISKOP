@@ -33,7 +33,7 @@ function ArmyNodeActions({
     {
       key: 'convert',
       icon: '⇅',
-      label: isHolding ? 'Pretvori u jedinicu' : 'Pretvori u holding',
+      label: isHolding ? 'Pretvori u jedinicu' : 'Pretvori u grupu',
       description: isHolding ? 'Naoružanje podstabla se upija, podčvorovi se brišu' : 'Naoružanje se raspoređuje u nove jedinice',
       onClick: () => onConvertGroup(node)
     },

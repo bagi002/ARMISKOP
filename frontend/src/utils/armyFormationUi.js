@@ -47,7 +47,7 @@ function resolveFormationConfirmMessage(group, action, groupName) {
   if (action === 'activate') {
     return `Aktivirati "${groupName}"? Aktivacija traje ${FORMATION_TRANSITION_TURNS} poteza i za to vrijeme jedinica ne može u bitke.`;
   }
-  const scope = group.type === 'holding' ? 'Holding sa cijelim podstablom' : 'Jedinica';
+  const scope = group.type === 'holding' ? 'Grupa sa cijelim podstablom' : 'Jedinica';
   return `${scope} "${groupName}" ulazi u rezervni sastav za ${FORMATION_TRANSITION_TURNS} poteza. `
     + 'Jedinica van grada kreće ka najbližem gradu svoje države i tamo ostaje (naređenje se ne može mijenjati). '
     + 'Tokom prelaza i u rezervnom sastavu ne ide u bitke, a naoružanje se ne premješta dok prelaz traje. Nastaviti?';

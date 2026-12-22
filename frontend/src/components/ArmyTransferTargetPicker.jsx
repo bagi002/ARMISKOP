@@ -3,7 +3,7 @@ import LoadingState from './ui/LoadingState';
 
 function resolveGroupOptionLabel(group) {
   const indent = '  '.repeat(Math.min(Number(group.depth ?? 0), 6));
-  const typeLabel = group.type === 'holding' ? '(holding)' : '(jedinica)';
+  const typeLabel = group.type === 'holding' ? '(grupa)' : '(jedinica)';
 
   return `${indent}${resolveArmyGroupDisplayName(group)} ${typeLabel}`;
 }

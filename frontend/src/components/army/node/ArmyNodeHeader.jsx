@@ -14,7 +14,7 @@ import { describeSymbol, resolveGroupSymbolSpec } from '../../../utils/unitSymbo
 function resolveNodeTypeLabel(node) {
   if (node.isArmyRoot) return 'Cijela vojska';
   if (node.branchKind) return 'Vid vojske (nije na mapi)';
-  return node.type === 'holding' ? 'Holding grupa' : 'Jedinica';
+  return node.type === 'holding' ? 'Grupa' : 'Jedinica';
 }
 
 function resolveFacts(node, childCount) {
@@ -22,12 +22,12 @@ function resolveFacts(node, childCount) {
   const isGrouping = node.isArmyRoot || node.type === 'holding';
   const personnel = Number(node.totalPersonnel ?? node.personnel ?? 0);
   return [
-    { key: 'weapons', label: 'Naoružanje', value: `${formatRoundedNumber(node.totalWeaponCount ?? 0)} kom`, hint: isGrouping && direct > 0 ? `direktno ${formatRoundedNumber(direct)}` : '' },
+    { key: 'weapons', label: 'Naoružanje', value: `${formatRoundedNumber(node.totalWeaponCount ?? 0)} kom`, hint: isGrouping && direct > 0 ? `bez podređenih ${formatRoundedNumber(direct)}` : '' },
     { key: 'points', label: 'Poeni', value: formatWeaponStat(node.points ?? 0) },
     { key: 'personnel', label: 'Ljudstvo', value: formatRoundedNumber(personnel), hint: personnel > 0 ? `${formatRoundedNumber(node.totalSoldiers ?? 0)} sa puškom` : '' },
     isGrouping ? { key: 'children', label: 'Podčvorova', value: formatRoundedNumber(childCount) } : null,
     // Lokacija (REQ-SW-352): najblizi grad jedinici ili tezistu holdinga.
-    node.isArmyRoot ? null : { key: 'location', label: 'Lokacija', value: node.locationName ?? (node.isDefault ? 'Glavni grad (Rezerva)' : '-') }
+    node.isArmyRoot ? null : { key: 'location', label: 'Lokacija', value: node.locationName ?? (node.isDefault ? 'Glavni grad (glavna rezerva)' : '-') }
   ].filter(Boolean);
 }
 
@@ -76,7 +76,7 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
           {symbolSpec ? <UnitSymbol spec={symbolSpec} size={desk ? 'sm' : 'lg'} title={describeSymbol(symbolSpec)} /> : null}
           <h2>{resolveArmyGroupDisplayName(selectedNode)}</h2>
           <span className={`state-badge ${isGrouping ? 'confederation' : 'member'}`}>{resolveNodeTypeLabel(selectedNode)}</span>
-          {selectedNode.isDefault ? <span className="state-badge member">Rezerva</span> : null}
+          {selectedNode.isDefault ? <span className="state-badge member">Glavna rezerva</span> : null}
           {formationBadge ? <span className={`army-readiness-badge ${formationBadge.tone}`}>{formationBadge.label}</span> : null}
         </div>
         <ArmyNodeActions commandCenter={commandCenter} isSaving={isSaving} extraAction={extraAction} {...nodeActions} />

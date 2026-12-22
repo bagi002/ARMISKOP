@@ -36,7 +36,7 @@ function resolveGroupTransferBlockReason(group, groups = []) {
   );
 
   if (group.isDefault || containsDefaultGroup) {
-    return 'Podstablo koje sadrži default grupu "Rezerva" ne može biti prebačeno u drugu vojsku.';
+    return 'Podstablo koje sadrži glavnu rezervu "Rezerva" ne može biti prebačeno u drugu vojsku.';
   }
 
   return '';

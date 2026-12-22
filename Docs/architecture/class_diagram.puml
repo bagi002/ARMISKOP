@@ -15085,4 +15085,14 @@ class statisticsAxisUi1352 <<util>> {
 }
 StatisticsLineChart --> statisticsAxisUi1352 : skala i oznake Y-ose
 
+' REQ-SW-1349: vojna terminologija na karticama i izborima vojske (#932)
+class ArmyTerminologyUi1349 <<contract>> {
+  +type='holding' -> "Grupa" / "Grupe"
+  +isDefault=true -> "Glavna rezerva" (različito od "Rezervni sastav")
+  +directTotalWeaponCount -> "Bez podređenih"
+  +API/DB polja ostaju nepromijenjena
+}
+ArmyOrgChartNode ..> ArmyTerminologyUi1349
+ArmyGroupTargetOptions ..> ArmyTerminologyUi1349
+ArmyNodeHeader ..> ArmyTerminologyUi1349
 @enduml

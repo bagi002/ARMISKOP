@@ -85,7 +85,7 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, armyId, reserveGroupId
           {stack.isHoldingAggregated ? (
             <p className="ui-muted">
               {stack.name} ({stack.categoryLabel}) je objedinjeni prikaz i trenutno je raspoređen kroz{' '}
-              <strong>{sourceGroupCount.toLocaleString('sr-RS')} jedinica</strong> holding podstabla.
+              <strong>{sourceGroupCount.toLocaleString('sr-RS')} jedinica</strong> podstabla grupe.
             </p>
           ) : (
             <p className="ui-muted">
@@ -130,8 +130,8 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, armyId, reserveGroupId
               showUnitPoints
               totalAssignedQuantity={holdingDistributionDraft.totalAssignedQuantity}
               totalQuantity={normalizedQuantity}
-              introMessage={`Prebacivanje u holding inicijalno raspoređuje količinu kroz ${holdingDistributionDraft.defaultRecipientUnitGroups.length} drugih jedinica. Jedinica koja šalje počinje sa 0, ali se svaka količina može ručno izmijeniti:`}
-              emptyMessage="Izabrani holding nema nijednu jedinicu u podstablu. Izaberi jedinicu ili holding koji ima jedinice."
+              introMessage={`Prebacivanje u grupu inicijalno raspoređuje količinu kroz ${holdingDistributionDraft.defaultRecipientUnitGroups.length} drugih jedinica. Jedinica koja šalje počinje sa 0, ali se svaka količina može ručno izmijeniti:`}
+              emptyMessage="Izabrana grupa nema nijednu jedinicu u podstablu. Izaberi jedinicu ili grupu koja ima jedinice."
             />
           ) : null}
 

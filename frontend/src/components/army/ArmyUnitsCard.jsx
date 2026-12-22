@@ -27,7 +27,7 @@ function ArmyUnitsCard({ units, onOpenUnit, onOpenStructure }) {
                   <span className="army-unit-name">
                     <strong>{unit.displayName}</strong>
                     <small>
-                      {unit.parentName || 'korijenski nivo'}{unit.isDefault ? ' · default' : ''}
+                      {unit.parentName || 'korijenski nivo'}{unit.isDefault ? ' · glavna rezerva' : ''}
                       {badge ? <span className={`army-readiness-badge ${badge.tone}`}>{badge.label}</span> : null}
                     </small>
                   </span>

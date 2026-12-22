@@ -11,7 +11,7 @@ function UnitName({ unit }) {
   return (
     <span className="ks-army-unit-name">
       <strong>{unit.displayName}</strong>
-      <small>{unit.parentName || 'korijenski nivo'}{unit.isDefault ? ' · default' : ''}</small>
+      <small>{unit.parentName || 'korijenski nivo'}{unit.isDefault ? ' · glavna rezerva' : ''}</small>
       {badge ? <span className={`army-readiness-badge ${badge.tone}`}>{badge.label}</span> : null}
     </span>
   );
