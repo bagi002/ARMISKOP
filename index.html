@@ -668,18 +668,18 @@
 
   <main>
     <div class="hero" id="pregled">
-      <div class="eyebrow">UI/UX revizija koda i dizajna · ARMISKOP v2.17.0 · grana dev</div>
+      <div class="eyebrow">UI/UX revizija koda i dizajna · ARMISKOP v2.17.0 · grana dev · samo 1920 × 1080 fullscreen</div>
       <h1>Kako da Komandni sto postane čistiji, brži i vizuelno jači</h1>
       <p class="lead">
-        Ova stranica je rezultat analize živog frontenda (<code>frontend/src/</code> — 200 CSS fajlova, 36 <code>ks-*.css</code>, 24 stranice) i usvojenih vizuala u <code>reports/vizuelni-pravac/</code>.
+        Ova stranica je rezultat analize živog frontenda (<code>frontend/src/</code> — 200 CSS fajlova, 36 <code>ks-*.css</code>, 24 stranice) i usvojenih vizuala u <code>reports/vizuelni-pravac/</code>, uz usvojeno ograničenje da je ciljni prikaz <strong>isključivo 1920 × 1080 fullscreen</strong> (nikada manje).
         Sama stranica namjerno koristi mirniji, moderniji stil („Komandni sto v2“) bez teških okvira u okviru, sa strogom skalom tipografije i brzim 160 ms tranzicijama.
       </p>
 
       <div class="kpi-grid">
         <div class="kpi">
-          <div class="kpi-value bad">310–350 px</div>
+          <div class="kpi-value bad">397–430 px</div>
           <div class="kpi-label">Visina prije sadržaja</div>
-          <div class="kpi-sub">Ekonomija na 1366 × 768 (~45% ekrana)</div>
+          <div class="kpi-sub">Ekonomija na 1920 × 1080 fullscreen uz <code>zoom: 1.12</code> (~37–40%)</div>
         </div>
         <div class="kpi">
           <div class="kpi-value bad">43</div>
@@ -714,7 +714,7 @@
         <div>
           <h2>1. Vizuelizator problema „Chrome tax“ (Issue #860)</h2>
           <p class="section-desc">
-            Izaberi ekran i rezoluciju da vidiš koliko vertikalne visine pojedu navigacione trake, pod-tabovi i blokovi sažetka <strong>prije prvog reda radnog sadržaja</strong>, u poređenju sa ciljanim kompaktnim rasporedom.
+            Izaberi ekran da vidiš koliko vertikalne visine na <strong>1920 × 1080 fullscreen</strong> (jedinom ciljnom prikazu) pojedu navigacione trake, pod-tabovi, blokovi sažetka i aktivni <code>zoom: 1.12</code> <strong>prije prvog reda radnog sadržaja</strong>, u poređenju sa ciljanim nativnim <code>1:1</code> rasporedom. (Na Ekonomiji vrh može dostići i ~430 px kad je <code>.ks-economy-heading</code> najviši.)
           </p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:var(--text-sm)">
@@ -729,11 +729,7 @@
           <button type="button" data-screen="relations">Država → Odnosi</button>
           <button type="button" data-screen="market">Vojska → Nabavka</button>
         </div>
-        <div class="seg" id="vpTabs" role="group" aria-label="Izbor rezolucije">
-          <button type="button" class="active" data-vp="768">1366 × 768</button>
-          <button type="button" data-vp="1080">1920 × 1080</button>
-          <button type="button" data-vp="700">≤ 1180 px</button>
-        </div>
+        <span class="badge pass" style="padding:7px 12px;font-size:var(--text-sm)">1920 × 1080 · fullscreen (jedini ciljni prikaz)</span>
       </div>
 
       <div class="chrome-lab" id="chromeLab"></div>
@@ -761,7 +757,7 @@
           <button type="button" data-sev="high">Visoko</button>
           <button type="button" data-sev="med">Srednje</button>
         </div>
-        <input id="findingSearch" class="search-box" type="search" placeholder="Pretraži nalaze (npr. mapa, zoom, Depeše…)" aria-label="Pretraži nalaze" />
+        <input id="findingSearch" class="search-box" type="search" placeholder="Pretraži nalaze (npr. mapa, zoom, kontrast…)" aria-label="Pretraži nalaze" />
       </div>
 
       <div class="findings-grid" id="findingsGrid"></div>
@@ -854,8 +850,8 @@
   </main>
 
   <footer>
-    <span>ARMISKOP · Statični UI/UX izvještaj (grana <code>dev</code>, v2.17.0)</span>
-    <span><a href="https://github.com/bagi002/ARMISKOP" target="_blank" rel="noopener">github.com/bagi002/ARMISKOP</a> · <a href="https://github.com/bagi002/ARMISKOP/issues/860" target="_blank" rel="noopener">Issue #860</a></span>
+    <span>ARMISKOP · Statični UI/UX izvještaj (grana <code>dev</code>, v2.17.0 · samo 1920 × 1080 fullscreen)</span>
+    <span><a href="https://github.com/bagi002/ARMISKOP" target="_blank" rel="noopener">github.com/bagi002/ARMISKOP</a> · <a href="https://github.com/bagi002/ARMISKOP/issues/860" target="_blank" rel="noopener">Issue #860</a> · <a href="https://github.com/bagi002/ARMISKOP/pull/861" target="_blank" rel="noopener">PR #861</a></span>
   </footer>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Puni prikaz slike">
@@ -869,130 +865,48 @@
     const CHROME_DATA = {
       economy: {
         label: 'Država → Ekonomija',
-        now: {
-          '768': [
-            ['Gornji HUD (ks-hud)', 64, 'hud'],
-            ['DeskDestinations', 46, 'dest'],
-            ['StateDeskBar (.ks-strip)', 46, 'strip'],
-            ['Pod-tabovi (.ks-economy-nav + gap)', 58, 'subnav'],
-            ['Jednačina obračuna (5 kutija)', 140, 'summary']
-          ],
-          '1080': [
-            ['Gornji HUD (zoom 1.12)', 72, 'hud'],
-            ['DeskDestinations (zoom 1.12)', 51, 'dest'],
-            ['StateDeskBar (zoom 1.12)', 52, 'strip'],
-            ['Pod-tabovi (zoom 1.12)', 65, 'subnav'],
-            ['Jednačina obračuna (zoom 1.12)', 157, 'summary']
-          ],
-          '700': [
-            ['HUD red 1 (≤1180px)', 54, 'hud'],
-            ['Meni u 2. redu (≤1180px)', 46, 'hud'],
-            ['DeskDestinations (3. red!)', 46, 'dest'],
-            ['StateDeskBar', 46, 'strip'],
-            ['Pod-tabovi + jednačina', 140, 'summary']
-          ]
-        },
-        target: {
-          '768': [
-            ['Kompaktni HUD', 56, 'hud'],
-            ['Objedinjen 2. red (država + odredišta)', 38, 'dest'],
-            ['Inline tabovi + sažet obračun', 56, 'subnav']
-          ],
-          '1080': [
-            ['Kompaktni HUD (fluidna skala)', 60, 'hud'],
-            ['Objedinjen 2. red', 42, 'dest'],
-            ['Inline tabovi + sažet obračun', 64, 'subnav']
-          ],
-          '700': [
-            ['Kompaktni HUD', 52, 'hud'],
-            ['Scrollable odredišta', 40, 'dest'],
-            ['Sažet obračun', 58, 'subnav']
-          ]
-        }
+        now: [
+          ['Gornji HUD (zoom 1.12)', 72, 'hud'],
+          ['DeskDestinations (zoom 1.12)', 51, 'dest'],
+          ['StateDeskBar (zoom 1.12)', 52, 'strip'],
+          ['Pod-tabovi (zoom 1.12)', 65, 'subnav'],
+          ['Jednačina obračuna (zoom 1.12)', 157, 'summary']
+        ],
+        target: [
+          ['Kompaktni HUD (nativno 1:1)', 60, 'hud'],
+          ['Objedinjen 2. red (država + odredišta)', 42, 'dest'],
+          ['Inline tabovi + sažet obračun', 64, 'subnav']
+        ]
       },
       relations: {
         label: 'Država → Odnosi',
-        now: {
-          '768': [
-            ['Gornji HUD', 64, 'hud'],
-            ['DeskDestinations', 46, 'dest'],
-            ['DUPLA StateSectionNav traka (bug!)', 46, 'strip'],
-            ['Pod-tabovi (.ks-relations-nav)', 48, 'subnav'],
-            ['Zaglavlje + filteri registra', 82, 'summary']
-          ],
-          '1080': [
-            ['Gornji HUD (zoom 1.12)', 72, 'hud'],
-            ['DeskDestinations (zoom 1.12)', 51, 'dest'],
-            ['DUPLA StateSectionNav traka', 52, 'strip'],
-            ['Pod-tabovi (zoom 1.12)', 54, 'subnav'],
-            ['Zaglavlje + filteri', 92, 'summary']
-          ],
-          '700': [
-            ['HUD + meni u 2 reda', 100, 'hud'],
-            ['DeskDestinations (3. red)', 46, 'dest'],
-            ['DUPLA StateSectionNav (4. red!)', 46, 'strip'],
-            ['Pod-tabovi + filteri', 102, 'subnav']
-          ]
-        },
-        target: {
-          '768': [
-            ['Kompaktni HUD', 56, 'hud'],
-            ['Objedinjen 2. red (država + odredišta)', 38, 'dest'],
-            ['Filteri unutar vrha ploče', 44, 'summary']
-          ],
-          '1080': [
-            ['Kompaktni HUD', 60, 'hud'],
-            ['Objedinjen 2. red', 42, 'dest'],
-            ['Filteri unutar vrha ploče', 48, 'summary']
-          ],
-          '700': [
-            ['Kompaktni HUD', 52, 'hud'],
-            ['Scrollable odredišta', 40, 'dest'],
-            ['Filteri unutar vrha ploče', 46, 'summary']
-          ]
-        }
+        now: [
+          ['Gornji HUD (zoom 1.12)', 72, 'hud'],
+          ['DeskDestinations (zoom 1.12)', 51, 'dest'],
+          ['DUPLA StateSectionNav traka (bug!)', 52, 'strip'],
+          ['Pod-tabovi (.ks-relations-nav, 1.12)', 54, 'subnav'],
+          ['Zaglavlje + filteri (zoom 1.12)', 92, 'summary']
+        ],
+        target: [
+          ['Kompaktni HUD (nativno 1:1)', 60, 'hud'],
+          ['Objedinjen 2. red (država + odredišta)', 42, 'dest'],
+          ['Filteri unutar vrha ploče', 48, 'summary']
+        ]
       },
       market: {
         label: 'Vojska → Nabavka',
-        now: {
-          '768': [
-            ['Gornji HUD', 64, 'hud'],
-            ['DeskDestinations', 46, 'dest'],
-            ['Zaglavlje (.market-head)', 44, 'strip'],
-            ['Kartice (.dossier-tabs)', 38, 'subnav'],
-            ['Kategorije + filteri', 76, 'summary']
-          ],
-          '1080': [
-            ['Gornji HUD (zoom 1.12)', 72, 'hud'],
-            ['DeskDestinations (zoom 1.12)', 51, 'dest'],
-            ['Zaglavlje (zoom 1.12)', 49, 'strip'],
-            ['Kartice (zoom 1.12)', 43, 'subnav'],
-            ['Kategorije + filteri (zoom 1.12)', 85, 'summary']
-          ],
-          '700': [
-            ['HUD + meni u 2 reda', 100, 'hud'],
-            ['DeskDestinations', 46, 'dest'],
-            ['Zaglavlje + tabovi', 88, 'strip'],
-            ['Kategorije + filteri', 82, 'summary']
-          ]
-        },
-        target: {
-          '768': [
-            ['Kompaktni HUD', 56, 'hud'],
-            ['Objedinjen 2. red', 38, 'dest'],
-            ['Alatna traka (kasa + tab + pretraga)', 50, 'subnav']
-          ],
-          '1080': [
-            ['Kompaktni HUD', 60, 'hud'],
-            ['Objedinjen 2. red', 42, 'dest'],
-            ['Alatna traka', 54, 'subnav']
-          ],
-          '700': [
-            ['Kompaktni HUD', 52, 'hud'],
-            ['Odredišta', 40, 'dest'],
-            ['Alatna traka', 58, 'subnav']
-          ]
-        }
+        now: [
+          ['Gornji HUD (zoom 1.12)', 72, 'hud'],
+          ['DeskDestinations (zoom 1.12)', 51, 'dest'],
+          ['Zaglavlje (.market-head, 1.12)', 49, 'strip'],
+          ['Kartice (.dossier-tabs, 1.12)', 43, 'subnav'],
+          ['Kategorije + filteri (zoom 1.12)', 85, 'summary']
+        ],
+        target: [
+          ['Kompaktni HUD (nativno 1:1)', 60, 'hud'],
+          ['Objedinjen 2. red (država + odredišta)', 42, 'dest'],
+          ['Alatna traka (kasa + tab + pretraga)', 54, 'subnav']
+        ]
       }
     };
 
@@ -1000,9 +914,9 @@
       {
         cat: 'nav', sev: 'crit',
         title: 'Previše horizontalnih traka prije sadržaja („Chrome tax“)',
-        desc: 'Na 1366 × 768 odlazi 270–350 px na HUD, DeskDestinations, StateDeskBar, pod-tabove i blokove sažetka. Na ≤1180 px samo okvir ima 146 px.',
-        fix: 'Spojiti identifikaciju države u drugi red, sabiti pod-tabove u vrh ploče i uvesti jedinstven useHudHeight (ResizeObserver).',
-        links: [['ks-destinations.css', 'frontend/src/styles/ks-destinations.css#L2'], ['ks-economy.css', 'frontend/src/styles/ks-economy.css#L8'], ['Issue #860', 'https://github.com/bagi002/ARMISKOP/issues/860', true]]
+        desc: 'I na 1920 × 1080 fullscreen (jedinom ciljnom prikazu), uz aktivni zoom: 1.12 odlazi 300–430 px (28–40% visine) na HUD, DeskDestinations, StateDeskBar, pod-tabove i blokove sažetka.',
+        fix: 'Ukloniti zoom: 1.12 (nativno 1:1), spojiti identifikaciju države u drugi red, sabiti pod-tabove u vrh ploče i uvesti jedinstven useHudHeight (ResizeObserver). Cilj: 150–166 px (+144 do +264 px više prostora).',
+        links: [['ks-fullscreen.css', 'frontend/src/styles/ks-fullscreen.css#L3'], ['ks-destinations.css', 'frontend/src/styles/ks-destinations.css#L2'], ['Issue #860', 'https://github.com/bagi002/ARMISKOP/issues/860', true], ['PR #861', 'https://github.com/bagi002/ARMISKOP/pull/861', true]]
       },
       {
         cat: 'nav', sev: 'crit',
@@ -1047,11 +961,11 @@
         links: [['SimulationStatesTable.jsx', 'frontend/src/components/SimulationStatesTable.jsx#L16'], ['ks-world-directories.css', 'frontend/src/styles/ks-world-directories.css#L35']]
       },
       {
-        cat: 'nav', sev: 'high',
-        title: 'Natpisi Depeše i Pauza nestaju već na 1450 px',
-        desc: 'Pravilo @media (max-width: 1450px) sakriva tekst dugmadi na svakom 1366 × 768 i 1440 × 900 laptopu, ostavljajući samo ikonice bez vizuelne oznake.',
-        fix: 'Nakon sabijanja širine trake, pomjeriti skrivanje teksta na ≤1200 px ili ostaviti barem oznaku „Depeše“ vidljivom.',
-        links: [['ks-destinations.css', 'frontend/src/styles/ks-destinations.css#L87']]
+        cat: 'nav', sev: 'med',
+        title: 'Mrtva @media pravila za ≤1450 px / male ekrane',
+        desc: 'Na nativnih 1920 × 1080 fullscreen pravilo @media (max-width: 1450px) (skrivanje natpisa Depeše i Pauza) se ne aktivira. Zajedno sa blokovima ≤1240/1180/1020 px i max-height: 600–690 px, to je višak naslijeđen od 1366 × 768.',
+        fix: 'Ukloniti mrtve breakpointe za uske i niske ekrane pri prelasku na čisti 1080p kod, i uskladiti Docs/stil/komandni-sto.md.',
+        links: [['ks-destinations.css', 'frontend/src/styles/ks-destinations.css#L87'], ['ks-shell.css', 'frontend/src/styles/ks-shell.css#L104']]
       },
       {
         cat: 'ui', sev: 'crit',
@@ -1075,11 +989,11 @@
         links: [['ks-controls.css', 'frontend/src/styles/ks-controls.css']]
       },
       {
-        cat: 'ui', sev: 'med',
-        title: 'zoom: 1.12 hak na 1920 × 1080',
-        desc: 'ks-fullscreen.css povećava cijeli UI tek iznad 1700 × 940 preko ne-standardnog zoom svojstva, što pravi skok između 1440–1699 px i može mutiti SVG/tekst.',
-        fix: 'Zamijeniti fluidnim skaliranjem preko rem/clamp() i proporcija grid kolona.',
-        links: [['ks-fullscreen.css', 'frontend/src/styles/ks-fullscreen.css#L3']]
+        cat: 'ui', sev: 'high',
+        title: 'zoom: 1.12 hak na jedinom ciljnom ekranu (1920 × 1080)',
+        desc: 'ks-fullscreen.css uvećava cijeli 768p dizajn 1.12× preko ne-standardnog zoom svojstva na 1920 × 1080 fullscreen — svaka traka postaje 12% viša, kvari se mjerenje getBoundingClientRect i postoji rizik zamućenja SVG/teksta.',
+        fix: 'Potpuno ukloniti zoom: 1.12 i preći na nativni 1:1 raspored dizajniran direktno za 1920 × 1080 fullscreen (uz ažuriranje REQ-SW-1284 i Docs/stil/komandni-sto.md).',
+        links: [['ks-fullscreen.css', 'frontend/src/styles/ks-fullscreen.css#L3'], ['komandni-sto.md', 'Docs/stil/komandni-sto.md#L15']]
       },
       {
         cat: 'ux', sev: 'med',
@@ -1179,23 +1093,22 @@
     ];
 
     const ROADMAP = [
-      ['Skreši visinu gornjih traka za 80–120 px (Issue #860)', 'Ukloniti duplu navigaciju na Država → Odnosi, spojiti StateDeskBar u DeskDestinations i uvesti useHudHeight (ResizeObserver).'],
+      ['Skreši visinu gornjih traka za 144–264 px (Issue #860)', 'Na 1920 × 1080 fullscreen ukloniti zoom: 1.12, ukinuti duplu navigaciju na Država → Odnosi, spojiti StateDeskBar u DeskDestinations i uvesti useHudHeight (ResizeObserver).'],
       ['Dovedi živu Ekonomiju i Središte na nivo mockupa', 'Full-bleed mapa na Središtu + jedinstvena tabela 5 kasa sa jednoklik rebalansom manjka u Ekonomiji.'],
       ['Očisti „kutije u kutiji“ i uvedi 7–8 tipografskih tokena', 'Zamijeniti 43 font veličine tokenima, ukloniti unutrašnje crne bordere i dodati 150 ms tranzicije + blur iznad mape.'],
       ['Jedan inbox odluka + globalna Ctrl+K pretraga', 'Svesti Depeše na jedino mjesto za akcije koje čekaju odgovor i uvesti brzu pretragu entiteta i ekrana.'],
       ['Rastereti široke tabele i oboji signale', 'Države: 13 → 6 kolona po pogledu + km²; Odnosi: obojeni trendovi, sparkline i ikonice sporazuma; Tooltip svuda.'],
-      ['Vrati tekst Depeše / Pauza na 1366 × 768 i popravi kontrast', 'Popraviti 6 parova ispod WCAG AA i zamijeniti zoom: 1.12 fluidnim skaliranjem.'],
+      ['Ukloni zoom: 1.12, mrtva ≤1450 px pravila i popravi kontrast', 'Popraviti 6 parova ispod WCAG AA, preći na nativni 1:1 1080p, očistiti breakpointe za male ekrane i uskladiti Docs/stil/komandni-sto.md.'],
       ['Dovrši migraciju na Komandni sto', 'Migrirati Factories, Companies, MapEditor, loading/error stanja mape i skloniti preostali data-ui-variant="stab".']
     ];
 
     let curScreen = 'economy';
-    let curVp = '768';
     let curCat = 'all';
     let curSev = 'all';
     let curSearch = '';
 
     function renderChromeLab() {
-      const vpHeight = curVp === '1080' ? 1080 : curVp === '700' ? 680 : 768;
+      const vpHeight = 1080;
       const data = CHROME_DATA[curScreen];
       const lab = document.getElementById('chromeLab');
 
@@ -1224,8 +1137,8 @@
       };
 
       lab.innerHTML =
-        buildCard(`Sada — ${data.label}`, data.now[curVp], false) +
-        buildCard(`Cilj — kompaktni raspored`, data.target[curVp], true);
+        buildCard(`Sada (1920×1080, zoom: 1.12) — ${data.label}`, data.now, false) +
+        buildCard(`Cilj (1920×1080, 1:1 kompaktni okvir)`, data.target, true);
     }
 
     function renderFindings() {
@@ -1361,7 +1274,6 @@
     }
 
     wireGroup('screenTabs', (b) => { curScreen = b.dataset.screen; renderChromeLab(); });
-    wireGroup('vpTabs', (b) => { curVp = b.dataset.vp; renderChromeLab(); });
     wireGroup('catFilter', (b) => { curCat = b.dataset.cat; renderFindings(); });
     wireGroup('sevFilter', (b) => { curSev = b.dataset.sev; renderFindings(); });
     wireGroup('themeToggle', (b) => { renderContrast(b.dataset.theme); });
