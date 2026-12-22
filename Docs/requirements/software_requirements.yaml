@@ -19557,6 +19557,63 @@
     imena. Nazivi polja u bazi i API-ju (`type: 'holding'`, `isDefault`, `directTotalWeaponCount`) ostaju
     nepromijenjeni.
 
+- id: REQ-SW-1360
+  name: Jedna radnja nad više jedinica i formacija vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #863. `POST /api/simulations/:id/armies/:armyId/groups/batch` izvršava jednu radnju nad najviše 200 izabranih
+    grupa iste vojske u jednoj transakciji: `move` (svaka grupa u svoju novu nadređenu), `createFormation` (nova
+    formacija koja odmah prima izbor), `refill`, `upgrade`, `elite`, `autoRefill` i `formation` (rezervni sastav ili
+    aktiviranje). Greška u jednoj stavci poništava cijelu radnju. Pravila dubine, vidova, Rezerve i rezervnog sastava
+    su ista kao za pojedinačne radnje. Automatski nazivi se računaju jednom, na kraju. Formacija koja ostane prazna
+    uklanja se samo na zahtjev (`removeEmptied`). Bez zadatog mjesta nova formacija ostaje uz dosadašnju nadređenu.
+    Odgovor je vojska sa poljem `batch` (`applied`, `skipped`, `removed`, `formationId`). U SP-u i MP-u radnju izdaje
+    samo vlasnik vojske.
+
+- id: REQ-SW-1361
+  name: Površina Formacije na kartici Raspored
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #863. Dopuna REQ-SW-957 i REQ-SW-1302. Raspored na Komandnom stolu otvara Formacije: lijevo spisak svih
+    jedinica po formacijama, desno karta partije, a ispod nje radnje za izbor. Dijagram cijele vojske sa svim
+    dosadašnjim radnjama ostaje u prikazu Šema (`?layout=chart`).
+    Spisak ima kolone Položaj (ljudi, popuna, manjak, grad, udaljenost jedinice od težišta formacije, raspon
+    formacije) i Naoružanje (ima / treba po vrsti), pretragu po jedinici i gradu i filtere: fali oprema, 120 km ili
+    više od formacije, rezervni sastav, u bici. Klik bira red, Ctrl i kvadratić dodaju, Shift bira niz, dvoklik otvara
+    naoružanje, a prevlačenje izbora na formaciju ga premješta. Popuna jedinice kojoj nešto fali ne prikazuje se kao 100%.
+    Izbor je zajednički za spisak i kartu. Karta linijom spaja jedinicu sa težištem njene formacije, bira samo ovu
+    vojsku, prima ista naređenja kao glavna mapa i pamti svoj nivo jedinica. Bez mape partije i pri grešci mape sastav i
+    naoružanje se i dalje uređuju.
+    Za izbor stoje jedno uz drugo: Sastav (formacije po udaljenosti sa razlogom zabrane, nova formacija od izbora),
+    Naoružanje i popuna (ima, treba, fali i u Rezervi; popuna, modernizacija, elitnost, automatska popuna) i Položaj
+    (naređenja, slanje u grad po udaljenosti, okupljanje udaljenih jedinica u različite gradove oko sredine izbora,
+    rezervni sastav uz potvrdu). Jedna izabrana grupa zadržava sve radnje čvora.
+
+- id: REQ-SW-1362
+  name: Prostorna provjera sastava vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #863. Kada ništa nije izabrano, Formacije prikazuju raspon svake formacije i prijedlog pregrupisavanja:
+    jedinice koje stoje bliže drugoj formaciji istog vida i roda. Prijedlog čuva 2–4 podređena po formaciji, traži
+    dobitak od bar 25 km i ne predlaže prelazak poslije kojeg bi sama jedinica bila dalje od svoje formacije. Jedinice u
+    bici, u prelazu rezervnog sastava i formacije sa nepoznatim položajem se izostavljaju. Svaka stavka se može skinuti;
+    udaljenost i raspon prije i poslije računaju se samo za prihvaćene, a strelica ih pokazuje na karti. Primjena je jedna
+    radnja (REQ-SW-1360) i mijenja samo pripadnost, ne i položaj. Kada vojska ima divizije, ista provjera važi i za brigade.
+
+- id: REQ-SW-1363
+  name: Promjena sastava sa glavne mape
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #863. Panel izabranih jedinica na glavnoj mapi ima odjeljak Promijeni sastav: izbor prelazi u drugu formaciju,
+    poređanu po udaljenosti, ili u novu formaciju. Važi za jednu ili više jedinica iste svoje vojske; jedinica kod saveznika
+    ga nema. Vojska se učitava tek kada se odjeljak otvori, a poslije izmjene mapa odmah pokazuje nove oznake i nazive.
+
+
+
 - id: REQ-SW-1350
   name: Premještanje isključenja članice UN u meni „Još“ uz provjeru važeće rezolucije
   status: In Review

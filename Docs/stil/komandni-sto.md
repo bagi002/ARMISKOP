@@ -121,6 +121,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
 | Odnosi | jedna traka kartica, registar država lijevo i dosije desno |
+| Vojska → Raspored | spisak svih jedinica po formacijama lijevo, karta desno; ispod karte sastav, naoružanje i položaj izabranih jedinica, a bez izbora prostorna provjera. Šema čuva dijagram cijele vojske |
 | Bitka | odnos snaga i odluke lijevo, mapa fronta desno; ispod tok bitke i gubici |
 | Tuđa država | odnos i ambasada lijevo, nacionalnosti desno; javni podaci u traci |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
@@ -199,7 +200,9 @@ Pri otvaranju i zatvaranju platno zadržava istu kameru i dimenzije. Iz dosijea 
 
 Registar vojski ima stalni opseg, pretragu i panel izabranog reda s pravom pristupa. U detalju vojske
 pripadnost i stanje su uz ime. Nad rasporedom i inventarom stoji putanja do izabrane jedinice.
-Dijagram i detalj imaju vlastito pomjeranje. Prošireni dijagram privremeno oslobađa prostor sa strane.
+Raspored prvo otvara Formacije (REQ-SW-1361): izbor je isti u spisku i na karti, a radnje važe za sve izabrane jedinice.
+Karta i ploča ispod nje imaju stalnu visinu, pa se ništa ne pomjera kada se izbor promijeni. U Šemi
+dijagram i detalj imaju vlastito pomjeranje. Prošireni dijagram privremeno oslobađa prostor sa strane.
 Pripadnost, bazni grad i povratak su u drugoj traci, a rjeđi pokazatelji pod „Pokazatelji vojske“.
 
 ### Ratovi i bitke

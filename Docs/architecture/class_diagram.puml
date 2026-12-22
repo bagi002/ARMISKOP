@@ -15118,4 +15118,59 @@ class ArmyTerminologyUi1349 <<contract>> {
 ArmyOrgChartNode ..> ArmyTerminologyUi1349
 ArmyGroupTargetOptions ..> ArmyTerminologyUi1349
 ArmyNodeHeader ..> ArmyTerminologyUi1349
+
+' REQ-SW-1360: jedna radnja nad više grupa vojske (#863)
+class simulationArmyGroupBatchService863 <<service>> {
+  +MAX_BATCH_GROUPS = 200
+  +runArmyGroupBatchRecord(simulationId, armyId, payload)
+}
+class simulationArmyGroupBatchRepository863 <<repository>> {
+  +moveSimulationArmyGroups(simulationId, armyId, {moves, formation, removeEmptied})
+  +runSimulationArmyGroupsAction(simulationId, armyId, {action, groupIds, ...})
+}
+simulationArmyGroupBatchService863 --> simulationArmyGroupBatchRepository863 : jedna transakcija, nazivi na kraju
+
+' REQ-SW-1361, REQ-SW-1362: površina Formacije i prostorna provjera (#863)
+class territorialRegroupPlanner863 <<shared>> {
+  +REGROUP_LIMITS : 2–4 podređena, dobitak od 25 km
+  +planTerritorialRegroup(members, formations, options) : {moves, formations}
+}
+class useArmyFormations863 <<hook>> {
+  +rows, visibleRows, selection, summary, proposal, mapUnits, positions
+}
+class useArmyMapRecord863 <<hook>> {
+  +status : loading | ready | none | error
+  +record, reload(), setUnits(units)
+}
+class ArmyFormationsView863 <<React>>
+class FormationBoard863 <<React>> {
+  +kolone Položaj / Naoružanje, izbor i prevlačenje
+}
+class FormationMapCanvas863 <<React>> {
+  +linije pripadnosti, strelice prijedloga, naređenja
+}
+class FormationSelectionPanel863 <<React>> {
+  +Sastav, Naoružanje i popuna, Položaj
+}
+class FormationRegroupPanel863 <<React>>
+ArmyFormationsView863 --> useArmyFormations863
+useArmyFormations863 --> useArmyMapRecord863
+useArmyFormations863 --> territorialRegroupPlanner863 : armyRegroupUi
+ArmyFormationsView863 *-- FormationBoard863
+ArmyFormationsView863 *-- FormationMapCanvas863
+ArmyFormationsView863 *-- FormationSelectionPanel863
+ArmyFormationsView863 *-- FormationRegroupPanel863
+FormationSelectionPanel863 ..> simulationArmyGroupBatchService863 : POST /groups/batch
+FormationRegroupPanel863 ..> simulationArmyGroupBatchService863 : action = move
+
+' REQ-SW-1363: promjena sastava sa glavne mape (#863)
+class MapUnitOrganization863 <<React>> {
+  +prebaci izbor ili napravi formaciju
+}
+class mapUnitOrdersUi863 <<util>> {
+  +listUnitOrders(units), describeUnitOrder(node), describeSelectionOrders(nodes)
+}
+MapUnitOrganization863 ..> simulationArmyGroupBatchService863 : move, createFormation
+FormationSelectionPanel863 --> mapUnitOrdersUi863 : ista naređenja kao na mapi
+
 @enduml
