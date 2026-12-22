@@ -204,6 +204,7 @@ pripadnost i stanje su uz ime. Nad rasporedom i inventarom stoji putanja do izab
 Raspored prvo otvara Stablo (REQ-SW-1370); Spisak je druga slika iste organizacije (REQ-SW-1361). Izbor je isti u oba i na
 karti, a radnje važe za sve izabrane jedinice. Karta (REQ-SW-1375) je zaseban prikaz: formacija ima istu boju na karti i u
 spisku, uz boju uvijek stoji naziv, a prijedlog reorganizacije se vidi kao „Sada“ i „Poslije“ prije potvrde.
+Prostor formacije (REQ-SW-1377) je isprekidana linija, a puna boja unutar nje je dio koji dobija svaka brigada.
 Ploča radnji ima stalnu visinu, pa se ništa ne pomjera kada se izbor promijeni.
 
 Kartica u stablu odgovara na dva pitanja: šta je ovo i da li nešto traži pažnju. Zato nosi simbol, naziv, popunu i

@@ -68,7 +68,7 @@ function ArmyMapReorganization({ reorganization, formations, simulationId, isSav
             </GameButton>
           </footer>
         </>
-      ) : <p className="ui-muted">{modes.some((entry) => entry.moves.length) ? 'Izaberi način da na karti vidiš vojsku poslije izmjena. Ništa se ne mijenja dok ne potvrdiš.' : 'Formacije su raspoređene najbolje što se može sa sadašnjim jedinicama i gradovima.'}</p>}
+      ) : <p className="ui-muted">{modes.some((entry) => entry.moves.length) ? 'Izaberi način da na karti vidiš vojsku poslije izmjena. Ništa se ne mijenja dok ne potvrdiš.' : 'Formacije su raspoređene najbolje što se može sa sadašnjim jedinicama i gradovima.'} Za prostor jedne brigade ili divizije prvo je izaberi u spisku.</p>}
       {mapUnits.notice ? <p className="is-warn" role="status">{mapUnits.notice}</p> : null}
       {mapUnits.message ? <p className="is-short" role="alert">{mapUnits.message}</p> : null}
     </section>

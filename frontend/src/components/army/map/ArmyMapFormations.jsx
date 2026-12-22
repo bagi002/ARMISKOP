@@ -17,7 +17,7 @@ function describeSpread(before) {
 
 // Spisak formacija uz kartu (REQ-SW-1375): boja sa karte, broj podređenih, raspon i koliko ih je daleko. Izabrana formacija
 // pokazuje svoje jedinice, a uz izbor svaka moguća formacija nudi „Prebaci ovdje“; jedinica se može i prevući.
-function ArmyMapFormations({ formations, before, after, isUnits, isSaving, onMove }) {
+function ArmyMapFormations({ formations, before, after, isUnits, isSaving, isLocked = false, onMove }) {
   const { branchRows, index, mapUnits, selection, summary } = formations;
   const drag = useFormationDrag({ index, selection, isSaving });
   const now = new Map(before.map((entry) => [entry.id, entry]));
@@ -37,7 +37,7 @@ function ArmyMapFormations({ formations, before, after, isUnits, isSaving, onMov
           const future = next.get(row.id) ?? entry;
           const isOpen = selection.selectedIds.has(row.id) || entry.members.some((member) => mapUnits.highlightIds.has(member.id));
           const resolveError = (ids) => resolveMoveError(index, ids, row.id);
-          const canReceive = roots.length > 0 && !resolveError(roots);
+          const canReceive = !isLocked && roots.length > 0 && !resolveError(roots);
           return (
             <li key={row.id} className={[row.depth > top && 'is-nested', isOpen && 'is-open', drag.resolveTargetClass(row.id, resolveError)].filter(Boolean).join(' ')}
               {...drag.getTargetProps(row.id, resolveError, (ids) => onMove(ids, row.id))}>

@@ -15348,6 +15348,40 @@ armyReorganizationUi962 ..> territorialRegroupPlanner863
 FormationMapCanvas863 ..> formationAreasPainter962
 ArmyMapReorganization962 ..> simulationArmyGroupBatchService863 : action = move
 
+' REQ-SW-1377: prostor formacije i raspored po njemu (#963)
+class ArmyMapArea963 <<React>> {
+  +zadaj, promijeni, ukloni, rasporedi ponovo
+}
+class ArmyMapAreaPlan963 <<React>>
+class useFormationArea963 <<hook>> {
+  +tool, outline, plan, saved, status
+  +draw(), redeploy(), apply(), remove(), cancel()
+}
+class armyAreaUi963 <<util>> {
+  +planFormationArea({record, rows, mapUnits, stateIds, formationId, points, usesSaved})
+  +describeSavedArea({units, nodeById, points, positions})
+}
+class areaDeploymentPlanner963 <<shared>> {
+  +STAY_KM : 25
+  +planAreaDeployment({grid, cells, root, cities}) : {sectors, posts, stranded}
+}
+class formationArea963 <<shared>> {
+  +normalizeAreaPoints(value), parseAreaPoints(text)
+  +thinAreaPoints(points), isInsideArea(point, points)
+}
+class minCostMatching963 <<shared>> {
+  +matchMinCost(costs)
+}
+ArmyMapDesk962 --> useFormationArea963
+ArmyMapDesk962 *-- ArmyMapAreaPlan963
+ArmyMapSelection962 *-- ArmyMapArea963
+useFormationArea963 ..> armyAreaUi963
+useFormationArea963 ..> simulationArmyGroupBatchService863 : action = area
+armyAreaUi963 ..> areaDeploymentPlanner963
+armyAreaUi963 ..> formationArea963
+areaDeploymentPlanner963 ..> minCostMatching963
+simulationArmyGroupBatchService863 ..> formationArea963
+
 ' REQ-SW-1371, REQ-SW-1372, REQ-SW-1374: kartice Naoružanje, Nabavke i Pregled (#951, #930)
 class ArmyNodeTrail951 <<React>> {
   +nadređene kao veze, izabrani čvor kao naslov

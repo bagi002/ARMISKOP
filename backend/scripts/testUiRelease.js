@@ -36,6 +36,7 @@ const suites = [
   'armyFormationsUi863',
   'armyFormationsDesk863',
   'thoroughRegroup962',
+  'formationArea963',
   'armyTreeDesk951',
   'armyTabsDesk951',
   'generalStyles916',

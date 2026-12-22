@@ -1,4 +1,5 @@
 import { moveSimulationArmyGroups, runSimulationArmyGroupsAction } from '../repositories/simulationArmyGroupBatchRepository.js';
+import { normalizeAreaPoints } from '../../../shared/military/formationArea.js';
 import { isEliteLevel } from '../../../shared/weapons/unitElitePolicy.js';
 import { parseOptionalPositiveInteger, parsePositiveInteger } from './simulationArmyStructureValidation.js';
 
@@ -44,6 +45,12 @@ const PARSERS = Object.freeze({
   formation: (payload) => {
     if (!FORMATION_ACTIONS.has(payload.formationAction)) throw new Error('Akcija mora biti "reserve" ili "activate".');
     return { formationAction: payload.formationAction };
+  },
+  // Prostor formacije (REQ-SW-1377); null ga uklanja.
+  area: (payload) => {
+    const area = payload.area === null ? null : normalizeAreaPoints(payload.area);
+    if (payload.area !== null && !area) throw new Error('Prostor mora biti zatvorena linija od 3 do 60 tacaka.');
+    return { area };
   }
 });
 

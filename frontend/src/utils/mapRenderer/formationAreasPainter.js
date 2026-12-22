@@ -4,7 +4,7 @@ import { MAP_FONT_FAMILY } from './mapFonts.js';
 import { listUnitPlates } from './mapUnitPainter.js';
 
 // Područja formacija na karti vojske (REQ-SW-1375). areas: [{ id, name, color, points: [[x, y]], center: [x, y], isSelected }]
-// u koordinatama mape. Površine idu ispod oznaka jedinica, a boje oznaka i nazivi iznad njih.
+// u koordinatama mape; path2d (REQ-SW-1377) je tačan dio prostora umjesto obuhvata jedinica. Površine idu ispod oznaka jedinica, a boje oznaka i nazivi iznad njih.
 const AREA_RADIUS_PX = 27;
 const DARK = 'rgba(10, 12, 9, 0.85)';
 const LABEL_FONT = `700 14px ${MAP_FONT_FAMILY}`;
@@ -23,12 +23,50 @@ function tracePath(ctx, points) {
 
 const byImportance = (areas) => [...areas].sort((left, right) => Number(left.isSelected) - Number(right.isSelected));
 
+// Dio prostora koji brigada dobija, u koordinatama mape.
+function paintZone(ctx, { camera, viewport }, { color, path2d }) {
+  ctx.save();
+  ctx.translate(viewport.width / 2 - camera.cx * camera.scale, viewport.height / 2 - camera.cy * camera.scale);
+  ctx.scale(camera.scale, camera.scale);
+  ctx.globalAlpha = 0.38;
+  ctx.fillStyle = color;
+  ctx.fill(path2d, 'evenodd');
+  ctx.globalAlpha = 1;
+  for (const [strokeStyle, width] of [[DARK, 6], [color, 2.5]]) {
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineWidth = width / camera.scale;
+    ctx.stroke(path2d);
+  }
+  ctx.restore();
+}
+
+// Nacrtani ili upisani prostor formacije: isprekidana linija; dok se crta, linija je otvorena.
+function createAreaOutlineOverlay(outline, next = null) {
+  if (!outline) return next;
+  return (ctx, view) => {
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    outline.points.forEach((point, index) => ctx[index ? 'lineTo' : 'moveTo'](...toScreen(view, point)));
+    if (!outline.isOpen) ctx.closePath();
+    for (const [color, width, dash] of [[DARK, 6, []], [outline.color, 3, [10, 7]]]) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.stroke();
+    }
+    ctx.restore();
+    next?.(ctx, view);
+  };
+}
+
 function createFormationAreasUnderlay(areas, hasSelection) {
   return (ctx, view) => {
     ctx.save();
     ctx.lineJoin = 'round';
     byImportance(areas).forEach((area) => {
       const isQuiet = hasSelection && !area.isSelected;
+      if (area.path2d) return paintZone(ctx, view, area);
       tracePath(ctx, buildAreaOutline(area.points.map((point) => toScreen(view, point)), AREA_RADIUS_PX));
       ctx.globalAlpha = isQuiet ? 0.1 : area.isSelected ? 0.34 : 0.22;
       ctx.fillStyle = area.color;
@@ -39,6 +77,7 @@ function createFormationAreasUnderlay(areas, hasSelection) {
         ctx.lineWidth = width;
         ctx.stroke();
       }
+      return undefined;
     });
     ctx.restore();
   };
@@ -105,4 +144,4 @@ function createFormationMarksOverlay({ areas, colorByUnit, matchedIds = null, ha
   };
 }
 
-export { createFormationAreasUnderlay, createFormationMarksOverlay };
+export { createAreaOutlineOverlay, createFormationAreasUnderlay, createFormationMarksOverlay };

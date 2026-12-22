@@ -131,6 +131,10 @@
 .ks-army-map-moves input { width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: var(--ks-akcija); }
 .ks-army-map-moves .ks-formation-pick { font-weight: 700; }
 .ks-army-map-moves small { grid-column: 2 / -1; overflow: hidden; color: var(--ks-tih); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.ks-army-map-moves h3 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 10px 3px; font: 700 17px/1.2 var(--ks-naslovi); }
+.ks-army-map-moves ul { margin: 0; padding: 0; list-style: none; }
+.is-area .ks-army-map-moves li { grid-template-columns: minmax(0, 1fr) auto; padding-left: 32px; }
+.is-area .ks-army-map-moves small { grid-column: 1 / -1; }
 .ks-army-map-plan footer { display: flex; align-items: center; gap: 12px; }
 .ks-army-map-plan footer small { flex: 1; color: var(--ks-tih); font-size: 14px; }
 .ks-army-map-plan footer .ui-button { flex: none; }

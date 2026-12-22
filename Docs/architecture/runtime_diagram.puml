@@ -7763,6 +7763,30 @@ else premještanje
 end
 Desk962 -> Canvas962 : sadašnje stanje
 
+newpage Prostor formacije (#963, REQ-SW-1377)
+actor "Igrač" as Player963
+participant "ArmyMapDesk" as Desk963
+participant "useFormationArea" as Area963
+participant "areaDeploymentPlanner" as Planner963
+participant "Naređenja jedinica" as Orders963
+participant "POST /groups/batch" as Batch963
+Player963 -> Desk963 : izaberi diviziju, Zadaj prostor
+Player963 -> Desk963 : linija mišem oko prostora
+Desk963 -> Area963 : tačke linije
+Area963 -> Planner963 : svoje ćelije i gradovi u prostoru, stablo formacije
+Planner963 -> Planner963 : dio za svaku brigadu, pa mjesto za svaku jedinicu
+Planner963 --> Area963 : dijelovi, mjesta, jedinice bez grada
+Area963 --> Player963 : boje brigada, strelice i spisak
+Player963 -> Area963 : Rasporedi jedinice
+loop svaka jedinica koja kreće
+  Area963 -> Orders963 : garrison | move | rebase
+end
+Area963 -> Batch963 : area; prostori podređenih se poništavaju
+Batch963 --> Desk963 : prostor ostaje uz formaciju
+opt jedinica je kasnije napustila prostor
+  Player963 -> Area963 : Rasporedi ponovo
+end
+
 newpage Stil generala (#916, REQ-SW-1373)
 actor "Igrač" as PlayerG916
 participant "ArmyGeneralView" as General916

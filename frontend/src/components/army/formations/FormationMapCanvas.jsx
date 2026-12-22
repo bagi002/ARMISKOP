@@ -4,7 +4,7 @@ import useResponsibilityZone from '../../../hooks/useResponsibilityZone';
 import { buildFormationLinks, buildMoveArrows, resolveFrame } from '../../../utils/armyFormationMapUi';
 import { buildFormationAreas } from '../../../utils/armyLayoutUi';
 import { buildContextMenuItems } from '../../../utils/mapContextMenuUi';
-import { createFormationAreasUnderlay, createFormationMarksOverlay } from '../../../utils/mapRenderer/formationAreasPainter';
+import { createAreaOutlineOverlay, createFormationAreasUnderlay, createFormationMarksOverlay } from '../../../utils/mapRenderer/formationAreasPainter';
 import { createFormationLinksOverlay } from '../../../utils/mapRenderer/formationLinksOverlay';
 import { resolveMapPickOptions } from '../../../utils/mapScreenUi';
 import CanvasMapFrame from '../../map/CanvasMapFrame';
@@ -16,7 +16,7 @@ const NONE = Object.freeze(new Set());
 
 // Platno karte (REQ-SW-1361, REQ-SW-1375): ista scena i ista naređenja kao glavna mapa, uz područje svake formacije u njenoj
 // boji i strelice reorganizacije (REQ-SW-1376). Mala karta uz Spisak (isCompact) crta samo područje izbora. Bira se samo ova vojska; tuđe jedinice ostaju vidljive kao mete.
-function FormationMapCanvas({ formations, armyId, centerRequest, layout = formations.layout, moves = NO_MOVES, acceptedIds = NONE, frameAspect, isCompact = false, children = null }) {
+function FormationMapCanvas({ formations, armyId, centerRequest, layout = formations.layout, moves = NO_MOVES, acceptedIds = NONE, area = null, frameAspect, isCompact = false, children = null }) {
   const { mapState: { record }, mapUnits, matched, positions, selection, stateIds } = formations;
   const [menu, setMenu] = useState(null);
   const [wantsCities, setWantsCities] = useState(false);
@@ -25,15 +25,22 @@ function FormationMapCanvas({ formations, armyId, centerRequest, layout = format
   const zone = useResponsibilityZone({ map: record.map, holderKeys: model.holderKeys, nodes: mapUnits.nodes, selectedNodes: mapUnits.selectedNodes, isVisible: true, states: record.states });
   const { highlightIds, overlay: routes } = mapUnits;
   const highlighted = useMemo(() => new Set([...mapUnits.selectedIds, ...highlightIds]), [mapUnits.selectedIds, highlightIds]);
-  const areas = useMemo(() => buildFormationAreas(layout, positions, highlighted).filter((area) => !isCompact || area.isSelected), [layout, positions, highlighted, isCompact]);
-  const hasFocus = areas.some((area) => area.isSelected);
+  const { outline = null, plan = null, tool = null } = area ?? {};
+  // Raspored po prostoru (REQ-SW-1377) umjesto sadašnjeg područja formacije pokazuje njen dio prostora.
+  const areas = useMemo(() => {
+    const zones = (plan?.zones ?? []).map((zone) => ({ ...zone, path2d: new Path2D(zone.path) }));
+    const planned = new Set(zones.map((zone) => zone.id));
+    return [...buildFormationAreas(layout, positions, highlighted).filter((entry) => !planned.has(entry.id) && (!isCompact || entry.isSelected)), ...zones];
+  }, [layout, positions, highlighted, isCompact, plan]);
+  const hasFocus = areas.some((entry) => entry.isSelected);
   const underlay = useMemo(() => createFormationAreasUnderlay(areas, hasFocus), [areas, hasFocus]);
   const overlay = useMemo(() => {
     const colorByUnit = new Map(layout.flatMap((entry) => entry.members.map((member) => [member.id, entry.color])));
-    const links = buildFormationLinks({ layout, highlightIds: highlighted, positions }).filter((link) => link.isSelected);
-    const lines = createFormationLinksOverlay({ links, moves: buildMoveArrows(moves, acceptedIds, positions) }, routes);
-    return createFormationMarksOverlay({ areas, colorByUnit, matchedIds: matched, hasSelection: hasFocus }, lines);
-  }, [layout, highlighted, positions, moves, acceptedIds, routes, areas, matched, hasFocus]);
+    const links = plan ? [] : buildFormationLinks({ layout, highlightIds: highlighted, positions }).filter((link) => link.isSelected);
+    const arrows = plan ? buildMoveArrows(plan.moves, new Set(plan.moves.map((move) => move.memberId)), positions) : buildMoveArrows(moves, acceptedIds, positions);
+    const lines = createFormationLinksOverlay({ links, moves: arrows }, plan ? null : routes);
+    return createFormationMarksOverlay({ areas, colorByUnit, matchedIds: matched, hasSelection: hasFocus }, createAreaOutlineOverlay(outline, lines));
+  }, [layout, highlighted, positions, moves, acceptedIds, routes, areas, matched, hasFocus, outline, plan]);
 
   // Kadar se mijenja samo na otvaranju i na zahtjev, da izbor u spisku ne pomjera kartu ispod kursora.
   const frame = useMemo(() => {
@@ -63,7 +70,7 @@ function FormationMapCanvas({ formations, armyId, centerRequest, layout = format
     <CanvasMapFrame scene={scene} fitKey={`${record.map.seed}|vojska-${armyId}`} className="ks-formation-map-frame"
       ariaLabel="Karta rasporeda vojske. Jedinice se mogu izabrati i u spisku."
       unitDepthKey="armiskop.armyMap.unitDepth" defaultUnitDepth={0} showDecor={false} showCities={wantsCities || needsCities} onSelect={handleSelect} overlay={overlay} underlay={underlay} selectedUnitIds={highlighted} onBoxSelect={selectInBox} onContextMenu={openMenu}
-      focus={frame} airRangePoints={mapUnits.airRangePoints} zone={zone} hint={mapUnits.hint}
+      focus={frame} airRangePoints={mapUnits.airRangePoints} zone={outline ? null : zone} tool={tool} hint={area?.hint ?? mapUnits.hint}
       pickOptions={(interaction) => resolveMapPickOptions(mapUnits, interaction)}>
       {children}
       <button type="button" className="ui-button size-small ks-formation-map-cities" aria-pressed={wantsCities || needsCities} disabled={needsCities}

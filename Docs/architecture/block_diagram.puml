@@ -4472,6 +4472,12 @@ ArmyMap962 --> Regroup863 : male izmjene i novi sastav
 ArmyMap962 --> GroupBatch863 : move za prihvaćene stavke
 ArmyMap962 --> MovementUi351 : naređenja za daleke jedinice
 
+' REQ-SW-1377: prostor formacije (#963)
+component "Raspored po prostoru\n(useFormationArea, armyAreaUi; shared: areaDeploymentPlanner)" as FormationArea963
+ArmyMap962 --> FormationArea963 : nacrtana linija i izabrana formacija
+FormationArea963 --> MovementUi351 : garrison, move ili rebase za svaku jedinicu
+FormationArea963 --> GroupBatch863 : area (simulation_army_groups.map_area)
+
 ' REQ-SW-1370 do REQ-SW-1374: stablo organizacije i kartice vojske (#951, #892, #916, #930)
 component "Stablo vojske\n(ArmyTree, okvir sa brojevima, prikaz preko cijelog ekrana)" as ArmyTree951
 component "Traka radnji preko cijelog ekrana\n(ArmyTreeActions)" as ArmyTreeActions951
