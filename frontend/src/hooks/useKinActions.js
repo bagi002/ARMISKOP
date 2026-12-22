@@ -3,6 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { useConfirm } from '../components/ui';
 import { formatEur } from '../utils/cityEconomyUi';
 
+// Podrazumijevano ime nove vlade; redni broj čuva drugu vladu iste nacije od zauzetog imena.
+function suggestGovernmentName(record) {
+  const base = `${record?.nationality?.name ?? 'Sunarodnici'} - vlada u egzilu`;
+  const taken = new Set((record?.movements ?? []).map((movement) => movement.name));
+  let name = base;
+  for (let number = 2; taken.has(name); number += 1) name = `${base} ${number}`;
+  return name;
+}
+
 const WAR_REQUESTS = Object.freeze(['uprising', 'join_war', 'declare_war']);
 
 // Radnje Sunarodnika sa potvrdama, porukama i prelaskom na rat ili novu vladu (REQ-SW-649, REQ-SW-650, REQ-SW-706, REQ-SW-912).
@@ -12,7 +21,7 @@ function useKinActions(simulationId, { record, act }, onChanged = null) {
   const confirm = useConfirm();
   const [typedName, setTypedName] = useState(null);
   const [control, setControl] = useState('ai');
-  const name = typedName ?? `${record?.nationality?.name ?? 'Sunarodnici'} - vlada u egzilu`;
+  const name = typedName ?? suggestGovernmentName(record);
   const form = { name, setName: setTypedName, control, setControl };
 
   const run = async (...args) => {
