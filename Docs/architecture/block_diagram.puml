@@ -4418,4 +4418,8 @@ StatsAtlas1080 --> StatsAxis1352 : korak 1/2/5 × 10^k i skraćene oznake (mil.,
 component "ArmyOrgChartNode / ArmyGroupTargetOptions\n(oznake: Grupa, Glavna rezerva, Bez podređenih, Grupe/Jedinice)" as ArmyTerms1349
 component "ArmyNodeHeader / modal i util oznake\n(ujednačeni nazivi bez Holding/Default/Direktno)" as ArmyLabels1349
 ArmyTerms1349 --> ArmyLabels1349 : ista terminologija odvojena od Rezervnog sastava
+
+' REQ-SW-1354: učitavanje, greška i prazno stanje stranice mape u stilu Komandnog stola (#864)
+component "EntryLoadingStatus\n(ks-plate ks-entry-loading u ks-screen.ks-pending)" as MapLoading1354
+SimulationMapPageBlock --> MapLoading1354 : učitavanje mape dok je desk=true (REQ-SW-1354)
 @enduml

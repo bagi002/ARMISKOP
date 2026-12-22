@@ -19613,3 +19613,19 @@
     (gradovi van vidokruga, tuđe jedinice, baze i bitke) ostaju skriveni na oba ekrana. Legenda na
     Pregledu države prikazuje stavku „Izvan vidokruga“ kada je magla aktivna. Klasični nefokusirani
     prikazi ostaju nepromijenjeni.
+
+- id: REQ-SW-1354
+  name: Učitavanje, greška i prazno stanje stranice mape u stilu Komandnog stola
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #864. Na stranici mape (`/simulations/:simulationId/map`, `SimulationMapPage`), kada je modul
+    `map` u prikazu Komandni sto (`desk = true`), sva prijelazna stanja prije prikaza same mape — prvo
+    učitavanje (`!record`), greška učitavanja (`error`) i partija bez mape (`!record.map`) — koriste
+    `StyleScope` sa klasom `ks-pending` (`data-ui-style="komanda"`), pa se stari stil više ne miješa sa
+    gornjim okvirom Komandnog stola. Stanje učitavanja prikazuje `EntryLoadingStatus` („Učitavanje mape…“)
+    bez procjene trajanja, sa `prefers-reduced-motion` podrškom i pravilom širine ograničenim na
+    `.ks-screen.ks-pending .ks-entry-loading`. Greška i prazno stanje (uključujući `LegacyMapCreator`)
+    koriste tokene i površine Komandnog stola u obje palete (Standardna i Roza), dok svi `data-tour="page-map"`
+    ciljevi, radnje (`Pokušaj ponovo`, `Napravi mapu`, `Nazad na Središte`) i klasični prikaz kada je
+    `desk = false` ostaju očuvani.
