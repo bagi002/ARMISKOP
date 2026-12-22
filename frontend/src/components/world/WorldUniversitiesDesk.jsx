@@ -27,17 +27,20 @@ function UniversityPreview({ university, canOpen, href }) {
   );
 }
 
-function WorldUniversitiesDesk({ simulationId, universities, total, filters, params, setParam, sortBy, toolbar, scope, actions, onClear }) {
+function WorldUniversitiesDesk({
+  simulationId, universities, total, filters, params, setParam, sortBy, toolbar,
+  title = 'Univerziteti', scope, actions, onClear, emptyState = null
+}) {
   const { pathname } = useLocation();
   const selected = selectedDirectoryEntry(universities, params.get('entry'));
   const returnTo = (id) => worldDirectoryReturn(pathname, params, id);
   const { canOpen, universityHref } = useUniversityLinks(simulationId, returnTo);
   const selection = { id: selected?.id, onChange: (id) => setParam('entry', id) };
   const Listings = filters.view === 'cards' ? UniversityWorldCards : UniversitiesWorldTable;
-  const empty = total ? { title: 'Nema pogodaka', message: 'Nijedan univerzitet ne odgovara filterima.', action: <ResetWorldFilters onClick={onClear} /> }
-    : { title: 'Još nema univerziteta', message: 'Univerzitet se gradi u dosijeu grada.', action: <GameButton size="small" to={`/simulations/${simulationId}/cities`}>Izaberi grad</GameButton> };
+  const empty = emptyState ?? (total ? { title: 'Nema pogodaka', message: 'Nijedan univerzitet ne odgovara filterima.', action: <ResetWorldFilters onClick={onClear} /> }
+    : { title: 'Još nema univerziteta', message: 'Univerzitet se gradi u dosijeu grada.', action: <GameButton size="small" to={`/simulations/${simulationId}/cities`}>Izaberi grad</GameButton> });
   return (
-    <WorldDirectoryDesk title="Univerziteti" scope={scope} actions={actions} tour="page-universities" restoreKey={params.get('entry')}
+    <WorldDirectoryDesk title={title} scope={scope} actions={actions} tour="page-universities" restoreKey={params.get('entry')}
       toolbar={toolbar}
       list={universities.length ? <Listings simulationId={simulationId} universities={universities} sort={filters.sort}
         direction={filters.direction} returnTo={returnTo} selection={selection} onSortChange={sortBy} /> : <EmptyState {...empty} announce />}
