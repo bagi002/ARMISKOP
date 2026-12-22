@@ -14668,12 +14668,15 @@ class WorldRelationsMap709 <<React>> {
   granica izabrane države i fokus tastature (#754)
 }
 class WorldRelationsMapUi709 <<module>> {
+  +WORLD_RELATION_LEGEND
+  +WORLD_RELATION_TICKS
   +buildWorldRelationsMap(map)
   +listWorldRelations(states, relations, stateId)
 }
 WorldDiplomacy688 --> PublicDiplomacy688 : svi odnosi na karti, sporazumi u odvojenom opsegu
 WorldDiplomacy688 --> WorldRelationsMap709 : izbor u adresi
-WorldRelationsMap709 --> WorldRelationsMapUi709 : zvanične granice, vrijednost i jačina nijanse
+WorldRelationsMap709 --> WorldRelationsMapUi709 : zvanične granice, nivo, legenda i jačina nijanse
+WorldRelationsMapUi709 ..> RelationPolicy361 : resolveRelationLevel, RELATION_LEVELS (REQ-SW-1365)
 WorldDiplomacy688 ..> RelationsTalkDesk626 : stari direktni link
 
 ' REQ-SW-1291: isti dosije ponude iz pošte i Odnosa (#628)

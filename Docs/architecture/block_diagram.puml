@@ -4450,4 +4450,7 @@ component "PauseMenu / ks-controls / ks-registry / base.css\n(MP uslov, kontrast
 component "StateKnowledgeDeskBlock / StatePeopleCitiesTable\n(neodsječen pokazivač skale, ispravljena linija reda grada)" as PeopleFixes1356
 PauseMenu572 --> UiFixes1356 : usesReadyTurn && !autoSeat
 KnowledgeUi261 --> PeopleFixes1356 : km² i poravnanje reda
+
+' REQ-SW-1365: jedinstveni nazivi nivoa odnosa (#931)
+WorldRelations709 --> DiplomacyShared361 : resolveRelationLevel i RELATION_LEVELS za nazive i legendu
 @enduml

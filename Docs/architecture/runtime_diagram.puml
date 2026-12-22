@@ -7664,4 +7664,16 @@ Player1356 -> People1356 : gleda Indeks znanja i tabelu gradova
 People1356 --> Player1356 : pokazivač i oznake bez odsijecanja, linija reda na dnu tr
 Player1356 -> Battle1356 : gleda tabelu gubitaka
 Battle1356 --> Player1356 : red Ukupno poravnat sa kolonama (padding 7px) i Source Sans 3 na kontrolama
+
+newpage Jedinstveni nazivi nivoa odnosa na karti Svijeta (#931, REQ-SW-1365)
+actor "Igrač" as Player931
+participant "WorldRelationsMap" as Map931
+participant "worldRelationsMapUi" as MapUi931
+participant "relationPolicy (shared)" as Policy931
+Player931 -> Map931 : otvara Svijet → Karta odnosa
+Map931 -> MapUi931 : listWorldRelations(states, relations, stateId)
+MapUi931 -> Policy931 : resolveRelationLevel(value)
+Policy931 --> MapUi931 : { key, label } (5 nivoa)
+MapUi931 --> Map931 : tone/strength po vrijednosti + label iz RELATION_LEVELS
+Map931 --> Player931 : isti nazivi kao u Odnosima i legenda sa 5 nivoa (−100, −50, −15, +15, +50, +100)
 @enduml
