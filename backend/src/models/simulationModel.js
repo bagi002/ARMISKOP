@@ -1,5 +1,6 @@
 import { parseBudgetPots } from './stateBudgetPotsModel.js';
 import { enrichStatesWithArmyStats } from './stateArmyStatsModel.js';
+import { resolveEffectiveTerritoryKm2 } from './stateTerritoryModel.js';
 
 function calculateStatePoints(budgetEur, territoryKm2) {
   return 0;
@@ -77,9 +78,10 @@ function enrichStatesWithConfederations(states, membershipRows = []) {
         left.name.localeCompare(right.name, 'sr')
       );
 
-      const territoryKm2 = memberStates.reduce((total, member) => {
-        return total + (stateById.get(member.id)?.territoryKm2 ?? 0);
-      }, 0);
+      const territoryKm2 = resolveEffectiveTerritoryKm2(
+        state,
+        memberStates.map((member) => stateById.get(member.id))
+      );
 
       const pointsFromMembers = memberStates.reduce((total, member) => {
         return total + (stateById.get(member.id)?.points ?? 0);

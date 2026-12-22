@@ -1,5 +1,6 @@
 import { all } from '../config/database.js';
 import { budgetPotsColumn, parseBudgetPots } from '../models/stateBudgetPotsModel.js';
+import { resolveEffectiveTerritoryKm2 } from '../models/stateTerritoryModel.js';
 
 async function findSimulationEconomyHeader(simulationId) {
   const [row] = await all(
@@ -59,24 +60,32 @@ async function findEconomyState(simulationId, stateId) {
   if (!row) return null;
   const members = await all(
     `
-      SELECT m.id, m.name, m.color FROM simulation_confederation_members link
+      SELECT m.id, m.name, m.color, m.territories FROM simulation_confederation_members link
       INNER JOIN simulation_states m ON m.id = link.member_state_id
-      WHERE link.confederation_state_id = ? ORDER BY m.name ASC;
+      WHERE link.simulation_id = ? AND link.confederation_state_id = ? AND m.absorbed_into_state_id IS NULL
+      ORDER BY m.name ASC;
     `,
-    [stateId]
+    [simulationId, stateId]
   );
+  const isConfederation = Number(row.is_confederation) === 1;
+  const normalizedMembers = members.map((member) => ({
+    id: Number(member.id),
+    name: member.name,
+    color: member.color,
+    territoryKm2: Number(member.territories ?? 0)
+  }));
   return {
     id: Number(row.id),
     name: row.name,
     color: row.color,
     budget: Number(row.starting_budget),
     budgetPots: parseBudgetPots(row.budget_pots),
-    territoryKm2: Number(row.territories),
-    isConfederation: Number(row.is_confederation) === 1,
+    territoryKm2: resolveEffectiveTerritoryKm2({ isConfederation, territoryKm2: Number(row.territories) }, normalizedMembers),
+    isConfederation,
     isUnEntity: Number(row.is_un_entity) === 1,
     confederationCapitalCityId: row.confederation_capital_city_id ? Number(row.confederation_capital_city_id) : null,
     confederation: row.confederation_id ? { id: Number(row.confederation_id), name: row.confederation_name } : null,
-    members: members.map((member) => ({ id: Number(member.id), name: member.name, color: member.color }))
+    members: normalizedMembers
   };
 }
 

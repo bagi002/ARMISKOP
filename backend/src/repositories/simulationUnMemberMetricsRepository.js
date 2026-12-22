@@ -1,5 +1,6 @@
 import { armyPointsSql } from '../../../shared/weapons/weaponPoints.js';
 import { all } from '../config/database.js';
+import { effectiveTerritoryKm2Sql } from '../models/stateTerritoryModel.js';
 
 function createEmptyMemberMetrics(stateRow = null) {
   return {
@@ -18,7 +19,7 @@ function createEmptyMemberMetrics(stateRow = null) {
 async function loadUnMemberMetrics(simulationId, stateId = null) {
   const stateRows = await all(
     `
-      SELECT id, name, is_confederation, starting_budget, territories
+      SELECT id, name, is_confederation, starting_budget, ${effectiveTerritoryKm2Sql('simulation_states')} AS territories
       FROM simulation_states
       WHERE simulation_id = ?
         AND (? IS NULL OR id = ?) AND absorbed_into_state_id IS NULL;
