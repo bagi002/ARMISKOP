@@ -13,7 +13,7 @@ function StateMiniMap({ mini, stateColor, label = 'Mapa moje teritorije', viewBo
       ))}
       {water?.lakes ? <path className="hq-map-lakes" d={water.lakes} /> : null}
       {water?.rivers ? <path className="hq-map-rivers" d={water.rivers} vectorEffect="non-scaling-stroke" /> : null}
-      {mini.fog ? <path className="so-minimap-fog" d={mini.fog} /> : null}
+      {mini.fog ? <path className="so-minimap-fog" d={mini.fog} fillRule="evenodd" /> : null}
       {renderCities ? renderCities() : mini.cities.map((city) => (
         <g key={city.id} className={city.isCapital ? 'so-minimap-capital' : 'so-minimap-city'}>
           <circle cx={city.x} cy={city.y} r={city.isCapital ? radius * 1.5 : radius} style={city.isCapital ? { stroke: stateColor } : undefined}>

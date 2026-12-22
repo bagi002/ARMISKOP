@@ -34,6 +34,7 @@ function StateTerritoryCard({ simulationId, mapRecord, state, stateColor, onOpen
           <span><i className="is-capital" aria-hidden="true" />Glavni grad</span>
           <span><i className="is-city" aria-hidden="true" />Grad</span>
           {hasOccupied ? <span><i className="is-occupied" aria-hidden="true" />Okupirano</span> : null}
+          {mini.fog ? <span><i className="is-fog" aria-hidden="true" />Izvan vidokruga</span> : null}
         </div>
       ) : null}
       <div className="so-territory-foot">
