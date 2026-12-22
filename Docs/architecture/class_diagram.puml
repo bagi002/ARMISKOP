@@ -15077,4 +15077,12 @@ ConfederationBudgetRequestsCard878 : +desk = true (bez DashCard omotača, tabovi
 ConfederationBudgetMemberPanel1344 --> KomandaSymbol1284 : simboli 5 kasa
 ConfederationBudgetBulkPanel1346 --> KomandaSymbol1284 : simboli 5 kasa
 
+' REQ-SW-1352: okrugle vrijednosti na Y-osi grafikona statistike (#935)
+class statisticsAxisUi1352 <<util>> {
+  +computeNiceTicks(rawMin, rawMax, options) : {min, max, step, ticks}
+  +formatAxisTick(value, options) : string
+  +isPercentUnit(unit) : boolean
+}
+StatisticsLineChart --> statisticsAxisUi1352 : skala i oznake Y-ose
+
 @enduml

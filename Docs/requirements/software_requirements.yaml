@@ -19528,6 +19528,20 @@
     Komandnog stola, osim ulaznih ekrana. Prelazak na drugu svoju državu čuva sekciju i na Odnosima. Sve rute, podaci,
     radnje, ciljevi tutorijala, prečice i aria oznake ostaju.
 
+- id: REQ-SW-1352
+  name: Okrugle vrijednosti na Y-osi grafikona statistike
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #935. Y-osa linijskog grafikona statistike (`StatisticsLineChart`) koristi okrugle vrijednosti (nice ticks)
+    umjesto jednolike podjele stvarnog raspona (npr. 2.922, 5.845, 8.767). Korak ose je uvijek oblika 1, 2 ili 5 puta
+    stepen broja 10, a i najmanja i najveća vrijednost serija moraju stati unutar opsega [min, max]. Algoritam obrađuje
+    pozitivne, negativne, mješovite, procentualne, male i konstantne raspone bez grešaka plutajućeg zareza i bez prikaza
+    -0. Oznake ose koriste srpski format (tačka za hiljade, zarez za decimale) i skraćuju velike brojeve na mil. i mlrd.
+    (npr. „2,5 mil.“), dok legenda, tooltip i tabela čuvaju tačne formatirane vrijednosti serija. Čista pomoćna logika
+    je izdvojena u `frontend/src/utils/statisticsAxisUi.js` i pokrivena unit testovima. Poštuju se pravila iz
+    `Docs/stil/komandni-sto.md` (1920 × 1080, obje palete boja, bez gubitka podataka i radnji).
+
 
 
 

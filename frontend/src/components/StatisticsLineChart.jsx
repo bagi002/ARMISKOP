@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { computeNiceTicks, formatAxisTick } from '../utils/statisticsAxisUi';
 import { statisticsLineDash, statisticsPointsRuns } from '../utils/statisticsDeskUi';
 import { moveChartIndex } from '../utils/statisticsChartUi';
 import { formatTurnLabel } from '../utils/statisticsUi';
@@ -8,7 +9,6 @@ import StatisticsChartLegend from './StatisticsChartLegend';
 const WIDTH = 820;
 const HEIGHT = 280;
 const PAD = { left: 84, right: 18, top: 14, bottom: 34 };
-const TICKS = 4;
 
 function resolveRange(lines, turns) {
   let max = 0;
@@ -21,7 +21,7 @@ function resolveRange(lines, turns) {
       min = Math.min(min, value);
     }
   }
-  return max === min ? { min, max: min + 1 } : { min, max };
+  return { min, max };
 }
 
 // Visesserijski linijski grafikon po potezima; lines: [{ key, label, color, values: Map(turn -> vrednost) }].
@@ -33,13 +33,13 @@ function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafiko
   const selectedKey = lines.some(({ key }) => key === highlight) ? highlight : null;
   if (turns.length === 0 || lines.length === 0) return <EmptyState title="Nema serija" message={emptyText} />;
 
-  const { min, max } = resolveRange(lines, turns);
+  const rawRange = resolveRange(lines, turns);
+  const { min, max, step, ticks } = computeNiceTicks(rawRange.min, rawRange.max);
   const plotWidth = WIDTH - PAD.left - PAD.right;
   const plotHeight = HEIGHT - PAD.top - PAD.bottom;
   const xOf = (index) => PAD.left + (turns.length === 1 ? plotWidth / 2 : (index / (turns.length - 1)) * plotWidth);
   const yOf = (value) => PAD.top + plotHeight - ((value - min) / (max - min)) * plotHeight;
   const labelStep = Math.max(1, Math.ceil(turns.length / 8));
-  const ticks = Array.from({ length: TICKS + 1 }, (_, index) => min + ((max - min) * index) / TICKS);
   const index = hoverTurnNumber == null ? -1 : turns.findIndex((turn) => turn.turnNumber === hoverTurnNumber);
   const activeIndex = index < 0 ? null : index;
   const hoverTurn = activeIndex === null ? null : turns[activeIndex];
@@ -74,7 +74,7 @@ function StatisticsLineChart({ turns, lines, formatValue, unit, label = 'Grafiko
           {ticks.map((tick) => (
             <g key={tick}>
               <line className="stats-grid-line" x1={PAD.left} x2={WIDTH - PAD.right} y1={yOf(tick)} y2={yOf(tick)} />
-              <text className="stats-axis-label" x={PAD.left - 8} y={yOf(tick) + 4} textAnchor="end">{formatValue(tick)}</text>
+              <text className="stats-axis-label" x={PAD.left - 8} y={yOf(tick) + 4} textAnchor="end">{formatAxisTick(tick, { step, unit })}</text>
             </g>
           ))}
           {turns.map((turn, index) => (index % labelStep === 0 || index === turns.length - 1 ? (
