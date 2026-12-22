@@ -15,7 +15,7 @@ const RELEASE_LABELS = {
   voluntary_withdrawal: 'Povučena iz borbe',
   peace_agreement: 'Oslobođena mirovnim sporazumom',
   foreign_withdrawal: 'Oslobođena povlačenjem treće države iz rata',
-  converted_to_holding: 'Pretvorena u holding: borbu nastavljaju njene jedinice'
+  converted_to_holding: 'Pretvorena u grupu: borbu nastavljaju njene jedinice'
 };
 
 function Engagement({ engagement }) {

@@ -44,7 +44,8 @@
 .armyv3-node .state-badge {
   padding: 0.08rem 0.32rem;
   font-size: 0.58rem;
-  letter-spacing: 0.02rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .armyv3-node-select {
@@ -104,8 +105,8 @@
   color: var(--ui-dim);
   font-style: normal;
   font-size: 0.55rem;
-  letter-spacing: 0.04rem;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   line-height: 1.25;
 }
 
@@ -145,8 +146,8 @@
   grid-column: 1 / -1;
   color: var(--ui-dim);
   font-size: 0.6rem;
-  letter-spacing: 0.05rem;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .armyv3-node-category {

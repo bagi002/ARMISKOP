@@ -34,15 +34,15 @@ function resolveNodeChildGroups(index, node) {
 
 function resolveGroupDeleteError(group, childCount) {
   if (group.isDefault) {
-    return 'Default grupa se ne briše';
+    return 'Glavna rezerva se ne briše';
   }
 
   if (group.type === 'holding' && childCount > 0) {
-    return 'Holding ima podgrupe/jedinice';
+    return 'Grupa ima podgrupe/jedinice';
   }
 
   if (Number(group.directTotalWeaponCount ?? 0) > 0) {
-    return group.type === 'unit' ? 'Jedinica ima naoružanje' : 'Holding ima direktno naoružanje';
+    return group.type === 'unit' ? 'Jedinica ima naoružanje' : 'Grupa ima naoružanje bez podređenih';
   }
 
   return '';
@@ -166,7 +166,7 @@ function resolveArmyTreeDropError(index, sourceGroupId, targetParentGroupId) {
   }
 
   if (targetGroup.type !== 'holding') {
-    return 'Ciljna grupa mora biti holding.';
+    return 'Izabrana stavka mora biti grupa.';
   }
 
   return '';

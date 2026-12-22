@@ -106,7 +106,7 @@
 .ks-readonly svg { flex: none; width: 14px; height: 14px; fill: currentColor; }
 
 /* Najmanje slovo na stolu je 13 px (REQ-SW-1283): oznake naslijeđene iz starih prikaza bile su od 8 do 12 px. */
-[data-ui-style='komanda'].ks-screen :is(.state-estimate-tag, .education-chip-count, .stats-cell-meta, .army-readiness-badge, .university-card-profile, .engineer-confederation, .engineer-career-meter, .map-unit-depth-title) { font-size: 13px; letter-spacing: 0; text-transform: none; }
+[data-ui-style='komanda'].ks-screen :is(.state-estimate-tag, .education-chip-count, .stats-cell-meta, .army-readiness-badge, .armyv3-node .state-badge, .army-node-title .state-badge, .university-card-profile, .engineer-confederation, .engineer-career-meter, .map-unit-depth-title) { font-size: 13px; letter-spacing: 0; text-transform: none; }
 [data-ui-style='komanda'].ks-screen :is(.ui-table td .ui-muted, .ui-table td small, .nationality-list small, .battle-rules-grid dt, .procurement-detail-facts dt) { font-size: 14px; letter-spacing: 0; text-transform: none; }
 [data-ui-style='komanda'].ks-screen .procurement-detail-facts dt { font-family: var(--ui-font-body); }
 [data-ui-style='komanda'].ks-screen .engineer-avatar.size-sm { width: 30px; height: 30px; font-size: 13px; }

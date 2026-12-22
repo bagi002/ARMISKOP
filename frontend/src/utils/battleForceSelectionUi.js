@@ -52,7 +52,7 @@ function resolveGroupAvailability(group, groups) {
   }
 
   if (group.type === 'holding' && collectDescendantIds(groups, group.id).length === 0) {
-    return { selectable: false, reason: 'Holding bez podređenih jedinica' };
+    return { selectable: false, reason: 'Grupa bez podređenih jedinica' };
   }
 
   return { selectable: true, reason: '' };
@@ -125,7 +125,7 @@ function summarizeSelection(selectedGroupIds, forces) {
 
 function validateSelection(summary) {
   if (summary.unitCount === 0) {
-    return 'Izaberi najmanje jednu jedinicu ili holding grupu.';
+    return 'Izaberi najmanje jednu jedinicu ili grupu.';
   }
 
   if (summary.quantity === 0) {

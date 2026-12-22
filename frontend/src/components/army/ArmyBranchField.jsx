@@ -6,7 +6,7 @@ function ArmyBranchField({ value, isSaving, onChange }) {
     <label>
       Vid vojske
       <select value={value} onChange={(event) => onChange(event.target.value)} disabled={isSaving}>
-        <option value="">Obična holding grupa</option>
+        <option value="">Obična grupa</option>
         {ARMY_BRANCHES.map((branch) => (
           <option key={branch.key} value={branch.key}>
             {branch.short} - {branch.label}

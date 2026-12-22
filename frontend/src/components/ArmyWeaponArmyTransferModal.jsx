@@ -114,8 +114,8 @@ function ArmyWeaponArmyTransferModal({
               onResetEvenDistribution={holdingDistributionDraft.resetEvenDistribution}
               totalAssignedQuantity={holdingDistributionDraft.totalAssignedQuantity}
               totalQuantity={normalizedQuantity}
-              introMessage={`Prebacivanje u holding ciljne vojske podrazumijevano se raspoređuje ravnomerno kroz ${holdingDistributionDraft.unitGroups.length} jedinica u njegovom podstablu. Po potrebi izmijeni količine po jedinicama:`}
-              emptyMessage="Izabrani holding nema nijednu jedinicu u podstablu. Izaberi jedinicu ili holding koji ima jedinice."
+              introMessage={`Prebacivanje u grupu ciljne vojske podrazumijevano se raspoređuje ravnomjerno kroz ${holdingDistributionDraft.unitGroups.length} jedinica u njenom podstablu. Po potrebi izmijeni količine po jedinicama:`}
+              emptyMessage="Izabrana grupa nema nijednu jedinicu u podstablu. Izaberi jedinicu ili grupu koja ima jedinice."
             />
           ) : null}
 

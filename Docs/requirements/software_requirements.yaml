@@ -19542,6 +19542,17 @@
     je izdvojena u `frontend/src/utils/statisticsAxisUi.js` i pokrivena unit testovima. Poštuju se pravila iz
     `Docs/stil/komandni-sto.md` (1920 × 1080, obje palete boja, bez gubitka podataka i radnji).
 
-
-
-
+- id: REQ-SW-1349
+  name: Vojna terminologija u rasporedu vojske i prozorima jedinica
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #932. Dopuna REQ-SW-1302, REQ-SW-1336 i pravila Komandnog stola (`Docs/stil/komandni-sto.md`,
+    `Docs/analysis/ui-ux-2.18/12-raspored-i-naredbe.md`). U tekstu koji igrač vidi na karticama rasporeda
+    vojske i u svim prozorima vojske zamijenjeni su tehnički nazivi iz programa: „Holding“ postaje „Grupa“,
+    „Default“ postaje „Glavna rezerva“, „Direktno“ postaje „Bez podređenih“, a „HOLDING GRUPE“ i „JEDINICE“
+    u izborima ciljne grupe postaju „Grupe“ i „Jedinice“ bez velikih slova na natpisima i značkama. Provjerom
+    dvije rezerve utvrđeno je da je glavna skladišna rezerva (`isDefault`, zona `reserve`) odvojena od
+    operativne rezerve (`zone === 'formation'`), koja već nosi naziv „Rezervni sastav“, pa nema sudaranja
+    imena. Nazivi polja u bazi i API-ju (`type: 'holding'`, `isDefault`, `directTotalWeaponCount`) ostaju
+    nepromijenjeni.

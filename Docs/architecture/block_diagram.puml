@@ -4411,4 +4411,8 @@ MemberPanel1344 --> BulkPanel1346 : Kopiraj nacrt u Svima isto
 component "statisticsAxisUi\n(computeNiceTicks, formatAxisTick, isPercentUnit)" as StatsAxis1352
 StatsAtlas1080 --> StatsAxis1352 : korak 1/2/5 × 10^k i skraćene oznake (mil., mlrd., %)
 
+' REQ-SW-1349: vojna terminologija u rasporedu vojske (#932)
+component "ArmyOrgChartNode / ArmyGroupTargetOptions\n(oznake: Grupa, Glavna rezerva, Bez podređenih, Grupe/Jedinice)" as ArmyTerms1349
+component "ArmyNodeHeader / modal i util oznake\n(ujednačeni nazivi bez Holding/Default/Direktno)" as ArmyLabels1349
+ArmyTerms1349 --> ArmyLabels1349 : ista terminologija odvojena od Rezervnog sastava
 @enduml

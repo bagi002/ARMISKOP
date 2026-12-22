@@ -42,7 +42,7 @@ function resolveStackLocationLabel(stack, groupNameById) {
   const sourceGroupCount = Number(stack.sourceGroupCount ?? 0);
 
   if (stack.isHoldingAggregated && sourceGroupCount > 1) {
-    return `Holding podstablo (${sourceGroupCount.toLocaleString('sr-RS')} jedinica)`;
+    return `Podstablo grupe (${sourceGroupCount.toLocaleString('sr-RS')} jedinica)`;
   }
 
   return groupNameById.get(stack.groupId) ?? `Grupa #${stack.groupId}`;

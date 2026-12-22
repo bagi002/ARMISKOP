@@ -40,7 +40,7 @@ function ArmyGroupArmyTransferModal({
 
   const summaryStats = [
     { key: 'descendants', label: 'Podcvorova u podstablu', value: formatRoundedNumber(transferSummary.descendantCount) },
-    { key: 'holdings', label: 'Holding grupa', value: formatRoundedNumber(transferSummary.holdingCount) },
+    { key: 'holdings', label: 'Grupa', value: formatRoundedNumber(transferSummary.holdingCount) },
     { key: 'units', label: 'Jedinica', value: formatRoundedNumber(transferSummary.unitCount) },
     { key: 'weapons', label: 'Ukupno naoružanja', value: formatRoundedNumber(transferSummary.totalWeaponCount) },
     { key: 'points', label: 'Poeni', value: formatRoundedNumber(transferSummary.points) }
@@ -63,7 +63,7 @@ function ArmyGroupArmyTransferModal({
 
         <form id={formId} className="simulation-form" onSubmit={handleSubmit}>
           <p className="ui-muted">
-            {group.type === 'holding' ? 'Holding grupa' : 'Jedinica'} <strong>{groupDisplayName}</strong> prebacuje se iz vojske{' '}
+            {group.type === 'holding' ? 'Grupa' : 'Jedinica'} <strong>{groupDisplayName}</strong> prebacuje se iz vojske{' '}
             <strong>{sourceArmy?.name}</strong> sa cijelim podstablom: svim podgrupama, jedinicama i njihovim naoružanjem.
           </p>
 
@@ -81,9 +81,9 @@ function ArmyGroupArmyTransferModal({
             groupOptions={holdingGroupOptions}
             targetGroupId={targetParentGroupId}
             onTargetGroupChange={setTargetParentGroupId}
-            groupLabel="Nadređena holding grupa u ciljnoj vojsci"
+            groupLabel="Nadređena grupa u ciljnoj vojsci"
             rootOptionLabel="(korenska grupa ciljne vojske)"
-            groupEmptyMessage="Izabrana vojska nema holding grupa, pa će prebacena grupa postati korenska grupa te vojske."
+            groupEmptyMessage="Izabrana vojska nema grupa, pa će prebačena grupa postati korijenska grupa te vojske."
           />
 
           {errorMessage ? <p className="so-note is-error">{errorMessage}</p> : null}
