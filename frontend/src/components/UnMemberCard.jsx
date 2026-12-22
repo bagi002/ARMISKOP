@@ -1,16 +1,14 @@
 import UnAvatar from './UnAvatar';
-import UnConfirmAction from './UnConfirmAction';
 import UnEntityBadge from './UnEntityBadge';
+import UnMemberActions from './UnMemberActions';
 import { formatRoundedCurrency } from '../utils/displayNumber';
 import { formatUnInGameDate } from '../utils/simulationUnUi';
 import { listRestrictionChips } from '../utils/unMembersUi';
-import { useMultiplayer } from '../context/MultiplayerContext';
 
-// Kartica clanice (REQ-SW-208): stanje na prvi pogled, ogranicenja kao oznake, akcije clanstva u podnozju.
-function UnMemberCard({ member, complianceRow, isBusy, onEndMembership }) {
+// Kartica clanice (REQ-SW-208, REQ-SW-1350): stanje na prvi pogled, ogranicenja kao oznake, akcije clanstva u podnozju.
+function UnMemberCard({ member, complianceRow, expulsionResolutionNumbers = [], isBusy, onEndMembership }) {
   const violationCount = complianceRow?.violationCount ?? 0;
   const restrictionChips = listRestrictionChips(complianceRow);
-  const { ownsState } = useMultiplayer();
   const stats = [
     { label: 'Budžet', value: formatRoundedCurrency(member.budget) },
     { label: 'Teritorije', value: Number(member.territories ?? 0).toLocaleString('sr-RS') },
@@ -49,15 +47,12 @@ function UnMemberCard({ member, complianceRow, isBusy, onEndMembership }) {
           : <span className="un-restriction-chip is-clear">Bez ograničenja</span>}
       </div>
 
-      <footer className="un-member-card-actions">
-        {ownsState(member.stateId) ? (
-          <UnConfirmAction label="Istupanje" confirmLabel="Potvrdi" question={`${member.stateName} napušta UN?`}
-            tone="ghost" isBusy={isBusy} onConfirm={() => onEndMembership(member, 'withdrawal')} />
-        ) : null}
-        <UnConfirmAction label="Isključenje" confirmLabel="Potvrdi"
-          question="Isključenje traži vazecu rezoluciju ciljanu na članicu."
-          isBusy={isBusy} onConfirm={() => onEndMembership(member, 'expulsion')} />
-      </footer>
+      <UnMemberActions
+        member={member}
+        expulsionResolutionNumbers={expulsionResolutionNumbers}
+        isBusy={isBusy}
+        onEndMembership={onEndMembership}
+      />
     </article>
   );
 }

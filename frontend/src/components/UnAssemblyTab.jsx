@@ -31,7 +31,8 @@ function UnAssemblyTab({ unOrganization, complianceByStateId, isBusy, actions, a
 
       <GameTabPanels tabs={navigationItems} groupId={groupId} activeKey={activeSection} className="un-workspace-panel">
         {activeSection === 'members' ? (
-          <UnMembersGrid members={memberStates} complianceByStateId={complianceByStateId} isBusy={isBusy}
+          <UnMembersGrid members={memberStates} complianceByStateId={complianceByStateId}
+            resolutions={unOrganization.resolutions} isBusy={isBusy}
             onEndMembership={(member, mode) => actions.endMembership(member.stateId, mode)} />
         ) : null}
         {activeSection === 'admission' ? (

@@ -614,7 +614,7 @@ class UnAvatar {
 class UnMembersGrid {
   -query: string
   -sortKey: name|budget|armyPoints|violations
-  +renderMemberCards()
+  +renderMemberCards(resolutions)
 }
 
 class UnMemberCard {
@@ -623,11 +623,21 @@ class UnMemberCard {
   +renderMembershipActions()
 }
 
+class UnMemberActions {
+  -isConfirmingExpulsion: boolean
+  +renderWithdrawalAction()
+  +renderMoreMenu()
+  +renderExpulsionConfirm()
+}
+
 class UnMembersUi {
   +UN_MEMBER_SORTS
+  +EXPULSION_MISSING_REASON
   +arrangeMembers(members, complianceByStateId, sortKey, query)
+  +formatExpulsionResolutionList(resolutionNumbers)
   +listRestrictionChips(complianceRow)
   +resolveInitials(name)
+  +resolveMemberExpulsionResolutions(member, resolutions)
 }
 
 class UnTreasuryUi {
@@ -1599,7 +1609,7 @@ class SimulationUnMembershipDecisionRepository {
 
 class SimulationUnMembershipExitRepository {
   +endUnMembership(simulationId, stateId, payload)
-  -ensureExpulsionResolutionExists(simulationId, stateId)
+  +ensureExpulsionResolutionExists(simulationId, stateId)
   -clearPendingUnVotesOfState(simulationId, stateId)
 }
 
@@ -3143,7 +3153,10 @@ UnAttentionList --> UnVoteProgress
 UnMembersGrid --> UnMemberCard
 UnMembersGrid --> UnMembersUi
 UnMemberCard --> UnAvatar
-UnMemberCard --> UnConfirmAction
+UnMemberCard --> UnMemberActions
+UnMemberActions --> UnConfirmAction
+UnMemberActions --> HudPopover
+UnMemberActions --> UnMembersUi
 UnBallot --> UnAvatar
 UnComplianceCard --> UnAvatar
 UnComplianceCard --> UnMembersUi

@@ -19556,3 +19556,23 @@
     operativne rezerve (`zone === 'formation'`), koja već nosi naziv „Rezervni sastav“, pa nema sudaranja
     imena. Nazivi polja u bazi i API-ju (`type: 'holding'`, `isDefault`, `directTotalWeaponCount`) ostaju
     nepromijenjeni.
+
+- id: REQ-SW-1350
+  name: Premještanje isključenja članice UN u meni „Još“ uz provjeru važeće rezolucije
+  status: In Review
+  refines: REQ-020
+  description: >
+    Issue #933. Dopuna REQ-SW-208 i REQ-SW-1283. Na kartici članice UN-a uklonjeno je
+    stalno vidljivo crveno dugme „Isključenje“ iz podnožja. Na igračevoj državi (u
+    samostalnoj i mrežnoj igri) ostaje samo radnja „Istupanje“, bez menija „Još“ i bez
+    isključenja. Na ostalim članicama (i u GM modu bez sjedišta) radnja „Isključenje“
+    prelazi u popover meni „Još“ (`HudPopover`) usklađen sa stilom Komandnog stola
+    (Standardna i Roza paleta, `--ks-los` isključivo na `--ks-udubljeno`, Esc zatvara
+    meni i potvrdu te vraća fokus na okidač „Još“). Isključenje je dostupno samo kada
+    postoji usvojena, važeća i neopozvana policy rezolucija sa pravilom ciljanim na tu
+    članicu; u suprotnom je stavka onemogućena (`aria-disabled="true"`) uz jasan razlog
+    „Nema važeće rezolucije ciljane na ovu članicu.“. Server u `getSimulationUnSnapshot`
+    vraća `canExpel` i `expulsionResolutionNumbers` za svaku članicu, a
+    `endUnMembership` atomično u transakciji provjerava uslov preko
+    `ensureExpulsionResolutionExists`. Tekst potvrde i serverske greške ispisani su na
+    ijekavici sa kvačicama.

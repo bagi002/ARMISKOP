@@ -13,15 +13,32 @@ import { readUnTreasuryBudget } from './simulationUnTreasuryRepository.js';
 import { listUnMandateWarOptions } from './simulationUnWarMandateRepository.js';
 import { readPeacekeepingSnapshot } from './un/unPeacekeepingRepository.js';
 
-function mapMemberState(memberRow) {
+function collectExpulsionResolutionNumbersByState(resolutions) {
+  const byStateId = new Map();
+  for (const resolution of resolutions) {
+    if (resolution.status !== 'adopted' || resolution.resolutionKind === 'repeal' || resolution.isRevoked) continue;
+    for (const targetStateId of resolution.targetStateIds ?? []) {
+      const id = Number(targetStateId);
+      if (!byStateId.has(id)) byStateId.set(id, []);
+      byStateId.get(id).push(Number(resolution.resolutionNumber));
+    }
+  }
+  return byStateId;
+}
+
+function mapMemberState(memberRow, expulsionNumbersByStateId) {
+  const stateId = Number(memberRow.state_id);
+  const expulsionResolutionNumbers = expulsionNumbersByStateId.get(stateId) ?? [];
   return {
-    stateId: Number(memberRow.state_id),
+    stateId,
     stateName: memberRow.state_name,
     isConfederation: Number(memberRow.is_confederation ?? 0) === 1,
     budget: Number(memberRow.state_budget ?? 0),
     territories: Number(memberRow.state_territories ?? 0),
     joinedYear: memberRow.joined_year === null ? null : Number(memberRow.joined_year),
-    joinedMonth: memberRow.joined_month === null ? null : Number(memberRow.joined_month)
+    joinedMonth: memberRow.joined_month === null ? null : Number(memberRow.joined_month),
+    canExpel: expulsionResolutionNumbers.length > 0,
+    expulsionResolutionNumbers
   };
 }
 
@@ -32,6 +49,8 @@ async function getSimulationUnSnapshot(simulationId) {
   const memberRows = await listActiveUnMembershipRows(simulationId);
   const blocked = await listStatesBlockedFromUn(simulationId);
   const memberStateIds = new Set(memberRows.map((row) => Number(row.state_id)));
+  const resolutions = await readUnResolutions(simulationId, memberStateIds);
+  const expulsionNumbersByStateId = collectExpulsionResolutionNumbersByState(resolutions);
   const complianceBoard = await buildUnComplianceBoard(simulationId, memberRows);
   const totalViolationCount = complianceBoard.reduce((total, row) => total + row.violationCount, 0);
 
@@ -41,7 +60,7 @@ async function getSimulationUnSnapshot(simulationId) {
     nextResolutionNumber: Number(organizationRow.next_resolution_number ?? 1000),
     majorityThreshold: resolveMajorityThreshold(memberRows.length),
     totalViolationCount,
-    memberStates: memberRows.map(mapMemberState),
+    memberStates: memberRows.map((row) => mapMemberState(row, expulsionNumbersByStateId)),
     nonMemberStates: standardStateRows
       .filter((row) => !memberStateIds.has(Number(row.id)) && !blocked.has(Number(row.id)))
       .map((row) => ({
@@ -51,7 +70,7 @@ async function getSimulationUnSnapshot(simulationId) {
       })),
     membershipRequests: await readUnMembershipRequests(simulationId, memberStateIds),
     membershipEvents: await readUnMembershipEvents(simulationId),
-    resolutions: await readUnResolutions(simulationId, memberStateIds),
+    resolutions,
     complianceBoard,
     recentBudgetTransfers: await readUnBudgetTransfers(simulationId),
     mandateWarOptions: await listUnMandateWarOptions(simulationId, complianceBoard),

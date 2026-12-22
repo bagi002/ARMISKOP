@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import UnMemberCard from './UnMemberCard';
-import { UN_MEMBER_SORTS, arrangeMembers } from '../utils/unMembersUi';
+import { UN_MEMBER_SORTS, arrangeMembers, resolveMemberExpulsionResolutions } from '../utils/unMembersUi';
 
-// Clanice kao mreza kartica sa pretragom i sortiranjem (REQ-SW-208).
-function UnMembersGrid({ members, complianceByStateId, isBusy, onEndMembership }) {
+// Clanice kao mreza kartica sa pretragom i sortiranjem (REQ-SW-208, REQ-SW-1350).
+function UnMembersGrid({ members, complianceByStateId, resolutions = [], isBusy, onEndMembership }) {
   const [query, setQuery] = useState('');
   const [sortKey, setSortKey] = useState('name');
 
@@ -35,6 +35,7 @@ function UnMembersGrid({ members, complianceByStateId, isBusy, onEndMembership }
         <div className="un-member-grid">
           {rows.map(({ member, complianceRow }) => (
             <UnMemberCard key={member.stateId} member={member} complianceRow={complianceRow}
+              expulsionResolutionNumbers={resolveMemberExpulsionResolutions(member, resolutions)}
               isBusy={isBusy} onEndMembership={onEndMembership} />
           ))}
         </div>

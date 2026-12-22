@@ -95,6 +95,8 @@
 }
 
 .un-member-card:hover { border-color: var(--un-line-strong); transform: translateY(-1px); }
+.un-member-card:focus-within,
+.un-member-card:has(.gs-popover-trigger[aria-expanded='true']) { position: relative; z-index: 10; }
 .un-member-card.is-violation { border-color: color-mix(in srgb, var(--ui-red) 50%, transparent); }
 
 .un-member-card-head,
@@ -138,6 +140,39 @@
 
 .un-member-card-actions .ui-button { padding: 0.32rem 0.7rem; font-size: 0.8rem; }
 .un-member-card-actions .un-confirm { width: 100%; }
+.un-member-more-wrap { display: inline-flex; }
+.un-member-more > .gs-popover-trigger {
+  min-height: 2rem;
+  padding: 0.32rem 0.7rem;
+  border: 1px solid var(--un-line);
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--un-accent-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.un-member-more > .gs-popover-trigger:hover,
+.un-member-more > .gs-popover-trigger[aria-expanded='true'] { border-color: var(--un-line-strong); background: color-mix(in srgb, var(--un-surface-color) 65%, transparent); }
+.un-member-more .gs-popover { top: calc(100% + 4px); right: 0; left: auto; min-width: 17rem; max-width: 21rem; z-index: 20; }
+.un-member-more-list { gap: 0.35rem; }
+.un-member-more-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--un-line);
+  border-radius: 0.45rem;
+  background: var(--un-surface-color);
+  color: var(--un-accent-text);
+  text-align: left;
+  cursor: pointer;
+}
+.un-member-more-item.is-danger { border-color: color-mix(in srgb, var(--ui-red) 55%, transparent); color: var(--ui-red); }
+.un-member-more-item.is-danger:hover { border-color: var(--ui-red); background: var(--ui-red-soft); }
+.un-member-more-item.is-disabled { border-style: dashed; color: var(--un-muted); cursor: not-allowed; }
+.un-member-more-copy { display: grid; gap: 0.2rem; }
+.un-member-more-copy strong { font-size: 0.85rem; }
+.un-member-more-copy small { color: var(--un-muted); font-size: 0.78rem; line-height: 1.3; }
 
 .un-sort { display: flex; align-items: center; gap: 0.45rem; color: var(--un-muted); font-size: 0.82rem; }
 .un-sort select { width: auto; }
