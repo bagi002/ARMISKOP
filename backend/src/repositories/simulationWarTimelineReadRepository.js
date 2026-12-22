@@ -50,7 +50,7 @@ function buildWarTimeline(war, battles, peaceAgreements) {
         battle.createdYear,
         battle.createdMonth,
         `Zapoceta bitka "${battle.name}"`,
-        `${battle.attackerStateName} napada ${battle.defenderStateName} na ${battle.targetTerritory} km2`
+        `${battle.attackerStateName} napada ${battle.defenderStateName} na ${battle.targetTerritory} km²`
       )
     );
 
@@ -62,7 +62,7 @@ function buildWarTimeline(war, battles, peaceAgreements) {
           battle.endYear,
           battle.endMonth,
           `Zavrsena bitka "${battle.name}"`,
-          `${battle.outcomeLabel ?? 'Ishod nije zabelezen'} - ${battle.completionReasonLabel ?? ''} (${battle.territoryTransfer} km2)`
+          `${battle.outcomeLabel ?? 'Ishod nije zabelezen'} - ${battle.completionReasonLabel ?? ''} (${battle.territoryTransfer} km²)`
         )
       );
     }

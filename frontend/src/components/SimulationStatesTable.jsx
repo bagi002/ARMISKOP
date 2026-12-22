@@ -13,7 +13,7 @@ function formatBudget(value) {
 }
 
 function formatTerritory(value) {
-  return `${Number(value ?? 0).toLocaleString('sr-RS')} km^2`;
+  return `${Number(value ?? 0).toLocaleString('sr-RS')} km²`;
 }
 
 function formatPoints(value) {

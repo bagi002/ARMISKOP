@@ -44,7 +44,7 @@ function buildFrontMarkers(battle) {
     { key: 'origin', position: 0, caption: 'Početna linija', tone: 'neutral' },
     { key: 'threshold', position: attackerThreshold, caption: 'Prag napadača (50%)', tone: 'attacker' },
     { key: 'target', position: targetTerritory, caption: 'Cijela ciljana teritorija', tone: 'attacker' }
-  ].map((marker) => ({ ...marker, label: `${marker.position} km2`, percent: toPercent(marker.position) }));
+  ].map((marker) => ({ ...marker, label: `${marker.position} km²`, percent: toPercent(marker.position) }));
 }
 
 function resolveFrontNarrative(battle) {
@@ -80,13 +80,13 @@ function resolveConclusionHint(battle, role) {
 
   if (role === 'attacker') {
     return battle.canAttackerConclude
-      ? `Napadač je zauzeo ${battle.frontPosition} km2 od potrebnih ${battle.attackerThreshold} km2.`
-      : `Potrebno je najmanje ${battle.attackerThreshold} km2 zauzete ciljane teritorije, trenutno je front na ${battle.frontPosition} km2.`;
+      ? `Napadač je zauzeo ${battle.frontPosition} km² od potrebnih ${battle.attackerThreshold} km².`
+      : `Potrebno je najmanje ${battle.attackerThreshold} km² zauzete ciljane teritorije, trenutno je front na ${battle.frontPosition} km².`;
   }
 
   return battle.canDefenderConclude
-    ? `Odbrana je u plusu ${Math.abs(battle.frontPosition)} km2 u odnosu na početak bitke.`
-    : `Odbrana mora biti u plusu bar 1 km2, trenutno je front na ${battle.frontPosition} km2.`;
+    ? `Odbrana je u plusu ${Math.abs(battle.frontPosition)} km² u odnosu na početak bitke.`
+    : `Odbrana mora biti u plusu bar 1 km², trenutno je front na ${battle.frontPosition} km².`;
 }
 
 // Helikopteri oboreni kopnenom vatrom kostaju protivnika dvostruki HELTH (REQ-SW-088).

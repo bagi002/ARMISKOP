@@ -19724,3 +19724,31 @@
     `simulationUnMemberMetricsRepository.js` (`loadUnMemberMetrics`, pa UN tabla nadzora i uslov
     `territory_max`). Za obične države vraća se njihova sopstvena kolona `territories`, a za konfederaciju
     bez članica 0 km².
+
+- id: REQ-SW-1356
+  name: Sitne ispravke prikaza (Pauza, Završi potez, Narod, Bitka, km², Source Sans 3)
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #876. Dopuna REQ-SW-1284, REQ-SW-1285 i REQ-SW-1333 po pravilima iz `Docs/stil/komandni-sto.md`
+    (obje palete Standardna i Roza, kontrast >= 4,5:1, 1920 × 1080):
+    (1) Meni pauze (`PauseMenu.jsx`) rečenicu „Mrežna partija ostaje aktivna dok je meni otvoren.“ prikazuje
+    samo u mrežnoj igri (`usesReadyTurn && !autoSeat`), a ne u samostalnoj igri.
+    (2) Glavno dugme (`.ui-button.variant-primary`, uključujući „Završi potez“ u `ks-controls.css`) u
+    onemogućenom stanju pri učitavanju dobija eksplicitnu udubljenu podlogu (`--ks-udubljeno`), čitljiv tekst
+    (`--ks-tih`, kontrast > 10:1 u obje palete), isključen `::before` sloj i bez tranzicije boje kako sivi tekst
+    nikada ne bi ostao preko narandžaste podloge.
+    (3) Na ekranu Država → Narod, pokazivač na skali „Indeks znanja“ (`StateKnowledgeDeskBlock.jsx`) prikazuje se
+    kao neistegnut kružni element ograničen unutar trake bez odsijecanja na desnom rubu, oznake skale se uredno
+    prelamaju bez prelivanja, a u `StateKnowledgeIndex.jsx` tačka ostaje u granicama skale. U tabeli gradova
+    (`StatePeopleCitiesTable.jsx`) flex raspored je premješten na unutrašnji `div.ks-people-city-cell` unutar
+    `td` tako da se donja linija reda crta u ravni cijelog reda umjesto ispod imena grada.
+    (4) U `ks-registry.css`, `tfoot` tabele `.ui-table` dobija isto vodoravno popunjavanje (`7px`) kao `thead` i
+    `tbody`, čime je red „Ukupno“ u tabeli gubitaka bitke poravnat sa kolonama bez pomaka od 7 px.
+    (5) Sve korisnički vidljive oznake površine `km^2` i `km2` u `frontend/src/` i `backend/src/` (hronika,
+    poruke validacije, prikazi država, bitaka i mira) ujednačene su na `km²`, bez izmjene API ključeva, imena
+    polja i kolona u bazi.
+    (6) U `base.css` kontrole formi (`button`, `input`, `optgroup`, `select`, `textarea`) nasljeđuju font
+    (`font-family: inherit`), pa dugmad i polja u cijeloj igri (Narod „Za univ.“, Univerziteti, Inženjeri,
+    Odnosi → Pregovori, Nabavka → Statistika, kartice grada, Nova igra) koriste lokalni `Source Sans 3`
+    umjesto sistemskog Ariala, uz očuvane naslovne fontove tamo gdje su izričito zadati.

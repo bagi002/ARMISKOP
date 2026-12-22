@@ -93,10 +93,12 @@ function StatePeopleCitiesTable({
               const tone = unemploymentTone(unemp);
               return (
                 <tr key={city.id} aria-current={isSelected ? 'true' : undefined}>
-                  <td className="ks-people-city-cell">
-                    {href ? <Link className="ks-people-city-link" to={href}>{city.name}</Link> : <span>{city.name}</span>}
-                    {city.isCapital ? <span className="ks-people-mini-badge">Glavni</span> : null}
-                    {city.isOccupied ? <span className="ks-people-mini-badge is-bad">Okupiran</span> : null}
+                  <td>
+                    <div className="ks-people-city-cell">
+                      {href ? <Link className="ks-people-city-link" to={href}>{city.name}</Link> : <span>{city.name}</span>}
+                      {city.isCapital ? <span className="ks-people-mini-badge">Glavni</span> : null}
+                      {city.isOccupied ? <span className="ks-people-mini-badge is-bad">Okupiran</span> : null}
+                    </div>
                   </td>
                   <td className="is-num">
                     <span>{formatPopulation(city.population)}</span>

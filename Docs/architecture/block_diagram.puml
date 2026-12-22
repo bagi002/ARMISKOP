@@ -4444,4 +4444,10 @@ component "simulationEconomyReadRepository\n(findEconomyState)" as EconRead1355
 component "simulationUnSharedRepository / simulationUnMemberMetricsRepository\n(listActiveUnMembershipRows, loadUnMemberMetrics)" as UnTerr1355
 EconRead1355 --> StateTerritory1355 : zbir territoryKm2 aktivnih članica
 UnTerr1355 --> StateTerritory1355 : SQL zbir territories aktivnih članica
+
+' REQ-SW-1356: sitne ispravke prikaza (#876)
+component "PauseMenu / ks-controls / ks-registry / base.css\n(MP uslov, kontrast Završi potez, tfoot 7px, Source Sans 3)" as UiFixes1356
+component "StateKnowledgeDeskBlock / StatePeopleCitiesTable\n(neodsječen pokazivač skale, ispravljena linija reda grada)" as PeopleFixes1356
+PauseMenu572 --> UiFixes1356 : usesReadyTurn && !autoSeat
+KnowledgeUi261 --> PeopleFixes1356 : km² i poravnanje reda
 @enduml

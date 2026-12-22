@@ -63,14 +63,14 @@ async function validateTerritoryReservations(simulationId, payload, territorialA
 
   if (payload.targetTerritory > defenderTerritory.available) {
     throw conflictError(
-      `Ciljana teritorija (${payload.targetTerritory} km2) prevazilazi raspolozivih ${defenderTerritory.available} km2 drzave ${defenderTerritory.stateName}.`,
+      `Ciljana teritorija (${payload.targetTerritory} km²) prevazilazi raspolozivih ${defenderTerritory.available} km² drzave ${defenderTerritory.stateName}.`,
       'target_territory_unavailable'
     );
   }
 
   if (payload.backlineTerritory > attackerTerritory.available) {
     throw conflictError(
-      `Zaledje (${payload.backlineTerritory} km2) prevazilazi raspolozivih ${attackerTerritory.available} km2 drzave ${attackerTerritory.stateName}.`,
+      `Zaledje (${payload.backlineTerritory} km²) prevazilazi raspolozivih ${attackerTerritory.available} km² drzave ${attackerTerritory.stateName}.`,
       'backline_territory_unavailable'
     );
   }

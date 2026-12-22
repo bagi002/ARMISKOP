@@ -117,7 +117,7 @@ function formatTerritory(value) {
   const amount = Number(value) || 0;
   const sign = amount > 0 ? '+' : '';
 
-  return `${sign}${amount.toLocaleString('sr-RS')} km2`;
+  return `${sign}${amount.toLocaleString('sr-RS')} km²`;
 }
 
 function formatPoints(value) {

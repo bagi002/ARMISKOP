@@ -7649,4 +7649,19 @@ UnUi1355 -> UnRepo1355 : getSimulationUnSnapshot / loadUnMemberMetrics
 UnRepo1355 -> TerrModel1355 : effectiveTerritoryKm2Sql(member_state)
 TerrModel1355 --> UnRepo1355 : SQL zbir territories aktivnih članica
 UnRepo1355 --> UnUi1355 : member.territories = 250.200 (umjesto 0)
+
+newpage Sitne ispravke prikaza (#876, REQ-SW-1356)
+actor "Igrač" as Player1356
+participant "PauseMenu" as Pause1356
+participant "EndTurnButton / ks-controls" as Turn1356
+participant "Narod (skala i tabela gradova)" as People1356
+participant "BattleLossesPanel / ks-registry" as Battle1356
+Player1356 -> Pause1356 : otvara Pauzu u SP vs MP
+Pause1356 --> Player1356 : mrežna napomena samo kada usesReadyTurn && !autoSeat
+Player1356 -> Turn1356 : učitava ekran / prelazi iz disabled u aktivno
+Turn1356 --> Player1356 : čitljiv kontrast (>= 4,5:1) u obje palete bez sivog teksta na narandžastom
+Player1356 -> People1356 : gleda Indeks znanja i tabelu gradova
+People1356 --> Player1356 : pokazivač i oznake bez odsijecanja, linija reda na dnu tr
+Player1356 -> Battle1356 : gleda tabelu gubitaka
+Battle1356 --> Player1356 : red Ukupno poravnat sa kolonama (padding 7px) i Source Sans 3 na kontrolama
 @enduml

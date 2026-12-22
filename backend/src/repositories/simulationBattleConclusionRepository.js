@@ -15,14 +15,14 @@ function ensureConclusionAllowed(battleRow, role) {
 
   if (role === 'attacker' && !eligibility.canAttackerConclude) {
     throw conflictError(
-      `Napadac moze zavrsiti bitku tek na ${eligibility.attackerThreshold} km2 zauzete ciljane teritorije, trenutno je front na ${battleRow.front_position} km2.`,
+      `Napadac moze zavrsiti bitku tek na ${eligibility.attackerThreshold} km² zauzete ciljane teritorije, trenutno je front na ${battleRow.front_position} km².`,
       'attacker_threshold_not_reached'
     );
   }
 
   if (role === 'defender' && !eligibility.canDefenderConclude) {
     throw conflictError(
-      `Odbrana moze zavrsiti bitku tek kada je u plusu bar 1 km2, trenutno je front na ${battleRow.front_position} km2.`,
+      `Odbrana moze zavrsiti bitku tek kada je u plusu bar 1 km², trenutno je front na ${battleRow.front_position} km².`,
       'defender_threshold_not_reached'
     );
   }

@@ -69,7 +69,7 @@ function warReportBody(p) {
       + `Gubici u potezu: ${lossText(p.sideA, p.lossesTurn.A)}, ${lossText(p.sideB, p.lossesTurn.B)}.`,
     details: [
       p.territory.A || p.territory.B
-        ? `Teritorijalni bilans: ${p.sideA} +${formatNumber(p.territory.A)} km2, ${p.sideB} +${formatNumber(p.territory.B)} km2`
+        ? `Teritorijalni bilans: ${p.sideA} +${formatNumber(p.territory.A)} km², ${p.sideB} +${formatNumber(p.territory.B)} km²`
         : null,
       `Gubici od pocetka rata: ${lossText(p.sideA, p.lossesTotal.A)}, ${lossText(p.sideB, p.lossesTotal.B)}`,
       assessment

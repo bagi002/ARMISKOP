@@ -117,11 +117,11 @@ function validateTerritoryStep(draft, availabilityByStateId, sides) {
   const defenderAvailability = availabilityByStateId.get(resolveTerritorialStateId(sides, draft, 'defender'));
 
   if (attackerAvailability && backlineTerritory > attackerAvailability.available) {
-    return `Zaleđe prevazilazi raspoloživih ${attackerAvailability.available} km2 države ${attackerAvailability.name}.`;
+    return `Zaleđe prevazilazi raspoloživih ${attackerAvailability.available} km² države ${attackerAvailability.name}.`;
   }
 
   if (defenderAvailability && targetTerritory > defenderAvailability.available) {
-    return `Cilj prevazilazi raspoloživih ${defenderAvailability.available} km2 države ${defenderAvailability.name}.`;
+    return `Cilj prevazilazi raspoloživih ${defenderAvailability.available} km² države ${defenderAvailability.name}.`;
   }
 
   return '';

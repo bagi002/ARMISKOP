@@ -38,13 +38,13 @@ const trendTemplates = {
   territory_change: [
     (p) => ({
       title: p.percent > 0 ? `${p.state.name} siri granice` : `${p.state.name} gubi teritoriju`,
-      body: `Teritorija drzave se za jedan potez promenila za ${signed(p.percent, '%')} i iznosi ${formatNumber(p.value)} km2.`,
-      details: changeDetails(p, ' km2')
+      body: `Teritorija drzave se za jedan potez promenila za ${signed(p.percent, '%')} i iznosi ${formatNumber(p.value)} km².`,
+      details: changeDetails(p, ' km²')
     }),
     (p) => ({
       title: p.percent > 0 ? `Teritorijalni dobitak: ${p.state.name}` : `Teritorijalni gubitak: ${p.state.name}`,
       body: `Karta sveta je ponovo iscrtana: ${p.state.name} ${p.percent > 0 ? 'kontrolise vise' : 'kontrolise manje'} zemlje nego pre tri meseca.`,
-      details: changeDetails(p, ' km2')
+      details: changeDetails(p, ' km²')
     })
   ],
   budget_recovered: [

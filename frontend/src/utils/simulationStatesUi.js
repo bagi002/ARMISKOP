@@ -123,7 +123,7 @@ function validateStateConversionDraft(draft, editedState) {
   const expectedTerritory = Number(editedState?.territoryKm2 ?? 0);
 
   if (territoryTotal !== expectedTerritory) {
-    return `Zbir teritorija članica mora biti ${expectedTerritory.toLocaleString('sr-RS')} km^2.`;
+    return `Zbir teritorija članica mora biti ${expectedTerritory.toLocaleString('sr-RS')} km².`;
   }
 
   return '';

@@ -38,7 +38,7 @@ function normalizeBattleRoundApproval(entry) {
   }
 
   if (!Number.isInteger(frontPositionAfter)) {
-    throw validationError('Linija fronta mora biti ceo broj km2.', 'round_front_out_of_range');
+    throw validationError('Linija fronta mora biti ceo broj km².', 'round_front_out_of_range');
   }
 
   return {

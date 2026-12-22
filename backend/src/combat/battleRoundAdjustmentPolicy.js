@@ -57,7 +57,7 @@ function resolveApprovedFront(battle, frontPositionAfter) {
 
   if (!Number.isInteger(front) || front < -battle.backlineTerritory || front > battle.targetTerritory) {
     throw new RoundAdjustmentError(
-      `Linija fronta mora biti ceo broj od -${battle.backlineTerritory} do ${battle.targetTerritory} km2.`,
+      `Linija fronta mora biti ceo broj od -${battle.backlineTerritory} do ${battle.targetTerritory} km².`,
       'round_front_out_of_range'
     );
   }
