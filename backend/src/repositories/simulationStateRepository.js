@@ -60,7 +60,7 @@ async function convertStateToConfederation(simulationId, stateRow, payload) {
   await splitStateOnMap({
     simulationId,
     stateId: Number(stateRow.id),
-    members: memberIds.map((memberId, index) => ({ stateId: memberId, km²: members[index].territoryKm2 })),
+    members: memberIds.map((memberId, index) => ({ stateId: memberId, km2: members[index].territoryKm2 })),
     anchors: payload.conversionMapAnchors
   });
 }
