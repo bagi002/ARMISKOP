@@ -789,11 +789,11 @@ UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 200 OK + data
 ApiClient --> UnPage: Azuriran zivi rezultat glasanja i hronologija clanstva
 
-User -> UnPage: Zatvara glasanje rucno ili pokrece prestanak clanstva
+User -> UnPage: Zatvara glasanje rucno ili pokrece prestanak clanstva (istupanje na svojoj drzavi; iskljucenje kroz meni "Jos" uz vazecu rezoluciju, REQ-SW-1350)
 UnPage -> ApiClient: closeSimulationUnMembershipRequest / endSimulationUnMembership(mode)
 ApiClient -> Backend: POST .../membership-requests/{requestId}/close ili DELETE .../un/members/{stateId}
 Backend -> UnService: closeUnMembershipRequestRecord / endUnMembershipRecord
-UnService -> DB: Odluka po tekucem rezultatu ili DELETE clanstva + INSERT dogadjaja (withdrawal/expulsion)
+UnService -> DB: U transakciji za expulsion provjerava ensureExpulsionResolutionExists; odluka ili DELETE clanstva + INSERT dogadjaja (withdrawal/expulsion)
 UnService -> UnPendingVoteRefresh: refreshPendingUnVotes(simulationId)
 UnPendingVoteRefresh -> DB: Ponovna procena otvorenih glasanja po novom sastavu skupstine
 DB --> UnService: Potvrda promene

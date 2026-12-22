@@ -28,6 +28,29 @@ function memberSortValue(member, complianceRow, sortKey) {
   return 0;
 }
 
+const EXPULSION_MISSING_REASON = 'Nema važeće rezolucije ciljane na ovu članicu.';
+
+function resolveMemberExpulsionResolutions(member, resolutions = []) {
+  if (Array.isArray(member?.expulsionResolutionNumbers)) {
+    return member.expulsionResolutionNumbers.map(Number).filter(Number.isFinite);
+  }
+  const stateId = Number(member?.stateId);
+  if (!Number.isFinite(stateId)) return [];
+  const numbers = [];
+  for (const resolution of resolutions ?? []) {
+    if (resolution?.status !== 'adopted' || resolution?.resolutionKind === 'repeal' || resolution?.isRevoked) continue;
+    const targetsState = Array.isArray(resolution.targetStateIds)
+      ? resolution.targetStateIds.some((id) => Number(id) === stateId)
+      : (resolution.rules ?? []).some((rule) => rule.targetScope === 'state' && Number(rule.targetStateId) === stateId);
+    if (targetsState) numbers.push(Number(resolution.resolutionNumber));
+  }
+  return numbers;
+}
+
+function formatExpulsionResolutionList(resolutionNumbers = []) {
+  return resolutionNumbers.map((number) => `#${number}`).join(', ');
+}
+
 function arrangeMembers(members, complianceByStateId, sortKey, query) {
   const normalizedQuery = String(query ?? '').trim().toLowerCase();
   return (members ?? [])
@@ -39,4 +62,12 @@ function arrangeMembers(members, complianceByStateId, sortKey, query) {
     });
 }
 
-export { UN_MEMBER_SORTS, arrangeMembers, listRestrictionChips, resolveInitials };
+export {
+  EXPULSION_MISSING_REASON,
+  UN_MEMBER_SORTS,
+  arrangeMembers,
+  formatExpulsionResolutionList,
+  listRestrictionChips,
+  resolveInitials,
+  resolveMemberExpulsionResolutions
+};
