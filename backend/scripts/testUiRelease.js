@@ -16,6 +16,7 @@ const suites = [
   'tutorialShortcutsPauseUi',
   'multiplayerStatusPolling',
   'relationsPage',
+  'relationsDossierSectionsUi',
   'worldDiplomacyUi',
   'offerDossierUi',
   'diplomacyScreensUi',

@@ -102,7 +102,10 @@ function RelationsTalkDesk({ simulationId, stateId, view, canAct }) {
       ) : (
         <Dossier title="Pregovori" actions={returnTo ? <GameButton size="small" to={returnTo}>{returnLabel}</GameButton> : null}>
           {unavailable ? <EmptyState title="Ponuda nije dostupna" message="Predmet nije nađen ili više nije dostupan u ovoj državi. Vrati se na prethodni prikaz ili izaberi drugi predmet." /> : null}
-          {!wanted ? <EmptyState title="Nema otvorenih pregovora" message="Završene predmete možeš otvoriti iz reda pregovora." /> : null}
+          {!wanted ? (
+            <EmptyState title="Nema otvorenih pregovora" message={canAct ? 'Pregovor počinje ponudom iz dosijea države. Završeni predmeti su u redu pregovora.' : 'Završene predmete možeš otvoriti iz reda pregovora.'}
+              action={canAct ? <GameButton onClick={() => update({ panel: null, section: 'treaties' })}>Izaberi državu za ponudu</GameButton> : null} />
+          ) : null}
         </Dossier>
       )}
     </div>

@@ -14622,8 +14622,42 @@ class RelationsTalkDesk626 <<frontend>>
 class KinSupportPanel626 <<frontend>>
 class MemberConfederationPanel626 <<frontend>>
 RelationsDesk625 --> RelationsTalkDesk626 : red i izabrani dosije
-RelationsDesk625 --> KinSupportPanel626 : registar, dosije i radni obrazac
-RelationsDesk625 --> MemberConfederationPanel626 : prava i sastav
+RelationsDesk625 --> MemberConfederationPanel626 : prava i sastav, dugme u traci
+
+' REQ-SW-1364: tri kartice i odjeljci dosijea (#883)
+class "relationsSectionsUi" as RelationsSections883 <<module>> {
+  +resolveDeskAddress(params, canAct) : filter, odjeljak i zamjena stare adrese
+  +buildDossierSections(row, options)
+  +filterChanges(key)
+  +buildFirstSteps(rows)
+}
+class "useRelationsDeskParams" as RelationsDeskParams883 <<hook>>
+class "RelationsRegistry" as RelationsRegistry883 <<component>>
+class "RelationDossier" as RelationDossier883 <<component>> {
+  +section : relation | treaties | embassy | kin | history
+}
+class "DossierRelationSection / DossierTreatySection\nDossierEmbassySection / DossierHistorySection" as DossierSections883 <<components>>
+class "KinStateSection" as KinStateSection883 <<component>> {
+  vlada u egzilu, ustanak, rast nacije, zahtjevi
+}
+class "kinDossierUi" as KinDossierUi883 <<module>> {
+  +kinForState(record, stateId)
+  +summarizeKin(record, stateId)
+  +buildKinTasks(kin)
+}
+class "useKinSupport" as UseKinSupport883 <<hook>>
+class "useKinActions" as UseKinActions883 <<hook>>
+RelationsDesk625 --> RelationsDeskParams883
+RelationsDeskParams883 --> RelationsSections883 : stare adrese
+RelationsDesk625 --> RelationsRegistry883 : kartica Države
+RelationsRegistry883 --> UseKinSupport883 : jedan zapis za filter i dosije
+RelationsRegistry883 --> KinDossierUi883 : sažetak reda
+RelationsRegistry883 --> RelationDossier883
+RelationDossier883 --> DossierSections883
+RelationDossier883 --> KinStateSection883
+KinStateSection883 --> KinDossierUi883
+KinStateSection883 --> UseKinActions883 : radnje i potvrde
+KinSupportPanel626 --> UseKinActions883 : postojeći prikaz
 
 ' REQ-SW-1289: javni model Svijeta (#688)
 class WorldDiplomacy688 <<frontend>>
