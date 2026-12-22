@@ -7599,11 +7599,11 @@ participant "territorialRegroupPlanner" as Planner863
 participant "POST /groups/batch" as Batch863
 database "SQLite" as Db863
 Player863 -> View863 : otvori vojsku → Raspored
-View863 -> View863 : Stablo ili Spisak i karta partije (bez mape rade sastav i naoružanje)
-View863 -> Planner863 : jedinice sa položajem po formacijama istog vida i roda
-Planner863 --> View863 : predloženi prelasci i raspon prije / poslije
-alt Prostorna provjera
-  Player863 -> View863 : skine stavke koje ne želi, Primijeni prijedlog
+View863 -> View863 : Stablo, Karta ili Spisak (bez mape rade sastav i naoružanje)
+alt Reorganizacija na Karti
+  View863 -> Planner863 : jedinice sa položajem po formacijama istog vida i roda
+  Planner863 --> View863 : izmjene po načinu i broj dalekih prije / poslije
+  Player863 -> View863 : izabere način, skine stavke koje ne želi i potvrdi
 else izbor u stablu, spisku ili na karti
   Player863 -> Units863 : klik, Ctrl, Shift ili okvir
   Units863 --> View863 : isti izbor na oba mjesta
@@ -7736,7 +7736,32 @@ Batch951 --> View951 : vojska sa novim nazivima; izbor ostaje
 Player951 -> View951 : Cijeli ekran
 View951 --> Player951 : alati, stablo i traka radnji iznad trake igre
 Player951 -> View951 : Esc
-View951 --> Player951 : stablo ponovo uz radnje i kartu; meni pauze se ne otvara
+View951 --> Player951 : stablo ponovo uz radnje; meni pauze se ne otvara
+
+newpage Reorganizacija vojske na karti (#962, REQ-SW-1375, REQ-SW-1376)
+actor "Igrač" as Player962
+participant "ArmyMapDesk" as Desk962
+participant "useReorganization" as Plan962
+participant "FormationMapCanvas" as Canvas962
+participant "POST /groups/batch" as Batch962
+participant "Naređenja jedinica" as Orders962
+Player962 -> Desk962 : Raspored → Karta
+Desk962 -> Canvas962 : područja formacija u njihovim bojama
+Desk962 -> Plan962 : jedinice, položaji i svoji gradovi
+Plan962 --> Desk962 : tri načina sa brojem izmjena i dalekih prije / poslije
+Player962 -> Desk962 : izaberi način
+Desk962 -> Canvas962 : strelice i područja „Poslije“
+Player962 -> Desk962 : skini stavke, Sada / Poslije, potvrdi
+alt male izmjene ili novi sastav
+  Desk962 -> Batch962 : move za prihvaćene, jedna transakcija
+  Batch962 --> Desk962 : novi sastav i nazivi
+else premještanje
+  loop svaka prihvaćena jedinica
+    Desk962 -> Orders962 : garrison | rebase u izabrani grad
+  end
+  Orders962 --> Desk962 : jedinice na putu; greška jedne ne zaustavlja ostale
+end
+Desk962 -> Canvas962 : sadašnje stanje
 
 newpage Stil generala (#916, REQ-SW-1373)
 actor "Igrač" as PlayerG916

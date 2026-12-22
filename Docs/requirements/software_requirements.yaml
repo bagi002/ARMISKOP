@@ -19597,14 +19597,15 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue-i #863 i #951. Dopuna REQ-SW-957 i REQ-SW-1302. Raspored na Komandnom stolu ima dva prikaza iste organizacije:
-    Stablo (REQ-SW-1370), koje se prvo otvara, i Spisak (`?layout=list`): lijevo spisak svih jedinica po formacijama,
-    desno karta partije, a ispod nje radnje za izbor. Karta i radnje su iste u oba prikaza.
+    Issue-i #863, #951 i #962. Dopuna REQ-SW-957 i REQ-SW-1302. Raspored na Komandnom stolu ima tri prikaza iste organizacije:
+    Stablo (REQ-SW-1370), koje se prvo otvara, Karta (REQ-SW-1375) i Spisak (`?layout=list`): lijevo spisak svih jedinica
+    po formacijama, desno mala karta partije, a ispod nje radnje za izbor. Radnje za izbor su iste u Stablu i Spisku.
     Spisak ima kolone Položaj (ljudi, popuna, manjak, grad, udaljenost jedinice od težišta formacije, raspon
     formacije) i Naoružanje (ima / treba po vrsti), pretragu po jedinici i gradu i filtere: fali oprema, 120 km ili
     više od formacije, rezervni sastav, u bici. Klik bira red, Ctrl i kvadratić dodaju, Shift bira niz, dvoklik otvara
     naoružanje, a prevlačenje izbora na formaciju ga premješta. Popuna jedinice kojoj nešto fali ne prikazuje se kao 100%.
-    Izbor je zajednički za spisak i kartu. Karta linijom spaja jedinicu sa težištem njene formacije, bira samo ovu
+    Izbor je zajednički za spisak i kartu. Traka ispod oznake jedinice ima boju njene formacije, a
+    izabrana formacija dobija svoje područje. Karta bira samo ovu
     vojsku, prima ista naređenja kao glavna mapa i pamti svoj nivo jedinica. Bez mape partije i pri grešci mape sastav i
     naoružanje se i dalje uređuju.
     Za izbor stoje jedno uz drugo: Sastav (formacije po udaljenosti sa razlogom zabrane, nova formacija od izbora),
@@ -19617,12 +19618,12 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue #863. Kada ništa nije izabrano, Raspored prikazuje raspon svake formacije i prijedlog pregrupisavanja:
-    jedinice koje stoje bliže drugoj formaciji istog vida i roda. Prijedlog čuva 2–4 podređena po formaciji, traži
-    dobitak od bar 25 km i ne predlaže prelazak poslije kojeg bi sama jedinica bila dalje od svoje formacije. Jedinice u
-    bici, u prelazu rezervnog sastava i formacije sa nepoznatim položajem se izostavljaju. Svaka stavka se može skinuti;
-    udaljenost i raspon prije i poslije računaju se samo za prihvaćene, a strelica ih pokazuje na karti. Primjena je jedna
-    radnja (REQ-SW-1360) i mijenja samo pripadnost, ne i položaj. Kada vojska ima divizije, ista provjera važi i za brigade.
+    Issue-i #863 i #962. Kada ništa nije izabrano, Stablo i Spisak kažu koliko jedinica stoji 120 km ili više od svoje
+    formacije i vode na Kartu, gdje su rasponi formacija i reorganizacija (REQ-SW-1376). Način „Male izmjene“ predlaže
+    jedinice koje stoje bliže drugoj formaciji istog vida i roda: čuva 2–4 podređena po formaciji, traži dobitak od bar
+    25 km i ne predlaže prelazak poslije kojeg bi sama jedinica bila dalje od svoje formacije. Jedinice u bici, u prelazu
+    rezervnog sastava i formacije sa nepoznatim položajem se izostavljaju. Primjena je jedna radnja (REQ-SW-1360) i
+    mijenja samo pripadnost, ne i položaj. Kada vojska ima divizije, ista provjera važi i za brigade.
 
 - id: REQ-SW-1363
   name: Promjena sastava sa glavne mape
@@ -19850,7 +19851,7 @@
     ivicu vidnog polja stablo se samo pomjera. Klik bira, Ctrl dodaje, Shift bira niz, dvoklik otvara naoružanje, a desni
     klik vodi na radnje. Grane se skupljaju pojedinačno ili sve odjednom; skupljena formacija pokazuje simbole jedinica.
     Dugme „Cijeli ekran“ otvara alate i stablo preko cijele igre. Tada jedan red na dnu nosi izbor: premještanje u drugu
-    ili novu formaciju i sve radnje jednog čvora. Isto dugme ili Esc vraća stablo uz radnje i kartu, prije menija pauze;
+    ili novu formaciju i sve radnje jednog čvora. Isto dugme ili Esc vraća stablo uz radnje, prije menija pauze;
     otvoren prozor se zatvara prvi. Izbor, skupljene grane i položaj stabla se pri tome ne gube. Slova su najmanje 13 px,
     a vojska koja ne staje u širinu pomjera se unutar stabla, bez skrola stranice.
 
@@ -19896,3 +19897,35 @@
     pokrivaju ni Rezerva ni naručeno, najveći prvi, sa brojem jedinica i već pokrivenim dijelom. Dugme „Naruči N …“
     otvara Nabavku sa izabranom vojskom i kategorijom; samo prva stavka je glavna radnja ploče. Popuna vojske kojoj
     nešto fali ne prikazuje se kao 100%.
+
+- id: REQ-SW-1375
+  name: Karta formacija u Rasporedu vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #962. Dopuna REQ-SW-1361. Raspored ima prikaz Karta (`?layout=map`) koji zauzima veći dio ekrana. Svaka formacija
+    ima svoju boju: područje koje obuhvata njene jedinice, naziv uz područje i traku ispod oznake svake jedinice. Kopno i
+    avijacija pokrivaju istu teritoriju, pa se Karta otvara na Kopnenoj vojsci; izbor vida pamti se odvojeno od ostalih
+    prikaza. Pogoci pretrage i filtera dobijaju žuti okvir. Izbor ističe svoju formaciju, a ostale stišava.
+    Desno je spisak formacija sa istom bojom, brojem podređenih, rasponom i brojem onih koji su daleko (120 km i više).
+    Izabrana formacija pokazuje svoje jedinice sa gradom i udaljenošću. Uz izbor svaka formacija koja ga može primiti nudi
+    „Prebaci ovdje“, a jedinica se može i prevući na formaciju. Ispod su naređenja za kretanje, slanje u grad, okupljanje,
+    rezervni sastav i nova formacija; ostale radnje i naoružanje istog izbora su u Spisku. Stablo nema malu kartu, a
+    „Prikaži na karti“ iz njega otvara Kartu na izboru. Bez mape partije prebacivanje i dalje radi.
+
+- id: REQ-SW-1376
+  name: Reorganizacija vojske po teritoriji sa ishodom prije primjene
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #962. Dopuna REQ-SW-1362. Kada na Karti ništa nije izabrano, Reorganizacija nudi tri načina i za svaki piše broj
+    izmjena i koliko jedinica je daleko od svoje formacije prije i poslije. „Male izmjene“ su prijedlog iz REQ-SW-1362.
+    „Novi sastav“ iznova dijeli sve jedinice istog vida i roda na postojeće formacije: 2–4 podređena, najmanja ukupna
+    udaljenost, što manje dalekih i što manje prelazaka; isti sastav uvijek daje isti prijedlog, a ukupni dobitak manji od
+    25 km se ne predlaže. Pojedina jedinica tu smije završiti nešto dalje, ali podjela po kojoj bi premještena jedinica
+    ostala daleko i dalje nego prije bira se samo ako bolje nema. „Premještanje“ ne mijenja sastav: svaka daleka jedinica
+    dobija naređenje za najbliži svoj slobodan grad do 90 km od sredine formacije, svaka u drugi grad. Rezervni sastav,
+    jedinice u bici i one koje su već na putu ne dobijaju novo naređenje.
+    Izabrani način se vidi na karti: strelice pokazuju izmjene, a „Sada“ i „Poslije“ mijenjaju područja. Spisak formacija
+    tada pokazuje broj, raspon i daleke prije i poslije. Svaka stavka se može skinuti, a brojevi važe samo za prihvaćene.
+    Ništa se ne mijenja prije potvrde. Kada vojska ima divizije, prva dva načina važe i za brigade.

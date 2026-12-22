@@ -21,6 +21,11 @@ function resolveArmyView(value) {
   return ARMY_VIEWS.some((view) => view.key === value) ? value : 'overview';
 }
 
+// Prikaz kartice Raspored (?layout=); stara adresa šeme vodi na Stablo.
+function resolveArmyLayout(value) {
+  return ['map', 'list'].includes(value) ? value : 'tree';
+}
+
 function resolveCategoryParam(value) {
   return armyCategoryLabels.some((category) => category.label === value) ? value : ALL_CATEGORIES;
 }
@@ -116,4 +121,4 @@ function buildUnitRows(units) {
   }));
 }
 
-export { ALL_CATEGORIES, ARMY_VIEWS, buildBranchBalance, buildCategorySummary, buildUnitRanking, buildUnitRows, resolveArmyView, resolveCategoryParam };
+export { ALL_CATEGORIES, ARMY_VIEWS, buildBranchBalance, buildCategorySummary, buildUnitRanking, buildUnitRows, resolveArmyLayout, resolveArmyView, resolveCategoryParam };

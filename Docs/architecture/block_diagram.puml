@@ -4428,8 +4428,8 @@ component "ArmyNodeHeader / modal i util oznake\n(ujednačeni nazivi bez Holding
 ArmyTerms1349 --> ArmyLabels1349 : ista terminologija odvojena od Rezervnog sastava
 
 ' REQ-SW-1360, REQ-SW-1361, REQ-SW-1362, REQ-SW-1363: upravljanje sastavom vojske (#863)
-component "Raspored: Stablo ili Spisak, karta i radnje za izbor\n(ArmyFormationsView, useArmyFormations)" as Formations863
-component "Prostorna provjera\n(shared: territorialRegroupPlanner, armyRegroupUi)" as Regroup863
+component "Raspored: Stablo, Karta ili Spisak i radnje za izbor\n(ArmyFormationsView, useArmyFormations)" as Formations863
+component "Reorganizacija po teritoriji\n(shared: territorialRegroupPlanner, thoroughRegroupPlanner; armyReorganizationUi)" as Regroup863
 component "Grupna radnja nad vojskom\n(backend: POST /groups/batch, jedna transakcija)" as GroupBatch863
 component "Promijeni sastav\n(MapUnitOrganization na glavnoj mapi)" as MapOrganization863
 ArmyDesk637 --> Formations863 : kartica Raspored
@@ -4464,6 +4464,13 @@ WorldRelations709 --> DiplomacyShared361 : resolveRelationLevel i RELATION_LEVEL
 component "armyRegistryDeskUi\n(sortArmyRows, resolveSingleArmyId, shouldAutoOpenSingleArmy, withArmyRegistryList)" as ArmyAutoOpen1366
 ArmiesPage --> ArmyAutoOpen1366 : prvi red (selectedDirectoryEntry), ?list=1 čuva registar
 ArmyAutoOpen1366 --> ArmyDetailsPage : direktan ulaz kada je tačno jedna vlastita vojska
+
+' REQ-SW-1375, REQ-SW-1376: karta formacija i reorganizacija (#962)
+component "Karta formacija\n(ArmyMapDesk, formationAreasPainter)" as ArmyMap962
+Formations863 --> ArmyMap962 : prikaz Karta
+ArmyMap962 --> Regroup863 : male izmjene i novi sastav
+ArmyMap962 --> GroupBatch863 : move za prihvaćene stavke
+ArmyMap962 --> MovementUi351 : naređenja za daleke jedinice
 
 ' REQ-SW-1370 do REQ-SW-1374: stablo organizacije i kartice vojske (#951, #892, #916, #930)
 component "Stablo vojske\n(ArmyTree, okvir sa brojevima, prikaz preko cijelog ekrana)" as ArmyTree951

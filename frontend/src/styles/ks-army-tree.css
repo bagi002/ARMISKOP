@@ -1,10 +1,9 @@
-/* Stablo organizacije vojske (REQ-SW-1370): cijela širina ekrana, radnje i karta u doku ispod. */
-.ks-formations.is-tree { grid-template: minmax(0, 1fr) 364px / minmax(0, 1fr); }
+/* Stablo organizacije vojske (REQ-SW-1370): cijela širina ekrana, radnje u doku ispod, a karta je zaseban prikaz (REQ-SW-1375). */
+.ks-formations.is-tree { grid-template: minmax(0, 1fr) 346px / minmax(0, 1fr); }
 .ks-formation-desk { display: contents; }
 /* Cijeli ekran je iznad trake igre (36), a ispod prozora (40). */
 .ks-screen:has(.ks-formation-desk.is-full) { container-type: normal; }
 .ks-formation-desk.is-full { position: fixed; inset: 0; z-index: 37; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--ks-okvir); }
-.ks-formations-side[hidden] { display: none; }
 body:has(.ks-tree-actions) .army-notice { bottom: 84px; }
 .ks-formation-desk.is-full > .ks-formations { grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
 .ks-tree-actions { display: flex; align-items: center; gap: 4px 14px; min-height: 52px; padding: 6px 12px; white-space: nowrap; }
@@ -16,14 +15,12 @@ body:has(.ks-tree-actions) .army-notice { bottom: 84px; }
 .ks-tree-actions > .ui-button:last-child { margin-left: auto; }
 .ks-tree-actions .army-node-actions { flex-wrap: nowrap; gap: 2px; padding-left: 10px; border-left: 1px solid var(--ks-linija); }
 .ks-formations .ks-tree-actions .army-node-actions .ui-button { min-height: 34px; padding: 2px 9px; font-size: 15px; }
-.ks-formations.is-tree > .ks-formations-side { flex-direction: row-reverse; }
-.ks-formations.is-tree .ks-formation-map { flex: 0 0 600px; }
 .ks-formations.is-tree .ks-formation-selection { flex: 1; height: auto; min-width: 0; overflow: hidden; }
 .ks-formations.is-tree .ks-formation-selection > .ks-formation-columns { flex: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 0.9fr); }
 .ks-formations.is-tree .ks-formation-army > .ks-formation-columns { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); }
 .ks-formations.is-tree .ks-formation-columns > section { min-height: 0; overflow: auto; scrollbar-width: thin; }
-.ks-formations.is-tree .ks-formation-supply-work { display: grid; grid-template-columns: minmax(0, 1fr) 190px; align-items: start; gap: 12px; }
-.ks-formations.is-tree .ks-formation-supply-controls { display: grid; gap: 6px; }
+.ks-formations.is-tree .ks-formation-supply-work { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 12px; }
+.ks-formations.is-tree .ks-formation-supply-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 6px 14px; }
 .ks-formations.is-tree .ks-formation-supply-controls .ks-formation-actions { flex-direction: column; align-items: stretch; }
 .ks-formations.is-tree .ks-formation-targets { min-height: 0; max-height: none; }
 

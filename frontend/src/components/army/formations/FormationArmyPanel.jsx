@@ -1,15 +1,15 @@
+import { FAR_FROM_FORMATION_KM } from '../../../utils/armyFormationBoardUi';
 import { ARMY_ROOT_NODE_ID } from '../../../utils/armyCommandCenterUi';
 import { formatFillWithShortage } from '../../../utils/armyNodeFormationUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { formatWeaponStat } from '../../../utils/procurementUi';
 import { GameButton } from '../../ui';
 import ArmyConsolidateWeaponsButton from '../node/ArmyConsolidateWeaponsButton';
-import FormationRegroupPanel from './FormationRegroupPanel';
 import SupplyTable from './SupplyTable';
 
-// Ploča bez izbora (REQ-SW-1370): radnje i popuna cijele vojske uz prostornu provjeru formacija (REQ-SW-1362).
-function FormationArmyPanel({ formations, commandCenter, nodeActions, incomingByNode, isSaving, onBatch, onOpenWeapons, onOpenProcurement }) {
-  const { total } = formations;
+// Ploča bez izbora (REQ-SW-1370): radnje i popuna cijele vojske uz prostornu provjeru koja vodi na Kartu (REQ-SW-1362, REQ-SW-1375).
+function FormationArmyPanel({ formations, commandCenter, nodeActions, incomingByNode, isSaving, onOpenMap, onOpenWeapons, onOpenProcurement }) {
+  const { farCount, mapState, total } = formations;
   const { rootNode } = commandCenter;
   const incoming = incomingByNode?.get(ARMY_ROOT_NODE_ID);
   const canRefill = total.supply.some((row) => row.missing > 0 && row.reserve > 0);
@@ -28,7 +28,7 @@ function FormationArmyPanel({ formations, commandCenter, nodeActions, incomingBy
         <p className="ui-muted">Izaberi jedinicu ili formaciju za radnje nad njom.</p>
       </header>
       <div className="ks-formation-actions">
-        <GameButton size="small" variant={canRefill && !formations.proposal.moves.length ? 'primary' : 'secondary'} disabled={isBlocked || !canRefill} title={canRefill ? 'Prebaci najbolje naoružanje iz Rezerve u sve jedinice' : 'Rezerva nema ono što jedinicama fali'}
+        <GameButton size="small" variant={canRefill ? 'primary' : 'secondary'} disabled={isBlocked || !canRefill} title={canRefill ? 'Prebaci najbolje naoružanje iz Rezerve u sve jedinice' : 'Rezerva nema ono što jedinicama fali'}
           onClick={() => nodeActions.onRefillNode(rootNode)}>Popuni iz Rezerve</GameButton>
         <GameButton size="small" disabled={isBlocked} title="Zamijeni slabije naoružanje jačim iz Rezerve" onClick={() => nodeActions.onUpgradeNode(rootNode)}>Modernizuj iz Rezerve</GameButton>
         <GameButton size="small" disabled={isBlocked} title="Najelitnije jedinice dobijaju najjače naoružanje, pa redom" onClick={() => nodeActions.onPullFromLessElite(rootNode)}>Presortiraj po elitnosti</GameButton>
@@ -40,7 +40,15 @@ function FormationArmyPanel({ formations, commandCenter, nodeActions, incomingBy
           <h3 id="vojska-popuna">Naoružanje i popuna</h3>
           <SupplyTable rows={total.supply} incoming={incoming} onOpenCategory={(cat) => onOpenWeapons({ cat })} />
         </section>
-        <FormationRegroupPanel formations={formations} isSaving={isSaving} onBatch={onBatch} />
+        {mapState.status === 'loading' ? null : (
+          <section className="ks-formation-spatial" aria-labelledby="vojska-prostorno">
+            <h3 id="vojska-prostorno">Prostorna provjera</h3>
+            <p>{!mapState.record.map ? 'Položaj jedinica traži kartu partije.'
+              : farCount ? <><strong className="is-warn">{formatRoundedNumber(farCount)}</strong> od {formatRoundedNumber(total.units.length)} jedinica je {FAR_FROM_FORMATION_KM} km ili više od svoje formacije.</>
+                : 'Sve jedinice su blizu svoje formacije.'}</p>
+            <GameButton size="small" disabled={!mapState.record.map} onClick={onOpenMap}>Karta i reorganizacija ›</GameButton>
+          </section>
+        )}
       </div>
     </section>
   );

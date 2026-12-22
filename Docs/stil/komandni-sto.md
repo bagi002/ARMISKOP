@@ -122,7 +122,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
 | Odnosi | kartice Države, Pregovori i Arhiva; registar država lijevo, desno dosije sa odjeljcima Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija |
-| Vojska → Raspored | stablo organizacije preko cijele širine, ispod njega radnje za izbor i karta; jednim klikom stablo ide preko cijelog ekrana. Spisak: jedinice po formacijama lijevo, karta i radnje desno |
+| Vojska → Raspored | stablo organizacije preko cijele širine, ispod njega radnje za izbor; jednim klikom stablo ide preko cijelog ekrana. Karta: područja formacija lijevo, spisak formacija i reorganizacija desno. Spisak: jedinice po formacijama lijevo, karta i radnje desno |
 | Bitka | odnos snaga i odluke lijevo, mapa fronta desno; ispod tok bitke i gubici |
 | Tuđa država | odnos i ambasada lijevo, nacionalnosti desno; javni podaci u traci |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
@@ -202,8 +202,9 @@ Pri otvaranju i zatvaranju platno zadržava istu kameru i dimenzije. Iz dosijea 
 Registar vojski ima stalni opseg, pretragu i panel izabranog reda s pravom pristupa. U detalju vojske
 pripadnost i stanje su uz ime. Nad rasporedom i inventarom stoji putanja do izabrane jedinice.
 Raspored prvo otvara Stablo (REQ-SW-1370); Spisak je druga slika iste organizacije (REQ-SW-1361). Izbor je isti u oba i na
-karti, a radnje važe za sve izabrane jedinice. Karta i ploča radnji imaju stalnu visinu, pa se ništa ne pomjera kada se
-izbor promijeni.
+karti, a radnje važe za sve izabrane jedinice. Karta (REQ-SW-1375) je zaseban prikaz: formacija ima istu boju na karti i u
+spisku, uz boju uvijek stoji naziv, a prijedlog reorganizacije se vidi kao „Sada“ i „Poslije“ prije potvrde.
+Ploča radnji ima stalnu visinu, pa se ništa ne pomjera kada se izbor promijeni.
 
 Kartica u stablu odgovara na dva pitanja: šta je ovo i da li nešto traži pažnju. Zato nosi simbol, naziv, popunu i
 najviše jednu oznaku. Novi broj ne ide na karticu, nego u okvir uz pokazivač ili u ploču izbora. Pripadnost se mijenja
