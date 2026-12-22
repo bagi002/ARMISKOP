@@ -14774,9 +14774,13 @@ class ArmyPageViewsUi834 <<module>> {
   +buildBranchBalance(categories)
 }
 
-' REQ-SW-1295: Pregled i Teritorija izabrane države (#653)
+' REQ-SW-1295, REQ-SW-1367: Pregled i Teritorija izabrane države (#653, #928)
 class StateDeskBar653 <<React>>
 class StateOverviewDesk653 <<React>>
+class ConfederationTakeoverPanel928 <<React>> {
+  details + secondary dugme + GameModal potvrda
+  (REQ-SW-1367, bez variant="primary")
+}
 class StateTerritoryDesk653 <<React>>
 class StateDeskUi653 <<module>> {
   +stateDeskSwitchPath(path, tab)
@@ -14786,6 +14790,8 @@ class StateDeskUi653 <<module>> {
 StateDeskBar653 --> StateCommandHeader621 : pokazatelji i postojeće radnje
 StateDeskBar653 --> DeskContext860 : ime i povratak u drugoj traci; sectionsInHud ostavlja samo Ustanak
 StateSectionView621 --> StateOverviewDesk653 : Pregled
+StateOverviewDesk653 --> ConfederationTakeoverPanel928 : footer (samo kad je dostupno)
+StateOverviewTab622 --> ConfederationTakeoverPanel928 : dno klasičnog Pregleda
 StateSectionView621 --> StateTerritoryDesk653 : Gradovi / Fabrike
 StateTerritoryDesk653 --> StateDeskUi653 : adresa registra i dosijea
 

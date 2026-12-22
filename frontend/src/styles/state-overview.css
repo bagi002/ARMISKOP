@@ -39,6 +39,7 @@
   background: var(--ui-green-soft); color: var(--ui-green); font-weight: 700;
 }
 .so-queue .player-state-takeover { border-width: 1px 0 0; background: transparent; clip-path: none; padding-left: 0; padding-right: 0; }
+.so-grid > .ks-takeover-row { grid-column: 1 / -1; margin-top: 0; padding: var(--ui-space-3); border: 1px solid var(--ui-line); background: var(--ui-surface); }
 
 /* Novac ovog obracuna */
 .so-equation { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px; min-width: 0; }
