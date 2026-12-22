@@ -19787,3 +19787,21 @@
     dostupan. Pri otvaranju vojske iz registra `SimulationArmiesPage` čuva `army=<id>` u povratnom URL-u. Bez
     ijedne vojske u opsegu ostaju prazna poruka i dugme „Kreiraj vojsku“ bez natpisa „Izaberi vojsku iz
     registra.“.
+
+- id: REQ-SW-1367
+  name: Sklopljen red za jednokratno preuzimanje republike na Pregledu
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #928. Dopuna REQ-SW-612, REQ-SW-622 i REQ-SW-1295 po pravilima iz `Docs/stil/komandni-sto.md`
+    (1920 × 1080, obje palete Standardna i Roza, bez gubitka podataka i radnji). Jednokratno preuzimanje
+    republike iz konfederacije (`ConfederationTakeoverPanel`) premješteno je iz stalno vidljive ploče sa
+    narandžastim `variant="primary"` dugmetom u sklopljeni `<details>` red na dnu Pregleda
+    (`StateOverviewDesk` i klasični `StateOverviewTab`) pod tačnim naslovom „Preuzmi republiku (jednom u partiji)“.
+    Unutar reda nalaze se izbor republike i sekundarno dugme (`variant="secondary"`, bez `variant="primary"`).
+    Klik na dugme ne izvršava radnju odmah, već otvara potvrdu (`GameModal`) u kojoj su navedeni ime izabrane
+    republike, ime konfederacije, napomena da konfederaciju tada preuzima njena vlada i upozorenje da se radnja
+    ne može vratiti. Fokus pri otvaranju ide na „Odustani“, `Esc` zatvara potvrdu i vraća fokus na dugme koje
+    ju je otvorilo. Tek klik na „Potvrdi preuzimanje“ šalje `POST /multiplayer/confederation-takeover`.
+    Kada radnja nije moguća (`!takeover?.available` ili prazna lista članica), sklopljeni red se ne prikazuje.
+    Sva nova pravila u `ks-state-work.css` ograničena su na `.ks-`.

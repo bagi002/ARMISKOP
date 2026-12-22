@@ -98,6 +98,41 @@
 .ks-state-brief .so-relation { grid-template-columns: auto minmax(0, 1fr) minmax(2.5rem, 20%) 2rem; }
 .ks-state-brief .so-link { display: inline-flex; min-height: 32px; align-items: center; }
 .ks-state-brief h4 { margin: 4px 0 8px; color: var(--ks-tih); }
+.ks-state-brief:has(> .ks-takeover-row) { grid-template-rows: auto minmax(0, 1fr) auto; }
+.ks-takeover-row {
+  display: block;
+  margin-top: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--ks-linija);
+  color: var(--ks-tih);
+}
+.ks-takeover-row summary {
+  cursor: pointer;
+  padding: 4px 2px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ks-tih);
+  list-style-position: inside;
+}
+.ks-takeover-row summary:hover,
+.ks-takeover-row[open] summary { color: var(--ks-tekst); }
+.ks-takeover-body {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  max-height: 16rem;
+  overflow: auto;
+  border: 1px solid var(--ks-crna);
+  border-radius: var(--ks-oblina);
+  background: var(--ks-udubljeno);
+  box-shadow: var(--ks-dubina-udubljeno);
+  color: var(--ks-tekst);
+}
+.ks-takeover-body .player-state-takeover-copy { color: var(--ks-tih); font-size: 15px; line-height: 1.4; }
+.ks-takeover-body .player-state-takeover-label { display: grid; gap: 4px; max-width: 100%; font-size: 15px; }
+.ks-takeover-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ks-takeover-confirm-copy { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ks-tekst); }
 
 .ks-state-work .ui-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--ks-linija); }
 .ks-state-work .ui-tab[aria-pressed='true'] {

@@ -46,8 +46,10 @@ function StateOverviewTab({ simulationId, record, finances, statistics, summary 
   };
 
   const takeoverRecord = summary?.confederationTakeover;
-  const hasScopedTakeover = takeoverRecord?.available && takeoverRecord.members?.length
-    && Number(takeoverRecord.confederationStateId) === Number(state.id);
+  const hasTakeoverMembers = Boolean(takeoverRecord?.available && takeoverRecord.members?.length);
+  const hasScopedTakeover = hasTakeoverMembers && Number(takeoverRecord.confederationStateId) === Number(state.id);
+  const confederationTakeover = isMine && hasTakeoverMembers && (!desk || hasScopedTakeover)
+    ? <ConfederationTakeoverPanel simulationId={simulationId} takeover={takeoverRecord} onDone={onTakeover} /> : null;
   // Poslije mirnog raspuštanja KF (REQ-SW-1319) izbor je na stranici države koju igrač sada vodi.
   const dissolutionChoice = summary?.dissolutionChoice;
   const hasDissolutionChoice = isMine && dissolutionChoice?.available
@@ -56,13 +58,8 @@ function StateOverviewTab({ simulationId, record, finances, statistics, summary 
     await multiplayer.reloadOwnership?.();
     if (result?.stateId && Number(result.stateId) !== Number(state.id)) navigate(`/simulations/${simulationId}/states/${result.stateId}`);
   };
-  const takeover = (
-    <>
-      {isMine && (!desk || hasScopedTakeover)
-        ? <ConfederationTakeoverPanel simulationId={simulationId} takeover={takeoverRecord} onDone={onTakeover} /> : null}
-      {hasDissolutionChoice ? <DissolutionChoicePanel simulationId={simulationId} choice={dissolutionChoice} onDone={onDissolutionChoice} /> : null}
-    </>
-  );
+  const dissolutionPanel = hasDissolutionChoice
+    ? <DissolutionChoicePanel simulationId={simulationId} choice={dissolutionChoice} onDone={onDissolutionChoice} /> : null;
   const queueProps = {
     items: queue, onAction, error: isMine ? summaryError : '', homeTo: isMine ? `/simulations/${simulationId}` : null
   };
@@ -74,16 +71,17 @@ function StateOverviewTab({ simulationId, record, finances, statistics, summary 
       ...queueProps, loading: isMine && summaryLoading,
       playerItems: sharedSummary ? buildCommandQueue({ summary, simulationId }) : []
     }}
-    takeover={takeover} moneyProps={moneyProps} standingProps={standingProps}
+    takeover={dissolutionPanel} footer={confederationTakeover} moneyProps={moneyProps} standingProps={standingProps}
     territoryProps={territoryProps} trends={trends} onOpenSection={onOpenSection} />;
 
   return (
     <div className="so-grid">
-      <StateActionQueue {...queueProps}>{takeover}</StateActionQueue>
+      <StateActionQueue {...queueProps}>{dissolutionPanel}</StateActionQueue>
       <StateSettlementCard {...moneyProps} />
       <StateTrendTiles trends={trends} onOpenSection={onOpenSection} />
       <StateTerritoryCard {...territoryProps} />
       <StateStandingCard {...standingProps} />
+      {confederationTakeover}
     </div>
   );
 }
