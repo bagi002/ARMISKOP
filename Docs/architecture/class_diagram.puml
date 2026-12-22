@@ -614,7 +614,7 @@ class UnAvatar {
 class UnMembersGrid {
   -query: string
   -sortKey: name|budget|armyPoints|violations
-  +renderMemberCards()
+  +renderMemberCards(resolutions)
 }
 
 class UnMemberCard {
@@ -623,11 +623,21 @@ class UnMemberCard {
   +renderMembershipActions()
 }
 
+class UnMemberActions {
+  -isConfirmingExpulsion: boolean
+  +renderWithdrawalAction()
+  +renderMoreMenu()
+  +renderExpulsionConfirm()
+}
+
 class UnMembersUi {
   +UN_MEMBER_SORTS
+  +EXPULSION_MISSING_REASON
   +arrangeMembers(members, complianceByStateId, sortKey, query)
+  +formatExpulsionResolutionList(resolutionNumbers)
   +listRestrictionChips(complianceRow)
   +resolveInitials(name)
+  +resolveMemberExpulsionResolutions(member, resolutions)
 }
 
 class UnTreasuryUi {
@@ -1599,7 +1609,7 @@ class SimulationUnMembershipDecisionRepository {
 
 class SimulationUnMembershipExitRepository {
   +endUnMembership(simulationId, stateId, payload)
-  -ensureExpulsionResolutionExists(simulationId, stateId)
+  +ensureExpulsionResolutionExists(simulationId, stateId)
   -clearPendingUnVotesOfState(simulationId, stateId)
 }
 
@@ -3143,7 +3153,10 @@ UnAttentionList --> UnVoteProgress
 UnMembersGrid --> UnMemberCard
 UnMembersGrid --> UnMembersUi
 UnMemberCard --> UnAvatar
-UnMemberCard --> UnConfirmAction
+UnMemberCard --> UnMemberActions
+UnMemberActions --> UnConfirmAction
+UnMemberActions --> HudPopover
+UnMemberActions --> UnMembersUi
 UnBallot --> UnAvatar
 UnComplianceCard --> UnAvatar
 UnComplianceCard --> UnMembersUi
@@ -6934,12 +6947,22 @@ class UniversityWorldFilters258 <<frontend util>> {
   +filterUniversities(list, filters + query)
   +countByProfile(list, { stateId, query })
 }
+class EducationScope934 <<frontend util>> {
+  +resolveEducationScope(searchParams, kind, { usesSeats, canUseGmTools })
+  +hasExplicitEducationFilter(searchParams, kind)
+  +withEducationFilterParam(searchParams, kind, key, value, mineOnly)
+  +countEngineersBySkill(engineers)
+}
 SimulationEngineersPage250 --> EngineersOverview258
 SimulationEngineersPage250 --> EngineerFiltersBar258
+SimulationEngineersPage250 --> EducationScope934
+SimulationEngineersPage250 --> ScopeSwitch : opseg Moji/Svi (#934)
 EngineerFiltersBar258 --> EducationSkillChips258
 SimulationUniversitiesPage254 --> UniversitiesFiltersBar258
 SimulationUniversitiesPage254 --> UniversityWorldCards258 : prikaz Kartice
 SimulationUniversitiesPage254 --> UniversityWorldFilters258
+SimulationUniversitiesPage254 --> EducationScope934
+SimulationUniversitiesPage254 --> ScopeSwitch : opseg Moji/Svi (#934)
 UniversitiesFiltersBar258 --> EducationSkillChips258
 UniversityWorldCards258 ..> SimulationCityPage : ?tab=universities&university=id
 ' REQ-SW-259: stranica drzave kao komandni centar
@@ -14599,8 +14622,42 @@ class RelationsTalkDesk626 <<frontend>>
 class KinSupportPanel626 <<frontend>>
 class MemberConfederationPanel626 <<frontend>>
 RelationsDesk625 --> RelationsTalkDesk626 : red i izabrani dosije
-RelationsDesk625 --> KinSupportPanel626 : registar, dosije i radni obrazac
-RelationsDesk625 --> MemberConfederationPanel626 : prava i sastav
+RelationsDesk625 --> MemberConfederationPanel626 : prava i sastav, dugme u traci
+
+' REQ-SW-1364: tri kartice i odjeljci dosijea (#883)
+class "relationsSectionsUi" as RelationsSections883 <<module>> {
+  +resolveDeskAddress(params, canAct) : filter, odjeljak i zamjena stare adrese
+  +buildDossierSections(row, options)
+  +filterChanges(key)
+  +buildFirstSteps(rows)
+}
+class "useRelationsDeskParams" as RelationsDeskParams883 <<hook>>
+class "RelationsRegistry" as RelationsRegistry883 <<component>>
+class "RelationDossier" as RelationDossier883 <<component>> {
+  +section : relation | treaties | embassy | kin | history
+}
+class "DossierRelationSection / DossierTreatySection\nDossierEmbassySection / DossierHistorySection" as DossierSections883 <<components>>
+class "KinStateSection" as KinStateSection883 <<component>> {
+  vlada u egzilu, ustanak, rast nacije, zahtjevi
+}
+class "kinDossierUi" as KinDossierUi883 <<module>> {
+  +kinForState(record, stateId)
+  +summarizeKin(record, stateId)
+  +buildKinTasks(kin)
+}
+class "useKinSupport" as UseKinSupport883 <<hook>>
+class "useKinActions" as UseKinActions883 <<hook>>
+RelationsDesk625 --> RelationsDeskParams883
+RelationsDeskParams883 --> RelationsSections883 : stare adrese
+RelationsDesk625 --> RelationsRegistry883 : kartica Države
+RelationsRegistry883 --> UseKinSupport883 : jedan zapis za filter i dosije
+RelationsRegistry883 --> KinDossierUi883 : sažetak reda
+RelationsRegistry883 --> RelationDossier883
+RelationDossier883 --> DossierSections883
+RelationDossier883 --> KinStateSection883
+KinStateSection883 --> KinDossierUi883
+KinStateSection883 --> UseKinActions883 : radnje i potvrde
+KinSupportPanel626 --> UseKinActions883 : postojeći prikaz
 
 ' REQ-SW-1289: javni model Svijeta (#688)
 class WorldDiplomacy688 <<frontend>>
@@ -14675,7 +14732,7 @@ class HeadquartersMapUi707 <<module>> {
 }
 HeadquartersDesk630 --> HeadquartersMap707 : kadar izabrane države
 HeadquartersMap707 --> HeadquartersMapUi707 : proporcije prikaza i oznake
-HeadquartersMap707 --> StateMiniMap954 : rijeke i jezera ispod magle
+HeadquartersMap707 --> StateMiniMap954 : rijeke, jezera i zajednička poluprovidna magla (REQ-SW-1353)
 HeadquartersDesk630 --> HeadquartersEdition707 : pregled konkretnog izdanja
 HeadquartersDecisionQueue630 --> HeadquartersReturnUi630 : ključ stavke
 HeadquartersDesk630 --> HeadquartersDecisionUi630 : red po roku
@@ -14702,7 +14759,7 @@ StatePeoplePanel --> StatePeopleCitiesTable823
 StatePeopleDesk746 --> StateEducationDeskReport823
 StatePeopleDesk746 --> StateEducationCard250
 class StateTerritoryCard822 <<React>> {
-  +focused kadar, rijeke, jezera, imena gradova i legenda
+  +focused kadar, rijeke, jezera, imena gradova, magla i legenda (REQ-SW-1353)
 }
 StateTerritoryCard822 --> HeadquartersMap707
 class ArmyBranchBalanceBar834 <<React>> {
@@ -15077,4 +15134,96 @@ ConfederationBudgetRequestsCard878 : +desk = true (bez DashCard omotača, tabovi
 ConfederationBudgetMemberPanel1344 --> KomandaSymbol1284 : simboli 5 kasa
 ConfederationBudgetBulkPanel1346 --> KomandaSymbol1284 : simboli 5 kasa
 
+' REQ-SW-1352: okrugle vrijednosti na Y-osi grafikona statistike (#935)
+class statisticsAxisUi1352 <<util>> {
+  +computeNiceTicks(rawMin, rawMax, options) : {min, max, step, ticks}
+  +formatAxisTick(value, options) : string
+  +isPercentUnit(unit) : boolean
+}
+StatisticsLineChart --> statisticsAxisUi1352 : skala i oznake Y-ose
+
+' REQ-SW-1349: vojna terminologija na karticama i izborima vojske (#932)
+class ArmyTerminologyUi1349 <<contract>> {
+  +type='holding' -> "Grupa" / "Grupe"
+  +isDefault=true -> "Glavna rezerva" (različito od "Rezervni sastav")
+  +directTotalWeaponCount -> "Bez podređenih"
+  +API/DB polja ostaju nepromijenjena
+}
+ArmyOrgChartNode ..> ArmyTerminologyUi1349
+ArmyGroupTargetOptions ..> ArmyTerminologyUi1349
+ArmyNodeHeader ..> ArmyTerminologyUi1349
+
+' REQ-SW-1360: jedna radnja nad više grupa vojske (#863)
+class simulationArmyGroupBatchService863 <<service>> {
+  +MAX_BATCH_GROUPS = 200
+  +runArmyGroupBatchRecord(simulationId, armyId, payload)
+}
+class simulationArmyGroupBatchRepository863 <<repository>> {
+  +moveSimulationArmyGroups(simulationId, armyId, {moves, formation, removeEmptied})
+  +runSimulationArmyGroupsAction(simulationId, armyId, {action, groupIds, ...})
+}
+simulationArmyGroupBatchService863 --> simulationArmyGroupBatchRepository863 : jedna transakcija, nazivi na kraju
+
+' REQ-SW-1361, REQ-SW-1362: površina Formacije i prostorna provjera (#863)
+class territorialRegroupPlanner863 <<shared>> {
+  +REGROUP_LIMITS : 2–4 podređena, dobitak od 25 km
+  +planTerritorialRegroup(members, formations, options) : {moves, formations}
+}
+class useArmyFormations863 <<hook>> {
+  +rows, visibleRows, selection, summary, proposal, mapUnits, positions
+}
+class useArmyMapRecord863 <<hook>> {
+  +status : loading | ready | none | error
+  +record, reload(), setUnits(units)
+}
+class ArmyFormationsView863 <<React>>
+class FormationBoard863 <<React>> {
+  +kolone Položaj / Naoružanje, izbor i prevlačenje
+}
+class FormationMapCanvas863 <<React>> {
+  +linije pripadnosti, strelice prijedloga, naređenja
+}
+class FormationSelectionPanel863 <<React>> {
+  +Sastav, Naoružanje i popuna, Položaj
+}
+class FormationRegroupPanel863 <<React>>
+ArmyFormationsView863 --> useArmyFormations863
+useArmyFormations863 --> useArmyMapRecord863
+useArmyFormations863 --> territorialRegroupPlanner863 : armyRegroupUi
+ArmyFormationsView863 *-- FormationBoard863
+ArmyFormationsView863 *-- FormationMapCanvas863
+ArmyFormationsView863 *-- FormationSelectionPanel863
+ArmyFormationsView863 *-- FormationRegroupPanel863
+FormationSelectionPanel863 ..> simulationArmyGroupBatchService863 : POST /groups/batch
+FormationRegroupPanel863 ..> simulationArmyGroupBatchService863 : action = move
+
+' REQ-SW-1363: promjena sastava sa glavne mape (#863)
+class MapUnitOrganization863 <<React>> {
+  +prebaci izbor ili napravi formaciju
+}
+class mapUnitOrdersUi863 <<util>> {
+  +listUnitOrders(units), describeUnitOrder(node), describeSelectionOrders(nodes)
+}
+MapUnitOrganization863 ..> simulationArmyGroupBatchService863 : move, createFormation
+FormationSelectionPanel863 --> mapUnitOrdersUi863 : ista naređenja kao na mapi
+
+' REQ-SW-1354: učitavanje, greška i prazno stanje stranice mape u stilu Komandnog stola (#864)
+SimulationMapPage --> EntryLoadingStatus : !record && desk (REQ-SW-1354)
+SimulationMapPage --> StyleScope : error / !record / !record.map / map (REQ-SW-1354)
+
+' REQ-SW-1355: efektivna površina konfederacije (#870)
+class stateTerritoryModel1355 <<model>> {
+  +effectiveTerritoryKm2Sql(stateAlias) : string
+  +resolveEffectiveTerritoryKm2(state, members) : number
+}
+class simulationEconomyReadRepository1355 <<repository>> {
+  +findEconomyState(simulationId, stateId)
+}
+class simulationUnTerritoryRepos1355 <<repository>> {
+  +listActiveUnMembershipRows(simulationId)
+  +loadUnMemberMetrics(simulationId, stateId)
+}
+simulationEconomyReadRepository1355 ..> stateTerritoryModel1355
+simulationUnTerritoryRepos1355 ..> stateTerritoryModel1355
+simulationModel ..> stateTerritoryModel1355
 @enduml

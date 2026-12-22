@@ -113,19 +113,19 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, armyGroups, i
   };
 
   return (
-    <GameModal isOpen eyebrow="Vojska" title={isUnitToHolding ? 'Pretvori jedinicu u holding grupu' : 'Pretvori holding grupu u jedinicu'} onClose={onClose} className="army-modal-card army-conversion-card"
+    <GameModal isOpen eyebrow="Vojska" title={isUnitToHolding ? 'Pretvori jedinicu u grupu' : 'Pretvori grupu u jedinicu'} onClose={onClose} className="army-modal-card army-conversion-card"
       footer={<ArmyModalFooter formId={formId} isSaving={isSaving} disabled={Boolean(validationError)}
-        label={isUnitToHolding ? 'Potvrdi pretvaranje u holding' : 'Potvrdi pretvaranje u jedinicu'} summary={isUnitToHolding ? `${groupDisplayName} → ${units.length} novih jedinica; oprema preko kapaciteta ide u Rezervu.` : `${groupDisplayName} → jedinica; podčvorovi se brišu i oprema se objedinjuje.`} onClose={onClose} />}>
+        label={isUnitToHolding ? 'Potvrdi pretvaranje u grupu' : 'Potvrdi pretvaranje u jedinicu'} summary={isUnitToHolding ? `${groupDisplayName} → ${units.length} novih jedinica; oprema preko kapaciteta ide u Rezervu.` : `${groupDisplayName} → jedinica; podčvorovi se brišu i oprema se objedinjuje.`} onClose={onClose} />}>
 
         <form id={formId} className="simulation-form" onSubmit={handleSubmit}>
           {isUnitToHolding ? (
             <>
               <p className="ui-muted">
-                Jedinica <strong>{groupDisplayName}</strong> postaje holding grupa. Naoružanje se raspoređuje u nove jedinice do
+                Jedinica <strong>{groupDisplayName}</strong> postaje grupa. Naoružanje se raspoređuje u nove jedinice do
                 njihove formacijske tablice; ono sto ne stane (kolona "U Rezervu") ide u Rezervu vojske.
               </p>
               <p className="ui-muted">
-                Ako je jedinica angazovana u bitci, borbu u toj bitci nastavljaju sve nove jedinice ovog holdinga.
+                Ako je jedinica angazovana u bitci, borbu u toj bitci nastavljaju sve nove jedinice ove grupe.
               </p>
 
               <ArmyGroupConvertUnitsEditor
@@ -147,7 +147,7 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, armyGroups, i
           ) : (
             <>
               <p className="ui-muted">
-                Holding grupa <strong>{groupDisplayName}</strong> postaje jedinica.
+                Grupa <strong>{groupDisplayName}</strong> postaje jedinica.
               </p>
               <p className="so-note is-error">
                 Svo naoružanje iz podstabla ({formatRoundedNumber(conversionContext?.subtreeWeaponCount ?? 0)} komada) biće

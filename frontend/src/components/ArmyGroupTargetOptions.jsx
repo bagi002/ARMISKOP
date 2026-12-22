@@ -23,8 +23,8 @@ function ArmyGroupTargetOptions({ groups }) {
 
   return (
     <>
-      <ArmyTargetTypeOptions groups={holdingGroups} label="HOLDING GRUPE" />
-      <ArmyTargetTypeOptions groups={unitGroups} label="JEDINICE" />
+      <ArmyTargetTypeOptions groups={holdingGroups} label="Grupe" />
+      <ArmyTargetTypeOptions groups={unitGroups} label="Jedinice" />
     </>
   );
 }

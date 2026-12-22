@@ -66,7 +66,7 @@ node "Frontend (React SPA)" as Frontend {
   component "Market Page\n(kupac u URL-u + tabovi Ponude / Pregovori / Pregled trzista / Statistika / Arhiva)" as MarketPage
   component "UN Page\n(koren .un-page: zaglavlje sa amblemom i karticama metrika + tabovi Pregled / Skupstina / Rezolucije / Nadzor / Trezor\nsa oznakama paznje + poruka koja se zatvara; tab drzi izabranu celinu svakog taba, REQ-SW-208)" as UnPage
   component "UN Overview Tab\n(pocetni tab: Trazi paznju sa precicama u tacnu celinu, trezor i MMF dug, clanice kao oznake, najnoviji dogadjaji)" as UnOverviewTab
-  component "UN Members Grid\n(kartice clanica sa statistikom i oznakama ogranicenja + pretraga i sortiranje)" as UnMembersGrid
+  component "UN Members Grid\n(kartice clanica sa statistikom, oznakama ogranicenja i menijem Jos za iskljucenje + pretraga i sortiranje, REQ-SW-1350)" as UnMembersGrid
   component "UN Theme\n(simulation-un-theme.css: plave CSS promenljive --un-*-rgb i preklopljene globalne boje samo u .un-page, REQ-SW-208)" as UnTheme
   component "UN Overview Utils\n(buildUnOverview: metrike zaglavlja, oznake paznje po tabu i lista Trazi paznju)" as UnOverviewUi
   component "UN Assembly Tab\n(celine Clanice / Prijem / Hronologija: kartice clanica, prijem u dve kolone, vertikalna Hronologija UN po godinama)" as UnAssemblyTab
@@ -1223,12 +1223,15 @@ CityTabs253 --> UniPanel249
 UniWorld254 --> EduApi244 : GET /simulations/:id/universities
 EduApi244 --> UniWorldSvc254
 UniWorldSvc254 --> DB : simulation_universities, simulation_engineers, simulation_cities
-component "educationDirectoryUi (#488)\n(URL filteri, smjer sortiranja, stanje filtera,\npovratak iz grada na imenik)" as EduDirectory488
+component "educationDirectoryUi (#488, #934)\n(URL filteri, početni opseg Moji/Svi, smjer sortiranja,\nstanje filtera, povratak iz grada na imenik)" as EduDirectory488
 component "EducationFilterStatus (#488)\n(broj, aktivni filteri, Poništi filtere)" as EduFilterStatus488
+component "ScopeSwitch (REQ-SW-1292, #934)\n(isti Moji/Svi prekidač kao u ostalim registrima)" as EduScope934
 UniWorld254 --> EduDirectory488
 EngPage250 --> EduDirectory488
 UniWorld254 --> EduFilterStatus488
 EngPage250 --> EduFilterStatus488
+UniWorld254 --> EduScope934
+EngPage250 --> EduScope934
 UniPanel249 --> EduDirectory488 : "Nazad na univerzitete" (?from=)
 UniWorld254 ..> CityTabs253 : ?tab=universities&university=id
 ' REQ-SW-255: stranica drzave
@@ -4145,10 +4148,12 @@ ConfederationEconomy786 --> ConfRulesUi611 : postojeća pravila
 ' REQ-SW-1288: vidljiva navigacija radnog prostora (#626)
 component "Stalna traka Odnosa / GameTabs" as RelationsTabs626
 component "Registar i dosije pregovora" as Talks626
-component "Ploče Sunarodnika, KF, Ambasada i Arhive" as WorkPanels626
+component "Ploče KF i Arhive" as WorkPanels626
+component "Dosije države\n(Odnos, Sporazumi, Ambasada, Sunarodnici, Istorija; REQ-SW-1364)" as StateDossier883
 DeskState625 --> RelationsTabs626
 RelationsTabs626 --> Talks626
 RelationsTabs626 --> WorkPanels626
+RelationsTabs626 --> StateDossier883 : registar, filter i stara adresa kartice
 
 ' REQ-SW-1289: javni pregled diplomatije (#688)
 component "Svijet / Odnosi i sporazumi" as WorldDiplomacy688
@@ -4191,7 +4196,7 @@ HeadquartersDesk630 --> HeadquartersData584 : posljednji poznati podaci
 component "Kadar izabrane države\nHeadquartersMap" as HeadquartersMap707
 component "Pregled posljednjeg izdanja\nDispatchFeed" as HeadquartersEdition707
 HeadquartersDesk630 --> MapPreview954 : postojeća mapa i vidljivost
-MapPreview954 --> HeadquartersMap707 : fokus, rijeke, jezera i vidljivi gradovi
+MapPreview954 --> HeadquartersMap707 : fokus, rijeke, jezera, vidljivi gradovi i susjedi (REQ-SW-1353)
 HeadquartersDesk630 --> HeadquartersEdition707 : glavna i ostale vijesti
 HeadquartersDesk630 --> DecisionQueue630
 DecisionQueue630 --> DecisionTarget630 : konkretan predmet i povratna adresa
@@ -4202,7 +4207,7 @@ component "Pregled / StateOverviewDesk" as StateOverview653
 component "Teritorija / StateTerritoryDesk" as StateTerritory653
 component "Grad i fabrika / SimulationCityPage" as StateCity653
 StateDesk653 --> DeskContext860 : ime, puno zaglavlje, povratak i Ustanak (REQ-SW-1348)
-StateDesk653 --> StateOverview653 : izabrana država, fokusirana karta (HeadquartersMap, #822) i pokazatelji
+StateDesk653 --> StateOverview653 : izabrana država, fokusirana karta (HeadquartersMap, #822, #937) i pokazatelji
 StateDesk653 --> StateTerritory653 : gradovi, fabrike, postojeća prava
 StateTerritory653 <--> StateCity653 : tačan predmet, povratak sa izborom i opsegom
 
@@ -4407,4 +4412,36 @@ Card878 --> MemberList1347 : desk raspored bez ugniježdenih ploča
 Card878 --> RulesTip1347 : pravila i napomena o automatskom slanju
 MemberPanel1344 --> BulkPanel1346 : Kopiraj nacrt u Svima isto
 
+' REQ-SW-1352: okrugle vrijednosti na Y-osi grafikona statistike (#935)
+component "statisticsAxisUi\n(computeNiceTicks, formatAxisTick, isPercentUnit)" as StatsAxis1352
+StatsAtlas1080 --> StatsAxis1352 : korak 1/2/5 × 10^k i skraćene oznake (mil., mlrd., %)
+
+' REQ-SW-1349: vojna terminologija u rasporedu vojske (#932)
+component "ArmyOrgChartNode / ArmyGroupTargetOptions\n(oznake: Grupa, Glavna rezerva, Bez podređenih, Grupe/Jedinice)" as ArmyTerms1349
+component "ArmyNodeHeader / modal i util oznake\n(ujednačeni nazivi bez Holding/Default/Direktno)" as ArmyLabels1349
+ArmyTerms1349 --> ArmyLabels1349 : ista terminologija odvojena od Rezervnog sastava
+
+' REQ-SW-1360, REQ-SW-1361, REQ-SW-1362, REQ-SW-1363: upravljanje sastavom vojske (#863)
+component "Formacije: spisak, karta i radnje za izbor\n(ArmyFormationsView, useArmyFormations)" as Formations863
+component "Prostorna provjera\n(shared: territorialRegroupPlanner, armyRegroupUi)" as Regroup863
+component "Grupna radnja nad vojskom\n(backend: POST /groups/batch, jedna transakcija)" as GroupBatch863
+component "Promijeni sastav\n(MapUnitOrganization na glavnoj mapi)" as MapOrganization863
+ArmyDesk637 --> Formations863 : kartica Raspored; Šema zadržava dijagram
+Formations863 --> MovementUi351 : zajednički izbor i ista naređenja
+Formations863 --> Regroup863 : položaj jedinica i sastav
+Formations863 --> GroupBatch863 : move, createFormation, refill, upgrade, elite, autoRefill, formation
+MovementUi351 --> MapOrganization863 : izabrane jedinice jedne vojske
+MapOrganization863 --> GroupBatch863 : move, createFormation
+GroupBatch863 --> DB : simulation_army_groups i naoružanje
+
+' REQ-SW-1354: učitavanje, greška i prazno stanje stranice mape u stilu Komandnog stola (#864)
+component "EntryLoadingStatus\n(ks-plate ks-entry-loading u ks-screen.ks-pending)" as MapLoading1354
+SimulationMapPageBlock --> MapLoading1354 : učitavanje mape dok je desk=true (REQ-SW-1354)
+
+' REQ-SW-1355: efektivna površina konfederacije na Pregledu, Teritoriji i u UN (#870)
+component "stateTerritoryModel\n(effectiveTerritoryKm2Sql, resolveEffectiveTerritoryKm2)" as StateTerritory1355
+component "simulationEconomyReadRepository\n(findEconomyState)" as EconRead1355
+component "simulationUnSharedRepository / simulationUnMemberMetricsRepository\n(listActiveUnMembershipRows, loadUnMemberMetrics)" as UnTerr1355
+EconRead1355 --> StateTerritory1355 : zbir territoryKm2 aktivnih članica
+UnTerr1355 --> StateTerritory1355 : SQL zbir territories aktivnih članica
 @enduml

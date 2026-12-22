@@ -1,5 +1,6 @@
 import { listStatesBlockedFromUn } from './un/unTerritorialStandingRepository.js';
 import { all, run } from '../config/database.js';
+import { effectiveTerritoryKm2Sql } from '../models/stateTerritoryModel.js';
 import { MARKET_CATEGORY_VALUES, normalizeVoteValue, resolveMajorityThreshold } from './simulationUnRuleValues.js';
 
 async function ensureSimulationExists(simulationId) {
@@ -111,7 +112,7 @@ async function listActiveUnMembershipRows(simulationId) {
         member_state.name AS state_name,
         member_state.is_confederation AS is_confederation,
         member_state.starting_budget AS state_budget,
-        member_state.territories AS state_territories
+        ${effectiveTerritoryKm2Sql('member_state')} AS state_territories
       FROM simulation_un_memberships sum
       INNER JOIN simulation_states member_state
         ON member_state.id = sum.state_id

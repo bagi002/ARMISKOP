@@ -4,7 +4,7 @@ import { GameButton } from '../../ui';
 // pa svaka jedinica ima sto manje razlicitih tipova; kolicine i popunjenost ostaju iste.
 function ArmyConsolidateWeaponsButton({ node, isSaving = false, onConsolidateWeapons }) {
   if (!onConsolidateWeapons || node.isDefault) return null;
-  const scopeLabel = node.isArmyRoot ? 'cijele vojske' : node.type === 'holding' ? 'jedinica ovog holdinga' : 'ove jedinice';
+  const scopeLabel = node.isArmyRoot ? 'cijele vojske' : node.type === 'holding' ? 'jedinica ove grupe' : 'ove jedinice';
   return (
     <GameButton
       variant="ghost"

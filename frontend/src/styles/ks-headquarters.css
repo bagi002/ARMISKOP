@@ -68,7 +68,6 @@
     radial-gradient(95% 90% at 50% 25%, var(--ks-plocha), var(--ks-udubljeno));
   box-shadow: var(--ks-dubina-udubljeno);
 }
-.ks-hq .hq-map .so-minimap-other { opacity: 0.74; }
 .ks-hq .hq-map-note { margin: 0; }
 .ks-hq-queue {
   grid-area: queue;

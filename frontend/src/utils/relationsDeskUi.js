@@ -1,6 +1,8 @@
 import { ALLIANCE_NOTICE_TURNS, RELATION_DELTAS, TRADE_DISCOUNT_SHARE } from '../../../shared/diplomacy/index.js';
 import { OFFER_KIND_LABELS, TREATY_KINDS, formatRelation } from './diplomacyUi.js';
 import { formatEffect } from './embassyUi.js';
+import { formatPopulation } from './cityEconomyUi.js';
+import { EXPIRES_SOON_TURNS } from './relationsUi.js';
 
 // Kratka imena za uski red; puni naziv, uslovi i rok su u dosijeu.
 const SHORT_TREATIES = Object.freeze({ alliance: 'Savez', trade: 'Trgovina', non_aggression: 'Pakt', passage: 'Prolaz' });
@@ -39,6 +41,36 @@ function describeRelationStatus(row, isOwn = true) {
   const urgent = parts.filter((part) => ['bad', 'warn'].includes(part.tone));
   if (urgent.length) return urgent;
   return parts.length ? parts : [{ tone: 'quiet', text: 'Bez sporazuma' }];
+}
+
+// Uz filter registar u koloni Stanje pokazuje baš ono po čemu je filtrirano (REQ-SW-1364): rokove sporazuma, nivoe
+// ambasada ili broj sunarodnika. Tako se svi sporazumi čitaju odjednom.
+function describeFilteredStatus(row, filter, { turnNumber = 0, stateId, isOwn = true } = {}) {
+  if (filter === 'treaties') {
+    return row.treaties.map((treaty) => {
+      const name = SHORT_TREATIES[treaty.kind] ?? treaty.kind;
+      const direction = treaty.kind === 'passage' && treaty.granteeStateId ? (Number(treaty.granteeStateId) === stateId ? ' za nas' : ' za njih') : '';
+      const hasEnd = treaty.endTurn !== null && treaty.endTurn !== undefined;
+      const hasNotice = treaty.noticeTurn !== null && treaty.noticeTurn !== undefined;
+      const end = hasEnd ? ` ${hasNotice ? 'raskid ' : ''}do poteza ${treaty.endTurn}` : hasNotice ? ' raskid najavljen' : ' bez roka';
+      return { tone: hasNotice || (hasEnd && treaty.endTurn - turnNumber <= EXPIRES_SOON_TURNS) ? 'warn' : 'plain', text: `${name}${direction}${end}` };
+    });
+  }
+  if (filter === 'embassies') {
+    return [
+      row.embassy && { tone: 'plain', text: `Naša: nivo ${row.embassy.level}, diplomata ${row.embassy.diplomats}` },
+      row.hostedEmbassy && { tone: 'plain', text: `Njihova: nivo ${row.hostedEmbassy.level}, diplomata ${row.hostedEmbassy.diplomats.length}` }
+    ].filter(Boolean);
+  }
+  if (filter === 'kin' && row.kin) {
+    return [
+      row.kin.population > 0 && { tone: 'plain', text: `${formatPopulation(row.kin.population)} sunarodnika` },
+      row.kin.isCreated && { tone: 'good', text: 'Naša tvorevina' },
+      row.kin.governmentName && { tone: 'good', text: 'Vlada u egzilu' },
+      row.kin.canRise && { tone: 'warn', text: 'Moguć ustanak' }
+    ].filter(Boolean);
+  }
+  return describeRelationStatus(row, isOwn);
 }
 
 // Podnaslov dosijea: odnos, reputacija i sve oznake reda koje nemaju svoj dio ispod.
@@ -141,6 +173,6 @@ function describeAnswer({ offer, answer, turnNumber }) {
 }
 
 export {
-  ACCEPT_LABELS, describeAnswer, describeDossierFacts, describeOfferOutcome, describeRelationStatus, describeUnificationOutcome, nextColumnSort, offerTitle, pendingBetween,
-  resolveColumnSort, signedEffect, signedRelation
+  ACCEPT_LABELS, describeAnswer, describeDossierFacts, describeFilteredStatus, describeOfferOutcome, describeRelationStatus, describeUnificationOutcome, nextColumnSort, offerTitle, pendingBetween,
+  resolveColumnSort, signedEffect, signedRelation, treatyRule
 };

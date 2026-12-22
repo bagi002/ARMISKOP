@@ -47,7 +47,7 @@ async function ensureExpulsionResolutionExists(simulationId, stateId) {
   );
 
   if (!resolutionRow) {
-    throw new Error('Iskljucenje clanice je moguce samo uz usvojenu i vazecu rezoluciju sa pravilom ciljanim na tu clanicu.');
+    throw new Error('Isključenje članice je moguće samo uz usvojenu i važeću rezoluciju sa pravilom ciljanim na tu članicu.');
   }
 }
 
@@ -119,15 +119,15 @@ async function endUnMembership(simulationId, stateId, payload) {
 
   await ensureActiveUnMember(simulationId, stateId, 'Izabrana drzava nije aktivna clanica UN.');
 
-  if (exitMode === 'expulsion') {
-    await ensureExpulsionResolutionExists(simulationId, stateId);
-  }
-
   const timelineRow = await findSimulationTimeline(simulationId);
 
   await run('BEGIN TRANSACTION;');
 
   try {
+    if (exitMode === 'expulsion') {
+      await ensureExpulsionResolutionExists(simulationId, stateId);
+    }
+
     await removeUnMembership(simulationId, stateId, exitMode, timelineRow);
     await run('COMMIT;');
   } catch (error) {
@@ -138,4 +138,10 @@ async function endUnMembership(simulationId, stateId, payload) {
   return findSimulationById(simulationId);
 }
 
-export { MEMBERSHIP_EXIT_MODES, endUnMembership, reconcileUnTerritorialStanding, removeUnMembership };
+export {
+  MEMBERSHIP_EXIT_MODES,
+  endUnMembership,
+  ensureExpulsionResolutionExists,
+  reconcileUnTerritorialStanding,
+  removeUnMembership
+};

@@ -17,7 +17,7 @@ function resolveStackCategoryLabel(stack) {
 }
 
 const armyGroupTypeOptions = [
-  { value: 'holding', label: 'Holding grupa' },
+  { value: 'holding', label: 'Grupa' },
   { value: 'unit', label: 'Jedinica' }
 ];
 

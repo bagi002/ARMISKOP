@@ -70,8 +70,8 @@ function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop, o
           <span className="armyv3-node-title">
             <UnitSymbol spec={symbolSpec} size="md" title={describeSymbol(symbolSpec)} />
             <strong>{resolveArmyGroupDisplayName(group)}</strong>
-            <span className={`state-badge ${isHolding ? 'confederation' : 'member'}`}>{isHolding ? 'Holding' : 'Jedinica'}</span>
-            {group.isDefault ? <span className="state-badge member">Default</span> : null}
+            <span className={`state-badge ${isHolding ? 'confederation' : 'member'}`}>{isHolding ? 'Grupa' : 'Jedinica'}</span>
+            {group.isDefault ? <span className="state-badge member">Glavna rezerva</span> : null}
             {!isHolding && !group.isDefault && Number(group.eliteLevel ?? 1) > 1 ? (
               <span className="state-badge member" title={`Elitnost: ${resolveEliteLabel(group.eliteLevel)}`}>{'★'.repeat(Number(group.eliteLevel))}</span>
             ) : null}
@@ -86,7 +86,7 @@ function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop, o
               <strong>{formatRoundedNumber(group.totalWeaponCount ?? 0)}</strong>
             </span>
             <span>
-              <em>Direktno</em>
+              <em>Bez podređenih</em>
               <strong>{formatRoundedNumber(group.directTotalWeaponCount ?? 0)}</strong>
             </span>
             <span>

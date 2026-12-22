@@ -30,7 +30,8 @@ function boundsOf(points, focused) {
 
 // mapRecord je odgovor GET /map; null kada partija nema mapu ili drzava nema nijednu celiju.
 // `wholeMap` (REQ-SW-954) crta cijelu mapu kada nema drzave ili teritorije (GM, posmatrac): tada su oznaceni
-// samo glavni gradovi. `fog` je sjena magle rata iz istog zapisa; granice i gradovi su igracu vec poznati.
+// samo glavni gradovi. `fog` je sjena magle rata iz istog zapisa (REQ-SW-1353: isto za `wholeMap` i `focused`);
+// granice drzava su poznate, a gradovi van vidokruga u `focused` prikazu ostaju skriveni.
 function buildStateMiniMap(mapRecord, state, { wholeMap = false, focused = false } = {}) {
   const map = mapRecord?.map;
   if (!map || (!state && !wholeMap)) return null;
@@ -56,7 +57,7 @@ function buildStateMiniMap(mapRecord, state, { wholeMap = false, focused = false
       id: city.id, name: city.name, isCapital: Boolean(city.isCapital),
       ...(focused ? { isMine: keys.has(String(city.stateId)), population: Number(city.population) || 0 } : {}), x: cellCenterX(grid, city.cell), y: cellCenterY(grid, city.cell)
     })),
-    fog: wholeMap ? buildFogPath(map, mapRecord.fog) : null,
+    fog: wholeMap || focused ? buildFogPath(map, mapRecord.fog) : null,
     ...(focused ? { water: waterPaths(map) } : {}),
     cellCount: mine.length,
     cellKm2: Number(map.cellKm2) || 0

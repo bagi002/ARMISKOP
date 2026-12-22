@@ -150,3 +150,39 @@
 .ks-un-overview-summary { grid-area: summary; padding: 0 4px 2px 0; }
 .ks-un-overview-summary > * + * { margin-top: 8px; }
 .ks-un-overview .un-attention-item { border-radius: var(--ks-oblina); padding: 7px 8px; }
+
+/* Meni „Još“ na kartici članice (REQ-SW-1350): --ks-los isključivo na --ks-udubljeno zbog kontrasta u obje palete. */
+.ks-un-page .un-member-more > .gs-popover-trigger {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--ks-ivica);
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha));
+  box-shadow: var(--ks-dubina-dugme);
+  color: var(--ks-tekst);
+  font-size: 16px;
+  font-weight: 600;
+}
+.ks-un-page .un-member-more > .gs-popover-trigger:hover,
+.ks-un-page .un-member-more > .gs-popover-trigger[aria-expanded='true'] { border-color: var(--ks-tekst); background: var(--ks-uzdignuto); }
+.ks-un-page .un-member-more .gs-popover { min-width: 18rem; max-width: 22rem; z-index: 20; }
+.ks-un-page .un-member-more-list .un-member-more-item {
+  border-radius: var(--ks-oblina);
+  padding: 8px 10px;
+  background: var(--ks-udubljeno);
+  font-size: 15px;
+}
+.ks-un-page .un-member-more-list .un-member-more-item.is-danger {
+  border: 1px solid var(--ks-los);
+  background: var(--ks-udubljeno);
+  color: var(--ks-los);
+}
+.ks-un-page .un-member-more-list .un-member-more-item.is-danger:hover { background: var(--ks-udubljeno); border-color: var(--ks-tekst); }
+.ks-un-page .un-member-more-list .un-member-more-item.is-disabled {
+  border: 1px dashed var(--ks-ivica);
+  background: var(--ks-udubljeno);
+  color: var(--ks-tih);
+}
+.ks-un-page .un-member-more-copy strong { font-size: 16px; }
+.ks-un-page .un-member-more-copy small { color: var(--ks-tih); font-size: 14px; }
+.ks-un-page .un-member-card-actions .un-confirm-question { font-size: 15px; }

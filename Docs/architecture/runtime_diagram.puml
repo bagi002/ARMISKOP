@@ -789,11 +789,11 @@ UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 200 OK + data
 ApiClient --> UnPage: Azuriran zivi rezultat glasanja i hronologija clanstva
 
-User -> UnPage: Zatvara glasanje rucno ili pokrece prestanak clanstva
+User -> UnPage: Zatvara glasanje rucno ili pokrece prestanak clanstva (istupanje na svojoj drzavi; iskljucenje kroz meni "Jos" uz vazecu rezoluciju, REQ-SW-1350)
 UnPage -> ApiClient: closeSimulationUnMembershipRequest / endSimulationUnMembership(mode)
 ApiClient -> Backend: POST .../membership-requests/{requestId}/close ili DELETE .../un/members/{stateId}
 Backend -> UnService: closeUnMembershipRequestRecord / endUnMembershipRecord
-UnService -> DB: Odluka po tekucem rezultatu ili DELETE clanstva + INSERT dogadjaja (withdrawal/expulsion)
+UnService -> DB: U transakciji za expulsion provjerava ensureExpulsionResolutionExists; odluka ili DELETE clanstva + INSERT dogadjaja (withdrawal/expulsion)
 UnService -> UnPendingVoteRefresh: refreshPendingUnVotes(simulationId)
 UnPendingVoteRefresh -> DB: Ponovna procena otvorenih glasanja po novom sastavu skupstine
 DB --> UnService: Potvrda promene
@@ -2133,7 +2133,9 @@ CitySel253 --> CityPage253 : resolveSelection: new = forma gradnje, latest = pos
 User -> CityPage253 : izbor reda u tabeli (mis ili Enter/razmak) -> detalj desno
 CityPage253 -> EduApi244 : gradnja fabrike/univerziteta (runAction)
 EduApi244 --> CityPage253 : zapis grada; uspeh -> izbor "latest"
-User -> UniWorld254 : meni "Univerziteti" (filteri ?state=&profile=&sort=)
+User -> UniWorld254 : meni "Univerziteti" (filteri ?scope=&state=&profile=&sort=)
+UniWorld254 -> EduDir488 : resolveEducationScope(params, kind, { usesSeats, canUseGmTools }) (REQ-SW-1351)\nbez filtera za igrača -> "mine"; GM ili filter/?scope= u URL-u -> traženi opseg
+note over UniWorld254 : Igrač bez ijednog univerziteta/inženjera vidi poruku i dugme "Prikaži sve" (?scope=all).\nPrekidač ScopeSwitch stoji u ModuleBar/SectionHeader kao u ostalim registrima.
 UniWorld254 -> EduApi244 : GET /simulations/:id/universities
 EduApi244 -> UniWorldSvc254 : getSimulationUniversitiesRecord
 UniWorldSvc254 -> Db244 : simulation_universities + gradovi + drzave + broj aktivnih diplomaca
@@ -7051,6 +7053,29 @@ Panel626 --> Player626 : podaci i radnje prema državi i ovlašćenjima
 Player626 -> Tabs626 : vrati se na Države ili otvori drugi predmet
 Tabs626 --> Player626 : izabrani red i filter registra
 
+newpage Odjeljci dosijea države (#883, REQ-SW-1364)
+actor "Igrač" as Player883
+participant "RelationsDesk\n(useRelationsDeskParams)" as Desk883
+participant "RelationsRegistry" as Registry883
+participant "RelationDossier" as Dossier883
+participant "API ambasade i sunarodnika" as Api883
+Player883 -> Desk883 : ?panel=kin, embassies ili treaties, odnosno ?from=
+Desk883 -> Desk883 : resolveDeskAddress -> filter i odjeljak
+Desk883 -> Registry883 : kartica Države
+opt igrač vodi državu
+  Registry883 -> Api883 : GET national-support (jednom po registru)
+  Api883 --> Registry883 : domaćini, mete, vlade, zahtjevi, gradovi (stateId)
+end
+Registry883 --> Player883 : filtrirani redovi sa podatkom filtera
+Player883 -> Registry883 : izabere državu
+Registry883 -> Dossier883 : isti odjeljak za novu državu
+Player883 -> Dossier883 : gradi ambasadu, osniva vladu, ulaže ili traži
+Dossier883 -> Api883 : POST radnja (uz potvrdu gdje počinje rat)
+Api883 --> Dossier883 : novi zapis ili razlog odbijanja
+Dossier883 -> Desk883 : osvježi Odnose
+Player883 -> Desk883 : promijeni filter ili odjeljak
+Desk883 -> Desk883 : stari parametar zamijeni sa filter i section
+
 newpage Javni odnosi i sporazumi u Svijetu (#688, REQ-SW-1289)
 actor "Igrač, GM ili posmatrač" as Viewer688
 participant "Svijet → Odnosi i sporazumi" as World688
@@ -7125,7 +7150,7 @@ participant "Dosije predmeta" as Detail630
 Player630 -> Home630 : ulaz u partiju
 Home630 -> Data630 : zadaci, mapa i posljednje izdanje
 Data630 --> Home630 : rokovi i poznati podaci
-Home630 -> Home630 : okvir izabrane države u proporcijama panela, vidljiva naselja i hidrogeografija (#707)
+Home630 -> Home630 : fokus izabrane države, vidljiva naselja, hidrogeografija i poluprovidna magla susjeda (#707, #937)
 Home630 --> Player630 : mapa, odluke po roku, naslovna vijest i kraći naslovi
 opt pregled posljednjeg izdanja
   Player630 -> Home630 : Otvori hroniku
@@ -7140,7 +7165,7 @@ opt izgubljena veza ili osvježavanje nije uspjelo
   Home630 --> Player630 : zadržava zadnji prikaz i označava zastarjelo stanje
 end
 
-newpage Pregled i Teritorija izabrane države (#653, #822, REQ-SW-1295, REQ-SW-1338)
+newpage Pregled i Teritorija izabrane države (#653, #822, #937, REQ-SW-1295, REQ-SW-1338, REQ-SW-1353)
 actor "Igrač SP ili MP" as Player653
 participant "Stranica Države" as State653
 participant "Postojeći API" as Api653
@@ -7148,7 +7173,7 @@ participant "Dosije grada ili fabrike" as City653
 Player653 -> State653 : Država → Pregled
 State653 -> Api653 : stanje, finansije, pokazatelji, mapa i odluke
 Api653 --> State653 : zapis izabrane države
-State653 --> Player653 : mapa, pokazatelji i raspoloživi ulazi
+State653 --> Player653 : mapa sa istim pravilom vidljivosti susjeda i magle kao Središte, pokazatelji i ulazi
 Player653 -> State653 : Teritorija → Gradovi ili Fabrike
 State653 -> City653 : grad ili ID fabrike, način plaćanja i adresa registra
 Player653 -> City653 : Nazad na gradove ili fabrike države
@@ -7525,4 +7550,103 @@ Player1347 -> Views1347 : bira republiku, uredi nacrt ili klikne „Kopiraj u Sv
 Views1347 --> Card1347 : prebacuje na karticu „Svima isto“ sa preuzetim nacrtom
 Player1347 -> Card1347 : otvara karticu „Istorija“ bez skrolovanja cijele stranice
 
+newpage Okrugle vrijednosti na Y-osi grafikona statistike (#935, REQ-SW-1352)
+actor "Igrač" as Player1352
+participant "StatisticsLineChart" as Chart1352
+participant "statisticsAxisUi" as Axis1352
+participant "StatisticsChartLegend" as Legend1352
+Player1352 -> Chart1352 : prikaz grafikona serija
+Chart1352 -> Chart1352 : resolveRange(lines, turns) -> rawMin, rawMax
+Chart1352 -> Axis1352 : computeNiceTicks(rawMin, rawMax)
+Axis1352 --> Chart1352 : { min, max, step, ticks } (step = 1/2/5 × 10^k)
+loop za svaki tick
+  Chart1352 -> Axis1352 : formatAxisTick(tick, { step, unit })
+  Axis1352 --> Chart1352 : skraćena srpska oznaka (npr. 2.000, 2,5 mil., 40%)
+end
+Chart1352 -> Legend1352 : formatValue (tačne nezaokružene vrijednosti serija)
+
+newpage Vojna terminologija u rasporedu vojske (#932, REQ-SW-1349)
+actor "Igrač" as Player1349
+participant "ArmyOrgChartNode" as Node1349
+participant "ArmyGroupTargetOptions" as Options1349
+participant "ArmyNodeHeader / ArmyUnitsTable / modali" as Windows1349
+Player1349 -> Node1349 : otvara raspored vojske
+Node1349 --> Player1349 : prikazuje Grupa, Glavna rezerva, Bez podređenih (bez velikih slova)
+Player1349 -> Options1349 : bira ciljnu grupu za prebacivanje naoružanja
+Options1349 --> Player1349 : prikazuje sekcije „Grupe“ i „Jedinice“
+Player1349 -> Windows1349 : otvara detalj, pregled jedinica i modale pretvaranja/prebacivanja
+Windows1349 --> Player1349 : isti vojni nazivi, API/DB ključevi nepromijenjeni
+
+newpage Upravljanje sastavom vojske (#863, REQ-SW-1360, REQ-SW-1361, REQ-SW-1362)
+actor "Igrač" as Player863
+participant "ArmyFormationsView" as View863
+participant "useMapUnits" as Units863
+participant "territorialRegroupPlanner" as Planner863
+participant "POST /groups/batch" as Batch863
+database "SQLite" as Db863
+Player863 -> View863 : otvori vojsku → Raspored
+View863 -> View863 : spisak formacija i karta partije (bez mape rade sastav i naoružanje)
+View863 -> Planner863 : jedinice sa položajem po formacijama istog vida i roda
+Planner863 --> View863 : predloženi prelasci i raspon prije / poslije
+alt Prostorna provjera
+  Player863 -> View863 : skine stavke koje ne želi, Primijeni prijedlog
+else izbor u spisku ili na karti
+  Player863 -> Units863 : klik, Ctrl, Shift ili okvir
+  Units863 --> View863 : isti izbor na oba mjesta
+  Player863 -> View863 : prebaci, nova formacija, popuna, elitnost ili rezervni sastav
+end
+View863 -> Batch863 : { action, moves | groupIds, ... }
+Batch863 -> Db863 : jedna transakcija; greška u jednoj stavci poništava sve
+Batch863 -> Batch863 : automatski nazivi jednom, na kraju
+Batch863 --> View863 : vojska i batch { applied, skipped, removed, formationId }
+View863 -> View863 : poruka o ishodu i tiho osvježavanje karte
+Player863 -> Units863 : Kreni, Garnizon, slanje u grad ili Okupi jedinice
+Units863 --> View863 : nova naređenja na karti i oznaka „na putu“
+
+newpage Promjena sastava sa glavne mape (#863, REQ-SW-1363)
+actor "Igrač" as PlayerMap863
+participant "MapUnitPanel" as Panel863
+participant "MapUnitOrganization" as Organization863
+participant "POST /groups/batch" as MapBatch863
+PlayerMap863 -> Panel863 : izaberi jednu ili više jedinica svoje vojske
+PlayerMap863 -> Organization863 : otvori Promijeni sastav
+Organization863 -> Organization863 : učitaj vojsku, formacije po udaljenosti
+PlayerMap863 -> Organization863 : Prebaci ili Nova formacija od izbora
+Organization863 -> MapBatch863 : move | createFormation
+MapBatch863 --> Organization863 : ishod
+Organization863 -> Panel863 : ponovo učitane jedinice mape i poruka
+
+newpage Učitavanje, greška i prazno stanje stranice mape u Komandnom stolu (#864, REQ-SW-1354)
+actor "Igrač" as Player1354
+participant "SimulationMapPage" as MapPage1354
+participant "StyleScope" as Scope1354
+participant "EntryLoadingStatus" as Loading1354
+participant "ErrorState / GamePanel" as Fallback1354
+Player1354 -> MapPage1354 : otvara /simulations/:id/map
+MapPage1354 -> Scope1354 : desk = useUiModule('map') + usePublishDeskShell(desk)
+alt !record i desk = true
+  Scope1354 -> Loading1354 : ks-pending + data-ui-style="komanda" („Učitavanje mape…“)
+else error
+  Scope1354 -> Fallback1354 : ErrorState unutar StyleScope(active=desk, ks-pending)
+else !record.map
+  Scope1354 -> Fallback1354 : GamePanel (ks-map-empty) unutar StyleScope(active=desk)
+end
+
+newpage Efektivna površina konfederacije na Pregledu, Teritoriji i u UN (#870, REQ-SW-1355)
+actor "Igrač" as Player1355
+participant "StateTerritoryCard / StateTerritoryDesk" as StateUi1355
+participant "simulationEconomyReadRepository" as EconRepo1355
+participant "stateTerritoryModel" as TerrModel1355
+participant "UnMemberCard / UN Skupština" as UnUi1355
+participant "simulationUnSharedRepository / Metrics" as UnRepo1355
+Player1355 -> StateUi1355 : otvara Država → Pregled ili Teritorija
+StateUi1355 -> EconRepo1355 : GET /states/:stateId (findEconomyState)
+EconRepo1355 -> TerrModel1355 : resolveEffectiveTerritoryKm2(state, activeMembers)
+TerrModel1355 --> EconRepo1355 : zbir km² članica (ili sopstveno za običnu državu)
+EconRepo1355 --> StateUi1355 : state.territoryKm2 usklađen sa Središtem i registrom
+Player1355 -> UnUi1355 : otvara UN → Skupština
+UnUi1355 -> UnRepo1355 : getSimulationUnSnapshot / loadUnMemberMetrics
+UnRepo1355 -> TerrModel1355 : effectiveTerritoryKm2Sql(member_state)
+TerrModel1355 --> UnRepo1355 : SQL zbir territories aktivnih članica
+UnRepo1355 --> UnUi1355 : member.territories = 250.200 (umjesto 0)
 @enduml

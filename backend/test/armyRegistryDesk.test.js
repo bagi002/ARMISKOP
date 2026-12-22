@@ -104,7 +104,7 @@ test('povratak iz detalja vraća opseg, pretragu, sortiranje i izabranu vojsku',
 
 test('duboki čvor se čuva kroz široki raspored i naoružanje uz staru adresu i kategoriju', async (t) => {
   const back = '/simulations/7/map?selection=unit-22&camera=2,3,1.4';
-  const view = await open(t, `/simulations/7/armies/1?view=structure&node=22&cat=Artiljerija&from=${encodeURIComponent(back)}`);
+  const view = await open(t, `/simulations/7/armies/1?view=structure&layout=chart&node=22&cat=Artiljerija&from=${encodeURIComponent(back)}`);
   const { container } = view;
   const trail = () => container.querySelector('.ks-army-node-trail');
   assert.match(trail().textContent, /FORMACIJA 10.*FORMACIJA 21.*PREDNJA JEDINICA/);

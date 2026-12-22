@@ -94,7 +94,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ishod akcija stize kao Toast; polja formi, stara dugmad i tabele imaju zajednicki izgled na tokenima
 - **Komandni sto (REQ-SW-1283, REQ-SW-1284, REQ-SW-1285):** novi i jedini stil igre, pravila su u `Docs/stil/komandni-sto.md`. Ekrani prelaze
   jedan po jedan. **Odnosi** na kartici države imaju stalnu traku kartica, registar lijevo i dosije ponude desno.
-  Sunarodnici, Konfederacija, Ambasade i Arhiva imaju zasebne radne prikaze (REQ-SW-1288). U Samostalnoj i običnoj
+  Kartice su Države, Pregovori i Arhiva, a dosije države ima odjeljke Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija.
+  Registar ima filtere „Ima sporazum“, „Ima ambasadu“ i „Naši sunarodnici“, a članice konfederacije otvara dugme u traci
+  Odnosa (REQ-SW-1288, REQ-SW-1364). U Samostalnoj i običnoj
   Mrežnoj igri je glavni meni na svakoj stranici u gornjoj traci: Središte, Mapa, Država, Vojska i Svijet, a druga
   traka nosi odredišta izabranog ulaza (REQ-SW-1292), a desno ime države i povratak. Ispod je najviše jedna traka modula sa karticama i
   sažetkom, pa radni sadržaj počinje oko 150 px od vrha ekrana 1920 × 1080 (REQ-SW-1348). „U kasama“ u gornjoj traci prati svaku izmjenu tokom poteza
@@ -176,6 +178,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,
   a „Formacija, popuna i ljudstvo“ otvara radnje izabranog čvora. Poeni pušaka (ispod 1 po komadu) i male
   karakteristike ostaju sa decimalama, pa puška ne izgleda kao da vrijedi nula poena (REQ-SW-1328).
+- **Formacije vojske** (REQ-SW-1360 do REQ-SW-1363): Vojska → Raspored otvara spisak svih jedinica po brigadama i
+  divizijama, kartu i radnje za izbor. Klik bira, Ctrl dodaje, Shift bira niz, a prevlačenje na formaciju premješta.
+  Izabrane jedinice jednim klikom prelaze u drugu ili novu formaciju, popunjavaju se iz Rezerve, dobijaju elitnost,
+  automatsku popunu i naređenja, ili se okupljaju u gradovima oko sredine izbora. „Prostorna provjera“ predlaže koje
+  jedinice da pređu u bližu formaciju. Dijagram je u prikazu Šema. Na glavnoj mapi isto radi „Promijeni sastav“.
 - **Vojske u varijanti Štab** (REQ-SW-957): spisak „Moje vojske“ / „Sve vojske“ sa filterom Moje/Sve i brojem,
   tabelom kao glavnim panelom i stanjima učitavanja, greške (Pokušaj ponovo) i praznog spiska. Detalj ima putanju
   „Moje vojske › ime“, „Nazad na mapu“ kada se došlo sa mape i „Naruči naoružanje“. Na kartici Raspored je desno
@@ -1997,7 +2004,7 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   - najveci oslobodjeni grad postaje glavni, automatski pocinje novi rat, a evidencija je u `simulation_uprisings`;
   - konfederacija napadnute clanice ne ulazi automatski u rat ustanka; ostaje van, prati stanje i posreduje (REQ-SW-801);
   - API: `GET` i `POST /api/simulations/:simulationId/states/:stateId/uprising` (body `{ targetStateId }`).
-- Zahtjevi stvorenim drzavama (Odnosi -> Sunarodnici -> tab "Zahtjevi", REQ-SW-912..914, Issue #397): maticna
+- Zahtjevi stvorenim drzavama (Odnosi -> stvorena drzava -> Sunarodnici -> "Zahtjevi", REQ-SW-912..914, Issue #397): maticna
   drzava u bilo kom potezu moze od drzave koju je stvorila (vodi je AI) traziti ustanak, ulaganje u vojsku, ulazak
   u svoj rat, objavu rata drugoj drzavi, ponudu saveza ili zahladjenje/popravljanje odnosa sa trecom drzavom. Drzava prihvata ili odbija
   (odnos, zavisnost egzila, cijena, izgledi, zamor od cestih zahtjeva); procjena se vidi prije slanja, odbijanje
@@ -2198,8 +2205,8 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
   Drzava -> Odnosi pokazuje zasto se svaki odnos mijenja u sljedecem potezu (blijedi 5% ka nuli).
 - **Strane ambasade (REQ-SW-655):** Drzava -> Odnosi pokazuje ko sve ima ambasadu u toj drzavi, njen nivo, svakog
   diplomatu po imenu i koliko po potezu dize odnos.
-- **Sunarodnici (REQ-SW-649..650, REQ-SW-657, REQ-SW-708):** Drzava -> Odnosi -> tab **Sunarodnici** (odmah otvoren:
-  pregled nacije, vlade i kasa, pa tabovi Vlada u egzilu / Ustanak / Rast nacije). Pri osnivanju
+- **Sunarodnici (REQ-SW-649..650, REQ-SW-657, REQ-SW-708):** Drzava -> Odnosi -> izaberi drzavu -> odjeljak
+  **Sunarodnici** (pregled nacije, vlade i kasa, pa Vlada u egzilu / Ustanak / Rast nacije; filter „Naši sunarodnici“ REQ-SW-1364). Pri osnivanju
   vlade u egzilu biras drzavu dijaspore (vidis broj tvoje nacije po gradu; ne smije biti tvoja titularna),
   uplatas najmanje 10.000 EUR (jedna vlada u egzilu po drzavi dijaspore, a vise za razlicite drzave; AI drzava po jednu za svaki cilj formiranja drzave, REQ-SW-821 / REQ-SW-950), mozes platiti ustanak gdje tvoja nacija
   prelazi 35% (0,5 EUR po stanovniku, najmanje 20.000) i podizati udio u rodjenima tudjih gradova po 3x cijeni.
@@ -2207,7 +2214,7 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
   kasa Infrastruktura (REQ-SW-820, #269); rashod se vodi kao "Rast nacije u tudjim gradovima".
   Vlada u egzilu dobija porez dijaspore samo iz drzave dijaspore (jurisdikcija, REQ-SW-697), a ustanak je moguc
   samo u njoj.
-- **Kartica Odnosi (REQ-SW-658, REQ-SW-680):** na vrhu su „Gdje stojimo“ (rat, sporazumi, konfederacija,
+- **Postojeci prikaz kartice Odnosi (REQ-SW-658, REQ-SW-680; u razvoju preko /dev/ui):** na vrhu su „Gdje stojimo“ (rat, sporazumi, konfederacija,
   reputacija) i „Ceka tvoj odgovor“. Ispod su tabovi Drzave, Konfederacija, Ambasade, Sunarodnici i Istorija.
   U tabu Drzave klik ili strelice gore/dolje biraju drzavu, a desno su prognoza, radnje, sporazumi i razlozi
   odnosa. Lista ima pretragu, filtere i sortiranje; izbor ostaje u adresi i poslije poteza.
@@ -2423,7 +2430,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.18.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.19.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

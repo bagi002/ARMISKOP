@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { formatEur, formatPercent, formatPopulation } from '../../utils/cityEconomyUi';
 import { isAboveThreshold } from '../../utils/kinSupportUi';
-import { Dossier, Registry, WorkForm } from '../komanda';
 import { DataTable, GameButton } from '../ui';
 import KinControlChoice from './KinControlChoice';
 import KinMovementList from './KinMovementList';
@@ -17,59 +16,19 @@ function buildCityColumns(thresholdPercent) {
 }
 
 // Vlada u egzilu (REQ-SW-649, REQ-SW-657, REQ-SW-706, REQ-SW-708): postojeci pokreti, pa osnivanje u tri koraka.
-function KinMovementSection({ simulationId, record, form, busy, onFound, onFund, desk = false }) {
+function KinMovementSection({ simulationId, record, form, busy, onFound, onFund }) {
   const allHosts = record.hosts ?? [];
   // Jedna vlada u egzilu po drzavi dijaspore (Issue #272): drzava koja vec ima tvoju vladu se ne bira.
   const hosts = allHosts.filter((entry) => !entry.movementName);
   const [amount, setAmount] = useState(String(record.minFund));
-  const [mode, setMode] = useState('support');
   const [hostId, setHostId] = useState(null);
   useEffect(() => {
-    if (hostId != null && (desk ? allHosts : hosts).some((entry) => entry.stateId === hostId)) return;
+    if (hostId != null && hosts.some((entry) => entry.stateId === hostId)) return;
     setHostId(hosts[0]?.stateId ?? null);
-  }, [allHosts, desk, hosts, hostId]);
-  const host = (desk ? allHosts : hosts).find((entry) => entry.stateId === hostId) ?? null;
+  }, [hosts, hostId]);
+  const host = hosts.find((entry) => entry.stateId === hostId) ?? null;
   const value = Number(amount);
   const validAmount = value >= record.minFund && value <= record.budgets.foreign;
-
-  if (desk) {
-    const columns = [
-      { key: 'name', label: 'Država dijaspore', rowHeader: true },
-      { key: 'kinPopulation', label: 'Sunarodnika', numeric: true, render: (entry) => formatPopulation(entry.kinPopulation) },
-      { key: 'movementName', label: 'Vlada', render: (entry) => entry.movementName ?? 'Slobodno' }
-    ];
-    return (
-      <div className="ks-relations-layout">
-        <div className="ks-mode" role="group" aria-label="Rad s vladama u egzilu">
-          <GameButton aria-pressed={mode === 'support'} onClick={() => setMode('support')}>Finansiranje vlada</GameButton>
-          <GameButton aria-pressed={mode === 'found'} onClick={() => setMode('found')}>Osnivanje</GameButton>
-        </div>
-        {mode === 'support' ? <KinMovementList {...{ simulationId, record, busy, onFund }} desk /> : (
-          <div className="ks-split">
-            <Registry title="Države dijaspore" columns={columns} rows={allHosts} rowKey="stateId" selectedKey={hostId}
-              onSelect={(entry) => setHostId(entry.stateId)} isEmpty={!allHosts.length} />
-            <Dossier title="Osnivanje vlade u egzilu" subtitle={host?.name} color={host?.color}>
-              <div className="ks-kin-detail">
-                <p>Jurisdikcija obuhvata samo izabranu državu dijaspore. Svaka država dijaspore može imati jednu tvoju vladu.</p>
-                {host ? <DataTable label="Gradovi dijaspore" columns={buildCityColumns(record.majorityPercent)} rows={host.cities} /> : null}
-                <WorkForm submitLabel="Osnuj vladu u egzilu" busy={busy} readOnly={record.foundBlocker}
-                  submitError={!host || host.movementName ? 'Izaberi državu bez postojeće vlade.' : !form.name.trim() ? 'Unesi naziv vlade.' : !validAmount ? 'Uplata je izvan dostupnog raspona.' : null}
-                  onSubmit={() => onFound(value, host.stateId)}>
-                  <label className="kin-field"><span>Naziv</span>
-                    <input type="text" maxLength={80} value={form.name} onChange={(event) => form.setName(event.target.value)} />
-                  </label>
-                  <label className="kin-field"><span>Početna uplata · najmanje {formatEur(record.minFund)}</span>
-                    <input type="number" min={record.minFund} step="1000" value={amount} onChange={(event) => setAmount(event.target.value)} />
-                  </label>
-                  <KinControlChoice value={form.control} onChange={form.setControl} disabled={busy} canSwitch={record.sponsorHasPlayer} />
-                </WorkForm>
-              </div>
-            </Dossier>
-          </div>
-        )}
-      </div>
-    );
-  }
 
   return (
     <div className="kin-section">
