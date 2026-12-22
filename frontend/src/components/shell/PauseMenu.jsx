@@ -51,7 +51,8 @@ function PauseMenu({ onResume, pageContext, opener, onStartTutorial }) {
   const [feedbackDraft, setFeedbackDraft] = useState(EMPTY_FEEDBACK);
   const uiStyle = useUiStyle();
   const desk = uiStyle === 'komanda';
-  const { usesReadyTurn } = useMultiplayer();
+  const { usesReadyTurn, autoSeat } = useMultiplayer();
+  const isNetworkGame = usesReadyTurn && !autoSeat;
   const panelRef = usePauseFocus(opener);
   const startTutorial = useCallback(() => {
     onResume();
@@ -65,12 +66,12 @@ function PauseMenu({ onResume, pageContext, opener, onStartTutorial }) {
   return (
     <div className="gs-pause" data-ui-style={uiStyle ?? undefined} role="dialog" aria-modal="true" aria-label="Pauza">
       <div ref={panelRef} className={`gs-pause-panel${screen === 'support' ? ' is-support' : ''}`}>
-        {!desk && !usesReadyTurn ? <span className="ui-eyebrow">Partija je zaustavljena</span> : null}
+        {!desk && !isNetworkGame ? <span className="ui-eyebrow">Partija je zaustavljena</span> : null}
         {screen === 'main' ? (
           <>
             <header className="ks-pause-heading">
               <h2 className="gs-pause-title">Pauza</h2>
-              {usesReadyTurn ? <p>Mrežna partija ostaje aktivna dok je meni otvoren.</p> : null}
+              {isNetworkGame ? <p>Mrežna partija ostaje aktivna dok je meni otvoren.</p> : null}
             </header>
             <PauseMain
               onResume={onResume}

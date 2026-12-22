@@ -8,7 +8,7 @@ const principleLabels = {
 };
 
 function formatSigned(value) {
-  if (!value) return '0 km2';
+  if (!value) return '0 km²';
   return `${value > 0 ? '+' : '-'}${formatTerritory(Math.abs(value))}`;
 }
 
@@ -19,7 +19,7 @@ function buildBalanceColumns(nameOf) {
     { key: 'allies', label: 'Saveznicima', render: (entry) => formatSigned(entry.allies) },
     { key: 'zones', label: 'Zone', render: (entry) => formatSigned(entry.zones) },
     { key: 'transfers', label: 'Odredbe', render: (entry) => formatSigned(entry.transfers) },
-    { key: 'net', label: 'Neto km2', render: (entry) => <strong>{formatSigned(entry.net)}</strong> },
+    { key: 'net', label: 'Neto km²', render: (entry) => <strong>{formatSigned(entry.net)}</strong> },
     { key: 'recognized', label: 'Priznato', render: (entry) => (entry.recognized ? formatTerritory(entry.recognized) : '-') }
   ];
 }
@@ -97,7 +97,7 @@ function PeaceConsequencePreview({
       <TerritoryBalanceTable balance={territoryBalance} nameOf={nameOf} />
       <p className="ui-muted">
         Redoslijed je isti kao na serveru: bitke se zatvaraju na liniji fronta, teritorija se vraća saveznicima, zone se
-        razgraničavaju, pa se izvršavaju odredbe. Priznato je okupirana zemlja koja postaje zvanična bez promjene km2.
+        razgraničavaju, pa se izvršavaju odredbe. Priznato je okupirana zemlja koja postaje zvanična bez promjene km².
         Odredba o poništavanju svih promjena rata nije uključena u procjenu.
       </p>
     </section>

@@ -35,7 +35,7 @@ function citiesText(cities) {
 }
 
 function areaText(km2) {
-  return km2 > 0 ? `${formatNumber(km2)} km2 teritorije` : 'teritoriju';
+  return km2 > 0 ? `${formatNumber(km2)} km² teritorije` : 'teritoriju';
 }
 
 const TERRITORY_LINES = {
@@ -89,8 +89,8 @@ function peaceSummary(p) {
   const returned = areaOf(true);
   if (p.principle === 'uti_possidetis') parts.push('okupirano ostaje kod okupatora');
   else if (p.principle === 'status_quo_ante') parts.push('granice se vracaju na predratne');
-  if (moved > 0) parts.push(`${formatNumber(moved)} km2 menja vlasnika`);
-  if (returned > 0) parts.push(`${formatNumber(returned)} km2 se vraca`);
+  if (moved > 0) parts.push(`${formatNumber(moved)} km² menja vlasnika`);
+  if (returned > 0) parts.push(`${formatNumber(returned)} km² se vraca`);
   if ((p.obligations ?? []).length) parts.push(countNoun(p.obligations.length, 'obaveza', 'obaveze', 'obaveza'));
   return parts.length ? ` Glavno: ${parts.join('; ')}.` : '';
 }

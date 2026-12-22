@@ -15226,4 +15226,17 @@ class simulationUnTerritoryRepos1355 <<repository>> {
 simulationEconomyReadRepository1355 ..> stateTerritoryModel1355
 simulationUnTerritoryRepos1355 ..> stateTerritoryModel1355
 simulationModel ..> stateTerritoryModel1355
+
+' REQ-SW-1356: sitne ispravke prikaza (#876)
+class UiPolishFixes1356 <<styles>> {
+  +PauseMenu: isNetworkGame = usesReadyTurn && !autoSeat
+  +ks-controls: disabled variant-primary na --ks-udubljeno / --ks-tih bez ::before i bez tranzicije boje
+  +ks-registry: tfoot padding 4px 7px (0px pomak reda Ukupno)
+  +StateKnowledgeDeskBlock: HTML .ks-people-kpin unutar .ks-people-ktrack-wrap
+  +StatePeopleCitiesTable: div.ks-people-city-cell unutar td
+  +base.css: button/input/optgroup/select/textarea font-family inherit
+  +km² svuda u korisničkom tekstu (bez promjene ključeva polja)
+}
+PauseMenu572 ..> UiPolishFixes1356
+EndTurnButton580 ..> UiPolishFixes1356
 @enduml

@@ -39,7 +39,7 @@ function resolveTone(percent) {
 
 // Skala prema svetskom proseku: zona odliva (< 50%), oko proseka i zona najvece privlacnosti (do 300%).
 function KnowledgeScale({ percent }) {
-  const pinX = percent === null ? null : scaleX(percent);
+  const pinX = percent === null ? null : Math.min(96, Math.max(4, scaleX(percent)));
   return (
     <div className="knowledge-scale" aria-hidden="true">
       <svg className="knowledge-scale-svg" viewBox="0 0 100 10" preserveAspectRatio="none">

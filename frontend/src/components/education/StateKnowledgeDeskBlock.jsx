@@ -40,11 +40,15 @@ function StateKnowledgeDeskBlock({ knowledge }) {
         </span>
       </div>
       <div className="ks-people-kscale" aria-hidden="true">
-        <svg viewBox="0 0 100 10" preserveAspectRatio="none">
-          <rect className="ks-people-ktrack" width="100" height="8" y="1" />
-          <rect className="ks-people-kdrain" width={scaleX(50)} height="8" y="1" />
-          {pinX !== null ? <circle className="ks-people-kpin" cx={pinX} cy="5" r="3.6" /> : null}
-        </svg>
+        <div className="ks-people-ktrack-wrap">
+          <svg viewBox="0 0 100 10" preserveAspectRatio="none">
+            <rect className="ks-people-ktrack" width="100" height="8" y="1" />
+            <rect className="ks-people-kdrain" width={scaleX(50)} height="8" y="1" />
+          </svg>
+          {pinX !== null ? (
+            <span className="ks-people-kpin" style={{ left: `clamp(5px, ${pinX}%, calc(100% - 5px))` }} />
+          ) : null}
+        </div>
         <div className="ks-people-kticks">
           <span>0</span><span>prag 50%</span><span>prosjek 100%</span><span>{SCALE_MAX}%+</span>
         </div>

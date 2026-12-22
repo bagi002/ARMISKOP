@@ -45,7 +45,7 @@ function StateFieldset({ index, stateDraft, onChange, onDelete, canDelete }) {
 
         {!isConfederation ? (
           <label>
-            Teritorija (km^2)
+            Teritorija (km²)
             <input
               type="number"
               min="0"

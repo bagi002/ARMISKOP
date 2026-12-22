@@ -42,18 +42,18 @@ function ConfederationGeneratedMembersEditor({
       {hasTerritoryTarget ? (
         <div className="territory-split-preview">
           <span>
-            Raspoređeno: <strong>{territoryTotal.toLocaleString('sr-RS')} km^2</strong>
+            Raspoređeno: <strong>{territoryTotal.toLocaleString('sr-RS')} km²</strong>
           </span>
           <span>
-            Cilj: <strong>{Number(territoryTarget).toLocaleString('sr-RS')} km^2</strong>
+            Cilj: <strong>{Number(territoryTarget).toLocaleString('sr-RS')} km²</strong>
           </span>
           <span className={territoryDifference === 0 ? 'territory-balanced' : 'territory-unbalanced'}>
-            Razlika: <strong>{territoryDifference.toLocaleString('sr-RS')} km^2</strong>
+            Razlika: <strong>{territoryDifference.toLocaleString('sr-RS')} km²</strong>
           </span>
         </div>
       ) : (
         <p className="ui-muted">
-          Ukupna teritorija članica: <strong>{territoryTotal.toLocaleString('sr-RS')} km^2</strong>
+          Ukupna teritorija članica: <strong>{territoryTotal.toLocaleString('sr-RS')} km²</strong>
         </p>
       )}
 
@@ -82,7 +82,7 @@ function ConfederationGeneratedMembersEditor({
           </label>
 
           <label>
-            Teritorija članice (km^2)
+            Teritorija članice (km²)
             <input
               type="number"
               min="0"

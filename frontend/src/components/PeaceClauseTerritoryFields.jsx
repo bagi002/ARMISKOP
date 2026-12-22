@@ -55,7 +55,7 @@ function TerritoryFields({ draft, update, participants, sides, confederationMemb
         {actor('from', 'Davalac teritorije', 'Članica koja daje teritoriju')}
         {actor('to', 'Primalac teritorije', 'Članica koja prima teritoriju')}
         {draft.selectionMode !== 'cells' ? (
-          <NumberField label="Količina" suffix="km2" min="1" value={draft.amountKm2} onChange={(value) => update('amountKm2', value)} isBusy={isBusy} />
+          <NumberField label="Količina" suffix="km²" min="1" value={draft.amountKm2} onChange={(value) => update('amountKm2', value)} isBusy={isBusy} />
         ) : null}
       </div>
       {territoryMap?.map.status === 'ready' ? (

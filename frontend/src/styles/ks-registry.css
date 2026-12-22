@@ -49,6 +49,8 @@
 [data-ui-style='komanda'] .ui-table thead th { padding: 6px 7px; border-bottom: 1px solid var(--ks-crna); background: var(--ks-plocha); color: var(--ks-tih); font: 15px/1.3 var(--ui-font-body); }
 [data-ui-style='komanda'] .ui-table tbody { background: var(--ks-udubljeno); box-shadow: 0 0 0 1px var(--ks-crna), 0 1px 0 1px var(--ks-sjaj-ivice); }
 [data-ui-style='komanda'] .ui-table tbody :is(td, th) { height: 34px; padding: 3px 7px; border-bottom: 1px solid var(--ks-linija); font-family: var(--ui-font-body); line-height: 1.2; }
+[data-ui-style='komanda'] .ui-table tfoot { background: var(--ks-udubljeno); box-shadow: 0 0 0 1px var(--ks-crna), 0 1px 0 1px var(--ks-sjaj-ivice); }
+[data-ui-style='komanda'] .ui-table tfoot :is(td, th) { height: 34px; padding: 4px 7px; border-top: 1px solid var(--ks-ivica); font-family: var(--ui-font-body); line-height: 1.2; }
 [data-ui-style='komanda'] .ui-table tbody tr { position: relative; background: none; }
 [data-ui-style='komanda'] .ui-table tbody tr:nth-child(even) { background: var(--ks-red-paran); }
 [data-ui-style='komanda'] .ui-table tbody tr:hover { background: var(--ks-plocha); }
