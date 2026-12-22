@@ -1,9 +1,7 @@
 /* Hronika (#645): komande ostaju na stolu, novine i lista imaju vlastito pomjeranje. */
 .gs-content:has(> .ks-chronicle-screen) { min-height: 0; }
 .ks-chronicle-screen, .ks-chronicle-page { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 8px; }
-.ks-chronicle-screen { padding: 10px 14px 14px; }
-.ks-chronicle-heading { padding: 7px 12px; }
-.ks-chronicle-heading h1 { margin: 0; font: 700 34px/1.1 var(--ks-naslovi); }
+.ks-chronicle-screen { padding: 10px var(--ks-rub) var(--ks-rub); }
 .ks-chronicle-page .chronicle-archive-layout {
   flex: 1;
   grid-template: minmax(0, 1fr) / minmax(15rem, 0.26fr) minmax(0, 0.74fr);
@@ -20,7 +18,7 @@
   min-height: 0;
 }
 .ks-chronicle-register-head { display: flex; align-items: start; justify-content: space-between; gap: 6px; padding: 0 2px; }
-.ks-chronicle-register-head h2 { margin: 0; font: 700 25px/1.15 var(--ks-naslovi); }
+.ks-chronicle-register-head h2 { margin: 0; font: 700 27px/1.15 var(--ks-naslovi); }
 .ks-chronicle-register-head p, .ks-chronicle-filters-active { margin: 3px 0 0; color: var(--ks-tih); font-size: 0.85rem; }
 .ks-chronicle-archive .chronicle-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .ks-chronicle-archive .chronicle-filters input { grid-column: 1 / -1; }
@@ -62,7 +60,7 @@
 .ks-chronicle-results .ks-chronicle-current { font: 700 0.76rem var(--ui-font-body); color: var(--ks-akcija-jaca); }
 
 .ks-chronicle-reader .chronicle-reader-bar { padding: 0; }
-.ks-chronicle-reader .chronicle-reader-title { font: 700 23px/1.1 var(--ks-naslovi); }
+.ks-chronicle-reader .chronicle-reader-title { font: 700 25px/1.1 var(--ks-naslovi); }
 .ks-chronicle-reader .chronicle-reader-actions { gap: 4px; }
 .ks-chronicle-reader .chronicle-outside-filter { margin: 0; padding: 5px 8px; }
 .ks-chronicle-reader .chronicle-outside-filter p { flex: 1 1 18rem; }
@@ -70,14 +68,3 @@
 .ks-chronicle-paper-scroll .paper { min-height: 100%; margin: 0 auto; max-width: 79rem; }
 .ks-chronicle-paper-scroll .paper :is(img, video, svg) { max-width: 100%; height: auto; }
 .ks-chronicle-paper-scroll .paper figure { margin-inline: 0; }
-
-@container ks-screen (max-width: 740px) {
-  .ks-chronicle-page .chronicle-archive-layout { grid-template: minmax(11rem, 0.4fr) minmax(0, 0.6fr) / minmax(0, 1fr); }
-}
-@media (max-height: 570px) {
-  .ks-chronicle-screen { padding: 6px; gap: 5px; }
-  .ks-chronicle-heading { padding-block: 3px; }
-  .ks-chronicle-heading h1 { font-size: 26px; }
-  .ks-chronicle-reader .chronicle-reader-title { font-size: 19px; }
-  .ks-chronicle-paper-scroll .paper { padding: 8px 12px; }
-}

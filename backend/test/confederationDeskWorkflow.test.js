@@ -85,7 +85,7 @@ test('finansije čuvaju nacrt kroz kartice i šalju samo izmijenjeni doprinos, u
     input.value = '0';
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  const nav = view.container.querySelector('.ks-economy-nav');
+  const nav = view.container.querySelector('.ks-bar.is-inner');
   await click(findButton(nav, 'Pravila republika'));
   await click(findButton(nav, 'Doprinosi'));
   assert.equal(input.value, '0');

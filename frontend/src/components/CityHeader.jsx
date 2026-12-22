@@ -42,7 +42,7 @@ function CityRenameForm({ name, isRenaming, onRename, onCancel }) {
 
 // Dosije grada (REQ-SW-214, REQ-SW-587): traka u boji drzave, identitet, akcije i pokazatelji kao StatTile.
 // confederation (REQ-SW-481): konfederacija drzave grada; uz drzavu se prikazuje i link ka njoj.
-function CityHeader({ simulationId, simulationName, city, confederation = null, budget, isRenaming, onRename, isSettingCapital, onSetCapital, desk = false }) {
+function CityHeader({ simulationId, simulationName, city, confederation = null, budget, isRenaming, onRename, isSettingCapital, onSetCapital, desk = false, tabs = null }) {
   const [isEditing, setIsEditing] = useState(false);
   const canBecomeCapital = !city.isCapital && !city.isOccupied;
   const stateColor = resolveStateColor({ color: city.stateColor });
@@ -89,8 +89,8 @@ function CityHeader({ simulationId, simulationName, city, confederation = null, 
       {backLink && !fromCities ? <Link to={backLink.to}>{backLink.label}</Link> : null}
       {stateBack ? <Link to={stateBack.to}>{stateBack.label}</Link>
         : peoplePath ? <Link to={peoplePath}>Nazad na Narod</Link> : null}
-      <Link to={stateCitiesPath}>Država</Link>
-      {confederationPath ? <Link to={confederationPath}>Konfederacija</Link> : null}
+      {desk ? null : <Link to={stateCitiesPath}>Država</Link>}
+      {confederationPath && !desk ? <Link to={confederationPath}>Konfederacija</Link> : null}
       <Link to={fromCities ? backLink.to : citiesPath(simulationId)}>Gradovi</Link>
       <Link to={resolveMapReturnPath(searchParams, simulationId) ?? `/simulations/${simulationId}/map`}>Mapa</Link>
     </>
@@ -114,7 +114,7 @@ function CityHeader({ simulationId, simulationName, city, confederation = null, 
   if (desk) {
     return <CityDeskHeader name={city.name} color={stateColor} budget={tiles[0]}
       unemployment={tiles.find(({ key }) => key === 'unemployment')} badges={badges} relation={relation}
-      links={links} actions={actions} nameEditor={nameEditor} />;
+      links={links} actions={actions} nameEditor={nameEditor} tabs={tabs} />;
   }
 
   return (

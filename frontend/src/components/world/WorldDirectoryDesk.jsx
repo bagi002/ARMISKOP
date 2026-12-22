@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { restoreRegistryRow } from '../../utils/restoreRegistryRow';
+import { ModuleBar } from '../komanda';
 import { Chip, GameButton } from '../ui';
 
 function WorldDirectoryPreview({ title, subtitle, access, facts = [], children }) {
@@ -30,13 +31,7 @@ function WorldDirectoryDesk({ title, scope, actions, toolbar, list, detail, rest
   }, [restoreKey]);
   return (
     <div className={`ks-world-directory${className ? ` ${className}` : ''}`} data-tour={tour}>
-      <header className="ks-plate ks-world-directory-head">
-        <div>
-          <h1>{title}</h1>
-          {scope ? <p>{scope}</p> : null}
-        </div>
-        {actions ? <div className="ks-world-directory-actions">{actions}</div> : null}
-      </header>
+      <ModuleBar title={title} note={scope}>{actions}</ModuleBar>
       <div className="ks-world-directory-work">
         <section className="ks-plate ks-world-directory-register" aria-label={`Registar · ${title}`}>
           {toolbar}

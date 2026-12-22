@@ -9,7 +9,7 @@
 .ks-hq :is(.hq-head, .hq-panel-head) { min-width: 0; }
 .ks-hq :is(.hq-panel-head .ui-title, .ks-hq-panel-head h2) {
   color: var(--ks-tekst);
-  font: 700 26px/1.08 var(--ks-naslovi);
+  font: 700 28px/1.08 var(--ks-naslovi);
   text-transform: none;
   letter-spacing: normal;
 }
@@ -17,7 +17,7 @@
 .ks-hq .hq-head .ui-title {
   margin: 0;
   color: var(--ks-tekst);
-  font: 700 clamp(24px, 3vw, 36px)/1.05 var(--ks-naslovi);
+  font: 700 clamp(26px, 3vw, 39px)/1.05 var(--ks-naslovi);
   overflow-wrap: anywhere;
 }
 .ks-hq .hq-other-states { max-height: 52px; overflow: auto; }
@@ -27,7 +27,7 @@
   background: var(--ks-udubljeno);
   box-shadow: var(--ks-dubina-udubljeno);
 }
-.ks-hq .hq-settlement strong { font: 700 23px/1.1 var(--ks-naslovi); }
+.ks-hq .hq-settlement strong { font: 700 25px/1.1 var(--ks-naslovi); }
 .ks-hq-map {
   grid-area: map;
   display: grid;
@@ -80,14 +80,14 @@
 }
 .ks-hq-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 4px; }
 .ks-hq-panel-head :is(h2, p) { margin: 0; }
-.ks-hq-panel-head p { font-size: 14px; color: var(--ks-tih); }
+.ks-hq-panel-head p { font-size: 15px; color: var(--ks-tih); }
 .ks-hq-stale {
   margin: 0;
   padding: 6px 9px;
   color: var(--ks-paznja);
   background: var(--ks-udubljeno);
   border-left: 3px solid var(--ks-paznja);
-  font-size: 14px;
+  font-size: 15px;
 }
 .ks-hq-lead {
   display: grid;
@@ -105,10 +105,10 @@
 .ks-hq-status.is-urgent { color: var(--ks-paznja); }
 .ks-hq-lead h3 {
   margin: 0;
-  font: 700 26px/1.05 var(--ks-naslovi);
+  font: 700 28px/1.05 var(--ks-naslovi);
   overflow-wrap: anywhere;
 }
-.ks-hq-lead p { margin: 0; color: var(--ks-tih); font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+.ks-hq-lead p { margin: 0; color: var(--ks-tih); font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
 .ks-hq-lead .ks-hq-consequence { color: var(--ks-tekst); }
 .ks-hq-lead .ui-button { justify-self: start; }
 .ks-hq-queue-scroll {
@@ -140,9 +140,9 @@
 .ks-hq-queue :focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: -2px; }
 .ks-hq-group { grid-template-columns: 1fr auto; }
 .ks-hq-row strong, .ks-hq-row-meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ks-hq-row-meta { color: var(--ks-tih); font-size: 14px; }
-.ks-hq-arrow { font-size: 24px; color: var(--ks-tih); }
-.ks-hq-registers { position: relative; font-size: 15px; color: var(--ks-tih); }
+.ks-hq-row-meta { color: var(--ks-tih); font-size: 15px; }
+.ks-hq-arrow { font-size: 26px; color: var(--ks-tih); }
+.ks-hq-registers { position: relative; font-size: 16px; color: var(--ks-tih); }
 .ks-hq-registers summary { cursor: pointer; padding: 4px; }
 .ks-hq-registers ul {
   position: absolute;
@@ -181,19 +181,4 @@
   border-radius: var(--ks-oblina);
   background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha));
   box-shadow: var(--ks-dubina-plocha);
-}
-@media (min-width: 741px) and (max-height: 690px) {
-  .ks-hq { grid-template-rows: minmax(0, 1fr) 116px; gap: 8px; padding-block: 8px; }
-  .ks-hq-queue { gap: 4px; padding: 7px 8px 5px; overflow: auto; scrollbar-width: thin; }
-  .ks-hq-queue-scroll { flex: none; overflow: visible; }
-  .ks-hq-stale { padding-block: 3px; }
-  .ks-hq-lead { gap: 4px; padding: 6px 8px; }
-  .ks-hq-lead h3 { font-size: 22px; }
-  .ks-hq-lead .ui-button { min-height: 36px; }
-}
-@media (max-width: 740px), (max-height: 475px) {
-  .ks-hq { display: block; overflow: auto; }
-  .ks-hq > * + * { margin-top: 12px; }
-  .ks-hq-map { height: 360px; }
-  .ks-hq-queue-scroll { max-height: 54vh; }
 }

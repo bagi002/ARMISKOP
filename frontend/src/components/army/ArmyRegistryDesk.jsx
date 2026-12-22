@@ -6,6 +6,7 @@ import { describeArmyRegisterStatus, resolveArmyRegisterSort, searchArmyRows } f
 import { formatRoundedNumber } from '../../utils/displayNumber';
 import { nextSortState } from '../../utils/uiKit';
 import SimulationArmiesTable from '../SimulationArmiesTable';
+import { ModuleBar } from '../komanda';
 import { GameButton, ScopeSwitch } from '../ui';
 
 function RegisterSelection({ army, allowed, onOpen }) {
@@ -53,16 +54,10 @@ function ArmyRegistryDesk({ simulation, armies, visibleArmies, summary, mineOnly
 
   return (
     <div className="ks-army-registry-page" data-tour="page-armies">
-      <header className="ks-plate ks-army-registry-head">
-        <div>
-          <h1>{title}</h1>
-          <p>{summary.count} vojski · {formatRoundedNumber(summary.points)} BP · {formatRoundedNumber(summary.soldiers)} aktivnih · {formatRoundedNumber(summary.reserve)} u rezervi</p>
-        </div>
-        <div className="ks-army-registry-actions">
-          {usesSeats ? <ScopeSwitch label="Opseg vojski" mineOnly={mineOnly} onChange={setMineFilter} mineCount={mine.badge} allCount={all.badge} mineLabel={mine.label} allLabel={all.label} /> : null}
-          {createAction}
-        </div>
-      </header>
+      <ModuleBar title={title} note={`${summary.count} vojski · ${formatRoundedNumber(summary.points)} BP · ${formatRoundedNumber(summary.soldiers)} aktivnih · ${formatRoundedNumber(summary.reserve)} u rezervi`}>
+        {usesSeats ? <ScopeSwitch label="Opseg vojski" mineOnly={mineOnly} onChange={setMineFilter} mineCount={mine.badge} allCount={all.badge} mineLabel={mine.label} allLabel={all.label} /> : null}
+        {createAction}
+      </ModuleBar>
       <div className="ks-army-registry-work">
         <section className="ks-plate ks-army-register" ref={registry} aria-label="Registar vojski">
           <label className="ks-army-register-search">Pronađi vojsku

@@ -15,7 +15,9 @@ function SettlementMetric({ label, value, tone, signed, operator }) {
   );
 }
 
-function StateSettlementHeading({ settlement, simulation, stale, error, isLoading, onRetry }) {
+// Jednačina sljedećeg obračuna u jednom redu, u traci Ekonomije (REQ-SW-1296, REQ-SW-1348). Ostaje na svim karticama
+// sekcije, pa se posljedica raspodjele i dugova vidi bez povratka na Obračun.
+function StateSettlementStrip({ settlement, simulation, stale, error, isLoading, onRetry }) {
   const headingId = useId();
   const { budget, inflow, outflow, after, balance } = settlement;
   const shortage = after < 0;
@@ -26,18 +28,17 @@ function StateSettlementHeading({ settlement, simulation, stale, error, isLoadin
   const status = after === null ? (isLoading ? 'Učitavanje procjene…' : 'Nedostupan podatak')
     : stale ? (error ? 'Prethodna procjena · osvježavanje nije uspjelo' : 'Prethodna procjena · osvježavanje…')
     : 'Procjena';
+  const period = resolveSettlementPeriod(simulation?.currentYear, simulation?.currentMonth, simulation?.turnNumber);
 
   return (
-    <section className="ks-plate ks-economy-heading" aria-labelledby={headingId}>
-      <div className="ks-economy-meta">
-        <strong>Sljedeći obračun</strong>
-        <span>{resolveSettlementPeriod(simulation?.currentYear, simulation?.currentMonth, simulation?.turnNumber)}</span>
-        <span className="ks-economy-estimate" role="status">{status}</span>
-      </div>
+    <section className="ks-economy-strip" aria-labelledby={headingId}>
       <div className="ks-economy-finding">
+        <p title={`Sljedeći obračun · ${period} · ${status}`}>
+          Sljedeći obračun · {period} · <span role="status">{status}</span>
+        </p>
         <h3 id={headingId} className={tone ? `ks-tone-${tone}` : undefined}>{issue}</h3>
-        {error ? <GameButton size="small" busy={isLoading} onClick={onRetry}>Osvježi procjenu</GameButton> : null}
       </div>
+      {error ? <GameButton size="small" busy={isLoading} onClick={onRetry}>Osvježi procjenu</GameButton> : null}
       <dl className="ks-economy-equation" aria-label="Računica obračuna">
         <SettlementMetric label="Riznica" value={budget} operator="+" />
         <SettlementMetric label="Očekivani prilivi" value={inflow} operator="−" />
@@ -69,4 +70,4 @@ function StateConfirmedSettlement({ record, onOpenLedger, showExpenseDetails = f
   );
 }
 
-export { StateConfirmedSettlement, StateSettlementHeading };
+export { StateConfirmedSettlement, StateSettlementStrip };

@@ -56,12 +56,14 @@ function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionE
     }
   }
 
+  const navigation = <GameTabs tabs={tabs} groupId={groupId} activeKey={tab} onChange={actions.setActiveTab} label="Prikaz bitke" />;
+
   return (
     <div className={desk ? 'war-command-page br-page ks-war-command ks-battle-work' : 'war-command-page br-page'}>
       <BattleRoomHeader desk={desk} simulation={simulation} war={war} battle={battle} colors={colors} tiles={buildBattleTiles(battle, rounds)}
-        canRename={canAct('attacker') || canAct('defender')} isBusy={isSaving} onRename={actions.renameBattle} />
+        canRename={canAct('attacker') || canAct('defender')} isBusy={isSaving} onRename={actions.renameBattle} tabs={desk ? navigation : null} />
       {actionError ? <p role="alert" className="so-note is-error">{actionError}</p> : null}
-      <GameTabs tabs={tabs} groupId={groupId} activeKey={tab} onChange={actions.setActiveTab} label="Prikaz bitke" />
+      {desk ? null : navigation}
 
       <GameTabPanels tabs={tabs} groupId={groupId} activeKey={tab} className={desk ? 'ks-battle-content' : undefined}>
         {tab === 'overview' ? (

@@ -6003,6 +6003,7 @@ class GameShell572 <<React>> {
 class GameHud572 <<React>> {
   +partija, drzava, potez i datum, budzet, depese, pauza, kontrola poteza (REQ-SW-953)
   +do 1240 px dva reda bez skrivanja podataka; --gs-hud-height i scroll-padding na korijenu (REQ-SW-1189)
+  +useHudHeight : izmjerena visina obje trake (REQ-SW-1348)
 }
 class TurnControl572 <<React>> {
   +GM: useNextTurnApproval + BattleRoundApprovalModal (red odluka u DispatchTray575)
@@ -14514,6 +14515,7 @@ class "DeskDestinations" as DeskBar629 <<component>> {
   +entry
   +destinations
   +note
+  +contextRef : mjesto za DeskContext (REQ-SW-1348)
 }
 class "ScopeSwitch" as ScopeSwitch629 <<component>> {
   +mineOnly
@@ -14525,6 +14527,31 @@ Shell629 --> PlayDesk629 : play profil na svakoj stranici
 Shell629 --> DeskBar629 : druga traka
 DeskBar629 --> PlayDesk629
 ScopeSwitch629 --> Shell629 : isti opseg u registrima
+
+' REQ-SW-1348: kompaktan okvir i jedna traka modula (#860)
+class "useHudHeight" as UseHudHeight860 <<hook>> {
+  +headerRef
+  -ResizeObserver -> --gs-hud-height na korijenu
+  -bez ResizeObserver-a ostaje vrijednost iz CSS-a
+}
+class "DeskContext" as DeskContext860 <<component>> {
+  +className, children
+  -portal u drugu traku; bez nje na mjestu (GM)
+}
+class "ModuleBar" as ModuleBar860 <<component>> {
+  +title, heading, hideTitle, note
+  +tabs, facts[{ key, label, value, tone }]
+  +children : radnje desno
+}
+class "MarketDeskBar" as MarketDeskBar860 <<component>>
+class "ArmyDeskHead" as ArmyDeskHead860 <<component>>
+class "DiplomaticStateDesk" as DiplomaticStateDesk860 <<component>>
+Shell629 --> UseHudHeight860
+Shell629 --> DeskContext860 : DeskContextProvider
+DeskBar629 --> DeskContext860 : contextRef
+ArmyDeskHead860 --> DeskContext860 : pripadnost i povratak
+DiplomaticStateDesk860 --> ModuleBar860
+MarketDeskBar860 ..> ModuleBar860 : ista traka ks-bar
 
 ' REQ-SW-1286: struktura zapisa na GitHub tiketu (#641)
 class "Zapis provjere cjeline" as UiEvidence641 <<record>> {
@@ -14697,6 +14724,7 @@ class StateDeskUi653 <<module>> {
   +resolveStateDeskBackLink(params, simulationId, allowedStateIds, cityId)
 }
 StateDeskBar653 --> StateCommandHeader621 : pokazatelji i postojeće radnje
+StateDeskBar653 --> DeskContext860 : ime i povratak u drugoj traci; sectionsInHud ostavlja samo Ustanak
 StateSectionView621 --> StateOverviewDesk653 : Pregled
 StateSectionView621 --> StateTerritoryDesk653 : Gradovi / Fabrike
 StateTerritoryDesk653 --> StateDeskUi653 : adresa registra i dosijea

@@ -4,6 +4,7 @@ import useActionToasts from '../../../hooks/useActionToasts';
 import { DEFENSE_POST, defenseDeskHref } from '../../../utils/defenseDeskUi';
 import { CABINET_VIEWS, MINISTRY_VIEWS, buildCabinetRows, cabinetSearch } from '../../../utils/governmentDeskUi';
 import { groupBonusTexts } from '../../../utils/governmentUi';
+import { ModuleBar } from '../../komanda';
 import { ErrorState, GameButton, GameModal, GameTabPanels, GameTabs } from '../../ui';
 import CandidatePicker from '../CandidatePicker';
 import PendingDecisionsBar from '../PendingDecisionsBar';
@@ -106,11 +107,9 @@ function CabinetDesk({ government, cabinet, reshuffle, simulationId, stateId, ca
 
   return (
     <div className="ks-cabinet-desk">
-      <header className="ks-plate ks-cabinet-head">
-        <div><h3>Vlada</h3><p>{record.posts.filter(({ holder }) => holder).length} od {record.posts.length} mjesta popunjeno</p></div>
-        <GameTabs tabs={tabs} activeKey={view} onChange={(key) => setSearch({ cabinetView: key === 'cabinet' ? null : key, focusPost: null })}
-          groupId={groupId} label="Vlada" />
-      </header>
+      <ModuleBar title="Vlada" heading="h3" note={`${record.posts.filter(({ holder }) => holder).length} od ${record.posts.length} mjesta popunjeno`}
+        tabs={<GameTabs tabs={tabs} activeKey={view} onChange={(key) => setSearch({ cabinetView: key === 'cabinet' ? null : key, focusPost: null })}
+          groupId={groupId} label="Vlada" />} />
       {government.error && !actingPost && !reshuffle.active
         ? <ErrorState compact title="Radnja u vladi nije uspjela" message={government.error} onRetry={government.reload} /> : null}
       <GameTabPanels tabs={tabs} groupId={groupId} activeKey={view} className="ks-cabinet-content">

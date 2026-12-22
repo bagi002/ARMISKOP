@@ -1,9 +1,12 @@
 const TERRITORY_TABS = ['cities', 'factories', 'manage'];
 const STATE_DESK_TABS = ['overview', 'people', 'uprising', ...TERRITORY_TABS];
 
+const SWITCH_TABS = new Set(['economy', 'government', 'relations', 'defense', ...STATE_DESK_TABS]);
+
+// Prelazak na drugu svoju državu ostaje na istom odredištu.
 function stateDeskSwitchPath(path, tab) {
   if (tab === 'education') tab = 'people';
-  return (['economy', 'government', 'defense'].includes(tab) || STATE_DESK_TABS.includes(tab)) && tab !== 'overview' ? `${path}?tab=${tab}` : path;
+  return SWITCH_TABS.has(tab) && tab !== 'overview' ? `${path}?tab=${tab}` : path;
 }
 
 function stateTerritoryReturnPath(pathname, searchParams, tab, selection) {

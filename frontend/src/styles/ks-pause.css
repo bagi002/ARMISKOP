@@ -11,7 +11,7 @@
   overflow: hidden auto;
 }
 [data-ui-style='komanda'] .gs-pause-panel.is-support { width: min(620px, 100%); }
-[data-ui-style='komanda'] .gs-pause-panel :is(.gs-pause-title, .mm-screen-head h2) { margin: 2px 0 14px; color: var(--ks-tekst); font: 700 40px/1.05 var(--ks-naslovi); letter-spacing: -0.012em; text-shadow: none; }
+[data-ui-style='komanda'] .gs-pause-panel :is(.gs-pause-title, .mm-screen-head h2) { margin: 2px 0 14px; color: var(--ks-tekst); font: 700 43px/1.05 var(--ks-naslovi); letter-spacing: -0.012em; text-shadow: none; }
 [data-ui-style='komanda'] .gs-pause-panel .mm-list { gap: 6px; }
 [data-ui-style='komanda'] .gs-pause-panel .mm-item {
   min-height: 50px;
@@ -20,7 +20,7 @@
   border-radius: var(--ks-oblina);
   background: none;
   color: var(--ks-tekst);
-  font: 600 25px/1.15 var(--ks-naslovi);
+  font: 600 27px/1.15 var(--ks-naslovi);
   letter-spacing: 0;
   text-transform: none;
   text-shadow: none;
@@ -29,7 +29,7 @@
 [data-ui-style='komanda'] .gs-pause-panel .mm-item.is-selected { border-color: var(--ks-crna); background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha-vrh)); box-shadow: inset 4px 0 var(--ks-akcija), var(--ks-dubina-dugme); }
 [data-ui-style='komanda'] .gs-pause-panel .mm-item-marker { display: none; }
 [data-ui-style='komanda'] .gs-pause-panel .mm-item-label { font: inherit; letter-spacing: 0; text-transform: none; }
-[data-ui-style='komanda'] .gs-pause-panel .mm-item-detail { color: var(--ks-tekst); font: 15px/1.3 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+[data-ui-style='komanda'] .gs-pause-panel .mm-item-detail { color: var(--ks-tekst); font: 16px/1.3 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
 
 /* Obračun i prelaz poteza na istoj ploči. */
 [data-ui-style='komanda'] .gs-turn-transition-card {
@@ -38,34 +38,32 @@
   background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
   box-shadow: var(--ks-dubina-plocha);
 }
-[data-ui-style='komanda'] .gs-turn-transition-card :is(li, small) { font: 16px/1.4 var(--ui-font-body); }
+[data-ui-style='komanda'] .gs-turn-transition-card :is(li, small) { font: 17px/1.4 var(--ui-font-body); }
 
 /* Odluka iz depeše: čitljive veličine, poređenje i prednosti/mane (REQ-SW-1343, #849). */
-[data-ui-style='komanda'] .dispatch-dossier-meta dt { font: 14px/1.3 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
-[data-ui-style='komanda'] :is(.dispatch-dossier-meta dd, .dispatch-dossier-option, .dispatch-dossier-consequence) { color: var(--ks-tekst); font: 16px/1.45 var(--ui-font-body); }
+[data-ui-style='komanda'] .dispatch-dossier-meta dt { font: 15px/1.3 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+[data-ui-style='komanda'] :is(.dispatch-dossier-meta dd, .dispatch-dossier-option, .dispatch-dossier-consequence) { color: var(--ks-tekst); font: 17px/1.45 var(--ui-font-body); }
 [data-ui-style='komanda'] .ks-decision-modal { width: min(680px, 100%); }
 [data-ui-style='komanda'] .ks-decision-outcomes { display: grid; gap: 10px; margin: 4px 0 14px; }
 [data-ui-style='komanda'] .ks-decision-diff { display: grid; gap: 6px; margin: 0; padding: 8px 12px; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
 [data-ui-style='komanda'] .ks-decision-diff > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
-[data-ui-style='komanda'] .ks-decision-diff dt { color: var(--ks-tih); font-size: 14px; }
-[data-ui-style='komanda'] .ks-decision-diff dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; font-size: 15px; }
+[data-ui-style='komanda'] .ks-decision-diff dt { color: var(--ks-tih); font-size: 15px; }
+[data-ui-style='komanda'] .ks-decision-diff dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; font-size: 16px; }
 [data-ui-style='komanda'] .ks-diff-from, [data-ui-style='komanda'] .ks-diff-arrow { color: var(--ks-tih); }
-[data-ui-style='komanda'] .ks-decision-diff strong { font: 700 20px/1.1 var(--ks-naslovi); color: var(--ks-tekst); }
-[data-ui-style='komanda'] .ks-decision-diff small { color: var(--ks-paznja); font-size: 13px; }
+[data-ui-style='komanda'] .ks-decision-diff strong { font: 700 21px/1.1 var(--ks-naslovi); color: var(--ks-tekst); }
+[data-ui-style='komanda'] .ks-decision-diff small { color: var(--ks-paznja); font-size: 14px; }
 [data-ui-style='komanda'] .ks-decision-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 [data-ui-style='komanda'] .ks-decision-outcome { padding: 9px 11px; border: 1px solid var(--ks-crna); border-top: 2px solid var(--ks-linija); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
 [data-ui-style='komanda'] .ks-decision-outcome.is-accept { border-top-color: var(--ks-dobar); }
 [data-ui-style='komanda'] .ks-decision-outcome.is-reject { border-top-color: var(--ks-los); }
-[data-ui-style='komanda'] .ks-decision-outcome h4 { margin: 0 0 6px; font: 700 18px/1.1 var(--ks-naslovi); color: var(--ks-tekst); }
-[data-ui-style='komanda'] .ks-decision-outcome ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.35; }
+[data-ui-style='komanda'] .ks-decision-outcome h4 { margin: 0 0 6px; font: 700 19px/1.1 var(--ks-naslovi); color: var(--ks-tekst); }
+[data-ui-style='komanda'] .ks-decision-outcome ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.35; }
 [data-ui-style='komanda'] .ks-decision-outcome li { display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: 6px; align-items: start; }
 [data-ui-style='komanda'] .ks-decision-outcome li.is-pro .ks-outcome-mark { color: var(--ks-dobar); font-weight: 700; }
 [data-ui-style='komanda'] .ks-decision-outcome li.is-con .ks-outcome-mark { color: var(--ks-los); font-weight: 700; }
-[data-ui-style='komanda'] .ks-decision-counter-note { margin: 0; padding: 6px 10px; border-left: 3px solid var(--ks-akcija); background: var(--ks-udubljeno); color: var(--ks-tih); font-size: 14px; line-height: 1.35; }
-@media (max-width: 640px) {
-  [data-ui-style='komanda'] .ks-decision-columns { grid-template-columns: minmax(0, 1fr); }
-}
-[data-ui-style='komanda'] .ui-mono-note { font: 14px/1.3 var(--ui-font-body); }
+[data-ui-style='komanda'] .ks-decision-counter-note { margin: 0; padding: 6px 10px; border-left: 3px solid var(--ks-akcija); background: var(--ks-udubljeno); color: var(--ks-tih); font-size: 15px; line-height: 1.35; }
+
+[data-ui-style='komanda'] .ui-mono-note { font: 15px/1.3 var(--ui-font-body); }
 
 /* Povratak u partiju je glavna radnja. Izlazi su izdvojeni pri dnu menija. */
 [data-ui-style='komanda'].gs-pause .ks-pause-heading p { margin: -7px 0 10px; color: var(--ks-tih); font-size: 0.95rem; }
@@ -81,7 +79,7 @@
   min-height: 38px;
   padding: 5px 10px;
   border-color: var(--ks-linija);
-  font: 600 18px/1.2 var(--ui-font-body);
+  font: 600 19px/1.2 var(--ui-font-body);
 }
 [data-ui-style='komanda'] .gs-pause-panel .gs-feedback-head p { margin: 0; color: var(--ks-tih); }
 [data-ui-style='komanda'] .gs-pause-panel .gs-feedback-types { gap: 5px; padding: 4px; border-color: var(--ks-linija); }
@@ -90,10 +88,7 @@
 [data-ui-style='komanda'] .gs-pause-panel .gs-feedback-type.is-on { background: var(--ks-plocha); border-color: var(--ks-akcija); }
 [data-ui-style='komanda'] .gs-pause-panel .gs-feedback-type span { text-transform: none; }
 [data-ui-style='komanda'] .gs-pause-panel .gs-feedback-type:has(input:focus-visible) { outline: 2px solid var(--ks-fokus); }
-@media (max-height: 600px) {
-  [data-ui-style='komanda'] .gs-pause-panel .mm-item { min-height: 37px; font-size: 21px; padding-block: 4px; }
-  [data-ui-style='komanda'] .gs-pause-panel .gs-feedback-fields textarea { min-height: 3rem; }
-}
+
 [data-ui-style='komanda'] .gs-pause-panel.is-support,
 [data-ui-style='komanda'] .gs-feedback,
 [data-ui-style='komanda'] .gs-feedback-form { display: flex; flex-direction: column; min-height: 0; }

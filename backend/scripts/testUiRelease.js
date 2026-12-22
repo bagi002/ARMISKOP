@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 const suites = [
   'komandaStyleUi',
   'uiModulesUi',
+  'compactHudUi',
   'uiKitStatesUi',
   'uiMigrationAuditUi',
   'stylesConsolidation',

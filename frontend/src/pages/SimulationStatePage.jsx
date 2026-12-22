@@ -129,9 +129,8 @@ function SimulationStatePage() {
   const section = defenseDesk ? { key: 'defense', label: 'Ministarstvo odbrane' } : findSection(sections, activeKey) ?? sections[0];
   const defenseLink = canOpenDefense
     ? defenseDeskHref(simulationId, stateId, `/simulations/${simulationId}/states/${stateId}?${searchParams}`) : null;
-  const compactDesk = stateDesk || economyDesk || defenseDesk || governmentDesk;
   const ownedLinks = isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : [];
-  const scopedLinks = compactDesk ? ownedLinks.map((link) => ({ ...link, to: stateDeskSwitchPath(link.to, defenseDesk ? 'defense' : deskKey) })) : ownedLinks;
+  const scopedLinks = desk ? ownedLinks.map((link) => ({ ...link, to: stateDeskSwitchPath(link.to, defenseDesk ? 'defense' : deskKey) })) : ownedLinks;
   const header = {
     simulationId, state, isMine, memberViewer: isMemberViewer, mapReturnTo, directoryReturnTo, directoryBackLabel, tiles,
     ownedLinks: scopedLinks,
@@ -142,9 +141,9 @@ function SimulationStatePage() {
 
   return (
     <ConfederationViewProvider confederationId={state.isConfederation ? state.id : null}>
-      <StyleScope active={desk} className={`sc-page state-page state-command${compactDesk ? ' ks-state-desk' : ''}`} style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
-        {desk ? <StateDeskBar header={header} stateDesk={compactDesk} tour={ownPlayState ? undefined : 'page-state-rail'} groups={groups} activeKey={activeKey} onSelect={selectSection} /> : <StateCommandHeader {...header} />}
-        {compactDesk && loadError ? <ErrorState compact title="Prikazani su posljednji dostupni podaci" message={loadError} onRetry={reload} isRetrying={isLoading} /> : null}
+      <StyleScope active={desk} className={`sc-page state-page state-command${desk ? ' ks-state-desk' : ''}`} style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
+        {desk ? <StateDeskBar header={header} sectionsInHud={ownPlayState} tour={ownPlayState ? undefined : 'page-state-rail'} groups={groups} activeKey={activeKey} onSelect={selectSection} /> : <StateCommandHeader {...header} />}
+        {desk && loadError ? <ErrorState compact title="Prikazani su posljednji dostupni podaci" message={loadError} onRetry={reload} isRetrying={isLoading} /> : null}
         {editor.openError ? <ErrorState compact title="Uređivanje nije dostupno" message={editor.openError} /> : null}
         {/* Clanica ne gradi ambasadu u KF (REQ-SW-659); EmbassyCard se ne nudi na pregledu roditeljske KF. */}
         {desk ? null : <StateSectionNav groups={groups} activeKey={activeKey} onSelect={selectSection} data-tour={ownPlayState ? undefined : 'page-state-rail'} />}

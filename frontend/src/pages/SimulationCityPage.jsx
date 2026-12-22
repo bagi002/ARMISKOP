@@ -91,6 +91,7 @@ function CityRecord({ simulationId, cityId, desk }) {
   const spend = (action) => resolveSpendAmount(record.stateBudgetPots, action, record.stateBudget);
   const universities = record.universities ?? [];
   const tabs = toGameTabs(cityTabs(city, universities));
+  const navigation = <GameTabs tabs={tabs} groupId={groupId} activeKey={selection.tab} onChange={selection.selectTab} label="Sekcije grada" />;
 
   return (
     <div className={desk ? "ks-city-frame" : "simulation-home-layout"}>
@@ -107,9 +108,10 @@ function CityRecord({ simulationId, cityId, desk }) {
           isSettingCapital={busyAction === 'capital'}
           onSetCapital={actions.setCapital}
           desk={desk}
+          tabs={desk ? navigation : null}
         />
         <CityOccupationBanner city={city} />
-        <div className="dossier-tabs"><GameTabs tabs={tabs} groupId={groupId} activeKey={selection.tab} onChange={selection.selectTab} label="Sekcije grada" /></div>
+        {desk ? null : <div className="dossier-tabs">{navigation}</div>}
 
         <GameTabPanels tabs={tabs} groupId={groupId} activeKey={selection.tab} className={desk ? "ks-city-tab-panel" : undefined}>
           {selection.tab === 'overview' ? (

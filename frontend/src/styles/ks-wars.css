@@ -1,6 +1,6 @@
 /* Ratovi (#642): registar i dokazi imaju vlastite radne površine ispod trake partije. */
 .gs-content:has(> .ks-war-screen) { min-height: 0; }
-.ks-war-screen { display: flex; flex-direction: column; padding: 10px 14px 14px; }
+.ks-war-screen { display: flex; flex-direction: column; padding: 0 var(--ks-rub) var(--ks-rub); }
 .ks-war-screen > .ui-view {
   display: flex;
   flex: 1;
@@ -12,19 +12,16 @@
   flex: 1;
   min-height: 0;
   flex-direction: column;
-  gap: 10px;
 }
-.ks-wars-heading, .ks-war-selection-head {
+.ks-war-command { gap: 0; }
+.ks-war-selection-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px 10px;
 }
-.ks-wars-heading { padding: 10px 14px; }
-.ks-wars-heading h1 { margin: 0; font: 700 34px/1 var(--ks-naslovi); }
 .ks-war-selection-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.ks-war-selection-actions .ui-tabs { margin: 0; }
 .ks-war-register-work {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 0.68fr);
@@ -33,12 +30,6 @@
   gap: 12px;
 }
 .ks-war-register { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
-.ks-war-register > .ui-tabs {
-  margin: 0;
-  padding: 2px 4px;
-  overflow: auto;
-  background: var(--ks-udubljeno);
-}
 .ks-war-register-tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .ks-war-register-tools input { flex: 1; min-width: 10rem; }
 .ks-war-register-tools select { max-width: 100%; }
@@ -74,26 +65,22 @@
 .ks-war-rules summary { cursor: pointer; color: var(--ks-tih); }
 .ks-war-selection { padding: 10px 14px; }
 .ks-war-selection > * + * { margin-top: 9px; }
-.ks-war-selection-head h2 { margin: 0; font: 700 30px/1.1 var(--ks-naslovi); overflow-wrap: anywhere; }
+.ks-war-selection-head h2 { margin: 0; font: 700 32px/1.1 var(--ks-naslovi); overflow-wrap: anywhere; }
 .ks-war-selection p { margin-bottom: 0; }
 .ks-war-selection-facts { display: grid; gap: 4px; margin-bottom: 0; padding: 7px 8px; background: var(--ks-udubljeno); }
 .ks-war-selection-facts div { display: flex; justify-content: space-between; gap: 6px; }
 .ks-war-selection-facts dt { color: var(--ks-tih); }
 .ks-war-selection-facts dd { margin: 0; font-weight: 600; }
 .ks-war-side { padding: 8px; border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); }
-.ks-war-side h3 { margin: 0 0 4px; font: 700 22px/1.1 var(--ks-naslovi); }
+.ks-war-side h3 { margin: 0 0 4px; font: 700 24px/1.1 var(--ks-naslovi); }
 .ks-war-back { margin-bottom: 6px; }
 
-.ks-war-command .war-head {
-  gap: 4px;
-  padding: 8px 12px;
-  border-radius: var(--ks-oblina);
-  background: linear-gradient(160deg, var(--ks-plocha-vrh), var(--ks-plocha) 72%);
-  box-shadow: var(--ks-dubina-plocha);
-}
-.ks-war-command .war-head-facts { gap: 4px 18px; }
-.ks-war-command > :is(.dossier-tabs, .ui-tabs) { position: static; flex: none; padding: 3px 5px; overflow: auto; background: var(--ks-udubljeno); }
-.ks-war-command > .dossier-tabs .ui-tabs { min-width: max-content; }
+.ks-war-head.ks-bar { margin-bottom: 0; box-shadow: inset 4px 0 var(--war-head-color, var(--ks-ivica)); }
+.ks-war-head .war-head-relation { flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; white-space: nowrap; font-size: 15px; }
+.ks-war-head .war-head-side small { font: 14px/1.2 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+.ks-war-head .war-head-versus { color: var(--ks-tih); font: 700 17px/1 var(--ks-naslovi); letter-spacing: 0; }
+.ks-war-head .war-head-status-hint { overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+.ks-war-head .battle-rename-form { display: flex; align-items: center; gap: 8px; }
 .ks-war-command > :is(.war-command-panel, .ks-battle-content) {
   flex: 1;
   min-height: 0;
@@ -127,22 +114,4 @@
   background: var(--ks-udubljeno);
 }
 .ks-negotiation-summary { margin: 0; }
-.ks-negotiation-history { margin: 6px 0; font: 700 21px/1.1 var(--ks-naslovi); }
-
-.ks-battle-work .br-grid {
-  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
-  grid-template-areas: 'decisions band' 'rounds losses' 'map map';
-  align-items: start;
-}
-.ks-battle-work .br-grid > .ui-panel { padding: 8px 10px; gap: 7px; border-radius: var(--ks-oblina); }
-.ks-battle-work .br-decisions { border-top: 2px solid var(--ks-akcija); }
-@media (max-height: 700px) {
-  .ks-war-screen { padding: 6px 10px 10px; }
-  .ks-wars-page, .ks-war-command { gap: 6px; }
-  .ks-war-command .war-head { padding-block: 4px; }
-}
-@container ks-screen (max-width: 720px) {
-  .ks-war-register-work { grid-template: minmax(15rem, 1fr) auto / minmax(0, 1fr); overflow: auto; }
-  .ks-negotiation-work { grid-template-columns: minmax(0, 1fr); }
-  .ks-battle-work .br-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'decisions' 'band' 'rounds' 'losses' 'map'; }
-}
+.ks-negotiation-history { margin: 6px 0; font: 700 22px/1.1 var(--ks-naslovi); }

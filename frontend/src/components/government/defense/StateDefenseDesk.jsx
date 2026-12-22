@@ -6,6 +6,8 @@ import useMandate from '../../../hooks/useMandate';
 import useStateGovernment from '../../../hooks/useStateGovernment';
 import { DEFENSE_POST, DEFENSE_TABS, buildDefenseOverview, resolveDefenseReturn, resolveLatestDefenseReport } from '../../../utils/defenseDeskUi';
 import { formatSettlementAmount } from '../../../utils/stateSettlementDeskUi';
+import { DeskContext } from '../../../context/DeskContextSlot';
+import { ModuleBar } from '../../komanda';
 import { ErrorState, GameButton, GameTabPanels, GameTabs, LoadingState } from '../../ui';
 import DefenseMandate from './DefenseMandate';
 import MinistryTimeline from '../mandate/MinistryTimeline';
@@ -13,23 +15,21 @@ import { DefenseOverview, DefenseSpending } from './DefenseOverview';
 import DefenseReport from './DefenseReport';
 import DefenseArmyBudgets from './DefenseArmyBudgets';
 
-function DefenseHeadline({ overview, mandate, finances, back }) {
+// Nosilac, mandat i kasa Vojska stoje u istom redu sa karticama (REQ-SW-1348).
+function DefenseHeadline({ overview, mandate, finances, back, tabs }) {
   const pot = finances.record?.budgets?.categories?.find(({ key }) => key === 'military');
   const holder = overview.holder?.fullName ?? (overview.acting ? 'Vršilac dužnosti (v.d.)' : overview.post || mandate.record ? 'Upražnjeno' : 'Podatak nije dostupan');
   const status = overview.active === undefined ? (mandate.error ? 'Podatak nije dostupan' : 'Učitavanje…')
     : overview.active === 0 ? 'Nema uključenih smjernica' : `${overview.active} od ${mandate.record.options.length} smjernica uključeno`;
   return (
-    <header className="ks-plate ks-defense-head">
-      <div className="ks-defense-heading">
-        <h3>Ministarstvo odbrane</h3>
-        {back ? <GameButton size="small" to={back.to}>{back.label}</GameButton> : null}
-      </div>
-      <dl>
-        <div><dt>Nosilac</dt><dd>{holder}</dd></div>
-        <div><dt>Mandat</dt><dd>{status}</dd></div>
-        <div><dt>Kasa Vojska</dt><dd>{pot ? formatSettlementAmount(pot.balance) : finances.isLoading ? 'Učitavanje…' : 'Podatak nije dostupan'}</dd></div>
-      </dl>
-    </header>
+    <>
+      {back ? <DeskContext><GameButton size="small" to={back.to}>{back.label}</GameButton></DeskContext> : null}
+      <ModuleBar title="Ministarstvo odbrane" heading="h3" tabs={tabs} facts={[
+        { label: 'Nosilac', value: holder },
+        { label: 'Mandat', value: status },
+        { label: 'Kasa Vojska', value: pot ? formatSettlementAmount(pot.balance) : finances.isLoading ? 'Učitavanje…' : 'Podatak nije dostupan' }
+      ]} />
+    </>
   );
 }
 
@@ -117,8 +117,8 @@ function StateDefenseDesk({ simulationId, stateId, finances, abroad = null }) {
 
   return (
     <div className="ks-defense">
-      <DefenseHeadline overview={overview} mandate={mandate} finances={finances} back={back} />
-      <div className="ks-defense-nav"><GameTabs groupId={groupId} tabs={tabs} activeKey={tab} onChange={openTab} label="Ministarstvo odbrane" /></div>
+      <DefenseHeadline overview={overview} mandate={mandate} finances={finances} back={back}
+        tabs={<GameTabs groupId={groupId} tabs={tabs} activeKey={tab} onChange={openTab} label="Ministarstvo odbrane" />} />
       {mandate.error && (tab !== 'mandate' || !mandate.record) ? <ErrorState compact title="Smjernice nisu dostupne" message={mandate.error} onRetry={mandate.reload} /> : null}
       <GameTabPanels groupId={groupId} tabs={tabs} activeKey={tab} className="ks-defense-content">
         {tab === 'report' && !mandate.record && !mandate.error ? <LoadingState message="Učitavanje izvještaja…" /> : panel}

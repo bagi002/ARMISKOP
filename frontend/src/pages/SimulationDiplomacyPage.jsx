@@ -1,7 +1,7 @@
 import { useId, useMemo } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { fetchDiplomacy } from '../api/simulationDiplomacyApi';
-import { StyleScope } from '../components/komanda';
+import { ModuleBar, StyleScope } from '../components/komanda';
 import WorldRelationsMap from '../components/diplomacy/WorldRelationsMap';
 import TreatyList from '../components/diplomacy/TreatyList';
 import { ErrorState, GameTabPanels, GameTabs, LoadingState } from '../components/ui';
@@ -44,13 +44,11 @@ function WorldDiplomacy({ simulationId, access }) {
   }, { replace: true });
   const openTab = (tab) => updateView({ tab });
   const selectState = (state) => updateView({ tab: 'map', state });
+  const navigation = <GameTabs groupId={groupId} tabs={tabs} activeKey={active} onChange={openTab} label="Javna diplomatija" />;
 
   return (
     <StyleScope active={desk} className={desk ? 'ks-world-diplomacy' : 'dossier-page'} data-tour="page-diplomacy">
-      <header><h1>Odnosi i sporazumi</h1></header>
-      <div className={desk ? 'ks-relations-nav' : undefined}>
-        <GameTabs groupId={groupId} tabs={tabs} activeKey={active} onChange={openTab} label="Javna diplomatija" />
-      </div>
+      {desk ? <ModuleBar title="Odnosi i sporazumi" tabs={navigation} /> : <><header><h1>Odnosi i sporazumi</h1></header>{navigation}</>}
       <GameTabPanels groupId={groupId} tabs={tabs} activeKey={active} className={desk ? (active === 'map' ? 'ks-world-map-panel' : 'ks-plate ks-world-diplomacy-body') : undefined}>
         {error ? <ErrorState title="Javna diplomatija nije učitana" message={error.message} onRetry={reload} isRetrying={isLoading} /> :
           !record ? <LoadingState message="Učitavanje javnih odnosa…" /> :
