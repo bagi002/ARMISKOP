@@ -7525,4 +7525,19 @@ Player1347 -> Views1347 : bira republiku, uredi nacrt ili klikne „Kopiraj u Sv
 Views1347 --> Card1347 : prebacuje na karticu „Svima isto“ sa preuzetim nacrtom
 Player1347 -> Card1347 : otvara karticu „Istorija“ bez skrolovanja cijele stranice
 
+newpage Okrugle vrijednosti na Y-osi grafikona statistike (#935, REQ-SW-1352)
+actor "Igrač" as Player1352
+participant "StatisticsLineChart" as Chart1352
+participant "statisticsAxisUi" as Axis1352
+participant "StatisticsChartLegend" as Legend1352
+Player1352 -> Chart1352 : prikaz grafikona serija
+Chart1352 -> Chart1352 : resolveRange(lines, turns) -> rawMin, rawMax
+Chart1352 -> Axis1352 : computeNiceTicks(rawMin, rawMax)
+Axis1352 --> Chart1352 : { min, max, step, ticks } (step = 1/2/5 × 10^k)
+loop za svaki tick
+  Chart1352 -> Axis1352 : formatAxisTick(tick, { step, unit })
+  Axis1352 --> Chart1352 : skraćena srpska oznaka (npr. 2.000, 2,5 mil., 40%)
+end
+Chart1352 -> Legend1352 : formatValue (tačne nezaokružene vrijednosti serija)
+
 @enduml

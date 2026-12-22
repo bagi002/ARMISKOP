@@ -4407,4 +4407,8 @@ Card878 --> MemberList1347 : desk raspored bez ugniježdenih ploča
 Card878 --> RulesTip1347 : pravila i napomena o automatskom slanju
 MemberPanel1344 --> BulkPanel1346 : Kopiraj nacrt u Svima isto
 
+' REQ-SW-1352: okrugle vrijednosti na Y-osi grafikona statistike (#935)
+component "statisticsAxisUi\n(computeNiceTicks, formatAxisTick, isPercentUnit)" as StatsAxis1352
+StatsAtlas1080 --> StatsAxis1352 : korak 1/2/5 × 10^k i skraćene oznake (mil., mlrd., %)
+
 @enduml
