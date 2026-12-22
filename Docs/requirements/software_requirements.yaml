@@ -19806,6 +19806,32 @@
     Kada radnja nije moguća (`!takeover?.available` ili prazna lista članica), sklopljeni red se ne prikazuje.
     Sva nova pravila u `ks-state-work.css` ograničena su na `.ks-`.
 
+- id: REQ-SW-1368
+  name: Depeša o penziji ministra sa glavnim dugmetom „Imenuj novog“
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #927. Dopuna REQ-SW-1181 i REQ-SW-1283 po pravilima iz `Docs/stil/komandni-sto.md`
+    (1920 × 1080, Standardna i Roza paleta, bez gubitka podataka i radnji).
+    (1) `pendingDecisionRepository` u `SELECT_DECISIONS` kroz `LEFT JOIN simulation_government_posts`
+    dodaje polje `postFilled` (i `simulationId` u mapirani zapis), pa i ladica depeša (`DispatchTray` /
+    `DecisionDossier`) i traka u Vladi (`PendingDecisionsBar`) tačno znaju da li je resor u međuvremenu
+    popunjen; u `PendingDecisionsBar` prednost ima svjež `record.posts` preko `isMinisterPostFilled`.
+    (2) Kada je resor iz depeše `minister_retired` upražnjen, `PendingDecisionActions` prikazuje glavno
+    dugme (`variant="primary"`) „Imenuj novog“ koje otvara izbor kandidata za taj resor, a „Pročitano“
+    postaje sporedno dugme (`variant="secondary"`). Otvaranje izbora ne označava depešu kao pročitanu
+    (`onAnswer` se ne poziva, a `Enter` u dosijeu ne potvrđuje depešu dok je mjesto prazno). U
+    `DispatchTray`, klik na „Imenuj novog“ zatvara dosije i ladicu da ne prekrivaju izbor kandidata.
+    (3) Kada je mjesto u međuvremenu popunjeno (`postFilled === true`), ostaje samo glavno dugme
+    „Pročitano“. Nakon imenovanja, rekonstrukcije ili razrješenja, `useStateGovernment` emituje
+    `announceOpenItemsChanged` kako bi ladica depeša odmah osvježila `postFilled`.
+    (4) Zajednička funkcija `ministryAppointHref` u `governmentDeskUi.js` pokriva svih 8 resora vlade:
+    za Odbranu u prikazu Komandnog stola vraća `defenseDeskHref(..., { pick: true })`
+    (`?tab=defense&defenseView=mandate&candidate=1`), a za ostalih 7 resora (i Odbranu van tog prikaza)
+    `?tab=government&cabinetPost=<post>&candidate=1`. `CabinetDesk` i klasični `StateGovernmentTab`
+    otvaraju izbor kandidata na osnovu `candidate=1` za upražnjeno mjesto ili premijera i uklanjaju
+    parametar po zatvaranju.
+
 - id: REQ-SW-1370
   name: Stablo organizacije vojske sa premještanjem i prikazom preko cijelog ekrana
   status: In Review

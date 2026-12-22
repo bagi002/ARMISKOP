@@ -4077,7 +4077,11 @@ RetireNotice1181 --> RetirePolicy1180
 RetireNotice1181 --> OfferAnswer681 : isti obrazac depese (simulation_pending_decisions)
 RetireApi1182 --> RetirePolicy1180
 RetireUi1183 --> RetireApi1182 : GET vlade, POST imenovanja
-OfferUi681 --> RetireNotice1181 : Procitano
+OfferUi681 --> RetireNotice1181 : Procitano (REQ-SW-1368: sporedno kad je prazno, jedino kad je popunjeno)
+component "governmentDeskUi\n(ministryAppointHref, isMinisterPostFilled;\n8 resora vlade)" as RetireAppoint927
+OfferUi681 --> RetireAppoint927 : Imenuj novog -> candidate=1 (ne oznacava procitano)
+RetireAppoint927 --> CabinetDesk635 : 7 resora (cabinetPost + candidate=1)
+RetireAppoint927 --> DefenseDesk633 : Odbrana (defenseDeskHref pick=true)
 
 ' REQ-SW-1283..1285: osnove Komandnog stola (#625)
 component "Izbor modula\nUI_MODULES / useUiModule" as DeskModules625

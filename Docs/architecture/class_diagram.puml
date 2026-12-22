@@ -14486,7 +14486,15 @@ MinisterRetirementRepository1181 ..> PendingDecisionRepository378 : insertPendin
 CabinetDecisionExecutors681 ..> MinisterRetirementPolicy1180 : minister_retired -> pročitano
 GovernmentReadService308 ..> MinisterRetirementPolicy1180 : retirement kandidata i nosilaca
 GovernmentActionService308 ..> MinisterRetirementPolicy1180 : appointment / appointments
-PendingDecisionActions534 ..> MinisterRetirementPolicy1180 : Procitano
+PendingDecisionRepository378 : +SELECT_DECISIONS : postFilled (LEFT JOIN simulation_government_posts, REQ-SW-1368)
+PendingDecisionActions534 ..> MinisterRetirementPolicy1180 : Imenuj novog / Procitano (REQ-SW-1368)
+PendingDecisionActions534 ..> GovernmentDeskUi927 : ministryAppointHref / isMinisterPostFilled
+class "governmentDeskUi (REQ-SW-1368)" as GovernmentDeskUi927 <<frontend>> {
+  +CANDIDATE_PARAM = 'candidate'
+  +ministryAppointHref(simId, stateId, post, options)
+  +isMinisterPostFilled(decision, record)
+}
+CabinetDesk --> GovernmentDeskUi927 : candidate=1 otvara CandidatePicker
 RetirementNote1183 ..> MinisterRetirementPolicy1180
 
 ' REQ-SW-1284 / REQ-SW-1285: opseg i izbor prikaza (#625)

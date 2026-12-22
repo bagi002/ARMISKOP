@@ -94,7 +94,7 @@ function DispatchTray({ simulationId, unDecisions = [] }) {
       ) : null}
       {queue.current ? (
         <DecisionDossier simulationId={simulationId} decision={queue.current} position={position} total={queue.decisions.length}
-          onResolved={queue.resolve} onClose={queue.close} />
+          onResolved={queue.resolve} onClose={queue.close} onNavigate={() => { queue.close(); setIsOpen(false); }} />
       ) : null}
     </>
   );
