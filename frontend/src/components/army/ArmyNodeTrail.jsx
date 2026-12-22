@@ -1,12 +1,13 @@
 import { useLayoutEffect, useRef } from 'react';
 
-function ArmyNodeTrail({ commandCenter, missingNode, children }) {
+function ArmyNodeTrail({ commandCenter, missingNode, lead = null, children }) {
   const trail = useRef(null);
   useLayoutEffect(() => {
     if (trail.current) trail.current.scrollLeft = trail.current.scrollWidth;
   }, [commandCenter.selectedNodeId]);
   return (
     <div className="ks-army-node-bar">
+      {lead}
       <nav ref={trail} className="ks-army-node-trail" aria-label="Putanja jedinice">
         <ol>
           {commandCenter.breadcrumb.map(({ id, name }) => (

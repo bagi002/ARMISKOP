@@ -4148,10 +4148,12 @@ ConfederationEconomy786 --> ConfRulesUi611 : postojeća pravila
 ' REQ-SW-1288: vidljiva navigacija radnog prostora (#626)
 component "Stalna traka Odnosa / GameTabs" as RelationsTabs626
 component "Registar i dosije pregovora" as Talks626
-component "Ploče Sunarodnika, KF, Ambasada i Arhive" as WorkPanels626
+component "Ploče KF i Arhive" as WorkPanels626
+component "Dosije države\n(Odnos, Sporazumi, Ambasada, Sunarodnici, Istorija; REQ-SW-1364)" as StateDossier883
 DeskState625 --> RelationsTabs626
 RelationsTabs626 --> Talks626
 RelationsTabs626 --> WorkPanels626
+RelationsTabs626 --> StateDossier883 : registar, filter i stara adresa kartice
 
 ' REQ-SW-1289: javni pregled diplomatije (#688)
 component "Svijet / Odnosi i sporazumi" as WorldDiplomacy688
@@ -4418,6 +4420,19 @@ StatsAtlas1080 --> StatsAxis1352 : korak 1/2/5 × 10^k i skraćene oznake (mil.,
 component "ArmyOrgChartNode / ArmyGroupTargetOptions\n(oznake: Grupa, Glavna rezerva, Bez podređenih, Grupe/Jedinice)" as ArmyTerms1349
 component "ArmyNodeHeader / modal i util oznake\n(ujednačeni nazivi bez Holding/Default/Direktno)" as ArmyLabels1349
 ArmyTerms1349 --> ArmyLabels1349 : ista terminologija odvojena od Rezervnog sastava
+
+' REQ-SW-1360, REQ-SW-1361, REQ-SW-1362, REQ-SW-1363: upravljanje sastavom vojske (#863)
+component "Formacije: spisak, karta i radnje za izbor\n(ArmyFormationsView, useArmyFormations)" as Formations863
+component "Prostorna provjera\n(shared: territorialRegroupPlanner, armyRegroupUi)" as Regroup863
+component "Grupna radnja nad vojskom\n(backend: POST /groups/batch, jedna transakcija)" as GroupBatch863
+component "Promijeni sastav\n(MapUnitOrganization na glavnoj mapi)" as MapOrganization863
+ArmyDesk637 --> Formations863 : kartica Raspored; Šema zadržava dijagram
+Formations863 --> MovementUi351 : zajednički izbor i ista naređenja
+Formations863 --> Regroup863 : položaj jedinica i sastav
+Formations863 --> GroupBatch863 : move, createFormation, refill, upgrade, elite, autoRefill, formation
+MovementUi351 --> MapOrganization863 : izabrane jedinice jedne vojske
+MapOrganization863 --> GroupBatch863 : move, createFormation
+GroupBatch863 --> DB : simulation_army_groups i naoružanje
 
 ' REQ-SW-1354: učitavanje, greška i prazno stanje stranice mape u stilu Komandnog stola (#864)
 component "EntryLoadingStatus\n(ks-plate ks-entry-loading u ks-screen.ks-pending)" as MapLoading1354

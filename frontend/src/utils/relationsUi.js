@@ -1,5 +1,6 @@
 import { resolveRelationLevel } from '../../../shared/diplomacy/index.js';
 import { TREATY_KINDS } from './diplomacyUi.js';
+import { summarizeKin } from './kinDossierUi.js';
 
 // Redovi, filteri i sortiranje kartice Odnosi (REQ-SW-680). Ciste funkcije.
 const LEVEL_TONES = Object.freeze({ friendly: 'green', warm: 'green', neutral: 'neutral', cold: 'gold', hostile: 'red' });
@@ -10,7 +11,9 @@ const RELATION_FILTERS = Object.freeze([
   { key: 'all', label: 'Sve', match: () => true },
   { key: 'war', label: 'Rat', match: (row) => row.atWar || row.atWarThroughConfederation },
   { key: 'allies', label: 'Saveznici', match: (row) => row.isAlly },
-  { key: 'treaties', label: 'Sporazum', match: (row) => row.treaties.length > 0 },
+  { key: 'treaties', label: 'Ima sporazum', match: (row) => row.treaties.length > 0 },
+  { key: 'embassies', label: 'Ima ambasadu', match: (row) => Boolean(row.embassy || row.hostedEmbassy) },
+  { key: 'kin', label: 'Naši sunarodnici', match: (row) => Boolean(row.kin) },
   { key: 'neighbors', label: 'Susjedi', match: (row) => row.isNeighbor },
   { key: 'hostile', label: 'Neprijateljski', match: (row) => row.level === 'hostile' || row.level === 'cold' },
   { key: 'confederation', label: 'Konfederacija', match: (row) => Boolean(row.confederationLink) },
@@ -64,7 +67,8 @@ function countSent(otherId, stateId, { offers, unifications }) {
 }
 
 function buildRelationRows(stateId, {
-  relations = [], treaties = [], offers = [], unifications = [], casusBelli = [], awaiting = null, turnNumber = 0
+  relations = [], treaties = [], offers = [], unifications = [], casusBelli = [], awaiting = null, turnNumber = 0,
+  hostedEmbassies = [], kin = null
 }) {
   const active = treaties.filter((treaty) => treaty.status === 'active');
   const sources = { offers, unifications, awaiting };
@@ -86,6 +90,8 @@ function buildRelationRows(stateId, {
       atWarThroughConfederation: Boolean(entry.confederationWarIds?.length),
       isAlly: pairTreaties.some((treaty) => treaty.kind === 'alliance'),
       treaties: pairTreaties,
+      hostedEmbassy: hostedEmbassies.find((embassy) => Number(embassy.stateId) === id) ?? null,
+      kin: summarizeKin(kin, id),
       badges: pairTreaties.map((treaty) => describeTreatyBadge(treaty, stateId, turnNumber)),
       hasCasusBelli: casusBelli.some((belli) => involvesPair(belli.holderStateId, belli.againstStateId, stateId, id)),
       awaitingCount: countAwaiting(id, stateId, sources),
@@ -99,7 +105,9 @@ function selectRelationRows(rows, { query = '', filter = 'all', sort = 'priority
   const match = (RELATION_FILTERS.find((entry) => entry.key === filter) ?? RELATION_FILTERS[0]).match;
   const { compare } = RELATION_SORTS.find((entry) => entry.key === sort) ?? RELATION_SORTS[0];
   const needle = query.trim().toLocaleLowerCase();
-  return rows.filter((row) => match(row) && row.name.toLocaleLowerCase().includes(needle)).sort(compare);
+  // Uz sunarodnike je „važno prvo“ država u kojoj ih je najviše.
+  const order = filter === 'kin' && sort === 'priority' ? (a, b) => b.kin.population - a.kin.population || compare(a, b) : compare;
+  return rows.filter((row) => match(row) && row.name.toLocaleLowerCase().includes(needle)).sort(order);
 }
 
 // Prazni filteri se ne nude, osim ukljucenog i Rata (nula je tu odgovor).
@@ -113,4 +121,4 @@ function resolveSelectedRow(visible, requestedId) {
   return visible.find((row) => row.stateId === Number(requestedId)) ?? visible[0] ?? null;
 }
 
-export { RELATION_SORTS, buildFilterOptions, buildRelationRows, involvesPair, resolveSelectedRow, selectRelationRows };
+export { EXPIRES_SOON_TURNS, RELATION_SORTS, buildFilterOptions, buildRelationRows, involvesPair, resolveSelectedRow, selectRelationRows };

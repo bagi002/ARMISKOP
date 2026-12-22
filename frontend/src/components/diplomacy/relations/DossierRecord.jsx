@@ -1,4 +1,4 @@
-import { EVENT_KIND_LABELS, PASSAGE_DIRECTIONS, TREATY_KINDS, describeTreaty, formatSigned } from '../../../utils/diplomacyUi';
+import { EVENT_KIND_LABELS, TREATY_KINDS, describeTreaty, formatSigned } from '../../../utils/diplomacyUi';
 import { resolveTreatyCancelState } from '../../../utils/diplomacyAccessUi';
 import { describeForecast } from '../../../utils/embassyUi';
 import { treatySymbol } from '../../../utils/komandaSymbols';
@@ -6,11 +6,6 @@ import { signedEffect } from '../../../utils/relationsDeskUi';
 import { DossierSection, KomandaSymbol } from '../../komanda';
 
 const VISIBLE_EVENTS = 3;
-
-function treatyNote(treaty, names) {
-  if (treaty.kind !== 'passage') return null;
-  return treaty.granteeStateId ? `prolaz ima ${names.get(treaty.granteeStateId) ?? treaty.granteeStateId}` : PASSAGE_DIRECTIONS[treaty.terms?.direction] ?? null;
-}
 
 // Sporazumi na snazi: vrsta, rok i raskid saveza.
 function DossierTreaties({ treaties, names, access, busy, stateId, onCancelAlliance }) {
@@ -22,12 +17,11 @@ function DossierTreaties({ treaties, names, access, busy, stateId, onCancelAllia
             const cancelBy = resolveTreatyCancelState(treaty, access, stateId);
             const hasEnd = treaty.endTurn !== null && treaty.endTurn !== undefined;
             const hasNotice = treaty.noticeTurn !== null && treaty.noticeTurn !== undefined;
-            const note = treatyNote(treaty, names);
             return (
-              <li key={treaty.id} title={describeTreaty(treaty, names)}>
+              <li key={treaty.id}>
                 <KomandaSymbol name={treatySymbol(treaty.kind)} />
                 <span>
-                  {TREATY_KINDS[treaty.kind]?.label ?? treaty.kind}{note ? <small>{note}</small> : null}{hasNotice ? <small className="ks-tone-warn">najavljen raskid</small> : null}
+                  {TREATY_KINDS[treaty.kind]?.label ?? treaty.kind}<small>{describeTreaty(treaty, names)} · od poteza {treaty.startTurn}</small>{hasNotice ? <small className="ks-tone-warn">najavljen raskid</small> : null}
                   {cancelBy !== null ? <small><button type="button" className="ks-link" disabled={busy} onClick={() => onCancelAlliance(treaty, cancelBy)}>Najavi raskid</button></small> : null}
                 </span>
                 <b>{hasEnd ? `do poteza ${treaty.endTurn}` : 'bez roka'}</b>
@@ -55,7 +49,7 @@ function EventRow({ group, names }) {
   );
 }
 
-// Istorija para: posljednji događaji odmah, a stariji na klik.
+// Istorija para u odjeljku Odnos: posljednji događaji odmah, a stariji na klik.
 function DossierEvents({ history, names }) {
   const recent = history.slice(0, VISIBLE_EVENTS);
   const older = history.slice(VISIBLE_EVENTS);
@@ -86,4 +80,4 @@ function DossierForecast({ forecast }) {
   );
 }
 
-export { DossierEvents, DossierForecast, DossierTreaties };
+export { EventRow, DossierEvents, DossierForecast, DossierTreaties };

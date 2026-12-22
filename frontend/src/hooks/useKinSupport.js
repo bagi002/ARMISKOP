@@ -3,8 +3,8 @@ import { fetchKinSupport, sendKinSupport } from '../api/simulationKinSupportApi'
 import { useMultiplayer } from '../context/MultiplayerContext';
 import useActionToasts from './useActionToasts';
 
-// Podaci i radnje panela "Sunarodnici" (REQ-SW-649, REQ-SW-650).
-function useKinSupport(simulationId, stateId) {
+// Podaci i radnje Sunarodnika (REQ-SW-649, REQ-SW-650). `enabled: false` ne traži zapis tuđe države (REQ-SW-1364).
+function useKinSupport(simulationId, stateId, { enabled = true } = {}) {
   const access = useMultiplayer();
   const [record, setRecord] = useState(null);
   const [error, setError] = useState('');
@@ -15,6 +15,7 @@ function useKinSupport(simulationId, stateId) {
   const load = useCallback(async () => {
     try {
       setRecord(await fetchKinSupport(simulationId, stateId));
+      setError('');
     } catch (loadError) {
       setError(loadError.message);
     }
@@ -23,8 +24,8 @@ function useKinSupport(simulationId, stateId) {
   useEffect(() => {
     setRecord(null);
     setError('');
-    load();
-  }, [load]);
+    if (enabled) load();
+  }, [enabled, load]);
 
   const act = async (action, body, message) => {
     setBusy(true);
@@ -46,7 +47,7 @@ function useKinSupport(simulationId, stateId) {
     }
   };
 
-  return { record, error, busy, act };
+  return { record, error, busy, act, reload: load };
 }
 
 export default useKinSupport;

@@ -7053,6 +7053,29 @@ Panel626 --> Player626 : podaci i radnje prema državi i ovlašćenjima
 Player626 -> Tabs626 : vrati se na Države ili otvori drugi predmet
 Tabs626 --> Player626 : izabrani red i filter registra
 
+newpage Odjeljci dosijea države (#883, REQ-SW-1364)
+actor "Igrač" as Player883
+participant "RelationsDesk\n(useRelationsDeskParams)" as Desk883
+participant "RelationsRegistry" as Registry883
+participant "RelationDossier" as Dossier883
+participant "API ambasade i sunarodnika" as Api883
+Player883 -> Desk883 : ?panel=kin, embassies ili treaties, odnosno ?from=
+Desk883 -> Desk883 : resolveDeskAddress -> filter i odjeljak
+Desk883 -> Registry883 : kartica Države
+opt igrač vodi državu
+  Registry883 -> Api883 : GET national-support (jednom po registru)
+  Api883 --> Registry883 : domaćini, mete, vlade, zahtjevi, gradovi (stateId)
+end
+Registry883 --> Player883 : filtrirani redovi sa podatkom filtera
+Player883 -> Registry883 : izabere državu
+Registry883 -> Dossier883 : isti odjeljak za novu državu
+Player883 -> Dossier883 : gradi ambasadu, osniva vladu, ulaže ili traži
+Dossier883 -> Api883 : POST radnja (uz potvrdu gdje počinje rat)
+Api883 --> Dossier883 : novi zapis ili razlog odbijanja
+Dossier883 -> Desk883 : osvježi Odnose
+Player883 -> Desk883 : promijeni filter ili odjeljak
+Desk883 -> Desk883 : stari parametar zamijeni sa filter i section
+
 newpage Javni odnosi i sporazumi u Svijetu (#688, REQ-SW-1289)
 actor "Igrač, GM ili posmatrač" as Viewer688
 participant "Svijet → Odnosi i sporazumi" as World688
@@ -7553,6 +7576,45 @@ Player1349 -> Options1349 : bira ciljnu grupu za prebacivanje naoružanja
 Options1349 --> Player1349 : prikazuje sekcije „Grupe“ i „Jedinice“
 Player1349 -> Windows1349 : otvara detalj, pregled jedinica i modale pretvaranja/prebacivanja
 Windows1349 --> Player1349 : isti vojni nazivi, API/DB ključevi nepromijenjeni
+
+newpage Upravljanje sastavom vojske (#863, REQ-SW-1360, REQ-SW-1361, REQ-SW-1362)
+actor "Igrač" as Player863
+participant "ArmyFormationsView" as View863
+participant "useMapUnits" as Units863
+participant "territorialRegroupPlanner" as Planner863
+participant "POST /groups/batch" as Batch863
+database "SQLite" as Db863
+Player863 -> View863 : otvori vojsku → Raspored
+View863 -> View863 : spisak formacija i karta partije (bez mape rade sastav i naoružanje)
+View863 -> Planner863 : jedinice sa položajem po formacijama istog vida i roda
+Planner863 --> View863 : predloženi prelasci i raspon prije / poslije
+alt Prostorna provjera
+  Player863 -> View863 : skine stavke koje ne želi, Primijeni prijedlog
+else izbor u spisku ili na karti
+  Player863 -> Units863 : klik, Ctrl, Shift ili okvir
+  Units863 --> View863 : isti izbor na oba mjesta
+  Player863 -> View863 : prebaci, nova formacija, popuna, elitnost ili rezervni sastav
+end
+View863 -> Batch863 : { action, moves | groupIds, ... }
+Batch863 -> Db863 : jedna transakcija; greška u jednoj stavci poništava sve
+Batch863 -> Batch863 : automatski nazivi jednom, na kraju
+Batch863 --> View863 : vojska i batch { applied, skipped, removed, formationId }
+View863 -> View863 : poruka o ishodu i tiho osvježavanje karte
+Player863 -> Units863 : Kreni, Garnizon, slanje u grad ili Okupi jedinice
+Units863 --> View863 : nova naređenja na karti i oznaka „na putu“
+
+newpage Promjena sastava sa glavne mape (#863, REQ-SW-1363)
+actor "Igrač" as PlayerMap863
+participant "MapUnitPanel" as Panel863
+participant "MapUnitOrganization" as Organization863
+participant "POST /groups/batch" as MapBatch863
+PlayerMap863 -> Panel863 : izaberi jednu ili više jedinica svoje vojske
+PlayerMap863 -> Organization863 : otvori Promijeni sastav
+Organization863 -> Organization863 : učitaj vojsku, formacije po udaljenosti
+PlayerMap863 -> Organization863 : Prebaci ili Nova formacija od izbora
+Organization863 -> MapBatch863 : move | createFormation
+MapBatch863 --> Organization863 : ishod
+Organization863 -> Panel863 : ponovo učitane jedinice mape i poruka
 
 newpage Učitavanje, greška i prazno stanje stranice mape u Komandnom stolu (#864, REQ-SW-1354)
 actor "Igrač" as Player1354

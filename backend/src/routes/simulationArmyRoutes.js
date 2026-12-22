@@ -19,6 +19,7 @@ import {
   updateArmyGroup,
   upgradeArmyGroup
 } from '../controllers/simulationArmyGroupController.js';
+import { runArmyGroupBatch } from '../controllers/simulationArmyGroupBatchController.js';
 import { consolidateArmyWeapons } from '../controllers/simulationArmyConsolidateController.js';
 import { pullArmyGroupFromLessElite, resortArmyByElite, setArmyGroupEliteLevel } from '../controllers/simulationArmyEliteController.js';
 import {
@@ -37,6 +38,8 @@ function registerSimulationArmyRoutes(router) {
   router.delete('/:simulationId/armies/:armyId', deleteArmy);
   router.post('/:simulationId/armies/:armyId/groups', createArmyGroup);
   router.post('/:simulationId/armies/:armyId/groups/bulk', createArmyGroupsBulk);
+  // Radnje nad vise izabranih jedinica i formacija (REQ-SW-1360).
+  router.post('/:simulationId/armies/:armyId/groups/batch', runArmyGroupBatch);
   router.patch('/:simulationId/armies/:armyId/groups/:groupId', updateArmyGroup);
   router.post('/:simulationId/armies/:armyId/groups/:groupId/convert', convertArmyGroupType);
   router.post('/:simulationId/armies/:armyId/groups/:groupId/formation', setArmyGroupFormation);

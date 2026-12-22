@@ -109,7 +109,8 @@ async function createSimulationArmyGroupsBulk(simulationId, armyId, payloads) {
   return presentChangedArmy(simulationId, armyId);
 }
 
-async function updateSimulationArmyGroup(simulationId, armyId, groupId, payload) {
+// Grupna izmjena (REQ-SW-1360) vec drzi transakciju, a nazive i prikaz vojske racuna jednom na kraju.
+async function updateSimulationArmyGroup(simulationId, armyId, groupId, payload, { transactional = true, naming = true, present = true } = {}) {
   await ensureSimulationExists(simulationId);
   await ensureArmyInSimulation(simulationId, armyId);
   const groupRow = await ensureArmyGroupInSimulation(simulationId, armyId, groupId);
@@ -126,8 +127,8 @@ async function updateSimulationArmyGroup(simulationId, armyId, groupId, payload)
   const name = branchKind ? resolveBranchName(branchKind, payload.name || groupRow.name) : payload.name || groupRow.name;
   const subtreeIds = [Number(groupId), ...resolveDescendantGroupIds(groupRows, Number(groupId))];
 
-  await run('BEGIN TRANSACTION;');
-  try {
+  const write = transactional ? inTransaction : (work) => work();
+  await write(async () => {
     await run(
       `
         UPDATE simulation_army_groups
@@ -141,14 +142,10 @@ async function updateSimulationArmyGroup(simulationId, armyId, groupId, payload)
     );
     await applyGroupReserveTransition(simulationId, subtreeIds, wasZone, isZone);
     await applyUnitStaffingUpdate(simulationId, armyId, groupRow, payload, isZone);
-    await applyArmyGroupNaming(simulationId, armyId);
-    await run('COMMIT;');
-  } catch (error) {
-    await run('ROLLBACK;');
-    throw error;
-  }
+    if (naming) await applyArmyGroupNaming(simulationId, armyId);
+  });
 
-  return presentChangedArmy(simulationId, armyId);
+  return present ? presentChangedArmy(simulationId, armyId) : null;
 }
 
 async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {
@@ -167,4 +164,4 @@ async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {
   return presentChangedArmy(simulationId, armyId);
 }
 
-export { createSimulationArmyGroup, createSimulationArmyGroupsBulk, deleteSimulationArmyGroup, updateSimulationArmyGroup };
+export { createSimulationArmyGroup, createSimulationArmyGroupsBulk, deleteSimulationArmyGroup, inTransaction, updateSimulationArmyGroup };

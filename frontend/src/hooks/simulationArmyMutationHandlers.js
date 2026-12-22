@@ -7,8 +7,10 @@ import {
   setSimulationArmyGroupFormation,
   updateSimulationArmyGroup
 } from '../api/armyStructureApi';
+import { postArmyGroupBatch } from '../api/armyGroupBatchApi';
 import { fetchSimulationArmyById } from '../api/simulationsApi';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
+import { describeGroupBatch } from '../utils/armyGroupBatchUi';
 import { describeGroupMove } from '../utils/armyNoticeUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { validateArmyGroupDraft } from '../utils/simulationArmyDetailsUi';
@@ -86,6 +88,17 @@ function resolveArmyMutationHandlers(context) {
       { ...INLINE_ACTION_OPTIONS, successMessage: describeGroupMove(groupId, targetParentGroupId) }
     );
 
+  // Radnja nad više izabranih grupa (REQ-SW-1360); vraća ishod servera, a null kada nije uspjela.
+  const runGroupBatch = async (payload) => {
+    let outcome = null;
+    await runArmyMutation(async () => {
+      const updated = await postArmyGroupBatch(simulationId, armyId, payload);
+      outcome = updated.batch ?? {};
+      return updated;
+    }, { ...INLINE_ACTION_OPTIONS, successMessage: describeGroupBatch(payload) });
+    return outcome;
+  };
+
   const deleteGroup = async (group) =>
     runArmyMutation(() => deleteSimulationArmyGroup(simulationId, armyId, group.id), {
       ...INLINE_ACTION_OPTIONS,
@@ -135,6 +148,7 @@ function resolveArmyMutationHandlers(context) {
     moveGroup,
     pullNodeFromLessElite,
     refillNode,
+    runGroupBatch,
     sendStackToReserve,
     setGroupEliteLevel,
     setGroupFormation,
