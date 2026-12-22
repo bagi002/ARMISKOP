@@ -19752,3 +19752,19 @@
     (`font-family: inherit`), pa dugmad i polja u cijeloj igri (Narod „Za univ.“, Univerziteti, Inženjeri,
     Odnosi → Pregovori, Nabavka → Statistika, kartice grada, Nova igra) koriste lokalni `Source Sans 3`
     umjesto sistemskog Ariala, uz očuvane naslovne fontove tamo gdje su izričito zadati.
+
+- id: REQ-SW-1365
+  name: Jedinstveni nazivi nivoa odnosa na karti Svijeta i ekranu Odnosi
+  status: In Review
+  refines: REQ-043
+  description: >
+    Issue #931. Dopuna REQ-SW-1289. Karta javnih odnosa u Svijetu (`worldRelationsMapUi.js`,
+    `WorldRelationsMap.jsx`) više ne imenuje odnose po predznaku (`Negativan`, `Neutralan`, `Pozitivan`),
+    već za naziv svakog odnosa koristi zajedničku funkciju `resolveRelationLevel` iz
+    `shared/diplomacy/relationPolicy.js` (`Neprijateljski`, `Hladni`, `Neutralni`, `Dobri`, `Prijateljski`),
+    tako da ista numerička vrijednost ima isti naziv na ekranu Odnosi, diplomatskom pregledu države i
+    karti Svijeta (uključujući i razvojni prikaz spiska). Predznak i jačina nijanse boje na karti
+    (`tone` i `strength`) i dalje prate tačnu vrijednost odnosa. Legenda skale ispod karte prikazuje
+    istih pet nivoa izvedenih iz `RELATION_LEVELS` sa graničnim vrijednostima (`−100`, `−50`, `−15`,
+    `+15`, `+50`, `+100`), uz poštovanje pravila iz `Docs/stil/komandni-sto.md` (1920 × 1080, obje palete,
+    minimalna slova 13 px, tekst uz boju).
