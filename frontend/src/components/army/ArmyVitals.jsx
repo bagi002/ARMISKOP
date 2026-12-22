@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { StatTile } from '../ui';
 import ArmyFillRing from './ArmyFillRing';
 import { ARMY_ROOT_NODE_ID } from '../../utils/armyCommandCenterUi';
-import { buildNodeFormation, formatFillPercent } from '../../utils/armyNodeFormationUi';
+import { buildNodeFormation, formatFillWithShortage } from '../../utils/armyNodeFormationUi';
 import { ALL_CATEGORIES } from '../../utils/armyPageViewsUi';
 import { formatRoundedNumber } from '../../utils/displayNumber';
 import { describeTurnCosts, resolveArmyTurnCosts } from '../../utils/armyTurnCostsUi';
@@ -41,7 +41,7 @@ function ArmyVitals({ army, commandCenter, categories, onOpenView, desk }) {
         hint={`${formatRoundedNumber(typeCount)} tipova${incomingTotal > 0 ? ` · +${formatRoundedNumber(incomingTotal)} na putu` : ''}`}
         hintTone={incomingTotal > 0 ? 'positive' : ''}
         title="Otvori naoružanje cijele vojske" onClick={() => openRoot('weapons')} />
-      <Vital icon="statistics" label="Popunjenost jedinica" value={formatFillPercent(formation?.fillRatio ?? null)}
+      <Vital icon="statistics" label="Popunjenost jedinica" value={formatFillWithShortage(formation?.fillRatio ?? null, formation?.missing)}
         hint={resolveFillHint(formation)} hintTone={formation && formation.missing > 0 ? 'negative' : ''}
         tone={formation && formation.fillRatio !== null && formation.fillRatio < 0.6 ? 'warn' : ''}
         gauge={formation && formation.fillRatio !== null ? <ArmyFillRing fillRatio={formation.fillRatio} /> : null}

@@ -1,3 +1,6 @@
+import { formatRoundedNumber } from './displayNumber.js';
+import { pickPlural } from './pluralUi.js';
+
 // Pregled koristi postojece kapacitete, stanje i godinu kupovine (REQ-SW-626).
 const LOW_FILL = 0.7;
 const LOW_CONDITION = 70;
@@ -14,7 +17,31 @@ function resolveUnitFill(group) {
   return total > 0 ? filled / total : null;
 }
 
-function buildArmyAttention(army, currentYear) {
+const CATEGORY_NOUNS = Object.freeze({
+  small_arms: ['puška', 'puške', 'pušaka'],
+  armored_vehicles: ['oklopno vozilo', 'oklopna vozila', 'oklopnih vozila'],
+  artillery: ['artiljerijsko oruđe', 'artiljerijska oruđa', 'artiljerijskih oruđa'],
+  tanks: ['tenk', 'tenka', 'tenkova'],
+  helicopters: ['helikopter', 'helikoptera', 'helikoptera'],
+  aircraft: ['avion', 'aviona', 'aviona']
+});
+
+function countCategory({ value, label }, count) {
+  const nouns = CATEGORY_NOUNS[value];
+  return `${formatRoundedNumber(count)} ${nouns ? pickPlural(count, nouns) : label}`;
+}
+
+// Stvarni manjak kategorije kao odluka (REQ-SW-1374): samo ono što ne pokrivaju Rezerva i narudžbe, najveći prvi.
+function buildShortageAttention(shortage = []) {
+  return shortage.filter(({ toBuy }) => toBuy > 0).sort((left, right) => right.toBuy - left.toBuy).map((row) => {
+    const amount = countCategory(row, row.toBuy);
+    const covered = [row.fromReserve > 0 ? `Rezerva pokriva ${formatRoundedNumber(row.fromReserve)}` : '', row.arriving > 0 ? `naručeno ${formatRoundedNumber(row.arriving)}` : ''].filter(Boolean);
+    return { key: `category-${row.value}`, kind: 'category', category: row.value, label: row.label, title: `Fali ${amount}`,
+      description: `Manjak u ${formatRoundedNumber(row.unitCount)} ${pickPlural(row.unitCount, ['jedinici', 'jedinice', 'jedinica'])}${covered.length ? ` · ${covered.join(', ')}` : ''}`, action: `Naruči ${amount}` };
+  });
+}
+
+function buildArmyAttention(army, currentYear, shortage = []) {
   const units = (army.groups ?? []).filter((group) => group.type === 'unit' && !group.isDefault && !group.isReserve);
   const shortages = units.map((group) => ({ group, fill: resolveUnitFill(group) }))
     .filter(({ fill }) => fill !== null && fill < LOW_FILL)
@@ -30,7 +57,7 @@ function buildArmyAttention(army, currentYear) {
       title: stack.name, description: worn ? `Stanje ${Math.round(stack.conditionPercent)}% · potrebno obnavljanje` : 'Najmanje 20 godina od kupovine · bez modernizacije',
       action: Number(stack.modernizationLevel ?? 0) < 3 ? 'Modernizuj' : 'Povuci / prodaj' }];
   });
-  return [...shortages, ...equipment];
+  return [...shortages, ...buildShortageAttention(shortage), ...equipment];
 }
 
-export { buildArmyAttention, resolveArmyEngagements, resolveUnitFill };
+export { LOW_CONDITION, LOW_FILL, buildArmyAttention, buildShortageAttention, resolveArmyEngagements, resolveUnitFill };
