@@ -127,6 +127,7 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     && node.x >= rect.minX && node.x <= rect.maxX && node.y >= rect.minY && node.y <= rect.maxY).map((node) => node.id)));
 
   return {
+    map: record.map,
     nodes,
     selectedIds,
     selectedNodes,

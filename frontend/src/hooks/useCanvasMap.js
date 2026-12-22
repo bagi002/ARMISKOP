@@ -37,6 +37,7 @@ function useCanvasMap(scene, {
   const [box, setBox] = useState(null);
   const [canvasElement, setCanvasElement] = useState(null);
   const [zoomRatio, setZoomRatio] = useState(1);
+  const [isReady, setReady] = useState(false);
   const [hover, setHover] = useState(null);
   const [pointer, setPointer] = useState(null);
 
@@ -90,6 +91,7 @@ function useCanvasMap(scene, {
       } else {
         applyCamera(camera && previousFit && nextFit ? { ...camera, scale: (camera.scale / previousFit.scale) * nextFit.scale } : nextFit);
       }
+      if (cameraRef.current) setReady(true);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvasElement);
@@ -148,14 +150,15 @@ function useCanvasMap(scene, {
     tool, onSelect, onBoxSelect, onContextMenu, applyCamera, updateHover, setBox, pickOptions
   });
 
-  // Fokus na tacku mape (npr. "Prikazi na mapi"): centar kamere i bar nivo Region.
+  // Fokus na tacku mape (npr. "Prikazi na mapi"): centar kamere i bar nivo Region. Ceka prvu kameru (isReady),
+  // jer prvo uklapanje mape ima odnos 1 i samo ne pokrece novi prikaz.
   useEffect(() => {
     if (!focus || !cameraRef.current) return;
     const fitView = resolveFit(sceneRef, viewportRef);
     if (!fitView) return;
     applyCamera({ cx: focus.x, cy: focus.y, scale: Math.max(cameraRef.current.scale, fitView.scale * (focus.zoomRatio ?? 3)) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focus?.key, zoomRatio > 0 && Boolean(cameraRef.current)]);
+  }, [focus?.key, isReady]);
 
   return {
     attachCanvas,

@@ -71,10 +71,7 @@
 .ks-relations-bar .form-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; margin: 0; color: var(--ks-tih); font-size: 16px; white-space: nowrap; }
 .ks-relations-bar .form-row strong { color: var(--ks-tekst); }
 
-.ks-kin > .ui-tabs { display: flex; flex-wrap: wrap; gap: 3px; padding: 4px; background: var(--ks-udubljeno); border: 1px solid var(--ks-crna); box-shadow: var(--ks-dubina-udubljeno); }
-.ks-kin > .ui-tabs .ui-tab { min-height: 34px; padding: 4px 12px; font-size: 16px; }
-.ks-kin > .ui-tabs .ui-tab[aria-selected='true'] { background: var(--ks-uzdignuto); color: var(--ks-tekst); box-shadow: inset 0 -3px var(--ks-akcija), var(--ks-dubina-dugme); }
-.ks-relations-content, .ks-relations-sheet, .ks-kin-work { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
+.ks-relations-content, .ks-relations-sheet { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
 .ks-relations-sheet.ks-plate { overflow: auto; display: block; }
 .ks-talk-list { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
 .ks-talk-list > h2 { margin: 8px 18px; font: 700 30px/1.2 var(--ks-naslovi); }
@@ -96,7 +93,6 @@
 .ks-talk-rows button span { grid-column: 1; overflow-wrap: anywhere; font-size: 16px; }
 .ks-talk-rows button small { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 15px; color: var(--ks-tih); }
 .ks-talk-rows button[aria-current='true'] { background: var(--ks-uzdignuto); box-shadow: inset 3px 0 var(--ks-akcija), var(--ks-dubina-dugme); }
-.ks-kin { display: grid; gap: 9px; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
 .ks-kin-facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 6px 12px; }
 .ks-kin-facts dt { color: var(--ks-tih); font-size: 15px; }
 .ks-kin-facts dd { margin: 0; font: 700 19px/1.25 var(--ks-naslovi); }

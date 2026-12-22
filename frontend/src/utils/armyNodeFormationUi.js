@@ -61,6 +61,11 @@ function formatFillPercent(fillRatio) {
   return fillRatio === null || fillRatio === undefined ? '-' : `${Math.round(fillRatio * 100)}%`;
 }
 
+// Popuna sa manjkom nije 100%: komadi koji fale ne smiju nestati u zaokruživanju (REQ-SW-1361).
+function formatFillWithShortage(fillRatio, missing) {
+  return missing > 0 && fillRatio !== null && Math.round(fillRatio * 100) >= 100 ? '99%' : formatFillPercent(fillRatio);
+}
+
 // Plocice kategorija cvora: komadi, poeni, udio u poenima i red formacije kada postoji (REQ-SW-483).
 function buildNodeCategoryTiles(node, formation) {
   const totalPoints = Number(node?.points ?? 0);
@@ -81,4 +86,4 @@ function buildNodeCategoryTiles(node, formation) {
     .filter((tile) => tile.count > 0 || tile.maximum > 0);
 }
 
-export { buildNodeCategoryTiles, buildNodeFormation, formatFillPercent, resolveFillTone };
+export { buildNodeCategoryTiles, buildNodeFormation, formatFillPercent, formatFillWithShortage, resolveFillTone };

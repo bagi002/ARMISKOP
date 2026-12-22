@@ -55,7 +55,8 @@ function RelationsClassic({ simulationId, stateId, view, canAct, busy, handlers 
   );
 }
 
-// Isti podaci, adresa i radnje za oba prikaza; `desk` bira Komandni sto (REQ-SW-1285).
+// Isti podaci, adresa i radnje za oba prikaza; `desk` bira Komandni sto (REQ-SW-1285), koji kartice i stare adrese
+// tumači sam (REQ-SW-1364).
 function RelationsWorkspace({ simulationId, stateId, record, access, canAct, busy, handlers, desk = false, dissolution = null }) {
   const { panel, update } = useRelationsParams();
   const [params] = useSearchParams();

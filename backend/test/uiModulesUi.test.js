@@ -75,7 +75,10 @@ function collect(desk, canAct) {
   const render = (query) => renderInRouter(h(UiStyleProvider, { value: desk ? 'komanda' : null }, h(Workspace, {
     simulationId: '1', stateId: 1, record: RECORD, access: ACCESS, canAct, busy: false, handlers: HANDLERS, desk, dissolution: desk ? 'RASPUŠTANJE' : null
   })), `/simulations/1/states/1?tab=relations${query}`);
-  const pages = ['&with=2', '&with=3', '&panel=talks', '&panel=embassies', '&panel=kin', '&panel=archive', '&panel=dissolution'].map(render);
+  // Komandni sto isti sadržaj ima u odjeljcima dosijea svake države (REQ-SW-1364).
+  const dossiers = [2, 3].flatMap((id) => ['relation', 'treaties', 'embassy', 'kin', 'history'].map((section) => `&with=${id}&section=${section}`));
+  const pages = (desk ? [...dossiers, '&panel=talks', '&filter=embassies', '&panel=archive', '&panel=dissolution']
+    : ['&with=2', '&with=3', '&panel=talks', '&panel=embassies', '&panel=kin', '&panel=archive']).map(render);
   const html = pages.join('\n');
   return {
     pages, html, text: TEXT(html),
@@ -90,8 +93,12 @@ function collect(desk, canAct) {
 const SAME_FACT = new Map([
   ['Čeka tvoj odgovor: 4', /role="tab"[^>]*>Pregovori<span[^>]*>4<\/span>/],
   ['Poslato, čeka drugu stranu (2)', /Čeka drugu stranu\s*<span>2<\/span>/], ['Pregled', /Gdje stojimo/],
-  ['Ponude na čekanju: 4', /Ponude na čekanju\s*<span>4<\/span>/], ['Ukupno: 1', /ks-dossier-score">1</],
-  ['Odluke', /role="tab"[^>]*>Sunarodnici/], ['Sunarodnici u drugim državama', /role="tab"[^>]*>Sunarodnici/],
+  ['Ponude na čekanju: 4', /Ponude na čekanju\s*<span>4<\/span>/], ['Ukupno: 1', /Ima ambasadu\s*(?:<!-- -->)?\s*<b>1</],
+  ['Ambasade', /role="tab"[^>]*>Ambasada/], ['Ambasade ove države u svijetu', /Ima ambasadu/], ['nivo 2 · diplomata 3', /Naša: nivo 2, diplomata 3/],
+  // Strane ambasade se čitaju po državi: svaki dosije kaže ima li je ta država kod nas.
+  ...['Ambasada: 0 · diplomata: 0', 'Strane ambasade u mojoj državi', 'Strane ambasade: Država 1', 'Nema stranih ambasada',
+    'Kada druga država izgradi ambasadu ovdje, vidjeces je sa njenim diplomatama.'].map((text) => [text, /nema ambasadu kod nas\./]),
+  ['Vodi', /Učitavanje ambasade/], ['Odluke', /role="tab"[^>]*>Sunarodnici/], ['Sunarodnici u drugim državama', /role="tab"[^>]*>Sunarodnici/],
   ['Izvjestaj', /Završeni predmeti/],
   ['Države', /Odnosi/], ['Saveznici 1', /Saveznici 1/], ['Važno prvo', /title="Važno prvo: rat, rokovi, pa sporazumi"/],
   ['Najbolji odnos', /title="Najbolji ili najgori odnos prvo"/], ['Najgori odnos', /title="Najbolji ili najgori odnos prvo"/],
@@ -115,7 +122,10 @@ for (const canAct of [true, false]) {
     const desk = collect(true, canAct);
     assert.ok(classic.actions.size > 8);
     const has = (entry) => desk.text.includes(entry) || Boolean(SAME_FACT.get(entry)?.test(desk.html));
-    assert.deepEqual([...classic.links].filter((entry) => !desk.links.has(entry)), []);
+    // Ambasada se u Komandnom stolu vodi u dosijeu, pa nema odlaska na stranicu domaćina.
+    const isEmbassyLink = (entry) => /\/states\/\d+\?from=1$/.test(entry);
+    assert.deepEqual([...classic.links].filter((entry) => !desk.links.has(entry) && !isEmbassyLink(entry)), []);
+    assert.equal(/Učitavanje ambasade/.test(desk.html), canAct);
     assert.deepEqual([...classic.actions].filter((entry) => !desk.actions.has(entry) && !has(entry)), []);
     assert.deepEqual([...classic.texts].filter((entry) => !has(entry)), []);
     assert.ok(desk.pages.at(-1).includes('RASPUŠTANJE'));
@@ -169,18 +179,18 @@ test('stalna traka ima odredišta bez menija i čuva direktnu ponudu', () => {
     desk: true, dissolution: 'RASPUŠTANJE'
   })), `/simulations/1/states/1?tab=relations&panel=talks&offer=${offer.id}&with=2&filter=war`);
   assert.match(html, /role="tablist" aria-label="Odnosi"/);
-  assert.match(html, /role="tab"[^>]*>Sunarodnici/);
-  assert.match(html, /role="tab"[^>]*>Sporazumi/);
+  assert.deepEqual([...html.matchAll(/role="tab"[^>]*>([^<]+)/g)].map((match) => match[1]), ['Države', 'Pregovori', 'Arhiva']);
   assert.match(html, /role="tab"[^>]*aria-selected="true"[^>]*>Pregovori/);
   assert.match(html, /Ako prihvatiš/);
   assert.doesNotMatch(html, /class="ks-more/);
 });
 
 
-test('članica ima vidljivu Konfederaciju, a država bez članstva nema tu karticu', () => {
+test('članica ima vidljiv ulaz u Konfederaciju, a država bez članstva ga nema', () => {
   const state = (record) => renderInRouter(h(Workspace, {
     simulationId: '1', stateId: 1, record, access: ACCESS, canAct: true, handlers: HANDLERS, desk: true
   }), '/simulations/1/states/1?tab=relations');
-  assert.match(state({ ...RECORD, confederationMembership: { confederationId: 4 } }), /role="tab"[^>]*>Konfederacija/);
-  assert.doesNotMatch(state(RECORD), /role="tab"[^>]*>Konfederacija/);
+  assert.match(state({ ...RECORD, confederationMembership: { confederationId: 4 } }), /<button[^>]*>Konfederacija: prava i članice/);
+  assert.match(state({ ...RECORD, confederationMembers: { members: [{}, {}] } }), /<button[^>]*>Registar članica \(2\)/);
+  assert.doesNotMatch(state(RECORD), /Konfederacija: prava|Registar članica/);
 });

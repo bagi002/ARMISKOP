@@ -46,7 +46,6 @@
 @import './simulation-army-orgchart.css';
 @import './simulation-army-drag-drop.css';
 @import './simulation-army-nodes.css';
-@import './simulation-army-node-toggle.css';
 @import './simulation-army-detail-head.css';
 @import './simulation-army-distribution.css';
 @import './army-page-overview.css';
@@ -184,6 +183,7 @@
 @import './ks-armies.css';
 @import './ks-army-dossier.css';
 @import './ks-army-overview.css';
+@import './ks-army-formations.css';
 @import './ks-wars.css';
 @import './ks-market.css';
 @import './ks-market-request.css';
