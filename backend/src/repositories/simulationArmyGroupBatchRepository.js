@@ -141,6 +141,16 @@ const ACTIONS = Object.freeze({
     }
     for (const id of targets) await setSimulationArmyGroupFormation(simulationId, armyId, id, { action: formationAction });
     return { applied: targets.length, skipped: Math.max(0, expandToUnits(rows, selected).length - targets.length) };
+  },
+  // Prostor zadat visoj formaciji ponistava ranije prostore njenih podredjenih: oni dobijaju dio novog (REQ-SW-1377).
+  area: async ({ rows, selected, area }) => {
+    if (selected.some((row) => row.group_type !== 'holding' || row.branch_kind)) throw new Error('Prostor se zadaje formaciji: brigadi, diviziji ili armiji.');
+    for (const row of selected) {
+      await run('UPDATE simulation_army_groups SET map_area = ? WHERE id = ?;', [area ? JSON.stringify(area) : null, Number(row.id)]);
+      if (!area) continue;
+      for (const id of resolveDescendantGroupIds(rows, Number(row.id))) await run('UPDATE simulation_army_groups SET map_area = NULL WHERE id = ?;', [Number(id)]);
+    }
+    return { applied: selected.length, skipped: 0 };
   }
 });
 

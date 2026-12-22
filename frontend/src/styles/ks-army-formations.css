@@ -109,10 +109,10 @@
 .ks-formation-columns > section { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ks-formation-columns h3 { margin: 0; color: var(--ks-tih); font: 600 20px/1.1 var(--ks-naslovi); }
 
-.ks-formation-targets, .ks-formation-moves { margin: 0; padding: 0; overflow: auto; background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); list-style: none; scrollbar-width: thin; }
+.ks-formation-targets { margin: 0; padding: 0; overflow: auto; background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); list-style: none; scrollbar-width: thin; }
 .ks-formation-targets { flex: 1; min-height: 150px; max-height: 190px; }
 .ks-formation-targets li { font-size: 15px; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 1px 4px 1px 8px; }
-.ks-formation-targets li + li, .ks-formation-moves li + li { border-top: 1px solid var(--ks-linija); }
+.ks-formation-targets li + li { border-top: 1px solid var(--ks-linija); }
 .ks-formation-targets li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ks-formation-targets small, .ks-formation-gather small { color: var(--ks-tih); font-size: 14px; font-variant-numeric: tabular-nums; }
 .ks-formation-targets .is-blocked > span { color: var(--ks-tih); }
@@ -137,22 +137,9 @@
 .ks-formation-supply th:first-child { text-align: left; }
 .ks-formation-supply tbody th { font-weight: 400; }
 .ks-formation-supply thead th { background: var(--ks-plocha); color: var(--ks-tih); font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
-.ks-formation-regroup .ks-formation-supply :is(th, td) { padding-inline: 6px; white-space: nowrap; }
 .ks-formation-supply tbody tr { border-top: 1px solid var(--ks-linija); }
 
 .ks-formation-army header p { margin-left: auto; font-size: 14px; }
 .ks-formation-army > .ks-formation-columns { flex: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
-.ks-formation-regroup { min-height: 0; }
-.ks-formation-regroup header { min-height: 28px; }
-.ks-formation-regroup :is(h3, .ui-tab) { white-space: nowrap; }
-.ks-formation-regroup .ui-tabs { margin: 0; }
-.ks-formation-regroup-work { display: grid; flex: 1; min-height: 0; gap: 12px; }
-.ks-formation-regroup-work.has-moves { grid-template-columns: minmax(0, 1fr) minmax(0, 410px); }
-.ks-formations.is-list .ks-formation-regroup-work.has-moves { grid-template-columns: minmax(0, 1fr); align-content: start; overflow: auto; scrollbar-width: thin; }
-.ks-formation-regroup-work > div { min-height: 0; overflow: auto; scrollbar-width: thin; }
-.ks-formation-moves { min-height: 0; }
-.ks-formation-regroup small { display: block; margin-top: 5px; font-size: 14px; }
-.ks-formation-spread .ks-formation-pick:hover, .ks-formation-supply .ks-formation-pick:hover { text-decoration: underline; }
-.ks-formation-moves li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 5px 8px; font-size: 15px; }
-.ks-formation-moves li > span { grid-column: 1; padding-left: 23px; color: var(--ks-tih); }
-.ks-formation-moves li > .ui-button { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+.ks-formation-supply .ks-formation-pick:hover { text-decoration: underline; }
+.ks-formation-spatial > .ui-button { align-self: flex-start; }

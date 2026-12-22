@@ -18,7 +18,7 @@ function resolveFit(sceneRef, viewportRef) {
 function useCanvasMap(scene, {
   fitKey, highlightKey = null, showCities = true, showDecor = true, showCityBorders = false, onSelect = null, onHoverChange = null, tool = null, overlay = null,
   minLayerRatio = 0, selectedUnitIds = null, onBoxSelect = null, onContextMenu = null, focus = null, airRangePoints = null,
-  unitDepth = null, pickOptions = null, initialCamera = null, onCameraChange = null, zone = null
+  unitDepth = null, pickOptions = null, initialCamera = null, onCameraChange = null, zone = null, underlay = null
 }) {
   const rendererRef = useRef(null);
   const sceneRef = useRef(scene);
@@ -117,9 +117,9 @@ function useCanvasMap(scene, {
   }, [fitKey]);
 
   useEffect(() => {
-    optionsRef.current = { highlightKey, showCities, showDecor, showCityBorders, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth, zone };
+    optionsRef.current = { highlightKey, showCities, showDecor, showCityBorders, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth, zone, underlay };
     rendererRef.current?.setOptions(optionsRef.current);
-  }, [highlightKey, showCities, showDecor, showCityBorders, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth, zone]);
+  }, [highlightKey, showCities, showDecor, showCityBorders, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth, zone, underlay]);
 
   useEffect(() => {
     if (!canvasElement) return undefined;

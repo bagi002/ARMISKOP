@@ -3,6 +3,7 @@ import { GameButton, GameTabs } from '../../ui';
 
 const LAYOUTS = Object.freeze([
   { key: 'tree', label: 'Stablo', hint: 'Cijela organizacija vojske: ko kome pripada' },
+  { key: 'map', label: 'Karta', hint: 'Gdje je koja formacija i reorganizacija po teritoriji' },
   { key: 'list', label: 'Spisak', hint: 'Iste jedinice u tabeli, sa gradom, udaljenosti i naoružanjem' }
 ]);
 const MODES = Object.freeze([
@@ -10,7 +11,7 @@ const MODES = Object.freeze([
   { key: 'supply', label: 'Naoružanje', hint: 'Ima / treba po vrsti naoružanja' }
 ]);
 
-// Alati iznad Stabla i Spiska (REQ-SW-1361, REQ-SW-1370): prikaz, vid vojske, pretraga i filteri su isti u oba.
+// Alati iznad Stabla, Karte i Spiska (REQ-SW-1361, REQ-SW-1370, REQ-SW-1375): prikaz, vid vojske, pretraga i filteri su svuda isti.
 function FormationToolbar({ formations, layout, onLayoutChange, mode, onModeChange, onCreate, missingNode }) {
   const { branches, counts, view } = formations;
   const filters = BOARD_FILTERS.map(({ key, label }) => ({ key, label, badge: counts[key] }));

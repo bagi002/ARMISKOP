@@ -12,7 +12,9 @@ const GROUP_COLUMNS = [
   // Vid vojske (REQ-SW-470): ground | air | navy, NULL = obicna grupa.
   ['branch_kind', 'TEXT'],
   // Elitnost jedinice (REQ-SW-489): 1 Redovna .. 4 Gardijska.
-  ['elite_level', 'INTEGER NOT NULL DEFAULT 1']
+  ['elite_level', 'INTEGER NOT NULL DEFAULT 1'],
+  // Prostor koji formacija drzi (REQ-SW-1377): JSON [[x, y], ...] u koordinatama mape, NULL = nije zadat.
+  ['map_area', 'TEXT']
 ];
 
 // Postojeci holdinzi na vrhu vojske sa nazivom vida postaju vidovi pri uvodjenju kolone.

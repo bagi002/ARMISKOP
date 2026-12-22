@@ -24,7 +24,8 @@ const DESCRIBE = Object.freeze({
   elite: ({ eliteLevel }, _after, { applied }) => `Rang „${resolveEliteLabel(eliteLevel)}“ postavljen: ${formatRoundedNumber(applied)} jed.`,
   autoRefill: ({ enabled }, _after, { applied }) => `Automatska popuna ${enabled ? 'uključena' : 'isključena'}: ${formatRoundedNumber(applied)} jed.`,
   formation: ({ formationAction }, _after, { applied, skipped }) => (formationAction === 'reserve'
-    ? `U rezervni sastav ulazi: ${formatRoundedNumber(applied)} jed.` : `Aktivira se: ${formatRoundedNumber(applied)}.`) + skippedNote(skipped)
+    ? `U rezervni sastav ulazi: ${formatRoundedNumber(applied)} jed.` : `Aktivira se: ${formatRoundedNumber(applied)}.`) + skippedNote(skipped),
+  area: ({ area, groupIds }, after) => `${nameOf(after, groupIds[0])}: prostor je ${area ? 'zadat' : 'uklonjen'}.`
 });
 
 function describeGroupBatch(payload) {

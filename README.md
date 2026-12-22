@@ -184,8 +184,14 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   kartici. „Cijeli ekran“ otvara stablo preko cijele igre, sa radnjama za izbor na dnu; Esc ga vraća.
 - **Formacije vojske** (REQ-SW-1360 do REQ-SW-1363): Raspored → Spisak daje iste jedinice u tabeli, uz kartu i radnje.
   Izabrane jedinice jednim klikom prelaze u drugu ili novu formaciju, popunjavaju se iz Rezerve, dobijaju elitnost,
-  automatsku popunu i naređenja, ili se okupljaju u gradovima oko sredine izbora. „Prostorna provjera“ predlaže koje
-  jedinice da pređu u bližu formaciju. Na glavnoj mapi isto radi „Promijeni sastav“.
+  automatsku popunu i naređenja, ili se okupljaju u gradovima oko sredine izbora. Na glavnoj
+  mapi isto radi „Promijeni sastav“.
+- **Karta i reorganizacija vojske** (REQ-SW-1375, REQ-SW-1376): Raspored → Karta pokazuje područje svake formacije u njenoj
+  boji i koliko je jedinica daleko. Bez izbora nudi „Male izmjene“, „Novi sastav“ i „Premještanje“ dalekih jedinica u bliži
+  grad; „Sada / Poslije“ pokazuje ishod prije potvrde. Izabrana jedinica prelazi u drugu formaciju sa „Prebaci ovdje“.
+- **Prostor formacije** (REQ-SW-1377): na Karti izaberi brigadu ili diviziju, pa „Zadaj prostor“ i zaokruži ga mišem. Svaka
+  brigada dobija svoj povezan dio, a jedinice gradove u njemu; potvrda šalje sve odjednom. „Rasporedi ponovo“ vraća jedinice
+  koje su napustile prostor.
 - **Kartice vojske** (REQ-SW-1371 do REQ-SW-1374): Pregled u Potrebnoj pažnji nudi „Naruči“ za stvarni manjak. Nabavke
   pokazuju ugovore i šta stiže i dospijeva u narednim potezima. General se uključuje jednim od tri stila (Štedljivo,
   Uravnoteženo, Borbeno), uz pregled izmjena prije primjene; svaka opcija se i dalje podešava zasebno.

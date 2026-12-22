@@ -1,10 +1,11 @@
+import { FAR_KM } from '../../../shared/military/thoroughRegroupPlanner.js';
 import { resolveArmyGroupDisplayName } from './armyGroupNameUi.js';
 import { buildNodeFormation } from './armyNodeFormationUi.js';
 import { distanceKm, resolveSpread } from './armyFormationPositionsUi.js';
 import { armyCategoryLabels } from './simulationArmyDetailsUi.js';
 
 // Spisak formacija i jedinica vojske (REQ-SW-1361): redovi stabla, izbor više redova i filteri.
-const FAR_FROM_FORMATION_KM = 120;
+const FAR_FROM_FORMATION_KM = FAR_KM;
 
 const BOARD_FILTERS = Object.freeze([
   { key: 'all', label: 'Sve', matches: () => true },

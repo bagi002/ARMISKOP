@@ -8,6 +8,7 @@ import { resolveStackReadiness, resolveStackUpkeep } from '../../../shared/weapo
 import { resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
 import { attachGroupStaffing, normalizeGroupStaffing } from './armyGroupStaffingModel.js';
 import { attachGroupNaming } from './armyGroupNamingModel.js';
+import { parseAreaPoints } from '../../../shared/military/formationArea.js';
 
 function normalizeArmyGroupRow(row) {
   const parentGroupId = row.parent_group_id === null || row.parent_group_id === undefined ? null : Number(row.parent_group_id);
@@ -21,6 +22,7 @@ function normalizeArmyGroupRow(row) {
     name: row.name,
     isDefault: Boolean(Number(row.is_default ?? 0)),
     branchKind: row.branch_kind ?? null,
+    mapArea: parseAreaPoints(row.map_area),
     ...normalizeGroupStaffing(row),
     weaponStacks: [],
     childGroupIds: [],

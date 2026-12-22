@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { React, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
 
-// Ponašanje Spiska u Rasporedu i odjeljka „Promijeni sastav“ na mapi (REQ-SW-1361, REQ-SW-1363, Issue #863); Stablo je u armyTreeDesk951.
+// Ponašanje Spiska u Rasporedu i odjeljka „Promijeni sastav“ na mapi (REQ-SW-1361, REQ-SW-1363, REQ-SW-1375, Issue-i #863 i #962); Stablo je u armyTreeDesk951.
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
 const Details = load('pages/SimulationArmyDetailsPage.jsx').default;
 const Organization = load('components/map/MapUnitOrganization.jsx').default;
@@ -47,10 +47,10 @@ function mockApi(t, { mapStatus = 200 } = {}) {
   return sent;
 }
 
-async function openFormations(t, options) {
+async function openFormations(t, { layout = 'list', ...options } = {}) {
   const sent = mockApi(t, options);
   const view = await mount(h(MultiplayerProvider, { simulationId: 7 }, h(Routes, null,
-    h(Route, { path: '/simulations/:simulationId/armies/:armyId', element: h(Details) }))), { path: '/simulations/7/armies/1?view=structure&layout=list' });
+    h(Route, { path: '/simulations/:simulationId/armies/:armyId', element: h(Details) }))), { path: `/simulations/7/armies/1?view=structure&layout=${layout}` });
   t.after(() => view.unmount());
   const rows = () => [...view.container.querySelector('.ks-formation-table').querySelector('tbody').querySelectorAll('tr')];
   // Klik na red nosi i tipku Ctrl, koju zajednički click() ne šalje.
@@ -65,12 +65,28 @@ test('Spisak ima sve jedinice, stanje Rezerve i prostornu provjeru, a Stablo je 
   assert.equal(rows().length, 5);
   assert.match(container.querySelector('.ks-formation-foot').textContent, /Rezerva: 50 kom/);
   assert.match(container.querySelector('.ks-formation-map').textContent, /Partija nema mapu/);
-  assert.match(container.querySelector('.ks-formation-regroup').textContent, /Prostorna provjera/);
+  assert.match(container.querySelector('.ks-formation-spatial').textContent, /Prostorna provjera.*traži kartu/);
   await click(findButton(container, 'Stablo'));
   assert.equal(new URLSearchParams(view.location.search).get('layout'), null);
   assert.ok(container.querySelector('.ks-tree-scroll'));
   await click(findButton(container, 'Spisak'));
   assert.equal(new URLSearchParams(view.location.search).get('layout'), 'list');
+});
+
+test('Karta ima formacije, prebacivanje izbora i povratak na radnje u Spisku; bez mape nema prijedloga', async (t) => {
+  const { view, sent } = await openFormations(t, { layout: 'map' });
+  const { container } = view;
+  const list = () => container.querySelector('.ks-army-map-list');
+  assert.match(container.querySelector('.ks-formation-map').textContent, /Partija nema mapu/);
+  assert.match(container.querySelector('.ks-army-map-plan').textContent, /Prijedlog traži kartu/);
+  assert.ok(!findButton(list(), 'Prebaci ovdje'), 'bez izbora nema cilja');
+  await click(findButton(list(), '2. BRIGADA'));
+  assert.match(container.querySelector('.ks-army-map-selection').textContent, /2\. BRIGADA.*Jedinica 2 /);
+  await click(findButton(list(), 'Prebaci ovdje'));
+  assert.deepEqual(sent.at(-1), { action: 'move', moves: [{ groupId: 2, parentGroupId: 3 }], removeEmptied: false });
+  await click(findButton(container, 'Sastav i naoružanje u Spisku ›'));
+  assert.equal(new URLSearchParams(view.location.search).get('layout'), 'list');
+  assert.match(container.querySelector('.ks-formation-selection').querySelector('h2').textContent, /2\. BRIGADA/, 'izbor ostaje isti');
 });
 
 test('više izabranih jedinica jednim zahtjevom prelazi u drugu i u novu formaciju', async (t) => {
