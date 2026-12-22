@@ -60,6 +60,14 @@ async function saveMandateOption(simulationId, stateId, post, optionKey, patch) 
   });
 }
 
+async function saveMandateOptions(simulationId, stateId, post, options) {
+  return requestWarApi(`${governmentPath(simulationId, stateId)}/mandates/${encodeURIComponent(post)}/options`, {
+    method: 'POST',
+    body: { options },
+    fallbackMessage: 'Čuvanje stila nije uspjelo.'
+  });
+}
+
 async function saveMandateSettings(simulationId, stateId, post, settings) {
   return requestWarApi(`${governmentPath(simulationId, stateId)}/mandates/${encodeURIComponent(post)}/settings`, {
     method: 'POST',
@@ -119,6 +127,7 @@ export {
   fetchStateGovernment,
   reshuffleGovernment,
   saveMandateOption,
+  saveMandateOptions,
   saveMandateSettings,
   saveMinistryDirective
 };

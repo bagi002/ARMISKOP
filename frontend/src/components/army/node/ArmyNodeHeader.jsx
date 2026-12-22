@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import UnitSymbol from '../../units/UnitSymbol';
+import ArmyNodeTrail from '../ArmyNodeTrail';
 import ArmyNodeActions from './ArmyNodeActions';
 import ArmyNodeCategoryTiles from './ArmyNodeCategoryTiles';
 import ArmyNodeFormationStrip from './ArmyNodeFormationStrip';
@@ -25,7 +26,7 @@ function resolveFacts(node, childCount) {
     { key: 'weapons', label: 'Naoružanje', value: `${formatRoundedNumber(node.totalWeaponCount ?? 0)} kom`, hint: isGrouping && direct > 0 ? `bez podređenih ${formatRoundedNumber(direct)}` : '' },
     { key: 'points', label: 'Poeni', value: formatWeaponStat(node.points ?? 0) },
     { key: 'personnel', label: 'Ljudstvo', value: formatRoundedNumber(personnel), hint: personnel > 0 ? `${formatRoundedNumber(node.totalSoldiers ?? 0)} sa puškom` : '' },
-    isGrouping ? { key: 'children', label: 'Podčvorova', value: formatRoundedNumber(childCount) } : null,
+    isGrouping ? { key: 'children', label: 'Podređenih', value: formatRoundedNumber(childCount) } : null,
     // Lokacija (REQ-SW-352): najblizi grad jedinici ili tezistu holdinga.
     node.isArmyRoot ? null : { key: 'location', label: 'Lokacija', value: node.locationName ?? (node.isDefault ? 'Glavni grad (glavna rezerva)' : '-') }
   ].filter(Boolean);
@@ -33,7 +34,7 @@ function resolveFacts(node, childCount) {
 
 // Sazeto zaglavlje izabranog cvora: putanja, naslov sa akcijama, cinjenice u jednoj liniji, traka
 // formacije i plocice kategorija (REQ-SW-483).
-function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCategory = null, onSelectCategory, extraAction = null, desk, openFormation, incomingByNode, hideTrail = desk }) {
+function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCategory = null, onSelectCategory, extraAction = null, desk, missingNode, openFormation, incomingByNode }) {
   const { breadcrumb, childGroups, index, selectNode, selectedNode } = commandCenter;
   const formation = useMemo(() => buildNodeFormation(index, selectedNode), [index, selectedNode]);
   const formationBadge = resolveFormationBadge(selectedNode);
@@ -58,7 +59,7 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
 
   return (
     <header className="army-node-head">
-      {!hideTrail && breadcrumb.length > 1 ? (
+      {!desk && breadcrumb.length > 1 ? (
         <nav className="armyv3-breadcrumb" aria-label="Putanja izabranog čvora">
           {breadcrumb.map((crumb, crumbIndex) => (
             <span key={crumb.id} className="armyv3-breadcrumb-item">
@@ -74,8 +75,8 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
       <div className="army-node-title-row">
         <div className="army-node-title">
           {symbolSpec ? <UnitSymbol spec={symbolSpec} size={desk ? 'sm' : 'lg'} title={describeSymbol(symbolSpec)} /> : null}
-          <h2>{resolveArmyGroupDisplayName(selectedNode)}</h2>
-          <span className={`state-badge ${isGrouping ? 'confederation' : 'member'}`}>{resolveNodeTypeLabel(selectedNode)}</span>
+          {desk ? <ArmyNodeTrail commandCenter={commandCenter} missingNode={missingNode} /> : <h2>{resolveArmyGroupDisplayName(selectedNode)}</h2>}
+          <span className={desk ? 'ui-muted' : `state-badge ${isGrouping ? 'confederation' : 'member'}`}>{resolveNodeTypeLabel(selectedNode)}</span>
           {selectedNode.isDefault ? <span className="state-badge member">Glavna rezerva</span> : null}
           {formationBadge ? <span className={`army-readiness-badge ${formationBadge.tone}`}>{formationBadge.label}</span> : null}
         </div>

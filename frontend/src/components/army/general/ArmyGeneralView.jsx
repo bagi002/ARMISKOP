@@ -1,48 +1,55 @@
-import GamePanel from '../../ui/GamePanel';
+import { useState } from 'react';
+import { buildStylePayload, resolveGeneralStyle } from '../../../../../shared/military/generalStyles.js';
 import useArmyGeneral from '../../../hooks/useArmyGeneral';
-import GeneralBudgetCard from './GeneralBudgetCard';
-import GeneralGoalsCard from './GeneralGoalsCard';
-import GeneralOptionCard from './GeneralOptionCard';
 import ErrorState from '../../ui/ErrorState';
 import LoadingState from '../../ui/LoadingState';
+import GeneralBudgetCard from './GeneralBudgetCard';
+import GeneralGoalsCard from './GeneralGoalsCard';
+import GeneralOptionDetail from './GeneralOptionDetail';
+import GeneralOptionList from './GeneralOptionList';
+import GeneralStyleBar from './GeneralStyleBar';
+import GeneralStylePreview from './GeneralStylePreview';
 
-// Kartica General vojske: ciljevi, sektori, opcije mandata generala sa pregledom i izvjestajima, zahtjev za budzet (REQ-SW-401).
+// Kartica General vojske (REQ-SW-401, REQ-SW-1373): stil iznad osam opcija, detalj izabrane opcije, ciljevi, sektori i zahtjev za budžet.
 function ArmyGeneralView({ simulationId, armyId }) {
   const general = useArmyGeneral(simulationId, armyId);
+  const [selectedKey, setSelectedKey] = useState(null);
+  const [proposed, setProposed] = useState(null);
   const { record, error, busy } = general;
 
   if (!record) {
     return error ? <ErrorState message={error} /> : <LoadingState message="Učitavanje generala…" />;
   }
-  const enabledCount = record.options.filter((option) => option.enabled).length;
+  const { options, mandateDriven } = record;
+  const option = options.find(({ key }) => key === selectedKey) ?? options[0];
+  const select = (key) => { setSelectedKey(key); setProposed(null); };
+  const applyStyle = async () => {
+    if (await general.applyOptions(buildStylePayload(options, proposed))) setProposed(null);
+  };
 
   return (
-    <div className="general-view">
-      {error ? <p className="form-message error">{error}</p> : null}
-      <GamePanel chamfered={false} className="army-card general-card">
-        <header className="army-card-head">
-          <h2>General vojske {record.armyName}</h2>
-          <span className="mandate-chip">{enabledCount} / {record.options.length} uključeno</span>
-        </header>
-        <p className="dir-hint">
-          {record.mandateDriven
-            ? 'UN vojska: AI general uvijek uključen; ciljevi i neprijatelji dolaze isključivo iz važećih mandata rezolucija.'
-            : 'General radi poslije obračuna poteza i samo sa jedinicama bez ručnog naređenja; njegova naređenja na mapi su označena sa AI.'}
-          Ručno naređenje jedinici uvijek ima prednost.
-        </p>
-        <div className="mandate-options">
-          {record.options.map((option) => (
-            <GeneralOptionCard key={option.key} option={option} busy={busy}
-              onToggle={(enabled) => general.toggleOption(option.key, enabled)}
-              onSaveParams={(params) => general.saveParams(option.key, params)} />
-          ))}
+    <div className="ks-general">
+      {error ? <p className="form-message error" role="alert">{error}</p> : null}
+      {mandateDriven ? (
+        <p className="ks-panel ks-general-un">UN vojska: AI general je uvijek uključen, a ciljevi i neprijatelji dolaze isključivo iz važećih mandata rezolucija.</p>
+      ) : (
+        <GeneralStyleBar current={resolveGeneralStyle(options)} proposed={proposed} busy={busy} onPropose={setProposed}
+          enabledCount={options.filter(({ enabled }) => enabled).length} optionCount={options.length} />
+      )}
+      <div className="ks-general-work">
+        <GeneralOptionList options={options} selectedKey={proposed ? null : option.key} busy={busy || mandateDriven} onSelect={select} onToggle={general.toggleOption} />
+        {proposed && !mandateDriven ? (
+          <GeneralStylePreview options={options} styleKey={proposed} busy={busy} onApply={applyStyle} onCancel={() => setProposed(null)} />
+        ) : (
+          <GeneralOptionDetail option={option} busy={busy || mandateDriven} onSaveParams={(params) => general.saveParams(option.key, params)} />
+        )}
+        <div className="ks-general-side">
+          <GeneralGoalsCard record={record} busy={busy} onAdd={general.addGoal} onUpdate={general.updateGoal}
+            onMove={general.moveGoal} onDelete={general.deleteGoal} />
+          <GeneralBudgetCard budget={record.budget} request={record.budgetRequest} />
         </div>
-      </GamePanel>
-      <div className="general-side">
-        <GeneralGoalsCard record={record} busy={busy} onAdd={general.addGoal} onUpdate={general.updateGoal}
-          onMove={general.moveGoal} onDelete={general.deleteGoal} />
-        <GeneralBudgetCard budget={record.budget} request={record.budgetRequest} />
       </div>
+      <p className="ks-general-note">General radi poslije obračuna poteza i samo sa jedinicama bez ručnog naređenja; njegova naređenja na mapi nose oznaku AI. Ručno naređenje uvijek ima prednost.</p>
     </div>
   );
 }

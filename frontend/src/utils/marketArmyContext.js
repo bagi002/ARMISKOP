@@ -7,8 +7,9 @@ function resolveMarketArmy(armies, buyerStateId, requestedArmyId) {
   return { armies: owned, armyId: selected ? String(selected.id) : '' };
 }
 
-function armyMarketLink(simulationId, army, returnPath) {
+function armyMarketLink(simulationId, army, returnPath, category = null) {
   const params = new URLSearchParams({ state: army.stateId, army: army.id });
+  if (category) params.set('category', category);
   return withReturnPath(`/simulations/${simulationId}/market?${params}`, returnPath);
 }
 

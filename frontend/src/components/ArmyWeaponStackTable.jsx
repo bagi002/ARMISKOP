@@ -29,7 +29,7 @@ function ArmyWeaponStackTable({ compact, categoryStacks, groupNameById, hideRead
 
   return (
     <DataTable
-      className="armies-table armyv3-stack-table"
+      className={`armies-table armyv3-stack-table${compact ? ' is-compact' : ''}`}
       wrapClassName="armies-table-wrap armyv3-stack-table-wrap"
       label="Tipovi naoružanja"
       columns={columns}

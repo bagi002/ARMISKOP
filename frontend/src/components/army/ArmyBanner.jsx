@@ -59,7 +59,7 @@ function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter
           <ul>{battleLinks.map(({ id, name: battleName, to }) => <li key={id}><Link to={to}>{battleName}</Link></li>)}</ul>
         </details>
       ) : <Chip tone={battles ? 'red' : 'green'}>{battles ? `U bitci · ${battles}` : 'Van bitke'}</Chip>}
-      <ArmyFillBar ratio={formation?.fillRatio} className="army-banner-fill" />
+      <ArmyFillBar ratio={formation?.fillRatio} missing={formation?.missing} className="army-banner-fill" />
       <ArmyBaseCitySelect army={army} simulationId={simulationId} />
     </>
   );

@@ -6,11 +6,11 @@ import ContractMoneyFacts from './procurement/ContractMoneyFacts';
 import ProcurementDetailHead from './procurement/ProcurementDetailHead';
 import { statusTone } from '../utils/procurementTone';
 import ContractScheduleTables from './procurement/ContractScheduleTables';
-import { GamePanel } from './ui';
+import { GameButton, GamePanel } from './ui';
 
 // Detalj otvorenog ugovora vojske: novac, serije, rate i akcije korekcije (REQ-SW-180);
 // ugovor bez jedinice nudi raspored u jedinice (REQ-SW-205).
-function ArmyProcurementDetail({ contract, timeline, groupName, actions, allocation, desk = false }) {
+function ArmyProcurementDetail({ contract, timeline, groupName, actions, allocation, onClose = null, desk = false }) {
   const isOpen = isOpenContract(contract);
   const needsAllocation = isOpen && contract.allocationPending;
 
@@ -19,7 +19,6 @@ function ArmyProcurementDetail({ contract, timeline, groupName, actions, allocat
   const meta = [contract.companyName, `Potpisan ${formatTurn(contract.signedTurn, timeline)}`, contract.terms?.label,
     groupName ? `prima ${groupName}` : null].filter(Boolean).join(' · ');
   const facts = [
-    { key: 'total', label: 'Vrijednost', value: formatMoney(contract.totalValue) },
     { key: 'delivery', label: 'Sljedeća isporuka', value: summary.nextBatch ? formatTurn(summary.nextBatch.dueTurn, timeline) : '—' },
     { key: 'payment', label: 'Sljedeća rata', value: summary.nextInstallment
       ? `${formatTurn(summary.nextInstallment.dueTurn, timeline)} · ${formatMoney(summary.nextInstallment.amount)}` : '—' }
@@ -29,9 +28,10 @@ function ArmyProcurementDetail({ contract, timeline, groupName, actions, allocat
   ) : null;
 
   return (
-    <GamePanel className="army-procurement-detail" accent="gold" title={desk ? undefined : title}>
+    <GamePanel className="army-procurement-detail" accent={desk ? undefined : 'gold'} title={desk ? undefined : title}>
       <div className="army-procurement-detail-body">
-        {desk ? <ProcurementDetailHead title={title} meta={meta} facts={facts}
+        {desk ? <ProcurementDetailHead as="h2" title={title} meta={meta} facts={facts}
+          actions={onClose ? <GameButton size="small" variant="ghost" onClick={onClose}>Zatvori</GameButton> : null}
           status={{ label: CONTRACT_STATUS_LABELS[contract.status] ?? contract.status, tone: statusTone(contract.status) }} />
           : <p className="ui-muted">{meta}</p>}
         {desk ? contractActions : null}

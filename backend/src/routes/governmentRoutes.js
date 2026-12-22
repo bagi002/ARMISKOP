@@ -13,6 +13,7 @@ import {
   postGovernmentDismiss,
   postGovernmentReshuffle,
   postMandateOption,
+  postMandateOptions,
   postMandateSettings,
   postMinistryDirective,
   postStrategyProfile
@@ -31,6 +32,7 @@ governmentRoutes.get(`${base}/directives/:ministry`, getMinistryDirective);
 governmentRoutes.post(`${base}/directives/:ministry`, postMinistryDirective);
 governmentRoutes.get(`${base}/mandates/:post`, getMandate);
 governmentRoutes.post(`${base}/mandates/:post/options/:optionKey`, postMandateOption);
+governmentRoutes.post(`${base}/mandates/:post/options`, postMandateOptions);
 governmentRoutes.post(`${base}/mandates/:post/settings`, postMandateSettings);
 governmentRoutes.get(`${base}/pending-decisions`, getPendingDecisions);
 governmentRoutes.post(`${base}/pending-decisions/:decisionId/confirm`, answerDecision('confirm'));

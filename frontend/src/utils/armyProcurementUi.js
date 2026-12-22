@@ -47,4 +47,24 @@ function buildArmyObligations(contracts, currentTurn) {
   return turns;
 }
 
-export { buildArmyObligations, isOpenContract, summarizeArmyContracts, summarizeContract };
+// Naredni potezi vojske (REQ-SW-1372): rate i isporuke zajedno; zaostalo ide u tekući potez, a dalje od prikaza u `later`.
+function buildArmyCalendar(contracts, currentTurn) {
+  const turns = Array.from({ length: CALENDAR_TURNS }, (_, index) => ({ turn: currentTurn + index, amount: 0, deliveries: [] }));
+  const later = { amount: 0, units: 0 };
+  contracts.filter(isOpenContract).forEach((contract) => {
+    dueInstallmentsOf(contract).forEach((installment) => {
+      const entry = turns[Math.max(0, installment.dueTurn - currentTurn)];
+      if (entry) entry.amount += installment.amount; else later.amount += installment.amount;
+    });
+    openBatchesOf(contract).forEach((batch) => {
+      const entry = turns[Math.max(0, batch.dueTurn - currentTurn)];
+      if (!entry) { later.units += batch.quantity; return; }
+      const known = entry.deliveries.find((delivery) => delivery.contractId === contract.id);
+      if (known) known.quantity += batch.quantity;
+      else entry.deliveries.push({ contractId: contract.id, productName: contract.productName, quantity: batch.quantity, isLate: batch.dueTurn < currentTurn });
+    });
+  });
+  return { turns, later };
+}
+
+export { buildArmyCalendar, buildArmyObligations, isOpenContract, summarizeArmyContracts, summarizeContract };

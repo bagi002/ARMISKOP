@@ -19593,13 +19593,13 @@
     samo vlasnik vojske.
 
 - id: REQ-SW-1361
-  name: Površina Formacije na kartici Raspored
+  name: Spisak formacija, karta i radnje za izbor na kartici Raspored
   status: In Review
   refines: REQ-013
   description: >
-    Issue #863. Dopuna REQ-SW-957 i REQ-SW-1302. Raspored na Komandnom stolu otvara Formacije: lijevo spisak svih
-    jedinica po formacijama, desno karta partije, a ispod nje radnje za izbor. Dijagram cijele vojske sa svim
-    dosadašnjim radnjama ostaje u prikazu Šema (`?layout=chart`).
+    Issue-i #863 i #951. Dopuna REQ-SW-957 i REQ-SW-1302. Raspored na Komandnom stolu ima dva prikaza iste organizacije:
+    Stablo (REQ-SW-1370), koje se prvo otvara, i Spisak (`?layout=list`): lijevo spisak svih jedinica po formacijama,
+    desno karta partije, a ispod nje radnje za izbor. Karta i radnje su iste u oba prikaza.
     Spisak ima kolone Položaj (ljudi, popuna, manjak, grad, udaljenost jedinice od težišta formacije, raspon
     formacije) i Naoružanje (ima / treba po vrsti), pretragu po jedinici i gradu i filtere: fali oprema, 120 km ili
     više od formacije, rezervni sastav, u bici. Klik bira red, Ctrl i kvadratić dodaju, Shift bira niz, dvoklik otvara
@@ -19617,7 +19617,7 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue #863. Kada ništa nije izabrano, Formacije prikazuju raspon svake formacije i prijedlog pregrupisavanja:
+    Issue #863. Kada ništa nije izabrano, Raspored prikazuje raspon svake formacije i prijedlog pregrupisavanja:
     jedinice koje stoje bliže drugoj formaciji istog vida i roda. Prijedlog čuva 2–4 podređena po formaciji, traži
     dobitak od bar 25 km i ne predlaže prelazak poslije kojeg bi sama jedinica bila dalje od svoje formacije. Jedinice u
     bici, u prelazu rezervnog sastava i formacije sa nepoznatim položajem se izostavljaju. Svaka stavka se može skinuti;
@@ -19831,3 +19831,68 @@
     `?tab=government&cabinetPost=<post>&candidate=1`. `CabinetDesk` i klasični `StateGovernmentTab`
     otvaraju izbor kandidata na osnovu `candidate=1` za upražnjeno mjesto ili premijera i uklanjaju
     parametar po zatvaranju.
+
+- id: REQ-SW-1370
+  name: Stablo organizacije vojske sa premještanjem i prikazom preko cijelog ekrana
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue-i #951 i #892. Dopuna REQ-SW-1361. Raspored prvo otvara Stablo: vojska i Rezerva na vrhu, ispod njih vidovi,
+    formacije i jedinice, složene ispod svoje formacije. Stara adresa šeme (`?layout=chart`) vodi na Stablo. Prekidač
+    vida prikazuje cijelu vojsku, samo Kopnenu vojsku ili samo RV i PVO; pretraga i filteri iz Spiska ističu pogotke.
+    Kartica nosi samo simbol, naziv, popunu, broj jedinica formacije i oznaku kada nešto traži pažnju (u bici, slaba
+    popuna, prazna formacija, istrošena oprema, na putu, 120 km ili više od formacije). Rezervni sastav pokazuje katanac
+    na simbolu. Svi ostali brojevi (naoružanje, manjak, poeni, ljudi, grad, udaljenost, raspon, elitnost i kategorije sa
+    naručenim) su u okviru koji se otvara kada pokazivač zastane na kartici, a pritisak na karticu ga zatvara.
+    Hijerarhija se mijenja u samom stablu. Prevlačenje kartice, ili cijelog izbora, na formaciju ga premješta; cijeli
+    stupac formacije je cilj. Kartica vojske prima na vrh vojske, a mjesto „+“ pravi novu formaciju od prevučenih ili
+    izabranih grupa. Tokom prevlačenja su istaknuta samo mjesta koja po pravilima REQ-SW-1360 mogu primiti izbor, a uz
+    ivicu vidnog polja stablo se samo pomjera. Klik bira, Ctrl dodaje, Shift bira niz, dvoklik otvara naoružanje, a desni
+    klik vodi na radnje. Grane se skupljaju pojedinačno ili sve odjednom; skupljena formacija pokazuje simbole jedinica.
+    Dugme „Cijeli ekran“ otvara alate i stablo preko cijele igre. Tada jedan red na dnu nosi izbor: premještanje u drugu
+    ili novu formaciju i sve radnje jednog čvora. Isto dugme ili Esc vraća stablo uz radnje i kartu, prije menija pauze;
+    otvoren prozor se zatvara prvi. Izbor, skupljene grane i položaj stabla se pri tome ne gube. Slova su najmanje 13 px,
+    a vojska koja ne staje u širinu pomjera se unutar stabla, bez skrola stranice.
+
+- id: REQ-SW-1371
+  name: Čitljiva kartica Naoružanje u dosijeu vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #951. Dopuna REQ-SW-1302. Putanja do izabranog čvora je naslov ploče: nadređene grupe su veze, a izabrani čvor
+    je naslov. Stablo jedinica ima kolone Popuna i Komada umjesto tačaka i legende. Tabela naoružanja se pomjera
+    unutar ploče, pa filteri i zaglavlje ostaju vidljivi. Popuna sa manjkom se ni ovdje ne zaokružuje na 100%, u stablu
+    i u traci formacije, pa je broj isti kao u Rasporedu i Pregledu.
+
+- id: REQ-SW-1372
+  name: Ugovori i naredni potezi na kartici Nabavke
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #951. Dopuna REQ-SW-1302. Nabavke imaju dvije ploče. Lijevo je registar ugovora (aktivni / završeni i otkazani)
+    sa zbirom, količinom koja stiže, sljedećom isporukom, ratom i stanjem. Desno je pregled narednih poteza: šta stiže i
+    koliko se plaća u svakom od njih. Izbor ugovora u registru ili u pregledu otvara njegov dosije na istom mjestu, sa
+    svim dosadašnjim radnjama (rate, aneks, otkazivanje), a „Zatvori“ vraća pregled. Izbor se čuva u adresi.
+
+- id: REQ-SW-1373
+  name: Tri gotova stila AI generala
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue-i #916 i #951. General ima tri stila: Štedljivo, Uravnoteženo i Borbeno. Svaki zadaje svih osam opcija i
+    njihove parametre u dozvoljenim granicama; Uravnoteženo su podrazumijevane vrijednosti. Prije primjene igrač vidi šta
+    se mijenja: koje se opcije uključuju ili isključuju i koji parametri dobijaju drugu vrijednost. Stanje koje ne
+    odgovara nijednom stilu piše „Prilagođeno“, a „Isključi sve“ gasi opcije i čuva njihove parametre. Opcije se i
+    dalje podešavaju pojedinačno: lista lijevo, a desno sljedeći potez, prošli potez i parametri izabrane opcije.
+    `POST /api/simulations/:id/states/:stateId/mandates/:post/options` čuva više opcija u jednoj transakciji; greška u
+    jednoj ne mijenja nijednu, a prazan spisak i ista opcija dva puta se odbijaju. Prava su ista kao za jednu opciju.
+
+- id: REQ-SW-1374
+  name: Stvarni manjak kao odluka u Potrebnoj pažnji
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue-i #930 i #951. Dopuna REQ-SW-1302. Potrebna pažnja na Pregledu navodi i svaku kategoriju u kojoj manjak ne
+    pokrivaju ni Rezerva ni naručeno, najveći prvi, sa brojem jedinica i već pokrivenim dijelom. Dugme „Naruči N …“
+    otvara Nabavku sa izabranom vojskom i kategorijom; samo prva stavka je glavna radnja ploče. Popuna vojske kojoj
+    nešto fali ne prikazuje se kao 100%.

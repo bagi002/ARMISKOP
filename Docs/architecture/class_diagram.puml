@@ -15181,7 +15181,7 @@ class simulationArmyGroupBatchRepository863 <<repository>> {
 }
 simulationArmyGroupBatchService863 --> simulationArmyGroupBatchRepository863 : jedna transakcija, nazivi na kraju
 
-' REQ-SW-1361, REQ-SW-1362: površina Formacije i prostorna provjera (#863)
+' REQ-SW-1361, REQ-SW-1362: Spisak, karta i prostorna provjera (#863)
 class territorialRegroupPlanner863 <<shared>> {
   +REGROUP_LIMITS : 2–4 podređena, dobitak od 25 km
   +planTerritorialRegroup(members, formations, options) : {moves, formations}
@@ -15270,4 +15270,80 @@ SimulationArmiesPage ..> armyRegistryDeskUi1366 : redirect bez ?list=1; čuva ar
 ArmyRegistryDesk ..> armyRegistryDeskUi1366 : sortArmyRows + selectedDirectoryEntry
 PlayDeskNav ..> armyRegistryDeskUi1366 : Vojska -> /armies/:id; Vojske -> ?mine=1&list=1
 ArmyBanner ..> armyRegistryDeskUi1366 : resolveArmyCrumb(explicitList)
+
+' REQ-SW-1370: stablo organizacije vojske (#951, #892)
+class ArmyTree951 <<React>> {
+  +vojska, Rezerva, vidovi, formacije i jedinice
+  +pomjeranje uz ivicu tokom prevlačenja
+}
+class ArmyTreeBranch951 <<React>>
+class ArmyTreeCard951 <<React>> {
+  +simbol, naziv, popuna, najviše jedna oznaka
+}
+class ArmyTreeHover951 <<React>> {
+  +svi brojevi kartice; resolvePlace(box, screen)
+}
+class ArmyTreeActions951 <<React>> {
+  +premještanje, nova formacija i radnje čvora u jednom redu
+}
+class armyTreeUi951 <<util>> {
+  +buildArmyTree(rows), measureTree(node, collapsed)
+  +listBranchViews(rows), filterRowsByBranch(rows, branch)
+  +resolveCardFlag(row, context), resolveEdgeStep(at, start, end)
+}
+class useFormationDrag951 <<hook>> {
+  +getSourceProps(row), getTargetProps(key, resolveError, onDrop), resolveTargetClass(...)
+}
+class useTreeHover951 <<hook>>
+class useEscapeLayer951 <<hook>> {
+  +Esc zatvara sloj prije menija pauze
+}
+ArmyFormationsView863 *-- ArmyTree951
+ArmyFormationsView863 *-- ArmyTreeActions951 : preko cijelog ekrana
+ArmyFormationsView863 ..> useEscapeLayer951
+ArmyTree951 *-- ArmyTreeBranch951
+ArmyTreeBranch951 *-- ArmyTreeCard951
+ArmyTree951 *-- ArmyTreeHover951
+ArmyTree951 ..> armyTreeUi951
+ArmyTree951 ..> useFormationDrag951
+ArmyTree951 ..> useTreeHover951
+FormationBoard863 ..> useFormationDrag951 : isto prevlačenje u Spisku
+
+' REQ-SW-1371, REQ-SW-1372, REQ-SW-1374: kartice Naoružanje, Nabavke i Pregled (#951, #930)
+class ArmyNodeTrail951 <<React>> {
+  +nadređene kao veze, izabrani čvor kao naslov
+}
+class ArmyContractsDesk951 <<React>>
+class ContractCalendar951 <<React>> {
+  +isporuke i rate po potezu
+}
+class armyProcurementUi951 <<util>> {
+  +buildArmyCalendar(...)
+}
+class armyReviewUi951 <<util>> {
+  +buildShortageAttention(shortage), buildArmyAttention(army, year, shortage)
+}
+ArmyContractsDesk951 *-- ContractCalendar951
+ContractCalendar951 ..> armyProcurementUi951
+
+' REQ-SW-1373: stilovi generala (#916)
+class generalStyles916 <<shared>> {
+  +GENERAL_STYLES : thrifty | balanced | combat
+  +resolveStyleOptions(key), resolveGeneralStyle(options)
+  +describeStyleChange(options, key), buildStylePayload(options, key)
+}
+class ArmyGeneralView916 <<React>>
+class GeneralStyleBar916 <<React>>
+class GeneralStylePreview916 <<React>>
+class GeneralOptionList916 <<React>>
+class GeneralOptionDetail916 <<React>>
+class mandateOptionsBatch916 <<service>> {
+  +saveMandateOptionsRecord(simulationId, stateId, post, {options}, actor)
+}
+ArmyGeneralView916 *-- GeneralStyleBar916
+ArmyGeneralView916 *-- GeneralStylePreview916
+ArmyGeneralView916 *-- GeneralOptionList916
+ArmyGeneralView916 *-- GeneralOptionDetail916
+ArmyGeneralView916 ..> generalStyles916
+ArmyGeneralView916 ..> mandateOptionsBatch916 : POST /mandates/:post/options
 @enduml

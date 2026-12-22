@@ -1,6 +1,6 @@
 import { appointGovernmentMember, dismissGovernmentMember, reshuffleGovernment } from '../services/government/governmentActionService.js';
 import { getStateGovernmentRecord } from '../services/government/governmentReadService.js';
-import { getMandateRecord, saveMandateOptionRecord, saveMandateSettingsRecord } from '../services/government/mandateService.js';
+import { getMandateRecord, saveMandateOptionRecord, saveMandateOptionsRecord, saveMandateSettingsRecord } from '../services/government/mandateService.js';
 import { getMinistryDirectiveRecord, saveMinistryDirectiveRecord } from '../services/government/ministryDirectiveService.js';
 import {
   answerPendingDecision,
@@ -54,6 +54,9 @@ const getMandate = respond((request) => getMandateRecord(request.params.simulati
 const postMandateOption = respond((request) => saveMandateOptionRecord(
   request.params.simulationId, request.params.stateId, request.params.post, request.params.optionKey, request.body, resolveMandateActor(request)
 ));
+const postMandateOptions = respond((request) => saveMandateOptionsRecord(
+  request.params.simulationId, request.params.stateId, request.params.post, request.body, resolveMandateActor(request)
+));
 const postMandateSettings = respond((request) => saveMandateSettingsRecord(
   request.params.simulationId, request.params.stateId, request.params.post, request.body, resolveMandateActor(request)
 ));
@@ -105,6 +108,7 @@ export {
   postGovernmentDismiss,
   postGovernmentReshuffle,
   postMandateOption,
+  postMandateOptions,
   postMandateSettings,
   postMinistryDirective,
   postStrategyProfile

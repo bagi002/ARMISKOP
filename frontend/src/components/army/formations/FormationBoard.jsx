@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import useFormationDrag from '../../../hooks/useFormationDrag';
 import { resolveMoveError } from '../../../utils/armyFormationMoveUi';
-import { resolveSelectionRoots } from '../../../utils/armyFormationBoardUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { armyCategoryLabels } from '../../../utils/simulationArmyDetailsUi';
 import { GameButton } from '../../ui';
@@ -20,24 +20,11 @@ const COLUMNS = Object.freeze({
 // Spisak formacija i jedinica (REQ-SW-1361): klik bira, Ctrl dodaje, Shift bira opseg, a prevlačenje izbora na formaciju ga premješta.
 function FormationBoard({ formations, army, mode, isSaving, stateColor, onMove, onOpenWeapons }) {
   const { index, mapUnits, selection, view, visibleRows } = formations;
-  const [dragIds, setDragIds] = useState(null);
-  const [dropId, setDropId] = useState(null);
+  const drag = useFormationDrag({ index, selection, isSaving });
   const columns = COLUMNS[mode];
   const reserve = army.groups.find((group) => group.isDefault) ?? null;
   const nodeById = useMemo(() => new Map(mapUnits.nodes.map((node) => [node.id, node])), [mapUnits.nodes]);
-  const endDrag = () => { setDragIds(null); setDropId(null); };
-  const startDrag = (event, row) => {
-    const ids = selection.selectedIds.has(row.id) ? resolveSelectionRoots(index, selection.selectedIds) : [row.id];
-    event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData('text/plain', ids.join(','));
-    setDragIds(ids);
-  };
-  const canDrop = (row) => Boolean(dragIds) && !isSaving && row.group.type === 'holding' && !resolveMoveError(index, dragIds, row.id);
-  const drop = (event, row) => {
-    event.preventDefault();
-    if (canDrop(row)) onMove(dragIds, row.id);
-    endDrag();
-  };
+  const isDropBlocked = (row) => (ids) => (row.group.type === 'holding' ? resolveMoveError(index, ids, row.id) : 'Jedinica nema podređene.');
 
   return (
     <section className="ks-panel ks-formation-board" aria-label="Formacije i jedinice">
@@ -54,10 +41,9 @@ function FormationBoard({ formations, army, mode, isSaving, stateColor, onMove, 
             {visibleRows.map((row) => (
               <FormationBoardRow key={row.id} row={row} node={nodeById.get(row.id)} columns={columns} stateColor={stateColor}
                 isSelected={selection.selectedIds.has(row.id)} isWithin={mapUnits.highlightIds.has(row.id)} isCollapsed={view.collapsed.has(row.id)}
-                isDropTarget={dropId === row.id} isDragging={Boolean(dragIds?.includes(row.id))}
+                isDropTarget={drag.dropKey === row.id} isDragging={Boolean(drag.dragIds?.includes(row.id))}
                 onChoose={selection.choose} onToggle={view.toggleRow} onOpen={() => onOpenWeapons({ node: row.id })}
-                onDragStart={(event) => startDrag(event, row)} onDragEnd={endDrag} onDrop={(event) => drop(event, row)}
-                onDragOver={(event) => { if (canDrop(row)) { event.preventDefault(); setDropId(row.id); } else if (dropId) setDropId(null); }} />
+                dragProps={{ ...drag.getSourceProps(row), ...drag.getTargetProps(row.id, isDropBlocked(row), (ids) => onMove(ids, row.id)) }} />
             ))}
           </tbody>
         </table>

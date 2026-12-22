@@ -1,3 +1,6 @@
+import { formatRoundedNumber } from './displayNumber.js';
+import { pickPlural } from './pluralUi.js';
+
 // Tekstovi kartice General (REQ-SW-401, REQ-SW-474).
 const SECTOR_MODE_LABELS = Object.freeze({ defend: 'Odbrana', attack: 'Napad', support: 'Pomoć' });
 
@@ -67,10 +70,19 @@ function goalParamsFromDraft(draft) {
   return params;
 }
 
+const countActions = (count) => `${count} ${pickPlural(count, ['radnja', 'radnje', 'radnji'])}`;
+
 function describeReport(report) {
-  if (!report) return 'Još nije radio ni jednog poteza.';
-  const spent = report.spent > 0 ? `, potrošeno ${Math.round(report.spent).toLocaleString('sr-RS')} EUR` : '';
-  return `Potez ${report.turnNumber}: ${report.actions.length} radnji${spent}.`;
+  if (!report) return 'Još nije radila';
+  const spent = report.spent > 0 ? `, ${formatRoundedNumber(report.spent)} EUR` : '';
+  return `Potez ${report.turnNumber}: ${countActions(report.actions.length)}${spent}`;
 }
 
-export { GOAL_FIELDS, SECTOR_MODE_LABELS, describeGoal, describeReport, goalDraft, goalParamsFromDraft };
+// Red spiska opcija (REQ-SW-1373): koliko radnji general planira, ili koliko bi ih bilo kada bi opcija bila uključena.
+function describePlannedActions(option) {
+  const count = option.preview?.actions?.length ?? 0;
+  if (!count) return option.enabled ? 'Nema šta da uradi' : 'Ne bi imala šta da uradi';
+  return option.enabled ? `Sljedeći potez: ${countActions(count)}` : `Uradila bi: ${countActions(count)}`;
+}
+
+export { GOAL_FIELDS, SECTOR_MODE_LABELS, describeGoal, describePlannedActions, describeReport, goalDraft, goalParamsFromDraft };

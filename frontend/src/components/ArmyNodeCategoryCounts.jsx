@@ -4,11 +4,13 @@ import { formatWeaponStat } from '../utils/procurementUi';
 
 // Po kategoriji: ima / planirano (ima + nepredato iz otvorenih ugovora) i zbirni poeni podstabla (REQ-SW-181, REQ-SW-286).
 // Hover okvir je dovoljno širok da brojevi ima / planirano stanu unutar ćelije (REQ-SW-1330).
-function ArmyNodeCategoryCounts({ node, nodeKey, incoming }) {
+// `onlyPresent` izostavlja vrste kojih nema ni u jedinici ni u narudžbi (kartica u stablu, REQ-SW-1370).
+function ArmyNodeCategoryCounts({ node, nodeKey, incoming, onlyPresent = false }) {
+  const categories = onlyPresent ? armyCategoryLabels.filter(({ key }) => Number(node[key] ?? 0) > 0 || Number(incoming?.[key] ?? 0) > 0) : armyCategoryLabels;
   return (
     <span className="armyv3-node-categories" role="note">
       <span className="armyv3-node-categories-title">Po kategorijama: ima / planirano, poeni</span>
-      {armyCategoryLabels.map((category) => {
+      {categories.map((category) => {
         const current = Number(node[category.key] ?? 0);
         const pending = Number(incoming?.[category.key] ?? 0);
         const planned = current + pending;
