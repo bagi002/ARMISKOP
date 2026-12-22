@@ -1,3 +1,4 @@
+import { ARMY_LIST_PARAM } from './armyRegistryDeskUi.js';
 import { resolveWorldDirectoryReturn } from './worldDirectoryUi.js';
 import { resolveDirectoryReturnPath, resolveStateReturnPath, RETURN_PARAM } from './cityReturnPath.js';
 import { resolveMapReturnPath } from './mapReturnContext.js';
@@ -56,7 +57,7 @@ function buildPlayDestinations(simulationId, activeStateId = null, { pathname, s
     map: [],
     state,
     military: [
-      dest('armies', 'Vojske', armiesHref(simulationId, stateId), 'my-armies'),
+      dest('armies', 'Vojske', armiesHref(simulationId, stateId, { list: true }), 'my-armies'),
       dest('wars', 'Ratovi i bitke', simulationPath(simulationId, '/wars'), 'wars'),
       dest('market', 'Nabavka', simulationPath(simulationId, '/market'), 'market'),
       ...(stateId ? [dest('defense', 'Odbrana', defenseDeskHref(simulationId, stateId, defenseBack))] : [])
@@ -112,15 +113,20 @@ function resolvePlayDeskLocation(pathname, search = '', { ownsState, activeState
   return { entry: 'world', destinationKey: WORLD_DESTINATIONS.has(segment) ? segment : 'states' };
 }
 
-function armiesHref(simulationId, stateId) {
-  return simulationPath(simulationId, stateId ? '/armies?mine=1' : '/armies');
+function armiesHref(simulationId, stateId, { list = false } = {}) {
+  if (!stateId) return simulationPath(simulationId, '/armies');
+  return simulationPath(simulationId, list ? `/armies?mine=1&${ARMY_LIST_PARAM}=1` : '/armies?mine=1');
 }
 
-function resolvePlayEntryHref(simulationId, entryKey, activeStateId = null) {
+function resolvePlayEntryHref(simulationId, entryKey, activeStateId = null, { singleArmyId = null } = {}) {
   const stateId = ownedId(activeStateId);
   if (entryKey === 'map') return simulationPath(simulationId, '/map');
   if (entryKey === 'state') return stateId ? stateHref(simulationId, stateId) : simulationPath(simulationId, '/states?desk=state');
-  if (entryKey === 'military') return armiesHref(simulationId, stateId);
+  if (entryKey === 'military') {
+    const armyId = ownedId(singleArmyId);
+    if (stateId && armyId) return simulationPath(simulationId, `/armies/${armyId}`);
+    return armiesHref(simulationId, stateId);
+  }
   if (entryKey === 'world') return simulationPath(simulationId, '/states');
   return simulationPath(simulationId);
 }

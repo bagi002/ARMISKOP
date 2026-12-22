@@ -32,7 +32,7 @@ function OwnedStates({ slot, close }) {
   );
 }
 
-function PlayDeskNav({ simulationId, activeStateId, activeEntry, shortcutMode }) {
+function PlayDeskNav({ simulationId, activeStateId, singleArmyId, activeEntry, shortcutMode }) {
   return (
     <nav className="ks-nav" aria-label="Komandni meni" data-tour={TOUR.rail}>
       {PLAY_DESK_ENTRIES.map((entry) => {
@@ -41,7 +41,7 @@ function PlayDeskNav({ simulationId, activeStateId, activeEntry, shortcutMode })
         const keys = [shortcut?.full, mapShortcut?.full].filter(Boolean);
         return (
           <Link key={entry.key} className="ks-nav-entry"
-            to={resolvePlayEntryHref(simulationId, entry.key, activeStateId)}
+            to={resolvePlayEntryHref(simulationId, entry.key, activeStateId, { singleArmyId })}
             aria-current={entry.key === activeEntry ? 'location' : undefined}
             aria-keyshortcuts={keys.length ? keys.join(' ') : undefined}
             title={keys.length ? `${entry.label} (${keys.join(' / ')})` : undefined}
@@ -56,10 +56,10 @@ function PlayDeskNav({ simulationId, activeStateId, activeEntry, shortcutMode })
 
 // Glavni meni Komandnog stola (REQ-SW-1285, REQ-SW-1292): SP/MP ima pet direktnih ulaza; GM na ekranu
 // Komandnog stola i dalje otvara spisak sa svakim odredištem lijevog menija.
-function DeskNav({ simulationId, navProfile, ownedStates, activeKey, stateSlot, activeStateId = null, activeEntry = null }) {
+function DeskNav({ simulationId, navProfile, ownedStates, activeKey, stateSlot, activeStateId = null, singleArmyId = null, activeEntry = null }) {
   const shortcutMode = useShortcutMode();
   if (navProfile === 'play') {
-    return <PlayDeskNav simulationId={simulationId} activeStateId={activeStateId} activeEntry={activeEntry} shortcutMode={shortcutMode} />;
+    return <PlayDeskNav simulationId={simulationId} activeStateId={activeStateId} singleArmyId={singleArmyId} activeEntry={activeEntry} shortcutMode={shortcutMode} />;
   }
   const linkProps = (item) => {
     const shortcut = formatShortcut(item.shortcut, shortcutMode);

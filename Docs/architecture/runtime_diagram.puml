@@ -7676,4 +7676,25 @@ MapUi931 -> Policy931 : resolveRelationLevel(value)
 Policy931 --> MapUi931 : { key, label } (5 nivoa)
 MapUi931 --> Map931 : tone/strength po vrijednosti + label iz RELATION_LEVELS
 Map931 --> Player931 : isti nazivi kao u Odnosima i legenda sa 5 nivoa (−100, −50, −15, +15, +50, +100)
+
+newpage Automatski izbor prve vojske i direktan ulaz (#929, REQ-SW-1366)
+actor "Igrač" as Player1366
+participant "DeskNav / GameShell" as Nav1366
+participant "SimulationArmiesPage" as RegPage1366
+participant "ArmyRegistryDesk" as RegDesk1366
+participant "ArmyBanner / ArmyDeskHead" as Banner1366
+alt tačno jedna vlastita vojska
+  Player1366 -> Nav1366 : klik na Vojska
+  Nav1366 -> Banner1366 : /simulations/:id/armies/:armyId
+  Player1366 -> RegPage1366 : direktan ulaz na /armies?mine=1 (bez list, army, q, sort, dir)
+  RegPage1366 --> Banner1366 : replace -> /armies/:armyId?from=...&list=1
+  Player1366 -> Banner1366 : klik na Moje vojske (ili Vojske u drugoj traci)
+  Banner1366 -> RegDesk1366 : /armies?mine=1&list=1 (ne vraća u dosije; prva vojska izabrana)
+else više vojski bez ?army=
+  Player1366 -> RegDesk1366 : otvara registar
+  RegDesk1366 --> Player1366 : sortArmyRows + selectedDirectoryEntry bira prvu vojsku
+else nula vojski
+  Player1366 -> RegDesk1366 : otvara registar
+  RegDesk1366 --> Player1366 : prazna poruka i dugme Kreiraj vojsku
+end
 @enduml

@@ -25,7 +25,7 @@ function ArmyBanner({ army, simulationId, holdingCount, unitCount, commandCenter
   const [searchParams] = useSearchParams();
   const { usesSeats, ownsState } = useMultiplayer();
   const [name, setName] = useState(army.name);
-  const crumb = resolveArmyCrumb(simulationId, { usesSeats: usesSeats && ownsState(army.stateId), searchParams });
+  const crumb = resolveArmyCrumb(simulationId, { usesSeats: usesSeats && ownsState(army.stateId), searchParams, explicitList: Boolean(tabs) });
   const marketBack = marketReturnPath(searchParams, simulationId);
   const mapLink = resolveArmyMapLink(searchParams, simulationId, army.hasMap);
   const formation = buildNodeFormation(commandCenter?.index, commandCenter?.rootNode);
