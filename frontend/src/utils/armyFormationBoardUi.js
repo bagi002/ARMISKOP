@@ -68,23 +68,27 @@ function buildBoardRows(index, positions = null) {
   return rows;
 }
 
+// Redovi koje filter i pretraga pogađaju; null znači da ništa nije zadato.
+function matchBoardRows(rows, { filter = 'all', search = '' } = {}) {
+  const term = search.trim().toLocaleLowerCase('sr');
+  if (filter === 'all' && !term) return null;
+  const { matches } = BOARD_FILTERS.find((entry) => entry.key === filter) ?? BOARD_FILTERS[0];
+  return new Set(rows.filter((row) => (filter === 'all' || row.kind === 'unit') && matches(row)
+    && (!term || `${row.name} ${row.city}`.toLocaleLowerCase('sr').includes(term))).map((row) => row.id));
+}
+
 // Filter i pretraga gledaju jedinice; formacije ostaju vidljive kao zaglavlja pogođenih jedinica.
 function filterBoardRows(rows, { filter = 'all', search = '', collapsed = new Set() } = {}) {
-  const term = search.trim().toLocaleLowerCase('sr');
-  const { matches } = BOARD_FILTERS.find((entry) => entry.key === filter) ?? BOARD_FILTERS[0];
   const byId = new Map(rows.map((row) => [row.id, row]));
   const ancestors = (row) => {
     const ids = [];
     for (let parent = byId.get(row.parentId); parent && !ids.includes(parent.id); parent = byId.get(parent.parentId)) ids.push(parent.id);
     return ids;
   };
-  if (filter === 'all' && !term) return rows.filter((row) => !ancestors(row).some((id) => collapsed.has(id)));
+  const matched = matchBoardRows(rows, { filter, search });
+  if (!matched) return rows.filter((row) => !ancestors(row).some((id) => collapsed.has(id)));
   const kept = new Set();
-  rows.forEach((row) => {
-    if (filter !== 'all' && row.kind !== 'unit') return;
-    if (!matches(row) || (term && !`${row.name} ${row.city}`.toLocaleLowerCase('sr').includes(term))) return;
-    [row.id, ...ancestors(row)].forEach((id) => kept.add(id));
-  });
+  rows.filter((row) => matched.has(row.id)).forEach((row) => [row.id, ...ancestors(row)].forEach((id) => kept.add(id)));
   return rows.filter((row) => kept.has(row.id));
 }
 
@@ -141,7 +145,15 @@ function summarizeSelection(index, selectedIds, positions = null) {
   };
 }
 
+// Naslov izbora u ploči i u traci preko cijelog ekrana.
+function describeSelection(index, roots) {
+  if (roots.length === 1) return resolveArmyGroupDisplayName(index.groupsById.get(roots[0]));
+  const holdings = roots.filter((id) => index.groupsById.get(id).type === 'holding').length;
+  const units = roots.length - holdings;
+  return `Izabrano: ${[units ? `jedinica ${units}` : '', holdings ? `formacija ${holdings}` : ''].filter(Boolean).join(', ')}`;
+}
+
 export {
-  BOARD_FILTERS, FAR_FROM_FORMATION_KM, buildBoardRows, countFilters, filterBoardRows, listSubtree, listUnits,
-  nextSelection, resolveSelectionRoots, summarizeSelection
+  BOARD_FILTERS, FAR_FROM_FORMATION_KM, buildBoardRows, countFilters, describeSelection, filterBoardRows, listSubtree, listUnits,
+  matchBoardRows, nextSelection, resolveSelectionRoots, summarizeSelection
 };

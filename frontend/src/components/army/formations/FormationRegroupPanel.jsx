@@ -13,7 +13,7 @@ function FormationSpread({ rows, onSelect }) {
   return (
     <div className="ks-formation-spread">
       <table className="ks-formation-supply">
-        <thead><tr><th scope="col">Formacija</th><th scope="col">Podređenih</th><th scope="col" title="Udaljenost između dvije najudaljenije jedinice">Raspon</th></tr></thead>
+        <thead><tr><th scope="col">Formacija</th><th scope="col" title="Broj podređenih jedinica ili formacija">Sastav</th><th scope="col" title="Udaljenost između dvije najudaljenije jedinice">Raspon</th></tr></thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row.id}>
@@ -37,18 +37,18 @@ function FormationRegroupPanel({ formations, isSaving, onBatch }) {
   const apply = () => onBatch({ action: 'move', moves: accepted.map((move) => ({ groupId: move.memberId, parentGroupId: move.toId })) });
   if (mapState.status === 'loading') return null;
   return (
-    <section className="ks-panel ks-formation-selection ks-formation-regroup" aria-label="Prostorna provjera">
+    <section className="ks-formation-regroup" aria-label="Prostorna provjera">
       <header>
-        <h2>Prostorna provjera</h2>
+        <h3>Prostorna provjera</h3>
         {levels.length > 1 ? <GameTabs asFilter label="Nivo provjere" tabs={levels} activeKey={levelKey} onChange={setLevel} /> : null}
-        <p className="ui-muted">Izaberi jedinicu u spisku ili na karti za radnje nad njom.</p>
+        {moves.length ? <GameButton size="small" variant="primary" disabled={isSaving || accepted.length === 0} onClick={apply}>Primijeni prijedlog ({formatRoundedNumber(accepted.length)})</GameButton> : null}
       </header>
       <p>{moves.length
-        ? 'Ove jedinice stoje bliže drugoj formaciji. Prelaze samo u njen sastav i ostaju u svom gradu; na karti ih pokazuje strelica.'
+        ? 'Bliže su drugoj formaciji. Mijenja se samo pripadnost, jedinica ostaje u svom gradu.'
         : describeNoProposal(proposal, Boolean(positions))}</p>
-      <div className={`ks-formation-columns ${moves.length ? 'is-regroup' : 'is-overview'}`}>
+      <div className={`ks-formation-regroup-work${moves.length ? ' has-moves' : ''}`}>
         {moves.length ? (
-          <section>
+          <div>
             <ul className="ks-formation-moves" aria-label="Predloženi prelasci">
               {moves.map((move) => (
                 <li key={move.memberId}>
@@ -62,9 +62,8 @@ function FormationRegroupPanel({ formations, isSaving, onBatch }) {
                 </li>
               ))}
             </ul>
-            <GameButton variant="primary" disabled={isSaving || accepted.length === 0} onClick={apply}>Primijeni prijedlog ({formatRoundedNumber(accepted.length)})</GameButton>
             <small className="ui-muted">Jedinice sa automatskim nazivom dobijaju broj u novoj formaciji. General sa uključenom reorganizacijom može sastav kasnije ponovo mijenjati.</small>
-          </section>
+          </div>
         ) : null}
         {overview.length ? <FormationSpread rows={overview} onSelect={(id) => selection.replace([id])} /> : null}
       </div>

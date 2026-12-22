@@ -2,7 +2,7 @@ import ArmyFillRing from '../ArmyFillRing';
 import ArmyHoldingShortage from '../ArmyHoldingShortage';
 import ArmyUnitPersonnelEditor from '../ArmyUnitPersonnelEditor';
 import ArmyUnitEliteControl from './ArmyUnitEliteControl';
-import { formatFillPercent } from '../../../utils/armyNodeFormationUi';
+import { formatFillWithShortage } from '../../../utils/armyNodeFormationUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { GameButton } from '../../ui';
 
@@ -49,7 +49,7 @@ function ArmyNodeFormationStrip({
         <ArmyFillRing fillRatio={formation.fillRatio} size="lg" />
         <div className="army-formation-text">
           <strong>
-            Popunjenost formacije {formatFillPercent(formation.fillRatio)}
+            Popunjenost formacije {formatFillWithShortage(formation.fillRatio, formation.missing)}
             {isUnit && node.autoRefill ? <span className="army-readiness-badge is-active">Auto-popuna</span> : null}
           </strong>
           <span className="ui-muted">{typeLabel} · {resolveSummary(node, formation)}</span>

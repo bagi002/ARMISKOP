@@ -4422,11 +4422,11 @@ component "ArmyNodeHeader / modal i util oznake\n(ujednačeni nazivi bez Holding
 ArmyTerms1349 --> ArmyLabels1349 : ista terminologija odvojena od Rezervnog sastava
 
 ' REQ-SW-1360, REQ-SW-1361, REQ-SW-1362, REQ-SW-1363: upravljanje sastavom vojske (#863)
-component "Formacije: spisak, karta i radnje za izbor\n(ArmyFormationsView, useArmyFormations)" as Formations863
+component "Raspored: Stablo ili Spisak, karta i radnje za izbor\n(ArmyFormationsView, useArmyFormations)" as Formations863
 component "Prostorna provjera\n(shared: territorialRegroupPlanner, armyRegroupUi)" as Regroup863
 component "Grupna radnja nad vojskom\n(backend: POST /groups/batch, jedna transakcija)" as GroupBatch863
 component "Promijeni sastav\n(MapUnitOrganization na glavnoj mapi)" as MapOrganization863
-ArmyDesk637 --> Formations863 : kartica Raspored; Šema zadržava dijagram
+ArmyDesk637 --> Formations863 : kartica Raspored
 Formations863 --> MovementUi351 : zajednički izbor i ista naređenja
 Formations863 --> Regroup863 : položaj jedinica i sastav
 Formations863 --> GroupBatch863 : move, createFormation, refill, upgrade, elite, autoRefill, formation
@@ -4450,4 +4450,23 @@ component "PauseMenu / ks-controls / ks-registry / base.css\n(MP uslov, kontrast
 component "StateKnowledgeDeskBlock / StatePeopleCitiesTable\n(neodsječen pokazivač skale, ispravljena linija reda grada)" as PeopleFixes1356
 PauseMenu572 --> UiFixes1356 : usesReadyTurn && !autoSeat
 KnowledgeUi261 --> PeopleFixes1356 : km² i poravnanje reda
+
+' REQ-SW-1370 do REQ-SW-1374: stablo organizacije i kartice vojske (#951, #892, #916, #930)
+component "Stablo vojske\n(ArmyTree, okvir sa brojevima, prikaz preko cijelog ekrana)" as ArmyTree951
+component "Traka radnji preko cijelog ekrana\n(ArmyTreeActions)" as ArmyTreeActions951
+component "Naoružanje: putanja kao naslov, Popuna i Komada\n(ArmyNodeHeader, ArmyTreeNav)" as ArmyWeapons951
+component "Nabavke: ugovori i naredni potezi\n(ArmyContractsDesk, ContractCalendar)" as ArmyContracts951
+component "Stilovi generala\n(shared: generalStyles; GeneralStyleBar, GeneralStylePreview)" as GeneralStyles951
+component "Više opcija mandata u jednoj transakciji\n(backend: POST /mandates/:post/options)" as MandateBatch951
+component "Potrebna pažnja sa narudžbom\n(buildShortageAttention, ArmyAttentionCard)" as ArmyAttention951
+Formations863 --> ArmyTree951 : prvi prikaz; isti izbor kao Spisak i karta
+ArmyTree951 --> ArmyTreeActions951 : izbor dok je stablo preko cijelog ekrana
+ArmyTree951 --> GroupBatch863 : prevlačenje = move | createFormation
+ArmyTreeActions951 --> GroupBatch863 : move | createFormation
+ArmyDesk637 --> ArmyWeapons951 : kartica Naoružanje
+ArmyDesk637 --> ArmyContracts951 : kartica Nabavke
+ArmyDesk637 --> ArmyAttention951 : kartica Pregled; „Naruči“ otvara Nabavku sa vojskom i kategorijom
+ArmyDesk637 --> GeneralStyles951 : kartica General
+GeneralStyles951 --> MandateBatch951 : svih osam opcija odjednom
+MandateBatch951 --> DB : opcije mandata
 @enduml

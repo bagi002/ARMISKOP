@@ -102,21 +102,22 @@ test('povratak iz detalja vraća opseg, pretragu, sortiranje i izabranu vojsku',
   assert.equal(container.querySelector('[data-army-row="1"]').getAttribute('aria-current'), 'true');
 });
 
-test('duboki čvor se čuva kroz široki raspored i naoružanje uz staru adresu i kategoriju', async (t) => {
+test('duboki čvor se čuva kroz stablo i naoružanje uz staru adresu i kategoriju', async (t) => {
   const back = '/simulations/7/map?selection=unit-22&camera=2,3,1.4';
   const view = await open(t, `/simulations/7/armies/1?view=structure&layout=chart&node=22&cat=Artiljerija&from=${encodeURIComponent(back)}`);
   const { container } = view;
   const trail = () => container.querySelector('.ks-army-node-trail');
-  assert.match(trail().textContent, /FORMACIJA 10.*FORMACIJA 21.*PREDNJA JEDINICA/);
+  const card = () => container.querySelector('[data-tree-row="22"]');
+  assert.match(card().getAttribute('class'), /is-selected/);
+  assert.match(container.querySelector('.ks-formation-selection').textContent, /PREDNJA JEDINICA/);
   assert.equal(decodeURI(findButton(container, 'Nazad na mapu').getAttribute('href')).replaceAll('%2C', ','), back);
-  const chart = container.querySelector('.armyv3-chart-scroll');
-  await click(findButton(container, 'Proširi raspored'));
-  assertSameNode(chart, container.querySelector('.armyv3-chart-scroll'));
-  assert.ok(container.querySelector('.army-selected-panel').hasAttribute('hidden'));
-  await click(findButton(container, 'Naoružanje'));
-  assert.match(trail().textContent, /PREDNJA JEDINICA/);
+  const tree = container.querySelector('.ks-tree-scroll');
+  await click(findButton(container, 'Cijeli ekran'));
+  assertSameNode(tree, container.querySelector('.ks-tree-scroll'));
   await click(findButton(container, 'Raspored'));
-  assert.match(trail().textContent, /PREDNJA JEDINICA/);
+  assert.match(card().getAttribute('class'), /is-selected/);
+  await click([...container.querySelector('.ks-bar-tabs').querySelectorAll('button')].find(({ textContent }) => textContent.startsWith('Naoružanje')));
+  assert.match(trail().textContent, /FORMACIJA 10.*FORMACIJA 21.*PREDNJA JEDINICA/);
   assert.equal(new URLSearchParams(view.location.search).get('cat'), 'Artiljerija');
   await click(findButton(trail(), 'FORMACIJA 21'));
   assert.equal(new URLSearchParams(view.location.search).get('node'), '21');

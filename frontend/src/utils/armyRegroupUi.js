@@ -8,8 +8,8 @@ import { resolveBranchId } from './armyFormationMoveUi.js';
 // Prostorna provjera (REQ-SW-1362): prijedlog pregrupisavanja po nivoima. Bataljoni se dijele među brigadama,
 // a brigade među divizijama; nivo postoji samo kada ima bar dvije uporedive formacije.
 const LEVELS = Object.freeze([
-  { key: 'units', label: 'Jedinice u formacijama', isMember: (group) => group.type === 'unit' },
-  { key: 'formations', label: 'Formacije u višim formacijama', isMember: (group) => group.type === 'holding' }
+  { key: 'units', label: 'Jedinice', isMember: (group) => group.type === 'unit' },
+  { key: 'formations', label: 'Formacije', isMember: (group) => group.type === 'holding' }
 ]);
 
 const isAir = (unit) => isBaseBound(unit.unitType);

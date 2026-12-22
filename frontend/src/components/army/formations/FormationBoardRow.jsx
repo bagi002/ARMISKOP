@@ -36,7 +36,7 @@ const CELLS = Object.freeze({
 
 // Jedan red spiska (REQ-SW-1361): kvadratić dodaje u izbor, naziv bira, strelica skuplja formaciju.
 function FormationBoardRow({
-  row, node, columns, stateColor, isSelected, isWithin, isCollapsed, isDropTarget, isDragging, onChoose, onToggle, onOpen, onDragStart, onDragEnd, onDragOver, onDrop
+  row, node, columns, stateColor, isSelected, isWithin, isCollapsed, isDropTarget, isDragging, onChoose, onToggle, onOpen, dragProps
 }) {
   const { group, name } = row;
   const symbol = resolveGroupSymbolSpec(group, stateColor);
@@ -44,8 +44,7 @@ function FormationBoardRow({
   const choose = (event) => onChoose(row.id, { additive: event.ctrlKey || event.metaKey, range: event.shiftKey });
   const className = [`is-${row.kind}`, isSelected && 'is-selected', !isSelected && isWithin && 'is-within', isDropTarget && 'is-drop', isDragging && 'is-dragging'].filter(Boolean).join(' ');
   return (
-    <tr className={className} aria-selected={isSelected} draggable={row.kind !== 'branch'} onClick={choose} onDoubleClick={onOpen}
-      onDragStart={onDragStart} onDragEnd={onDragEnd} onDragOver={onDragOver} onDrop={onDrop}>
+    <tr className={className} aria-selected={isSelected} onClick={choose} onDoubleClick={onOpen} {...dragProps}>
       <td className="is-check" onClick={(event) => event.stopPropagation()}>
         <input type="checkbox" checked={isSelected} aria-label={`Izaberi: ${name}`} onChange={(event) => onChoose(row.id, { additive: true, range: Boolean(event.nativeEvent?.shiftKey) })} />
       </td>

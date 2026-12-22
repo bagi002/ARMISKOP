@@ -7585,12 +7585,12 @@ participant "territorialRegroupPlanner" as Planner863
 participant "POST /groups/batch" as Batch863
 database "SQLite" as Db863
 Player863 -> View863 : otvori vojsku → Raspored
-View863 -> View863 : spisak formacija i karta partije (bez mape rade sastav i naoružanje)
+View863 -> View863 : Stablo ili Spisak i karta partije (bez mape rade sastav i naoružanje)
 View863 -> Planner863 : jedinice sa položajem po formacijama istog vida i roda
 Planner863 --> View863 : predloženi prelasci i raspon prije / poslije
 alt Prostorna provjera
   Player863 -> View863 : skine stavke koje ne želi, Primijeni prijedlog
-else izbor u spisku ili na karti
+else izbor u stablu, spisku ili na karti
   Player863 -> Units863 : klik, Ctrl, Shift ili okvir
   Units863 --> View863 : isti izbor na oba mjesta
   Player863 -> View863 : prebaci, nova formacija, popuna, elitnost ili rezervni sastav
@@ -7664,4 +7664,60 @@ Player1356 -> People1356 : gleda Indeks znanja i tabelu gradova
 People1356 --> Player1356 : pokazivač i oznake bez odsijecanja, linija reda na dnu tr
 Player1356 -> Battle1356 : gleda tabelu gubitaka
 Battle1356 --> Player1356 : red Ukupno poravnat sa kolonama (padding 7px) i Source Sans 3 na kontrolama
+
+newpage Stablo vojske i cijeli ekran (#951, #892, REQ-SW-1370)
+actor "Igrač" as Player951
+participant "ArmyTree" as Tree951
+participant "useFormationDrag" as Drag951
+participant "ArmyFormationsView" as View951
+participant "POST /groups/batch" as Batch951
+Player951 -> View951 : otvori vojsku → Raspored
+View951 -> Tree951 : redovi vojske, izbor, popuna i oznake
+Player951 -> Tree951 : pokazivač zastane na kartici
+Tree951 --> Player951 : okvir sa svim brojevima te kartice
+Player951 -> Drag951 : povuče karticu ili cijeli izbor
+Drag951 --> Tree951 : istakni samo mjesta koja mogu primiti izbor
+opt pokazivač uz ivicu
+  Tree951 -> Tree951 : pomjeri stablo prema ivici
+end
+alt puštanje na formaciju ili karticu vojske
+  Tree951 -> Batch951 : move (nadređena formacija ili vrh vojske)
+else puštanje na „+“
+  Tree951 -> Batch951 : createFormation od prevučenih grupa
+end
+Batch951 --> View951 : vojska sa novim nazivima; izbor ostaje
+Player951 -> View951 : Cijeli ekran
+View951 --> Player951 : alati, stablo i traka radnji iznad trake igre
+Player951 -> View951 : Esc
+View951 --> Player951 : stablo ponovo uz radnje i kartu; meni pauze se ne otvara
+
+newpage Stil generala (#916, REQ-SW-1373)
+actor "Igrač" as PlayerG916
+participant "ArmyGeneralView" as General916
+participant "generalStyles (shared)" as Styles916
+participant "POST /mandates/:post/options" as Options916
+database "SQLite" as Db916
+General916 -> Styles916 : resolveGeneralStyle(opcije)
+Styles916 --> General916 : stil | custom | off
+PlayerG916 -> General916 : izaberi stil
+General916 -> Styles916 : describeStyleChange(opcije, stil)
+Styles916 --> PlayerG916 : opcije i parametri koji se mijenjaju
+PlayerG916 -> General916 : Primijeni
+General916 -> Options916 : svih osam opcija
+Options916 -> Db916 : jedna transakcija; greška ne ostavlja pola stila
+Options916 --> General916 : novo stanje mandata
+
+newpage Manjak kao odluka i ugovori (#930, #951, REQ-SW-1372, REQ-SW-1374)
+actor "Igrač" as PlayerN951
+participant "Pregled: Potrebna pažnja" as Attention951
+participant "Nabavka" as Market951
+participant "Nabavke vojske" as Contracts951
+PlayerN951 -> Attention951 : otvori vojsku
+Attention951 -> Attention951 : manjak − Rezerva − naručeno po kategoriji
+PlayerN951 -> Attention951 : Naruči N …
+Attention951 -> Market951 : vojska i kategorija su izabrane
+PlayerN951 -> Contracts951 : otvori Nabavke
+Contracts951 --> PlayerN951 : ugovori i šta stiže i dospijeva po potezu
+PlayerN951 -> Contracts951 : izaberi ugovor
+Contracts951 --> PlayerN951 : dosije ugovora na mjestu pregleda; Zatvori vraća pregled
 @enduml
