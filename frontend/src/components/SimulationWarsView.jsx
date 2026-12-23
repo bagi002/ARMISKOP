@@ -3,26 +3,32 @@ import { WAR_SORT_OPTIONS } from '../utils/warDeskUi';
 import BattleRulesPanel from './BattleRulesPanel';
 import WarCard from './WarCard';
 import WarEditorModal from './WarEditorModal';
+import WarDeclarationModal from './war/declaration/WarDeclarationModal';
 import WarMetricTiles from './WarMetricTiles';
 import { formatPoints, formatTerritory } from '../utils/simulationWarsUi';
 import { buildWarHubTabs, summarizeWarHub } from '../utils/warHubUi';
 import { describeEmptyWarList, resolveWarListHeading } from '../utils/warScreenUi';
-import { EmptyState, GameButton, GamePanel, GameTabs, ScopeSwitch } from './ui';
+import { EmptyState, GameButton, GamePanel, GameTabs, LockedAction, ScopeSwitch } from './ui';
 
 // Spisak ratova u varijanti Štab (REQ-SW-590, REQ-SW-610, REQ-SW-958): naslov bez imena partije (ono je u HUD-u),
 // sažetak, filter statusa Aktivni / Mir u toku / Istorija sa brojem (?tab=, i /wars?tab=peace sa Središta),
 // u SP/MP i Svi / Moji, pretraga i redoslijed, kartice ratova u glavnom panelu i pravila bitaka ispod.
-function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars, playerId = null, desk = false, controls, modal, actions }) {
+function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars, playerId = null, declaring = null, desk = false, controls, modal, actions }) {
   const { simulation, metrics, participantOptions } = snapshot;
   const hub = summarizeWarHub(scopedWars);
   const mine = controls.mineOnly;
   const canCreateWar = participantOptions.length >= 2;
   const heading = resolveWarListHeading({ mineOnly: mine });
-  const empty = describeEmptyWarList({ activeTab: controls.activeTab, searchTerm: controls.searchTerm, mineOnly: mine, canCreateWar });
+  const empty = describeEmptyWarList({ activeTab: controls.activeTab, searchTerm: controls.searchTerm, mineOnly: mine, canCreateWar, createLabel: declaring ? 'Objavi rat' : undefined });
   const mineCount = scopedWars.filter((war) => war.isMine).length;
-  const createAction = <GameButton variant="primary" onClick={actions.openCreate} disabled={!canCreateWar}>Kreiraj rat</GameButton>;
+  const createAction = declaring?.blocker ? <LockedAction size="medium" reason={declaring.blocker}>Objavi rat</LockedAction> : (
+    <GameButton variant="primary" onClick={actions.openCreate} disabled={!canCreateWar}>{declaring ? 'Objavi rat' : 'Kreiraj rat'}</GameButton>
+  );
 
-  const editor = (
+  // Igrač objavljuje rat iz ugla svoje države (REQ-SW-1392); GM zadržava obrazac sa dvije strane.
+  const editor = declaring ? (modal.isOpen ? (
+    <WarDeclarationModal simulationId={simulation.id} ownId={declaring.stateId} participantOptions={participantOptions} onClose={actions.closeCreate} />
+  ) : null) : (
       <WarEditorModal
         isOpen={modal.isOpen}
         participantOptions={participantOptions}

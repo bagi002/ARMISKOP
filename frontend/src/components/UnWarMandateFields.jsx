@@ -38,7 +38,7 @@ function UnWarMandateFields({ mandate, mandateWarOptions, onChange }) {
             <option value="">Izaberi stranu</option>
             {['A', 'B'].map((option) => (
               <option key={option} value={option} disabled={activeMandate?.side === option || !canSupportSide(selectedWar, option)}>
-                Strana {option}: {resolveSideName(selectedWar, option)}
+                {resolveSideName(selectedWar, option)}
                 {activeMandate?.side === option ? ' (mandat već važi)' : ''}
                 {canSupportSide(selectedWar, option) ? '' : ' (UN ne podržava državu od koje se druga strana otcijepila)'}
               </option>

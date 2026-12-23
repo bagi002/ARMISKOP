@@ -32,7 +32,7 @@ import { ensureGuerrillaSchema } from './schemas/guerrillaSchema.js';
 import { ensureNationalityModelSchema } from './schemas/nationalityModelSchema.js';
 import { migrateNationalityModel } from './schemas/nationalityModelMigration.js';
 import { ensureStateSystemsSchema } from './schemas/stateSystemsSchema.js';
-import { all, dbPath, getDatabasePath, run } from './databaseConnection.js';
+import { all, dbPath, getDatabasePath, run, runTrial } from './databaseConnection.js';
 import { ensureSimulationStateSchema, ensureSimulationTimelineSchema } from './databaseCoreSchema.js';
 
 async function initializeDatabase() {
@@ -104,4 +104,4 @@ async function initializeDatabase() {
   await ensureTurnReportSchema(run);
 }
 
-export { all, getDatabasePath, initializeDatabase, run };
+export { all, getDatabasePath, initializeDatabase, run, runTrial };

@@ -3,6 +3,7 @@ import WarCommandHead from './war/WarCommandHead';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { canActForWarSide } from '../utils/multiplayerWarUi';
 import { buildWarCrumbs, buildWarHeadFacts, carryMapReturn, describeWarStatus, resolveWarMapLink } from '../utils/warScreenUi';
+import { WAR_SIDE_ROLES } from '../utils/simulationWarsUi';
 import { resolveWarSideColor } from '../utils/warRoomUi';
 import { GameButton } from './ui';
 
@@ -45,8 +46,8 @@ function WarDetailHeader({ simulationId, war, sides, activeBattles, completedBat
       crumbs={buildWarCrumbs(simulationId, war, null, searchParams)}
       title={war.name}
       sides={[
-        { role: 'Strana A', name: war.sideA?.name ?? war.sideAName, color: colorA },
-        { role: 'Strana B', name: war.sideB?.name ?? war.sideBName, color: resolveWarSideColor(war.sideB?.participants, 'B') }
+        { role: WAR_SIDE_ROLES.A, name: war.sideA?.name ?? war.sideAName, color: colorA },
+        { role: WAR_SIDE_ROLES.B, name: war.sideB?.name ?? war.sideBName, color: resolveWarSideColor(war.sideB?.participants, 'B') }
       ]}
       status={describeWarStatus(war)}
       actions={actions}

@@ -582,7 +582,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - sortiranjem po datumu pocetka, nazivu, trajanju, broju ucesnika, broju bitaka i gubicima
   - karticama rata sa statusom, in-game datumom pocetka, trajanjem, brojem aktivnih i zavrsenih bitaka,
     zbirnim gubicima, vodecom stranom i neto teritorijalnim rezultatom
-  - dugmetom "Kreiraj rat" i sirokim modalom za naziv rata, nazive strana i pocetne ucesnike
+  - GM: dugmetom "Kreiraj rat" i sirokim modalom za naziv rata, nazive strana i pocetne ucesnike
+  - **Objava rata (REQ-SW-1392):** igrac u Samostalnoj i Mreznoj igri ima **Objavi rat** (Vojska → Ratovi i bitke, Drzava → Odnosi
+    ili pregled tudje drzave). Bira protivnika, a prozor pokazuje odnos snaga, saveznike, povod za rat i posljedice: odnose,
+    reputaciju, sporazume koji padaju, ko odmah ulazi u rat i ko moze uci. **Nastavi na potvrdu** otvara drugi korak sa
+    predlozenim nazivom, a tek **Objavi rat** u njemu objavljuje rat. Ako se stanje u medjuvremenu promijeni, igra pokazuje
+    nove posljedice i rat nije objavljen. Vise ucesnika se dodaje istim spiskom.
   - izborom jedne ili vise drzava i konfederacija na svakoj strani, bez mogucnosti da isti akter bude na obe strane
   - atomskim cuvanjem rata i svih pocetnih ucesnika u SQLite bazi, sa snapshot nazivima
   - jasnim loading, error i praznim stanjima

@@ -1,5 +1,6 @@
 function WarSideEditor({
   side,
+  tag = `Strana ${side}`,
   name,
   selectedParticipantIds,
   blockedParticipantIds,
@@ -28,7 +29,7 @@ function WarSideEditor({
   return (
     <fieldset className={`war-side-editor side-${side.toLowerCase()}`}>
       <legend>
-        <span className="war-side-tag">Strana {side}</span>
+        <span className="war-side-tag">{tag}</span>
         <span className="war-side-count">{selectedParticipants.length} učesnika</span>
       </legend>
 

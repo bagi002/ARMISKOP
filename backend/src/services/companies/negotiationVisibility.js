@@ -1,4 +1,4 @@
-// Interni uvid prodavca u varijanti ponude (EV, marža, procjena prihvatanja) vidi samo GM (REQ-SW-1392, #871).
+// Interni uvid prodavca u varijanti ponude (EV, marža, procjena prihvatanja) vidi samo GM (REQ-SW-1393, #871).
 function canViewNegotiationInternal(player) {
   return player === undefined || player?.isGm === true;
 }
