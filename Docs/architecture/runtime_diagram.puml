@@ -7909,3 +7909,23 @@ Panel896 -> Company896 : jedan izmijenjen uslov
 Company896 --> Panel896 : nova ponuda ili odbijanje, krug + 1
 Player896 -> Panel896 : Potpiši ovu varijantu
 @enduml
+
+newpage Novac i Obaveze (#889, REQ-SW-1387)
+actor "Igrač" as Player889
+participant "StateEconomyTab" as Tab889
+participant "StateMoneyDesk" as Money889
+participant "StateDutiesDesk" as Duties889
+participant "Finansije (API)" as Api889
+Player889 -> Tab889 : Ekonomija ili stara adresa ?view=
+Tab889 -> Money889 : obračun i nacrt raspodjele
+Player889 -> Money889 : upiši procenat kase
+Money889 --> Player889 : novi priliv i stanje u istom redu
+Player889 -> Money889 : stavka plaćanja
+Money889 -> Tab889 : kartica Obaveze i izabrana stavka
+Tab889 -> Duties889 : filter i stavka iz adrese
+Duties889 -> Api889 : ugovori države
+Api889 --> Duties889 : neplaćene rate po roku
+Player889 -> Duties889 : Prijevremena otplata
+Duties889 -> Api889 : otplata ostatka iz spoljne kase
+Player889 -> Tab889 : povratak na Novac (nacrt je sačuvan)
+@enduml

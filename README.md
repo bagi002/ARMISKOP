@@ -272,14 +272,14 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Registar kompanija primjenjuje isti filter statusa na kartice i rang listu.
 - Iz diplomatske ponude u Središtu dugme **Otvori u diplomatiji** vodi na tu ponudu.
   Povratak iz dosijea države čuva prethodnu sekciju diplomatije i perspektivu izabrane države.
-- **Država → Ekonomija** (REQ-SW-1296) u Samostalnoj i običnoj Mrežnoj igri počinje sljedećim obračunom izabrane
-  države. Riznica, prilivi i plaćanja daju procjenu stanja poslije obračuna. Izaberi stavku za objašnjenje i pristup
-  povezanim podacima. Boje i procenti prikazuju raspodjelu priliva po kasama. Knjiga prikazuje potvrđene iznose
-  zadnjeg zatvorenog poteza i godišnju evidenciju; druge kartice otvaraju raspodjelu, dugove, obaveze i, kad je
-  dostupna, konfederaciju. Članica može pregledati obračun, raspodjelu i knjigu zajedničke kase.
-  U Raspodjeli se važeći procenti porede s nacrtom i stanjem poslije obračuna. Prenos prikazuje obje kase prije
-  potvrde. Nacrt ostaje pri prelasku između kartica iste države. U Knjizi izaberi vrstu, period i stavku za detalje
-  i povezane obaveze, kredite ili transakcije (REQ-SW-1297).
+- **Država → Ekonomija** (REQ-SW-1296, REQ-SW-1387) u Samostalnoj i običnoj Mrežnoj igri ima kartice **Novac**,
+  **Obaveze** i **Knjiga**, a konfederacija i svoju. Traka modula uvijek pokazuje sljedeći obračun izabrane države.
+  U Novcu isti red prati kasu kroz priliv, plaćanja i stanje poslije obračuna i kroz raspodjelu: upiši procenat u
+  „Nacrt“ i odmah vidiš novi priliv i stanje. Čuva se kad je zbir 100%; nacrt ostaje pri prelasku između kartica.
+  Prenos između kasa je u detalju izabrane kase i prikazuje obje kase prije potvrde. Obaveze su jedan spisak po roku:
+  dugovi i potraživanja, rate ugovora, održavanje, plate i UN, uz filter vrste i prijevremenu otplatu u dosijeu.
+  U Knjizi izaberi vrstu, period i stavku za detalje i povezane obaveze, kredite ili transakcije (REQ-SW-1297).
+  Članica može pregledati novac i knjigu zajedničke kase. Stari linkovi na raspodjelu i dugove i dalje rade.
 - Vlada "Moje drzave" (REQ-SW-624): odluke koje cekaju premijera kao kartice (ko predlaze, posljedica, rok) sa
   Prihvati / Odbij / Kontra na kartici, sema kabineta (premijer gore, ministri u redu, traka kompetencije, prazno mjesto "Imenuj";
   oznaka AI/igrac samo u GM) i resor u bocnom panelu: smjernice, vremenska linija resora i poredjenje kandidata.

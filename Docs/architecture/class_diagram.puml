@@ -15567,4 +15567,26 @@ NegotiationPanel1386 *-- NegotiationOffer1386 : varijante i potpis
 NegotiationPanel1386 *-- NegotiationDifference1386
 NegotiationPanel1386 ..> UseCounterDraft1386 : nacrt dijele forma i razlika
 NegotiationDifference1386 ..> NegotiationDiffUi1386
+class StateDutiesUi1387 <<module>> {
+  +buildStateDuties(record, contracts) : red[]
+  +buildDutyFilters(duties) : filter[]
+  +filterDuties(duties, filter) : red[]
+}
+class UseEconomyNavigation1387 <<hook>> {
+  +view
+  +dutyId
+  +openDeskView(key, entry)
+  +openRelated(key)
+}
+class UseStateDebtRepay1387 <<hook>>
+class StateEconomyTab1387 <<component>>
+class StateMoneyDesk1387 <<component>>
+class StateDutiesDesk1387 <<component>>
+class StateDutyDossier1387 <<component>>
+StateEconomyTab1387 ..> UseEconomyNavigation1387
+StateEconomyTab1387 *-- StateMoneyDesk1387 : obračun i raspodjela
+StateEconomyTab1387 *-- StateDutiesDesk1387
+StateDutiesDesk1387 ..> StateDutiesUi1387
+StateDutiesDesk1387 *-- StateDutyDossier1387
+StateDutyDossier1387 ..> UseStateDebtRepay1387
 @enduml

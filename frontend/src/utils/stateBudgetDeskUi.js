@@ -13,9 +13,15 @@ function describeBudgetDraft(budgets, draft) {
     const applied = correction?.shares[pot.key];
     const currentIncome = Number.isFinite(expectedIncome) ? expectedInflow(expectedIncome, pot.share) : null;
     const draftIncome = currentIncome !== null && applied !== undefined ? expectedInflow(expectedIncome, applied) : null;
+    const typed = String(draft[pot.key] ?? '').trim() !== '' && Number.isInteger(value) && value >= 0 && value <= 100 ? value : null;
+    // Učinak upisanog procenta vidi se i dok zbir još nije 100% (REQ-SW-1387).
+    const previewShare = applied ?? typed;
+    const previewIncome = currentIncome === null || previewShare === null ? null : expectedInflow(expectedIncome, previewShare);
     return {
       ...pot,
-      value: String(draft[pot.key] ?? '').trim() !== '' && Number.isInteger(value) && value >= 0 && value <= 100 ? value : null,
+      value: typed,
+      previewIncome,
+      previewAfter: previewIncome === null ? null : resolvePotCoverage(pot, previewIncome).after,
       applied,
       currentIncome,
       draftIncome,

@@ -170,13 +170,19 @@ Za parcijalno izdanje upotrijebi [postupak provjere i povratka](provjere-izdanja
 
 Nalaz za sljedeći obračun stoji u traci modula, uz kartice i računicu: riznica + očekivani prilivi − dospjela plaćanja = stanje poslije
 obračuna. Saldo priliva i plaćanja je zasebno označen. Ime države i period određuju opseg cijelog prikaza. Uz stanje
-uvijek stoji tekst koji razlikuje procjenu, nedostupnu procjenu i potvrđeni zatvoreni potez. Traka raspodjele priliva
-koristi boje namjenskih kasa i ima legendu sa procentima. Lijeva ploča daje stavke priliva i plaćanja, desna detalj
-izabrane stavke s dostupnim odredištem. Ploče se pomjeraju unutar ekrana. Knjiga je stalna kartica Ekonomije.
+uvijek stoji tekst koji razlikuje procjenu, nedostupnu procjenu i potvrđeni zatvoreni potez. Kartice su Novac, Obaveze i
+Knjiga, a konfederacija ima i svoju (REQ-SW-1387). Ploče se pomjeraju unutar ekrana.
 
-Na Raspodjeli su važeće stanje i nacrt u susjednim kolonama. Sačuvaj i Prenesi postaju dostupni nakon validacije.
-Izdvojena kasa objašnjava ograničenje i pokazuje stanje poslije obračuna. Knjiga ima stalni izbor vrste i perioda,
-registar stavki i desnu ploču s iznosom i povezanim podacima. Iz povezanog prikaza igrač se vraća na istu stavku.
+**Novac** ima jednu tabelu: isti red nosi kasu kroz obračun (stanje, priliv, plaćanje, poslije obračuna) i kroz raspodjelu
+(važeći procenat, nacrt, razlika, minimum). Upisani procenat odmah mijenja priliv i stanje u svom redu, i kad zbir još nije
+100%; čuva se tek na 100%. Boja kase u redu je legenda trake iznad tabele. Ispod su stavke priliva i plaćanja, a desno
+detalj izabrane kase ili stavke. Nacrt preživi promjenu kartice i ima oznaku na kartici Novac.
+
+**Obaveze** su registar po roku sa filterom vrste: svaki dug i potraživanje, rate ugovora, održavanje, plate i UN. Završeni
+dugovi su na dnu. Dosije desno nosi uslove i radnju izabrane stavke. Filter i izabrana stavka stoje u adresi.
+
+**Knjiga** ima stalni izbor vrste i perioda, registar stavki i desnu ploču s iznosom i povezanim podacima. Iz povezanog
+prikaza igrač se vraća na istu stavku. Stare vrijednosti `view=` vode na karticu koja je preuzela sadržaj.
 
 ### Ministarstvo odbrane
 

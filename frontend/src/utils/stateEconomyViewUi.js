@@ -6,12 +6,22 @@ const ECONOMY_VIEWS_BASE = Object.freeze([
   { key: 'obligations', label: 'Obaveze' }
 ]);
 
+// Komandni sto (REQ-SW-1387): obračun i raspodjela su „Novac“, a dugovi, rate i održavanje „Obaveze“.
 const DESK_VIEWS = Object.freeze([
-  { key: 'flow', label: 'Obračun' },
-  { key: 'budgets', label: 'Raspodjela' },
-  { key: 'ledger', label: 'Knjiga' },
-  ...ECONOMY_VIEWS_BASE.slice(2)
+  { key: 'flow', label: 'Novac' },
+  { key: 'obligations', label: 'Obaveze' },
+  { key: 'ledger', label: 'Knjiga' }
 ]);
+
+// Vrijednosti ?view= koje na Komandnom stolu otvaraju dio nove kartice: raspodjelu, odnosno filter Obaveza.
+const DESK_PARTS = Object.freeze({
+  budgets: { view: 'flow', label: 'Raspodjela priliva' },
+  debts: { view: 'obligations', label: 'Dugovi i krediti' },
+  loans: { view: 'obligations', label: 'Dugovi i krediti', duty: 'debts' },
+  contracts: { view: 'obligations', label: 'Rate ugovora' },
+  upkeep: { view: 'obligations', label: 'Obaveze' },
+  un: { view: 'obligations', label: 'Obaveze' }
+});
 
 const CONFEDERATION_VIEW = Object.freeze({ key: 'confederation', label: 'Konfederacija' });
 
@@ -36,13 +46,26 @@ function resolveEconomyViews(isConfederation = false, { memberReadOnly = false, 
 const ECONOMY_VIEWS = ECONOMY_VIEWS_BASE;
 
 function resolveEconomyView(value, isConfederation = false, options = {}) {
-  let key = LEGACY_ECONOMY_VIEWS[value]?.view ?? value;
+  let key = (options.desk && DESK_PARTS[value]?.view) || (LEGACY_ECONOMY_VIEWS[value]?.view ?? value);
   const opensLedger = LEGACY_ECONOMY_VIEWS[value]?.ledger || ['income', 'expense'].includes(options.ledgerParam);
-  if (options.desk && (key === 'flow' || key == null) && opensLedger) key = 'ledger';
+  if (options.desk && value !== 'budgets' && (key === 'flow' || key == null) && opensLedger) key = 'ledger';
   if (!options.desk && key === 'ledger') key = 'flow';
   const views = resolveEconomyViews(isConfederation, options);
   // Clanica KF (REQ-SW-660): default Tok novca da vidi potrosnju proslih poteza.
   return views.some((view) => view.key === key) ? key : 'flow';
+}
+
+// Filter spiska Obaveza iz adrese; bez posebne vrijednosti prikazuje sve.
+function resolveDutyFilter(value) {
+  return DESK_PARTS[value]?.view === 'obligations' ? DESK_PARTS[value].duty ?? value : 'all';
+}
+
+// Kartica ili njen dio do kojeg igrač smije doći; inače null.
+function resolveViewTarget(key, views) {
+  const own = views.find((view) => view.key === key);
+  if (own) return { key: own.key, label: own.label };
+  const part = DESK_PARTS[key];
+  return part && views.some((view) => view.key === part.view) ? { key, label: part.label } : null;
 }
 
 // Vrsta knjige u Toku novca: ?ledger=income|expense, stari ?view=income|expense, inace rashodi.
@@ -150,11 +173,13 @@ export {
   formatSignedEur,
   isEstimatedItem,
   resolveComparisonLabel,
+  resolveDutyFilter,
   resolveEconomyView,
   resolveEconomyViews,
   resolveLedgerKind,
   resolveSettlement,
   resolveSignTone,
+  resolveViewTarget,
   resolveYearEmptyText,
   resolveYearNote,
   shareOf

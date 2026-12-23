@@ -20094,3 +20094,19 @@
     1920x1080, a svaka strana klizi unutar sebe. Rok se u nabavci i kompanijama piše kao udaljenost pa mjesec riječima, npr.
     „za 2 poteza (april 1952)“; plaćena rata piše „plaćeno“. Poslije potpisa, odustajanja i posljednjeg kruga fokus ide na
     naslov. Pravila pregovora, API i raspored opreme u Rezervu se ne mijenjaju.
+
+- id: REQ-SW-1387
+  name: Ekonomija sa karticama Novac, Obaveze, Knjiga i Konfederacija
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #889. Dopuna REQ-SW-1296 na Komandnom stolu; ostale teme zadržavaju raniji raspored. „Novac“ spaja obračun i
+    raspodjelu: isti red tabele pokazuje kasu, stanje, priliv, plaćanja i stanje poslije obračuna, pa važeći procenat, nacrt,
+    razliku i minimum. Upisani procenat odmah mijenja priliv i stanje u svom redu, i kad zbir nije 100%; čuvanje i dalje traži
+    100% i zadovoljen minimum. Ispod su očekivani prilivi i dospjela plaćanja, desno detalj izabrane kase ili stavke,
+    potvrđeni obračun i preporuka KF. „Obaveze“ su jedan spisak po roku: svaki dug i potraživanje, neplaćene rate ugovora,
+    održavanje, plate, UN i ostalo, uz filter vrste i zbir duga; zbirne stavke se ne broje dva puta, završeni dugovi su na
+    dnu. Dosije desno nosi sve ranije podatke i prijevremenu otplatu. Filter i izabrana stavka stoje u adresi. Stare
+    vrijednosti view= (overview, budgets, debts, loans, obligations, upkeep, un, income, expense, contributions) vode na
+    karticu koja je preuzela sadržaj. Članica KF vidi samo Novac i Knjigu, bez izmjena. Nacrt raspodjele preživi promjenu
+    kartice i ima isto upozorenje pri izlasku.

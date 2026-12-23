@@ -115,20 +115,21 @@ test('nacrt računa iste minimume, a transfer čuva zbir kasa', () => {
   assert.equal(describePotTransfer(categories, 'industry', 'military', '301').valid, false);
 });
 
-test('nacrt preživi povratak u obračun i odbijeno čuvanje, a izlazak se potvrđuje', async (t) => {
+test('nacrt preživi prelazak u Obaveze i odbijeno čuvanje, a izlazak se potvrđuje', async (t) => {
   const page = await workflow(t);
   const { container } = page;
   const input = (label) => container.querySelector(`input[aria-label="Nacrt za ${label}"]`);
   await setNumber(input('Vojska'), '40');
   await setNumber(input('Industrija'), '15');
   assert.match(container.textContent, /spreman je za čuvanje/);
-  await click(button(container, 'Nazad u obračun'));
-  await click(button(container, 'Raspodjela'));
+  await click(button(container, 'Obaveze'));
+  assert.equal(input('Vojska'), null);
+  await click(findButton(container, 'Novac'));
   assert.equal(input('Vojska').value, '40');
   await click(button(container, 'Napusti ekonomiju'));
   assert.ok(document.querySelector('[role="dialog"]'));
   await click(button(document.body, 'Nastavi uređivanje'));
-  assert.equal(page.params().get('view'), 'budgets');
+  assert.equal(page.params().get('view'), null);
   assert.equal(input('Vojska').value, '40');
 
   page.rejectShare();
