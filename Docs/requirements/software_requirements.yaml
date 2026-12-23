@@ -20195,3 +20195,14 @@
     sjedišta niti GM sjedište (`player?.isGm === true`). U Samostalnoj i Mrežnoj igri igrač taj podatak ne dobija ni u
     odgovoru servera, uključujući već sačuvane pregovore.
 
+- id: REQ-SW-1400
+  name: Kratki prelazi na dugmadima, karticama i panelima Komandnog stola
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #902. Dopuna REQ-SW-1283 i REQ-SW-1284. `ks-tokens.css` uvodi tokene trajanja: `--ks-prelaz-dugme` (120 ms),
+    `--ks-prelaz-kartica` (160 ms), `--ks-prelaz-panel` (200 ms) i `--ks-prelaz-izlaz` (120 ms). `ks-controls.css` animira
+    isključivo `opacity`, `transform`, boju i ivicu bez čekanja na kraj animacije. Panel i dijalog ulaze pomakom od 8 px,
+    ekrani kratkim pojavljivanjem, a sistemski `prefers-reduced-motion` u `ui-tokens.css` gasi sve prelaze i animacije.
+    Pravilo je dopisano u `Docs/stil/komandni-sto.md`.
+

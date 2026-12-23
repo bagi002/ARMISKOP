@@ -15695,4 +15695,6 @@ class NegotiationVisibility1393 {
   +sanitizeNegotiationsForViewer(negotiations, player)
 }
 
+' REQ-SW-1400: kratki prelazi Komandnog stola (#902)
+KsTokens1400 ..> KsControls1400 : prelaz-dugme/kartica/panel/izlaz
 @enduml

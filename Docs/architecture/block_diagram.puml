@@ -4559,4 +4559,6 @@ WarPreview886 --> DB : prava pravila, pa ROLLBACK
 component "Filter vidljivosti pregovora\n(negotiationVisibility)" as NegVis871
 ProcurementController --> NegVis871 : uklanja variant.internal za ne-GM gledaoca
 
+' REQ-SW-1400: kratki prelazi Komandnog stola (#902)
+component "Tokeni i pravila prelaza\n(ks-tokens, ks-controls)" as Transitions902
 @enduml
