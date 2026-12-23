@@ -85,7 +85,7 @@
 
 [data-ui-style='komanda'] .ui-tabs { gap: 2px; margin-bottom: 10px; border-bottom: 0; }
 [data-ui-style='komanda'] .ui-tab { padding: 7px 12px; border-radius: var(--ks-oblina); font-size: 17px; }
-[data-ui-style='komanda'] .ui-tab::after { bottom: 0; height: 3px; }
+[data-ui-style='komanda'] .ui-tab::after { bottom: 0; height: 3px; background: var(--ks-akcija); transform-origin: 0 50%; transition: none; }
 [data-ui-style='komanda'] .ui-tab:is([aria-selected='true'], [aria-current='page'], [aria-pressed='true']) { background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); color: var(--ks-tekst); }
 [data-ui-style='komanda'] .ui-tab:focus-visible { outline-offset: -2px; }
 [data-ui-style='komanda'] [role='tabpanel']:focus-visible { outline-offset: -2px; }
@@ -147,8 +147,11 @@
   animation: ks-panel-enter var(--ks-prelaz-panel) var(--ks-prelaz-kriva) both;
 }
 [data-ui-style='komanda'] .gs-popover {
-  animation: ks-panel-enter var(--ks-prelaz-panel) var(--ks-prelaz-kriva) both;
+  animation: ks-panel-enter var(--ks-prelaz-panel) var(--ks-prelaz-kriva) backwards;
+  transition: opacity var(--ks-prelaz-izlaz), display var(--ks-prelaz-izlaz) allow-discrete;
 }
+/* Izlaz (REQ-SW-1415): spisak izblijedi u CSS-u, a prozore koje React ukloni prikazuje utils/exitMotion.js. */
+[data-ui-style='komanda'] .gs-popover[hidden] { animation: none; opacity: 0; pointer-events: none; }
 [data-ui-style='komanda'].ks-screen {
   animation: ks-screen-fade var(--ks-prelaz-kartica) var(--ks-prelaz-kriva) both;
 }

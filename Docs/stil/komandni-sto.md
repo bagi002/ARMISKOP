@@ -82,6 +82,12 @@ Ploče su razmaknute 10–14 px, a od ivice ekrana 14 px (`--ks-rub`). Ugao je z
 - Panel i dijalog ulaze pomakom od `8 px` uz pojavljivanje (`opacity`, `transform`). Nijedna radnja ne čeka kraj animacije.
 - Sistemski `prefers-reduced-motion` gasi sve prelaze i animacije; nova opcija u Podešavanjima se ne dodaje.
 
+### Kartice i izlaz prozora (REQ-SW-1415, #1003)
+
+- `GameTabs`, `GameTabPanels` i `GameModal` imaju svoj pokret; ekran ga ne dodaje. Linija izabrane kartice je `::after`, ne sjena, da bi mogla da klizi.
+- Nov prozor koji nije `GameModal` dobija izlaz kroz `<ExitMotion target={ref} />` u svom korijenu.
+- Pokret iz JavaScripta ide samo kroz `utils/motion.js`, koji pita za smanjeno kretanje i drži ista trajanja kao tokeni.
+
 ### Promjena podataka (REQ-SW-1414, #903)
 
 - Broj koji treba da se odbroji ide kroz `CountingNumber`, sa `subject` za ono čiji je broj. Ekran ne pravi svoje odbrojavanje.

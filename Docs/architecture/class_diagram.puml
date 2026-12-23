@@ -15916,4 +15916,26 @@ CountingNumber1414 ..> UseCountUp1414
 DataTableRow1414 ..> UseRowFlash1414
 FillBar1414 ..> UseSlidingValue1414
 RelationMeter1414 ..> UseSlidingValue1414
+
+' REQ-SW-1415: Bogatiji prelazi (#1003)
+class Motion1415 <<module>> {
+  +playMotion(element, keyframes, options)
+  +slideLine(previous, active)
+  +enterPanel(element, direction)
+  +bump(element)
+}
+class ExitMotionUtil1415 <<module>> {
+  +playExit(element, kind)
+}
+class UseTabMotion1415 <<hook>> {
+  +useSlidingLine(activeKey, getActive)
+  +usePanelEntrance(index, getPanel)
+  +useBumpOnIncrease(count)
+}
+class ExitMotion1415 <<React>> {
+  kind: window | drawer | cover
+}
+UseTabMotion1415 ..> Motion1415
+ExitMotion1415 ..> ExitMotionUtil1415
+ExitMotionUtil1415 ..> Motion1415
 @enduml
