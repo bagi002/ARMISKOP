@@ -15687,4 +15687,12 @@ WarDeclarationModal1392 ..> UseWarDeclaration1392
 WarDeclarationModal1392 --> WarDeclarationPreview1392 : procjena
 WarDeclarationModal1392 --> WarDeclarationConfirm1392 : potvrda
 WarDeclarationPreview1392 ..> WarDeclarationUi1392
+' REQ-SW-1393: skrivanje GM uvida ponude nabavke od igrača (#871)
+class NegotiationVisibility1393 {
+  +canViewNegotiationInternal(player)
+  +stripVariantInternal(variant)
+  +sanitizeNegotiationForViewer(negotiation, player)
+  +sanitizeNegotiationsForViewer(negotiations, player)
+}
+
 @enduml

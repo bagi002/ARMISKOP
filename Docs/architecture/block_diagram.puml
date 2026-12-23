@@ -4555,4 +4555,8 @@ component "Objava rata\n(procjena, potvrda)" as WarDeclare886
 component "Pregled objave rata\n(probna transakcija, posljedice, otisak)" as WarPreview886
 WarDeclare886 --> WarPreview886 : POST wars/preview, POST wars + previewKey
 WarPreview886 --> DB : prava pravila, pa ROLLBACK
+' REQ-SW-1393: skrivanje GM uvida ponude nabavke od igrača (#871)
+component "Filter vidljivosti pregovora\n(negotiationVisibility)" as NegVis871
+ProcurementController --> NegVis871 : uklanja variant.internal za ne-GM gledaoca
+
 @enduml

@@ -20183,3 +20183,15 @@
     sa predloženim nazivom i dugmetom „Objavi rat“ i šalje otisak viđenog pregleda. Ako se stanje promijenilo, server vraća
     409 war_preview_changed sa novim pregledom i rat ne nastaje. Kad server ne dozvoljava rat, radnja je zaključana njegovim
     razlogom. Pregled traži vlasništvo nad našom stranom. Igrač ne vidi „Strana A/B“; GM zadržava obrazac sa dvije strane.
+
+- id: REQ-SW-1393
+  name: Interni GM uvid ponude nabavke se ne šalje igraču
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #871. Dopuna REQ-SW-161 i REQ-SW-162. Polje `internal` u varijanti ponude (očekivana vrijednost, marža prodavca
+    i procjena prihvatanja) namijenjeno je isključivo GM-u. Server uklanja `internal` iz svih odgovora koji vraćaju
+    pregovore (lista, detalj, nova ponuda, kontraponuda, otkazivanje i pregled kompanije) kad gledalac nije GM partija bez
+    sjedišta niti GM sjedište (`player?.isGm === true`). U Samostalnoj i Mrežnoj igri igrač taj podatak ne dobija ni u
+    odgovoru servera, uključujući već sačuvane pregovore.
+
