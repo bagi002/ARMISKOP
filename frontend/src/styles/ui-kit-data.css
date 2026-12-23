@@ -140,3 +140,7 @@ a.ui-tab { text-decoration: none; }
 .ui-table tbody tr.is-selectable { cursor: pointer; }
 .ui-table tbody tr.is-selected { background: var(--ui-selection-soft); box-shadow: inset 3px 0 0 var(--ui-selection); color: var(--ui-white); }
 .ui-table tbody tr:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+
+/* Red sa promijenjenim brojem zasvijetli jednom (REQ-SW-1414). Dok potez, Hronika ili izvještaj pokrivaju igru, animacija čeka. */
+.ui-table tr[data-changed] > :is(td, th) { animation: ui-value-changed 0.8s ease-out; }
+body:has([data-turn-dialog], .chronicle-modal, .turn-report) .ui-table tr[data-changed] > :is(td, th) { animation-play-state: paused; }

@@ -15881,4 +15881,27 @@ class UseSoundVolume1413 <<hook>>
 GameSoundTriggers1413 ..> GameSound1413
 UseArrivalSound1413 ..> GameSoundTriggers1413
 UseSoundVolume1413 ..> GameSound1413
+
+' REQ-SW-1414: Vidljiva promjena podataka (#903)
+class DataMotion1414 <<module>> {
+  +countValue(from, to, elapsed, duration)
+  +isFreshChange()
+  +isCovered()
+  +rememberShown(key, value)
+  +recallShown(key)
+}
+class UseCountUp1414 <<hook>>
+class UseRowFlash1414 <<hook>>
+class UseSlidingValue1414 <<hook>>
+class CountingNumber1414 <<React>>
+class DataTableRow1414 <<React>>
+class FillBar1414 <<React>>
+class RelationMeter1414 <<React>>
+UseCountUp1414 ..> DataMotion1414
+UseRowFlash1414 ..> DataMotion1414
+UseSlidingValue1414 ..> DataMotion1414
+CountingNumber1414 ..> UseCountUp1414
+DataTableRow1414 ..> UseRowFlash1414
+FillBar1414 ..> UseSlidingValue1414
+RelationMeter1414 ..> UseSlidingValue1414
 @enduml

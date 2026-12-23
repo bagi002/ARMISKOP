@@ -49,10 +49,10 @@ test('Enter i razmak na redu tabele biraju red i ne Å¡alju potez, a prazna povrÅ
   const shortcut = mountEndTurnShortcut();
   try {
     const selected = [];
-    const row = load('components/ui/DataTableRow.jsx')({ row: { id: 3 }, columns: [], onSelect: (item) => selected.push(item.id) });
+    const onKeyDown = loadFrontendModule(fileURLToPath(new URL('components/ui/DataTableRow.jsx', SRC))).createRowKeyHandler({ id: 3 }, (item) => selected.push(item.id));
     for (const key of ['Enter', ' ']) {
       const event = keyEvent(key, node('TR'));
-      row.props.onKeyDown(event);
+      onKeyDown(event);
       shortcut.press(event);
     }
     assert.deepEqual(selected, [3, 3]);

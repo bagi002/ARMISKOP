@@ -8195,4 +8195,21 @@ Trigger1413 -> Sound1413 : dispatch | war
 opt jačina 0, isti zvuk unutar razmaka ili kartica u pozadini
   Sound1413 --> Player1413 : tišina
 end
+
+newpage Vidljiva promjena podataka (#903, REQ-SW-1414)
+actor "Igrač" as Player1414
+participant "Ekran" as Screen1414
+participant "dataMotion" as Motion1414
+Player1414 -> Screen1414 : radnja ili kraj poteza
+Screen1414 -> Motion1414 : partija je promijenjena
+opt poslije poteza
+  Screen1414 -> Motion1414 : zapamti prikazane vrijednosti
+  Screen1414 -> Screen1414 : ponovo montiran sadržaj
+end
+Screen1414 -> Motion1414 : nova vrijednost
+alt prvo učitavanje, isti prikaz ili smanjeno kretanje
+  Motion1414 --> Player1414 : odmah tačna vrijednost
+else promjena
+  Motion1414 --> Player1414 : kasa se odbroji, red zasvijetli, traka klizi
+end
 @enduml

@@ -14,7 +14,7 @@ function buildGoalColumns(company) {
     {
       key: 'kpi', label: 'Ostvarenje',
       render: (key) => (
-        <span className="co-bar-cell"><FillBar ratio={company.kpis?.[key] ?? 0} label={`Ostvarenje: ${GOAL_LABELS[key]}`} />{formatPercent(company.kpis?.[key] ?? 0, 0)}</span>
+        <span className="co-bar-cell"><FillBar motionKey={`cilj:${key}`} ratio={company.kpis?.[key] ?? 0} label={`Ostvarenje: ${GOAL_LABELS[key]}`} />{formatPercent(company.kpis?.[key] ?? 0, 0)}</span>
       )
     },
     { key: 'share', label: 'Doprinos skoru', render: (key) => formatPercent(Number(company.goals?.[key] ?? 0) * Number(company.kpis?.[key] ?? 0), 1) }

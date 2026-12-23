@@ -69,7 +69,7 @@ function RelationDetail({ simulationId, stateId, row, data, names, access, busy,
         <Chip tone={row.tone}>{row.levelLabel}</Chip>
         {row.reputation !== null && row.reputation !== undefined ? <span className="rel-dim">reputacija {Math.round(row.reputation)}</span> : null}
       </header>
-      <RelationMeter value={row.value} label={`Odnos sa državom ${row.name}`} />
+      <RelationMeter key={row.name} motionKey={`dosije:${row.name}`} value={row.value} label={`Odnos sa državom ${row.name}`} />
       <RelationForecast forecast={row.forecast} />
       {actions}
       <PairWars simulationId={simulationId} row={row} wars={[...(data.wars ?? []), ...(data.confederationWars ?? [])]} />

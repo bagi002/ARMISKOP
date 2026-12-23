@@ -75,11 +75,11 @@ const StateCityTile = forwardRef(function StateCityTile({ simulationId, city, la
       <div className="state-city-tile-bars">
         <label>
           Zaposlenost {jobs === null ? '—' : `${Math.round(jobs * 100)}%`}
-          <FillBar ratio={jobs} label="Zaposlenost" tone={jobs !== null && jobs < 0.7 ? 'warn' : ''} />
+          <FillBar motionKey={`posao:${city.id}`} ratio={jobs} label="Zaposlenost" tone={jobs !== null && jobs < 0.7 ? 'warn' : ''} />
         </label>
         <label>
           Infrastruktura {formatInfrastructure(city.infrastructure)}
-          <FillBar ratio={infra} label="Infrastruktura" />
+          <FillBar motionKey={`infrastruktura:${city.id}`} ratio={infra} label="Infrastruktura" />
         </label>
       </div>
 
