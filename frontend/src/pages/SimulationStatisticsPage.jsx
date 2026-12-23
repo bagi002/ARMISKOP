@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { fetchSimulationStatistics } from '../api/simulationStatisticsApi';
+import { screenRecords } from '../utils/screenRecords';
+import useScreenRecord from '../hooks/useScreenRecord';
 import StatisticsArmiesPanel from '../components/StatisticsArmiesPanel';
 import StatisticsSegmented from '../components/StatisticsSegmented';
 import StatisticsStatesPanel from '../components/StatisticsStatesPanel';
@@ -34,7 +35,7 @@ function SimulationStatisticsPage() {
 function StatisticsWorkspace({ simulationId, desk }) {
   const groupId = useId();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [record, setRecord] = useState(null);
+  const { record, setRecord, loadRecord } = useScreenRecord(screenRecords.statistics(simulationId));
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const activeTab = resolveStatisticsTab(searchParams.get('tab'));
@@ -45,7 +46,7 @@ function StatisticsWorkspace({ simulationId, desk }) {
   useEffect(() => {
     let isActive = true;
     setError('');
-    fetchSimulationStatistics(simulationId)
+    loadRecord()
       .then((response) => isActive && setRecord(response))
       .catch((loadError) => isActive && setError(loadError.message));
     return () => {

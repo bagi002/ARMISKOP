@@ -82,7 +82,7 @@ test('ViewState: uloge za čitač ekrana, ponovni pokušaj i odloženo računanj
   const content = () => 'SADRŽAJ';
   const never = () => { throw new Error('sadržaj se ne smije računati'); };
   const onRetry = () => {};
-  assert.match(render(kit.ViewState, { isLoading: true }, never), /class="ui-loading" role="status"/);
+  assert.match(render(kit.ViewState, { isLoading: true }, never), /class="ui-loading ui-loading-late"[^>]* role="status"/);
   const failed = render(kit.ViewState, { error: 'Nema veze', onRetry }, never);
   assert.match(failed, /class="ui-error" role="alert"/);
   assert.match(failed, /Pokušaj ponovo<\/button>/);

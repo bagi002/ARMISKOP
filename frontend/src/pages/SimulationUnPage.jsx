@@ -4,7 +4,8 @@ import useUiModule from '../hooks/useUiModule';
 import { usePublishDeskShell } from '../hooks/useShellStyle';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { fetchSimulationById } from '../api/simulationsApi';
+import { screenRecords } from '../utils/screenRecords';
+import useScreenRecord from '../hooks/useScreenRecord';
 import SimulationUnView from '../components/SimulationUnView';
 import { EmptyState, ErrorState, LoadingState, GameButton } from '../components/ui';
 import useSimulationUnActions from '../hooks/useSimulationUnActions';
@@ -12,7 +13,7 @@ import useSimulationUnActions from '../hooks/useSimulationUnActions';
 // UN stranica (REQ-SW-208, REQ-SW-591): ucitavanje i prazno stanje u stilu igre.
 function UnWorkspace({ simulationId, desk }) {
   const multiplayer = useMultiplayer();
-  const [simulation, setSimulation] = useState(null);
+  const { record: simulation, setRecord: setSimulation, loadRecord } = useScreenRecord(screenRecords.simulation(simulationId));
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -22,7 +23,7 @@ function UnWorkspace({ simulationId, desk }) {
     let isActive = true;
     setIsLoading(true);
     setError('');
-    fetchSimulationById(simulationId)
+    loadRecord()
       .then((response) => isActive && setSimulation(response))
       .catch((loadError) => isActive && setError(loadError.message))
       .finally(() => isActive && setIsLoading(false));
@@ -32,7 +33,7 @@ function UnWorkspace({ simulationId, desk }) {
   }, [simulationId, attempt]);
 
   if (desk && multiplayer.loadError) return <ErrorState title="UN uloga nije učitana" message={multiplayer.loadError} onRetry={multiplayer.reloadOwnership} />;
-  if (isLoading || (desk && multiplayer.isLoading)) return <LoadingState message="Učitavanje UN modula…" />;
+  if ((isLoading && !simulation) || (desk && multiplayer.isLoading)) return <LoadingState message="Učitavanje UN modula…" />;
   if (error) return <ErrorState title="UN modul nije dostupan" message={error}
     onRetry={() => setAttempt((current) => current + 1)} />;
   if (!simulation?.unOrganization) {

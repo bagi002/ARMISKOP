@@ -16058,4 +16058,42 @@ useBudgetDeskDraft1012 --> useShareBalance1012 : kase, sa minimumima
 DefenseArmyBudgets1012 --> useShareBalance1012 : vojske, sa neraspoređenim dijelom
 DefenseArmyBudgets1012 *-- ShareSlider1012
 MapEditorShareEditor1012 ..> shareBalanceUi1012 : koraci od 0,01%
+
+' REQ-SW-1420: posljednji podaci ekrana i odložena poruka (#1007)
+class screenMemory1007 <<module>> {
+  +readScreenRecord(source), writeScreenRecord(source, record)
+  +loadScreenRecord(source, {recent})
+  +clearScreenMemory(simulationId)
+}
+class screenRecords1007 <<module>> {
+  +simulation, map, stateEconomy, government, army, market, ...
+  +(simulationId, ...ids) : {key, simulationId, load}
+}
+class screenPreload1007 <<module>> {
+  +resolveScreen(pathname, search, access)
+  +preloadScreen(screen), isScreenReady(screen)
+}
+class screenHold1007 <<module>> {
+  +begin(key, screen) : Promise | null
+  +finish()
+}
+class loadingDelay1007 <<module>> {
+  +markNavigation(), remainingLoadingDelay()
+}
+class ScreenGate1007 <<React>>
+class useScreenPreload1007 <<hook>>
+class useScreenRecord1007 <<hook>> {
+  +record, setRecord(value), loadRecord()
+}
+class LoadingState1007 <<React>>
+ScreenGate1007 --> screenHold1007
+ScreenGate1007 --> useScreenPreload1007
+ScreenGate1007 ..> screenPreload1007
+useScreenPreload1007 ..> screenPreload1007
+screenHold1007 ..> loadingDelay1007
+LoadingState1007 ..> loadingDelay1007
+screenPreload1007 ..> screenRecords1007
+screenPreload1007 ..> screenMemory1007
+useScreenRecord1007 ..> screenMemory1007
+useScreenRecord1007 ..> screenRecords1007
 @enduml

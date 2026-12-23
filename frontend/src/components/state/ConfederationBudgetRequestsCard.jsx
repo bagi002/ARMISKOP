@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  fetchConfederationBudgetRequests, sendConfederationBudgetRequest, sendConfederationBudgetRequestToAll
-} from '../../api/confederationBudgetRequestApi';
+import { sendConfederationBudgetRequest, sendConfederationBudgetRequestToAll } from '../../api/confederationBudgetRequestApi';
+import { loadScreenRecord, readScreenRecord } from '../../utils/screenMemory';
+import { screenRecords } from '../../utils/screenRecords';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import {
   BUDGET_REQUEST_RULES_NOTE, EQUAL_BULK_SHARES, buildNoteDrafts, buildPotDrafts, buildShareDrafts,
@@ -55,8 +55,11 @@ function ConfederationBudgetRequestsCard({ simulationId, stateId, selectedMember
 
   useEffect(() => {
     let active = true;
-    fetchConfederationBudgetRequests(simulationId, stateId)
-      .then((next) => active && apply(next))
+    const source = screenRecords.budgetRequests(simulationId, stateId);
+    const known = readScreenRecord(source);
+    if (known) apply(known);
+    loadScreenRecord(source, { recent: true })
+      .then((next) => active && next !== known && apply(next))
       .catch((loadError) => active && setError(loadError.message));
     return () => {
       active = false;

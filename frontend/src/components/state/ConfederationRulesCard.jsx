@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { fetchConfederationRules, saveConfederationRules } from '../../api/simulationStateFinanceApi';
+import { saveConfederationRules } from '../../api/simulationStateFinanceApi';
+import { loadScreenRecord, readScreenRecord } from '../../utils/screenMemory';
+import { screenRecords } from '../../utils/screenRecords';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { buildRuleDrafts, describeRuleRow, draftsToPayload, validateRuleDrafts } from '../../utils/confederationRulesUi';
 import { DataTable, GameButton, LoadingState, useToast } from '../ui';
@@ -78,8 +80,11 @@ function ConfederationRulesCard({ simulationId, stateId, selectedMemberId = null
 
   useEffect(() => {
     let active = true;
-    fetchConfederationRules(simulationId, stateId)
-      .then((record) => active && setDrafts(buildRuleDrafts(record.members)))
+    const source = screenRecords.confederationRules(simulationId, stateId);
+    const known = readScreenRecord(source);
+    if (known) setDrafts(buildRuleDrafts(known.members));
+    loadScreenRecord(source, { recent: true })
+      .then((record) => active && record !== known && setDrafts(buildRuleDrafts(record.members)))
       .catch((loadError) => active && setError(loadError.message));
     return () => {
       active = false;

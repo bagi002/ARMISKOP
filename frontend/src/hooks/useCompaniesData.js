@@ -1,39 +1,47 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchCompany, fetchIndustry } from '../api/simulationCompaniesApi';
+import { loadScreenRecord, readScreenRecord, writeScreenRecord } from '../utils/screenMemory';
+import { screenRecords } from '../utils/screenRecords';
 
-const PENDING = Object.freeze({ value: null, error: '', isLoading: true });
+const IDLE = Object.freeze({ value: null, error: '', isLoading: false });
+const start = (source) => (source ? { value: readScreenRecord(source), error: '', isLoading: true } : IDLE);
 
-// Jedan zapis sa svojim učitavanjem i greškom; odgovor starijeg zahtjeva se odbacuje. `load` je null kad nema šta da se učita.
-function useRecord(load) {
-  const [record, setRecord] = useState(PENDING);
+// Jedan zapis sa svojim učitavanjem i greškom; odgovor starijeg zahtjeva se odbacuje. `source` je null kad nema šta da se učita,
+// a inače odmah daje posljednji poznat zapis (REQ-SW-1420).
+function useRecord(source) {
+  const [record, setRecord] = useState(() => start(source));
   const generation = useRef(0);
-  const reload = useCallback(() => {
+  const target = useRef(source);
+  target.current = source;
+  const key = source?.key ?? null;
+  const load = useCallback((recent) => {
     const request = ++generation.current;
-    if (!load) return Promise.resolve();
+    if (!key) return Promise.resolve();
     setRecord((current) => ({ ...current, error: '', isLoading: true }));
-    return load()
+    return loadScreenRecord(target.current, { recent })
       .then((value) => { if (request === generation.current) setRecord({ value, error: '', isLoading: false }); })
       .catch((error) => { if (request === generation.current) setRecord((current) => ({ ...current, error: error.message, isLoading: false })); });
-  }, [load]);
-  const setValue = useCallback((value) => setRecord((current) => ({ ...current, value })), []);
+  }, [key]);
+  const reload = useCallback(() => load(false), [load]);
+  const setValue = useCallback((value) => {
+    writeScreenRecord(target.current, value);
+    setRecord((current) => ({ ...current, value }));
+  }, []);
 
   useEffect(() => {
-    setRecord(load ? PENDING : { ...PENDING, isLoading: false });
-    reload();
+    setRecord(start(target.current));
+    load(true);
     return () => { generation.current += 1; };
-  }, [load, reload]);
+  }, [key, load]);
   return { ...record, reload, setValue };
 }
 
 // Pregled industrije i kartica izabrane kompanije (REQ-SW-172). Kad adresa nema firmu, `resolveDefaultId(industry)` bira
 // čiji se dosije učitava (REQ-SW-1389); bez nje se učitava samo industrija. Greška jedne firme ne sakriva registar.
 function useCompaniesData(simulationId, addressId, resolveDefaultId) {
-  const loadIndustry = useCallback(() => fetchIndustry(simulationId), [simulationId]);
-  const industry = useRecord(loadIndustry);
+  const industry = useRecord(screenRecords.industry(simulationId));
   const defaultId = !addressId && industry.value ? resolveDefaultId?.(industry.value) : null;
   const companyId = addressId ?? (defaultId ? String(defaultId) : null);
-  const loadCompany = useCallback(() => fetchCompany(simulationId, companyId), [simulationId, companyId]);
-  const detail = useRecord(companyId ? loadCompany : null);
+  const detail = useRecord(companyId ? screenRecords.company(simulationId, companyId) : null);
 
   const { reload: refreshIndustry } = industry;
   const { reload: reloadDetail } = detail;

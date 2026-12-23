@@ -1,37 +1,43 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { loadScreenRecord, readScreenRecord } from '../utils/screenMemory';
 
-const emptyRecord = (key) => ({ key, data: null, isLoading: true, error: '' });
+const startRecord = (source) => ({ key: source.key, data: readScreenRecord(source), isLoading: true, error: '' });
 
-// Podatak vezan za vlasnika (`key`, npr. partija i kupac) koji ga je učitao (REQ-SW-1203). Poslije promjene vlasnika
-// stari podatak se ne vraća ni dok novi ne stigne, a važi samo odgovor na posljednji zahtjev. `reload` je stabilan i
-// uvijek učitava trenutnog vlasnika, pa ga smije pozvati i radnja započeta prije promjene. `refreshKey` traži novo učitavanje.
-function useOwnedRecord(load, key, refreshKey) {
-  const [record, setRecord] = useState(() => emptyRecord(key));
+// Podatak vezan za vlasnika (izvor iz screenRecords.js, npr. partija i kupac) koji ga je učitao (REQ-SW-1203). Poslije
+// promjene vlasnika tuđi podatak se ne vraća ni dok novi ne stigne, a važi samo odgovor na posljednji zahtjev. Isti
+// vlasnik odmah vidi posljednji poznat podatak (REQ-SW-1420). `reload` je stabilan i uvijek učitava trenutnog vlasnika,
+// pa ga smije pozvati i radnja započeta prije promjene. `refreshKey` traži novo učitavanje.
+function useOwnedRecord(source, refreshKey) {
+  const { key } = source;
+  const [record, setRecord] = useState(() => startRecord(source));
   const target = useRef(null);
   const lastRequest = useRef(0);
-  target.current = { key, load };
+  const isOpened = useRef(false);
+  target.current = source;
 
-  const reload = useCallback(async () => {
+  const request = useCallback(async (recent) => {
     const owner = target.current;
     lastRequest.current += 1;
-    const request = lastRequest.current;
+    const current = lastRequest.current;
     const apply = (changes) => {
-      if (request !== lastRequest.current) return;
-      setRecord((previous) => ({ ...(previous.key === owner.key ? previous : emptyRecord(owner.key)), ...changes }));
+      if (current !== lastRequest.current) return;
+      setRecord((previous) => ({ ...(previous.key === owner.key ? previous : startRecord(owner)), ...changes }));
     };
     apply({ isLoading: true, error: '' });
     try {
-      apply({ data: await owner.load(), isLoading: false });
+      apply({ data: await loadScreenRecord(owner, { recent }), isLoading: false });
     } catch (error) {
       apply({ error: error.message, isLoading: false });
     }
   }, []);
+  const reload = useCallback(() => request(false), [request]);
 
   useEffect(() => {
-    reload();
-  }, [key, refreshKey, reload]);
+    request(!isOpened.current);
+    isOpened.current = true;
+  }, [key, refreshKey, request]);
 
-  const { data, isLoading, error } = record.key === key ? record : emptyRecord(key);
+  const { data, isLoading, error } = record.key === key ? record : startRecord(source);
   return { data, isLoading, error, reload };
 }
 

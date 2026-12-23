@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { createSimulationWar, fetchSimulationWars } from '../api/simulationWarsApi';
+import { createSimulationWar } from '../api/simulationWarsApi';
+import { screenRecords } from '../utils/screenRecords';
 import { filterAndSortWars, validateWarDraft } from '../utils/simulationWarsUi';
 import { resolveWarSort } from '../utils/warDeskUi';
 import { isMyWar, markMyWars, resolveWarHubTab, scopeWars } from '../utils/warHubUi';
+import useScreenRecord from './useScreenRecord';
 
 // Ratni hub (REQ-SW-610): tab je u URL-u (?tab=active|peace|completed); podrazumijevano svi ratovi, "moji ratovi" je izbor igraca.
 function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = new Set() } = {}) {
-  const [snapshot, setSnapshot] = useState(null);
+  const { record: snapshot, setRecord: setSnapshot, loadRecord } = useScreenRecord(screenRecords.wars(simulationId));
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
@@ -38,7 +40,7 @@ function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = ne
     setIsLoading(true);
     setError('');
 
-    fetchSimulationWars(simulationId)
+    loadRecord()
       .then((data) => {
         if (!isCancelled) {
           setSnapshot(data);
@@ -58,7 +60,7 @@ function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = ne
     return () => {
       isCancelled = true;
     };
-  }, [simulationId, reloadKey]);
+  }, [loadRecord, reloadKey, setSnapshot]);
 
   const ownedKey = [...ownedStateIds].sort().join(',');
   const scopedWars = useMemo(
@@ -94,7 +96,7 @@ function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = ne
         setIsSaving(false);
       }
     },
-    [setActiveTab, simulationId]
+    [setActiveTab, setSnapshot, simulationId]
   );
 
   return {

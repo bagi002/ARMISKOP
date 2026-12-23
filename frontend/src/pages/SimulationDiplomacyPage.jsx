@@ -1,6 +1,6 @@
 import { useId, useMemo } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { fetchDiplomacy } from '../api/simulationDiplomacyApi';
+import { screenRecords } from '../utils/screenRecords';
 import { ModuleBar, StyleScope } from '../components/komanda';
 import WorldRelationsMap from '../components/diplomacy/WorldRelationsMap';
 import TreatyList from '../components/diplomacy/TreatyList';
@@ -23,9 +23,7 @@ function WorldDiplomacy({ simulationId, access }) {
   const [params, setParams] = useSearchParams();
   const desk = useUiModule('worldDiplomacy');
   usePublishDeskShell(desk);
-  const { record, error, isLoading, reload } = useRetryableRecord(
-    () => fetchDiplomacy(simulationId, { publicOnly: true }), simulationId
-  );
+  const { record, error, isLoading, reload } = useRetryableRecord(screenRecords.diplomacy(simulationId));
   const { states, relations, treaties } = useMemo(() => publicDiplomacyForViewer(record, access), [record, access]);
   const names = useMemo(() => stateNameMap(states), [states]);
   const { activeState } = useActiveState(simulationId, pathname, access.ownedStates);

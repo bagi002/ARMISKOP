@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { fetchArmyShortages } from '../../../api/simulationStateFinanceApi';
 import useRetryableRecord from '../../../hooks/useRetryableRecord';
 import { buildDefenseShortage, defenseOrderLink, resolveMainOrder } from '../../../utils/defenseOverviewUi';
+import { screenRecords } from '../../../utils/screenRecords';
 import { ErrorState, GameButton, LoadingState } from '../../ui';
 
 const formatCount = (count) => Math.round(count).toLocaleString('sr-RS');
@@ -38,7 +38,7 @@ function ShortageRow({ row, isOpen, onToggle, renderOrder }) {
 function DefenseShortage({ simulationId, stateId, canEdit }) {
   const { pathname, search } = useLocation();
   const [openKey, setOpenKey] = useState(null);
-  const { record, error, isLoading, reload } = useRetryableRecord(() => fetchArmyShortages(simulationId, stateId), `${simulationId}:${stateId}`);
+  const { record, error, isLoading, reload } = useRetryableRecord(screenRecords.armyShortages(simulationId, stateId));
   const armies = record?.armies ?? [];
   const rows = buildDefenseShortage(record);
   const main = canEdit ? resolveMainOrder(rows) : null;

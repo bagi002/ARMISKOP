@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { fetchStateRelations } from '../../api/simulationDiplomacyApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { useUiStyle } from '../../context/UiStyleContext';
 import useActionToasts from '../../hooks/useActionToasts';
@@ -10,6 +9,7 @@ import { ministryReturnPath, stateRelationsHref } from '../../utils/diplomacyNav
 import { canSendFrom } from '../../utils/diplomacyAccessUi';
 import { stateNameMap } from '../../utils/diplomacyUi';
 import { announceOpenItemsChanged } from '../../utils/dispatchUi';
+import { screenRecords } from '../../utils/screenRecords';
 import { ErrorState, LoadingState } from '../ui';
 import RelationActionModal from './relations/RelationActionModal';
 import { RelationsRegistryPending } from './relations/RelationsRegistry';
@@ -23,7 +23,7 @@ function StateRelationsTab({ simulationId, stateId, dissolution = null }) {
   const desk = useUiStyle() === 'komanda';
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const diplomacy = useDiplomacy(() => fetchStateRelations(simulationId, stateId), [simulationId, stateId], {
+  const diplomacy = useDiplomacy(screenRecords.relations(simulationId, stateId), {
     onUnified: async (offer) => {
       await access?.reloadOwnership?.();
       if (offer.absorbedStateId !== numericStateId) return true;

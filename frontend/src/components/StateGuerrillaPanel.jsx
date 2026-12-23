@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DataTable, GameButton, LoadingState, ErrorState } from './ui';
-import { fetchStateGuerrilla, setStateGuerrilla } from '../api/simulationGuerrillaApi';
+import { setStateGuerrilla } from '../api/simulationGuerrillaApi';
+import useScreenRecord from '../hooks/useScreenRecord';
+import { screenRecords } from '../utils/screenRecords';
 import { resolveUnitTypeLabel } from '../../../shared/weapons/unitFormationPolicy.js';
 
 function formatPoints(value) {
@@ -34,18 +36,18 @@ function describeClash(clash) {
 
 // Gerila vlade u egzilu (REQ-SW-698, REQ-SW-699): jurisdikcija, oznaka po jedinici i okrsaji bez rata.
 function StateGuerrillaPanel({ simulationId, state }) {
-  const [record, setRecord] = useState(null);
+  const { record, setRecord, loadRecord } = useScreenRecord(screenRecords.guerrilla(simulationId, state.id));
   const [error, setError] = useState('');
   const [isBusy, setIsBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      setRecord(await fetchStateGuerrilla(simulationId, state.id));
+      setRecord(await loadRecord());
       setError('');
     } catch (loadError) {
       setError(loadError.message);
     }
-  }, [simulationId, state.id]);
+  }, [loadRecord, setRecord]);
 
   useEffect(() => {
     load();

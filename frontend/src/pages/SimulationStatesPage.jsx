@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { createSimulationState, deleteSimulationState, fetchSimulationById, updateSimulationState } from '../api/simulationsApi';
+import { createSimulationState, deleteSimulationState, updateSimulationState } from '../api/simulationsApi';
+import { screenRecords } from '../utils/screenRecords';
 import LoadFailureState from '../components/LoadFailureState';
 import SimulationStatesView from '../components/SimulationStatesView';
 import useRetryableRecord from '../hooks/useRetryableRecord';
@@ -13,7 +14,7 @@ import { describeStateDelete } from '../utils/destructiveConfirmUi';
 
 function StatesWorkspace({ simulationId, desk }) {
   const { isLoading: seatLoading, loadError, reloadOwnership } = useMultiplayer();
-  const { record: simulation, error, isLoading, reload, setRecord: setSimulation } = useRetryableRecord(() => fetchSimulationById(simulationId), simulationId);
+  const { record: simulation, error, isLoading, reload, setRecord: setSimulation } = useRetryableRecord(screenRecords.simulation(simulationId));
   const [searchParams, setSearchParams] = useSearchParams();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [stateToEdit, setStateToEdit] = useState(null);

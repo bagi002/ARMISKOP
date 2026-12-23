@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
-import { fetchSimulationStatistics } from '../api/simulationStatisticsApi';
+import { screenRecords } from '../utils/screenRecords';
+import useScreenRecord from './useScreenRecord';
 
 // Serije statistike za trendove "Moje drzave" (REQ-SW-621). Greska nije kriticna: zaglavlje tada nema trend.
 function useStateStatistics(simulationId, refreshKey) {
-  const [statistics, setStatistics] = useState(null);
+  const { record: statistics, setRecord: setStatistics, loadRecord } = useScreenRecord(screenRecords.statistics(simulationId));
   useEffect(() => {
     let isActive = true;
-    fetchSimulationStatistics(simulationId)
+    loadRecord()
       .then((data) => isActive && setStatistics(data))
       .catch(() => isActive && setStatistics(null));
     return () => {
       isActive = false;
     };
-  }, [simulationId, refreshKey]);
+  }, [loadRecord, refreshKey, setStatistics]);
   return statistics;
 }
 

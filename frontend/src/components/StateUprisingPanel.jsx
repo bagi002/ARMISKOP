@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import OwnedLink from './multiplayer/OwnedLink';
 import { DataTable, GameButton, useConfirm, LoadingState, ErrorState } from './ui';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import { fetchStateUprising, launchStateUprising } from '../api/simulationUprisingApi';
+import { launchStateUprising } from '../api/simulationUprisingApi';
+import useScreenRecord from '../hooks/useScreenRecord';
+import { screenRecords } from '../utils/screenRecords';
 import { formatPercent, formatPopulation } from '../utils/cityEconomyUi';
 import { describeRadiusRule, summarizeTarget } from '../utils/stateUprisingUi';
 
@@ -22,19 +24,19 @@ function StateUprisingPanel({ simulationId, state }) {
   const navigate = useNavigate();
   const confirm = useConfirm();
   const { ownsCityState } = useMultiplayer();
-  const [record, setRecord] = useState(null);
+  const { record, setRecord, loadRecord } = useScreenRecord(screenRecords.uprising(simulationId, state.id));
   const [error, setError] = useState('');
   const [targetId, setTargetId] = useState('');
   const [isBusy, setIsBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      setRecord(await fetchStateUprising(simulationId, state.id));
+      setRecord(await loadRecord());
       setError('');
     } catch (loadError) {
       setError(loadError.message);
     }
-  }, [simulationId, state.id]);
+  }, [loadRecord, setRecord]);
 
   useEffect(() => {
     load();

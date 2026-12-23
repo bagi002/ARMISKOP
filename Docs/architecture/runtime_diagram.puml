@@ -8311,4 +8311,30 @@ opt brava
 end
 Player1012 -> Api1012 : Sačuvaj raspodjelu
 Api1012 --> Player1012 : potvrda ili greška, nacrt ostaje
+
+newpage Otvaranje ekrana bez poruke učitavanja (#1007, REQ-SW-1420)
+actor "Igrač" as Player1007
+participant "Meni (useScreenPreload)" as Menu1007
+participant "ScreenGate" as Gate1007
+participant "screenMemory" as Memory1007
+participant "Ekran" as Screen1007
+participant "Server" as Server1007
+Player1007 -> Menu1007 : pokazivač na stavku
+Menu1007 -> Memory1007 : učitaj kod i podatke ekrana
+Memory1007 -> Server1007 : GET
+Server1007 --> Memory1007 : podaci (partija, sjedište)
+Player1007 -> Gate1007 : klik
+alt podaci su poznati
+  Gate1007 -> Screen1007 : otvori odmah
+else još stižu
+  Gate1007 --> Player1007 : prethodni ekran ostaje, najviše 400 ms
+  Gate1007 -> Screen1007 : otvori; poruka tek poslije 400 ms
+end
+Screen1007 -> Memory1007 : posljednji podaci, pa zahtjev za nove
+Memory1007 -> Server1007 : GET u pozadini
+Server1007 --> Screen1007 : novi podaci zamijene stare
+opt radnja, novi potez ili promjena sjedišta
+  Server1007 --> Memory1007 : potvrda
+  Memory1007 -> Memory1007 : obriši zapise partije; odgovori u letu se ne pamte
+end
 @enduml

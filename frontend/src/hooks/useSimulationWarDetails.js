@@ -5,15 +5,16 @@ import { answerPeaceNegotiation, proposeUprisingMediation } from '../api/simulat
 import {
   addSimulationWarParticipants,
   createSimulationPeaceAgreement,
-  fetchSimulationWarDetail,
   updateSimulationWar
 } from '../api/simulationWarsApi';
 import { announceProposal } from '../utils/multiplayerSeat';
+import { screenRecords } from '../utils/screenRecords';
+import useScreenRecord from './useScreenRecord';
 
 const closedModalState = { name: null, error: '', conflictCode: null };
 
 function useSimulationWarDetails(simulationId, warId, { usesSeats, desk }) {
-  const [detail, setDetail] = useState(null);
+  const { record: detail, setRecord: setDetail, loadRecord } = useScreenRecord(screenRecords.war(simulationId, warId));
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [params, setParams] = useSearchParams();
@@ -33,13 +34,13 @@ function useSimulationWarDetails(simulationId, warId, { usesSeats, desk }) {
     setError('');
 
     try {
-      setDetail(await fetchSimulationWarDetail(simulationId, warId));
+      setDetail(await loadRecord());
     } catch (loadError) {
       setError(loadError.message);
     } finally {
       setIsLoading(false);
     }
-  }, [simulationId, warId]);
+  }, [loadRecord, setDetail]);
 
   useEffect(() => {
     loadDetail();
@@ -76,7 +77,7 @@ function useSimulationWarDetails(simulationId, warId, { usesSeats, desk }) {
     } finally {
       setIsSaving(false);
     }
-  }, [setActiveTab]);
+  }, [setActiveTab, setDetail]);
 
   const actions = {
     reload: loadDetail,
