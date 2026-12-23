@@ -20322,6 +20322,7 @@
     ne stigne (npr. poslije nove verzije), `chunkLoadError.js` i `RenderRecovery.jsx` prikazuju jasnu poruku i dugme
     „Učitaj ponovo“.
 
+- id: REQ-SW-1410
   name: Zahtjevi republika iz istog poteza kao jedna zajednička odluka
   status: In Review
   refines: REQ-036
