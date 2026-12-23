@@ -8074,4 +8074,14 @@ Tasks879 --> View879 : stavke po hitnosti i roku
 Player879 -> View879 : dugme stavke, pa rješenje na njenom ekranu
 View879 -> Summary879 : SIMULATION_CHANGED, ponovo pročitaj
 Summary879 --> View879 : spisak bez riješene stavke
+
+' REQ-SW-1402: redoslijed scenarija u katalogu i čarobnjaku (#936)
+participant "MapsScreen / WizardMapStep" as ScenView936
+participant "libraryUi" as ScenUi936
+participant "API /maps" as ScenApi936
+ScenView936 -> ScenApi936 : GET /maps
+ScenApi936 --> ScenView936 : katalog mapa
+ScenView936 -> ScenUi936 : groupScenariosByStatus(maps)
+ScenUi936 --> ScenView936 : ready, blocked, soon
+ScenView936 -> ScenView936 : prikaži ready + blocked, sklopi soon (N)
 @enduml

@@ -15756,4 +15756,17 @@ UseTurnTasks1401 ..> TurnTaskPolicy1401
 DispatchDrawer1401 ..> UseTurnTasks1401
 EndTurnCheckUi1401 ..> UseTurnTasks1401 : grupa „Ističe sada“
 DispatchDrawer1401 ..> TurnTaskTargetsUi1401
+
+' REQ-SW-1402: redoslijed scenarija i sklopljen red Uskoro (#936)
+class LibraryUi1402 <<module>> {
+  +groupScenariosByStatus(maps)
+  +buildScenarioItems(groups, showSoon)
+}
+class ScenarioSoonToggle1402 <<component>> {
+  +count, isOpen, onToggle
+}
+MapsScreen578 ..> LibraryUi1402
+MapsScreen578 --> ScenarioSoonToggle1402
+WizardMapStep605 ..> LibraryUi1402
+WizardMapStep605 --> ScenarioSoonToggle1402
 @enduml

@@ -20287,3 +20287,15 @@
     spiskom; savjeti, obavještenja i ratovi se ne broje. Izvor koji ne uspije ne obara ostale, navodi se po imenu, i tada se
     ne tvrdi „Ništa ne čeka“. Spisak se ponovo čita poslije svake uspješne radnje igrača, pa riješena stavka nestaje bez
     učitavanja stranice. Igrač dobija samo stavke svojih država, uz provjeru sjedišta na serveru. GM zadržava dosadašnje Depeše.
+
+- id: REQ-SW-1402
+  name: Redoslijed scenarija stavlja spremne mape prve i sklapa „Uskoro“
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #936. Dopuna REQ-SW-960 i REQ-SW-961. U katalogu „Scenariji“ (`MapsScreen.jsx`) i u čarobnjaku nove igre
+    (`WizardMapStep.jsx`), `groupScenariosByStatus` i `buildScenarioItems` iz `libraryUi.js` slažu mape redom:
+    spremne (`ready`), moje mape koje traže dopunu (`blocked`) i „Uskoro“ (`soon`). Scenariji „Uskoro“ su na dnu
+    spiska sklopljeni u jedan red sa brojem (`ScenarioSoonToggle.jsx`), pa je prvi izabrani scenarij spreman kad god
+    takav postoji. Kad nijedan scenarij nije spreman, prikazuje se jasna poruka šta igrač može da uradi. Dupliranje
+    bira novonastalu mapu po ID-u (`useScenarioCatalog.js`), a brisanje pogađa izabranu mapu po stvarnom ID-u.
