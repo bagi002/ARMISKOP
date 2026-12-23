@@ -18794,7 +18794,7 @@
   refines: REQ-002
   description: >
     Issue #653. U SP-u i običnom MP-u zaglavlje prikazuje izabranu državu, njenu boju, status i vezu do postojećih
-    pokazatelja i radnji. Pregled uz mapu i trendove nudi ulaz u gradove, stanovništvo i obrazovanje. Prva kartica
+    pokazatelja i radnji. Pregled uz grafikon razvoja (REQ-SW-1424) i trendove nudi ulaz u gradove, stanovništvo i obrazovanje. Prva kartica
     prikazuje odluke i upozorenja, a susjedne kartice obračun te ratove i odnose. Zbirne odluke igrača sa više država
     imaju označen opseg. Ovo ne mijenja odredišta Ekonomija, Vlada, Odnosi i Odbrana iz REQ-SW-1292.
     Teritorija prikazuje registar gradova ili fabrika i ploču pokazatelja i dostupnih odluka. Otvaranje vodi u tačan
@@ -19397,6 +19397,7 @@
   status: In Review
   refines: REQ-002
   description: >
+    Kartu na Pregledu je zamijenio „Razvoj države“ (REQ-SW-1424); opis važi za kartu Središta.
     Issue #822. Dopuna REQ-SW-1295. Karta „Moja teritorija“ na Pregledu države (Komandni sto) koristi
     fokusirani kadar (`buildStateMiniMap` sa `focused: true`) i komponentu `HeadquartersMap`: jasnije
     prilagođavanje proporcijama okvira, izražena granica države, čitljivije susjedne države, rijeke,
@@ -19681,6 +19682,7 @@
   status: In Review
   refines: REQ-002
   description: >
+    Karta na Pregledu je uklonjena (REQ-SW-1424), pa pravilo važi za kartu Središta.
     Issue #937. Dopuna REQ-SW-1293 i REQ-SW-1338. Obje fokusirane karte na Komandnom stolu
     (Središte i Država → Pregled) koriste isto pravilo vidljivosti susjeda kroz zajedničku komponentu
     `HeadquartersMap` / `StateMiniMap` i funkciju `buildStateMiniMap`. Opcija `focused: true` sada
@@ -20618,3 +20620,20 @@
     Kad domaćih događaja nema, traka je jedan red, a mapa dobija taj prostor. Prije prvog poteza piše da promjena još nema.
     „Izvještaj poteza“ kaže koliko događaja još ima, a „Otvori hroniku“ otvara izdanje istog poteza. GM nema svoju državu, pa
     zadržava vijesti svijeta.
+
+- id: REQ-SW-1424
+  name: Razvoj države na Pregledu
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1011. Dopuna REQ-SW-622, REQ-SW-1295, REQ-SW-1338, REQ-SW-1353 i REQ-SW-1384. Država → Pregled na Komandnom stolu
+    više ne crta istu teritoriju kao Središte, nego grafikon „Razvoj države“: jedan pokazatelj kroz najviše 40 poteza. Klik na
+    pokazatelj ispod grafikona bira stanovništvo, zaposlenost, znanje, vojnu moć ili BDP, a dugme u zaglavlju otvara njegovu
+    sekciju. Prošli potezi su iz Statistike, a posljednja tačka je sadašnje stanje države, isto kao na pločici. Konfederacija
+    ima svoj red i članice se ne sabiraju ponovo. Na liniji su potezi u kojima je država ušla u rat, sklopila mir, promijenila
+    teritoriju ili dobila novu vladu, iz njenih vijesti u Hronici; vlada članice nije vlada konfederacije. Oznaka uz boju ima
+    natpis. Pokazivač ili strelice prikazuju vrijednost, promjenu i događaje poteza. Čitač ekrana dobija opis i tabelu.
+    Prije prvog obračuna piše da trend stiže poslije prvog poteza. Kad događaji nisu dostupni, grafikon ostaje bez oznaka.
+    Uz grafikon stoji lična karta: glavni grad, površina, broj gradova, okupirane zone, mjesto među susjedima po izabranom
+    pokazatelju na kraju posljednjeg završenog poteza i tri najveća grada. Susjed je država sa zajedničkom granicom na mapi.
+    Ostaju ulazi „Otvori gradove“, „Glavna mapa“ i, u egzilu, „Otvori Ustanak“. Raniji prikaz zadržava malu mapu.

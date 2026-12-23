@@ -42,38 +42,30 @@ test('buildStateMiniMap daje isti rezultat na Središtu i Pregledu države i ne 
   assert.equal(noFog.cities.length, 4);
 });
 
-test('MapPreview i StateTerritoryCard renderuju isti sloj magle sa evenodd pravilom i legendom', () => {
+test('MapPreview crta sloj magle sa evenodd pravilom i legendom', () => {
   const MapPreview = load('components/headquarters/MapPreview.jsx');
-  const StateTerritoryCard = load('components/state/overview/StateTerritoryCard.jsx');
   const state = { id: 5, name: 'Moja država', color: '#247BB4', territoryKm2: 200, cityCount: 2 };
 
   const hqHtml = render(MapPreview, {
     simulationId: 7, state, focused: true, preview: { record: RECORD, isLoading: false, error: '', reload() {} }
   });
-  const overviewHtml = render(StateTerritoryCard, {
-    simulationId: 7, mapRecord: RECORD, state, stateColor: state.color, onOpenSection() {}
-  });
-
-  for (const html of [hqHtml, overviewHtml]) {
+  for (const html of [hqHtml]) {
     assert.match(html, /class="hq-map-frame"/);
     assert.match(html, /class="so-minimap-fog"[^>]*fill-rule="evenodd"/);
     assert.match(html, /Vidljivo naselje/);
     assert.doesNotMatch(html, /Skriveno naselje/);
   }
   assert.match(hqHtml, /Zasjenjeno: izvan vidokruga/);
-  assert.match(overviewHtml, /Izvan vidokruga/);
 
-  const overviewNoFog = render(StateTerritoryCard, {
-    simulationId: 7, mapRecord: { ...RECORD, fog: null }, state, stateColor: state.color, onOpenSection() {}
+  const noFogHtml = render(MapPreview, {
+    simulationId: 7, state, focused: true, preview: { record: { ...RECORD, fog: null }, isLoading: false, error: '', reload() {} }
   });
-  assert.doesNotMatch(overviewNoFog, /so-minimap-fog/);
-  assert.doesNotMatch(overviewNoFog, /Izvan vidokruga/);
+  assert.doesNotMatch(noFogHtml, /so-minimap-fog/);
 });
 
-test('CSS fokusirane karte koristi jedno poluprovidno pravilo za maglu i susjede na oba ekrana', () => {
+test('CSS fokusirane karte koristi jedno poluprovidno pravilo za maglu i susjede', () => {
   const previewCss = css('ks-headquarters-preview.css');
   const hqCss = css('ks-headquarters.css');
-  const stateCss = css('ks-state-work.css');
 
   const fogMatch = previewCss.match(/\.hq-map-frame \.so-minimap-fog\s*\{([^}]*)\}/);
   assert.ok(fogMatch, 'zajedničko pravilo za maglu mora postojati pod .hq-map-frame');
@@ -87,6 +79,4 @@ test('CSS fokusirane karte koristi jedno poluprovidno pravilo za maglu i susjede
   assert.match(previewCss, /\.hq-map-frame \.so-minimap-mine\s*\{/);
   assert.doesNotMatch(previewCss, /\.ks-hq \.hq-map \.so-minimap-(fog|other|mine)/);
   assert.doesNotMatch(hqCss, /\.ks-hq \.hq-map \.so-minimap-(fog|other|mine)/);
-  assert.doesNotMatch(stateCss, /\.ks-state-map \.so-minimap-(fog|other|mine)/);
-  assert.match(stateCss, /\.ks-state-map-legend \.is-fog\s*\{/);
 });

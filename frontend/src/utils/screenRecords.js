@@ -1,5 +1,5 @@
 import { fetchSimulationBattleDetail } from '../api/simulationBattlesApi.js';
-import { fetchChronicleArchive, fetchChronicleEdition, fetchLatestChronicle } from '../api/simulationChronicleApi.js';
+import { fetchChronicleArchive, fetchChronicleEdition, fetchLatestChronicle, fetchStateMilestones } from '../api/simulationChronicleApi.js';
 import { fetchCompany, fetchIndustry } from '../api/simulationCompaniesApi.js';
 import { fetchConfederationBudgetRequests } from '../api/confederationBudgetRequestApi.js';
 import { fetchDiplomacy, fetchStateComparison, fetchStateRelations } from '../api/simulationDiplomacyApi.js';
@@ -51,6 +51,7 @@ const screenRecords = Object.freeze({
   finances: define('kasa', fetchStateFinances),
   statistics: define('statistika', fetchSimulationStatistics),
   industryStatistics: define('statistika-kompanija', fetchIndustryStatistics),
+  milestones: define('dogadjaji-drzave', fetchStateMilestones),
   relations: define('odnosi', fetchStateRelations),
   comparison: define('poredjenje', fetchStateComparison),
   diplomacy: define('diplomatija', (simulationId) => fetchDiplomacy(simulationId, { publicOnly: true })),

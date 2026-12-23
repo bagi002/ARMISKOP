@@ -115,4 +115,4 @@ function buildSparkline(values, width = 96, height = 28) {
   return { points: coords.map(([x, y]) => `${x},${y}`).join(' '), last: coords[coords.length - 1] };
 }
 
-export { buildSparkline, buildStateTrends };
+export { METRICS, buildSparkline, buildStateTrends, currentValue, formatDeltaAmount, isRoundedZeroDelta, metricSeries };

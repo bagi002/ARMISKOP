@@ -3,6 +3,7 @@ import { loadConfederationMembers } from '../../repositories/confederationMember
 import { findChronicleEdition } from '../../repositories/simulationChronicleRepository.js';
 import { listPlayerTurnReports } from '../../repositories/turnReport/turnReportRepository.js';
 import { editionStories } from '../chronicle/chronicleEditionFilters.js';
+import { buildHomeMatcher } from '../chronicle/homeStoryMatcher.js';
 
 const HOME_LIMIT = 5;
 // Rat i mir mojih država uvijek stoje prije ostalih domaćih vijesti (REQ-SW-1423).
@@ -10,27 +11,10 @@ const WAR_AND_PEACE = new Set(['war_start', 'war_joined', 'war_exit', 'war_end',
 
 const presentStory = ({ key, category, title, body }) => ({ key, category, title, body });
 
-async function listIds(sql, params) {
-  return new Set((await all(sql, params)).map((row) => Number(row.id)));
-}
-
 // Konfederaciji pripadaju i vijesti njenih članica, i kada ih ne vodi igrač.
 async function loadStateScopes(simulationId, stateIds) {
   const members = await loadConfederationMembers(simulationId);
   return stateIds.map((id) => ({ id, scope: [id, ...(members.get(id) ?? [])] }));
-}
-
-// Domaća vijest pominje moju državu, njen grad ili vojsku, ili rat u kom učestvuje.
-async function buildHomeMatcher(stateIds) {
-  const marks = stateIds.map(() => '?').join(', ');
-  const states = new Set(stateIds);
-  const wars = await listIds(`SELECT DISTINCT war_id AS id FROM simulation_war_participants WHERE state_id IN (${marks});`, stateIds);
-  const mine = {
-    state: states, engineers: states, war: wars,
-    city: await listIds(`SELECT id FROM simulation_cities WHERE state_id IN (${marks});`, stateIds),
-    army: await listIds(`SELECT id FROM simulation_armies WHERE state_id IN (${marks});`, stateIds)
-  };
-  return (link) => (link.kind === 'battle' ? wars.has(Number(link.warId)) : Boolean(mine[link.kind]?.has(Number(link.id))));
 }
 
 async function splitStories(simulationId, turnNumber, stateIds) {
