@@ -45,7 +45,7 @@ function CabinetNotes({ record, canUseGmTools }) {
   return (
     <details className="ks-cabinet-notes">
       <summary>Doprinosi kabineta{goals.length ? ' i ciljevi' : ''}</summary>
-      {bonuses.length ? <ul>{bonuses.map((bonus, index) => <li key={index}>{bonus}</li>)}</ul> : null}
+      {bonuses.length ? <ul>{bonuses.map(({ key, text }) => <li key={key}>{text}</li>)}</ul> : null}
       {goals.length ? <ul>{goals.map((goal) => (
         <li key={goal.id}><strong>P{goal.priority}</strong> {goal.label ?? goal.kind}
           {goal.status === 'completed' ? ' · ispunjen' : ''}

@@ -18889,6 +18889,7 @@
     kandidata, nacrt i jednu potvrdu prema REQ-SW-917. Odluke i dozvole premijera po REQ-SW-624 ostaju
     dostupne. Prikaz samo za čitanje ne nudi komande za izmjene. Adresa čuva resor i otvorenu karticu,
     a potvrda ili greška zadržava kontekst. Postojeće adrese i razvojni povratak na prethodni prikaz rade.
+    „Doprinosi kabineta“ ispisuju tekst svakog bonusa koji ministri daju državi (#976).
 
 - id: REQ-SW-1301
   name: Radna mapa sa sažetim komandama i jednim kontekstualnim inspektorom
