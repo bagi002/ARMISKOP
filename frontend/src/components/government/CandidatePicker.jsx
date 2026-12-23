@@ -4,9 +4,11 @@ import {
   EMPTY_FILTER, describeServedTurns, filterCandidateRows, isCandidateFilterActive, normalizeCandidateFilter, readCandidateFilter, writeCandidateFilter
 } from '../../utils/candidateFilterUi';
 import { buildCandidateRows } from '../../utils/governmentCabinetUi';
+import { describeCandidateShortage, listAppointable } from '../../utils/candidateSupplyUi';
 import { appointmentWarning, formatStrength, ministryColor, ministryShortLabel, perkEffectText, rankCandidates } from '../../utils/governmentUi';
 import { EngineerAvatar } from '../education/EducationBadges';
 import { GameButton } from '../ui';
+import CandidateShortage from './CandidateShortage';
 import RetirementNote from './RetirementNote';
 
 function CandidateRow({ row, post, busy, onPick }) {
@@ -43,11 +45,8 @@ function CandidateRow({ row, post, busy, onPick }) {
 function CandidatePicker({ record, post, busy, onPick, onBack }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(readCandidateFilter);
-  const rows = useMemo(() => {
-    const candidates = record.candidates.filter((candidate) => !candidate.governmentPost
-      || (post.isPremier && candidate.governmentStateId === record.state.id));
-    return buildCandidateRows(rankCandidates({ ...record, candidates }, post.post), post);
-  }, [record, post]);
+  const rows = useMemo(() => buildCandidateRows(rankCandidates({ ...record, candidates: listAppointable(record, post) }, post.post), post), [record, post]);
+  const shortage = record.candidatesTaken ? null : describeCandidateShortage(record, post);
   const visible = filterCandidateRows(rows, { ...filter, query }, { isPremier: post.isPremier });
   const isFiltered = isCandidateFilterActive(filter, { isPremier: post.isPremier });
   const updateFilter = (change) => {
@@ -84,7 +83,9 @@ function CandidatePicker({ record, post, busy, onPick, onBack }) {
       </p>
       <ul className="gov-candidates">
         {visible.length === 0 && rows.length > 0 ? <li className="so-note">Nijedan kandidat ne prolazi filtere.</li> : null}
-        {rows.length === 0 ? <li className="so-note">Nema kandidata: inženjeri dolaze sa univerziteta i iz fabrika.</li> : null}
+        {rows.length === 0 ? (
+          <li>{shortage ? <CandidateShortage shortage={shortage} /> : <span className="so-note">Svi slobodni kandidati su već izabrani za druga mjesta.</span>}</li>
+        ) : null}
         {visible.map((row) => <CandidateRow key={row.candidate.id} row={row} post={post} busy={busy} onPick={onPick} />)}
       </ul>
     </section>

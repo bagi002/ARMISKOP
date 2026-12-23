@@ -15544,4 +15544,11 @@ class StateAlertsUi1384 <<module>> {
   +buildStateAlerts(state, education, { populationChange })
 }
 StateAlertsUi1384 ..> StateTrendsUi1384 : populationChange = delta pločice „Stanovnici“
+class CandidateSupplyUi1385 <<module>> {
+  +describeCandidateShortage(record, post) : { reason, advice, peopleTo } ili null
+  +listAppointable(record, post)
+  +listReshuffleBlockers(record) : string[]
+}
+class CandidateShortage1385 <<component>>
+CandidateShortage1385 ..> CandidateSupplyUi1385 : razlog, savjet i put na Narod
 @enduml

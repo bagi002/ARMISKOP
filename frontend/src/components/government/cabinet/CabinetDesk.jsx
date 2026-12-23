@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import useActionToasts from '../../../hooks/useActionToasts';
 import { DEFENSE_POST, defenseDeskHref } from '../../../utils/defenseDeskUi';
+import { describeCandidateShortage } from '../../../utils/candidateSupplyUi';
 import { CABINET_VIEWS, CANDIDATE_PARAM, MINISTRY_VIEWS, buildCabinetRows, cabinetSearch } from '../../../utils/governmentDeskUi';
 import { groupBonusTexts } from '../../../utils/governmentUi';
 import { ModuleBar } from '../../komanda';
@@ -11,7 +12,7 @@ import PendingDecisionsBar from '../PendingDecisionsBar';
 import CabinetMinistryDetails from './CabinetMinistryDetails';
 import CabinetReshuffle from './CabinetReshuffle';
 
-function CabinetRows({ rows, selected, onSelect, onPick, canEdit, turn, drafting }) {
+function CabinetRows({ rows, selected, onSelect, onPick, canEdit, turn, drafting, shortageOf }) {
   return (
     <ul className="ks-cabinet-rows">
       {rows.map((row) => {
@@ -28,7 +29,8 @@ function CabinetRows({ rows, selected, onSelect, onPick, canEdit, turn, drafting
               </small>
               {row.retirement ? <small className="ks-tone-warn" title={row.retirement.text}>{row.retirement.label}</small> : null}
             </GameButton>
-            {canEdit && !drafting && row.vacant ? <GameButton size="small" onClick={() => onPick(row.key)}>Imenuj</GameButton> : null}
+            {canEdit && !drafting && row.vacant ? <GameButton size="small" disabled={Boolean(shortageOf(row.key))}
+              title={shortageOf(row.key)?.reason} onClick={() => onPick(row.key)}>Imenuj</GameButton> : null}
           </li>
         );
       })}
@@ -66,6 +68,7 @@ function CabinetDesk({ government, cabinet, reshuffle, simulationId, stateId, ca
   const [candidatePost, setCandidatePost] = useState(null);
   const { record } = government;
   const rows = buildCabinetRows(cabinet, record);
+  const filled = rows.filter(({ isPremier, vacant }) => !isPremier && !vacant);
   const requestedPost = params.get('cabinetPost') ?? params.get('focusPost');
   const wantsCandidate = params.get(CANDIDATE_PARAM) === '1';
   const current = rows.find(({ key }) => key === requestedPost) ?? rows[0];
@@ -101,9 +104,11 @@ function CabinetDesk({ government, cabinet, reshuffle, simulationId, stateId, ca
     const focusPost = params.get('focusPost');
     if (focusPost === DEFENSE_POST) rowsRef.current?.querySelector('[data-post="defense"]')?.focus();
   }, [params, view]);
+  const shortageOf = (key) => describeCandidateShortage(record, record.posts.find(({ post: entry }) => entry === key));
   const drafting = Boolean(reshuffle.active && actingPost?.holder && !actingPost.isPremier);
   const otherChoices = new Set(reshuffle.entries.filter(({ post: key }) => key !== candidatePost).map(({ candidate }) => candidate.id));
-  const pickerRecord = drafting ? { ...record, candidates: (record.reshuffle?.candidates ?? record.candidates).filter(({ id }) => !otherChoices.has(id)) } : record;
+  const pickerRecord = drafting ? { ...record, candidates: (record.reshuffle?.candidates ?? record.candidates).filter(({ id }) => !otherChoices.has(id)),
+    candidatesTaken: otherChoices.size } : record;
   const closeCandidate = () => {
     setCandidatePost(null);
     if (wantsCandidate) setSearch({ [CANDIDATE_PARAM]: null });
@@ -133,7 +138,8 @@ function CabinetDesk({ government, cabinet, reshuffle, simulationId, stateId, ca
             <section className="ks-plate ks-cabinet-registry" ref={rowsRef} aria-label="Sastav vlade">
               <h4>{view === 'reshuffle' ? 'Mjesta ministara' : 'Resori'}</h4>
               <div className="ks-scroll">
-                <CabinetRows rows={view === 'reshuffle' ? rows.filter(({ isPremier, vacant }) => !isPremier && !vacant) : rows}
+                {view === 'reshuffle' && !filled.length ? <p className="ks-tone-quiet">Nijedan resor nema ministra.</p> : null}
+                <CabinetRows rows={view === 'reshuffle' ? filled : rows} shortageOf={shortageOf}
                   selected={current?.key} canEdit={canEdit} turn={record.turnNumber}
                   drafting={view === 'reshuffle'} onSelect={view === 'reshuffle' && reshuffle.active ? ({ key }) => startPick(key) : selectRow} onPick={startPick} />
                 <CabinetNotes record={record} canUseGmTools={canUseGmTools} />

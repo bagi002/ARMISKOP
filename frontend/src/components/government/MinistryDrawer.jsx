@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import useActionToasts from '../../hooks/useActionToasts';
+import { describeCandidateShortage } from '../../utils/candidateSupplyUi';
 import { postColor, postIcon } from '../../utils/governmentUi';
 import { ErrorState, GameModal } from '../ui';
 import CandidatePicker from './CandidatePicker';
@@ -21,7 +22,7 @@ function MinistryDrawer({ simulationId, stateId, record, postKey, startPicking =
   // U nacrtu rekonstrukcije izbor kandidata za popunjen resor samo upisuje izmjenu (REQ-SW-917).
   const drafting = Boolean(reshuffle && canEdit && post.holder && !post.isPremier);
   const takenElsewhere = new Set(Object.entries(reshuffle?.draft ?? {}).filter(([key]) => key !== post.post).map(([, candidate]) => candidate.id));
-  const pickerRecord = drafting ? { ...record, candidates: record.candidates.filter(({ id }) => !takenElsewhere.has(id)) } : record;
+  const pickerRecord = drafting ? { ...record, candidates: record.candidates.filter(({ id }) => !takenElsewhere.has(id)), candidatesTaken: takenElsewhere.size } : record;
   const appoint = async (candidate) => {
     if (drafting) {
       reshuffle.pick(post.post, candidate);
@@ -41,7 +42,7 @@ function MinistryDrawer({ simulationId, stateId, record, postKey, startPicking =
         ) : (
           <>
             <MinisterSection simulationId={simulationId} post={post} canEdit={canEdit} busy={government.busy}
-              onAppoint={() => setPicking(true)} onDismiss={() => government.dismiss(post.post, post.label)} />
+              shortage={describeCandidateShortage(record, post)} onAppoint={() => setPicking(true)} onDismiss={() => government.dismiss(post.post, post.label)} />
             <MandateSection simulationId={simulationId} stateId={stateId} post={post.post} canEdit={canEdit}
               decisions={record.recentDecisions ?? []} refreshKey={post.holder?.id ?? 'none'} onChanged={government.reload} />
           </>

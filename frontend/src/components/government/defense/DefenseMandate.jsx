@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { describeCandidateShortage } from '../../../utils/candidateSupplyUi';
 import { DEFENSE_POST } from '../../../utils/defenseDeskUi';
 import { describePremierPermission } from '../../../utils/defenseMandateDraftUi';
 import { ConfirmDialog, ErrorState, GameButton, GameModal, LoadingState } from '../../ui';
@@ -58,7 +59,7 @@ function DefenseMandate({ government, mandate, context, selected, drafts, onSele
           {government.error ? <ErrorState compact message={government.error} onRetry={government.reload} /> : null}
           {post ? (
             <MinisterSection simulationId={simulationId} post={post} busy={government.busy} canEdit={canEdit}
-              onAppoint={() => onPick(true)} onDismiss={() => government.dismiss(post.post, post.label)} />
+              shortage={describeCandidateShortage(government.record, post)} onAppoint={() => onPick(true)} onDismiss={() => government.dismiss(post.post, post.label)} />
           ) : null}
         </div>
       </aside>
