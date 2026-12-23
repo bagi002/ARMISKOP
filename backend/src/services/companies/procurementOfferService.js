@@ -85,7 +85,7 @@ async function buildCounterOffer({ context, company, product, buyer, quantity, d
   const composed = composeCounterOffer({ context, company, product, buyer, quantity, desired, previousDiscount, counter, ...inputs });
   const offer = toOffer(company, composed, previousDiscount);
   if (offer.status === 'offered') {
-    offer.message = `${company.name} prihvata zahtjev (${formatCounter(counter, context.timeline.turn)}) i nudi ${offer.variants.length === 1 ? 'jednu varijantu' : `${offer.variants.length} varijante`}; ostale uslove prilagodjava zalihi i kapacitetu.`;
+    offer.message = `${company.name} prihvata zahtjev (${formatCounter(counter, context.timeline.turn)}) i nudi ${offer.variants.length === 1 ? 'jednu varijantu' : `${offer.variants.length} varijante`}; ostale uslove prilagođava zalihi i kapacitetu.`;
   }
   return offer;
 }

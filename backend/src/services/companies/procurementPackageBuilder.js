@@ -13,10 +13,10 @@ function describePackage(pkg, currentTurn) {
   const parts = [];
   if (stock > 0) parts.push(`${stock} sa stanja`);
   if (production > 0) parts.push(`${production} u ${pkg.batches.filter((batch) => !batch.fromStock).length} serije`);
-  const advance = pkg.advanceShare >= 0.999 ? 'placanje unaprijed' : `avans ${Math.round(pkg.advanceShare * 100)}%`;
-  const change = pkg.quantity < pkg.requestedQuantity ? `Nudimo ${pkg.quantity} od trazenih ${pkg.requestedQuantity}. ` : '';
+  const advance = pkg.advanceShare >= 0.999 ? 'plaćanje unaprijed' : `avans ${Math.round(pkg.advanceShare * 100)}%`;
+  const change = pkg.quantity < pkg.requestedQuantity ? `Nudimo ${pkg.quantity} od traženih ${pkg.requestedQuantity}. ` : '';
   const later = pkg.requestedDeliveryTurn != null && pkg.lastDeliveryTurn > pkg.requestedDeliveryTurn
-    ? `Zavrsna isporuka ${formatTurnDistance(pkg.lastDeliveryTurn, currentTurn)}, umjesto ${formatTurnDistance(pkg.requestedDeliveryTurn, currentTurn)}. ` : '';
+    ? `Završna isporuka ${formatTurnDistance(pkg.lastDeliveryTurn, currentTurn)}, umjesto ${formatTurnDistance(pkg.requestedDeliveryTurn, currentTurn)}. ` : '';
   const liquidity = pkg.liquidityAdvance ? ' Avans je podignut da bi firma mogla finansirati proizvodnju.' : '';
   return `${change}${later}${parts.join(', ')}; ${advance}.${liquidity}`;
 }

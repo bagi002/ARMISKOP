@@ -46,6 +46,7 @@ function formatSignedPercent(value, digits = 1) {
 
 // Potez -> mesec/godina u odnosu na tekuci potez (jedan potez traje tri meseca, kao u obracunu poteza).
 const MONTHS_PER_TURN = 3;
+const MONTHS = ['januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar'];
 
 function turnToDate(turn, timeline) {
   if (!timeline) return null;
@@ -64,6 +65,7 @@ function formatTurnDistance(turn, timeline) {
   if (!timeline) return '';
   const offset = Number(turn) - Number(timeline.turn);
   if (offset === 0) return 'ovaj potez';
+  if (offset === -1) return 'prošli potez';
   const count = Math.abs(offset);
   return offset > 0 ? `za ${count} ${pluralTurns(count)}` : `prije ${count} ${pluralTurns(count)}`;
 }
@@ -75,11 +77,16 @@ function formatTurnDate(turn, timeline) {
   return `${String(date.month).padStart(2, '0')}/${date.year}`;
 }
 
+function formatTurnMonth(turn, timeline) {
+  const date = turnToDate(turn, timeline);
+  return date ? `${MONTHS[date.month - 1]} ${date.year}` : '';
+}
+
+// Prvo koliko je daleko, pa datum riječima: „za 2 poteza (april 1952)“ (REQ-SW-1386).
 function formatTurn(turn, timeline) {
   if (turn === null || turn === undefined) return '-';
-  const date = formatTurnDate(turn, timeline);
-  if (date === '—') return '-';
-  return `${date} (${formatTurnDistance(turn, timeline)})`;
+  const month = formatTurnMonth(turn, timeline);
+  return month ? `${formatTurnDistance(turn, timeline)} (${month})` : '-';
 }
 
 // Vremenska linija iz objekta simulacije (za stranice koje ne ucitavaju market).
@@ -131,6 +138,7 @@ export {
   formatTurn,
   formatTurnDate,
   formatTurnDistance,
+  formatTurnMonth,
   resolveBuyerBudget,
   timelineFromSimulation
 };

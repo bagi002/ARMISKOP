@@ -15551,4 +15551,20 @@ class CandidateSupplyUi1385 <<module>> {
 }
 class CandidateShortage1385 <<component>>
 CandidateShortage1385 ..> CandidateSupplyUi1385 : razlog, savjet i put na Narod
+class NegotiationDiffUi1386 <<module>> {
+  +buildNegotiationDiff({ negotiation, variant, parameter, value, timeline }) : red[]
+  +describeOfferDeadline(expiresTurn, timeline) : { text, urgent }
+  +describePayments({ payments, isSigned, installments, timeline }) : { when, amount }[]
+}
+class NegotiationPanel1386 <<component>>
+class NegotiationOffer1386 <<component>>
+class NegotiationDifference1386 <<component>>
+class UseCounterDraft1386 <<hook>> {
+  +parameter
+  +value
+}
+NegotiationPanel1386 *-- NegotiationOffer1386 : varijante i potpis
+NegotiationPanel1386 *-- NegotiationDifference1386
+NegotiationPanel1386 ..> UseCounterDraft1386 : nacrt dijele forma i razlika
+NegotiationDifference1386 ..> NegotiationDiffUi1386
 @enduml

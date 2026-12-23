@@ -4530,4 +4530,7 @@ StateTrends872 --> DB : GET /statistics (završeni potezi) i sadašnji zapis dr�
 ' REQ-SW-1385: razlog kada nema kandidata za vladu (#869)
 component "Razlog bez kandidata\n(candidateSupplyUi, CandidateShortage)" as CandidateShortage869
 CandidateShortage869 --> DB : GET government (kandidati, funkcije, rekonstrukcija)
+' REQ-SW-1386: ponuda, razlika i kontraponuda (#896)
+component "Pregovor sa tri strane\n(NegotiationPanel, negotiationDiffUi)" as NegotiationDesk896
+NegotiationDesk896 --> DB : POST negotiations/:id/counter i /sign (nepromijenjeno)
 @enduml

@@ -37,28 +37,11 @@ function CounterValueField({ parameter, value, onChange, timeline, ...fieldProps
   return <input {...fieldProps} type="number" inputMode="decimal" {...limits} value={value} onChange={(event) => onChange(event.target.value)} />;
 }
 
-// „Šta se mijenja“: uslov, trenutna i nova vrijednost prije slanja kontraponude.
-function CounterChangePreview({ change }) {
-  return (
-    <section className="procurement-change-summary" aria-label="Šta se mijenja">
-      <h4>Šta se mijenja</h4>
-      {change.changed ? (
-        <p className="procurement-change-row">
-          <span>{change.label}</span>
-          <span className="ui-muted">{change.from}</span>
-          <span aria-hidden="true">→</span>
-          <strong>{change.to}</strong>
-        </p>
-      ) : <p className="ui-muted">Nova vrijednost je ista kao trenutna ({change.from}); kontraponuda ne mijenja trenutnu vrijednost uslova.</p>}
-    </section>
-  );
-}
-
 // Kontraponuda drzave: korekcija jednog parametra; kompanija je ispostuje uz izmjenu ostalih ili je odbija (REQ-SW-178).
 // REQ-SW-1051: prag nove vrijednosti kao na serveru, greška uz polje i fokus na polje poslije neuspjelog slanja.
-function NegotiationCounterForm({ negotiation, timeline, isBusy, onCounter }) {
-  const [parameter, setParameter] = useState('quantity');
-  const [value, setValue] = useState(() => currentCounterValue(negotiation, 'quantity'));
+// Nacrt (uslov i vrijednost) drži pregovor, da se razlika mijenja dok igrač upisuje (REQ-SW-1386).
+function NegotiationCounterForm({ negotiation, draft, timeline, isBusy, onCounter, children }) {
+  const { parameter, value } = draft;
   const [valueError, setValueError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [isSending, setSending] = useState(false);
@@ -68,10 +51,7 @@ function NegotiationCounterForm({ negotiation, timeline, isBusy, onCounter }) {
   const lastCounter = negotiation.lastCounter;
   const change = describeCounterChange(negotiation, parameter, value, timeline);
 
-  useEffect(() => {
-    setValue(currentCounterValue(negotiation, parameter));
-    setValueError('');
-  }, [negotiation.id, negotiation.offerVersion, parameter]);
+  useEffect(() => { setValueError(''); }, [negotiation.id, negotiation.offerVersion, parameter]);
   useEffect(() => { if (!isBusy) setSending(false); }, [isBusy]);
 
   const handleSubmit = (event) => {
@@ -88,30 +68,36 @@ function NegotiationCounterForm({ negotiation, timeline, isBusy, onCounter }) {
   };
 
   return (
-    <form ref={formRef} className="procurement-counter-form" noValidate onSubmit={handleSubmit}>
-      <h4>Kontraponuda (krug {negotiation.round} od {MAX_ROUNDS})</h4>
-      <p className="ui-muted">
-        Traži izmjenu jednog uslova. Kompanija ga poštuje ako može, uz korekciju ostalih uslova, ili odbija kontraponudu i ostavlja prethodnu ponudu.
-      </p>
-      {lastCounter ? (
-        <ProcurementNotice tone={lastCounter.accepted ? 'green' : 'gold'}>
-          Posljednja kontraponuda ({lastCounter.label}): {lastCounter.accepted ? 'prihvaćena' : `odbijena. ${lastCounter.reason ?? ''}`}
-        </ProcurementNotice>
-      ) : null}
-      <div className="co-fields procurement-terms-grid">
-        <FormField label="Uslov za izmjenu">
-          <select value={parameter} onChange={(event) => setParameter(event.target.value)} disabled={isFinal}>
-            {COUNTER_PARAMETERS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
-        </FormField>
-        <FormField label={`Nova vrijednost${parameter === 'advanceShare' || parameter === 'requestedDiscount' ? ' (%)' : ''}`} error={valueError}
-          help={`Trenutno: ${formatCounterValue(parameter, currentCounterValue(negotiation, parameter), timeline)}${COUNTER_HELP[parameter] ?? ''}`}>
-          <CounterValueField parameter={parameter} value={value} timeline={timeline} disabled={isFinal}
-            onChange={(next) => { setValue(next); setValueError(''); }} />
-        </FormField>
+    <form ref={formRef} className="negotiation-side procurement-counter-form" noValidate onSubmit={handleSubmit}>
+      <h4>Moja kontraponuda</h4>
+      <div className="negotiation-side-scroll">
+        <p className="ui-muted">
+          Traži izmjenu jednog uslova. Kompanija ga poštuje ako može, uz korekciju ostalih uslova, ili odbija kontraponudu i ostavlja prethodnu ponudu.
+        </p>
+        {lastCounter ? (
+          <ProcurementNotice tone={lastCounter.accepted ? 'green' : 'gold'}>
+            Posljednja kontraponuda ({lastCounter.label}): {lastCounter.accepted ? 'prihvaćena' : `odbijena. ${lastCounter.reason ?? ''}`}
+          </ProcurementNotice>
+        ) : null}
+        <div className="co-fields procurement-terms-grid">
+          <FormField label="Uslov za izmjenu">
+            <select value={parameter} onChange={(event) => draft.selectParameter(event.target.value)} disabled={isFinal}>
+              {COUNTER_PARAMETERS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          </FormField>
+          <FormField label={`Nova vrijednost${parameter === 'advanceShare' || parameter === 'requestedDiscount' ? ' (%)' : ''}`} error={valueError}
+            help={`Trenutno: ${formatCounterValue(parameter, currentCounterValue(negotiation, parameter), timeline)}${COUNTER_HELP[parameter] ?? ''}`}>
+            <CounterValueField parameter={parameter} value={value} timeline={timeline} disabled={isFinal}
+              onChange={(next) => { draft.setValue(next); setValueError(''); }} />
+          </FormField>
+        </div>
+        <p className="negotiation-change" role="status">
+          {change.changed ? <>{change.label}: {change.from} → <strong>{change.to}</strong></>
+            : `Nova vrijednost je ista kao trenutna (${change.from}); kontraponuda ne mijenja trenutnu vrijednost uslova.`}
+        </p>
       </div>
-      <CounterChangePreview change={change} />
       <div className="co-actions">
+        {children}
         <GameButton type="submit" busy={isBusy && isSending} busyLabel="Kompanija razmatra…" disabled={isFinal || (isBusy && !isSending)}>
           {isFinal ? 'Ovo je posljednja ponuda' : 'Pošalji kontraponudu'}
         </GameButton>

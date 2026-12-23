@@ -20079,3 +20079,18 @@
     postati premijer. Ako su svi slobodni kandidati već u nacrtu rekonstrukcije, piše to.
     Rekonstrukcija koja ne može da počne navodi sve što nedostaje: premijera, popunjene resore, razmak od prethodne i
     slobodne kandidate, sa zatečenim brojem. Pravilo servera se ne mijenja: inženjer iz tuđe vlade se ne preuzima.
+
+- id: REQ-SW-1386
+  name: Ponuda i kontraponuda jedna pored druge
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #896. Dopuna REQ-SW-161, REQ-SW-178, REQ-SW-1050 i REQ-SW-1304. Otvoren pregovor ima tri strane: lijevo ponudu
+    kompanije, u sredini razliku po uslovima, desno kontraponudu. Iznad njih je u boji pažnje rok ponude („Ističe na kraju
+    ovog poteza“, odnosno sljedećeg) i krug od ukupno tri. Varijante ponude su prekidači; izabrana varijanta prikazuje iste
+    podatke kao ranije, a „Potpiši“ važi za nju. Razlika poredi ukupnu cijenu, posljednju isporuku, količinu, cijenu po komadu,
+    uplatu odmah, avans, popust i dinamiku i mijenja se dok igrač upisuje. Iznosi sa znakom ≈ su procjena po cijeni iz
+    izabrane varijante; tačnu cijenu i rok daje kompanija u odgovoru. Potpis i slanje kontraponude vide se bez pomjeranja na
+    1920x1080, a svaka strana klizi unutar sebe. Rok se u nabavci i kompanijama piše kao udaljenost pa mjesec riječima, npr.
+    „za 2 poteza (april 1952)“; plaćena rata piše „plaćeno“. Poslije potpisa, odustajanja i posljednjeg kruga fokus ide na
+    naslov. Pravila pregovora, API i raspored opreme u Rezervu se ne mijenjaju.
