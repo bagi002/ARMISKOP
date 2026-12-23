@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { DataTable, GameButton, GamePanel } from '../ui';
+import { DataTable } from '../ui';
 import ArmyFillBar from './ArmyFillBar';
 import { resolveFormationBadge } from '../../utils/armyFormationUi';
 import { buildUnitRows } from '../../utils/armyPageViewsUi';
@@ -28,19 +28,12 @@ const columns = [
   { key: 'points', label: 'Poeni', numeric: true, sortable: true, render: ({ points }) => formatWeaponStat(points ?? 0) }
 ];
 
-// Sve jedinice vojske u jednoj tabeli (REQ-SW-1336); red otvara naoružanje jedinice (REQ-SW-271).
-function ArmyUnitsTable({ units, onOpenUnit, onOpenStructure }) {
+// Jedinice po snazi: popuna, manjak, komadi i poeni sa sortiranjem (REQ-SW-1336, REQ-SW-1421); red otvara naoružanje jedinice (REQ-SW-271).
+function ArmyUnitsTable({ units, onOpenUnit }) {
   const rows = useMemo(() => buildUnitRows(units), [units]);
   return (
-    <GamePanel className="ks-army-units" aria-label="Jedinice">
-      <header className="army-card-head">
-        <h2>Jedinice</h2>
-        <span className="ui-muted">{formatRoundedNumber(units.length)} ukupno</span>
-        <div className="army-card-head-action"><GameButton size="small" variant="ghost" onClick={onOpenStructure}>Raspored →</GameButton></div>
-      </header>
-      <DataTable stickyHeader label="Jedinice" columns={columns} rows={rows} initialSort={{ key: 'points', direction: 'desc' }}
-        onSelect={({ id }) => onOpenUnit(id)} emptyTitle="Vojska još nema jedinica" emptyMessage="Novu jedinicu praviš na kartici Raspored." />
-    </GamePanel>
+    <DataTable stickyHeader label="Jedinice" wrapClassName="ks-army-units" columns={columns} rows={rows} initialSort={{ key: 'points', direction: 'desc' }}
+      onSelect={({ id }) => onOpenUnit(id)} emptyTitle="Nema jedinica" emptyMessage="Nijedna jedinica ne odgovara filteru." />
   );
 }
 

@@ -372,9 +372,9 @@ i komandama za nastavak obilaska.
 
 ### Dosije vojske (REQ-SW-1302)
 
-Pregled staje na ekran bez skrola stranice. Zajednička traka pokazatelja je iznad dvije kolone. Lijevo su tabela
-„Naoružanje i manjak“ (ima, fali, iz Rezerve, naručeno, stvarno fali) i tabela svih jedinica, desno potrebna
-pažnja, spremnost, troškovi i nabavke. Stvarni manjak je odluka sa dugmetom „Naruči“ (REQ-SW-1374). Red tabele otvara inventar kategorije ili jedinice. U Naoružanju stablo jedinica zadržava izbor, traka kategorija pokazuje količinu,
+Pregled staje na ekran bez skrola stranice i ima tri cjeline (REQ-SW-1421): „Koga imam“, „Šta mi fali“ i „Koliko vrijedi i
+košta“. Manjak ima tri broja (ima, treba, stvarno fali) i jednu radnju po kategoriji. Novi podatak ide na karticu kojoj pripada,
+ne na Pregled: jedinice u Raspored, udjeli i tipovi u Naoružanje, ugovori u Nabavke. U Naoružanju stablo jedinica zadržava izbor, traka kategorija pokazuje količinu,
 manjak, naručeno i stvarni manjak, a pretraga i preklopnik tehničkih podataka ostaju uz tabelu. Formacija i ljudstvo se otvaraju
 iz zaglavlja izabranog čvora. Putanja do čvora je naslov ploče, a stablo ima kolone Popuna i Komada (REQ-SW-1371).
 

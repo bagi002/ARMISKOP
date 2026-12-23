@@ -4500,7 +4500,7 @@ component "Naoružanje: putanja kao naslov, Popuna i Komada\n(ArmyNodeHeader, Ar
 component "Nabavke: ugovori i naredni potezi\n(ArmyContractsDesk, ContractCalendar)" as ArmyContracts951
 component "Stilovi generala\n(shared: generalStyles; GeneralStyleBar, GeneralStylePreview)" as GeneralStyles951
 component "Više opcija mandata u jednoj transakciji\n(backend: POST /mandates/:post/options)" as MandateBatch951
-component "Potrebna pažnja sa narudžbom\n(buildShortageAttention, ArmyAttentionCard)" as ArmyAttention951
+component "Šta mi fali sa narudžbom\n(buildSupplyBrief, BriefShortage; REQ-SW-1421)" as ArmyAttention951
 Formations863 --> ArmyTree951 : prvi prikaz; isti izbor kao Spisak i karta
 ArmyTree951 --> ArmyTreeActions951 : izbor dok je stablo preko cijelog ekrana
 ArmyTree951 --> GroupBatch863 : prevlačenje = move | createFormation
@@ -4695,4 +4695,15 @@ ScreenPreload1007 --> ScreenMemory1007
 Screens1007 --> ScreenRecords1007
 Screens1007 --> ScreenMemory1007 : odmah posljednji, pa novi podaci
 Clear1007 --> ScreenMemory1007 : briše zapise partije
+
+' REQ-SW-1421: Pregled vojske odgovara na tri pitanja (#1018)
+component "Pregled vojske\n(BriefStrength, BriefShortage, BriefValue)" as ArmyBrief1018
+component "Raspored: Spisak, prikaz Snaga\n(ArmyUnitsTable)" as ArmyUnits1018
+component "Naoružanje: poeni, udjeli i tipovi\n(ArmyWeaponShares)" as ArmyShares1018
+component "Kategorije i manjak vojske\n(useArmyCategorySummary, armyBriefUi)" as ArmySummary1018
+ArmyDesk637 --> ArmyBrief1018
+ArmyBrief1018 --> ArmyUnits1018 : Sve jedinice
+ArmyBrief1018 --> ArmyShares1018 : kategorija
+ArmyBrief1018 --> ArmySummary1018
+ArmyShares1018 --> ArmySummary1018 : isti stvarni manjak
 @enduml

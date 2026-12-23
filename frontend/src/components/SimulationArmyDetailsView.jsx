@@ -7,6 +7,7 @@ import ArmyNoticeToast from './army/ArmyNoticeToast';
 import ArmyOverviewView from './army/ArmyOverviewView';
 import ArmyStructureView from './army/ArmyStructureView';
 import ArmyViewNav from './army/ArmyViewNav';
+import ArmyWeaponShares from './army/ArmyWeaponShares';
 import ArmyWeaponsView from './army/ArmyWeaponsView';
 import ArmyContractsDesk from './army/contracts/ArmyContractsDesk';
 import ArmyGeneralView from './army/general/ArmyGeneralView';
@@ -122,6 +123,8 @@ function SimulationArmyDetailsView(props) {
           {view === 'weapons' ? (
             <ArmyWeaponsView desk={desk} missingNode={missingNode} openFormation={desk && searchParams.get('formation') === '1'} commandCenter={commandCenter} incomingByNode={incomingByNode} groupNameById={groupNameById} requestedCategory={requestedCategory}
               reserveGroupId={army.defaultGroupId} isSaving={isSaving} onCategoryChange={(cat) => openView('weapons', { cat })}
+              rootDetails={desk ? <ArmyWeaponShares army={army} armyContracts={armyContracts} incomingByNode={incomingByNode} isSaving={isSaving} onOpenCategory={(cat) => openView('weapons', { cat })}
+                onRefill={props.onRefillNode ? () => props.onRefillNode(commandCenter.rootNode) : undefined} /> : null}
               onCreateNode={props.onOpenCreateGroup} nodeActions={nodeActions} stackActions={stackActions} />
           ) : null}
           {view === 'procurement' ? (

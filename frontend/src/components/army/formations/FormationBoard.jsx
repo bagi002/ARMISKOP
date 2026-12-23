@@ -1,15 +1,18 @@
 import { useMemo } from 'react';
 import useFormationDrag from '../../../hooks/useFormationDrag';
 import { resolveMoveError } from '../../../utils/armyFormationMoveUi';
+import { listStrengthUnits } from '../../../utils/armyPageViewsUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { armyCategoryLabels } from '../../../utils/simulationArmyDetailsUi';
 import { GameButton, GameTabs } from '../../ui';
+import ArmyUnitsTable from '../ArmyUnitsTable';
 import FormationBoardRow from './FormationBoardRow';
 import FormationSearch from './FormationSearch';
 
 const MODES = Object.freeze([
   { key: 'position', label: 'Položaj', hint: 'Grad svake jedinice i udaljenost od njene formacije' },
-  { key: 'supply', label: 'Naoružanje', hint: 'Ima / treba po vrsti naoružanja' }
+  { key: 'supply', label: 'Naoružanje', hint: 'Ima / treba po vrsti naoružanja' },
+  { key: 'strength', label: 'Snaga', hint: 'Jedinice po poenima, komadima i popuni; klik na zaglavlje mijenja red' }
 ]);
 
 const COLUMNS = Object.freeze({
@@ -25,10 +28,13 @@ const COLUMNS = Object.freeze({
 
 // Spisak formacija i jedinica (REQ-SW-1361): klik bira, Ctrl dodaje, Shift bira opseg, a prevlačenje izbora na formaciju ga premješta.
 // Pretraga i filteri stoje iznad tabele na koju se odnose, a izbor kolona ispod nje (REQ-SW-1417).
+// „Snaga“ umjesto stabla daje ravnu tabelu jedinica koja se sortira (REQ-SW-1421).
 function FormationBoard({ formations, army, mode, isSaving, stateColor, onModeChange, onMove, onOpenWeapons }) {
   const { index, mapUnits, selection, view, visibleRows } = formations;
   const drag = useFormationDrag({ index, selection, isSaving });
-  const columns = COLUMNS[mode];
+  const isStrength = mode === 'strength';
+  const columns = COLUMNS[mode] ?? [];
+  const unitRows = useMemo(() => (isStrength ? listStrengthUnits(index, formations) : []), [isStrength, index, formations]);
   const reserve = army.groups.find((group) => group.isDefault) ?? null;
   const nodeById = useMemo(() => new Map(mapUnits.nodes.map((node) => [node.id, node])), [mapUnits.nodes]);
   const isDropBlocked = (row) => (ids) => (row.group.type === 'holding' ? resolveMoveError(index, ids, row.id) : 'Jedinica nema podređene.');
@@ -36,6 +42,7 @@ function FormationBoard({ formations, army, mode, isSaving, stateColor, onModeCh
   return (
     <section className="ks-panel ks-formation-board" aria-label="Formacije i jedinice">
       <FormationSearch formations={formations} />
+      {isStrength ? <ArmyUnitsTable units={unitRows} onOpenUnit={(id) => onOpenWeapons({ node: id })} /> : (
       <div className="ks-formation-scroll">
         <table className={`ks-formation-table is-${mode}`}>
           <thead>
@@ -57,11 +64,12 @@ function FormationBoard({ formations, army, mode, isSaving, stateColor, onModeCh
         </table>
         {visibleRows.length ? null : <p className="ks-formation-empty">{formations.rows.length ? 'Nijedna jedinica ne odgovara filteru.' : 'Vojska još nema jedinica. Napravi prvu dugmetom „Nova grupa/jedinica“.'}</p>}
       </div>
+      )}
       <footer className="ks-formation-foot">
         <span className="ui-muted">Kolone</span>
         <GameTabs asFilter label="Kolone spiska" tabs={MODES} activeKey={mode} onChange={onModeChange} />
-        <GameButton size="small" variant="ghost" onClick={view.expandAll}>Raširi sve</GameButton>
-        <GameButton size="small" variant="ghost" onClick={view.collapseAll}>Skupi sve</GameButton>
+        {isStrength ? null : <GameButton size="small" variant="ghost" onClick={view.expandAll}>Raširi sve</GameButton>}
+        {isStrength ? null : <GameButton size="small" variant="ghost" onClick={view.collapseAll}>Skupi sve</GameButton>}
         {reserve ? (
           <GameButton size="small" variant="ghost" onClick={() => onOpenWeapons({ node: reserve.id })}>
             Rezerva: {formatRoundedNumber(reserve.totalWeaponCount ?? 0)} kom ›

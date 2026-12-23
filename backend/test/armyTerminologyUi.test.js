@@ -103,7 +103,7 @@ test('ArmyUnitsCard, ArmyUnitsTable i ArmyNodeHeader koriste istu vojnu terminol
     { id: 1, name: 'Rezerva', displayName: 'Rezerva', parentName: '', type: 'unit', isDefault: true, totalWeaponCount: 5, points: 0, fill: null, missing: 0, weaponCount: 5 }
   ];
   const cardHtml = renderInRouter(React.createElement(ArmyUnitsCard, { units, onOpenUnit: NOOP, onOpenStructure: NOOP }));
-  const tableHtml = renderInRouter(React.createElement(ArmyUnitsTable, { units, onOpenUnit: NOOP, onOpenStructure: NOOP }));
+  const tableHtml = renderInRouter(React.createElement(ArmyUnitsTable, { units, onOpenUnit: NOOP }));
   assert.match(cardHtml, /glavna rezerva/);
   assert.match(tableHtml, /glavna rezerva/);
   assert.doesNotMatch(cardHtml, /default/i);

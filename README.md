@@ -203,7 +203,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Prostor formacije** (REQ-SW-1377): na Karti izaberi brigadu ili diviziju, pa „Zadaj prostor“ i zaokruži ga mišem. Svaka
   brigada dobija svoj povezan dio, a jedinice gradove u njemu; potvrda šalje sve odjednom. „Rasporedi ponovo“ vraća jedinice
   koje su napustile prostor.
-- **Kartice vojske** (REQ-SW-1371 do REQ-SW-1374): Pregled u Potrebnoj pažnji nudi „Naruči“ za stvarni manjak. Nabavke
+- **Pregled vojske** (REQ-SW-1421): koliko imaš jedinica po tipu i ljudi, šta stvarno fali sa jednim dugmetom po kategoriji i
+  koliko vojska vrijedi i košta. Klik na trošak otvara razradu; sve jedinice po snazi su u Raspored › Spisak › Snaga, a
+  poeni i udjeli po kategorijama u Naoružanju.
+- **Kartice vojske** (REQ-SW-1371 do REQ-SW-1374): Nabavke
   pokazuju ugovore i šta stiže i dospijeva u narednim potezima. General se uključuje jednim od tri stila (Štedljivo,
   Uravnoteženo, Borbeno), uz pregled izmjena prije primjene; svaka opcija se i dalje podešava zasebno.
 - **Vojske u varijanti Štab** (REQ-SW-957): spisak „Moje vojske“ / „Sve vojske“ sa filterom Moje/Sve i brojem,
@@ -1955,7 +1958,7 @@ Ministar spoljnih poslova (UN politika) glasa o svakoj rezoluciji po sadrzaju: p
 
 ## Manjak naoruzanja u jedinicama (REQ-046, REQ-SW-465)
 
-Pregled stranice vojske prikazuje po tipu naoruzanja koliko fali jedinicama (po formacijskim tablicama), koliko pokriva Rezerva, koliko stize iz ugovora i koliko jos treba nabaviti; klik otvara naoruzanje te kategorije.
+Naoružanje cijele vojske („Poeni, udjeli i tipovi po kategorijama“) prikazuje koliko fali jedinicama po formacijskim tablicama, koliko pokriva Rezerva, koliko stiže iz ugovora i koliko još treba nabaviti; Pregled prikazuje samo koliko stvarno fali.
 
 ## Poeni vojske samo iz jedinica (REQ-018, REQ-SW-464)
 
@@ -3257,7 +3260,7 @@ primeri: `node backend/scripts/analysis/battleBalanceProbe.js` (bez aplikacije i
 Detalji primenjenog rebalansa i UI provera: [battle_balance_v2.md](Docs/reports/battle_balance_v2.md).
 
 ## Troskovi vojske po potezu (REQ-013, REQ-SW-486)
-Pregled vojske prikazuje sve troskove po potezu: pokazatelj "Troskovi / potez" (ukupno, sa podjelom plate · odrzavanje · rate) i karticu "Troskovi po potezu" sa platama vojnika, odrzavanjem naoruzanja i ratama ugovora koje dospjevaju do sledeceg poteza. Baner vojske bez sopstvenog budzeta prikazuje ukupne troskove umjesto samog odrzavanja. Brza izmjena broja ljudi jedinice nalazi se u traci formacije ispod zaglavlja izabrane jedinice na Rasporedu i Naoruzanju.
+Pregled vojske prikazuje sve troskove po potezu: "Trošak po potezu" (ukupno, sa podjelom plate · odrzavanje · rate), a klik na njega otvara karticu "Troskovi po potezu" sa platama vojnika, odrzavanjem naoruzanja i ratama ugovora koje dospjevaju do sledeceg poteza. Baner vojske bez sopstvenog budzeta prikazuje ukupne troskove umjesto samog odrzavanja. Brza izmjena broja ljudi jedinice nalazi se u traci formacije ispod zaglavlja izabrane jedinice na Rasporedu i Naoruzanju.
 
 ## Aktivni i rezervni sastav u tabelama (REQ-018, REQ-SW-487)
 Tabela vojski, tabela drzava i panel vojski na stranici drzave prikazuju vojnike odvojeno: "Aktivni vojnici" i "Rez. sastav". Naoruzanje jedinica u rezervnom sastavu ulazi u poene vojske i drzave sa 60% (Rezerva i dalje sa 0%), jer rezervni sastav ne ide u bitke dok se ne aktivira. Poeni na stranici same vojske ostaju nominalni.

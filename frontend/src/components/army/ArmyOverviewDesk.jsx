@@ -1,31 +1,19 @@
 import ArmyAttentionCard from './ArmyAttentionCard';
-import ArmyBranchBalanceBar from './ArmyBranchBalanceBar';
-import ArmyCategoryLedger from './ArmyCategoryLedger';
-import ArmyProcurementSummaryCard from './ArmyProcurementSummaryCard';
-import ArmyReadinessCard from './ArmyReadinessCard';
-import ArmyTurnCostsCard from './ArmyTurnCostsCard';
-import ArmyUnitsTable from './ArmyUnitsTable';
-import ArmyVitals from './ArmyVitals';
+import BriefShortage from './brief/BriefShortage';
+import BriefStrength from './brief/BriefStrength';
+import BriefValue from './brief/BriefValue';
 
-// Pregled na Komandnom stolu (REQ-SW-1336): pokazatelji u jednoj traci, lijevo naoružanje sa manjkom i sve jedinice,
-// desno odluke pa spremnost, troškovi i nabavke. Stranica nema svoj skrol; pomjeraju se lista jedinica i desna kolona.
-function ArmyOverviewDesk({ army, simulation, commandCenter, armyContracts, categories, branchBalance, units, shortage, unitCount, onOpenView, onOpenUnit, onOpenCategory, isSaving, onModernize, onRetire, onRefill, resolveOrderLink }) {
+// Pregled na Komandnom stolu (REQ-SW-1421): koga imam, šta mi fali i koliko vrijedi i košta. Jedinice i oprema koje
+// traže odluku stoje ispod vrijednosti samo kada ih ima; ostalo je na karticama Raspored, Naoružanje i Nabavke.
+function ArmyOverviewDesk({ army, simulation, branchBalance, shortage, onOpenView, onOpenCategory, isSaving, onModernize, onRetire, onRefill, resolveOrderLink }) {
   return (
     <div className="ks-army-brief">
-      <ArmyVitals desk army={army} commandCenter={commandCenter} categories={categories} onOpenView={onOpenView} />
-      <ArmyBranchBalanceBar balance={branchBalance} />
-      <div className="ks-army-brief-grid">
-        <div className="ks-army-brief-column">
-          <ArmyCategoryLedger categories={categories} shortage={shortage} unitCount={unitCount} isSaving={isSaving} onOpenCategory={onOpenCategory} onRefill={onRefill} />
-          <ArmyUnitsTable units={units} onOpenUnit={onOpenUnit} onOpenStructure={() => onOpenView('structure')} />
-        </div>
-        <div className="ks-army-brief-column is-side">
-          <ArmyAttentionCard desk army={army} shortage={shortage} resolveOrderLink={resolveOrderLink} onOpenCategory={onOpenCategory} currentYear={simulation?.currentYear ?? simulation?.startYear} onOpenView={onOpenView}
-            isSaving={isSaving} onModernize={onModernize} onRetire={onRetire} />
-          <ArmyReadinessCard upkeep={army.upkeep} />
-          <ArmyTurnCostsCard army={army} />
-          <ArmyProcurementSummaryCard simulation={simulation} armyContracts={armyContracts} onOpen={() => onOpenView('procurement')} />
-        </div>
+      <BriefStrength army={army} onOpenUnits={() => onOpenView('structure', { layout: 'list' })} />
+      <BriefShortage army={army} shortage={shortage} isSaving={isSaving} resolveOrderLink={resolveOrderLink} onRefill={onRefill} onOpenCategory={onOpenCategory} />
+      <div className="ks-brief-side">
+        <BriefValue army={army} balance={branchBalance} onOpenView={onOpenView} />
+        <ArmyAttentionCard desk army={army} currentYear={simulation?.currentYear ?? simulation?.startYear} onOpenView={onOpenView}
+          isSaving={isSaving} onModernize={onModernize} onRetire={onRetire} />
       </div>
     </div>
   );

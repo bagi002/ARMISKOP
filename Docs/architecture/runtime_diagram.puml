@@ -7401,8 +7401,8 @@ participant "Pregled vojske" as Overview794
 participant "Inventar" as Inventory794
 participant "Dosije tipa ili postojeća radnja" as Action794
 Overview794 -> Overview794 : manjak - Rezerva - otvoreni ugovori = stvarno fali (REQ-SW-1335)
-Overview794 --> Player794 : pokazatelji, odnos KoV : RV i PVO, kategorije sa udjelom i udjelom sa naručenim i sve jedinice (REQ-SW-1336, REQ-SW-1339)
-Player794 -> Overview794 : bira jedinicu ili kategoriju
+Overview794 --> Player794 : jedinice po tipu i ljudi, stvarni manjak, poeni, odnos KoV : RV i PVO i trošak (REQ-SW-1421)
+Player794 -> Overview794 : bira kategoriju ili sve jedinice
 Overview794 -> Inventory794 : view=weapons, node ili cat
 Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike
 Inventory794 --> Player794 : kolone i redovi izabranog čvora, uključujući Poeni / kom (REQ-SW-1329); poeni puške sa decimalama (REQ-SW-1328)
@@ -7897,7 +7897,7 @@ Options916 --> General916 : novo stanje mandata
 
 newpage Manjak kao odluka i ugovori (#930, #951, REQ-SW-1372, REQ-SW-1374)
 actor "Igrač" as PlayerN951
-participant "Pregled: Potrebna pažnja" as Attention951
+participant "Pregled: Šta mi fali" as Attention951
 participant "Nabavka" as Market951
 participant "Nabavke vojske" as Contracts951
 PlayerN951 -> Attention951 : otvori vojsku
@@ -8328,4 +8328,21 @@ opt radnja, novi potez ili promjena sjedišta
   Server1007 --> Memory1007 : potvrda
   Memory1007 -> Memory1007 : obriši zapise partije; odgovori u letu se ne pamte
 end
+
+newpage Pregled vojske: tri pitanja (#1018, REQ-SW-1421)
+actor "Igrač" as Player1018
+participant "Pregled" as Brief1018
+participant "Raspored: Spisak" as Units1018
+participant "Naoružanje" as Weapons1018
+participant "Nabavka" as Market1018
+Brief1018 --> Player1018 : koga imam, šta mi fali, koliko vrijedi i košta
+alt manjak nije pokriven
+  Player1018 -> Market1018 : Naruči N (vojska i kategorija su izabrane)
+else manjak je u Rezervi
+  Player1018 -> Brief1018 : Popuni iz Rezerve
+end
+Player1018 -> Brief1018 : klik na trošak
+Brief1018 --> Player1018 : razrada troškova i spremnost
+Player1018 -> Units1018 : Sve jedinice, prikaz Snaga
+Player1018 -> Weapons1018 : poeni, udjeli i tipovi po kategorijama
 @enduml

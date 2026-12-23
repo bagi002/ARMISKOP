@@ -176,32 +176,30 @@ test('stare adrese tuđe i nestale vojske imaju razlog i povratak bez komandi', 
   }
 });
 
-test('Pregled otvara kategoriju iz registra, a inventar nudi tehničke podatke i dosije reda', async (t) => {
+test('udjeli u Naoružanju otvaraju kategoriju, a inventar nudi tehničke podatke i dosije reda', async (t) => {
   const record = { ...army, smallArmsCount: 12, totalWeaponCount: 12, weaponStacks: [
     { id: 40, groupId: 22, name: 'Testna puška', quantity: 12, category: 'small_arms', categoryLabel: 'Puške',
       attack: 4, defense: 3, health: 8, conditionPercent: 78 }
   ] };
   const back = '/simulations/7/armies?mine=1&army=1';
-  const view = await open(t, '/simulations/7/armies/1?from=' + encodeURIComponent(back), 'single_player', record);
+  const view = await open(t, '/simulations/7/armies/1?view=weapons&from=' + encodeURIComponent(back), 'single_player', record);
   const { container } = view;
-  const brief = container.querySelector('.ks-army-brief');
-  assert.match(brief.textContent, /Potrebna pažnja/);
-  const rows = brief.querySelector('.ks-army-category-ledger').querySelector('tbody').querySelectorAll('tr');
+  const rows = container.querySelector('.ks-army-category-ledger').querySelector('tbody').querySelectorAll('tr');
   const category = rows[0].querySelector('th').textContent;
   await click(rows[0]);
   const params = new URLSearchParams(view.location.search);
   assert.equal(params.get('view'), 'weapons');
   assert.equal(params.get('cat'), category);
   assert.equal(params.get('from'), back);
-  const inventory = container.querySelector('.ks-army-inventory-record');
+  const inventory = container.querySelector('.ks-inventory-rows');
   assert.match(inventory.querySelector('tbody').textContent, /Testna puška/);
   assert.doesNotMatch(inventory.querySelector('thead').textContent, /ATK/);
   assert.match(inventory.querySelector('thead').textContent, /Poeni \/ kom/);
   assert.match(inventory.querySelector('tbody').textContent, /2,93/);
-  await click(findButton(inventory, 'Tehnički podaci'));
+  await click(findButton(container, 'Tehnički podaci'));
   assert.match(inventory.querySelector('thead').textContent, /ATK/);
   await click(findButton(inventory, 'ATK'));
-  await click(findButton(inventory, 'Tehnički podaci'));
+  await click(findButton(container, 'Tehnički podaci'));
   assert.match(inventory.querySelector('[aria-sort="descending"]').textContent, /Ukupno poena/);
   await click(inventory.querySelector('tbody').querySelector('tr'));
   assert.match(globalThis.document.querySelector('[role="dialog"]').textContent, /Testna puška/);
@@ -219,16 +217,16 @@ test('odluka o popuni vodi direktno na formaciju izabrane jedinice', async (t) =
   assert.ok(view.container.querySelector('.ks-army-inventory-formation').hasAttribute('open'));
 });
 
-// Issue #825 (REQ-SW-1336): Pregled zadržava sve cjeline ranijeg prikaza i pokazuje sve jedinice.
-test('Pregled na jednom ekranu ima sve cjeline, a tabela jedinica sortira i otvara jedinicu', async (t) => {
+// Issue #825 i #1018 (REQ-SW-1336, REQ-SW-1421): sve jedinice su u Spisku, a „Snaga“ ih sortira i otvara.
+test('sa Pregleda se otvara Spisak, a prikaz Snaga pokazuje sve jedinice i otvara jedinicu', async (t) => {
   const view = await open(t, '/simulations/7/armies/1');
-  const brief = view.container.querySelector('.ks-army-brief');
-  for (const text of ['Borbeni poeni', 'Popunjenost jedinica', 'Ljudstvo', 'Naoružanje i manjak', 'Potrebna pažnja',
-    'Spremnost i održavanje', 'Troškovi po potezu', 'Nabavke']) assert.ok(brief.textContent.includes(text), text);
-  const units = brief.querySelector('.ks-army-units');
-  assert.equal(units.querySelector('tbody').querySelectorAll('tr').length, groups.filter(({ type }) => type === 'unit').length);
-  await click(findButton(units, 'Jedinica'));
-  await click(units.querySelector('tbody').querySelector('tr'));
+  await click(findButton(view.container.querySelector('.ks-army-brief'), 'Sve jedinice'));
+  assert.equal(new URLSearchParams(view.location.search).get('layout'), 'list');
+  await click(findButton(view.container.querySelector('.ks-formation-foot'), 'Snaga'));
+  const table = view.container.querySelector('.ks-army-units');
+  assert.equal(table.querySelector('tbody').querySelectorAll('tr').length, groups.filter(({ type }) => type === 'unit').length);
+  await click(findButton(table, 'Jedinica'));
+  await click(table.querySelector('tbody').querySelector('tr'));
   const params = new URLSearchParams(view.location.search);
   assert.equal(params.get('view'), 'weapons');
   assert.ok(params.get('node'));

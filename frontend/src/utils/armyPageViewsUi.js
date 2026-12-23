@@ -111,6 +111,14 @@ function buildUnitRanking(index) {
     .sort((left, right) => Number(right.points ?? 0) - Number(left.points ?? 0));
 }
 
+// Jedinice za prikaz „Snaga“ u Spisku: isti vid, filter i pretraga kao stablo; Rezerva je tu dok ništa nije zadato.
+function listStrengthUnits(index, { branchRows, matched, view }) {
+  const ids = new Set(branchRows.map((row) => row.id));
+  return buildUnitRanking(index).filter((unit) => (unit.isDefault
+    ? !matched && view.branch === 'all'
+    : ids.has(Number(unit.id)) && (!matched || matched.has(Number(unit.id)))));
+}
+
 // Redovi tabele jedinica: popuna i manjak iz formacijske tablice; Rezerva je nema (REQ-SW-1336).
 function buildUnitRows(units) {
   return units.map((unit) => ({
@@ -121,4 +129,4 @@ function buildUnitRows(units) {
   }));
 }
 
-export { ALL_CATEGORIES, ARMY_VIEWS, buildBranchBalance, buildCategorySummary, buildUnitRanking, buildUnitRows, resolveArmyLayout, resolveArmyView, resolveCategoryParam };
+export { ALL_CATEGORIES, ARMY_VIEWS, buildBranchBalance, buildCategorySummary, buildUnitRanking, buildUnitRows, listStrengthUnits, resolveArmyLayout, resolveArmyView, resolveCategoryParam };

@@ -20506,3 +20506,18 @@
     kod i podaci novog, najviše 400 ms. Poruka učitavanja se vidi tek poslije 400 ms od otvaranja, na mjestu koje je već
     rezervisano u okviru ekrana, i uz smanjene pokrete. Kod i podaci ekrana kreću čim pokazivač ili fokus stane na stavku menija ili
     sekciju države. Greška, ponovni pokušaj i provjera radnji na serveru ostaju isti.
+
+- id: REQ-SW-1421
+  name: Pregled vojske odgovara na tri pitanja
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1018. Mijenja raspored iz REQ-SW-1336, REQ-SW-1339, REQ-SW-1374 i REQ-SW-482. Pregled dosijea vojske ima tri cjeline.
+    „Koga imam“ prikazuje ljudstvo, broj jedinica, podjelu na aktivni i rezervni sastav (zajedno daju ukupno ljudstvo) i broj
+    jedinica i ljudi po tipu; Rezerva naoružanja nema ljude i nije jedinica, a jedinica u prelazu se broji u rezervnom sastavu.
+    „Šta mi fali“ po kategoriji daje samo koliko jedinice imaju, koliko treba i koliko stvarno fali poslije Rezerve i naručenog,
+    najveći manjak prvi, sa jednom radnjom: „Naruči N“, „Popuni iz Rezerve“ ili oznaka da je već naručeno. Kategorije bez manjka
+    su u jednom redu. „Koliko vrijedi i košta“ prikazuje borbene poene, odnos KoV prema RV i PVO i trošak po potezu; klik na
+    trošak otvara razradu troškova i spremnost naoružanja. Jedinice ispod 70% popune i oprema za obnovu stoje ispod samo kada ih
+    ima. Spisak jedinica sa popunom, komadima i poenima je prikaz „Snaga“ u Rasporedu (Spisak), poeni, udjeli i broj tipova po
+    kategorijama su u Naoružanju cijele vojske, a stanje ugovora u Nabavkama.

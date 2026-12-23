@@ -15,7 +15,7 @@ import { formatWeaponStat } from '../utils/procurementUi';
 
 // Naoruzanje izabranog cvora: sazeto zaglavlje sa plocicama kategorija, pretraga i tabela; klik na red
 // otvara bocni panel, a brze akcije su u samom redu (REQ-SW-036, REQ-SW-271, REQ-SW-483, REQ-SW-484).
-function ArmyNodeDetailPanel({ desk, missingNode, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions, incomingByNode }) {
+function ArmyNodeDetailPanel({ desk, missingNode, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions, incomingByNode, rootDetails }) {
   const { detailStacks, selectedNode } = commandCenter;
   const tableView = useArmyStackTableView(detailStacks, selectedNode.id, requestedCategory, desk);
   const [showSpecs, setShowSpecs] = useState(false);
@@ -45,6 +45,7 @@ function ArmyNodeDetailPanel({ desk, missingNode, openFormation, commandCenter, 
         openFormation={openFormation}
         commandCenter={commandCenter}
         incomingByNode={incomingByNode}
+        rootDetails={rootDetails}
         nodeActions={nodeActions}
         isSaving={isSaving}
         activeCategory={tableView.isSearching ? null : tableView.activeCategory}

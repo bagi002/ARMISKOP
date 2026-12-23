@@ -4,7 +4,7 @@ import useArmyStackDrag from '../../hooks/useArmyStackDrag';
 
 // Pod-kartica "Naoruzanje": stablo jedinica levo (lepljivo), naoruzanje izabranog cvora desno (REQ-SW-271).
 // Red tabele pusten na cvor stabla otvara premjestanje sa vec izabranim ciljem (REQ-SW-484); izgled na Komandnom stolu REQ-SW-1371.
-function ArmyWeaponsView({ desk, missingNode, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving, onCategoryChange, onCreateNode, nodeActions, stackActions, incomingByNode }) {
+function ArmyWeaponsView({ desk, missingNode, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving, onCategoryChange, onCreateNode, nodeActions, stackActions, incomingByNode, rootDetails }) {
   const stackDrag = useArmyStackDrag({
     groups: commandCenter.index.groups,
     disabled: isSaving,
@@ -20,6 +20,7 @@ function ArmyWeaponsView({ desk, missingNode, openFormation, commandCenter, grou
         openFormation={openFormation}
         commandCenter={commandCenter}
         incomingByNode={incomingByNode}
+        rootDetails={rootDetails}
         groupNameById={groupNameById}
         requestedCategory={requestedCategory}
         reserveGroupId={reserveGroupId}

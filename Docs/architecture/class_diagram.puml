@@ -14927,7 +14927,7 @@ class ArmyDeskNavigation {
 ArmyRegistryDesk --> ArmyDeskNavigation : detalj i povratak
 
 class ArmyOverviewDesk794 <<React>> {
-  +pokazatelji, odluke, spremnost, troškovi, nabavke
+  +koga imam, šta mi fali, koliko vrijedi i košta (REQ-SW-1421)
 }
 class ArmyCategoryLedger826 <<React>> {
   +ima, fali, iz Rezerve, naručeno, stvarno fali, poeni
@@ -14937,8 +14937,8 @@ class ArmyUnitsTable825 <<React>> {
   +sve jedinice: popuna, manjak, komadi, poeni
 }
 class ArmyShortageNote826 <<React>>
-ArmyOverviewDesk794 --> ArmyCategoryLedger826 : REQ-SW-1335
-ArmyOverviewDesk794 --> ArmyUnitsTable825 : REQ-SW-1336
+ArmyWeaponShares1018 --> ArmyCategoryLedger826 : REQ-SW-1335
+FormationBoard1018 --> ArmyUnitsTable825 : prikaz Snaga (REQ-SW-1336)
 ArmyInventoryFilters794 --> ArmyShortageNote826
 ArmyShortageNote826 ..> ArmyUnitShortageUi465 : resolveShortageCover()
 ArmyCategoryLedger826 ..> ArmyUnitShortageUi465 : buildCategoryLedger()
@@ -15444,7 +15444,7 @@ class armyProcurementUi951 <<util>> {
   +buildArmyCalendar(...)
 }
 class armyReviewUi951 <<util>> {
-  +buildShortageAttention(shortage), buildArmyAttention(army, year, shortage)
+  +buildArmyAttention(army, year)
 }
 ArmyContractsDesk951 *-- ContractCalendar951
 ContractCalendar951 ..> armyProcurementUi951
@@ -16074,4 +16074,25 @@ screenPreload1007 ..> screenRecords1007
 screenPreload1007 ..> screenMemory1007
 useScreenRecord1007 ..> screenMemory1007
 useScreenRecord1007 ..> screenRecords1007
+
+' REQ-SW-1421: Pregled vojske odgovara na tri pitanja (#1018)
+class armyBriefUi1018 <<util>> {
+  +buildArmyStrength(groups) : ljudi, jedinice, aktivni i rezervni sastav, tipovi
+  +buildSupplyBrief(groups, shortage) : short, full, needsHeadRefill
+}
+class useArmyCategorySummary1018 <<hook>> {
+  +categories, shortage
+}
+class BriefStrength1018 <<React>>
+class BriefShortage1018 <<React>>
+class BriefValue1018 <<React>>
+class ArmyWeaponShares1018 <<React>>
+class FormationBoard1018 <<React>>
+ArmyOverviewDesk794 *-- BriefStrength1018
+ArmyOverviewDesk794 *-- BriefShortage1018
+ArmyOverviewDesk794 *-- BriefValue1018
+BriefStrength1018 ..> armyBriefUi1018
+BriefShortage1018 ..> armyBriefUi1018
+ArmyOverviewDesk794 ..> useArmyCategorySummary1018
+ArmyWeaponShares1018 ..> useArmyCategorySummary1018
 @enduml

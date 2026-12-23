@@ -24,7 +24,7 @@ function resolveFillHint(formation) {
 }
 
 // Pet glavnih pokazatelja vojske na Pregledu; klik otvara Naoruzanje ili Raspored cele vojske (REQ-SW-482).
-function ArmyVitals({ army, commandCenter, categories, onOpenView, desk }) {
+function ArmyVitals({ army, commandCenter, categories, onOpenView }) {
   const formation = useMemo(() => buildNodeFormation(commandCenter.index, commandCenter.rootNode), [commandCenter.index, commandCenter.rootNode]);
   const strongest = [...categories].filter((category) => category.points > 0).sort((left, right) => right.points - left.points)[0];
   const typeCount = new Set((army.weaponStacks ?? []).map((stack) => stack.name)).size;
@@ -53,7 +53,7 @@ function ArmyVitals({ army, commandCenter, categories, onOpenView, desk }) {
         hint={resolveFillHint(formation)} hintTone={formation && formation.missing > 0 ? 'negative' : ''}
         tone={formation && formation.fillRatio !== null && formation.fillRatio < 0.6 ? 'warn' : ''}
         gauge={formation && formation.fillRatio !== null ? <ArmyFillRing fillRatio={formation.fillRatio} /> : null}
-        title="Otvori formaciju cijele vojske" onClick={() => onOpenView('weapons', { node: ARMY_ROOT_NODE_ID, formation: desk })} />
+        title="Otvori formaciju cijele vojske" onClick={() => onOpenView('weapons', { node: ARMY_ROOT_NODE_ID })} />
       <Vital icon="people" label="Ljudstvo" value={formatRoundedNumber(army.personnel ?? 0)}
         hint={`${formatRoundedNumber(army.soldiers ?? 0)} sa puškom`}
         title="Otvori raspored" onClick={() => openRoot('structure')} />
