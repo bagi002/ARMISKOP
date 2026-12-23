@@ -49,6 +49,8 @@ async function ensureChronicleSchema(run) {
   `);
   await run(`CREATE INDEX IF NOT EXISTS idx_factory_investments_turn
     ON simulation_factory_investments(simulation_id, turn_number);`);
+  await run(`CREATE INDEX IF NOT EXISTS idx_factory_investments_factory
+    ON simulation_factory_investments(factory_id, turn_number DESC);`);
 }
 
 export { ensureChronicleSchema };

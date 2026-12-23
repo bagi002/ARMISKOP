@@ -118,7 +118,12 @@ const PROCUREMENT_TABLES = [
     FOREIGN KEY (contract_id) REFERENCES simulation_procurement_contracts(id) ON DELETE CASCADE
   );`,
   'CREATE INDEX IF NOT EXISTS idx_procurement_contracts_sim ON simulation_procurement_contracts(simulation_id, status);',
-  'CREATE INDEX IF NOT EXISTS idx_procurement_negotiations_sim ON simulation_procurement_negotiations(simulation_id, status);'
+  'CREATE INDEX IF NOT EXISTS idx_procurement_negotiations_sim ON simulation_procurement_negotiations(simulation_id, status);',
+  'CREATE INDEX IF NOT EXISTS idx_procurement_deliveries_contract ON simulation_procurement_deliveries(contract_id, turn);',
+  'CREATE INDEX IF NOT EXISTS idx_procurement_payments_contract ON simulation_procurement_payments(contract_id, turn);',
+  'CREATE INDEX IF NOT EXISTS idx_procurement_installments_status_due ON simulation_procurement_installments(status, due_turn);',
+  'CREATE INDEX IF NOT EXISTS idx_procurement_batches_status_due ON simulation_procurement_batches(status, due_turn);',
+  'CREATE INDEX IF NOT EXISTS idx_procurement_reservations_batch ON simulation_procurement_reservations(batch_id);'
 ];
 
 async function ensureProcurementSchema(run, all) {

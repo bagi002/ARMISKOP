@@ -8225,4 +8225,10 @@ alt prvo učitavanje, isti prikaz ili smanjeno kretanje
 else promjena
   Motion1414 --> Player1414 : kasa se odbroji, red zasvijetli, traka klizi
 end
+
+' REQ-SW-1415: upiti kasne partije koriste indekse (#923)
+participant "Obrada poteza" as Turn923
+database "SQLite" as Db923
+Turn923 -> Db923 : upiti nad istorijom, ugovorima, isporukama i ulaganjima
+Db923 --> Turn923 : SEARCH USING INDEX (umjesto SCAN)
 @enduml

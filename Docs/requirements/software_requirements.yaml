@@ -20409,3 +20409,19 @@
     zaokružena vrijednost ista. Brze uzastopne promjene završavaju na tačnoj vrijednosti. Poslije poteza ekran se ponovo
     montira, pa se prikazane vrijednosti pamte 15 s i pokret kreće od njih. Dok obrada, prikaz poteza, Hronika ili izvještaj
     pokrivaju igru, pokret čeka. `prefers-reduced-motion` odmah prikazuje kraj. Radnja nikad ne čeka animaciju.
+
+- id: REQ-SW-1415
+  name: Indeksi baza podataka za ubrzanje obrade poteza u kasnoj partiji
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #923. Dopuna REQ-SW-742 i REQ-SW-791. Dodato je 11 SQLite indeksa na tabelama koje rastu iz poteza u potez:
+    `companyAgentSchema.js` (`simulation_company_parameter_changes(company_id, id DESC)`,
+    `simulation_company_decisions(simulation_id, turn)`, `simulation_company_experiments(company_id, id DESC)`,
+    `simulation_company_announcements(simulation_id, status)`), `companySchema.js`
+    (`simulation_company_ledger(simulation_id, turn)`), `chronicleSchema.js`
+    (`simulation_factory_investments(factory_id, turn_number DESC)`) i `procurementSchema.js`
+    (`simulation_procurement_deliveries(contract_id, turn)`, `simulation_procurement_payments(contract_id, turn)`,
+    `simulation_procurement_installments(status, due_turn)`, `simulation_procurement_batches(status, due_turn)`,
+    `simulation_procurement_reservations(batch_id)`). Svaki indeks je provjeren kroz `EXPLAIN QUERY PLAN` bez izmjene
+    pravila ili rezultata poteza.

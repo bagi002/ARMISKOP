@@ -15916,4 +15916,12 @@ CountingNumber1414 ..> UseCountUp1414
 DataTableRow1414 ..> UseRowFlash1414
 FillBar1414 ..> UseSlidingValue1414
 RelationMeter1414 ..> UseSlidingValue1414
+
+' REQ-SW-1415: indeksi za kasnu partiju (#923)
+class LateTurnIndexes1415 <<schema>> {
+  +companyAgentSchema (4 indeksa)
+  +procurementSchema (5 indeksa)
+  +companySchema (1 indeks)
+  +chronicleSchema (1 indeks)
+}
 @enduml

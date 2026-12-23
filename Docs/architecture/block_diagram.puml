@@ -4645,4 +4645,8 @@ component "Kasa, tabele i trake" as MovingParts903
 MovingParts903 --> DataMotion903 : ranije prikazana vrijednost
 DataMotion903 --> MovingParts903 : odbroji, zasvijetli ili klizi
 note right of DataMotion903 : pokret prati samo radnju ili potez\ni čeka dok ekran poteza pokriva igru
+
+' REQ-SW-1415: indeksi za kasnu partiju (#923)
+component "Indeksi SQLite za kasnu partiju\n(kompanije, nabavka, ulaganja)" as LateTurnIdx923
+LateTurnIdx923 --> DB : 11 indeksa (bez punog SCAN-a)
 @enduml
