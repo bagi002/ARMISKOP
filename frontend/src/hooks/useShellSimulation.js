@@ -60,6 +60,7 @@ function useShellSimulation(simulationId) {
       loader.current = null;
       globalThis.removeEventListener(UN_SNAPSHOT_CHANGED, report);
       globalThis.removeEventListener(SIMULATION_CHANGED_EVENT, onChange);
+      invalidateSimulationCache(simulationId, ['simulation']);
     };
   }, [replace, simulationId]);
 

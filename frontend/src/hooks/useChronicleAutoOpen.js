@@ -70,6 +70,10 @@ function useChronicleAutoOpen(simulationId) {
     return () => globalThis.removeEventListener(TURN_ADVANCED_EVENT, onAdvanced);
   }, [check, simulationId]);
 
+  useEffect(() => () => {
+    invalidateSimulationCache(simulationId, ['latestChronicle']);
+  }, [simulationId]);
+
   const close = useCallback(() => {
     if (edition) writeChronicleMarker(simulationId, playerId, edition.turnNumber);
     setEdition(null);

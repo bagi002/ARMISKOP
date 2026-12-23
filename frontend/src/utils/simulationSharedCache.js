@@ -1,4 +1,4 @@
-import { readSeatForSimulation } from '../api/sharedGetRequest';
+import { readSeatForSimulation } from '../api/sharedGetRequest.js';
 
 // Jedno mjesto za dijeljenje učitanog zapisa partije, posljednje Hronike i mape po (partija, mjesto) (REQ-SW-1405, #924).
 // Promjena mjesta, poteza ili stanja partije odmah briše zapis, pa podaci jednog igrača nikad ne cure drugom.

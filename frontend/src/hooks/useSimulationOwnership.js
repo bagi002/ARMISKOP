@@ -4,7 +4,7 @@ import { buildOwnership } from '../utils/multiplayerOwnershipUi';
 import { describeEntryError } from '../utils/partyEntryUi';
 import { createRecordPoller } from '../utils/recordPoller';
 import { SIMULATION_TIMEOUT_MS } from '../utils/softRefreshUi';
-import { writeSharedRecord } from '../utils/simulationSharedCache';
+import { invalidateSimulationCache, writeSharedRecord } from '../utils/simulationSharedCache';
 
 const EMPTY_RECORD = Object.freeze({ simulationId: null, ownership: null, loadError: '', isReloading: true });
 
@@ -35,7 +35,10 @@ function useSimulationOwnership(simulationId) {
     loader.current = active;
     setRecord({ ...EMPTY_RECORD, simulationId });
     active.refresh();
-    return active.stop;
+    return () => {
+      active.stop();
+      invalidateSimulationCache(simulationId);
+    };
   }, [simulationId]);
 
   const { ownership, loadError, isReloading } = record.simulationId === simulationId ? record : EMPTY_RECORD;
