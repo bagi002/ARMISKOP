@@ -15,13 +15,7 @@
   min-height: 0;
   gap: 8px;
 }
-.ks-un-resolutions > .ui-tabs {
-  flex: none;
-  margin: 0;
-  padding: 2px 4px;
-  overflow: auto;
-  background: var(--ks-udubljeno);
-}
+.ks-un-resolutions > .ui-tabs { flex: none; margin: 0; padding: 2px 4px; overflow: auto; background: var(--ks-udubljeno); }
 .ks-un-page .un-board {
   flex: 1;
   min-height: 0;
@@ -91,8 +85,6 @@
 .ks-un-voting > :is(.un-ballot, .un-tally) { width: 100%; }
 .ks-un-voting .un-ballot { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 
-
-
 /* Stvarna visina HUD-a i trake veze odlučuju koliko mjesta ostaje pločama. */
 .gs-root.is-desk:has(.ks-un-screen) { display: flex; flex-direction: column; height: 100dvh; }
 .gs-root.is-desk:has(.ks-un-screen) > .gs-body { flex: 1; min-height: 0; align-items: stretch; }
@@ -114,7 +106,7 @@
 }
 .ks-un-page [role='tabpanel']:focus-visible { outline-offset: -2px; }
 .ks-un-page .un-board { overscroll-behavior: contain; }
-.ks-un-page .un-board:has(> :is(.ks-un-overview, .un-workspace)) {
+.ks-un-page .un-board:has(> :is(.ks-un-entry, .un-workspace)) {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
@@ -127,29 +119,42 @@
 }
 .ks-un-page :is(.un-card-head h3, .un-workspace-head h2) { font: 700 26px/1.1 var(--ks-naslovi); }
 .ks-un-page :is(.un-eyebrow, .un-attention-copy small) { font: 600 15px/1.2 var(--ui-font-body); text-transform: none; }
-.ks-un-page .un-workspace {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  min-height: 0;
-}
+.ks-un-page .un-workspace { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
 .ks-un-page .un-workspace-panel:not([hidden]) { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .ks-un-page .un-workspace-head-aside { min-width: 0; }
 
-.ks-un-overview.un-overview {
-  grid-template: auto minmax(0, 1fr) / minmax(0, 1.1fr) minmax(0, 1fr);
-  grid-template-areas: 'links links' 'attention summary';
-  align-items: stretch;
-  min-height: 0;
-  gap: 8px 12px;
-}
-.ks-un-overview .un-overview-links { padding: 5px; background: var(--ks-udubljeno); }
-.ks-un-overview .un-overview-attention { grid-template-rows: auto minmax(0, 1fr); min-height: 0; gap: 6px; }
-.ks-un-attention-scroll { padding: 0 2px 0 0; }
-.ks-un-overview-summary { grid-area: summary; padding: 0 4px 2px 0; }
-.ks-un-overview-summary > * + * { margin-top: 8px; }
-.ks-un-overview .un-attention-item { border-radius: var(--ks-oblina); padding: 7px 8px; }
+/* Ulazni ekran (REQ-SW-1412): glasanja lijevo, moje obaveze i stanje organizacije desno; svaka strana se pomjera za sebe. */
+.ks-un-entry { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; min-height: 0; }
+.ks-un-entry > .ks-plate { display: flex; flex-direction: column; }
+.ks-un-entry > .ks-plate > header { padding: 12px 15px 6px; }
+.ks-un-entry > .ks-plate > .ks-scroll { flex: 1; padding: 6px 15px 15px; }
+.ks-un-entry h3 { margin: 0; font: 700 29px/1.1 var(--ks-naslovi); }
+.ks-un-entry h4 { margin: 0; font: 700 23px/1.1 var(--ks-naslovi); }
+.ks-un-entry p { margin: 4px 0; }
+.ks-un-entry small { color: var(--ks-tih); font-size: 15px; }
+.ks-un-overview-summary { padding: 0 4px 2px 0; }
+.ks-un-overview-summary > * + * { margin-top: 10px; }
+.ks-un-entry .un-attention-item { border-radius: var(--ks-oblina); padding: 7px 8px; }
+:is(.ks-un-votes, .ks-un-decided, .ks-un-rules ul, .ks-un-impact ul) { margin: 0; padding: 0; list-style: none; }
+.ks-un-votes, .ks-un-decided, .ks-un-quiet { display: grid; gap: 10px; }
+.ks-un-quiet { justify-items: start; }
+.ks-un-decided { width: 100%; gap: 5px; }
+.ks-un-vote { display: grid; justify-items: start; gap: 8px; padding: 10px 12px; border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); }
+.ks-un-vote > header { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+.ks-un-vote > :is(header, .un-ballot, .un-tally, .ks-un-impact) { width: 100%; }
+.ks-un-vote .un-ballot { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.ks-un-impact { padding: 7px 10px; border-left: 3px solid var(--ks-akcija); background: var(--ks-okvir); }
+.ks-un-impact li.ks-tone-neutral { color: var(--ks-tekst); }
+
+/* Pravila za moju članicu: obaveza, stanje i rezolucija koja je traži. */
+.ks-un-rules + .ks-un-rules { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ks-linija); }
+.ks-un-rules h4 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ks-un-rules h4 span { font: 700 17px/1.2 var(--ui-font-body); }
+.ks-un-rules dl { display: grid; gap: 4px; margin: 8px 0; }
+.ks-un-rules dl > div { display: flex; justify-content: space-between; gap: 10px; }
+.ks-un-rules dd { margin: 0; font-weight: 700; }
+.ks-un-rules li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; padding: 5px 0; border-top: 1px solid var(--ks-linija); }
+.ks-un-rules li small { margin-left: 8px; }
 
 /* Meni „Još“ na kartici članice (REQ-SW-1350): --ks-los isključivo na --ks-udubljeno zbog kontrasta u obje palete. */
 .ks-un-page .un-member-more > .gs-popover-trigger {

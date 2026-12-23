@@ -20351,3 +20351,34 @@
     transakciji, pa greška jednog stoji uz tu republiku i ne poništava ostale. Riješena odluka vraća „već odgovoreno“, pa
     ponovljeno slanje nema posljedica. Svaka republika u bazi zadržava svoju odluku. Odnose i prihode republika čita samo
     vlasnik konfederacije.
+
+- id: REQ-SW-1411
+  name: Odbrana na jednom ekranu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #888. Dopuna REQ-SW-1298, REQ-SW-1325 i REQ-SW-1348. Kartice Odbrane su Pregled, Mandat, Budžeti vojski i, kad
+    postoji, Izvan države. Pregled na jednom ekranu pokazuje kasu Vojska (stanje, priliv, troškovi sljedećeg obračuna podijeljeni
+    na održavanje, rate i plate, stanje poslije obračuna), manjak opreme, ministra, mandat i posljednjih pet odluka; otvorene
+    odluke resora stoje iznad ministra. Manjak je zbir po kategoriji za sve vojske, umanjen za Rezervu i naručeno te iste vojske,
+    a red se otvara po vojsci. Glavna radnja „Naruči“ vodi na tržište za vojsku sa najvećim manjkom i vraća u Odbranu. Uz prazno
+    mjesto stoji „Imenuj“; bez kandidata je zaključano sa stvarnim razlogom, a za vršioca dužnosti piše šta donosi imenovanje.
+    Potrošnja, Izvještaj i Istorija su detalji u desnoj koloni: `defenseView=spending`, `report` i `history` otvaraju Pregled sa
+    tim detaljem, a `directive` i `candidate` rade kao ranije. Nesačuvan nacrt mandata ostaje pri prelasku između kartica.
+    Bez prava uređivanja nema dugmadi „Naruči“, „Imenuj“ i „Uredi“, a podaci ostaju. Manjak čita samo vlasnik države.
+
+- id: REQ-SW-1412
+  name: Ulazni ekran UN-a sa posljedicom za moju državu
+  status: In Review
+  refines: REQ-020
+  description: >
+    Issue #895. Dopuna REQ-SW-208 i REQ-SW-1306. UN se otvara na Pregledu. Lijevo su otvorena glasanja, prvo ona koja čekaju
+    glas igrača: predlagač i datum, moj glas, stanje glasova sa pragom i posljedica za svaku moju članicu. Posljedicu računa
+    server istim pravilima kojima se UN mjere sprovode, kao razliku između onoga što važi sada i onoga što bi važilo poslije
+    usvajanja (taksa, kazna, zabrane kupovine, ograničenja sa trenutnom vrijednošću), uz mjere, MMF kredit, mandat i mirovnu
+    misiju iz rezolucije; slobodan opis predlagača se ne koristi, a bez promjene piše „Ne mijenja ništa za našu državu“.
+    Glasa se na kartici, bez drugog ekrana. Glasanje u UN-u nema rok: ekran to piše i pokazuje koliko glasova nedostaje.
+    Kad se ništa ne glasa, glavna radnja je „Predloži rezoluciju“, a ispod je posljednjih šest odluka. Desno su pravila koja
+    važe za moju članicu, da li ih krši i koja rezolucija ih traži, zatim druge članice u prekršaju, trezor, članice,
+    hronologija i prečice. Nečlanica vidi kako da pristupi i podnosi zahtjev odatle, ili stvarni razlog zašto ne može.
+    Veze sa oznakom rezolucije i dalje otvaraju njen dosije.

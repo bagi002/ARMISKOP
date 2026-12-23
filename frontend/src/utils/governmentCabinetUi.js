@@ -110,6 +110,7 @@ function describePendingDecision(decision, record) {
 function buildMinistryTimeline({ changes = [], decisions = [], post }) {
   const fromChanges = changes.map((change) => ({
     key: `c${change.id}`,
+    optionKey: change.optionKey ?? null,
     turn: Number(change.turnNumber) || 0,
     tag: 'Smjernica',
     tone: 'blue',
@@ -119,6 +120,7 @@ function buildMinistryTimeline({ changes = [], decisions = [], post }) {
   }));
   const fromDecisions = decisions.filter((decision) => decision.post === post).map((decision) => ({
     key: `d${decision.id}`,
+    optionKey: decision.optionKey ?? null,
     turn: Number(decision.resolvedTurn ?? decision.createdTurn) || 0,
     tag: PENDING_DECISION_STATUS_LABELS[decision.status] ?? decision.status,
     tone: DECISION_TONES[decision.status] ?? 'neutral',

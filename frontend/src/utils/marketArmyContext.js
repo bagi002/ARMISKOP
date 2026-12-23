@@ -13,11 +13,17 @@ function armyMarketLink(simulationId, army, returnPath, category = null) {
   return withReturnPath(`/simulations/${simulationId}/market?${params}`, returnPath);
 }
 
+// Povratak sa narudžbe u dosije vojske ili u Odbranu, odakle je narudžba i otvorena (REQ-SW-1411).
 function marketArmyReturn(params, simulationId) {
   const value = params.get('from');
   if (!value) return null;
-  const prefix = `/simulations/${simulationId}/armies/`;
-  return value.startsWith(prefix) && /^[1-9]\d*(?:\?|$)/.test(value.slice(prefix.length)) ? value : null;
+  const armies = `/simulations/${simulationId}/armies/`;
+  if (value.startsWith(armies) && /^[1-9]\d*(?:\?|$)/.test(value.slice(armies.length))) return value;
+  const [path, query] = value.split('?');
+  const isState = new RegExp(`^/simulations/${Number(simulationId)}/states/[1-9]\\d*$`).test(path);
+  return isState && new URLSearchParams(query).get('tab') === 'defense' ? value : null;
 }
 
-export { armyMarketLink, marketArmyReturn, resolveMarketArmy };
+const marketReturnLabel = (path) => (path?.includes('/states/') ? 'Nazad u Odbranu' : 'Nazad u dosije vojske');
+
+export { armyMarketLink, marketArmyReturn, marketReturnLabel, resolveMarketArmy };

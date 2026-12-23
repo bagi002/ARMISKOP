@@ -8148,4 +8148,45 @@ else nema zapisa
   InFlight924 --> Hooks924 : isto obećanje za istovremene pozive
 end
 note over Cache924, InFlight924: Promjena sjedišta, poteza ili izmjena partije odmah briše zapise
+
+newpage Pregled Odbrane na jednom ekranu (#888, REQ-SW-1411)
+actor "Igrač" as Player1411
+participant "StateDefenseDesk" as Desk1411
+participant "DefenseOverview" as Overview1411
+participant "armyShortageService" as Shortage1411
+participant "Tržište" as Market1411
+Player1411 -> Desk1411 : otvori Odbranu
+Desk1411 -> Overview1411 : vlada, mandat i finansije
+Overview1411 -> Shortage1411 : GET army-shortages
+Shortage1411 --> Overview1411 : manjak po vojsci i kategoriji
+alt klik na trošak, smjernicu ili „Istorija“
+  Overview1411 -> Desk1411 : defenseView=spending | report | history
+  Desk1411 --> Player1411 : detalj u desnoj koloni, fokus na detalju
+else „Imenuj“
+  Desk1411 --> Player1411 : izbor kandidata (candidate=1)
+else „Naruči N X“
+  Overview1411 -> Market1411 : vojska, kategorija i povratna adresa
+  Market1411 --> Player1411 : „Nazad u Odbranu“
+end
+
+newpage Ulazni ekran UN-a (#895, REQ-SW-1412)
+actor "Igrač" as Player1412
+participant "UnDeskOverview" as Entry1412
+participant "Stanje UN-a" as Snapshot1412
+participant "unResolutionImpact" as Impact1412
+Player1412 -> Entry1412 : otvori UN
+Entry1412 -> Snapshot1412 : stanje simulacije
+Snapshot1412 -> Impact1412 : otvorene rezolucije i važeća pravila
+Impact1412 --> Snapshot1412 : razlika „sada / poslije usvajanja“ po članici
+Snapshot1412 --> Entry1412 : glasanja, posljedice i moje obaveze
+alt ima otvorenih glasanja
+  Player1412 -> Entry1412 : ZA ili PROTIV na kartici
+  Entry1412 -> Snapshot1412 : POST votes
+  Snapshot1412 --> Entry1412 : novo stanje glasova
+else Skupština miruje
+  Entry1412 --> Player1412 : „Predloži rezoluciju“ i posljednje odluke
+else država nije članica
+  Player1412 -> Entry1412 : „Podnesi zahtjev za prijem“
+  Entry1412 -> Snapshot1412 : POST membership-requests
+end
 @enduml

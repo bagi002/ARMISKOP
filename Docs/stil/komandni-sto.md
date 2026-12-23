@@ -141,7 +141,8 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Odnosi → Arhiva | hronologija i završeni predmeti svih država na odvojenim pločama |
 | Svijet → Odnosi i sporazumi | karta javnih odnosa svih država sa skalom crvenih i zelenih nijansi i spiskom tačnih vrijednosti; zasebna kartica važećih sporazuma |
 | Ekonomija | kartice, nalaz i računica u jednoj traci; ispod traka podjele priliva, obračun po kasama; desno uzrok i sljedeći korak |
-| Odbrana | nosilac i kasa u traci sa karticama, smjernice lijevo, pravila „Važi sada / Nacrt“ desno |
+| Odbrana → Pregled | kasa sa trakom troškova i manjak opreme lijevo, glavna radnja „Naruči“ na dnu; ministar, mandat i posljednje odluke desno, a na njihovom mjestu otvoreni detalj (REQ-SW-1411) |
+| Odbrana → Mandat | nosilac i kasa u traci sa karticama, smjernice lijevo, pravila „Važi sada / Nacrt“ desno |
 
 Kartice su vidljive dok se mijenja sadržaj, a aktivna kartica ima akcentnu ivicu i tastaturni fokus. Registar zadržava URL, izbor i filter pri povratku.
 
@@ -264,9 +265,11 @@ iznad tabele, pa svih osam kolona staje i na 1366 px. GM kartice Statistika i Pr
 
 ### UN
 
-Pregled UN-a drži prečice iznad odvojenih ploča za odluke i stanje organizacije. Naslovi i kartice ostaju vidljivi pri pomjeranju sadržaja.
+UN se otvara na Pregledu (REQ-SW-1412). Lijevo je šta se glasa, prvo ono što čeka moj glas; desno pravila koja važe za moju
+državu, pa stanje organizacije. Svaka strana se pomjera za sebe, a glasa se na kartici.
+Posljedica rezolucije je račun servera „sada → poslije usvajanja“, nikad tekst predlagača: crveno je novi teret, zeleno olakšanje.
+Kad se ništa ne glasa, narandžasta radnja je „Predloži rezoluciju“; nečlanica ima „Podnesi zahtjev za prijem“.
 
-Na ulazu su glasanja, sa predmetima koji čekaju glas ispred već predatih glasova.
 Rezolucije na snazi i arhiva imaju zasebne registre. Dosije uz rezultat pokazuje uslov zaključivanja i kome je glas dostupan.
 Depeša otvara odgovarajuću rezoluciju i ima povratak u isti prikaz iz kojeg je otvorena.
 
