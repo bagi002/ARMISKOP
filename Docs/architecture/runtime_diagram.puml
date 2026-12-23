@@ -7998,4 +7998,9 @@ Work894 --> Player894 : radnja prema odnosu, „Mi i oni“, korist
 Player894 -> Work894 : Ponudi trgovinu
 Work894 -> Api894 : POST diplomacy/offers
 note over Db894 : na kraju poteza recordTurnSnapshot\nbilježi odnos svakog para
+' REQ-SW-1393: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
+HQ868 -> CmdApi868 : GET /multiplayer/command-summary
+CmdApi868 -> Db868 : simulation_procurement_negotiations (status='offered')
+Db868 --> HQ868 : procurementNegotiations sa rokom isteka
+HQ868 -> Market868 : /market?state=&tab=negotiations&negotiation=
 @enduml

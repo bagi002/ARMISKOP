@@ -15658,4 +15658,7 @@ ForeignStateWork1391 --> ForeignRelationSection1391
 ForeignStateWork1391 --> ForeignMemberSection1391 : republika iz konfederacije
 ForeignComparison1391 ..> ForeignStateUi1391
 ForeignRelationSection1391 ..> ForeignStateUi1391
+' REQ-SW-1393: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
+CommandSummaryService1393 ..> HeadquartersTasksUi1393 : procurementNegotiations
+HeadquartersTasksUi1393 ..> HeadquartersDecisionUi1393 : procurement
 @enduml

@@ -20166,3 +20166,14 @@
     koliko u prvom potezu i šta mijenja sljedeći nivo; računa server istim pravilom kao obračun poteza. Odnos para se
     bilježi na kraju svakog poteza i crta za najviše 24 posljednja poteza; raniji, nezabilježeni potezi se ne izmišljaju.
     Republika iz moje ili iste konfederacije umjesto ambasade pokazuje uslove u konfederaciji, položaj i vezu do članica.
+
+- id: REQ-SW-1393
+  name: Otvorene ponude u Nabavci ulaze u „Za ovaj potez“
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #868. Dopuna REQ-SW-954 i REQ-SW-161. Sažetak komandnog centra (`command-summary`) uključuje otvorene
+    ne-tenderske pregovore o nabavci (`status = 'offered'`) sa rokom isteka. `buildTaskGroups` ih prikazuje u grupi
+    „Ponude u Nabavci“ sa rokom i direktnom vezom `/simulations/:id/market?state=:stateId&tab=negotiations&negotiation=:id`.
+    Stranica Nabavke otvara traženi pregovor iz parametra `negotiation` i uklanja ga pri zatvaranju. Dok takva ponuda čeka
+    odgovor, Središte ne prikazuje „Ništa ne čeka“.

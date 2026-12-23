@@ -4550,4 +4550,7 @@ component "Tuđa država\n(Mi i oni, radnja, korist ambasade)" as ForeignState89
 component "Poređenje država\n(javni profil + istorija odnosa)" as StateComparison894
 ForeignState894 --> StateComparison894 : GET diplomacy/states/:id/compare/:drugi
 StateComparison894 --> DB : simulation_relation_turn_stats, statistika poteza
+' REQ-SW-1393: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
+component "Sažetak komandnog centra\n(commandSummaryService)" as CmdSummary868
+CmdSummary868 --> DB : otvoreni ne-tenderski pregovori nabavke
 @enduml
