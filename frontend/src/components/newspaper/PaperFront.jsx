@@ -1,6 +1,14 @@
 import { editionMonthLabel, formatChronicleDelta, formatChronicleNumber } from '../../utils/chronicleUi';
 import { usePaper } from './PaperContext';
 
+const LOWER_IS_BETTER = new Set(['unemploymentPercent', 'activeWars']);
+
+function deltaTone(stat) {
+  if (!stat?.delta) return '';
+  const isGood = LOWER_IS_BETTER.has(stat.key) ? stat.delta < 0 : stat.delta > 0;
+  return isGood ? 'up' : 'down';
+}
+
 function PaperTicker({ stats }) {
   if (!stats?.length) return null;
   return (
@@ -12,7 +20,7 @@ function PaperTicker({ stats }) {
             <dt>{stat.label}</dt>
             <dd>
               {formatChronicleNumber(stat.value)}
-              {delta ? <span className={`paper-delta ${stat.delta > 0 ? 'up' : 'down'}`}>{stat.delta > 0 ? '▲' : '▼'} {delta}</span> : null}
+              {delta ? <span className={`paper-delta ${deltaTone(stat)}`}>{stat.delta > 0 ? '▲' : '▼'} {delta}</span> : null}
             </dd>
           </div>
         );
@@ -68,4 +76,4 @@ function PaperIndex({ block }) {
   );
 }
 
-export { PaperIndex, PaperMasthead };
+export { PaperIndex, PaperMasthead, deltaTone };

@@ -4575,4 +4575,7 @@ StateFinanceService --> MinForecast878 : planMinistry po aktivnim smjernicama
 component "Težine poena po zoni\n(resolveArmyZonePointsWeight)" as ZoneWeights926
 ArmyDossier --> ZoneWeights926 : isti račun kao Pregled, Države i UN
 
+' REQ-SW-1398: boja promjene po značenju (#874)
+component "Semantika promjena\n(PaperFront, stateTrendsUi)" as DeltaSem874
+
 @enduml

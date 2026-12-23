@@ -20239,3 +20239,13 @@
     (`simulationArmyStructureReadRepository.js`) računa `points` po tim težinama, a ukupne poene uključujući Rezervu
     čuva u `rawPoints`. `ArmyVitals` prikazuje usklađene poene i objašnjava razliku sa Rezervom u podnaslovu i opisu.
 
+- id: REQ-SW-1398
+  name: Boja promjene prati značenje, a promjena zaokružena na nulu piše bez promjene
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #874. Dopuna REQ-SW-622 i REQ-SW-1283. U traci statistike Hronike (`PaperFront.jsx`) pad nezaposlenosti i broja
+    aktivnih ratova boji se kao povoljan ishod (`up`), dok rast tih pokazatelja ostaje nepovoljan (`down`). Na Pregledu,
+    Narodu i zaglavlju države (`stateTrendsUi.js`, `stateCommandHeaderUi.js`) promjena koja se pri prikazanoj preciznosti
+    zaokruži na nulu prikazuje „bez promjene“ bez strelice i bez boje smjera.
+

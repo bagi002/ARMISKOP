@@ -15713,4 +15713,8 @@ StateEconomyViewUi1396 ..> StateSettlementDeskUi1396 : ministerForecast
 ArmyStructureReadRepository1397 ..> WeaponPoints1397 : resolveArmyZonePointsWeight
 ArmyVitals1397 ..> ArmyStructureReadRepository1397 : points, rawPoints
 
+' REQ-SW-1398: boja promjene po značenju (#874)
+PaperFront1398 : +deltaTone(stat)
+StateTrendsUi1398 : +isRoundedZeroDelta(metric, delta)
+
 @enduml
