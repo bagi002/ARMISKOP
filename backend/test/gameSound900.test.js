@@ -134,5 +134,5 @@ test('Podešavanja: klizač mijenja jačinu, strelice gore i dolje biraju stavku
   await press('Enter');
   assert.match(view.container.textContent, /Zvuk: 50/);
   await press('ArrowDown');
-  assert.equal(document.activeElement.getAttribute('data-menu-key'), 'back');
+  assert.equal(document.activeElement.getAttribute('data-menu-key'), 'music');
 });

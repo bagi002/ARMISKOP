@@ -28,7 +28,7 @@ function buildSettingsItems({ theme, shortcuts = 'single', volume = 50, music = 
         detail: `← → mijenja jačinu · Enter je ${music.volume ? 'isključuje' : 'uključuje'}`,
         range: { min: 0, max: 100, step: 10, value: music.volume, text: music.volume ? `${music.volume} od 100` : 'isključena' }
       },
-      { key: 'next-track', label: 'Sljedeća numera', detail: music.volume && music.title ? `Svira: ${music.title}` : 'Muzika ne svira', disabled: !music.volume }
+      { key: 'next-track', label: 'Sljedeća numera', detail: music.volume && music.title ? `Svira: ${[music.title, music.author].filter(Boolean).join(' · ')}` : 'Muzika ne svira', disabled: !music.volume }
     ] : []),
     { key: 'back', label: 'Nazad', detail: 'Prethodni meni' }
   ];

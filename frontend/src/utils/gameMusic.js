@@ -18,7 +18,7 @@ function normalizeMusicVolume(value) {
 // Muzika je pozadina: i na 100 je tiša od zvukova radnji, pa se oni uvijek čuju preko nje.
 const toLevel = (volume) => 0.6 * (volume / 100) ** 2;
 
-function createMusicPlayer({ tracks, createAudio = (url) => new globalThis.Audio(url), fadeMs = FADE_MS } = {}) {
+function createMusicPlayer({ tracks, createAudio = (url) => new globalThis.Audio(url), fadeMs = FADE_MS, random = Math.random } = {}) {
   const listeners = new Set();
   const failed = new Set();
   const leaving = new Set();
@@ -29,7 +29,7 @@ function createMusicPlayer({ tracks, createAudio = (url) => new globalThis.Audio
   let snapshot = null;
 
   function publish() {
-    snapshot = Object.freeze({ isAvailable: tracks.length > 0, volume, title: current?.track.title ?? null });
+    snapshot = Object.freeze({ isAvailable: tracks.length > 0, volume, title: current?.track.title ?? null, author: current?.track.author ?? null });
     listeners.forEach((listener) => listener());
   }
 
@@ -98,7 +98,8 @@ function createMusicPlayer({ tracks, createAudio = (url) => new globalThis.Audio
     if (!canPlay()) return;
     const list = playlist();
     const index = list.findIndex(({ id }) => id === current?.track.id);
-    start(list[(index + 1) % list.length] ?? null);
+    // Prva numera poslije pokretanja ili promjene raspoloženja je nasumična, da partija ne počinje uvijek isto.
+    start(list[index < 0 ? Math.floor(random() * list.length) : (index + 1) % list.length] ?? null);
   }
 
   function sync() {
