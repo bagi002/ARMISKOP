@@ -390,9 +390,13 @@ i komandama za nastavak obilaska.
 Pregled (REQ-SW-1431) odgovara na tri pitanja, svako na svojoj ploči: „Koga imam“, „Šta mi fali“ i „Koliko vrijedi i košta“.
 Novi podatak se ne dodaje na Pregled ako ne odgovara na jedno od njih; mjesto mu je na Rasporedu, u Naoružanju ili Nabavkama.
 Glavni broj ploče je 54 px. Manjak ima jedno dugme po kategoriji, a ono bez manjka staje u jedan red. Razrada troška se
-otvara klikom na iznos. Ploče su visoke koliko sadržaj i ne pomjeraju jedna drugu. U Naoružanju stablo jedinica zadržava izbor, traka kategorija pokazuje količinu,
-manjak, naručeno i stvarni manjak, a pretraga i preklopnik tehničkih podataka ostaju uz tabelu. Formacija i ljudstvo se otvaraju
-iz zaglavlja izabranog čvora. Putanja do čvora je naslov ploče, a stablo ima kolone Popuna i Komada (REQ-SW-1371).
+otvara klikom na iznos. Ploče su visoke koliko sadržaj i ne pomjeraju jedna drugu. U Naoružanju (REQ-SW-1435) iznad tabela
+stoji nalaz: jedna rečenica o tome šta fali ili šta može bolje i jedna glavna radnja koja to rješava. Boja uz lijevu ivicu nalaza prati
+rečenicu, nikad je ne zamjenjuje. Tabela kategorija ima ima / treba, manjak, najslabije i najjače, Rezervu i sljedeći korak, a naziv
+kategorije je filter. Broj na dugmetu su komadi za koje sada ima mjesta, a ne ukupan manjak. Radnja koja mijenja naoružanje za jače prvo
+na mjestu nalaza pokaže šta izlazi, šta ulazi i koliko poena donosi. Pretraga i preklopnik tehničkih podataka ostaju uz tabelu.
+Formacija i ljudstvo se otvaraju ispod kategorija. Putanja do čvora je naslov ploče, a stablo ima kolone Popuna i Komada
+(REQ-SW-1371), odnosno Popuna i Fali kad je poredak „Najslabije prve“.
 
 Nabavke (REQ-SW-1372): registar ugovora lijevo, desno naredni potezi; izabrani ugovor zauzima mjesto pregleda, bez nove
 stranice. General (REQ-SW-1373): stilovi su prvi red, a pojedinačne opcije ispod njih. Stil se ne primjenjuje dok se ne

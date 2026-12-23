@@ -7989,6 +7989,36 @@ else prevlačenje
   end
 end
 
+newpage Naoružanje sa jasnim sljedećim korakom (#1023, REQ-SW-1435)
+actor "Igrač" as Player1023
+participant "ArmyTreeNav / WeakestUnits" as Units1023
+participant "WeaponBrief" as Brief1023
+participant "armyWeaponBriefUi" as BriefUi1023
+participant "reserveUpgradePlan (shared)" as Plan1023
+participant "POST …/refill | …/upgrade-from-reserve" as Api1023
+participant "Nabavka" as Market1023
+opt „Najslabije prve“
+  Units1023 --> Player1023 : jedinice od najslabije popunjene
+end
+Player1023 -> Units1023 : izaberi jedinicu, grupu ili vojsku
+Units1023 -> Brief1023 : izabrani čvor
+Brief1023 -> BriefUi1023 : buildWeaponBrief()
+BriefUi1023 -> Plan1023 : zamjena po kategoriji i ukupno
+Plan1023 --> BriefUi1023 : komadi, poeni, broj jedinica
+BriefUi1023 --> Brief1023 : nalaz i tabela kategorija
+Brief1023 --> Player1023 : jedna rečenica, jedna glavna radnja
+alt fali, a Rezerva ima
+  Player1023 -> Api1023 : Popuni iz Rezerve (cijelo ili jedna kategorija)
+else Rezerva ima jače
+  Player1023 -> Brief1023 : Zamijeni jačim
+  Brief1023 --> Player1023 : šta izlazi, šta ulazi, +poeni
+  Player1023 -> Api1023 : potvrda (category)
+  Api1023 -> Api1023 : preskoči jedinicu koja ima više od tablice
+else fali, a u Rezervi nema
+  Player1023 -> Market1023 : Naruči, otvorena kategorija
+end
+Api1023 --> Brief1023 : nova vojska, nalaz se računa ponovo
+
 newpage Stil generala (#916, REQ-SW-1373)
 actor "Igrač" as PlayerG916
 participant "ArmyGeneralView" as General916

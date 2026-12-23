@@ -17,8 +17,8 @@ function WholeArmyLedger({ army, armyContracts, incoming, onOpenCategory }) {
 }
 
 // Pod-kartica "Naoruzanje": stablo jedinica levo (lepljivo), naoruzanje izabranog cvora desno (REQ-SW-271).
-// Red tabele pusten na cvor stabla otvara premjestanje sa vec izabranim ciljem (REQ-SW-484); izgled na Komandnom stolu REQ-SW-1371.
-function ArmyWeaponsView({ desk, army, simulation, armyContracts, onlyWorn, onWornChange, missingNode, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving, onCategoryChange, onCreateNode, nodeActions, stackActions, incomingByNode }) {
+// Red tabele pusten na cvor stabla otvara premjestanje sa vec izabranim ciljem (REQ-SW-484); izgled na Komandnom stolu REQ-SW-1371, REQ-SW-1435.
+function ArmyWeaponsView({ desk, army, simulation, armyContracts, onlyWorn, onWornChange, missingNode, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving, onCategoryChange, onCreateNode, nodeActions, stackActions, incomingByNode, resolveOrderLink }) {
   const stackDrag = useArmyStackDrag({
     groups: commandCenter.index.groups,
     disabled: isSaving,
@@ -35,6 +35,8 @@ function ArmyWeaponsView({ desk, army, simulation, armyContracts, onlyWorn, onWo
       <ArmyTreeNav desk={desk} commandCenter={commandCenter} stackDrag={stackDrag} onCreateNode={onCreateNode} />
       <ArmyNodeDetailPanel
         desk={desk}
+        army={army}
+        resolveOrderLink={resolveOrderLink}
         missingNode={missingNode}
         renewal={desk ? { ids: renewalIds, isActive: onlyWorn, onChange: onWornChange } : null}
         ledger={desk && commandCenter.selectedNode.isArmyRoot

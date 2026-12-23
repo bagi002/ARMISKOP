@@ -161,20 +161,24 @@ async function setSimulationArmyGroupFormationRecord(simulationIdValue, armyIdVa
   return setSimulationArmyGroupFormation(simulationId, armyId, groupId, { action: String(payload?.action ?? '') });
 }
 
+function parseOptionalCategory(payload) {
+  const category = payload?.category ?? null;
+  if (category !== null && !WEAPON_CATEGORY_ORDER.includes(category)) throw new Error('Kategorija naoruzanja je neispravna.');
+  return category;
+}
+
 async function refillSimulationArmyGroupRecord(simulationIdValue, armyIdValue, groupIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
   const groupId = parsePositiveInteger(groupIdValue, 'ID grupe');
-  const category = payload?.category ?? null;
-  if (category !== null && !WEAPON_CATEGORY_ORDER.includes(category)) throw new Error('Kategorija naoruzanja je neispravna.');
-  return refillSimulationArmyGroup(simulationId, armyId, groupId, category);
+  return refillSimulationArmyGroup(simulationId, armyId, groupId, parseOptionalCategory(payload));
 }
 
-async function upgradeSimulationArmyGroupRecord(simulationIdValue, armyIdValue, groupIdValue) {
+async function upgradeSimulationArmyGroupRecord(simulationIdValue, armyIdValue, groupIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
   const groupId = parsePositiveInteger(groupIdValue, 'ID grupe');
-  return upgradeSimulationArmyGroupFromReserve(simulationId, armyId, groupId);
+  return upgradeSimulationArmyGroupFromReserve(simulationId, armyId, groupId, parseOptionalCategory(payload));
 }
 
 export {

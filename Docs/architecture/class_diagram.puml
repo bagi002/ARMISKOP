@@ -15020,14 +15020,11 @@ class ArmyWeaponsView1018 <<React>> {
   +stablo, inventar, „Za obnovu“ i udjeli
 }
 FormationBoard863 ..> armyBoardSortUi1018 : jedinice po koloni
-ArmyInventoryFilters794 --> ArmyShortageNote826
+WeaponCategoryTable1023 --> ArmyShortageNote826
 ArmyShortageNote826 ..> ArmyUnitShortageUi465 : resolveShortageCover()
 ArmyCategoryLedger826 ..> ArmyUnitShortageUi465 : buildCategoryLedger()
-class ArmyInventoryFilters794 <<React>> {
-  +izbor kategorije čvora
-}
 ArmyOverviewView271 --> ArmyOverviewDesk794 : Komandni sto
-ArmyNodeDetailPanel --> ArmyInventoryFilters794 : Komandni sto
+ArmyNodeDetailPanel --> WeaponBrief1023 : Komandni sto (REQ-SW-1435)
 ArmyNodeDetailPanel --> ArmyWeaponStackTable : sažete kolone uključuju Poeni / kom (REQ-SW-1329)
 ArmyWeaponStackTable --> ProcurementUi : formatWeaponStat, poeni puške sa decimalama (REQ-SW-1328)
 
@@ -15543,6 +15540,35 @@ borderDeployment1021 ..> peaceCityPosts1022
 borderOverlay1021 ..> useFormationBorders1021 : grip
 BorderTask1021 ..> useFormationBorders1021
 simulationArmyBorderRepository1021 ..> formationArea1021
+
+' REQ-SW-1435: Naoružanje sa jasnim sljedećim korakom (#1023)
+class WeaponBrief1023 <<React>> {
+  +nalaz sa jednom glavnom radnjom
+}
+class WeaponSwapPlan1023 <<React>> {
+  +šta izlazi, šta ulazi, poeni; potvrda ili Odustani
+}
+class WeaponCategoryTable1023 <<React>> {
+  +ima / treba, fali, najslabije, najjače, u Rezervi, jače, sljedeći korak
+}
+class WeakestUnits1023 <<React>> {
+  +jedinice od najslabije popunjene
+}
+class armyWeaponBriefUi1023 <<util>> {
+  +buildWeaponBrief({army, index, node, rootNode, formation, incomingByNode}) : {finding, rows, upgrade, total}
+  +listNodeUnits(index, node), listWeakestUnits(index, matchedGroupIds)
+}
+class reserveUpgradePlan1023 <<shared>> {
+  +planReserveUpgrade({units, reserveStacks, category}) : {swaps, quantity, gain}
+}
+WeaponBrief1023 *-- WeaponSwapPlan1023
+WeaponBrief1023 *-- WeaponCategoryTable1023
+WeaponBrief1023 ..> armyWeaponBriefUi1023
+WeakestUnits1023 ..> armyWeaponBriefUi1023 : listWeakestUnits
+armyWeaponBriefUi1023 ..> reserveUpgradePlan1023
+armyWeaponBriefUi1023 ..> armyBriefUi1018 : resolveRefillable
+armyWeaponBriefUi1023 ..> ArmyUnitShortageUi465 : addShortageCover
+SimulationArmyReserveUpgradeRepository478 ..> reserveUpgradePlan1023 : isto pravilo, provjereno testom
 
 ' REQ-SW-1417: jedna ploča posla i tri vrste izbora (#1019)
 class FormationHead1019 <<React>> {

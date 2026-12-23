@@ -15,7 +15,7 @@ import { formatWeaponStat } from '../utils/procurementUi';
 
 // Naoruzanje izabranog cvora: sazeto zaglavlje sa plocicama kategorija, pretraga i tabela; klik na red
 // otvara bocni panel, a brze akcije su u samom redu (REQ-SW-036, REQ-SW-271, REQ-SW-483, REQ-SW-484).
-function ArmyNodeDetailPanel({ desk, renewal = null, ledger = null, missingNode, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions, incomingByNode }) {
+function ArmyNodeDetailPanel({ desk, army, resolveOrderLink, renewal = null, ledger = null, missingNode, openFormation, commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions, incomingByNode }) {
   const { detailStacks, selectedNode } = commandCenter;
   const tableView = useArmyStackTableView(detailStacks, selectedNode.id, requestedCategory, desk, renewal?.isActive ? renewal.ids : null);
   const renewalCount = renewal ? filterRenewalStacks(detailStacks, renewal.ids).length : 0;
@@ -43,6 +43,8 @@ function ArmyNodeDetailPanel({ desk, renewal = null, ledger = null, missingNode,
     <GamePanel main={!desk} className={desk ? 'armyv3-detail-card ks-army-inventory-record' : 'armyv3-detail-card'}>
       <ArmyNodeHeader
         desk={desk}
+        army={army}
+        resolveOrderLink={resolveOrderLink}
         missingNode={missingNode}
         openFormation={openFormation}
         commandCenter={commandCenter}

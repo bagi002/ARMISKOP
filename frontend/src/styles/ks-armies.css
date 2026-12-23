@@ -95,10 +95,12 @@
 .ks-army-inventory .army-tree-top { display: flex; align-items: center; gap: 6px; }
 .ks-army-inventory .army-tree-top input { min-width: 0; min-height: 34px; }
 .ks-army-inventory .army-tree-top .ui-button { flex: none; min-height: 34px; padding: 3px 12px; font-size: 15px; }
+.ks-army-inventory .army-tree > .ui-tabs { flex: none; }
 .ks-army-inventory .army-tree-tools { font-size: 15px; }
 .ks-army-inventory .army-tree-tools button { border: 0; color: var(--ks-tih); text-decoration: underline; }
 .ks-army-inventory .army-tree-tools button:hover { color: var(--ks-tekst); }
 .ks-inventory-tree-head { display: flex; justify-content: flex-end; gap: 12px; margin: 0 10px -5px 0; color: var(--ks-tih); font-size: 14px; }
+.ks-inventory-tree-head span:last-child { width: 3.4rem; text-align: right; }
 .ks-army-inventory .army-tree-list { padding: 0; background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); scrollbar-width: thin; }
 .ks-army-inventory .army-tree-list ul { margin: 0; }
 .ks-army-inventory .army-tree-list ul ul .army-tree-row { padding-left: 16px; }
@@ -110,6 +112,7 @@
 .ks-army-inventory .army-tree-select { gap: 7px; padding: 3px 10px 3px 0; font-size: 15px; }
 .ks-army-inventory .army-tree-name { font: 500 17px/1.15 var(--ks-naslovi); letter-spacing: 0.01em; white-space: normal; }
 .ks-army-inventory .is-selected .army-tree-name { font-weight: 700; }
+.ks-army-inventory .army-tree-name small { display: block; color: var(--ks-tih); font: 400 14px/1.2 var(--ui-font-body); }
 .ks-army-inventory .army-tree-count { width: 3.4rem; font-size: 15px; text-align: right; }
 .ks-army-inventory .is-selected .army-tree-count { color: var(--ks-tekst); }
 .ks-army-inventory .army-tree-flag { padding: 0 5px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: none; color: var(--ks-tih); font-size: 13px; }
@@ -123,7 +126,8 @@
 .ks-army-inventory-record .army-node-head { gap: 8px; }
 .ks-army-inventory-record .army-node-title h2 { margin: 0; font: 700 28px/1.1 var(--ks-naslovi); overflow-wrap: anywhere; }
 .ks-army-inventory-record .army-node-title-row { gap: 4px 8px; }
-.ks-army-inventory-record .army-node-title { flex: 1; }
+.ks-army-inventory-record .army-node-title { flex: 1; flex-wrap: nowrap; }
+.ks-army-inventory-record .army-node-title > :not(.ks-army-node-bar) { flex: none; }
 .ks-army-inventory-record :is(.army-node-actions, .army-formation-strip) .ui-button { min-height: 32px; padding: 3px 9px; font-size: 15px; }
 .ks-army-inventory-record .army-node-facts { gap: 2px 26px; padding: 0; border: 0; background: none; }
 .ks-army-inventory-record .army-node-facts :is(dt, dd small) { color: var(--ks-tih); font-size: 15px; }
@@ -133,12 +137,35 @@
 .ks-army-inventory-formation > section { margin-top: 6px; }
 .ks-army-inventory-formation .army-holding-shortage :is(small, .army-shortage-cover span) { font-size: 13px; }
 .ks-army-inventory-formation .army-formation-strip { border-color: var(--ks-linija); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); }
-.ks-army-inventory-filters { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 2px; background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
-.ks-army-inventory-filters .ui-button { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; min-height: 52px; padding: 5px 9px; line-height: 1.3; text-align: start; white-space: normal; }
-.ks-army-inventory-filters .ui-button > span { display: grid; color: var(--ks-tih); font-weight: 400; }
-.ks-army-inventory-filters strong { color: var(--ks-tekst); font-size: 17px; font-variant-numeric: tabular-nums; }
-.ks-army-inventory-filters .army-shortage-note { font-size: 14px; }
-.ks-army-inventory-filters [aria-pressed="true"] { border-bottom-color: var(--ks-akcija); box-shadow: inset 0 -2px var(--ks-akcija); }
+/* Nalaz sa radnjom i kategorije izabranog čvora (REQ-SW-1435). */
+.ks-weapon-finding { display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; padding: 9px 12px; border: 1px solid var(--ks-linija); border-left: 4px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+.ks-weapon-finding.is-short { border-left-color: var(--ks-los); }
+.ks-weapon-finding.is-warn { border-left-color: var(--ks-paznja); }
+.ks-weapon-finding.is-good { border-left-color: var(--ks-dobar); }
+.ks-weapon-finding :is(p, h3, ul) { margin: 0; padding: 0; }
+.ks-weapon-finding > div { display: grid; gap: 3px; min-width: 0; }
+.ks-weapon-finding p[role] { font: 700 21px/1.25 var(--ks-naslovi); }
+.ks-weapon-finding :is(small, .is-plan p) { color: var(--ks-tih); font-size: 15px; }
+.ks-weapon-finding footer { display: flex; flex: none; gap: 8px; }
+.ks-weapon-finding.is-plan { align-items: flex-end; border-left-color: var(--ks-akcija); outline: none; }
+.ks-weapon-finding.is-plan > div { flex: 1; gap: 6px; }
+.ks-weapon-finding.is-plan :is(p, li) { font-size: 16px; }
+.ks-weapon-finding.is-plan p { color: var(--ks-tih); }
+.ks-weapon-finding h3 { font: 700 21px/1.2 var(--ks-naslovi); }
+.ks-weapon-finding ul { max-height: 156px; overflow: auto; list-style: none; scrollbar-width: thin; }
+.ks-weapon-finding li { display: grid; grid-template-columns: 6rem minmax(0, 1fr) 8rem 9rem; gap: 12px; padding: 3px 0; font-variant-numeric: tabular-nums; }
+.ks-weapon-finding li b { text-align: right; }
+.ks-army-detail :is(.ks-weapon-finding, .ks-weapon-categories) .is-covered { color: var(--ks-dobar); }
+.ks-weapon-categories { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+.ks-weapon-categories :is(th, td) { height: 36px; padding: 2px 8px; border-bottom: 1px solid var(--ks-linija); text-align: right; white-space: nowrap; }
+.ks-weapon-categories thead th { height: 26px; color: var(--ks-tih); font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.ks-weapon-categories :is(th:first-child, .is-weapon, .is-short-cell) { text-align: left; }
+.ks-weapon-categories tbody th button { width: 100%; padding: 4px 0; border: 0; background: none; color: inherit; font: 700 17px/1.2 var(--ks-naslovi); text-align: left; cursor: pointer; }
+.ks-weapon-categories tbody th button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ks-weapon-categories tr.is-selected { background: var(--ks-uzdignuto); box-shadow: inset 3px 0 var(--ks-akcija); }
+.ks-weapon-categories .is-weapon { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
+.ks-weapon-categories :is(small, .is-total td > span) { color: var(--ks-tih); font-size: 15px; }
+.ks-weapon-categories .ui-button { min-height: 28px; padding: 1px 9px; font-size: 15px; }
 .ks-army-inventory-record .armyv3-detail-toolbar { flex-wrap: nowrap; justify-content: flex-start; }
 .ks-army-inventory-record .armyv3-detail-search { order: -1; flex: 0 1 420px; min-width: 0; min-height: 34px; }
 .ks-army-inventory-record .armyv3-detail-toolbar [aria-pressed='true'] { box-shadow: inset 0 -2px var(--ks-akcija); }
@@ -168,6 +195,5 @@
 .ks-army-detail .army-shortage-note { color: var(--ks-tih); }
 .ks-army-detail :is(.army-shortage-note, .ks-army-category-ledger) .is-short { color: var(--ks-los); }
 .ks-army-detail :is(.army-shortage-note, .ks-army-category-ledger) .is-covered { color: var(--ks-dobar); }
-.ks-army-inventory-filters [aria-pressed='true'] .is-short { padding: 0 5px; background: var(--ks-udubljeno); }
 
 .ks-army-panel:is(.ks-army-panel-overview, .ks-army-panel-structure, .ks-army-panel-procurement, .ks-army-panel-general) { overflow: hidden; }

@@ -9225,7 +9225,9 @@
     Komadi u prelazu (rezerva) se ne diraju, a prebaceni komadi ulaze u uobicajeni prelaz izmedju
     Rezerve i aktivnog sastava. Ovo nije proces modernizacije (nadogradnje) naoruzanja, vec samo
     preraspodjela postojeceg naoruzanja. Endpoint je
-    POST /simulations/:id/armies/:armyId/groups/:groupId/upgrade-from-reserve.
+    POST /simulations/:id/armies/:armyId/groups/:groupId/upgrade-from-reserve. Neobavezno polje `category` mijenja samo tu
+    kategoriju, a jedinica koja u njoj ima vise od tablice se preskace. Na Komandnom stolu dugme prvo
+    pokazuje dobitak (REQ-SW-1435).
 
 - id: REQ-SW-479
   name: Konfederacija u filterima lista po drzavi
@@ -19866,7 +19868,7 @@
     Issue #951. Dopuna REQ-SW-1302. Putanja do izabranog čvora je naslov ploče: nadređene grupe su veze, a izabrani čvor
     je naslov. Stablo jedinica ima kolone Popuna i Komada umjesto tačaka i legende. Tabela naoružanja se pomjera
     unutar ploče, pa filteri i zaglavlje ostaju vidljivi. Popuna sa manjkom se ni ovdje ne zaokružuje na 100%, u stablu
-    i u traci formacije, pa je broj isti kao u Rasporedu i Pregledu.
+    i u traci formacije, pa je broj isti kao u Rasporedu i Pregledu. Nalaz, tabelu kategorija i redoslijed jedinica određuje REQ-SW-1435.
 
 - id: REQ-SW-1372
   name: Ugovori i naredni potezi na kartici Nabavke
@@ -20562,6 +20564,29 @@
     Poslije potvrde karta i dalje boji ono što formacije stvarno drže. Novi prostor je isprekidan obris dok jedinice putuju
     na svoja mjesta, a boja mu se približava kako stižu. Ručna naređenja sa glavne mape uvijek su dozvoljena i mijenjaju
     stvarni prostor. General koji ima ovlašćenje da pomjera jedinice ne mora poštovati granice koje je igrač zadao.
+
+- id: REQ-SW-1435
+  name: Naoružanje vojske sa jasnim sljedećim korakom
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1023. Dopuna REQ-SW-478, REQ-SW-483, REQ-SW-1335 i REQ-SW-1371 na Komandnom stolu. Iznad naoružanja izabrane jedinice, grupe ili
+    cijele vojske stoji jedna rečenica nalaza i jedna glavna radnja, ovim redom: (1) nešto fali, a Rezerva to odmah može dati
+    - „Popuni iz Rezerve“; (2) Rezerva ima jače od onoga što jedinice imaju - „Zamijeni jačim“; (3) fali, a u Rezervi nema - „Naruči“, u
+    Nabavku za tu kategoriju; (4) sve je popunjeno, već naručeno ili čeka promjenu sastava - rečenica bez dugmeta. Broj na
+    dugmetu za popunu je broj komada za koje sada ima mjesta: oprema u prevozu i jedinice koje mijenjaju sastav ne ulaze, a
+    puške koje stignu mogu otvoriti mjesto za još.
+    Rezerva kaže koliko odmah može u jedinice i popunjava cijelu vojsku.
+    Ispod je tabela kategorija: ima / treba, fali sa naručenim i stvarnim manjkom, najslabije i najjače naoružanje sa poenima
+    po komadu, koliko ima u Rezervi, ima li tamo jačeg i dugme za sljedeći korak te kategorije. Brojevi manjka su isti kao na
+    Pregledu (REQ-SW-1431) i u Nabavci. Naziv kategorije bira šta prikazuje tabela naoružanja ispod.
+    „Zamijeni jačim“ prvo pokaže šta izlazi, šta ulazi, u koliko jedinica i koliko poena donosi, a mijenja tek na potvrdu.
+    Prijedlog koristi isto pravilo kao server, pa su obećani poeni oni koje jedinice dobiju. Zahtjev može imati
+    kategoriju (`category`), kao i popuna. Jedinica koja u kategoriji ima više od tablice preskače se, pa zamjena ostalih prolazi.
+    Lijeva kolona ima redoslijed „Po sastavu“ i „Najslabije prve“. Drugi prikazuje samo jedinice, od najslabije popunjene, sa
+    nadređenom grupom i brojem komada koji fale; jedinice bez propisane popune su na kraju. Izbor se pamti, a pretraga,
+    Rezerva i prevlačenje naoružanja rade u oba. Poređenje dvije jedinice nije dio ekrana, po odluci vlasnika.
+    Sve ranije radnje nad naoružanjem i jedinicom ostaju; formacija, ljudstvo i elitnost su u istom sklopivom dijelu.
 
 - id: REQ-SW-1418
   name: Prikaz jednog vida vojske na mapi
