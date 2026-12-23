@@ -4163,6 +4163,16 @@ else partija bez mape
   V586 --> P586 : Napravi mapu / Nazad na Središte
 end
 
+== REQ-SW-1418: prikaz jednog vida vojske (#1010) ==
+P586 -> V586 : RV i PVO
+V586 -> V586 : filterNodesByBranch (tip jedinice, ne formacija)
+V586 -> V586 : sakrivene jedinice više nisu izabrane
+V586 --> P586 : scena samo sa izabranim vidom, formacija ostaje ako ima bar jednu takvu jedinicu
+opt naređenje formaciji sa sakrivenim jedinicama
+  P586 -> V586 : Kreni, Napadni, Garnizon...
+  V586 -> V586 : splitToShownRoots, naređenje samo prikazanim dijelovima
+end
+
 
 
 == REQ-SW-587: dosije drzave i grada ==

@@ -70,7 +70,7 @@ test('povratak na mapu prenosi izbor, sloj, vidljivost i pribliznu kameru', () =
   assert.equal(resolveMapReturnPath(new URLSearchParams({ from: '//example.org/simulations/41/map?selection=city-13' }), 41), null);
   assert.equal(next.has('unit'), false);
   assert.deepEqual(readMapContext(next), {
-    selection: { kind: 'city', id: '13' }, mode: 'confederations', areCitiesVisible: true, areUnitsVisible: false,
+    selection: { kind: 'city', id: '13' }, mode: 'confederations', areCitiesVisible: true, areUnitsVisible: false, unitBranch: 'all',
     camera: { cx: 12.6, cy: 19.8, zoomRatio: 3.2 }
   });
   assert.equal(writeMapContext(next, { selection: null }).toString(), '');

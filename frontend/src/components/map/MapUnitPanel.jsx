@@ -1,4 +1,5 @@
 import { resolveUnitTypeLabel } from '../../../../shared/weapons/unitFormationPolicy.js';
+import { describeHiddenUnits } from '../../utils/mapBranchFilterUi';
 import { describeSymbol } from '../../utils/unitSymbolUi';
 import { describeUnitOrder } from '../../utils/mapUnitOrdersUi';
 import { describeResponsibilityZone } from '../../utils/mapResponsibilityZoneUi';
@@ -67,6 +68,7 @@ function MapUnitPanel({ units, zone = null, simulationId = null, onClose, resolv
       ) : null}
       {node.order?.forced ? <p className="form-message warning">Prinudno povlačenje poslije poraza: naređenje se ne može mijenjati dok jedinica ne stigne.</p> : null}
       {airborneOnly ? <p className="muted-text">Avijacija ne ulazi sama u bitke; domet baze je označen plavim krugom.</p> : null}
+      {canCommand && units.hiddenCount ? <p className="form-message warning" role="status">{describeHiddenUnits(units.hiddenCount)}</p> : null}
       {canCommand ? (
         <MapUnitOrderButtons units={units} onStartOrder={onStartOrder} onCancelPending={onCancelPending} />
       ) : commandable.length === 0 && !node.deployment ? <p className="muted-text">Tuđa jedinica: naređenja daje njen vlasnik.</p> : null}

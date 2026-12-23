@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { normalizeMapBranch } from '../utils/mapBranchFilterUi';
 
 const LEGEND_STORAGE_KEY = 'armiskop.mapLegendVisible';
 const DECOR_STORAGE_KEY = 'armiskop.mapDecorVisible';
@@ -21,11 +22,12 @@ function writeFlag(key, value) {
   }
 }
 
-// Prikaz mape (REQ-SW-586, REQ-SW-696): legenda, detalji i granice opstina se pamte; gradovi i nacin prikaza vaze do izlaska.
+// Prikaz mape (REQ-SW-586, REQ-SW-696): legenda, detalji i granice opstina se pamte; gradovi, vid vojske i nacin prikaza vaze do izlaska.
 function useMapViewPreferences(initialView, { defaultLegend = true } = {}) {
   const [mode, setMode] = useState(initialView?.mode ?? 'states');
   const [areCitiesVisible, setCitiesVisible] = useState(initialView?.areCitiesVisible ?? true);
   const [areUnitsVisible, setUnitsVisible] = useState(initialView?.areUnitsVisible ?? true);
+  const [unitBranch, setUnitBranch] = useState(() => normalizeMapBranch(initialView?.unitBranch));
   const [areDetailsVisible, setDetailsVisible] = useState(() => readFlag(DECOR_STORAGE_KEY));
   const [areCityBordersVisible, setCityBordersVisible] = useState(() => readFlag(CITY_BORDERS_STORAGE_KEY, false));
   const [isLegendVisible, setLegendVisible] = useState(() => readFlag(LEGEND_STORAGE_KEY, defaultLegend));
@@ -39,6 +41,8 @@ function useMapViewPreferences(initialView, { defaultLegend = true } = {}) {
     areCitiesVisible,
     areUnitsVisible,
     setUnitsVisible,
+    unitBranch,
+    setUnitBranch,
     areDetailsVisible,
     areCityBordersVisible,
     isLegendVisible,
