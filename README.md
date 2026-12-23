@@ -251,8 +251,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Ucitaj partiju i Srediste (REQ-SW-584, REQ-SW-600): "Ucitaj partiju" je ekran glavnog menija (strelice, Enter
   ucitava, Delete brise uz potvrdu; "Nastavi kao <igrac>" kada ovaj racunar ima zapamceno sjediste), sortiran po
   posljednjem potezu; pocetna partije je "Srediste".
-- **Središte** (REQ-SW-954): naslov je država koju vodiš. „Za ovaj potez“ ima red za svaku odluku, predlog, diplomatsku
-  ponudu, ponudu mira i rat, i svaki red otvara baš tu stavku; ako vodiš više država, uz stavku piše koja je. Ispod je
+- **Središte** (REQ-SW-954): naslov je država koju vodiš. „Za ovaj potez“ (REQ-SW-1401) je jedan spisak u tri grupe:
+  „Ističe sada“ (propada na kraju ovog poteza), „Čeka odluku“ (kasniji rokovi, ponude mira, predlozi, glasanja u UN-u,
+  prazna mjesta u vladi, manjak opreme, kasa koja ide u minus) i „Može bolje“ (novac koji stoji, nezaposlenost, slobodni
+  inženjeri). Svaki red ima jedno dugme koje otvara baš tu stavku; ako vodiš više država, piše i koja je. Depeše imaju isti
+  spisak i isti broj; savjeti „Može bolje“ se ne broje i mogu se sakriti na pet poteza. Ako dio podataka nije stigao, piše
+  koji. Ispod je
   „Od prošlog poteza“ sa „Otvori hroniku“, a desno sažeta karta sa maglom rata i „Otvori mapu“. Učitavanje, greška i
   „Ništa ne čeka“ su različita stanja. GM umjesto zadataka vidi stanje svijeta i top liste. Predlozi se otvaraju u
   bočnom panelu, a „Promijeni igrača“ je u meniju pauze (mrežna igra).

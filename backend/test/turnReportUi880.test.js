@@ -66,7 +66,14 @@ async function open(t, { data = {}, markers = ['4', '4'], ...props } = {}) {
     if (pathname.endsWith('/turn-report')) return api.data.report === 'greska' ? reply('Server ne odgovara.', 500) : reply(api.data.report);
     if (pathname.endsWith('/editions/latest')) return reply(api.data.edition);
     if (pathname.endsWith('/pending-decisions/open')) return reply({ turnNumber: api.data.turn, pending: api.data.pending });
-    if (pathname.endsWith('/command-summary')) return reply({ counts: {}, states: [], wars: [], incomingMail: [] });
+    if (pathname.endsWith('/command-summary')) return reply({
+      counts: {}, states: [], wars: [], incomingMail: [], tasks: {
+        turnNumber: api.data.turn, failedSources: [], items: api.data.pending.map((entry) => ({
+          key: `decision:${entry.id}`, source: 'decision', urgency: 'waiting', title: entry.summary, detail: '', deadlineTurn: entry.expiresTurn,
+          stateId: entry.stateId, stateName: entry.stateName, count: 1, target: { type: 'decision', id: entry.id }
+        }))
+      }
+    });
     if (pathname.endsWith('/wars')) return reply({ wars: [] });
     return reply('Nema mape.', 500);
   };

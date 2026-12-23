@@ -15723,4 +15723,37 @@ WarCommandHead1399 --> ModuleBar1399 : stripFacts (bez duplih gubitaka)
 KsTokens1400 ..> KsControls1400 : prelaz-dugme/kartica/panel/izlaz
 
 
+class TurnTaskPolicy1401 <<shared>> {
+  +sortTasks(items)
+  +mergeSameTasks(items)
+  +countWaitingTasks(items)
+  +isTaskHidden(item, hidden, turn)
+}
+class ArmyShortagePolicy1401 <<shared>> {
+  +resolveArmyShortage(groups, categories, incoming)
+}
+class TurnTaskService1401 <<service>> {
+  +buildTurnTasks(simulationId, context, sources)
+}
+class AnswerTaskSources1401 <<module>>
+class StateTaskSources1401 <<module>>
+class UseTurnTasks1401 <<hook>> {
+  +groups, hiddenCount
+  +hideTasks(items), restoreTasks()
+}
+class TurnTaskTargetsUi1401 <<module>> {
+  +resolveTaskTarget(item, simulationId, returnTo)
+}
+class DispatchDrawer1401 <<React>>
+class EndTurnCheckUi1401 <<module>> {
+  +resolveExpiringTurnItems(groups, simulationId, turnNumber)
+}
+TurnTaskService1401 ..> AnswerTaskSources1401
+TurnTaskService1401 ..> StateTaskSources1401
+TurnTaskService1401 ..> TurnTaskPolicy1401
+StateTaskSources1401 ..> ArmyShortagePolicy1401
+UseTurnTasks1401 ..> TurnTaskPolicy1401
+DispatchDrawer1401 ..> UseTurnTasks1401
+EndTurnCheckUi1401 ..> UseTurnTasks1401 : grupa „Ističe sada“
+DispatchDrawer1401 ..> TurnTaskTargetsUi1401
 @enduml

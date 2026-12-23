@@ -6,6 +6,7 @@ import { getOpenPendingDecisionsForSimulation } from '../government/pendingDecis
 import { countNegotiationsAwaitingPlayer } from '../peace/peaceNegotiationReadService.js';
 import { listParentConfederationSpendNotices } from './parentConfederationSpend.js';
 import { listIncomingMail } from './incomingMailService.js';
+import { buildTurnTasks } from '../turnTasks/turnTaskService.js';
 
 // Panel "Moja drzava" na Stabu (REQ-SW-584): sta ceka igraca na pocetku poteza.
 // Budzet, teritorija i snaga se citaju iz zapisa partije; ovdje su samo otvorene stavke.
@@ -52,11 +53,11 @@ async function countIncomingOffers(simulationId, stateIds) {
 }
 
 // Predlog ceka igraca kada je medju potrebnima, a jos nije pristao.
-async function countProposalsAwaiting(simulationId, playerId) {
+async function listProposalsAwaiting(simulationId, playerId) {
   const proposals = await listRecentProposals(simulationId);
   return proposals.filter((proposal) => proposal.status === 'pending'
     && proposal.requiredPlayerIds.includes(playerId)
-    && !proposal.approvedPlayerIds.includes(playerId)).length;
+    && !proposal.approvedPlayerIds.includes(playerId));
 }
 
 async function listOpenProcurementNegotiations(simulationId, stateIds) {
@@ -92,6 +93,7 @@ function emptyCommandSummary(playerId = null) {
     wars: [],
     parentConfederations: [],
     incomingMail: [],
+    tasks: { turnNumber: null, items: [], failedSources: [] },
     procurementNegotiations: [],
     confederationTakeover: { available: false, used: false, confederationStateId: null, members: [] },
     dissolutionChoice: { available: false, confederationName: null, currentStateIds: [], options: [], expiresTurn: null },
@@ -105,10 +107,10 @@ async function getCommandSummary(simulationId, playerId) {
   }
   const states = await listOwnedStates(simulationId, playerId);
   const stateIds = states.map((state) => state.id);
-  const [wars, incomingOffers, proposalsAwaiting, decisions, peaceOffers, confederationTakeover, parentConfederations, incomingMail, dissolutionChoice, procurementNegotiations] = await Promise.all([
+  const [wars, incomingOffers, proposals, decisions, peaceOffers, confederationTakeover, parentConfederations, incomingMail, dissolutionChoice, procurementNegotiations] = await Promise.all([
     listActiveWars(simulationId, stateIds),
     countIncomingOffers(simulationId, stateIds),
-    countProposalsAwaiting(simulationId, playerId),
+    listProposalsAwaiting(simulationId, Number(playerId)),
     getOpenPendingDecisionsForSimulation(simulationId, { player: { id: playerId } }),
     countNegotiationsAwaitingPlayer(simulationId, playerId),
     resolveTakeoverStatus(simulationId, playerId),
@@ -120,6 +122,7 @@ async function getCommandSummary(simulationId, playerId) {
   return {
     playerId: Number(playerId),
     stateIds,
+    tasks: await buildTurnTasks(simulationId, { playerId: Number(playerId), states, decisions: decisions.pending, incomingMail, proposals }),
     wars,
     parentConfederations,
     incomingMail,
@@ -128,7 +131,7 @@ async function getCommandSummary(simulationId, playerId) {
     dissolutionChoice,
     counts: {
       incomingOffers,
-      proposalsAwaiting,
+      proposalsAwaiting: proposals.length,
       pendingDecisions: decisions.pending.length,
       peaceOffers,
       procurementNegotiations: procurementNegotiations.length

@@ -4584,4 +4584,9 @@ component "Traka činjenica rata\n(WarCommandHead, ks-war-facts-bar)" as WarFact
 component "Tokeni i pravila prelaza\n(ks-tokens, ks-controls)" as Transitions902
 
 
+' REQ-SW-1401: jedan spisak za ovaj potez (#879)
+component "Spisak „Za ovaj potez“\n(izvori, hitnost, redoslijed)" as TurnTasks879
+component "Središte, Depeše, izvještaj,\nprovjera prije kraja poteza" as TurnTaskViews879
+TurnTaskViews879 --> TurnTasks879 : GET multiplayer/command-summary (tasks)
+TurnTasks879 --> DB : odluke, ponude, vlada, vojske, kase, gradovi
 @enduml

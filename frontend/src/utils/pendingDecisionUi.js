@@ -1,12 +1,7 @@
 import { RIGHTS_ANSWER_KIND, describeRightsAnswer } from '../../../shared/confederation/index.js';
 import { OFFER_ANSWER_KIND, describeOfferAnswer } from '../../../shared/diplomacy/index.js';
+import { isReadOnlyDecision } from '../../../shared/government/informationDecisions.js';
 import { MINISTER_RETIRED_KIND, describeMinisterRetirement } from '../../../shared/government/ministerRetirementPolicy.js';
-
-const READ_ONLY_KINDS = new Set([RIGHTS_ANSWER_KIND, OFFER_ANSWER_KIND, MINISTER_RETIRED_KIND]);
-
-function isReadOnlyDecision(kind) {
-  return READ_ONLY_KINDS.has(kind);
-}
 
 const KIND_CONSEQUENCE = Object.freeze({
   exile_unit_formation: 'Odobrenje formira jedinicu u vojsci vlade u egzilu (naoružanje iz njene Rezerve).',

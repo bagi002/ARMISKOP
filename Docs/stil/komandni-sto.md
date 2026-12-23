@@ -123,7 +123,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 
 | Ekran | Raspored |
 | --- | --- |
-| Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno odluke po roku; ispod mape glavna vijest i kraći naslovi sa ulazom u izdanje Hronike |
+| Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno spisak „Za ovaj potez“ u grupama „Ističe sada“, „Čeka odluku“ i „Može bolje“ (REQ-SW-1401), po jedno dugme u redu; ispod mape glavna vijest i kraći naslovi sa ulazom u izdanje Hronike |
 | Država → Pregled | mapa države i prečice do gradova i stanovništva, ispod trendovi, desno odluke s karticama za obračun te ratove i odnose |
 | Država → Narod | četiri pokazatelja sa trendom i znakom rizika iznad ploča; lijevo zaposlenost, 2×2 činjenice, nacionalnosti i sortabilna tabela gradova; desno rizik odliva, izbor grada sa brojem univerziteta i pročišćeni izvještaj obrazovanja sa dijagnostikom i istorijom |
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |

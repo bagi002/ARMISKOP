@@ -6,9 +6,13 @@ import { TURN_ADVANCED_EVENT } from '../utils/chronicleUi';
 import { OPEN_ITEMS_CHANGED_EVENT } from '../utils/dispatchUi';
 import { readCommandSummary } from '../utils/headquartersUi';
 import { readSeat } from '../utils/multiplayerSeat';
+import { SIMULATION_CHANGED_EVENT } from '../utils/simulationChangeEvents';
 
-// Sazetak je obavezan. Spiskovi odluka i ratova daju naslov, drzavu i rok (REQ-SW-954); bez njih ostaju brojevi.
-async function loadTasks(simulationId) {
+const REFRESH_EVENTS = [TURN_ADVANCED_EVENT, OPEN_ITEMS_CHANGED_EVENT, SIMULATION_CHANGED_EVENT];
+
+// Sazetak sa spiskom stavki je obavezan. Spiskovi odluka i ratova dodaju posljedicu i drzave (REQ-SW-1401).
+async function loadTasks(simulationId, withLists) {
+  if (!withLists) return fetchCommandSummary(simulationId);
   const [summary, decisions, wars] = await Promise.all([
     fetchCommandSummary(simulationId),
     fetchOpenPendingDecisions(simulationId).then((record) => record.pending).catch(() => null),
@@ -18,8 +22,9 @@ async function loadTasks(simulationId) {
 }
 
 // Zadaci igraca na Sredistu (REQ-SW-584, REQ-SW-954).
-// Osvjezava se posle poteza i posle odgovora na depesu (da broj odluka ne ostane lazan).
-function useHeadquarters(simulationId, { withSummary }) {
+// Osvjezava se posle poteza, odgovora na depesu i svake uspjesne radnje igraca, pa rijesena stavka nestaje bez ucitavanja
+// stranice. refreshKey: promjena koju javlja stanje partije (npr. nov predlog drugog igraca).
+function useHeadquarters(simulationId, { withSummary, withLists = true, refreshKey = '' }) {
   const [result, setResult] = useState(null);
   const [version, setVersion] = useState(0);
   const seat = withSummary && simulationId ? readSeat(simulationId) : null;
@@ -30,7 +35,7 @@ function useHeadquarters(simulationId, { withSummary }) {
   useEffect(() => {
     if (!scope) return undefined;
     let active = true;
-    loadTasks(simulationId)
+    loadTasks(simulationId, withLists)
       .then((summary) => {
         if (active) setResult({ scope, version, summary, error: '' });
       })
@@ -45,19 +50,15 @@ function useHeadquarters(simulationId, { withSummary }) {
         }));
       });
     return () => { active = false; };
-  }, [scope, simulationId, version]);
+  }, [refreshKey, scope, simulationId, version, withLists]);
 
   useEffect(() => {
     if (!scope) return undefined;
     const onRefresh = (event) => {
       if (Number(event.detail?.simulationId) === Number(simulationId)) reloadSummary();
     };
-    globalThis.addEventListener(TURN_ADVANCED_EVENT, onRefresh);
-    globalThis.addEventListener(OPEN_ITEMS_CHANGED_EVENT, onRefresh);
-    return () => {
-      globalThis.removeEventListener(TURN_ADVANCED_EVENT, onRefresh);
-      globalThis.removeEventListener(OPEN_ITEMS_CHANGED_EVENT, onRefresh);
-    };
+    REFRESH_EVENTS.forEach((name) => globalThis.addEventListener(name, onRefresh));
+    return () => REFRESH_EVENTS.forEach((name) => globalThis.removeEventListener(name, onRefresh));
   }, [reloadSummary, scope, simulationId]);
 
   return { ...readCommandSummary(result, scope, version), reloadSummary };

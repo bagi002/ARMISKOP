@@ -147,6 +147,8 @@ test('AI premijer nudi mir drzavi igraca kao pregovor; nova ponuda ceka pauzu', 
   assert.equal(await offerToPlayer(game.id, world, { ...action, targetId: game.ids.Gama }, 0), null, 'drzava bez igraca dobija odluku kao do sada');
   const summary = await call('GET', `/${game.id}/multiplayer/command-summary`, { playerId: game.ana.id });
   assert.equal(summary.json.data.counts.peaceOffers, 1);
+  const peace = summary.json.data.tasks.items.filter((item) => item.source === 'peace');
+  assert.deepEqual(peace.map((item) => [item.urgency, item.target]), [['waiting', { type: 'peace', id: game.warId }]]);
 });
 
 test('ratni hub: lista ratova zna otvorene pregovore i ko ceka odgovor; bitke nose posljednju rundu', async () => {

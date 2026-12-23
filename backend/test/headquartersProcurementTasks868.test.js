@@ -1,51 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildHeadquartersDecisions } from '../../frontend/src/utils/headquartersDecisionUi.js';
-import { buildTaskGroups, countAwaiting } from '../../frontend/src/utils/headquartersTasksUi.js';
+import { buildTaskRegisters, countAwaiting } from '../../frontend/src/utils/headquartersTasksUi.js';
 import { emptyCommandSummary } from '../src/services/multiplayer/commandSummaryService.js';
+import { JUG, build, task } from './turnTaskFixtures.js';
 
-const NEGOTIATIONS = [
-  { id: 31, stateId: 5, stateName: 'FNR Jugoslavija', companyName: 'Zastava', productName: 'M163 VADS', quantity: 25, origin: 'gm', expiresTurn: 27 },
-  { id: 32, stateId: 5, stateName: 'FNR Jugoslavija', companyName: 'FAP', productName: 'BOV', quantity: 10, origin: 'proactive', expiresTurn: 29 }
-];
+const offer = (id, urgency, title, deadlineTurn) => task(`negotiation:${id}`, 'negotiation', urgency, title, JUG, { type: 'negotiation', id }, { deadlineTurn, detail: '462.656 EUR · Zastava' });
+const SUMMARY = {
+  counts: { procurementNegotiations: 2 },
+  tasks: { turnNumber: 27, items: [offer(31, 'now', 'Ponuda: M163 VADS, 25 kom', 27), offer(32, 'waiting', 'Ponuda: BOV, 10 kom', 29)], failedSources: [] }
+};
 
 test('emptyCommandSummary uključuje prazne pregovore o nabavci (#868)', () => {
   const empty = emptyCommandSummary(null);
-  assert.deepEqual(empty.procurementNegotiations, []);
+  assert.deepEqual([empty.procurementNegotiations, empty.tasks.items], [[], []]);
   assert.equal(empty.counts.procurementNegotiations, 0);
 });
 
 test('otvorena ponuda u Nabavci ulazi u „Za ovaj potez“, sa rokom i vezom (#868)', () => {
-  const summary = { counts: { procurementNegotiations: 2 }, procurementNegotiations: NEGOTIATIONS };
-  const groups = buildTaskGroups({ summary, ownedIds: [5], playerId: 1, simulationId: 7 });
-  assert.equal(groups.length, 1);
-  assert.equal(groups[0].key, 'procurement');
-  assert.equal(groups[0].count, 2);
-  assert.equal(countAwaiting(groups), 2);
-  assert.equal(groups[0].items[0].deadline, 27);
-  assert.equal(groups[0].items[0].meta, 'rok: potez 27');
-  assert.equal(groups[0].items[0].to, '/simulations/7/market?state=5&tab=negotiations&negotiation=31');
-  assert.match(groups[0].items[0].title, /M163 VADS.*25 kom.*Zastava/);
+  const [now, waiting] = build(SUMMARY);
+  assert.equal(countAwaiting([now, waiting]), 2);
+  const [row] = now.items;
+  assert.deepEqual([row.title, row.label, row.deadline, row.urgent, row.info], ['Ponuda: M163 VADS, 25 kom', 'Otvori ponudu', 27, true, false]);
+  assert.equal(row.to, '/simulations/7/market?state=5&tab=negotiations&negotiation=31');
+  assert.deepEqual([waiting.items[0].deadline, waiting.items[0].urgent], [29, false]);
 });
 
-test('ponuda koja ističe u tekućem potezu je označena kao hitna na Središtu (#868)', () => {
-  const summary = { counts: { procurementNegotiations: 2 }, procurementNegotiations: NEGOTIATIONS };
-  const groups = buildTaskGroups({ summary, ownedIds: [5], playerId: 1, simulationId: 7 });
-  const rows = buildHeadquartersDecisions(groups, 27, { simulationId: 7, search: '' });
-  assert.equal(rows[0].key, 'procurement-31');
-  assert.equal(rows[0].urgent, true);
-  assert.equal(rows[0].info, false);
-  assert.equal(rows[0].symbol, 'industrija');
-  assert.equal(rows[0].label, 'Otvori pregovor');
-  assert.match(rows[0].to, /\/simulations\/7\/market\?state=5&tab=negotiations&negotiation=31/);
-});
-
-test('bez spiska pregovora ostaje broj i veza ka kartici Pregovori (#868)', () => {
-  const summary = { counts: { procurementNegotiations: 1 } };
-  const groups = buildTaskGroups({ summary, ownedIds: [5], playerId: 1, simulationId: 7 });
-  assert.equal(groups.length, 1);
-  assert.equal(groups[0].key, 'procurement');
-  assert.equal(groups[0].count, 1);
-  assert.equal(groups[0].to, '/simulations/7/market?tab=negotiations');
-  assert.equal(countAwaiting(groups), 1);
+test('uz spisak ostaje i veza ka kartici Pregovori sa brojem ponuda (#868)', () => {
+  assert.deepEqual(buildTaskRegisters(SUMMARY, 7).map((entry) => [entry.label, entry.count, entry.to]), [['Ponude u Nabavci', 2, '/simulations/7/market?tab=negotiations']]);
 });
