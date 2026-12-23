@@ -15435,6 +15435,56 @@ ArmyFormationsView863 ..> FieldUnitsNotice1022
 FieldUnitsNotice1022 ..> armyFieldUnitsUi1022 : fieldReturn
 armyWarStateRepository1022 ..> armyFieldUnitsUi1022 : isAtWar
 
+' REQ-SW-1434: pomjeranje granice između formacija (#1021)
+class borderShift1021 <<shared>> {
+  +listBorderEdges(grid, ownerByCell), findBorderAt(edges, point, reach)
+  +createBorderDrag({grid, ownerByCell, pair, from, minCells}) : (to) => {ownerByCell, limitedId}
+}
+class borderDeployment1021 <<shared>> {
+  +planBorderPosts({grid, formations, cities, occupants, regionOf, isPeace}) : {posts, stranded}
+}
+class formationArea1021 <<shared>> {
+  +parseArea(text) : linija ili {cells}
+  +normalizeAreaPoints(value), normalizeAreaCells(value), toCellArea(cells), listAreaCells(area)
+}
+class useFormationBorders1021 <<hook>> {
+  +isActive, isDragging, territory, plan, heldShare, grip, pendingOutlines
+  +tool {isPassive, onHover, onDown, onMove, onUp}
+  +undo(), cancel(), apply()
+}
+class armyBorderUi1021 <<util>> {
+  +buildBorderBase(...), resolveMinCells(territory, ownerByCell)
+  +listAreaChanges(...), resolveHeldShare(...)
+}
+class armyBorderPlanUi1021 <<util>> {
+  +planBorders(...) : moves, changes, fixed, stranded
+  +planAreaReturn(...) : Rasporedi ponovo
+}
+class armyPostsUi1021 <<util>> {
+  +describePosts(...) : grupe, putevi i naređenja
+}
+class borderOverlay1021 <<renderer>> {
+  +createBorderOverlay({areas, grip, isDragging, note})
+}
+class BorderTask1021 <<React>> {
+  +km² prije i poslije, ko kreće, Poništi i Potvrdi granice
+}
+class simulationArmyBorderRepository1021 <<repository>> {
+  +moveSimulationArmyBorders(simulationId, armyId, {areas, orders})
+}
+ArmyFormationsView863 ..> useFormationBorders1021
+useFormationBorders1021 ..> borderShift1021
+useFormationBorders1021 ..> armyBorderUi1021
+useFormationBorders1021 ..> armyBorderPlanUi1021
+armyBorderPlanUi1021 ..> borderDeployment1021
+armyBorderPlanUi1021 ..> armyPostsUi1021
+armyAreaUi963 ..> armyPostsUi1021
+armyAreaUi963 ..> formationArea1021
+borderDeployment1021 ..> peaceCityPosts1022
+borderOverlay1021 ..> useFormationBorders1021 : grip
+BorderTask1021 ..> useFormationBorders1021
+simulationArmyBorderRepository1021 ..> formationArea1021
+
 ' REQ-SW-1417: jedna ploča posla i tri vrste izbora (#1019)
 class FormationHead1019 <<React>> {
   +prikaz kao velike kartice, naslov i vid vojske
@@ -15452,7 +15502,7 @@ class useFormationTask1019 <<hook>> {
 }
 class armyTaskUi1019 <<util>> {
   +resolveHome({isMap, wantsReorganization})
-  +resolveTask({home, step, hasSelection, isAreaActive, hasArea})
+  +resolveTask({home, step, hasSelection, isAreaActive, hasArea, isBorderActive})
   +listMainActions(...) : Premjesti, Zadaj prostor, Nova formacija
   +listTaskMembers(rows, roots), describeBestMode(modes)
 }

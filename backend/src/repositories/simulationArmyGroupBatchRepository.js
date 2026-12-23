@@ -163,4 +163,4 @@ async function runSimulationArmyGroupsAction(simulationId, armyId, { action, gro
   });
 }
 
-export { moveSimulationArmyGroups, runSimulationArmyGroupsAction };
+export { moveSimulationArmyGroups, runBatch, runSimulationArmyGroupsAction };

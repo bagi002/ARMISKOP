@@ -7933,6 +7933,42 @@ else rat
   Planner1022 --> Player1022 : grad ili sredina dijela
 end
 
+newpage Pomjeranje granice između formacija (#1021, REQ-SW-1434)
+actor "Igrač" as Player1021
+participant "Karta vojske" as Map1021
+participant "useFormationBorders" as Borders1021
+participant "borderShift / borderDeployment (shared)" as Rules1021
+participant "BorderTask" as Task1021
+participant "POST …/groups/batch" as Batch1021
+database "SQLite" as Db1021
+Player1021 -> Map1021 : miš uz granicu
+Map1021 --> Player1021 : istaknuta granica i ručka
+alt klik bez pomjeranja
+  Map1021 --> Player1021 : izabrana formacija
+else prevlačenje
+  loop svaki pokret miša
+    Map1021 -> Borders1021 : nova tačka
+    Borders1021 -> Rules1021 : savijena granica, najmanji prostor
+    Rules1021 --> Borders1021 : nova podjela, ko kreće i kuda
+    Borders1021 --> Map1021 : boje i strelice
+    Borders1021 --> Task1021 : km² prije i poslije, kretanja, razlozi
+  end
+  opt predomislio se
+    Player1021 -> Task1021 : Poništi ili Esc
+    Task1021 --> Map1021 : granica gdje je bila
+  end
+  Player1021 -> Task1021 : Potvrdi granice
+  Task1021 -> Batch1021 : borders { areas, orders }
+  Batch1021 -> Batch1021 : teritorija, preklapanje, bitka, put
+  alt sve je ispravno
+    Batch1021 -> Db1021 : prostori i naređenja u jednoj transakciji
+    Db1021 --> Map1021 : stvarne boje i isprekidan obris cilja
+  else jedno ne prolazi
+    Batch1021 -> Db1021 : ROLLBACK
+    Batch1021 --> Task1021 : koja jedinica ili formacija i zašto; prijedlog ostaje
+  end
+end
+
 newpage Stil generala (#916, REQ-SW-1373)
 actor "Igrač" as PlayerG916
 participant "ArmyGeneralView" as General916

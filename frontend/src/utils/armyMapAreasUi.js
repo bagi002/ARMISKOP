@@ -7,7 +7,7 @@ function buildMapAreas({ territory, highlighted, nameById, plan = null, isCompac
   const chosen = new Set([...territory.areaByUnit].filter(([unitId]) => highlighted.has(unitId)).map(([, areaId]) => areaId));
   const areas = territory.areas.map((area) => ({
     ...area, name: nameById.get(area.id) ?? '', label: plannedIds.has(area.id) ? null : area.label,
-    isSelected: !plan && (area.isFocused || highlighted.has(area.id) || chosen.has(area.id))
+    isSelected: plan?.changedIds ? plan.changedIds.includes(area.id) : !plan && (area.isFocused || highlighted.has(area.id) || chosen.has(area.id))
   }));
   return [...(isCompact ? areas.filter((area) => area.isSelected) : areas), ...planned];
 }
@@ -37,4 +37,13 @@ function sizeOfArea(territory, id, cellKm2) {
   return area ? area.cells.length * Number(cellKm2) : null;
 }
 
-export { buildMapAreas, hideStateLabels, pickShownUnits, resolveAreaAt, sizeOfArea };
+// Poruka uz ručku na granici: šta se može, koliko ko dobija ili zašto ne može dalje.
+function describeGrip(borders) {
+  if (!borders?.grip) return '';
+  if (!borders.isDragging) return 'Prevuci granicu';
+  if (borders.limitedName) return `${borders.limitedName} mora zadržati prostor`;
+  const gain = [...(borders.plan?.changes ?? [])].sort((left, right) => (right.after - right.before) - (left.after - left.before))[0];
+  return gain && gain.after > gain.before ? `${gain.name} +${Math.round(gain.after - gain.before).toLocaleString('sr-RS')} km²` : '';
+}
+
+export { buildMapAreas, describeGrip, hideStateLabels, pickShownUnits, resolveAreaAt, sizeOfArea };

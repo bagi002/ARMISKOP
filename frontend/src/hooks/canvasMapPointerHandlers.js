@@ -45,7 +45,7 @@ function createCanvasMapPointerHandlers(ctx) {
         event.currentTarget.setPointerCapture?.(event.pointerId);
         return;
       }
-      if (event.shiftKey && onBoxSelect && !tool) {
+      if (event.shiftKey && onBoxSelect && (!tool || tool.isPassive)) {
         const point = localPoint(event);
         refs.boxRef.current = { x0: point.x, y0: point.y };
         setBox({ x0: point.x, y0: point.y, x1: point.x, y1: point.y });
@@ -62,7 +62,9 @@ function createCanvasMapPointerHandlers(ctx) {
           tool.onMove?.(world);
           return;
         }
-        if (world) tool.onHover?.(world);
+        const isBusy = tool.isPassive && Boolean(refs.panRef.current || refs.boxRef.current);
+        const isTaken = world && !isBusy ? tool.onHover?.(world) : false;
+        if (tool.isPassive && isTaken) return updateHover(null, null);
       }
       if (refs.boxRef.current) {
         const point = localPoint(event);
@@ -79,7 +81,7 @@ function createCanvasMapPointerHandlers(ctx) {
         applyCamera(panCamera(pan.origin, dx, dy));
         return;
       }
-      if (tool) return;
+      if (tool && !tool.isPassive) return;
       const point = localPoint(event);
       updateHover(pickAt(point), point);
     },
@@ -87,7 +89,9 @@ function createCanvasMapPointerHandlers(ctx) {
       if (refs.toolActiveRef.current) {
         refs.toolActiveRef.current = false;
         const world = toWorld(localPoint(event));
-        if (world) tool?.onUp?.(world);
+        // Pasivan alat koji nije ništa pomjerio prepušta klik karti.
+        const isDone = world && tool?.onUp?.(world);
+        if (tool?.isPassive && isDone === false) onSelect?.(pickAt(localPoint(event)), { additive: false, world });
         return;
       }
       if (refs.boxRef.current) {

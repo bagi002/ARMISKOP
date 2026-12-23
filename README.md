@@ -212,6 +212,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Mir i gradovi** (REQ-SW-1433): dok država nije u ratu, prijedlog rasporeda svakom bataljonu daje grad, a kada ih u prostoru
   nema dovoljno, više bataljona dijeli isti. Bataljon možeš i dalje ručno poslati na teren; Raspored to samo napomene i nudi
   „Pošalji u gradove“.
+- **Pomjeranje granice** (REQ-SW-1434): na Karti mišem uhvati granicu između dvije brigade, divizije ili armije i pomjeri je.
+  Susjed gubi koliko druga dobije, a karta i ploča odmah pokazuju koji bi bataljoni krenuli i kuda. „Potvrdi granice“ šalje sva
+  naređenja odjednom, a „Poništi“ ili Esc vraća granicu. Boja se mijenja kako bataljoni stižu; dotle je cilj isprekidan.
 - **Kartice vojske** (REQ-SW-1371 do REQ-SW-1374): Naoružanje cijele vojske ima udjele po kategoriji i izbor „Za obnovu“. Nabavke
   pokazuju ugovore i šta stiže i dospijeva u narednim potezima. General se uključuje jednim od tri stila (Štedljivo,
   Uravnoteženo, Borbeno), uz pregled izmjena prije primjene; svaka opcija se i dalje podešava zasebno.

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { applyBattleProgress } from '../utils/mapEngine';
 import { AREA_LEVELS, applyLayoutToNodes, buildTerritoryBase, describeTerritory, resolveFocusDomain } from '../utils/armyTerritoryUi';
+import { cellsByOwner } from '../utils/armyBorderPlanUi';
 import { buildOwnerGeometry } from '../utils/mapRenderGeometry';
 
 const LEVEL_KEY = 'armiskop.armyMap.areaLevel';
@@ -12,9 +13,9 @@ function readLevel() {
 const toPath = (path) => (path && typeof Path2D !== 'undefined' ? new Path2D(path) : null);
 
 // Linije svih prostora jednog prikaza grade se zajedno, pa susjedi dijele istu granicu, a natpis stoji u najširem dijelu.
-function drawTerritory({ map, grid, territory }) {
+function drawTerritory({ grid, territory }) {
   const { ownerByCell, focus, areas } = territory;
-  const cells = map.landCells.map(Number);
+  const cells = [...ownerByCell.keys()];
   const { paths, labels } = buildOwnerGeometry(grid, cells, cells.map((cell) => ownerByCell.get(cell) ?? null), { smoothing: 1 });
   const inFocus = new Set(focus?.cells ?? []);
   const outline = focus ? buildOwnerGeometry(grid, cells, cells.map((cell) => (inFocus.has(cell) ? focus.id : null)), { smoothing: 1 }) : null;
@@ -39,7 +40,7 @@ function useArmyTerritory({ record, nodes, visibleIds, focusId, positions, isAct
     setLastFocus(focusId);
     setDomain(resolveFocusDomain(base, focusId) ?? domain);
   }
-  const draw = (source, focus) => drawTerritory({ map, grid: source.grid, territory: describeTerritory(source, { level, domain, focusId: focus }) });
+  const draw = (source, focus) => drawTerritory({ grid: source.grid, territory: describeTerritory(source, { level, domain, focusId: focus }) });
   const territory = useMemo(() => (base ? draw(base, focusId) : null), [base, level, domain, focusId]); // eslint-disable-line react-hooks/exhaustive-deps
   const chooseLevel = (key) => {
     setLevel(key);
@@ -49,7 +50,16 @@ function useArmyTerritory({ record, nodes, visibleIds, focusId, positions, isAct
     const planned = base && buildTerritoryBase({ map, holderKeys, nodes: applyLayoutToNodes(nodes, layout, positions, map), states, visibleIds });
     return planned ? { ...draw({ ...planned, colorById: base.colorById }, null) } : null;
   };
-  return { territory, setLevel: chooseLevel, setDomain, drawPreview };
+  // Iste formacije sa drugim granicama (REQ-SW-1434): ownerByCell je podjela koju igrač upravo pravi.
+  const drawOwners = (ownerByCell) => {
+    const cells = cellsByOwner(ownerByCell);
+    const areas = territory.areas.map((area) => ({ ...area, cells: cells.get(area.id) ?? [] }));
+    const focus = territory.focus && { ...territory.focus, cells: areas.filter((area) => area.isFocused).flatMap((area) => area.cells) };
+    return drawTerritory({ grid: base.grid, territory: { ...territory, areas, focus, ownerByCell } });
+  };
+  // Ko bi šta držao kada bi jedinice bile na drugim mjestima, u sadašnjem prikazu.
+  const predictOwners = (movedNodes) => describeTerritory(buildTerritoryBase({ map, holderKeys, nodes: movedNodes, states, visibleIds }), { level, domain, focusId }).ownerByCell;
+  return { territory, setLevel: chooseLevel, setDomain, drawPreview, drawOwners, predictOwners };
 }
 
 export default useArmyTerritory;
