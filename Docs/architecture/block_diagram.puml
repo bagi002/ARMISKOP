@@ -4618,4 +4618,11 @@ component "Manjak opreme po vojsci\n(armyShortageService)" as ArmyShortage888
 DefenseOverview888 --> ArmyShortage888 : GET states/:id/army-shortages
 ArmyShortage888 --> DB : jedinice, Rezerva i otvoreni ugovori
 note right of ArmyShortage888 : isti račun koristi i spisak „Za ovaj potez“
+
+' REQ-SW-1412: Ulazni ekran UN-a (#895)
+component "Ulaz u UN\n(glasanja, moje obaveze, stanje)" as UnEntry895
+component "Posljedica rezolucije po članici\n(unResolutionImpact)" as UnImpact895
+UnEntry895 --> UnImpact895 : memberImpacts u stanju UN-a
+UnImpact895 --> DB : važeće rezolucije, pravila i mjere članica
+note right of UnImpact895 : isti račun kojim se UN pravila sprovode
 @enduml

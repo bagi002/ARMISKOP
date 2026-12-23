@@ -78,7 +78,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   cip vlasnika u boji igraca ("Ti" za tvoje drzave); u SP/MP nema cipa "AI" (REQ-SW-604), a u GM-u AI drzave i dalje nose cip "AI"
 - Ratovi i bitke (REQ-SW-1303) odvajaju aktivne predmete, pregovore i arhivu, s povratkom na mapu ili vojsku.
 - Statistika (REQ-SW-1307) povezuje pokazatelj, period, izabrane države i iste podatke u grafikonu i tabeli.
-- UN (REQ-SW-1306) otvara glasanja i dosije odabrane rezolucije. Aktivne i završene rezolucije su odvojene.
+- UN (REQ-SW-1412) se otvara na Pregledu: glasanja sa posljedicom za tvoju državu, pravila koja važe za nju i eventualni
+  prekršaji. Glasa se na kartici. Kad se ništa ne glasa, tu su novi predlog i posljednje odluke; nečlanica podnosi zahtjev za prijem.
+  Dosije, važeće i završene rezolucije ostaju na kartici Rezolucije (REQ-SW-1306).
 - Registri Svijeta (REQ-SW-1305) čuvaju izbor, filtre i povratak iz detalja države, grada, univerziteta ili inženjera.
 - Nabavka (REQ-SW-1304) povezuje kasu kupca, dostupnost, cijenu i rok ponude. Povratak iz ugovora vodi na prethodni filter.
 - Ratna soba (REQ-SW-590, REQ-SW-629): kartice ratova sa stranama u bojama drzava, dosije rata i takticki pregled
@@ -271,7 +273,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Pregled "Moje drzave" (REQ-SW-622): komandni pult poteza - jedna lista "Odluke i upozorenja" (hitno prvo, svaka
   stavka sa jednom akcijom), "Novac ovog obracuna" (budzet + stize - placa se = poslije, trake po kategoriji), pet
   pokazatelja sa trendom i linijom posljednjih poteza, mini mapa moje teritorije i ratovi i odnosi.
-- UN ima lijevu navigaciju i prečice iz Pregleda do glasanja, prijedloga, arhive, nadzora i trezora.
+- UN ima kartice u traci modula i prečice iz Pregleda do glasanja, prijedloga, arhive, nadzora i trezora.
   Adresa čuva izabranu oblast, potkarticu i filtere arhive.
 - Registri država i gradova pamte pretragu, filtere i sortiranje u adresi. Link iz dosijea vraća na prethodni spisak,
   a iz grada otvorenog preko sekcije **Narod** vraća na izabrani grad za univerzitet.

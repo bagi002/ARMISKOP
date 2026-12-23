@@ -72,8 +72,8 @@ async function open(t, path, { player = 1, mode = 'multiplayer', resolutions = p
   return { view, writes };
 }
 
-test('UN prvo prikazuje neprijavljeni glas i čuva dosije sa predatim glasom', async (t) => {
-  const { view, writes } = await open(t, `${root}/un`);
+test('Rezolucije prvo prikazuju neprijavljeni glas i čuvaju dosije sa predatim glasom', async (t) => {
+  const { view, writes } = await open(t, `${root}/un?tab=resolutions`);
   const { container } = view;
   assert.match(container.querySelector('.ks-un-dossier').textContent, /#43 · Čeka odgovor/);
   assertSameNode(container.querySelector('[data-resolution="45"]'), null);
@@ -93,7 +93,7 @@ test('zatvaranje glasanjem otvara rezultat iste rezolucije i uklanja komande', a
 });
 
 test('posmatrač vidi rezultat bez glasa, arhiva i važeće odluke su odvojene', async (t) => {
-  const { view } = await open(t, `${root}/un`, { player: 3 });
+  const { view } = await open(t, `${root}/un?tab=resolutions`, { player: 3 });
   const { container } = view;
   assert.match(container.querySelector('.ks-un-dossier').textContent, /Posmatraš glasanje/);
   assertSameNode(container.querySelector('.un-ballot'), null);
@@ -167,18 +167,35 @@ test('prazan UN zadržava pristup Trezoru i Nadzoru', async (t) => {
   assert.match(container.textContent, /Sprovođenje rezolucija/);
 });
 
-test('stara adresa Pregleda ima odvojene ploče i vodi na tačno glasanje', async (t) => {
-  const { view } = await open(t, `${root}/un?tab=overview`, { shell: true });
+test('Pregled je ulazni ekran: glasa se na kartici, a dosije vodi na tačno glasanje (Issue #895)', async (t) => {
+  const taxed = proposals.map((entry) => (entry.id === 43 ? { ...entry, memberImpacts: [{
+    stateId: 1, tax: { from: 2, to: 3, amountFrom: 200, amountTo: 300 }, fine: null, purchaseBan: null,
+    blockedCategories: [], unblockedCategories: [], newLimits: [], endedLimits: [] }] } : entry));
+  const { view, writes } = await open(t, `${root}/un`, { shell: true, resolutions: taxed });
   const { container } = view;
-  const attention = container.querySelector('.ks-un-attention-scroll');
+  const cards = container.querySelectorAll('.ks-un-vote');
+  assert.equal(cards.length, 2);
+  assert.match(cards[0].textContent, /#43 · Čeka odgovor.*Čeka tvoj glas.*UN taksa raste sa 2% na 3%: 200 EUR → 300 EUR po potezu/);
+  assert.match(cards[1].textContent, /#44 · Već glasano.*Tvoj glas: ZA.*Ne mijenja ništa za našu državu/);
   const summary = container.querySelector('.ks-un-overview-summary');
-  assert.match(attention.textContent, /Čeka odgovor/);
   assert.match(summary.textContent, /Trezor.*Članice.*Najnovije/);
-  assert.equal(attention.getAttribute('tabindex'), '0');
   assert.equal(summary.getAttribute('tabindex'), '0');
-  await click(attention.querySelector('button'));
+  await click(findButton(cards[0], 'ZA'));
+  assert.deepEqual(writes, [{ pathname: `${root}/un/resolutions/43/votes`, body: { voterStateId: 1, vote: 'yes' } }]);
+  assert.match(container.querySelectorAll('.ks-un-vote')[0].textContent, /Tvoj glas: ZA/);
+  await click(findButton(container, 'Dosije rezolucije'));
   const params = new URLSearchParams(view.location.search);
-  assert.equal(params.get('tab'), 'resolutions');
-  assert.equal(params.get('resolution'), '43');
+  assert.deepEqual([params.get('tab'), params.get('resolution')], ['resolutions', '43']);
   assert.match(container.querySelector('.ks-un-dossier').textContent, /#43 · Čeka odgovor/);
+});
+
+test('kad se ništa ne glasa, ulaz nudi novi predlog i posljednje odluke; posmatrač nema radnje', async (t) => {
+  const decided = proposals.slice(2);
+  const { view } = await open(t, `${root}/un`, { resolutions: decided });
+  assert.match(view.container.textContent, /Skupština miruje.*Predloži rezoluciju.*Posljednje odluke.*Završena odluka.*Odbijena.*Važeća odluka.*Na snazi/);
+  await click(findButton(view.container, 'Predloži rezoluciju'));
+  assert.equal(new URLSearchParams(view.location.search).get('section'), 'composer');
+  const watcher = await open(t, `${root}/un`, { resolutions: proposals, player: 3 });
+  assert.match(watcher.view.container.querySelector('.ks-un-vote').textContent, /Samo pregled/);
+  assertSameNode(watcher.view.container.querySelector('.un-ballot'), null);
 });
