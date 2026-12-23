@@ -13,27 +13,6 @@ function readSeatForSimulation(simulationId) {
   }
 }
 
-function raceWithSignal(promise, signal) {
-  if (!signal) return promise;
-  if (signal.aborted) {
-    return Promise.reject(signal.reason ?? Object.assign(new Error('Zahtjev je prekinut.'), { name: 'AbortError' }));
-  }
-  return new Promise((resolve, reject) => {
-    const onAbort = () => reject(signal.reason ?? Object.assign(new Error('Zahtjev je prekinut.'), { name: 'AbortError' }));
-    signal.addEventListener('abort', onAbort, { once: true });
-    promise.then(
-      (value) => {
-        signal.removeEventListener('abort', onAbort);
-        resolve(value);
-      },
-      (error) => {
-        signal.removeEventListener('abort', onAbort);
-        reject(error);
-      }
-    );
-  });
-}
-
 function buildRequestKey(url, simulationId, seat) {
   const effectiveSeat = seat !== undefined ? seat : readSeatForSimulation(simulationId);
   return `${effectiveSeat ?? 'gm'}|${url}`;
@@ -41,14 +20,50 @@ function buildRequestKey(url, simulationId, seat) {
 
 function shareInFlightGet(url, loader, { simulationId = null, seat = undefined, signal = undefined } = {}) {
   const key = buildRequestKey(url, simulationId, seat);
-  let promise = inFlight.get(key);
-  if (!promise) {
-    promise = Promise.resolve().then(loader).finally(() => {
-      if (inFlight.get(key) === promise) inFlight.delete(key);
-    });
-    inFlight.set(key, promise);
+  if (signal?.aborted) {
+    return Promise.reject(signal.reason ?? Object.assign(new Error('Zahtjev je prekinut.'), { name: 'AbortError' }));
   }
-  return raceWithSignal(promise, signal);
+  let entry = inFlight.get(key);
+  if (!entry) {
+    const created = { promise: null, consumers: 0 };
+    const raw = Promise.resolve().then(loader).finally(() => {
+      if (inFlight.get(key) === created) inFlight.delete(key);
+    });
+    // Spriječiti unhandledRejection ako jedini primalac odustane prije nego što zahtjev završi.
+    raw.catch(() => {});
+    created.promise = raw;
+    entry = created;
+    inFlight.set(key, created);
+  }
+  const activeEntry = entry;
+  activeEntry.consumers += 1;
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    activeEntry.consumers -= 1;
+    if (activeEntry.consumers <= 0 && inFlight.get(key) === activeEntry) inFlight.delete(key);
+  };
+  if (!signal) return activeEntry.promise.finally(release);
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      release();
+      reject(signal.reason ?? Object.assign(new Error('Zahtjev je prekinut.'), { name: 'AbortError' }));
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+    activeEntry.promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort);
+        release();
+        resolve(value);
+      },
+      (error) => {
+        signal.removeEventListener('abort', onAbort);
+        release();
+        reject(error);
+      }
+    );
+  });
 }
 
 function clearInFlightGets(simulationId = null) {
