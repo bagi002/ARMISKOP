@@ -4539,4 +4539,7 @@ EconomyDesk889 --> DB : GET finances i contracts?stateId, POST budget-shares i d
 ' REQ-SW-1388: registar fabrika na Komandnom stolu (#877)
 component "Svijet → Fabrike\n(WorldFactoriesDesk)" as FactoriesDesk877
 FactoriesDesk877 --> DB : GET /simulations/:id/factories (nepromijenjeno)
+' REQ-SW-1389: registar i dosije kompanija na Komandnom stolu (#865)
+component "Svijet → Kompanije\n(CompaniesDesk)" as CompaniesDesk865
+CompaniesDesk865 --> DB : GET /simulations/:id/companies i /companies/:companyId (nepromijenjeno)
 @enduml

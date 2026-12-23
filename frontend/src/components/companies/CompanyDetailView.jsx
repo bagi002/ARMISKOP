@@ -72,4 +72,5 @@ function CompanyDetailView({ simulationId, section, detail, data, onSectionChang
   );
 }
 
+export { SECTION_COMPONENTS };
 export default CompanyDetailView;

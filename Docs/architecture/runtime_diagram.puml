@@ -7945,3 +7945,19 @@ Player877 -> Desk877 : Otvori fabriku
 Desk877 -> City877 : grad i fabrika sa povratnom adresom
 City877 --> Desk877 : Nazad na fabrike (isti red)
 @enduml
+
+newpage Registar i dosije kompanija (#865, REQ-SW-1389)
+actor "Igrač" as Player865
+participant "Meni Svijet ili Hronika" as Nav865
+participant "SimulationCompaniesPage" as Page865
+participant "useCompaniesData" as Data865
+participant "CompaniesDesk" as Desk865
+Player865 -> Nav865 : Kompanije ili vijest o kompaniji
+Nav865 -> Page865 : /companies ili /companies/:companyId
+Page865 -> Data865 : industrija; bez firme u adresi prva iz registra
+Data865 --> Desk865 : registar, signali i dosije
+Player865 -> Desk865 : izbor firme ili odjeljka
+Desk865 -> Page865 : /companies/:companyId/:section, isti filteri
+Player865 -> Desk865 : filter sakrije izabranu firmu
+Desk865 -> Page865 : /companies?status=… (dosije prve vidljive)
+@enduml

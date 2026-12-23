@@ -20123,3 +20123,17 @@
     broj fabrika koje padaju nivo. Pravo pristupa piše samo u dosijeu, ne u svakom redu. Dosije nudi otvaranje svoje fabrike
     u gradu i otvaranje države; povratak vodi na isti red, a grad otvoren iz registra označava Fabrike u meniju. Prazan
     opseg i prazan filter nude izlaz. Stare adrese (?state=, ?q=) i postojeći prikaz rade kao ranije.
+
+- id: REQ-SW-1389
+  name: Registar i dosije kompanija na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #865. Dopuna REQ-SW-172, REQ-SW-603 i REQ-SW-1283. Kompanije imaju svoju stavku u meniju Svijet, registar lijevo i
+    dosije izabrane kompanije desno; stranica se ne pomjera, a spisak i dosije klize unutar svojih ploča. Traka modula daje
+    zbir industrije, a ploča ispod registra signale tržišta. Registar ima pretragu, filter statusa i sortiranje po svakoj
+    koloni osim statusa. Pregled u dosijeu prikazuje misiju, tehnologiju, udjele, posljednju sjednicu uprave, ciljeve i
+    procjenu plaćanja kupaca bez skrivenih dijelova. Izabrana firma i odjeljak su u putanji, a pretraga, status i
+    sortiranje u upitu; adresa bez firme otvara dosije prve firme u registru, a filter koji sakrije izabranu prelazi na
+    prvu vidljivu. Greška učitavanja jedne firme stoji u dosijeu sa ponovnim pokušajem, a registar ostaje. Igrač vidi Pregled i Proizvode; GM zadržava svih osam odjeljaka, Statistiku (?view=statistics) i Pravila
+    tržišta (?view=policy) kao kartice trake. Stare adrese, link iz Hronike i postojeći prikaz rade kao ranije.
