@@ -3,28 +3,21 @@ import { DEFENSE_POST, defenseDeskHref } from './defenseDeskUi.js';
 
 const CANDIDATE_PARAM = 'candidate';
 
-const CABINET_VIEWS = [
-  { key: 'cabinet', label: 'Kabinet' },
-  { key: 'decisions', label: 'Odluke' },
-  { key: 'reshuffle', label: 'Rekonstrukcija' }
-];
+// Mjesto u vladi sa otvorenim odlukama i najranijim rokom.
+function describeCabinetSeat(seat, record, index = 0) {
+  const decisions = (record.pendingDecisions ?? []).filter(({ post }) => post === seat.key);
+  return {
+    ...seat, index, decisions, managed: Boolean(record.managed?.[seat.key]),
+    deadline: decisions.reduce((min, item) => Math.min(min, item.expiresTurn ?? Infinity), Infinity)
+  };
+}
 
-const MINISTRY_VIEWS = [
-  { key: 'office', label: 'Nosilac' },
-  { key: 'mandate', label: 'Smjernice' },
-  { key: 'report', label: 'Izvještaj' },
-  { key: 'history', label: 'Istorija' }
-];
-
+// Resori po hitnosti: rok odluke, penzija, prazno mjesto, ostali.
 function buildCabinetRows(cabinet, record) {
   const seats = [cabinet.premier, ...cabinet.ministers].filter(Boolean);
-  return seats.map((seat, index) => {
-    const decisions = (record.pendingDecisions ?? []).filter(({ post }) => post === seat.key);
-    const deadline = decisions.reduce((min, item) => Math.min(min, item.expiresTurn ?? Infinity), Infinity);
-    return {
-      ...seat, index, decisions, deadline, managed: Boolean(record.managed?.[seat.key]),
-      priority: decisions.length ? 0 : seat.retirement ? 1 : seat.vacant ? 2 : 3
-    };
+  return seats.map((entry, index) => {
+    const seat = describeCabinetSeat(entry, record, index);
+    return { ...seat, priority: seat.decisions.length ? 0 : seat.retirement ? 1 : seat.vacant ? 2 : 3 };
   }).sort((a, b) => a.priority - b.priority || (a.deadline === b.deadline ? 0 : a.deadline - b.deadline) || a.index - b.index);
 }
 
@@ -59,11 +52,10 @@ function isMinisterPostFilled(decision, record) {
 }
 
 export {
-  CABINET_VIEWS,
   CANDIDATE_PARAM,
-  MINISTRY_VIEWS,
   buildCabinetRows,
   cabinetSearch,
+  describeCabinetSeat,
   isMinisterPostFilled,
   ministryAppointHref
 };

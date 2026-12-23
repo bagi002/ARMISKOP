@@ -4272,13 +4272,15 @@ DefenseDesk633 --> DefenseEditor634 : izabrana smjernica
 DefenseEditor634 --> DefenseRecords633 : postojeći POST opcije i dozvole
 
 ' REQ-SW-1300: radni prostor Vlade (#635)
-component "Kabinet Komandnog stola
-(registar resora, odluke i rekonstrukcija)" as CabinetDesk635
-component "Dosije resora
-(nosilac, smjernice, izvještaj i istorija)" as MinistryDesk635
+' REQ-SW-1421 i REQ-SW-1422: okrugli sto i prozor ministra (#1016, #1017)
+component "Okrugli sto vlade
+(mjesta, odluke u sredini, zamjena ministara)" as CabinetDesk635
+component "Prozor ministra
+(nosilac, odluke, smjernice, učinak i plan, istorija)" as MinistryDesk635
 CabinetDesk635 --> Government624 : postojeći zapis, akcije i prava
-CabinetDesk635 --> MinistryDesk635 : izabrani resor
-CabinetDesk635 --> DefenseDesk633 : Odbrana i povratak
+CabinetDesk635 --> MinistryDesk635 : izabrano mjesto
+MinistryDesk635 --> Government624 : mandat, nacrt i odluke ministra
+MinistryDesk635 --> DefenseDesk633 : „Otvori Odbranu“ i povratak
 
 ' REQ-SW-1301: radna mapa Komandnog stola (#636)
 component "Radna mapa

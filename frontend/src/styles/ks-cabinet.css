@@ -1,45 +1,105 @@
-/* Vlada (#635): redoslijed resora i pregled u istoj radnoj površini. */
-.ks-cabinet-desk { display: flex; flex-direction: column; min-height: 0; }
-.ks-cabinet-content { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); flex: 1; min-height: 0; }
-.ks-cabinet-work {
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(18rem, 34%) minmax(0, 1fr);
-  gap: 12px;
-  min-height: 0;
+/* Vlada kao okrugli sto (REQ-SW-1421): sto i osam mjesta nacrtani su pločama i bojama, bez slike. */
+.ks-cabinet-desk { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.ks-table { position: relative; flex: 1; min-height: 560px; margin: 0 auto; width: min(100%, 1560px); }
+.ks-table-top {
+  position: absolute;
+  inset: 11% 15%;
+  border: 1px solid var(--ks-crna);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--ks-plocha) 0 70%, var(--ks-plocha-vrh) 71% 92%, var(--ks-uzdignuto) 100%);
+  box-shadow: var(--ks-dubina-plocha);
 }
-.ks-cabinet-registry, .ks-cabinet-ministry { display: flex; flex-direction: column; min-height: 0; }
-.ks-cabinet-registry > h4, .ks-cabinet-ministry-head, .ks-cabinet-panel { padding: 10px 14px; }
-.ks-cabinet-registry > h4, .ks-cabinet-ministry h4, .ks-cabinet-panel > h4 { margin: 0; font: 700 30px/1.1 var(--ks-naslovi); }
-.ks-cabinet-registry > .ks-scroll, .ks-cabinet-ministry-scroll { flex: 1; padding: 6px 12px 14px; }
-.ks-cabinet-ministry > .ui-tabs { display: flex; flex-wrap: wrap; margin: 0; }
-.ks-cabinet-ministry > .ui-tabs { padding-inline: 12px; border-bottom: 1px solid var(--ks-linija); }
-.ks-cabinet-ministry .ui-tab[aria-selected='true'] { background: var(--ks-uzdignuto); color: var(--ks-tekst); }
-.ks-cabinet-ministry-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.ks-cabinet-rows { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.ks-cabinet-rows li { display: flex; align-items: center; gap: 6px; }
-.ks-cabinet-rows li > [data-post] {
+.ks-table-seats { margin: 0; padding: 0; list-style: none; }
+.ks-table-seat { position: absolute; width: 318px; transform: translate(-50%, -50%); }
+.ks-table-seat.at-0 { top: 9%; left: 50%; }
+.ks-table-seat.at-1 { top: 20%; left: 81%; }
+.ks-table-seat.at-2 { top: 50%; left: 89.7%; }
+.ks-table-seat.at-3 { top: 80%; left: 81%; }
+.ks-table-seat.at-4 { top: 91%; left: 50%; }
+.ks-table-seat.at-5 { top: 80%; left: 19%; }
+.ks-table-seat.at-6 { top: 50%; left: 10.3%; }
+.ks-table-seat.at-7 { top: 20%; left: 19%; }
+.ks-table-seat > [data-post] {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  justify-content: start;
+  grid-template-columns: 62px minmax(0, 1fr);
+  align-items: center;
   justify-items: start;
-  gap: 1px 8px;
-  flex: 1;
-  padding: 5px 8px;
-  min-width: 0;
-  min-height: 49px;
+  gap: 12px;
+  width: 100%;
+  min-height: 92px;
+  padding: 9px 12px;
+  border-left: 5px solid var(--gov-color);
   text-align: left;
 }
-.ks-cabinet-rows .ui-button[aria-pressed='true'] { border-color: var(--ks-akcija); box-shadow: inset 3px 0 var(--ks-akcija); }
-.ks-cabinet-role { font-weight: 600; }
-.ks-cabinet-rows small { color: var(--ks-tih); font-size: 15px; }
-.ks-cabinet-rows small.ks-tone-bad { color: var(--ks-los); }
-.ks-cabinet-rows small.ks-tone-warn { color: var(--ks-paznja); }
-.ks-cabinet-notes { margin-top: 10px; }
-.ks-cabinet-notes summary { cursor: pointer; }
-.ks-cabinet-notes ul { margin: 4px 0 7px; padding-left: 18px; }
-.ks-cabinet-report-filter { display: flex; align-items: center; gap: 7px; margin: 6px 0 10px; }
-.ks-cabinet-report-filter select { min-width: 0; max-width: 100%; }
-.ks-cabinet-ministry-scroll p.ks-tone-quiet { margin: 8px 0 0; }
+.ks-table-seat.is-vacant > [data-post] { border-style: dashed; border-left-style: solid; background: var(--ks-udubljeno); }
+.ks-table-seat.is-vacant > [data-post] { padding-right: 100px; }
+.ks-table-seat.is-drafted > [data-post] { border-color: var(--ks-akcija); }
+.ks-table-initials {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 2px solid var(--ks-ivica);
+  border-radius: 50%;
+  background: var(--gov-color);
+  color: var(--ui-white);
+  font: 700 24px/1 var(--ks-naslovi);
+}
+.is-vacant .ks-table-initials { border-style: dashed; background: var(--ks-plocha); color: var(--ks-tih); }
+.ks-table-initials b {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  min-width: 25px;
+  padding: 3px 6px;
+  border-radius: 13px;
+  background: var(--ks-akcija);
+  color: var(--ks-na-akciji);
+  font: 700 17px/19px var(--ks-naslovi);
+  text-align: center;
+}
+.ks-table-person { display: grid; min-width: 0; }
+.ks-table-role { color: var(--ks-tih); font-size: 15px; line-height: 1.2; }
+.ks-table-person strong { overflow: hidden; font-size: 19px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.ks-table-person small { font-size: 15px; line-height: 1.25; }
+.ks-tone-action { color: var(--ks-akcija-jaca); }
+.ks-table-appoint { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); }
+.ks-table-centre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 36%;
+  max-height: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.ks-table-centre h4 { margin: 0 0 6px; font: 700 28px/1.1 var(--ks-naslovi); }
+.ks-table-centre p { margin: 0 0 3px; }
+.ks-table-centre ul { display: grid; gap: 6px; width: 100%; margin: 0; padding: 2px 4px; list-style: none; text-align: left; }
+.ks-table-centre li { margin: 0; }
+.ks-table-centre li .ui-button { display: grid; justify-content: stretch; justify-items: start; gap: 1px; width: 100%; padding: 7px 11px; text-align: left; }
+.ks-table-centre li small { color: var(--ks-tih); font-size: 15px; }
+.ks-table-foot { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; flex: none; gap: 12px; height: 190px; }
+.ks-table-foot > section { min-height: 0; padding: 9px 14px; }
+.ks-table-foot h4 { margin: 0 0 5px; font: 700 24px/1.1 var(--ks-naslovi); }
+.ks-table-foot p { margin: 0 0 7px; }
+.ks-cabinet-notes ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ks-cabinet-notes li { padding: 3px 9px; border: 1px solid var(--ks-linija); border-left: 4px solid var(--gov-color); background: var(--ks-udubljeno); font-size: 16px; }
+.ks-cabinet-desk .ks-table-seat > [data-post]:disabled { background: var(--ks-udubljeno); }
+/* Zamjena ministara: izmjene u redovima lijevo, komande stalno vidljive desno. */
+.ks-cabinet-reshuffle .gov-reshuffle { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 18px; margin: 0; padding: 0; border: 0; background: none; }
+.ks-cabinet-reshuffle .gov-reshuffle > * { grid-column: 1; margin: 0; }
+.ks-cabinet-reshuffle .gov-reshuffle > p { font-size: 15px; line-height: 1.3; }
+.ks-cabinet-reshuffle .gov-reshuffle-changes { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 0; list-style: none; }
+.ks-cabinet-reshuffle .gov-reshuffle-changes li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; font-size: 16px; }
+.ks-cabinet-reshuffle .gov-reshuffle-changes .ui-button { min-height: 26px; padding-block: 0; }
+.ks-cabinet-reshuffle .gov-decision-actions { position: sticky; top: 0; display: grid; grid-row: 1 / 5; grid-column: 2; gap: 6px; }
+.ks-cabinet-reshuffle .gov-blockers { margin: 7px 0 0; }
+.ks-cabinet-goals ul { margin: 0; padding-left: 18px; }
 
 /* Odluka na čekanju: obrazac u jednom redu polja preko širine panela, bez sitnog verzala (REQ-SW-1348). */
 [data-ui-style='komanda'] .gov-decision-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr)); gap: 10px; }

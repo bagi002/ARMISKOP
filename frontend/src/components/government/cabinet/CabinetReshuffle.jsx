@@ -5,14 +5,14 @@ import RetirementNote from '../RetirementNote';
 // Rekonstrukcija vlade (REQ-SW-777, REQ-SW-917): igrac bira kandidate po resorima kao pri imenovanju ministra,
 // izmjene ostaju nacrt i primjenjuju se jednom potvrdom. Razmak izmedju rekonstrukcija drzi server.
 // Kad ne moze da pocne, navodi sve sto nedostaje (REQ-SW-1385).
-function CabinetReshuffle({ record, government, reshuffle }) {
+function CabinetReshuffle({ record, government, reshuffle, startLabel = 'Rekonstruiši vladu' }) {
   const { minimum } = record.reshuffle;
   if (!reshuffle.active) {
     const blockers = listReshuffleBlockers(record);
     return (
       <div>
         <GameButton disabled={government.busy || blockers.length > 0} onClick={reshuffle.start}>
-          Rekonstruiši vladu
+          {startLabel}
         </GameButton>
         {blockers.length ? <ul className="gov-blockers">{blockers.map((text) => <li key={text}>{text}</li>)}</ul> : null}
       </div>
