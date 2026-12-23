@@ -19365,7 +19365,7 @@
     Issue #826. Dopuna REQ-SW-465 i REQ-SW-477. Uz zbirni broj svake kategorije stoji koliko fali po
     formaciji, koliko je naručeno a još nije stiglo i koliko stvarno fali. Stvarni manjak je manjak
     umanjen za komade u Rezervi i za naručeno, najmanje 0; tada piše "pokriveno". Prikaz važi za ploču
-    "Šta mi fali" na Pregledu (REQ-SW-1418), za tabelu kategorija cijele vojske u Naoružanju, za kategorije izabranog
+    "Šta mi fali" na Pregledu (REQ-SW-1419), za tabelu kategorija cijele vojske u Naoružanju, za kategorije izabranog
     čvora u Naoružanju i Rasporedu i za manjak po tipu ispod čvora. Narudžbe stižu u Rezervu, pa se kod
     grupe i jedinice sa manjkom računaju narudžbe cijele vojske; popunjena jedinica ih ne prikazuje.
 
@@ -19375,7 +19375,7 @@
   refines: REQ-002
   description: >
     Issue-i #825 i #1018. Dopuna REQ-SW-1302. Zaglavlje vojske staje u dva reda, a pokazatelji se otvaraju uz putanju.
-    Pregled ne pomjera stranicu i odgovara na tri pitanja po REQ-SW-1418; duža ploča se pomjera u sebi. Tabela svih
+    Pregled ne pomjera stranicu i odgovara na tri pitanja po REQ-SW-1419; duža ploča se pomjera u sebi. Tabela svih
     jedinica sa popunom, manjkom, komadima i poenima je u Rasporedu (Spisak), gdje klik na zaglavlje kolone reda
     jedinice. Naziv kategorije otvara njeno naoružanje.
     Izabrana jedinica u Rasporedu stoji na ploči i ne ponavlja putanju. Svi podaci i radnje ranijeg
@@ -19895,7 +19895,7 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue-i #930, #951 i #1018. Dopuna REQ-SW-1302. Pregled na ploči „Šta mi fali“ (REQ-SW-1418) navodi svaku kategoriju u kojoj
+    Issue-i #930, #951 i #1018. Dopuna REQ-SW-1302. Pregled na ploči „Šta mi fali“ (REQ-SW-1419) navodi svaku kategoriju u kojoj
     nešto fali, najveći stvarni manjak prvi, sa brojem jedinica i već pokrivenim dijelom. Dugme „Naruči N“
     otvara Nabavku sa izabranom vojskom i kategorijom; samo prva stavka je glavna radnja ploče. Popuna vojske kojoj
     nešto fali ne prikazuje se kao 100%.
@@ -20463,7 +20463,7 @@
     Izbor jedinica, pretraga, filter i vid vojske ostaju isti pri prelasku između Stabla, Karte i Spiska. Običan klik na
     jedinicu vodi na njen izbor, a Ctrl dopunjava izbor i ostavlja otvoren započeti posao.
 
-- id: REQ-SW-1418
+- id: REQ-SW-1419
   name: Pregled vojske u tri pitanja
   status: In Review
   refines: REQ-013

@@ -62,7 +62,7 @@ function CategoryLine({ label, rows, onOpenCategory }) {
   );
 }
 
-// Šta mi fali (REQ-SW-1418): po kategoriji ima, treba i stvarno fali sa jednim dugmetom, a kategorije bez manjka u jednom redu.
+// Šta mi fali (REQ-SW-1419): po kategoriji ima, treba i stvarno fali sa jednim dugmetom, a kategorije bez manjka u jednom redu.
 function ShortagePart({ brief, unitCount, wornStacks, isSaving, resolveOrderLink, onRefill, onOpenCategory, onOpenWorn }) {
   const finding = describeShortage(brief, unitCount);
   const riflesShort = brief.short.some(({ value }) => value === 'small_arms');

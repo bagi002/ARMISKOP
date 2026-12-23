@@ -14909,7 +14909,7 @@ class ArmyDeskNavigation {
 }
 ArmyRegistryDesk --> ArmyDeskNavigation : detalj i povratak
 
-' REQ-SW-1418: tri ploče Pregleda (#1018)
+' REQ-SW-1419: tri ploče Pregleda (#1018)
 class ArmyOverviewDesk794 <<React>> {
   +koga imam, šta mi fali, koliko vrijedi i košta
 }

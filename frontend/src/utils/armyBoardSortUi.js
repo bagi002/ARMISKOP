@@ -1,4 +1,4 @@
-// Poredak spiska (REQ-SW-1418): dok je kolona izabrana, spisak pokazuje samo jedinice, a treći klik vraća formacije.
+// Poredak spiska (REQ-SW-1419): dok je kolona izabrana, spisak pokazuje samo jedinice, a treći klik vraća formacije.
 const READERS = Object.freeze({
   name: (row) => row.name,
   city: (row) => row.city,

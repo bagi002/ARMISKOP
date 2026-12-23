@@ -20,7 +20,7 @@ function resolveActiveCategory(requestedCategory, options) {
   return strongest ? strongest.label : ALL_CATEGORIES;
 }
 
-// renewalIds: samo oprema za obnovu, iz svih kategorija (REQ-SW-1418); null je cijeli inventar.
+// renewalIds: samo oprema za obnovu, iz svih kategorija (REQ-SW-1419); null je cijeli inventar.
 function useArmyStackTableView(detailStacks, resetKey, requestedCategory, desk, renewalIds = null) {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortConfig, setSortConfig] = useState(DEFAULT_SORT_CONFIG);

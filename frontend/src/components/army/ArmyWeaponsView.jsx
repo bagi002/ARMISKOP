@@ -9,7 +9,7 @@ import { buildIncomingPointsByCategory } from '../../utils/armyPlannedWeaponsUi'
 import { listRenewalStacks } from '../../utils/armyReviewUi';
 import { buildUnitShortage } from '../../utils/armyUnitShortageUi';
 
-// Udjeli, poeni i broj tipova po kategoriji cijele vojske (REQ-SW-1335, REQ-SW-1339); sa Pregleda su prešli ovdje (REQ-SW-1418).
+// Udjeli, poeni i broj tipova po kategoriji cijele vojske (REQ-SW-1335, REQ-SW-1339); sa Pregleda su prešli ovdje (REQ-SW-1419).
 function WholeArmyLedger({ army, armyContracts, incoming, onOpenCategory }) {
   const categories = useMemo(() => buildCategorySummary(army, incoming, buildIncomingPointsByCategory(armyContracts?.contracts)), [army, armyContracts?.contracts, incoming]);
   const shortage = useMemo(() => buildUnitShortage(army, incoming), [army, incoming]);

@@ -7391,7 +7391,7 @@ participant "Pregled vojske" as Overview794
 participant "Inventar" as Inventory794
 participant "Dosije tipa ili postojeća radnja" as Action794
 Overview794 -> Overview794 : manjak - Rezerva - otvoreni ugovori = stvarno fali (REQ-SW-1335)
-Overview794 --> Player794 : koga imam, šta mi fali, koliko vrijedi i košta (REQ-SW-1418)
+Overview794 --> Player794 : koga imam, šta mi fali, koliko vrijedi i košta (REQ-SW-1419)
 Player794 -> Overview794 : klik na trošak
 Overview794 --> Player794 : plate, održavanje, rate i spremnost
 Player794 -> Overview794 : „Pokaži najslabije“
@@ -7899,7 +7899,7 @@ participant "Nabavke vojske" as Contracts951
 PlayerN951 -> Attention951 : otvori vojsku
 Attention951 -> Attention951 : manjak − Rezerva − naručeno po kategoriji
 PlayerN951 -> Attention951 : Popuni iz Rezerve (dok Rezerva ima tu kategoriju)
-Attention951 -> Refill1018 : POST …/groups/:id/refill { category } (REQ-SW-1418)
+Attention951 -> Refill1018 : POST …/groups/:id/refill { category } (REQ-SW-1419)
 Refill1018 --> Attention951 : ista vojska sa manjim manjkom
 PlayerN951 -> Attention951 : Naruči N
 Attention951 -> Market951 : vojska i kategorija su izabrane

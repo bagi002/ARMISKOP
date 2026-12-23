@@ -5,7 +5,7 @@ import ArmyBranchBalanceBar from '../ArmyBranchBalanceBar';
 import ArmyReadinessCard from '../ArmyReadinessCard';
 import { ArmyTurnCostsList } from '../ArmyTurnCostsCard';
 
-// Koliko vrijedi i košta (REQ-SW-1418): poeni, odnos vidova i trošak po potezu. Klik na trošak otvara od čega se sastoji i spremnost.
+// Koliko vrijedi i košta (REQ-SW-1419): poeni, odnos vidova i trošak po potezu. Klik na trošak otvara od čega se sastoji i spremnost.
 function WorthPart({ army, balance }) {
   const [isOpen, setOpen] = useState(false);
   const detailsId = useId();

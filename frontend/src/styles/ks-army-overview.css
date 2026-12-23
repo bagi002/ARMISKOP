@@ -1,4 +1,4 @@
-/* Pregled vojske na Komandnom stolu (REQ-SW-1336, REQ-SW-1418): tri pitanja, tri ploče. Stranica nema skrol; duža ploča se pomjera u sebi. */
+/* Pregled vojske na Komandnom stolu (REQ-SW-1336, REQ-SW-1419): tri pitanja, tri ploče. Stranica nema skrol; duža ploča se pomjera u sebi. */
 .ks-army-brief {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.7fr) minmax(0, 1fr);

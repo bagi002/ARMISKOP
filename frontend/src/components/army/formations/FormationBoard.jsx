@@ -29,7 +29,7 @@ const COLUMNS = Object.freeze({
   ]
 });
 
-// Klik na zaglavlje reda jedinice po toj koloni (REQ-SW-1418); treći klik vraća formacije.
+// Klik na zaglavlje reda jedinice po toj koloni (REQ-SW-1419); treći klik vraća formacije.
 function SortHead({ column, sort, onSort, className }) {
   const direction = sort?.key === column.key ? sort.direction : null;
   return (

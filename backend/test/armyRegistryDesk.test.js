@@ -207,7 +207,7 @@ test('Pregled otvara kategoriju iz registra, a inventar nudi tehničke podatke i
   assert.match(globalThis.document.querySelector('[role="dialog"]').textContent, /Testna puška/);
 });
 
-// Issue #1018 (REQ-SW-1418): slaba popuna sa Pregleda vodi na Spisak poredan od najslabije jedinice.
+// Issue #1018 (REQ-SW-1419): slaba popuna sa Pregleda vodi na Spisak poredan od najslabije jedinice.
 test('jedinice ispod 70% otvaraju spisak sa najslabijom na vrhu', async (t) => {
   const staffed = (id, current) => [id, { ...groups.find((group) => group.id === id), capacity: [{ category: 'small_arms', current, maximum: 10, missing: 10 - current }] }];
   const changed = new Map([staffed(30, 9), staffed(22, 4), staffed(31, 6)]);
