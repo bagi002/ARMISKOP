@@ -1,3 +1,4 @@
+import { countJointDecisions } from '../../../../shared/government/jointDecisions.js';
 import { all } from '../../config/database.js';
 import { listRecentProposals } from '../../repositories/simulationMultiplayerProposalRepository.js';
 import { resolveTakeoverStatus } from '../confederation/confederationTakeoverService.js';
@@ -132,7 +133,7 @@ async function getCommandSummary(simulationId, playerId) {
     counts: {
       incomingOffers,
       proposalsAwaiting: proposals.length,
-      pendingDecisions: decisions.pending.length,
+      pendingDecisions: countJointDecisions(decisions.pending),
       peaceOffers,
       procurementNegotiations: procurementNegotiations.length
     }

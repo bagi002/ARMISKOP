@@ -119,6 +119,8 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 - **Potvrda:** pojavljuje se na mjestu radnje i nudi sljedeći korak ili povratak u Središte.
 - **Prazno stanje:** kaže da ništa ne čeka, koji je sljedeći rok i gdje se ide dalje. Ploča se skupi na svoj sadržaj.
 
+- **Zajednička odluka:** isti zahtjevi više strana su jedna depeša i jedna tabela. Red nosi posljedicu oba odgovora i sam odgovor, a zbir i jedno slanje stoje na dnu (REQ-SW-1410).
+
 ## Raspored usvojenih ekrana
 
 | Ekran | Raspored |
