@@ -113,6 +113,7 @@ const RULE_DEFINITIONS = [
   ['POST', '/tenders', all(bodyStates('stateId'), optionalBodyArmy('armyId'))],
   ['POST', '/tenders/:tenderId/*', paramTender],
   ['POST', '/wars', bodyStates('sideAParticipantIds')],
+  ['POST', '/wars/preview', bodyStates('sideAParticipantIds')],
   ['PATCH', '/wars/:warId', all(playerInWar, renamesOwnSides)],
   ['POST', '/wars/:warId/participants', playerInWar],
   ['POST', '/wars/:warId/peace-agreements', playerInWar],

@@ -18,6 +18,14 @@ async function createSimulationWar(simulationId, payload) {
   });
 }
 
+async function previewSimulationWar(simulationId, payload) {
+  return requestWarApi(`${warsPath(simulationId)}/preview`, {
+    method: 'POST',
+    body: payload,
+    fallbackMessage: 'Posljedice rata trenutno nisu dostupne.'
+  });
+}
+
 async function fetchSimulationWarDetail(simulationId, warId) {
   return requestWarApi(`${warsPath(simulationId)}/${warId}`, {
     fallbackMessage: 'Detalji rata trenutno nisu dostupni.'
@@ -54,5 +62,6 @@ export {
   createSimulationWar,
   fetchSimulationWarDetail,
   fetchSimulationWars,
+  previewSimulationWar,
   updateSimulationWar
 };

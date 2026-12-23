@@ -15,13 +15,13 @@ function resolveWarListHeading({ mineOnly = false } = {}) {
 }
 
 // Prazan filter: tekst po statusu i razlogu (pretraga, moji ratovi, nema uslova za rat).
-function describeEmptyWarList({ activeTab, searchTerm = '', mineOnly = false, canCreateWar = false } = {}) {
+function describeEmptyWarList({ activeTab, searchTerm = '', mineOnly = false, canCreateWar = false, createLabel = 'Kreiraj rat' } = {}) {
   const title = { active: 'Nema aktivnih ratova', peace: 'Nema pregovora o miru u toku', completed: 'Nema završenih ratova' }[activeTab] ?? 'Nema ratova';
   if (searchTerm.trim()) return { title, message: 'Nijedan rat ne odgovara pretrazi. Promijeni pojam pretrage.' };
   if (mineOnly) return { title, message: 'Tvoje države ovdje nemaju ratova. Ostale ratove vidiš pod „Svi“.' };
   if (activeTab === 'peace') return { title, message: 'Ponudu mira otvara dugme „Ponudi mir“ u detalju aktivnog rata.' };
   if (activeTab === 'completed') return { title, message: 'Završeni ratovi i potpisani mirovi pojaviće se ovdje.' };
-  return { title, message: canCreateWar ? 'Novi rat dodaješ dugmetom „Kreiraj rat“.' : 'Za rat su potrebne najmanje dvije države ili konfederacije.' };
+  return { title, message: canCreateWar ? `Novi rat počinje dugmetom „${createLabel}“.` : 'Za rat su potrebne najmanje dvije države ili konfederacije.' };
 }
 
 // Status rata kao tekst uz boju: aktivan, primirje do datuma ili završen sa razlogom.
@@ -78,7 +78,7 @@ function buildWarHeadFacts({ war, sides, activeBattles = [], completedBattles = 
     { key: 'battles', label: 'Bitke', value: `${activeBattles.length} u toku`, hint: `${completedBattles.length} završenih`, tone: activeBattles.length ? 'red' : null },
     { key: 'loss-a', label: `Gubici · ${war.sideAName}`, value: loss(sides?.A), hint: `${formatPoints(sides?.A?.losses?.points)} poena` },
     { key: 'loss-b', label: `Gubici · ${war.sideBName}`, value: loss(sides?.B), hint: `${formatPoints(sides?.B?.losses?.points)} poena` },
-    { key: 'territory', label: 'Teritorija strane A', value: formatTerritory(war.netTerritoryForSideA) }
+    { key: 'territory', label: `Teritorija: ${war.sideAName}`, value: formatTerritory(war.netTerritoryForSideA) }
   ];
   return facts;
 }
