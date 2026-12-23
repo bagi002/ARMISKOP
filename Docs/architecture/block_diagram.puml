@@ -4555,4 +4555,7 @@ component "Objava rata\n(procjena, potvrda)" as WarDeclare886
 component "Pregled objave rata\n(probna transakcija, posljedice, otisak)" as WarPreview886
 WarDeclare886 --> WarPreview886 : POST wars/preview, POST wars + previewKey
 WarPreview886 --> DB : prava pravila, pa ROLLBACK
+' REQ-SW-1396: planirana ulaganja ministara u najavljenom saldu (#878)
+component "Procjena ulaganja ministara\n(ministerInvestmentForecast)" as MinForecast878
+StateFinanceService --> MinForecast878 : planMinistry po aktivnim smjernicama
 @enduml

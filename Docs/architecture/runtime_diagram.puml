@@ -7998,6 +7998,10 @@ Work894 --> Player894 : radnja prema odnosu, „Mi i oni“, korist
 Player894 -> Work894 : Ponudi trgovinu
 Work894 -> Api894 : POST diplomacy/offers
 note over Db894 : na kraju poteza recordTurnSnapshot\nbilježi odnos svakog para
+' REQ-SW-1396: planirana ulaganja ministara u najavljenom saldu (#878)
+UI878 -> FinanceApi878 : GET /states/:id/finances
+FinanceApi878 -> MinForecast878 : planMinistry(projectedPot, directive)
+MinForecast878 --> UI878 : ministerForecast (isti obračun za traku, Središte i Ekonomiju)
 @enduml
 
 newpage Objava rata uz posljedice (#886, REQ-SW-1392)

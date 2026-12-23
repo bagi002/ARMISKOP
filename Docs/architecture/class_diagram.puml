@@ -15687,4 +15687,7 @@ WarDeclarationModal1392 ..> UseWarDeclaration1392
 WarDeclarationModal1392 --> WarDeclarationPreview1392 : procjena
 WarDeclarationModal1392 --> WarDeclarationConfirm1392 : potvrda
 WarDeclarationPreview1392 ..> WarDeclarationUi1392
+' REQ-SW-1396: planirana ulaganja ministara u najavljenom saldu (#878)
+StateFinanceService1396 ..> MinisterInvestmentForecast1396
+StateEconomyViewUi1396 ..> StateSettlementDeskUi1396 : ministerForecast
 @enduml

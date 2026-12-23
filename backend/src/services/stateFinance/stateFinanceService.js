@@ -17,6 +17,7 @@ import { buildStateIncomeTurns } from './stateIncomeTurns.js';
 import { buildStateObligationForecast, buildStateUnStatus } from './stateObligationForecast.js';
 import { buildStateYearLedgers } from './stateYearLedgers.js';
 import { buildLastTurnActions } from './stateLastTurnActions.js';
+import { buildMinisterInvestmentForecast } from './ministerInvestmentForecast.js';
 import { listConfederationMemberRows } from '../../repositories/confederation/confederationMemberAdminRepository.js';
 import { resolvePercentageContribution } from '../territoryIncomePolicy.js';
 
@@ -45,6 +46,7 @@ async function getStateFinanceRecord(simulationIdValue, stateIdValue) {
   const owed = [...debts.imf, ...debts.creditsTaken, ...debts.reparationsOwed];
   const obligations = await buildStateObligationForecast({ simulation, stateId: state.id, turnIncomes, debts, unStatus });
   const incomeForecast = await buildStateIncomeForecast({ simulation, stateId: state.id, turnIncomes, debts });
+  const ministerForecast = await buildMinisterInvestmentForecast({ simulationId: simulation.id, stateId: state.id, expectedIncome: incomeForecast.total });
   // Rate ugovora o nabavci dospevaju na pocetku sledeceg poteza i knjize se u njega, ne u potez u toku.
   const expenseForecastAmounts = toAmounts(obligations.items, [STATE_EXPENSE.WEAPON_PROCUREMENT]);
   const incomeForecastAmounts = toAmounts(incomeForecast.items);
@@ -69,6 +71,7 @@ async function getStateFinanceRecord(simulationIdValue, stateIdValue) {
     transfers: (await listSimulationStateBudgetTransferRows(simulation.id, state.id)).map(normalizeStateBudgetTransferRow),
     un: { ...unStatus, paid: await sumStateUnPayments(simulation.id, state.id) },
     obligations,
+    ministerForecast,
     incomeForecast,
     budgets: await presentStateBudgets(simulation.id, state.id, { obligationItems: obligations.items, expectedIncome: incomeForecast.total }),
     armyUpkeep: await buildStateArmyUpkeepBreakdown(simulation.id, state.id),
