@@ -4562,5 +4562,9 @@ ProcurementController --> NegVis871 : uklanja variant.internal za ne-GM gledaoca
 ' REQ-SW-1394: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
 component "Sažetak komandnog centra\n(commandSummaryService)" as CmdSummary868
 CmdSummary868 --> DB : otvoreni ne-tenderski pregovori nabavke
+' REQ-SW-1395: provjera prije kraja poteza kad nešto ističe (#901)
+component "Provjera prije poteza\n(EndTurnCheckPopover)" as TurnCheck901
+TurnCheck901 --> CmdSummary901 : command-summary + pending-decisions/open
+
 
 @enduml
