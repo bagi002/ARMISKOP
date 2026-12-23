@@ -8189,4 +8189,23 @@ else država nije članica
   Player1412 -> Entry1412 : „Podnesi zahtjev za prijem“
   Entry1412 -> Snapshot1412 : POST membership-requests
 end
+
+newpage Zvuk igre (#900, REQ-SW-1413)
+actor "Igrač" as Player1413
+participant "gameSoundTriggers" as Trigger1413
+participant "gameSound" as Sound1413
+participant "Server" as Server1413
+Player1413 -> Trigger1413 : prvi klik ili taster
+Trigger1413 -> Sound1413 : unlockSound()
+Sound1413 -> Sound1413 : AudioContext i učitavanje pet datoteka
+Player1413 -> Trigger1413 : glavno dugme
+Trigger1413 -> Sound1413 : click
+Player1413 -> Server1413 : potpis, ulaganje ili objava rata
+Server1413 --> Trigger1413 : potvrđeno (ne 202)
+Trigger1413 -> Sound1413 : signature | war
+Server1413 --> Trigger1413 : nova stavka spiska „Za ovaj potez“
+Trigger1413 -> Sound1413 : dispatch | war
+opt jačina 0, isti zvuk unutar razmaka ili kartica u pozadini
+  Sound1413 --> Player1413 : tišina
+end
 @enduml

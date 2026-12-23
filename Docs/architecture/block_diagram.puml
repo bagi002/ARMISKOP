@@ -4630,4 +4630,12 @@ component "Posljedica rezolucije po članici\n(unResolutionImpact)" as UnImpact8
 UnEntry895 --> UnImpact895 : memberImpacts u stanju UN-a
 UnImpact895 --> DB : važeće rezolucije, pravila i mjere članica
 note right of UnImpact895 : isti račun kojim se UN pravila sprovode
+
+' REQ-SW-1413: Zvuk igre (#900)
+component "Zvuk igre\n(gameSound, gameSoundTriggers)" as GameSound900
+artifact "public/sounds\n(5 × mp3, CC0)" as SoundFiles900
+component "Podešavanja: klizač Zvuk" as SoundSettings900
+SoundSettings900 --> GameSound900 : jačina 0–100
+GameSound900 --> SoundFiles900 : učitava poslije prve radnje igrača
+note right of GameSound900 : okidači su glavno dugme, potvrđena radnja\nservera, nova stavka spiska i kraj poteza
 @enduml

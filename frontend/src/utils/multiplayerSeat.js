@@ -73,7 +73,7 @@ function installMultiplayerFetch() {
       if (response?.ok && isSimulationChange(method, url)) {
         clearInFlightGets(match[1]);
         invalidateSimulationCache(match[1], ['simulation', 'map']);
-        announceSimulationChange(match[1]);
+        announceSimulationChange(match[1], { method, url, status: response.status });
       }
       return response;
     });

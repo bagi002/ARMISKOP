@@ -130,3 +130,7 @@
   .mm-tiles, .mm-tiles.mm-mode-tiles { grid-template-columns: 1fr; }
   .mm-tile { min-height: 0; }
 }
+
+/* Klizač jačine zvuka u Podešavanjima (REQ-SW-1413): natpis lijevo, klizač desno, isti izbor kao ostale stavke. */
+.mm-item.has-range .mm-item-text { flex: none; min-width: 15rem; }
+.mm-item input[type='range'] { flex: 1; max-width: 20rem; accent-color: var(--mm-gold); cursor: pointer; }

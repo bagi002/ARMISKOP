@@ -9,8 +9,9 @@ function isSimulationChange(method, url) {
   return MUTATING_METHODS.has(String(method ?? 'GET').toUpperCase()) && !IGNORED_PATH.test(url);
 }
 
-function announceSimulationChange(simulationId) {
-  globalThis.dispatchEvent?.(new CustomEvent(SIMULATION_CHANGED_EVENT, { detail: { simulationId: Number(simulationId) } }));
+// action { method, url, status }: šta je potvrđeno (zvuk potpisa i objave rata, REQ-SW-1413).
+function announceSimulationChange(simulationId, action = {}) {
+  globalThis.dispatchEvent?.(new CustomEvent(SIMULATION_CHANGED_EVENT, { detail: { ...action, simulationId: Number(simulationId) } }));
 }
 
 export { SIMULATION_CHANGED_EVENT, announceSimulationChange, isSimulationChange };

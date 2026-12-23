@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { fetchSimulationById } from '../api/simulationsApi';
 import { announceTurnAdvanced } from '../utils/chronicleUi';
+import { playSound } from '../utils/gameSound';
 import { TURN_REFRESH_EVENT } from '../utils/multiplayerSeat';
 import { loadWithDeadline } from '../utils/recordPoller';
 import { SIMULATION_TIMEOUT_MS } from '../utils/softRefreshUi';
@@ -47,7 +48,10 @@ function useSeatTurnRefresh(simulationId, multiplayer, onAdvanced) {
   }, [acknowledgeTurn, reloadOwnership, setTurnLoadFailed, simulationId]);
 
   useEffect(() => {
-    if (turnChanged) refresh();
+    if (!turnChanged) return;
+    // Igrač je u drugoj kartici pregledača: novi potez u Mrežnoj igri javlja sat (REQ-SW-1413).
+    if (globalThis.document?.hidden) playSound('turn');
+    refresh();
   }, [turnChanged]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // "Osvjezi odmah" sa bannera (sadrzaj ekrana) trazi ponovni pokusaj preko dogadjaja.

@@ -15874,4 +15874,23 @@ UnDeskOverview1412 *-- UnMyObligations1412
 UnDeskOverview1412 *-- UnOverviewSummary1412
 UnOpenVotes1412 ..> UnImpactUi1412
 UnImpactUi1412 ..> UnResolutionImpact1412 : HTTP
+
+' REQ-SW-1413: Zvuk igre (#900)
+class GameSound1413 <<module>> {
+  +playSound(name)
+  +unlockSound()
+  +applySoundVolume(value)
+  +installSoundVolume()
+  +subscribeSoundVolume(listener)
+}
+class GameSoundTriggers1413 <<module>> {
+  +installGameSound(target)
+  +resolveActionSound(action)
+  +resolveArrivalSound(previous, groups)
+}
+class UseArrivalSound1413 <<hook>>
+class UseSoundVolume1413 <<hook>>
+GameSoundTriggers1413 ..> GameSound1413
+UseArrivalSound1413 ..> GameSoundTriggers1413
+UseSoundVolume1413 ..> GameSound1413
 @enduml

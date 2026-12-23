@@ -20382,3 +20382,17 @@
     važe za moju članicu, da li ih krši i koja rezolucija ih traži, zatim druge članice u prekršaju, trezor, članice,
     hronologija i prečice. Nečlanica vidi kako da pristupi i podnosi zahtjev odatle, ili stvarni razlog zašto ne može.
     Veze sa oznakom rezolucije i dalje otvaraju njen dosije.
+
+- id: REQ-SW-1413
+  name: Zvuk igre
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #900. Pet zvukova: klik glavne radnje, potpis (ugovor, sporazum, mir, ulaganje), nova depeša, kraj poteza i objava
+    rata. Potpis i objava rata se čuju kad server potvrdi radnju; predlog koji čeka drugog igrača ćuti. Nova stavka spiska
+    „Za ovaj potez“ daje jedan zvuk ma koliko ih stiglo, a novi rat moje države bubanj. Zvuk počinje tek poslije prvog klika
+    ili tastera. Isti zvuk se ne ponavlja češće od 80 ms, a objava rata od 8 s. Kartica pregledača u pozadini ćuti, osim što
+    novi potez u Mrežnoj igri javlja sat. Podešavanja imaju klizač „Zvuk“ od 0 do 100 u koracima od 10, na početku 50;
+    promjena pusti klik kao probu, Enter isključuje i vraća, izbor se pamti, a oštećen zapis vraća 50. Datoteke su napravljene
+    računom (`frontend/scripts/generateSounds.mjs`), licenca je CC0, zajedno su manje od 300 kB i rade bez interneta. Greška
+    u učitavanju utiša samo taj zvuk. Svaka informacija iz zvuka postoji i na ekranu.

@@ -2,6 +2,7 @@ import { useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useUiStyle } from '../../context/UiStyleContext';
 import useTurnDialogFocus from '../../hooks/useTurnDialogFocus';
+import { playSound } from '../../utils/gameSound';
 import TurnFlyover from './TurnFlyover';
 import TurnHourglass from './TurnHourglass';
 
@@ -72,6 +73,7 @@ function TurnProcessingScreen({ turnNumber, phase } = {}) {
 function TurnProcessingOverlay({ active, turnNumber, phase }) {
   useEffect(() => {
     if (!active) return undefined;
+    playSound('turn');
     globalThis.addEventListener('keydown', blockKey, true);
     return () => globalThis.removeEventListener('keydown', blockKey, true);
   }, [active]);

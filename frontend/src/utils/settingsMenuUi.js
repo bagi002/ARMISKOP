@@ -9,13 +9,18 @@ const SHORTCUT_DETAILS = Object.freeze({
   off: 'Rade Esc, Enter i dugmad · Enter ih vraća'
 });
 
-function buildSettingsItems({ theme, shortcuts = 'single' }) {
+function buildSettingsItems({ theme, shortcuts = 'single', volume = 50 }) {
   return [
     { key: 'theme', label: `Boje: ${PALETTE_LABELS[theme] ?? PALETTE_LABELS.standard}`, detail: 'Enter mijenja paletu boja' },
     {
       key: 'shortcuts',
       label: `Prečice: ${SHORTCUT_LABELS[shortcuts] ?? SHORTCUT_LABELS.single}`,
       detail: SHORTCUT_DETAILS[shortcuts] ?? SHORTCUT_DETAILS.single
+    },
+    {
+      key: 'sound', label: `Zvuk: ${volume ? volume : 'Isključen'}`,
+      detail: `← → mijenja jačinu · Enter ga ${volume ? 'isključuje' : 'uključuje'}`,
+      range: { min: 0, max: 100, step: 10, value: volume, text: volume ? `${volume} od 100` : 'isključen' }
     },
     { key: 'back', label: 'Nazad', detail: 'Prethodni meni' }
   ];
