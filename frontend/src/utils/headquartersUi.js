@@ -47,15 +47,16 @@ function readCommandSummary(result, scope, version) {
   };
 }
 
-// Depese: naslovi iz hronike posljednjeg poteza (glavna vijest, price, kratke vijesti).
+const STORY_CATEGORY_LABELS = Object.freeze({ war: 'Rat', economy: 'Ekonomija', industry: 'Industrija', politics: 'Politika', un: 'UN', record: 'Rekord' });
+
+// Depese GM-a: naslovi iz hronike posljednjeg poteza (glavna vijest, price, kratke vijesti).
 function buildDispatchFeed(edition, limit = 6) {
   if (!edition) return [];
   const stories = [edition.lead, ...(edition.stories ?? []), ...(edition.briefs ?? [])].filter(Boolean);
   return stories.slice(0, limit).map((story, index) => ({
     key: story.key ?? `story-${index}`,
     category: story.category ?? 'politics',
-    title: story.title ?? '',
-    body: story.body ?? ''
+    title: story.title ?? ''
   }));
 }
 
@@ -79,4 +80,4 @@ function buildTopRankings(states, size = 3) {
   }));
 }
 
-export { buildDispatchFeed, buildTopRankings, buildWorldTiles, readCommandSummary };
+export { STORY_CATEGORY_LABELS, buildDispatchFeed, buildTopRankings, buildWorldTiles, readCommandSummary };

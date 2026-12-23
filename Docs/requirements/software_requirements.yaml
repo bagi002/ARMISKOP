@@ -17521,7 +17521,7 @@
   refines: REQ-036
   description: >
     Issue #473. Središte u SP-u i MP-u ima isti raspored: naslov je ime izabrane države (izbor iz REQ-SW-953), lijevo
-    "Za ovaj potez" i ispod "Od prošlog poteza", a desno sažeta karta sa "Otvori mapu" u postojećem prikazu.
+    "Za ovaj potez" i ispod "Šta se promijenilo kod mene" (REQ-SW-1423), a desno sažeta karta sa "Otvori mapu" u postojećem prikazu.
     Komandni sto koristi raspored iz REQ-SW-1293. Na 1366x768 prvi prikaz bez
     skrolovanja vodi do odluka, ponuda, ratova, hronike i mape.
     Sadržaj, grupe i brojanje spiska "Za ovaj potez" od #879 određuje REQ-SW-1401; ostatak ovog zahtjeva i dalje važi.
@@ -17535,7 +17535,7 @@
     broj i zajednički put.
     Učitavanje, greška i prazan red su različita stanja u zadacima, vijestima i karti, svako sa svojim ponovnim
     pokušajem. Igrač bez države vidi poruku o tome. Rat se ne broji u ono što čeka odgovor.
-    "Od prošlog poteza" nosi datum i potez izdanja i "Otvori hroniku". Karta je mini mapa iz REQ-SW-622 za izabranu
+    Vijesti GM-a "Od prošlog poteza" nose datum i potez izdanja i "Otvori hroniku". Karta je mini mapa iz REQ-SW-622 za izabranu
     državu (konfederacija sa članicama) i crta maglu rata iz zapisa mape; bez države crta cijelu mapu. Karta i budžet
     poslije obračuna se učitavaju tek poslije reda zadataka, a zapis karte se u istoj partiji, sjedištu i potezu
     ponovo koristi do jednog minuta. Budžet poslije obračuna je uz naslov samo kada je dostupan; trenutni budžet,
@@ -18013,7 +18013,7 @@
     izdanje) i trakom čitača (ChronicleReaderBar) za prelaz na novije/starije izdanje iz arhive,
     uz novinski list koji se lista (REQ-SW-1379) i postojeće iskakanje nakon poteza (ChroniclePopup).
     Izabrano izdanje (?turn=) i filteri arhive (?q=, ?category=, ?state=, ?year=) čuvaju se u
-    adresi (chronicleArchiveUi.js), pa Središte (DispatchFeed) i ChroniclePopup otvaraju tačno
+    adresi (chronicleArchiveUi.js), pa Središte (StateChanges, u GM partiji DispatchFeed) i ChroniclePopup otvaraju tačno
     izdanje. Oznake rubrika u novinama koriste lokalni --ui-font-body umjesto Arial-a. Testovi:
     backend/test/statisticsChronicleAtlas.test.js.
     Prikaz na Komandnom stolu prati REQ-SW-1308.
@@ -18755,12 +18755,11 @@
   status: In Review
   refines: REQ-002
   description: >
-    Issue #630. U SP-u i običnom MP-u Središte prikazuje mapu stvarne partije, desno red odluka i pri dnu sažetak
-    posljednjeg izdanja sa vezom na Hroniku. Dorada #707 postavlja izabranu državu u kadar koji se prilagođava
+    Issue #630. U SP-u i običnom MP-u Središte prikazuje mapu stvarne partije, desno red odluka i pri dnu
+    promjene u državi igrača (REQ-SW-1423). Dorada #707 postavlja izabranu državu u kadar koji se prilagođava
     proporcijama panela bez deformacije. Prikazuje vidljive djelove okolnih država, granice, okupaciju, rijeke,
     jezera i čitljive oznake naselja, a magla zaklanja sadržaj izvan vidokruga. Bez teritorije se kadar prilagođava
-    cijeloj mapi uz istu vidljivost. Dugme Mapa otvara puni prikaz. Ispod mape je pregled izdanja Hronike sa
-    istaknutom glavnom viješću, kraćim naslovima i vezom na tačno izdanje.
+    cijeloj mapi uz istu vidljivost. Dugme Mapa otvara puni prikaz.
     Učitavanje i greška Središta zadržavaju okvir i boje Komandnog stola (#739).
     Za 1920 × 1080 pri 100% i 1366 × 768 ploča prikazuje prvu odluku, rok, poznatu posljedicu i radnju u prvom
     prikazu. Ostali redovi se pomjeraju unutar ploče. Odgovori su ispred informacija, sa najbližim rokom na vrhu.
@@ -20603,3 +20602,19 @@
     „nije sačuvano“. Zatvaranje prozora, ulaz u Odbranu i odlazak na dosije ministra uz nesačuvan nacrt prvo pitaju. Smjernica
     ulaganja se ne uključuje i ne isključuje dok ima nesačuvan nacrt. Esc zatvara prozor. Odbrana uz isti prozor ima „Otvori
     Odbranu“ za svoj puni ekran (REQ-SW-1298, REQ-SW-1411). Pravila mandata i prava nosioca se ne mijenjaju.
+
+- id: REQ-SW-1423
+  name: Šta se promijenilo kod mene na Središtu
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #1008 i #906. Dopuna REQ-SW-954, REQ-SW-1293 i REQ-SW-1383. Igrač na Središtu više ne vidi naslove iz svijeta, nego
+    promjene države koju vodi: kasu, stanovništvo, vojnu snagu i teritoriju, svaku sa razlikom od prošlog poteza, i najviše
+    dva domaća događaja. Brojevi i događaji dolaze iz posljednjeg izvještaja poteza, pa su isti kao u njemu. Klik na broj
+    otvara sekciju države ili mapu, a klik na događaj bitku, rat, kompaniju, grad, vojsku ili državu na koju se odnosi.
+    Domaća je vijest čija oznaka pominje državu igrača, njenu članicu, njen grad, vojsku ili rat u kom učestvuje; ime u tekstu
+    se ne traži. Konfederaciji pripadaju i vijesti članica koje ne vodi igrač. Rat i mir stoje ispred ostalih domaćih
+    vijesti, a redoslijed u Hronici se ne mijenja. Svaki igrač ima svoj izvještaj, pa i svoje vijesti.
+    Kad domaćih događaja nema, traka je jedan red, a mapa dobija taj prostor. Prije prvog poteza piše da promjena još nema.
+    „Izvještaj poteza“ kaže koliko događaja još ima, a „Otvori hroniku“ otvara izdanje istog poteza. GM nema svoju državu, pa
+    zadržava vijesti svijeta.

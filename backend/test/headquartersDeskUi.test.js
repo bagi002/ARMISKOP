@@ -38,6 +38,11 @@ const TASKS = [
 ];
 const edition = { turnNumber: 7, month: 4, year: 1960, lead: { category: 'war', title: 'Vijest od posljednjeg poteza', body: 'Na granici je potpisan sporazum.' },
   stories: [{ category: 'economy', title: 'Nova fabrika u gradu' }] };
+const report = { turnNumber: 7, isCurrent: true, year: 1960, month: 4,
+  states: [{ id: 5, name: states[0].name, isGone: false, spent: [], actions: [], expired: [], metrics: { before: null, after: null },
+    cash: { before: 1000, after: 1500, change: 500, announcedAfter: 1500, rows: [] } }],
+  chronicle: { turnNumber: 7, homeTotal: 1, home: [{ key: 'p', category: 'war', title: 'Primirje na granici', body: '', stateIds: [5], links: [] }],
+    world: { key: 'w', category: 'economy', title: 'Vijest iz svijeta', body: '' } } };
 const map = {
   map: { cols: 4, rows: 2, landCells: [0, 1, 2, 3, 4, 5, 6, 7], holders: [5, 5, 5, 9, 5, 9, 9, 9],
     officials: [5, 5, 5, 9, 5, 9, 9, 9], anchors: {} },
@@ -91,6 +96,7 @@ async function openHeadquarters(t, model, search = '') {
     } else if (path === '/pending-decisions/open') data = { pending: model.pending ?? [] };
     else if (path === '/wars') data = { wars: model.wars ?? [] };
     else if (path === '/chronicle/editions/latest') data = edition;
+    else if (path === '/multiplayer/turn-report') data = report;
     else if (path === '/map') data = map;
     else code = 404;
     return new Response(JSON.stringify({ data, message: 'Podaci nisu dostupni.' }), { status: code });
@@ -126,8 +132,10 @@ test('SP otvara tačne pregovore iz prve odluke i vraća izbor, dug red i fokus'
   assert.match(find(container, '.ks-hq-panel-head').textContent, /28 stavki/, 'spojeni red se broji onoliko puta koliko stavki nosi');
   assert.match(find(container, '.gs-dispatch-button').getAttribute('aria-label'), /Depeše: 28/);
   assert.ok(find(container, '.so-minimap-fog'));
-  assert.match(find(container, '.hq-edition-lead').textContent, /Vijest od posljednjeg potezaNa granici je potpisan sporazum/);
-  assert.match(find(container, '.hq-edition-other').textContent, /Nova fabrika u gradu/);
+  const changes = find(container, '.hq-changes');
+  assert.match(changes.textContent, /Kasa1\.500 EUR▲ 500 EUR/);
+  assert.match(changes.textContent, /Primirje na granici/);
+  assert.doesNotMatch(changes.textContent, /Vijest iz svijeta/);
   assert.equal(findButton(container, 'Otvori hroniku').getAttribute('href'), PATH + '/chronicle?turn=7');
   const open = findButton(lead, 'Odgovori');
   await click(open);
@@ -148,7 +156,7 @@ test('MP zadržava podatke pri prekidu, potvrđuje i povlači spremnost te vrać
   const model = { mode: 'multiplayer', status: status(), summary: { incomingMail: [], counts: {}, tasks: { turnNumber: 8, items: [], failedSources: [] } } };
   const { container, methodCalls } = await openHeadquarters(t, model, '?odluka=offers-offer-99');
   assert.match(container.textContent, /Ništa ne čeka/);
-  assert.match(container.textContent, /Vijest od posljednjeg poteza/);
+  assert.match(container.textContent, /Šta se promijenilo kod mene[\s\S]*Primirje na granici/);
   assert.ok(findButton(container, 'Otvori mapu'));
   assertSameNode(document.activeElement, find(find(container, '.ks-hq-panel-head'), 'h2'));
   await click(findButton(container, 'Spreman za potez'));
@@ -163,7 +171,7 @@ test('MP zadržava podatke pri prekidu, potvrđuje i povlači spremnost te vrać
   });
   assert.match(container.textContent, /Veza je prekinuta/);
   assert.match(container.textContent, /Zastarjelo stanje/);
-  assert.match(container.textContent, /Vijest od posljednjeg poteza/);
+  assert.match(container.textContent, /Šta se promijenilo kod mene[\s\S]*Primirje na granici/);
   assert.ok(find(container, '.so-minimap'));
   await React.act(async () => setModuleView('headquarters', CLASSIC_VIEW));
   assert.ok(!container.querySelector('.ks-hq'));

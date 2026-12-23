@@ -10677,7 +10677,7 @@ class ModeGuideUi584 <<module>> {
 }
 class LoadGameScreen584 <<React>>
 class SimulationHomePage584 <<React>> {
-  useSimulationRecord, useLatestChronicle; PlayerHeadquarters ili GmHeadquarters (REQ-SW-954)
+  useSimulationRecord; PlayerHeadquarters ili GmHeadquarters (REQ-SW-954)
 }
 class ShellTurnContext584 <<context>> {
   +onAdvanced (GameShell -> TurnControl na Stabu)
@@ -10699,7 +10699,7 @@ class PlayerStateBar613 <<React>> {
 class MyStateRedirect613 <<React>>
 ' REQ-SW-954: Srediste oko drzave igraca
 class PlayerHeadquarters954 <<React>> {
-  StateHeading, TaskQueue, DispatchFeed, MapPreview, ConfederationSpend, ModeGuide, InboundMailQueue
+  StateHeading, TaskQueue, StateChanges, MapPreview, ConfederationSpend, ModeGuide, InboundMailQueue
 }
 class GmHeadquarters954 <<React>> {
   StateHeading, plocice svijeta, DispatchFeed, TopStatesGrid, MapPreview
@@ -14716,7 +14716,10 @@ class HeadquartersReturnUi630 <<module>> {
 PlayerHeadquarters954 --> HeadquartersDesk630 : aktivan modul headquarters
 HeadquartersDesk630 --> HeadquartersDecisionQueue630
 class HeadquartersMap707 <<React>>
-class HeadquartersEdition707 <<React>>
+class "StateChanges" as HeadquartersEdition707 <<React>>
+class "headquartersChangesUi (REQ-SW-1423)" as HeadquartersChanges1008 <<module>> {
+  +buildHomeChanges(report, stateId, simulationId)
+}
 class HeadquartersMapUi707 <<module>> {
   +fitHeadquartersMap(bounds, aspect)
   +layoutHeadquartersCities(cities, frame, units)
@@ -14725,7 +14728,9 @@ class HeadquartersMapUi707 <<module>> {
 HeadquartersDesk630 --> HeadquartersMap707 : kadar izabrane države
 HeadquartersMap707 --> HeadquartersMapUi707 : proporcije prikaza i oznake
 HeadquartersMap707 --> StateMiniMap954 : rijeke, jezera i zajednička poluprovidna magla (REQ-SW-1353)
-HeadquartersDesk630 --> HeadquartersEdition707 : pregled konkretnog izdanja
+HeadquartersDesk630 --> HeadquartersEdition707 : promjene vođene države
+HeadquartersEdition707 --> HeadquartersChanges1008
+HeadquartersEdition707 --> TurnReportContext880 : record, reload, open
 HeadquartersDecisionQueue630 --> HeadquartersReturnUi630 : ključ stavke
 HeadquartersDesk630 --> HeadquartersDecisionUi630 : red po roku
 HeadquartersDecisionUi630 --> HeadquartersReturnUi630 : povratna adresa
@@ -15685,6 +15690,7 @@ class TurnReportCapture880 {
 }
 class TurnReportService880 {
   +getTurnReport(simulationId, playerId)
+  -splitStories() : domaće vijesti sa vezama, rat i mir prvi
 }
 class TurnReportRepository880 {
   +saveTurnBaseline(), completeTurnReportRow(), deleteOlderTurnReports()

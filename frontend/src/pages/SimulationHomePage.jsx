@@ -8,7 +8,6 @@ import GmHeadquarters from '../components/headquarters/GmHeadquarters';
 import PlayerHeadquarters from '../components/headquarters/PlayerHeadquarters';
 import { ErrorState, GameButton, LoadingState } from '../components/ui';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import useLatestChronicle from '../hooks/useLatestChronicle';
 import useSimulationRecord from '../hooks/useSimulationRecord';
 import { TOUR } from '../tutorial/tutorialTargets';
 
@@ -19,7 +18,6 @@ function SimulationHomePage() {
   const desk = useUiModule('headquarters') && resolveNavProfile(mode) === 'play' && Boolean(player);
   usePublishDeskShell(desk);
   const { simulation, isLoading, error, reload } = useSimulationRecord(simulationId);
-  const chronicle = useLatestChronicle(simulationId);
 
   if (!simulation && error) {
     return (
@@ -36,7 +34,7 @@ function SimulationHomePage() {
   const Headquarters = usesSeats && player ? PlayerHeadquarters : GmHeadquarters;
   return (
     <StyleScope active={desk} className={desk ? 'ks-hq' : 'hq-root'} data-tour={TOUR.hq}>
-      <Headquarters simulation={simulation} simulationId={simulationId} chronicle={chronicle} desk={desk} />
+      <Headquarters simulation={simulation} simulationId={simulationId} desk={desk} />
     </StyleScope>
   );
 }

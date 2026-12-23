@@ -7212,10 +7212,16 @@ participant "Središte" as Home630
 participant "Postojeći sažeci" as Data630
 participant "Dosije predmeta" as Detail630
 Player630 -> Home630 : ulaz u partiju
-Home630 -> Data630 : zadaci, mapa i posljednje izdanje
+Home630 -> Data630 : zadaci, mapa i izvještaj poteza
 Data630 --> Home630 : rokovi i poznati podaci
 Home630 -> Home630 : fokus izabrane države, vidljiva naselja, hidrogeografija i poluprovidna magla susjeda (#707, #937)
-Home630 --> Player630 : mapa, odluke po roku, naslovna vijest i kraći naslovi
+Home630 --> Player630 : mapa, odluke po roku, promjene kod mene i do dva domaća događaja (REQ-SW-1423)
+opt domaćih događaja nema
+  Home630 --> Player630 : traka je jedan red, mapa je veća
+end
+opt klik na broj ili događaj
+  Player630 -> Detail630 : sekcija države, rat, bitka, grad, kompanija ili vojska
+end
 opt pregled posljednjeg izdanja
   Player630 -> Home630 : Otvori hroniku
   Home630 --> Player630 : konkretno izdanje po broju poteza

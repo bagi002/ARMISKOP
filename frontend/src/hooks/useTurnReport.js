@@ -111,7 +111,7 @@ function useTurnReport(simulationId, multiplayer, { isHolding = false, isAutomat
   const isTurnLoading = Boolean(multiplayer.turnChanged && !multiplayer.turnLoadFailed);
   const isBlocking = isEnabled && (isTurnLoading || isChecking || waitingTurn !== null || isOpen);
   const coveredTurn = isEnabled ? record.report?.turnNumber ?? null : null;
-  const controls = useMemo(() => (isEnabled ? { isBlocking, isOpen, coveredTurn, open } : null), [coveredTurn, isBlocking, isEnabled, isOpen, open]);
+  const controls = useMemo(() => (isEnabled ? { isBlocking, isOpen, coveredTurn, open, record, reload: load } : null), [coveredTurn, isBlocking, isEnabled, isOpen, load, open, record]);
   return {
     controls, expect, close, reload: load, record, isOpen: isEnabled && isOpen,
     // Kratki sažetak poteza ostaje samo tamo gdje izvještaja nema: u GM partiji i kad se nije učitao.

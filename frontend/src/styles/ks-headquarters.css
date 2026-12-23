@@ -176,7 +176,7 @@
 .ks-hq .hq-confederation, .ks-hq .hq-guide { padding: 8px; border-top: 1px solid var(--ks-linija); }
 .ks-hq .hq-guide .ui-eyebrow { display: none; }
 
-.ks-hq .hq-feed.ui-panel {
+.ks-hq .hq-changes.ui-panel {
   grid-area: chronicle;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
