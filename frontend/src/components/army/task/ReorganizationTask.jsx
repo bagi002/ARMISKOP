@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { issueUnitOrder } from '../../../api/simulationMovementApi';
-import { formatKm } from '../../../utils/armyFormationPositionsUi';
 import { runForGroups } from '../../../utils/mapOrderUi';
 import { GameButton, GameTabs } from '../../ui';
+import { ReorganizationFormations, ReorganizationMoves } from './ReorganizationLists';
+import TaskPanel from './TaskPanel';
 
 const describeOutcome = (mode) => (mode.moves.length
   ? { count: `${mode.moves.length} izmj.`, result: mode.farBefore === mode.farAfter ? `dalekih ${mode.farAfter}` : `dalekih ${mode.farBefore} → ${mode.farAfter}` }
@@ -12,11 +14,17 @@ const NOTES = Object.freeze({
   full: 'Jedinica ostaje u svom gradu. Automatski naziv dobija broj u novoj formaciji.',
   relocate: 'Jedinice kreću na kraju poteza. Rezervni sastav, jedinice u bici i one koje su već na putu ostaju gdje jesu.'
 });
+const LISTS = Object.freeze([
+  { key: 'moves', label: 'Izmjene', hint: 'Svaka izmjena posebno; skini kvačicu sa one koju ne želiš' },
+  { key: 'formations', label: 'Po formacijama', hint: 'Broj podređenih, raspon i koliko ih je daleko, sada i poslije' }
+]);
 
-// Reorganizacija (REQ-SW-1376): načini sa ishodom, pa stavke izabranog načina i jedna primjena za sve prihvaćene.
-function ArmyMapReorganization({ reorganization, formations, simulationId, isSaving, onBatch }) {
+// Reorganizacija (REQ-SW-1376, REQ-SW-1417): načini sa ishodom, pa stavke izabranog načina i jedna primjena za sve prihvaćene.
+function ReorganizationTask({ work, reorganization, simulationId, isSaving, onBatch }) {
+  const { formations, back, panelRef } = work;
   const { mapUnits, positions, selection } = formations;
-  const { acceptedIds, choose, levelKey, levels, mode, modes, moves, setLevel, toggle } = reorganization;
+  const { acceptedIds, after, before, choose, levelKey, levels, mode, modes, moves, setLevel, toggle } = reorganization;
+  const [list, setList] = useState('moves');
   const isBusy = isSaving || mapUnits.isBusy;
   const accepted = moves.filter((move) => acceptedIds.has(move.memberId));
   const relocate = () => {
@@ -31,12 +39,16 @@ function ArmyMapReorganization({ reorganization, formations, simulationId, isSav
     choose(null);
   };
   return (
-    <section className="ks-panel ks-army-map-plan" aria-label="Reorganizacija">
-      <header>
-        <h2>Reorganizacija</h2>
-        {levels.length > 1 ? <GameTabs asFilter label="Nivo reorganizacije" tabs={levels} activeKey={levelKey} onChange={setLevel} /> : null}
-        {mode ? <GameButton size="small" variant="ghost" onClick={() => choose(null)}>Odustani</GameButton> : null}
-      </header>
+    <TaskPanel ref={panelRef} task="reorganize" className="ks-army-map-plan" title="Reorganizacija" backLabel="Formacije" onBack={back}
+      note={modes.some((entry) => entry.moves.length) || !positions ? 'Izaberi način i na karti vidi vojsku poslije izmjena. Ništa se ne mijenja dok ne potvrdiš.' : 'Formacije su raspoređene najbolje što se može sa sadašnjim jedinicama i gradovima.'}
+      footer={mode ? (
+        <>
+          <small>{NOTES[mode.key]} General sa uključenom reorganizacijom može ovo kasnije promijeniti.</small>
+          <GameButton onClick={() => choose(null)}>Odustani</GameButton>
+          <GameButton variant="primary" disabled={isBusy || accepted.length === 0} onClick={apply}>{mode.key === 'relocate' ? 'Izdaj naređenja' : 'Primijeni'} ({accepted.length})</GameButton>
+        </>
+      ) : null}>
+      {levels.length > 1 ? <div className="ks-task-level"><span>Šta se pomjera</span><GameTabs asFilter label="Nivo reorganizacije" tabs={levels} activeKey={levelKey} onChange={setLevel} /></div> : null}
       {positions ? (
         <div className="ks-army-map-modes" role="group" aria-label="Način reorganizacije">
           {modes.map((entry) => {
@@ -51,28 +63,15 @@ function ArmyMapReorganization({ reorganization, formations, simulationId, isSav
       ) : <p className="ui-muted">Prijedlog traži kartu partije.</p>}
       {mode ? (
         <>
-          <ul className="ks-army-map-moves" aria-label="Predložene izmjene">
-            {moves.map((move) => (
-              <li key={move.memberId}>
-                <input type="checkbox" checked={acceptedIds.has(move.memberId)} aria-label={`Prihvati: ${move.name}`} onChange={() => toggle(move.memberId)} />
-                <button type="button" className="ks-formation-pick" title="Izaberi jedinicu na karti" onClick={() => selection.replace([move.memberId])}>{move.name}</button>
-                <span>{formatKm(move.kmBefore)} → {formatKm(move.kmAfter)}</span>
-                <small>{mode.key === 'relocate' ? `${move.fromCity} → ${move.cityName} · put ${formatKm(move.travelKm)}` : `${move.fromName} → ${move.toName}`}</small>
-              </li>
-            ))}
-          </ul>
-          <footer>
-            <small>{NOTES[mode.key]} General sa uključenom reorganizacijom može ovo kasnije promijeniti.</small>
-            <GameButton variant="primary" disabled={isBusy || accepted.length === 0} onClick={apply}>
-              {mode.key === 'relocate' ? 'Izdaj naređenja' : 'Primijeni'} ({accepted.length})
-            </GameButton>
-          </footer>
+          <GameTabs asFilter label="Pregled prijedloga" tabs={LISTS} activeKey={list} onChange={setList} />
+          {list === 'moves' ? <ReorganizationMoves moves={moves} mode={mode} acceptedIds={acceptedIds} onToggle={toggle} onChoose={(id) => selection.replace([id])} />
+            : <ReorganizationFormations before={before} after={after} isUnits={levelKey === 'units'} />}
         </>
-      ) : <p className="ui-muted">{modes.some((entry) => entry.moves.length) ? 'Izaberi način da na karti vidiš vojsku poslije izmjena. Ništa se ne mijenja dok ne potvrdiš.' : 'Formacije su raspoređene najbolje što se može sa sadašnjim jedinicama i gradovima.'} Za prostor jedne brigade ili divizije prvo je izaberi u spisku.</p>}
+      ) : null}
       {mapUnits.notice ? <p className="is-warn" role="status">{mapUnits.notice}</p> : null}
       {mapUnits.message ? <p className="is-short" role="alert">{mapUnits.message}</p> : null}
-    </section>
+    </TaskPanel>
   );
 }
 
-export default ArmyMapReorganization;
+export default ReorganizationTask;

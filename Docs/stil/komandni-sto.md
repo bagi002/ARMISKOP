@@ -150,7 +150,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
 | Država → Teritorija | registar gradova ili fabrika lijevo, pokazatelji i dostupne odluke desno; povratak iz dosijea zadržava registar, filter, sortiranje i fokus na stavci |
 | Odnosi | kartice Države, Pregovori i Arhiva; registar država lijevo, desno dosije sa odjeljcima Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija |
-| Vojska → Raspored | stablo organizacije preko cijele širine, ispod njega radnje za izbor; jednim klikom stablo ide preko cijelog ekrana. Karta: područja formacija lijevo, spisak formacija i reorganizacija desno. Spisak: jedinice po formacijama lijevo, karta i radnje desno |
+| Vojska → Raspored | zaglavlje sa prikazom i vidom vojske, desno jedna ploča posla od 400 px. Stablo: organizacija lijevo, jednim klikom preko cijelog ekrana. Karta: preko cijele površine, a zaglavlje, ploča i alatke su na njoj. Spisak: jedinice po formacijama, pa mala karta |
 | Bitka | odnos snaga i odluke lijevo, mapa fronta desno; ispod tok bitke i gubici |
 | Tuđa država | odnos, radnja prema odnosu, grafikon i ambasada lijevo (za republiku iz konfederacije njeni uslovi); desno „Mi i oni“ i nacionalnosti; javni podaci u traci |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
@@ -241,7 +241,13 @@ Raspored prvo otvara Stablo (REQ-SW-1370); Spisak je druga slika iste organizaci
 karti, a radnje važe za sve izabrane jedinice. Karta (REQ-SW-1375) je zaseban prikaz: formacija ima istu boju na karti i u
 spisku, uz boju uvijek stoji naziv, a prijedlog reorganizacije se vidi kao „Sada“ i „Poslije“ prije potvrde.
 Prostor formacije (REQ-SW-1377) je isprekidana linija, a puna boja unutar nje je dio koji dobija svaka brigada.
-Ploča radnji ima stalnu visinu, pa se ništa ne pomjera kada se izbor promijeni.
+
+Tri vrste izbora imaju tri izgleda (REQ-SW-1417): prikaz su velike kartice sa simbolom (`.ks-formation-layouts`), vid vojske je
+prekidač uz naslov (`.ks-formation-branch`), a pretraga i filteri (`.ks-formation-search`) stoje iznad spiska na koji se odnose.
+Desno je tačno jedna ploča (`.ks-task`) sa jednim poslom. Nova radnja nad izborom dobija svoj posao u `components/army/task/`
+ili stavku u „Još“, a ne odjeljak ispod postojećih. Ploča uvijek ima isti okvir: povratak sa nazivom onoga na šta vraća, naziv
+posla, sadržaj i potvrdu na dnu. Tri glavne radnje su pločice sa simbolom; zabranjena ostaje vidljiva sa razlogom.
+Na Karti ploča raste sa sadržajem, a u Stablu i Spisku ima stalnu visinu, pa se ništa ne pomjera kada se izbor promijeni.
 
 Kartica u stablu odgovara na dva pitanja: šta je ovo i da li nešto traži pažnju. Zato nosi simbol, naziv, popunu i
 najviše jednu oznaku. Novi broj ne ide na karticu, nego u okvir uz pokazivač ili u ploču izbora. Pripadnost se mijenja

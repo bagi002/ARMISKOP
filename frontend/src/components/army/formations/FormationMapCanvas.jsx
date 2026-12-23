@@ -9,14 +9,18 @@ import { createFormationLinksOverlay } from '../../../utils/mapRenderer/formatio
 import { resolveMapPickOptions } from '../../../utils/mapScreenUi';
 import CanvasMapFrame from '../../map/CanvasMapFrame';
 import MapUnitContextMenu from '../../map/MapUnitContextMenu';
+import FormationMapTools from './FormationMapTools';
 
 const located = (node) => node?.x !== undefined;
 const NO_MOVES = Object.freeze([]);
 const NONE = Object.freeze(new Set());
+// Na Karti platno ide preko cijele površine (REQ-SW-1417), pa kadar ostavlja mjesto zaglavlju, ploči desno i alatkama dolje.
+const DESK_FRAME = Object.freeze({ aspect: 2.05, insets: { top: 0.09, right: 0.22, bottom: 0.05 } });
 
 // Platno karte (REQ-SW-1361, REQ-SW-1375): ista scena i ista naređenja kao glavna mapa, uz područje svake formacije u njenoj
 // boji i strelice reorganizacije (REQ-SW-1376). Mala karta uz Spisak (isCompact) crta samo područje izbora. Bira se samo ova vojska; tuđe jedinice ostaju vidljive kao mete.
-function FormationMapCanvas({ formations, armyId, centerRequest, layout = formations.layout, moves = NO_MOVES, acceptedIds = NONE, area = null, frameAspect, isCompact = false, children = null }) {
+// centerRequest: { key, target } je zahtjev da se kadar vrati na cijelu vojsku ili na izbor.
+function FormationMapCanvas({ formations, armyId, centerRequest, layout = formations.layout, moves = NO_MOVES, acceptedIds = NONE, area = null, onCenter = null, isCompact = false, children = null }) {
   const { mapState: { record }, mapUnits, matched, positions, selection, stateIds } = formations;
   const [menu, setMenu] = useState(null);
   const [wantsCities, setWantsCities] = useState(false);
@@ -45,22 +49,27 @@ function FormationMapCanvas({ formations, armyId, centerRequest, layout = format
   // Kadar se mijenja samo na otvaranju i na zahtjev, da izbor u spisku ne pomjera kartu ispod kursora.
   const frame = useMemo(() => {
     const army = mapUnits.nodes.filter((node) => Number(node.armyId) === Number(armyId) && located(node));
-    const chosen = centerRequest ? [...highlightIds].map((id) => nodeById.get(id)).filter(located) : [];
-    return resolveFrame(chosen.length ? chosen : army, scene.worldBox, `${armyId}-${centerRequest}`, frameAspect);
+    const chosen = centerRequest.target === 'selection' ? [...highlightIds].map((id) => nodeById.get(id)).filter(located) : [];
+    const box = isCompact ? [] : [DESK_FRAME.aspect, DESK_FRAME.insets];
+    const wanted = resolveFrame(chosen.length ? chosen : army, scene.worldBox, `${armyId}-${centerRequest.key}`, ...box);
+    return wanted && { ...wanted, isExact: centerRequest.key > 0 };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [armyId, centerRequest]);
+  }, [armyId, centerRequest.key]);
 
+  // Dok se crta ili provjerava prostor, klik po karti ne mijenja izbor, da se nacrtano ne izgubi.
+  const isLocked = Boolean(area?.isDrawing || plan);
   const handleSelect = (target, meta = {}) => {
     setMenu(null);
+    if (isLocked) return undefined;
     if (mapUnits.pending) return mapUnits.handleMapClick(target, meta);
     if (target?.kind === 'unit') return selection.chooseFromMap([target.unitId], meta.additive);
     return meta.additive ? undefined : selection.clear();
   };
-  const selectInBox = (rect) => selection.chooseFromMap(mapUnits.nodes.filter((node) => located(node)
+  const selectInBox = (rect) => !isLocked && selection.chooseFromMap(mapUnits.nodes.filter((node) => located(node)
     && node.x >= rect.minX && node.x <= rect.maxX && node.y >= rect.minY && node.y <= rect.maxY).map((node) => node.id));
   const openMenu = (target, point) => {
     const items = buildContextMenuItems({ target, ownStateIds: stateIds, airborneOnly: mapUnits.isAirOnly, hasAir: mapUnits.hasAir });
-    setMenu(mapUnits.commandable.length && items.length ? { target, x: point.x, y: point.y } : null);
+    setMenu(!isLocked && mapUnits.commandable.length && items.length ? { target, x: point.x, y: point.y } : null);
   };
 
   // Gradovi su potrebni kao cilj naređenja; inače bi natpisi zaklonili jedinice i područja.
@@ -73,8 +82,7 @@ function FormationMapCanvas({ formations, armyId, centerRequest, layout = format
       focus={frame} airRangePoints={mapUnits.airRangePoints} zone={outline ? null : zone} tool={tool} hint={area?.hint ?? mapUnits.hint}
       pickOptions={(interaction) => resolveMapPickOptions(mapUnits, interaction)}>
       {children}
-      <button type="button" className="ui-button size-small ks-formation-map-cities" aria-pressed={wantsCities || needsCities} disabled={needsCities}
-        onClick={() => setWantsCities((value) => !value)}>Gradovi</button>
+      <FormationMapTools hasSelection={selection.selectedIds.size > 0} wantsCities={wantsCities} needsCities={needsCities} onCenter={onCenter} onCitiesChange={setWantsCities} />
       <MapUnitContextMenu menu={menu} ownStateIds={stateIds} airborneOnly={mapUnits.isAirOnly} hasAir={mapUnits.hasAir} onAction={mapUnits.issue} onClose={() => setMenu(null)} />
     </CanvasMapFrame>
   );

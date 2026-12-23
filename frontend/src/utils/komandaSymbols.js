@@ -10,7 +10,16 @@ const KOMANDA_SYMBOLS = Object.freeze({
   raspored: 'M6 8h22l-4-4M30 16H8l4 4',
   pakt: 'M4 12h9l-3-3M13 12l-3 3M32 12h-9l3-3M23 12l3 3M18 4v16',
   savez: 'M14 6a6 6 0 100 12 6 6 0 000-12zM22 6a6 6 0 100 12 6 6 0 000-12z',
-  prolaz: 'M4 12h26l-6-6M30 12l-6 6M13 5v3M13 16v3'
+  prolaz: 'M4 12h26l-6-6M30 12l-6 6M13 5v3M13 16v3',
+  stablo: 'M13 2h10v6H13zM18 8v8M6 16v-4h24v4M2 16h8v6H2zM14 16h8v6h-8zM26 16h8v6h-8z',
+  karta: 'M4 5l9-2 10 3 9-2v15l-9 2-10-3-9 2zM13 3v15M23 6v15',
+  spisak: 'M4 5h5M13 5h19M4 12h5M13 12h19M4 19h5M13 19h19',
+  premjesti: 'M3 12h23M19 5l7 7-7 7M32 4v16',
+  prostor: 'M8 7l12-4 12 6-4 10-15 2-9-7zM16 12h4M18 10v4',
+  formacija: 'M4 4h28v16H4zM18 8v8M14 12h8',
+  reorganizacija: 'M4 8h20l-5-5M32 16H12l5 5',
+  jos: 'M7 12h3M17 12h3M27 12h3',
+  filter: 'M8 4h20l-8 9v7l-4 2v-9z'
 });
 
 const TREATY_SYMBOLS = Object.freeze({ alliance: 'savez', trade: 'raspored', non_aggression: 'pakt', passage: 'prolaz' });

@@ -4467,7 +4467,7 @@ ArmyAutoOpen1366 --> ArmyDetailsPage : direktan ulaz kada je tačno jedna vlasti
 
 ' REQ-SW-1375, REQ-SW-1376: karta formacija i reorganizacija (#962)
 component "Karta formacija\n(ArmyMapDesk, formationAreasPainter)" as ArmyMap962
-Formations863 --> ArmyMap962 : prikaz Karta
+Formations863 --> ArmyMap962 : prikaz Karta, preko cijele površine
 ArmyMap962 --> Regroup863 : male izmjene i novi sastav
 ArmyMap962 --> GroupBatch863 : move za prihvaćene stavke
 ArmyMap962 --> MovementUi351 : naređenja za daleke jedinice
@@ -4477,6 +4477,17 @@ component "Raspored po prostoru\n(useFormationArea, armyAreaUi; shared: areaDepl
 ArmyMap962 --> FormationArea963 : nacrtana linija i izabrana formacija
 FormationArea963 --> MovementUi351 : garrison, move ili rebase za svaku jedinicu
 FormationArea963 --> GroupBatch863 : area (simulation_army_groups.map_area)
+
+' REQ-SW-1417: jedna ploča posla i tri vrste izbora (#1019)
+component "Zaglavlje i pretraga Rasporeda\n(FormationHead, FormationSearch)" as FormationHead1019
+component "Ploča posla\n(useFormationTask, armyTaskUi, components/army/task)" as ArmyTask1019
+component "Radnje jednog čvora\n(armyNodeActionsUi, ArmyActionList)" as NodeActions1019
+Formations863 --> FormationHead1019 : prikaz, vid vojske, pretraga i filteri
+Formations863 --> ArmyTask1019 : izbor i osnovni posao prikaza
+ArmyMap962 --> ArmyTask1019 : spisak formacija, prostor i reorganizacija
+ArmyTask1019 --> NodeActions1019 : „Još“
+ArmyTask1019 --> GroupBatch863 : premještanje, nova formacija, popuna
+ArmyTask1019 --> MovementUi351 : naređenja za izbor
 
 ' REQ-SW-1370 do REQ-SW-1374: stablo organizacije i kartice vojske (#951, #892, #916, #930)
 component "Stablo vojske\n(ArmyTree, okvir sa brojevima, prikaz preko cijelog ekrana)" as ArmyTree951

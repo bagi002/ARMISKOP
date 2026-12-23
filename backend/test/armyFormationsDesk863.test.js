@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { React, click, findButton, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
 
-// Ponašanje Spiska u Rasporedu i odjeljka „Promijeni sastav“ na mapi (REQ-SW-1361, REQ-SW-1363, REQ-SW-1375, Issue-i #863 i #962); Stablo je u armyTreeDesk951.
+// Ponašanje Spiska u Rasporedu i odjeljka „Promijeni sastav“ na mapi (REQ-SW-1361, REQ-SW-1363, REQ-SW-1375, Issue-i #863 i #962);
+// Stablo je u armyTreeDesk951, a jedna ploča desno u armyTaskPanel1019.
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
 const Details = load('pages/SimulationArmyDetailsPage.jsx').default;
 const Organization = load('components/map/MapUnitOrganization.jsx').default;
@@ -73,20 +74,25 @@ test('Spisak ima sve jedinice, stanje Rezerve i prostornu provjeru, a Stablo je 
   assert.equal(new URLSearchParams(view.location.search).get('layout'), 'list');
 });
 
-test('Karta ima formacije, prebacivanje izbora i povratak na radnje u Spisku; bez mape nema prijedloga', async (t) => {
+test('Karta ima formacije, prebacivanje izbora i sve radnje na istom mjestu; bez mape nema prijedloga', async (t) => {
   const { view, sent } = await openFormations(t, { layout: 'map' });
   const { container } = view;
   const list = () => container.querySelector('.ks-army-map-list');
+  const selected = () => container.querySelector('.ks-formation-selection');
   assert.match(container.querySelector('.ks-formation-map').textContent, /Partija nema mapu/);
-  assert.match(container.querySelector('.ks-army-map-plan').textContent, /Prijedlog traži kartu/);
+  const entry = container.querySelector('.ks-task-entry');
+  assert.match(entry.textContent, /Reorganizacija.*Prijedlog traži kartu/);
+  assert.ok(entry.hasAttribute('disabled'), 'bez karte nema prijedloga');
   assert.ok(!findButton(list(), 'Prebaci ovdje'), 'bez izbora nema cilja');
   await click(findButton(list(), '2. BRIGADA'));
-  assert.match(container.querySelector('.ks-army-map-selection').textContent, /2\. BRIGADA.*Jedinica 2 /);
+  assert.match(selected().textContent, /2\. BRIGADA.*Jedinica2/);
+  await click(findButton(selected(), 'Formacije'));
+  assert.match(list().textContent, /2\. BRIGADA.*Radnje ›/, 'izbor ostaje i u spisku formacija');
   await click(findButton(list(), 'Prebaci ovdje'));
   assert.deepEqual(sent.at(-1), { action: 'move', moves: [{ groupId: 2, parentGroupId: 3 }], removeEmptied: false });
-  await click(findButton(container, 'Sastav i naoružanje u Spisku ›'));
+  await click(findButton(container, 'Spisak'));
   assert.equal(new URLSearchParams(view.location.search).get('layout'), 'list');
-  assert.match(container.querySelector('.ks-formation-selection').querySelector('h2').textContent, /2\. BRIGADA/, 'izbor ostaje isti');
+  assert.match(selected().querySelector('h2').textContent, /2\. BRIGADA/, 'izbor ostaje isti');
 });
 
 test('više izabranih jedinica jednim zahtjevom prelazi u drugu i u novu formaciju', async (t) => {
@@ -98,7 +104,8 @@ test('više izabranih jedinica jednim zahtjevom prelazi u drugu i u novu formaci
   const panel = () => container.querySelector('.ks-formation-selection');
   assert.match(panel().textContent, /Izabrano: jedinica 2/);
   assert.match(panel().textContent, /Puške8001\.00020050/);
-  const target = [...panel().querySelector('.ks-formation-targets').querySelectorAll('li')].find((entry) => entry.textContent.includes('3. BRIGADA'));
+  await click(findButton(panel(), 'Premjesti'));
+  const target = [...container.querySelector('.ks-formation-targets').querySelectorAll('li')].find((entry) => entry.textContent.includes('3. BRIGADA'));
   await click(findButton(target, 'Prebaci'));
   assert.deepEqual(sent.at(-1), { action: 'move', moves: [{ groupId: 21, parentGroupId: 3 }, { groupId: 22, parentGroupId: 3 }], removeEmptied: false });
   await click(findButton(panel(), 'Popuni iz Rezerve'));
@@ -111,7 +118,10 @@ test('greška mape ne zaustavlja spisak', async (t) => {
   assert.match(view.container.querySelector('.ks-formation-map').textContent, /Karta nije učitana.*Mapa ne radi/);
   await pick('2. BRIGADA');
   assert.match(view.container.querySelector('.ks-formation-selection').querySelector('h2').textContent, /2\. BRIGADA/);
-  assert.ok(findButton(view.container, '✎ Izmijeni'), 'sve radnje jednog čvora ostaju dostupne');
+  await click(findButton(view.container, 'Još'));
+  for (const label of ['Izmijeni', 'Nova podgrupa', 'Pretvori u jedinicu', 'Prebaci u drugu vojsku', 'Modernizuj iz Rezerve', 'Cijelo naoružanje', 'Obriši čvor']) {
+    assert.ok(findButton(view.container, label), `radnja „${label}“ ostaje dostupna`);
+  }
 });
 
 test('glavna mapa učitava vojsku tek kad se sastav otvori i osvježi jedinice poslije izmjene', async (t) => {

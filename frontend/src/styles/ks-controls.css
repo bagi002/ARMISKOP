@@ -153,7 +153,7 @@
 /* Izlaz (REQ-SW-1415): spisak izblijedi u CSS-u, a prozore koje React ukloni prikazuje utils/exitMotion.js. */
 [data-ui-style='komanda'] .gs-popover[hidden] { animation: none; opacity: 0; pointer-events: none; }
 [data-ui-style='komanda'].ks-screen {
-  animation: ks-screen-fade var(--ks-prelaz-kartica) var(--ks-prelaz-kriva) both;
+  animation: ks-screen-fade var(--ks-prelaz-kartica) var(--ks-prelaz-kriva) backwards;
 }
 [data-ui-style='komanda'] .ui-modal-backdrop {
   transition: opacity var(--ks-prelaz-izlaz) var(--ks-prelaz-kriva);

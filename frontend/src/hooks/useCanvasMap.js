@@ -152,12 +152,13 @@ function useCanvasMap(scene, {
   });
 
   // Fokus na tacku mape (npr. "Prikazi na mapi"): centar kamere i bar nivo Region. Ceka prvu kameru (isReady),
-  // jer prvo uklapanje mape ima odnos 1 i samo ne pokrece novi prikaz.
+  // jer prvo uklapanje mape ima odnos 1 i samo ne pokrece novi prikaz. isExact vraca tacno taj kadar i kada je mapa vec uvecana.
   useEffect(() => {
     if (!focus || !cameraRef.current) return;
     const fitView = resolveFit(sceneRef, viewportRef);
     if (!fitView) return;
-    applyCamera({ cx: focus.x, cy: focus.y, scale: Math.max(cameraRef.current.scale, fitView.scale * (focus.zoomRatio ?? 3)) });
+    const scale = fitView.scale * (focus.zoomRatio ?? 3);
+    applyCamera({ cx: focus.x, cy: focus.y, scale: focus.isExact ? scale : Math.max(cameraRef.current.scale, scale) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus?.key, isReady]);
 

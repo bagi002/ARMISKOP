@@ -8,8 +8,9 @@ const commonElite = (units) => {
   return levels.size === 1 ? [...levels][0] : '';
 };
 
-// Naoružanje i popuna izbora (REQ-SW-1361): ima, treba, fali i koliko od toga već leži u Rezervi, pa radnje za sve izabrane jedinice.
-function SelectionSupply({ formations, isSaving, isSingle, node, onPullFromLessElite, onBatch, onOpenWeapons, onOpenProcurement }) {
+// Naoružanje i popuna izbora (REQ-SW-1361): ima, treba, fali i koliko od toga već leži u Rezervi, pa popuna, elitnost i automatska
+// popuna za sve izabrane jedinice. Modernizacija i ostale radnje su u „Još“ (REQ-SW-1417).
+function SelectionSupply({ formations, isSaving, isSingle, onBatch, onOpenWeapons, onOpenProcurement }) {
   const { summary: { roots, units, supply, missing } } = formations;
   const canRefill = supply.some((row) => row.missing > 0 && row.reserve > 0);
   const refillHint = missing === 0 ? 'Izabrane jedinice su popunjene'
@@ -25,32 +26,26 @@ function SelectionSupply({ formations, isSaving, isSingle, node, onPullFromLessE
   const isBlocked = isSaving || isRunning || units.length === 0;
   return (
     <section aria-labelledby="formacije-naoruzanje">
-      <h3 id="formacije-naoruzanje">Naoružanje i popuna</h3>
-      <div className="ks-formation-supply-work">
-        <SupplyTable rows={supply} onOpenCategory={isSingle ? (cat) => onOpenWeapons({ cat }) : null} />
-        <div className="ks-formation-supply-controls">
-          <div className="ks-formation-actions">
-            <GameButton size="small" variant={canRefill ? 'primary' : 'secondary'} disabled={isBlocked || !canRefill} title={refillHint} onClick={() => run({ action: 'refill' })}>Popuni iz Rezerve</GameButton>
-            <GameButton size="small" disabled={isBlocked} title="Zamijeni slabije naoružanje jačim iz Rezerve" onClick={() => run({ action: 'upgrade' })}>Modernizuj iz Rezerve</GameButton>
-            {node && onPullFromLessElite ? <GameButton size="small" disabled={isBlocked} title="Jače naoružanje dolazi iz manje elitnih jedinica, a slabije ide njima" onClick={() => onPullFromLessElite(node)}>Uzmi od manje elitnih</GameButton> : null}
-            {isSingle ? <GameButton size="small" variant="ghost" onClick={() => onOpenWeapons()}>Cijelo naoružanje ›</GameButton> : null}
-            <GameButton size="small" variant={missing > 0 && !canRefill ? 'secondary' : 'ghost'} onClick={onOpenProcurement}>Nabavke ›</GameButton>
-          </div>
-          <div className="ks-formation-actions">
-            <label>Elitnost{' '}
-              <select value={commonElite(units)} disabled={isBlocked} title="Elitnija jedinica dobija jače naoružanje pri popuni" onChange={(event) => run({ action: 'elite', eliteLevel: Number(event.target.value) })}>
-                {commonElite(units) === '' ? <option value="" disabled>Različit</option> : null}
-                {UNIT_ELITE_LEVELS.map(({ level, label }) => <option key={level} value={level}>{label}</option>)}
-              </select>
-            </label>
-            <label className="ks-formation-check" title="Jedinica se sama popunjava iz Rezerve na kraju poteza">
-              <input type="checkbox" checked={allAuto} disabled={isBlocked} ref={(input) => { if (input) input.indeterminate = autoCount > 0 && !allAuto; }}
-                onChange={() => run({ action: 'autoRefill', enabled: !allAuto })} />
-              Automatska popuna{autoCount > 0 && !allAuto ? ` (${autoCount} od ${units.length})` : ''}
-            </label>
-          </div>
-        </div>
+      <header>
+        <h3 id="formacije-naoruzanje">Naoružanje i popuna</h3>
+        {isSingle ? <GameButton size="small" variant="ghost" onClick={() => onOpenWeapons()}>Cijelo naoružanje ›</GameButton> : null}
+      </header>
+      <SupplyTable rows={supply} onOpenCategory={isSingle ? (cat) => onOpenWeapons({ cat }) : null} />
+      <div className="ks-task-buttons">
+        <GameButton size="small" variant={canRefill ? 'primary' : 'secondary'} disabled={isBlocked || !canRefill} title={refillHint} onClick={() => run({ action: 'refill' })}>Popuni iz Rezerve</GameButton>
+        <label>Elitnost{' '}
+          <select value={commonElite(units)} disabled={isBlocked} title="Elitnija jedinica dobija jače naoružanje pri popuni" onChange={(event) => run({ action: 'elite', eliteLevel: Number(event.target.value) })}>
+            {commonElite(units) === '' ? <option value="" disabled>Različit</option> : null}
+            {UNIT_ELITE_LEVELS.map(({ level, label }) => <option key={level} value={level}>{label}</option>)}
+          </select>
+        </label>
       </div>
+      {missing > 0 && !canRefill ? <p className="ui-muted">Rezerva nema ono što ovdje fali. <button type="button" className="ks-task-link" onClick={onOpenProcurement}>Nabavke ›</button></p> : null}
+      <label className="ks-formation-check" title="Jedinica se sama popunjava iz Rezerve na kraju poteza">
+        <input type="checkbox" checked={allAuto} disabled={isBlocked} ref={(input) => { if (input) input.indeterminate = autoCount > 0 && !allAuto; }}
+          onChange={() => run({ action: 'autoRefill', enabled: !allAuto })} />
+        Automatska popuna{autoCount > 0 && !allAuto ? ` (${autoCount} od ${units.length})` : ''}
+      </label>
     </section>
   );
 }
