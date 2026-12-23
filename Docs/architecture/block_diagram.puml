@@ -4600,4 +4600,9 @@ component "ScenarioSoonToggle + groupScenariosByStatus
 (spremni, traže dopunu, sklopljeno Uskoro)" as ScenarioOrder936
 Library960 --> ScenarioOrder936
 WizardScenario961 --> ScenarioOrder936
+
+' REQ-SW-1404: podjela koda po ekranima (#925)
+component "lazyRoutes + RouteLoadingFallback\n(React.lazy, prefetch Mapa/Država/Vojska)" as LazyRoutes925
+component "chunkLoadError + RenderRecovery\n(poruka + Učitaj ponovo)" as ChunkRecovery925
+LazyRoutes925 --> ChunkRecovery925
 @enduml

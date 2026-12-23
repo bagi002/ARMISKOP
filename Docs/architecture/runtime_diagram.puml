@@ -8097,4 +8097,17 @@ ScenApi936 --> ScenView936 : katalog mapa
 ScenView936 -> ScenUi936 : groupScenariosByStatus(maps)
 ScenUi936 --> ScenView936 : ready, blocked, soon
 ScenView936 -> ScenView936 : prikaži ready + blocked, sklopi soon (N)
+
+' REQ-SW-1404: podjela koda po ekranima (#925)
+participant "App / AppLayout" as App925
+participant "lazyRoutes" as Lazy925
+participant "RenderRecovery" as Rec925
+App925 -> Lazy925 : React.lazy ekran
+alt dio učitan
+  Lazy925 --> App925 : komponenta ekrana
+  App925 -> Lazy925 : prefetchGamePages() poslije ulaska u partiju
+else greška učitavanja dijela
+  Lazy925 --> Rec925 : ChunkLoadError
+  Rec925 --> App925 : poruka i dugme „Učitaj ponovo“
+end
 @enduml
