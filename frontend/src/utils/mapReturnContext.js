@@ -1,8 +1,9 @@
 import { RETURN_PARAM } from './cityReturnPath.js';
+import { normalizeMapBranch } from './mapBranchFilterUi.js';
 import { resolveMapSelection } from './mapScreenUi.js';
 
 const MAP_MODES = ['states', 'confederations', 'nationalities'];
-const CONTEXT_PARAMS = ['selection', 'mapMode', 'mapCities', 'mapUnits', 'camera'];
+const CONTEXT_PARAMS = ['selection', 'mapMode', 'mapCities', 'mapUnits', 'mapBranch', 'camera'];
 
 function readMapContext(params) {
   const match = /^(state|city|unit)-(\d+)$/.exec(params.get('selection') ?? '');
@@ -17,6 +18,7 @@ function readMapContext(params) {
     mode: MAP_MODES.includes(mode) ? mode : 'states',
     areCitiesVisible: params.get('mapCities') !== '0',
     areUnitsVisible: params.get('mapUnits') !== '0',
+    unitBranch: normalizeMapBranch(params.get('mapBranch')),
     camera
   };
 }
@@ -30,6 +32,7 @@ function writeMapContext(params, { selection, view, camera, keepView = false }) 
   if (view.mode !== 'states') next.set('mapMode', view.mode);
   if (!view.areCitiesVisible) next.set('mapCities', '0');
   if (!view.areUnitsVisible) next.set('mapUnits', '0');
+  if (view.unitBranch && view.unitBranch !== 'all') next.set('mapBranch', view.unitBranch);
   if (camera) next.set('camera', [camera.cx, camera.cy, camera.zoomRatio].map((value) => Number(value.toFixed(4))).join(','));
   return next;
 }

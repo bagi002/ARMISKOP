@@ -17,6 +17,10 @@
   box-shadow: var(--ks-dubina-dugme);
 }
 .ks-map-control-group { display: flex; align-items: stretch; gap: 3px; min-width: 0; }
+.ks-map-branch { display: flex; }
+.ks-map-branch .ks-map-command { border-radius: 0; margin-left: -1px; }
+.ks-map-branch .ks-map-command:first-child { border-radius: var(--ks-oblina) 0 0 var(--ks-oblina); margin-left: 0; }
+.ks-map-branch .ks-map-command:last-child { border-radius: 0 var(--ks-oblina) var(--ks-oblina) 0; }
 .ks-map-legend-tools { align-items: center; }
 .ks-map-command, .ks-map-view-popover > .gs-popover-trigger {
   display: inline-flex;
