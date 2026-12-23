@@ -88,18 +88,6 @@
 .ks-world-record-screen .simulation-home-layout { min-width: 0; }
 .ks-world-record-screen .city-page-navigation { z-index: 2; }
 
-/* Tuđa država (REQ-SW-1348): odnos i ambasada lijevo, narod desno. */
-.ks-world-record-screen:has(> .ks-foreign-state) { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; }
-.ks-foreign-state { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.ks-foreign-state .ks-bar-title h1 { display: flex; align-items: center; gap: 9px; }
-.ks-foreign-work { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 59fr) minmax(0, 41fr); flex: 1; gap: 10px; min-height: 0; }
-.ks-foreign-status { display: flex; align-items: center; margin: 0; }
-.ks-foreign-status:not(:empty) { padding: 12px 0 0; }
-.ks-foreign-state .embassy-card { padding-top: 14px; }
-.ks-foreign-state .embassy-section { padding: 12px 14px; border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
-.ks-foreign-state .embassy-columns { gap: 12px; margin-top: 8px; }
-.ks-foreign-people { padding: 14px 18px; }
-
 /* Kompanije (REQ-SW-1389): registar i signali tržišta lijevo, dosije desno. */
 .ks-companies > .ks-company-split, .ks-company-panel, .ks-company-panel > .ks-company-split { flex: 1; min-height: 0; }
 .ks-company-panel { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }

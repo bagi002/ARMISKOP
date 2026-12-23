@@ -4,8 +4,8 @@ import { GameButton } from '../ui';
 
 // "Ponudi sporazum" (REQ-SW-364): vrsta, druga drzava, trajanje i smjer prava prolaza.
 // limits (REQ-SW-910): zabranjene vrste su onemogucene, a razlog se prikazuje ispod izbora.
-function TreatyOfferForm({ initialTargetId, stateId, states, limits, busy, onSubmit, onCancel }) {
-  const draft = useTreatyOfferDraft({ initialTargetId, stateId, states, limits, onSubmit });
+function TreatyOfferForm({ initialTargetId, initialKind, stateId, states, limits, busy, onSubmit, onCancel }) {
+  const draft = useTreatyOfferDraft({ initialTargetId, initialKind, stateId, states, limits, onSubmit });
   const { targets, toStateId, setToStateId, kind, changeKind, durationTurns, setDurationTurns, direction, setDirection, definition, denial } = draft;
   const submit = (event) => {
     event.preventDefault();

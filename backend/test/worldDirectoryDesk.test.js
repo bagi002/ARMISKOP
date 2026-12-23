@@ -62,7 +62,9 @@ async function open(t, path, { mode = 'multiplayer', player = 1, Shell = null, c
             : engineer ? { engineer } : city ? cityRecord(city, simulation)
               : address.endsWith('/status') ? { players, proposals: [] }
                 : address.endsWith('/finances') ? { state: { ...states[0], budget: 2080 }, simulation, incomeForecast: { total: 200 }, obligations: { total: 20 } }
-                  : address.endsWith('/diplomacy') ? { relations: [], treaties: [], states } : {};
+                  : address.endsWith('/diplomacy') ? { relations: [], treaties: [], states }
+                    : address.endsWith('/diplomacy/states/1') ? { state: states[0], states, turnNumber: 6, relations: [{ stateId: 2, name: states[1].name, value: 20 }] }
+                      : address.includes('/compare/') ? { turnNumber: 6, own: { ...states[0], agreements: [] }, other: { ...states[1], agreements: [], closedTurn: null }, relationHistory: [{ turnNumber: 6, value: 20 }] } : {};
     return new Response(JSON.stringify({ data }));
   };
   const routes = h(Routes, null, ...[
@@ -88,6 +90,8 @@ test('države skrivaju tuđi egzil, a javni pregled vraća isti označeni red', 
   assert.match(preview.textContent, /Kraljevina.*Diplomatski pregled/);
   assert.doesNotMatch(preview.textContent, /9\.040 EUR/);
   await click(findButton(preview, 'Otvori pregled'));
+  assert.ok(findButton(container, 'Ponudi trgovinu'), 'radnja prema odnosu iz ugla moje države (REQ-SW-1391)');
+  assert.match(container.querySelector('.ks-versus').textContent, /Prihod po potezunije poznatonije poznato/);
   const returnTo = `${root}/states?order=name%3Aasc&entry=2`;
   const back = findButton(container, 'Nazad na države');
   assert.equal(back.getAttribute('href'), returnTo);

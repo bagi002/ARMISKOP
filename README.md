@@ -2221,6 +2221,10 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
   15.000 x nivo iz kase Spoljne obaveze, prima toliko diplomata i jaca svakog za 25% po nivou. Diplomata je
   inzenjer koji napusta fabriku i svakog poteza popravlja odnos (1,5-3 x mnozilac; prvi potez 50%).
   Drzava -> Odnosi pokazuje zasto se svaki odnos mijenja u sljedecem potezu (blijedi 5% ka nuli).
+- **Tuđa država (REQ-SW-1391):** Svijet → Države → izaberi državu → Otvori pregled. Stranica poredi tvoju i tu državu
+  („Mi i oni“), nudi radnju koja odgovara odnosu (trgovina, pakt, savez ili ultimatum), crta odnos kroz poteze i uz
+  ambasadu piše koliko odnosa po potezu donosi tvoj diplomata. Republika iz tvoje konfederacije umjesto ambasade
+  pokazuje svoje uslove u konfederaciji.
 - **Strane ambasade (REQ-SW-655):** Drzava -> Odnosi pokazuje ko sve ima ambasadu u toj drzavi, njen nivo, svakog
   diplomatu po imenu i koliko po potezu dize odnos.
 - **Sunarodnici (REQ-SW-649..650, REQ-SW-657, REQ-SW-708):** Drzava -> Odnosi -> izaberi drzavu -> odjeljak

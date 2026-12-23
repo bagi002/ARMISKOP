@@ -15627,4 +15627,35 @@ class GovernmentReshuffleService1390 <<service>>
 CabinetCandidateService1390 ..> CabinetCandidatePolicy1390
 GovernmentActionService1390 ..> CabinetCandidatePolicy1390
 GovernmentReshuffleService1390 ..> CabinetCandidateService1390 : ministri članica su dostupni
+class StateComparisonService1391 <<service>> {
+  +getStateComparisonRecord(simulationId, stateId, otherStateId) : { own, other, relationHistory }
+}
+class StateProfileService1391 <<service>> {
+  +loadStateProfiles(simulationId, stateIds) : Map<stateId, javni profil>
+}
+class RelationHistoryRepository1391 <<repository>> {
+  +recordRelationSnapshot(simulationId, turnNumber)
+  +listRelationHistory(simulationId, left, right, beforeTurn)
+}
+class EmbassyBenefit1391 <<module>> {
+  +resolveEmbassyBenefit({ level, currentTurn, candidates, engineers })
+}
+class ForeignStateUi1391 <<module>> {
+  +buildComparisonGroups(comparison)
+  +resolveForeignStep(row, { limits })
+  +buildRelationChart(history, width, height)
+}
+class ForeignStateWork1391 <<React>>
+class ForeignComparison1391 <<React>>
+class ForeignRelationSection1391 <<React>>
+class ForeignMemberSection1391 <<React>>
+StateComparisonService1391 ..> StateProfileService1391
+StateComparisonService1391 ..> RelationHistoryRepository1391
+EmbassyReadService652 ..> EmbassyBenefit1391
+DiplomaticStateDesk860 --> ForeignStateWork1391
+ForeignStateWork1391 --> ForeignComparison1391
+ForeignStateWork1391 --> ForeignRelationSection1391
+ForeignStateWork1391 --> ForeignMemberSection1391 : republika iz konfederacije
+ForeignComparison1391 ..> ForeignStateUi1391
+ForeignRelationSection1391 ..> ForeignStateUi1391
 @enduml

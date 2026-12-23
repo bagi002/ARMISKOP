@@ -124,7 +124,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Odnosi | kartice Države, Pregovori i Arhiva; registar država lijevo, desno dosije sa odjeljcima Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija |
 | Vojska → Raspored | stablo organizacije preko cijele širine, ispod njega radnje za izbor; jednim klikom stablo ide preko cijelog ekrana. Karta: područja formacija lijevo, spisak formacija i reorganizacija desno. Spisak: jedinice po formacijama lijevo, karta i radnje desno |
 | Bitka | odnos snaga i odluke lijevo, mapa fronta desno; ispod tok bitke i gubici |
-| Tuđa država | odnos i ambasada lijevo, nacionalnosti desno; javni podaci u traci |
+| Tuđa država | odnos, radnja prema odnosu, grafikon i ambasada lijevo (za republiku iz konfederacije njeni uslovi); desno „Mi i oni“ i nacionalnosti; javni podaci u traci |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
 | Odnosi → Sunarodnici | odjeljak dosijea: položaj nacije u toj državi, pa vlada u egzilu, ustanak, rast nacije ili zahtjevi, uz obračun prije potvrde |
 | Odnosi → Članice | otvara se dugmetom u traci Odnosa; registar prvo prikazuje članice čiji zahtjevi čekaju odgovor; dosije poredi važeće i tražene uslove pa nudi radnje |

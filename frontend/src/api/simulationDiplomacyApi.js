@@ -11,6 +11,13 @@ async function fetchStateRelations(simulationId, stateId) {
   });
 }
 
+// Javni podaci moje i tuđe države i istorija njihovog odnosa (REQ-SW-1391).
+async function fetchStateComparison(simulationId, stateId, otherStateId) {
+  return requestWarApi(`/simulations/${simulationId}/diplomacy/states/${stateId}/compare/${otherStateId}`, {
+    fallbackMessage: 'Poređenje država trenutno nije dostupno.'
+  });
+}
+
 async function sendDiplomacyOffer(simulationId, offer) {
   return requestWarApi(`/simulations/${simulationId}/diplomacy/offers`, {
     method: 'POST',
@@ -51,4 +58,4 @@ async function answerUnificationOffer(simulationId, unificationId, answer) {
   });
 }
 
-export { answerDiplomacyOffer, answerUnificationOffer, cancelDiplomacyTreaty, fetchDiplomacy, fetchStateRelations, sendDiplomacyOffer, sendUnificationOffer };
+export { answerDiplomacyOffer, answerUnificationOffer, cancelDiplomacyTreaty, fetchDiplomacy, fetchStateComparison, fetchStateRelations, sendDiplomacyOffer, sendUnificationOffer };

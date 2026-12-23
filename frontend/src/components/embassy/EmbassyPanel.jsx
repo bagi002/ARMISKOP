@@ -5,7 +5,8 @@ import EmbassyBuilding from './EmbassyBuilding';
 import EmbassyDiplomats from './EmbassyDiplomats';
 import RelationForecast from './RelationForecast';
 
-function EmbassyPanel({ simulationId, senderId, hostId, onChanged }) {
+// hasRelation = false: odnos i razlozi promjene već stoje na istoj stranici.
+function EmbassyPanel({ simulationId, senderId, hostId, hasRelation = true, onChanged }) {
   const { record, error, busy, act } = useEmbassy(simulationId, senderId, hostId);
   if (!record) return error ? <ErrorState message={error} /> : <LoadingState message="Učitavanje ambasade…" />;
 
@@ -20,10 +21,14 @@ function EmbassyPanel({ simulationId, senderId, hostId, onChanged }) {
 
   return (
     <div className="embassy-panel">
-      <p className="embassy-relation">
-        Odnos {record.sender.name} – {record.host.name}: <strong>{formatRelation(record.relation)}</strong>
-      </p>
-      <RelationForecast forecast={record.forecast} />
+      {hasRelation ? (
+        <>
+          <p className="embassy-relation">
+            Odnos {record.sender.name} – {record.host.name}: <strong>{formatRelation(record.relation)}</strong>
+          </p>
+          <RelationForecast forecast={record.forecast} />
+        </>
+      ) : null}
       {record.blocker ? <p className="embassy-shortage">{record.blocker}</p> : null}
       <div className="embassy-columns">
         <EmbassyBuilding record={record} busy={busy} onInvest={invest} />

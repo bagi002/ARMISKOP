@@ -5,8 +5,8 @@ import { WorkForm } from '../../komanda';
 import { FormField } from '../../ui';
 
 // "Ponudi sporazum" u Komandnom stolu (REQ-SW-1285): isti nacrt, pravila i zahtjev kao TreatyOfferForm.
-function TreatyOfferDeskForm({ initialTargetId, stateId, states, limits, busy, error, onSubmit, onCancel }) {
-  const draft = useTreatyOfferDraft({ initialTargetId, stateId, states, limits, onSubmit });
+function TreatyOfferDeskForm({ initialTargetId, initialKind, stateId, states, limits, busy, error, onSubmit, onCancel }) {
+  const draft = useTreatyOfferDraft({ initialTargetId, initialKind, stateId, states, limits, onSubmit });
   const { definition } = draft;
   return (
     <WorkForm submitLabel="Pošalji ponudu" busyLabel="Slanje…" busy={busy} submitError={draft.toStateId ? draft.denial : 'Nema države kojoj se može poslati ponuda.'}
