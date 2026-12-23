@@ -15695,4 +15695,6 @@ class NegotiationVisibility1393 {
   +sanitizeNegotiationsForViewer(negotiations, player)
 }
 
+' REQ-SW-1399: cijele vrijednosti u traci činjenica dosijea rata (#875)
+WarCommandHead1399 --> ModuleBar1399 : stripFacts (bez duplih gubitaka)
 @enduml

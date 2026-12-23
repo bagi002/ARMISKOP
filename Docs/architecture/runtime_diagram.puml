@@ -8003,6 +8003,8 @@ actor Player871
 Player871 -> ProcurementApi871 : GET/POST /negotiations
 ProcurementApi871 -> NegVis871 : sanitizeNegotiationForViewer(negotiation, player)
 NegVis871 --> Player871 : bez polja variant.internal ako nije GM
+' REQ-SW-1399: cijele vrijednosti u traci činjenica dosijea rata (#875)
+WarDetail875 -> WarHead875 : buildWarHeadFacts (tabs -> bez loss-a/loss-b)
 @enduml
 
 newpage Objava rata uz posljedice (#886, REQ-SW-1392)
