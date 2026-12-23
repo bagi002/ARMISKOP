@@ -100,3 +100,9 @@
 }
 [data-ui-style='komanda'] .gs-feedback-head,
 [data-ui-style='komanda'] .gs-feedback-form .co-actions { flex: none; }
+
+/* Privremena debug oznaka stranice (REQ-SW-1402); uklanja se kroz #992. */
+.gs-page-label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 8px; margin-top: 12px; }
+.gs-page-label label { display: grid; gap: 3px; min-width: 0; font-size: 15px; }
+.gs-page-label input { width: 100%; min-width: 0; font-size: 15px; }
+.gs-page-label-status { grid-column: 1 / -1; min-height: 1.3em; font-size: 15px; }
