@@ -23,8 +23,9 @@ function resolveSummary(node, formation) {
 
 // Traka formacije izabranog cvora: popunjenost, popuna i modernizacija iz Rezerve (REQ-SW-323, REQ-SW-478),
 // ljudstvo jedinice (REQ-SW-467) i manjak po tipu ispod holdinga ili cijele vojske (REQ-SW-477, REQ-SW-483).
+// compact: popuna i zamjena su vec u nalazu iznad (REQ-SW-1435).
 function ArmyNodeFormationStrip({
-  node, index, formation, isSaving = false, onRefillNode, onUpgradeNode, onSetGroupPersonnel, onSetGroupElite, onPullFromLessElite, incomingByNode
+  compact = false, node, index, formation, isSaving = false, onRefillNode, onUpgradeNode, onSetGroupPersonnel, onSetGroupElite, onPullFromLessElite, incomingByNode
 }) {
   const isUnit = node.type === 'unit';
   const unitControls = isUnit && !node.isDefault ? (
@@ -55,14 +56,16 @@ function ArmyNodeFormationStrip({
           <span className="ui-muted">{typeLabel} · {resolveSummary(node, formation)}</span>
         </div>
         <div className="army-formation-actions">
-          <GameButton disabled={!canRefill || isSaving} title={canRefill ? 'Prebaci najbolje naoružanje iz Rezerve do formacijske tablice' : 'Nema nedostajućeg naoružanja'} onClick={() => onRefillNode(node)}
-          >
-            Popuni iz Rezerve
-          </GameButton>
-          <GameButton disabled={isSaving} title="Zamijeni slabije naoružanje u jedinicama jačim iz Rezerve, po poenu po komadu" onClick={() => onUpgradeNode(node)}
-          >
-            Modernizuj iz Rezerve
-          </GameButton>
+          {compact ? null : (
+            <>
+              <GameButton disabled={!canRefill || isSaving} title={canRefill ? 'Prebaci najbolje naoružanje iz Rezerve do formacijske tablice' : 'Nema nedostajućeg naoružanja'} onClick={() => onRefillNode(node)}>
+                Popuni iz Rezerve
+              </GameButton>
+              <GameButton disabled={isSaving} title="Zamijeni slabije naoružanje u jedinicama jačim iz Rezerve, po poenu po komadu" onClick={() => onUpgradeNode(node)}>
+                Modernizuj iz Rezerve
+              </GameButton>
+            </>
+          )}
           {!isUnit && onPullFromLessElite ? (
             <GameButton disabled={isSaving} onClick={() => onPullFromLessElite(node)} title={node.isArmyRoot
               ? 'Kompletno presortiraj naoružanje cijele vojske: najelitnije jedinice dobijaju najjače, pa redom'

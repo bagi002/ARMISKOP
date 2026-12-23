@@ -61,18 +61,20 @@ test('puška pokazuje poene sa decimalama, a ne nulu', async (t) => {
 
   const view = await open(t);
   const inventory = view.container.querySelector('.ks-army-inventory-record');
+  // Tabela naoružanja; iznad nje je tabela kategorija (REQ-SW-1435).
+  const weapons = () => inventory.querySelector('.ks-inventory-rows');
   assert.match(inventory.textContent, /Puška M/);
-  assert.match(inventory.querySelector('tbody').textContent, /5,72/);
-  assert.doesNotMatch(inventory.querySelector('tbody').textContent, /Ukupno poena\s*0\b/);
+  assert.match(weapons().querySelector('tbody').textContent, /5,72/);
+  assert.doesNotMatch(weapons().querySelector('tbody').textContent, /Ukupno poena\s*0\b/);
 
   await click(findButton(inventory, 'Tehnički podaci'));
-  const headers = inventory.querySelector('thead').textContent;
+  const headers = weapons().querySelector('thead').textContent;
   assert.match(headers, /Poeni \/ kom/);
-  assert.match(inventory.querySelector('tbody').textContent, /0,75/);
-  assert.match(inventory.querySelector('tbody').textContent, /0,4/);
-  assert.match(inventory.querySelector('tbody').textContent, /0,48/);
+  assert.match(weapons().querySelector('tbody').textContent, /0,75/);
+  assert.match(weapons().querySelector('tbody').textContent, /0,4/);
+  assert.match(weapons().querySelector('tbody').textContent, /0,48/);
 
-  await click(inventory.querySelector('tbody').querySelector('tr'));
+  await click(weapons().querySelector('tbody').querySelector('tr'));
   const drawer = globalThis.document.querySelector('[role="dialog"]');
   assert.match(drawer.textContent, /0,48/);
   assert.match(drawer.textContent, /5,72/);

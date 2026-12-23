@@ -1,7 +1,7 @@
 import { all, run } from '../config/database.js';
 import { resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
 import { weaponPointsSql } from '../../../shared/weapons/weaponPoints.js';
-import { findArmyReserveGroupId, listCapacityGroupRows } from './simulationArmyCapacityRepository.js';
+import { findArmyReserveGroupId, listCapacityGroupRows, resolveGroupCapacity } from './simulationArmyCapacityRepository.js';
 import { findDescendantUnitGroupIds } from './simulationArmyStructureDistributionRepository.js';
 import { reduceSourceWeaponStack } from './simulationArmyWeaponRelocation.js';
 import { buildReserveTransitSource } from './simulationArmyReserveRepository.js';
@@ -44,7 +44,14 @@ async function swapStacks(simulationId, armyId, weakest, best, quantity) {
   await upsertWeaponStackInGroup(simulationId, armyId, Number(best.group_id), weakSignature, quantity);
 }
 
+// Jedinica preko tablice ne može primiti komad te kategorije (REQ-SW-1435): preskače se, da zbog nje ne padne zamjena cijele grupe.
+async function isOverCapacity(simulationId, armyId, unitId, category) {
+  const { capacity, counts } = await resolveGroupCapacity(simulationId, armyId, unitId);
+  return Boolean(capacity) && (counts.get(category) ?? 0) > (capacity[category] ?? 0);
+}
+
 async function upgradeCategory(simulationId, armyId, unitId, reserveGroupId, category) {
+  if (await isOverCapacity(simulationId, armyId, unitId, category)) return 0;
   let swapped = 0;
   for (;;) {
     const weakest = await findStack(unitId, category, 'ASC');
@@ -56,7 +63,8 @@ async function upgradeCategory(simulationId, armyId, unitId, reserveGroupId, cat
   }
 }
 
-async function upgradeGroupFromReserve(simulationId, armyId, groupId) {
+// Zadata kategorija mijenja samo nju (REQ-SW-1435).
+async function upgradeGroupFromReserve(simulationId, armyId, groupId, onlyCategory = null) {
   const rows = await listCapacityGroupRows(simulationId, armyId);
   const zones = resolveGroupZones(rows);
   const row = rows.find((entry) => Number(entry.id) === Number(groupId));
@@ -70,6 +78,7 @@ async function upgradeGroupFromReserve(simulationId, armyId, groupId) {
     const zone = resolveGroupZone(zones, unitId);
     if (zone.zone === 'reserve' || zone.phase) continue;
     for (const category of await listUnitCategories(unitId)) {
+      if (onlyCategory && category !== onlyCategory) continue;
       swapped += await upgradeCategory(simulationId, Number(armyId), Number(unitId), Number(reserveGroupId), category);
     }
   }
@@ -77,12 +86,12 @@ async function upgradeGroupFromReserve(simulationId, armyId, groupId) {
 }
 
 // Dugme "Modernizuj iz Rezerve" (jedinica ili holding).
-async function upgradeSimulationArmyGroupFromReserve(simulationId, armyId, groupId) {
+async function upgradeSimulationArmyGroupFromReserve(simulationId, armyId, groupId, category = null) {
   await ensureSimulationExists(simulationId);
   await ensureArmyInSimulation(simulationId, armyId);
   await run('BEGIN TRANSACTION;');
   try {
-    await upgradeGroupFromReserve(simulationId, armyId, groupId);
+    await upgradeGroupFromReserve(simulationId, armyId, groupId, category);
     await run('COMMIT;');
   } catch (error) {
     await run('ROLLBACK;');

@@ -6,9 +6,10 @@ import { GameButton } from '../../ui';
 import ArmyNodeReserveTransfer from './ArmyNodeReserveTransfer';
 
 // Akcije izabranog cvora: ceste su dugmad, rijetke u meniju "Jos" sa opisom ili razlogom zabrane (REQ-SW-483).
+// hasMainAction: glavna radnja ploce je u nalazu ispod naslova, pa prebacivanje ovdje nije istaknuto (REQ-SW-1435).
 function ArmyNodeActions({
   commandCenter, isSaving = false, extraAction = null, onCreateRootGroup, onTransferFromReserve, onEditGroup, onCreateChild,
-  onConvertGroup, onDeleteGroup, onDisbandUnit, onGroupArmyTransfer, onSetGroupFormation, onConsolidateWeapons
+  onConvertGroup, onDeleteGroup, onDisbandUnit, onGroupArmyTransfer, onSetGroupFormation, onConsolidateWeapons, hasMainAction = false
 }) {
   const { childGroups, index, selectedNode: node, simulationId } = commandCenter;
 
@@ -49,7 +50,7 @@ function ArmyNodeActions({
       <ArmyActionMenu label="Još" items={menuItems} />
       {node.locationName ? <GameButton variant="ghost" to={`/simulations/${simulationId}/map?unit=${node.id}`}>Na mapi</GameButton> : null}
       {isUnit && onTransferFromReserve ? (
-        <ArmyNodeReserveTransfer unit={node} reserveStacks={commandCenter.reserveStacks ?? []} onPick={onTransferFromReserve} />
+        <ArmyNodeReserveTransfer unit={node} reserveStacks={commandCenter.reserveStacks ?? []} onPick={onTransferFromReserve} isMain={!hasMainAction} />
       ) : null}
     </div>
   );

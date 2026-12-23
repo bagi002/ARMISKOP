@@ -31,7 +31,7 @@ test('red ponude u nabavci pokazuje poene puške sa decimalama, ne 0', async (t)
 });
 
 const { addShortageCover, buildCategoryLedger, buildHoldingShortage, buildUnitShortage } = load('utils/armyUnitShortageUi.js');
-const ArmyInventoryFilters = load('components/army/node/ArmyInventoryFilters.jsx').default;
+const WeaponBrief = load('components/army/weapons/WeaponBrief.jsx').default;
 const ArmyCategoryLedger = load('components/army/ArmyCategoryLedger.jsx').default;
 
 // Issue #826 (REQ-SW-1335): fali, naručeno i koliko stvarno fali poslije Rezerve i naručenog.
@@ -61,9 +61,11 @@ test('popunjena jedinica ne preuzima narudžbe cijele vojske', () => {
 
 test('zbirni broj čvora i tabela kategorija pokazuju fali, naručeno i stvarno fali', async (t) => {
   const formation = { rowByCategory: new Map([['tanks', { maximum: 30, missing: 20, excess: 0 }]]) };
-  const strip = await mount(h(ArmyInventoryFilters, { node: groups[2], formation, groups, incomingByNode, activeCategory: 'all', onSelectCategory: () => {} }));
+  const tree = { groups, childrenByParent: new Map([[null, [groups[0], groups[1]]], [2, [groups[2], groups[3]]]]) };
+  const commandCenter = { index: tree, rootNode: { id: 'army-root', isArmyRoot: true }, selectedNode: groups[2] };
+  const strip = await mount(h(WeaponBrief, { army: { groups }, commandCenter, formation, incomingByNode, nodeActions: {}, activeCategory: 'all', onSelectCategory: () => {} }));
   t.after(() => strip.unmount());
-  assert.match(strip.container.textContent, /Tenkovi 10 \/ 30.*fali 20.*naručeno 9.*stvarno fali 7/);
+  assert.match(strip.container.textContent, /Tenkovi10 \/ 30.*fali 20.*naručeno 9.*stvarno fali 7/);
 
   const category = { key: 'tankCount', value: 'tanks', label: 'Tenkovi', quantity: 44, points: 100, share: 100, typeCount: 1, incoming: 9 };
   const shortage = buildUnitShortage({ groups }, { tankCount: 9 });

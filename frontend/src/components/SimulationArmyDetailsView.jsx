@@ -125,7 +125,7 @@ function SimulationArmyDetailsView(props) {
           {view === 'weapons' ? (
             <ArmyWeaponsView desk={desk} army={army} simulation={simulation} armyContracts={armyContracts} onlyWorn={searchParams.get('worn') === '1'} onWornChange={(worn) => openView('weapons', { worn })} missingNode={missingNode} openFormation={desk && searchParams.get('formation') === '1'} commandCenter={commandCenter} incomingByNode={incomingByNode} groupNameById={groupNameById} requestedCategory={requestedCategory}
               reserveGroupId={army.defaultGroupId} isSaving={isSaving} onCategoryChange={(cat) => openView('weapons', { cat })}
-              onCreateNode={props.onOpenCreateGroup} nodeActions={nodeActions} stackActions={stackActions} />
+              onCreateNode={props.onOpenCreateGroup} nodeActions={nodeActions} stackActions={stackActions} resolveOrderLink={resolveOrderLink} />
           ) : null}
           {view === 'procurement' ? (
             desk ? <ArmyContractsDesk simulationId={simulationId} simulation={simulation} army={army} armyContracts={armyContracts} groupNameById={groupNameById} />

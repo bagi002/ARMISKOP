@@ -4517,6 +4517,14 @@ BorderRules1021 --> PeaceCities1022 : najbliži grad u miru
 FormationBorders1021 --> GroupBatch863 : borders (prostori i naređenja zajedno)
 GroupBatch863 --> BorderWrite1021 : jedna transakcija
 
+' REQ-SW-1435: Naoružanje sa jasnim sljedećim korakom (#1023)
+component "Nalaz, kategorije i najslabije jedinice\n(WeaponBrief, WeaponCategoryTable, WeakestUnits,\narmyWeaponBriefUi)" as WeaponBrief1023
+component "Prijedlog zamjene jačim\n(shared: reserveUpgradePlan)" as UpgradePlan1023
+ArmyWeapons951 --> WeaponBrief1023 : izabrani čvor
+WeaponBrief1023 --> UpgradePlan1023 : poeni prije potvrde
+WeaponBrief1023 --> UpgradeApi478 : potvrđena zamjena, uz kategoriju
+UpgradePlan1023 ..> UpgradeRepo478 : isto pravilo i redoslijed
+
 ' REQ-SW-1417: jedna ploča posla i tri vrste izbora (#1019)
 component "Zaglavlje i pretraga Rasporeda\n(FormationHead, FormationSearch)" as FormationHead1019
 component "Ploča posla\n(useFormationTask, armyTaskUi, components/army/task)" as ArmyTask1019
