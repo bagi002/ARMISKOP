@@ -15789,6 +15789,18 @@ class RouteLoadingFallback1404 <<React>>
 AppLayout ..> RouteLoadingFallback1404
 RenderRecovery ..> ChunkLoadError1404
 
+' REQ-SW-1405: dijeljenje GET zahtjeva i zajednički zapisi (#924)
+class SharedGetRequest1405 <<module>> {
+  +shareInFlightGet(url, loader, opts)
+  +clearInFlightGets(simulationId)
+}
+class SimulationSharedCache1405 <<module>> {
+  +readSharedRecord(scope, id, seat)
+  +writeSharedRecord(scope, id, record, seat)
+  +invalidateSimulationCache(id, scopes)
+}
+SimulationSharedCache1405 ..> SharedGetRequest1405
+
 ' REQ-SW-1410: zajednička odluka o zahtjevima republika (#887)
 class JointDecisions1410 <<shared>> {
   +jointDecisionKey(decision)

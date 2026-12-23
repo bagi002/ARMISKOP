@@ -1,32 +1,36 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchSimulationMap } from '../api/simulationMapApi';
-import { createTimedRecordCache } from '../utils/timedRecordCache';
+import { invalidateSimulationCache, readSharedRecord, writeSharedRecord } from '../utils/simulationSharedCache';
 
-// Sazeta karta Sredista (REQ-SW-954). Zapis mape je najveci zahtjev ekrana, pa krece tek kada je `enabled`
-// (poslije reda zadataka), a povratak na Srediste u roku od minute koristi vec ucitan zapis.
-const cache = createTimedRecordCache(60_000);
-
+// Sazeta karta Sredista (REQ-SW-954, REQ-SW-1405). Zapis mape je najveci zahtjev ekrana, pa krece tek kada je
+// `enabled` (poslije reda zadataka) i dijeli isti zapis sa ostalim pregledima mape u istom potezu i sjedištu.
 function useMapPreview(simulationId, { enabled, seat, turnNumber }) {
   const key = `${simulationId}:${seat ?? 'gm'}:${turnNumber ?? ''}`;
   const [result, setResult] = useState(null);
   const [version, setVersion] = useState(0);
-  const reload = useCallback(() => setVersion((current) => current + 1), []);
+  const reload = useCallback(() => {
+    invalidateSimulationCache(simulationId, ['map']);
+    setVersion((current) => current + 1);
+  }, [simulationId]);
+
+  const cached = readSharedRecord('map', simulationId, seat);
 
   useEffect(() => {
-    if (!enabled || cache.isFresh(key)) return undefined;
+    if (!enabled) return undefined;
+    if (version === 0 && readSharedRecord('map', simulationId, seat)) return undefined;
     let isActive = true;
     setResult((previous) => (previous?.key === key ? { ...previous, isLoading: true } : null));
     fetchSimulationMap(simulationId)
       .then((record) => {
-        cache.write(key, record);
+        writeSharedRecord('map', simulationId, record, seat);
         if (isActive) setResult({ key, error: '', isLoading: false });
       })
       .catch((error) => isActive && setResult({ key, error: error.message, isLoading: false }));
     return () => { isActive = false; };
-  }, [enabled, key, simulationId, version]);
+  }, [enabled, key, seat, simulationId, version]);
 
   const current = result?.key === key ? result : null;
-  const record = cache.read(key);
+  const record = readSharedRecord('map', simulationId, seat) ?? cached ?? null;
   return { record, error: current?.error ?? '', isLoading: current ? current.isLoading : !record, reload };
 }
 

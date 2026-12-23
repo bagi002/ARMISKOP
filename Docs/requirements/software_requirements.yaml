@@ -20322,6 +20322,20 @@
     ne stigne (npr. poslije nove verzije), `chunkLoadError.js` i `RenderRecovery.jsx` prikazuju jasnu poruku i dugme
     „Učitaj ponovo“.
 
+- id: REQ-SW-1405
+  name: Uklanjanje duplih GET zahtjeva pri otvaranju ekrana
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #924. Dopuna REQ-SW-954 i REQ-SW-1235. `frontend/src/api/sharedGetRequest.js` dijeli istovremene GET zahtjeve
+    u toku po adresi i mjestu igrača (`seat|url`) bez prekidanja tuđeg pozivaoca kod `AbortSignal`, i briše unos odmah
+    po završetku (nije keš). Koriste ga `simulationsApi`, `simulationChronicleApi`, `simulationMapApi`,
+    `simulationWarsApi`, `simulationMultiplayerApi` i `simulationGovernmentApi`. `simulationSharedCache.js` drži po
+    jedan zapis partije (`simulation`), posljednjeg izdanja Hronike (`latestChronicle`) i mape (`map`) po
+    `(partija, sjedište)`, koji dijele `useSimulationOwnership`, `useShellSimulation`, `useLatestChronicle`,
+    `useChronicleAutoOpen`, `useMapPreview`, `useSimulationMapRecord` i `useStateOverviewData`. Promjena mjesta,
+    poteza ili uspješna izmjena partije (`multiplayerSeat.js`) odmah brišu zahtjeve u toku i keširane zapise.
+
 - id: REQ-SW-1410
   name: Zahtjevi republika iz istog poteza kao jedna zajednička odluka
   status: In Review

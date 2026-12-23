@@ -1,9 +1,11 @@
+import { shareInFlightGet } from './sharedGetRequest';
 import { requestWarApi } from './simulationWarsApiClient';
 
 async function fetchLatestChronicle(simulationId) {
-  return requestWarApi(`/simulations/${simulationId}/chronicle/editions/latest`, {
+  const path = `/simulations/${simulationId}/chronicle/editions/latest`;
+  return shareInFlightGet(path, () => requestWarApi(path, {
     fallbackMessage: 'Hronika trenutno nije dostupna.'
-  });
+  }), { simulationId });
 }
 
 async function fetchChronicleEdition(simulationId, turnNumber) {

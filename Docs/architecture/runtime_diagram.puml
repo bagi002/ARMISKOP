@@ -8136,6 +8136,19 @@ else dio nije
   Dossier1410 --> Player1410 : greška uz tu republiku, ponovno slanje
 end
 
+' REQ-SW-1405: dijeljenje GET zahtjeva i brisanje na promjenu sjedišta/poteza (#924)
+participant "Hooks (Središte/Mapa/Hronika)" as Hooks924
+participant "simulationSharedCache" as Cache924
+participant "sharedGetRequest" as InFlight924
+Hooks924 -> Cache924 : readSharedRecord(scope, id, seat)
+alt zapis postoji za ovo sjedište
+  Cache924 --> Hooks924 : dijeljeni zapis (0 novih GET)
+else nema zapisa
+  Hooks924 -> InFlight924 : shareInFlightGet(seat|url)
+  InFlight924 --> Hooks924 : isto obećanje za istovremene pozive
+end
+note over Cache924, InFlight924: Promjena sjedišta, poteza ili izmjena partije odmah briše zapise
+
 newpage Pregled Odbrane na jednom ekranu (#888, REQ-SW-1411)
 actor "Igrač" as Player1411
 participant "StateDefenseDesk" as Desk1411

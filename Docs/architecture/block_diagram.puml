@@ -4606,6 +4606,11 @@ component "lazyRoutes + RouteLoadingFallback\n(React.lazy, prefetch Mapa/Država
 component "chunkLoadError + RenderRecovery\n(poruka + Učitaj ponovo)" as ChunkRecovery925
 LazyRoutes925 --> ChunkRecovery925
 
+' REQ-SW-1405: dijeljenje GET zahtjeva u toku i zajednički zapisi (#924)
+component "sharedGetRequest\n(seat|url, bez keša)" as SharedGet924
+component "simulationSharedCache\n(simulation, latestChronicle, map po sjedištu)" as SharedCache924
+SharedCache924 --> SharedGet924
+
 ' REQ-SW-1410: zajednička odluka o zahtjevima republika (#887)
 component "Zajednički prozor\n(tabela, slanje, ishod po redu)" as JointDemand887
 component "Zahtjevi republika\n(rightsDemandGroupService)" as RightsGroup887

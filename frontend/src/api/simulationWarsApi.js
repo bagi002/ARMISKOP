@@ -1,3 +1,4 @@
+import { shareInFlightGet } from './sharedGetRequest';
 import { requestWarApi } from './simulationWarsApiClient';
 
 function warsPath(simulationId) {
@@ -5,9 +6,10 @@ function warsPath(simulationId) {
 }
 
 async function fetchSimulationWars(simulationId) {
-  return requestWarApi(warsPath(simulationId), {
+  const path = warsPath(simulationId);
+  return shareInFlightGet(path, () => requestWarApi(path, {
     fallbackMessage: 'Ratovi u simulaciji trenutno nisu dostupni.'
-  });
+  }), { simulationId });
 }
 
 async function createSimulationWar(simulationId, payload) {
