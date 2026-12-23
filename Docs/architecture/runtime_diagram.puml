@@ -7980,3 +7980,22 @@ else druga vlada
   Action975 --> Player975 : engineer_in_government
 end
 @enduml
+
+newpage Tuđa država iz ugla moje (#894, REQ-SW-1391)
+actor "Igrač" as Player894
+participant "ForeignStateWork" as Work894
+participant "diplomacyRoutes" as Api894
+participant "stateComparisonService" as Compare894
+participant "embassyReadService" as Embassy894
+database "SQLite" as Db894
+Player894 -> Work894 : otvori tuđu državu
+Work894 -> Api894 : odnosi moje države + compare
+Api894 -> Compare894 : javni profili i istorija para
+Compare894 -> Db894 : stanje, zadnji zatvoren potez, zapis odnosa
+Work894 -> Embassy894 : ambasada
+Embassy894 --> Work894 : benefit (isti račun kao obračun poteza)
+Work894 --> Player894 : radnja prema odnosu, „Mi i oni“, korist
+Player894 -> Work894 : Ponudi trgovinu
+Work894 -> Api894 : POST diplomacy/offers
+note over Db894 : na kraju poteza recordTurnSnapshot\nbilježi odnos svakog para
+@enduml

@@ -17,6 +17,20 @@ function describeForecast(forecast) {
   ].filter(([, , value]) => Math.abs(value) >= 0.005).map(([key, label, value]) => ({ key, label, value, text: formatEffect(value) }));
 }
 
+// Korist ambasade u odnosu po potezu (REQ-SW-1391), brojevima koje je izracunao server.
+function describeEmbassyBenefit({ level, benefit }) {
+  if (!benefit) return [];
+  const { engineerName, firstTurn, perTurn, upgrade } = benefit;
+  const who = engineerName ? `${engineerName} kao diplomata` : 'Diplomata bez iskustva';
+  const lines = [`${who} donosi ${formatEffect(perTurn)} odnosa po potezu, prvi potez ${formatEffect(firstTurn)}.`];
+  if (!level) return [...lines, 'Prvi nivo otvara mjesto za jednog diplomatu.'];
+  if (upgrade) {
+    lines.push(`Nivo ${upgrade.level} otvara još jedno mjesto, a isti diplomata donosi ${formatEffect(upgrade.perTurn)}.`);
+    if (upgrade.staffNow > 0) lines.push(`Diplomate koje su već tu donose ${formatEffect(upgrade.staffNext)} umjesto ${formatEffect(upgrade.staffNow)}.`);
+  }
+  return lines;
+}
+
 // GM bira posiljaoca iz svih drzava, igrac iz svojih; domacin ne salje sam sebi.
 function resolveEmbassySenders({ usesSeats, ownedStates = [], states = [], hostId }) {
   const source = usesSeats ? ownedStates : states.filter((state) => !state.isUnEntity);
@@ -32,4 +46,4 @@ function embassyPath(simulationId, { hostId, senderId, hasFullPage }) {
   return `/simulations/${simulationId}/states/${hostId}?${hasFullPage ? 'tab=relations&' : ''}from=${senderId}`;
 }
 
-export { EMBASSY_MAX_LEVEL, describeForecast, embassyPath, formatEffect, resolveEmbassySenders, resolveSelectedSender };
+export { EMBASSY_MAX_LEVEL, describeEmbassyBenefit, describeForecast, embassyPath, formatEffect, resolveEmbassySenders, resolveSelectedSender };

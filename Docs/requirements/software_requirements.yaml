@@ -20151,3 +20151,18 @@
     Izbor kandidata prije imenovanja navodi koju funkciju i u kojoj državi inženjer napušta. Republika ne može uzeti ministra
     konfederacije ni druge republike. Razmak između rekonstrukcija i pravilo o ministru koji postaje premijer važe kao
     ranije. AI premijer i ministar unutrašnjih poslova i dalje biraju samo slobodne inženjere.
+
+- id: REQ-SW-1391
+  name: Tuđa država pokazuje poređenje, radnju prema odnosu i korist ambasade
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #894. Dopuna REQ-SW-615, REQ-SW-652 i REQ-SW-1348 na Komandnom stolu. Stranica tuđe države se gleda iz ugla moje
+    države: one iz ?from=, inače one izabrane u gornjoj traci. Tabela „Mi i oni“ poredi vojsku, stanovništvo, ekonomiju,
+    saveznike i sporazume iz javnih podataka koje šalje server (GET diplomacy/states/:id/compare/:drugi). Podatak koji nije
+    poznat piše „nije poznato“, a ne 0. Glavna radnja prati odnos: ultimatum, pakt, trgovina ili savez, a rat i otvorena
+    ponuda imaju prednost; preskaču se sklopljeni i zabranjeni sporazumi. Ostale ponude, ujedinjenje i ultimatum ostaju
+    pored nje. Uz ambasadu piše koliko odnosa po potezu donosi moj najbolji slobodan inženjer (ili početnik ako ga nema),
+    koliko u prvom potezu i šta mijenja sljedeći nivo; računa server istim pravilom kao obračun poteza. Odnos para se
+    bilježi na kraju svakog poteza i crta za najviše 24 posljednja poteza; raniji, nezabilježeni potezi se ne izmišljaju.
+    Republika iz moje ili iste konfederacije umjesto ambasade pokazuje uslove u konfederaciji, položaj i vezu do članica.

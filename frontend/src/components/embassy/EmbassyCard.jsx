@@ -9,16 +9,17 @@ import EmbassyPanel from './EmbassyPanel';
 const NO_STATES = Object.freeze([]);
 
 // Ambasada na stranici drzave-domacina (REQ-SW-652): iz ugla izabrane drzave igraca (GM: bilo koje).
-function EmbassyCard({ simulationId, hostId, onChanged = null }) {
+// preferredId: moja drzava iz cijeg ugla se gleda stranica, dok igrac ne izabere drugu.
+function EmbassyCard({ simulationId, hostId, preferredId = null, onChanged = null }) {
   const { usesSeats, ownedStates = NO_STATES } = useMultiplayer();
   const [searchParams] = useSearchParams();
   const fromParam = searchParams.get('from');
   const [states, setStates] = useState(NO_STATES);
-  const [picked, setPicked] = useState(fromParam);
+  const [picked, setPicked] = useState(fromParam ?? preferredId);
 
   useEffect(() => {
-    setPicked(fromParam);
-  }, [fromParam, hostId]);
+    setPicked(fromParam ?? preferredId);
+  }, [fromParam, hostId, preferredId]);
 
   useEffect(() => {
     if (usesSeats) return undefined;
@@ -50,7 +51,7 @@ function EmbassyCard({ simulationId, hostId, onChanged = null }) {
           </select>
         </label>
       ) : null}
-      <EmbassyPanel key={`${sender.id}:${hostId}`} simulationId={simulationId} senderId={sender.id} hostId={Number(hostId)} onChanged={onChanged} />
+      <EmbassyPanel key={`${sender.id}:${hostId}`} simulationId={simulationId} senderId={sender.id} hostId={Number(hostId)} hasRelation={sender.id !== Number(preferredId)} onChanged={onChanged} />
     </GamePanel>
   );
 }

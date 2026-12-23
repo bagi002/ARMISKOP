@@ -1,11 +1,8 @@
 import { formatEur } from '../../utils/cityEconomyUi';
-import { EMBASSY_MAX_LEVEL } from '../../utils/embassyUi';
-import { resolveEmbassyMultiplier } from '../../../../shared/diplomacy/index.js';
+import { EMBASSY_MAX_LEVEL, describeEmbassyBenefit } from '../../utils/embassyUi';
 import { GameButton } from '../ui';
 
-const percentBonus = (multiplier) => `+${Math.round((multiplier - 1) * 100)}%`;
-
-// Zgrada ambasade: nivo, ulaganje i sta donosi sljedeci nivo (REQ-SW-652).
+// Zgrada ambasade: nivo, ulaganje i sta donosi sljedeci nivo (REQ-SW-652). Korist racuna server (REQ-SW-1391).
 function EmbassyBuilding({ record, busy, onInvest }) {
   const { level, upgradeCost, budget } = record;
   const canAfford = upgradeCost !== null && upgradeCost <= budget;
@@ -16,13 +13,11 @@ function EmbassyBuilding({ record, busy, onInvest }) {
         {Array.from({ length: EMBASSY_MAX_LEVEL }, (_, index) => <i key={index} className={index < level ? 'is-built' : ''} />)}
       </span>
       {level ? (
-        <p className="ui-muted">Učinak svakog diplomate {percentBonus(record.multiplier)} · uloženo {formatEur(record.invested)}</p>
+        <p className="ui-muted">Uloženo {formatEur(record.invested)}</p>
       ) : null}
+      {describeEmbassyBenefit(record).map((line) => <p key={line} className="embassy-benefit">{line}</p>)}
       {upgradeCost === null ? <p className="ui-muted">Ambasada je na najvećem nivou.</p> : (
         <>
-          <p className="ui-muted">
-            Nivo {level + 1}: mjesta za diplomate {level + 1}, učinak svakog {percentBonus(resolveEmbassyMultiplier(level + 1))}.
-          </p>
           <GameButton variant={level ? 'secondary' : 'primary'} disabled={busy || !canAfford || Boolean(record.blocker)} onClick={onInvest}>
             {level ? 'Ulozi u ambasadu' : 'Izgradi ambasadu'} · {formatEur(upgradeCost)}
           </GameButton>

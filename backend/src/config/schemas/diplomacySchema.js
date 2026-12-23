@@ -11,6 +11,16 @@ const DIPLOMACY_TABLES = [
     CHECK (state_a_id < state_b_id),
     FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE
   );`,
+  // Odnos para na kraju poteza za grafikon (REQ-SW-1391); red 0:0 znaci da je potez zabiljezen.
+  `CREATE TABLE IF NOT EXISTS simulation_relation_turn_stats (
+    simulation_id INTEGER NOT NULL,
+    turn_number INTEGER NOT NULL,
+    state_a_id INTEGER NOT NULL,
+    state_b_id INTEGER NOT NULL,
+    value REAL NOT NULL,
+    PRIMARY KEY (simulation_id, state_a_id, state_b_id, turn_number),
+    FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE
+  );`,
   `CREATE TABLE IF NOT EXISTS simulation_relation_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     simulation_id INTEGER NOT NULL,
