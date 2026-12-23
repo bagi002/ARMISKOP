@@ -7961,3 +7961,22 @@ Desk865 -> Page865 : /companies/:companyId/:section, isti filteri
 Player865 -> Desk865 : filter sakrije izabranu firmu
 Desk865 -> Page865 : /companies?status=… (dosije prve vidljive)
 @enduml
+
+newpage Konfederacija preuzima ministra republike (#975, REQ-SW-1390)
+actor "Igrač (konfederacija)" as Player975
+participant "CandidatePicker" as Picker975
+participant "governmentActionService" as Action975
+participant "governmentAppointment" as Appoint975
+database "SQLite" as Db975
+Player975 -> Picker975 : Imenuj na praznom resoru
+Picker975 --> Player975 : kandidati, uz funkciju koju napuštaju u republici
+Player975 -> Action975 : post, engineerId
+Action975 -> Action975 : funkcija je u vladi članice?
+alt članica ove konfederacije
+  Action975 -> Appoint975 : imenovanje u istoj transakciji
+  Appoint975 -> Db975 : brisanje funkcije u republici, upis u konfederaciji
+  Db975 --> Player975 : nova vlada, u republici je mjesto prazno
+else druga vlada
+  Action975 --> Player975 : engineer_in_government
+end
+@enduml

@@ -20078,7 +20078,8 @@
     univerziteti. „Imenuj“ i „Promijeni“ su tada zaključani, sa istim razlogom. Ministar iste vlade i dalje može
     postati premijer. Ako su svi slobodni kandidati već u nacrtu rekonstrukcije, piše to.
     Rekonstrukcija koja ne može da počne navodi sve što nedostaje: premijera, popunjene resore, razmak od prethodne i
-    slobodne kandidate, sa zatečenim brojem. Pravilo servera se ne mijenja: inženjer iz tuđe vlade se ne preuzima.
+    slobodne kandidate, sa zatečenim brojem. Konfederacija inženjera
+    može preuzeti iz vlade svoje republike (REQ-SW-1390); inače se inženjer iz tuđe vlade ne preuzima.
 
 - id: REQ-SW-1386
   name: Ponuda i kontraponuda jedna pored druge
@@ -20137,3 +20138,15 @@
     sortiranje u upitu; adresa bez firme otvara dosije prve firme u registru, a filter koji sakrije izabranu prelazi na
     prvu vidljivu. Greška učitavanja jedne firme stoji u dosijeu sa ponovnim pokušajem, a registar ostaje. Igrač vidi Pregled i Proizvode; GM zadržava svih osam odjeljaka, Statistiku (?view=statistics) i Pravila
     tržišta (?view=policy) kao kartice trake. Stare adrese, link iz Hronike i postojeći prikaz rade kao ranije.
+
+- id: REQ-SW-1390
+  name: Konfederacija preuzima inženjera iz vlade republike
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #975, odluka vlasnika iz #869. Dopuna REQ-SW-512, REQ-SW-725, REQ-SW-777 i REQ-SW-1385. Vlada konfederacije može
+    imenovati inženjera koji ima funkciju u vladi neke njene članice: na prazan resor, za premijera i kroz rekonstrukciju.
+    Inženjer napušta funkciju u republici, prelazi da radi u konfederaciji, a njegovo mjesto u republici ostaje prazno.
+    Izbor kandidata prije imenovanja navodi koju funkciju i u kojoj državi inženjer napušta. Republika ne može uzeti ministra
+    konfederacije ni druge republike. Razmak između rekonstrukcija i pravilo o ministru koji postaje premijer važe kao
+    ranije. AI premijer i ministar unutrašnjih poslova i dalje biraju samo slobodne inženjere.

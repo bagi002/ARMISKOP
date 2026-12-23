@@ -4542,4 +4542,7 @@ FactoriesDesk877 --> DB : GET /simulations/:id/factories (nepromijenjeno)
 ' REQ-SW-1389: registar i dosije kompanija na Komandnom stolu (#865)
 component "Svijet → Kompanije\n(CompaniesDesk)" as CompaniesDesk865
 CompaniesDesk865 --> DB : GET /simulations/:id/companies i /companies/:companyId (nepromijenjeno)
+' REQ-SW-1390: konfederacija preuzima inženjera iz vlade republike (#975)
+component "Izbor kandidata konfederacije\n(inMemberGovernment)" as MemberMinisters975
+MemberMinisters975 --> DB : funkcija u republici se briše, funkcija u konfederaciji upisuje
 @enduml

@@ -1,5 +1,6 @@
 // Zasto na funkciju niko ne moze biti imenovan i sta igrac moze da uradi (REQ-SW-1385).
-// Pravilo servera: inzenjer iz neke vlade se ne preuzima; samo premijer moze doci iz iste vlade.
+// Pravilo servera: konfederacija smije uzeti inzenjera iz vlade clanice (REQ-SW-1390), inace se inzenjer iz neke vlade
+// ne preuzima; samo premijer moze doci iz iste vlade.
 
 function countEngineers(count) {
   const tens = count % 100;
@@ -10,7 +11,7 @@ function countEngineers(count) {
 }
 
 function listAppointable(record, post) {
-  return (record?.candidates ?? []).filter((candidate) => !candidate.governmentPost
+  return (record?.candidates ?? []).filter((candidate) => !candidate.governmentPost || candidate.inMemberGovernment
     || (post?.isPremier && candidate.governmentStateId === record.state?.id));
 }
 
@@ -32,7 +33,7 @@ function describeCandidateShortage(record, post) {
   return {
     reason: occupied.length ? describeOccupied(occupied, record.state?.id) : 'U državi nema slobodnih inženjera.',
     advice: occupied.length
-      ? 'Ministar iz druge vlade se ne može preuzeti. Školuj nove inženjere na univerzitetu ili sačekaj da se neko od njih oslobodi funkcije.'
+      ? 'Školuj nove inženjere na univerzitetu ili sačekaj da se neko od njih oslobodi funkcije.'
       : 'Inženjeri dolaze sa univerziteta. Diplomata se prvo opoziva iz ambasade.',
     peopleTo: simulationId && record.state?.id ? `/simulations/${simulationId}/states/${record.state.id}?tab=people` : null
   };
