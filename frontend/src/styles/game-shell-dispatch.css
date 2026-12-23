@@ -51,7 +51,7 @@
 @keyframes gs-turn-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .gs-turn-transition { animation: none; } }
 
-/* Zajednička odluka o zahtjevima republika (REQ-SW-1403, #887): tabela se pomjera, a zbir i slanje ostaju vidljivi. */
+/* Zajednička odluka o zahtjevima republika (REQ-SW-1410, #887): tabela se pomjera, a zbir i slanje ostaju vidljivi. */
 .ui-modal.joint-demand-modal { width: min(1240px, 100%); }
 .joint-demand-tools { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .joint-demand-tools p { flex: 1; margin: 0; color: var(--ui-dim); }

@@ -1,4 +1,4 @@
-// Odluke koje igrac rjesava zajedno (REQ-SW-1403): isti primalac, ista vrsta i isti potez nastanka daju jednu depesu.
+// Odluke koje igrac rjesava zajedno (REQ-SW-1410): isti primalac, ista vrsta i isti potez nastanka daju jednu depesu.
 // U bazi svaka republika i dalje ima svoju odluku; ovdje se samo grupisu za prikaz i brojanje.
 const RIGHTS_DEMAND_KIND = 'confederation_rights_demand';
 

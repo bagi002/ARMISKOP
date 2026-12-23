@@ -1,7 +1,7 @@
 import { RELATION_DELTAS } from '../../../shared/diplomacy/relationPolicy.js';
 import { compareMemberDemand } from './confederationDeskUi.js';
 
-// Zajednička odluka o zahtjevima republika (REQ-SW-1403): redovi uporedne tabele, nacrt odgovora i ukupna posljedica.
+// Zajednička odluka o zahtjevima republika (REQ-SW-1410): redovi uporedne tabele, nacrt odgovora i ukupna posljedica.
 // draft: { [decisionId]: { answer: '' | 'confirm' | 'counter' | 'reject' | 'defer', percent: string } }.
 const ANSWER_LABELS = Object.freeze({
   '': 'Ostavi otvoreno', confirm: 'Prihvati', counter: 'Kontraponuda', reject: 'Odbij', defer: 'Čekaj sljedeći potez'

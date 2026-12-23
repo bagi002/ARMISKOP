@@ -26,12 +26,12 @@ function useScenarioCatalog() {
   const run = useCallback(async (action) => {
     setBusy(true);
     try {
-      await action();
+      const result = await action();
       await load();
-      return true;
+      return result ?? true;
     } catch (actionError) {
       setError(actionError.message);
-      return false;
+      return null;
     } finally {
       setBusy(false);
     }

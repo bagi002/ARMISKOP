@@ -252,7 +252,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Ucitaj partiju i Srediste (REQ-SW-584, REQ-SW-600): "Ucitaj partiju" je ekran glavnog menija (strelice, Enter
   ucitava, Delete brise uz potvrdu; "Nastavi kao <igrac>" kada ovaj racunar ima zapamceno sjediste), sortiran po
   posljednjem potezu; pocetna partije je "Srediste".
-- **Zahtjevi republika** (REQ-SW-1403): zahtjevi iz istog poteza stižu kao jedna depeša. U tabeli se porede, „Prihvati sve“ ili
+- **Zahtjevi republika** (REQ-SW-1410): zahtjevi iz istog poteza stižu kao jedna depeša. U tabeli se porede, „Prihvati sve“ ili
   „Odbij sve“ popuni odgovore, a za svaku republiku se može odabrati izuzetak ili kontraponuda prije jednog slanja.
 - **Središte** (REQ-SW-954): naslov je država koju vodiš. „Za ovaj potez“ (REQ-SW-1401) je jedan spisak u tri grupe:
   „Ističe sada“ (propada na kraju ovog poteza), „Čeka odluku“ (kasniji rokovi, ponude mira, predlozi, glasanja u UN-u,

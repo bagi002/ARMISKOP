@@ -3,7 +3,7 @@ import { OPEN_ITEMS_CHANGED_EVENT, requestOpenDecision } from '../../utils/dispa
 import { describePendingDecision } from '../../utils/governmentCabinetUi';
 import { GameButton } from '../ui';
 
-// Zahtjevi republika u Vladi (REQ-SW-1403): jedna kartica koja otvara isti zajednički prozor kao Depeše.
+// Zahtjevi republika u Vladi (REQ-SW-1410): jedna kartica koja otvara isti zajednički prozor kao Depeše.
 function JointDecisionCard({ decisions, record, canEdit, onAnswered }) {
   const card = describePendingDecision(decisions.reduce((left, right) => (right.expiresTurn < left.expiresTurn ? right : left)), record);
   useEffect(() => {

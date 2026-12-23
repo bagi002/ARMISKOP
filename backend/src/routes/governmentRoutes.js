@@ -43,7 +43,7 @@ governmentRoutes.post(`${base}/pending-decisions/:decisionId/war`, answerDecisio
 governmentRoutes.post(`${base}/pending-decisions/:decisionId/peaceful`, answerDecision('peaceful'));
 governmentRoutes.post(`${base}/pending-decisions/:decisionId/veto`, answerDecision('veto'));
 governmentRoutes.post(`${base}/pending-decisions/:decisionId/defer`, deferDecision);
-// Zajednicki odgovor na zahtjeve republika (REQ-SW-1403).
+// Zajednicki odgovor na zahtjeve republika (REQ-SW-1410).
 governmentRoutes.get(`${base}/rights-demands`, getRightsDemands);
 governmentRoutes.post(`${base}/rights-demands/answers`, postRightsDemandAnswers);
 governmentRoutes.get(`${base}/budget-cycle`, getGovernmentBudget);

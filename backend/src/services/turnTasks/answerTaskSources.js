@@ -27,7 +27,7 @@ async function negotiationTasks({ simulationId, stateIds, turnNumber }) {
   });
 }
 
-// Zahtjevi republika se rjesavaju jednim slanjem (REQ-SW-1403), pa su jedna stavka i u broju.
+// Zahtjevi republika se rjesavaju jednim slanjem (REQ-SW-1410), pa su jedna stavka i u broju.
 function groupOf(decision) {
   const jointKey = jointDecisionKey(decision);
   if (jointKey) return { groupKey: `decision:${jointKey}`, groupTitle: 'Zahtjevi republika', isJoint: true, memberName: decision.payload?.memberName ?? null };

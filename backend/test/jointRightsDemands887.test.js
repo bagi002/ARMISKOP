@@ -6,7 +6,7 @@ import test from 'node:test';
 import { countJointDecisions, groupJointDecisions } from '../../shared/government/jointDecisions.js';
 import { countWaitingTasks, mergeSameTasks } from '../../shared/turnTasks/turnTaskPolicy.js';
 
-// REQ-SW-1403 (Issue #887): zahtjevi republika iz istog poteza su jedna depeša i jedno slanje, a svaka odluka ostaje zasebna.
+// REQ-SW-1410 (Issue #887): zahtjevi republika iz istog poteza su jedna depeša i jedno slanje, a svaka odluka ostaje zasebna.
 process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'armiskop-joint-')), 'joint.sqlite');
 const { all, initializeDatabase, run } = await import('../src/config/database.js');
 const { createSimulationFromTemplate } = await import('../src/services/maps/templateCreationService.js');

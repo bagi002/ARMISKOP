@@ -9,7 +9,7 @@ import { answerPendingDecision, deferPendingDecisionRecord } from '../government
 import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { WarError, conflictError } from '../warErrors.js';
 
-// Zajednicki odgovor na zahtjeve republika (REQ-SW-1403, #887). Svaki odgovor ide postojecim putem jedne odluke i u svojoj
+// Zajednicki odgovor na zahtjeve republika (REQ-SW-1410, #887). Svaki odgovor ide postojecim putem jedne odluke i u svojoj
 // transakciji, pa neuspjeh jednog ne ponistava ostale, a pravila i posljedice ostaju iste kao kod pojedinacnog odgovora.
 const ANSWERS = new Set(['confirm', 'reject', 'defer']);
 const MAX_ANSWERS = 100;

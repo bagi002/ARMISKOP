@@ -20298,6 +20298,17 @@
     uklanjanje se prati u #992 i počinje samo na eksplicitan zahtjev DEV-a.
 
 - id: REQ-SW-1403
+  name: Redoslijed scenarija stavlja spremne mape prve i sklapa „Uskoro“
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #936. Dopuna REQ-SW-960 i REQ-SW-961. U katalogu „Scenariji“ (`MapsScreen.jsx`) i u čarobnjaku nove igre
+    (`WizardMapStep.jsx`), `groupScenariosByStatus` i `buildScenarioItems` iz `libraryUi.js` slažu mape redom:
+    spremne (`ready`), moje mape koje traže dopunu (`blocked`) i „Uskoro“ (`soon`). Scenariji „Uskoro“ su na dnu
+    spiska sklopljeni u jedan red sa brojem (`ScenarioSoonToggle.jsx`), pa je prvi izabrani scenarij spreman kad god
+    takav postoji. Kad nijedan scenarij nije spreman, prikazuje se jasna poruka šta igrač može da uradi. Dupliranje
+    bira novonastalu mapu po ID-u (`useScenarioCatalog.js`), a brisanje pogađa izabranu mapu po stvarnom ID-u.
+
   name: Zahtjevi republika iz istog poteza kao jedna zajednička odluka
   status: In Review
   refines: REQ-036

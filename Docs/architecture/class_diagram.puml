@@ -15764,28 +15764,41 @@ class PausePageLabel1402 <<React>> {
 }
 PauseMenu572 --> PausePageLabel1402 : pageContext.pagePath
 
-' REQ-SW-1403: zajednička odluka o zahtjevima republika (#887)
-class JointDecisions1403 <<shared>> {
+' REQ-SW-1403: redoslijed scenarija i sklopljen red Uskoro (#936)
+class LibraryUi1403 <<module>> {
+  +groupScenariosByStatus(maps)
+  +buildScenarioItems(groups, showSoon)
+}
+class ScenarioSoonToggle1403 <<component>> {
+  +count, isOpen, onToggle
+}
+MapsScreen578 ..> LibraryUi1403
+MapsScreen578 --> ScenarioSoonToggle1403
+WizardMapStep605 ..> LibraryUi1403
+WizardMapStep605 --> ScenarioSoonToggle1403
+
+' REQ-SW-1410: zajednička odluka o zahtjevima republika (#887)
+class JointDecisions1410 <<shared>> {
   +jointDecisionKey(decision)
   +groupJointDecisions(decisions)
   +countJointDecisions(decisions)
 }
-class RightsDemandGroupService1403 <<service>> {
+class RightsDemandGroupService1410 <<service>> {
   +getRightsDemandsRecord(simulationId, stateId)
   +answerRightsDemands(simulationId, stateId, answers)
 }
-class JointDemandUi1403 <<module>> {
+class JointDemandUi1410 <<module>> {
   +buildDemandRows(decisions, demands)
   +summarizeAnswers(rows, draft)
 }
-class UseJointDemand1403 <<hook>> {
+class UseJointDemand1410 <<hook>> {
   +setAnswer(row, patch)
   +fillAll(answer)
   +send()
 }
-class JointDemandDossier1403 <<React>>
-JointDemandDossier1403 ..> UseJointDemand1403
-UseJointDemand1403 ..> JointDemandUi1403
-UseJointDemand1403 ..> RightsDemandGroupService1403 : HTTP
-AnswerTaskSources1401 ..> JointDecisions1403
+class JointDemandDossier1410 <<React>>
+JointDemandDossier1410 ..> UseJointDemand1410
+UseJointDemand1410 ..> JointDemandUi1410
+UseJointDemand1410 ..> RightsDemandGroupService1410 : HTTP
+AnswerTaskSources1401 ..> JointDecisions1410
 @enduml

@@ -43,7 +43,7 @@ function AnswerCell({ row, entry, disabled, onAnswer }) {
   );
 }
 
-// Uporedna tabela zahtjeva republika (REQ-SW-1403): šta ko traži, posljedica oba odgovora i odgovor u istom redu.
+// Uporedna tabela zahtjeva republika (REQ-SW-1410): šta ko traži, posljedica oba odgovora i odgovor u istom redu.
 function JointDemandTable({ rows, draft, disabled, onAnswer }) {
   const columns = [
     { key: 'name', label: 'Republika', rowHeader: true, render: (row) => <>{row.name}{row.isDifferent ? <Chip tone="gold">Drugačiji zahtjev</Chip> : null}</> },

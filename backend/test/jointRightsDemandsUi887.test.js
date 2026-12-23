@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { React, click, findButton, holdFetch, loadFrontendModule, mount, requireFrontend } from './frontendDomHarness.js';
 
-// REQ-SW-1403 (Issue #887): uporedna tabela, izuzetak, kontraponuda, ukupna posljedica i jedno slanje.
+// REQ-SW-1410 (Issue #887): uporedna tabela, izuzetak, kontraponuda, ukupna posljedica i jedno slanje.
 const load = (file) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${file}`, import.meta.url)));
 const { buildAnswerPayload, buildDemandRows, describeJointTitle, summarizeAnswers } = load('utils/jointDemandUi.js');
 const Dossier = load('components/government/JointDemandDossier.jsx').default;

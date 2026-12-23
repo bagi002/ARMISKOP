@@ -13,7 +13,7 @@ function describeIncome(value) {
   return `${value > 0 ? '+' : '−'}${formatEur(Math.abs(value))} po potezu`;
 }
 
-// Zahtjevi republika iz istog poteza kao jedna depeša (REQ-SW-1403, #887): jedan prozor i jedno slanje, uz izuzetak
+// Zahtjevi republika iz istog poteza kao jedna depeša (REQ-SW-1410, #887): jedan prozor i jedno slanje, uz izuzetak
 // i kontraponudu po republici. Odluke u bazi ostaju pojedinačne; greška jedne ne zaustavlja ostale.
 function JointDemandDossier({ simulationId, decisions, position, total, onResolved, onClose }) {
   const multiplayer = useMultiplayer();

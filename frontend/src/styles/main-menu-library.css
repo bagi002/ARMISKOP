@@ -156,4 +156,28 @@
   .mm-library-preview .map-preview, .mm-library-neutral { max-height: 260px; }
 }
 
-@media (prefers-reduced-motion: reduce) { .mm-library-item { transition: none; } }
+.mm-scenario-notice { margin-bottom: 0.6rem; }
+.mm-library-soon-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.55rem 0.8rem 0.55rem 0.9rem;
+  border: 0;
+  border-top: 1px solid var(--ui-line);
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--ui-dim);
+  font: 600 0.95rem/1.3 var(--ui-font-body);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--ui-dur-fast) var(--ui-ease), color var(--ui-dur-fast) var(--ui-ease);
+}
+.mm-library-soon-toggle:hover { background: var(--ui-surface); color: var(--ui-ink-soft); }
+.mm-library-soon-toggle:focus-visible { outline-offset: -2px; }
+.mm-library-soon-action { font-size: 0.85rem; }
+
+@media (prefers-reduced-motion: reduce) { .mm-library-item, .mm-library-soon-toggle { transition: none; } }

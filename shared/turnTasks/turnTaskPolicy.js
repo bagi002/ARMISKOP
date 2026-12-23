@@ -33,7 +33,7 @@ function sortTasks(items) {
 }
 
 // Stavke sa istim groupKey i hitnoscu daju jedan red sa brojem; groupTitle je naziv vrste. Zajednicka odluka (isJoint,
-// REQ-SW-1403) se rjesava jednim slanjem: spaja se i kad je dio odlozen, nosi najranji rok i broji se kao jedna.
+// REQ-SW-1410) se rjesava jednim slanjem: spaja se i kad je dio odlozen, nosi najranji rok i broji se kao jedna.
 function mergeSameTasks(items) {
   const groups = new Map();
   for (const item of items) {

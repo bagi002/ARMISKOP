@@ -121,7 +121,7 @@ function fetchRightsDemands(simulationId, stateId, { signal } = {}) {
   });
 }
 
-// Jedno slanje za sve republike (REQ-SW-1403): answers je [{ decisionId, answer, contributionPercent }], a svaka ima svoj ishod.
+// Jedno slanje za sve republike (REQ-SW-1410): answers je [{ decisionId, answer, contributionPercent }], a svaka ima svoj ishod.
 function answerRightsDemands(simulationId, stateId, answers) {
   return requestWarApi(`${governmentPath(simulationId, stateId)}/rights-demands/answers`, {
     method: 'POST', body: { answers }, fallbackMessage: 'Odgovori republikama nisu poslati.'

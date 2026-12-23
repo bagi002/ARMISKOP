@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { answerRightsDemands, fetchRightsDemands } from '../api/simulationGovernmentApi';
 import { buildAnswerPayload, buildDemandRows, summarizeAnswers } from '../utils/jointDemandUi';
 
-// Stanje zajedničke odluke o zahtjevima republika (REQ-SW-1403): podaci za poređenje, nacrt i slanje.
+// Stanje zajedničke odluke o zahtjevima republika (REQ-SW-1410): podaci za poređenje, nacrt i slanje.
 // Odluke se pamte pri otvaranju, pa osvježen red depeša ne briše nacrt ni ispisane greške.
 function useJointDemand(simulationId, decisions) {
   const [group] = useState(decisions);

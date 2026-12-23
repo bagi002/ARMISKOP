@@ -8088,29 +8088,39 @@ else nije dostupan
   Label1402 --> Player1402 : oznaka izabrana za Ctrl+C
 end
 
-newpage Zajednička odluka o zahtjevima republika (#887, REQ-SW-1403)
-actor "Igrač" as Player1403
-participant "JointDemandDossier" as Dossier1403
-participant "rightsDemandGroupService" as Group1403
-participant "pendingDecisionService" as Decision1403
-database "SQLite" as Db1403
-Player1403 -> Dossier1403 : otvori depešu
-Dossier1403 -> Group1403 : GET rights-demands
-Group1403 --> Dossier1403 : odnos, prava i prihod po republici
-Player1403 -> Dossier1403 : Odbij sve, pa izuzetak
-Dossier1403 -> Group1403 : POST rights-demands/answers
+' REQ-SW-1403: redoslijed scenarija u katalogu i čarobnjaku (#936)
+participant "MapsScreen / WizardMapStep" as ScenView936
+participant "libraryUi" as ScenUi936
+participant "API /maps" as ScenApi936
+ScenView936 -> ScenApi936 : GET /maps
+ScenApi936 --> ScenView936 : katalog mapa
+ScenView936 -> ScenUi936 : groupScenariosByStatus(maps)
+ScenUi936 --> ScenView936 : ready, blocked, soon
+ScenView936 -> ScenView936 : prikaži ready + blocked, sklopi soon (N)
+
+newpage Zajednička odluka o zahtjevima republika (#887, REQ-SW-1410)
+actor "Igrač" as Player1410
+participant "JointDemandDossier" as Dossier1410
+participant "rightsDemandGroupService" as Group1410
+participant "pendingDecisionService" as Decision1410
+database "SQLite" as Db1410
+Player1410 -> Dossier1410 : otvori depešu
+Dossier1410 -> Group1410 : GET rights-demands
+Group1410 --> Dossier1410 : odnos, prava i prihod po republici
+Player1410 -> Dossier1410 : Odbij sve, pa izuzetak
+Dossier1410 -> Group1410 : POST rights-demands/answers
 loop svaki odgovor
   alt odluka je već riješena
-    Group1403 --> Group1403 : already_answered
+    Group1410 --> Group1410 : already_answered
   else otvorena
-    Group1403 -> Decision1403 : answerPendingDecision
-    Decision1403 -> Db1403 : transakcija samo za ovu odluku
+    Group1410 -> Decision1410 : answerPendingDecision
+    Decision1410 -> Db1410 : transakcija samo za ovu odluku
   end
 end
-Group1403 --> Dossier1403 : ishod po republici
+Group1410 --> Dossier1410 : ishod po republici
 alt sve je prošlo
-  Dossier1403 --> Player1403 : zatvori, sljedeća depeša
+  Dossier1410 --> Player1410 : zatvori, sljedeća depeša
 else dio nije
-  Dossier1403 --> Player1403 : greška uz tu republiku, ponovno slanje
+  Dossier1410 --> Player1410 : greška uz tu republiku, ponovno slanje
 end
 @enduml

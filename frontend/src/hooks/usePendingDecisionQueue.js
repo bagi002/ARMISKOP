@@ -22,7 +22,7 @@ function usePendingDecisionQueue(simulationId, { enabled = true, turnKey = null,
   const [openId, setOpenId] = useState(null);
   const [queueMode, setQueueMode] = useState(false);
   const [loadedTurn, setLoadedTurn] = useState(null);
-  // Republike ostavljene bez odgovora: red ide na sljedecu depesu i ne nudi istu grupu ponovo (REQ-SW-1403).
+  // Republike ostavljene bez odgovora: red ide na sljedecu depesu i ne nudi istu grupu ponovo (REQ-SW-1410).
   const skippedGroups = useRef(new Set());
 
   const load = useCallback(async () => {
@@ -74,7 +74,7 @@ function usePendingDecisionQueue(simulationId, { enabled = true, turnKey = null,
   }, []);
 
   // U redu posle poteza otvara sledecu odluku; rucno otvorena odluka se posle odgovora zatvara.
-  // Zajednicka odluka (REQ-SW-1403) javlja sve rijesene brojeve odjednom.
+  // Zajednicka odluka (REQ-SW-1410) javlja sve rijesene brojeve odjednom.
   const resolve = useCallback((decisionIds) => {
     const resolved = [decisionIds].flat();
     const remaining = decisions.filter((entry) => !resolved.includes(entry.id));
