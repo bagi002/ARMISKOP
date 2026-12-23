@@ -15757,16 +15757,23 @@ DispatchDrawer1401 ..> UseTurnTasks1401
 EndTurnCheckUi1401 ..> UseTurnTasks1401 : grupa „Ističe sada“
 DispatchDrawer1401 ..> TurnTaskTargetsUi1401
 
-' REQ-SW-1402: redoslijed scenarija i sklopljen red Uskoro (#936)
-class LibraryUi1402 <<module>> {
+' REQ-SW-1402: privremena debug oznaka stranice (#991, uklanjanje #992)
+class PausePageLabel1402 <<React>> {
+  +pagePath: string
+  +copy(): Promise<void>
+}
+PauseMenu572 --> PausePageLabel1402 : pageContext.pagePath
+
+' REQ-SW-1403: redoslijed scenarija i sklopljen red Uskoro (#936)
+class LibraryUi1403 <<module>> {
   +groupScenariosByStatus(maps)
   +buildScenarioItems(groups, showSoon)
 }
-class ScenarioSoonToggle1402 <<component>> {
+class ScenarioSoonToggle1403 <<component>> {
   +count, isOpen, onToggle
 }
-MapsScreen578 ..> LibraryUi1402
-MapsScreen578 --> ScenarioSoonToggle1402
-WizardMapStep605 ..> LibraryUi1402
-WizardMapStep605 --> ScenarioSoonToggle1402
+MapsScreen578 ..> LibraryUi1403
+MapsScreen578 --> ScenarioSoonToggle1403
+WizardMapStep605 ..> LibraryUi1403
+WizardMapStep605 --> ScenarioSoonToggle1403
 @enduml

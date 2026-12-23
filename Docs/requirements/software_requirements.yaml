@@ -20289,6 +20289,15 @@
     učitavanja stranice. Igrač dobija samo stavke svojih država, uz provjeru sjedišta na serveru. GM zadržava dosadašnje Depeše.
 
 - id: REQ-SW-1402
+  name: Privremena debug oznaka stranice u meniju pauze
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #991. Na dnu glavnog ekrana menija pauze stoji oznaka otvorene stranice (putanja sa parametrima, ista koju
+    pamti Podrška) i dugme „Kopiraj“. Ako međuspremnik nije dostupan, oznaka se izabere za Ctrl+C. Pomoć je privremena;
+    uklanjanje se prati u #992 i počinje samo na eksplicitan zahtjev DEV-a.
+
+- id: REQ-SW-1403
   name: Redoslijed scenarija stavlja spremne mape prve i sklapa „Uskoro“
   status: In Review
   refines: REQ-004
