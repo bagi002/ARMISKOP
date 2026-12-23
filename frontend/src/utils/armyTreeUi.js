@@ -30,6 +30,17 @@ function filterRowsByBranch(rows, branch) {
   });
 }
 
+// Vid koji Karta pokazuje kada je u ostalim prikazima izabrana cijela vojska: vid izabrane grupe, inače kopnena vojska.
+function resolveMapBranch(rows, selectedIds) {
+  let branch = null;
+  const kinds = new Set();
+  rows.forEach((row) => {
+    if (row.depth === 0) branch = row.group.branchKind;
+    if (selectedIds.has(row.id)) kinds.add(branch);
+  });
+  return kinds.size === 1 ? [...kinds][0] ?? 'ground' : 'ground';
+}
+
 // Čvorovi stabla od redova spiska: { row, formations, units }.
 function buildArmyTree(rows) {
   const byId = new Map(rows.map((row) => [row.id, { row, formations: [], units: [] }]));
@@ -80,4 +91,4 @@ function resolveCardFlag(row, { wornByGroup = new Map(), order = null } = {}) {
   return null;
 }
 
-export { BRANCH_VIEWS, buildArmyTree, countWornStacks, filterRowsByBranch, isBranching, listBranchViews, measureTree, resolveCardFlag, resolveEdgeStep };
+export { BRANCH_VIEWS, buildArmyTree, countWornStacks, filterRowsByBranch, resolveMapBranch, isBranching, listBranchViews, measureTree, resolveCardFlag, resolveEdgeStep };

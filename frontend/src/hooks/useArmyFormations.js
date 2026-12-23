@@ -3,9 +3,10 @@ import { buildBoardRows, countFilters, filterBoardRows, matchBoardRows, summariz
 import { buildLayout, countFar, listLayoutMembers } from '../utils/armyLayoutUi';
 import { createSort, sortBoardUnits } from '../utils/armyBoardSortUi';
 import { createPositions } from '../utils/armyFormationPositionsUi';
-import { filterRowsByBranch, listBranchViews } from '../utils/armyTreeUi';
+import { filterRowsByBranch, listBranchViews, resolveMapBranch } from '../utils/armyTreeUi';
 import { resolveMenuStateIds } from '../utils/mapContextMenuUi';
 import useArmyMapRecord from './useArmyMapRecord';
+import useArmyTerritory from './useArmyTerritory';
 import useFormationSelection from './useFormationSelection';
 import useMapUnits from './useMapUnits';
 
@@ -19,16 +20,25 @@ function useArmyFormations({ army, commandCenter, simulationId, canCommand, isMa
   const mapUnits = useMapUnits({ simulationId, record, canCommand, onUnitsChange: mapState.setUnits });
   const { index } = commandCenter;
   const [filter, setFilter] = useState('all');
-  // Kopno i avijacija pokrivaju istu teritoriju, pa Raspored otvoren pravo na Karti počinje od kopnene vojske.
-  const [branch, setBranch] = useState(isMap ? 'ground' : 'all');
+  const [branch, setBranch] = useState('all');
+  // Kopno i avijacija pokrivaju istu teritoriju, pa Karta nema „Sve“: uz njega pokazuje vid izabrane grupe, inače kopnenu vojsku.
+  const [mapBranch, setMapBranch] = useState(null);
   const [search, setSearch] = useState('');
   const [collapsed, setCollapsed] = useState(NONE);
   const [sort, setSort] = useState(() => createSort(initialSort));
   const positions = useMemo(() => createPositions(record.map), [record.map]);
   const rows = useMemo(() => buildBoardRows(index, positions), [index, positions]);
   const branches = useMemo(() => listBranchViews(rows), [rows]);
-  const activeBranch = branches.some(({ key }) => key === branch) ? branch : 'all';
-  const branchRows = useMemo(() => filterRowsByBranch(rows, activeBranch), [rows, activeBranch]);
+  if (isMap ? mapBranch === null && rows.length : mapBranch !== null) setMapBranch(isMap ? resolveMapBranch(rows, mapUnits.selectedIds) : null);
+  const wantedBranch = isMap && branch === 'all' ? mapBranch : branch;
+  const activeBranch = branches.some(({ key }) => key === wantedBranch) ? wantedBranch : 'all';
+  const shownRows = useMemo(() => filterRowsByBranch(rows, activeBranch), [rows, activeBranch]);
+  const areaIds = useMemo(() => new Set(shownRows.map((row) => row.id)), [shownRows]);
+  const { territory, ...territoryView } = useArmyTerritory({
+    record, nodes: mapUnits.nodes, visibleIds: areaIds, positions, isActive: isMap || isList, focusId: mapUnits.selectedIds.size === 1 ? [...mapUnits.selectedIds][0] : null
+  });
+  const colorById = territory?.colorById;
+  const branchRows = useMemo(() => (colorById ? shownRows.map((row) => ({ ...row, color: colorById.get(row.id) })) : shownRows), [shownRows, colorById]);
   const layout = useMemo(() => buildLayout(branchRows, listLayoutMembers(branchRows)), [branchRows]);
   const farCount = useMemo(() => countFar(buildLayout(rows, listLayoutMembers(rows))), [rows]);
   const counts = useMemo(() => countFilters(branchRows), [branchRows]);
@@ -64,8 +74,8 @@ function useArmyFormations({ army, commandCenter, simulationId, canCommand, isMa
   });
 
   return {
-    mapState, mapUnits, positions, index, rows, branchRows, branches, counts, matched, visibleRows, selection, summary, total, layout, farCount, stateIds,
-    view: { branch: activeBranch, setBranch, filter, setFilter, search, setSearch, collapsed, sort: activeSort, setSort, toggleRow, collapseAll, expandAll, reveal }
+    mapState, mapUnits, positions, index, rows, branchRows, branches: isMap ? branches.filter(({ key }) => key !== 'all') : branches, counts, matched, territory, territoryView, visibleRows, selection, summary, total, layout, farCount, stateIds,
+    view: { branch: activeBranch, setBranch: isMap && branch === 'all' ? setMapBranch : setBranch, filter, setFilter, search, setSearch, collapsed, sort: activeSort, setSort, toggleRow, collapseAll, expandAll, reveal }
   };
 }
 

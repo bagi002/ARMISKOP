@@ -22,13 +22,15 @@ function describeSpread(layout) {
 // ostavlja spisak otvoren. Strelica pokazuje jedinice, koje se mogu prevući na drugu formaciju.
 function FormationListTask({ work, reorganization, isSaving, onMove }) {
   const { formations, panelRef } = work;
-  const { branchRows, index, layout, matched, positions, selection, summary, visibleRows } = formations;
+  const { branchRows, index, layout, matched, positions, selection, summary, territory, visibleRows } = formations;
   const [opened, setOpened] = useState(NONE);
   const drag = useFormationDrag({ index, selection, isSaving });
   const matches = resolveListMatches(layout, matched, visibleRows);
   const shown = branchRows.filter((row) => row.kind === 'formation' && (!matches || matches.formations.has(row.id)));
   const top = Math.min(...branchRows.filter((row) => row.kind === 'formation').map((row) => row.depth));
   const { roots } = summary;
+  // Boju ima samo formacija čiji je prostor sada na karti (REQ-SW-1432); bez karte formacije koje drže jedinice.
+  const onMap = territory ? new Set([...territory.areas.map((area) => area.id), territory.focus?.id]) : new Set(layout.map((entry) => entry.id));
   // Pogodak pretrage i izabrana jedinica se vide bez otvaranja formacije; igračev izbor ima prednost.
   const resolveOpen = (row, entry) => opened.get(row.id) ?? Boolean(matches || entry?.members.some((member) => selection.selectedIds.has(member.id)));
   return (
@@ -41,7 +43,7 @@ function FormationListTask({ work, reorganization, isSaving, onMove }) {
         </div>
       ) : (
         <>
-          <p className="ks-task-guide">Klikni formaciju ili jedinicu, ovdje ili na karti, pa je premjesti, zadaj joj prostor ili od nje napravi novu. Ctrl bira više njih, a Shift i prevlačenje po karti biraju okvirom.</p>
+          <p className="ks-task-guide">Klikni teritoriju na karti ili red ovdje: vidiš njene jedinice i možeš je premjestiti, zadati joj prostor ili od nje napraviti novu. Ctrl bira više njih, a Shift i prevlačenje po karti biraju okvirom.</p>
           <button type="button" className="ks-task-entry" disabled={!positions} onClick={work.openReorganization}>
             <KomandaSymbol name="reorganizacija" />
             <span><strong>Reorganizacija</strong><small>{positions ? describeBestMode(reorganization.modes) : 'Prijedlog traži kartu partije.'}</small></span>
@@ -57,7 +59,7 @@ function FormationListTask({ work, reorganization, isSaving, onMove }) {
             const entry = layout.find(({ id }) => id === row.id) ?? null;
             const isOpen = resolveOpen(row, entry);
             return (
-              <FormationListRow key={row.id} row={row} entry={entry} isNested={row.depth > top} isOpen={isOpen} matches={matches} drag={drag} index={index} roots={roots}
+              <FormationListRow key={row.id} row={row} entry={entry} color={onMap.has(row.id) ? row.color ?? entry?.color : null} isNested={row.depth > top} isOpen={isOpen} matches={matches} drag={drag} index={index} roots={roots}
                 selectedIds={selection.selectedIds} isSaving={isSaving} onToggle={() => setOpened((current) => new Map(current).set(row.id, !isOpen))} onChoose={work.chooseInList} onMove={onMove} />
             );
           })}

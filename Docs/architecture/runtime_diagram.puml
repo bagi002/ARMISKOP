@@ -7835,6 +7835,29 @@ View951 --> Player951 : alati, stablo i traka radnji iznad trake igre
 Player951 -> View951 : Esc
 View951 --> Player951 : stablo ponovo uz radnje; meni pauze se ne otvara
 
+newpage Stvarni prostor formacija na karti vojske (#1020, REQ-SW-1432)
+actor "Igrač" as Player1020
+participant "FormationMapCanvas" as Canvas1020
+participant "useArmyTerritory" as Hook1020
+participant "armyTerritoryUi" as Terr1020
+participant "responsibilityZones (shared)" as Zones1020
+Player1020 -> Canvas1020 : Raspored → Karta
+Canvas1020 -> Hook1020 : mapa, jedinice i vid vojske
+Hook1020 -> Terr1020 : buildTerritoryBase, kada se jedinice ili teritorija promijene
+Terr1020 -> Zones1020 : buildStateZones, kao glavna mapa
+Zones1020 --> Terr1020 : ćelije svake formacije
+Hook1020 -> Terr1020 : describeTerritory(nivo, rod, izbor)
+Terr1020 --> Canvas1020 : prostori, bataljoni van formacija
+Canvas1020 --> Player1020 : samo teritorije i nazivi
+Player1020 -> Canvas1020 : Brigade / Divizije / Armije
+Canvas1020 --> Player1020 : ista teritorija, podijeljena po tom nivou
+Player1020 -> Canvas1020 : klik na teritoriju divizije
+Canvas1020 --> Player1020 : obris divizije, prostori brigada i njihove jedinice
+opt jedinice se pomjere sa glavne mape
+  Hook1020 -> Terr1020 : novi položaji
+  Terr1020 --> Canvas1020 : novi prostor brigade i viših formacija
+end
+
 newpage Reorganizacija vojske na karti (#962, REQ-SW-1375, REQ-SW-1376)
 actor "Igrač" as Player962
 participant "ArmyMapDesk" as Desk962
@@ -7843,11 +7866,11 @@ participant "FormationMapCanvas" as Canvas962
 participant "POST /groups/batch" as Batch962
 participant "Naređenja jedinica" as Orders962
 Player962 -> Desk962 : Raspored → Karta
-Desk962 -> Canvas962 : područja formacija u njihovim bojama
+Desk962 -> Canvas962 : stvarni prostori formacija u njihovim bojama
 Desk962 -> Plan962 : jedinice, položaji i svoji gradovi
 Plan962 --> Desk962 : tri načina sa brojem izmjena i dalekih prije / poslije
 Player962 -> Desk962 : Reorganizacija, pa izaberi način
-Desk962 -> Canvas962 : strelice i područja „Poslije“
+Desk962 -> Canvas962 : strelice i prostori „Poslije“, iz novog sastava
 Player962 -> Desk962 : skini stavke, Sada / Poslije, potvrdi
 alt male izmjene ili novi sastav
   Desk962 -> Batch962 : move za prihvaćene, jedna transakcija
