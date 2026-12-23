@@ -19999,7 +19999,7 @@
   status: In Review
   refines: REQ-007
   description: >
-    Issue #880, #1025. Uz vijesti stoje fotografije i ilustracije po temi i periodu izdanja (1945–1969, 1970–1994,
+    Issue #880, #1024, #1025. Uz vijesti stoje fotografije i ilustracije po temi i periodu izdanja (1945–1969, 1970–1994,
     1995–2019, 2020–2050): diploma, Ujedinjene nacije, vlade i sporazumi, vojska i oružje, front, mir, fabrike,
     energija, gradovi, sela, luke, nauka, novac i drugo. Vijest o najboljem diplomcu dobija sliku diplome za period
     izdanja kada postoji, a vijest o gradu fotografiju tog grada. Stariji periodi su crno-bijeli, dok slike iz perioda
@@ -20009,6 +20009,10 @@
     Svaka u potpisu ima opis i izvor (autor i licenca za fotografiju, odnosno autor ilustracije), a impresum vodi na
     spisak izvora /novine/izvori.html. Slike su ukras: ne predstavljaju se kao snimak događaja iz igre. U jednom izdanju
     se nijedna ne ponavlja, a isto izdanje uvijek ima iste. Slika koja se ne učita ne pomjera prelom.
+    Issue #1024: svaka slika u spisku ima upisan period ili oznaku 0 za sve periode. Bezvremeni predmeti, zgrade i pogledi na
+    gradove važe za sve; predmeti i prizori vezani za doba (oružje, lokomotive, građani, ruševine, dizalice) nose svoj period, a
+    snimci stariji od 1945. idu u prvi. Prednost ima period izdanja, pa slika za sve periode, pa najbliži period, zato
+    izdanje ne ostaje bez slike.
 
 - id: REQ-SW-1381
   name: Karte i grafikoni iz igre u Hronici

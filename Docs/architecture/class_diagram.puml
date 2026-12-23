@@ -15671,6 +15671,7 @@ class paperPictures880 <<util>> {
 class photoLibrary880 <<util>> {
   +PHOTOS, PHOTO_LICENSE, SOURCES_PATH
   +periodOfYear(year), createPhotoDesk(seed, year)
+  period slike: 1–4 po dobu, 0 za sve (#1024)
 }
 class paperMap880 <<util>> {
   +prepareNewsMap(record), frameOfStates(), layoutMapLabels()
