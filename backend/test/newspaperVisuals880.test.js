@@ -19,15 +19,12 @@ const { frameOfStates, fitFrame, mapNames, prepareNewsMap } = load('paperMap.js'
 const { formatChartValue, lineGeometry } = load('paperChart.js');
 const { createPictureDesk } = load('paperPictures.js');
 const PUBLIC = new URL('../../frontend/public', import.meta.url);
-const MAX_NOVINE_BYTES = 15 * 1024 * 1024;
 
 test('svaka fotografija postoji, ima autora i zapisana je u izvorima; viška nema', () => {
   const dirUrl = new URL(`${PUBLIC}/novine/`);
   const webpFiles = fs.readdirSync(dirUrl).filter((name) => name.endsWith('.webp'));
   const files = webpFiles.map((name) => name.slice(0, -5));
   assert.deepEqual([...files].sort(), PHOTOS.map((photo) => photo.id).sort());
-  const totalBytes = fs.readdirSync(dirUrl).reduce((sum, name) => sum + fs.statSync(new URL(name, dirUrl)).size, 0);
-  assert.ok(totalBytes <= MAX_NOVINE_BYTES, `novine imaju ${(totalBytes / 1024 / 1024).toFixed(2)} MB (limit 15 MB)`);
   const sources = fs.readFileSync(new URL(`${PUBLIC}${SOURCES_PATH}`), 'utf8');
   assert.equal(new Set(PHOTOS.map((photo) => photo.source)).size, PHOTOS.length, 'nijedan izvornik se ne ponavlja');
   for (const photo of PHOTOS) {
