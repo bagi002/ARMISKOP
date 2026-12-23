@@ -43,6 +43,10 @@ function isOnScreen({ width, height }, rect) {
     && rect.x <= width + CULL_MARGIN_PX && rect.y <= height + CULL_MARGIN_PX;
 }
 
+function isEntryOnScreen(view, entry) {
+  return Boolean(entry.symbol) && isOnScreen(view.viewport, resolveEntryRect(view, entry).rect);
+}
+
 // Vidljive oznake sa pravougaonikom na ekranu, za slojeve koji ih dopunjuju (REQ-SW-1375).
 function listUnitPlates(view) {
   return resolveUnitEntries(view.scene, view).map((entry) => ({ entry, rect: resolveEntryRect(view, entry).rect })).filter(({ rect }) => isOnScreen(view.viewport, rect));
@@ -63,21 +67,27 @@ function isEntrySelected(entry, selected) {
   return Boolean(selected?.size) && (selected.has(entry.nodeId) || entry.memberIds.some((id) => selected.has(id)));
 }
 
-// Formacije se grupisu po nivou zuma, izabrane dobijaju svijetli okvir, sjenka odvaja oznaku od boje drzave (REQ-SW-616).
-function paintUnits(ctx, scene, view) {
-  for (const entry of resolveUnitEntries(scene, view)) {
-    const { point, rect } = resolveEntryRect(view, entry);
-    if (!isOnScreen(view.viewport, rect)) continue;
-    if (isEntrySelected(entry, view.selectedUnitIds)) {
-      ctx.save();
-      ctx.strokeStyle = '#9be7ff';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4);
-      ctx.restore();
-    }
-    drawUnitSprite(ctx, scene, entry, { x: point.x, y: point.y, scale: UNIT_SYMBOL_SCALE, dpr: view.viewport.dpr ?? 1 });
-    if (entry.isGuerrilla) paintGuerrillaMark(ctx, rect);
+// Polozaj i providnost stizu spolja kada oznaka klizi u prelazu (REQ-SW-1378).
+function paintUnitEntry(ctx, scene, view, entry, alpha = 1) {
+  if (alpha <= 0.01) return;
+  const { point, rect } = resolveEntryRect(view, entry);
+  if (!isOnScreen(view.viewport, rect)) return;
+  ctx.globalAlpha = alpha;
+  if (isEntrySelected(entry, view.selectedUnitIds)) {
+    ctx.save();
+    ctx.strokeStyle = '#9be7ff';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4);
+    ctx.restore();
   }
+  drawUnitSprite(ctx, scene, entry, { x: point.x, y: point.y, scale: UNIT_SYMBOL_SCALE, dpr: view.viewport.dpr ?? 1 });
+  if (entry.isGuerrilla) paintGuerrillaMark(ctx, rect);
+  ctx.globalAlpha = 1;
 }
 
-export { findUnitEntryAt, listUnitPlates, paintUnits };
+// Formacije se grupisu po nivou zuma, izabrane dobijaju svijetli okvir, sjenka odvaja oznaku od boje drzave (REQ-SW-616).
+function paintUnits(ctx, scene, view) {
+  for (const entry of resolveUnitEntries(scene, view)) paintUnitEntry(ctx, scene, view, entry);
+}
+
+export { findUnitEntryAt, isEntryOnScreen, listUnitPlates, paintUnitEntry, paintUnits, resolveUnitEntries };

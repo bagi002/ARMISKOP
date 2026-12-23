@@ -3,9 +3,10 @@ import { summarizeHud } from './gameShellUi.js';
 // Prelazni ekran poteza (REQ-SW-577): "POTEZ 13 · April 1967" i do 5 kljucnih promjena mojih drzava (GM: svih).
 const TURN_TRANSITION_MS = 2600;
 const CHRONICLE_OPENED_EVENT = 'armiskop:chronicle-opened';
+const CHRONICLE_SELECTOR = '.chronicle-modal';
 
 function announceChronicleOpened() {
-  globalThis.dispatchEvent(new CustomEvent(CHRONICLE_OPENED_EVENT));
+  globalThis.dispatchEvent?.(new CustomEvent(CHRONICLE_OPENED_EVENT));
 }
 const MAX_CHANGES = 5;
 const SKIP_KEYS = new Set(['Enter', 'Escape', ' ']);
@@ -73,6 +74,7 @@ function resolveTransitionKey({ key, repeat = false, ctrlKey = false, metaKey = 
 export {
   MAX_CHANGES,
   CHRONICLE_OPENED_EVENT,
+  CHRONICLE_SELECTOR,
   TURN_TRANSITION_MS,
   announceChronicleOpened,
   buildTurnChanges,

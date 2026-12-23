@@ -273,6 +273,11 @@ igrača i čekaonica direktnu vezu do partije.
 Pješčani sat stoji bez okolnog okvira na otvorenoj podlozi Komandnog stola. Prigušeni preleti aviona prolaze iza
 sata i teksta. Brojevi prikazuju prelaz između poteza, a radne faze prate potvrđeno stanje servera.
 Pijesak, okret i preleti miruju uz smanjeno kretanje.
+
+**Prikaz poteza (REQ-SW-1378)** ide poslije sata, a prije novina: mapa preko cijelog ekrana, naslov sa brojevima poteza i na
+dnu ploča sa spiskom promjena. Pokret na mapi uvijek prati i tekst. „Nastavi“ je jedina glavna radnja, a igra nikad ne čeka
+kraj animacije.
+
 U čekaonici lijevo stoji stanje prisustva, desno adresa i način dolaska
 drugog igrača. Spremnost za potez pokazuje se u samoj partiji.
 

@@ -4823,6 +4823,27 @@ Guard665 --> Status665 : novi potez kada je sve gotovo
 Status665 -> Paper665 : novi potez
 Paper665 -> Trans665 : chronicle-opened -> ugasi prelaz
 
+' REQ-SW-1378: prikaz poteza na mapi prije novina (#881)
+participant "useTurnReplay (GameShell)" as Replay881
+participant "TurnReplay (mapa preko ekrana)" as ReplayView881
+participant "MapRenderer.playTransition" as ReplayMap881
+Replay881 -> Status665 : GET /map na početku poteza (zapis sa maglom rata)
+Status665 -> Replay881 : novi potez -> isHolding, novine i sažetak čekaju
+Replay881 -> Status665 : GET /map poslije poteza (rok 4 s)
+alt ima promjena na mapi, kretanje nije smanjeno, tutorijal nije u toku
+  Replay881 -> ReplayView881 : stari i novi zapis, buildReplayChanges
+  ReplayView881 -> ReplayMap881 : fromScene, osvojena područja
+  ReplayMap881 -> ReplayMap881 : podloga jednom za staro i novo, zatim kadrovi: jedinice, teritorija, bitke
+  alt kraj, Nastavi, Enter ili Esc
+    ReplayView881 -> Replay881 : close
+  else klik ili pomjeranje mape
+    ReplayMap881 -> ReplayView881 : konačno stanje, prikaz ostaje otvoren do Nastavi
+  end
+else bez promjena, greška ili istek roka
+  Replay881 -> Replay881 : prikaz se preskače
+end
+Replay881 -> Paper665 : isHolding = false -> novine se otvaraju
+
 ' REQ-SW-666: ekran obrade poteza
 participant "TurnProcessingOverlay" as Busy666
 Guard665 --> Status665 : obračun, odluke ili hronika (#760)

@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import HudPopover from '../shell/HudPopover';
+import MapReplayButton from './MapReplayButton';
 import { TOUR } from '../../tutorial/tutorialTargets';
 
 const MapCommand = forwardRef(function MapCommand({ active, onClick, children, ...props }, ref) {
@@ -17,6 +18,7 @@ function MapDeskToolbar({ view, cityCount, hasConfederations, onToggleUnits, air
         <MapCommand ref={finder.openerRef} onClick={finder.toggle} aria-expanded={finder.isOpen} data-map-control="finder"
           aria-label="Pronađi" title="Pronađi državu ili grad tastaturom">Pronađi</MapCommand>
         {onGoHome ? <MapCommand onClick={onGoHome} title="Centriraj na glavni grad moje države">Moja država</MapCommand> : null}
+        <MapReplayButton className="ks-map-command" />
       </div>
       <div className="ks-map-control-group">
         <label className="ks-map-layer-label">Sloj

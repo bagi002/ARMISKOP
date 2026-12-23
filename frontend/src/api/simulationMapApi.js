@@ -1,7 +1,8 @@
 import { requestWarApi } from './simulationWarsApiClient';
 
-async function fetchSimulationMap(simulationId) {
+async function fetchSimulationMap(simulationId, { signal } = {}) {
   return requestWarApi(`/simulations/${simulationId}/map`, {
+    signal,
     fallbackMessage: 'Mapa simulacije trenutno nije dostupna.'
   });
 }

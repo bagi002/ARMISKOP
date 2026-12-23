@@ -15,10 +15,11 @@ function resolveFit(sceneRef, viewportRef) {
 // airRangePoints [{ x, y }]: baze izabrane avijacije ciji se domet uvijek crta (REQ-SW-357).
 // unitDepth: izabrana dubina jedinica (0-3 ili 'auto'), nezavisno od zuma (REQ-SW-490).
 // zone: zona odgovornosti izabrane formacije { path2d, color } (REQ-SW-1246).
+// transition: { fromScene, areas, onEnd } pusta prelaz sa ranijeg stanja (REQ-SW-1378); null ga odmah gasi.
 function useCanvasMap(scene, {
   fitKey, highlightKey = null, showCities = true, showDecor = true, showCityBorders = false, onSelect = null, onHoverChange = null, tool = null, overlay = null,
   minLayerRatio = 0, selectedUnitIds = null, onBoxSelect = null, onContextMenu = null, focus = null, airRangePoints = null,
-  unitDepth = null, pickOptions = null, initialCamera = null, onCameraChange = null, zone = null, underlay = null
+  unitDepth = null, pickOptions = null, initialCamera = null, onCameraChange = null, zone = null, underlay = null, transition = null
 }) {
   const rendererRef = useRef(null);
   const sceneRef = useRef(scene);
@@ -159,6 +160,14 @@ function useCanvasMap(scene, {
     applyCamera({ cx: focus.x, cy: focus.y, scale: Math.max(cameraRef.current.scale, fitView.scale * (focus.zoomRatio ?? 3)) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus?.key, isReady]);
+
+  // Poslije pravljenja renderera i prije prve kamere, pa se novo stanje ne vidi ni jedan kadar prije starog.
+  useEffect(() => {
+    const renderer = rendererRef.current;
+    if (!transition || !canvasElement || !renderer) return undefined;
+    renderer.playTransition(transition);
+    return () => renderer.stopTransition();
+  }, [transition, canvasElement]);
 
   return {
     attachCanvas,

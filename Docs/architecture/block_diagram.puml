@@ -4496,4 +4496,11 @@ ArmyDesk637 --> ArmyAttention951 : kartica Pregled; „Naruči“ otvara Nabavku
 ArmyDesk637 --> GeneralStyles951 : kartica General
 GeneralStyles951 --> MandateBatch951 : svih osam opcija odjednom
 MandateBatch951 --> DB : opcije mandata
+
+' REQ-SW-1378: prikaz poteza na mapi prije novina (#881)
+component "Prikaz poteza na mapi\n(useTurnReplay, TurnReplay, turnReplayUi, turnReplayScene)" as TurnReplay881
+component "Prelaz mape\n(MapRenderer.playTransition: mapTransitionPainter, mapTransitionTimeline)" as MapTransition881
+GameShell572 --> TurnReplay881 : novi potez; novine i sažetak čekaju
+TurnReplay881 --> MapTransition881 : staro i novo stanje iz GET /map
+TurnReplay881 ..> TurnRefresh577 : poslije prikaza sažetak ili Hronika
 @enduml

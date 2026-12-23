@@ -15419,4 +15419,46 @@ ArmyGeneralView916 *-- GeneralOptionList916
 ArmyGeneralView916 *-- GeneralOptionDetail916
 ArmyGeneralView916 ..> generalStyles916
 ArmyGeneralView916 ..> mandateOptionsBatch916 : POST /mandates/:post/options
+
+' REQ-SW-1378: prikaz poteza na mapi (#881)
+class UseTurnReplay881 <<hook>> {
+  +start({turnNumber, dateLabel}), close()
+  +controls: { isHolding, canReplay, replay }
+  +shown, isManual
+}
+class UseReplayPlayback881 <<hook>> {
+  +transition, isHeld, finish(), repeat()
+}
+class TurnReplay881 <<React>>
+class TurnReplayContext881 <<context>>
+class MapReplayButton881 <<React>>
+class turnReplayUi881 <<util>> {
+  +buildReplayChanges(previous, next, {ownsState})
+  +resolveReplayCamera(box, worldBox)
+  +resolveReplayKey(event, isOnButton): close | press | ignore | hold | null
+}
+class turnReplayScene881 <<util>> {
+  +buildReplayScenes({previous, next, changes}): scene, fromScene, areas, camera
+}
+class mapScenePainter881 <<module>> {
+  +paintMapBase(ctx, view, staticCache)
+  +paintMapFrame(ctx, view, staticCache)
+}
+class mapTransitionPainter881 <<module>> {
+  +createMapTransition({fromScene, areas}): paint(), invalidate()
+}
+class mapTransitionTimeline881 <<module>> {
+  +buildTimeline(), phaseProgress(), buildUnitMotions(), pulseLevel()
+}
+GameShell572 --> UseTurnReplay881
+GameShell572 --> TurnReplay881
+UseTurnReplay881 ..> turnReplayUi881
+UseTurnReplay881 ..> TurnReplayContext881 : controls
+MapReplayButton881 ..> TurnReplayContext881 : replay()
+UseTurnTransition577 ..> UseTurnReplay881 : isWaiting
+TurnReplay881 --> UseReplayPlayback881
+TurnReplay881 ..> turnReplayScene881
+TurnReplay881 --> UseTurnDialogFocus1190
+mapTransitionPainter881 ..> mapScenePainter881
+mapTransitionPainter881 ..> mapTransitionTimeline881
 @enduml
