@@ -1,3 +1,4 @@
+import { answerRightsDemands, getRightsDemandsRecord } from '../services/confederation/rightsDemandGroupService.js';
 import { appointGovernmentMember, dismissGovernmentMember, reshuffleGovernment } from '../services/government/governmentActionService.js';
 import { getStateGovernmentRecord } from '../services/government/governmentReadService.js';
 import { getMandateRecord, saveMandateOptionRecord, saveMandateOptionsRecord, saveMandateSettingsRecord } from '../services/government/mandateService.js';
@@ -88,6 +89,10 @@ const answerDecision = (answer) => respond((request) =>
 const deferDecision = respond((request) =>
   deferPendingDecisionRecord(request.params.simulationId, request.params.stateId, request.params.decisionId));
 
+const getRightsDemands = respond((request) => getRightsDemandsRecord(request.params.simulationId, request.params.stateId));
+const postRightsDemandAnswers = respond((request) =>
+  answerRightsDemands(request.params.simulationId, request.params.stateId, request.body));
+
 const getGovernmentBudget = respond((request) => getGovernmentBudgetRecord(request.params.simulationId, request.params.stateId));
 const postStrategyProfile = respond((request) =>
   saveStrategyProfileRecord(request.params.simulationId, request.params.stateId, request.body));
@@ -102,6 +107,7 @@ export {
   getMinistryDirective,
   getOpenPendingDecisions,
   getPendingDecisions,
+  getRightsDemands,
   getStateGovernment,
   postGovernmentAppoint,
   postBudgetOverride,
@@ -111,5 +117,6 @@ export {
   postMandateOptions,
   postMandateSettings,
   postMinistryDirective,
+  postRightsDemandAnswers,
   postStrategyProfile
 };

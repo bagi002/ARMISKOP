@@ -15800,4 +15800,29 @@ class SimulationSharedCache1405 <<module>> {
   +invalidateSimulationCache(id, scopes)
 }
 SimulationSharedCache1405 ..> SharedGetRequest1405
+
+' REQ-SW-1410: zajednička odluka o zahtjevima republika (#887)
+class JointDecisions1410 <<shared>> {
+  +jointDecisionKey(decision)
+  +groupJointDecisions(decisions)
+  +countJointDecisions(decisions)
+}
+class RightsDemandGroupService1410 <<service>> {
+  +getRightsDemandsRecord(simulationId, stateId)
+  +answerRightsDemands(simulationId, stateId, answers)
+}
+class JointDemandUi1410 <<module>> {
+  +buildDemandRows(decisions, demands)
+  +summarizeAnswers(rows, draft)
+}
+class UseJointDemand1410 <<hook>> {
+  +setAnswer(row, patch)
+  +fillAll(answer)
+  +send()
+}
+class JointDemandDossier1410 <<React>>
+JointDemandDossier1410 ..> UseJointDemand1410
+UseJointDemand1410 ..> JointDemandUi1410
+UseJointDemand1410 ..> RightsDemandGroupService1410 : HTTP
+AnswerTaskSources1401 ..> JointDecisions1410
 @enduml

@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { groupJointDecisions } from '../../../../shared/government/jointDecisions.js';
 import { answerPendingDecision } from '../../api/simulationGovernmentApi';
 import { announceOpenItemsChanged } from '../../utils/dispatchUi';
 import { describePendingDecision } from '../../utils/governmentCabinetUi';
 import { isMinisterPostFilled } from '../../utils/governmentDeskUi';
 import { GamePanel } from '../ui';
+import JointDecisionCard from './JointDecisionCard';
 import PendingDecisionActions from './PendingDecisionActions';
 import RightsAnswerDetail from './RightsAnswerDetail';
 
@@ -31,7 +33,7 @@ function DecisionCard({ decision, simulationId, record, busy, canEdit, onAnswer 
 function PendingDecisionsBar({ simulationId, stateId, record, canEdit, onAnswered }) {
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState('');
-  const decisions = record?.pendingDecisions ?? [];
+  const groups = groupJointDecisions(record?.pendingDecisions);
 
   const answer = async (decision, kind, extras = {}) => {
     setBusyId(decision.id);
@@ -47,7 +49,7 @@ function PendingDecisionsBar({ simulationId, stateId, record, canEdit, onAnswere
     }
   };
 
-  if (!decisions.length) {
+  if (!groups.length) {
     return (
       <div className="so-calm gov-decisions-calm">
         <span className="so-calm-mark" aria-hidden="true">✓</span>
@@ -56,12 +58,14 @@ function PendingDecisionsBar({ simulationId, stateId, record, canEdit, onAnswere
     );
   }
   return (
-    <GamePanel className="gov-decisions" eyebrow={`Čeka tebe · ${decisions.length}`} title="Odluke koje čekaju premijera" accent="red" chamfered={false}>
+    <GamePanel className="gov-decisions" eyebrow={`Čeka tebe · ${groups.length}`} title="Odluke koje čekaju premijera" accent="red" chamfered={false}>
       <ul className="gov-decision-list">
-        {decisions.map((decision) => (
+        {groups.map((group) => (group.length > 1 ? (
+          <JointDecisionCard key={group[0].id} decisions={group} record={record} canEdit={canEdit} onAnswered={onAnswered} />
+        ) : group.map((decision) => (
           <DecisionCard key={decision.id} decision={decision} simulationId={simulationId} record={record} busy={busyId !== null} canEdit={canEdit}
             onAnswer={(kind, extras) => answer(decision, kind, extras)} />
-        ))}
+        ))))}
       </ul>
       {error ? <p className="so-note is-error" role="alert">{error}</p> : null}
     </GamePanel>

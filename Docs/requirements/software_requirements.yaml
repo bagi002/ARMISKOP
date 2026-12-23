@@ -20335,3 +20335,19 @@
     `(partija, sjedište)`, koji dijele `useSimulationOwnership`, `useShellSimulation`, `useLatestChronicle`,
     `useChronicleAutoOpen`, `useMapPreview`, `useSimulationMapRecord` i `useStateOverviewData`. Promjena mjesta,
     poteza ili uspješna izmjena partije (`multiplayerSeat.js`) odmah brišu zahtjeve u toku i keširane zapise.
+
+- id: REQ-SW-1410
+  name: Zahtjevi republika iz istog poteza kao jedna zajednička odluka
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #887. Dopuna REQ-SW-575, REQ-SW-614 i REQ-SW-1401. Otvoreni zahtjevi `confederation_rights_demand` istog primaoca i
+    istog poteza nastanka su jedna depeša: jedan red u „Za ovaj potez“, jedna kartica u Vladi i jedan prozor, i broje se kao
+    jedna stavka i kad je dio odložen. Tabela po republici pokazuje odnos, sadašnji i traženi doprinos, tražena prava, promjenu
+    odnosa i prihoda za oba odgovora i sam odgovor (prihvati, kontraponuda, odbij, čekaj, ostavi otvoreno); zahtjev koji se
+    razlikuje od većine je označen. „Prihvati sve“ i „Odbij sve“ popune kolonu, a red se može promijeniti. Prije slanja se vide
+    ukupna promjena prihoda konfederacije i broj nezadovoljnih republika. Jedan zahtjev serveru
+    (`POST government/rights-demands/answers`) nosi sve odgovore; svaki se izvršava postojećim putem odluke u svojoj
+    transakciji, pa greška jednog stoji uz tu republiku i ne poništava ostale. Riješena odluka vraća „već odgovoreno“, pa
+    ponovljeno slanje nema posljedica. Svaka republika u bazi zadržava svoju odluku. Odnose i prihode republika čita samo
+    vlasnik konfederacije.
