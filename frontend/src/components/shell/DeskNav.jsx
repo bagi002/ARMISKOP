@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import useShortcutMode from '../../hooks/useShortcutMode';
+import { useSlidingLine } from '../../hooks/useTabMotion';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { buildDeskEntries } from '../../utils/deskNavUi';
 import { NAV_SHORTCUTS } from '../../utils/gameShellUi';
@@ -33,8 +35,10 @@ function OwnedStates({ slot, close }) {
 }
 
 function PlayDeskNav({ simulationId, activeStateId, singleArmyId, activeEntry, shortcutMode }) {
+  const navRef = useRef(null);
+  useSlidingLine(activeEntry, () => navRef.current?.querySelector?.('[aria-current]'));
   return (
-    <nav className="ks-nav" aria-label="Komandni meni" data-tour={TOUR.rail}>
+    <nav ref={navRef} className="ks-nav" aria-label="Komandni meni" data-tour={TOUR.rail}>
       {PLAY_DESK_ENTRIES.map((entry) => {
         const shortcut = formatShortcut(NAV_SHORTCUTS[entry.tour], shortcutMode);
         const mapShortcut = entry.key === 'map' ? formatShortcut('M', shortcutMode) : null;

@@ -8212,4 +8212,19 @@ alt prvo učitavanje, isti prikaz ili smanjeno kretanje
 else promjena
   Motion1414 --> Player1414 : kasa se odbroji, red zasvijetli, traka klizi
 end
+
+newpage Bogatiji prelazi (#1003, REQ-SW-1415)
+actor "Igrač" as Player1415
+participant "Prozor" as Window1415
+participant "ExitMotion" as Exit1415
+participant "Dokument" as Document1415
+Player1415 -> Window1415 : Esc, klik van ili radnja
+Window1415 -> Document1415 : prozor je uklonjen, fokus vraćen
+Window1415 -> Exit1415 : odjava
+alt otvoren je drugi prozor ili je kretanje smanjeno
+  Exit1415 --> Player1415 : bez slike
+else
+  Exit1415 -> Document1415 : isti element bez uloge, oznaka i klika
+  Document1415 --> Player1415 : izblijedi za 120 ms, pa se ukloni
+end
 @enduml

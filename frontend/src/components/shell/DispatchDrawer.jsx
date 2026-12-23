@@ -4,7 +4,7 @@ import { resolveMandatePostLabel } from '../../utils/governmentEngine';
 import { buildTaskRows, describeRowDeadline } from '../../utils/headquartersDecisionUi';
 import { unDispatchOrigin, unResolutionHref } from '../../utils/unDeskUi';
 import { FailedSources, TaskTarget } from '../headquarters/TaskQueue';
-import { EmptyState, GameButton } from '../ui';
+import { EmptyState, ExitMotion, GameButton } from '../ui';
 
 const WAITING_GROUPS = new Set(['now', 'waiting']);
 
@@ -62,6 +62,7 @@ function DispatchDrawer({ drawerRef, simulationId, tasks, count, groups, unDecis
   return (
     <aside ref={drawerRef} id="gs-dispatch-drawer" className="gs-dispatch-drawer" role="dialog"
       data-game-drawer="" data-ui-style={uiStyle ?? undefined} aria-label="Depeše" tabIndex={-1}>
+      <ExitMotion target={drawerRef} kind="drawer" />
       <header className="gs-dispatch-head">
         <span className="ui-eyebrow">{tasks ? 'Za ovaj potez' : 'Odluke na čekanju'}</span>
         <h2 className="ui-title">Depeše</h2>

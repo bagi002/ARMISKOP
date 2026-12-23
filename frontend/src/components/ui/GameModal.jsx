@@ -1,7 +1,9 @@
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useUiStyle } from '../../context/UiStyleContext';
 import useDrawerFocus from '../../hooks/useDrawerFocus';
 import useModalFocus from '../../hooks/useModalFocus';
+import ExitMotion from './ExitMotion';
 
 // Modal u stilu dosijea: zlatna linija gore, Esc i klik van zatvaraju, fokus ostaje unutra (REQ-SW-571).
 // `subtitle` je red ispod naslova, `className` dodatna klasa (npr. sirina modala vojske, REQ-SW-588);
@@ -12,11 +14,13 @@ function GameModal({ isOpen, eyebrow, title, subtitle, onClose, footer, size, to
   const isSide = size === 'side';
   const modalRef = useModalFocus(isOpen && !isSide, onClose);
   const drawerRef = useDrawerFocus(isOpen && isSide, onClose);
+  const backdropRef = useRef(null);
   if (!isOpen) return null;
   const classes = ['ui-modal', size === 'wide' || isSide ? `size-${size}` : '', tone === 'red' ? 'tone-red' : '', className].filter(Boolean).join(' ');
 
   return createPortal(
     <div
+      ref={backdropRef}
       className={`ui-modal-backdrop${isSide ? ' is-side' : ''}`}
       data-ui-style={uiStyle ?? moduleStyle ?? undefined}
       onMouseDown={(event) => {
@@ -24,6 +28,7 @@ function GameModal({ isOpen, eyebrow, title, subtitle, onClose, footer, size, to
         onClose?.();
       }}
     >
+      <ExitMotion target={backdropRef} kind={isSide ? 'drawer' : 'window'} />
       <div ref={isSide ? drawerRef : modalRef} className={classes} role="dialog"
         aria-modal={isSide ? undefined : true} data-game-drawer={isSide ? "" : undefined} aria-label={title} tabIndex={-1}>
         <header className="ui-modal-head">

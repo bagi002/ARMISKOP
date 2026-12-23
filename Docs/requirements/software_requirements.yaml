@@ -20395,3 +20395,16 @@
     zaokružena vrijednost ista. Brze uzastopne promjene završavaju na tačnoj vrijednosti. Poslije poteza ekran se ponovo
     montira, pa se prikazane vrijednosti pamte 15 s i pokret kreće od njih. Dok obrada, prikaz poteza, Hronika ili izvještaj
     pokrivaju igru, pokret čeka. `prefers-reduced-motion` odmah prikazuje kraj. Radnja nikad ne čeka animaciju.
+
+- id: REQ-SW-1415
+  name: Bogatiji prelazi kartica, prozora i depeša
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1003. Dopuna REQ-SW-1400. Linija ispod izabrane kartice klizi do nove za 160 ms u glavnom meniju, traci modula i
+    dosijeu. Sadržaj kartice ulazi iz smjera kretanja, sa pomakom do 12 px; pomaka nema kad bi otvorio vodoravni klizač.
+    Dijalog, ladica depeša, meni pauze i spisak u gornjoj traci izlaze za 120 ms. Prozor je tada već zatvoren, a fokus vraćen:
+    ostaje samo slika koju ne vide čitač ekrana, klik ni provjere otvorenog prozora. Zamjena jednog prozora drugim nema sliku
+    starog. Hronika i izvještaj poteza se zatvaraju odmah, jer na njih čeka sljedeći ekran. Redovi depeša ulaze jedan za drugim, zajedno do
+    300 ms, a brojač depeša poskoči kad poraste. Prvi prikaz ekrana ne pokreće liniju ni smjer. Trajanja su ista kao tokeni
+    `--ks-prelaz-*`, a `prefers-reduced-motion` gasi sve, i u CSS-u i u JavaScriptu.

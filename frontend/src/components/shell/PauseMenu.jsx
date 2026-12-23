@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainMenuList from '../home/MainMenuList';
 import SettingsScreen from '../home/SettingsScreen';
@@ -7,6 +7,7 @@ import { useUiStyle } from '../../context/UiStyleContext';
 import useMenuKeyboard from '../../hooks/useMenuKeyboard';
 import usePauseFocus from '../../hooks/usePauseFocus';
 import { EMPTY_FEEDBACK } from '../../utils/feedbackUi';
+import { ExitMotion } from '../ui';
 import PauseFeedbackForm from './PauseFeedbackForm';
 import PausePageLabel from './PausePageLabel';
 
@@ -14,7 +15,7 @@ const PAUSE_ITEMS = Object.freeze([
   { key: 'resume', label: 'Nastavi', detail: 'Povratak u partiju' },
   { key: 'tutorial', label: 'Tutorijal', detail: 'Obilazak HUD-a, Središta, navigacije i mape' },
   { key: 'support', label: 'Podrška', detail: 'Bug, unapređenje ili predlog' },
-  { key: 'settings', label: 'Podešavanja', detail: 'Boje i prečice' },
+  { key: 'settings', label: 'Podešavanja', detail: 'Boje, prečice i zvuk' },
   { key: 'seat', label: 'Promijeni igrača', detail: 'Napusti mjesto i izaberi drugog igrača' },
   { key: 'load', label: 'Učitaj partiju', detail: 'Sve sačuvane partije', to: '/simulations' },
   { key: 'menu', label: 'Glavni meni', detail: 'Izlazak iz partije', to: '/' }
@@ -55,6 +56,7 @@ function PauseMenu({ onResume, pageContext, opener, onStartTutorial }) {
   const { usesReadyTurn, autoSeat } = useMultiplayer();
   const isNetworkGame = usesReadyTurn && !autoSeat;
   const panelRef = usePauseFocus(opener);
+  const rootRef = useRef(null);
   const startTutorial = useCallback(() => {
     onResume();
     onStartTutorial?.();
@@ -65,7 +67,8 @@ function PauseMenu({ onResume, pageContext, opener, onStartTutorial }) {
   }, []);
   const backToMain = useCallback(() => setScreen('main'), []);
   return (
-    <div className="gs-pause" data-ui-style={uiStyle ?? undefined} role="dialog" aria-modal="true" aria-label="Pauza">
+    <div ref={rootRef} className="gs-pause" data-ui-style={uiStyle ?? undefined} role="dialog" aria-modal="true" aria-label="Pauza">
+      <ExitMotion target={rootRef} kind="cover" />
       <div ref={panelRef} className={`gs-pause-panel${screen === 'support' ? ' is-support' : ''}`}>
         {!desk && !isNetworkGame ? <span className="ui-eyebrow">Partija je zaustavljena</span> : null}
         {screen === 'main' ? (

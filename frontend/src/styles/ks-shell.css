@@ -23,6 +23,7 @@
 .ks-nav { display: flex; flex: none; align-self: stretch; }
 .ks-nav-entry,
 .ks-nav-menu > .gs-popover-trigger {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -40,7 +41,11 @@
 .ks-nav-menu > .gs-popover-trigger[aria-expanded='true'] { background: var(--ks-plocha); }
 :is(.ks-nav-entry[aria-current], .ks-nav-menu.is-active > .gs-popover-trigger) {
   background: var(--ks-udubljeno);
-  box-shadow: inset 0 2px 6px var(--ks-sjena), inset 0 -3px var(--ks-akcija), 0 1px var(--ks-sjaj-ivice);
+  box-shadow: inset 0 2px 6px var(--ks-sjena), 0 1px var(--ks-sjaj-ivice);
+}
+/* Linija izabranog ulaza je zaseban sloj, da bi klizila do novog (REQ-SW-1415). */
+:is(.ks-nav-entry[aria-current], .ks-nav-menu.is-active > .gs-popover-trigger)::after {
+  content: ''; position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--ks-akcija); transform-origin: 0 50%;
 }
 
 .ks-hud .gs-hud-stats { margin-left: auto; }
@@ -104,6 +109,12 @@
 }
 [data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-head .ui-eyebrow { display: none; }
 [data-ui-style='komanda'].gs-dispatch-drawer .ui-title { margin: 0; font-size: 34px; line-height: 1.05; }
+/* Redovi ulaze jedan za drugim, zajedno ispod 300 ms (REQ-SW-1415). */
+[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list > li { --red: 0; animation: ks-panel-enter var(--ks-prelaz-kartica) var(--ks-prelaz-kriva) calc(var(--red) * 25ms) backwards; }
+[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list > li:nth-child(2) { --red: 1; }
+[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list > li:nth-child(3) { --red: 2; }
+[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list > li:nth-child(4) { --red: 3; }
+[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list > li:nth-child(n + 5) { --red: 4; }
 [data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list :is(a, button) { gap: 3px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha)); box-shadow: var(--ks-dubina-dugme); color: var(--ks-tekst); font: 17px/1.3 var(--ui-font-body); }
 [data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list :is(a, button):is(:hover, :focus-visible) { transform: none; border-color: var(--ks-tekst); }
 [data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list span { color: var(--ks-tih); font: 16px/1.35 var(--ui-font-body); }
