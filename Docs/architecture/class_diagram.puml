@@ -15658,7 +15658,45 @@ ForeignStateWork1391 --> ForeignRelationSection1391
 ForeignStateWork1391 --> ForeignMemberSection1391 : republika iz konfederacije
 ForeignComparison1391 ..> ForeignStateUi1391
 ForeignRelationSection1391 ..> ForeignStateUi1391
-' REQ-SW-1393: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
-CommandSummaryService1393 ..> HeadquartersTasksUi1393 : procurementNegotiations
-HeadquartersTasksUi1393 ..> HeadquartersDecisionUi1393 : procurement
+class WarDeclarationService1392 <<service>> {
+  +previewWarDeclaration(simulationId, payload)
+  +declareConfirmedWar(simulationId, payload, expectedKey)
+}
+class WarConsequences1392 <<module>> {
+  +captureDiplomacy(simulationId)
+  +collectConsequences(before, after)
+}
+class DatabaseTrial1392 <<config>> {
+  +runTrial(work) : rezultat uz obavezan ROLLBACK
+}
+class UseWarDeclaration1392 <<hook>> {
+  +preview, error, notice
+  +declare(names)
+}
+class WarDeclarationUi1392 <<module>> {
+  +buildForceTable(preview)
+  +buildConsequences(preview)
+}
+class WarDeclarationModal1392 <<React>>
+class WarDeclarationPreview1392 <<React>>
+class WarDeclarationConfirm1392 <<React>>
+WarDeclarationService1392 ..> DatabaseTrial1392
+WarDeclarationService1392 ..> WarConsequences1392
+WarDeclarationService1392 ..> StateProfileService1391
+WarDeclarationModal1392 ..> UseWarDeclaration1392
+WarDeclarationModal1392 --> WarDeclarationPreview1392 : procjena
+WarDeclarationModal1392 --> WarDeclarationConfirm1392 : potvrda
+WarDeclarationPreview1392 ..> WarDeclarationUi1392
+' REQ-SW-1393: skrivanje GM uvida ponude nabavke od igrača (#871)
+class NegotiationVisibility1393 {
+  +canViewNegotiationInternal(player)
+  +stripVariantInternal(variant)
+  +sanitizeNegotiationForViewer(negotiation, player)
+  +sanitizeNegotiationsForViewer(negotiations, player)
+}
+
+' REQ-SW-1394: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
+CommandSummaryService1394 ..> HeadquartersTasksUi1394 : procurementNegotiations
+HeadquartersTasksUi1394 ..> HeadquartersDecisionUi1394 : procurement
+
 @enduml

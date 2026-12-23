@@ -75,7 +75,7 @@ function StateRelationsTab({ simulationId, stateId, dissolution = null }) {
       <RelationsWorkspace simulationId={simulationId} stateId={numericStateId} record={record} access={access}
         canAct={canAct} busy={diplomacy.busy} handlers={handlers} desk={desk} dissolution={desk ? dissolution : null} />
       {form && canAct ? (
-        <RelationActionModal form={form} record={record} names={names} busy={diplomacy.busy} error={diplomacy.error} onClose={() => setForm(null)}
+        <RelationActionModal simulationId={simulationId} form={form} record={record} names={names} busy={diplomacy.busy} error={diplomacy.error} onClose={() => setForm(null)}
           onSendOffer={async (offer) => {
             if (await diplomacy.sendOffer(simulationId, offer)) setForm(null);
           }}

@@ -6,6 +6,7 @@ import { decorateWarDetail, decorateWarList } from './warHubService.js';
 import { getUprisingMediationStatus } from './peace/uprisingMediationService.js';
 import { returnInvalidDeploymentsSafely } from './alliedDeployment/deploymentReturnService.js';
 import { listSimulationWars } from '../repositories/simulationWarReadRepository.js';
+import { declareConfirmedWar, previewWarDeclaration } from './warDeclaration/warDeclarationService.js';
 import { notFoundError, validationError } from './warErrors.js';
 import {
   normalizeCeasefireDurationMonths,
@@ -122,10 +123,18 @@ async function getWarDetailRecord(simulationIdValue, warIdValue) {
 
 async function createWarRecord(simulationIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  await createSimulationWar(simulationId, normalizeWarPayload(payload));
+  const war = normalizeWarPayload(payload);
+  // Potvrda sa pregledom (REQ-SW-1392) vazi samo za stanje koje je igrac vidio; GM obrazac nema pregled.
+  const warId = payload.previewKey ? await declareConfirmedWar(simulationId, war, String(payload.previewKey)) : await createSimulationWar(simulationId, war);
   // Objava rata saveznicima prekida savez, pa se poslate jedinice odmah vracaju (REQ-SW-940).
   await returnInvalidDeploymentsSafely(simulationId);
-  return listWarRecords(simulationId);
+  return { ...await listWarRecords(simulationId), createdWarId: warId };
+}
+
+// Pregled objave rata: nazivi se jos ne traze, jer ih server tek predlaze.
+async function previewWarRecord(simulationIdValue, payloadValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  return previewWarDeclaration(simulationId, normalizeWarPayload({ ...ensureObjectPayload(payloadValue), name: 'Pregled', sideAName: 'A', sideBName: 'B' }));
 }
 
 async function updateWarRecord(simulationIdValue, warIdValue, payload) {
@@ -159,5 +168,6 @@ export {
   normalizeParticipantPayload,
   normalizePeacePayload,
   normalizeWarPayload,
+  previewWarRecord,
   updateWarRecord
 };

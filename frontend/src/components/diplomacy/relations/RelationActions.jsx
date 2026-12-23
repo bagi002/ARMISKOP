@@ -34,6 +34,7 @@ function RelationActions({ simulationId, stateId, row, unification, canAct, busy
           <GameButton size="small" disabled={busy} onClick={() => onAction('unification', row.stateId)}>Ponudi ujedinjenje</GameButton>
         ) : null}
         {omit.includes('ultimatum') ? null : <GameButton size="small" variant="danger" disabled={busy} onClick={() => onAction('ultimatum', row.stateId)}>Ultimatum</GameButton>}
+        {access?.usesSeats && !row.atWar ? <GameButton size="small" variant="danger" disabled={busy} onClick={() => onAction('war', row.stateId)}>Objavi rat</GameButton> : null}
       </div>
       {blockers.map(([label, reason]) => <p key={label} className="rel-blocker">{label}: {reason}</p>)}
     </div>

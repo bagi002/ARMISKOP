@@ -28,7 +28,7 @@ function conflictError(message, code) {
 
 function resolveWarErrorResponse(error) {
   if (error instanceof WarError) {
-    return { statusCode: error.statusCode, body: { message: error.message, code: error.code } };
+    return { statusCode: error.statusCode, body: { message: error.message, code: error.code, ...(error.preview ? { preview: error.preview } : {}) } };
   }
 
   if (error.message === 'Simulacija nije pronadjena.') {
