@@ -5,6 +5,7 @@ import { layerAlpha } from './mapZoomLevels.js';
 // Isticanje drzave, radijusi, gradovi i bitke (REQ-SW-340, REQ-SW-341); jedinice crta mapUnitPainter. Radijusi bitke i
 // grada dolaze iz pravila bitaka simulacije (REQ-SW-358).
 const BATTLE_ICON_PX = 11;
+const BATTLE_RING_PX = BATTLE_ICON_PX + 3;
 
 // U koordinatama mape: ostale drzave se zatamnjuju, istaknuta dobija okvir.
 function paintHighlight(ctx, scene, highlightKey, scale) {
@@ -102,15 +103,14 @@ function paintCities(ctx, scene, view) {
 
 // Ikona bitke (REQ-SW-616): prsten u bojama napadaca (lijevo) i branioca (desno), ukrsteni maceve.
 function paintBattleIcon(ctx, battle, x, y, isHovered) {
-  const ring = BATTLE_ICON_PX + 3;
   ctx.lineWidth = 4;
   ctx.strokeStyle = battle.attackerColor ?? '#ffb4a8';
   ctx.beginPath();
-  ctx.arc(x, y, ring, Math.PI / 2, Math.PI * 1.5);
+  ctx.arc(x, y, BATTLE_RING_PX, Math.PI / 2, Math.PI * 1.5);
   ctx.stroke();
   ctx.strokeStyle = battle.defenderColor ?? '#ffb4a8';
   ctx.beginPath();
-  ctx.arc(x, y, ring, -Math.PI / 2, Math.PI / 2);
+  ctx.arc(x, y, BATTLE_RING_PX, -Math.PI / 2, Math.PI / 2);
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(x, y, BATTLE_ICON_PX, 0, Math.PI * 2);
@@ -138,4 +138,4 @@ function paintBattles(ctx, scene, view) {
   }
 }
 
-export { paintBattles, paintCities, paintFog, paintHighlight, paintRadii };
+export { BATTLE_RING_PX, paintBattleIcon, paintBattles, paintCities, paintFog, paintHighlight, paintRadii };

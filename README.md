@@ -1201,7 +1201,7 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 
 ## Nova mapa: detalji i nivoi zuma (REQ-040, REQ-SW-335..341)
 - Kartica "Mapa" se crta na **Canvas 2D** (`frontend/src/utils/mapRenderer/`). Renderer je iza interfejsa
-  `MapRenderer` (`setScene`, `setCamera`, `setOptions`, `resize`, `render`, `pick`, `destroy`), pa se moze
+  `MapRenderer` (`setScene`, `setCamera`, `setOptions`, `resize`, `render`, `playTransition`, `stopTransition`, `pick`, `destroy`), pa se moze
   zamijeniti WebGL-om bez izmjena ostatka. Mali uredjivaci (raspored drzava, mirovne mape, postavljanje bitke)
   ostaju na SVG-u.
 - Kozmeticki detalji se generisu deterministicki iz `seed`-a, liste gradova i podesavanja detalja
@@ -2628,7 +2628,10 @@ AI KF odgovara u sljedecem potezu, igrac ili GM do isteka roka; odgovor stize
 kao depesa, a stanje predloga je na Odnosima u „Obaveze ka konfederaciji“
 (REQ-SW-664).
 Novi potez se objavljuje tek kada se zavrse AI faze i hronika; novine se tada
-otvaraju odmah, bez cekanja prelaznog ekrana (REQ-SW-665). Dok obracun traje,
+otvaraju odmah, bez cekanja prelaznog ekrana (REQ-SW-665). Ako se nešto promijenilo na mapi, prije novina se preko ekrana
+otvara **prikaz poteza** (REQ-SW-1378): jedinice klize do novih mjesta, osvojena teritorija mijenja boju, a nova bitka se
+istakne. Zatvara se sam, odmah uz Enter ili Esc, a klik na mapu prikazuje kraj i ostavlja mapu otvorenu. „Ponovi potez“ na
+traci alata mape pušta isti prikaz još jednom. Uz smanjeno kretanje prikaz se ne otvara sam. Dok obracun traje,
 preko igre stoji ekran „Obrada poteza“ sa pješčanim satom, preletima i brojevima prelaza. Faze se označavaju
 kad ih potvrdi status partije. Uz smanjeno kretanje prikaz miruje (REQ-SW-666).
 Granicu mjesta uzeg od celije mijenjaj u `borderFixes` konfiguracije, ne u preset JSON-u.

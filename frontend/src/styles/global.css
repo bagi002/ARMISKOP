@@ -17,6 +17,7 @@
 @import './game-shell-dispatch.css';
 @import './tutorial.css';
 @import './turn-processing.css';
+@import './turn-replay.css';
 @import './layout.css';
 @import './forms.css';
 @import './tables.css';
@@ -157,8 +158,7 @@
 @import './chronicle-sections.css';
 @import './state-sections.css';
 @import './army-review.css';
-/* Komandni sto ide posljednji: pravila važe samo unutar data-ui-style='komanda' (REQ-SW-1284). */
-@import './ks-tokens.css';
+@import './ks-tokens.css'; /* Komandni sto ide posljednji: pravila važe samo unutar data-ui-style='komanda' (REQ-SW-1284). */
 @import './ks-layout.css';
 @import './ks-controls.css';
 @import './ks-shell.css';

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CHRONICLE_OPENED_EVENT, TURN_TRANSITION_MS, resolveTransitionKey } from '../utils/turnTransitionUi';
-
-const CHRONICLE_SELECTOR = '.chronicle-modal';
+import { CHRONICLE_OPENED_EVENT, CHRONICLE_SELECTOR, TURN_TRANSITION_MS, resolveTransitionKey } from '../utils/turnTransitionUi';
 
 // Stanje prelaznog ekrana poteza (REQ-SW-577, REQ-SW-1190): sam se zatvara posle TURN_TRANSITION_MS, osim kada ga igrac
 // zadrzi tastaturom (Tab, strelice). Enter/Esc/razmak nastavljaju, a zadrzan taster ne radi nista.
 // Hronika ga odmah zamjenjuje, da prvi Esc pripadne novinama (REQ-SW-665); vec otvorena hronika ga ne pusta.
-function useTurnTransition() {
-  const [transition, setTransition] = useState(null);
+// isWaiting: dok traje prikaz poteza na mapi (REQ-SW-1378) sažetak čeka i njegovo vrijeme ne teče.
+function useTurnTransition({ isWaiting = false } = {}) {
+  const [pending, setTransition] = useState(null);
+  const transition = isWaiting ? null : pending;
   const [isHeld, setHeld] = useState(false);
   const dismiss = useCallback(() => setTransition(null), []);
   const show = useCallback((next) => {

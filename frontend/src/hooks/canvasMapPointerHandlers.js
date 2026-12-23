@@ -18,7 +18,7 @@ function createCanvasMapPointerHandlers(ctx) {
   };
   const pickAt = (point, contextMenu = false) => {
     const options = typeof pickOptions === 'function' ? pickOptions({ contextMenu }) : pickOptions;
-    return refs.rendererRef.current?.pick(point.x, point.y, options) ?? null;
+    return refs.rendererRef.current?.pick(point.x, point.y, options ?? undefined) ?? null;
   };
 
   const finishBox = (event) => {

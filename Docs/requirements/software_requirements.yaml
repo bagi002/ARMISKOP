@@ -7060,8 +7060,8 @@
     (faktor 1,15), dugmad +, - i prikazi sve, pomjeranje prevlacenjem i zum
     od cijele mape do 14x. Klik, povlačenje, okvir izbora i točkić koriste koordinate platna
     i kad je ekran uvećan preko CSS-a (#745). Crta se samo kada se promijeni kamera, scena ili
-    isticanje (requestAnimationFrame). Zamjena renderera (npr. WebGL) ne
-    mijenja ostatak koda. Mali uredjivaci (raspored drzava, mirovne mape,
+    isticanje (requestAnimationFrame), osim dok traje prelaz poteza
+    (REQ-SW-1378). Zamjena renderera (npr. WebGL) ne mijenja ostatak koda. Mali uredjivaci (raspored drzava, mirovne mape,
     postavljanje bitke, podjela konfederacije) ostaju na SVG-u i dijele isti
     engine i stil.
 
@@ -13167,7 +13167,9 @@
     "Obrada poteza..." i novi potez se ne objavljuje prerano. Kada je cio
     obracun gotov, status objavljuje novi potez, a hronika se otvara odmah,
     bez cekanja prelaznog ekrana (REQ-SW-577); otvorena hronika gasi prelazni
-    ekran. Kada nema novog izdanja, prelazni ekran radi kao ranije.
+    ekran. Kada nema novog izdanja, prelazni ekran radi kao ranije. Kada potez
+    ima promjene na mapi, hronika i prelazni ekran cekaju kraj njihovog prikaza
+    (REQ-SW-1378).
 
 - id: REQ-SW-666
   name: Ekran obrade poteza
@@ -19947,3 +19949,24 @@
     jedinica koje su u njemu i na putu u njega, a „Rasporedi ponovo“ vraća ostale. Prostor zadat višoj formaciji poništava
     ranije prostore njenih podređenih; brigada kojoj se poslije zada svoj prostor zadržava ga i kada se divizija ponovo
     raspoređuje. Uklanjanje prostora ne pomjera jedinice. General ne uzima prostor u obzir.
+
+- id: REQ-SW-1378
+  name: Prikaz poteza na mapi prije novina
+  status: In Review
+  refines: REQ-040
+  description: >
+    Issue #881. Dopuna REQ-SW-335, REQ-SW-577 i REQ-SW-665. Poslije obračuna poteza, a prije novina i sažetka, preko cijele
+    igre se otvara mapa sa promjenama iz tog poteza. Jedinice klize od stare do nove pozicije, sve zajedno za 900 ms;
+    osvojena teritorija se za 500 ms prelije u boju novog vlasnika i jednom zasvijetli; nova bitka se jednom istakne
+    krugom, a bitka u toku ima miran puls (period 2 s). Kamera prilazi dijelu mape na kojem se nešto desilo. Ispod mape
+    piše koja je država dobila koliko km² i od koga, koje su bitke počele i koliko jedinica se pomjerilo; moja država je
+    prva. Potez bez promjena na mapi, greška ili više od 4 s čekanja mape vode pravo na novine.
+    Prikaz se sam zatvara za najviše 4,5 s, a tada se otvaraju novine ili sažetak. Enter, Esc i „Nastavi“ ga odmah
+    zatvaraju. Klik ili pomjeranje mape odmah prikazuje konačno stanje i ostavlja mapu otvorenu dok igrač ne nastavi; Tab
+    je takođe zadržava. „Ponovi potez“ u prikazu i na traci alata mape pušta iste promjene još jednom; na traci je
+    dostupan do osvježavanja stranice.
+    Porede se zapisi mape koje server već šalje sa maglom rata. Jedinica koju igrač prije poteza nije vidio samo se pojavi,
+    a ona koju više ne vidi nestane na mjestu gdje je bila, bez puta. Poslije 200 vidljivih pomjeranja odmah se crta kraj.
+    Podloga sa teritorijom se gradi jednom za staro i jednom za novo stanje, a kadar ih samo pretapa; bez prelaza mapa i
+    dalje crta samo na promjenu. Uz prefers-reduced-motion i tokom tutorijala prikaz se ne otvara sam, a „Ponovi potez“ uz
+    smanjeno kretanje odmah pokazuje konačno stanje. Izgled, boje i simboli mape su isti kao na glavnoj mapi.
