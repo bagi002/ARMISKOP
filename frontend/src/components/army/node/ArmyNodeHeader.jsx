@@ -4,7 +4,7 @@ import ArmyNodeTrail from '../ArmyNodeTrail';
 import ArmyNodeActions from './ArmyNodeActions';
 import ArmyNodeCategoryTiles from './ArmyNodeCategoryTiles';
 import ArmyNodeFormationStrip from './ArmyNodeFormationStrip';
-import ArmyInventoryFilters from './ArmyInventoryFilters';
+import WeaponBrief from '../weapons/WeaponBrief';
 import { resolveFormationBadge } from '../../../utils/armyFormationUi';
 import { resolveArmyGroupDisplayName } from '../../../utils/armyGroupNameUi';
 import { buildNodeFormation } from '../../../utils/armyNodeFormationUi';
@@ -33,8 +33,8 @@ function resolveFacts(node, childCount) {
 }
 
 // Sazeto zaglavlje izabranog cvora: putanja, naslov sa akcijama, cinjenice u jednoj liniji, traka
-// formacije i plocice kategorija (REQ-SW-483).
-function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCategory = null, onSelectCategory, extraAction = null, desk, missingNode, openFormation, incomingByNode, ledger = null }) {
+// formacije i plocice kategorija (REQ-SW-483). Na Komandnom stolu prvo ide nalaz sa radnjom i tabela kategorija (REQ-SW-1435).
+function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCategory = null, onSelectCategory, extraAction = null, desk, missingNode, openFormation, incomingByNode, ledger = null, army, resolveOrderLink }) {
   const { breadcrumb, childGroups, index, selectNode, selectedNode } = commandCenter;
   const formation = useMemo(() => buildNodeFormation(index, selectedNode), [index, selectedNode]);
   const formationBadge = resolveFormationBadge(selectedNode);
@@ -44,6 +44,7 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
     && (nodeActions.onSetGroupPersonnel || nodeActions.onSetGroupElite);
   const formationStrip = (
     <ArmyNodeFormationStrip
+      compact={desk}
       node={selectedNode}
       index={index}
       formation={formation}
@@ -76,14 +77,15 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
         <div className="army-node-title">
           {symbolSpec ? <UnitSymbol spec={symbolSpec} size={desk ? 'sm' : 'lg'} title={describeSymbol(symbolSpec)} /> : null}
           {desk ? <ArmyNodeTrail commandCenter={commandCenter} missingNode={missingNode} /> : <h2>{resolveArmyGroupDisplayName(selectedNode)}</h2>}
-          <span className={desk ? 'ui-muted' : `state-badge ${isGrouping ? 'confederation' : 'member'}`}>{resolveNodeTypeLabel(selectedNode)}</span>
+          {desk ? null : <span className={`state-badge ${isGrouping ? 'confederation' : 'member'}`}>{resolveNodeTypeLabel(selectedNode)}</span>}
           {selectedNode.isDefault ? <span className="state-badge member">Glavna rezerva</span> : null}
           {formationBadge ? <span className={`army-readiness-badge ${formationBadge.tone}`}>{formationBadge.label}</span> : null}
         </div>
-        <ArmyNodeActions commandCenter={commandCenter} isSaving={isSaving} extraAction={extraAction} {...nodeActions} />
+        <ArmyNodeActions commandCenter={commandCenter} isSaving={isSaving} extraAction={extraAction} hasMainAction={desk} {...nodeActions} />
       </div>
 
       <dl className="army-node-facts">
+        {desk ? <div><dt>Vrsta</dt><dd>{resolveNodeTypeLabel(selectedNode)}</dd></div> : null}
         {resolveFacts(selectedNode, childGroups.length).map((fact) => (
           <div key={fact.key}>
             <dt>{fact.label}</dt>
@@ -94,6 +96,8 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
 
       {desk ? (
         <>
+          <WeaponBrief key={`nalaz-${selectedNode.id}`} army={army} commandCenter={commandCenter} formation={formation} incomingByNode={incomingByNode} isSaving={isSaving} nodeActions={nodeActions}
+            resolveOrderLink={resolveOrderLink} activeCategory={activeCategory} onSelectCategory={onSelectCategory} />
           {formation || hasUnitControls ? (
             <details key={selectedNode.id} className="ks-army-inventory-formation" open={openFormation}>
               <summary>Formacija, popuna i ljudstvo</summary>
@@ -106,7 +110,6 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
               {ledger}
             </details>
           ) : null}
-          <ArmyInventoryFilters node={selectedNode} groups={index.groups} incomingByNode={incomingByNode} formation={formation} activeCategory={activeCategory} onSelectCategory={onSelectCategory} />
         </>
       ) : (
         <>

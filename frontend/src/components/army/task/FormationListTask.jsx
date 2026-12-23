@@ -44,7 +44,7 @@ function FormationListTask({ work, reorganization, simulationId, isSaving, onMov
         </div>
       ) : (
         <>
-          <p className="ks-task-guide">Klikni teritoriju na karti ili red ovdje: vidiš njene jedinice i možeš je premjestiti, zadati joj prostor ili od nje napraviti novu. Ctrl bira više njih, a Shift i prevlačenje po karti biraju okvirom.</p>
+          <p className="ks-task-guide">Klikni teritoriju na karti ili red ovdje za jedinice i radnje. Granicu između dvije formacije prevuci mišem: susjed dobija ili gubi isto toliko. Ctrl bira više njih, a Shift i prevlačenje po karti biraju okvirom.</p>
           <button type="button" className="ks-task-entry" disabled={!positions} onClick={work.openReorganization}>
             <KomandaSymbol name="reorganizacija" />
             <span><strong>Reorganizacija</strong><small>{positions ? describeBestMode(reorganization.modes) : 'Prijedlog traži kartu partije.'}</small></span>

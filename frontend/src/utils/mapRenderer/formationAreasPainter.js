@@ -95,19 +95,29 @@ function createFormationAreasUnderlay(areas, hasSelection, focus = null) {
 }
 
 // Nacrtani ili zadati prostor formacije: isprekidana linija; dok se crta, linija je otvorena.
+const createAreaOutlinesOverlay = (outlines, next = null) => outlines.reduceRight((below, outline) => createAreaOutlineOverlay(outline, below), next);
+
 function createAreaOutlineOverlay(outline, next = null) {
   if (!outline) return next;
+  const path2d = outline.path ? new Path2D(outline.path) : null;
   return (ctx, view) => {
+    const { camera, viewport } = view;
+    const scale = path2d ? camera.scale : 1;
     ctx.save();
     ctx.lineJoin = 'round';
-    ctx.beginPath();
-    outline.points.forEach((point, index) => ctx[index ? 'lineTo' : 'moveTo'](...toScreen(view, point)));
-    if (!outline.isOpen) ctx.closePath();
+    if (path2d) {
+      ctx.translate(viewport.width / 2 - camera.cx * scale, viewport.height / 2 - camera.cy * scale);
+      ctx.scale(scale, scale);
+    } else {
+      ctx.beginPath();
+      outline.points.forEach((point, index) => ctx[index ? 'lineTo' : 'moveTo'](...toScreen(view, point)));
+      if (!outline.isOpen) ctx.closePath();
+    }
     for (const [color, width, dash] of [[DARK, 6, []], [outline.color, 3, [10, 7]]]) {
       ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.setLineDash(dash);
-      ctx.stroke();
+      ctx.lineWidth = width / scale;
+      ctx.setLineDash(dash.map((length) => length / scale));
+      if (path2d) ctx.stroke(path2d); else ctx.stroke();
     }
     ctx.restore();
     next?.(ctx, view);
@@ -177,4 +187,4 @@ function createFormationMarksOverlay({ areas, looseIds = new Set(), matchedIds =
   };
 }
 
-export { createAreaOutlineOverlay, createFormationAreasUnderlay, createFormationMarksOverlay };
+export { createAreaOutlinesOverlay, createFormationAreasUnderlay, createFormationMarksOverlay };

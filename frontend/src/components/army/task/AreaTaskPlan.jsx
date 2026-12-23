@@ -8,7 +8,7 @@ const describePlace = (unit) => `${unit.isStaying ? unit.place : `${unit.fromPla
 
 // Prijedlog rasporeda po prostoru (REQ-SW-1377): svaka brigada sa svojim dijelom i mjestom svake jedinice.
 function AreaTaskPlan({ plan, row }) {
-  const { engaged, groups, hasTerritory, moves, stayCount, stranded } = plan;
+  const { engaged, fixed = [], groups, hasTerritory, moves, stayCount, stranded } = plan;
   const units = groups.flatMap((group) => group.units);
   const shared = describeShared(units);
   const outside = units.filter((unit) => unit.isOutside);
@@ -35,6 +35,7 @@ function AreaTaskPlan({ plan, row }) {
       {shared ? <p>U prostoru nema dovoljno slobodnih gradova, pa isti grad dijele: {shared}.</p> : null}
       {outside.length ? <p className="is-warn">U tom prostoru nema grada, pa {outside.length === 1 ? 'ide' : 'idu'} u najbliži: {list(outside.map((unit) => `${unit.name} → ${unit.place}`))}.</p> : null}
       {engaged.length ? <p className="is-warn">U bici, ostaje gdje jeste: {list(engaged)}.</p> : null}
+      {fixed.length ? <p className="is-warn">Ostaje van svog prostora: {list(fixed.map(({ name, reason }) => `${name} (${reason})`))}.</p> : null}
       {stranded.length ? <p className="is-warn">Može samo u grad, a u prostoru ga nema: {list(stranded)}.</p> : null}
     </>
   );

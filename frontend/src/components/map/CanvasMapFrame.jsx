@@ -33,7 +33,8 @@ function describeHover(hover) {
 }
 
 // Okvir Canvas mape (REQ-SW-335, REQ-SW-341): platno, zum, nivo detalja i oblacic pri prelazu misem.
-// tool, overlay i minLayerRatio koristi editor detalja mape (REQ-SW-344); hint je kratko uputstvo.
+// tool, overlay i minLayerRatio koristi editor detalja mape (REQ-SW-344); hint je kratko uputstvo. Pasivan alat
+// (tool.isPassive, REQ-SW-1434) radi samo nad onim što sam prepozna, a ostatak karte zadržava klik, okvir i oblačić.
 // unitDepthKey i defaultUnitDepth: karta vojske pamti svoj nivo jedinica odvojeno od glavne mape (REQ-SW-1361);
 // fixedUnitDepth drži jedan nivo i sklanja izbor, dok karta pokazuje samo jedinice na kojima se radi (REQ-SW-1432).
 // Jedinice (REQ-SW-351): selectedUnitIds, onBoxSelect, onContextMenu, focus; children su plutajuci paneli.
@@ -62,7 +63,7 @@ function CanvasMapFrame({
     <div className={`map-frame ${className}`}>
       <canvas
         ref={map.attachCanvas}
-        className={`map-canvas ${isClickable ? 'is-clickable' : ''} ${tool ? 'has-tool' : ''}`}
+        className={`map-canvas ${isClickable ? 'is-clickable' : ''} ${tool ? tool.cursorClass ?? 'has-tool' : ''}`}
         role="img"
         aria-label={ariaLabel}
         {...map.pointerHandlers}

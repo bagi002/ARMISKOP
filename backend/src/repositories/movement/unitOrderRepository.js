@@ -43,7 +43,8 @@ async function withdrawFromBattles(simulationId, rows) {
 // "Kreni" i "Garnizon" salju i rezervni sastav, ali u svoj grad najblizi cilju (REQ-SW-949).
 // Vraca broj jedinica koje nisu krenule { reserve, forced, air, noPath } i gradove rezervnog sastava (reserveCities).
 // orderExtra se upisuje u naredjenje (npr. formationMarch za pokret ka gradu rezervnog sastava, REQ-SW-494).
-async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { issuedBy = null, orderExtra = null } = {}) {
+// isNested: pozivalac je vec otvorio transakciju, pa greska kasnijeg naredjenja ponistava i ovo (REQ-SW-1434).
+async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { issuedBy = null, orderExtra = null, isNested = false } = {}) {
   const type = String(payload.type ?? '');
   if (!ORDER_TYPES.includes(type)) throw orderError('Nepoznato naredjenje.');
   const movement = await loadMovementRelations(simulationId);
@@ -133,11 +134,12 @@ async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { is
   if (result.noPath && !orders.length && !engagements.length) throw orderError(NO_PATH_MESSAGE);
 
   if (engagements.length) await withdrawFromBattles(simulationId, engagements);
-  await withOrderTransaction(async () => {
+  const write = async () => {
     for (const entry of orders) {
       await run('UPDATE simulation_army_groups SET map_order = ?, move_progress = 0 WHERE id = ?;', [JSON.stringify(entry.order), entry.id]);
     }
-  });
+  };
+  await (isNested ? write() : withOrderTransaction(write));
   return result;
 }
 

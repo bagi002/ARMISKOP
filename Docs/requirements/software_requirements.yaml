@@ -9225,7 +9225,9 @@
     Komadi u prelazu (rezerva) se ne diraju, a prebaceni komadi ulaze u uobicajeni prelaz izmedju
     Rezerve i aktivnog sastava. Ovo nije proces modernizacije (nadogradnje) naoruzanja, vec samo
     preraspodjela postojeceg naoruzanja. Endpoint je
-    POST /simulations/:id/armies/:armyId/groups/:groupId/upgrade-from-reserve.
+    POST /simulations/:id/armies/:armyId/groups/:groupId/upgrade-from-reserve. Neobavezno polje `category` mijenja samo tu
+    kategoriju, a jedinica koja u njoj ima vise od tablice se preskace. Na Komandnom stolu dugme prvo
+    pokazuje dobitak (REQ-SW-1435).
 
 - id: REQ-SW-479
   name: Konfederacija u filterima lista po drzavi
@@ -19587,7 +19589,7 @@
   refines: REQ-013
   description: >
     Issue #863. `POST /api/simulations/:id/armies/:armyId/groups/batch` izvršava jednu radnju nad najviše 200 izabranih
-    grupa iste vojske u jednoj transakciji: `move` (svaka grupa u svoju novu nadređenu), `createFormation` (nova
+    grupa iste vojske u jednoj transakciji: `borders` (REQ-SW-1434), `move` (svaka grupa u svoju novu nadređenu), `createFormation` (nova
     formacija koja odmah prima izbor), `refill`, `upgrade`, `elite`, `autoRefill` i `formation` (rezervni sastav ili
     aktiviranje). Greška u jednoj stavci poništava cijelu radnju. Pravila dubine, vidova, Rezerve i rezervnog sastava
     su ista kao za pojedinačne radnje. Automatski nazivi se računaju jednom, na kraju. Formacija koja ostane prazna
@@ -19866,7 +19868,7 @@
     Issue #951. Dopuna REQ-SW-1302. Putanja do izabranog čvora je naslov ploče: nadređene grupe su veze, a izabrani čvor
     je naslov. Stablo jedinica ima kolone Popuna i Komada umjesto tačaka i legende. Tabela naoružanja se pomjera
     unutar ploče, pa filteri i zaglavlje ostaju vidljivi. Popuna sa manjkom se ni ovdje ne zaokružuje na 100%, u stablu
-    i u traci formacije, pa je broj isti kao u Rasporedu i Pregledu.
+    i u traci formacije, pa je broj isti kao u Rasporedu i Pregledu. Nalaz, tabelu kategorija i redoslijed jedinica određuje REQ-SW-1435.
 
 - id: REQ-SW-1372
   name: Ugovori i naredni potezi na kartici Nabavke
@@ -19937,7 +19939,7 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue-i #963, #1019, #1020 i #1022. Dopuna REQ-SW-1375. Izabranoj brigadi, diviziji ili armiji igrač na Karti zadaje prostor: „Zadaj
+    Issue-i #963, #1019, #1020, #1021 i #1022. Dopuna REQ-SW-1375. Izabranoj brigadi, diviziji ili armiji igrač na Karti zadaje prostor: „Zadaj
     prostor“, pa linija mišem oko prostora. Iz Stabla i Spiska ista radnja otvara Kartu i počinje crtanje. Računa se samo teritorija pod kontrolom njegove države. Prostor se dijeli odozgo nadolje na
     povezane dijelove srazmjerne broju jedinica: svaka brigada divizije dobija svoj dio, a svaka jedinica mjesto u dijelu svoje
     brigade. Dijelovi se dodjeljuju tako da ukupan put bude najmanji. Jedinica ide u grad blizu sredine svog dijela, pri čemu
@@ -19950,7 +19952,10 @@
     Prostor ostaje upisan uz formaciju (radnja `area` u grupnom zahtjevu, REQ-SW-1360): vidi se isprekidanom linijom, uz broj
     jedinica koje su u njemu i na putu u njega, a „Rasporedi ponovo“ vraća ostale. Prostor zadat višoj formaciji poništava
     ranije prostore njenih podređenih; brigada kojoj se poslije zada svoj prostor zadržava ga i kada se divizija ponovo
-    raspoređuje. Uklanjanje prostora ne pomjera jedinice. General ne uzima prostor u obzir.
+    raspoređuje. Uklanjanje prostora ne pomjera jedinice. General koji ima ovlašćenje da pomjera jedinice ne mora poštovati
+    prostor koji je igrač zadao.
+    Prostor nastao pomjeranjem granice (REQ-SW-1434) čuva se kao spisak ćelija, pa susjedi nemaju ni rupu ni preklapanje.
+    „Rasporedi ponovo“ za takav prostor vraća samo jedinice koje su van njega.
 
 - id: REQ-SW-1378
   name: Prikaz poteza na mapi prije novina
@@ -20531,6 +20536,57 @@
     vrijedi kao dalji. Napomena je u ploči cijele vojske, u spisku formacija na Karti i uz izabrane jedinice. Ne broji
     jedinice u bici, gerilu, rezervni sastav, avijaciju, jedinice kod saveznika ni one koje već idu u grad. U ratu nema
     napomene, a bataljon bez slobodnog grada drži sredinu svog dijela.
+
+- id: REQ-SW-1434
+  name: Pomjeranje granice između dvije formacije mišem, uz prijedlog rasporeda
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1021. Dopuna REQ-SW-1377, REQ-SW-1432 i REQ-SW-1433. Na Karti u Rasporedu igrač mišem hvata granicu između dvije
+    brigade, divizije ili armije i pomjera je. Ne ulazi u poseban način rada: uz granicu se pojave istaknuta linija i ručka,
+    a klik bez pomjeranja i dalje bira formaciju. Granica se savija za mišem, najviše na mjestu gdje je uhvaćena. Što jedna
+    formacija dobije, susjedna gubi, a ostale se ne mijenjaju, pa nema preklapanja ni ničije teritorije. Komad koji
+    pomjeranje odsiječe prelazi susjedu, a ostrvo ostaje svojoj formaciji. Granica ne izlazi van teritorije države.
+    Formacija uvijek zadržava bar onoliko ćelija koliko ima jedinica; granica tada stane, a poruka kaže zbog koje.
+    Polazi se od zadatih prostora, a gdje ih nema od stvarnih.
+    Dok se granica pomjera, karta odmah pokazuje novu podjelu i strelice jedinica koje bi krenule, a ploča „Nove granice“
+    koliko km² ko dobija ili gubi, ko kreće, odakle i kuda i koliko daleko. Pomjera se što manje jedinica: ko je u novom prostoru svoje
+    formacije ostaje, ostali idu u najbliži slobodan grad u njemu. Još najviše dvije jedinice kreću kada bi veći dio
+    dobijenog prostora i dalje držao susjed. U miru važi REQ-SW-1433: niko ne ide na teren. Jedinica u bici, u prinudnom
+    povlačenju ili van komande igrača ostaje, a ploča kaže zašto; kaže i ko ne može stići. Ako formacije ni poslije kretanja
+    neće držati bar 90% novih prostora, ploča to kaže u procentima.
+    Može se pomjeriti više granica zaredom. „Poništi“ i Esc vraćaju posljednju, a „Odustani“ sve. Ništa nije naređeno dok
+    igrač ne potvrdi jednim dugmetom. Potvrda upisuje prostore i izdaje sva naređenja (radnja `borders`: `areas` i `orders`).
+    Server ponovo provjerava da su sve formacije iz te vojske, da prostori nisu prazni, da su na teritoriji države i da se ne
+    preklapaju, i da svaka jedinica može na svoje mjesto. Ako jedno ne prođe, ne upisuje se ništa.
+    Kada se pomjeri granica brigade, mijenja se i zadati prostor njene divizije; pomjerena granica divizije briše ranije
+    prostore ispod nje.
+    Poslije potvrde karta i dalje boji ono što formacije stvarno drže. Novi prostor je isprekidan obris dok jedinice putuju
+    na svoja mjesta, a boja mu se približava kako stižu. Ručna naređenja sa glavne mape uvijek su dozvoljena i mijenjaju
+    stvarni prostor. General koji ima ovlašćenje da pomjera jedinice ne mora poštovati granice koje je igrač zadao.
+
+- id: REQ-SW-1435
+  name: Naoružanje vojske sa jasnim sljedećim korakom
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1023. Dopuna REQ-SW-478, REQ-SW-483, REQ-SW-1335 i REQ-SW-1371 na Komandnom stolu. Iznad naoružanja izabrane jedinice, grupe ili
+    cijele vojske stoji jedna rečenica nalaza i jedna glavna radnja, ovim redom: (1) nešto fali, a Rezerva to odmah može dati
+    - „Popuni iz Rezerve“; (2) Rezerva ima jače od onoga što jedinice imaju - „Zamijeni jačim“; (3) fali, a u Rezervi nema - „Naruči“, u
+    Nabavku za tu kategoriju; (4) sve je popunjeno, već naručeno ili čeka promjenu sastava - rečenica bez dugmeta. Broj na
+    dugmetu za popunu je broj komada za koje sada ima mjesta: oprema u prevozu i jedinice koje mijenjaju sastav ne ulaze, a
+    puške koje stignu mogu otvoriti mjesto za još.
+    Rezerva kaže koliko odmah može u jedinice i popunjava cijelu vojsku.
+    Ispod je tabela kategorija: ima / treba, fali sa naručenim i stvarnim manjkom, najslabije i najjače naoružanje sa poenima
+    po komadu, koliko ima u Rezervi, ima li tamo jačeg i dugme za sljedeći korak te kategorije. Brojevi manjka su isti kao na
+    Pregledu (REQ-SW-1431) i u Nabavci. Naziv kategorije bira šta prikazuje tabela naoružanja ispod.
+    „Zamijeni jačim“ prvo pokaže šta izlazi, šta ulazi, u koliko jedinica i koliko poena donosi, a mijenja tek na potvrdu.
+    Prijedlog koristi isto pravilo kao server, pa su obećani poeni oni koje jedinice dobiju. Zahtjev može imati
+    kategoriju (`category`), kao i popuna. Jedinica koja u kategoriji ima više od tablice preskače se, pa zamjena ostalih prolazi.
+    Lijeva kolona ima redoslijed „Po sastavu“ i „Najslabije prve“. Drugi prikazuje samo jedinice, od najslabije popunjene, sa
+    nadređenom grupom i brojem komada koji fale; jedinice bez propisane popune su na kraju. Izbor se pamti, a pretraga,
+    Rezerva i prevlačenje naoružanja rade u oba. Poređenje dvije jedinice nije dio ekrana, po odluci vlasnika.
+    Sve ranije radnje nad naoružanjem i jedinicom ostaju; formacija, ljudstvo i elitnost su u istom sklopivom dijelu.
 
 - id: REQ-SW-1418
   name: Prikaz jednog vida vojske na mapi

@@ -1,14 +1,31 @@
+import { useState } from 'react';
 import ArmyFillBar from './ArmyFillBar';
 import { ARMY_ROOT_NODE_ID } from '../../utils/armyCommandCenterUi';
 import { formatRoundedNumber } from '../../utils/displayNumber';
 import ArmyTreeNavItem from './ArmyTreeNavItem';
-import { GameButton } from '../ui';
+import WeakestUnits from './weapons/WeakestUnits';
+import { GameButton, GameTabs } from '../ui';
 
+const ORDER_KEY = 'army-weapons-order';
+const ORDERS = [
+  { key: 'tree', label: 'Po sastavu', hint: 'Grupe i jedinice kako su raspoređene' },
+  { key: 'fill', label: 'Najslabije prve', hint: 'Samo jedinice, od najslabije popunjene' }
+];
+
+function readOrder() {
+  try { return globalThis.localStorage?.getItem(ORDER_KEY) === 'fill' ? 'fill' : 'tree'; } catch (_error) { return 'tree'; }
+}
 
 // Leva kolona pod-kartice Naoruzanje: pretraga, "+ Nova" i stablo grupa/jedinica sa izborom cvora;
-// redovi su ciljevi za prevlacenje naoruzanja iz tabele (REQ-SW-271, REQ-SW-484).
+// redovi su ciljevi za prevlacenje naoruzanja iz tabele (REQ-SW-271, REQ-SW-484). Redoslijed „Najslabije prve“ je REQ-SW-1435.
 function ArmyTreeNav({ commandCenter, stackDrag = null, onCreateNode, desk }) {
   const { expandAll, collapseAll, index, matchedGroupIds, rootNode, selectNode, selectedNode, selectedNodeId, setStructureSearchTerm, structureSearchTerm } = commandCenter;
+  const [order, setOrder] = useState(readOrder);
+  const isByFill = Boolean(desk) && order === 'fill';
+  const chooseOrder = (key) => {
+    setOrder(key);
+    try { globalThis.localStorage?.setItem(ORDER_KEY, key); } catch (_error) { /* izbor važi do osvježavanja */ }
+  };
   const isRootSelected = selectedNodeId === ARMY_ROOT_NODE_ID;
   const createsChild = !selectedNode.isArmyRoot && selectedNode.type === 'holding' && selectedNode.canAddChild !== false;
 
@@ -31,13 +48,18 @@ function ArmyTreeNav({ commandCenter, stackDrag = null, onCreateNode, desk }) {
           </GameButton>
         ) : null}
       </div>
+      {desk ? <GameTabs asFilter label="Redoslijed jedinica" tabs={ORDERS} activeKey={order} onChange={chooseOrder} /> : null}
       <div className="army-tree-tools">
-        <span className="ui-muted">{matchedGroupIds ? `${matchedGroupIds.size} pogodaka` : desk ? `Ukupno ${index.groups.length}` : `${index.groups.length} čvorova`}</span>
-        <button type="button" onClick={expandAll}>Raširi</button>
-        <button type="button" onClick={collapseAll}>Skupi</button>
+        <span className="ui-muted">{matchedGroupIds ? `${matchedGroupIds.size} pogodaka` : isByFill ? `Jedinica ${index.groups.filter((group) => group.type === 'unit' && !group.isDefault).length}` : desk ? `Ukupno ${index.groups.length}` : `${index.groups.length} čvorova`}</span>
+        {isByFill ? null : (
+          <>
+            <button type="button" onClick={expandAll}>Raširi</button>
+            <button type="button" onClick={collapseAll}>Skupi</button>
+          </>
+        )}
       </div>
       {stackDrag?.isDragging ? <p className="army-tree-drop-hint">Pusti red na označenu grupu ili jedinicu</p> : null}
-      {desk ? <p className="ks-inventory-tree-head" aria-hidden="true"><span>Popuna</span><span>Komada</span></p> : null}
+      {desk ? <p className="ks-inventory-tree-head" aria-hidden="true"><span>Popuna</span><span>{isByFill ? 'Fali' : 'Komada'}</span></p> : null}
       <ul className="army-tree-list" role="tree">
         <li role="treeitem" aria-selected={isRootSelected}>
           <div className={`army-tree-row is-root${isRootSelected ? ' is-selected' : ''}`}>
@@ -45,11 +67,12 @@ function ArmyTreeNav({ commandCenter, stackDrag = null, onCreateNode, desk }) {
             <button type="button" className="army-tree-select" onClick={() => selectNode(ARMY_ROOT_NODE_ID)}>
               {desk ? null : <i className="army-tree-type is-army" aria-hidden="true" />}
               <span className="army-tree-name">Cijela vojska</span>
-              <span className="army-tree-count">{formatRoundedNumber(rootNode.totalWeaponCount)}</span>
+              {isByFill ? null : <span className="army-tree-count">{formatRoundedNumber(rootNode.totalWeaponCount)}</span>}
             </button>
           </div>
           <ul role="group">
-            {index.rootGroups.map((group) => <ArmyTreeNavItem key={group.id} group={group} depth={1} desk={desk} commandCenter={commandCenter} stackDrag={stackDrag} />)}
+            {index.rootGroups.filter((group) => !isByFill || group.isDefault).map((group) => <ArmyTreeNavItem key={group.id} group={group} depth={1} desk={desk} hideCount={isByFill} commandCenter={commandCenter} stackDrag={stackDrag} />)}
+            {isByFill ? <WeakestUnits commandCenter={commandCenter} stackDrag={stackDrag} /> : null}
           </ul>
         </li>
       </ul>

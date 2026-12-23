@@ -21,6 +21,8 @@
 .map-canvas:active { cursor: grabbing; }
 .map-canvas.is-clickable { cursor: pointer; }
 .map-canvas.has-tool { cursor: crosshair; }
+.map-canvas.is-grab { cursor: grab; }
+.map-canvas.is-grabbing { cursor: grabbing; }
 .map-zoom-level {
   position: absolute; left: 0.75rem; top: 0.75rem; padding: 0.25rem 0.6rem; background: var(--ui-surface);
   color: var(--ui-dim); font-size: 0.78rem; pointer-events: none;

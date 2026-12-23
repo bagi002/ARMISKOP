@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import useMapScene from '../../../hooks/useMapScene';
 import { buildMoveArrows, resolveFrame } from '../../../utils/armyFormationMapUi';
-import { buildMapAreas, hideStateLabels, pickShownUnits, resolveAreaAt } from '../../../utils/armyMapAreasUi';
+import { buildMapAreas, describeGrip, hideStateLabels, pickShownUnits, resolveAreaAt } from '../../../utils/armyMapAreasUi';
 import { buildContextMenuItems } from '../../../utils/mapContextMenuUi';
-import { createAreaOutlineOverlay, createFormationAreasUnderlay, createFormationMarksOverlay } from '../../../utils/mapRenderer/formationAreasPainter';
+import { createBorderOverlay } from '../../../utils/mapRenderer/borderOverlay';
+import { createAreaOutlinesOverlay, createFormationAreasUnderlay, createFormationMarksOverlay } from '../../../utils/mapRenderer/formationAreasPainter';
 import { createMoveArrowsOverlay } from '../../../utils/mapRenderer/moveArrowsOverlay';
 import { resolveMapPickOptions } from '../../../utils/mapScreenUi';
 import CanvasMapFrame from '../../map/CanvasMapFrame';
@@ -23,7 +24,7 @@ const DESK_FRAME = Object.freeze({ aspect: 2.05, insets: { top: 0.09, right: 0.2
 // formacije u njenoj boji i strelice prijedloga (REQ-SW-1376). Klik na prostor bira njegovu formaciju. Mala karta uz Spisak
 // (isCompact) crta samo prostor izbora. Simboli jedinica prate izbor, a sve se vide na „Jedinice“ i dok se bira meta naređenja.
 // centerRequest: { key, target } je zahtjev da se kadar vrati na cijelu vojsku ili na izbor.
-function FormationMapCanvas({ formations, armyId, centerRequest, territory = formations.territory, moves = NO_MOVES, acceptedIds = NONE, area = null, onCenter = null, isCompact = false, children = null }) {
+function FormationMapCanvas({ formations, armyId, centerRequest, territory: actual = formations.territory, moves = NO_MOVES, acceptedIds = NONE, area = null, borders = null, onCenter = null, isCompact = false, children = null }) {
   const { mapState: { record }, mapUnits, matched, positions, selection, stateIds, branchRows } = formations;
   const [menu, setMenu] = useState(null);
   const [wantsCities, setWantsCities] = useState(false);
@@ -31,7 +32,10 @@ function FormationMapCanvas({ formations, armyId, centerRequest, territory = for
   const nodeById = useMemo(() => new Map(mapUnits.nodes.map((node) => [node.id, node])), [mapUnits.nodes]);
   const { highlightIds, overlay: routes } = mapUnits;
   const highlighted = useMemo(() => new Set([...mapUnits.selectedIds, ...highlightIds]), [mapUnits.selectedIds, highlightIds]);
-  const { outline = null, plan = null, tool = null } = area ?? {};
+  // Dok igrač pomjera granicu, karta pokazuje podjelu koju pravi (REQ-SW-1434).
+  const territory = borders?.territory ?? actual;
+  const { outline = null, tool = null } = area ?? {};
+  const plan = borders?.plan ?? area?.plan ?? null;
   const needsUnits = Boolean(mapUnits.pending);
   const shownUnits = useMemo(() => pickShownUnits(mapUnits.nodes, { showAll: wantsUnits || needsUnits, highlighted, matched, moves: plan?.moves ?? moves }), [mapUnits.nodes, wantsUnits, needsUnits, highlighted, matched, plan, moves]);
   const { scene: worldScene } = useMapScene({ record, mode: 'states', units: shownUnits, showUnits: true, ownStateIds: stateIds, isPlayerView: false });
@@ -47,8 +51,9 @@ function FormationMapCanvas({ formations, armyId, centerRequest, territory = for
     const lines = createMoveArrowsOverlay(arrows, plan ? null : routes);
     return createFormationMarksOverlay({
       areas, looseIds: new Set(territory?.loose), matchedIds: matched, hasSelection: hasFocus
-    }, createAreaOutlineOverlay(outline, lines));
-  }, [territory, positions, moves, acceptedIds, routes, areas, matched, hasFocus, outline, plan]);
+    }, createAreaOutlinesOverlay(borders?.isActive ? [] : [...(borders?.pendingOutlines ?? []).filter((entry) => !outline || entry.id !== area.row?.id), outline].filter(Boolean), lines));
+  }, [territory, positions, moves, acceptedIds, routes, areas, matched, hasFocus, outline, plan, borders?.isActive, borders?.pendingOutlines]);
+  const overlayWithGrip = useMemo(() => createBorderOverlay({ areas, grip: borders?.grip, isDragging: borders?.isDragging, note: describeGrip(borders) }, overlay), [areas, borders, overlay]);
 
   // Kadar se mijenja samo na otvaranju i na zahtjev, da izbor u spisku ne pomjera kartu ispod kursora.
   const frame = useMemo(() => {
@@ -61,7 +66,7 @@ function FormationMapCanvas({ formations, armyId, centerRequest, territory = for
   }, [armyId, centerRequest.key]);
 
   // Dok se crta ili provjerava prostor, klik po karti ne mijenja izbor, da se nacrtano ne izgubi.
-  const isLocked = Boolean(area?.isDrawing || plan);
+  const isLocked = Boolean(area?.isDrawing || plan || borders?.isActive);
   const handleSelect = (target, meta = {}) => {
     setMenu(null);
     if (isLocked) return undefined;
@@ -93,8 +98,8 @@ function FormationMapCanvas({ formations, armyId, centerRequest, territory = for
   return (
     <CanvasMapFrame scene={scene} fitKey={`${record.map.seed}|vojska-${armyId}`} className="ks-formation-map-frame"
       ariaLabel="Karta rasporeda vojske. Jedinice se mogu izabrati i u spisku."
-      unitDepthKey="armiskop.armyMap.unitDepth" unitDepthTitle="Oznake" defaultUnitDepth={0} fixedUnitDepth={wantsUnits ? null : 0} showDecor={false} showCities={wantsCities || needsCities} onSelect={handleSelect} overlay={overlay} underlay={underlay} selectedUnitIds={highlighted} onBoxSelect={selectInBox} onContextMenu={openMenu} describeTarget={describeTarget}
-      focus={frame} airRangePoints={mapUnits.airRangePoints} tool={tool} hint={area?.hint ?? mapUnits.hint}
+      unitDepthKey="armiskop.armyMap.unitDepth" unitDepthTitle="Oznake" defaultUnitDepth={0} fixedUnitDepth={wantsUnits ? null : 0} showDecor={false} showCities={wantsCities || needsCities} onSelect={handleSelect} overlay={overlayWithGrip} underlay={underlay} selectedUnitIds={highlighted} onBoxSelect={selectInBox} onContextMenu={openMenu} describeTarget={describeTarget}
+      focus={frame} airRangePoints={mapUnits.airRangePoints} tool={tool ?? borders?.tool ?? null} hint={area?.hint ?? mapUnits.hint}
       pickOptions={(interaction) => resolveMapPickOptions(mapUnits, interaction)}>
       {children}
       {isCompact ? null : <FormationLevelTools formations={formations} territory={territory} isLocked={isLocked} />}

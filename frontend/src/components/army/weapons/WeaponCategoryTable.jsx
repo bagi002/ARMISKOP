@@ -1,0 +1,65 @@
+import { describeGain, describeWeapon } from '../../../utils/armyWeaponBriefUi';
+import { ALL_CATEGORIES } from '../../../utils/armyPageViewsUi';
+import { formatRoundedNumber } from '../../../utils/displayNumber';
+import { formatWeaponStat } from '../../../utils/procurementUi';
+import { armyCategoryLabels } from '../../../utils/simulationArmyDetailsUi';
+import { GameButton } from '../../ui';
+import ArmyShortageNote from '../node/ArmyShortageNote';
+
+function WeaponCell({ weapon }) {
+  return <td className="is-weapon" title={weapon ? describeWeapon(weapon) : undefined}>{weapon ? <><span>{weapon.name}</span> <small>{formatWeaponStat(weapon.points)}</small></> : '—'}</td>;
+}
+
+function NextStep({ row, isSaving, onRefill, resolveOrderLink }) {
+  if (row.refillable > 0) {
+    return <GameButton size="small" disabled={isSaving} title="Prebaci najbolje iz Rezerve u jedinice kojima fali" aria-label={`Popuni iz Rezerve: ${row.label}, ${formatRoundedNumber(row.refillable)}`} onClick={() => onRefill(row.value)}>Popuni {formatRoundedNumber(row.refillable)}</GameButton>;
+  }
+  const link = row.toBuy > 0 ? resolveOrderLink?.(row.value) : null;
+  if (link) return <GameButton size="small" to={link} aria-label={`Naruči ${formatRoundedNumber(row.toBuy)}: ${row.label}`}>Naruči {formatRoundedNumber(row.toBuy)}</GameButton>;
+  if (row.missing > 0) return row.toBuy > 0 ? '—' : <span className="is-covered">pokriveno</span>;
+  return row.maximum > 0 ? <span className="is-covered">popunjeno</span> : '—';
+}
+
+// Po kategoriji: ima i treba, manjak, najslabije i najjače naoružanje, šta Rezerva ima i šta slijedi (REQ-SW-1435).
+// Naziv kategorije je filter za tabelu naoružanja ispod.
+function WeaponCategoryTable({ brief, isReserve, isSaving, activeCategory, onSelectCategory, onRefill, onUpgrade, resolveOrderLink }) {
+  const { rows, total } = brief;
+  const chosen = armyCategoryLabels.find(({ label }) => label === activeCategory);
+  const shown = chosen && !rows.some(({ label }) => label === activeCategory) ? [...rows, { ...chosen, count: 0, maximum: 0, missing: 0 }] : rows;
+  const columns = isReserve ? [['Komada'], ['Najslabije', 'is-weapon'], ['Najjače', 'is-weapon']]
+    : [['Ima / treba'], ['Fali', 'is-short-cell'], ['Najslabije', 'is-weapon'], ['Najjače', 'is-weapon'], ['U Rezervi'], ['Jače u Rezervi'], ['Sljedeći korak']];
+  const pick = (key, label) => (
+    <th scope="row"><button type="button" aria-pressed={activeCategory === key} title={key === ALL_CATEGORIES ? 'Pokaži sve naoružanje u tabeli ispod' : `Pokaži u tabeli ispod: ${label}`} onClick={() => onSelectCategory(key)}>{label}</button></th>
+  );
+  return (
+    <table className={isReserve ? 'ks-weapon-categories is-reserve' : 'ks-weapon-categories'} aria-label="Naoružanje po kategoriji">
+      <thead><tr><th scope="col">Kategorija</th>{columns.map(([label, className]) => <th key={label} scope="col" className={className}>{label}</th>)}</tr></thead>
+      <tbody>
+        {shown.map((row) => (
+          <tr key={row.key} className={activeCategory === row.label ? 'is-selected' : undefined}>
+            {pick(row.label, row.label)}
+            <td><strong>{formatRoundedNumber(row.count)}</strong>{row.maximum > 0 ? ` / ${formatRoundedNumber(row.maximum)}` : ''}</td>
+            {isReserve ? null : <td className="is-short-cell">{row.missing > 0 || row.arriving > 0 ? <ArmyShortageNote row={row} /> : '—'}</td>}
+            <WeaponCell weapon={row.weakest} />
+            <WeaponCell weapon={row.strongest} />
+            {isReserve ? null : (
+              <>
+                <td>{row.inReserve > 0 ? formatRoundedNumber(row.inReserve) : '—'}</td>
+                <td>{row.upgrade ? <GameButton size="small" disabled={isSaving} title="Vidi šta se mijenja prije potvrde" aria-label={`Zamijeni jačim: ${row.label}, ${formatRoundedNumber(row.upgrade.quantity)} kom, ${describeGain(row.upgrade.gain)}`} onClick={() => onUpgrade(row)}>Zamijeni {formatRoundedNumber(row.upgrade.quantity)} · {describeGain(row.upgrade.gain)}</GameButton> : '—'}</td>
+                <td><NextStep row={row} isSaving={isSaving} onRefill={onRefill} resolveOrderLink={resolveOrderLink} /></td>
+              </>
+            )}
+          </tr>
+        ))}
+        <tr className={activeCategory === ALL_CATEGORIES ? 'is-total is-selected' : 'is-total'}>
+          {pick(ALL_CATEGORIES, 'Sve naoružanje')}
+          <td><strong>{formatRoundedNumber(total.count)}</strong>{total.maximum > 0 ? ` / ${formatRoundedNumber(total.maximum)}` : ''}</td>
+          {isReserve ? null : <td className="is-short-cell">{total.missing > 0 ? <ArmyShortageNote row={total} /> : '—'}</td>}
+          <td colSpan={columns.length - (isReserve ? 1 : 2)} />
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+export default WeaponCategoryTable;

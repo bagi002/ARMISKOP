@@ -15020,14 +15020,11 @@ class ArmyWeaponsView1018 <<React>> {
   +stablo, inventar, „Za obnovu“ i udjeli
 }
 FormationBoard863 ..> armyBoardSortUi1018 : jedinice po koloni
-ArmyInventoryFilters794 --> ArmyShortageNote826
+WeaponCategoryTable1023 --> ArmyShortageNote826
 ArmyShortageNote826 ..> ArmyUnitShortageUi465 : resolveShortageCover()
 ArmyCategoryLedger826 ..> ArmyUnitShortageUi465 : buildCategoryLedger()
-class ArmyInventoryFilters794 <<React>> {
-  +izbor kategorije čvora
-}
 ArmyOverviewView271 --> ArmyOverviewDesk794 : Komandni sto
-ArmyNodeDetailPanel --> ArmyInventoryFilters794 : Komandni sto
+ArmyNodeDetailPanel --> WeaponBrief1023 : Komandni sto (REQ-SW-1435)
 ArmyNodeDetailPanel --> ArmyWeaponStackTable : sažete kolone uključuju Poeni / kom (REQ-SW-1329)
 ArmyWeaponStackTable --> ProcurementUi : formatWeaponStat, poeni puške sa decimalama (REQ-SW-1328)
 
@@ -15494,6 +15491,85 @@ ArmyFormationsView863 ..> FieldUnitsNotice1022
 FieldUnitsNotice1022 ..> armyFieldUnitsUi1022 : fieldReturn
 armyWarStateRepository1022 ..> armyFieldUnitsUi1022 : isAtWar
 
+' REQ-SW-1434: pomjeranje granice između formacija (#1021)
+class borderShift1021 <<shared>> {
+  +listBorderEdges(grid, ownerByCell), findBorderAt(edges, point, reach)
+  +createBorderDrag({grid, ownerByCell, pair, from, minCells}) : (to) => {ownerByCell, limitedId}
+}
+class borderDeployment1021 <<shared>> {
+  +planBorderPosts({grid, formations, cities, occupants, regionOf, isPeace}) : {posts, stranded}
+}
+class formationArea1021 <<shared>> {
+  +parseArea(text) : linija ili {cells}
+  +normalizeAreaPoints(value), normalizeAreaCells(value), toCellArea(cells), listAreaCells(area)
+}
+class useFormationBorders1021 <<hook>> {
+  +isActive, isDragging, territory, plan, heldShare, grip, pendingOutlines
+  +tool {isPassive, onHover, onDown, onMove, onUp}
+  +undo(), cancel(), apply()
+}
+class armyBorderUi1021 <<util>> {
+  +buildBorderBase(...), resolveMinCells(territory, ownerByCell)
+  +listAreaChanges(...), resolveHeldShare(...)
+}
+class armyBorderPlanUi1021 <<util>> {
+  +planBorders(...) : moves, changes, fixed, stranded
+  +planAreaReturn(...) : Rasporedi ponovo
+}
+class armyPostsUi1021 <<util>> {
+  +describePosts(...) : grupe, putevi i naređenja
+}
+class borderOverlay1021 <<renderer>> {
+  +createBorderOverlay({areas, grip, isDragging, note})
+}
+class BorderTask1021 <<React>> {
+  +km² prije i poslije, ko kreće, Poništi i Potvrdi granice
+}
+class simulationArmyBorderRepository1021 <<repository>> {
+  +moveSimulationArmyBorders(simulationId, armyId, {areas, orders})
+}
+ArmyFormationsView863 ..> useFormationBorders1021
+useFormationBorders1021 ..> borderShift1021
+useFormationBorders1021 ..> armyBorderUi1021
+useFormationBorders1021 ..> armyBorderPlanUi1021
+armyBorderPlanUi1021 ..> borderDeployment1021
+armyBorderPlanUi1021 ..> armyPostsUi1021
+armyAreaUi963 ..> armyPostsUi1021
+armyAreaUi963 ..> formationArea1021
+borderDeployment1021 ..> peaceCityPosts1022
+borderOverlay1021 ..> useFormationBorders1021 : grip
+BorderTask1021 ..> useFormationBorders1021
+simulationArmyBorderRepository1021 ..> formationArea1021
+
+' REQ-SW-1435: Naoružanje sa jasnim sljedećim korakom (#1023)
+class WeaponBrief1023 <<React>> {
+  +nalaz sa jednom glavnom radnjom
+}
+class WeaponSwapPlan1023 <<React>> {
+  +šta izlazi, šta ulazi, poeni; potvrda ili Odustani
+}
+class WeaponCategoryTable1023 <<React>> {
+  +ima / treba, fali, najslabije, najjače, u Rezervi, jače, sljedeći korak
+}
+class WeakestUnits1023 <<React>> {
+  +jedinice od najslabije popunjene
+}
+class armyWeaponBriefUi1023 <<util>> {
+  +buildWeaponBrief({army, index, node, rootNode, formation, incomingByNode}) : {finding, rows, upgrade, total}
+  +listNodeUnits(index, node), listWeakestUnits(index, matchedGroupIds)
+}
+class reserveUpgradePlan1023 <<shared>> {
+  +planReserveUpgrade({units, reserveStacks, category}) : {swaps, quantity, gain}
+}
+WeaponBrief1023 *-- WeaponSwapPlan1023
+WeaponBrief1023 *-- WeaponCategoryTable1023
+WeaponBrief1023 ..> armyWeaponBriefUi1023
+WeakestUnits1023 ..> armyWeaponBriefUi1023 : listWeakestUnits
+armyWeaponBriefUi1023 ..> reserveUpgradePlan1023
+armyWeaponBriefUi1023 ..> armyBriefUi1018 : resolveRefillable
+armyWeaponBriefUi1023 ..> ArmyUnitShortageUi465 : addShortageCover
+SimulationArmyReserveUpgradeRepository478 ..> reserveUpgradePlan1023 : isto pravilo, provjereno testom
+
 ' REQ-SW-1417: jedna ploča posla i tri vrste izbora (#1019)
 class FormationHead1019 <<React>> {
   +prikaz kao velike kartice, naslov i vid vojske
@@ -15511,7 +15587,7 @@ class useFormationTask1019 <<hook>> {
 }
 class armyTaskUi1019 <<util>> {
   +resolveHome({isMap, wantsReorganization})
-  +resolveTask({home, step, hasSelection, isAreaActive, hasArea})
+  +resolveTask({home, step, hasSelection, isAreaActive, hasArea, isBorderActive})
   +listMainActions(...) : Premjesti, Zadaj prostor, Nova formacija
   +listTaskMembers(rows, roots), describeBestMode(modes)
 }

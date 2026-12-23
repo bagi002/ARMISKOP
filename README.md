@@ -187,7 +187,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ili „Naruči“. „Koliko vrijedi i košta“ daje poene, odnos KoV prema RV i PVO i trošak; klik na trošak otvara razradu i
   spremnost. Sve jedinice su u Raspored → Spisak, gdje ih klik na zaglavlje kolone reda.
 - **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od manjka do registra kategorija.
-  Naoružanje se filtrira po jedinici i kategoriji. Sažeta tabela već pokazuje poene po komadu (REQ-SW-1329).
+  Sažeta tabela naoružanja već pokazuje poene po komadu (REQ-SW-1329).
   „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,
   a „Formacija, popuna i ljudstvo“ otvara radnje izabranog čvora. Poeni pušaka (ispod 1 po komadu) i male
   karakteristike ostaju sa decimalama, pa puška ne izgleda kao da vrijedi nula poena (REQ-SW-1328).
@@ -214,6 +214,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Mir i gradovi** (REQ-SW-1433): dok država nije u ratu, prijedlog rasporeda svakom bataljonu daje grad, a kada ih u prostoru
   nema dovoljno, više bataljona dijeli isti. Bataljon možeš i dalje ručno poslati na teren; Raspored to samo napomene i nudi
   „Pošalji u gradove“.
+- **Pomjeranje granice** (REQ-SW-1434): na Karti mišem uhvati granicu između dvije brigade, divizije ili armije i pomjeri je.
+  Susjed gubi koliko druga dobije, a karta i ploča odmah pokazuju koji bi bataljoni krenuli i kuda. „Potvrdi granice“ šalje sva
+  naređenja odjednom, a „Poništi“ ili Esc vraća granicu. Boja se mijenja kako bataljoni stižu; dotle je cilj isprekidan.
+- **Naoružanje vojske** (REQ-SW-1435): iznad izabrane jedinice piše šta fali i jedno dugme za to: „Popuni iz Rezerve“,
+  „Zamijeni jačim“ ili „Naruči“. Tabela po kategoriji pokazuje ima / treba, najslabije i najjače naoružanje i šta ima u
+  Rezervi. Zamjena prvo pokaže koliko poena donosi, pa traži potvrdu. „Najslabije prve“ lijevo reda jedinice po popuni.
 - **Kartice vojske** (REQ-SW-1371 do REQ-SW-1374): Naoružanje cijele vojske ima udjele po kategoriji i izbor „Za obnovu“. Nabavke
   pokazuju ugovore i šta stiže i dospijeva u narednim potezima. General se uključuje jednim od tri stila (Štedljivo,
   Uravnoteženo, Borbeno), uz pregled izmjena prije primjene; svaka opcija se i dalje podešava zasebno.

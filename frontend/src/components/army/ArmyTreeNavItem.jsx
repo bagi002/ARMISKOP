@@ -18,7 +18,7 @@ function resolveRowClassName({ isSelected, isMatched, dropState }) {
 
 // Red stabla: strelica za sirenje, NATO oznaka, naziv, traka popunjenosti i broj komada; red je i cilj
 // za prevlacenje naoruzanja iz tabele (REQ-SW-271, REQ-SW-484).
-function ArmyTreeNavItem({ group, depth, commandCenter, stackDrag, desk = false }) {
+function ArmyTreeNavItem({ group, depth, commandCenter, stackDrag, desk = false, hideCount = false }) {
   const { expandedGroupIds, index, matchedGroupIds, selectNode, selectedNodeId, toggleGroup } = commandCenter;
   const groupId = Number(group.id);
   const children = resolveChildGroups(index, groupId);
@@ -52,7 +52,7 @@ function ArmyTreeNavItem({ group, depth, commandCenter, stackDrag, desk = false 
           {showFill && !desk ? (
             <ArmyFillBar ratio={fillRatio} showLabel={false} className="army-tree-fill-indicator" />
           ) : null}
-          <span className="army-tree-count">{formatRoundedNumber(group.totalWeaponCount ?? 0)}</span>
+          {hideCount ? null : <span className="army-tree-count">{formatRoundedNumber(group.totalWeaponCount ?? 0)}</span>}
         </button>
       </div>
       {children.length > 0 && isExpanded ? (
