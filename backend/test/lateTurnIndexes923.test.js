@@ -6,7 +6,7 @@ import { ensureCompanyAgentSchema } from '../src/config/schemas/companyAgentSche
 import { ensureCompanyCoreSchema } from '../src/config/schemas/companySchema.js';
 import { ensureProcurementSchema } from '../src/config/schemas/procurementSchema.js';
 
-// REQ-SW-1415 (#923): tabele koje rastu iz poteza u potez imaju indekse za česta čitanja u kasnoj partiji.
+// REQ-SW-1416 (#923): tabele koje rastu iz poteza u potez imaju indekse za česta čitanja u kasnoj partiji.
 const INDEXED_QUERIES = [
   ['param_changes', 'SELECT * FROM simulation_company_parameter_changes WHERE company_id = 1 ORDER BY id DESC LIMIT 20'],
   ['decisions_sim_turn', 'SELECT * FROM simulation_company_decisions WHERE simulation_id = 1 AND turn = 10'],

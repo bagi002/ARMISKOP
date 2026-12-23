@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { useSlidingLine } from '../../hooks/useTabMotion';
 import { gameTabIds, moveTabIndex } from '../../utils/uiKit';
 
 // Tabovi po WAI-ARIA obrascu: strelice, Home i End mijenjaju tab i fokus (REQ-SW-571).
@@ -6,6 +7,8 @@ import { gameTabIds, moveTabIndex } from '../../utils/uiKit';
 function GameTabs({ tabs, activeKey, onChange, label, groupId, asFilter = false, orientation = 'horizontal' }) {
   const tabRefs = useRef([]);
   const activeIndex = Math.max(0, tabs.findIndex((tab) => tab.key === activeKey));
+
+  useSlidingLine(activeKey, () => tabRefs.current[activeIndex]);
 
   function handleKeyDown(event) {
     const focusedIndex = tabRefs.current.indexOf(event.target);

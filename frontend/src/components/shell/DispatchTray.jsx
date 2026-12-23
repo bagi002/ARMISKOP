@@ -6,6 +6,7 @@ import { useTurnReportControls } from '../../context/TurnReportContext';
 import useArrivalSound from '../../hooks/useArrivalSound';
 import useDrawerFocus from '../../hooks/useDrawerFocus';
 import usePendingDecisionQueue from '../../hooks/usePendingDecisionQueue';
+import { useBumpOnIncrease } from '../../hooks/useTabMotion';
 import useTurnTasks from '../../hooks/useTurnTasks';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { OPEN_DISPATCH_EVENT, formatDispatchCount } from '../../utils/dispatchUi';
@@ -32,6 +33,7 @@ function DispatchTray({ simulationId, unDecisions = [] }) {
   const tasks = turnTasks.summary?.tasks ? turnTasks : null;
   useArrivalSound(enabled && tasks ? tasks.groups : null);
   const count = tasks ? countAwaiting(tasks.groups) : queue.groups.length + unDecisions.length;
+  const countRef = useBumpOnIncrease(count);
   const drawerRef = useDrawerFocus(isOpen && enabled, () => setIsOpen(false));
 
   // Srediste otvara ladicu ili odmah dosije izabrane odluke (REQ-SW-584, REQ-SW-954).
@@ -65,7 +67,7 @@ function DispatchTray({ simulationId, unDecisions = [] }) {
         aria-expanded={isOpen} aria-controls="gs-dispatch-drawer" aria-label={`Depeše: ${count}`} data-tour={TOUR.dispatch}>
         <svg viewBox="0 0 20 16" width="18" height="14" aria-hidden="true"><path d="M1 1h18v14H1zM1 1l9 7 9-7" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
         <span>Depeše</span>
-        {count ? <span className="gs-dispatch-count">{formatDispatchCount(count)}</span> : null}
+        {count ? <span ref={countRef} className="gs-dispatch-count">{formatDispatchCount(count)}</span> : null}
       </button>
       {isOpen ? createPortal(
         <DispatchDrawer drawerRef={drawerRef} simulationId={simulationId} tasks={tasks} count={count} groups={queue.groups} unDecisions={unDecisions}

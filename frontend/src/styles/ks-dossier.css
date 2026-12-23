@@ -71,9 +71,9 @@
 .ks-dossier-nav { padding: 6px 18px 0; border-bottom: 1px solid var(--ks-crna); }
 [data-ui-style='komanda'] .ks-dossier-nav .ui-tabs { display: flex; flex-wrap: nowrap; gap: 2px; margin: 0; }
 [data-ui-style='komanda'] .ks-dossier-nav .ui-tab { min-height: 36px; padding: 4px 12px; border-radius: 0; color: var(--ks-tih); font-size: 16px; font-weight: 600; white-space: nowrap; }
-[data-ui-style='komanda'] .ks-dossier-nav .ui-tab::after { content: none; }
+[data-ui-style='komanda'] .ks-dossier-nav .ui-tab::after { bottom: 0; }
 [data-ui-style='komanda'] .ks-dossier-nav .ui-tab:hover { background: var(--ks-uzdignuto); color: var(--ks-tekst); }
-[data-ui-style='komanda'] .ks-dossier-nav .ui-tab[aria-selected='true'] { background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha-vrh)); color: var(--ks-tekst); box-shadow: inset 0 -3px var(--ks-akcija); }
+[data-ui-style='komanda'] .ks-dossier-nav .ui-tab[aria-selected='true'] { background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha-vrh)); color: var(--ks-tekst); box-shadow: none; }
 .ks-section-stack { display: grid; align-content: start; gap: 14px; padding-top: 14px; min-width: 0; }
 .ks-section-stack > section > h3 { padding-bottom: 5px; border-bottom: 1px solid var(--ks-ivica); font: 700 17px/1.3 var(--ui-font-body); }
 .ks-section-stack > section > p { padding: 6px 0; }

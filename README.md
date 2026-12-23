@@ -98,6 +98,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ishod akcija stize kao Toast; polja formi, stara dugmad i tabele imaju zajednicki izgled na tokenima
 - **Vidljiva promjena (REQ-SW-1414):** poslije radnje ili poteza kasa se odbroji do novog iznosa, promijenjeni red tabele kratko zasvijetli, a
   trake klize. Sistemsko smanjeno kretanje to gasi.
+- **Prelazi (REQ-SW-1415):** linija klizi do izabrane kartice, sadržaj ulazi iz njenog smjera, a prozori, ladica depeša i meni pauze izblijede pri zatvaranju.
 - **Komandni sto (REQ-SW-1283, REQ-SW-1284, REQ-SW-1285):** novi i jedini stil igre, pravila su u `Docs/stil/komandni-sto.md`. Ekrani prelaze
   jedan po jedan. **Odnosi** na kartici države imaju stalnu traku kartica, registar lijevo i dosije ponude desno.
   Kartice su Države, Pregovori i Arhiva, a dosije države ima odjeljke Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija.
