@@ -4555,4 +4555,7 @@ component "Objava rata\n(procjena, potvrda)" as WarDeclare886
 component "Pregled objave rata\n(probna transakcija, posljedice, otisak)" as WarPreview886
 WarDeclare886 --> WarPreview886 : POST wars/preview, POST wars + previewKey
 WarPreview886 --> DB : prava pravila, pa ROLLBACK
+' REQ-SW-1397: jedinstvene težine poena vojske (#926)
+component "Težine poena po zoni\n(resolveArmyZonePointsWeight)" as ZoneWeights926
+ArmyDossier --> ZoneWeights926 : isti račun kao Pregled, Države i UN
 @enduml

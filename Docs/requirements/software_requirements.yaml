@@ -20183,3 +20183,13 @@
     sa predloženim nazivom i dugmetom „Objavi rat“ i šalje otisak viđenog pregleda. Ako se stanje promijenilo, server vraća
     409 war_preview_changed sa novim pregledom i rat ne nastaje. Kad server ne dozvoljava rat, radnja je zaključana njegovim
     razlogom. Pregled traži vlasništvo nad našom stranom. Igrač ne vidi „Strana A/B“; GM zadržava obrazac sa dvije strane.
+
+- id: REQ-SW-1397
+  name: Dosije vojske koristi iste težine poena po zonama kao Pregled
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #926. Dopuna REQ-SW-464 i REQ-SW-487. `resolveArmyZonePointsWeight` u `shared/weapons/weaponPoints.js` dijeli
+    iste težine kao `armyPointsSql` (aktivne jedinice 1, rezervni sastav 0,6, Rezerva bez ljudstva 0). Dosije vojske
+    (`simulationArmyStructureReadRepository.js`) računa `points` po tim težinama, a ukupne poene uključujući Rezervu
+    čuva u `rawPoints`. `ArmyVitals` prikazuje usklađene poene i objašnjava razliku sa Rezervom u podnaslovu i opisu.

@@ -7998,6 +7998,10 @@ Work894 --> Player894 : radnja prema odnosu, „Mi i oni“, korist
 Player894 -> Work894 : Ponudi trgovinu
 Work894 -> Api894 : POST diplomacy/offers
 note over Db894 : na kraju poteza recordTurnSnapshot\nbilježi odnos svakog para
+' REQ-SW-1397: jedinstvene težine poena vojske (#926)
+Dossier926 -> ArmyRepo926 : učitaj strukturu vojske
+ArmyRepo926 -> Weights926 : resolveArmyZonePointsWeight(stack.zone)
+Weights926 --> Dossier926 : points (usklađeno) + rawPoints (sa Rezervom)
 @enduml
 
 newpage Objava rata uz posljedice (#886, REQ-SW-1392)
