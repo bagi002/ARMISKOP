@@ -7998,10 +7998,21 @@ Work894 --> Player894 : radnja prema odnosu, „Mi i oni“, korist
 Player894 -> Work894 : Ponudi trgovinu
 Work894 -> Api894 : POST diplomacy/offers
 note over Db894 : na kraju poteza recordTurnSnapshot\nbilježi odnos svakog para
+' REQ-SW-1393: skrivanje GM uvida ponude nabavke od igrača (#871)
+actor Player871
+Player871 -> ProcurementApi871 : GET/POST /negotiations
+ProcurementApi871 -> NegVis871 : sanitizeNegotiationForViewer(negotiation, player)
+NegVis871 --> Player871 : bez polja variant.internal ako nije GM
+' REQ-SW-1396: planirana ulaganja ministara u najavljenom saldu (#878)
+UI878 -> FinanceApi878 : GET /states/:id/finances
+FinanceApi878 -> MinForecast878 : planMinistry(projectedPot, directive)
+MinForecast878 --> UI878 : ministerForecast (isti obračun za traku, Središte i Ekonomiju)
+
 ' REQ-SW-1397: jedinstvene težine poena vojske (#926)
 Dossier926 -> ArmyRepo926 : učitaj strukturu vojske
 ArmyRepo926 -> Weights926 : resolveArmyZonePointsWeight(stack.zone)
 Weights926 --> Dossier926 : points (usklađeno) + rawPoints (sa Rezervom)
+
 @enduml
 
 newpage Objava rata uz posljedice (#886, REQ-SW-1392)
@@ -8024,4 +8035,15 @@ alt otisak je isti
 else stanje se promijenilo
   Declare886 --> Modal886 : 409 war_preview_changed + novi pregled
 end
+' REQ-SW-1394: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
+HQ868 -> CmdApi868 : GET /multiplayer/command-summary
+CmdApi868 -> Db868 : simulation_procurement_negotiations (status='offered')
+Db868 --> HQ868 : procurementNegotiations sa rokom isteka
+HQ868 -> Market868 : /market?state=&tab=negotiations&negotiation=
+' REQ-SW-1395: provjera prije kraja poteza kad nešto ističe (#901)
+Player901 -> TurnBtn901 : Završi potez / Spreman za potez
+TurnBtn901 -> Check901 : resolveExpiringTurnItems()
+Check901 --> Player901 : EndTurnCheckPopover (do 5 stavki) ili odmah šalje potez
+
+
 @enduml

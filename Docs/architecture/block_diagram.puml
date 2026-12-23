@@ -4555,7 +4555,24 @@ component "Objava rata\n(procjena, potvrda)" as WarDeclare886
 component "Pregled objave rata\n(probna transakcija, posljedice, otisak)" as WarPreview886
 WarDeclare886 --> WarPreview886 : POST wars/preview, POST wars + previewKey
 WarPreview886 --> DB : prava pravila, pa ROLLBACK
+' REQ-SW-1393: skrivanje GM uvida ponude nabavke od igrača (#871)
+component "Filter vidljivosti pregovora\n(negotiationVisibility)" as NegVis871
+ProcurementController --> NegVis871 : uklanja variant.internal za ne-GM gledaoca
+
+' REQ-SW-1394: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
+component "Sažetak komandnog centra\n(commandSummaryService)" as CmdSummary868
+CmdSummary868 --> DB : otvoreni ne-tenderski pregovori nabavke
+' REQ-SW-1395: provjera prije kraja poteza kad nešto ističe (#901)
+component "Provjera prije poteza\n(EndTurnCheckPopover)" as TurnCheck901
+TurnCheck901 --> CmdSummary901 : command-summary + pending-decisions/open
+
+
+' REQ-SW-1396: planirana ulaganja ministara u najavljenom saldu (#878)
+component "Procjena ulaganja ministara\n(ministerInvestmentForecast)" as MinForecast878
+StateFinanceService --> MinForecast878 : planMinistry po aktivnim smjernicama
+
 ' REQ-SW-1397: jedinstvene težine poena vojske (#926)
 component "Težine poena po zoni\n(resolveArmyZonePointsWeight)" as ZoneWeights926
 ArmyDossier --> ZoneWeights926 : isti račun kao Pregled, Države i UN
+
 @enduml

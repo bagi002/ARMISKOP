@@ -94,11 +94,11 @@ test('Moja drzava broji samo stavke igraca: ponude, predloge, odluke i ratove', 
   const summary = await call('GET', `/${game.id}/multiplayer/command-summary`, { playerId: ana.id });
   assert.equal(summary.status, 200, JSON.stringify(summary.json));
   assert.deepEqual(summary.json.data.stateIds, owned(ana));
-  assert.deepEqual(summary.json.data.counts, { incomingOffers: 1, proposalsAwaiting: 0, pendingDecisions: 1, peaceOffers: 0 });
+  assert.deepEqual(summary.json.data.counts, { incomingOffers: 1, proposalsAwaiting: 0, pendingDecisions: 1, peaceOffers: 0, procurementNegotiations: 0 });
   assert.deepEqual(summary.json.data.wars.map((war) => war.name), ['Rat za rijeku']);
 
   const borisSummary = await call('GET', `/${game.id}/multiplayer/command-summary`, { playerId: boris.id });
-  assert.deepEqual(borisSummary.json.data.counts, { incomingOffers: 0, proposalsAwaiting: 0, pendingDecisions: 1, peaceOffers: 0 });
+  assert.deepEqual(borisSummary.json.data.counts, { incomingOffers: 0, proposalsAwaiting: 0, pendingDecisions: 1, peaceOffers: 0, procurementNegotiations: 0 });
   assert.deepEqual(borisSummary.json.data.wars, []);
 
   const anonymous = await call('GET', `/${game.id}/multiplayer/command-summary`);
@@ -113,6 +113,6 @@ test('command-summary u GM partiji vraca prazan sazetak umjesto 400', async () =
   assert.equal(summary.status, 200, JSON.stringify(summary.json));
   assert.deepEqual(summary.json.data.stateIds, []);
   assert.deepEqual(summary.json.data.counts, {
-    incomingOffers: 0, proposalsAwaiting: 0, pendingDecisions: 0, peaceOffers: 0
+    incomingOffers: 0, proposalsAwaiting: 0, pendingDecisions: 0, peaceOffers: 0, procurementNegotiations: 0
   });
 });

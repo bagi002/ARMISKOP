@@ -26,7 +26,9 @@ const knownAmount = (amount) => Number.isFinite(amount) ? amount : null;
 function resolveDeskSettlement(record, fallbackBudget) {
   const budget = knownAmount(record?.state?.budget) ?? knownAmount(fallbackBudget);
   const inflow = knownAmount(record?.incomeForecast?.total);
-  const outflow = knownAmount(record?.obligations?.total);
+  const obligations = knownAmount(record?.obligations?.total);
+  const ministerSpend = Math.max(0, Number(record?.ministerForecast?.total ?? 0));
+  const outflow = obligations === null ? null : obligations + ministerSpend;
   const balance = inflow === null || outflow === null ? null : inflow - outflow;
   const after = budget === null || balance === null
     ? null
@@ -50,11 +52,32 @@ function resolveLastConfirmed(record) {
   return { incomes, expenses, period: resolveSettlementPeriod(turn.year, turn.month, turn.turnNumber) };
 }
 
+function buildMinisterEntry(ministerForecast) {
+  const total = Math.max(0, Number(ministerForecast?.total ?? 0));
+  if (total <= 0) return null;
+  const breakdown = (ministerForecast.items ?? [])
+    .filter((item) => Number(item.amount) > 0)
+    .map((item) => `${item.label}: ${formatEur(item.amount)}`)
+    .join(' · ');
+  return {
+    id: 'expense/minister_investments',
+    key: 'minister_investments',
+    kind: 'expense',
+    label: 'Očekivana ulaganja ministara',
+    amount: total,
+    detail: breakdown || 'Planirana ulaganja resora po aktivnom mandatu',
+    isEstimate: true
+  };
+}
+
 function buildSettlementEntries(record) {
   const entries = (items, kind) => (items ?? []).map((entry) => ({ ...entry, kind, id: `${kind}/${entry.key}` }));
+  const ministerEntry = buildMinisterEntry(record?.ministerForecast);
+  const expense = entries(record?.obligations?.items, 'expense');
+  if (ministerEntry) expense.push(ministerEntry);
   return {
     income: entries(record?.incomeForecast?.items, 'income'),
-    expense: entries(record?.obligations?.items, 'expense')
+    expense
   };
 }
 
