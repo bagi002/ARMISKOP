@@ -64,12 +64,13 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue, { playe
   const state = await loadStateOrThrow(simulation.id, stateIdValue);
   const government = await loadStateGovernment(state.id);
   const context = await loadEngineerContext(simulation.id);
+  const pool = await loadCabinetCandidatePool(simulation.id, state.id);
   // Svaki kandidat i ministar nosi poteze do penzije i upozorenje (REQ-SW-1182).
   const present = (engineer) => ({
     ...presentEngineer(engineer, context),
+    inMemberGovernment: pool.memberMinisterIds.has(engineer.id),
     retirement: describeRetirementOutlook(engineer.graduatedTurn, government.turnNumber)
   });
-  const pool = await loadCabinetCandidatePool(simulation.id, state.id);
   const freeLocal = pool.candidates.filter((engineer) => !pool.governmentIds.has(engineer.id));
   // Rezervu konfederacije u pickeru pokazujemo tek kad nema slobodnog lokalnog kandidata (REQ-SW-725).
   const candidateEngineers = freeLocal.length > 0
@@ -77,7 +78,9 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue, { playe
     : [...pool.candidates, ...pool.fallbackCandidates];
   const candidates = candidateEngineers.map(present);
   // Lokalni kandidati imaju prednost i ovdje; rezerva ulazi kad ih nema dovoljno za rekonstrukciju (REQ-SW-777).
-  const reshuffleCandidates = (freeLocal.length >= CABINET_RESHUFFLE_MIN_REPLACEMENTS ? freeLocal : [...freeLocal, ...pool.fallbackCandidates])
+  // Konfederaciji su ponudjeni i ministri clanica (REQ-SW-1390).
+  const memberMinisters = pool.candidates.filter((engineer) => pool.memberMinisterIds.has(engineer.id));
+  const reshuffleCandidates = [...freeLocal, ...(freeLocal.length >= CABINET_RESHUFFLE_MIN_REPLACEMENTS ? [] : pool.fallbackCandidates), ...memberMinisters]
     .map(present);
   const presented = new Map(candidates.map((engineer) => [engineer.id, engineer]));
   for (const entry of government.posts) {

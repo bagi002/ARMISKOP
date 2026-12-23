@@ -1,4 +1,4 @@
-import { PREMIER_POST, describeRetirementOutlook, isGovernmentPost, resolvePostLabel } from '../../../../shared/government/index.js';
+import { PREMIER_POST, describeRetirementOutlook, isGovernmentPost, isMemberGovernment, resolvePostLabel } from '../../../../shared/government/index.js';
 import {
   loadConfederationPeerWorkStateIds,
   loadGovernmentWorkStateIds
@@ -31,6 +31,7 @@ async function loadGovernmentContext(simulationIdValue, stateIdValue) {
 }
 
 // Imenovanje (REQ-SW-308, REQ-SW-725): lokalni inzenjer ili rezerva iste konfederacije; napusta fabriku.
+// Konfederacija smije uzeti i inzenjera iz vlade clanice; mjesto u clanici tada ostaje prazno (REQ-SW-1390).
 // Samo premijer se zamjenjuje neposredno; popunjen resor ide kroz rekonstrukciju (REQ-SW-777). Premjestaj work_state pri imenovanju iz clanice.
 async function appointGovernmentMember(simulationIdValue, stateIdValue, payload) {
   const post = parsePost(payload?.post);
@@ -59,10 +60,11 @@ async function appointGovernmentMember(simulationIdValue, stateIdValue, payload)
       throw conflictError('Popunjen resor se mijenja kroz rekonstrukciju vlade.', 'cabinet_reshuffle_required');
     }
     const assigned = (await listSimulationGovernmentPosts(simulation.id)).find((entry) => entry.engineer.id === engineer.id);
-    if (assigned && (post !== PREMIER_POST || assigned.stateId !== state.id)) {
+    const fromMember = Boolean(assigned) && isMemberGovernment(state.id, assigned.stateId, localWorkIds);
+    if (assigned && !fromMember && (post !== PREMIER_POST || assigned.stateId !== state.id)) {
       throw conflictError('Inženjer već ima funkciju u vladi.', 'engineer_in_government');
     }
-    if (assigned) await claimMinisterPromotion({ simulationId: simulation.id, state, turnNumber });
+    if (assigned && !fromMember) await claimMinisterPromotion({ simulationId: simulation.id, state, turnNumber });
     await appointEngineerToPost({ simulationId: simulation.id, state, post, engineer, posts, turnNumber });
   }));
   // Imenovani nosi poteze do penzije; upozorenje kad je ostalo <= 3 poteza (REQ-SW-1182).

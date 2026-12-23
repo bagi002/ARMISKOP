@@ -1,4 +1,4 @@
-import { resolveCabinetCandidatePool } from '../../../../shared/government/index.js';
+import { isMemberGovernment, resolveCabinetCandidatePool } from '../../../../shared/government/index.js';
 import {
   loadConfederationPeerWorkStateIds,
   loadGovernmentWorkStateIds
@@ -24,6 +24,10 @@ async function loadCabinetCandidatePool(simulationId, stateId, { busyIds = new S
     listSimulationGovernmentPosts(simulationId)
   ]);
   const governmentIds = new Set(governmentPosts.map((entry) => entry.engineer.id));
+  // Ministri clanica koje konfederacija smije preuzeti; AI premijer bira samo slobodne (REQ-SW-1390).
+  const memberMinisterIds = new Set(governmentPosts
+    .filter((entry) => isMemberGovernment(stateId, entry.stateId, localWorkIds))
+    .map((entry) => entry.engineer.id));
   const resolved = resolveCabinetCandidatePool({
     engineers,
     localWorkIds,
@@ -38,6 +42,7 @@ async function loadCabinetCandidatePool(simulationId, stateId, { busyIds = new S
     fallbackCandidates: resolved.fallbackCandidates.map(withDisplayName),
     source: resolved.source,
     governmentIds,
+    memberMinisterIds,
     localWorkIds,
     peerWorkIds,
     diplomatIds

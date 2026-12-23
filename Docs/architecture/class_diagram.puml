@@ -15616,4 +15616,15 @@ CompaniesDesk1389 *-- CompanyDossier1389
 CompanyDossier1389 *-- CompanyOverviewDesk1389
 CompaniesDesk1389 ..> CompaniesDeskUi1389
 CompaniesDesk1389 ..> UseCompaniesData1389 : industrija i dosije
+class CabinetCandidatePolicy1390 <<module>> {
+  +isMemberGovernment(stateId, governmentStateId, localWorkIds) : boolean
+}
+class CabinetCandidateService1390 <<service>> {
+  +loadCabinetCandidatePool(simulationId, stateId) : { ..., memberMinisterIds }
+}
+class GovernmentActionService1390 <<service>>
+class GovernmentReshuffleService1390 <<service>>
+CabinetCandidateService1390 ..> CabinetCandidatePolicy1390
+GovernmentActionService1390 ..> CabinetCandidatePolicy1390
+GovernmentReshuffleService1390 ..> CabinetCandidateService1390 : ministri članica su dostupni
 @enduml

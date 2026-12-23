@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { React, click, findButton, loadFrontendModule, mount } from './frontendDomHarness.js';
+import { PERKS, listBonusTexts } from '../../shared/government/index.js';
 import { buildCabinetRows } from '../../frontend/src/utils/governmentDeskUi.js';
 
 const load = (name) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${name}`, import.meta.url)));
@@ -35,10 +36,10 @@ const initial = { state, posts, candidates, rawPosts: [], pendingDecisions, canH
     { id: 13, post: 'industry', kind: 'other', summary: 'Odluka prethodnog poteza', resolvedTurn: 9, status: 'confirmed' }
   ] };
 
-async function openCabinet(t, player = 1) {
+async function openCabinet(t, player = 1, changes = {}) {
   const original = globalThis.fetch;
   const simulation = { id: 5, name: 'Partija', states: [state], players: [{ id: 1, name: 'Prvi' }, { id: 2, name: 'Drugi' }], mode: 'multiplayer' };
-  let record = initial;
+  let record = { ...initial, ...changes };
   let reject = true;
   const writes = [];
   localStorage.setItem('armiskop.multiplayer.seat.5', String(player));
@@ -136,4 +137,11 @@ test('Vlada samo za čitanje zadržava izvještaje i ne nudi izmjene kabineta', 
   assert.ok(!findButton(container, 'Rekonstrukcija'));
   await click(button(container, 'Izvještaj'));
   assert.match(container.textContent, /Potvrđeno ulaganje/);
+});
+
+test('vlada čiji ministri daju bonuse ispisuje njihov tekst (#976)', async (t) => {
+  const { view } = await openCabinet(t, 1, { bonusTexts: listBonusTexts({ [PERKS[0].effects[0].bonus]: 0.1 }) });
+  const notes = view.container.querySelector('.ks-cabinet-notes');
+  assert.match(notes.textContent, /Doprinosi kabineta/);
+  assert.equal(notes.querySelector('li').textContent, listBonusTexts({ [PERKS[0].effects[0].bonus]: 0.1 })[0].text);
 });
