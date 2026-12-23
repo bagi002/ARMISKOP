@@ -19,7 +19,7 @@ const CATALOG = [
 ];
 
 const rowNames = (container) => container.querySelectorAll('.mm-library-name').map((el) => el.textContent);
-const selectedName = (container) => container.querySelector('.mm-library-item.is-selected .mm-library-name')?.textContent ?? null;
+const selectedName = (container) => container.querySelector('.mm-library-item.is-selected')?.querySelector('.mm-library-name')?.textContent ?? null;
 
 test('groupScenariosByStatus i buildScenarioItems slažu spremne, blokirane pa Uskoro', () => {
   const groups = groupScenariosByStatus(CATALOG);
