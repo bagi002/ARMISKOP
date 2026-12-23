@@ -1,22 +1,25 @@
 import { useEffect, useState } from 'react';
 import { useMultiplayer } from '../../../context/MultiplayerContext';
 import useArmyBudgets from '../../../hooks/useArmyBudgets';
+import useShareBalance from '../../../hooks/useShareBalance';
 import { equalSharesDraft, parseSharesDraft, sharesDraftFromView } from '../../../utils/armyBudgetUi';
 import { UNASSIGNED_KEY, buildArmyBudgetRows, formatShareDelta, summarizeArmyBudgets } from '../../../utils/defenseArmyBudgetsUi';
 import { formatSettlementAmount } from '../../../utils/stateSettlementDeskUi';
+import { ShareSlider } from '../../komanda';
 import { DataTable, EmptyState, ErrorState, GameButton, GameModal, LoadingState } from '../../ui';
 import ArmyBudgetTransferForm from '../../state/armyBudget/ArmyBudgetTransferForm';
 import DefenseArmyBudgetDetail from './DefenseArmyBudgetDetail';
 
-function ArmyBudgetTable({ rows, draft, canEdit, saving, selected, onSelect, onChange }) {
+function ArmyBudgetTable({ rows, draft, balance, canEdit, saving, selected, onSelect }) {
   const columns = [
     { key: 'label', label: 'Vojska', render: (row) => (
       <button type="button" className="ks-finance-row-button" aria-pressed={row.key === selected} onClick={() => onSelect(row.key)}>{row.label}</button>
     ) },
     { key: 'share', label: 'Važi sada', render: ({ share }) => `${share}%`, numeric: true },
     { key: 'value', label: 'Nacrt', render: (row) => row.army && canEdit ? (
-      <input type="number" min="0" max="100" step="1" aria-label={`Nacrt za ${row.label}`} value={draft[row.army.armyId] ?? ''}
-        disabled={saving} onFocus={() => onSelect(row.key)} onChange={(event) => onChange(row.army.armyId, event.target.value)} />
+      <ShareSlider label={row.label} value={draft[row.key] ?? '0'} limits={balance.limitsOf(row.key)} isLocked={balance.isLocked(row.key)}
+        isDisabled={saving} onMove={(value) => balance.move(row.key, value)} onToggleLock={() => balance.toggleLock(row.key)}
+        onFocus={() => onSelect(row.key)} />
     ) : `${row.value}%`, numeric: true },
     { key: 'delta', label: 'Razlika', render: ({ delta }) => formatShareDelta(delta), numeric: true },
     { key: 'balance', label: 'Stanje', render: ({ balance }) => <span className={balance < 0 ? 'ks-tone-bad' : undefined}>{formatSettlementAmount(balance)}</span>, numeric: true },
@@ -38,6 +41,9 @@ function DefenseArmyBudgets({ simulationId, stateId }) {
   const [notice, setNotice] = useState(null);
   const [saving, setSaving] = useState(false);
   const [transferDialog, setTransferDialog] = useState(null);
+  // Vojske smiju dobiti manje od 100%: prvo se troši neraspoređeni dio, pa tek onda procenti drugih vojski (REQ-SW-1419).
+  const balance = useShareBalance({ values: draft, onChange: setDraft, noun: 'vojske', hasPool: true,
+    labels: Object.fromEntries((view?.armies ?? []).map((army) => [String(army.armyId), army.name])) });
 
   useEffect(() => { setDraft(sharesDraftFromView(view)); }, [view]);
 
@@ -53,7 +59,10 @@ function DefenseArmyBudgets({ simulationId, stateId }) {
   const summary = summarizeArmyBudgets(view, draft);
   const row = rows.find(({ key }) => key === selected) ?? rows[0];
   const hasArmies = view.armies.length > 0;
-  const changeShare = (armyId, value) => setDraft((current) => ({ ...current, [armyId]: value }));
+  const replaceDraft = (next) => {
+    balance.clearLimit();
+    setDraft(next);
+  };
   const save = async () => {
     setSaving(true);
     try {
@@ -83,15 +92,15 @@ function DefenseArmyBudgets({ simulationId, stateId }) {
           {canEdit ? null : <p className="ks-finance-notice">Samo pregled. Procente i prenose mijenja vlasnik države.</p>}
           <p className={`ks-finance-notice ks-tone-${summary.finding.tone}`} role="status">{summary.finding.text}</p>
           {hasArmies ? (
-            <ArmyBudgetTable rows={rows} draft={draft} canEdit={canEdit} saving={saving} selected={row?.key} onSelect={setSelected} onChange={changeShare} />
+            <ArmyBudgetTable rows={rows} draft={draft} balance={balance} canEdit={canEdit} saving={saving} selected={row?.key} onSelect={setSelected} />
           ) : <EmptyState title="Nema vojski" message="Neraspoređenom kasom upravlja ministarstvo odbrane." />}
-          {canEdit && hasArmies ? <p className={`ks-finance-notice ks-tone-${summary.status.tone}`} role="status">{summary.status.text}</p> : null}
+          {canEdit && hasArmies ? <p className={`ks-finance-notice ks-tone-${summary.status.tone}`} role="status">{balance.limit || summary.status.text}</p> : null}
           {notice ? <p role="status" className={`ks-finance-notice ks-tone-${notice.tone}`}>{notice.text}</p> : null}
         </div>
         {canEdit && hasArmies ? (
           <div className="ks-finance-actions ks-budget-footer">
-            <GameButton size="small" onClick={() => setDraft(equalSharesDraft(view))} disabled={saving}>Jednako svima</GameButton>
-            <GameButton size="small" onClick={() => setDraft(sharesDraftFromView(view))} disabled={saving || !summary.dirty}>Poništi nacrt</GameButton>
+            <GameButton size="small" onClick={() => replaceDraft(equalSharesDraft(view))} disabled={saving}>Jednako svima</GameButton>
+            <GameButton size="small" onClick={() => replaceDraft(sharesDraftFromView(view))} disabled={saving || !summary.dirty}>Poništi nacrt</GameButton>
             <GameButton size="small" variant="primary" onClick={save} busy={saving} disabled={!summary.dirty || !summary.valid}>Sačuvaj procente</GameButton>
           </div>
         ) : null}

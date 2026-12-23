@@ -119,8 +119,9 @@ test('nacrt preživi prelazak u Obaveze i odbijeno čuvanje, a izlazak se potvr�
   const page = await workflow(t);
   const { container } = page;
   const input = (label) => container.querySelector(`input[aria-label="Nacrt za ${label}"]`);
-  await setNumber(input('Vojska'), '40');
+  // Ostale kase se same poravnaju (REQ-SW-1419), pa posljednja upisana ostaje tačno kako je zadata.
   await setNumber(input('Industrija'), '15');
+  await setNumber(input('Vojska'), '40');
   assert.match(container.textContent, /spreman je za čuvanje/);
   await click(button(container, 'Obaveze'));
   assert.equal(input('Vojska'), null);

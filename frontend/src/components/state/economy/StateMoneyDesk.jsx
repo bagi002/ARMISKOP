@@ -1,6 +1,5 @@
 import { useEffect, useId, useState } from 'react';
 import { formatTransferAmount } from '../../../utils/stateBudgetDeskUi';
-import { fillRemainder } from '../../../utils/stateBudgetPotsUi';
 import { buildSettlementEntries, formatSettlementAmount, resolveSettlementEntry } from '../../../utils/stateSettlementDeskUi';
 import { GameButton, GameModal } from '../../ui';
 import ConfederationBudgetRecommendationCard from '../ConfederationBudgetRecommendationCard';
@@ -43,9 +42,7 @@ function SettlementEntries({ title, entries, available, selected, onSelect, deta
 function BudgetFooter({ draft }) {
   return (
     <div className="ks-finance-actions ks-budget-footer">
-      <GameButton size="small" onClick={() => draft.change(fillRemainder(draft.values))}
-        disabled={draft.saving || draft.preview.total === 100}>Dopuni do 100%</GameButton>
-      <GameButton size="small" onClick={() => draft.change(null)} disabled={draft.saving || !draft.dirty}>Poništi nacrt</GameButton>
+      <GameButton size="small" onClick={draft.reset} disabled={draft.saving || !draft.dirty}>Poništi nacrt</GameButton>
       <GameButton size="small" variant="primary" onClick={draft.save} busy={draft.saving}
         disabled={!draft.preview.valid || !draft.dirty}>Sačuvaj raspodjelu</GameButton>
     </div>
@@ -98,7 +95,7 @@ function StateMoneyDesk({ record, settlement, draft, views, simulationId, stateI
               <StateMoneyTable draft={draft} canEdit={canEdit} selected={potShown ? pot.key : null} onSelect={selectPot} />
               {canEdit ? (
                 <p className="ks-finance-notice" role="status">
-                  {draft.preview.message || (draft.dirty ? 'Nacrt ima ukupno 100% i spreman je za čuvanje.' : 'Važeća raspodjela · 100%')}
+                  {draft.balance.limit || draft.preview.message || (draft.dirty ? 'Nacrt ima ukupno 100% i spreman je za čuvanje.' : 'Važeća raspodjela · 100%. Pomjeri klizač, a ostale kase se same poravnaju.')}
                 </p>
               ) : <p className="ks-finance-notice">Samo pregled. Raspodjelu i prenose može mijenjati vlasnik {isConfederation ? 'konfederacije' : 'države'}.</p>}
               {draft.notice ? <p role="status" className={`ks-finance-notice ks-tone-${draft.notice.tone}`}>{draft.notice.text}</p> : null}

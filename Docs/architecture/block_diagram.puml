@@ -4670,4 +4670,13 @@ note right of Motion1003 : prozor je već zatvoren;\nna 120 ms ostaje samo njego
 ' REQ-SW-1416: indeksi za kasnu partiju (#923)
 component "Indeksi SQLite za kasnu partiju\n(kompanije, nabavka, ulaganja)" as LateTurnIdx923
 LateTurnIdx923 --> DB : 11 indeksa (bez punog SCAN-a)
+
+' REQ-SW-1419: raspodjela do 100% (#1012)
+component "Raspodjela do 100%\n(shareBalanceUi, useShareBalance, ShareSlider)" as ShareBalance1012
+component "Novac po kasama\n(StateMoneyTable)" as MoneyShares1012
+component "Budžeti vojski\n(DefenseArmyBudgets)" as ArmyShares1012
+component "Nacionalnosti u editoru mapa\n(MapEditorShareEditor)" as NationShares1012
+MoneyShares1012 --> ShareBalance1012
+ArmyShares1012 --> ShareBalance1012 : prvo neraspoređeni dio
+NationShares1012 --> ShareBalance1012
 @enduml

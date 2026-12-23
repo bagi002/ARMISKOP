@@ -1,4 +1,5 @@
 import { formatSettlementAmount } from '../../../utils/stateSettlementDeskUi';
+import { ShareSlider } from '../../komanda';
 import { DataTable } from '../../ui';
 
 const percent = (value, signed = false) => value == null ? '—' : `${signed && value > 0 ? '+' : ''}${value}%`;
@@ -29,8 +30,9 @@ function StateMoneyTable({ draft, canEdit, selected, onSelect }) {
     { key: 'after', label: 'Poslije obračuna', render: (row) => <DraftAmount current={row.currentAfter} preview={canEdit ? row.previewAfter : row.currentAfter} />, numeric: true },
     { key: 'share', label: 'Važi sada', className: 'is-allocation', render: ({ share }) => percent(share), numeric: true },
     { key: 'value', label: 'Nacrt', render: (row) => (
-      <input type="number" min="0" max="100" step="1" aria-label={`Nacrt za ${row.label}`} value={draft.values[row.key]}
-        disabled={draft.saving} onFocus={() => onSelect(row.key)} onChange={(event) => draft.change({ ...draft.values, [row.key]: event.target.value })} />
+      <ShareSlider label={row.label} pot={row.key} value={draft.values[row.key]} limits={draft.balance.limitsOf(row.key)} isLocked={draft.balance.isLocked(row.key)}
+        isDisabled={draft.saving} onMove={(value) => draft.balance.move(row.key, value)} onToggleLock={() => draft.balance.toggleLock(row.key)}
+        onFocus={() => onSelect(row.key)} />
     ), numeric: true },
     { key: 'delta', label: 'Razlika', render: ({ value, share }) => percent(value === null ? null : value - share, true), numeric: true },
     { key: 'minimum', label: 'Minimum', render: ({ minimumShare }) => percent(minimumShare), numeric: true }

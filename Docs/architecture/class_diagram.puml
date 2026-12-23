@@ -16015,4 +16015,25 @@ class LateTurnIndexes1416 <<schema>> {
   +companySchema (1 indeks)
   +chronicleSchema (1 indeks)
 }
+
+' REQ-SW-1419: raspodjela koja se sama poravna do 100% (#1012)
+class shareBalanceUi1012 <<util>> {
+  +balanceShares({base, key, target, minimums, locked, step, hasPool})
+  +shareLimits(options), describeShareLimit(...)
+}
+class useShareBalance1012 <<hook>> {
+  +move(key, value), toggleLock(key), isLocked(key)
+  +limitsOf(key), limit
+}
+class ShareSlider1012 <<React>> {
+  +klizač, broj, brava
+}
+class useBudgetDeskDraft1012 <<hook>>
+class DefenseArmyBudgets1012 <<React>>
+class MapEditorShareEditor1012 <<React>>
+useShareBalance1012 ..> shareBalanceUi1012
+useBudgetDeskDraft1012 --> useShareBalance1012 : kase, sa minimumima
+DefenseArmyBudgets1012 --> useShareBalance1012 : vojske, sa neraspoređenim dijelom
+DefenseArmyBudgets1012 *-- ShareSlider1012
+MapEditorShareEditor1012 ..> shareBalanceUi1012 : koraci od 0,01%
 @enduml
