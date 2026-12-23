@@ -1,120 +1,133 @@
-/* Pregled vojske na Komandnom stolu (REQ-SW-1336): stranica bez skrola, pomjeraju se kolone i lista jedinica. */
-.ks-army-brief { display: flex; flex-direction: column; gap: 10px; height: 100%; min-width: 0; min-height: 0; }
-.ks-army-brief-grid {
+/* Pregled vojske na Komandnom stolu (REQ-SW-1336, REQ-SW-1418): tri pitanja, tri ploče. Stranica nema skrol; duža ploča se pomjera u sebi. */
+.ks-army-brief {
   display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1.62fr) minmax(0, 1fr);
-  flex: 1;
-  min-height: 0;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: start;
   gap: 12px;
+  height: 100%;
+  min-height: 0;
 }
-.ks-army-brief-column {
+.ks-army-part {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
   min-width: 0;
-  min-height: 0;
+  max-height: 100%;
+  padding: 16px 18px 18px;
   overflow: auto;
+  border: 1px solid var(--ks-ivica);
+  border-radius: var(--ks-oblina);
+  background: linear-gradient(165deg, var(--ks-plocha-vrh), var(--ks-plocha) 72%);
+  box-shadow: var(--ks-dubina-plocha);
   scrollbar-width: thin;
-  scrollbar-color: var(--ks-ivica) transparent;
 }
-.ks-army-brief-column > * { flex: none; }
+.ks-army-part > * { flex: none; margin: 0; }
+.ks-army-part > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; }
+.ks-army-part h2 { margin: 0; font: 700 31px/1.1 var(--ks-naslovi); }
+.ks-army-part > header p { margin: 0; color: var(--ks-tih); font-size: 17px; }
+.ks-army-part > header p.is-short { color: var(--ks-los); font-weight: 600; }
+.ks-army-part .is-warn { color: var(--ks-paznja); }
+.ks-army-part > header .variant-ghost { margin-inline-end: -10px; }
+.ks-army-part > footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--ks-linija); }
+.ks-army-part > footer p { margin: 0; }
 
-/* Pokazatelji su jedna udubljena traka instrumenata, ne pet kartica. */
-.ks-army-brief .army-vitals {
+/* Najveći brojevi ploče: jedinice i ljudi, odnosno poeni. */
+.ks-army-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 34px; }
+.ks-army-sum > div { display: flex; align-items: baseline; gap: 8px; }
+.ks-army-sum dd { margin: 0; font: 700 54px/1 var(--ks-naslovi); font-variant-numeric: tabular-nums; }
+.ks-army-sum dt { color: var(--ks-tih); font-size: 17px; }
+.ks-army-sum .is-minor dd { font-size: 25px; }
+
+.ks-army-part .ui-segment-bar svg { height: 10px; }
+.ks-army-part .ui-segment-value.is-active { fill: var(--ks-dobar); }
+.ks-army-part .ui-segment-value.is-reserve { fill: var(--ks-fokus); }
+.ks-army-part .ui-segment-value.is-ordered { fill: var(--ks-paznja); }
+.ks-army-standing > dl { display: flex; justify-content: space-between; gap: 14px; margin: 7px 0 0; }
+.ks-army-standing dt { color: var(--ks-tih); font-size: 16px; }
+.ks-army-standing dt::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-inline-end: 7px; border-radius: 2px; background: var(--ks-dobar); }
+.ks-army-standing .is-reserve dt::before { background: var(--ks-fokus); }
+.ks-army-standing dt small { margin-inline-start: 7px; font-size: 14px; }
+.ks-army-standing dd { margin: 0; font: 700 23px/1.2 var(--ks-naslovi); font-variant-numeric: tabular-nums; }
+.ks-army-standing .is-reserve { text-align: end; }
+
+.ks-army-part table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ks-army-part thead th { padding: 0 8px 5px; background: none; color: var(--ks-tih); font-size: 15px; font-weight: 400; letter-spacing: 0; text-align: end; text-transform: none; vertical-align: bottom; }
+.ks-army-part thead th:first-child { padding-inline-start: 0; text-align: start; }
+.ks-army-part tbody tr { border-top: 1px solid var(--ks-linija); }
+.ks-army-part tbody :is(th, td) { padding: 0 8px; font-size: 17px; text-align: end; }
+.ks-army-part tbody th { padding-inline-start: 0; font-weight: 600; text-align: start; }
+.ks-army-part :is(thead th, tbody td):last-child { padding-inline-end: 0; }
+.ks-army-types tbody :is(th, td) { height: 49px; }
+.ks-army-types .unit-symbol { margin-inline-end: 11px; vertical-align: middle; }
+.ks-army-types td strong { font: 700 27px/1 var(--ks-naslovi); }
+
+.ks-army-shortage tbody :is(th, td) { height: 73px; }
+.ks-army-shortage th small { display: block; color: var(--ks-tih); font-size: 15px; font-weight: 400; }
+.ks-army-shortage .is-bar { width: 24%; }
+.ks-army-shortage .is-real strong { color: var(--ks-los); font: 700 30px/1 var(--ks-naslovi); }
+.ks-army-shortage .is-action { width: 1%; white-space: nowrap; }
+.ks-army-shortage .is-covered { color: var(--ks-dobar); }
+.ks-army-link { padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.ks-army-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ks-army-link b { margin-inline-start: 7px; font-variant-numeric: tabular-nums; }
+.ks-army-line { color: var(--ks-tekst); font-size: 16px; }
+.ks-army-line .ks-army-link { margin-inline-start: 12px; }
+.ks-army-line > span, .ks-army-line.is-note { color: var(--ks-tih); }
+
+/* Trošak je dugme: klik otvara od čega se sastoji i spremnost. */
+.ks-army-cost {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  flex: none;
-  gap: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 10px 12px;
   border: 1px solid var(--ks-linija);
   border-radius: var(--ks-oblina);
   background: var(--ks-udubljeno);
   box-shadow: var(--ks-dubina-udubljeno);
+  color: var(--ks-tekst);
+  font-size: 17px;
+  text-align: start;
+  cursor: pointer;
 }
-.ks-army-brief .army-vital { position: relative; min-width: 0; border-radius: 0; }
-.ks-army-brief .army-vital + .army-vital { border-inline-start: 1px solid var(--ks-linija); }
-.ks-army-brief .army-vital .ui-stat {
-  display: grid;
-  gap: 0;
-  height: 100%;
-  padding: 7px 14px;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.ks-army-brief .army-vital .ui-stat-label { color: var(--ks-tih); font-size: 15px; font-weight: 400; line-height: 1.2; letter-spacing: 0; text-transform: none; }
-.ks-army-brief .army-vital .ui-stat-value { font: 700 28px/1.15 var(--ks-naslovi); }
-.ks-army-brief .army-vital .ui-stat-hint { font-size: 14px; }
-.ks-army-brief button.army-vital:hover { background: color-mix(in srgb, var(--ks-uzdignuto) 45%, transparent); box-shadow: inset 0 -2px var(--ks-akcija); }
+.ks-army-cost:hover { border-color: var(--ks-akcija); }
+.ks-army-cost strong { font: 700 28px/1.1 var(--ks-naslovi); font-variant-numeric: tabular-nums; }
+.ks-army-cost small { grid-column: 1 / -1; color: var(--ks-tih); font-size: 15px; }
+.ks-army-cost-details { display: grid; gap: 14px; }
+.ks-army-cost-details[hidden] { display: none; }
+.ks-army-cost-details .army-card { gap: 7px; padding: 0; border: 0; background: none; box-shadow: none; }
+.ks-army-cost-details .army-card-head { min-height: 0; }
+.ks-army-cost-details .army-card-head h2 { font-size: 22px; }
+.ks-army-cost-details .army-card-note { margin: 0; font-size: 14px; }
+.ks-army-cost-details .army-readiness-list li { gap: 8px; padding: 4px 0; grid-template-columns: auto minmax(0, 1fr) auto 5.4rem; }
+.ks-army-cost-details .army-turn-costs-list li { padding-block: 5px; }
+.ks-army-cost-details li.is-zero { color: var(--ks-tih); opacity: 1; }
+.ks-army-cost-details :is(.army-readiness-name, .army-turn-costs-list li > span) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.ks-army-cost-details small { font-size: 14px; }
 
-.ks-army-brief :is(.army-card, .army-attention, .ks-army-category-ledger, .ks-army-units) {
-  min-width: 0;
-  padding: 10px 12px;
-  background: linear-gradient(165deg, var(--ks-plocha-vrh), var(--ks-plocha) 72%);
-  box-shadow: var(--ks-dubina-plocha);
-}
-.ks-army-brief :is(.army-card-head h2, .army-attention .ui-title) { margin: 0; font: 700 26px/1.1 var(--ks-naslovi); }
-.ks-army-brief .ks-army-calm { margin: 0; color: var(--ks-tih); }
-.ks-army-brief .army-attention-list { max-height: 13rem; }
-.ks-army-brief .army-attention-list li {
-  border: 0;
-  border-inline-start: 3px solid var(--ks-paznja);
-  background: var(--ks-udubljeno);
-}
-.ks-army-brief .army-attention-list .ui-button { flex: none; }
-.ks-army-category-ledger .ui-table-wrap { margin-top: 8px; }
+/* Udjeli i broj tipova po kategoriji u Naoružanju cijele vojske. */
 .ks-army-category-ledger .ui-table th { white-space: normal; }
-
 .ks-army-category-ledger .ui-table tfoot :is(th, td) { padding: 5px 8px; border-top: 1px solid var(--ks-ivica); font-weight: 700; }
 .ks-army-category-ledger .ui-table tfoot td { text-align: right; font-variant-numeric: tabular-nums; }
 .ks-army-missing small { margin-inline-start: 6px; color: var(--ks-tih); }
 .ks-army-none { color: var(--ks-tih); }
-.ks-army-finding.is-short { color: var(--ks-los); font-weight: 600; }
 
-/* Odnos snage KoV i RV i PVO (REQ-SW-1339, #834). */
-.ks-army-branch-bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, 1.15fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 10px 14px;
-  flex: none;
-  padding: 6px 12px;
-  border: 1px solid var(--ks-linija);
-  border-radius: var(--ks-oblina);
-  background: var(--ks-udubljeno);
-  box-shadow: var(--ks-dubina-udubljeno);
-}
-.ks-army-branch-side { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
-.ks-army-branch-side.is-right { justify-content: flex-end; }
-.ks-army-branch-label { display: inline-flex; align-items: center; gap: 6px; color: var(--ks-tih); font-size: 15px; font-weight: 600; }
+/* Odnos snage KoV i RV i PVO (REQ-SW-1339, #834): vid lijevo i desno, traka i odnos ispod. */
+.ks-army-branch-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+.ks-army-branch-side { display: grid; justify-items: start; align-content: start; gap: 1px; min-width: 0; }
+.ks-army-branch-side.is-right { justify-items: end; text-align: end; }
+.ks-army-branch-label { display: inline-flex; align-items: center; gap: 7px; color: var(--ks-tih); font-size: 16px; }
 .ks-army-branch-label i { width: 9px; height: 9px; border-radius: 2px; background: var(--ks-dobar); }
 .ks-army-branch-label i.is-air { background: var(--ks-fokus); }
-.ks-army-branch-side strong { font: 700 21px/1.1 var(--ks-naslovi); color: var(--ks-tekst); }
-.ks-army-branch-side small { color: var(--ks-tih); font-size: 14px; }
-.ks-army-branch-next { font-style: normal; font-size: 14px; color: var(--ks-paznja); }
-.ks-army-branch-center { display: grid; gap: 3px; min-width: 0; }
-.ks-army-branch-meter { display: flex; height: 8px; overflow: hidden; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-plocha); }
+.ks-army-branch-side strong { font: 700 25px/1.1 var(--ks-naslovi); font-variant-numeric: tabular-nums; }
+.ks-army-branch-side small { margin-inline-start: 7px; color: var(--ks-tih); font: 400 15px/1 var(--ui-font-body); }
+.ks-army-branch-next { color: var(--ks-paznja); font-size: 14px; font-style: normal; }
+.ks-army-branch-center { display: grid; grid-column: 1 / -1; gap: 6px; min-width: 0; }
+.ks-army-branch-meter { display: flex; height: 10px; overflow: hidden; border-radius: var(--ks-oblina); background: var(--ks-udubljeno); }
 .ks-army-branch-meter .is-ground { background: var(--ks-dobar); }
 .ks-army-branch-meter .is-air { background: var(--ks-fokus); }
 .ks-army-branch-meter .is-empty { width: 100%; background: var(--ks-linija); }
-.ks-army-branch-ratio { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 8px; font-size: 14px; color: var(--ks-tih); }
-.ks-army-branch-ratio strong { font: 700 18px/1.05 var(--ks-naslovi); color: var(--ks-tekst); }
+.ks-army-branch-ratio { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; color: var(--ks-tih); font-size: 16px; }
+.ks-army-branch-ratio strong { color: var(--ks-tekst); font: 700 20px/1.05 var(--ks-naslovi); }
 .ks-army-branch-ratio small b { color: var(--ks-paznja); }
-
-/* Pregled: jedinice, spremnost i troškovi (REQ-SW-1336). */
-.ks-army-brief .army-card-head { min-height: 0; }
-.ks-army-brief .ks-army-units { display: flex; flex: 1 1 11rem; flex-direction: column; gap: 6px; min-height: 11rem; }
-.ks-army-units .ui-table-wrap.is-sticky { flex: 1; min-height: 0; max-height: none; }
-.ks-army-units .ui-table tbody :is(td, th) { height: 32px; padding-block: 3px; }
-.ks-army-unit-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; }
-.ks-army-unit-name small { color: var(--ks-tih); font-size: 15px; font-weight: 400; }
-.ks-army-unit-fill { width: 9rem; }
-.ks-army-units .army-fill-bar { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; gap: 6px; }
-.ks-army-brief .army-card { gap: 7px; }
-.ks-army-brief .army-card-note { margin: 0; font-size: 14px; }
-.ks-army-brief .army-readiness-list li { gap: 8px; padding: 3px 0; grid-template-columns: auto minmax(0, 1fr) auto 5.4rem; }
-.ks-army-brief :is(.army-readiness-list, .army-turn-costs-list) li.is-zero { color: var(--ks-tih); opacity: 1; }
-.ks-army-brief :is(.army-readiness-name, .army-turn-costs-list li > span) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-.ks-army-brief .army-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; }
-.ks-army-brief .army-facts > div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border: 0; }
-.ks-army-brief :is(.army-readiness-name, .army-turn-costs-list) small { font-size: 14px; }
-.ks-army-brief .army-turn-costs-list li { padding-block: 3px; }

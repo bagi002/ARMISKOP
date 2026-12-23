@@ -34,7 +34,7 @@ function resolveFacts(node, childCount) {
 
 // Sazeto zaglavlje izabranog cvora: putanja, naslov sa akcijama, cinjenice u jednoj liniji, traka
 // formacije i plocice kategorija (REQ-SW-483).
-function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCategory = null, onSelectCategory, extraAction = null, desk, missingNode, openFormation, incomingByNode }) {
+function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCategory = null, onSelectCategory, extraAction = null, desk, missingNode, openFormation, incomingByNode, ledger = null }) {
   const { breadcrumb, childGroups, index, selectNode, selectedNode } = commandCenter;
   const formation = useMemo(() => buildNodeFormation(index, selectedNode), [index, selectedNode]);
   const formationBadge = resolveFormationBadge(selectedNode);
@@ -98,6 +98,12 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
             <details key={selectedNode.id} className="ks-army-inventory-formation" open={openFormation}>
               <summary>Formacija, popuna i ljudstvo</summary>
               {formationStrip}
+            </details>
+          ) : null}
+          {ledger ? (
+            <details className="ks-army-inventory-formation">
+              <summary>Poeni, udjeli i broj tipova po kategoriji</summary>
+              {ledger}
             </details>
           ) : null}
           <ArmyInventoryFilters node={selectedNode} groups={index.groups} incomingByNode={incomingByNode} formation={formation} activeCategory={activeCategory} onSelectCategory={onSelectCategory} />

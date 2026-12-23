@@ -19364,8 +19364,8 @@
   description: >
     Issue #826. Dopuna REQ-SW-465 i REQ-SW-477. Uz zbirni broj svake kategorije stoji koliko fali po
     formaciji, koliko je naručeno a još nije stiglo i koliko stvarno fali. Stvarni manjak je manjak
-    umanjen za komade u Rezervi i za naručeno, najmanje 0; tada piše "pokriveno". Prikaz važi za tabelu
-    kategorija na Pregledu (sa zbirom za cijelu vojsku i popunom iz Rezerve), za kategorije izabranog
+    umanjen za komade u Rezervi i za naručeno, najmanje 0; tada piše "pokriveno". Prikaz važi za ploču
+    "Šta mi fali" na Pregledu (REQ-SW-1418), za tabelu kategorija cijele vojske u Naoružanju, za kategorije izabranog
     čvora u Naoružanju i Rasporedu i za manjak po tipu ispod čvora. Narudžbe stižu u Rezervu, pa se kod
     grupe i jedinice sa manjkom računaju narudžbe cijele vojske; popunjena jedinica ih ne prikazuje.
 
@@ -19374,11 +19374,10 @@
   status: In Review
   refines: REQ-002
   description: >
-    Issue #825. Dopuna REQ-SW-1302. Zaglavlje vojske staje u dva reda, a pokazatelji se otvaraju uz putanju.
-    Pregled ne pomjera stranicu: pokazatelji su jedna traka, lijevo su tabela "Naoružanje i manjak"
-    (REQ-SW-1335) i tabela svih jedinica sa popunom, manjkom, komadima i poenima, a desno potrebna pažnja,
-    spremnost, troškovi i nabavke. Tabele se sortiraju klikom na zaglavlje, a red otvara naoružanje
-    kategorije ili jedinice. Kada prostor nije dovoljan, pomjeraju se lista jedinica i pojedina kolona.
+    Issue-i #825 i #1018. Dopuna REQ-SW-1302. Zaglavlje vojske staje u dva reda, a pokazatelji se otvaraju uz putanju.
+    Pregled ne pomjera stranicu i odgovara na tri pitanja po REQ-SW-1418; duža ploča se pomjera u sebi. Tabela svih
+    jedinica sa popunom, manjkom, komadima i poenima je u Rasporedu (Spisak), gdje klik na zaglavlje kolone reda
+    jedinice. Naziv kategorije otvara njeno naoružanje.
     Izabrana jedinica u Rasporedu stoji na ploči i ne ponavlja putanju. Svi podaci i radnje ranijeg
     Pregleda ostaju dostupni.
 
@@ -19409,11 +19408,11 @@
   status: In Review
   refines: REQ-002
   description: >
-    Issue #834. Dopuna REQ-SW-1335 i REQ-SW-1336. Na početnoj strani dosijea vojske (Pregled):
-    - Tabela „Naoružanje i manjak“ zadržava postojeću kolonu `Udio` (procenat trenutnih poena) i
-      dodatno prikazuje kolonu `Udio (sa nar.)` — procenat po kategoriji računat sa borbenim poenima
+    Issue-i #834 i #1018. Dopuna REQ-SW-1335 i REQ-SW-1336.
+    - Tabela kategorija cijele vojske u Naoružanju („Poeni, udjeli i broj tipova po kategoriji“) ima kolonu `Udio`
+      (procenat trenutnih poena) i dodatno prikazuje kolonu `Udio (sa nar.)` — procenat po kategoriji računat sa borbenim poenima
       otvorenih (nepredatih) ugovora vojske.
-    - Ispod trake pokazatelja stoji pregled snage vidova: **KoV** (kopnene kategorije) i **RV i PVO**
+    - Na Pregledu, na ploči „Koliko vrijedi i košta“, stoji pregled snage vidova: **KoV** (kopnene kategorije) i **RV i PVO**
       (`pvo`, `helicopters`, `aircraft`) sa tačnim borbenim poenima, udjelima, vizuelnom trakom i
       odnosom `KoV : RV i PVO` (uz vrijednosti sa naručenim kada postoje otvorene narudžbe).
     - Server uz svaki ugovor isporučuje `unitPoints` izračunat iz karakteristika proizvoda po
@@ -19892,12 +19891,12 @@
     jednoj ne mijenja nijednu, a prazan spisak i ista opcija dva puta se odbijaju. Prava su ista kao za jednu opciju.
 
 - id: REQ-SW-1374
-  name: Stvarni manjak kao odluka u Potrebnoj pažnji
+  name: Stvarni manjak kao odluka na Pregledu vojske
   status: In Review
   refines: REQ-013
   description: >
-    Issue-i #930 i #951. Dopuna REQ-SW-1302. Potrebna pažnja na Pregledu navodi i svaku kategoriju u kojoj manjak ne
-    pokrivaju ni Rezerva ni naručeno, najveći prvi, sa brojem jedinica i već pokrivenim dijelom. Dugme „Naruči N …“
+    Issue-i #930, #951 i #1018. Dopuna REQ-SW-1302. Pregled na ploči „Šta mi fali“ (REQ-SW-1418) navodi svaku kategoriju u kojoj
+    nešto fali, najveći stvarni manjak prvi, sa brojem jedinica i već pokrivenim dijelom. Dugme „Naruči N“
     otvara Nabavku sa izabranom vojskom i kategorijom; samo prva stavka je glavna radnja ploče. Popuna vojske kojoj
     nešto fali ne prikazuje se kao 100%.
 
@@ -20463,3 +20462,25 @@
     mapu, raspuštanje i brisanje. Kretanje i popuna ostaju u ploči izbora. Nijedan podatak ni radnja nije izgubljen.
     Izbor jedinica, pretraga, filter i vid vojske ostaju isti pri prelasku između Stabla, Karte i Spiska. Običan klik na
     jedinicu vodi na njen izbor, a Ctrl dopunjava izbor i ostavlja otvoren započeti posao.
+
+- id: REQ-SW-1418
+  name: Pregled vojske u tri pitanja
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1018. Dopuna REQ-SW-1302, REQ-SW-1336, REQ-SW-1339 i REQ-SW-1374. Pregled ima tri ploče i ništa van njih.
+    „Koga imam“ pokazuje broj jedinica i ljudi, koliko je ljudi u aktivnom, a koliko u rezervnom sastavu (zajedno su uvijek
+    ukupno ljudstvo) i broj jedinica i ljudi po vrsti: pješadijske, motorizovane, mehanizovane, oklopne, artiljerijske, PVO,
+    avijacija, helikopterske i specijalne. Vrste kojih nema stoje u jednom redu.
+    „Šta mi fali“ za svaku kategoriju sa manjkom pokazuje samo „Ima“ (cijela vojska sa Rezervom), „Treba“ (po formaciji) i
+    „Stvarno fali“, uz traku popunjenosti i jedno dugme. Dok Rezerva ima komade koje odmah može dati, dugme je „Popuni iz
+    Rezerve“ i popunjava samo tu kategoriju; oprema u prevozu i jedinice koje mijenjaju sastav se ne računaju. Poslije toga je
+    „Naruči N“, a kada je sve naručeno, dugmeta nema. „Stvarno fali“ je isti broj kao u Naoružanju i Nabavci. Najveći manjak
+    je napisan uz naslov, a kategorije bez manjka i one koje jedinice ne traže stoje u po jednom redu.
+    „Koliko vrijedi i košta“ pokazuje borbene poene, odnos KoV prema RV i PVO i trošak po potezu. Klik na trošak otvara od čega
+    se sastoji i spremnost sa pravilima održavanja.
+    Broj jedinica ispod 70% popune i broj serija opreme za obnovu (stanje ispod 70% ili 20 godina bez modernizacije) stoje u dnu
+    svoje ploče samo kada postoje. Prvi otvara Raspored → Spisak poredan od najslabije jedinice, a drugi Naoružanje sa
+    uključenim izborom „Za obnovu“. Klik na zaglavlje kolone Spiska reda jedinice, drugi klik okreće redoslijed, a treći vraća
+    formacije; Spisak ima i kolone Komada i Poeni. Udjeli, poeni i broj tipova po kategoriji su u Naoružanju cijele vojske, a
+    ugovori na kartici Nabavke.

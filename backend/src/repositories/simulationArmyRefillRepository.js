@@ -24,8 +24,9 @@ async function listReserveStacksBestFirst(reserveGroupId, category) {
 }
 
 // Puske prve: tek dopunjeni naoruzani vojnici otvaraju mjesto za ostalo naoruzanje (REQ-SW-345).
-async function refillUnit(simulationId, armyId, row, zones, reserveGroupId) {
+async function refillUnit(simulationId, armyId, row, zones, reserveGroupId, category) {
   const target = { armyId: Number(armyId), groupRow: row, holdingUnitTargets: null };
+  if (category) return refillCategories(simulationId, row, zones, reserveGroupId, target, [category]);
   let moved = await refillCategories(simulationId, row, zones, reserveGroupId, target, ['small_arms']);
   moved += await refillCategories(simulationId, row, zones, reserveGroupId, target, null);
   return moved;
@@ -50,7 +51,8 @@ async function refillCategories(simulationId, row, zones, reserveGroupId, target
 }
 
 // Popunjava jedinicu ili sve jedinice ispod holdinga; jedinice bez ogranicenja i u prelazu sastava se preskacu.
-async function refillGroupFromReserve(simulationId, armyId, groupId) {
+// Zadata kategorija popunjava samo nju (REQ-SW-1418).
+async function refillGroupFromReserve(simulationId, armyId, groupId, category = null) {
   const rows = await listCapacityGroupRows(simulationId, armyId);
   const zones = resolveGroupZones(rows);
   const row = rows.find((entry) => Number(entry.id) === Number(groupId));
@@ -65,7 +67,7 @@ async function refillGroupFromReserve(simulationId, armyId, groupId) {
   for (const unitId of unitIds) {
     const unit = rows.find((entry) => Number(entry.id) === Number(unitId));
     if (!resolveRowCapacity(unit, zones, new Map()) || resolveGroupZone(zones, unitId).phase) continue;
-    moved += await refillUnit(simulationId, armyId, unit, zones, reserveGroupId);
+    moved += await refillUnit(simulationId, armyId, unit, zones, reserveGroupId, category);
   }
   return moved;
 }
@@ -82,12 +84,12 @@ async function applyAutoRefillTurn(simulationId) {
 }
 
 // Dugme "Popuni" (jedinica ili holding).
-async function refillSimulationArmyGroup(simulationId, armyId, groupId) {
+async function refillSimulationArmyGroup(simulationId, armyId, groupId, category = null) {
   await ensureSimulationExists(simulationId);
   await ensureArmyInSimulation(simulationId, armyId);
   await run('BEGIN TRANSACTION;');
   try {
-    await refillGroupFromReserve(simulationId, armyId, groupId);
+    await refillGroupFromReserve(simulationId, armyId, groupId, category);
     await run('COMMIT;');
   } catch (error) {
     await run('ROLLBACK;');

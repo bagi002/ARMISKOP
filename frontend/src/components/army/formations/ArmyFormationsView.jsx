@@ -16,12 +16,12 @@ import FormationMap from './FormationMap';
 // Raspored vojske (REQ-SW-1361, REQ-SW-1370, REQ-SW-1375, REQ-SW-1417): zaglavlje sa prikazom i vidom vojske, ispod njega
 // Stablo, Karta ili Spisak, a desno uvijek jedna ploča sa jednim poslom. Izbor, pretraga i vid vojske su zajednički prikazima.
 // Stablo se jednim klikom otvara preko cijelog ekrana, gdje ploču mijenja traka radnji.
-function ArmyFormationsView({ army, commandCenter, nodeActions, incomingByNode, isSaving, onGroupBatch, onOpenWeapons, onOpenProcurement, layout, onLayoutChange, missingNode }) {
+function ArmyFormationsView({ army, commandCenter, nodeActions, incomingByNode, isSaving, onGroupBatch, onOpenWeapons, onOpenProcurement, layout, initialSort, onLayoutChange, missingNode }) {
   const { ownsState } = useMultiplayer();
   const { simulationId, stateColor } = commandCenter;
   const isMap = layout === 'map';
   const isTree = !isMap && layout !== 'list';
-  const base = useArmyFormations({ army, commandCenter, simulationId, canCommand: ownsState, isMap });
+  const base = useArmyFormations({ army, commandCenter, simulationId, canCommand: ownsState, isMap, isList: layout === 'list', initialSort });
   const area = useFormationArea({ formations: base, simulationId, onBatch: onGroupBatch });
   const [mode, setMode] = useState('position');
   const [isFullWanted, setFull] = useState(false);

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import useFormationDrag from '../../../hooks/useFormationDrag';
 import { resolveMoveError } from '../../../utils/armyFormationMoveUi';
+import { nextSort } from '../../../utils/armyBoardSortUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { armyCategoryLabels } from '../../../utils/simulationArmyDetailsUi';
 import { GameButton, GameTabs } from '../../ui';
@@ -20,8 +21,23 @@ const COLUMNS = Object.freeze({
     { key: 'city', label: 'Grad' },
     { key: 'distance', label: 'Do formacije', title: 'Udaljenost od težišta formacije; za formaciju je to raspon između njenih najudaljenijih jedinica' }
   ],
-  supply: [{ key: 'fill', label: 'Popuna' }, ...armyCategoryLabels.map(({ value, label, short }) => ({ key: value, label: short, title: `${label}: ima / treba` }))]
+  supply: [
+    { key: 'fill', label: 'Popuna' },
+    ...armyCategoryLabels.map(({ value, label, short }) => ({ key: value, label: short, title: `${label}: ima / treba` })),
+    { key: 'weapons', label: 'Komada', title: 'Svi komadi naoružanja' },
+    { key: 'points', label: 'Poeni', title: 'Borbeni poeni' }
+  ]
 });
+
+// Klik na zaglavlje reda jedinice po toj koloni (REQ-SW-1418); treći klik vraća formacije.
+function SortHead({ column, sort, onSort, className }) {
+  const direction = sort?.key === column.key ? sort.direction : null;
+  return (
+    <th scope="col" className={className} title={column.title} aria-sort={direction ? `${direction}ending` : undefined}>
+      <button type="button" className="ks-formation-sort" onClick={() => onSort(nextSort(sort, column.key))}>{column.label}{direction ? <span aria-hidden="true">{direction === 'asc' ? ' ▴' : ' ▾'}</span> : null}</button>
+    </th>
+  );
+}
 
 // Spisak formacija i jedinica (REQ-SW-1361): klik bira, Ctrl dodaje, Shift bira opseg, a prevlačenje izbora na formaciju ga premješta.
 // Pretraga i filteri stoje iznad tabele na koju se odnose, a izbor kolona ispod nje (REQ-SW-1417).
@@ -41,8 +57,8 @@ function FormationBoard({ formations, army, mode, isSaving, stateColor, onModeCh
           <thead>
             <tr>
               <th scope="col" className="is-check"><span className="visually-hidden">Izbor</span></th>
-              <th scope="col">Formacija i jedinica</th>
-              {columns.map((column) => <th key={column.key} scope="col" className={`is-${column.key}`} title={column.title}>{column.label}</th>)}
+              <SortHead column={{ key: 'name', label: view.sort ? 'Jedinica' : 'Formacija i jedinica' }} sort={view.sort} onSort={view.setSort} />
+              {columns.map((column) => <SortHead key={column.key} column={column} sort={view.sort} onSort={view.setSort} className={`is-${column.key}`} />)}
             </tr>
           </thead>
           <tbody>
@@ -60,8 +76,12 @@ function FormationBoard({ formations, army, mode, isSaving, stateColor, onModeCh
       <footer className="ks-formation-foot">
         <span className="ui-muted">Kolone</span>
         <GameTabs asFilter label="Kolone spiska" tabs={MODES} activeKey={mode} onChange={onModeChange} />
-        <GameButton size="small" variant="ghost" onClick={view.expandAll}>Raširi sve</GameButton>
-        <GameButton size="small" variant="ghost" onClick={view.collapseAll}>Skupi sve</GameButton>
+        {view.sort ? <GameButton size="small" onClick={() => view.setSort(null)}>Vrati formacije</GameButton> : (
+          <>
+            <GameButton size="small" variant="ghost" onClick={view.expandAll}>Raširi sve</GameButton>
+            <GameButton size="small" variant="ghost" onClick={view.collapseAll}>Skupi sve</GameButton>
+          </>
+        )}
         {reserve ? (
           <GameButton size="small" variant="ghost" onClick={() => onOpenWeapons({ node: reserve.id })}>
             Rezerva: {formatRoundedNumber(reserve.totalWeaponCount ?? 0)} kom ›

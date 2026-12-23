@@ -7391,9 +7391,14 @@ participant "Pregled vojske" as Overview794
 participant "Inventar" as Inventory794
 participant "Dosije tipa ili postojeća radnja" as Action794
 Overview794 -> Overview794 : manjak - Rezerva - otvoreni ugovori = stvarno fali (REQ-SW-1335)
-Overview794 --> Player794 : pokazatelji, odnos KoV : RV i PVO, kategorije sa udjelom i udjelom sa naručenim i sve jedinice (REQ-SW-1336, REQ-SW-1339)
-Player794 -> Overview794 : bira jedinicu ili kategoriju
-Overview794 -> Inventory794 : view=weapons, node ili cat
+Overview794 --> Player794 : koga imam, šta mi fali, koliko vrijedi i košta (REQ-SW-1418)
+Player794 -> Overview794 : klik na trošak
+Overview794 --> Player794 : plate, održavanje, rate i spremnost
+Player794 -> Overview794 : „Pokaži najslabije“
+Overview794 --> Player794 : Raspored, Spisak poredan od najslabije popune (sort=fill)
+Player794 -> Overview794 : bira kategoriju ili „Pokaži za obnovu“
+Overview794 -> Inventory794 : view=weapons, cat ili worn=1
+Inventory794 --> Player794 : poeni, udjeli, udjeli sa naručenim i broj tipova po kategoriji (REQ-SW-1339)
 Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike
 Inventory794 --> Player794 : kolone i redovi izabranog čvora, uključujući Poeni / kom (REQ-SW-1329); poeni puške sa decimalama (REQ-SW-1328)
 Player794 -> Inventory794 : bira red, akciju ili cilj premještanja
@@ -7887,12 +7892,16 @@ Options916 --> General916 : novo stanje mandata
 
 newpage Manjak kao odluka i ugovori (#930, #951, REQ-SW-1372, REQ-SW-1374)
 actor "Igrač" as PlayerN951
-participant "Pregled: Potrebna pažnja" as Attention951
+participant "Pregled: Šta mi fali" as Attention951
+participant "Popuna iz Rezerve" as Refill1018
 participant "Nabavka" as Market951
 participant "Nabavke vojske" as Contracts951
 PlayerN951 -> Attention951 : otvori vojsku
 Attention951 -> Attention951 : manjak − Rezerva − naručeno po kategoriji
-PlayerN951 -> Attention951 : Naruči N …
+PlayerN951 -> Attention951 : Popuni iz Rezerve (dok Rezerva ima tu kategoriju)
+Attention951 -> Refill1018 : POST …/groups/:id/refill { category } (REQ-SW-1418)
+Refill1018 --> Attention951 : ista vojska sa manjim manjkom
+PlayerN951 -> Attention951 : Naruči N
 Attention951 -> Market951 : vojska i kategorija su izabrane
 PlayerN951 -> Contracts951 : otvori Nabavke
 Contracts951 --> PlayerN951 : ugovori i šta stiže i dospijeva po potezu

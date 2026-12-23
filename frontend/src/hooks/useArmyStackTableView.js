@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { filterStacksBySearchTerm, resolveCategoryTotals, sortStacks } from '../utils/armyWeaponStackPresentationUi';
+import { filterRenewalStacks, filterStacksBySearchTerm, resolveCategoryTotals, sortStacks } from '../utils/armyWeaponStackPresentationUi';
 import { groupStacksByCategory } from '../utils/armyWeaponTreeUi';
 import { resolveCategoryParam } from '../utils/armyPageViewsUi';
 import { resolveStackCategoryLabel } from '../utils/simulationArmyDetailsUi';
@@ -20,7 +20,8 @@ function resolveActiveCategory(requestedCategory, options) {
   return strongest ? strongest.label : ALL_CATEGORIES;
 }
 
-function useArmyStackTableView(detailStacks, resetKey, requestedCategory, desk) {
+// renewalIds: samo oprema za obnovu, iz svih kategorija (REQ-SW-1418); null je cijeli inventar.
+function useArmyStackTableView(detailStacks, resetKey, requestedCategory, desk, renewalIds = null) {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortConfig, setSortConfig] = useState(DEFAULT_SORT_CONFIG);
 
@@ -33,10 +34,10 @@ function useArmyStackTableView(detailStacks, resetKey, requestedCategory, desk) 
   const activeCategory = desk && validCategory !== ALL_CATEGORIES ? validCategory : resolveActiveCategory(requestedCategory, categoryOptions);
 
   const visibleStacks = useMemo(() => {
-    const searchedStacks = filterStacksBySearchTerm(detailStacks, searchTerm);
-    if (activeCategory === ALL_CATEGORIES || searchTerm.trim()) return searchedStacks;
+    const searchedStacks = filterStacksBySearchTerm(renewalIds ? filterRenewalStacks(detailStacks, renewalIds) : detailStacks, searchTerm);
+    if (renewalIds || activeCategory === ALL_CATEGORIES || searchTerm.trim()) return searchedStacks;
     return searchedStacks.filter((stack) => resolveStackCategoryLabel(stack) === activeCategory);
-  }, [activeCategory, detailStacks, searchTerm]);
+  }, [activeCategory, detailStacks, renewalIds, searchTerm]);
 
   const categoryGroups = useMemo(
     () => groupStacksByCategory(visibleStacks).map(([label, stacks]) => [label, sortStacks(stacks, sortConfig)]),

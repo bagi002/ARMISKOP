@@ -14909,19 +14909,41 @@ class ArmyDeskNavigation {
 }
 ArmyRegistryDesk --> ArmyDeskNavigation : detalj i povratak
 
+' REQ-SW-1418: tri ploče Pregleda (#1018)
 class ArmyOverviewDesk794 <<React>> {
-  +pokazatelji, odluke, spremnost, troškovi, nabavke
+  +koga imam, šta mi fali, koliko vrijedi i košta
+}
+class ForcePart1018 <<React>> {
+  +jedinice, ljudi, aktivni i rezervni sastav, vrste
+}
+class ShortagePart1018 <<React>> {
+  +ima, treba, stvarno fali i jedno dugme po kategoriji
+}
+class WorthPart1018 <<React>> {
+  +poeni, odnos vidova, trošak sa razradom
+}
+class armyBriefUi1018 <<util>> {
+  +summarizeForce(groups)
+  +buildShortageBrief(army, shortage, formation)
+  +resolveRefillable(groups, category)
+  +describeShortage(brief, unitCount), countAttention(army, year)
 }
 class ArmyCategoryLedger826 <<React>> {
-  +ima, fali, iz Rezerve, naručeno, stvarno fali, poeni
-  +popuna iz Rezerve
+  +ima, fali, iz Rezerve, naručeno, stvarno fali, poeni, udjeli, tipovi
 }
-class ArmyUnitsTable825 <<React>> {
-  +sve jedinice: popuna, manjak, komadi, poeni
+class armyBoardSortUi1018 <<util>> {
+  +createSort(key), nextSort(sort, key), sortBoardUnits(rows, sort)
 }
 class ArmyShortageNote826 <<React>>
-ArmyOverviewDesk794 --> ArmyCategoryLedger826 : REQ-SW-1335
-ArmyOverviewDesk794 --> ArmyUnitsTable825 : REQ-SW-1336
+ArmyOverviewDesk794 *-- ForcePart1018
+ArmyOverviewDesk794 *-- ShortagePart1018
+ArmyOverviewDesk794 *-- WorthPart1018
+ArmyOverviewDesk794 ..> armyBriefUi1018
+ArmyWeaponsView1018 --> ArmyCategoryLedger826 : cijela vojska (REQ-SW-1335, REQ-SW-1339)
+class ArmyWeaponsView1018 <<React>> {
+  +stablo, inventar, „Za obnovu“ i udjeli
+}
+FormationBoard863 ..> armyBoardSortUi1018 : jedinice po koloni
 ArmyInventoryFilters794 --> ArmyShortageNote826
 ArmyShortageNote826 ..> ArmyUnitShortageUi465 : resolveShortageCover()
 ArmyCategoryLedger826 ..> ArmyUnitShortageUi465 : buildCategoryLedger()
@@ -15427,7 +15449,7 @@ class armyProcurementUi951 <<util>> {
   +buildArmyCalendar(...)
 }
 class armyReviewUi951 <<util>> {
-  +buildShortageAttention(shortage), buildArmyAttention(army, year, shortage)
+  +listRenewalStacks(stacks, year), buildArmyAttention(army, year)
 }
 ArmyContractsDesk951 *-- ContractCalendar951
 ContractCalendar951 ..> armyProcurementUi951

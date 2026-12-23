@@ -1,7 +1,3 @@
-import { describeCategoryCount } from '../../../shared/military/armyShortagePolicy.js';
-import { formatRoundedNumber } from './displayNumber.js';
-import { pickPlural } from './pluralUi.js';
-
 // Pregled koristi postojece kapacitete, stanje i godinu kupovine (REQ-SW-626).
 const LOW_FILL = 0.7;
 const LOW_CONDITION = 70;
@@ -18,33 +14,26 @@ function resolveUnitFill(group) {
   return total > 0 ? filled / total : null;
 }
 
-// Stvarni manjak kategorije kao odluka (REQ-SW-1374): samo ono što ne pokrivaju Rezerva i narudžbe, najveći prvi.
-function buildShortageAttention(shortage = []) {
-  return shortage.filter(({ toBuy }) => toBuy > 0).sort((left, right) => right.toBuy - left.toBuy).map((row) => {
-    const amount = describeCategoryCount(row.value, row.toBuy, row.label);
-    const covered = [row.fromReserve > 0 ? `Rezerva pokriva ${formatRoundedNumber(row.fromReserve)}` : '', row.arriving > 0 ? `naručeno ${formatRoundedNumber(row.arriving)}` : ''].filter(Boolean);
-    return { key: `category-${row.value}`, kind: 'category', category: row.value, label: row.label, title: `Fali ${amount}`,
-      description: `Manjak u ${formatRoundedNumber(row.unitCount)} ${pickPlural(row.unitCount, ['jedinici', 'jedinice', 'jedinica'])}${covered.length ? ` · ${covered.join(', ')}` : ''}`, action: `Naruči ${amount}` };
-  });
+const isWorn = (stack) => stack.conditionPercent != null && Number(stack.conditionPercent) < LOW_CONDITION;
+const isOutdated = (stack, currentYear) => Number(stack.purchaseYear) > 0 && Number(currentYear) - Number(stack.purchaseYear) >= OLD_WEAPON_YEARS
+  && Number(stack.modernizationLevel ?? 0) === 0;
+
+// Oprema koju treba obnoviti ili povući: slabo stanje ili 20 godina bez modernizacije.
+function listRenewalStacks(stacks = [], currentYear) {
+  return (stacks ?? []).filter((stack) => Number(stack.quantity) > 0 && (isWorn(stack) || isOutdated(stack, currentYear)));
 }
 
-function buildArmyAttention(army, currentYear, shortage = []) {
+function buildArmyAttention(army, currentYear) {
   const units = (army.groups ?? []).filter((group) => group.type === 'unit' && !group.isDefault && !group.isReserve);
   const shortages = units.map((group) => ({ group, fill: resolveUnitFill(group) }))
     .filter(({ fill }) => fill !== null && fill < LOW_FILL)
     .sort((left, right) => left.fill - right.fill)
     .map(({ group, fill }) => ({ key: `unit-${group.id}`, kind: 'unit', groupId: group.id,
       title: group.name, description: `Popuna ${Math.round(fill * 100)}% · ispod 70% formacije`, action: 'Popuni jedinicu' }));
-  const equipment = (army.weaponStacks ?? []).filter((stack) => Number(stack.quantity) > 0).flatMap((stack) => {
-    const worn = stack.conditionPercent != null && Number(stack.conditionPercent) < LOW_CONDITION;
-    const old = Number(stack.purchaseYear) > 0 && Number(currentYear) - Number(stack.purchaseYear) >= OLD_WEAPON_YEARS
-      && Number(stack.modernizationLevel ?? 0) === 0;
-    if (!worn && !old) return [];
-    return [{ key: `stack-${stack.id}`, kind: 'weapon', stack,
-      title: stack.name, description: worn ? `Stanje ${Math.round(stack.conditionPercent)}% · potrebno obnavljanje` : 'Najmanje 20 godina od kupovine · bez modernizacije',
-      action: Number(stack.modernizationLevel ?? 0) < 3 ? 'Modernizuj' : 'Povuci / prodaj' }];
-  });
-  return [...shortages, ...buildShortageAttention(shortage), ...equipment];
+  const equipment = listRenewalStacks(army.weaponStacks, currentYear).map((stack) => ({ key: `stack-${stack.id}`, kind: 'weapon', stack,
+    title: stack.name, description: isWorn(stack) ? `Stanje ${Math.round(stack.conditionPercent)}% · potrebno obnavljanje` : 'Najmanje 20 godina od kupovine · bez modernizacije',
+    action: Number(stack.modernizationLevel ?? 0) < 3 ? 'Modernizuj' : 'Povuci / prodaj' }));
+  return [...shortages, ...equipment];
 }
 
-export { LOW_CONDITION, LOW_FILL, buildArmyAttention, buildShortageAttention, resolveArmyEngagements, resolveUnitFill };
+export { LOW_CONDITION, LOW_FILL, buildArmyAttention, listRenewalStacks, resolveArmyEngagements, resolveUnitFill };
