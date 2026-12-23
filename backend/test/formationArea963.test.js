@@ -149,7 +149,7 @@ test('ekran od linije na karti pravi naređenja: u svoj grad garnizon, a jedinic
   const { order } = plan.moves.find((move) => move.memberId === 11);
   assert.ok(order.type === 'garrison' || order.targetCell % COLS < 20, 'cilj je na svojoj teritoriji');
   assert.ok(plan.zones[0].path.length > 0);
-  assert.deepEqual(describeSavedArea({ units: [{ id: 11 }, { id: 12 }], nodeById: new Map([[11, { cell: at, order: { path: [at, cellAt(14, 15)] } }], [12, { cell: cellAt(14, 15) }]]), points, positions }), { total: 2, inside: 1, coming: 1 });
+  assert.deepEqual(describeSavedArea({ units: [{ id: 11 }, { id: 12 }], nodeById: new Map([[11, { cell: at, order: { path: [at, cellAt(14, 15)] } }], [12, { cell: cellAt(14, 15) }]]), points, positions }), { total: 2, inside: 1, coming: 1, isPending: true });
   assert.equal(planFormationArea({ ...input, points: points.map(([x, y]) => [x + 200, y]) }).hasTerritory, false);
   assert.match(describeGroupBatch({ action: 'area', groupIds: [1], area: points })(null, { groups: [{ id: 1, name: '1. brigada' }] }), /prostor je zadat/);
 });

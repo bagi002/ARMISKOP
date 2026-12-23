@@ -4502,6 +4502,17 @@ FormationArea963 --> PeaceCities1022 : mjesta i dijeljenje gradova u miru
 ArmyWarState1022 --> FormationArea963 : isAtWar uz podatke vojske
 PeaceCities1022 --> MovementUi351 : garrison za bataljon van grada
 
+' REQ-SW-1434: pomjeranje granice između formacija (#1021)
+component "Pomjeranje granice\n(useFormationBorders, armyBorderUi, armyBorderPlanUi,\nborderOverlay, BorderTask)" as FormationBorders1021
+component "Savijanje granice i ko kreće\n(shared: borderShift, borderDeployment)" as BorderRules1021
+component "Upis granica i naređenja\n(backend: simulationArmyBorderRepository)" as BorderWrite1021
+ArmyTerritory1020 --> FormationBorders1021 : stvarna podjela teritorije
+ArmyMap962 --> FormationBorders1021 : miš na granici
+FormationBorders1021 --> BorderRules1021 : nova podjela i najmanje kretanja
+BorderRules1021 --> PeaceCities1022 : najbliži grad u miru
+FormationBorders1021 --> GroupBatch863 : borders (prostori i naređenja zajedno)
+GroupBatch863 --> BorderWrite1021 : jedna transakcija
+
 ' REQ-SW-1417: jedna ploča posla i tri vrste izbora (#1019)
 component "Zaglavlje i pretraga Rasporeda\n(FormationHead, FormationSearch)" as FormationHead1019
 component "Ploča posla\n(useFormationTask, armyTaskUi, components/army/task)" as ArmyTask1019

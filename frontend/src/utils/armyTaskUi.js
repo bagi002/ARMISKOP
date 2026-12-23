@@ -10,7 +10,9 @@ const resolveHome = ({ isMap, wantsReorganization }) => {
   return wantsReorganization ? HOME.reorganize : HOME.list;
 };
 
-function resolveTask({ home, step = null, hasSelection, isAreaActive = false, hasArea = false }) {
+function resolveTask({ home, step = null, hasSelection, isAreaActive = false, hasArea = false, isBorderActive = false }) {
+  // Pomjerena granica se ne tiče izbora: ploča je drži otvorenu dok se ne potvrdi ili poništi.
+  if (isBorderActive) return 'borders';
   if (!hasSelection) return home;
   if (isAreaActive) return 'area';
   // Prostor se zadaje na karti; prekinuto crtanje bez zadatog prostora vraća na izbor.

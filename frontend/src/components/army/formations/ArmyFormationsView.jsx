@@ -3,6 +3,7 @@ import { useMultiplayer } from '../../../context/MultiplayerContext';
 import useArmyFormations from '../../../hooks/useArmyFormations';
 import useEscapeLayer from '../../../hooks/useEscapeLayer';
 import useFormationArea from '../../../hooks/useFormationArea';
+import useFormationBorders from '../../../hooks/useFormationBorders';
 import useFormationTask from '../../../hooks/useFormationTask';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import ArmyMapDesk from '../map/ArmyMapDesk';
@@ -23,11 +24,13 @@ function ArmyFormationsView({ army, commandCenter, nodeActions, incomingByNode, 
   const isTree = !isMap && layout !== 'list';
   const base = useArmyFormations({ army, commandCenter, simulationId, canCommand: ownsState, isMap, isList: layout === 'list', initialSort });
   const area = useFormationArea({ formations: base, simulationId, onBatch: onGroupBatch });
+  const [isMapLocked, setMapLocked] = useState(false);
+  const borders = useFormationBorders({ formations: base, isMap, isLocked: Boolean(isMapLocked || area.isDrawing || area.plan), onBatch: onGroupBatch });
   const [mode, setMode] = useState('position');
   const [isFullWanted, setFull] = useState(false);
   const [centerRequest, setCenterRequest] = useState({ key: 0, target: 'army' });
   const isFull = isTree && isFullWanted;
-  const work = useFormationTask({ formations: base, area, isMap, isFull });
+  const work = useFormationTask({ formations: base, area, borders, isMap, isFull });
   const { formations, focusPanel, panelRef } = work;
   const { selection, summary } = formations;
   const hasSelection = summary.roots.length > 0;
@@ -52,7 +55,7 @@ function ArmyFormationsView({ army, commandCenter, nodeActions, incomingByNode, 
     if (!area.saved) area.draw();
   };
   const panel = {
-    work, area, army, commandCenter, nodeActions, incomingByNode, simulationId, isSaving, isMap, isTree, panelRef, onArea: openArea, onBatch: onGroupBatch, onMove: moveTo,
+    work, area, borders, army, commandCenter, nodeActions, incomingByNode, simulationId, isSaving, isMap, isTree, panelRef, onArea: openArea, onBatch: onGroupBatch, onMove: moveTo,
     onCreateFormation: createFormation, onOpenMap: openMap, onOpenWeapons, onOpenProcurement
   };
   const showSelection = () => { center('selection'); if (isTree) openMap(); };
@@ -70,7 +73,7 @@ function ArmyFormationsView({ army, commandCenter, nodeActions, incomingByNode, 
           <FormationMap isCompact formations={formations} armyId={army.id} centerRequest={centerRequest} />
         </div>
       ) : null}
-      {isMap ? <ArmyMapDesk {...panel} centerRequest={centerRequest} onCenter={center} /> : null}
+      {isMap ? <ArmyMapDesk {...panel} centerRequest={centerRequest} onCenter={center} onLockChange={setMapLocked} /> : null}
       {isFull && hasSelection ? (
         <ArmyTreeActions ref={panelRef} formations={formations} commandCenter={commandCenter} nodeActions={nodeActions} isSaving={isSaving} onMove={moveTo} onCreateFormation={createFormation} />
       ) : null}
