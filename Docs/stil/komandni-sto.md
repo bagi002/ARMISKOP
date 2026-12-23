@@ -203,8 +203,8 @@ uvijek stoji tekst koji razlikuje procjenu, nedostupnu procjenu i potvrđeni zat
 Knjiga, a konfederacija ima i svoju (REQ-SW-1387). Ploče se pomjeraju unutar ekrana.
 
 **Novac** ima jednu tabelu: isti red nosi kasu kroz obračun (stanje, priliv, plaćanje, poslije obračuna) i kroz raspodjelu
-(važeći procenat, nacrt, razlika, minimum). Upisani procenat odmah mijenja priliv i stanje u svom redu, i kad zbir još nije
-100%; čuva se tek na 100%. Boja kase u redu je legenda trake iznad tabele. Ispod su stavke priliva i plaćanja, a desno
+(važeći procenat, nacrt, razlika, minimum). Nacrt je klizač, broj i brava (`ShareSlider`, REQ-SW-1419): ostale kase
+se same poravnaju, pa je zbir uvijek 100%, a priliv i stanje se mijenjaju odmah. Boja kase u redu je legenda trake iznad tabele. Ispod su stavke priliva i plaćanja, a desno
 detalj izabrane kase ili stavke. Nacrt preživi promjenu kartice i ima oznaku na kartici Novac.
 
 **Obaveze** su registar po roku sa filterom vrste: svaki dug i potraživanje, rate ugovora, održavanje, plate i UN. Završeni
