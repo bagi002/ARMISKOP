@@ -15813,4 +15813,28 @@ JointDemandDossier1410 ..> UseJointDemand1410
 UseJointDemand1410 ..> JointDemandUi1410
 UseJointDemand1410 ..> RightsDemandGroupService1410 : HTTP
 AnswerTaskSources1401 ..> JointDecisions1410
+
+' REQ-SW-1411: Pregled Odbrane na jednom ekranu (#888)
+class ArmyShortageService1411 <<service>> {
+  +loadArmyShortages(simulationId, stateIds)
+  +getStateArmyShortagesRecord(simulationId, stateId)
+}
+class DefenseOverviewUi1411 <<module>> {
+  +buildDefenseTreasury(record)
+  +buildDefenseShortage(record)
+  +resolveMainOrder(rows)
+  +buildRecentDecisions(mandate, government, post)
+}
+class DefenseOverview1411 <<React>>
+class DefenseTreasury1411 <<React>>
+class DefenseShortage1411 <<React>>
+class DefenseDetail1411 <<React>> {
+  kind: spending | report | history
+}
+DefenseOverview1411 *-- DefenseTreasury1411
+DefenseOverview1411 *-- DefenseShortage1411
+DefenseOverview1411 o-- DefenseDetail1411
+DefenseOverview1411 ..> DefenseOverviewUi1411
+DefenseShortage1411 ..> ArmyShortageService1411 : HTTP
+StateTaskSources1401 ..> ArmyShortageService1411
 @enduml

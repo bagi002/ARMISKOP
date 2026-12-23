@@ -30,11 +30,11 @@ function MandateReportPair({ option }) {
 }
 
 function DefenseReport({ options, selected, onSelect }) {
-  if (!selected) return <div className="ks-plate ks-scroll"><p>Izvještaji i planovi smjernica nisu dostupni.</p></div>;
+  if (!selected) return <p>Izvještaji i planovi smjernica nisu dostupni.</p>;
   return (
     <div className="ks-defense-report">
-      <section className="ks-plate ks-scroll ks-defense-report-list" aria-label="Smjernice s izvještajima">
-        <h4>Izaberi smjernicu</h4>
+      <section className="ks-defense-report-list" aria-label="Smjernice s izvještajima">
+        <h5>Izaberi smjernicu</h5>
         <ul>
           {options.map((option) => (
             <li key={option.key}>
@@ -46,8 +46,8 @@ function DefenseReport({ options, selected, onSelect }) {
           ))}
         </ul>
       </section>
-      <div className="ks-plate ks-scroll ks-defense-report-main">
-        <h4>{selected.label}</h4>
+      <div className="ks-defense-report-main">
+        <h5>{selected.label}</h5>
         <MandateReportPair option={selected} />
       </div>
     </div>

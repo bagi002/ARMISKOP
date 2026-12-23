@@ -1,4 +1,5 @@
 import { DeskContext } from '../../context/DeskContextSlot';
+import { marketReturnLabel } from '../../utils/marketArmyContext';
 import { buildBuyerFacts } from '../../utils/marketScreenUi';
 import { ModuleBar } from '../komanda';
 import { GameButton } from '../ui';
@@ -15,7 +16,7 @@ function MarketDeskBar({
   const hint = isLoading && buyerStateId ? 'Učitavanje podataka kupca…' : 'Bez izabranog kupca ponude služe za pregled.';
   return (
     <>
-      {armyReturn ? <DeskContext><GameButton size="small" to={armyReturn}>Nazad u dosije vojske</GameButton></DeskContext> : null}
+      {armyReturn ? <DeskContext><GameButton size="small" to={armyReturn}>{marketReturnLabel(armyReturn)}</GameButton></DeskContext> : null}
       <ModuleBar title="Nabavka" hideTitle tabs={tabs} facts={facts} factsLabel={buyer ? `Kupac: ${buyer.name ?? ''}`.trim() : undefined}
         className="ks-market-bar">
         {facts.length ? null : <p className="ks-tone-quiet">{hint}</p>}

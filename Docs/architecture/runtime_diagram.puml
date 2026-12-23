@@ -8135,4 +8135,24 @@ alt sve je prošlo
 else dio nije
   Dossier1410 --> Player1410 : greška uz tu republiku, ponovno slanje
 end
+
+newpage Pregled Odbrane na jednom ekranu (#888, REQ-SW-1411)
+actor "Igrač" as Player1411
+participant "StateDefenseDesk" as Desk1411
+participant "DefenseOverview" as Overview1411
+participant "armyShortageService" as Shortage1411
+participant "Tržište" as Market1411
+Player1411 -> Desk1411 : otvori Odbranu
+Desk1411 -> Overview1411 : vlada, mandat i finansije
+Overview1411 -> Shortage1411 : GET army-shortages
+Shortage1411 --> Overview1411 : manjak po vojsci i kategoriji
+alt klik na trošak, smjernicu ili „Istorija“
+  Overview1411 -> Desk1411 : defenseView=spending | report | history
+  Desk1411 --> Player1411 : detalj u desnoj koloni, fokus na detalju
+else „Imenuj“
+  Desk1411 --> Player1411 : izbor kandidata (candidate=1)
+else „Naruči N X“
+  Overview1411 -> Market1411 : vojska, kategorija i povratna adresa
+  Market1411 --> Player1411 : „Nazad u Odbranu“
+end
 @enduml

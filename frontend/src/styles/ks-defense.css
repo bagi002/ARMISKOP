@@ -1,32 +1,72 @@
-/* Ministarstvo odbrane (#633): stalni opseg, kartice i dvije radne ploče. */
+/* Ministarstvo odbrane (#633, REQ-SW-1411): kartice i Pregled na jednom ekranu, detalj se otvara u desnoj koloni. */
 .ks-defense {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  outline: none;
 }
-.ks-defense-content, .ks-defense-report-focus {
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  min-height: 0;
-}
-.ks-defense-content { flex: 1; }
-.ks-defense-overview, .ks-defense-report {
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr);
-  gap: 12px;
-  min-height: 0;
-}
-.ks-defense-report { grid-template-columns: minmax(15rem, 27%) minmax(0, 1fr); }
-.ks-defense-work, .ks-defense-report-list, .ks-defense-report-main { padding: 13px 15px; }
-.ks-defense-work h4, .ks-defense-report h4 { margin: 0 0 8px; font: 700 29px/1.1 var(--ks-naslovi); }
-.ks-defense-work p, .ks-defense-report-pair p { margin: 5px 0 9px; }
-.ks-defense-work .ui-button + .ui-button, .ks-defense-links .ui-button + .ui-button { margin-left: 6px; }
+.ks-defense-content { display: grid; flex: 1; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
+.ks-defense-overview { display: grid; grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); gap: 12px; min-height: 0; }
+.ks-defense-left { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 12px; min-height: 0; }
+.ks-defense-right { display: grid; grid-auto-rows: max-content; align-content: start; gap: 12px; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--ks-ivica) transparent; }
+:is(.ks-defense-right, .ks-defense-left) > .ks-plate, .ks-defense-work { padding: 13px 15px; }
+:is(.ks-defense-overview, .ks-defense-work) h4 { margin: 0 0 8px; font: 700 29px/1.1 var(--ks-naslovi); }
+.ks-defense-overview h4 > strong { margin-left: 10px; }
+.ks-defense-overview h5 { margin: 14px 0 6px; font: 700 23px/1.1 var(--ks-naslovi); }
+.ks-defense-overview .ks-scroll > h5:first-child, .ks-defense-report h5 { margin-top: 0; }
+:is(.ks-defense-overview, .ks-defense-work) p { margin: 5px 0 9px; }
+.ks-defense-overview small { display: block; color: var(--ks-tih); font-size: 15px; font-weight: 400; }
+.ks-defense-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ks-defense-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.ks-defense-work .ui-button + .ui-button { margin-left: 6px; }
+.ks-defense-holder a { font-size: 19px; font-weight: 700; }
+
+/* Kasa i troškovi: boja u traci ima isti uzorak u legendi. */
+.ks-defense-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+.ks-defense-flow dt { color: var(--ks-tih); font-size: 15px; }
+.ks-defense-flow dd { margin: 0; font-size: 20px; font-weight: 700; }
+.ks-defense-costs svg { height: 16px; }
+.ks-defense-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.ks-defense-legend i { width: 12px; height: 12px; border: 1px solid var(--ks-crna); }
+.ks-defense-overview .is-army_upkeep { fill: var(--ks-kasa-vojska); background: var(--ks-kasa-vojska); }
+.ks-defense-overview .is-weapon_procurement { fill: var(--ks-kasa-obrazovanje); background: var(--ks-kasa-obrazovanje); }
+.ks-defense-overview .is-soldier_salary { fill: var(--ks-kasa-infrastruktura); background: var(--ks-kasa-infrastruktura); }
+
+/* Redovi koji se otvaraju: manjak, smjernice i odluke. */
+.ks-defense-shortage { display: flex; flex-direction: column; }
+.ks-defense-shortage > .ks-scroll { flex: 1; padding: 0 4px 8px 0; }
+.ks-defense-shortage > footer { padding-top: 10px; border-top: 1px solid var(--ks-linija); }
+.ks-defense-rows, .ks-defense-by-army { margin: 0; padding: 0; list-style: none; }
+.ks-defense-rows > li + li { border-top: 1px solid var(--ks-linija); }
+.ks-defense-row, .ks-defense-by-army > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; width: 100%; padding: 7px 8px; }
+.ks-defense-row { border: 0; border-radius: var(--ks-oblina); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color var(--ks-prelaz-dugme) var(--ks-prelaz-kriva); }
+.ks-defense-row:hover { background: var(--ks-uzdignuto); }
+/* Smjernice i odluke su u jednom redu, da tri odjeljka stanu bez pomjeranja; predugačak tekst se skraćuje, a cijeli je u detalju. */
+.ks-defense-right .ks-defense-row { padding-block: 5px; }
+.ks-defense-right .ks-defense-row > span { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.ks-defense-right .ks-defense-row small { overflow: hidden; text-overflow: ellipsis; }
+.ks-defense-by-army { margin: 0 0 8px 14px; border-left: 3px solid var(--ks-linija); }
+.ks-defense-by-army > li { grid-template-columns: minmax(0, 1fr) auto auto; }
+
+/* Detalj: Potrošnja, Izvještaj i Istorija. */
+.ks-defense-detail { display: flex; flex-direction: column; }
+.ks-defense-detail > header { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px 8px; }
+.ks-defense-detail > header h4 { margin: 0; }
+.ks-defense-detail > .ks-scroll { flex: 1; padding: 4px 15px 15px; }
+.ks-defense-spending { display: grid; gap: 8px; margin: 8px 0 14px; }
+.ks-defense-spending > div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--ks-linija); padding-bottom: 6px; }
+.ks-defense-spending > .is-part { margin-left: 18px; }
+.ks-defense-spending dd { margin: 0; font-weight: 700; }
+.ks-defense-report { display: grid; grid-template-columns: minmax(13rem, 30%) minmax(0, 1fr); gap: 14px; }
 .ks-defense-report-list ul { margin: 0; padding: 0; list-style: none; }
 .ks-defense-report-list .ui-button { width: 100%; display: grid; justify-content: stretch; gap: 1px; min-height: 46px; text-align: left; }
 .ks-defense-report-list li + li { margin-top: 5px; }
 .ks-defense-report-list .ui-button[aria-pressed='true'] { border-color: var(--ks-akcija); box-shadow: inset 3px 0 var(--ks-akcija); }
-.ks-defense-report-list small { color: var(--ks-tih); }
 .ks-defense-report-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ks-defense-detail .ks-defense-report-pair { grid-template-columns: minmax(0, 1fr); }
+.ks-defense-report-pair p { margin: 5px 0 9px; }
+.ks-defense-report-pair h5 { margin: 0; font: 700 26px/1.1 var(--ks-naslovi); }
+.ks-defense-detail .general-plan-list { font-size: 15px; }
 .ks-defense-report-pair section {
   padding: 9px 11px;
   border: 1px solid var(--ks-linija);
@@ -34,13 +74,6 @@
   background: var(--ks-udubljeno);
   box-shadow: var(--ks-dubina-udubljeno);
 }
-.ks-defense-report-pair h5 { margin: 0; font: 700 26px/1.1 var(--ks-naslovi); }
-.ks-defense-spending { display: grid; gap: 8px; margin: 8px 0 14px; }
-.ks-defense-spending > div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--ks-linija); padding-bottom: 6px; }
-.ks-defense-spending dd { margin: 0; font-weight: 700; }
-.ks-defense-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-
-
 
 /* Odbrana → Budžeti vojski i Izvan države (REQ-SW-1325, #798). Raspored je isti kao Raspodjela u Ekonomiji. */
 .ks-defense-budgets { min-height: 0; }

@@ -20337,3 +20337,18 @@
     transakciji, pa greška jednog stoji uz tu republiku i ne poništava ostale. Riješena odluka vraća „već odgovoreno“, pa
     ponovljeno slanje nema posljedica. Svaka republika u bazi zadržava svoju odluku. Odnose i prihode republika čita samo
     vlasnik konfederacije.
+
+- id: REQ-SW-1411
+  name: Odbrana na jednom ekranu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #888. Dopuna REQ-SW-1298, REQ-SW-1325 i REQ-SW-1348. Kartice Odbrane su Pregled, Mandat, Budžeti vojski i, kad
+    postoji, Izvan države. Pregled na jednom ekranu pokazuje kasu Vojska (stanje, priliv, troškovi sljedećeg obračuna podijeljeni
+    na održavanje, rate i plate, stanje poslije obračuna), manjak opreme, ministra, mandat i posljednjih pet odluka; otvorene
+    odluke resora stoje iznad ministra. Manjak je zbir po kategoriji za sve vojske, umanjen za Rezervu i naručeno te iste vojske,
+    a red se otvara po vojsci. Glavna radnja „Naruči“ vodi na tržište za vojsku sa najvećim manjkom i vraća u Odbranu. Uz prazno
+    mjesto stoji „Imenuj“; bez kandidata je zaključano sa stvarnim razlogom, a za vršioca dužnosti piše šta donosi imenovanje.
+    Potrošnja, Izvještaj i Istorija su detalji u desnoj koloni: `defenseView=spending`, `report` i `history` otvaraju Pregled sa
+    tim detaljem, a `directive` i `candidate` rade kao ranije. Nesačuvan nacrt mandata ostaje pri prelasku između kartica.
+    Bez prava uređivanja nema dugmadi „Naruči“, „Imenuj“ i „Uredi“, a podaci ostaju. Manjak čita samo vlasnik države.
