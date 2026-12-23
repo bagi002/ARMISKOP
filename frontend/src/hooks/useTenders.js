@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { awardTender, cancelTender, createTender, fetchTenders } from '../api/simulationProcurementApi';
+import { awardTender, cancelTender, createTender } from '../api/simulationProcurementApi';
 import { useConfirm } from '../components/ui';
+import { screenRecords } from '../utils/screenRecords';
 import useOwnedRecord from './useOwnedRecord';
 
 const NO_TENDERS = Object.freeze([]);
@@ -13,9 +14,7 @@ const IDLE_ACTION = Object.freeze({ busyKey: '', error: '', failedKey: '' });
 function useTenders(simulationId, stateId, onChanged) {
   const confirm = useConfirm();
   const owner = `${simulationId}:${stateId || ''}`;
-  const { data, isLoading, error: loadError, reload } = useOwnedRecord(
-    () => fetchTenders(simulationId, stateId ? { stateId } : {}), owner
-  );
+  const { data, isLoading, error: loadError, reload } = useOwnedRecord(screenRecords.tenders(simulationId, stateId || ''));
   const [actions, setActions] = useState({});
   const { busyKey, error, failedKey } = actions[owner] ?? IDLE_ACTION;
 

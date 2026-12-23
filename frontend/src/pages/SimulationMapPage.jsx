@@ -5,7 +5,8 @@ import { usePublishDeskShell } from '../hooks/useShellStyle';
 import EntryLoadingStatus from '../components/home/EntryLoadingStatus';
 import { StyleScope } from '../components/komanda';
 import { withReturnPath } from '../utils/cityReturnPath';
-import { fetchSimulationMap } from '../api/simulationMapApi';
+import useScreenRecord from '../hooks/useScreenRecord';
+import { screenRecords } from '../utils/screenRecords';
 import LegacyMapCreator from '../components/map/LegacyMapCreator';
 import SimulationMapView from '../components/map/SimulationMapView';
 import { ErrorState, GameButton, GamePanel, LoadingState } from '../components/ui';
@@ -18,7 +19,7 @@ function SimulationMapWorkspace({ simulationId }) {
   const [searchParams] = useSearchParams();
   const desk = useUiModule('map');
   usePublishDeskShell(desk);
-  const [record, setRecord] = useState(null);
+  const { record, setRecord, loadRecord } = useScreenRecord(screenRecords.map(simulationId));
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -27,7 +28,7 @@ function SimulationMapWorkspace({ simulationId }) {
   useEffect(() => {
     let isActive = true;
     setLoading(true);
-    fetchSimulationMap(simulationId)
+    loadRecord()
       .then((mapResponse) => {
         if (!isActive) return;
         setRecord(mapResponse);
@@ -38,7 +39,7 @@ function SimulationMapWorkspace({ simulationId }) {
     return () => {
       isActive = false;
     };
-  }, [simulationId, attempt]);
+  }, [attempt, loadRecord, setRecord]);
 
   if (error) {
     return (
@@ -86,7 +87,7 @@ function SimulationMapWorkspace({ simulationId }) {
         onUnitsChange={(units) => setRecord((current) => ({ ...current, units }))}
         onAirBasesChange={(airBases, fog) => setRecord((current) => ({ ...current, airBases, ...(fog !== undefined ? { fog } : {}) }))}
         focusUnitId={searchParams.get('unit')}
-        onMobilized={() => fetchSimulationMap(simulationId).then(setRecord)}
+        onMobilized={() => loadRecord().then(setRecord)}
       />
     </StyleScope>
   );

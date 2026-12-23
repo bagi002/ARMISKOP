@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchEmbassy, sendEmbassyAction } from '../api/simulationEmbassyApi';
+import { sendEmbassyAction } from '../api/simulationEmbassyApi';
+import { screenRecords } from '../utils/screenRecords';
 import useActionToasts from './useActionToasts';
+import useScreenRecord from './useScreenRecord';
 
 function useEmbassy(simulationId, stateId, hostId) {
-  const [record, setRecord] = useState(null);
+  const { record, setRecord, loadRecord } = useScreenRecord(screenRecords.embassy(simulationId, stateId, hostId));
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   useActionToasts({ notice, error: record ? error : '' });
 
-  const load = useCallback(() => fetchEmbassy(simulationId, stateId, hostId)
-    .then(setRecord).catch((loadError) => setError(loadError.message)), [simulationId, stateId, hostId]);
+  const load = useCallback(() => loadRecord()
+    .then(setRecord).catch((loadError) => setError(loadError.message)), [loadRecord, setRecord]);
 
   useEffect(() => {
-    setRecord(null);
     setError('');
     load();
   }, [load]);

@@ -187,6 +187,7 @@ Za parcijalno izdanje upotrijebi [postupak provjere i povratka](provjere-izdanja
 - [ ] 1920 × 1080: nema skrola stranice, glavna radnja je vidljiva, i sa dugim imenima.
 - [ ] Radni sadržaj počinje oko 150 px od vrha (najkasnije na 166 px), a nijedna navigacija se ne ponavlja.
 - [ ] Popunjeno, prazno, učitavanje, greška i samo čitanje.
+- [ ] Učitavanje: `LoadingState` u okviru ekrana (vidi se tek poslije 400 ms), podaci iz `screenRecords.js`, pa povratak na ekran ne prikazuje poruku (REQ-SW-1420).
 - [ ] Samostalna i Mrežna igra.
 - [ ] Obje palete boja.
 - [ ] Svaki podatak i radnja starog ekrana postoje u novom.

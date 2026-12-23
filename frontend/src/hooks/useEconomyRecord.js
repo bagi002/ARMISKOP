@@ -4,9 +4,10 @@ import useRetryableRecord from './useRetryableRecord';
 const NOTICE_DURATION_MS = 4000;
 
 // Ucitava zapis (grad, drzava) i izvrsava akcije koje vracaju osvezen zapis, uz kratku potvrdu uspeha.
-// Prolazni 404 tokom obracuna poteza se retry-uje; stari zapis ostaje dok novi ne stigne (soft refresh).
-function useEconomyRecord(load, reloadKey) {
-  const { record, error, isLoading, reload: retry, setRecord } = useRetryableRecord(load, reloadKey, { keepPrevious: true });
+// `source` je iz screenRecords.js, pa se zapis pamti i poslije zatvaranja ekrana (REQ-SW-1420). Prolazni 404 tokom obracuna poteza se retry-uje; stari zapis ostaje dok novi ne stigne (soft refresh).
+function useEconomyRecord(source) {
+  const reloadKey = source.key;
+  const { record, error, isLoading, reload: retry, setRecord } = useRetryableRecord(source, reloadKey, { keepPrevious: true });
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
   const [busyAction, setBusyAction] = useState('');

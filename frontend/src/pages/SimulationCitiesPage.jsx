@@ -3,7 +3,7 @@ import WorldDirectoryScope from '../components/world/WorldDirectoryScope';
 import WorldCitiesDesk from '../components/world/WorldCitiesDesk';
 import { useMemo } from 'react';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { fetchSimulationEconomy } from '../api/simulationEconomyApi';
+import { screenRecords } from '../utils/screenRecords';
 import { CityReturnProvider } from '../context/ConfederationViewContext';
 import { matchesDirectoryQuery } from '../utils/atlasDirectoryUi';
 import { withParam } from '../utils/engineerFilters';
@@ -19,7 +19,7 @@ function CitiesWorkspace({ simulationId, desk }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { pathname, search } = useLocation();
   const { ownsCityState, usesSeats, isLoading: seatLoading, loadError, reloadOwnership } = useMultiplayer();
-  const { record, error, isLoading, reload } = useRetryableRecord(() => fetchSimulationEconomy(simulationId), simulationId);
+  const { record, error, isLoading, reload } = useRetryableRecord(screenRecords.cities(simulationId));
   const query = searchParams.get('q') ?? '';
   const stateFilter = searchParams.get('state') ?? '';
   const mineOnly = searchParams.get('mine') === '1' && usesSeats;

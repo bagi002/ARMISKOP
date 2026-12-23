@@ -4679,4 +4679,20 @@ component "Nacionalnosti u editoru mapa\n(MapEditorShareEditor)" as NationShares
 MoneyShares1012 --> ShareBalance1012
 ArmyShares1012 --> ShareBalance1012 : prvo neraspoređeni dio
 NationShares1012 --> ShareBalance1012
+
+' REQ-SW-1420: ekran se otvara bez poruke učitavanja (#1007)
+component "Meni igre i sekcije države\n(useScreenPreload)" as MenuPreload1007
+component "Zadržavanje prethodnog ekrana\n(ScreenGate, screenHold)" as ScreenGate1007
+component "Kod i podaci po adresi\n(screenPreload)" as ScreenPreload1007
+component "Spisak podataka ekrana\n(screenRecords)" as ScreenRecords1007
+component "Posljednji podaci ekrana\n(screenMemory)" as ScreenMemory1007
+component "Ekrani partije\n(useScreenRecord, useRetryableRecord, useOwnedRecord)" as Screens1007
+component "Radnja, potez, sjedište\n(multiplayerSeat, simulationSharedCache)" as Clear1007
+MenuPreload1007 --> ScreenPreload1007
+ScreenGate1007 --> ScreenPreload1007
+ScreenPreload1007 --> ScreenRecords1007
+ScreenPreload1007 --> ScreenMemory1007
+Screens1007 --> ScreenRecords1007
+Screens1007 --> ScreenMemory1007 : odmah posljednji, pa novi podaci
+Clear1007 --> ScreenMemory1007 : briše zapise partije
 @enduml

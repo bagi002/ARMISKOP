@@ -1,23 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchSimulationEngineer, fetchSimulationEngineers } from '../api/simulationEducationApi';
+import { fetchSimulationEngineer } from '../api/simulationEducationApi';
+import { screenRecords } from '../utils/screenRecords';
+import useScreenRecord from './useScreenRecord';
 
 // Imenik inženjera; `reload` ponavlja neuspjelo učitavanje (REQ-SW-1073).
 function useSimulationEngineers(simulationId) {
   const [attempt, setAttempt] = useState(0);
-  const [record, setRecord] = useState(null);
+  const { record, setRecord, loadRecord } = useScreenRecord(screenRecords.engineers(simulationId));
   const [error, setError] = useState('');
 
   useEffect(() => {
     let isActive = true;
-    setRecord(null);
     setError('');
-    fetchSimulationEngineers(simulationId)
+    loadRecord()
       .then((response) => isActive && setRecord(response))
       .catch((loadError) => isActive && setError(loadError.message));
     return () => {
       isActive = false;
     };
-  }, [simulationId, attempt]);
+  }, [attempt, loadRecord, setRecord]);
 
   const reload = useCallback(() => setAttempt((current) => current + 1), []);
   return { record, error, reload };

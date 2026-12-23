@@ -1,5 +1,6 @@
 import { clearInFlightGets } from '../api/sharedGetRequest.js';
 import { announceSimulationChange, isSimulationChange } from './simulationChangeEvents.js';
+import { clearScreenMemory } from './screenMemory.js';
 import { installSharedCacheInvalidation, invalidateSimulationCache } from './simulationSharedCache.js';
 
 const SEAT_KEY_PREFIX = 'armiskop.multiplayer.seat.';
@@ -18,6 +19,7 @@ function writeSeat(simulationId, playerId) {
   else globalThis.localStorage?.removeItem(key);
   clearInFlightGets(simulationId);
   invalidateSimulationCache(simulationId);
+  clearScreenMemory(simulationId);
   globalThis.dispatchEvent?.(new CustomEvent(SEAT_EVENT, { detail: { simulationId: Number(simulationId), playerId } }));
 }
 
@@ -73,6 +75,7 @@ function installMultiplayerFetch() {
       if (response?.ok && isSimulationChange(method, url)) {
         clearInFlightGets(match[1]);
         invalidateSimulationCache(match[1], ['simulation', 'map']);
+        clearScreenMemory(match[1]);
         announceSimulationChange(match[1], { method, url, status: response.status });
       }
       return response;

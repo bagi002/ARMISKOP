@@ -20492,3 +20492,17 @@
     troši neraspoređeni dio, a smanjenje se vraća u njega. Pravilo je u jednoj funkciji (`shareBalanceUi.balanceShares`), a
     koristi je i podjela nacionalnosti u editoru mapa. Dugme „Dopuni do 100%“ na kartici Novac više nije potrebno. Server i
     dalje provjerava zbir i minimume.
+
+- id: REQ-SW-1420
+  name: Ekran se otvara bez poruke učitavanja
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #1007. Dopuna REQ-SW-1404, REQ-SW-1405, REQ-SW-1205 i REQ-SW-620. `screenMemory.js` pamti posljednje podatke svakog
+    otvorenog ekrana po partiji i sjedištu, a `screenRecords.js` je jedini spisak tih podataka. Povratak na ekran u istom potezu
+    odmah prikazuje posljednje podatke; novi se traže u pozadini i zamijene ih, a nepromijenjen odgovor ne crta ekran ponovo.
+    Završen potez, uspješna radnja i promjena sjedišta brišu zapise partije, a odgovor na zahtjev poslat prije toga se ne pamti,
+    pa podaci jednog igrača nikad nisu vidljivi drugom. Pri prvom otvaranju `ScreenGate` zadržava prethodni ekran dok ne stignu
+    kod i podaci novog, najviše 400 ms. Poruka učitavanja se vidi tek poslije 400 ms od otvaranja, na mjestu koje je već
+    rezervisano u okviru ekrana, i uz smanjene pokrete. Kod i podaci ekrana kreću čim pokazivač ili fokus stane na stavku menija ili
+    sekciju države. Greška, ponovni pokušaj i provjera radnji na serveru ostaju isti.

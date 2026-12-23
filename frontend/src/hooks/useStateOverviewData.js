@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
-import { fetchSimulationMap } from '../api/simulationMapApi';
-import { fetchSimulationWars } from '../api/simulationWarsApi';
-import { fetchStateRelations } from '../api/simulationDiplomacyApi';
+import { loadScreenRecord, readScreenRecord } from '../utils/screenMemory';
+import { screenRecords } from '../utils/screenRecords';
 import { readSharedRecord, writeSharedRecord } from '../utils/simulationSharedCache';
 
 // Podaci Pregleda "Moje drzave" (REQ-SW-622, REQ-SW-1405): mapa (dijeljena), ratovi i odnosi.
 // Greska jednog dijela ne rusi Pregled (karta tada pokazuje da podatak nije dostupan).
 function useStateOverviewData(simulationId, stateId, refreshKey) {
   const [data, setData] = useState(() => ({
-    map: readSharedRecord('map', simulationId) ?? undefined,
-    wars: undefined,
-    relations: undefined
+    map: readSharedRecord('map', simulationId) ?? readScreenRecord(screenRecords.map(simulationId)) ?? undefined,
+    wars: readScreenRecord(screenRecords.wars(simulationId)) ?? undefined,
+    relations: readScreenRecord(screenRecords.relations(simulationId, stateId)) ?? undefined
   }));
   useEffect(() => {
     let isActive = true;
@@ -19,15 +18,15 @@ function useStateOverviewData(simulationId, stateId, refreshKey) {
     if (cachedMap) {
       settle('map')(cachedMap);
     } else {
-      fetchSimulationMap(simulationId)
+      loadScreenRecord(screenRecords.map(simulationId), { recent: true })
         .then((record) => {
           writeSharedRecord('map', simulationId, record);
           settle('map')(record);
         })
         .catch(() => settle('map')(null));
     }
-    fetchSimulationWars(simulationId).then(settle('wars')).catch(() => settle('wars')(null));
-    fetchStateRelations(simulationId, stateId).then(settle('relations')).catch(() => settle('relations')(null));
+    loadScreenRecord(screenRecords.wars(simulationId)).then(settle('wars')).catch(() => settle('wars')(null));
+    loadScreenRecord(screenRecords.relations(simulationId, stateId)).then(settle('relations')).catch(() => settle('relations')(null));
     return () => {
       isActive = false;
     };

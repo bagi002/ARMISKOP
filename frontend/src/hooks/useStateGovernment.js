@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   appointGovernmentMember,
   dismissGovernmentMember,
-  fetchStateGovernment,
   reshuffleGovernment
 } from '../api/simulationGovernmentApi';
 import { announceOpenItemsChanged } from '../utils/dispatchUi';
+import { screenRecords } from '../utils/screenRecords';
+import useScreenRecord from './useScreenRecord';
 
 // Poruka o imenovanju sa upozorenjem o skoroj penziji (REQ-SW-1182).
 function describeAppointmentNotice(engineer, label, appointment) {
@@ -15,19 +16,19 @@ function describeAppointmentNotice(engineer, label, appointment) {
 
 // Vlada drzave (REQ-SW-308): ucitavanje, imenovanje i razresenje sa porukom o ishodu.
 function useStateGovernment(simulationId, stateId) {
-  const [record, setRecord] = useState(null);
+  const { record, setRecord, loadRecord } = useScreenRecord(screenRecords.government(simulationId, stateId));
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      setRecord(await fetchStateGovernment(simulationId, stateId));
+      setRecord(await loadRecord());
       setError('');
     } catch (loadError) {
       setError(loadError.message);
     }
-  }, [simulationId, stateId]);
+  }, [loadRecord, setRecord]);
 
   useEffect(() => {
     load();

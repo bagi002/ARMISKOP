@@ -306,6 +306,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Članica može pregledati novac i knjigu zajedničke kase. Stari linkovi na raspodjelu i dugove i dalje rade.
 - **Raspodjela do 100%** (REQ-SW-1419): kase i budžeti vojski imaju klizač, broj i bravu. Ostale stavke se same poravnaju, zaključane
   se ne diraju, a klizač stane na minimumu i kaže zašto. Kod vojski se prvo troši neraspoređeni dio.
+- **Otvaranje ekrana bez „Učitavanje…“** (REQ-SW-1420): već otvoren ekran odmah prikazuje posljednje podatke, a novi stižu u pozadini.
+  Pri prvom otvaranju prethodni ekran ostaje do 400 ms, a poruka se vidi tek poslije toga. Potez, radnja i promjena sjedišta brišu stare podatke.
 - Vlada "Moje drzave" (REQ-SW-624): odluke koje cekaju premijera kao kartice (ko predlaze, posljedica, rok) sa
   Prihvati / Odbij / Kontra na kartici, sema kabineta (premijer gore, ministri u redu, traka kompetencije, prazno mjesto "Imenuj";
   oznaka AI/igrac samo u GM) i resor u bocnom panelu: smjernice, vremenska linija resora i poredjenje kandidata.

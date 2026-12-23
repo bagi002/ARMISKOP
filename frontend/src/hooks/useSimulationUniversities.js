@@ -1,24 +1,26 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchSimulationUniversities } from '../api/simulationEducationApi';
+import { screenRecords } from '../utils/screenRecords';
+import useScreenRecord from './useScreenRecord';
 
 // Univerziteti sveta; `reload` ponavlja neuspjelo učitavanje (REQ-SW-1073).
 function useSimulationUniversities(simulationId) {
   const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState({ key: '', record: null, error: '' });
-  const key = `${simulationId}:${attempt}`;
+  const { record, setRecord, loadRecord } = useScreenRecord(screenRecords.universities(simulationId));
+  const [error, setError] = useState('');
 
   useEffect(() => {
     let isActive = true;
-    fetchSimulationUniversities(simulationId)
-      .then((record) => isActive && setState({ key, record, error: '' }))
-      .catch((error) => isActive && setState({ key, record: null, error: error.message }));
+    setError('');
+    loadRecord()
+      .then((response) => isActive && setRecord(response))
+      .catch((loadError) => isActive && setError(loadError.message));
     return () => {
       isActive = false;
     };
-  }, [simulationId, key]);
+  }, [attempt, loadRecord, setRecord]);
 
   const reload = useCallback(() => setAttempt((current) => current + 1), []);
-  return state.key === key ? { record: state.record, error: state.error, reload } : { record: null, error: '', reload };
+  return { record, error, reload };
 }
 
 export { useSimulationUniversities };

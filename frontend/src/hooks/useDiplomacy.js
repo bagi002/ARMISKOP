@@ -3,21 +3,21 @@ import {
   answerDiplomacyOffer, answerUnificationOffer, cancelDiplomacyTreaty, sendDiplomacyOffer, sendUnificationOffer
 } from '../api/simulationDiplomacyApi';
 import { OFFER_VALID_TURNS, describeOfferWait } from '../../../shared/diplomacy/index.js';
+import useScreenRecord from './useScreenRecord';
 
 const ANSWER_NOTICES = { accept: 'Ponuda je prihvaćena.', reject: 'Ponuda je odbijena.', withdraw: 'Ponuda je povučena.' };
 
 const UNIFICATION_NOTICES = { accept: 'Države su ujedinjene.', reject: 'Ujedinjenje je odbijeno.', withdraw: 'Ponuda ujedinjenja je povučena.' };
 
-// Ucitavanje diplomatije i radnje GM-a (REQ-SW-371); load vraca pregled ili odnose drzave.
+// Ucitavanje diplomatije i radnje GM-a (REQ-SW-371); source je pregled ili odnosi drzave iz screenRecords.
 // onUnified se zove poslije prihvatanja i vraca false kada ponovno ucitavanje nema smisla (pripojena drzava).
-function useDiplomacy(load, deps, { onUnified = null } = {}) {
-  const [record, setRecord] = useState(null);
+function useDiplomacy(source, { onUnified = null } = {}) {
+  const { record, setRecord, loadRecord } = useScreenRecord(source);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const reload = useCallback(() => load().then(setRecord).catch((loadError) => setError(loadError.message)), deps);
+  const reload = useCallback(() => loadRecord().then(setRecord).catch((loadError) => setError(loadError.message)), [loadRecord, setRecord]);
 
   useEffect(() => {
     reload();

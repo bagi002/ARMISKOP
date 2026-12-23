@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchSimulationMap } from '../api/simulationMapApi';
+import { loadScreenRecord, readScreenRecord } from '../utils/screenMemory';
+import { screenRecords } from '../utils/screenRecords';
 import { invalidateSimulationCache, readSharedRecord, writeSharedRecord } from '../utils/simulationSharedCache';
 
 // Sazeta karta Sredista (REQ-SW-954, REQ-SW-1405). Zapis mape je najveci zahtjev ekrana, pa krece tek kada je
@@ -20,7 +21,7 @@ function useMapPreview(simulationId, { enabled, seat, turnNumber }) {
     if (version === 0 && readSharedRecord('map', simulationId, seat)) return undefined;
     let isActive = true;
     setResult((previous) => (previous?.key === key ? { ...previous, isLoading: true } : null));
-    fetchSimulationMap(simulationId)
+    loadScreenRecord(screenRecords.map(simulationId), { recent: version === 0 })
       .then((record) => {
         writeSharedRecord('map', simulationId, record, seat);
         if (isActive) setResult({ key, error: '', isLoading: false });
@@ -30,7 +31,7 @@ function useMapPreview(simulationId, { enabled, seat, turnNumber }) {
   }, [enabled, key, seat, simulationId, version]);
 
   const current = result?.key === key ? result : null;
-  const record = readSharedRecord('map', simulationId, seat) ?? cached ?? null;
+  const record = readSharedRecord('map', simulationId, seat) ?? cached ?? readScreenRecord(screenRecords.map(simulationId));
   return { record, error: current?.error ?? '', isLoading: current ? current.isLoading : !record, reload };
 }
 

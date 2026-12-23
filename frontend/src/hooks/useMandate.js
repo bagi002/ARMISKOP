@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchMandate, saveMandateOption, saveMandateSettings } from '../api/simulationGovernmentApi';
+import { saveMandateOption, saveMandateSettings } from '../api/simulationGovernmentApi';
+import { screenRecords } from '../utils/screenRecords';
+import useScreenRecord from './useScreenRecord';
 
 // Mandat funkcije (REQ-SW-379, REQ-SW-380): opcije, zastavica premijera i istorija; izmjene se cuvaju odmah.
 function useMandate(simulationId, stateId, post, refreshKey) {
-  const [record, setRecord] = useState(null);
+  const { record, setRecord, loadRecord } = useScreenRecord(screenRecords.mandate(simulationId, stateId, post));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const writing = useRef(false);
@@ -13,14 +15,14 @@ function useMandate(simulationId, stateId, post, refreshKey) {
     if (writing.current) return;
     const request = ++read.current;
     try {
-      const next = await fetchMandate(simulationId, stateId, post);
+      const next = await loadRecord();
       if (request !== read.current) return;
       setRecord(next);
       setError('');
     } catch (loadError) {
       if (request === read.current) setError(loadError.message);
     }
-  }, [simulationId, stateId, post]);
+  }, [loadRecord, setRecord]);
 
   useEffect(() => {
     load();

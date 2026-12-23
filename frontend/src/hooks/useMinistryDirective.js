@@ -1,29 +1,35 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { fetchMinistryDirective, saveMinistryDirective } from '../api/simulationGovernmentApi';
+import { saveMinistryDirective } from '../api/simulationGovernmentApi';
 import { normalizeMinistryDirective, planMinistry } from '../utils/governmentEngine';
+import { screenRecords } from '../utils/screenRecords';
+import useScreenRecord from './useScreenRecord';
+
+const NO_DRAFT = Object.freeze({ base: null, draft: null });
 
 // Mandat ministra (REQ-SW-312..314): nacrt podesavanja sa pregledom uzivo (isti planer kao potez)
 // i cuvanje. refreshKey ponovo ucitava (npr. promena ministra).
 function useMinistryDirective(simulationId, stateId, ministry, refreshKey) {
-  const [record, setRecord] = useState(null);
-  const [draft, setDraft] = useState(null);
+  const source = screenRecords.directive(simulationId, stateId, ministry);
+  const { record, setRecord, loadRecord } = useScreenRecord(source);
+  // Nacrt važi za zapis na kojem je započet (`base`); dok ga igrač ne dira, prati učitane postavke.
+  const [edited, setEdited] = useState(NO_DRAFT);
+  const pickDraft = (current) => (record && current.base === record ? current.draft : record?.directive ?? null);
+  const draft = pickDraft(edited);
+  const setDraft = (next) => setEdited((current) => ({
+    base: record, draft: typeof next === 'function' ? next(pickDraft(current)) : next
+  }));
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const accept = (next) => {
-    setRecord(next);
-    setDraft(next.directive);
-  };
-
   const load = useCallback(async () => {
     try {
-      accept(await fetchMinistryDirective(simulationId, stateId, ministry));
+      setRecord(await loadRecord());
       setError('');
     } catch (loadError) {
       setError(loadError.message);
     }
-  }, [simulationId, stateId, ministry]);
+  }, [loadRecord, setRecord]);
 
   useEffect(() => {
     load();
@@ -37,7 +43,7 @@ function useMinistryDirective(simulationId, stateId, ministry, refreshKey) {
     setBusy(true);
     setNotice('');
     try {
-      accept(await saveMinistryDirective(simulationId, stateId, ministry, normalizeMinistryDirective(ministry, draft)));
+      setRecord(await saveMinistryDirective(simulationId, stateId, ministry, normalizeMinistryDirective(ministry, draft)));
       setError('');
       setNotice('Upravljanje je sačuvano.');
       return true;

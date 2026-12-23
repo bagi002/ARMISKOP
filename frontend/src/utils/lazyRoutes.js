@@ -49,6 +49,30 @@ const SimulationWarsPage = lazy(loadSimulationWarsPage);
 const SimulationWarDetailPage = lazy(loadSimulationWarDetailPage);
 const SimulationBattleDetailPage = lazy(loadSimulationBattleDetailPage);
 
+// Kod ekrana partije po imenu iz screenPreload.js: najava pokazivačem i zadržavanje prethodnog ekrana (REQ-SW-1420).
+const screenPages = Object.freeze({
+  home: loadSimulationHomePage,
+  map: loadSimulationMapPage,
+  states: loadSimulationStatesPage,
+  state: loadSimulationStatePage,
+  armies: loadSimulationArmiesPage,
+  army: loadSimulationArmyDetailsPage,
+  market: loadSimulationMarketPage,
+  cities: loadSimulationCitiesPage,
+  city: loadSimulationCityPage,
+  factories: loadSimulationFactoriesPage,
+  universities: loadSimulationUniversitiesPage,
+  engineers: loadSimulationEngineersPage,
+  companies: loadSimulationCompaniesPage,
+  statistics: loadSimulationStatisticsPage,
+  chronicle: loadSimulationChroniclePage,
+  diplomacy: loadSimulationDiplomacyPage,
+  un: loadSimulationUnPage,
+  wars: loadSimulationWarsPage,
+  war: loadSimulationWarDetailPage,
+  battle: loadSimulationBattleDetailPage
+});
+
 let prefetched = false;
 
 // Poslije ulaska u partiju unaprijed povući najčešće ekrane (Mapa, Država, Vojska) bez blokiranja prikaza.
@@ -91,5 +115,6 @@ export {
   SimulationWarsPage,
   UiKitPage,
   prefetchGamePages,
-  resetPrefetchForTest
+  resetPrefetchForTest,
+  screenPages
 };

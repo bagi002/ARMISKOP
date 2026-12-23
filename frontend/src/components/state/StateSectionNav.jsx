@@ -33,6 +33,7 @@ function StateSectionNav({ groups, activeKey, onSelect, ...rest }) {
                 key={item.key}
                 ref={(element) => { itemRefs.current[index] = element; }}
                 type="button"
+                data-preload-tab={item.key}
                 className={`ui-tab sc-nav-item${isActive ? ' is-active' : ''}${item.alert ? ' has-alert' : ''}`}
                 aria-current={isActive ? 'page' : undefined}
                 aria-keyshortcuts={item.shortcut ? `Alt+${item.shortcut}` : undefined}

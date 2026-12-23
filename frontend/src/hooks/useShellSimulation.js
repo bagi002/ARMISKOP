@@ -4,6 +4,8 @@ import { createRecordPoller } from '../utils/recordPoller';
 import { SIMULATION_TIMEOUT_MS } from '../utils/softRefreshUi';
 import { UN_SNAPSHOT_CHANGED } from '../utils/unDeskUi';
 import { SIMULATION_CHANGED_EVENT } from '../utils/simulationChangeEvents';
+import { writeScreenRecord } from '../utils/screenMemory';
+import { screenRecords } from '../utils/screenRecords';
 import { invalidateSimulationCache, readSharedRecord, writeSharedRecord } from '../utils/simulationSharedCache';
 
 // Više radnji zaredom (npr. više ulaganja) daje jedno očitavanje.
@@ -30,6 +32,8 @@ function useShellSimulation(simulationId) {
       load: async (signal) => {
         const snapshot = await fetchSimulationById(simulationId, { signal });
         writeSharedRecord('simulation', simulationId, snapshot);
+        // Ekrani koji čitaju isti zapis (vojske, države, UN) otvaraju se bez čekanja i traže svjež u pozadini.
+        writeScreenRecord(screenRecords.simulation(simulationId), snapshot, { recent: false });
         return snapshot;
       },
       timeoutMs: SIMULATION_TIMEOUT_MS,

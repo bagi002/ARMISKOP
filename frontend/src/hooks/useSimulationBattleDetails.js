@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   concludeSimulationBattle,
-  fetchSimulationBattleDetail,
   renameSimulationBattle,
   withdrawSimulationBattleUnits
 } from '../api/simulationBattlesApi';
+import { screenRecords } from '../utils/screenRecords';
+import useScreenRecord from './useScreenRecord';
 
 // Detalj bitke: pojacanja dolaze kretanjem na mapi (REQ-SW-353), ovdje ostaju povlacenje i ime bitke.
 function useSimulationBattleDetails(simulationId, warId, battleId) {
-  const [detail, setDetail] = useState(null);
+  const { record: detail, setRecord: setDetail, loadRecord } = useScreenRecord(screenRecords.battle(simulationId, warId, battleId));
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('overview');
@@ -21,13 +22,13 @@ function useSimulationBattleDetails(simulationId, warId, battleId) {
     setError('');
 
     try {
-      setDetail(await fetchSimulationBattleDetail(simulationId, warId, battleId));
+      setDetail(await loadRecord());
     } catch (loadError) {
       setError(loadError.message);
     } finally {
       setIsLoading(false);
     }
-  }, [battleId, simulationId, warId]);
+  }, [loadRecord, setDetail]);
 
   useEffect(() => {
     loadDetail();
