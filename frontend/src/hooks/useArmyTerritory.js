@@ -1,0 +1,55 @@
+import { useMemo, useState } from 'react';
+import { applyBattleProgress } from '../utils/mapEngine';
+import { AREA_LEVELS, applyLayoutToNodes, buildTerritoryBase, describeTerritory, resolveFocusDomain } from '../utils/armyTerritoryUi';
+import { buildOwnerGeometry } from '../utils/mapRenderGeometry';
+
+const LEVEL_KEY = 'armiskop.armyMap.areaLevel';
+
+function readLevel() {
+  try { return Number(globalThis.localStorage?.getItem(LEVEL_KEY)) || AREA_LEVELS[0].key; } catch (_error) { return AREA_LEVELS[0].key; }
+}
+
+const toPath = (path) => (path && typeof Path2D !== 'undefined' ? new Path2D(path) : null);
+
+// Linije svih prostora jednog prikaza grade se zajedno, pa susjedi dijele istu granicu, a natpis stoji u najširem dijelu.
+function drawTerritory({ map, grid, territory }) {
+  const { ownerByCell, focus, areas } = territory;
+  const cells = map.landCells.map(Number);
+  const { paths, labels } = buildOwnerGeometry(grid, cells, cells.map((cell) => ownerByCell.get(cell) ?? null), { smoothing: 1 });
+  const inFocus = new Set(focus?.cells ?? []);
+  const outline = focus ? buildOwnerGeometry(grid, cells, cells.map((cell) => (inFocus.has(cell) ? focus.id : null)), { smoothing: 1 }) : null;
+  return {
+    ...territory,
+    areas: areas.map((area) => ({ ...area, path: paths[area.id], path2d: toPath(paths[area.id]), label: labels[area.id] })),
+    focus: focus?.cells.length ? { ...focus, path: outline.paths[focus.id], path2d: toPath(outline.paths[focus.id]), label: outline.labels[focus.id] } : null
+  };
+}
+
+// Prostor formacija na karti vojske (REQ-SW-1432). Zone se računaju kada se jedinice ili teritorija promijene, a izbor nivoa,
+// roda i formacije samo slaže već izračunate zone. drawPreview crta iste prostore za raspored poslije reorganizacije.
+function useArmyTerritory({ record, nodes, visibleIds, focusId, positions, isActive }) {
+  const { map, battles, states } = record;
+  const [level, setLevel] = useState(readLevel);
+  const [domain, setDomain] = useState(null);
+  const [lastFocus, setLastFocus] = useState(null);
+  const holderKeys = useMemo(() => (map && isActive ? applyBattleProgress(map, battles).map(String) : null), [map, battles, isActive]);
+  const base = useMemo(() => (holderKeys ? buildTerritoryBase({ map, holderKeys, nodes, states, visibleIds }) : null), [map, holderKeys, nodes, states, visibleIds]);
+  // Izbor avijacijske ili PVO formacije prikazuje njen rod; poslije toga igrač može izabrati drugi.
+  if (base && focusId !== lastFocus) {
+    setLastFocus(focusId);
+    setDomain(resolveFocusDomain(base, focusId) ?? domain);
+  }
+  const draw = (source, focus) => drawTerritory({ map, grid: source.grid, territory: describeTerritory(source, { level, domain, focusId: focus }) });
+  const territory = useMemo(() => (base ? draw(base, focusId) : null), [base, level, domain, focusId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chooseLevel = (key) => {
+    setLevel(key);
+    try { globalThis.localStorage?.setItem(LEVEL_KEY, String(key)); } catch (_error) { /* izbor važi do osvježavanja */ }
+  };
+  const drawPreview = (layout) => {
+    const planned = base && buildTerritoryBase({ map, holderKeys, nodes: applyLayoutToNodes(nodes, layout, positions, map), states, visibleIds });
+    return planned ? { ...draw({ ...planned, colorById: base.colorById }, null) } : null;
+  };
+  return { territory, setLevel: chooseLevel, setDomain, drawPreview };
+}
+
+export default useArmyTerritory;

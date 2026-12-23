@@ -33,11 +33,11 @@
 .ks-formation-scope { min-width: 200px; margin-left: 4px; }
 .ks-formation-scope h2 { margin: 0; font: 700 28px/1.05 var(--ks-naslovi); white-space: nowrap; }
 .ks-formation-scope p { margin: 0; color: var(--ks-tih); font-size: 14px; font-variant-numeric: tabular-nums; line-height: 1.25; white-space: nowrap; }
-.ks-formation-branch .ui-tabs { gap: 2px; margin: 0; padding: 3px; border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
-.ks-formation-branch .ui-tab { min-height: 32px; padding: 3px 13px; color: var(--ks-tih); font-size: 16px; font-weight: 600; white-space: nowrap; }
-.ks-formation-branch .ui-tab:hover { color: var(--ks-tekst); }
-.ks-formation-desk .ks-formation-branch .ui-tab[aria-pressed='true'] { background: linear-gradient(var(--ks-ivica), var(--ks-uzdignuto) 60%); box-shadow: var(--ks-dubina-dugme); color: var(--ks-tekst); }
-.ks-formation-desk :is(.ks-formation-branch, .ks-formation-filters) .ui-tab::after { content: none; }
+:is(.ks-formation-branch, .ks-formation-levels) .ui-tabs { gap: 2px; margin: 0; padding: 3px; border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+:is(.ks-formation-branch, .ks-formation-levels) .ui-tab { min-height: 32px; padding: 3px 13px; color: var(--ks-tih); font-size: 16px; font-weight: 600; white-space: nowrap; }
+:is(.ks-formation-branch, .ks-formation-levels) .ui-tab:hover { color: var(--ks-tekst); }
+.ks-formation-desk :is(.ks-formation-branch, .ks-formation-levels) .ui-tab[aria-pressed='true'] { background: linear-gradient(var(--ks-ivica), var(--ks-uzdignuto) 60%); box-shadow: var(--ks-dubina-dugme); color: var(--ks-tekst); }
+.ks-formation-desk :is(.ks-formation-branch, .ks-formation-levels, .ks-formation-filters) .ui-tab::after { content: none; }
 .ks-formation-head > .ui-button { margin-left: auto; }
 .ks-formation-missing { width: 100%; margin: 0; padding: 5px 0 7px 14px; color: var(--ks-paznja); }
 
@@ -82,8 +82,16 @@
 .is-list .ks-formation-map-tools { bottom: 8px; left: 8px; }
 
 /* Šta igrač upravo radi na karti: crtanje prostora ili izbor cilja naređenja. */
-.ks-formation-map .map-frame-hint { top: 84px; bottom: auto; left: 14px; max-width: 760px; padding: 8px 14px; border: 1px solid var(--ks-akcija); border-left-width: 4px; border-radius: var(--ks-oblina); background: var(--ks-udubljeno); color: var(--ks-tekst); font-size: 16px; }
+.ks-formation-map .map-frame-hint { top: 84px; bottom: auto; left: 14px; max-width: 1050px; padding: 8px 14px; border: 1px solid var(--ks-akcija); border-left-width: 4px; border-radius: var(--ks-oblina); background: var(--ks-udubljeno); color: var(--ks-tekst); font-size: 16px; }
 .is-list .ks-formation-map .map-frame-hint { top: 10px; left: 10px; max-width: calc(100% - 20px); font-size: 15px; }
+/* Čiji se prostor vidi: nivo, pa rod, pa bataljoni bez formacije tog nivoa. Uz uputstvo za crtanje prelazi u red ispod. */
+.ks-formation-levels { position: absolute; top: 84px; left: 14px; z-index: 2; display: flex; align-items: center; gap: 0 10px; padding: 4px 6px 4px 12px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-plocha); box-shadow: var(--ks-dubina-dugme); }
+.map-frame-hint ~ .ks-formation-levels, .ks-army-map-stage ~ .ks-formation-levels { top: 136px; }
+.ks-formation-levels[inert] { opacity: 0.55; }
+.ks-formation-levels > span { font: 700 18px/1.1 var(--ks-naslovi); }
+.ks-formation-loose { display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 3px 9px; border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); background: transparent; color: var(--ks-tekst); font: 400 15px/1.2 var(--ui-font-body); cursor: pointer; }
+.ks-formation-loose:hover { border-color: var(--ks-ivica); background: var(--ks-uzdignuto); }
+.ks-formation-loose > span { width: 30px; height: 6px; border: 1px solid var(--ks-crna); background: repeating-linear-gradient(90deg, var(--ks-tekst) 0 6px, var(--ks-crna) 6px 12px); }
 .ks-army-map-stage { position: absolute; top: 84px; left: 14px; z-index: 2; padding: 3px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-plocha); box-shadow: var(--ks-dubina-dugme); }
 .ks-army-map-stage .ui-tabs { margin: 0; }
 .ks-army-map-stage .ui-tab { min-height: 34px; padding: 3px 18px; }

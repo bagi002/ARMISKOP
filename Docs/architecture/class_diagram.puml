@@ -15330,7 +15330,7 @@ class armyReorganizationUi962 <<util>> {
 }
 class armyLayoutUi962 <<util>> {
   +listLayoutMembers(rows, level), compareLayouts(rows, members, change)
-  +buildFormationAreas(layout, positions, selectedIds)
+  +buildLayout(rows, members), resolveFormationColor(order)
 }
 class armyRelocationUi962 <<util>> {
   +planArmyRelocation({members, unitById, cities, positions, isOrderable})
@@ -15341,8 +15341,39 @@ class thoroughRegroupPlanner962 <<shared>> {
 }
 class formationAreasPainter962 <<canvas>> {
   +createFormationAreasUnderlay(areas, hasSelection)
-  +createFormationMarksOverlay({areas, colorByUnit, matchedIds}, next)
+  +createFormationMarksOverlay({areas, looseIds, matchedIds}, next)
 }
+
+' REQ-SW-1432: stvarni prostor formacija na karti vojske (#1020)
+class armyTerritoryUi1020 <<util>> {
+  +AREA_LEVELS : Brigade, Divizije, Armije
+  +buildTerritoryBase({map, holderKeys, nodes, states, visibleIds})
+  +describeTerritory(base, {level, domain, focusId}) : {areas, areaByUnit, loose, focus}
+  +applyLayoutToNodes(nodes, layout, positions, map)
+}
+class useArmyTerritory1020 <<hook>> {
+  +territory
+  +setLevel(key), setDomain(key), drawPreview(layout)
+}
+class armyMapAreasUi1020 <<util>> {
+  +buildMapAreas(...), pickShownUnits(nodes, options)
+  +resolveAreaAt(territory, target), hideStateLabels(scene, stateIds)
+}
+class FormationLevelTools1020 <<React>> {
+  +nivo prostora, rod, bataljoni van formacija
+}
+class moveArrowsOverlay1020 <<canvas>> {
+  +createMoveArrowsOverlay(moves, next)
+}
+class responsibilityZones1020 <<shared>> {
+  +buildStateZones({grid, landCells, holderKeys, nodes, stateId, states})
+}
+FormationMapCanvas863 *-- FormationLevelTools1020
+FormationMapCanvas863 ..> armyMapAreasUi1020
+FormationMapCanvas863 ..> moveArrowsOverlay1020
+useArmyTerritory1020 ..> armyTerritoryUi1020
+armyTerritoryUi1020 ..> responsibilityZones1020
+ArmyMapDesk962 --> useArmyTerritory1020 : prostor i prikaz „Poslije“
 ArmyFormationsView863 *-- ArmyMapDesk962
 ArmyMapDesk962 *-- FormationMapCanvas863
 ArmyMapDesk962 --> useReorganization962
@@ -15389,7 +15420,7 @@ class FormationSearch1019 <<React>> {
   +pretraga i filteri iznad stabla, tabele ili spiska formacija
 }
 class FormationMapTools1019 <<React>> {
-  +Cijela vojska, Izbor, Gradovi
+  +Cijela vojska, Izbor, Jedinice, Gradovi
 }
 class useFormationTask1019 <<hook>> {
   +task, home, backLabel, formations

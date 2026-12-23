@@ -8,7 +8,7 @@ const isAdditive = (event) => ({ additive: event.ctrlKey || event.metaKey });
 
 // Jedna formacija uz kartu (REQ-SW-1375): boja sa karte, broj jedinica, raspon i koliko ih je daleko. Uz sačuvan izbor
 // formacija koja ga može primiti nudi „Prebaci ovdje“ umjesto brojeva.
-function FormationListRow({ row, entry, isNested, isOpen, matches, drag, index, roots, selectedIds, isSaving, onToggle, onChoose, onMove }) {
+function FormationListRow({ row, entry, color, isNested, isOpen, matches, drag, index, roots, selectedIds, isSaving, onToggle, onChoose, onMove }) {
   const resolveError = (ids) => resolveMoveError(index, ids, row.id);
   const isSelected = selectedIds.has(row.id);
   const members = entry ? entry.members.filter((member) => !matches || matches.members.has(member.id)) : [];
@@ -18,14 +18,14 @@ function FormationListRow({ row, entry, isNested, isOpen, matches, drag, index, 
         {members.length ? (
           <button type="button" className="ks-formation-toggle" aria-expanded={isOpen} aria-label={`${isOpen ? 'Skupi' : 'Pokaži jedinice'}: ${row.name}`} onClick={onToggle}>{isOpen ? '▾' : '▸'}</button>
         ) : <span />}
-        <span className="ks-army-map-color" style={entry ? { background: entry.color } : { visibility: 'hidden' }} aria-hidden="true" />
+        <span className="ks-army-map-color" style={color ? { background: color } : { visibility: 'hidden' }} aria-hidden="true" />
         <button type="button" className="ks-formation-pick" aria-pressed={isSelected} title={row.name} onClick={(event) => onChoose(row.id, isAdditive(event))}>{row.name}</button>
         {canReceive(index, roots, row.id) ? (
           <GameButton size="small" disabled={isSaving} aria-label={`Prebaci izbor u: ${row.name}`} onClick={() => onMove(roots, row.id)}>Prebaci ovdje</GameButton>
         ) : (
           <>
             <span title="Jedinica u formaciji">{row.unitCount}</span>
-            <span title="Udaljenost između dvije najudaljenije jedinice">{entry ? formatKm(entry.range) : ''}</span>
+            <span title="Udaljenost između dvije najudaljenije jedinice">{row.range === null ? '' : formatKm(row.range)}</span>
             <span className={entry?.far ? 'is-far' : 'ui-muted'} title={`Jedinice ${FAR_FROM_FORMATION_KM} km ili više od sredine formacije`}>{entry ? entry.far : ''}</span>
           </>
         )}

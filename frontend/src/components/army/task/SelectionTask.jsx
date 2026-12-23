@@ -2,6 +2,7 @@ import { FAR_FROM_FORMATION_KM, describeSelection } from '../../../utils/armyFor
 import { formatKm } from '../../../utils/armyFormationPositionsUi';
 import { resolveArmyGroupDisplayName } from '../../../utils/armyGroupNameUi';
 import { formatFillWithShortage } from '../../../utils/armyNodeFormationUi';
+import { sizeOfArea } from '../../../utils/armyMapAreasUi';
 import { listMainActions, listTaskMembers } from '../../../utils/armyTaskUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { formatWeaponStat } from '../../../utils/procurementUi';
@@ -12,12 +13,18 @@ import SelectionSupply from '../formations/SelectionSupply';
 import TaskFacts from './TaskFacts';
 import TaskPanel from './TaskPanel';
 
-// Kome izbor pripada; za više grupa samo ako su sve iz iste formacije.
-function describeParent(index, roots) {
+// Kome izbor pripada; za više grupa samo ako su sve iz iste formacije. Nadređena formacija se bira klikom, a uz jednu formaciju
+// na karti stoji i koliki prostor sada drži (REQ-SW-1432).
+function SelectionNote({ index, roots, territory, cellKm2, onChoose }) {
   const parents = new Set(roots.map((id) => index.groupsById.get(id).parentGroupId ?? null));
-  if (parents.size > 1) return 'iz više formacija';
-  const parent = index.groupsById.get(Number([...parents][0]));
-  return parent ? `u sastavu: ${resolveArmyGroupDisplayName(parent)}` : 'na vrhu vojske';
+  const parent = parents.size === 1 ? index.groupsById.get(Number([...parents][0])) : null;
+  const size = roots.length === 1 ? sizeOfArea(territory, roots[0], cellKm2) : null;
+  return (
+    <>
+      {parent ? <>u sastavu: <button type="button" className="ks-formation-pick" onClick={() => onChoose(Number(parent.id))}>{resolveArmyGroupDisplayName(parent)}</button></> : parents.size > 1 ? 'iz više formacija' : 'na vrhu vojske'}
+      {size ? <> · drži <strong>{formatRoundedNumber(size)} km²</strong></> : null}
+    </>
+  );
 }
 
 // Izbor (REQ-SW-1361, REQ-SW-1417): zbir, tri glavne radnje sa ostalima u „Još“, pa podređeni, kretanje i popuna.
@@ -31,7 +38,7 @@ function SelectionTask({ work, area, commandCenter, isMap, isSaving, onArea, onB
   const members = listTaskMembers(rows, roots);
   const start = { move: () => work.open('move'), create: () => work.open('create'), area: onArea };
   return (
-    <TaskPanel ref={work.panelRef} task="selection" className="ks-formation-selection" label="Izabrane jedinice" title={describeSelection(index, roots)} note={describeParent(index, roots)}
+    <TaskPanel ref={work.panelRef} task="selection" className="ks-formation-selection" label="Izabrane jedinice" title={describeSelection(index, roots)} note={<SelectionNote index={index} roots={roots} territory={isMap ? formations.territory : null} cellKm2={mapState.record.map?.cellKm2} onChoose={selection.choose} />}
       backLabel={work.backLabel} onBack={work.back} aside={isMap ? <GameButton size="small" variant="ghost" onClick={selection.clear}>Poništi izbor</GameButton> : null}>
       <TaskFacts facts={[
         summary.units.length === 1 && roots.length === 1 && !members.length ? null : ['Jedinica', formatRoundedNumber(summary.units.length)],

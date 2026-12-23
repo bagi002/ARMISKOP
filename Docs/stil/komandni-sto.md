@@ -243,7 +243,10 @@ pripadnost i stanje su uz ime. Nad rasporedom i inventarom stoji putanja do izab
 Raspored prvo otvara Stablo (REQ-SW-1370); Spisak je druga slika iste organizacije (REQ-SW-1361). Izbor je isti u oba i na
 karti, a radnje važe za sve izabrane jedinice. Karta (REQ-SW-1375) je zaseban prikaz: formacija ima istu boju na karti i u
 spisku, uz boju uvijek stoji naziv, a prijedlog reorganizacije se vidi kao „Sada“ i „Poslije“ prije potvrde.
-Prostor formacije (REQ-SW-1377) je isprekidana linija, a puna boja unutar nje je dio koji dobija svaka brigada.
+Karta vojske (REQ-SW-1432) pokazuje teritorije, a ne oznake: boja i naziv su prostor koji formacija stvarno drži. Pripadnost se ne
+crta linijama ni trakama ispod jedinica. Oznake jedinica dolaze tek uz izbor, pogotke filtera i prijedlog, ili na „Jedinice“.
+Linija na karti uvijek znači kretanje. Isprekidan obris je prostor koji je igrač zadao (REQ-SW-1377), a tokom provjere puna boja
+unutar njega je dio koji dobija svaka brigada. Izbor nivoa (`.ks-formation-levels`) stoji gore lijevo, ispod zaglavlja.
 
 Tri vrste izbora imaju tri izgleda (REQ-SW-1417): prikaz su velike kartice sa simbolom (`.ks-formation-layouts`), vid vojske je
 prekidač uz naslov (`.ks-formation-branch`), a pretraga i filteri (`.ks-formation-search`) stoje iznad spiska na koji se odnose.

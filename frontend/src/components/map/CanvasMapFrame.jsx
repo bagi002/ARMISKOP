@@ -34,13 +34,14 @@ function describeHover(hover) {
 
 // Okvir Canvas mape (REQ-SW-335, REQ-SW-341): platno, zum, nivo detalja i oblacic pri prelazu misem.
 // tool, overlay i minLayerRatio koristi editor detalja mape (REQ-SW-344); hint je kratko uputstvo.
-// unitDepthKey i defaultUnitDepth: karta vojske pamti svoj nivo jedinica odvojeno od glavne mape (REQ-SW-1361).
+// unitDepthKey i defaultUnitDepth: karta vojske pamti svoj nivo jedinica odvojeno od glavne mape (REQ-SW-1361);
+// fixedUnitDepth drži jedan nivo i sklanja izbor, dok karta pokazuje samo jedinice na kojima se radi (REQ-SW-1432).
 // Jedinice (REQ-SW-351): selectedUnitIds, onBoxSelect, onContextMenu, focus; children su plutajuci paneli.
 function CanvasMapFrame({
   scene, fitKey, highlightKey = null, showCities = true, showDecor = true, showCityBorders = false, onSelect = null, onHoverChange = null, className = '', ariaLabel,
   tool = null, overlay = null, minLayerRatio = 0, hint = null, selectedUnitIds = null, onBoxSelect = null,
   onContextMenu = null, focus = null, initialCamera = null, onCameraChange = null, airRangePoints = null, pickOptions = null, zone = null, underlay = null, transition = null,
-  unitDepthKey = UNIT_DEPTH_STORAGE_KEY, defaultUnitDepth, children = null
+  unitDepthKey = UNIT_DEPTH_STORAGE_KEY, unitDepthTitle, defaultUnitDepth, fixedUnitDepth = null, describeTarget = null, children = null
 }) {
   const [unitDepth, setUnitDepth] = useState(() => readStoredUnitDepth(unitDepthKey, defaultUnitDepth));
   const changeUnitDepth = (value) => {
@@ -49,12 +50,13 @@ function CanvasMapFrame({
   };
   const map = useCanvasMap(scene, {
     fitKey, highlightKey, showCities, showDecor, showCityBorders, onSelect, onHoverChange, tool, overlay, minLayerRatio, selectedUnitIds, onBoxSelect, onContextMenu, focus,
-    airRangePoints, unitDepth, pickOptions, initialCamera, onCameraChange, zone, underlay, transition
+    airRangePoints, unitDepth: fixedUnitDepth ?? unitDepth, pickOptions, initialCamera, onCameraChange, zone, underlay, transition
   });
   const hasUnits = (scene?.units?.length ?? 0) > 0;
   const level = resolveZoomLevel(map.zoomRatio);
   const hover = map.hover?.kind === 'unit' && !hasUnits ? null : map.hover;
-  const isClickable = hover && hover.kind !== 'state';
+  const targetName = hover ? describeTarget?.(hover) ?? null : null;
+  const isClickable = hover && (hover.kind !== 'state' || targetName !== null);
 
   return (
     <div className={`map-frame ${className}`}>
@@ -66,7 +68,7 @@ function CanvasMapFrame({
         {...map.pointerHandlers}
       />
       <MapZoomControls viewport={map} />
-      {hasUnits ? <MapUnitDepthControl value={unitDepth} onChange={changeUnitDepth} /> : null}
+      {hasUnits && fixedUnitDepth === null ? <MapUnitDepthControl title={unitDepthTitle} value={unitDepth} onChange={changeUnitDepth} /> : null}
       <span className="map-zoom-level" title="Nivo detalja mape">
         {level.label} · {map.zoomRatio.toFixed(1)}x
       </span>
@@ -80,7 +82,7 @@ function CanvasMapFrame({
       {children}
       {hover && map.pointer ? (
         <span className="map-canvas-tooltip" style={{ left: map.pointer.x + 14, top: map.pointer.y + 14 }}>
-          {describeHover(hover)}
+          {targetName ?? describeHover(hover)}
         </span>
       ) : null}
     </div>

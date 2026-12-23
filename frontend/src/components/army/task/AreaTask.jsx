@@ -56,6 +56,7 @@ function AreaTask({ work, area, isSaving }) {
   return (
     <TaskPanel {...frame} title="Prostor">
       <p>{describeStatus(status)}</p>
+      <p className="ks-task-guide">Isprekidana linija je prostor koji si zadao. Obojeno je ono što formacija sada drži, a mijenja se kako jedinice stižu.</p>
       <div className="ks-task-buttons">
         <GameButton disabled={isBusy} title="Vidi ko nije na svom mjestu i vrati ga" onClick={redeploy}>Rasporedi ponovo</GameButton>
         <GameButton disabled={isBusy} title="Zaokruži novu granicu na karti" onClick={draw}>Promijeni prostor</GameButton>

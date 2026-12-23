@@ -19606,9 +19606,8 @@
     formacije) i Naoružanje (ima / treba po vrsti), pretragu po jedinici i gradu i filtere: fali oprema, 120 km ili
     više od formacije, rezervni sastav, u bici. Klik bira red, Ctrl i kvadratić dodaju, Shift bira niz, dvoklik otvara
     naoružanje, a prevlačenje izbora na formaciju ga premješta. Popuna jedinice kojoj nešto fali ne prikazuje se kao 100%.
-    Izbor je zajednički za spisak i kartu. Traka ispod oznake jedinice ima boju njene formacije, a
-    izabrana formacija dobija svoje područje. Karta bira samo ovu
-    vojsku, prima ista naređenja kao glavna mapa i pamti svoj nivo jedinica. Bez mape partije i pri grešci mape sastav i
+    Izbor je zajednički za spisak i kartu. Mala karta pokazuje jedinice izbora i prostor njihove formacije
+    (REQ-SW-1432). Karta bira samo ovu vojsku, prima ista naređenja kao glavna mapa i pamti svoj nivo jedinica. Bez mape partije i pri grešci mape sastav i
     naoružanje se i dalje uređuju.
     Za izbor postoje: sastav (formacije po udaljenosti sa razlogom zabrane, nova formacija od izbora), naoružanje i popuna
     (ima, treba, fali i u Rezervi; popuna, modernizacija, elitnost, automatska popuna) i kretanje (naređenja, slanje u grad
@@ -19905,11 +19904,10 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue-i #962 i #1019. Dopuna REQ-SW-1361. Raspored ima prikaz Karta (`?layout=map`) preko cijele površine. Svaka formacija
-    ima svoju boju: područje koje obuhvata njene jedinice, naziv uz područje i traku ispod oznake svake jedinice. Kopno i
-    avijacija pokrivaju istu teritoriju, pa Raspored otvoren na Karti počinje Kopnenom vojskom; vid vojske je zajednički
-    za sva tri prikaza. Pogoci pretrage i filtera dobijaju žuti okvir. Izbor ističe svoju formaciju, a ostale stišava.
-    Dok ništa nije izabrano, ploča desno je spisak formacija sa istom bojom, brojem podređenih, rasponom i brojem onih koji
+    Issue-i #962, #1019 i #1020. Dopuna REQ-SW-1361. Raspored ima prikaz Karta (`?layout=map`) preko cijele površine. Svaka
+    formacija ima svoju boju i naziv na teritoriji koju stvarno drži (REQ-SW-1432). Kopno i avijacija pokrivaju istu
+    teritoriju, pa Karta uvijek prikazuje jedan vid vojske i nema izbor „Sve“; Stablo i Spisak ga imaju. Pogoci pretrage i filtera dobijaju žuti okvir. Izbor ističe svoju formaciju, a ostale stišava.
+    Dok ništa nije izabrano, ploča desno je spisak formacija, sa istom bojom uz one čiji je prostor na karti, brojem podređenih, rasponom i brojem onih koji
     su daleko (120 km i više). Izabrana formacija pokazuje svoje jedinice sa gradom i udaljenošću. U spisku uz izbor svaka
     formacija koja ga može primiti nudi „Prebaci ovdje“, a jedinica se može i prevući na formaciju. Sve radnje za izbor su
     na Karti (REQ-SW-1417). Stablo nema malu kartu, a „Prikaži na karti“ iz njega otvara Kartu na izboru. Bez mape partije
@@ -19928,7 +19926,7 @@
     ostala daleko i dalje nego prije bira se samo ako bolje nema. „Premještanje“ ne mijenja sastav: svaka daleka jedinica
     dobija naređenje za najbliži svoj slobodan grad do 90 km od sredine formacije, svaka u drugi grad. Rezervni sastav,
     jedinice u bici i one koje su već na putu ne dobijaju novo naređenje.
-    Izabrani način se vidi na karti: strelice pokazuju izmjene, a „Sada“ i „Poslije“ mijenjaju područja. „Po formacijama“
+    Izabrani način se vidi na karti: strelice pokazuju izmjene, a „Sada“ i „Poslije“ prostor koji bi formacije stvarno držale (REQ-SW-1432). „Po formacijama“
     pokazuje broj, raspon i daleke prije i poslije. Svaka stavka se može skinuti, a brojevi važe samo za prihvaćene.
     Ništa se ne mijenja prije potvrde. Kada vojska ima divizije, prva dva načina važe i za brigade.
 
@@ -19937,7 +19935,7 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue-i #963 i #1019. Dopuna REQ-SW-1375. Izabranoj brigadi, diviziji ili armiji igrač na Karti zadaje prostor: „Zadaj
+    Issue-i #963, #1019 i #1020. Dopuna REQ-SW-1375. Izabranoj brigadi, diviziji ili armiji igrač na Karti zadaje prostor: „Zadaj
     prostor“, pa linija mišem oko prostora. Iz Stabla i Spiska ista radnja otvara Kartu i počinje crtanje. Računa se samo teritorija pod kontrolom njegove države. Prostor se dijeli odozgo nadolje na
     povezane dijelove srazmjerne broju jedinica: svaka brigada divizije dobija svoj dio, a svaka jedinica mjesto u dijelu svoje
     brigade. Dijelovi se dodjeljuju tako da ukupan put bude najmanji. Jedinica ide u grad blizu sredine svog dijela, pri čemu
@@ -19945,6 +19943,8 @@
     jedinice iste brigade mijenjaju mjesta kada to skraćuje put. Rezervni sastav i avijacija idu samo u grad. Jedinica u bici
     ne dobija naređenje. Prije potvrde karta pokazuje dijelove i strelice, a ploča mjesto i put svake jedinice; jedna potvrda
     izdaje sva naređenja. Ponovljen raspored na mjestu ne pokreće nikoga.
+    Zadati prostor je cilj: karta i dalje boji ono što formacija stvarno drži (REQ-SW-1432), pa se boja približava zadatoj
+    liniji tek kako jedinice stižu.
     Prostor ostaje upisan uz formaciju (radnja `area` u grupnom zahtjevu, REQ-SW-1360): vidi se isprekidanom linijom, uz broj
     jedinica koje su u njemu i na putu u njega, a „Rasporedi ponovo“ vraća ostale. Prostor zadat višoj formaciji poništava
     ranije prostore njenih podređenih; brigada kojoj se poslije zada svoj prostor zadržava ga i kada se divizija ponovo
@@ -20450,8 +20450,8 @@
     imaju tri izgleda i tri mjesta. Prikaz (Stablo, Karta, Spisak) su velike kartice sa simbolom i kratkim opisom. Vid vojske
     je prekidač uz naslov, koji kaže šta se gleda, koliko ima jedinica i koliko ih je daleko. Pretraga i filteri su iznad
     spiska na koji se odnose: iznad stabla, tabele, odnosno spiska formacija.
-    Karta zauzima cijelu površinu ispod traka igre, a zaglavlje, ploča i alatke („Cijela vojska“, „Izbor“, „Gradovi“, nivo
-    jedinica i zum) stoje na njoj. Vojska se kadrira u dio karte koji ploča i zaglavlje ne pokrivaju.
+    Karta zauzima cijelu površinu ispod traka igre, a zaglavlje, ploča i alatke („Cijela vojska“, „Izbor“, „Jedinice“, „Gradovi“,
+    nivo prostora i zum) stoje na njoj. Vojska se kadrira u dio karte koji ploča i zaglavlje ne pokrivaju.
     Desno je u svakom prikazu jedna ploča sa jednim poslom: cijela vojska ili spisak formacija, izbor, premještanje, nova
     formacija, prostor, reorganizacija ili ostale radnje. Nikad se ne prikazuju dva posla istovremeno. Naziv posla je na
     vrhu, a iznad njega povratak sa nazivom onoga na šta vraća; Esc vraća isti korak. Kada ništa nije izabrano, ploča kratko
@@ -20484,6 +20484,28 @@
     uključenim izborom „Za obnovu“. Klik na zaglavlje kolone Spiska reda jedinice, drugi klik okreće redoslijed, a treći vraća
     formacije; Spisak ima i kolone Komada i Poeni. Udjeli, poeni i broj tipova po kategoriji su u Naoružanju cijele vojske, a
     ugovori na kartici Nabavke.
+
+- id: REQ-SW-1432
+  name: Karta vojske pokazuje stvarni prostor brigada, divizija ili armija
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1020. Dopuna REQ-SW-1375 i REQ-SW-1246. Karta u Rasporedu boji teritoriju koju svaka formacija stvarno drži, po
+    istom računu kao zona odgovornosti na glavnoj mapi, pa je prostor iste formacije isti na obje mape. Prostor uvijek prati
+    položaj bataljona: kada ih igrač ili general pomjeri sa glavne mape, mijenja se prostor brigade i svih viših formacija.
+    Prostor koji je igrač zadao (REQ-SW-1377) je cilj i crta se samo isprekidanom linijom.
+    Uz kartu se bira nivo: Brigade, Divizije ili Armije, a nude se samo nivoi koje vojska ima. Izbor nivoa se pamti. Prostori
+    jednog nivoa pokrivaju cijelu teritoriju bez preklapanja; vojska konfederacije pokriva teritoriju članica. Formacija koja
+    ispod sebe nema izabrani nivo prikazuje se kao cjelina. Kopnene formacije, avijacija i PVO imaju svaka svoju podjelu i
+    nikad nisu zajedno na karti; kada vid vojske ima više njih, bira se jedna. Bataljoni van formacija izabranog nivoa su
+    izbrojani uz izbor nivoa („Van brigada 2“); klik ih bira, a na karti imaju isprekidanu traku.
+    Klik na teritoriju bira njenu formaciju. Izabrana divizija ili armija dobija obris i u njemu prostore svojih podređenih, a
+    ploča izbora kaže koliko km² drži i kojoj formaciji pripada. Susjedne formacije nemaju istu boju, a boja se ne mijenja sa
+    izborom.
+    Karta bez izbora pokazuje samo teritorije i nazive: nema linija pripadnosti, boja pod oznakama ni oznaka jedinica. Oznake se
+    pojavljuju za izabranu formaciju, pogotke filtera i pretrage, jedinice iz prijedloga i dok se bira cilj naređenja, a
+    „Jedinice“ prikazuje sve i pamti izbor. Linije i strelice kretanja ostaju. Naziv države ispod prostora prelazi u oblačić uz
+    pokazivač. Pomjeranje karte sa 60 i više jedinica ne crta prostore ponovo.
 
 - id: REQ-SW-1418
   name: Prikaz jednog vida vojske na mapi

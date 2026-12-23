@@ -4481,6 +4481,12 @@ ArmyMap962 --> Regroup863 : male izmjene i novi sastav
 ArmyMap962 --> GroupBatch863 : move za prihvaćene stavke
 ArmyMap962 --> MovementUi351 : naređenja za daleke jedinice
 
+' REQ-SW-1432: stvarni prostor formacija na karti vojske (#1020)
+component "Prostor formacija po nivou\n(armyTerritoryUi, useArmyTerritory, armyMapAreasUi,\nFormationLevelTools)" as ArmyTerritory1020
+component "Zone države\n(shared: responsibilityZones)" as StateZones1020
+ArmyMap962 --> ArmyTerritory1020 : nivo, rod i izabrana formacija
+ArmyTerritory1020 --> StateZones1020 : isti račun kao na glavnoj mapi (REQ-SW-1246)
+
 ' REQ-SW-1377: prostor formacije (#963)
 component "Raspored po prostoru\n(useFormationArea, armyAreaUi; shared: areaDeploymentPlanner)" as FormationArea963
 ArmyMap962 --> FormationArea963 : nacrtana linija i izabrana formacija

@@ -200,12 +200,14 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Izabrane jedinice jednim klikom prelaze u drugu ili novu formaciju, popunjavaju se iz Rezerve, dobijaju elitnost,
   automatsku popunu i naređenja, ili se okupljaju u gradovima oko sredine izbora. Na glavnoj
   mapi isto radi „Promijeni sastav“.
-- **Karta i reorganizacija vojske** (REQ-SW-1375, REQ-SW-1376): Raspored → Karta je preko cijele površine i pokazuje područje
-  svake formacije u njenoj boji i koliko je jedinica daleko. „Reorganizacija“ u spisku formacija nudi „Male izmjene“, „Novi
+- **Karta i reorganizacija vojske** (REQ-SW-1375, REQ-SW-1376, REQ-SW-1432): Raspored → Karta je preko cijele površine i
+  pokazuje teritoriju koju svaka formacija stvarno drži, istu kao na glavnoj mapi. Uz kartu biraš Brigade, Divizije ili
+  Armije. Klik na teritoriju bira formaciju i tada se vide njene jedinice; „Jedinice“ prikazuje sve. „Reorganizacija“ u spisku formacija nudi „Male izmjene“, „Novi
   sastav“ i „Premještanje“ dalekih jedinica u bliži grad; „Sada / Poslije“ pokazuje ishod prije potvrde. Izabrana jedinica
   prelazi u drugu formaciju sa „Premjesti“ ili „Prebaci ovdje“ u spisku formacija.
 - **Prostor formacije** (REQ-SW-1377): na Karti izaberi brigadu ili diviziju, pa „Zadaj prostor“ i zaokruži ga mišem. Svaka
-  brigada dobija svoj povezan dio, a jedinice gradove u njemu; potvrda šalje sve odjednom. „Rasporedi ponovo“ vraća jedinice
+  brigada dobija svoj povezan dio, a jedinice gradove u njemu; potvrda šalje sve odjednom. Zadati
+  prostor je isprekidana linija, a obojeno ostaje ono što formacija drži dok jedinice ne stignu. „Rasporedi ponovo“ vraća jedinice
   koje su napustile prostor.
 - **Kartice vojske** (REQ-SW-1371 do REQ-SW-1374): Naoružanje cijele vojske ima udjele po kategoriji i izbor „Za obnovu“. Nabavke
   pokazuju ugovore i šta stiže i dospijeva u narednim potezima. General se uključuje jednim od tri stila (Štedljivo,

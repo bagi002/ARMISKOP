@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import useReorganization from '../../../hooks/useReorganization';
 import { GameTabs } from '../../ui';
 import FormationMap from '../formations/FormationMap';
@@ -14,11 +15,14 @@ function ArmyMapDesk({ centerRequest, onCenter, ...panel }) {
   const { work, area, army } = panel;
   const { formations, task } = work;
   const reorganization = useReorganization(formations);
-  const { acceptedIds, after, before, isAfter, mode, moves, setAfter } = reorganization;
+  const { acceptedIds, after, isAfter, mode, moves, setAfter } = reorganization;
   const isPreview = Boolean(mode) && task === 'reorganize';
+  const { territory, territoryView } = formations;
+  // „Poslije“ pokazuje prostore koje bi formacije držale sa novim sastavom i mjestima, po istom računu.
+  const shown = useMemo(() => (isPreview && isAfter ? territoryView.drawPreview(after) : null) ?? territory, [isPreview, isAfter, after, territory]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      <FormationMap formations={formations} armyId={army.id} centerRequest={centerRequest} layout={isPreview && isAfter ? after : before}
+      <FormationMap formations={formations} armyId={army.id} centerRequest={centerRequest} territory={shown}
         moves={isPreview ? moves : undefined} acceptedIds={acceptedIds} area={area} onCenter={onCenter}>
         {isPreview ? (
           <div className="ks-army-map-stage">
