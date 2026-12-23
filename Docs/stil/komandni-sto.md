@@ -250,6 +250,8 @@ Karta vojske (REQ-SW-1432) pokazuje teritorije, a ne oznake: boja i naziv su pro
 crta linijama ni trakama ispod jedinica. Oznake jedinica dolaze tek uz izbor, pogotke filtera i prijedlog, ili na „Jedinice“.
 Linija na karti uvijek znači kretanje. Isprekidan obris je prostor koji je igrač zadao (REQ-SW-1377), a tokom provjere puna boja
 unutar njega je dio koji dobija svaka brigada. Izbor nivoa (`.ks-formation-levels`) stoji gore lijevo, ispod zaglavlja.
+Napomena koja ništa ne zabranjuje (REQ-SW-1433, `.ks-field-units`) je jedna rečenica sa brojem, podebljan početak u boji
+upozorenja i obično dugme koje to rješava. Narandžasto dugme ostaje glavnoj radnji ploče.
 
 Tri vrste izbora imaju tri izgleda (REQ-SW-1417): prikaz su velike kartice sa simbolom (`.ks-formation-layouts`), vid vojske je
 prekidač uz naslov (`.ks-formation-branch`), a pretraga i filteri (`.ks-formation-search`) stoje iznad spiska na koji se odnose.

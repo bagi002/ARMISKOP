@@ -7916,6 +7916,32 @@ opt jedinica je kasnije napustila prostor
   Player963 -> Area963 : Rasporedi ponovo
 end
 
+newpage U miru bataljoni u gradovima (#1022, REQ-SW-1433)
+actor "Igrač" as Player1022
+participant "Raspored vojske" as Board1022
+participant "armyWarStateRepository" as War1022
+participant "areaDeploymentPlanner" as Planner1022
+participant "peaceCityPosts (shared)" as Peace1022
+participant "Naređenja jedinica" as Orders1022
+Board1022 -> War1022 : podaci vojske
+War1022 --> Board1022 : isAtWar
+alt mir
+  Player1022 -> Board1022 : Zadaj prostor
+  Board1022 -> Planner1022 : prostor, svi svoji gradovi, zauzeti gradovi
+  Planner1022 -> Peace1022 : dijelovi brigade
+  Peace1022 --> Planner1022 : slobodan grad, pa zajednički, pa najbliži van prostora
+  Planner1022 -> Planner1022 : ponavlja sa novih mjesta dok se raspored ne ustali
+  Planner1022 --> Player1022 : mjesta, ko dijeli grad i zašto
+  Player1022 -> Orders1022 : potvrda, garrison za svakog ko kreće
+  opt igrač je bataljon poslao na teren
+    Board1022 --> Player1022 : napomena i najbliži gradovi, bez zabrane
+    Player1022 -> Orders1022 : Pošalji u gradove
+  end
+else rat
+  Board1022 -> Planner1022 : prostor i gradovi u njemu
+  Planner1022 --> Player1022 : grad ili sredina dijela
+end
+
 newpage Stil generala (#916, REQ-SW-1373)
 actor "Igrač" as PlayerG916
 participant "ArmyGeneralView" as General916
