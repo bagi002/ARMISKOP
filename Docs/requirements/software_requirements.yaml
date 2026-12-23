@@ -20309,6 +20309,19 @@
     takav postoji. Kad nijedan scenarij nije spreman, prikazuje se jasna poruka šta igrač može da uradi. Dupliranje
     bira novonastalu mapu po ID-u (`useScenarioCatalog.js`), a brisanje pogađa izabranu mapu po stvarnom ID-u.
 
+- id: REQ-SW-1404
+  name: Podjela koda po ekranima i oporavak od nedostajućeg dijela
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #925. Dopuna REQ-SW-001 i REQ-SW-1206. Početni meni (`HomePage`) ostaje u glavnom dijelu, dok se ostali
+    ekrani u `App.jsx` učitavaju po potrebi kroz `React.lazy` (`frontend/src/utils/lazyRoutes.js`), a `vite.config.js`
+    izdvaja `vendor-react` (`react`, `react-dom`, `react-router-dom`). Čekanje prikazuje `RouteLoadingFallback` preko
+    postojećeg `LoadingState` (i unutar `AppLayout` kako bi ljuska igre ostala vidljiva). Poslije ulaska u partiju
+    (`SimulationMultiplayerGate.jsx`), `prefetchGamePages()` unaprijed povlači Mapu, Državu i Vojsku. Ako dio koda
+    ne stigne (npr. poslije nove verzije), `chunkLoadError.js` i `RenderRecovery.jsx` prikazuju jasnu poruku i dugme
+    „Učitaj ponovo“.
+
   name: Zahtjevi republika iz istog poteza kao jedna zajednička odluka
   status: In Review
   refines: REQ-036

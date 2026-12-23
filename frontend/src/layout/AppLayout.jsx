@@ -1,8 +1,10 @@
+import { Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import MultiplayerBar from '../components/multiplayer/MultiplayerBar';
 import SimulationMultiplayerGate from '../components/multiplayer/SimulationMultiplayerGate';
 import ChroniclePopup from '../components/chronicle/ChroniclePopup';
 import GameShell from '../components/shell/GameShell';
+import RouteLoadingFallback from '../components/shell/RouteLoadingFallback';
 import { GameContentBoundary } from '../components/shell/RenderRecovery';
 import TutorialHost from '../components/tutorial/TutorialHost';
 import { GameButton } from '../components/ui';
@@ -42,7 +44,9 @@ function AppLayout() {
             <MultiplayerBar />
             {/* Greška prikaza ekrana ne ruši ljusku: komandna traka, HUD i Podrška ostaju (REQ-SW-1206). */}
             <GameContentBoundary simulationId={simulationId}>
-              <Outlet />
+              <Suspense fallback={<RouteLoadingFallback />}>
+                <Outlet />
+              </Suspense>
             </GameContentBoundary>
             <TutorialHost />
           </GameShell>

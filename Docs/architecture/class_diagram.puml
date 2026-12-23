@@ -15777,6 +15777,18 @@ MapsScreen578 --> ScenarioSoonToggle1403
 WizardMapStep605 ..> LibraryUi1403
 WizardMapStep605 --> ScenarioSoonToggle1403
 
+' REQ-SW-1404: podjela koda po ekranima (#925)
+class LazyRoutes1404 <<module>> {
+  +prefetchGamePages()
+  +ekrani preko React.lazy
+}
+class ChunkLoadError1404 <<module>> {
+  +isChunkLoadError(error)
+}
+class RouteLoadingFallback1404 <<React>>
+AppLayout ..> RouteLoadingFallback1404
+RenderRecovery ..> ChunkLoadError1404
+
 ' REQ-SW-1410: zajednička odluka o zahtjevima republika (#887)
 class JointDecisions1410 <<shared>> {
   +jointDecisionKey(decision)

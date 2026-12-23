@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import useEntryFocus from '../../hooks/useEntryFocus';
 import { clearLobbyEntered, markLobbyEntered } from '../../utils/lobbyEntryUi';
+import { prefetchGamePages } from '../../utils/lazyRoutes';
 import { resolveEntryPhase } from '../../utils/partyEntryUi';
 import PartyEntry from './PartyEntry';
 
@@ -22,6 +23,9 @@ function SimulationMultiplayerGate({ children }) {
   }, [simulationId, playerId]);
   const phase = resolveEntryPhase(multiplayer);
   useEntryFocus(phase);
+  useEffect(() => {
+    if (phase === 'game') prefetchGamePages();
+  }, [phase]);
 
   return phase === 'game' ? children : <PartyEntry phase={phase} onStart={enter} />;
 }
