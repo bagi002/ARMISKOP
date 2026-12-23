@@ -1,27 +1,21 @@
 import { BUDGET_KEYS, resolveBudgetLabel, resolveExpenseBudget, splitIncomeByShares } from '../../../../shared/economy/index.js';
 import { GOVERNMENT_POSTS, PREMIER_POST, resolvePostLabel } from '../../../../shared/government/index.js';
-import { describeCategoryCount, resolveArmyShortage } from '../../../../shared/military/armyShortagePolicy.js';
+import { describeCategoryCount } from '../../../../shared/military/armyShortagePolicy.js';
 import {
   FREE_ENGINEERS_MIN, HIGH_UNEMPLOYMENT_PERCENT, TASK_URGENCY, countLabel, formatMoney, isIdlePot
 } from '../../../../shared/turnTasks/turnTaskPolicy.js';
 import { all } from '../../config/database.js';
-import { buildArmyGroupTree } from '../../models/armyStructureModel.js';
-import { armyCategoryCountKeyByValue, armyCategoryLabelByValue } from '../../models/armyWeaponStackModel.js';
-import { listArmyGroupRows, listArmyWeaponStackRows } from '../../repositories/simulationArmyStructureShared.js';
 import { findSimulationEconomyHeader } from '../../repositories/simulationEconomyReadRepository.js';
 import { listStateGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
-import { listContracts } from '../../repositories/simulationProcurementContractRepository.js';
 import { listStateExpenseRows } from '../../repositories/simulationStateExpenseRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
 import { loadCabinetCandidatePool } from '../government/cabinetCandidateService.js';
+import { loadArmyShortages } from '../military/armyShortageService.js';
 import { listPresentedCities, summarizeState } from '../simulationEconomyService.js';
 import { loadStateBudgetForecast, resolveStatePlan } from '../stateFinance/stateBudgetPlanService.js';
 
 // Stavke iz stanja drzava igraca (REQ-SW-1401): vlada, oprema, kase i zaposlenost, istim racunom kao njihovi ekrani.
 const MINISTRY_COUNT = GOVERNMENT_POSTS.length - 1;
-const ARMY_CATEGORIES = Object.entries(armyCategoryCountKeyByValue).map(([value, key]) => ({ value, key, label: armyCategoryLabelByValue[value] ?? value }));
-const OPEN_CONTRACTS = ['active', 'paused_payment', 'paused_delivery'];
-const OPEN_BATCHES = new Set(['pending', 'ready']);
 const COST_TURNS = 3;
 const MINISTERS = ['ministar', 'ministra', 'ministara'];
 
@@ -51,35 +45,17 @@ async function governmentTasks({ simulationId, states }) {
   });
 }
 
-async function loadIncoming(simulationId, armyId) {
-  const counts = {};
-  for (const contract of await listContracts(simulationId, { armyId, statuses: OPEN_CONTRACTS })) {
-    const key = armyCategoryCountKeyByValue[contract.category];
-    for (const batch of contract.batches.filter((entry) => OPEN_BATCHES.has(entry.status))) counts[key] = (counts[key] ?? 0) + batch.quantity;
-  }
-  return counts;
-}
-
 async function shortageTasks({ simulationId, stateIds }) {
-  if (!stateIds.length) return [];
-  const armies = await all(
-    `SELECT id, name, state_id FROM simulation_armies WHERE simulation_id = ? AND state_id IN (${stateIds.map(() => '?').join(', ')}) ORDER BY id;`,
-    [simulationId, ...stateIds]
-  );
-  return forStates(armies, async (army) => {
-    const [groupRows, stackRows, incoming] = await Promise.all([
-      listArmyGroupRows(simulationId, army.id), listArmyWeaponStackRows(simulationId, army.id), loadIncoming(simulationId, army.id)
-    ]);
-    const short = resolveArmyShortage(buildArmyGroupTree(groupRows, stackRows).groups, ARMY_CATEGORIES, incoming)
-      .filter((row) => row.toBuy > 0).sort((left, right) => right.toBuy - left.toBuy);
+  return (await loadArmyShortages(simulationId, stateIds)).map((army) => {
+    const short = army.rows.filter((row) => row.toBuy > 0).sort((left, right) => right.toBuy - left.toBuy);
     if (!short.length) return null;
     const [first, second, ...rest] = short.map((row) => describeCategoryCount(row.value, row.toBuy, row.label));
     return {
-      key: `shortage:${army.id}`, source: 'shortage', urgency: TASK_URGENCY.WAITING, title: `${army.name}: fali ${[first, second].filter(Boolean).join(rest.length ? ', ' : ' i ')}`,
-      detail: rest.length ? `Još: ${rest.join(', ')}` : 'Manjak poslije Rezerve i naručenog', deadlineTurn: null, stateId: Number(army.state_id),
-      target: { type: 'shortage', id: Number(army.id), category: short[0].value }
+      key: `shortage:${army.armyId}`, source: 'shortage', urgency: TASK_URGENCY.WAITING, title: `${army.name}: fali ${[first, second].filter(Boolean).join(rest.length ? ', ' : ' i ')}`,
+      detail: rest.length ? `Još: ${rest.join(', ')}` : 'Manjak poslije Rezerve i naručenog', deadlineTurn: null, stateId: army.stateId,
+      target: { type: 'shortage', id: army.armyId, category: short[0].value }
     };
-  });
+  }).filter(Boolean);
 }
 
 // Trosak poteza po kasi: obaveze sljedeceg obracuna ili prosjek posljednjih zatvorenih poteza, sta je vece.

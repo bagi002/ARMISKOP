@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { describeCandidateShortage } from '../../../utils/candidateSupplyUi';
-import { DEFENSE_POST } from '../../../utils/defenseDeskUi';
 import { describePremierPermission } from '../../../utils/defenseMandateDraftUi';
-import { ConfirmDialog, ErrorState, GameButton, GameModal, LoadingState } from '../../ui';
-import CandidatePicker from '../CandidatePicker';
+import { ConfirmDialog, ErrorState, GameButton, LoadingState } from '../../ui';
 import DirectiveSwitch from '../directive/DirectiveSwitch';
 import MinisterSection from '../MinisterSection';
 import DefenseDirectiveEditor from './DefenseDirectiveEditor';
@@ -28,14 +26,11 @@ function PremierPermission({ mandate, canEdit, onSaved }) {
   );
 }
 
-function DefenseMandate({ government, mandate, context, selected, drafts, onSelect, onDraft, picking, onPick, onReport, finance }) {
+function DefenseMandate({ government, mandate, context, selected, drafts, onSelect, onDraft, onAppoint, onReport, finance }) {
   const { overview, simulationId, canEdit } = context;
   const post = overview.post;
   const options = mandate.record?.options ?? [];
   const onSaved = () => government.reload();
-  const appoint = async (engineer) => {
-    if (await government.appoint(DEFENSE_POST, engineer, post.label)) onPick(false);
-  };
   return (
     <div className="ks-mandate-desk">
       <aside className="ks-plate ks-mandate-rail">
@@ -59,7 +54,7 @@ function DefenseMandate({ government, mandate, context, selected, drafts, onSele
           {government.error ? <ErrorState compact message={government.error} onRetry={government.reload} /> : null}
           {post ? (
             <MinisterSection simulationId={simulationId} post={post} busy={government.busy} canEdit={canEdit}
-              shortage={describeCandidateShortage(government.record, post)} onAppoint={() => onPick(true)} onDismiss={() => government.dismiss(post.post, post.label)} />
+              shortage={describeCandidateShortage(government.record, post)} onAppoint={onAppoint} onDismiss={() => government.dismiss(post.post, post.label)} />
           ) : null}
         </div>
       </aside>
@@ -72,11 +67,6 @@ function DefenseMandate({ government, mandate, context, selected, drafts, onSele
           <GameButton size="small" onClick={() => onReport()}>Otvori izvještaj</GameButton>
         </section>
       )}
-      <GameModal isOpen={Boolean(post && canEdit && picking)} title="Imenuj nosioca Odbrane"
-        onClose={government.busy ? undefined : () => onPick(false)}>
-        {post && picking ? <CandidatePicker record={government.record} post={post} busy={government.busy}
-          onPick={appoint} onBack={() => onPick(false)} /> : null}
-      </GameModal>
     </div>
   );
 }

@@ -55,6 +55,9 @@ async function openDefense(t, { mode = 'single_player', scenario = 'filled', pat
         { armyId: 5, name: 'Prva armija', balance: 2000, percent: 70, spendable: 2000, coverageTurns: 20,
           obligations: { total: 100 }, lastTurnExpenses: { total: 90 } }
       ] }
+      : request === '/states/16/army-shortages' ? { armies: [{ armyId: 5, name: 'Prva armija', stateId: 16, rows: [
+        { value: 'pvo', label: 'PVO', missing: 40, unitCount: 2, fromReserve: 8, arriving: 0, toBuy: 32 },
+        { value: 'aircraft', label: 'Avioni', missing: 6, unitCount: 1, fromReserve: 6, arriving: 0, toBuy: 0 }] }] }
       : request === '/multiplayer/status' ? { turnNumber: 8, players: [{ id: 1, ready: false }], proposals: [] } : {};
     return new Response(JSON.stringify({ data: payload }));
   };
@@ -83,8 +86,8 @@ test('Odbrana ima isto odredište iz Vojske i Vlade, a povratak čuva kontekst',
   await click(view.container.querySelector('[data-post="defense"]'));
   const params = new URLSearchParams(view.location.search);
   assert.equal(params.get('tab'), 'defense');
-  const headline = view.container.querySelector('.ks-bar').textContent;
-  assert.match(headline, /Luka Vuković.*1 od 2 smjernica uključeno.*2.700 EUR/);
+  const overview = view.container.querySelector('.ks-defense-overview').textContent;
+  assert.match(overview, /Kasa Vojska.*2.700 EUR.*Luka Vuković.*1 od 2 smjernica uključeno/);
   assert.match(view.container.querySelector('.ks-defense-overview').textContent, /Potvrdi izdvajanje za vojske/);
   assert.doesNotMatch(view.container.querySelector('.ks-defense-overview').textContent, /Odluka obrazovanja/);
 
@@ -107,7 +110,7 @@ test('Odbrana ima isto odredište iz Vojske i Vlade, a povratak čuva kontekst',
 
 test('v.d. ima smjernice i potrošnju', async (t) => {
   const acting = await openDefense(t, { scenario: 'acting', mode: 'multiplayer', standalone: true });
-  assert.match(acting.container.querySelector('.ks-bar').textContent, /Vršilac dužnosti \(v.d.\).*1 od 2/);
+  assert.match(acting.container.querySelector('.ks-defense-overview').textContent, /Vršilac dužnosti \(v.d.\).*1 od 2/);
   await click(button(acting.container, 'Potrošnja'));
   assert.match(acting.container.querySelector('.ks-defense-spending').textContent, /2.700 EUR.*420 EUR.*150 EUR/);
   await click(button(acting.container, 'Mandat'));
@@ -116,9 +119,12 @@ test('v.d. ima smjernice i potrošnju', async (t) => {
 
 test('prazan resor u GM-u zadržava raspoloživa prava i oznaku praznog izvještaja', async (t) => {
   const view = await openDefense(t, { scenario: 'vacant', mode: 'gm', path: '/states/16?tab=defense&defenseView=report' });
-  assert.match(view.container.querySelector('.ks-bar').textContent, /Upražnjeno.*Nema uključenih smjernica/);
   assert.match(view.container.textContent, /Izvještaji i planovi smjernica nisu dostupni/);
+  await click(button(view.container, 'Zatvori'));
+  assert.match(view.container.textContent, /Mjesto je upražnjeno.*Nijedna smjernica nije uključena/);
+  assert.ok(findButton(view.container, 'Imenuj'), 'imenovanje stoji uz prazno mjesto');
   await click(button(view.container, 'Mandat'));
+  assert.match(view.container.querySelector('.ks-bar').textContent, /Upražnjeno.*Nema uključenih smjernica/);
   assert.ok(findButton(view.container, 'Imenuj'));
 });
 
@@ -159,4 +165,24 @@ test('Potrošnja u Odbrani otvara Budžeti vojski unutar iste kartice', async (t
   assert.equal(params.get('tab'), 'defense');
   assert.equal(params.get('defenseView'), 'budgets');
   assert.match(view.container.textContent, /Prva armija/);
+});
+
+test('Pregled: manjak vodi na narudžbu, detalj se otvara desno, a bez prava nema radnji (Issue #888)', async (t) => {
+  const view = await openDefense(t, { scenario: 'vacant' });
+  assert.match(view.container.querySelector('.ks-defense-shortage').textContent, /Manjak · Prva armija.*PVO.*stvarno fali 32.*Avioni.*pokriveno/);
+  const order = findButton(view.container, 'Naruči 32 PVO');
+  const params = new URL(order.getAttribute('href'), 'https://example.invalid').searchParams;
+  assert.deepEqual([params.get('army'), params.get('category')], ['5', 'pvo']);
+  assert.equal(button(view.container, 'Imenuj').hasAttribute('disabled'), true, 'nema kandidata');
+  assert.match(view.container.textContent, /U državi nema slobodnih inženjera/);
+  await click(button(view.container, 'Istorija'));
+  assert.equal(new URLSearchParams(view.location.search).get('defenseView'), 'history');
+  assert.equal(document.activeElement.getAttribute('aria-label'), 'Istorija Ministarstva odbrane');
+  assert.ok(findButton(view.container, 'Naruči 32 PVO'), 'glavna radnja ostaje uz otvoren detalj');
+  await click(button(view.container, 'Zatvori'));
+  assert.equal(new URLSearchParams(view.location.search).get('defenseView'), null);
+
+  const readOnly = await openDefense(t, { mode: 'multiplayer', standalone: true, player: 2, scenario: 'vacant' });
+  assert.match(readOnly.container.textContent, /stvarno fali 32.*Mjesto je upražnjeno/);
+  for (const label of ['Naruči 32 PVO', 'Imenuj', 'Uredi']) assert.equal(Boolean(findButton(readOnly.container, label)), false, label);
 });
