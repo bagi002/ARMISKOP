@@ -4870,7 +4870,7 @@ participant "chronicleVisualsService" as Visuals880
 Paper665 -> Visuals880 : GET chronicle/editions/latest
 Visuals880 --> Paper665 : izdanje + karta granica i grafikoni iz snimaka
 Paper665 -> Reader880 : edition
-Reader880 -> Pages880 : mjere čitača, plan (vijesti + slike)
+Reader880 -> Pages880 : mjere čitača, plan (vijesti + slike po periodu izdanja i temi)
 Pages880 -> Pages880 : slog učitan -> skriveno mjerenje blokova -> strane
 Pages880 --> Reader880 : strane, prizori, brojevi strana
 loop dugme, ugao strane, točkić ili tastatura

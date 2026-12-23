@@ -4507,7 +4507,7 @@ TurnReplay881 ..> TurnRefresh577 : poslije prikaza Hronika
 component "Prelom lista\n(utils/newspaper: paperPlan, paperPagination, paperSettle, paperColumns, paperLayout)" as PaperLayout880
 component "NewspaperReader\n(usePaperPages, usePaperTurning, PaperStage, PaperToolbar)" as PaperReader880
 component "Slike u listu\n(paperPictures, photoLibrary, paperMap, paperChart)" as PaperPictures880
-folder "frontend/public/novine\n(166 fotografija CC BY 2.0, izvori.html)" as PaperPhotos880
+folder "frontend/public/novine\n(slobodne licence + Gemini ilustracije po periodima, izvori.html)" as PaperPhotos880
 component "Slike iz igre\n(chronicleVisualsService, chronicleCharts, cellRuns)" as ChronicleVisuals880
 ChronPopup242 --> PaperReader880
 ChronicleReader1308 --> PaperReader880

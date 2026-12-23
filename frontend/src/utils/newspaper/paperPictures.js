@@ -34,7 +34,7 @@ function mapCaption(names, isChanged) {
 }
 
 function createPictureDesk({ edition, seed }) {
-  const photos = createPhotoDesk(seed);
+  const photos = createPhotoDesk(seed, edition?.year);
   const visuals = edition.visuals ?? {};
   const news = visuals.map ? prepareNewsMap(visuals.map) : null;
   const usedMaps = new Set();

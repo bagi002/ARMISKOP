@@ -310,11 +310,13 @@ kretanje strana se samo zamijeni. Komande su iznad papira: kartice rubrika lijev
 - **Slog:** zaglavlje, naslovi i članci koriste lokalni Newsreader, a rubrike, potpisi i brojke Source Sans 3. Glavna vijest ima najveći
   naslov. Kolone su od 2 do 4, prema širini strane, sa tankom linijom između njih.
 - **Papir i mastilo:** topli papir i crno mastilo, uz jednu crvenu za glavnu rubriku i promjenu na karti. Papir i mastilo su isti u obje palete.
-- **Slike (REQ-SW-1380, REQ-SW-1381):** karta za rat i granice, grafikon za brojke, inače arhivska fotografija. Fotografije su crno-bijele,
-  a potpis uvijek kaže šta je na slici i da je arhivska. Karta i grafikon su u mastilu; crvena označava samo ono o čemu je vijest.
+- **Slike (REQ-SW-1380, REQ-SW-1381):** karta za rat i granice, grafikon za brojke, inače fotografija ili ilustracija prema periodu izdanja
+  (1945–1969, 1970–1994, 1995–2019, 2020–2050). Stariji periodi su crno-bijeli; od 1970-ih/1980-ih nadalje mogu biti i u boji. Potpis uvijek kaže
+  šta je na slici i razlikuje „Arhivska fotografija“ (uz autora i licencu) od „Ilustracija“ (napravljena slika, bez lažnog arhivskog potpisa).
 - **Praznina:** strana se popunjava jačim vijestima i slikama, nikad razmakom. Članak koji ne staje nastavlja se na navedenoj strani.
-- **Nova slika u biblioteci:** samo CC BY 2.0 ili slobodnija licenca, crno-bijeli WebP širine do 760 px, red u `photosState.js` ili
-  `photosLand.js` i red u `frontend/public/novine/izvori.html`. Test provjerava da su sve tri strane usklađene.
+- **Nova slika u biblioteci:** slobodna licenca (CC BY 2.0 ili slobodnija, npr. CC BY 3.0/4.0, CC0 ili javno vlasništvo) ili napravljena ilustracija
+  (npr. Gemini), WebP širine do 760 px (do ~80 kB po novoj slici), red u `photosState.js` ili `photosLand.js` i red u
+  `frontend/public/novine/izvori.html`. Test provjerava da su sve tri strane usklađene i da ukupna veličina ostaje u granicama.
 
 Tastatura prelazi direktno u čitač i nazad u arhivu, a u čitaču strelice, Page Up, Page Down, Home i End listaju.
 
