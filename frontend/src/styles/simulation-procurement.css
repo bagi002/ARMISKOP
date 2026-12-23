@@ -62,7 +62,7 @@
 .procurement-badge.status-healthy { color: var(--ui-green); }
 
 .ui-modal.procurement-modal { width: min(720px, calc(100% - 1rem)); }
-.ui-modal.procurement-modal.is-negotiation { width: min(920px, calc(100% - 1rem)); }
+.ui-modal.procurement-modal.is-negotiation { width: min(1640px, calc(100% - 1rem)); }
 
 .procurement-negotiation,
 .procurement-variant-list,

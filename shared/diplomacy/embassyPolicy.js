@@ -38,10 +38,20 @@ function resolveDiplomatEffect({ engineer, embassyLevel, assignedTurn, nextTurn 
   return Math.round(effect * 100) / 100;
 }
 
+// Korist diplomate u ambasadi datog nivoa (REQ-SW-1391), istim racunom kao obracun poteza: prvi potez i dalje.
+function resolveDiplomatBenefit(engineer, embassyLevel, currentTurn) {
+  const nextTurn = Number(currentTurn) + 1;
+  return {
+    firstTurn: resolveDiplomatEffect({ engineer, embassyLevel, assignedTurn: Number(currentTurn), nextTurn }),
+    perTurn: resolveDiplomatEffect({ engineer, embassyLevel, assignedTurn: Number(currentTurn) - 1, nextTurn })
+  };
+}
+
 export {
   DIPLOMAT_MAX_EFFECT,
   EMBASSY_LEVEL_COST,
   EMBASSY_MAX_LEVEL,
+  resolveDiplomatBenefit,
   resolveDiplomatEffect,
   resolveDiplomatSkill,
   resolveEmbassyCapacity,

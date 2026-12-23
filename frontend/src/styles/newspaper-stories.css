@@ -1,0 +1,158 @@
+/* Članci (REQ-SW-1379): veličina naslova prati mjesto u listu, a tekst ostaje iste čitljive veličine. */
+.paper .paper-kicker {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+  color: var(--paper-accent);
+  font: 700 14px/1.2 var(--ui-font-body);
+}
+.paper .paper-kicker.economy { color: var(--paper-good); }
+.paper .paper-kicker:is(.politics, .un, .industry) { color: var(--paper-info); }
+.paper .paper-kicker.record { color: var(--paper-muted); }
+.paper-own { padding: 1px 6px; background: var(--paper-ink); color: var(--paper-light); font-size: 13px; }
+
+.paper .paper-story-title { font-size: 21px; font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; }
+.paper .is-lead .paper-story-title { text-wrap: pretty; font-size: 44px; line-height: 0.98; letter-spacing: -0.035em; }
+.paper .is-feature .paper-story-title { font-size: 31px; line-height: 1.03; letter-spacing: -0.028em; }
+.paper .is-brief .paper-story-title { font-size: 18px; line-height: 1.14; }
+
+.paper .paper-story-body { font-size: 16px; line-height: 1.38; white-space: pre-line; text-wrap: pretty; }
+.paper .paper-story-text { margin-top: 5px; }
+.paper .is-lead .paper-story-text { margin-top: 10px; }
+.paper .is-lead .paper-story-body { font-size: 18px; line-height: 1.4; }
+.paper .is-lead .paper-story-body::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 0;
+  color: var(--paper-accent);
+  font-size: 2.85em;
+  font-weight: 700;
+  line-height: 0.76;
+}
+
+/* Široki članci: kratak tekst lijevo i činjenice desno; dug tekst ide u dva stupca, a činjenice ispod njega. */
+.paper :is(.is-lead, .is-feature) .paper-story-text:not(.is-long):has(.paper-facts):has(.paper-story-body) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+  gap: 0 22px;
+  align-items: start;
+}
+.paper :is(.is-lead, .is-feature) .paper-story-text:not(:has(.paper-facts)) { columns: 220px 2; column-gap: 24px; }
+
+.paper :is(.is-lead, .is-feature) .is-long .paper-story-body { columns: 220px 2; column-gap: 24px; }
+.paper :is(.is-lead, .is-feature) .is-long .paper-facts { margin-top: 10px; }
+.paper :is(.is-lead, .is-feature) .is-long .paper-facts ul { columns: 220px 2; column-gap: 24px; }
+
+.paper .paper-facts { padding: 5px 0 0; border-top: 2px solid var(--paper-rule); font-family: var(--ui-font-body); }
+.paper-story-body + .paper-facts { margin-top: 8px; }
+.paper :is(.is-lead, .is-feature) .paper-story-text:not(.is-long) .paper-facts { margin-top: 0; }
+.paper .paper-facts h4 { font: 700 15px/1.3 var(--ui-font-body); }
+.paper .paper-facts li { break-inside: avoid; padding: 2px 0; border-bottom: 1px solid var(--paper-soft-rule); font-size: 15px; line-height: 1.3; }
+.paper .paper-facts li:last-child { border-bottom: 0; }
+
+.paper .paper-links { display: flex; flex-wrap: wrap; gap: 0 9px; margin-top: 6px; font: 14px/1.45 var(--ui-font-body); }
+.paper-links-label { color: var(--paper-muted); font-weight: 600; }
+.paper .paper-link { color: var(--paper-ink); text-decoration: underline var(--paper-accent); text-underline-offset: 2px; }
+.paper .paper-link:hover { background: var(--paper-inset); text-decoration-thickness: 2px; }
+.paper .owned-link-locked { color: var(--paper-muted); text-decoration: none; }
+
+.paper-jump {
+  margin: 6px 0 0;
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px solid var(--paper-accent);
+  background: none;
+  color: var(--paper-accent);
+  font: 700 15px/1.2 var(--ui-font-body);
+  cursor: pointer;
+}
+.paper-jump:hover { border-bottom-width: 2px; }
+
+.paper .paper-continued h3 { font-size: 23px; line-height: 1.08; letter-spacing: -0.02em; }
+.paper-cell:has(> .paper-story-body) { padding: 0 0 2px; border-top: 0; }
+
+/* Službeni tekst rezolucije u kolonama lista (REQ-SW-315). */
+.paper-resolution-head { display: grid; justify-items: center; gap: 4px; padding: 12px; border: 1px solid var(--paper-info); text-align: center; }
+.paper-resolution-emblem { display: grid; place-items: center; width: 42px; height: 42px; border: 2px solid var(--paper-info); border-radius: 50%; color: var(--paper-info); font: 700 15px var(--ui-font-body); }
+.paper-resolution-head > p:first-of-type { color: var(--paper-info); font: 600 14px/1.3 var(--ui-font-body); }
+.paper .paper-resolution-head h4 { font-size: 22px; line-height: 1.1; }
+.paper-resolution-head strong { font-size: 17px; line-height: 1.2; }
+.paper .paper-resolution-preamble { margin-top: 4px; font-size: 15px; line-height: 1.4; }
+.paper .paper-resolution-intro { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--paper-soft-rule); font-size: 15px; line-height: 1.4; text-align: left; white-space: pre-line; }
+.paper .paper-resolution-title { color: var(--paper-info); font: 700 16px/1.25 var(--ui-font-body); }
+.paper .paper-resolution-text { font-size: 16px; line-height: 1.38; }
+.paper-cell:has(> .paper-resolution-text) { padding: 3px 0; border-top: 0; }
+.paper-resolution-article { font-weight: 700; }
+.paper .paper-resolution-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; color: var(--paper-muted); font: 600 14px/1.4 var(--ui-font-body); }
+
+/* Sastav vlade uz vijest o novom mandataru (REQ-SW-316). */
+.paper-cabinet { margin-top: 8px; padding-top: 5px; border-top: 2px solid var(--paper-rule); }
+.paper .paper-cabinet h4 { font: 700 15px/1.3 var(--ui-font-body); }
+.paper .paper-cabinet ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 0 18px; }
+.paper-cabinet li { display: grid; padding: 3px 0; border-bottom: 1px solid var(--paper-soft-rule); line-height: 1.25; }
+.paper-cabinet-post { color: var(--paper-muted); font: 13px/1.25 var(--ui-font-body); }
+.paper-cabinet-name { font-size: 16px; font-weight: 700; }
+.paper-cabinet-name em { margin-left: 6px; color: var(--paper-accent); font: 700 13px var(--ui-font-body); }
+.paper-cabinet li small { color: var(--paper-muted); font: 13px/1.25 var(--ui-font-body); }
+.paper-cabinet li.vacant .paper-cabinet-name { color: var(--paper-muted); font-weight: 400; }
+
+/* Slike u listu (REQ-SW-1380, REQ-SW-1381): arhivske fotografije, karte iz partije i grafikoni, sve u mastilu. */
+.paper-picture { margin: 0; }
+.paper-story > .paper-picture { margin-bottom: 8px; }
+.paper .is-lead > .paper-picture { margin: 10px 0 0; }
+.paper-picture-frame { position: relative; height: var(--paper-picture); overflow: hidden; background: color-mix(in srgb, var(--paper-ink) 16%, var(--paper-bg)); }
+.paper-picture img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+
+/* Otisak na starom papiru: mastilo se miješa sa podlogom, a fina tačkasta mreža prekriva fotografiju. */
+.paper-picture.is-photo .paper-picture-frame { background: var(--paper-light); }
+.paper-picture.is-photo img { mix-blend-mode: multiply; filter: contrast(1.04) brightness(1.06); }
+.paper-picture.is-photo .paper-picture-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--paper-ink) 34%, transparent) 0.5px, transparent 0.9px) 0 0 / 3px 3px;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+.paper :is(.paper-picture, .paper-chart) figcaption { padding-top: 4px; font: 14px/1.28 var(--ui-font-body); }
+.paper-picture figcaption span { color: var(--paper-muted); font-size: 13px; }
+
+.paper-picture.is-map .paper-picture-frame { border: 1px solid var(--paper-rule); box-sizing: border-box; background: color-mix(in srgb, var(--paper-info) 13%, var(--paper-bg)); }
+.paper-map { display: block; width: 100%; height: 100%; }
+.paper-map-land { fill: var(--paper-light); }
+.paper-map-hatch { stroke: color-mix(in srgb, var(--paper-ink) 52%, transparent); }
+.paper-map-changed { fill: var(--paper-accent); fill-opacity: 0.82; }
+.paper-map-border { fill: none; stroke: color-mix(in srgb, var(--paper-ink) 46%, transparent); stroke-width: 1px; }
+.paper-map-border.is-main { stroke: var(--paper-ink); stroke-width: 1.8px; }
+.paper-map-coast { fill: none; stroke: var(--paper-ink); stroke-width: 1.2px; }
+.paper-map-label { fill: var(--paper-ink); stroke: var(--paper-light); stroke-linejoin: round; paint-order: stroke; font-family: var(--ui-font-body); font-weight: 600; text-anchor: middle; }
+.paper-map-label.is-main { font-weight: 800; }
+.paper-map-city circle { fill: var(--paper-ink); stroke: none; }
+
+.paper .paper-chart { padding: 8px 10px 9px; border: 1px solid var(--paper-rule); background: var(--paper-inset); }
+.paper-story > .paper-chart { margin-bottom: 8px; }
+.paper .paper-chart figcaption { padding: 0 0 5px; line-height: 1.2; }
+.paper-chart figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; }
+.paper-chart figcaption strong { font-size: 16px; }
+.paper-chart figcaption b { margin-left: auto; font-size: 17px; font-variant-numeric: tabular-nums; }
+.paper-chart figcaption span { color: var(--paper-muted); }
+
+.paper .paper-bars { height: var(--paper-picture); display: grid; grid-auto-rows: 1fr; font: 14px/1 var(--ui-font-body); }
+.paper-bars li { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr) auto; align-items: center; gap: 7px; }
+.paper-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+.paper-bar-track { height: 11px; border-left: 1px solid var(--paper-rule); }
+.paper-bar-track span { display: block; width: calc(var(--share) * 100%); height: 100%; border-radius: 0 2px 2px 0; background: color-mix(in srgb, var(--paper-ink) 62%, var(--paper-bg)); }
+.paper-bar-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+.paper-bars .is-subject { font-weight: 700; }
+.paper-bars .is-subject .paper-bar-track span { background: var(--paper-accent); }
+
+.paper-line-plot { position: relative; height: calc(var(--paper-picture) - 24px); margin-right: 4px; border-bottom: 1px solid var(--paper-rule); }
+.paper-line-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.paper-line-area { fill: color-mix(in srgb, var(--paper-ink) 10%, transparent); }
+.paper-line-stroke { fill: none; stroke: var(--paper-ink); stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; }
+.paper-line-dot { position: absolute; left: var(--x); top: var(--y); width: 14px; height: 14px; transform: translate(-50%, -50%); border-radius: 50%; }
+.paper-line-dot::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: transparent; }
+.paper-line-dot:hover::after { background: var(--paper-ink); }
+.paper-line-dot.is-last::after { inset: 2.5px; background: var(--paper-accent); box-shadow: 0 0 0 2px var(--paper-bg); }
+.paper .paper-line-axis { display: flex; justify-content: space-between; gap: 8px; height: 22px; padding-top: 5px; box-sizing: border-box; color: var(--paper-muted); font: 13px/1.2 var(--ui-font-body); white-space: nowrap; }

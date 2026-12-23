@@ -2,7 +2,7 @@ import { REJECTION_REASONS } from './negotiationStrategyPolicy.js';
 
 // Kontraponuda drzave: korekcija tacno jednog parametra (REQ-SW-178).
 const COUNTER_PARAMETERS = Object.freeze({
-  quantity: 'Kolicina',
+  quantity: 'Količina',
   advanceShare: 'Avans',
   deliveryByTurn: 'Rok isporuke',
   requestedDiscount: 'Popust',
@@ -69,24 +69,24 @@ function resolveCounterRejection(counter, { buyerTerms, maxDiscount = 0, minimum
       if (termLimited && minimumAdvance !== null && counter.value < minimumAdvance - SHARE_TOLERANCE) {
         return {
           code: 'TERM_ADVANCE',
-          message: `Isporuke prelaze kreditni rok vase klase (${buyerTerms.maxTermTurns} poteza); avans mora pokriti trosak tih serija, najmanje ${percent(minimumAdvance)}.`
+          message: `Isporuke prelaze kreditni rok vaše klase (${buyerTerms.maxTermTurns} poteza); avans mora pokriti trošak tih serija, najmanje ${percent(minimumAdvance)}.`
         };
       }
       if (minimumAdvance !== null && counter.value < minimumAdvance - SHARE_TOLERANCE) {
-        return { code: 'FINANCING', message: `Uz avans ${percent(counter.value)} kompanija ne moze finansirati proizvodnju; najmanje ${percent(minimumAdvance)}.` };
+        return { code: 'FINANCING', message: `Uz avans ${percent(counter.value)} kompanija ne može finansirati proizvodnju; najmanje ${percent(minimumAdvance)}.` };
       }
-      return { code: 'PRICE', message: 'Uz trazeni avans posao nema minimalnu marzu ni uz izmjenu drugih uslova.' };
+      return { code: 'PRICE', message: 'Uz traženi avans posao nema minimalnu maržu ni uz izmjenu drugih uslova.' };
     case 'quantity':
-      return { code: 'CAPACITY', message: 'Trazenu kolicinu kompanija ne moze isporuciti ni uz kasniji rok ili vecu uplatu.' };
+      return { code: 'CAPACITY', message: 'Traženu količinu kompanija ne može isporučiti ni uz kasniji rok ili veću uplatu.' };
     case 'deliveryByTurn':
-      return { code: 'TERM', message: 'Do trazenog roka kompanija ne moze isporuciti nijednu isplativu kolicinu.' };
+      return { code: 'TERM', message: 'Do traženog roka kompanija ne može isporučiti nijednu isplativu količinu.' };
     case 'scheduleKind':
-      return { code: 'TERM', message: 'Kompanija ne moze predati cijelu kolicinu u jednom terminu.' };
+      return { code: 'TERM', message: 'Kompanija ne može predati cijelu količinu u jednom terminu.' };
     default:
       return {
         code: 'PRICE',
         message: maxDiscount > 0
-          ? `Trazeni popust nije moguc; najveci popust uz minimalnu marzu je ${percent(maxDiscount)}.`
+          ? `Traženi popust nije moguć; najveći popust uz minimalnu maržu je ${percent(maxDiscount)}.`
           : REJECTION_REASONS.PRICE
       };
   }

@@ -9,12 +9,12 @@ function investmentTemplates(subject, title) {
   return [
     (p) => ({
       title: `${title}: ${p.state.name}`,
-      body: `${p.state.name} je u ovom potezu najvise ulozila u ${subject}: ${formatMoney(p.amount)}.`,
-      details: [`Ulozeno: ${formatMoney(p.amount)}`, `Ukupno u svetu: ${formatMoney(p.total)}`, `Broj drzava koje su ulagale: ${p.count}`]
+      body: `${p.state.name} je u ovom potezu najviše uložila u ${subject}: ${formatMoney(p.amount)}.`,
+      details: [`Uloženo: ${formatMoney(p.amount)}`, `Ukupno u svijetu: ${formatMoney(p.total)}`, `Broj država koje su ulagale: ${p.count}`]
     }),
     (p) => ({
       title: `${p.state.name} predvodi ulaganja u ${subject}`,
-      body: `Najvece ulaganje poteza u ${subject} iznosi ${formatMoney(p.amount)}.`
+      body: `Najveće ulaganje poteza u ${subject} iznosi ${formatMoney(p.amount)}.`
     })
   ];
 }
@@ -28,24 +28,24 @@ function tradeLines(p) {
 
 const financeTemplates = {
   state_credit: [
-    (p) => ({ title: `${p.from.name} odobrava kredit drzavi ${p.to.name}`, body: `Kredit od ${formatMoney(p.amount)} vraca se u ${p.installments} rata uz kamatu ${formatPercent(p.interestPercent)}.`, details: creditDetails(p) }),
-    (p) => ({ title: `${p.to.name} se zaduzuje kod drzave ${p.from.name}`, body: `${p.to.name} je pozajmila ${formatMoney(p.amount)}; dug ce otplacivati ${p.installments} poteza.`, details: creditDetails(p) })
+    (p) => ({ title: `${p.from.name} odobrava kredit državi ${p.to.name}`, body: `Kredit od ${formatMoney(p.amount)} vraća se u ${p.installments} rata uz kamatu ${formatPercent(p.interestPercent)}.`, details: creditDetails(p) }),
+    (p) => ({ title: `${p.to.name} se zadužuje kod države ${p.from.name}`, body: `${p.to.name} je pozajmila ${formatMoney(p.amount)}; dug će otplaćivati ${p.installments} poteza.`, details: creditDetails(p) })
   ],
   state_grant: [
-    (p) => ({ title: `${p.from.name} poklanja ${formatMoney(p.amount)} drzavi ${p.to.name}`, body: 'Bespovratna pomoc je uplacena direktno u budzet primaoca.' }),
-    (p) => ({ title: `Bespovratna pomoc drzavi ${p.to.name}`, body: `${p.from.name} je uplatila ${formatMoney(p.amount)} bez obaveze vracanja.` })
+    (p) => ({ title: `${p.from.name} poklanja ${formatMoney(p.amount)} državi ${p.to.name}`, body: 'Bespovratna pomoć je uplaćena direktno u budžet primaoca.' }),
+    (p) => ({ title: `Bespovratna pomoć državi ${p.to.name}`, body: `${p.from.name} je uplatila ${formatMoney(p.amount)} bez obaveze vraćanja.` })
   ],
-  factory_investment_leaders: investmentTemplates('fabrike', 'Najvece ulaganje u fabrike'),
-  infrastructure_investment_leaders: investmentTemplates('infrastrukturu', 'Najvece ulaganje u infrastrukturu'),
-  university_investment_leaders: investmentTemplates('univerzitete', 'Najvece ulaganje u univerzitete'),
-  modernization_leaders: investmentTemplates('modernizaciju naoruzanja', 'Velika modernizacija vojske'),
+  factory_investment_leaders: investmentTemplates('fabrike', 'Najveće ulaganje u fabrike'),
+  infrastructure_investment_leaders: investmentTemplates('infrastrukturu', 'Najveće ulaganje u infrastrukturu'),
+  university_investment_leaders: investmentTemplates('univerzitete', 'Najveće ulaganje u univerzitete'),
+  modernization_leaders: investmentTemplates('modernizaciju naoružanja', 'Velika modernizacija vojske'),
   arms_trade: [
     (p) => ({
-      title: p.buyers[0] ? `${p.buyers[0].state.name} kupuje naoruzanje` : `${p.sellers[0].state.name} prodaje naoruzanje`,
-      body: `Drzave su medjusobno trgovale oruzjem${p.buyers[0] ? `; najveci kupac je ${p.buyers[0].state.name} (${formatMoney(p.buyers[0].amount)})` : ''}${p.sellers[0] ? `, a najvise je prodala ${p.sellers[0].state.name}` : ''}.`,
+      title: p.buyers[0] ? `${p.buyers[0].state.name} kupuje naoružanje` : `${p.sellers[0].state.name} prodaje naoružanje`,
+      body: `Države su međusobno trgovale oružjem${p.buyers[0] ? `; najveći kupac je ${p.buyers[0].state.name} (${formatMoney(p.buyers[0].amount)})` : ''}${p.sellers[0] ? `, a najviše je prodala ${p.sellers[0].state.name}` : ''}.`,
       details: tradeLines(p)
     }),
-    (p) => ({ title: 'Trziste oruzja izmedju drzava', body: `Ukupan promet u ovom potezu: ${formatMoney(p.total)}.`, details: tradeLines(p) })
+    (p) => ({ title: 'Tržište oružja između država', body: `Ukupan promet u ovom potezu: ${formatMoney(p.total)}.`, details: tradeLines(p) })
   ]
 };
 

@@ -6304,8 +6304,7 @@ class ChronicleResolutionDocument315 {
   -measureText(measure)
 }
 class ChronicleResolutionDocumentUi315 <<frontend>> {
-  +ChronicleResolutionDocument({ document })
-  +ChronicleResolutionToggle({ document })
+  +PaperDocument: DocumentHead, DocumentSection, DocumentArticle, DocumentFoot
 }
 SimulationChronicleUnResolutionEventsRepository315 --> ChronicleResolutionDocument315 : payload.document
 ChronicleTemplates241 --> ChronicleResolutionDocumentUi315 : story.document
@@ -6326,7 +6325,6 @@ class ChroniclePoliticsStateRepository316 {
 }
 class ChronicleCabinetUi316 <<frontend>> {
   +ChronicleCabinet({ cabinet })
-  +ChronicleCabinetToggle({ cabinet })
 }
 ChroniclePoliticsStateRepository316 --> ChronicleGovernmentDetectors316 : snimak
 ChronicleGovernmentDetectors316 --> ChronicleGovernmentTemplates316 : dogadjaji
@@ -6340,8 +6338,8 @@ class SimulationChronicleController240 {
   +getChronicleByTurn
 }
 class ChroniclePopup242 <<React>>
-class ChronicleEditionView242 <<React>> {
-  +tabovi Svet / Ratovi / Ekonomija / Politika i UN / Rekordi / Moje drzave
+class NewspaperReader880 <<React>> {
+  +edition, simulationId, onNavigate, readerRef, actions, autoFocus
 }
 class SimulationChroniclePage242 <<React>>
 class UseChronicleAutoOpen242 {
@@ -6463,26 +6461,9 @@ ChronicleSnapshotService239 --> SimulationChronicleFinanceRepository278
 ChronicleTemplates241 --> ChronicleFactoryTemplates278
 ChronicleTemplates241 --> ChronicleFinanceTemplates278
 ChroniclePopup242 --> UseChronicleAutoOpen242
-ChroniclePopup242 --> ChronicleEditionView242
-SimulationChroniclePage242 --> ChronicleEditionView242
-ChronicleEditionView242 --> OwnedLink229 : linkovi ka drzavama
-class ChronicleMasthead242 <<React>> {
-  +broj izdanja, datum, naziv lista
-}
-class ChronicleSectionNav242 <<React>> {
-  +rubrike sa brojem vesti
-}
-class ChronicleStatsBar242 <<React>> {
-  +berzanska traka statistika
-}
-class ChronicleStory242 <<React>> {
-  +lead / story / brief
-  +okvir "U brojkama"
-}
-ChronicleEditionView242 --> ChronicleMasthead242
-ChronicleEditionView242 --> ChronicleSectionNav242
-ChronicleEditionView242 --> ChronicleStatsBar242
-ChronicleEditionView242 --> ChronicleStory242
+ChroniclePopup242 --> NewspaperReader880
+SimulationChroniclePage242 --> NewspaperReader880
+NewspaperReader880 --> OwnedLink229 : linkovi ka drzavama
 class SimulationChronicleFrontRepository243 {
   +listTurnRounds(simulationId, turnNumber)
   +listTurnCasualties(simulationId, turnNumber)
@@ -15419,4 +15400,360 @@ ArmyGeneralView916 *-- GeneralOptionList916
 ArmyGeneralView916 *-- GeneralOptionDetail916
 ArmyGeneralView916 ..> generalStyles916
 ArmyGeneralView916 ..> mandateOptionsBatch916 : POST /mandates/:post/options
+
+' REQ-SW-1378: prikaz poteza na mapi (#881)
+class UseTurnReplay881 <<hook>> {
+  +start({turnNumber, dateLabel}), close()
+  +controls: { isHolding, canReplay, replay }
+  +shown, isManual
+}
+class UseReplayPlayback881 <<hook>> {
+  +transition, isHeld, finish(), repeat()
+}
+class TurnReplay881 <<React>>
+class TurnReplayContext881 <<context>>
+class MapReplayButton881 <<React>>
+class turnReplayUi881 <<util>> {
+  +buildReplayChanges(previous, next, {ownsState})
+  +resolveReplayCamera(box, worldBox)
+  +resolveReplayKey(event, isOnButton): close | press | ignore | hold | null
+}
+class turnReplayScene881 <<util>> {
+  +buildReplayScenes({previous, next, changes}): scene, fromScene, areas, camera
+}
+class mapScenePainter881 <<module>> {
+  +paintMapBase(ctx, view, staticCache)
+  +paintMapFrame(ctx, view, staticCache)
+}
+class mapTransitionPainter881 <<module>> {
+  +createMapTransition({fromScene, areas}): paint(), invalidate()
+}
+class mapTransitionTimeline881 <<module>> {
+  +buildTimeline(), phaseProgress(), buildUnitMotions(), pulseLevel()
+}
+GameShell572 --> UseTurnReplay881
+GameShell572 --> TurnReplay881
+UseTurnReplay881 ..> turnReplayUi881
+UseTurnReplay881 ..> TurnReplayContext881 : controls
+MapReplayButton881 ..> TurnReplayContext881 : replay()
+UseTurnTransition577 ..> UseTurnReplay881 : isWaiting
+TurnReplay881 --> UseReplayPlayback881
+TurnReplay881 ..> turnReplayScene881
+TurnReplay881 --> UseTurnDialogFocus1190
+mapTransitionPainter881 ..> mapScenePainter881
+mapTransitionPainter881 ..> mapTransitionTimeline881
+
+' REQ-SW-1379..1381: Hronika koja se lista (#880)
+class UsePaperPages880 <<hook>> {
+  +pages, views, places, sections, measured, measureRef
+}
+class UsePaperTurning880 <<hook>> {
+  +viewIndex, turn, goTo(target)
+}
+class paperPlan880 <<util>> {
+  +buildPaperPlan({edition, simulationId, layout, isOwnStory})
+  +listMeasuredBlocks(plan, layout)
+}
+class paperPagination880 <<util>> {
+  +paginatePaper(plan, layout, heightOf): pages
+  +indexPages(pages): storyPages, continuationPages, sectionPages
+}
+class paperLayout880 <<util>> {
+  +resolvePaperLayout({width, height}), buildPaperViews(), resolvePaperKey()
+}
+class paperPictures880 <<util>> {
+  +createPictureDesk({edition, seed}): forStory(), fillers(), worldMap()
+}
+class photoLibrary880 <<util>> {
+  +PHOTOS, PHOTO_LICENSE, SOURCES_PATH
+  +createPhotoDesk(seed)
+}
+class paperMap880 <<util>> {
+  +prepareNewsMap(record), frameOfStates(), layoutMapLabels()
+}
+class ChronicleVisualsService880 {
+  +buildEditionVisuals(simulationId, edition, stories): map, storyCharts, sectionCharts
+  +buildMapSnapshot(map)
+}
+class cellRuns880 <<shared>> {
+  +packValues(), unpackValues(), packRanges(), unpackRanges()
+}
+NewspaperReader880 --> UsePaperPages880
+NewspaperReader880 --> UsePaperTurning880
+UsePaperPages880 ..> paperPlan880
+UsePaperPages880 ..> paperPagination880
+UsePaperPages880 ..> paperLayout880
+paperPlan880 ..> paperPictures880
+paperPictures880 ..> photoLibrary880
+paperPictures880 ..> paperMap880
+paperMap880 ..> cellRuns880
+ChronicleVisualsService880 ..> cellRuns880
+SimulationChronicleService238 --> ChronicleVisualsService880
+ChronicleSnapshotService239 ..> ChronicleVisualsService880 : buildMapSnapshot
+
+' REQ-SW-1382, REQ-SW-1383: izvještaj poteza (#880)
+class cashReport880 <<shared>> {
+  +buildCashReport({budgetBefore, budgetAfter, ledgerBefore, ledgerAfter, announced})
+  +buildSpentRows(expense)
+}
+class TurnReportCapture880 {
+  +captureTurnBaseline(simulationId)
+  +completeTurnReports(simulationId)
+}
+class TurnReportService880 {
+  +getTurnReport(simulationId, playerId)
+}
+class TurnReportRepository880 {
+  +saveTurnBaseline(), completeTurnReportRow(), deleteOlderTurnReports()
+  +listPlayerTurnReports(), readLedgerSince()
+}
+class TurnReportOpenItemsRepository880 {
+  +listOpenItems(stateId), listExpiredItems(openItems)
+}
+class UseTurnFlow880 <<hook>> {
+  +contentKey, onAdvanced, replay, report, summary
+}
+class UseTurnReport880 <<hook>> {
+  +controls: { isBlocking, isOpen, coveredTurn, open }
+  +record, expect(), close(), reload(), hidesSummary
+}
+class TurnReportContext880 <<context>>
+class TurnReport880 <<React>>
+class turnReportView880 <<util>> {
+  +buildReportView(report, stateId), selectTasks(rows, stateId)
+}
+SimulationNextTurnService --> TurnReportCapture880 : prije obračuna i poslije AI faza
+TurnReportCapture880 ..> cashReport880
+TurnReportCapture880 --> TurnReportRepository880
+TurnReportCapture880 --> TurnReportOpenItemsRepository880
+TurnReportService880 --> TurnReportRepository880
+TurnReportService880 --> SimulationChronicleService238 : izdanje istog poteza
+GameShell572 --> UseTurnFlow880
+UseTurnFlow880 --> UseTurnReplay881
+UseTurnFlow880 --> UseTurnReport880
+UseTurnFlow880 --> UseTurnTransition577 : GM ili bez izvještaja
+UseTurnReport880 ..> TurnReportContext880 : controls
+UseChronicleAutoOpen242 ..> UseTurnReport880 : CHRONICLE_SETTLED_EVENT
+GameShell572 --> TurnReport880
+TurnReport880 ..> turnReportView880
+class StateTrendsUi1384 <<module>> {
+  +buildStateTrends({ statistics, record }) : points sa sadašnjom vrijednosti, delta (REQ-SW-1384)
+  -metricSeries(statistics, state, metric) : snimak konfederacije ili zbir članica
+}
+class StateAlertsUi1384 <<module>> {
+  +buildStateAlerts(state, education, { populationChange })
+}
+StateAlertsUi1384 ..> StateTrendsUi1384 : populationChange = delta pločice „Stanovnici“
+class CandidateSupplyUi1385 <<module>> {
+  +describeCandidateShortage(record, post) : { reason, advice, peopleTo } ili null
+  +listAppointable(record, post)
+  +listReshuffleBlockers(record) : string[]
+}
+class CandidateShortage1385 <<component>>
+CandidateShortage1385 ..> CandidateSupplyUi1385 : razlog, savjet i put na Narod
+class NegotiationDiffUi1386 <<module>> {
+  +buildNegotiationDiff({ negotiation, variant, parameter, value, timeline }) : red[]
+  +describeOfferDeadline(expiresTurn, timeline) : { text, urgent }
+  +describePayments({ payments, isSigned, installments, timeline }) : { when, amount }[]
+}
+class NegotiationPanel1386 <<component>>
+class NegotiationOffer1386 <<component>>
+class NegotiationDifference1386 <<component>>
+class UseCounterDraft1386 <<hook>> {
+  +parameter
+  +value
+}
+NegotiationPanel1386 *-- NegotiationOffer1386 : varijante i potpis
+NegotiationPanel1386 *-- NegotiationDifference1386
+NegotiationPanel1386 ..> UseCounterDraft1386 : nacrt dijele forma i razlika
+NegotiationDifference1386 ..> NegotiationDiffUi1386
+class StateDutiesUi1387 <<module>> {
+  +buildStateDuties(record, contracts) : red[]
+  +buildDutyFilters(duties) : filter[]
+  +filterDuties(duties, filter) : red[]
+}
+class UseEconomyNavigation1387 <<hook>> {
+  +view
+  +dutyId
+  +openDeskView(key, entry)
+  +openRelated(key)
+}
+class UseStateDebtRepay1387 <<hook>>
+class StateEconomyTab1387 <<component>>
+class StateMoneyDesk1387 <<component>>
+class StateDutiesDesk1387 <<component>>
+class StateDutyDossier1387 <<component>>
+StateEconomyTab1387 ..> UseEconomyNavigation1387
+StateEconomyTab1387 *-- StateMoneyDesk1387 : obračun i raspodjela
+StateEconomyTab1387 *-- StateDutiesDesk1387
+StateDutiesDesk1387 ..> StateDutiesUi1387
+StateDutiesDesk1387 *-- StateDutyDossier1387
+StateDutyDossier1387 ..> UseStateDebtRepay1387
+class WorldFactoriesDesk1388 <<component>>
+class FactoryDirectoryUi1388 <<module>> {
+  +filterFactories(factories, { states, stateFilter, query }) : factory[]
+  +summarizeFactories(factories) : zbir
+}
+class SimulationFactoriesPage1388 <<page>>
+SimulationFactoriesPage1388 *-- WorldFactoriesDesk1388 : modul worldDirectories
+SimulationFactoriesPage1388 ..> FactoryDirectoryUi1388
+WorldFactoriesDesk1388 ..> FactoryDirectoryUi1388 : zbir u traci
+class CompaniesDesk1389 <<component>>
+class CompaniesRegistry1389 <<component>>
+class CompanyDossier1389 <<component>>
+class CompanyOverviewDesk1389 <<component>>
+class CompaniesDeskUi1389 <<module>> {
+  +readCompanyFilters(params) : { query, status, order }
+  +selectCompanies(companies, filters) : company[]
+  +buildIndustryFacts(companies) : fact[]
+  +buildIndustrySignals(industry) : fact[]
+}
+class UseCompaniesData1389 <<hook>> {
+  +useCompaniesData(simulationId, addressId, resolveDefaultId)
+}
+CompaniesDesk1389 *-- CompaniesRegistry1389
+CompaniesDesk1389 *-- CompanyDossier1389
+CompanyDossier1389 *-- CompanyOverviewDesk1389
+CompaniesDesk1389 ..> CompaniesDeskUi1389
+CompaniesDesk1389 ..> UseCompaniesData1389 : industrija i dosije
+class CabinetCandidatePolicy1390 <<module>> {
+  +isMemberGovernment(stateId, governmentStateId, localWorkIds) : boolean
+}
+class CabinetCandidateService1390 <<service>> {
+  +loadCabinetCandidatePool(simulationId, stateId) : { ..., memberMinisterIds }
+}
+class GovernmentActionService1390 <<service>>
+class GovernmentReshuffleService1390 <<service>>
+CabinetCandidateService1390 ..> CabinetCandidatePolicy1390
+GovernmentActionService1390 ..> CabinetCandidatePolicy1390
+GovernmentReshuffleService1390 ..> CabinetCandidateService1390 : ministri članica su dostupni
+class StateComparisonService1391 <<service>> {
+  +getStateComparisonRecord(simulationId, stateId, otherStateId) : { own, other, relationHistory }
+}
+class StateProfileService1391 <<service>> {
+  +loadStateProfiles(simulationId, stateIds) : Map<stateId, javni profil>
+}
+class RelationHistoryRepository1391 <<repository>> {
+  +recordRelationSnapshot(simulationId, turnNumber)
+  +listRelationHistory(simulationId, left, right, beforeTurn)
+}
+class EmbassyBenefit1391 <<module>> {
+  +resolveEmbassyBenefit({ level, currentTurn, candidates, engineers })
+}
+class ForeignStateUi1391 <<module>> {
+  +buildComparisonGroups(comparison)
+  +resolveForeignStep(row, { limits })
+  +buildRelationChart(history, width, height)
+}
+class ForeignStateWork1391 <<React>>
+class ForeignComparison1391 <<React>>
+class ForeignRelationSection1391 <<React>>
+class ForeignMemberSection1391 <<React>>
+StateComparisonService1391 ..> StateProfileService1391
+StateComparisonService1391 ..> RelationHistoryRepository1391
+EmbassyReadService652 ..> EmbassyBenefit1391
+DiplomaticStateDesk860 --> ForeignStateWork1391
+ForeignStateWork1391 --> ForeignComparison1391
+ForeignStateWork1391 --> ForeignRelationSection1391
+ForeignStateWork1391 --> ForeignMemberSection1391 : republika iz konfederacije
+ForeignComparison1391 ..> ForeignStateUi1391
+ForeignRelationSection1391 ..> ForeignStateUi1391
+class WarDeclarationService1392 <<service>> {
+  +previewWarDeclaration(simulationId, payload)
+  +declareConfirmedWar(simulationId, payload, expectedKey)
+}
+class WarConsequences1392 <<module>> {
+  +captureDiplomacy(simulationId)
+  +collectConsequences(before, after)
+}
+class DatabaseTrial1392 <<config>> {
+  +runTrial(work) : rezultat uz obavezan ROLLBACK
+}
+class UseWarDeclaration1392 <<hook>> {
+  +preview, error, notice
+  +declare(names)
+}
+class WarDeclarationUi1392 <<module>> {
+  +buildForceTable(preview)
+  +buildConsequences(preview)
+}
+class WarDeclarationModal1392 <<React>>
+class WarDeclarationPreview1392 <<React>>
+class WarDeclarationConfirm1392 <<React>>
+WarDeclarationService1392 ..> DatabaseTrial1392
+WarDeclarationService1392 ..> WarConsequences1392
+WarDeclarationService1392 ..> StateProfileService1391
+WarDeclarationModal1392 ..> UseWarDeclaration1392
+WarDeclarationModal1392 --> WarDeclarationPreview1392 : procjena
+WarDeclarationModal1392 --> WarDeclarationConfirm1392 : potvrda
+WarDeclarationPreview1392 ..> WarDeclarationUi1392
+' REQ-SW-1393: skrivanje GM uvida ponude nabavke od igrača (#871)
+class NegotiationVisibility1393 {
+  +canViewNegotiationInternal(player)
+  +stripVariantInternal(variant)
+  +sanitizeNegotiationForViewer(negotiation, player)
+  +sanitizeNegotiationsForViewer(negotiations, player)
+}
+
+' REQ-SW-1394: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
+CommandSummaryService1394 ..> HeadquartersTasksUi1394 : procurementNegotiations
+HeadquartersTasksUi1394 ..> HeadquartersDecisionUi1394 : procurement
+' REQ-SW-1395: provjera prije kraja poteza kad nešto ističe (#901)
+EndTurnButton1395 ..> UseEndTurnCheck1395
+MultiplayerReadyButton1395 ..> UseEndTurnCheck1395
+UseEndTurnCheck1395 ..> EndTurnCheckUi1395
+EndTurnButton1395 --> EndTurnCheckPopover1395
+
+
+' REQ-SW-1396: planirana ulaganja ministara u najavljenom saldu (#878)
+StateFinanceService1396 ..> MinisterInvestmentForecast1396
+StateEconomyViewUi1396 ..> StateSettlementDeskUi1396 : ministerForecast
+
+' REQ-SW-1397: jedinstvene težine poena vojske (#926)
+ArmyStructureReadRepository1397 ..> WeaponPoints1397 : resolveArmyZonePointsWeight
+ArmyVitals1397 ..> ArmyStructureReadRepository1397 : points, rawPoints
+
+' REQ-SW-1398: boja promjene po značenju (#874)
+PaperFront1398 : +deltaTone(stat)
+StateTrendsUi1398 : +isRoundedZeroDelta(metric, delta)
+
+' REQ-SW-1399: cijele vrijednosti u traci činjenica dosijea rata (#875)
+WarCommandHead1399 --> ModuleBar1399 : stripFacts (bez duplih gubitaka)
+' REQ-SW-1400: kratki prelazi Komandnog stola (#902)
+KsTokens1400 ..> KsControls1400 : prelaz-dugme/kartica/panel/izlaz
+
+
+class TurnTaskPolicy1401 <<shared>> {
+  +sortTasks(items)
+  +mergeSameTasks(items)
+  +countWaitingTasks(items)
+  +isTaskHidden(item, hidden, turn)
+}
+class ArmyShortagePolicy1401 <<shared>> {
+  +resolveArmyShortage(groups, categories, incoming)
+}
+class TurnTaskService1401 <<service>> {
+  +buildTurnTasks(simulationId, context, sources)
+}
+class AnswerTaskSources1401 <<module>>
+class StateTaskSources1401 <<module>>
+class UseTurnTasks1401 <<hook>> {
+  +groups, hiddenCount
+  +hideTasks(items), restoreTasks()
+}
+class TurnTaskTargetsUi1401 <<module>> {
+  +resolveTaskTarget(item, simulationId, returnTo)
+}
+class DispatchDrawer1401 <<React>>
+class EndTurnCheckUi1401 <<module>> {
+  +resolveExpiringTurnItems(groups, simulationId, turnNumber)
+}
+TurnTaskService1401 ..> AnswerTaskSources1401
+TurnTaskService1401 ..> StateTaskSources1401
+TurnTaskService1401 ..> TurnTaskPolicy1401
+StateTaskSources1401 ..> ArmyShortagePolicy1401
+UseTurnTasks1401 ..> TurnTaskPolicy1401
+DispatchDrawer1401 ..> UseTurnTasks1401
+EndTurnCheckUi1401 ..> UseTurnTasks1401 : grupa „Ističe sada“
+DispatchDrawer1401 ..> TurnTaskTargetsUi1401
 @enduml

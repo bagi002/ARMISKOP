@@ -34,8 +34,8 @@ function UnMeasureFields({ measure, memberStates, warOptions, onChange }) {
                 Strana na koju članice ulaze
                 <select value={measure.warSide} onChange={(event) => onChange({ warSide: event.target.value })}>
                   <option value="">Izaberi stranu</option>
-                  <option value="A">Strana A: {selectedWar.sideAName}</option>
-                  <option value="B">Strana B: {selectedWar.sideBName}</option>
+                  <option value="A">{selectedWar.sideAName}</option>
+                  <option value="B">{selectedWar.sideBName}</option>
                 </select>
               </label>
             ) : null}

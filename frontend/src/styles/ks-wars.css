@@ -81,6 +81,10 @@
 .ks-war-head .war-head-versus { color: var(--ks-tih); font: 700 17px/1 var(--ks-naslovi); letter-spacing: 0; }
 .ks-war-head .war-head-status-hint { overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
 .ks-war-head .battle-rename-form { display: flex; align-items: center; gap: 8px; }
+.ks-war-facts-bar { flex-wrap: wrap; row-gap: 4px; padding-block: 4px; }
+.ks-war-facts-bar .ks-bar-facts { flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 4px 18px; }
+.ks-war-facts-bar .ks-bar-facts > div { flex: none; white-space: nowrap; }
+.ks-war-facts-bar .ks-bar-facts dd { overflow: visible; text-overflow: clip; }
 .ks-war-command > :is(.war-command-panel, .ks-battle-content) {
   flex: 1;
   min-height: 0;
@@ -115,3 +119,27 @@
 }
 .ks-negotiation-summary { margin: 0; }
 .ks-negotiation-history { margin: 6px 0; font: 700 22px/1.1 var(--ks-naslovi); }
+
+/* Objava rata (REQ-SW-1392): izbor protivnika, procjena i potvrda. */
+[data-ui-style='komanda'] .ui-modal.war-declaration-modal { width: min(1240px, calc(100% - 2rem)); }
+.ks-war-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(30rem, 1fr)); gap: 18px; }
+.ks-war-pick { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 12px; }
+.ks-war-pick .ui-field { width: 20rem; }
+.ks-war-picked { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ks-war-picked li { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-uzdignuto); font-weight: 600; }
+.ks-war-picked button { padding: 0 4px; border: 0; background: none; color: var(--ks-tih); font: 700 19px/1 var(--ui-font-body); cursor: pointer; }
+.ks-war-preview { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 24px; margin-top: 14px; }
+.ks-war-preview h3 { margin: 0; font: 700 21px/1.2 var(--ks-naslovi); }
+.ks-war-preview section > h3 { padding-bottom: 5px; border-bottom: 1px solid var(--ks-ivica); }
+.ks-war-preview section > h3:not(:first-child) { margin-top: 14px; }
+.ks-war-preview section > p { margin: 0; padding-top: 8px; }
+.ks-war-preview .ks-war-forces { padding: 0; }
+.ks-war-forces :is(th, td) { padding-block: 6px; }
+.ks-war-consequences { max-height: 24rem; overflow-y: auto; }
+.ks-war-consequences b { font-size: 19px; }
+.ks-war-notice { margin: 12px 0 0; color: var(--ks-paznja); font-weight: 600; }
+.ks-war-confirm { display: grid; gap: 12px; }
+.ks-war-confirm > p { margin: 0; }
+.ks-war-confirm > .ks-war-consequences { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; max-height: 20rem; border-top: 1px solid var(--ks-linija); }
+.ks-war-confirm summary { cursor: pointer; color: var(--ks-tih); }
+.ks-war-confirm details .ks-war-picks { padding-top: 8px; }

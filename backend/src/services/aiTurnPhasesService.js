@@ -17,6 +17,7 @@ import { syncConfederationMemberWars } from './confederation/confederationMember
 import { insertCurrentOfferAnswers } from '../repositories/diplomacy/offerAnswerRepository.js';
 import { withdrawForeignParticipants } from './independenceWar/independenceForeignWithdrawalService.js';
 import { returnInvalidDeployments } from './alliedDeployment/deploymentReturnService.js';
+import { completeTurnReports } from './turnReport/turnReportCapture.js';
 import { applyIndependenceAidTurn } from './independenceWar/independenceAidService.js';
 
 // AI faze poteza posle commit-a osnovnog obracuna (REQ-SW-455, REQ-SW-723). Kada se proces prekine usred faza
@@ -93,6 +94,8 @@ async function runAiTurnPhases(simulationId, reportPhase) {
   // Izdanje hronike; greska ne obara vec upisan potez, izdanje se dopuni pri prvom citanju (REQ-SW-240).
   reportPhase?.('chronicle');
   await runPhase('Hronika nije generisana', () => generateChronicleEdition(simulationId));
+  // Izvještaj igraču: kasa, propale stavke i stanje države poslije svih odluka (REQ-SW-1382).
+  await runPhase('Izvještaj poteza nije sastavljen', () => completeTurnReports(simulationId));
   if (state) await markAiPhasesDone(simulationId, state.turnNumber);
 }
 

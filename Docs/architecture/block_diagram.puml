@@ -1115,7 +1115,7 @@ component "visualTheme (html[data-theme]; REQ-SW-593)" as Theme234
 ThemeToggle234 --> Theme234 : izbor teme
 PauseMenu572 --> ThemeToggle234
 ' REQ-SW-238..242: Hronika
-component "ChroniclePopup + ChronicleEditionView (novinska strana: zaglavlje, traka, rubrike, stupci, Ukratko)" as ChronPopup242
+component "ChroniclePopup + NewspaperReader (novine koje se listaju, REQ-SW-1379)" as ChronPopup242
 component "SimulationChroniclePage (arhiva, pretraga, filteri)" as ChronPage242
 component "Chronicle API (/chronicle/editions, /latest, /:turn)" as ChronApi240
 component "simulationChronicleService (izdanje posle commit-a / pri prvom citanju)" as ChronService238
@@ -1141,7 +1141,7 @@ ChronEdition240 --> ChronUn272 : chronicleUnTemplates
 component "Tekst usvojene rezolucije\n(chronicleResolutionDocument: odeljci i clanovi)" as ChronResDoc315
 ChronUn272 --> ChronResDoc315 : pravila, mere, zamene
 ChronResDoc315 --> DB : simulation_un_resolution_rules / measures / supersessions
-component "ChronicleResolutionDocument\n(zvanicni dokument UN u vesti, sklopljen u kratkim vestima)" as ChronResUi315
+component "PaperDocument\n(zvanicni dokument UN na stranama „Nastavci i dokumenti“)" as ChronResUi315
 ChronPopup242 --> ChronResUi315 : story.document
 ' REQ-SW-316: imenovanja u vladi u hronici
 component "Vesti o vladi\n(chronicleGovernmentDetectors + Templates: mandatar, ministri)" as ChronGov316
@@ -4346,7 +4346,7 @@ StatisticsDesk644 --> SeriesComparison644 : iste serije i jedinica
 ' REQ-SW-1308: Hronika na Komandnom stolu
 component "Hronika / radni prostor" as ChronicleDesk1308
 component "Arhiva izdanja i filteri" as ChronicleRegister1308
-component "Čitač / novinsko izdanje" as ChronicleReader1308
+component "Čitač / novine koje se listaju (REQ-SW-1379)" as ChronicleReader1308
 ChronicleDesk1308 --> ChronicleAtlas1081 : iste adrese i upiti arhive
 ChronicleDesk1308 --> ChronicleRegister1308 : aktivni filteri, izbor
 ChronicleDesk1308 --> ChronicleReader1308 : izdanje i redoslijed
@@ -4496,4 +4496,97 @@ ArmyDesk637 --> ArmyAttention951 : kartica Pregled; „Naruči“ otvara Nabavku
 ArmyDesk637 --> GeneralStyles951 : kartica General
 GeneralStyles951 --> MandateBatch951 : svih osam opcija odjednom
 MandateBatch951 --> DB : opcije mandata
+
+' REQ-SW-1378: prikaz poteza na mapi prije novina (#881)
+component "Prikaz poteza na mapi\n(useTurnReplay, TurnReplay, turnReplayUi, turnReplayScene)" as TurnReplay881
+component "Prelaz mape\n(MapRenderer.playTransition: mapTransitionPainter, mapTransitionTimeline)" as MapTransition881
+GameShell572 --> TurnReplay881 : novi potez; novine i sažetak čekaju
+TurnReplay881 --> MapTransition881 : staro i novo stanje iz GET /map
+TurnReplay881 ..> TurnRefresh577 : poslije prikaza Hronika
+' REQ-SW-1379..1381: Hronika koja se lista, fotografije, karte i grafikoni (#880)
+component "Prelom lista\n(utils/newspaper: paperPlan, paperPagination, paperSettle, paperColumns, paperLayout)" as PaperLayout880
+component "NewspaperReader\n(usePaperPages, usePaperTurning, PaperStage, PaperToolbar)" as PaperReader880
+component "Slike u listu\n(paperPictures, photoLibrary, paperMap, paperChart)" as PaperPictures880
+folder "frontend/public/novine\n(166 fotografija CC BY 2.0, izvori.html)" as PaperPhotos880
+component "Slike iz igre\n(chronicleVisualsService, chronicleCharts, cellRuns)" as ChronicleVisuals880
+ChronPopup242 --> PaperReader880
+ChronicleReader1308 --> PaperReader880
+PaperReader880 --> PaperLayout880 : plan i izmjerene visine -> strane
+PaperLayout880 --> PaperPictures880 : slika uz vijest i popuna strane
+PaperPictures880 --> PaperPhotos880
+ChronService238 --> ChronicleVisuals880 : edition.visuals
+ChronicleVisuals880 --> DB : snimci izdanja (snapshot.map), mapa, gradovi
+' REQ-SW-1382, REQ-SW-1383: izvještaj poteza (#880)
+component "Izvještaj poteza / podaci\n(turnReportCapture, turnReportService, shared/turnReport/cashReport)" as TurnReportData880
+component "Izvještaj poteza / ekran\n(useTurnFlow, useTurnReport, TurnReport, TurnFlowLayers)" as TurnReportUi880
+TurnReportData880 --> DB : simulation_turn_reports, knjiga prihoda i rashoda
+TurnReportData880 --> ChronService238 : vijesti kod nas i jedna iz svijeta
+GameShell572 --> TurnReportUi880 : prikaz na mapi, Hronika, izvještaj
+TurnReportUi880 --> TurnReportData880 : GET multiplayer/turn-report
+TurnReportUi880 ..> ChronPopup242 : čeka zatvaranje
+' REQ-SW-1384: jedna promjena stanovništva (#872)
+component "Pokazatelji i upozorenja države\n(stateTrendsUi, stateAlertsUi)" as StateTrends872
+StateTrends872 --> DB : GET /statistics (završeni potezi) i sadašnji zapis države
+' REQ-SW-1385: razlog kada nema kandidata za vladu (#869)
+component "Razlog bez kandidata\n(candidateSupplyUi, CandidateShortage)" as CandidateShortage869
+CandidateShortage869 --> DB : GET government (kandidati, funkcije, rekonstrukcija)
+' REQ-SW-1386: ponuda, razlika i kontraponuda (#896)
+component "Pregovor sa tri strane\n(NegotiationPanel, negotiationDiffUi)" as NegotiationDesk896
+NegotiationDesk896 --> DB : POST negotiations/:id/counter i /sign (nepromijenjeno)
+' REQ-SW-1387: Ekonomija sa četiri kartice (#889)
+component "Ekonomija: Novac i Obaveze\n(StateMoneyDesk, StateDutiesDesk)" as EconomyDesk889
+EconomyDesk889 --> DB : GET finances i contracts?stateId, POST budget-shares i debts/repay (nepromijenjeno)
+' REQ-SW-1388: registar fabrika na Komandnom stolu (#877)
+component "Svijet → Fabrike\n(WorldFactoriesDesk)" as FactoriesDesk877
+FactoriesDesk877 --> DB : GET /simulations/:id/factories (nepromijenjeno)
+' REQ-SW-1389: registar i dosije kompanija na Komandnom stolu (#865)
+component "Svijet → Kompanije\n(CompaniesDesk)" as CompaniesDesk865
+CompaniesDesk865 --> DB : GET /simulations/:id/companies i /companies/:companyId (nepromijenjeno)
+' REQ-SW-1390: konfederacija preuzima inženjera iz vlade republike (#975)
+component "Izbor kandidata konfederacije\n(inMemberGovernment)" as MemberMinisters975
+MemberMinisters975 --> DB : funkcija u republici se briše, funkcija u konfederaciji upisuje
+' REQ-SW-1391: tuđa država iz ugla moje (#894)
+component "Tuđa država\n(Mi i oni, radnja, korist ambasade)" as ForeignState894
+component "Poređenje država\n(javni profil + istorija odnosa)" as StateComparison894
+ForeignState894 --> StateComparison894 : GET diplomacy/states/:id/compare/:drugi
+StateComparison894 --> DB : simulation_relation_turn_stats, statistika poteza
+' REQ-SW-1392: objava rata igrača (#886)
+component "Objava rata\n(procjena, potvrda)" as WarDeclare886
+component "Pregled objave rata\n(probna transakcija, posljedice, otisak)" as WarPreview886
+WarDeclare886 --> WarPreview886 : POST wars/preview, POST wars + previewKey
+WarPreview886 --> DB : prava pravila, pa ROLLBACK
+' REQ-SW-1393: skrivanje GM uvida ponude nabavke od igrača (#871)
+component "Filter vidljivosti pregovora\n(negotiationVisibility)" as NegVis871
+ProcurementController --> NegVis871 : uklanja variant.internal za ne-GM gledaoca
+
+' REQ-SW-1394: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
+component "Sažetak komandnog centra\n(commandSummaryService)" as CmdSummary868
+CmdSummary868 --> DB : otvoreni ne-tenderski pregovori nabavke
+' REQ-SW-1395: provjera prije kraja poteza kad nešto ističe (#901)
+component "Provjera prije poteza\n(EndTurnCheckPopover)" as TurnCheck901
+TurnCheck901 --> CmdSummary901 : command-summary + pending-decisions/open
+
+
+' REQ-SW-1396: planirana ulaganja ministara u najavljenom saldu (#878)
+component "Procjena ulaganja ministara\n(ministerInvestmentForecast)" as MinForecast878
+StateFinanceService --> MinForecast878 : planMinistry po aktivnim smjernicama
+
+' REQ-SW-1397: jedinstvene težine poena vojske (#926)
+component "Težine poena po zoni\n(resolveArmyZonePointsWeight)" as ZoneWeights926
+ArmyDossier --> ZoneWeights926 : isti račun kao Pregled, Države i UN
+
+' REQ-SW-1398: boja promjene po značenju (#874)
+component "Semantika promjena\n(PaperFront, stateTrendsUi)" as DeltaSem874
+
+' REQ-SW-1399: cijele vrijednosti u traci činjenica dosijea rata (#875)
+component "Traka činjenica rata\n(WarCommandHead, ks-war-facts-bar)" as WarFactsBar875
+' REQ-SW-1400: kratki prelazi Komandnog stola (#902)
+component "Tokeni i pravila prelaza\n(ks-tokens, ks-controls)" as Transitions902
+
+
+' REQ-SW-1401: jedan spisak za ovaj potez (#879)
+component "Spisak „Za ovaj potez“\n(izvori, hitnost, redoslijed)" as TurnTasks879
+component "Središte, Depeše, izvještaj,\nprovjera prije kraja poteza" as TurnTaskViews879
+TurnTaskViews879 --> TurnTasks879 : GET multiplayer/command-summary (tasks)
+TurnTasks879 --> DB : odluke, ponude, vlada, vojske, kase, gradovi
 @enduml

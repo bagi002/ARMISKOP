@@ -6,6 +6,7 @@ import { getOpenPendingDecisionsForSimulation } from '../government/pendingDecis
 import { countNegotiationsAwaitingPlayer } from '../peace/peaceNegotiationReadService.js';
 import { listParentConfederationSpendNotices } from './parentConfederationSpend.js';
 import { listIncomingMail } from './incomingMailService.js';
+import { buildTurnTasks } from '../turnTasks/turnTaskService.js';
 
 // Panel "Moja drzava" na Stabu (REQ-SW-584): sta ceka igraca na pocetku poteza.
 // Budzet, teritorija i snaga se citaju iz zapisa partije; ovdje su samo otvorene stavke.
@@ -52,11 +53,37 @@ async function countIncomingOffers(simulationId, stateIds) {
 }
 
 // Predlog ceka igraca kada je medju potrebnima, a jos nije pristao.
-async function countProposalsAwaiting(simulationId, playerId) {
+async function listProposalsAwaiting(simulationId, playerId) {
   const proposals = await listRecentProposals(simulationId);
   return proposals.filter((proposal) => proposal.status === 'pending'
     && proposal.requiredPlayerIds.includes(playerId)
-    && !proposal.approvedPlayerIds.includes(playerId)).length;
+    && !proposal.approvedPlayerIds.includes(playerId));
+}
+
+async function listOpenProcurementNegotiations(simulationId, stateIds) {
+  if (!stateIds.length) return [];
+  const rows = await all(
+    `SELECT n.id, n.state_id, st.name AS state_name, c.name AS company_name, p.name AS product_name,
+            n.quantity, n.origin, n.expires_turn
+       FROM simulation_procurement_negotiations n
+       INNER JOIN simulation_states st ON st.id = n.state_id
+       INNER JOIN simulation_companies c ON c.id = n.company_id
+       INNER JOIN simulation_company_products p ON p.id = n.product_id
+      WHERE n.simulation_id = ? AND n.status = 'offered' AND COALESCE(n.origin, 'gm') <> 'tender'
+        AND n.state_id IN (${placeholders(stateIds)})
+      ORDER BY n.expires_turn ASC, n.id ASC;`,
+    [simulationId, ...stateIds]
+  );
+  return rows.map((row) => ({
+    id: Number(row.id),
+    stateId: Number(row.state_id),
+    stateName: row.state_name,
+    companyName: row.company_name,
+    productName: row.product_name,
+    quantity: Number(row.quantity),
+    origin: row.origin,
+    expiresTurn: Number(row.expires_turn)
+  }));
 }
 
 function emptyCommandSummary(playerId = null) {
@@ -66,9 +93,11 @@ function emptyCommandSummary(playerId = null) {
     wars: [],
     parentConfederations: [],
     incomingMail: [],
+    tasks: { turnNumber: null, items: [], failedSources: [] },
+    procurementNegotiations: [],
     confederationTakeover: { available: false, used: false, confederationStateId: null, members: [] },
     dissolutionChoice: { available: false, confederationName: null, currentStateIds: [], options: [], expiresTurn: null },
-    counts: { incomingOffers: 0, proposalsAwaiting: 0, pendingDecisions: 0, peaceOffers: 0 }
+    counts: { incomingOffers: 0, proposalsAwaiting: 0, pendingDecisions: 0, peaceOffers: 0, procurementNegotiations: 0 }
   };
 }
 
@@ -78,27 +107,36 @@ async function getCommandSummary(simulationId, playerId) {
   }
   const states = await listOwnedStates(simulationId, playerId);
   const stateIds = states.map((state) => state.id);
-  const [wars, incomingOffers, proposalsAwaiting, decisions, peaceOffers, confederationTakeover, parentConfederations, incomingMail, dissolutionChoice] = await Promise.all([
+  const [wars, incomingOffers, proposals, decisions, peaceOffers, confederationTakeover, parentConfederations, incomingMail, dissolutionChoice, procurementNegotiations] = await Promise.all([
     listActiveWars(simulationId, stateIds),
     countIncomingOffers(simulationId, stateIds),
-    countProposalsAwaiting(simulationId, playerId),
+    listProposalsAwaiting(simulationId, Number(playerId)),
     getOpenPendingDecisionsForSimulation(simulationId, { player: { id: playerId } }),
     countNegotiationsAwaitingPlayer(simulationId, playerId),
     resolveTakeoverStatus(simulationId, playerId),
     listParentConfederationSpendNotices(simulationId, stateIds),
     listIncomingMail(simulationId, stateIds),
-    resolveDissolutionChoice(simulationId, playerId)
+    resolveDissolutionChoice(simulationId, playerId),
+    listOpenProcurementNegotiations(simulationId, stateIds)
   ]);
   return {
     playerId: Number(playerId),
     stateIds,
+    tasks: await buildTurnTasks(simulationId, { playerId: Number(playerId), states, decisions: decisions.pending, incomingMail, proposals }),
     wars,
     parentConfederations,
     incomingMail,
+    procurementNegotiations,
     confederationTakeover,
     dissolutionChoice,
-    counts: { incomingOffers, proposalsAwaiting, pendingDecisions: decisions.pending.length, peaceOffers }
+    counts: {
+      incomingOffers,
+      proposalsAwaiting: proposals.length,
+      pendingDecisions: decisions.pending.length,
+      peaceOffers,
+      procurementNegotiations: procurementNegotiations.length
+    }
   };
 }
 
-export { emptyCommandSummary, getCommandSummary };
+export { emptyCommandSummary, getCommandSummary, listOpenProcurementNegotiations };

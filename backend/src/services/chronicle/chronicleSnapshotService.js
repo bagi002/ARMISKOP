@@ -17,6 +17,7 @@ import { findSimulationMap } from '../../repositories/simulationMapRepository.js
 import { listPresentedCities } from '../simulationEconomyService.js';
 import { attachCityNationalities } from './chronicleSnapshotExtras.js';
 import { attachConfederationMilitary, compactArsenal } from './chronicleMilitaryPowers.js';
+import { buildMapSnapshot } from './chronicleVisualsService.js';
 
 function roundGdp(value) {
   return value === null ? null : Math.round(value * 100) / 100;
@@ -108,6 +109,7 @@ async function buildChronicleSnapshot(simulationId, turnNumber) {
 
   return {
     states,
+    map: buildMapSnapshot(map),
     controlledStateIds: map ? [...new Set(map.holders.map(Number))].filter((id) => id > 0) : null,
     stateNames: Object.fromEntries(stateRows.map((row) => [row.id, row.name])),
     unifiedStateIds: stateRows.filter((row) => row.absorbed_into_state_id).map((row) => Number(row.id)),

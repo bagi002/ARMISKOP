@@ -68,10 +68,17 @@ function resolveCabinetCandidatePool({
   };
 }
 
+// Konfederacija smije uzeti inzenjera iz vlade svoje clanice (REQ-SW-1390). localWorkIds ima samo svoju drzavu,
+// a za konfederaciju i clanice, pa clanica ne moze uzeti ministra ni konfederaciji ni drugoj clanici.
+function isMemberGovernment(stateId, governmentStateId, localWorkIds) {
+  return Number(governmentStateId) !== Number(stateId) && localWorkIds.has(Number(governmentStateId));
+}
+
 export {
   CABINET_MIN_SERVICE_TURNS,
   compareFallbackCandidates,
   compareRemainingService,
+  isMemberGovernment,
   listLastingCandidates,
   resolveCabinetCandidatePool
 };

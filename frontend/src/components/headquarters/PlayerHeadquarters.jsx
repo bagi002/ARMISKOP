@@ -2,11 +2,12 @@ import { useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import useActiveState from '../../hooks/useActiveState';
-import useHeadquarters from '../../hooks/useHeadquarters';
 import useMapPreview from '../../hooks/useMapPreview';
 import useStateSettlement from '../../hooks/useStateSettlement';
-import { buildOtherStates, buildTaskGroups } from '../../utils/headquartersTasksUi';
-import { splitProposals } from '../../utils/multiplayerOwnershipUi';
+import useTurnTasks from '../../hooks/useTurnTasks';
+import { buildTaskRows } from '../../utils/headquartersDecisionUi';
+import { headquartersReturnHref } from '../../utils/headquartersReturnUi';
+import { buildOtherStates, buildTaskRegisters } from '../../utils/headquartersTasksUi';
 import ConfederationSpend from './ConfederationSpend';
 import DispatchFeed from './DispatchFeed';
 import HeadquartersDesk from './HeadquartersDesk';
@@ -25,19 +26,19 @@ function findMapState(states, stateId) {
 // Srediste igraca u SP i MP (REQ-SW-602, REQ-SW-954): drzava kao naslov, lijevo zadaci i vijesti, desno karta.
 // Red zadataka se ucitava prvi; karta i budzet poslije obracuna su veci zahtjevi i cekaju njega.
 function PlayerHeadquarters({ simulation, simulationId, chronicle, desk = false }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const multiplayer = useMultiplayer();
-  const { player, players, ownedStates, status } = multiplayer;
+  const { player, ownedStates, status } = multiplayer;
   const { activeState } = useActiveState(simulationId, pathname, ownedStates);
-  const { summary, summaryLoading, summaryError, reloadSummary } = useHeadquarters(simulationId, { withSummary: true });
+  const tasks = useTurnTasks(simulationId);
+  const { summary, summaryLoading, summaryError, reloadSummary, groups } = tasks;
   const isSettled = Boolean(summary || summaryError);
   const preview = useMapPreview(simulationId, { enabled: isSettled, seat: player.id, turnNumber: simulation.turnNumber });
   const settlement = useStateSettlement(simulationId, activeState?.id ?? null, { enabled: isSettled });
 
-  const proposals = status?.proposals ? splitProposals(status.proposals, player.id).awaitingMe : null;
-  const groups = buildTaskGroups({
-    summary, proposals, players, ownedIds: (ownedStates ?? []).map((state) => Number(state.id)), playerId: player.id, simulationId
-  });
+  const turnNumber = status?.turnNumber ?? simulation.turnNumber;
+  const rows = buildTaskRows(groups, { simulationId, turnNumber, getReturn: (key) => headquartersReturnHref({ simulationId, search }, key) });
+  const rowGroups = groups.map((group) => ({ ...group, items: rows.filter((row) => row.group === group.key) }));
   const state = useMemo(() => findMapState(simulation.states, activeState?.id), [activeState?.id, simulation.states]);
 
   const heading = (
@@ -46,19 +47,19 @@ function PlayerHeadquarters({ simulation, simulationId, chronicle, desk = false 
       economyTo={activeState ? `/simulations/${simulationId}/states/${activeState.id}?tab=economy` : null} />
   );
   const queue = {
-    summary, groups, isLoading: summaryLoading || !isSettled, error: summaryError, onRetry: reloadSummary,
+    summary, rows, groups: rowGroups, registers: buildTaskRegisters(summary, simulationId), isLoading: summaryLoading || !isSettled, error: summaryError, onRetry: reloadSummary,
     hasStates: Boolean(activeState), showState: (ownedStates?.length ?? 0) > 1,
     hasProposals: Boolean(status?.proposals?.length),
-    onOpenInbox: (id) => multiplayer.setInboxOpen(true, id)
+    onOpenInbox: (id) => multiplayer.setInboxOpen(true, id),
+    onHide: tasks.hideTasks, onRestore: tasks.restoreTasks, hiddenCount: tasks.hiddenCount
   };
-  const turnNumber = status?.turnNumber ?? simulation.turnNumber;
   const stale = Boolean(multiplayer.connectionError || multiplayer.turnChanged || summaryError);
 
   return (
     <>
       {desk ? (
         <HeadquartersDesk {...queue} heading={heading} simulationId={simulationId} mode={simulation.mode}
-          turnNumber={turnNumber} stale={stale} state={state} preview={preview} chronicle={chronicle} />
+          stale={stale} state={state} preview={preview} chronicle={chronicle} />
       ) : (
         <>
           {heading}

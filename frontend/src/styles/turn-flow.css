@@ -1,0 +1,143 @@
+/* Prikaz poteza na mapi (REQ-SW-1378): preko cijele igre, iznad novina (100), između obrade poteza i Hronike. */
+.gs-turn-replay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 14px;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font: 17px/1.35 var(--ui-font-body);
+  animation: gs-turn-replay-in 200ms ease-out both;
+}
+.gs-turn-replay:focus { outline: none; }
+.gs-turn-replay-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+.gs-turn-replay-head h2 { margin: 0; font: 700 34px/1.05 var(--ui-font-display); }
+.gs-turn-replay-head p { margin: 0; font-variant-numeric: tabular-nums; }
+.gs-turn-replay-head p span { color: var(--ui-dim); }
+
+.gs-turn-replay-map { min-height: 0; }
+.gs-turn-replay-map .map-frame { height: 100%; min-height: 0; border-radius: 3px; }
+
+.gs-turn-replay-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 72px;
+  padding: 10px 14px;
+  border: 1px solid var(--ui-line);
+  border-radius: 3px;
+  background: var(--ui-panel);
+}
+.gs-turn-replay-foot ul { display: flex; flex-wrap: wrap; gap: 6px 26px; min-width: 0; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.gs-turn-replay-foot li { min-width: 0; overflow-wrap: anywhere; }
+.gs-turn-replay-foot li span { display: block; color: var(--ui-dim); font-size: 15px; }
+.gs-turn-replay-actions { display: flex; flex: none; align-items: center; gap: 12px; }
+.gs-turn-replay-actions small { max-width: 270px; color: var(--ui-dim); font-size: 15px; }
+
+[data-ui-style='komanda'].gs-turn-replay { background: radial-gradient(ellipse at 18% 0, var(--ks-dno-svjetlo), var(--ks-dno) 62%); }
+[data-ui-style='komanda'] .gs-turn-replay-foot {
+  border-color: var(--ks-crna);
+  background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha));
+  box-shadow: var(--ks-dubina-plocha);
+}
+
+:is(.map-tool, .ks-map-command):disabled { opacity: 0.6; cursor: not-allowed; }
+
+@keyframes gs-turn-replay-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gs-turn-replay { animation: none; } }
+
+/* Izvještaj poteza (REQ-SW-1383): visina prati sadržaj, a kad ga je previše skroluju samo tabela kase i spiskovi. */
+[data-ui-style] .ui-modal.turn-report {
+  display: flex;
+  flex-direction: column;
+  width: min(1560px, calc(100vw - 48px));
+  max-width: none;
+  max-height: min(960px, calc(100vh - 40px));
+}
+.turn-report .ui-modal-body { flex: 0 1 auto; min-height: 0; overflow: auto; }
+.tr-grid {
+  --tr-frame: 200px;
+  display: grid;
+  grid-template: minmax(0, 1fr) / 1.3fr 1fr 1fr;
+  gap: 14px;
+  min-height: min(500px, 60vh);
+  max-height: calc(min(960px, 100vh - 40px) - var(--tr-frame));
+}
+[role='tabpanel'] > .tr-grid { --tr-frame: 270px; }
+.tr-column { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; }
+.tr-plate {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 16px 14px;
+  border: 1px solid var(--ui-line);
+  border-radius: 3px;
+  background: var(--ui-surface-raised);
+}
+.tr-plate h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font: 700 25px/1.1 var(--ui-font-display); }
+.tr-plate h4 { margin: 0 0 4px; font: 600 19px/1.2 var(--ui-font-display); }
+.tr-count { min-width: 26px; padding: 2px 7px; border-radius: 3px; background: var(--ui-gold); color: var(--ui-bg); font: 700 17px/1.2 var(--ui-font-display); text-align: center; }
+.tr-scroll { flex: 1; min-height: 0; overflow: auto; }
+.tr-empty { margin: 0; color: var(--ui-dim); }
+.tr-gone { margin: 0 0 8px; }
+
+.tr-balance { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 12px; }
+.tr-balance dt { color: var(--ui-dim); font-size: 16px; }
+.tr-balance dd { margin: 0; font-variant-numeric: tabular-nums; }
+.tr-balance dt + dd { font: 700 34px/1.15 var(--ui-font-display); }
+.tr-balance div + div { padding-left: 14px; border-left: 1px solid var(--ui-line); }
+.tr-balance div + div dt + dd { color: var(--ui-dim); }
+
+.tr-cash-table { flex: 0 1 auto; min-height: 120px; overflow: auto; }
+.tr-cash-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tr-cash-table :is(th, td) { padding: 4px 8px; border-bottom: 1px solid var(--ui-line); font-weight: 400; text-align: right; }
+.tr-cash-table :is(th:first-child) { padding-left: 0; text-align: left; }
+.tr-cash-table thead th { position: sticky; top: 0; background: var(--ui-surface-raised); color: var(--ui-dim); font-size: 16px; }
+.tr-cash-table tbody td:nth-child(2) { color: var(--ui-dim); }
+.tr-cash-table .is-different td:nth-child(2) { color: var(--ui-gold); }
+.tr-cash-table tfoot :is(th, td) { position: sticky; bottom: 0; border-bottom: 0; box-shadow: inset 0 1px 0 var(--ui-line-strong, var(--ui-line)); background: var(--ui-surface-raised); font-weight: 700; }
+.tr-spent { margin-top: auto; padding-top: 12px; }
+.tr-spent ul { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 28px; margin: 0; padding: 0; list-style: none; }
+.tr-spent li { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+.tr-spent li span:last-child { white-space: nowrap; }
+
+.tr-change { font-variant-numeric: tabular-nums; }
+.tr-change.is-good { color: var(--ui-green); }
+.tr-change.is-bad { color: var(--ks-los, var(--ui-red)); }
+.tr-change.is-even { color: var(--ui-dim); }
+
+.tr-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 0; border: 1px solid var(--ui-line); background: var(--ui-line); }
+.tr-metrics > div { padding: 8px 14px; background: var(--ui-surface-raised); }
+.tr-metrics dt { color: var(--ui-dim); font-size: 16px; }
+.tr-metrics dd { margin: 0; font: 700 23px/1.15 var(--ui-font-display); font-variant-numeric: tabular-nums; }
+.tr-metrics dd span { display: block; font: 16px/1.3 var(--ui-font-body); }
+
+.tr-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tr-list :is(li > strong, button > strong) { display: block; font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+.tr-list :is(li > span, button > span) { display: block; color: var(--ui-dim); font-size: 16px; overflow-wrap: anywhere; }
+.tr-list button { width: 100%; padding: 8px 12px; border: 1px solid var(--ui-line); border-radius: 3px; background: var(--ui-surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tr-list button:hover { background: var(--ui-surface-selected); }
+.tr-list button.is-urgent { border-left: 3px solid var(--ui-gold); }
+.tr-expired { flex: 0 1 auto; overflow: auto; }
+.tr-expired li { padding-left: 12px; border-left: 3px solid var(--ks-los, var(--ui-red)); }
+.tr-tasks, .tr-home { flex: 1 1 auto; min-height: 150px; }
+.tr-home + .tr-plate { flex: none; }
+.tr-actions { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; }
+.tr-actions .ui-button { min-height: 44px; }
+.hq-feed-actions { display: inline-flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+
+@media (max-width: 1180px) {
+  .tr-grid { grid-template: none / 1.2fr 1fr; max-height: none; }
+  .tr-cash { grid-row: span 2; }
+}
+@media (max-width: 760px) {
+  .tr-grid, .tr-balance, .tr-spent ul { grid-template-columns: 1fr; }
+  .tr-cash { grid-row: auto; }
+}
+/* Na niskom ekranu skroluje cijeli izvještaj, da se spiskovi ne stisnu na dva reda. */
+@media (max-height: 880px) { .tr-grid, [role='tabpanel'] > .tr-grid { max-height: none; } }

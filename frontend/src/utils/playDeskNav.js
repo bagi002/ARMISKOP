@@ -65,6 +65,8 @@ function buildPlayDestinations(simulationId, activeStateId = null, { pathname, s
     world: [
       dest('states', 'Države', simulationPath(simulationId, '/states')),
       dest('cities', 'Gradovi', simulationPath(simulationId, '/cities'), 'cities'),
+      dest('factories', 'Fabrike', simulationPath(simulationId, '/factories'), 'factories'),
+      dest('companies', 'Kompanije', simulationPath(simulationId, '/companies'), 'companies'),
       dest('universities', 'Univerziteti', simulationPath(simulationId, '/universities'), 'universities'),
       dest('engineers', 'Inženjeri', simulationPath(simulationId, '/engineers'), 'engineers'),
       dest('diplomacy', 'Odnosi i sporazumi', simulationPath(simulationId, '/diplomacy'), 'diplomacy'),
@@ -75,7 +77,7 @@ function buildPlayDestinations(simulationId, activeStateId = null, { pathname, s
   };
 }
 
-const WORLD_DESTINATIONS = new Set(['states', 'cities', 'universities', 'engineers', 'diplomacy', 'un', 'statistics', 'chronicle']);
+const WORLD_DESTINATIONS = new Set(['states', 'cities', 'factories', 'companies', 'universities', 'engineers', 'diplomacy', 'un', 'statistics', 'chronicle']);
 const STATE_DESTINATIONS = new Map([
   ['people', 'people'], ['education', 'people'], ['economy', 'economy'], ['government', 'government'], ['relations', 'relations'],
   ['cities', 'territory'], ['factories', 'territory'], ['manage', 'territory']
@@ -95,7 +97,7 @@ function resolvePlayDeskLocation(pathname, search = '', { ownsState, activeState
   if (segment === 'states' && !id && !ownedId(activeStateId) && params.get('desk') === 'state') return { entry: 'state' };
   if (segment === 'cities' && id) {
     const origin = resolveWorldDirectoryReturn(params, simulationId);
-    if (origin?.directory === 'universities' || origin?.directory === 'engineers') return { entry: 'world', destinationKey: origin.directory };
+    if (['factories', 'universities', 'engineers'].includes(origin?.directory)) return { entry: 'world', destinationKey: origin.directory };
   }
   if (segment === 'cities' && ownedId(activeStateId)) {
     const registry = resolveDirectoryReturnPath(params, simulationId, 'cities');

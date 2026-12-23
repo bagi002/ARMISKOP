@@ -1,4 +1,5 @@
 import { formatEur, formatPercent, formatPopulation } from './cityEconomyUi.js';
+import { formatSignedPopulation } from './stateEconomyStatsUi.js';
 
 const HIGH_UNEMPLOYMENT_PERCENT = 25;
 const TONE_ORDER = { bad: 0, warn: 1, info: 2 };
@@ -36,13 +37,20 @@ function occupationAlert(state) {
   };
 }
 
-function populationAlert(state) {
-  if (!(state.lastChange < 0)) return null;
+// Ista promjena kao na plocici "Stanovnici" (REQ-SW-1384). Rodjeni, umrli i seobe su samo dio te promjene;
+// ostatak su vojska, mobilizacija i gradovi koji su promijenili drzavu.
+function populationAlert(state, populationChange) {
+  const change = Math.round(Number(populationChange) || 0);
+  if (change >= 0) return null;
+  const natural = Math.round(Number(state.lastChange) || 0);
+  const other = change - natural;
   return {
     key: 'population',
     tone: 'warn',
-    title: `Stanovništvo opada (${formatPopulation(state.lastChange)} prethodni potez)`,
-    detail: 'Ljudi se sele u gradove sa više posla i boljom infrastrukturom.',
+    title: `Stanovništvo opada (${formatSignedPopulation(change)} prema prošlom potezu)`,
+    detail: other === 0
+      ? 'Umrli i odseljeni su brojniji od rođenih i doseljenih. Posao i infrastruktura zadržavaju ljude.'
+      : `Rođeni, umrli i seobe: ${formatSignedPopulation(natural)}. Vojska i promjena gradova: ${formatSignedPopulation(other)}.`,
     action: { label: 'Stanovništvo', tab: 'people' }
   };
 }
@@ -72,7 +80,7 @@ function educationAlerts(state, education) {
 }
 
 // Sta trazi paznju igraca na pregledu drzave, od najhitnijeg; prazna lista znaci da je drzava stabilna.
-function buildStateAlerts(state, education) {
+function buildStateAlerts(state, education, { populationChange = null } = {}) {
   const alerts = [
     state.isExile && state.canManage ? {
       key: 'exile',
@@ -84,7 +92,7 @@ function buildStateAlerts(state, education) {
     decliningAlert(state),
     occupationAlert(state),
     unemploymentAlert(state),
-    populationAlert(state),
+    populationAlert(state, populationChange),
     ...educationAlerts(state, education)
   ].filter(Boolean);
   return alerts.sort((left, right) => TONE_ORDER[left.tone] - TONE_ORDER[right.tone]);

@@ -1,4 +1,5 @@
 import MapDeskToolbar from './MapDeskToolbar';
+import MapReplayButton from './MapReplayButton';
 import { TOUR } from '../../tutorial/tutorialTargets';
 
 function ToolToggle({ isOn, onClick, title, children, ...rest }) {
@@ -31,6 +32,7 @@ function MapToolbar({ desk, ...props }) {
             <button type="button" ref={finder.openerRef} className={`map-tool${finder.isOpen ? ' is-on' : ''}`} onClick={finder.toggle}
               aria-expanded={finder.isOpen} title="Pretraži države i gradove tastaturom i izaberi ih bez miša">Pronađi</button>
           ) : null}
+          <MapReplayButton className="map-tool" />
         </div>
       ) : null}
 

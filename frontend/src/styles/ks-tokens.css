@@ -45,6 +45,12 @@
   --ks-dubina-plocha: inset 0 1px var(--ks-sjaj-ivice), 0 3px 6px var(--ks-sjena), 0 16px 32px var(--ks-sjena);
   --ks-dubina-dugme: inset 0 1px var(--ks-sjaj-ivice), 0 2px 5px var(--ks-sjena);
   --ks-dubina-udubljeno: inset 0 3px 7px var(--ks-sjena), 0 1px var(--ks-sjaj-ivice);
+  /* Trajanja kratkih prelaza (REQ-SW-1400, #902); prefers-reduced-motion ih gasi u ui-tokens.css. */
+  --ks-prelaz-dugme: 120ms;
+  --ks-prelaz-kartica: 160ms;
+  --ks-prelaz-panel: 200ms;
+  --ks-prelaz-izlaz: 120ms;
+  --ks-prelaz-kriva: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* Most: postojeće komponente unutar modula čitaju --ui-*, pa nijedna stara boja ne ulazi u novi ekran. */
   --ui-bg: var(--ks-udubljeno);

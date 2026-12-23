@@ -46,6 +46,11 @@ function fetchCommandSummary(simulationId) {
   return requestWarApi(`${base(simulationId)}/command-summary`, { fallbackMessage: 'Stanje mojih država trenutno nije dostupno.' });
 }
 
+// Izvještaj posljednjeg poteza za države igrača (REQ-SW-1382); null dok nijedan potez nije obračunat.
+function fetchTurnReport(simulationId) {
+  return requestWarApi(`${base(simulationId)}/turn-report`, { fallbackMessage: 'Izvještaj poteza trenutno nije dostupan.' });
+}
+
 // Jednokratni prelaz sa konfederacije na AI republiku (REQ-SW-612).
 function takeOverConfederationMember(simulationId, memberStateId) {
   return requestWarApi(`${base(simulationId)}/confederation-takeover`, {
@@ -69,6 +74,7 @@ export {
   chooseDissolutionState,
   claimSeat,
   fetchCommandSummary,
+  fetchTurnReport,
   fetchLobby,
   fetchMultiplayerStatus,
   fetchSeats,

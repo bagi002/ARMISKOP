@@ -1,4 +1,4 @@
-/* Hronika (#645): komande ostaju na stolu, novine i lista imaju vlastito pomjeranje. */
+/* Hronika (#645): komande ostaju na stolu, lista izdanja ima vlastito pomjeranje, a novine se listaju (REQ-SW-1379). */
 .gs-content:has(> .ks-chronicle-screen) { min-height: 0; }
 .ks-chronicle-screen, .ks-chronicle-page { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 8px; }
 .ks-chronicle-screen { padding: 10px var(--ks-rub) var(--ks-rub); }
@@ -26,7 +26,7 @@
 .ks-chronicle-archive .chronicle-filters :is(input, select) { min-width: 0; width: 100%; }
 .ks-chronicle-filters-active { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
 .ks-chronicle-filters-active .ui-button { padding: 3px 7px; }
-.ks-chronicle-results, .ks-chronicle-paper-scroll {
+.ks-chronicle-results {
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -64,7 +64,5 @@
 .ks-chronicle-reader .chronicle-reader-actions { gap: 4px; }
 .ks-chronicle-reader .chronicle-outside-filter { margin: 0; padding: 5px 8px; }
 .ks-chronicle-reader .chronicle-outside-filter p { flex: 1 1 18rem; }
-.ks-chronicle-page :is(.chronicle-timeline-item, .ks-chronicle-paper-scroll):focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: -2px; }
-.ks-chronicle-paper-scroll .paper { min-height: 100%; margin: 0 auto; max-width: 79rem; }
-.ks-chronicle-paper-scroll .paper :is(img, video, svg) { max-width: 100%; height: auto; }
-.ks-chronicle-paper-scroll .paper figure { margin-inline: 0; }
+.ks-chronicle-page :is(.chronicle-timeline-item, .chronicle-reader-state):focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: -2px; }
+.ks-chronicle-reader > :is(.paper-reader, .chronicle-reader-state) { flex: 1; }

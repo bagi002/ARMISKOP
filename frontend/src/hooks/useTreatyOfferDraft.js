@@ -5,10 +5,10 @@ import { firstAllowedKind, offerDenial } from '../utils/diplomacyLimitsUi';
 const KIND_KEYS = Object.keys(TREATY_KINDS);
 
 // Nacrt ponude sporazuma (REQ-SW-364, REQ-SW-910), isti za postojeći obrazac i Komandni sto.
-function useTreatyOfferDraft({ initialTargetId, stateId, states, limits, onSubmit }) {
+function useTreatyOfferDraft({ initialTargetId, initialKind = 'non_aggression', stateId, states, limits, onSubmit }) {
   const targets = states.filter((state) => state.id !== stateId);
   const [toStateId, setToStateId] = useState(targets.find((state) => state.id === initialTargetId)?.id ?? targets[0]?.id ?? '');
-  const [kind, setKind] = useState(() => firstAllowedKind(limits, toStateId, ['non_aggression', ...KIND_KEYS]));
+  const [kind, setKind] = useState(() => firstAllowedKind(limits, toStateId, [initialKind, 'non_aggression', ...KIND_KEYS]));
   const [durationTurns, setDurationTurns] = useState(TREATY_KINDS[kind].minTurns);
   const [direction, setDirection] = useState('mutual');
   const definition = TREATY_KINDS[kind];

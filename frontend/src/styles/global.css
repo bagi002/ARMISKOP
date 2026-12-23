@@ -17,6 +17,7 @@
 @import './game-shell-dispatch.css';
 @import './tutorial.css';
 @import './turn-processing.css';
+@import './turn-flow.css';
 @import './layout.css';
 @import './forms.css';
 @import './tables.css';
@@ -151,14 +152,13 @@
 @import './statistics-chart.css';
 @import './simulation-industry-statistics.css';
 @import './multiplayer.css';
-@import './chronicle.css';
-@import './chronicle-stories.css';
-@import './chronicle-resolution.css';
+@import './newspaper-page.css';
+@import './newspaper-stories.css';
+@import './newspaper-book.css';
 @import './chronicle-sections.css';
 @import './state-sections.css';
 @import './army-review.css';
-/* Komandni sto ide posljednji: pravila važe samo unutar data-ui-style='komanda' (REQ-SW-1284). */
-@import './ks-tokens.css';
+@import './ks-tokens.css'; /* Komandni sto ide posljednji: pravila važe samo unutar data-ui-style='komanda' (REQ-SW-1284). */
 @import './ks-layout.css';
 @import './ks-controls.css';
 @import './ks-shell.css';
@@ -186,8 +186,8 @@
 @import './ks-army-tabs.css';
 @import './ks-wars.css';
 @import './ks-market.css';
-@import './ks-market-request.css';
 @import './ks-world-directories.css';
+@import './ks-foreign-state.css';
 @import './ks-city.css';
 @import './ks-un.css';
 @import './ks-statistics.css';

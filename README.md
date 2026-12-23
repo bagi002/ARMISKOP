@@ -144,7 +144,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   adresi (`?tab=`, `?period=`, `?state=`, `?metric=`). Svaki grafikon ima jedinicu, stalnu legendu sa vrijednostima, izbor
   poteza strelicama (Home/End, Esc briše izbor) i prekidač „Tabela po potezima“ za preciznu usporedbu. Hronika čuva
   izabrano izdanje (`?turn=`) i filtere u adresi; traka čitača nudi „Novije / Starije izdanje“, a „Otvori hroniku“ u
-  Središtu i „Arhiva hronike“ poslije poteza otvaraju baš to izdanje. Samo izdanje ostaje novinska strana.
+  Središtu i „Arhiva hronike“ poslije poteza otvaraju baš to izdanje. Samo izdanje je novinski list koji se lista (REQ-SW-1379).
 - **Izdvajanja za vojsku** (REQ-SW-1294): u Statistici su to dva pokazatelja grupe **Vojska**, kao i ostali:
   „Izdvajanja za vojsku (% BDP-a)“ i „Izdvajanja za vojsku (12 mjeseci)“ (mil./mlrd. EUR). Svaki zatvoreni potez nosi
   zbir posljednjih 12 mjeseci (rashodi grupe „Vojska“ i bruto prihod istih poteza), pa je najnovija vrijednost uvijek
@@ -207,6 +207,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Nabavka na Komandnom stolu** (REQ-SW-1304): u Vojska → Nabavka izaberi državu i vojsku, pa filtriraj ponude
   po kategoriji ili kompaniji. Iz dosijea modela zatraži ponudu ili raspiši tender za njegovu kategoriju.
   „Naruči naoružanje“ iz dosijea državne vojske otvara isti ekran sa tom vojskom već izabranom.
+  Pregovor (REQ-SW-1386) prikazuje ponudu i kontraponudu jednu pored druge, sa razlikom u cijeni i roku dok upisuješ,
+  rokom važenja i krugom na vrhu; potpis i slanje su uvijek vidljivi.
   Poslije izbora artikla dosije pokazuje koliko se najviše može naručiti. Forma narudžbe prima svaki cijeli broj od 1 naviše; kapacitet ponude je upozorenje, ne fiksni limit 5000 (REQ-SW-1331).
   Kategorije su prekidači sa brojem ponuda koji se prelamaju u novi red (bez vodoravnog skrola). Registar u svakom
   redu pokazuje napad, odbranu i zdravlje po jedinici (sa trakom prema najjačem u kategoriji) i borbene poene; klik
@@ -249,8 +251,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Ucitaj partiju i Srediste (REQ-SW-584, REQ-SW-600): "Ucitaj partiju" je ekran glavnog menija (strelice, Enter
   ucitava, Delete brise uz potvrdu; "Nastavi kao <igrac>" kada ovaj racunar ima zapamceno sjediste), sortiran po
   posljednjem potezu; pocetna partije je "Srediste".
-- **Središte** (REQ-SW-954): naslov je država koju vodiš. „Za ovaj potez“ ima red za svaku odluku, predlog, diplomatsku
-  ponudu, ponudu mira i rat, i svaki red otvara baš tu stavku; ako vodiš više država, uz stavku piše koja je. Ispod je
+- **Središte** (REQ-SW-954): naslov je država koju vodiš. „Za ovaj potez“ (REQ-SW-1401) je jedan spisak u tri grupe:
+  „Ističe sada“ (propada na kraju ovog poteza), „Čeka odluku“ (kasniji rokovi, ponude mira, predlozi, glasanja u UN-u,
+  prazna mjesta u vladi, manjak opreme, kasa koja ide u minus) i „Može bolje“ (novac koji stoji, nezaposlenost, slobodni
+  inženjeri). Svaki red ima jedno dugme koje otvara baš tu stavku; ako vodiš više država, piše i koja je. Depeše imaju isti
+  spisak i isti broj; savjeti „Može bolje“ se ne broje i mogu se sakriti na pet poteza. Ako dio podataka nije stigao, piše
+  koji. Ispod je
   „Od prošlog poteza“ sa „Otvori hroniku“, a desno sažeta karta sa maglom rata i „Otvori mapu“. Učitavanje, greška i
   „Ništa ne čeka“ su različita stanja. GM umjesto zadataka vidi stanje svijeta i top liste. Predlozi se otvaraju u
   bočnom panelu, a „Promijeni igrača“ je u meniju pauze (mrežna igra).
@@ -266,18 +272,22 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Adresa čuva izabranu oblast, potkarticu i filtere arhive.
 - Registri država i gradova pamte pretragu, filtere i sortiranje u adresi. Link iz dosijea vraća na prethodni spisak,
   a iz grada otvorenog preko sekcije **Narod** vraća na izabrani grad za univerzitet.
-- Registar fabrika otvara izabranu fabriku u dosijeu grada i pamti pretragu i filter za povratak.
-  Registar kompanija primjenjuje isti filter statusa na kartice i rang listu.
+- **Svijet → Fabrike** (REQ-SW-1388) otvara registar tvojih fabrika; „Sve“ prikazuje i ostale. Traka daje zbir prikazanih
+  fabrika, a desno je dosije izabrane fabrike sa nivoom, radnicima, profitom i gubitkom XP. Svoju fabriku odatle otvaraš u
+  dosijeu grada, a povratak vraća na isti red i filtere. Adresa sa `?state=` ili `?q=` prikazuje fabrike svih država.
+- **Svijet → Kompanije** (REQ-SW-1389) otvara registar AI kompanija i dosije izabrane: strategija, sjednica uprave, ciljevi,
+  kupci i proizvodi. Pretraga, status, sortiranje, izabrana firma i odjeljak stoje u adresi, a vijest o kompaniji iz Hronike
+  otvara njen dosije. Igrač samo prati; GM u istoj traci ima **Statistiku** i **Pravila tržišta**, a u dosijeu sve sekcije.
 - Iz diplomatske ponude u Središtu dugme **Otvori u diplomatiji** vodi na tu ponudu.
   Povratak iz dosijea države čuva prethodnu sekciju diplomatije i perspektivu izabrane države.
-- **Država → Ekonomija** (REQ-SW-1296) u Samostalnoj i običnoj Mrežnoj igri počinje sljedećim obračunom izabrane
-  države. Riznica, prilivi i plaćanja daju procjenu stanja poslije obračuna. Izaberi stavku za objašnjenje i pristup
-  povezanim podacima. Boje i procenti prikazuju raspodjelu priliva po kasama. Knjiga prikazuje potvrđene iznose
-  zadnjeg zatvorenog poteza i godišnju evidenciju; druge kartice otvaraju raspodjelu, dugove, obaveze i, kad je
-  dostupna, konfederaciju. Članica može pregledati obračun, raspodjelu i knjigu zajedničke kase.
-  U Raspodjeli se važeći procenti porede s nacrtom i stanjem poslije obračuna. Prenos prikazuje obje kase prije
-  potvrde. Nacrt ostaje pri prelasku između kartica iste države. U Knjizi izaberi vrstu, period i stavku za detalje
-  i povezane obaveze, kredite ili transakcije (REQ-SW-1297).
+- **Država → Ekonomija** (REQ-SW-1296, REQ-SW-1387) u Samostalnoj i običnoj Mrežnoj igri ima kartice **Novac**,
+  **Obaveze** i **Knjiga**, a konfederacija i svoju. Traka modula uvijek pokazuje sljedeći obračun izabrane države.
+  U Novcu isti red prati kasu kroz priliv, plaćanja i stanje poslije obračuna i kroz raspodjelu: upiši procenat u
+  „Nacrt“ i odmah vidiš novi priliv i stanje. Čuva se kad je zbir 100%; nacrt ostaje pri prelasku između kartica.
+  Prenos između kasa je u detalju izabrane kase i prikazuje obje kase prije potvrde. Obaveze su jedan spisak po roku:
+  dugovi i potraživanja, rate ugovora, održavanje, plate i UN, uz filter vrste i prijevremenu otplatu u dosijeu.
+  U Knjizi izaberi vrstu, period i stavku za detalje i povezane obaveze, kredite ili transakcije (REQ-SW-1297).
+  Članica može pregledati novac i knjigu zajedničke kase. Stari linkovi na raspodjelu i dugove i dalje rade.
 - Vlada "Moje drzave" (REQ-SW-624): odluke koje cekaju premijera kao kartice (ko predlaze, posljedica, rok) sa
   Prihvati / Odbij / Kontra na kartici, sema kabineta (premijer gore, ministri u redu, traka kompetencije, prazno mjesto "Imenuj";
   oznaka AI/igrac samo u GM) i resor u bocnom panelu: smjernice, vremenska linija resora i poredjenje kandidata.
@@ -361,7 +371,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       Ratovi i bitke), zatim "Pregled", "Drzave", "Vojska" i "Diplomatija"; sklapa se u ikone,
       a na uskom ekranu je fioka koju otvara ☰ u HUD-u
     - meni zavisi od moda (REQ-SW-598): GM i GM multiplayer imaju pun meni; Single player i Multiplayer imaju
-      suzen meni igraca (bez Fabrika i Kompanija; Gradovi/Moji gradovi, Univerziteti i Inzenjeri su u traci; grupa "Drzave"),
+      suzen meni igraca u postojecem prikazu (bez Fabrika i Kompanija; na Komandnom stolu su obje u meniju Svijet; Gradovi/Moji gradovi, Univerziteti i Inzenjeri su u traci; grupa "Drzave"),
       a skrivene stranice i dalje rade preko direktnog linka
     - u play meniju (REQ-SW-599, REQ-SW-615, REQ-SW-632) "Moja drzava" / "Moji gradovi" / "Moje vojske" su precice na
       vlasnistvo; "Drzave", "Gradovi", "Univerziteti", "Inzenjeri" i "Vojske" otvaraju pune liste (tudja drzava =
@@ -384,14 +394,14 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     legendi mape i diplomatiji); mir, kredit i savez sa AI drzavom cekaju AI odluku u sledecem potezu, AI sam objavljuje
     rat, a njegove odluke nikad ne cekaju igraca
   - **ladicom depesa** u HUD-u (REQ-SW-575): odluke na cekanju sa zlatnim brojacem, puna desna lista (portal van HUD-a),
-    dosije sa predlagacem/rokom/posljedicom (Enter potvrdi, Esc zatvori); posle novog poteza red se sam otvori;
-    igrac vidi i rjesava samo odluke svojih drzava; novine hronike iskacu tek posle prelaznog ekrana poteza
+    dosije sa predlagacem/rokom/posljedicom (Enter potvrdi, Esc zatvori); posle novog poteza red pokreće „Riješi zahtjeve“
+    u izvještaju poteza (REQ-SW-1383); igrac vidi i rjesava samo odluke svojih drzava
   - **diplomatijom za vlasnika drzave** (REQ-SW-576): u partiji sa igracima igrac salje ponude i ultimatume sa stranice
     svoje drzave (kartica Odnosi), prihvata i odbija ponude upucene svojim drzavama, povlaci svoje ponude i najavljuje
     raskid svojih saveza; AI drzava odgovara na ponudu u sledecem obracunu
   - **novim potezom bez ponovnog ucitavanja stranice** (REQ-SW-577, REQ-SW-619): u partiji sa igracima podaci se
-    osvjeze meko (nema punog reload-a); ruta, sjediste i inbox ostaju, a posle svakog poteza (i u GM-u) prikazuje se
-    prelazni ekran "POTEZ N · datum" sa kljucnim promjenama („Nastavi“, Enter ili Esc; Tab ga zadržava, REQ-SW-1190); spremnost igraca je u HUD-u,
+    osvjeze meko (nema punog reload-a); ruta, sjediste i inbox ostaju, a posle svakog poteza slijede Hronika i izvještaj poteza; u GM-u i kad
+    izvještaj nije učitan prikazuje se prelazni ekran "POTEZ N · datum" sa kljucnim promjenama („Nastavi“, Enter ili Esc; Tab ga zadržava, REQ-SW-1190); spremnost igraca je u HUD-u,
     a kad veza sa računarom koji je pokrenuo igru padne, iznad imena partije piše „Veza je prekinuta“ do oporavka (REQ-SW-1209)
   - putanjom (breadcrumbs) kao nadnaslovom svake stranice simulacije: simulacija > grupa > stranica > entitet (REQ-SW-252)
   - ekrani van partije (lista partija, nova igra) imaju samo traku "‹ Glavni meni"; tema se bira u Podesavanjima
@@ -576,7 +586,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - sortiranjem po datumu pocetka, nazivu, trajanju, broju ucesnika, broju bitaka i gubicima
   - karticama rata sa statusom, in-game datumom pocetka, trajanjem, brojem aktivnih i zavrsenih bitaka,
     zbirnim gubicima, vodecom stranom i neto teritorijalnim rezultatom
-  - dugmetom "Kreiraj rat" i sirokim modalom za naziv rata, nazive strana i pocetne ucesnike
+  - GM: dugmetom "Kreiraj rat" i sirokim modalom za naziv rata, nazive strana i pocetne ucesnike
+  - **Objava rata (REQ-SW-1392):** igrac u Samostalnoj i Mreznoj igri ima **Objavi rat** (Vojska → Ratovi i bitke, Drzava → Odnosi
+    ili pregled tudje drzave). Bira protivnika, a prozor pokazuje odnos snaga, saveznike, povod za rat i posljedice: odnose,
+    reputaciju, sporazume koji padaju, ko odmah ulazi u rat i ko moze uci. **Nastavi na potvrdu** otvara drugi korak sa
+    predlozenim nazivom, a tek **Objavi rat** u njemu objavljuje rat. Ako se stanje u medjuvremenu promijeni, igra pokazuje
+    nove posljedice i rat nije objavljen. Vise ucesnika se dodaje istim spiskom.
   - izborom jedne ili vise drzava i konfederacija na svakoj strani, bez mogucnosti da isti akter bude na obe strane
   - atomskim cuvanjem rata i svih pocetnih ucesnika u SQLite bazi, sa snapshot nazivima
   - jasnim loading, error i praznim stanjima
@@ -1201,7 +1216,7 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 
 ## Nova mapa: detalji i nivoi zuma (REQ-040, REQ-SW-335..341)
 - Kartica "Mapa" se crta na **Canvas 2D** (`frontend/src/utils/mapRenderer/`). Renderer je iza interfejsa
-  `MapRenderer` (`setScene`, `setCamera`, `setOptions`, `resize`, `render`, `pick`, `destroy`), pa se moze
+  `MapRenderer` (`setScene`, `setCamera`, `setOptions`, `resize`, `render`, `playTransition`, `stopTransition`, `pick`, `destroy`), pa se moze
   zamijeniti WebGL-om bez izmjena ostatka. Mali uredjivaci (raspored drzava, mirovne mape, postavljanje bitke)
   ostaju na SVG-u.
 - Kozmeticki detalji se generisu deterministicki iz `seed`-a, liste gradova i podesavanja detalja
@@ -2215,6 +2230,10 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
   15.000 x nivo iz kase Spoljne obaveze, prima toliko diplomata i jaca svakog za 25% po nivou. Diplomata je
   inzenjer koji napusta fabriku i svakog poteza popravlja odnos (1,5-3 x mnozilac; prvi potez 50%).
   Drzava -> Odnosi pokazuje zasto se svaki odnos mijenja u sljedecem potezu (blijedi 5% ka nuli).
+- **Tuđa država (REQ-SW-1391):** Svijet → Države → izaberi državu → Otvori pregled. Stranica poredi tvoju i tu državu
+  („Mi i oni“), nudi radnju koja odgovara odnosu (trgovina, pakt, savez ili ultimatum), crta odnos kroz poteze i uz
+  ambasadu piše koliko odnosa po potezu donosi tvoj diplomata. Republika iz tvoje konfederacije umjesto ambasade
+  pokazuje svoje uslove u konfederaciji.
 - **Strane ambasade (REQ-SW-655):** Drzava -> Odnosi pokazuje ko sve ima ambasadu u toj drzavi, njen nivo, svakog
   diplomatu po imenu i koliko po potezu dize odnos.
 - **Sunarodnici (REQ-SW-649..650, REQ-SW-657, REQ-SW-708):** Drzava -> Odnosi -> izaberi drzavu -> odjeljak
@@ -2276,10 +2295,15 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 - Posle svakog "Sledeceg poteza" iskace izdanje **Hronike sveta**: glavna vijest,
   do 8 sporednih vesti, do 16 kratkih vesti (ostale vesti poteza su u rubrikama i pretrazi arhive) i traka svetske statistike (stanovnistvo, nezaposlenost,
   aktivni ratovi, ukupna vojna moc, trezor UN) sa promenom od prethodnog izdanja.
-- Hronika Svijeta ima isto novinsko izdanje u arhivi i prozoru poslije poteza. Ispod zaglavlja su pokazatelji i
-  rubrike. Glavna vijest dobija najveći naslov i pregled činjenica, a kratke vijesti u koloni „Ukratko“ mogu se
-  otvoriti za cijeli tekst. Na užem papiru sadržaj se slaže u jednu kolonu.
-- Rubrike: Naslovna, Ratovi, Ekonomija, Industrija, Politika i UN, Rekordi (sa brojem vesti); u multiplayeru i "Moje drzave".
+- **Novine se listaju, ne skroluju (REQ-SW-1379).** Strana zauzima visinu ekrana, a na širokom ekranu su dvije strane jedna do
+  druge. Listaj dugmadima „Nazad“ i „Listaj dalje“, klikom na ugao strane, točkićem ili tastaturom (strelice, Page Up, Page Down,
+  Home, End). Kartice iznad papira vode na rubriku, a „Preko cijelog ekrana“ u arhivi otvara isti list u punoj veličini. Dug
+  članak i tekst rezolucije se nastavljaju na strani koja je navedena uz članak.
+- **Slike u novinama:** uz vijesti stoje arhivske crno-bijele fotografije (REQ-SW-1380), karte granica na dan izdanja i
+  grafikoni iz igre (REQ-SW-1381). Biblioteka od 166 fotografija je u `frontend/public/novine` i radi bez interneta. Sve su pod
+  licencom CC BY 2.0; autori i izvornici su na `/novine/izvori.html`, do koje vodi impresum na posljednjoj strani. Izdanja iz
+  poteza odigranih prije ove izmjene nemaju kartu i zadržavaju stari tekst.
+- Rubrike: Naslovna, Ratovi, Politika i UN, Ekonomija, Industrija i Rekordi (sa brojem vesti); u multiplayeru i "Moje drzave".
   Linkovi vode na drzavu, grad, rat, bitku, kompaniju ili UN; drzave drugih igraca su u multiplayeru samo tekst.
 - Ratni izvestaji (REQ-SW-243): za svaku bitku sa krugom u potezu izvestaj sa bojista (pomeraj fronta u km2,
   procenat zauzetog cilja ili prodor u zaledje, prevlast u vazduhu, kopnena snaga, gubici obe strane i najvise
@@ -2338,8 +2362,8 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
   objavljuje se samo kao ishod glasanja.
 - Vest o usvojenoj rezoluciji (REQ-SW-315) sadrzi **ceo tekst rezolucije** kao zvanicni dokument UN: zaglavlje sa
   brojem i naslovom, predlagac i opis, numerisani clanovi po odeljcima (ranije rezolucije, obaveze clanica,
-  ogranicenja, sankcije, mere, mandat UN vojske) i podnozje sa glasovima i datumom. U kratkim vestima tekst se
-  otvara klikom na "Tekst rezolucije"; pretraga arhive pretrazuje i tekst rezolucija.
+  ogranicenja, sankcije, mere, mandat UN vojske) i podnozje sa glasovima i datumom. Dokument je na stranama
+  „Nastavci i dokumenti“; pretraga arhive pretrazuje i tekst rezolucija.
 - Vesti o vladi (REQ-SW-316): kada drzava dobije novog premijera, hronika javlja da je imenovan **mandatar** i
   prikazuje ceo **sastav vlade** (premijer i svih 7 ministarstava sa imenom, nivoom i perkom, upraznjena mesta i
   oznaka "novo"). Imenovanja i odlasci ministara bez promene premijera izlaze kao jedna vest po drzavi, a odlazak
@@ -2355,6 +2379,7 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
   kategoriji, drzavi i godini.
 - Implementacija: `backend/src/chronicle/`, `backend/src/services/chronicle/`,
   `backend/src/repositories/simulationChronicle*Repository.js`, `frontend/src/components/chronicle/`,
+  `frontend/src/components/newspaper/` i `frontend/src/utils/newspaper/` (prelom, slike, karte, listanje),
   `frontend/src/pages/SimulationChroniclePage.jsx`; tabele `simulation_chronicle_events` i `simulation_chronicle_editions`.
 
 ## Multiplayer simulacija (REQ-036, REQ-SW-227..233)
@@ -2442,7 +2467,7 @@ Države i gradove koje mapa prikazuje moguće je izabrati i tastaturom: dugme �
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **2.21.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **2.22.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
@@ -2628,7 +2653,18 @@ AI KF odgovara u sljedecem potezu, igrac ili GM do isteka roka; odgovor stize
 kao depesa, a stanje predloga je na Odnosima u „Obaveze ka konfederaciji“
 (REQ-SW-664).
 Novi potez se objavljuje tek kada se zavrse AI faze i hronika; novine se tada
-otvaraju odmah, bez cekanja prelaznog ekrana (REQ-SW-665). Dok obracun traje,
+otvaraju odmah, bez cekanja prelaznog ekrana (REQ-SW-665). Ako se nešto promijenilo na mapi, prije novina se preko ekrana
+otvara **prikaz poteza** (REQ-SW-1378): jedinice klize do novih mjesta, osvojena teritorija mijenja boju, a nova bitka se
+istakne. Zatvara se sam, odmah uz Enter ili Esc, a klik na mapu prikazuje kraj i ostavlja mapu otvorenu. „Ponovi potez“ na
+traci alata mape pušta isti prikaz još jednom. Uz smanjeno kretanje prikaz se ne otvara sam.
+
+Kada zatvoriš Hroniku, otvara se **izvještaj poteza** (REQ-SW-1382, REQ-SW-1383): stvarno i najavljeno stanje kase sa svakom
+stavkom (zbir je uvijek jednak stvarnoj promjeni), šta je propalo, šta traži odgovor, šta se desilo kod nas i jedna vijest iz
+svijeta. Ostaje otvoren dok ga ne zatvoriš. „Riješi zahtjeve“ otvara prvi zahtjev; depeše i pošta se za taj potez više ne
+otvaraju same. „Izvještaj poteza“ na Središtu ponovo otvara posljednji izvještaj. Sa više država biraš zbir ili jednu državu.
+GM partija zadržava kratki sažetak. API: `GET /api/simulations/:simulationId/multiplayer/turn-report`.
+
+Dok obracun traje,
 preko igre stoji ekran „Obrada poteza“ sa pješčanim satom, preletima i brojevima prelaza. Faze se označavaju
 kad ih potvrdi status partije. Uz smanjeno kretanje prikaz miruje (REQ-SW-666).
 Granicu mjesta uzeg od celije mijenjaj u `borderFixes` konfiguracije, ne u preset JSON-u.
@@ -3264,7 +3300,7 @@ Dodatni pokazatelji drzava (REQ-SW-510): nezaposlenost, broj fabrika, broj unive
 
 Povratak sa grada (REQ-SW-511): grad otvoren sa kartice Gradovi drzave ili konfederacije se linkovima "Drzava"/"Konfederacija" vraca na karticu Gradovi sa istim filterima, sortiranjem, prikazom i pretragom, uz istaknut grad.
 
-Inzenjeri u konfederaciji (REQ-SW-512): diplomci i inzenjeri koji traze ili mijenjaju posao biraju fabriku u cijeloj konfederaciji, ne samo u svojoj republici; prelazak izmedju clanica nije emigracija. Vlada konfederacije (npr. SFRJ) moze izabrati bilo kojeg inzenjera koji radi u nekoj clanici. Uz drzavu rada inzenjer prikazuje i konfederaciju.
+Inzenjeri u konfederaciji (REQ-SW-512): diplomci i inzenjeri koji traze ili mijenjaju posao biraju fabriku u cijeloj konfederaciji, ne samo u svojoj republici; prelazak izmedju clanica nije emigracija. Vlada konfederacije (npr. SFRJ) moze izabrati bilo kojeg inzenjera koji radi u nekoj clanici. Smije uzeti i inzenjera iz vlade republike (REQ-SW-1390): njegovo mjesto u republici ostaje prazno, a izbor kandidata to kaze prije imenovanja. Republika ne moze uzeti ministra konfederacije ni druge republike. Uz drzavu rada inzenjer prikazuje i konfederaciju.
 
 Povratak inzenjera pri izlasku iz konfederacije (REQ-SW-819, #266): kada drzava proglasi nezavisnost ili je mirovni ugovor oslobodi clanstva, zajednicko trziste rada prestaje. Inzenjeri preostalih clanica (i same konfederacije) koji rade u njoj vracaju se u svoje matice, a njeni inzenjeri iz preostalih clanica vracaju se u nju. Vraceni inzenjeri ostaju bez posla dok ih trziste rada ne zaposli, a u karijeri dobijaju zapis o povratku. Migranti iz trecih drzava i inzenjeri koji rade van konfederacije ostaju; ministar koji je otisao gubi funkciju na sledecem potezu.
 

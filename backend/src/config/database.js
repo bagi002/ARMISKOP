@@ -6,6 +6,7 @@ import { ensureEconomySchema } from './schemas/economySchema.js';
 import { ensureStatisticsSchema } from './schemas/statisticsSchema.js';
 import { ensureAiPhasesSchema } from './schemas/aiPhasesSchema.js';
 import { ensureAlliedDeploymentSchema } from './schemas/alliedDeploymentSchema.js';
+import { ensureTurnReportSchema } from './schemas/turnReportSchema.js';
 import { ensureConfederationMembershipSchema } from './schemas/confederationSchema.js';
 import { ensureArmySchema } from './schemas/armySchema.js';
 import {
@@ -31,7 +32,7 @@ import { ensureGuerrillaSchema } from './schemas/guerrillaSchema.js';
 import { ensureNationalityModelSchema } from './schemas/nationalityModelSchema.js';
 import { migrateNationalityModel } from './schemas/nationalityModelMigration.js';
 import { ensureStateSystemsSchema } from './schemas/stateSystemsSchema.js';
-import { all, dbPath, getDatabasePath, run } from './databaseConnection.js';
+import { all, dbPath, getDatabasePath, run, runTrial } from './databaseConnection.js';
 import { ensureSimulationStateSchema, ensureSimulationTimelineSchema } from './databaseCoreSchema.js';
 
 async function initializeDatabase() {
@@ -100,6 +101,7 @@ async function initializeDatabase() {
   await ensureEmbassySchema(run);
   await ensureAiPhasesSchema(run, all);
   await ensureAlliedDeploymentSchema(run, all);
+  await ensureTurnReportSchema(run);
 }
 
-export { all, getDatabasePath, initializeDatabase, run };
+export { all, getDatabasePath, initializeDatabase, run, runTrial };

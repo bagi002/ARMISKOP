@@ -1,52 +1,52 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchCompany, fetchIndustry } from '../api/simulationCompaniesApi';
 
-// Pregled industrije i kartica izabrane kompanije (REQ-SW-172).
-function useCompaniesData(simulationId, companyId) {
-  const [industry, setIndustry] = useState(null);
-  const [detail, setDetail] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
-  const generation = useRef(0);
-  const industryGeneration = useRef(0);
+const PENDING = Object.freeze({ value: null, error: '', isLoading: true });
 
-  const reload = useCallback(async () => {
+// Jedan zapis sa svojim učitavanjem i greškom; odgovor starijeg zahtjeva se odbacuje. `load` je null kad nema šta da se učita.
+function useRecord(load) {
+  const [record, setRecord] = useState(PENDING);
+  const generation = useRef(0);
+  const reload = useCallback(() => {
     const request = ++generation.current;
-    const industryRequest = ++industryGeneration.current;
-    try {
-      setIsLoading(true);
-      setError('');
-      const [industryData, companyData] = await Promise.all([
-        fetchIndustry(simulationId),
-        companyId ? fetchCompany(simulationId, companyId) : Promise.resolve(null)
-      ]);
-      if (request !== generation.current) return;
-      if (industryRequest === industryGeneration.current) setIndustry(industryData);
-      setDetail(companyData);
-    } catch (loadError) {
-      if (request === generation.current) setError(loadError.message);
-    } finally {
-      if (request === generation.current) setIsLoading(false);
-    }
-  }, [simulationId, companyId]);
+    if (!load) return Promise.resolve();
+    setRecord((current) => ({ ...current, error: '', isLoading: true }));
+    return load()
+      .then((value) => { if (request === generation.current) setRecord({ value, error: '', isLoading: false }); })
+      .catch((error) => { if (request === generation.current) setRecord((current) => ({ ...current, error: error.message, isLoading: false })); });
+  }, [load]);
+  const setValue = useCallback((value) => setRecord((current) => ({ ...current, value })), []);
 
   useEffect(() => {
-    setDetail(null);
+    setRecord(load ? PENDING : { ...PENDING, isLoading: false });
     reload();
-    return () => { generation.current += 1; industryGeneration.current += 1; };
-  }, [reload]);
+    return () => { generation.current += 1; };
+  }, [load, reload]);
+  return { ...record, reload, setValue };
+}
 
-  const refreshIndustry = useCallback(() => {
-    const request = ++industryGeneration.current;
-    return fetchIndustry(simulationId).then((value) => {
-      if (request === industryGeneration.current) setIndustry(value);
-    }).catch((loadError) => {
-      if (request === industryGeneration.current) setError(loadError.message);
-    });
-  }, [simulationId]);
+// Pregled industrije i kartica izabrane kompanije (REQ-SW-172). Kad adresa nema firmu, `resolveDefaultId(industry)` bira
+// čiji se dosije učitava (REQ-SW-1389); bez nje se učitava samo industrija. Greška jedne firme ne sakriva registar.
+function useCompaniesData(simulationId, addressId, resolveDefaultId) {
+  const loadIndustry = useCallback(() => fetchIndustry(simulationId), [simulationId]);
+  const industry = useRecord(loadIndustry);
+  const defaultId = !addressId && industry.value ? resolveDefaultId?.(industry.value) : null;
+  const companyId = addressId ?? (defaultId ? String(defaultId) : null);
+  const loadCompany = useCallback(() => fetchCompany(simulationId, companyId), [simulationId, companyId]);
+  const detail = useRecord(companyId ? loadCompany : null);
 
-  const selectedDetail = String(detail?.company?.id) === String(companyId) ? detail : null;
-  return { industry, detail: selectedDetail, setDetail, isLoading, error, reload, refreshIndustry };
+  const { reload: refreshIndustry } = industry;
+  const { reload: reloadDetail } = detail;
+  const reload = useCallback(() => Promise.all([refreshIndustry(), reloadDetail()]), [refreshIndustry, reloadDetail]);
+  return {
+    industry: industry.value,
+    detail: String(detail.value?.company?.id) === String(companyId) ? detail.value : null,
+    setDetail: detail.setValue,
+    isLoading: industry.isLoading || detail.isLoading,
+    error: industry.error || detail.error,
+    reload,
+    refreshIndustry
+  };
 }
 
 export default useCompaniesData;

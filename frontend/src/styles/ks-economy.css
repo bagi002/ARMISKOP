@@ -19,9 +19,7 @@
 .ks-economy-equation dt { font-size: 14px; line-height: 1.25; white-space: nowrap; }
 .ks-economy-equation dd { font-size: 22px; line-height: 1.1; white-space: nowrap; }
 .ks-economy-equation .ks-economy-metric:last-child { padding-left: 20px; border-left: 1px solid var(--ks-linija); }
-.ks-economy-report { padding: 14px 16px; }
 .ks-economy-active { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
-.ks-economy-panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .ks-economy-operator { position: absolute; right: -16px; bottom: 2px; color: var(--ks-tih); font-size: 19px; line-height: 1; }
 .ks-economy-work {
   display: grid;
@@ -31,7 +29,6 @@
 }
 .ks-economy-money, .ks-economy-side { padding: 12px 14px 16px; }
 .ks-economy-work h4, .ks-economy-confirmed h4 { margin: 0; font: 700 27px/1.1 var(--ks-naslovi); }
-.ks-economy-panel-head { justify-content: space-between; margin-bottom: 8px; }
 .ks-economy-ribbon {
   display: flex;
   height: 13px;
@@ -47,26 +44,7 @@
 .ks-economy-allocation [data-pot='foreign'] { --ks-kasa: var(--ks-kasa-spoljne); }
 .ks-economy-ribbon i { background: linear-gradient(var(--ks-sjaj-zetona), transparent 55%), var(--ks-kasa, var(--ks-ivica)); }
 .ks-economy-ribbon i + i { box-shadow: inset 1px 0 var(--ks-crna); }
-.ks-economy-pots, .ks-economy-entries { margin: 0; padding: 0; list-style: none; }
-.ks-economy-pots {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
-  gap: 6px;
-  margin-top: 8px;
-}
-.ks-economy-pots li {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  justify-content: space-between;
-  gap: 2px 6px;
-  padding: 6px 8px;
-  border-top: 2px solid var(--ks-kasa, var(--ks-ivica));
-  background: var(--ks-okvir);
-  font-size: 15px;
-  line-height: 1.2;
-}
-.ks-economy-pots small { flex-basis: 100%; color: var(--ks-tih); font-size: 15px; }
+.ks-economy-entries { margin: 0; padding: 0; list-style: none; }
 .ks-economy-flows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .ks-economy-flows h4 { margin-bottom: 7px; }
 .ks-economy-entries, .ks-economy-detail, .ks-economy-empty, .ks-economy-confirmed {
@@ -104,8 +82,31 @@
 .ks-economy-confirmed dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
 .ks-economy-confirmed dd { font-size: 26px; }
 
+/* Novac (REQ-SW-1387): obračun i raspodjela po kasama u istoj tabeli. */
+.ks-money-desk .ks-economy-money { flex: 1; min-height: 0; }
+.ks-money-table small { margin-left: 8px; font-size: 14px; }
+.ks-money-table .is-allocation { border-left: 1px solid var(--ks-ivica); }
+.ks-money-table .ks-finance-row-button { padding-left: 9px; border-left: 4px solid var(--ks-kasa, var(--ks-ivica)); }
+.ks-money-desk .ks-economy-ribbon { margin-bottom: 8px; }
+.ks-money-desk .ks-budget-footer { padding: 0 0 12px; border-top: 0; }
+.ks-money-desk .ks-economy-flows { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--ks-linija); }
+.ks-economy-side > * + * { margin-top: 14px; }
 
-
-
-
-.ks-economy-pots .ks-tone-bad { color: var(--ks-los); }
+/* Obaveze (REQ-SW-1387): zbir dugova, spisak po roku i dosije stavke. */
+.ks-duties {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  min-height: 0;
+}
+.ks-duties > :is(.ks-duty-notices, .ks-duty-summary) { grid-column: 1 / -1; }
+.ks-duties > :is(.ks-registry, .ks-dossier) { grid-row: 3; }
+.ks-duty-notices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ks-duty-summary { display: grid; grid-row: 2; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.ks-duty-summary > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 14px; border: 1px solid var(--ks-linija); background: var(--ks-udubljeno); }
+.ks-duty-summary dt { color: var(--ks-tih); }
+.ks-duty-summary dd { margin: 0; font: 700 24px/1.1 var(--ks-naslovi); white-space: nowrap; }
+.ks-duty-facts { display: grid; margin: 0; }
+.ks-duty-facts > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--ks-linija); }
+.ks-duty-facts dt { color: var(--ks-tih); }
+.ks-duty-facts dd { margin: 0; font-weight: 700; }

@@ -2,6 +2,7 @@ import { armyPointsSql } from '../../../shared/weapons/weaponPoints.js';
 import { all, run } from '../config/database.js';
 import { buildArmySnapshots, buildStateSnapshots } from '../models/simulationStatisticsModel.js';
 import { loadStateKnowledge } from '../services/education/knowledgeIndexService.js';
+import { recordRelationSnapshot } from './diplomacy/relationHistoryRepository.js';
 import { recordStateNationalitySnapshot } from './simulationNationalityStatisticsRepository.js';
 import { loadStateStatisticsExtras } from './simulationStatisticsExtrasRepository.js';
 
@@ -66,6 +67,7 @@ async function recordTurnSnapshot(simulationId) {
     );
   }
   await recordStateNationalitySnapshot(simulationId, turn.turnNumber);
+  await recordRelationSnapshot(simulationId, turn.turnNumber);
 }
 
 // Bruto prihod ostvaren obracunom poteza upisuje se u snimak tog (upravo zavrsenog) poteza.

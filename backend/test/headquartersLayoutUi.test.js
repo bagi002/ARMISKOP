@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { buildOtherStates, buildTaskGroups, countAwaiting, limitTaskRows } from '../../frontend/src/utils/headquartersTasksUi.js';
+import { buildOtherStates, limitTaskRows } from '../../frontend/src/utils/headquartersTasksUi.js';
 import { OPEN_DISPATCH_EVENT, requestOpenDecision } from '../../frontend/src/utils/dispatchUi.js';
 import { OPEN_INBOUND_MAIL_EVENT, requestOpenInboundMail } from '../../frontend/src/utils/inboundMailUi.js';
 import { fitHeadquartersMap, layoutHeadquartersCities } from '../../frontend/src/utils/headquartersMapUi.js';
@@ -10,52 +10,13 @@ import { buildStateMiniMap } from '../../frontend/src/utils/stateMiniMapUi.js';
 import { createTimedRecordCache } from '../../frontend/src/utils/timedRecordCache.js';
 import { resolveTutorialSteps } from '../../frontend/src/tutorial/tutorialSteps.js';
 import { React, loadFrontendModule, renderInRouter } from './frontendRenderHarness.js';
+import { JUG, SRB, SUMMARY, build } from './turnTaskFixtures.js';
 
 // REQ-SW-954 (Issue #473): Srediste oko drzave igraca i odluka za potez.
 const SRC = new URL('../../frontend/src/', import.meta.url);
 const load = (name) => loadFrontendModule(fileURLToPath(new URL(name, SRC))).default;
 const source = (name) => readFileSync(new URL(name, SRC), 'utf8');
 const render = (type, props) => renderInRouter(React.createElement(type, props), '/simulations/7');
-
-const JUG = { id: 5, name: 'Jugoslavija' };
-const SRB = { id: 6, name: 'Srbija' };
-const war = (id, name, state, extra = {}) => ({ id, name, participants: [{ stateId: state.id, stateName: state.name, status: 'active' }, { stateId: 9, stateName: 'Bugarska', status: 'active' }], ...extra });
-const SUMMARY = {
-  counts: { pendingDecisions: 2, proposalsAwaiting: 1, incomingOffers: 1, peaceOffers: 1 },
-  decisions: [
-    { id: 11, stateId: 5, stateName: 'Jugoslavija', summary: 'Novi ministar', expiresTurn: 9 },
-    { id: 12, stateId: 6, stateName: 'Srbija', summary: 'Kredit', expiresTurn: 8 }
-  ],
-  incomingMail: [{ id: 'offer-3', title: 'Trgovinski sporazum', fromName: 'Mađarska', toStateId: 6, toName: 'Srbija', deadlineTurn: 10 }],
-  wars: [{ id: 21, name: 'Granični rat' }, { id: 22, name: 'Drugi rat' }],
-  warRecords: [war(21, 'Granični rat', JUG, { activeBattleCount: 2, peaceAwaitingPlayerIds: [1] }), war(22, 'Drugi rat', SRB, { peaceAwaitingPlayerIds: [2] }), war(23, 'Tuđi rat', { id: 8, name: 'X' })]
-};
-const PROPOSALS = [{ id: 4, summary: 'Transfer budžeta', proposerPlayerId: 2 }];
-const build = (summary = SUMMARY, proposals = PROPOSALS) => buildTaskGroups({
-  summary, proposals, players: [{ id: 2, name: 'Marko' }], ownedIds: [5, 6], playerId: 1, simulationId: 7
-});
-
-test('red zadataka: svaka vrsta ima broj, državu, rok i direktan put', () => {
-  const groups = Object.fromEntries(build().map((group) => [group.key, group]));
-  assert.deepEqual(Object.keys(groups), ['decisions', 'proposals', 'offers', 'peace', 'wars']);
-  assert.deepEqual(groups.decisions.items.map((item) => [item.title, item.states[0].name, item.meta, item.action.id]),
-    [['Kredit', 'Srbija', 'rok: potez 8', 12], ['Novi ministar', 'Jugoslavija', 'rok: potez 9', 11]]);
-  assert.deepEqual([groups.proposals.items[0].meta, groups.proposals.items[0].action.type], ['predlaže Marko', 'inbox']);
-  assert.deepEqual([groups.offers.items[0].title, groups.offers.items[0].action], ['Trgovinski sporazum · Mađarska', { type: 'inbound-mail', id: 'offer-3' }]);
-  assert.deepEqual(groups.peace.items.map((item) => item.to), ['/simulations/7/wars/21?tab=negotiations'], 'pregovor koji čeka drugog igrača nije moj');
-  assert.equal(groups.peace.to, '/simulations/7/wars?tab=peace');
-  assert.deepEqual(groups.wars.items.map((item) => [item.to, item.states.map((state) => state.name), item.meta]),
-    [['/simulations/7/wars/21', ['Jugoslavija'], 'bitaka u toku: 2'], ['/simulations/7/wars/22', ['Srbija'], null]]);
-  assert.equal(countAwaiting(build()), 5, 'rat se ne broji u ono što čeka odgovor');
-});
-
-test('bez spiskova ostaju brojevi i zajednički put, a bez sažetka nema tvrdnje da ništa ne čeka', () => {
-  const groups = build({ ...SUMMARY, decisions: null, warRecords: null }, null);
-  assert.deepEqual(groups.map((group) => [group.key, group.count, group.items.length]), [['decisions', 2, 0], ['proposals', 1, 0], ['offers', 1, 1], ['peace', 1, 0], ['wars', 2, 2]]);
-  assert.equal(limitTaskRows(groups)[0].hiddenCount, 0);
-  assert.deepEqual(build(null), []);
-  assert.deepEqual(build({ counts: {}, wars: [] }, []), []);
-});
 
 test('kraći spisak prvo pokazuje po jednu stavku svake države, a skrivene države navodi po imenu', () => {
   const item = (id, state) => ({ id, states: [state] });
@@ -90,6 +51,7 @@ test('red otvara tačnu odluku ili ponudu', () => {
 
 test('učitavanje, greška, prazan red i igrač bez države su različita stanja', () => {
   const TaskQueue = load('components/headquarters/TaskQueue.jsx');
+  const empty = { tasks: { items: [], failedSources: [] } };
   const view = (props) => render(TaskQueue, { groups: [], isLoading: false, error: '', onRetry() {}, onOpenInbox() {}, ...props });
   const loading = view({ isLoading: true });
   assert.match(loading, /Učitavanje odluka i ponuda/);
@@ -97,11 +59,14 @@ test('učitavanje, greška, prazan red i igrač bez države su različita stanja
   const failed = view({ error: 'Veza je prekinuta.' });
   assert.match(failed, /role="alert"[\s\S]*Veza je prekinuta[\s\S]*Pokušaj ponovo/);
   assert.doesNotMatch(failed, /Ništa ne čeka/);
-  assert.match(view({ summary: {} }), /Ništa ne čeka/);
-  assert.match(view({ summary: {}, hasStates: false }), /Bez države/);
+  assert.match(view({ summary: empty }), /Ništa ne čeka/);
+  const partial = view({ summary: { tasks: { items: [], failedSources: ['kase', 'vlada'] } } });
+  assert.match(partial, /Nije učitano: kase, vlada/);
+  assert.doesNotMatch(partial, /Ništa ne čeka/);
+  assert.match(view({ summary: empty, hasStates: false }), /Bez države/);
   const stale = view({ summary: SUMMARY, groups: build(), error: 'Osvježavanje nije uspjelo.' });
   assert.match(stale, /is-compact[\s\S]*Novi ministar/, 'greška osvježavanja ne sklanja zadatke');
-  const onlyWar = view({ summary: {}, groups: build({ counts: {}, wars: SUMMARY.wars }, []) });
+  const onlyWar = view({ summary: empty, groups: build({ ...empty, wars: SUMMARY.wars }) });
   assert.match(onlyWar, /Ništa ne čeka[\s\S]*Granični rat/);
 });
 

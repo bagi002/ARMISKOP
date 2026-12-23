@@ -62,6 +62,9 @@ function ministryShortLabel(ministry) {
 
 // Posledica imenovanja koju igrac treba da vidi pre potvrde.
 function appointmentWarning(candidate, post) {
+  if (candidate.inMemberGovernment) {
+    return `Napušta funkciju u vladi države ${candidate.governmentStateName}: ${candidate.governmentPostLabel}. To mjesto ostaje prazno.`;
+  }
   if (candidate.governmentPost && candidate.governmentPost !== post) return `Napušta funkciju: ${candidate.governmentPostLabel}.`;
   if (candidate.status === 'employed') return `Napušta fabriku ${candidate.factoryName}; fabrika gubi njegovu vještinu.`;
   return '';

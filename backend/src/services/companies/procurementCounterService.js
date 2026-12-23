@@ -8,6 +8,7 @@ import { recordOfferDemand } from './companyDemandService.js';
 import { loadIndustryContext } from './companyContextService.js';
 import { buildCounterOffer, hashRequest } from './procurementOfferService.js';
 import { loadOpenNegotiation, resolveParticipants } from './procurementService.js';
+import { sanitizeNegotiationForViewer } from './negotiationVisibility.js';
 import { parseCounterRequest } from './procurementValidation.js';
 
 // Kontraponuda drzave: korekcija jednog parametra; firma je ispostuje uz korekciju ostalih ili je odbija (REQ-SW-178).
@@ -23,13 +24,13 @@ function acceptedFields(negotiation, offer, { quantity, desired, requestKey, exp
 function rejectedFields(negotiation, offer, counter, currentTurn) {
   return {
     status: negotiation.status, discount: negotiation.discount, variants: negotiation.variants, source: offer.source,
-    message: `${negotiation.companyName} odbija kontraponudu (${formatCounter(counter, currentTurn)}): ${offer.reason} Prethodna ponuda i dalje vazi.`,
+    message: `${negotiation.companyName} odbija kontraponudu (${formatCounter(counter, currentTurn)}): ${offer.reason} Prethodna ponuda i dalje važi.`,
     rejectionCode: negotiation.rejectionCode, desired: negotiation.desired, quantity: negotiation.quantity,
     requestKey: negotiation.requestKey, expiresTurn: negotiation.expiresTurn, holdingDistribution: negotiation.holdingDistribution
   };
 }
 
-async function counterContractOffer(simulationIdValue, negotiationIdValue, payload) {
+async function counterContractOffer(simulationIdValue, negotiationIdValue, payload, options = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const negotiation = await loadOpenNegotiation(simulationId, negotiationIdValue);
   const counter = parseCounterRequest(payload);
@@ -38,9 +39,11 @@ async function counterContractOffer(simulationIdValue, negotiationIdValue, paylo
   const context = await loadIndustryContext(simulationId, { negotiationHolds: true, excludeNegotiationId: negotiation.id });
   const counterKey = hashRequest({ counter, turn: context.timeline.turn });
 
-  if (requestKey === negotiation.requestKey || negotiation.lastCounter?.key === counterKey) return negotiation;
+  if (requestKey === negotiation.requestKey || negotiation.lastCounter?.key === counterKey) {
+    return sanitizeNegotiationForViewer(negotiation, options.player);
+  }
   if (negotiation.round >= MAX_NEGOTIATION_ROUNDS) {
-    throw conflictError('Ovo je posljednja ponuda kompanije; potpisi je ili odustani.', 'final_offer');
+    throw conflictError('Ovo je posljednja ponuda kompanije; potpiši je ili odustani.', 'final_offer');
   }
 
   const { product, company, buyer } = resolveParticipants(context, negotiation.productId, negotiation.stateId);
@@ -61,7 +64,7 @@ async function counterContractOffer(simulationIdValue, negotiationIdValue, paylo
     });
     await recordOfferDemand({ context, company, product, buyer, quantity, desired, negotiationId: negotiation.id, offerVersion: negotiation.offerVersion + 1 });
   });
-  return findNegotiation(simulationId, negotiation.id);
+  return sanitizeNegotiationForViewer(await findNegotiation(simulationId, negotiation.id), options.player);
 }
 
 export { counterContractOffer };

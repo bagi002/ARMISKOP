@@ -27,7 +27,9 @@ function formatSignedCurrency(value) {
 }
 
 function describeTrend(trend, format) {
-  if (!trend || trend.delta === 0) return 'bez promjene prema prošlom potezu';
+  if (!trend || trend.delta === 0 || format(Math.abs(trend.delta)) === format(0)) {
+    return 'bez promjene prema prošlom potezu';
+  }
   return `${trend.delta > 0 ? '▲' : '▼'} ${format(Math.abs(trend.delta))} prema prošlom potezu`;
 }
 

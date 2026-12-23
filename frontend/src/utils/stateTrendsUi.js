@@ -18,7 +18,7 @@ function pointValue(point, key) {
   return value === null || value === undefined ? null : Number(value);
 }
 
-// Serija po potezu za drzavu i (za konfederaciju) njene clanice: zbir ili prosjek ponderisan stanovnistvom.
+// Serija po potezu: zbir ili prosjek ponderisan stanovnistvom.
 function combineSeries(entries, metric) {
   const byTurn = new Map();
   for (const entry of entries) {
@@ -36,6 +36,19 @@ function combineSeries(entries, metric) {
     .map(([turn, slot]) => ({ turn, value: metric.weighted ? slot.sum / slot.weight : slot.sum }));
 }
 
+// Snimak konfederacije vec sadrzi zbir clanica, pa se clanice sabiraju samo kad ga nema. Indeks znanja
+// konfederacije je u zapisu drzave zbir indeksa clanica, pa se tako cita i istorija (REQ-SW-1384).
+function metricSeries(statistics, state, metric) {
+  const states = statistics?.states ?? [];
+  const own = states.filter((entry) => Number(entry.id) === Number(state.id));
+  const memberIds = new Set((state.members ?? []).map((member) => Number(member.id)));
+  const members = states.filter((entry) => memberIds.has(Number(entry.id)));
+  if (!members.length) return combineSeries(own, metric);
+  if (metric.key === 'knowledgeIndex') return combineSeries(members, { ...metric, weighted: false });
+  const ownPoints = combineSeries(own, metric);
+  return ownPoints.length ? ownPoints : combineSeries(members, metric);
+}
+
 function currentValue(metric, record) {
   const { state, education, armyPoints } = record;
   if (metric.key === 'population') return Number(state.population ?? 0);
@@ -48,20 +61,30 @@ function currentValue(metric, record) {
   return state.gdpPerCapita ?? null;
 }
 
-function describeDelta(metric, delta) {
-  if (delta === null) return 'trend poslije prvog poteza';
-  if (Math.abs(delta) < 1e-9) return 'bez promjene';
-  const amount = metric.unit ? `${formatRoundedNumber(Math.abs(delta))} ${metric.unit}` : metric.format(Math.abs(delta));
-  return `${delta > 0 ? '▲' : '▼'} ${amount} prema prošlom potezu`;
+function formatDeltaAmount(metric, absDelta) {
+  return metric.unit ? `${formatRoundedNumber(absDelta)} ${metric.unit}` : metric.format(absDelta);
 }
 
+function isRoundedZeroDelta(metric, delta) {
+  if (Math.abs(delta) < 1e-9) return true;
+  return formatDeltaAmount(metric, Math.abs(delta)) === formatDeltaAmount(metric, 0);
+}
+
+function describeDelta(metric, delta) {
+  if (delta === null) return 'trend poslije prvog poteza';
+  if (isRoundedZeroDelta(metric, delta)) return 'bez promjene';
+  return `${delta > 0 ? '▲' : '▼'} ${formatDeltaAmount(metric, Math.abs(delta))} prema prošlom potezu`;
+}
+
+// Istorija sadrzi samo zavrsene poteze, pa je sadasnja vrijednost posljednja tacka linije, a razlika se racuna
+// prema stanju na kraju proslog poteza (REQ-SW-1384).
 function buildStateTrends({ statistics, record }) {
-  const ids = new Set([Number(record.state.id), ...(record.state.members ?? []).map((member) => Number(member.id))]);
-  const entries = (statistics?.states ?? []).filter((entry) => ids.has(Number(entry.id)));
   return METRICS.map((metric) => {
-    const points = combineSeries(entries, metric).slice(-TREND_POINTS);
-    const delta = points.length >= 2 ? points[points.length - 1].value - points[points.length - 2].value : null;
-    const value = currentValue(metric, record) ?? points[points.length - 1]?.value ?? null;
+    const history = metricSeries(statistics, record.state, metric).map((point) => point.value);
+    const now = currentValue(metric, record);
+    const points = (now === null ? history : [...history, Number(now)]).slice(-TREND_POINTS);
+    const delta = points.length >= 2 ? points[points.length - 1] - points[points.length - 2] : null;
+    const value = points[points.length - 1] ?? null;
     const rank = metric.key === 'knowledgeIndex' && record.education?.knowledge?.rank
       ? `#${record.education.knowledge.rank} od ${record.education.knowledge.rankedCount}` : null;
     return {
@@ -69,9 +92,10 @@ function buildStateTrends({ statistics, record }) {
       label: metric.label,
       section: metric.section,
       value: value === null ? '—' : metric.format(value),
+      delta,
       hint: rank ? `${rank} · ${describeDelta(metric, delta)}` : describeDelta(metric, delta),
-      direction: delta === null || Math.abs(delta) < 1e-9 ? null : delta > 0 ? 'up' : 'down',
-      points: points.map((point) => point.value)
+      direction: delta === null || isRoundedZeroDelta(metric, delta) ? null : delta > 0 ? 'up' : 'down',
+      points
     };
   });
 }

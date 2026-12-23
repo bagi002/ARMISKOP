@@ -1,5 +1,6 @@
 import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
 import { STATE_INCOME } from '../../../shared/economy/stateIncomePolicy.js';
+import { resolveViewTarget } from './stateEconomyViewUi.js';
 import { resolveEntryDestination, resolveSettlementPeriod } from './stateSettlementDeskUi.js';
 
 const BOOKED_TRANSFER_KEYS = new Set([
@@ -7,7 +8,7 @@ const BOOKED_TRANSFER_KEYS = new Set([
 ]);
 const EXTRA_DESTINATIONS = {
   [STATE_INCOME.IMF_LOAN_RECEIVED]: 'debts',
-  [STATE_EXPENSE.UN_CONTRIBUTION]: 'obligations',
+  [STATE_EXPENSE.UN_CONTRIBUTION]: 'un',
   [STATE_EXPENSE.UNIVERSITY_UPKEEP]: 'budgets'
 };
 
@@ -37,8 +38,8 @@ function resolveLedgerDetail(ledger, key) {
 }
 
 function resolveRelatedLedgerView(views, kind, key) {
-  const target = resolveEntryDestination({ key, kind }, views);
-  return views.find((view) => view.key === (EXTRA_DESTINATIONS[key] ?? target.key) && view.key !== 'ledger') ?? null;
+  const target = EXTRA_DESTINATIONS[key] ? resolveViewTarget(EXTRA_DESTINATIONS[key], views) : resolveEntryDestination({ key, kind }, views);
+  return target && target.key !== 'ledger' ? { key: target.key, label: target.label } : null;
 }
 
 function resolveLedgerTransfers(record, kind, key) {

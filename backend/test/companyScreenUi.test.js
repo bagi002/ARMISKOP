@@ -9,6 +9,7 @@ const read = (rel) => readFileSync(join(root, rel), 'utf8');
 const COMPANIES_DIR = 'frontend/src/components/companies';
 const SCOPE = [
   ...readdirSync(join(root, COMPANIES_DIR)).filter((name) => name.endsWith('.jsx')).map((name) => `${COMPANIES_DIR}/${name}`),
+  ...readdirSync(join(root, COMPANIES_DIR, 'desk')).map((name) => `${COMPANIES_DIR}/desk/${name}`),
   'frontend/src/pages/SimulationCompaniesPage.jsx'
 ];
 

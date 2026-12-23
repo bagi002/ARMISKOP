@@ -2,14 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { DeskContextProvider } from '../../context/DeskContextSlot';
+import { TurnReplayProvider } from '../../context/TurnReplayContext';
+import { TurnReportProvider } from '../../context/TurnReportContext';
 import { UiStyleProvider } from '../../context/UiStyleContext';
 import useUiModule from '../../hooks/useUiModule';
 import { useDeskShell } from '../../hooks/useShellStyle';
 import useShellKeyboard from '../../hooks/useShellKeyboard';
 import useActiveState from '../../hooks/useActiveState';
-import useSeatTurnRefresh from '../../hooks/useSeatTurnRefresh';
 import useShellSimulation from '../../hooks/useShellSimulation';
-import useTurnTransition from '../../hooks/useTurnTransition';
+import useTurnFlow from '../../hooks/useTurnFlow';
 import { useTutorial } from '../../tutorial/TutorialContext';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { resolveSingleArmyId } from '../../utils/armyRegistryDeskUi';
@@ -17,16 +18,13 @@ import { rememberLastSimulation } from '../../utils/continueSimulationUi';
 import { buildStateSlot } from '../../utils/activeStateUi';
 import { capturePauseContext } from '../../utils/feedbackUi';
 import { resolveActiveNavKey, summarizeHud } from '../../utils/gameShellUi';
-import {
-  buildPlayDestinations, resolvePlayDeskLocation, resolvePlayDeskNote
-} from '../../utils/playDeskNav';
+import { buildPlayDestinations, resolvePlayDeskLocation, resolvePlayDeskNote } from '../../utils/playDeskNav';
 import { resolveNavProfile } from '../../utils/simulationNavigation';
 import { buildUnDispatches } from '../../utils/unDeskUi';
-import { buildTurnTransition } from '../../utils/turnTransitionUi';
 import CommandRail from './CommandRail';
 import GameHud from './GameHud';
 import PauseMenu from './PauseMenu';
-import TurnTransition from './TurnTransition';
+import TurnFlowLayers from './TurnFlowLayers';
 
 const RAIL_STORAGE_KEY = 'armiskop:rail-collapsed';
 
@@ -54,12 +52,12 @@ function focusContent(event) {
 // Ljuska partije (REQ-SW-572, REQ-SW-953): HUD gore, komandna traka lijevo, sadrzaj ekrana i meni pauze.
 // Posle poteza se sadrzaj ponovo montira (svjezi podaci bez reload-a), a `overlay` (hronika) ostaje.
 // Isti put vazi za GM i za partije sa igracima (REQ-SW-577), uz prelazni ekran poteza.
+// Poslije poteza idu prikaz na mapi, Hronika i izvještaj, jedno po jedno (REQ-SW-1378, REQ-SW-1383).
 function GameShell({ simulationId, children, overlay }) {
   const { pathname, search } = useLocation();
   const multiplayer = useMultiplayer();
   const tutorial = useTutorial();
   const { simulation, loadFailed, replace } = useShellSimulation(simulationId);
-  const [contentKey, setContentKey] = useState(0);
   const [isPaused, setPaused] = useState(false);
   const [pauseContext, setPauseContext] = useState(null);
   const pauseOpener = useRef(null);
@@ -86,13 +84,7 @@ function GameShell({ simulationId, children, overlay }) {
     setPaused(false);
     setPauseContext(null);
   }, []);
-  const turnTransition = useTurnTransition();
-  const handleAdvanced = useCallback((updated) => {
-    turnTransition.show(buildTurnTransition(simulation, updated, multiplayer));
-    replace(updated);
-    setContentKey((key) => key + 1);
-  }, [multiplayer, replace, simulation, turnTransition.show]); // eslint-disable-line react-hooks/exhaustive-deps
-  useSeatTurnRefresh(simulationId, multiplayer, handleAdvanced);
+  const turnFlow = useTurnFlow(simulationId, multiplayer, { simulation, replace, isTutorial: tutorial.isActive });
   const toggleCollapsed = () => setCollapsed((value) => {
     storeCollapsed(!value);
     return !value;
@@ -136,7 +128,7 @@ function GameShell({ simulationId, children, overlay }) {
   const activeKey = resolveActiveNavKey(pathname, search, { navProfile, ownsState: multiplayer.ownsState, ownsArmy: multiplayer.ownsArmy });
   // Portali okvira koriste stalni meni, a portali sadržaja stil aktivnog modula (REQ-SW-1285, REQ-SW-1292).
   return (
-    <UiStyleProvider value={desk ? 'komanda' : null}>
+    <TurnReplayProvider value={turnFlow.replay.controls}><TurnReportProvider value={turnFlow.report.controls}><UiStyleProvider value={desk ? 'komanda' : null}>
       <div className={`gs-root${isCollapsed ? ' rail-collapsed' : ''}${desk ? ' is-desk' : ''}`} data-tour={TOUR.shell}>
         <a href="#gs-content" className="gs-skip ui-button variant-primary" onClick={focusContent}>Preskoči na sadržaj</a>
         <GameHud
@@ -147,7 +139,7 @@ function GameShell({ simulationId, children, overlay }) {
           simulationId={simulationId}
           unDecisions={unDesk && !multiplayer.isLoading && String(loadedId) === String(simulationId)
             ? buildUnDispatches(simulation.unOrganization, multiplayer.ownsState) : []}
-          onAdvanced={handleAdvanced}
+          onAdvanced={turnFlow.onAdvanced}
           onPause={openPause}
           onToggleRail={() => setRailOpen((open) => !open)}
           isRailOpen={isRailOpen}
@@ -176,7 +168,7 @@ function GameShell({ simulationId, children, overlay }) {
             onPause={openPause}
           />}
           {isRailOpen && !desk ? <button type="button" className="gs-rail-scrim" aria-label="Zatvori komandni meni" onClick={() => setRailOpen(false)} /> : null}
-          <main id="gs-content" className="gs-content" tabIndex={-1} key={contentKey} data-tour={TOUR.content}>
+          <main id="gs-content" className="gs-content" tabIndex={-1} key={turnFlow.contentKey} data-tour={TOUR.content}>
             <DeskContextProvider value={contextSlot}>
               <UiStyleProvider value={publishedDesk ? 'komanda' : null}>{children}</UiStyleProvider>
             </DeskContextProvider>
@@ -184,9 +176,9 @@ function GameShell({ simulationId, children, overlay }) {
         </div>
         {overlay}
         {isPaused ? <PauseMenu onResume={closePause} pageContext={pauseContext} opener={pauseOpener.current} onStartTutorial={tutorial.restart} /> : null}
-        <TurnTransition transition={turnTransition.transition} isHeld={turnTransition.isHeld} onDismiss={turnTransition.dismiss} />
+        <TurnFlowLayers simulationId={simulationId} turnNumber={simulation?.turnNumber} flow={turnFlow} />
       </div>
-    </UiStyleProvider>
+    </UiStyleProvider></TurnReportProvider></TurnReplayProvider>
   );
 }
 

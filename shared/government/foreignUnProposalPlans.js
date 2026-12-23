@@ -128,7 +128,7 @@ function buildUnResolutionPayload(world, action) {
   if (action.type === 'repeal') {
     return {
       title: `Ukidanje: ${action.title}`.slice(0, 120),
-      description: `${world.stateName} trazi ukidanje rezolucije koja je pogadja.`,
+      description: `${world.stateName} traži ukidanje rezolucije koja je pogađa.`,
       proposerStateId: world.stateId,
       resolutionKind: 'repeal',
       supersedesResolutionIds: [action.resolutionId]
@@ -138,8 +138,8 @@ function buildUnResolutionPayload(world, action) {
     return {
       title: `Mandat UN vojske: ${action.warName}`.slice(0, 120),
       description: isDefensiveMission(action.missionMode)
-        ? `${world.stateName} trazi da UN vojska brani njenu stranu i drzi tampon zonu prema (${action.aggressor}).`
-        : `${world.stateName} trazi da UN vojska (${action.missionMode}) stane protiv (${action.aggressor}).`,
+        ? `${world.stateName} traži da UN vojska brani njenu stranu i drži tampon zonu prema (${action.aggressor}).`
+        : `${world.stateName} traži da UN vojska (${action.missionMode}) stane protiv (${action.aggressor}).`,
       proposerStateId: world.stateId,
       resolutionKind: 'new',
       warMandate: { warId: action.warId, side: action.side, missionMode: action.missionMode }
@@ -148,7 +148,7 @@ function buildUnResolutionPayload(world, action) {
   if (action.type === 'peacekeeping') {
     return {
       title: `Mirovna misija: ${action.warName}`.slice(0, 120),
-      description: `${world.stateName} predlaze mirovnu misiju UN zbog rata "${action.warName}".`,
+      description: `${world.stateName} predlaže mirovnu misiju UN zbog rata "${action.warName}".`,
       proposerStateId: world.stateId,
       resolutionKind: 'new',
       peacekeepingMission: { warId: action.warId, durationTurns: action.durationTurns }
@@ -156,8 +156,8 @@ function buildUnResolutionPayload(world, action) {
   }
   if (action.type === 'embargo') {
     return {
-      title: `Embargo na oruzje: ${action.targetName}`.slice(0, 120),
-      description: `${world.stateName} trazi embargo na trgovinu oruzjem drzavi ${action.targetName}.`,
+      title: `Embargo na oružje: ${action.targetName}`.slice(0, 120),
+      description: `${world.stateName} traži embargo na trgovinu oružjem državi ${action.targetName}.`,
       proposerStateId: world.stateId,
       resolutionKind: 'new',
       measures: [{ measureType: 'arms_trade_embargo', stateIds: [action.targetId] }]
@@ -165,7 +165,7 @@ function buildUnResolutionPayload(world, action) {
   }
   return {
     title: `Finansijske sankcije: ${action.targetName}`.slice(0, 120),
-    description: `${world.stateName} trazi finansijske sankcije drzavi ${action.targetName} koja ratuje protiv nje.`,
+    description: `${world.stateName} traži finansijske sankcije državi ${action.targetName} koja ratuje protiv nje.`,
     proposerStateId: world.stateId,
     resolutionKind: 'new',
     measures: [{ measureType: 'financial_sanctions', stateIds: [action.targetId] }]

@@ -75,6 +75,13 @@ Svjetlo pada odozgo. Zato svaka izdignuta površina ima svijetlu gornju ivicu od
 
 Ploče su razmaknute 10–14 px, a od ivice ekrana 14 px (`--ks-rub`). Ugao je zaobljen 3 px. Ploča se ne stavlja u ploču.
 
+### Kratki prelazi (REQ-SW-1400, #902)
+
+- Tri trajanja u `ks-tokens.css`: `--ks-prelaz-dugme` (`120ms`), `--ks-prelaz-kartica` (`160ms`) i `--ks-prelaz-panel` (`200ms`); izlaz traje kraće (`--ks-prelaz-izlaz: 120ms`).
+- Dugme i red mijenjaju samo boju, ivicu i `opacity`, ne veličinu ni položaj.
+- Panel i dijalog ulaze pomakom od `8 px` uz pojavljivanje (`opacity`, `transform`). Nijedna radnja ne čeka kraj animacije.
+- Sistemski `prefers-reduced-motion` gasi sve prelaze i animacije; nova opcija u Podešavanjima se ne dodaje.
+
 ## Slova
 
 - **Barlow Condensed** 600 i 700: naslovi, glavni meni, „Završi potez“ i iznosi koji nose odluku.
@@ -116,7 +123,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 
 | Ekran | Raspored |
 | --- | --- |
-| Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno odluke po roku; ispod mape glavna vijest i kraći naslovi sa ulazom u izdanje Hronike |
+| Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno spisak „Za ovaj potez“ u grupama „Ističe sada“, „Čeka odluku“ i „Može bolje“ (REQ-SW-1401), po jedno dugme u redu; ispod mape glavna vijest i kraći naslovi sa ulazom u izdanje Hronike |
 | Država → Pregled | mapa države i prečice do gradova i stanovništva, ispod trendovi, desno odluke s karticama za obračun te ratove i odnose |
 | Država → Narod | četiri pokazatelja sa trendom i znakom rizika iznad ploča; lijevo zaposlenost, 2×2 činjenice, nacionalnosti i sortabilna tabela gradova; desno rizik odliva, izbor grada sa brojem univerziteta i pročišćeni izvještaj obrazovanja sa dijagnostikom i istorijom |
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |
@@ -124,7 +131,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Odnosi | kartice Države, Pregovori i Arhiva; registar država lijevo, desno dosije sa odjeljcima Odnos, Sporazumi, Ambasada, Sunarodnici i Istorija |
 | Vojska → Raspored | stablo organizacije preko cijele širine, ispod njega radnje za izbor; jednim klikom stablo ide preko cijelog ekrana. Karta: područja formacija lijevo, spisak formacija i reorganizacija desno. Spisak: jedinice po formacijama lijevo, karta i radnje desno |
 | Bitka | odnos snaga i odluke lijevo, mapa fronta desno; ispod tok bitke i gubici |
-| Tuđa država | odnos i ambasada lijevo, nacionalnosti desno; javni podaci u traci |
+| Tuđa država | odnos, radnja prema odnosu, grafikon i ambasada lijevo (za republiku iz konfederacije njeni uslovi); desno „Mi i oni“ i nacionalnosti; javni podaci u traci |
 | Pregovori | primljeni, poslati i završeni predmeti lijevo, uslovi i posljedice izabranog predmeta desno |
 | Odnosi → Sunarodnici | odjeljak dosijea: položaj nacije u toj državi, pa vlada u egzilu, ustanak, rast nacije ili zahtjevi, uz obračun prije potvrde |
 | Odnosi → Članice | otvara se dugmetom u traci Odnosa; registar prvo prikazuje članice čiji zahtjevi čekaju odgovor; dosije poredi važeće i tražene uslove pa nudi radnje |
@@ -146,7 +153,8 @@ Piši kratko i konkretno, na ijekavici sa č, ć, š, ž i đ. Naslov kaže nala
 
 - sumorne, jednolične zelene podloge
 - ravan izgled bez nijansi, kontrasta i dubine
-- reljef Balkana i svaku ilustraciju, scenu ili crtanu marku
+- reljef Balkana i svaku ilustraciju, scenu ili crtanu marku (izuzetak su novine: vlasnik je u #880 tražio fotografije, karte i
+  grafikone u Hronici)
 - duge, jednolične stranice koje traže skrol
 - preuređenje postojećih mapa
 
@@ -169,13 +177,19 @@ Za parcijalno izdanje upotrijebi [postupak provjere i povratka](provjere-izdanja
 
 Nalaz za sljedeći obračun stoji u traci modula, uz kartice i računicu: riznica + očekivani prilivi − dospjela plaćanja = stanje poslije
 obračuna. Saldo priliva i plaćanja je zasebno označen. Ime države i period određuju opseg cijelog prikaza. Uz stanje
-uvijek stoji tekst koji razlikuje procjenu, nedostupnu procjenu i potvrđeni zatvoreni potez. Traka raspodjele priliva
-koristi boje namjenskih kasa i ima legendu sa procentima. Lijeva ploča daje stavke priliva i plaćanja, desna detalj
-izabrane stavke s dostupnim odredištem. Ploče se pomjeraju unutar ekrana. Knjiga je stalna kartica Ekonomije.
+uvijek stoji tekst koji razlikuje procjenu, nedostupnu procjenu i potvrđeni zatvoreni potez. Kartice su Novac, Obaveze i
+Knjiga, a konfederacija ima i svoju (REQ-SW-1387). Ploče se pomjeraju unutar ekrana.
 
-Na Raspodjeli su važeće stanje i nacrt u susjednim kolonama. Sačuvaj i Prenesi postaju dostupni nakon validacije.
-Izdvojena kasa objašnjava ograničenje i pokazuje stanje poslije obračuna. Knjiga ima stalni izbor vrste i perioda,
-registar stavki i desnu ploču s iznosom i povezanim podacima. Iz povezanog prikaza igrač se vraća na istu stavku.
+**Novac** ima jednu tabelu: isti red nosi kasu kroz obračun (stanje, priliv, plaćanje, poslije obračuna) i kroz raspodjelu
+(važeći procenat, nacrt, razlika, minimum). Upisani procenat odmah mijenja priliv i stanje u svom redu, i kad zbir još nije
+100%; čuva se tek na 100%. Boja kase u redu je legenda trake iznad tabele. Ispod su stavke priliva i plaćanja, a desno
+detalj izabrane kase ili stavke. Nacrt preživi promjenu kartice i ima oznaku na kartici Novac.
+
+**Obaveze** su registar po roku sa filterom vrste: svaki dug i potraživanje, rate ugovora, održavanje, plate i UN. Završeni
+dugovi su na dnu. Dosije desno nosi uslove i radnju izabrane stavke. Filter i izabrana stavka stoje u adresi.
+
+**Knjiga** ima stalni izbor vrste i perioda, registar stavki i desnu ploču s iznosom i povezanim podacima. Iz povezanog
+prikaza igrač se vraća na istu stavku. Stare vrijednosti `view=` vode na karticu koja je preuzela sadržaj.
 
 ### Ministarstvo odbrane
 
@@ -220,6 +234,9 @@ Pripadnost, bazni grad i povratak su u drugoj traci, a rjeđi pokazatelji pod �
 U registru su aktivni ratovi, pregovori i arhiva odvojeni. Izabrani predmet ima strane, stanje i direktnu radnju.
 Odluke bitke, odnos snaga i mapa fronta su u prvom prikazu, iznad toka rundi. Završeni dokumenti se otvaraju iz arhive.
 Povratak iz bitke koristi kameru mape ili prikaz vojske iz kojeg je bitka otvorena.
+Objava rata (REQ-SW-1392) ima dva koraka u istom prozoru. Procjena ima odnos snaga lijevo, a posljedice i povod za rat desno.
+Potvrda ponavlja posljedice, nudi naziv i jedina ima opasnu radnju „Objavi rat“. Igrač nikad ne vidi „Strana A/B“, nego
+„Objavili rat“ i „Napadnuti“. Zabranjena objava je zaključana radnja sa razlogom servera.
 
 ### Nabavka
 
@@ -230,12 +247,18 @@ Slika u redu služi prepoznavanju kategorije, a veća slika pripada izabranom de
 Tender, pregovor i ugovor prikazuju stanje, rok i iznos uz naziv. Radnja ostaje uz predmet kojem pripada.
 Ciljna vojska je uz kupca i kasu. Nacrt zahtjeva prikazuje količinu i uslove uz sažetak za kompaniju i
 orijentacioni iznos. Iz ponude se može otvoriti tender za istu kategoriju ili registar iste kompanije.
+Pregovor (REQ-SW-1386) ima tri strane u istom prozoru: ponuda kompanije, razlika i moja kontraponuda. Iznad njih su rok u boji
+pažnje i iskorišteni krugovi. Varijante su prekidači, a „Potpiši“ i „Pošalji kontraponudu“ stoje na dnu svoje strane i ne traže
+pomjeranje. Rok se piše kao „za 2 poteza (april 1952)“, a procijenjen iznos nosi znak ≈.
 
 ### Registri Svijeta
 
 Pretraga i opseg stoje iznad liste. Izabrani red je označen i sažetak se prikazuje na susjednoj ploči.
 Povratak u registar koristi sačuvani filter i postavlja izabrani red u vidljivo područje.
 Samo dozvoljeni zapisi imaju radnju otvaranja privatnog dosijea.
+Fabrike (REQ-SW-1388) počinju od igračevih, zbir prikazanih je u traci modula, a pravo pristupa piše samo u dosijeu, ne u svakom redu.
+Kompanije (REQ-SW-1389) imaju registar sa signalima tržišta ispod njega i dosije sa karticama odjeljaka. Jedinica iznosa piše jednom,
+iznad tabele, pa svih osam kolona staje i na 1366 px. GM kartice Statistika i Pravila tržišta stoje u traci modula.
 
 ### UN
 
@@ -254,11 +277,22 @@ vrijednosti. Tabela razlikuje nulu, nedostupan podatak i praznu seriju.
 ### Hronika
 
 Arhiva na lijevoj ploči nosi pretragu, filtere, broj rezultata i otvoreno izdanje.
-Desno su komande prelaza između izdanja i novinski papir koji se pomjera nezavisno od arhive.
-Novinski list ima lijevo poravnato zaglavlje i zaseban datum izdanja. Zaglavlje, naslovi i članci koriste lokalni Newsreader. Traka pokazatelja
-i rubrike koriste Source Sans 3. Naslovna vijest ima najveći slog i prostor za bitne činjenice. Ostale vijesti
-su ispod nje, a kratke vijesti se otvaraju u bočnoj koloni. Na užem papiru kolone se slažu jedna ispod druge.
-Topli ton i blago potamnjeli rubovi daju papiru izgled starog izdanja. Mastilo zadržava kontrast u obje palete. Tastatura prelazi direktno u čitač i nazad u arhivu.
+Desno su komande prelaza između izdanja i novine. „Preko cijelog ekrana“ otvara isti čitač u punoj veličini.
+
+**Novine se listaju, ne skroluju (REQ-SW-1379).** Strana zauzima visinu ekrana. Na širokom ekranu su dvije strane jedna do druge, sa
+hrptom između njih i vidljivim rubovima ostalih listova; naslovna je sama desno. List se okreće oko hrpta 720 ms, a uz smanjeno
+kretanje strana se samo zamijeni. Komande su iznad papira: kartice rubrika lijevo, „Nazad“, broj strane i „Listaj dalje“ desno.
+
+- **Slog:** zaglavlje, naslovi i članci koriste lokalni Newsreader, a rubrike, potpisi i brojke Source Sans 3. Glavna vijest ima najveći
+  naslov. Kolone su od 2 do 4, prema širini strane, sa tankom linijom između njih.
+- **Papir i mastilo:** topli papir i crno mastilo, uz jednu crvenu za glavnu rubriku i promjenu na karti. Papir i mastilo su isti u obje palete.
+- **Slike (REQ-SW-1380, REQ-SW-1381):** karta za rat i granice, grafikon za brojke, inače arhivska fotografija. Fotografije su crno-bijele,
+  a potpis uvijek kaže šta je na slici i da je arhivska. Karta i grafikon su u mastilu; crvena označava samo ono o čemu je vijest.
+- **Praznina:** strana se popunjava jačim vijestima i slikama, nikad razmakom. Članak koji ne staje nastavlja se na navedenoj strani.
+- **Nova slika u biblioteci:** samo CC BY 2.0 ili slobodnija licenca, crno-bijeli WebP širine do 760 px, red u `photosState.js` ili
+  `photosLand.js` i red u `frontend/public/novine/izvori.html`. Test provjerava da su sve tri strane usklađene.
+
+Tastatura prelazi direktno u čitač i nazad u arhivu, a u čitaču strelice, Page Up, Page Down, Home i End listaju.
 
 ### Ulaz u igru
 
@@ -273,6 +307,18 @@ igrača i čekaonica direktnu vezu do partije.
 Pješčani sat stoji bez okolnog okvira na otvorenoj podlozi Komandnog stola. Prigušeni preleti aviona prolaze iza
 sata i teksta. Brojevi prikazuju prelaz između poteza, a radne faze prate potvrđeno stanje servera.
 Pijesak, okret i preleti miruju uz smanjeno kretanje.
+
+Poslije sata se redom otvaraju prikaz poteza, Hronika i izvještaj. Nikad nisu otvorena dva prozora odjednom.
+
+**Prikaz poteza (REQ-SW-1378)** ide prije novina: mapa preko cijelog ekrana, naslov sa brojevima poteza i na
+dnu ploča sa spiskom promjena. Pokret na mapi uvijek prati i tekst. „Nastavi“ je jedina glavna radnja, a igra nikad ne čeka
+kraj animacije.
+
+**Izvještaj poteza (REQ-SW-1383)** slijedi kada igrač zatvori Hroniku i ostaje dok ga ne zatvori. Lijevo je kasa: stvarno i najavljeno stanje
+jedno pored drugog, pa tabela sa oba iznosa po stavci i zbirom na dnu. U sredini je šta je propalo i šta traži odgovor, a desno
+pokazatelji države, vijesti kod nas i jedna iz svijeta. Na dnu su „Riješi zahtjeve“, „Otvori hroniku“ i „Na Središte“; glavna je ona
+koja vodi na posao koji čeka. Visina prozora prati sadržaj, a duga ploča se pomjera unutar sebe.
+
 U čekaonici lijevo stoji stanje prisustva, desno adresa i način dolaska
 drugog igrača. Spremnost za potez pokazuje se u samoj partiji.
 

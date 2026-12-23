@@ -1,37 +1,17 @@
-import { useState } from 'react';
-import { repayStateDebt } from '../../api/simulationStateFinanceApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import useStateDebtRepay from '../../hooks/useStateDebtRepay';
 import { formatEur } from '../../utils/cityEconomyUi';
-import { EmptyState, GamePanel, StatTile, useConfirm, useToast } from '../ui';
+import { EmptyState, GamePanel, StatTile } from '../ui';
 import StateDebtTable from './StateDebtTable';
 
 // Krediti drzave: dug i rata po potezu, MMF i krediti drugih drzava, reparacije i potrazivanja (REQ-SW-264);
 // prijevremena otplata ostatka sa ugovorenom kamatom iz spoljne kase (REQ-SW-429); tema "Dugovi i krediti" (REQ-SW-623).
 function StateLoansCard({ simulationId, stateId, debts, onChanged }) {
   const { ownsState } = useMultiplayer();
-  const [busyKey, setBusyKey] = useState('');
-  const confirm = useConfirm();
-  const { notify } = useToast();
+  const { busyKey, repay } = useStateDebtRepay({ simulationId, stateId, onChanged });
   const owed = [...debts.imf, ...debts.creditsTaken, ...debts.reparationsOwed];
   const receivable = [...debts.creditsGiven, ...debts.reparationsReceived];
   const { owedSummary, receivableSummary } = debts;
-
-  const repay = async (row) => {
-    const approved = await confirm({
-      title: 'Prijevremena otplata', message: `Otplatiti odmah ostatak ${formatEur(row.remainingAmount)} iz spoljne kase?`, confirmLabel: 'Otplati'
-    });
-    if (!approved) return;
-    setBusyKey(`${row.kind}-${row.id}`);
-    try {
-      await repayStateDebt(simulationId, stateId, { kind: row.kind, id: row.id });
-      notify({ tone: 'green', title: 'Dug otplaćen', message: formatEur(row.remainingAmount) });
-      await onChanged?.();
-    } catch (error) {
-      notify({ tone: 'red', title: 'Otplata nije uspjela', message: error.message });
-    } finally {
-      setBusyKey('');
-    }
-  };
 
   return (
     <div className="se-debts">

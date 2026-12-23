@@ -57,6 +57,8 @@ async function openState(t, mode, options = {}) {
     else if (path === '/wars') data = { wars: [] };
     else if (path === '/statistics') data = { states: [] };
     else if (path === '/pending-decisions/open') data = { pending: [] };
+    else if (path.includes('/compare/')) data = { turnNumber: 6, own: { ...states[0], agreements: [] }, other: { stateId: 7, agreements: [] }, relationHistory: [] };
+    else if (path.startsWith('/diplomacy/states/')) data = { state: states[0], states, relations: [] };
     else if (path.startsWith('/diplomacy')) data = { states, relations: [], treaties: [], offers: [] };
     else if (path === '/cities/13') data = { city, simulation, universities: [], universityCosts: { canBuild: false }, nationalities: { total: 0, entries: [] }, costs: { factoryBuildCost: 9000 } };
     else if (section === 'government') data = government;

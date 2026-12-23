@@ -1,4 +1,4 @@
-import { formatPoints, formatWarDate } from '../utils/simulationWarsUi';
+import { WAR_SIDE_ROLES, formatPoints, formatWarDate } from '../utils/simulationWarsUi';
 import { DataTable } from './ui';
 
 function ParticipantRow({ participant }) {
@@ -42,7 +42,7 @@ function WarSideColumn({ side, sideKey, isLeading }) {
     <section className={`war-detail-side side-${sideKey.toLowerCase()} ${isLeading ? 'leading' : ''}`} style={color ? { '--war-side-color': color } : undefined}>
       <header className="war-detail-side-header">
         <div>
-          <span className="war-side-tag">Strana {sideKey}</span>
+          <span className="war-side-tag">{WAR_SIDE_ROLES[sideKey]}</span>
           <h3>{side.name}</h3>
         </div>
         {isLeading ? <span className="war-leading-flag">Vodi</span> : null}

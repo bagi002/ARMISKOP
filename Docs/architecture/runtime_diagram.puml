@@ -1834,7 +1834,7 @@ end note
 == REQ-SW-631: statistika i hronika na UI kit ==
 note over User, Backend
   Statistika: GamePanel paneli, grafik EmptyState, boje entiteta (Pregled uklonjen, REQ-SW-1318).
-  Hronika: arhiva chronicle-timeline; izdanje ostaje novine; greska ErrorState.
+  Hronika: arhiva chronicle-timeline; izdanje su novine koje se listaju (REQ-SW-1379); greska ErrorState.
 end note
 
 == REQ-SW-633: kompanije na UI kit ==
@@ -4822,6 +4822,60 @@ Guard665 --> Status665 : stari potez dok traju AI faze i hronika
 Guard665 --> Status665 : novi potez kada je sve gotovo
 Status665 -> Paper665 : novi potez
 Paper665 -> Trans665 : chronicle-opened -> ugasi prelaz
+
+' REQ-SW-1378: prikaz poteza na mapi prije novina (#881)
+participant "useTurnReplay (GameShell)" as Replay881
+participant "TurnReplay (mapa preko ekrana)" as ReplayView881
+participant "MapRenderer.playTransition" as ReplayMap881
+Replay881 -> Status665 : GET /map na početku poteza (zapis sa maglom rata)
+Status665 -> Replay881 : novi potez -> isHolding, novine i sažetak čekaju
+Replay881 -> Status665 : GET /map poslije poteza (rok 4 s)
+alt ima promjena na mapi, kretanje nije smanjeno, tutorijal nije u toku
+  Replay881 -> ReplayView881 : stari i novi zapis, buildReplayChanges
+  ReplayView881 -> ReplayMap881 : fromScene, osvojena područja
+  ReplayMap881 -> ReplayMap881 : podloga jednom za staro i novo, zatim kadrovi: jedinice, teritorija, bitke
+  alt kraj, Nastavi, Enter ili Esc
+    ReplayView881 -> Replay881 : close
+  else klik ili pomjeranje mape
+    ReplayMap881 -> ReplayView881 : konačno stanje, prikaz ostaje otvoren do Nastavi
+  end
+else bez promjena, greška ili istek roka
+  Replay881 -> Replay881 : prikaz se preskače
+end
+Replay881 -> Paper665 : isHolding = false -> novine se otvaraju
+
+' REQ-SW-1382, REQ-SW-1383: izvještaj poteza poslije Hronike (#880)
+participant "turnReportCapture" as Capture880
+participant "useTurnReport (useTurnFlow)" as Report880
+participant "TurnReport (ekran)" as ReportView880
+participant "DispatchTray / InboundMailQueue" as Queue880
+Guard665 -> Capture880 : captureTurnBaseline prije obračuna (kasa, najava, knjiga, otvoreni zahtjevi)
+Guard665 -> Capture880 : completeTurnReports poslije AI faza (stvarno stanje, propali zahtjevi)
+Replay881 -> Report880 : expect() -> dosije i pošta čekaju
+Report880 -> Status665 : GET multiplayer/turn-report
+Status665 --> Report880 : samo države izabranog igrača; null za GM i prije prvog poteza
+Paper665 -> Report880 : chronicle-settled (zatvorena ili nema novog izdanja; rok 8 s)
+alt izvještaj postoji i igrač ga nije vidio
+  Report880 -> ReportView880 : otvoreno dok igrač ne zatvori
+  ReportView880 -> Queue880 : „Riješi zahtjeve“ -> zatvori izvještaj i otvori prvi zahtjev
+  ReportView880 -> Report880 : „Na Središte“, Esc -> zapamti potez
+else GM partija ili izvještaj nije učitan
+  Report880 -> Trans665 : kratki sažetak
+end
+
+' REQ-SW-1379..1381: prelom i listanje novina (#880)
+participant "NewspaperReader" as Reader880
+participant "usePaperPages" as Pages880
+participant "chronicleVisualsService" as Visuals880
+Paper665 -> Visuals880 : GET chronicle/editions/latest
+Visuals880 --> Paper665 : izdanje + karta granica i grafikoni iz snimaka
+Paper665 -> Reader880 : edition
+Reader880 -> Pages880 : mjere čitača, plan (vijesti + slike)
+Pages880 -> Pages880 : slog učitan -> skriveno mjerenje blokova -> strane
+Pages880 --> Reader880 : strane, prizori, brojevi strana
+loop dugme, ugao strane, točkić ili tastatura
+  Reader880 -> Reader880 : okret lista 720 ms; novi zahtjev ga odmah završava
+end
 
 ' REQ-SW-666: ekran obrade poteza
 participant "TurnProcessingOverlay" as Busy666
@@ -7816,4 +7870,208 @@ PlayerN951 -> Contracts951 : otvori Nabavke
 Contracts951 --> PlayerN951 : ugovori i šta stiže i dospijeva po potezu
 PlayerN951 -> Contracts951 : izaberi ugovor
 Contracts951 --> PlayerN951 : dosije ugovora na mjestu pregleda; Zatvori vraća pregled
+@enduml
+
+newpage Promjena stanovništva na Pregledu (#872, REQ-SW-1384)
+participant "Pregled države" as Overview872
+participant "stateTrendsUi" as Trends872
+participant "stateAlertsUi" as Alerts872
+Overview872 -> Trends872 : istorija završenih poteza i sadašnji zapis
+Trends872 --> Overview872 : razlika = sadašnje − kraj prošlog poteza
+Overview872 -> Alerts872 : ista razlika
+Alerts872 --> Overview872 : upozorenje samo kada je razlika negativna
+@enduml
+
+newpage Vlada bez slobodnih kandidata (#869, REQ-SW-1385)
+actor "Igrač" as Player869
+participant "Vlada" as Cabinet869
+participant "candidateSupplyUi" as Supply869
+Player869 -> Cabinet869 : otvori prazan resor
+Cabinet869 -> Supply869 : kandidati i njihove funkcije
+Supply869 --> Cabinet869 : „48 inženjera već radi u vladama republika.“
+Cabinet869 --> Player869 : „Imenuj“ zaključano, razlog i „Otvori Narod“
+Player869 -> Cabinet869 : Rekonstrukcija
+Cabinet869 -> Supply869 : uslovi za rekonstrukciju
+Supply869 --> Player869 : sve što nedostaje
+@enduml
+
+newpage Ponuda i kontraponuda (#896, REQ-SW-1386)
+actor "Igrač" as Player896
+participant "Pregovor" as Panel896
+participant "negotiationDiffUi" as Diff896
+participant "Kompanija (API)" as Company896
+Player896 -> Panel896 : izaberi varijantu
+Player896 -> Panel896 : upiši novu vrijednost uslova
+Panel896 -> Diff896 : varijanta i nacrt kontraponude
+Diff896 --> Panel896 : razlika u cijeni i roku
+Player896 -> Panel896 : Pošalji kontraponudu
+Panel896 -> Company896 : jedan izmijenjen uslov
+Company896 --> Panel896 : nova ponuda ili odbijanje, krug + 1
+Player896 -> Panel896 : Potpiši ovu varijantu
+@enduml
+
+newpage Novac i Obaveze (#889, REQ-SW-1387)
+actor "Igrač" as Player889
+participant "StateEconomyTab" as Tab889
+participant "StateMoneyDesk" as Money889
+participant "StateDutiesDesk" as Duties889
+participant "Finansije (API)" as Api889
+Player889 -> Tab889 : Ekonomija ili stara adresa ?view=
+Tab889 -> Money889 : obračun i nacrt raspodjele
+Player889 -> Money889 : upiši procenat kase
+Money889 --> Player889 : novi priliv i stanje u istom redu
+Player889 -> Money889 : stavka plaćanja
+Money889 -> Tab889 : kartica Obaveze i izabrana stavka
+Tab889 -> Duties889 : filter i stavka iz adrese
+Duties889 -> Api889 : ugovori države
+Api889 --> Duties889 : neplaćene rate po roku
+Player889 -> Duties889 : Prijevremena otplata
+Duties889 -> Api889 : otplata ostatka iz spoljne kase
+Player889 -> Tab889 : povratak na Novac (nacrt je sačuvan)
+@enduml
+
+newpage Registar fabrika (#877, REQ-SW-1388)
+actor "Igrač" as Player877
+participant "Meni Svijet" as Nav877
+participant "SimulationFactoriesPage" as Page877
+participant "WorldFactoriesDesk" as Desk877
+participant "Dosije grada" as City877
+Player877 -> Nav877 : Fabrike
+Nav877 -> Page877 : /factories
+Page877 -> Desk877 : moje fabrike, zbir i prvi red
+Player877 -> Desk877 : Sve, pretraga, država ili sortiranje
+Desk877 -> Desk877 : adresa čuva izbor
+Player877 -> Desk877 : Otvori fabriku
+Desk877 -> City877 : grad i fabrika sa povratnom adresom
+City877 --> Desk877 : Nazad na fabrike (isti red)
+@enduml
+
+newpage Registar i dosije kompanija (#865, REQ-SW-1389)
+actor "Igrač" as Player865
+participant "Meni Svijet ili Hronika" as Nav865
+participant "SimulationCompaniesPage" as Page865
+participant "useCompaniesData" as Data865
+participant "CompaniesDesk" as Desk865
+Player865 -> Nav865 : Kompanije ili vijest o kompaniji
+Nav865 -> Page865 : /companies ili /companies/:companyId
+Page865 -> Data865 : industrija; bez firme u adresi prva iz registra
+Data865 --> Desk865 : registar, signali i dosije
+Player865 -> Desk865 : izbor firme ili odjeljka
+Desk865 -> Page865 : /companies/:companyId/:section, isti filteri
+Player865 -> Desk865 : filter sakrije izabranu firmu
+Desk865 -> Page865 : /companies?status=… (dosije prve vidljive)
+@enduml
+
+newpage Konfederacija preuzima ministra republike (#975, REQ-SW-1390)
+actor "Igrač (konfederacija)" as Player975
+participant "CandidatePicker" as Picker975
+participant "governmentActionService" as Action975
+participant "governmentAppointment" as Appoint975
+database "SQLite" as Db975
+Player975 -> Picker975 : Imenuj na praznom resoru
+Picker975 --> Player975 : kandidati, uz funkciju koju napuštaju u republici
+Player975 -> Action975 : post, engineerId
+Action975 -> Action975 : funkcija je u vladi članice?
+alt članica ove konfederacije
+  Action975 -> Appoint975 : imenovanje u istoj transakciji
+  Appoint975 -> Db975 : brisanje funkcije u republici, upis u konfederaciji
+  Db975 --> Player975 : nova vlada, u republici je mjesto prazno
+else druga vlada
+  Action975 --> Player975 : engineer_in_government
+end
+@enduml
+
+newpage Tuđa država iz ugla moje (#894, REQ-SW-1391)
+actor "Igrač" as Player894
+participant "ForeignStateWork" as Work894
+participant "diplomacyRoutes" as Api894
+participant "stateComparisonService" as Compare894
+participant "embassyReadService" as Embassy894
+database "SQLite" as Db894
+Player894 -> Work894 : otvori tuđu državu
+Work894 -> Api894 : odnosi moje države + compare
+Api894 -> Compare894 : javni profili i istorija para
+Compare894 -> Db894 : stanje, zadnji zatvoren potez, zapis odnosa
+Work894 -> Embassy894 : ambasada
+Embassy894 --> Work894 : benefit (isti račun kao obračun poteza)
+Work894 --> Player894 : radnja prema odnosu, „Mi i oni“, korist
+Player894 -> Work894 : Ponudi trgovinu
+Work894 -> Api894 : POST diplomacy/offers
+note over Db894 : na kraju poteza recordTurnSnapshot\nbilježi odnos svakog para
+' REQ-SW-1393: skrivanje GM uvida ponude nabavke od igrača (#871)
+actor Player871
+Player871 -> ProcurementApi871 : GET/POST /negotiations
+ProcurementApi871 -> NegVis871 : sanitizeNegotiationForViewer(negotiation, player)
+NegVis871 --> Player871 : bez polja variant.internal ako nije GM
+' REQ-SW-1396: planirana ulaganja ministara u najavljenom saldu (#878)
+UI878 -> FinanceApi878 : GET /states/:id/finances
+FinanceApi878 -> MinForecast878 : planMinistry(projectedPot, directive)
+MinForecast878 --> UI878 : ministerForecast (isti obračun za traku, Središte i Ekonomiju)
+
+' REQ-SW-1397: jedinstvene težine poena vojske (#926)
+Dossier926 -> ArmyRepo926 : učitaj strukturu vojske
+ArmyRepo926 -> Weights926 : resolveArmyZonePointsWeight(stack.zone)
+Weights926 --> Dossier926 : points (usklađeno) + rawPoints (sa Rezervom)
+
+' REQ-SW-1398: boja promjene po značenju (#874)
+UI874 -> PaperFront874 : render trake statistike (deltaTone)
+UI874 -> StateTrends874 : buildStateTrends (bez promjene za zaokruženu 0)
+
+' REQ-SW-1399: cijele vrijednosti u traci činjenica dosijea rata (#875)
+WarDetail875 -> WarHead875 : buildWarHeadFacts (tabs -> bez loss-a/loss-b)
+' REQ-SW-1400: kratki prelazi Komandnog stola (#902)
+Browser902 -> KsControls902 : hover/open (120/160/200ms, bez blokiranja)
+Browser902 -> ReducedMotion902 : prefers-reduced-motion gasi animacije i prelaze
+
+
+@enduml
+
+newpage Objava rata uz posljedice (#886, REQ-SW-1392)
+actor "Igrač" as Player886
+participant "WarDeclarationModal" as Modal886
+participant "simulationWarController" as Api886
+participant "warDeclarationService" as Declare886
+database "SQLite" as Db886
+Player886 -> Modal886 : izaberi protivnika
+Modal886 -> Api886 : POST wars/preview
+Api886 -> Declare886 : previewWarDeclaration
+Declare886 -> Db886 : BEGIN, prava objava, čitanje razlika, ROLLBACK
+Declare886 --> Modal886 : snage, povod, posljedice, otisak
+Player886 -> Modal886 : Nastavi na potvrdu, Objavi rat
+Modal886 -> Api886 : POST wars + previewKey
+Api886 -> Declare886 : declareConfirmedWar
+alt otisak je isti
+  Declare886 -> Db886 : objava rata
+  Declare886 --> Modal886 : createdWarId, otvori ratnu sobu
+else stanje se promijenilo
+  Declare886 --> Modal886 : 409 war_preview_changed + novi pregled
+end
+' REQ-SW-1394: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
+HQ868 -> CmdApi868 : GET /multiplayer/command-summary
+CmdApi868 -> Db868 : simulation_procurement_negotiations (status='offered')
+Db868 --> HQ868 : procurementNegotiations sa rokom isteka
+HQ868 -> Market868 : /market?state=&tab=negotiations&negotiation=
+' REQ-SW-1395: provjera prije kraja poteza kad nešto ističe (#901)
+Player901 -> TurnBtn901 : Završi potez / Spreman za potez
+TurnBtn901 -> Check901 : resolveExpiringTurnItems()
+Check901 --> Player901 : EndTurnCheckPopover (do 5 stavki) ili odmah šalje potez
+
+newpage Spisak „Za ovaj potez“ (#879, REQ-SW-1401)
+actor "Igrač" as Player879
+participant "Središte / Depeše" as View879
+participant "commandSummaryService" as Summary879
+participant "turnTaskService" as Tasks879
+database "SQLite" as Db879
+View879 -> Summary879 : GET command-summary (sjedište)
+Summary879 -> Tasks879 : buildTurnTasks(moje države)
+loop svaki izvor
+  Tasks879 -> Db879 : pročitaj stanje
+  alt izvor nije uspio
+    Tasks879 -> Tasks879 : dodaj naziv u failedSources
+  end
+end
+Tasks879 --> View879 : stavke po hitnosti i roku
+Player879 -> View879 : dugme stavke, pa rješenje na njenom ekranu
+View879 -> Summary879 : SIMULATION_CHANGED, ponovo pročitaj
+Summary879 --> View879 : spisak bez riješene stavke
 @enduml

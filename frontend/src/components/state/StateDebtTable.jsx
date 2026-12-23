@@ -68,4 +68,5 @@ function StateDebtTable({ rows, counterpartLabel, onRepay = null, busyKey = '' }
   );
 }
 
+export { REPAYABLE_KINDS };
 export default StateDebtTable;

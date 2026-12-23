@@ -93,7 +93,7 @@ const PLAY_HQ = Object.freeze([
   {
     id: 'hq-feed',
     title: 'Od prošlog poteza',
-    body: 'Naslovi vijesti poslije obračuna, sa datumom i potezom izdanja. Cijelo izdanje otvara „Otvori hroniku“.',
+    body: 'Naslovi vijesti poslije obračuna, sa datumom i potezom izdanja. Cijelo izdanje otvara „Otvori hroniku“, a stanje kase i zahtjeve „Izvještaj poteza“.',
     target: TOUR.hqFeed,
     ...HOME,
     placement: 'top',

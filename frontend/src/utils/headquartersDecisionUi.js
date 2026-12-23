@@ -1,54 +1,26 @@
-import { TREATY_KINDS } from '../../../shared/diplomacy/index.js';
-import { withReturnPath } from './cityReturnPath.js';
-import { headquartersReturnHref } from './headquartersReturnUi.js';
-import { stateRelationsHref } from './diplomacyNavigationUi.js';
-import { describeOfferOutcome, describeUnificationOutcome } from './relationsDeskUi.js';
+import { countLabel } from '../../../shared/turnTasks/turnTaskPolicy.js';
+import { TASK_TYPES, describeMailConsequence, resolveTaskTarget } from './turnTaskTargetsUi.js';
 
-const DECISION_TYPES = {
-  decisions: { label: 'Otvori odluku', symbol: 'funkcija' },
-  proposals: { label: 'Otvori predlog', symbol: 'raspored', consequence: 'Tvoj odgovor ulazi u odluku o izvršenju predloga.' },
-  offers: { label: 'Otvori pregovore', symbol: 'pakt' },
-  peace: { label: 'Otvori pregovore', symbol: 'pakt', consequence: 'Odgovor određuje da li pregovori idu dalje prema mirovnom sporazumu.' },
-  wars: { label: 'Otvori rat', symbol: 'vojska' }
-};
-
-function describeMailConsequence(offer, turnNumber) {
-  if (offer.type === 'unification') return describeUnificationOutcome({ absorbedName: offer.toName }).accept[0];
-  if (offer.kind === 'ultimatum' || offer.kind === 'alliance_call' || Object.hasOwn(TREATY_KINDS, offer.kind)) {
-    return describeOfferOutcome(offer, { turnNumber }).accept[0];
-  }
-  return offer.summary;
+// Redovi spiska "Za ovaj potez" (REQ-SW-1401) istim redom kao na serveru. getReturn(key) daje adresu povratka.
+function buildTaskRows(groups, { simulationId, turnNumber, getReturn }) {
+  return groups.flatMap((group) => group.items.map((item) => {
+    const type = TASK_TYPES[item.source];
+    return {
+      ...item, ...type, group: group.key, info: Boolean(item.info), urgent: item.urgency === 'now', deadline: item.deadlineTurn ?? Infinity,
+      label: item.info && item.source === 'decision' ? 'Pročitaj' : type.label,
+      consequence: item.offer ? describeMailConsequence(item.offer, turnNumber) : item.consequence ?? type.consequence,
+      ...resolveTaskTarget(item, simulationId, getReturn(item.key))
+    };
+  }));
 }
 
-function resolveDecisionTarget(item, location, key) {
-  const returnTo = headquartersReturnHref(location, key);
-  if (item.offer?.offerId != null || item.offer?.unificationId != null) {
-    const offer = item.offer;
-    return stateRelationsHref(location.simulationId, offer.toStateId, {
-      ...(offer.type === 'unification' ? { unification: offer.unificationId } : { offer: offer.offerId }),
-      returnTo
-    });
-  }
-  return item.to ? withReturnPath(item.to, returnTo) : undefined;
+function describeRowDeadline(row) {
+  if (row.info && row.source !== 'decision') return '';
+  if (row.info) return 'obavještenje';
+  if (row.urgent) return 'ističe u ovom potezu';
+  return Number.isFinite(row.deadline) ? `rok: potez ${row.deadline}` : '';
 }
 
-function buildHeadquartersDecisions(groups, turnNumber, location) {
-  const rows = groups.flatMap((group) => {
-    const type = DECISION_TYPES[group.key];
-    return group.items.map((item) => {
-      const key = `${group.key}-${item.id}`;
-      const info = group.key === 'wars' || Boolean(item.readOnly);
-      const turn = item.deadline == null ? Infinity : Number(item.deadline);
-      const deadline = Number.isFinite(turn) ? turn : Infinity;
-      return {
-        ...item, ...type, key, info, deadline,
-        urgent: !info && Number.isFinite(deadline) && deadline <= turnNumber + 1,
-        consequence: item.offer ? describeMailConsequence(item.offer, turnNumber) : item.consequence ?? type.consequence,
-        to: resolveDecisionTarget(item, location, key)
-      };
-    });
-  });
-  return rows.sort((a, b) => Number(a.info) - Number(b.info) || a.deadline - b.deadline);
-}
+const describeTaskCount = (count) => countLabel(count, ['stavka', 'stavke', 'stavki']);
 
-export { buildHeadquartersDecisions };
+export { buildTaskRows, describeRowDeadline, describeTaskCount };

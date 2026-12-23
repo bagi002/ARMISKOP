@@ -23,8 +23,8 @@ function normalizeAssignments(raw) {
   return assignments;
 }
 
-function listFreeCandidates(pool) {
-  return [...pool.candidates, ...pool.fallbackCandidates].filter(({ id }) => !pool.governmentIds.has(id));
+function listAvailableCandidates(pool) {
+  return [...pool.candidates, ...pool.fallbackCandidates].filter(({ id }) => !pool.governmentIds.has(id) || pool.memberMinisterIds.has(id));
 }
 
 async function findBlockingTurn(stateId, turnNumber) {
@@ -33,13 +33,13 @@ async function findBlockingTurn(stateId, turnNumber) {
 }
 
 // Prelazak ministra na mjesto premijera prazni njegov resor, pa se racuna kao nova vlada i dijeli isti razmak.
-// Bez toga bi se ministri mijenjali uzastopnim postavljanjem za premijera. Kad slobodnog kandidata nema, ne blokira se.
+// Bez toga bi se ministri mijenjali uzastopnim postavljanjem za premijera. Kad drugog kandidata nema, ne blokira se.
 // Poziva se unutar transakcije imenovanja.
 async function claimMinisterPromotion({ simulationId, state, turnNumber }) {
   const blockedUntil = await findBlockingTurn(state.id, turnNumber);
   if (blockedUntil === null) {
     await saveCabinetReshuffleTurn(state.id, turnNumber);
-  } else if (listFreeCandidates(await loadCabinetCandidatePool(simulationId, state.id)).length) {
+  } else if (listAvailableCandidates(await loadCabinetCandidatePool(simulationId, state.id)).length) {
     throw conflictError(`Ministar može preuzeti mjesto premijera od poteza ${blockedUntil}; izaberi kandidata van vlade.`, 'cabinet_reshuffle_cooldown');
   }
 }
@@ -62,12 +62,12 @@ async function applyCabinetReshuffle({ simulationId, state, assignments: raw }) 
     }
 
     const pool = await loadCabinetCandidatePool(simulationId, state.id);
-    const free = new Map(listFreeCandidates(pool).map((candidate) => [candidate.id, candidate]));
-    if (assignments.some(({ engineerId }) => !free.has(engineerId))) {
+    const available = new Map(listAvailableCandidates(pool).map((candidate) => [candidate.id, candidate]));
+    if (assignments.some(({ engineerId }) => !available.has(engineerId))) {
       throw conflictError('Izabrani kandidat više nije dostupan za rekonstrukciju.', 'cabinet_reshuffle_candidate');
     }
     for (const { post, engineerId } of assignments) {
-      await appointEngineerToPost({ simulationId, state, post, engineer: free.get(engineerId), posts, turnNumber });
+      await appointEngineerToPost({ simulationId, state, post, engineer: available.get(engineerId), posts, turnNumber });
     }
     await saveCabinetReshuffleTurn(state.id, turnNumber);
   }));

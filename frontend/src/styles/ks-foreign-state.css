@@ -1,0 +1,51 @@
+/* Tuđa država (REQ-SW-1348, REQ-SW-1391): odnos, radnja i ambasada lijevo, „Mi i oni“ i narod desno. */
+.ks-world-record-screen:has(> .ks-foreign-state) { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; }
+.ks-foreign-state { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ks-foreign-state .ks-bar-title h1 { display: flex; align-items: center; gap: 9px; }
+.ks-foreign-work { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 57fr) minmax(0, 43fr); flex: 1; gap: 10px; min-height: 0; }
+.ks-foreign-side { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 10px; min-height: 0; }
+.ks-foreign-status { display: flex; align-items: center; margin: 0; }
+.ks-foreign-step { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 0 10px; }
+.ks-foreign-step > p { font-size: 17px; }
+.ks-foreign-step > .ui-button { flex: none; }
+.ks-foreign-state .rel-action-buttons { justify-content: flex-end; }
+.ks-foreign-pair { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 6fr); padding-top: 12px; }
+.ks-foreign-member { padding-top: 18px; }
+.ks-foreign-member .conf-rights dt { font-size: 16px; letter-spacing: 0; text-transform: none; }
+.ks-foreign-state .embassy-card { padding-top: 14px; }
+.ks-foreign-state .embassy-section { padding: 12px 14px; border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+.ks-foreign-state .embassy-columns { gap: 12px; margin-top: 8px; }
+.ks-foreign-people .nationality-list li { padding-block: 4px; }
+.ks-foreign-people .nationality-card-body { margin-top: 0; }
+.ks-foreign-people .nationality-donut { max-width: 150px; }
+.ks-foreign-people { max-height: 17rem; padding: 10px 18px; }
+
+.ks-relation-chart { margin: 6px 0 0; }
+.ks-relation-chart svg { display: block; width: 100%; height: auto; border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); }
+.ks-relation-chart polyline { fill: none; stroke: var(--ks-tekst); stroke-width: 2; stroke-linejoin: round; }
+.ks-relation-chart circle { fill: var(--ks-tekst); stroke: var(--ks-udubljeno); stroke-width: 2; }
+.ks-relation-chart line { stroke: var(--ks-ivica); stroke-width: 1; }
+.ks-relation-chart .is-zero { stroke-dasharray: 4 5; }
+.ks-relation-chart rect { fill: transparent; }
+.ks-relation-chart figcaption { display: flex; justify-content: space-between; gap: 10px; padding-top: 3px; color: var(--ks-tih); font-size: 14px; }
+.ks-relation-chart figcaption b { color: var(--ks-tekst); }
+
+.ks-versus { padding: 12px 18px 14px; }
+.ks-versus h2 { margin: 0; font: 700 27px/1.1 var(--ks-naslovi); }
+.ks-versus table { width: 100%; border-collapse: collapse; }
+.ks-versus :is(th, td) { padding: 2px 8px; border-bottom: 1px solid var(--ks-linija); font-weight: 400; text-align: right; vertical-align: top; }
+.ks-versus :is(th, td):first-child { padding-left: 0; text-align: left; }
+.ks-versus :is(th, td):last-child { padding-right: 0; }
+.ks-versus thead tr :is(th, td) { background: none; color: var(--ks-tekst); font: 700 16px/1.3 var(--ui-font-body); letter-spacing: 0; text-transform: none; }
+.ks-versus thead tr > * { vertical-align: bottom; }
+.ks-versus tbody [scope='row'] { white-space: nowrap; }
+.ks-versus thead .ks-swatch { margin-right: 7px; background: var(--ks-oni, var(--ks-ivica)); }
+.ks-versus thead .ks-swatch.is-own { background: var(--ks-mi, var(--ks-ivica)); }
+.ks-versus tbody th { color: var(--ks-tih); }
+.ks-versus tbody [scope='rowgroup'] { padding-top: 9px; border-bottom-color: var(--ks-ivica); color: var(--ks-tekst); font-weight: 700; }
+.ks-versus [scope='rowgroup'] small { color: var(--ks-tih); font-size: 14px; font-weight: 400; }
+.ks-versus tbody td { font-weight: 600; }
+.ks-versus-bar { width: 26%; vertical-align: middle !important; }
+.ks-versus-bar > span { display: block; height: 8px; border: 1px solid var(--ks-crna); border-radius: 2px; background: var(--ks-oni, var(--ks-ivica)); }
+.ks-versus-bar i { display: block; height: 100%; border-right: 2px solid var(--ks-crna); background: var(--ks-mi, var(--ks-tih)); }
+.ks-versus-names td { width: 30%; }

@@ -69,4 +69,4 @@ function filterChronicleEditions(editions, query) {
     .filter((edition) => !storyFilterActive || edition.matchCount > 0);
 }
 
-export { filterChronicleEditions, presentChronicleEdition };
+export { editionStories, filterChronicleEditions, presentChronicleEdition };

@@ -1,7 +1,7 @@
 import useUiModule from '../../hooks/useUiModule';
 import WorldDirectoryScope from '../world/WorldDirectoryScope';
 import { useMemo } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { fetchDiplomacy, fetchStateRelations } from '../../api/simulationDiplomacyApi';
 import { fetchSimulationById } from '../../api/simulationsApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
@@ -15,6 +15,7 @@ import { resolveWorldDirectoryReturn } from '../../utils/worldDirectoryUi';
 import { resolveMapReturnPath } from '../../utils/mapReturnContext';
 import { dossierReturnLabel, ministryReturnPath } from '../../utils/diplomacyNavigationUi';
 import { resolveStateColor, resolveStateInitials } from '../../utils/stateOverviewUi';
+import { orderActiveFirst, readActiveState, resolveActiveState } from '../../utils/activeStateUi';
 import useRetryableRecord from '../../hooks/useRetryableRecord';
 import EmbassyCard from '../embassy/EmbassyCard';
 import LoadFailureState from '../LoadFailureState';
@@ -22,7 +23,6 @@ import NationalityCard from '../NationalityCard';
 import StateOwnerChip from '../StateOwnerChip';
 import DiplomaticStateDesk from './DiplomaticStateDesk';
 import { Chip, EmptyState, LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../ui';
-
 const FAILURE_TEXTS = {
   failed: { title: 'Država nije učitana' },
   missing: { title: 'Država nije nađena', message: 'Ova država više nije u partiji.' },
@@ -47,7 +47,12 @@ function DiplomaticStateRecord({ simulationId, stateId, desk }) {
     () => (simulation?.states ?? []).find((state) => Number(state.id) === Number(stateId)) ?? null,
     [simulation, stateId]
   );
-  const focus = resolveViewerFocusState(multiplayer.ownedStates);
+  // Ugao je država iz ?from=, pa ona izabrana u gornjoj traci (REQ-SW-1391).
+  const { pathname } = useLocation();
+  const { ownedStates } = multiplayer;
+  const from = Number(searchParams.get('from'));
+  const focus = useMemo(() => resolveViewerFocusState(orderActiveFirst(ownedStates ?? [], (ownedStates ?? []).find((state) => Number(state.id) === from)
+    ?? resolveActiveState({ pathname, storedId: readActiveState(simulationId), ownedStates }))), [from, ownedStates, pathname, simulationId]);
   const relation = useMemo(
     () =>
       buildDiplomaticRelation({
@@ -97,9 +102,9 @@ function DiplomaticStateRecord({ simulationId, stateId, desk }) {
       {desk && !ministryBack ? null : <GameButton size="small" variant="ghost" to={ministryBack ?? `/simulations/${simulationId}/diplomacy`}>{ministryBack ? dossierReturnLabel(ministryBack) : 'Diplomatija'}</GameButton>}
     </>
   );
-  const ownRelations = focus ? <GameButton size={desk ? 'small' : undefined} variant="primary" to={myRelationsPath}>Odnosi sa mojom</GameButton> : null;
+  const ownRelations = focus ? <GameButton size={desk ? 'small' : undefined} variant={desk ? 'secondary' : 'primary'} to={myRelationsPath}>Odnosi sa mojom</GameButton> : null;
   if (desk) {
-    return <DiplomaticStateDesk simulationId={simulationId} target={{ ...target, color }} relation={relation} strength={strengthTiles}
+    return <DiplomaticStateDesk simulationId={simulationId} target={{ ...target, color }} focus={focus} strength={strengthTiles}
       reputation={dipState ? Math.round(Number(dipState.reputation ?? 0)) : null} nationalities={stateDiplomacy?.nationalities} back={back} actions={ownRelations} />;
   }
 

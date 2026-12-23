@@ -71,7 +71,7 @@ test('hronika UN: clanstvo je glavna vest, predlozi, glasanje i MMF krediti su v
 test('hronika UN: vest o iskljucenju iz UN', () => {
   const left = { key: 'un_membership:9', type: 'un_left', category: 'un', importance: 100, payload: { state: { id: 3, name: 'Istok' }, mode: 'expulsion', memberCount: 4 } };
   const story = renderChronicleStory(left, 1, 2);
-  assert.match(`${story.title} ${story.body}`, /iskljucen|Iskljucenje/);
+  assert.match(`${story.title} ${story.body}`, /Isključenje/);
   assert.match(story.body, /4 članice/);
   assert.deepEqual(story.links[0], { kind: 'state', id: 3, label: 'Istok' });
 });

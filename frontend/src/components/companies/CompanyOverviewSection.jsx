@@ -8,7 +8,7 @@ function buildGoalColumns(company) {
   return [
     {
       key: 'goal', label: 'Cilj',
-      render: (key) => <>{GOAL_LABELS[key]}{key === company.weakestGoal ? <Chip tone="gold">najslabiji</Chip> : null}</>
+      render: (key) => <>{GOAL_LABELS[key]}{key === company.weakestGoal ? <> <Chip tone="gold">najslabiji</Chip></> : null}</>
     },
     { key: 'weight', label: 'Težina', render: (key) => formatPercent(company.goals?.[key] ?? 0, 0) },
     {
@@ -67,4 +67,5 @@ function CompanyOverviewSection({ detail }) {
   );
 }
 
+export { BUYER_COLUMNS, buildGoalColumns };
 export default CompanyOverviewSection;

@@ -29,7 +29,8 @@ function mountEndTurnShortcut() {
   globalThis.fetch = async () => { requests += 1; return { ok: true, status: 200, json: async () => ({ status: context.status }) }; };
   internals.ReactCurrentDispatcher.current = {
     useContext: () => context, useState: (value) => [value, () => {}], useRef: (current) => ({ current }),
-    useEffect: (effect) => { effect(); }, useSyncExternalStore: (subscribe, read) => read()
+    useEffect: (effect) => { effect(); }, useSyncExternalStore: (subscribe, read) => read(),
+    useCallback: (callback) => callback, useMemo: (read) => read()
   };
   try {
     load('components/shell/EndTurnButton.jsx')();

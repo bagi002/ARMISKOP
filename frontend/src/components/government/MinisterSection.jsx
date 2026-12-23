@@ -3,6 +3,7 @@ import { engineerPath } from '../../utils/educationUi';
 import { formatStrength, ministryColor, perkEffectText } from '../../utils/governmentUi';
 import { EngineerAvatar } from '../education/EducationBadges';
 import { GameButton, GamePanel } from '../ui';
+import CandidateShortage from './CandidateShortage';
 import RetirementNote from './RetirementNote';
 
 function ContributionText({ post }) {
@@ -18,13 +19,15 @@ function ContributionText({ post }) {
 }
 
 // Nosilac funkcije (REQ-SW-624): ko je, kompetencija, sta daje drzavi i imenovanje/razrjesenje.
-function MinisterSection({ simulationId, post, canEdit, busy, onAppoint, onDismiss }) {
+// shortage: nema koga imenovati, pa je „Imenuj“ zaključano i razlog stoji ispod njega (REQ-SW-1385).
+function MinisterSection({ simulationId, post, canEdit, busy, shortage = null, onAppoint, onDismiss }) {
   const { holder } = post;
   if (!holder) {
     return (
       <GamePanel className="gov-minister is-vacant" eyebrow="Nosilac" chamfered={false}>
         <p className="so-note">{post.isPremier ? 'Vlada nema premijera.' : 'Ministarstvo je prazno i ne daje bonus.'}</p>
-        {canEdit ? <GameButton variant="primary" disabled={busy} onClick={onAppoint}>Imenuj</GameButton> : null}
+        {canEdit ? <GameButton variant="primary" disabled={busy || Boolean(shortage)} title={shortage?.reason} onClick={onAppoint}>Imenuj</GameButton> : null}
+        {canEdit ? <CandidateShortage shortage={shortage} /> : null}
       </GamePanel>
     );
   }
@@ -46,8 +49,9 @@ function MinisterSection({ simulationId, post, canEdit, busy, onAppoint, onDismi
       <ContributionText post={post} />
       {canEdit && post.isPremier ? (
         <div className="gov-minister-actions">
-          <GameButton disabled={busy} onClick={onAppoint}>Promijeni</GameButton>
-          <GameButton variant="ghost" disabled={busy} onClick={onDismiss}>Razrijesi</GameButton>
+          <GameButton disabled={busy || Boolean(shortage)} title={shortage?.reason} onClick={onAppoint}>Promijeni</GameButton>
+          <GameButton variant="ghost" disabled={busy} onClick={onDismiss}>Razriješi</GameButton>
+          <CandidateShortage shortage={shortage} />
         </div>
       ) : null}
     </GamePanel>

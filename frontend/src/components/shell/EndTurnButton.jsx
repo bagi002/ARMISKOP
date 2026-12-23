@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import useEndTurnCheck from '../../hooks/useEndTurnCheck';
 import useReadyToggle from '../../hooks/useReadyToggle';
 import useShortcutMode from '../../hooks/useShortcutMode';
 import { isEndTurnEvent } from '../../utils/gameShellUi';
@@ -7,22 +8,25 @@ import { GAME_DRAWER_SELECTOR, MODAL_DIALOG_SELECTOR } from '../../utils/drawerF
 import { requestTurnRefresh } from '../../utils/multiplayerSeat';
 import { resolveTurnControl } from '../../utils/turnControlUi';
 import { GameButton } from '../ui';
+import EndTurnCheckPopover from './EndTurnCheckPopover';
 import TurnProcessingOverlay from './TurnProcessingOverlay';
 import TurnSlot from './TurnSlot';
 
 // Single player (REQ-SW-580): "Zavrsi potez" (Enter / razmak). Jedini igrac je odmah "svi spremni", pa backend izvrsi
 // potez sa podrazumijevanim obracunom bitaka. Poslije neuspjelog obracuna isto dugme ponavlja zahtjev (REQ-SW-953).
 function EndTurnButton() {
-  const { ownedStates, status } = useMultiplayer();
+  const { simulationId, ownedStates, status, setInboxOpen } = useMultiplayer();
   const ready = useReadyToggle();
   const shortcutMode = useShortcutMode();
+  const check = useEndTurnCheck({ simulationId, status });
   const control = resolveTurnControl({ ...ready, autoSeat: true, hasState: Boolean(ownedStates?.length) });
   const actions = { end: ready.markReady, reload: requestTurnRefresh };
-  const act = ready.canAct && !control.isBusy ? actions[control.action] : null;
+  const rawAct = ready.canAct && !control.isBusy ? actions[control.action] : null;
+  const act = rawAct ? () => (control.action === 'end' ? check.guard(rawAct) : rawAct()) : null;
 
   useEffect(() => {
     const onKey = (event) => {
-      const hasOpenDialog = Boolean(document.querySelector(`${MODAL_DIALOG_SELECTOR}, ${GAME_DRAWER_SELECTOR}`));
+      const hasOpenDialog = check.isOpen || Boolean(document.querySelector(`${MODAL_DIALOG_SELECTOR}, ${GAME_DRAWER_SELECTOR}`));
       if (!isEndTurnEvent(event, { hasOpenDialog, allowSpace: shortcutMode === 'single' })) return;
       event.preventDefault();
       act?.();
@@ -40,6 +44,17 @@ function EndTurnButton() {
           {control.label}
         </GameButton>
       )}
+      {check.isOpen ? (
+        <EndTurnCheckPopover
+          items={check.items}
+          total={check.total}
+          extraCount={check.extraCount}
+          confirmLabel="Ipak završi potez"
+          onConfirm={check.confirm}
+          onClose={check.close}
+          onOpenInbox={(id) => setInboxOpen?.(true, id)}
+        />
+      ) : null}
     </TurnSlot>
   );
 }

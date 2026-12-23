@@ -11,6 +11,7 @@ import { buildAgentSnapshot } from './companyAgentSnapshot.js';
 import { buildMissionProfile } from './companyMissionView.js';
 import { findCompanyInContext, loadIndustryContext } from './companyContextService.js';
 import { ensureSimulationCompanies } from './companySeedService.js';
+import { sanitizeNegotiationsForViewer } from './negotiationVisibility.js';
 
 // Pregled industrije i kartica kompanije (REQ-SW-172).
 function publicCompany(company, context) {
@@ -65,7 +66,7 @@ function buildBuyerViews(context, company, ratings) {
   });
 }
 
-async function getCompanyDetail(simulationIdValue, companyIdValue) {
+async function getCompanyDetail(simulationIdValue, companyIdValue, options = {}) {
   const context = await loadContextFor(simulationIdValue);
   const company = findCompanyInContext(context, parsePositiveInteger(companyIdValue, 'ID kompanije'));
   if (!company) throw notFoundError('Kompanija nije pronadjena.', 'company_not_found');
@@ -83,7 +84,7 @@ async function getCompanyDetail(simulationIdValue, companyIdValue) {
     competencies: snapshot.competencies,
     orders: context.orders.filter((order) => order.companyId === company.id),
     contracts: await listContracts(context.simulationId, { companyId: company.id }),
-    negotiations: await listNegotiations(context.simulationId, { companyId: company.id, limit: 40 }),
+    negotiations: sanitizeNegotiationsForViewer(await listNegotiations(context.simulationId, { companyId: company.id, limit: 40 }), options.player),
     buyers: buildBuyerViews(context, company, await listBuyerRatings(company.id)),
     ledger: await listLedger(company.id, { limit: 150 }),
     cashflow: await sumLedgerByTurn(company.id, context.timeline.turn - 12, context.timeline.turn),
