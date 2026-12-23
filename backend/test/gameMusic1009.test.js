@@ -8,7 +8,7 @@ import { React, loadFrontendModule, mount, press } from './frontendDomHarness.js
 const file = (path) => new URL(`../../frontend/${path}`, import.meta.url);
 const { MUSIC_STORAGE_KEY, createMusicPlayer, installGameMusic, normalizeMusicVolume } = await import(file('src/utils/gameMusic.js').href);
 const { MUSIC_TRACKS } = await import(file('src/utils/musicTracks.js').href);
-const track = (id, mood) => ({ id, title: `Numera ${id}`, file: `/music/${id}.mp3`, mood });
+const track = (id, mood) => ({ id, title: `Numera ${id}`, author: 'Autor', file: `/music/${id}.mp3`, mood });
 const TRACKS = [track('a', 'peace'), track('b', 'peace'), track('r', 'war')];
 
 class FakeAudio {
@@ -32,7 +32,7 @@ function setup(t, tracks = TRACKS) {
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) } });
   t.after(() => (saved ? Object.defineProperty(globalThis, 'localStorage', saved) : delete globalThis.localStorage));
   const made = [];
-  const player = createMusicPlayer({ tracks, createAudio: (url) => { made.push(new FakeAudio(url)); return made.at(-1); }, fadeMs: 1000 });
+  const player = createMusicPlayer({ tracks, createAudio: (url) => { made.push(new FakeAudio(url)); return made.at(-1); }, fadeMs: 1000, random: () => 0 });
   return { player, made, memory, playing: () => made.filter(({ paused }) => !paused).map(({ url }) => url) };
 }
 
@@ -68,6 +68,14 @@ test('numere se smjenjuju prelazom pred kraj, a rat traži ozbiljniju', (t) => {
   player.next();
   t.mock.timers.tick(1000);
   assert.deepEqual(playing(), ['/music/r.mp3'], 'jedina ratna numera se ponavlja');
+});
+
+test('prva numera je nasumična, a igra ima numere i za mir i za rat', (t) => {
+  const { made } = setup(t);
+  const player = createMusicPlayer({ tracks: TRACKS, createAudio: (url) => { made.push(new FakeAudio(url)); return made.at(-1); }, random: () => 0.99 });
+  player.unlock();
+  assert.equal(made[0].url, '/music/b.mp3');
+  for (const mood of ['peace', 'war']) assert.ok(MUSIC_TRACKS.filter((entry) => entry.mood === mood).length >= 2, mood);
 });
 
 test('numera koja ne radi se preskače, a bez ispravne nastaje tišina', (t) => {
@@ -115,13 +123,13 @@ test('Podešavanja: klizač „Muzika“ i sljedeća numera postoje samo kad igr
   assert.doesNotMatch(without.container.textContent, /Muzika|numera/);
   await without.unmount();
   const made = [];
-  const player = createMusicPlayer({ tracks: TRACKS, createAudio: (url) => { made.push(new FakeAudio(url)); return made.at(-1); }, fadeMs: 1 });
+  const player = createMusicPlayer({ tracks: TRACKS, createAudio: (url) => { made.push(new FakeAudio(url)); return made.at(-1); }, fadeMs: 1, random: () => 0 });
   player.unlock();
   const view = await mount(React.createElement(Settings, { onBack: () => assert.fail('nije tražen povratak'), player }));
   t.after(async () => { player.applyVolume(0); await view.unmount(); });
   for (let step = 0; step < 3; step += 1) await press('ArrowDown');
   assert.equal(document.activeElement.getAttribute('data-menu-key'), 'music');
-  assert.match(view.container.textContent, /Muzika: 30.*Svira: Numera a/);
+  assert.match(view.container.textContent, /Muzika: 30.*Svira: Numera a · Autor/);
   await press('Enter');
   assert.match(view.container.textContent, /Muzika: Isključena/);
   await press('Enter');

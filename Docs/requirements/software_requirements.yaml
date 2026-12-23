@@ -20763,5 +20763,6 @@
     svira. Tiša je od zvukova radnji. Kartica pregledača u pozadini pauzira muziku, a povratak nastavlja istu numeru.
     Podešavanja imaju klizač „Muzika“ od 0 do 100 u koracima od 10, na početku 30, odvojen od „Zvuk“, i „Sljedeća numera“ sa
     nazivom one koja svira. Izbor se pamti, a isključena muzika ostaje isključena. Numera koja se ne učita se preskače.
-    Datoteke idu uz igru i rade bez interneta, a autor i licenca su u `frontend/public/music/LICENSE.md`. Dok je spisak prazan,
-    muzike nema i Podešavanja ne prikazuju njene stavke. Izbor numera čeka odluku vlasnika.
+    Prva numera poslije pokretanja ili promjene raspoloženja je nasumična. Datoteke idu uz igru i rade bez interneta. Igra ima
+    četiri mirne i tri ratne numere iz igre 0 A.D. (Wildfire Games, CC BY-SA 3.0); „Sljedeća numera“ prikazuje naslov i autora,
+    a licenca, izvor i izmjene su u `frontend/public/music/LICENSE.md`. Uz prazan spisak Podešavanja nemaju stavke muzike.
