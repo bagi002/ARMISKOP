@@ -56,8 +56,8 @@ test('MP pregled kaže kao koji igrač se nastavlja ili da se igrač bira pri ul
 });
 
 test('podešavanja nude paletu boja i prečice sa vrijednošću u natpisu, bez teme i kretanja', () => {
-  assert.deepEqual(buildSettingsItems({ theme: 'pink' }).map((item) => item.label), ['Boje: Roza', 'Prečice: Jednim tasterom', 'Nazad']);
-  assert.deepEqual(buildSettingsItems({ theme: 'standard', shortcuts: 'shift' }).map((item) => item.label), ['Boje: Standardne', 'Prečice: Uz Shift', 'Nazad']);
+  assert.deepEqual(buildSettingsItems({ theme: 'pink' }).map((item) => item.label), ['Boje: Roza', 'Prečice: Jednim tasterom', 'Zvuk: 50', 'Nazad']);
+  assert.deepEqual(buildSettingsItems({ theme: 'standard', shortcuts: 'shift' }).map((item) => item.label), ['Boje: Standardne', 'Prečice: Uz Shift', 'Zvuk: 50', 'Nazad']);
   assert.equal(buildSettingsItems({ theme: 'standard', shortcuts: 'off' })[1].label, 'Prečice: Isključene');
 });
 

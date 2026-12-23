@@ -65,7 +65,7 @@ function installMultiplayerFetch() {
     if (playerId) headers.set('X-Player-Id', String(playerId));
     const method = init.method ?? (typeof input === 'object' ? input.method : 'GET');
     return originalFetch(input, { ...init, headers }).then((response) => {
-      if (response?.ok && isSimulationChange(method, url)) announceSimulationChange(match[1]);
+      if (response?.ok && isSimulationChange(method, url)) announceSimulationChange(match[1], { method, url, status: response.status });
       return response;
     });
   };

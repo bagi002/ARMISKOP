@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { useTurnReportControls } from '../../context/TurnReportContext';
+import useArrivalSound from '../../hooks/useArrivalSound';
 import useDrawerFocus from '../../hooks/useDrawerFocus';
 import usePendingDecisionQueue from '../../hooks/usePendingDecisionQueue';
 import useTurnTasks from '../../hooks/useTurnTasks';
@@ -29,6 +30,7 @@ function DispatchTray({ simulationId, unDecisions = [] }) {
   const [isOpen, setIsOpen] = useState(false);
   const turnTasks = useTurnTasks(simulationId, { withLists: false });
   const tasks = turnTasks.summary?.tasks ? turnTasks : null;
+  useArrivalSound(enabled && tasks ? tasks.groups : null);
   const count = tasks ? countAwaiting(tasks.groups) : queue.groups.length + unDecisions.length;
   const drawerRef = useDrawerFocus(isOpen && enabled, () => setIsOpen(false));
 
