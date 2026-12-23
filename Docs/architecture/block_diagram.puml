@@ -4578,7 +4578,10 @@ ArmyDossier --> ZoneWeights926 : isti račun kao Pregled, Države i UN
 ' REQ-SW-1398: boja promjene po značenju (#874)
 component "Semantika promjena\n(PaperFront, stateTrendsUi)" as DeltaSem874
 
+' REQ-SW-1399: cijele vrijednosti u traci činjenica dosijea rata (#875)
+component "Traka činjenica rata\n(WarCommandHead, ks-war-facts-bar)" as WarFactsBar875
 ' REQ-SW-1400: kratki prelazi Komandnog stola (#902)
 component "Tokeni i pravila prelaza\n(ks-tokens, ks-controls)" as Transitions902
+
 
 @enduml

@@ -8017,9 +8017,12 @@ Weights926 --> Dossier926 : points (usklađeno) + rawPoints (sa Rezervom)
 UI874 -> PaperFront874 : render trake statistike (deltaTone)
 UI874 -> StateTrends874 : buildStateTrends (bez promjene za zaokruženu 0)
 
+' REQ-SW-1399: cijele vrijednosti u traci činjenica dosijea rata (#875)
+WarDetail875 -> WarHead875 : buildWarHeadFacts (tabs -> bez loss-a/loss-b)
 ' REQ-SW-1400: kratki prelazi Komandnog stola (#902)
 Browser902 -> KsControls902 : hover/open (120/160/200ms, bez blokiranja)
 Browser902 -> ReducedMotion902 : prefers-reduced-motion gasi animacije i prelaze
+
 
 @enduml
 
