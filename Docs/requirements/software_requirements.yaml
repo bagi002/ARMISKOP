@@ -20248,4 +20248,14 @@
     aktivnih ratova boji se kao povoljan ishod (`up`), dok rast tih pokazatelja ostaje nepovoljan (`down`). Na Pregledu,
     Narodu i zaglavlju države (`stateTrendsUi.js`, `stateCommandHeaderUi.js`) promjena koja se pri prikazanoj preciznosti
     zaokruži na nulu prikazuje „bez promjene“ bez strelice i bez boje smjera.
+- id: REQ-SW-1399
+  name: Traka sa činjenicama u dosijeu rata prikazuje cijele vrijednosti
+  status: In Review
+  refines: REQ-019
+  description: >
+    Issue #875. Dopuna REQ-SW-958 i REQ-SW-1348. U Komandnom stolu (`WarCommandHead.jsx` sa `tabs`), traka činjenica
+    izostavlja stavke `loss-a` i `loss-b` koje su već prikazane u tabelama gubitaka ispod, a klasa `.ks-war-facts-bar`
+    dozvoljava prelamanje i ukida `text-overflow: ellipsis` na vrijednostima, pa se početak, trajanje, vodstvo, bitke i
+    teritorija vide cijeli na 1920 × 1080. Klasični prikaz zadržava sve stavke.
+
 

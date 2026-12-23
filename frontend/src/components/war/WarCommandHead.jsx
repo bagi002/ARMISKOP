@@ -42,6 +42,7 @@ function WarCommandHead({ crumbs, title, titleSlot = null, sides, status, action
     </div>
   );
   if (tabs) {
+    const stripFacts = facts.filter((fact) => fact.key !== 'loss-a' && fact.key !== 'loss-b');
     return (
       <>
         <DeskContext className="ks-context">{path}</DeskContext>
@@ -51,7 +52,7 @@ function WarCommandHead({ crumbs, title, titleSlot = null, sides, status, action
           {relation}
           {actions ? <div className="ks-bar-actions">{actions}</div> : null}
         </header>
-        <ModuleBar tabs={tabs} factsLabel="Činjenice" facts={facts.map((fact) => ({
+        <ModuleBar className="ks-war-facts-bar" tabs={tabs} factsLabel="Činjenice" facts={stripFacts.map((fact) => ({
           key: fact.key, label: fact.label, tone: fact.tone === 'red' ? 'bad' : undefined,
           value: fact.hint ? <>{fact.value}<small>{fact.hint}</small></> : fact.value
         }))} />

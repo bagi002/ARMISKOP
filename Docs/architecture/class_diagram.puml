@@ -15717,4 +15717,7 @@ ArmyVitals1397 ..> ArmyStructureReadRepository1397 : points, rawPoints
 PaperFront1398 : +deltaTone(stat)
 StateTrendsUi1398 : +isRoundedZeroDelta(metric, delta)
 
+' REQ-SW-1399: cijele vrijednosti u traci činjenica dosijea rata (#875)
+WarCommandHead1399 --> ModuleBar1399 : stripFacts (bez duplih gubitaka)
+
 @enduml

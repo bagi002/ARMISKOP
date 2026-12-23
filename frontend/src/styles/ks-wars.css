@@ -81,6 +81,10 @@
 .ks-war-head .war-head-versus { color: var(--ks-tih); font: 700 17px/1 var(--ks-naslovi); letter-spacing: 0; }
 .ks-war-head .war-head-status-hint { overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
 .ks-war-head .battle-rename-form { display: flex; align-items: center; gap: 8px; }
+.ks-war-facts-bar { flex-wrap: wrap; row-gap: 4px; padding-block: 4px; }
+.ks-war-facts-bar .ks-bar-facts { flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 4px 18px; }
+.ks-war-facts-bar .ks-bar-facts > div { flex: none; white-space: nowrap; }
+.ks-war-facts-bar .ks-bar-facts dd { overflow: visible; text-overflow: clip; }
 .ks-war-command > :is(.war-command-panel, .ks-battle-content) {
   flex: 1;
   min-height: 0;

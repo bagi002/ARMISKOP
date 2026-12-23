@@ -8017,6 +8017,9 @@ Weights926 --> Dossier926 : points (usklađeno) + rawPoints (sa Rezervom)
 UI874 -> PaperFront874 : render trake statistike (deltaTone)
 UI874 -> StateTrends874 : buildStateTrends (bez promjene za zaokruženu 0)
 
+' REQ-SW-1399: cijele vrijednosti u traci činjenica dosijea rata (#875)
+WarDetail875 -> WarHead875 : buildWarHeadFacts (tabs -> bez loss-a/loss-b)
+
 @enduml
 
 newpage Objava rata uz posljedice (#886, REQ-SW-1392)
