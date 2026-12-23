@@ -271,7 +271,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Svijet → Fabrike** (REQ-SW-1388) otvara registar tvojih fabrika; „Sve“ prikazuje i ostale. Traka daje zbir prikazanih
   fabrika, a desno je dosije izabrane fabrike sa nivoom, radnicima, profitom i gubitkom XP. Svoju fabriku odatle otvaraš u
   dosijeu grada, a povratak vraća na isti red i filtere. Adresa sa `?state=` ili `?q=` prikazuje fabrike svih država.
-  Registar kompanija primjenjuje isti filter statusa na kartice i rang listu.
+- **Svijet → Kompanije** (REQ-SW-1389) otvara registar AI kompanija i dosije izabrane: strategija, sjednica uprave, ciljevi,
+  kupci i proizvodi. Pretraga, status, sortiranje, izabrana firma i odjeljak stoje u adresi, a vijest o kompaniji iz Hronike
+  otvara njen dosije. Igrač samo prati; GM u istoj traci ima **Statistiku** i **Pravila tržišta**, a u dosijeu sve sekcije.
 - Iz diplomatske ponude u Središtu dugme **Otvori u diplomatiji** vodi na tu ponudu.
   Povratak iz dosijea države čuva prethodnu sekciju diplomatije i perspektivu izabrane države.
 - **Država → Ekonomija** (REQ-SW-1296, REQ-SW-1387) u Samostalnoj i običnoj Mrežnoj igri ima kartice **Novac**,
@@ -365,7 +367,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       Ratovi i bitke), zatim "Pregled", "Drzave", "Vojska" i "Diplomatija"; sklapa se u ikone,
       a na uskom ekranu je fioka koju otvara ☰ u HUD-u
     - meni zavisi od moda (REQ-SW-598): GM i GM multiplayer imaju pun meni; Single player i Multiplayer imaju
-      suzen meni igraca (bez Fabrika i Kompanija; Gradovi/Moji gradovi, Univerziteti i Inzenjeri su u traci; grupa "Drzave"),
+      suzen meni igraca u postojecem prikazu (bez Fabrika i Kompanija; na Komandnom stolu su obje u meniju Svijet; Gradovi/Moji gradovi, Univerziteti i Inzenjeri su u traci; grupa "Drzave"),
       a skrivene stranice i dalje rade preko direktnog linka
     - u play meniju (REQ-SW-599, REQ-SW-615, REQ-SW-632) "Moja drzava" / "Moji gradovi" / "Moje vojske" su precice na
       vlasnistvo; "Drzave", "Gradovi", "Univerziteti", "Inzenjeri" i "Vojske" otvaraju pune liste (tudja drzava =

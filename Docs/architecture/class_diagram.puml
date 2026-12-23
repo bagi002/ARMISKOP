@@ -15598,4 +15598,22 @@ class SimulationFactoriesPage1388 <<page>>
 SimulationFactoriesPage1388 *-- WorldFactoriesDesk1388 : modul worldDirectories
 SimulationFactoriesPage1388 ..> FactoryDirectoryUi1388
 WorldFactoriesDesk1388 ..> FactoryDirectoryUi1388 : zbir u traci
+class CompaniesDesk1389 <<component>>
+class CompaniesRegistry1389 <<component>>
+class CompanyDossier1389 <<component>>
+class CompanyOverviewDesk1389 <<component>>
+class CompaniesDeskUi1389 <<module>> {
+  +readCompanyFilters(params) : { query, status, order }
+  +selectCompanies(companies, filters) : company[]
+  +buildIndustryFacts(companies) : fact[]
+  +buildIndustrySignals(industry) : fact[]
+}
+class UseCompaniesData1389 <<hook>> {
+  +useCompaniesData(simulationId, addressId, resolveDefaultId)
+}
+CompaniesDesk1389 *-- CompaniesRegistry1389
+CompaniesDesk1389 *-- CompanyDossier1389
+CompanyDossier1389 *-- CompanyOverviewDesk1389
+CompaniesDesk1389 ..> CompaniesDeskUi1389
+CompaniesDesk1389 ..> UseCompaniesData1389 : industrija i dosije
 @enduml

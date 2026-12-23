@@ -99,3 +99,35 @@
 .ks-foreign-state .embassy-section { padding: 12px 14px; border: 1px solid var(--ks-linija); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
 .ks-foreign-state .embassy-columns { gap: 12px; margin-top: 8px; }
 .ks-foreign-people { padding: 14px 18px; }
+
+/* Kompanije (REQ-SW-1389): registar i signali tržišta lijevo, dosije desno. */
+.ks-companies > .ks-company-split, .ks-company-panel, .ks-company-panel > .ks-company-split { flex: 1; min-height: 0; }
+.ks-company-panel { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.ks-company-split { gap: 10px; }
+.ks-company-list { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 10px; min-width: 0; min-height: 0; }
+.ks-company-unit { margin-left: auto; color: var(--ks-tih); font-size: 14px; white-space: nowrap; }
+.ks-company-signals { padding: 10px 20px; }
+.ks-company-signals dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 22px; margin: 0; }
+.ks-company-signals dt, .ks-company-facts dt { color: var(--ks-tih); font-size: 14px; }
+.ks-company-signals dd { margin: 0; font-weight: 600; }
+.ks-company-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin: 0; padding: 12px 0; border-bottom: 1px solid var(--ks-linija); }
+.ks-company-facts dd { margin: 0; font: 700 22px/1.15 var(--ks-naslovi); white-space: nowrap; }
+.ks-company-strategy { display: grid; margin: 0; }
+.ks-company-strategy > div { display: grid; align-items: baseline; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--ks-linija); }
+.ks-company-strategy dt { color: var(--ks-tih); }
+.ks-company-strategy dd { margin: 0; }
+.ks-company-wide { padding: 14px 18px; }
+.ks-company-wide > * + * { margin-top: 16px; }
+.ks-company-section .ui-panel:not(.companies-product-card), .ks-company-wide .ui-panel { padding: 0; border: 0; background: none; box-shadow: none; }
+.ks-company-section .companies-section-grid { gap: 18px; }
+.ks-company-section .companies-product-card.ui-panel { align-content: start; gap: 8px; padding: 11px 14px; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+.ks-world-directory .ks-company-section .companies-product-card .ui-eyebrow { display: block; color: var(--ks-tih); font-size: 14px; }
+.ks-company-section .companies-product-card :is(h4, p) { margin: 0; }
+.ks-company-section .companies-product-card .companies-metrics { gap: 0 16px; }
+.ks-company-section .companies-product-card .ui-stat { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 0; padding: 5px 0; border: 0; border-bottom: 1px solid var(--ks-linija); background: none; }
+.ks-company-section .companies-product-card .ui-stat-value { font-size: 20px; white-space: nowrap; }
+.ks-company-section { grid-template-columns: minmax(0, 1fr); }
+.ks-company-section > *, .ks-company-section .ui-panel > * { min-width: 0; }
+.ks-company-section .ui-table-wrap { overflow-x: auto; }
+:is(.ks-company-section, .ks-company-wide) .procurement-variant-facts { flex-wrap: wrap; }
+:is(.ks-company-section, .ks-company-wide) :is(dt, .stats-control-label, .co-group-title) { font-family: var(--ui-font-body); font-size: 14px; letter-spacing: 0; text-transform: none; }

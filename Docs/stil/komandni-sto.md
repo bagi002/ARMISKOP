@@ -247,6 +247,8 @@ Pretraga i opseg stoje iznad liste. Izabrani red je označen i sažetak se prika
 Povratak u registar koristi sačuvani filter i postavlja izabrani red u vidljivo područje.
 Samo dozvoljeni zapisi imaju radnju otvaranja privatnog dosijea.
 Fabrike (REQ-SW-1388) počinju od igračevih, zbir prikazanih je u traci modula, a pravo pristupa piše samo u dosijeu, ne u svakom redu.
+Kompanije (REQ-SW-1389) imaju registar sa signalima tržišta ispod njega i dosije sa karticama odjeljaka. Jedinica iznosa piše jednom,
+iznad tabele, pa svih osam kolona staje i na 1366 px. GM kartice Statistika i Pravila tržišta stoje u traci modula.
 
 ### UN
 
