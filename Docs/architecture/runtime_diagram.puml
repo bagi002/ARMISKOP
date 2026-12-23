@@ -8025,4 +8025,10 @@ alt otisak je isti
 else stanje se promijenilo
   Declare886 --> Modal886 : 409 war_preview_changed + novi pregled
 end
+' REQ-SW-1394: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
+HQ868 -> CmdApi868 : GET /multiplayer/command-summary
+CmdApi868 -> Db868 : simulation_procurement_negotiations (status='offered')
+Db868 --> HQ868 : procurementNegotiations sa rokom isteka
+HQ868 -> Market868 : /market?state=&tab=negotiations&negotiation=
+
 @enduml

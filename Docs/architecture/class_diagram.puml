@@ -15695,4 +15695,8 @@ class NegotiationVisibility1393 {
   +sanitizeNegotiationsForViewer(negotiations, player)
 }
 
+' REQ-SW-1394: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
+CommandSummaryService1394 ..> HeadquartersTasksUi1394 : procurementNegotiations
+HeadquartersTasksUi1394 ..> HeadquartersDecisionUi1394 : procurement
+
 @enduml

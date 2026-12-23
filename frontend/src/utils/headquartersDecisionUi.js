@@ -8,6 +8,7 @@ const DECISION_TYPES = {
   decisions: { label: 'Otvori odluku', symbol: 'funkcija' },
   proposals: { label: 'Otvori predlog', symbol: 'raspored', consequence: 'Tvoj odgovor ulazi u odluku o izvršenju predloga.' },
   offers: { label: 'Otvori pregovore', symbol: 'pakt' },
+  procurement: { label: 'Otvori pregovor', symbol: 'industrija', consequence: 'Ponuda ističe nakon roka ako ostane bez odgovora.' },
   peace: { label: 'Otvori pregovore', symbol: 'pakt', consequence: 'Odgovor određuje da li pregovori idu dalje prema mirovnom sporazumu.' },
   wars: { label: 'Otvori rat', symbol: 'vojska' }
 };

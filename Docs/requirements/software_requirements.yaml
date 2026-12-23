@@ -20195,3 +20195,14 @@
     sjedišta niti GM sjedište (`player?.isGm === true`). U Samostalnoj i Mrežnoj igri igrač taj podatak ne dobija ni u
     odgovoru servera, uključujući već sačuvane pregovore.
 
+- id: REQ-SW-1394
+  name: Otvorene ponude u Nabavci ulaze u „Za ovaj potez“
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #868. Dopuna REQ-SW-954 i REQ-SW-161. Sažetak komandnog centra (`command-summary`) uključuje otvorene
+    ne-tenderske pregovore o nabavci (`status = 'offered'`) sa rokom isteka. `buildTaskGroups` ih prikazuje u grupi
+    „Ponude u Nabavci“ sa rokom i direktnom vezom `/simulations/:id/market?state=:stateId&tab=negotiations&negotiation=:id`.
+    Stranica Nabavke otvara traženi pregovor iz parametra `negotiation` i uklanja ga pri zatvaranju. Dok takva ponuda čeka
+    odgovor, Središte ne prikazuje „Ništa ne čeka“.
+
