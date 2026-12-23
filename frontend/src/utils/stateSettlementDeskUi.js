@@ -2,16 +2,17 @@ import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
 import { STATE_INCOME } from '../../../shared/economy/stateIncomePolicy.js';
 import { formatEur } from './cityEconomyUi.js';
 import { resolveCurrentMonthName } from './simulationDate.js';
-import { resolveSettlement } from './stateEconomyViewUi.js';
+import { resolveSettlement, resolveViewTarget } from './stateEconomyViewUi.js';
 
 const EXPENSE_DESTINATIONS = {
   [STATE_EXPENSE.STATE_CREDIT_REPAYMENT]: 'debts',
   [STATE_EXPENSE.IMF_LOAN_REPAYMENT]: 'debts',
   [STATE_EXPENSE.WAR_REPARATIONS]: 'debts',
-  [STATE_EXPENSE.ARMY_UPKEEP]: 'obligations',
-  [STATE_EXPENSE.SOLDIER_SALARY]: 'obligations',
-  [STATE_EXPENSE.UN_TAX]: 'obligations',
-  [STATE_EXPENSE.UN_FINE]: 'obligations',
+  [STATE_EXPENSE.ARMY_UPKEEP]: 'upkeep',
+  [STATE_EXPENSE.SOLDIER_SALARY]: 'upkeep',
+  [STATE_EXPENSE.UN_TAX]: 'un',
+  [STATE_EXPENSE.UN_FINE]: 'un',
+  [STATE_EXPENSE.WEAPON_PROCUREMENT]: 'contracts',
   [STATE_EXPENSE.CONFEDERATION_CONTRIBUTION]: 'budgets'
 };
 const INCOME_DESTINATIONS = {
@@ -67,8 +68,8 @@ function resolveSettlementEntry(entries, selected, after) {
 
 function resolveEntryDestination(entry, views) {
   const destinations = entry.kind === 'income' ? INCOME_DESTINATIONS : EXPENSE_DESTINATIONS;
-  const target = views.find(({ key }) => key === destinations[entry.key]);
-  return target ? { key: target.key, label: target.label } : {
+  const target = resolveViewTarget(destinations[entry.key], views);
+  return target ?? {
     key: 'ledger',
     kind: entry.kind,
     label: entry.kind === 'income' ? 'Knjiga prihoda' : 'Knjiga rashoda'

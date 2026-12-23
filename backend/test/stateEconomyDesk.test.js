@@ -67,7 +67,7 @@ test('nedostupna procjena i potvrda imaju odvojene oznake, a stari URL i prava Ä
   t.after(oldLink.unmount);
   assert.match(oldLink.container.querySelector('[role="tab"][aria-selected="true"]').textContent, /Knjiga/);
   assert.ok(oldLink.container.querySelector('section[aria-label="Knjiga prihoda"]'));
-  assert.deepEqual(resolveEconomyViews(true, { desk: true, memberReadOnly: true }).map(({ key }) => key), ['flow', 'budgets', 'ledger']);
+  assert.deepEqual(resolveEconomyViews(true, { desk: true, memberReadOnly: true }).map(({ key }) => key), ['flow', 'ledger']);
 });
 
 test('finansije ostaju u istom opsegu pri kasnom odgovoru i osvjeÅ¾enju', async (t) => {
