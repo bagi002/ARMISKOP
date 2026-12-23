@@ -75,5 +75,5 @@ test('greÅ¡ka izvan partije: posebna rezerva sa glavnim menijem i ponovnim pokuÅ
 
 test('granice su postavljene oko cijele aplikacije i oko ekrana partije', () => {
   assert.match(readFileSync(src('main.jsx'), 'utf8'), /<AppCrashBoundary>\s*<BrowserRouter/);
-  assert.match(readFileSync(src('layout/AppLayout.jsx'), 'utf8'), /<GameContentBoundary simulationId={simulationId}>\s*<Outlet \/>/);
+  assert.match(readFileSync(src('layout/AppLayout.jsx'), 'utf8'), /<GameContentBoundary simulationId={simulationId}>\s*<Suspense fallback={<RouteLoadingFallback \/>}>\s*<ScreenGate><Outlet \/><\/ScreenGate>\s*<\/Suspense>\s*<\/GameContentBoundary>/);
 });

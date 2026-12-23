@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { issueUnitOrder } from '../api/simulationMovementApi';
-import { thinAreaPoints } from '../../../shared/military/formationArea.js';
-import { NEUTRAL_COLOR, describeSavedArea, planFormationArea } from '../utils/armyAreaUi';
+import { isCellArea, thinAreaPoints } from '../../../shared/military/formationArea.js';
+import { NEUTRAL_COLOR, buildAreaOutline, describeSavedArea, planFormationArea } from '../utils/armyAreaUi';
+import { planAreaReturn } from '../utils/armyBorderPlanUi';
 import { runForGroups } from '../utils/mapOrderUi';
 import useEscapeLayer from './useEscapeLayer';
 
@@ -12,7 +13,7 @@ const DRAW_HINT = 'Prevuci mišem oko prostora koji formacija treba da drži. Sh
 // Prostor izabrane formacije (REQ-SW-1377): crtanje linije na karti, pa prijedlog rasporeda i jedna potvrda.
 // Rad važi samo za formaciju za koju je započet; promjena izbora ga napušta.
 function useFormationArea({ formations, simulationId, onBatch }) {
-  const { branchRows, layout, mapState: { record }, mapUnits, positions, stateIds, summary } = formations;
+  const { branchRows, layout, mapState: { record }, mapUnits, positions, stateIds, summary, isPeace, canMove } = formations;
   const [work, setWork] = useState(null);
   const [message, setMessage] = useState('');
   const line = useRef([]);
@@ -22,8 +23,9 @@ function useFormationArea({ formations, simulationId, onBatch }) {
   const isDrawing = active?.phase === 'draw';
   const saved = isAvailable ? row.group.mapArea ?? null : null;
 
-  const plan = useMemo(() => (active?.phase === 'plan' ? planFormationArea({
-    record, rows: branchRows, layout, mapUnits, positions, stateIds, formationId: active.id, points: active.points, usesSaved: active.usesSaved
+  // Prostor nastao pomjeranjem granice se ne dijeli iznova: vraćaju se samo jedinice koje su van njega (REQ-SW-1434).
+  const plan = useMemo(() => (active?.phase === 'plan' ? (active.usesSaved && isCellArea(active.points) ? planAreaReturn : planFormationArea)({
+    record, rows: branchRows, layout, mapUnits, positions, stateIds, formationId: active.id, points: active.points, usesSaved: active.usesSaved, isPeace, canMove
   }) : null), [active, record, branchRows, layout, mapUnits.nodes, positions, stateIds]); // eslint-disable-line react-hooks/exhaustive-deps
   const status = useMemo(() => (saved ? describeSavedArea({
     units: summary.units, nodeById: new Map(mapUnits.nodes.map((node) => [node.id, node])), points: saved, positions
@@ -65,11 +67,12 @@ function useFormationArea({ formations, simulationId, onBatch }) {
   };
 
   const color = layout.find((entry) => entry.id === row?.id)?.color ?? NEUTRAL_COLOR;
-  const points = active?.points ?? saved;
+  const area = active?.points ?? saved;
+  const outline = useMemo(() => (area && (isCellArea(area) || area.length > 1) ? { ...buildAreaOutline({ area, map: record.map, color }), isOpen: isDrawing } : null), [area, record.map, color, isDrawing]);
   return {
     row, isAvailable, isDrawing, saved, status, plan, message, tool, cancel, draw, apply,
     hint: isDrawing ? DRAW_HINT : null,
-    outline: points?.length > 1 ? { points, color, isOpen: isDrawing } : null,
+    outline,
     redeploy: () => setWork({ id: row.id, phase: 'plan', points: saved, usesSaved: true }),
     remove: () => onBatch({ action: 'area', groupIds: [row.id], area: null })
   };

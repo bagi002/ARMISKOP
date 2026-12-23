@@ -150,7 +150,7 @@ h1.ui-title { font-size: clamp(1.6rem, 3vw, 2.3rem); }
 .ui-fill-bar, .ui-segment-bar { display: block; width: 100%; min-width: 2rem; }
 .ui-fill-bar svg, .ui-segment-bar svg { display: block; width: 100%; height: 6px; }
 .ui-fill-track { fill: var(--ui-surface-raised); }
-.ui-fill-value { fill: var(--ui-green); }
+.ui-fill-value { fill: var(--ui-green); transition: width var(--ui-dur) var(--ui-ease), fill var(--ui-dur) var(--ui-ease); }
 .ui-fill-bar.warn .ui-fill-value { fill: var(--ui-status-warn); }
 .ui-fill-bar.bad .ui-fill-value { fill: var(--ui-status-bad); }
 .ui-segment-value { fill: var(--ui-green); }

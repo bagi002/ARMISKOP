@@ -2,8 +2,6 @@ import useUiModule from '../../hooks/useUiModule';
 import WorldDirectoryScope from '../world/WorldDirectoryScope';
 import { useMemo } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { fetchDiplomacy, fetchStateRelations } from '../../api/simulationDiplomacyApi';
-import { fetchSimulationById } from '../../api/simulationsApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import {
   buildDiplomaticRelation,
@@ -17,6 +15,7 @@ import { dossierReturnLabel, ministryReturnPath } from '../../utils/diplomacyNav
 import { resolveStateColor, resolveStateInitials } from '../../utils/stateOverviewUi';
 import { orderActiveFirst, readActiveState, resolveActiveState } from '../../utils/activeStateUi';
 import useRetryableRecord from '../../hooks/useRetryableRecord';
+import { screenRecords } from '../../utils/screenRecords';
 import EmbassyCard from '../embassy/EmbassyCard';
 import LoadFailureState from '../LoadFailureState';
 import NationalityCard from '../NationalityCard';
@@ -36,11 +35,7 @@ function DiplomaticStateRecord({ simulationId, stateId, desk }) {
   const directory = resolveWorldDirectoryReturn(searchParams, simulationId);
   const statesPath = directory?.to ?? `/simulations/${simulationId}/states`;
   const multiplayer = useMultiplayer();
-  const { record, error, isLoading, reload } = useRetryableRecord(() => Promise.all([
-    fetchSimulationById(simulationId),
-    fetchDiplomacy(simulationId, { publicOnly: true }),
-    fetchStateRelations(simulationId, stateId)
-  ]), `${simulationId}/${stateId}`);
+  const { record, error, isLoading, reload } = useRetryableRecord(screenRecords.foreignState(simulationId, stateId));
   const [simulation, diplomacy, stateDiplomacy] = record ?? [];
 
   const target = useMemo(

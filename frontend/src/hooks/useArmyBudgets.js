@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchArmyBudgets, saveArmyBudgetShares, transferArmyBudget } from '../api/simulationStateFinanceApi';
+import { saveArmyBudgetShares, transferArmyBudget } from '../api/simulationStateFinanceApi';
+import { screenRecords } from '../utils/screenRecords';
+import useScreenRecord from './useScreenRecord';
 
 // Budzeti vojski drzave (REQ-SW-387, REQ-SW-388); posle izmjene javlja roditelju da osvjezi kase.
 function useArmyBudgets(simulationId, stateId, onChanged) {
-  const [view, setView] = useState(null);
+  const { record: view, setRecord: setView, loadRecord } = useScreenRecord(screenRecords.armyBudgets(simulationId, stateId));
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
   const reload = useCallback(async () => {
     setLoading(true);
     try {
-      setView(await fetchArmyBudgets(simulationId, stateId));
+      setView(await loadRecord());
       setError('');
     } catch (loadError) {
       setError(loadError.message);
     } finally {
       setLoading(false);
     }
-  }, [simulationId, stateId]);
+  }, [loadRecord, setView]);
 
   useEffect(() => { reload(); }, [reload]);
 

@@ -1,3 +1,4 @@
+import { shareInFlightGet } from './sharedGetRequest';
 import { requestWarApi } from './simulationWarsApiClient';
 
 async function fetchStateGovernment(simulationId, stateId) {
@@ -94,17 +95,12 @@ async function answerPendingDecision(simulationId, stateId, decisionId, answer, 
   });
 }
 
-// Istovremeni pozivi (ladica depesa, Središte, ponovno montiranje) dijele jedan zahtjev u letu (#608).
-const openDecisionRequests = new Map();
-
+// Istovremeni pozivi (ladica depesa, Središte, ponovno montiranje) dijele jedan zahtjev u letu po sjedištu (#608, #924).
 function fetchOpenPendingDecisions(simulationId) {
-  const key = String(simulationId);
-  if (openDecisionRequests.has(key)) return openDecisionRequests.get(key);
-  const request = requestWarApi(`/simulations/${simulationId}/pending-decisions/open`, {
+  const path = `/simulations/${simulationId}/pending-decisions/open`;
+  return shareInFlightGet(path, () => requestWarApi(path, {
     fallbackMessage: 'Odluke na čekanju nisu dostupne.'
-  }).finally(() => openDecisionRequests.delete(key));
-  openDecisionRequests.set(key, request);
-  return request;
+  }), { simulationId });
 }
 
 async function deferPendingDecision(simulationId, stateId, decisionId) {
@@ -115,8 +111,23 @@ async function deferPendingDecision(simulationId, stateId, decisionId) {
   });
 }
 
+function fetchRightsDemands(simulationId, stateId, { signal } = {}) {
+  return requestWarApi(`${governmentPath(simulationId, stateId)}/rights-demands`, {
+    signal, fallbackMessage: 'Odnosi i prihodi republika trenutno nisu dostupni.'
+  });
+}
+
+// Jedno slanje za sve republike (REQ-SW-1410): answers je [{ decisionId, answer, contributionPercent }], a svaka ima svoj ishod.
+function answerRightsDemands(simulationId, stateId, answers) {
+  return requestWarApi(`${governmentPath(simulationId, stateId)}/rights-demands/answers`, {
+    method: 'POST', body: { answers }, fallbackMessage: 'Odgovori republikama nisu poslati.'
+  });
+}
+
 export {
   answerPendingDecision,
+  answerRightsDemands,
+  fetchRightsDemands,
   deferPendingDecision,
   fetchOpenPendingDecisions,
   fetchStatePendingDecisions,

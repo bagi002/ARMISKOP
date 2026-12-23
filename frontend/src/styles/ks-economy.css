@@ -29,52 +29,19 @@
 }
 .ks-economy-money, .ks-economy-side { padding: 12px 14px 16px; }
 .ks-economy-work h4, .ks-economy-confirmed h4 { margin: 0; font: 700 27px/1.1 var(--ks-naslovi); }
-.ks-economy-ribbon {
-  display: flex;
-  height: 13px;
-  overflow: hidden;
-  border: 1px solid var(--ks-crna);
-  border-radius: var(--ks-oblina);
-  background: var(--ks-udubljeno);
-}
-.ks-economy-allocation [data-pot='military'] { --ks-kasa: var(--ks-kasa-vojska); }
-.ks-economy-allocation [data-pot='education'] { --ks-kasa: var(--ks-kasa-obrazovanje); }
-.ks-economy-allocation [data-pot='industry'] { --ks-kasa: var(--ks-kasa-industrija); }
-.ks-economy-allocation [data-pot='infrastructure'] { --ks-kasa: var(--ks-kasa-infrastruktura); }
-.ks-economy-allocation [data-pot='foreign'] { --ks-kasa: var(--ks-kasa-spoljne); }
-.ks-economy-ribbon i { background: linear-gradient(var(--ks-sjaj-zetona), transparent 55%), var(--ks-kasa, var(--ks-ivica)); }
-.ks-economy-ribbon i + i { box-shadow: inset 1px 0 var(--ks-crna); }
-.ks-economy-entries { margin: 0; padding: 0; list-style: none; }
-.ks-economy-flows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.ks-economy-flows h4 { margin-bottom: 7px; }
-.ks-economy-entries, .ks-economy-detail, .ks-economy-empty, .ks-economy-confirmed {
+.ks-money-desk [data-pot='military'] { --ks-kasa: var(--ks-kasa-vojska); }
+.ks-money-desk [data-pot='education'] { --ks-kasa: var(--ks-kasa-obrazovanje); }
+.ks-money-desk [data-pot='industry'] { --ks-kasa: var(--ks-kasa-industrija); }
+.ks-money-desk [data-pot='infrastructure'] { --ks-kasa: var(--ks-kasa-infrastruktura); }
+.ks-money-desk [data-pot='foreign'] { --ks-kasa: var(--ks-kasa-spoljne); }
+.ks-economy-detail, .ks-economy-confirmed {
   border: 1px solid var(--ks-linija);
   border-radius: var(--ks-oblina);
   background: var(--ks-udubljeno);
   box-shadow: var(--ks-dubina-udubljeno);
 }
-.ks-economy-entries li + li { border-top: 1px solid var(--ks-linija); }
-.ks-economy-entries button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 39px;
-  padding: 5px 10px;
-  border: 0;
-  border-left: 3px solid transparent;
-  color: var(--ks-tekst);
-  background: transparent;
-  font: inherit;
-  text-align: left;
-}
-.ks-economy-entries button strong { white-space: nowrap; }
-.ks-economy-entries button:hover { background: var(--ks-plocha); }
-.ks-economy-entries button[aria-pressed='true'] { border-left-color: var(--ks-akcija); background: var(--ks-uzdignuto); }
-.ks-economy-entries button:focus-visible { outline-offset: -3px; }
 .ks-economy-side h4 { margin-bottom: 7px; }
-.ks-economy-detail, .ks-economy-confirmed, .ks-economy-empty { padding: 10px 12px; }
+.ks-economy-detail, .ks-economy-confirmed { padding: 10px 12px; }
 .ks-economy-detail h5 { margin: 3px 0; font: 700 27px/1.1 var(--ks-naslovi); }
 .ks-economy-detail p, .ks-economy-confirmed p { margin: 0; }
 .ks-economy-detail > .ui-button, .ks-economy-confirmed > .ui-button { margin-top: 10px; }
@@ -82,14 +49,6 @@
 .ks-economy-confirmed dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
 .ks-economy-confirmed dd { font-size: 26px; }
 
-/* Novac (REQ-SW-1387): obračun i raspodjela po kasama u istoj tabeli. */
-.ks-money-desk .ks-economy-money { flex: 1; min-height: 0; }
-.ks-money-table small { margin-left: 8px; font-size: 14px; }
-.ks-money-table .is-allocation { border-left: 1px solid var(--ks-ivica); }
-.ks-money-table .ks-finance-row-button { padding-left: 9px; border-left: 4px solid var(--ks-kasa, var(--ks-ivica)); }
-.ks-money-desk .ks-economy-ribbon { margin-bottom: 8px; }
-.ks-money-desk .ks-budget-footer { padding: 0 0 12px; border-top: 0; }
-.ks-money-desk .ks-economy-flows { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--ks-linija); }
 .ks-economy-side > * + * { margin-top: 14px; }
 
 /* Obaveze (REQ-SW-1387): zbir dugova, spisak po roku i dosije stavke. */
@@ -106,7 +65,32 @@
 .ks-duty-summary > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 14px; border: 1px solid var(--ks-linija); background: var(--ks-udubljeno); }
 .ks-duty-summary dt { color: var(--ks-tih); }
 .ks-duty-summary dd { margin: 0; font: 700 24px/1.1 var(--ks-naslovi); white-space: nowrap; }
-.ks-duty-facts { display: grid; margin: 0; }
-.ks-duty-facts > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--ks-linija); }
-.ks-duty-facts dt { color: var(--ks-tih); }
-.ks-duty-facts dd { margin: 0; font-weight: 700; }
+
+/* Obaveza kao službeni dokument (REQ-SW-1428): papir Hronike na ploči, isti u obje palete. Radnje su ispod papira. */
+.ks-duty-document { grid-template-rows: minmax(0, 1fr) auto; }
+.ks-duty-sheet { min-height: 0; padding: 14px 16px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--ks-ivica) transparent; }
+.ks-duty-sheet:focus-visible { outline-offset: -3px; }
+.ks-duty-sheet > .paper { display: grid; align-content: start; gap: 14px; min-height: 100%; padding: 30px 42px 34px; box-sizing: border-box; box-shadow: 0 3px 12px var(--ks-sjena); font-size: 19px; line-height: 1.4; overflow-wrap: break-word; }
+.ks-duty-sheet header { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 12px; border-bottom: 3px double var(--paper-rule); font: 16px/1.4 var(--ui-font-body); }
+.ks-duty-sheet header p { display: grid; }
+.ks-duty-sheet header p + p { text-align: right; white-space: nowrap; }
+.ks-duty-sheet header b { font: 700 24px/1.15 var(--paper-font); }
+.ks-duty-sheet h2 { font-size: 31px; font-weight: 700; line-height: 1.12; letter-spacing: -0.015em; }
+.ks-duty-sheet h2 small { display: block; margin-bottom: 3px; color: var(--paper-muted); font: 600 15px/1.2 var(--ui-font-body); letter-spacing: 0; }
+.ks-duty-sheet dl { margin: 0; border-top: 1px solid var(--paper-rule); }
+.ks-duty-sheet dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--paper-soft-rule); font: 17px/1.3 var(--ui-font-body); }
+.ks-duty-sheet dt { color: var(--paper-muted); }
+.ks-duty-sheet dd { margin: 0; font-weight: 700; text-align: right; }
+.ks-duty-sheet table { width: 100%; border-collapse: collapse; font: 17px/1.3 var(--ui-font-body); font-variant-numeric: tabular-nums; }
+.ks-duty-sheet caption { padding-bottom: 4px; color: var(--paper-ink); font: 700 19px/1.2 var(--paper-font); text-align: left; }
+.ks-duty-sheet thead { border-block: 1px solid var(--paper-rule); background: none; }
+.ks-duty-sheet thead tr > th { color: var(--paper-muted); font-size: 15px; font-weight: 600; }
+.ks-duty-sheet tbody tr { border-bottom: 1px solid var(--paper-soft-rule); }
+.ks-duty-sheet :is(th, td) { padding: 5px 0 5px 14px; border: 0; background: none; color: var(--paper-ink); letter-spacing: 0; text-align: right; text-transform: none; }
+.ks-duty-sheet :is(th, td):first-child { padding-left: 0; font-weight: 600; text-align: left; }
+.ks-duty-sheet .ks-duty-total { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 2px solid var(--paper-rule); border-bottom: 3px double var(--paper-rule); }
+.ks-duty-total b { font-size: 30px; line-height: 1.1; white-space: nowrap; }
+.ks-duty-sheet footer { display: grid; justify-self: end; min-width: 240px; margin-top: 16px; text-align: center; font: 16px/1.35 var(--ui-font-body); }
+.ks-duty-sheet footer b { padding-bottom: 3px; border-bottom: 1px solid var(--paper-rule); font: italic 600 25px/1.25 var(--paper-font); }
+.ks-duty-sheet footer.is-acting b { font-style: normal; font-size: 20px; }
+.ks-duty-upkeep .state-upkeep-table small { font-size: 14px; }

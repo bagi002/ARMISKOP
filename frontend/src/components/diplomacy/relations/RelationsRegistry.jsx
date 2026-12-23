@@ -25,7 +25,7 @@ const columnsFor = (filter, statusOptions) => [
   },
   {
     key: 'value', label: 'Odnos', sortable: true, title: 'Najbolji ili najgori odnos prvo',
-    render: (row) => <span className="rel-desk-value"><RelationMeter value={row.value} /><b>{signedRelation(row.value)}</b></span>
+    render: (row) => <span className="rel-desk-value"><RelationMeter motionKey={row.name} value={row.value} /><b>{signedRelation(row.value)}</b></span>
   },
   {
     key: 'change', label: 'Po potezu', numeric: true, sortable: true, title: 'Najveća promjena prvo',

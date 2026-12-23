@@ -1,5 +1,6 @@
 import { findMandateOption } from '../../../../shared/government/index.js';
 import { isInformationDecision } from '../../../../shared/government/informationDecisions.js';
+import { jointDecisionKey } from '../../../../shared/government/jointDecisions.js';
 import { describeNegotiationActions } from '../../../../shared/peace/negotiationPolicy.js';
 import { TASK_URGENCY, formatMoney, resolveDeadlineUrgency } from '../../../../shared/turnTasks/turnTaskPolicy.js';
 import { all } from '../../config/database.js';
@@ -26,13 +27,20 @@ async function negotiationTasks({ simulationId, stateIds, turnNumber }) {
   });
 }
 
+// Zahtjevi republika se rjesavaju jednim slanjem (REQ-SW-1410), pa su jedna stavka i u broju.
+function groupOf(decision) {
+  const jointKey = jointDecisionKey(decision);
+  if (jointKey) return { groupKey: `decision:${jointKey}`, groupTitle: 'Zahtjevi republika', isJoint: true, memberName: decision.payload?.memberName ?? null };
+  return { groupKey: `decision:${decision.stateId}:${decision.kind}`, groupTitle: findMandateOption(decision.optionKey)?.label ?? 'Odluke iste vrste' };
+}
+
 async function decisionTasks({ decisions, turnNumber }) {
   return decisions.map((decision) => ({
     key: `decision:${decision.id}`, source: 'decision', info: isInformationDecision(decision.kind),
     urgency: isInformationDecision(decision.kind) ? TASK_URGENCY.WAITING : resolveDeadlineUrgency(decision.expiresTurn, turnNumber),
     title: decision.summary || decision.kind, detail: '', deadlineTurn: decision.expiresTurn, stateId: decision.stateId,
     target: { type: 'decision', id: decision.id },
-    groupKey: `decision:${decision.stateId}:${decision.kind}`, groupTitle: findMandateOption(decision.optionKey)?.label ?? 'Odluke iste vrste'
+    ...groupOf(decision)
   }));
 }
 

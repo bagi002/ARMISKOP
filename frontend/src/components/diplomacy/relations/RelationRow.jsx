@@ -38,7 +38,7 @@ function RelationRow({ row, selected, onSelect }) {
         </span>
         <span className="rel-row-score">
           <span className="rel-value">{formatRelation(row.value)}</span>
-          <RelationMeter value={row.value} />
+          <RelationMeter motionKey={row.name} value={row.value} />
           <RelationTrend change={row.change} />
         </span>
       </button>

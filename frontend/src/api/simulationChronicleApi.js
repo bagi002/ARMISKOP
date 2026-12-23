@@ -1,9 +1,11 @@
+import { shareInFlightGet } from './sharedGetRequest';
 import { requestWarApi } from './simulationWarsApiClient';
 
 async function fetchLatestChronicle(simulationId) {
-  return requestWarApi(`/simulations/${simulationId}/chronicle/editions/latest`, {
+  const path = `/simulations/${simulationId}/chronicle/editions/latest`;
+  return shareInFlightGet(path, () => requestWarApi(path, {
     fallbackMessage: 'Hronika trenutno nije dostupna.'
-  });
+  }), { simulationId });
 }
 
 async function fetchChronicleEdition(simulationId, turnNumber) {
@@ -23,4 +25,10 @@ async function fetchChronicleArchive(simulationId, filters = {}) {
   });
 }
 
-export { fetchChronicleArchive, fetchChronicleEdition, fetchLatestChronicle };
+async function fetchStateMilestones(simulationId, stateId) {
+  return requestWarApi(`/simulations/${simulationId}/chronicle/states/${stateId}/milestones`, {
+    fallbackMessage: 'Događaji države nisu dostupni.'
+  });
+}
+
+export { fetchChronicleArchive, fetchChronicleEdition, fetchLatestChronicle, fetchStateMilestones };

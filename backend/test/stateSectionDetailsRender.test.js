@@ -114,7 +114,7 @@ test('Odnosi: traka pokriva -100 do 100, samo aktivni sporazumi, akcije samo vla
       { id: 2, kind: 'trade', status: 'ended', stateAId: 1, stateBId: 2 }], canAct: true, onAction() {} };
   const html = render('diplomacy/StateRelationsDirectory', props);
   assert.match(html, /aria-valuemin="-100" aria-valuemax="100" aria-valuenow="-75"/);
-  assert.match(html, /37.5%/);
+  assert.match(html, /scaleX\(-0.75\)/, 'traka od sredine ulijevo');
   assert.match(html, /Savez/);
   assert.doesNotMatch(html, /Trgovinski/);
   assert.match(html, /Ponudi sporazum/);

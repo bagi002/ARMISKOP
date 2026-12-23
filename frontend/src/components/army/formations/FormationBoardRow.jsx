@@ -10,7 +10,7 @@ import { FillBar } from '../../ui';
 
 function FillCell({ row }) {
   if (row.fill === null) return '—';
-  return <span className="ks-formation-fill"><FillBar ratio={row.fill} tone={resolveFillTone(row.fill)} label="Popuna" /><span>{formatFillWithShortage(row.fill, row.missing)}</span></span>;
+  return <span className="ks-formation-fill"><FillBar motionKey={`formacija:${row.id}`} ratio={row.fill} tone={resolveFillTone(row.fill)} label="Popuna" /><span>{formatFillWithShortage(row.fill, row.missing)}</span></span>;
 }
 
 function DistanceCell({ row }) {
@@ -31,7 +31,9 @@ const CELLS = Object.freeze({
   fill: (row) => <FillCell row={row} />,
   missing: (row) => (row.missing > 0 ? <span className="is-short">{formatRoundedNumber(row.missing)}</span> : '0'),
   city: (row) => (row.kind === 'branch' ? '—' : row.city || '—'),
-  distance: (row) => <DistanceCell row={row} />
+  distance: (row) => <DistanceCell row={row} />,
+  weapons: (row) => formatRoundedNumber(row.weapons),
+  points: (row) => formatRoundedNumber(row.points)
 });
 
 // Jedan red spiska (REQ-SW-1361): kvadratić dodaje u izbor, naziv bira, strelica skuplja formaciju.
@@ -56,6 +58,7 @@ function FormationBoardRow({
           ) : <span className="ks-formation-toggle" aria-hidden="true" />}
           <UnitSymbol spec={symbol} size="sm" title={describeSymbol(symbol)} />
           <button type="button" className="ks-formation-pick" title={`${name} · dvoklik otvara naoružanje`}>{name}</button>
+          {row.parentName ? <span className="ui-muted">{row.parentName}</span> : null}
           {row.kind === 'unit' ? null : <span className="ui-muted">{formatRoundedNumber(row.unitCount)} jed.</span>}
           {group.engagedBattleId != null ? <span className="ks-formation-tag is-battle">u bici</span> : null}
           {isOnTheWay(node) ? <span className="ks-formation-tag" title={describeUnitOrder(node)}>na putu</span> : null}

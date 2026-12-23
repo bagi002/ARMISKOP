@@ -8,6 +8,7 @@ class FakeNode extends EventTarget {
     Object.assign(this, { nodeType, nodeName, tagName: nodeName, childNodes: [], parentNode: null });
   }
   get ownerDocument() { return fakeDocument; }
+  get children() { return this.childNodes.filter((child) => child.nodeType === 1); }
   get firstChild() { return this.childNodes[0] ?? null; }
   get lastChild() { return this.childNodes.at(-1) ?? null; }
   get nextSibling() { return this.parentNode?.childNodes[this.parentNode.childNodes.indexOf(this) + 1] ?? null; }

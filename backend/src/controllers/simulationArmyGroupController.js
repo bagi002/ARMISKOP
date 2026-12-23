@@ -128,7 +128,7 @@ async function setArmyGroupFormation(request, response) {
 
 async function refillArmyGroup(request, response) {
   try {
-    const army = await refillSimulationArmyGroupRecord(request.params.simulationId, request.params.armyId, request.params.groupId);
+    const army = await refillSimulationArmyGroupRecord(request.params.simulationId, request.params.armyId, request.params.groupId, request.body);
     response.status(200).json({ data: army });
   } catch (error) {
     response.status(resolveStatusCode(error.message)).json({ message: error.message });
@@ -137,7 +137,7 @@ async function refillArmyGroup(request, response) {
 
 async function upgradeArmyGroup(request, response) {
   try {
-    const army = await upgradeSimulationArmyGroupRecord(request.params.simulationId, request.params.armyId, request.params.groupId);
+    const army = await upgradeSimulationArmyGroupRecord(request.params.simulationId, request.params.armyId, request.params.groupId, request.body);
     response.status(200).json({ data: army });
   } catch (error) {
     response.status(resolveStatusCode(error.message)).json({ message: error.message });

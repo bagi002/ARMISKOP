@@ -5,7 +5,8 @@ import { useMultiplayer } from '../context/MultiplayerContext';
 import useUiModule from '../hooks/useUiModule';
 import { usePublishDeskShell } from '../hooks/useShellStyle';
 import { ErrorState, LoadingState, GameButton } from '../components/ui';
-import { fetchSimulationById } from '../api/simulationsApi';
+import useScreenRecord from '../hooks/useScreenRecord';
+import { screenRecords } from '../utils/screenRecords';
 import SimulationMarketView from '../components/SimulationMarketView';
 import useMarketBuyer from '../hooks/useMarketBuyer';
 import useProcurementMarket from '../hooks/useProcurementMarket';
@@ -20,7 +21,7 @@ function MarketWorkspace({ simulationId, desk }) {
   const { isLoading: seatLoading, loadError, reloadOwnership, usesSeats, ownsState } = useMultiplayer();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get('tab') ?? 'offers';
-  const [simulation, setSimulation] = useState(null);
+  const { record: simulation, setRecord: setSimulation, loadRecord } = useScreenRecord(screenRecords.simulation(simulationId));
   const [simulationError, setSimulationError] = useState('');
   const [modal, setModal] = useState(CLOSED_MODAL);
   const selectBuyer = useCallback((value) => setSearchParams((previous) => {
@@ -46,11 +47,11 @@ function MarketWorkspace({ simulationId, desk }) {
   const loadSimulation = useCallback(() => {
     let isActive = true;
     setSimulationError('');
-    fetchSimulationById(simulationId)
+    loadRecord()
       .then((response) => { if (isActive) setSimulation(response); })
       .catch((loadError) => { if (isActive) setSimulationError(loadError.message); });
     return () => { isActive = false; };
-  }, [simulationId]);
+  }, [loadRecord, setSimulation]);
 
   useEffect(() => loadSimulation(), [loadSimulation]);
   // Zahtjev i pregovor pripadaju kupcu za kojeg su otvoreni (REQ-SW-1203).
@@ -71,7 +72,7 @@ function MarketWorkspace({ simulationId, desk }) {
 
   const handleChanged = async () => {
     await market.reload();
-    fetchSimulationById(simulationId).then(setSimulation).catch(() => {});
+    loadRecord().then(setSimulation).catch(() => {});
   };
 
   const retry = () => {

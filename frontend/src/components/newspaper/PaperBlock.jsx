@@ -22,8 +22,9 @@ function Imprint({ edition }) {
       <h3>Impresum</h3>
       <p>Hronika svijeta, broj {edition.turnNumber}. Vijesti, karte i grafikoni nastaju iz podataka partije.</p>
       <p>
-        Fotografije su arhivske i ne prikazuju događaje iz igre. Autor je potpisan uz sliku; objavljene su pod licencom {PHOTO_LICENSE.name},
-        pretvorene u crno-bijele i isječene. <a href={SOURCES_PATH} target="_blank" rel="noreferrer">Spisak izvora</a>
+        Fotografije su arhivske (slobodne licence, uključujući {PHOTO_LICENSE.name} i javno vlasništvo), a ilustracije su napravljene pomoću Gemini;
+        nijedna ne prikazuje stvarni događaj iz igre. Autor ili oznaka „Ilustracija“ stoje uz sliku.{' '}
+        <a href={SOURCES_PATH} target="_blank" rel="noreferrer">Spisak izvora</a>
       </p>
     </footer>
   );

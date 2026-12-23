@@ -23,29 +23,30 @@
 .ks-hq .hq-map-key { display: inline-flex; align-items: center; gap: 6px; }
 .ks-hq .hq-map-key i { width: 7px; height: 7px; margin-inline: 2px; rotate: 45deg; background: var(--ks-akcija-jaca); }
 
-.ks-hq .hq-feed.ui-panel { padding: 10px 14px 12px; }
-.ks-hq .hq-feed .hq-panel-head { gap: 6px 12px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--ks-ivica); }
-.ks-hq .hq-feed > .ui-view { min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--ks-ivica) transparent; }
-.ks-hq .hq-edition {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 18px;
-  align-items: start;
-  min-width: 0;
-}
-.ks-hq .hq-edition-lead { min-width: 0; border-left: 2px solid var(--ks-ivica); padding-inline-start: 12px; }
-.ks-hq .hq-edition-lead h3 { margin: 2px 0 3px; font: 700 31px/1.05 var(--ks-naslovi); color: var(--ks-tekst); overflow-wrap: anywhere; }
-.ks-hq .hq-edition-lead p, .ks-hq .hq-edition-other li > span:last-child {
-  display: -webkit-box;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.ks-hq .hq-edition-lead p { margin: 0; line-height: 1.27; color: var(--ks-tih); font-size: 16px; }
-.ks-hq .hq-edition .hq-feed-tag { color: var(--ks-tih); font: 600 14px/1.14 var(--ui-font-body); }
-.ks-hq .hq-edition-other { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
-.ks-hq .hq-edition-other li { display: grid; grid-template-columns: minmax(62px, 22%) minmax(0, 1fr); align-items: baseline; gap: 7px; border-bottom: 1px solid var(--ks-linija); padding: 4px 0; font-size: 16px; line-height: 1.2; }
-.ks-hq .hq-edition-other li:first-child { padding-top: 0; }
-.ks-hq .hq-edition-other li:last-child { border-bottom: 0; }
-.ks-hq .hq-edition:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+/* „Šta se promijenilo kod mene“ (REQ-SW-1423): bez događaja je traka jedan red, a karta dobija taj prostor. */
+.ks-hq:has(> .hq-changes.is-compact) { grid-template-rows: minmax(0, 1fr) auto; }
+.ks-hq .hq-changes .hq-panel-head { gap: 6px 12px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--ks-ivica); }
+.ks-hq .hq-changes > .ui-view { min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--ks-ivica) transparent; }
+.ks-hq .hq-change-body-grid { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: 18px; min-width: 0; }
+.ks-hq .hq-change-metrics { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0 12px; }
+.ks-hq .hq-change-metrics :is(a, .hq-change-metric) { display: grid; align-content: start; gap: 1px; padding: 2px 8px 2px 10px; border-left: 2px solid var(--ks-ivica); color: var(--ks-tekst); text-decoration: none; }
+.ks-hq .hq-change-metrics span { color: var(--ks-tih); font-size: 15px; }
+.ks-hq .hq-change-metrics strong { font: 700 25px/1.1 var(--ks-naslovi); white-space: nowrap; }
+.ks-hq .hq-change-metrics em { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.ks-hq .hq-change-events { gap: 0; }
+.ks-hq .hq-change-events :is(a, .hq-change-event) { grid-template-columns: 74px minmax(0, 1fr); gap: 0 8px; padding: 2px 6px; color: var(--ks-tekst); text-decoration: none; font-size: 16px; line-height: 1.25; }
+.ks-hq .hq-change-events li + li { border-top: 1px solid var(--ks-linija); }
+.ks-hq .hq-change-events :is(strong, .hq-change-body) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-hq .hq-change-events .hq-feed-tag { color: var(--ks-tih); font: 600 14px/1.4 var(--ui-font-body); }
+.ks-hq .hq-change-body { grid-column: 2; color: var(--ks-tih); font-size: 15px; }
+.ks-hq .hq-changes a:hover { background: var(--ks-uzdignuto); }
+.ks-hq .hq-changes :is(a, button):focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: -2px; }
+.ks-hq .hq-changes.is-compact { display: flex; align-items: center; gap: 4px 16px; }
+.ks-hq .hq-changes.is-compact .hq-panel-head { display: contents; }
+.ks-hq .hq-changes.is-compact .hq-panel-head .ui-title { font-size: 22px; max-width: 8em; }
+.ks-hq .hq-changes.is-compact .hq-panel-note { max-width: 6em; color: var(--ks-tih); font-size: 15px; }
+.ks-hq .hq-changes.is-compact > .ui-view { flex: 1; min-width: 0; }
+.ks-hq .hq-changes.is-compact .hq-feed-actions { order: 1; flex-wrap: nowrap; }
+.ks-hq .is-compact .hq-change-body-grid { grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: center; }
+.ks-hq .is-compact .hq-change-metrics strong { font-size: 21px; }
+.ks-hq .hq-change-quiet { margin: 0; color: var(--ks-tih); font-size: 15px; line-height: 1.25; }

@@ -80,7 +80,7 @@ test('redovi prikazuju državu samo igraču sa više država i čuvaju cilj tuto
   assert.doesNotMatch(render(TaskQueue, props), /hq-task-state/);
 });
 
-test('vijesti: datum i potez izdanja, put na hroniku i kad učitavanje ne uspije', () => {
+test('GM vijesti: datum i potez izdanja, put na hroniku i kad učitavanje ne uspije', () => {
   const Feed = load('components/headquarters/DispatchFeed.jsx');
   const view = (chronicle) => render(Feed, { simulationId: 7, chronicle: { isLoading: false, error: '', reload() {}, ...chronicle } });
   const ready = view({ edition: { turnNumber: 3, month: 10, year: 1960, lead: { key: 'a', category: 'war', title: 'Bitka kod Niša' } } });

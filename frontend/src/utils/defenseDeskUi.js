@@ -4,14 +4,20 @@ const DEFENSE_POST = 'defense';
 const DEFENSE_TABS = [
   { key: 'overview', label: 'Pregled' },
   { key: 'mandate', label: 'Mandat' },
-  { key: 'spending', label: 'Potrošnja' },
   // Raspodjela budžeta po vojskama (REQ-SW-1320, REQ-SW-1325); mirovne snage i jedinice kod saveznika su
   // u "Izvan države", koja postoji samo kada država njima upravlja.
   { key: 'budgets', label: 'Budžeti vojski' },
-  { key: 'abroad', label: 'Izvan države' },
-  { key: 'report', label: 'Izvještaj' },
-  { key: 'history', label: 'Istorija' }
+  { key: 'abroad', label: 'Izvan države' }
 ];
+// Nekadašnje kartice su detalji u Pregledu, pa njihove stare adrese otvaraju Pregled sa tim detaljem (REQ-SW-1411).
+const DEFENSE_DETAILS = ['spending', 'report', 'history'];
+
+function resolveDefenseView(params, { hasAbroad = false } = {}) {
+  const view = params.get('defenseView');
+  if (DEFENSE_DETAILS.includes(view)) return { tab: 'overview', detail: view };
+  const tab = DEFENSE_TABS.find(({ key }) => key === view && (key !== 'abroad' || hasAbroad));
+  return { tab: tab?.key ?? 'overview', detail: null };
+}
 
 // Stara kartica Vojska (?tab=armies) svoje države u SP/MP vodi na Odbranu → Budžeti vojski; povratak ostaje (REQ-SW-1320).
 function legacyArmiesSearch(current) {
@@ -65,13 +71,10 @@ function buildDefenseOverview(government, mandate) {
   const post = government?.posts?.find((entry) => entry.post === DEFENSE_POST);
   const decisions = (government?.pendingDecisions ?? []).filter(({ post: key }) => key === DEFENSE_POST)
     .sort((a, b) => a.expiresTurn - b.expiresTurn || a.id - b.id);
-  const latestDecision = (government?.recentDecisions ?? []).filter(({ post: key, status }) => key === DEFENSE_POST && status === 'confirmed')
-    .sort((a, b) => (b.resolvedTurn ?? b.createdTurn) - (a.resolvedTurn ?? a.createdTurn) || b.id - a.id)[0];
   const active = mandate?.options?.filter(({ enabled }) => enabled).length;
   return {
     post,
     decisions,
-    latestDecision,
     holder: post?.holder ?? mandate?.holder ?? null,
     acting: Boolean(mandate?.acting && active),
     active,
@@ -80,5 +83,6 @@ function buildDefenseOverview(government, mandate) {
 }
 
 export {
-  DEFENSE_POST, DEFENSE_TABS, buildDefenseOverview, defenseDeskHref, defenseOriginHref, legacyArmiesSearch, resolveDefenseReturn, resolveLatestDefenseReport
+  DEFENSE_POST, DEFENSE_TABS, buildDefenseOverview, defenseDeskHref, defenseOriginHref, legacyArmiesSearch, resolveDefenseReturn, resolveDefenseView,
+  resolveLatestDefenseReport
 };

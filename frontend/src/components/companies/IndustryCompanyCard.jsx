@@ -30,7 +30,7 @@ function IndustryCompanyCard({ detailPath, company }) {
       ]} />
       <div className="companies-score">
         <span>Ciljevi</span>
-        <FillBar ratio={company.goalScore ?? 0} label={`Ostvarenje ciljeva: ${company.name}`} />
+        <FillBar motionKey={`ciljevi:${company.id}`} ratio={company.goalScore ?? 0} label={`Ostvarenje ciljeva: ${company.name}`} />
         <strong>{formatPercent(company.goalScore, 0)}</strong>
       </div>
       <details className="companies-card-details">

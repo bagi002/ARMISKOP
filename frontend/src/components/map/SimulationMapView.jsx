@@ -6,6 +6,7 @@ import useMapDeskFocus from '../../hooks/useMapDeskFocus';
 import useMapEntityFinder from '../../hooks/useMapEntityFinder';
 import useMapEscape from '../../hooks/useMapEscape';
 import useMapScene from '../../hooks/useMapScene';
+import useMapUnitLayer from '../../hooks/useMapUnitLayer';
 import useMapUnits from '../../hooks/useMapUnits';
 import useMapViewPreferences from '../../hooks/useMapViewPreferences';
 import useResponsibilityZone from '../../hooks/useResponsibilityZone';
@@ -48,19 +49,22 @@ function SimulationMapView({
   // tudje jedinice, baze i bitke van vidokruga backend vec skriva (magla rata).
   const isPlayerView = Boolean(usesSeats) && ownStateIds.size > 0;
   const [homeFocus, setHomeFocus] = useState(null);
-  const mapUnits = useMapUnits({ simulationId, record, canCommand: ownsState, onUnitsChange: onUnitsChange ?? (() => {}) });
+  const mapUnits = useMapUnits({ simulationId, record, canCommand: ownsState, onUnitsChange: onUnitsChange ?? (() => {}), branch: view.unitBranch });
   const airBaseBuilder = useAirBaseBuilder({ simulationId, record, canCommand: ownsState, onAirBasesChange: onAirBasesChange ?? (() => {}) });
   const [menu, setMenu] = useState(null);
 
   const [highlightKey, setHighlightKey] = useState(null);
-  const unitFocus = useMemo(() => (focusUnitId ? resolveFocus(mapUnits.nodes, Number(focusUnitId)) : null), [focusUnitId, mapUnits.nodes]);
+  const unitFocus = useMemo(() => (focusUnitId ? resolveFocus(mapUnits.allNodes, Number(focusUnitId)) : null), [focusUnitId, mapUnits.allNodes]);
   const focus = homeFocus ?? unitFocus;
   const returnedUnitId = context.selection?.kind === 'unit' && context.areUnitsVisible ? context.selection.id : null;
   const unitToSelect = focusUnitId ?? returnedUnitId;
   useEffect(() => {
     setHomeFocus(null);
-    if (focusUnitId) setUnitsVisible(true);
-    if (unitToSelect && mapUnits.nodes.some(({ id }) => Number(unitToSelect) === id)) {
+    if (focusUnitId) {
+      setUnitsVisible(true);
+      if (!mapUnits.nodes.some(({ id }) => Number(focusUnitId) === id)) view.setUnitBranch('all');
+    }
+    if (unitToSelect && (focusUnitId ? mapUnits.allNodes : mapUnits.nodes).some(({ id }) => Number(unitToSelect) === id)) {
       mapUnits.select([Number(unitToSelect)]);
     }
     // Izaberi povratni predmet samo pri promjeni adrese. Promjena scene ne ponavlja stari odabir.
@@ -71,7 +75,7 @@ function SimulationMapView({
     record, mode: view.mode, units: mapUnits.nodes, showUnits: areUnitsVisible, ownStateIds, isPlayerView
   });
   // Zona odgovornosti izabrane formacije iznad bataljona (REQ-SW-1246).
-  const zone = useResponsibilityZone({ map: record.map, holderKeys: model.holderKeys, nodes: mapUnits.nodes, selectedNodes: mapUnits.selectedNodes, isVisible: areUnitsVisible, states: record.states });
+  const zone = useResponsibilityZone({ map: record.map, holderKeys: model.holderKeys, nodes: mapUnits.allNodes, selectedNodes: mapUnits.selectedNodes, isVisible: areUnitsVisible, states: record.states });
   const selection = restoreMapSelection(context.selection, scene, view.areCitiesVisible);
   const [panelFocus, setPanelFocus] = useState(() => desk && context.selection ? 1 : 0);
   const finderRef = useRef(null);
@@ -87,14 +91,7 @@ function SimulationMapView({
     if (target) setHomeFocus({ ...target, key: `${target.key}-${Date.now()}` });
   };
   const hasUnitSelection = areUnitsVisible && (mapUnits.selectedNodes?.length ?? 0) > 0;
-  const toggleUnits = () => {
-    if (areUnitsVisible) {
-      setMenu(null);
-      mapUnits.cancelPending();
-      mapUnits.clearSelection();
-    }
-    setUnitsVisible(!areUnitsVisible);
-  };
+  const { toggleUnits, changeBranch } = useMapUnitLayer({ view, mapUnits, closeMenu: () => setMenu(null) });
 
   const closeSelection = () => {
     setSelection(null);
@@ -178,7 +175,7 @@ function SimulationMapView({
   const toolbar = (
     <MapToolbar desk={desk} record={record} view={view} cityCount={cityMarkers.length}
       hasConfederations={record.states.some((state) => state.isConfederation)}
-      onToggleUnits={toggleUnits} airBaseBuilder={airBaseTools} canBuildAirBase={airBaseBuilder.canBuild && Boolean(simulationId)}
+      onToggleUnits={toggleUnits} onBranchChange={changeBranch} airBaseBuilder={airBaseTools} canBuildAirBase={airBaseBuilder.canBuild && Boolean(simulationId)}
       fogLabel={describeFog(record.map, record.fog)} onGoHome={isPlayerView ? goHome : null} finder={finder} />
   );
   return (

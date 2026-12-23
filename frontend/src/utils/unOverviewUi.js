@@ -16,7 +16,7 @@ function buildUnAttentionItems(unOrganization) {
     target: { tab: 'resolutions', section: 'votes', resolutionId: resolution.id }
   }));
   const violations = (unOrganization.complianceBoard ?? []).filter((row) => row.violationCount > 0).map((row) => ({
-    key: `violation-${row.stateId}`, kind: 'Prekršaj obaveza', title: row.stateName, tone: 'alert',
+    key: `violation-${row.stateId}`, stateId: row.stateId, kind: 'Prekršaj obaveza', title: row.stateName, tone: 'alert',
     detail: `${row.violationCount} prekršaja${Number(row.budgetFine ?? 0) > 0 ? ` · kazna ${formatRoundedCurrency(row.budgetFine)} / potez` : ''}`,
     action: 'Nadzor', target: { tab: 'compliance' }
   }));

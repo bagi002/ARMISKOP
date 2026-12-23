@@ -4,5 +4,6 @@ export { default as KomandaSymbol } from './KomandaSymbol';
 export { default as ModuleBar } from './ModuleBar';
 export { default as ReadOnlyNote } from './ReadOnlyNote';
 export { default as Registry } from './Registry';
+export { default as ShareSlider } from './ShareSlider';
 export { default as StyleScope } from './StyleScope';
 export { default as WorkForm } from './WorkForm';

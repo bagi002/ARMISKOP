@@ -37,11 +37,11 @@ function resolveArmyQuickActionHandlers({ simulationId, armyId, army, runArmyMut
     );
   };
 
-  const refillNode = (node) =>
-    runForNode(node, refillSimulationArmyGroup, describeRefill(resolveArmyGroupDisplayName(node)));
+  const refillNode = (node, category = null) =>
+    runForNode(node, (...target) => refillSimulationArmyGroup(...target, category), describeRefill(resolveArmyGroupDisplayName(node)));
 
-  const upgradeNode = (node) =>
-    runForNode(node, upgradeSimulationArmyGroupFromReserve, describeUpgrade(node, resolveArmyGroupDisplayName(node)));
+  const upgradeNode = (node, category = null) =>
+    runForNode(node, (...target) => upgradeSimulationArmyGroupFromReserve(...target, category), describeUpgrade(node, resolveArmyGroupDisplayName(node)));
 
   // Cijela vojska: jedan poziv sa globalnim redoslijedom po elitnosti (ne grupa po grupa), jedinica/holding: njegovo podstablo.
   const pullNodeFromLessElite = (node) => (node.isArmyRoot

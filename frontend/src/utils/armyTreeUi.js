@@ -6,9 +6,9 @@ import { formatRoundedNumber } from './displayNumber.js';
 
 // Stablo organizacije vojske (REQ-SW-1370): vidovi i formacije se granaju vodoravno, a jedinice stoje složene ispod svoje formacije.
 const BRANCH_VIEWS = Object.freeze([
-  { key: 'all', label: 'Cijela vojska' },
-  { key: 'ground', label: 'Kopnena vojska' },
-  { key: 'air', label: 'RV i PVO' }
+  { key: 'all', label: 'Cijela vojska', short: 'Sve' },
+  { key: 'ground', label: 'Kopnena vojska', short: 'KoV' },
+  { key: 'air', label: 'RV i PVO', short: 'RV i PVO' }
 ]);
 
 const EDGE_PX = 56;
@@ -28,6 +28,17 @@ function filterRowsByBranch(rows, branch) {
     if (row.depth === 0) isInside = row.group.branchKind === branch;
     return isInside;
   });
+}
+
+// Vid koji Karta pokazuje kada je u ostalim prikazima izabrana cijela vojska: vid izabrane grupe, inače kopnena vojska.
+function resolveMapBranch(rows, selectedIds) {
+  let branch = null;
+  const kinds = new Set();
+  rows.forEach((row) => {
+    if (row.depth === 0) branch = row.group.branchKind;
+    if (selectedIds.has(row.id)) kinds.add(branch);
+  });
+  return kinds.size === 1 ? [...kinds][0] ?? 'ground' : 'ground';
 }
 
 // Čvorovi stabla od redova spiska: { row, formations, units }.
@@ -80,4 +91,4 @@ function resolveCardFlag(row, { wornByGroup = new Map(), order = null } = {}) {
   return null;
 }
 
-export { BRANCH_VIEWS, buildArmyTree, countWornStacks, filterRowsByBranch, isBranching, listBranchViews, measureTree, resolveCardFlag, resolveEdgeStep };
+export { BRANCH_VIEWS, buildArmyTree, countWornStacks, filterRowsByBranch, resolveMapBranch, isBranching, listBranchViews, measureTree, resolveCardFlag, resolveEdgeStep };

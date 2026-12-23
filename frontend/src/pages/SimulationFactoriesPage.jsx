@@ -6,7 +6,7 @@ import WorldFactoriesDesk from '../components/world/WorldFactoriesDesk';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { clearEducationFilters, resolveEducationScope, withEducationFilterParam, withParam } from '../utils/educationDirectoryUi';
 import { filterFactories } from '../utils/factoryDirectoryUi';
-import { fetchSimulationFactories } from '../api/simulationEconomyApi';
+import { screenRecords } from '../utils/screenRecords';
 import { LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../components/ui';
 import SimulationFactoriesTable from '../components/SimulationFactoriesTable';
 import LoadFailureState from '../components/LoadFailureState';
@@ -31,7 +31,7 @@ const EMPTY_LIST = [];
 
 function FactoriesWorkspace({ simulationId, desk }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { record, error, isLoading, reload } = useRetryableRecord(() => fetchSimulationFactories(simulationId), simulationId);
+  const { record, error, isLoading, reload } = useRetryableRecord(screenRecords.factories(simulationId));
   const { pathname, search } = useLocation();
   const query = searchParams.get('q') ?? '';
   const stateFilter = searchParams.get('state') ?? '';

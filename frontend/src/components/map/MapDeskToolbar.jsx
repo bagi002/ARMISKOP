@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import HudPopover from '../shell/HudPopover';
+import MapBranchFilter from './MapBranchFilter';
 import MapReplayButton from './MapReplayButton';
 import { TOUR } from '../../tutorial/tutorialTargets';
 
@@ -11,7 +12,7 @@ const MapCommand = forwardRef(function MapCommand({ active, onClick, children, .
   );
 });
 
-function MapDeskToolbar({ view, cityCount, hasConfederations, onToggleUnits, airBaseBuilder, canBuildAirBase, fogLabel, onGoHome, finder }) {
+function MapDeskToolbar({ view, cityCount, hasConfederations, onToggleUnits, onBranchChange, airBaseBuilder, canBuildAirBase, fogLabel, onGoHome, finder }) {
   return (
     <div className="ks-map-toolbar" role="toolbar" aria-label="Alati mape" data-tour={TOUR.mapTools}>
       <div className="ks-map-control-group" role="group" aria-label="Snalaženje">
@@ -40,6 +41,9 @@ function MapDeskToolbar({ view, cityCount, hasConfederations, onToggleUnits, air
       </div>
       <div className="ks-map-control-group" role="group" aria-label="Vojni slojevi" data-ui-variant="stab">
         <MapCommand active={view.areUnitsVisible} onClick={onToggleUnits} data-map-control="units">Jedinice</MapCommand>
+        <div className="ks-map-branch" role="group" aria-label="Vid vojske na mapi">
+          <MapBranchFilter branch={view.unitBranch} isDisabled={!view.areUnitsVisible} onChange={onBranchChange} />
+        </div>
         {canBuildAirBase ? <MapCommand active={airBaseBuilder.isActive} onClick={airBaseBuilder.toggle}
           data-map-control="base">{airBaseBuilder.isActive ? 'Prekini gradnju' : 'Gradi bazu'}</MapCommand> : null}
       </div>

@@ -1,6 +1,8 @@
+import useRowFlash from '../../hooks/useRowFlash';
 import { columnClassName, joinClasses } from '../../utils/uiKit';
 
 // Jedan red DataTable-a: celije iz kolona, opciona klasa celije, rowHeader (th) i colSpan po redu (REQ-SW-571).
+// Red sa promijenjenim brojem kratko zasvijetli (REQ-SW-1414); memoryKey ga prepoznaje i poslije poteza.
 
 function renderCells(row, columns) {
   const cells = [];
@@ -28,28 +30,32 @@ function renderCells(row, columns) {
   return cells;
 }
 
-function DataTableRow({ row, columns, isSelected = false, onSelect, className, rowProps }) {
+// Tasteri na ugnjezdenim kontrolama (link, dugme, polje) ne biraju red.
+const createRowKeyHandler = (row, onSelect) => (event) => {
+  if (event.target !== event.currentTarget) return;
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    onSelect(row);
+  }
+};
+
+function DataTableRow({ row, columns, isSelected = false, onSelect, className, rowProps, memoryKey }) {
+  const ref = useRowFlash(memoryKey);
   const classes = joinClasses(className, onSelect && 'is-selectable', isSelected && 'is-selected');
-  const handleKeyDown = (event) => {
-    // Tasteri na ugnjezdenim kontrolama (link, dugme, polje) ne biraju red.
-    if (event.target !== event.currentTarget) return;
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      onSelect(row);
-    }
-  };
   return (
     <tr
+      ref={ref}
       {...(rowProps ?? {})}
       className={classes}
       aria-current={isSelected ? 'true' : undefined}
       tabIndex={onSelect ? rowProps?.tabIndex ?? 0 : undefined}
       onClick={onSelect ? () => onSelect(row) : undefined}
-      onKeyDown={onSelect ? handleKeyDown : undefined}
+      onKeyDown={onSelect ? createRowKeyHandler(row, onSelect) : undefined}
     >
       {renderCells(row, columns)}
     </tr>
   );
 }
 
+export { createRowKeyHandler };
 export default DataTableRow;

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { saveStateBudgetShares } from '../api/simulationStateFinanceApi';
 import { describeBudgetDraft } from '../utils/stateBudgetDeskUi';
+import useShareBalance from './useShareBalance';
 import { isDraftDirty, parseShares, sharesFromBudgets } from '../utils/stateBudgetPotsUi';
 
 function useBudgetDeskDraft({ budgets, simulationId, stateId, canEdit, onChanged }) {
@@ -17,6 +18,14 @@ function useBudgetDeskDraft({ budgets, simulationId, stateId, canEdit, onChanged
   const change = (next) => {
     setNotice(null);
     setDraft(next);
+  };
+  const categories = budgets?.categories ?? [];
+  const balance = useShareBalance({ values, onChange: change,
+    minimums: Object.fromEntries(categories.map(({ key, minimumShare }) => [key, minimumShare ?? 0])),
+    labels: Object.fromEntries(categories.map(({ key, label }) => [key, label])) });
+  const reset = () => {
+    balance.clearLimit();
+    change(null);
   };
   const save = async () => {
     if (!dirty || !preview.valid || inFlight.current) return;
@@ -36,7 +45,7 @@ function useBudgetDeskDraft({ budgets, simulationId, stateId, canEdit, onChanged
       setSaving(false);
     }
   };
-  return { values, selected, setSelected, dirty, preview, saving, notice, setNotice, change, save };
+  return { values, selected, setSelected, dirty, preview, saving, notice, setNotice, balance, reset, save };
 }
 
 export default useBudgetDeskDraft;

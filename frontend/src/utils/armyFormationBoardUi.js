@@ -47,6 +47,7 @@ function buildRow(index, group, depth, parentCenter, positions) {
     missing: formation?.missing ?? 0,
     supply: formation?.rowByCategory ?? new Map(),
     points: Number(group.points ?? 0),
+    weapons: Number(group.totalWeaponCount ?? 0),
     personnel: Number(group.totalPersonnel ?? group.personnel ?? 0),
     city: group.locationName ?? '',
     // Vid vojske nije formacija na terenu, pa se udaljenost do njega ne računa.

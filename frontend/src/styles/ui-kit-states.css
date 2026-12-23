@@ -26,6 +26,10 @@
 :is(.ui-empty, .ui-loading, .ui-error) p { margin: 0; max-width: 42ch; line-height: 1.5; overflow-wrap: anywhere; }
 
 .ui-empty-mark { width: 14px; height: 14px; border: 1px solid var(--ui-dim); transform: rotate(45deg); }
+/* Poruka se otkriva tek poslije kratkog čekanja, a mjesto joj je rezervisano, pa se raspored ne pomjera (REQ-SW-1420).
+   To nije pokret nego odlaganje, pa važi i uz prefers-reduced-motion. */
+.ui-loading-late { animation: ui-loading-reveal 1ms linear var(--ui-loading-delay, 400ms) backwards !important; }
+@keyframes ui-loading-reveal { from { visibility: hidden; } to { visibility: visible; } }
 .ui-loading .ui-busy-mark { width: 1.25rem; height: 1.25rem; }
 .ui-alert-mark { flex: none; width: 1.1em; height: 1.1em; color: var(--ui-status-bad); }
 

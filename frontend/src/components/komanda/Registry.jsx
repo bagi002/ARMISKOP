@@ -15,9 +15,10 @@ function RegistrySearch({ search }) {
 // Registar Komandnog stola (REQ-SW-1284): naslov, pretraga i filteri iznad udubljene tabele koja sama ima skrol.
 // Sortira se zaglavljem kolone (`sort`: key, direction, onChange), a `extra` je spisak rjeđih izbora u redu filtera.
 // Tab ulazi samo na izabrani red, a strelice, Home i End mijenjaju izbor. Redove filtrira i sortira roditelj.
+// `groups` (key, title, note, extra) dijeli spisak na dijelove prema `row.group`; redovi već stoje tim redom.
 // Stanja: `isLoading`, `error` + `onRetry`, `empty` (registar nema podataka) i `onReset` (prazan rezultat izbora).
 function Registry({
-  title, label = title, columns, rows, rowKey = 'id', selectedKey, onSelect, search, sort, filters, extra,
+  title, label = title, columns, rows, rowKey = 'id', selectedKey, onSelect, search, sort, filters, extra, groups,
   isLoading = false, error, onRetry, hasData = true, isEmpty = false, empty, loadingMessage, noMatch, onReset
 }) {
   const titleId = useId();
@@ -50,7 +51,7 @@ function Registry({
       <div className="ks-registry-body" onKeyDown={handleKeyDown}>
         <ViewState isLoading={isLoading} error={error} onRetry={onRetry} hasData={hasData} isEmpty={isEmpty} empty={empty} loadingMessage={loadingMessage}>
           {() => (
-            <DataTable label={label} columns={columns} rows={rows} rowKey={rowKey} selectedKey={selectedKey} onSelect={onSelect}
+            <DataTable label={label} columns={columns} rows={rows} groups={groups} rowKey={rowKey} selectedKey={selectedKey} onSelect={onSelect}
               sort={sort} onSortChange={sort?.onChange}
               rowProps={(row) => ({ 'data-row-key': keyOf(row), tabIndex: keyOf(row) === selectedKey ? 0 : -1, style: row.color ? { '--ks-drzava': row.color } : undefined })}
               emptyTitle={noMatch?.title ?? 'Nema rezultata'} emptyMessage={noMatch?.message ?? 'Promijeni pretragu ili filter.'}

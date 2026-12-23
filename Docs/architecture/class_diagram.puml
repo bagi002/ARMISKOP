@@ -10677,7 +10677,7 @@ class ModeGuideUi584 <<module>> {
 }
 class LoadGameScreen584 <<React>>
 class SimulationHomePage584 <<React>> {
-  useSimulationRecord, useLatestChronicle; PlayerHeadquarters ili GmHeadquarters (REQ-SW-954)
+  useSimulationRecord; PlayerHeadquarters ili GmHeadquarters (REQ-SW-954)
 }
 class ShellTurnContext584 <<context>> {
   +onAdvanced (GameShell -> TurnControl na Stabu)
@@ -10699,7 +10699,7 @@ class PlayerStateBar613 <<React>> {
 class MyStateRedirect613 <<React>>
 ' REQ-SW-954: Srediste oko drzave igraca
 class PlayerHeadquarters954 <<React>> {
-  StateHeading, TaskQueue, DispatchFeed, MapPreview, ConfederationSpend, ModeGuide, InboundMailQueue
+  StateHeading, TaskQueue, StateChanges, MapPreview, ConfederationSpend, ModeGuide, InboundMailQueue
 }
 class GmHeadquarters954 <<React>> {
   StateHeading, plocice svijeta, DispatchFeed, TopStatesGrid, MapPreview
@@ -14716,7 +14716,10 @@ class HeadquartersReturnUi630 <<module>> {
 PlayerHeadquarters954 --> HeadquartersDesk630 : aktivan modul headquarters
 HeadquartersDesk630 --> HeadquartersDecisionQueue630
 class HeadquartersMap707 <<React>>
-class HeadquartersEdition707 <<React>>
+class "StateChanges" as HeadquartersEdition707 <<React>>
+class "headquartersChangesUi (REQ-SW-1423)" as HeadquartersChanges1008 <<module>> {
+  +buildHomeChanges(report, stateId, simulationId)
+}
 class HeadquartersMapUi707 <<module>> {
   +fitHeadquartersMap(bounds, aspect)
   +layoutHeadquartersCities(cities, frame, units)
@@ -14725,7 +14728,9 @@ class HeadquartersMapUi707 <<module>> {
 HeadquartersDesk630 --> HeadquartersMap707 : kadar izabrane države
 HeadquartersMap707 --> HeadquartersMapUi707 : proporcije prikaza i oznake
 HeadquartersMap707 --> StateMiniMap954 : rijeke, jezera i zajednička poluprovidna magla (REQ-SW-1353)
-HeadquartersDesk630 --> HeadquartersEdition707 : pregled konkretnog izdanja
+HeadquartersDesk630 --> HeadquartersEdition707 : promjene vođene države
+HeadquartersEdition707 --> HeadquartersChanges1008
+HeadquartersEdition707 --> TurnReportContext880 : record, reload, open
 HeadquartersDecisionQueue630 --> HeadquartersReturnUi630 : ključ stavke
 HeadquartersDesk630 --> HeadquartersDecisionUi630 : red po roku
 HeadquartersDecisionUi630 --> HeadquartersReturnUi630 : povratna adresa
@@ -14750,10 +14755,26 @@ StatePeopleDesk746 --> StatePeoplePanel
 StatePeoplePanel --> StatePeopleCitiesTable823
 StatePeopleDesk746 --> StateEducationDeskReport823
 StatePeopleDesk746 --> StateEducationCard250
-class StateTerritoryCard822 <<React>> {
-  +focused kadar, rijeke, jezera, imena gradova, magla i legenda (REQ-SW-1353)
+class "StateDevelopmentCard (REQ-SW-1424)" as StateDevelopment1011 <<React>> {
+  +metricKey bira StateTrendTiles
+  +DevelopmentChart : linija, oznake događaja, opis poteza, tabela za čitač ekrana
+  +StateFacts : lična karta države
 }
-StateTerritoryCard822 --> HeadquartersMap707
+class "stateDevelopmentUi (REQ-SW-1424)" as StateDevelopmentUi1011 <<module>> {
+  +buildDevelopmentChart({ statistics, record, metricKey, milestones })
+  +listNeighborIds(mapRecord, state)
+  +buildNeighborRank({ statistics, state, metricKey, neighborIds })
+  +largestCities(cities, limit)
+}
+class "stateMilestonesService (REQ-SW-1424)" as StateMilestones1011 <<service>> {
+  +getStateMilestones(simulationId, stateId, viewer) : key, turnNumber, kind, title
+}
+class "homeStoryMatcher" as HomeStoryMatcher1011 <<module>> {
+  +buildHomeMatcher(stateIds)
+}
+StateDevelopment1011 --> StateDevelopmentUi1011
+StateDevelopment1011 ..> StateMilestones1011 : useStateMilestones
+StateMilestones1011 --> HomeStoryMatcher1011
 class ArmyBranchBalanceBar834 <<React>> {
   +KoV, RV i PVO poeni, udjeli i odnos (trenutno i sa naručenim)
 }
@@ -14871,16 +14892,54 @@ StateDefenseDesk --> DefenseMandateEditor
 DefenseMandateEditor --> DefenseMandateDraft
 
 ' REQ-SW-1300: radni prostor Vlade (#635)
+' REQ-SW-1421 i REQ-SW-1422: okrugli sto i prozor ministra (#1016, #1017)
 class CabinetDesk {
-  +registar resora po roku
-  +odluke i rekonstrukcija
-  +izabrani resor i kontekst
+  +sto, prozor ministra i izbor kandidata iz adrese
+  +fokus na mjesto poslije zatvaranja
 }
-class CabinetMinistryDetails {
-  +nosilac, smjernice, izvještaj, istorija
+class CabinetTable {
+  +osam mjesta ukrug, Tab i strelice
+  +sredina: odluke po roku ili uputstvo za zamjenu
 }
-CabinetDesk --> CabinetMinistryDetails
+class CabinetTableFoot {
+  +doprinosi vlade, zamjena ministara, GM ciljevi
+}
+class MinisterWindow {
+  +nosilac, odluke, smjernice i istorija
+}
+class DirectiveList {
+  +grupe po poslu, prekidač, učinak i plan
+}
+class DirectivePanel {
+  +izvršeno, planirano i parametri
+}
+class useDirectiveDrafts {
+  +unsaved : Set
+  +guard(action) : pita prije odbacivanja nacrta
+}
+class governmentTableUi {
+  +buildTableSeats(cabinet, record, draft)
+  +buildTableDecisions(record)
+  +resolveWindowPost(params, cabinet, record)
+}
+class mandateBriefUi {
+  +groupDirectives(options)
+  +describeDirectiveWork(option, plan)
+}
+class MandateComparison {
+  +važi sada, nacrt i granice
+}
+CabinetDesk --> CabinetTable
+CabinetDesk --> CabinetTableFoot
+CabinetDesk --> MinisterWindow
+CabinetDesk --> governmentTableUi
 CabinetDesk --> GovernmentCabinetUi624
+MinisterWindow --> DirectiveList
+MinisterWindow --> DirectivePanel
+MinisterWindow --> useDirectiveDrafts
+DirectiveList --> mandateBriefUi
+DirectivePanel --> MandateComparison
+DefenseMandateEditor --> MandateComparison
 
 ' REQ-SW-1301: radna mapa Komandnog stola (#636)
 class MapDeskToolbar {
@@ -14898,6 +14957,23 @@ class MapDeskFocus {
 SimulationMapView --> MapDeskToolbar
 SimulationMapView --> MapDeskFocus
 
+' REQ-SW-1418: prikaz jednog vida vojske na mapi (#1010)
+class MapBranchFilter1010 <<React>> {
+  +Sve, KoV, RV i PVO
+}
+class mapBranchFilterUi1010 <<util>> {
+  +filterNodesByBranch(nodes, branch)
+  +splitToShownRoots(allNodes, shownNodes, roots)
+  +countHiddenUnits(...), describeHiddenUnits(count)
+}
+class useMapUnitLayer1010 <<hook>> {
+  +toggleUnits(), changeBranch(branch)
+}
+MapDeskToolbar *-- MapBranchFilter1010
+SimulationMapView --> useMapUnitLayer1010
+useMapUnitLayer1010 ..> mapBranchFilterUi1010 : skida izbor sakrivenih
+mapBranchFilterUi1010 ..> ArmyBranchPolicy470 : vid po tipu jedinice
+
 ' REQ-SW-1302: Vojske na Komandnom stolu (#637)
 class ArmyRegistryDesk {
   +opseg, upit, poredak, selekcija
@@ -14909,27 +14985,46 @@ class ArmyDeskNavigation {
 }
 ArmyRegistryDesk --> ArmyDeskNavigation : detalj i povratak
 
+' REQ-SW-1431: tri ploče Pregleda (#1018)
 class ArmyOverviewDesk794 <<React>> {
-  +pokazatelji, odluke, spremnost, troškovi, nabavke
+  +koga imam, šta mi fali, koliko vrijedi i košta
+}
+class ForcePart1018 <<React>> {
+  +jedinice, ljudi, aktivni i rezervni sastav, vrste
+}
+class ShortagePart1018 <<React>> {
+  +ima, treba, stvarno fali i jedno dugme po kategoriji
+}
+class WorthPart1018 <<React>> {
+  +poeni, odnos vidova, trošak sa razradom
+}
+class armyBriefUi1018 <<util>> {
+  +summarizeForce(groups)
+  +buildShortageBrief(army, shortage, formation)
+  +resolveRefillable(groups, category)
+  +describeShortage(brief, unitCount), countAttention(army, year)
 }
 class ArmyCategoryLedger826 <<React>> {
-  +ima, fali, iz Rezerve, naručeno, stvarno fali, poeni
-  +popuna iz Rezerve
+  +ima, fali, iz Rezerve, naručeno, stvarno fali, poeni, udjeli, tipovi
 }
-class ArmyUnitsTable825 <<React>> {
-  +sve jedinice: popuna, manjak, komadi, poeni
+class armyBoardSortUi1018 <<util>> {
+  +createSort(key), nextSort(sort, key), sortBoardUnits(rows, sort)
 }
 class ArmyShortageNote826 <<React>>
-ArmyOverviewDesk794 --> ArmyCategoryLedger826 : REQ-SW-1335
-ArmyOverviewDesk794 --> ArmyUnitsTable825 : REQ-SW-1336
-ArmyInventoryFilters794 --> ArmyShortageNote826
+ArmyOverviewDesk794 *-- ForcePart1018
+ArmyOverviewDesk794 *-- ShortagePart1018
+ArmyOverviewDesk794 *-- WorthPart1018
+ArmyOverviewDesk794 ..> armyBriefUi1018
+ArmyWeaponsView1018 --> ArmyCategoryLedger826 : cijela vojska (REQ-SW-1335, REQ-SW-1339)
+class ArmyWeaponsView1018 <<React>> {
+  +stablo, inventar, „Za obnovu“ i udjeli
+}
+FormationBoard863 ..> armyBoardSortUi1018 : jedinice po koloni
+WeaponCategoryTable1023 --> ArmyShortageNote826
 ArmyShortageNote826 ..> ArmyUnitShortageUi465 : resolveShortageCover()
 ArmyCategoryLedger826 ..> ArmyUnitShortageUi465 : buildCategoryLedger()
-class ArmyInventoryFilters794 <<React>> {
-  +izbor kategorije čvora
-}
 ArmyOverviewView271 --> ArmyOverviewDesk794 : Komandni sto
-ArmyNodeDetailPanel --> ArmyInventoryFilters794 : Komandni sto
+ArmyNodeDetailPanel --> WeaponBrief1023 : Komandni sto (REQ-SW-1435)
 ArmyNodeDetailPanel --> ArmyWeaponStackTable : sažete kolone uključuju Poeni / kom (REQ-SW-1329)
 ArmyWeaponStackTable --> ProcurementUi : formatWeaponStat, poeni puške sa decimalama (REQ-SW-1328)
 
@@ -15181,15 +15276,10 @@ class FormationBoard863 <<React>> {
 class FormationMapCanvas863 <<React>> {
   +područja formacija, strelice prijedloga, naređenja
 }
-class FormationSelectionPanel863 <<React>> {
-  +Sastav, Naoružanje i popuna, Položaj
-}
 ArmyFormationsView863 --> useArmyFormations863
 useArmyFormations863 --> useArmyMapRecord863
 ArmyFormationsView863 *-- FormationBoard863
 ArmyFormationsView863 *-- FormationMapCanvas863
-ArmyFormationsView863 *-- FormationSelectionPanel863
-FormationSelectionPanel863 ..> simulationArmyGroupBatchService863 : POST /groups/batch
 
 ' REQ-SW-1363: promjena sastava sa glavne mape (#863)
 class MapUnitOrganization863 <<React>> {
@@ -15199,7 +15289,6 @@ class mapUnitOrdersUi863 <<util>> {
   +listUnitOrders(units), describeUnitOrder(node), describeSelectionOrders(nodes)
 }
 MapUnitOrganization863 ..> simulationArmyGroupBatchService863 : move, createFormation
-FormationSelectionPanel863 --> mapUnitOrdersUi863 : ista naređenja kao na mapi
 
 ' REQ-SW-1354: učitavanje, greška i prazno stanje stranice mape u stilu Komandnog stola (#864)
 SimulationMapPage --> EntryLoadingStatus : !record && desk (REQ-SW-1354)
@@ -15288,11 +15377,6 @@ FormationBoard863 ..> useFormationDrag951 : isto prevlačenje u Spisku
 
 ' REQ-SW-1375, REQ-SW-1376: karta formacija i reorganizacija (#962)
 class ArmyMapDesk962 <<React>>
-class ArmyMapFormations962 <<React>> {
-  +boja, broj, raspon i daleki; „Prebaci ovdje“ i prevlačenje
-}
-class ArmyMapReorganization962 <<React>>
-class ArmyMapSelection962 <<React>>
 class useReorganization962 <<hook>> {
   +modes, mode, moves, acceptedIds, before, after
   +choose(key), toggle(id), setLevel(key), setAfter(value)
@@ -15302,7 +15386,7 @@ class armyReorganizationUi962 <<util>> {
 }
 class armyLayoutUi962 <<util>> {
   +listLayoutMembers(rows, level), compareLayouts(rows, members, change)
-  +buildFormationAreas(layout, positions, selectedIds)
+  +buildLayout(rows, members), resolveFormationColor(order)
 }
 class armyRelocationUi962 <<util>> {
   +planArmyRelocation({members, unitById, cities, positions, isOrderable})
@@ -15313,13 +15397,41 @@ class thoroughRegroupPlanner962 <<shared>> {
 }
 class formationAreasPainter962 <<canvas>> {
   +createFormationAreasUnderlay(areas, hasSelection)
-  +createFormationMarksOverlay({areas, colorByUnit, matchedIds}, next)
+  +createFormationMarksOverlay({areas, looseIds, matchedIds}, next)
 }
+
+' REQ-SW-1432: stvarni prostor formacija na karti vojske (#1020)
+class armyTerritoryUi1020 <<util>> {
+  +AREA_LEVELS : Brigade, Divizije, Armije
+  +buildTerritoryBase({map, holderKeys, nodes, states, visibleIds})
+  +describeTerritory(base, {level, domain, focusId}) : {areas, areaByUnit, loose, focus}
+  +applyLayoutToNodes(nodes, layout, positions, map)
+}
+class useArmyTerritory1020 <<hook>> {
+  +territory
+  +setLevel(key), setDomain(key), drawPreview(layout)
+}
+class armyMapAreasUi1020 <<util>> {
+  +buildMapAreas(...), pickShownUnits(nodes, options)
+  +resolveAreaAt(territory, target), hideStateLabels(scene, stateIds)
+}
+class FormationLevelTools1020 <<React>> {
+  +nivo prostora, rod, bataljoni van formacija
+}
+class moveArrowsOverlay1020 <<canvas>> {
+  +createMoveArrowsOverlay(moves, next)
+}
+class responsibilityZones1020 <<shared>> {
+  +buildStateZones({grid, landCells, holderKeys, nodes, stateId, states})
+}
+FormationMapCanvas863 *-- FormationLevelTools1020
+FormationMapCanvas863 ..> armyMapAreasUi1020
+FormationMapCanvas863 ..> moveArrowsOverlay1020
+useArmyTerritory1020 ..> armyTerritoryUi1020
+armyTerritoryUi1020 ..> responsibilityZones1020
+ArmyMapDesk962 --> useArmyTerritory1020 : prostor i prikaz „Poslije“
 ArmyFormationsView863 *-- ArmyMapDesk962
 ArmyMapDesk962 *-- FormationMapCanvas863
-ArmyMapDesk962 *-- ArmyMapFormations962
-ArmyMapDesk962 *-- ArmyMapReorganization962
-ArmyMapDesk962 *-- ArmyMapSelection962
 ArmyMapDesk962 --> useReorganization962
 useReorganization962 ..> armyReorganizationUi962
 armyReorganizationUi962 ..> armyLayoutUi962
@@ -15327,13 +15439,8 @@ armyReorganizationUi962 ..> armyRelocationUi962
 armyReorganizationUi962 ..> thoroughRegroupPlanner962
 armyReorganizationUi962 ..> territorialRegroupPlanner863
 FormationMapCanvas863 ..> formationAreasPainter962
-ArmyMapReorganization962 ..> simulationArmyGroupBatchService863 : action = move
 
 ' REQ-SW-1377: prostor formacije i raspored po njemu (#963)
-class ArmyMapArea963 <<React>> {
-  +zadaj, promijeni, ukloni, rasporedi ponovo
-}
-class ArmyMapAreaPlan963 <<React>>
 class useFormationArea963 <<hook>> {
   +tool, outline, plan, saved, status
   +draw(), redeploy(), apply(), remove(), cancel()
@@ -15344,7 +15451,7 @@ class armyAreaUi963 <<util>> {
 }
 class areaDeploymentPlanner963 <<shared>> {
   +STAY_KM : 25
-  +planAreaDeployment({grid, cells, root, cities}) : {sectors, posts, stranded}
+  +planAreaDeployment({grid, cells, root, cities, peace}) : {sectors, posts, stranded}
 }
 class formationArea963 <<shared>> {
   +normalizeAreaPoints(value), parseAreaPoints(text)
@@ -15353,15 +15460,188 @@ class formationArea963 <<shared>> {
 class minCostMatching963 <<shared>> {
   +matchMinCost(costs)
 }
-ArmyMapDesk962 --> useFormationArea963
-ArmyMapDesk962 *-- ArmyMapAreaPlan963
-ArmyMapSelection962 *-- ArmyMapArea963
+ArmyFormationsView863 --> useFormationArea963
 useFormationArea963 ..> armyAreaUi963
 useFormationArea963 ..> simulationArmyGroupBatchService863 : action = area
 armyAreaUi963 ..> areaDeploymentPlanner963
 armyAreaUi963 ..> formationArea963
 areaDeploymentPlanner963 ..> minCostMatching963
 simulationArmyGroupBatchService863 ..> formationArea963
+
+' REQ-SW-1433: u miru bataljoni u gradovima (#1022)
+class peaceCityPosts1022 <<shared>> {
+  +planPeacePosts({pointOf, parts, area, cities, occupants})
+  +pickNearbyCity({point, cities, occupants, largest, pointOf})
+}
+class armyFieldUnitsUi1022 <<util>> {
+  +listFieldUnits({rows, nodes, cities})
+  +planFieldReturn({units, nodes, cities, stateIds, positions})
+  +countOccupants(nodes, stateIds, skippedIds), listOwnCities(record, stateIds)
+}
+class FieldUnitsNotice1022 <<React>> {
+  +broj bataljona van grada, najbliži gradovi, Pošalji u gradove
+}
+class armyWarStateRepository1022 <<repository>> {
+  +isStateAtWar(simulationId, stateId)
+}
+areaDeploymentPlanner963 ..> peaceCityPosts1022 : peace
+armyAreaUi963 ..> armyFieldUnitsUi1022
+armyFieldUnitsUi1022 ..> peaceCityPosts1022
+ArmyFormationsView863 ..> FieldUnitsNotice1022
+FieldUnitsNotice1022 ..> armyFieldUnitsUi1022 : fieldReturn
+armyWarStateRepository1022 ..> armyFieldUnitsUi1022 : isAtWar
+
+' REQ-SW-1434: pomjeranje granice između formacija (#1021)
+class borderShift1021 <<shared>> {
+  +listBorderEdges(grid, ownerByCell), findBorderAt(edges, point, reach)
+  +createBorderDrag({grid, ownerByCell, pair, from, minCells}) : (to) => {ownerByCell, limitedId}
+}
+class borderDeployment1021 <<shared>> {
+  +planBorderPosts({grid, formations, cities, occupants, regionOf, isPeace}) : {posts, stranded}
+}
+class formationArea1021 <<shared>> {
+  +parseArea(text) : linija ili {cells}
+  +normalizeAreaPoints(value), normalizeAreaCells(value), toCellArea(cells), listAreaCells(area)
+}
+class useFormationBorders1021 <<hook>> {
+  +isActive, isDragging, territory, plan, heldShare, grip, pendingOutlines
+  +tool {isPassive, onHover, onDown, onMove, onUp}
+  +undo(), cancel(), apply()
+}
+class armyBorderUi1021 <<util>> {
+  +buildBorderBase(...), resolveMinCells(territory, ownerByCell)
+  +listAreaChanges(...), resolveHeldShare(...)
+}
+class armyBorderPlanUi1021 <<util>> {
+  +planBorders(...) : moves, changes, fixed, stranded
+  +planAreaReturn(...) : Rasporedi ponovo
+}
+class armyPostsUi1021 <<util>> {
+  +describePosts(...) : grupe, putevi i naređenja
+}
+class borderOverlay1021 <<renderer>> {
+  +createBorderOverlay({areas, grip, isDragging, note})
+}
+class BorderTask1021 <<React>> {
+  +km² prije i poslije, ko kreće, Poništi i Potvrdi granice
+}
+class simulationArmyBorderRepository1021 <<repository>> {
+  +moveSimulationArmyBorders(simulationId, armyId, {areas, orders})
+}
+ArmyFormationsView863 ..> useFormationBorders1021
+useFormationBorders1021 ..> borderShift1021
+useFormationBorders1021 ..> armyBorderUi1021
+useFormationBorders1021 ..> armyBorderPlanUi1021
+armyBorderPlanUi1021 ..> borderDeployment1021
+armyBorderPlanUi1021 ..> armyPostsUi1021
+armyAreaUi963 ..> armyPostsUi1021
+armyAreaUi963 ..> formationArea1021
+borderDeployment1021 ..> peaceCityPosts1022
+borderOverlay1021 ..> useFormationBorders1021 : grip
+BorderTask1021 ..> useFormationBorders1021
+simulationArmyBorderRepository1021 ..> formationArea1021
+
+' REQ-SW-1435: Naoružanje sa jasnim sljedećim korakom (#1023)
+class WeaponBrief1023 <<React>> {
+  +nalaz sa jednom glavnom radnjom
+}
+class WeaponSwapPlan1023 <<React>> {
+  +šta izlazi, šta ulazi, poeni; potvrda ili Odustani
+}
+class WeaponCategoryTable1023 <<React>> {
+  +ima / treba, fali, najslabije, najjače, u Rezervi, jače, sljedeći korak
+}
+class WeakestUnits1023 <<React>> {
+  +jedinice od najslabije popunjene
+}
+class armyWeaponBriefUi1023 <<util>> {
+  +buildWeaponBrief({army, index, node, rootNode, formation, incomingByNode}) : {finding, rows, upgrade, total}
+  +listNodeUnits(index, node), listWeakestUnits(index, matchedGroupIds)
+}
+class reserveUpgradePlan1023 <<shared>> {
+  +planReserveUpgrade({units, reserveStacks, category}) : {swaps, quantity, gain}
+}
+WeaponBrief1023 *-- WeaponSwapPlan1023
+WeaponBrief1023 *-- WeaponCategoryTable1023
+WeaponBrief1023 ..> armyWeaponBriefUi1023
+WeakestUnits1023 ..> armyWeaponBriefUi1023 : listWeakestUnits
+armyWeaponBriefUi1023 ..> reserveUpgradePlan1023
+armyWeaponBriefUi1023 ..> armyBriefUi1018 : resolveRefillable
+armyWeaponBriefUi1023 ..> ArmyUnitShortageUi465 : addShortageCover
+SimulationArmyReserveUpgradeRepository478 ..> reserveUpgradePlan1023 : isto pravilo, provjereno testom
+
+' REQ-SW-1417: jedna ploča posla i tri vrste izbora (#1019)
+class FormationHead1019 <<React>> {
+  +prikaz kao velike kartice, naslov i vid vojske
+}
+class FormationSearch1019 <<React>> {
+  +pretraga i filteri iznad stabla, tabele ili spiska formacija
+}
+class FormationMapTools1019 <<React>> {
+  +Cijela vojska, Izbor, Jedinice, Gradovi
+}
+class useFormationTask1019 <<hook>> {
+  +task, home, backLabel, formations
+  +open(step), back(), finish(step), chooseInList(id, options)
+  +openReorganization()
+}
+class armyTaskUi1019 <<util>> {
+  +resolveHome({isMap, wantsReorganization})
+  +resolveTask({home, step, hasSelection, isAreaActive, hasArea, isBorderActive})
+  +listMainActions(...) : Premjesti, Zadaj prostor, Nova formacija
+  +listTaskMembers(rows, roots), describeBestMode(modes)
+}
+class armyNodeActionsUi1019 <<util>> {
+  +listNodeMenuActions(...), listTaskActions(...), listBatchTaskActions(...)
+}
+class ArmyTaskPanel1019 <<React>> {
+  +tačno jedan posao u svakom trenutku
+}
+class TaskPanel1019 <<React>> {
+  +povratak, naziv posla, sadržaj i potvrda
+}
+class ArmyOverviewTask1019 <<React>>
+class FormationListTask1019 <<React>> {
+  +boja, broj, raspon i daleki; „Prebaci ovdje“ i prevlačenje
+}
+class SelectionTask1019 <<React>> {
+  +tri glavne radnje i Još, podređeni, kretanje, popuna
+}
+class MoveTask1019 <<React>>
+class CreateTask1019 <<React>>
+class AreaTask1019 <<React>> {
+  +zaokruži, provjeri i potvrdi; promijeni, ukloni, rasporedi ponovo
+}
+class ReorganizationTask1019 <<React>>
+class MoreTask1019 <<React>>
+ArmyFormationsView863 *-- FormationHead1019
+ArmyFormationsView863 --> useFormationTask1019
+ArmyFormationsView863 *-- ArmyTaskPanel1019 : Stablo i Spisak
+ArmyMapDesk962 *-- ArmyTaskPanel1019 : Karta
+ArmyTree951 *-- FormationSearch1019
+FormationBoard863 *-- FormationSearch1019
+FormationListTask1019 *-- FormationSearch1019
+FormationMapCanvas863 *-- FormationMapTools1019
+useFormationTask1019 ..> armyTaskUi1019
+useFormationTask1019 ..> useEscapeLayer951 : Esc vraća jedan korak
+ArmyTaskPanel1019 *-- ArmyOverviewTask1019
+ArmyTaskPanel1019 *-- FormationListTask1019
+ArmyTaskPanel1019 *-- SelectionTask1019
+ArmyTaskPanel1019 *-- MoveTask1019
+ArmyTaskPanel1019 *-- CreateTask1019
+ArmyTaskPanel1019 *-- AreaTask1019
+ArmyTaskPanel1019 *-- ReorganizationTask1019
+ArmyTaskPanel1019 *-- MoreTask1019
+SelectionTask1019 *-- TaskPanel1019 : isti okvir u svim poslovima
+SelectionTask1019 ..> armyTaskUi1019
+SelectionTask1019 --> mapUnitOrdersUi863 : ista naređenja kao na mapi
+MoreTask1019 ..> armyNodeActionsUi1019
+FormationListTask1019 ..> useFormationDrag951
+AreaTask1019 ..> useFormationArea963
+ReorganizationTask1019 ..> useReorganization962
+MoveTask1019 ..> simulationArmyGroupBatchService863 : action = move
+CreateTask1019 ..> simulationArmyGroupBatchService863 : action = createFormation
+ReorganizationTask1019 ..> simulationArmyGroupBatchService863 : action = move
 
 ' REQ-SW-1371, REQ-SW-1372, REQ-SW-1374: kartice Naoružanje, Nabavke i Pregled (#951, #930)
 class ArmyNodeTrail951 <<React>> {
@@ -15375,7 +15655,7 @@ class armyProcurementUi951 <<util>> {
   +buildArmyCalendar(...)
 }
 class armyReviewUi951 <<util>> {
-  +buildShortageAttention(shortage), buildArmyAttention(army, year, shortage)
+  +listRenewalStacks(stacks, year), buildArmyAttention(army, year)
 }
 ArmyContractsDesk951 *-- ContractCalendar951
 ContractCalendar951 ..> armyProcurementUi951
@@ -15466,14 +15746,17 @@ class paperPictures880 <<util>> {
 }
 class photoLibrary880 <<util>> {
   +PHOTOS, PHOTO_LICENSE, SOURCES_PATH
-  +createPhotoDesk(seed)
+  +periodOfYear(year), createPhotoDesk(seed, year)
+  period slike: 1–4 po dobu, 0 za sve (#1024)
 }
 class paperMap880 <<util>> {
   +prepareNewsMap(record), frameOfStates(), layoutMapLabels()
+  +cellsOfState(news, id), resolveStoryStates(news, ids, isAboutMembers): stateIds, openIds (REQ-SW-1426)
 }
 class ChronicleVisualsService880 {
   +buildEditionVisuals(simulationId, edition, stories): map, storyCharts, sectionCharts
   +buildMapSnapshot(map)
+  -describeConfederations(): confederations, former (REQ-SW-1426)
 }
 class cellRuns880 <<shared>> {
   +packValues(), unpackValues(), packRanges(), unpackRanges()
@@ -15502,6 +15785,7 @@ class TurnReportCapture880 {
 }
 class TurnReportService880 {
   +getTurnReport(simulationId, playerId)
+  -splitStories() : domaće vijesti sa vezama, rat i mir prvi
 }
 class TurnReportRepository880 {
   +saveTurnBaseline(), completeTurnReportRow(), deleteOlderTurnReports()
@@ -15568,6 +15852,7 @@ NegotiationPanel1386 *-- NegotiationDifference1386
 NegotiationPanel1386 ..> UseCounterDraft1386 : nacrt dijele forma i razlika
 NegotiationDifference1386 ..> NegotiationDiffUi1386
 class StateDutiesUi1387 <<module>> {
+  +groupDuties(duties, rows) : dijelovi now, later, incoming, closed sa zbirom (REQ-SW-1427)
   +buildStateDuties(record, contracts) : red[]
   +buildDutyFilters(duties) : filter[]
   +filterDuties(duties, filter) : red[]
@@ -15583,8 +15868,23 @@ class StateEconomyTab1387 <<component>>
 class StateMoneyDesk1387 <<component>>
 class StateDutiesDesk1387 <<component>>
 class StateDutyDossier1387 <<component>>
+class "DutyDocument (REQ-SW-1428)" as DutyDocument1015 <<component>>
+class "dutyDocumentUi (REQ-SW-1428)" as DutyDocumentUi1015 <<module>> {
+  +buildDutyDocument({ duty, filter, record, timeline }) : zaglavlje, broj, predmet, tekst, podaci, zbir, potpis
+}
+StateDutyDossier1387 *-- DutyDocument1015
+StateDutyDossier1387 ..> DutyDocumentUi1015
 StateEconomyTab1387 ..> UseEconomyNavigation1387
 StateEconomyTab1387 *-- StateMoneyDesk1387 : obračun i raspodjela
+class "StateMoneyStream (REQ-SW-1425)" as StateMoneyStream1013 <<component>>
+class "StatePotCards (REQ-SW-1425)" as StatePotCards1013 <<component>>
+class "stateMoneyStreamUi (REQ-SW-1425)" as StateMoneyStreamUi1013 <<module>> {
+  +buildMoneyStream({ entries, rows, ministerForecast, height }) : incomes, pots, payments, bands
+  +describePotCard(row, ministerForecast) : change, after, isShort, cover
+}
+StateMoneyDesk1387 *-- StateMoneyStream1013
+StateMoneyDesk1387 *-- StatePotCards1013
+StateMoneyDesk1387 ..> StateMoneyStreamUi1013
 StateEconomyTab1387 *-- StateDutiesDesk1387
 StateDutiesDesk1387 ..> StateDutiesUi1387
 StateDutiesDesk1387 *-- StateDutyDossier1387
@@ -15763,4 +16063,258 @@ class PausePageLabel1402 <<React>> {
   +copy(): Promise<void>
 }
 PauseMenu572 --> PausePageLabel1402 : pageContext.pagePath
+
+' REQ-SW-1403: redoslijed scenarija i sklopljen red Uskoro (#936)
+class LibraryUi1403 <<module>> {
+  +groupScenariosByStatus(maps)
+  +buildScenarioItems(groups, showSoon)
+}
+class ScenarioSoonToggle1403 <<component>> {
+  +count, isOpen, onToggle
+}
+MapsScreen578 ..> LibraryUi1403
+MapsScreen578 --> ScenarioSoonToggle1403
+WizardMapStep605 ..> LibraryUi1403
+WizardMapStep605 --> ScenarioSoonToggle1403
+
+' REQ-SW-1404: podjela koda po ekranima (#925)
+class LazyRoutes1404 <<module>> {
+  +prefetchGamePages()
+  +ekrani preko React.lazy
+}
+class ChunkLoadError1404 <<module>> {
+  +isChunkLoadError(error)
+}
+class RouteLoadingFallback1404 <<React>>
+AppLayout ..> RouteLoadingFallback1404
+RenderRecovery ..> ChunkLoadError1404
+
+' REQ-SW-1405: dijeljenje GET zahtjeva i zajednički zapisi (#924)
+class SharedGetRequest1405 <<module>> {
+  +shareInFlightGet(url, loader, opts)
+  +clearInFlightGets(simulationId)
+}
+class SimulationSharedCache1405 <<module>> {
+  +readSharedRecord(scope, id, seat)
+  +writeSharedRecord(scope, id, record, seat)
+  +invalidateSimulationCache(id, scopes)
+}
+SimulationSharedCache1405 ..> SharedGetRequest1405
+
+' REQ-SW-1410: zajednička odluka o zahtjevima republika (#887)
+class JointDecisions1410 <<shared>> {
+  +jointDecisionKey(decision)
+  +groupJointDecisions(decisions)
+  +countJointDecisions(decisions)
+}
+class RightsDemandGroupService1410 <<service>> {
+  +getRightsDemandsRecord(simulationId, stateId)
+  +answerRightsDemands(simulationId, stateId, answers)
+}
+class JointDemandUi1410 <<module>> {
+  +buildDemandRows(decisions, demands)
+  +summarizeAnswers(rows, draft)
+}
+class UseJointDemand1410 <<hook>> {
+  +setAnswer(row, patch)
+  +fillAll(answer)
+  +send()
+}
+class JointDemandDossier1410 <<React>>
+JointDemandDossier1410 ..> UseJointDemand1410
+UseJointDemand1410 ..> JointDemandUi1410
+UseJointDemand1410 ..> RightsDemandGroupService1410 : HTTP
+AnswerTaskSources1401 ..> JointDecisions1410
+
+' REQ-SW-1411: Pregled Odbrane na jednom ekranu (#888)
+class ArmyShortageService1411 <<service>> {
+  +loadArmyShortages(simulationId, stateIds)
+  +getStateArmyShortagesRecord(simulationId, stateId)
+}
+class DefenseOverviewUi1411 <<module>> {
+  +buildDefenseTreasury(record)
+  +buildDefenseShortage(record)
+  +resolveMainOrder(rows)
+  +buildRecentDecisions(mandate, government, post)
+}
+class DefenseOverview1411 <<React>>
+class DefenseTreasury1411 <<React>>
+class DefenseShortage1411 <<React>>
+class DefenseDetail1411 <<React>> {
+  kind: spending | report | history
+}
+DefenseOverview1411 *-- DefenseTreasury1411
+DefenseOverview1411 *-- DefenseShortage1411
+DefenseOverview1411 o-- DefenseDetail1411
+DefenseOverview1411 ..> DefenseOverviewUi1411
+DefenseShortage1411 ..> ArmyShortageService1411 : HTTP
+StateTaskSources1401 ..> ArmyShortageService1411
+
+' REQ-SW-1412: Ulazni ekran UN-a (#895)
+class UnResolutionImpact1412 <<repository>> {
+  +attachMemberImpacts(resolutions, context)
+}
+class UnComplianceContext1412 <<repository>> {
+  +loadUnComplianceContext(simulationId, memberRows)
+  +buildUnComplianceBoard(simulationId, memberRows)
+}
+class UnImpactUi1412 <<module>> {
+  +describeResolutionImpact(resolution, organization, stateId)
+  +describeAdmissionImpact(memberCount)
+}
+class UnDeskOverview1412 <<React>>
+class UnOpenVotes1412 <<React>>
+class UnQuietAssembly1412 <<React>>
+class UnMyObligations1412 <<React>>
+class UnOverviewSummary1412 <<React>>
+UnResolutionImpact1412 ..> UnComplianceContext1412
+UnDeskOverview1412 *-- UnOpenVotes1412
+UnDeskOverview1412 *-- UnQuietAssembly1412
+UnDeskOverview1412 *-- UnMyObligations1412
+UnDeskOverview1412 *-- UnOverviewSummary1412
+UnOpenVotes1412 ..> UnImpactUi1412
+UnImpactUi1412 ..> UnResolutionImpact1412 : HTTP
+
+' REQ-SW-1413: Zvuk igre (#900)
+class GameSound1413 <<module>> {
+  +playSound(name)
+  +unlockSound()
+  +applySoundVolume(value)
+  +installSoundVolume()
+  +subscribeSoundVolume(listener)
+}
+class GameSoundTriggers1413 <<module>> {
+  +installGameSound(target)
+  +resolveActionSound(action)
+  +resolveArrivalSound(previous, groups)
+}
+class UseArrivalSound1413 <<hook>>
+' REQ-SW-1429: muzika u pozadini (#1009)
+class GameMusic1009 <<module>> {
+  +createMusicPlayer({ tracks, createAudio, fadeMs })
+  +next(), setMood(mood), applyVolume(value), unlock(), sync()
+  +installGameMusic(target, player)
+}
+class MusicTracks1009 <<module>> {
+  +MUSIC_TRACKS : id, title, author, license, file, mood
+}
+class UseMusicMood1009 <<hook>>
+GameMusic1009 ..> MusicTracks1009
+UseMusicMood1009 ..> GameMusic1009 : rat ili mir
+class UseSoundVolume1413 <<hook>>
+GameSoundTriggers1413 ..> GameSound1413
+UseArrivalSound1413 ..> GameSoundTriggers1413
+UseSoundVolume1413 ..> GameSound1413
+
+' REQ-SW-1414: Vidljiva promjena podataka (#903)
+class DataMotion1414 <<module>> {
+  +countValue(from, to, elapsed, duration)
+  +isFreshChange()
+  +isCovered()
+  +rememberShown(key, value)
+  +recallShown(key)
+}
+class UseCountUp1414 <<hook>>
+class UseRowFlash1414 <<hook>>
+class UseSlidingValue1414 <<hook>>
+class CountingNumber1414 <<React>>
+class DataTableRow1414 <<React>>
+class FillBar1414 <<React>>
+class RelationMeter1414 <<React>>
+UseCountUp1414 ..> DataMotion1414
+UseRowFlash1414 ..> DataMotion1414
+UseSlidingValue1414 ..> DataMotion1414
+CountingNumber1414 ..> UseCountUp1414
+DataTableRow1414 ..> UseRowFlash1414
+FillBar1414 ..> UseSlidingValue1414
+RelationMeter1414 ..> UseSlidingValue1414
+
+' REQ-SW-1415: Bogatiji prelazi (#1003)
+class Motion1415 <<module>> {
+  +playMotion(element, keyframes, options)
+  +slideLine(previous, active)
+  +enterPanel(element, direction)
+  +bump(element)
+}
+class ExitMotionUtil1415 <<module>> {
+  +playExit(element, kind)
+}
+class UseTabMotion1415 <<hook>> {
+  +useSlidingLine(activeKey, getActive)
+  +usePanelEntrance(index, getPanel)
+  +useBumpOnIncrease(count)
+}
+class ExitMotion1415 <<React>> {
+  kind: window | drawer | cover
+}
+UseTabMotion1415 ..> Motion1415
+ExitMotion1415 ..> ExitMotionUtil1415
+ExitMotionUtil1415 ..> Motion1415
+
+' REQ-SW-1416: indeksi za kasnu partiju (#923)
+class LateTurnIndexes1416 <<schema>> {
+  +companyAgentSchema (4 indeksa)
+  +procurementSchema (5 indeksa)
+  +companySchema (1 indeks)
+  +chronicleSchema (1 indeks)
+}
+
+' REQ-SW-1419: raspodjela koja se sama poravna do 100% (#1012)
+class shareBalanceUi1012 <<util>> {
+  +balanceShares({base, key, target, minimums, locked, step, hasPool})
+  +shareLimits(options), describeShareLimit(...)
+}
+class useShareBalance1012 <<hook>> {
+  +move(key, value), toggleLock(key), isLocked(key)
+  +limitsOf(key), limit
+}
+class ShareSlider1012 <<React>> {
+  +klizač, broj, brava
+}
+class useBudgetDeskDraft1012 <<hook>>
+class DefenseArmyBudgets1012 <<React>>
+class MapEditorShareEditor1012 <<React>>
+useShareBalance1012 ..> shareBalanceUi1012
+useBudgetDeskDraft1012 --> useShareBalance1012 : kase, sa minimumima
+DefenseArmyBudgets1012 --> useShareBalance1012 : vojske, sa neraspoređenim dijelom
+DefenseArmyBudgets1012 *-- ShareSlider1012
+MapEditorShareEditor1012 ..> shareBalanceUi1012 : koraci od 0,01%
+
+' REQ-SW-1420: posljednji podaci ekrana i odložena poruka (#1007)
+class screenMemory1007 <<module>> {
+  +readScreenRecord(source), writeScreenRecord(source, record)
+  +loadScreenRecord(source, {recent})
+  +clearScreenMemory(simulationId)
+}
+class screenRecords1007 <<module>> {
+  +simulation, map, stateEconomy, government, army, market, ...
+  +(simulationId, ...ids) : {key, simulationId, load}
+}
+class screenPreload1007 <<module>> {
+  +resolveScreen(pathname, search, access)
+  +preloadScreen(screen), isScreenReady(screen)
+}
+class screenHold1007 <<module>> {
+  +begin(key, screen) : Promise | null
+  +finish()
+}
+class loadingDelay1007 <<module>> {
+  +markNavigation(), remainingLoadingDelay()
+}
+class ScreenGate1007 <<React>>
+class useScreenPreload1007 <<hook>>
+class useScreenRecord1007 <<hook>> {
+  +record, setRecord(value), loadRecord()
+}
+class LoadingState1007 <<React>>
+ScreenGate1007 --> screenHold1007
+ScreenGate1007 --> useScreenPreload1007
+ScreenGate1007 ..> screenPreload1007
+useScreenPreload1007 ..> screenPreload1007
+screenHold1007 ..> loadingDelay1007
+LoadingState1007 ..> loadingDelay1007
+screenPreload1007 ..> screenRecords1007
+screenPreload1007 ..> screenMemory1007
+useScreenRecord1007 ..> screenMemory1007
+useScreenRecord1007 ..> screenRecords1007
 @enduml

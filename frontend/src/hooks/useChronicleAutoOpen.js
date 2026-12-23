@@ -3,6 +3,7 @@ import { fetchLatestChronicle } from '../api/simulationChronicleApi';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { useTurnReplayControls } from '../context/TurnReplayContext';
 import { TURN_ADVANCED_EVENT, readChronicleMarker, writeChronicleMarker } from '../utils/chronicleUi';
+import { invalidateSimulationCache, readSharedRecord, writeSharedRecord } from '../utils/simulationSharedCache';
 import { useTurnReportControls } from '../context/TurnReportContext';
 import { announceChronicleSettled } from '../utils/turnReport/turnReportFlow';
 import { announceChronicleOpened } from '../utils/turnTransitionUi';
@@ -18,17 +19,25 @@ function useChronicleAutoOpen(simulationId) {
   const isReplayHolding = Boolean(useTurnReplayControls()?.isHolding);
   const isHolding = Boolean(useTurnReportControls()?.isOpen) || isReplayHolding;
   const run = useRef(0);
+  const prevTurn = useRef(statusTurn);
   const [edition, setEdition] = useState(null);
   const [isOpen, setOpen] = useState(false);
 
-  const check = useCallback(async () => {
+  const check = useCallback(async ({ force = false } = {}) => {
     run.current += 1;
     const id = run.current;
+    if (force) invalidateSimulationCache(simulationId, ['latestChronicle']);
     let latest = null;
-    try {
-      latest = await fetchLatestChronicle(simulationId);
-    } catch {
-      // Hronika je dopunska; neuspelo citanje ne prekida igru.
+    const cached = force ? null : readSharedRecord('latestChronicle', simulationId, playerId);
+    if (cached) {
+      latest = cached.edition;
+    } else {
+      try {
+        latest = await fetchLatestChronicle(simulationId);
+        writeSharedRecord('latestChronicle', simulationId, { edition: latest ?? null }, playerId);
+      } catch {
+        // Hronika je dopunska; neuspelo citanje ne prekida igru.
+      }
     }
     if (id !== run.current) return;
     const marker = readChronicleMarker(simulationId, playerId);
@@ -38,9 +47,11 @@ function useChronicleAutoOpen(simulationId) {
   }, [playerId, simulationId]);
 
   useEffect(() => {
+    const turnChanged = prevTurn.current !== null && statusTurn !== null && prevTurn.current !== statusTurn;
+    prevTurn.current = statusTurn;
     setEdition(null);
     setOpen(false);
-    check();
+    check({ force: turnChanged });
   }, [check, statusTurn]);
 
   useEffect(() => {
@@ -53,11 +64,15 @@ function useChronicleAutoOpen(simulationId) {
 
   useEffect(() => {
     const onAdvanced = (event) => {
-      if (event.detail.simulationId === Number(simulationId)) check();
+      if (event.detail.simulationId === Number(simulationId)) check({ force: true });
     };
     globalThis.addEventListener(TURN_ADVANCED_EVENT, onAdvanced);
     return () => globalThis.removeEventListener(TURN_ADVANCED_EVENT, onAdvanced);
   }, [check, simulationId]);
+
+  useEffect(() => () => {
+    invalidateSimulationCache(simulationId, ['latestChronicle']);
+  }, [simulationId]);
 
   const close = useCallback(() => {
     if (edition) writeChronicleMarker(simulationId, playerId, edition.turnNumber);

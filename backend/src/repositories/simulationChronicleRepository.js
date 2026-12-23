@@ -49,6 +49,19 @@ async function listChronicleEvents(simulationId, turnNumber) {
   }));
 }
 
+// Događaji zadatih vrsta kroz cijelu partiju, najstariji prvi (REQ-SW-1424).
+async function listChronicleEventsByType(simulationId, types) {
+  const rows = await all(
+    `SELECT turn_number, event_key, type, category, importance, payload FROM simulation_chronicle_events
+     WHERE simulation_id = ? AND type IN (${types.map(() => '?').join(', ')}) ORDER BY turn_number ASC, importance DESC, event_key ASC;`,
+    [simulationId, ...types]
+  );
+  return rows.map((row) => ({
+    turnNumber: Number(row.turn_number), key: row.event_key, type: row.type, category: row.category,
+    importance: Number(row.importance), payload: parseJson(row.payload, {})
+  }));
+}
+
 async function insertChronicleEdition(simulationId, edition, snapshot) {
   await run(
     `INSERT OR IGNORE INTO simulation_chronicle_editions
@@ -101,5 +114,6 @@ export {
   insertChronicleEvents,
   listChronicleEditions,
   listChronicleEventHistory,
-  listChronicleEvents
+  listChronicleEvents,
+  listChronicleEventsByType
 };

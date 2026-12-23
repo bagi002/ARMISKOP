@@ -1,17 +1,15 @@
-import { Link } from 'react-router-dom';
 import ArmyActionMenu from '../../ArmyActionMenu';
 import ArmyConsolidateWeaponsButton from './ArmyConsolidateWeaponsButton';
-import { resolveGroupDeleteError } from '../../../utils/armyCommandCenterUi';
-import { resolveGroupTransferBlockReason } from '../../../utils/armyCrossTransferUi';
 import { resolveFormationAction } from '../../../utils/armyFormationUi';
+import { listNodeMenuActions } from '../../../utils/armyNodeActionsUi';
 import { GameButton } from '../../ui';
 import ArmyNodeReserveTransfer from './ArmyNodeReserveTransfer';
 
-
 // Akcije izabranog cvora: ceste su dugmad, rijetke u meniju "Jos" sa opisom ili razlogom zabrane (REQ-SW-483).
+// hasMainAction: glavna radnja ploce je u nalazu ispod naslova, pa prebacivanje ovdje nije istaknuto (REQ-SW-1435).
 function ArmyNodeActions({
   commandCenter, isSaving = false, extraAction = null, onCreateRootGroup, onTransferFromReserve, onEditGroup, onCreateChild,
-  onConvertGroup, onDeleteGroup, onDisbandUnit, onGroupArmyTransfer, onSetGroupFormation, onConsolidateWeapons
+  onConvertGroup, onDeleteGroup, onDisbandUnit, onGroupArmyTransfer, onSetGroupFormation, onConsolidateWeapons, hasMainAction = false
 }) {
   const { childGroups, index, selectedNode: node, simulationId } = commandCenter;
 
@@ -29,45 +27,10 @@ function ArmyNodeActions({
   const isUnit = node.type === 'unit' && !node.isDefault;
   const formationAction = resolveFormationAction(node);
   const canAddChild = node.canAddChild !== false;
-  const menuItems = [
-    {
-      key: 'convert',
-      icon: '⇅',
-      label: isHolding ? 'Pretvori u jedinicu' : 'Pretvori u grupu',
-      description: isHolding ? 'Naoružanje podstabla se upija, podčvorovi se brišu' : 'Naoružanje se raspoređuje u nove jedinice',
-      onClick: () => onConvertGroup(node)
-    },
-    {
-      key: 'army',
-      icon: '➜',
-      label: 'Prebaci u drugu vojsku',
-      description: 'Cijeli čvor sa podstablom i naoružanjem',
-      disabledReason: resolveGroupTransferBlockReason(node, index.groups),
-      onClick: () => onGroupArmyTransfer(node)
-    },
-    formationAction?.disabledReason
-      ? { key: 'formation', icon: 'R', label: formationAction.label, disabledReason: formationAction.disabledReason, onClick: () => {} }
-      : null,
-    isUnit
-      ? {
-        key: 'disband',
-        icon: '⚑',
-        label: 'Raspusti jedinicu',
-        description: 'Ljudstvo se demobiliše, naoružanje ide u Rezervu',
-        tone: 'is-danger',
-        onClick: () => onDisbandUnit?.(node)
-      }
-      : null,
-    {
-      key: 'delete',
-      icon: '✕',
-      label: 'Obriši čvor',
-      description: 'Briše se samo prazan čvor',
-      tone: 'is-danger',
-      disabledReason: resolveGroupDeleteError(node, childGroups.length),
-      onClick: () => onDeleteGroup(node)
-    }
-  ];
+  // Rezervni sastav je dugme u redu; u meniju ostaje samo kada je zabranjen, sa razlogom.
+  const menuItems = listNodeMenuActions({
+    node, childCount: childGroups.length, groups: index.groups, handlers: { onConvertGroup, onDeleteGroup, onDisbandUnit, onGroupArmyTransfer, onSetGroupFormation }
+  }).filter((item) => item.key !== 'formation' || item.disabledReason);
 
   return (
     <div className="army-node-actions">
@@ -87,7 +50,7 @@ function ArmyNodeActions({
       <ArmyActionMenu label="Još" items={menuItems} />
       {node.locationName ? <GameButton variant="ghost" to={`/simulations/${simulationId}/map?unit=${node.id}`}>Na mapi</GameButton> : null}
       {isUnit && onTransferFromReserve ? (
-        <ArmyNodeReserveTransfer unit={node} reserveStacks={commandCenter.reserveStacks ?? []} onPick={onTransferFromReserve} />
+        <ArmyNodeReserveTransfer unit={node} reserveStacks={commandCenter.reserveStacks ?? []} onPick={onTransferFromReserve} isMain={!hasMainAction} />
       ) : null}
     </div>
   );

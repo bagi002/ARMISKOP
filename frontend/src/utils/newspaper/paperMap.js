@@ -9,6 +9,8 @@ const MIN_LABEL_SHARE = 0.004;
 const LETTER_WIDTH = 7.4;
 const cache = new WeakMap();
 
+const membersById = (source) => new Map(Object.entries(source ?? {}).map(([id, members]) => [Number(id), members.map(Number)]));
+
 function prepareNewsMap(record) {
   if (cache.has(record)) return cache.get(record);
   const grid = createHexGrid(record.cols, record.rows);
@@ -23,8 +25,10 @@ function prepareNewsMap(record) {
     if (!cellsByState.has(holder)) cellsByState.set(holder, []);
     cellsByState.get(holder).push(cell);
   });
+  const confederations = membersById(record.confederations);
   const news = {
-    grid, cells, cellsByState,
+    grid, cells, cellsByState, confederations, former: membersById(record.former),
+    confederationOf: new Map([...confederations].flatMap(([id, members]) => members.map((member) => [member, id]))),
     names: new Map(Object.entries(record.states ?? {}).map(([id, name]) => [Number(id), name])),
     cities: new Map((record.cities ?? []).map((city) => [Number(city.id), { ...city, x: cellCenterX(grid, city.cell), y: cellCenterY(grid, city.cell) }])),
     changedCells: cells.filter((cell, local) => changed[local]),
@@ -34,14 +38,24 @@ function prepareNewsMap(record) {
   return news;
 }
 
+// Ćelije države; konfederacija ima sve ćelije svojih članica (REQ-SW-1426).
+function cellsOfState(news, id) {
+  const members = news.confederations.get(id) ?? news.former.get(id) ?? [];
+  return [id, ...members].flatMap((state) => news.cellsByState.get(state) ?? []);
+}
+
 // Putanje se računaju tek kad se karta iscrtava; jednom za sve karte u izdanju.
 function newsMapGeometry(news) {
   if (!news.geometry) {
     const owners = buildOwnerGeometry(news.grid, news.cells, news.holders.map(String));
+    const unionOwner = (holder) => String(news.confederationOf.get(holder) ?? holder);
+    const unions = news.confederations.size ? buildOwnerGeometry(news.grid, news.cells, news.holders.map(unionOwner)) : owners;
     news.geometry = {
       silhouette: buildSilhouettePath(news.grid, news.cells),
       regions: owners.paths,
       labels: owners.labels,
+      unions: unions.paths,
+      unionLabels: unions.labels,
       changed: news.changedCells.length ? buildOwnerGeometry(news.grid, news.cells, news.changed, { smoothing: 1 }).paths.changed ?? null : null
     };
   }
@@ -63,7 +77,7 @@ function boundsOf(grid, cells) {
 
 // Bez država kadar je cijela mapa.
 function frameOfStates(news, stateIds) {
-  const cells = stateIds.flatMap((id) => news.cellsByState.get(id) ?? []);
+  const cells = stateIds.flatMap((id) => cellsOfState(news, id));
   const box = boundsOf(news.grid, cells.length ? cells : news.cells);
   const pad = Math.max(box.maxX - box.minX, box.maxY - box.minY) * FRAME_PADDING;
   const width = Math.max(MIN_FRAME, box.maxX - box.minX + pad * 2);
@@ -92,21 +106,28 @@ function labelBox(x, y, text, scale) {
   return { x: x - width / 2, y: y - 8 * scale, width, height: 16 * scale };
 }
 
+// Države koje na ovoj karti imaju natpis: republike samo u konfederaciji koju vijest otvara, inače je ona jedna država.
+function labelledStates(news, openIds) {
+  const united = [...news.confederations.keys()].filter((id) => !openIds.includes(id));
+  const single = [...news.cellsByState.keys()].filter((id) => !united.includes(news.confederationOf.get(id)) && !united.includes(id));
+  return [...united, ...single].map((id) => ({ id, cells: cellsOfState(news, id), isUnion: united.includes(id) }));
+}
+
 // Natpisi država koje zauzimaju dovoljno kadra; istaknute imaju prednost, a natpisi se ne preklapaju.
-function layoutMapLabels(news, view, { stateIds, cityIds, scale }) {
+function layoutMapLabels(news, view, { stateIds, cityIds, scale, openIds = [] }) {
   const placed = [];
   const cities = cityIds.map((id) => news.cities.get(id)).filter((city) => city && insideFrame(view, city.x, city.y))
     .map((city) => ({ id: city.id, name: city.name, x: city.x, y: city.y }));
   cities.forEach((city) => placed.push(labelBox(city.x, city.y - 11 * scale, city.name, scale)));
-  const inView = [...news.cellsByState].map(([id, cells]) => {
+  const inView = labelledStates(news, openIds).map(({ id, cells, isUnion }) => {
     const points = cells.map((cell) => [cellCenterX(news.grid, cell), cellCenterY(news.grid, cell)]).filter(([x, y]) => insideFrame(view, x, y));
-    return { id, name: news.names.get(id), points, isMain: stateIds.includes(id) };
+    return { id, isUnion, name: news.names.get(id), points, isMain: stateIds.includes(id) };
   }).filter((state) => state.name && state.points.length > view.width * view.height * MIN_LABEL_SHARE * (state.isMain ? 0.1 : 1))
     .sort((a, b) => Number(b.isMain) - Number(a.isMain) || b.points.length - a.points.length);
   const labels = [];
-  inView.forEach(({ id, name, points, isMain }) => {
+  inView.forEach(({ id, name, points, isMain, isUnion }) => {
     // Sredina najšireg dijela države; kad je van kadra, sredina vidljivog dijela.
-    const center = newsMapGeometry(news).labels[String(id)];
+    const center = newsMapGeometry(news)[isUnion ? 'unionLabels' : 'labels'][String(id)];
     const isCenterShown = center && insideFrame(view, center.x, center.y);
     const meanX = isCenterShown ? center.x : points.reduce((sum, [x]) => sum + x, 0) / points.length;
     const meanY = isCenterShown ? center.y : points.reduce((sum, [, y]) => sum + y, 0) / points.length;
@@ -116,7 +137,7 @@ function layoutMapLabels(news, view, { stateIds, cityIds, scale }) {
     const box = labelBox(x, y, name, scale);
     if (placed.some((other) => overlaps(box, other))) return;
     placed.push(box);
-    labels.push({ id, name, x, y, isMain });
+    labels.push({ id, name, x, y, isMain, isUnion });
   });
   return { labels, cities };
 }
@@ -125,4 +146,17 @@ function mapNames(news, stateIds) {
   return stateIds.map((id) => news.names.get(id)).filter(Boolean);
 }
 
-export { fitFrame, frameOfStates, layoutMapLabels, mapNames, newsMapGeometry, prepareNewsMap };
+// Šta vijest ističe: konfederacija sa svim svojim članicama na spisku je jedna država. `openIds` su konfederacije čije se
+// republike vide sa natpisima, jer vijest govori o njima.
+function resolveStoryStates(news, ids, isAboutMembers) {
+  const known = ids.filter((id) => cellsOfState(news, id).length);
+  const covered = new Set(known.flatMap((id) => {
+    const members = news.confederations.get(id) ?? news.former.get(id) ?? [];
+    return members.length && members.every((member) => known.includes(member)) ? members : [];
+  }));
+  const stateIds = known.filter((id) => !covered.has(id));
+  const openIds = [...news.confederations.keys()].filter((id) => stateIds.some((state) => news.confederationOf.get(state) === id) || (isAboutMembers && known.includes(id)));
+  return { stateIds, openIds };
+}
+
+export { cellsOfState, fitFrame, frameOfStates, layoutMapLabels, mapNames, newsMapGeometry, prepareNewsMap, resolveStoryStates };

@@ -91,13 +91,11 @@
 @import './simulation-war-peace-timeline.css';
 @import './peace-negotiation.css';
 @import './simulation-battle-forces.css';
-@import './simulation-battle-withdrawal.css';
 @import './simulation-war-modal.css';
 @import './simulation-war-modal-sides.css';
 @import './simulation-battle-round-approval.css';
 @import './simulation-battle-round-adjust.css';
 @import './simulation-battle-strength.css';
-@import './simulation-battle-round-strength.css';
 @import './simulation-contact-battle.css';
 @import './simulation-diplomacy.css';
 @import './relations-overview.css';
@@ -170,8 +168,10 @@
 @import './ks-dossier.css';
 @import './ks-state-page.css';
 @import './ks-state-work.css';
+@import './ks-state-development.css';
 @import './ks-people.css';
 @import './ks-economy.css';
+@import './ks-money.css';
 @import './ks-confederation.css';
 @import './ks-finance-work.css';
 @import './ks-defense.css';
@@ -179,8 +179,8 @@
 @import './ks-cabinet.css';
 @import './ks-map.css';
 @import './ks-armies.css';
-@import './ks-army-dossier.css';
 @import './ks-army-overview.css';
+@import './ks-army-task.css';
 @import './ks-army-formations.css';
 @import './ks-army-tree.css';
 @import './ks-army-tabs.css';

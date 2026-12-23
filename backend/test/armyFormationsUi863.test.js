@@ -10,13 +10,13 @@ const { buildBoardRows, countFilters, filterBoardRows, nextSelection, resolveSel
 const { TOP_LEVEL, listMoveTargets, toParentId } = load('armyFormationMoveUi.js');
 const { listRegroupLevels } = load('armyRegroupUi.js');
 const { buildModeMoves, describeModes, describeMoves } = load('armyReorganizationUi.js');
-const { buildAreaOutline, buildFormationAreas, buildLayout, listLayoutMembers } = load('armyLayoutUi.js');
+const { buildLayout, listLayoutMembers } = load('armyLayoutUi.js');
 const { planArmyRelocation } = load('armyRelocationUi.js');
 const { planFormationGather } = load('armyGatherUi.js');
 const { describeGroupBatch } = load('armyGroupBatchUi.js');
 const { describeSelectionOrders, listUnitOrders } = load('mapUnitOrdersUi.js');
 const { formatFillWithShortage } = load('armyNodeFormationUi.js');
-const { buildFormationLinks, resolveFrame } = load('armyFormationMapUi.js');
+const { resolveFrame } = load('armyFormationMapUi.js');
 
 // Položaj je u km, a mapCell je indeks tačke: test ne zavisi od veličine ćelije.
 const POINTS = [[0, 0], [10, 0], [300, 0], [310, 0], [320, 0], [305, 5], [120, 0]].map(([x, y]) => ({ x, y }));
@@ -116,15 +116,6 @@ test('premještanje šalje samo daleku jedinicu u slobodan grad blizu njene form
   assert.deepEqual(planArmyRelocation({ ...relocation, cities: relocation.cities.slice(0, 1) }), []);
 });
 
-test('područje obuhvata sve jedinice formacije, a izbor jedinice ističe njenu formaciju', () => {
-  const areas = buildFormationAreas(buildLayout(rows, members), positions, new Set([31]));
-  assert.deepEqual(areas.map((area) => [area.id, area.points.length, area.isSelected]), [[2, 3, false], [3, 2, true]]);
-  assert.notEqual(areas[0].color, areas[1].color);
-  const outline = buildAreaOutline(areas[0].points, 5);
-  assert.ok(Math.min(...outline.map(([x]) => x)) <= -4.8 && Math.max(...outline.map(([x]) => x)) >= 304.8);
-  assert.deepEqual(buildFormationAreas(buildLayout(rows, members), null), []);
-});
-
 test('okupljanje šalje samo udaljenu jedinicu u slobodan grad bliže sredini', () => {
   const units = [21, 22, 23].map((id) => index.groupsById.get(id));
   const cities = [{ id: 71, name: 'Blizu', cell: 1 }, { id: 72, name: 'Daleko', cell: 5 }];
@@ -156,12 +147,9 @@ test('naređenja na stranici vojske su ista kao na mapi', () => {
   assert.equal(describeSelectionOrders([{ order: { type: 'move', path: [1, 2] } }, { order: { type: 'hold' } }]), 'Na putu: 1 od 2 jedinica.');
 });
 
-test('popuna sa manjkom nikad nije 100%, a karta kadrira vojsku i spaja jedinice sa težištem', () => {
+test('popuna sa manjkom nikad nije 100%, a karta kadrira vojsku', () => {
   assert.equal(formatFillWithShortage(0.998, 1), '99%');
   assert.equal(formatFillWithShortage(1, 0), '100%');
-  const links = buildFormationLinks({ layout: buildLayout(rows, members), highlightIds: new Set([21]), positions });
-  assert.equal(links.length, 5);
-  assert.equal(links.filter((link) => link.isSelected).length, 1);
   const frame = resolveFrame(POINTS.slice(0, 6), { x: 0, y: 0, width: 1000, height: 1000 }, 'a');
   assert.deepEqual([frame.x, frame.y], [160, 2.5]);
   assert.ok(frame.zoomRatio > 1 && frame.zoomRatio <= 6);

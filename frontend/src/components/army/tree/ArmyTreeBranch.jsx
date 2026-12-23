@@ -30,7 +30,7 @@ function NewFormationSlot({ parent, tree }) {
         aria-label={`Nova formacija: ${parent.name}`} title={canUseSelection ? 'Napravi formaciju i odmah prebaci izbor u nju' : 'Nova formacija: prevuci jedinice ovdje ili klikni za unos'}
         {...drag.getTargetProps(key, resolveError, create)}>
         <strong aria-hidden="true">+</strong>
-        <span>{canUseSelection ? `Od izbora (${formatRoundedNumber(summary.roots.length)})` : 'Nova'}</span>
+        <span>{canUseSelection ? `Nova (${formatRoundedNumber(summary.roots.length)})` : 'Nova'}</span>
       </button>
     </li>
   );

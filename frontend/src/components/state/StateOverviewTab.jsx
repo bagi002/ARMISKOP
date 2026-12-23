@@ -19,7 +19,7 @@ import StateTerritoryCard from './overview/StateTerritoryCard';
 import StateTrendTiles from './overview/StateTrendTiles';
 
 // Pregled "Moje države" (REQ-SW-622, REQ-SW-956): odluke koje čekaju i upozorenja, novac ovog obračuna, sažetak
-// države (pet pokazatelja sa trendom), mini mapa teritorije i ratovi i odnosi; svaka cjelina vodi do svoje sekcije.
+// države (pet pokazatelja sa trendom), grafikon razvoja (stari prikaz: mini mapa) i ratovi i odnosi; svaka cjelina vodi do svoje sekcije.
 function StateOverviewTab({ simulationId, record, finances, statistics, summary = null, summaryError = '', summaryLoading = false, isMine = false, onOpenSection, desk = false }) {
   const multiplayer = useMultiplayer();
   const navigate = useNavigate();
@@ -73,7 +73,7 @@ function StateOverviewTab({ simulationId, record, finances, statistics, summary 
       playerItems: sharedSummary ? buildCommandQueue({ summary, simulationId }) : []
     }}
     takeover={dissolutionPanel} footer={confederationTakeover} moneyProps={moneyProps} standingProps={standingProps}
-    territoryProps={territoryProps} trends={trends} onOpenSection={onOpenSection} />;
+    developmentProps={{ simulationId, record, statistics, mapRecord: overview.map }} trends={trends} onOpenSection={onOpenSection} />;
 
   return (
     <div className="so-grid">

@@ -1,35 +1,42 @@
 import { useEffect, useRef, useState } from 'react';
-import { fetchChronicleArchive, fetchChronicleEdition } from '../api/simulationChronicleApi';
-import { fetchSimulationById } from '../api/simulationsApi';
+import { loadScreenRecord, readScreenRecord } from '../utils/screenMemory';
+import { screenRecords } from '../utils/screenRecords';
+
+const playableStates = (simulation) => (simulation?.states ?? []).filter((state) => !state.isUnEntity);
+const pickTurn = (editions, preferred) => (editions.some((entry) => entry.turnNumber === preferred) ? preferred : editions[0]?.turnNumber ?? null);
 
 // Podaci arhive hronike (REQ-SW-242, REQ-SW-1081): države i godine za filtere, filtrirana izdanja i izabrano izdanje.
 // Greška arhive i greška izdanja su odvojene i imaju svoj ponovni pokušaj.
 // Izdanje iz adrese (?turn=) je izričit izbor i ostaje i van filtera (isOutsideFilter); automatski izbor prati
 // rezultate: ostaje dok je među njima, a inače prelazi na prvi rezultat ili nestaje (REQ-SW-1196).
 function useChronicleArchive(simulationId, filters, requestedTurn, rememberedTurn = null) {
-  const [editions, setEditions] = useState(null);
+  const { q, category, stateId, year } = filters;
+  const filterKey = JSON.stringify([q, category, stateId, year]);
+  // Povratak u istom potezu odmah prikazuje isti spisak i izdanje (REQ-SW-1420).
+  const [known] = useState(() => readScreenRecord(screenRecords.chronicleArchive(simulationId, q, category, stateId, year))?.editions ?? null);
+  const [editions, setEditions] = useState(known);
   const [years, setYears] = useState([]);
-  const [states, setStates] = useState([]);
-  const [fallbackTurn, setFallbackTurn] = useState(null);
+  const [states, setStates] = useState(() => playableStates(readScreenRecord(screenRecords.simulation(simulationId))));
+  const [fallbackTurn, setFallbackTurn] = useState(() => (known ? pickTurn(known, rememberedTurn) : null));
   const initialAutoTurn = useRef(rememberedTurn);
-  const [loadedKey, setLoadedKey] = useState(null);
-  const [edition, setEdition] = useState(null);
+  const [loadedKey, setLoadedKey] = useState(known ? filterKey : null);
+  const [loadedEdition, setEdition] = useState(null);
   const [archiveError, setArchiveError] = useState('');
   const [editionError, setEditionError] = useState('');
   const [archiveAttempt, setArchiveAttempt] = useState(0);
   const [editionAttempt, setEditionAttempt] = useState(0);
   const selectedTurn = requestedTurn ?? fallbackTurn;
-  const { q, category, stateId, year } = filters;
-  const filterKey = JSON.stringify([q, category, stateId, year]);
+  const edition = loadedEdition?.turnNumber === selectedTurn || selectedTurn === null
+    ? loadedEdition : readScreenRecord(screenRecords.chronicleEdition(simulationId, selectedTurn));
   const isArchiveRefreshing = editions !== null && loadedKey !== filterKey && !archiveError;
   const isOutsideFilter = requestedTurn !== null && editions !== null && loadedKey === filterKey
     && !editions.some((entry) => entry.turnNumber === requestedTurn);
 
   useEffect(() => {
-    fetchSimulationById(simulationId)
-      .then((simulation) => setStates((simulation.states ?? []).filter((state) => !state.isUnEntity)))
+    loadScreenRecord(screenRecords.simulation(simulationId), { recent: true })
+      .then((simulation) => setStates(playableStates(simulation)))
       .catch(() => setStates([]));
-    fetchChronicleArchive(simulationId)
+    loadScreenRecord(screenRecords.chronicleArchive(simulationId, '', '', '', ''), { recent: true })
       .then((record) => setYears([...new Set(record.editions.map((entry) => entry.year))]))
       .catch(() => setYears([]));
   }, [simulationId]);
@@ -37,7 +44,7 @@ function useChronicleArchive(simulationId, filters, requestedTurn, rememberedTur
   useEffect(() => {
     let isActive = true;
     const timer = setTimeout(() => {
-      fetchChronicleArchive(simulationId, { q, category, stateId, year })
+      loadScreenRecord(screenRecords.chronicleArchive(simulationId, q, category, stateId, year), { recent: archiveAttempt === 0 })
         .then((record) => {
           if (!isActive) return;
           setArchiveError('');
@@ -45,10 +52,7 @@ function useChronicleArchive(simulationId, filters, requestedTurn, rememberedTur
           setLoadedKey(JSON.stringify([q, category, stateId, year]));
           const candidate = initialAutoTurn.current;
           initialAutoTurn.current = null;
-          setFallbackTurn((current) => {
-            const preferred = current ?? candidate;
-            return record.editions.some((entry) => entry.turnNumber === preferred) ? preferred : record.editions[0]?.turnNumber ?? null;
-          });
+          setFallbackTurn((current) => pickTurn(record.editions, current ?? candidate));
         })
         .catch((loadError) => isActive && setArchiveError(loadError.message));
     }, 250);
@@ -62,7 +66,7 @@ function useChronicleArchive(simulationId, filters, requestedTurn, rememberedTur
     if (selectedTurn === null) return undefined;
     let isActive = true;
     setEditionError('');
-    fetchChronicleEdition(simulationId, selectedTurn)
+    loadScreenRecord(screenRecords.chronicleEdition(simulationId, selectedTurn), { recent: editionAttempt === 0 })
       .then((record) => isActive && setEdition(record))
       .catch((loadError) => isActive && setEditionError(loadError.message));
     return () => {

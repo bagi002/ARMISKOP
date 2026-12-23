@@ -6,18 +6,24 @@ import { usePaper } from './PaperContext';
 // Prve četiri istaknute države razlikuju se šrafurom, ne bojom.
 const HATCHES = [[45, 5], [135, 5], [0, 5], [90, 5]];
 
-// Karta štampana mastilom; crvena je samo za zemljište koje je promijenilo vlasnika.
+// Karta štampana mastilom; crvena je samo za zemljište koje je promijenilo vlasnika. Konfederacija ima deblju spoljnu granicu,
+// a njene članice tanku i isprekidanu (REQ-SW-1426).
 function PaperMap({ picture, height, span = 1 }) {
   const patternId = useId().replaceAll(':', '');
   const { layout } = usePaper();
-  const { news, frame, stateIds, cityIds } = picture;
+  const { news, frame, stateIds, cityIds, openIds } = picture;
   const width = layout ? spanWidth(layout, span) : 240;
   const { view, scale, labels, cities } = useMemo(() => {
     const fitted = fitFrame(frame, height / width);
     const unit = fitted.width / width;
-    return { view: fitted, scale: unit, ...layoutMapLabels(news, fitted, { stateIds, cityIds, scale: unit }) };
-  }, [cityIds, frame, height, news, stateIds, width]);
+    return { view: fitted, scale: unit, ...layoutMapLabels(news, fitted, { stateIds, cityIds, openIds, scale: unit }) };
+  }, [cityIds, frame, height, news, openIds, stateIds, width]);
   const geometry = newsMapGeometry(news);
+  const isUnion = (id) => news.confederations.has(id);
+  // Cijela konfederacija se šrafira prva, pa članica iz iste vijesti dobija svoju šrafuru preko nje.
+  const hatched = [...stateIds].sort((a, b) => Number(isUnion(b)) - Number(isUnion(a)));
+  const regionsOf = (id) => (isUnion(id) ? [geometry.unions[String(id)]] : [id, ...(news.former.get(id) ?? [])].map((state) => geometry.regions[String(state)])).filter(Boolean);
+  const borderClass = (id) => `paper-map-border${stateIds.includes(id) ? ' is-main' : news.confederationOf.has(id) ? ' is-member' : ''}`;
 
   return (
     <svg className="paper-map" viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`} role="img" aria-label={picture.caption}>
@@ -30,15 +36,21 @@ function PaperMap({ picture, height, span = 1 }) {
         ))}
       </defs>
       <path className="paper-map-land" d={geometry.silhouette} />
-      {stateIds.map((id) => <path key={id} d={geometry.regions[String(id)]} fill={`url(#${patternId}-${id})`} />)}
+      {hatched.map((id) => regionsOf(id).map((d, index) => (
+        <g key={`${id}-${index}`}>
+          {news.confederationOf.has(id) ? <path className="paper-map-land" d={d} /> : null}
+          <path d={d} fill={`url(#${patternId}-${id})`} />
+        </g>
+      )))}
       {geometry.changed ? <path className="paper-map-changed" d={geometry.changed} /> : null}
       {Object.entries(geometry.regions).map(([id, d]) => (
-        <path key={id} className={`paper-map-border${stateIds.includes(Number(id)) ? ' is-main' : ''}`} d={d} vectorEffect="non-scaling-stroke" />
+        <path key={id} className={borderClass(Number(id))} d={d} vectorEffect="non-scaling-stroke" />
       ))}
       <path className="paper-map-coast" d={geometry.silhouette} vectorEffect="non-scaling-stroke" />
+      {[...news.confederations.keys()].map((id) => <path key={id} className="paper-map-border is-union" d={geometry.unions[String(id)]} vectorEffect="non-scaling-stroke" />)}
       <g fontSize={13 * scale} strokeWidth={4 * scale}>
         {labels.map((label) => (
-          <text key={label.id} className={`paper-map-label${label.isMain ? ' is-main' : ''}`} x={label.x} y={label.y} dy="0.35em">{label.name}</text>
+          <text key={label.id} className={`paper-map-label${label.isMain || label.isUnion ? ' is-main' : ''}`} x={label.x} y={label.y} dy="0.35em">{label.name}</text>
         ))}
         {cities.map((city) => (
           <g key={city.id} className="paper-map-city">

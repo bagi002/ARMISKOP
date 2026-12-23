@@ -1,13 +1,26 @@
 import { LAND_PHOTOS } from './photosLand.js';
 import { STATE_PHOTOS } from './photosState.js';
 
-// Arhivske fotografije Hronike (REQ-SW-1380). Slike su dio igre i rade bez interneta; izbor je isti pri svakom otvaranju izdanja.
+// Arhivske fotografije i ilustracije Hronike (REQ-SW-1380). Slike su dio igre i rade bez interneta; izbor je isti pri svakom otvaranju izdanja.
 const PHOTO_LICENSE = { name: 'CC BY 2.0', url: 'https://creativecommons.org/licenses/by/2.0/' };
 const SOURCES_PATH = '/novine/izvori.html';
 
-const PHOTOS = [...STATE_PHOTOS, ...LAND_PHOTOS].map(([id, width, height, themes, caption, title, author, source]) => ({
-  id, width, height, themes: themes.split(' '), caption, title, author, source, src: `/novine/${id}.webp`
-}));
+const PHOTOS = [...STATE_PHOTOS, ...LAND_PHOTOS].map(
+  ([id, width, height, themes, caption, title, author, source, period = 0, kind = 'archive', license = PHOTO_LICENSE.name, isColor = false]) => ({
+    id, width, height, themes: themes.split(' '), caption, title, author, source,
+    period: Number(period) || 0, kind, license, isColor: Boolean(isColor), src: `/novine/${id}.webp`
+  })
+);
+
+// Period izdanja po godini (#1024, #1025): 1 = 1945–1969, 2 = 1970–1994, 3 = 1995–2019, 4 = 2020–2050.
+function periodOfYear(year) {
+  const numeric = Number(year);
+  if (!Number.isFinite(numeric)) return 0;
+  if (numeric <= 1969) return 1;
+  if (numeric <= 1994) return 2;
+  if (numeric <= 2019) return 3;
+  return 4;
+}
 
 // Grad iz vijesti ima prednost ako postoji njegova fotografija.
 const CITY_PHOTOS = {
@@ -30,7 +43,7 @@ const THEMES_BY_TYPE = {
   company_crisis: 'fabrika novac', company_recovery: 'fabrika masine', company_credit: 'novac', company_credit_repaid: 'novac',
   factory_built: 'gradnja fabrika', factory_closed: 'fabrika', factory_investment_top: 'masine fabrika', factory_investment_leaders: 'fabrika celik',
   factory_record: 'celik masine', infrastructure_investment_leaders: 'gradnja zeljeznica energija', university_investment_leaders: 'univerzitet nauka',
-  university_founded: 'univerzitet', university_milestone: 'univerzitet nauka', engineer_best_graduate: 'nauka univerzitet', engineer_record: 'nauka masine',
+  university_founded: 'univerzitet', university_milestone: 'univerzitet nauka', engineer_best_graduate: 'diploma nauka univerzitet', engineer_record: 'nauka masine',
   brain_drain: 'univerzitet zeljeznica', migration_wave: 'zeljeznica narod', city_milestone: 'grad', largest_city: 'grad narod', capital_moved: 'grad vlada',
   population_milestone: 'narod grad', city_majority: 'grad narod', state_credit: 'novac', state_grant: 'novac knjiga', world_record: 'novac grad',
   un_treasury_empty: 'novac un', imf_loan_disbursed: 'novac un', imf_loan_unfunded: 'novac un', independence_vote: 'glasanje narod',
@@ -65,8 +78,19 @@ function storyThemes(story) {
   return `${weapon ?? ''} ${THEMES_BY_TYPE[story.type] ?? ''} ${THEMES_BY_CATEGORY[story.category] ?? 'grad'}`.trim().split(/\s+/);
 }
 
-// Jedna fotografija se u izdanju pojavljuje najviše jednom.
-function createPhotoDesk(seed) {
+// Jedna fotografija se u izdanju pojavljuje najviše jednom; prednost ima period izdanja, pa slike za sve periode, pa najbliži period.
+function rankByPeriod(photos, targetPeriod) {
+  if (!targetPeriod) return photos;
+  const exact = photos.filter((photo) => photo.period === targetPeriod);
+  if (exact.length) return exact;
+  const any = photos.filter((photo) => photo.period === 0);
+  if (any.length) return any;
+  const bestDistance = Math.min(...photos.map((photo) => Math.abs(photo.period - targetPeriod)));
+  return photos.filter((photo) => Math.abs(photo.period - targetPeriod) === bestDistance);
+}
+
+function createPhotoDesk(seed, year = null) {
+  const editionPeriod = periodOfYear(year);
   const used = new Set();
   const take = (photo) => {
     if (photo) used.add(photo.id);
@@ -75,14 +99,18 @@ function createPhotoDesk(seed) {
   const pick = (themes, salt) => {
     for (const theme of themes) {
       const free = PHOTOS.filter((photo) => !used.has(photo.id) && photo.themes.includes(theme));
-      if (free.length) return take(free[hashText(`${seed}:${salt}:${theme}`) % free.length]);
+      if (free.length) {
+        const pool = rankByPeriod(free, editionPeriod);
+        return take(pool[hashText(`${seed}:${salt}:${theme}`) % pool.length]);
+      }
     }
     return null;
   };
   return {
     forStory(story) {
       const cities = (story.links ?? []).filter((link) => link.kind === 'city').flatMap((link) => CITY_PHOTOS[plainName(link.label)] ?? []);
-      const cityPhoto = PHOTOS.find((photo) => cities.includes(photo.id) && !used.has(photo.id));
+      const cityFree = PHOTOS.filter((photo) => cities.includes(photo.id) && !used.has(photo.id));
+      const cityPhoto = cityFree.length ? rankByPeriod(cityFree, editionPeriod)[0] : null;
       return cityPhoto ? take(cityPhoto) : pick(storyThemes(story), story.key);
     },
     fillers(section, count) {
@@ -95,4 +123,4 @@ function createPhotoDesk(seed) {
   };
 }
 
-export { PHOTOS, PHOTO_LICENSE, SOURCES_PATH, createPhotoDesk, hashText };
+export { PHOTOS, PHOTO_LICENSE, SOURCES_PATH, createPhotoDesk, hashText, periodOfYear };

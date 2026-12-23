@@ -50,3 +50,26 @@
 .gs-turn-transition-card small { color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 @keyframes gs-turn-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .gs-turn-transition { animation: none; } }
+
+/* Zajednička odluka o zahtjevima republika (REQ-SW-1410, #887): tabela se pomjera, a zbir i slanje ostaju vidljivi. */
+.ui-modal.joint-demand-modal { width: min(1240px, 100%); }
+.joint-demand-tools { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.joint-demand-tools p { flex: 1; margin: 0; color: var(--ui-dim); }
+.joint-demand-table { max-height: min(560px, 56vh); overflow: auto; }
+.joint-demand-table .ui-table :is(td, th[scope='row']) { vertical-align: middle; }
+.joint-demand-table th[scope='row'] .ui-chip { margin-left: 8px; white-space: nowrap; }
+.joint-demand-table :is(.is-nowrap, .positive, .negative:not([role])) { white-space: nowrap; }
+.joint-demand-table td small { white-space: nowrap; display: block; color: var(--ui-dim); }
+.joint-demand-table tr.is-different { box-shadow: inset 3px 0 var(--ui-amber); }
+.joint-demand-answer { display: flex; flex-wrap: wrap; min-width: 312px; align-items: center; gap: 8px; }
+.joint-demand-answer select { width: 210px; }
+.joint-demand-answer label { display: flex; align-items: center; gap: 4px; margin: 0; }
+.joint-demand-answer input { width: 76px; }
+.joint-demand-foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; }
+.joint-demand-foot dl { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0; }
+.joint-demand-foot dt { color: var(--ui-dim); }
+.joint-demand-foot dd { margin: 0; color: var(--ui-ink); font: 700 22px/1.1 var(--ui-font-display); font-variant-numeric: tabular-nums; }
+.joint-demand-foot dd.negative { color: var(--ui-red); }
+.gov-decision-members { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; color: var(--ui-ink-soft); }
+.joint-demand-modal .negative { color: var(--ui-red); }
+.joint-demand-table .positive { color: var(--ui-green); }

@@ -19,8 +19,9 @@ function ContributionText({ post }) {
 }
 
 // Nosilac funkcije (REQ-SW-624): ko je, kompetencija, sta daje drzavi i imenovanje/razrjesenje.
+// onOpenPerson: prozor ministra ovdje pita za nesačuvane izmjene prije odlaska na dosije osobe (REQ-SW-1422).
 // shortage: nema koga imenovati, pa je „Imenuj“ zaključano i razlog stoji ispod njega (REQ-SW-1385).
-function MinisterSection({ simulationId, post, canEdit, busy, shortage = null, onAppoint, onDismiss }) {
+function MinisterSection({ simulationId, post, canEdit, busy, shortage = null, onAppoint, onDismiss, onOpenPerson }) {
   const { holder } = post;
   if (!holder) {
     return (
@@ -37,7 +38,7 @@ function MinisterSection({ simulationId, post, canEdit, busy, shortage = null, o
       <div className="gov-minister-who">
         <EngineerAvatar engineer={holder} size="xl" />
         <div>
-          <Link to={engineerPath(simulationId, holder.id)} className="gov-minister-name">{holder.fullName}</Link>
+          <Link to={engineerPath(simulationId, holder.id)} className="gov-minister-name" onClick={onOpenPerson}>{holder.fullName}</Link>
           <span className="gov-perk-badge" style={{ '--gov-color': ministryColor(holder.perkMinistry) }}>Perk {holder.perkLabel} · nivo {level}/10</span>
           <span className="gov-seat-competence"><span className="gov-seat-bar"><span style={{ width: `${level * 10}%` }} /></span><small>kompetencija</small></span>
           <small className="gov-perk-meaning">{holder.perkLabel}: {perkEffectText(holder)}</small>

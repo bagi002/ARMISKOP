@@ -69,7 +69,7 @@ function StateArmyUpkeepCard({ upkeep }) {
       />
       {filtered.length > COLLAPSED_ROWS ? (
         <GameButton variant="ghost" className="state-upkeep-more" onClick={() => setShowAll(!showAll)}>
-          {showAll ? 'Prikazi manje' : `Prikazi sve (${filtered.length})`}
+          {showAll ? 'Prikaži manje' : `Prikaži sve (${filtered.length})`}
         </GameButton>
       ) : null}
       {armies.length > 1 ? (

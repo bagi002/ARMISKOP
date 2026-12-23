@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchKinSupport, sendKinSupport } from '../api/simulationKinSupportApi';
+import { sendKinSupport } from '../api/simulationKinSupportApi';
 import { useMultiplayer } from '../context/MultiplayerContext';
+import { screenRecords } from '../utils/screenRecords';
 import useActionToasts from './useActionToasts';
+import useScreenRecord from './useScreenRecord';
 
 // Podaci i radnje Sunarodnika (REQ-SW-649, REQ-SW-650). `enabled: false` ne traži zapis tuđe države (REQ-SW-1364).
 function useKinSupport(simulationId, stateId, { enabled = true } = {}) {
   const access = useMultiplayer();
-  const [record, setRecord] = useState(null);
+  const { record: known, setRecord, loadRecord } = useScreenRecord(screenRecords.kinSupport(simulationId, stateId));
+  const record = enabled ? known : null;
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -14,15 +17,14 @@ function useKinSupport(simulationId, stateId, { enabled = true } = {}) {
 
   const load = useCallback(async () => {
     try {
-      setRecord(await fetchKinSupport(simulationId, stateId));
+      setRecord(await loadRecord());
       setError('');
     } catch (loadError) {
       setError(loadError.message);
     }
-  }, [simulationId, stateId]);
+  }, [loadRecord, setRecord]);
 
   useEffect(() => {
-    setRecord(null);
     setError('');
     if (enabled) load();
   }, [enabled, load]);

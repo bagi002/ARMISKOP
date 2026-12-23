@@ -5,6 +5,7 @@ import {
   normalizeSimulationStateUpdatePayload,
   normalizeStateBudgetTransferPayload
 } from './simulationPayloads';
+import { shareInFlightGet } from './sharedGetRequest';
 
 const runtimeHost = globalThis.location?.hostname ?? 'localhost';
 const runtimeApiUrl = `http://${runtimeHost}:3001/api`;
@@ -60,8 +61,11 @@ export async function deleteSimulation(simulationId) {
 }
 
 export async function fetchSimulationById(simulationId, { signal } = {}) {
-  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}`, { signal });
-  return parseApiResponse(response, 'Traženi podaci simulacije nisu dostupni.');
+  const url = `${API_BASE_URL}/simulations/${simulationId}`;
+  return shareInFlightGet(url, async () => {
+    const response = await fetch(url);
+    return parseApiResponse(response, 'Traženi podaci simulacije nisu dostupni.');
+  }, { simulationId, signal });
 }
 export async function createSimulationState(simulationId, payload) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/states`, {

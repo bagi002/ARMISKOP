@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  addGeneralGoal, deleteGeneralGoal, fetchGeneral, moveGeneralGoal, updateGeneralGoal
+  addGeneralGoal, deleteGeneralGoal, moveGeneralGoal, updateGeneralGoal
 } from '../api/simulationGeneralApi';
 import { saveMandateOption, saveMandateOptions } from '../api/simulationGovernmentApi';
+import { screenRecords } from '../utils/screenRecords';
+import useScreenRecord from './useScreenRecord';
 
 // Kartica General (REQ-SW-401, REQ-SW-1373): zapis generala; izmjene ciljeva vracaju svjez zapis, opcije se cuvaju preko mandata.
 function useArmyGeneral(simulationId, armyId) {
-  const [record, setRecord] = useState(null);
+  const { record, setRecord, loadRecord } = useScreenRecord(screenRecords.general(simulationId, armyId));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      setRecord(await fetchGeneral(simulationId, armyId));
+      setRecord(await loadRecord());
       setError('');
     } catch (loadError) {
       setError(loadError.message);
     }
-  }, [simulationId, armyId]);
+  }, [loadRecord, setRecord]);
 
   useEffect(() => {
     load();

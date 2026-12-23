@@ -172,7 +172,8 @@ const COMPANY_TABLES = [
   'CREATE INDEX IF NOT EXISTS idx_company_products_company ON simulation_company_products(company_id);',
   'CREATE INDEX IF NOT EXISTS idx_company_inventory_product ON simulation_company_inventory(product_id);',
   'CREATE INDEX IF NOT EXISTS idx_company_orders_company ON simulation_company_orders(company_id, status);',
-  'CREATE INDEX IF NOT EXISTS idx_company_ledger_company ON simulation_company_ledger(company_id, turn);'
+  'CREATE INDEX IF NOT EXISTS idx_company_ledger_company ON simulation_company_ledger(company_id, turn);',
+  'CREATE INDEX IF NOT EXISTS idx_company_ledger_sim_turn ON simulation_company_ledger(simulation_id, turn);'
 ];
 
 async function ensureCompanyCoreSchema(run, all) {

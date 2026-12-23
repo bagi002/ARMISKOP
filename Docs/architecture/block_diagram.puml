@@ -2550,6 +2550,10 @@ component "Raspored mape (.map-hud): MapToolbar gore, MapLegend lijevo,\nMapDeta
 component "useMapScene\n(model, legenda, scena; bez stanja panela; REQ-SW-955)" as MapScene955
 MapScreen586 --> MapHud955
 MapScreen586 --> MapScene955
+' REQ-SW-1418: prikaz jednog vida vojske (#1010)
+component "Vid vojske na mapi\n(MapBranchFilter, mapBranchFilterUi, useMapUnitLayer)" as MapBranch1010
+MapHud955 --> MapBranch1010 : Sve / KoV / RV i PVO
+MapBranch1010 --> MovementUi351 : izbor, okvir i naređenja samo za prikazane
 
 
 ' REQ-SW-587: drzava i grad kao dosije
@@ -4198,10 +4202,10 @@ component "Postojeći dosijei\nOdnosi, rat, depeše, predlozi" as DecisionTarget
 Headquarters584 --> HeadquartersDesk630 : SP/MP, modul headquarters
 HeadquartersDesk630 --> HeadquartersData584 : posljednji poznati podaci
 component "Kadar izabrane države\nHeadquartersMap" as HeadquartersMap707
-component "Pregled posljednjeg izdanja\nDispatchFeed" as HeadquartersEdition707
+component "Šta se promijenilo kod mene\nStateChanges / headquartersChangesUi\n(REQ-SW-1423)" as HeadquartersEdition707
 HeadquartersDesk630 --> MapPreview954 : postojeća mapa i vidljivost
 MapPreview954 --> HeadquartersMap707 : fokus, rijeke, jezera, vidljivi gradovi i susjedi (REQ-SW-1353)
-HeadquartersDesk630 --> HeadquartersEdition707 : glavna i ostale vijesti
+HeadquartersDesk630 --> HeadquartersEdition707 : brojevi i domaći događaji
 HeadquartersDesk630 --> DecisionQueue630
 DecisionQueue630 --> DecisionTarget630 : konkretan predmet i povratna adresa
 
@@ -4212,7 +4216,11 @@ component "Sklopljeni red preuzimanja\nConfederationTakeoverPanel\n(REQ-SW-1367)
 component "Teritorija / StateTerritoryDesk" as StateTerritory653
 component "Grad i fabrika / SimulationCityPage" as StateCity653
 StateDesk653 --> DeskContext860 : ime, puno zaglavlje, povratak i Ustanak (REQ-SW-1348)
-StateDesk653 --> StateOverview653 : izabrana država, fokusirana karta (HeadquartersMap, #822, #937) i pokazatelji
+StateDesk653 --> StateOverview653 : izabrana država, grafikon razvoja i pokazatelji
+component "Razvoj države\nStateDevelopmentCard / stateDevelopmentUi\n(REQ-SW-1424)" as StateDevelopment1011
+StateOverview653 --> StateDevelopment1011 : izabrani pokazatelj, Statistika, mapa za susjede
+StateDevelopment1011 --> ChronicleMilestones1011 : GET /chronicle/states/:stateId/milestones
+component "stateMilestonesService / homeStoryMatcher\n(REQ-SW-1424)" as ChronicleMilestones1011
 StateOverview653 --> TakeoverRow928 : dno Pregleda kad je dostupno (details + GameModal)
 StateDesk653 --> StateTerritory653 : gradovi, fabrike, postojeća prava
 StateTerritory653 <--> StateCity653 : tačan predmet, povratak sa izborom i opsegom
@@ -4268,13 +4276,15 @@ DefenseDesk633 --> DefenseEditor634 : izabrana smjernica
 DefenseEditor634 --> DefenseRecords633 : postojeći POST opcije i dozvole
 
 ' REQ-SW-1300: radni prostor Vlade (#635)
-component "Kabinet Komandnog stola
-(registar resora, odluke i rekonstrukcija)" as CabinetDesk635
-component "Dosije resora
-(nosilac, smjernice, izvještaj i istorija)" as MinistryDesk635
+' REQ-SW-1421 i REQ-SW-1422: okrugli sto i prozor ministra (#1016, #1017)
+component "Okrugli sto vlade
+(mjesta, odluke u sredini, zamjena ministara)" as CabinetDesk635
+component "Prozor ministra
+(nosilac, odluke, smjernice, učinak i plan, istorija)" as MinistryDesk635
 CabinetDesk635 --> Government624 : postojeći zapis, akcije i prava
-CabinetDesk635 --> MinistryDesk635 : izabrani resor
-CabinetDesk635 --> DefenseDesk633 : Odbrana i povratak
+CabinetDesk635 --> MinistryDesk635 : izabrano mjesto
+MinistryDesk635 --> Government624 : mandat, nacrt i odluke ministra
+MinistryDesk635 --> DefenseDesk633 : „Otvori Odbranu“ i povratak
 
 ' REQ-SW-1301: radna mapa Komandnog stola (#636)
 component "Radna mapa
@@ -4301,6 +4311,11 @@ ArmyWorkspace794 --> ArmyCover826 : fali, naručeno, stvarno fali
 ' REQ-SW-1339: udio sa naručenim i odnos KoV : RV i PVO (#834)
 component "Odnos vidova\nArmyBranchBalanceBar" as ArmyBranch834
 ArmyWorkspace794 --> ArmyBranch834 : poeni KoV i RV i PVO (trenutno i sa naručenim)
+' REQ-SW-1431: Pregled u tri pitanja (#1018)
+component "Pregled u tri pitanja\n(armyBriefUi; ForcePart, ShortagePart, WorthPart)" as ArmyBrief1018
+ArmyWorkspace794 --> ArmyBrief1018 : jedinice, manjak, poeni i trošak
+ArmyBrief1018 --> ArmyCover826 : isti račun kao Naoružanje i Nabavka
+ArmyBrief1018 --> ArmyBranch834 : odnos vidova
 
 component "Registar ratova i dokumenata (#642, REQ-SW-1303)" as WarRegister642
 component "Radni prikazi rata, bitke i pregovora" as WarWork642
@@ -4467,16 +4482,59 @@ ArmyAutoOpen1366 --> ArmyDetailsPage : direktan ulaz kada je tačno jedna vlasti
 
 ' REQ-SW-1375, REQ-SW-1376: karta formacija i reorganizacija (#962)
 component "Karta formacija\n(ArmyMapDesk, formationAreasPainter)" as ArmyMap962
-Formations863 --> ArmyMap962 : prikaz Karta
+Formations863 --> ArmyMap962 : prikaz Karta, preko cijele površine
 ArmyMap962 --> Regroup863 : male izmjene i novi sastav
 ArmyMap962 --> GroupBatch863 : move za prihvaćene stavke
 ArmyMap962 --> MovementUi351 : naređenja za daleke jedinice
+
+' REQ-SW-1432: stvarni prostor formacija na karti vojske (#1020)
+component "Prostor formacija po nivou\n(armyTerritoryUi, useArmyTerritory, armyMapAreasUi,\nFormationLevelTools)" as ArmyTerritory1020
+component "Zone države\n(shared: responsibilityZones)" as StateZones1020
+ArmyMap962 --> ArmyTerritory1020 : nivo, rod i izabrana formacija
+ArmyTerritory1020 --> StateZones1020 : isti račun kao na glavnoj mapi (REQ-SW-1246)
 
 ' REQ-SW-1377: prostor formacije (#963)
 component "Raspored po prostoru\n(useFormationArea, armyAreaUi; shared: areaDeploymentPlanner)" as FormationArea963
 ArmyMap962 --> FormationArea963 : nacrtana linija i izabrana formacija
 FormationArea963 --> MovementUi351 : garrison, move ili rebase za svaku jedinicu
 FormationArea963 --> GroupBatch863 : area (simulation_army_groups.map_area)
+
+' REQ-SW-1433: u miru bataljoni u gradovima (#1022)
+component "Gradovi u miru\n(shared: peaceCityPosts; armyFieldUnitsUi, FieldUnitsNotice)" as PeaceCities1022
+component "Rat ili mir vojske\n(backend: armyWarStateRepository)" as ArmyWarState1022
+FormationArea963 --> PeaceCities1022 : mjesta i dijeljenje gradova u miru
+ArmyWarState1022 --> FormationArea963 : isAtWar uz podatke vojske
+PeaceCities1022 --> MovementUi351 : garrison za bataljon van grada
+
+' REQ-SW-1434: pomjeranje granice između formacija (#1021)
+component "Pomjeranje granice\n(useFormationBorders, armyBorderUi, armyBorderPlanUi,\nborderOverlay, BorderTask)" as FormationBorders1021
+component "Savijanje granice i ko kreće\n(shared: borderShift, borderDeployment)" as BorderRules1021
+component "Upis granica i naređenja\n(backend: simulationArmyBorderRepository)" as BorderWrite1021
+ArmyTerritory1020 --> FormationBorders1021 : stvarna podjela teritorije
+ArmyMap962 --> FormationBorders1021 : miš na granici
+FormationBorders1021 --> BorderRules1021 : nova podjela i najmanje kretanja
+BorderRules1021 --> PeaceCities1022 : najbliži grad u miru
+FormationBorders1021 --> GroupBatch863 : borders (prostori i naređenja zajedno)
+GroupBatch863 --> BorderWrite1021 : jedna transakcija
+
+' REQ-SW-1435: Naoružanje sa jasnim sljedećim korakom (#1023)
+component "Nalaz, kategorije i najslabije jedinice\n(WeaponBrief, WeaponCategoryTable, WeakestUnits,\narmyWeaponBriefUi)" as WeaponBrief1023
+component "Prijedlog zamjene jačim\n(shared: reserveUpgradePlan)" as UpgradePlan1023
+ArmyWeapons951 --> WeaponBrief1023 : izabrani čvor
+WeaponBrief1023 --> UpgradePlan1023 : poeni prije potvrde
+WeaponBrief1023 --> UpgradeApi478 : potvrđena zamjena, uz kategoriju
+UpgradePlan1023 ..> UpgradeRepo478 : isto pravilo i redoslijed
+
+' REQ-SW-1417: jedna ploča posla i tri vrste izbora (#1019)
+component "Zaglavlje i pretraga Rasporeda\n(FormationHead, FormationSearch)" as FormationHead1019
+component "Ploča posla\n(useFormationTask, armyTaskUi, components/army/task)" as ArmyTask1019
+component "Radnje jednog čvora\n(armyNodeActionsUi, ArmyActionList)" as NodeActions1019
+Formations863 --> FormationHead1019 : prikaz, vid vojske, pretraga i filteri
+Formations863 --> ArmyTask1019 : izbor i osnovni posao prikaza
+ArmyMap962 --> ArmyTask1019 : spisak formacija, prostor i reorganizacija
+ArmyTask1019 --> NodeActions1019 : „Još“
+ArmyTask1019 --> GroupBatch863 : premještanje, nova formacija, popuna
+ArmyTask1019 --> MovementUi351 : naređenja za izbor
 
 ' REQ-SW-1370 do REQ-SW-1374: stablo organizacije i kartice vojske (#951, #892, #916, #930)
 component "Stablo vojske\n(ArmyTree, okvir sa brojevima, prikaz preko cijelog ekrana)" as ArmyTree951
@@ -4485,7 +4543,7 @@ component "Naoružanje: putanja kao naslov, Popuna i Komada\n(ArmyNodeHeader, Ar
 component "Nabavke: ugovori i naredni potezi\n(ArmyContractsDesk, ContractCalendar)" as ArmyContracts951
 component "Stilovi generala\n(shared: generalStyles; GeneralStyleBar, GeneralStylePreview)" as GeneralStyles951
 component "Više opcija mandata u jednoj transakciji\n(backend: POST /mandates/:post/options)" as MandateBatch951
-component "Potrebna pažnja sa narudžbom\n(buildShortageAttention, ArmyAttentionCard)" as ArmyAttention951
+component "Šta mi fali: popuna kategorije ili narudžba\n(buildShortageBrief, ShortagePart; POST …/refill { category })" as ArmyAttention951
 Formations863 --> ArmyTree951 : prvi prikaz; isti izbor kao Spisak i karta
 ArmyTree951 --> ArmyTreeActions951 : izbor dok je stablo preko cijelog ekrana
 ArmyTree951 --> GroupBatch863 : prevlačenje = move | createFormation
@@ -4507,7 +4565,7 @@ TurnReplay881 ..> TurnRefresh577 : poslije prikaza Hronika
 component "Prelom lista\n(utils/newspaper: paperPlan, paperPagination, paperSettle, paperColumns, paperLayout)" as PaperLayout880
 component "NewspaperReader\n(usePaperPages, usePaperTurning, PaperStage, PaperToolbar)" as PaperReader880
 component "Slike u listu\n(paperPictures, photoLibrary, paperMap, paperChart)" as PaperPictures880
-folder "frontend/public/novine\n(166 fotografija CC BY 2.0, izvori.html)" as PaperPhotos880
+folder "frontend/public/novine\n(slobodne licence + Gemini ilustracije po periodima, izvori.html)" as PaperPhotos880
 component "Slike iz igre\n(chronicleVisualsService, chronicleCharts, cellRuns)" as ChronicleVisuals880
 ChronPopup242 --> PaperReader880
 ChronicleReader1308 --> PaperReader880
@@ -4515,7 +4573,7 @@ PaperReader880 --> PaperLayout880 : plan i izmjerene visine -> strane
 PaperLayout880 --> PaperPictures880 : slika uz vijest i popuna strane
 PaperPictures880 --> PaperPhotos880
 ChronService238 --> ChronicleVisuals880 : edition.visuals
-ChronicleVisuals880 --> DB : snimci izdanja (snapshot.map), mapa, gradovi
+ChronicleVisuals880 --> DB : snimci izdanja (snapshot.map, politics.confederations - REQ-SW-1426), mapa, gradovi
 ' REQ-SW-1382, REQ-SW-1383: izvještaj poteza (#880)
 component "Izvještaj poteza / podaci\n(turnReportCapture, turnReportService, shared/turnReport/cashReport)" as TurnReportData880
 component "Izvještaj poteza / ekran\n(useTurnFlow, useTurnReport, TurnReport, TurnFlowLayers)" as TurnReportUi880
@@ -4524,6 +4582,7 @@ TurnReportData880 --> ChronService238 : vijesti kod nas i jedna iz svijeta
 GameShell572 --> TurnReportUi880 : prikaz na mapi, Hronika, izvještaj
 TurnReportUi880 --> TurnReportData880 : GET multiplayer/turn-report
 TurnReportUi880 ..> ChronPopup242 : čeka zatvaranje
+TurnReportUi880 --> HeadquartersEdition707 : isti izvještaj poteza (REQ-SW-1423)
 ' REQ-SW-1384: jedna promjena stanovništva (#872)
 component "Pokazatelji i upozorenja države\n(stateTrendsUi, stateAlertsUi)" as StateTrends872
 StateTrends872 --> DB : GET /statistics (završeni potezi) i sadašnji zapis države
@@ -4534,7 +4593,7 @@ CandidateShortage869 --> DB : GET government (kandidati, funkcije, rekonstrukcij
 component "Pregovor sa tri strane\n(NegotiationPanel, negotiationDiffUi)" as NegotiationDesk896
 NegotiationDesk896 --> DB : POST negotiations/:id/counter i /sign (nepromijenjeno)
 ' REQ-SW-1387: Ekonomija sa četiri kartice (#889)
-component "Ekonomija: Novac i Obaveze\n(StateMoneyDesk, StateDutiesDesk)" as EconomyDesk889
+component "Ekonomija: Novac i Obaveze\n(StateMoneyDesk, StateDutiesDesk, stateDutiesUi, DutyDocument, dutyDocumentUi)\n(REQ-SW-1387, REQ-SW-1427, REQ-SW-1428)" as EconomyDesk889
 EconomyDesk889 --> DB : GET finances i contracts?stateId, POST budget-shares i debts/repay (nepromijenjeno)
 ' REQ-SW-1388: registar fabrika na Komandnom stolu (#877)
 component "Svijet → Fabrike\n(WorldFactoriesDesk)" as FactoriesDesk877
@@ -4591,6 +4650,99 @@ TurnTaskViews879 --> TurnTasks879 : GET multiplayer/command-summary (tasks)
 TurnTasks879 --> DB : odluke, ponude, vlada, vojske, kase, gradovi
 
 ' REQ-SW-1402: privremena debug oznaka stranice (#991, uklanjanje #992)
-component "PausePageLabel\n(oznaka stranice, Kopiraj)" as PausePageLabel1402
+component "PausePageLabel
+(oznaka stranice, Kopiraj)" as PausePageLabel1402
 PauseMenu572 --> PausePageLabel1402 : pagePath
+
+' REQ-SW-1403: redoslijed scenarija i sklopljen red Uskoro (#936)
+component "ScenarioSoonToggle + groupScenariosByStatus
+(spremni, traže dopunu, sklopljeno Uskoro)" as ScenarioOrder936
+Library960 --> ScenarioOrder936
+WizardScenario961 --> ScenarioOrder936
+
+' REQ-SW-1404: podjela koda po ekranima (#925)
+component "lazyRoutes + RouteLoadingFallback\n(React.lazy, prefetch Mapa/Država/Vojska)" as LazyRoutes925
+component "chunkLoadError + RenderRecovery\n(poruka + Učitaj ponovo)" as ChunkRecovery925
+LazyRoutes925 --> ChunkRecovery925
+
+' REQ-SW-1405: dijeljenje GET zahtjeva u toku i zajednički zapisi (#924)
+component "sharedGetRequest\n(seat|url, bez keša)" as SharedGet924
+component "simulationSharedCache\n(simulation, latestChronicle, map po sjedištu)" as SharedCache924
+SharedCache924 --> SharedGet924
+
+' REQ-SW-1410: zajednička odluka o zahtjevima republika (#887)
+component "Zajednički prozor\n(tabela, slanje, ishod po redu)" as JointDemand887
+component "Zahtjevi republika\n(rightsDemandGroupService)" as RightsGroup887
+JointDemand887 --> RightsGroup887 : GET rights-demands, POST rights-demands/answers
+RightsGroup887 --> DB : odluka po odluka, svaka u svojoj transakciji
+
+' REQ-SW-1411: Pregled Odbrane na jednom ekranu (#888)
+component "Pregled Odbrane\n(kasa, manjak, ministar, mandat, odluke)" as DefenseOverview888
+component "Manjak opreme po vojsci\n(armyShortageService)" as ArmyShortage888
+DefenseOverview888 --> ArmyShortage888 : GET states/:id/army-shortages
+ArmyShortage888 --> DB : jedinice, Rezerva i otvoreni ugovori
+note right of ArmyShortage888 : isti račun koristi i spisak „Za ovaj potez“
+
+' REQ-SW-1412: Ulazni ekran UN-a (#895)
+component "Ulaz u UN\n(glasanja, moje obaveze, stanje)" as UnEntry895
+component "Posljedica rezolucije po članici\n(unResolutionImpact)" as UnImpact895
+UnEntry895 --> UnImpact895 : memberImpacts u stanju UN-a
+UnImpact895 --> DB : važeće rezolucije, pravila i mjere članica
+note right of UnImpact895 : isti račun kojim se UN pravila sprovode
+
+' REQ-SW-1413: Zvuk igre (#900)
+component "Zvuk igre\n(gameSound, gameSoundTriggers)" as GameSound900
+artifact "public/sounds\n(5 × mp3, CC0)" as SoundFiles900
+component "Podešavanja: klizač Zvuk" as SoundSettings900
+SoundSettings900 --> GameSound900 : jačina 0–100
+' REQ-SW-1429: muzika u pozadini (#1009)
+component "Muzika\n(gameMusic, musicTracks, useMusicMood)" as GameMusic1009
+artifact "public/music\n(numere i LICENSE.md)" as MusicFiles1009
+SoundSettings900 --> GameMusic1009 : klizač Muzika, sljedeća numera
+GameMusic1009 --> MusicFiles1009 : samo numera koja se svira
+GameSound900 --> SoundFiles900 : učitava poslije prve radnje igrača
+note right of GameSound900 : okidači su glavno dugme, potvrđena radnja\nservera, nova stavka spiska i kraj poteza
+
+' REQ-SW-1414: Vidljiva promjena podataka (#903)
+component "Pokret podataka\n(dataMotion)" as DataMotion903
+component "Kasa, tabele i trake" as MovingParts903
+MovingParts903 --> DataMotion903 : ranije prikazana vrijednost
+DataMotion903 --> MovingParts903 : odbroji, zasvijetli ili klizi
+note right of DataMotion903 : pokret prati samo radnju ili potez\ni čeka dok ekran poteza pokriva igru
+
+' REQ-SW-1415: Bogatiji prelazi (#1003)
+component "Prelazi koje CSS ne može sam\n(motion, exitMotion)" as Motion1003
+component "Kartice, prozori i depeše" as MovingUi1003
+MovingUi1003 --> Motion1003 : nova kartica, zatvoren prozor, nova depeša
+note right of Motion1003 : prozor je već zatvoren;\nna 120 ms ostaje samo njegova slika
+
+' REQ-SW-1416: indeksi za kasnu partiju (#923)
+component "Indeksi SQLite za kasnu partiju\n(kompanije, nabavka, ulaganja)" as LateTurnIdx923
+LateTurnIdx923 --> DB : 11 indeksa (bez punog SCAN-a)
+
+' REQ-SW-1419: raspodjela do 100% (#1012)
+component "Raspodjela do 100%\n(shareBalanceUi, useShareBalance, ShareSlider)" as ShareBalance1012
+component "Tok novca i kase\n(StateMoneyStream, StatePotCards, stateMoneyStreamUi)\n(REQ-SW-1425)" as MoneyShares1012
+EconomyDesk889 --> MoneyShares1012 : prilivi, plaćanja i nacrt
+component "Budžeti vojski\n(DefenseArmyBudgets)" as ArmyShares1012
+component "Nacionalnosti u editoru mapa\n(MapEditorShareEditor)" as NationShares1012
+MoneyShares1012 --> ShareBalance1012
+ArmyShares1012 --> ShareBalance1012 : prvo neraspoređeni dio
+NationShares1012 --> ShareBalance1012
+
+' REQ-SW-1420: ekran se otvara bez poruke učitavanja (#1007)
+component "Meni igre i sekcije države\n(useScreenPreload)" as MenuPreload1007
+component "Zadržavanje prethodnog ekrana\n(ScreenGate, screenHold)" as ScreenGate1007
+component "Kod i podaci po adresi\n(screenPreload)" as ScreenPreload1007
+component "Spisak podataka ekrana\n(screenRecords)" as ScreenRecords1007
+component "Posljednji podaci ekrana\n(screenMemory)" as ScreenMemory1007
+component "Ekrani partije\n(useScreenRecord, useRetryableRecord, useOwnedRecord)" as Screens1007
+component "Radnja, potez, sjedište\n(multiplayerSeat, simulationSharedCache)" as Clear1007
+MenuPreload1007 --> ScreenPreload1007
+ScreenGate1007 --> ScreenPreload1007
+ScreenPreload1007 --> ScreenRecords1007
+ScreenPreload1007 --> ScreenMemory1007
+Screens1007 --> ScreenRecords1007
+Screens1007 --> ScreenMemory1007 : odmah posljednji, pa novi podaci
+Clear1007 --> ScreenMemory1007 : briše zapise partije
 @enduml

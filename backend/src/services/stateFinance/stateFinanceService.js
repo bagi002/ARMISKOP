@@ -4,6 +4,7 @@ import { normalizeStateBudgetTransferRow } from '../../models/stateBudgetTransfe
 import { listSimulationStateBudgetTransferRows } from '../../repositories/simulationStateBudgetTransferReadRepository.js';
 import { summarizeDebts } from '../../models/stateFinanceModel.js';
 import { syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
+import { listStateGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
 import { buildStateArmyUpkeepBreakdown } from '../../repositories/simulationArmyUpkeepBreakdownRepository.js';
 import { sumStateUnPayments } from '../../repositories/simulationStateFinanceReadRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
@@ -74,6 +75,8 @@ async function getStateFinanceRecord(simulationIdValue, stateIdValue) {
     ministerForecast,
     incomeForecast,
     budgets: await presentStateBudgets(simulation.id, state.id, { obligationItems: obligations.items, expectedIncome: incomeForecast.total }),
+    // Potpisi na dokumentima obaveza (REQ-SW-1428): nosioci funkcija; prazno mjesto vodi vršilac dužnosti.
+    ministers: Object.fromEntries((await listStateGovernmentPosts(state.id)).map(({ post, engineer }) => [post, `${engineer.firstName} ${engineer.lastName}`])),
     armyUpkeep: await buildStateArmyUpkeepBreakdown(simulation.id, state.id),
     confederationMembers,
     confederationContributionsTotal: confederationMembers.reduce(

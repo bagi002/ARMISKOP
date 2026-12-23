@@ -20,10 +20,10 @@ async function listEditionHistory(simulationId, turnNumber, limit) {
   return rows.reverse().map((row) => ({ turnNumber: Number(row.turn_number), states: parse(row.states) ?? {}, world: parse(row.world) ?? {} }));
 }
 
-// Držaoci ćelija iz snimka traženog i prethodnog izdanja; stara izdanja nemaju kartu.
+// Držaoci ćelija i članstvo u konfederacijama iz snimka traženog i prethodnog izdanja; stara izdanja nemaju kartu.
 async function listEditionHolders(simulationId, turnNumber) {
   const rows = await all(
-    `SELECT turn_number, json_extract(snapshot, '$.map') AS map
+    `SELECT turn_number, json_extract(snapshot, '$.map') AS map, json_extract(snapshot, '$.politics.confederations') AS confederations
        FROM simulation_chronicle_editions
       WHERE simulation_id = ? AND turn_number <= ? AND json_valid(snapshot)
       ORDER BY turn_number DESC LIMIT 2;`,
@@ -31,7 +31,10 @@ async function listEditionHolders(simulationId, turnNumber) {
   );
   const [current, previous] = rows;
   if (!current || Number(current.turn_number) !== turnNumber) return { current: null, previous: null };
-  return { current: parse(current.map), previous: parse(previous?.map) };
+  return {
+    current: parse(current.map), previous: parse(previous?.map),
+    confederations: parse(current.confederations), previousConfederations: parse(previous?.confederations)
+  };
 }
 
 async function listCityCells(simulationId, cityIds) {

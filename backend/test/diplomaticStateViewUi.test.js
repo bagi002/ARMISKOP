@@ -24,8 +24,11 @@ test('DiplomaticStateView koristi UI kit i javne izvore (bez economy)', () => {
   const view = read('frontend/src/components/state/DiplomaticStateView.jsx');
   assert.match(view, /SectionHeader/);
   assert.match(view, /StatTile/);
-  assert.match(view, /fetchDiplomacy/);
-  assert.match(view, /fetchSimulationById/);
-  assert.ok(!view.includes('fetchSimulationStateEconomy'));
+  assert.match(view, /screenRecords\.foreignState/);
+  assert.ok(!view.includes('stateEconomy'));
+  const loader = /const loadForeignState = [\s\S]*?\]\);/.exec(read('frontend/src/utils/screenRecords.js'))[0];
+  assert.match(loader, /fetchDiplomacy\(simulationId, \{ publicOnly: true \}\)/);
+  assert.match(loader, /fetchSimulationById/);
+  assert.ok(!loader.includes('fetchSimulationStateEconomy'));
   assert.ok(!view.includes('panel-grid'));
 });

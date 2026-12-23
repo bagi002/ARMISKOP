@@ -9225,7 +9225,9 @@
     Komadi u prelazu (rezerva) se ne diraju, a prebaceni komadi ulaze u uobicajeni prelaz izmedju
     Rezerve i aktivnog sastava. Ovo nije proces modernizacije (nadogradnje) naoruzanja, vec samo
     preraspodjela postojeceg naoruzanja. Endpoint je
-    POST /simulations/:id/armies/:armyId/groups/:groupId/upgrade-from-reserve.
+    POST /simulations/:id/armies/:armyId/groups/:groupId/upgrade-from-reserve. Neobavezno polje `category` mijenja samo tu
+    kategoriju, a jedinica koja u njoj ima vise od tablice se preskace. Na Komandnom stolu dugme prvo
+    pokazuje dobitak (REQ-SW-1435).
 
 - id: REQ-SW-479
   name: Konfederacija u filterima lista po drzavi
@@ -17521,7 +17523,7 @@
   refines: REQ-036
   description: >
     Issue #473. Središte u SP-u i MP-u ima isti raspored: naslov je ime izabrane države (izbor iz REQ-SW-953), lijevo
-    "Za ovaj potez" i ispod "Od prošlog poteza", a desno sažeta karta sa "Otvori mapu" u postojećem prikazu.
+    "Za ovaj potez" i ispod "Šta se promijenilo kod mene" (REQ-SW-1423), a desno sažeta karta sa "Otvori mapu" u postojećem prikazu.
     Komandni sto koristi raspored iz REQ-SW-1293. Na 1366x768 prvi prikaz bez
     skrolovanja vodi do odluka, ponuda, ratova, hronike i mape.
     Sadržaj, grupe i brojanje spiska "Za ovaj potez" od #879 određuje REQ-SW-1401; ostatak ovog zahtjeva i dalje važi.
@@ -17535,7 +17537,7 @@
     broj i zajednički put.
     Učitavanje, greška i prazan red su različita stanja u zadacima, vijestima i karti, svako sa svojim ponovnim
     pokušajem. Igrač bez države vidi poruku o tome. Rat se ne broji u ono što čeka odgovor.
-    "Od prošlog poteza" nosi datum i potez izdanja i "Otvori hroniku". Karta je mini mapa iz REQ-SW-622 za izabranu
+    Vijesti GM-a "Od prošlog poteza" nose datum i potez izdanja i "Otvori hroniku". Karta je mini mapa iz REQ-SW-622 za izabranu
     državu (konfederacija sa članicama) i crta maglu rata iz zapisa mape; bez države crta cijelu mapu. Karta i budžet
     poslije obračuna se učitavaju tek poslije reda zadataka, a zapis karte se u istoj partiji, sjedištu i potezu
     ponovo koristi do jednog minuta. Budžet poslije obračuna je uz naslov samo kada je dostupan; trenutni budžet,
@@ -18013,7 +18015,7 @@
     izdanje) i trakom čitača (ChronicleReaderBar) za prelaz na novije/starije izdanje iz arhive,
     uz novinski list koji se lista (REQ-SW-1379) i postojeće iskakanje nakon poteza (ChroniclePopup).
     Izabrano izdanje (?turn=) i filteri arhive (?q=, ?category=, ?state=, ?year=) čuvaju se u
-    adresi (chronicleArchiveUi.js), pa Središte (DispatchFeed) i ChroniclePopup otvaraju tačno
+    adresi (chronicleArchiveUi.js), pa Središte (StateChanges, u GM partiji DispatchFeed) i ChroniclePopup otvaraju tačno
     izdanje. Oznake rubrika u novinama koriste lokalni --ui-font-body umjesto Arial-a. Testovi:
     backend/test/statisticsChronicleAtlas.test.js.
     Prikaz na Komandnom stolu prati REQ-SW-1308.
@@ -18755,12 +18757,11 @@
   status: In Review
   refines: REQ-002
   description: >
-    Issue #630. U SP-u i običnom MP-u Središte prikazuje mapu stvarne partije, desno red odluka i pri dnu sažetak
-    posljednjeg izdanja sa vezom na Hroniku. Dorada #707 postavlja izabranu državu u kadar koji se prilagođava
+    Issue #630. U SP-u i običnom MP-u Središte prikazuje mapu stvarne partije, desno red odluka i pri dnu
+    promjene u državi igrača (REQ-SW-1423). Dorada #707 postavlja izabranu državu u kadar koji se prilagođava
     proporcijama panela bez deformacije. Prikazuje vidljive djelove okolnih država, granice, okupaciju, rijeke,
     jezera i čitljive oznake naselja, a magla zaklanja sadržaj izvan vidokruga. Bez teritorije se kadar prilagođava
-    cijeloj mapi uz istu vidljivost. Dugme Mapa otvara puni prikaz. Ispod mape je pregled izdanja Hronike sa
-    istaknutom glavnom viješću, kraćim naslovima i vezom na tačno izdanje.
+    cijeloj mapi uz istu vidljivost. Dugme Mapa otvara puni prikaz.
     Učitavanje i greška Središta zadržavaju okvir i boje Komandnog stola (#739).
     Za 1920 × 1080 pri 100% i 1366 × 768 ploča prikazuje prvu odluku, rok, poznatu posljedicu i radnju u prvom
     prikazu. Ostali redovi se pomjeraju unutar ploče. Odgovori su ispred informacija, sa najbližim rokom na vrhu.
@@ -18795,7 +18796,7 @@
   refines: REQ-002
   description: >
     Issue #653. U SP-u i običnom MP-u zaglavlje prikazuje izabranu državu, njenu boju, status i vezu do postojećih
-    pokazatelja i radnji. Pregled uz mapu i trendove nudi ulaz u gradove, stanovništvo i obrazovanje. Prva kartica
+    pokazatelja i radnji. Pregled uz grafikon razvoja (REQ-SW-1424) i trendove nudi ulaz u gradove, stanovništvo i obrazovanje. Prva kartica
     prikazuje odluke i upozorenja, a susjedne kartice obračun te ratove i odnose. Zbirne odluke igrača sa više država
     imaju označen opseg. Ovo ne mijenja odredišta Ekonomija, Vlada, Odnosi i Odbrana iz REQ-SW-1292.
     Teritorija prikazuje registar gradova ili fabrika i ploču pokazatelja i dostupnih odluka. Otvaranje vodi u tačan
@@ -18891,6 +18892,7 @@
     kandidata, nacrt i jednu potvrdu prema REQ-SW-917. Odluke i dozvole premijera po REQ-SW-624 ostaju
     dostupne. Prikaz samo za čitanje ne nudi komande za izmjene. Adresa čuva resor i otvorenu karticu,
     a potvrda ili greška zadržava kontekst. Postojeće adrese i razvojni povratak na prethodni prikaz rade.
+    Raspored ekrana i prozor resora od Issue-a #1016 i #1017 određuju REQ-SW-1421 i REQ-SW-1422.
     „Doprinosi kabineta“ ispisuju tekst svakog bonusa koji ministri daju državi (#976).
 
 - id: REQ-SW-1301
@@ -19364,8 +19366,8 @@
   description: >
     Issue #826. Dopuna REQ-SW-465 i REQ-SW-477. Uz zbirni broj svake kategorije stoji koliko fali po
     formaciji, koliko je naručeno a još nije stiglo i koliko stvarno fali. Stvarni manjak je manjak
-    umanjen za komade u Rezervi i za naručeno, najmanje 0; tada piše "pokriveno". Prikaz važi za tabelu
-    kategorija na Pregledu (sa zbirom za cijelu vojsku i popunom iz Rezerve), za kategorije izabranog
+    umanjen za komade u Rezervi i za naručeno, najmanje 0; tada piše "pokriveno". Prikaz važi za ploču
+    "Šta mi fali" na Pregledu (REQ-SW-1431), za tabelu kategorija cijele vojske u Naoružanju, za kategorije izabranog
     čvora u Naoružanju i Rasporedu i za manjak po tipu ispod čvora. Narudžbe stižu u Rezervu, pa se kod
     grupe i jedinice sa manjkom računaju narudžbe cijele vojske; popunjena jedinica ih ne prikazuje.
 
@@ -19374,11 +19376,10 @@
   status: In Review
   refines: REQ-002
   description: >
-    Issue #825. Dopuna REQ-SW-1302. Zaglavlje vojske staje u dva reda, a pokazatelji se otvaraju uz putanju.
-    Pregled ne pomjera stranicu: pokazatelji su jedna traka, lijevo su tabela "Naoružanje i manjak"
-    (REQ-SW-1335) i tabela svih jedinica sa popunom, manjkom, komadima i poenima, a desno potrebna pažnja,
-    spremnost, troškovi i nabavke. Tabele se sortiraju klikom na zaglavlje, a red otvara naoružanje
-    kategorije ili jedinice. Kada prostor nije dovoljan, pomjeraju se lista jedinica i pojedina kolona.
+    Issue-i #825 i #1018. Dopuna REQ-SW-1302. Zaglavlje vojske staje u dva reda, a pokazatelji se otvaraju uz putanju.
+    Pregled ne pomjera stranicu i odgovara na tri pitanja po REQ-SW-1431; duža ploča se pomjera u sebi. Tabela svih
+    jedinica sa popunom, manjkom, komadima i poenima je u Rasporedu (Spisak), gdje klik na zaglavlje kolone reda
+    jedinice. Naziv kategorije otvara njeno naoružanje.
     Izabrana jedinica u Rasporedu stoji na ploči i ne ponavlja putanju. Svi podaci i radnje ranijeg
     Pregleda ostaju dostupni.
 
@@ -19398,6 +19399,7 @@
   status: In Review
   refines: REQ-002
   description: >
+    Kartu na Pregledu je zamijenio „Razvoj države“ (REQ-SW-1424); opis važi za kartu Središta.
     Issue #822. Dopuna REQ-SW-1295. Karta „Moja teritorija“ na Pregledu države (Komandni sto) koristi
     fokusirani kadar (`buildStateMiniMap` sa `focused: true`) i komponentu `HeadquartersMap`: jasnije
     prilagođavanje proporcijama okvira, izražena granica države, čitljivije susjedne države, rijeke,
@@ -19409,11 +19411,11 @@
   status: In Review
   refines: REQ-002
   description: >
-    Issue #834. Dopuna REQ-SW-1335 i REQ-SW-1336. Na početnoj strani dosijea vojske (Pregled):
-    - Tabela „Naoružanje i manjak“ zadržava postojeću kolonu `Udio` (procenat trenutnih poena) i
-      dodatno prikazuje kolonu `Udio (sa nar.)` — procenat po kategoriji računat sa borbenim poenima
+    Issue-i #834 i #1018. Dopuna REQ-SW-1335 i REQ-SW-1336.
+    - Tabela kategorija cijele vojske u Naoružanju („Poeni, udjeli i broj tipova po kategoriji“) ima kolonu `Udio`
+      (procenat trenutnih poena) i dodatno prikazuje kolonu `Udio (sa nar.)` — procenat po kategoriji računat sa borbenim poenima
       otvorenih (nepredatih) ugovora vojske.
-    - Ispod trake pokazatelja stoji pregled snage vidova: **KoV** (kopnene kategorije) i **RV i PVO**
+    - Na Pregledu, na ploči „Koliko vrijedi i košta“, stoji pregled snage vidova: **KoV** (kopnene kategorije) i **RV i PVO**
       (`pvo`, `helicopters`, `aircraft`) sa tačnim borbenim poenima, udjelima, vizuelnom trakom i
       odnosom `KoV : RV i PVO` (uz vrijednosti sa naručenim kada postoje otvorene narudžbe).
     - Server uz svaki ugovor isporučuje `unitPoints` izračunat iz karakteristika proizvoda po
@@ -19587,7 +19589,7 @@
   refines: REQ-013
   description: >
     Issue #863. `POST /api/simulations/:id/armies/:armyId/groups/batch` izvršava jednu radnju nad najviše 200 izabranih
-    grupa iste vojske u jednoj transakciji: `move` (svaka grupa u svoju novu nadređenu), `createFormation` (nova
+    grupa iste vojske u jednoj transakciji: `borders` (REQ-SW-1434), `move` (svaka grupa u svoju novu nadređenu), `createFormation` (nova
     formacija koja odmah prima izbor), `refill`, `upgrade`, `elite`, `autoRefill` i `formation` (rezervni sastav ili
     aktiviranje). Greška u jednoj stavci poništava cijelu radnju. Pravila dubine, vidova, Rezerve i rezervnog sastava
     su ista kao za pojedinačne radnje. Automatski nazivi se računaju jednom, na kraju. Formacija koja ostane prazna
@@ -19600,21 +19602,20 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue-i #863, #951 i #962. Dopuna REQ-SW-957 i REQ-SW-1302. Raspored na Komandnom stolu ima tri prikaza iste organizacije:
-    Stablo (REQ-SW-1370), koje se prvo otvara, Karta (REQ-SW-1375) i Spisak (`?layout=list`): lijevo spisak svih jedinica
-    po formacijama, desno mala karta partije, a ispod nje radnje za izbor. Radnje za izbor su iste u Stablu i Spisku.
+    Issue-i #863, #951, #962 i #1019. Dopuna REQ-SW-957 i REQ-SW-1302. Raspored na Komandnom stolu ima tri prikaza iste organizacije:
+    Stablo (REQ-SW-1370), koje se prvo otvara, Karta (REQ-SW-1375) i Spisak (`?layout=list`): spisak svih jedinica
+    po formacijama, uz njega mala karta partije, a desno ploča posla (REQ-SW-1417). Radnje za izbor su iste u sva tri prikaza.
     Spisak ima kolone Položaj (ljudi, popuna, manjak, grad, udaljenost jedinice od težišta formacije, raspon
     formacije) i Naoružanje (ima / treba po vrsti), pretragu po jedinici i gradu i filtere: fali oprema, 120 km ili
     više od formacije, rezervni sastav, u bici. Klik bira red, Ctrl i kvadratić dodaju, Shift bira niz, dvoklik otvara
     naoružanje, a prevlačenje izbora na formaciju ga premješta. Popuna jedinice kojoj nešto fali ne prikazuje se kao 100%.
-    Izbor je zajednički za spisak i kartu. Traka ispod oznake jedinice ima boju njene formacije, a
-    izabrana formacija dobija svoje područje. Karta bira samo ovu
-    vojsku, prima ista naređenja kao glavna mapa i pamti svoj nivo jedinica. Bez mape partije i pri grešci mape sastav i
+    Izbor je zajednički za spisak i kartu. Mala karta pokazuje jedinice izbora i prostor njihove formacije
+    (REQ-SW-1432). Karta bira samo ovu vojsku, prima ista naređenja kao glavna mapa i pamti svoj nivo jedinica. Bez mape partije i pri grešci mape sastav i
     naoružanje se i dalje uređuju.
-    Za izbor stoje jedno uz drugo: Sastav (formacije po udaljenosti sa razlogom zabrane, nova formacija od izbora),
-    Naoružanje i popuna (ima, treba, fali i u Rezervi; popuna, modernizacija, elitnost, automatska popuna) i Položaj
-    (naređenja, slanje u grad po udaljenosti, okupljanje udaljenih jedinica u različite gradove oko sredine izbora,
-    rezervni sastav uz potvrdu). Jedna izabrana grupa zadržava sve radnje čvora.
+    Za izbor postoje: sastav (formacije po udaljenosti sa razlogom zabrane, nova formacija od izbora), naoružanje i popuna
+    (ima, treba, fali i u Rezervi; popuna, modernizacija, elitnost, automatska popuna) i kretanje (naređenja, slanje u grad
+    po udaljenosti, okupljanje udaljenih jedinica u različite gradove oko sredine izbora, rezervni sastav uz potvrdu).
+    Jedna izabrana grupa zadržava sve radnje čvora. Raspored tih radnji u ploči određuje REQ-SW-1417.
 
 - id: REQ-SW-1362
   name: Prostorna provjera sastava vojske
@@ -19683,6 +19684,7 @@
   status: In Review
   refines: REQ-002
   description: >
+    Karta na Pregledu je uklonjena (REQ-SW-1424), pa pravilo važi za kartu Središta.
     Issue #937. Dopuna REQ-SW-1293 i REQ-SW-1338. Obje fokusirane karte na Komandnom stolu
     (Središte i Država → Pregled) koriste isto pravilo vidljivosti susjeda kroz zajedničku komponentu
     `HeadquartersMap` / `StateMiniMap` i funkciju `buildStateMiniMap`. Opcija `focused: true` sada
@@ -19841,9 +19843,9 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue-i #951 i #892. Dopuna REQ-SW-1361. Raspored prvo otvara Stablo: vojska i Rezerva na vrhu, ispod njih vidovi,
+    Issue-i #951, #892 i #1019. Dopuna REQ-SW-1361. Raspored prvo otvara Stablo: vojska i Rezerva na vrhu, ispod njih vidovi,
     formacije i jedinice, složene ispod svoje formacije. Stara adresa šeme (`?layout=chart`) vodi na Stablo. Prekidač
-    vida prikazuje cijelu vojsku, samo Kopnenu vojsku ili samo RV i PVO; pretraga i filteri iz Spiska ističu pogotke.
+    vida prikazuje cijelu vojsku, samo Kopnenu vojsku ili samo RV i PVO; pretraga i filteri iznad stabla ističu pogotke.
     Kartica nosi samo simbol, naziv, popunu, broj jedinica formacije i oznaku kada nešto traži pažnju (u bici, slaba
     popuna, prazna formacija, istrošena oprema, na putu, 120 km ili više od formacije). Rezervni sastav pokazuje katanac
     na simbolu. Svi ostali brojevi (naoružanje, manjak, poeni, ljudi, grad, udaljenost, raspon, elitnost i kategorije sa
@@ -19853,7 +19855,7 @@
     izabranih grupa. Tokom prevlačenja su istaknuta samo mjesta koja po pravilima REQ-SW-1360 mogu primiti izbor, a uz
     ivicu vidnog polja stablo se samo pomjera. Klik bira, Ctrl dodaje, Shift bira niz, dvoklik otvara naoružanje, a desni
     klik vodi na radnje. Grane se skupljaju pojedinačno ili sve odjednom; skupljena formacija pokazuje simbole jedinica.
-    Dugme „Cijeli ekran“ otvara alate i stablo preko cijele igre. Tada jedan red na dnu nosi izbor: premještanje u drugu
+    Dugme „Cijeli ekran“ otvara alate i stablo preko cijele igre, iznad traka igre. Tada jedan red na dnu nosi izbor: premještanje u drugu
     ili novu formaciju i sve radnje jednog čvora. Isto dugme ili Esc vraća stablo uz radnje, prije menija pauze;
     otvoren prozor se zatvara prvi. Izbor, skupljene grane i položaj stabla se pri tome ne gube. Slova su najmanje 13 px,
     a vojska koja ne staje u širinu pomjera se unutar stabla, bez skrola stranice.
@@ -19866,7 +19868,7 @@
     Issue #951. Dopuna REQ-SW-1302. Putanja do izabranog čvora je naslov ploče: nadređene grupe su veze, a izabrani čvor
     je naslov. Stablo jedinica ima kolone Popuna i Komada umjesto tačaka i legende. Tabela naoružanja se pomjera
     unutar ploče, pa filteri i zaglavlje ostaju vidljivi. Popuna sa manjkom se ni ovdje ne zaokružuje na 100%, u stablu
-    i u traci formacije, pa je broj isti kao u Rasporedu i Pregledu.
+    i u traci formacije, pa je broj isti kao u Rasporedu i Pregledu. Nalaz, tabelu kategorija i redoslijed jedinica određuje REQ-SW-1435.
 
 - id: REQ-SW-1372
   name: Ugovori i naredni potezi na kartici Nabavke
@@ -19892,12 +19894,12 @@
     jednoj ne mijenja nijednu, a prazan spisak i ista opcija dva puta se odbijaju. Prava su ista kao za jednu opciju.
 
 - id: REQ-SW-1374
-  name: Stvarni manjak kao odluka u Potrebnoj pažnji
+  name: Stvarni manjak kao odluka na Pregledu vojske
   status: In Review
   refines: REQ-013
   description: >
-    Issue-i #930 i #951. Dopuna REQ-SW-1302. Potrebna pažnja na Pregledu navodi i svaku kategoriju u kojoj manjak ne
-    pokrivaju ni Rezerva ni naručeno, najveći prvi, sa brojem jedinica i već pokrivenim dijelom. Dugme „Naruči N …“
+    Issue-i #930, #951 i #1018. Dopuna REQ-SW-1302. Pregled na ploči „Šta mi fali“ (REQ-SW-1431) navodi svaku kategoriju u kojoj
+    nešto fali, najveći stvarni manjak prvi, sa brojem jedinica i već pokrivenim dijelom. Dugme „Naruči N“
     otvara Nabavku sa izabranom vojskom i kategorijom; samo prva stavka je glavna radnja ploče. Popuna vojske kojoj
     nešto fali ne prikazuje se kao 100%.
 
@@ -19906,31 +19908,30 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue #962. Dopuna REQ-SW-1361. Raspored ima prikaz Karta (`?layout=map`) koji zauzima veći dio ekrana. Svaka formacija
-    ima svoju boju: područje koje obuhvata njene jedinice, naziv uz područje i traku ispod oznake svake jedinice. Kopno i
-    avijacija pokrivaju istu teritoriju, pa se Karta otvara na Kopnenoj vojsci; izbor vida pamti se odvojeno od ostalih
-    prikaza. Pogoci pretrage i filtera dobijaju žuti okvir. Izbor ističe svoju formaciju, a ostale stišava.
-    Desno je spisak formacija sa istom bojom, brojem podređenih, rasponom i brojem onih koji su daleko (120 km i više).
-    Izabrana formacija pokazuje svoje jedinice sa gradom i udaljenošću. Uz izbor svaka formacija koja ga može primiti nudi
-    „Prebaci ovdje“, a jedinica se može i prevući na formaciju. Ispod su naređenja za kretanje, slanje u grad, okupljanje,
-    rezervni sastav i nova formacija; ostale radnje i naoružanje istog izbora su u Spisku. Stablo nema malu kartu, a
-    „Prikaži na karti“ iz njega otvara Kartu na izboru. Bez mape partije prebacivanje i dalje radi.
+    Issue-i #962, #1019 i #1020. Dopuna REQ-SW-1361. Raspored ima prikaz Karta (`?layout=map`) preko cijele površine. Svaka
+    formacija ima svoju boju i naziv na teritoriji koju stvarno drži (REQ-SW-1432). Kopno i avijacija pokrivaju istu
+    teritoriju, pa Karta uvijek prikazuje jedan vid vojske i nema izbor „Sve“; Stablo i Spisak ga imaju. Pogoci pretrage i filtera dobijaju žuti okvir. Izbor ističe svoju formaciju, a ostale stišava.
+    Dok ništa nije izabrano, ploča desno je spisak formacija, sa istom bojom uz one čiji je prostor na karti, brojem podređenih, rasponom i brojem onih koji
+    su daleko (120 km i više). Izabrana formacija pokazuje svoje jedinice sa gradom i udaljenošću. U spisku uz izbor svaka
+    formacija koja ga može primiti nudi „Prebaci ovdje“, a jedinica se može i prevući na formaciju. Sve radnje za izbor su
+    na Karti (REQ-SW-1417). Stablo nema malu kartu, a „Prikaži na karti“ iz njega otvara Kartu na izboru. Bez mape partije
+    prebacivanje i dalje radi.
 
 - id: REQ-SW-1376
   name: Reorganizacija vojske po teritoriji sa ishodom prije primjene
   status: In Review
   refines: REQ-013
   description: >
-    Issue #962. Dopuna REQ-SW-1362. Kada na Karti ništa nije izabrano, Reorganizacija nudi tri načina i za svaki piše broj
-    izmjena i koliko jedinica je daleko od svoje formacije prije i poslije. „Male izmjene“ su prijedlog iz REQ-SW-1362.
+    Issue-i #962 i #1019. Dopuna REQ-SW-1362. Reorganizacija se otvara iz spiska formacija na Karti, gdje već piše najbolji
+    ishod. Nudi tri načina i za svaki piše broj izmjena i koliko jedinica je daleko od svoje formacije prije i poslije. „Male izmjene“ su prijedlog iz REQ-SW-1362.
     „Novi sastav“ iznova dijeli sve jedinice istog vida i roda na postojeće formacije: 2–4 podređena, najmanja ukupna
     udaljenost, što manje dalekih i što manje prelazaka; isti sastav uvijek daje isti prijedlog, a ukupni dobitak manji od
     25 km se ne predlaže. Pojedina jedinica tu smije završiti nešto dalje, ali podjela po kojoj bi premještena jedinica
     ostala daleko i dalje nego prije bira se samo ako bolje nema. „Premještanje“ ne mijenja sastav: svaka daleka jedinica
     dobija naređenje za najbliži svoj slobodan grad do 90 km od sredine formacije, svaka u drugi grad. Rezervni sastav,
     jedinice u bici i one koje su već na putu ne dobijaju novo naređenje.
-    Izabrani način se vidi na karti: strelice pokazuju izmjene, a „Sada“ i „Poslije“ mijenjaju područja. Spisak formacija
-    tada pokazuje broj, raspon i daleke prije i poslije. Svaka stavka se može skinuti, a brojevi važe samo za prihvaćene.
+    Izabrani način se vidi na karti: strelice pokazuju izmjene, a „Sada“ i „Poslije“ prostor koji bi formacije stvarno držale (REQ-SW-1432). „Po formacijama“
+    pokazuje broj, raspon i daleke prije i poslije. Svaka stavka se može skinuti, a brojevi važe samo za prihvaćene.
     Ništa se ne mijenja prije potvrde. Kada vojska ima divizije, prva dva načina važe i za brigade.
 
 - id: REQ-SW-1377
@@ -19938,18 +19939,23 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue #963. Dopuna REQ-SW-1375. Izabranoj brigadi, diviziji ili armiji igrač na Karti zadaje prostor: „Zadaj prostor“, pa
-    linija mišem oko prostora. Računa se samo teritorija pod kontrolom njegove države. Prostor se dijeli odozgo nadolje na
+    Issue-i #963, #1019, #1020, #1021 i #1022. Dopuna REQ-SW-1375. Izabranoj brigadi, diviziji ili armiji igrač na Karti zadaje prostor: „Zadaj
+    prostor“, pa linija mišem oko prostora. Iz Stabla i Spiska ista radnja otvara Kartu i počinje crtanje. Računa se samo teritorija pod kontrolom njegove države. Prostor se dijeli odozgo nadolje na
     povezane dijelove srazmjerne broju jedinica: svaka brigada divizije dobija svoj dio, a svaka jedinica mjesto u dijelu svoje
     brigade. Dijelovi se dodjeljuju tako da ukupan put bude najmanji. Jedinica ide u grad blizu sredine svog dijela, pri čemu
-    veći grad ima prednost, a bez grada na sredinu dijela. Jedinica koja je u svom dijelu, do 25 km od sredine, ostaje. Dvije
+    veći grad ima prednost, a bez grada u ratu na sredinu dijela, a u miru u zajednički grad (REQ-SW-1433). Jedinica koja je u svom dijelu, do 25 km od sredine, ostaje. Dvije
     jedinice iste brigade mijenjaju mjesta kada to skraćuje put. Rezervni sastav i avijacija idu samo u grad. Jedinica u bici
     ne dobija naređenje. Prije potvrde karta pokazuje dijelove i strelice, a ploča mjesto i put svake jedinice; jedna potvrda
     izdaje sva naređenja. Ponovljen raspored na mjestu ne pokreće nikoga.
+    Zadati prostor je cilj: karta i dalje boji ono što formacija stvarno drži (REQ-SW-1432), pa se boja približava zadatoj
+    liniji tek kako jedinice stižu.
     Prostor ostaje upisan uz formaciju (radnja `area` u grupnom zahtjevu, REQ-SW-1360): vidi se isprekidanom linijom, uz broj
     jedinica koje su u njemu i na putu u njega, a „Rasporedi ponovo“ vraća ostale. Prostor zadat višoj formaciji poništava
     ranije prostore njenih podređenih; brigada kojoj se poslije zada svoj prostor zadržava ga i kada se divizija ponovo
-    raspoređuje. Uklanjanje prostora ne pomjera jedinice. General ne uzima prostor u obzir.
+    raspoređuje. Uklanjanje prostora ne pomjera jedinice. General koji ima ovlašćenje da pomjera jedinice ne mora poštovati
+    prostor koji je igrač zadao.
+    Prostor nastao pomjeranjem granice (REQ-SW-1434) čuva se kao spisak ćelija, pa susjedi nemaju ni rupu ni preklapanje.
+    „Rasporedi ponovo“ za takav prostor vraća samo jedinice koje su van njega.
 
 - id: REQ-SW-1378
   name: Prikaz poteza na mapi prije novina
@@ -19994,17 +20000,24 @@
     tekstovi vijesti su na ijekavici sa č, ć, š, ž i đ; ranije sačuvana izdanja zadržavaju svoj tekst.
 
 - id: REQ-SW-1380
-  name: Arhivske fotografije u Hronici
+  name: Arhivske fotografije i ilustracije u Hronici
   status: In Review
   refines: REQ-007
   description: >
-    Issue #880. Uz vijesti stoje crno-bijele fotografije po temi: Ujedinjene nacije, vlade i sporazumi, vojska i oružje,
-    front, fabrike, energija, gradovi, sela, luke, nauka, novac i drugo. Vijest o gradu dobija fotografiju tog grada kada
-    postoji. Biblioteka ima 166 fotografija u frontend/public/novine i dio je igre, pa radi bez interneta. Sve su pod
-    licencom CC BY 2.0 (Google Open Images, izvornici na Flickru). Svaka u potpisu ima opis, oznaku „Arhivska
-    fotografija“ i autora, a impresum vodi na spisak izvora /novine/izvori.html sa autorom, izvornikom i licencom.
-    Fotografije su ukras: ne predstavljaju se kao snimak događaja iz igre. U jednom izdanju se nijedna ne ponavlja, a
-    isto izdanje uvijek ima iste. Slika koja se ne učita ne pomjera prelom.
+    Issue #880, #1024, #1025. Uz vijesti stoje fotografije i ilustracije po temi i periodu izdanja (1945–1969, 1970–1994,
+    1995–2019, 2020–2050): diploma, Ujedinjene nacije, vlade i sporazumi, vojska i oružje, front, mir, fabrike,
+    energija, gradovi, sela, luke, nauka, novac i drugo. Vijest o najboljem diplomcu dobija sliku diplome za period
+    izdanja kada postoji, a vijest o gradu fotografiju tog grada. Stariji periodi su crno-bijeli, dok slike iz perioda
+    od 1970-ih/1980-ih nadalje mogu biti i u boji. Biblioteka u frontend/public/novine dio je igre (radi bez interneta).
+    Arhivske fotografije su pod slobodnom licencom (CC BY 2.0 ili slobodnijom: CC BY 3.0/4.0,
+    CC0, javno vlasništvo), a napravljene ilustracije (Gemini) nose oznaku „Ilustracija“ i nikad „Arhivska fotografija“.
+    Svaka u potpisu ima opis i izvor (autor i licenca za fotografiju, odnosno autor ilustracije), a impresum vodi na
+    spisak izvora /novine/izvori.html. Slike su ukras: ne predstavljaju se kao snimak događaja iz igre. U jednom izdanju
+    se nijedna ne ponavlja, a isto izdanje uvijek ima iste. Slika koja se ne učita ne pomjera prelom.
+    Issue #1024: svaka slika u spisku ima upisan period ili oznaku 0 za sve periode. Bezvremeni predmeti, zgrade i pogledi na
+    gradove važe za sve; predmeti i prizori vezani za doba (oružje, lokomotive, građani, ruševine, dizalice) nose svoj period, a
+    snimci stariji od 1945. idu u prvi. Prednost ima period izdanja, pa slika za sve periode, pa najbliži period, zato
+    izdanje ne ostaje bez slike.
 
 - id: REQ-SW-1381
   name: Karte i grafikoni iz igre u Hronici
@@ -20105,9 +20118,9 @@
   refines: REQ-002
   description: >
     Issue #889. Dopuna REQ-SW-1296 na Komandnom stolu; ostale teme zadržavaju raniji raspored. „Novac“ spaja obračun i
-    raspodjelu: isti red tabele pokazuje kasu, stanje, priliv, plaćanja i stanje poslije obračuna, pa važeći procenat, nacrt,
-    razliku i minimum. Upisani procenat odmah mijenja priliv i stanje u svom redu, i kad zbir nije 100%; čuvanje i dalje traži
-    100% i zadovoljen minimum. Ispod su očekivani prilivi i dospjela plaćanja, desno detalj izabrane kase ili stavke,
+    raspodjelu: ista kartica kase pokazuje stanje, promjenu i stanje poslije obračuna i udio u prilivu (REQ-SW-1425), a važeći
+    procenat, priliv i minimum su u detalju. Upisani procenat odmah mijenja priliv i stanje na svojoj kartici, i kad zbir nije 100%; čuvanje i dalje traži
+    100% i zadovoljen minimum. Iznad su očekivani prilivi i dospjela plaćanja, desno detalj izabrane kase ili stavke,
     potvrđeni obračun i preporuka KF. „Obaveze“ su jedan spisak po roku: svaki dug i potraživanje, neplaćene rate ugovora,
     održavanje, plate, UN i ostalo, uz filter vrste i zbir duga; zbirne stavke se ne broje dva puta, završeni dugovi su na
     dnu. Dosije desno nosi sve ranije podatke i prijevremenu otplatu. Filter i izabrana stavka stoje u adresi. Stare
@@ -20296,3 +20309,460 @@
     Issue #991. Na dnu glavnog ekrana menija pauze stoji oznaka otvorene stranice (putanja sa parametrima, ista koju
     pamti Podrška) i dugme „Kopiraj“. Ako međuspremnik nije dostupan, oznaka se izabere za Ctrl+C. Pomoć je privremena;
     uklanjanje se prati u #992 i počinje samo na eksplicitan zahtjev DEV-a.
+
+- id: REQ-SW-1403
+  name: Redoslijed scenarija stavlja spremne mape prve i sklapa „Uskoro“
+  status: In Review
+  refines: REQ-004
+  description: >
+    Issue #936. Dopuna REQ-SW-960 i REQ-SW-961. U katalogu „Scenariji“ (`MapsScreen.jsx`) i u čarobnjaku nove igre
+    (`WizardMapStep.jsx`), `groupScenariosByStatus` i `buildScenarioItems` iz `libraryUi.js` slažu mape redom:
+    spremne (`ready`), moje mape koje traže dopunu (`blocked`) i „Uskoro“ (`soon`). Scenariji „Uskoro“ su na dnu
+    spiska sklopljeni u jedan red sa brojem (`ScenarioSoonToggle.jsx`), pa je prvi izabrani scenarij spreman kad god
+    takav postoji. Kad nijedan scenarij nije spreman, prikazuje se jasna poruka šta igrač može da uradi. Dupliranje
+    bira novonastalu mapu po ID-u (`useScenarioCatalog.js`), a brisanje pogađa izabranu mapu po stvarnom ID-u.
+
+- id: REQ-SW-1404
+  name: Podjela koda po ekranima i oporavak od nedostajućeg dijela
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #925. Dopuna REQ-SW-001 i REQ-SW-1206. Početni meni (`HomePage`) ostaje u glavnom dijelu, dok se ostali
+    ekrani u `App.jsx` učitavaju po potrebi kroz `React.lazy` (`frontend/src/utils/lazyRoutes.js`), a `vite.config.js`
+    izdvaja `vendor-react` (`react`, `react-dom`, `react-router-dom`). Čekanje prikazuje `RouteLoadingFallback` preko
+    postojećeg `LoadingState` (i unutar `AppLayout` kako bi ljuska igre ostala vidljiva). Poslije ulaska u partiju
+    (`SimulationMultiplayerGate.jsx`), `prefetchGamePages()` unaprijed povlači Mapu, Državu i Vojsku. Ako dio koda
+    ne stigne (npr. poslije nove verzije), `chunkLoadError.js` i `RenderRecovery.jsx` prikazuju jasnu poruku i dugme
+    „Učitaj ponovo“.
+
+- id: REQ-SW-1405
+  name: Uklanjanje duplih GET zahtjeva pri otvaranju ekrana
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #924. Dopuna REQ-SW-954 i REQ-SW-1235. `frontend/src/api/sharedGetRequest.js` dijeli istovremene GET zahtjeve
+    u toku po adresi i mjestu igrača (`seat|url`) bez prekidanja tuđeg pozivaoca kod `AbortSignal`, i briše unos odmah
+    po završetku (nije keš). Koriste ga `simulationsApi`, `simulationChronicleApi`, `simulationMapApi`,
+    `simulationWarsApi`, `simulationMultiplayerApi` i `simulationGovernmentApi`. `simulationSharedCache.js` drži po
+    jedan zapis partije (`simulation`), posljednjeg izdanja Hronike (`latestChronicle`) i mape (`map`) po
+    `(partija, sjedište)`, koji dijele `useSimulationOwnership`, `useShellSimulation`, `useLatestChronicle`,
+    `useChronicleAutoOpen`, `useMapPreview`, `useSimulationMapRecord` i `useStateOverviewData`. Promjena mjesta,
+    poteza ili uspješna izmjena partije (`multiplayerSeat.js`) odmah brišu zahtjeve u toku i keširane zapise.
+
+- id: REQ-SW-1410
+  name: Zahtjevi republika iz istog poteza kao jedna zajednička odluka
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #887. Dopuna REQ-SW-575, REQ-SW-614 i REQ-SW-1401. Otvoreni zahtjevi `confederation_rights_demand` istog primaoca i
+    istog poteza nastanka su jedna depeša: jedan red u „Za ovaj potez“, jedna kartica u Vladi i jedan prozor, i broje se kao
+    jedna stavka i kad je dio odložen. Tabela po republici pokazuje odnos, sadašnji i traženi doprinos, tražena prava, promjenu
+    odnosa i prihoda za oba odgovora i sam odgovor (prihvati, kontraponuda, odbij, čekaj, ostavi otvoreno); zahtjev koji se
+    razlikuje od većine je označen. „Prihvati sve“ i „Odbij sve“ popune kolonu, a red se može promijeniti. Prije slanja se vide
+    ukupna promjena prihoda konfederacije i broj nezadovoljnih republika. Jedan zahtjev serveru
+    (`POST government/rights-demands/answers`) nosi sve odgovore; svaki se izvršava postojećim putem odluke u svojoj
+    transakciji, pa greška jednog stoji uz tu republiku i ne poništava ostale. Riješena odluka vraća „već odgovoreno“, pa
+    ponovljeno slanje nema posljedica. Svaka republika u bazi zadržava svoju odluku. Odnose i prihode republika čita samo
+    vlasnik konfederacije.
+
+- id: REQ-SW-1411
+  name: Odbrana na jednom ekranu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #888. Dopuna REQ-SW-1298, REQ-SW-1325 i REQ-SW-1348. Kartice Odbrane su Pregled, Mandat, Budžeti vojski i, kad
+    postoji, Izvan države. Pregled na jednom ekranu pokazuje kasu Vojska (stanje, priliv, troškovi sljedećeg obračuna podijeljeni
+    na održavanje, rate i plate, stanje poslije obračuna), manjak opreme, ministra, mandat i posljednjih pet odluka; otvorene
+    odluke resora stoje iznad ministra. Manjak je zbir po kategoriji za sve vojske, umanjen za Rezervu i naručeno te iste vojske,
+    a red se otvara po vojsci. Glavna radnja „Naruči“ vodi na tržište za vojsku sa najvećim manjkom i vraća u Odbranu. Uz prazno
+    mjesto stoji „Imenuj“; bez kandidata je zaključano sa stvarnim razlogom, a za vršioca dužnosti piše šta donosi imenovanje.
+    Potrošnja, Izvještaj i Istorija su detalji u desnoj koloni: `defenseView=spending`, `report` i `history` otvaraju Pregled sa
+    tim detaljem, a `directive` i `candidate` rade kao ranije. Nesačuvan nacrt mandata ostaje pri prelasku između kartica.
+    Bez prava uređivanja nema dugmadi „Naruči“, „Imenuj“ i „Uredi“, a podaci ostaju. Manjak čita samo vlasnik države.
+
+- id: REQ-SW-1412
+  name: Ulazni ekran UN-a sa posljedicom za moju državu
+  status: In Review
+  refines: REQ-020
+  description: >
+    Issue #895. Dopuna REQ-SW-208 i REQ-SW-1306. UN se otvara na Pregledu. Lijevo su otvorena glasanja, prvo ona koja čekaju
+    glas igrača: predlagač i datum, moj glas, stanje glasova sa pragom i posljedica za svaku moju članicu. Posljedicu računa
+    server istim pravilima kojima se UN mjere sprovode, kao razliku između onoga što važi sada i onoga što bi važilo poslije
+    usvajanja (taksa, kazna, zabrane kupovine, ograničenja sa trenutnom vrijednošću), uz mjere, MMF kredit, mandat i mirovnu
+    misiju iz rezolucije; slobodan opis predlagača se ne koristi, a bez promjene piše „Ne mijenja ništa za našu državu“.
+    Glasa se na kartici, bez drugog ekrana. Glasanje u UN-u nema rok: ekran to piše i pokazuje koliko glasova nedostaje.
+    Kad se ništa ne glasa, glavna radnja je „Predloži rezoluciju“, a ispod je posljednjih šest odluka. Desno su pravila koja
+    važe za moju članicu, da li ih krši i koja rezolucija ih traži, zatim druge članice u prekršaju, trezor, članice,
+    hronologija i prečice. Nečlanica vidi kako da pristupi i podnosi zahtjev odatle, ili stvarni razlog zašto ne može.
+    Veze sa oznakom rezolucije i dalje otvaraju njen dosije.
+
+- id: REQ-SW-1413
+  name: Zvuk igre
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #900. Pet zvukova: klik glavne radnje, potpis (ugovor, sporazum, mir, ulaganje), nova depeša, kraj poteza i objava
+    rata. Potpis i objava rata se čuju kad server potvrdi radnju; predlog koji čeka drugog igrača ćuti. Nova stavka spiska
+    „Za ovaj potez“ daje jedan zvuk ma koliko ih stiglo, a novi rat moje države bubanj. Zvuk počinje tek poslije prvog klika
+    ili tastera. Isti zvuk se ne ponavlja češće od 80 ms, a objava rata od 8 s. Kartica pregledača u pozadini ćuti, osim što
+    novi potez u Mrežnoj igri javlja sat. Podešavanja imaju klizač „Zvuk“ od 0 do 100 u koracima od 10, na početku 50;
+    promjena pusti klik kao probu, Enter isključuje i vraća, izbor se pamti, a oštećen zapis vraća 50. Datoteke su napravljene
+    računom (`frontend/scripts/generateSounds.mjs`), licenca je CC0, zajedno su manje od 300 kB i rade bez interneta. Greška
+    u učitavanju utiša samo taj zvuk. Svaka informacija iz zvuka postoji i na ekranu.
+
+- id: REQ-SW-1414
+  name: Vidljiva promjena podataka
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #903. Kasa u gornjoj traci se odbroji do nove vrijednosti za najviše 600 ms; tačna vrijednost je odmah u DOM-u za
+    čitač ekrana. Red zajedničke tabele zasvijetli jednom za 800 ms kad se poslije radnje ili poteza promijeni neki njegov
+    prikazan broj. Traka popune i traka odnosa klize 300 ms do nove vrijednosti, a odnos prelazi preko sredine bez skoka. Prvo
+    učitavanje, promjena filtera, perioda ili nacrta i promjena izabrane države se ne animiraju, a red se ne označava kad je
+    zaokružena vrijednost ista. Brze uzastopne promjene završavaju na tačnoj vrijednosti. Poslije poteza ekran se ponovo
+    montira, pa se prikazane vrijednosti pamte 15 s i pokret kreće od njih. Dok obrada, prikaz poteza, Hronika ili izvještaj
+    pokrivaju igru, pokret čeka. `prefers-reduced-motion` odmah prikazuje kraj. Radnja nikad ne čeka animaciju.
+
+- id: REQ-SW-1415
+  name: Bogatiji prelazi kartica, prozora i depeša
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1003. Dopuna REQ-SW-1400. Linija ispod izabrane kartice klizi do nove za 160 ms u glavnom meniju, traci modula i
+    dosijeu. Sadržaj kartice ulazi iz smjera kretanja, sa pomakom do 12 px; pomaka nema kad bi otvorio vodoravni klizač.
+    Dijalog, ladica depeša, meni pauze i spisak u gornjoj traci izlaze za 120 ms. Prozor je tada već zatvoren, a fokus vraćen:
+    ostaje samo slika koju ne vide čitač ekrana, klik ni provjere otvorenog prozora. Zamjena jednog prozora drugim nema sliku
+    starog. Hronika i izvještaj poteza se zatvaraju odmah, jer na njih čeka sljedeći ekran. Redovi depeša ulaze jedan za drugim, zajedno do
+    300 ms, a brojač depeša poskoči kad poraste. Prvi prikaz ekrana ne pokreće liniju ni smjer. Trajanja su ista kao tokeni
+    `--ks-prelaz-*`, a `prefers-reduced-motion` gasi sve, i u CSS-u i u JavaScriptu.
+
+- id: REQ-SW-1416
+  name: Indeksi baza podataka za ubrzanje obrade poteza u kasnoj partiji
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #923. Dopuna REQ-SW-742 i REQ-SW-791. Dodato je 11 SQLite indeksa na tabelama koje rastu iz poteza u potez:
+    `companyAgentSchema.js` (`simulation_company_parameter_changes(company_id, id DESC)`,
+    `simulation_company_decisions(simulation_id, turn)`, `simulation_company_experiments(company_id, id DESC)`,
+    `simulation_company_announcements(simulation_id, status)`), `companySchema.js`
+    (`simulation_company_ledger(simulation_id, turn)`), `chronicleSchema.js`
+    (`simulation_factory_investments(factory_id, turn_number DESC)`) i `procurementSchema.js`
+    (`simulation_procurement_deliveries(contract_id, turn)`, `simulation_procurement_payments(contract_id, turn)`,
+    `simulation_procurement_installments(status, due_turn)`, `simulation_procurement_batches(status, due_turn)`,
+    `simulation_procurement_reservations(batch_id)`). Svaki indeks je provjeren kroz `EXPLAIN QUERY PLAN` bez izmjene
+    pravila ili rezultata poteza.
+
+- id: REQ-SW-1417
+  name: Raspored vojske sa tri vrste izbora, kartom preko cijele površine i jednom pločom posla
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1019. Dopuna REQ-SW-1361, REQ-SW-1370, REQ-SW-1375, REQ-SW-1376 i REQ-SW-1377. Tri vrste izbora na kartici Raspored
+    imaju tri izgleda i tri mjesta. Prikaz (Stablo, Karta, Spisak) su velike kartice sa simbolom i kratkim opisom. Vid vojske
+    je prekidač uz naslov, koji kaže šta se gleda, koliko ima jedinica i koliko ih je daleko. Pretraga i filteri su iznad
+    spiska na koji se odnose: iznad stabla, tabele, odnosno spiska formacija.
+    Karta zauzima cijelu površinu ispod traka igre, a zaglavlje, ploča i alatke („Cijela vojska“, „Izbor“, „Jedinice“, „Gradovi“,
+    nivo prostora i zum) stoje na njoj. Vojska se kadrira u dio karte koji ploča i zaglavlje ne pokrivaju.
+    Desno je u svakom prikazu jedna ploča sa jednim poslom: cijela vojska ili spisak formacija, izbor, premještanje, nova
+    formacija, prostor, reorganizacija ili ostale radnje. Nikad se ne prikazuju dva posla istovremeno. Naziv posla je na
+    vrhu, a iznad njega povratak sa nazivom onoga na šta vraća; Esc vraća isti korak. Kada ništa nije izabrano, ploča kratko
+    kaže šta se u tom prikazu može uraditi.
+    Izbor ima tri glavne radnje: Premjesti, Zadaj prostor i Nova formacija. Zabranjena radnja ostaje vidljiva sa razlogom.
+    „Još“ nosi ostale, svaku sa opisom ili razlogom zabrane: izmjenu, podgrupu, rezervni sastav, pretvaranje, drugu vojsku,
+    modernizaciju, uzimanje od manje elitnih, prebacivanje iz Rezerve, grupisanje naoružanja, Naoružanje, Nabavke, glavnu
+    mapu, raspuštanje i brisanje. Kretanje i popuna ostaju u ploči izbora. Nijedan podatak ni radnja nije izgubljen.
+    Izbor jedinica, pretraga, filter i vid vojske ostaju isti pri prelasku između Stabla, Karte i Spiska. Običan klik na
+    jedinicu vodi na njen izbor, a Ctrl dopunjava izbor i ostavlja otvoren započeti posao.
+
+- id: REQ-SW-1431
+  name: Pregled vojske u tri pitanja
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1018. Dopuna REQ-SW-1302, REQ-SW-1336, REQ-SW-1339 i REQ-SW-1374. Pregled ima tri ploče i ništa van njih.
+    „Koga imam“ pokazuje broj jedinica i ljudi, koliko je ljudi u aktivnom, a koliko u rezervnom sastavu (zajedno su uvijek
+    ukupno ljudstvo) i broj jedinica i ljudi po vrsti: pješadijske, motorizovane, mehanizovane, oklopne, artiljerijske, PVO,
+    avijacija, helikopterske i specijalne. Vrste kojih nema stoje u jednom redu.
+    „Šta mi fali“ za svaku kategoriju sa manjkom pokazuje samo „Ima“ (cijela vojska sa Rezervom), „Treba“ (po formaciji) i
+    „Stvarno fali“, uz traku popunjenosti i jedno dugme. Dok Rezerva ima komade koje odmah može dati, dugme je „Popuni iz
+    Rezerve“ i popunjava samo tu kategoriju; oprema u prevozu i jedinice koje mijenjaju sastav se ne računaju. Poslije toga je
+    „Naruči N“, a kada je sve naručeno, dugmeta nema. „Stvarno fali“ je isti broj kao u Naoružanju i Nabavci. Najveći manjak
+    je napisan uz naslov, a kategorije bez manjka i one koje jedinice ne traže stoje u po jednom redu.
+    „Koliko vrijedi i košta“ pokazuje borbene poene, odnos KoV prema RV i PVO i trošak po potezu. Klik na trošak otvara od čega
+    se sastoji i spremnost sa pravilima održavanja.
+    Broj jedinica ispod 70% popune i broj serija opreme za obnovu (stanje ispod 70% ili 20 godina bez modernizacije) stoje u dnu
+    svoje ploče samo kada postoje. Prvi otvara Raspored → Spisak poredan od najslabije jedinice, a drugi Naoružanje sa
+    uključenim izborom „Za obnovu“. Klik na zaglavlje kolone Spiska reda jedinice, drugi klik okreće redoslijed, a treći vraća
+    formacije; Spisak ima i kolone Komada i Poeni. Udjeli, poeni i broj tipova po kategoriji su u Naoružanju cijele vojske, a
+    ugovori na kartici Nabavke.
+
+- id: REQ-SW-1432
+  name: Karta vojske pokazuje stvarni prostor brigada, divizija ili armija
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1020. Dopuna REQ-SW-1375 i REQ-SW-1246. Karta u Rasporedu boji teritoriju koju svaka formacija stvarno drži, po
+    istom računu kao zona odgovornosti na glavnoj mapi, pa je prostor iste formacije isti na obje mape. Prostor uvijek prati
+    položaj bataljona: kada ih igrač ili general pomjeri sa glavne mape, mijenja se prostor brigade i svih viših formacija.
+    Prostor koji je igrač zadao (REQ-SW-1377) je cilj i crta se samo isprekidanom linijom.
+    Uz kartu se bira nivo: Brigade, Divizije ili Armije, a nude se samo nivoi koje vojska ima. Izbor nivoa se pamti. Prostori
+    jednog nivoa pokrivaju cijelu teritoriju bez preklapanja; vojska konfederacije pokriva teritoriju članica. Formacija koja
+    ispod sebe nema izabrani nivo prikazuje se kao cjelina. Kopnene formacije, avijacija i PVO imaju svaka svoju podjelu i
+    nikad nisu zajedno na karti; kada vid vojske ima više njih, bira se jedna. Bataljoni van formacija izabranog nivoa su
+    izbrojani uz izbor nivoa („Van brigada 2“); klik ih bira, a na karti imaju isprekidanu traku.
+    Klik na teritoriju bira njenu formaciju. Izabrana divizija ili armija dobija obris i u njemu prostore svojih podređenih, a
+    ploča izbora kaže koliko km² drži i kojoj formaciji pripada. Susjedne formacije nemaju istu boju, a boja se ne mijenja sa
+    izborom.
+    Karta bez izbora pokazuje samo teritorije i nazive: nema linija pripadnosti, boja pod oznakama ni oznaka jedinica. Oznake se
+    pojavljuju za izabranu formaciju, pogotke filtera i pretrage, jedinice iz prijedloga i dok se bira cilj naređenja, a
+    „Jedinice“ prikazuje sve i pamti izbor. Linije i strelice kretanja ostaju. Naziv države ispod prostora prelazi u oblačić uz
+    pokazivač. Pomjeranje karte sa 60 i više jedinica ne crta prostore ponovo.
+
+- id: REQ-SW-1433
+  name: U miru raspored vodi bataljone u gradove, a u malom prostoru više njih dijeli grad
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1022. Dopuna REQ-SW-1377. Država je u miru kada ni ona ni njena konfederacija nema neprijatelja, a UN kada nema
+    mandat protiv nekoga; isto pravilo koristi general (REQ-SW-530). Prijedlog rasporeda po prostoru u miru svakom
+    bataljonu daje grad. Redom: slobodan grad u svom dijelu, slobodan grad u prostoru svoje brigade, pa grad u tom prostoru
+    koji već drži neko drugi. Pri dijeljenju veći grad prima više bataljona. Grad u kojem stoji ili u koji ide jedinica druge
+    formacije nije slobodan. Bez grada u prostoru bataljon ide u najbliži svoj grad, uz upozorenje. Avijacija koja je u
+    vazduhoplovnoj bazi u tom prostoru ostaje u njoj. Na teren ne ide niko dok država ima grad.
+    Prijedlog uz jedinicu piše da dijeli grad, a ispod spiska koji grad se dijeli, koliko jedinica je u njemu i zašto.
+    Isti prostor uvijek daje isti prijedlog, a ponovljen raspored na mjestu ne pokreće nikoga, ni u miru ni u ratu.
+    Ručno naređenje na teren je u miru dozvoljeno i ne traži potvrdu. Raspored tada samo napominje koliko je bataljona
+    aktivnog sastava van grada i koji su im gradovi najbliži, a jedno dugme ih šalje tamo; pri izboru blizine zauzet grad
+    vrijedi kao dalji. Napomena je u ploči cijele vojske, u spisku formacija na Karti i uz izabrane jedinice. Ne broji
+    jedinice u bici, gerilu, rezervni sastav, avijaciju, jedinice kod saveznika ni one koje već idu u grad. U ratu nema
+    napomene, a bataljon bez slobodnog grada drži sredinu svog dijela.
+
+- id: REQ-SW-1434
+  name: Pomjeranje granice između dvije formacije mišem, uz prijedlog rasporeda
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1021. Dopuna REQ-SW-1377, REQ-SW-1432 i REQ-SW-1433. Na Karti u Rasporedu igrač mišem hvata granicu između dvije
+    brigade, divizije ili armije i pomjera je. Ne ulazi u poseban način rada: uz granicu se pojave istaknuta linija i ručka,
+    a klik bez pomjeranja i dalje bira formaciju. Granica se savija za mišem, najviše na mjestu gdje je uhvaćena. Što jedna
+    formacija dobije, susjedna gubi, a ostale se ne mijenjaju, pa nema preklapanja ni ničije teritorije. Komad koji
+    pomjeranje odsiječe prelazi susjedu, a ostrvo ostaje svojoj formaciji. Granica ne izlazi van teritorije države.
+    Formacija uvijek zadržava bar onoliko ćelija koliko ima jedinica; granica tada stane, a poruka kaže zbog koje.
+    Polazi se od zadatih prostora, a gdje ih nema od stvarnih.
+    Dok se granica pomjera, karta odmah pokazuje novu podjelu i strelice jedinica koje bi krenule, a ploča „Nove granice“
+    koliko km² ko dobija ili gubi, ko kreće, odakle i kuda i koliko daleko. Pomjera se što manje jedinica: ko je u novom prostoru svoje
+    formacije ostaje, ostali idu u najbliži slobodan grad u njemu. Još najviše dvije jedinice kreću kada bi veći dio
+    dobijenog prostora i dalje držao susjed. U miru važi REQ-SW-1433: niko ne ide na teren. Jedinica u bici, u prinudnom
+    povlačenju ili van komande igrača ostaje, a ploča kaže zašto; kaže i ko ne može stići. Ako formacije ni poslije kretanja
+    neće držati bar 90% novih prostora, ploča to kaže u procentima.
+    Može se pomjeriti više granica zaredom. „Poništi“ i Esc vraćaju posljednju, a „Odustani“ sve. Ništa nije naređeno dok
+    igrač ne potvrdi jednim dugmetom. Potvrda upisuje prostore i izdaje sva naređenja (radnja `borders`: `areas` i `orders`).
+    Server ponovo provjerava da su sve formacije iz te vojske, da prostori nisu prazni, da su na teritoriji države i da se ne
+    preklapaju, i da svaka jedinica može na svoje mjesto. Ako jedno ne prođe, ne upisuje se ništa.
+    Kada se pomjeri granica brigade, mijenja se i zadati prostor njene divizije; pomjerena granica divizije briše ranije
+    prostore ispod nje.
+    Poslije potvrde karta i dalje boji ono što formacije stvarno drže. Novi prostor je isprekidan obris dok jedinice putuju
+    na svoja mjesta, a boja mu se približava kako stižu. Ručna naređenja sa glavne mape uvijek su dozvoljena i mijenjaju
+    stvarni prostor. General koji ima ovlašćenje da pomjera jedinice ne mora poštovati granice koje je igrač zadao.
+
+- id: REQ-SW-1435
+  name: Naoružanje vojske sa jasnim sljedećim korakom
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1023. Dopuna REQ-SW-478, REQ-SW-483, REQ-SW-1335 i REQ-SW-1371 na Komandnom stolu. Iznad naoružanja izabrane jedinice, grupe ili
+    cijele vojske stoji jedna rečenica nalaza i jedna glavna radnja, ovim redom: (1) nešto fali, a Rezerva to odmah može dati
+    - „Popuni iz Rezerve“; (2) Rezerva ima jače od onoga što jedinice imaju - „Zamijeni jačim“; (3) fali, a u Rezervi nema - „Naruči“, u
+    Nabavku za tu kategoriju; (4) sve je popunjeno, već naručeno ili čeka promjenu sastava - rečenica bez dugmeta. Broj na
+    dugmetu za popunu je broj komada za koje sada ima mjesta: oprema u prevozu i jedinice koje mijenjaju sastav ne ulaze, a
+    puške koje stignu mogu otvoriti mjesto za još.
+    Rezerva kaže koliko odmah može u jedinice i popunjava cijelu vojsku.
+    Ispod je tabela kategorija: ima / treba, fali sa naručenim i stvarnim manjkom, najslabije i najjače naoružanje sa poenima
+    po komadu, koliko ima u Rezervi, ima li tamo jačeg i dugme za sljedeći korak te kategorije. Brojevi manjka su isti kao na
+    Pregledu (REQ-SW-1431) i u Nabavci. Naziv kategorije bira šta prikazuje tabela naoružanja ispod.
+    „Zamijeni jačim“ prvo pokaže šta izlazi, šta ulazi, u koliko jedinica i koliko poena donosi, a mijenja tek na potvrdu.
+    Prijedlog koristi isto pravilo kao server, pa su obećani poeni oni koje jedinice dobiju. Zahtjev može imati
+    kategoriju (`category`), kao i popuna. Jedinica koja u kategoriji ima više od tablice preskače se, pa zamjena ostalih prolazi.
+    Lijeva kolona ima redoslijed „Po sastavu“ i „Najslabije prve“. Drugi prikazuje samo jedinice, od najslabije popunjene, sa
+    nadređenom grupom i brojem komada koji fale; jedinice bez propisane popune su na kraju. Izbor se pamti, a pretraga,
+    Rezerva i prevlačenje naoružanja rade u oba. Poređenje dvije jedinice nije dio ekrana, po odluci vlasnika.
+    Sve ranije radnje nad naoružanjem i jedinicom ostaju; formacija, ljudstvo i elitnost su u istom sklopivom dijelu.
+
+- id: REQ-SW-1418
+  name: Prikaz jednog vida vojske na mapi
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #1010 (zatvara i #858). Dopuna REQ-SW-955. Uz „Jedinice“ stoji izbor Sve, KoV i RV i PVO. Vid se određuje po tipu
+    jedinice (avijacija, helikopteri i PVO su RV i PVO), a ne po formaciji: PVO bataljon u kopnenoj brigadi vidi se samo u
+    prikazu RV i PVO. Formacija ostaje na mapi dok ima bar jednu jedinicu izabranog vida. Filter važi i za vidljive tuđe
+    jedinice; magla rata se ne mijenja. Klik i izbor okvirom rade samo sa prikazanim jedinicama. Izabrana jedinica koja se
+    sakrije više nije izabrana, ni kad se prikaz vrati. Naređenje formaciji koja ima sakrivene jedinice dobijaju samo njeni
+    prikazani dijelovi, a panel kaže koliko je jedinica sakriveno. Zona odgovornosti se računa iz cijele formacije. Izbor vida
+    ostaje u povratnoj adresi mape (`mapBranch`), pa ga povratak iz dosijea vraća. „Prikaži na mapi“ za jedinicu
+    drugog vida vraća prikaz na Sve.
+
+- id: REQ-SW-1419
+  name: Raspodjela u procentima koja se sama poravna do 100%
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1012. Dopuna REQ-SW-1387 i REQ-SW-1325. Svaka kasa na kartici Novac i svaka vojska u Budžetima vojski ima klizač,
+    polje sa brojem i bravu. Kad se jedna stavka poveća, ostale se ravnomjerno smanje, i obrnuto, pa je zbir uvijek tačno 100%
+    u cijelim procentima. Računa se od raspodjele prije pomjeranja te stavke: pomjeranje gore pa nazad vraća početno stanje.
+    Zaključana stavka se ne mijenja poravnavanjem. Nijedna kasa ne ide ispod svog minimuma ni ispod nule; klizač stane kad
+    ostale nemaju šta da daju i napiše zašto. Upis broja daje isto što i klizač, a broj van granica se poslije Entera ili
+    izlaska iz polja vraća na najbližu dozvoljenu vrijednost. Priliv i stanje u redu se mijenjaju odmah. Kod vojski se prvo
+    troši neraspoređeni dio, a smanjenje se vraća u njega. Pravilo je u jednoj funkciji (`shareBalanceUi.balanceShares`), a
+    koristi je i podjela nacionalnosti u editoru mapa. Dugme „Dopuni do 100%“ na kartici Novac više nije potrebno. Server i
+    dalje provjerava zbir i minimume.
+
+- id: REQ-SW-1420
+  name: Ekran se otvara bez poruke učitavanja
+  status: In Review
+  refines: REQ-001
+  description: >
+    Issue #1007. Dopuna REQ-SW-1404, REQ-SW-1405, REQ-SW-1205 i REQ-SW-620. `screenMemory.js` pamti posljednje podatke svakog
+    otvorenog ekrana po partiji i sjedištu, a `screenRecords.js` je jedini spisak tih podataka. Povratak na ekran u istom potezu
+    odmah prikazuje posljednje podatke; novi se traže u pozadini i zamijene ih, a nepromijenjen odgovor ne crta ekran ponovo.
+    Završen potez, uspješna radnja i promjena sjedišta brišu zapise partije, a odgovor na zahtjev poslat prije toga se ne pamti,
+    pa podaci jednog igrača nikad nisu vidljivi drugom. Pri prvom otvaranju `ScreenGate` zadržava prethodni ekran dok ne stignu
+    kod i podaci novog, najviše 400 ms. Poruka učitavanja se vidi tek poslije 400 ms od otvaranja, na mjestu koje je već
+    rezervisano u okviru ekrana, i uz smanjene pokrete. Kod i podaci ekrana kreću čim pokazivač ili fokus stane na stavku menija ili
+    sekciju države. Greška, ponovni pokušaj i provjera radnji na serveru ostaju isti.
+
+- id: REQ-SW-1421
+  name: Vlada kao okrugli sto
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1016. Dopuna REQ-SW-624, REQ-SW-917 i REQ-SW-1300. Vlada na Komandnom stolu je jedan ekran bez kartica i bez skrola
+    stranice: okrugli sto sa premijerom na čelu i sedam ministara u smjeru kazaljke na satu. Mjesto ima inicijale u boji resora,
+    funkciju, ime, broj odluka koje čekaju i jednu oznaku stanja. Oznaka je ono što prvo traži igrača: nacrt zamjene, odluka
+    koja ističe ovaj potez, skora penzija, odluka sa kasnijim rokom, prazno mjesto, pa način rada. Prazno mjesto ima dugme
+    „Imenuj“ koje odmah otvara kandidate. Klik na mjesto otvara prozor ministra (REQ-SW-1422).
+    Odluke stoje u sredini stola po roku, a svaka otvara prozor ministra koji ju je predložio. Ispod stola su doprinosi vlade
+    državi, zamjena ministara i, samo u GM partiji, ciljevi države. „Zamijeni ministre“ uključuje izbor na samom stolu: biraju
+    se samo ministri na dužnosti, izabrana mjesta nose „Nacrt zamjene“, a potvrda je ispod stola. Pravila zamjene ostaju po
+    REQ-SW-777. Tab i strelice obilaze mjesta redom oko stola od premijera, a zatvoren prozor vraća fokus na isto mjesto.
+    Stara adresa sa `cabinetView=decisions` vodi u sredinu stola, `cabinetView=reshuffle` uključuje zamjenu kada je dozvoljena,
+    `cabinetPost` otvara prozor tog resora, a sam `ministryView` prozor resora koji prvi traži igrača. Povratak iz Odbrane
+    (`focusPost`) samo vraća fokus na mjesto. Prikaz za čitanje nema radnji koje mijenjaju vladu.
+
+- id: REQ-SW-1422
+  name: Prozor ministra sa smjernicama, učinkom i planom
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1017. Dopuna REQ-SW-380, REQ-SW-409, REQ-SW-1299 i REQ-SW-1300. Premijer i svih sedam ministara imaju isti prozor.
+    Gore je ministar: ime, sposobnost, šta donosi državi, penzija i dozvoljene radnje. Ispod su odluke tog ministra koje čekaju.
+    Lijevo su smjernice grupisane po poslu; svaka ima prekidač, jednu rečenicu šta radi i red šta je uradila prošli put i šta
+    planira za sljedeći potez. Desno je izabrana smjernica: izvršeno i planirano, pa parametri kao poređenje „Važi sada“,
+    „Nacrt“ i dozvoljene granice. Smjernica ulaganja zadržava svoj uređivač sa ciljevima, novcem i gradovima. Isključena
+    smjernica to jasno kaže. Istorija je sklopljena na dnu.
+    Prekidač se čuva odmah, a parametri na „Sačuvaj smjernicu“. Nacrt ostaje dok se gledaju druge smjernice i u spisku nosi
+    „nije sačuvano“. Zatvaranje prozora, ulaz u Odbranu i odlazak na dosije ministra uz nesačuvan nacrt prvo pitaju. Smjernica
+    ulaganja se ne uključuje i ne isključuje dok ima nesačuvan nacrt. Esc zatvara prozor. Odbrana uz isti prozor ima „Otvori
+    Odbranu“ za svoj puni ekran (REQ-SW-1298, REQ-SW-1411). Pravila mandata i prava nosioca se ne mijenjaju.
+
+- id: REQ-SW-1423
+  name: Šta se promijenilo kod mene na Središtu
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #1008 i #906. Dopuna REQ-SW-954, REQ-SW-1293 i REQ-SW-1383. Igrač na Središtu više ne vidi naslove iz svijeta, nego
+    promjene države koju vodi: kasu, stanovništvo, vojnu snagu i teritoriju, svaku sa razlikom od prošlog poteza, i najviše
+    dva domaća događaja. Brojevi i događaji dolaze iz posljednjeg izvještaja poteza, pa su isti kao u njemu. Klik na broj
+    otvara sekciju države ili mapu, a klik na događaj bitku, rat, kompaniju, grad, vojsku ili državu na koju se odnosi.
+    Domaća je vijest čija oznaka pominje državu igrača, njenu članicu, njen grad, vojsku ili rat u kom učestvuje; ime u tekstu
+    se ne traži. Konfederaciji pripadaju i vijesti članica koje ne vodi igrač. Rat i mir stoje ispred ostalih domaćih
+    vijesti, a redoslijed u Hronici se ne mijenja. Svaki igrač ima svoj izvještaj, pa i svoje vijesti.
+    Kad domaćih događaja nema, traka je jedan red, a mapa dobija taj prostor. Prije prvog poteza piše da promjena još nema.
+    „Izvještaj poteza“ kaže koliko događaja još ima, a „Otvori hroniku“ otvara izdanje istog poteza. GM nema svoju državu, pa
+    zadržava vijesti svijeta.
+
+- id: REQ-SW-1424
+  name: Razvoj države na Pregledu
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1011. Dopuna REQ-SW-622, REQ-SW-1295, REQ-SW-1338, REQ-SW-1353 i REQ-SW-1384. Država → Pregled na Komandnom stolu
+    više ne crta istu teritoriju kao Središte, nego grafikon „Razvoj države“: jedan pokazatelj kroz najviše 40 poteza. Klik na
+    pokazatelj ispod grafikona bira stanovništvo, zaposlenost, znanje, vojnu moć ili BDP, a dugme u zaglavlju otvara njegovu
+    sekciju. Prošli potezi su iz Statistike, a posljednja tačka je sadašnje stanje države, isto kao na pločici. Konfederacija
+    ima svoj red i članice se ne sabiraju ponovo. Na liniji su potezi u kojima je država ušla u rat, sklopila mir, promijenila
+    teritoriju ili dobila novu vladu, iz njenih vijesti u Hronici; vlada članice nije vlada konfederacije. Oznaka uz boju ima
+    natpis. Pokazivač ili strelice prikazuju vrijednost, promjenu i događaje poteza. Čitač ekrana dobija opis i tabelu.
+    Prije prvog obračuna piše da trend stiže poslije prvog poteza. Kad događaji nisu dostupni, grafikon ostaje bez oznaka.
+    Uz grafikon stoji lična karta: glavni grad, površina, broj gradova, okupirane zone, mjesto među susjedima po izabranom
+    pokazatelju na kraju posljednjeg završenog poteza i tri najveća grada. Susjed je država sa zajedničkom granicom na mapi.
+    Ostaju ulazi „Otvori gradove“, „Glavna mapa“ i, u egzilu, „Otvori Ustanak“. Raniji prikaz zadržava malu mapu.
+
+- id: REQ-SW-1425
+  name: Tok novca i kase kao kartice u Novcu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1013. Dopuna REQ-SW-1387, REQ-SW-1396 i REQ-SW-1419. „Novac“ počinje slikom toka: očekivani prilivi lijevo, kase u
+    sredini, dospjela plaćanja desno. Debljina trake je iznos, u istoj razmjeri u cijeloj slici, a najveća stavka je prva. Zbir
+    traka jednak je prilivima i plaćanjima iz računice u traci modula. Priliv se dijeli po procentima, i u nacrtu, a plaćanje
+    ide iz kase koja ga plaća; ulaganja ministara se dijele po resoru. Procjene su označene riječju i isprekidanom, bljeđom
+    trakom, a potvrđeni obračun ostaje na svojoj ploči. Izbor stavke ili kase ističe njene trake i otvara detalj desno.
+    Ispod je svaka kasa kartica u svojoj stalnoj boji: stanje, promjena, stanje poslije obračuna, koliko poteza može da plaća
+    obaveze i udio u prilivu (klizač, broj i brava). Stanje poslije obračuna uključuje planirana ulaganja ministra, ali najviše
+    onoliko koliko kasi ostane poslije obaveza, pa je zbir važećih kasa isti kao u računici. Kasa kojoj ne staje ima crveni
+    okvir, znak „!“ i iznos koji nedostaje, i na kartici i u toku. Važeći udio i minimum su u detalju kase. Red za čuvanje
+    raspodjele je uvijek vidljiv na dnu. Stranica se ne pomjera, a sa mnogo stavki klizi samo ploča.
+
+- id: REQ-SW-1426
+  name: Konfederacija na kartama u Hronici
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #1026. Dopuna REQ-SW-1381. Karta svijeta u „Svijet u brojkama“ prikazuje konfederaciju kao jednu državu: jedan natpis
+    i jedna deblja spoljna granica, a granice njenih članica su tanke, isprekidane i bez natpisa. Karta uz vijest o članici
+    (nezavisnost, izlazak iz konfederacije, sukob članica) ili o samoj konfederaciji prikazuje i članice sa natpisima, a oko
+    njih granicu konfederacije. Vijest koja pominje konfederaciju ističe cijelu njenu teritoriju. Potpis karte objašnjava deblju
+    granicu, pa razlika ne zavisi od boje.
+    Članstvo se čita iz snimka izdanja, pa stari broj i poslije raspada pokazuje tadašnju konfederaciju. Vijest o raspadu
+    ističe teritoriju iz prethodnog izdanja. Izdanje bez podatka o članstvu otvara se kao ranije, bez greške. Zemljište koje
+    pređe iz jedne članice u drugu i dalje se vidi kao promjena vlasnika. Glavna mapa se ne mijenja.
+
+- id: REQ-SW-1427
+  name: Obaveze razdvojene na sljedeći obračun i kasnije
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1014. Dopuna REQ-SW-1387. Spisak „Obaveze“ ima dijelove: „Plaća se u sljedećem obračunu“, „Kasnije“, „Nama stiže u
+    sljedećem obračunu“ i „Završeno“. Naslov dijela nosi zbir. Zbir prvog dijela jednak je dospjelim plaćanjima u Novcu i u
+    računici modula, pa sadrži i planirana ulaganja ministara, zaostale rate i popust na reparacije. Procjena je označena sa ≈.
+    Kasnije rate su poredane po potezu u kojem dospijevaju. Potraživanja ne ulaze u zbir plaćanja, a završeni dugovi su na dnu.
+    Filter vrste radi u svim dijelovima; tada prvi dio pokazuje zbir vrste i ukupan iznos. Prazan dio se ne prikazuje, osim prvog.
+
+- id: REQ-SW-1428
+  name: Obaveza kao službeni dokument na papiru
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1015. Dopuna REQ-SW-1387 i REQ-SW-1427. Detalj izabrane obaveze je dokument na papiru Hronike: zaglavlje sa državom i
+    nadležnim ministarstvom, broj i datum, predmet, tekst, podaci, zbir i potpis. Isti obrazac imaju održavanje, plate, dug,
+    potraživanje, rata ugovora, plaćanja UN i planirana ulaganja ministara. Potpisuje nosilac nadležne funkcije u vladi, a kad
+    je mjesto prazno, vršilac dužnosti. Održavanje vojske se čita kao izvještaj: ukupan iznos, tri najskuplje stavke rečenicom,
+    pa zbirovi po kategoriji, spremnosti i vojsci. Puna tabela naoružanja sa filterom otvara se u prozoru. Radnje (prijevremena
+    otplata, otvaranje ugovora, Knjiga) su dugmad ispod papira i uvijek su vidljive, a dug dokument klizi na ploči. Papir je
+    isti u obje palete, sa slovima od najmanje 13 px. Odgovor GET finances dobija polje ministers (funkcija i ime nosioca).
+
+- id: REQ-SW-1429
+  name: Muzika u pozadini
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1009. Dopuna REQ-SW-1413. Numere iz spiska (`frontend/src/utils/musicTracks.js`) smjenjuju se blagim prelazom od 2,5 s.
+    U ratu moje države svira ozbiljnija numera, a u miru i van partije mirnija; bez numere za to raspoloženje svira ostatak
+    spiska. Muzika kreće tek poslije prvog klika ili tastera, ne prekida se pri promjeni ekrana i učitava samo numeru koja se
+    svira. Tiša je od zvukova radnji. Kartica pregledača u pozadini pauzira muziku, a povratak nastavlja istu numeru.
+    Podešavanja imaju klizač „Muzika“ od 0 do 100 u koracima od 10, na početku 30, odvojen od „Zvuk“, i „Sljedeća numera“ sa
+    nazivom one koja svira. Izbor se pamti, a isključena muzika ostaje isključena. Numera koja se ne učita se preskače.
+    Prva numera poslije pokretanja ili promjene raspoloženja je nasumična. Datoteke idu uz igru i rade bez interneta. Igra ima
+    četiri mirne i tri ratne numere iz igre 0 A.D. (Wildfire Games, CC BY-SA 3.0); „Sljedeća numera“ prikazuje naslov i autora,
+    a licenca, izvor i izmjene su u `frontend/public/music/LICENSE.md`. Uz prazan spisak Podešavanja nemaju stavke muzike.

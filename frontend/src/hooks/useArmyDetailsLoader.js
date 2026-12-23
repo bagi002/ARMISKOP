@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchSimulationArmyById, fetchSimulationById } from '../api/simulationsApi';
+import { screenRecords } from '../utils/screenRecords';
+import useScreenRecord from './useScreenRecord';
 
 // Ucitavanje simulacije i vojske za stranicu konkretne vojske; reload je ponovni pokusaj posle greske (REQ-SW-957).
 function useArmyDetailsLoader(simulationId, armyId) {
-  const [simulation, setSimulation] = useState(null);
-  const [army, setArmy] = useState(null);
+  const { record: simulation, setRecord: setSimulation, loadRecord: loadSimulation } = useScreenRecord(screenRecords.simulation(simulationId));
+  const { record: army, setRecord: setArmy, loadRecord: loadArmy } = useScreenRecord(screenRecords.army(simulationId, armyId));
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -17,8 +18,8 @@ function useArmyDetailsLoader(simulationId, armyId) {
     async function loadArmyDetails() {
       try {
         const [simulationResponse, armyResponse] = await Promise.all([
-          fetchSimulationById(simulationId),
-          fetchSimulationArmyById(simulationId, armyId)
+          loadSimulation(),
+          loadArmy()
         ]);
 
         if (!isActive) {
@@ -43,7 +44,7 @@ function useArmyDetailsLoader(simulationId, armyId) {
     return () => {
       isActive = false;
     };
-  }, [armyId, simulationId, attempt]);
+  }, [attempt, loadArmy, loadSimulation, setArmy, setSimulation]);
 
   const reload = useCallback(() => setAttempt((value) => value + 1), []);
   return { army, error, isLoading, reload, setArmy, setSimulation, simulation };

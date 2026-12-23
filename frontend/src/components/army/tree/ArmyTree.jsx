@@ -8,11 +8,12 @@ import { buildArmyTree, countWornStacks, measureTree, resolveEdgeStep } from '..
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { scrollToElement } from '../../../utils/scrollToElement';
 import { GameButton } from '../../ui';
+import FormationSearch from '../formations/FormationSearch';
 import ArmyTreeBranch, { UnitStack } from './ArmyTreeBranch';
 import ArmyTreeHover from './ArmyTreeHover';
 
 // Stablo organizacije vojske (REQ-SW-1370): vojska, vidovi, formacije i jedinice u jednom prikazu. Izbor je isti kao u
-// Spisku i na karti; prevlačenje kartice mijenja kome pripada, a prevlačenje pozadine pomjera stablo.
+// Spisku i na karti; prevlačenje kartice mijenja kome pripada, a prevlačenje pozadine pomjera stablo. Pretraga i filteri su iznad stabla (REQ-SW-1417).
 function ArmyTree({ formations, army, isFull, isSaving, incomingByNode, stateColor, onFullChange, onMove, onCreateChild, onCreateFormation, onFocusPanel, onOpenWeapons }) {
   const { branchRows, index, mapUnits, matched, selection, total, view } = formations;
   const { dragHandlers, isDragging, scrollRef } = useDragScroll();
@@ -50,10 +51,10 @@ function ArmyTree({ formations, army, isFull, isSaving, incomingByNode, stateCol
   return (
     <section className="ks-panel ks-tree-panel" aria-label="Stablo vojske">
       <div className="ks-tree-tools">
+        <FormationSearch formations={formations} />
         <GameButton size="small" variant="ghost" onClick={view.expandAll}>Raširi sve</GameButton>
         <GameButton size="small" variant="ghost" onClick={view.collapseAll}>Skupi sve</GameButton>
         <GameButton size="small" variant="ghost" disabled={anchorId === null} onClick={locate}>Pronađi izabranu</GameButton>
-        <p>Prevuci karticu na drugu formaciju da je premjestiš. Dvoklik otvara naoružanje.</p>
         <GameButton size="small" aria-pressed={isFull} title={isFull ? 'Vrati stablo uz radnje i kartu (Esc)' : 'Stablo preko cijelog ekrana'} onClick={() => onFullChange(!isFull)}>{isFull ? 'Izađi iz cijelog ekrana' : 'Cijeli ekran'}</GameButton>
       </div>
       <div ref={scrollRef} className={`ks-tree-scroll${isDragging ? ' is-panning' : ''}${drag.dragIds ? ' is-moving' : ''}`} {...dragHandlers} onDragOverCapture={scrollAtEdge} onScroll={hover.active ? hover.hide : undefined}>

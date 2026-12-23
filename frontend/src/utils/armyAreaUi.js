@@ -1,27 +1,24 @@
 import { planAreaDeployment } from '../../../shared/military/areaDeploymentPlanner.js';
-import { isInsideArea } from '../../../shared/military/formationArea.js';
+import { createAreaTest, isCellArea, listAreaCells } from '../../../shared/military/formationArea.js';
 import { isBaseBound } from '../../../shared/movement/index.js';
-import { distanceKm } from './armyFormationPositionsUi.js';
+import { countOccupants, goalCellOf, listOwnCities } from './armyFieldUnitsUi.js';
+import { NEUTRAL_COLOR, describePosts } from './armyPostsUi.js';
 import { applyBattleProgress, createHexGrid } from './mapEngine.js';
 import { buildOwnerGeometry } from './mapRenderGeometry.js';
-import { isOnTheWay } from './mapUnitOrdersUi.js';
 
 // Prostor formacije na Karti (REQ-SW-1377): šta je u nacrtanom prostoru, ko kuda ide i dijelovi brigada za crtanje.
-const NEUTRAL_COLOR = '#f4ecd2';
-
-// Ćelija na kojoj jedinica stoji ili na koju je već krenula.
-const goalCellOf = (node) => Number(isOnTheWay(node) ? node.order.path.at(-1) : node.cell);
-
 function listOwnCells(record, stateIds) {
   if (!record.map) return [];
   const holders = applyBattleProgress(record.map, record.battles);
   return record.map.landCells.map(Number).filter((_cell, local) => stateIds.has(Number(holders[local])));
 }
 
-const cellsInside = (ownCells, points, positions) => ownCells.filter((cell) => isInsideArea(positions.toMap(positions.pointOf(cell)), points));
+const areaTest = (area, positions) => createAreaTest(area, (cell) => positions.toMap(positions.pointOf(cell)));
+const cellsInside = (ownCells, area, positions) => ownCells.filter(areaTest(area, positions));
 
 // Stablo za raspored; jedinica u bici i jedinica bez položaja ne ulaze. usesSaved: podređene formacije zadržavaju svoj prostor.
-function buildAreaTree({ rows, nodeById, formationId, ownCells, positions, usesSaved }) {
+function buildAreaTree({ rows, nodeById, formationId, ownCells, positions, usesSaved, airBases = [] }) {
+  const baseCells = new Set(airBases.map((base) => Number(base.cell)));
   const engaged = [];
   const visit = (row) => {
     if (row.kind === 'unit') {
@@ -31,7 +28,8 @@ function buildAreaTree({ rows, nodeById, formationId, ownCells, positions, usesS
         engaged.push(row.id);
         return null;
       }
-      return { id: row.id, cell: goalCellOf(node), needsCity: row.group.zone === 'formation' || isBaseBound(row.group.unitType) };
+      const isAir = isBaseBound(row.group.unitType);
+      return { id: row.id, cell: goalCellOf(node), needsCity: row.group.zone === 'formation' || isAir, isAtBase: isAir && baseCells.has(goalCellOf(node)) };
     }
     const children = rows.filter((child) => child.parentId === row.id).map(visit).filter(Boolean);
     const own = usesSaved && row.id !== formationId && row.group.mapArea ? cellsInside(ownCells, row.group.mapArea, positions) : null;
@@ -40,44 +38,25 @@ function buildAreaTree({ rows, nodeById, formationId, ownCells, positions, usesS
   return { root: visit(rows.find((row) => row.id === formationId)), engaged };
 }
 
-function orderOf(row, post) {
-  if (isBaseBound(row.group.unitType)) return { type: 'rebase', targetCityId: post.cityId };
-  return post.cityId === null ? { type: 'move', targetCell: post.cell } : { type: 'garrison', targetCityId: post.cityId };
-}
+const listLeafIds = (node) => (node.children ? node.children.flatMap(listLeafIds) : [node.id]);
 
-function planFormationArea({ record, rows, layout, mapUnits, positions, stateIds, formationId, points, usesSaved = false }) {
+function planFormationArea({ record, rows, layout, mapUnits, positions, stateIds, formationId, points, usesSaved = false, isPeace = false }) {
   const ownCells = listOwnCells(record, stateIds);
   const cells = cellsInside(ownCells, points, positions);
   const nodeById = new Map(mapUnits.nodes.map((node) => [node.id, node]));
-  const { root, engaged } = buildAreaTree({ rows, nodeById, formationId, ownCells, positions, usesSaved });
-  const ownCities = (record.cities ?? []).filter((city) => stateIds.has(Number(city.stateId))).map((city) => ({ id: city.id, name: city.name, population: Number(city.population) || 0, cell: Number(city.cell), point: positions.pointOf(city.cell) }));
+  const { root, engaged } = buildAreaTree({ rows, nodeById, formationId, ownCells, positions, usesSaved, airBases: record.airBases });
+  const ownCities = listOwnCities(record, stateIds);
   const grid = createHexGrid(record.map.cols, record.map.rows);
   const inside = new Set(cells);
-  const plan = planAreaDeployment({ grid, cells, root, cities: ownCities.filter((city) => inside.has(city.cell)) });
+  const planned = new Set(listLeafIds(root));
+  // U miru svaki bataljon dobija grad, a gradovi drugih formacija se dijele tek kada slobodnih nema (REQ-SW-1433).
+  const peace = isPeace ? { cities: ownCities, occupants: countOccupants(mapUnits.nodes, stateIds, planned) } : null;
+  const plan = planAreaDeployment({ grid, cells, root, cities: ownCities.filter((city) => inside.has(city.cell)), peace });
   const rowById = new Map(rows.map((row) => [row.id, row]));
   const colorById = new Map(layout.map((entry) => [entry.id, entry.color]));
-  // Mjesto bez grada se imenuje po najbližem gradu.
-  const placeOf = (post) => {
-    const city = ownCities.find((entry) => entry.cell === post.cell);
-    if (city) return city.name;
-    const point = positions.pointOf(post.cell);
-    const near = ownCities.reduce((best, entry) => (!best || distanceKm(entry.point, point) < distanceKm(best.point, point) ? entry : best), null);
-    return near ? `blizu: ${near.name}` : 'na terenu';
-  };
-  const units = plan.posts.map((post) => {
-    const row = rowById.get(post.unitId);
-    const node = nodeById.get(post.unitId);
-    const from = positions.pointOf(node.cell);
-    const to = positions.pointOf(post.cell);
-    return {
-      memberId: row.id, node, name: row.name, formationId: row.parentId, color: colorById.get(row.parentId) ?? NEUTRAL_COLOR, isStaying: post.isStaying,
-      from, to, km: distanceKm(from, to), place: placeOf(post), fromPlace: row.city, order: post.isStaying ? null : orderOf(row, post)
-    };
-  });
-  const holders = [...new Set(units.map((unit) => unit.formationId))].map((id) => rowById.get(id));
-  const groups = holders.map((row) => ({ id: row.id, name: row.name, color: colorById.get(row.id) ?? NEUTRAL_COLOR, units: units.filter((unit) => unit.formationId === row.id) }));
+  const { groups, moves, stayCount } = describePosts({ posts: plan.posts, rowById, nodeById, colorById, positions, cities: ownCities, airBases: record.airBases, occupants: peace?.occupants });
   return {
-    formationId, points, usesSaved, hasTerritory: cells.length > 0, groups, moves: units.filter((unit) => unit.order), stayCount: units.filter((unit) => unit.isStaying).length,
+    formationId, points, usesSaved, hasTerritory: cells.length > 0, groups, moves, stayCount,
     engaged: engaged.map((id) => rowById.get(id).name), stranded: plan.stranded.map((id) => rowById.get(id).name),
     zones: buildZones({ grid, groups, sectors: plan.sectors, positions })
   };
@@ -94,13 +73,21 @@ function buildZones({ grid, groups, sectors, positions }) {
   });
 }
 
-// Koliko jedinica je u zadatom prostoru, a koliko je tek krenulo u njega.
-function describeSavedArea({ units, nodeById, points, positions }) {
-  const placed = units.map((unit) => nodeById.get(Number(unit.id))).filter((node) => node && node.cell !== null);
-  const isIn = (cell) => isInsideArea(positions.toMap(positions.pointOf(cell)), points);
-  const inside = placed.filter((node) => isIn(node.cell)).length;
-  const coming = placed.filter((node) => !isIn(node.cell) && isIn(goalCellOf(node))).length;
-  return { total: placed.length, inside, coming };
+// Isprekidan obris zadatog prostora: nacrtana linija, ili rub ćelija kada je prostor nastao pomjeranjem granice.
+function buildAreaOutline({ area, map, color }) {
+  if (!isCellArea(area)) return { points: area, color };
+  const cells = listAreaCells(area);
+  return { color, path: buildOwnerGeometry(createHexGrid(map.cols, map.rows), cells, cells.map(() => 'prostor'), { smoothing: 1 }).paths.prostor ?? '' };
 }
 
-export { NEUTRAL_COLOR, describeSavedArea, planFormationArea };
+// Koliko jedinica je u zadatom prostoru, a koliko je tek krenulo u njega; isPending: neka još putuje na svoje mjesto u njemu.
+function describeSavedArea({ units, nodeById, points, positions }) {
+  const placed = units.map((unit) => nodeById.get(Number(unit.id))).filter((node) => node && node.cell !== null);
+  const isIn = areaTest(points, positions);
+  const inside = placed.filter((node) => isIn(node.cell)).length;
+  const coming = placed.filter((node) => !isIn(node.cell) && isIn(goalCellOf(node))).length;
+  const isPending = placed.some((node) => goalCellOf(node) !== Number(node.cell) && isIn(goalCellOf(node)));
+  return { total: placed.length, inside, coming, isPending };
+}
+
+export { NEUTRAL_COLOR, areaTest, buildAreaOutline, describeSavedArea, listOwnCells, planFormationArea };

@@ -14,27 +14,66 @@ const { createWarRecord } = await import('../src/services/simulationWarService.j
 
 // REQ-SW-1380 i REQ-SW-1381 (Issue #880): arhivske fotografije, karte i grafikoni u Hronici.
 const load = (name) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/utils/newspaper/${name}`, import.meta.url)));
-const { PHOTOS, SOURCES_PATH, createPhotoDesk } = load('photoLibrary.js');
+const { PHOTOS, SOURCES_PATH, createPhotoDesk, periodOfYear } = load('photoLibrary.js');
 const { frameOfStates, fitFrame, mapNames, prepareNewsMap } = load('paperMap.js');
 const { formatChartValue, lineGeometry } = load('paperChart.js');
 const { createPictureDesk } = load('paperPictures.js');
 const PUBLIC = new URL('../../frontend/public', import.meta.url);
 
 test('svaka fotografija postoji, ima autora i zapisana je u izvorima; viška nema', () => {
-  const files = fs.readdirSync(new URL(`${PUBLIC}/novine/`)).filter((name) => name.endsWith('.webp')).map((name) => name.slice(0, -5));
+  const dirUrl = new URL(`${PUBLIC}/novine/`);
+  const webpFiles = fs.readdirSync(dirUrl).filter((name) => name.endsWith('.webp'));
+  const files = webpFiles.map((name) => name.slice(0, -5));
   assert.deepEqual([...files].sort(), PHOTOS.map((photo) => photo.id).sort());
   const sources = fs.readFileSync(new URL(`${PUBLIC}${SOURCES_PATH}`), 'utf8');
   assert.equal(new Set(PHOTOS.map((photo) => photo.source)).size, PHOTOS.length, 'nijedan izvornik se ne ponavlja');
   for (const photo of PHOTOS) {
     assert.ok(photo.author && photo.caption && photo.themes.length, photo.id);
-    assert.ok(sources.includes(`id="${photo.id}"`) && sources.includes(photo.source), `${photo.id} nije u izvorima`);
+    assert.ok(sources.includes(`id="${photo.id}"`), `${photo.id} nije u izvorima`);
+    if (photo.kind === 'illustration') {
+      assert.equal(photo.author, 'Gemini', `${photo.id}: ilustracija mora imati autora Gemini`);
+      const rowMatch = sources.match(new RegExp(`<tr id="${photo.id}">.*?</tr>`));
+      assert.ok(rowMatch && rowMatch[0].includes('Gemini') && rowMatch[0].includes('Ilustracija'), `${photo.id} nema oznaku Ilustracija/Gemini u izvorima`);
+    } else {
+      assert.ok(sources.includes(photo.source), `${photo.id} izvornik nije u izvorima`);
+    }
   }
+});
+
+test('svaki period pokriva sve teme, a najbolji diplomac dobija sliku diplome za svoj period', () => {
+  assert.deepEqual([1969, 1970, 1994, 1995, 2019, 2020].map(periodOfYear), [1, 2, 2, 3, 3, 4]);
+  const topicGroups = [
+    ['diploma'],
+    ['vojska', 'oruzje', 'tenk', 'artiljerija', 'avion', 'helikopter', 'raketa', 'brod'],
+    ['front', 'mir', 'sporazum'],
+    ['fabrika', 'celik', 'energija', 'gradnja'],
+    ['grad', 'narod', 'zeljeznica'],
+    ['vlada', 'un', 'glasanje']
+  ];
+  for (const period of [1, 2, 3, 4]) {
+    const inPeriod = PHOTOS.filter((photo) => photo.period === period);
+    for (const group of topicGroups) {
+      assert.ok(
+        inPeriod.some((photo) => photo.themes.some((theme) => group.includes(theme))),
+        `Period ${period} nema nijednu sliku za temu ${group.join('/')}`
+      );
+    }
+  }
+  for (const year of [1950, 1969, 1970, 1994, 1995, 2019, 2020, 2035]) {
+    const desk = createPhotoDesk(`diploma:${year}`, year);
+    const chosen = desk.forStory({ key: `grad:${year}`, type: 'engineer_best_graduate', category: 'record', links: [] });
+    assert.ok(chosen && chosen.themes.includes('diploma'), `${year}: najbolji diplomac dobija sliku diplome`);
+    assert.equal(chosen.period, periodOfYear(year), `${year}: slika diplome pripada periodu izdanja`);
+  }
+  const pictureSource = fs.readFileSync(new URL('../../frontend/src/components/newspaper/PaperPicture.jsx', import.meta.url), 'utf8');
+  assert.match(pictureSource, /kind === 'illustration'/);
+  assert.match(pictureSource, /Ilustracija:/);
 });
 
 test('izdanje uvijek bira iste fotografije i nijednu dva puta', () => {
   const stories = Array.from({ length: 40 }, (_, index) => ({ key: `vijest:${index}`, type: 'war_start', category: ['war', 'un', 'economy', 'industry'][index % 4], links: [] }));
   const choose = (seed) => {
-    const desk = createPhotoDesk(seed);
+    const desk = createPhotoDesk(seed, 1985);
     return stories.map((story) => desk.forStory(story)?.id);
   };
   assert.deepEqual(choose('9:12'), choose('9:12'));

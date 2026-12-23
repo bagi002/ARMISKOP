@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { DataTable, GameButton, GamePanel } from '../ui';
+import { DataTable } from '../ui';
 import { buildCategoryLedger } from '../../utils/armyUnitShortageUi';
 import { formatRoundedNumber } from '../../utils/displayNumber';
 
@@ -36,31 +36,12 @@ const columns = [
   { key: 'typeCount', label: 'Tipova', numeric: true, sortable: true, render: ({ typeCount }) => count(typeCount) }
 ];
 
-function resolveFinding({ missing, toBuy }, unitCount) {
-  if (unitCount === 0) return 'Vojska još nema jedinica';
-  if (missing === 0) return 'Sve jedinice su popunjene';
-  return toBuy > 0 ? `Stvarno fali ${formatRoundedNumber(toBuy)} kom` : 'Manjak pokrivaju Rezerva i narudžbe';
-}
-
-// Naoružanje po kategorijama sa manjkom u istom redu (REQ-SW-1335): ima, fali, naručeno i koliko stvarno fali.
-// Red otvara inventar kategorije (REQ-SW-271, REQ-SW-465).
-function ArmyCategoryLedger({ categories, shortage, unitCount, isSaving, onOpenCategory, onRefill }) {
+// Naoružanje cijele vojske po kategorijama (REQ-SW-1335, REQ-SW-1339): manjak, poeni, udjeli i broj tipova u istom redu.
+// Red otvara inventar kategorije (REQ-SW-271, REQ-SW-465). Popuna i narudžba su na Pregledu (REQ-SW-1431).
+function ArmyCategoryLedger({ categories, shortage, onOpenCategory }) {
   const { rows, total } = useMemo(() => buildCategoryLedger(categories, shortage), [categories, shortage]);
-  const riflesShort = shortage.some(({ value }) => value === 'small_arms');
   return (
-    <GamePanel className="ks-army-category-ledger" aria-label="Naoružanje po kategorijama">
-      <header className="army-card-head">
-        <h2>Naoružanje i manjak</h2>
-        <span className={`ks-army-finding${total.toBuy > 0 ? ' is-short' : ''}`}>{resolveFinding(total, unitCount)}</span>
-        {total.fromReserve > 0 && onRefill ? (
-          <div className="army-card-head-action">
-            <GameButton size="small" disabled={isSaving} onClick={onRefill}
-              title="Prebaci najbolje naoružanje iz Rezerve u sve jedinice do formacijske tablice">
-              Popuni iz Rezerve ({formatRoundedNumber(total.fromReserve)})
-            </GameButton>
-          </div>
-        ) : null}
-      </header>
+    <section className="ks-army-category-ledger" aria-label="Naoružanje po kategorijama">
       <DataTable label="Naoružanje po kategorijama" columns={columns} rows={rows} rowKey="key" onSelect={({ label }) => onOpenCategory(label)}
         footer={(
           <tr>
@@ -78,10 +59,7 @@ function ArmyCategoryLedger({ categories, shortage, unitCount, isSaving, onOpenC
             <td />
           </tr>
         )} />
-      {riflesShort ? (
-        <p className="ui-muted army-card-note">Mjesto za ostalo naoružanje jedinica otvaraju tek vojnici sa puškom, pa se taj manjak vidi kada puške stignu.</p>
-      ) : null}
-    </GamePanel>
+    </section>
   );
 }
 

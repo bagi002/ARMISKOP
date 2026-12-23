@@ -9,7 +9,6 @@ const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/
 const Details = load('pages/SimulationArmyDetailsPage.jsx').default;
 const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
 const { buildArmyCalendar } = load('utils/armyProcurementUi.js');
-const { buildShortageAttention } = load('utils/armyReviewUi.js');
 const { Routes, Route } = requireFrontend('react-router-dom');
 const h = React.createElement;
 
@@ -108,20 +107,17 @@ test('Nabavke pokazuju ugovore i naredne poteze; isporuka otvara svoj ugovor sa 
   assert.match(container.querySelector('.ks-contract-register').querySelector('tbody').textContent, /Model 12/);
 });
 
-test('Potrebna pažnja nudi narudžbu stvarnog manjka za ovu vojsku i kategoriju', async (t) => {
+test('stvarni manjak vodi na narudžbu te kategorije, a ono što pokriva ugovor nema dugme', async (t) => {
   const { container } = await open(t);
-  const card = container.querySelector('.army-attention');
-  assert.match(card.textContent, /Fali 5 tenkovaManjak u 1 jedinici · Rezerva pokriva 1Naruči 5 tenkova/);
-  assert.doesNotMatch(card.textContent, /PVO/, 'manjak PVO pokriva ugovor na putu');
-  const link = new URL(findButton(card, 'Naruči 5 tenkova').getAttribute('href'), 'http://x');
+  const part = container.querySelector('.ks-army-shortage');
+  assert.match(part.textContent, /Tenkoviu Rezervi čeka 10165Naruči 5/);
+  assert.match(part.textContent, /PVOnaručeno 2020pokriveno/, 'manjak PVO pokriva ugovor na putu');
+  const link = new URL(findButton(part, 'Naruči 5').getAttribute('href'), 'http://x');
   assert.equal(link.pathname, '/simulations/7/market');
   assert.deepEqual([link.searchParams.get('army'), link.searchParams.get('category')], ['1', 'tanks']);
-  assert.match(container.querySelector('.army-vitals').textContent, /Popunjenost jedinica98%|Popunjenost jedinica99%/);
 });
 
-test('stavke manjka su poredane od najveće, bez pokrivenih; kalendar sabira zaostalo u tekući potez', () => {
-  const row = (value, toBuy) => ({ value, label: value, toBuy, unitCount: 2, fromReserve: 0, arriving: 0 });
-  assert.deepEqual(buildShortageAttention([row('tanks', 2), row('aircraft', 0), row('small_arms', 21)]).map(({ title }) => title), ['Fali 21 puška', 'Fali 2 tenka']);
+test('kalendar sabira zaostalo u tekući potez', () => {
   const late = contract(13, { batches: [{ dueTurn: 3, quantity: 2, status: 'ready' }, { dueTurn: 40, quantity: 5, status: 'pending' }], installments: [{ dueTurn: 2, amount: 10, status: 'due' }] });
   const { turns, later } = buildArmyCalendar([late], 5);
   assert.equal(turns.length, 8);

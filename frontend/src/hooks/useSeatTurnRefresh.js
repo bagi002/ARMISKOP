@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { fetchSimulationById } from '../api/simulationsApi';
 import { announceTurnAdvanced } from '../utils/chronicleUi';
+import { playSound } from '../utils/gameSound';
 import { TURN_REFRESH_EVENT } from '../utils/multiplayerSeat';
 import { loadWithDeadline } from '../utils/recordPoller';
 import { SIMULATION_TIMEOUT_MS } from '../utils/softRefreshUi';
@@ -11,6 +12,11 @@ import { SIMULATION_TIMEOUT_MS } from '../utils/softRefreshUi';
 // greska ili istek roka (turnLoadFailed) nude ponovni pokusaj na kontroli i u baneru "Novi potez" (REQ-SW-1213).
 function useSeatTurnRefresh(simulationId, multiplayer, onAdvanced) {
   const running = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const { turnChanged, acknowledgeTurn, reloadOwnership, setTurnLoadFailed } = multiplayer;
   const latest = useRef(null);
   latest.current = { turnNumber: multiplayer.status?.turnNumber ?? null, onAdvanced };
@@ -26,8 +32,10 @@ function useSeatTurnRefresh(simulationId, multiplayer, onAdvanced) {
         turnNumber = latest.current.turnNumber;
         const simulation = await loadWithDeadline(async (signal) => {
           await reloadOwnership?.();
+          if (signal.aborted || !mounted.current) throw new Error('Zahtjev je prekinut.');
           return fetchSimulationById(simulationId, { signal });
         }, { timeoutMs: SIMULATION_TIMEOUT_MS });
+        if (!mounted.current) return;
         latest.current.onAdvanced(simulation);
         acknowledgeTurn?.(turnNumber);
         announceTurnAdvanced(simulationId);
@@ -40,7 +48,10 @@ function useSeatTurnRefresh(simulationId, multiplayer, onAdvanced) {
   }, [acknowledgeTurn, reloadOwnership, setTurnLoadFailed, simulationId]);
 
   useEffect(() => {
-    if (turnChanged) refresh();
+    if (!turnChanged) return;
+    // Igrač je u drugoj kartici pregledača: novi potez u Mrežnoj igri javlja sat (REQ-SW-1413).
+    if (globalThis.document?.hidden) playSound('turn');
+    refresh();
   }, [turnChanged]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // "Osvjezi odmah" sa bannera (sadrzaj ekrana) trazi ponovni pokusaj preko dogadjaja.

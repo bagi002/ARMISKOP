@@ -67,7 +67,7 @@ test('stare vrijednosti adrese vode na nove kartice, a članica KF vidi samo Nov
 
 test('spisak obaveza je po roku, bez duplog brojanja dugova i rata', () => {
   const duties = buildStateDuties(record, contracts);
-  assert.deepEqual(duties.map(({ id }) => id), ['imf-1', 'ugovor-5-1', 'army_upkeep', 'un_tax', 'state_credit-3', 'ugovor-5-2', 'state_credit-2']);
+  assert.deepEqual(duties.map(({ id }) => id), ['imf-1', 'ugovor-5-1', 'army_upkeep', 'un_tax', 'ugovor-5-2', 'state_credit-3', 'state_credit-2']);
   assert.deepEqual(buildDutyFilters(duties).map(({ key, count }) => [key, count]), [['all', 7], ['debts', 3], ['contracts', 2], ['upkeep', 1], ['un', 1], ['other', 0]]);
   assert.deepEqual(filterDuties(duties, 'un').map(({ amount }) => amount), [12]);
   assert.ok(buildStateDuties(record).some(({ id }) => id === 'weapon_procurement'), 'zbirna rata ostaje dok ugovori nisu učitani');
@@ -83,8 +83,10 @@ test('učinak upisanog procenta vidi se i kad zbir nije 100%, a čuva se tek na 
 test('stara adresa raspodjele otvara kasu u Novcu, a stavka obračuna mijenja desni detalj', async (t) => {
   const { container, tab } = await economy(t, 'view=budgets');
   assert.match(tab(), /^Novac/);
-  const table = container.querySelector('table[aria-label="Obračun i raspodjela po kasama"]') ?? container.querySelector('.ks-money-table');
-  for (const label of ['U kasi', 'Priliv', 'Plaća', 'Poslije obračuna', 'Važi sada', 'Nacrt', 'Razlika', 'Minimum']) assert.ok(table.textContent.includes(label), label);
+  const cards = container.querySelector('.ks-pot-cards');
+  for (const label of ['u kasi', 'Promjena', 'Poslije obračuna', 'Udio u prilivu']) assert.ok(cards.textContent.includes(label), label);
+  const detail = container.querySelector('.ks-budget-pot-detail').textContent;
+  for (const label of ['Važi sada', 'Ako sačuvaš', 'Dospjele obaveze', 'Obavezni minimum']) assert.ok(detail.includes(label), label);
   assert.ok(findButton(container, 'Prenesi između kasa'));
   await click(findButton(container, 'Održavanje naoružanja'));
   assert.match(container.querySelector('.ks-economy-detail').textContent, /Dospjelo plaćanje.*40 EUR/);

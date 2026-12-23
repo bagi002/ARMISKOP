@@ -29,6 +29,13 @@ async function fetchArmyBudgets(simulationId, stateId) {
   });
 }
 
+// Manjak opreme po vojsci za Pregled Odbrane (REQ-SW-1411).
+async function fetchArmyShortages(simulationId, stateId) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/army-shortages`, {
+    fallbackMessage: 'Manjak opreme trenutno nije dostupan.'
+  });
+}
+
 async function saveArmyBudgetShares(simulationId, stateId, shares) {
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/army-budgets/shares`, {
     method: 'POST',
@@ -79,6 +86,7 @@ async function saveConfederationRules(simulationId, stateId, members) {
 
 export {
   fetchArmyBudgets,
+  fetchArmyShortages,
   fetchConfederationRules,
   saveConfederationRules,
   fetchStateFinances,

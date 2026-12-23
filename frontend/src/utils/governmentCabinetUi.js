@@ -2,6 +2,7 @@ import { PENDING_DECISION_STATUS_LABELS, findMandateOption, resolveMandatePostLa
 import { formatStrength, postColor, postIcon, postShortLabel } from './governmentUi.js';
 import { describeDecisionConsequence } from './pendingDecisionUi.js';
 import { RIGHTS_ANSWER_KIND } from '../../../shared/confederation/index.js';
+import { countJointDecisions } from '../../../shared/government/jointDecisions.js';
 import { describeChangeActor, describeChangeLine } from './mandateUi.js';
 
 // Vlada "Moje drzave" (REQ-SW-624): kartice kabineta, kartice odluka koje cekaju premijera,
@@ -72,7 +73,7 @@ function buildCabinetKpis(record) {
   const posts = record?.posts ?? [];
   const filled = posts.filter((post) => post.holder).length;
   const managed = posts.filter((post) => record.managed?.[post.post]).length;
-  const pending = record?.pendingDecisions?.length ?? 0;
+  const pending = countJointDecisions(record?.pendingDecisions);
   const coordination = Number(record?.coordination) || 1;
   return [
     { key: 'filled', label: 'Popunjena mjesta', value: `${filled}/${posts.length}`, hint: filled < posts.length ? 'prazan resor ne daje bonus' : 'kabinet je pun', tone: filled < posts.length ? 'gold' : 'green' },
@@ -109,6 +110,7 @@ function describePendingDecision(decision, record) {
 function buildMinistryTimeline({ changes = [], decisions = [], post }) {
   const fromChanges = changes.map((change) => ({
     key: `c${change.id}`,
+    optionKey: change.optionKey ?? null,
     turn: Number(change.turnNumber) || 0,
     tag: 'Smjernica',
     tone: 'blue',
@@ -118,6 +120,7 @@ function buildMinistryTimeline({ changes = [], decisions = [], post }) {
   }));
   const fromDecisions = decisions.filter((decision) => decision.post === post).map((decision) => ({
     key: `d${decision.id}`,
+    optionKey: decision.optionKey ?? null,
     turn: Number(decision.resolvedTurn ?? decision.createdTurn) || 0,
     tag: PENDING_DECISION_STATUS_LABELS[decision.status] ?? decision.status,
     tone: DECISION_TONES[decision.status] ?? 'neutral',

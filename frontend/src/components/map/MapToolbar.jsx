@@ -1,3 +1,4 @@
+import MapBranchFilter from './MapBranchFilter';
 import MapDeskToolbar from './MapDeskToolbar';
 import MapReplayButton from './MapReplayButton';
 import { TOUR } from '../../tutorial/tutorialTargets';
@@ -15,7 +16,7 @@ function ToolToggle({ isOn, onClick, title, children, ...rest }) {
 // REQ-SW-691 / REQ-SW-696: Nacionalnosti (tezinski etnicki sloj) i granice opstina.
 function MapToolbar({ desk, ...props }) {
   if (desk) return <MapDeskToolbar {...props} />;
-  const { record, view, cityCount, hasConfederations, onToggleUnits, airBaseBuilder, canBuildAirBase, fogLabel, onGoHome, finder } = props;
+  const { record, view, cityCount, hasConfederations, onToggleUnits, onBranchChange, airBaseBuilder, canBuildAirBase, fogLabel, onGoHome, finder } = props;
   const modes = [
     ['states', 'Države'],
     ...(hasConfederations ? [['confederations', 'Konfederacije']] : []),
@@ -55,6 +56,7 @@ function MapToolbar({ desk, ...props }) {
 
       <div className="map-tool-group is-military" role="group" aria-label="Vojni slojevi" data-ui-variant="stab">
         <ToolToggle isOn={view.areUnitsVisible} onClick={onToggleUnits} title="Prikaži ili sakrij jedinice na mapi">Jedinice</ToolToggle>
+        <MapBranchFilter className="map-tool" branch={view.unitBranch} isDisabled={!view.areUnitsVisible} onChange={onBranchChange} />
         {canBuildAirBase ? (
           <ToolToggle isOn={airBaseBuilder.isActive} onClick={airBaseBuilder.toggle} title="Nova vazduhoplovna baza na ćeliji tvoje države van grada">
             {airBaseBuilder.isActive ? 'Prekini gradnju' : `Gradi bazu${record.airBases?.length ? ` (${record.airBases.length})` : ''}`}

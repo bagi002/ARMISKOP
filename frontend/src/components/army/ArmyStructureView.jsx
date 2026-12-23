@@ -6,12 +6,12 @@ import ArmyFormationsView from './formations/ArmyFormationsView';
 // Pod-kartica "Raspored": na Komandnom stolu stablo organizacije ili spisak sa kartom i radnjama (REQ-SW-1361, REQ-SW-1370),
 // a u ranijem prikazu dijagram sa izabranom jedinicom desno (REQ-SW-271, REQ-SW-483, REQ-SW-957).
 function ArmyStructureView({
-  army, commandCenter, incomingByNode, isSaving, nodeActions, onMoveGroup, onGroupBatch, onOpenWeapons, onOpenProcurement, desk, missingNode, layout, onLayoutChange
+  army, commandCenter, incomingByNode, isSaving, nodeActions, onMoveGroup, onGroupBatch, onOpenWeapons, onOpenProcurement, desk, missingNode, layout, initialSort, onLayoutChange
 }) {
   if (desk) {
     return (
       <ArmyFormationsView army={army} commandCenter={commandCenter} nodeActions={nodeActions} incomingByNode={incomingByNode} isSaving={isSaving} missingNode={missingNode}
-        onGroupBatch={onGroupBatch} onOpenWeapons={onOpenWeapons} onOpenProcurement={onOpenProcurement} layout={layout} onLayoutChange={onLayoutChange} />
+        onGroupBatch={onGroupBatch} onOpenWeapons={onOpenWeapons} onOpenProcurement={onOpenProcurement} layout={layout} initialSort={initialSort} onLayoutChange={onLayoutChange} />
     );
   }
   return <ArmyChartView {...{ commandCenter, incomingByNode, isSaving, nodeActions, onMoveGroup, onOpenWeapons }} />;

@@ -4163,6 +4163,16 @@ else partija bez mape
   V586 --> P586 : Napravi mapu / Nazad na Središte
 end
 
+== REQ-SW-1418: prikaz jednog vida vojske (#1010) ==
+P586 -> V586 : RV i PVO
+V586 -> V586 : filterNodesByBranch (tip jedinice, ne formacija)
+V586 -> V586 : sakrivene jedinice više nisu izabrane
+V586 --> P586 : scena samo sa izabranim vidom, formacija ostaje ako ima bar jednu takvu jedinicu
+opt naređenje formaciji sa sakrivenim jedinicama
+  P586 -> V586 : Kreni, Napadni, Garnizon...
+  V586 -> V586 : splitToShownRoots, naređenje samo prikazanim dijelovima
+end
+
 
 
 == REQ-SW-587: dosije drzave i grada ==
@@ -4868,9 +4878,10 @@ participant "NewspaperReader" as Reader880
 participant "usePaperPages" as Pages880
 participant "chronicleVisualsService" as Visuals880
 Paper665 -> Visuals880 : GET chronicle/editions/latest
+Visuals880 -> Visuals880 : članstvo u konfederacijama na dan izdanja (REQ-SW-1426)
 Visuals880 --> Paper665 : izdanje + karta granica i grafikoni iz snimaka
 Paper665 -> Reader880 : edition
-Reader880 -> Pages880 : mjere čitača, plan (vijesti + slike)
+Reader880 -> Pages880 : mjere čitača, plan (vijesti + slike po periodu izdanja i temi)
 Pages880 -> Pages880 : slog učitan -> skriveno mjerenje blokova -> strane
 Pages880 --> Reader880 : strane, prizori, brojevi strana
 loop dugme, ugao strane, točkić ili tastatura
@@ -7202,10 +7213,16 @@ participant "Središte" as Home630
 participant "Postojeći sažeci" as Data630
 participant "Dosije predmeta" as Detail630
 Player630 -> Home630 : ulaz u partiju
-Home630 -> Data630 : zadaci, mapa i posljednje izdanje
+Home630 -> Data630 : zadaci, mapa i izvještaj poteza
 Data630 --> Home630 : rokovi i poznati podaci
 Home630 -> Home630 : fokus izabrane države, vidljiva naselja, hidrogeografija i poluprovidna magla susjeda (#707, #937)
-Home630 --> Player630 : mapa, odluke po roku, naslovna vijest i kraći naslovi
+Home630 --> Player630 : mapa, odluke po roku, promjene kod mene i do dva domaća događaja (REQ-SW-1423)
+opt domaćih događaja nema
+  Home630 --> Player630 : traka je jedan red, mapa je veća
+end
+opt klik na broj ili događaj
+  Player630 -> Detail630 : sekcija države, rat, bitka, grad, kompanija ili vojska
+end
 opt pregled posljednjeg izdanja
   Player630 -> Home630 : Otvori hroniku
   Home630 --> Player630 : konkretno izdanje po broju poteza
@@ -7219,7 +7236,7 @@ opt izgubljena veza ili osvježavanje nije uspjelo
   Home630 --> Player630 : zadržava zadnji prikaz i označava zastarjelo stanje
 end
 
-newpage Pregled i Teritorija izabrane države (#653, #822, #937, #928, REQ-SW-1295, REQ-SW-1338, REQ-SW-1353, REQ-SW-1367)
+newpage Pregled i Teritorija izabrane države (#653, #928, #1011, REQ-SW-1295, REQ-SW-1367, REQ-SW-1424)
 actor "Igrač SP ili MP" as Player653
 participant "Stranica Države" as State653
 participant "Postojeći API" as Api653
@@ -7227,7 +7244,11 @@ participant "Dosije grada ili fabrike" as City653
 Player653 -> State653 : Država → Pregled
 State653 -> Api653 : stanje, finansije, pokazatelji, mapa i odluke
 Api653 --> State653 : zapis izabrane države
-State653 --> Player653 : mapa sa istim pravilom vidljivosti susjeda i magle kao Središte, pokazatelji i ulazi
+State653 -> Api653 : GET /chronicle/states/:stateId/milestones (REQ-SW-1424)
+Api653 --> State653 : rat, mir, teritorija i vlada po potezima
+State653 --> Player653 : grafikon „Razvoj države“, pokazatelji i lična karta
+Player653 -> State653 : klik na pokazatelj
+State653 --> Player653 : isti grafikon za izabrani pokazatelj, bez novog zahtjeva
 opt dostupno jednokratno preuzimanje republike (REQ-SW-1367)
   State653 --> Player653 : sklopljen red na dnu: „Preuzmi republiku (jednom u partiji)“
   Player653 -> State653 : otvori red, izabere republiku, klikne sekundarno „Preuzmi republiku“
@@ -7338,19 +7359,28 @@ else odbijeno
   Editor634 --> Player634 : nacrt za ispravku ili ponovni pokušaj
 end
 
-newpage Kabinet i resori Vlade (#635, REQ-SW-1300)
+newpage Okrugli sto vlade i prozor ministra (#635, #1016, #1017, REQ-SW-1300, REQ-SW-1421, REQ-SW-1422)
 actor "Igrač" as Player635
-participant "Kabinet" as Cabinet635
-participant "Dosije resora" as Ministry635
+participant "Okrugli sto" as Cabinet635
+participant "Prozor ministra" as Ministry635
 participant "Postojeći API Vlade" as Api635
 Player635 -> Cabinet635 : Država → Vlada
 Cabinet635 -> Api635 : nosioci, odluke, penzija i rekonstrukcija
-Cabinet635 --> Player635 : resori po roku i dozvoljene radnje
-Player635 -> Cabinet635 : izaberi resor ili kandidata
-Cabinet635 -> Ministry635 : smjernice, izvještaj ili istorija izabranog resora
-Player635 -> Cabinet635 : potvrdi imenovanje, odluku ili rekonstrukciju
-Cabinet635 -> Api635 : postojeća mutacija
-Cabinet635 --> Player635 : ishod u kontekstu istog resora
+Cabinet635 --> Player635 : mjesta ukrug, odluke u sredini
+Player635 -> Cabinet635 : klik na mjesto ili odluku
+Cabinet635 -> Ministry635 : resor iz adrese (cabinetPost)
+Ministry635 -> Api635 : mandat resora
+Ministry635 --> Player635 : smjernice sa učinkom i planom
+Player635 -> Ministry635 : prekidač ili „Sačuvaj smjernicu“
+Ministry635 -> Api635 : izmjena mandata
+alt zatvaranje uz nesačuvan nacrt
+  Player635 -> Ministry635 : Esc
+  Ministry635 --> Player635 : „Odbaciti izmjene?“
+end
+Ministry635 -> Cabinet635 : fokus na isto mjesto
+Player635 -> Cabinet635 : „Zamijeni ministre“, izbor na stolu, potvrda
+Cabinet635 -> Api635 : jedna rekonstrukcija (REQ-SW-777)
+Cabinet635 --> Player635 : novi sastav ili razlog odbijanja
 
 newpage Radna mapa Komandnog stola (#636, REQ-SW-1301)
 actor "Igrač" as Player636
@@ -7391,9 +7421,14 @@ participant "Pregled vojske" as Overview794
 participant "Inventar" as Inventory794
 participant "Dosije tipa ili postojeća radnja" as Action794
 Overview794 -> Overview794 : manjak - Rezerva - otvoreni ugovori = stvarno fali (REQ-SW-1335)
-Overview794 --> Player794 : pokazatelji, odnos KoV : RV i PVO, kategorije sa udjelom i udjelom sa naručenim i sve jedinice (REQ-SW-1336, REQ-SW-1339)
-Player794 -> Overview794 : bira jedinicu ili kategoriju
-Overview794 -> Inventory794 : view=weapons, node ili cat
+Overview794 --> Player794 : koga imam, šta mi fali, koliko vrijedi i košta (REQ-SW-1431)
+Player794 -> Overview794 : klik na trošak
+Overview794 --> Player794 : plate, održavanje, rate i spremnost
+Player794 -> Overview794 : „Pokaži najslabije“
+Overview794 --> Player794 : Raspored, Spisak poredan od najslabije popune (sort=fill)
+Player794 -> Overview794 : bira kategoriju ili „Pokaži za obnovu“
+Overview794 -> Inventory794 : view=weapons, cat ili worn=1
+Inventory794 --> Player794 : poeni, udjeli, udjeli sa naručenim i broj tipova po kategoriji (REQ-SW-1339)
 Player794 -> Inventory794 : pretražuje, filtrira ili uključuje pune karakteristike
 Inventory794 --> Player794 : kolone i redovi izabranog čvora, uključujući Poeni / kom (REQ-SW-1329); poeni puške sa decimalama (REQ-SW-1328)
 Player794 -> Inventory794 : bira red, akciju ili cilj premještanja
@@ -7766,6 +7801,34 @@ else nula vojski
   RegDesk1366 --> Player1366 : prazna poruka i dugme Kreiraj vojsku
 end
 
+newpage Jedna ploča posla u Rasporedu (#1019, REQ-SW-1417)
+actor "Igrač" as Player1019
+participant "FormationHead / FormationSearch" as Head1019
+participant "ArmyFormationsView" as View1019
+participant "useFormationTask" as Task1019
+participant "ArmyTaskPanel" as Panel1019
+participant "POST /groups/batch" as Batch1019
+Player1019 -> Head1019 : Stablo, Karta ili Spisak; vid vojske; filter
+Head1019 -> View1019 : novi prikaz, isti izbor, pretraga i vid vojske
+View1019 -> Task1019 : ima li izbora i koji je prikaz
+alt ništa nije izabrano
+  Task1019 --> Panel1019 : cijela vojska (Stablo, Spisak) ili spisak formacija (Karta)
+  Panel1019 --> Player1019 : šta se ovdje može uraditi
+else izabrane jedinice ili formacije
+  Task1019 --> Panel1019 : izbor sa tri glavne radnje i „Još“
+  Player1019 -> Panel1019 : Premjesti, Nova formacija, Zadaj prostor ili Još
+  Panel1019 -> Task1019 : open(posao)
+  Task1019 --> Panel1019 : samo taj posao, sa povratkom na izbor
+  opt Zadaj prostor iz Stabla ili Spiska
+    View1019 -> View1019 : otvori Kartu na izboru i počni crtanje
+  end
+  Player1019 -> Panel1019 : potvrda
+  Panel1019 -> Batch1019 : move | createFormation | area
+  Batch1019 --> Task1019 : uspjeh vraća na izbor, a greška ostavlja posao otvoren
+end
+Player1019 -> Task1019 : ‹ povratak ili Esc
+Task1019 --> Panel1019 : jedan korak nazad
+
 newpage Stablo vojske i cijeli ekran (#951, #892, REQ-SW-1370)
 actor "Igrač" as Player951
 participant "ArmyTree" as Tree951
@@ -7792,6 +7855,29 @@ View951 --> Player951 : alati, stablo i traka radnji iznad trake igre
 Player951 -> View951 : Esc
 View951 --> Player951 : stablo ponovo uz radnje; meni pauze se ne otvara
 
+newpage Stvarni prostor formacija na karti vojske (#1020, REQ-SW-1432)
+actor "Igrač" as Player1020
+participant "FormationMapCanvas" as Canvas1020
+participant "useArmyTerritory" as Hook1020
+participant "armyTerritoryUi" as Terr1020
+participant "responsibilityZones (shared)" as Zones1020
+Player1020 -> Canvas1020 : Raspored → Karta
+Canvas1020 -> Hook1020 : mapa, jedinice i vid vojske
+Hook1020 -> Terr1020 : buildTerritoryBase, kada se jedinice ili teritorija promijene
+Terr1020 -> Zones1020 : buildStateZones, kao glavna mapa
+Zones1020 --> Terr1020 : ćelije svake formacije
+Hook1020 -> Terr1020 : describeTerritory(nivo, rod, izbor)
+Terr1020 --> Canvas1020 : prostori, bataljoni van formacija
+Canvas1020 --> Player1020 : samo teritorije i nazivi
+Player1020 -> Canvas1020 : Brigade / Divizije / Armije
+Canvas1020 --> Player1020 : ista teritorija, podijeljena po tom nivou
+Player1020 -> Canvas1020 : klik na teritoriju divizije
+Canvas1020 --> Player1020 : obris divizije, prostori brigada i njihove jedinice
+opt jedinice se pomjere sa glavne mape
+  Hook1020 -> Terr1020 : novi položaji
+  Terr1020 --> Canvas1020 : novi prostor brigade i viših formacija
+end
+
 newpage Reorganizacija vojske na karti (#962, REQ-SW-1375, REQ-SW-1376)
 actor "Igrač" as Player962
 participant "ArmyMapDesk" as Desk962
@@ -7800,11 +7886,11 @@ participant "FormationMapCanvas" as Canvas962
 participant "POST /groups/batch" as Batch962
 participant "Naređenja jedinica" as Orders962
 Player962 -> Desk962 : Raspored → Karta
-Desk962 -> Canvas962 : područja formacija u njihovim bojama
+Desk962 -> Canvas962 : stvarni prostori formacija u njihovim bojama
 Desk962 -> Plan962 : jedinice, položaji i svoji gradovi
 Plan962 --> Desk962 : tri načina sa brojem izmjena i dalekih prije / poslije
-Player962 -> Desk962 : izaberi način
-Desk962 -> Canvas962 : strelice i područja „Poslije“
+Player962 -> Desk962 : Reorganizacija, pa izaberi način
+Desk962 -> Canvas962 : strelice i prostori „Poslije“, iz novog sastava
 Player962 -> Desk962 : skini stavke, Sada / Poslije, potvrdi
 alt male izmjene ili novi sastav
   Desk962 -> Batch962 : move za prihvaćene, jedna transakcija
@@ -7841,6 +7927,98 @@ opt jedinica je kasnije napustila prostor
   Player963 -> Area963 : Rasporedi ponovo
 end
 
+newpage U miru bataljoni u gradovima (#1022, REQ-SW-1433)
+actor "Igrač" as Player1022
+participant "Raspored vojske" as Board1022
+participant "armyWarStateRepository" as War1022
+participant "areaDeploymentPlanner" as Planner1022
+participant "peaceCityPosts (shared)" as Peace1022
+participant "Naređenja jedinica" as Orders1022
+Board1022 -> War1022 : podaci vojske
+War1022 --> Board1022 : isAtWar
+alt mir
+  Player1022 -> Board1022 : Zadaj prostor
+  Board1022 -> Planner1022 : prostor, svi svoji gradovi, zauzeti gradovi
+  Planner1022 -> Peace1022 : dijelovi brigade
+  Peace1022 --> Planner1022 : slobodan grad, pa zajednički, pa najbliži van prostora
+  Planner1022 -> Planner1022 : ponavlja sa novih mjesta dok se raspored ne ustali
+  Planner1022 --> Player1022 : mjesta, ko dijeli grad i zašto
+  Player1022 -> Orders1022 : potvrda, garrison za svakog ko kreće
+  opt igrač je bataljon poslao na teren
+    Board1022 --> Player1022 : napomena i najbliži gradovi, bez zabrane
+    Player1022 -> Orders1022 : Pošalji u gradove
+  end
+else rat
+  Board1022 -> Planner1022 : prostor i gradovi u njemu
+  Planner1022 --> Player1022 : grad ili sredina dijela
+end
+
+newpage Pomjeranje granice između formacija (#1021, REQ-SW-1434)
+actor "Igrač" as Player1021
+participant "Karta vojske" as Map1021
+participant "useFormationBorders" as Borders1021
+participant "borderShift / borderDeployment (shared)" as Rules1021
+participant "BorderTask" as Task1021
+participant "POST …/groups/batch" as Batch1021
+database "SQLite" as Db1021
+Player1021 -> Map1021 : miš uz granicu
+Map1021 --> Player1021 : istaknuta granica i ručka
+alt klik bez pomjeranja
+  Map1021 --> Player1021 : izabrana formacija
+else prevlačenje
+  loop svaki pokret miša
+    Map1021 -> Borders1021 : nova tačka
+    Borders1021 -> Rules1021 : savijena granica, najmanji prostor
+    Rules1021 --> Borders1021 : nova podjela, ko kreće i kuda
+    Borders1021 --> Map1021 : boje i strelice
+    Borders1021 --> Task1021 : km² prije i poslije, kretanja, razlozi
+  end
+  opt predomislio se
+    Player1021 -> Task1021 : Poništi ili Esc
+    Task1021 --> Map1021 : granica gdje je bila
+  end
+  Player1021 -> Task1021 : Potvrdi granice
+  Task1021 -> Batch1021 : borders { areas, orders }
+  Batch1021 -> Batch1021 : teritorija, preklapanje, bitka, put
+  alt sve je ispravno
+    Batch1021 -> Db1021 : prostori i naređenja u jednoj transakciji
+    Db1021 --> Map1021 : stvarne boje i isprekidan obris cilja
+  else jedno ne prolazi
+    Batch1021 -> Db1021 : ROLLBACK
+    Batch1021 --> Task1021 : koja jedinica ili formacija i zašto; prijedlog ostaje
+  end
+end
+
+newpage Naoružanje sa jasnim sljedećim korakom (#1023, REQ-SW-1435)
+actor "Igrač" as Player1023
+participant "ArmyTreeNav / WeakestUnits" as Units1023
+participant "WeaponBrief" as Brief1023
+participant "armyWeaponBriefUi" as BriefUi1023
+participant "reserveUpgradePlan (shared)" as Plan1023
+participant "POST …/refill | …/upgrade-from-reserve" as Api1023
+participant "Nabavka" as Market1023
+opt „Najslabije prve“
+  Units1023 --> Player1023 : jedinice od najslabije popunjene
+end
+Player1023 -> Units1023 : izaberi jedinicu, grupu ili vojsku
+Units1023 -> Brief1023 : izabrani čvor
+Brief1023 -> BriefUi1023 : buildWeaponBrief()
+BriefUi1023 -> Plan1023 : zamjena po kategoriji i ukupno
+Plan1023 --> BriefUi1023 : komadi, poeni, broj jedinica
+BriefUi1023 --> Brief1023 : nalaz i tabela kategorija
+Brief1023 --> Player1023 : jedna rečenica, jedna glavna radnja
+alt fali, a Rezerva ima
+  Player1023 -> Api1023 : Popuni iz Rezerve (cijelo ili jedna kategorija)
+else Rezerva ima jače
+  Player1023 -> Brief1023 : Zamijeni jačim
+  Brief1023 --> Player1023 : šta izlazi, šta ulazi, +poeni
+  Player1023 -> Api1023 : potvrda (category)
+  Api1023 -> Api1023 : preskoči jedinicu koja ima više od tablice
+else fali, a u Rezervi nema
+  Player1023 -> Market1023 : Naruči, otvorena kategorija
+end
+Api1023 --> Brief1023 : nova vojska, nalaz se računa ponovo
+
 newpage Stil generala (#916, REQ-SW-1373)
 actor "Igrač" as PlayerG916
 participant "ArmyGeneralView" as General916
@@ -7859,12 +8037,16 @@ Options916 --> General916 : novo stanje mandata
 
 newpage Manjak kao odluka i ugovori (#930, #951, REQ-SW-1372, REQ-SW-1374)
 actor "Igrač" as PlayerN951
-participant "Pregled: Potrebna pažnja" as Attention951
+participant "Pregled: Šta mi fali" as Attention951
+participant "Popuna iz Rezerve" as Refill1018
 participant "Nabavka" as Market951
 participant "Nabavke vojske" as Contracts951
 PlayerN951 -> Attention951 : otvori vojsku
 Attention951 -> Attention951 : manjak − Rezerva − naručeno po kategoriji
-PlayerN951 -> Attention951 : Naruči N …
+PlayerN951 -> Attention951 : Popuni iz Rezerve (dok Rezerva ima tu kategoriju)
+Attention951 -> Refill1018 : POST …/groups/:id/refill { category } (REQ-SW-1431)
+Refill1018 --> Attention951 : ista vojska sa manjim manjkom
+PlayerN951 -> Attention951 : Naruči N
 Attention951 -> Market951 : vojska i kategorija su izabrane
 PlayerN951 -> Contracts951 : otvori Nabavke
 Contracts951 --> PlayerN951 : ugovori i šta stiže i dospijeva po potezu
@@ -7910,7 +8092,7 @@ Company896 --> Panel896 : nova ponuda ili odbijanje, krug + 1
 Player896 -> Panel896 : Potpiši ovu varijantu
 @enduml
 
-newpage Novac i Obaveze (#889, REQ-SW-1387)
+newpage Novac i Obaveze (#889, #1013, REQ-SW-1387, REQ-SW-1425)
 actor "Igrač" as Player889
 participant "StateEconomyTab" as Tab889
 participant "StateMoneyDesk" as Money889
@@ -7918,13 +8100,17 @@ participant "StateDutiesDesk" as Duties889
 participant "Finansije (API)" as Api889
 Player889 -> Tab889 : Ekonomija ili stara adresa ?view=
 Tab889 -> Money889 : obračun i nacrt raspodjele
-Player889 -> Money889 : upiši procenat kase
-Money889 --> Player889 : novi priliv i stanje u istom redu
+Money889 --> Player889 : tok prilivi → kase → plaćanja i kartice kasa
+Player889 -> Money889 : pomjeri udio kase
+Money889 --> Player889 : nova debljina traka i novo stanje na kartici
 Player889 -> Money889 : stavka plaćanja
 Money889 -> Tab889 : kartica Obaveze i izabrana stavka
 Tab889 -> Duties889 : filter i stavka iz adrese
 Duties889 -> Api889 : ugovori države
 Api889 --> Duties889 : neplaćene rate po roku
+Duties889 --> Player889 : dijelovi sa zbirom: sljedeći obračun, kasnije, nama stiže, završeno (REQ-SW-1427)
+Player889 -> Duties889 : izaberi obavezu
+Duties889 --> Player889 : dokument na papiru sa potpisom iz record.ministers (REQ-SW-1428)
 Player889 -> Duties889 : Prijevremena otplata
 Duties889 -> Api889 : otplata ostatka iz spoljne kase
 Player889 -> Tab889 : povratak na Novac (nacrt je sačuvan)
@@ -8086,5 +8272,223 @@ alt međuspremnik dostupan
   Label1402 --> Player1402 : „Kopirano.“
 else nije dostupan
   Label1402 --> Player1402 : oznaka izabrana za Ctrl+C
+end
+
+' REQ-SW-1403: redoslijed scenarija u katalogu i čarobnjaku (#936)
+participant "MapsScreen / WizardMapStep" as ScenView936
+participant "libraryUi" as ScenUi936
+participant "API /maps" as ScenApi936
+ScenView936 -> ScenApi936 : GET /maps
+ScenApi936 --> ScenView936 : katalog mapa
+ScenView936 -> ScenUi936 : groupScenariosByStatus(maps)
+ScenUi936 --> ScenView936 : ready, blocked, soon
+ScenView936 -> ScenView936 : prikaži ready + blocked, sklopi soon (N)
+
+' REQ-SW-1404: podjela koda po ekranima (#925)
+participant "App / AppLayout" as App925
+participant "lazyRoutes" as Lazy925
+participant "RenderRecovery" as Rec925
+App925 -> Lazy925 : React.lazy ekran
+alt dio učitan
+  Lazy925 --> App925 : komponenta ekrana
+  App925 -> Lazy925 : prefetchGamePages() poslije ulaska u partiju
+else greška učitavanja dijela
+  Lazy925 --> Rec925 : ChunkLoadError
+  Rec925 --> App925 : poruka i dugme „Učitaj ponovo“
+
+newpage Zajednička odluka o zahtjevima republika (#887, REQ-SW-1410)
+actor "Igrač" as Player1410
+participant "JointDemandDossier" as Dossier1410
+participant "rightsDemandGroupService" as Group1410
+participant "pendingDecisionService" as Decision1410
+database "SQLite" as Db1410
+Player1410 -> Dossier1410 : otvori depešu
+Dossier1410 -> Group1410 : GET rights-demands
+Group1410 --> Dossier1410 : odnos, prava i prihod po republici
+Player1410 -> Dossier1410 : Odbij sve, pa izuzetak
+Dossier1410 -> Group1410 : POST rights-demands/answers
+loop svaki odgovor
+  alt odluka je već riješena
+    Group1410 --> Group1410 : already_answered
+  else otvorena
+    Group1410 -> Decision1410 : answerPendingDecision
+    Decision1410 -> Db1410 : transakcija samo za ovu odluku
+  end
+end
+Group1410 --> Dossier1410 : ishod po republici
+alt sve je prošlo
+  Dossier1410 --> Player1410 : zatvori, sljedeća depeša
+else dio nije
+  Dossier1410 --> Player1410 : greška uz tu republiku, ponovno slanje
+end
+
+' REQ-SW-1405: dijeljenje GET zahtjeva i brisanje na promjenu sjedišta/poteza (#924)
+participant "Hooks (Središte/Mapa/Hronika)" as Hooks924
+participant "simulationSharedCache" as Cache924
+participant "sharedGetRequest" as InFlight924
+Hooks924 -> Cache924 : readSharedRecord(scope, id, seat)
+alt zapis postoji za ovo sjedište
+  Cache924 --> Hooks924 : dijeljeni zapis (0 novih GET)
+else nema zapisa
+  Hooks924 -> InFlight924 : shareInFlightGet(seat|url)
+  InFlight924 --> Hooks924 : isto obećanje za istovremene pozive
+end
+note over Cache924, InFlight924: Promjena sjedišta, poteza ili izmjena partije odmah briše zapise
+
+newpage Pregled Odbrane na jednom ekranu (#888, REQ-SW-1411)
+actor "Igrač" as Player1411
+participant "StateDefenseDesk" as Desk1411
+participant "DefenseOverview" as Overview1411
+participant "armyShortageService" as Shortage1411
+participant "Tržište" as Market1411
+Player1411 -> Desk1411 : otvori Odbranu
+Desk1411 -> Overview1411 : vlada, mandat i finansije
+Overview1411 -> Shortage1411 : GET army-shortages
+Shortage1411 --> Overview1411 : manjak po vojsci i kategoriji
+alt klik na trošak, smjernicu ili „Istorija“
+  Overview1411 -> Desk1411 : defenseView=spending | report | history
+  Desk1411 --> Player1411 : detalj u desnoj koloni, fokus na detalju
+else „Imenuj“
+  Desk1411 --> Player1411 : izbor kandidata (candidate=1)
+else „Naruči N X“
+  Overview1411 -> Market1411 : vojska, kategorija i povratna adresa
+  Market1411 --> Player1411 : „Nazad u Odbranu“
+end
+
+newpage Ulazni ekran UN-a (#895, REQ-SW-1412)
+actor "Igrač" as Player1412
+participant "UnDeskOverview" as Entry1412
+participant "Stanje UN-a" as Snapshot1412
+participant "unResolutionImpact" as Impact1412
+Player1412 -> Entry1412 : otvori UN
+Entry1412 -> Snapshot1412 : stanje simulacije
+Snapshot1412 -> Impact1412 : otvorene rezolucije i važeća pravila
+Impact1412 --> Snapshot1412 : razlika „sada / poslije usvajanja“ po članici
+Snapshot1412 --> Entry1412 : glasanja, posljedice i moje obaveze
+alt ima otvorenih glasanja
+  Player1412 -> Entry1412 : ZA ili PROTIV na kartici
+  Entry1412 -> Snapshot1412 : POST votes
+  Snapshot1412 --> Entry1412 : novo stanje glasova
+else Skupština miruje
+  Entry1412 --> Player1412 : „Predloži rezoluciju“ i posljednje odluke
+else država nije članica
+  Player1412 -> Entry1412 : „Podnesi zahtjev za prijem“
+  Entry1412 -> Snapshot1412 : POST membership-requests
+end
+
+newpage Zvuk igre (#900, REQ-SW-1413)
+actor "Igrač" as Player1413
+participant "gameSoundTriggers" as Trigger1413
+participant "gameSound" as Sound1413
+participant "Server" as Server1413
+Player1413 -> Trigger1413 : prvi klik ili taster
+Trigger1413 -> Sound1413 : unlockSound()
+Sound1413 -> Sound1413 : AudioContext i učitavanje pet datoteka
+Player1413 -> Trigger1413 : glavno dugme
+Trigger1413 -> Sound1413 : click
+Player1413 -> Server1413 : potpis, ulaganje ili objava rata
+Server1413 --> Trigger1413 : potvrđeno (ne 202)
+Trigger1413 -> Sound1413 : signature | war
+Server1413 --> Trigger1413 : nova stavka spiska „Za ovaj potez“
+Trigger1413 -> Sound1413 : dispatch | war
+opt jačina 0, isti zvuk unutar razmaka ili kartica u pozadini
+  Sound1413 --> Player1413 : tišina
+end
+
+newpage Muzika u pozadini (#1009, REQ-SW-1429)
+actor "Igrač" as Player1009
+participant "gameMusic" as Music1009
+participant "useMusicMood" as Mood1009
+participant "Podešavanja" as Settings1009
+Player1009 -> Music1009 : prvi klik ili taster (unlock)
+Music1009 -> Music1009 : učitaj jednu numeru, pojačaj 2,5 s
+Mood1009 -> Music1009 : rat ili mir -> prelaz na drugu numeru
+Music1009 -> Music1009 : pred kraj numere prelaz na sljedeću
+Player1009 -> Settings1009 : klizač Muzika ili Sljedeća numera
+Settings1009 -> Music1009 : applyVolume | next
+opt jačina 0 ili kartica u pozadini
+  Music1009 --> Player1009 : tišina
+end
+
+newpage Vidljiva promjena podataka (#903, REQ-SW-1414)
+actor "Igrač" as Player1414
+participant "Ekran" as Screen1414
+participant "dataMotion" as Motion1414
+Player1414 -> Screen1414 : radnja ili kraj poteza
+Screen1414 -> Motion1414 : partija je promijenjena
+opt poslije poteza
+  Screen1414 -> Motion1414 : zapamti prikazane vrijednosti
+  Screen1414 -> Screen1414 : ponovo montiran sadržaj
+end
+Screen1414 -> Motion1414 : nova vrijednost
+alt prvo učitavanje, isti prikaz ili smanjeno kretanje
+  Motion1414 --> Player1414 : odmah tačna vrijednost
+else promjena
+  Motion1414 --> Player1414 : kasa se odbroji, red zasvijetli, traka klizi
+end
+
+newpage Bogatiji prelazi (#1003, REQ-SW-1415)
+actor "Igrač" as Player1415
+participant "Prozor" as Window1415
+participant "ExitMotion" as Exit1415
+participant "Dokument" as Document1415
+Player1415 -> Window1415 : Esc, klik van ili radnja
+Window1415 -> Document1415 : prozor je uklonjen, fokus vraćen
+Window1415 -> Exit1415 : odjava
+alt otvoren je drugi prozor ili je kretanje smanjeno
+  Exit1415 --> Player1415 : bez slike
+else
+  Exit1415 -> Document1415 : isti element bez uloge, oznaka i klika
+  Document1415 --> Player1415 : izblijedi za 120 ms, pa se ukloni
+end
+
+' REQ-SW-1416: upiti kasne partije koriste indekse (#923)
+participant "Obrada poteza" as Turn923
+database "SQLite" as Db923
+Turn923 -> Db923 : upiti nad istorijom, ugovorima, isporukama i ulaganjima
+Db923 --> Turn923 : SEARCH USING INDEX (umjesto SCAN)
+
+newpage Raspodjela koja se sama poravna do 100% (#1012, REQ-SW-1419)
+actor "Igrač" as Player1012
+participant "ShareSlider" as Slider1012
+participant "useShareBalance" as Hook1012
+participant "shareBalanceUi" as Rule1012
+participant "POST /budget-shares" as Api1012
+Player1012 -> Slider1012 : pomjeri klizač ili upiši broj
+Slider1012 -> Hook1012 : move(kasa, vrijednost)
+Hook1012 -> Rule1012 : balanceShares(polazna raspodjela, minimumi, brave)
+Rule1012 --> Hook1012 : zbir tačno 100%, da li je stao na granici
+Hook1012 --> Player1012 : novi procenti, priliv i stanje; razlog ako je klizač stao
+opt brava
+  Player1012 -> Hook1012 : toggleLock(kasa)
+  Hook1012 --> Player1012 : poravnavanje je više ne dira
+end
+Player1012 -> Api1012 : Sačuvaj raspodjelu
+Api1012 --> Player1012 : potvrda ili greška, nacrt ostaje
+
+newpage Otvaranje ekrana bez poruke učitavanja (#1007, REQ-SW-1420)
+actor "Igrač" as Player1007
+participant "Meni (useScreenPreload)" as Menu1007
+participant "ScreenGate" as Gate1007
+participant "screenMemory" as Memory1007
+participant "Ekran" as Screen1007
+participant "Server" as Server1007
+Player1007 -> Menu1007 : pokazivač na stavku
+Menu1007 -> Memory1007 : učitaj kod i podatke ekrana
+Memory1007 -> Server1007 : GET
+Server1007 --> Memory1007 : podaci (partija, sjedište)
+Player1007 -> Gate1007 : klik
+alt podaci su poznati
+  Gate1007 -> Screen1007 : otvori odmah
+else još stižu
+  Gate1007 --> Player1007 : prethodni ekran ostaje, najviše 400 ms
+  Gate1007 -> Screen1007 : otvori; poruka tek poslije 400 ms
+end
+Screen1007 -> Memory1007 : posljednji podaci, pa zahtjev za nove
+Memory1007 -> Server1007 : GET u pozadini
+Server1007 --> Screen1007 : novi podaci zamijene stare
+opt radnja, novi potez ili promjena sjedišta
+  Server1007 --> Memory1007 : potvrda
+  Memory1007 -> Memory1007 : obriši zapise partije; odgovori u letu se ne pamte
 end
 @enduml
