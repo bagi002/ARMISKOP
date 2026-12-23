@@ -23,7 +23,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   **Nova igra** nudi Samostalnu i Mrežnu igru (Beta). GM i GM multiplayer prikazani su kao „Uskoro“
   i privremeno nedostupni pri kreiranju. Prethodno sačuvane GM partije otvaraju se kroz **Učitaj partiju**
   i ne mijenjaju izbor za **Nastavi**. Ispod glavnih radnji je mirniji red **Scenariji**, **Editor mapa** i
-  **Podešavanja** (paleta boja Standardne/Roza i prečice, pamti se i važi u cijeloj igri).
+  **Podešavanja** (paleta boja Standardne/Roza, prečice i jačina zvuka, pamti se i važi u cijeloj igri).
+  Zvuk (REQ-SW-1413) ima pet kratkih zvukova; 0 ga isključuje. Datoteke su u `frontend/public/sounds/`, a ponovo ih pravi
+  `node frontend/scripts/generateSounds.mjs` (traži `ffmpeg`).
   Desno je pregled posljednje partije (ime, mod, potez, datum; u MP-u kao koji igrač nastavljaš), a bez nje
   „Prva partija“, broj pauziranih GM partija ili greška sa „Pokušaj ponovo“ i putem do „Učitaj partiju“.
   Strelice ili W/S preskaču neaktivne stavke, Enter potvrđuje, Esc vraća nazad.

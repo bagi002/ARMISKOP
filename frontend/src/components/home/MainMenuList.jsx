@@ -17,8 +17,9 @@ function MenuItemContent({ item }) {
 }
 
 // Vertikalni meni: izabrana stavka ima fokus, mis i tastatura dijele isti izbor (REQ-SW-569).
+// Stavka sa `range` (REQ-SW-1413) ima klizač: fokus je na njemu, pa strelice lijevo i desno mijenjaju vrijednost.
 // Stavke sa `tier: 'secondary'` (REQ-SW-959) idu u mirniji red pri dnu, ali ostaju u istom redoslijedu tastature.
-function MainMenuList({ items, selectedIndex, onSelect, onActivate, label }) {
+function MainMenuList({ items, selectedIndex, onSelect, onActivate, onAdjust, label }) {
   const itemRefs = useRef([]);
 
   useEffect(() => {
@@ -34,6 +35,17 @@ function MainMenuList({ items, selectedIndex, onSelect, onActivate, label }) {
       onMouseEnter: () => !item.disabled && onSelect(index),
       style: { '--mm-delay': `${index * 60}ms` }
     };
+    if (item.range) {
+      const { ref, 'data-menu-key': menuKey, ...rest } = shared;
+      const { text, ...range } = item.range;
+      return (
+        <label key={item.key} {...rest} className={`${className} has-range`}>
+          <MenuItemContent item={item} />
+          <input ref={ref} type="range" {...range} data-menu-key={menuKey} onFocus={() => onSelect(index)} aria-label={item.label.split(':')[0]} aria-valuetext={text}
+            onChange={(event) => onAdjust(item, Number(event.target.value))} />
+        </label>
+      );
+    }
     if (item.to && !item.disabled) {
       return <Link key={item.key} to={item.to} {...shared}><MenuItemContent item={item} /></Link>;
     }

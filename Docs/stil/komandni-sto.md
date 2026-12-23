@@ -82,6 +82,12 @@ Ploče su razmaknute 10–14 px, a od ivice ekrana 14 px (`--ks-rub`). Ugao je z
 - Panel i dijalog ulaze pomakom od `8 px` uz pojavljivanje (`opacity`, `transform`). Nijedna radnja ne čeka kraj animacije.
 - Sistemski `prefers-reduced-motion` gasi sve prelaze i animacije; nova opcija u Podešavanjima se ne dodaje.
 
+### Zvuk (REQ-SW-1413, #900)
+
+- Zvuk pušta samo `playSound(name)` iz `utils/gameSound.js`, a okidači su na jednom mjestu, u `utils/gameSoundTriggers.js`. Ekran ne pravi svoj zvuk.
+- Klik se čuje samo na glavnoj (narandžastoj) radnji. Potpis i objava rata čekaju potvrdu servera.
+- Zvuk uvijek prati nešto što već piše na ekranu. Karakter je isti: papir, pečat, telegraf, sat, bubanj.
+
 ## Slova
 
 - **Barlow Condensed** 600 i 700: naslovi, glavni meni, „Završi potez“ i iznosi koji nose odluku.
