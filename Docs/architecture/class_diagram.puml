@@ -15763,4 +15763,17 @@ class PausePageLabel1402 <<React>> {
   +copy(): Promise<void>
 }
 PauseMenu572 --> PausePageLabel1402 : pageContext.pagePath
+
+' REQ-SW-1403: redoslijed scenarija i sklopljen red Uskoro (#936)
+class LibraryUi1403 <<module>> {
+  +groupScenariosByStatus(maps)
+  +buildScenarioItems(groups, showSoon)
+}
+class ScenarioSoonToggle1403 <<component>> {
+  +count, isOpen, onToggle
+}
+MapsScreen578 ..> LibraryUi1403
+MapsScreen578 --> ScenarioSoonToggle1403
+WizardMapStep605 ..> LibraryUi1403
+WizardMapStep605 --> ScenarioSoonToggle1403
 @enduml

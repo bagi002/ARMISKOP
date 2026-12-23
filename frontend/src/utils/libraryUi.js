@@ -64,11 +64,30 @@ function resolveScenarioActions(map) {
   return { ...actions, canStart: status.canStart, startPath: status.canStart ? actions.newGamePath : null, startReason: status.reason };
 }
 
+// Redoslijed scenarija (#936): spremni, moje mape koje traže dopunu, pa "Uskoro" (sklopljeno na dnu).
+function groupScenariosByStatus(maps) {
+  const ready = [];
+  const blocked = [];
+  const soon = [];
+  for (const map of maps ?? []) {
+    const { kind } = resolveScenarioStatus(map);
+    if (kind === 'ready') ready.push(map);
+    else if (kind === 'blocked') blocked.push(map);
+    else if (kind === 'soon') soon.push(map);
+  }
+  return { ready, blocked, soon, ordered: [...ready, ...blocked, ...soon] };
+}
+
+function buildScenarioItems(groups, showSoon = false) {
+  const visible = showSoon ? groups.ordered : [...groups.ready, ...groups.blocked];
+  return visible.map((map) => ({ ...map, key: map.id, muted: !resolveScenarioStatus(map).canStart }));
+}
+
 function sourceLabel(map) {
   return map?.source === 'custom' ? 'Moja' : 'Ugrađena';
 }
 
 export {
-  PREVIEW_DELAY_MS, buildSavedGameFacts, buildScenarioFacts, findScenarioForGame, resolveEntryRole,
-  resolveScenarioActions, resolveScenarioStatus, sourceLabel
+  PREVIEW_DELAY_MS, buildSavedGameFacts, buildScenarioFacts, buildScenarioItems, findScenarioForGame,
+  groupScenariosByStatus, resolveEntryRole, resolveScenarioActions, resolveScenarioStatus, sourceLabel
 };

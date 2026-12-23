@@ -4591,6 +4591,13 @@ TurnTaskViews879 --> TurnTasks879 : GET multiplayer/command-summary (tasks)
 TurnTasks879 --> DB : odluke, ponude, vlada, vojske, kase, gradovi
 
 ' REQ-SW-1402: privremena debug oznaka stranice (#991, uklanjanje #992)
-component "PausePageLabel\n(oznaka stranice, Kopiraj)" as PausePageLabel1402
+component "PausePageLabel
+(oznaka stranice, Kopiraj)" as PausePageLabel1402
 PauseMenu572 --> PausePageLabel1402 : pagePath
+
+' REQ-SW-1403: redoslijed scenarija i sklopljen red Uskoro (#936)
+component "ScenarioSoonToggle + groupScenariosByStatus
+(spremni, traže dopunu, sklopljeno Uskoro)" as ScenarioOrder936
+Library960 --> ScenarioOrder936
+WizardScenario961 --> ScenarioOrder936
 @enduml

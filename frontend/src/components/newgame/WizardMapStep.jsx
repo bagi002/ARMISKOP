@@ -1,20 +1,24 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import useMenuKeyboard from '../../hooks/useMenuKeyboard';
 import useScenarioCatalog from '../../hooks/useScenarioCatalog';
-import { resolveScenarioStatus } from '../../utils/libraryUi';
+import { buildScenarioItems, groupScenariosByStatus, resolveScenarioStatus } from '../../utils/libraryUi';
 import LibraryList from '../home/LibraryList';
 import ScenarioRow from '../home/ScenarioRow';
+import ScenarioSoonToggle from '../home/ScenarioSoonToggle';
 import { GamePanel, ViewState } from '../ui';
 import WizardScenarioDetail from './WizardScenarioDetail';
 
-const NO_MAPS = Object.freeze([]);
-
-// Korak 2 "Scenarij" (REQ-SW-578/579, REQ-SW-961): isti raspored lista–pregled kao katalog "Scenariji"
-// (REQ-SW-960). Nedostupan scenarij se može izabrati na spisku da bi se vidio razlog, ali ne vodi dalje.
+// Korak 2 "Scenarij" (REQ-SW-578/579, REQ-SW-961, REQ-SW-1403): isti redoslijed i raspored kao katalog "Scenariji"
+// (spremni, moje mape koje traže dopunu, pa sklopljeno "Uskoro"). Nedostupan scenarij se može izabrati da se vidi razlog.
 // Dok se scenarij otvara (openingId, REQ-SW-1185), njegov red i pregled to kažu; spisak ostaje upotrebljiv.
 function WizardMapStep({ selectedId, openingId = null, onChoose, onBack }) {
   const { maps, error, isLoading, reload } = useScenarioCatalog();
-  const items = useMemo(() => maps?.map((map) => ({ ...map, key: map.id, muted: !resolveScenarioStatus(map).canStart })) ?? NO_MAPS, [maps]);
+  const [showSoon, setShowSoon] = useState(false);
+  const groups = useMemo(() => groupScenariosByStatus(maps), [maps]);
+  useEffect(() => {
+    if (selectedId && groups.soon.some((map) => map.id === selectedId)) setShowSoon(true);
+  }, [groups.soon, selectedId]);
+  const items = useMemo(() => buildScenarioItems(groups, showSoon), [groups, showSoon]);
   const onActivate = useCallback((map) => {
     if (resolveScenarioStatus(map).canStart) onChoose(map.id);
   }, [onChoose]);
@@ -25,16 +29,27 @@ function WizardMapStep({ selectedId, openingId = null, onChoose, onBack }) {
   }, [items]); // eslint-disable-line react-hooks/exhaustive-deps
   const selected = items[selectedIndex] ?? null;
   const opening = openingId ? items.find((map) => map.id === openingId) ?? null : null;
+  const noReady = Boolean(maps) && groups.ordered.length > 0 && !groups.ready.length;
 
   return (
     <div className="mm-library-grid ng-scenario-grid">
       <div className="mm-library-column">
-        <ViewState isLoading={isLoading} error={error} hasData={Boolean(maps)} isEmpty={!items.length} onRetry={reload}
+        <ViewState isLoading={isLoading} error={error} hasData={Boolean(maps)} isEmpty={!groups.ordered.length} onRetry={reload}
           errorTitle="Katalog scenarija nije učitan" loadingMessage="Učitavanje kataloga…"
           empty={{ title: 'Katalog je prazan', message: 'Napravi prvu mapu u editoru (Scenariji › Nova mapa).' }}>
           {() => (
-            <LibraryList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={onActivate}
-              label="Scenariji" renderItem={(map) => <ScenarioRow map={map} isChosen={map.id === selectedId} isOpening={map.id === openingId} />} />
+            <>
+              {noReady ? (
+                <p className="mm-library-status mm-scenario-notice" role="status">
+                  Nijedan scenarij još nije spreman za igru. Dopuni mapu u meniju Scenariji › Uredi ili napravi novu mapu.
+                </p>
+              ) : null}
+              {items.length ? (
+                <LibraryList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={onActivate}
+                  label="Scenariji" renderItem={(map) => <ScenarioRow map={map} isChosen={map.id === selectedId} isOpening={map.id === openingId} />} />
+              ) : null}
+              <ScenarioSoonToggle count={groups.soon.length} isOpen={showSoon} onToggle={() => setShowSoon((value) => !value)} />
+            </>
           )}
         </ViewState>
       </div>
