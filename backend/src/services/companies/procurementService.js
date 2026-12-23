@@ -14,6 +14,7 @@ import { ensureSimulationCompanies } from './companySeedService.js';
 import { loadIndustryContext } from './companyContextService.js';
 import { recordNegotiationOutcome } from './companyLearningService.js';
 import { buildContractOffer, hashRequest } from './procurementOfferService.js';
+import { sanitizeNegotiationForViewer, sanitizeNegotiationsForViewer } from './negotiationVisibility.js';
 import { parseOfferRequest } from './procurementValidation.js';
 
 // Zahtev za ponudu ugovora i odustajanje (REQ-SW-161, REQ-SW-162); kontraponuda je u procurementCounterService.
@@ -40,7 +41,7 @@ function resolveParticipants(context, productId, stateId) {
   return { product, company, buyer };
 }
 
-async function requestContractOffer(simulationIdValue, payload) {
+async function requestContractOffer(simulationIdValue, payload, options = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const request = parseOfferRequest(payload);
   await ensureSimulationCompanies(simulationId);
@@ -62,7 +63,7 @@ async function requestContractOffer(simulationIdValue, payload) {
     await recordOfferDemand({ context, company, product, buyer, quantity: request.quantity, desired: request.desired, negotiationId: id, offerVersion: 1 });
     return id;
   });
-  return findNegotiation(simulationId, negotiationId);
+  return sanitizeNegotiationForViewer(await findNegotiation(simulationId, negotiationId), options.player);
 }
 
 async function loadOpenNegotiation(simulationId, negotiationIdValue) {
@@ -73,29 +74,30 @@ async function loadOpenNegotiation(simulationId, negotiationIdValue) {
   return negotiation;
 }
 
-async function cancelContractNegotiation(simulationIdValue, negotiationIdValue) {
+async function cancelContractNegotiation(simulationIdValue, negotiationIdValue, options = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const negotiation = await loadOpenNegotiation(simulationId, negotiationIdValue);
   await setNegotiationStatus(negotiation.id, 'cancelled');
   await recordNegotiationOutcome({
     companyId: negotiation.companyId, category: negotiation.category, variant: negotiation.variants[0], accepted: false, turn: negotiation.createdTurn
   });
-  return findNegotiation(simulationId, negotiation.id);
+  return sanitizeNegotiationForViewer(await findNegotiation(simulationId, negotiation.id), options.player);
 }
 
-async function listContractNegotiations(simulationIdValue, query = {}) {
+async function listContractNegotiations(simulationIdValue, query = {}, options = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  return listNegotiations(simulationId, {
+  const negotiations = await listNegotiations(simulationId, {
     stateId: query.stateId ? parsePositiveInteger(query.stateId, 'Drzava') : null,
     companyId: query.companyId ? parsePositiveInteger(query.companyId, 'Kompanija') : null
   });
+  return sanitizeNegotiationsForViewer(negotiations, options.player);
 }
 
-async function getContractNegotiation(simulationIdValue, negotiationIdValue) {
+async function getContractNegotiation(simulationIdValue, negotiationIdValue, options = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const negotiation = await findNegotiation(simulationId, parsePositiveInteger(negotiationIdValue, 'ID pregovora'));
   if (!negotiation) throw notFoundError('Pregovor nije pronadjen.', 'negotiation_not_found');
-  return negotiation;
+  return sanitizeNegotiationForViewer(negotiation, options.player);
 }
 
 export {

@@ -31,6 +31,7 @@ function MarketWorkspace({ simulationId, desk }) {
     next.delete('newTender');
     next.delete('tenderScope');
     next.delete('negotiationScope');
+    next.delete('negotiation');
     return next;
   }, { replace: true }), [setSearchParams]);
   const requestedState = searchParams.get('state') ?? '';
@@ -54,6 +55,13 @@ function MarketWorkspace({ simulationId, desk }) {
   useEffect(() => loadSimulation(), [loadSimulation]);
   // Zahtjev i pregovor pripadaju kupcu za kojeg su otvoreni (REQ-SW-1203).
   useEffect(() => setModal(CLOSED_MODAL), [buyerStateId]);
+
+  const requestedNegotiation = Number(searchParams.get('negotiation'));
+  useEffect(() => {
+    if (!Number.isInteger(requestedNegotiation) || requestedNegotiation <= 0) return;
+    const match = (market.negotiations ?? []).find((entry) => Number(entry.id) === requestedNegotiation);
+    if (match) setModal({ offer: null, negotiation: match, buyerStateId });
+  }, [buyerStateId, market.negotiations, requestedNegotiation]);
 
   const updateParams = (changes) => {
     const next = new URLSearchParams(searchParams);
@@ -103,7 +111,10 @@ function MarketWorkspace({ simulationId, desk }) {
       onStartTender={(category) => updateParams({ tab: 'tenders', newTender: category || '1' })}
       onRequestOffer={(offer) => setModal({ offer, negotiation: null, buyerStateId })}
       onOpenNegotiation={(negotiation) => setModal({ offer: null, negotiation, buyerStateId })}
-      onCloseModal={() => setModal(CLOSED_MODAL)}
+      onCloseModal={() => {
+        setModal(CLOSED_MODAL);
+        if (searchParams.has('negotiation')) updateParams({ negotiation: '' });
+      }}
       onChanged={handleChanged}
     />
   );

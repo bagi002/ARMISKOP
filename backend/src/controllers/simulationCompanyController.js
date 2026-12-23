@@ -6,11 +6,11 @@ import {
   editSimulationMarketPolicy,
   getSimulationMarketPolicy
 } from '../services/companies/companyEditService.js';
-import { respond } from './companyControllerShared.js';
+import { respond, viewerOf } from './companyControllerShared.js';
 
 // Kompanije i GM uredjivanje (REQ-SW-172, REQ-SW-173).
 const getIndustry = respond(({ simulationId }) => getIndustryOverview(simulationId));
-const getCompany = respond(({ simulationId, companyId }) => getCompanyDetail(simulationId, companyId));
+const getCompany = respond(({ simulationId, companyId }, _body, _query, request) => getCompanyDetail(simulationId, companyId, viewerOf(request)));
 const updateCompanyIdentity = respond(({ simulationId, companyId }, body) => editCompany(simulationId, companyId, 'identity', body));
 const updateCompanyGoals = respond(({ simulationId, companyId }, body) => editCompany(simulationId, companyId, 'goals', body));
 const interveneCompanyCash = respond(({ simulationId, companyId }, body) => editCompany(simulationId, companyId, 'cash', body));
