@@ -314,7 +314,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   se ne diraju, a klizač stane na minimumu i kaže zašto. Kod vojski se prvo troši neraspoređeni dio.
 - **Otvaranje ekrana bez „Učitavanje…“** (REQ-SW-1420): već otvoren ekran odmah prikazuje posljednje podatke, a novi stižu u pozadini.
   Pri prvom otvaranju prethodni ekran ostaje do 400 ms, a poruka se vidi tek poslije toga. Potez, radnja i promjena sjedišta brišu stare podatke.
-- Vlada "Moje drzave" (REQ-SW-624): odluke koje cekaju premijera kao kartice (ko predlaze, posljedica, rok) sa
+- **Vlada kao okrugli sto** (REQ-SW-1421): premijer na čelu, ministri ukrug, odluke koje čekaju u sredini. Klik na mjesto otvara prozor
+  ministra, „Imenuj“ odmah daje kandidate, a „Zamijeni ministre“ ispod stola uključuje izbor ministara na samom stolu.
+- **Prozor ministra** (REQ-SW-1422): za svaku smjernicu piše šta je uradila i šta planira; prekidač se čuva odmah, parametri na
+  „Sačuvaj smjernicu“, a zatvaranje sa nesačuvanom izmjenom prvo pita. Odbrana odatle ima ulaz u svoj puni ekran.
+- Vlada "Moje drzave" (REQ-SW-624; ovaj raspored ostaje u ranijem prikazu): odluke koje cekaju premijera kao kartice (ko predlaze, posljedica, rok) sa
   Prihvati / Odbij / Kontra na kartici, sema kabineta (premijer gore, ministri u redu, traka kompetencije, prazno mjesto "Imenuj";
   oznaka AI/igrac samo u GM) i resor u bocnom panelu: smjernice, vremenska linija resora i poredjenje kandidata.
   Prečice iz pregleda kabineta premještaju fokus na odluke ili sastav vlade.

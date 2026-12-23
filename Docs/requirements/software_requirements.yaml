@@ -18891,6 +18891,7 @@
     kandidata, nacrt i jednu potvrdu prema REQ-SW-917. Odluke i dozvole premijera po REQ-SW-624 ostaju
     dostupne. Prikaz samo za čitanje ne nudi komande za izmjene. Adresa čuva resor i otvorenu karticu,
     a potvrda ili greška zadržava kontekst. Postojeće adrese i razvojni povratak na prethodni prikaz rade.
+    Raspored ekrana i prozor resora od Issue-a #1016 i #1017 određuju REQ-SW-1421 i REQ-SW-1422.
     „Doprinosi kabineta“ ispisuju tekst svakog bonusa koji ministri daju državi (#976).
 
 - id: REQ-SW-1301
@@ -20549,3 +20550,37 @@
     kod i podaci novog, najviše 400 ms. Poruka učitavanja se vidi tek poslije 400 ms od otvaranja, na mjestu koje je već
     rezervisano u okviru ekrana, i uz smanjene pokrete. Kod i podaci ekrana kreću čim pokazivač ili fokus stane na stavku menija ili
     sekciju države. Greška, ponovni pokušaj i provjera radnji na serveru ostaju isti.
+
+- id: REQ-SW-1421
+  name: Vlada kao okrugli sto
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1016. Dopuna REQ-SW-624, REQ-SW-917 i REQ-SW-1300. Vlada na Komandnom stolu je jedan ekran bez kartica i bez skrola
+    stranice: okrugli sto sa premijerom na čelu i sedam ministara u smjeru kazaljke na satu. Mjesto ima inicijale u boji resora,
+    funkciju, ime, broj odluka koje čekaju i jednu oznaku stanja. Oznaka je ono što prvo traži igrača: nacrt zamjene, odluka
+    koja ističe ovaj potez, skora penzija, odluka sa kasnijim rokom, prazno mjesto, pa način rada. Prazno mjesto ima dugme
+    „Imenuj“ koje odmah otvara kandidate. Klik na mjesto otvara prozor ministra (REQ-SW-1422).
+    Odluke stoje u sredini stola po roku, a svaka otvara prozor ministra koji ju je predložio. Ispod stola su doprinosi vlade
+    državi, zamjena ministara i, samo u GM partiji, ciljevi države. „Zamijeni ministre“ uključuje izbor na samom stolu: biraju
+    se samo ministri na dužnosti, izabrana mjesta nose „Nacrt zamjene“, a potvrda je ispod stola. Pravila zamjene ostaju po
+    REQ-SW-777. Tab i strelice obilaze mjesta redom oko stola od premijera, a zatvoren prozor vraća fokus na isto mjesto.
+    Stara adresa sa `cabinetView=decisions` vodi u sredinu stola, `cabinetView=reshuffle` uključuje zamjenu kada je dozvoljena,
+    `cabinetPost` otvara prozor tog resora, a sam `ministryView` prozor resora koji prvi traži igrača. Povratak iz Odbrane
+    (`focusPost`) samo vraća fokus na mjesto. Prikaz za čitanje nema radnji koje mijenjaju vladu.
+
+- id: REQ-SW-1422
+  name: Prozor ministra sa smjernicama, učinkom i planom
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1017. Dopuna REQ-SW-380, REQ-SW-409, REQ-SW-1299 i REQ-SW-1300. Premijer i svih sedam ministara imaju isti prozor.
+    Gore je ministar: ime, sposobnost, šta donosi državi, penzija i dozvoljene radnje. Ispod su odluke tog ministra koje čekaju.
+    Lijevo su smjernice grupisane po poslu; svaka ima prekidač, jednu rečenicu šta radi i red šta je uradila prošli put i šta
+    planira za sljedeći potez. Desno je izabrana smjernica: izvršeno i planirano, pa parametri kao poređenje „Važi sada“,
+    „Nacrt“ i dozvoljene granice. Smjernica ulaganja zadržava svoj uređivač sa ciljevima, novcem i gradovima. Isključena
+    smjernica to jasno kaže. Istorija je sklopljena na dnu.
+    Prekidač se čuva odmah, a parametri na „Sačuvaj smjernicu“. Nacrt ostaje dok se gledaju druge smjernice i u spisku nosi
+    „nije sačuvano“. Zatvaranje prozora, ulaz u Odbranu i odlazak na dosije ministra uz nesačuvan nacrt prvo pitaju. Smjernica
+    ulaganja se ne uključuje i ne isključuje dok ima nesačuvan nacrt. Esc zatvara prozor. Odbrana uz isti prozor ima „Otvori
+    Odbranu“ za svoj puni ekran (REQ-SW-1298, REQ-SW-1411). Pravila mandata i prava nosioca se ne mijenjaju.

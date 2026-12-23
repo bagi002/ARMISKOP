@@ -225,9 +225,12 @@ procjenu po važećoj smjernici. Primarna komanda ostaje u dnu ploče, a potvrda
 
 ### Vlada
 
-Registar resora stoji uz dosije izabranog resora. Najranija otvorena odluka ima prednost, zatim skora penzija
-i slobodno mjesto. Iz redova se čitaju nosilac i trenutno stanje. Radnje i uporedni izbor kandidata koriste
-iste komponente i pravila kao rekonstrukcija. Smjernice, izvještaj i istorija pripadaju izabranom resoru.
+Vlada je jedan ekran: okrugli sto nacrtan pločama i bojama, bez slike (REQ-SW-1421). Premijer je na čelu, ministri idu u smjeru
+kazaljke na satu, a Tab i strelice istim redom. Mjesto nosi jednu oznaku stanja, onu koja prvo traži igrača, a broj odluka je na
+inicijalima. Sredina stola pripada odlukama, a dok traje zamjena ministara, uputstvu. Ispod stola su doprinosi i zamjena.
+Resor se otvara kao veliki prozor (REQ-SW-1422): glava, odluke, spisak smjernica uz izabranu smjernicu, sklopljena istorija. Prozor
+nema svoj skrol; pomjeraju se samo spisak i izabrana smjernica, a komande čuvanja ostaju vidljive. Nesačuvan nacrt se označava
+riječju u spisku i ne gubi se bez pitanja.
 
 ### Radna mapa
 
