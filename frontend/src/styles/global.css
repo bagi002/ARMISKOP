@@ -91,13 +91,11 @@
 @import './simulation-war-peace-timeline.css';
 @import './peace-negotiation.css';
 @import './simulation-battle-forces.css';
-@import './simulation-battle-withdrawal.css';
 @import './simulation-war-modal.css';
 @import './simulation-war-modal-sides.css';
 @import './simulation-battle-round-approval.css';
 @import './simulation-battle-round-adjust.css';
 @import './simulation-battle-strength.css';
-@import './simulation-battle-round-strength.css';
 @import './simulation-contact-battle.css';
 @import './simulation-diplomacy.css';
 @import './relations-overview.css';
@@ -177,6 +175,7 @@
 @import './ks-defense.css';
 @import './ks-mandate-editor.css';
 @import './ks-cabinet.css';
+@import './ks-minister-window.css';
 @import './ks-map.css';
 @import './ks-armies.css';
 @import './ks-army-overview.css';

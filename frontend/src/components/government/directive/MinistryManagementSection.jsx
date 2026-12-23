@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import useMinistryDirective from '../../../hooks/useMinistryDirective';
 import { formatEur } from '../../../utils/cityEconomyUi';
 import { findMinistryDirectiveSpec } from '../../../utils/governmentEngine';
@@ -29,11 +29,15 @@ function buildTabs(draft, plan, cityCount) {
 // Uredjivac opcije ulaganja (REQ-SW-312..314, REQ-SW-380): prekidac, kartice Pregled / Ciljevi / Novac / Gradovi i traka sa cuvanjem.
 // Prikazuje se unutar reda smjernice resora (REQ-SW-624). Kartice su GameTabs sa panelima i strelicama; svi paneli ostaju
 // montirani (skriveni), pa promjena kartice ne gubi nesacuvan unos ni pretragu gradova (REQ-SW-1220).
-function MinistryManagementSection({ simulationId, stateId, ministry, canEdit, refreshKey, onSaved }) {
+function MinistryManagementSection({ simulationId, stateId, ministry, canEdit, refreshKey, onSaved, hideSwitch = false, onState }) {
   const directive = useMinistryDirective(simulationId, stateId, ministry, refreshKey);
   const [tab, setTab] = useState('overview');
   const groupId = useId();
-  const { record, draft, draftPlan } = directive;
+  const { record, draft, draftPlan, dirty } = directive;
+  // Prozor ministra uz spisak smjernica pokazuje plan i pita za nesačuvane izmjene (REQ-SW-1422).
+  useEffect(() => {
+    onState?.({ dirty, plan: draft?.enabled ? draftPlan : null });
+  }, [dirty, draft?.enabled, draftPlan, onState]);
   const spec = findMinistryDirectiveSpec(ministry);
   if (!record || !draft) {
     return <section className="dir-card">{directive.error ? <ErrorState message={directive.error} /> : <LoadingState message="Učitavanje…" />}</section>;
@@ -44,12 +48,13 @@ function MinistryManagementSection({ simulationId, stateId, ministry, canEdit, r
   };
   const tabProps = { ministry, policy: spec.policy, draft, plan: draftPlan, canEdit, onChange: directive.update };
   const lastReport = record.reports[0];
+  const potText = `Svakog poteza, čim stigne prihod, troši samo kasu ${spec.potLabel} (sada ${formatEur(record.input.potNow ?? record.input.pot)}${record.input.potIncoming > 0 ? `, stiže još oko ${formatEur(record.input.potIncoming)}` : ''}).`;
   const tabs = buildTabs(draft, draftPlan, cities.length);
 
   return (
     <section className="dir-card">
-      <DirectiveSwitch checked={draft.enabled} disabled={!canEdit} onChange={(enabled) => directive.update({ enabled })}
-        title={TOGGLE_TEXT[ministry]} description={`Svakog poteza, čim stigne prihod, troši samo kasu ${spec.potLabel} (sada ${formatEur(record.input.potNow ?? record.input.pot)}${record.input.potIncoming > 0 ? `, stiže još oko ${formatEur(record.input.potIncoming)}` : ''}).`} />
+      {hideSwitch ? <p className="dir-hint">{potText}</p> : <DirectiveSwitch checked={draft.enabled} disabled={!canEdit} onChange={(enabled) => directive.update({ enabled })}
+        title={TOGGLE_TEXT[ministry]} description={potText} />}
       {draft.enabled && !record.minister ? <p className="gov-note">Nema ministra: radi vršilac dužnosti, bez perka.</p> : null}
 
       {draft.enabled ? (

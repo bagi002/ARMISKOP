@@ -84,6 +84,7 @@ function button(container, label) {
 test('Odbrana ima isto odredište iz Vojske i Vlade, a povratak čuva kontekst', async (t) => {
   const view = await openDefense(t, { path: '/states/16?tab=government&from=%2Fsimulations%2F41%2Fstates%3Fq%3DRijeka' });
   await click(view.container.querySelector('[data-post="defense"]'));
+  await click(button(document, 'Otvori Odbranu'));
   const params = new URLSearchParams(view.location.search);
   assert.equal(params.get('tab'), 'defense');
   const overview = view.container.querySelector('.ks-defense-overview').textContent;

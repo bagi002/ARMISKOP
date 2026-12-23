@@ -7348,19 +7348,28 @@ else odbijeno
   Editor634 --> Player634 : nacrt za ispravku ili ponovni pokušaj
 end
 
-newpage Kabinet i resori Vlade (#635, REQ-SW-1300)
+newpage Okrugli sto vlade i prozor ministra (#635, #1016, #1017, REQ-SW-1300, REQ-SW-1421, REQ-SW-1422)
 actor "Igrač" as Player635
-participant "Kabinet" as Cabinet635
-participant "Dosije resora" as Ministry635
+participant "Okrugli sto" as Cabinet635
+participant "Prozor ministra" as Ministry635
 participant "Postojeći API Vlade" as Api635
 Player635 -> Cabinet635 : Država → Vlada
 Cabinet635 -> Api635 : nosioci, odluke, penzija i rekonstrukcija
-Cabinet635 --> Player635 : resori po roku i dozvoljene radnje
-Player635 -> Cabinet635 : izaberi resor ili kandidata
-Cabinet635 -> Ministry635 : smjernice, izvještaj ili istorija izabranog resora
-Player635 -> Cabinet635 : potvrdi imenovanje, odluku ili rekonstrukciju
-Cabinet635 -> Api635 : postojeća mutacija
-Cabinet635 --> Player635 : ishod u kontekstu istog resora
+Cabinet635 --> Player635 : mjesta ukrug, odluke u sredini
+Player635 -> Cabinet635 : klik na mjesto ili odluku
+Cabinet635 -> Ministry635 : resor iz adrese (cabinetPost)
+Ministry635 -> Api635 : mandat resora
+Ministry635 --> Player635 : smjernice sa učinkom i planom
+Player635 -> Ministry635 : prekidač ili „Sačuvaj smjernicu“
+Ministry635 -> Api635 : izmjena mandata
+alt zatvaranje uz nesačuvan nacrt
+  Player635 -> Ministry635 : Esc
+  Ministry635 --> Player635 : „Odbaciti izmjene?“
+end
+Ministry635 -> Cabinet635 : fokus na isto mjesto
+Player635 -> Cabinet635 : „Zamijeni ministre“, izbor na stolu, potvrda
+Cabinet635 -> Api635 : jedna rekonstrukcija (REQ-SW-777)
+Cabinet635 --> Player635 : novi sastav ili razlog odbijanja
 
 newpage Radna mapa Komandnog stola (#636, REQ-SW-1301)
 actor "Igrač" as Player636

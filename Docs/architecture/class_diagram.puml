@@ -14871,16 +14871,54 @@ StateDefenseDesk --> DefenseMandateEditor
 DefenseMandateEditor --> DefenseMandateDraft
 
 ' REQ-SW-1300: radni prostor Vlade (#635)
+' REQ-SW-1421 i REQ-SW-1422: okrugli sto i prozor ministra (#1016, #1017)
 class CabinetDesk {
-  +registar resora po roku
-  +odluke i rekonstrukcija
-  +izabrani resor i kontekst
+  +sto, prozor ministra i izbor kandidata iz adrese
+  +fokus na mjesto poslije zatvaranja
 }
-class CabinetMinistryDetails {
-  +nosilac, smjernice, izvještaj, istorija
+class CabinetTable {
+  +osam mjesta ukrug, Tab i strelice
+  +sredina: odluke po roku ili uputstvo za zamjenu
 }
-CabinetDesk --> CabinetMinistryDetails
+class CabinetTableFoot {
+  +doprinosi vlade, zamjena ministara, GM ciljevi
+}
+class MinisterWindow {
+  +nosilac, odluke, smjernice i istorija
+}
+class DirectiveList {
+  +grupe po poslu, prekidač, učinak i plan
+}
+class DirectivePanel {
+  +izvršeno, planirano i parametri
+}
+class useDirectiveDrafts {
+  +unsaved : Set
+  +guard(action) : pita prije odbacivanja nacrta
+}
+class governmentTableUi {
+  +buildTableSeats(cabinet, record, draft)
+  +buildTableDecisions(record)
+  +resolveWindowPost(params, cabinet, record)
+}
+class mandateBriefUi {
+  +groupDirectives(options)
+  +describeDirectiveWork(option, plan)
+}
+class MandateComparison {
+  +važi sada, nacrt i granice
+}
+CabinetDesk --> CabinetTable
+CabinetDesk --> CabinetTableFoot
+CabinetDesk --> MinisterWindow
+CabinetDesk --> governmentTableUi
 CabinetDesk --> GovernmentCabinetUi624
+MinisterWindow --> DirectiveList
+MinisterWindow --> DirectivePanel
+MinisterWindow --> useDirectiveDrafts
+DirectiveList --> mandateBriefUi
+DirectivePanel --> MandateComparison
+DefenseMandateEditor --> MandateComparison
 
 ' REQ-SW-1301: radna mapa Komandnog stola (#636)
 class MapDeskToolbar {
