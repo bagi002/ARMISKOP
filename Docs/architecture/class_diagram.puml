@@ -15868,6 +15868,12 @@ class StateEconomyTab1387 <<component>>
 class StateMoneyDesk1387 <<component>>
 class StateDutiesDesk1387 <<component>>
 class StateDutyDossier1387 <<component>>
+class "DutyDocument (REQ-SW-1428)" as DutyDocument1015 <<component>>
+class "dutyDocumentUi (REQ-SW-1428)" as DutyDocumentUi1015 <<module>> {
+  +buildDutyDocument({ duty, filter, record, timeline }) : zaglavlje, broj, predmet, tekst, podaci, zbir, potpis
+}
+StateDutyDossier1387 *-- DutyDocument1015
+StateDutyDossier1387 ..> DutyDocumentUi1015
 StateEconomyTab1387 ..> UseEconomyNavigation1387
 StateEconomyTab1387 *-- StateMoneyDesk1387 : obračun i raspodjela
 class "StateMoneyStream (REQ-SW-1425)" as StateMoneyStream1013 <<component>>
