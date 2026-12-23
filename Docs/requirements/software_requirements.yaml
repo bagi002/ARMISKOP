@@ -20195,6 +20195,59 @@
     sjedišta niti GM sjedište (`player?.isGm === true`). U Samostalnoj i Mrežnoj igri igrač taj podatak ne dobija ni u
     odgovoru servera, uključujući već sačuvane pregovore.
 
+- id: REQ-SW-1394
+  name: Otvorene ponude u Nabavci ulaze u „Za ovaj potez“
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #868. Dopuna REQ-SW-954 i REQ-SW-161. Sažetak komandnog centra (`command-summary`) uključuje otvorene
+    ne-tenderske pregovore o nabavci (`status = 'offered'`) sa rokom isteka. `buildTaskGroups` ih prikazuje u grupi
+    „Ponude u Nabavci“ sa rokom i direktnom vezom `/simulations/:id/market?state=:stateId&tab=negotiations&negotiation=:id`.
+    Stranica Nabavke otvara traženi pregovor iz parametra `negotiation` i uklanja ga pri zatvaranju. Dok takva ponuda čeka
+    odgovor, Središte ne prikazuje „Ništa ne čeka“.
+- id: REQ-SW-1395
+  name: Provjera prije „Završi potez“ i „Spreman za potez“ kad nešto ističe
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #901. Dopuna REQ-SW-580, REQ-SW-232 i REQ-SW-953. Prije završetka poteza (Samostalna igra) ili označavanja
+    spremnosti (Mrežna igra), `useEndTurnCheck` provjerava da li postoje stavke koje stvarno ističu u tekućem potezu
+    (bez savjeta, informacija i aktivnih ratova). Ako takve stavke postoje, otvara se mala ploča uz dugme sa najviše 5
+    stavki, radnjom „Riješi“ i dugmetom „Ipak završi potez“ / „Ipak spreman za potez“. Enter dok je ploča otvorena ne
+    završava potez slučajno, a Esc je zatvara i vraća fokus na dugme. Ako ništa ne ističe ili spisak nije učitan, potez
+    kreće odmah bez blokade.
+
+
+- id: REQ-SW-1396
+  name: Najavljeni saldo uključuje planirana ulaganja ministara po mandatu
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #878. Dopuna REQ-SW-264, REQ-SW-312..314 i REQ-SW-1285. `getStateFinanceRecord` dodaje `ministerForecast`
+    izračunat istom `planMinistry` logikom kao obračun poteza, uz projektovanu kasu poslije očekivanog priliva.
+    `resolveSettlement` i `resolveDeskSettlement` uključuju `ministerForecast.total` u odliv i stanje poslije obračuna,
+    pa gornja traka, Središte i Ekonomija pokazuju istu računicu. U Ekonomiji se prikazuje red „Očekivana ulaganja ministara“
+    sa raspodjelom po resorima, dok `stateBudgetPlanService` zadržava samo obavezne rashode za minimalne procente kasa.
+
+- id: REQ-SW-1397
+  name: Dosije vojske koristi iste težine poena po zonama kao Pregled
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #926. Dopuna REQ-SW-464 i REQ-SW-487. `resolveArmyZonePointsWeight` u `shared/weapons/weaponPoints.js` dijeli
+    iste težine kao `armyPointsSql` (aktivne jedinice 1, rezervni sastav 0,6, Rezerva bez ljudstva 0). Dosije vojske
+    (`simulationArmyStructureReadRepository.js`) računa `points` po tim težinama, a ukupne poene uključujući Rezervu
+    čuva u `rawPoints`. `ArmyVitals` prikazuje usklađene poene i objašnjava razliku sa Rezervom u podnaslovu i opisu.
+
+- id: REQ-SW-1398
+  name: Boja promjene prati značenje, a promjena zaokružena na nulu piše bez promjene
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #874. Dopuna REQ-SW-622 i REQ-SW-1283. U traci statistike Hronike (`PaperFront.jsx`) pad nezaposlenosti i broja
+    aktivnih ratova boji se kao povoljan ishod (`up`), dok rast tih pokazatelja ostaje nepovoljan (`down`). Na Pregledu,
+    Narodu i zaglavlju države (`stateTrendsUi.js`, `stateCommandHeaderUi.js`) promjena koja se pri prikazanoj preciznosti
+    zaokruži na nulu prikazuje „bez promjene“ bez strelice i bez boje smjera.
 - id: REQ-SW-1400
   name: Kratki prelazi na dugmadima, karticama i panelima Komandnog stola
   status: In Review
@@ -20205,4 +20258,5 @@
     isključivo `opacity`, `transform`, boju i ivicu bez čekanja na kraj animacije. Panel i dijalog ulaze pomakom od 8 px,
     ekrani kratkim pojavljivanjem, a sistemski `prefers-reduced-motion` u `ui-tokens.css` gasi sve prelaze i animacije.
     Pravilo je dopisano u `Docs/stil/komandni-sto.md`.
+
 

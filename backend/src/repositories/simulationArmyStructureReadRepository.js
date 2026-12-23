@@ -6,6 +6,7 @@ import { loadArmyMobilization } from './movement/mobilizationCityRepository.js';
 import { addCategoryPoints, buildArmyGroupTree } from '../models/armyStructureModel.js';
 import { armyCategoryCountKeyByValue, createEmptyCategoryCounts } from '../models/armyWeaponStackModel.js';
 import { summarizeArmyUpkeep } from '../../../shared/weapons/armyReadinessPolicy.js';
+import { resolveArmyZonePointsWeight } from '../../../shared/weapons/weaponPoints.js';
 import {
   ensureSimulationExists,
   findArmyRow,
@@ -22,14 +23,17 @@ function resolveArmyTotalsFromStacks(stacks) {
   const totals = createEmptyCategoryCounts();
   let totalWeaponCount = 0;
   let points = 0;
+  let rawPoints = 0;
   const categoryPoints = {};
 
   for (const stack of stacks) {
     const quantity = Number(stack.quantity ?? 0);
     const stackPoints = Number(stack.totalPoints ?? 0);
+    const weightedPoints = stackPoints * resolveArmyZonePointsWeight(stack.zone);
     totalWeaponCount += quantity;
-    points += stackPoints;
-    addCategoryPoints(categoryPoints, stack.category, stackPoints);
+    rawPoints += stackPoints;
+    points += weightedPoints;
+    addCategoryPoints(categoryPoints, stack.category, weightedPoints);
 
     const countKey = armyCategoryCountKeyByValue[stack.category];
     if (countKey) totals[countKey] += quantity;
@@ -39,6 +43,7 @@ function resolveArmyTotalsFromStacks(stacks) {
     ...totals,
     totalWeaponCount,
     points,
+    rawPoints,
     categoryPoints
   };
 }
@@ -101,6 +106,7 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     baseCityOptions: mobilizationCities.map((city) => ({ id: city.id, name: city.name })),
     name: armyRow.name,
     points: armyTotals.points,
+    rawPoints: armyTotals.rawPoints,
     categoryPoints: armyTotals.categoryPoints,
     personnel: groups.reduce((sum, group) => sum + (group.type === 'unit' ? group.personnel : 0), 0),
     soldiers: groups.reduce((sum, group) => sum + (group.type === 'unit' ? group.totalSoldiers : 0), 0),

@@ -61,11 +61,19 @@ function currentValue(metric, record) {
   return state.gdpPerCapita ?? null;
 }
 
+function formatDeltaAmount(metric, absDelta) {
+  return metric.unit ? `${formatRoundedNumber(absDelta)} ${metric.unit}` : metric.format(absDelta);
+}
+
+function isRoundedZeroDelta(metric, delta) {
+  if (Math.abs(delta) < 1e-9) return true;
+  return formatDeltaAmount(metric, Math.abs(delta)) === formatDeltaAmount(metric, 0);
+}
+
 function describeDelta(metric, delta) {
   if (delta === null) return 'trend poslije prvog poteza';
-  if (Math.abs(delta) < 1e-9) return 'bez promjene';
-  const amount = metric.unit ? `${formatRoundedNumber(Math.abs(delta))} ${metric.unit}` : metric.format(Math.abs(delta));
-  return `${delta > 0 ? '▲' : '▼'} ${amount} prema prošlom potezu`;
+  if (isRoundedZeroDelta(metric, delta)) return 'bez promjene';
+  return `${delta > 0 ? '▲' : '▼'} ${formatDeltaAmount(metric, Math.abs(delta))} prema prošlom potezu`;
 }
 
 // Istorija sadrzi samo zavrsene poteze, pa je sadasnja vrijednost posljednja tacka linije, a razlika se racuna
@@ -86,7 +94,7 @@ function buildStateTrends({ statistics, record }) {
       value: value === null ? '—' : metric.format(value),
       delta,
       hint: rank ? `${rank} · ${describeDelta(metric, delta)}` : describeDelta(metric, delta),
-      direction: delta === null || Math.abs(delta) < 1e-9 ? null : delta > 0 ? 'up' : 'down',
+      direction: delta === null || isRoundedZeroDelta(metric, delta) ? null : delta > 0 ? 'up' : 'down',
       points
     };
   });
