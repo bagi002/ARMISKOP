@@ -8329,6 +8329,21 @@ opt jačina 0, isti zvuk unutar razmaka ili kartica u pozadini
   Sound1413 --> Player1413 : tišina
 end
 
+newpage Muzika u pozadini (#1009, REQ-SW-1429)
+actor "Igrač" as Player1009
+participant "gameMusic" as Music1009
+participant "useMusicMood" as Mood1009
+participant "Podešavanja" as Settings1009
+Player1009 -> Music1009 : prvi klik ili taster (unlock)
+Music1009 -> Music1009 : učitaj jednu numeru, pojačaj 2,5 s
+Mood1009 -> Music1009 : rat ili mir -> prelaz na drugu numeru
+Music1009 -> Music1009 : pred kraj numere prelaz na sljedeću
+Player1009 -> Settings1009 : klizač Muzika ili Sljedeća numera
+Settings1009 -> Music1009 : applyVolume | next
+opt jačina 0 ili kartica u pozadini
+  Music1009 --> Player1009 : tišina
+end
+
 newpage Vidljiva promjena podataka (#903, REQ-SW-1414)
 actor "Igrač" as Player1414
 participant "Ekran" as Screen1414
