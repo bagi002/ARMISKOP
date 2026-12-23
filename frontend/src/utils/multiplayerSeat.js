@@ -1,4 +1,6 @@
+import { clearInFlightGets } from '../api/sharedGetRequest.js';
 import { announceSimulationChange, isSimulationChange } from './simulationChangeEvents.js';
+import { installSharedCacheInvalidation, invalidateSimulationCache } from './simulationSharedCache.js';
 
 const SEAT_KEY_PREFIX = 'armiskop.multiplayer.seat.';
 const SEAT_EVENT = 'armiskop:multiplayer-seat';
@@ -14,6 +16,8 @@ function writeSeat(simulationId, playerId) {
   const key = `${SEAT_KEY_PREFIX}${simulationId}`;
   if (playerId) globalThis.localStorage?.setItem(key, String(playerId));
   else globalThis.localStorage?.removeItem(key);
+  clearInFlightGets(simulationId);
+  invalidateSimulationCache(simulationId);
   globalThis.dispatchEvent?.(new CustomEvent(SEAT_EVENT, { detail: { simulationId: Number(simulationId), playerId } }));
 }
 
@@ -51,8 +55,9 @@ function resolveRequestUrl(input) {
 }
 
 // Svaki zahtev ka simulaciji nosi izabranog igraca; backend ga ignorise u obicnoj simulaciji.
-// Uspjesna izmjena partije javlja signal da okvir igre osvjezi HUD (REQ-SW-1323).
+// Uspjesna izmjena partije javlja signal da okvir igre osvjezi HUD (REQ-SW-1323) i briše zahtjeve/keš te partije (#924).
 function installMultiplayerFetch() {
+  installSharedCacheInvalidation();
   if (!globalThis.fetch || globalThis.fetch.armiskopMultiplayer) return;
   const originalFetch = globalThis.fetch.bind(globalThis);
   const wrappedFetch = (input, init = {}) => {
@@ -65,7 +70,11 @@ function installMultiplayerFetch() {
     if (playerId) headers.set('X-Player-Id', String(playerId));
     const method = init.method ?? (typeof input === 'object' ? input.method : 'GET');
     return originalFetch(input, { ...init, headers }).then((response) => {
-      if (response?.ok && isSimulationChange(method, url)) announceSimulationChange(match[1]);
+      if (response?.ok && isSimulationChange(method, url)) {
+        clearInFlightGets(match[1]);
+        invalidateSimulationCache(match[1], ['simulation', 'map']);
+        announceSimulationChange(match[1]);
+      }
       return response;
     });
   };

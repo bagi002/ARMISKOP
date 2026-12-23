@@ -1,3 +1,4 @@
+import { shareInFlightGet } from './sharedGetRequest';
 import { requestWarApi } from './simulationWarsApiClient';
 
 async function fetchStateGovernment(simulationId, stateId) {
@@ -94,17 +95,12 @@ async function answerPendingDecision(simulationId, stateId, decisionId, answer, 
   });
 }
 
-// Istovremeni pozivi (ladica depesa, Središte, ponovno montiranje) dijele jedan zahtjev u letu (#608).
-const openDecisionRequests = new Map();
-
+// Istovremeni pozivi (ladica depesa, Središte, ponovno montiranje) dijele jedan zahtjev u letu po sjedištu (#608, #924).
 function fetchOpenPendingDecisions(simulationId) {
-  const key = String(simulationId);
-  if (openDecisionRequests.has(key)) return openDecisionRequests.get(key);
-  const request = requestWarApi(`/simulations/${simulationId}/pending-decisions/open`, {
+  const path = `/simulations/${simulationId}/pending-decisions/open`;
+  return shareInFlightGet(path, () => requestWarApi(path, {
     fallbackMessage: 'Odluke na čekanju nisu dostupne.'
-  }).finally(() => openDecisionRequests.delete(key));
-  openDecisionRequests.set(key, request);
-  return request;
+  }), { simulationId });
 }
 
 async function deferPendingDecision(simulationId, stateId, decisionId) {

@@ -8110,4 +8110,17 @@ else greška učitavanja dijela
   Lazy925 --> Rec925 : ChunkLoadError
   Rec925 --> App925 : poruka i dugme „Učitaj ponovo“
 end
+
+' REQ-SW-1405: dijeljenje GET zahtjeva i brisanje na promjenu sjedišta/poteza (#924)
+participant "Hooks (Središte/Mapa/Hronika)" as Hooks924
+participant "simulationSharedCache" as Cache924
+participant "sharedGetRequest" as InFlight924
+Hooks924 -> Cache924 : readSharedRecord(scope, id, seat)
+alt zapis postoji za ovo sjedište
+  Cache924 --> Hooks924 : dijeljeni zapis (0 novih GET)
+else nema zapisa
+  Hooks924 -> InFlight924 : shareInFlightGet(seat|url)
+  InFlight924 --> Hooks924 : isto obećanje za istovremene pozive
+end
+note over Cache924, InFlight924: Promjena sjedišta, poteza ili izmjena partije odmah briše zapise
 @enduml

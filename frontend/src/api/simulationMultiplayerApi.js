@@ -1,3 +1,4 @@
+import { shareInFlightGet } from './sharedGetRequest';
 import { requestWarApi } from './simulationWarsApiClient';
 
 const base = (simulationId) => `/simulations/${simulationId}/multiplayer`;
@@ -43,7 +44,10 @@ function releaseSeat(simulationId, playerId, { signal } = {}) {
 
 // Panel "Moja drzava" na Stabu (REQ-SW-584): otvorene stavke i ratovi drzava igraca.
 function fetchCommandSummary(simulationId) {
-  return requestWarApi(`${base(simulationId)}/command-summary`, { fallbackMessage: 'Stanje mojih država trenutno nije dostupno.' });
+  const path = `${base(simulationId)}/command-summary`;
+  return shareInFlightGet(path, () => requestWarApi(path, {
+    fallbackMessage: 'Stanje mojih država trenutno nije dostupno.'
+  }), { simulationId });
 }
 
 // Izvještaj posljednjeg poteza za države igrača (REQ-SW-1382); null dok nijedan potez nije obračunat.

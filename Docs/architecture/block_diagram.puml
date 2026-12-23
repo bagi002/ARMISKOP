@@ -4605,4 +4605,9 @@ WizardScenario961 --> ScenarioOrder936
 component "lazyRoutes + RouteLoadingFallback\n(React.lazy, prefetch Mapa/Država/Vojska)" as LazyRoutes925
 component "chunkLoadError + RenderRecovery\n(poruka + Učitaj ponovo)" as ChunkRecovery925
 LazyRoutes925 --> ChunkRecovery925
+
+' REQ-SW-1405: dijeljenje GET zahtjeva u toku i zajednički zapisi (#924)
+component "sharedGetRequest\n(seat|url, bez keša)" as SharedGet924
+component "simulationSharedCache\n(simulation, latestChronicle, map po sjedištu)" as SharedCache924
+SharedCache924 --> SharedGet924
 @enduml

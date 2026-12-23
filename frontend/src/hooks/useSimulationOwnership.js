@@ -4,6 +4,7 @@ import { buildOwnership } from '../utils/multiplayerOwnershipUi';
 import { describeEntryError } from '../utils/partyEntryUi';
 import { createRecordPoller } from '../utils/recordPoller';
 import { SIMULATION_TIMEOUT_MS } from '../utils/softRefreshUi';
+import { writeSharedRecord } from '../utils/simulationSharedCache';
 
 const EMPTY_RECORD = Object.freeze({ simulationId: null, ownership: null, loadError: '', isReloading: true });
 
@@ -22,7 +23,11 @@ function useSimulationOwnership(simulationId) {
   useEffect(() => {
     const update = (changes) => setRecord((previous) => ({ ...previous, ...changes, isReloading: false }));
     const active = createRecordPoller({
-      load: async (signal) => buildOwnership(await fetchSimulationById(simulationId, { signal })),
+      load: async (signal) => {
+        const snapshot = await fetchSimulationById(simulationId, { signal });
+        writeSharedRecord('simulation', simulationId, snapshot);
+        return buildOwnership(snapshot);
+      },
       timeoutMs: SIMULATION_TIMEOUT_MS,
       onData: (ownership) => update({ ownership, loadError: '' }),
       onError: (error) => update({ loadError: describeEntryError(error) })
