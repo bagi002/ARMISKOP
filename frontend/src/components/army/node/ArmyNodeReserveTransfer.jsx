@@ -4,7 +4,8 @@ import { GameButton, GameModal } from '../../ui';
 
 // Prebacivanje naoruzanja iz Rezerve u izabranu jedinicu (#366): izbor vrste, a kolicina se
 // bira u postojecem modalu za prebacivanje (cilj je unaprijed izabran). Naruceno naoruzanje uvijek stize u Rezervu.
-function ArmyNodeReserveTransfer({ unit, reserveStacks, onPick }) {
+// renderTrigger mijenja dugme redom spiska radnji u ploci Rasporeda (REQ-SW-1417).
+function ArmyNodeReserveTransfer({ unit, reserveStacks, onPick, renderTrigger = null }) {
   const [isOpen, setIsOpen] = useState(false);
   const hasStacks = reserveStacks.length > 0;
   const pick = (stack) => {
@@ -12,11 +13,15 @@ function ArmyNodeReserveTransfer({ unit, reserveStacks, onPick }) {
     onPick(stack, unit.id);
   };
 
+  const open = () => setIsOpen(true);
+
   return (
     <>
-      <GameButton variant="primary" disabled={!hasStacks} title={hasStacks ? 'Prebaci naoružanje iz Rezerve u ovu jedinicu' : 'Rezerva je prazna'} onClick={() => setIsOpen(true)}>
-        Prebaci iz Rezerve
-      </GameButton>
+      {renderTrigger ? renderTrigger({ hasStacks, open }) : (
+        <GameButton variant="primary" disabled={!hasStacks} title={hasStacks ? 'Prebaci naoružanje iz Rezerve u ovu jedinicu' : 'Rezerva je prazna'} onClick={open}>
+          Prebaci iz Rezerve
+        </GameButton>
+      )}
       {isOpen ? (
         <GameModal isOpen eyebrow="Vojska" title="Prebaci iz Rezerve" subtitle={`Cilj: ${unit.name ?? 'jedinica'}`} onClose={() => setIsOpen(false)}>
           <ul className="army-reserve-pick-list">

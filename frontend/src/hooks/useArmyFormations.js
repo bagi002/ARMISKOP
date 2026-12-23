@@ -10,17 +10,16 @@ import useMapUnits from './useMapUnits';
 
 const NONE = Object.freeze(new Set());
 
-// Stanje Rasporeda (REQ-SW-1361, REQ-SW-1370, REQ-SW-1375), isto za Stablo, Kartu i Spisak: karta partije, redovi, vid, filteri, zajednički izbor i položaj formacija.
+// Stanje Rasporeda (REQ-SW-1361, REQ-SW-1370, REQ-SW-1375), isto za Stablo, Kartu i Spisak: karta partije, redovi, vid, filteri, zajednički
+// izbor i položaj formacija. Vid, pretraga, filter i izbor ostaju pri prelasku između prikaza (REQ-SW-1417).
 function useArmyFormations({ army, commandCenter, simulationId, canCommand, isMap = false }) {
   const mapState = useArmyMapRecord(simulationId, army);
   const { record } = mapState;
   const mapUnits = useMapUnits({ simulationId, record, canCommand, onUnitsChange: mapState.setUnits });
   const { index } = commandCenter;
   const [filter, setFilter] = useState('all');
-  // Kopno i avijacija pokrivaju istu teritoriju, pa Karta počinje od kopnene vojske i pamti svoj vid.
-  const [branchByView, setBranchByView] = useState({ map: 'ground', other: 'all' });
-  const branch = branchByView[isMap ? 'map' : 'other'];
-  const setBranch = (key) => setBranchByView((current) => ({ ...current, [isMap ? 'map' : 'other']: key }));
+  // Kopno i avijacija pokrivaju istu teritoriju, pa Raspored otvoren pravo na Karti počinje od kopnene vojske.
+  const [branch, setBranch] = useState(isMap ? 'ground' : 'all');
   const [search, setSearch] = useState('');
   const [collapsed, setCollapsed] = useState(NONE);
   const positions = useMemo(() => createPositions(record.map), [record.map]);

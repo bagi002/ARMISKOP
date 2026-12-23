@@ -15181,15 +15181,10 @@ class FormationBoard863 <<React>> {
 class FormationMapCanvas863 <<React>> {
   +područja formacija, strelice prijedloga, naređenja
 }
-class FormationSelectionPanel863 <<React>> {
-  +Sastav, Naoružanje i popuna, Položaj
-}
 ArmyFormationsView863 --> useArmyFormations863
 useArmyFormations863 --> useArmyMapRecord863
 ArmyFormationsView863 *-- FormationBoard863
 ArmyFormationsView863 *-- FormationMapCanvas863
-ArmyFormationsView863 *-- FormationSelectionPanel863
-FormationSelectionPanel863 ..> simulationArmyGroupBatchService863 : POST /groups/batch
 
 ' REQ-SW-1363: promjena sastava sa glavne mape (#863)
 class MapUnitOrganization863 <<React>> {
@@ -15199,7 +15194,6 @@ class mapUnitOrdersUi863 <<util>> {
   +listUnitOrders(units), describeUnitOrder(node), describeSelectionOrders(nodes)
 }
 MapUnitOrganization863 ..> simulationArmyGroupBatchService863 : move, createFormation
-FormationSelectionPanel863 --> mapUnitOrdersUi863 : ista naređenja kao na mapi
 
 ' REQ-SW-1354: učitavanje, greška i prazno stanje stranice mape u stilu Komandnog stola (#864)
 SimulationMapPage --> EntryLoadingStatus : !record && desk (REQ-SW-1354)
@@ -15288,11 +15282,6 @@ FormationBoard863 ..> useFormationDrag951 : isto prevlačenje u Spisku
 
 ' REQ-SW-1375, REQ-SW-1376: karta formacija i reorganizacija (#962)
 class ArmyMapDesk962 <<React>>
-class ArmyMapFormations962 <<React>> {
-  +boja, broj, raspon i daleki; „Prebaci ovdje“ i prevlačenje
-}
-class ArmyMapReorganization962 <<React>>
-class ArmyMapSelection962 <<React>>
 class useReorganization962 <<hook>> {
   +modes, mode, moves, acceptedIds, before, after
   +choose(key), toggle(id), setLevel(key), setAfter(value)
@@ -15317,9 +15306,6 @@ class formationAreasPainter962 <<canvas>> {
 }
 ArmyFormationsView863 *-- ArmyMapDesk962
 ArmyMapDesk962 *-- FormationMapCanvas863
-ArmyMapDesk962 *-- ArmyMapFormations962
-ArmyMapDesk962 *-- ArmyMapReorganization962
-ArmyMapDesk962 *-- ArmyMapSelection962
 ArmyMapDesk962 --> useReorganization962
 useReorganization962 ..> armyReorganizationUi962
 armyReorganizationUi962 ..> armyLayoutUi962
@@ -15327,13 +15313,8 @@ armyReorganizationUi962 ..> armyRelocationUi962
 armyReorganizationUi962 ..> thoroughRegroupPlanner962
 armyReorganizationUi962 ..> territorialRegroupPlanner863
 FormationMapCanvas863 ..> formationAreasPainter962
-ArmyMapReorganization962 ..> simulationArmyGroupBatchService863 : action = move
 
 ' REQ-SW-1377: prostor formacije i raspored po njemu (#963)
-class ArmyMapArea963 <<React>> {
-  +zadaj, promijeni, ukloni, rasporedi ponovo
-}
-class ArmyMapAreaPlan963 <<React>>
 class useFormationArea963 <<hook>> {
   +tool, outline, plan, saved, status
   +draw(), redeploy(), apply(), remove(), cancel()
@@ -15353,15 +15334,86 @@ class formationArea963 <<shared>> {
 class minCostMatching963 <<shared>> {
   +matchMinCost(costs)
 }
-ArmyMapDesk962 --> useFormationArea963
-ArmyMapDesk962 *-- ArmyMapAreaPlan963
-ArmyMapSelection962 *-- ArmyMapArea963
+ArmyFormationsView863 --> useFormationArea963
 useFormationArea963 ..> armyAreaUi963
 useFormationArea963 ..> simulationArmyGroupBatchService863 : action = area
 armyAreaUi963 ..> areaDeploymentPlanner963
 armyAreaUi963 ..> formationArea963
 areaDeploymentPlanner963 ..> minCostMatching963
 simulationArmyGroupBatchService863 ..> formationArea963
+
+' REQ-SW-1417: jedna ploča posla i tri vrste izbora (#1019)
+class FormationHead1019 <<React>> {
+  +prikaz kao velike kartice, naslov i vid vojske
+}
+class FormationSearch1019 <<React>> {
+  +pretraga i filteri iznad stabla, tabele ili spiska formacija
+}
+class FormationMapTools1019 <<React>> {
+  +Cijela vojska, Izbor, Gradovi
+}
+class useFormationTask1019 <<hook>> {
+  +task, home, backLabel, formations
+  +open(step), back(), finish(step), chooseInList(id, options)
+  +openReorganization()
+}
+class armyTaskUi1019 <<util>> {
+  +resolveHome({isMap, wantsReorganization})
+  +resolveTask({home, step, hasSelection, isAreaActive, hasArea})
+  +listMainActions(...) : Premjesti, Zadaj prostor, Nova formacija
+  +listTaskMembers(rows, roots), describeBestMode(modes)
+}
+class armyNodeActionsUi1019 <<util>> {
+  +listNodeMenuActions(...), listTaskActions(...), listBatchTaskActions(...)
+}
+class ArmyTaskPanel1019 <<React>> {
+  +tačno jedan posao u svakom trenutku
+}
+class TaskPanel1019 <<React>> {
+  +povratak, naziv posla, sadržaj i potvrda
+}
+class ArmyOverviewTask1019 <<React>>
+class FormationListTask1019 <<React>> {
+  +boja, broj, raspon i daleki; „Prebaci ovdje“ i prevlačenje
+}
+class SelectionTask1019 <<React>> {
+  +tri glavne radnje i Još, podređeni, kretanje, popuna
+}
+class MoveTask1019 <<React>>
+class CreateTask1019 <<React>>
+class AreaTask1019 <<React>> {
+  +zaokruži, provjeri i potvrdi; promijeni, ukloni, rasporedi ponovo
+}
+class ReorganizationTask1019 <<React>>
+class MoreTask1019 <<React>>
+ArmyFormationsView863 *-- FormationHead1019
+ArmyFormationsView863 --> useFormationTask1019
+ArmyFormationsView863 *-- ArmyTaskPanel1019 : Stablo i Spisak
+ArmyMapDesk962 *-- ArmyTaskPanel1019 : Karta
+ArmyTree951 *-- FormationSearch1019
+FormationBoard863 *-- FormationSearch1019
+FormationListTask1019 *-- FormationSearch1019
+FormationMapCanvas863 *-- FormationMapTools1019
+useFormationTask1019 ..> armyTaskUi1019
+useFormationTask1019 ..> useEscapeLayer951 : Esc vraća jedan korak
+ArmyTaskPanel1019 *-- ArmyOverviewTask1019
+ArmyTaskPanel1019 *-- FormationListTask1019
+ArmyTaskPanel1019 *-- SelectionTask1019
+ArmyTaskPanel1019 *-- MoveTask1019
+ArmyTaskPanel1019 *-- CreateTask1019
+ArmyTaskPanel1019 *-- AreaTask1019
+ArmyTaskPanel1019 *-- ReorganizationTask1019
+ArmyTaskPanel1019 *-- MoreTask1019
+SelectionTask1019 *-- TaskPanel1019 : isti okvir u svim poslovima
+SelectionTask1019 ..> armyTaskUi1019
+SelectionTask1019 --> mapUnitOrdersUi863 : ista naređenja kao na mapi
+MoreTask1019 ..> armyNodeActionsUi1019
+FormationListTask1019 ..> useFormationDrag951
+AreaTask1019 ..> useFormationArea963
+ReorganizationTask1019 ..> useReorganization962
+MoveTask1019 ..> simulationArmyGroupBatchService863 : action = move
+CreateTask1019 ..> simulationArmyGroupBatchService863 : action = createFormation
+ReorganizationTask1019 ..> simulationArmyGroupBatchService863 : action = move
 
 ' REQ-SW-1371, REQ-SW-1372, REQ-SW-1374: kartice Naoružanje, Nabavke i Pregled (#951, #930)
 class ArmyNodeTrail951 <<React>> {

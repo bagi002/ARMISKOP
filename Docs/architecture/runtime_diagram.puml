@@ -7766,6 +7766,34 @@ else nula vojski
   RegDesk1366 --> Player1366 : prazna poruka i dugme Kreiraj vojsku
 end
 
+newpage Jedna ploča posla u Rasporedu (#1019, REQ-SW-1417)
+actor "Igrač" as Player1019
+participant "FormationHead / FormationSearch" as Head1019
+participant "ArmyFormationsView" as View1019
+participant "useFormationTask" as Task1019
+participant "ArmyTaskPanel" as Panel1019
+participant "POST /groups/batch" as Batch1019
+Player1019 -> Head1019 : Stablo, Karta ili Spisak; vid vojske; filter
+Head1019 -> View1019 : novi prikaz, isti izbor, pretraga i vid vojske
+View1019 -> Task1019 : ima li izbora i koji je prikaz
+alt ništa nije izabrano
+  Task1019 --> Panel1019 : cijela vojska (Stablo, Spisak) ili spisak formacija (Karta)
+  Panel1019 --> Player1019 : šta se ovdje može uraditi
+else izabrane jedinice ili formacije
+  Task1019 --> Panel1019 : izbor sa tri glavne radnje i „Još“
+  Player1019 -> Panel1019 : Premjesti, Nova formacija, Zadaj prostor ili Još
+  Panel1019 -> Task1019 : open(posao)
+  Task1019 --> Panel1019 : samo taj posao, sa povratkom na izbor
+  opt Zadaj prostor iz Stabla ili Spiska
+    View1019 -> View1019 : otvori Kartu na izboru i počni crtanje
+  end
+  Player1019 -> Panel1019 : potvrda
+  Panel1019 -> Batch1019 : move | createFormation | area
+  Batch1019 --> Task1019 : uspjeh vraća na izbor, a greška ostavlja posao otvoren
+end
+Player1019 -> Task1019 : ‹ povratak ili Esc
+Task1019 --> Panel1019 : jedan korak nazad
+
 newpage Stablo vojske i cijeli ekran (#951, #892, REQ-SW-1370)
 actor "Igrač" as Player951
 participant "ArmyTree" as Tree951
@@ -7803,7 +7831,7 @@ Player962 -> Desk962 : Raspored → Karta
 Desk962 -> Canvas962 : područja formacija u njihovim bojama
 Desk962 -> Plan962 : jedinice, položaji i svoji gradovi
 Plan962 --> Desk962 : tri načina sa brojem izmjena i dalekih prije / poslije
-Player962 -> Desk962 : izaberi način
+Player962 -> Desk962 : Reorganizacija, pa izaberi način
 Desk962 -> Canvas962 : strelice i područja „Poslije“
 Player962 -> Desk962 : skini stavke, Sada / Poslije, potvrdi
 alt male izmjene ili novi sastav

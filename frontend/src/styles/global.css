@@ -179,8 +179,8 @@
 @import './ks-cabinet.css';
 @import './ks-map.css';
 @import './ks-armies.css';
-@import './ks-army-dossier.css';
 @import './ks-army-overview.css';
+@import './ks-army-task.css';
 @import './ks-army-formations.css';
 @import './ks-army-tree.css';
 @import './ks-army-tabs.css';

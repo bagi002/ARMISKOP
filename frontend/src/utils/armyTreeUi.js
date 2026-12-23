@@ -6,9 +6,9 @@ import { formatRoundedNumber } from './displayNumber.js';
 
 // Stablo organizacije vojske (REQ-SW-1370): vidovi i formacije se granaju vodoravno, a jedinice stoje složene ispod svoje formacije.
 const BRANCH_VIEWS = Object.freeze([
-  { key: 'all', label: 'Cijela vojska' },
-  { key: 'ground', label: 'Kopnena vojska' },
-  { key: 'air', label: 'RV i PVO' }
+  { key: 'all', label: 'Cijela vojska', short: 'Sve' },
+  { key: 'ground', label: 'Kopnena vojska', short: 'KoV' },
+  { key: 'air', label: 'RV i PVO', short: 'RV i PVO' }
 ]);
 
 const EDGE_PX = 56;
