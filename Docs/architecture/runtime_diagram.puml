@@ -7998,4 +7998,8 @@ Work894 --> Player894 : radnja prema odnosu, „Mi i oni“, korist
 Player894 -> Work894 : Ponudi trgovinu
 Work894 -> Api894 : POST diplomacy/offers
 note over Db894 : na kraju poteza recordTurnSnapshot\nbilježi odnos svakog para
+' REQ-SW-1394: provjera prije kraja poteza kad nešto ističe (#901)
+Player901 -> TurnBtn901 : Završi potez / Spreman za potez
+TurnBtn901 -> Check901 : resolveExpiringTurnItems()
+Check901 --> Player901 : EndTurnCheckPopover (do 5 stavki) ili odmah šalje potez
 @enduml

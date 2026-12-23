@@ -15658,4 +15658,9 @@ ForeignStateWork1391 --> ForeignRelationSection1391
 ForeignStateWork1391 --> ForeignMemberSection1391 : republika iz konfederacije
 ForeignComparison1391 ..> ForeignStateUi1391
 ForeignRelationSection1391 ..> ForeignStateUi1391
+' REQ-SW-1394: provjera prije kraja poteza kad nešto ističe (#901)
+EndTurnButton1394 ..> UseEndTurnCheck1394
+MultiplayerReadyButton1394 ..> UseEndTurnCheck1394
+UseEndTurnCheck1394 ..> EndTurnCheckUi1394
+EndTurnButton1394 --> EndTurnCheckPopover1394
 @enduml

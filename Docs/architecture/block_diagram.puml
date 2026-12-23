@@ -4550,4 +4550,7 @@ component "Tuđa država\n(Mi i oni, radnja, korist ambasade)" as ForeignState89
 component "Poređenje država\n(javni profil + istorija odnosa)" as StateComparison894
 ForeignState894 --> StateComparison894 : GET diplomacy/states/:id/compare/:drugi
 StateComparison894 --> DB : simulation_relation_turn_stats, statistika poteza
+' REQ-SW-1394: provjera prije kraja poteza kad nešto ističe (#901)
+component "Provjera prije poteza\n(EndTurnCheckPopover)" as TurnCheck901
+TurnCheck901 --> CmdSummary901 : command-summary + pending-decisions/open
 @enduml

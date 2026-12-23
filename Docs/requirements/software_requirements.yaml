@@ -20166,3 +20166,15 @@
     koliko u prvom potezu i šta mijenja sljedeći nivo; računa server istim pravilom kao obračun poteza. Odnos para se
     bilježi na kraju svakog poteza i crta za najviše 24 posljednja poteza; raniji, nezabilježeni potezi se ne izmišljaju.
     Republika iz moje ili iste konfederacije umjesto ambasade pokazuje uslove u konfederaciji, položaj i vezu do članica.
+
+- id: REQ-SW-1394
+  name: Provjera prije „Završi potez“ i „Spreman za potez“ kad nešto ističe
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #901. Dopuna REQ-SW-580, REQ-SW-232 i REQ-SW-953. Prije završetka poteza (Samostalna igra) ili označavanja
+    spremnosti (Mrežna igra), `useEndTurnCheck` provjerava da li postoje stavke koje stvarno ističu u tekućem potezu
+    (bez savjeta, informacija i aktivnih ratova). Ako takve stavke postoje, otvara se mala ploča uz dugme sa najviše 5
+    stavki, radnjom „Riješi“ i dugmetom „Ipak završi potez“ / „Ipak spreman za potez“. Enter dok je ploča otvorena ne
+    završava potez slučajno, a Esc je zatvara i vraća fokus na dugme. Ako ništa ne ističe ili spisak nije učitan, potez
+    kreće odmah bez blokade.
