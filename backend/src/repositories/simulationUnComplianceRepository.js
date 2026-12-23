@@ -41,21 +41,24 @@ function buildComplianceRow(memberRow, metrics, resolutionRows, rulesByResolutio
 // Tabla nadzora (REQ-SW-041): stvarno dejstvo svih vazecih rezolucija na svaku
 // aktivnu clanicu, zajedno sa obavezama, prekrsajima i sankcijama. Osnovica UN takse je
 // bruto prihod poteza; bez zadatih prihoda (prikaz) procenjuje se iz trenutnog stanja.
-async function buildUnComplianceBoard(simulationId, memberRows, incomesByState = null) {
-  if (memberRows.length === 0) {
-    return [];
-  }
+async function loadUnComplianceContext(simulationId, memberRows, incomesByState = null) {
+  if (memberRows.length === 0) return { board: [], enforceableRows: [], buildRows: () => [] };
 
-  const resolutionRows = await listEnforceableUnResolutionRows(simulationId);
+  const enforceableRows = await listEnforceableUnResolutionRows(simulationId);
   const rulesByResolutionId = await mapUnResolutionRulesByResolutionId(simulationId);
   const metricsByStateId = await loadUnMemberMetrics(simulationId);
   const incomes = incomesByState ?? (await loadStateTurnIncomes(simulationId)).incomes;
   const governmentBonuses = await loadSimulationGovernmentBonuses(simulationId);
-
-  return memberRows.map((memberRow) => {
+  const buildRows = (resolutionRows) => memberRows.map((memberRow) => {
     const metrics = metricsByStateId.get(Number(memberRow.state_id)) ?? createEmptyMemberMetrics();
     return buildComplianceRow(memberRow, metrics, resolutionRows, rulesByResolutionId, incomes, governmentBonuses);
   });
+
+  return { board: buildRows(enforceableRows), enforceableRows, buildRows };
 }
 
-export { buildUnComplianceBoard };
+async function buildUnComplianceBoard(simulationId, memberRows, incomesByState = null) {
+  return (await loadUnComplianceContext(simulationId, memberRows, incomesByState)).board;
+}
+
+export { buildUnComplianceBoard, loadUnComplianceContext };

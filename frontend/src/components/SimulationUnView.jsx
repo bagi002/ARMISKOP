@@ -7,6 +7,7 @@ import UnHeader from './UnHeader';
 import UnMainNav from './UnMainNav';
 import UnOverviewTab from './UnOverviewTab';
 import UnResolutionsTab from './UnResolutionsTab';
+import UnDeskOverview from './un/UnDeskOverview';
 import UnDeskResolutionsTab from './un/UnDeskResolutionsTab';
 import { toUnGameTabs } from '../utils/unScreenUi';
 import { resolveUnDispatchReturn, unResolutionSection } from '../utils/unDeskUi';
@@ -26,7 +27,7 @@ function SimulationUnView({ simulation, simulationId, unActions, desk = false })
   const [params, setParams] = useSearchParams();
   const requestedId = params.get('resolution');
   const requested = unOrganization.resolutions.find(({ id }) => String(id) === requestedId);
-  const activeTab = desk && !params.has('tab') ? 'resolutions' : resolveUnTab(params.get('tab'));
+  const activeTab = desk && requested && !params.has('tab') ? 'resolutions' : resolveUnTab(params.get('tab'));
   const back = resolveUnDispatchReturn(params, simulationId);
   const [sections, setSections] = useState(() => ({
     ...resolveInitialSections(unOrganization), ...(desk ? { resolutions: 'votes' } : {})
@@ -41,7 +42,6 @@ function SimulationUnView({ simulation, simulationId, unActions, desk = false })
     if (sectionKey) setSections((previous) => ({ ...previous, [tabKey]: sectionKey }));
     setParams((current) => {
       const next = unNavigationSearch(current, tabKey, sectionKey);
-      if (desk && tabKey === 'overview') next.set('tab', 'overview');
       if (resolutionId) next.set('resolution', resolutionId);
       else next.delete('resolution');
       return next;
@@ -80,8 +80,11 @@ function SimulationUnView({ simulation, simulationId, unActions, desk = false })
         {desk ? null : <UnMainNav groupId={groupId} tabs={overview.tabs} activeTab={activeTab} onSelect={navigate} />}
         <div className="un-content" ref={contentRef}>
           <GameTabPanels tabs={overview.tabs} groupId={groupId} activeKey={activeTab} className={desk && activeTab === 'resolutions' ? 'un-board ks-un-board' : 'un-board'}>
-            {activeTab === 'overview' ? (
-              <UnOverviewTab desk={desk} unOrganization={unOrganization} attentionItems={overview.attentionItems}
+            {activeTab === 'overview' ? desk ? (
+              <UnDeskOverview unOrganization={unOrganization} states={simulation.states} attentionItems={overview.attentionItems}
+                complianceByStateId={complianceByStateId} isBusy={unActions.isBusy} actions={unActions} onNavigate={openFromOverview} />
+            ) : (
+              <UnOverviewTab unOrganization={unOrganization} attentionItems={overview.attentionItems}
                 complianceByStateId={complianceByStateId} onNavigate={openFromOverview} />
             ) : null}
             {activeTab === 'assembly' ? (

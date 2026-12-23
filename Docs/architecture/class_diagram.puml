@@ -15837,4 +15837,29 @@ DefenseOverview1411 o-- DefenseDetail1411
 DefenseOverview1411 ..> DefenseOverviewUi1411
 DefenseShortage1411 ..> ArmyShortageService1411 : HTTP
 StateTaskSources1401 ..> ArmyShortageService1411
+
+' REQ-SW-1412: Ulazni ekran UN-a (#895)
+class UnResolutionImpact1412 <<repository>> {
+  +attachMemberImpacts(resolutions, context)
+}
+class UnComplianceContext1412 <<repository>> {
+  +loadUnComplianceContext(simulationId, memberRows)
+  +buildUnComplianceBoard(simulationId, memberRows)
+}
+class UnImpactUi1412 <<module>> {
+  +describeResolutionImpact(resolution, organization, stateId)
+  +describeAdmissionImpact(memberCount)
+}
+class UnDeskOverview1412 <<React>>
+class UnOpenVotes1412 <<React>>
+class UnQuietAssembly1412 <<React>>
+class UnMyObligations1412 <<React>>
+class UnOverviewSummary1412 <<React>>
+UnResolutionImpact1412 ..> UnComplianceContext1412
+UnDeskOverview1412 *-- UnOpenVotes1412
+UnDeskOverview1412 *-- UnQuietAssembly1412
+UnDeskOverview1412 *-- UnMyObligations1412
+UnDeskOverview1412 *-- UnOverviewSummary1412
+UnOpenVotes1412 ..> UnImpactUi1412
+UnImpactUi1412 ..> UnResolutionImpact1412 : HTTP
 @enduml

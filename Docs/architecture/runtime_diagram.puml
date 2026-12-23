@@ -8155,4 +8155,25 @@ else „Naruči N X“
   Overview1411 -> Market1411 : vojska, kategorija i povratna adresa
   Market1411 --> Player1411 : „Nazad u Odbranu“
 end
+
+newpage Ulazni ekran UN-a (#895, REQ-SW-1412)
+actor "Igrač" as Player1412
+participant "UnDeskOverview" as Entry1412
+participant "Stanje UN-a" as Snapshot1412
+participant "unResolutionImpact" as Impact1412
+Player1412 -> Entry1412 : otvori UN
+Entry1412 -> Snapshot1412 : stanje simulacije
+Snapshot1412 -> Impact1412 : otvorene rezolucije i važeća pravila
+Impact1412 --> Snapshot1412 : razlika „sada / poslije usvajanja“ po članici
+Snapshot1412 --> Entry1412 : glasanja, posljedice i moje obaveze
+alt ima otvorenih glasanja
+  Player1412 -> Entry1412 : ZA ili PROTIV na kartici
+  Entry1412 -> Snapshot1412 : POST votes
+  Snapshot1412 --> Entry1412 : novo stanje glasova
+else Skupština miruje
+  Entry1412 --> Player1412 : „Predloži rezoluciju“ i posljednje odluke
+else država nije članica
+  Player1412 -> Entry1412 : „Podnesi zahtjev za prijem“
+  Entry1412 -> Snapshot1412 : POST membership-requests
+end
 @enduml

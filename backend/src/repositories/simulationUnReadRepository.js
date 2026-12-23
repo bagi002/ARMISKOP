@@ -1,5 +1,5 @@
 import { listStatesBlockedFromUn } from './un/unTerritorialStandingRepository.js';
-import { buildUnComplianceBoard } from './simulationUnComplianceRepository.js';
+import { loadUnComplianceContext } from './simulationUnComplianceRepository.js';
 import { readUnMembershipEvents, readUnMembershipRequests } from './simulationUnMembershipReadRepository.js';
 import { readUnResolutions } from './simulationUnResolutionReadRepository.js';
 import {
@@ -11,6 +11,8 @@ import {
 import { readUnBudgetTransfers, readUnImfInstallments, readUnImfLoans } from './simulationUnTreasuryReadRepository.js';
 import { readUnTreasuryBudget } from './simulationUnTreasuryRepository.js';
 import { listUnMandateWarOptions } from './simulationUnWarMandateRepository.js';
+import { attachMemberImpacts } from './un/unResolutionImpact.js';
+import { resolveStateUnDenial } from './confederation/confederationRulesGuard.js';
 import { readPeacekeepingSnapshot } from './un/unPeacekeepingRepository.js';
 
 function collectExpulsionResolutionNumbersByState(resolutions) {
@@ -51,7 +53,8 @@ async function getSimulationUnSnapshot(simulationId) {
   const memberStateIds = new Set(memberRows.map((row) => Number(row.state_id)));
   const resolutions = await readUnResolutions(simulationId, memberStateIds);
   const expulsionNumbersByStateId = collectExpulsionResolutionNumbersByState(resolutions);
-  const complianceBoard = await buildUnComplianceBoard(simulationId, memberRows);
+  const compliance = await loadUnComplianceContext(simulationId, memberRows);
+  const complianceBoard = compliance.board;
   const totalViolationCount = complianceBoard.reduce((total, row) => total + row.violationCount, 0);
 
   return {
@@ -61,16 +64,18 @@ async function getSimulationUnSnapshot(simulationId) {
     majorityThreshold: resolveMajorityThreshold(memberRows.length),
     totalViolationCount,
     memberStates: memberRows.map((row) => mapMemberState(row, expulsionNumbersByStateId)),
-    nonMemberStates: standardStateRows
+    nonMemberStates: await Promise.all(standardStateRows
       .filter((row) => !memberStateIds.has(Number(row.id)) && !blocked.has(Number(row.id)))
-      .map((row) => ({
+      .map(async (row) => ({
         stateId: Number(row.id),
         stateName: row.name,
-        isConfederation: Number(row.is_confederation ?? 0) === 1
-      })),
+        isConfederation: Number(row.is_confederation ?? 0) === 1,
+        // Republika kojoj konfederacija ne dozvoljava UN vidi razlog prije slanja zahtjeva (REQ-SW-611, REQ-SW-1412).
+        admissionDenial: await resolveStateUnDenial(simulationId, Number(row.id))
+      }))),
     membershipRequests: await readUnMembershipRequests(simulationId, memberStateIds),
     membershipEvents: await readUnMembershipEvents(simulationId),
-    resolutions,
+    resolutions: attachMemberImpacts(resolutions, compliance),
     complianceBoard,
     recentBudgetTransfers: await readUnBudgetTransfers(simulationId),
     mandateWarOptions: await listUnMandateWarOptions(simulationId, complianceBoard),
