@@ -7871,3 +7871,13 @@ Contracts951 --> PlayerN951 : ugovori i šta stiže i dospijeva po potezu
 PlayerN951 -> Contracts951 : izaberi ugovor
 Contracts951 --> PlayerN951 : dosije ugovora na mjestu pregleda; Zatvori vraća pregled
 @enduml
+
+newpage Promjena stanovništva na Pregledu (#872, REQ-SW-1384)
+participant "Pregled države" as Overview872
+participant "stateTrendsUi" as Trends872
+participant "stateAlertsUi" as Alerts872
+Overview872 -> Trends872 : istorija završenih poteza i sadašnji zapis
+Trends872 --> Overview872 : razlika = sadašnje − kraj prošlog poteza
+Overview872 -> Alerts872 : ista razlika
+Alerts872 --> Overview872 : upozorenje samo kada je razlika negativna
+@enduml

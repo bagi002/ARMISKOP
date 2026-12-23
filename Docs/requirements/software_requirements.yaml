@@ -20054,3 +20054,15 @@
     osvježavanja stranice; zatvoren ne. Tokom tutorijala se ne otvara sam.
     Radi isto u Samostalnoj i Mrežnoj igri. GM partija i potez čiji izvještaj nije učitan zadržavaju kratki sažetak
     (REQ-SW-1190). Zadržan taster Esc zatvara samo jedan prozor, pa se izvještaj ne zatvori zajedno sa Hronikom.
+
+- id: REQ-SW-1384
+  name: Jedna promjena stanovništva na Pregledu države
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #872. Dopuna REQ-SW-622. Istorija iz /statistics sadrži samo završene poteze, a pločice prikazuju sadašnju
+    vrijednost. Zato je sadašnja vrijednost posljednja tačka linije, a razlika „prema prošlom potezu“ svakog pokazatelja
+    se računa od stanja na kraju prošlog poteza. Upozorenje o padu stanovništva koristi istu razliku kao pločica
+    „Stanovnici“. Dio koji čine rođeni, umrli i seobe naveden je zasebno, a ostatak je „Vojska i promjena gradova“.
+    Bez istorije nema upozorenja o padu. Snimak konfederacije već sadrži zbir članica, pa se članice ne sabiraju još
+    jednom; indeks znanja konfederacije je i u istoriji zbir indeksa članica.

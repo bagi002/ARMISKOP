@@ -27,8 +27,9 @@ function StateOverviewTab({ simulationId, record, finances, statistics, summary 
   const overview = useStateOverviewData(simulationId, state.id, state.budget);
   const settlement = finances.record ? resolveSettlement(finances.record) : null;
   const sharedSummary = desk && summary?.stateIds?.length > 1;
-  const queue = buildCommandQueue({ summary: isMine && !sharedSummary ? summary : null, alerts: buildStateAlerts(state, education), settlement, simulationId });
   const trends = useMemo(() => buildStateTrends({ statistics, record }), [statistics, record]);
+  const alerts = buildStateAlerts(state, education, { populationChange: trends.find(({ key }) => key === 'population')?.delta });
+  const queue = buildCommandQueue({ summary: isMine && !sharedSummary ? summary : null, alerts, settlement, simulationId });
   const isStandingMissing = overview.wars === null && overview.relations === null;
   const standing = useMemo(() => (overview.wars === undefined || overview.relations === undefined || isStandingMissing ? null : buildStateStanding({
     wars: overview.wars?.wars ?? [], relations: overview.relations?.relations ?? [], treaties: overview.relations?.treaties ?? [], state, simulationId

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCommandQueue, countOpenItems, describeQueue } from '../../frontend/src/utils/stateCommandUi.js';
 import { buildSparkline, buildStateTrends } from '../../frontend/src/utils/stateTrendsUi.js';
+import { buildStateAlerts } from '../../frontend/src/utils/stateAlertsUi.js';
 import { buildSettlementBars } from '../../frontend/src/utils/stateSettlementUi.js';
 import { buildStateStanding, relationPercent } from '../../frontend/src/utils/stateStandingUi.js';
 
@@ -42,10 +43,11 @@ test('trendovi: trenutna vrijednost, razlika prema prošlom potezu, konfederacij
     { id: 9, series: [{ turnNumber: 1, population: 999 }] }
   ] };
   const trends = Object.fromEntries(buildStateTrends({ statistics, record }).map((trend) => [trend.key, trend]));
-  assert.deepEqual(trends.population.points, [200, 220]);
+  assert.deepEqual(trends.population.points, [200, 220, 300], 'sadašnja vrijednost je posljednja tačka');
+  assert.match(trends.population.hint, /▲ 80 prema prošlom potezu/);
   assert.equal(trends.population.direction, 'up');
   assert.equal(trends.population.value, '300', 'trenutna vrijednost iz zapisa države');
-  assert.deepEqual(trends.armyPoints.points, [15, 20]);
+  assert.deepEqual(trends.armyPoints.points, [15, 20, 40]);
   assert.equal(trends.employment.value, '80 %');
   assert.equal(trends.employment.points[0], 80, 'prosjek ponderisan stanovnistvom');
   assert.match(trends.knowledgeIndex.hint, /#2 od 9/);
@@ -82,4 +84,35 @@ test('ratovi i odnosi: moja strana, ko vodi, front, najbolji i najgori odnos, sa
   assert.deepEqual([standing.best.name, standing.worst.name], ['Prijatelj', 'Neprijatelj'], 'članica se ne računa');
   assert.deepEqual([standing.alliances, standing.activeTreaties], [1, 2]);
   assert.deepEqual([relationPercent(-100), relationPercent(0), relationPercent(100)], [0, 50, 100]);
+});
+
+// Issue #872, REQ-SW-1384.
+test('stanovništvo: upozorenje i pločica imaju istu promjenu, računatu od kraja prošlog poteza', () => {
+  const record = { state: { id: 1, population: 9900, lastChange: -60, cityCount: 1, unemploymentPercent: 0 }, education: null };
+  const statistics = { states: [{ id: 1, series: [{ turnNumber: 1, population: 9974 }, { turnNumber: 2, population: 10000 }] }] };
+  const population = buildStateTrends({ statistics, record }).find(({ key }) => key === 'population');
+  assert.equal(population.delta, -100, 'rast iz pretprošlog poteza se ne prikazuje kao sadašnji');
+  assert.equal(population.direction, 'down');
+  assert.match(population.hint, /▼ 100 prema prošlom potezu/);
+  const alert = buildStateAlerts(record.state, null, { populationChange: population.delta }).find(({ key }) => key === 'population');
+  assert.match(alert.title, /-100 prema prošlom potezu/);
+  assert.match(alert.detail, /seobe: -60\. Vojska i promjena gradova: -40\./);
+  const plain = buildStateAlerts({ ...record.state, lastChange: -100 }, null, { populationChange: -100 }).find(({ key }) => key === 'population');
+  assert.doesNotMatch(plain.detail, /Vojska/);
+  assert.equal(buildStateAlerts(record.state, null, { populationChange: 26 }).some(({ key }) => key === 'population'), false);
+  assert.equal(buildStateAlerts(record.state, null).some(({ key }) => key === 'population'), false, 'bez istorije nema broja koji bi se razišao sa pločicom');
+});
+
+test('trend konfederacije ne broji članice dvaput', () => {
+  const record = { state: { id: 1, members: [{ id: 2 }, { id: 3 }], population: 290 }, education: { knowledge: { index: 9 } }, armyPoints: 20 };
+  const statistics = { states: [
+    { id: 1, series: [{ turnNumber: 1, population: 300, armyPoints: 20, knowledgeIndex: 50 }] },
+    { id: 2, series: [{ turnNumber: 1, population: 200, armyPoints: 10, knowledgeIndex: 5 }] },
+    { id: 3, series: [{ turnNumber: 1, population: 100, armyPoints: 5, knowledgeIndex: 2 }] }
+  ] };
+  const trends = Object.fromEntries(buildStateTrends({ statistics, record }).map((trend) => [trend.key, trend]));
+  assert.deepEqual(trends.population.points, [300, 290]);
+  assert.equal(trends.population.delta, -10);
+  assert.equal(trends.armyPoints.delta, 0);
+  assert.equal(trends.knowledgeIndex.delta, 2, 'indeks znanja konfederacije je zbir članica');
 });
