@@ -1,0 +1,13 @@
+import { createContext, useContext } from 'react';
+
+// Izvještaj poteza (REQ-SW-1383). isBlocking: dosije odluke i pošta čekaju da se izvještaj zatvori; coveredTurn: potez čije
+// zahtjeve izvještaj već nudi, pa se ne otvaraju sami; open(): ponovo otvara izvještaj. U GM partiji i van ljuske je null.
+const TurnReportContext = createContext(null);
+
+const TurnReportProvider = TurnReportContext.Provider;
+
+function useTurnReportControls() {
+  return useContext(TurnReportContext);
+}
+
+export { TurnReportProvider, useTurnReportControls };

@@ -123,5 +123,4 @@
 [data-ui-style='komanda'].ks-screen .procurement-detail-facts dt { font-family: var(--ui-font-body); }
 [data-ui-style='komanda'].ks-screen .engineer-avatar.size-sm { width: 30px; height: 30px; font-size: 13px; }
 [data-ui-style='komanda'].ks-screen .engineer-avatar.size-sm .engineer-avatar-level { min-width: 16px; font-size: 13px; line-height: 16px; }
-[data-ui-style='komanda'].ks-screen :is(.city-quick-point span, .ks-people-desk small, .ks-army-branch-ratio small, .ks-army-branch-ratio small b, .army-fill-bar strong, .army-facts dt, .city-attraction small, .skill-chip, .gov-perk-badge, .chronicle-timeline-when small, .paper-delta) { font-size: 14px; letter-spacing: 0; text-transform: none; }
-[data-ui-style='komanda'].ks-screen :is(.paper-cabinet h4, .paper-cabinet small, .paper-cabinet-post, .paper-cabinet-name em, .paper-resolution-head p, .paper-resolution-section h5, .paper-resolution-footer span) { font-size: 13px; }
+[data-ui-style='komanda'].ks-screen :is(.city-quick-point span, .ks-people-desk small, .ks-army-branch-ratio small, .ks-army-branch-ratio small b, .army-fill-bar strong, .army-facts dt, .city-attraction small, .skill-chip, .gov-perk-badge, .chronicle-timeline-when small) { font-size: 14px; letter-spacing: 0; text-transform: none; }

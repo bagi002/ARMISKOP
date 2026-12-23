@@ -17,21 +17,21 @@ function contractCount(value) {
 
 const industryTemplates = {
   company_crisis: [
-    (p) => ({ title: `${p.company.name} u krizi`, body: `Kompanija nema dovoljno slobodnog novca za obaveze; uprava trazi izlaz.` }),
-    (p) => ({ title: `Teski dani za ${p.company.name}`, body: `Proizvodjac naoruzanja je zapao u finansijsku krizu, sto moze usporiti isporuke.` })
+    (p) => ({ title: `${p.company.name} u krizi`, body: `Kompanija nema dovoljno slobodnog novca za obaveze; uprava traži izlaz.` }),
+    (p) => ({ title: `Teški dani za ${p.company.name}`, body: `Proizvođač naoružanja je zapao u finansijsku krizu, što može usporiti isporuke.` })
   ],
   company_recovery: [
     (p) => ({ title: `${p.company.name} izlazi iz krize`, body: `Kompanija je stabilizovala finansije (${STATUS_LABELS[p.status] ?? p.status}).` }),
-    (p) => ({ title: `Oporavak: ${p.company.name}`, body: `Posle krize proizvodjac ponovo posluje bez dospelih dugova.` })
+    (p) => ({ title: `Oporavak: ${p.company.name}`, body: `Poslije krize proizvođač ponovo posluje bez dospjelih dugova.` })
   ],
   product_launch: [
     (p) => ({
-      title: p.count > 1 ? `Na trzistu ${countNoun(p.count, 'novi proizvod', 'nova proizvoda', 'novih proizvoda')}` : `Novo na trzistu: ${p.companies[0].products[0].name}`,
+      title: p.count > 1 ? `Na tržištu ${countNoun(p.count, 'novi proizvod', 'nova proizvoda', 'novih proizvoda')}` : `Novo na tržištu: ${p.companies[0].products[0].name}`,
       body: `Novu ponudu predstavljaju: ${listNames(p.companies.map(({ company }) => company))}.`,
       details: productDetails(p.companies)
     }),
     (p) => ({
-      title: `Novi modeli naoruzanja`,
+      title: `Novi modeli naoružanja`,
       body: `Vojni market dobija ${countNoun(p.count, 'novi proizvod', 'nova proizvoda', 'novih proizvoda')} od ${countNoun(p.companies.length, 'kompanije', 'kompanije', 'kompanija')}.`,
       details: productDetails(p.companies)
     })
@@ -39,12 +39,12 @@ const industryTemplates = {
   arms_contracts: [
     (p) => ({
       title: `${p.state.name} potpisuje ${contractCount(p.count)} o nabavci`,
-      body: `Ukupna vrednost ugovora je ${formatMoney(p.totalValue)} za ${formatNumber(p.quantity)} komada naoruzanja.`,
+      body: `Ukupna vrijednost ugovora je ${formatMoney(p.totalValue)} za ${formatNumber(p.quantity)} komada naoružanja.`,
       details: contractDetails(p)
     }),
     (p) => ({
-      title: `Nabavka naoruzanja: ${p.state.name}`,
-      body: `Drzava je narucila ${formatNumber(p.quantity)} komada opreme (${contractCount(p.count)}, ${formatMoney(p.totalValue)}).`,
+      title: `Nabavka naoružanja: ${p.state.name}`,
+      body: `Država je naručila ${formatNumber(p.quantity)} komada opreme (${contractCount(p.count)}, ${formatMoney(p.totalValue)}).`,
       details: contractDetails(p)
     })
   ]

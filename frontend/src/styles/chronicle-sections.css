@@ -1,11 +1,3 @@
-/* Prazna rubrika zadržava novinski slog. */
-.paper-empty {
-  padding: 2rem 0;
-  text-align: center;
-  font-style: italic;
-  color: var(--paper-muted);
-}
-
 /* Hronika u ljusci igre (REQ-SW-591): arhiva je panel igre, izdanje ostaje novine u tamnom okviru. */
 .chronicle-archive-layout {
   display: grid;
@@ -121,7 +113,7 @@
   padding: 0.4rem 0.6rem; color: var(--ui-ink); background: var(--ui-surface-raised); border-left: 3px solid var(--ui-gold);
 }
 .chronicle-outside-filter p { margin: 0; }
-.paper-section-link:focus-visible { outline: 2px solid var(--paper-info); outline-offset: 2px; }
+.chronicle-reader:not(.ks-chronicle-reader) .paper-reader { height: max(560px, calc(100dvh - 260px)); }
 
 @media (max-width: 860px) {
   .chronicle-archive-layout { grid-template-columns: 1fr; }

@@ -7,15 +7,15 @@ function lossText(name, losses) {
 
 function topWeapons(name, losses) {
   if (!losses.top.length) return null;
-  return `Najvise izgubljeno (${name}): ${losses.top.map((weapon) => `${weapon.name} x${formatNumber(weapon.units)}`).join(', ')}`;
+  return `Najviše izgubljeno (${name}): ${losses.top.map((weapon) => `${weapon.name} x${formatNumber(weapon.units)}`).join(', ')}`;
 }
 
 function airSentence(p) {
   const { attacker, defender } = p.air;
   if (!attacker && !defender) return '';
-  if (attacker > defender * 1.5) return ` Napadac ima prevlast u vazduhu (${formatNumber(attacker)} : ${formatNumber(defender)} poena).`;
+  if (attacker > defender * 1.5) return ` Napadač ima prevlast u vazduhu (${formatNumber(attacker)} : ${formatNumber(defender)} poena).`;
   if (defender > attacker * 1.5) return ` Branilac ima prevlast u vazduhu (${formatNumber(defender)} : ${formatNumber(attacker)} poena).`;
-  return ` Vazdusne snage su ujednacene (${formatNumber(attacker)} : ${formatNumber(defender)} poena).`;
+  return ` Vazdušne snage su ujednačene (${formatNumber(attacker)} : ${formatNumber(defender)} poena).`;
 }
 
 function lossesSentence(attacker, defender, a, d) {
@@ -35,10 +35,10 @@ function battleTitle(p, variant) {
   const a = p.losses.attacker.points;
   const d = p.losses.defender.points;
   if (!p.losses.attacker.units && !p.losses.defender.units) return `${name}: bez gubitaka`;
-  if (a === d) return `${name}: izjednaceni gubici`;
+  if (a === d) return `${name}: izjednačeni gubici`;
   return a < d
-    ? `${name}: napadac ${p.attacker.name} nanosi vece gubitke`
-    : `${name}: branilac ${p.defender.name} nanosi vece gubitke`;
+    ? `${name}: napadač ${p.attacker.name} nanosi veće gubitke`
+    : `${name}: branilac ${p.defender.name} nanosi veće gubitke`;
 }
 
 function battleReportBody(p, variant = 0) {
@@ -60,18 +60,18 @@ function sideName(p, side) {
 
 function warReportBody(p) {
   const assessment = p.leader
-    ? `Ocena: u prednosti je ${sideName(p, p.leader)} (teritorija, pa gubici).`
-    : 'Ocena: nijedna strana nema jasnu prednost.';
+    ? `Ocjena: u prednosti je ${sideName(p, p.leader)} (teritorija, pa gubici).`
+    : 'Ocjena: nijedna strana nema jasnu prednost.';
   return {
     body: `Rat traje ${countNoun(p.duration, 'potez', 'poteza', 'poteza')}. `
-      + `Ovog poteza borbe su vodjene u ${countNoun(p.battlesThisTurn, 'bitci', 'bitke', 'bitaka')} `
-      + `(aktivnih ${p.activeBattles}, zavrsenih ${p.completedBattles}). `
+      + `Ovog poteza borbe su vođene u ${countNoun(p.battlesThisTurn, 'bitci', 'bitke', 'bitaka')} `
+      + `(aktivnih ${p.activeBattles}, završenih ${p.completedBattles}). `
       + `Gubici u potezu: ${lossText(p.sideA, p.lossesTurn.A)}, ${lossText(p.sideB, p.lossesTurn.B)}.`,
     details: [
       p.territory.A || p.territory.B
         ? `Teritorijalni bilans: ${p.sideA} +${formatNumber(p.territory.A)} km², ${p.sideB} +${formatNumber(p.territory.B)} km²`
         : null,
-      `Gubici od pocetka rata: ${lossText(p.sideA, p.lossesTotal.A)}, ${lossText(p.sideB, p.lossesTotal.B)}`,
+      `Gubici od početka rata: ${lossText(p.sideA, p.lossesTotal.A)}, ${lossText(p.sideB, p.lossesTotal.B)}`,
       assessment
     ].filter(Boolean)
   };
@@ -81,7 +81,7 @@ const frontTemplates = {
   battle_report: [0, 1, 2].map((variant) => (p) => ({ title: battleTitle(p, variant), ...battleReportBody(p, variant) })),
   war_report: [
     (p) => ({
-      title: p.leader ? `Stanje u ratu ${p.warName}: ${sideName(p, p.leader)} u prednosti` : `Stanje u ratu ${p.warName}: izjednaceno`,
+      title: p.leader ? `Stanje u ratu ${p.warName}: ${sideName(p, p.leader)} u prednosti` : `Stanje u ratu ${p.warName}: izjednačeno`,
       ...warReportBody(p)
     }),
     (p) => ({ title: `${p.warName}: ${p.duration}. potez rata`, ...warReportBody(p) })

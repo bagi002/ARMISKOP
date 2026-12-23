@@ -6,10 +6,10 @@ const TURN_MONTHS = 3;
 const CITY_LIMIT = 5;
 
 const PRINCIPLE_TEXT = {
-  uti_possidetis: 'Teritorijalno nacelo: svako zadrzava ono sto drzi (okupirano ostaje kod okupatora)',
-  status_quo_ante: 'Teritorijalno nacelo: povratak na predratne granice (okupirano se vraca)',
-  exchange: 'Teritorijalno nacelo: razmena okupiranog',
-  manual: 'Teritorijalno nacelo: teritorija je dogovorena rucno po zonama'
+  uti_possidetis: 'Teritorijalno načelo: svako zadržava ono što drži (okupirano ostaje kod okupatora)',
+  status_quo_ante: 'Teritorijalno načelo: povratak na predratne granice (okupirano se vraća)',
+  exchange: 'Teritorijalno načelo: razmjena okupiranog',
+  manual: 'Teritorijalno načelo: teritorija je dogovorena ručno po zonama'
 };
 
 function monthsText(months) {
@@ -18,8 +18,8 @@ function monthsText(months) {
   const rest = total % 12;
   const parts = [];
   if (years) parts.push(countNoun(years, 'godina', 'godine', 'godina'));
-  if (rest) parts.push(countNoun(rest, 'mesec', 'meseca', 'meseci'));
-  return parts.join(' i ') || countNoun(0, 'mesec', 'meseca', 'meseci');
+  if (rest) parts.push(countNoun(rest, 'mjesec', 'mjeseca', 'mjeseci'));
+  return parts.join(' i ') || countNoun(0, 'mjesec', 'mjeseca', 'mjeseci');
 }
 
 function turnsText(turns) {
@@ -31,7 +31,7 @@ function citiesText(cities) {
   if (!names.length) return '';
   const shown = names.slice(0, CITY_LIMIT);
   const rest = names.length - shown.length;
-  return `; gradovi: ${rest > 0 ? `${shown.join(', ')} i jos ${rest}` : listNames(shown.map((name) => ({ name })))}`;
+  return `; gradovi: ${rest > 0 ? `${shown.join(', ')} i još ${rest}` : listNames(shown.map((name) => ({ name })))}`;
 }
 
 function areaText(km2) {
@@ -39,17 +39,17 @@ function areaText(km2) {
 }
 
 const TERRITORY_LINES = {
-  annex: (t) => `${t.from} zadrzava ${areaText(t.km2)} drzave ${t.to}${citiesText(t.cities)}`,
-  return: (t) => `${t.from} vraca drzavi ${t.to} ${areaText(t.km2)}${citiesText(t.cities)}`,
-  transfer: (t) => `${t.from} ustupa drzavi ${t.to} ${areaText(t.km2)}${citiesText(t.cities)}`,
-  restore: (t) => `${t.from} vraca drzavi ${t.to} ${areaText(t.km2)}${citiesText(t.cities)}`
+  annex: (t) => `${t.from} zadržava ${areaText(t.km2)} države ${t.to}${citiesText(t.cities)}`,
+  return: (t) => `${t.from} vraća državi ${t.to} ${areaText(t.km2)}${citiesText(t.cities)}`,
+  transfer: (t) => `${t.from} ustupa državi ${t.to} ${areaText(t.km2)}${citiesText(t.cities)}`,
+  restore: (t) => `${t.from} vraća državi ${t.to} ${areaText(t.km2)}${citiesText(t.cities)}`
 };
 
 const OBLIGATION_LINES = {
-  income_tribute: (o) => `Danak: ${o.first} placa drzavi ${o.second} ${formatNumber(o.percent)}% prihoda ${o.months ? `u narednih ${monthsText(o.months)}` : 'u ugovorenom roku'}`,
+  income_tribute: (o) => `Danak: ${o.first} plaća državi ${o.second} ${formatNumber(o.percent)}% prihoda ${o.months ? `u narednih ${monthsText(o.months)}` : 'u ugovorenom roku'}`,
   non_aggression: (o) => `Nenapadanje: ${o.first} i ${o.second} se ne napadaju${o.months ? ` narednih ${monthsText(o.months)}` : ''}`,
-  arms_limitation: (o) => `Ogranicenje naoruzanja: ${o.first} sme imati najvise ${formatNumber(o.max)} (${o.categoryLabel ?? 'kategorija naoruzanja'})${o.months ? ` narednih ${monthsText(o.months)}` : ''}`,
-  demilitarized_zone: (o) => `Demilitarizovana zona${o.cells ? ` (${formatNumber(o.cells)} polja)` : ''}: ${o.first}${o.second ? ` i ${o.second}` : ''} ne drze vojsku u zoni${o.months ? ` narednih ${monthsText(o.months)}` : ''}`
+  arms_limitation: (o) => `Ograničenje naoružanja: ${o.first} smije imati najviše ${formatNumber(o.max)} (${o.categoryLabel ?? 'kategorija naoružanja'})${o.months ? ` narednih ${monthsText(o.months)}` : ''}`,
+  demilitarized_zone: (o) => `Demilitarizovana zona${o.cells ? ` (${formatNumber(o.cells)} polja)` : ''}: ${o.first}${o.second ? ` i ${o.second}` : ''} ne drže vojsku u zoni${o.months ? ` narednih ${monthsText(o.months)}` : ''}`
 };
 
 function territoryLines(p) {
@@ -88,9 +88,9 @@ function peaceSummary(p) {
   const moved = areaOf(false);
   const returned = areaOf(true);
   if (p.principle === 'uti_possidetis') parts.push('okupirano ostaje kod okupatora');
-  else if (p.principle === 'status_quo_ante') parts.push('granice se vracaju na predratne');
-  if (moved > 0) parts.push(`${formatNumber(moved)} km² menja vlasnika`);
-  if (returned > 0) parts.push(`${formatNumber(returned)} km² se vraca`);
+  else if (p.principle === 'status_quo_ante') parts.push('granice se vraćaju na predratne');
+  if (moved > 0) parts.push(`${formatNumber(moved)} km² mijenja vlasnika`);
+  if (returned > 0) parts.push(`${formatNumber(returned)} km² se vraća`);
   if ((p.obligations ?? []).length) parts.push(countNoun(p.obligations.length, 'obaveza', 'obaveze', 'obaveza'));
   return parts.length ? ` Glavno: ${parts.join('; ')}.` : '';
 }

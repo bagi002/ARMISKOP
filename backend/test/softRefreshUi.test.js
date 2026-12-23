@@ -60,9 +60,11 @@ test('wiring: status poll, soft refresh, banner Osvezi odmah, remount sadrzaja',
   assert.ok(!textContainsHardReload(refresh));
 
   const shell = readFileSync(join(FRONTEND, 'components/shell/GameShell.jsx'), 'utf8');
-  assert.match(shell, /useSeatTurnRefresh/);
-  assert.match(shell, /setContentKey/);
-  assert.match(shell, /key=\{contentKey\}/);
+  assert.match(shell, /useTurnFlow/);
+  assert.match(shell, /key=\{turnFlow\.contentKey\}/);
+  const flow = readFileSync(join(FRONTEND, 'hooks/useTurnFlow.js'), 'utf8');
+  assert.match(flow, /useSeatTurnRefresh/);
+  assert.match(flow, /setContentKey/);
 
   const bar = readFileSync(join(FRONTEND, 'components/multiplayer/MultiplayerBar.jsx'), 'utf8');
   assert.match(bar, /requestTurnRefresh/);

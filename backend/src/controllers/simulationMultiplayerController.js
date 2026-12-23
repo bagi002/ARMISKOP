@@ -10,6 +10,7 @@ import { parseExpectedTurnNumber } from '../services/simulationTurnGuard.js';
 import { takeOverConfederationMember } from '../services/confederation/confederationTakeoverService.js';
 import { chooseDissolutionState } from '../services/confederation/dissolutionChoiceService.js';
 import { emptyCommandSummary, getCommandSummary } from '../services/multiplayer/commandSummaryService.js';
+import { getTurnReport } from '../services/turnReport/turnReportService.js';
 import { claimSeat, heartbeatSeat, listSeats, releaseSeat } from '../services/multiplayer/seatClaimService.js';
 import { getLobby } from '../services/multiplayer/lobbyService.js';
 
@@ -47,23 +48,27 @@ const getSeats = handle((context, request) => listSeats(context.simulationId, re
 const postClaim = handle((context, request) => claimSeat(context.simulationId, Number(request.params.playerId), request.get('x-client-id'), { force: Boolean(request.body?.force) }));
 const deleteClaim = handle((context, request) => releaseSeat(context.simulationId, Number(request.params.playerId), request.get('x-client-id')));
 // Panel "Moja drzava" na Stabu (REQ-SW-584): u GM partiji vraca prazan sazetak umjesto 400.
-async function getSummary(request, response) {
-  try {
-    if (!request.multiplayer) {
-      response.status(200).json({ data: emptyCommandSummary(null) });
-      return;
+function handlePlayerRead(read, emptyValue) {
+  return async (request, response) => {
+    try {
+      if (!request.multiplayer) {
+        response.status(200).json({ data: emptyValue() });
+        return;
+      }
+      if (!request.multiplayer.playerId) {
+        response.status(403).json({ message: 'Izaberi igraca da bi otvorio ovu stranicu.' });
+        return;
+      }
+      response.status(200).json({ data: await read(request.multiplayer.simulationId, request.multiplayer.playerId) });
+    } catch (error) {
+      sendError(response, error);
     }
-    if (!request.multiplayer.playerId) {
-      response.status(403).json({ message: 'Izaberi igraca da bi otvorio ovu stranicu.' });
-      return;
-    }
-    response.status(200).json({
-      data: await getCommandSummary(request.multiplayer.simulationId, request.multiplayer.playerId)
-    });
-  } catch (error) {
-    sendError(response, error);
-  }
+  };
 }
+
+const getSummary = handlePlayerRead(getCommandSummary, () => emptyCommandSummary(null));
+// Izvještaj poteza (REQ-SW-1382) postoji samo za igrača; GM partija dobija null.
+const getTurnReportRecord = handlePlayerRead(getTurnReport, () => null);
 const postReady = handle((context, request) => markReady(context.simulationId, context.playerId, parseExpectedTurnNumber(request.body)));
 const deleteReady = handle((context) => markNotReady(context.simulationId, context.playerId));
 const postAccept = handle((context, request) => acceptProposal(context.simulationId, context.playerId, Number(request.params.proposalId)));
@@ -114,6 +119,7 @@ export {
   getSeats,
   getStatus,
   getSummary,
+  getTurnReportRecord,
   postAccept,
   postClaim,
   postConfederationTakeover,

@@ -2,18 +2,18 @@ import { armyCategoryLabelByValue } from '../models/armyWeaponStackModel.js';
 import { countNoun, formatMoney, formatNumber, formatPercent, listNames } from './chronicleFormat.js';
 
 // Ceo tekst usvojene UN rezolucije za hroniku: preambula, odredbe po odeljcima i odnos prema ranijim rezolucijama (REQ-SW-315).
-const categoryLabel = (category) => armyCategoryLabelByValue[category] ?? 'Naoruzanje';
+const categoryLabel = (category) => armyCategoryLabelByValue[category] ?? 'Naoružanje';
 
 function ruleText(rule) {
   const amount = formatNumber(rule.amount);
   switch (rule.type) {
-    case 'market_embargo': return 'zabranjena je kupovina naoruzanja sa svetskog marketa';
-    case 'category_embargo': return `zabranjena je kupovina naoruzanja kategorije ${categoryLabel(rule.category)}`;
-    case 'un_tax': return `placa se UN taksa od ${formatPercent(rule.amount)} bruto prihoda svakog poteza`;
-    case 'budget_fine': return `placa se novcana kazna od ${formatMoney(rule.amount)} svakog poteza`;
-    case 'army_points_limit': return `vojska ne sme imati vise od ${amount} poena`;
-    case 'territory_limit': return `drzava ne sme imati vise od ${amount} teritorija`;
-    case 'category_quantity_limit': return `${categoryLabel(rule.category)}: najvise ${amount} komada`;
+    case 'market_embargo': return 'zabranjena je kupovina naoružanja sa svjetskog marketa';
+    case 'category_embargo': return `zabranjena je kupovina naoružanja kategorije ${categoryLabel(rule.category)}`;
+    case 'un_tax': return `plaća se UN taksa od ${formatPercent(rule.amount)} bruto prihoda svakog poteza`;
+    case 'budget_fine': return `plaća se novčana kazna od ${formatMoney(rule.amount)} svakog poteza`;
+    case 'army_points_limit': return `vojska ne smije imati više od ${amount} poena`;
+    case 'territory_limit': return `država ne smije imati više od ${amount} teritorija`;
+    case 'category_quantity_limit': return `${categoryLabel(rule.category)}: najviše ${amount} komada`;
     default: return rule.type;
   }
 }
@@ -34,17 +34,17 @@ function groupRules(rules) {
 function ruleArticles(rules, kind) {
   return groupRules(rules.filter((rule) => rule.kind === kind)).map(({ rule, targets }) => {
     if (kind === 'sanction') return `${capitalize(ruleText(rule))}.`;
-    const scope = targets.length ? `Odnosi se na: ${listNames(targets.map((name) => ({ name })))}.` : 'Odnosi se na sve clanice UN.';
+    const scope = targets.length ? `Odnosi se na: ${listNames(targets.map((name) => ({ name })))}.` : 'Odnosi se na sve članice UN.';
     return `${capitalize(ruleText(rule))}. ${scope}`;
   });
 }
 
 const WAR_ENTRY_OUTCOMES = {
-  joined: 'usla u rat',
-  already_active: 'vec je bila na toj strani',
-  opposing_side: 'nije usla - ratuje na suprotnoj strani',
-  blocked: 'nije usla - pakt o nenapadanju ili zabrana UN',
-  war_inactive: 'nije usla - rat je zavrsen'
+  joined: 'ušla u rat',
+  already_active: 'već je bila na toj strani',
+  opposing_side: 'nije ušla - ratuje na suprotnoj strani',
+  blocked: 'nije ušla - pakt o nenapadanju ili zabrana UN',
+  war_inactive: 'nije ušla - rat je završen'
 };
 
 function measureText(measure) {
@@ -56,24 +56,24 @@ function measureText(measure) {
       const outcome = Array.isArray(measure.result) && measure.result.length
         ? ` Ishod: ${measure.result.map((entry) => `${entry.stateName} ${WAR_ENTRY_OUTCOMES[entry.outcome] ?? entry.outcome}`).join('; ')}.`
         : '';
-      const subject = single ? `Clanica ${states} obavezuje se` : `Clanice ${states} obavezuju se`;
-      return `${subject} da udje u rat ${war} na strani ${measure.warSideName ?? measure.warSide}.${outcome}`;
+      const subject = single ? `Članica ${states} obavezuje se` : `Članice ${states} obavezuju se`;
+      return `${subject} da uđe u rat ${war} na strani ${measure.warSideName ?? measure.warSide}.${outcome}`;
     }
     case 'economic_aid':
-      return `Iz trezora UN isplacuje se ekonomska pomoc od ${formatMoney(measure.amountPerState)} ${single ? 'drzavi' : 'svakoj od drzava'} ${states}, u ${countNoun(measure.installmentCount, 'rati', 'rate', 'rata')}, po jedna rata svakog poteza.`;
+      return `Iz trezora UN isplaćuje se ekonomska pomoć od ${formatMoney(measure.amountPerState)} ${single ? 'državi' : 'svakoj od država'} ${states}, u ${countNoun(measure.installmentCount, 'rati', 'rate', 'rata')}, po jedna rata svakog poteza.`;
     case 'war_neutrality':
-      return `Clanicama ${states} zabranjuje se ulazak u rat ${war}, ni na jednu stranu, dok rat traje.`;
+      return `Članicama ${states} zabranjuje se ulazak u rat ${war}, ni na jednu stranu, dok rat traje.`;
     case 'arms_trade_embargo':
-      return `Uvodi se embargo na trgovinu oruzjem za ${states}: ne mogu prodavati ni kupovati naoruzanje od drugih drzava.`;
+      return `Uvodi se embargo na trgovinu oružjem za ${states}: ne mogu prodavati ni kupovati naoružanje od drugih država.`;
     case 'financial_sanctions':
-      return `Uvode se finansijske sankcije za ${states}: zabranjeni su transferi budzeta i krediti izmedju drzava.`;
+      return `Uvode se finansijske sankcije za ${states}: zabranjeni su transferi budžeta i krediti između država.`;
     default:
       return '';
   }
 }
 
 function supersessionArticles(row, supersedes) {
-  const verb = row.resolution_type === 'repeal' ? 'Ukida se' : 'Ova rezolucija zamenjuje';
+  const verb = row.resolution_type === 'repeal' ? 'Ukida se' : 'Ova rezolucija zamjenjuje';
   return supersedes.map((target) => `${verb} rezolucija br. ${target.resolutionNumber} "${target.title}".`);
 }
 
@@ -84,16 +84,16 @@ function mandateArticles(row) {
 }
 
 function imfArticles(imfLoans) {
-  return imfLoans.map((loan) => `MMF odobrava kredit od ${Math.round(loan.principalAmount).toLocaleString('de-DE')} EUR drzavi ${loan.toStateName}, uz kamatu ${loan.interestPercent}% na ${loan.installmentCount} rata.`);
+  return imfLoans.map((loan) => `MMF odobrava kredit od ${Math.round(loan.principalAmount).toLocaleString('de-DE')} EUR državi ${loan.toStateName}, uz kamatu ${loan.interestPercent}% na ${loan.installmentCount} rata.`);
 }
 
 function buildResolutionDocument(row, { rules = [], measures = [], supersedes = [], imfLoans = [] }) {
   const sections = [
     { title: 'Odnos prema ranijim rezolucijama', articles: supersessionArticles(row, supersedes) },
-    { title: 'Obaveze clanica', articles: ruleArticles(rules, 'limit') },
-    { title: 'Ogranicenja', articles: ruleArticles(rules, 'restriction') },
-    { title: 'Sankcije clanici koja prekrsi obavezu', articles: ruleArticles(rules, 'sanction') },
-    { title: 'Mere', articles: measures.map(measureText).filter(Boolean) },
+    { title: 'Obaveze članica', articles: ruleArticles(rules, 'limit') },
+    { title: 'Ograničenja', articles: ruleArticles(rules, 'restriction') },
+    { title: 'Sankcije članici koja prekrši obavezu', articles: ruleArticles(rules, 'sanction') },
+    { title: 'Mjere', articles: measures.map(measureText).filter(Boolean) },
     { title: 'Mandat UN vojske', articles: mandateArticles(row) },
     { title: 'MMF krediti', articles: imfArticles(imfLoans) }
   ].filter((section) => section.articles.length);

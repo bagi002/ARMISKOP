@@ -15,46 +15,46 @@ function deliveryDetails(p) {
   return [
     `Proizvod: ${p.product}`,
     ...(p.category ? [`Vrsta: ${label(p.category)}`] : []),
-    `Kolicina: ${formatNumber(p.quantity)}`,
-    `Vrednost: ${formatMoney(p.value)}`,
-    ...(unitPrice ? [`Cena po komadu: ${unitPrice}`] : [])
+    `Količina: ${formatNumber(p.quantity)}`,
+    `Vrijednost: ${formatMoney(p.value)}`,
+    ...(unitPrice ? [`Cijena po komadu: ${unitPrice}`] : [])
   ];
 }
 
 const marketTemplates = {
   market_shortage: [
     (p) => ({
-      title: `Nestasica na trzistu: ${label(p.category)}`,
-      body: `Na isporuku ceka ${formatNumber(p.backlog)} komada, a zalihe i kapacitet jednog poteza su ${formatNumber(p.stock + p.capacity)}.`,
-      details: [`Na cekanju: ${formatNumber(p.backlog)}`, `Zalihe: ${formatNumber(p.stock)}`, `Kapacitet: ${formatNumber(p.capacity)}`]
+      title: `Nestašica na tržištu: ${label(p.category)}`,
+      body: `Na isporuku čeka ${formatNumber(p.backlog)} komada, a zalihe i kapacitet jednog poteza su ${formatNumber(p.stock + p.capacity)}.`,
+      details: [`Na čekanju: ${formatNumber(p.backlog)}`, `Zalihe: ${formatNumber(p.stock)}`, `Kapacitet: ${formatNumber(p.capacity)}`]
     }),
-    (p) => ({ title: `Proizvodjaci ne stizu: ${label(p.category)}`, body: `Narudzbe premasuju ono sto industrija moze da isporuci; kupci cekaju.` })
+    (p) => ({ title: `Proizvođači ne stižu: ${label(p.category)}`, body: `Narudžbe premašuju ono što industrija može da isporuči; kupci čekaju.` })
   ],
   price_surge: [
     (p) => ({
-      title: `Skok cena: ${label(p.category)} +${p.percent}%`,
-      body: `Prosecna cena porasla je sa ${formatMoney(p.previous)} na ${formatMoney(p.value)}.`,
-      details: [`Pre: ${formatMoney(p.previous)}`, `Sada: ${formatMoney(p.value)}`]
+      title: `Skok cijena: ${label(p.category)} +${p.percent}%`,
+      body: `Prosječna cijena porasla je sa ${formatMoney(p.previous)} na ${formatMoney(p.value)}.`,
+      details: [`Prije: ${formatMoney(p.previous)}`, `Sada: ${formatMoney(p.value)}`]
     }),
-    (p) => ({ title: `Poskupljenje naoruzanja: ${label(p.category)}`, body: `Kupci placaju ${p.percent}% vise nego pre tri meseca.` })
+    (p) => ({ title: `Poskupljenje naoružanja: ${label(p.category)}`, body: `Kupci plaćaju ${p.percent}% više nego prije tri mjeseca.` })
   ],
   market_leader: [
-    (p) => ({ title: `${p.company.name} najveci proizvodjac: ${label(p.category)}`, body: `Kompanija je pretekla proizvodjaca ${p.previous.name} po kapacitetu proizvodnje (${formatNumber(p.capacity)}).` }),
-    (p) => ({ title: `Novi lider trzista: ${p.company.name}`, body: `U kategoriji ${label(p.category)} vise niko ne proizvodi vise od nje.` })
+    (p) => ({ title: `${p.company.name} najveći proizvođač: ${label(p.category)}`, body: `Kompanija je pretekla proizvođača ${p.previous.name} po kapacitetu proizvodnje (${formatNumber(p.capacity)}).` }),
+    (p) => ({ title: `Novi lider tržišta: ${p.company.name}`, body: `U kategoriji ${label(p.category)} više niko ne proizvodi više od nje.` })
   ],
   company_expansion: [
     (p) => ({ title: `${p.company.name} ulazi u novu oblast`, body: `Kompanija je otvorila proizvodnju: ${p.categories.map(label).join(', ')}.` }),
-    (p) => ({ title: `Sirenje proizvodnje: ${p.company.name}`, body: `Nova proizvodna linija za ${p.categories.map(label).join(', ')}.` })
+    (p) => ({ title: `Širenje proizvodnje: ${p.company.name}`, body: `Nova proizvodna linija za ${p.categories.map(label).join(', ')}.` })
   ],
   biggest_delivery: [
     (p) => ({
-      title: `Najveca isporuka poteza: ${p.state.name}`,
-      body: `${p.company.name} je isporucila ${formatNumber(p.quantity)} komada (${p.product}${kindText(p)}) u vrednosti od ${formatMoney(p.value)}.`,
+      title: `Najveća isporuka poteza: ${p.state.name}`,
+      body: `${p.company.name} je isporučila ${formatNumber(p.quantity)} komada (${p.product}${kindText(p)}) u vrijednosti od ${formatMoney(p.value)}.`,
       details: deliveryDetails(p)
     }),
     (p) => ({
-      title: `${p.product} stize u ${p.state.name}`,
-      body: `Isporuka od ${formatNumber(p.quantity)} komada${p.category ? ` (${label(p.category).toLowerCase()})` : ''}, vrednost ${formatMoney(p.value)}, od kompanije ${p.company.name}.`,
+      title: `${p.product} stiže u ${p.state.name}`,
+      body: `Isporuka od ${formatNumber(p.quantity)} komada${p.category ? ` (${label(p.category).toLowerCase()})` : ''}, vrijednost ${formatMoney(p.value)}, od kompanije ${p.company.name}.`,
       details: deliveryDetails(p)
     })
   ]

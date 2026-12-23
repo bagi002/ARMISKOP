@@ -1,34 +1,40 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchLatestChronicle } from '../api/simulationChronicleApi';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { useTurnReplayControls } from '../context/TurnReplayContext';
 import { TURN_ADVANCED_EVENT, readChronicleMarker, writeChronicleMarker } from '../utils/chronicleUi';
+import { useTurnReportControls } from '../context/TurnReportContext';
+import { announceChronicleSettled } from '../utils/turnReport/turnReportFlow';
 import { announceChronicleOpened } from '../utils/turnTransitionUi';
 
 // Najnovije izdanje se otvara kada je novije od procitanog; prva poseta samo pamti trenutno izdanje.
 // Potez se objavljuje tek po zavrsenom obracunu, pa se novine otvaraju odmah (REQ-SW-665),
 // a kad potez ima promjene na mapi, čim se njihov prikaz završi (REQ-SW-1378). Već otvorene novine se ne sklanjaju.
+// Kad su zatvorene ili novog izdanja nema, javljaju izvještaju poteza da može da se otvori (REQ-SW-1383).
 function useChronicleAutoOpen(simulationId) {
   const multiplayer = useMultiplayer();
   const playerId = multiplayer.player?.id ?? null;
   const statusTurn = multiplayer.status?.turnNumber ?? null;
-  const isHolding = Boolean(useTurnReplayControls()?.isHolding);
+  const isReplayHolding = Boolean(useTurnReplayControls()?.isHolding);
+  const isHolding = Boolean(useTurnReportControls()?.isOpen) || isReplayHolding;
+  const run = useRef(0);
   const [edition, setEdition] = useState(null);
   const [isOpen, setOpen] = useState(false);
 
   const check = useCallback(async () => {
+    run.current += 1;
+    const id = run.current;
+    let latest = null;
     try {
-      const latest = await fetchLatestChronicle(simulationId);
-      if (!latest) return;
-      const marker = readChronicleMarker(simulationId, playerId);
-      if (marker === null) {
-        writeChronicleMarker(simulationId, playerId, latest.turnNumber);
-        return;
-      }
-      if (latest.turnNumber > marker) setEdition(latest);
+      latest = await fetchLatestChronicle(simulationId);
     } catch {
       // Hronika je dopunska; neuspelo citanje ne prekida igru.
     }
+    if (id !== run.current) return;
+    const marker = readChronicleMarker(simulationId, playerId);
+    if (latest && marker === null) writeChronicleMarker(simulationId, playerId, latest.turnNumber);
+    if (latest && marker !== null && latest.turnNumber > marker) setEdition(latest);
+    else announceChronicleSettled(simulationId);
   }, [playerId, simulationId]);
 
   useEffect(() => {
@@ -57,6 +63,7 @@ function useChronicleAutoOpen(simulationId) {
     if (edition) writeChronicleMarker(simulationId, playerId, edition.turnNumber);
     setEdition(null);
     setOpen(false);
+    announceChronicleSettled(simulationId);
   }, [edition, playerId, simulationId]);
 
   return { edition: isOpen ? edition : null, close };

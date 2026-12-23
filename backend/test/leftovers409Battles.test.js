@@ -59,7 +59,7 @@ test('bitka zatvorena povlacenjem trece drzave ima poseban razlog (REQ-SW-906)',
 
 test('hronika: bitka zatvorena povlacenjem ne pise o miru (REQ-SW-906)', () => {
   const payload = { battleName: 'Bitka', attacker: { name: 'A' }, defender: { name: 'B' }, settled: true, withdrawal: true, outcome: 'draw', territory: 0 };
-  chronicleTemplates.battle_end.forEach((template) => assert.match(template(payload).body, /povlacenjem trece drzave/));
+  chronicleTemplates.battle_end.forEach((template) => assert.match(template(payload).body, /povlačenjem treće države/));
   const peace = chronicleTemplates.battle_end[0]({ ...payload, withdrawal: false });
   assert.match(peace.body, /mirom/);
 });

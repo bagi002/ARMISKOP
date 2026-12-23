@@ -144,7 +144,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   adresi (`?tab=`, `?period=`, `?state=`, `?metric=`). Svaki grafikon ima jedinicu, stalnu legendu sa vrijednostima, izbor
   poteza strelicama (Home/End, Esc briše izbor) i prekidač „Tabela po potezima“ za preciznu usporedbu. Hronika čuva
   izabrano izdanje (`?turn=`) i filtere u adresi; traka čitača nudi „Novije / Starije izdanje“, a „Otvori hroniku“ u
-  Središtu i „Arhiva hronike“ poslije poteza otvaraju baš to izdanje. Samo izdanje ostaje novinska strana.
+  Središtu i „Arhiva hronike“ poslije poteza otvaraju baš to izdanje. Samo izdanje je novinski list koji se lista (REQ-SW-1379).
 - **Izdvajanja za vojsku** (REQ-SW-1294): u Statistici su to dva pokazatelja grupe **Vojska**, kao i ostali:
   „Izdvajanja za vojsku (% BDP-a)“ i „Izdvajanja za vojsku (12 mjeseci)“ (mil./mlrd. EUR). Svaki zatvoreni potez nosi
   zbir posljednjih 12 mjeseci (rashodi grupe „Vojska“ i bruto prihod istih poteza), pa je najnovija vrijednost uvijek
@@ -384,14 +384,14 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     legendi mape i diplomatiji); mir, kredit i savez sa AI drzavom cekaju AI odluku u sledecem potezu, AI sam objavljuje
     rat, a njegove odluke nikad ne cekaju igraca
   - **ladicom depesa** u HUD-u (REQ-SW-575): odluke na cekanju sa zlatnim brojacem, puna desna lista (portal van HUD-a),
-    dosije sa predlagacem/rokom/posljedicom (Enter potvrdi, Esc zatvori); posle novog poteza red se sam otvori;
-    igrac vidi i rjesava samo odluke svojih drzava; novine hronike iskacu tek posle prelaznog ekrana poteza
+    dosije sa predlagacem/rokom/posljedicom (Enter potvrdi, Esc zatvori); posle novog poteza red pokreće „Riješi zahtjeve“
+    u izvještaju poteza (REQ-SW-1383); igrac vidi i rjesava samo odluke svojih drzava
   - **diplomatijom za vlasnika drzave** (REQ-SW-576): u partiji sa igracima igrac salje ponude i ultimatume sa stranice
     svoje drzave (kartica Odnosi), prihvata i odbija ponude upucene svojim drzavama, povlaci svoje ponude i najavljuje
     raskid svojih saveza; AI drzava odgovara na ponudu u sledecem obracunu
   - **novim potezom bez ponovnog ucitavanja stranice** (REQ-SW-577, REQ-SW-619): u partiji sa igracima podaci se
-    osvjeze meko (nema punog reload-a); ruta, sjediste i inbox ostaju, a posle svakog poteza (i u GM-u) prikazuje se
-    prelazni ekran "POTEZ N · datum" sa kljucnim promjenama („Nastavi“, Enter ili Esc; Tab ga zadržava, REQ-SW-1190); spremnost igraca je u HUD-u,
+    osvjeze meko (nema punog reload-a); ruta, sjediste i inbox ostaju, a posle svakog poteza slijede Hronika i izvještaj poteza; u GM-u i kad
+    izvještaj nije učitan prikazuje se prelazni ekran "POTEZ N · datum" sa kljucnim promjenama („Nastavi“, Enter ili Esc; Tab ga zadržava, REQ-SW-1190); spremnost igraca je u HUD-u,
     a kad veza sa računarom koji je pokrenuo igru padne, iznad imena partije piše „Veza je prekinuta“ do oporavka (REQ-SW-1209)
   - putanjom (breadcrumbs) kao nadnaslovom svake stranice simulacije: simulacija > grupa > stranica > entitet (REQ-SW-252)
   - ekrani van partije (lista partija, nova igra) imaju samo traku "‹ Glavni meni"; tema se bira u Podesavanjima
@@ -2276,10 +2276,15 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
 - Posle svakog "Sledeceg poteza" iskace izdanje **Hronike sveta**: glavna vijest,
   do 8 sporednih vesti, do 16 kratkih vesti (ostale vesti poteza su u rubrikama i pretrazi arhive) i traka svetske statistike (stanovnistvo, nezaposlenost,
   aktivni ratovi, ukupna vojna moc, trezor UN) sa promenom od prethodnog izdanja.
-- Hronika Svijeta ima isto novinsko izdanje u arhivi i prozoru poslije poteza. Ispod zaglavlja su pokazatelji i
-  rubrike. Glavna vijest dobija najveći naslov i pregled činjenica, a kratke vijesti u koloni „Ukratko“ mogu se
-  otvoriti za cijeli tekst. Na užem papiru sadržaj se slaže u jednu kolonu.
-- Rubrike: Naslovna, Ratovi, Ekonomija, Industrija, Politika i UN, Rekordi (sa brojem vesti); u multiplayeru i "Moje drzave".
+- **Novine se listaju, ne skroluju (REQ-SW-1379).** Strana zauzima visinu ekrana, a na širokom ekranu su dvije strane jedna do
+  druge. Listaj dugmadima „Nazad“ i „Listaj dalje“, klikom na ugao strane, točkićem ili tastaturom (strelice, Page Up, Page Down,
+  Home, End). Kartice iznad papira vode na rubriku, a „Preko cijelog ekrana“ u arhivi otvara isti list u punoj veličini. Dug
+  članak i tekst rezolucije se nastavljaju na strani koja je navedena uz članak.
+- **Slike u novinama:** uz vijesti stoje arhivske crno-bijele fotografije (REQ-SW-1380), karte granica na dan izdanja i
+  grafikoni iz igre (REQ-SW-1381). Biblioteka od 166 fotografija je u `frontend/public/novine` i radi bez interneta. Sve su pod
+  licencom CC BY 2.0; autori i izvornici su na `/novine/izvori.html`, do koje vodi impresum na posljednjoj strani. Izdanja iz
+  poteza odigranih prije ove izmjene nemaju kartu i zadržavaju stari tekst.
+- Rubrike: Naslovna, Ratovi, Politika i UN, Ekonomija, Industrija i Rekordi (sa brojem vesti); u multiplayeru i "Moje drzave".
   Linkovi vode na drzavu, grad, rat, bitku, kompaniju ili UN; drzave drugih igraca su u multiplayeru samo tekst.
 - Ratni izvestaji (REQ-SW-243): za svaku bitku sa krugom u potezu izvestaj sa bojista (pomeraj fronta u km2,
   procenat zauzetog cilja ili prodor u zaledje, prevlast u vazduhu, kopnena snaga, gubici obe strane i najvise
@@ -2338,8 +2343,8 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
   objavljuje se samo kao ishod glasanja.
 - Vest o usvojenoj rezoluciji (REQ-SW-315) sadrzi **ceo tekst rezolucije** kao zvanicni dokument UN: zaglavlje sa
   brojem i naslovom, predlagac i opis, numerisani clanovi po odeljcima (ranije rezolucije, obaveze clanica,
-  ogranicenja, sankcije, mere, mandat UN vojske) i podnozje sa glasovima i datumom. U kratkim vestima tekst se
-  otvara klikom na "Tekst rezolucije"; pretraga arhive pretrazuje i tekst rezolucija.
+  ogranicenja, sankcije, mere, mandat UN vojske) i podnozje sa glasovima i datumom. Dokument je na stranama
+  „Nastavci i dokumenti“; pretraga arhive pretrazuje i tekst rezolucija.
 - Vesti o vladi (REQ-SW-316): kada drzava dobije novog premijera, hronika javlja da je imenovan **mandatar** i
   prikazuje ceo **sastav vlade** (premijer i svih 7 ministarstava sa imenom, nivoom i perkom, upraznjena mesta i
   oznaka "novo"). Imenovanja i odlasci ministara bez promene premijera izlaze kao jedna vest po drzavi, a odlazak
@@ -2355,6 +2360,7 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
   kategoriji, drzavi i godini.
 - Implementacija: `backend/src/chronicle/`, `backend/src/services/chronicle/`,
   `backend/src/repositories/simulationChronicle*Repository.js`, `frontend/src/components/chronicle/`,
+  `frontend/src/components/newspaper/` i `frontend/src/utils/newspaper/` (prelom, slike, karte, listanje),
   `frontend/src/pages/SimulationChroniclePage.jsx`; tabele `simulation_chronicle_events` i `simulation_chronicle_editions`.
 
 ## Multiplayer simulacija (REQ-036, REQ-SW-227..233)
@@ -2631,7 +2637,15 @@ Novi potez se objavljuje tek kada se zavrse AI faze i hronika; novine se tada
 otvaraju odmah, bez cekanja prelaznog ekrana (REQ-SW-665). Ako se nešto promijenilo na mapi, prije novina se preko ekrana
 otvara **prikaz poteza** (REQ-SW-1378): jedinice klize do novih mjesta, osvojena teritorija mijenja boju, a nova bitka se
 istakne. Zatvara se sam, odmah uz Enter ili Esc, a klik na mapu prikazuje kraj i ostavlja mapu otvorenu. „Ponovi potez“ na
-traci alata mape pušta isti prikaz još jednom. Uz smanjeno kretanje prikaz se ne otvara sam. Dok obracun traje,
+traci alata mape pušta isti prikaz još jednom. Uz smanjeno kretanje prikaz se ne otvara sam.
+
+Kada zatvoriš Hroniku, otvara se **izvještaj poteza** (REQ-SW-1382, REQ-SW-1383): stvarno i najavljeno stanje kase sa svakom
+stavkom (zbir je uvijek jednak stvarnoj promjeni), šta je propalo, šta traži odgovor, šta se desilo kod nas i jedna vijest iz
+svijeta. Ostaje otvoren dok ga ne zatvoriš. „Riješi zahtjeve“ otvara prvi zahtjev; depeše i pošta se za taj potez više ne
+otvaraju same. „Izvještaj poteza“ na Središtu ponovo otvara posljednji izvještaj. Sa više država biraš zbir ili jednu državu.
+GM partija zadržava kratki sažetak. API: `GET /api/simulations/:simulationId/multiplayer/turn-report`.
+
+Dok obracun traje,
 preko igre stoji ekran „Obrada poteza“ sa pješčanim satom, preletima i brojevima prelaza. Faze se označavaju
 kad ih potvrdi status partije. Uz smanjeno kretanje prikaz miruje (REQ-SW-666).
 Granicu mjesta uzeg od celije mijenjaj u `borderFixes` konfiguracije, ne u preset JSON-u.

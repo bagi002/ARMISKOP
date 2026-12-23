@@ -5066,13 +5066,8 @@
     "Hronika" sa arhivom: lista izdanja po potezima sa pretragom i filterima
     po kategoriji, drzavi i godini, i prikaz izabranog izdanja. U
     multiplayeru veze ka tudjim drzavama ostaju tekst bez linka.
-    Izdanje izgleda kao novinska strana na papiru: zaglavlje lista (broj
-    izdanja, mesec i godina, naziv "Hronika Svijeta"), traka statistika i
-    rubrike sa brojem vesti. Izdvojena naslovna vest čita se uz kratke vesti
-    u koloni "Ukratko" i pregled činjenica kada postoji. Kratka vijest može se
-    otvoriti tastaturom i mišem za cijeli tekst i izvore. Ostale vijesti slijede
-    ispod glavne, uz kratak pregled obuhvaćenih tema (REQ-SW-280). Na uskom
-    papiru sve ide u jednu kolonu (#759).
+    Izgled lista, rubrike kao kartice iznad papira i listanje strana su u
+    REQ-SW-1379.
 
 - id: REQ-SW-243
   name: Hronika - ratni izvestaji sa fronta
@@ -6722,10 +6717,9 @@
     uvod "Generalna skupstina, na predlog drzave X, usvaja sledecu
     rezoluciju:" sa opisom kao citatom, clanovi numerisani redom kroz sve
     odeljke ("Clan 1.") i podnozje sa glasovima i datumom; rezolucija bez
-    odredbi prikazuje se kao izjava clanica. U naslovnoj vesti i u
-    clanku dokument je ceo otvoren, a clanak sa dokumentom zauzima celu
-    sirinu stupaca; u kratkim vestima tekst je sklopljen ("Tekst
-    rezolucije (N cl.)"). Pretraga arhive hronike pretrazuje i tekst
+    odredbi prikazuje se kao izjava clanica. Dokument je uvijek ceo
+    otvoren na stranama "Nastavci i dokumenti" (REQ-SW-1379), a clanak
+    pokazuje broj strane na kojoj je. Pretraga arhive hronike pretrazuje i tekst
     rezolucije. Izdanja i dogadjaji sacuvani pre ove izmene ostaju bez
     teksta rezolucije.
 
@@ -6749,8 +6743,7 @@
     Arhiva postojećih vijesti zadržava stari format. Tekst je rodno neutralan.
     Prvi snimak posle uvodjenja ove funkcije samo belezi stanje (postojece
     vlade ne izlaze kao nova imenovanja). U novinama se sastav vlade
-    prikazuje kao okvir "Sastav vlade" unutar vesti, a u kratkim vestima je
-    sklopljen.
+    prikazuje kao okvir "Sastav vlade" unutar vesti.
 
 - id: REQ-SW-317
   name: Tip jedinice i broj ljudi
@@ -10864,7 +10857,9 @@
     u GM-u i kada se promijeni potez iz statusa partije sa igracima; posle
     novog poteza red se sam otvori jednom po potezu (zapamceno u
     sessionStorage) i vodi odluku po odluku, pa radi i posle osvjezavanja
-    stranice u multiplayeru. Posle odgovora na depesu/odluku
+    stranice u multiplayeru. Za potez koji pokriva izvještaj poteza red se ne
+    otvara sam: igrač ga pokreće iz izvještaja sa „Riješi zahtjeve“
+    (REQ-SW-1383). Posle odgovora na depesu/odluku
     (OPEN_ITEMS_CHANGED_EVENT) Stab i Pregled ponovo citaju
     command-summary da broj "Odluke na cekanju" ne ostane lazan; lista
     otvorenih stavki prikazuje samo stavke sa brojem > 0. U partiji sa
@@ -10920,15 +10915,15 @@
     odmah iz odgovora na poslednje "Spreman") pokaze novi broj poteza, ljuska
     partije (useSeatTurnRefresh) ponovo ucita vlasnistvo i simulaciju, ponovo
     montira sadrzaj ekrana, potvrdi potez i objavi TURN_ADVANCED_EVENT, pa se
-    hronika i red odluka (ladica depesa) otvaraju kao u GM-u. Ruta, izabrano
+    hronika i izvještaj poteza (REQ-SW-1383) otvaraju bez osvježavanja. Ruta, izabrano
     sjediste i otvoren inbox predloga (stanje u MultiplayerProvideru) ostaju.
     Ako ucitavanje ne uspije, potez ostaje nepotvrdjen i banner "Novi potez"
     nudi "Osvježi odmah" (TURN_REFRESH_EVENT, ponovni pokusaj). Isti put koristi
     i GM potez. Ucitavanje Sredista / drzave / ekonomije retry-uje prolazni
     404 (withFetchRetry) umjesto da odmah pokaze "ne postoji"; vlasnistvo
     pri gresci zadrzava posljednje uspjesno stanje (ne pada u GM). Sync
-    gradova na GET ekonomije/mape ide kroz writeMutex. Posle svakog poteza
-    prikazuje se prelazni ekran preko cijele igre: "POTEZ N · mjesec godina"
+    gradova na GET ekonomije/mape ide kroz writeMutex. Prelazni ekran je od REQ-SW-1383 kratki
+    sažetak za GM partiju i za potez čiji izvještaj nije učitan. Preko cijele igre prikazuje: "POTEZ N · mjesec godina"
     (Oswald) i do 5 kljucnih promjena mojih drzava, u GM-u svih (budzet,
     teritorija, vojna snaga, vojnici, nestale drzave; bez promjena "bez
     većih promjena"; tekstovi pravopisnom latinicom, Issue #587); traje 2,6 s, a preskace se klikom, Enter, Esc ili
@@ -10949,7 +10944,8 @@
     aktivira dugme poteza koje je dobilo fokus nazad. Poslije zatvaranja fokus ide elementu koji ga je imao prije
     ekrana, a ako ga je zamjena sadržaja uklonila ili je isključen, sadržaju partije. Isto odredište ima prozor (npr.
     hronika) čiji je otvarač nestao. Dosije ili hronika koji se otvore u međuvremenu zadržavaju svoj fokus; dok je
-    hronika otvorena prelazni ekran se ne prikazuje (REQ-SW-665).
+    hronika otvorena prelazni ekran se ne prikazuje (REQ-SW-665). Prelazni ekran ostaje za GM partiju i za potez bez
+    učitanog izvještaja (REQ-SW-1383).
 
 - id: REQ-SW-1213
   name: Kontrola poteza čeka da se novi potez učita
@@ -11377,8 +11373,8 @@
     nadzoru i trezoru) su StatTile, glavni tabovi GameTabs sa brojem stavki i
     crvenim "!" za clanice koje krse rezolucije; GameTabs dobija opis taba
     (hint) kao tooltip. Hronika: arhiva i filteri su panel igre, izdanja se
-    biraju i strelicama gore/dolje, Home i End, a izdanje zadrzava novinski
-    izgled u tamnom okviru. Statistika: SectionHeader, GameTabs, EmptyState,
+    biraju i strelicama gore/dolje, Home i End, a izdanje je novinski list
+    koji se lista (REQ-SW-1379). Statistika: SectionHeader, GameTabs, EmptyState,
     osi i kontrole na tokenima i kategorijska paleta grafikona od 8 boja u
     fiksnom redu, provjerena na tamnoj podlozi (svjetlina, hroma, razlikovanje
     za daltoniste, kontrast >= 3:1); drzave i dalje nose svoju boju.
@@ -11391,12 +11387,12 @@
   refines: REQ-002
   description: >
     Modalni prikazi koriste GameModal (Esc, klik van i ESC dugme zatvaraju, fokus ostaje
-    unutra, bez zatvaranja dok radnja traje): forma naoruzanja na trzistu,
+    unutra, bez zatvaranja dok radnja traje; zadržan Esc zatvara samo jedan
+    prozor, REQ-SW-1383): forma naoruzanja na trzistu,
     transfer budzeta, uredjivanje drzave (osnovna polja izdvojena u
     StateEditorBasicFields) i izdanje hronike posle poteza (novine ostaju
-    unutra; modal hronike je iznad prelaznog ekrana poteza, a
-    useChronicleAutoOpen otvara izdanje odmah po zavrsenom obracunu i gasi
-    prelazni ekran, REQ-SW-665). GameModal size=side je nemodalni panel:
+    unutra; useChronicleAutoOpen otvara izdanje odmah po zavrsenom obracunu,
+    REQ-SW-665, a kada se zatvori slijedi izvještaj poteza, REQ-SW-1383). GameModal size=side je nemodalni panel:
     fokus ulazi pri otvaranju, stranica ostaje dostupna, Esc zatvara panel
     i kada je fokus na stranici, a zatvaranje zadrzava fokus koji je korisnik
     vec premjestio na stranicu. Kada je otvoren pravi modal, on ima prednost.
@@ -13114,7 +13110,8 @@
   refines: REQ-043
   description: >
     Na Središtu (SimulationHomePage) dolazni predlozi sporazuma i ujedinjenja
-    za države igrača iskaču kao red pošte, jednom po potezu. command-summary
+    za države igrača iskaču kao red pošte, jednom po potezu; za potez koji
+    pokriva izvještaj poteza otvaraju se iz njega (REQ-SW-1383). command-summary
     vraća incomingMail[]. Stavka "Diplomatske ponude" otvara taj red, a
     pojedinačan red otvara isti dosije ponude u Odnosima (REQ-SW-1291).
     Odgovor se ne šalje iz reda pošte. Povratak iz dosijea vraća poštu i
@@ -13169,7 +13166,8 @@
     bez cekanja prelaznog ekrana (REQ-SW-577); otvorena hronika gasi prelazni
     ekran. Kada nema novog izdanja, prelazni ekran radi kao ranije. Kada potez
     ima promjene na mapi, hronika i prelazni ekran cekaju kraj njihovog prikaza
-    (REQ-SW-1378).
+    (REQ-SW-1378). Kada se hronika zatvori ili novog izdanja nema, otvara se
+    izvještaj poteza (REQ-SW-1383).
 
 - id: REQ-SW-666
   name: Ekran obrade poteza
@@ -18011,7 +18009,7 @@
     Issue #489 (dio plana #466). Stranica Hronika (SimulationChroniclePage) uokvirena je u Atlas
     sa izdvojenim hook-om useChronicleArchive (odvojena greška i ponovni pokušaj za arhivu i za
     izdanje) i trakom čitača (ChronicleReaderBar) za prelaz na novije/starije izdanje iz arhive,
-    uz zadržan novinski karakter samog izdanja i postojeće iskakanje nakon poteza (ChroniclePopup).
+    uz novinski list koji se lista (REQ-SW-1379) i postojeće iskakanje nakon poteza (ChroniclePopup).
     Izabrano izdanje (?turn=) i filteri arhive (?q=, ?category=, ?state=, ?year=) čuvaju se u
     adresi (chronicleArchiveUi.js), pa Središte (DispatchFeed) i ChroniclePopup otvaraju tačno
     izdanje. Oznake rubrika u novinama koriste lokalni --ui-font-body umjesto Arial-a. Testovi:
@@ -19007,11 +19005,11 @@
   refines: REQ-002
   description: >
     Issue #645. Arhiva prikazuje aktivne filtere, broj rezultata i izdanje u redoslijedu od novijeg ka
-    starijem. Čitač zadržava novinske rubrike i ima zasebno pomjeranje sadržaja, sa dostupnom trakom
-    za prelaz na susjedna izdanja. Tastatura bira izdanje i prelazi između arhive i čitača.
+    starijem. Čitač lista izdanje stranu po stranu (REQ-SW-1379) i ima traku za prelaz na susjedna
+    izdanja i prikaz preko cijelog ekrana. Tastatura bira izdanje i prelazi između arhive i čitača.
     Filteri i izričito izdanje ostaju u adresi po REQ-SW-1081 i REQ-SW-1196. Pamti se primjenjiva
     automatska selekcija pri povratku pregledačem. Središte i prozor po završetku poteza otvaraju tačno izdanje.
-    Arhiva i prozor poslije poteza dijele novinski slog, papir i raspored koji zavisi od širine čitača (#759).
+    Arhiva i prozor poslije poteza dijele isti čitač, slog i papir, a prelom zavisi od veličine čitača (#759).
     Masthead, naslovi i tekst vijesti koriste Newsreader, dok oznake i komande zadržavaju Source Sans 3 (#771).
 
 - id: REQ-SW-1309
@@ -19955,13 +19953,13 @@
   status: In Review
   refines: REQ-040
   description: >
-    Issue #881. Dopuna REQ-SW-335, REQ-SW-577 i REQ-SW-665. Poslije obračuna poteza, a prije novina i sažetka, preko cijele
+    Issue #881. Dopuna REQ-SW-335, REQ-SW-577 i REQ-SW-665. Poslije obračuna poteza, a prije novina i izvještaja, preko cijele
     igre se otvara mapa sa promjenama iz tog poteza. Jedinice klize od stare do nove pozicije, sve zajedno za 900 ms;
     osvojena teritorija se za 500 ms prelije u boju novog vlasnika i jednom zasvijetli; nova bitka se jednom istakne
     krugom, a bitka u toku ima miran puls (period 2 s). Kamera prilazi dijelu mape na kojem se nešto desilo. Ispod mape
     piše koja je država dobila koliko km² i od koga, koje su bitke počele i koliko jedinica se pomjerilo; moja država je
     prva. Potez bez promjena na mapi, greška ili više od 4 s čekanja mape vode pravo na novine.
-    Prikaz se sam zatvara za najviše 4,5 s, a tada se otvaraju novine ili sažetak. Enter, Esc i „Nastavi“ ga odmah
+    Prikaz se sam zatvara za najviše 4,5 s, a tada se otvaraju novine, pa izvještaj poteza (REQ-SW-1383). Enter, Esc i „Nastavi“ ga odmah
     zatvaraju. Klik ili pomjeranje mape odmah prikazuje konačno stanje i ostavlja mapu otvorenu dok igrač ne nastavi; Tab
     je takođe zadržava. „Ponovi potez“ u prikazu i na traci alata mape pušta iste promjene još jednom; na traci je
     dostupan do osvježavanja stranice.
@@ -19970,3 +19968,88 @@
     Podloga sa teritorijom se gradi jednom za staro i jednom za novo stanje, a kadar ih samo pretapa; bez prelaza mapa i
     dalje crta samo na promjenu. Uz prefers-reduced-motion i tokom tutorijala prikaz se ne otvara sam, a „Ponovi potez“ uz
     smanjeno kretanje odmah pokazuje konačno stanje. Izgled, boje i simboli mape su isti kao na glavnoj mapi.
+
+- id: REQ-SW-1379
+  name: Hronika kao novinski list koji se lista
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #880. Zamjenjuje raspored iz REQ-SW-242, REQ-SW-591 i REQ-SW-1308. Izdanje se čita kao prave novine: strana
+    zauzima visinu ekrana, a na širokom ekranu su dvije strane jedna do druge. Naslovna je sama desno, zatim idu parovi.
+    Ništa se ne skroluje. Strane se listaju dugmadima „Nazad“ i „Listaj dalje“, klikom na ugao strane, točkićem i
+    tastaturom: strelice lijevo i desno, Page Up, Page Down, Home i End. Između dugmadi piše koja je strana od koliko.
+    List se okreće 720 ms; novi zahtjev odmah završava okret koji traje, a uz prefers-reduced-motion strana se mijenja bez
+    animacije. Kartice iznad papira vode na stranu rubrike i pokazuju broj vijesti, a „Moje države“ redom na strane sa
+    mojim vijestima.
+    Naslovna nosi zaglavlje lista, glavnu vijest, pokazatelje svijeta, sadržaj sa brojevima strana i sporedne vijesti.
+    Slijede Ratovi, Politika i UN, Ekonomija, Industrija i Rekordi, pa „Nastavci i dokumenti“ i „Svijet u brojkama“ sa
+    impresumom. Rubrika bez vijesti se ne štampa. Svaka vijest izdanja je u listu tačno jednom. Dug tekst se siječe na
+    kraju rečenice i nastavlja na drugoj strani, sa brojem strane na oba mjesta; tekst rezolucije UN-a je uvijek cijeli.
+    Prelom se računa iz stvarno izmjerenih visina za veličinu čitača i učitani slog, pa nijedan red ne prelazi dno
+    strane; blok veći od cijele strane ima svoje pomjeranje. Praznine popunjavaju slike (REQ-SW-1380, REQ-SW-1381). Najmanji tekst je 13 px.
+    U arhivi je isti čitač uz registar izdanja, a „Preko cijelog ekrana“ ga otvara u prozoru koji zatvara Esc. Novi
+    tekstovi vijesti su na ijekavici sa č, ć, š, ž i đ; ranije sačuvana izdanja zadržavaju svoj tekst.
+
+- id: REQ-SW-1380
+  name: Arhivske fotografije u Hronici
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #880. Uz vijesti stoje crno-bijele fotografije po temi: Ujedinjene nacije, vlade i sporazumi, vojska i oružje,
+    front, fabrike, energija, gradovi, sela, luke, nauka, novac i drugo. Vijest o gradu dobija fotografiju tog grada kada
+    postoji. Biblioteka ima 166 fotografija u frontend/public/novine i dio je igre, pa radi bez interneta. Sve su pod
+    licencom CC BY 2.0 (Google Open Images, izvornici na Flickru). Svaka u potpisu ima opis, oznaku „Arhivska
+    fotografija“ i autora, a impresum vodi na spisak izvora /novine/izvori.html sa autorom, izvornikom i licencom.
+    Fotografije su ukras: ne predstavljaju se kao snimak događaja iz igre. U jednom izdanju se nijedna ne ponavlja, a
+    isto izdanje uvijek ima iste. Slika koja se ne učita ne pomjera prelom.
+
+- id: REQ-SW-1381
+  name: Karte i grafikoni iz igre u Hronici
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #880. Vijest o ratu, bici, miru, okupaciji, promjeni teritorije, savezu ili konfederaciji može imati kartu
+    država o kojima govori, najviše četiri ratne i dvije ostale po izdanju: granice na dan izdanja, istaknute države iz vijesti, zemljište koje je od prethodnog izdanja promijenilo vlasnika i gradove
+    pomenute u ratnim, političkim i UN vijestima. „Svijet u brojkama“ ima kartu svijeta. Vlasništvo ćelija se čuva
+    sažeto u snimku izdanja, pa stari broj pokazuje granice iz svog poteza; izdanja sačuvana prije ove izmjene nemaju
+    kartu. Karta ne prikazuje jedinice i ne zavisi od magle rata igrača.
+    Vijest o kretanju jedne države (vojska, prihod, budžet, nezaposlenost, znanje, stanovništvo, teritorija) ima liniju
+    kroz do 12 izdanja, a vijest o poretku stupce do šest država. Linija traži bar tri izdanja, a stupci bar tri države.
+    Države bez teritorije koje se javno ne objavljuju (REQ-SW-1160) nisu na grafikonima. Vrijednosti su iz snimaka
+    izdanja, pa se slažu sa vijestima. Greška u izračunu slika ne sprečava čitanje izdanja.
+
+- id: REQ-SW-1382
+  name: Podaci izvještaja poteza
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #880. Neposredno prije obračuna poteza za svaku državu igrača se čuva stanje kase, najavljeno stanje, knjiga
+    prihoda i rashoda od početka poteza, zahtjevi kojima ističe rok i osnovni pokazatelji. Kada je cio obračun gotov,
+    izvještaj se dopunjuje stvarnim stanjem. Za svaku državu sadrži kasu prije i poslije, najavljeno stanje, stavke sa
+    najavljenim i stvarnim iznosom, trošak koji je igrač sam napravio tokom poteza i ono što je propalo.
+    Zbir stavki je uvijek jednak stvarnoj promjeni kase u cijelim EUR. Razlika koju knjiga ne objašnjava je u stavci
+    „Ostalo“, a razlika od zaokruživanja (najviše 1 EUR) ulazi u prvu stavku. Kao propalo se vode odluke, ponude, pregovori, ujedinjenja
+    i tenderi čiji je rok istekao u obračunu. Uz izvještaj idu vijesti izdanja o državama igrača i jedna svjetska vijest;
+    rat, bitka i grad moje države se ne vode kao svjetska vijest.
+    Čuva se samo posljednji izvještaj partije (simulation_turn_reports). GET /simulations/:id/multiplayer/turn-report
+    vraća izvještaj samo za države izabranog igrača; za GM sjedište i prije prvog poteza vraća null. Greška u izvještaju
+    ne prekida potez.
+
+- id: REQ-SW-1383
+  name: Izvještaj poteza na jednom ekranu
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #880. Poslije poteza se redom otvaraju prikaz na mapi (REQ-SW-1378), Hronika i, kada je igrač zatvori, izvještaj
+    poteza. Nikad nisu otvorena dva prozora odjednom. Ako novog izdanja nema ili se ne javi za 8 s, izvještaj ne čeka.
+    Izvještaj ostaje otvoren dok ga igrač ne zatvori. Redoslijed je: kasa i šta ju je promijenilo, šta je propalo, šta
+    traži odgovor, šta se desilo kod nas i jedna vijest iz svijeta. Najavljeno i stvarno stanje kase su jedno pored
+    drugog, sa razlikom od najave riječima. „Traži odgovor“ ima isti spisak i redoslijed kao „Za ovaj potez“ na Središtu.
+    Igrač sa više država bira zbir ili jednu državu. Na dnu su „Riješi zahtjeve“ (samo kada nešto čeka), „Otvori hroniku“
+    i „Na Središte“; prva dostupna radnja ima fokus, a Esc zatvara izvještaj.
+    Dosije odluke i pošta se za potez iz izvještaja ne otvaraju sami, nego ih pokreće „Riješi zahtjeve“. Prije prvog
+    poteza, u potezu bez promjene, bez izdanja i pri grešci piše šta se desilo i šta se može. Posljednji izvještaj se
+    ponovo otvara dugmetom „Izvještaj poteza“ na Središtu. Izvještaj koji igrač nije zatvorio otvara se i poslije
+    osvježavanja stranice; zatvoren ne. Tokom tutorijala se ne otvara sam.
+    Radi isto u Samostalnoj i Mrežnoj igri. GM partija i potez čiji izvještaj nije učitan zadržavaju kratki sažetak
+    (REQ-SW-1190). Zadržan taster Esc zatvara samo jedan prozor, pa se izvještaj ne zatvori zajedno sa Hronikom.

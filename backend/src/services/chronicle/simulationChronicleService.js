@@ -21,7 +21,8 @@ import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { buildChronicleSnapshot } from './chronicleSnapshotService.js';
 import { deriveChronicleHistory } from './chronicleSnapshotExtras.js';
 import { collectChronicleChangeEvents } from './chronicleChangeEvents.js';
-import { filterChronicleEditions, presentChronicleEdition } from './chronicleEditionFilters.js';
+import { editionStories, filterChronicleEditions, presentChronicleEdition } from './chronicleEditionFilters.js';
+import { buildEditionVisuals } from './chronicleVisualsService.js';
 
 async function loadTurnOrThrow(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
@@ -67,9 +68,14 @@ async function ensureCurrentEdition(simulationId, turnNumber) {
     ?? runExclusive(() => generateChronicleEdition(simulationId));
 }
 
+async function presentWithVisuals(simulationId, edition) {
+  if (!edition) return null;
+  return { ...presentChronicleEdition(edition), visuals: await buildEditionVisuals(simulationId, edition, editionStories(edition)) };
+}
+
 async function getLatestChronicleEdition(simulationIdValue) {
   const { simulationId, turn } = await loadTurnOrThrow(simulationIdValue);
-  return presentChronicleEdition(await ensureCurrentEdition(simulationId, turn.turnNumber));
+  return presentWithVisuals(simulationId, await ensureCurrentEdition(simulationId, turn.turnNumber));
 }
 
 async function getChronicleEdition(simulationIdValue, turnValue) {
@@ -82,7 +88,7 @@ async function getChronicleEdition(simulationIdValue, turnValue) {
     ? await ensureCurrentEdition(simulationId, turnNumber)
     : await findChronicleEdition(simulationId, turnNumber);
   if (!edition) throw notFoundError('Izdanje hronike nije pronadjeno.', 'chronicle_edition_not_found');
-  return presentChronicleEdition(edition);
+  return presentWithVisuals(simulationId, edition);
 }
 
 async function listChronicleEditionRecords(simulationIdValue, query = {}) {

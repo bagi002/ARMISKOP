@@ -216,6 +216,10 @@ public
 !backend/public/
 !backend/public/feedback-board/
 !backend/public/feedback-board/**
+# Fotografije Hronike koje Vite servira (REQ-SW-1380).
+!frontend/public/
+!frontend/public/novine/
+!frontend/public/novine/**
 
 # Storybook build outputs
 .out

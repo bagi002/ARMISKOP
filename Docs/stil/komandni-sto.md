@@ -146,7 +146,8 @@ Piši kratko i konkretno, na ijekavici sa č, ć, š, ž i đ. Naslov kaže nala
 
 - sumorne, jednolične zelene podloge
 - ravan izgled bez nijansi, kontrasta i dubine
-- reljef Balkana i svaku ilustraciju, scenu ili crtanu marku
+- reljef Balkana i svaku ilustraciju, scenu ili crtanu marku (izuzetak su novine: vlasnik je u #880 tražio fotografije, karte i
+  grafikone u Hronici)
 - duge, jednolične stranice koje traže skrol
 - preuređenje postojećih mapa
 
@@ -254,11 +255,22 @@ vrijednosti. Tabela razlikuje nulu, nedostupan podatak i praznu seriju.
 ### Hronika
 
 Arhiva na lijevoj ploči nosi pretragu, filtere, broj rezultata i otvoreno izdanje.
-Desno su komande prelaza između izdanja i novinski papir koji se pomjera nezavisno od arhive.
-Novinski list ima lijevo poravnato zaglavlje i zaseban datum izdanja. Zaglavlje, naslovi i članci koriste lokalni Newsreader. Traka pokazatelja
-i rubrike koriste Source Sans 3. Naslovna vijest ima najveći slog i prostor za bitne činjenice. Ostale vijesti
-su ispod nje, a kratke vijesti se otvaraju u bočnoj koloni. Na užem papiru kolone se slažu jedna ispod druge.
-Topli ton i blago potamnjeli rubovi daju papiru izgled starog izdanja. Mastilo zadržava kontrast u obje palete. Tastatura prelazi direktno u čitač i nazad u arhivu.
+Desno su komande prelaza između izdanja i novine. „Preko cijelog ekrana“ otvara isti čitač u punoj veličini.
+
+**Novine se listaju, ne skroluju (REQ-SW-1379).** Strana zauzima visinu ekrana. Na širokom ekranu su dvije strane jedna do druge, sa
+hrptom između njih i vidljivim rubovima ostalih listova; naslovna je sama desno. List se okreće oko hrpta 720 ms, a uz smanjeno
+kretanje strana se samo zamijeni. Komande su iznad papira: kartice rubrika lijevo, „Nazad“, broj strane i „Listaj dalje“ desno.
+
+- **Slog:** zaglavlje, naslovi i članci koriste lokalni Newsreader, a rubrike, potpisi i brojke Source Sans 3. Glavna vijest ima najveći
+  naslov. Kolone su od 2 do 4, prema širini strane, sa tankom linijom između njih.
+- **Papir i mastilo:** topli papir i crno mastilo, uz jednu crvenu za glavnu rubriku i promjenu na karti. Papir i mastilo su isti u obje palete.
+- **Slike (REQ-SW-1380, REQ-SW-1381):** karta za rat i granice, grafikon za brojke, inače arhivska fotografija. Fotografije su crno-bijele,
+  a potpis uvijek kaže šta je na slici i da je arhivska. Karta i grafikon su u mastilu; crvena označava samo ono o čemu je vijest.
+- **Praznina:** strana se popunjava jačim vijestima i slikama, nikad razmakom. Članak koji ne staje nastavlja se na navedenoj strani.
+- **Nova slika u biblioteci:** samo CC BY 2.0 ili slobodnija licenca, crno-bijeli WebP širine do 760 px, red u `photosState.js` ili
+  `photosLand.js` i red u `frontend/public/novine/izvori.html`. Test provjerava da su sve tri strane usklađene.
+
+Tastatura prelazi direktno u čitač i nazad u arhivu, a u čitaču strelice, Page Up, Page Down, Home i End listaju.
 
 ### Ulaz u igru
 
@@ -274,9 +286,16 @@ Pješčani sat stoji bez okolnog okvira na otvorenoj podlozi Komandnog stola. Pr
 sata i teksta. Brojevi prikazuju prelaz između poteza, a radne faze prate potvrđeno stanje servera.
 Pijesak, okret i preleti miruju uz smanjeno kretanje.
 
-**Prikaz poteza (REQ-SW-1378)** ide poslije sata, a prije novina: mapa preko cijelog ekrana, naslov sa brojevima poteza i na
+Poslije sata se redom otvaraju prikaz poteza, Hronika i izvještaj. Nikad nisu otvorena dva prozora odjednom.
+
+**Prikaz poteza (REQ-SW-1378)** ide prije novina: mapa preko cijelog ekrana, naslov sa brojevima poteza i na
 dnu ploča sa spiskom promjena. Pokret na mapi uvijek prati i tekst. „Nastavi“ je jedina glavna radnja, a igra nikad ne čeka
 kraj animacije.
+
+**Izvještaj poteza (REQ-SW-1383)** slijedi kada igrač zatvori Hroniku i ostaje dok ga ne zatvori. Lijevo je kasa: stvarno i najavljeno stanje
+jedno pored drugog, pa tabela sa oba iznosa po stavci i zbirom na dnu. U sredini je šta je propalo i šta traži odgovor, a desno
+pokazatelji države, vijesti kod nas i jedna iz svijeta. Na dnu su „Riješi zahtjeve“, „Otvori hroniku“ i „Na Središte“; glavna je ona
+koja vodi na posao koji čeka. Visina prozora prati sadržaj, a duga ploča se pomjera unutar sebe.
 
 U čekaonici lijevo stoji stanje prisustva, desno adresa i način dolaska
 drugog igrača. Spremnost za potez pokazuje se u samoj partiji.

@@ -11,9 +11,9 @@ function requestOpenDispatch() {
   globalThis.dispatchEvent?.(new CustomEvent(OPEN_DISPATCH_EVENT));
 }
 
-// Srediste vodi pravo na dosije jedne odluke (REQ-SW-954).
-function requestOpenDecision(decisionId) {
-  globalThis.dispatchEvent?.(new CustomEvent(OPEN_DISPATCH_EVENT, { detail: { decisionId } }));
+// Srediste vodi pravo na dosije jedne odluke (REQ-SW-954); isQueue poslije nje nudi ostale, jednu po jednu (REQ-SW-1383).
+function requestOpenDecision(decisionId, { isQueue = false } = {}) {
+  globalThis.dispatchEvent?.(new CustomEvent(OPEN_DISPATCH_EVENT, { detail: { decisionId, isQueue } }));
 }
 
 function announceOpenItemsChanged(simulationId) {

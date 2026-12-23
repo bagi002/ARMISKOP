@@ -13,11 +13,14 @@ import {
 // Odluke na cekanju za ladicu depesa (REQ-SW-534, REQ-SW-575). Ucitava se pri montiranju, posle poteza
 // (TURN_ADVANCED_EVENT u GM-u) i kada se promijeni turnKey (potez iz statusa u partiji sa igracima).
 // Posle novog poteza red se sam otvori i vodi odluku po odluku; rucno otvorena odluka se samo zatvara.
-function usePendingDecisionQueue(simulationId, { enabled = true, turnKey = null } = {}) {
+// isHeld: izvještaj poteza je otvoren ili tek stiže, pa red čeka. Za potez koji izvještaj pokriva (coveredTurn) red se ne
+// otvara sam: igrač ga pokreće sa „Riješi zahtjeve“ (REQ-SW-1383).
+function usePendingDecisionQueue(simulationId, { enabled = true, turnKey = null, isHeld = false, coveredTurn = null } = {}) {
   const [decisions, setDecisions] = useState([]);
   const [error, setError] = useState('');
   const [openId, setOpenId] = useState(null);
   const [queueMode, setQueueMode] = useState(false);
+  const [loadedTurn, setLoadedTurn] = useState(null);
 
   const load = useCallback(async () => {
     if (!simulationId || !enabled) return;
@@ -25,12 +28,8 @@ function usePendingDecisionQueue(simulationId, { enabled = true, turnKey = null 
       const record = await fetchOpenPendingDecisions(simulationId);
       const sorted = sortDispatches(record.pending);
       setDecisions(sorted);
+      setLoadedTurn(record.turnNumber);
       setError('');
-      if (shouldAutoOpen({ turnNumber: record.turnNumber, lastOpenedTurn: readLastOpenedTurn(simulationId), count: sorted.length })) {
-        writeLastOpenedTurn(simulationId, record.turnNumber);
-        setOpenId(sorted[0].id);
-        setQueueMode(true);
-      }
     } catch (loadError) {
       setError(loadError.message);
       setDecisions([]);
@@ -42,6 +41,14 @@ function usePendingDecisionQueue(simulationId, { enabled = true, turnKey = null 
   }, [load, turnKey]);
 
   useEffect(() => {
+    if (isHeld || !shouldAutoOpen({ turnNumber: loadedTurn, lastOpenedTurn: readLastOpenedTurn(simulationId), count: decisions.length })) return;
+    writeLastOpenedTurn(simulationId, loadedTurn);
+    if (coveredTurn !== null && Number(coveredTurn) === Number(loadedTurn)) return;
+    setOpenId(decisions[0].id);
+    setQueueMode(true);
+  }, [coveredTurn, decisions, isHeld, loadedTurn, simulationId]);
+
+  useEffect(() => {
     if (!simulationId) return undefined;
     const onAdvanced = (event) => {
       if (Number(event.detail?.simulationId) === Number(simulationId)) load();
@@ -51,9 +58,9 @@ function usePendingDecisionQueue(simulationId, { enabled = true, turnKey = null 
     return () => events.forEach((event) => globalThis.removeEventListener(event, onAdvanced));
   }, [load, simulationId]);
 
-  const open = useCallback((decisionId) => {
+  const open = useCallback((decisionId, { isQueue = false } = {}) => {
     setOpenId(decisionId);
-    setQueueMode(false);
+    setQueueMode(isQueue);
   }, []);
 
   const close = useCallback(() => {

@@ -8,7 +8,7 @@ function voteDetails(p) {
 
 function resolutionDetails(p) {
   return [
-    ...(p.proposer?.name ? [`Predlagac: ${p.proposer.name}`] : []),
+    ...(p.proposer?.name ? [`Predlagač: ${p.proposer.name}`] : []),
     ...(p.target ? [`Odnosi se na: ${p.target.name}`] : []),
     ...(p.war ? [`Rat: ${p.war.name}, mandat za stranu ${p.war.sideName}`] : []),
     ...(p.repealsNumber ? [`Ukida rezoluciju ${p.repealsNumber}`] : []),
@@ -19,7 +19,7 @@ function resolutionDetails(p) {
 function subjectOf(p) {
   if (p.kind === 'mandate' && p.war) return `mandat UN vojske u ratu "${p.war.name}"`;
   if (p.kind === 'repeal' && p.repealsNumber) return `ukidanje rezolucije ${p.repealsNumber}`;
-  if (p.target) return `mere protiv drzave ${p.target.name}`;
+  if (p.target) return `mjere protiv države ${p.target.name}`;
   return `"${p.title}"`;
 }
 
@@ -51,27 +51,27 @@ const unTemplates = {
   ],
   un_left: [
     (p) => ({
-      title: p.mode === 'expulsion' ? `${p.state.name} iskljucena iz UN` : `${p.state.name} napusta UN`,
+      title: p.mode === 'expulsion' ? `${p.state.name} isključena iz UN` : `${p.state.name} napušta UN`,
       body: p.mode === 'expulsion'
-        ? `Clanice su na osnovu usvojene rezolucije iskljucile drzavu ${p.state.name}.${membersLine(p)}`
-        : `${p.state.name} je istupila iz Ujedinjenih nacija i vise ne ucestvuje u glasanju.${membersLine(p)}`
+        ? `Članice su na osnovu usvojene rezolucije isključile državu ${p.state.name}.${membersLine(p)}`
+        : `${p.state.name} je istupila iz Ujedinjenih nacija i više ne učestvuje u glasanju.${membersLine(p)}`
     }),
     (p) => ({
-      title: p.mode === 'expulsion' ? `Iskljucenje iz UN: ${p.state.name}` : `Izlazak iz UN: ${p.state.name}`,
-      body: `${p.state.name} vise nije clanica UN.${membersLine(p)}`
+      title: p.mode === 'expulsion' ? `Isključenje iz UN: ${p.state.name}` : `Izlazak iz UN: ${p.state.name}`,
+      body: `${p.state.name} više nije članica UN.${membersLine(p)}`
     })
   ],
   un_admission_rejected: [
-    (p) => ({ title: `UN odbile prijem drzave ${p.state.name}`, body: 'Zahtev za clanstvo nije dobio potrebnu vecinu clanica.' }),
-    (p) => ({ title: `${p.state.name} ostaje van UN`, body: 'Clanice su glasale protiv prijema.' })
+    (p) => ({ title: `UN odbile prijem države ${p.state.name}`, body: 'Zahtjev za članstvo nije dobio potrebnu većinu članica.' }),
+    (p) => ({ title: `${p.state.name} ostaje van UN`, body: 'Članice su glasale protiv prijema.' })
   ],
   un_membership_requested: [
-    (p) => ({ title: `${p.state.name} trazi prijem u UN`, body: 'Zahtev za clanstvo je podnet; o njemu glasaju clanice.' }),
-    (p) => ({ title: `Zahtev za clanstvo: ${p.state.name}`, body: `${p.state.name} zeli da postane clanica Ujedinjenih nacija.` })
+    (p) => ({ title: `${p.state.name} traži prijem u UN`, body: 'Zahtjev za članstvo je podnijet; o njemu glasaju članice.' }),
+    (p) => ({ title: `Zahtjev za članstvo: ${p.state.name}`, body: `${p.state.name} želi da postane članica Ujedinjenih nacija.` })
   ],
   resolution_proposed: [
-    withDetails((p) => ({ title: `Predlozena rezolucija ${p.number}`, body: `${p.proposer?.name ?? 'Clanica'} predlaze ${subjectOf(p)}. Glasanje je u toku.` })),
-    withDetails((p) => ({ title: `Pred UN: ${p.title}`, body: `Rezolucija ${p.number} je podneta clanicama na glasanje.` }))
+    withDetails((p) => ({ title: `Predložena rezolucija ${p.number}`, body: `${p.proposer?.name ?? 'Članica'} predlaže ${subjectOf(p)}. Glasanje je u toku.` })),
+    withDetails((p) => ({ title: `Pred UN: ${p.title}`, body: `Rezolucija ${p.number} je podnijeta članicama na glasanje.` }))
   ],
   resolution_adopted: [
     withDetails((p) => ({
@@ -86,16 +86,16 @@ const unTemplates = {
     }))
   ],
   resolution_rejected: [
-    withDetails((p) => ({ title: `Odbijena rezolucija ${p.number}`, body: `Predlog "${p.title}" nije dobio potrebnu vecinu.` })),
-    withDetails((p) => ({ title: `UN rekle ne: rezolucija ${p.number}`, body: `Clanice su odbile ${subjectOf(p)}.` }))
+    withDetails((p) => ({ title: `Odbijena rezolucija ${p.number}`, body: `Prijedlog "${p.title}" nije dobio potrebnu većinu.` })),
+    withDetails((p) => ({ title: `UN rekle ne: rezolucija ${p.number}`, body: `Članice su odbile ${subjectOf(p)}.` }))
   ],
   imf_loan_disbursed: [
-    (p) => ({ title: `MMF isplatio kredit drzavi ${p.state.name}`, body: `Iz trezora UN isplaceno je ${formatMoney(p.principal)}.`, details: loanDetails(p) }),
-    (p) => ({ title: `${p.state.name} dobija MMF kredit`, body: `Kredit od ${formatMoney(p.principal)} je odobren i uplacen u budzet.`, details: loanDetails(p) })
+    (p) => ({ title: `MMF isplatio kredit državi ${p.state.name}`, body: `Iz trezora UN isplaćeno je ${formatMoney(p.principal)}.`, details: loanDetails(p) }),
+    (p) => ({ title: `${p.state.name} dobija MMF kredit`, body: `Kredit od ${formatMoney(p.principal)} je odobren i uplaćen u budžet.`, details: loanDetails(p) })
   ],
   imf_loan_unfunded: [
-    (p) => ({ title: `MMF bez novca za drzavu ${p.state.name}`, body: `Kredit je odobren, ali trezor UN nema ${formatMoney(p.principal)} za isplatu.`, details: loanDetails(p) }),
-    (p) => ({ title: `Kredit drzavi ${p.state.name} nije isplacen`, body: 'Trezoru UN nedostaju sredstva za odobreni kredit.', details: loanDetails(p) })
+    (p) => ({ title: `MMF bez novca za državu ${p.state.name}`, body: `Kredit je odobren, ali trezor UN nema ${formatMoney(p.principal)} za isplatu.`, details: loanDetails(p) }),
+    (p) => ({ title: `Kredit državi ${p.state.name} nije isplaćen`, body: 'Trezoru UN nedostaju sredstva za odobreni kredit.', details: loanDetails(p) })
   ]
 };
 
