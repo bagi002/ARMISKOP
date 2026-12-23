@@ -132,6 +132,16 @@
 
 /* Smanjeno kretanje (REQ-SW-959, REQ-SW-1132): sistemski izbor važi za cijelu igru i prikazuje
    završno stanje bez prelaza. */
+@keyframes ks-panel-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ks-screen-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -15,8 +15,8 @@ test('ks-tokens definiše tokene trajanja kratkih prelaza (#902)', () => {
 test('ks-controls animira samo boju, ivicu, opacity i transform uz prefers-reduced-motion (#902)', () => {
   const controls = read('frontend/src/styles/ks-controls.css');
   const uiTokens = read('frontend/src/styles/ui-tokens.css');
-  assert.match(controls, /@keyframes ks-panel-enter/);
-  assert.match(controls, /translateY\(8px\)/);
+  assert.match(uiTokens, /@keyframes ks-panel-enter/);
+  assert.match(uiTokens, /translateY\(8px\)/);
   assert.match(controls, /--ks-prelaz-dugme/);
   assert.match(controls, /--ks-prelaz-kartica/);
   assert.match(controls, /--ks-prelaz-panel/);

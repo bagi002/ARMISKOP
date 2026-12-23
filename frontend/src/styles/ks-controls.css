@@ -131,16 +131,8 @@
 [data-ui-style='komanda'].ks-screen :is(.city-quick-point span, .ks-people-desk small, .ks-army-branch-ratio small, .ks-army-branch-ratio small b, .army-fill-bar strong, .army-facts dt, .city-attraction small, .skill-chip, .gov-perk-badge, .chronicle-timeline-when small) { font-size: 14px; letter-spacing: 0; text-transform: none; }
 
 /* Kratki prelazi kartica, redova, polja, panela i dijaloga (REQ-SW-1400, #902).
-   Animiraju se samo opacity, transform, boja i ivica; nijedna radnja ne čeka kraj animacije. */
-@keyframes ks-panel-enter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes ks-screen-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+   Animiraju se samo opacity, transform, boja i ivica; nijedna radnja ne čeka kraj animacije.
+   Keyframes su u ui-tokens.css kako bi sva pravila u ks-* fajlovima bila ograničena na modul. */
 
 [data-ui-style='komanda'] .ui-button.variant-primary:not(:disabled, [aria-disabled='true']:not([aria-busy='true']))::before {
   transition: opacity var(--ks-prelaz-dugme) var(--ks-prelaz-kriva);
