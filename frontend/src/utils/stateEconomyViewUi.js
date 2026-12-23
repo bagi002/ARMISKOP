@@ -139,10 +139,11 @@ function buildYearHistory(record) {
   });
 }
 
-// Budzet sada, sta stize i sta se placa pri sledecem obracunu i budzet posle njega (procena).
+// Budzet sada, sta stize i sta se placa pri sledecem obracunu (ukljucujuci ulaganja ministara po mandatu) i budzet posle njega (procena).
 function resolveSettlement(record) {
   const inflow = record.incomeForecast?.total ?? 0;
-  const outflow = record.obligations?.total ?? 0;
+  const ministerSpend = Math.max(0, Number(record.ministerForecast?.total ?? 0));
+  const outflow = (record.obligations?.total ?? 0) + ministerSpend;
   const budget = Number(record.state.budget ?? 0);
   return { budget, inflow, outflow, after: budget + inflow - outflow };
 }
