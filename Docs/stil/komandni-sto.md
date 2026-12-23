@@ -315,8 +315,8 @@ kretanje strana se samo zamijeni. Komande su iznad papira: kartice rubrika lijev
   šta je na slici i razlikuje „Arhivska fotografija“ (uz autora i licencu) od „Ilustracija“ (napravljena slika, bez lažnog arhivskog potpisa).
 - **Praznina:** strana se popunjava jačim vijestima i slikama, nikad razmakom. Članak koji ne staje nastavlja se na navedenoj strani.
 - **Nova slika u biblioteci:** slobodna licenca (CC BY 2.0 ili slobodnija, npr. CC BY 3.0/4.0, CC0 ili javno vlasništvo) ili napravljena ilustracija
-  (npr. Gemini), WebP širine do 760 px (do ~80 kB po novoj slici), red u `photosState.js` ili `photosLand.js` i red u
-  `frontend/public/novine/izvori.html`. Test provjerava da su sve tri strane usklađene i da ukupna veličina ostaje u granicama.
+  (npr. Gemini), WebP širine do 760 px, red u `photosState.js` ili `photosLand.js` i red u
+  `frontend/public/novine/izvori.html`. Test provjerava da su sve tri strane usklađene.
 
 Tastatura prelazi direktno u čitač i nazad u arhivu, a u čitaču strelice, Page Up, Page Down, Home i End listaju.
 
