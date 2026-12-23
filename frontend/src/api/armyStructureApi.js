@@ -47,9 +47,9 @@ export async function setSimulationArmyGroupFormation(simulationId, armyId, grou
   return postArmyAction(groupUrl(simulationId, armyId, groupId, '/formation'), 'Došlo je do greške prilikom promjene rezervnog sastava.', { action });
 }
 
-// Popuna jedinice ili holdinga iz Rezerve do formacijske tablice (REQ-SW-323).
-export async function refillSimulationArmyGroup(simulationId, armyId, groupId) {
-  return postArmyAction(groupUrl(simulationId, armyId, groupId, '/refill'), 'Došlo je do greške prilikom popune iz Rezerve.');
+// Popuna jedinice ili holdinga iz Rezerve do formacijske tablice (REQ-SW-323), za sve kategorije ili samo zadatu.
+export async function refillSimulationArmyGroup(simulationId, armyId, groupId, category = null) {
+  return postArmyAction(groupUrl(simulationId, armyId, groupId, '/refill'), 'Došlo je do greške prilikom popune iz Rezerve.', category ? { category } : undefined);
 }
 
 // Zamjena slabijeg naoruzanja jacim iz Rezerve, po poenu po komadu (REQ-SW-478).

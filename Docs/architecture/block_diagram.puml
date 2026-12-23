@@ -4305,6 +4305,11 @@ ArmyWorkspace794 --> ArmyCover826 : fali, naručeno, stvarno fali
 ' REQ-SW-1339: udio sa naručenim i odnos KoV : RV i PVO (#834)
 component "Odnos vidova\nArmyBranchBalanceBar" as ArmyBranch834
 ArmyWorkspace794 --> ArmyBranch834 : poeni KoV i RV i PVO (trenutno i sa naručenim)
+' REQ-SW-1431: Pregled u tri pitanja (#1018)
+component "Pregled u tri pitanja\n(armyBriefUi; ForcePart, ShortagePart, WorthPart)" as ArmyBrief1018
+ArmyWorkspace794 --> ArmyBrief1018 : jedinice, manjak, poeni i trošak
+ArmyBrief1018 --> ArmyCover826 : isti račun kao Naoružanje i Nabavka
+ArmyBrief1018 --> ArmyBranch834 : odnos vidova
 
 component "Registar ratova i dokumenata (#642, REQ-SW-1303)" as WarRegister642
 component "Radni prikazi rata, bitke i pregovora" as WarWork642
@@ -4500,7 +4505,7 @@ component "Naoružanje: putanja kao naslov, Popuna i Komada\n(ArmyNodeHeader, Ar
 component "Nabavke: ugovori i naredni potezi\n(ArmyContractsDesk, ContractCalendar)" as ArmyContracts951
 component "Stilovi generala\n(shared: generalStyles; GeneralStyleBar, GeneralStylePreview)" as GeneralStyles951
 component "Više opcija mandata u jednoj transakciji\n(backend: POST /mandates/:post/options)" as MandateBatch951
-component "Potrebna pažnja sa narudžbom\n(buildShortageAttention, ArmyAttentionCard)" as ArmyAttention951
+component "Šta mi fali: popuna kategorije ili narudžba\n(buildShortageBrief, ShortagePart; POST …/refill { category })" as ArmyAttention951
 Formations863 --> ArmyTree951 : prvi prikaz; isti izbor kao Spisak i karta
 ArmyTree951 --> ArmyTreeActions951 : izbor dok je stablo preko cijelog ekrana
 ArmyTree951 --> GroupBatch863 : prevlačenje = move | createFormation

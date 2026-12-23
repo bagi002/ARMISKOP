@@ -1,7 +1,6 @@
 import { armyCategoryLabels, resolveStackCategoryLabel } from './simulationArmyDetailsUi';
 import { resolveStackTotalPoints } from './armyWeaponStackPresentationUi';
 import { resolveArmyGroupDisplayName } from './armyGroupNameUi';
-import { resolveUnitFill } from './armyReviewUi';
 import { AIR_CATEGORIES } from '../../../shared/military/branchBalancePolicy.js';
 
 const AIR_CATEGORY_SET = new Set(AIR_CATEGORIES);
@@ -111,14 +110,4 @@ function buildUnitRanking(index) {
     .sort((left, right) => Number(right.points ?? 0) - Number(left.points ?? 0));
 }
 
-// Redovi tabele jedinica: popuna i manjak iz formacijske tablice; Rezerva je nema (REQ-SW-1336).
-function buildUnitRows(units) {
-  return units.map((unit) => ({
-    ...unit,
-    fill: unit.isDefault ? null : resolveUnitFill(unit),
-    missing: unit.isDefault ? 0 : (unit.capacity ?? []).reduce((sum, entry) => sum + Math.max(0, Number(entry.missing) || 0), 0),
-    weaponCount: Number(unit.totalWeaponCount ?? 0)
-  }));
-}
-
-export { ALL_CATEGORIES, ARMY_VIEWS, buildBranchBalance, buildCategorySummary, buildUnitRanking, buildUnitRows, resolveArmyLayout, resolveArmyView, resolveCategoryParam };
+export { ALL_CATEGORIES, ARMY_VIEWS, buildBranchBalance, buildCategorySummary, buildUnitRanking, resolveArmyLayout, resolveArmyView, resolveCategoryParam };

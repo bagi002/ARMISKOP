@@ -180,7 +180,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   ispod 70% popune, istroseno/zastarjelo oruzje). Sema cuva NATO oznake uz traku popune i oznake U bitci / Na mapi;
   detalj oruzja je bocni GameModal. Tabela oruzja ima jedan meni Akcije po redu; modali transfera, MOD,
   povlacenja i konverzije imaju pregled posljedice. Kupovina/tenderi nisu dirani. Potvrde idu kroz ConfirmDialog.
-- **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od potrebnih odluka i manjka do registra kategorija.
+- **Pregled vojske** (REQ-SW-1431): tri ploče odgovaraju na tri pitanja. „Koga imam“ broji jedinice po vrsti i ljude u aktivnom
+  i rezervnom sastavu. „Šta mi fali“ za svaku kategoriju kaže ima, treba i stvarno fali, sa jednim dugmetom: „Popuni iz Rezerve“
+  ili „Naruči“. „Koliko vrijedi i košta“ daje poene, odnos KoV prema RV i PVO i trošak; klik na trošak otvara razradu i
+  spremnost. Sve jedinice su u Raspored → Spisak, gdje ih klik na zaglavlje kolone reda.
+- **Dosije vojske na Komandnom stolu** (REQ-SW-1302): Pregled vodi od manjka do registra kategorija.
   Naoružanje se filtrira po jedinici i kategoriji. Sažeta tabela već pokazuje poene po komadu (REQ-SW-1329).
   „Tehnički podaci“ širi tabelu napadom, odbranom i zdravljem, klik na red otvara dosije tipa,
   a „Formacija, popuna i ljudstvo“ otvara radnje izabranog čvora. Poeni pušaka (ispod 1 po komadu) i male
@@ -203,7 +207,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Prostor formacije** (REQ-SW-1377): na Karti izaberi brigadu ili diviziju, pa „Zadaj prostor“ i zaokruži ga mišem. Svaka
   brigada dobija svoj povezan dio, a jedinice gradove u njemu; potvrda šalje sve odjednom. „Rasporedi ponovo“ vraća jedinice
   koje su napustile prostor.
-- **Kartice vojske** (REQ-SW-1371 do REQ-SW-1374): Pregled u Potrebnoj pažnji nudi „Naruči“ za stvarni manjak. Nabavke
+- **Kartice vojske** (REQ-SW-1371 do REQ-SW-1374): Naoružanje cijele vojske ima udjele po kategoriji i izbor „Za obnovu“. Nabavke
   pokazuju ugovore i šta stiže i dospijeva u narednim potezima. General se uključuje jednim od tri stila (Štedljivo,
   Uravnoteženo, Borbeno), uz pregled izmjena prije primjene; svaka opcija se i dalje podešava zasebno.
 - **Vojske u varijanti Štab** (REQ-SW-957): spisak „Moje vojske“ / „Sve vojske“ sa filterom Moje/Sve i brojem,

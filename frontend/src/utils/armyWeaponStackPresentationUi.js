@@ -69,6 +69,11 @@ function resolveModernizationPips(modernizationLevel) {
   return Array.from({ length: MAX_MODERNIZATION_LEVEL }, (_unused, index) => index < level);
 }
 
+// Objedinjeni red ostaje kada je bar jedan njegov izvor za obnovu, i kada prosjek stanja to krije.
+function filterRenewalStacks(stacks, renewalIds) {
+  return stacks.filter((stack) => (stack.sourceStacks ?? [stack]).some(({ id }) => renewalIds.has(Number(id))));
+}
+
 function filterStacksBySearchTerm(stacks, searchTerm) {
   const normalizedTerm = normalizeSearchTerm(searchTerm);
 
@@ -140,6 +145,7 @@ function resolveCategoryTotals(categoryStacks) {
 
 export {
   MAX_MODERNIZATION_LEVEL,
+  filterRenewalStacks,
   filterStacksBySearchTerm,
   resolveCategoryTotals,
   resolveConditionLabel,

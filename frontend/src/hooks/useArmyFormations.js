@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { buildBoardRows, countFilters, filterBoardRows, matchBoardRows, summarizeSelection } from '../utils/armyFormationBoardUi';
 import { buildLayout, countFar, listLayoutMembers } from '../utils/armyLayoutUi';
+import { createSort, sortBoardUnits } from '../utils/armyBoardSortUi';
 import { createPositions } from '../utils/armyFormationPositionsUi';
 import { filterRowsByBranch, listBranchViews } from '../utils/armyTreeUi';
 import { resolveMenuStateIds } from '../utils/mapContextMenuUi';
@@ -12,7 +13,7 @@ const NONE = Object.freeze(new Set());
 
 // Stanje Rasporeda (REQ-SW-1361, REQ-SW-1370, REQ-SW-1375), isto za Stablo, Kartu i Spisak: karta partije, redovi, vid, filteri, zajednički
 // izbor i položaj formacija. Vid, pretraga, filter i izbor ostaju pri prelasku između prikaza (REQ-SW-1417).
-function useArmyFormations({ army, commandCenter, simulationId, canCommand, isMap = false }) {
+function useArmyFormations({ army, commandCenter, simulationId, canCommand, isMap = false, isList = false, initialSort = null }) {
   const mapState = useArmyMapRecord(simulationId, army);
   const { record } = mapState;
   const mapUnits = useMapUnits({ simulationId, record, canCommand, onUnitsChange: mapState.setUnits });
@@ -22,6 +23,7 @@ function useArmyFormations({ army, commandCenter, simulationId, canCommand, isMa
   const [branch, setBranch] = useState(isMap ? 'ground' : 'all');
   const [search, setSearch] = useState('');
   const [collapsed, setCollapsed] = useState(NONE);
+  const [sort, setSort] = useState(() => createSort(initialSort));
   const positions = useMemo(() => createPositions(record.map), [record.map]);
   const rows = useMemo(() => buildBoardRows(index, positions), [index, positions]);
   const branches = useMemo(() => listBranchViews(rows), [rows]);
@@ -31,7 +33,12 @@ function useArmyFormations({ army, commandCenter, simulationId, canCommand, isMa
   const farCount = useMemo(() => countFar(buildLayout(rows, listLayoutMembers(rows))), [rows]);
   const counts = useMemo(() => countFilters(branchRows), [branchRows]);
   const matched = useMemo(() => matchBoardRows(branchRows, { filter, search }), [branchRows, filter, search]);
-  const visibleRows = useMemo(() => filterBoardRows(branchRows, { filter, search, collapsed }), [branchRows, filter, search, collapsed]);
+  // Poredak važi samo za Spisak: u njemu su jedinice bez formacija, pa i skupljene formacije pokazuju svoje.
+  const activeSort = isList ? sort : null;
+  const visibleRows = useMemo(
+    () => sortBoardUnits(filterBoardRows(branchRows, { filter, search, collapsed: activeSort ? NONE : collapsed }), activeSort),
+    [branchRows, filter, search, collapsed, activeSort]
+  );
   const ownIds = useMemo(() => new Set(rows.map((row) => row.id)), [rows]);
   const visibleIds = useMemo(() => visibleRows.map((row) => row.id), [visibleRows]);
   const selection = useFormationSelection({ commandCenter, mapUnits, visibleIds, ownIds });
@@ -58,7 +65,7 @@ function useArmyFormations({ army, commandCenter, simulationId, canCommand, isMa
 
   return {
     mapState, mapUnits, positions, index, rows, branchRows, branches, counts, matched, visibleRows, selection, summary, total, layout, farCount, stateIds,
-    view: { branch: activeBranch, setBranch, filter, setFilter, search, setSearch, collapsed, toggleRow, collapseAll, expandAll, reveal }
+    view: { branch: activeBranch, setBranch, filter, setFilter, search, setSearch, collapsed, sort: activeSort, setSort, toggleRow, collapseAll, expandAll, reveal }
   };
 }
 

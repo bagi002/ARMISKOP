@@ -4,7 +4,7 @@ import { all, createEconomySimulation, run, stateIdByName } from './economyTestH
 
 // Grupne radnje nad jedinicama i formacijama (REQ-SW-1360, Issue #863).
 const { createSimulationArmyRecord } = await import('../src/services/simulationArmyService.js');
-const { createSimulationArmyGroupRecord } = await import('../src/services/simulationArmyStructureService.js');
+const { createSimulationArmyGroupRecord, refillSimulationArmyGroupRecord } = await import('../src/services/simulationArmyStructureService.js');
 const { runArmyGroupBatchRecord } = await import('../src/services/simulationArmyGroupBatchService.js');
 const { authorizeMultiplayerRequest } = await import('../src/services/multiplayer/authorizationRules.js');
 
@@ -31,9 +31,9 @@ async function setup() {
   return { simulationId, armyId, stateId, first, second, a, b, reserveId, add, batch };
 }
 
-async function addWeapons({ simulationId, armyId, reserveId }, name, quantity, attack = 5) {
+async function addWeapons({ simulationId, armyId, reserveId }, name, quantity, attack = 5, category = 'small_arms') {
   await run(`INSERT INTO simulation_army_weapon_stacks (simulation_id, army_id, group_id, name, category, attack, defense, health, price, quantity, purchase_year, purchase_month)
-    VALUES (?, ?, ?, ?, 'small_arms', ?, 2, 10, 100, ?, 2030, 1);`, [simulationId, armyId, reserveId, name, attack, quantity]);
+    VALUES (?, ?, ?, ?, ?, ?, 2, 10, 100, ?, 2030, 1);`, [simulationId, armyId, reserveId, name, category, attack, quantity]);
 }
 
 test('zamjena dvije jedinice izmedju brigada je jedna radnja i nazivi ostaju bez rupa', async () => {
@@ -101,6 +101,20 @@ test('popuna i modernizacija idu na sve izabrane jedinice', async () => {
   await addWeapons(context, 'Jaca puska', 100, 9);
   const upgraded = await batch({ action: 'upgrade', groupIds: [a[0]] });
   assert.equal(upgraded.batch.applied, 100);
+});
+
+// Issue #1018 (REQ-SW-1431): dugme kategorije na Pregledu ne dira ostalu Rezervu.
+test('popuna jedne kategorije uzima iz Rezerve samo nju', async () => {
+  const context = await setup();
+  const { simulationId, armyId, first, a } = context;
+  await addWeapons(context, 'Puska', 200);
+  await addWeapons(context, 'Transporter', 4, 5, 'armored_vehicles');
+  const count = (army, id) => army.groups.find((group) => group.id === id);
+  const rifles = await refillSimulationArmyGroupRecord(simulationId, armyId, first, { category: 'small_arms' });
+  assert.deepEqual(a.map((id) => [count(rifles, id).smallArmsCount, count(rifles, id).armoredVehicleCount]), [[100, 0], [100, 0]]);
+  const vehicles = await refillSimulationArmyGroupRecord(simulationId, armyId, first, { category: 'armored_vehicles' });
+  assert.deepEqual(a.map((id) => count(vehicles, id).armoredVehicleCount), [2, 2]);
+  await assert.rejects(() => refillSimulationArmyGroupRecord(simulationId, armyId, first, { category: 'praćka' }), /Kategorija naoruzanja je neispravna/);
 });
 
 test('rang i automatska popuna vaze za jedinice ispod izabrane formacije', async () => {

@@ -59,7 +59,7 @@ test('popunjena jedinica ne preuzima narudžbe cijele vojske', () => {
   assert.equal(addShortageCover([{ ...tile, missing: 20 }], { node: groups[2], groups, incomingByNode })[0].toBuy, 7);
 });
 
-test('zbirni broj čvora i tabela Pregleda pokazuju fali, naručeno i stvarno fali', async (t) => {
+test('zbirni broj čvora i tabela kategorija pokazuju fali, naručeno i stvarno fali', async (t) => {
   const formation = { rowByCategory: new Map([['tanks', { maximum: 30, missing: 20, excess: 0 }]]) };
   const strip = await mount(h(ArmyInventoryFilters, { node: groups[2], formation, groups, incomingByNode, activeCategory: 'all', onSelectCategory: () => {} }));
   t.after(() => strip.unmount());
@@ -69,14 +69,12 @@ test('zbirni broj čvora i tabela Pregleda pokazuju fali, naručeno i stvarno fa
   const shortage = buildUnitShortage({ groups }, { tankCount: 9 });
   assert.deepEqual(buildCategoryLedger([category], shortage).total, { quantity: 44, points: 100, incomingPoints: 0, plannedPoints: 100, missing: 20, fromReserve: 4, incoming: 9, toBuy: 7 });
   const calls = [];
-  const ledger = await mount(h(ArmyCategoryLedger, { categories: [category], shortage, unitCount: 2, onOpenCategory: (label) => calls.push(label), onRefill: () => calls.push('popuna') }));
+  const ledger = await mount(h(ArmyCategoryLedger, { categories: [category], shortage, onOpenCategory: (label) => calls.push(label) }));
   t.after(() => ledger.unmount());
-  assert.match(ledger.container.querySelector('.ks-army-finding').textContent, /Stvarno fali 7 kom/);
   assert.deepEqual([...ledger.container.querySelector('thead').querySelectorAll('th')].slice(2, 6).map((cell) => cell.textContent), ['Fali', 'Iz Rezerve', 'Naručeno', 'Stvarno fali']);
   assert.deepEqual([...ledger.container.querySelector('thead').querySelectorAll('th')].slice(7, 9).map((cell) => cell.textContent), ['Udio', 'Udio (sa nar.)']);
-  await click(findButton(ledger.container, 'Popuni iz Rezerve (4)'));
   await click(ledger.container.querySelector('tbody').querySelector('tr'));
-  assert.deepEqual(calls, ['popuna', 'Tenkovi']);
+  assert.deepEqual(calls, ['Tenkovi']);
 });
 
 const { buildBranchBalance } = load('utils/armyPageViewsUi.js');
@@ -113,5 +111,5 @@ test('udio sa naručenim i odnos snage KoV i RV i PVO računaju otvorene ugovore
 
   const bar = await mount(h(ArmyBranchBalanceBar, { balance }));
   t.after(() => bar.unmount());
-  assert.match(bar.container.textContent, /KoV.*600 BP.*75%.*Odnos KoV : RV i PVO.*3,0 : 1.*sa nar\. 1,5 : 1.*200 BP.*RV i PVO/);
+  assert.match(bar.container.textContent, /KoV600 BP75%RV i PVO200 BP25%sa nar\. \+200 \(40%\)Odnos KoV : RV i PVO.*3,0 : 1.*sa nar\. 1,5 : 1/);
 });
