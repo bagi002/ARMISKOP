@@ -4536,4 +4536,7 @@ NegotiationDesk896 --> DB : POST negotiations/:id/counter i /sign (nepromijenjen
 ' REQ-SW-1387: Ekonomija sa četiri kartice (#889)
 component "Ekonomija: Novac i Obaveze\n(StateMoneyDesk, StateDutiesDesk)" as EconomyDesk889
 EconomyDesk889 --> DB : GET finances i contracts?stateId, POST budget-shares i debts/repay (nepromijenjeno)
+' REQ-SW-1388: registar fabrika na Komandnom stolu (#877)
+component "Svijet → Fabrike\n(WorldFactoriesDesk)" as FactoriesDesk877
+FactoriesDesk877 --> DB : GET /simulations/:id/factories (nepromijenjeno)
 @enduml

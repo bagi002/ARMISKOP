@@ -268,7 +268,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Adresa čuva izabranu oblast, potkarticu i filtere arhive.
 - Registri država i gradova pamte pretragu, filtere i sortiranje u adresi. Link iz dosijea vraća na prethodni spisak,
   a iz grada otvorenog preko sekcije **Narod** vraća na izabrani grad za univerzitet.
-- Registar fabrika otvara izabranu fabriku u dosijeu grada i pamti pretragu i filter za povratak.
+- **Svijet → Fabrike** (REQ-SW-1388) otvara registar tvojih fabrika; „Sve“ prikazuje i ostale. Traka daje zbir prikazanih
+  fabrika, a desno je dosije izabrane fabrike sa nivoom, radnicima, profitom i gubitkom XP. Svoju fabriku odatle otvaraš u
+  dosijeu grada, a povratak vraća na isti red i filtere. Adresa sa `?state=` ili `?q=` prikazuje fabrike svih država.
   Registar kompanija primjenjuje isti filter statusa na kartice i rang listu.
 - Iz diplomatske ponude u Središtu dugme **Otvori u diplomatiji** vodi na tu ponudu.
   Povratak iz dosijea države čuva prethodnu sekciju diplomatije i perspektivu izabrane države.

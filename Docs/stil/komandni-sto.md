@@ -246,6 +246,7 @@ pomjeranje. Rok se piše kao „za 2 poteza (april 1952)“, a procijenjen iznos
 Pretraga i opseg stoje iznad liste. Izabrani red je označen i sažetak se prikazuje na susjednoj ploči.
 Povratak u registar koristi sačuvani filter i postavlja izabrani red u vidljivo područje.
 Samo dozvoljeni zapisi imaju radnju otvaranja privatnog dosijea.
+Fabrike (REQ-SW-1388) počinju od igračevih, zbir prikazanih je u traci modula, a pravo pristupa piše samo u dosijeu, ne u svakom redu.
 
 ### UN
 

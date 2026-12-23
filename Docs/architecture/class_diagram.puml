@@ -15589,4 +15589,13 @@ StateEconomyTab1387 *-- StateDutiesDesk1387
 StateDutiesDesk1387 ..> StateDutiesUi1387
 StateDutiesDesk1387 *-- StateDutyDossier1387
 StateDutyDossier1387 ..> UseStateDebtRepay1387
+class WorldFactoriesDesk1388 <<component>>
+class FactoryDirectoryUi1388 <<module>> {
+  +filterFactories(factories, { states, stateFilter, query }) : factory[]
+  +summarizeFactories(factories) : zbir
+}
+class SimulationFactoriesPage1388 <<page>>
+SimulationFactoriesPage1388 *-- WorldFactoriesDesk1388 : modul worldDirectories
+SimulationFactoriesPage1388 ..> FactoryDirectoryUi1388
+WorldFactoriesDesk1388 ..> FactoryDirectoryUi1388 : zbir u traci
 @enduml
