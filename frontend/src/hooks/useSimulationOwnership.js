@@ -4,6 +4,7 @@ import { buildOwnership } from '../utils/multiplayerOwnershipUi';
 import { describeEntryError } from '../utils/partyEntryUi';
 import { createRecordPoller } from '../utils/recordPoller';
 import { SIMULATION_TIMEOUT_MS } from '../utils/softRefreshUi';
+import { clearInFlightGets } from '../api/sharedGetRequest.js';
 import { invalidateSimulationCache, writeSharedRecord } from '../utils/simulationSharedCache';
 
 const EMPTY_RECORD = Object.freeze({ simulationId: null, ownership: null, loadError: '', isReloading: true });
@@ -37,6 +38,7 @@ function useSimulationOwnership(simulationId) {
     active.refresh();
     return () => {
       active.stop();
+      clearInFlightGets(simulationId);
       invalidateSimulationCache(simulationId);
     };
   }, [simulationId]);

@@ -26,7 +26,13 @@ function shareInFlightGet(url, loader, { simulationId = null, seat = undefined, 
   let entry = inFlight.get(key);
   if (!entry) {
     const created = { promise: null, consumers: 0 };
-    const raw = Promise.resolve().then(loader).finally(() => {
+    let started;
+    try {
+      started = Promise.resolve(loader());
+    } catch (error) {
+      started = Promise.reject(error);
+    }
+    const raw = started.finally(() => {
       if (inFlight.get(key) === created) inFlight.delete(key);
     });
     // Spriječiti unhandledRejection ako jedini primalac odustane prije nego što zahtjev završi.
