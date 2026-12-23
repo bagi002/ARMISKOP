@@ -1,0 +1,52 @@
+/* „Razvoj države“ na Pregledu (REQ-SW-1424): grafikon jednog pokazatelja i lična karta države. */
+.ks-development.ui-panel { position: relative; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 10px; min-height: 0; margin: 0; padding: 14px 16px; border: 1px solid var(--ks-crna); background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 115px); }
+.ks-development .ui-panel-head { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 14px; margin: 0; padding-right: 260px; }
+.ks-development .ui-panel-head .ui-title { font-size: 32px; }
+.ks-development .ui-panel-head .ui-eyebrow { display: block; color: var(--ks-tih); font: 600 16px/1.3 var(--ui-font-body); text-transform: none; letter-spacing: 0; }
+.ks-dev-open { position: absolute; top: 14px; right: 16px; }
+.ks-dev-body { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; min-height: 0; }
+.ks-dev-empty { display: grid; place-content: center; margin: 0; border: 1px solid var(--ks-crna); background: var(--ks-udubljeno); color: var(--ks-tih); font-size: 17px; }
+
+.ks-dev-chart { display: grid; grid-template: minmax(0, 1fr) 26px / max-content minmax(0, 1fr); min-height: 0; padding: 12px 18px 6px 12px; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
+.ks-dev-y { position: relative; min-width: 84px; margin-right: 10px; }
+.ks-dev-y span, .ks-dev-x span { position: absolute; color: var(--ks-tih); font: 14px/1 var(--ui-font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ks-dev-y span { right: 0; translate: 0 -50%; }
+.ks-dev-x { position: relative; grid-column: 2; }
+.ks-dev-x span { top: 10px; translate: -50% 0; }
+.ks-dev-x span:first-child { translate: 0 0; }
+.ks-dev-plot { position: relative; min-height: 0; }
+.ks-dev-plot:focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: 4px; }
+.ks-dev-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ks-dev-grid { stroke: var(--ks-linija); stroke-width: 1; }
+.ks-dev-area { fill: var(--ks-akcija); opacity: 0.12; }
+.ks-dev-line { fill: none; stroke: var(--ks-akcija); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.ks-dev-cross { stroke: var(--ks-tekst); stroke-width: 1; }
+.ks-development :is(.is-war, .is-peace, .is-territory, .is-government) { --kind: var(--ks-tih); }
+.ks-development .is-war { --kind: var(--ks-los); }
+.ks-development .is-peace { --kind: var(--ui-green); }
+.ks-development .is-territory { --kind: var(--ks-paznja); }
+.ks-dev-stem { stroke: var(--kind); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.75; }
+.ks-dev-dot { position: absolute; width: 10px; height: 10px; translate: -50% -50%; rotate: 45deg; border: 2px solid var(--ks-udubljeno); background: var(--kind, var(--ks-akcija)); box-sizing: content-box; }
+.ks-dev-dot.is-active { width: 8px; height: 8px; rotate: none; border-radius: 50%; background: var(--ks-tekst); }
+.ks-dev-tags { position: absolute; inset: 0; pointer-events: none; }
+.ks-dev-tags span { position: absolute; width: 10%; overflow: hidden; border-top: 2px solid var(--kind); background: var(--ks-plocha); color: var(--ks-tekst); font: 600 14px/20px var(--ui-font-body); text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.ks-dev-tip { position: absolute; bottom: 12px; display: grid; gap: 2px; width: max-content; max-width: 340px; margin-left: 12px; padding: 8px 12px; border: 1px solid var(--ks-ivica); background: var(--ks-plocha); color: var(--ks-tekst); font-size: 15px; line-height: 1.3; pointer-events: none; box-shadow: var(--ks-dubina-plocha); }
+.ks-dev-tip.is-left { margin: 0 12px 0 0; }
+.ks-dev-tip strong { font: 700 24px/1.1 var(--ks-naslovi); }
+.ks-dev-tip span { color: var(--ks-tih); }
+.ks-dev-tip span[class] { padding-left: 8px; border-left: 3px solid var(--kind); color: var(--ks-tekst); }
+
+.ks-dev-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; }
+.ks-dev-facts { display: grid; margin: 0; }
+.ks-dev-facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--ks-linija); }
+.ks-dev-facts dt { color: var(--ks-tih); font-size: 15px; }
+.ks-dev-facts dt small { display: block; font-size: 13px; }
+.ks-dev-facts dd { margin: 0; color: var(--ks-tekst); font: 700 20px/1.15 var(--ks-naslovi); text-align: right; }
+.ks-dev-facts .is-loss dd { color: var(--ks-los); }
+.ks-dev-facts .is-list { display: block; border-bottom: 0; }
+.ks-dev-facts .is-list ol { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; font: 600 16px/1.3 var(--ui-font-body); }
+.ks-dev-facts li { display: flex; justify-content: space-between; gap: 10px; }
+.ks-dev-facts li span { color: var(--ks-tih); font-variant-numeric: tabular-nums; }
+.ks-dev-facts a { color: var(--ks-tekst); text-decoration: underline; text-decoration-color: var(--ks-ivica); text-underline-offset: 3px; }
+.ks-dev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.ks-dev-exile { display: grid; gap: 2px; margin: 0; padding: 8px 10px; border-left: 3px solid var(--ks-los); background: var(--ks-udubljeno); font-size: 15px; }

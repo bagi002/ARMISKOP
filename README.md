@@ -296,7 +296,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   [ ] prethodna/sljedeća sekcija, Alt+1..9 direktno. Pregled počinje odlukama koje čekaju („Sve odluke u Središtu“).
 - Pregled "Moje drzave" (REQ-SW-622): komandni pult poteza - jedna lista "Odluke i upozorenja" (hitno prvo, svaka
   stavka sa jednom akcijom), "Novac ovog obracuna" (budzet + stize - placa se = poslije, trake po kategoriji), pet
-  pokazatelja sa trendom i linijom posljednjih poteza, mini mapa moje teritorije i ratovi i odnosi.
+  pokazatelja sa trendom i linijom posljednjih poteza, grafikon „Razvoj države“ (REQ-SW-1424) za izabrani pokazatelj sa
+  oznakama rata, mira, teritorije i nove vlade, lična karta države i ratovi i odnosi.
 - UN ima kartice u traci modula i prečice iz Pregleda do glasanja, prijedloga, arhive, nadzora i trezora.
   Adresa čuva izabranu oblast, potkarticu i filtere arhive.
 - Registri država i gradova pamte pretragu, filtere i sortiranje u adresi. Link iz dosijea vraća na prethodni spisak,

@@ -4216,7 +4216,11 @@ component "Sklopljeni red preuzimanja\nConfederationTakeoverPanel\n(REQ-SW-1367)
 component "Teritorija / StateTerritoryDesk" as StateTerritory653
 component "Grad i fabrika / SimulationCityPage" as StateCity653
 StateDesk653 --> DeskContext860 : ime, puno zaglavlje, povratak i Ustanak (REQ-SW-1348)
-StateDesk653 --> StateOverview653 : izabrana država, fokusirana karta (HeadquartersMap, #822, #937) i pokazatelji
+StateDesk653 --> StateOverview653 : izabrana država, grafikon razvoja i pokazatelji
+component "Razvoj države\nStateDevelopmentCard / stateDevelopmentUi\n(REQ-SW-1424)" as StateDevelopment1011
+StateOverview653 --> StateDevelopment1011 : izabrani pokazatelj, Statistika, mapa za susjede
+StateDevelopment1011 --> ChronicleMilestones1011 : GET /chronicle/states/:stateId/milestones
+component "stateMilestonesService / homeStoryMatcher\n(REQ-SW-1424)" as ChronicleMilestones1011
 StateOverview653 --> TakeoverRow928 : dno Pregleda kad je dostupno (details + GameModal)
 StateDesk653 --> StateTerritory653 : gradovi, fabrike, postojeća prava
 StateTerritory653 <--> StateCity653 : tačan predmet, povratak sa izborom i opsegom

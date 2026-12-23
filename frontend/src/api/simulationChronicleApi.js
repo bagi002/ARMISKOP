@@ -25,4 +25,10 @@ async function fetchChronicleArchive(simulationId, filters = {}) {
   });
 }
 
-export { fetchChronicleArchive, fetchChronicleEdition, fetchLatestChronicle };
+async function fetchStateMilestones(simulationId, stateId) {
+  return requestWarApi(`/simulations/${simulationId}/chronicle/states/${stateId}/milestones`, {
+    fallbackMessage: 'Događaji države nisu dostupni.'
+  });
+}
+
+export { fetchChronicleArchive, fetchChronicleEdition, fetchLatestChronicle, fetchStateMilestones };

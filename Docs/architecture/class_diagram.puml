@@ -14755,10 +14755,26 @@ StatePeopleDesk746 --> StatePeoplePanel
 StatePeoplePanel --> StatePeopleCitiesTable823
 StatePeopleDesk746 --> StateEducationDeskReport823
 StatePeopleDesk746 --> StateEducationCard250
-class StateTerritoryCard822 <<React>> {
-  +focused kadar, rijeke, jezera, imena gradova, magla i legenda (REQ-SW-1353)
+class "StateDevelopmentCard (REQ-SW-1424)" as StateDevelopment1011 <<React>> {
+  +metricKey bira StateTrendTiles
+  +DevelopmentChart : linija, oznake događaja, opis poteza, tabela za čitač ekrana
+  +StateFacts : lična karta države
 }
-StateTerritoryCard822 --> HeadquartersMap707
+class "stateDevelopmentUi (REQ-SW-1424)" as StateDevelopmentUi1011 <<module>> {
+  +buildDevelopmentChart({ statistics, record, metricKey, milestones })
+  +listNeighborIds(mapRecord, state)
+  +buildNeighborRank({ statistics, state, metricKey, neighborIds })
+  +largestCities(cities, limit)
+}
+class "stateMilestonesService (REQ-SW-1424)" as StateMilestones1011 <<service>> {
+  +getStateMilestones(simulationId, stateId, viewer) : key, turnNumber, kind, title
+}
+class "homeStoryMatcher" as HomeStoryMatcher1011 <<module>> {
+  +buildHomeMatcher(stateIds)
+}
+StateDevelopment1011 --> StateDevelopmentUi1011
+StateDevelopment1011 ..> StateMilestones1011 : useStateMilestones
+StateMilestones1011 --> HomeStoryMatcher1011
 class ArmyBranchBalanceBar834 <<React>> {
   +KoV, RV i PVO poeni, udjeli i odnos (trenutno i sa naručenim)
 }

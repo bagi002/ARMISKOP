@@ -55,7 +55,7 @@ import {
 } from '../controllers/simulationEconomyController.js';
 import { postFoundCity } from '../controllers/simulationCityFoundController.js';
 import { getIndustryStatistics, getSimulationStatistics } from '../controllers/simulationStatisticsController.js';
-import { getChronicleByTurn, getLatestChronicle, listChronicle } from '../controllers/simulationChronicleController.js';
+import { getChronicleByTurn, getLatestChronicle, listChronicle, listStateMilestones } from '../controllers/simulationChronicleController.js';
 import { registerSimulationArmyRoutes } from './simulationArmyRoutes.js';
 import { registerSimulationWarUnRoutes } from './simulationWarUnRoutes.js';
 import { registerEmbassyRoutes } from './simulationEmbassyRoutes.js';
@@ -88,6 +88,7 @@ simulationRoutes.post('/:simulationId/cities/:cityId/factories/:factoryId/invest
 simulationRoutes.get('/:simulationId/chronicle/editions', listChronicle);
 simulationRoutes.get('/:simulationId/chronicle/editions/latest', getLatestChronicle);
 simulationRoutes.get('/:simulationId/chronicle/editions/:turnNumber', getChronicleByTurn);
+simulationRoutes.get('/:simulationId/chronicle/states/:stateId/milestones', listStateMilestones);
 simulationRoutes.get('/:simulationId/statistics', getSimulationStatistics);
 simulationRoutes.get('/:simulationId/statistics/industry', getIndustryStatistics);
 simulationRoutes.get('/:simulationId/states/:stateId/economy', getSimulationStateEconomy);

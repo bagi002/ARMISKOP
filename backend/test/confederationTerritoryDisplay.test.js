@@ -19,6 +19,7 @@ const { loadUnMemberMetricsForState } = await import('../src/repositories/simula
 
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
 const StateTerritoryCard = load('components/state/overview/StateTerritoryCard.jsx').default;
+const StateFacts = load('components/state/development/StateFacts.jsx').default;
 const StateTerritoryDesk = load('components/state/StateTerritoryDesk.jsx').default;
 const UnMemberCard = load('components/UnMemberCard.jsx').default;
 const { MultiplayerProvider } = load('context/MultiplayerContext.jsx');
@@ -134,21 +135,28 @@ test('StateTerritoryCard, StateTerritoryDesk i UnMemberCard prikazuju tačnu pov
         simulationId: scenario.simulationId,
         mapRecord: null,
         state: confedRecord.state,
-        stateColor: '#247BB4',
-        onOpenSection() {}
+        stateColor: '#247BB4'
       }),
       h(StateTerritoryCard, {
         simulationId: scenario.simulationId,
         mapRecord: null,
         state: ordinaryRecord.state,
-        stateColor: '#558833',
-        onOpenSection() {}
+        stateColor: '#558833'
       })
     ),
     `/simulations/${scenario.simulationId}/states/${scenario.confedId}`
   );
   assert.match(overviewView.container.textContent, /250\.200 km²/);
   assert.match(overviewView.container.textContent, /75\.000 km²/);
+
+  const factsView = await mountWithMultiplayer(
+    t,
+    scenario.simulationId,
+    [scenario.confedId, scenario.ordinaryId],
+    h('div', null, ...[confedRecord, ordinaryRecord].map((record) => h(StateFacts, { key: record.state.id, simulationId: scenario.simulationId, record, occupiedCount: 0, rank: null }))),
+    `/simulations/${scenario.simulationId}/states/${scenario.confedId}`
+  );
+  assert.match(factsView.container.textContent, /250\.200 km²[\s\S]*75\.000 km²/);
 
   const territoryView = await mountWithMultiplayer(
     t,
