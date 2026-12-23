@@ -20423,6 +20423,7 @@
     300 ms, a brojač depeša poskoči kad poraste. Prvi prikaz ekrana ne pokreće liniju ni smjer. Trajanja su ista kao tokeni
     `--ks-prelaz-*`, a `prefers-reduced-motion` gasi sve, i u CSS-u i u JavaScriptu.
 
+- id: REQ-SW-1416
   name: Indeksi baza podataka za ubrzanje obrade poteza u kasnoj partiji
   status: In Review
   refines: REQ-007
