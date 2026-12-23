@@ -24,7 +24,7 @@ test('traka činjenica u Komandnom stolu izostavlja duple gubitke i ne siječe v
     title: 'Granični rat',
     sides: [{ name: 'Republika Srpska' }, { name: 'Susjedna država' }],
     facts,
-    tabs: [{ key: 'overview', label: 'Pregled' }]
+    tabs: React.createElement('nav', { 'aria-label': 'Odjeljci rata' }, 'Pregled')
   }), '/simulations/1/wars/1');
   assert.match(html, /ks-war-facts-bar/);
   assert.match(html, /Jul 1945\./);
