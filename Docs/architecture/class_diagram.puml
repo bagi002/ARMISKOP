@@ -15695,10 +15695,14 @@ class NegotiationVisibility1393 {
   +sanitizeNegotiationsForViewer(negotiations, player)
 }
 
+' REQ-SW-1394: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
+CommandSummaryService1394 ..> HeadquartersTasksUi1394 : procurementNegotiations
+HeadquartersTasksUi1394 ..> HeadquartersDecisionUi1394 : procurement
 ' REQ-SW-1395: provjera prije kraja poteza kad nešto ističe (#901)
 EndTurnButton1395 ..> UseEndTurnCheck1395
 MultiplayerReadyButton1395 ..> UseEndTurnCheck1395
 UseEndTurnCheck1395 ..> EndTurnCheckUi1395
 EndTurnButton1395 --> EndTurnCheckPopover1395
+
 
 @enduml
