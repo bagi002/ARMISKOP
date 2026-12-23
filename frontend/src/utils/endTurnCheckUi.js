@@ -1,32 +1,18 @@
-import { buildHeadquartersDecisions } from './headquartersDecisionUi.js';
-import { buildTaskGroups } from './headquartersTasksUi.js';
+import { countWaitingTasks } from '../../../shared/turnTasks/turnTaskPolicy.js';
+import { buildTaskRows } from './headquartersDecisionUi.js';
 
-// Provjera prije „Završi potez“ / „Spreman za potez“ (REQ-SW-1394, #901):
-// prikazuje najviše 5 stavki koje stvarno ističu u tekućem potezu, bez savjeta i informacija.
+// Provjera prije „Završi potez“ / „Spreman za potez“ (REQ-SW-1395, #901): najviše 5 stavki koje propadaju na kraju ovog
+// poteza. To je grupa „Ističe sada“ istog spiska koji vide Središte i Depeše (REQ-SW-1401).
 const MAX_EXPIRING_ITEMS = 5;
+const NOTHING = Object.freeze({ items: [], total: 0, extraCount: 0 });
 
-function isExpiringInTurn(row, turnNumber) {
-  if (!row || row.info || row.readOnly) return false;
-  if (row.deadline === null || row.deadline === undefined) return false;
-  const deadline = Number(row.deadline);
-  return Number.isFinite(deadline) && deadline <= turnNumber;
+// listTurn je potez na koji se spisak odnosi; spisak prošlog poteza ne zadržava novi.
+function resolveExpiringTurnItems({ groups, simulationId, listTurn, turnNumber, getReturn = () => null }) {
+  if (listTurn == null || turnNumber == null || Number(listTurn) !== Number(turnNumber)) return NOTHING;
+  const rows = buildTaskRows((groups ?? []).filter((group) => group.key === 'now'), { simulationId, turnNumber: Number(turnNumber), getReturn });
+  const items = rows.slice(0, MAX_EXPIRING_ITEMS);
+  const total = countWaitingTasks(rows);
+  return { items, total, extraCount: total - countWaitingTasks(items) };
 }
 
-function resolveExpiringTurnItems({ summary, proposals = null, players = [], ownedIds = [], playerId = null, simulationId, turnNumber, search = '' }) {
-  const currentTurn = Number(turnNumber);
-  if (!summary || !Number.isFinite(currentTurn)) {
-    return { items: [], total: 0, extraCount: 0 };
-  }
-  const groups = buildTaskGroups({ summary, proposals, players, ownedIds, playerId, simulationId });
-  const rows = buildHeadquartersDecisions(groups, currentTurn, { simulationId, search });
-  const expiring = rows
-    .filter((row) => isExpiringInTurn(row, currentTurn))
-    .sort((left, right) => Number(left.deadline) - Number(right.deadline));
-  return {
-    items: expiring.slice(0, MAX_EXPIRING_ITEMS),
-    total: expiring.length,
-    extraCount: Math.max(0, expiring.length - MAX_EXPIRING_ITEMS)
-  };
-}
-
-export { MAX_EXPIRING_ITEMS, isExpiringInTurn, resolveExpiringTurnItems };
+export { MAX_EXPIRING_ITEMS, resolveExpiringTurnItems };

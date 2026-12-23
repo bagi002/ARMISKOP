@@ -35,6 +35,10 @@ function useEconomyNavigation({ groupId, isConfederation, viewOptions, desk, onS
     setDestination(null);
   }, [destination, groupId, isConfederation, view, viewOptions]);
 
+  // Stavka „Za ovaj potez“ navodi kasu koju treba rasporediti (?pot=), pa raspodjela odmah otvara nju (REQ-SW-1401).
+  const potParam = searchParams.get('pot');
+  useEffect(() => { if (potParam) onSelectPot?.(potParam); }, [onSelectPot, potParam]);
+
   const openView = (key, ledger, duty) => setSearchParams((current) => {
     const next = economyViewSearch(current, key, ledger ?? (desk && key === 'ledger' ? ledgerKind : undefined));
     if (!desk) return next;

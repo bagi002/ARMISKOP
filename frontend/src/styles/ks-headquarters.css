@@ -99,9 +99,17 @@
   background: linear-gradient(135deg, var(--ks-uzdignuto), var(--ks-plocha) 80%);
   box-shadow: var(--ks-dubina-dugme);
 }
-.ks-hq-lead-caption { display: flex; align-items: center; gap: 8px; }
-.ks-hq-status { color: var(--ks-tih); }
-.ks-hq-status.is-urgent { color: var(--ks-paznja); }
+.ks-hq-section > h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 8px 6px 4px;
+  color: var(--ks-tih);
+  font: 600 17px/1.1 var(--ks-naslovi);
+}
+.ks-hq-section.is-now > h3 { color: var(--ks-paznja); }
+.ks-hq-advice { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.ks-hq-go { max-width: 82px; color: var(--ks-akcija); font-weight: 600; line-height: 1.15; text-align: right; }
 .ks-hq-lead h3 {
   margin: 0;
   font: 700 28px/1.05 var(--ks-naslovi);
@@ -137,10 +145,8 @@
 }
 .ks-hq-row:hover { background: var(--ks-plocha-vrh); color: var(--ks-tekst); }
 .ks-hq-queue :focus-visible { outline: 2px solid var(--ks-fokus); outline-offset: -2px; }
-.ks-hq-group { grid-template-columns: 1fr auto; }
-.ks-hq-row strong, .ks-hq-row-meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-hq-row strong, .ks-hq-row-meta { display: block; line-height: 1.25; overflow-wrap: anywhere; }
 .ks-hq-row-meta { color: var(--ks-tih); font-size: 15px; }
-.ks-hq-arrow { font-size: 26px; color: var(--ks-tih); }
 .ks-hq-registers { position: relative; font-size: 16px; color: var(--ks-tih); }
 .ks-hq-registers summary { cursor: pointer; padding: 4px; }
 .ks-hq-registers ul {

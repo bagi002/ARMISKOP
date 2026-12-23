@@ -10,6 +10,7 @@ const { MultiplayerProvider, useMultiplayer } = load('context/MultiplayerContext
 const { setModuleView, CLASSIC_VIEW, KOMANDA_VIEW } = load('utils/uiModules.js');
 const { PROPOSAL_EVENT } = load('utils/multiplayerSeat.js');
 const { OPEN_ITEMS_CHANGED_EVENT } = load('utils/dispatchUi.js');
+const { SIMULATION_CHANGED_EVENT } = load('utils/simulationChangeEvents.js');
 const Page = load('pages/SimulationHomePage.jsx').default;
 const Shell = load('components/shell/GameShell.jsx').default;
 const Workspace = load('components/diplomacy/relations/RelationsWorkspace.jsx').default;
@@ -25,6 +26,16 @@ const pending = Array.from({ length: 26 }, (_, index) => ({
   id: index + 101, stateId: 5, stateName: states[0].name, summary: `Odluka ${index + 1}`, expiresTurn: 10 + index, kind: 'exile_unit_formation'
 }));
 pending.push({ id: 222, stateId: 5, stateName: states[0].name, summary: 'Preporuka KF za budžet', expiresTurn: 8, kind: 'confederation_budget_request' });
+const task = (key, source, urgency, title, target, extra = {}) => ({
+  key, source, urgency, title, detail: '', deadlineTurn: null, stateId: 5, stateName: states[0].name, count: 1, target, ...extra
+});
+const TASKS = [
+  task('offer:offer-19', 'offer', 'now', 'Trgovinski sporazum · Susjedna država', { type: 'treaty_offer', id: 19 }, { deadlineTurn: 8 }),
+  task('decision:222', 'decision', 'waiting', 'Preporuka KF za budžet', { type: 'decision', id: 222 }, { info: true, deadlineTurn: 8 }),
+  task('decision:5:x:waiting', 'decision', 'waiting', 'Formiranje jedinice: 26', { type: 'decision', id: 101 }, { count: 26, deadlineTurn: 10 }),
+  task('peace:3', 'peace', 'waiting', 'Ponuda mira: Granični rat', { type: 'peace', id: 38 }, { stateId: null, stateName: null }),
+  task('idle_money:5', 'idle_money', 'better', 'U kasi Vojska stoji 876.765 EUR', { type: 'budgets', id: 5, pot: 'military' }, { severity: 876765 })
+];
 const edition = { turnNumber: 7, month: 4, year: 1960, lead: { category: 'war', title: 'Vijest od posljednjeg poteza', body: 'Na granici je potpisan sporazum.' },
   stories: [{ category: 'economy', title: 'Nova fabrika u gradu' }] };
 const map = {
@@ -100,37 +111,41 @@ async function openHeadquarters(t, model, search = '') {
 const status = () => ({ turnNumber: 8, players: [{ id: 1, ready: false }, { id: 2, ready: false }], proposals: [] });
 
 test('SP otvara tačne pregovore iz prve odluke i vraća izbor, dug red i fokus', async (t) => {
-  const summary = { incomingMail: [mail], wars, counts: { incomingOffers: 1, peaceOffers: 1, pendingDecisions: pending.length } };
+  const summary = { incomingMail: [mail], wars, counts: { incomingOffers: 1, peaceOffers: 1, pendingDecisions: pending.length },
+    tasks: { turnNumber: 8, items: TASKS, failedSources: [] } };
   const model = { mode: 'single_player', status: status(), summary, pending, wars };
   const view = await openHeadquarters(t, model, '?pregled=1');
   const container = view.container;
   assert.ok(findButton(container, 'Završi potez'));
   const lead = find(container, '.ks-hq-lead');
-  assert.match(lead.textContent, /Uskoro dospijeva · potez 9/);
+  assert.match(find(container, '.ks-hq-section.is-now').textContent, /Ističe sada1/);
+  assert.match(lead.textContent, /Trgovinski sporazum · Susjedna država/);
   assert.match(lead.textContent, /važi od poteza 8 do poteza 12/);
-  assert.match(find(container, '.ks-hq-queue-scroll').textContent, /Odluka 26/);
-  assert.match(find(container, '[data-hq-row="decisions-222"]').textContent, /Informacija/);
+  assert.match(find(container, '.ks-hq-queue-scroll').textContent, /Formiranje jedinice: 26/);
+  assert.match(find(container, '[data-hq-row="decision:222"]').textContent, /obavještenje.*Pročitaj/);
+  assert.match(find(container, '.ks-hq-panel-head').textContent, /28 stavki/, 'spojeni red se broji onoliko puta koliko stavki nosi');
+  assert.match(find(container, '.gs-dispatch-button').getAttribute('aria-label'), /Depeše: 28/);
   assert.ok(find(container, '.so-minimap-fog'));
   assert.match(find(container, '.hq-edition-lead').textContent, /Vijest od posljednjeg potezaNa granici je potpisan sporazum/);
   assert.match(find(container, '.hq-edition-other').textContent, /Nova fabrika u gradu/);
   assert.equal(findButton(container, 'Otvori hroniku').getAttribute('href'), PATH + '/chronicle?turn=7');
-  const open = findButton(lead, 'Otvori pregovore');
+  const open = findButton(lead, 'Odgovori');
   await click(open);
   assert.match(container.textContent, /Žito za ugalj/);
   const back = findButton(container, 'Nazad u Središte');
-  assert.equal(back.getAttribute('href'), PATH + '?pregled=1&odluka=offers-offer-19');
+  assert.equal(back.getAttribute('href'), PATH + '?pregled=1&odluka=offer%3Aoffer-19');
   await click(back);
-  assertSameNode(document.activeElement, find(container, '[data-hq-row="offers-offer-19"]'));
-  const peace = find(container, '[data-hq-row="peace-38"]');
+  assertSameNode(document.activeElement, find(container, '[data-hq-row="offer:offer-19"]'));
+  const peace = find(container, '[data-hq-row="peace:3"]');
   const query = new URL(peace.getAttribute('href'), 'https://example.test').searchParams;
   assert.deepEqual([...query.keys()], ['tab', 'from']);
   assert.equal(query.get('tab'), 'negotiations');
   const { buildWarCrumbs } = load('utils/warScreenUi.js');
-  assert.equal(buildWarCrumbs(7, { id: 38, name: 'Rat' }, null, query)[0].to, PATH + '?pregled=1&odluka=peace-38');
+  assert.equal(buildWarCrumbs(7, { id: 38, name: 'Rat' }, null, query)[0].to, PATH + '?pregled=1&odluka=peace%3A3');
 });
 
 test('MP zadržava podatke pri prekidu, potvrđuje i povlači spremnost te vraća stari prikaz', async (t) => {
-  const model = { mode: 'multiplayer', status: status(), summary: { incomingMail: [], counts: {} } };
+  const model = { mode: 'multiplayer', status: status(), summary: { incomingMail: [], counts: {}, tasks: { turnNumber: 8, items: [], failedSources: [] } } };
   const { container, methodCalls } = await openHeadquarters(t, model, '?odluka=offers-offer-99');
   assert.match(container.textContent, /Ništa ne čeka/);
   assert.match(container.textContent, /Vijest od posljednjeg poteza/);
@@ -154,6 +169,30 @@ test('MP zadržava podatke pri prekidu, potvrđuje i povlači spremnost te vrać
   assert.ok(!container.querySelector('.ks-hq'));
   assert.ok(find(container, '.hq-tasks'));
   assert.ok(findButton(container, 'Otvori hroniku'));
+});
+
+test('riješena stavka nestaje bez učitavanja, sakriven savjet se vraća, a neučitan izvor se vidi', async (t) => {
+  const tasks = (items, failedSources = []) => ({ incomingMail: [], counts: {}, tasks: { turnNumber: 8, items, failedSources } });
+  t.after(() => globalThis.localStorage.removeItem('armiskop:hidden-tasks:7:1'));
+  const model = { mode: 'single_player', status: status(), summary: tasks([TASKS[0], TASKS[4]]) };
+  const { container } = await openHeadquarters(t, model);
+  assert.match(find(container, '.ks-hq-panel-head').textContent, /1 stavka/);
+  const refresh = () => React.act(async () => {
+    document.dispatchEvent(new CustomEvent(SIMULATION_CHANGED_EVENT, { bubbles: true, detail: { simulationId: 7 } }));
+  });
+  model.summary = tasks([TASKS[4]]);
+  await refresh();
+  assert.doesNotMatch(container.textContent, /Trgovinski sporazum/);
+  assert.match(container.textContent, /Ništa ne čeka/);
+  assert.match(find(container, '.gs-dispatch-button').getAttribute('aria-label'), /Depeše: 0/);
+  await click(findButton(container, 'Sakrij'));
+  assert.doesNotMatch(container.textContent, /876\.765/);
+  await click(findButton(container, 'Vrati sakrivene savjete (1)'));
+  assert.match(container.textContent, /876\.765/);
+  model.summary = tasks([], ['kase']);
+  await refresh();
+  assert.match(container.textContent, /Nije učitano: kase/);
+  assert.doesNotMatch(container.textContent, /Ništa ne čeka/);
 });
 
 test('kadar Središta prati širinu panela uz isti centar teritorije', async (t) => {

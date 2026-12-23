@@ -12,7 +12,7 @@ function ResolveAction({ item, onOpenInbox, onDone }) {
     onDone();
     if (item.action?.type === 'inbox') onOpenInbox?.(item.action.id);
     else if (item.action?.type === 'inbound-mail') requestOpenInboundMail(item.action.id ?? null);
-    else if (item.action?.id) requestOpenDecision(item.action.id);
+    else if (item.action?.id) requestOpenDecision(item.action.id, { isQueue: Boolean(item.action.isQueue) });
     else requestOpenDispatch();
   };
   return <GameButton size="small" variant="secondary" onClick={open}>Riješi</GameButton>;
@@ -53,8 +53,7 @@ function EndTurnCheckPopover({ items, total, extraCount, confirmLabel, onConfirm
             <div className="gs-turn-check-copy">
               <strong>{item.title}</strong>
               <span>
-                {item.states?.map((state) => state.name).join(', ')}
-                {item.meta ? ` · ${item.meta}` : ''}
+                {[item.states?.map((state) => state.name).join(', '), item.detail].filter(Boolean).join(' · ')}
               </span>
             </div>
             <ResolveAction item={item} onOpenInbox={onOpenInbox} onDone={onClose} />

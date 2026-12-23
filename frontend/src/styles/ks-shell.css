@@ -104,8 +104,8 @@
 }
 [data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-head .ui-eyebrow { display: none; }
 [data-ui-style='komanda'].gs-dispatch-drawer .ui-title { margin: 0; font-size: 34px; line-height: 1.05; }
-[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list button { gap: 3px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha)); box-shadow: var(--ks-dubina-dugme); color: var(--ks-tekst); font: 17px/1.3 var(--ui-font-body); }
-[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list button:is(:hover, :focus-visible) { transform: none; border-color: var(--ks-tekst); }
+[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list :is(a, button) { gap: 3px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: linear-gradient(var(--ks-uzdignuto), var(--ks-plocha)); box-shadow: var(--ks-dubina-dugme); color: var(--ks-tekst); font: 17px/1.3 var(--ui-font-body); }
+[data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list :is(a, button):is(:hover, :focus-visible) { transform: none; border-color: var(--ks-tekst); }
 [data-ui-style='komanda'].gs-dispatch-drawer .gs-dispatch-list span { color: var(--ks-tih); font: 16px/1.35 var(--ui-font-body); }
 
 /* Ploča provjere prije „Završi potez“ / „Spreman za potez“ (REQ-SW-1395, #901). */
@@ -113,6 +113,7 @@
 [data-ui-style='komanda'] .gs-turn-check {
   position: absolute;
   right: 0;
+  left: auto;
   top: calc(100% + 6px);
   display: grid;
   gap: 8px;

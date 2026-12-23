@@ -1,25 +1,24 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { useTurnReportControls } from '../../context/TurnReportContext';
-import { useUiStyle } from '../../context/UiStyleContext';
 import useDrawerFocus from '../../hooks/useDrawerFocus';
 import usePendingDecisionQueue from '../../hooks/usePendingDecisionQueue';
+import useTurnTasks from '../../hooks/useTurnTasks';
 import { TOUR } from '../../tutorial/tutorialTargets';
 import { OPEN_DISPATCH_EVENT, formatDispatchCount } from '../../utils/dispatchUi';
-import { UN_DISPATCH_PARAM, unDispatchOrigin, unResolutionHref } from '../../utils/unDeskUi';
-import { resolveMandatePostLabel } from '../../utils/governmentEngine';
+import { countAwaiting } from '../../utils/headquartersTasksUi';
+import { UN_DISPATCH_PARAM } from '../../utils/unDeskUi';
 import DecisionDossier from '../government/DecisionDossier';
-import { EmptyState, GameButton } from '../ui';
+import DispatchDrawer from './DispatchDrawer';
 
-// Ladica depesa u HUD-u (REQ-SW-575): zlatni brojac, lista odluka mojih drzava desno, odluka kao dosije.
+// Ladica depesa u HUD-u (REQ-SW-575): zlatni brojac, lista desno, odluka kao dosije. Igrac sa sjedistem vidi isti spisak
+// i isti broj kao "Za ovaj potez" na Sredistu (REQ-SW-1401); GM i dalje vidi odluke i glasanja svih drzava.
 // Portal na document.body: ladica ide ispod HUD-a, preko sadrzaja i trake.
 // U partiji sa igracima radi tek kada je izabrano sjediste; red se sam otvara posle novog poteza.
 function DispatchTray({ simulationId, unDecisions = [] }) {
   const multiplayer = useMultiplayer();
-  const uiStyle = useUiStyle();
-  const { pathname, search } = useLocation();
   const [params, setParams] = useSearchParams();
   const enabled = !multiplayer.isLoading && (!multiplayer.usesSeats || Boolean(multiplayer.player));
   const report = useTurnReportControls();
@@ -27,7 +26,9 @@ function DispatchTray({ simulationId, unDecisions = [] }) {
     enabled, turnKey: multiplayer.status?.turnNumber ?? null, isHeld: Boolean(report?.isBlocking), coveredTurn: report?.coveredTurn ?? null
   });
   const [isOpen, setIsOpen] = useState(false);
-  const count = queue.decisions.length + unDecisions.length;
+  const turnTasks = useTurnTasks(simulationId, { withLists: false });
+  const tasks = turnTasks.summary?.tasks ? turnTasks : null;
+  const count = tasks ? countAwaiting(tasks.groups) : queue.decisions.length + unDecisions.length;
   const drawerRef = useDrawerFocus(isOpen && enabled, () => setIsOpen(false));
 
   // Srediste otvara ladicu ili odmah dosije izabrane odluke (REQ-SW-584, REQ-SW-954).
@@ -64,36 +65,8 @@ function DispatchTray({ simulationId, unDecisions = [] }) {
         {count ? <span className="gs-dispatch-count">{formatDispatchCount(count)}</span> : null}
       </button>
       {isOpen ? createPortal(
-        <aside ref={drawerRef} id="gs-dispatch-drawer" className="gs-dispatch-drawer" role="dialog"
-          data-game-drawer="" data-ui-style={uiStyle ?? undefined} aria-label="Depeše" tabIndex={-1}>
-          <header className="gs-dispatch-head">
-            <span className="ui-eyebrow">Odluke na čekanju</span>
-            <h2 className="ui-title">Depeše</h2>
-            <button type="button" className="ui-modal-close" onClick={() => setIsOpen(false)} aria-label="Zatvori">ESC</button>
-          </header>
-          {queue.error ? <p className="form-message error" role="alert">{queue.error}</p> : null}
-          {count === 0 ? <EmptyState title="Nema depeša" message="Sve odluke tvojih država su riješene." /> : (
-            <ul className="gs-dispatch-list">
-              {unDecisions.map((resolution) => (
-                <li key={`un-${resolution.id}`}>
-                  <GameButton className="gs-dispatch-un" variant="ghost" onClick={() => setIsOpen(false)}
-                    to={unResolutionHref(simulationId, resolution, unDispatchOrigin(pathname, search))}>
-                    <strong>#{resolution.resolutionNumber} · {resolution.title}</strong>
-                    <span>UN · čeka glas</span>
-                  </GameButton>
-                </li>
-              ))}
-              {queue.decisions.map((decision) => (
-                <li key={decision.id}>
-                  <button type="button" onClick={() => queue.open(decision.id)}>
-                    <strong>{decision.summary || decision.kind}</strong>
-                    <span>{decision.stateName ?? `Država #${decision.stateId}`} · {resolveMandatePostLabel(decision.post)} · ističe u potezu {decision.expiresTurn}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </aside>,
+        <DispatchDrawer drawerRef={drawerRef} simulationId={simulationId} tasks={tasks} count={count} decisions={queue.decisions} unDecisions={unDecisions}
+          error={queue.error} onOpenDecision={queue.open} onOpenInbox={(id) => multiplayer.setInboxOpen(true, id)} onClose={() => setIsOpen(false)} />,
         document.body
       ) : null}
       {queue.current ? (

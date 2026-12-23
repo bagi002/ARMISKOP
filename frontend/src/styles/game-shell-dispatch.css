@@ -13,12 +13,12 @@
 .gs-dispatch-head { position: relative; display: grid; gap: 2px; padding-right: 48px; }
 .gs-dispatch-head .ui-modal-close { position: absolute; top: 0; right: 0; }
 .gs-dispatch-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.gs-dispatch-list button {
-  width: 100%; display: grid; gap: 4px; padding: 10px 12px; text-align: left; cursor: pointer;
+.gs-dispatch-list :is(a, button) {
+  width: 100%; display: grid; gap: 4px; padding: 10px 12px; text-align: left; text-decoration: none; cursor: pointer;
   background: var(--ui-surface); color: var(--ui-ink); border: 1px solid var(--ui-line); border-left: 3px solid var(--ui-gold);
 }
 .gs-dispatch-list .gs-dispatch-un { display: grid; width: 100%; justify-content: stretch; justify-items: start; text-align: left; }
-.gs-dispatch-list button:hover, .gs-dispatch-list button:focus-visible { border-color: var(--ui-gold); transform: translateX(-4px); }
+.gs-dispatch-list :is(a, button):is(:hover, :focus-visible) { border-color: var(--ui-gold); transform: translateX(-4px); }
 .gs-dispatch-list span { color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .dispatch-dossier-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
 .dispatch-dossier-meta dt { color: var(--ui-dim); font: 11px var(--ui-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; }
@@ -27,7 +27,7 @@
 .dispatch-dossier-consequence { margin: 0 0 14px; color: var(--ui-ink-soft); line-height: 1.45; }
 .ui-mono-note { color: var(--ui-dim); font: 12px var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 @keyframes gs-dispatch-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .gs-dispatch-drawer { animation: none; } .gs-dispatch-list button:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gs-dispatch-drawer { animation: none; } .gs-dispatch-list :is(a, button):hover { transform: none; } }
 @media (max-width: 640px) { .dispatch-dossier-meta { grid-template-columns: 1fr; } }
 
 /* Prelazni ekran poteza (REQ-SW-577). */

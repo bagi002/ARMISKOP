@@ -1,3 +1,5 @@
+import { describeRowDeadline } from '../../utils/headquartersDecisionUi';
+import { FailedSources } from '../headquarters/TaskQueue';
 import { ViewState } from '../ui';
 
 // Šta je propalo jer je istekao rok, a igrač nije odgovorio.
@@ -16,7 +18,7 @@ export function ReportExpired({ items }) {
 
 function describeTask(row, showState) {
   const names = showState ? row.states.map((state) => state.name).join(', ') : '';
-  return [names, Number.isFinite(row.deadline) ? `rok: potez ${row.deadline}` : row.meta].filter(Boolean).join(' · ');
+  return [names, describeRowDeadline(row) || row.detail].filter(Boolean).join(' · ');
 }
 
 // Zahtjevi sa istog spiska kao „Za ovaj potez“; red otvara baš tu stavku (REQ-SW-1383).
@@ -27,17 +29,18 @@ function ReportTasks({ tasks, rows, showState, onOpen }) {
       <div className="tr-scroll">
         <ViewState isLoading={tasks.isLoading} error={tasks.error} hasData={tasks.hasData} onRetry={tasks.reload}
           errorTitle="Zahtjevi nisu učitani" loadingMessage="Učitavanje zahtjeva…">
+          <FailedSources sources={tasks.failedSources} onRetry={tasks.reload} />
           {rows.length ? (
             <ul className="tr-list">
               {rows.map((row) => (
                 <li key={row.key}>
                   <button type="button" className={row.urgent ? 'is-urgent' : undefined} onClick={() => onOpen(row)}>
-                    <strong>{row.title}</strong><span>{row.urgent ? 'Uskoro dospijeva · ' : ''}{describeTask(row, showState)}</span>
+                    <strong>{row.title}</strong><span>{describeTask(row, showState)}</span>
                   </button>
                 </li>
               ))}
             </ul>
-          ) : <p className="tr-empty">Ništa ne čeka tvoj odgovor.</p>}
+          ) : tasks.failedSources.length ? null : <p className="tr-empty">Ništa ne čeka tvoj odgovor.</p>}
         </ViewState>
       </div>
     </section>

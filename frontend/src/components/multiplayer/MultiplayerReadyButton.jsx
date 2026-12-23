@@ -12,9 +12,9 @@ import { GameButton } from '../ui';
 // Spremnost u partiji sa vise igraca (REQ-SW-232, REQ-SW-953): status "Spremni 2 od 4" je odvojen od radnje
 // "Spreman za potez" / "Povuci spremnost". Poslednji spreman pokrece obracun; ostali ga saznaju iz statusa (REQ-SW-666).
 function MultiplayerReadyButton() {
-  const { simulationId, ownedStates, status, player, players, setInboxOpen } = useMultiplayer();
+  const { simulationId, ownedStates, status, player, setInboxOpen } = useMultiplayer();
   const ready = useReadyToggle();
-  const check = useEndTurnCheck({ simulationId, player, players, ownedStates, status });
+  const check = useEndTurnCheck({ simulationId, status });
   const control = resolveTurnControl({ ...ready, hasState: Boolean(ownedStates?.length) });
   // Drugi klik dvoklika ne smije odmah povuci spremnost.
   const onClick = (event) => {

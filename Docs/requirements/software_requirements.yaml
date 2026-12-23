@@ -17524,6 +17524,7 @@
     "Za ovaj potez" i ispod "Od prošlog poteza", a desno sažeta karta sa "Otvori mapu" u postojećem prikazu.
     Komandni sto koristi raspored iz REQ-SW-1293. Na 1366x768 prvi prikaz bez
     skrolovanja vodi do odluka, ponuda, ratova, hronike i mape.
+    Sadržaj, grupe i brojanje spiska "Za ovaj potez" od #879 određuje REQ-SW-1401; ostatak ovog zahtjeva i dalje važi.
     "Za ovaj potez" je red zadataka po vrstama: odluke na čekanju, predlozi za moj pristanak, diplomatske ponude,
     ponude mira i aktivni ratovi. Svaka vrsta ima broj i put na zajednički prikaz, a svaki red naslov, rok ili drugu
     stranu i put na svoju stavku: dosije odluke, dosije ponude, spisak predloga, tab "Pregovori" rata ili stranicu
@@ -20268,5 +20269,21 @@
     ekrani kratkim pojavljivanjem, a sistemski `prefers-reduced-motion` u `ui-tokens.css` gasi sve prelaze i animacije.
     Pravilo je dopisano u `Docs/stil/komandni-sto.md`.
 
-
-
+- id: REQ-SW-1401
+  name: Jedan spisak „Za ovaj potez“ za Središte, Depeše, izvještaj i kraj poteza
+  status: In Review
+  refines: REQ-036
+  description: >
+    Issue #879. Objedinjuje i REQ-SW-1394 (ponude u Nabavci) i izvor podataka provjere prije kraja poteza iz REQ-SW-1395: provjera
+    čita grupu „Ističe sada“ istog spiska. Mijenja red zadataka iz REQ-SW-954 i brojač iz REQ-SW-575 za igrača sa sjedištem. Server uz
+    command-summary vraća tasks { turnNumber, items, failedSources }; stavka nosi izvor, hitnost, naslov, detalj, posljednji
+    potez za odgovor, državu i cilj. „Ističe sada“ su ponude nabavke, odluke i diplomatske ponude koje propadaju na kraju ovog
+    poteza, po istom pravilu kao obračun. „Čeka odluku“ su kasniji rokovi, ponude mira, predlozi, glasanja u UN-u, prazna
+    mjesta u vladi (samo kad postoji slobodan kandidat), manjak opreme poslije Rezerve i naručenog i kasa koja poslije obračuna
+    ide u minus. „Može bolje“ su novac koji stoji (više od pet poteza troškova kase i bar pola prihoda poteza),
+    nezaposlenost od 15% i najmanje pet slobodnih inženjera; vide se najviše tri savjeta. Savjet se može sakriti na pet
+    poteza, a vraća se ranije ako se pogorša za više od četvrtine. Svaka stavka ima jedno dugme koje otvara baš njeno rješenje.
+    Odluke iste vrste i države su jedan red sa brojem. Broj u naslovu Središta i na Depešama je ista funkcija nad istim
+    spiskom; savjeti, obavještenja i ratovi se ne broje. Izvor koji ne uspije ne obara ostale, navodi se po imenu, i tada se
+    ne tvrdi „Ništa ne čeka“. Spisak se ponovo čita poslije svake uspješne radnje igrača, pa riješena stavka nestaje bez
+    učitavanja stranice. Igrač dobija samo stavke svojih država, uz provjeru sjedišta na serveru. GM zadržava dosadašnje Depeše.

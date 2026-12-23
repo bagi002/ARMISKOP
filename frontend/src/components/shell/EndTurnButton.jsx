@@ -15,10 +15,10 @@ import TurnSlot from './TurnSlot';
 // Single player (REQ-SW-580): "Zavrsi potez" (Enter / razmak). Jedini igrac je odmah "svi spremni", pa backend izvrsi
 // potez sa podrazumijevanim obracunom bitaka. Poslije neuspjelog obracuna isto dugme ponavlja zahtjev (REQ-SW-953).
 function EndTurnButton() {
-  const { simulationId, player, players, ownedStates, status, setInboxOpen } = useMultiplayer();
+  const { simulationId, ownedStates, status, setInboxOpen } = useMultiplayer();
   const ready = useReadyToggle();
   const shortcutMode = useShortcutMode();
-  const check = useEndTurnCheck({ simulationId, player, players, ownedStates, status });
+  const check = useEndTurnCheck({ simulationId, status });
   const control = resolveTurnControl({ ...ready, autoSeat: true, hasState: Boolean(ownedStates?.length) });
   const actions = { end: ready.markReady, reload: requestTurnRefresh };
   const rawAct = ready.canAct && !control.isBusy ? actions[control.action] : null;
