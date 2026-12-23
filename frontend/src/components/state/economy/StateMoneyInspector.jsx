@@ -1,7 +1,8 @@
 import { resolvePotMeta } from '../../../utils/stateBudgetPotsUi';
 import { formatSettlementAmount, resolveEntryDestination } from '../../../utils/stateSettlementDeskUi';
 import { GameButton } from '../../ui';
-import { percent } from './StateMoneyTable';
+
+const percent = (value) => value == null ? '—' : `${value}%`;
 
 function BudgetPotDetail({ pot, canEdit, onTransfer }) {
   if (!pot) return null;
@@ -12,6 +13,7 @@ function BudgetPotDetail({ pot, canEdit, onTransfer }) {
       <dl>
         <div><dt>Trenutno u kasi</dt><dd>{formatSettlementAmount(pot.balance)}</dd></div>
         <div><dt>Dospjele obaveze</dt><dd>{formatSettlementAmount(pot.mandatory)}</dd></div>
+        {pot.planned > 0 ? <div><dt>Planirana ulaganja ministra</dt><dd>{formatSettlementAmount(pot.planned)}</dd></div> : null}
         <div><dt>Obavezni minimum</dt><dd>{percent(pot.minimumShare)}</dd></div>
       </dl>
       <table className="ui-table ks-budget-pot-preview">
@@ -19,7 +21,7 @@ function BudgetPotDetail({ pot, canEdit, onTransfer }) {
         <tbody>
           <tr><th scope="row">Udio u prilivu</th><td>{percent(pot.share)}</td>{canEdit ? <td>{percent(pot.applied)}</td> : null}</tr>
           <tr><th scope="row">Očekivani priliv</th><td>{formatSettlementAmount(pot.currentIncome)}</td>{canEdit ? <td>{formatSettlementAmount(pot.draftIncome)}</td> : null}</tr>
-          <tr><th scope="row">Poslije plaćanja</th><td>{formatSettlementAmount(pot.currentAfter)}</td>{canEdit ? <td>{formatSettlementAmount(pot.draftAfter)}</td> : null}</tr>
+          <tr><th scope="row">Poslije obračuna</th><td>{formatSettlementAmount(pot.currentAfterPlan)}</td>{canEdit ? <td>{formatSettlementAmount(pot.draftIncome === null ? null : pot.after)}</td> : null}</tr>
         </tbody>
       </table>
       <div className="ks-finance-actions">

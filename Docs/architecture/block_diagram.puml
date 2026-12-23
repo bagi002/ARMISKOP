@@ -4698,7 +4698,8 @@ LateTurnIdx923 --> DB : 11 indeksa (bez punog SCAN-a)
 
 ' REQ-SW-1419: raspodjela do 100% (#1012)
 component "Raspodjela do 100%\n(shareBalanceUi, useShareBalance, ShareSlider)" as ShareBalance1012
-component "Novac po kasama\n(StateMoneyTable)" as MoneyShares1012
+component "Tok novca i kase\n(StateMoneyStream, StatePotCards, stateMoneyStreamUi)\n(REQ-SW-1425)" as MoneyShares1012
+EconomyDesk889 --> MoneyShares1012 : prilivi, plaćanja i nacrt
 component "Budžeti vojski\n(DefenseArmyBudgets)" as ArmyShares1012
 component "Nacionalnosti u editoru mapa\n(MapEditorShareEditor)" as NationShares1012
 MoneyShares1012 --> ShareBalance1012

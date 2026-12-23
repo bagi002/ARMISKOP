@@ -1,43 +1,14 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { formatTransferAmount } from '../../../utils/stateBudgetDeskUi';
-import { buildSettlementEntries, formatSettlementAmount, resolveSettlementEntry } from '../../../utils/stateSettlementDeskUi';
+import { buildMoneyStream, describePotCard } from '../../../utils/stateMoneyStreamUi';
+import { buildSettlementEntries, resolveSettlementEntry } from '../../../utils/stateSettlementDeskUi';
 import { GameButton, GameModal } from '../../ui';
 import ConfederationBudgetRecommendationCard from '../ConfederationBudgetRecommendationCard';
 import StateBudgetTransferForm from '../StateBudgetTransferForm';
 import { BudgetPotDetail, SettlementEntryDetail } from './StateMoneyInspector';
-import StateMoneyTable from './StateMoneyTable';
+import StateMoneyStream from './StateMoneyStream';
+import StatePotCards from './StatePotCards';
 import { StateConfirmedSettlement } from './StateSettlementSheet';
-
-// Traka udjela u boji namjenskih kasa; prati nacrt dok je zbir 100%.
-function AllocationRibbon({ rows, valid }) {
-  return (
-    <div className="ks-economy-ribbon" aria-hidden="true">
-      {rows.map(({ key, share, applied }) => ({ key, size: valid ? applied : share })).filter(({ size }) => size > 0)
-        .map(({ key, size }) => <i key={key} data-pot={key} style={{ flexGrow: size }} />)}
-    </div>
-  );
-}
-
-function SettlementEntries({ title, entries, available, selected, onSelect, detailId }) {
-  const headingId = useId();
-  return (
-    <section aria-labelledby={headingId}>
-      <h4 id={headingId}>{title}</h4>
-      {entries.length ? (
-        <ul className="ks-economy-entries">
-          {entries.map((entry) => (
-            <li key={entry.id}>
-              <button type="button" aria-pressed={entry.id === selected} aria-controls={detailId} onClick={() => onSelect(entry.id)}>
-                <span>{entry.label}</span>
-                <strong>{formatSettlementAmount(entry.amount)}</strong>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : <p className="ks-economy-empty">{available ? 'Nema stavki za obračun.' : 'Podaci nisu dostupni.'}</p>}
-    </section>
-  );
-}
 
 function BudgetFooter({ draft }) {
   return (
@@ -49,7 +20,7 @@ function BudgetFooter({ draft }) {
   );
 }
 
-// Kartica „Novac“ (REQ-SW-1387): obračun i raspodjela po kasama u istoj tabeli, ispod njih stavke obračuna,
+// Kartica „Novac“ (REQ-SW-1387, REQ-SW-1425): slika toka novca, ispod nje kase kao kartice sa raspodjelom,
 // a desno detalj izabrane kase ili stavke. `showsPot` otvara detalj kase (stara adresa ?view=budgets).
 function StateMoneyDesk({ record, settlement, draft, views, simulationId, stateId, isConfederation, canEdit, showsPot, onChanged, onOpenView, onOpenLedger, onReturnToLedger, refreshError, onRetry }) {
   const budgets = record?.budgets;
@@ -60,10 +31,13 @@ function StateMoneyDesk({ record, settlement, draft, views, simulationId, stateI
   const detailId = useId();
   useEffect(() => { if (showsPot) setPot(true); }, [showsPot]);
 
-  const { rows } = draft.preview;
+  const { rows: draftRows } = draft.preview;
+  const ministerForecast = record?.ministerForecast;
+  const rows = useMemo(() => draftRows.map((row) => describePotCard(row, ministerForecast)), [draftRows, ministerForecast]);
   const pot = rows.find(({ key }) => key === draft.selected) ?? rows[0];
   const potShown = isPot && Boolean(pot);
-  const entries = buildSettlementEntries(record);
+  const entries = useMemo(() => buildSettlementEntries(record), [record]);
+  const stream = useMemo(() => buildMoneyStream({ entries, rows, ministerForecast }), [entries, ministerForecast, rows]);
   const entry = resolveSettlementEntry(entries, entryId, settlement.after);
   const selectPot = (key) => {
     draft.setSelected(key);
@@ -73,7 +47,6 @@ function StateMoneyDesk({ record, settlement, draft, views, simulationId, stateI
     setEntryId(id);
     setPot(false);
   };
-  const listProps = { selected: potShown ? null : entry?.id, onSelect: selectEntry, detailId };
 
   return (
     <div className="ks-economy-work ks-money-desk">
@@ -81,32 +54,32 @@ function StateMoneyDesk({ record, settlement, draft, views, simulationId, stateI
         <header className="ks-finance-header">
           <div>
             <h3>Novac po kasama</h3>
-            {budgets ? <p>U kasama <strong>{formatSettlementAmount(budgets.total ?? settlement.budget)}</strong> · Očekivani priliv <strong>{formatSettlementAmount(budgets.expectedIncome)}</strong></p> : null}
+            <p><strong>Procjena sljedećeg obračuna.</strong> Debljina trake je iznos.</p>
           </div>
           {onReturnToLedger ? <GameButton size="small" onClick={onReturnToLedger}>Nazad na stavku u Knjizi</GameButton> : null}
         </header>
-        <div className="ks-scroll ks-economy-money ks-economy-allocation">
+        <div className="ks-scroll ks-economy-money">
           {refreshError && record ? <p className="ks-finance-notice ks-tone-bad" role="status">
             {refreshError} <GameButton size="small" onClick={onRetry}>Osvježi podatke</GameButton>
           </p> : null}
+          <StateMoneyStream stream={stream} settlement={settlement} selectedEntry={entry?.id} selectedPot={potShown ? pot.key : null} detailId={detailId}
+            shortPots={new Set(rows.filter(({ isShort }) => isShort).map(({ key }) => key))} onSelectEntry={selectEntry} onSelectPot={selectPot} />
           {rows.length ? (
             <>
-              <AllocationRibbon rows={rows} valid={draft.preview.valid} />
-              <StateMoneyTable draft={draft} canEdit={canEdit} selected={potShown ? pot.key : null} onSelect={selectPot} />
-              {canEdit ? (
-                <p className="ks-finance-notice" role="status">
-                  {draft.balance.limit || draft.preview.message || (draft.dirty ? 'Nacrt ima ukupno 100% i spreman je za čuvanje.' : 'Važeća raspodjela · 100%. Pomjeri klizač, a ostale kase se same poravnaju.')}
-                </p>
-              ) : <p className="ks-finance-notice">Samo pregled. Raspodjelu i prenose može mijenjati vlasnik {isConfederation ? 'konfederacije' : 'države'}.</p>}
+              <StatePotCards pots={rows} draft={draft} canEdit={canEdit} selected={potShown ? pot.key : null} onSelect={selectPot} />
               {draft.notice ? <p role="status" className={`ks-finance-notice ks-tone-${draft.notice.tone}`}>{draft.notice.text}</p> : null}
-              {canEdit ? <BudgetFooter draft={draft} /> : null}
             </>
           ) : <p className="ks-tone-quiet">{record ? 'Budžet nije podijeljen: ova država nema namjenske kase.' : 'Raspodjela nije dostupna.'}</p>}
-          <div className="ks-economy-flows">
-            <SettlementEntries title="Očekivani prilivi" entries={entries.income} available={settlement.inflow !== null} {...listProps} />
-            <SettlementEntries title="Dospjela plaćanja" entries={entries.expense} available={settlement.outflow !== null} {...listProps} />
-          </div>
         </div>
+        {rows.length ? (
+          <div className="ks-money-save">
+            <p className="ks-finance-notice" role={canEdit ? 'status' : undefined}>
+              {canEdit ? draft.balance.limit || draft.preview.message || (draft.dirty ? 'Nacrt ima ukupno 100% i spreman je za čuvanje.' : 'Važeća raspodjela · 100%. Pomjeri klizač, a ostale kase se same poravnaju.')
+                : `Samo pregled. Raspodjelu i prenose može mijenjati vlasnik ${isConfederation ? 'konfederacije' : 'države'}.`}
+            </p>
+            {canEdit ? <BudgetFooter draft={draft} /> : null}
+          </div>
+        ) : null}
       </div>
       <aside className="ks-plate ks-scroll ks-economy-side ks-budget-inspector">
         <section id={detailId}>

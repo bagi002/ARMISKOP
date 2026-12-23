@@ -15790,6 +15790,15 @@ class StateDutiesDesk1387 <<component>>
 class StateDutyDossier1387 <<component>>
 StateEconomyTab1387 ..> UseEconomyNavigation1387
 StateEconomyTab1387 *-- StateMoneyDesk1387 : obračun i raspodjela
+class "StateMoneyStream (REQ-SW-1425)" as StateMoneyStream1013 <<component>>
+class "StatePotCards (REQ-SW-1425)" as StatePotCards1013 <<component>>
+class "stateMoneyStreamUi (REQ-SW-1425)" as StateMoneyStreamUi1013 <<module>> {
+  +buildMoneyStream({ entries, rows, ministerForecast, height }) : incomes, pots, payments, bands
+  +describePotCard(row, ministerForecast) : change, after, isShort, cover
+}
+StateMoneyDesk1387 *-- StateMoneyStream1013
+StateMoneyDesk1387 *-- StatePotCards1013
+StateMoneyDesk1387 ..> StateMoneyStreamUi1013
 StateEconomyTab1387 *-- StateDutiesDesk1387
 StateDutiesDesk1387 ..> StateDutiesUi1387
 StateDutiesDesk1387 *-- StateDutyDossier1387

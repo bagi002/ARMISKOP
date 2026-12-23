@@ -309,8 +309,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Povratak iz dosijea države čuva prethodnu sekciju diplomatije i perspektivu izabrane države.
 - **Država → Ekonomija** (REQ-SW-1296, REQ-SW-1387) u Samostalnoj i običnoj Mrežnoj igri ima kartice **Novac**,
   **Obaveze** i **Knjiga**, a konfederacija i svoju. Traka modula uvijek pokazuje sljedeći obračun izabrane države.
-  U Novcu isti red prati kasu kroz priliv, plaćanja i stanje poslije obračuna i kroz raspodjelu: upiši procenat u
-  „Nacrt“ i odmah vidiš novi priliv i stanje. Čuva se kad je zbir 100%; nacrt ostaje pri prelasku između kartica.
+  Novac počinje slikom toka: prilivi, kase i plaćanja, a debljina trake je iznos (REQ-SW-1425). Kartica kase kaže stanje,
+  promjenu i dokle staje za obaveze: pomjeri udio i odmah vidiš novi tok i stanje. Čuva se kad je zbir 100%; nacrt ostaje pri prelasku između kartica.
   Prenos između kasa je u detalju izabrane kase i prikazuje obje kase prije potvrde. Obaveze su jedan spisak po roku:
   dugovi i potraživanja, rate ugovora, održavanje, plate i UN, uz filter vrste i prijevremenu otplatu u dosijeu.
   U Knjizi izaberi vrstu, period i stavku za detalje i povezane obaveze, kredite ili transakcije (REQ-SW-1297).
