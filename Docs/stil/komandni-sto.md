@@ -75,6 +75,13 @@ Svjetlo pada odozgo. Zato svaka izdignuta površina ima svijetlu gornju ivicu od
 
 Ploče su razmaknute 10–14 px, a od ivice ekrana 14 px (`--ks-rub`). Ugao je zaobljen 3 px. Ploča se ne stavlja u ploču.
 
+### Kratki prelazi (REQ-SW-1400, #902)
+
+- Tri trajanja u `ks-tokens.css`: `--ks-prelaz-dugme` (`120ms`), `--ks-prelaz-kartica` (`160ms`) i `--ks-prelaz-panel` (`200ms`); izlaz traje kraće (`--ks-prelaz-izlaz: 120ms`).
+- Dugme i red mijenjaju samo boju, ivicu i `opacity`, ne veličinu ni položaj.
+- Panel i dijalog ulaze pomakom od `8 px` uz pojavljivanje (`opacity`, `transform`). Nijedna radnja ne čeka kraj animacije.
+- Sistemski `prefers-reduced-motion` gasi sve prelaze i animacije; nova opcija u Podešavanjima se ne dodaje.
+
 ## Slova
 
 - **Barlow Condensed** 600 i 700: naslovi, glavni meni, „Završi potez“ i iznosi koji nose odluku.

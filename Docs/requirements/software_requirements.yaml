@@ -20257,5 +20257,16 @@
     izostavlja stavke `loss-a` i `loss-b` koje su već prikazane u tabelama gubitaka ispod, a klasa `.ks-war-facts-bar`
     dozvoljava prelamanje i ukida `text-overflow: ellipsis` na vrijednostima, pa se početak, trajanje, vodstvo, bitke i
     teritorija vide cijeli na 1920 × 1080. Klasični prikaz zadržava sve stavke.
+- id: REQ-SW-1400
+  name: Kratki prelazi na dugmadima, karticama i panelima Komandnog stola
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #902. Dopuna REQ-SW-1283 i REQ-SW-1284. `ks-tokens.css` uvodi tokene trajanja: `--ks-prelaz-dugme` (120 ms),
+    `--ks-prelaz-kartica` (160 ms), `--ks-prelaz-panel` (200 ms) i `--ks-prelaz-izlaz` (120 ms). `ks-controls.css` animira
+    isključivo `opacity`, `transform`, boju i ivicu bez čekanja na kraj animacije. Panel i dijalog ulaze pomakom od 8 px,
+    ekrani kratkim pojavljivanjem, a sistemski `prefers-reduced-motion` u `ui-tokens.css` gasi sve prelaze i animacije.
+    Pravilo je dopisano u `Docs/stil/komandni-sto.md`.
+
 
 
