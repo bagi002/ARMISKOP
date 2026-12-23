@@ -20183,3 +20183,13 @@
     sa predloženim nazivom i dugmetom „Objavi rat“ i šalje otisak viđenog pregleda. Ako se stanje promijenilo, server vraća
     409 war_preview_changed sa novim pregledom i rat ne nastaje. Kad server ne dozvoljava rat, radnja je zaključana njegovim
     razlogom. Pregled traži vlasništvo nad našom stranom. Igrač ne vidi „Strana A/B“; GM zadržava obrazac sa dvije strane.
+
+- id: REQ-SW-1398
+  name: Boja promjene prati značenje, a promjena zaokružena na nulu piše bez promjene
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #874. Dopuna REQ-SW-622 i REQ-SW-1283. U traci statistike Hronike (`PaperFront.jsx`) pad nezaposlenosti i broja
+    aktivnih ratova boji se kao povoljan ishod (`up`), dok rast tih pokazatelja ostaje nepovoljan (`down`). Na Pregledu,
+    Narodu i zaglavlju države (`stateTrendsUi.js`, `stateCommandHeaderUi.js`) promjena koja se pri prikazanoj preciznosti
+    zaokruži na nulu prikazuje „bez promjene“ bez strelice i bez boje smjera.

@@ -4555,4 +4555,6 @@ component "Objava rata\n(procjena, potvrda)" as WarDeclare886
 component "Pregled objave rata\n(probna transakcija, posljedice, otisak)" as WarPreview886
 WarDeclare886 --> WarPreview886 : POST wars/preview, POST wars + previewKey
 WarPreview886 --> DB : prava pravila, pa ROLLBACK
+' REQ-SW-1398: boja promjene po značenju (#874)
+component "Semantika promjena\n(PaperFront, stateTrendsUi)" as DeltaSem874
 @enduml

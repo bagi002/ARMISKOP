@@ -7998,6 +7998,9 @@ Work894 --> Player894 : radnja prema odnosu, „Mi i oni“, korist
 Player894 -> Work894 : Ponudi trgovinu
 Work894 -> Api894 : POST diplomacy/offers
 note over Db894 : na kraju poteza recordTurnSnapshot\nbilježi odnos svakog para
+' REQ-SW-1398: boja promjene po značenju (#874)
+UI874 -> PaperFront874 : render trake statistike (deltaTone)
+UI874 -> StateTrends874 : buildStateTrends (bez promjene za zaokruženu 0)
 @enduml
 
 newpage Objava rata uz posljedice (#886, REQ-SW-1392)
