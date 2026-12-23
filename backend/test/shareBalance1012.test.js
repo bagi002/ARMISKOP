@@ -106,7 +106,7 @@ test('Novac: klizač i broj daju isto, priliv se mijenja odmah, a brava i minimu
   const { container, field, set, drafts } = await openMoney(t);
   await set('Klizač za Vojska', 70);
   assert.deepEqual(drafts(), [70, 15, 15]);
-  assert.match(container.querySelector('.ks-money-table').textContent, /700 EUR/);
+  assert.match(container.querySelector('.ks-pot-cards').textContent, /Poslije obračuna850 EUR/);
   await set('Klizač za Vojska', 60);
   assert.deepEqual(drafts(), [60, 20, 20], 'gore pa nazad vraća početno');
   await set('Nacrt za Vojska', 70);

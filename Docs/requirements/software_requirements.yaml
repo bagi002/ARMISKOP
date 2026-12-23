@@ -20112,9 +20112,9 @@
   refines: REQ-002
   description: >
     Issue #889. Dopuna REQ-SW-1296 na Komandnom stolu; ostale teme zadržavaju raniji raspored. „Novac“ spaja obračun i
-    raspodjelu: isti red tabele pokazuje kasu, stanje, priliv, plaćanja i stanje poslije obračuna, pa važeći procenat, nacrt,
-    razliku i minimum. Upisani procenat odmah mijenja priliv i stanje u svom redu, i kad zbir nije 100%; čuvanje i dalje traži
-    100% i zadovoljen minimum. Ispod su očekivani prilivi i dospjela plaćanja, desno detalj izabrane kase ili stavke,
+    raspodjelu: ista kartica kase pokazuje stanje, promjenu i stanje poslije obračuna i udio u prilivu (REQ-SW-1425), a važeći
+    procenat, priliv i minimum su u detalju. Upisani procenat odmah mijenja priliv i stanje na svojoj kartici, i kad zbir nije 100%; čuvanje i dalje traži
+    100% i zadovoljen minimum. Iznad su očekivani prilivi i dospjela plaćanja, desno detalj izabrane kase ili stavke,
     potvrđeni obračun i preporuka KF. „Obaveze“ su jedan spisak po roku: svaki dug i potraživanje, neplaćene rate ugovora,
     održavanje, plate, UN i ostalo, uz filter vrste i zbir duga; zbirne stavke se ne broje dva puta, završeni dugovi su na
     dnu. Dosije desno nosi sve ranije podatke i prijevremenu otplatu. Filter i izabrana stavka stoje u adresi. Stare
@@ -20668,3 +20668,19 @@
     Uz grafikon stoji lična karta: glavni grad, površina, broj gradova, okupirane zone, mjesto među susjedima po izabranom
     pokazatelju na kraju posljednjeg završenog poteza i tri najveća grada. Susjed je država sa zajedničkom granicom na mapi.
     Ostaju ulazi „Otvori gradove“, „Glavna mapa“ i, u egzilu, „Otvori Ustanak“. Raniji prikaz zadržava malu mapu.
+
+- id: REQ-SW-1425
+  name: Tok novca i kase kao kartice u Novcu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1013. Dopuna REQ-SW-1387, REQ-SW-1396 i REQ-SW-1419. „Novac“ počinje slikom toka: očekivani prilivi lijevo, kase u
+    sredini, dospjela plaćanja desno. Debljina trake je iznos, u istoj razmjeri u cijeloj slici, a najveća stavka je prva. Zbir
+    traka jednak je prilivima i plaćanjima iz računice u traci modula. Priliv se dijeli po procentima, i u nacrtu, a plaćanje
+    ide iz kase koja ga plaća; ulaganja ministara se dijele po resoru. Procjene su označene riječju i isprekidanom, bljeđom
+    trakom, a potvrđeni obračun ostaje na svojoj ploči. Izbor stavke ili kase ističe njene trake i otvara detalj desno.
+    Ispod je svaka kasa kartica u svojoj stalnoj boji: stanje, promjena, stanje poslije obračuna, koliko poteza može da plaća
+    obaveze i udio u prilivu (klizač, broj i brava). Stanje poslije obračuna uključuje planirana ulaganja ministra, ali najviše
+    onoliko koliko kasi ostane poslije obaveza, pa je zbir važećih kasa isti kao u računici. Kasa kojoj ne staje ima crveni
+    okvir, znak „!“ i iznos koji nedostaje, i na kartici i u toku. Važeći udio i minimum su u detalju kase. Red za čuvanje
+    raspodjele je uvijek vidljiv na dnu. Stranica se ne pomjera, a sa mnogo stavki klizi samo ploča.

@@ -29,52 +29,19 @@
 }
 .ks-economy-money, .ks-economy-side { padding: 12px 14px 16px; }
 .ks-economy-work h4, .ks-economy-confirmed h4 { margin: 0; font: 700 27px/1.1 var(--ks-naslovi); }
-.ks-economy-ribbon {
-  display: flex;
-  height: 13px;
-  overflow: hidden;
-  border: 1px solid var(--ks-crna);
-  border-radius: var(--ks-oblina);
-  background: var(--ks-udubljeno);
-}
-.ks-economy-allocation [data-pot='military'] { --ks-kasa: var(--ks-kasa-vojska); }
-.ks-economy-allocation [data-pot='education'] { --ks-kasa: var(--ks-kasa-obrazovanje); }
-.ks-economy-allocation [data-pot='industry'] { --ks-kasa: var(--ks-kasa-industrija); }
-.ks-economy-allocation [data-pot='infrastructure'] { --ks-kasa: var(--ks-kasa-infrastruktura); }
-.ks-economy-allocation [data-pot='foreign'] { --ks-kasa: var(--ks-kasa-spoljne); }
-.ks-economy-ribbon i { background: linear-gradient(var(--ks-sjaj-zetona), transparent 55%), var(--ks-kasa, var(--ks-ivica)); }
-.ks-economy-ribbon i + i { box-shadow: inset 1px 0 var(--ks-crna); }
-.ks-economy-entries { margin: 0; padding: 0; list-style: none; }
-.ks-economy-flows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.ks-economy-flows h4 { margin-bottom: 7px; }
-.ks-economy-entries, .ks-economy-detail, .ks-economy-empty, .ks-economy-confirmed {
+.ks-money-desk [data-pot='military'] { --ks-kasa: var(--ks-kasa-vojska); }
+.ks-money-desk [data-pot='education'] { --ks-kasa: var(--ks-kasa-obrazovanje); }
+.ks-money-desk [data-pot='industry'] { --ks-kasa: var(--ks-kasa-industrija); }
+.ks-money-desk [data-pot='infrastructure'] { --ks-kasa: var(--ks-kasa-infrastruktura); }
+.ks-money-desk [data-pot='foreign'] { --ks-kasa: var(--ks-kasa-spoljne); }
+.ks-economy-detail, .ks-economy-confirmed {
   border: 1px solid var(--ks-linija);
   border-radius: var(--ks-oblina);
   background: var(--ks-udubljeno);
   box-shadow: var(--ks-dubina-udubljeno);
 }
-.ks-economy-entries li + li { border-top: 1px solid var(--ks-linija); }
-.ks-economy-entries button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 39px;
-  padding: 5px 10px;
-  border: 0;
-  border-left: 3px solid transparent;
-  color: var(--ks-tekst);
-  background: transparent;
-  font: inherit;
-  text-align: left;
-}
-.ks-economy-entries button strong { white-space: nowrap; }
-.ks-economy-entries button:hover { background: var(--ks-plocha); }
-.ks-economy-entries button[aria-pressed='true'] { border-left-color: var(--ks-akcija); background: var(--ks-uzdignuto); }
-.ks-economy-entries button:focus-visible { outline-offset: -3px; }
 .ks-economy-side h4 { margin-bottom: 7px; }
-.ks-economy-detail, .ks-economy-confirmed, .ks-economy-empty { padding: 10px 12px; }
+.ks-economy-detail, .ks-economy-confirmed { padding: 10px 12px; }
 .ks-economy-detail h5 { margin: 3px 0; font: 700 27px/1.1 var(--ks-naslovi); }
 .ks-economy-detail p, .ks-economy-confirmed p { margin: 0; }
 .ks-economy-detail > .ui-button, .ks-economy-confirmed > .ui-button { margin-top: 10px; }
@@ -82,14 +49,6 @@
 .ks-economy-confirmed dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
 .ks-economy-confirmed dd { font-size: 26px; }
 
-/* Novac (REQ-SW-1387): obračun i raspodjela po kasama u istoj tabeli. */
-.ks-money-desk .ks-economy-money { flex: 1; min-height: 0; }
-.ks-money-table small { margin-left: 8px; font-size: 14px; }
-.ks-money-table .is-allocation { border-left: 1px solid var(--ks-ivica); }
-.ks-money-table .ks-finance-row-button { padding-left: 9px; border-left: 4px solid var(--ks-kasa, var(--ks-ivica)); }
-.ks-money-desk .ks-economy-ribbon { margin-bottom: 8px; }
-.ks-money-desk .ks-budget-footer { padding: 0 0 12px; border-top: 0; }
-.ks-money-desk .ks-economy-flows { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--ks-linija); }
 .ks-economy-side > * + * { margin-top: 14px; }
 
 /* Obaveze (REQ-SW-1387): zbir dugova, spisak po roku i dosije stavke. */

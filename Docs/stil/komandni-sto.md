@@ -160,7 +160,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 | Ekonomija → Konfederacija | doprinosi i procjena priliva, pravila republika i budžetske preporuke na posebnim karticama |
 | Odnosi → Arhiva | hronologija i završeni predmeti svih država na odvojenim pločama |
 | Svijet → Odnosi i sporazumi | karta javnih odnosa svih država sa skalom crvenih i zelenih nijansi i spiskom tačnih vrijednosti; zasebna kartica važećih sporazuma |
-| Ekonomija | kartice, nalaz i računica u jednoj traci; ispod traka podjele priliva, obračun po kasama; desno uzrok i sljedeći korak |
+| Ekonomija | kartice, nalaz i računica u jednoj traci; ispod tok novca i kase kao kartice; desno uzrok i sljedeći korak |
 | Odbrana → Pregled | kasa sa trakom troškova i manjak opreme lijevo, glavna radnja „Naruči“ na dnu; ministar, mandat i posljednje odluke desno, a na njihovom mjestu otvoreni detalj (REQ-SW-1411) |
 | Odbrana → Mandat | nosilac i kasa u traci sa karticama, smjernice lijevo, pravila „Važi sada / Nacrt“ desno |
 
@@ -204,10 +204,11 @@ obračuna. Saldo priliva i plaćanja je zasebno označen. Ime države i period o
 uvijek stoji tekst koji razlikuje procjenu, nedostupnu procjenu i potvrđeni zatvoreni potez. Kartice su Novac, Obaveze i
 Knjiga, a konfederacija ima i svoju (REQ-SW-1387). Ploče se pomjeraju unutar ekrana.
 
-**Novac** ima jednu tabelu: isti red nosi kasu kroz obračun (stanje, priliv, plaćanje, poslije obračuna) i kroz raspodjelu
-(važeći procenat, nacrt, razlika, minimum). Nacrt je klizač, broj i brava (`ShareSlider`, REQ-SW-1419): ostale kase
-se same poravnaju, pa je zbir uvijek 100%, a priliv i stanje se mijenjaju odmah. Boja kase u redu je legenda trake iznad tabele. Ispod su stavke priliva i plaćanja, a desno
-detalj izabrane kase ili stavke. Nacrt preživi promjenu kartice i ima oznaku na kartici Novac.
+**Novac** počinje slikom toka (REQ-SW-1425): prilivi lijevo, kase u sredini, plaćanja desno, a debljina trake je iznos. Boja
+trake je stalna boja kase. Procjena ima riječ „procjena“ i isprekidanu, bljeđu traku. Ispod su kase kao kartice: stanje, promjena,
+poslije obračuna, dokle staje za obaveze i udio kao klizač, broj i brava (`ShareSlider`, REQ-SW-1419); ostale kase se same poravnaju.
+Kasa kojoj ne staje ima crveni okvir, „!“ i iznos koji nedostaje. Važeći udio i minimum su u detalju desno. Nacrt preživi
+promjenu kartice i ima oznaku na kartici Novac, a red za čuvanje je uvijek na dnu ploče.
 
 **Obaveze** su registar po roku sa filterom vrste: svaki dug i potraživanje, rate ugovora, održavanje, plate i UN. Završeni
 dugovi su na dnu. Dosije desno nosi uslove i radnju izabrane stavke. Filter i izabrana stavka stoje u adresi.

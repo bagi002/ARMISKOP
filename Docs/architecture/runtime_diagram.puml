@@ -8061,7 +8061,7 @@ Company896 --> Panel896 : nova ponuda ili odbijanje, krug + 1
 Player896 -> Panel896 : Potpiši ovu varijantu
 @enduml
 
-newpage Novac i Obaveze (#889, REQ-SW-1387)
+newpage Novac i Obaveze (#889, #1013, REQ-SW-1387, REQ-SW-1425)
 actor "Igrač" as Player889
 participant "StateEconomyTab" as Tab889
 participant "StateMoneyDesk" as Money889
@@ -8069,8 +8069,9 @@ participant "StateDutiesDesk" as Duties889
 participant "Finansije (API)" as Api889
 Player889 -> Tab889 : Ekonomija ili stara adresa ?view=
 Tab889 -> Money889 : obračun i nacrt raspodjele
-Player889 -> Money889 : upiši procenat kase
-Money889 --> Player889 : novi priliv i stanje u istom redu
+Money889 --> Player889 : tok prilivi → kase → plaćanja i kartice kasa
+Player889 -> Money889 : pomjeri udio kase
+Money889 --> Player889 : nova debljina traka i novo stanje na kartici
 Player889 -> Money889 : stavka plaćanja
 Money889 -> Tab889 : kartica Obaveze i izabrana stavka
 Tab889 -> Duties889 : filter i stavka iz adrese
