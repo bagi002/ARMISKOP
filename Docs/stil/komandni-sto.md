@@ -212,7 +212,11 @@ promjenu kartice i ima oznaku na kartici Novac, a red za čuvanje je uvijek na d
 
 **Obaveze** su registar sa filterom vrste: svaki dug i potraživanje, rate ugovora, održavanje, plate i UN. Spisak ima dijelove
 (REQ-SW-1427): sljedeći obračun, kasnije, nama stiže i završeno. Dio tabele ima naslov na ploči i zbir desno; zbir prvog
-dijela je isti kao „Dospjela plaćanja“ u traci modula. Dosije desno nosi uslove i radnju izabrane stavke. Filter i izabrana stavka stoje u adresi.
+dijela je isti kao „Dospjela plaćanja“ u traci modula. Desno je izabrana stavka kao službeni dokument. Filter i izabrana stavka stoje u adresi.
+
+**Papir van Hronike (REQ-SW-1428):** samo za službeni dokument koji se čita, npr. obavezu. Koristi klasu `paper` i boje `--paper-*`, pa
+je isti u obje palete. Red je: država i ministarstvo, broj i datum, predmet, tekst, podaci, zbir, potpis. Bez nosioca funkcije potpisuje
+„Vršilac dužnosti“. Na papiru nema dugmadi ni filtera: radnje su na ploči ispod njega, a široka tabela se otvara u prozoru.
 
 **Knjiga** ima stalni izbor vrste i perioda, registar stavki i desnu ploču s iznosom i povezanim podacima. Iz povezanog
 prikaza igrač se vraća na istu stavku. Stare vrijednosti `view=` vode na karticu koja je preuzela sadržaj.

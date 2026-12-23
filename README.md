@@ -313,7 +313,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   promjenu i dokle staje za obaveze: pomjeri udio i odmah vidiš novi tok i stanje. Čuva se kad je zbir 100%; nacrt ostaje pri prelasku između kartica.
   Prenos između kasa je u detalju izabrane kase i prikazuje obje kase prije potvrde. Obaveze razdvajaju šta se plaća u sljedećem
   obračunu, šta kasnije i šta stiže nama, svaki dio sa zbirom (REQ-SW-1427):
-  dugovi i potraživanja, rate ugovora, održavanje, plate i UN, uz filter vrste i prijevremenu otplatu u dosijeu.
+  dugovi i potraživanja, rate ugovora, održavanje, plate i UN, uz filter vrste. Izabrana obaveza je službeni dokument na papiru,
+  sa zbirom i potpisom nadležnog ministra, a radnje su ispod njega (REQ-SW-1428).
   U Knjizi izaberi vrstu, period i stavku za detalje i povezane obaveze, kredite ili transakcije (REQ-SW-1297).
   Članica može pregledati novac i knjigu zajedničke kase. Stari linkovi na raspodjelu i dugove i dalje rade.
 - **Raspodjela do 100%** (REQ-SW-1419): kase i budžeti vojski imaju klizač, broj i bravu. Ostale stavke se same poravnaju, zaključane

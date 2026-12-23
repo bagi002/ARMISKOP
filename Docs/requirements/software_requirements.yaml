@@ -20682,3 +20682,16 @@
     računici modula, pa sadrži i planirana ulaganja ministara, zaostale rate i popust na reparacije. Procjena je označena sa ≈.
     Kasnije rate su poredane po potezu u kojem dospijevaju. Potraživanja ne ulaze u zbir plaćanja, a završeni dugovi su na dnu.
     Filter vrste radi u svim dijelovima; tada prvi dio pokazuje zbir vrste i ukupan iznos. Prazan dio se ne prikazuje, osim prvog.
+
+- id: REQ-SW-1428
+  name: Obaveza kao službeni dokument na papiru
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1015. Dopuna REQ-SW-1387 i REQ-SW-1427. Detalj izabrane obaveze je dokument na papiru Hronike: zaglavlje sa državom i
+    nadležnim ministarstvom, broj i datum, predmet, tekst, podaci, zbir i potpis. Isti obrazac imaju održavanje, plate, dug,
+    potraživanje, rata ugovora, plaćanja UN i planirana ulaganja ministara. Potpisuje nosilac nadležne funkcije u vladi, a kad
+    je mjesto prazno, vršilac dužnosti. Održavanje vojske se čita kao izvještaj: ukupan iznos, tri najskuplje stavke rečenicom,
+    pa zbirovi po kategoriji, spremnosti i vojsci. Puna tabela naoružanja sa filterom otvara se u prozoru. Radnje (prijevremena
+    otplata, otvaranje ugovora, Knjiga) su dugmad ispod papira i uvijek su vidljive, a dug dokument klizi na ploči. Papir je
+    isti u obje palete, sa slovima od najmanje 13 px. Odgovor GET finances dobija polje ministers (funkcija i ime nosioca).
