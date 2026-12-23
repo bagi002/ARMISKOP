@@ -8293,4 +8293,22 @@ participant "Obrada poteza" as Turn923
 database "SQLite" as Db923
 Turn923 -> Db923 : upiti nad istorijom, ugovorima, isporukama i ulaganjima
 Db923 --> Turn923 : SEARCH USING INDEX (umjesto SCAN)
+
+newpage Raspodjela koja se sama poravna do 100% (#1012, REQ-SW-1419)
+actor "Igrač" as Player1012
+participant "ShareSlider" as Slider1012
+participant "useShareBalance" as Hook1012
+participant "shareBalanceUi" as Rule1012
+participant "POST /budget-shares" as Api1012
+Player1012 -> Slider1012 : pomjeri klizač ili upiši broj
+Slider1012 -> Hook1012 : move(kasa, vrijednost)
+Hook1012 -> Rule1012 : balanceShares(polazna raspodjela, minimumi, brave)
+Rule1012 --> Hook1012 : zbir tačno 100%, da li je stao na granici
+Hook1012 --> Player1012 : novi procenti, priliv i stanje; razlog ako je klizač stao
+opt brava
+  Player1012 -> Hook1012 : toggleLock(kasa)
+  Hook1012 --> Player1012 : poravnavanje je više ne dira
+end
+Player1012 -> Api1012 : Sačuvaj raspodjelu
+Api1012 --> Player1012 : potvrda ili greška, nacrt ostaje
 @enduml

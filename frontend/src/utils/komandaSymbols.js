@@ -19,6 +19,8 @@ const KOMANDA_SYMBOLS = Object.freeze({
   formacija: 'M4 4h28v16H4zM18 8v8M14 12h8',
   reorganizacija: 'M4 8h20l-5-5M32 16H12l5 5',
   jos: 'M7 12h3M17 12h3M27 12h3',
+  zakljucano: 'M10 11h16v9H10zM13 11V8a5 5 0 0110 0v3M18 14v3',
+  otkljucano: 'M10 11h16v9H10zM13 11V6a5 5 0 0110 0M18 14v3',
   filter: 'M8 4h20l-8 9v7l-4 2v-9z'
 });
 

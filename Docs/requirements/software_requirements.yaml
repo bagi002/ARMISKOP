@@ -20498,3 +20498,18 @@
     prikazani dijelovi, a panel kaže koliko je jedinica sakriveno. Zona odgovornosti se računa iz cijele formacije. Izbor vida
     ostaje u povratnoj adresi mape (`mapBranch`), pa ga povratak iz dosijea vraća. „Prikaži na mapi“ za jedinicu
     drugog vida vraća prikaz na Sve.
+
+- id: REQ-SW-1419
+  name: Raspodjela u procentima koja se sama poravna do 100%
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #1012. Dopuna REQ-SW-1387 i REQ-SW-1325. Svaka kasa na kartici Novac i svaka vojska u Budžetima vojski ima klizač,
+    polje sa brojem i bravu. Kad se jedna stavka poveća, ostale se ravnomjerno smanje, i obrnuto, pa je zbir uvijek tačno 100%
+    u cijelim procentima. Računa se od raspodjele prije pomjeranja te stavke: pomjeranje gore pa nazad vraća početno stanje.
+    Zaključana stavka se ne mijenja poravnavanjem. Nijedna kasa ne ide ispod svog minimuma ni ispod nule; klizač stane kad
+    ostale nemaju šta da daju i napiše zašto. Upis broja daje isto što i klizač, a broj van granica se poslije Entera ili
+    izlaska iz polja vraća na najbližu dozvoljenu vrijednost. Priliv i stanje u redu se mijenjaju odmah. Kod vojski se prvo
+    troši neraspoređeni dio, a smanjenje se vraća u njega. Pravilo je u jednoj funkciji (`shareBalanceUi.balanceShares`), a
+    koristi je i podjela nacionalnosti u editoru mapa. Dugme „Dopuni do 100%“ na kartici Novac više nije potrebno. Server i
+    dalje provjerava zbir i minimume.

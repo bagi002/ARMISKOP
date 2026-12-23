@@ -1,7 +1,13 @@
+import { useRef } from 'react';
+import { balanceShares } from '../../utils/shareBalanceUi';
 import { GameButton } from '../ui';
 
-// Procenti po nacionalnosti (REQ-SW-644); bez unosa vazi 100% titularna vlasnika grada.
+const STEP = 0.01;
+
+// Procenti po nacionalnosti (REQ-SW-644); bez unosa vazi 100% titularna vlasnika grada. Kad se jedna promijeni, ostale se
+// poravnaju do 100% istim pravilom kao kase (REQ-SW-1419).
 function MapEditorShareEditor({ title, shares, catalog, titularId, onChange }) {
+  const anchor = useRef(null);
   if (!shares) {
     return (
       <div className="me-shares">
@@ -15,7 +21,15 @@ function MapEditorShareEditor({ title, shares, catalog, titularId, onChange }) {
   const total = Object.values(shares).reduce((sum, value) => sum + (Number(value) || 0), 0);
   const isValid = Math.abs(total - 100) <= 0.01;
   const unused = catalog.filter((entry) => !Object.hasOwn(shares, entry.id));
-  const without = (id) => Object.fromEntries(Object.entries(shares).filter(([key]) => key !== id));
+  const move = (id, target) => {
+    const isSame = anchor.current?.id === id && anchor.current.result === shares;
+    const base = isSame ? anchor.current.base : shares;
+    const result = target === '' ? { ...shares, [id]: '' } : balanceShares({ base, key: id, target: Number(target), step: STEP }).shares;
+    anchor.current = { id, base, result };
+    onChange(result);
+  };
+  // Udio uklonjene nacionalnosti prelazi na ostale.
+  const without = (id) => Object.fromEntries(Object.entries(balanceShares({ base: shares, key: id, target: 0, step: STEP }).shares).filter(([key]) => key !== id));
   return (
     <div className="me-shares">
       <strong>{title}</strong>
@@ -25,7 +39,7 @@ function MapEditorShareEditor({ title, shares, catalog, titularId, onChange }) {
           <label key={id} className="me-share-row">
             <span>{name}</span>
             <input type="number" min="0" max="100" step="0.1" value={value}
-              onChange={(event) => onChange({ ...shares, [id]: event.target.value === '' ? '' : Number(event.target.value) })} />
+              onChange={(event) => move(id, event.target.value)} />
             <GameButton size="small" variant="ghost" aria-label={`Ukloni: ${name}`} disabled={Object.keys(shares).length === 1}
               onClick={() => onChange(without(id))}>×</GameButton>
           </label>
