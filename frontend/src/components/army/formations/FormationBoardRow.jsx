@@ -10,7 +10,7 @@ import { FillBar } from '../../ui';
 
 function FillCell({ row }) {
   if (row.fill === null) return '—';
-  return <span className="ks-formation-fill"><FillBar ratio={row.fill} tone={resolveFillTone(row.fill)} label="Popuna" /><span>{formatFillWithShortage(row.fill, row.missing)}</span></span>;
+  return <span className="ks-formation-fill"><FillBar motionKey={`formacija:${row.id}`} ratio={row.fill} tone={resolveFillTone(row.fill)} label="Popuna" /><span>{formatFillWithShortage(row.fill, row.missing)}</span></span>;
 }
 
 function DistanceCell({ row }) {

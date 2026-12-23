@@ -4633,4 +4633,11 @@ component "Podešavanja: klizač Zvuk" as SoundSettings900
 SoundSettings900 --> GameSound900 : jačina 0–100
 GameSound900 --> SoundFiles900 : učitava poslije prve radnje igrača
 note right of GameSound900 : okidači su glavno dugme, potvrđena radnja\nservera, nova stavka spiska i kraj poteza
+
+' REQ-SW-1414: Vidljiva promjena podataka (#903)
+component "Pokret podataka\n(dataMotion)" as DataMotion903
+component "Kasa, tabele i trake" as MovingParts903
+MovingParts903 --> DataMotion903 : ranije prikazana vrijednost
+DataMotion903 --> MovingParts903 : odbroji, zasvijetli ili klizi
+note right of DataMotion903 : pokret prati samo radnju ili potez\ni čeka dok ekran poteza pokriva igru
 @enduml

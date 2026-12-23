@@ -36,7 +36,7 @@ const COLUMNS = [
     render: (factory) => (
       <span className="asset-level-cell">
         <span>Nv. {factory.level}</span>
-        <FillBar className="mini-track" ratio={factory.progressPercent / 100} label={`Napredak nivoa ${factory.name}`} />
+        <FillBar motionKey={`fabrika:${factory.id}`} className="mini-track" ratio={factory.progressPercent / 100} label={`Napredak nivoa ${factory.name}`} />
       </span>
     )
   },

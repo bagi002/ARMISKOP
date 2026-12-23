@@ -20382,3 +20382,16 @@
     promjena pusti klik kao probu, Enter isključuje i vraća, izbor se pamti, a oštećen zapis vraća 50. Datoteke su napravljene
     računom (`frontend/scripts/generateSounds.mjs`), licenca je CC0, zajedno su manje od 300 kB i rade bez interneta. Greška
     u učitavanju utiša samo taj zvuk. Svaka informacija iz zvuka postoji i na ekranu.
+
+- id: REQ-SW-1414
+  name: Vidljiva promjena podataka
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #903. Kasa u gornjoj traci se odbroji do nove vrijednosti za najviše 600 ms; tačna vrijednost je odmah u DOM-u za
+    čitač ekrana. Red zajedničke tabele zasvijetli jednom za 800 ms kad se poslije radnje ili poteza promijeni neki njegov
+    prikazan broj. Traka popune i traka odnosa klize 300 ms do nove vrijednosti, a odnos prelazi preko sredine bez skoka. Prvo
+    učitavanje, promjena filtera, perioda ili nacrta i promjena izabrane države se ne animiraju, a red se ne označava kad je
+    zaokružena vrijednost ista. Brze uzastopne promjene završavaju na tačnoj vrijednosti. Poslije poteza ekran se ponovo
+    montira, pa se prikazane vrijednosti pamte 15 s i pokret kreće od njih. Dok obrada, prikaz poteza, Hronika ili izvještaj
+    pokrivaju igru, pokret čeka. `prefers-reduced-motion` odmah prikazuje kraj. Radnja nikad ne čeka animaciju.

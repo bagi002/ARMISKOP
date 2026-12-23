@@ -1,6 +1,7 @@
 // Bazne UI komponente dizajn sistema igre (REQ-SW-571, REQ-SW-620, REQ-SW-952).
 export { default as Chip } from './Chip';
 export { default as ConfirmDialog } from './ConfirmDialog';
+export { default as CountingNumber } from './CountingNumber';
 export { default as DataTable } from './DataTable';
 export { default as EmptyState } from './EmptyState';
 export { default as ErrorState } from './ErrorState';

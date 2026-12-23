@@ -82,6 +82,13 @@ Ploče su razmaknute 10–14 px, a od ivice ekrana 14 px (`--ks-rub`). Ugao je z
 - Panel i dijalog ulaze pomakom od `8 px` uz pojavljivanje (`opacity`, `transform`). Nijedna radnja ne čeka kraj animacije.
 - Sistemski `prefers-reduced-motion` gasi sve prelaze i animacije; nova opcija u Podešavanjima se ne dodaje.
 
+### Promjena podataka (REQ-SW-1414, #903)
+
+- Broj koji treba da se odbroji ide kroz `CountingNumber`, sa `subject` za ono čiji je broj. Ekran ne pravi svoje odbrojavanje.
+- `DataTable` sama osvijetli red sa promijenjenim brojem. Tabela zato mora imati `label`, a brojčane kolone `numeric`.
+- `FillBar` i `RelationMeter` klize sami; `motionKey` im dodaj kad traka treba da klizi i poslije poteza.
+- Pokret prati samo radnju ili potez, nikad filter ili nacrt, i čeka dok ekran poteza pokriva igru.
+
 ### Zvuk (REQ-SW-1413, #900)
 
 - Zvuk pušta samo `playSound(name)` iz `utils/gameSound.js`, a okidači su na jednom mjestu, u `utils/gameSoundTriggers.js`. Ekran ne pravi svoj zvuk.

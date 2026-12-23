@@ -47,7 +47,8 @@ function DataTable({
 
   if (sortedRows.length === 0) return <EmptyState title={emptyTitle} message={emptyMessage} action={emptyAction} announce={Boolean(emptyAction)} />;
 
-  const scrollProps = stickyHeader ? { role: 'region', 'aria-label': label ?? (typeof caption === 'string' ? caption : 'Tabela'), tabIndex: 0 } : undefined;
+  const name = label ?? (typeof caption === 'string' ? caption : null);
+  const scrollProps = stickyHeader ? { role: 'region', 'aria-label': name ?? 'Tabela', tabIndex: 0 } : undefined;
 
   return (
     <div className={joinClasses('ui-table-wrap', stickyHeader && 'is-sticky', wrapClassName)} {...scrollProps}>
@@ -62,6 +63,7 @@ function DataTable({
             return (
               <DataTableRow
                 key={key}
+                memoryKey={name ? `red:${name}:${key}` : undefined}
                 row={row}
                 columns={columns}
                 isSelected={selectedKey !== undefined && key === selectedKey}

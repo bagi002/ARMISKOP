@@ -30,7 +30,7 @@ function StateArmyCard({ simulationId, army, showState, detail, canOpen }) {
       </dl>
       <label className="state-army-readiness">
         Popuna puškom: {!known ? '—' : readiness === null ? '— (nema ljudstva)' : `${Math.round(readiness)}%`}
-        <FillBar ratio={readinessRatio} label="Popuna puškom" tone={readinessRatio !== null && readinessRatio < 0.7 ? 'warn' : ''} />
+        <FillBar motionKey={`vojska:${army.id}`} ratio={readinessRatio} label="Popuna puškom" tone={readinessRatio !== null && readinessRatio < 0.7 ? 'warn' : ''} />
       </label>
       <GameButton size="small" variant="ghost" to={`/simulations/${simulationId}/armies/${army.id}`} disabled={!canOpen}>
         Otvori vojsku

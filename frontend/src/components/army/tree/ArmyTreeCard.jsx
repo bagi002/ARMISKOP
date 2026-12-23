@@ -38,7 +38,7 @@ function ArmyTreeCard({ row, tree, children, onCollapse = null, isCollapsed = fa
           onClick={(event) => { event.stopPropagation(); onCollapse(row.id); }} onDoubleClick={(event) => event.stopPropagation()}>{isCollapsed ? '▸' : '▾'}</button>
       ) : null}
       {children}
-      <FillBar ratio={row.fill} tone={tone} label="Popuna" />
+      <FillBar motionKey={`stablo:${row.id}`} ratio={row.fill} tone={tone} label="Popuna" />
     </article>
   );
 }
