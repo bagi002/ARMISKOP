@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import WarModalShell from './WarModalShell';
 import WarSideEditor from './WarSideEditor';
+import { WAR_SIDE_ROLES } from '../utils/simulationWarsUi';
 import { GameButton } from './ui';
 
 
@@ -29,8 +30,8 @@ function WarParticipantsModal({ war, availableParticipantOptions, isSaving, erro
       <form className="war-kit-form" onSubmit={handleSubmit}>
         <div className="war-side-toggle" role="radiogroup" aria-label="Strana rata">
           {[
-            { key: 'A', label: war.sideAName },
-            { key: 'B', label: war.sideBName }
+            { key: 'A', tag: WAR_SIDE_ROLES.A, label: war.sideAName },
+            { key: 'B', tag: WAR_SIDE_ROLES.B, label: war.sideBName }
           ].map((option) => (
             <button
               key={option.key}
@@ -41,7 +42,7 @@ function WarParticipantsModal({ war, availableParticipantOptions, isSaving, erro
               onClick={() => setSide(option.key)}
               disabled={isSaving}
             >
-              <span className="war-side-tag">Strana {option.key}</span>
+              <span className="war-side-tag">{option.tag}</span>
               <strong>{option.label}</strong>
             </button>
           ))}
@@ -49,6 +50,7 @@ function WarParticipantsModal({ war, availableParticipantOptions, isSaving, erro
 
         <WarSideEditor
           side={side}
+          tag="Novi učesnici"
           name={side === 'A' ? war.sideAName : war.sideBName}
           selectedParticipantIds={participantIds}
           blockedParticipantIds={[]}
@@ -66,7 +68,7 @@ function WarParticipantsModal({ war, availableParticipantOptions, isSaving, erro
 
         <div className="ui-modal-actions">
           <GameButton variant="primary" type="submit" busy={isSaving} busyLabel="Dodavanje…" disabled={participantIds.length === 0}>
-            {`Dodaj na stranu ${side}`}
+            {`Dodaj na stranu: ${side === 'A' ? war.sideAName : war.sideBName}`}
           </GameButton>
           <GameButton variant="ghost" onClick={onClose} disabled={isSaving}>
             Odustani

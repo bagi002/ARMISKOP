@@ -4550,4 +4550,9 @@ component "Tuđa država\n(Mi i oni, radnja, korist ambasade)" as ForeignState89
 component "Poređenje država\n(javni profil + istorija odnosa)" as StateComparison894
 ForeignState894 --> StateComparison894 : GET diplomacy/states/:id/compare/:drugi
 StateComparison894 --> DB : simulation_relation_turn_stats, statistika poteza
+' REQ-SW-1392: objava rata igrača (#886)
+component "Objava rata\n(procjena, potvrda)" as WarDeclare886
+component "Pregled objave rata\n(probna transakcija, posljedice, otisak)" as WarPreview886
+WarDeclare886 --> WarPreview886 : POST wars/preview, POST wars + previewKey
+WarPreview886 --> DB : prava pravila, pa ROLLBACK
 @enduml

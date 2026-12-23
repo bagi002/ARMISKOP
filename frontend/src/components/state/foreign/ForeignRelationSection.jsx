@@ -44,7 +44,7 @@ function ForeignRelationSection({ simulationId, row, diplomacy, access, history 
         <DossierEvents history={buildPairHistory(stateId, row.stateId, record.pairEvents ?? [])} names={names} />
       </div>
       {form ? (
-        <RelationActionModal form={form} record={record} names={names} busy={busy} error={error} onClose={() => setForm(null)}
+        <RelationActionModal simulationId={simulationId} form={form} record={record} names={names} busy={busy} error={error} onClose={() => setForm(null)}
           onSendOffer={(offer) => closeAfter(diplomacy.sendOffer(simulationId, offer))}
           onSendUnification={(targetId) => closeAfter(diplomacy.sendUnification(simulationId, stateId, targetId))} />
       ) : null}

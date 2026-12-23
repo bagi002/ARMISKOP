@@ -19,6 +19,7 @@ import {
   createWar,
   getWarDetail,
   listWars,
+  previewWar,
   updateWar
 } from '../controllers/simulationWarController.js';
 import { concludeBattle, getBattleDetail, withdrawBattleUnits } from '../controllers/simulationBattleController.js';
@@ -28,6 +29,7 @@ import { listWarNegotiations, negotiationAction, proposeUprisingMediation } from
 function registerSimulationWarUnRoutes(router) {
   router.get('/:simulationId/wars', listWars);
   router.post('/:simulationId/wars', createWar);
+  router.post('/:simulationId/wars/preview', previewWar);
   router.get('/:simulationId/wars/:warId', getWarDetail);
   router.patch('/:simulationId/wars/:warId', updateWar);
   router.post('/:simulationId/wars/:warId/participants', consentInterceptor('war_participants'), addWarParticipants);

@@ -4,6 +4,7 @@ import {
   createWarRecord,
   getWarDetailRecord,
   listWarRecords,
+  previewWarRecord,
   updateWarRecord
 } from '../services/simulationWarService.js';
 import { resolveWarErrorResponse } from '../services/warErrors.js';
@@ -30,6 +31,10 @@ async function createWar(request, response) {
   await respondWith(response, 201, () => createWarRecord(request.params.simulationId, request.body));
 }
 
+async function previewWar(request, response) {
+  await respondWith(response, 200, () => previewWarRecord(request.params.simulationId, request.body));
+}
+
 async function getWarDetail(request, response) {
   await respondWith(response, 200, () => getWarDetailRecord(request.params.simulationId, request.params.warId));
 }
@@ -52,4 +57,4 @@ async function createPeaceAgreement(request, response) {
   );
 }
 
-export { addWarParticipants, createPeaceAgreement, createWar, getWarDetail, listWars, updateWar };
+export { addWarParticipants, createPeaceAgreement, createWar, getWarDetail, listWars, previewWar, updateWar };

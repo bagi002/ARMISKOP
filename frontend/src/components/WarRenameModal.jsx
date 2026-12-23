@@ -45,7 +45,7 @@ function WarRenameModal({ war, isSaving, errorMessage, onClose, onSubmit }) {
 
         <div className="war-rename-grid">
           <label>
-            Naziv strane A
+            Naziv strane koja je objavila rat
             <input
               type="text"
               value={draft.sideAName}
@@ -56,7 +56,7 @@ function WarRenameModal({ war, isSaving, errorMessage, onClose, onSubmit }) {
             />
           </label>
           <label>
-            Naziv strane B
+            Naziv napadnute strane
             <input
               type="text"
               value={draft.sideBName}

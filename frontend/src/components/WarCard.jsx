@@ -1,7 +1,7 @@
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { withReturnPath } from '../utils/cityReturnPath';
 import WarParticipantChips from './WarParticipantChips';
-import { formatPoints, formatTerritory, formatWarDate, formatWarDuration } from '../utils/simulationWarsUi';
+import { WAR_SIDE_ROLES, formatPoints, formatTerritory, formatWarDate, formatWarDuration } from '../utils/simulationWarsUi';
 import { resolveWarSideColor } from '../utils/warRoomUi';
 import { describeWarPeace } from '../utils/warHubUi';
 import { carryMapReturn, describeWarStatus } from '../utils/warScreenUi';
@@ -13,7 +13,7 @@ function WarCardSide({ side, sideKey, isLeading }) {
     <section className={`war-card-side side-${sideKey.toLowerCase()} ${isLeading ? 'leading' : ''}`}
       style={{ '--side-color': resolveWarSideColor(side.participants, sideKey) }}>
       <div className="war-card-side-heading">
-        <span className="war-side-tag">Strana {sideKey}{isLeading ? ' · vodi' : ''}</span>
+        <span className="war-side-tag">{WAR_SIDE_ROLES[sideKey]}{isLeading ? ' · vodi' : ''}</span>
         <strong>{side.name}</strong>
       </div>
       <WarParticipantChips participants={side.participants} />
@@ -71,7 +71,7 @@ function WarCard({ war, simulationId, playerId = null }) {
         <div><dt>Bitke</dt><dd>{war.activeBattleCount} u toku · {war.completedBattleCount} završenih</dd></div>
         <div><dt>Gubici</dt><dd>{war.totalLostQuantity} kom. · {formatPoints(war.totalLostPoints)} poena</dd></div>
         <div><dt>Vodi</dt><dd className={`war-leader war-leader-${war.leadingSide ?? 'draw'}`}>{war.leadingSideName}</dd></div>
-        <div><dt>Teritorija strane A</dt><dd>{formatTerritory(war.netTerritoryForSideA)}</dd></div>
+        <div><dt>Teritorija: {war.sideAName}</dt><dd>{formatTerritory(war.netTerritoryForSideA)}</dd></div>
       </dl>
 
       <div className="war-card-sides">

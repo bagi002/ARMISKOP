@@ -4,6 +4,7 @@ import useUiModule from '../hooks/useUiModule';
 import { ViewState } from '../components/ui';
 import SimulationWarsView from '../components/SimulationWarsView';
 import useSimulationWars from '../hooks/useSimulationWars';
+import { readActiveState, resolveActiveState } from '../utils/activeStateUi';
 import { useMultiplayer } from '../context/MultiplayerContext';
 
 function WarsWorkspace({ simulationId }) {
@@ -12,6 +13,10 @@ function WarsWorkspace({ simulationId }) {
   const isPlayer = multiplayer.usesSeats && Boolean(multiplayer.player);
   const ownedStateIds = new Set((multiplayer.ownedStates ?? []).map((state) => Number(state.id)));
   const { snapshot, isLoading, error, visibleWars, scopedWars, controls, modal, actions } = useSimulationWars(simulationId, { usesSeats: isPlayer, ownedStateIds });
+
+  // Rat objavljuje država izabrana u gornjoj traci (REQ-SW-1392); posmatrač i igrač bez države vide zaključanu radnju.
+  const active = resolveActiveState({ pathname: '', storedId: readActiveState(simulationId), ownedStates: multiplayer.ownedStates });
+  const declaring = multiplayer.usesSeats ? { stateId: active?.id ?? null, blocker: active ? null : 'Rat objavljuje samo igrač koji vodi državu.' } : null;
 
   // Učitavanje i greška sa ponovnim pokušajem kroz ViewState (REQ-SW-952, REQ-SW-958).
   return (
@@ -26,7 +31,7 @@ function WarsWorkspace({ simulationId }) {
             snapshot={snapshot} desk={desk}
             visibleWars={visibleWars}
             scopedWars={scopedWars}
-            playerId={multiplayer.player?.id ?? null}
+            playerId={multiplayer.player?.id ?? null} declaring={declaring}
             controls={controls}
             modal={modal}
             actions={actions}

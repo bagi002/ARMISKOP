@@ -227,6 +227,9 @@ Pripadnost, bazni grad i povratak su u drugoj traci, a rjeđi pokazatelji pod �
 U registru su aktivni ratovi, pregovori i arhiva odvojeni. Izabrani predmet ima strane, stanje i direktnu radnju.
 Odluke bitke, odnos snaga i mapa fronta su u prvom prikazu, iznad toka rundi. Završeni dokumenti se otvaraju iz arhive.
 Povratak iz bitke koristi kameru mape ili prikaz vojske iz kojeg je bitka otvorena.
+Objava rata (REQ-SW-1392) ima dva koraka u istom prozoru. Procjena ima odnos snaga lijevo, a posljedice i povod za rat desno.
+Potvrda ponavlja posljedice, nudi naziv i jedina ima opasnu radnju „Objavi rat“. Igrač nikad ne vidi „Strana A/B“, nego
+„Objavili rat“ i „Napadnuti“. Zabranjena objava je zaključana radnja sa razlogom servera.
 
 ### Nabavka
 
