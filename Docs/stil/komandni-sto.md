@@ -331,6 +331,8 @@ kretanje strana se samo zamijeni. Komande su iznad papira: kartice rubrika lijev
 - **Slike (REQ-SW-1380, REQ-SW-1381):** karta za rat i granice, grafikon za brojke, inače fotografija ili ilustracija prema periodu izdanja
   (1945–1969, 1970–1994, 1995–2019, 2020–2050). Stariji periodi su crno-bijeli; od 1970-ih/1980-ih nadalje mogu biti i u boji. Potpis uvijek kaže
   šta je na slici i razlikuje „Arhivska fotografija“ (uz autora i licencu) od „Ilustracija“ (napravljena slika, bez lažnog arhivskog potpisa).
+- **Konfederacija na karti (REQ-SW-1426):** spoljna granica 3 px i jedan natpis, a granice članica tanke i isprekidane. Natpise članica
+  ima samo karta uz vijest o njima.
 - **Praznina:** strana se popunjava jačim vijestima i slikama, nikad razmakom. Članak koji ne staje nastavlja se na navedenoj strani.
 - **Nova slika u biblioteci:** slobodna licenca (CC BY 2.0 ili slobodnija, npr. CC BY 3.0/4.0, CC0 ili javno vlasništvo) ili napravljena ilustracija
   (npr. Gemini), WebP širine do 760 px, red u `photosState.js` ili `photosLand.js` i red u
