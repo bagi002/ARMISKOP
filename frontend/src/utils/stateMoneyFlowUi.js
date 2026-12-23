@@ -15,9 +15,10 @@ function buildEconomyKpis(record) {
   const settlement = resolveSettlement(record);
   const balance = settlement.inflow - settlement.outflow;
   const owed = record.debts?.owedSummary ?? { remainingAmount: 0, installmentPerTurn: 0, activeCount: 0 };
+  const hasMinisterSpend = Number(record.ministerForecast?.total ?? 0) > 0;
   return [
     { key: 'inflow', label: 'Stiže pri obračunu', value: formatRoundedCurrency(settlement.inflow), hint: 'porez, fabrike, teritorija, rate', tone: 'green' },
-    { key: 'outflow', label: 'Plaća se pri obračunu', value: formatRoundedCurrency(settlement.outflow), hint: 'održavanje, rate, UN, nabavka', tone: 'red' },
+    { key: 'outflow', label: 'Plaća se pri obračunu', value: formatRoundedCurrency(settlement.outflow), hint: hasMinisterSpend ? 'održavanje, rate, UN, nabavka, ulaganja ministara' : 'održavanje, rate, UN, nabavka', tone: 'red' },
     { key: 'balance', label: 'Saldo obračuna', value: signed(balance), hint: balance < 0 ? 'trošiš više nego što stiže' : 'stiže više nego što trošiš', tone: balance < 0 ? 'red' : 'gold', trend: balance < 0 ? 'down' : balance > 0 ? 'up' : null },
     { key: 'debt', label: 'Naš dug', value: formatRoundedCurrency(owed.remainingAmount), hint: owed.activeCount ? `${formatRoundedCurrency(owed.installmentPerTurn)} rata po potezu` : 'bez kredita', tone: owed.remainingAmount > 0 ? 'red' : 'neutral' }
   ];

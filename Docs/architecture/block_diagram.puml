@@ -4567,4 +4567,8 @@ component "Provjera prije poteza\n(EndTurnCheckPopover)" as TurnCheck901
 TurnCheck901 --> CmdSummary901 : command-summary + pending-decisions/open
 
 
+' REQ-SW-1396: planirana ulaganja ministara u najavljenom saldu (#878)
+component "Procjena ulaganja ministara\n(ministerInvestmentForecast)" as MinForecast878
+StateFinanceService --> MinForecast878 : planMinistry po aktivnim smjernicama
+
 @enduml

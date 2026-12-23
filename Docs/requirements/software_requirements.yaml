@@ -20218,3 +20218,14 @@
     kreće odmah bez blokade.
 
 
+- id: REQ-SW-1396
+  name: Najavljeni saldo uključuje planirana ulaganja ministara po mandatu
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #878. Dopuna REQ-SW-264, REQ-SW-312..314 i REQ-SW-1285. `getStateFinanceRecord` dodaje `ministerForecast`
+    izračunat istom `planMinistry` logikom kao obračun poteza, uz projektovanu kasu poslije očekivanog priliva.
+    `resolveSettlement` i `resolveDeskSettlement` uključuju `ministerForecast.total` u odliv i stanje poslije obračuna,
+    pa gornja traka, Središte i Ekonomija pokazuju istu računicu. U Ekonomiji se prikazuje red „Očekivana ulaganja ministara“
+    sa raspodjelom po resorima, dok `stateBudgetPlanService` zadržava samo obavezne rashode za minimalne procente kasa.
+

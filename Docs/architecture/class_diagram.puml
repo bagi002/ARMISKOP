@@ -15705,4 +15705,8 @@ UseEndTurnCheck1395 ..> EndTurnCheckUi1395
 EndTurnButton1395 --> EndTurnCheckPopover1395
 
 
+' REQ-SW-1396: planirana ulaganja ministara u najavljenom saldu (#878)
+StateFinanceService1396 ..> MinisterInvestmentForecast1396
+StateEconomyViewUi1396 ..> StateSettlementDeskUi1396 : ministerForecast
+
 @enduml
