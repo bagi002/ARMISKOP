@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { buildBoardRows, countFilters, filterBoardRows, matchBoardRows, summarizeSelection } from '../utils/armyFormationBoardUi';
 import { buildLayout, countFar, listLayoutMembers } from '../utils/armyLayoutUi';
 import { createSort, sortBoardUnits } from '../utils/armyBoardSortUi';
+import { listFieldUnits, listOwnCities, planFieldReturn } from '../utils/armyFieldUnitsUi';
 import { createPositions } from '../utils/armyFormationPositionsUi';
 import { filterRowsByBranch, listBranchViews, resolveMapBranch } from '../utils/armyTreeUi';
 import { resolveMenuStateIds } from '../utils/mapContextMenuUi';
@@ -59,6 +60,14 @@ function useArmyFormations({ army, commandCenter, simulationId, canCommand, isMa
     [record.states, army.stateId, mapUnits.commandable]
   );
 
+  // U miru bataljon na terenu dobija prijedlog grada (REQ-SW-1433); u ratu ga nema.
+  const isPeace = army.isAtWar === false;
+  const fieldReturn = useMemo(() => {
+    if (!isPeace || !record.map) return [];
+    const { nodes } = mapUnits;
+    return planFieldReturn({ units: listFieldUnits({ rows: branchRows, nodes, cities: record.cities }), nodes, cities: listOwnCities(record, stateIds), stateIds, positions });
+  }, [isPeace, record, branchRows, mapUnits.nodes, stateIds, positions]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const toggleRow = (id) => setCollapsed((current) => {
     const next = new Set(current);
     if (!next.delete(id)) next.add(id);
@@ -74,7 +83,7 @@ function useArmyFormations({ army, commandCenter, simulationId, canCommand, isMa
   });
 
   return {
-    mapState, mapUnits, positions, index, rows, branchRows, branches: isMap ? branches.filter(({ key }) => key !== 'all') : branches, counts, matched, territory, territoryView, visibleRows, selection, summary, total, layout, farCount, stateIds,
+    mapState, mapUnits, positions, index, rows, branchRows, branches: isMap ? branches.filter(({ key }) => key !== 'all') : branches, counts, matched, territory, territoryView, visibleRows, selection, summary, isPeace, fieldReturn, total, layout, farCount, stateIds,
     view: { branch: activeBranch, setBranch: isMap && branch === 'all' ? setMapBranch : setBranch, filter, setFilter, search, setSearch, collapsed, sort: activeSort, setSort, toggleRow, collapseAll, expandAll, reveal }
   };
 }

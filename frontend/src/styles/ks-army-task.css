@@ -19,6 +19,7 @@
 .ks-task > footer > small { width: 100%; color: var(--ks-tih); font-size: 14px; line-height: 1.35; }
 .ks-task > footer > :is(.ks-formation-check, .ks-task-chosen, .ks-task-guide, .ks-task-entry) { width: 100%; }
 
+.ks-field-units { display: flex; flex-direction: column; gap: 7px; }
 .ks-task-guide { margin: 0; color: var(--ks-tih); font-size: 15px; line-height: 1.4; }
 .ks-task-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 6px 10px; background: var(--ks-udubljeno); box-shadow: var(--ks-dubina-udubljeno); }
 .ks-task-facts > div { display: grid; }

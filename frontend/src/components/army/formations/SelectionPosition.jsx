@@ -6,6 +6,7 @@ import { runForGroups } from '../../../utils/mapOrderUi';
 import { describeSelectionOrders } from '../../../utils/mapUnitOrdersUi';
 import MapUnitOrderButtons from '../../map/MapUnitOrderButtons';
 import { GameButton } from '../../ui';
+import FieldUnitsNotice from '../task/FieldUnitsNotice';
 
 const MAX_CITY_NAMES = 4;
 
@@ -45,6 +46,7 @@ function SelectionPosition({ formations, simulationId, isSaving, onCenter, onTar
       <p>{describeCities(summary.cities)}{unitNodes.length ? <small className="ks-formation-orders">{describeSelectionOrders(unitNodes)}</small> : null}</p>
       {canCommand ? (
         <>
+          <FieldUnitsNotice formations={formations} simulationId={simulationId} isSaving={isSaving} onlyIds={new Set(active.map((unit) => Number(unit.id)))} />
           <MapUnitOrderButtons units={mapUnits} disabled={isSaving} onStartOrder={(_button, type) => { if (type !== 'hold') onTargetOrder?.(); }} />
           <form className="ks-formation-create" onSubmit={(event) => { event.preventDefault(); mapUnits.issue({ type: mapUnits.isAirOnly ? 'rebase' : 'garrison', targetCityId: Number(cityId) }); }}>
             <select value={cityId} onChange={(event) => setCityId(event.target.value)} aria-label="Grad u koji izbor ide">

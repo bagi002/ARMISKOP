@@ -19935,11 +19935,11 @@
   status: In Review
   refines: REQ-013
   description: >
-    Issue-i #963, #1019 i #1020. Dopuna REQ-SW-1375. Izabranoj brigadi, diviziji ili armiji igrač na Karti zadaje prostor: „Zadaj
+    Issue-i #963, #1019, #1020 i #1022. Dopuna REQ-SW-1375. Izabranoj brigadi, diviziji ili armiji igrač na Karti zadaje prostor: „Zadaj
     prostor“, pa linija mišem oko prostora. Iz Stabla i Spiska ista radnja otvara Kartu i počinje crtanje. Računa se samo teritorija pod kontrolom njegove države. Prostor se dijeli odozgo nadolje na
     povezane dijelove srazmjerne broju jedinica: svaka brigada divizije dobija svoj dio, a svaka jedinica mjesto u dijelu svoje
     brigade. Dijelovi se dodjeljuju tako da ukupan put bude najmanji. Jedinica ide u grad blizu sredine svog dijela, pri čemu
-    veći grad ima prednost, a bez grada na sredinu dijela. Jedinica koja je u svom dijelu, do 25 km od sredine, ostaje. Dvije
+    veći grad ima prednost, a bez grada u ratu na sredinu dijela, a u miru u zajednički grad (REQ-SW-1433). Jedinica koja je u svom dijelu, do 25 km od sredine, ostaje. Dvije
     jedinice iste brigade mijenjaju mjesta kada to skraćuje put. Rezervni sastav i avijacija idu samo u grad. Jedinica u bici
     ne dobija naređenje. Prije potvrde karta pokazuje dijelove i strelice, a ploča mjesto i put svake jedinice; jedna potvrda
     izdaje sva naređenja. Ponovljen raspored na mjestu ne pokreće nikoga.
@@ -20506,6 +20506,25 @@
     pojavljuju za izabranu formaciju, pogotke filtera i pretrage, jedinice iz prijedloga i dok se bira cilj naređenja, a
     „Jedinice“ prikazuje sve i pamti izbor. Linije i strelice kretanja ostaju. Naziv države ispod prostora prelazi u oblačić uz
     pokazivač. Pomjeranje karte sa 60 i više jedinica ne crta prostore ponovo.
+
+- id: REQ-SW-1433
+  name: U miru raspored vodi bataljone u gradove, a u malom prostoru više njih dijeli grad
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #1022. Dopuna REQ-SW-1377. Država je u miru kada ni ona ni njena konfederacija nema neprijatelja, a UN kada nema
+    mandat protiv nekoga; isto pravilo koristi general (REQ-SW-530). Prijedlog rasporeda po prostoru u miru svakom
+    bataljonu daje grad. Redom: slobodan grad u svom dijelu, slobodan grad u prostoru svoje brigade, pa grad u tom prostoru
+    koji već drži neko drugi. Pri dijeljenju veći grad prima više bataljona. Grad u kojem stoji ili u koji ide jedinica druge
+    formacije nije slobodan. Bez grada u prostoru bataljon ide u najbliži svoj grad, uz upozorenje. Avijacija koja je u
+    vazduhoplovnoj bazi u tom prostoru ostaje u njoj. Na teren ne ide niko dok država ima grad.
+    Prijedlog uz jedinicu piše da dijeli grad, a ispod spiska koji grad se dijeli, koliko jedinica je u njemu i zašto.
+    Isti prostor uvijek daje isti prijedlog, a ponovljen raspored na mjestu ne pokreće nikoga, ni u miru ni u ratu.
+    Ručno naređenje na teren je u miru dozvoljeno i ne traži potvrdu. Raspored tada samo napominje koliko je bataljona
+    aktivnog sastava van grada i koji su im gradovi najbliži, a jedno dugme ih šalje tamo; pri izboru blizine zauzet grad
+    vrijedi kao dalji. Napomena je u ploči cijele vojske, u spisku formacija na Karti i uz izabrane jedinice. Ne broji
+    jedinice u bici, gerilu, rezervni sastav, avijaciju, jedinice kod saveznika ni one koje već idu u grad. U ratu nema
+    napomene, a bataljon bez slobodnog grada drži sredinu svog dijela.
 
 - id: REQ-SW-1418
   name: Prikaz jednog vida vojske na mapi

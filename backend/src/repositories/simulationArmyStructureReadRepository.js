@@ -2,6 +2,7 @@ import { all } from '../config/database.js';
 import { attachGroupEngagements } from '../models/armyGroupEngagementModel.js';
 import { attachGroupLocations } from '../models/armyLocationModel.js';
 import { findSimulationMap } from './simulationMapRepository.js';
+import { isStateAtWar } from './movement/armyWarStateRepository.js';
 import { loadArmyMobilization } from './movement/mobilizationCityRepository.js';
 import { addCategoryPoints, buildArmyGroupTree } from '../models/armyStructureModel.js';
 import { armyCategoryCountKeyByValue, createEmptyCategoryCounts } from '../models/armyWeaponStackModel.js';
@@ -100,6 +101,8 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     stateName: armyRow.state_name,
     stateColor: armyRow.state_color ?? null,
     hasMap: Boolean(map),
+    // Raspored u miru vodi bataljone u gradove, a u ratu ne (REQ-SW-1433).
+    isAtWar: await isStateAtWar(simulationId, armyRow.state_id),
     baseCityId: baseCity ? Number(baseCity.id) : null,
     baseCityName: baseCity?.name ?? null,
     // Gradovi koje drzava zvanicno posjeduje i drzi (REQ-SW-941): izbor baznog grada i grada mobilizacije.
