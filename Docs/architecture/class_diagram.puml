@@ -15466,7 +15466,7 @@ class paperPictures880 <<util>> {
 }
 class photoLibrary880 <<util>> {
   +PHOTOS, PHOTO_LICENSE, SOURCES_PATH
-  +createPhotoDesk(seed)
+  +periodOfYear(year), createPhotoDesk(seed, year)
 }
 class paperMap880 <<util>> {
   +prepareNewsMap(record), frameOfStates(), layoutMapLabels()

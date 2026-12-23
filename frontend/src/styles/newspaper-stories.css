@@ -115,6 +115,8 @@
   mix-blend-mode: multiply;
   opacity: 0.5;
 }
+.paper-picture.is-photo.is-color img { filter: contrast(1.03) brightness(1.03) saturate(0.95); }
+.paper-picture.is-photo.is-color .paper-picture-frame::after { opacity: 0.2; }
 .paper :is(.paper-picture, .paper-chart) figcaption { padding-top: 4px; font: 14px/1.28 var(--ui-font-body); }
 .paper-picture figcaption span { color: var(--paper-muted); font-size: 13px; }
 
