@@ -7929,3 +7929,19 @@ Player889 -> Duties889 : Prijevremena otplata
 Duties889 -> Api889 : otplata ostatka iz spoljne kase
 Player889 -> Tab889 : povratak na Novac (nacrt je sačuvan)
 @enduml
+
+newpage Registar fabrika (#877, REQ-SW-1388)
+actor "Igrač" as Player877
+participant "Meni Svijet" as Nav877
+participant "SimulationFactoriesPage" as Page877
+participant "WorldFactoriesDesk" as Desk877
+participant "Dosije grada" as City877
+Player877 -> Nav877 : Fabrike
+Nav877 -> Page877 : /factories
+Page877 -> Desk877 : moje fabrike, zbir i prvi red
+Player877 -> Desk877 : Sve, pretraga, država ili sortiranje
+Desk877 -> Desk877 : adresa čuva izbor
+Player877 -> Desk877 : Otvori fabriku
+Desk877 -> City877 : grad i fabrika sa povratnom adresom
+City877 --> Desk877 : Nazad na fabrike (isti red)
+@enduml

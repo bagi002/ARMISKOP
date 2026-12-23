@@ -11,8 +11,7 @@ function selectedDirectoryEntry(items, id) {
 }
 
 function resolveWorldDirectoryReturn(params, simulationId) {
-  const back = resolveDirectoryBackLink(params, simulationId);
-  return back?.directory === 'factories' ? null : back;
+  return resolveDirectoryBackLink(params, simulationId);
 }
 
 export { resolveWorldDirectoryReturn, selectedDirectoryEntry, worldDirectoryReturn };

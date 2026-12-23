@@ -3,13 +3,15 @@ import { withReturnPath } from './cityReturnPath.js';
 // Atlas imenik univerziteta i inženjera (REQ-SW-1070, REQ-SW-1071): filteri, pretraga i sortiranje žive u URL-u.
 const EDUCATION_FILTER_KEYS = Object.freeze({
   universities: Object.freeze(['q', 'state', 'profile']),
-  engineers: Object.freeze(['q', 'state', 'skill', 'perk', 'status'])
+  engineers: Object.freeze(['q', 'state', 'skill', 'perk', 'status']),
+  factories: Object.freeze(['q', 'state'])
 });
 
 // Parametri adrese koji označavaju namjerni filter ili direktan izbor stavke (REQ-SW-1351).
 const EDUCATION_SCOPE_PARAMS = Object.freeze({
   universities: Object.freeze(['q', 'state', 'stateId', 'profile', 'entry']),
-  engineers: Object.freeze(['q', 'state', 'stateId', 'skill', 'perk', 'status', 'engineer'])
+  engineers: Object.freeze(['q', 'state', 'stateId', 'skill', 'perk', 'status', 'engineer']),
+  factories: Object.freeze(['q', 'state', 'entry'])
 });
 
 function hasExplicitEducationFilter(searchParams, kind) {

@@ -28,6 +28,7 @@ const DESK_STEPS = Object.freeze({
   },
   'page-cities': { module: 'worldDirectories', selector: '.ks-world-directory-register' },
   'page-cities-gm': { module: 'worldDirectories', selector: '.ks-world-directory-register' },
+  'page-factories': { module: 'worldDirectories', selector: '.ks-world-directory-register' },
   'page-universities': { module: 'worldDirectories', selector: '.ks-world-directory-register' },
   'page-engineers': { module: 'worldDirectories', selector: '.ks-world-directory-register' },
   'page-armies': { module: 'armies', selector: '.ks-army-register' },

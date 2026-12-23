@@ -20110,3 +20110,16 @@
     vrijednosti view= (overview, budgets, debts, loans, obligations, upkeep, un, income, expense, contributions) vode na
     karticu koja je preuzela sadržaj. Članica KF vidi samo Novac i Knjigu, bez izmjena. Nacrt raspodjele preživi promjenu
     kartice i ima isto upozorenje pri izlasku.
+
+- id: REQ-SW-1388
+  name: Registar fabrika na Komandnom stolu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #877. Dopuna REQ-SW-1292 i registara Svijeta. Fabrike u Svijetu imaju svoju stavku u meniju igrača, registar
+    lijevo i dosije izabrane fabrike desno; stranica se ne pomjera, a spisak klizi unutar ploče. Igrač bez filtera u adresi
+    počinje od fabrika svojih država i prelazi na sve; GM i adresa sa filterom prikazuju sve. Pretraga, država, sortiranje,
+    opseg i izabrana fabrika stoje u adresi. Traka modula zbraja prikazane fabrike: nivoi, radnici, profit, gubitak XP i
+    broj fabrika koje padaju nivo. Pravo pristupa piše samo u dosijeu, ne u svakom redu. Dosije nudi otvaranje svoje fabrike
+    u gradu i otvaranje države; povratak vodi na isti red, a grad otvoren iz registra označava Fabrike u meniju. Prazan
+    opseg i prazan filter nude izlaz. Stare adrese (?state=, ?q=) i postojeći prikaz rade kao ranije.
