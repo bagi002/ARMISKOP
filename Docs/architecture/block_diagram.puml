@@ -4524,4 +4524,7 @@ TurnReportData880 --> ChronService238 : vijesti kod nas i jedna iz svijeta
 GameShell572 --> TurnReportUi880 : prikaz na mapi, Hronika, izvještaj
 TurnReportUi880 --> TurnReportData880 : GET multiplayer/turn-report
 TurnReportUi880 ..> ChronPopup242 : čeka zatvaranje
+' REQ-SW-1384: jedna promjena stanovništva (#872)
+component "Pokazatelji i upozorenja države\n(stateTrendsUi, stateAlertsUi)" as StateTrends872
+StateTrends872 --> DB : GET /statistics (završeni potezi) i sadašnji zapis države
 @enduml

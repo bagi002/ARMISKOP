@@ -15536,4 +15536,12 @@ UseTurnReport880 ..> TurnReportContext880 : controls
 UseChronicleAutoOpen242 ..> UseTurnReport880 : CHRONICLE_SETTLED_EVENT
 GameShell572 --> TurnReport880
 TurnReport880 ..> turnReportView880
+class StateTrendsUi1384 <<module>> {
+  +buildStateTrends({ statistics, record }) : points sa sadašnjom vrijednosti, delta (REQ-SW-1384)
+  -metricSeries(statistics, state, metric) : snimak konfederacije ili zbir članica
+}
+class StateAlertsUi1384 <<module>> {
+  +buildStateAlerts(state, education, { populationChange })
+}
+StateAlertsUi1384 ..> StateTrendsUi1384 : populationChange = delta pločice „Stanovnici“
 @enduml
