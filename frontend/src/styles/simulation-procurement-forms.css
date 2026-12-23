@@ -74,3 +74,74 @@
 
 .procurement-change-row > span:first-child { color: var(--ui-dim); font: 0.72rem var(--ui-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.05em; text-transform: uppercase; }
 .procurement-change-row strong { color: var(--ui-gold); }
+
+/* Pregovor (REQ-SW-1386): ponuda, razlika i kontraponuda jedna pored druge; svaka strana se pomjera unutar sebe,
+   a potpis i slanje ostaju na dnu. Stilovi važe i za prozor naručivanja iz vojske. */
+.ui-modal.army-purchase-modal.is-negotiation { width: min(1640px, 100%); height: calc(100dvh - 2rem); }
+.ui-modal.is-negotiation .ui-modal-body,
+.army-purchase-negotiation-body { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.procurement-negotiation { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+.procurement-negotiation > * { flex: none; }
+.procurement-negotiation > .negotiation-board {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template: minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 12px;
+  min-height: 0;
+}
+.procurement-negotiation > .negotiation-board.is-closed { grid-template-columns: minmax(0, 1fr); }
+.negotiation-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface);
+}
+.negotiation-side h4 { margin: 0; font: 700 25px/1.1 var(--ui-font-display); letter-spacing: 0; }
+.negotiation-side-scroll { display: grid; flex: 1 1 auto; grid-auto-rows: max-content; align-content: start; gap: 10px; min-height: 0; overflow: auto; }
+.negotiation-side > .co-actions { justify-content: flex-end; margin: 0; padding-top: 10px; border-top: 1px solid var(--ui-line); }
+.negotiation-side .procurement-company-message { padding: 8px 12px; }
+.negotiation-side .procurement-variant-head h4 { font-size: 21px; }
+.negotiation-side .co-fields.procurement-terms-grid { grid-template-columns: minmax(0, 1fr); }
+.negotiation-side .procurement-variant-card { gap: 10px; }
+.negotiation-side .procurement-variant-head > * { flex: 1 1 50%; min-width: 0; }
+.negotiation-side .procurement-variant-total { text-align: right; }
+.negotiation-side .procurement-variant-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.negotiation-side .procurement-variant-facts :is(dt, small),
+.negotiation-side .procurement-company-message cite { font-size: 14px; letter-spacing: 0; text-transform: none; }
+.negotiation-side :is(p, dl) { margin: 0; }
+
+.negotiation-clock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 8px 14px; border: 1px solid var(--ui-gold); background: var(--ui-gold-soft); }
+.negotiation-clock strong { color: var(--ui-gold); font: 700 24px/1.15 var(--ui-font-display); }
+.negotiation-rounds { display: inline-flex; align-items: center; gap: 10px; }
+.negotiation-rounds i { display: inline-block; width: 22px; height: 8px; margin-right: 4px; border: 1px solid var(--ui-gold); }
+.negotiation-rounds i.is-used { background: var(--ui-gold); }
+
+.negotiation-variants { display: flex; flex-wrap: wrap; gap: 6px; }
+.negotiation-board .negotiation-variants .ui-button.ui-button { display: grid; flex: 1 1 10rem; align-content: start; justify-content: stretch; justify-items: start; gap: 2px; height: auto; padding: 6px 10px; line-height: 1.2; text-align: left; }
+.negotiation-variants small { font-size: 14px; }
+.negotiation-variants .ui-button[aria-pressed='true'] { border-color: var(--ui-gold); box-shadow: inset 0 -3px var(--ui-gold); }
+
+.negotiation-diff .ui-table :is(th, td) { padding: 8px 6px; font-weight: 400; vertical-align: baseline; }
+.negotiation-diff .ui-table tbody > tr > :first-child { color: var(--ui-dim); }
+.negotiation-diff .ui-table td:last-child { white-space: nowrap; }
+.negotiation-diff .ui-table .is-main td { font-size: 1.08em; font-weight: 600; }
+.negotiation-diff .ui-table .is-changed td:last-child { font-weight: 700; }
+.negotiation-diff .is-good { color: var(--ui-green); }
+.negotiation-diff .is-bad { color: var(--ui-red); }
+.negotiation-diff p { font-size: 15px; }
+
+/* Na niskom ekranu cijela ponuda klizi, a potpis ostaje na dnu. */
+@media (max-height: 900px) {
+  .negotiation-offer { overflow: auto; padding-bottom: 0; }
+  .negotiation-offer > * { flex: none; }
+  .negotiation-offer > .co-actions { position: sticky; bottom: 0; padding-bottom: 10px; background: var(--ui-bg-raised); }
+}
+
+@media (max-width: 1100px) {
+  .procurement-negotiation > .negotiation-board { grid-template: none / minmax(0, 1fr); }
+  .negotiation-side-scroll { overflow: visible; }
+}

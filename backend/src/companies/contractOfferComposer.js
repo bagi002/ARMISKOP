@@ -10,8 +10,8 @@ const PACKAGE_LABELS = Object.freeze({
   mixed_prepaid: 'Sa stanja + serije, 100% unaprijed',
   production_delayed: 'Serije potez kasnije',
   all_at_once: 'Sve odjednom',
-  partial_by_deadline: 'Djelimicno do trazenog roka',
-  available_capacity: 'Dostupna kolicina po rasporedu'
+  partial_by_deadline: 'Djelimično do traženog roka',
+  available_capacity: 'Dostupna količina po rasporedu'
 });
 const DELIVERY_BATCHES_MAX = 4;
 const ADVANCE_STEP = FINANCING_RULES.advanceStep;

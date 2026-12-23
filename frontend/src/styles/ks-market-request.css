@@ -14,7 +14,7 @@
   gap: 4px;
 }
 
-[data-ui-style="komanda"] .ks-market-contract-dialog.procurement-modal {
+[data-ui-style="komanda"] .ks-market-contract-dialog.procurement-modal:not(.is-negotiation) {
   width: min(65rem, calc(100vw - 2rem));
 }
 

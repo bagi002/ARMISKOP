@@ -7894,3 +7894,18 @@ Player869 -> Cabinet869 : Rekonstrukcija
 Cabinet869 -> Supply869 : uslovi za rekonstrukciju
 Supply869 --> Player869 : sve što nedostaje
 @enduml
+
+newpage Ponuda i kontraponuda (#896, REQ-SW-1386)
+actor "Igrač" as Player896
+participant "Pregovor" as Panel896
+participant "negotiationDiffUi" as Diff896
+participant "Kompanija (API)" as Company896
+Player896 -> Panel896 : izaberi varijantu
+Player896 -> Panel896 : upiši novu vrijednost uslova
+Panel896 -> Diff896 : varijanta i nacrt kontraponude
+Diff896 --> Panel896 : razlika u cijeni i roku
+Player896 -> Panel896 : Pošalji kontraponudu
+Panel896 -> Company896 : jedan izmijenjen uslov
+Company896 --> Panel896 : nova ponuda ili odbijanje, krug + 1
+Player896 -> Panel896 : Potpiši ovu varijantu
+@enduml

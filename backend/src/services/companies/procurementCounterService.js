@@ -23,7 +23,7 @@ function acceptedFields(negotiation, offer, { quantity, desired, requestKey, exp
 function rejectedFields(negotiation, offer, counter, currentTurn) {
   return {
     status: negotiation.status, discount: negotiation.discount, variants: negotiation.variants, source: offer.source,
-    message: `${negotiation.companyName} odbija kontraponudu (${formatCounter(counter, currentTurn)}): ${offer.reason} Prethodna ponuda i dalje vazi.`,
+    message: `${negotiation.companyName} odbija kontraponudu (${formatCounter(counter, currentTurn)}): ${offer.reason} Prethodna ponuda i dalje važi.`,
     rejectionCode: negotiation.rejectionCode, desired: negotiation.desired, quantity: negotiation.quantity,
     requestKey: negotiation.requestKey, expiresTurn: negotiation.expiresTurn, holdingDistribution: negotiation.holdingDistribution
   };
@@ -40,7 +40,7 @@ async function counterContractOffer(simulationIdValue, negotiationIdValue, paylo
 
   if (requestKey === negotiation.requestKey || negotiation.lastCounter?.key === counterKey) return negotiation;
   if (negotiation.round >= MAX_NEGOTIATION_ROUNDS) {
-    throw conflictError('Ovo je posljednja ponuda kompanije; potpisi je ili odustani.', 'final_offer');
+    throw conflictError('Ovo je posljednja ponuda kompanije; potpiši je ili odustani.', 'final_offer');
   }
 
   const { product, company, buyer } = resolveParticipants(context, negotiation.productId, negotiation.stateId);

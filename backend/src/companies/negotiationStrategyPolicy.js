@@ -23,13 +23,13 @@ function resolveConcession({ previousDiscount, requestedDiscount, concessionRate
 
 // Kodirani razlozi odbijanja (plan 7.2).
 const REJECTION_REASONS = Object.freeze({
-  CAPACITY: 'Kompanija nema kapacitet za trazenu kolicinu u planskom horizontu.',
-  TERM: 'Trazeni rok nije izvodljiv ni za manju kolicinu.',
-  ADVANCE: 'Trazeni avans je ispod minimuma za klasu kupca.',
-  PRICE: 'Ni uz dozvoljene ustupke posao nema minimalnu marzu.',
-  BUYER_RISK: 'Kupac je klase D i moze kupiti samo uz placanje unaprijed.',
-  UN: 'UN ogranicenje zabranjuje ovu nabavku.',
-  FINANCING: 'Kompanija ne moze finansirati proizvodnju ni uz placanje unaprijed.',
+  CAPACITY: 'Kompanija nema kapacitet za traženu količinu u planskom horizontu.',
+  TERM: 'Traženi rok nije izvodljiv ni za manju količinu.',
+  ADVANCE: 'Traženi avans je ispod minimuma za klasu kupca.',
+  PRICE: 'Ni uz dozvoljene ustupke posao nema minimalnu maržu.',
+  BUYER_RISK: 'Kupac je klase D i može kupiti samo uz plaćanje unaprijed.',
+  UN: 'UN ograničenje zabranjuje ovu nabavku.',
+  FINANCING: 'Kompanija ne može finansirati proizvodnju ni uz plaćanje unaprijed.',
   UNAVAILABLE: 'Proizvod trenutno nije u ponudi.'
 });
 
