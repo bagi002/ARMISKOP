@@ -32,11 +32,19 @@ function ArmyVitals({ army, commandCenter, categories, onOpenView, desk }) {
   const costs = resolveArmyTurnCosts(army);
   const openRoot = (view) => onOpenView(view, { node: ARMY_ROOT_NODE_ID });
 
+  const points = Number(army.points ?? 0);
+  const rawPoints = Number(army.rawPoints ?? points);
+  const hasReserveDiff = Math.abs(rawPoints - points) >= 0.5;
+  const pointsHint = strongest
+    ? `najviše ${strongest.label.toLowerCase()} (${formatRoundedNumber(strongest.share)}%)${hasReserveDiff ? ` · sa Rezervom ${formatRoundedNumber(rawPoints)}` : ''}`
+    : 'bez naoružanja u jedinicama';
+
   return (
     <section className="army-vitals" aria-label="Glavni pokazatelji vojske">
-      <Vital icon="armies" label="Borbeni poeni" value={formatRoundedNumber(army.points ?? 0)}
-        hint={strongest ? `najviše ${strongest.label.toLowerCase()} (${formatRoundedNumber(strongest.share)}%)` : 'bez naoružanja u jedinicama'}
-        title="Otvori naoružanje cijele vojske, sve kategorije" onClick={() => onOpenView('weapons', { node: ARMY_ROOT_NODE_ID, cat: ALL_CATEGORIES })} />
+      <Vital icon="armies" label="Borbeni poeni" value={formatRoundedNumber(points)}
+        hint={pointsHint}
+        title="Snaga aktivnih jedinica (rezervni sastav 60%, Rezerva bez ljudstva 0% — isti račun kao Pregled, Države i UN). Klik otvara naoružanje cijele vojske."
+        onClick={() => onOpenView('weapons', { node: ARMY_ROOT_NODE_ID, cat: ALL_CATEGORIES })} />
       <Vital icon="list" label="Naoružanje" value={`${formatRoundedNumber(army.totalWeaponCount ?? 0)} kom`}
         hint={`${formatRoundedNumber(typeCount)} tipova${incomingTotal > 0 ? ` · +${formatRoundedNumber(incomingTotal)} na putu` : ''}`}
         hintTone={incomingTotal > 0 ? 'positive' : ''}

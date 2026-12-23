@@ -15695,6 +15695,29 @@ class NegotiationVisibility1393 {
   +sanitizeNegotiationsForViewer(negotiations, player)
 }
 
+' REQ-SW-1394: otvorene ponude u Nabavci u „Za ovaj potez“ (#868)
+CommandSummaryService1394 ..> HeadquartersTasksUi1394 : procurementNegotiations
+HeadquartersTasksUi1394 ..> HeadquartersDecisionUi1394 : procurement
+' REQ-SW-1395: provjera prije kraja poteza kad nešto ističe (#901)
+EndTurnButton1395 ..> UseEndTurnCheck1395
+MultiplayerReadyButton1395 ..> UseEndTurnCheck1395
+UseEndTurnCheck1395 ..> EndTurnCheckUi1395
+EndTurnButton1395 --> EndTurnCheckPopover1395
+
+
+' REQ-SW-1396: planirana ulaganja ministara u najavljenom saldu (#878)
+StateFinanceService1396 ..> MinisterInvestmentForecast1396
+StateEconomyViewUi1396 ..> StateSettlementDeskUi1396 : ministerForecast
+
+' REQ-SW-1397: jedinstvene težine poena vojske (#926)
+ArmyStructureReadRepository1397 ..> WeaponPoints1397 : resolveArmyZonePointsWeight
+ArmyVitals1397 ..> ArmyStructureReadRepository1397 : points, rawPoints
+
+' REQ-SW-1398: boja promjene po značenju (#874)
+PaperFront1398 : +deltaTone(stat)
+StateTrendsUi1398 : +isRoundedZeroDelta(metric, delta)
+
 ' REQ-SW-1399: cijele vrijednosti u traci činjenica dosijea rata (#875)
 WarCommandHead1399 --> ModuleBar1399 : stripFacts (bez duplih gubitaka)
+
 @enduml

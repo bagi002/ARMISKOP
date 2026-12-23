@@ -65,6 +65,18 @@ function peaceItems(records, playerId, ownedIds, base) {
   }));
 }
 
+function procurementItems(negotiations, base) {
+  return (negotiations ?? []).map((negotiation) => ({
+    id: negotiation.id,
+    title: `${negotiation.productName ?? 'Ponuda nabavke'} · ${number(negotiation.quantity)} kom (${negotiation.companyName ?? 'Kompanija'})`,
+    states: [{ id: number(negotiation.stateId), name: negotiation.stateName ?? `Država ${negotiation.stateId}` }],
+    deadline: negotiation.expiresTurn ?? null,
+    meta: deadlineLabel(negotiation.expiresTurn),
+    consequence: 'Ponuda ističe nakon roka ako ne odgovoriš.',
+    to: `${base}/market?state=${number(negotiation.stateId)}&tab=negotiations&negotiation=${number(negotiation.id)}`
+  })).sort(byDeadline);
+}
+
 // proposals = predlozi koji cekaju mene iz stanja partije (null dok stanje ne stigne).
 function buildTaskGroups({ summary, proposals = null, players = [], ownedIds = [], playerId = null, simulationId }) {
   if (!summary) return [];
@@ -74,6 +86,7 @@ function buildTaskGroups({ summary, proposals = null, players = [], ownedIds = [
     { key: 'decisions', label: 'Odluke na čekanju', count: summary.decisions?.length ?? number(counts.pendingDecisions), items: decisionItems(summary.decisions), action: { type: 'dispatch' } },
     { key: 'proposals', label: 'Predlozi za moj pristanak', count: proposals?.length ?? number(counts.proposalsAwaiting), items: proposalItems(proposals, players), action: { type: 'inbox' } },
     { key: 'offers', label: 'Diplomatske ponude', count: number(counts.incomingOffers), items: offerItems(summary.incomingMail), action: { type: 'inbound-mail' } },
+    { key: 'procurement', label: 'Ponude u Nabavci', count: summary.procurementNegotiations?.length ?? number(counts.procurementNegotiations), items: procurementItems(summary.procurementNegotiations, base), to: `${base}/market?tab=negotiations` },
     { key: 'peace', label: 'Ponude mira', count: number(counts.peaceOffers), items: peaceItems(summary.warRecords, playerId, ownedIds, base), to: `${base}/wars?tab=peace` },
     { key: 'wars', label: 'Aktivni ratovi', count: summary.wars?.length ?? 0, items: warItems(summary.wars, summary.warRecords, ownedIds, base), to: `${base}/wars` }
   ].filter((group) => group.count > 0);
