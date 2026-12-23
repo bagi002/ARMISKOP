@@ -37,7 +37,7 @@ const columns = [
 ];
 
 // Naoružanje cijele vojske po kategorijama (REQ-SW-1335, REQ-SW-1339): manjak, poeni, udjeli i broj tipova u istom redu.
-// Red otvara inventar kategorije (REQ-SW-271, REQ-SW-465). Popuna i narudžba su na Pregledu (REQ-SW-1419).
+// Red otvara inventar kategorije (REQ-SW-271, REQ-SW-465). Popuna i narudžba su na Pregledu (REQ-SW-1431).
 function ArmyCategoryLedger({ categories, shortage, onOpenCategory }) {
   const { rows, total } = useMemo(() => buildCategoryLedger(categories, shortage), [categories, shortage]);
   return (

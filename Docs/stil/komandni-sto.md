@@ -372,7 +372,7 @@ i komandama za nastavak obilaska.
 
 ### Dosije vojske (REQ-SW-1302)
 
-Pregled (REQ-SW-1419) odgovara na tri pitanja, svako na svojoj ploči: „Koga imam“, „Šta mi fali“ i „Koliko vrijedi i košta“.
+Pregled (REQ-SW-1431) odgovara na tri pitanja, svako na svojoj ploči: „Koga imam“, „Šta mi fali“ i „Koliko vrijedi i košta“.
 Novi podatak se ne dodaje na Pregled ako ne odgovara na jedno od njih; mjesto mu je na Rasporedu, u Naoružanju ili Nabavkama.
 Glavni broj ploče je 54 px. Manjak ima jedno dugme po kategoriji, a ono bez manjka staje u jedan red. Razrada troška se
 otvara klikom na iznos. Ploče su visoke koliko sadržaj i ne pomjeraju jedna drugu. U Naoružanju stablo jedinica zadržava izbor, traka kategorija pokazuje količinu,

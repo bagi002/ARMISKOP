@@ -49,7 +49,7 @@ function SimulationArmyDetailsView(props) {
     if (extra.layout) {
       if (extra.layout === 'tree') next.delete('layout'); else next.set('layout', extra.layout);
     }
-    // Poredak spiska i oprema za obnovu važe samo za otvaranje na koje se odnose (REQ-SW-1419).
+    // Poredak spiska i oprema za obnovu važe samo za otvaranje na koje se odnose (REQ-SW-1431).
     if (extra.sort) next.set('sort', extra.sort); else next.delete('sort');
     if (extra.worn) next.set('worn', '1'); else if (key !== view || 'worn' in extra || 'cat' in extra) next.delete('worn');
     if (desk && extra.formation) next.set('formation', '1');

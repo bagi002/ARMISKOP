@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { React, assertSameNode, click, findButton, loadFrontendModule, mount } from './frontendDomHarness.js';
 
-// Pregled vojske u tri pitanja (REQ-SW-1419, Issue #1018).
+// Pregled vojske u tri pitanja (REQ-SW-1431, Issue #1018).
 const load = (path) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/${path}`, import.meta.url)));
 const Desk = load('components/army/ArmyOverviewDesk.jsx').default;
 const { buildShortageBrief, countAttention, describeShortage, resolveRefillable, summarizeForce } = load('utils/armyBriefUi.js');

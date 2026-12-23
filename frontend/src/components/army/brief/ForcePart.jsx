@@ -6,7 +6,7 @@ import { GameButton, SegmentFillBar } from '../../ui';
 
 const typeSymbol = (unitType, color) => ({ unitType: unitType === 'other' ? null : unitType, dominantTypes: [], level: null, color, number: null, isReserveGroup: false, states: {}, fill: null });
 
-// Koga imam (REQ-SW-1419): broj jedinica i ljudi, aktivni i rezervni sastav, pa jedinice po vrsti.
+// Koga imam (REQ-SW-1431): broj jedinica i ljudi, aktivni i rezervni sastav, pa jedinice po vrsti.
 function ForcePart({ force, stateColor, weakUnits, onOpenStructure, onOpenWeakest }) {
   const { unitCount, personnel, active, reserve, moving, types, absent } = force;
   const share = (value) => (personnel > 0 ? (value / personnel) * 100 : 0);

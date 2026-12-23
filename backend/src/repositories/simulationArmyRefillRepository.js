@@ -51,7 +51,7 @@ async function refillCategories(simulationId, row, zones, reserveGroupId, target
 }
 
 // Popunjava jedinicu ili sve jedinice ispod holdinga; jedinice bez ogranicenja i u prelazu sastava se preskacu.
-// Zadata kategorija popunjava samo nju (REQ-SW-1419).
+// Zadata kategorija popunjava samo nju (REQ-SW-1431).
 async function refillGroupFromReserve(simulationId, armyId, groupId, category = null) {
   const rows = await listCapacityGroupRows(simulationId, armyId);
   const zones = resolveGroupZones(rows);

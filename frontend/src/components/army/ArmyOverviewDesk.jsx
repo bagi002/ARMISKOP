@@ -5,7 +5,7 @@ import ForcePart from './brief/ForcePart';
 import ShortagePart from './brief/ShortagePart';
 import WorthPart from './brief/WorthPart';
 
-// Pregled na Komandnom stolu (REQ-SW-1336, REQ-SW-1419): tri pitanja, svako na svojoj ploči. Koga imam, šta mi fali i koliko vrijedi i košta.
+// Pregled na Komandnom stolu (REQ-SW-1336, REQ-SW-1431): tri pitanja, svako na svojoj ploči. Koga imam, šta mi fali i koliko vrijedi i košta.
 // Spisak jedinica je u Rasporedu, udjeli i broj tipova u Naoružanju, a ugovori u Nabavkama.
 function ArmyOverviewDesk({ army, simulation, commandCenter, branchBalance, shortage, onOpenView, onOpenCategory, isSaving, onRefillNode, resolveOrderLink }) {
   const { index, rootNode, stateColor } = commandCenter;

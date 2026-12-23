@@ -103,7 +103,7 @@ test('popuna i modernizacija idu na sve izabrane jedinice', async () => {
   assert.equal(upgraded.batch.applied, 100);
 });
 
-// Issue #1018 (REQ-SW-1419): dugme kategorije na Pregledu ne dira ostalu Rezervu.
+// Issue #1018 (REQ-SW-1431): dugme kategorije na Pregledu ne dira ostalu Rezervu.
 test('popuna jedne kategorije uzima iz Rezerve samo nju', async () => {
   const context = await setup();
   const { simulationId, armyId, first, a } = context;

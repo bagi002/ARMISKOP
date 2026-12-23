@@ -3,7 +3,7 @@ import { UNIT_TYPES } from '../../../shared/weapons/unitFormationPolicy.js';
 import { buildArmyAttention } from './armyReviewUi.js';
 import { armyCategoryLabels } from './simulationArmyDetailsUi.js';
 
-// Pregled vojske (REQ-SW-1419): koga imam, šta mi fali i koliko vrijedi i košta.
+// Pregled vojske (REQ-SW-1431): koga imam, šta mi fali i koliko vrijedi i košta.
 const TYPE_LABELS = Object.freeze({
   infantry: 'Pješadijske', motorized: 'Motorizovane', mechanized: 'Mehanizovane', armored: 'Oklopne', artillery: 'Artiljerijske',
   air_defense: 'PVO', aviation: 'Avijacija', helicopter: 'Helikopterske', special: 'Specijalne', other: 'Bez vrste'

@@ -122,7 +122,7 @@
   white-space: nowrap;
 }
 .ks-formation-table thead th:nth-child(2), .ks-formation-table .is-city { text-align: left; }
-/* Zaglavlje kolone je dugme koje reda jedinice (REQ-SW-1419), ali izgleda kao natpis. */
+/* Zaglavlje kolone je dugme koje reda jedinice (REQ-SW-1431), ali izgleda kao natpis. */
 .ks-formation-table .ks-formation-sort { padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
 .ks-formation-table .ks-formation-sort:hover, .ks-formation-table [aria-sort] .ks-formation-sort { color: var(--ks-tekst); }
 .ks-formation-table tbody tr { border-top: 1px solid var(--ks-linija); cursor: pointer; }
