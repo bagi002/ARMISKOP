@@ -6,6 +6,7 @@ import { AppCrashBoundary } from './components/shell/RenderRecovery';
 import { ConfirmProvider, ToastProvider } from './components/ui';
 import './styles/global.css';
 import { installConsoleRingBuffer } from './utils/consoleRingBuffer';
+import { installGameMusic } from './utils/gameMusic';
 import { installGameSound } from './utils/gameSoundTriggers';
 import { installHistoryExitGuard } from './utils/historyExitGuard';
 import { installMultiplayerFetch } from './utils/multiplayerSeat';
@@ -21,6 +22,7 @@ installHistoryExitGuard();
 installVisualTheme();
 installShortcutPreference();
 installGameSound();
+installGameMusic();
 installUiModules();
 applyUiVariant(window.location.pathname);
 

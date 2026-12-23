@@ -100,6 +100,7 @@ Ploče su razmaknute 10–14 px, a od ivice ekrana 14 px (`--ks-rub`). Ugao je z
 - Zvuk pušta samo `playSound(name)` iz `utils/gameSound.js`, a okidači su na jednom mjestu, u `utils/gameSoundTriggers.js`. Ekran ne pravi svoj zvuk.
 - Klik se čuje samo na glavnoj (narandžastoj) radnji. Potpis i objava rata čekaju potvrdu servera.
 - Zvuk uvijek prati nešto što već piše na ekranu. Karakter je isti: papir, pečat, telegraf, sat, bubanj.
+- Muziku (REQ-SW-1429) pušta samo `utils/gameMusic.js`; uvijek je tiša od zvukova. Ekran je ne pokreće i ne zaustavlja. Svaka numera ima zapisanu licencu.
 
 ## Slova
 

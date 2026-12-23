@@ -25,7 +25,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   i ne mijenjaju izbor za **Nastavi**. Ispod glavnih radnji je mirniji red **Scenariji**, **Editor mapa** i
   **Podešavanja** (paleta boja Standardne/Roza, prečice i jačina zvuka, pamti se i važi u cijeloj igri).
   Zvuk (REQ-SW-1413) ima pet kratkih zvukova; 0 ga isključuje. Datoteke su u `frontend/public/sounds/`, a ponovo ih pravi
-  `node frontend/scripts/generateSounds.mjs` (traži `ffmpeg`).
+  `node frontend/scripts/generateSounds.mjs` (traži `ffmpeg`). Muzika u pozadini (REQ-SW-1429) ima svoj klizač i „Sljedeća numera“, ali
+  se prikazuje tek kad igra dobije numere: datoteka ide u `frontend/public/music/`, a red u `frontend/src/utils/musicTracks.js` i
+  `frontend/public/music/LICENSE.md`.
   Desno je pregled posljednje partije (ime, mod, potez, datum; u MP-u kao koji igrač nastavljaš), a bez nje
   „Prva partija“, broj pauziranih GM partija ili greška sa „Pokušaj ponovo“ i putem do „Učitaj partiju“.
   Strelice ili W/S preskaču neaktivne stavke, Enter potvrđuje, Esc vraća nazad.

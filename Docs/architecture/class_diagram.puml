@@ -16189,6 +16189,18 @@ class GameSoundTriggers1413 <<module>> {
   +resolveArrivalSound(previous, groups)
 }
 class UseArrivalSound1413 <<hook>>
+' REQ-SW-1429: muzika u pozadini (#1009)
+class GameMusic1009 <<module>> {
+  +createMusicPlayer({ tracks, createAudio, fadeMs })
+  +next(), setMood(mood), applyVolume(value), unlock(), sync()
+  +installGameMusic(target, player)
+}
+class MusicTracks1009 <<module>> {
+  +MUSIC_TRACKS : id, title, author, license, file, mood
+}
+class UseMusicMood1009 <<hook>>
+GameMusic1009 ..> MusicTracks1009
+UseMusicMood1009 ..> GameMusic1009 : rat ili mir
 class UseSoundVolume1413 <<hook>>
 GameSoundTriggers1413 ..> GameSound1413
 UseArrivalSound1413 ..> GameSoundTriggers1413

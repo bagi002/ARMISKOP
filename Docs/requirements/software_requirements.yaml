@@ -20751,3 +20751,17 @@
     pa zbirovi po kategoriji, spremnosti i vojsci. Puna tabela naoružanja sa filterom otvara se u prozoru. Radnje (prijevremena
     otplata, otvaranje ugovora, Knjiga) su dugmad ispod papira i uvijek su vidljive, a dug dokument klizi na ploči. Papir je
     isti u obje palete, sa slovima od najmanje 13 px. Odgovor GET finances dobija polje ministers (funkcija i ime nosioca).
+
+- id: REQ-SW-1429
+  name: Muzika u pozadini
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1009. Dopuna REQ-SW-1413. Numere iz spiska (`frontend/src/utils/musicTracks.js`) smjenjuju se blagim prelazom od 2,5 s.
+    U ratu moje države svira ozbiljnija numera, a u miru i van partije mirnija; bez numere za to raspoloženje svira ostatak
+    spiska. Muzika kreće tek poslije prvog klika ili tastera, ne prekida se pri promjeni ekrana i učitava samo numeru koja se
+    svira. Tiša je od zvukova radnji. Kartica pregledača u pozadini pauzira muziku, a povratak nastavlja istu numeru.
+    Podešavanja imaju klizač „Muzika“ od 0 do 100 u koracima od 10, na početku 30, odvojen od „Zvuk“, i „Sljedeća numera“ sa
+    nazivom one koja svira. Izbor se pamti, a isključena muzika ostaje isključena. Numera koja se ne učita se preskače.
+    Datoteke idu uz igru i rade bez interneta, a autor i licenca su u `frontend/public/music/LICENSE.md`. Dok je spisak prazan,
+    muzike nema i Podešavanja ne prikazuju njene stavke. Izbor numera čeka odluku vlasnika.

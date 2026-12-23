@@ -4695,6 +4695,11 @@ component "Zvuk igre\n(gameSound, gameSoundTriggers)" as GameSound900
 artifact "public/sounds\n(5 × mp3, CC0)" as SoundFiles900
 component "Podešavanja: klizač Zvuk" as SoundSettings900
 SoundSettings900 --> GameSound900 : jačina 0–100
+' REQ-SW-1429: muzika u pozadini (#1009)
+component "Muzika\n(gameMusic, musicTracks, useMusicMood)" as GameMusic1009
+artifact "public/music\n(numere i LICENSE.md)" as MusicFiles1009
+SoundSettings900 --> GameMusic1009 : klizač Muzika, sljedeća numera
+GameMusic1009 --> MusicFiles1009 : samo numera koja se svira
 GameSound900 --> SoundFiles900 : učitava poslije prve radnje igrača
 note right of GameSound900 : okidači su glavno dugme, potvrđena radnja\nservera, nova stavka spiska i kraj poteza
 
