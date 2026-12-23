@@ -15763,4 +15763,29 @@ class PausePageLabel1402 <<React>> {
   +copy(): Promise<void>
 }
 PauseMenu572 --> PausePageLabel1402 : pageContext.pagePath
+
+' REQ-SW-1403: zajednička odluka o zahtjevima republika (#887)
+class JointDecisions1403 <<shared>> {
+  +jointDecisionKey(decision)
+  +groupJointDecisions(decisions)
+  +countJointDecisions(decisions)
+}
+class RightsDemandGroupService1403 <<service>> {
+  +getRightsDemandsRecord(simulationId, stateId)
+  +answerRightsDemands(simulationId, stateId, answers)
+}
+class JointDemandUi1403 <<module>> {
+  +buildDemandRows(decisions, demands)
+  +summarizeAnswers(rows, draft)
+}
+class UseJointDemand1403 <<hook>> {
+  +setAnswer(row, patch)
+  +fillAll(answer)
+  +send()
+}
+class JointDemandDossier1403 <<React>>
+JointDemandDossier1403 ..> UseJointDemand1403
+UseJointDemand1403 ..> JointDemandUi1403
+UseJointDemand1403 ..> RightsDemandGroupService1403 : HTTP
+AnswerTaskSources1401 ..> JointDecisions1403
 @enduml

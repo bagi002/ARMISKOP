@@ -32,23 +32,27 @@ function sortTasks(items) {
     || (left.deadlineTurn ?? Infinity) - (right.deadlineTurn ?? Infinity) || rankOf(SOURCE_ORDER, left.source) - rankOf(SOURCE_ORDER, right.source));
 }
 
-// Stavke sa istim groupKey i hitnoscu daju jedan red sa brojem; groupTitle je naziv vrste.
+// Stavke sa istim groupKey i hitnoscu daju jedan red sa brojem; groupTitle je naziv vrste. Zajednicka odluka (isJoint,
+// REQ-SW-1403) se rjesava jednim slanjem: spaja se i kad je dio odlozen, nosi najranji rok i broji se kao jedna.
 function mergeSameTasks(items) {
   const groups = new Map();
   for (const item of items) {
-    const key = item.groupKey ? `${item.groupKey}:${item.urgency}` : item.key;
+    const key = !item.groupKey ? item.key : item.isJoint ? item.groupKey : `${item.groupKey}:${item.urgency}`;
     groups.set(key, [...(groups.get(key) ?? []), item]);
   }
   return [...groups].map(([key, members]) => {
-    const { groupKey, groupTitle, ...first } = members[0];
+    const { groupKey, groupTitle, isJoint, memberName, ...first } = isJointGroup(members) ? sortTasks(members)[0] : members[0];
     if (members.length === 1) return { ...first, count: 1 };
     const deadlines = members.map((member) => member.deadlineTurn).filter((turn) => turn !== null);
     return {
-      ...first, key, title: `${groupTitle}: ${members.length}`, detail: members.slice(0, 2).map((member) => member.title).join(' · '),
-      deadlineTurn: deadlines.length ? Math.min(...deadlines) : null, count: members.length
+      ...first, key, title: `${groupTitle}: ${members.length}`,
+      detail: isJoint ? members.map((member) => member.memberName).filter(Boolean).join(', ') : members.slice(0, 2).map((member) => member.title).join(' · '),
+      deadlineTurn: deadlines.length ? Math.min(...deadlines) : null, count: isJoint ? 1 : members.length
     };
   });
 }
+
+const isJointGroup = (members) => Boolean(members[0].isJoint);
 
 // "Moze bolje" je savjet, a obavjestenje ne trazi odgovor: ne broje se u ono sto ceka igraca.
 function countWaitingTasks(items) {

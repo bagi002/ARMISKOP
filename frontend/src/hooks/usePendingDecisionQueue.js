@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { groupJointDecisions, jointDecisionKey } from '../../../shared/government/jointDecisions.js';
 import { fetchOpenPendingDecisions } from '../api/simulationGovernmentApi';
 import { TURN_ADVANCED_EVENT } from '../utils/chronicleUi';
 import {
@@ -21,6 +22,8 @@ function usePendingDecisionQueue(simulationId, { enabled = true, turnKey = null,
   const [openId, setOpenId] = useState(null);
   const [queueMode, setQueueMode] = useState(false);
   const [loadedTurn, setLoadedTurn] = useState(null);
+  // Republike ostavljene bez odgovora: red ide na sljedecu depesu i ne nudi istu grupu ponovo (REQ-SW-1403).
+  const skippedGroups = useRef(new Set());
 
   const load = useCallback(async () => {
     if (!simulationId || !enabled) return;
@@ -44,6 +47,7 @@ function usePendingDecisionQueue(simulationId, { enabled = true, turnKey = null,
     if (isHeld || !shouldAutoOpen({ turnNumber: loadedTurn, lastOpenedTurn: readLastOpenedTurn(simulationId), count: decisions.length })) return;
     writeLastOpenedTurn(simulationId, loadedTurn);
     if (coveredTurn !== null && Number(coveredTurn) === Number(loadedTurn)) return;
+    skippedGroups.current.clear();
     setOpenId(decisions[0].id);
     setQueueMode(true);
   }, [coveredTurn, decisions, isHeld, loadedTurn, simulationId]);
@@ -59,6 +63,7 @@ function usePendingDecisionQueue(simulationId, { enabled = true, turnKey = null,
   }, [load, simulationId]);
 
   const open = useCallback((decisionId, { isQueue = false } = {}) => {
+    skippedGroups.current.clear();
     setOpenId(decisionId);
     setQueueMode(isQueue);
   }, []);
@@ -69,16 +74,22 @@ function usePendingDecisionQueue(simulationId, { enabled = true, turnKey = null,
   }, []);
 
   // U redu posle poteza otvara sledecu odluku; rucno otvorena odluka se posle odgovora zatvara.
-  const resolve = useCallback((decisionId) => {
-    const remaining = decisions.filter((entry) => entry.id !== decisionId);
+  // Zajednicka odluka (REQ-SW-1403) javlja sve rijesene brojeve odjednom.
+  const resolve = useCallback((decisionIds) => {
+    const resolved = [decisionIds].flat();
+    const remaining = decisions.filter((entry) => !resolved.includes(entry.id));
+    for (const entry of decisions) if (resolved.includes(entry.id) && jointDecisionKey(entry)) skippedGroups.current.add(jointDecisionKey(entry));
+    const next = remaining.find((entry) => !skippedGroups.current.has(jointDecisionKey(entry))) ?? null;
     setDecisions(remaining);
-    setOpenId(queueMode && remaining.length ? remaining[0].id : null);
-    if (!remaining.length) setQueueMode(false);
+    setOpenId(queueMode && next ? next.id : null);
+    if (!next) setQueueMode(false);
     announceOpenItemsChanged(simulationId);
   }, [decisions, queueMode, simulationId]);
 
   const current = decisions.find((entry) => entry.id === openId) ?? null;
-  return { decisions, current, queueMode, error, open, close, resolve, reload: load };
+  const groups = groupJointDecisions(decisions);
+  const position = groups.findIndex((group) => group.includes(current)) + 1;
+  return { decisions, groups, current, currentGroup: groups[position - 1] ?? [], position, queueMode, error, open, close, resolve, reload: load };
 }
 
 export default usePendingDecisionQueue;

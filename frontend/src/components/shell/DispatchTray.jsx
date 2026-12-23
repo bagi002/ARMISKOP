@@ -11,6 +11,7 @@ import { OPEN_DISPATCH_EVENT, formatDispatchCount } from '../../utils/dispatchUi
 import { countAwaiting } from '../../utils/headquartersTasksUi';
 import { UN_DISPATCH_PARAM } from '../../utils/unDeskUi';
 import DecisionDossier from '../government/DecisionDossier';
+import JointDemandDossier from '../government/JointDemandDossier';
 import DispatchDrawer from './DispatchDrawer';
 
 // Ladica depesa u HUD-u (REQ-SW-575): zlatni brojac, lista desno, odluka kao dosije. Igrac sa sjedistem vidi isti spisak
@@ -28,7 +29,7 @@ function DispatchTray({ simulationId, unDecisions = [] }) {
   const [isOpen, setIsOpen] = useState(false);
   const turnTasks = useTurnTasks(simulationId, { withLists: false });
   const tasks = turnTasks.summary?.tasks ? turnTasks : null;
-  const count = tasks ? countAwaiting(tasks.groups) : queue.decisions.length + unDecisions.length;
+  const count = tasks ? countAwaiting(tasks.groups) : queue.groups.length + unDecisions.length;
   const drawerRef = useDrawerFocus(isOpen && enabled, () => setIsOpen(false));
 
   // Srediste otvara ladicu ili odmah dosije izabrane odluke (REQ-SW-584, REQ-SW-954).
@@ -54,7 +55,7 @@ function DispatchTray({ simulationId, unDecisions = [] }) {
   }, [enabled, returnsToDrawer, setParams]);
 
   if (!enabled) return null;
-  const position = queue.current ? queue.decisions.indexOf(queue.current) + 1 : 0;
+  const isJoint = queue.currentGroup.length > 1;
 
   return (
     <>
@@ -65,12 +66,16 @@ function DispatchTray({ simulationId, unDecisions = [] }) {
         {count ? <span className="gs-dispatch-count">{formatDispatchCount(count)}</span> : null}
       </button>
       {isOpen ? createPortal(
-        <DispatchDrawer drawerRef={drawerRef} simulationId={simulationId} tasks={tasks} count={count} decisions={queue.decisions} unDecisions={unDecisions}
+        <DispatchDrawer drawerRef={drawerRef} simulationId={simulationId} tasks={tasks} count={count} groups={queue.groups} unDecisions={unDecisions}
           error={queue.error} onOpenDecision={queue.open} onOpenInbox={(id) => multiplayer.setInboxOpen(true, id)} onClose={() => setIsOpen(false)} />,
         document.body
       ) : null}
-      {queue.current ? (
-        <DecisionDossier simulationId={simulationId} decision={queue.current} position={position} total={queue.decisions.length}
+      {queue.current && isJoint ? (
+        <JointDemandDossier key={queue.current.id} simulationId={simulationId} decisions={queue.currentGroup} position={queue.position} total={queue.groups.length}
+          onResolved={queue.resolve} onClose={queue.close} />
+      ) : null}
+      {queue.current && !isJoint ? (
+        <DecisionDossier simulationId={simulationId} decision={queue.current} position={queue.position} total={queue.groups.length}
           onResolved={queue.resolve} onClose={queue.close} onNavigate={() => { queue.close(); setIsOpen(false); }} />
       ) : null}
     </>

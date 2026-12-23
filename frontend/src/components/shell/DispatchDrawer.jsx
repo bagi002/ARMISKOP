@@ -32,7 +32,7 @@ function TaskList({ tasks, simulationId, origin, onOpenInbox, onClose }) {
   );
 }
 
-function DecisionList({ simulationId, origin, decisions, unDecisions, onOpenDecision, onClose }) {
+function DecisionList({ simulationId, origin, groups, unDecisions, onOpenDecision, onClose }) {
   return (
     <ul className="gs-dispatch-list">
       {unDecisions.map((resolution) => (
@@ -43,10 +43,10 @@ function DecisionList({ simulationId, origin, decisions, unDecisions, onOpenDeci
           </GameButton>
         </li>
       ))}
-      {decisions.map((decision) => (
+      {groups.map(([decision, ...others]) => (
         <li key={decision.id}>
           <button type="button" onClick={() => onOpenDecision(decision.id)}>
-            <strong>{decision.summary || decision.kind}</strong>
+            <strong>{others.length ? `Zahtjevi republika: ${others.length + 1}` : decision.summary || decision.kind}</strong>
             <span>{decision.stateName ?? `Država #${decision.stateId}`} · {resolveMandatePostLabel(decision.post)} · ističe u potezu {decision.expiresTurn}</span>
           </button>
         </li>
@@ -55,7 +55,7 @@ function DecisionList({ simulationId, origin, decisions, unDecisions, onOpenDeci
   );
 }
 
-function DispatchDrawer({ drawerRef, simulationId, tasks, count, decisions, unDecisions, error, onOpenDecision, onOpenInbox, onClose }) {
+function DispatchDrawer({ drawerRef, simulationId, tasks, count, groups, unDecisions, error, onOpenDecision, onOpenInbox, onClose }) {
   const uiStyle = useUiStyle();
   const { pathname, search } = useLocation();
   const origin = unDispatchOrigin(pathname, search);
@@ -71,7 +71,7 @@ function DispatchDrawer({ drawerRef, simulationId, tasks, count, decisions, unDe
       {tasks ? <TaskList tasks={tasks} simulationId={simulationId} origin={origin} onOpenInbox={onOpenInbox} onClose={onClose} /> : null}
       {!tasks && count === 0 ? <EmptyState title="Nema depeša" message="Sve odluke tvojih država su riješene." /> : null}
       {!tasks && count > 0 ? (
-        <DecisionList simulationId={simulationId} origin={origin} decisions={decisions} unDecisions={unDecisions} onOpenDecision={onOpenDecision} onClose={onClose} />
+        <DecisionList simulationId={simulationId} origin={origin} groups={groups} unDecisions={unDecisions} onOpenDecision={onOpenDecision} onClose={onClose} />
       ) : null}
     </aside>
   );

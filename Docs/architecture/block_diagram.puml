@@ -4593,4 +4593,10 @@ TurnTasks879 --> DB : odluke, ponude, vlada, vojske, kase, gradovi
 ' REQ-SW-1402: privremena debug oznaka stranice (#991, uklanjanje #992)
 component "PausePageLabel\n(oznaka stranice, Kopiraj)" as PausePageLabel1402
 PauseMenu572 --> PausePageLabel1402 : pagePath
+
+' REQ-SW-1403: zajednička odluka o zahtjevima republika (#887)
+component "Zajednički prozor\n(tabela, slanje, ishod po redu)" as JointDemand887
+component "Zahtjevi republika\n(rightsDemandGroupService)" as RightsGroup887
+JointDemand887 --> RightsGroup887 : GET rights-demands, POST rights-demands/answers
+RightsGroup887 --> DB : odluka po odluka, svaka u svojoj transakciji
 @enduml

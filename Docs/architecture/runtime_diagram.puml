@@ -8087,4 +8087,30 @@ alt međuspremnik dostupan
 else nije dostupan
   Label1402 --> Player1402 : oznaka izabrana za Ctrl+C
 end
+
+newpage Zajednička odluka o zahtjevima republika (#887, REQ-SW-1403)
+actor "Igrač" as Player1403
+participant "JointDemandDossier" as Dossier1403
+participant "rightsDemandGroupService" as Group1403
+participant "pendingDecisionService" as Decision1403
+database "SQLite" as Db1403
+Player1403 -> Dossier1403 : otvori depešu
+Dossier1403 -> Group1403 : GET rights-demands
+Group1403 --> Dossier1403 : odnos, prava i prihod po republici
+Player1403 -> Dossier1403 : Odbij sve, pa izuzetak
+Dossier1403 -> Group1403 : POST rights-demands/answers
+loop svaki odgovor
+  alt odluka je već riješena
+    Group1403 --> Group1403 : already_answered
+  else otvorena
+    Group1403 -> Decision1403 : answerPendingDecision
+    Decision1403 -> Db1403 : transakcija samo za ovu odluku
+  end
+end
+Group1403 --> Dossier1403 : ishod po republici
+alt sve je prošlo
+  Dossier1403 --> Player1403 : zatvori, sljedeća depeša
+else dio nije
+  Dossier1403 --> Player1403 : greška uz tu republiku, ponovno slanje
+end
 @enduml

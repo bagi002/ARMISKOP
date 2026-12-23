@@ -115,8 +115,23 @@ async function deferPendingDecision(simulationId, stateId, decisionId) {
   });
 }
 
+function fetchRightsDemands(simulationId, stateId, { signal } = {}) {
+  return requestWarApi(`${governmentPath(simulationId, stateId)}/rights-demands`, {
+    signal, fallbackMessage: 'Odnosi i prihodi republika trenutno nisu dostupni.'
+  });
+}
+
+// Jedno slanje za sve republike (REQ-SW-1403): answers je [{ decisionId, answer, contributionPercent }], a svaka ima svoj ishod.
+function answerRightsDemands(simulationId, stateId, answers) {
+  return requestWarApi(`${governmentPath(simulationId, stateId)}/rights-demands/answers`, {
+    method: 'POST', body: { answers }, fallbackMessage: 'Odgovori republikama nisu poslati.'
+  });
+}
+
 export {
   answerPendingDecision,
+  answerRightsDemands,
+  fetchRightsDemands,
   deferPendingDecision,
   fetchOpenPendingDecisions,
   fetchStatePendingDecisions,
