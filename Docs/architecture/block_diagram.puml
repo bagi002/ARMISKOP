@@ -4593,7 +4593,7 @@ CandidateShortage869 --> DB : GET government (kandidati, funkcije, rekonstrukcij
 component "Pregovor sa tri strane\n(NegotiationPanel, negotiationDiffUi)" as NegotiationDesk896
 NegotiationDesk896 --> DB : POST negotiations/:id/counter i /sign (nepromijenjeno)
 ' REQ-SW-1387: Ekonomija sa četiri kartice (#889)
-component "Ekonomija: Novac i Obaveze\n(StateMoneyDesk, StateDutiesDesk)" as EconomyDesk889
+component "Ekonomija: Novac i Obaveze\n(StateMoneyDesk, StateDutiesDesk, stateDutiesUi)\n(REQ-SW-1387, REQ-SW-1427)" as EconomyDesk889
 EconomyDesk889 --> DB : GET finances i contracts?stateId, POST budget-shares i debts/repay (nepromijenjeno)
 ' REQ-SW-1388: registar fabrika na Komandnom stolu (#877)
 component "Svijet → Fabrike\n(WorldFactoriesDesk)" as FactoriesDesk877

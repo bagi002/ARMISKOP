@@ -20727,3 +20727,14 @@
     Članstvo se čita iz snimka izdanja, pa stari broj i poslije raspada pokazuje tadašnju konfederaciju. Vijest o raspadu
     ističe teritoriju iz prethodnog izdanja. Izdanje bez podatka o članstvu otvara se kao ranije, bez greške. Zemljište koje
     pređe iz jedne članice u drugu i dalje se vidi kao promjena vlasnika. Glavna mapa se ne mijenja.
+
+- id: REQ-SW-1427
+  name: Obaveze razdvojene na sljedeći obračun i kasnije
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #1014. Dopuna REQ-SW-1387. Spisak „Obaveze“ ima dijelove: „Plaća se u sljedećem obračunu“, „Kasnije“, „Nama stiže u
+    sljedećem obračunu“ i „Završeno“. Naslov dijela nosi zbir. Zbir prvog dijela jednak je dospjelim plaćanjima u Novcu i u
+    računici modula, pa sadrži i planirana ulaganja ministara, zaostale rate i popust na reparacije. Procjena je označena sa ≈.
+    Kasnije rate su poredane po potezu u kojem dospijevaju. Potraživanja ne ulaze u zbir plaćanja, a završeni dugovi su na dnu.
+    Filter vrste radi u svim dijelovima; tada prvi dio pokazuje zbir vrste i ukupan iznos. Prazan dio se ne prikazuje, osim prvog.

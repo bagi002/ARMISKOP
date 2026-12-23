@@ -67,7 +67,7 @@ test('stare vrijednosti adrese vode na nove kartice, a članica KF vidi samo Nov
 
 test('spisak obaveza je po roku, bez duplog brojanja dugova i rata', () => {
   const duties = buildStateDuties(record, contracts);
-  assert.deepEqual(duties.map(({ id }) => id), ['imf-1', 'ugovor-5-1', 'army_upkeep', 'un_tax', 'state_credit-3', 'ugovor-5-2', 'state_credit-2']);
+  assert.deepEqual(duties.map(({ id }) => id), ['imf-1', 'ugovor-5-1', 'army_upkeep', 'un_tax', 'ugovor-5-2', 'state_credit-3', 'state_credit-2']);
   assert.deepEqual(buildDutyFilters(duties).map(({ key, count }) => [key, count]), [['all', 7], ['debts', 3], ['contracts', 2], ['upkeep', 1], ['un', 1], ['other', 0]]);
   assert.deepEqual(filterDuties(duties, 'un').map(({ amount }) => amount), [12]);
   assert.ok(buildStateDuties(record).some(({ id }) => id === 'weapon_procurement'), 'zbirna rata ostaje dok ugovori nisu učitani');

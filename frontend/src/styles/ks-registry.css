@@ -62,6 +62,13 @@
 [data-ui-style='komanda'] .ui-table tbody tr.is-selected :is(th, td) { background: none; }
 [data-ui-style='komanda'] .ui-table tbody tr.is-selected .ks-tone-quiet { color: var(--ks-tekst); }
 [data-ui-style='komanda'] .ui-table tbody tr:focus-visible { outline-offset: -2px; }
+/* Naslov dijela tabele sa zbirom (REQ-SW-1427): stoji na ploči kao zaglavlje, a ne kao red spiska. */
+[data-ui-style='komanda'] .ui-table tbody tr.ui-table-group, [data-ui-style='komanda'] .ui-table tbody tr.ui-table-group:hover { background: var(--ks-plocha); }
+[data-ui-style='komanda'] .ui-table tbody tr.ui-table-group th { height: 40px; padding: 8px 7px 5px; border-bottom-color: var(--ks-ivica); color: var(--ks-tekst); }
+[data-ui-style='komanda'] .ui-table-group th > span { display: flex; align-items: baseline; gap: 12px; font: 700 20px/1.15 var(--ks-naslovi); }
+[data-ui-style='komanda'] .ui-table-group small { margin-left: auto; color: var(--ks-tih); font: 15px/1.2 var(--ui-font-body); }
+[data-ui-style='komanda'] .ui-table-group b { margin-left: auto; font: inherit; white-space: nowrap; }
+[data-ui-style='komanda'] .ui-table-group small + b { margin-left: 0; }
 [data-ui-style='komanda'] .ui-table-sort { color: inherit; font: inherit; }
 [data-ui-style='komanda'] .ui-table-sort:is(:hover, :focus-visible), [data-ui-style='komanda'] .ui-table th[aria-sort] .ui-table-sort { color: var(--ks-tekst); }
 [data-ui-style='komanda'] .ui-table th:not([aria-sort]) .ui-table-sort:not(:hover, :focus-visible) .ui-sort-mark { display: none; }

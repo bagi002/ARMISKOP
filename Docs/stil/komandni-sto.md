@@ -210,8 +210,9 @@ poslije obračuna, dokle staje za obaveze i udio kao klizač, broj i brava (`Sha
 Kasa kojoj ne staje ima crveni okvir, „!“ i iznos koji nedostaje. Važeći udio i minimum su u detalju desno. Nacrt preživi
 promjenu kartice i ima oznaku na kartici Novac, a red za čuvanje je uvijek na dnu ploče.
 
-**Obaveze** su registar po roku sa filterom vrste: svaki dug i potraživanje, rate ugovora, održavanje, plate i UN. Završeni
-dugovi su na dnu. Dosije desno nosi uslove i radnju izabrane stavke. Filter i izabrana stavka stoje u adresi.
+**Obaveze** su registar sa filterom vrste: svaki dug i potraživanje, rate ugovora, održavanje, plate i UN. Spisak ima dijelove
+(REQ-SW-1427): sljedeći obračun, kasnije, nama stiže i završeno. Dio tabele ima naslov na ploči i zbir desno; zbir prvog
+dijela je isti kao „Dospjela plaćanja“ u traci modula. Dosije desno nosi uslove i radnju izabrane stavke. Filter i izabrana stavka stoje u adresi.
 
 **Knjiga** ima stalni izbor vrste i perioda, registar stavki i desnu ploču s iznosom i povezanim podacima. Iz povezanog
 prikaza igrač se vraća na istu stavku. Stare vrijednosti `view=` vode na karticu koja je preuzela sadržaj.

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import useStateContracts from '../../../hooks/useStateContracts';
-import { buildDutyFilters, buildStateDuties, filterDuties } from '../../../utils/stateDutiesUi';
+import { buildDutyFilters, buildStateDuties, filterDuties, groupDuties } from '../../../utils/stateDutiesUi';
 import { formatTurn } from '../../../utils/procurementUi';
 import { formatSettlementAmount } from '../../../utils/stateSettlementDeskUi';
 import { Registry } from '../../komanda';
@@ -28,9 +28,12 @@ function DebtSummary({ debts }) {
   );
 }
 
+// Rata koja kasni zadržava svoj rok, a ostala plaćanja prvog dijela dospijevaju u istom obračunu.
+const isNextSettlement = (row, turn) => row.source !== 'contract' || (row.group === 'now' && row.dueTurn > turn);
+
 function buildColumns(timeline) {
   return [
-    { key: 'due', label: 'Rok', render: (row) => row.dueText ?? (row.source === 'contract' ? formatTurn(row.dueTurn, timeline) : 'sljedeći obračun') },
+    { key: 'due', label: 'Rok', render: (row) => row.dueText ?? (isNextSettlement(row, timeline.turn) ? 'sljedeći obračun' : formatTurn(row.dueTurn, timeline)) },
     { key: 'label', label: 'Obaveza', longText: true, rowHeader: true, render: (row) => <strong>{row.label}</strong> },
     { key: 'kind', label: 'Vrsta', render: (row) => `${row.kindLabel}${row.incoming ? ' · nama' : ''}` },
     { key: 'amount', label: 'Iznos', numeric: true, render: (row) => (
@@ -43,7 +46,13 @@ function buildColumns(timeline) {
   ];
 }
 
-// Kartica „Obaveze“ (REQ-SW-1387): dugovi, rate, održavanje i UN u jednom spisku po roku, desno dosije izabrane stavke.
+// Naslov dijela spiska: šta se plaća i koliko ukupno (REQ-SW-1427).
+function describeGroup({ key, title, total, fullTotal, isEstimate }) {
+  const signed = total === null ? null : `${isEstimate ? '≈ ' : ''}${formatSettlementAmount(key === 'incoming' ? total : -total, true)}`;
+  return { key, title, note: signed, extra: fullTotal === null ? null : `od ukupno ${formatSettlementAmount(fullTotal)}` };
+}
+
+// Kartica „Obaveze“ (REQ-SW-1387, REQ-SW-1427): plaćanja sljedećeg obračuna, kasnije rate i potraživanja, desno dosije stavke.
 function StateDutiesDesk({ record, simulationId, stateId, filter, selectedId, onFilter, onSelect, onChanged, onOpenLedger, onReturnToLedger, refreshError, isLoading }) {
   const { pathname, search } = useLocation();
   const { contracts, error: contractsError, reload } = useStateContracts(simulationId, stateId, record.simulation?.turnNumber);
@@ -63,7 +72,7 @@ function StateDutiesDesk({ record, simulationId, stateId, filter, selectedId, on
         </div>
       ) : null}
       <DebtSummary debts={record.debts} />
-      <Registry title="Obaveze po roku" columns={buildColumns(timeline)} rows={rows} selectedKey={duty?.id} onSelect={(row) => onSelect(row.id)}
+      <Registry groups={groupDuties(duties, rows).map(describeGroup)} title="Obaveze" columns={buildColumns(timeline)} rows={rows} selectedKey={duty?.id} onSelect={(row) => onSelect(row.id)}
         filters={{ label: 'Vrsta obaveze', options: buildDutyFilters(duties), activeKey: filter, onChange: onFilter }}
         noMatch={{ title: EMPTY_TITLES[filter] ?? 'Država nema obaveza', message: 'U ovoj vrsti nema stavki.' }}
         onReset={filter === 'all' ? undefined : () => onFilter('all')} />

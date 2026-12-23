@@ -15852,6 +15852,7 @@ NegotiationPanel1386 *-- NegotiationDifference1386
 NegotiationPanel1386 ..> UseCounterDraft1386 : nacrt dijele forma i razlika
 NegotiationDifference1386 ..> NegotiationDiffUi1386
 class StateDutiesUi1387 <<module>> {
+  +groupDuties(duties, rows) : dijelovi now, later, incoming, closed sa zbirom (REQ-SW-1427)
   +buildStateDuties(record, contracts) : red[]
   +buildDutyFilters(duties) : filter[]
   +filterDuties(duties, filter) : red[]

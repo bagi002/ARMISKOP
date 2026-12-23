@@ -8108,6 +8108,7 @@ Money889 -> Tab889 : kartica Obaveze i izabrana stavka
 Tab889 -> Duties889 : filter i stavka iz adrese
 Duties889 -> Api889 : ugovori države
 Api889 --> Duties889 : neplaćene rate po roku
+Duties889 --> Player889 : dijelovi sa zbirom: sljedeći obračun, kasnije, nama stiže, završeno (REQ-SW-1427)
 Player889 -> Duties889 : Prijevremena otplata
 Duties889 -> Api889 : otplata ostatka iz spoljne kase
 Player889 -> Tab889 : povratak na Novac (nacrt je sačuvan)
