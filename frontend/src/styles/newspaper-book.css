@@ -1,0 +1,147 @@
+/* Listanje (REQ-SW-1379): otvorene novine na stolu, list koji se okreće oko hrpta i komande čitača. */
+.paper-reader { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
+.paper-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 42%, var(--ui-surface), var(--ui-bg) 72%);
+}
+.paper-stage:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+
+.paper-book {
+  --paper-turn: 700ms;
+  position: relative;
+  width: calc(var(--page-width) * 2);
+  height: var(--page-height);
+  perspective: 4200px;
+  transition: translate var(--paper-turn) ease-in-out;
+}
+.paper-book.is-single { width: var(--page-width); }
+.paper-book.is-cover { translate: calc(var(--page-width) / -2) 0; }
+.paper-book.is-back { translate: calc(var(--page-width) / 2) 0; }
+
+/* Ivice ostalih strana: koliko je lista ostalo sa svake strane. */
+.paper-side { position: absolute; top: 0; left: 0; }
+.paper-side.is-right { left: var(--page-width); }
+.is-single .paper-side.is-right { left: 0; }
+.paper-side::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: -3px;
+  width: calc(var(--pages-after) * 2px + 1px);
+  left: 100%;
+  background: repeating-linear-gradient(to right, var(--paper-edge) 0 1px, color-mix(in srgb, var(--paper-ink) 45%, var(--paper-edge)) 1px 2px);
+}
+.paper-side.is-left::before { left: auto; right: 100%; width: calc(var(--pages-before) * 2px + 1px); }
+.paper-side.is-empty::before { content: none; }
+.paper-side .paper-page { box-shadow: 0 12px 34px var(--ui-shadow); }
+
+.paper-leaf {
+  position: absolute;
+  top: 0;
+  left: var(--page-width);
+  width: var(--page-width);
+  height: var(--page-height);
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  pointer-events: none;
+  animation: paper-turn-over var(--paper-turn) cubic-bezier(0.42, 0.05, 0.36, 1) both;
+}
+.paper-leaf.is-backward { animation-direction: reverse; animation-timing-function: cubic-bezier(0.64, 0, 0.58, 0.95); }
+.is-single .paper-leaf { left: 0; }
+.paper-face { position: absolute; inset: 0; backface-visibility: hidden; }
+.paper-face.is-back { transform: rotateY(180deg); }
+.paper-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to left, color-mix(in srgb, var(--paper-ink) 55%, transparent), transparent 62%);
+  animation: paper-turn-shade var(--paper-turn) ease-in-out both;
+}
+.paper-face.is-back::after { background: linear-gradient(to right, color-mix(in srgb, var(--paper-ink) 55%, transparent), transparent 62%); }
+
+@keyframes paper-turn-over { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+@keyframes paper-turn-shade { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+/* Ugao strane se podiže pod pokazivačem i lista na klik. */
+.paper-corner {
+  position: absolute;
+  bottom: 0;
+  width: 74px;
+  height: 74px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.paper-corner.is-next { right: 0; }
+.paper-corner.is-previous { left: 0; }
+.paper-book.is-cover .paper-corner.is-previous { left: 50%; }
+.paper-book.is-back .paper-corner.is-next { right: 50%; }
+.paper-corner::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  transition: width 160ms ease, height 160ms ease;
+}
+.paper-corner.is-next::after { right: 0; background: linear-gradient(135deg, var(--paper-light) 0 34%, color-mix(in srgb, var(--paper-ink) 42%, var(--paper-edge)) 49%, var(--ui-bg) 50%); }
+.paper-corner.is-previous::after { left: 0; background: linear-gradient(225deg, var(--paper-light) 0 34%, color-mix(in srgb, var(--paper-ink) 42%, var(--paper-edge)) 49%, var(--ui-bg) 50%); }
+.paper-corner:is(:hover, :focus-visible)::after { width: 62px; height: 62px; }
+.paper-corner:focus-visible { outline: 2px solid var(--paper-info); outline-offset: -4px; }
+
+.paper-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 6px 20px; min-width: 0; }
+.paper-tabs, .paper-pager { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.paper-tabs { overflow-x: auto; scrollbar-width: none; }
+.paper-pager { flex: none; gap: 8px; }
+.paper-toolbar button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--ui-dim);
+  font: 600 16px/1 var(--ui-font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.paper-toolbar button small { margin-left: 5px; font-size: 14px; }
+.paper-toolbar button:hover:not(:disabled) { color: var(--ui-ink); }
+.paper-toolbar button[aria-current] { border-bottom-color: var(--ui-gold); color: var(--ui-ink); }
+.paper-toolbar button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.paper-pager button { border: 1px solid var(--ui-line-strong); border-radius: 3px; color: var(--ui-ink); }
+.paper-pager button:disabled { opacity: 0.45; cursor: default; }
+.paper-pager output { min-width: 9.6em; color: var(--ui-ink); font: 600 16px var(--ui-font-body); font-variant-numeric: tabular-nums; text-align: center; }
+
+.paper-measure { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; }
+
+/* Novine preko cijelog ekrana: naslov, rubrike i ESC dijele jedan red, ostatak visine pripada papiru.
+   Iznad prelaznog ekrana poteza (.gs-turn-transition z-index 90). */
+.ui-modal-backdrop:has(.chronicle-modal) { z-index: 100; padding: 0; }
+.ui-modal-backdrop .ui-modal.chronicle-modal {
+  display: grid;
+  grid-template: 50px minmax(0, 1fr) / auto minmax(0, 1fr) auto;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+.chronicle-modal :is(.ui-modal-head, .ui-modal-body, .paper-reader) { display: contents; }
+.chronicle-modal .ui-modal-head > div { grid-area: 1 / 1; align-self: center; padding: 0 10px 0 18px; }
+.ui-modal-backdrop .chronicle-modal .ui-modal-head .ui-title { font-size: 25px; white-space: nowrap; }
+.chronicle-modal .ui-eyebrow { display: none; }
+.ui-modal-backdrop .chronicle-modal .ui-modal-close { grid-area: 1 / 3; align-self: center; margin: 0 14px 0 10px; }
+.chronicle-modal .paper-toolbar { grid-area: 1 / 2; }
+.chronicle-modal .paper-stage { grid-area: 2 / 1 / 3 / 4; padding: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-book, .paper-corner::after { transition: none; }
+  .paper-leaf { display: none; }
+}

@@ -9,7 +9,7 @@ function ChronicleCabinet({ cabinet }) {
           <li key={entry.label} className={`${entry.name ? '' : 'vacant'}${entry.isNew ? ' new' : ''}`}>
             <span className="paper-cabinet-post">{entry.label}</span>
             <span className="paper-cabinet-name">
-              {entry.name ?? 'upraznjeno'}
+              {entry.name ?? 'upražnjeno'}
               {entry.isNew && entry.name ? <em>novo</em> : null}
             </span>
             {entry.profile ? <small>{entry.profile}</small> : null}

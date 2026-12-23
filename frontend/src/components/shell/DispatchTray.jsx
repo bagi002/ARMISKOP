@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import { useTurnReportControls } from '../../context/TurnReportContext';
 import { useUiStyle } from '../../context/UiStyleContext';
 import useDrawerFocus from '../../hooks/useDrawerFocus';
 import usePendingDecisionQueue from '../../hooks/usePendingDecisionQueue';
@@ -21,7 +22,10 @@ function DispatchTray({ simulationId, unDecisions = [] }) {
   const { pathname, search } = useLocation();
   const [params, setParams] = useSearchParams();
   const enabled = !multiplayer.isLoading && (!multiplayer.usesSeats || Boolean(multiplayer.player));
-  const queue = usePendingDecisionQueue(simulationId, { enabled, turnKey: multiplayer.status?.turnNumber ?? null });
+  const report = useTurnReportControls();
+  const queue = usePendingDecisionQueue(simulationId, {
+    enabled, turnKey: multiplayer.status?.turnNumber ?? null, isHeld: Boolean(report?.isBlocking), coveredTurn: report?.coveredTurn ?? null
+  });
   const [isOpen, setIsOpen] = useState(false);
   const count = queue.decisions.length + unDecisions.length;
   const drawerRef = useDrawerFocus(isOpen && enabled, () => setIsOpen(false));
@@ -29,8 +33,8 @@ function DispatchTray({ simulationId, unDecisions = [] }) {
   // Srediste otvara ladicu ili odmah dosije izabrane odluke (REQ-SW-584, REQ-SW-954).
   useEffect(() => {
     const onOpen = (event) => {
-      const decisionId = event.detail?.decisionId;
-      if (queue.decisions.some((decision) => decision.id === decisionId)) queue.open(decisionId);
+      const { decisionId, isQueue } = event.detail ?? {};
+      if (queue.decisions.some((decision) => decision.id === decisionId)) queue.open(decisionId, { isQueue });
       else setIsOpen(true);
     };
     globalThis.addEventListener(OPEN_DISPATCH_EVENT, onOpen);

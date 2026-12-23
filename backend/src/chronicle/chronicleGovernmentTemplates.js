@@ -9,7 +9,7 @@ function profile(entry) {
 }
 
 function replaced(entry) {
-  return entry.previousName ? `, umesto: ${entry.previousName}` : '';
+  return entry.previousName ? `, umjesto: ${entry.previousName}` : '';
 }
 
 // Ceo sastav vlade za prikaz u vesti: premijer pa ministarstva redom, sa oznakom novih imenovanja.
@@ -52,23 +52,23 @@ const governmentTemplates = {
     })
   ],
   premier_dismissed: [
-    (p) => ({ title: `${p.state.name} ostaje bez premijera`, body: `${p.premier.name} vise nije premijer; mesto mandatara je upraznjeno.` }),
-    (p) => ({ title: `Odlazak premijera: ${p.state.name}`, body: `Premijer ${p.premier.name} napusta funkciju, a novi mandatar jos nije izabran.` })
+    (p) => ({ title: `${p.state.name} ostaje bez premijera`, body: `${p.premier.name} više nije premijer; mjesto mandatara je upražnjeno.` }),
+    (p) => ({ title: `Odlazak premijera: ${p.state.name}`, body: `Premijer ${p.premier.name} napušta funkciju, a novi mandatar još nije izabran.` })
   ],
   ministers_changed: [
     (p) => (p.appointed.length === 1 && !p.dismissed.length
       ? {
         title: `${p.state.name}: ${p.appointed[0].name} - novi ${ministerTitle(p.appointed[0])}`,
-        body: `Na celo resora dolazi ${p.appointed[0].name} (${profile(p.appointed[0])})${replaced(p.appointed[0])}.`
+        body: `Na čelo resora dolazi ${p.appointed[0].name} (${profile(p.appointed[0])})${replaced(p.appointed[0])}.`
       }
       : {
-        title: `${p.state.name}: promene u vladi`,
+        title: `${p.state.name}: promjene u vladi`,
         body: `${p.appointed.length ? `Nova imenovanja: ${listNames(p.appointed)}.` : ''}${p.dismissed.length ? ` Iz vlade odlaze: ${listNames(p.dismissed)}.` : ''}`.trim(),
         details: [...p.appointed.map(ministerChangeLine), ...p.dismissed.map(dismissedLine)]
       }),
     (p) => ({
-      title: `Rekonstrukcija vlade drzave ${p.state.name}`,
-      body: `Vlada je promenila ${countNoun(p.appointed.length + p.dismissed.length, 'funkciju', 'funkcije', 'funkcija')}.`,
+      title: `Rekonstrukcija vlade države ${p.state.name}`,
+      body: `Vlada je promijenila ${countNoun(p.appointed.length + p.dismissed.length, 'funkciju', 'funkcije', 'funkcija')}.`,
       details: [...p.appointed.map(ministerChangeLine), ...p.dismissed.map(dismissedLine)]
     })
   ]

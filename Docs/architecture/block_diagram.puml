@@ -1115,7 +1115,7 @@ component "visualTheme (html[data-theme]; REQ-SW-593)" as Theme234
 ThemeToggle234 --> Theme234 : izbor teme
 PauseMenu572 --> ThemeToggle234
 ' REQ-SW-238..242: Hronika
-component "ChroniclePopup + ChronicleEditionView (novinska strana: zaglavlje, traka, rubrike, stupci, Ukratko)" as ChronPopup242
+component "ChroniclePopup + NewspaperReader (novine koje se listaju, REQ-SW-1379)" as ChronPopup242
 component "SimulationChroniclePage (arhiva, pretraga, filteri)" as ChronPage242
 component "Chronicle API (/chronicle/editions, /latest, /:turn)" as ChronApi240
 component "simulationChronicleService (izdanje posle commit-a / pri prvom citanju)" as ChronService238
@@ -1141,7 +1141,7 @@ ChronEdition240 --> ChronUn272 : chronicleUnTemplates
 component "Tekst usvojene rezolucije\n(chronicleResolutionDocument: odeljci i clanovi)" as ChronResDoc315
 ChronUn272 --> ChronResDoc315 : pravila, mere, zamene
 ChronResDoc315 --> DB : simulation_un_resolution_rules / measures / supersessions
-component "ChronicleResolutionDocument\n(zvanicni dokument UN u vesti, sklopljen u kratkim vestima)" as ChronResUi315
+component "PaperDocument\n(zvanicni dokument UN na stranama „Nastavci i dokumenti“)" as ChronResUi315
 ChronPopup242 --> ChronResUi315 : story.document
 ' REQ-SW-316: imenovanja u vladi u hronici
 component "Vesti o vladi\n(chronicleGovernmentDetectors + Templates: mandatar, ministri)" as ChronGov316
@@ -4346,7 +4346,7 @@ StatisticsDesk644 --> SeriesComparison644 : iste serije i jedinica
 ' REQ-SW-1308: Hronika na Komandnom stolu
 component "Hronika / radni prostor" as ChronicleDesk1308
 component "Arhiva izdanja i filteri" as ChronicleRegister1308
-component "Čitač / novinsko izdanje" as ChronicleReader1308
+component "Čitač / novine koje se listaju (REQ-SW-1379)" as ChronicleReader1308
 ChronicleDesk1308 --> ChronicleAtlas1081 : iste adrese i upiti arhive
 ChronicleDesk1308 --> ChronicleRegister1308 : aktivni filteri, izbor
 ChronicleDesk1308 --> ChronicleReader1308 : izdanje i redoslijed
@@ -4502,5 +4502,26 @@ component "Prikaz poteza na mapi\n(useTurnReplay, TurnReplay, turnReplayUi, turn
 component "Prelaz mape\n(MapRenderer.playTransition: mapTransitionPainter, mapTransitionTimeline)" as MapTransition881
 GameShell572 --> TurnReplay881 : novi potez; novine i sažetak čekaju
 TurnReplay881 --> MapTransition881 : staro i novo stanje iz GET /map
-TurnReplay881 ..> TurnRefresh577 : poslije prikaza sažetak ili Hronika
+TurnReplay881 ..> TurnRefresh577 : poslije prikaza Hronika
+' REQ-SW-1379..1381: Hronika koja se lista, fotografije, karte i grafikoni (#880)
+component "Prelom lista\n(utils/newspaper: paperPlan, paperPagination, paperSettle, paperColumns, paperLayout)" as PaperLayout880
+component "NewspaperReader\n(usePaperPages, usePaperTurning, PaperStage, PaperToolbar)" as PaperReader880
+component "Slike u listu\n(paperPictures, photoLibrary, paperMap, paperChart)" as PaperPictures880
+folder "frontend/public/novine\n(166 fotografija CC BY 2.0, izvori.html)" as PaperPhotos880
+component "Slike iz igre\n(chronicleVisualsService, chronicleCharts, cellRuns)" as ChronicleVisuals880
+ChronPopup242 --> PaperReader880
+ChronicleReader1308 --> PaperReader880
+PaperReader880 --> PaperLayout880 : plan i izmjerene visine -> strane
+PaperLayout880 --> PaperPictures880 : slika uz vijest i popuna strane
+PaperPictures880 --> PaperPhotos880
+ChronService238 --> ChronicleVisuals880 : edition.visuals
+ChronicleVisuals880 --> DB : snimci izdanja (snapshot.map), mapa, gradovi
+' REQ-SW-1382, REQ-SW-1383: izvještaj poteza (#880)
+component "Izvještaj poteza / podaci\n(turnReportCapture, turnReportService, shared/turnReport/cashReport)" as TurnReportData880
+component "Izvještaj poteza / ekran\n(useTurnFlow, useTurnReport, TurnReport, TurnFlowLayers)" as TurnReportUi880
+TurnReportData880 --> DB : simulation_turn_reports, knjiga prihoda i rashoda
+TurnReportData880 --> ChronService238 : vijesti kod nas i jedna iz svijeta
+GameShell572 --> TurnReportUi880 : prikaz na mapi, Hronika, izvještaj
+TurnReportUi880 --> TurnReportData880 : GET multiplayer/turn-report
+TurnReportUi880 ..> ChronPopup242 : čeka zatvaranje
 @enduml

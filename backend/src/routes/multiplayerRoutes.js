@@ -6,6 +6,7 @@ import {
   getSeats,
   getStatus,
   getSummary,
+  getTurnReportRecord,
   postAccept,
   postClaim,
   postConfederationTakeover,
@@ -18,6 +19,8 @@ const multiplayerRoutes = Router({ mergeParams: true });
 
 multiplayerRoutes.get('/status', getStatus);
 multiplayerRoutes.get('/command-summary', getSummary);
+// Izvještaj posljednjeg poteza za države igrača (REQ-SW-1382).
+multiplayerRoutes.get('/turn-report', getTurnReportRecord);
 // Zauzimanje sjedista (REQ-SW-583).
 multiplayerRoutes.get('/seats', getSeats);
 // Cekaonica: partija krece kada svi igraci zauzmu svoja sjedista (REQ-SW-617).

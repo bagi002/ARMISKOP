@@ -1834,7 +1834,7 @@ end note
 == REQ-SW-631: statistika i hronika na UI kit ==
 note over User, Backend
   Statistika: GamePanel paneli, grafik EmptyState, boje entiteta (Pregled uklonjen, REQ-SW-1318).
-  Hronika: arhiva chronicle-timeline; izdanje ostaje novine; greska ErrorState.
+  Hronika: arhiva chronicle-timeline; izdanje su novine koje se listaju (REQ-SW-1379); greska ErrorState.
 end note
 
 == REQ-SW-633: kompanije na UI kit ==
@@ -4843,6 +4843,39 @@ else bez promjena, greška ili istek roka
   Replay881 -> Replay881 : prikaz se preskače
 end
 Replay881 -> Paper665 : isHolding = false -> novine se otvaraju
+
+' REQ-SW-1382, REQ-SW-1383: izvještaj poteza poslije Hronike (#880)
+participant "turnReportCapture" as Capture880
+participant "useTurnReport (useTurnFlow)" as Report880
+participant "TurnReport (ekran)" as ReportView880
+participant "DispatchTray / InboundMailQueue" as Queue880
+Guard665 -> Capture880 : captureTurnBaseline prije obračuna (kasa, najava, knjiga, otvoreni zahtjevi)
+Guard665 -> Capture880 : completeTurnReports poslije AI faza (stvarno stanje, propali zahtjevi)
+Replay881 -> Report880 : expect() -> dosije i pošta čekaju
+Report880 -> Status665 : GET multiplayer/turn-report
+Status665 --> Report880 : samo države izabranog igrača; null za GM i prije prvog poteza
+Paper665 -> Report880 : chronicle-settled (zatvorena ili nema novog izdanja; rok 8 s)
+alt izvještaj postoji i igrač ga nije vidio
+  Report880 -> ReportView880 : otvoreno dok igrač ne zatvori
+  ReportView880 -> Queue880 : „Riješi zahtjeve“ -> zatvori izvještaj i otvori prvi zahtjev
+  ReportView880 -> Report880 : „Na Središte“, Esc -> zapamti potez
+else GM partija ili izvještaj nije učitan
+  Report880 -> Trans665 : kratki sažetak
+end
+
+' REQ-SW-1379..1381: prelom i listanje novina (#880)
+participant "NewspaperReader" as Reader880
+participant "usePaperPages" as Pages880
+participant "chronicleVisualsService" as Visuals880
+Paper665 -> Visuals880 : GET chronicle/editions/latest
+Visuals880 --> Paper665 : izdanje + karta granica i grafikoni iz snimaka
+Paper665 -> Reader880 : edition
+Reader880 -> Pages880 : mjere čitača, plan (vijesti + slike)
+Pages880 -> Pages880 : slog učitan -> skriveno mjerenje blokova -> strane
+Pages880 --> Reader880 : strane, prizori, brojevi strana
+loop dugme, ugao strane, točkić ili tastatura
+  Reader880 -> Reader880 : okret lista 720 ms; novi zahtjev ga odmah završava
+end
 
 ' REQ-SW-666: ekran obrade poteza
 participant "TurnProcessingOverlay" as Busy666

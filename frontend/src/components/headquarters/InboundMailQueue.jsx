@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTurnReportControls } from '../../context/TurnReportContext';
 import { mailOfferHref } from '../../utils/diplomacyNavigationUi';
 import {
   MAIL_PARAM,
@@ -15,6 +16,10 @@ import OfferDossier from './OfferDossier';
 function InboundMailQueue({ simulationId, summary, turnNumber }) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  // Pošta čeka izvještaj poteza, a za potez koji on pokriva ne otvara se sama (REQ-SW-1383).
+  const report = useTurnReportControls();
+  const isHeld = Boolean(report?.isBlocking);
+  const coveredTurn = report?.coveredTurn ?? null;
   const posta = readMailSelection(params);
   const [items, setItems] = useState([]);
   const [openId, setOpenId] = useState(null);
@@ -31,16 +36,17 @@ function InboundMailQueue({ simulationId, summary, turnNumber }) {
       setMissingId(selected ? null : posta);
       return;
     }
-    if (shouldAutoOpenMail({
+    if (!isHeld && shouldAutoOpenMail({
       turnNumber,
       lastOpenedTurn: readLastOffersOpenedTurn(simulationId),
       count: mail.length
     })) {
       writeLastOffersOpenedTurn(simulationId, turnNumber);
+      if (coveredTurn !== null && Number(coveredTurn) === Number(turnNumber)) return;
       setOpenId(mail[0]?.id ?? null);
       setMissingId(null);
     }
-  }, [summary, simulationId, turnNumber, posta]);
+  }, [summary, simulationId, turnNumber, posta, isHeld, coveredTurn]);
 
   useEffect(() => {
     const onOpen = (event) => {

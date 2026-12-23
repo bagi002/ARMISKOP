@@ -52,6 +52,7 @@ const RULE_DEFINITIONS = [
   ['POST', '/states/:stateId/confederation-members', paramState()],
   ['GET', '/pending-decisions/open', seatedPlayer],
   ['GET', '/multiplayer/command-summary', seatedPlayer],
+  ['GET', '/multiplayer/turn-report', seatedPlayer],
   ['GET', '/states/:stateId/army-budgets', paramState()],
   ['GET', '/states/:stateId/uprising', paramState()],
   ['GET', '/states/:stateId/guerrilla', paramState()],

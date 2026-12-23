@@ -62,7 +62,9 @@ async function open(t, path) {
 }
 
 const currentRow = (view) => view.container.querySelector('.chronicle-timeline-item[aria-current="true"]');
-const paper = (view) => view.container.querySelector('.ks-chronicle-paper-scroll');
+const paper = (view) => view.container.querySelector('.paper-reader');
+const sheet = (view) => view.container.querySelector('.paper-stage');
+const shownPages = (view) => view.container.querySelector('output').textContent;
 const query = (view) => new URLSearchParams(view.location.search);
 
 test('tastatura bira starije izdanje i prelazi sa arhive u dugi članak i nazad', async (t) => {
@@ -73,9 +75,13 @@ test('tastatura bira starije izdanje i prelazi sa arhive u dugi članak i nazad'
   assert.equal(query(view).get('turn'), '6');
   assertSameNode(document.activeElement, currentRow(view));
   assert.match(paper(view).textContent, /Počela obnova radionica/);
-  assert.equal(paper(view).querySelector('.paper-lead-body').textContent, storyBody);
+  assert.equal(shownPages(view), 'Strana 1 od 2');
   await click(findButton(view.container, 'Čitaj izdanje'));
-  assertSameNode(document.activeElement, paper(view));
+  assertSameNode(document.activeElement, sheet(view));
+  // Čitač otvoren sa tastature se i lista tastaturom; dugi članak se nastavlja na drugoj strani (REQ-SW-1379).
+  await press('ArrowRight');
+  assert.equal(shownPages(view), 'Strana 2 od 2');
+  assert.match(paper(view).textContent, /Nastavci i dokumenti/);
   await click(findButton(view.container, 'Na izdanja'));
   assertSameNode(document.activeElement, currentRow(view));
   await press('Home');
@@ -110,11 +116,16 @@ test('prozor poslije poteza vodi na tačno izdanje i potvrđuje čitanje', async
   assert.equal(readChronicleMarker(645, null), 8);
 });
 
-test('kratka vijest ima čitljiv naslov, tekst i vezu i na naslovnoj strani', async (t) => {
+test('rubrika vodi na stranu sa kratkom vijesti, a puni prikaz se zatvara sa Esc', async (t) => {
   const view = await open(t, '/chronicle?turn=8');
-  const brief = paper(view).querySelector('.paper-brief details');
-  assert.match(brief.querySelector('summary').textContent, /PolitikaSporazum o obnovi grada/);
-  assert.equal(brief.querySelector('.paper-story-body').textContent, 'Dogovor predviđa obnovu stanice.');
-  await click(brief.querySelector('a'));
+  await click(findButton(view.container, 'Preko cijelog ekrana'));
+  assert.ok(document.body.querySelector('.chronicle-modal').querySelector('.paper-stage'));
+  await press('Escape');
+  assert.ok(!document.body.querySelector('.chronicle-modal'));
+  const tab = [...paper(view).querySelector('.paper-tabs').querySelectorAll('button')].find((button) => /Politika i UN/.test(button.textContent));
+  await click(tab);
+  const story = [...paper(view).querySelectorAll('.paper-story')].find((item) => /Sporazum o obnovi grada/.test(item.textContent));
+  assert.match(story.textContent, /Dogovor predviđa obnovu stanice\./);
+  await click(story.querySelector('a'));
   assert.equal(view.location.pathname, `${root}/cities/1`);
 });

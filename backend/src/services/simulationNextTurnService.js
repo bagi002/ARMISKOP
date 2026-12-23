@@ -5,6 +5,7 @@ import { listNextTurnBattleProposals } from '../repositories/simulationBattleRou
 import { conflictError, validationError } from './warErrors.js';
 import { ensureObjectPayload, parsePositiveInteger } from './simulationWarValidation.js';
 import { withTurnReadCache } from '../config/turnReadCache.js';
+import { captureTurnBaseline } from './turnReport/turnReportCapture.js';
 import { parseExpectedTurnNumber, runTurnExclusive } from './simulationTurnGuard.js';
 import { returnInvalidDeploymentsSafely } from './alliedDeployment/deploymentReturnService.js';
 import { withdrawForeignParticipantsBeforeBattles } from './independenceWar/independenceForeignWithdrawalService.js';
@@ -124,6 +125,7 @@ async function runNextTurn(simulationId, battleApprovals, reportPhase) {
   {
     const timing = process.env.ARMISKOP_TURN_TIMING === '1';
     const started = timing ? Date.now() : 0;
+    await captureTurnBaseline(simulationId);
     await executeSimulationNextTurn(simulationId, { battleApprovals: battleApprovals ?? new Map() });
     if (timing) console.info(`[turn-timing] Osnovni obracun poteza: ${Date.now() - started}ms`);
   }

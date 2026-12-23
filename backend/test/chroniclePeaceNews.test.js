@@ -20,10 +20,10 @@ test('mir zadrzi okupirano: nacelo, teritorija, gradovi, trajanje i gubici', () 
     losses: { A: 120, B: 80 }
   });
   assert.match(story.body, /okupirano ostaje kod okupatora/);
-  assert.match(story.body, /31\.000 km² menja vlasnika/);
-  assert.ok(story.details.some((line) => /zadrzava 31\.000 km² teritorije drzave Republika Bosna i Hercegovina; gradovi: Banja Luka i Pale/.test(line)));
-  assert.ok(story.details.some((line) => /Nenapadanje.*24 meseca|Nenapadanje.*2 godine/.test(line)));
-  assert.ok(story.details.some((line) => line === 'Rat je trajao 2 godine i 6 meseci'));
+  assert.match(story.body, /31\.000 km² mijenja vlasnika/);
+  assert.ok(story.details.some((line) => /zadržava 31\.000 km² teritorije države Republika Bosna i Hercegovina; gradovi: Banja Luka i Pale/.test(line)));
+  assert.ok(story.details.some((line) => /Nenapadanje.*24 mjeseca|Nenapadanje.*2 godine/.test(line)));
+  assert.ok(story.details.some((line) => line === 'Rat je trajao 2 godine i 6 mjeseci'));
   assert.ok(story.details.some((line) => /Gubici u ratu: Republika Srpska 120, Republika Bosna i Hercegovina 80/.test(line)));
 });
 
@@ -35,8 +35,8 @@ test('mir sa povratkom granica i danakom', () => {
     obligations: [{ type: 'income_tribute', first: 'A', second: 'B', percent: 10, months: 12 }]
   });
   assert.ok(story.details.some((line) => /predratne granice/.test(line)));
-  assert.ok(story.details.some((line) => /vraca drzavi Republika Slovenija 5\.200 km²/.test(line)));
-  assert.ok(story.details.some((line) => /Danak: A placa drzavi B 10% prihoda u narednih 1 godina/.test(line)));
+  assert.ok(story.details.some((line) => /vraća državi Republika Slovenija 5\.200 km²/.test(line)));
+  assert.ok(story.details.some((line) => /Danak: A plaća državi B 10% prihoda u narednih 1 godina/.test(line)));
 });
 
 test('stari dogadjaj mira bez novih polja i dalje se prikazuje', () => {
@@ -59,12 +59,12 @@ test('kraj rata i pocetak rata prikazuju trajanje, gubitke i strane', () => {
 
 test('ustanak navodi oslobodjene gradove', () => {
   const story = render('uprising', { state: { id: 1, name: 'RS' }, target: { id: 2, name: 'BiH' }, cells: 14, cities: [{ id: 1, name: 'Bihac' }, { id: 2, name: 'Cazin' }], warName: 'Ustanak' });
-  assert.ok(story.details.includes('Oslobodjeni gradovi: Bihac i Cazin'));
+  assert.ok(story.details.includes('Oslobođeni gradovi: Bihac i Cazin'));
   assert.ok(story.details.includes('Rat: Ustanak'));
   assert.deepEqual(render('uprising', { state: { id: 1, name: 'RS' }, target: { id: 2, name: 'BiH' }, cells: 0 }).details, []);
 });
 
 test('vracena teritorija ne menja vlasnika u sazetku mira (REQ-SW-921)', () => {
   const summary = peaceSummary({ territory: [{ kind: 'return', km2: 500 }, { kind: 'annex', km2: 200 }] });
-  assert.match(summary, /200 km² menja vlasnika; 500 km² se vraca/);
+  assert.match(summary, /200 km² mijenja vlasnika; 500 km² se vraća/);
 });

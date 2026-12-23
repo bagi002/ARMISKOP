@@ -1,7 +1,7 @@
 import { cityLink, formatMoney, formatNumber, stateLink } from './chronicleFormat.js';
 
 // Sabloni ekonomskih serija, migracija, rekorda svih vremena i obrazovanja (REQ-SW-284).
-const RECORD_LABELS = { budget: 'budzet', armyPoints: 'vojna moc', income: 'prihod' };
+const RECORD_LABELS = { budget: 'budžet', armyPoints: 'vojna moć', income: 'prihod' };
 const RECORD_UNITS = { armyPoints: ' poena', budget: ' EUR', income: ' EUR' };
 
 const economyTemplates = {
@@ -27,37 +27,37 @@ const economyTemplates = {
   ],
   overindebted: [
     (p) => ({
-      title: `${p.state.name} je prezaduzena`,
-      body: `Dug od ${formatMoney(p.amount)} veci je od budzeta i prihoda poteza zajedno.`,
-      details: [`Dug: ${formatMoney(p.amount)}`, `Budzet: ${formatMoney(p.budget)}`, `Prihod poteza: ${formatMoney(p.income)}`]
+      title: `${p.state.name} je prezadužena`,
+      body: `Dug od ${formatMoney(p.amount)} veći je od budžeta i prihoda poteza zajedno.`,
+      details: [`Dug: ${formatMoney(p.amount)}`, `Budžet: ${formatMoney(p.budget)}`, `Prihod poteza: ${formatMoney(p.income)}`]
     }),
-    (p) => ({ title: `Dugovi guse drzavu ${p.state.name}`, body: `Krediti drugih drzava i MMF-a dostigli su ${formatMoney(p.amount)}.` })
+    (p) => ({ title: `Dugovi guše državu ${p.state.name}`, body: `Krediti drugih država i MMF-a dostigli su ${formatMoney(p.amount)}.` })
   ],
   migration_wave: [
     (p) => ({
       title: p.direction === 'in' ? `Talas doseljavanja: ${p.state.name}` : `Talas iseljavanja: ${p.state.name}`,
       body: `Broj stanovnika drugih naroda ${p.direction === 'in' ? 'porastao' : 'opao'} je za ${formatNumber(Math.abs(p.delta))} i sada iznosi ${formatNumber(p.value)}.`,
-      details: [`Pre: ${formatNumber(p.previous)}`, `Sada: ${formatNumber(p.value)}`]
+      details: [`Prije: ${formatNumber(p.previous)}`, `Sada: ${formatNumber(p.value)}`]
     }),
     (p) => ({
-      title: p.direction === 'in' ? `${p.state.name} privlaci doseljenike` : `Stranci napustaju drzavu ${p.state.name}`,
-      body: `Najveca migracija poteza: ${formatNumber(Math.abs(p.delta))} ljudi.`
+      title: p.direction === 'in' ? `${p.state.name} privlači doseljenike` : `Stranci napuštaju državu ${p.state.name}`,
+      body: `Najveća migracija poteza: ${formatNumber(Math.abs(p.delta))} ljudi.`
     })
   ],
   world_record: [
     (p) => ({
       title: `Rekord svih vremena: ${p.state.name}`,
-      body: `Nijedna drzava pre nje nije presla granicu od ${formatNumber(p.milestone)}${RECORD_UNITS[p.metric] ?? ''} (${RECORD_LABELS[p.metric]}); ${p.state.name} sada ima ${formatNumber(p.value)}${RECORD_UNITS[p.metric] ?? ''}.`
+      body: `Nijedna država prije nje nije prešla granicu od ${formatNumber(p.milestone)}${RECORD_UNITS[p.metric] ?? ''} (${RECORD_LABELS[p.metric]}); ${p.state.name} sada ima ${formatNumber(p.value)}${RECORD_UNITS[p.metric] ?? ''}.`
     }),
     (p) => ({ title: `Istorijska granica: ${formatNumber(p.milestone)}${RECORD_UNITS[p.metric] ?? ''}`, body: `${p.state.name} prva u istoriji prelazi tu granicu (${RECORD_LABELS[p.metric]}).` })
   ],
   engineer_record: [
-    (p) => ({ title: `Najbolji inzenjer sveta: ${p.engineer.name}`, body: `Inzenjer iz drzave ${p.engineer.state.name} dostigao je nivo ${p.engineer.level}, najvisi u istoriji.` }),
+    (p) => ({ title: `Najbolji inženjer svijeta: ${p.engineer.name}`, body: `Inženjer iz države ${p.engineer.state.name} dostigao je nivo ${p.engineer.level}, najviši u istoriji.` }),
     (p) => ({ title: `Novi rekord znanja: nivo ${p.engineer.level}`, body: `${p.engineer.name} (${p.engineer.state.name}) nadmasio je prethodni rekord (nivo ${p.previous}).` })
   ],
   university_milestone: [
-    (p) => ({ title: `${p.university.name} dostize nivo ${p.level}`, body: `Univerzitet u gradu ${p.city.name} (${p.state.name}) je medju najjacima.` }),
-    (p) => ({ title: `Uspeh univerziteta: ${p.university.name}`, body: `Nivo ${p.level} donosi bolje diplomce drzavi ${p.state.name}.` })
+    (p) => ({ title: `${p.university.name} dostiže nivo ${p.level}`, body: `Univerzitet u gradu ${p.city.name} (${p.state.name}) je među najjačima.` }),
+    (p) => ({ title: `Uspjeh univerziteta: ${p.university.name}`, body: `Nivo ${p.level} donosi bolje diplomce državi ${p.state.name}.` })
   ]
 };
 

@@ -22,7 +22,8 @@ function useModalFocus(isOpen, onClose) {
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
         event.stopPropagation();
-        onCloseRef.current?.();
+        // Zadržan Esc ne smije zatvoriti i sljedeći prozor: poslije Hronike odmah dolazi izvještaj poteza (REQ-SW-1383).
+        if (!event.repeat) onCloseRef.current?.();
         return;
       }
       if (event.key !== 'Tab') return;

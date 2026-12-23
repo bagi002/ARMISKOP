@@ -47,7 +47,7 @@ const OVERVIEW_NAV = Object.freeze([
   {
     id: 'nav-chronicle',
     title: 'Hronika',
-    body: 'Novine partije: arhiva izdanja po potezu. Poslije obračuna često se otvori najnovije izdanje.',
+    body: 'Novine partije: arhiva izdanja po potezu. Poslije obračuna se otvori novo izdanje, a kad ga zatvoriš, izvještaj poteza.',
     target: TOUR.nav('chronicle'),
     routeSuffix: '/chronicle',
     placement: 'right',
@@ -57,7 +57,7 @@ const OVERVIEW_NAV = Object.freeze([
   {
     id: 'page-chronicle',
     title: 'Arhiva hronike',
-    body: 'Lijevo su izdanja, desno čitaš odabrani broj. Prati rat, diplomatiju i ekonomiju kroz vrijeme.',
+    body: 'Lijevo su izdanja, desno listaš odabrani broj: „Listaj dalje“, klik na ugao strane ili strelice.',
     target: TOUR.pageChronicle,
     routeSuffix: '/chronicle',
     placement: 'top',

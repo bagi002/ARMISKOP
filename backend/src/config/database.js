@@ -6,6 +6,7 @@ import { ensureEconomySchema } from './schemas/economySchema.js';
 import { ensureStatisticsSchema } from './schemas/statisticsSchema.js';
 import { ensureAiPhasesSchema } from './schemas/aiPhasesSchema.js';
 import { ensureAlliedDeploymentSchema } from './schemas/alliedDeploymentSchema.js';
+import { ensureTurnReportSchema } from './schemas/turnReportSchema.js';
 import { ensureConfederationMembershipSchema } from './schemas/confederationSchema.js';
 import { ensureArmySchema } from './schemas/armySchema.js';
 import {
@@ -100,6 +101,7 @@ async function initializeDatabase() {
   await ensureEmbassySchema(run);
   await ensureAiPhasesSchema(run, all);
   await ensureAlliedDeploymentSchema(run, all);
+  await ensureTurnReportSchema(run);
 }
 
 export { all, getDatabasePath, initializeDatabase, run };

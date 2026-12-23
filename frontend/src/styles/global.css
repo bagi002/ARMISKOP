@@ -17,7 +17,7 @@
 @import './game-shell-dispatch.css';
 @import './tutorial.css';
 @import './turn-processing.css';
-@import './turn-replay.css';
+@import './turn-flow.css';
 @import './layout.css';
 @import './forms.css';
 @import './tables.css';
@@ -152,9 +152,9 @@
 @import './statistics-chart.css';
 @import './simulation-industry-statistics.css';
 @import './multiplayer.css';
-@import './chronicle.css';
-@import './chronicle-stories.css';
-@import './chronicle-resolution.css';
+@import './newspaper-page.css';
+@import './newspaper-stories.css';
+@import './newspaper-book.css';
 @import './chronicle-sections.css';
 @import './state-sections.css';
 @import './army-review.css';
