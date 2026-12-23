@@ -6,6 +6,7 @@ import { describeBestMode, resolveListMatches } from '../../../utils/armyTaskUi'
 import KomandaSymbol from '../../komanda/KomandaSymbol';
 import { GameButton } from '../../ui';
 import FormationSearch from '../formations/FormationSearch';
+import FieldUnitsNotice from './FieldUnitsNotice';
 import FormationListRow from './FormationListRow';
 import TaskPanel from './TaskPanel';
 
@@ -20,7 +21,7 @@ function describeSpread(layout) {
 
 // Spisak formacija uz kartu (REQ-SW-1375, REQ-SW-1417): klik bira formaciju i otvara njene radnje, a Ctrl skuplja više njih i
 // ostavlja spisak otvoren. Strelica pokazuje jedinice, koje se mogu prevući na drugu formaciju.
-function FormationListTask({ work, reorganization, isSaving, onMove }) {
+function FormationListTask({ work, reorganization, simulationId, isSaving, onMove }) {
   const { formations, panelRef } = work;
   const { branchRows, index, layout, matched, positions, selection, summary, territory, visibleRows } = formations;
   const [opened, setOpened] = useState(NONE);
@@ -51,6 +52,7 @@ function FormationListTask({ work, reorganization, isSaving, onMove }) {
           </button>
         </>
       )}>
+      <FieldUnitsNotice formations={formations} simulationId={simulationId} isSaving={isSaving} />
       <FormationSearch formations={formations} />
       <div className="ks-task-list">
         <div className="ks-task-list-head" aria-hidden="true"><span>Formacija</span><span>Jed.</span><span>Raspon</span><span>Daleko</span></div>

@@ -1,6 +1,7 @@
 import { MAP_KM_PER_UNIT, cellCenterX, cellCenterY } from '../map/index.js';
 import { partitionCells } from '../map/zoneGrowth.js';
 import { matchMinCost } from './minCostMatching.js';
+import { planPeacePosts } from './peaceCityPosts.js';
 
 // Raspored formacije po zadatom prostoru (REQ-SW-1377). Prostor se dijeli odozgo: svaka brigada dobija povezan dio srazmjeran
 // broju svojih jedinica, pa svaka jedinica dio svoje brigade. Dijelove biraju tako da ukupan put bude najmanji.
@@ -8,6 +9,7 @@ import { matchMinCost } from './minCostMatching.js';
 const STAY_KM = 25;
 const SPREAD_STEPS = 8;
 const BALANCE_STEPS = 4;
+const SETTLE_STEPS = 8;
 
 const distance = (left, right) => Math.hypot(left.x - right.x, left.y - right.y);
 const listLeaves = (node) => (node.children ? node.children.flatMap(listLeaves) : [node]);
@@ -77,10 +79,10 @@ function choosePost({ pointOf, cities, taken, largest }, unit, cells) {
 }
 
 // Dvije jedinice iste formacije mijenjaju mjesta kada je tako ukupan put kraći, da jedinica ne napušta grad u koji ide druga.
-function shortenTravel({ pointOf }, units, posts) {
+function shortenTravel({ pointOf, isPeace }, units, posts) {
   const unitById = new Map(units.map((unit) => [unit.id, unit]));
   const travel = (unit, post) => distance(pointOf(unit.cell), pointOf(post.cell));
-  const canHold = (unit, post) => !unit.needsCity || post.cityId !== null;
+  const canHold = (unit, post) => !(unit.needsCity || isPeace) || post.cityId !== null;
   const own = posts.filter((post) => unitById.has(post.unitId));
   for (let isChanged = true; isChanged;) {
     isChanged = false;
@@ -97,11 +99,14 @@ function shortenTravel({ pointOf }, units, posts) {
 
 // root: formacija { id, children: [formacija | jedinica] }; jedinica { id, cell, needsCity }; formacija sa own (ćelije) ima svoj
 // prostor i ne dijeli ostatak. cells: svoje ćelije u prostoru; cities: [{ id, cell, population }] u prostoru.
+// U miru (peace: { cities: svi svoji gradovi, occupants: ćelija -> tuđe jedinice u njoj }) svaka jedinica dobija grad (REQ-SW-1433).
 // Vraća sectors (id -> ćelije), posts ({ unitId, cell, cityId, isStaying }) i stranded (jedinice kojima treba grad, a nema ga).
-function planAreaDeployment({ grid, cells, root, cities }) {
+function deployOnce({ grid, cells, root, cities, peace = null }) {
   const pointOf = (cell) => ({ x: cellCenterX(grid, cell), y: cellCenterY(grid, cell) });
   const taken = new Set();
-  const context = { grid, pointOf, cities, taken, largest: Math.max(1, ...cities.map((city) => city.population ?? 0)) };
+  const isPeace = Boolean(peace?.cities.length);
+  const occupants = new Map(peace?.occupants);
+  const context = { grid, pointOf, isPeace, cities, taken, largest: Math.max(1, ...cities.map((city) => city.population ?? 0)) };
   const result = { sectors: new Map(), posts: [], stranded: [] };
   const visit = (node, own) => {
     result.sectors.set(node.id, own);
@@ -119,13 +124,39 @@ function planAreaDeployment({ grid, cells, root, cities }) {
     separate.forEach((child) => visit(child, child.own));
     if (shared.length) {
       const zones = splitCells(context, rest.length ? rest : own, shared);
-      shared.forEach((child) => visit(child, zones.get(child.id)));
+      const settled = isPeace ? shared.filter((child) => !child.children) : [];
+      settled.forEach((child) => result.sectors.set(child.id, zones.get(child.id)));
+      result.posts.push(...planPeacePosts({ pointOf, parts: settled.map((unit) => ({ unit, cells: zones.get(unit.id) })), area: own, cities: peace?.cities ?? [], occupants }));
+      shared.filter((child) => !settled.includes(child)).forEach((child) => visit(child, zones.get(child.id)));
     }
     shortenTravel(context, children.filter((child) => !child.children), result.posts);
     return undefined;
   };
   if (cells.length && listLeaves(root).length) visit(root, cells);
   return result;
+}
+
+const moveTo = (node, goals) => (node.children ? { ...node, children: node.children.map((child) => moveTo(child, goals)) }
+  : { ...node, cell: goals.get(node.id) ?? node.cell, isAtBase: node.isAtBase && (goals.get(node.id) ?? node.cell) === node.cell });
+
+const signatureOf = (plan) => plan.posts.map((post) => `${post.unitId}:${post.cell}`).sort().join();
+
+// Dijelovi se biraju po tome gdje su jedinice, pa se raspored ponavlja sa novih mjesta dok se ne ustali: isti raspored zadat
+// jedinicama koje su već na mjestu tada ne pokreće nikoga. Ako se smjenjuje nekoliko rasporeda, uvijek se uzima isti.
+function planAreaDeployment(input) {
+  const start = new Map(listLeaves(input.root).map((unit) => [unit.id, unit.cell]));
+  const tried = [];
+  let plan = deployOnce(input);
+  let repeated = -1;
+  while (repeated < 0 && tried.length < SETTLE_STEPS) {
+    tried.push({ plan, signature: signatureOf(plan) });
+    plan = deployOnce({ ...input, root: moveTo(input.root, new Map(plan.posts.map((post) => [post.unitId, post.cell]))) });
+    const signature = signatureOf(plan);
+    repeated = tried.findIndex((entry) => entry.signature === signature);
+  }
+  if (repeated >= 0) ({ plan } = tried.slice(repeated).reduce((best, entry) => (entry.signature < best.signature ? entry : best)));
+  plan.posts.forEach((post) => { post.isStaying = start.get(post.unitId) === post.cell; });
+  return plan;
 }
 
 export { STAY_KM, planAreaDeployment };

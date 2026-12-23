@@ -209,6 +209,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   brigada dobija svoj povezan dio, a jedinice gradove u njemu; potvrda šalje sve odjednom. Zadati
   prostor je isprekidana linija, a obojeno ostaje ono što formacija drži dok jedinice ne stignu. „Rasporedi ponovo“ vraća jedinice
   koje su napustile prostor.
+- **Mir i gradovi** (REQ-SW-1433): dok država nije u ratu, prijedlog rasporeda svakom bataljonu daje grad, a kada ih u prostoru
+  nema dovoljno, više bataljona dijeli isti. Bataljon možeš i dalje ručno poslati na teren; Raspored to samo napomene i nudi
+  „Pošalji u gradove“.
 - **Kartice vojske** (REQ-SW-1371 do REQ-SW-1374): Naoružanje cijele vojske ima udjele po kategoriji i izbor „Za obnovu“. Nabavke
   pokazuju ugovore i šta stiže i dospijeva u narednim potezima. General se uključuje jednim od tri stila (Štedljivo,
   Uravnoteženo, Borbeno), uz pregled izmjena prije primjene; svaka opcija se i dalje podešava zasebno.

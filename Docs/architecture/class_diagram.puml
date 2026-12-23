@@ -15395,7 +15395,7 @@ class armyAreaUi963 <<util>> {
 }
 class areaDeploymentPlanner963 <<shared>> {
   +STAY_KM : 25
-  +planAreaDeployment({grid, cells, root, cities}) : {sectors, posts, stranded}
+  +planAreaDeployment({grid, cells, root, cities, peace}) : {sectors, posts, stranded}
 }
 class formationArea963 <<shared>> {
   +normalizeAreaPoints(value), parseAreaPoints(text)
@@ -15411,6 +15411,29 @@ armyAreaUi963 ..> areaDeploymentPlanner963
 armyAreaUi963 ..> formationArea963
 areaDeploymentPlanner963 ..> minCostMatching963
 simulationArmyGroupBatchService863 ..> formationArea963
+
+' REQ-SW-1433: u miru bataljoni u gradovima (#1022)
+class peaceCityPosts1022 <<shared>> {
+  +planPeacePosts({pointOf, parts, area, cities, occupants})
+  +pickNearbyCity({point, cities, occupants, largest, pointOf})
+}
+class armyFieldUnitsUi1022 <<util>> {
+  +listFieldUnits({rows, nodes, cities})
+  +planFieldReturn({units, nodes, cities, stateIds, positions})
+  +countOccupants(nodes, stateIds, skippedIds), listOwnCities(record, stateIds)
+}
+class FieldUnitsNotice1022 <<React>> {
+  +broj bataljona van grada, najbliži gradovi, Pošalji u gradove
+}
+class armyWarStateRepository1022 <<repository>> {
+  +isStateAtWar(simulationId, stateId)
+}
+areaDeploymentPlanner963 ..> peaceCityPosts1022 : peace
+armyAreaUi963 ..> armyFieldUnitsUi1022
+armyFieldUnitsUi1022 ..> peaceCityPosts1022
+ArmyFormationsView863 ..> FieldUnitsNotice1022
+FieldUnitsNotice1022 ..> armyFieldUnitsUi1022 : fieldReturn
+armyWarStateRepository1022 ..> armyFieldUnitsUi1022 : isAtWar
 
 ' REQ-SW-1417: jedna ploča posla i tri vrste izbora (#1019)
 class FormationHead1019 <<React>> {

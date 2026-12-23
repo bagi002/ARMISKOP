@@ -12,7 +12,7 @@ const DRAW_HINT = 'Prevuci mišem oko prostora koji formacija treba da drži. Sh
 // Prostor izabrane formacije (REQ-SW-1377): crtanje linije na karti, pa prijedlog rasporeda i jedna potvrda.
 // Rad važi samo za formaciju za koju je započet; promjena izbora ga napušta.
 function useFormationArea({ formations, simulationId, onBatch }) {
-  const { branchRows, layout, mapState: { record }, mapUnits, positions, stateIds, summary } = formations;
+  const { branchRows, layout, mapState: { record }, mapUnits, positions, stateIds, summary, isPeace } = formations;
   const [work, setWork] = useState(null);
   const [message, setMessage] = useState('');
   const line = useRef([]);
@@ -23,7 +23,7 @@ function useFormationArea({ formations, simulationId, onBatch }) {
   const saved = isAvailable ? row.group.mapArea ?? null : null;
 
   const plan = useMemo(() => (active?.phase === 'plan' ? planFormationArea({
-    record, rows: branchRows, layout, mapUnits, positions, stateIds, formationId: active.id, points: active.points, usesSaved: active.usesSaved
+    record, rows: branchRows, layout, mapUnits, positions, stateIds, formationId: active.id, points: active.points, usesSaved: active.usesSaved, isPeace
   }) : null), [active, record, branchRows, layout, mapUnits.nodes, positions, stateIds]); // eslint-disable-line react-hooks/exhaustive-deps
   const status = useMemo(() => (saved ? describeSavedArea({
     units: summary.units, nodeById: new Map(mapUnits.nodes.map((node) => [node.id, node])), points: saved, positions

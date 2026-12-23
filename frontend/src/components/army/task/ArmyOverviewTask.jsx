@@ -6,6 +6,7 @@ import { formatWeaponStat } from '../../../utils/procurementUi';
 import { GameButton } from '../../ui';
 import SupplyTable from '../formations/SupplyTable';
 import ArmyConsolidateWeaponsButton from '../node/ArmyConsolidateWeaponsButton';
+import FieldUnitsNotice from './FieldUnitsNotice';
 import TaskFacts from './TaskFacts';
 import TaskPanel from './TaskPanel';
 
@@ -15,7 +16,7 @@ const GUIDE = Object.freeze({
 });
 
 // Cijela vojska (REQ-SW-1370, REQ-SW-1417): šta se ovdje može uraditi, popuna iz Rezerve i prostorna provjera koja vodi na Kartu.
-function ArmyOverviewTask({ formations, commandCenter, nodeActions, incomingByNode, isSaving, isTree, panelRef, onOpenMap, onOpenWeapons, onOpenProcurement }) {
+function ArmyOverviewTask({ formations, commandCenter, simulationId, nodeActions, incomingByNode, isSaving, isTree, panelRef, onOpenMap, onOpenWeapons, onOpenProcurement }) {
   const { farCount, mapState, total } = formations;
   const { rootNode } = commandCenter;
   const canRefill = total.supply.some((row) => row.missing > 0 && row.reserve > 0);
@@ -46,6 +47,7 @@ function ArmyOverviewTask({ formations, commandCenter, nodeActions, incomingByNo
             : farCount ? <><strong className="is-warn">{formatRoundedNumber(farCount)}</strong> od {formatRoundedNumber(total.units.length)} jedinica je {FAR_FROM_FORMATION_KM} km ili više od svoje formacije.</>
               : 'Sve jedinice su blizu svoje formacije.'}</p>
           <GameButton size="small" disabled={!mapState.record.map} onClick={onOpenMap}>Karta i reorganizacija ›</GameButton>
+          <FieldUnitsNotice formations={formations} simulationId={simulationId} isSaving={isSaving} />
         </section>
       )}
     </TaskPanel>
