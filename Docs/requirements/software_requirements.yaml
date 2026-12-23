@@ -20166,3 +20166,14 @@
     koliko u prvom potezu i šta mijenja sljedeći nivo; računa server istim pravilom kao obračun poteza. Odnos para se
     bilježi na kraju svakog poteza i crta za najviše 24 posljednja poteza; raniji, nezabilježeni potezi se ne izmišljaju.
     Republika iz moje ili iste konfederacije umjesto ambasade pokazuje uslove u konfederaciji, položaj i vezu do članica.
+
+- id: REQ-SW-1392
+  name: Interni GM uvid ponude nabavke se ne šalje igraču
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #871. Dopuna REQ-SW-161 i REQ-SW-162. Polje `internal` u varijanti ponude (očekivana vrijednost, marža prodavca
+    i procjena prihvatanja) namijenjeno je isključivo GM-u. Server uklanja `internal` iz svih odgovora koji vraćaju
+    pregovore (lista, detalj, nova ponuda, kontraponuda, otkazivanje i pregled kompanije) kad gledalac nije GM partija bez
+    sjedišta niti GM sjedište (`player?.isGm === true`). U Samostalnoj i Mrežnoj igri igrač taj podatak ne dobija ni u
+    odgovoru servera, uključujući već sačuvane pregovore.

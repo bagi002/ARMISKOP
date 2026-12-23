@@ -15658,4 +15658,11 @@ ForeignStateWork1391 --> ForeignRelationSection1391
 ForeignStateWork1391 --> ForeignMemberSection1391 : republika iz konfederacije
 ForeignComparison1391 ..> ForeignStateUi1391
 ForeignRelationSection1391 ..> ForeignStateUi1391
+' REQ-SW-1392: skrivanje GM uvida ponude nabavke od igrača (#871)
+class NegotiationVisibility1392 {
+  +canViewNegotiationInternal(player)
+  +stripVariantInternal(variant)
+  +sanitizeNegotiationForViewer(negotiation, player)
+  +sanitizeNegotiationsForViewer(negotiations, player)
+}
 @enduml

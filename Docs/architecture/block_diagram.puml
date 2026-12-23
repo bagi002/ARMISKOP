@@ -4550,4 +4550,7 @@ component "Tuđa država\n(Mi i oni, radnja, korist ambasade)" as ForeignState89
 component "Poređenje država\n(javni profil + istorija odnosa)" as StateComparison894
 ForeignState894 --> StateComparison894 : GET diplomacy/states/:id/compare/:drugi
 StateComparison894 --> DB : simulation_relation_turn_stats, statistika poteza
+' REQ-SW-1392: skrivanje GM uvida ponude nabavke od igrača (#871)
+component "Filter vidljivosti pregovora\n(negotiationVisibility)" as NegVis871
+ProcurementController --> NegVis871 : uklanja variant.internal za ne-GM gledaoca
 @enduml
