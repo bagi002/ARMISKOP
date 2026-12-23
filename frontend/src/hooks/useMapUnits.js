@@ -3,6 +3,7 @@ import { cancelUnitOrder, issueUnitOrder } from '../api/simulationMovementApi';
 import { resolveCommandStateId } from '../utils/alliedDeploymentUi';
 import { buildMapUnitNodes, expandSelection, resolvePendingPatrolPoint, resolveUnitRoute } from '../utils/mapUnitsUi';
 import { buildAttackUnitPayload, cellOf, isReserveNode, resolveOrderRoots, runForGroups } from '../utils/mapOrderUi';
+import { countHiddenUnits, filterNodesByBranch, splitToShownRoots } from '../utils/mapBranchFilterUi';
 import { resolveAirComposition, summarizeAirSelection } from '../utils/mapAirSelectionUi';
 import { createUnitRouteOverlay } from '../utils/mapRenderer/unitRouteOverlay.js';
 
@@ -31,13 +32,15 @@ function buildPayload(type, target, pending) {
   return null;
 }
 
-function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
+function useMapUnits({ simulationId, record, canCommand, onUnitsChange, branch = 'all' }) {
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [pending, setPending] = useState(null);
   const [message, setMessage] = useState('');
   const [notice, setNotice] = useState('');
   const [isBusy, setIsBusy] = useState(false);
-  const nodes = useMemo(() => buildMapUnitNodes(record.map, record.units ?? [], record.states), [record.map, record.units, record.states]);
+  const allNodes = useMemo(() => buildMapUnitNodes(record.map, record.units ?? [], record.states), [record.map, record.units, record.states]);
+  // Klik, okvir i naredjenja rade samo sa jedinicama izabranog vida (REQ-SW-1418).
+  const nodes = useMemo(() => filterNodesByBranch(allNodes, branch), [allNodes, branch]);
   const nodeById = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
   const selectedNodes = [...selectedIds].map((id) => nodeById.get(id)).filter(Boolean);
   const highlightIds = useMemo(() => expandSelection(nodes, selectedIds), [nodes, selectedIds]);
@@ -55,7 +58,7 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
   // Izbor samo od rezervnog sastava se premjesta u svoj grad (REQ-SW-501, REQ-SW-949).
   const isReserveOnly = commandable.length > 0 && commandable.every((node) => isReserveNode(nodes, node));
   // Rebaziranje mjesovitog izbora ide samo formacijama sa avijacijom; kopnena formacija bi dobila gresku servera.
-  const orderRoots = (type) => resolveOrderRoots({ nodes, nodeById, selectedIds, commandable, type })
+  const orderRoots = (type) => splitToShownRoots(allNodes, nodes, resolveOrderRoots({ nodes, nodeById, selectedIds, commandable, type }))
     .filter((node) => type !== 'rebase' || !hasAir || resolveAirComposition(nodes, node) !== 'ground');
 
   const runTask = async (task) => {
@@ -129,6 +132,8 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
   return {
     map: record.map,
     nodes,
+    allNodes,
+    hiddenCount: countHiddenUnits(allNodes, nodes, commandable.map((node) => node.id)),
     selectedIds,
     selectedNodes,
     commandable,

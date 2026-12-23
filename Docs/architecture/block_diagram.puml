@@ -2550,6 +2550,10 @@ component "Raspored mape (.map-hud): MapToolbar gore, MapLegend lijevo,\nMapDeta
 component "useMapScene\n(model, legenda, scena; bez stanja panela; REQ-SW-955)" as MapScene955
 MapScreen586 --> MapHud955
 MapScreen586 --> MapScene955
+' REQ-SW-1418: prikaz jednog vida vojske (#1010)
+component "Vid vojske na mapi\n(MapBranchFilter, mapBranchFilterUi, useMapUnitLayer)" as MapBranch1010
+MapHud955 --> MapBranch1010 : Sve / KoV / RV i PVO
+MapBranch1010 --> MovementUi351 : izbor, okvir i naređenja samo za prikazane
 
 
 ' REQ-SW-587: drzava i grad kao dosije

@@ -233,6 +233,7 @@ iste komponente i pravila kao rekonstrukcija. Smjernice, izvještaj i istorija p
 Glavna karta koristi cijelo radno platno. Sloj i Prikaz su u sažetoj gornjoj traci. Legenda se otvara odvojeno
 uz lijevu ivicu, a zum i dubina odabira su stalne komande. Desni inspektor ima jedan predmet i glavnu radnju.
 Pri otvaranju i zatvaranju platno zadržava istu kameru i dimenzije. Iz dosijea se vraća isti vidljivi predmet.
+Uz „Jedinice“ je izbor vida Sve / KoV / RV i PVO (REQ-SW-1418): ono što se ne vidi ne može biti izabrano ni dobiti naređenje.
 
 ### Vojske
 

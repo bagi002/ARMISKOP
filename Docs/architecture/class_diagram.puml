@@ -14898,6 +14898,23 @@ class MapDeskFocus {
 SimulationMapView --> MapDeskToolbar
 SimulationMapView --> MapDeskFocus
 
+' REQ-SW-1418: prikaz jednog vida vojske na mapi (#1010)
+class MapBranchFilter1010 <<React>> {
+  +Sve, KoV, RV i PVO
+}
+class mapBranchFilterUi1010 <<util>> {
+  +filterNodesByBranch(nodes, branch)
+  +splitToShownRoots(allNodes, shownNodes, roots)
+  +countHiddenUnits(...), describeHiddenUnits(count)
+}
+class useMapUnitLayer1010 <<hook>> {
+  +toggleUnits(), changeBranch(branch)
+}
+MapDeskToolbar *-- MapBranchFilter1010
+SimulationMapView --> useMapUnitLayer1010
+useMapUnitLayer1010 ..> mapBranchFilterUi1010 : skida izbor sakrivenih
+mapBranchFilterUi1010 ..> ArmyBranchPolicy470 : vid po tipu jedinice
+
 ' REQ-SW-1302: Vojske na Komandnom stolu (#637)
 class ArmyRegistryDesk {
   +opseg, upit, poredak, selekcija

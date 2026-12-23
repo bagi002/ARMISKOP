@@ -243,6 +243,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   Esc zatvara samo najgornji sloj, a legenda se uključuje na traci.
   Meni pauze na dnu privremeno prikazuje oznaku otvorene stranice sa dugmetom „Kopiraj“ (debug, REQ-SW-1402).
   U vojnoj grupi alata, dugme „Jedinice“ uključuje ili isključuje oznake jedinica pri pregledu mape.
+- **Vid vojske na mapi** (REQ-SW-1418): uz „Jedinice“ biraš Sve, KoV ili RV i PVO. Vid zavisi od tipa jedinice, pa se PVO
+  bataljon iz kopnene brigade vidi pod RV i PVO. Izbor okvirom i naređenja važe samo za prikazane jedinice.
 - Na mapi izaberi aktivnu jedinicu i opciju **Pošalji savezniku** (REQ-SW-936..940). Jedinica nastupa pod
   oznakom saveznika, a naredbe joj i dalje daješ sa mape. Vrati je sa mape ili iz kartice **Jedinice kod saveznika**.
 - Magla rata i mapa za igraca (REQ-SW-616): u SP i MP mapa (i API) pokazuje tudje jedinice, baze i bitke samo u

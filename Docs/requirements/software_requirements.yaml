@@ -20463,6 +20463,20 @@
     Izbor jedinica, pretraga, filter i vid vojske ostaju isti pri prelasku između Stabla, Karte i Spiska. Običan klik na
     jedinicu vodi na njen izbor, a Ctrl dopunjava izbor i ostavlja otvoren započeti posao.
 
+- id: REQ-SW-1418
+  name: Prikaz jednog vida vojske na mapi
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #1010 (zatvara i #858). Dopuna REQ-SW-955. Uz „Jedinice“ stoji izbor Sve, KoV i RV i PVO. Vid se određuje po tipu
+    jedinice (avijacija, helikopteri i PVO su RV i PVO), a ne po formaciji: PVO bataljon u kopnenoj brigadi vidi se samo u
+    prikazu RV i PVO. Formacija ostaje na mapi dok ima bar jednu jedinicu izabranog vida. Filter važi i za vidljive tuđe
+    jedinice; magla rata se ne mijenja. Klik i izbor okvirom rade samo sa prikazanim jedinicama. Izabrana jedinica koja se
+    sakrije više nije izabrana, ni kad se prikaz vrati. Naređenje formaciji koja ima sakrivene jedinice dobijaju samo njeni
+    prikazani dijelovi, a panel kaže koliko je jedinica sakriveno. Zona odgovornosti se računa iz cijele formacije. Izbor vida
+    ostaje u povratnoj adresi mape (`mapBranch`), pa ga povratak iz dosijea vraća. „Prikaži na mapi“ za jedinicu
+    drugog vida vraća prikaz na Sve.
+
 - id: REQ-SW-1419
   name: Pregled vojske u tri pitanja
   status: In Review
