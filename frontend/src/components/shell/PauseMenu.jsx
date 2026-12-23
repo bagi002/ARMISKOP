@@ -8,6 +8,7 @@ import useMenuKeyboard from '../../hooks/useMenuKeyboard';
 import usePauseFocus from '../../hooks/usePauseFocus';
 import { EMPTY_FEEDBACK } from '../../utils/feedbackUi';
 import PauseFeedbackForm from './PauseFeedbackForm';
+import PausePageLabel from './PausePageLabel';
 
 const PAUSE_ITEMS = Object.freeze([
   { key: 'resume', label: 'Nastavi', detail: 'Povratak u partiju' },
@@ -81,6 +82,7 @@ function PauseMenu({ onResume, pageContext, opener, onStartTutorial }) {
               initialKey={returnKey}
               desk={desk}
             />
+            <PausePageLabel pagePath={pageContext?.pagePath} />
           </>
         ) : null}
         {screen === 'settings' ? <SettingsScreen onBack={backToMain} /> : null}

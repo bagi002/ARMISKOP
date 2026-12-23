@@ -20287,3 +20287,12 @@
     spiskom; savjeti, obavještenja i ratovi se ne broje. Izvor koji ne uspije ne obara ostale, navodi se po imenu, i tada se
     ne tvrdi „Ništa ne čeka“. Spisak se ponovo čita poslije svake uspješne radnje igrača, pa riješena stavka nestaje bez
     učitavanja stranice. Igrač dobija samo stavke svojih država, uz provjeru sjedišta na serveru. GM zadržava dosadašnje Depeše.
+
+- id: REQ-SW-1402
+  name: Privremena debug oznaka stranice u meniju pauze
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #991. Na dnu glavnog ekrana menija pauze stoji oznaka otvorene stranice (putanja sa parametrima, ista koju
+    pamti Podrška) i dugme „Kopiraj“. Ako međuspremnik nije dostupan, oznaka se izabere za Ctrl+C. Pomoć je privremena;
+    uklanjanje se prati u #992 i počinje samo na eksplicitan zahtjev DEV-a.

@@ -8074,4 +8074,17 @@ Tasks879 --> View879 : stavke po hitnosti i roku
 Player879 -> View879 : dugme stavke, pa rješenje na njenom ekranu
 View879 -> Summary879 : SIMULATION_CHANGED, ponovo pročitaj
 Summary879 --> View879 : spisak bez riješene stavke
+
+newpage Privremena debug oznaka stranice u pauzi (#991, REQ-SW-1402)
+actor "Igrač" as Player1402
+participant "PauseMenu" as Pause1402
+participant "PausePageLabel" as Label1402
+Player1402 -> Pause1402 : Esc
+Pause1402 -> Label1402 : pageContext.pagePath
+Player1402 -> Label1402 : Kopiraj
+alt međuspremnik dostupan
+  Label1402 --> Player1402 : „Kopirano.“
+else nije dostupan
+  Label1402 --> Player1402 : oznaka izabrana za Ctrl+C
+end
 @enduml
