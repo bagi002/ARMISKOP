@@ -1,10 +1,10 @@
 import ConfederationSpend from './ConfederationSpend';
-import DispatchFeed from './DispatchFeed';
 import HeadquartersDecisionQueue from './HeadquartersDecisionQueue';
 import MapPreview from './MapPreview';
 import ModeGuide from './ModeGuide';
+import StateChanges from './StateChanges';
 
-function HeadquartersDesk({ simulationId, mode, state, preview, chronicle, heading, ...queue }) {
+function HeadquartersDesk({ simulationId, mode, state, preview, heading, ...queue }) {
   return (
     <>
       <div className="ks-hq-map">{heading}<MapPreview simulationId={simulationId} state={state} preview={preview} focused /></div>
@@ -12,7 +12,7 @@ function HeadquartersDesk({ simulationId, mode, state, preview, chronicle, headi
         <ConfederationSpend notices={queue.summary?.parentConfederations} simulationId={simulationId} />
         <ModeGuide mode={mode} />
       </HeadquartersDecisionQueue>
-      <DispatchFeed chronicle={chronicle} simulationId={simulationId} featured />
+      <StateChanges simulationId={simulationId} stateId={state?.id ?? null} />
     </>
   );
 }

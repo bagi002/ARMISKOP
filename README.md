@@ -282,8 +282,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   inženjeri). Svaki red ima jedno dugme koje otvara baš tu stavku; ako vodiš više država, piše i koja je. Depeše imaju isti
   spisak i isti broj; savjeti „Može bolje“ se ne broje i mogu se sakriti na pet poteza. Ako dio podataka nije stigao, piše
   koji. Ispod je
-  „Od prošlog poteza“ sa „Otvori hroniku“, a desno sažeta karta sa maglom rata i „Otvori mapu“. Učitavanje, greška i
-  „Ništa ne čeka“ su različita stanja. GM umjesto zadataka vidi stanje svijeta i top liste. Predlozi se otvaraju u
+  „Šta se promijenilo kod mene“ (REQ-SW-1423): kasa, stanovništvo, vojna snaga i teritorija sa razlikom od prošlog poteza i do
+  dva domaća događaja sa vezom na mjesto događaja; kad ih nema, traka je jedan red. Desno je sažeta karta sa maglom rata i „Otvori mapu“. Učitavanje, greška i
+  „Ništa ne čeka“ su različita stanja. GM umjesto zadataka vidi stanje svijeta, vijesti i top liste. Predlozi se otvaraju u
   bočnom panelu, a „Promijeni igrača“ je u meniju pauze (mrežna igra).
 - **Moja država** (REQ-SW-621, REQ-SW-956): zaglavlje sa imenom u boji države, glavnim gradom, članstvom, „Vodiš i“
   (ostale tvoje države) i „Nazad na mapu“ kada si došao sa mape. Pokazatelji su „Budžet poslije obračuna“, teritorija i

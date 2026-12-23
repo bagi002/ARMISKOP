@@ -92,8 +92,8 @@ const PLAY_HQ = Object.freeze([
   },
   {
     id: 'hq-feed',
-    title: 'Od prošlog poteza',
-    body: 'Naslovi vijesti poslije obračuna, sa datumom i potezom izdanja. Cijelo izdanje otvara „Otvori hroniku“, a stanje kase i zahtjeve „Izvještaj poteza“.',
+    title: 'Šta se promijenilo kod mene',
+    body: 'Kasa, stanovništvo, vojna snaga i teritorija sa razlikom od prošlog poteza i najviše dva događaja tvoje države. Klik vodi na mjesto događaja. Sve ostalo je u „Izvještaj poteza“ i „Otvori hroniku“.',
     target: TOUR.hqFeed,
     ...HOME,
     placement: 'top',
