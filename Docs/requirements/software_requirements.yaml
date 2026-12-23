@@ -20688,3 +20688,17 @@
     onoliko koliko kasi ostane poslije obaveza, pa je zbir važećih kasa isti kao u računici. Kasa kojoj ne staje ima crveni
     okvir, znak „!“ i iznos koji nedostaje, i na kartici i u toku. Važeći udio i minimum su u detalju kase. Red za čuvanje
     raspodjele je uvijek vidljiv na dnu. Stranica se ne pomjera, a sa mnogo stavki klizi samo ploča.
+
+- id: REQ-SW-1426
+  name: Konfederacija na kartama u Hronici
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #1026. Dopuna REQ-SW-1381. Karta svijeta u „Svijet u brojkama“ prikazuje konfederaciju kao jednu državu: jedan natpis
+    i jedna deblja spoljna granica, a granice njenih članica su tanke, isprekidane i bez natpisa. Karta uz vijest o članici
+    (nezavisnost, izlazak iz konfederacije, sukob članica) ili o samoj konfederaciji prikazuje i članice sa natpisima, a oko
+    njih granicu konfederacije. Vijest koja pominje konfederaciju ističe cijelu njenu teritoriju. Potpis karte objašnjava deblju
+    granicu, pa razlika ne zavisi od boje.
+    Članstvo se čita iz snimka izdanja, pa stari broj i poslije raspada pokazuje tadašnju konfederaciju. Vijest o raspadu
+    ističe teritoriju iz prethodnog izdanja. Izdanje bez podatka o članstvu otvara se kao ranije, bez greške. Zemljište koje
+    pređe iz jedne članice u drugu i dalje se vidi kao promjena vlasnika. Glavna mapa se ne mijenja.

@@ -4565,7 +4565,7 @@ PaperReader880 --> PaperLayout880 : plan i izmjerene visine -> strane
 PaperLayout880 --> PaperPictures880 : slika uz vijest i popuna strane
 PaperPictures880 --> PaperPhotos880
 ChronService238 --> ChronicleVisuals880 : edition.visuals
-ChronicleVisuals880 --> DB : snimci izdanja (snapshot.map), mapa, gradovi
+ChronicleVisuals880 --> DB : snimci izdanja (snapshot.map, politics.confederations - REQ-SW-1426), mapa, gradovi
 ' REQ-SW-1382, REQ-SW-1383: izvještaj poteza (#880)
 component "Izvještaj poteza / podaci\n(turnReportCapture, turnReportService, shared/turnReport/cashReport)" as TurnReportData880
 component "Izvještaj poteza / ekran\n(useTurnFlow, useTurnReport, TurnReport, TurnFlowLayers)" as TurnReportUi880

@@ -15725,10 +15725,12 @@ class photoLibrary880 <<util>> {
 }
 class paperMap880 <<util>> {
   +prepareNewsMap(record), frameOfStates(), layoutMapLabels()
+  +cellsOfState(news, id), resolveStoryStates(news, ids, isAboutMembers): stateIds, openIds (REQ-SW-1426)
 }
 class ChronicleVisualsService880 {
   +buildEditionVisuals(simulationId, edition, stories): map, storyCharts, sectionCharts
   +buildMapSnapshot(map)
+  -describeConfederations(): confederations, former (REQ-SW-1426)
 }
 class cellRuns880 <<shared>> {
   +packValues(), unpackValues(), packRanges(), unpackRanges()

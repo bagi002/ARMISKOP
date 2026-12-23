@@ -4878,6 +4878,7 @@ participant "NewspaperReader" as Reader880
 participant "usePaperPages" as Pages880
 participant "chronicleVisualsService" as Visuals880
 Paper665 -> Visuals880 : GET chronicle/editions/latest
+Visuals880 -> Visuals880 : članstvo u konfederacijama na dan izdanja (REQ-SW-1426)
 Visuals880 --> Paper665 : izdanje + karta granica i grafikoni iz snimaka
 Paper665 -> Reader880 : edition
 Reader880 -> Pages880 : mjere čitača, plan (vijesti + slike po periodu izdanja i temi)

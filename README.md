@@ -2339,7 +2339,8 @@ mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava 
   Home, End). Kartice iznad papira vode na rubriku, a „Preko cijelog ekrana“ u arhivi otvara isti list u punoj veličini. Dug
   članak i tekst rezolucije se nastavljaju na strani koja je navedena uz članak.
 - **Slike u novinama:** uz vijesti stoje arhivske fotografije i ilustracije iz perioda izdanja (REQ-SW-1380), karte granica na dan izdanja i
-  grafikoni iz igre (REQ-SW-1381). Biblioteka od 249 slika je u `frontend/public/novine` i radi bez interneta. Nova slika traži datoteku,
+  grafikoni iz igre (REQ-SW-1381). Konfederacija je na karti svijeta jedna država sa debljom granicom, a uz vijest o članici vide se i
+  članice (REQ-SW-1426). Biblioteka od 249 slika je u `frontend/public/novine` i radi bez interneta. Nova slika traži datoteku,
   red u `photosLand.js` ili `photosState.js` (period 1–4, a 0 važi za sve) i red u izvorima. Licence, autori i izvornici su na `/novine/izvori.html`, do koje vodi impresum na posljednjoj strani. Izdanja iz
   poteza odigranih prije ove izmjene nemaju kartu i zadržavaju stari tekst.
 - Rubrike: Naslovna, Ratovi, Politika i UN, Ekonomija, Industrija i Rekordi (sa brojem vesti); u multiplayeru i "Moje drzave".

@@ -22,12 +22,24 @@ function linkedWarIds(stories) {
   return [...new Set(stories.flatMap((story) => story.links.filter((link) => link.kind === 'war').map((link) => Number(link.id))))];
 }
 
+// Članstvo na dan izdanja (REQ-SW-1426): zato i stari broj poslije raspada pokazuje tadašnju konfederaciju. Konfederacija koja je
+// raspuštena baš u ovom izdanju ostaje u `former`, da vijest o raspadu istakne njenu teritoriju. Bez podatka nema polja.
+function describeConfederations(confederations, previous, holders) {
+  if (!confederations) return {};
+  const onMap = (source, isKept) => Object.fromEntries(Object.entries(source ?? {})
+    .map(([id, members]) => [id, members.map(Number).filter((member) => holders.has(member))])
+    .filter(([id, members]) => members.length && isKept(id)));
+  return { confederations: onMap(confederations, () => true), former: onMap(previous, (id) => !confederations[id]) };
+}
+
 async function buildEditionMap(simulationId, turnNumber, stories, stateNames) {
-  const { current, previous } = await listEditionHolders(simulationId, turnNumber);
+  const { current, previous, confederations, previousConfederations } = await listEditionHolders(simulationId, turnNumber);
   if (!current?.holders?.length) return null;
   const map = await findSimulationMapForEconomy(simulationId);
   if (!map || map.cols !== current.cols || map.rows !== current.rows) return null;
   const holders = new Set(current.holders.filter((value, index) => index % 2 === 1));
+  const unions = describeConfederations(confederations, previousConfederations, holders);
+  const isNamed = (id) => holders.has(Number(id)) || unions.confederations?.[id] || unions.former?.[id];
   return {
     cols: map.cols,
     rows: map.rows,
@@ -35,7 +47,8 @@ async function buildEditionMap(simulationId, turnNumber, stories, stateNames) {
     land: packRanges(map.landCells.map(Number)),
     holders: current.holders,
     previous: previous?.holders ?? null,
-    states: Object.fromEntries(Object.entries(stateNames ?? {}).filter(([id]) => holders.has(Number(id)))),
+    states: Object.fromEntries(Object.entries(stateNames ?? {}).filter(([id]) => isNamed(id))),
+    ...unions,
     cities: await listCityCells(simulationId, linkedCityIds(stories)),
     wars: await listWarStates(simulationId, linkedWarIds(stories), turnNumber)
   };

@@ -1,5 +1,5 @@
 import { createPhotoDesk } from './photoLibrary.js';
-import { frameOfStates, mapNames, prepareNewsMap } from './paperMap.js';
+import { frameOfStates, mapNames, prepareNewsMap, resolveStoryStates } from './paperMap.js';
 
 // Slika uz članak (REQ-SW-1380, REQ-SW-1381): karta iz partije za rat i granice, grafikon za brojke, inače arhivska fotografija.
 const MAP_TYPES = new Set([
@@ -28,9 +28,19 @@ function joinNames(names) {
   return `${names.slice(0, -1).join(', ')} i ${names.at(-1)}`;
 }
 
-function mapCaption(names, isChanged) {
-  const place = names.length ? `Na karti: ${joinNames(names)}.` : 'Granice država na dan izdanja.';
+// Vijesti o samoj konfederaciji i njenim članicama: karta uvijek pokazuje i republike.
+const isAboutMembers = (type) => type === 'independence_vote' || type.startsWith('confederation_');
+
+function mapCaption(names, isChanged, unions = []) {
+  const border = unions.length ? ` Deblja granica: ${joinNames(unions)}.` : '';
+  const place = `${names.length ? `Na karti: ${joinNames(names)}.` : 'Granice država na dan izdanja.'}${border}`;
   return isChanged ? `${place} Crveno: promijenilo vlasnika od prošlog broja.` : place;
+}
+
+// Potpis karte svijeta mora stati u jedan red: duži bi je istisnuo sa strane „Svijet u brojkama“ u užem prelomu.
+function worldCaption(isChanged, hasUnions) {
+  if (!hasUnions) return mapCaption([], isChanged);
+  return `Granice na dan izdanja; deblja: konfederacija.${isChanged ? ' Crveno: novi vlasnik od prošlog broja.' : ''}`;
 }
 
 function createPictureDesk({ edition, seed }) {
@@ -46,14 +56,17 @@ function createPictureDesk({ edition, seed }) {
     const group = story.category === 'war' ? 'war' : 'other';
     // Vijest o ratu često ima samo vezu na rat, pa države na karti daju njegovi učesnici.
     const atWar = linkIds(story, 'war').flatMap((warId) => visuals.map.wars?.[warId] ?? []);
-    const stateIds = [...new Set([...linkIds(story, 'state'), ...atWar])].filter((id) => news.cellsByState.has(id)).slice(0, MAP_STATES);
+    const shown = resolveStoryStates(news, [...new Set([...linkIds(story, 'state'), ...atWar])], isAboutMembers(story.type));
+    const { openIds } = shown;
+    const stateIds = shown.stateIds.slice(0, MAP_STATES);
     const cityIds = linkIds(story, 'city');
     const id = `karta:${[...stateIds].sort((a, b) => a - b).join('-')}:${cityIds.join('-')}`;
     if (!stateIds.length || usedMaps.has(id) || mapCount[group] >= MAP_LIMIT[group]) return null;
     usedMaps.add(id);
     mapCount[group] += 1;
     const frame = frameOfStates(news, stateIds);
-    return { kind: 'map', id, news, frame, stateIds, cityIds, ratio: frame.height / frame.width, caption: mapCaption(mapNames(news, stateIds), frame.hasChanges) };
+    return { kind: 'map', id, news, frame, stateIds, cityIds, openIds, ratio: frame.height / frame.width,
+      caption: mapCaption(mapNames(news, stateIds), frame.hasChanges, mapNames(news, openIds)) };
   };
 
   const chartOf = (story) => {
@@ -71,7 +84,8 @@ function createPictureDesk({ edition, seed }) {
     worldMap() {
       if (!news) return null;
       const frame = frameOfStates(news, []);
-      return { kind: 'map', id: 'karta:svijet', news, frame, stateIds: [], cityIds: [], ratio: frame.height / frame.width, isWorld: true, caption: mapCaption([], frame.hasChanges) };
+      return { kind: 'map', id: 'karta:svijet', news, frame, stateIds: [], cityIds: [], openIds: [], ratio: frame.height / frame.width, isWorld: true,
+        caption: worldCaption(frame.hasChanges, news.confederations.size > 0) };
     }
   };
 }
