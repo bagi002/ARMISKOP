@@ -15,7 +15,7 @@ const diplomacyTemplates = {
   ceasefire: [
     (p) => ({
       title: `Primirje u ratu ${p.warName}`,
-      body: `${p.sideA} i ${p.sideB} potpisali su "${p.agreementName}"${p.untilTurn !== null ? `; oružje cuti do poteza ${p.untilTurn}` : ''}.`,
+      body: `${p.sideA} i ${p.sideB} potpisali su „${p.agreementName}“${p.untilTurn !== null ? `; oružje ćuti do poteza ${p.untilTurn}` : ''}.`,
       details: [...(p.months ? [`Trajanje: ${p.months} mjeseci`] : []), ...peaceDetailLines(p)]
     }),
     (p) => ({
@@ -25,16 +25,16 @@ const diplomacyTemplates = {
     })
   ],
   ceasefire_end: [
-    (p) => ({ title: `Isteklo primirje u ratu ${p.warName}`, body: `Prekid vatre "${p.agreementName}" je istekao; ${p.sideA} i ${p.sideB} ponovo mogu u bitku.` }),
-    (p) => ({ title: `Kraj primirja: ${p.sideA} - ${p.sideB}`, body: `Rat "${p.warName}" nije završen, a primirje više ne važi. Front je ponovo otvoren.` })
+    (p) => ({ title: `Isteklo primirje u ratu ${p.warName}`, body: `Prekid vatre „${p.agreementName}“ je istekao; ${p.sideA} i ${p.sideB} ponovo mogu u bitku.` }),
+    (p) => ({ title: `Kraj primirja: ${p.sideA} - ${p.sideB}`, body: `Rat „${p.warName}“ nije završen, a primirje više ne važi. Front je ponovo otvoren.` })
   ],
   war_joined: [
     (p) => ({ title: `${p.state.name} ulazi u rat ${p.warName}`, body: `${p.state.name} se pridružuje strani ${p.sideName} protiv strane ${p.enemyName}.` }),
-    (p) => ({ title: `Rat se širi: ${p.state.name}`, body: `Novi učesnik u ratu "${p.warName}": ${p.state.name} staje uz ${p.sideName}.` })
+    (p) => ({ title: `Rat se širi: ${p.state.name}`, body: `Novi učesnik u ratu „${p.warName}“: ${p.state.name} staje uz ${p.sideName}.` })
   ],
   war_exit: [
     (p) => ({ title: `${p.state.name} izlazi iz rata ${p.warName}`, body: `${p.state.name} više ne ratuje na strani ${p.sideName}; rat se nastavlja bez nje.` }),
-    (p) => ({ title: `${p.sideName} gubi saveznika`, body: `${p.state.name} je napustila rat "${p.warName}" protiv strane ${p.enemyName}.` })
+    (p) => ({ title: `${p.sideName} gubi saveznika`, body: `${p.state.name} je napustila rat „${p.warName}“ protiv strane ${p.enemyName}.` })
   ],
   war_anniversary: [
     (p) => ({ title: `${countNoun(p.years, 'godina', 'godine', 'godina')} rata: ${p.warName}`, body: `${p.sideA} i ${p.sideB} ratuju već ${years(p.years)}, a kraj se ne nazire.` }),
@@ -43,7 +43,7 @@ const diplomacyTemplates = {
   bloodiest_battle: [
     (p) => ({
       title: `Najkrvavija bitka poteza: ${p.battleName}`,
-      body: `Od ${countNoun(p.battles, 'bitke', 'bitke', 'bitaka')} u ovom potezu najviše je izgubljeno kod "${p.battleName}" (${formatNumber(p.totalPoints)} poena).`,
+      body: `Od ${countNoun(p.battles, 'bitke', 'bitke', 'bitaka')} u ovom potezu najviše je izgubljeno kod „${p.battleName}“ (${formatNumber(p.totalPoints)} poena).`,
       details: [lossLine(p.attacker.name, p.losses.attacker), lossLine(p.defender.name, p.losses.defender)]
     }),
     (p) => ({

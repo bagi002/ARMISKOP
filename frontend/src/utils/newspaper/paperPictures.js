@@ -3,12 +3,13 @@ import { frameOfStates, mapNames, prepareNewsMap } from './paperMap.js';
 
 // Slika uz članak (REQ-SW-1380, REQ-SW-1381): karta iz partije za rat i granice, grafikon za brojke, inače arhivska fotografija.
 const MAP_TYPES = new Set([
-  'war_start', 'war_end', 'peace', 'ceasefire', 'war_joined', 'battle_end', 'battle_report', 'war_report', 'bloodiest_battle', 'uprising',
+  'war_start', 'war_end', 'peace', 'ceasefire', 'ceasefire_end', 'war_joined', 'war_exit', 'war_anniversary', 'battle_end', 'battle_report', 'war_report', 'bloodiest_battle', 'uprising',
   'city_occupied', 'city_liberated', 'territory_change', 'state_unification', 'independence_vote', 'confederation_founded',
   'confederation_dissolved', 'confederation_joined', 'confederation_left', 'diplo_alliance_notice', 'diplo_treaty_signed', 'diplo_ultimatum_sent'
 ]);
 const MAP_LIMIT = { war: 4, other: 2 };
 const CHART_LIMIT = 6;
+const MAP_STATES = 6;
 const LINE_PLOT = { 1: 118, 2: 180 };
 const BAR_ROW = 25;
 
@@ -43,7 +44,9 @@ function createPictureDesk({ edition, seed }) {
   const mapOf = (story) => {
     if (!news || !MAP_TYPES.has(story.type)) return null;
     const group = story.category === 'war' ? 'war' : 'other';
-    const stateIds = linkIds(story, 'state').filter((id) => news.cellsByState.has(id)).slice(0, 4);
+    // Vijest o ratu često ima samo vezu na rat, pa države na karti daju njegovi učesnici.
+    const atWar = linkIds(story, 'war').flatMap((warId) => visuals.map.wars?.[warId] ?? []);
+    const stateIds = [...new Set([...linkIds(story, 'state'), ...atWar])].filter((id) => news.cellsByState.has(id)).slice(0, MAP_STATES);
     const cityIds = linkIds(story, 'city');
     const id = `karta:${[...stateIds].sort((a, b) => a - b).join('-')}:${cityIds.join('-')}`;
     if (!stateIds.length || usedMaps.has(id) || mapCount[group] >= MAP_LIMIT[group]) return null;

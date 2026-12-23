@@ -5,13 +5,19 @@ import { fileURLToPath } from 'node:url';
 import { packRanges, packValues, unpackRanges, unpackValues } from '../../shared/chronicle/cellRuns.js';
 import { buildSectionCharts, buildStoryCharts } from '../src/services/chronicle/chronicleCharts.js';
 import { buildMapSnapshot } from '../src/services/chronicle/chronicleVisualsService.js';
+import { all, createEconomySimulation, stateIdByName } from './economyTestHarness.js';
 import { loadFrontendModule } from './frontendRenderHarness.js';
+
+const { executeSimulationNextTurnRecord } = await import('../src/services/simulationNextTurnService.js');
+const { getLatestChronicleEdition } = await import('../src/services/chronicle/simulationChronicleService.js');
+const { createWarRecord } = await import('../src/services/simulationWarService.js');
 
 // REQ-SW-1380 i REQ-SW-1381 (Issue #880): arhivske fotografije, karte i grafikoni u Hronici.
 const load = (name) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/utils/newspaper/${name}`, import.meta.url)));
 const { PHOTOS, SOURCES_PATH, createPhotoDesk } = load('photoLibrary.js');
 const { frameOfStates, fitFrame, mapNames, prepareNewsMap } = load('paperMap.js');
 const { formatChartValue, lineGeometry } = load('paperChart.js');
+const { createPictureDesk } = load('paperPictures.js');
 const PUBLIC = new URL('../../frontend/public', import.meta.url);
 
 test('svaka fotografija postoji, ima autora i zapisana je u izvorima; viška nema', () => {
@@ -81,4 +87,20 @@ test('linija ostaje u okviru i kada se vrijednost ne mijenja', () => {
   const flat = lineGeometry([1, 2, 3].map((turn) => ({ turn, value: 7 })));
   assert.ok(!/NaN|Infinity/.test(JSON.stringify(flat)));
   assert.match(formatChartValue(1234567, 'EUR'), /1[.,]2|1\.234\.567/);
+});
+
+test('vijest o početku rata ima kartu sa obje zaraćene strane', async () => {
+  const simulationId = await createEconomySimulation({ s0: ['Alfagrad'], s1: ['Gamagrad'] });
+  const sides = [await stateIdByName(simulationId, 'Sever'), await stateIdByName(simulationId, 'Jug')].map(Number);
+  await createWarRecord(simulationId, { name: 'Rat', sideAName: 'Sever', sideBName: 'Jug', sideAParticipantIds: [sides[0]], sideBParticipantIds: [sides[1]] });
+  const [{ turn_number: turn }] = await all('SELECT turn_number FROM simulations WHERE id = ?;', [simulationId]);
+  await executeSimulationNextTurnRecord(simulationId, { expectedTurnNumber: Number(turn), battleRounds: [] });
+  const edition = await getLatestChronicleEdition(simulationId);
+  const story = [edition.lead, ...edition.stories, ...edition.briefs, ...edition.more].find((item) => item?.type === 'war_start');
+  const [{ id: warId }] = story.links.filter((link) => link.kind === 'war');
+  assert.deepEqual(edition.visuals.map.wars[warId], sides);
+  const picture = createPictureDesk({ edition, seed: '1:1' }).forStory({ story, isLead: true });
+  assert.equal(picture.kind, 'map');
+  assert.deepEqual(picture.stateIds, sides);
+  assert.match(picture.caption, /Na karti: Sever i Jug\./);
 });

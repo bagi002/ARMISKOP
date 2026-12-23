@@ -1,6 +1,6 @@
 import { packRanges, packValues } from '../../../../shared/chronicle/cellRuns.js';
 import { loadHiddenExileIds } from '../../repositories/exile/exileVisibilityRepository.js';
-import { listCityCells, listEditionHistory, listEditionHolders } from '../../repositories/simulationChronicleVisualsRepository.js';
+import { listCityCells, listEditionHistory, listEditionHolders, listWarStates } from '../../repositories/simulationChronicleVisualsRepository.js';
 import { findSimulationMapForEconomy } from '../../repositories/simulationMapRepository.js';
 import { buildSectionCharts, buildStoryCharts } from './chronicleCharts.js';
 
@@ -18,6 +18,10 @@ function linkedCityIds(stories) {
     .flatMap((story) => story.links.filter((link) => link.kind === 'city').map((link) => Number(link.id))))];
 }
 
+function linkedWarIds(stories) {
+  return [...new Set(stories.flatMap((story) => story.links.filter((link) => link.kind === 'war').map((link) => Number(link.id))))];
+}
+
 async function buildEditionMap(simulationId, turnNumber, stories, stateNames) {
   const { current, previous } = await listEditionHolders(simulationId, turnNumber);
   if (!current?.holders?.length) return null;
@@ -32,7 +36,8 @@ async function buildEditionMap(simulationId, turnNumber, stories, stateNames) {
     holders: current.holders,
     previous: previous?.holders ?? null,
     states: Object.fromEntries(Object.entries(stateNames ?? {}).filter(([id]) => holders.has(Number(id)))),
-    cities: await listCityCells(simulationId, linkedCityIds(stories))
+    cities: await listCityCells(simulationId, linkedCityIds(stories)),
+    wars: await listWarStates(simulationId, linkedWarIds(stories), turnNumber)
   };
 }
 

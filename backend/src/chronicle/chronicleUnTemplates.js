@@ -17,10 +17,10 @@ function resolutionDetails(p) {
 }
 
 function subjectOf(p) {
-  if (p.kind === 'mandate' && p.war) return `mandat UN vojske u ratu "${p.war.name}"`;
+  if (p.kind === 'mandate' && p.war) return `mandat UN vojske u ratu „${p.war.name}“`;
   if (p.kind === 'repeal' && p.repealsNumber) return `ukidanje rezolucije ${p.repealsNumber}`;
   if (p.target) return `mjere protiv države ${p.target.name}`;
-  return `"${p.title}"`;
+  return `„${p.title}“`;
 }
 
 function withDetails(render) {
@@ -77,16 +77,16 @@ const unTemplates = {
     withDetails((p) => ({
       title: `UN usvojile rezoluciju br. ${p.number}`,
       body: p.target
-        ? `Rezolucija „${p.title}” odnosi se na državu ${p.target.name}.`
-        : `Generalna skupština usvojila je prijedlog „${p.title}”.`
+        ? `Rezolucija „${p.title}“ odnosi se na državu ${p.target.name}.`
+        : `Generalna skupština usvojila je prijedlog „${p.title}“.`
     })),
     withDetails((p) => ({
-      title: p.kind === 'mandate' && p.war ? `UN vojska dobija mandat u ratu „${p.war.name}”` : `U Skupštini UN usvojena rezolucija br. ${p.number}`,
+      title: p.kind === 'mandate' && p.war ? `UN vojska dobija mandat u ratu „${p.war.name}“` : `U Skupštini UN usvojena rezolucija br. ${p.number}`,
       body: `Članice su glasale za ${subjectOf(p)}.`
     }))
   ],
   resolution_rejected: [
-    withDetails((p) => ({ title: `Odbijena rezolucija ${p.number}`, body: `Prijedlog "${p.title}" nije dobio potrebnu većinu.` })),
+    withDetails((p) => ({ title: `Odbijena rezolucija ${p.number}`, body: `Prijedlog „${p.title}“ nije dobio potrebnu većinu.` })),
     withDetails((p) => ({ title: `UN rekle ne: rezolucija ${p.number}`, body: `Članice su odbile ${subjectOf(p)}.` }))
   ],
   imf_loan_disbursed: [

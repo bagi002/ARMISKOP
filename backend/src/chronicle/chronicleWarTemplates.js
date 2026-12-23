@@ -52,7 +52,7 @@ function uprisingDetails(p) {
 const warTemplates = {
   war_start: [
     (p) => withDetails({ title: `Izbio rat: ${p.warName}`, body: `${p.sideA} i ${p.sideB} su od ovog poteza u ratu.` }, warSideLines(p)),
-    (p) => withDetails({ title: `${p.sideA} protiv ${p.sideB}`, body: `Objavljen je rat "${p.warName}". Diplomatija je zakazala.` }, warSideLines(p)),
+    (p) => withDetails({ title: `${p.sideA} protiv ${p.sideB}`, body: `Objavljen je rat „${p.warName}“. Diplomatija je zakazala.` }, warSideLines(p)),
     (p) => withDetails({ title: `Novi sukob: ${p.warName}`, body: `Završeno je primirje između strana ${p.sideA} i ${p.sideB}; počinju borbe.` }, warSideLines(p))
   ],
   war_end: [
@@ -61,11 +61,11 @@ const warTemplates = {
   ],
   peace: [
     (p) => withTerms(p, p.endedWar
-      ? { title: `Mir potpisan: ${p.warName}`, body: `Sporazum "${p.agreementName}" okončao je rat između strana ${p.sideA} i ${p.sideB}.` }
-      : { title: `Djelimični mir u ratu ${p.warName}`, body: `Potpisan je sporazum "${p.agreementName}", ali rat se nastavlja.` }),
+      ? { title: `Mir potpisan: ${p.warName}`, body: `Sporazum „${p.agreementName}“ okončao je rat između strana ${p.sideA} i ${p.sideB}.` }
+      : { title: `Djelimični mir u ratu ${p.warName}`, body: `Potpisan je sporazum „${p.agreementName}“, ali rat se nastavlja.` }),
     (p) => withTerms(p, p.endedWar
-      ? { title: `${p.sideA} i ${p.sideB} sklopili mir`, body: `Sporazumom "${p.agreementName}" rat "${p.warName}" je zvanično završen.` }
-      : { title: `Sporazum usred rata`, body: `"${p.agreementName}" je potpisan u ratu "${p.warName}"; borbe na ostalim frontovima traju.` })
+      ? { title: `${p.sideA} i ${p.sideB} sklopili mir`, body: `Sporazumom „${p.agreementName}“ rat „${p.warName}“ je zvanično završen.` }
+      : { title: `Sporazum usred rata`, body: `„${p.agreementName}“ je potpisan u ratu „${p.warName}“; borbe na ostalim frontovima traju.` })
   ],
   battle_end: [
     (p) => ({
@@ -78,8 +78,8 @@ const warTemplates = {
     }),
     (p) => ({
       title: `${p.attacker.name} - ${p.defender.name}: kraj bitke`,
-      body: p.withdrawal ? `Bitka "${p.battleName}" je okončana povlačenjem treće države iz rata.`
-        : p.settled ? `Bitka "${p.battleName}" je okončana diplomatski.` : `Bitka "${p.battleName}" je završena${p.territory > 0 ? ` uz pomeranje granice za ${formatNumber(p.territory)} km²` : ' bez promjene granica'}.`
+      body: p.withdrawal ? `Bitka „${p.battleName}“ je okončana povlačenjem treće države iz rata.`
+        : p.settled ? `Bitka „${p.battleName}“ je okončana diplomatski.` : `Bitka „${p.battleName}“ je završena${p.territory > 0 ? ` uz pomjeranje granice za ${formatNumber(p.territory)} km²` : ' bez promjene granica'}.`
     })
   ],
   uprising: [

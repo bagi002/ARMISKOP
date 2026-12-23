@@ -20009,8 +20009,9 @@
   refines: REQ-007
   description: >
     Issue #880. Vijest o ratu, bici, miru, okupaciji, promjeni teritorije, savezu ili konfederaciji može imati kartu
-    država o kojima govori, najviše četiri ratne i dvije ostale po izdanju: granice na dan izdanja, istaknute države iz vijesti, zemljište koje je od prethodnog izdanja promijenilo vlasnika i gradove
-    pomenute u ratnim, političkim i UN vijestima. „Svijet u brojkama“ ima kartu svijeta. Vlasništvo ćelija se čuva
+    država o kojima govori, najviše četiri ratne i dvije ostale po izdanju: granice na dan izdanja, istaknute države iz
+    vijesti, zemljište koje je od prethodnog izdanja promijenilo vlasnika i gradove pomenute u ratnim, političkim i UN
+    vijestima. Uz vijest o ratu su istaknute sve države koje u njemu učestvuju do dana izdanja, pa se vidi ko ratuje. „Svijet u brojkama“ ima kartu svijeta. Vlasništvo ćelija se čuva
     sažeto u snimku izdanja, pa stari broj pokazuje granice iz svog poteza; izdanja sačuvana prije ove izmjene nemaju
     kartu. Karta ne prikazuje jedinice i ne zavisi od magle rata igrača.
     Vijest o kretanju jedne države (vojska, prihod, budžet, nezaposlenost, znanje, stanovništvo, teritorija) ima liniju

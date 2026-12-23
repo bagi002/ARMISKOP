@@ -49,7 +49,7 @@ const WAR_ENTRY_OUTCOMES = {
 
 function measureText(measure) {
   const states = listNames(measure.states.map((state) => ({ name: state.stateName }))) || '-';
-  const war = `"${measure.warName ?? 'Obrisan rat'}"`;
+  const war = `„${measure.warName ?? 'Obrisan rat'}“`;
   const single = measure.states.length === 1;
   switch (measure.measureType) {
     case 'war_entry': {
@@ -74,13 +74,13 @@ function measureText(measure) {
 
 function supersessionArticles(row, supersedes) {
   const verb = row.resolution_type === 'repeal' ? 'Ukida se' : 'Ova rezolucija zamjenjuje';
-  return supersedes.map((target) => `${verb} rezolucija br. ${target.resolutionNumber} "${target.title}".`);
+  return supersedes.map((target) => `${verb} rezolucija br. ${target.resolutionNumber} „${target.title}“.`);
 }
 
 function mandateArticles(row) {
   if (!row.war_mandate_side) return [];
   const side = row.war_side_name ?? `strana ${row.war_mandate_side}`;
-  return [`Vojsci UN daje se mandat da se bori u ratu "${row.war_name ?? 'Obrisan rat'}" na strani ${side}.`];
+  return [`Vojsci UN daje se mandat da se bori u ratu „${row.war_name ?? 'Obrisan rat'}“ na strani ${side}.`];
 }
 
 function imfArticles(imfLoans) {

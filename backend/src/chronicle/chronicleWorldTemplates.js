@@ -83,8 +83,8 @@ const worldTemplates = {
     (p) => ({ title: `Novi rekord: ${p.city.name}`, body: `Najnaseljeniji grad svijeta sada je u državi ${p.state.name}.` })
   ],
   factory_record: [
-    (p) => ({ title: `Rekordna fabrika: nivo ${p.level}`, body: `Fabrika "${p.factory.name}" u gradu ${p.city.name} je najrazvijenija na svijetu.` }),
-    (p) => ({ title: `${p.city.name} dobija najjaču fabriku`, body: `"${p.factory.name}" je prva dostigla nivo ${p.level}.` })
+    (p) => ({ title: `Rekordna fabrika: nivo ${p.level}`, body: `Fabrika „${p.factory.name}“ u gradu ${p.city.name} je najrazvijenija na svijetu.` }),
+    (p) => ({ title: `${p.city.name} dobija najjaču fabriku`, body: `„${p.factory.name}“ je prva dostigla nivo ${p.level}.` })
   ]
 };
 

@@ -24,14 +24,14 @@ function lossesSentence(attacker, defender, a, d) {
 }
 
 const BATTLE_INTROS = [
-  (p) => `${p.attacker.name} i ${p.defender.name} vodili su ${p.roundNumber}. krug bitke "${p.battleName}".`,
-  (p) => `Na bojistu "${p.battleName}" (${p.warName}) odigran je ${p.roundNumber}. krug.`,
-  (p) => `Borbe kod "${p.battleName}" nastavljene su ${p.roundNumber}. krugom.`
+  (p) => `${p.attacker.name} i ${p.defender.name} vodili su ${p.roundNumber}. krug bitke „${p.battleName}“.`,
+  (p) => `Na bojištu „${p.battleName}“ (${p.warName}) odigran je ${p.roundNumber}. krug.`,
+  (p) => `Borbe kod „${p.battleName}“ nastavljene su ${p.roundNumber}. krugom.`
 ];
 
 // Bitka je dodir jedinica: front se ne pomera u bitci, pa naslov govori o gubicima i odnosu snaga.
 function battleTitle(p, variant) {
-  const name = variant % 2 === 0 ? p.battleName : `Borba kod "${p.battleName}"`;
+  const name = variant % 2 === 0 ? p.battleName : `Borba kod „${p.battleName}“`;
   const a = p.losses.attacker.points;
   const d = p.losses.defender.points;
   if (!p.losses.attacker.units && !p.losses.defender.units) return `${name}: bez gubitaka`;

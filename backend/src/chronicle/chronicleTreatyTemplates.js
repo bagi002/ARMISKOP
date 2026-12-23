@@ -38,8 +38,8 @@ const treatyTemplates = {
     (p) => ({ title: `Kraj saveza na vidiku: ${p.first.name} i ${p.second.name}`, body: `${p.note}.` })
   ],
   diplo_ultimatum_sent: [
-    (p) => ({ title: `Ultimatum: ${p.first.name} prijeti državi ${p.second.name}`, body: `${p.first.name} je postavila ultimatum: "${p.note}".` }),
-    (p) => ({ title: `${p.second.name} dobila ultimatum`, body: `Vlada države ${p.first.name} traži odgovor u roku: "${p.note}".` })
+    (p) => ({ title: `Ultimatum: ${p.first.name} prijeti državi ${p.second.name}`, body: `${p.first.name} je postavila ultimatum: „${p.note}“.` }),
+    (p) => ({ title: `${p.second.name} dobila ultimatum`, body: `Vlada države ${p.first.name} traži odgovor u roku: „${p.note}“.` })
   ],
   diplo_ultimatum_accepted: [
     (p) => ({ title: `${p.first.name} popustila pred ultimatumom`, body: `${p.note}; zahtjev države ${p.second.name} je ispunjen.` })

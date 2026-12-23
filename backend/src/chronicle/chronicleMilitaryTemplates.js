@@ -80,11 +80,11 @@ const militaryTemplates = {
   category_leader: [
     (p) => ({
       title: `${p.state.name} ima najjače snage: ${label(p.category).toLowerCase()}`,
-      body: `${p.state.name} je pretekla državu ${p.previous.name} po snazi roda "${label(p.category)}".`,
+      body: `${p.state.name} je pretekla državu ${p.previous.name} po snazi roda „${label(p.category)}“.`,
       details: [`Komada: ${formatNumber(p.quantity)}`, `Poeni: ${formatNumber(p.points)}`]
     }),
     (p) => ({
-      title: `Novi vođa u rodu "${label(p.category)}": ${p.state.name}`,
+      title: `Novi vođa u rodu „${label(p.category)}“: ${p.state.name}`,
       body: `Dosadašnji prvak ${p.previous.name} je izgubio prvo mjesto (${formatNumber(p.quantity)} komada kod novog lidera).`
     })
   ]
