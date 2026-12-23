@@ -4527,4 +4527,7 @@ TurnReportUi880 ..> ChronPopup242 : čeka zatvaranje
 ' REQ-SW-1384: jedna promjena stanovništva (#872)
 component "Pokazatelji i upozorenja države\n(stateTrendsUi, stateAlertsUi)" as StateTrends872
 StateTrends872 --> DB : GET /statistics (završeni potezi) i sadašnji zapis države
+' REQ-SW-1385: razlog kada nema kandidata za vladu (#869)
+component "Razlog bez kandidata\n(candidateSupplyUi, CandidateShortage)" as CandidateShortage869
+CandidateShortage869 --> DB : GET government (kandidati, funkcije, rekonstrukcija)
 @enduml

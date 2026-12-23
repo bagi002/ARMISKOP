@@ -165,3 +165,8 @@
 .rights-answer-section h4 { margin: 0 0 2px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
 .rights-answer-section ul { margin: 0; padding-left: 18px; }
 .rights-answer-asked, .rights-answer-note { margin: 0; }
+
+/* Zašto nema koga imenovati i šta nedostaje za rekonstrukciju (REQ-SW-1385). */
+.gov-shortage { display: grid; justify-items: start; gap: 8px; margin-top: 8px; }
+.gov-shortage p { margin: 0; }
+.gov-blockers { display: grid; gap: 6px; margin: 10px 0 0; padding-left: 20px; }

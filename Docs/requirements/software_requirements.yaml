@@ -20066,3 +20066,16 @@
     „Stanovnici“. Dio koji čine rođeni, umrli i seobe naveden je zasebno, a ostatak je „Vojska i promjena gradova“.
     Bez istorije nema upozorenja o padu. Snimak konfederacije već sadrži zbir članica, pa se članice ne sabiraju još
     jednom; indeks znanja konfederacije je i u istoriji zbir indeksa članica.
+
+- id: REQ-SW-1385
+  name: Stvarni razlog kada nema kandidata za vladu
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #869. Dopuna REQ-SW-624, REQ-SW-777 i REQ-SW-917. Kada na funkciju niko ne može biti imenovan, izbor kandidata,
+    dosije resora i mandat Odbrane pišu stvarni razlog: koliko inženjera već radi u ovoj vladi ili u vladama republika,
+    odnosno da slobodnih inženjera nema. Uz razlog stoji šta igrač može da uradi i dugme „Otvori Narod“, gdje su
+    univerziteti. „Imenuj“ i „Promijeni“ su tada zaključani, sa istim razlogom. Ministar iste vlade i dalje može
+    postati premijer. Ako su svi slobodni kandidati već u nacrtu rekonstrukcije, piše to.
+    Rekonstrukcija koja ne može da počne navodi sve što nedostaje: premijera, popunjene resore, razmak od prethodne i
+    slobodne kandidate, sa zatečenim brojem. Pravilo servera se ne mijenja: inženjer iz tuđe vlade se ne preuzima.

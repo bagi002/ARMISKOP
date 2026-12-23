@@ -160,7 +160,7 @@ test('Vlada (REQ-SW-624): odluke kao kartice sa akcijama, kabinet, smjernice res
   assert.match(timeline, /Resor još nema istoriju/);
 
   const picker = renderInRouter(React.createElement(Picker, { record: government, post: government.posts[1], busy: false, onPick() {}, onBack() {} }));
-  assert.match(picker, /Nema kandidata/);
+  assert.match(picker, /nema slobodnih inženjera/);
 });
 
 test('vlasnik članice pristupa pregovorima kroz Odnose bez GM alata', async () => {

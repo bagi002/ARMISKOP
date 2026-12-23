@@ -1,23 +1,20 @@
+import { listReshuffleBlockers } from '../../../utils/candidateSupplyUi';
 import { GameButton } from '../../ui';
 import RetirementNote from '../RetirementNote';
 
 // Rekonstrukcija vlade (REQ-SW-777, REQ-SW-917): igrac bira kandidate po resorima kao pri imenovanju ministra,
 // izmjene ostaju nacrt i primjenjuju se jednom potvrdom. Razmak izmedju rekonstrukcija drzi server.
+// Kad ne moze da pocne, navodi sve sto nedostaje (REQ-SW-1385).
 function CabinetReshuffle({ record, government, reshuffle }) {
-  const { candidates, minimum, nextTurn } = record.reshuffle;
-  const premier = record.posts.find(({ isPremier }) => isPremier);
-  const occupied = record.posts.filter(({ isPremier, holder }) => !isPremier && holder);
-  if (!premier?.holder || occupied.length < minimum) return null;
-
-  const waiting = nextTurn != null && record.turnNumber < nextTurn;
+  const { minimum } = record.reshuffle;
   if (!reshuffle.active) {
+    const blockers = listReshuffleBlockers(record);
     return (
       <div>
-        <GameButton disabled={government.busy || waiting || candidates.length < minimum} onClick={reshuffle.start}>
+        <GameButton disabled={government.busy || blockers.length > 0} onClick={reshuffle.start}>
           Rekonstruiši vladu
         </GameButton>
-        {waiting ? <p className="so-note">Sljedeća rekonstrukcija je dostupna od poteza {nextTurn}.</p> : null}
-        {!waiting && candidates.length < minimum ? <p className="so-note">Za rekonstrukciju su potrebna najmanje {minimum} slobodna kandidata.</p> : null}
+        {blockers.length ? <ul className="gov-blockers">{blockers.map((text) => <li key={text}>{text}</li>)}</ul> : null}
       </div>
     );
   }

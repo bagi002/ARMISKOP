@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import useMandate from '../../../hooks/useMandate';
 import { resolveLatestDefenseReport } from '../../../utils/defenseDeskUi';
+import { describeCandidateShortage } from '../../../utils/candidateSupplyUi';
 import { MINISTRY_VIEWS } from '../../../utils/governmentDeskUi';
 import { ErrorState, GameButton, GameTabPanels, GameTabs, LoadingState } from '../../ui';
 import { MandateReportPair } from '../defense/DefenseReport';
@@ -44,7 +45,7 @@ function CabinetMinistryDetails({ post, row, section, onSection, onCandidate, on
   const content = office ? (
     <>
       <MinisterSection simulationId={simulationId} post={post} canEdit={canEdit} busy={government.busy}
-        onAppoint={onCandidate} onDismiss={() => government.dismiss(post.post, post.label)} />
+        shortage={describeCandidateShortage(record, post)} onAppoint={onCandidate} onDismiss={() => government.dismiss(post.post, post.label)} />
       {row.decisions.length ? (
         <PendingDecisionsBar simulationId={simulationId} stateId={stateId} record={{ ...record, pendingDecisions: row.decisions }}
           canEdit={canEdit} onAnswered={government.reload} />
