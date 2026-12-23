@@ -1,6 +1,9 @@
 import { matchesHubTab } from './warHubUi.js';
 import { resolveCurrentMonthName } from './simulationDate.js';
 
+// Uloga strane umjesto „Strana A/B“ (REQ-SW-1392): strana A je uvijek ona koja je objavila rat.
+const WAR_SIDE_ROLES = Object.freeze({ A: 'Objavili rat', B: 'Napadnuti' });
+
 function createEmptyWarDraft() {
   return {
     name: '',
@@ -129,6 +132,7 @@ function resolveWarStatusLabel(status) {
 }
 
 export {
+  WAR_SIDE_ROLES,
   createEmptyWarDraft,
   filterAndSortWars,
   formatPoints,

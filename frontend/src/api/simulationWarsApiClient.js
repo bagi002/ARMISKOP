@@ -3,11 +3,12 @@ const runtimeApiUrl = `http://${runtimeHost}:3001/api`;
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? runtimeApiUrl;
 
 class WarApiError extends Error {
-  constructor(message, code, status) {
+  constructor(message, code, status, preview = null) {
     super(message);
     this.name = 'WarApiError';
     this.code = code ?? 'unknown_error';
     this.status = status;
+    this.preview = preview;
   }
 }
 
@@ -25,7 +26,8 @@ async function parseWarResponse(response, fallbackMessage) {
     throw new WarApiError(
       responseBody?.message ?? `${fallbackMessage} (HTTP ${response.status})`,
       responseBody?.code,
-      response.status
+      response.status,
+      responseBody?.preview ?? null
     );
   }
 

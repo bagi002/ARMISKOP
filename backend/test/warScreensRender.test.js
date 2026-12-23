@@ -83,7 +83,7 @@ test('detalj rata: putanja, strane, status uz boju, činjenice u jednom redu i b
   assert.match(html, /<h1 class="ui-title">Granicni rat<\/h1>/);
   assert.match(html, /Nazad na mapu/);
   assert.match(html, /war-head-facts/);
-  for (const text of ['Početak', 'Trajanje', 'Vodi', 'Bitke', 'Gubici · Savez Sever', 'Teritorija strane A']) assert.match(html, new RegExp(text), text);
+  for (const text of ['Početak', 'Trajanje', 'Vodi', 'Bitke', 'Gubici · Savez Sever', 'Teritorija: Savez Sever']) assert.match(html, new RegExp(text), text);
   assert.match(html, /ui-main-panel war-command-panel/);
   assert.doesNotMatch(html, /dossier-head|ui-stat-tile/, 'bez starog dosijea i drugog reda pločica');
   const battles = renderDetail(detail, 'battles', `?${from}`);

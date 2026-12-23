@@ -1073,7 +1073,8 @@
     Svaki red ili kartica rata prikazuje naziv, obe strane i aktivne ucesnike,
     status, ko trenutno vodi, datum pocetka, trajanje, broj aktivnih i zavrsenih
     bitaka i zbirne gubitke. Omoguciti pretragu po nazivu i ucesniku, sortiranje
-    po datumu, trajanju i gubicima, otvaranje detalja rata i akciju "Kreiraj rat".
+    po datumu, trajanju i gubicima, otvaranje detalja rata i akciju "Kreiraj rat"
+    (za igraca "Objavi rat", REQ-SW-1392).
     Stranica mora imati jasna loading, error i prazna stanja, a zavrseni ratovi
     ne smeju nuditi mutacione akcije.
 
@@ -11346,7 +11347,7 @@
   description: >
     Ucesnici rata nose boju drzave (stateColor iz simulation_states uz listu
     ratova i detalj rata). Lista ratova ima SectionHeader "Ratna soba" sa
-    dugmetom "Kreiraj rat", pokazatelje kao StatTile, Aktivni/Zavrseni kao
+    dugmetom "Kreiraj rat" (za igraca "Objavi rat", REQ-SW-1392), pokazatelje kao StatTile, Aktivni/Zavrseni kao
     GameTabs i kartice ratova u stilu igre: strana A i B u boji vodece
     drzave (prvi aktivni ucesnik sa bojom, inace crveno/plavo), zlatna linija
     strane koja vodi, cipovi ucesnika sa bojom drzave, "Otvori ratnu sobu".
@@ -17637,7 +17638,7 @@
     /wars/:warId/battles/:battleId) koriste varijantu Štab (utils/uiVariant.js) i obrazac ekrana vojske iz
     REQ-SW-957. Boje samo kroz --ui-* tokene; jedina vrijednost iz podataka je politička boja strane.
     Spisak: nadnaslov "Ratna soba", naslov "Ratovi i bitke" (SP/MP filter Moji: "Moji ratovi") bez imena partije
-    (ono je u HUD-u), "Kreiraj rat", sažetak ratova, a u glavnom panelu filter statusa Aktivni / Mir u toku /
+    (ono je u HUD-u), "Kreiraj rat" (igraču "Objavi rat", REQ-SW-1392), sažetak ratova, a u glavnom panelu filter statusa Aktivni / Mir u toku /
     Istorija sa brojem (?tab=, /wars?tab=peace sa Središta i REQ-SW-610), u SP/MP i Svi / Moji sa brojem,
     pretraga i redoslijed. Kartica rata nosi status kao tekst uz boju (Aktivan, Primirje do datuma, Završen sa
     razlogom), oznake pregovora i "Čeka tvoj odgovor"; kada ponuda čeka igrača, glavna radnja je "Odgovori na
@@ -20166,3 +20167,19 @@
     koliko u prvom potezu i šta mijenja sljedeći nivo; računa server istim pravilom kao obračun poteza. Odnos para se
     bilježi na kraju svakog poteza i crta za najviše 24 posljednja poteza; raniji, nezabilježeni potezi se ne izmišljaju.
     Republika iz moje ili iste konfederacije umjesto ambasade pokazuje uslove u konfederaciji, položaj i vezu do članica.
+
+- id: REQ-SW-1392
+  name: Igrač objavljuje rat uz odnos snaga i posljedice prije potvrde
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #886. Dopuna REQ-SW-590 i REQ-SW-958. U Samostalnoj i Mrežnoj igri dugme „Objavi rat“ (Ratovi i bitke, Odnosi,
+    pregled tuđe države) otvara prozor u kojem igrač bira samo protivnika; moguće je dodati više protivnika i više svojih
+    država. Server (POST /simulations/:id/wars/preview) izvršava pravu objavu u probnoj transakciji koja se uvijek poništi,
+    pa posljedice slijede ista pravila: odnosi, reputacija, sporazumi koji se krše ili prestaju, diplomate, ko odmah ulazi u
+    rat, pozivi saveznicima i članice konfederacije koje odlučuju na kraju poteza. Saveznik koji sam odlučuje „može ući u
+    rat“. Snage su iz javnog profila države; nepoznat podatak piše „nije poznato“, a članica se ne broji uz svoju
+    konfederaciju. UN se pominje samo kad postoji pravilo ili otvoreno glasanje, bez vjerovatnoće. Potvrda je zaseban korak
+    sa predloženim nazivom i dugmetom „Objavi rat“ i šalje otisak viđenog pregleda. Ako se stanje promijenilo, server vraća
+    409 war_preview_changed sa novim pregledom i rat ne nastaje. Kad server ne dozvoljava rat, radnja je zaključana njegovim
+    razlogom. Pregled traži vlasništvo nad našom stranom. Igrač ne vidi „Strana A/B“; GM zadržava obrazac sa dvije strane.
