@@ -15756,4 +15756,11 @@ UseTurnTasks1401 ..> TurnTaskPolicy1401
 DispatchDrawer1401 ..> UseTurnTasks1401
 EndTurnCheckUi1401 ..> UseTurnTasks1401 : grupa „Ističe sada“
 DispatchDrawer1401 ..> TurnTaskTargetsUi1401
+
+' REQ-SW-1402: privremena debug oznaka stranice (#991, uklanjanje #992)
+class PausePageLabel1402 <<React>> {
+  +pagePath: string
+  +copy(): Promise<void>
+}
+PauseMenu572 --> PausePageLabel1402 : pageContext.pagePath
 @enduml

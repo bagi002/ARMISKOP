@@ -226,6 +226,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Alati, legenda i desni detalj mape** (REQ-SW-955): alati su gore po grupama, legenda lijevo, a izabrana država, grad,
   jedinica, nova baza i pretraga „Pronađi“ desno. Zum i nivo jedinica su uz desnu ivicu. Vojni dijelovi su u Štabu.
   Esc zatvara samo najgornji sloj, a legenda se uključuje na traci.
+  Meni pauze na dnu privremeno prikazuje oznaku otvorene stranice sa dugmetom „Kopiraj“ (debug, REQ-SW-1402).
   U vojnoj grupi alata, dugme „Jedinice“ uključuje ili isključuje oznake jedinica pri pregledu mape.
 - Na mapi izaberi aktivnu jedinicu i opciju **Pošalji savezniku** (REQ-SW-936..940). Jedinica nastupa pod
   oznakom saveznika, a naredbe joj i dalje daješ sa mape. Vrati je sa mape ili iz kartice **Jedinice kod saveznika**.
