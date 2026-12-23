@@ -15938,4 +15938,12 @@ class ExitMotion1415 <<React>> {
 UseTabMotion1415 ..> Motion1415
 ExitMotion1415 ..> ExitMotionUtil1415
 ExitMotionUtil1415 ..> Motion1415
+
+' REQ-SW-1416: indeksi za kasnu partiju (#923)
+class LateTurnIndexes1416 <<schema>> {
+  +companyAgentSchema (4 indeksa)
+  +procurementSchema (5 indeksa)
+  +companySchema (1 indeks)
+  +chronicleSchema (1 indeks)
+}
 @enduml

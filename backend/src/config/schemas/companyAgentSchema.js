@@ -107,7 +107,11 @@ const COMPANY_AGENT_TABLES = [
     FOREIGN KEY (company_id) REFERENCES simulation_companies(id) ON DELETE CASCADE
   );`,
   'CREATE INDEX IF NOT EXISTS idx_company_events_sim_turn ON simulation_company_events(simulation_id, turn);',
-  'CREATE INDEX IF NOT EXISTS idx_company_decisions_company ON simulation_company_decisions(company_id, turn);'
+  'CREATE INDEX IF NOT EXISTS idx_company_decisions_company ON simulation_company_decisions(company_id, turn);',
+  'CREATE INDEX IF NOT EXISTS idx_company_decisions_sim_turn ON simulation_company_decisions(simulation_id, turn);',
+  'CREATE INDEX IF NOT EXISTS idx_company_parameter_changes_company ON simulation_company_parameter_changes(company_id, id DESC);',
+  'CREATE INDEX IF NOT EXISTS idx_company_experiments_company ON simulation_company_experiments(company_id, id DESC);',
+  'CREATE INDEX IF NOT EXISTS idx_company_announcements_sim_status ON simulation_company_announcements(simulation_id, status);'
 ];
 
 async function ensureCompanyAgentSchema(run) {

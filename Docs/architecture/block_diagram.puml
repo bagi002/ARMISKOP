@@ -4651,4 +4651,8 @@ component "Prelazi koje CSS ne može sam\n(motion, exitMotion)" as Motion1003
 component "Kartice, prozori i depeše" as MovingUi1003
 MovingUi1003 --> Motion1003 : nova kartica, zatvoren prozor, nova depeša
 note right of Motion1003 : prozor je već zatvoren;\nna 120 ms ostaje samo njegova slika
+
+' REQ-SW-1416: indeksi za kasnu partiju (#923)
+component "Indeksi SQLite za kasnu partiju\n(kompanije, nabavka, ulaganja)" as LateTurnIdx923
+LateTurnIdx923 --> DB : 11 indeksa (bez punog SCAN-a)
 @enduml
