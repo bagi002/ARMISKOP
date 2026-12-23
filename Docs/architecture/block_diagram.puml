@@ -4571,4 +4571,8 @@ TurnCheck901 --> CmdSummary901 : command-summary + pending-decisions/open
 component "Procjena ulaganja ministara\n(ministerInvestmentForecast)" as MinForecast878
 StateFinanceService --> MinForecast878 : planMinistry po aktivnim smjernicama
 
+' REQ-SW-1397: jedinstvene težine poena vojske (#926)
+component "Težine poena po zoni\n(resolveArmyZonePointsWeight)" as ZoneWeights926
+ArmyDossier --> ZoneWeights926 : isti račun kao Pregled, Države i UN
+
 @enduml

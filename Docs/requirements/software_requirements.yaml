@@ -20229,3 +20229,13 @@
     pa gornja traka, Središte i Ekonomija pokazuju istu računicu. U Ekonomiji se prikazuje red „Očekivana ulaganja ministara“
     sa raspodjelom po resorima, dok `stateBudgetPlanService` zadržava samo obavezne rashode za minimalne procente kasa.
 
+- id: REQ-SW-1397
+  name: Dosije vojske koristi iste težine poena po zonama kao Pregled
+  status: In Review
+  refines: REQ-013
+  description: >
+    Issue #926. Dopuna REQ-SW-464 i REQ-SW-487. `resolveArmyZonePointsWeight` u `shared/weapons/weaponPoints.js` dijeli
+    iste težine kao `armyPointsSql` (aktivne jedinice 1, rezervni sastav 0,6, Rezerva bez ljudstva 0). Dosije vojske
+    (`simulationArmyStructureReadRepository.js`) računa `points` po tim težinama, a ukupne poene uključujući Rezervu
+    čuva u `rawPoints`. `ArmyVitals` prikazuje usklađene poene i objašnjava razliku sa Rezervom u podnaslovu i opisu.
+

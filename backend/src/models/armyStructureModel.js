@@ -122,8 +122,9 @@ function buildArmyGroupTree(groupRows, stackRows) {
   }));
   const stacks = stackRows.map((row) => {
     const stack = normalizeArmyWeaponStackRow(row);
-    const readiness = resolveStackReadiness(resolveGroupZone(zones, stack.groupId), stack.transitKind);
-    return { ...stack, readiness, upkeepPerTurn: resolveStackUpkeep(stack, readiness) };
+    const groupZone = resolveGroupZone(zones, stack.groupId);
+    const readiness = resolveStackReadiness(groupZone, stack.transitKind);
+    return { ...stack, zone: groupZone.zone, readiness, upkeepPerTurn: resolveStackUpkeep(stack, readiness) };
   });
 
   for (const stack of stacks) {

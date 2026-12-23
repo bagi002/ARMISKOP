@@ -15709,4 +15709,8 @@ EndTurnButton1395 --> EndTurnCheckPopover1395
 StateFinanceService1396 ..> MinisterInvestmentForecast1396
 StateEconomyViewUi1396 ..> StateSettlementDeskUi1396 : ministerForecast
 
+' REQ-SW-1397: jedinstvene težine poena vojske (#926)
+ArmyStructureReadRepository1397 ..> WeaponPoints1397 : resolveArmyZonePointsWeight
+ArmyVitals1397 ..> ArmyStructureReadRepository1397 : points, rawPoints
+
 @enduml

@@ -8008,6 +8008,11 @@ UI878 -> FinanceApi878 : GET /states/:id/finances
 FinanceApi878 -> MinForecast878 : planMinistry(projectedPot, directive)
 MinForecast878 --> UI878 : ministerForecast (isti obračun za traku, Središte i Ekonomiju)
 
+' REQ-SW-1397: jedinstvene težine poena vojske (#926)
+Dossier926 -> ArmyRepo926 : učitaj strukturu vojske
+ArmyRepo926 -> Weights926 : resolveArmyZonePointsWeight(stack.zone)
+Weights926 --> Dossier926 : points (usklađeno) + rawPoints (sa Rezervom)
+
 @enduml
 
 newpage Objava rata uz posljedice (#886, REQ-SW-1392)

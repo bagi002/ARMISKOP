@@ -34,6 +34,12 @@ const RESERVE_POINTS_WEIGHT = 0;
 // Rezervni sastav ne ide u bitke odmah (aktivacija 2 poteza), pa vrijedi dio poena (REQ-SW-487).
 const FORMATION_POINTS_WEIGHT = 0.6;
 
+function resolveArmyZonePointsWeight(zone) {
+  if (zone === 'reserve') return RESERVE_POINTS_WEIGHT;
+  if (zone === 'formation') return FORMATION_POINTS_WEIGHT;
+  return 1;
+}
+
 function armyPointsSql(prefix = '') {
   return `(${weaponPointsSql(prefix)} * (CASE`
     + ` WHEN ${prefix}group_id IN (${RESERVE_GROUP_IDS_SQL}) THEN ${RESERVE_POINTS_WEIGHT}`
@@ -41,6 +47,6 @@ function armyPointsSql(prefix = '') {
 }
 
 export {
-  FORMATION_POINTS_WEIGHT, RESERVE_POINTS_WEIGHT, WEAPON_POINT_DIVISOR, WEAPON_POINT_WEIGHTS, armyPointsSql, resolveWeaponCombatIndex,
-  resolveWeaponUnitPoints, weaponPointsSql
+  FORMATION_POINTS_WEIGHT, RESERVE_POINTS_WEIGHT, WEAPON_POINT_DIVISOR, WEAPON_POINT_WEIGHTS, armyPointsSql,
+  resolveArmyZonePointsWeight, resolveWeaponCombatIndex, resolveWeaponUnitPoints, weaponPointsSql
 };
