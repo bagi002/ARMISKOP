@@ -5,6 +5,7 @@ import { buildMapUnitNodes, expandSelection, resolvePendingPatrolPoint, resolveU
 import { buildAttackUnitPayload, cellOf, isReserveNode, resolveOrderRoots, runForGroups } from '../utils/mapOrderUi';
 import { countHiddenUnits, filterNodesByBranch, splitToShownRoots } from '../utils/mapBranchFilterUi';
 import { resolveAirComposition, summarizeAirSelection } from '../utils/mapAirSelectionUi';
+import { resolveOrderContext } from '../utils/mapOrderLocks';
 import { createUnitRouteOverlay } from '../utils/mapRenderer/unitRouteOverlay.js';
 
 // Izbor jedinica i naredjenja na mapi (REQ-SW-347, REQ-SW-351). pendingOrder ceka klik na cilj:
@@ -140,6 +141,7 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange, branch =
     isAirOnly,
     hasAir,
     isReserveOnly,
+    ...resolveOrderContext({ nodes: allNodes, highlightIds, commandable, battles: record.battles }),
     highlightIds,
     overlay,
     pending,
@@ -154,6 +156,11 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange, branch =
     startOrder,
     cancelPending: () => setPending(null),
     issue,
+    previewTarget: (target) => {
+      const resolved = resolvePendingTarget(target);
+      const nearCity = isReserveOnly && pending?.type === 'garrison' && resolved?.kind !== 'city';
+      return pending && resolved ? { payload: buildPayload(nearCity ? 'move' : pending.type, resolved, pending), roots: orderRoots(nearCity ? 'move' : pending.type) } : null;
+    },
     runTask,
     cancelOrders: () => run((node) => cancelUnitOrder(simulationId, node.armyId, node.id)),
     handleMapClick,

@@ -1,9 +1,9 @@
-// Jednokarakterne prečice partije (REQ-SW-1091): "single" (1–9, M, [ i ] bez dodatnog tastera), "shift" (isti tasteri
-// uz Shift) ili "off". Esc, Enter, strelice i Alt+broj nisu jednokarakterne prečice i rade u svakom izboru.
+// Jednokarakterne prečice partije (REQ-SW-1091): "single" (1–9, M, K, N, G, [ i ] bez dodatnog tastera), "shift" (isti tasteri
+// uz Shift) ili "off". K, N i G daju glavne naredbe izabranoj jedinici (REQ-SW-1436). Esc, Enter, strelice i Alt+broj nisu jednokarakterne prečice i rade u svakom izboru.
 const SHORTCUT_STORAGE_KEY = 'armiskop.shortcuts';
 const SHORTCUT_MODES = Object.freeze(['single', 'shift', 'off']);
 
-const CODE_TO_CHARACTER = Object.freeze({ KeyM: 'm', BracketLeft: '[', BracketRight: ']' });
+const CODE_TO_CHARACTER = Object.freeze({ KeyM: 'm', KeyK: 'k', KeyN: 'n', KeyG: 'g', BracketLeft: '[', BracketRight: ']' });
 
 let activeMode = 'single';
 const listeners = new Set();
@@ -50,7 +50,7 @@ function nextShortcutMode(mode) {
   return SHORTCUT_MODES[(index + 1) % SHORTCUT_MODES.length];
 }
 
-// Taster -> znak prečice ('1'..'9', 'm', '[' ili ']') ili null. Uz Shift se znak čita iz event.code, jer Shift na
+// Taster -> znak prečice ('1'..'9', 'm', 'k', 'n', 'g', '[' ili ']') ili null. Uz Shift se znak čita iz event.code, jer Shift na
 // većini rasporeda tastature mijenja event.key (Shift+2 je '"' ili '@').
 function resolveCharacterShortcut({ key, code = '', shiftKey = false }, mode = activeMode) {
   if (mode === 'off') return null;
@@ -59,7 +59,7 @@ function resolveCharacterShortcut({ key, code = '', shiftKey = false }, mode = a
     return /^Digit([1-9])$/.exec(code)?.[1] ?? CODE_TO_CHARACTER[code] ?? null;
   }
   if (/^[1-9]$/.test(key ?? '')) return key;
-  if (key === 'm' || key === 'M') return 'm';
+  if (/^[mkng]$/i.test(key ?? '')) return key.toLowerCase();
   if (key === '[' || key === ']') return key;
   return null;
 }

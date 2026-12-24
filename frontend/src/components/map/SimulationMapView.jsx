@@ -181,7 +181,7 @@ function SimulationMapView({
   return (
     <div className="map-screen-view" ref={mapFocus.mapRoot}>
       {desk ? toolbar : null}
-      <LiveMapCanvas record={record} scene={scene} view={view} selection={selection} highlightKey={highlightKey}
+      <LiveMapCanvas simulationId={simulationId} record={record} scene={scene} view={view} selection={selection} highlightKey={highlightKey}
         selectedForRenderer={selectedForRenderer} setHighlightKey={setHighlightKey} mapUnits={mapUnits}
         handleMapClick={handleMapClick} selectInBox={selectInBox} handleContextMenu={handleContextMenu} focus={focus}
         camera={context.camera} saveCamera={saveCamera} zone={zone} menu={menu} menuStateIds={menuStateIds} closeMenu={closeMenu}>

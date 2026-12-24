@@ -21,7 +21,12 @@ const KOMANDA_SYMBOLS = Object.freeze({
   jos: 'M7 12h3M17 12h3M27 12h3',
   zakljucano: 'M10 11h16v9H10zM13 11V8a5 5 0 0110 0v3M18 14v3',
   otkljucano: 'M10 11h16v9H10zM13 11V6a5 5 0 0110 0M18 14v3',
-  filter: 'M8 4h20l-8 9v7l-4 2v-9z'
+  filter: 'M8 4h20l-8 9v7l-4 2v-9z',
+  kreni: 'M4 12h25M21 5l8 7-8 7',
+  napadni: 'M18 4a8 8 0 100 16 8 8 0 000-16zM18 1v7M18 16v7M7 12h7M22 12h7',
+  garnizon: 'M7 21V7h5v3h4V7h4v3h4V7h5v14zM16 21v-5h4v5',
+  baza: 'M18 3v18M6 13l12-5 12 5M13 20l5-3 5 3',
+  ubitku: 'M6 4l16 16M30 4L14 20M9 21l5-5M27 21l-5-5'
 });
 
 const TREATY_SYMBOLS = Object.freeze({ alliance: 'savez', trade: 'raspored', non_aggression: 'pakt', passage: 'prolaz' });
