@@ -4821,4 +4821,15 @@ Search893 --> Service893 : susjedi
 Service893 --> Policy893
 Service893 --> Profile893
 Service893 --> Near893
+
+' REQ-SW-1442: Registar država (#897)
+component "Registar država\n(WorldStatesDesk, WorldStatesTable)" as Desk897
+component "Prikaz registra\n(useStatesRegistry)" as Hook897
+component "Redovi po konfederaciji\n(statesTree)" as Tree897
+component "Odnos i status\n(statesStanding, relationsUi)" as Standing897
+component "Pamćenje prikaza\n(statesViewMemory, localStorage)" as Memory897
+Desk897 --> Hook897
+Desk897 --> Tree897
+Hook897 --> Standing897 : GET /diplomacy/states/:id
+Hook897 --> Memory897
 @enduml

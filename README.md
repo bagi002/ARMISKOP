@@ -87,6 +87,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   prekršaji. Glasa se na kartici. Kad se ništa ne glasa, tu su novi predlog i posljednje odluke; nečlanica podnosi zahtjev za prijem.
   Dosije, važeće i završene rezolucije ostaju na kartici Rezolucije (REQ-SW-1306).
 - Registri Svijeta (REQ-SW-1305) čuvaju izbor, filtre i povratak iz detalja države, grada, univerziteta ili inženjera.
+  Registar država (REQ-SW-1442) ima šest kolona i republike pod svojom konfederacijom; „Prikaži budžet i vojsku“ dodaje ostalo.
 - Nabavka (REQ-SW-1304) povezuje kasu kupca, dostupnost, cijenu i rok ponude. Povratak iz ugovora vodi na prethodni filter.
 - Ratna soba (REQ-SW-590, REQ-SW-629): kartice ratova sa stranama u bojama drzava, dosije rata i takticki pregled
   bitke; carobnjak mira, uredi rat/ucesnike, odobravanje kruga i povlacenje su GameModal (UI kit, so-note,

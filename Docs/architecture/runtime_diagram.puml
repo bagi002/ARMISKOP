@@ -8596,4 +8596,22 @@ alt u partiji nema aktivnog rata ili je izabrana kartica Prijetnje
 else
   Wars893 -> Player893 : registar ratova
 end
+
+newpage Registar država (#897, REQ-SW-1442)
+actor "Igrač" as Player897
+participant "Države" as Desk897
+participant "useStatesRegistry" as Hook897
+participant "Server" as Server897
+Player897 -> Desk897 : otvori registar
+Desk897 -> Hook897 : zapamćen prikaz i otvorene grupe
+Hook897 -> Server897 : GET /diplomacy/states/:id (moja država)
+Server897 --> Hook897 : odnosi i sporazumi
+Desk897 -> Player897 : šest kolona, republike sklopljene
+alt pretraga
+  Player897 -> Desk897 : „makedonija“
+  Desk897 -> Player897 : otvorena grupa i izabrana republika
+else prikaži budžet i vojsku
+  Player897 -> Hook897 : toggleDetails()
+  Hook897 -> Player897 : dodatne kolone, izbor zapamćen
+end
 @enduml
