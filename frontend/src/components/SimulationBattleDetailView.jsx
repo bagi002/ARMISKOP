@@ -75,7 +75,7 @@ function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionE
             <BattleRoundTimeline entries={buildRoundTimeline(rounds, casualties, { isContact: battle.isContact })} />
             <BattleLossesPanel attacker={attacker} defender={defender} battle={battle} casualties={casualties} />
             {contact?.centerCell !== null && contact?.centerCell !== undefined ? (
-              <BattleSurroundingsMap simulationId={simulation.id} centerCell={contact.centerCell} engagedGroupIds={engagedGroupIds} />
+              <BattleSurroundingsMap simulationId={simulation.id} battleId={battle.id} centerCell={contact.centerCell} radiusKm={contact.radiusKm} engagedGroupIds={engagedGroupIds} />
             ) : null}
           </div>
         ) : (

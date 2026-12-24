@@ -59,11 +59,13 @@ function paintRadii(ctx, scene, view) {
   ctx.strokeStyle = 'rgba(255, 123, 123, 0.9)';
   ctx.fillStyle = 'rgba(224, 72, 72, 0.08)';
   for (const battle of scene.battles) {
+    ctx.lineWidth = (battle.id === view.focusBattle?.id ? 2.8 : 1.2) / view.scale;
     ctx.beginPath();
     ctx.arc(battle.x, battle.y, scene.rules.battleRadiusKm / MAP_KM_PER_UNIT, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   }
+  ctx.lineWidth = 1.2 / view.scale;
   ctx.strokeStyle = 'rgba(241, 199, 91, 0.75)';
   for (const city of view.showCities ? scene.cities : []) {
     ctx.beginPath();
@@ -133,6 +135,8 @@ function paintBattleIcon(ctx, battle, x, y, isHovered) {
 
 function paintBattles(ctx, scene, view) {
   for (const battle of scene.battles) {
+    // Na karti jedne bitke njena ikonica bi pokrila učesnike.
+    if (battle.id === view.focusBattle?.id) continue;
     const point = worldToScreen(view.camera, view.viewport, battle.x, battle.y);
     paintBattleIcon(ctx, battle, point.x, point.y, view.hover?.kind === 'battle' && view.hover.battle.id === battle.id);
   }
