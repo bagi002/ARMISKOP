@@ -8796,4 +8796,20 @@ loop nabavka i kompanije, vlade, odbrana i generali, diplomatija
   Overlay904 --> Player904 : „Odluke 3 od 4: odbrana i generali“
 end
 Phases904 -> Guard904 : reportPhase('chronicle')
+
+newpage Naslovna priča prema igraču (#907, REQ-SW-1455)
+actor "Igrač" as Player907
+participant "Novine" as Reader907
+participant "GET izdanje" as Api907
+participant "chronicleSubjectsService" as Subjects907
+participant "paperReader" as Personal907
+Player907 -> Reader907 : otvara Hroniku
+Reader907 -> Api907 : izdanje
+Api907 -> Subjects907 : ratovi i države iz vijesti
+Subjects907 --> Api907 : šta još traje
+Api907 --> Reader907 : isto izdanje i subjects
+Reader907 -> Personal907 : personalizeEdition()
+Personal907 --> Reader907 : priča o igraču na vrhu
+Reader907 -> Personal907 : resolveStoryAction()
+Personal907 --> Player907 : najviše jedna radnja ispod glavne priče
 @enduml

@@ -4980,4 +4980,18 @@ Phases904 --> Guard904 : reportPhase('decisions', korak)
 Guard904 --> Status904 : processingStep
 Status904 --> Overlay904
 Overlay904 --> Labels904
+
+' REQ-SW-1455: Naslovna priča prema igraču (#907)
+component "Čitanje izdanja\n(simulationChronicleService)" as Service907
+component "Stanje predmeta\n(chronicleSubjectsService)" as Subjects907
+database "Ratovi, pregovori, države" as Db907
+component "Novine\n(NewspaperReader, usePaperPages)" as Reader907
+component "Naslovna prema igraču\n(paperReader)" as Personal907
+component "Članak i radnja\n(PaperStory)" as Story907
+Service907 --> Subjects907
+Subjects907 --> Db907
+Service907 --> Reader907 : izdanje i subjects
+Reader907 --> Personal907 : personalizeEdition()
+Reader907 --> Story907
+Story907 --> Personal907 : resolveStoryAction()
 @enduml

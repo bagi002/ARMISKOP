@@ -206,7 +206,9 @@ test('hronika: izdanje posle poteza, bez ponavljanja dogadjaja', async () => {
   const stories = [second.lead, ...second.stories, ...second.briefs].filter(Boolean);
   assert.ok(stories.some((story) => story.type === 'budget_negative' && story.links[0].id === jugId));
 
-  assert.deepEqual(await getChronicleEdition(simulationId, 1), first);
+  // `subjects` je stanje u trenutku čitanja (REQ-SW-1455), a samo izdanje se ne mijenja.
+  const withoutSubjects = ({ subjects, ...edition }) => edition;
+  assert.deepEqual(withoutSubjects(await getChronicleEdition(simulationId, 1)), withoutSubjects(first));
   const [eventCount] = await all('SELECT COUNT(*) AS count FROM simulation_chronicle_events WHERE simulation_id = ?;', [simulationId]);
   await getLatestChronicleEdition(simulationId);
   const [eventCountAgain] = await all('SELECT COUNT(*) AS count FROM simulation_chronicle_events WHERE simulation_id = ?;', [simulationId]);
