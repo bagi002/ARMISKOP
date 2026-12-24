@@ -65,6 +65,7 @@ const RULE_DEFINITIONS = [
   ['GET', '/states/:stateId/embassies/:hostId', paramState()],
   ['GET', '/armies/:armyId', paramArmy],
   ['GET', '/armies/:armyId/general', paramArmy],
+  ['GET', '/armies/:armyId/groups/:groupId/order-preview', paramUnitCommander],
   ['GET', '/cities/:cityId', paramCityOrConfederation],
   ['DELETE', '/', listLevelAction],
   ['POST', '/map', gmDisabled],

@@ -13,7 +13,9 @@
 
 /* Prelaz sa panela jedinice na raspored vojske (REQ-SW-493) */
 .map-unit-structure-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   margin: 0;
   text-align: center;

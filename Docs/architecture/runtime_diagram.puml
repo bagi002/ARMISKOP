@@ -8492,6 +8492,26 @@ opt radnja, novi potez ili promjena sjedišta
   Memory1007 -> Memory1007 : obriši zapise partije; odgovori u letu se ne pamte
 end
 
+newpage Glavne naredbe jedinice i pregled puta (#910, REQ-SW-1436)
+actor "Igrač" as Player910
+participant "Panel jedinice" as Panel910
+participant "Mapa (useOrderPreview)" as Map910
+participant "orderPreviewService" as Service910
+participant "unitOrderRepository" as Repo910
+Player910 -> Panel910 : klik ili prečica K / N / G
+alt naredba je zaključana
+  Panel910 --> Player910 : razlog, naredba se ne pokreće
+else naredba je moguća
+  Panel910 -> Map910 : izbor cilja
+  Player910 -> Map910 : pokazivač nad ćelijom
+  Map910 -> Service910 : GET order-preview (poslije 160 ms)
+  Service910 -> Repo910 : isti obračun puta, bez upisa
+  Repo910 --> Map910 : broj poteza ili nema puta
+  Map910 --> Player910 : trajanje i odnos vidljivih snaga
+  Player910 -> Map910 : klik na cilj
+  Map910 -> Repo910 : POST order
+end
+
 newpage Tekst sa kvačicama i pretraga bez njih (#873, REQ-SW-1437)
 actor "Igrač" as Player873
 participant "Spisak" as List873

@@ -426,7 +426,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       vlasnistvo; "Drzave", "Gradovi", "Univerziteti", "Inzenjeri" i "Vojske" otvaraju pune liste (tudja drzava =
       diplomatski pregled); GM zadrzava pun meni ukljucujuci Fabrike i Kompanije
     - precice: 1 Srediste, 2 Mapa, 3 Drzave/Moja drzava, 4 Vojske/Moje vojske, 5 Ratovi, 6 Diplomatija, 7 UN,
-      8 Hronika, 9 Statistika, M Mapa; u Podešavanjima (REQ-SW-1091) biraš „Jednim tasterom“, „Uz Shift“ ili
+      8 Hronika, 9 Statistika, M Mapa; K/N/G Kreni, Napadni i Garnizon za izabranu jedinicu (REQ-SW-1436); u Podešavanjima (REQ-SW-1091) biraš „Jednim tasterom“, „Uz Shift“ ili
       „Isključene“ (pamti se u localStorage `armiskop.shortcuts`), a Esc, Enter, strelice i Alt+broj rade uvijek;
       prečice ne reaguju dok kucaš u polje
     - **Esc** zatvara najviši otvoreni dijalog ili bočnu fioku. Kada nema otvorenog panela, otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i kreira **GitHub Issue** preko `POST /api/feedback`, REQ-SW-636/724; vidi `CONTRIBUTING.md`), Podešavanja (tema, kretanje i prečice), Promijeni igrača (MP), Učitaj partiju, Glavni meni; nacrt prijave ostaje dok je pauza otvorena, a fokus se po zatvaranju vraća otvaraču (REQ-SW-1092)
@@ -1706,6 +1706,10 @@ Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa
   puteve i naselja (pamti se). Panel izabrane jedinice ima dugmad naredjenja (Kreni, Napadni, Drzi
   poziciju, Pridruzi se bici, Povlacenje, Garnizon, Patrola; avijacija "Premjesti u bazu" i "Ukljuci
   u bitku") i pokazuje za koliko poteza stize; putanja se crta sa brojem poteza dolaska.
+- **Glavne naredbe** (REQ-SW-1436, Issue #910): Kreni (**K**), Napadni (**N**) i Garnizon (**G**) su velike u prvom redu, a
+  avijacija tu ima Premjesti u bazu (**G**) i Ukljuci u bitku. Naredba koja sada nije moguca je zakljucana i pise zasto.
+  Dok biras cilj, uz pokazivac stoje trajanje puta (isti obracun kao kod izdavanja naredjenja) i odnos snaga vidljivih
+  jedinica. API: `GET /api/simulations/:id/armies/:armyId/groups/:groupId/order-preview`.
 - **Zona odgovornosti** (REQ-SW-1246, Issue #648): klik na brigadu, diviziju ili armiju/korpus iscrtava njenu zonu
   (blago zasjencena i sa obrisom), a panel pise "Zona odgovornosti: <naziv>". Najvise formacije drzave dijele svu
   teritoriju koju drzava drzi; svaka formacija dijeli svoju zonu medju podredjenima bez preklapanja, srazmjerno

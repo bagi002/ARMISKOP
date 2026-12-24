@@ -44,11 +44,12 @@ async function withdrawFromBattles(simulationId, rows) {
 // Vraca broj jedinica koje nisu krenule { reserve, forced, air, noPath } i gradove rezervnog sastava (reserveCities).
 // orderExtra se upisuje u naredjenje (npr. formationMarch za pokret ka gradu rezervnog sastava, REQ-SW-494).
 // isNested: pozivalac je vec otvorio transakciju, pa greska kasnijeg naredjenja ponistava i ovo (REQ-SW-1434).
-async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { issuedBy = null, orderExtra = null, isNested = false } = {}) {
+// isPreview: isti obračun bez ijedne izmjene (REQ-SW-1436); vraća i sastavljena naređenja sa redovima jedinica.
+async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { issuedBy = null, orderExtra = null, isNested = false, isPreview = false } = {}) {
   const type = String(payload.type ?? '');
   if (!ORDER_TYPES.includes(type)) throw orderError('Nepoznato naređenje.');
   const movement = await loadMovementRelations(simulationId);
-  await ensureUnitPositions(simulationId, movement.relations);
+  if (!isPreview) await ensureUnitPositions(simulationId, movement.relations);
   const context = await loadMovementMap(simulationId);
   if (!context) throw orderError('Simulacija nema mapu.');
   const isPlayer = issuedBy === 'player';
@@ -60,7 +61,7 @@ async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { is
   const isFollow = isPlayer && (type === 'move' || (type === 'garrison' && !reserveOnly)) && reserveRows.length > 0;
   if (reserveOnly && !isFollow) assertReserveOrderType(type);
   const airborne = type === 'join_battle' ? units.filter((row) => isBaseBound(row.unit_type)) : [];
-  if (airborne.length) await withOrderTransaction(() => joinAirUnitsToBattle({
+  if (airborne.length && !isPreview) await withOrderTransaction(() => joinAirUnitsToBattle({
     simulationId, context, battleId: payload.targetBattleId, rows: airborne, membersOf: movement.membersOf
   }));
   const reserveAir = isPlayer && type === 'rebase' && !reserveOnly ? reserveRows.filter((row) => isBaseBound(row.unit_type)) : [];
@@ -72,7 +73,7 @@ async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { is
     reserve: reserveOnly || isFollow ? 0 : reserveRows.length - reserveAir.length,
     forced: forcedCount, air: isGroundOrder ? leaders.length - movers.length : 0, noPath: 0, reserveCities: []
   };
-  if (!movers.length && !isFollow) return result;
+  if (!movers.length && !isFollow) return isPreview ? { ...result, orders: [], rows: [] } : result;
   const isAllowed = createCellAccess(context.holderByCell, movement.relations, group.state_id);
   const cities = await listMovementCities(simulationId);
   const { target, cell } = await resolveOrderTarget({
@@ -133,6 +134,7 @@ async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { is
   if (!orders.length && !engagements.length && !result.noPath && result.air) throw orderError(AIR_ONLY_MESSAGE);
   if (result.noPath && !orders.length && !engagements.length) throw orderError(NO_PATH_MESSAGE);
 
+  if (isPreview) return { ...result, orders, rows };
   if (engagements.length) await withdrawFromBattles(simulationId, engagements);
   const write = async () => {
     for (const entry of orders) {

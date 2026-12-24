@@ -16318,6 +16318,26 @@ screenPreload1007 ..> screenMemory1007
 useScreenRecord1007 ..> screenMemory1007
 useScreenRecord1007 ..> screenRecords1007
 
+' REQ-SW-1436: Glavne naredbe jedinice i pregled puta (#910)
+class mapOrderLocks910 <<module>> {
+  +LOCKS, ORDER_SHORTCUTS
+  +resolveOrderContext({nodes, highlightIds, commandable, battles})
+  +arrangeUnitOrders(units) : {primary, secondary, cancelLock}
+}
+class MapUnitOrderButtons910 <<React>>
+class useOrderPreview910 <<hook>>
+class orderPreviewUi910 <<module>>
+class orderPreviewService910 <<service>> {
+  +previewGroupOrder(...) : {turns, noPath}
+}
+class unitOrderRepository910 <<repository>> {
+  +issueGroupOrder(..., {isPreview})
+}
+MapUnitOrderButtons910 ..> mapOrderLocks910
+useOrderPreview910 ..> orderPreviewUi910
+useOrderPreview910 ..> orderPreviewService910 : GET order-preview
+orderPreviewService910 --> unitOrderRepository910 : isPreview = true
+
 ' REQ-SW-1437: Tekst sa kvačicama i pretraga bez njih (#873)
 class searchText873 <<module>> {
   +normalizeSearch(value)

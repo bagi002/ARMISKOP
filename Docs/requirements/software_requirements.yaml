@@ -20767,6 +20767,22 @@
     četiri mirne i tri ratne numere iz igre 0 A.D. (Wildfire Games, CC BY-SA 3.0); „Sljedeća numera“ prikazuje naslov i autora,
     a licenca, izvor i izmjene su u `frontend/public/music/LICENSE.md`. Uz prazan spisak Podešavanja nemaju stavke muzike.
 
+- id: REQ-SW-1436
+  name: Tri glavne naredbe jedinice i pregled puta pri izboru cilja
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #910. Dopuna REQ-SW-351 i REQ-SW-1361. Panel izabrane jedinice na mapi i u rasporedu vojske ima u prvom redu velike
+    naredbe Kreni, Napadni i Garnizon sa simbolom i prečicom K, N i G; avijacija ima Premjesti u bazu (G) i Uključi u bitku.
+    Ostale naredbe, Otkaži naređenje i Odustani od cilja su u drugom redu. Naredba koja sada nije moguća ostaje na svom mjestu
+    zaključana, dostupna je tastaturi i kaže razlog: prinudno povlačenje, rezervni sastav, država nije u ratu a nema uočene
+    gerile, nema bitke u vidokrugu, nema naređenja. Prečica pritišće isto dugme, poštuje izbor „Jednim tasterom / Uz Shift /
+    Isključene“ i ne reaguje dok igrač kuca ili je otvoren dijalog. Dok se bira cilj, uz pokazivač stoje trajanje puta i odnos
+    snaga. Trajanje daje server (`GET /api/simulations/:id/armies/:armyId/groups/:groupId/order-preview`) istim obračunom kojim
+    se naređenje izdaje, bez upisa, a mogu ga tražiti samo oni koji komanduju jedinicom. Odnos snaga računa se samo iz jedinica
+    koje igrač vidi na mapi; kada protivnik na cilju nije vidljiv ili mu snaga nije poznata, to piše umjesto broja. Avijacija,
+    gerila, rezerva i mješovit izbor zadržavaju svoje naredbe, a desni klik i postojeće prečice rade isto.
+
 - id: REQ-SW-1437
   name: Kvačice i ijekavica u svim tekstovima, Hronici i nazivima mapa
   status: In Review

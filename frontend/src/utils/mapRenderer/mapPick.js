@@ -6,6 +6,7 @@ import { layerAlpha } from './mapZoomLevels.js';
 
 // Pogodak misa (REQ-SW-341, REQ-SW-351, REQ-SW-357): oznaka jedinice (ista podloga kao crtanje),
 // ikona bitke, vazduhoplovna baza, grad, pa celija i njen drzalac.
+// byCell: dok se bira cilj naredbe svaka ćelija je zaseban pogodak, pa trajanje puta prati pokazivač (REQ-SW-1436).
 // preferCity: za Garnizon/Bazu klik na oznaku u gradu racuna se kao klik na grad (REQ-SW-351).
 const BATTLE_HIT_PX = 17;
 const CITY_HIT_PADDING_PX = 4;
@@ -55,7 +56,7 @@ function pickMapTarget(view, screenX, screenY, options = {}) {
   if (owner === undefined || owner === null) return null;
   const state = scene.states.find((entry) => entry.key === owner);
   if (!state) return null;
-  return { kind: 'state', key: `state-${owner}`, stateKey: owner, name: state.name, cell };
+  return { kind: 'state', key: options.byCell ? `state-${owner}-${cell}` : `state-${owner}`, stateKey: owner, name: state.name, cell };
 }
 
 export { pickMapTarget };

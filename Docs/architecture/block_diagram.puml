@@ -4746,6 +4746,19 @@ Screens1007 --> ScreenRecords1007
 Screens1007 --> ScreenMemory1007 : odmah posljednji, pa novi podaci
 Clear1007 --> ScreenMemory1007 : briše zapise partije
 
+' REQ-SW-1436: Glavne naredbe jedinice i pregled puta (#910)
+component "Naredbe jedinice\n(MapUnitOrderButtons, mapOrderLocks)" as Orders910
+component "Izbor jedinica i cilja\n(useMapUnits)" as MapUnits910
+component "Pregled cilja uz pokazivač\n(useOrderPreview, orderPreviewUi)" as Preview910
+component "Pregled naređenja\n(orderPreviewService)" as PreviewService910
+component "Izdavanje naređenja\n(unitOrderRepository)" as OrderRepo910
+component "Jedinice na mapi\n(mapUnitsService)" as UnitsService910
+Orders910 --> MapUnits910 : K, N, G ili klik
+MapUnits910 --> Preview910 : cilj pod pokazivačem
+Preview910 --> PreviewService910 : trajanje puta
+PreviewService910 --> OrderRepo910 : isti obračun bez upisa
+UnitsService910 --> MapUnits910 : vidljive jedinice, snaga, ima li neprijatelja
+
 ' REQ-SW-1437: Tekst sa kvačicama i pretraga bez njih (#873)
 component "Tekstovi servera i pravila\n(backend/src, shared)" as Texts873
 component "Ugrađene mape i njihovi izvori\n(presets/maps, scripts/maps)" as Maps873
