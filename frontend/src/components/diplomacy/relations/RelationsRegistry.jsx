@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import useKinSupport from '../../../hooks/useKinSupport';
 import { describeFilteredStatus, nextColumnSort, resolveColumnSort, signedEffect, signedRelation } from '../../../utils/relationsDeskUi';
+import { groupRelationRows } from '../../../utils/relationGroupsUi';
 import { buildFirstSteps, describeEmptyFilter, filterChanges } from '../../../utils/relationsSectionsUi';
 import { buildFilterOptions, buildRelationRows, resolveSelectedRow, selectRelationRows } from '../../../utils/relationsUi';
 import { Dossier, Registry } from '../../komanda';
@@ -33,14 +34,18 @@ const columnsFor = (filter, statusOptions) => [
   }
 ];
 
-// Registar država sa dosijeom (REQ-SW-1285, REQ-SW-1364). Pretraga, filter, sortiranje, izbor i odjeljak dosijea su u adresi.
+// Registar država sa dosijeom (REQ-SW-1285, REQ-SW-1364). Pretraga, filter, sortiranje, izbor i odjeljak dosijea su u adresi, kao i otvoren red republika (REQ-SW-1450).
 // Zapis o sunarodnicima se učitava jednom, za filter i za dosije svake države.
 function RelationsRegistry({ simulationId, stateId, record, context, canAct, address, onAction, onCancelAlliance, onChanged }) {
-  const { query, filter, sort, selectedId, section, hostedSenderId, update } = address;
+  const { query, filter, sort, selectedId, section, hostedSenderId, areRepublicsOpen, update } = address;
   const kin = useKinSupport(simulationId, stateId, { enabled: canAct });
   const data = { ...record, awaiting: canAct ? record.awaiting : null, kin: kin.record };
   const rows = buildRelationRows(stateId, data);
-  const visible = selectRelationRows(rows, { query, filter, sort });
+  const { rows: visible, groups } = groupRelationRows(selectRelationRows(rows, { query, filter, sort }), {
+    filter, query, selectedId, isOwn: canAct, isOpen: areRepublicsOpen,
+    // Otvaranje reda ne mijenja otvoreni dosije.
+    onToggle: () => update({ republics: areRepublicsOpen ? null : 'open', with: selected?.stateId })
+  });
   const selected = resolveSelectedRow(visible, selectedId);
   const filters = buildFilterOptions(rows, filter);
   const [answered, setAnswered] = useState(null);
@@ -52,7 +57,7 @@ function RelationsRegistry({ simulationId, stateId, record, context, canAct, add
     return succeeded;
   };
   const next = rows.find((row) => row.awaitingCount > 0 && row.stateId !== selected?.stateId);
-  const openNext = () => update({ with: next.stateId, ...(visible.includes(next) ? {} : { filter: null, q: null }) });
+  const openNext = () => update({ with: next.stateId, ...(visible.some((row) => row.stateId === next.stateId) ? {} : { filter: null, q: null }) });
   const openSection = (key) => update({ section: key === 'relation' ? null : key });
   const takeStep = ({ key, stateId: targetId }) => {
     update({ with: targetId, ...(key === 'treaty' ? {} : { section: key }) });
@@ -63,7 +68,7 @@ function RelationsRegistry({ simulationId, stateId, record, context, canAct, add
 
   return (
     <div className="ks-split">
-      <Registry title="Odnosi" label="Države" columns={columnsFor(filter, { turnNumber: record.turnNumber, stateId, isOwn: canAct })} rows={visible} rowKey="stateId" selectedKey={selected?.stateId}
+      <Registry title="Odnosi" label="Države" columns={columnsFor(filter, { turnNumber: record.turnNumber, stateId, isOwn: canAct })} rows={visible} groups={groups} rowKey="stateId" selectedKey={selected?.stateId}
         onSelect={(row) => update({ with: row.stateId })}
         search={{ value: query, label: 'Pronađi državu', onChange: (value) => update({ q: value }) }}
         sort={{ ...resolveColumnSort(sort), onChange: (key) => update({ sort: nextColumnSort(key, sort) }) }}

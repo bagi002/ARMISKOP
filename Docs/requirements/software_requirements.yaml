@@ -20976,3 +20976,17 @@
     grada po istom računu kao u obračunu, umanjena za dio koji ide drugoj kasi preko doprinosa konfederaciji; dobitak otplate je
     rata koja se više ne plaća. Predlog postoji samo kad je iznos izračunat i kad ga odgovarajuća kasa može odmah platiti. Dugme
     vodi u grad ili na kredit.
+
+- id: REQ-SW-1450
+  name: Skala odnosa i republike u jednom redu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #915. Dopuna REQ-SW-1285, REQ-SW-1364 i REQ-SW-654. Odjeljak Odnos u dosijeu ima skalu od −100 do +100 preko cijele
+    širine, sa pet nivoa odnosa. Granice i nazivi nivoa se čitaju iz zajedničkih pravila. Puni znak je sadašnja vrijednost, a
+    prazan vrijednost sljedećeg poteza iz postojeće procjene servera. Obje vrijednosti, nivo i rastojanje do susjednih nivoa
+    pišu i tekstom, a čitač ekrana ih dobija uz skalu. Uz skalu piše da o sporazumu odlučuje vlada druge države i da tačnog
+    praga nema. Ispod skale ostaje spisak razloga promjene. U registru, kad su prikazane sve države bez pretrage, dvije ili više
+    republika konfederacije su jedan red sa brojem, brojem zahtjeva koji čekaju i najnižim odnosom. Red se otvara klikom ili
+    tastaturom, a stanje je u adresi i ne mijenja otvoreni dosije. Republika koja čeka odgovor, koja je u ratu ili ima povod za
+    rat i republika koja je izabrana vide se i kad je red sklopljen. Mala traka u registru ostaje.

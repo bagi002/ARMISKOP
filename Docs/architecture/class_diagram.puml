@@ -16639,4 +16639,22 @@ class cashHistoryUi914 <<module>> {
 }
 EconomySuggestionService914 ..> Suggestion914
 cashHistoryUi914 ..> Suggestion914
+
+' REQ-SW-1450: Skala odnosa i republike u jednom redu (#915)
+class relationScaleUi915 <<module>> {
+  +RELATION_BANDS: Band[]
+  +buildRelationScale(row): RelationScaleView
+  -describeLevelDistance(value)
+}
+class relationGroupsUi915 <<module>> {
+  +groupRelationRows(rows, options): {rows, groups}
+}
+class DataTableGroup915 {
+  +key: string
+  +title: string
+  +extra: string
+  +isOpen: boolean
+  +onToggle()
+}
+relationGroupsUi915 ..> DataTableGroup915
 @enduml

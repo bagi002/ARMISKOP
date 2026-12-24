@@ -8724,4 +8724,17 @@ Service914 -> Service914 : razlika prihoda gradova,\nprovjera kase
 Service914 --> Money914 : do tri predloga
 Money914 -> Ui914 : statistika i računica
 Ui914 --> Player914 : 12 poteza, procjena, opis i tabela
+
+newpage Skala odnosa i republike u jednom redu (#915, REQ-SW-1450)
+actor "Igrač" as Player915
+participant "RelationsRegistry" as Registry915
+participant "relationGroupsUi" as Groups915
+participant "RelationScale" as Scale915
+Player915 -> Registry915 : otvara Država → Odnosi
+Registry915 -> Groups915 : groupRelationRows()
+Groups915 --> Registry915 : jedan red republika i one koje čekaju
+Player915 -> Registry915 : bira državu
+Registry915 -> Scale915 : vrijednost i procjena servera
+Scale915 --> Player915 : nivo, sljedeći potez, rastojanje
+Player915 -> Registry915 : otvara red republika (?republics=open)
 @enduml

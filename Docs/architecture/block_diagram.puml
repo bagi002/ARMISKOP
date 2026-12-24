@@ -4912,4 +4912,16 @@ Suggestions914 --> CashUi914
 CashUi914 ..> Settlement914 : procjena
 CashUi914 ..> Statistics914 : istorija kase
 Suggestions914 ..> Service914 : finances.suggestions
+
+' REQ-SW-1450: Skala odnosa i republike u jednom redu (#915)
+component "Dosije, odjeljak Odnos\n(DossierRelationSection)" as Section915
+component "Skala odnosa\n(RelationScale)" as Scale915
+component "Pojasevi i rastojanja\n(relationScaleUi)" as ScaleUi915
+component "Registar država\n(RelationsRegistry)" as Registry915
+component "Republike u jednom redu\n(relationGroupsUi)" as Groups915
+component "Nivoi odnosa\n(shared relationPolicy)" as Policy915
+Section915 --> Scale915
+Scale915 --> ScaleUi915
+ScaleUi915 ..> Policy915 : RELATION_LEVELS
+Registry915 --> Groups915
 @enduml

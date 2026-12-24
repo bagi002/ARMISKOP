@@ -28,6 +28,7 @@ function useRelationsParams() {
     section: params.get('section'),
     rawPanel: params.get('panel'),
     rawFilter: params.get('filter'),
+    areRepublicsOpen: params.get('republics') === 'open',
     from,
     update
   };

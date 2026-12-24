@@ -4,6 +4,7 @@ import { involvesPair } from '../../../utils/relationsUi';
 import { DossierSection } from '../../komanda';
 import { GameButton } from '../../ui';
 import DossierOffers from './DossierOffers';
+import RelationScale from './RelationScale';
 import { DossierEvents, DossierForecast } from './DossierRecord';
 
 function ConflictSection({ simulationId, row, data, stateId, names }) {
@@ -47,13 +48,14 @@ function FirstSteps({ steps, onStep, busy }) {
   );
 }
 
-// Odjeljak Odnos: prvo ono što čeka odluku, pa zašto se odnos mijenja i šta se posljednje desilo.
+// Odjeljak Odnos: prvo ono što čeka odluku, pa skala sa nivoima, zašto se odnos mijenja i šta se posljednje desilo.
 function DossierRelationSection({ simulationId, stateId, row, data, context, canAct, answered, next, offerHref, offerButton, history, steps, onStep }) {
   const { names } = context;
   return (
     <>
       <DossierOffers row={row} data={data} context={canAct ? context : { ...context, access: null }} answered={answered} next={next} offerHref={offerHref}>{offerButton}</DossierOffers>
       <FirstSteps steps={steps} onStep={onStep} busy={context.busy} />
+      <RelationScale row={row} />
       <div className="ks-pair">
         <div>
           <DossierForecast forecast={row.forecast} />
