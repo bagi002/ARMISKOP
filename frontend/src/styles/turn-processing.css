@@ -121,6 +121,8 @@
 .gs-turn-phases li[aria-current='step'] { color: var(--turn-light); font-weight: 700; }
 .gs-turn-phases li[aria-current='step'] .gs-turn-phase-mark::before { background: currentColor; }
 .gs-turn-phases li[data-complete] .gs-turn-phase-mark { color: var(--turn-light); }
+.gs-turn-step { display: grid; min-height: 3em; gap: 2px; }
+.gs-turn-step strong { color: var(--turn-light); }
 
 @keyframes gs-hourglass-turn {
   0%, 73% { transform: rotate(0deg); }

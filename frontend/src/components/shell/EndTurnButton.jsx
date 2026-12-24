@@ -37,7 +37,7 @@ function EndTurnButton() {
 
   return (
     <TurnSlot error={control.error || ready.error}>
-      <TurnProcessingOverlay active={control.isProcessing} turnNumber={status?.turnNumber} phase={status?.processingPhase} />
+      <TurnProcessingOverlay active={control.isProcessing} turnNumber={status?.turnNumber} phase={status?.processingPhase} step={status?.processingStep} />
       {control.note ? <p className="gs-turn-note">{control.note}</p> : (
         <GameButton variant="primary" className="gs-turn-button" shortcut="Enter" onClick={() => act?.()}
           disabled={!ready.canAct} busy={control.isBusy} busyLabel={control.busyLabel}>

@@ -129,7 +129,6 @@ async function runNextTurn(simulationId, battleApprovals, reportPhase) {
     await executeSimulationNextTurn(simulationId, { battleApprovals: battleApprovals ?? new Map() });
     if (timing) console.info(`[turn-timing] Osnovni obračun poteza: ${Date.now() - started}ms`);
   }
-  reportPhase('decisions');
   await runAiTurnPhases(simulationId, reportPhase);
   return findSimulationById(simulationId);
 }

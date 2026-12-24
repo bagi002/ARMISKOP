@@ -8782,4 +8782,18 @@ else
   Player920 -> Slider920 : Uloži
   Slider920 -> Api920 : isti broj poena
 end
+
+newpage Koraci obrade poteza (#904, REQ-SW-1454)
+participant "runAiTurnPhases" as Phases904
+participant "simulationTurnGuard" as Guard904
+participant "Ekran obrade" as Overlay904
+actor "Igrač" as Player904
+loop nabavka i kompanije, vlade, odbrana i generali, diplomatija
+  Phases904 -> Guard904 : reportPhase('decisions', korak)
+  Phases904 -> Phases904 : faze te grupe
+  Overlay904 -> Guard904 : redovno čitanje stanja partije
+  Guard904 --> Overlay904 : processingPhase, processingStep
+  Overlay904 --> Player904 : „Odluke 3 od 4: odbrana i generali“
+end
+Phases904 -> Guard904 : reportPhase('chronicle')
 @enduml

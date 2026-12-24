@@ -132,6 +132,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - **Vojska → Ratovi i bitke → rat (REQ-SW-1451):** pregled počinje tokom rata po bitkama i zemljom koju strane drže, a gubici obje strane su u jednoj tabeli.
 - **Ratna soba bitke (REQ-SW-1452):** karta se otvara na radijusu bitke, a jedinice van nje su prigušene. „Ko je bliži porazu“ kaže na kojoj snazi koja strana gubi.
 - **Grad → Fabrike, Univerziteti i Infrastruktura (REQ-SW-1453):** ulaže se jednim klizačem koji ide do onoga što kasa plaća. Odmah se vide cijena, novi nivo i učinak, a kad novca nema, i put do prenosa u kasu.
+- **Obrada poteza (REQ-SW-1454):** dok traju odluke, ekran piše koja se grupa obrađuje, a poslije 10 sekundi i da veliki svijet traje duže.
 - Stilovi (REQ-SW-593, REQ-SW-620): sve boje su tokeni u `frontend/src/styles/ui-tokens.css`, tema "Roza" je
   `ui-theme-pink.css` (mijenja i nekadasnje stare ekrane); nijedan CSS fajl nema vise od 200 linija; stari
   tokeni nisu dozvoljeni van fajlova tokena (`stylesConsolidation.test.js`). Igra je namijenjena iskljucivo za PC.
