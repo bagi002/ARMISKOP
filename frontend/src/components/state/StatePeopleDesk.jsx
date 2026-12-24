@@ -61,7 +61,7 @@ function StatePeopleDesk({
             {universityAction}
           </header>
           <div className="ks-scroll ks-people-scroll" tabIndex={0} role="region" aria-label="Izvještaj o obrazovanju">
-            {education ? <StateEducationDeskReport education={education} />
+            {education ? <StateEducationDeskReport simulationId={simulationId} state={state} education={education} />
               : <EmptyState title="Izvještaj nije dostupan" />}
           </div>
           {education ? (

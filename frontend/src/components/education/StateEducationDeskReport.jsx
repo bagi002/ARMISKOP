@@ -2,6 +2,7 @@ import { ENGINEER_SKILLS } from '../../../../shared/education/index.js';
 import { formatEur } from '../../utils/cityEconomyUi';
 import { SKILL_COLORS } from '../../utils/educationUi';
 import NationalityDonut from '../NationalityDonut';
+import EngineerPlacement from './EngineerPlacement';
 import StateKnowledgeDeskBlock from './StateKnowledgeDeskBlock';
 
 function buildSkillSlices(bySkill, total) {
@@ -87,7 +88,7 @@ function EducationDeskHistory({ history }) {
 }
 
 // Pročišćeni izvještaj obrazovanja na Komandnom stolu bez dupliranih KPI kartica (REQ-SW-1333).
-function StateEducationDeskReport({ education }) {
+function StateEducationDeskReport({ simulationId, state, education }) {
   if (!education) return null;
   const slices = buildSkillSlices(education.bySkill ?? {}, education.engineerCount);
   const history = education.history ?? [];
@@ -95,10 +96,11 @@ function StateEducationDeskReport({ education }) {
 
   return (
     <div className="ks-people-education-report">
+      <EngineerPlacement simulationId={simulationId} state={state} placement={education.placement} />
       <DrainDiagnostics gdp={education.gdp} knowledge={education.knowledge} />
       {hasRisk ? <p className="ks-people-drain-note">Inženjeri mogu otići u bogatije ili obrazovanije države dok je bar jedan pokazatelj ispod praga.</p> : null}
 
-      <dl className="ks-people-facts-grid">
+      <dl className="ks-people-facts-grid is-three">
         <div className="ks-people-fact">
           <dt>Univerziteti</dt>
           <dd><strong>{education.universityCount}</strong>{education.closedUniversityCount > 0 ? <small className="is-bad">{education.closedUniversityCount} zatvoreno</small> : <small>svi aktivni</small>}</dd>
@@ -106,10 +108,6 @@ function StateEducationDeskReport({ education }) {
         <div className="ks-people-fact">
           <dt>Održavanje</dt>
           <dd><strong className={education.upkeepPerTurn > 0 ? 'is-bad' : ''}>{education.upkeepPerTurn > 0 ? '−' : ''}{formatEur(education.upkeepPerTurn)}</strong><small>po potezu</small></dd>
-        </div>
-        <div className="ks-people-fact">
-          <dt>Zaposleni inženjeri</dt>
-          <dd><strong>{education.employedCount} / {education.engineerCount}</strong><small>{education.engineerCount > 0 ? `${Math.round((education.employedCount / education.engineerCount) * 100)}% angažovano` : 'nema inženjera'}</small></dd>
         </div>
         <div className="ks-people-fact">
           <dt>Strani / u inostranstvu</dt>

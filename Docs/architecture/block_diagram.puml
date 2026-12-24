@@ -4885,4 +4885,15 @@ component "Canvas mapa\n(useCanvasMap, mapCamera)" as Canvas911
 Map911 --> Camera911
 Camera911 --> Home911 : resolveHomeBox(), readMapCamera()
 Map911 --> Canvas911 : initialCamera
+
+' REQ-SW-1448: Raspored inženjera države (#912)
+component "Raspored inženjera\n(EngineerPlacement)" as Placement912
+component "Spiskovi i objašnjenje\n(engineerPlacementUi)" as PlacementUi912
+component "Računica rasporeda\n(engineerPlacementService)" as PlacementService912
+component "Izvještaj obrazovanja\n(stateEducationService)" as Education912
+component "Tržište inženjera\n(shared/education)" as Market912
+Placement912 --> PlacementUi912
+Placement912 ..> Education912 : education.placement
+Education912 --> PlacementService912
+PlacementService912 --> Market912 : runJobMarketRound()
 @enduml

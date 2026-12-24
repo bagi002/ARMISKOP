@@ -1,0 +1,20 @@
+/* Raspored inženjera na ekranu Narod (REQ-SW-1448). */
+.ks-people-placement { display: grid; gap: 8px; }
+.ks-people-place-bar { display: flex; gap: 2px; height: 14px; border: 1px solid var(--ks-crna); border-radius: var(--ks-oblina); background: var(--ks-udubljeno); overflow: hidden; }
+.ks-people-place-bar i { flex: 1 1 0; min-width: 6px; }
+.ks-people-placement i.is-government { background: var(--ks-fokus); }
+.ks-people-placement i.is-employed { background: var(--ks-dobar); }
+.ks-people-placement i.is-diplomat { background: var(--ks-tih); }
+.ks-people-placement i.is-unemployed { background: repeating-linear-gradient(45deg, var(--ks-paznja) 0 4px, var(--ks-udubljeno) 4px 7px); }
+.ks-people-places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ks-people-places a { display: grid; gap: 2px; padding: 7px 10px; border: 1px solid var(--ks-ivica); border-radius: var(--ks-oblina); background: var(--ks-uzdignuto); color: var(--ks-tekst); text-decoration: none; }
+.ks-people-places a:hover { border-color: var(--ks-tekst); }
+.ks-people-places span { display: flex; align-items: center; gap: 6px; color: var(--ks-tih); font-size: 14px; }
+.ks-people-places span i { flex: none; width: 0.7rem; height: 0.7rem; border-radius: 2px; }
+.ks-people-places strong { font: 700 22px/1.1 var(--ks-naslovi); }
+.ks-people-offer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border-left: 3px solid var(--ks-paznja); background: var(--ks-udubljeno); }
+.ks-people-offer p { margin: 0; font-size: 15px; }
+.ks-people-offer .ui-button { flex: none; }
+.ks-people-republics { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14px; color: var(--ks-tih); }
+.ks-people-republics ul { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
+.ks-people-republics a { color: var(--ks-tekst); text-decoration: underline; text-underline-offset: 3px; }
