@@ -4,9 +4,10 @@ import { formatRoundedNumber } from '../../../utils/displayNumber';
 import ArmyBranchBalanceBar from '../ArmyBranchBalanceBar';
 import ArmyReadinessCard from '../ArmyReadinessCard';
 import { ArmyTurnCostsList } from '../ArmyTurnCostsCard';
+import CategoryWorth from './CategoryWorth';
 
-// Koliko vrijedi i košta (REQ-SW-1431): poeni, odnos vidova i trošak po potezu. Klik na trošak otvara od čega se sastoji i spremnost.
-function WorthPart({ army, balance }) {
+// Koliko vrijedi i košta (REQ-SW-1431): poeni, odnos vidova, snaga po naoružanju (REQ-SW-1462) i trošak po potezu. Klik na trošak otvara od čega se sastoji i spremnost.
+function WorthPart({ army, balance, categories, onOpenCategory }) {
   const [isOpen, setOpen] = useState(false);
   const detailsId = useId();
   const costs = resolveArmyTurnCosts(army);
@@ -22,6 +23,7 @@ function WorthPart({ army, balance }) {
         {Math.abs(rawPoints - points) >= 0.5 ? <div className="is-minor"><dd>{formatRoundedNumber(rawPoints)}</dd><dt>sa Rezervom</dt></div> : null}
       </dl>
       <ArmyBranchBalanceBar balance={balance} />
+      <CategoryWorth categories={categories} onOpenCategory={onOpenCategory} />
       <button type="button" className="ks-army-cost" aria-expanded={isOpen} aria-controls={detailsId} onClick={() => setOpen(!isOpen)}>
         <span>Trošak po potezu</span>
         <strong>{formatRoundedNumber(costs.total)} EUR</strong>

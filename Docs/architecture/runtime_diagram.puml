@@ -7422,6 +7422,7 @@ participant "Inventar" as Inventory794
 participant "Dosije tipa ili postojeća radnja" as Action794
 Overview794 -> Overview794 : manjak - Rezerva - otvoreni ugovori = stvarno fali (REQ-SW-1335)
 Overview794 --> Player794 : koga imam, šta mi fali, koliko vrijedi i košta (REQ-SW-1431)
+Overview794 --> Player794 : poeni i udio svake kategorije naoružanja (REQ-SW-1462)
 Player794 -> Overview794 : klik na trošak
 Overview794 --> Player794 : plate, održavanje, rate i spremnost
 Player794 -> Overview794 : „Pokaži najslabije“

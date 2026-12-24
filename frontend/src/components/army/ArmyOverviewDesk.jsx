@@ -6,8 +6,8 @@ import ShortagePart from './brief/ShortagePart';
 import WorthPart from './brief/WorthPart';
 
 // Pregled na Komandnom stolu (REQ-SW-1336, REQ-SW-1431): tri pitanja, svako na svojoj ploči. Koga imam, šta mi fali i koliko vrijedi i košta.
-// Spisak jedinica je u Rasporedu, udjeli i broj tipova u Naoružanju, a ugovori u Nabavkama.
-function ArmyOverviewDesk({ army, simulation, commandCenter, branchBalance, shortage, onOpenView, onOpenCategory, isSaving, onRefillNode, resolveOrderLink }) {
+// Spisak jedinica je u Rasporedu, broj tipova i udjeli sa naručenim u Naoružanju, a ugovori u Nabavkama.
+function ArmyOverviewDesk({ army, simulation, commandCenter, categories, branchBalance, shortage, onOpenView, onOpenCategory, isSaving, onRefillNode, resolveOrderLink }) {
   const { index, rootNode, stateColor } = commandCenter;
   const force = useMemo(() => summarizeForce(army.groups), [army.groups]);
   const brief = useMemo(() => buildShortageBrief(army, shortage, buildNodeFormation(index, rootNode)), [army, shortage, index, rootNode]);
@@ -18,7 +18,7 @@ function ArmyOverviewDesk({ army, simulation, commandCenter, branchBalance, shor
         onOpenWeakest={() => onOpenView('structure', { layout: 'list', sort: 'fill' })} />
       <ShortagePart brief={brief} unitCount={force.unitCount} wornStacks={attention.wornStacks} isSaving={isSaving} resolveOrderLink={resolveOrderLink}
         onRefill={onRefillNode ? (category) => onRefillNode(rootNode, category) : null} onOpenCategory={onOpenCategory} onOpenWorn={() => onOpenView('weapons', { node: rootNode.id, worn: true })} />
-      <WorthPart army={army} balance={branchBalance} />
+      <WorthPart army={army} balance={branchBalance} categories={categories} onOpenCategory={onOpenCategory} />
     </div>
   );
 }

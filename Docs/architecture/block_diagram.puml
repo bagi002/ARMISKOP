@@ -4312,10 +4312,10 @@ ArmyWorkspace794 --> ArmyCover826 : fali, naručeno, stvarno fali
 component "Odnos vidova\nArmyBranchBalanceBar" as ArmyBranch834
 ArmyWorkspace794 --> ArmyBranch834 : poeni KoV i RV i PVO (trenutno i sa naručenim)
 ' REQ-SW-1431: Pregled u tri pitanja (#1018)
-component "Pregled u tri pitanja\n(armyBriefUi; ForcePart, ShortagePart, WorthPart)" as ArmyBrief1018
+component "Pregled u tri pitanja\n(armyBriefUi; ForcePart, ShortagePart, WorthPart, CategoryWorth)" as ArmyBrief1018
 ArmyWorkspace794 --> ArmyBrief1018 : jedinice, manjak, poeni i trošak
 ArmyBrief1018 --> ArmyCover826 : isti račun kao Naoružanje i Nabavka
-ArmyBrief1018 --> ArmyBranch834 : odnos vidova
+ArmyBrief1018 --> ArmyBranch834 : odnos vidova i snaga po naoružanju (REQ-SW-1462)
 
 component "Registar ratova i dokumenata (#642, REQ-SW-1303)" as WarRegister642
 component "Radni prikazi rata, bitke i pregovora" as WarWork642

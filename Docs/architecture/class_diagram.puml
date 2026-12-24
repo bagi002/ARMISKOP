@@ -14998,6 +14998,11 @@ class ShortagePart1018 <<React>> {
 class WorthPart1018 <<React>> {
   +poeni, odnos vidova, trošak sa razradom
 }
+class CategoryWorth1081 <<React>> {
+  +categories (buildCategorySummary): poeni i udio, REQ-SW-1462
+  +onOpenCategory(label)
+}
+WorthPart1018 *-- CategoryWorth1081
 class armyBriefUi1018 <<util>> {
   +summarizeForce(groups)
   +buildShortageBrief(army, shortage, formation)

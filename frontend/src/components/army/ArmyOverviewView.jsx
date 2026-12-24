@@ -26,7 +26,7 @@ function ArmyOverviewView({ desk, army, simulation, commandCenter, armyContracts
   const openUnit = (unitId) => onOpenView('weapons', { node: unitId });
 
   if (desk) {
-    return <ArmyOverviewDesk {...{ army, simulation, commandCenter, branchBalance, shortage, onOpenView, isSaving, onRefillNode, resolveOrderLink }} onOpenCategory={openCategory} />;
+    return <ArmyOverviewDesk {...{ army, simulation, commandCenter, categories, branchBalance, shortage, onOpenView, isSaving, onRefillNode, resolveOrderLink }} onOpenCategory={openCategory} />;
   }
   return (
     <div className="army-overview">
