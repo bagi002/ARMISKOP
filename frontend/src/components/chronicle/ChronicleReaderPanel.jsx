@@ -14,7 +14,7 @@ function ChronicleReaderPanel({ archive, simulationId, isFiltered, requestedTurn
   const closeFullScreen = () => setFullScreen(false);
 
   return (
-    <section className={`chronicle-reader${desk ? ' ks-plate ks-chronicle-reader' : ''}`} aria-label="Izdanje hronike"
+    <section className={`chronicle-reader${desk ? ' ks-plate is-fill ks-chronicle-reader' : ''}`} aria-label="Izdanje hronike"
       aria-busy={selectedTurn !== null && !edition && !editionError}>
       {selectedTurn !== null ? (
         <ChronicleReaderBar edition={edition} selectedTurn={selectedTurn} newer={newer} older={older} onSelect={onSelect}

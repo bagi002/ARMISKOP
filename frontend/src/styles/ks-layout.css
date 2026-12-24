@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   height: calc(100dvh - var(--gs-hud-height, 64px));
-    padding: 0;
+  padding: 0;
 }
 
 .ks-screen {
@@ -39,6 +39,11 @@
   background: linear-gradient(var(--ks-plocha-vrh), var(--ks-plocha) 130px);
   box-shadow: var(--ks-dubina-plocha);
 }
+/* Ploča je visoka koliko i njen sadržaj, najviše koliko i red u kojem stoji; dug sadržaj se tada pomjera unutar nje
+   (REQ-SW-1443, #898). Ploče u istom redu ostaju poravnate po vrhu. */
+.ks-plate { align-self: start; max-height: 100%; }
+/* Mapa, grafikon i strana novina rastu sa pločom, pa ona zadržava cijeli red. */
+.ks-plate.is-fill { align-self: stretch; }
 
 .ks-scroll { min-height: 0; padding: 4px 20px 20px; overflow: hidden auto; scrollbar-gutter: stable; }
 .ks-scroll > * + * { margin-top: 16px; }
@@ -70,8 +75,6 @@
   background: var(--ks-drzava, var(--ks-tih));
   box-shadow: inset 0 1px var(--ks-sjaj-dugmeta), inset 0 -3px 4px var(--ks-sjena-uzorka);
 }
-
-
 
 /* Pregled komponenti na /dev/ui (samo dev). */
 .ui-showcase-komanda { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 44rem; padding: 14px 16px 16px; }

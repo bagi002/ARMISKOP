@@ -4832,4 +4832,13 @@ Desk897 --> Hook897
 Desk897 --> Tree897
 Hook897 --> Standing897 : GET /diplomacy/states/:id
 Hook897 --> Memory897
+
+' REQ-SW-1443: Visina ploče (#898)
+component "Zajednički stil ploča\n(ks-layout.css)" as Layout898
+component "Ploča po sadržaju\n(.ks-plate)" as Plate898
+component "Ploča koja puni red\n(.ks-plate.is-fill: mapa, grafikon, novine)" as Fill898
+component "Prazan registar ratova\n(WarRegistryDesk, EmptyState)" as Empty898
+Layout898 --> Plate898
+Layout898 --> Fill898
+Plate898 --> Empty898
 @enduml

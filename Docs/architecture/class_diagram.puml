@@ -16491,4 +16491,24 @@ WorldStatesTable897 ..> useStatesRegistry897
 WorldStatesTable897 ..> statesTree897
 useStatesRegistry897 ..> statesStanding897
 useStatesRegistry897 ..> statesViewMemory897
+
+' REQ-SW-1443: Visina ploče (#898)
+class ksPlate898 <<css>> {
+  align-self: start
+  max-height: 100%
+}
+class ksPlateFill898 <<css>> {
+  align-self: stretch
+}
+class WarRegistryDesk898 <<component>> {
+  emptyAction
+}
+class EmptyState898 <<component>> {
+  title
+  message
+  action
+}
+ksPlateFill898 --|> ksPlate898
+WarRegistryDesk898 ..> EmptyState898
+WarRegistryDesk898 ..> ksPlate898
 @enduml

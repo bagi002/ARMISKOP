@@ -8614,4 +8614,18 @@ else prikaži budžet i vojsku
   Player897 -> Hook897 : toggleDetails()
   Hook897 -> Player897 : dodatne kolone, izbor zapamćen
 end
+
+newpage Visina ploče (#898, REQ-SW-1443)
+actor "Igrač" as Player898
+participant "Ekran" as Screen898
+participant "Ploča" as Plate898
+Player898 -> Screen898 : otvori ekran
+Screen898 -> Plate898 : visina reda
+alt kratak sadržaj
+  Plate898 -> Player898 : ploča visoka koliko sadržaj
+else dug registar
+  Plate898 -> Player898 : cijeli red, skrol unutar ploče
+else mapa, grafikon ili novine
+  Plate898 -> Player898 : cijeli red (is-fill)
+end
 @enduml
