@@ -56,6 +56,8 @@ const RULE_DEFINITIONS = [
   // Odnosi i prihodi republika uz zajednicki odgovor (REQ-SW-1410) su podaci vlasnika konfederacije.
   ['GET', '/states/:stateId/government/rights-demands', paramState()],
   ['GET', '/states/:stateId/government/demand-rules', paramState()],
+  // Pokazatelji Sredista (REQ-SW-1445): kasa i odnosi vodjene drzave.
+  ['GET', '/states/:stateId/indicators', paramState()],
   ['GET', '/states/:stateId/army-budgets', paramState()],
   ['GET', '/states/:stateId/army-shortages', paramState()],
   ['GET', '/states/:stateId/uprising', paramState()],

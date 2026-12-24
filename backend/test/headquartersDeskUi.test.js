@@ -69,6 +69,11 @@ function Talks() {
   return h(StyleScope, null, h(Workspace, { simulationId: '7', stateId: 5, record, access, desk: true, canAct: true, handlers: {} }));
 }
 
+const indicators = {
+  turnNumber: 8, stateId: 5, neighborCount: 1, now: { budget: 1500, population: 900, armyPoints: 10, territory: 100, relation: 12 },
+  history: [{ turnNumber: 7, budget: 1000, population: 900, armyPoints: 10, territory: 100, relation: 12 }]
+};
+
 async function openHeadquarters(t, model, search = '') {
   const oldFetch = globalThis.fetch;
   const methodCalls = [];
@@ -97,6 +102,7 @@ async function openHeadquarters(t, model, search = '') {
     else if (path === '/wars') data = { wars: model.wars ?? [] };
     else if (path === '/chronicle/editions/latest') data = edition;
     else if (path === '/multiplayer/turn-report') data = report;
+    else if (path === '/states/5/indicators') data = indicators;
     else if (path === '/map') data = map;
     else code = 404;
     return new Response(JSON.stringify({ data, message: 'Podaci nisu dostupni.' }), { status: code });
@@ -133,7 +139,8 @@ test('SP otvara tačne pregovore iz prve odluke i vraća izbor, dug red i fokus'
   assert.match(find(container, '.gs-dispatch-button').getAttribute('aria-label'), /Depeše: 28/);
   assert.ok(find(container, '.so-minimap-fog'));
   const changes = find(container, '.hq-changes');
-  assert.match(changes.textContent, /Kasa1\.500 EUR▲ 500 EUR/);
+  assert.match(find(container, '.ks-hq-state.is-compact').textContent, /Kasa1\.500 ▲/, 'dug spisak zbija pokazatelje u jedan red');
+  assert.doesNotMatch(changes.textContent, /Kasa/, 'broj stoji na jednom mjestu');
   assert.match(changes.textContent, /Primirje na granici/);
   assert.doesNotMatch(changes.textContent, /Vijest iz svijeta/);
   assert.equal(findButton(container, 'Otvori hroniku').getAttribute('href'), PATH + '/chronicle?turn=7');

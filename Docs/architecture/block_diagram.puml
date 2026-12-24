@@ -4856,4 +4856,13 @@ Service899 --> Policy899
 Service899 --> Answer899
 Service899 --> Rules899
 Report899 --> Rules899 : ruleAnswers
+
+' REQ-SW-1445: Stanje države na Središtu (#905)
+component "Stanje države\n(StateIndicators, stateIndicatorsUi)" as Indicators905
+component "Pokazatelji države\n(stateIndicatorService)" as Service905
+component "Susjedne sile\n(neighborPowers)" as Neighbors905
+database "simulation_state_turn_stats\nsimulation_relation_turn_stats" as History905
+Indicators905 --> Service905 : GET states/:id/indicators
+Service905 --> Neighbors905
+Service905 --> History905 : listIndicatorHistory()
 @enduml

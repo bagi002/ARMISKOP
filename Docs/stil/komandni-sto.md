@@ -147,7 +147,7 @@ Dugmad i natpisi nisu ispisani velikim slovima.
 
 | Ekran | Raspored |
 | --- | --- |
-| Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno spisak „Za ovaj potez“ u grupama „Ističe sada“, „Čeka odluku“ i „Može bolje“ (REQ-SW-1401), po jedno dugme u redu; ispod mape „Šta se promijenilo kod mene“: četiri broja sa razlikom i do dva domaća događaja; bez događaja je to jedan red (REQ-SW-1423) |
+| Središte | kadar izabrane države sa vidljivim susjedstvom, rijekama i čitljivim oznakama naselja; desno spisak „Za ovaj potez“ u grupama „Ističe sada“, „Čeka odluku“ i „Može bolje“ (REQ-SW-1401), po jedno dugme u redu; ispod mape „Šta se promijenilo kod mene“: četiri broja sa razlikom i do dva domaća događaja; bez događaja je to jedan red (REQ-SW-1423); ispod spiska „Stanje države“ sa četiri pokazatelja, a sa više od četiri zadatka u jednom redu (REQ-SW-1445) |
 | Država → Pregled | grafikon „Razvoj države“ sa događajima na liniji i ličnom kartom uz njega; pokazatelj ispod bira šta grafikon crta, a karta teritorije se ne ponavlja jer je na Središtu; desno odluke s karticama za obračun te ratove i odnose |
 | Država → Narod | četiri pokazatelja sa trendom i znakom rizika iznad ploča; lijevo zaposlenost, 2×2 činjenice, nacionalnosti i sortabilna tabela gradova; desno rizik odliva, izbor grada sa brojem univerziteta i pročišćeni izvještaj obrazovanja sa dijagnostikom i istorijom |
 | Grad | stalno zaglavlje sa identitetom, nezaposlenošću i kasom kartice; pregled stanovništva lijevo, gradske radnje desno; u registrima se lista i detalj pomjeraju odvojeno |

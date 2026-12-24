@@ -70,7 +70,6 @@
 }
 .ks-hq .hq-map-note { margin: 0; }
 .ks-hq-queue {
-  grid-area: queue;
   display: flex;
   flex-direction: column;
   gap: 8px;

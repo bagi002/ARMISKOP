@@ -33,6 +33,7 @@
 .ks-hq .hq-change-metrics span { color: var(--ks-tih); font-size: 15px; }
 .ks-hq .hq-change-metrics strong { font: 700 25px/1.1 var(--ks-naslovi); white-space: nowrap; }
 .ks-hq .hq-change-metrics em { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.ks-hq .is-events .hq-change-body-grid { grid-template-columns: minmax(0, 1fr); }
 .ks-hq .hq-change-events { gap: 0; }
 .ks-hq .hq-change-events :is(a, .hq-change-event) { grid-template-columns: 74px minmax(0, 1fr); gap: 0 8px; padding: 2px 6px; color: var(--ks-tekst); text-decoration: none; font-size: 16px; line-height: 1.25; }
 .ks-hq .hq-change-events li + li { border-top: 1px solid var(--ks-linija); }

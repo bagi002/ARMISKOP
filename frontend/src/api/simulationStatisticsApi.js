@@ -12,4 +12,10 @@ async function fetchIndustryStatistics(simulationId) {
   });
 }
 
-export { fetchIndustryStatistics, fetchSimulationStatistics };
+async function fetchStateIndicators(simulationId, stateId) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/indicators`, {
+    fallbackMessage: 'Pokazatelji države trenutno nisu dostupni.'
+  });
+}
+
+export { fetchIndustryStatistics, fetchSimulationStatistics, fetchStateIndicators };

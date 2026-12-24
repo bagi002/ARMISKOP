@@ -93,7 +93,7 @@ const PLAY_HQ = Object.freeze([
   {
     id: 'hq-feed',
     title: 'Šta se promijenilo kod mene',
-    body: 'Kasa, stanovništvo, vojna snaga i teritorija sa razlikom od prošlog poteza i najviše dva događaja tvoje države. Klik vodi na mjesto događaja. Sve ostalo je u „Izvještaj poteza“ i „Otvori hroniku“.',
+    body: 'Najviše dva događaja tvoje države; klik vodi na mjesto događaja. Kasa, stanovništvo, vojna snaga i odnos sa susjedima su u „Stanje države“, sa razlikom od prošlog poteza. Sve ostalo je u „Izvještaj poteza“ i „Otvori hroniku“.',
     target: TOUR.hqFeed,
     ...HOME,
     placement: 'top',

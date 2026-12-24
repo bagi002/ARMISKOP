@@ -300,6 +300,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   dva domaća događaja sa vezom na mjesto događaja; kad ih nema, traka je jedan red. Desno je sažeta karta sa maglom rata i „Otvori mapu“. Učitavanje, greška i
   „Ništa ne čeka“ su različita stanja. GM umjesto zadataka vidi stanje svijeta, vijesti i top liste. Predlozi se otvaraju u
   bočnom panelu, a „Promijeni igrača“ je u meniju pauze (mrežna igra).
+  Ispod spiska je „Stanje države“ (REQ-SW-1445): kasa, stanovništvo, vojna snaga i odnos sa susjedima, sa promjenom i linijom.
 - **Moja država** (REQ-SW-621, REQ-SW-956): zaglavlje sa imenom u boji države, glavnim gradom, članstvom, „Vodiš i“
   (ostale tvoje države) i „Nazad na mapu“ kada si došao sa mape. Pokazatelji su „Budžet poslije obračuna“, teritorija i
   gradovi; „Budžet“ je u HUD-u (GM ga vidi i u zaglavlju). Sekcije su u jednom redu ispod zaglavlja, u grupama Komanda /

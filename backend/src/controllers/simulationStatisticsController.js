@@ -1,5 +1,6 @@
 import { getIndustryStatisticsRecord } from '../services/industryStatisticsService.js';
 import { getSimulationStatisticsRecord } from '../services/simulationStatisticsService.js';
+import { getStateIndicatorsRecord } from '../services/stateIndicators/stateIndicatorService.js';
 import { WarError } from '../services/warErrors.js';
 
 function respondWith(loadRecord) {
@@ -19,4 +20,6 @@ function respondWith(loadRecord) {
 const getSimulationStatistics = respondWith(getSimulationStatisticsRecord);
 const getIndustryStatistics = respondWith(getIndustryStatisticsRecord);
 
-export { getIndustryStatistics, getSimulationStatistics };
+const getStateIndicators = (request, response) => respondWith((simulationId) => getStateIndicatorsRecord(simulationId, request.params.stateId))(request, response);
+
+export { getIndustryStatistics, getSimulationStatistics, getStateIndicators };

@@ -30,14 +30,15 @@ function ChangeEvents({ events }) {
 }
 
 // „Šta se promijenilo kod mene“ (REQ-SW-1423): bez vijesti iz svijeta. Kad događaja nema, traka je jedan red, a karta veća.
-function StateChanges({ simulationId, stateId }) {
+// Uz „Stanje države“ (REQ-SW-1445) brojevi su tamo, a ovdje samo događaji.
+function StateChanges({ simulationId, stateId, eventsOnly = false }) {
   const controls = useTurnReportControls();
   const { report = null, status = 'ready', error = '' } = controls?.record ?? {};
   const changes = buildHomeChanges(report, stateId, simulationId);
   const isCompact = !changes?.events.length;
   const quietNote = changes?.hasEdition ? 'Hronika ovog poteza nema događaja kod nas.' : 'Izdanje Hronike za ovaj potez još nije stiglo.';
   return (
-    <GamePanel className={`hq-changes${isCompact ? ' is-compact' : ''}`} data-tour={TOUR.hqFeed}>
+    <GamePanel className={`hq-changes${isCompact ? ' is-compact' : ''}${eventsOnly ? ' is-events' : ''}`} data-tour={TOUR.hqFeed}>
       <PanelHead title="Šta se promijenilo kod mene" note={changes ? [changes.date, `potez ${changes.turnNumber}`].filter(Boolean).join(' · ') : null} action={(
         <span className="hq-feed-actions">
           {controls ? <GameButton size="small" onClick={controls.open}>Izvještaj poteza{changes?.moreCount ? ` · još ${changes.moreCount}` : ''}</GameButton> : null}
@@ -48,7 +49,7 @@ function StateChanges({ simulationId, stateId }) {
         errorTitle="Promjene nisu učitane" loadingMessage="Učitavanje promjena…">
         {() => !changes ? <p className="hq-change-quiet">Promjena još nema. Prve stižu kad se obračuna ovaj potez.</p> : (
           <div className="hq-change-body-grid">
-            <ChangeMetrics metrics={changes.metrics} />
+            {eventsOnly ? null : <ChangeMetrics metrics={changes.metrics} />}
             {isCompact ? <p className="hq-change-quiet">{quietNote}</p>
               : <ChangeEvents events={changes.events} />}
           </div>
