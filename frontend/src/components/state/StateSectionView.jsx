@@ -40,7 +40,7 @@ function renderContent(sectionKey, props) {
           <StateGuerrillaPanel simulationId={simulationId} state={state} />
         </>
       );
-    case 'economy': return <StateEconomyTab simulationId={simulationId} stateId={stateId} finances={finances} desk={props.economyDesk} state={state} simulation={record.simulation} />;
+    case 'economy': return <StateEconomyTab simulationId={simulationId} stateId={stateId} finances={finances} statistics={statistics} desk={props.economyDesk} state={state} simulation={record.simulation} />;
     case 'defense':
       return (
         <StateDefenseDesk simulationId={simulationId} stateId={stateId} finances={finances} abroad={!state.isUnEntity && state.canManage ? (

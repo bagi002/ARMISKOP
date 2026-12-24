@@ -20960,3 +20960,19 @@
     prihod po potezu, po istim pravilima kojima ih obračun zapošljava i računa prihod grada. Ako ih nijedna fabrika ne može
     primiti, piše šta igrač može uraditi. „Rasporedi“ otvara registar sa filterom moji, slobodni. Bez inženjera piše kako se
     dobijaju. Kod tuđe države nema računice ni dugmeta. Pravila zapošljavanja se ne mijenjaju.
+
+- id: REQ-SW-1449
+  name: Kasa kroz 12 poteza i izračunati predlozi
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #914. Dopuna REQ-SW-1348, REQ-SW-1387 i REQ-SW-1425. Iznos poslije obračuna stoji samo u računici na traci Ekonomije;
+    nalaz pored nje kaže da li kasa raste, pada ili koliko nedostaje, a gornja traka igre i dalje nosi iznos i promjenu. Kartica
+    Novac desno ispod Potvrđenog obračuna ima grafikon kase: do 12 poteza zajedno sa sadašnjim i procjenu sljedećeg. Istorija je
+    iz Statistike, bez novog zapisa, a procjena iz iste računice kao traka. Puna linija su stvarne vrijednosti, isprekidana
+    procjena. Minus je označen linijom nule, obojenim pojasom, natpisom i u tabeli. Čitač ekrana dobija opis i tabelu. Sa manje
+    od tri stvarne vrijednosti umjesto linije stoji tabela. Vlasnik ispod vidi do tri predloga, od najvećeg dobitka po potezu:
+    najbolju novu fabriku, najbolje podizanje nivoa fabrike i otplatu kredita prije roka. Dobitak fabrike je razlika prihoda
+    grada po istom računu kao u obračunu, umanjena za dio koji ide drugoj kasi preko doprinosa konfederaciji; dobitak otplate je
+    rata koja se više ne plaća. Predlog postoji samo kad je iznos izračunat i kad ga odgovarajuća kasa može odmah platiti. Dugme
+    vodi u grad ili na kredit.

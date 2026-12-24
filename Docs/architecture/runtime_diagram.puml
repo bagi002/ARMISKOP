@@ -8710,4 +8710,18 @@ Service912 -> Service912 : krug zapošljavanja slobodnih,\nrazlika prihoda grado
 Service912 --> View912 : brojevi, republike i dobitak
 Player912 -> View912 : Rasporedi
 View912 -> Registry912 : scope=mine, place=work, status=unemployed
+
+newpage Kasa kroz vrijeme i predlozi (#914, REQ-SW-1449)
+actor "Igrač" as Player914
+participant "StateMoneyDesk" as Money914
+participant "stateFinanceService" as Finance914
+participant "economySuggestionService" as Service914
+participant "cashHistoryUi" as Ui914
+Player914 -> Money914 : otvara Ekonomija → Novac
+Money914 -> Finance914 : GET /states/:id/finances
+Finance914 -> Service914 : buildEconomySuggestions()
+Service914 -> Service914 : razlika prihoda gradova,\nprovjera kase
+Service914 --> Money914 : do tri predloga
+Money914 -> Ui914 : statistika i računica
+Ui914 --> Player914 : 12 poteza, procjena, opis i tabela
 @enduml

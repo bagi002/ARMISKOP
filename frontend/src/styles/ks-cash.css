@@ -1,0 +1,24 @@
+/* Kasa kroz vrijeme i predlozi na kartici Novac (REQ-SW-1449). */
+.ks-cash-chart { position: relative; padding-left: 104px; }
+.ks-cash-plot { position: relative; height: 128px; border-bottom: 1px solid var(--ks-ivica); background: var(--ks-udubljeno); }
+.ks-cash-plot svg { display: block; width: 100%; height: 100%; }
+.ks-cash-plot polyline { fill: none; stroke: var(--ks-tekst); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ks-cash-plot polyline.is-estimate { stroke-dasharray: 5 5; }
+.ks-cash-plot rect.is-negative { fill: color-mix(in srgb, var(--ks-los) 22%, transparent); }
+.ks-cash-plot line.is-zero { stroke: var(--ks-los); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ks-cash-plot i { position: absolute; width: 9px; height: 9px; border: 2px solid var(--ks-tekst); border-radius: 50%; background: var(--ks-tekst); transform: translate(-50%, -50%); box-sizing: border-box; pointer-events: none; }
+.ks-cash-plot i.is-estimate { background: var(--ks-udubljeno); }
+.ks-cash-plot i.is-negative { border-color: var(--ks-los); }
+.ks-cash-zero { position: absolute; left: 6px; color: var(--ks-los); font-size: 13px; font-weight: 600; pointer-events: none; }
+.ks-cash-zero.is-right { right: 6px; left: auto; }
+.ks-cash-tick { position: absolute; right: 100%; margin-right: 6px; color: var(--ks-tih); font-size: 13px; text-align: right; transform: translateY(-50%); white-space: nowrap; }
+.ks-cash-tip { position: absolute; top: 4px; display: grid; margin: 0 9px; padding: 4px 8px; border: 1px solid var(--ks-ivica); background: var(--ks-uzdignuto); color: var(--ks-tekst); font-size: 13px; pointer-events: none; white-space: nowrap; }
+.ks-cash-tip strong { font-size: 15px; }
+.ks-cash-axis { display: flex; justify-content: space-between; margin: 3px 0 0; color: var(--ks-tih); font-size: 13px; }
+
+.ks-suggestions ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.ks-suggestions li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px; border-left: 3px solid var(--ks-dobar); background: var(--ks-udubljeno); }
+.ks-suggestions li > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
+.ks-suggestions em { color: var(--ks-dobar); font-style: normal; font-weight: 700; }
+.ks-suggestions p { flex-basis: 100%; margin: 0; color: var(--ks-tih); font-size: 14px; }
+.ks-suggestions .ui-button { flex: none; }

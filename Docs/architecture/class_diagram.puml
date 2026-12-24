@@ -16620,4 +16620,23 @@ class engineerPlacementUi912 <<module>> {
 }
 EngineerPlacementService912 ..> Placement912
 engineerPlacementUi912 ..> Placement912
+
+' REQ-SW-1449: Kasa kroz vrijeme i predlozi (#914)
+class EconomySuggestionService914 <<service>> {
+  +buildEconomySuggestions(simulationId, state, debts): Suggestion914[]
+  -listFactoryOptions(simulationId, state)
+  -findRepayment(state, debts)
+  -loadKeptShares(simulationId, state)
+}
+class Suggestion914 {
+  +kind: build | upgrade | repay
+  +gain: number
+  +cost: number
+}
+class cashHistoryUi914 <<module>> {
+  +buildCashHistory(input)
+  +describeSuggestion(option)
+}
+EconomySuggestionService914 ..> Suggestion914
+cashHistoryUi914 ..> Suggestion914
 @enduml
