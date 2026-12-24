@@ -2340,7 +2340,9 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
 
 ## Ulaz u igru na Komandnom stolu
 
-„Nova igra“ vodi od načina igre i scenarija do izbora država i brifinga. „Učitaj partiju“ otvara Biblioteku sa
+„Nova igra“ vodi od načina igre i scenarija do izbora država i brifinga. U Samostalnoj igri državu biraš na karti
+scenarija: desno su težina sa razlozima, polazno stanje, susjedi i prvi cilj. „Vodi ovu državu“ otvara kratak uvod, a „Započni
+odmah“ pravi partiju sa imenom i godinom scenarija. Kada je moguć jedan scenarij, njegov korak se preskače (REQ-SW-1438). „Učitaj partiju“ otvara Biblioteku sa
 pretragom, kartom scenarija i poznatom ulogom. U mrežnoj čekaonici otvori adresu partije na drugom računaru iste
 mreže i izaberi svoje mjesto. Poslije prekida „Pokušaj ponovo“ provjerava prisustvo (REQ-SW-1309).
 

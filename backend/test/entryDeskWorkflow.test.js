@@ -135,9 +135,8 @@ test('GM iz direktnog linka za novu igru daje objašnjenje i ostavlja izbor SP i
   assert.match(view.container.textContent, /je pauziran/);
   assert.equal(view.container.querySelectorAll('.mm-tile[aria-disabled="true"]').length, 2);
   await click(findButton(view.container, 'Samostalna igra'));
-  await click(findButton(view.container, 'Izaberi scenarij'));
-  await click(view.container.querySelector('.ng-state-pick'));
-  await click(findButton(view.container, 'Dalje'));
+  // Jedini mogući scenarij se bira sam (REQ-SW-1438).
+  await click(findButton(view.container, 'Vodi ovu državu'));
   assert.match(view.container.querySelector('.ng-summary').textContent, /Balkanika.*Tvoja država.*Republika Alfa/);
 });
 

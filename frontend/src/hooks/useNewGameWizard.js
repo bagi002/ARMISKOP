@@ -73,9 +73,7 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
         if (!active) return;
         update((current) => ({ error: error.message, mapLocked: false, stepIndex: Math.min(current.stepIndex, 1) }));
       });
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [mapId, update]);
 
   const setMode = useCallback((mode, { advance = false } = {}) => update((current) => {
@@ -157,6 +155,24 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     }
   }, [navigate, update, wizard.isSaving, wizard.stepIndex]);
 
+  const create = useCallback(async () => {
+    update({ isSaving: true, ...CLEAR_ERROR });
+    try {
+      const simulation = await createSimulationFromMap(buildWizardPayload(wizard));
+      if (mountedRef.current) navigate(`/simulations/${simulation.id}`);
+    } catch (createError) {
+      update({ isSaving: false, error: createError.message, errorField: '' });
+    }
+  }, [navigate, update, wizard]);
+
+  // „Započni odmah“ (REQ-SW-1438): partija sa imenom i godinom scenarija, bez koraka Pregled.
+  const startNow = useCallback(async () => {
+    if (wizard.isSaving || !wizard.template) return;
+    const problem = describeWizardProblem('states', wizard) ?? describeWizardProblem('briefing', wizard);
+    if (problem) fail(problem.message, problem.field);
+    else await create();
+  }, [create, fail, wizard]);
+
   const next = useCallback(async () => {
     const stepKey = WIZARD_STEPS[wizard.stepIndex].key;
     if (wizard.isSaving || (stepKey === 'states' && !wizard.template)) return undefined;
@@ -171,19 +187,11 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
         ...CLEAR_ERROR
       }));
     }
-    update({ isSaving: true, ...CLEAR_ERROR });
-    try {
-      const simulation = await createSimulationFromMap(buildWizardPayload(wizard));
-      if (!mountedRef.current) return undefined;
-      navigate(`/simulations/${simulation.id}`);
-    } catch (createError) {
-      update({ isSaving: false, error: createError.message, errorField: '' });
-    }
-    return undefined;
-  }, [fail, navigate, update, wizard]);
+    return create();
+  }, [create, fail, update, wizard]);
 
   return {
-    wizard, back, next, setMode, selectMap, setControl, addPlayer, removePlayer, changePlayer,
+    wizard, back, next, startNow, setMode, selectMap, setControl, addPlayer, removePlayer, changePlayer,
     setName: (name) => update({ name }),
     setStartYear: (startYear) => update((current) => ({ startYear, ...(current.errorField === 'startYear' ? CLEAR_ERROR : {}) }))
   };

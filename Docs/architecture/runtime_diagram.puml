@@ -8521,4 +8521,28 @@ List873 -> Search873 : matchesSearch("nis", "Niš")
 Search873 -> Search873 : oba teksta bez kvačica i malim slovima
 Search873 --> List873 : odgovara
 List873 --> Player873 : Niš
+
+newpage Izbor države u novoj igri (#884, REQ-SW-1438)
+actor "Igrač" as Player884
+participant "Čarobnjak" as Wizard884
+participant "Karta i dosije" as Choice884
+participant "startDifficulty" as Difficulty884
+participant "Server" as Server884
+Player884 -> Wizard884 : Nova igra, Samostalna igra
+alt moguć je jedan scenarij
+  Wizard884 -> Wizard884 : izaberi ga i pređi na Države
+else više scenarija
+  Player884 -> Wizard884 : izbor scenarija
+end
+Wizard884 -> Choice884 : šablon i raspored karte
+Player884 -> Choice884 : klik na državu
+Choice884 -> Difficulty884 : podaci scenarija i susjedi
+Difficulty884 --> Choice884 : ocjena i razlozi
+alt Vodi ovu državu
+  Choice884 -> Wizard884 : pregled, uvod i prvi cilj
+  Player884 -> Wizard884 : Započni partiju
+else Započni odmah
+  Choice884 -> Wizard884 : ime i godina scenarija
+end
+Wizard884 -> Server884 : POST /api/simulations
 @enduml

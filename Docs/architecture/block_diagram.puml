@@ -4770,4 +4770,16 @@ Texts873 --> Lists873 : nazivi i poruke
 Maps873 --> Lists873 : nazivi u novoj partiji
 Scanner873 ..> Texts873 : riječ bez kvačica obara test
 Scanner873 ..> Maps873
+
+' REQ-SW-1438: Izbor države u novoj igri (#884)
+component "Čarobnjak nove igre\n(CreateSimulationPage, useNewGameWizard)" as Wizard884
+component "Izbor države\n(WizardStateDesk, WizardStateMap, WizardStateDossier)" as Choice884
+component "Raspored karte\n(mapLayoutWorker)" as Layout884
+component "Težina početka\n(shared/game/startDifficulty)" as Difficulty884
+component "Dosije i prvi cilj\n(newGameStateProfile)" as Profile884
+Wizard884 --> Choice884 : samostalna igra
+Choice884 --> Layout884 : putanje, nazivi, susjedi
+Choice884 --> Difficulty884 : šablon, država, susjedi
+Choice884 --> Profile884
+Wizard884 --> Profile884 : uvod na pregledu
 @enduml

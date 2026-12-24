@@ -16349,4 +16349,25 @@ class playerTextScanner873 <<test>> {
 }
 class DirectoryFilters873 <<module>>
 DirectoryFilters873 ..> searchText873
+
+' REQ-SW-1438: Izbor države u novoj igri (#884)
+class startDifficulty884 <<module>> {
+  +evaluateStartDifficulty(template, slot, neighbors) : {key, label, rank, score, reasons} | null
+  +listStartNeighbors(template, slot, neighbors)
+  +describePower(template)
+}
+class newGameStateProfile884 <<module>> {
+  +buildStartFacts(template, slot)
+  +buildNeighborRows(template, slot, neighbors)
+  +describeFirstGoal(template, slot, year)
+  +resolveMapPick(slots, currentKey, territoryKey)
+}
+class WizardStateDesk884 <<component>>
+class WizardStateMap884 <<component>>
+class WizardStateDossier884 <<component>>
+WizardStateDesk884 *-- WizardStateMap884
+WizardStateDesk884 *-- WizardStateDossier884
+WizardStateDesk884 ..> newGameStateProfile884
+WizardStateDossier884 ..> startDifficulty884
+newGameStateProfile884 ..> startDifficulty884
 @enduml

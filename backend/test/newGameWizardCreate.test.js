@@ -17,8 +17,7 @@ async function openBriefing(t) {
   const view = await mount(React.createElement(CreateSimulationPage), { path: '/simulations/new?mode=single_player&map=prvi' });
   t.after(() => view.unmount());
   await answer('GET', '/maps/prvi', MAP);
-  await click(view.container.querySelector('.ng-state-pick'));
-  await click(findButton(view.container, 'Dalje'));
+  await click(findButton(view.container, 'Vodi ovu državu'));
   const step = () => view.container.querySelector('.is-current').textContent;
   assert.equal(step(), 'Pregled');
   const back = () => view.container.querySelector('.mm-back');
@@ -27,7 +26,7 @@ async function openBriefing(t) {
 
 test('Esc i Nazad tokom kreiranja ne vraćaju korak, a odgovor vodi u partiju', async (t) => {
   const { answer, view, step, back } = await openBriefing(t);
-  await click(findButton(view.container, 'Kreiraj partiju'));
+  await click(findButton(view.container, 'Započni partiju'));
   assert.match(view.container.textContent, /Kreiranje…/);
   assert.ok(back().hasAttribute('disabled'), 'Nazad je onemogućen dok se partija kreira');
   await press('Escape');
@@ -39,7 +38,7 @@ test('Esc i Nazad tokom kreiranja ne vraćaju korak, a odgovor vodi u partiju', 
 
 test('neuspjeh kreiranja vraća mogućnost povratka', async (t) => {
   const { answer, view, step, back } = await openBriefing(t);
-  await click(findButton(view.container, 'Kreiraj partiju'));
+  await click(findButton(view.container, 'Započni partiju'));
   await answer('POST', '/simulations', { message: 'Server je zauzet.' }, 500);
   assert.match(view.container.textContent, /Server je zauzet\./);
   assert.ok(!back().hasAttribute('disabled'));
