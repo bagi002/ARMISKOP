@@ -35,7 +35,9 @@ function NewspaperReader({ edition, simulationId, onNavigate, readerRef, actions
   const shown = turn ? turn.to : viewIndex;
   const previous = shown > 0 ? () => goTo(shown - 1) : null;
   const next = shown < views.length - 1 ? () => goTo(shown + 1) : null;
-  const context = useMemo(() => ({ simulationId, onNavigate, goToPage, layout, places }), [goToPage, layout, onNavigate, places, simulationId]);
+  const context = useMemo(() => ({
+    simulationId, subjects: edition.subjects, ownsState, onNavigate, goToPage, layout, places
+  }), [edition.subjects, goToPage, layout, onNavigate, ownsState, places, simulationId]);
 
   // U prozoru poslije poteza tastatura odmah lista: fokus ide na novine čim su prelomljene.
   const isReady = Boolean(pages);

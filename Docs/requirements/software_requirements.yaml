@@ -21044,3 +21044,16 @@
     prikaz ne ide unazad. Stanje partije nosi samo ključ koraka (processingStep), bez imena država i odluka. Javljanje je upis u
     memoriju, bez upita u bazu i bez češćeg pitanja sa klijenta. Poslije 10 sekundi stoji „Veliki svijet, obrada traje duže.“
     Mjesto za oba reda je zauzeto od početka, a čitač ekrana ih ne izgovara.
+
+- id: REQ-SW-1455
+  name: Naslovna priča Hronike prema igraču
+  status: In Review
+  refines: REQ-002
+  description: >
+    Issue #907. Dopuna REQ-SW-1379. Zapis izdanja je isti za sve igrače. U prikazu na naslovnu ide najvažnija priča o igraču:
+    ona koja pominje njegovu državu ili rat u kojem je ta država učestvovala. Prvobitna glavna vijest ostaje na naslovnoj, prva
+    ispod nje, a nijedna vijest ne nestaje. Ako priče o igraču nema, ili je glavna vijest već o njemu, ostaje sadašnji naslov;
+    isto važi za upravljanje svim državama. Ispod glavne priče stoji najviše jedna radnja: „Otvori pregovor“ dok u tom ratu teče
+    pregovor, „Pogledaj rat“ dok igrač ratuje, ili „Otvori odnose“ za diplomatsku vijest iz posljednjeg izdanja, ako druga
+    država postoji. Server uz pročitano izdanje šalje sadašnje stanje tih predmeta (subjects), van zapisa u bazi. Bez tog
+    podatka i za staro izdanje list se čita bez radnje.

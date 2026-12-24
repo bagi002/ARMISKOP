@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { buildPaperViews } from '../utils/newspaper/paperLayout';
 import { indexPages, paginatePaper } from '../utils/newspaper/paperPagination';
+import { isReaderStory, personalizeEdition } from '../utils/newspaper/paperReader';
 import { buildPaperPlan, listMeasuredBlocks } from '../utils/newspaper/paperPlan';
 
 const EMPTY_PLACES = { storyPages: new Map(), continuationPages: new Map(), sectionPages: new Map(), ownPages: [] };
@@ -43,10 +44,11 @@ function preloadPhotos(pages) {
 function usePaperPages({ edition, simulationId, layout, ownsState }) {
   const measureRef = useRef(null);
   const areFontsReady = useFontsReady();
-  const plan = useMemo(() => (layout ? buildPaperPlan({
-    edition, simulationId, layout,
-    isOwnStory: (story) => (story.links ?? []).some((link) => link.kind === 'state' && ownsState(link.id))
-  }) : null), [edition, layout, ownsState, simulationId]);
+  const plan = useMemo(() => {
+    if (!layout) return null;
+    const isOwnStory = (story) => isReaderStory(story, ownsState, edition.subjects);
+    return buildPaperPlan({ edition: personalizeEdition(edition, isOwnStory), simulationId, layout, isOwnStory });
+  }, [edition, layout, ownsState, simulationId]);
   const blocks = useMemo(() => (plan ? listMeasuredBlocks(plan, layout) : null), [layout, plan]);
   const [result, setResult] = useState({ plan: null, pages: null });
   const isCurrent = result.plan === plan;

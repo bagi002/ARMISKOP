@@ -16730,4 +16730,24 @@ class turnProcessingUi904 <<module>> {
 }
 simulationTurnGuard904 --> TurnActivity904
 turnProcessingUi904 ..> TurnActivity904
+
+' REQ-SW-1455: Naslovna priča prema igraču (#907)
+class paperReader907 <<module>> {
+  +isReaderStory(story, ownsState, subjects): boolean
+  +personalizeEdition(edition, isOwnStory): Edition
+  +resolveStoryAction({story, subjects, ownsState, simulationId}): {label, to} | null
+}
+class EditionSubjects907 {
+  +isCurrent: boolean
+  +stateIds: number[]
+  +wars: Map<warId, WarSubject907>
+}
+class WarSubject907 {
+  +isActive: boolean
+  +isNegotiated: boolean
+  +stateIds: number[]
+  +activeStateIds: number[]
+}
+EditionSubjects907 --> WarSubject907
+paperReader907 ..> EditionSubjects907
 @enduml
